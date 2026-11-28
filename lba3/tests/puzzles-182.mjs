@@ -90,14 +90,15 @@ const t1 = await ev(async () => { const G = game; const { W5 } = await import('/
   return { u: u.r, seen: !!G.flags.w5t_seen, at: [S.x, S.z] }; });
 const t1l = await said();
 check('4 INPUT: the lilac tin on its rock under the Whispering Cliffs, looked at from below (E) without the pack: too high, nothing for a line, Baldino might know', t1.u === 'used' && t1.seen && has(t1l, /lilac tin/) && has(t1l, /Baldino might know/), { t1, t1l });
+// (the picture before the cast, so no toast covers the stack's top)
+await ev(() => { const S = W5.tins[1]; P.go(S.x + 3.0, S.z + 3.2, { tol: 0.5 }); P.face(S.x, S.z); game.camRig.lba && (game.camRig.lba.init = false); game.step(1.2); game.renderer.render(); });
+await page.screenshot({ path: path.join(SHOTS, 'tin-citadel.jpg'), type: 'jpeg', quality: 75, timeout: 240000 }).catch((e) => console.log('  shot failed ' + e.message));
+console.log('  capture ' + path.join(SHOTS, 'tin-citadel.jpg') + ' (the Citadel tin stack, play camera, for the tester to confirm these are the "purple secrets")');
 const t2 = await ev(() => { const G = game, S = W5.tins[1], h = G.hero; const w = T.useItem('line'); P.go(S.x + 2.6, S.z + 2.6, { tol: 0.5 }); P.face(S.x, S.z); toasts();
   const TL = G.gadgets.tools; TL.castCool = 0; P.tap('KeyK', 0.03); for (let i = 0; i < 90 && (TL.cord || TL.zip); i++) G.step(1 / 30); G.step(0.3); P.settle();
   return { w, weapon: h.combat.weapon, taken: !!G.flags.w5t_1, vis: S.tin.visible }; });
 const t2t = await toasts();
 check('4 INPUT: the line (inventory) cast (K) at the tin: the cord slips off, the toast says someone has to go up there; the tin stays', t2.weapon === 'line' && !t2.taken && t2.vis && t2t.includes('p182_toast_tintied'), { t2, t2t });
-await ev(() => { const S = W5.tins[1]; P.go(S.x + 4.2, S.z + 4.6, { tol: 0.6 }); P.face(S.x, S.z); game.camRig.lba && (game.camRig.lba.init = false); game.step(1.2); game.renderer.render(); });
-await page.screenshot({ path: path.join(SHOTS, 'tin-citadel.jpg'), type: 'jpeg', quality: 75, timeout: 240000 }).catch((e) => console.log('  shot failed ' + e.message));
-console.log('  capture ' + path.join(SHOTS, 'tin-citadel.jpg') + ' (the Citadel tin stack, play camera, for the tester to confirm these are the "purple secrets")');
 const t3 = await ev(() => { const G = game; T.toRegion('zeelich'); G.regions.ensure('workshop', 'test'); G.story.refreshCast(); G.step(0.3); const n = P.npc('baldino'); if (!n?.present) return { absent: true }; said(); const k = P.talk('baldino'); const a = said_(); const k2 = P.talk('baldino'); return { k: k.r, k2: k2.r, early: !!G.flags.w5t_balEarly, a };
   function said_() { const s = window._said.slice(); window._said.length = 0; return s; } });
 const t3l = await said();

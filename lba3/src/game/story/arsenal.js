@@ -402,7 +402,7 @@ export class Arsenal extends ChapterBase {
           if (f['a_nook_' + n.id]) return;
           f['a_nook_' + n.id] = true; n.show.visible = false;
           // (P182: the glove after its line: the found box, then how to wear it — as the hop-pack's peg does)
-          if (n.lineFirst) { hero(['a_nook_' + n.id], () => { g.save(false); n.give(); }); return; }
+          if (n.lineFirst) { hero(['a_nook_' + n.id], () => { n.give(); g.save(false); }); return; }
           n.give();
           hero(['a_nook_' + n.id], () => g.save(false));
         }, 0.3);
