@@ -102,7 +102,16 @@ export class Steam extends ChapterBase {
     this.test.interactables(consider, dist);
     if (r === 'desert') {
       if (f.c5_planned && !f.c5_dug) consider(dist(D.ruins.door.x, D.ruins.door.z), 2.4, { kind: 'c5drift', label: f.c5_shovel ? 'p_dig' : 'p_look' });
-      if (f.c5_jar && !f.c5_water) consider(dist(D.oasisEdge.x, D.oasisEdge.z), 2.2, { kind: 'c5fill', label: 'p_fill' });
+      if (f.c5_jar && !f.c5_water) {
+        // (a pilot tester could not fill the jar, 28.11: it answered only within 2.2 m of one spot on the pond's east rim;
+        //  now anywhere along the water's edge: the rim point nearest Twinsen, plus the old spot)
+        consider(dist(D.oasisEdge.x, D.oasisEdge.z), 2.2, { kind: 'c5fill', label: 'p_fill' });
+        const O = D.oasis, hp = g.hero?.pos;
+        if (O && hp) {
+          const dx = hp.x - O.x, dz = hp.z - O.z, d = Math.hypot(dx, dz) || 1, rr = O.r * (0.25 + 0.75 * (O.level || 0)) + 0.9;
+          consider(dist(O.x + (dx / d) * rr, O.z + (dz / d) * rr), 2.0, { kind: 'c5fill', label: 'p_fill' });
+        }
+      }
       if (f.c5_dallanOK && !f.c5_relief) consider(dist(D.bore.valve.x, D.bore.valve.z), 1.6, { kind: 'c5relief', label: 'p_relief' });
     } else if (r === 'condA' && !f.c5_routed) {
       const A = this.A;
