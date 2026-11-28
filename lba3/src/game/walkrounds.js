@@ -119,7 +119,7 @@ export function citadelRoster(game) {
       bench('felix_bench', -94.4, 30.3, [20, 30], { stage: [0, 1] }),
       look('felix_warm', -101.42, 31.48, -100.55, 31.25, [8, 12], { stage: 1, act: 'warm' }),
       home('felix_home', -99.1, 31.5, [8, 12], { stage: [0, 1] }),
-      look('felix_boat', -118.6, 38.5, -122, 38.5, [30, 45], { stage: 2, gest: ['nod'] }),
+      look('felix_boat', FELIX_FISH.x, FELIX_FISH.z, FELIX_FISH.x - 4, FELIX_FISH.z + 1, [30, 45], { stage: 2, gest: ['nod'] }),   // (at his fishing place, turned to the pier)
       home('felix_pack', -99.1, 31.5, [6, 10], { stage: 2 }),
     ]) },
     // the old man: benches along the lane, the well, a long look at the pump

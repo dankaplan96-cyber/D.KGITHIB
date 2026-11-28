@@ -264,7 +264,7 @@ const evac = await ev(() => { const G = game, W = G.walkers, st = G.story; const
   G.step(2, 1 / 30);
   return { before, during, stayed, after, errs: 0 }; });
 // (TOWN-LIFE-3: two neighbours, Maro and Tilde, stay to pack — bundles to and from their houses: story/citizens.js EVAC_STAY)
-check('in the evacuation the streets are empty but for Maro and Tilde packing; after it the residents are back', evac.during <= 2 && evac.stayed === 'maro,tilde' && evac.after >= 9 && evac.before >= 9, evac);
+check('in the evacuation the streets are empty but for Maro and Tilde packing, Zed with his basket and Felix offering his boat (NPCS-179); after it the residents are back', evac.during <= 4 && evac.stayed === 'felix,maro,tilde,zed' && evac.after >= 9 && evac.before >= 9, evac);
 // ---- the other areas: Zeelich's street and Kesh (built when first needed: until then their residents wait, hidden)
 const AREAS = [
   { name: 'Zeelich\'s street', room: 'zeelich', ox: 2400, ids: ['ilo', 'aven', 'kira'], level: 6.0 },

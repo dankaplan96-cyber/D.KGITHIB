@@ -6,9 +6,10 @@
 import { launch, open } from '../tests/lib/boot.mjs';
 import fs from 'node:fs';
 const [out, shot, ch = 'project'] = process.argv.slice(2);
+const HIDE = (process.env.HIDE || '').split(',').filter(Boolean);   // (HIDE=gleb: the same frames without those people, to split the cost)
 const { browser, page } = await launch({ width: 1366, height: 768 });
 await open(page, '?nocine');
-const res = await page.evaluate(async ({ ch }) => {
+const res = await page.evaluate(async ({ ch, HIDE }) => {
   document.querySelector('[data-act="new"]').click(); game.testFreeze = true; game.step(0.3); game.setState('play');
   const G = game, R = G.renderer.renderer;
   Object.assign(G.flags, { prologueDone: true, intro: true });
@@ -20,6 +21,7 @@ const res = await page.evaluate(async ({ ch }) => {
   for (let i = 0; i < 120; i++) G.step(0.5, 1 / 30);
   if (G.walkers) G.walkers.force = null;
   r.setup(); G.state = 'play';
+  for (const n of G.npcs) if (HIDE.includes(n.def.id)) n.setPresent(false);
   let calls = 0, tris = 0, n = 0, maxC = 0, maxT = 0;
   for (let i = 0, t = 0; i < 300; i++) {
     t += 1 / 30; r.drive(t, 1 / 30); const draw = i >= 30 && i % 3 === 0; if (draw) G.perf.beginFrame(); G.frame(1 / 30, draw);
@@ -30,7 +32,7 @@ const res = await page.evaluate(async ({ ch }) => {
   return { chapter: G.story.cur.key, calls: Math.round(calls / n), tris: Math.round(tris / n), maxCalls: maxC, maxTris: maxT, frames: n,
     citadelResidents: cit.map((x) => x.def.id), peopleWithin30m: near.length, ids30: near.map((x) => x.def.id),
     cast: G.story.npcDefs().map((d) => [d.id, d.char, d.dress]) };
-}, { ch });
+}, { ch, HIDE });
 console.log(JSON.stringify({ ...res, cast: res.cast.length }));
 fs.writeFileSync(out, JSON.stringify(res, null, 1));
 if (shot) {
