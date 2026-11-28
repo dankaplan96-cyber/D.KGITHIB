@@ -899,6 +899,18 @@ export class Babble {
     const go = () => Promise.all([].concat(texts).map((t) => { const D = dubOf(v, t); return D ? loadDub(D, sr) : null; }));
     return DUB ? go() : (dubManifest()?.then(go) ?? Promise.resolve());
   }
+  // P170, second pass (the user, 28.11): a call over a speaker's head with no dialogue box (Zoé across the yard,
+  // openingsteps.js speak). Only its dubbed file, at a remark's level, to the side where she stands (o.at: audio._space's
+  // pan); no file, or Voice Style not Real: nothing, the words are only read, as before. Never over other speech: a voice
+  // already speaking or waiting keeps the floor. Returns the call's opts (whose they are: `this.opts === ` it) or null.
+  call(nameKey, text, o = {}) {
+    const v = voiceFor(nameKey);
+    if (!REAL || !v || !dubOf(v, text) || (this.v && (this.speaking || this.dubbing || this.waiting))) return null;
+    const opts = { at: o.at || null, dubOnly: true };
+    this.start(nameKey, opts);
+    this.chars(text, 0, 1);
+    return opts;
+  }
   // is a dubbed line still being heard (not released)
   get dubbing() { const u = this.utt, c = this.audio.ctx; return !!(u && u.dub && !u.released && c && u.end > c.currentTime); }
   // load the banks these speakers will need (a scene's people, a cinematic's cast); { wait: true } resolves when ready
@@ -944,7 +956,9 @@ export class Babble {
         else if (d.state === 'loading' && now - W.t < DUB_WAIT) { W.dub = D; return; }
         else if (d.state === 'ready') { this.waiting = null; this._speakDub(W.text, D, d.buf, now - W.t); return; }
       }
-      this.waiting = null; this._expr(W.text, now); return;
+      this.waiting = null;
+      if (this.opts.dubOnly) { this._note(W.text, 'silent', 'late'); return; }   // (a call: never the Expressive voice)
+      this._expr(W.text, now); return;
     }
     if (!modeReady()) { if (now - W.t >= BANK_WAIT || modeGone() || !modeManifest()) { this.waiting = null; this._note(W.text, 'silent', 'no manifest'); } return; }
     const b = modeBank(this.v);
@@ -1010,7 +1024,8 @@ export class Babble {
         const d = DUBS.get(D.name);
         if (d?.state === 'ready') { this._speakDub(text, D, d.buf, 0); return; }
         if (!(d?.state === 'failed' && !(Date.now() - d.failedAt > RETRY_FAILED))) { loadDub(D, this.audio.ctx.sampleRate); this.waiting = { text, t, dub: D }; return; }
-        // (its file failed lately: the Expressive voice, below)
+        // (its file failed lately: the Expressive voice, below; a call is only read)
+        if (this.opts.dubOnly) { this._note(text, 'silent', 'failed'); return; }
       }
     }
     this._expr(text, t);
@@ -1072,6 +1087,9 @@ export class Babble {
       const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3400; lp.Q.value = 0.7;
       out.connect(hp).connect(lp); dest = lp; nodes.push(hp, lp);
     }
+    // (a call from where the speaker stands: the side only, as the effects' pan; the level stays a remark's)
+    const sp = this.opts.at && this.audio._space?.(this.opts.at);
+    if (sp && Math.abs(sp.pan) > 0.04 && ctx.createStereoPanner) { const pn = ctx.createStereoPanner(); pn.pan.value = sp.pan; dest.connect(pn); dest = pn; nodes.push(pn); }
     dest.connect(this.audio.voiceBus);
     const s = ctx.createBufferSource(); s.buffer = buf;
     s.connect(out);

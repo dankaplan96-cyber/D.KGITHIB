@@ -2,7 +2,7 @@
 // every spoken line of a set of chapters (dialogue, film subtitles, radio lines, overhead remarks) with its speaker, maps
 // the speaker to a voice (tools/voices/elevenlabs-cast.json), and renders the lines that have no current file.
 //
-//   node tools/voices/dub.mjs list   [--ch well,project] [--v]        the lines, speakers, the character estimate
+//   node tools/voices/dub.mjs list   [--ch well,project] [--v]        the lines, speakers, the character estimate (default: every CHAPTERS key)
 //   node tools/voices/dub.mjs dub    [--ch well,project] [--budget 45000] [--key <file>] [--only k1,k2] [--dry]
 //   node tools/voices/dub.mjs design --name <id> [--key <file>] [--out <dir>]   Voice Design: three previews of the
 //                                    cast file's design.<id> description, written as mp3s to --out (for listening)
@@ -44,9 +44,16 @@ const API = 'https://api.elevenlabs.io';
 export const LUFS_TARGET = -18;   // (each file's gain brings it here; the voice bus then mixes it like the Expressive voice)
 
 // the chapters and the source files whose lines they speak (story keys: src/game/story/index.js ORDER)
+// A file is scanned whole, or as [file, /keys/]: only the lines whose key matches (a side file or a later chapter of
+// which a few lines are dubbed). A chapter without `npcs` has no idle lines of its own: only what its files and
+// dub-lines.json name (the second pass, 28.11 night: zeelich, steam and council are not dubbed as chapters yet).
 export const CHAPTERS = {
-  well: { files: ['src/game/story/prologue.js', 'src/game/story/opening.js', 'src/game/story/openingsteps.js', 'src/game/story/hometap.js'], npcs: 'src/game/story/prologue.js' },
-  project: { files: ['src/game/story/chapter1.js', 'src/game/story/depotwatch.js', 'src/game/story/pumpline.js'], npcs: 'src/game/story/chapter1.js' },
+  well: { files: ['src/game/story/prologue.js', 'src/game/story/opening.js', 'src/game/story/openingsteps.js', 'src/game/story/hometap.js', 'src/game/story/well71.js'], npcs: 'src/game/story/prologue.js' },
+  project: { files: ['src/game/story/chapter1.js', 'src/game/story/depotwatch.js', 'src/game/story/pumpline.js', ['src/game/story/wave4.js', /^p182_/]], npcs: 'src/game/story/chapter1.js' },
+  // (VESK-176's beats said by a cast speaker; P192's hatch line; the rest of these chapters keeps the Expressive voice)
+  zeelich: { files: [['src/game/story/zeelift.js', /^vk_kell_lane$/]] },
+  steam: { files: [['src/game/story/steam.js', /^p191_c5_/]] },
+  council: { files: [['src/game/story/zeelift.js', /^vk_(?!kell_lane)/], ['src/game/story/cnline.js', /^vk_/]] },
 };
 // a file's own names for its speakers (depotwatch.js: 'guard' is the depot's guard, n_dw_guard; elsewhere the pier's)
 const FILE_IDS = { 'src/game/story/depotwatch.js': { guard: 'dw_guard' } };
@@ -70,11 +77,13 @@ export function speakerOf(nameKey) { const v = voiceFor(nameKey); return v ? { i
 export const lineKey = (speaker, words) => speaker + '|' + words.replace(/\s+/g, ' ').trim().toLowerCase();
 
 // ---------------------------------------------------------------- collection
-function scan(file, E) {
+function scan(entry, E) {
+  const [file, only] = Array.isArray(entry) ? entry : [entry, null];
   const src = readFileSync(join(LBA3, file), 'utf8');
   const ids = FILE_IDS[file] || {};
   const out = [];   // { id, key, at (offset in the file), group (one array literal or one call), slot? }
-  const isKey = (k) => k in E && (hasWords(E[k]) || (Array.isArray(E[k]) && E[k].some(hasWords)));
+  const isKey = (k) => k in E && (!only || only.test(k)) && (hasWords(E[k]) || (Array.isArray(E[k]) && E[k].some(hasWords)));
+  const k0 = (k) => k in E && (hasWords(E[k]) || (Array.isArray(E[k]) && E[k].some(hasWords)));
   const push = (id, key, at, group, slot) => { if (!NOT_SPEAKERS.has(id) && isKey(key)) out.push({ id: ids[id] || id, key, at, group, slot, file }); };
   let m;
   // conversation pairs ['id', <expression naming one or more keys>]; the pairs of one conversation stand in one
@@ -83,7 +92,7 @@ function scan(file, E) {
   const P = /\[\s*'([a-z][a-z0-9_]*)'\s*,\s*([^\[\]]*?)\]/g;
   while ((m = P.exec(src))) {
     const id = m[1];
-    if (isKey(id) && !('n_' + id in E)) continue;   // (a list of keys, not a pair)
+    if (k0(id) && !('n_' + id in E)) continue;   // (a list of keys, not a pair)
     for (const k of m[2].matchAll(/'([a-z][a-zA-Z0-9_]*)'/g)) push(id, k[1], m.index, file + ':' + lineOf(m.index));
     // (a key built at run time, 'ct_feel_' + it.which: every key of that prefix and one more word; a prefix of two
     //  words at least, so 'c1_' + id is not every chapter line: those are listed in dub-lines.json)
@@ -123,7 +132,7 @@ export async function collect(chs) {
     const C = CHAPTERS[ch];
     if (!C) throw new Error('unknown chapter ' + ch);
     for (const f of C.files) for (const x of scan(f, E)) found.push({ ...x, ch });
-    for (const id of npcIds(C.npcs)) {
+    for (const id of C.npcs ? npcIds(C.npcs) : []) {
       if (['zoe', 'arthur', 'vesk', 'worker', 'guard', 'pippa'].includes(id)) continue;   // (their lines are their chapter's own)
       const own = 'idle_' + id + '_' + ch, list = 'idle_' + id;
       const key = own in E ? own : Array.isArray(E[list]) ? list : 'idle_generic';
@@ -339,7 +348,7 @@ async function say(args) {
 async function main() {
   const args = parse(process.argv.slice(2));
   const cmd = args._[0] || 'list';
-  const chs = String(args.ch || 'well,project').split(',');
+  const chs = args.ch ? String(args.ch).split(',') : Object.keys(CHAPTERS);
   if (cmd === 'list') {
     const { lines: L, exempt } = await collect(chs), C = cast(), M = readManifest();
     const by = {};

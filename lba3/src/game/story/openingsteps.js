@@ -56,6 +56,8 @@ const PIPE = { x: -43.5, z0: 66.0, z1: 72.1 };
 const HOME = new Set(['house', 'cellar']);
 const TRIES = 3;           // jumps at the pipe before Zoé lets it go
 const DINO_NEAR = 6;       // m round the Dino-Fly that count as the yard while his step is open (he naps near its edge)
+// (her calls over her head: the lines the yard can say, fetched and decoded when she first calls)
+const YARD_CALLS = ['t2_zoe_call', 't2_ask_inv', 't2_ask_tap', 't2_ask_barrels', 't2_ask_dino', 't2_ask_pipe', 't2_hint_inv', 't2_hint_tap', 't2_hint_barrels', 't2_hint_dino', 't2_hint_pipe', 't2_dino_woke', 't2_zoe_done', 't2_zoe_close', 't2_call_kettle', 't2_call_go'];
 const WOKE_AGAIN = 14;     // s at least between two of Zoé's "he heard you" 
 
 export class OpeningSteps {
@@ -64,7 +66,7 @@ export class OpeningSteps {
     this.last = undefined; this.asked = new Set(); this.say = null; this.left = null;
     this.air = false; this.takeoff = 0; this.tries = 0; this.prevD = null;
     this.woke = null; this.wokeSaid = -99;
-    this.hideBubble();
+    this.hideBubble(); this.hush();
   }
   get f() { return this.game.flags; }
   // the steps run: a game begun with them, chapter 1, the yard not done yet
@@ -178,6 +180,7 @@ export class OpeningSteps {
   update(dt) {
     const g = this.game, f = this.f, h = g.hero;
     this.bubble(dt);
+    this.callTick();
     if (!this.on) { if (this.last !== undefined) this.last = undefined; return; }
     // already well past the yard's edge without walking across it (a save is a file; a test or a scene puts him
     // there): let the yard go, never pull him back. Walking, he is called at the edge itself, a frame's step past it
@@ -261,7 +264,25 @@ export class OpeningSteps {
     el.style.borderRadius = document.body.classList.contains('hud-lba') ? '0' : '9px';
     el.style.fontSize = document.body.classList.contains('big-text') ? '18px' : '15px';
     (this.saidLog ||= []).push(key);   // (what she said, for the tests)
+    // (DUB-170 second pass, the user 28.11: her dubbed line with it, from where she stands, never over other speech;
+    //  Voice Style Real only, and only a line that has its file: otherwise the bubble alone, as before)
+    const B = this.game.audio?.babble;
+    if (!this.prepped && B?.prepareLines) { this.prepped = true; B.prepareLines('n_zoe', YARD_CALLS.map((k) => t(k))); }
+    if (this.callOpts && B?.opts === this.callOpts) B.stop();   // (her own last call gives way to this one)
+    const mine = B?.call?.('n_zoe', text, { at: { x: z.pos.x, z: z.pos.z } });
+    if (mine) this.callOpts = mine;
   }
+  // her call's voice: on to its words' end (the bubble keeps its own time), let go when she or the yard is gone; only
+  // while the voice is still hers (a box line, a remark or a film takes it over: theirs then)
+  callTick() {
+    const B = this.game.audio?.babble, o = this.callOpts;
+    if (!o) return;
+    if (!B || B.opts !== o) { this.callOpts = null; return; }
+    B.pump();
+    const z = this.ch.npc('zoe'), g = this.game;
+    if (!z?.present || g.room || (!B.waiting && !B.dubbing && !B.speaking)) this.hush();
+  }
+  hush() { const B = this.game.audio?.babble; if (this.callOpts && B?.opts === this.callOpts) B.stop(); this.callOpts = null; }
   bubEl() {
     if (this._el) return this._el;
     const host = document.getElementById('floats') || document.body;

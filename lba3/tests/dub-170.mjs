@@ -24,28 +24,42 @@ const { check, done } = checker({ info: 'always' });
 const D = await import('../tools/voices/dub.mjs');
 
 // ---- 0. the static sweep
-const { lines: L, exempt } = await D.collect(['well', 'project']);
+// (second pass, 28.11 night: every CHAPTERS key: chapters 1-2 whole, and the few lines of chapters 3, 5 and 9 named;
+//  Kell's and Irsa's VESK-176 lines stay Expressive by decision: those two are not cast, so as not to change a voice
+//  in the middle of their conversations)
+const { lines: L, exempt } = await D.collect(Object.keys(D.CHAPTERS));
 const C = D.cast(), M = D.readManifest();
-const bad = [];
+const KEEP_EXPR = new Set(['zl_kell', 'zl_irsa']);
+const bad = [], kept = [], caseOnly = [];
 let bytes = 0;
 for (const e of L) {
   const V = D.voiceOf(C, e.speaker), m = M.lines[e.name];
   const f = m && `${D.OUT}/${m.file}`;
+  if (!V && KEEP_EXPR.has(e.speaker)) { kept.push(e.name); continue; }
   if (!V) { bad.push(`${e.name}: ${e.speaker} not cast`); continue; }
   if (!m) { bad.push(`${e.name}: no file`); continue; }
   if (!fs.existsSync(f)) { bad.push(`${e.name}: ${m.file} missing`); continue; }
   if (m.voice !== V.voice_id) bad.push(`${e.name}: voice ${m.voice}, cast ${V.voice_id}`);
-  if (m.words !== e.words || m.speaker !== e.speaker) bad.push(`${e.name}: words or speaker differ`);
-  if (m.hash !== D.lineHash(e, V, m.speed)) bad.push(`${e.name}: made from other words or settings`);
+  // (a case-only change, "project" → "Project" (28.11), sounds the same: the file is kept, as dub.mjs and voice.js dubKey do)
+  if (m.words.toLowerCase() !== e.words.toLowerCase() || m.speaker !== e.speaker) bad.push(`${e.name}: words or speaker differ`);
+  else if (m.words !== e.words) caseOnly.push(e.name);
+  else if (m.hash !== D.lineHash(e, V, m.speed)) bad.push(`${e.name}: made from other words or settings`);
   bytes += fs.statSync(f).size;
 }
 const speakers = [...new Set(L.map((e) => e.speaker))];
-check(`0. every spoken line of chapters 1-2 (${L.length} lines, ${speakers.length} speakers) has its file, from its exact English words in its speaker's voice`, L.length > 250 && !bad.length,
-  { lines: L.length, speakers, bad: bad.slice(0, 12), exemptPlaceholders: exempt.length, skipped: JSON.parse(fs.readFileSync(fileURLToPath(new URL('../tools/voices/dub-lines.json', import.meta.url)), 'utf8')).skip, MB: +(bytes / 1e6).toFixed(1) });
+check(`0. every spoken line of chapters 1-2 and the second pass (${L.length} lines, ${speakers.length} speakers) has its file, from its exact English words in its speaker's voice`, L.length > 250 && !bad.length,
+  { lines: L.length, speakers, bad: bad.slice(0, 12), keptExpressive: kept, caseOnly: caseOnly.length, exemptPlaceholders: exempt.length, skipped: JSON.parse(fs.readFileSync(fileURLToPath(new URL('../tools/voices/dub-lines.json', import.meta.url)), 'utf8')).skip, MB: +(bytes / 1e6).toFixed(1) });
+// (the second pass's keys by name: the well's bottom, VESK-176, P182, P190, P192, Zoé's yard calls, NPCS-179, Pico and Dot)
+const SECOND = /^(w71_|vk_|p182_|p190_|p191_c5_|t2_(zoe_call|dino_woke|zoe_done|zoe_close|call_|hint_)|rs_(zed|felix|missbloop|oldtim|ferdi|zp_vrell|zp_tosk|pico|dot)_|am_|mb179_|tb179_|tim179_|gl_)/;
+const L2 = L.filter((e) => SECOND.test(e.key) && !KEEP_EXPR.has(e.speaker));
+const bad2 = L2.filter((e) => { const m = M.lines[e.name]; return !m || !fs.existsSync(`${D.OUT}/${m.file}`) || m.words !== e.words; }).map((e) => e.name);
+const need2 = ['w71_bucket', 'w71_lifted', 'w71_wheel', 'w71_lean', 'vk_vesk_wire', 'vk_tw_kell9', 'vk_hs_pic_tw', 'p182_ar_trim', 'p190_dark_buy', 'p191_c5_hatch_done', 't2_zoe_call', 't2_hint_dino', 't2_call_kettle', 'gl_0', 'rs_missbloop_0', 'rs_zp_tosk_g0', 'rs_pico_0', 'rs_dot_0'].filter((k) => !L2.some((e) => e.key === k));
+check(`0b. the second pass's ${L2.length} lines (new keys and new speakers) each have their file`, L2.length >= 80 && !bad2.length && !need2.length,
+  { n: L2.length, bad: bad2, notCollected: need2, bySpeaker: Object.fromEntries([...new Set(L2.map((e) => e.speaker))].map((sp) => [sp, L2.filter((e) => e.speaker === sp).length])) });
 
 // one line per speaker (the longest under 90 characters: a few seconds), and a few more
 const pick = {};
-for (const e of L) if (e.words.length < 90 && (!pick[e.speaker] || e.words.length > pick[e.speaker].words.length)) pick[e.speaker] = e;
+for (const e of L) if (D.voiceOf(C, e.speaker) && e.words.length < 90 && (!pick[e.speaker] || e.words.length > pick[e.speaker].words.length)) pick[e.speaker] = e;
 const sample = Object.values(pick).map((e) => ({ name: e.name, key: e.nameKey, words: e.words, speaker: e.speaker }));
 const BLOCK = sample.find((x) => x.speaker === 'gilbert')?.name;   // (its file answered 404: section 4)
 optional(new RegExp('assets/voice-el/' + BLOCK + '\\.mp3'), 'answered 404 on purpose: a dubbed file that is not there (section 4)');
@@ -249,6 +263,55 @@ const S8 = await page.evaluate(async ([k, w]) => {
 }, [zoe.nameKey, zoe.words]);
 check('8. the voice muted: nothing plays, the mouth follows the file', S8.how.join() === 'muted' && S8.plays === 0 && S8.mouth > 0.1, S8);
 
+// ---- 10. Zoé's yard calls (the user, 28.11): her bubble as before, with her dubbed line from where she stands; never
+//      over other speech; muted with the voice volume; Voice Style Expressive: the bubble alone, as before
+const S10 = await page.evaluate(async ([zk, zw]) => {
+  const G = game, A = G.audio, B = A.babble, S = G.story.cur.steps;
+  const z = S?.ch?.npc('zoe');
+  if (!S || !z) return { none: true, steps: !!S };
+  await T.settle();
+  // (outdoors by the house, Zoé beside him: the yard's own setting; this save is past the yard, so she is put there and
+  //  kept there for the test: the voice path is under test, not where the story puts her)
+  const door = G.world?.houses?.[0]?.door;
+  if (G.room) G.exitRoom({ x: (door?.x ?? -40) + 2.5, z: (door?.z ?? 70) + 2.5, a: 0 }, true);
+  for (let i = 0; i < 20; i++) { G.step(1 / 30); await T.wait(20); }
+  await T.settle();
+  const was = { room: G.room?.id ?? null, zoe: !!z.present, d: +Math.hypot(G.hero.pos.x - z.pos.x, G.hero.pos.z - z.pos.z).toFixed(1) };
+  const keep = () => { if (!z.present) z.setPresent?.(true); if (Math.hypot(z.pos.x - G.hero.pos.x, z.pos.z - G.hero.pos.z) > 8) z.pos.set(G.hero.pos.x + 3, G.hero.pos.y, G.hero.pos.z + 2); };
+  keep();
+  const where = { was, room: G.room?.id ?? null, zoe: !!z.present };
+  const run = async (key, { box = null, frames = 120 } = {}) => {
+    if (box) { G.say(box[0], [box[1]], null, null); for (let i = 0; i < 12; i++) { G.step(1 / 30); await T.wait(30); } }
+    const h0 = B.heardN, p0 = T.plays, sp = A._space?.({ x: z.pos.x, z: z.pos.z });
+    let active = 0, pan = null;
+    keep(); S.speak(key, 3);
+    const bubble = !!S.bub && S.bub.key === key, mine = !!S.callOpts;
+    for (let i = 0; i < frames; i++) {
+      keep(); G.step(1 / 30); await T.wait(30); active = Math.max(active, T.audible());
+      const u = B.utt; if (pan == null && u?.dub === key) pan = u.nodes.some((n) => n instanceof StereoPannerNode);
+    }
+    const heard = B.heard.filter((x) => x.i >= h0).map((x) => `${x.key}:${x.how}:${x.sig}`);
+    if (box) await T.settle();
+    return { heard, plays: T.plays - p0, active, bubble, mine, pan, spPan: sp ? +sp.pan.toFixed(2) : null, after: { opts: !!S.callOpts, v: !!B.v, ducked: !!A.ducked, live: B.live } };
+  };
+  const real = await run('t2_zoe_call');
+  const again = await run('t2_call_kettle', { frames: 260 });
+  const busy = await run('t2_hint_tap', { box: [zk, zw], frames: 20 });
+  G.settings.voice = 0; G.applySettings();
+  const muted = await run('t2_call_go', { frames: 60 });
+  G.settings.voice = 0.8; G.applySettings();
+  G.settings.voiceMode = 'expressive'; G.applySettings();
+  const expr = await run('t2_zoe_done', { frames: 40 });
+  G.settings.voiceMode = 'real'; G.applySettings();
+  return { where, real, again, busy, muted, expr };
+}, [zoe.nameKey, zoe.words]);
+const okCall = (r, key) => r.bubble && r.heard.join() === `n_zoe:real:${key}` && r.plays === 1 && r.active <= 1 && r.pan === (Math.abs(r.spPan) > 0.04) && !r.after.opts && !r.after.v && !r.after.ducked && r.after.live === 0;
+check('10. Zoé\'s yard call: the bubble and her dubbed line (once, her file, to the side she stands on), then let go (the music back); a box line being said keeps the floor (the call is only read); muted: nothing heard; Expressive: the bubble alone',
+  !S10.none && okCall(S10.real, 't2_zoe_call') && okCall(S10.again, 't2_call_kettle') &&
+  S10.busy.bubble && !S10.busy.mine && !S10.busy.heard.some((h) => h.includes('t2_hint_tap')) && S10.busy.active <= 1 &&
+  S10.muted.bubble && S10.muted.plays === 0 && S10.muted.heard.join() === 'n_zoe:muted:t2_call_go' &&
+  S10.expr.bubble && S10.expr.heard.length === 0 && S10.expr.plays === 0, S10);
+
 // ---- 9. the people of chapters 1-2, talked to in the running game (the story's own talk, followed to its end)
 const sweep = () => page.evaluate(async () => {
   const G = game, V = await import('/src/engine/voice.js'), I = await import('/src/game/i18n.js');
@@ -270,8 +333,11 @@ await page.evaluate(() => { const G = game; G.flags.prologueDone = true; G.flags
 const P9 = await sweep();
 const NOT_CAST = new Set(Object.keys(C.flags || {}).filter((k) => !D.voiceOf(C, k)).map((k) => 'n_' + k));
 const skipped = new Set(JSON.parse(fs.readFileSync(fileURLToPath(new URL('../tools/voices/dub-lines.json', import.meta.url)), 'utf8')).skip.map((k) => M.lines[k]?.words).filter(Boolean));
-const miss9 = [W9, P9].flatMap((R) => R.heard.filter((h) => !h.dub && !NOT_CAST.has(h.name) && !/^Zzz/.test(h.words) && !skipped.has(h.words)).map((h) => `${R.chapter}: ${h.name} ${h.words.slice(0, 60)}`));
-check(`9. every person present in chapters 1-2, talked to (${W9.heard.length + P9.heard.length} lines heard): each line has its file, but the children not yet cast (${[...NOT_CAST].join(', ')})`, W9.chapter === 'well' && P9.chapter === 'project' && !miss9.length,
+// (a line with a placeholder filled in at run time, Gleb's "My notes say you're after this: {obj}", is exempt by design)
+const E = (await D.text()).en;
+const PLACE = Object.values(E).filter((v) => typeof v === 'string' && /\{\w+\}/.test(v)).map((v) => new RegExp('^' + v.replace(/[.*+?^$()|[\]\\]/g, '\\$&').replace(/\\?\{\w+\\?\}/g, '.+') + '$'));
+const miss9 = [W9, P9].flatMap((R) => R.heard.filter((h) => !h.dub && !NOT_CAST.has(h.name) && !/^Zzz/.test(h.words) && !skipped.has(h.words) && !PLACE.some((re) => re.test(h.words))).map((h) => `${R.chapter}: ${h.name} ${h.words.slice(0, 60)}`));
+check(`9. every person present in chapters 1-2, talked to (${W9.heard.length + P9.heard.length} lines heard): each line has its file${NOT_CAST.size ? `, but those not cast (${[...NOT_CAST].join(', ')})` : ''}`, W9.chapter === 'well' && P9.chapter === 'project' && !miss9.length,
   { well: W9.heard.length, project: P9.heard.length, dubbed: [W9, P9].reduce((a, R) => a + R.heard.filter((h) => h.dub).length, 0), missing: miss9, notCast: [W9, P9].flatMap((R) => R.heard.filter((h) => NOT_CAST.has(h.name)).map((h) => h.name)) });
 
 await browser.close();

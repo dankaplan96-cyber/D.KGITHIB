@@ -1,5 +1,5 @@
 {
- "about": "P170 dub.mjs: lines the static scan cannot see (keys built at run time), speaker overrides and skips. chapter1.js talk: case 'tim' / 'lulu' say 'c1_' + id (+ '_heat' once the water is back). prologue.js baseTalk: Pippa says pippaKey() (pr_pippa, pr_pippa_again in chapter 1; pr_pippa_shop later). Skipped: Doran's snore (not words; the Expressive voice keeps it). The rest of lines[]: heard in the running game by tools/voices/dub-sweep.mjs (every person present at the start of each chapter, talked to through the story). Not dubbed yet: Pico and Dot (children: no voice chosen yet). Then, so that a later visit in these chapters is dubbed too: the four prologue lines said with a speaker variable ([id, id === 'gilbert' ? ... ]), and the chapter-1-2 lines of the residents met (rs_<id>_dry/0/1/2/work/hot/g0/g1; Bram, Odile and Nell's side stories; Sefa's shop; the ticket counter's well/project lines).",
+ "about": "P170 dub.mjs: lines the static scan cannot see (keys built at run time), speaker overrides and skips. chapter1.js talk: case 'tim' / 'lulu' say 'c1_' + id (+ '_heat' once the water is back). prologue.js baseTalk: Pippa says pippaKey() (pr_pippa, pr_pippa_again in chapter 1; pr_pippa_shop later). Skipped: Doran's snore (not words; the Expressive voice keeps it). The rest of lines[]: heard in the running game by tools/voices/dub-sweep.mjs (every person present at the start of each chapter, talked to through the story). Then, so that a later visit in these chapters is dubbed too: the four prologue lines said with a speaker variable ([id, id === 'gilbert' ? ... ]), and the chapter-1-2 lines of the residents met (rs_<id>_dry/0/1/2/work/hot/g0/g1; Bram, Odile and Nell's side stories; Sefa's shop; the ticket counter's well/project lines). Second pass (28.11 night, DUB-170.md): Zoé's yard calls (openingsteps.js speak, tutorial.js t2_hint_*: bubbles, now voiced); the chapter 1-2 lines of PUZZLES-182 and STUCK-190 said in hero(...) lists; VESK-176's office-picture line (chapter 3); the chapter 1-2 lines of NPCS-179's new people (rs_<id>_dry/0/1/2/work/hot/g0/g1, Miss Bloop's case, Tibbo's bulb, Old Tim's namesake, Gleb's notes); Pico and Dot (premade voices now).",
  "lines": [
   {
    "ch": "project",
@@ -520,6 +520,351 @@
    "ch": "project",
    "id": "cs_corla",
    "key": "cs_corla_project_ship"
+  },
+  {
+   "ch": "well",
+   "id": "zoe",
+   "key": "t2_zoe_call"
+  },
+  {
+   "ch": "well",
+   "id": "zoe",
+   "key": "t2_dino_woke"
+  },
+  {
+   "ch": "well",
+   "id": "zoe",
+   "key": "t2_zoe_done"
+  },
+  {
+   "ch": "well",
+   "id": "zoe",
+   "key": "t2_zoe_close"
+  },
+  {
+   "ch": "well",
+   "id": "zoe",
+   "key": "t2_call_kettle"
+  },
+  {
+   "ch": "well",
+   "id": "zoe",
+   "key": "t2_call_go"
+  },
+  {
+   "ch": "well",
+   "id": "zoe",
+   "key": "t2_hint_inv"
+  },
+  {
+   "ch": "well",
+   "id": "zoe",
+   "key": "t2_hint_tap"
+  },
+  {
+   "ch": "well",
+   "id": "zoe",
+   "key": "t2_hint_barrels"
+  },
+  {
+   "ch": "well",
+   "id": "zoe",
+   "key": "t2_hint_dino"
+  },
+  {
+   "ch": "well",
+   "id": "zoe",
+   "key": "t2_hint_pipe"
+  },
+  {
+   "ch": "project",
+   "id": "hero",
+   "key": "p182_boards_fist"
+  },
+  {
+   "ch": "project",
+   "id": "hero",
+   "key": "p182_tin_low"
+  },
+  {
+   "ch": "project",
+   "id": "hero",
+   "key": "p190_dark_buy"
+  },
+  {
+   "ch": "project",
+   "id": "hero",
+   "key": "p190_dark_lit"
+  },
+  {
+   "ch": "zeelich",
+   "id": "hero",
+   "key": "vk_hs_pic_tw"
+  },
+  {
+   "ch": "well",
+   "id": "zed",
+   "key": "rs_zed_dry"
+  },
+  {
+   "ch": "well",
+   "id": "zed",
+   "key": "rs_zed_0"
+  },
+  {
+   "ch": "well",
+   "id": "zed",
+   "key": "rs_zed_1"
+  },
+  {
+   "ch": "well",
+   "id": "zed",
+   "key": "rs_zed_work"
+  },
+  {
+   "ch": "project",
+   "id": "zed",
+   "key": "rs_zed_hot"
+  },
+  {
+   "ch": "well",
+   "id": "felix",
+   "key": "rs_felix_dry"
+  },
+  {
+   "ch": "well",
+   "id": "felix",
+   "key": "rs_felix_0"
+  },
+  {
+   "ch": "well",
+   "id": "felix",
+   "key": "rs_felix_1"
+  },
+  {
+   "ch": "well",
+   "id": "felix",
+   "key": "rs_felix_2"
+  },
+  {
+   "ch": "well",
+   "id": "felix",
+   "key": "rs_felix_work"
+  },
+  {
+   "ch": "project",
+   "id": "felix",
+   "key": "rs_felix_hot"
+  },
+  {
+   "ch": "well",
+   "id": "amos",
+   "key": "am_0"
+  },
+  {
+   "ch": "well",
+   "id": "amos",
+   "key": "am_1"
+  },
+  {
+   "ch": "well",
+   "id": "missbloop",
+   "key": "rs_missbloop_0"
+  },
+  {
+   "ch": "well",
+   "id": "missbloop",
+   "key": "rs_missbloop_1"
+  },
+  {
+   "ch": "well",
+   "id": "missbloop",
+   "key": "rs_missbloop_2"
+  },
+  {
+   "ch": "project",
+   "id": "missbloop",
+   "key": "mb179_ask1"
+  },
+  {
+   "ch": "project",
+   "id": "missbloop",
+   "key": "mb179_ask2"
+  },
+  {
+   "ch": "project",
+   "id": "missbloop",
+   "key": "mb179_wait"
+  },
+  {
+   "ch": "project",
+   "id": "missbloop",
+   "key": "mb179_hint"
+  },
+  {
+   "ch": "project",
+   "id": "missbloop",
+   "key": "mb179_give1"
+  },
+  {
+   "ch": "project",
+   "id": "missbloop",
+   "key": "mb179_give2"
+  },
+  {
+   "ch": "project",
+   "id": "missbloop",
+   "key": "mb179_after"
+  },
+  {
+   "ch": "project",
+   "id": "tibbo",
+   "key": "tb179_bulb1"
+  },
+  {
+   "ch": "project",
+   "id": "tibbo",
+   "key": "tb179_bulb2"
+  },
+  {
+   "ch": "well",
+   "id": "oldtim",
+   "key": "rs_oldtim_dry"
+  },
+  {
+   "ch": "well",
+   "id": "oldtim",
+   "key": "rs_oldtim_0"
+  },
+  {
+   "ch": "well",
+   "id": "oldtim",
+   "key": "rs_oldtim_1"
+  },
+  {
+   "ch": "well",
+   "id": "oldtim",
+   "key": "rs_oldtim_2"
+  },
+  {
+   "ch": "well",
+   "id": "oldtim",
+   "key": "rs_oldtim_work"
+  },
+  {
+   "ch": "well",
+   "id": "tim",
+   "key": "tim179_name"
+  },
+  {
+   "ch": "well",
+   "id": "ferdi",
+   "key": "rs_ferdi_g0"
+  },
+  {
+   "ch": "well",
+   "id": "ferdi",
+   "key": "rs_ferdi_g1"
+  },
+  {
+   "ch": "well",
+   "id": "zp_vrell",
+   "key": "rs_zp_vrell_g0"
+  },
+  {
+   "ch": "well",
+   "id": "zp_vrell",
+   "key": "rs_zp_vrell_g1"
+  },
+  {
+   "ch": "well",
+   "id": "zp_tosk",
+   "key": "rs_zp_tosk_g0"
+  },
+  {
+   "ch": "well",
+   "id": "zp_tosk",
+   "key": "rs_zp_tosk_g1"
+  },
+  {
+   "ch": "well",
+   "id": "gleb",
+   "key": "gl_0"
+  },
+  {
+   "ch": "well",
+   "id": "gleb",
+   "key": "gl_1"
+  },
+  {
+   "ch": "well",
+   "id": "gleb",
+   "key": "gl_2"
+  },
+  {
+   "ch": "well",
+   "id": "gleb",
+   "key": "gl_bloop"
+  },
+  {
+   "ch": "well",
+   "id": "gleb",
+   "key": "gl_square"
+  },
+  {
+   "ch": "well",
+   "id": "gleb",
+   "key": "gl_nudge_none"
+  },
+  {
+   "ch": "well",
+   "id": "pico",
+   "key": "rs_pico_0"
+  },
+  {
+   "ch": "well",
+   "id": "pico",
+   "key": "rs_pico_1"
+  },
+  {
+   "ch": "well",
+   "id": "pico",
+   "key": "rs_pico_2"
+  },
+  {
+   "ch": "project",
+   "id": "pico",
+   "key": "rs_pico_hot"
+  },
+  {
+   "ch": "project",
+   "id": "pico",
+   "key": "rs_pico_gone"
+  },
+  {
+   "ch": "well",
+   "id": "dot",
+   "key": "rs_dot_0"
+  },
+  {
+   "ch": "well",
+   "id": "dot",
+   "key": "rs_dot_1"
+  },
+  {
+   "ch": "well",
+   "id": "dot",
+   "key": "rs_dot_2"
+  },
+  {
+   "ch": "project",
+   "id": "dot",
+   "key": "rs_dot_hot"
+  },
+  {
+   "ch": "project",
+   "id": "dot",
+   "key": "rs_dot_gone"
   }
  ],
  "speaker": {},

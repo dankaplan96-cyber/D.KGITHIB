@@ -1,0 +1,41 @@
+{
+ "1-gleb.mp3": {
+  "voice": {
+   "lufs": -17.1,
+   "truePeak": -2.5
+  },
+  "mix": {
+   "lufs": -17.1,
+   "truePeak": -2
+  },
+  "secs": 48.1,
+  "lines": 6,
+  "dubbedPlayed": 6
+ },
+ "2-lba2-cast-sampler.mp3": {
+  "voice": {
+   "lufs": -18.1,
+   "truePeak": -2.4
+  },
+  "mix": {
+   "lufs": -18.3,
+   "truePeak": -2.1
+  },
+  "secs": 115.4,
+  "lines": 17,
+  "dubbedPlayed": 17
+ },
+ "3-zoe-yard-calls.mp3": {
+  "voice": {
+   "lufs": -17,
+   "truePeak": -2.6
+  },
+  "mix": {
+   "lufs": -18.3,
+   "truePeak": -2.3
+  },
+  "secs": 73.8,
+  "lines": 10,
+  "dubbedPlayed": 10
+ }
+}
