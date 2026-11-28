@@ -19,9 +19,10 @@ player's chapter 2. WORLD_MAP.md's "(ch1)" for the valves and the station gate i
 - **Two planets (PLANET-1):** Twinsun ⇄ Zeelich only by spaceship. Any vehicle "between islands" is Twinsun only:
   Citadel, Desert Island, the Hamalayi.
 - **Fixed stops first:** the user's note on P191. Player-driven vehicles are a later stage.
-- **Nobody flies (STORY_BIBLE, "The Dino-Fly"):** the Dino-Fly is too old to carry anyone over the sea, and he says
-  so in the game (`dinofly.js` `df_rest`: "The sea is too wide for your wings now"). A flown Dino-Fly would reverse
-  this; it is listed as a story question for the user, not assumed.
+- **The Dino-Fly:** the user's own P191 note names "later the Dino-Fly between islands", which is newer than the
+  bible's rule that he is too old and nobody flies (STORY_BIBLE, "The Dino-Fly"), and than Twinsen's line to him in
+  the garden (`dinofly.js` `df_rest`: "The sea is too wide for your wings now"). The tester adds "Twinsen in
+  control". The plan offers both forms (V4) and leaves the story reason open.
 - **Walking is the content of the early game:** the hop-pack's rule (STORY_BIBLE, EQ-1) is "never before chapter 10:
   chapters 1–9 are built on walking and jumping". A vehicle must not undo that.
 
@@ -46,8 +47,8 @@ x −14…14); the glider field (−107, −64); chapter 10's glider landing (�
 | 1 `well` | house → square → harbour → square/well (+ the bay rocks, optional) | 84, 87, 87 | once each | 773 m | No vehicle: this walk teaches the town. |
 | **2 `project`** | house → harbour (Vesk) → Water Office → depot (plateau) → orchard → cliffs → lane/house → **station (tour)** → **house (Arthur's radio)** → **harbour (Doran)** → **spaceport** | 79, 56, 81, 16, 35, 104, **146, 146, 79, 115** | harbour 3 times; house ⇄ station twice | **1,428 m** (most of any chapter; est. 33.5 min, HIGH) | **Hot spot.** The last four legs (~490 m) come after the water is back. |
 | 3 `zeelich` | spaceport deck → street → workshop → three mills → depot → platform | under 60 each (the island is about 100 × 60 m) | — | 424 m | No vehicle. The sky-ferry "Patience" already runs (U-1, optional). |
-| 4 `dig` | pier foot → Kesh → pier (rope) → Kesh → **yacht** to the camp → post (notebook) → stand → dig → **yacht** to Kesh | 30, 30, 30, 54, ~60, ~50, 70 | Kesh ⇄ pier twice | 544 m | Already served: Hesk's yacht covers Kesh ⇄ camp and Kesh ⇄ dig. |
-| **5 `steam`** | Kesh (Brosk) → oasis → Kesh → buried hall → stand → Kesh (heat line) → stand (the log) → post (Dallan) → Kesh (Tarra) → hall (the glider) | 16, 16, 78, 72, 73, 73, ~20, 92, 78 | Kesh, the hall and the stand: a triangle crossed about 6 times | 557 m | **Hot spot.** The yacht stands in Kesh but has no ride in this chapter. |
+| 4 `dig` | the ferry's arrival (`R.dock`, local −108, 4) → Kesh → pier (rope) → Kesh → **yacht** to the camp → post (notebook) → stand → dig → **yacht** to Kesh | 58, 30–58, 30–58, 54, ~60, ~50, 70 | Kesh ⇄ pier twice | 544 m | Already served: Hesk's yacht covers Kesh ⇄ camp and Kesh ⇄ dig. |
+| **5 `steam`** | Kesh (Brosk) → oasis → Kesh → buried hall → stand → Kesh (heat line) → stand (the log) → post (Dallan) → Kesh (Tarra) → hall (the glider) | 16, 16, 78, 72, 73, 73, ~20, 92, 78 | Kesh, the hall and the stand: a triangle crossed about 6 times | 557 m | **Hot spot.** The yacht stays parked where chapter 4 left it (`c4_yacht`) and has no ride in this chapter. |
 | 6 `pass` | foothills → gorge → Lhar → ledge → lift → monastery (escort) | about 45 a leg, mostly one way | once | 697 m (a bot stall counted) | No vehicle: the escort and the climb are the chapter. |
 | 7 `observatory` | monastery ⇄ observatory ⇄ glacier basin | about 55 a leg | twice | 309 m | No vehicle. |
 | 8 `evacuation` | house → square (Gilbert) → fort lever (−33, −70) → hand pump → lever → depot → **quay (Lulu)** → **depot** → Water Office → shop → (Zoé's run) → lane pump room → landing → station control room → spaceport | 84, 66, …, 42, **110, 110**, 81, 40, …, ~70, …, ~130, 109 | depot ⇄ quay twice; north ⇄ south twice | **1,086 m** | **Hot spot**, if a Citadel line runs in this chapter (open question, section 6). |
@@ -72,12 +73,15 @@ in chapters 5 and 10, between Kesh, the buried hall and the post. Zeelich and th
 | `src/game/travelfilm.js` | The journey films (TRAVEL-1, the user 2.11: "every kind of vehicle must work"): the craft leaving, the scene change, the craft arriving; hold to skip; the scenery is built when the film starts and freed after. Hover paths exist for the shuttle, a gliding path, a ferry path. | A short depart/arrive film for a new craft. |
 | `src/game/desert.js` `R.yacht` + `keshlife.js` `YACHT_ROUTES` | Hesk's sand-yacht: three wheels, striped sail. `ride(key, hero, done)` carries Twinsen along a polyline at 11 m/s in the `cutscene` state, the hull's collider off, then parks it (`placeAt`, saved as `c4_yacht`). Routes: Kesh ⇄ camp, Kesh ⇄ dig. Hesk's flag poles keep 2.4 m clear of every route (`POLE_CLEAR`, `routeDist`). The YACHT STOP board stands by its berth. Used by `story/dig.js` only (chapter 4). | More stops on Desert Island in chapter 5. |
 | `src/game/skyferry.js` + `story/ferry.js` | Zeelich's sky-ferry "Patience": two berths, `makeRoute(from, to)` (sidle out, open water, sidle in, smoothed heading), a walkable deck while moored, a telegraph that starts the sailing. | A boat hop on Citadel, if wanted. |
-| `src/game/shuttle.js` | The Esmer shuttle model and its hover glow. | Style reference for a Project hover-cart. |
+| `src/game/shuttle.js` | The Esmer shuttle model and its hover glow. | Style reference, if V1 is a hover-cart instead. |
+| `src/game/lanegate.js` + `story/laneline.js` (CAMPAIGN-6) | **The Project's list cart**, chapter 8 only: a motor wagon in the Project's teal with two side benches and a driver's bench behind the bonnet. It drives set paths on the plaza road and the lane (`LANE.PATHS`: `pass`, `come`, `back`, `leave`, from z 36 to the lane's landing at z 62.7) and seats the story's people (`seat(i)`, `driver()`). It has a CART STOP · LANE landing with a bench and sign, and a notice board on the lighthouse path listing its stops: 1 BRIDGE, 2 PLAZA, 3 FIELDS, 4 LANE GATE, 5 LIGHTHOUSE PATH. It is a scene prop: the player never rides it. | **A ready model, stops and a story for V1** (section 3.2). |
+| `shelters.js` `addCart` | Chapter 8's hand carts loaded with sacks and bundles (scenery). | — |
 | Lifts (`hamalayi.js` `R.lift.ride`, `zlift.js`) | Riders carried on a platform. | Rider handling. |
 | `src/game/dinofly.js` | The Dino-Fly model (skinned, own skeleton, `assets/poly/dinofly.json`), poses: dozing, alert, wing stretch. **No flight cycle, no rider seat, no flight control.** | Only the model and rig for a later flight. |
 | `src/game/jetpack.js` | The hop-pack: a mode on top of the hero's controller, with ground checks and story limits. | Precedent for a "mounted" hero mode and for limits written into the story. |
 
-No horse or car model exists in `src/` (searched: "horse" finds only the horseshoe arches).
+No riding animal exists in `src/` (searched: "horse" finds only the horseshoe arches). The only road vehicle is the
+list cart above.
 
 ## 3. The candidates
 
@@ -87,39 +91,47 @@ No horse or car model exists in `src/` (searched: "horse" finds only the horsesh
 |---|---|---|
 | Project tram, cart or taxi on Citadel (the user) | Chapter 2's last four legs ~490 m; chapter 8 ~450–600 m; chapter 10 ~150 m saved on Citadel | **Proposed: V1, first step.** |
 | Small boat, harbour ⇄ beach (the user) | Harbour → lighthouse 48 m, harbour → bay beach ~70 m, harbour → house 79 m: under a minute of walking a trip | **Not proposed now: low backtracking value. The user's choice** (sketch in 3.6). It could instead open the unused west islet, as a new place rather than a shortcut. |
-| A car (tester) | Citadel has no road network: four terraces joined by stairs, streets 3–6 m wide with people walking; the Desert's open plain would suit one | **Not on Citadel.** On Desert Island it is an alternative to V3 (cheaper: no skeleton). |
+| A car (tester) | A player-driven car on Citadel: the town is four terraces joined by stairs, with narrow streets and people walking. The Project's list cart already drives the plaza road and the lane | **As a fixed-route car: yes, V1 is a car** (the list cart). Not player-driven on Citadel. On Desert Island a driven buggy is an alternative to V3 (cheaper: no skeleton). |
 | LBA1's blue horse, our own design (tester) | Desert Island's plain (263 × 214 m) and its free play | **Proposed as V3, later.** The LBA1 original was not checked against reference material in this plan; the design below is ours. |
-| Flying the Dino-Fly, Twinsen in control (tester) | Twinsun's three regions; no backtracking inside a region | **Proposed as V4, last, and only if the user changes the "nobody flies" rule.** |
+| The Dino-Fly between islands (the user; "Twinsen in control" is the tester's) | The ferry and the glider already link Twinsun's three regions by menu, so a Dino-Fly saves no walking; its value is the experience | **Proposed as V4, last**, in two forms: a fixed-stop ride (the user's) or player-steered (the tester's). The story reason is open. |
 
 The four proposed vehicles:
 
-### 3.2 V1: the Sunbridge runabout (Citadel; fixed stops)
+### 3.2 V1: the Project's town cart (Citadel; fixed stops)
 
-- **What it is.** The Project's public cart for the town: a low open hover-cart for four on two benches, riding about
-  half a metre up on a pale blue glow like the Esmer shuttles' (so it rides over the terrace stairs on set lanes and
-  needs no rails). It has teal Project paint with brass rails, a striped canopy like the town's awnings, the
-  Sunbridge sun on its nose, and a hand bell. Its stops are teal posts with a round sign listing the stops and a bell
-  to call it. It is the Project being useful before its cost shows, like the heat posts.
-- **Stops (5):** the harbour quay (by the ferry board); the square (its south side, off the plaza steps); the lane by
-  Twinsen's house; the spaceport bridge (east shore); the station gate on the plateau. Later, if wanted: the lighthouse
-  path, the glider field.
-- **Unlocks:** chapter 2, when the water is back (`c1_water`, the flag that already lights the heat posts and opens
-  the station gate). Story reason: the Project's power line comes on with the water. Closed in chapter 1. Closed
-  during Zoé's playable segments (her stealth is designed on foot) unless the user decides otherwise. Chapter 8: open
-  question (section 6).
-- **Controls:** fixed route. At a stop post, E opens the list of open stops; the ride is a short film (the cart
-  pulling away, the cart arriving, hold to skip) around the scene change; he steps off at the stop.
+- **What it is.** The motor wagon chapter 8 already has (`lanegate.js`: the Project's teal, two side benches, the
+  driver's bench behind the bonnet), running earlier as the Project's public cart for the town. That gives the story a
+  shape that is already half built: in chapter 2 the cart carries anyone, a working service the town gets used to;
+  in chapter 8 the same cart becomes the list cart, with seats only for names on the Project's list (CAMPAIGN-6). The
+  player sees the system work before its cost shows, which is how the bible wants Vesk's project introduced. Its
+  stops get the landing's kind of sign (CART STOP · …) and a bench. A hover-cart in the shuttles' style is the
+  alternative if the user prefers a new look.
+- **Stops (5):** the harbour quay (by the ferry board); the plaza (PLAZA is already stop 2 on the chapter 8 board);
+  the lane's cart landing by Twinsen's house (already built); the spaceport bridge (BRIDGE is stop 1); the station
+  gate on the plateau. Later, if wanted: the lighthouse path (stop 5 on the board), the glider field.
+- **Unlocks:** chapter 2, when the water is back (`c1_water`; the flag that opens the station gate,
+  `chapter1.js` line 1011; that it also lights the heat posts is to be confirmed). Story reason: the Project's service
+  starts with the water. Closed in chapter 1. Closed during Zoé's playable segments (her stealth is designed on foot)
+  unless the user decides otherwise. Chapter 8: open question (section 6).
+- **Controls:** fixed route. At a stop, E opens the list of open stops; the ride is a short film (the cart pulling
+  away, the cart arriving, hold to skip) around the scene change; he steps off at the stop.
 - **Cost: S–M** for this first stage: stops, routes and gates in `travel.js` (the Citadel branch of `travelTo` already
-  moves him and saves); a new mode's title, prompt and board; the cart model (kit pieces, as `shuttle.js` is built);
-  a low hover path in `travelfilm.js`; the stops on the Holomap; English and Hebrew lines. **Stage 2 (M–L, only if the
-  user wants it):** a ride he watches from aboard, carried along a route as the yacht carries him, which needs lanes
-  clear of every prop, walker and camera occluder through town.
+  moves him and saves); a new mode's title, prompt and board; the cart model reused from `lanegate.js` (its Batch,
+  `pose`, `seat`, `driver`); a ground path for the film in `travelfilm.js` (its paths are for craft that fly or sail,
+  so this one is new); the stops on the Holomap; English and Hebrew lines. **Stage 2 (M–L, only if the user wants
+  it):** a ride he watches from his seat, the cart driven along its path as in chapter 8's scene. That needs paths
+  clear of every prop, walker and camera occluder through town, and a check that a wheeled cart can reach the plateau
+  at all (the chapter 8 paths run only from z 36 to the lane; the plateau is 14 m up by stairs). If it cannot, the
+  station stop moves to the foot of the plateau's stair, or that leg stays a film.
 
 ### 3.3 V2: Hesk's yacht line (Desert Island; fixed stops)
 
 - **What it is.** Hesk's existing sand-yacht, running as a line in chapter 5 as well as chapter 4.
 - **Stops:** Kesh (the YACHT STOP board), Ilka's camp, the dig (outside its gate, as now), plus two new ones: the
-  buried hall (outside its door) and the test stand outside the post's gate. Optional: the pier foot.
+  buried hall (outside its door) and the test stand outside the post's gate. Optional: the pier foot. The chapter
+  starts with the yacht wherever chapter 4 parked it (`c4_yacht`: Kesh, the camp or the dig); Hesk waits beside it.
+- **The stand stop opens in chapter 5 only.** In chapter 4 the walk from the camp to the post is the sandstorm
+  stealth, and the ride must not deliver him to the post's gate.
 - **Unlocks:** chapter 4 after the mast rope (`c4_rope`, as now); chapter 5 from its start (Hesk is on the island all chapter, until he
   flies the glider at its end: `steam.js` places him). The hall stop is open from the start of chapter 5 (digging the door out with
   Brosk's shovel stays the gate). Chapter 10 and free play: who drives once Hesk flies the glider is an open question
@@ -148,20 +160,26 @@ The four proposed vehicles:
   `actors.js` GAITS) with a wider body and no-go zones, a camera for the higher speed. **A car or buggy instead: M–L**
   (no skeleton, but still a driven controller, wheels on the heightfield, and no-go zones).
 
-### 3.5 V4: flying the Dino-Fly (Twinsun; player-steered; last)
+### 3.5 V4: the Dino-Fly between Twinsun's islands (last)
 
-- **What it is.** Twinsen on the old Dino-Fly's back, between Twinsun's three regions only.
-- **Stops:** perches at each region's arrival field (Citadel's glider field or the garden rise, Desert Island's glider
-  field, the Hamalayi foothills). He takes off and lands only there.
-- **Unlocks:** late in the story or after it (free roam). **The reason is open**: the bible says he is too old and
-  nobody flies (a healing, a harness, one last flight, or no flight at all are all possible answers).
-- **Controls:** player-steered in a sky between the regions: sea, clouds and the islands far off as simple
-  silhouettes. He steers toward the island he wants; reaching its circle lands at its perch. No free flight over a
-  region: that would skip every walking gate.
-- **Looks:** the existing model, wings open in flight, a simple saddle with a strap. It needs a flight cycle.
-- **Cost: L** (the largest): a wing-beat cycle and a glide pose, a rider seat, a flight controller and camera, the sky
-  scene between regions (the regions are separate areas far apart in the world, Citadel at the origin, Desert Island at
-  x 3400, the Hamalayi at x 4300, so no continuous world exists to fly over), perches, the Holomap, the film rules.
+- **What it is.** Twinsen on the old Dino-Fly's back, between Twinsun's three regions only (PLANET-1). It saves no
+  walking (the ferry and the glider already link the same regions by menu); its value is the old friendship and the
+  flight itself.
+- **Stops:** perches at each region's arrival field (the garden rise where he naps, Desert Island's glider field, the
+  Hamalayi foothills). He takes off and lands only there.
+- **Unlocks:** late in the story or after it (free roam). **The reason is open.** Today the bible says he is too old
+  and nobody flies, and Twinsen tells him the sea is too wide for his wings. Any answer has to sit with that line (a
+  healing, a harness, one last flight, or no flight at all).
+- **Two forms:**
+  - **(a) Fixed stops, the user's example (cost M):** a new mode in `travel.js` with its own journey film (the
+    glider's film is the pattern): he climbs on in the garden, the film shows the flight, he lands at the other
+    perch. Needs a wing-beat cycle and a rider pose for the film only.
+  - **(b) Twinsen in control, the tester's (cost L):** player-steered in a sky between the regions (sea, clouds, the
+    islands far off as simple silhouettes); reaching an island's circle lands at its perch. The regions are separate
+    areas far apart in the world (Citadel at the origin, Desert Island at x 3400, the Hamalayi at x 4300), so no
+    continuous world exists to fly over: the sky scene is new. Also a flight controller and camera. No free flight
+    over a region: that would skip every walking gate.
+- **Looks:** the existing model with wings open, a simple saddle with a strap.
 
 ### 3.6 The boat, if the user wants it (sketch)
 
@@ -172,9 +190,9 @@ evacuation; a boat line must not take that over.
 
 ## 4. Recommended first step
 
-**1. V1 stage 1, the Sunbridge runabout on Citadel (S–M).** It sits on the line where most of the game's backtracking
-is, it needs no new engine (`travel.js` already moves him within Citadel and saves), and it opens on a flag that
-already exists, so old saves need nothing new. **Where first:** chapter 2 (`project`), from `c1_water` on, with the
+**1. V1 stage 1, the Project's town cart on Citadel (S–M).** It sits on the line where most of the game's
+backtracking is, it needs no new engine (`travel.js` already moves him within Citadel and saves), its model and two
+of its stops already exist (`lanegate.js`), and it opens on a flag that already exists, so old saves need nothing new. **Where first:** chapter 2 (`project`), from `c1_water` on, with the
 five stops. Saving: about 490 m of chapter 2's last four legs (about 4 minutes at a walk, 1.6 at a run), then chapters
 8 and 10 and free play as the user decides.
 
@@ -213,21 +231,23 @@ chapter 1, before `c1_water`, or to Zoé; a chapter 1 or 2 save from before the 
   post. No save may leave him on a vehicle that is no longer there.
 - **The performance budget.** A new craft is merged per material, as the harbour's boat and ferry are
   (`island.js` `mergeStatic`); film scenery is built for the film and freed after; Desert and Hamalayi content stays in
-  their lazy groups (`regions.js`). The budgets in FPS30.md and CPU-RELIEF.md apply; no figure is claimed here. V4's sky
-  scene is the one with real cost.
+  their lazy groups (`regions.js`). The budgets in FPS30.md and CPU-RELIEF.md apply; no figure is claimed here. V4(b)'s
+  sky scene is the one with real cost.
 - **The changed island in chapter 8 and Zoé's parts.** Chapter 8 changes Citadel (the heat posts dark, the square
-  fenced, the queues). Whether the runabout runs then is the user's choice (section 6); stage 1 must close it cleanly
+  fenced, the queues). Whether the town cart carries him then is the user's choice (section 6); stage 1 must close it cleanly
   for any chapter where it does not run. Zoé's playable segments (chapters 2 and 8) stay on foot unless decided
   otherwise.
 
 ## 6. Open questions for the user
 
 1. **V1 stage 1 or stage 2:** a short film between stops (cheaper, first), or a ride he watches from aboard (later)?
-2. **The runabout in chapter 8,** when the heat posts are dark: (a) dark too (chapter 8 loses its saving); (b) it runs
-   only to the spaceport, for people on the Project's list (it shows the plan's cost; he cannot ride); (c) the town
-   runs it itself once Twinsen has helped. Left open.
-3. **Who drives the runabout:** no driver (bell and lane), a Project worker, or someone the player already knows.
+2. **The town cart in chapter 8,** when it is already the Project's list cart (CAMPAIGN-6) and the heat posts are dark:
+   (a) list only, he cannot ride, as chapter 8's story has it now (chapter 8 keeps its walking); (b) he may ride it
+   between stops it still serves; (c) after the lane's people board, the town runs it for everyone. Left open.
+3. **Who drives the town cart** in chapter 2: a Project driver (chapter 8's cart has a driver's bench), or someone the
+   player already knows.
 4. **Who drives Hesk's yacht** in chapter 10 and free play, when Hesk flies the glider.
 5. **V3, horse or car:** a blue riding animal (our design) or a buggy, and whose it is.
-6. **V4:** may the Dino-Fly fly again, and why? Today the bible and his own line say no.
+6. **V4:** may the Dino-Fly fly again, and why? Fixed stops (a) or Twinsen in control (b)? Today the bible and
+   Twinsen's line in the garden say no.
 7. **The boat:** wanted, given the small saving?
