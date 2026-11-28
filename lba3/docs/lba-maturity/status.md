@@ -265,6 +265,7 @@ v68 published 9.11 (1794197460-ceb9): Desert Island and the Hamalayi passes, DOO
 | P185 | 28.11 | Pilot tester: a chronology slip — in his old LBA1 cell (the Project building) Twinsen says he was there "twelve years" ago, but the game is 12 years after LBA2, and LBA1 was earlier; he also welcomes the era's changes (the Project reshaping Citadel and Desert Island), as LBA2 changed LBA1's world | pilot feedback | fixed 28.11 game-wide: as_cell1 "All these years…", rs_bashir_kdry "Back in the day…" (FunFrock's LBA1 men); hs_worker4_l kept (FunFrock was beaten again at LBA2's end, twelve years ago); EN+HE |
 | P186 | 28.11 | Pilot tester: make Twinsen's RUN animation more like LBA1/LBA2's (the iconic one); the jump too, optionally ("running is more iconic") | pilot feedback | queued: an animation pass on Twinsen's run (our own keyframes in that spirit, no original files), before/after video frames for the user; jump optional after; same speed and controls |
 | P187 | 28.11 | Pilot tester: LOVES the playable Zoé segments | pilot feedback | KEEP: protect them in every change; a candidate for more Zoé play later (the user decides) |
+| P188 | 28.11 | Pilot tester: make the first cutscene more complex, cinematic, interesting and memorable — the first one especially needs to be special | pilot feedback | the user 28.11: REBUILD with a cold open (something waking under the island), dawn over Twinsun, the Sunbridge Project arriving (introduces it, P181b), then the family; a short script first for the user's approval (OPENING-188) |
 
 ## Waves (cloud)
 
