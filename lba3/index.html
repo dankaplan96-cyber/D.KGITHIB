@@ -6,6 +6,9 @@
   <meta name="theme-color" content="#0d1720">
   <title>The Awakening — a fan-made LBA tribute</title>
   <meta name="description" content="The Awakening: a free, unofficial fan-made tribute and sequel to Little Big Adventure 2, playable in the browser.">
+  <!-- P156: the title's music asked for first, as the page is read (src/engine/music.js prefetchTitleMusic takes them over) -->
+  <link rel="preload" href="assets/music/main_theme.mp3" as="fetch" crossorigin>
+  <link rel="preload" href="assets/music/manifest.json" as="fetch" crossorigin>
   <link rel="stylesheet" href="assets/fonts/rubik.css">
   <link rel="stylesheet" href="css/style.css">
   <script type="importmap">

@@ -12,6 +12,7 @@ import { preloadCharacters } from './game/characters.js';
 import { Environment } from './engine/environment.js';
 import { Weather, weatherEnabled } from './game/weather.js';
 import { AudioEngine } from './engine/audio.js';
+import { prefetchTitleMusic, MOODS } from './engine/music.js';
 import { driveMouth, setVoiceMode } from './engine/voice.js';
 import { Perf, gpuQuality, oldGpuQuality, integratedGpu, startupMark, startupReport } from './engine/perf.js';
 import { Bench } from './engine/bench.js';
@@ -733,6 +734,8 @@ class Game {
     //  one: making it took 385–446 ms of the main thread on the laptop, on the click on New Game (audio.js init))
     await nextPaint(); lap('paint');
     this.audio.prepare?.();
+    // (P156: and the title's track decoded on it now, from the bytes fetched as the page started: ready before the title)
+    this.titleMusic = this.audio.music?.preload?.(this.audio._pre) || Promise.resolve(null);
     lap('audioContext');
     await step('Almost there…', 0.96, 'shadowPrograms', 1000);
     // (TITLE-LOAD: the depth programs a few kinds of caster at a time, a painted frame between: each chunk's compile is its
@@ -767,7 +770,13 @@ class Game {
     sessionStorage.removeItem(BOOT_KEY);
     loadBar(1, 150);
     try { localStorage.setItem(LOADT_KEY, JSON.stringify({ total: this.loadTimes.total, shaders: this.loadTimes.shaders, pace: this.regions.speed, prep: this.loadTimes.prep })); } catch { /* (private mode) */ }
+    // (P156: a title track still decoding gets a moment more — never a wait on a fetch: a slow one plays when it arrives)
+    if (this.titleMusic) await Promise.race([this.titleMusic, new Promise((r) => setTimeout(r, TITLE_MUSIC_WAIT))]);
+    this.loadTimes.titleMusic = !!this.audio.music?.buffers.get(MOODS.title)?.buf;
     $('#loading').classList.add('hidden');
+    // (P156: in a page's frame — itch.io runs the game in one — the keys go to the frame only once it has the focus: the
+    //  "Run game" click left it on the page round it, so the first key did nothing, sound included)
+    try { if (window.top !== window && document.hasFocus && !document.hasFocus()) window.focus(); } catch { /* a frame of another origin: focus() is still allowed on itself */ }
     // the loading tune hands over to the game's music where the window may play sound unasked (the desktop app)
     if (window.loadMusicEnd?.(true)) this.audio.init();
     else {
@@ -3674,6 +3683,9 @@ class Game {
 }
 
 const MAX_STEP = 1 / 30, MAX_SUB = 4, STEP_TOL = 0.1; // (see Game.advance)
+// P156: the longest the title waits for its own music still decoding (ms): the bytes are fetched from the page's start, so
+// they are normally decoded long before; a slow fetch is not waited on (it plays when it comes)
+const TITLE_MUSIC_WAIT = 600;
 // TITLE-LOAD: the longest slice of texture-layer reading (drawbatch.js warmLayers) in one task, behind the black or the
 // loading screen (ms; a slice ends at the first piece past it)
 const LAYER_SLICE_MS = 30;
@@ -3849,6 +3861,8 @@ const meaSting = () => {
   window.loadMusicEnd = end;
   setTimeout(() => end(false), 64000);
 };
+// P156: the title's music asked for before anything else the page fetches (engine/music.js prefetchTitleMusic)
+prefetchTitleMusic();
 if (SPLASH_MS) meaSting();
 loadBar(0.08);
 // resolves after the browser has painted (so a loading message shows before a long synchronous step)
