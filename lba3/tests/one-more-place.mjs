@@ -131,7 +131,7 @@ await shot('04-tuning-close-up', false);
 const c2 = await ev(() => tuneTo('ArrowRight', /RADIO/));
 await ev(() => game.step(3));
 const c2b = await ev(() => ({ strip: document.querySelector('#omtune')?.textContent, wrong: game.flags.dx_om_wrong, tuned: !!game.flags.dx_om_tuned, state: game.state }));
-check('INPUT, a wrong station by sight (→ held until the eye opens wide): the project\'s bulletin in the caption; Brix: not that; counted, nothing lost, still tuning', c2.eye > 0.97 && /Joint Project/.test(c2.cap) && /Not that/.test(c2b.strip) && c2b.wrong === 1 && !c2b.tuned && c2b.state === 'cutscene', { c2, c2b });
+check('INPUT, a wrong station by sight (→ held until the eye opens wide): the project\'s bulletin in the caption; Brix: not that; counted, nothing lost, still tuning', c2.eye > 0.97 && /Sunbridge Project/.test(c2.cap) && /Not that/.test(c2b.strip) && c2b.wrong === 1 && !c2b.tuned && c2b.state === 'cutscene', { c2, c2b });
 await shot('05-a-wrong-station', false);
 const c3 = await ev(() => { const G = game; G.input.keys.add('ArrowRight'); G.step(0.6); G.input.keys.delete('ArrowRight'); G.step(0.1); const k = O().tune.k; P.tap('KeyE', 0.1); G.step(0.2); return { k: +k.toFixed(3), state: G.state, dial: G.flags.dx_om_dial, mood: G.audio.mood }; });
 check('INPUT: E lets go half way: back in play, the needle\'s place kept (dx_om_dial), the house\'s music back', c3.state === 'play' && Math.abs(c3.dial - c3.k) < 0.002 && c3.mood === 'home', c3);

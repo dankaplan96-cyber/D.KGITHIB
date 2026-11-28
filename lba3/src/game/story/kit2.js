@@ -30,6 +30,7 @@ import { pocketSetModel, LANCE } from '../tools.js';
 import { WATER_FLOOR } from '../../engine/physics.js';
 export const TIN_KASHES = 10;   // Twinsen's old tin (CLOVER-BALANCE option A, 25.11: kashes in place of its clover leaf)
 import '../text/kit2.js';
+import { alongPoint } from './edgereach.js';
 
 const SPOT = {
   set: { x: 3.5, z: 1.95, a: -0.5 },     // house-local: on the rug in Arthur's toy corner, between his boat and the radio's table
@@ -148,7 +149,15 @@ export class Kit2 extends ChapterBase {
   waterNear() {
     const g = this.game, h = g.hero, f = this.f, L = g.world?.life, near = (x, z, r) => Math.hypot(x - h.pos.x, z - h.pos.z) < r;
     // (PURPOSES: on Desert Island, the old corral's troughs north of the post: desertold.js R.troughs)
-    if (g.room) { for (const T of (g.room.id === 'desert' && g.room.troughs) || []) if (near(T.x, T.z, FILL_R + 1.0)) return { x: T.x, z: T.z, what: 'trough' }; return null; }
+    // (STUCK-190: a trough is 3.2 m long: the nearest point of its length, not its middle only — the jar's lesson, P189)
+    if (g.room) {
+      for (const T of (g.room.id === 'desert' && g.room.troughs) || []) {
+        if (near(T.x, T.z, FILL_R + 1.0)) return { x: T.x, z: T.z, what: 'trough' };
+        const p = alongPoint(h.pos.x, h.pos.z, T.x, T.z, (T.len || 3.2) / 2 - 0.2, T.ry || 0);
+        if (near(p.x, p.z, FILL_R + 0.6)) return { x: p.x, z: p.z, what: 'trough' };
+      }
+      return null;
+    }
     if (L?.trough && f.l_pump) { const x = L.trough.x + 0.75, z = L.trough.z; if (near(x, z, FILL_R)) return { x: L.trough.x, z, what: 'trough' }; }
     if (this.valve && f.e2_valve && near(this.valve.basin.x, this.valve.basin.z, FILL_R + 0.3)) return { x: this.valve.basin.x, z: this.valve.basin.z, what: 'basin' };
     const W = g.world;

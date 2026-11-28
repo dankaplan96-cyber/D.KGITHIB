@@ -21,6 +21,7 @@ import { ChapterBase } from './base.js';
 import { esmerShuttle } from '../shuttle.js';
 import { crossByShip } from '../travelfilm.js';
 import '../text/ch2.js';
+import '../text/stuck190.js';
 import { revealBeat, twoShot, solidAt } from './revealcam.js';
 import { LiftThread } from './zeelift.js';
 import { f58, DRONE_EARLY, ZGUARD_PAUSE } from '../fight58.js';
@@ -230,7 +231,7 @@ export class Chapter2 extends ChapterBase {
     } else if (g.room?.id === 'lighttop' && f.c2_zoeStart && !f.c2_broadcast) {
       for (const s of g.room.searches || []) {
         const m = /^dial(\d)$/.exec(s.id);
-        if (m) consider(dist(s.x, s.z), s.r, { kind: 'c2dial', i: +m[1] - 1, label: 'p_dial' });
+        if (m) consider(dist(s.x, s.z), s.r + 0.2, { kind: 'c2dial', i: +m[1] - 1, label: 'p_dial' });   // (STUCK-190: the same reach as chapter 14's dials, network.js c10dial: P181f was played here, in chapter 3)
         if (s.id === 'mic') consider(dist(s.x, s.z), s.r, { kind: 'c2mic', label: 'p_mic' });
       }
     }
@@ -277,7 +278,11 @@ export class Chapter2 extends ChapterBase {
       case 'c2mic': {
         const d = this.dials || [1, 2, 0];
         if (d.every((v, i) => v === SOLUTION[i])) this.broadcast();
-        else { g.audio.play('deny'); this.chain([['zoe', 'c2_mic_wrong'], ['balradio', 'c2_radio_wrong']]); }
+        else {
+          // (STUCK-190: from the second wrong try, a plainer word: which dial is which word)
+          g.audio.play('deny'); this._micWrong = (this._micWrong || 0) + 1;
+          this.chain([['zoe', 'c2_mic_wrong'], ['balradio', 'c2_radio_wrong']], () => { if (this._micWrong >= 2) g.hud.toast('p190_c2_mic2'); });
+        }
         return true;
       }
     }

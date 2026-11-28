@@ -253,7 +253,7 @@ await browser.close();
   await p2.click('#loadgame .slot[data-slot="0"]');
   await p2.evaluate(() => { game.testFreeze = true; for (let i = 0; i < 10; i++) game.step(0.05); });
   const g = await p2.evaluate(() => ({ state: game.state, key: game.flags.chapterKey, coins: game.hero.coins, backup: !!localStorage.getItem('lba3_save_v1_backup_v1'), played: game.played }));
-  check('an old single save (format 1, no time) shows as the Autosave: chapter and place, no date; the six slots empty; it loads through the migration', !o.cont && !o.load && r[0].n === 0 && !r[0].dis && /Autosave/.test(r[0].txt) && /Chapter 2 · The Joint Project/.test(r[0].txt) && /Citadel Island/.test(r[0].txt) && !/\d{4}/.test(r[0].txt) && r.slice(1).every((x) => x.dis) && g.state === 'play' && g.key === 'project' && g.coins === 7 && g.backup && g.played === null, { o, r, g });
+  check('an old single save (format 1, no time) shows as the Autosave: chapter and place, no date; the six slots empty; it loads through the migration', !o.cont && !o.load && r[0].n === 0 && !r[0].dis && /Autosave/.test(r[0].txt) && /Chapter 2 · The Sunbridge Project/.test(r[0].txt) && /Citadel Island/.test(r[0].txt) && !/\d{4}/.test(r[0].txt) && r.slice(1).every((x) => x.dis) && g.state === 'play' && g.key === 'project' && g.coins === 7 && g.backup && g.played === null, { o, r, g });
   await b2.close();
 }
 

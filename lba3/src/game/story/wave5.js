@@ -46,6 +46,7 @@ import { JET } from '../jetpack.js';
 import { CRYSTAL_IDS, CRYSTAL_QUEST } from '../crystals.js';
 import { W5, turn, buildChalkList, buildTinStack, buildCistern, buildBucket, buildIceHole, buildSeam, buildStake, TIN_H } from '../wave5world.js';
 import '../text/wave5.js';
+import '../text/puzzles182.js';
 
 // the tune-ups: the tools' numbers before and after, Nell's price
 export const TUNE = {
@@ -304,6 +305,16 @@ export class Wave5 extends ChapterBase {
     }
   }
   tinHere(n) { const r = SPOTS.tins[n].region; return r === this.here(); }
+  // P182: the tins as things the Esmer line can be cast at (story/kit2b.js lineTargets): the cord reaches one and slips
+  // off (it is wired to its rock): the toast says someone has to go up. Nothing moves; the hop-pack stays the way up
+  lineTins() {
+    const out = [], f = this.f, g = this.game;
+    for (const n of [1, 2, 3]) {
+      const S = W5.tins?.[n]; if (!S || f['w5t_' + n] || !this.tinHere(n) || g.hero.pos.y > S.top - 0.35) continue;
+      out.push({ kind: 'thing', id: 'w5tin' + n, x: S.tinAt.x, y: S.top + 0.5, z: S.tinAt.z, pull: () => { g.hud.toast('p182_toast_tintied'); g.audio.play('tSlack'); return false; } });
+    }
+    return out;
+  }
   interact(it) {
     if (typeof it?.kind !== 'string' || !/^w5[ntcsb]_/.test(it.kind)) return false;
     const g = this.game, f = this.f, h = g.hero, A = this.A;
@@ -319,7 +330,8 @@ export class Wave5 extends ChapterBase {
         f.w5n_list = true; g.audio.play('paper');
         return say(open, () => g.save(false));
       }
-      case 'w5t_low': return say([A.jetpack ? 'w5t_low_pack' : 'w5t_low']);
+      // (P182: before the pack, that a jump and a line will not do, and who might know: Baldino; w5t_seen lets him say it)
+      case 'w5t_low': if (!A.jetpack && !f.w5t_seen) { f.w5t_seen = true; g.save(false); } return say([A.jetpack ? 'w5t_low_pack' : 'p182_tin_low']);
       case 'w5t_tin': {
         const n = it.n, S = W5.tins[n];
         h.angle = Math.atan2(S.tinAt.x - h.pos.x, S.tinAt.z - h.pos.z);
@@ -493,6 +505,8 @@ export class Wave5 extends ChapterBase {
         if (!(f.w5n_ask || f.w5n_list) || !A.heatflask || f.w5n_sleeve) return false;
         return c([['hero', 'w5n_tashi_ask'], ['lhar1', 'w5n_tashi_give']], () => { f.w5n_sleeve = true; g.found('w5n_sleeve', 'it_w5n_sleeve', () => g.save(false), { icon: 'cyl' }); });
       case 'baldino':
+        // (P182: a tin seen from below before the pack: what they are, and that they wait for his next one)
+        if (!A.jetpack && f.w5t_seen && !f.w5t_balEarly && this.tins() < 3) return D.after(npc, ['p182_bal_tin'], () => { f.w5t_balEarly = true; g.save(false); });
         if (!A.jetpack || f.w5t_ask || this.tins() >= 3) return false;
         return D.after(npc, ['w5t_bal1', 'w5t_bal2'], () => { f.w5t_ask = true; g.save(false); });
       case 'hl_monk':

@@ -39,6 +39,7 @@ import { SHED } from '../ballastra/shed.js';
 import { GROOMS } from '../ballastra/gardenrooms.js';
 import { regionOf } from '../travel.js';
 import '../text/ballastra.js';
+import '../text/stuck190.js';
 
 const gold = '#ffcf4a';
 export const BL_REGIONS = ['ballastra', 'bl_arches', 'bl_gardens'];
@@ -316,7 +317,7 @@ export class Ballastra extends ChapterBase {
         if (it.kick) { h.act('kick', 0.55, () => this.knock(), 0.2); return true; }
         h.act('use', 0.6, () => {
           const first = !f.bl_bypassSeen; f.bl_bypassSeen = true; g.audio.play('clunk');
-          c(first ? [['narrator', 'bl_bypass_stuck'], ['hero', 'bl_tw_knock']] : [['narrator', 'bl_bypass_stuck']]);
+          c(first ? [['narrator', 'bl_bypass_stuck'], ['hero', 'bl_tw_knock']] : [['narrator', 'bl_bypass_stuck']], () => this.blowHow('bypass'));
         }, 0.3);
         return true;
       case 'bl_gate1':
@@ -329,7 +330,7 @@ export class Ballastra extends ChapterBase {
       case 'bl_dunndoor':
         if ((f.bl_silt | 0) < 3) { c([['narrator', 'bl_silt_look']]); return true; }
         if (it.kick) { const A = this.A, p = A.spots.dunnDoor; h.angle = Math.atan2(p.x - h.pos.x, p.z - h.pos.z); h.act('kick', 0.55, () => this.dunnOpen(), 0.2); return true; }
-        c([['narrator', 'bl_door_stuck'], ['bl_dunn', 'bl_du_kick']]);
+        c([['narrator', 'bl_door_stuck'], ['bl_dunn', 'bl_du_kick']], () => this.blowHow('dunn'));
         return true;
       case 'bl_table': c([['narrator', 'bl_table']]); return true;
       case 'bl_plates': c([['narrator', 'bl_plates']]); return true;
@@ -449,7 +450,7 @@ export class Ballastra extends ChapterBase {
   // ---- N3: the pump room and Dunn's door
   wheel() {
     const g = this.game, f = this.f, h = g.hero;
-    if (!f.bl_chain) { const first = !f.bl_chainSeen; f.bl_chainSeen = true; g.audio.play('clang'); this.chain(first ? [['narrator', 'bl_wheel_chain'], ['hero', 'bl_tw_chain']] : [['narrator', 'bl_wheel_chain']]); return; }
+    if (!f.bl_chain) { const first = !f.bl_chainSeen; f.bl_chainSeen = true; g.audio.play('clang'); this.chain(first ? [['narrator', 'bl_wheel_chain'], ['hero', 'bl_tw_chain']] : [['narrator', 'bl_wheel_chain']], () => this.blowHow('chain', 'p190_break_blade')); return; }
     if (!f.bl_pawl) {
       h.act('use', 0.6, () => { const first = !f.bl_pawlSeen; f.bl_pawlSeen = true; g.audio.play('clunk'); g.camRig.shake(0.06); this.chain(first ? [['narrator', 'bl_wheel_pawl'], ['hero', 'bl_tw_pawl']] : [['narrator', 'bl_wheel_pawl']], () => g.updateObjective()); }, 0.3);
       return;
@@ -478,6 +479,11 @@ export class Ballastra extends ChapterBase {
     this.chain([['narrator', 'bl_door_open'], ['bl_dunn', 'bl_du_home']], () => {
       this.story.refreshCast({ walk: true }); g.updateObjective(); g.save(false);
     });
+  }
+  // STUCK-190: what breaks a stuck thing, said once after its first look (saved: p190_br_<id>): a blow (any melee), or a blade
+  blowHow(id, key = 'p190_break_blow') {
+    const g = this.game, f = this.f; if (f['p190_br_' + id]) return; f['p190_br_' + id] = true;
+    g.hud.toast(key, { k: g.hud.key('attack'), b: g.hud.key('b3'), e: g.hud.key('interact') }, 4200);
   }
   meleeHit(o) {
     const g = this.game, f = this.f, r = this.room(), h = g.hero;

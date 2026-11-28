@@ -46,7 +46,7 @@ Object.assign(STR.en, {
   c4_pump_runs: 'The collar slides home. The spray stops, and water spills into the oasis.',
 
   // Hesk and the sand-yacht
-  c4_hesk_1: "You want a ride? My yacht's mast stay snapped in the last storm. No rope, no sail, no ride.",
+  c4_hesk_1: "You want a ride? My yacht's mast rope snapped in the last storm. No rope, no sail, no ride.",
   c4_hesk_rope: "There's a coil of good rope on the pier. Bring it and we'll fly.",
   c4_hesk_wait: "No rope, no ride. There's a coil on the pier, stranger.",
   c4_rope_got: 'A coil of rope. Hesk will be pleased.',

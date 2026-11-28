@@ -22,6 +22,8 @@ import { ChapterBase } from './base.js';
 import { YACHT_ROUTES } from '../keshlife.js';
 import { IH } from '../ihomes.js';
 import '../text/ch4.js';
+import '../text/stuck190.js';
+import { alongPoint } from './edgereach.js';
 import { TestThread } from './digtest.js';
 
 const STORM_PERIOD = 50, STORM_LEN = 28; // (CH4-STORM: the calm between storms 45 → 22 s) // seconds (game time) between storms, and how long one blows
@@ -146,7 +148,12 @@ export class Dig extends ChapterBase {
   // ---------------------------------------------------------------- interaction
   interactables(consider, dist) {
     const g = this.game, f = this.f, D = g.regions?.built('desert'), h = g.hero;   // (LAZY-REGIONS: read each frame: never builds)
-    if (this.isCur() && g.room?.id === 'butemple' && f.c4_seals3 && !f.c4_carving && this.T) consider(dist(this.T.carving.x, this.T.carving.z), 2.2, { kind: 'c4carve', label: 'p_carving' });
+    if (this.isCur() && g.room?.id === 'butemple' && f.c4_seals3 && !f.c4_carving && this.T) {
+      consider(dist(this.T.carving.x, this.T.carving.z), 2.2, { kind: 'c4carve', label: 'p_carving' });
+      // (STUCK-190: the relief is 6.8 m wide on its dais: it answers in front of any part of it, not only its middle)
+      const p = alongPoint(g.hero.pos.x, g.hero.pos.z, this.T.carving.x, this.T.carving.z, 2.8);
+      consider(dist(p.x, p.z), 1.9, { kind: 'c4carve', label: 'p_carving' });
+    }
     // (DESERT-BAR: the notebook is on the foreman's desk inside the post's office, the cabin's own room (ihomes.js). It was
     //  taken from a spot 0.8 m before the office door, inside the door's own way in: walking up to it took him indoors to
     //  an office with no notebook)
@@ -351,7 +358,7 @@ export class Dig extends ChapterBase {
     D.dig.gate.flash(false); g.audio.play('deny');
     const done = () => { g.updateObjective(); g.save(false); };
     if (f.c4_codeTries === 1) this.chain([['hero', 'c4_code_wrong']], done);
-    else { g.hud.toast('c4_toast_code'); done(); }
+    else { g.hud.toast(f.c4_notebook ? 'p190_c4_code2' : 'p190_c4_code2n'); done(); }   // (STUCK-190: the second wrong code says where the code is)
   }
   // what Brosk and Sani add about the pump (Kesh's own talk asks first: story/kesh.js)
   keshLines(id) {
@@ -397,6 +404,7 @@ export class Dig extends ChapterBase {
     const key = open.length ? 'c4_cold_shut' : 'c4_cold';
     const done = () => { g.updateObjective(); g.save(false); };
     if (f.c4_coldHits === 1) this.chain([['hero', key]], done);
+    else if (f.c4_coldHits >= 3) { g.hud.toast(open.length ? 'c4_toast_shut' : 'c4_toast_cold'); g.hud.toast('p190_c4_cold3'); done(); }   // (STUCK-190: the third cold one nearly says it, as Ilka's second word does)
     else { g.hud.toast(open.length ? 'c4_toast_shut' : 'c4_toast_cold'); done(); }
   }
   readCarving() {
@@ -486,7 +494,7 @@ export class Dig extends ChapterBase {
   markers() {
     const f = this.f, D = this.game.regions?.built('desert');
     if (!this.isCur() || !f.c4_started || !D) return [];
-    if (f.c4_seals3) return this.stars(D.dig.door);
+    if (f.c4_seals3) return this.stars(this.game.room?.id === 'butemple' && this.T ? this.T.carving : D.dig.door);   // (STUCK-190: inside the temple, the carving to read)
     if (f.c4_digOpen && f.c4_bottom) return this.stars(D.dig.carvings);
     if (f.c4_digOpen) return this.stars(D.dig);
     const tm = this.test.marker(); if (tm) return this.stars(tm);   // (CAMPAIGN-4: the test stand)
