@@ -137,8 +137,8 @@ Object.assign(STR.en, {
   ep_j_home: 'Home for dinner. A few days late.',
   // EPILOGUE-HOME: free roam, everyone back where they live (story/epilogue.js place; baseTalk's idle_<id>_home)
   ep_lighthouse: "(Zoé's microphone. On the dial, in Arthur's chalk: STATION READY. Nobody has wiped it off.)",
-  ep_vesk_left: "Vesk waits in a Zeelich cell for the joint council's judgement.",
-  ep_vesk_helped: "Vesk waits in a Zeelich cell for the joint council's judgement. He has asked to see the shield's readings every day.",
+  ep_vesk_left: "Vesk waits in a Zeelich cell for the Twin Council's judgement.",
+  ep_vesk_helped: "Vesk waits in a Zeelich cell for the Twin Council's judgement. He has asked to see the shield's readings every day.",
   ep_baldino_vesk: "Vesk sends me notes from his cell. Corrections to my shield. Two of the three were right. I hate that.",
   idle_baldino_home: "Both councils want a shield engineer. I said I'm an inventor. They said that's worse, and hired me anyway.",
   idle_nara_home: "Half heat for everyone now, the docks too. Councillor Brum complained for an hour, then voted for it. Your flower's free.",
