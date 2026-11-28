@@ -648,7 +648,7 @@ const DUBS = new Map();      // name -> { state: 'loading' | 'ready' | 'failed',
 const DUB_BYTES = new Map(); // name -> Promise<ArrayBuffer | null> (kept once fetched)
 const DUBS_KEPT = 24;
 const DUB_WAIT = 2.5;        // (a line whose file is still coming waits this long; then it is voiced as Expressive)
-const DUB_LEVEL = 0.5;       // the files' gain into the voice bus (each file is brought to the manifest's LUFS first)
+const DUB_LEVEL = 0.16;      // the files' gain into the voice bus (each file brought to the manifest's LUFS first; 0.16: a scene about as loud as the Expressive voice through the bus, DUB-170 §5)
 export const dubKey = (id, words) => id + '|' + String(words).replace(/\s+/g, ' ').trim();
 // (tests and tools: where the dubbed files are; null: none, every line Expressive)
 export function dubFiles(url) { DUB_URL = url; DUB = null; DUB_P = null; DUB_DONE = false; DUB_IDX.clear(); DUBS.clear(); DUB_BYTES.clear(); DUB_AHEAD.clear(); }
@@ -872,11 +872,12 @@ export class Babble {
     this.hush(); this.v = null; this.audio.duck?.(false);
   }
   // P170: the dubbed files of a dialogue box's or a film's lines, fetched and decoded now (the box opens with its first)
+  // (returns a promise for the tools' offline renders: resolved once those files are decoded)
   prepareLines(nameKey, texts) {
-    if (!REAL) return;
+    if (!REAL) return Promise.resolve();
     const v = voiceFor(nameKey), sr = this.audio.ctx?.sampleRate ?? this.audio._pre?.sampleRate;
-    const go = () => { for (const t of [].concat(texts)) { const D = dubOf(v, t); if (D) loadDub(D, sr); } };
-    if (DUB) go(); else dubManifest()?.then(go);
+    const go = () => Promise.all([].concat(texts).map((t) => { const D = dubOf(v, t); return D ? loadDub(D, sr) : null; }));
+    return DUB ? go() : (dubManifest()?.then(go) ?? Promise.resolve());
   }
   // is a dubbed line still being heard (not released)
   get dubbing() { const u = this.utt, c = this.audio.ctx; return !!(u && u.dub && !u.released && c && u.end > c.currentTime); }

@@ -78,7 +78,8 @@ export async function renderScene(V, scene, opts = {}) {
     B.mt = t;
     if (unduckAt >= 0 && t >= unduckAt) { const g = duckG.gain; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(1, t + 0.9); unduckAt = -1; }
     // a turn ends where the next begins (the player presses on), or at its own end (`end`)
-    if (cur && cur.end != null && t >= cur.end && open) { B.stop(); open = false; cur = null; }
+    // (P170: a film's subtitle gone: a dubbed line finishes its words, as cinematic.js does; older Babbles ignore it)
+    if (cur && cur.end != null && t >= cur.end && open) { B.stop(cur.mode === 'cine' ? { ring: true } : undefined); open = false; cur = null; }
     while (ti < turns.length && turns[ti].at <= t + 1e-6) {
       const u = turns[ti++];
       if (u.mode === 'cine') { B.stop(); B.start(u.key, { maxDur: u.d ? u.d - 0.2 : undefined }); open = true; }

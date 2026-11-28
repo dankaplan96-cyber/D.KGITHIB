@@ -8,6 +8,7 @@
 //                                    cast file's design.<id> description, written as mp3s to --out (for listening)
 //   node tools/voices/dub.mjs save   --name <id> --pick <1-3> [--key <file>] [--out <dir>]   save that preview to the
 //                                    account as 'LBA3 <Name>' and its voice id into the cast file
+//   node tools/voices/dub.mjs say    --batch <json> [--key <file>]    lines outside the game's text (samplers, auditions)
 //   node tools/voices/dub.mjs usage  [--key <file>]                   the account's characters used this month
 //
 // The API key: the environment variable ELEVENLABS_API_KEY, or a file named with --key. It is only ever sent as the
@@ -53,7 +54,7 @@ const NOT_SPEAKERS = new Set(['narrator', 'note', '']);   // (narration: no voic
 
 // ---------------------------------------------------------------- the game's English text
 let STR = null, voiceFor = null;
-async function text() {
+export async function text() {
   if (STR) return STR;
   const T = join(LBA3, 'src/game/text');
   for (const f of readdirSync(T).filter((x) => x.endsWith('.js'))) await import(join(T, f));
@@ -84,6 +85,9 @@ function scan(file, E) {
     const id = m[1];
     if (isKey(id) && !('n_' + id in E)) continue;   // (a list of keys, not a pair)
     for (const k of m[2].matchAll(/'([a-z][a-zA-Z0-9_]*)'/g)) push(id, k[1], m.index, file + ':' + lineOf(m.index));
+    // (a key built at run time, 'ct_feel_' + it.which: every key of that prefix and one more word; a prefix of two
+    //  words at least, so 'c1_' + id is not every chapter line: those are listed in dub-lines.json)
+    for (const k of m[2].matchAll(/'([a-z][a-z0-9]*_[a-z0-9]+_)'\s*\+/g)) for (const key of Object.keys(E)) if (key.startsWith(k[1]) && /^[a-z0-9]+$/.test(key.slice(k[1].length))) push(id, key, m.index, file + ':' + lineOf(m.index) + ':' + key);
   }
   // say('n_id', t('key')) / say('n_id', [t('key'), ...])
   const S = /say\(\s*'n_([a-z0-9_]+)'\s*,\s*\[?\s*((?:t\('[a-z][a-zA-Z0-9_]*'\)\s*,?\s*)+)/g;
@@ -309,6 +313,26 @@ async function save(args) {
   console.log(`saved ${name} (option ${args.pick || 1}) for ${id}`);
 }
 
+// a few lines outside the game's text (the cast sampler, auditions): [{ speaker, text, out }] in --batch <json>; written
+// where `out` says, never into assets/voice-el; the characters they cost are printed
+async function say(args) {
+  const C = cast(), list = JSON.parse(readFileSync(args.batch, 'utf8'));
+  const key = apiKey(args), u0 = await used(key);
+  let sent = 0;
+  for (const x of list) {
+    const V = voiceOf(C, x.speaker);
+    if (!V) { console.log('not cast: ' + x.speaker); continue; }
+    if (existsSync(x.out)) continue;
+    const settings = { ...V.settings, ...(x.settings || {}) };
+    const buf = await api(key, `/v1/text-to-speech/${V.voice_id}?output_format=${FORMAT}`, { text: x.text, model_id: MODEL, voice_settings: settings, seed: parseInt(hash(x.speaker + x.text).slice(0, 7), 16) }, { binary: true });
+    mkdirSync(dirname(x.out), { recursive: true });
+    writeFileSync(x.out, buf);
+    sent += x.text.length;
+  }
+  const u1 = await used(key);
+  console.log(`${list.length} lines, ${sent} characters sent; the account's counter moved ${u1.used - u0.used}`);
+}
+
 async function main() {
   const args = parse(process.argv.slice(2));
   const cmd = args._[0] || 'list';
@@ -326,6 +350,7 @@ async function main() {
   if (cmd === 'dub') return dub(args, chs);
   if (cmd === 'design') { for (const name of String(args.name).split(',')) await design({ ...args, name }); return; }
   if (cmd === 'save') return save(args);
+  if (cmd === 'say') return say(args);
   if (cmd === 'usage') { const u = await used(apiKey(args)); console.log(`${u.used} of ${u.limit} characters used this month`); return; }
   throw new Error('unknown command ' + cmd);
 }

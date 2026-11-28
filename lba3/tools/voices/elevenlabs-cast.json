@@ -222,6 +222,16 @@
     "style": 0.3,
     "speed": 1
    }
+  },
+  "lily": {
+   "voice_id": "pFZP5JQG7iQjIQuC4Bku",
+   "library": "Lily - Velvety Actress (premade)",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.3,
+    "speed": 1
+   }
   }
  },
  "cast": {
@@ -240,7 +250,24 @@
   "keraooc": "brian",
   "fosse": "bill",
   "ama": "alice",
-  "bern": "will"
+  "bern": "will",
+  "bram": "bill",
+  "odile": "lily",
+  "nell": "matilda",
+  "oda": "alice",
+  "maro": "sarah",
+  "tilde": "alice",
+  "marda": "matilda",
+  "ume": "lily",
+  "sefa": "sarah",
+  "cs_corla": "jessica",
+  "brix": "george",
+  "garrick": "brian",
+  "tobb": "liam",
+  "gurt": "roger",
+  "rhun": "chris",
+  "dov": "will",
+  "tibbo": "callum"
  },
  "aliases": {
   "hero": "twinsen"
@@ -248,7 +275,9 @@
  "flags": {
   "arthur": "a child: ElevenLabs refuses to design a child's voice; premade Laura (young, light) for the user's choice",
   "tim": "a child: premade Jessica for the user's choice",
-  "lulu": "a child: premade Sarah for the user's choice"
+  "lulu": "a child: premade Sarah for the user's choice",
+  "pico": "a child: not dubbed yet (Expressive); a voice for the user to choose",
+  "dot": "a child: not dubbed yet (Expressive); a voice for the user to choose"
  },
  "gilbert": {
   "voice_id": "pt3WVurHjW4E1kHz0SZe",

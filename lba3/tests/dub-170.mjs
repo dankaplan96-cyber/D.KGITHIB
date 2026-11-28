@@ -203,5 +203,30 @@ const S8 = await page.evaluate(async ([k, w]) => {
 }, [zoe.nameKey, zoe.words]);
 check('8. the voice muted: nothing plays, the mouth follows the file', S8.how.join() === 'muted' && S8.plays === 0 && S8.mouth > 0.1, S8);
 
+// ---- 9. the people of chapters 1-2, talked to in the running game (the story's own talk, followed to its end)
+const sweep = () => page.evaluate(async () => {
+  const G = game, V = await import('/src/engine/voice.js'), I = await import('/src/game/i18n.js');
+  const heard = [], seen = new Set(), say0 = G.say;
+  for (const n of G.npcs.filter((x) => x.present && x.def?.id)) {
+    let depth = 0;
+    G.say = function (name, lines, done) {
+      for (const s of [].concat(lines)) { const w = I.spoken(String(s)); if (seen.has(name + w)) continue; seen.add(name + w); if (V.voiceFor(name)) heard.push({ name, words: w, dub: !!V.dubOf(V.voiceFor(name), w) }); }
+      if (done && depth++ < 12) done();
+    };
+    try { G.story.talk(n); } catch { /* a talk that needs a scene */ }
+    G.say = say0;
+    G.hud.dialog?.el?.classList.add('hidden'); G.setState?.('play');
+  }
+  return { chapter: G.story.cur.key, heard };
+});
+const W9 = await sweep();
+await page.evaluate(() => { const G = game; G.flags.prologueDone = true; G.flags.intro = true; G.hero.hasBall = true; G.story.nextChapter(); G.step(0.5); for (let i = 0; i < 60 && G.state !== 'play'; i++) { G.input.taps.add('KeyE'); G.step(0.05); } });
+const P9 = await sweep();
+const NOT_CAST = new Set(Object.keys(C.flags || {}).filter((k) => !D.voiceOf(C, k)).map((k) => 'n_' + k));
+const skipped = new Set(JSON.parse(fs.readFileSync(fileURLToPath(new URL('../tools/voices/dub-lines.json', import.meta.url)), 'utf8')).skip.map((k) => M.lines[k]?.words).filter(Boolean));
+const miss9 = [W9, P9].flatMap((R) => R.heard.filter((h) => !h.dub && !NOT_CAST.has(h.name) && !/^Zzz/.test(h.words) && !skipped.has(h.words)).map((h) => `${R.chapter}: ${h.name} ${h.words.slice(0, 60)}`));
+check(`9. every person present in chapters 1-2, talked to (${W9.heard.length + P9.heard.length} lines heard): each line has its file, but the children not yet cast (${[...NOT_CAST].join(', ')})`, W9.chapter === 'well' && P9.chapter === 'project' && !miss9.length,
+  { well: W9.heard.length, project: P9.heard.length, dubbed: [W9, P9].reduce((a, R) => a + R.heard.filter((h) => h.dub).length, 0), missing: miss9, notCast: [W9, P9].flatMap((R) => R.heard.filter((h) => NOT_CAST.has(h.name)).map((h) => h.name)) });
+
 await browser.close();
 process.exit(done());

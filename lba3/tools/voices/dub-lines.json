@@ -1,5 +1,5 @@
 {
- "about": "P170 dub.mjs: lines the static scan cannot see (keys built at run time), speaker overrides and skips. chapter1.js talk: case 'tim' / 'lulu' say 'c1_' + id (+ '_heat' once the water is back). prologue.js baseTalk: Pippa says pippaKey() (pr_pippa, pr_pippa_again in chapter 1; pr_pippa_shop later). Skipped: Doran's snore (not words; the Expressive voice keeps it).",
+ "about": "P170 dub.mjs: lines the static scan cannot see (keys built at run time), speaker overrides and skips. chapter1.js talk: case 'tim' / 'lulu' say 'c1_' + id (+ '_heat' once the water is back). prologue.js baseTalk: Pippa says pippaKey() (pr_pippa, pr_pippa_again in chapter 1; pr_pippa_shop later). Skipped: Doran's snore (not words; the Expressive voice keeps it). The rest of lines[]: heard in the running game by tools/voices/dub-sweep.mjs (every person present at the start of each chapter, talked to through the story). Not dubbed yet: Pico and Dot (children: no voice chosen yet).",
  "lines": [
   {
    "ch": "project",
@@ -35,6 +35,236 @@
    "ch": "project",
    "id": "pippa",
    "key": "pr_pippa_shop"
+  },
+  {
+   "ch": "well",
+   "id": "bram",
+   "key": "l_bram_dry"
+  },
+  {
+   "ch": "well",
+   "id": "odile",
+   "key": "l_odile_0"
+  },
+  {
+   "ch": "well",
+   "id": "nell",
+   "key": "l_nell_0"
+  },
+  {
+   "ch": "well",
+   "id": "nell",
+   "key": "l_nell_1"
+  },
+  {
+   "ch": "well",
+   "id": "oda",
+   "key": "rs_oda_work"
+  },
+  {
+   "ch": "well",
+   "id": "brix",
+   "key": "rs_brix_work"
+  },
+  {
+   "ch": "well",
+   "id": "maro",
+   "key": "rs_maro_work"
+  },
+  {
+   "ch": "well",
+   "id": "tilde",
+   "key": "rs_tilde_work"
+  },
+  {
+   "ch": "well",
+   "id": "garrick",
+   "key": "rs_garrick_work"
+  },
+  {
+   "ch": "well",
+   "id": "marda",
+   "key": "rs_marda_dry"
+  },
+  {
+   "ch": "well",
+   "id": "tobb",
+   "key": "rs_tobb_work"
+  },
+  {
+   "ch": "well",
+   "id": "sefa",
+   "key": "sh_esmer_hi"
+  },
+  {
+   "ch": "well",
+   "id": "sefa",
+   "key": "sh_sefa_ask"
+  },
+  {
+   "ch": "well",
+   "id": "tibbo",
+   "key": "sh_gadget_early"
+  },
+  {
+   "ch": "well",
+   "id": "ume",
+   "key": "rs_ume_dry"
+  },
+  {
+   "ch": "well",
+   "id": "gurt",
+   "key": "rs_gurt_work"
+  },
+  {
+   "ch": "well",
+   "id": "rhun",
+   "key": "rs_rhun_g0"
+  },
+  {
+   "ch": "well",
+   "id": "dov",
+   "key": "rs_dov_g0"
+  },
+  {
+   "ch": "well",
+   "id": "cs_corla",
+   "key": "cs_corla_well"
+  },
+  {
+   "ch": "project",
+   "id": "arthur",
+   "key": "w4b_ar_hook1"
+  },
+  {
+   "ch": "project",
+   "id": "arthur",
+   "key": "w4b_ar_hook2"
+  },
+  {
+   "ch": "project",
+   "id": "lulu",
+   "key": "w4b_lu_go"
+  },
+  {
+   "ch": "project",
+   "id": "bram",
+   "key": "l_bram_1"
+  },
+  {
+   "ch": "project",
+   "id": "bram",
+   "key": "l_bram_2"
+  },
+  {
+   "ch": "project",
+   "id": "hero",
+   "key": "l_tw_bram"
+  },
+  {
+   "ch": "project",
+   "id": "bram",
+   "key": "l_bram_3"
+  },
+  {
+   "ch": "project",
+   "id": "odile",
+   "key": "l_odile_1"
+  },
+  {
+   "ch": "project",
+   "id": "hero",
+   "key": "l_tw_odile"
+  },
+  {
+   "ch": "project",
+   "id": "odile",
+   "key": "l_odile_2"
+  },
+  {
+   "ch": "project",
+   "id": "odile",
+   "key": "l_odile_3"
+  },
+  {
+   "ch": "project",
+   "id": "oda",
+   "key": "rs_oda_dry"
+  },
+  {
+   "ch": "project",
+   "id": "brix",
+   "key": "rs_brix_dry"
+  },
+  {
+   "ch": "project",
+   "id": "maro",
+   "key": "rs_maro_dry"
+  },
+  {
+   "ch": "project",
+   "id": "tilde",
+   "key": "rs_tilde_dry"
+  },
+  {
+   "ch": "project",
+   "id": "garrick",
+   "key": "rs_garrick_dry"
+  },
+  {
+   "ch": "project",
+   "id": "marda",
+   "key": "rs_marda_0"
+  },
+  {
+   "ch": "project",
+   "id": "tobb",
+   "key": "rs_tobb_0"
+  },
+  {
+   "ch": "project",
+   "id": "sefa",
+   "key": "rs_sefa_0"
+  },
+  {
+   "ch": "project",
+   "id": "tibbo",
+   "key": "sh_gadget_hi"
+  },
+  {
+   "ch": "project",
+   "id": "tibbo",
+   "key": "sh_gadget_gift"
+  },
+  {
+   "ch": "project",
+   "id": "ume",
+   "key": "rs_ume_0"
+  },
+  {
+   "ch": "project",
+   "id": "gurt",
+   "key": "rs_gurt_g0"
+  },
+  {
+   "ch": "project",
+   "id": "rhun",
+   "key": "rs_rhun_g1"
+  },
+  {
+   "ch": "project",
+   "id": "dov",
+   "key": "rs_dov_g1"
+  },
+  {
+   "ch": "project",
+   "id": "cs_corla",
+   "key": "cs_corla_project"
+  },
+  {
+   "ch": "project",
+   "id": "cs_corla",
+   "key": "cs_corla_grounded"
   }
  ],
  "speaker": {},
