@@ -270,7 +270,7 @@ export class OpeningSteps {
     if (!this.prepped && B?.prepareLines) { this.prepped = true; B.prepareLines('n_zoe', YARD_CALLS.map((k) => t(k))); }
     if (this.callOpts && B?.opts === this.callOpts) B.stop();   // (her own last call gives way to this one)
     const mine = B?.call?.('n_zoe', text, { at: { x: z.pos.x, z: z.pos.z } });
-    if (mine) this.callOpts = mine;
+    if (mine) { this.callOpts = mine; if (B.dubbing) B.stop({ ring: true }); }
   }
   // her call's voice: on to its words' end (the bubble keeps its own time), let go when she or the yard is gone; only
   // while the voice is still hers (a box line, a remark or a film takes it over: theirs then)
@@ -279,6 +279,8 @@ export class OpeningSteps {
     if (!o) return;
     if (!B || B.opts !== o) { this.callOpts = null; return; }
     B.pump();
+    // (once it sounds, its file lets it go at its end even if play is held — the inventory, a menu: this does not run there)
+    if (B.dubbing && !B.utt.ring) B.stop({ ring: true });
     const z = this.ch.npc('zoe'), g = this.game;
     if (!z?.present || g.room || (!B.waiting && !B.dubbing && !B.speaking)) this.hush();
   }
