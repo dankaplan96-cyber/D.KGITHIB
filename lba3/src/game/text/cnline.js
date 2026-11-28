@@ -8,12 +8,12 @@ Object.assign(STR.en, {
 
   // ---- the archive's door: Vesk's standing order
   cn_order_0: '(A sheet pinned beside the archive door, in a square, careful hand.)',
-  cn_order_1: '"STANDING ORDER. Twinsen of Citadel is not to be admitted to the project\'s records. A stop ordered before the Mill Lane bypass exists cuts that quarter\'s water. I will not have one ordered off a fright. V."',
+  cn_order_1: '"STANDING ORDER. Twinsen of Citadel is not to be admitted to the Project\'s records. A stop ordered before the Mill Lane bypass exists cuts that quarter\'s water. I will not have one ordered off a fright. V."',
   cn_order_2: '(Under it, an older brass plate: DELIVERIES BY THE MILL LANE SERVICE LANDING. RING FOR KELL.)',
   cn_tw_order: "Mill Lane. Kell's lift brings their paper up. And Kell said that if I ever needed his lift, it was mine.",
   cn_tw_order_b: "Mill Lane. Kell's lift brings their paper up. I'll ask him.",
   cn_order_again: '"Not to be admitted." Deliveries by the Mill Lane service landing. Ring for Kell.',
-  cn_clerk_order: "Standing orders are the project's, not the council's. I only file them. ...Though I notice it says nothing about deliveries.",
+  cn_clerk_order: "Standing orders are the Project's, not the council's. I only file them. ...Though I notice it says nothing about deliveries.",
   cn_bal_order: "Psst. His own handwriting, on our council's door. He's frightened of something in there.",
 
   // ---- Kell
@@ -34,7 +34,7 @@ Object.assign(STR.en, {
   cn_compare_1: "(He lays Dallan's carbon over the log. Kick, kick, kick, rest. Kick, kick, kick. Line for line.)",
   cn_tw_compare: "The same three kicks after the stop. He had the whole of it, and he cut it out himself.",
   cn_compare_toast: 'The uncut log of test 14, and the order that cut it',
-  cn_obj_order: 'Get into the project archive',
+  cn_obj_order: 'Get into the Project archive',
   cn_obj_kell: 'Ask Kell at the cistern lift on Mill Lane',
   cn_obj_ride: 'Ride up with Kell to the service door',
   cn_obj_door: 'Go through the service door',
@@ -47,9 +47,9 @@ Object.assign(STR.en, {
   cn_tw_log_b: "And this. The log of test 14 at the desert station, uncut, with two traces, and Vesk's order cutting the second one, in his own hand.",
   cn_tw_cab_b: "Test 14. Dallan's test at the desert station. Two traces, and he filed one.",
   cn_councilC_log: '"I will not drain a quarter over noise." He wrote down his reason. Mill Lane is my ward.',
-  cn_chair_stop: "The council has heard enough. A reversal needs the project's own engineers; a stop needs only our vote. By vote of this council, the Joint Project's bore is to be stopped. Now, not when it suits him.",
+  cn_chair_stop: "The council has heard enough. A reversal needs the Project's own engineers; a stop needs only our vote. By vote of this council, the Sunbridge Project's bore is to be stopped. Now, not when it suits him.",
   cn_councilC_stop: "And if he was right about Mill Lane?",
-  cn_chair_stop2: "Then we will know that too. Twinsen, the platform's console takes the council's word. Throw the stop yourself, so nobody says a project hand did it gently.",
+  cn_chair_stop2: "Then we will know that too. Twinsen, the platform's console takes the council's word. Throw the stop yourself, so nobody says a Project hand did it gently.",
   cn_bal_stop: "Stopped, not reversed. Well. A drill held still is not a drill pulled out. I'll meet you at the platform, and I'll watch those needles very closely.",
   cn_obj_stop: "Throw the stop at the platform's console",
   cn_chair_wait: 'The order is given. The console is on the platform.',
@@ -61,7 +61,7 @@ Object.assign(STR.en, {
   cn_stop_2: '(GROUND: kick, kick, kick. Rest. Kick, kick, kick. It does not care.)',
   cn_bal_stop1: "The drill's stopped. The kicks haven't. Twinsen, that isn't the drill any more. Something down there keeps the beat on its own.",
   cn_cut_kell: "Power's gone! Brake! Everybody out from under it!",
-  cn_cut_brel: '...Nothing. Not a drop. The project valve shuts when the line drops. Safe, they told us.',
+  cn_cut_brel: '...Nothing. Not a drop. The Project valve shuts when the line drops. Safe, they told us.',
   cn_vesk_1: "Twinsen. I see the line has dropped. So has Mill Lane's. I said it would, on the archive door.",
   cn_vesk_2: "And the ground goes on knocking, as it has for weeks. Now the council knows what I knew. Stop wasting my drill.",
   cn_tw_vesk: "You knew both, and you cut one out of the log.",
@@ -93,7 +93,7 @@ Object.assign(STR.en, {
   cn_lane_clip: '(The isolator snaps onto the feed box. The motor coughs, turns over, holds.)',
   cn_lane_kell2: "She runs! Off the mills, not the platform. Up she goes.",
   cn_lane_brel2: 'Water! Cold, too.',
-  cn_lane_kell3: "You stopped it and you started it again. I'll stop asking what the project's doing and ask you.",
+  cn_lane_kell3: "You stopped it and you started it again. I'll stop asking what the Project's doing and ask you.",
   cn_bal_end1: "Kell's running? Good. One relay, one isolator, one friend standing by it. Now multiply.",
   cn_bal_end2: "Every station Vesk wired, held at once, and the code goes down the shaft. A network! Five places, five friends, one signal.",
   cn_tw_end: "Then let's call everybody.",
@@ -121,7 +121,7 @@ Object.assign(STR.en, {
   idle_councilC: ['Cloth to the nail. Kell says I stop her like a councillor: late, then exactly right.', 'The coat stays on its peg. Brel was right, and I have told him so once.'],
 
   // ---- journal
-  cn_j_order: "Vesk's standing order closes the project archive to me: a stop before a bypass would cut Mill Lane's water. Its deliveries come up Kell's lift.",
+  cn_j_order: "Vesk's standing order closes the Project archive to me: a stop before a bypass would cut Mill Lane's water. Its deliveries come up Kell's lift.",
   cn_j_kell: 'Kell took me up his lift to the service door. It opens on the archive\'s back gallery.',
   cn_j_log: "In the BORE cabinet: the uncut log of test 14, the test I ran, and Vesk's note cutting the ground trace, in his own hand. My carbon matches it line for line.",
   cn_j_vote: "After Dallan brought Ilka's rubbings and readings, the council ordered the bore stopped, and sent me to throw the stop myself.",

@@ -13,12 +13,12 @@ Object.assign(STR.en, {
   dx_j_crystals: 'Singing crystals: each one I find makes me a little tougher. Some lie hidden; some are given for a favour.',
 
   // ---- ISL-1: Old Jaspa's warm gems (Knartas's gem-sorting room)
-  dx_jaspa_1: 'The project only takes cold stones. A warm one cracks in their machines, and they fine me for it.',
+  dx_jaspa_1: 'The Project only takes cold stones. A warm one cracks in their machines, and they fine me for it.',
   dx_jaspa_2: "My eyes can't tell them apart any more. That tray by the wall: cold ones in PROJECT, warm ones in KEEP.",
   dx_jaspa_3: 'My mother used to say warm ones sweat. She never said what that looks like.',
   dx_jaspa_wait: 'Cold in PROJECT, warm in KEEP. My mother said warm ones sweat.',
   dx_jaspa_wrong_warm: "That one sweats! They'll fine me. Tip it all back on the tray. Again.",
-  dx_jaspa_wrong_cold: "That one's cold, and you kept it. The project pays for cold ones. Back on the tray. Again.",
+  dx_jaspa_wrong_cold: "That one's cold, and you kept it. The Project pays for cold ones. Back on the tray. Again.",
   dx_jaspa_done1: 'Two warm, four cold. All of it right.',
   dx_jaspa_done2: "Here. This one hums louder than the rest. They never wanted it. I never knew why I kept it.",
   dx_jaspa_after: "Since you sorted that tray I look for the sweat. I see it now. Mostly.",
@@ -33,7 +33,7 @@ Object.assign(STR.en, {
   dx_gem_fork: 'Two stones on the tray ring back. The others stay quiet.',
   dx_gem_fork1: 'One stone on the tray rings back. The others stay quiet.',
   dx_gem_fork0: 'Nothing on the tray rings back.',
-  dx_j_jaspa: 'Old Jaspa on Knartas can no longer tell warm gems from cold. Cold ones go in the PROJECT bin, warm ones in KEEP; the project fines him for a warm one.',
+  dx_j_jaspa: 'Old Jaspa on Knartas can no longer tell warm gems from cold. Cold ones go in the PROJECT bin, warm ones in KEEP; the Project fines him for a warm one.',
   dx_j_jaspa_rule: 'Jaspa: "My mother said warm ones sweat."',
 
   // ---- HAM-1: the pilgrims' waystone (the monastery terrace)
@@ -126,7 +126,7 @@ Object.assign(STR.en, {
   it_spanner: "Garn's spanner", itd_spanner: "The fitter's valve spanner, lent for one quarter turn.",
 
   // ---- wave 3 · ZEE-2: the project stores (the depot yard)
-  dx_store_shut: 'PROJECT STORES. STAFF ONLY. A motor holds the shutter down. The project\'s kind.',
+  dx_store_shut: 'PROJECT STORES. STAFF ONLY. A motor holds the shutter down. The Project\'s kind.',
   dx_store_pulse: "(Baldino said the pulse tool stalls machinery.)",
   dx_store_open: 'The motor stalls, and the shutter rolls up on its spring.',
   dx_store_ledger1: 'A ledger on a crate. HEAT CELLS: 40. CONNECTION KITS: 12.',
@@ -134,13 +134,13 @@ Object.assign(STR.en, {
   dx_store_ledger3: "(Twelve kits on a shelf. One has a name on it: PELLECK, WEST END.)",
   dx_store_kit: "Mr Pelleck's radiator kit. It never left the shelf.",
   dx_store_after: 'Crates, a ledger, a gap on the shelf where a kit was.',
-  dx_store_tw: 'This was in the project stores. It has your name on it.',
+  dx_store_tw: 'This was in the Project stores. It has your name on it.',
   dx_store_pel1: 'My radiator kit. Form 7-B, signed, in triplicate... and it was on a shelf the whole time?',
   dx_store_pel2: "Fifteen kashes. And a receipt. I insist. I'll fit it myself this morning.",
   dx_store_pel_post: 'With the post lit outside, the house will be warm by lunch.',
   dx_store_pel3: 'Reserved for the upper districts. I shall file a form about that too.',
-  dx_store_pel_later: 'Warm feet, Twinsen. I wrote the project a thank-you form. They sent it back unstamped.',
-  dx_j_store: "The project's store in the depot yard: its shutter is held by a motor.",
+  dx_store_pel_later: 'Warm feet, Twinsen. I wrote the Project a thank-you form. They sent it back unstamped.',
+  dx_j_store: "The Project's store in the depot yard: its shutter is held by a motor.",
   dx_j_ledger: "The store's ledger: heat cells and connection kits, all reserved for the upper districts. Mr Pelleck's kit sat on the shelf.",
   it_radkit: 'Radiator kit', itd_radkit: 'A connection kit marked PELLECK, WEST END.',
 

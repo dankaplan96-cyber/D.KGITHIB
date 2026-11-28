@@ -102,7 +102,7 @@ function pelleck(scene, physics) {
   B.put(0.95, BZ + 1.3, Math.PI, (kk) => officeChair(kk, { color: '#2f5a6a' }));
   B.put(2.0, BZ + 0.35, 0, (kk) => filingCabinet(kk, { w: 0.5, d: 0.6, h: 1.3, n: 4, color: '#6a8a8a' }));
   k.at(2.0, 1.32, BZ + 0.35, 0, () => papers(k, 0, 0, 0, 3, 3, 'form'));
-  k.at(0.7, 1.75, BZ + 0.04, 0, () => frame(k, 0.6, 0.45, canvasTex(128, 96, (x, w, h) => { x.fillStyle = '#f2ead6'; x.fillRect(0, 0, w, h); x.fillStyle = '#2a3a5a'; x.font = 'bold 16px serif'; x.textAlign = 'center'; x.fillText('JOINT PROJECT', w / 2, 34); x.fillText('BOOKKEEPER', w / 2, 56); x.fillText('Z. PELLECK', w / 2, 80); }), { mat: MAT.brass() }));
+  k.at(0.7, 1.75, BZ + 0.04, 0, () => frame(k, 0.6, 0.45, canvasTex(128, 96, (x, w, h) => { x.fillStyle = '#f2ead6'; x.fillRect(0, 0, w, h); x.fillStyle = '#2a3a5a'; x.font = 'bold 16px serif'; x.textAlign = 'center'; x.font = 'bold 12px serif'; x.fillText('SUNBRIDGE PROJECT', w / 2, 34, w - 10); x.font = 'bold 16px serif'; x.fillText('BOOKKEEPER', w / 2, 56); x.fillText('Z. PELLECK', w / 2, 80); }), { mat: MAT.brass() }));
   // the right: the heat radiator, fitted and polished, its pipe ending in the wall; the tag
   const RX = W / 2 - 0.25, RZ = -0.6;
   k.add(rbox(0.12, 0.6, 1.3, 0.03), MAT.copper(), RX, 0.45, RZ);

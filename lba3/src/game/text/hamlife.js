@@ -69,7 +69,7 @@ Object.assign(STR.en, {
   hl_goats: 'An old two-storey house, shut. Goats downstairs and hay upstairs, by the smell of it.',
   hl_goats_roof: "Pim's grandmother's old house. Sefa flashed at that roof for years. The goats never answered.",
   hl_shrine: "Lhar's shrine, three stone steps and a pole. Every flag line in the village starts from it, and everyone meets here.",
-  hl_heat: "The project's heat station hums now. It keeps the winch thawed beautifully. The village, not so much.",
+  hl_heat: "The Project's heat station hums now. It keeps the winch thawed beautifully. The village, not so much.",
   hl_pwheel: "The prayer wheels turn one after another: clack, clack, clack. Small hands have worn the handles smooth.",
   hl_pwheel_pack: "The prayer wheels turn stiffly in the cold. Nobody has spun them in a while.",
   hl_obs_pass: "Bolted from inside. Somebody in there is humming over the clicks of a big brass instrument.",

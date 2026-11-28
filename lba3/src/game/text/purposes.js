@@ -13,7 +13,7 @@ Object.assign(STR.en, {
   sh_title_gadget: "Tibbo's Fix and Fill",
   sh_gadget_hi: "Tibbo's Fix and Fill. Darts, cells, wind-up penguins. If it clicks, I sell it or I mend it.",
   sh_gadget_early: "Still unpacking. Come back once the well's sorted. The whole street is waiting on the water.",
-  sh_gadget_gift: "First visit? Take a penguin, on the house. The project's guards stop to watch anything that waddles.",
+  sh_gadget_gift: "First visit? Take a penguin, on the house. The Project's guards stop to watch anything that waddles.",
   sh_gadget_gift_full: "First visit? Your pockets are full of penguins. Have five darts instead.",
   sh_gdoor_sign: "TIBBO'S FIX AND FILL. Darts, cells, spare parts. If I'm not at the counter, I'm at lunch.",
   sh_darts10: 'Ten darts', sh_pcell: "A fresh cell for Arthur's pocket set",
@@ -47,14 +47,14 @@ Object.assign(STR.en, {
   pp_j_ward: "Ker'aooc teaches his ward for half price now.",
 
   // ---- Marl's dog yard on Zeelich
-  pp_marl_1: "These are the project's guard dogs. Well, they will be. Right now they're mostly enthusiasm.",
+  pp_marl_1: "These are the Project's guard dogs. Well, they will be. Right now they're mostly enthusiasm.",
   pp_marl_2: "The first thing every dog of mine learns is the long call. One long, low note: go home and lie down.",
   pp_marl_noconch: "You need something that carries a long note. A horn, a big shell. Whistling won't do. They think it's a game.",
   pp_marl_conch: "Is that a conch? Perfect. Blow it here by the gate, long and low. Watch them.",
   pp_marl_wait: "Long and low, by the gate. They're listening.",
-  pp_marl_learned: "See? Down, all three. Every dog from my yard knows that call. Even the ones at the project's posts.",
+  pp_marl_learned: "See? Down, all three. Every dog from my yard knows that call. Even the ones at the Project's posts.",
   pp_marl_after: "Mind, the long call only sends them home. Hit one and it forgets every lesson.",
-  rs_marl_0: "The project pays well for a dog that barks at the right people.",
+  rs_marl_0: "The Project pays well for a dog that barks at the right people.",
   rs_marl_1: "A dog that knows your call won't need a fence. Ask me at the gate.",
   pp_toast_call: 'Learned: the long call. The conch sends guard dogs home to lie down.',
   pp_j_call: "Marl, the dog trainer on Zeelich, teaches the long call: one long note on a conch sends a guard dog home.",
@@ -73,5 +73,5 @@ Object.assign(STR.en, {
   pp_plaque: "The plaque: 'Twinsen and Zoé, who ended FunFrock's rule. It began in his asylum.'",
   pp_lh_dark: "(The lighthouse door. Locked. The lamp up top has been dark for years.)",
   pp_lh_lit: "(The lighthouse door. Locked. The lamp turns overhead: whoever keeps it is up there now.)",
-  pp_plaque_tw: "The asylum's past the fort's east wall. The project has guards there now. I wonder why.",
+  pp_plaque_tw: "The asylum's past the fort's east wall. The Project has guards there now. I wonder why.",
 });
