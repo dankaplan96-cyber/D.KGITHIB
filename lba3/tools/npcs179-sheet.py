@@ -22,8 +22,8 @@ FRAMES = [
     ('vrell_g', 'P184: Vrell (Esmer traveller) - the terminal, grounded'),
     ('maun', 'P184: Maun (Esmer ship crew) - the terminal, flying'),
     ('tosk', 'P184: Tosk (Esmer loader) - the apron, beside Gurt'),
-    ('square-before', 'P178 BEFORE: the square, 12 street residents'),
-    ('square-after', 'P178 AFTER: the square, 9 + Zed and Felix'),
+    ('square-before', 'P178 BEFORE: 12 street residents; 6.95 avg within 30 m'),
+    ('square-after', 'P178 AFTER: 9 + Zed, Felix; 6.23 avg within 30 m'),
 ]
 TW, TH, PAD, CAP = 480, 270, 10, 26
 cols = 3

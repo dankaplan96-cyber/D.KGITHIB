@@ -124,19 +124,70 @@ read as the generic walkers P178 means. If the user counts them as named, puttin
 
 ## Cost (the busiest Citadel spot)
 
-PERF_TABLE
+The tool is `SERVE=1 node tools/npcs179-measure.mjs <out.json>`. It runs the benchmark's `street` route: the square, the
+shop and its people, the camera turning. Settings: chapter 2 with the water back, quality Medium, 1366×768. The residents
+are stepped in full for a minute first. Then every third frame of 9 s is counted (90 frames). The base is `05ef5e8b`,
+run before any change.
+
+| | Draw calls (avg / max) | Triangles (avg / max) |
+|---|---|---|
+| Before (base) | 159 / 255 | 502,464 / 897,616 |
+| After, Gleb hidden (`HIDE=gleb`): the wave and the cut alone | **159 / 256** | 503,714 / 899,620 (+0.25%) |
+| After, everything (Gleb by the square's notice board) | 162 / 258 (+1.9%) | 506,333 / 905,076 (+0.8%) |
+
+- **The wave is flat.** At the square, the three retired walkers pay for Zed, Felix, their hats and rods, and the props.
+- **Gleb costs about 3 calls** on average over the turning view (when he is in frame: his body, eyes, mouth and two kit
+  meshes).
+  - His kit is merged per bone: glasses and satchel on his body, notebook and pencil in his hand. That is two meshes, down
+    from the first build's four.
+  - He stands where the coordinator placed him, at the square's notice board. The user can move him to the harbour path's
+    notice board to make it exactly flat.
+
+**Density.** Street residents within 30 m of the square's middle, sampled every 0.5 s for 2 minutes after a minute's run
+(`tools/npcs179-shots.mjs … square`):
+
+| | Average | Max |
+|---|---|---|
+| Before | 6.95 | 9 |
+| After | 6.23 | 8 |
+
+Citadel's street roster goes from 12 generic residents to 9 generic plus 2 named LBA2 people.
+
+**What is cheap by design:**
+- Each new piece is one merged mesh per bone on the game's shared vertex-colour material, with no shadow pass.
+- The props in the world are one Kit per place.
+- The people who stay at one place (Amos, Leone, Anatole, Carlo, Johnny, Kroptman, Gleb) have no walker, no planner and
+  no round.
+- The walkers among the new people (Zed, Felix, the room people, Astrid, Tabata) use the existing LOD:
+  - The walkers suite measured the whole street population at 0.282 ms a frame with most residents far off.
+  - In full, it measured 1.20 ms a frame with every resident simulated.
+  - Both are CPU figures in headless Chromium.
 
 ## Tests (the user's rule: `walkers` once, `dialogue-check`)
 
-TEST_RESULTS
+- **`node tests/dialogue-check.mjs`: PASS** (6847 keys; Hebrew 6852 of 6852, 100%).
+- **`SERVE=1 node tests/walkers.mjs`**, run once: **36 PASS, 1 FAIL.**
+  - The failure is the check "in the evacuation the streets are empty but for Maro and Tilde". Zed and Felix now stay
+    too, as designed (LBA2-NPCS.md: Zed will not leave without his basket; Felix offers his boat).
+  - The run reported `{"during":4,"stayed":"felix,maro,tilde,zed","after":11}`.
+  - The check's literal was updated after the run to expect the four. It was not run again (the user's rule: once).
+- Every other check passed:
+  - The 11 Citadel residents, their 65 legs routed.
+  - Nobody inside a collider, on a doorway or pushing the hero.
+  - Zed is talked to while walking.
+  - Felix is the stuck-and-replan case.
+  - Zeelich's street and Kesh are unchanged.
+  - No page errors.
+- **Scripted probes** (scratch, not kept), automated runtime only:
+  - Every new person appears in each place and chapter listed above, with no page error.
+  - Zed's and Felix's stops are walkable and off the story's doors and places.
+  - The dress numbers of all 199 base cast entries are unchanged, once Sana's and Old Dorje's were pinned.
 
 **Edited, not run** (they named the retired residents; the coordinator's full round runs them):
 - `tests/overhead-remarks.mjs`: Pico for Oda.
 - `tests/townlife.mjs`: Brix, Pico, Tobb and Maro for the `_gone` lines.
 - `tests/solidnpc.mjs`: Zed's bench for Ume's shared bench.
-- `tests/interior-life.mjs`: its count of the rooms' and ports' people (40) now grows by the new room people (Old Tim,
-  Miss Bloop, Ferdi, Vrell, Maun, Tosk, Tabata). Not edited: its literal needs the coordinator's round to confirm which
-  of them it counts.
+- `tests/interior-life.mjs`: the cast count, 48 → 55 room and port people, pending 39 → 45, street 47 → 46.
 
 ## Files
 
