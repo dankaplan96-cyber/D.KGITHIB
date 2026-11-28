@@ -1,0 +1,44 @@
+{
+ "about": "P170 dub.mjs: lines the static scan cannot see (keys built at run time), speaker overrides and skips. chapter1.js talk: case 'tim' / 'lulu' say 'c1_' + id (+ '_heat' once the water is back). prologue.js baseTalk: Pippa says pippaKey() (pr_pippa, pr_pippa_again in chapter 1; pr_pippa_shop later). Skipped: Doran's snore (not words; the Expressive voice keeps it).",
+ "lines": [
+  {
+   "ch": "project",
+   "id": "tim",
+   "key": "c1_tim"
+  },
+  {
+   "ch": "project",
+   "id": "tim",
+   "key": "c1_tim_heat"
+  },
+  {
+   "ch": "project",
+   "id": "lulu",
+   "key": "c1_lulu"
+  },
+  {
+   "ch": "project",
+   "id": "lulu",
+   "key": "c1_lulu_heat"
+  },
+  {
+   "ch": "well",
+   "id": "pippa",
+   "key": "pr_pippa"
+  },
+  {
+   "ch": "well",
+   "id": "pippa",
+   "key": "pr_pippa_again"
+  },
+  {
+   "ch": "project",
+   "id": "pippa",
+   "key": "pr_pippa_shop"
+  }
+ ],
+ "speaker": {},
+ "skip": [
+  "pr_doran_snore"
+ ]
+}
