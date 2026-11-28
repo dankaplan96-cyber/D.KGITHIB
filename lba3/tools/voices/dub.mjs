@@ -1,0 +1,360 @@
+// P170 (the user, 28.11): the game's characters speak with real English voices made with ElevenLabs. This tool collects
+// every spoken line of a set of chapters (dialogue, film subtitles, radio lines, overhead remarks) with its speaker, maps
+// the speaker to a voice (tools/voices/elevenlabs-cast.json), and renders the lines that have no current file.
+//
+//   node tools/voices/dub.mjs list   [--ch well,project] [--v]        the lines, speakers, the character estimate
+//   node tools/voices/dub.mjs dub    [--ch well,project] [--budget 45000] [--key <file>] [--only k1,k2] [--dry]
+//   node tools/voices/dub.mjs design --name <id> [--key <file>] [--out <dir>]   Voice Design: three previews of the
+//                                    cast file's design.<id> description, written as mp3s to --out (for listening)
+//   node tools/voices/dub.mjs save   --name <id> --pick <1-3> [--key <file>] [--out <dir>]   save that preview to the
+//                                    account as 'LBA3 <Name>' and its voice id into the cast file
+//   node tools/voices/dub.mjs say    --batch <json> [--key <file>]    lines outside the game's text (samplers, auditions)
+//   node tools/voices/dub.mjs usage  [--key <file>]                   the account's characters used this month
+//
+// The API key: the environment variable ELEVENLABS_API_KEY, or a file named with --key. It is only ever sent as the
+// xi-api-key header; it is never printed, logged or written. Without it, `list` works and the rest stop with a message.
+//
+// Output: assets/voice-el/<file>.mp3 (mp3_44100_128: mp3 is what the game's music already plays on every browser) and
+// assets/voice-el/manifest.json: per line its text key, the speaker, the voice id, the hash of the exact English text
+// with the voice and its settings, the duration, where the sound starts and ends, the loudness gain (to LUFS_TARGET) and
+// the mouth's envelope. A line is rendered again only when its hash changed, so a re-run costs nothing.
+//
+// Collection (static, from the chapters' own source files; docs/lba-maturity/DUB-170.md):
+//   - a conversation pair ['zoe', 'key'] (or ['zoe', cond ? 'a' : 'b']) anywhere in the chapter's files;
+//   - say('n_hero', t('key')) / say('n_hero', [t('key')]);
+//   - the films' subtitles: opening.js say(at, 'zoe', 'key', d, ...) and nb(at, 'key', d) (Arthur reads the notebook),
+//     with their time on screen (a film's line must fit before the next one);
+//   - the residents' idle lines the chapter's baseTalk picks: idle_<id>_<chapter>, else idle_<id> (a list), else
+//     idle_generic;
+//   - tools/voices/dub-lines.json: `lines` the scan cannot see (keys built at run time), `speaker` overrides, `skip`.
+// A line with a placeholder ({name}) or markup is not dubbed (its words change at run time): counted as `exempt`.
+import { readdirSync, readFileSync, writeFileSync, existsSync, mkdirSync, statSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createHash } from 'node:crypto';
+import { execFileSync, spawnSync } from 'node:child_process';
+
+export const LBA3 = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+const CAST_FILE = join(LBA3, 'tools/voices/elevenlabs-cast.json');
+const LINES_FILE = join(LBA3, 'tools/voices/dub-lines.json');
+export const OUT = join(LBA3, 'assets/voice-el');
+const MODEL = 'eleven_multilingual_v2';
+const FORMAT = 'mp3_44100_128';
+const API = 'https://api.elevenlabs.io';
+export const LUFS_TARGET = -18;   // (each file's gain brings it here; the voice bus then mixes it like the Expressive voice)
+
+// the chapters and the source files whose lines they speak (story keys: src/game/story/index.js ORDER)
+export const CHAPTERS = {
+  well: { files: ['src/game/story/prologue.js', 'src/game/story/opening.js', 'src/game/story/openingsteps.js', 'src/game/story/hometap.js'], npcs: 'src/game/story/prologue.js' },
+  project: { files: ['src/game/story/chapter1.js', 'src/game/story/depotwatch.js', 'src/game/story/pumpline.js'], npcs: 'src/game/story/chapter1.js' },
+};
+// a file's own names for its speakers (depotwatch.js: 'guard' is the depot's guard, n_dw_guard; elsewhere the pier's)
+const FILE_IDS = { 'src/game/story/depotwatch.js': { guard: 'dw_guard' } };
+const NOT_SPEAKERS = new Set(['narrator', 'note', '']);   // (narration: no voice, the typing blip)
+
+// ---------------------------------------------------------------- the game's English text
+let STR = null, voiceFor = null;
+export async function text() {
+  if (STR) return STR;
+  const T = join(LBA3, 'src/game/text');
+  for (const f of readdirSync(T).filter((x) => x.endsWith('.js'))) await import(join(T, f));
+  ({ STR } = await import(join(LBA3, 'src/game/i18n.js')));
+  ({ voiceFor } = await import(join(LBA3, 'src/engine/voice.js')));
+  return STR;
+}
+const hasWords = (s) => typeof s === 'string' && /[A-Za-z]/.test(s);
+const sayable = (s) => hasWords(s) && !/[{}<>]/.test(s);
+// the speaker a name key ('n_balradio', 'n_veskhorn') is voiced as: voice.js voiceFor's id (radio and aliases resolved)
+export function speakerOf(nameKey) { const v = voiceFor(nameKey); return v ? { id: v.id, radio: !!v.radio } : null; }
+// the key the game looks a dubbed line up by: the speaker and the exact English words (voice.js dubKey: the same rule)
+export const lineKey = (speaker, words) => speaker + '|' + words.replace(/\s+/g, ' ').trim().toLowerCase();
+
+// ---------------------------------------------------------------- collection
+function scan(file, E) {
+  const src = readFileSync(join(LBA3, file), 'utf8');
+  const ids = FILE_IDS[file] || {};
+  const out = [];   // { id, key, at (offset in the file), group (one array literal or one call), slot? }
+  const isKey = (k) => k in E && (hasWords(E[k]) || (Array.isArray(E[k]) && E[k].some(hasWords)));
+  const push = (id, key, at, group, slot) => { if (!NOT_SPEAKERS.has(id) && isKey(key)) out.push({ id: ids[id] || id, key, at, group, slot, file }); };
+  let m;
+  // conversation pairs ['id', <expression naming one or more keys>]; the pairs of one conversation stand in one
+  // bracketed list on one source line: that line is their group (their neighbours for previous_text / next_text)
+  const lineOf = (i) => src.slice(0, i).split('\n').length;
+  const P = /\[\s*'([a-z][a-z0-9_]*)'\s*,\s*([^\[\]]*?)\]/g;
+  while ((m = P.exec(src))) {
+    const id = m[1];
+    if (isKey(id) && !('n_' + id in E)) continue;   // (a list of keys, not a pair)
+    for (const k of m[2].matchAll(/'([a-z][a-zA-Z0-9_]*)'/g)) push(id, k[1], m.index, file + ':' + lineOf(m.index));
+    // (a key built at run time, 'ct_feel_' + it.which: every key of that prefix and one more word; a prefix of two
+    //  words at least, so 'c1_' + id is not every chapter line: those are listed in dub-lines.json)
+    for (const k of m[2].matchAll(/'([a-z][a-z0-9]*_[a-z0-9]+_)'\s*\+/g)) for (const key of Object.keys(E)) if (key.startsWith(k[1]) && /^[a-z0-9]+$/.test(key.slice(k[1].length))) push(id, key, m.index, file + ':' + lineOf(m.index) + ':' + key);
+  }
+  // say('n_id', t('key')) / say('n_id', [t('key'), ...])
+  const S = /say\(\s*'n_([a-z0-9_]+)'\s*,\s*\[?\s*((?:t\('[a-z][a-zA-Z0-9_]*'\)\s*,?\s*)+)/g;
+  while ((m = S.exec(src))) for (const k of m[2].matchAll(/t\('([a-z][a-zA-Z0-9_]*)'\)/g)) push(m[1], k[1], m.index, file + ':s' + m.index);
+  // the films: say(at, 'id', 'key', d, ...), nb(at, 'key', d): one film is one group, in time order
+  const film = [];
+  for (const x of src.matchAll(/\bsay\(\s*([\d.]+)\s*,\s*'([a-z0-9_]+)'\s*,\s*'([a-z][a-zA-Z0-9_]*)'\s*,\s*([\d.]+)/g)) film.push({ t: +x[1], id: x[2], key: x[3], d: +x[4], at: x.index });
+  for (const x of src.matchAll(/\bnb\(\s*([\d.]+)\s*,\s*'([a-z][a-zA-Z0-9_]*)'\s*,\s*([\d.]+)/g)) film.push({ t: +x[1], id: 'arthur', key: x[2], d: +x[3], at: x.index, nb: true });
+  // (the notebook's lines run on the film's new clock from 0, the rest on the classic clock: two groups)
+  for (const grp of [film.filter((x) => x.nb), film.filter((x) => !x.nb)]) {
+    grp.sort((a, b) => a.t - b.t);
+    grp.forEach((x, i) => { const nx = grp[i + 1]; push(x.id, x.key, x.t * 1000, file + (x.nb ? ':nb' : ':film'), { d: x.d, room: nx ? +(nx.t - x.t).toFixed(2) : x.d + 1.5 }); });
+  }
+  return out;
+}
+// the chapter's people (npcDefs ids) for the idle lines of baseTalk
+function npcIds(file) {
+  const src = readFileSync(join(LBA3, file), 'utf8');
+  const a = src.indexOf('npcDefs()');
+  if (a < 0) return [];
+  const body = src.slice(a, src.indexOf('\n  }\n', a));
+  return [...body.matchAll(/\{\s*id:\s*'([a-z0-9_]+)'/g)].map((x) => x[1]);
+}
+
+// every spoken line of the chapters: [{ name (the file's stem), key, i (index in a list, or null), speaker, nameKey,
+// radio, words, ch, group, prev, next, slot }], and the exempt ones (placeholders: words that change at run time)
+export async function collect(chs) {
+  const E = (await text()).en;
+  const extra = existsSync(LINES_FILE) ? JSON.parse(readFileSync(LINES_FILE, 'utf8')) : {};
+  const skip = new Set(extra.skip || []), force = extra.speaker || {};
+  const found = [];
+  for (const ch of chs) {
+    const C = CHAPTERS[ch];
+    if (!C) throw new Error('unknown chapter ' + ch);
+    for (const f of C.files) for (const x of scan(f, E)) found.push({ ...x, ch });
+    for (const id of npcIds(C.npcs)) {
+      if (['zoe', 'arthur', 'vesk', 'worker', 'guard', 'pippa'].includes(id)) continue;   // (their lines are their chapter's own)
+      const own = 'idle_' + id + '_' + ch, list = 'idle_' + id;
+      const key = own in E ? own : Array.isArray(E[list]) ? list : 'idle_generic';
+      found.push({ id, key, at: 0, group: 'idle:' + id + ':' + key, file: 'idle', ch });
+    }
+    for (const x of extra.lines || []) if (!x.ch || x.ch === ch) found.push({ id: x.id, key: x.key, at: 0, group: 'extra:' + x.id + ':' + x.key, file: 'extra', ch });
+  }
+  const lines = [], exempt = [], seen = new Map(), users = {};
+  for (const x of found) (users[x.key] ||= new Set()).add(force[x.key] || x.id);
+  for (const x of found) {
+    if (skip.has(x.key)) continue;
+    const id0 = force[x.key] || x.id;
+    const sp = speakerOf('n_' + id0);
+    if (!sp) continue;   // (no voice: signs, notes, machines)
+    const v = E[x.key], list = Array.isArray(v) ? v : [v];
+    list.forEach((words, i) => {
+      if (!hasWords(words)) return;
+      if (!sayable(words)) { exempt.push({ key: x.key, speaker: sp.id, words }); return; }
+      const k = lineKey(sp.id, words);
+      if (seen.has(k)) { const e = seen.get(k); if (x.slot && !e.slot) e.slot = x.slot; return; }
+      const name = x.key + (Array.isArray(v) ? '-' + (i + 1) : '') + (users[x.key].size > 1 ? '@' + sp.id : '');
+      const e = { name, key: x.key, i: Array.isArray(v) ? i : null, speaker: sp.id, nameKey: 'n_' + id0, radio: sp.radio, words, ch: x.ch, group: x.group + (Array.isArray(v) ? '' : ''), at: x.at + i * 0.001, slot: x.slot || null };
+      seen.set(k, e); lines.push(e);
+    });
+  }
+  // previous_text / next_text: only within one conversation (one bracketed list on one source line, one film, the
+  // lines of one list-valued key); idle lines and extra lines have no neighbours but their own list's
+  const groups = {};
+  for (const e of lines) (groups[e.group] ||= []).push(e);
+  for (const G of Object.values(groups)) {
+    G.sort((a, b) => a.at - b.at);
+    for (let j = 0; j < G.length; j++) { if (G[j - 1]) G[j].prev = G[j - 1].words; if (G[j + 1]) G[j].next = G[j + 1].words; }
+  }
+  return { lines, exempt };
+}
+
+// ---------------------------------------------------------------- the cast
+export function cast() { return JSON.parse(readFileSync(CAST_FILE, 'utf8')); }
+const DEFAULT_SETTINGS = { stability: 0.5, similarity_boost: 0.8, style: 0.3, use_speaker_boost: true, speed: 1 };
+// the voice and its settings for a speaker id: the cast's own entry (aliases: hero -> twinsen), else the `cast` map (a
+// resident -> a library voice of `voices`); null: not cast yet (the line keeps the Expressive voice)
+export function voiceOf(C, id) {
+  const cid = C.aliases?.[id] || id;
+  const own = C[cid] && C[cid].voice_id ? C[cid] : null;
+  const ref = !own && C.cast?.[cid];
+  const e = own || (ref && C.voices?.[ref]) || null;
+  if (!e) return null;
+  return { voice_id: e.voice_id, settings: { ...DEFAULT_SETTINGS, ...(e.settings || {}) }, as: own ? cid : ref };
+}
+
+// ---------------------------------------------------------------- the API (the key is read here and only sent as a header)
+function apiKey(args) {
+  let k = process.env.ELEVENLABS_API_KEY || '';
+  if (!k && typeof args.key === 'string' && existsSync(args.key)) k = readFileSync(args.key, 'utf8');
+  if (!k.trim()) { console.error('No ElevenLabs key: set ELEVENLABS_API_KEY or pass --key <file>. Nothing was sent.'); process.exit(2); }
+  return k.trim();
+}
+async function api(key, path, body, { binary = false, method = 'POST' } = {}) {
+  for (let attempt = 0; ; attempt++) {
+    const r = await fetch(API + path, { method, headers: { 'xi-api-key': key, 'content-type': 'application/json', accept: binary ? 'audio/mpeg' : 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+    if (r.ok) return binary ? Buffer.from(await r.arrayBuffer()) : r.json();
+    const msg = (await r.text()).slice(0, 300).replace(/[A-Za-z0-9_]{32,}/g, '…');   // (never echo anything key-like)
+    if ((r.status === 429 || r.status >= 500) && attempt < 4) { await new Promise((res) => setTimeout(res, 2500 * (attempt + 1))); continue; }
+    throw new Error(`ElevenLabs ${path.split('?')[0]}: ${r.status} ${msg}`);
+  }
+}
+async function used(key) { const s = await api(key, '/v1/user/subscription', null, { method: 'GET' }); return { used: s.character_count, limit: s.character_limit }; }
+
+// ---------------------------------------------------------------- measuring a file (ffmpeg)
+export function measure(file) {
+  const dur = +execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', file]).toString().trim();
+  // (ebur128 writes its summary to stderr and exits 0)
+  const err = spawnSync('ffmpeg', ['-hide_banner', '-nostats', '-i', file, '-af', 'ebur128=peak=true', '-f', 'null', '-'], { encoding: 'utf8' }).stderr || '';
+  const sum = err.slice(err.lastIndexOf('Summary'));
+  const I = /I:\s+(-?[\d.]+) LUFS/.exec(sum), P = /Peak:\s+(-?[\d.]+) dBFS/.exec(sum);
+  const lufs = I ? +I[1] : null, peak = P ? +P[1] : null;
+  // the envelope (the mouth): 50 ms RMS frames of the mono signal, 0-35 (one base-36 character each), 40 dB of range
+  const raw = execFileSync('ffmpeg', ['-hide_banner', '-v', 'error', '-i', file, '-ac', '1', '-ar', '8000', '-f', 'f32le', '-'], { maxBuffer: 1 << 28 });
+  const x = new Float32Array(raw.buffer.slice(raw.byteOffset, raw.byteOffset + (raw.length & ~3)));
+  const N = 400, fr = [];
+  for (let i = 0; i < x.length; i += N) { let s = 0, n = 0; for (let j = i; j < Math.min(x.length, i + N); j++) { s += x[j] * x[j]; n++; } fr.push(Math.sqrt(s / Math.max(1, n))); }
+  const top = Math.max(1e-6, ...fr);
+  const env = fr.map((r) => Math.max(0, Math.min(35, Math.round(((20 * Math.log10(r / top + 1e-9) + 40) / 40) * 35))));
+  const on = env.findIndex((e) => e > 8), off = env.length - 1 - [...env].reverse().findIndex((e) => e > 8);
+  // (the gain to LUFS_TARGET, kept so the true peak stays under -1 dBFS)
+  let gain = lufs == null ? 1 : Math.pow(10, (LUFS_TARGET - lufs) / 20);
+  if (peak != null) gain = Math.min(gain, Math.pow(10, (-1 - peak) / 20));
+  return { dur: +dur.toFixed(3), lufs, peak, gain: +gain.toFixed(3), a: on < 0 ? 0 : +(on * 0.05).toFixed(2), e: on < 0 ? +dur.toFixed(2) : +Math.min(dur, (off + 1) * 0.05).toFixed(2), env: env.map((e) => e.toString(36)).join('') };
+}
+
+// ---------------------------------------------------------------- the manifest
+const hash = (s) => createHash('sha256').update(s).digest('hex').slice(0, 16);
+// what a file was made from: the exact English words, the voice, its settings, the model (and a film line's speed)
+export const lineHash = (e, V, speed = V.settings.speed) => hash(JSON.stringify([e.words, V.voice_id, { ...V.settings, speed }, MODEL]));
+export function readManifest() {
+  const f = join(OUT, 'manifest.json');
+  return existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : { version: 1, model: MODEL, format: FORMAT, lufs: LUFS_TARGET, lines: {} };
+}
+function writeManifest(M) {
+  mkdirSync(OUT, { recursive: true });
+  const lines = Object.fromEntries(Object.entries(M.lines).sort(([a], [b]) => a.localeCompare(b)));
+  writeFileSync(join(OUT, 'manifest.json'), JSON.stringify({ ...M, lines }, null, 0).replace(/\},"/g, '},\n"') + '\n');
+}
+// the words as sent: a thought in parentheses is said without them
+const ttsText = (w) => w.replace(/^\((.*)\)$/s, '$1').replace(/[()]/g, '');
+
+// ---------------------------------------------------------------- commands
+function parse(argv) {
+  const a = { _: [] };
+  for (let i = 0; i < argv.length; i++) { const s = argv[i]; if (s.startsWith('--')) { const k = s.slice(2); a[k] = argv[i + 1] && !argv[i + 1].startsWith('--') ? argv[++i] : true; } else a._.push(s); }
+  return a;
+}
+function todoOf(L, C, M) {
+  return L.filter((e) => { const V = voiceOf(C, e.speaker); if (!V) return false; const m = M.lines[e.name];
+    // (a case-only change, e.g. "project" → "Project" (28.11), sounds the same: the file is kept, nothing is sent)
+    if (m && m.voice === V.voice_id && typeof m.words === 'string' && m.words.toLowerCase() === e.words.toLowerCase() && existsSync(join(OUT, m.file))) return false;
+    return !m || (m.hash !== lineHash(e, V) && m.hash !== lineHash(e, V, m.speed)) || !existsSync(join(OUT, m.file)); });
+}
+
+async function dub(args, chs) {
+  const { lines: L } = await collect(chs), C = cast(), M = readManifest();
+  const budget = +(args.budget || 45000);
+  const only = args.only ? new Set(String(args.only).split(',')) : null;
+  const todo = todoOf(L, C, M).filter((e) => !only || only.has(e.key) || only.has(e.name) || only.has(e.speaker));
+  const est = todo.reduce((s, e) => s + ttsText(e.words).length, 0);
+  console.log(`to render: ${todo.length} lines, about ${est} characters (budget ${budget})`);
+  if (args.dry || !todo.length) return;
+  const key = apiKey(args);
+  const u0 = await used(key);
+  console.log(`account: ${u0.used} of ${u0.limit} characters used this month`);
+  if (u0.used + Math.min(est, budget) > u0.limit) { console.error('Not enough characters left this month; nothing sent.'); process.exit(3); }
+  mkdirSync(OUT, { recursive: true });
+  let sent = 0, n = 0;
+  for (const e of todo) {
+    const V = voiceOf(C, e.speaker);
+    const words = ttsText(e.words);
+    if (sent + words.length > budget) { console.log(`budget reached (${sent} sent); stopping. Re-run to continue.`); break; }
+    // (a film's line must end before the next one starts: rendered again a little faster if it does not, at most 1.15)
+    let speed = V.settings.speed, buf = null, meas = null;
+    for (let pass = 0; pass < 2; pass++) {
+      const body = { text: words, model_id: MODEL, voice_settings: { ...V.settings, speed }, seed: parseInt(hash(e.name).slice(0, 7), 16) };
+      if (e.prev) body.previous_text = ttsText(e.prev);
+      if (e.next) body.next_text = ttsText(e.next);
+      buf = await api(key, `/v1/text-to-speech/${V.voice_id}?output_format=${FORMAT}`, body, { binary: true });
+      sent += words.length;
+      const f = join(OUT, e.name + '.mp3');
+      writeFileSync(f, buf);
+      meas = measure(f);
+      const room = e.slot ? e.slot.room - 0.1 : Infinity;
+      if (pass === 0 && meas.e > room && speed < 1.15 && sent + words.length <= budget) { speed = Math.min(1.15, +(speed * Math.min(1.15, (meas.e / room) * 1.02)).toFixed(3)); continue; }
+      break;
+    }
+    M.lines[e.name] = { file: e.name + '.mp3', key: e.key, i: e.i, speaker: e.speaker, voice: V.voice_id, as: V.as, ch: e.ch, words: e.words, hash: lineHash(e, V, speed), speed, bytes: buf.length, ...meas, ...(e.slot ? { slot: e.slot } : {}) };
+    n++;
+    if (n % 10 === 0) { writeManifest(M); console.log(`${n}/${todo.length} lines, ${sent} characters sent`); }
+  }
+  writeManifest(M);
+  const u1 = await used(key);
+  console.log(`done: ${n} lines rendered, ${sent} characters sent; the account's counter moved ${u1.used - u0.used} (now ${u1.used} of ${u1.limit})`);
+}
+
+async function design(args) {
+  const C = cast(), id = args.name, desc = C.design?.[id];
+  if (!desc) throw new Error('no design.' + id + ' description in the cast file');
+  const key = apiKey(args), out = args.out || join(LBA3, 'captures/dub-170/design');
+  mkdirSync(out, { recursive: true });
+  const u0 = await used(key);
+  // (the preview's words: the character's own first lines, at least 100 characters)
+  const { lines } = await collect(Object.keys(CHAPTERS));
+  let sample = lines.filter((e) => e.speaker === id).map((e) => ttsText(e.words)).join(' ');
+  if (sample.length < 100) sample = (sample + ' Well, well. Good morning to you. What can I do for you today, then? Mind the step on your way out.').slice(0, 300);
+  sample = sample.slice(0, 600).replace(/\s+\S*$/, '');
+  const r = await api(key, '/v1/text-to-voice/create-previews', { voice_description: desc, text: sample });
+  const ids = [];
+  (r.previews || []).forEach((p, i) => { writeFileSync(join(out, `${id}-${i + 1}.mp3`), Buffer.from(p.audio_base_64, 'base64')); ids.push(p.generated_voice_id); });
+  writeFileSync(join(out, `${id}.json`), JSON.stringify({ desc, ids }, null, 1));
+  const u1 = await used(key);
+  console.log(`${ids.length} previews for ${id} in ${out}; the account's counter moved ${u1.used - u0.used}`);
+}
+async function save(args) {
+  const C = cast(), id = args.name, out = args.out || join(LBA3, 'captures/dub-170/design');
+  const P = JSON.parse(readFileSync(join(out, `${id}.json`), 'utf8'));
+  const gid = P.ids[(+args.pick || 1) - 1];
+  const key = apiKey(args);
+  const name = 'LBA3 ' + id.replace(/^dw_/, 'Depot ').replace(/^./, (c) => c.toUpperCase());
+  const r = await api(key, '/v1/text-to-voice', { voice_name: name, voice_description: P.desc, generated_voice_id: gid });
+  C[id] = { voice_id: r.voice_id, option: +args.pick || 1, description: P.desc, settings: C[id]?.settings || { stability: 0.5, similarity_boost: 0.8, style: 0.3, speed: 1 } };
+  delete C.cast?.[id];
+  writeFileSync(CAST_FILE, JSON.stringify(C, null, 1) + '\n');
+  console.log(`saved ${name} (option ${args.pick || 1}) for ${id}`);
+}
+
+// a few lines outside the game's text (the cast sampler, auditions): [{ speaker, text, out }] in --batch <json>; written
+// where `out` says, never into assets/voice-el; the characters they cost are printed
+async function say(args) {
+  const C = cast(), list = JSON.parse(readFileSync(args.batch, 'utf8'));
+  const key = apiKey(args), u0 = await used(key);
+  let sent = 0;
+  for (const x of list) {
+    const V = voiceOf(C, x.speaker);
+    if (!V) { console.log('not cast: ' + x.speaker); continue; }
+    if (existsSync(x.out)) continue;
+    const settings = { ...V.settings, ...(x.settings || {}) };
+    const buf = await api(key, `/v1/text-to-speech/${V.voice_id}?output_format=${FORMAT}`, { text: x.text, model_id: MODEL, voice_settings: settings, seed: parseInt(hash(x.speaker + x.text).slice(0, 7), 16) }, { binary: true });
+    mkdirSync(dirname(x.out), { recursive: true });
+    writeFileSync(x.out, buf);
+    sent += x.text.length;
+  }
+  const u1 = await used(key);
+  console.log(`${list.length} lines, ${sent} characters sent; the account's counter moved ${u1.used - u0.used}`);
+}
+
+async function main() {
+  const args = parse(process.argv.slice(2));
+  const cmd = args._[0] || 'list';
+  const chs = String(args.ch || 'well,project').split(',');
+  if (cmd === 'list') {
+    const { lines: L, exempt } = await collect(chs), C = cast(), M = readManifest();
+    const by = {};
+    for (const e of L) { const V = voiceOf(C, e.speaker); const b = (by[e.speaker] ||= { lines: 0, chars: 0, voice: V ? V.as : '(not cast: Expressive)' }); b.lines++; b.chars += e.words.length; }
+    const todo = todoOf(L, C, M);
+    console.log(JSON.stringify({ chapters: chs, lines: L.length, chars: L.reduce((s, e) => s + e.words.length, 0), exempt: exempt.length, toRender: todo.length, toRenderChars: todo.reduce((s, e) => s + ttsText(e.words).length, 0), speakers: by }, null, 1));
+    if (args.v) for (const e of L) console.log(`${e.ch}\t${e.speaker}\t${e.name}\t${e.slot ? `[${e.slot.d}s/${e.slot.room}s] ` : ''}${e.words}`);
+    if (args.v) for (const e of exempt) console.log(`exempt\t${e.speaker}\t${e.key}\t${e.words}`);
+    return;
+  }
+  if (cmd === 'dub') return dub(args, chs);
+  if (cmd === 'design') { for (const name of String(args.name).split(',')) await design({ ...args, name }); return; }
+  if (cmd === 'save') return save(args);
+  if (cmd === 'say') return say(args);
+  if (cmd === 'usage') { const u = await used(apiKey(args)); console.log(`${u.used} of ${u.limit} characters used this month`); return; }
+  throw new Error('unknown command ' + cmd);
+}
+if (process.argv[1] === fileURLToPath(import.meta.url)) await main();

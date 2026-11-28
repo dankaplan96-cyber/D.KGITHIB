@@ -100,7 +100,7 @@ export class HUD {
 
   refreshText() {
     document.querySelectorAll('#behaviour .beh').forEach((d) => { d.querySelector('.lbl').textContent = t('beh_' + d.dataset.b); });
-    $('#bossbar span').textContent = t('boss_name');
+    $('#bossbar span').textContent = t(this._bossName || 'boss_name');
     $('#holomap .title').textContent = t('map_title'); this._holoTitle = null;
     const cl = $('#holomap .close'); cl.textContent = t('map_close_btn'); cl.title = `${keyLabel(keyFor('map'))} / ${keyLabel(keyFor('pause'))}`;
     const lg = $('#holomap .legend'); if (lg) lg.innerHTML = `<span class="lk star">★</span>${t('map_key_goal')} <span class="lk dia">◆</span>${t('map_key_travel')} <span class="lk door">▮</span>${t('map_key_door')}`;
@@ -442,9 +442,11 @@ export class HUD {
     v.classList.remove('hit'); void v.offsetWidth; v.classList.add('hit');
   }
 
-  boss(frac) {
+  // the boss bar: frac 0..1, or null to hide it; nameKey: whose it is (WELL-71: the strainer tick's; default the Warden's)
+  boss(frac, nameKey = 'boss_name') {
     const b = $('#bossbar');
     if (frac == null) { b.classList.add('hidden'); return; }
+    if (this._bossName !== nameKey) { this._bossName = nameKey; b.querySelector('span').textContent = t(nameKey); }
     b.classList.remove('hidden');
     b.querySelector('i').style.width = Math.max(0, frac * 100) + '%';
   }
@@ -461,6 +463,7 @@ export class HUD {
     D.el.style.setProperty('--spk-lo', '#' + c.clone().multiplyScalar(0.6).getHexString());
     D.el.classList.remove('hidden');
     this.game.audio.babble?.start(nameKey);
+    this.game.audio.babble?.prepareLines?.(nameKey, lines);   // (P170: the box's dubbed lines fetched and decoded now)
     this._line();
   }
   _line() {
@@ -474,7 +477,7 @@ export class HUD {
   advance(auto = false) {
     const D = this.dialog;
     if (!this.talking) return;
-    if (D.shown < D.full.length) { D.shown = D.full.length; D.text.textContent = D.full; this.game.audio.babble?.hush?.(); return; } // (the voice stops with the skipped text)
+    if (D.shown < D.full.length) { D.shown = D.full.length; D.text.textContent = D.full; this.game.audio.babble?.reveal?.(); return; } // (the gibberish stops with the skipped text; P170: a dubbed line says its words to the end, the next key releases it)
     D.i++;
     if (!auto) this.game.audio.play('select');
     if (D.i >= D.lines.length) {
@@ -494,6 +497,8 @@ export class HUD {
       if (!this.autoTalk || !D.full) return;
       const words = D.full.split(/\s+/).length, slow = (this.textRate ?? 50) < 40 ? 1.3 : 1;
       D.readT = (D.readT || 0) + dt;
+      // (P170: a dubbed line is not cut by the reading time: the box moves on half a second after its words end)
+      if (this.game.audio.babble?.dubbing) D.readT = Math.min(D.readT, Math.min(7, 1.6 + words * 0.28) * slow - 0.5);
       if (D.readT >= Math.min(7, 1.6 + words * 0.28) * slow) { D.readT = 0; this.advance(true); }
       return;
     }

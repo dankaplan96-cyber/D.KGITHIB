@@ -21,7 +21,7 @@ Object.assign(STR.en, {
   map_to_ballastra: 'spaceship to Ballastra',
 
   // ---- chapter 10's end, in the expanded campaign once this chapter follows it (story/throttle.js)
-  th_bal_exp1: "Twinsen! The relays are built. But the project's control room can still overrule any station they sit on. That B-7 let one station say no.",
+  th_bal_exp1: "Twinsen! The relays are built. But the Project's control room can still overrule any station they sit on. That B-7 let one station say no.",
   th_tw_exp1: "One B-7. We'd need one at every station.",
   th_zoe_exp1: 'Then we need whoever mended it. There was a return label on that crate.',
   th_label: "(Zoé's label, torn off crate 212/3: TESSA'S FLOAT REPAIRS · FLOAT HARBOR · BALLASTRA.)",
@@ -31,7 +31,7 @@ Object.assign(STR.en, {
   // ---- the freighter (Citadel Spaceport)
   bl_doran_1: "Vesk's freighter. Idle since the stop, so the council lent it to us. I say it's mine till we land.",
   bl_tw_d1: 'Float Harbor, on Ballastra. Someone called Tessa mends things there.',
-  bl_doran_2: "Climb aboard when you're ready. Mind the seats, they're the project's.",
+  bl_doran_2: "Climb aboard when you're ready. Mind the seats, they're the Project's.",
   bl_doran_go: 'Strap in. Ballastra.',
   bl_doran_land: 'Ballastra. Everything here floats, or wants to.',
   bl_do_wait: "I'll be here. The freighter's not going anywhere without me.",
@@ -89,8 +89,8 @@ Object.assign(STR.en, {
 
   // ---- Tessa in her shed
   bl_te_s1: 'Well? Labels.',
-  bl_tw_s1: "This was on crate 212/3 in our project's office. With a B-7 inside.",
-  bl_te_s2: 'My label. I mended that regulator for Balance Works two years ago. They told me your project sent it back. Rejected.',
+  bl_tw_s1: "This was on crate 212/3 in our Project's office. With a B-7 inside.",
+  bl_te_s2: 'My label. I mended that regulator for Balance Works two years ago. They told me your Project sent it back. Rejected.',
   bl_tw_s2: "It never went back. It's on a shelter's water now, with a man holding its lever.",
   bl_te_s3: 'Huh. It works, then. I said it would.',
   bl_tw_s3: "Our network needs one at every station. Five to start.",
@@ -212,7 +212,7 @@ Object.assign(STR.en, {
   bl_tw_e1: "Halden's plan. And Corvin will glaze the float.",
   bl_te_end2: 'Then I can draw the box. The numbers still sit in the House of Balances, and the House only sells to whoever buys everything.',
   bl_dr_1: "Twinsen, Doran on the freighter. Baldino's on my set. He says it's urgent.",
-  bl_ba_1: 'Twinsen! Somebody on Ballastra has been buying every Balance Works coil for our project. Every coil, and not one regulator.',
+  bl_ba_1: 'Twinsen! Somebody on Ballastra has been buying every Balance Works coil for our Project. Every coil, and not one regulator.',
   bl_tw_e2: 'Vesk.',
   bl_te_end3: "Coils without regulators. That's a line with no hands on it.",
   bl_ba_2: 'And the relays are up here. I need you at the stations. Come home!',
@@ -253,7 +253,7 @@ Object.assign(STR.en, {
   bl_j_plan: 'Halden gave me his old plan. It shows a spill gate for the lower row that nobody ever opened.',
   bl_j_spill: "The spill gate was chained under the council's seal. I opened it, and the lower row came out of the water. Oren spoke from the pumps: the row's young ones sleep in his keeping.",
   bl_j_dunn: "Dunn's door is open again. The lower row is home.",
-  bl_j_coils: 'Baldino: someone on Ballastra buys every Balance Works coil for our project, and no regulators.',
+  bl_j_coils: 'Baldino: someone on Ballastra buys every Balance Works coil for our Project, and no regulators.',
 });
 
 // ---- EXP-3: chapter 11's end when chapter 12 follows (story/ballastra.js endTalk)
@@ -288,7 +288,7 @@ Object.assign(STR.en, {
   bh_fe_book: "Everything the House sells goes through that order book. I can't stop a customer reading.",
   bh_fe_bench: 'Everything the House sells is tested on that bench first. Pull the lever if you like. It always holds.',
   bh_tw_d1: 'Every coil, no regulators. You knew what that meant.',
-  bh_fe_d1: 'I knew forty kiln families would eat. The project pays a year ahead. Before that, Corvin fired floats for fishing nets.',
+  bh_fe_d1: 'I knew forty kiln families would eat. The Project pays a year ahead. Before that, Corvin fired floats for fishing nets.',
   bh_tw_d2: 'A regulator could have kept the lower row dry.',
   bh_fe_d2: 'Halden fitted regulators here once. The council used their levers to keep the lower row shut out.',
   bh_fe_d3: "A lever is only as fair as the hand on it. I'd rather sell coils that hold. And I don't test a buyer's reasons.",
@@ -303,8 +303,8 @@ Object.assign(STR.en, {
   bh_fe_later: "I've started reading the orders out loud. Business is slower. I sleep better.",
   bh_ha_1: "You've been to the House, then. My numbers, sold by the crate with the coils. Did they at least keep a copy?",
 
-  bh_book: "(The order book, open on its stand. A standing order in a firm hand: JOINT PROJECT. EVERY BALANCE WORKS COIL AND GATE ACTUATOR OFFERED. NO REGULATORS. V.)",
-  bh_book2: "(Below it, newer: B-7 REGULATOR. DESIGN, FIGURES AND ALL COPIES SOLD TO THE JOINT PROJECT. REASON GIVEN: FAILED BUYER'S TEST.)",
+  bh_book: "(The order book, open on its stand. A standing order in a firm hand: SUNBRIDGE PROJECT. EVERY BALANCE WORKS COIL AND GATE ACTUATOR OFFERED. NO REGULATORS. V.)",
+  bh_book2: "(Below it, newer: B-7 REGULATOR. DESIGN, FIGURES AND ALL COPIES SOLD TO THE SUNBRIDGE PROJECT. REASON GIVEN: FAILED BUYER'S TEST.)",
   bh_tw_book: "Failed? Vesk's own tag said it works.",
   bh_knock: "(The hammer strikes the bench's pipe. The needle leaps, then settles back on green at once, as if a hand had caught it.)",
   bh_card: "(On the empty saddle beside the coil hangs a test card: B-7. REPAIRED: T. HOUSE TEST: 31 KNOCKS, HELD BY HAND. PASSED.)",
@@ -313,7 +313,7 @@ Object.assign(STR.en, {
   bh_or_hold: 'I am holding it.',
   bh_tw_or: "Oren. You're in every coil they sell.",
   bh_or_hold2: 'In every one that was fired here. They hold because I hold them.',
-  bh_crates: "(Crates stencilled BALANCE WORKS · JOINT PROJECT. One, apart, says REGULATOR ASSEMBLIES · BREAK UP FOR COILS.)",
+  bh_crates: "(Crates stencilled BALANCE WORKS · SUNBRIDGE PROJECT. One, apart, says REGULATOR ASSEMBLIES · BREAK UP FOR COILS.)",
   bh_crates_held: '(The same crates, with HELD chalked across every lid.)',
   bh_cabinet: '(The SOLD cabinet stands open. A gap on one shelf where the test copy was.)',
 
@@ -360,7 +360,7 @@ Object.assign(STR.en, {
   bh_j_house: 'Fennick, at the House of Balances, sold the B-7\'s design, figures and every copy to the buyer.',
   bh_j_order: "The House's order book: Vesk's standing order buys every Balance Works coil and none of the regulators. The B-7 was bought \"for failing the buyer's test\".",
   bh_j_bench: "The House's own bench passed the B-7: 31 knocks, held by hand. Its needle settles as if a hand had caught it.",
-  bh_j_fennick: "Fennick: the project's money feeds forty kiln families, and the council once used regulators' levers to shut the lower row out.",
+  bh_j_fennick: "Fennick: the Project's money feeds forty kiln families, and the council once used regulators' levers to shut the lower row out.",
   bh_j_fig: 'Shown his own records, Fennick gave me the House\'s test copy of the figures and held the next shipment.',
   bh_j_brass: "On the rig, a glazed lever let Oren hold every basin \"steady\" at the wrong level. Tessa fitted brass levers: the B-8.",
   bh_j_test: "Each basin's band set from its own neighbour's need, the B-8 held twice. Tessa will build five.",
@@ -478,7 +478,7 @@ Object.assign(STR.en, {
 
   // ---- chapter 14 in the expanded campaign: the valve room's relay and Tessa's B-8 (story/balances.js NetB8)
   // Essential clues: nwb_mi_2 / nwb_mi_0 (which way the band is off), nwb_sub_band.
-  nwb_bal: "And Tessa's boxes went out with the relays. The valve room's is yours to fit. That one sits on the project's pipes, right by Oren's governor.",
+  nwb_bal: "And Tessa's boxes went out with the relays. The valve room's is yours to fit. That one sits on the Project's pipes, right by Oren's governor.",
   nwb_trim: "(A thump runs through the pipes with the ground's knock. The governor's hum drops a note, and the relay's lamp sinks to a glimmer.)",
   nwb_or_trim: 'Your box drinks. The shelters drink first.',
   nwb_mi_trim: "He's cut the relay's share. Nobody asked me. When the code goes out, that relay goes dark.",

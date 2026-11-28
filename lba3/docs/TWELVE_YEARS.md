@@ -1,5 +1,9 @@
 # Twelve years on — how the world shows the time since LBA2
 
+> **Renamed 28.11 (P181, the user):** the organization is now **the Sunbridge Project**, "the Project" (capital P) in
+> everyday talk; it was "the Joint Project". Code keys, flags and save fields keep their old names (the chapter key
+> `project`, `projoffice`, …). docs/lba-maturity/DIALOGUE-181.md lists the change.
+
 Goal: a familiar world that kept living. People grew older, families changed, buildings found new uses, and the
 earlier adventures left visible traces. This file records what each addition is based on, so invented details
 are never presented as the originals' canon.
@@ -9,13 +13,13 @@ are never presented as the originals' canon.
 | Kind | Examples | Where it is recorded |
 |---|---|---|
 | **Established by LBA1/LBA2** (checked against the originals and the reference notes) | Twinsen; Zoé; Citadel Island with its town, harbour and lighthouse; Desert Island; the Hamalayi; Zeelich and the Esmers; Grobos, Rabbibunnies, Quetches, Spheros; the Dino-Fly; Joe the Elf; the Weather Wizard; the School of Magic; the Temple of Bù; the magic ball; Sendell; FunFrock (dead) and his fortress; the Esmers' round shuttles | docs/LBA2_SOURCE_NOTES.md, docs/LBA1_CATALOGUE.md, WORLD_MAP.md (the "In the original" column) |
-| **Approved for this sequel** (STORY_BIBLE.md, before this pass) | Arthur, their son; the Joint Project, its heat posts, its ferry and Vesk; Mira and Gilbert's water office; Doran, Xil, Pippa, Tim, Lulu; Baldino's network; the 30% evacuation plan; Zoé finds the plan; Citadel Spaceport and Zeelich's islands | STORY_BIBLE.md |
+| **Approved for this sequel** (STORY_BIBLE.md, before this pass) | Arthur, their son; the Sunbridge Project, its heat posts, its ferry and Vesk; Mira and Gilbert's water office; Doran, Xil, Pippa, Tim, Lulu; Baldino's network; the 30% evacuation plan; Zoé finds the plan; Citadel Spaceport and Zeelich's islands | STORY_BIBLE.md |
 | **New in this pass** (proposed developments for the twelve-year gap) | Zoé keeps the Water Office's connection register; Bram and the lane's old pump; Officer Odile and the harbour's customs booth; Nell's repair shop for imported machines; Xil's mislabelled crate; the family's corners in the house | this file, src/game/story/life.js |
 | **New in the second set** (Baldino's workshop) | Ilo, an Esmer engineer at the shuttle yard (named, not seen); Baldino's test pair of bench relays; his old hoist; the stove fan with three odd blades; the tea-by-coupler experiment; the thunder box (the pulse tool of chapter 10 before it was ready) | this file, src/game/workshoplife.js, src/game/story/workshop.js |
 | **New in the third set** (Desert Island: Kesh) | Kesh's cool room in one of FunFrock's concrete blockhouses, with a wind-catcher Kesh built on it; Lumi's loom, her shade sail, the cool room's curtain and sand screen (her work); the reed sand screens on the village's windward side; Hesk's flag poles along the sand-yacht routes and his yacht stop; the drift over the track to the dig | this file, src/game/keshlife.js, src/game/story/kesh.js |
 | **ZL-ALL / CONNECT** (all of Zeelich, the travel network) | From the user's LBA2 files, numbers only: the Lift Dock (ASCENCE, a cargo lift dock at Zeelich's cloud line) and Celebration's later state (CELEBRA2: the great figure risen from its pit). **New invention** (ours, not LBA2): Tralu Rock, an Esmer trading post; the Nectar Orchard and its cloud-catcher; the Old Watch, a ruined watchtower with a telescope; Zeelich Spaceport (the terminal island's deck for the spaceship to Citadel); the glider fields on Citadel's plateau and Desert Island's beach; the ferry stops' boards | this file ("Zeelich, all of it"), WORLD_MAP.md, src/game/zplaces.js, src/game/travel.js |
-| **New in the fourth set** (Zeelich's street) | the old watch house (older than the council, its crest chiselled off) as Mother Snuff's bakery; her oven on the project's heat, its heat box and safety cut-out; the heat posts lit at the bakery, the council house and the depot, dark with CONNECTION NEXT QUARTER at the west end; the moles' burrow hatch and its warm vent; Mr Pelleck's dome re-tiled with his wages from the depot's books; Bzizz landing his nectar crates on the watch house roof; Nara's flowers crated for Citadel; Tavo carrying rolls to the depot | this file, src/game/zeelife.js, src/game/story/zeelife.js |
-| **INTERIOR-LIFE** (Citadel's interiors and the spaceports' people) | Luc, Mr Bazoo and the pharmacist are the originals' people of their places, only twelve years older (nothing else claimed about them); ours: the tavern's harbour regulars (Hobb, Sanna who works the Desert Island ferry, Old Fenn, Kip of the cargo lift), Mrs Pell in Mr Bazoo's shop, Ines at the ticket office and Rollo waiting for the ferry home, Hedda the neighbour (the furred kettle of chapter 1), Wim, Nell's apprentice, Osk at the baggage claim; at Citadel Spaceport the clerk Ama, the mechanic Gurt, a port guard, stranded travellers while the project grounds passenger flights (chapters 1–3), passengers, an Esmer visitor and a family once flights run; at Zeelich Spaceport the Esmer agent Velo and travellers Ennu and Oshra. No quests, no rewards | src/game/roomlife.js, src/game/story/interiors.js, src/game/text/interiors.js |
+| **New in the fourth set** (Zeelich's street) | the old watch house (older than the council, its crest chiselled off) as Mother Snuff's bakery; her oven on the Project's heat, its heat box and safety cut-out; the heat posts lit at the bakery, the council house and the depot, dark with CONNECTION NEXT QUARTER at the west end; the moles' burrow hatch and its warm vent; Mr Pelleck's dome re-tiled with his wages from the depot's books; Bzizz landing his nectar crates on the watch house roof; Nara's flowers crated for Citadel; Tavo carrying rolls to the depot | this file, src/game/zeelife.js, src/game/story/zeelife.js |
+| **INTERIOR-LIFE** (Citadel's interiors and the spaceports' people) | Luc, Mr Bazoo and the pharmacist are the originals' people of their places, only twelve years older (nothing else claimed about them); ours: the tavern's harbour regulars (Hobb, Sanna who works the Desert Island ferry, Old Fenn, Kip of the cargo lift), Mrs Pell in Mr Bazoo's shop, Ines at the ticket office and Rollo waiting for the ferry home, Hedda the neighbour (the furred kettle of chapter 1), Wim, Nell's apprentice, Osk at the baggage claim; at Citadel Spaceport the clerk Ama, the mechanic Gurt, a port guard, stranded travellers while the Project grounds passenger flights (chapters 1–3), passengers, an Esmer visitor and a family once flights run; at Zeelich Spaceport the Esmer agent Velo and travellers Ennu and Oshra. No quests, no rewards | src/game/roomlife.js, src/game/story/interiors.js, src/game/text/interiors.js |
 
 Nothing new claims anything about the originals' characters beyond what the originals show. Baldino himself is
 LBA2's (an old Grobo inventor with a workshop; docs/LBA2_VISUAL_NOTES.md). That his workshop is now on Zeelich is
@@ -38,7 +42,7 @@ player can do · what stays different afterwards.
   his father's), which read as six or seven. His lines, his boats, his radio and the pliers are unchanged.
   docs/character-review.md §19; evidence docs/lba3-production/reviews/ARTHUR-12/.
 - **Zoé's work corner** (the parents' bedroom, its north-west corner; the reading room's bookcases moved in there too). She keeps the Water Office's connection register: which houses get
-  the project's heat next. Why: the project arrived, and somebody had to decide the order. Bug Street gains;
+  the Project's heat next. Why: the Project arrived, and somebody had to decide the order. Bug Street gains;
   the harbour row waits. Sees: a desk with ledgers and a board of the island with green and red pins. Does:
   looks (one short line). After: the board reads differently once the heat is on, and again after Zoé finds
   Vesk's plan (the red pins are exactly the houses the plan leaves out). This is how her everyday work gives her
@@ -50,14 +54,14 @@ player can do · what stays different afterwards.
 - **The old travel trunk** (hall): stickers from Desert Island and Zeelich; it holds seed packets now.
 - **The mend box** by the door: a neighbour's kettle and the baker's scales, mended, waiting to go back.
   Twinsen still fixes ordinary things for the street.
-- **The heat meter** where the project's line comes in: before the connection it waits on Zoé's list (needle at
+- **The heat meter** where the Project's line comes in: before the connection it waits on Zoé's list (needle at
   rest, no note); after it, the needle is up and Zoé's note says it jumps when the ground hums (she noticed first).
   Zoé's board changes with it: every pin red before the heat; Bug Street green and the harbour row red after; once
   she has seen Vesk's plan, the harbour row ringed in her chalk with a question mark.
 - A chair mended with a paler new leg; an Esmer brass lamp from the trade on the hall table.
 
 ### The neighbourhood: The Old Pump (src/game/townlife.js, story/life.js)
-- Changed: the project's new copper heat pipe runs along the lane past the old hand pump, and the pump seized
+- Changed: the Project's new copper heat pipe runs along the lane past the old hand pump, and the pump seized
   when they dug. Why: the pipe is the future; the pump looks like the past. Bram (an old Grobo, new) wants it
   kept; Mira's figures say it is pointless.
 - Sees: the pump on a stone plinth with a dry trough, the new pipe on low stands right beside it (it dives under the
@@ -68,13 +72,13 @@ player can do · what stays different afterwards.
   2: in the prologue the box is only looked at); frees the pin; works the handle (three strokes). Either order works
   (pliers first, Bram later).
 - After: water runs into the trough; a drink there restores life; Bram gives a clover. In the evacuation, with
-  the project's posts dark, the pump is the lane's water and Bram's lines say so.
+  the Project's posts dark, the pump is the lane's water and Bram's lines say so.
 
 ### The harbour: trade between two worlds and The Mislabelled Shipment
 - Changed: Esmer shuttle traffic (its cargo comes round from the spaceport by barge) and the ferry to Desert Island
   made the harbour a trading quay. New: a modest customs booth
   (Officer Odile, a Rabbibunny, new), cargo from both worlds (Esmer crates, Mosquibee honey jars beside the
-  project's crates and Twinsun barrels), and Nell's repair shop for imported machines (Nell, a young Quetch,
+  Project's crates and Twinsun barrels), and Nell's repair shop for imported machines (Nell, a young Quetch,
   new): Esmer engines are wonderful, spare parts take three weeks by shuttle.
 - The situation: Xil shipped a crate from Zeelich for Nell (she had asked him to find her a coupler; it's a deal
   between them). Customs holds it because Zeelich's form calls it "SOUP POT (1)", and soup pots don't hum.
@@ -88,8 +92,8 @@ player can do · what stays different afterwards.
   network in chapter 10 runs without them.
 - Fame, varied: Odile pictured him taller, with a cape; Nell knows him as "Arthur's dad" (who owes her a
   sprocket); Bram is fond of him and asks for help at an inconvenient moment.
-- The project, before its dangers: Nell says the harbour row's heat posts trip when the ground hums and the
-  project blames the salt air; Bram says Mira trusts the figures.
+- The Project, before its dangers: Nell says the harbour row's heat posts trip when the ground hums and the
+  Project blames the salt air; Bram says Mira trusts the figures.
 
 ### Baldino's workshop (second set; src/game/workshoplife.js, story/workshop.js)
 - **What changed:** the room shows years of work, not one project. His **relay table** (the active project, laid
@@ -154,16 +158,16 @@ built that blockhouse to keep us out" is a character's opinion (a villager's gru
 - **Altered transport.** Hesk's **flag poles** along the sand-yacht's routes to Ilka's camp (west of the track) and
   the dig (north of it), clear of every line the yacht rides out and back (every storm buries the track: a drift lies
   across the dig route and the poles carry on over it), and his **yacht stop** by the berth (YACHT STOP · CAMP · DIG ·
-  KESH · FERRY: AT THE PIER). Once the project takes the ferry (chapter 5) the ferry line is chalked out and a slate
+  KESH · FERRY: AT THE PIER). Once the Project takes the ferry (chapter 5) the ferry line is chalked out and a slate
   hangs under the board: NO FERRY, ask Hesk. The Esmers' shuttles still circle Bald Mountain (as before).
-- **Excavation.** The project's dig (chapter 4) beside Kesh's own: the village dug its cool room out of the dune.
+- **Excavation.** The Project's dig (chapter 4) beside Kesh's own: the village dug its cool room out of the dune.
 
 **The Wind-Catcher** (optional; from chapter 4 on, whenever Twinsen is on the island; nothing on the main path needs
 it). The last storm turned the cowl away from the wind and tore its screen: the room is stuffy and the water warm.
 - Learned from Brosk (minding the stall; he says the storm tore Lumi's screen off it), a look at the door, or Lumi.
   Sani says how to read the wind; the windsock on the roof shows it too. The door's hint and Brosk follow how the
   cowl stands: the wrong way, into the wind with no screen (the screen is missing), or the screen on but the wrong way.
-- Lumi wove a new screen. Before the pump runs (chapter 4) she won't hand her work to someone off the project's ferry
+- Lumi wove a new screen. Before the pump runs (chapter 4) she won't hand her work to someone off the Project's ferry
   (Kesh's distrust, as in chapter 4); after it she does — the relationship changes with the main story.
 - On the roof the crank turns the cowl a quarter at a time (it starts facing east). Mouth into the wind (west) with
   the screen: the room draws. Into the wind without it: sand pours down into the room (Brosk: "In my dates!") —
@@ -182,7 +186,7 @@ it). The last storm turned the cowl away from the wind and tore its screen: the 
 ### Zeelich's street (fourth set; src/game/zeelife.js, story/zeelife.js)
 History vs ours: Zeelich, its Esmers, Mosquibees, moles and triangle-headed townsfolk are LBA2's (docs/LBA2_MEASUREMENTS.md,
 STORY_BIBLE.md "Peoples of Zeelich"); the street's people by name (Nara, Oku, Bzizz, Madam Zuzzara, Old Grumm, Mother
-Snuff, Mr Pelleck, Tavo), the council and the Joint Project are this sequel's. The reference notes show that LBA2's
+Snuff, Mr Pelleck, Tavo), the council and the Sunbridge Project are this sequel's. The reference notes show that LBA2's
 Zeelich had a palace (docs/LBA2_VISUAL_NOTES.md, #19) but name no rulers and give no history of them, so nothing here
 names a ruler, a date or what happened to them: the watch house is only "older than the council", and somebody
 chiselled its crest off. Everything below is a proposed development of this pass.
@@ -192,14 +196,14 @@ chiselled its crest off. Everything below is a proposed development of this pass
   shield. Owner and use: **Mother Snuff** (a mole) bakes the street's bread in it. The guards' window is her bread
   hatch (a counter, a teal-striped awning, SNUFF'S BREAD painted above, a slate: OVEN COLD / FRESH BREAD). Its flat
   roof, the old lookout, is **Bzizz's** landing stage for nectar crates; the guards' stair still climbs the west wall.
-- **The project's real benefits, unequally shared.** Snuff's oven runs on the project's heat (a copper feed from the
+- **The Project's real benefits, unequally shared.** Snuff's oven runs on the Project's heat (a copper feed from the
   depot, under the street through fresh cobbles, to a teal heat box with a lamp): she sold her charcoal cart and her
   bread is a third cheaper. Heat posts after Citadel's: lit at the bakery, the council house (the upper district's door)
   and the depot gate; dark at the west end — Mr Pelleck's house, the south-west house and the moles' burrow — each with
   a tag, CONNECTION NEXT QUARTER. Jobs: Mr Pelleck keeps the depot's books, Tavo carries rolls to the depot, his cousin
-  works on the platform. Traffic: the project's heat makes the flowers bloom twice (Bzizz flies twice as much); in
-  chapter 3 Nara's cloud flowers wait by the shuttle pad, crated for Citadel and HELD (the project grounds the shuttles
-  and its own ship takes project cargo first); from chapter 4 they are gone, and Xil sells them on at Citadel's harbour.
+  works on the platform. Traffic: the Project's heat makes the flowers bloom twice (Bzizz flies twice as much); in
+  chapter 3 Nara's cloud flowers wait by the shuttle pad, crated for Citadel and HELD (the Project grounds the shuttles
+  and its own ship takes Project cargo first); from chapter 4 they are gone, and Xil sells them on at Citadel's harbour.
 - **Rebuilding.** Mr Pelleck's dome is being re-tiled from the bottom up: scaffold, a pulley and a bucket, a ladder,
   tile stacks, the lower half in new blue tiles ("they don't make the old violet any more"), a band of bare mortar,
   the old violet above.
@@ -258,11 +262,11 @@ depot hasn't signed for it, and unsigned crates stay on the stage).
     council; its dome lies fallen beside it), toppled columns and wall blocks along the crest, and an old telescope on
     the south horn looking out. A bit of magic lies by the telescope.
 - **Zeelich is another planet: Twinsun ⇄ Zeelich is by spaceship only** (PLANET-1, the user's decision; the
-  story's crossings too: the project's ships in chapters 2, 3→4 and 8, the spaceship in chapter 10; the harbour's
+  story's crossings too: the Project's ships in chapters 2, 3→4 and 8, the spaceship in chapter 10; the harbour's
   timetable lists only Twinsun sailings). Twelve years on the Esmers' shuttles are local traffic between Zeelich's
   islands; the crossing to Twinsun is a spaceship between Citadel Spaceport and **Zeelich Spaceport** (ours: a deck off the
   terminal island's south shore, a footbridge, the larger craft on its pad, a board). On Twinsun the ferry runs from
-  Citadel's harbour to Desert Island's pier (not while the project holds the ferry in chapter 5), and gliders fly
+  Citadel's harbour to Desert Island's pier (not while the Project holds the ferry in chapter 5), and gliders fly
   between the fields on Citadel's plateau, Desert Island's beach and the Hamalayi foothills (ours: the fields, their
   windsocks, rings and boards). Each route opens with the chapter that first goes there.
 
@@ -272,5 +276,5 @@ depot hasn't signed for it, and unsigned crates stay on the stage).
 
 ## Rules kept
 English only, short lines. No Earth-style night (routines follow shifts and story events). FunFrock stays
-dead; Sendell is not responsible for everything; Vesk's project is useful before it is dangerous. No new
+dead; Sendell is not responsible for everything; Vesk's Project is useful before it is dangerous. No new
 currencies, no collectible trails, no labels on every prop.

@@ -541,6 +541,8 @@ const modeManifest = () => (voiceMode() === 'expressive' ? manifest2() : manifes
 // clauses of planLine, and the length of the clips the line will play from its bank (P161: the same choice the line
 // makes when it is spoken, so the film's timing is the voice's own)
 export function planVoiceLine(v, text, o = {}) {
+  const D = dubOf(v, text);   // (P170: a dubbed line is heard for its file's sound, from its start)
+  if (D) { const p = planLine(v, spoken(text), { ...o }); return { ...p, dur: D.e, dub: D.name }; }
   const L = voiceLine(v, text, o);
   if (L.clips?.picks.length) L.plan.dur = o.maxDur ? Math.min(L.clips.dur, o.maxDur) : L.clips.dur;
   return L.plan;
@@ -563,7 +565,8 @@ export function classicLength(v, text, o = {}) {
   if (!b || !p.phrases.length) return p.dur;
   return lineClips(MANIFEST.banks[b[0]], [b[0], b[1], 'c'], v, text, p, {}, o.maxDur).dur;
 }
-export function setVoiceMode(m) { return setPlanMode(m); }
+// (P170: 'real' plays the dubbed files where a line has one, and plans and voices the rest as Expressive)
+export function setVoiceMode(m) { REAL = m === 'real'; if (REAL) dubManifest(); return setPlanMode(REAL ? 'expressive' : m); }
 
 const RETRY_FAILED = 20000;   // (ms: a bank that failed, e.g. the network dropped, is asked for again after this)
 function loadBank(id, sr = 48000, set = 'c') {
@@ -624,6 +627,89 @@ function prefetch() {
     });
   }
 }
+
+// ---------------------------------------------------------------- P170: the real English voices (assets/voice-el)
+// The user, 28.11: the characters speak real English voices recorded with ElevenLabs (tools/voices/dub.mjs; the cast:
+// tools/voices/elevenlabs-cast.json; docs/lba-maturity/DUB-170.md). Voice Style 'real' (the default): a line that has a
+// dubbed file plays that file, once, from its start (the same line is always the same file); a line without one keeps
+// the Expressive voice (the game is dubbed a few chapters at a time). The file is found by the speaker (voiceFor's id:
+// radio and aliases resolved) and the line's exact English words (spoken(): a Hebrew subtitle plays the English voice).
+// assets/voice-el/manifest.json: per line its file, duration, sound start and end (a, e), loudness gain and the mouth's
+// envelope (50 ms frames, base 36). A file is fetched when its line is about to be said (Babble.prepareLines: a dialogue
+// box's lines, a film's subtitles), or ahead: the files of the speakers near Twinsen in the chapter being played
+// (dubAhead, one at a time, bytes only); decoded when wanted (tens of milliseconds, off the main thread), at most
+// DUBS_KEPT kept decoded.
+let REAL = true;
+export const realVoice = () => REAL;
+let DUB_URL = (typeof window !== 'undefined' && window.LBA_VOICE_EL_URL) || 'assets/voice-el/';
+let DUB = null, DUB_P = null, DUB_DONE = false;
+const DUB_IDX = new Map();   // 'speaker|words' -> the manifest's entry (with its name)
+const DUBS = new Map();      // name -> { state: 'loading' | 'ready' | 'failed', buf, used, p, failedAt }
+const DUB_BYTES = new Map(); // name -> Promise<ArrayBuffer | null> (kept once fetched)
+const DUBS_KEPT = 24;
+const DUB_WAIT = 2.5;        // (a line whose file is still coming waits this long; then it is voiced as Expressive)
+const DUB_LEVEL = 0.16;      // the files' gain into the voice bus (each file brought to the manifest's LUFS first; 0.16: a scene about as loud as the Expressive voice through the bus, DUB-170 §5)
+// (case ignored, 28.11: "project" → "Project" sounds the same, so a case-only text change keeps its file)
+export const dubKey = (id, words) => id + '|' + String(words).replace(/\s+/g, ' ').trim().toLowerCase();
+// (tests and tools: where the dubbed files are; null: none, every line Expressive)
+export function dubFiles(url) { DUB_URL = url; DUB = null; DUB_P = null; DUB_DONE = false; DUB_IDX.clear(); DUBS.clear(); DUB_BYTES.clear(); DUB_AHEAD.clear(); }
+export function forgetDubs() { DUBS.clear(); DUB_BYTES.clear(); DUB_AHEAD.clear(); }
+function dubManifest() {
+  if (DUB || DUB_P || !DUB_URL || typeof fetch !== 'function') return DUB_P;
+  DUB_P = fetch(DUB_URL + 'manifest.json').then((r) => (r.ok ? r.json() : null)).catch(() => null).then((m) => {
+    DUB_DONE = true;
+    if (m?.lines) for (const [name, e] of Object.entries(m.lines)) DUB_IDX.set(dubKey(e.speaker, e.words), { ...e, name });
+    return (DUB = m);
+  });
+  return DUB_P;
+}
+// the dubbed file of a voice's line (its English words), or null (none, the manifest not in yet, or Voice Style isn't Real)
+export function dubOf(v, text) {
+  if (!REAL || !v || !DUB) return null;
+  return DUB_IDX.get(dubKey(v.id, spoken(text))) || null;
+}
+// (the manifest asked for and answered: nothing more to wait for)
+const dubSettled = () => !REAL || !DUB_URL || DUB_DONE || typeof fetch !== 'function';
+function dubBytes(e) {
+  let p = DUB_BYTES.get(e.name);
+  if (!p) {
+    p = fetch(DUB_URL + e.file).then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).catch((err) => { DUB_BYTES.delete(e.name); throw err; });
+    DUB_BYTES.set(e.name, p);
+  }
+  return p;
+}
+function loadDub(e, sr = 48000) {
+  let d = DUBS.get(e.name);
+  if (d && d.state === 'failed' && Date.now() - d.failedAt > RETRY_FAILED) { DUBS.delete(e.name); d = null; }
+  if (d) { d.used = Date.now(); return d.p; }
+  d = { state: 'loading', buf: null, used: Date.now() };
+  d.p = dubBytes(e).then((ab) => {
+    let D = DECODERS.get(sr);
+    if (!D) DECODERS.set(sr, (D = new OfflineAudioContext(1, 1, sr)));
+    return new Promise((res, rej) => D.decodeAudioData(ab.slice(0), res, rej));
+  }).then((buf) => {
+    d.buf = buf; d.state = 'ready';
+    const ready = [...DUBS.entries()].filter(([, x]) => x.state === 'ready').sort((x, y) => x[1].used - y[1].used);
+    for (const [k] of ready.slice(0, Math.max(0, ready.length - DUBS_KEPT))) DUBS.delete(k);
+    return buf;
+  }).catch((err) => { console.warn('dubbed line failed', e.name, err); d.state = 'failed'; d.failedAt = Date.now(); return null; });
+  DUBS.set(e.name, d);
+  return d.p;
+}
+// the files of these speakers' lines in this chapter, fetched ahead one after another (bytes only: decoding waits for the line)
+const DUB_AHEAD = new Set();
+let DUB_CHAIN = Promise.resolve();
+export function dubAhead(chapter, keys) {
+  if (!REAL || !DUB) return;
+  const ids = new Set(keys.map((k) => voiceFor(k)?.id).filter(Boolean));
+  for (const [, e] of DUB_IDX) {
+    if (!ids.has(e.speaker) || (chapter && e.ch && e.ch !== chapter) || DUB_AHEAD.has(e.name) || DUB_BYTES.has(e.name)) continue;
+    DUB_AHEAD.add(e.name);
+    DUB_CHAIN = DUB_CHAIN.then(() => (DUB_BYTES.has(e.name) ? null : dubBytes(e).catch(() => null)));
+  }
+}
+// syllables in the words (the cinematic's count of what was voiced; the mouth comes from the file's envelope)
+const sylCount = (w) => Math.max(1, (String(w).toLowerCase().match(/[aeiouy]+/g) || []).length);
 
 // ---------------------------------------------------------------- P161: one line, one performance
 // A line's clips are chosen by a pure function of the bank, the speaker, the line's English text, its plan and
@@ -780,11 +866,28 @@ export class Babble {
     if (this.v) this.prepare([nameKey]);
   }
   // the speaker is done (dialogue closed, scene over): silence now, softly
-  stop() { this.hush(); this.v = null; this.audio.duck?.(false); }
+  // (o.ring, P170: a film's subtitle has gone: a dubbed line still being said finishes its words; the next line, or the
+  //  film's end, releases it)
+  stop(o = {}) {
+    // (the speaker kept: the mouth goes on with the words; when the file ends, the speaker goes and the music comes back)
+    if (o.ring && this.dubbing) { this.waiting = null; this.utt.ring = true; return; }
+    this.hush(); this.v = null; this.audio.duck?.(false);
+  }
+  // P170: the dubbed files of a dialogue box's or a film's lines, fetched and decoded now (the box opens with its first)
+  // (returns a promise for the tools' offline renders: resolved once those files are decoded)
+  prepareLines(nameKey, texts) {
+    if (!REAL) return Promise.resolve();
+    const v = voiceFor(nameKey), sr = this.audio.ctx?.sampleRate ?? this.audio._pre?.sampleRate;
+    const go = () => Promise.all([].concat(texts).map((t) => { const D = dubOf(v, t); return D ? loadDub(D, sr) : null; }));
+    return DUB ? go() : (dubManifest()?.then(go) ?? Promise.resolve());
+  }
+  // is a dubbed line still being heard (not released)
+  get dubbing() { const u = this.utt, c = this.audio.ctx; return !!(u && u.dub && !u.released && c && u.end > c.currentTime); }
   // load the banks these speakers will need (a scene's people, a cinematic's cast); { wait: true } resolves when ready
   prepare(keys, o = {}) {
     const sr = this.audio.ctx?.sampleRate ?? this.audio._pre?.sampleRate;   // (AUDIO-FIX: before init, the rate of the context made ahead, not 48 kHz)
     const mp = modeManifest();
+    if (REAL) dubManifest();
     const go = () => {
       // (in the game, once the manifest is in: every bank's file fetched ahead, one after another; P163)
       if (this.audio.ctx && !isOffline(this.audio.ctx)) prefetch();
@@ -813,6 +916,18 @@ export class Babble {
     const W = this.waiting;
     if (!W) return;
     const live = this._live(), now = live ? this.audio.ctx.currentTime : this.mt;
+    if (W.dub !== undefined) {
+      // (P170: the manifest or the line's file still coming: it waits DUB_WAIT at most, then the line is Expressive)
+      if (!DUB && !dubSettled() && now - W.t < DUB_WAIT) return;
+      const D = W.dub || dubOf(this.v, W.text);
+      if (D) {
+        const d = DUBS.get(D.name);
+        if (!d) { loadDub(D, this.audio.ctx.sampleRate); if (now - W.t < DUB_WAIT) { W.dub = D; return; } }
+        else if (d.state === 'loading' && now - W.t < DUB_WAIT) { W.dub = D; return; }
+        else if (d.state === 'ready') { this.waiting = null; this._speakDub(W.text, D, d.buf, now - W.t); return; }
+      }
+      this.waiting = null; this._expr(W.text, now); return;
+    }
     if (!modeReady()) { if (now - W.t >= BANK_WAIT || modeGone() || !modeManifest()) { this.waiting = null; this._note(W.text, 'silent', 'no manifest'); } return; }
     const b = modeBank(this.v);
     if (!b) { this.waiting = null; this._note(W.text, 'silent', 'no bank'); return; }
@@ -854,6 +969,9 @@ export class Babble {
     }
     this.utt = null;
   }
+  // the text shown at once (the player's key while it types): the gibberish stops with it, as before; a dubbed line goes
+  // on to its end (P170: the words are the line's own; the next key moves on and releases it)
+  reveal() { if (!this.dubbing) this.hush(); }
   // sources alive (for tests: 0 a moment after stop / hush): the phrases playing
   get live() { return this.clips.size; }
   // utterances that can still be heard, not fading (for tests: never more than one)
@@ -866,6 +984,21 @@ export class Babble {
     const live = this._live();
     if (!live) { this._mutedLine(text); return; }
     const t = this.audio.ctx.currentTime;
+    // P170: Voice Style Real: the line's dubbed file, when it has one (the manifest still coming: the line waits for it)
+    if (REAL && DUB_URL) {
+      if (!DUB && !dubSettled()) { dubManifest(); this.waiting = { text, t, dub: null }; return; }
+      const D = dubOf(this.v, text);
+      if (D) {
+        const d = DUBS.get(D.name);
+        if (d?.state === 'ready') { this._speakDub(text, D, d.buf, 0); return; }
+        if (!(d?.state === 'failed' && !(Date.now() - d.failedAt > RETRY_FAILED))) { loadDub(D, this.audio.ctx.sampleRate); this.waiting = { text, t, dub: D }; return; }
+        // (its file failed lately: the Expressive voice, below)
+      }
+    }
+    this._expr(text, t);
+  }
+  // the line in the Expressive (or Classic) voice, from its phrase bank (P170: also a dubbed line whose file failed or came late)
+  _expr(text, t = this.audio.ctx.currentTime) {
     if (!modeReady()) { if (modeManifest() && !modeGone()) this.waiting = { text, t }; else this._note(text, 'silent', 'no manifest'); return; }
     const b = modeBank(this.v);
     if (!b) { this._note(text, 'silent', 'no bank'); return; }
@@ -877,6 +1010,8 @@ export class Babble {
   }
   // the voice can't be heard (muted, the audio suspended): the mouth still moves with the line's plan
   _mutedLine(text) {
+    const D = dubOf(this.v, text);
+    if (D) { this._note(text, 'muted', null, D.name); this._dubMouth(D, this.mt, 0); this.count += sylCount(D.words); return; }
     const meta = this.opts.meta || metaFor(text);
     const plan = planLine(this.v, text, { maxDur: this.opts.maxDur, hesitate: hesitates(this.v, text, meta), meta });
     this._note(text, 'muted');
@@ -901,6 +1036,50 @@ export class Babble {
     this._note(text, b[2] === 'x' ? 'expr' : 'classic', null, L.sig);
     this.count += syl.filter((s) => !s.hum).length;
     this._mouth(syl, T0, now);
+  }
+  // P170: a dubbed line: its file, once, from its start (late: from where it would be, for a film's line that waited),
+  // at the file's loudness gain into the voice bus; one utterance, released as the gibberish's (hush: a 25 ms fade)
+  _speakDub(text, D, buf, late = 0) {
+    const ctx = this.audio.ctx, now = ctx.currentTime;
+    const T0 = Math.max(now + LEAD, this.quietAt || 0);
+    // (a film's line that waited for its file starts at most where its words start: never clipped into its first word)
+    const off = this.opts.maxDur ? Math.min(late, D.a ?? 0) : 0;
+    if (this.opts.maxDur && off > 0 && buf.duration - off < 0.6) { this._note(text, 'silent', 'late'); return; }
+    const out = ctx.createGain(); out.gain.value = DUB_LEVEL * (D.gain ?? 1) * (this.v.radio ? 1.25 : 1);
+    let dest = out;
+    const nodes = [out];
+    if (this.v.radio) {
+      // (a radio voice: the band of a small speaker, as the gibberish's radio)
+      const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 320; hp.Q.value = 0.7;
+      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3400; lp.Q.value = 0.7;
+      out.connect(hp).connect(lp); dest = lp; nodes.push(hp, lp);
+    }
+    dest.connect(this.audio.voiceBus);
+    const s = ctx.createBufferSource(); s.buffer = buf;
+    s.connect(out);
+    s.start(T0, off);
+    // (end: where its words end (the manifest's e) and a short tail, not the file's trailing silence: the box's
+    //  auto-advance, a film's ring and a remark wait for the words only)
+    const utt = { gain: out, srcs: [s], released: false, end: T0 + Math.min(buf.duration, (D.e ?? buf.duration) + 0.15) - off, nodes, dub: D.name };
+    this.clips.add(s);
+    s.onended = () => {
+      s.disconnect(); this.clips.delete(s); for (const n of utt.nodes) n.disconnect();
+      if (utt.ring && this.utt === utt && !utt.released) { this.utt = null; this.v = null; this.mev.length = 0; this.audio.duck?.(false); }
+    };
+    this.utt = utt;
+    this.played.push('el:' + D.name); if (this.played.length > 128) this.played.shift();
+    this._note(text, 'real', null, D.name);
+    this.count += sylCount(D.words);
+    this._dubMouth(D, this.mt + (T0 - now), off);
+  }
+  // the mouth from the file's envelope (50 ms frames): open as loud as the voice is, shut in its pauses
+  _dubMouth(D, wall, off = 0) {
+    const env = D.env || '', m = this.v.mouth ?? 1;
+    for (let i = Math.floor(off / 0.05); i < env.length; i++) {
+      const k = parseInt(env[i], 36);
+      if (k < 12) continue;
+      this.mev.push({ a: wall + i * 0.05 - off - 0.025, d: 0.12, o: Math.pow((k - 10) / 25, 1.1) * m * 0.9, r: 0.15 });
+    }
   }
   // the talking mouth: one open-and-close per syllable, as far as its vowel opens it, lips shut on m b p v w
   _mouth(syl, T0, now) {
@@ -971,6 +1150,7 @@ export function driveMouth(game) {
     const h = game.hero?.pos, keys = ['n_hero', 'n_zoe', 'n_arthur'];
     if (h) for (const n of game.npcs || []) if (n.present && n.def?.id && n.pos && n.pos.distanceToSquared?.(h) < 400) keys.push(typeof n.def.name === 'string' && n.def.name.startsWith('n_') ? n.def.name : 'n_' + n.def.id);
     B.prepare(keys);
+    dubAhead(game.story?.cur?.key, keys);   // (P170: their dubbed lines in this chapter, fetched ahead)
   }
   if (!v || v.radio || !B.mev.length) return;
   const { o, r } = B.mouth();

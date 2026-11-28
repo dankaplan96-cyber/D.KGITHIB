@@ -63,6 +63,7 @@ export class Cinematic {
     this.voiced = [];        // syllables babbled per subtitle (index → count): every spoken line has a voice
     // VOICE-PHRASE: the cast's phrase banks load now, ahead of their first line
     game.audio?.babble?.prepare?.([...new Set((def.subs || []).map((x) => x.voice).filter(Boolean))]);
+    for (const s of def.subs || []) if (s.voice) game.audio?.babble?.prepareLines?.(s.voice, [s.text]);   // (P170: the film's dubbed lines)
     this.hold = 0;
     this.promptT = PROMPT_SHOW;
     this.focus = null;      // where shadows / distance detail centre while the hero is elsewhere
@@ -176,7 +177,7 @@ export class Cinematic {
     if (i !== this.subI) {
       this.subI = i;
       const el = $('#cine-sub');
-      B?.stop();
+      B?.stop({ ring: true });   // (P170: a dubbed line finishes its words after its subtitle; the next line releases it)
       if (i < 0) { el.classList.remove('show'); return; }
       const s = subs[i];
       el.innerHTML = (s.who ? `<b style="color:${s.color || '#fff'}">${s.who}</b> ` : '') + `<span>${s.text}</span>`;

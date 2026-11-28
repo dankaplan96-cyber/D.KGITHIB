@@ -37,6 +37,8 @@ await context.route(/assets\/voice2?\/.*\.(ogg|json)$/, async (route) => {
 });
 await open(page, '?nocine');
 await menu(page, 'new');
+// (P170: Voice Style Real is the default now; this suite is about the Expressive voice, so it plays Expressive)
+await page.evaluate(() => { game.settings.voiceMode = 'expressive'; game.applySettings(); });
 
 // ---- 0. the static sweep
 const keys = new Set();

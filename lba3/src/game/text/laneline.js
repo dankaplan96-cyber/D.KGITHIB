@@ -9,9 +9,9 @@ Object.assign(STR.en, {
   p_sched: 'Read Schedule', p_route: 'Read Route',
 
   // ------------------------------------------------------------ the arrival: the cart at the shut gate
-  ev_cart_1: "(From up here I can see our lane. The project's cart came down to its gate, found it shut, and turned off to the fields. Every seat empty.)",
-  ev_tw_cart: "On the way down I watched the project's cart come to our lane's gate and turn round. Empty.",
-  ev_zoe_cart: "That gate's been shut since they closed Mira's office. The culvert under it is full, so the gate stays shut. The project posts its timetable at every stop. I'll read the one on the lighthouse path.",
+  ev_cart_1: "(From up here I can see our lane. The Project's cart came down to its gate, found it shut, and turned off to the fields. Every seat empty.)",
+  ev_tw_cart: "On the way down I watched the Project's cart come to our lane's gate and turn round. Empty.",
+  ev_zoe_cart: "That gate's been shut since they closed Mira's office. The culvert under it is full, so the gate stays shut. The Project posts its timetable at every stop. I'll read the one on the lighthouse path.",
 
   // ------------------------------------------------------------ Zoé at the lighthouse path's stop
   ev_obj_sched: "Zoé: compare the list cart's schedule with its route",
@@ -31,7 +31,7 @@ Object.assign(STR.en, {
   ev_bram_z2: 'If you say so. Somebody had better tell the cart.',
   ev_hedda_z0: "Packed since breakfast, Zoé. Tobin's sat on the cases twice to shut them.",
   ev_tobin_z0: 'Three times.',
-  ev_hedda_tw0: "Twinsen! We're packed. The project says wait here for the cart, so here we wait.",
+  ev_hedda_tw0: "Twinsen! We're packed. The Project says wait here for the cart, so here we wait.",
   ev_tobin_tw0: 'On the cases. They shut better that way.',
   ev_zoe_hedda: "To the landing, both of you. By the pump house. The cart is coming in.",
   ev_hedda_z1: 'Tobin. The cases.',
@@ -49,7 +49,7 @@ Object.assign(STR.en, {
   ev_culvert: "(CULVERT. A cast-iron pipe out of the floor grate, with a cock of its own. It drops into the copper pipe. The copper one pulls toward the fortress: it pulled our water away in spring.)",
   ev_kick_1: "(The copper pipe kicks the handle straight back out of my hand. Three kicks, then a rest. In the rest, then.)",
   ev_kick_2: '(Kicked back. Wait for the rest.)',
-  ev_cock_open: "(It turns. The copper pipe pulls, and the grate gurgles. The culvert is going down the project's own pipe.)",
+  ev_cock_open: "(It turns. The copper pipe pulls, and the grate gurgles. The culvert is going down the Project's own pipe.)",
   ev_gate_clank: '(Up on the lane, something heavy clanks. The float has dropped.)',
   ev_cock_look: "(The culvert's cock, open. The grate is dry.)",
   ev_toast_kick: 'Kicked back: wait for the rest',
@@ -79,7 +79,7 @@ Object.assign(STR.en, {
   ev_pippa_bridge: 'Saw them to the bridge. Bram complained about the seats the whole way. What can I sell you?',
 
   // ------------------------------------------------------------ the journal
-  ev_j_cart: "From the plateau I watched the project's cart come down to our lane's shut gate and turn away, every seat empty.",
+  ev_j_cart: "From the plateau I watched the Project's cart come down to our lane's shut gate and turn away, every seat empty.",
   ev_j_sched: "At the lighthouse path Zoé read the cart's schedule against the driver's route: the lane's people were on one and crossed off the other.",
   ev_j_lane: 'Zoé brought Bram, Hedda and Tobin to the landing by the pump house. Pippa was already there, with bread.',
   ev_j_gate: "In the pump room I opened the culvert's cock in the rest between the copper pipe's kicks. The culvert drained, and the lane's water gate opened.",

@@ -68,7 +68,7 @@ Object.assign(STR.en, {
   rs_aven_work: "Sit if you like. The view doesn't change, and nor do I.",
   rs_aven_evac: "Project ships in from Twinsun all day. I counted them too. I wish I hadn't.",
 
-  rs_kira_0: "These planters are older than the project. They like being talked to. I talk to them a lot.",
+  rs_kira_0: "These planters are older than the Project. They like being talked to. I talk to them a lot.",
   rs_kira_1: "Orb-stalks glow when they're happy. This one's been dim since the heat posts went up. Coincidence, I'm sure.",
   rs_kira_work: "Watering. Please don't make me lose count.",
   rs_kira_evac: "My sister lives in Citadel. No letter this week. I water the planters so my hands have something to do.",
@@ -99,8 +99,8 @@ Object.assign(STR.en, {
   rs_pico_hot: "The well's steaming! Dot says it's a dragon. It's not a dragon. Probably.",
   rs_dot_hot: "The posts are warm! Look, my hand's warm! Pico says don't touch. I'm touching.",
   rs_marda_hot: "A warm post at every door. I walk past them twice as slowly now. Doctor's orders.",
-  rs_tobb_hot: "Heavy crates and a warm post at every corner. I take longer breaks. Don't tell the project.",
-  rs_ume_hot: "A warm post and a bench. At my age, that's all the project I need. The tea, though, I'll let cool.",
+  rs_tobb_hot: "Heavy crates and a warm post at every corner. I take longer breaks. Don't tell the Project.",
+  rs_ume_hot: "A warm post and a bench. At my age, that's all the Project I need. The tea, though, I'll let cool.",
 });
 
 // TOWN-LIFE-2: what the residents say once Vesk has gone (chapter 2, after the beam over the old fortress took him). `_gone`
@@ -115,7 +115,7 @@ Object.assign(STR.en, {
   rs_pico_gone: "I saw the beam! It went whoosh, straight up! Dot missed it. Ha.",
   rs_dot_gone: "Pico says he saw the beam. I saw it better. I was standing on a bench.",
   rs_marda_gone: "Everyone on the quay was staring at the sky. I did my two hundred steps round them.",
-  rs_tobb_gone: "No project crates today. A lighter day for me. I don't trust it.",
+  rs_tobb_gone: "No Project crates today. A lighter day for me. I don't trust it.",
   rs_ume_gone: "The engineer left in a hurry, they say. The polite ones always do.",
 });
 
@@ -145,7 +145,7 @@ Object.assign(STR.en, {
   ro_dry_1: "Mira says it's the pipes. Gilbert says it's Mira.",
   ro_dry_2: "And what do you say?",
   ro_dry_3: "I say I've got a kettle and nothing to put in it.",
-  ro_dry_4: "The project people were digging by the pump again.",
+  ro_dry_4: "The Project people were digging by the pump again.",
   ro_dry_5: "They're always digging. One day they'll find the bottom.",
   ro_hot_0: "Hot water, straight from the well! No more boiling.",
   ro_hot_1: "No more cold water either. My fish are sulking.",
@@ -166,12 +166,12 @@ Object.assign(STR.en, {
 // here goes past what the player has seen by then.
 Object.assign(STR.en, {
   ro_away_0: "The cups rattled on the shelf again this morning.",
-  ro_away_1: "The project says it's the ground settling.",
+  ro_away_1: "The Project says it's the ground settling.",
   ro_away_2: "It's been settled for a thousand years. Why start now?",
   ro_away_3: "Doran's boat hasn't left the quay in days. He flies ships now.",
   ro_away_4: "Warm water every day, and the posts never go cold.",
   ro_away_5: "Then why do I keep my coat by the door?",
-  ro_evac_0: "The project's list is up at the spaceport. My name isn't on it.",
+  ro_evac_0: "The Project's list is up at the spaceport. My name isn't on it.",
   ro_evac_1: "Mine is. I'm not going without you.",
   ro_evac_2: "Zoé says nobody goes by any list. She has a plan.",
   ro_evac_3: "Zoé always has a plan. I'm packing anyway.",

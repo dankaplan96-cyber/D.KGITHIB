@@ -1894,22 +1894,37 @@ export function* buildWorldSteps(parentScene) {
 // change of level, paving beyond the kerb (it divides nothing: C66), a kerb already laid (the streets', an earlier
 // line's: at a corner the first line runs on to the other street's paving, the second stops against it). Each valid run
 // is filled with stones stretched to fit it. Returns [x, y, z, ang, len] for town.js kerbMesh.
+// (P149: a prop the kerb runs on under — it stands on the kerb, its foot over the stones —: a post you see past (a street
+//  lamp's, a sign's: r ≤ 0.25 m), a barrel or a jar (r ≤ 0.5 m, up to 1.2 m tall), a crate, a bin or a box up to 1 m across
+//  and 0.85 m tall; not masonry (a wall's pier), a tree's trunk or anything that blocks the way)
+export const kerbProp = (c, h) => !c.block && !!c.seeThrough && (c.type === 'cyl' ? c.r <= 0.25 || (c.r <= 0.5 && c.top - h <= 1.2) : c.type === 'box' && Math.max(c.hw, c.hd) <= 0.5 && c.top - h <= 0.85);
 function gridKerbs(W) {
   const { physics: P, H } = W, out = [], CELL = 0.5, laid = new Map();
   const key = (x, z) => Math.floor(x / CELL) * 100003 + Math.floor(z / CELL);
-  const lay = (x, z) => { const k = key(x, z); let l = laid.get(k); if (!l) laid.set(k, l = []); l.push(x, z); };
-  const near = (x, z, r) => { for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const l = laid.get(key(x + i * CELL, z + j * CELL)); if (l) for (let q = 0; q < l.length; q += 2) if (Math.hypot(l[q] - x, l[q + 1] - z) < r) return true; } return false; };
-  for (const [x, , z, a] of W.kerbStones || []) for (let s = -0.28; s <= 0.28; s += 0.07) lay(x + Math.sin(a) * s, z + Math.cos(a) * s);
+  // (each laid point with its run's direction: P149's joints read whether the kerb met runs on the same line)
+  let nearU = 0;
+  const lay = (x, z, ux = 0, uz = 0) => { const k = key(x, z); let l = laid.get(k); if (!l) laid.set(k, l = []); l.push(x, z, ux, uz); };
+  const near = (x, z, r, ux = 0, uz = 0) => { nearU = 0; let hit = false; for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const l = laid.get(key(x + i * CELL, z + j * CELL)); if (l) for (let q = 0; q < l.length; q += 4) if (Math.hypot(l[q] - x, l[q + 1] - z) < r) { hit = true; nearU = Math.max(nearU, Math.abs(l[q + 2] * ux + l[q + 3] * uz)); } } return hit; };
+  for (const [x, , z, a] of W.kerbStones || []) for (let s = -0.28; s <= 0.28; s += 0.07) lay(x + Math.sin(a) * s, z + Math.cos(a) * s, Math.sin(a), Math.cos(a));
   const hatch = (x, z) => Object.values(HATCHES).some((h) => { const r = h.S + (h.rails ? 0.7 : 0.3) + 0.2; return Math.abs(x - h.x) < r && Math.abs(z - h.z) < r; });
-  const ok = (x, z, nx, nz) => {
+  // (P149: what stopped each run, for the tests: W.kerbStops [x, z, why, collider])
+  const stops = [];
+  let why = '', by = null;
+  const ok = (x, z, nx, nz, ux = 0, uz = 0) => {
+    why = ''; by = null;
     const h = H(x, z), parts = townPaveParts(x, z, h);
     if (Math.min(parts[0], parts[1]) < 0.015) return false;   // (on paving: another street's)
     const qx = x + nx * 0.5, qz = z + nz * 0.5, hq = H(qx, qz);
     if (!(townBandW(qx, qz, hq) > 0) || Math.abs(hq - h) > 0.12) return false;   // (a plot beyond it, at its level)
     if (townPaveDist(x + nx * 0.35, z + nz * 0.35, h) < 0) return false;
     if (Math.abs(H(x - nx * 0.3, z - nz * 0.3) - h) > 0.06) return false;   // (the paving level with it)
-    if (flatClear(x, z, 0.1) || lawnClear(x, z, 0.1) || hatch(x, z) || near(x, z, 0.11)) return false;
-    for (const c of P.near(x, z)) if (c.enabled && c.top > h + 0.04 && P._inside(c, x, z, 0.1)) return false;
+    if (flatClear(x, z, 0.1) || lawnClear(x, z, 0.1) || hatch(x, z)) return false;
+    if (near(x, z, 0.11, ux, uz)) { why = nearU > 0.95 ? 'laid' : 'kerb'; return false; }   // ('laid': on its own line)
+    // (P149, the user 27.11: at a paving corner by a blue lamp post in Citadel "the kerb stops short and the paving ends square
+    //  in the dirt", the lamp's foot on the kerb's end: a post stopped the kerb 0.3 m short of it on both sides, and the piece
+    //  left between it and the corner, under 0.3 m, was dropped. A small prop — a lamp's or a sign's post, a crate, a
+    //  barrel: kerbProp — stands on the kerb now, and the kerb runs on under its foot)
+    for (const c of P.near(x, z)) if (c.enabled && c.top > h + 0.04 && !kerbProp(c, h) && P._inside(c, x, z, 0.1)) { why = 'collider'; by = c; return false; }
     return true;
   };
   // a kerb's line: from (ax, az) along (ux, uz) for L m, the plot on the side (nx, nz)
@@ -1923,12 +1938,18 @@ function gridKerbs(W) {
         const t = a * st + (i + 0.5) * sl, x = ax + ux * t, z = az + uz * t;
         out.push([x, H(x, z), z, Math.atan2(ux, uz), sl - 0.01]);
       }
-      for (let i = a; i <= b; i++) lay(ax + ux * i * st, az + uz * i * st);
+      for (let i = a; i <= b; i++) lay(ax + ux * i * st, az + uz * i * st, ux, uz);
     };
+    // (P149: a run that starts or stops against a kerb already laid on its own line — the kerb going on straight, as a
+    //  flush end's kerb after the street's side — is taken the last 0.1 m to it: it left a 13 cm notch in a straight kerb;
+    //  not against a kerb across it, at a corner: the stones would overlap there)
+    let prevWhy = '';
     for (let i = 0; i <= n; i++) {
-      const good = ok(ax + ux * i * st, az + uz * i * st, nx, nz);
-      if (good && s0 < 0) s0 = i;
-      if (!good && s0 >= 0) { run(s0, i - 1); s0 = -1; }
+      const good = ok(ax + ux * i * st, az + uz * i * st, nx, nz, ux, uz);
+      if (good && s0 < 0) s0 = prevWhy === 'laid' ? Math.max(0, i - 2) : i;
+      if (!good && s0 >= 0) { run(s0, why === 'laid' ? Math.min(n, i + 1) : i - 1); s0 = -1; }
+      if (!good && why === 'collider' && !(stops.length && stops[stops.length - 1][3] === by)) stops.push([ax + ux * i * st, az + uz * i * st, why, by]);
+      prevWhy = good ? '' : why;
     }
     if (s0 >= 0) run(s0, n);
   };
@@ -1942,9 +1963,15 @@ function gridKerbs(W) {
       line(ax, az, R.ux, R.uz, t1 - t0, px * sd, pz * sd);
     }
     // a free end: its kerb across the street
+    // (P149, the user 27.11, by a blue lamp post: a street ending flush on another — its end face on the other's middle
+    //  line — whose end face reaches past the other's side (two streets that meet at an L off the same point: the fields'
+    //  path, x −45.6, and the south cross street, ending at x −44.1, 1.5 m apart) left that part of its face unkerbed: the
+    //  paving ended square in the dirt beyond the kerb's end. A flush end has its kerb across too, where its face is free
+    //  (ok(): not where the other street's paving lies beyond it, or a kerb is laid already))
     for (const [end, t, sg] of [[R.ea, 0, -1], [R.eb, R.len, 1]]) {
-      if (end !== 'square') continue;
-      const cx = R.x0 + R.ux * (t + sg * (R.hw + o)), cz = R.z0 + R.uz * (t + sg * (R.hw + o)), w = R.hw + e;
+      if (end !== 'square' && end !== 'flush') continue;
+      const off = end === 'square' ? R.hw + o : o;
+      const cx = R.x0 + R.ux * (t + sg * off), cz = R.z0 + R.uz * (t + sg * off), w = R.hw + e;
       line(cx - px * w, cz - pz * w, px, pz, 2 * w, R.ux * sg, R.uz * sg);
     }
   }
@@ -1954,5 +1981,6 @@ function gridKerbs(W) {
     line(B.x0 - o, B.z0 - e, 0, 1, D2, -1, 0); line(B.x1 + o, B.z0 - e, 0, 1, D2, 1, 0);
   }
   W.lawnEdges = { ...(W.lawnEdges || {}), kerbs: out.length, streetKerbs: (W.kerbStones || []).length };
+  W.kerbStops = stops.map(([x, z, w, c]) => ({ x: +x.toFixed(2), z: +z.toFixed(2), why: w, type: c?.type, cx: c?.x, cz: c?.z, r: c?.r ?? null, hw: c?.hw ?? null, hd: c?.hd ?? null, top: c ? +(c.top - H(x, z)).toFixed(2) : null, seeThrough: !!c?.seeThrough }));
   return out;
 }

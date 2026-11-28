@@ -915,6 +915,8 @@ export class Hero extends Actor {
           g.audio.play('revive');   // (ACTION-SOUND: the clover's own motif, not a refill)
           g.particles.burst(this.pos.x, this.pos.y + 1, this.pos.z, '#6fe36f', 30, 4);
         }, 0.6]);
+      } else if (g.story?.catchDeath?.(this)) {
+        // (WELL-71: the story starts him again straight away before the encounter: story/well71.js catchDeath)
       } else {
         this.hp = 0;
         this.dead = true;

@@ -1,0 +1,278 @@
+// P170 (the user, 28.11): the real English voices (ElevenLabs, tools/voices/dub.mjs, assets/voice-el; DUB-170.md).
+//   0. the static sweep: every spoken line of chapters 1-2 (the story keys well and project, as dub.mjs collects them)
+//      has its file, made from its exact English words with its speaker's voice (the cast file's voice id, the hash);
+//      the files' total size
+//   1. old settings and an old save: settings saved with the old default (Expressive, voiceV 3) move to Real; a v5 save
+//      from the well's chapter loads into its chapter without an error
+//   2. in the running game: a line from every speaker of chapters 1-2 plays its own file, once, with its subtitle in the
+//      box (heard 'real', the file named by its speaker and English words); the same line twice plays the same file;
+//      never two voices at once; the mouth moves; the voice is heard on the voice bus
+//   3. revealing the text at once (E while it types) does not start the voice again (the dubbed line goes on); the next
+//      line releases it; rapid skipping never stacks voices; closing the box leaves nothing playing
+//   4. a dubbed file that is not there (answered 404): that line falls back to the Expressive voice, never silent and
+//      never the old synthesis; a line that has no file (a later chapter) is Expressive
+//   5. Voice Style Expressive: no dubbed file plays; Real again: it does
+//   6. Hebrew on screen: the subtitle is Hebrew, the voice is the English file
+//   7. a film's subtitle: its file plays with the subtitle and finishes its words after the subtitle has gone; the
+//      next subtitle releases it
+//   8. the voice muted: nothing plays, the mouth follows the file's envelope
+// Automated runtime only (SwiftShader, headless Chromium): nothing here says how a voice sounds.
+import { launch, open, menu, checker, optional } from './lib/boot.mjs';
+import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
+const { check, done } = checker({ info: 'always' });
+const D = await import('../tools/voices/dub.mjs');
+
+// ---- 0. the static sweep
+const { lines: L, exempt } = await D.collect(['well', 'project']);
+const C = D.cast(), M = D.readManifest();
+const bad = [];
+let bytes = 0;
+for (const e of L) {
+  const V = D.voiceOf(C, e.speaker), m = M.lines[e.name];
+  const f = m && `${D.OUT}/${m.file}`;
+  if (!V) { bad.push(`${e.name}: ${e.speaker} not cast`); continue; }
+  if (!m) { bad.push(`${e.name}: no file`); continue; }
+  if (!fs.existsSync(f)) { bad.push(`${e.name}: ${m.file} missing`); continue; }
+  if (m.voice !== V.voice_id) bad.push(`${e.name}: voice ${m.voice}, cast ${V.voice_id}`);
+  if (m.words !== e.words || m.speaker !== e.speaker) bad.push(`${e.name}: words or speaker differ`);
+  if (m.hash !== D.lineHash(e, V, m.speed)) bad.push(`${e.name}: made from other words or settings`);
+  bytes += fs.statSync(f).size;
+}
+const speakers = [...new Set(L.map((e) => e.speaker))];
+check(`0. every spoken line of chapters 1-2 (${L.length} lines, ${speakers.length} speakers) has its file, from its exact English words in its speaker's voice`, L.length > 250 && !bad.length,
+  { lines: L.length, speakers, bad: bad.slice(0, 12), exemptPlaceholders: exempt.length, skipped: JSON.parse(fs.readFileSync(fileURLToPath(new URL('../tools/voices/dub-lines.json', import.meta.url)), 'utf8')).skip, MB: +(bytes / 1e6).toFixed(1) });
+
+// one line per speaker (the longest under 90 characters: a few seconds), and a few more
+const pick = {};
+for (const e of L) if (e.words.length < 90 && (!pick[e.speaker] || e.words.length > pick[e.speaker].words.length)) pick[e.speaker] = e;
+const sample = Object.values(pick).map((e) => ({ name: e.name, key: e.nameKey, words: e.words, speaker: e.speaker }));
+const BLOCK = sample.find((x) => x.speaker === 'gilbert')?.name;   // (its file answered 404: section 4)
+optional(new RegExp('assets/voice-el/' + BLOCK + '\\.mp3'), 'answered 404 on purpose: a dubbed file that is not there (section 4)');
+
+// ---- 1. old settings and an old save
+const fixture = JSON.parse(fs.readFileSync(fileURLToPath(new URL('./fixtures/campaign/base-01.save.json', import.meta.url)), 'utf8'));
+const oldSave = fixture.origins[0].localStorage.find((e) => e.name === 'lba3_save_v1').value;
+const oldSet = JSON.parse(fixture.origins[0].localStorage.find((e) => e.name === 'sunshard_settings_v1').value);
+const { browser, context, page } = await launch();
+await context.route(new RegExp('assets/voice-el/' + BLOCK + '\\.mp3$'), (route) => route.fulfill({ status: 404, body: '' }));
+await page.addInitScript(([s, set]) => { if (!sessionStorage.getItem('dub170')) { sessionStorage.setItem('dub170', '1'); localStorage.setItem('lba3_save_v1', s); localStorage.setItem('sunshard_settings_v1', set); } }, [oldSave, JSON.stringify({ ...oldSet, voiceMode: 'expressive', voiceV: 3 })]);
+await open(page, '?nocine');
+const S1a = await page.evaluate(() => ({ mode: game.settings.voiceMode, v: game.settings.voiceV }));
+await menu(page, 'continue');
+const S1 = await page.evaluate(async () => { for (let i = 0; i < 30; i++) { game.step(1 / 30); await new Promise((r) => setTimeout(r, 20)); } return { chapter: game.story.cur.key, state: game.state, room: game.room?.id || null }; });
+check('1. old settings (Expressive, the old default, voiceV 3) move to Real; a v5 save from the well\'s chapter loads into its chapter', S1a.mode === 'real' && S1a.v === 4 && S1.chapter === 'well', { settings: S1a, save: S1 });
+
+// the page's helpers
+await page.evaluate(() => {
+  const G = game, A = G.audio, B = A.babble;
+  window.T = { plays: 0 };
+  const P = Object.getPrototypeOf(B);
+  const sd = P._speakDub; P._speakDub = function (...a) { T.plays++; T.utts.push(null); const r = sd.apply(this, a); T.utts[T.utts.length - 1] = this.utt; return r; };
+  T.utts = [];
+  T.audible = () => T.utts.filter((u) => u && !u.released && u.end > A.ctx.currentTime).length + (B.utt && !B.utt.dub && !B.utt.released && B.utt.end > A.ctx.currentTime ? 1 : 0);
+  const an = A.ctx.createAnalyser(); an.fftSize = 1024; A.voiceBus.connect(an);
+  const buf = new Float32Array(an.fftSize);
+  T.level = () => { an.getFloatTimeDomainData(buf); let p = 0; for (const x of buf) p = Math.max(p, Math.abs(x)); return p; };
+  T.wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  // a line said in the box as a player would see it: what was heard, the box's text, the voice
+  T.say = async (key, text, { reveal = false, frames = 70 } = {}) => {
+    const h0 = B.heardN, p0 = T.plays;
+    let peak = 0, active = 0, mouth = 0, since = -1, dubbingAfterReveal = null, boxText = '';
+    G.say(key, [text], null, null);
+    for (let i = 0; i < 120; i++) {
+      G.step(1 / 30); await T.wait(30);
+      if (reveal && i === 3) { G.input.taps.add('KeyE'); G.step(0.02); }
+      if (reveal && i === 8) dubbingAfterReveal = B.dubbing;
+      peak = Math.max(peak, T.level()); active = Math.max(active, T.audible()); mouth = Math.max(mouth, B.mouth().o);
+      const bt = document.querySelector('#dialog .text')?.textContent || '';
+      if (bt.length >= boxText.length) boxText = bt;
+      if (B.heardN > h0 && since < 0) since = i;
+      if (since >= 0 && i > frames && i - since > 20) break;
+    }
+    const heard = B.heard.filter((x) => x.i >= h0);
+    G.input.taps.add('KeyE'); G.step(0.02); if (G.state === 'dialog') { G.input.taps.add('KeyE'); G.step(0.02); }
+    await T.wait(260); G.step(0.05);
+    return { how: heard.map((x) => x.how + (x.why ? ':' + x.why : '')), file: heard[0]?.sig || null, plays: T.plays - p0, peak: +peak.toFixed(3), active, mouth: +mouth.toFixed(2), boxText, dubbingAfterReveal, liveAfter: B.live, audibleAfter: T.audible(), state: G.state };
+  };
+  T.settle = async () => { for (let i = 0; i < 40 && G.state !== 'play'; i++) { G.input.taps.add('KeyE'); G.step(0.05); await T.wait(10); } };
+});
+await page.evaluate(async () => { await game.audio.ctx?.resume?.(); await T.settle(); });
+
+// ---- 2. a line from every speaker
+const S2 = [];
+for (const x of sample) {
+  if (x.name === BLOCK) continue;
+  const a = await page.evaluate(([k, w]) => T.say(k, w), [x.key, x.words]);
+  S2.push({ ...x, ...a });
+}
+// (a line that was not 'real': why, from the page: was its file found, and its load's state)
+for (const r of S2) if (r.how.join() !== 'real') r.diag = await page.evaluate(async ([k, w, n]) => { const V = await import('/src/engine/voice.js'); return { found: V.dubOf(V.voiceFor(k), w)?.name ?? null, wanted: n }; }, [r.key, r.words, r.name]);
+const badS2 = S2.filter((r) => r.how.join() !== 'real' || r.file !== r.name || r.plays !== 1 || r.active > 1 || !(r.peak > 0.005) || !(r.mouth > 0.1) || r.boxText !== r.words || r.liveAfter);
+check(`2a. a line from each of ${S2.length} speakers of chapters 1-2: its own file, once, with its subtitle, heard, the mouth moving, one voice at a time, nothing left after`, S2.length >= 20 && !badS2.length,
+  { n: S2.length, bad: badS2.map((r) => ({ name: r.name, diag: r.diag, how: r.how, file: r.file, plays: r.plays, peak: r.peak, mouth: r.mouth, active: r.active, box: r.boxText === r.words })), peaks: Object.fromEntries(S2.map((r) => [r.speaker, r.peak])) });
+const twice = await page.evaluate(async ([k, w]) => [await T.say(k, w), await T.say(k, w)], [sample[0].key, sample[0].words]);
+check('2b. the same line said twice plays the same file both times', twice.every((r) => r.how.join() === 'real' && r.file === sample[0].name && r.plays === 1), twice.map((r) => ({ how: r.how, file: r.file, plays: r.plays })));
+
+// ---- 3. reveal, next line, rapid skipping, closing
+const zoe = L.find((e) => e.speaker === 'zoe' && e.words.length > 50 && e.words.length < 90);
+const zoe2 = L.find((e) => e.speaker === 'zoe' && e.name !== zoe.name && e.words.length > 30);
+const S3 = await page.evaluate(async ([k, w, w2]) => {
+  const G = game, B = G.audio.babble;
+  const rv = await T.say(k, w, { reveal: true });
+  // a box of two lines: the second releases the first
+  const two = { p0: T.plays, active: 0 };
+  const h0 = B.heardN;
+  G.say(k, [w, w2]);   // (two of Zoé's dubbed lines: the second must release the first)
+  for (let i = 0; i < 25; i++) { G.step(1 / 30); await T.wait(30); two.active = Math.max(two.active, T.audible()); }
+  G.input.taps.add('KeyE'); G.step(0.02); G.input.taps.add('KeyE'); G.step(0.02);
+  for (let i = 0; i < 25; i++) { G.step(1 / 30); await T.wait(30); two.active = Math.max(two.active, T.audible()); }
+  two.released = T.utts[T.utts.length - 2]?.released;
+  G.input.taps.add('KeyE'); G.step(0.02); G.input.taps.add('KeyE'); G.step(0.02);
+  await T.wait(300); G.step(0.05);
+  two.heard = B.heard.filter((x) => x.i >= h0).map((x) => x.how); two.plays = T.plays - two.p0; two.live = B.live;
+  // rapid skipping through ten lines
+  const rapid = { p0: T.plays, active: 0, t0: performance.now() };
+  G.say(k, Array(10).fill(w));
+  for (let i = 0; i < 40 && G.state === 'dialog'; i++) { G.step(1 / 30); await T.wait(15); rapid.active = Math.max(rapid.active, T.audible()); if (i % 2) { G.input.taps.add('KeyE'); G.step(0.02); } }
+  for (let i = 0; i < 20 && G.state === 'dialog'; i++) { G.input.taps.add('KeyE'); G.step(0.02); }
+  await T.wait(300); G.step(0.05);
+  rapid.plays = T.plays - rapid.p0; rapid.live = B.live; rapid.state = G.state; rapid.audible = T.audible();
+  return { rv, two, rapid };
+}, [zoe.nameKey, zoe.words, zoe2.words]);
+check('3a. the text revealed at once (E while it types): the dubbed line is not started again, it goes on to its end', S3.rv.plays === 1 && S3.rv.how.join() === 'real' && S3.rv.dubbingAfterReveal === true, S3.rv);
+check('3b. the next line releases the dubbed one (never two voices); closing leaves nothing playing', S3.two.plays === 2 && S3.two.heard.join() === 'real,real' && S3.two.released === true && S3.two.active <= 1 && S3.two.live === 0, S3.two);
+check('3c. rapid skipping through ten dubbed lines never stacks two voices, at most one start per line; the box closes into silence', S3.rapid.active <= 1 && S3.rapid.plays <= 10 && S3.rapid.live === 0 && S3.rapid.state === 'play', S3.rapid);
+
+// ---- 4. a missing file; a line with no file
+const gil = sample.find((x) => x.name === BLOCK);
+const later = await page.evaluate(async () => { const { t } = await import('/src/game/i18n.js'); return t('idle_gilbert_dig'); });
+const S4 = await page.evaluate(async ([k, w, l]) => ({ missing: await T.say(k, w), later: await T.say(k, l) }), [gil.key, gil.words, later]);
+check(`4. a dubbed file answered 404 (${BLOCK}): that line is the Expressive voice, not silent; a later chapter's line (no file) is Expressive`, S4.missing.how.join() === 'expr' && S4.missing.plays === 0 && S4.missing.peak > 0.005 && S4.later.how.join() === 'expr', S4);
+
+// ---- 5. Voice Style Expressive, then Real
+const S5 = await page.evaluate(async ([k, w]) => {
+  const V = await import('/src/engine/voice.js');
+  game.settings.voiceMode = 'expressive'; game.applySettings();
+  const e = await T.say(k, w);
+  game.settings.voiceMode = 'real'; game.applySettings();
+  const r = await T.say(k, w);
+  return { expressive: e, real: r, realNow: V.realVoice() };
+}, [zoe.nameKey, zoe.words]);
+check('5. Voice Style Expressive: no dubbed file (the Expressive banks); Real again: the file', S5.expressive.how.join() === 'expr' && S5.expressive.plays === 0 && S5.real.how.join() === 'real' && S5.real.file === zoe.name && S5.realNow, { expressive: S5.expressive.how, real: S5.real.how, file: S5.real.file });
+
+// ---- 6. Hebrew on screen, the English voice
+const S6 = await page.evaluate(async (key) => {
+  const { t } = await import('/src/game/i18n.js');
+  game.settings.lang = 'he'; game.applySettings();
+  const he = t(key);
+  const r = await T.say('n_zoe', he);
+  game.settings.lang = 'en'; game.applySettings();
+  return { ...r, he, hebrew: /[֐-׿]/.test(r.boxText) };
+}, 'op_zoe_5');
+check('6. Hebrew on screen: the subtitle in Hebrew, the voice the English line\'s file', S6.hebrew && S6.how.join() === 'real' && S6.file === 'op_zoe_5', { how: S6.how, file: S6.file, box: S6.boxText });
+
+// ---- 7. a film's subtitles
+const S7 = await page.evaluate(async () => {
+  const G = game, B = G.audio.babble;
+  const { Cinematic } = await import('/src/engine/cinematic.js');
+  const { t } = await import('/src/game/i18n.js');
+  const p0 = T.plays, h0 = B.heardN;
+  // two lines: Zoé's 1.0 s subtitle (its words last longer), a gap, then Twinsen's
+  const def = { length: 7.5, shots: [],
+    subs: [{ t: 0.3, d: 1.0, who: 'Zoé', text: t('op_zoe_5'), voice: 'n_zoe' }, { t: 4.5, d: 2.0, who: 'Twinsen', text: t('op_tw_2'), voice: 'n_hero' }], finish() {} };
+  let after = null, atNext = null, active = 0, gap = null;
+  const c = new Cinematic(G, def);
+  await c.start();
+  for (let i = 0; i < 320 && G.cine; i++) {
+    G.step(1 / 30); await T.wait(25);
+    const tt = G.cine?.t ?? 0;
+    active = Math.max(active, T.audible());
+    // (the moment Zoé's subtitle has gone: her dubbed line is not released; the audio clock runs on its own, so whether
+    //  her words are still sounding at that game time depends on the machine's speed: not checked)
+    if (after == null && tt > 1.35) after = { t: +tt.toFixed(2), released: T.utts[T.utts.length - 1]?.released ?? null, dubbing: B.dubbing, sub: document.querySelector('#cine-sub')?.classList.contains('show') };
+    // (her file over, the next subtitle not yet up: the music and effects come back, not held down through the silence)
+    if (gap == null && tt > 4.2) gap = { t: +tt.toFixed(2), ducked: !!G.audio.ducked, speaking: B.speaking, dubbing: B.dubbing };
+    if (atNext == null && tt > 4.75) { const u = T.utts[T.utts.length - 2]; atNext = { t: +tt.toFixed(2), firstAudible: !!(u && !u.released && u.end > G.audio.ctx.currentTime), plays: T.plays - p0 }; }
+  }
+  await T.wait(300); G.step(0.05);
+  return { heard: B.heard.filter((x) => x.i >= h0).map((x) => `${x.key}:${x.how}:${x.sig}`), plays: T.plays - p0, after, gap, atNext, active, live: B.live, state: G.state };
+});
+check('7. a film\'s subtitle plays its file; after its 1 s subtitle has gone the words go on; once they end the music is back (not ducked through the silence); by the next subtitle it is over or released; one voice at a time', S7.plays === 2 && S7.heard.join() === 'n_zoe:real:op_zoe_5,n_hero:real:op_tw_2' && S7.after?.released === false && S7.after?.sub === false && S7.gap?.ducked === false && S7.atNext?.firstAudible === false && S7.active <= 1 && S7.live === 0, S7);
+
+// ---- 7b. Dialogue Advances: Automatically (the players' default; off under automation): a long dubbed line (Vesk's,
+//      13 s, longer than the box's 7 s reading cap) is not cut; the box moves on only after its words end
+const vesk = L.find((e) => e.key === 'c1_vesk_3');
+const S7b = await page.evaluate(async ([k, w]) => {
+  const G = game, B = G.audio.babble;
+  await T.settle();
+  G.hud.autoTalk = true;
+  G.say(k, [w], null, null);
+  let lastDub = null, heldAt9 = null, movedAt = null, t = 0;
+  for (let i = 0; i < 30 * 30 && G.state === 'dialog'; i++) {
+    lastDub = B.dubbing;
+    G.step(1 / 30); t += 1 / 30; await T.wait(30);
+    if (heldAt9 == null && t > 9) heldAt9 = { state: G.state, dubbing: B.dubbing };
+  }
+  movedAt = { t: +t.toFixed(1), state: G.state, dubbingJustBefore: lastDub };
+  G.hud.autoTalk = false;
+  await T.settle();
+  return { heldAt9, movedAt };
+}, [vesk.nameKey, vesk.words]);
+check('7b. Dialogue Advances Automatically: Vesk\'s 13 s dubbed line is not cut by the 7 s reading cap; the box moves on after its words end', S7b.heldAt9?.state === 'dialog' && S7b.heldAt9?.dubbing === true && S7b.movedAt.state === 'play' && S7b.movedAt.dubbingJustBefore === false, S7b);
+
+// ---- 7c. an overhead remark (P116) in a dubbed voice: heard to its end, though its reading time is over
+const byWho = {}; for (const e of L) if (e.words.length > 50 && e.words.length < 110) (byWho[e.speaker] ||= e);
+const S7c = await page.evaluate(async (byWho) => {
+  const G = game, B = G.audio.babble, R = G.remarks;
+  const n = G.npcs.find((x) => x.present && byWho[x.def?.id] && x.def.id !== 'zoe' && x.def.id !== 'arthur');
+  if (!R || !n) return { none: true };
+  const e = byWho[n.def.id];
+  G.hero.pos.set(n.pos.x + 1.2, n.pos.y, n.pos.z); G.step(0.05);
+  R.show(n, ['n_' + n.def.id, [e.words], null, null, '#fff']);
+  for (let i = 0; i < 4; i++) { G.step(1 / 30); await T.wait(30); }
+  if (R.cur) R.cur.t = 0.3;   // (its reading time over at once)
+  for (let i = 0; i < 20; i++) { G.step(1 / 30); await T.wait(30); }
+  const mid = { up: !!R.cur, dubbing: B.dubbing, how: B.heard.at(-1)?.how };
+  let closedDub = null;
+  for (let i = 0; i < 30 * 15 && R.cur; i++) { closedDub = B.dubbing; G.step(1 / 30); await T.wait(30); }
+  return { id: n.def.id, file: e.name, mid, closed: !R.cur, dubbingJustBefore: closedDub };
+}, byWho);
+check('7c. an overhead remark in a dubbed voice stays up while its words are said (reading time over), and closes after them', S7c.none || (S7c.mid.up && S7c.mid.dubbing && S7c.mid.how === 'real' && S7c.closed && S7c.dubbingJustBefore === false), S7c);
+
+// ---- 8. muted
+const S8 = await page.evaluate(async ([k, w]) => {
+  game.settings.voice = 0; game.applySettings();
+  const r = await T.say(k, w);
+  game.settings.voice = 0.8; game.applySettings();
+  return r;
+}, [zoe.nameKey, zoe.words]);
+check('8. the voice muted: nothing plays, the mouth follows the file', S8.how.join() === 'muted' && S8.plays === 0 && S8.mouth > 0.1, S8);
+
+// ---- 9. the people of chapters 1-2, talked to in the running game (the story's own talk, followed to its end)
+const sweep = () => page.evaluate(async () => {
+  const G = game, V = await import('/src/engine/voice.js'), I = await import('/src/game/i18n.js');
+  const heard = [], seen = new Set(), say0 = G.say;
+  for (const n of G.npcs.filter((x) => x.present && x.def?.id)) {
+    let depth = 0;
+    G.say = function (name, lines, done) {
+      for (const s of [].concat(lines)) { const w = I.spoken(String(s)); if (seen.has(name + w)) continue; seen.add(name + w); if (V.voiceFor(name)) heard.push({ name, words: w, dub: !!V.dubOf(V.voiceFor(name), w) }); }
+      if (done && depth++ < 12) done();
+    };
+    try { G.story.talk(n); } catch { /* a talk that needs a scene */ }
+    G.say = say0;
+    G.hud.dialog?.el?.classList.add('hidden'); G.setState?.('play');
+  }
+  return { chapter: G.story.cur.key, heard };
+});
+const W9 = await sweep();
+await page.evaluate(() => { const G = game; G.flags.prologueDone = true; G.flags.intro = true; G.hero.hasBall = true; G.story.nextChapter(); G.step(0.5); for (let i = 0; i < 60 && G.state !== 'play'; i++) { G.input.taps.add('KeyE'); G.step(0.05); } });
+const P9 = await sweep();
+const NOT_CAST = new Set(Object.keys(C.flags || {}).filter((k) => !D.voiceOf(C, k)).map((k) => 'n_' + k));
+const skipped = new Set(JSON.parse(fs.readFileSync(fileURLToPath(new URL('../tools/voices/dub-lines.json', import.meta.url)), 'utf8')).skip.map((k) => M.lines[k]?.words).filter(Boolean));
+const miss9 = [W9, P9].flatMap((R) => R.heard.filter((h) => !h.dub && !NOT_CAST.has(h.name) && !/^Zzz/.test(h.words) && !skipped.has(h.words)).map((h) => `${R.chapter}: ${h.name} ${h.words.slice(0, 60)}`));
+check(`9. every person present in chapters 1-2, talked to (${W9.heard.length + P9.heard.length} lines heard): each line has its file, but the children not yet cast (${[...NOT_CAST].join(', ')})`, W9.chapter === 'well' && P9.chapter === 'project' && !miss9.length,
+  { well: W9.heard.length, project: P9.heard.length, dubbed: [W9, P9].reduce((a, R) => a + R.heard.filter((h) => h.dub).length, 0), missing: miss9, notCast: [W9, P9].flatMap((R) => R.heard.filter((h) => NOT_CAST.has(h.name)).map((h) => h.name)) });
+
+await browser.close();
+process.exit(done());

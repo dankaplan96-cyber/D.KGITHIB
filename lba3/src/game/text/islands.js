@@ -46,16 +46,16 @@ Object.assign(STR.en, {
   map_to_zeelich: 'spaceship to Zeelich',
   map_to_twinsun: 'spaceship to Twinsun',
   port_board: 'CITADEL SPACEPORT · Departures: Zeelich Spaceport, by spaceship. For Zeelich\'s islands, change there to an Esmer shuttle.',
-  port_grounded: 'A note on the ship\'s hatch: "All passenger flights grounded by order of the Joint Project. Project crews only."',
+  port_grounded: 'A note on the ship\'s hatch: "All passenger flights grounded by order of the Sunbridge Project. Project crews only."',
   // SPACEPORT-1: the terminals' counters and boards
   p_tickets: 'Tickets',
   room_terminal: 'Citadel Spaceport', room_zterminal: 'Zeelich Spaceport',   // (the loading card's and a save's name for the halls)
-  tm_grounded: "No passenger flights, I'm afraid. The Joint Project has grounded them. Project ships only, until they say otherwise.",
-  tm_gate_shut: 'The gate is shut. GROUNDED: passenger flights suspended by the Joint Project.',
-  tm_pilot: "Unless you're the one Doran's waiting for. He's by the project ship, out through the gate.",
-  zt_grounded: 'Passenger ships to Twinsun are held by the project. When they fly again, this counter will be the first to know.',
+  tm_grounded: "No passenger flights, I'm afraid. The Sunbridge Project has grounded them. Project ships only, until they say otherwise.",
+  tm_gate_shut: 'The gate is shut. GROUNDED: passenger flights suspended by the Sunbridge Project.',
+  tm_pilot: "Unless you're the one Doran's waiting for. He's by the Project ship, out through the gate.",
+  zt_grounded: 'Passenger ships to Twinsun are held by the Project. When they fly again, this counter will be the first to know.',
   zt_board: 'ZEELICH SPACEPORT · Departures: Twinsun, Citadel Spaceport, by spaceship from pad one. Zeelich\'s islands: Esmer shuttles from the dock.',
   // (WC-4: the boards in the port's other states: the evacuation's project ships at Citadel, the council's checks on Zeelich)
-  port_board_evac: "CITADEL SPACEPORT · Project ships to Zeelich: boarding by the project's list at the gate. Passenger seats: ask at the counter.",
+  port_board_evac: "CITADEL SPACEPORT · Project ships to Zeelich: boarding by the Project's list at the gate. Passenger seats: ask at the counter.",
   zt_board_council: "ZEELICH SPACEPORT · Departures: Twinsun, Citadel Spaceport, by spaceship from pad one. By order of the council, every departure is checked at the gate.",
 });

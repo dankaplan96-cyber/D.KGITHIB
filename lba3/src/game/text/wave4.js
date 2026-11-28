@@ -74,7 +74,7 @@ Object.assign(STR.en, {
 
   // ================================================================ H-10 · the letters filed as cargo
   w4l_tel_1: 'I write home every week. Nothing arrives. Mila thinks I have forgotten her.',
-  w4l_tel_2: "The project sends our post with its cargo. Somewhere between here and Knartas, it stops being post.",
+  w4l_tel_2: "The Project sends our post with its cargo. Somewhere between here and Knartas, it stops being post.",
   w4l_tel_wait: "If you're at the harbour, ask customs about our post. Politely. Officer Odile bites.",
   w4l_tel_sent: 'You carried them yourself? Then she has them. Then she knows.',
   w4l_tel_reply: 'From Mila? ... She says the boy has grown a whole head. And that I write too much. Thank you.',
@@ -82,7 +82,7 @@ Object.assign(STR.en, {
   w4l_od_sack1: 'Post from the hostel? There is a sack. Filed as CARGO, UNDECLARED. It has sat here since the shuttles began.',
   w4l_od_sack2: 'Letters are not cargo. Letters are correspondence. That is a different form. Fill it in and I can release it.',
   w4l_od_menu: 'Officer Odile', w4l_m_crate: 'The crate', w4l_m_letters: 'The letters',
-  w4l_m_form: 'Correspondence form. Deliver to:', w4l_m_kn: 'Knartas', w4l_m_zee: "The project's office, Zeelich",
+  w4l_m_form: 'Correspondence form. Deliver to:', w4l_m_kn: 'Knartas', w4l_m_zee: "The Project's office, Zeelich",
   w4l_m_otr: 'Otringal', w4l_m_later: 'Not now',
   w4l_od_wrong: "Is that where they're addressed? Read the envelopes. Officially, I did not.",
   w4l_od_right: 'Correspondence, to Knartas. Stamped. The post does not fly there any more, so... you are the post now.',
@@ -109,14 +109,14 @@ Object.assign(STR.en, {
   w4l_j_reply: "Give Mila's letter to Tellem (if you like).",
 
   // ================================================================ H-11 · Raph's guitar
-  w4r_fenn: 'Raph? Kept the lighthouse till the project put up its own beacons. Went off-world. Sends a postcard now and then. Pinned behind the bar.',
+  w4r_fenn: 'Raph? Kept the lighthouse till the Project put up its own beacons. Went off-world. Sends a postcard now and then. Pinned behind the bar.',
   w4r_card: 'A postcard of Otringal\'s harbour, pinned behind the bar. "Playing for tourists. Four strings too many. Raph."',
   w4r_card_again: 'Raph\'s postcard. Otringal\'s harbour. "Four strings too many."',
   w4r_tw_card: "Raph's guitar case is in Tralu's cave. He'd want it back.",
   w4r_take: 'His guitar case. I\'ll take it to him on Otringal.',
   w4r_sim: 'The Twinsunian? He plays outside, by our door. Orla won\'t give him the stage. Lys has it.',
   w4r_raph_0: 'An Esmer harp. Eleven strings. I can play four of them.',
-  w4r_raph_1: 'I kept the lighthouse on Citadel. Then the project put up its own lights. Nobody needs a man to sing to a lamp.',
+  w4r_raph_1: 'I kept the lighthouse on Citadel. Then the Project put up its own lights. Nobody needs a man to sing to a lamp.',
   w4r_raph_case: "That's... my case. RAPH, burned in the lid. I left it in the cave the day I flew. I couldn't carry it and leave.",
   w4r_raph_case2: 'Same old strings. Same old tune. Here, from the tip jar. And I\'ll have a word with Madam Orla for you.',
   w4r_raph_after: 'Six strings. The right number. The tourists tip twice as much and listen half as hard.',

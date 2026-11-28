@@ -101,7 +101,7 @@ const noticeTex = () => canvasTex(256, 320, (x, W, H) => {
   x.fillStyle = '#f2ead6'; x.fillRect(0, 0, W, H); x.strokeStyle = '#c8452f'; x.lineWidth = 14; x.strokeRect(7, 7, W - 14, H - 14);
   x.fillStyle = '#c8452f'; x.font = 'bold 44px sans-serif'; x.textAlign = 'center'; x.fillText('GROUNDED', W / 2, 78);
   x.fillStyle = '#3a3a40'; x.font = '22px sans-serif';
-  ['Passenger flights', 'suspended by the', 'Joint Project.', '', 'Project ships only.'].forEach((s, i) => x.fillText(s, W / 2, 140 + i * 32));
+  ['Passenger flights', 'suspended by the', 'Sunbridge Project.', '', 'Project ships only.'].forEach((s, i) => x.fillText(s, W / 2, 140 + i * 32));
 });
 // WC-4, the evacuation: the project's notice (boarding by its list) and the list itself, a sheet of names on the gate
 const listNoticeTex = () => canvasTex(256, 320, (x, W) => {
