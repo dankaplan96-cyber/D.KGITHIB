@@ -1,6 +1,6 @@
 // VOICE-2: a developer-only voice audition view, opened by the URL flag ?voicelab (index.html?voicelab). Not in any
-// menu. Character, intention, variant, style (Classic / Words as on 14.11 / Words after VOICE-2 / Expressive), play and
-// stop. It plays through the game's own Babble (voice.js) and a copy of the game's voice bus (audio.js: the voice
+// menu. Character, intention, variant, style (Expressive / Classic; P161: the Words styles left with the synthesis), play
+// and stop. It plays through the game's own Babble (voice.js) and a copy of the game's voice bus (audio.js: the voice
 // slider, compressor, presence, makeup, limiter), on an audio context of its own, so what it plays is what the game
 // plays. Nothing here runs unless the flag is given.
 import * as V from './voice.js';
@@ -20,7 +20,7 @@ const LINES = {
   urgent: ['Baldino! Vesk took the beam up to his ship!', 'Get away from my console!', 'The needle is jumping. Not that one!', 'Look out! Behind you!'],
   annoyed: ['Then give the water back.', 'My pipes are fine! I kick them every morning.', 'No.', 'I paid my water bill! So where is my water?'],
 };
-const STYLES = [['expressive', 'Expressive (VOICE-2)'], ['words2', 'Words (after VOICE-2)'], ['words', 'Words (before, 14.11)'], ['classic', 'Classic']];
+const STYLES = [['expressive', 'Expressive (VOICE-2)'], ['classic', 'Classic']];
 
 export function openVoiceLab() {
   let ctx = null, audio = null, B = null;
@@ -60,8 +60,7 @@ export function openVoiceLab() {
   async function play(style) {
     init();
     await ctx.resume();
-    V.setWordsLegacy(style === 'words');
-    V.setVoiceMode(style === 'words2' ? 'words' : style);
+    V.setVoiceMode(style);
     const key = 'n_' + $('who').value, text = line(), meta = expandMeta($('int').value);
     B.stop();
     await B.prepare([key], { wait: true });
