@@ -545,7 +545,7 @@ export class Network extends ChapterBase {
     if (this.landSay && g.state === 'play' && !g.trans && !g.cine) { this.landSay = false; this.chain([['hesk', 'c10_hesk_land']], () => { g.updateObjective(); g.save(false); }); }
     this.thread.update(dt);
     // (STUCK-190: Mira's valve room, the campaign's one combination puzzle: a second word, then a third that nearly says it)
-    const vstuck = this.room() === 'valves' && !!f.c10_miraAsk && !f.c10_valves;
+    const vstuck = this.room() === 'valves' && !!f.c10_miraAsk && !f.c10_valves && !this.gaugeLevels().every((x) => x === 2);   // (not while the relay is trimmed, EXP-3)
     this.nudge(dt, 'c10_valves2', vstuck, 60, 'p190_c10_valves2');
     this.nudge(dt, 'c10_valves3', vstuck, 150, 'p190_c10_valves3');
     if (this.room() === 'hamalayi') this.M.snow.focus = g.hero.pos;

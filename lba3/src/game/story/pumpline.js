@@ -17,7 +17,7 @@
 // Flags (new, saved): ct_v (a game that came to the water's return with the thread), ct_dry, ct_worker, ct_diagram,
 // ct_felt, ct_seen, ct_wrong, ct_bypass, ct_strip, ct_plate, ct_home, ct_tapShut, ct_wback. A save from before has no
 // ct_v: the thread counts as done (the bypass set right, the strip gone) and the chapter plays as it did.
-import { handTo } from './reach.js';
+import { handTo, touch } from './reach.js';
 import '../text/thread.js';
 const FEEL = { upper: 'p_feel_up', lower: 'p_feel_lo', copper: 'p_feel_cu' };   // (UI-P92: the three pipes' prompts)
 
@@ -108,6 +108,10 @@ export class PumpLine {
     if (!U || g.room !== R) return;
     consider(dist(U.diagram.x, U.diagram.z), 1.5, { kind: 'ct_diagram', label: 'p_read' });
     for (const k of ['upper', 'lower', 'copper']) consider(dist(U.feel[k].x, U.feel[k].z), 1.05, { kind: 'ct_feel', which: k, label: FEEL[k] });   // (UI-P92: each pipe named)
+    // (STUCK-190: the copper pipe runs east along the wall at hand height, 2 m of it before the pier: it is felt anywhere
+    //  along that run, not only at its elbow; the hand goes to the nearest point of it)
+    { const c = U.feel.copper, hx = g.hero.pos.x, x = Math.max(c.x, Math.min(c.x + 2.15, hx));
+      if (x > c.x + 0.3) consider(dist(x, c.z), 1.05, { kind: 'ct_feel', which: 'copper', label: FEEL.copper, at: touch(x, c.z, c.a, c.clip) }); }
     // (P39: each cock its own prompt, naming its line as its tag does; ranked by its wheel, not by where the hand goes on
     //  it — the hand is at the wheel's right, so from the lower's place the upper's hand point was as near as its own)
     if (!f.ct_bypass) for (const k of ['upper', 'lower']) { const c = U.cocks[k], w = c.wheel || c; consider(dist(w.x, w.z), 1.0, { kind: 'ct_cock', which: k, label: k === 'upper' ? 'p_cock_sq' : 'p_cock_ho' }); }
@@ -130,7 +134,7 @@ export class PumpLine {
         return true;
       case 'ct_diagram': g.audio.play('paper'); ch.chain([['hero', 'ct_diagram']], () => { if (!f.ct_diagram) { f.ct_diagram = true; g.updateObjective(); g.save(false); } }); return true;
       case 'ct_feel': {
-        const p = U.feel[it.which];
+        const p = it.at || U.feel[it.which];
         at(p, () => {
           if (it.which === 'copper') { U.shake('copper', 0.5); g.audio.play('rattle', p); }
           ch.chain([['hero', 'ct_feel_' + it.which], ...(it.which === 'copper' && !f.ct_felt ? [['hero', 'ct_follow']] : [])], () => { if (it.which === 'copper' && !f.ct_felt) { f.ct_felt = true; g.updateObjective(); g.save(false); } });

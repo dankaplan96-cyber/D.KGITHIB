@@ -404,7 +404,7 @@ export class Dig extends ChapterBase {
     const key = open.length ? 'c4_cold_shut' : 'c4_cold';
     const done = () => { g.updateObjective(); g.save(false); };
     if (f.c4_coldHits === 1) this.chain([['hero', key]], done);
-    else if (f.c4_coldHits >= 3) { g.hud.toast('p190_c4_cold3'); done(); }   // (STUCK-190: the third cold one nearly says it, as Ilka's second word does)
+    else if (f.c4_coldHits >= 3) { g.hud.toast(open.length ? 'c4_toast_shut' : 'c4_toast_cold'); g.hud.toast('p190_c4_cold3'); done(); }   // (STUCK-190: the third cold one nearly says it, as Ilka's second word does)
     else { g.hud.toast(open.length ? 'c4_toast_shut' : 'c4_toast_cold'); done(); }
   }
   readCarving() {
