@@ -987,11 +987,12 @@ export class Rig {
     const hip0 = hr + j.legL.hip.position.y, a0 = hip0 + j.legL.knee.position.y + j.legL.foot.position.y, lt = K.toeLen * k;
     const C = K.cyc * hr / 0.46, d = K.duty, S = d * C, X0 = K.front * S;
     const p = ((this.phase / (Math.PI * 2)) % 1 + 1) % 1, u = (p * 2) % 1;
-    const R = this._r186 ??= { q: [0, 0, 0], o: { th: [0], kn: [0] }, th: new Array(K.swT.length + 3).fill(0), kn: new Array(K.swT.length + 3).fill(0), ts: [0, d / 2, d, ...K.swT], toe: [0, 0, K.roll[1], ...K.swToe] };
-    // a stance ankle at its own phase c (0 .. d): [ahead of the hip, the toe roll]; rolling, the ankle turns about the ball of the foot
+    const R = this._r186 ??= { q: [0, 0, 0], o: { th: [0], kn: [0], sd: 0 }, th: new Array(K.swT.length + 3).fill(0), kn: new Array(K.swT.length + 3).fill(0), ts: [0, d / 2, d, ...K.swT], toe: [0, 0, K.roll[1], ...K.swToe] };
+    // a stance ankle at its own phase c (0 .. d): [ahead of the hip, raised, the toe roll]; rolling, the foot turns about the ball of
+    // the foot on the ground (lt ahead of the ankle and a0 below it), which stays put: the ankle rises and comes a little forward
     const ankle = (c) => {
-      const r = K.roll[1] * smooth((c / d - K.roll[0]) / (1 - K.roll[0])), z = X0 - c * C;
-      R.q[0] = z - lt * (1 - Math.cos(r)); R.q[1] = lt * Math.sin(r); R.q[2] = r;   // (ahead, raised, rolled)
+      const r = K.roll[1] * smooth((c / d - K.roll[0]) / (1 - K.roll[0])), z = X0 - c * C, cr = Math.cos(r), sr = Math.sin(r);
+      R.q[0] = z + lt * (1 - cr) + a0 * sr; R.q[1] = lt * sr - a0 * (1 - cr); R.q[2] = r;
       return R.q;
     };
     // the pelvis's keyed height at step phase w, lowered as far as the standing leg needs to reach its ankle
@@ -1000,12 +1001,17 @@ export class Rig {
       if (c != null) { const q = ankle(c), dn = Math.sqrt(Math.max(0, Lr * Lr - q[0] * q[0])); h = Math.min(h, a0 + q[1] + dn); }
       return h;
     };
-    // two bones, in the leg's plane: the ankle `z` ahead of and `y` below the hip → [thigh, knee] (the knee bends forward)
-    const solve = (z, y, out, i) => {
-      const dd = clamp(Math.hypot(z, y), 0.05, 0.999 * (L1 + L2));
+    // two bones: the ankle `x` to the left of, `z` ahead of and `y` below the hip → [thigh, knee, spread] (the knee bends forward in
+    // the leg's own plane, as Rig._sneak's)
+    const solve = (z, y, out, i, x = 0) => {
+      const dd = clamp(Math.hypot(x, z, y), 0.05, 0.999 * (L1 + L2));
       const kn = Math.PI - Math.acos(clamp((L1 * L1 + L2 * L2 - dd * dd) / (2 * L1 * L2), -1, 1));
-      out.th[i] = wrap(Math.atan2(z, -y) - Math.atan2(-L2 * Math.sin(kn), -(L1 + L2 * Math.cos(kn)))); out.kn[i] = kn;
+      const aa = L1 + L2 * Math.cos(kn), sd = Math.asin(clamp(x / aa, -1, 1));
+      out.th[i] = wrap(Math.atan2(z, -y) - Math.atan2(-L2 * Math.sin(kn), -aa * Math.cos(sd))); out.kn[i] = kn; out.sd = sd;
     };
+    // (the pelvis turns against the chest with every arm swing, the legs with it: the standing foot is solved where it stands in the
+    //  body's frame, turned into the pelvis's — without it the turn carried the planted foot 1-1.5 cm a frame)
+    const yaw = j.hips.rotation.y, cy = Math.cos(yaw), sy = Math.sin(yaw), hx = Math.abs(j.legL.hip.position.x);
     const cl = p, cr = (p + 0.5) % 1, standL = cl < d, standR = cr < d;
     const hipH = hipAt(u, standL ? cl : standR ? cr : null);
     // the stance's own poses at its contact, middle and push-off (the swing's ends pass through them), each with the pelvis it has then
@@ -1014,9 +1020,12 @@ export class Rig {
     for (let si = 0; si < 2; si++) {
       const c = si === 0 ? cl : cr, sd = si === 0 ? 'L' : 'R';
       let th, kn, toe;
-      if (c < d) { const q = ankle(c); solve(q[0], hipH - a0 - q[1], R.o, 0); th = R.o.th[0]; kn = R.o.kn[0]; toe = q[2]; }
-      else { th = keyP(R.ts, R.th, c); kn = Math.max(0, keyP(R.ts, R.kn, c)); toe = keyP(R.ts, R.toe, c); }
-      T['leg' + sd] = th; T['knee' + sd] = kn; T['foot' + sd] = -(th + kn) + toe;
+      let side = 0;
+      if (c < d) {
+        const q = ankle(c), bx = (si === 0 ? 1 : -1) * hx;
+        solve(bx * sy + q[0] * cy, hipH - a0 - q[1], R.o, 0, bx * cy - q[0] * sy - bx); th = R.o.th[0]; kn = R.o.kn[0]; toe = q[2]; side = R.o.sd;
+      } else { th = keyP(R.ts, R.th, c); kn = Math.max(0, keyP(R.ts, R.kn, c)); toe = keyP(R.ts, R.toe, c); }
+      T['leg' + sd] = th; T['knee' + sd] = kn; T['foot' + sd] = -(th + kn) + toe; T['side' + sd] = side;
       T['arm' + sd] = keyP(K.aT, K.arm, c); T['el' + sd] = keyP(K.aT, K.elbow, c); T['out' + sd] = K.out;
     }
     const torsoX = (K.lean + keyP(K.hT, K.leanStep, u)) * Math.min(1, speed / 4), torsoY = -K.twist * Math.cos((p - K.twistAt) * Math.PI * 2);
@@ -1709,9 +1718,10 @@ export class Rig {
     // strikes track their poses tightly (lag ≈ 18 ms) so the blade crosses the target in the active frames
     this.blendT = Math.max(0, (this.blendT || 0) - dt);
     const ko = a === 'ko';
-    // (RUN-186: the new run's legs and arms follow their keys closely — 1/30 s behind — so the solved stance stays on its spot and the
-    //  keyed silhouettes read crisply; its starts, stops and switches are still blended by Rig._xfade)
-    const R = ko ? 24 : STRIKE.has(a) ? 55 : FAST.has(a) || a === 'found' ? 30 : PUMP.has(a) ? 26 : a === 'jumpPrep' || (a === 'jump' && this.actionT < 0.15) || (this.landT > 0 && this.footPlant) ? 28 : this.blendT > 0 ? 8 : a === 'run' && this.run186 ? 30 : 16;
+    // (RUN-186: the new run's body follows its keys almost exactly (1/90 s behind): its stance lasts only 0.11 s, and the joints' usual
+    //  easing (1/16 s) never caught up with the solved leg inside it — the planted foot drifted 0.5 m/s and came down 0.06 s late.
+    //  Its starts, stops and gait switches are still blended by Rig._xfade, a landing by the landing's own rate)
+    const R = ko ? 24 : STRIKE.has(a) ? 55 : FAST.has(a) || a === 'found' ? 30 : PUMP.has(a) ? 26 : a === 'jumpPrep' || (a === 'jump' && this.actionT < 0.15) || (this.landT > 0 && this.footPlant) ? 28 : this.blendT > 0 ? 8 : a === 'run' && this.run186 ? 90 : 16;
     // (a throw or a charge on the upper-body layer: the arms and the chest follow its keys as closely as a planted throw,
     // so the hand is where the keys put it when the ball leaves; the legs keep the walk's own rate)
     const Ru = this.over ? Math.max(R, 55) : a === 'jumpPrep' || a === 'jump' ? Math.min(R, 18) : R;
@@ -1779,7 +1789,10 @@ export class Rig {
       set(j.skirt.F, Math.min(lL, lR, 0) * 1.0 + this.skirtLag * 0.25, 'x', sp2);
       // the back panel also makes room for a heel folded up behind (runs, jumps)
       const kL = j.legL.knee.rotation.x, kR = j.legR.knee.rotation.x;
-      set(j.skirt.B, Math.max(lL + Math.max(0, kL) * 0.6, lR + Math.max(0, kR) * 0.6, 0) * 1.0 + this.skirtLag, 'x', sp2);
+      // (RUN-186: the new run folds the knee to 100° at every pass: the full room flared the back panel out like a bustle twice a
+      //  stride; it makes room for less of the fold, the heel showing under the hem as it flicks up — RUN186.heelRoom)
+      const hk = a === 'run' && this.run186 ? RUN186.heelRoom : 0.6;
+      set(j.skirt.B, Math.max(lL + Math.max(0, kL) * hk, lR + Math.max(0, kR) * hk, 0) * 1.0 + this.skirtLag, 'x', sp2);
       set(j.skirt.L, lL * 0.55 + this.skirtLag * 0.5, 'x', sp2);
       set(j.skirt.R, lR * 0.55 + this.skirtLag * 0.5, 'x', sp2);
       set(j.skirt.L, -this.roll * 0.5 + 0.02, 'z', 6);
@@ -2197,24 +2210,25 @@ export const RUN186 = {
   roll: [0.55, 0.5],            // the roll onto the toes starts at 55 % of the stance and reaches 0.5 rad at the push-off
   // the pelvis over one step (a fraction of the half cycle from a contact; m at a pelvis of 0.95, the hip joint's height against
   // standing): lands, sinks into the knee (the squash), springs up through the push-off and rises into the flight
-  hT: [0, 0.2, 0.4, 0.7], hips: [-0.08, -0.115, -0.07, -0.015],
+  hT: [0, 0.2, 0.4, 0.7], hips: [-0.08, -0.125, -0.055, 0.035],
   // the swing, after the push-off (at `duty`): the heel flicks up behind, the foot tucks under the seat as it passes, the knee
   // drives up high in front, the shin reaches out and paws back into the next contact
   swT: [0.3, 0.42, 0.55, 0.68, 0.8, 0.9],
-  swThigh: [18 * D, -10 * D, -45 * D, -68 * D, -60 * D, -48 * D],
-  swKnee: [95 * D, 118 * D, 110 * D, 90 * D, 55 * D, 32 * D],
+  swThigh: [12 * D, -18 * D, -48 * D, -66 * D, -60 * D, -48 * D],
+  swKnee: [85 * D, 100 * D, 100 * D, 88 * D, 55 * D, 32 * D],
   swToe: [0.75, 0.55, 0.35, 0.2, 0.05, -0.05],   // the foot against a level sole (rad, + = toes down)
   // an arm over a whole cycle from its own side's contact (relative to the chest): forward and up as its leg pushes off, back as its
   // knee drives (the other arm opposite), the elbow folded tight in front and opening a little behind
   aT: [0, 0.12, 0.25, 0.4, 0.55, 0.7, 0.85],
-  arm: [-20 * D, -45 * D, -50 * D, -20 * D, 25 * D, 50 * D, 30 * D],
+  arm: [-25 * D, -55 * D, -62 * D, -30 * D, 25 * D, 58 * D, 35 * D],
   elbow: [-95 * D, -108 * D, -112 * D, -100 * D, -82 * D, -75 * D, -85 * D],
   out: 0.07,                    // the elbows a little out from the sides
-  lean: 0.42,                   // ≈ 24° into the run (at full speed)
+  lean: 0.52,                   // ≈ 30° into the run (at full speed)
   leanStep: [-0.03, 0.0, 0.04, 0.01],   // over a step (hT's times): a little upright as he lands, more lean off the push
   nod: [0.05, 0.07, 0.0, -0.03],        // the head over a step: dips with the landing, lifts in the flight
   twist: 14 * D,                // the chest turns with the forward arm (peak at the arm's forward peak), the head and pelvis against it
   twistAt: 0.22,
+  heelRoom: 0.3,                // the tunic's back panel makes room for this share of the folded knee (the walk's and the old run's: 0.6)
 };
 // (DISCREET-WALK) LBA2's discreet walk (ANIM 94, measured on the hero's robe body 1; docs/LBA2_MEASUREMENTS.md): a slow high
 // tiptoe, 2.6 s for two steps. Each step: the knee comes up high (thigh ~83° forward, knee ~100°) with the chest hunched over the
