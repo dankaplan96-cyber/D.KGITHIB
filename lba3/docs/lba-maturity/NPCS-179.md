@@ -182,6 +182,13 @@ Citadel's street roster goes from 12 generic residents to 9 generic plus 2 named
   - Every new person appears in each place and chapter listed above, with no page error.
   - Zed's and Felix's stops are walkable and off the story's doors and places.
   - The dress numbers of all 199 base cast entries are unchanged, once Sana's and Old Dorje's were pinned.
+  - Both side stories were played by talk through the story's own talk path, with the lines checked:
+    - Miss Bloop asks, then Tibbo gives the bulb (an item).
+    - Miss Bloop takes it: 15 kashes and a journal entry.
+    - Amos gives the note (an item), the pharmacist reads it, and Amos's after-line follows.
+  - Gleb said his introduction, then "My notes say you're after this:" with the chapter's own objective line.
+  - The new flags were in the save that followed.
+  - This was staged: the chapter was set by flags, not reached by play.
 
 **Edited, not run** (they named the retired residents; the coordinator's full round runs them):
 - `tests/overhead-remarks.mjs`: Pico for Oda.
