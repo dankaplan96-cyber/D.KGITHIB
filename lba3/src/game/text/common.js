@@ -114,7 +114,7 @@ Object.assign(STR.en, {
   it_lidkey: 'Lid Key', itd_lidkey: 'From the water office. Opens the well in the square.',
   it_stamp: 'Unloading Permit', itd_stamp: 'Signed by Doran, for Xil.',
   it_rope: 'Rope Ladder', itd_rope: 'A gift from Xil. Long enough to reach the bottom of the well.',
-  it_pipemap: 'Pipeline Map', itd_pipemap: "FunFrock's old pipeline, with its three bypass valves.",
+  it_pipemap: 'Pipeline Map', itd_pipemap: "FunFrock's old pipeline, with its three valves.",
   it_leaflet: 'Evacuation Leaflet', itd_leaflet: '"Evacuation drill. Authorised zones: A only." Arthur found it in the mailbox.',
   it_evacplan: 'Evacuation Plan', itd_evacplan: "Vesk's plan. It covers only 30% of the people.",
   pr_j_well: 'The well in the square has run dry.', pr_j_key: 'Mira gave me the key to the well lid.', pr_j_rope: 'Xil gave me a rope ladder.',
@@ -122,7 +122,7 @@ Object.assign(STR.en, {
   // P83 / S-2: "What we know", one line at the top of each chapter's journal page: the mechanism that chapter showed,
   // once it has shown it (story/index.js KNOW). No spoilers past the chapter.
   know_well: 'What we know: something deep under Citadel is warming the water, and humming crystals grow where it is warm. Sendell says someone has reached "her".',
-  know_project: 'What we know: the Project\'s bore took our water to get at the planet\'s heat, and the bypass valves gave it back hot. Its sensors show a "shell" under the bore, and its ships carry three people in ten.',
+  know_project: 'What we know: the Project\'s bore took our water to get at the planet\'s heat, and FunFrock\'s old valves gave it back hot. Vesk\'s instruments grumble about a "shell" under the bore, and his ships carry three people in ten.',
   know_zeelich: "What we know: Vesk's bore is drilling into a shell under Twinsun; backed out halfway it cracks it, run backwards it patches it. He steers it from his platform on Zeelich, behind a shield the three mills feed, and Baldino's override key opens it once they are braked.",
   know_zeelich_done: "What we know: Vesk's bore is drilling into a shell under Twinsun; backed out halfway it cracks it, run backwards it patches it. The shaft at our station is sealed from below, and only a code sent by every Project station at once opens it.",
   know_dig: 'What we know: the shell breathes out its heat through five vents. The Project is closing them by drawing all the heat to Citadel; open them, and the shell can breathe.',
