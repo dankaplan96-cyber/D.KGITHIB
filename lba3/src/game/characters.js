@@ -9,7 +9,7 @@
 // separate fingers and shoes are finer rigid sculpts attached to bones.
 import * as THREE from 'three';
 import { buildSculpted, sculptRigid, makeSDF, assemble } from '../engine/sculpt.js';
-import { Rig } from '../engine/rig.js';
+import { Rig, surfAt } from '../engine/rig.js';
 
 const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 const lerp3 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
@@ -1372,15 +1372,53 @@ export function dressVariant(lookName, n) {
   return out;
 }
 
+// P151 (the user, 27.11: "a character's face sank into his head for a moment" — in a talk on the pier): the face's parts —
+// the eyes, the talking mouth, each a small rigid mesh on its bone — must move with the skin they sit on. On the Esmers'
+// capsule (Nara, the keepers, Xil, the clerks, Oku, the council's chair) the face lies below the head bone, on skin weighted
+// 93 % to the torso, while the eyes, the mouth, the nose and the ears go with the head: an expression's nod (FACE-2:
+// concerned, 0.2 rad) or a talk's took the whole face back into the capsule. Here, once per model, the skin round the face's
+// parts (within FACE_SKIN_R of an eye's or the mouth's pivot, fading out from half of it) is weighted to the parts' own bone:
+// the face and the skin under it move as one, the capsule bending below it. A model whose face skin is on that bone already
+// (every head but the Esmers') is not changed — Twinsen's and Zoé's included.
+// Only skin shared with the bones the head hangs from (the neck, the torso, the hips) is taken: a Grobo's trunk, an ear, a
+// ponytail keep their own swing.
+const FACE_SKIN_R = 0.13, FACE_SKIN_UP = ['neck', 'torso', 'hips', 'body'];
+function faceSkin(P) {
+  if (P._faceSkin !== undefined) return P._faceSkin;
+  const anchors = [...(P.eyes || []), ...(P.mouths || [])].map((e) => ({ p: e.pivot, b: P.bones.indexOf(e.bone) })).filter((a) => a.b >= 0);
+  const up = new Set(FACE_SKIN_UP.map((n) => P.bones.indexOf(n)).filter((i) => i >= 0));
+  let si = null, sw = null, n = 0;
+  if (anchors.length) for (let v = 0, nv = P.pos.length / 3; v < nv; v++) {
+    let k = 0, b = -1;
+    for (const a of anchors) {
+      const d = Math.hypot(P.pos[v * 3] - a.p[0], P.pos[v * 3 + 1] - a.p[1], P.pos[v * 3 + 2] - a.p[2]);
+      const kk = d >= FACE_SKIN_R ? 0 : d <= FACE_SKIN_R * 0.5 ? 1 : (FACE_SKIN_R - d) / (FACE_SKIN_R * 0.5);
+      if (kk > k) { k = kk; b = a.b; }
+    }
+    if (k <= 0) continue;
+    let wb = 0, other = false;
+    for (let q = 0; q < 4; q++) { const bi = (si || P.si)[v * 4 + q], w = (sw || P.sw)[v * 4 + q]; if (bi === b) wb += w; else if (w > 0 && !up.has(bi)) other = true; }
+    if (wb > 0.999 || other) continue;
+    if (!si) { si = P.si.slice(); sw = P.sw.slice(); }
+    const W = new Map();
+    for (let q = 0; q < 4; q++) { const w = sw[v * 4 + q]; if (w > 0) W.set(si[v * 4 + q], (W.get(si[v * 4 + q]) || 0) + w * (1 - k)); }
+    W.set(b, (W.get(b) || 0) + k);
+    const top = [...W].sort((x, y) => y[1] - x[1]).slice(0, 4), tot = top.reduce((t, [, w]) => t + w, 0);
+    for (let q = 0; q < 4; q++) { si[v * 4 + q] = top[q] ? top[q][0] : 0; sw[v * 4 + q] = top[q] ? top[q][1] / tot : 0; }
+    n++;
+  }
+  return (P._faceSkin = si ? { si, sw, n } : null);
+}
 function polyGeometry(def, P, rec = null) {
   const names = Object.keys(def.bones);
   const map = P.bones.map((b) => names.indexOf(b));
+  const FS = faceSkin(P);
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(P.pos, 3));
   geo.setAttribute('normal', new THREE.Float32BufferAttribute(P.nrm, 3));
   geo.setAttribute('color', new THREE.BufferAttribute(polyColors(P.col, rec), 3));
-  geo.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(P.si.map((i) => Math.max(0, map[i])), 4));
-  geo.setAttribute('skinWeight', new THREE.Float32BufferAttribute(P.sw, 4));
+  geo.setAttribute('skinIndex', new THREE.Uint16BufferAttribute((FS?.si || P.si).map((i) => Math.max(0, map[i])), 4));
+  geo.setAttribute('skinWeight', new THREE.Float32BufferAttribute(FS?.sw || P.sw, 4));
   geo.computeBoundingSphere();
   return geo;
 }
@@ -1585,7 +1623,7 @@ function polyCharacter(L, def, P) {
   const rig = finishRig(L, def, root, mesh, bones, eyes);
   // FACES-HANDS: the talking mouth, drawn open and scaled down to a thin closed line (rest); the rig opens it with the voice
   // (rig.speakMouth). One more small mesh on the head with the eyes' shared material: no new program.
-  const m = P.mouths?.[0];
+  const m = trunkMouth(P, def) || P.mouths?.[0];
   if (m) {
     const g = new THREE.Group();
     const mb = def.bones[m.bone]?.pos || hp;   // (CAST-POLISH: the mouth's own bone: a Sphero's face is on its torso)
@@ -1598,10 +1636,86 @@ function polyCharacter(L, def, P) {
     g.scale.y = m.rest;
     const mx = m.pos.filter((_, i) => i % 3 === 0);
     g.userData = { rest: m.rest, drop: m.drop, tilt: m.tilt || 0, y0: g.position.y, base: Float32Array.from(m.pos), hw: (Math.max(...mx) - Math.min(...mx)) / 2 || 0.04 };   // (FACE-1: base, hw: the smile's bend)
+    // (P151: the face's surface under the mouth, for rig.js _mouthShape to keep it on the face as it opens, widens, purses
+    //  and smiles; and the mouth set on the face at rest — mouthSurf)
+    const S = mouthSurf(P, m);
+    if (S) { g.userData.surf = S.grid; if (S.seat && !SEAT_KEEP.has(L.poly) && m.bone === 'head') g.position.z -= S.seat; }   // (a Sphero's mouth, on its round body, is not set back)
     bones[m.bone].add(g);
     rig.mouth = g;
   }
   return rig;
+}
+// P175 d (a pilot tester, 28.11: the sailor Grobo talked with his mouth ABOVE his trunk): the cast's Grobos (Bram, Hesk,
+// Doran, the guards, the council's Grobo, the traders, the farmers, Yorna, Pim) had their talking mouth laid at the height
+// of the trunk's root or over it (y 1.43 against the root's 1.33); LBA's Grobo talks under the trunk, as Baldino does. A
+// model with a trunk whose mouth is not under it has the mouth set just under the trunk's root (TRUNK_MOUTH m below it), on
+// the face there (the head's own skin read straight on from the front; the trunk's, the body's and a collar's left out). Once per model (P._trunkMouth).
+const TRUNK_MOUTH = 0.05;
+function trunkMouth(P, def) {
+  if (P._trunkMouth !== undefined) return P._trunkMouth;
+  const m = P.mouths?.[0], root = def.bones.trunk0?.pos;
+  P._trunkMouth = null;
+  if (!m || !root || m.bone !== 'head' || m.pivot[1] < root[1] - 0.04) return null;
+  const tb = new Set(P.bones.map((b, i) => (/^trunk/.test(b) ? i : -1)).filter((i) => i >= 0)), A = P.pos;
+  const hi = P.bones.indexOf('head');
+  // (the face: the head's own skin, not the trunk's, the body's or a collar's)
+  const faceV = (v) => { let w = 0, wt = 0; for (let k = 0; k < 4; k++) { if (P.si[v * 4 + k] === hi) w += P.sw[v * 4 + k]; if (tb.has(P.si[v * 4 + k])) wt += P.sw[v * 4 + k]; } return w > 0.6 && wt < 0.3; };
+  const x = m.pivot[0], y = root[1] - TRUNK_MOUTH;
+  let z = -Infinity;
+  for (let i = 0; i < A.length; i += 9) {
+    const v0 = i / 3; if (!faceV(v0) || !faceV(v0 + 1) || !faceV(v0 + 2)) continue;
+    const ax = A[i], ay = A[i + 1], bx = A[i + 3], by = A[i + 4], cx = A[i + 6], cy = A[i + 7];
+    const den = (by - cy) * (ax - cx) + (cx - bx) * (ay - cy); if (Math.abs(den) < 1e-12) continue;
+    const l1 = ((by - cy) * (x - cx) + (cx - bx) * (y - cy)) / den, l2 = ((cy - ay) * (x - cx) + (ax - cx) * (y - cy)) / den, l3 = 1 - l1 - l2;
+    if (l1 < -1e-6 || l2 < -1e-6 || l3 < -1e-6) continue;
+    const zz = l1 * A[i + 2] + l2 * A[i + 5] + l3 * A[i + 8]; if (zz > z && zz < root[2] + 0.05) z = zz;
+  }
+  if (!Number.isFinite(z)) return null;
+  // (the lens as it was, about its pivot; the pivot on the face there, 4 mm proud as cast_poly.py lays a lens; mouthSurf
+  //  seats it after)
+  return (P._trunkMouth = { ...m, pivot: [x, y, z + 0.004] });
+}
+// P151: the face's surface under a talking mouth, from the model's own triangles in its rest pose (the mouth's bone has no
+// turn there): a grid round the mouth's pivot of the skin's depth along the face (z, relative to the pivot): the front-most
+// skin no more than 1.5 cm in front of the pivot (a Grobo's trunk, a visor, further out, is not the face). rig.js
+// _mouthShape reads it to keep each of the mouth's points as far off the face as it is at rest while the mouth opens,
+// widens, purses and smiles: a pursed, frowning mouth sank its corners into the chin (Gilbert 44 %, Zoé 31 % of it), a wide
+// smile lifted them off a round face. And `seat`: how far the closed mouth stands off the face more than SEAT_GAP — laid on
+// the face's ideal curve in Blender, it stood up to 9 mm off the faceted face (from the side a plate in front of it: Vesk,
+// the moles, the Quetch traders); the mouth is set back by that. Twinsen's and Zoé's, the user's approved faces, are kept
+// as they are (SEAT_KEEP). Once per model (P._mouthSurf).
+const SEAT_GAP = 0.0015, SEAT_KEEP = new Set(['twinsen', 'zoe']);
+function mouthSurf(P, m) {
+  if (P._mouthSurf !== undefined) return P._mouthSurf;
+  const piv = m.pivot, mp = m.pos;
+  let hw = 0, hh = 0; for (let i = 0; i < mp.length; i += 3) { hw = Math.max(hw, Math.abs(mp[i])); hh = Math.max(hh, Math.abs(mp[i + 1])); }
+  const nx = 13, ny = 11, x0 = -1.6 * hw, y0 = -1.6 * hh + Math.min(0, m.drop || 0), dx = (3.2 * hw) / (nx - 1), dy = (3.2 * hh - Math.min(0, m.drop || 0)) / (ny - 1);
+  // the skin's triangles over the grid's box
+  const T = [], X0 = piv[0] + x0, X1 = piv[0] - x0, Y0 = piv[1] + y0, Y1 = piv[1] + y0 + dy * (ny - 1), A = P.pos;
+  for (let i = 0; i < A.length; i += 9) {
+    if (Math.max(A[i], A[i + 3], A[i + 6]) < X0 || Math.min(A[i], A[i + 3], A[i + 6]) > X1 || Math.max(A[i + 1], A[i + 4], A[i + 7]) < Y0 || Math.min(A[i + 1], A[i + 4], A[i + 7]) > Y1) continue;
+    if (Math.max(A[i + 2], A[i + 5], A[i + 8]) < piv[2] - 0.08) continue;
+    T.push(i);
+  }
+  const zAt = (x, y) => {
+    let best = NaN;
+    for (const i of T) {
+      const ax = A[i], ay = A[i + 1], bx = A[i + 3], by = A[i + 4], cx = A[i + 6], cy = A[i + 7];
+      const den = (by - cy) * (ax - cx) + (cx - bx) * (ay - cy); if (Math.abs(den) < 1e-12) continue;
+      const l1 = ((by - cy) * (x - cx) + (cx - bx) * (y - cy)) / den, l2 = ((cy - ay) * (x - cx) + (ax - cx) * (y - cy)) / den, l3 = 1 - l1 - l2;
+      if (l1 < -1e-6 || l2 < -1e-6 || l3 < -1e-6) continue;
+      const z = l1 * A[i + 2] + l2 * A[i + 5] + l3 * A[i + 8] - piv[2];
+      if (z <= 0.015 && !(z <= best)) best = z;
+    }
+    return best;
+  };
+  const z = new Float32Array(nx * ny);
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) z[j * nx + i] = zAt(piv[0] + x0 + i * dx, piv[1] + y0 + j * dy);
+  const grid = { x0, y0, dx, dy, nx, ny, z };
+  // the closed mouth's gap to the face: its nearest point (each point at its rest place: y × rest)
+  let gap = Infinity;
+  for (let i = 0; i < mp.length; i += 3) { const s = surfAt(grid, mp[i], mp[i + 1] * m.rest); if (s === s) gap = Math.min(gap, mp[i + 2] - s); }
+  return (P._mouthSurf = { grid, gap, seat: gap < 0.05 && gap > SEAT_GAP + 0.001 ? gap - SEAT_GAP : 0 });
 }
 // The player's character stays readable behind trees, walls and hills: where something hides the body, a faint
 // flat silhouette shows through. The body writes 1 into the stencil where it is visible; the silhouette is drawn
