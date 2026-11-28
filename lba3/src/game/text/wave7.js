@@ -16,8 +16,8 @@ Object.assign(STR.en, {
   // the lift's crates
   w7m_crA_0: 'The lift\'s hook is down on a crate aboard the barge, stencilled STATION. Under the paint, an older word in chalk.',
   w7m_crA_1: 'The crate under the hook: STATION, stencilled fresh. Under the paint, chalk: SHELTER, with a loop on the S. Pippa\'s hand.',
-  w7m_crA_2: 'Somebody painted the project\'s word over hers. This one is the shelter\'s.',
-  w7m_crB: 'The other crate aboard: STATION too, and nothing under the paint. The project\'s own.',
+  w7m_crA_2: 'Somebody painted the Project\'s word over hers. This one is the shelter\'s.',
+  w7m_crB: 'The other crate aboard: STATION too, and nothing under the paint. The Project\'s own.',
   w7m_crA_pier: "Pippa's crate, on the pier now. SHELTER under the stencil.",
   // the lift's control
   w7m_tag: 'A clamp on the lift\'s lever, and a tag: HELD. UNCLAIMED GOODS. KEY AT THE BAGGAGE CLAIM.',
@@ -68,7 +68,7 @@ Object.assign(STR.en, {
   // the ending's free play (the town is home; the crate is still on the lift): her stock, back to her stall
   w7m_pi_hook1h: "My second cart never came. Blankets and water casks, from when we all went up to the shelters. That's my stock, and my stall's half bare.",
   w7m_tim_hookh: "Pippa's still cross about her second cart. Blankets and water casks. It never came.",
-  w7m_crA_2h: "Somebody painted the project's word over hers. This one is Pippa's.",
+  w7m_crA_2h: "Somebody painted the Project's word over hers. This one is Pippa's.",
   w7m_tw_oskh: "Pippa's goods, stencilled STATION over her chalk. The lift's key is here?",
   w7m_pi_done1h: "On the pier? And the blankets in the back store? Tim! Lulu! Take the cart. The pier, the baggage claim, then back here.",
   w7m_pi_afterh: "My stock's back. Blankets, in this heat. The casks will sell, though.",
@@ -78,8 +78,8 @@ Object.assign(STR.en, {
   // ================================================================ H-18 · Dallan's Debt
   w7d_lu_0: 'The vent blew, and the shade went with it. Three years of sun on this loom.',
   w7d_m_ask: 'Lumi', w7d_m_pay: '"Dallan should pay for this."', w7d_m_need: '"What do you need?"', w7d_m_leave: '(Leave)',
-  w7d_lu_pay: "Pay? With an apology? I've had the project's apology. It was a form.",
-  w7d_lu_need: 'Canvas, the heavy kind. Two poles. And someone to put the top ring back on that hook. The project\'s store has the canvas. It isn\'t mine to take.',
+  w7d_lu_pay: "Pay? With an apology? I've had the Project's apology. It was a form.",
+  w7d_lu_need: 'Canvas, the heavy kind. Two poles. And someone to put the top ring back on that hook. The Project\'s store has the canvas. It isn\'t mine to take.',
   w7d_lu_wait: 'Canvas, two poles, and the top ring on the hook.',
   w7d_lu_rigged: 'He tied the low corners himself. The top ring wants a long arm. Or that ball of yours.',
   w7d_tw_tell: "Lumi's shade tore when the vent blew. She needs canvas from the post's store.",

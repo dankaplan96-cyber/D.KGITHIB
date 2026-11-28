@@ -39,9 +39,9 @@ Object.assign(STR.en, {
   ob_keeper_read: 'Read the ring under it. Where does it point?',
   ob_read_1: '(The ring under the tube: PEAK, MONASTERY, LHAR, GLACIER... The pointer stands on DESERT ISLE, and past it, CITADEL.)',
   ob_keeper_down: 'Down? In forty years it has never pointed below the snow.',
-  ob_read_2: 'Down and south. Under the project\'s station, under the dig. It runs under all of them, toward home.',
+  ob_read_2: 'Down and south. Under the Project\'s station, under the dig. It runs under all of them, toward home.',
   ob_keeper_r: 'Then whatever knocks, knocks from there. Now set it to three, the glacier. The big mirror will do the rest.',
   ob_obj_set: 'Set the telescope to its fourth setting',
   ob_obj_read: 'Read where the telescope points',
-  ob_j_dir: 'Sefa\'s telescope follows the snow fields when they shake. On its fourth setting it jerked in threes and pointed down: under the project\'s station and the dig, toward Citadel.',
+  ob_j_dir: 'Sefa\'s telescope follows the snow fields when they shake. On its fourth setting it jerked in threes and pointed down: under the Project\'s station and the dig, toward Citadel.',
 });

@@ -6,14 +6,14 @@ Unofficial, non-commercial fan sequel to Little Big Adventure 1 & 2, playable in
 ## Story (fixed by the author)
 
 12 years after LBA2. Twinsen lives with Zoe and their son Arthur on Citadel Island.
-A joint Twinsun–Zeelich energy project, led by **Vesk** (Zeelich engineer, charming at first; the
-main villain: he wants the waking entity's power for the project — the user's decision, 0.15.0), is drilling into the shell around the entity that **Sendell** guards. Zoe discovers that
+The Sunbridge Project (renamed 28.11; "the Project" in talk), a joint Twinsun–Zeelich energy venture led by **Vesk** (Zeelich engineer, charming at first; the
+main villain: he wants the waking entity's power for the Project — the user's decision, 0.15.0), is drilling into the shell around the entity that **Sendell** guards. Zoe discovers that
 Vesk's evacuation plan only covers part of the population. The solution is not a fight to the death but
-repurposing the project's own facilities to protect the entity, together with **Baldino** and allies from
+repurposing the Project's own facilities to protect the entity, together with **Baldino** and allies from
 both worlds.
 
 Rules: Twinsen is the hero · Zoe is active and has short playable parts · Arthur is curious, not a
-"chosen one" · Funfrock stays dead (his legacy is in the world: the old fortress the project took over) ·
+"chosen one" · Funfrock stays dead (his legacy is in the world: the old fortress the Project took over) ·
 Sendell is not a secret villain · earlier achievements are not undone · solutions are built from clues and
 systems the player already knows · two suns, no Earth day/night cycle.
 
@@ -22,7 +22,7 @@ systems the player already knows · two suns, no Earth day/night cycle.
 | # | Title | Region | Goal | World change |
 |---|---|---|---|---|
 | P | The Well | Citadel: house, town, harbour, well cave | Find why the well stopped; three crystals; Sendell: "Someone has reached her." | Well opened, crystal wall broken |
-| 1 | The Joint Project | Citadel: town, harbour, Funfrock's old fortress = project station, Water Office, station control room | Vesk arrives; restore the town's water through three bypass valves; **Zoe** sneaks into the project office and finds the selective evacuation list; Vesk leaves for Zeelich and seals the station; Arthur's radio picks up Baldino | Station open, well steams, NPCs talk about evacuation, the project's ship to Zeelich (by spaceship only: two planets) |
+| 1 | The Sunbridge Project | Citadel: town, harbour, Funfrock's old fortress = Project station, Water Office, station control room | Vesk arrives; restore the town's water through three bypass valves; **Zoe** sneaks into the Project office and finds the selective evacuation list; Vesk leaves for Zeelich and seals the station; Arthur's radio picks up Baldino | Station open, well steams, NPCs talk about evacuation, the Project's ship to Zeelich (by spaceship only: two planets) |
 | 2 | Zeelich | Zeelich terminal island above the clouds: Esmer street, Baldino's workshop, wind-mills, drill platform | Baldino explains the shell; build the override key (two parts); disable the platform shield; confront Vesk; **Zoe** (on Citadel) broadcasts the warning from the lighthouse | Platform open, Vesk descends, the drill shaft opens |
 | 3 | The Shell | Under the planet: shaft, crystal galleries, Sendell's chamber, conversion pylons, the core | Sendell explains the entity is waking too early; Baldino's grid conversion: switch three pylons; boss: Vesk's Bore Guardian, then Vesk's overload (break his coil); Twinsen makes the final switch, Vesk is handed to the council | Shell reinforced, drill turned into a shield generator |
 | E | Home | Citadel | Aftermath at home; credits; free roam | — |

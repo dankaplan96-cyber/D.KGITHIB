@@ -13,14 +13,14 @@ Object.assign(STR.en, {
   zl_hatch_cold: 'The oven inside is cold. So is the counter.',
   zl_hatch_hint: '(The heat box on the east wall shows a red lamp.)',
   zl_roll: 'A warm roll, straight out of the guards\' window.',
-  zl_box_red: 'The project\'s heat box. Red lamp. A plate: SAFETY CUT-OUT. RESETS WHEN THE FLUE DRAWS.',
+  zl_box_red: 'The Project\'s heat box. Red lamp. A plate: SAFETY CUT-OUT. RESETS WHEN THE FLUE DRAWS.',
   zl_box_green: 'Green lamp. The feed pipe ticks as it warms.',
   zl_flue_hot: 'Hot air shimmers out of the flue.',
   zl_tag_pelleck: 'A tag on the dark post: CONNECTION NEXT QUARTER. Mr Pelleck\'s house.',
   zl_tag_sw: 'Another dark post, the same tag. The lit ones are by the council house, the depot and the bakery.',
   zl_tag_burrow: 'CONNECTION NEXT QUARTER, over the Wannies\' burrow. Warm air comes out of their vent anyway.',
   zl_burrow: 'Warm air breathes out of the Wannies\' vent. It smells of earth and root tea.',
-  zl_flowers: 'Nara\'s cloud flowers, crated for Citadel. A project tag on each: HELD. Nothing flies but the project.',
+  zl_flowers: 'Nara\'s cloud flowers, crated for Citadel. A Project tag on each: HELD. Nothing flies but the Project.',
 
   // ---- the roof
   zl_shoved: 'Off the flue it goes. It can sit on the stage like the others.',
@@ -30,7 +30,7 @@ Object.assign(STR.en, {
 
   // ---- Mother Snuff
   zl_snuff_1: 'Oven\'s cold. Again. And the street is waiting for its bread.',
-  zl_snuff_i_pre: 'I sold my charcoal cart when the project\'s heat came. Bread\'s a third cheaper now. When the oven works.',
+  zl_snuff_i_pre: 'I sold my charcoal cart when the Project\'s heat came. Bread\'s a third cheaper now. When the oven works.',
   zl_snuff_i_post: 'Shield or no shield, the heat still comes up the pipe. Whatever they\'re doing down there hasn\'t stopped.',
   zl_snuff_i_mid: 'The shuttles fly again, so Bzizz flies twice as much. And lands on my roof twice as much.',
   zl_snuff_i_council: 'The whole street\'s arguing about the bore. If it stops, I want my charcoal cart back.',
@@ -44,7 +44,7 @@ Object.assign(STR.en, {
   zl_snuff_paynoask: 'Was that you on my roof? The oven\'s warm! Here, five kashes.',
   zl_snuff_paynoask_b: 'Was that your ball? Nectar on my grass, and the oven\'s warm! Here, five kashes.',
   zl_snuff_after_pre: [
-    'Tavo carries the rolls to the depot. The crews pay on time. Say what you like about the project.',
+    'Tavo carries the rolls to the depot. The crews pay on time. Say what you like about the Project.',
     'This house was built for watching people. Now it feeds them.',
   ],
   zl_snuff_after_mid: [
@@ -74,7 +74,7 @@ Object.assign(STR.en, {
   zl_bz_shoved: 'You moved my crate off Snuff\'s flue? That was a flue? Bzz. It\'s the right height for a table.',
   zl_bz_broken: 'Forty crates to fly. Thirty-nine to deliver. The depot can sign for a puddle.',
   zl_bz_after_pre: [
-    'The project\'s heat makes the flowers bloom twice. Twice the nectar, twice the flights.',
+    'The Project\'s heat makes the flowers bloom twice. Twice the nectar, twice the flights.',
     'I land on the stage now. Not on the flue. Snuff chalked a line.',
   ],
   zl_bz_after_mid: [
@@ -92,9 +92,9 @@ Object.assign(STR.en, {
 
   // ---- Mr Pelleck (his dome, re-tiled)
   zl_pel_pre: [
-    'I keep the depot\'s books now. The project pays on time. Hence: tiles.',
+    'I keep the depot\'s books now. The Project pays on time. Hence: tiles.',
     'They don\'t make the old violet any more. Blue it is.',
-    'Connection next quarter. I filed Form 7-B twice. One copy for the project, one for my peace of mind.',
+    'Connection next quarter. I filed Form 7-B twice. One copy for the Project, one for my peace of mind.',
   ],
   zl_pel_mid: [
     'The tilers come when a shuttle brings the tiles. Half a dome is still a dome.',
@@ -115,7 +115,7 @@ Object.assign(STR.en, {
     'Up top they wait for heat. Down below we open the vents. Somebody\'s got it wrong.',
   ],
   zl_grumm_mid: [
-    'The vent breathes warmer every week. I told the project. They sent a form.',
+    'The vent breathes warmer every week. I told the Project. They sent a form.',
     'Up top they wait for heat. Down below we open the vents.',
   ],
   zl_grumm_council: [
@@ -136,16 +136,16 @@ Object.assign(STR.en, {
   // ---- Nara and Oku, when no chapter needs them
   zl_nara: [
     'The ships fly again. My flowers went out on the first one. Xil sells them on at Citadel\'s harbour.',
-    'The project brought people up from Twinsun. People buy flowers. I\'m not complaining.',
+    'The Project brought people up from Twinsun. People buy flowers. I\'m not complaining.',
   ],
   zl_oku: [
-    'The project put new sails on my mills. Paid for them, too. Then you braked them.',
-    'Snuff bakes with the project\'s heat. Her grandmother baked with charcoal and complained less.',
+    'The Project put new sails on my mills. Paid for them, too. Then you braked them.',
+    'Snuff bakes with the Project\'s heat. Her grandmother baked with charcoal and complained less.',
   ],
   // (MILLS: the brakes came off in chapter 3, the day they went on)
   zl_oku_back: [
-    'The project put new sails on my mills. You braked them, and let them go the same day. Most people only manage the first.',
-    'Snuff bakes with the project\'s heat. Her grandmother baked with charcoal and complained less.',
+    'The Project put new sails on my mills. You braked them, and let them go the same day. Most people only manage the first.',
+    'Snuff bakes with the Project\'s heat. Her grandmother baked with charcoal and complained less.',
   ],
 
   // ---- ZEELICH-DOORS: inside the street's houses (src/game/zhomes.js)
@@ -160,7 +160,7 @@ Object.assign(STR.en, {
   zh_oku_stove: 'A charcoal stove. No heat post lit at this end of the street.',
   zh_oku_quern: 'A hand quern. The flour from the mills is ground finer here, by hand.',
   zh_oku_sail: 'A mill sail on a mending frame. One new pink panel, stitched in.',
-  zh_bak_oven: 'The oven is cold. The copper feed from the project runs into its back.',
+  zh_bak_oven: 'The oven is cold. The copper feed from the Project runs into its back.',
   zh_bak_oven_hot: 'The oven glows. The copper feed ticks as it warms.',
   zh_bak_racks: 'Empty bread racks.',
   zh_bak_racks_full: 'Loaves on every board. It smells like morning.',
@@ -168,17 +168,17 @@ Object.assign(STR.en, {
   zh_closed_mill_old: 'The old mill\'s door is nailed shut. Its stair goes round the outside.',
   zh_closed_mill: 'Oku\'s padlock. Nobody goes in while the sails turn.',
   zh_closed_depot: 'PROJECT STORES. STAFF ONLY. The lock is new.',
-  zh_closed_hut: 'The project\'s control hut. Locked.',
+  zh_closed_hut: 'The Project\'s control hut. Locked.',
   zh_lissa_pre: [
     'Forty pots for Citadel, and nothing flying. I water them twice a day so they don\'t notice.',
-    'Aunt Nara says the project\'s ship takes project cargo first. Flowers aren\'t project cargo.',
+    'Aunt Nara says the Project\'s ship takes Project cargo first. Flowers aren\'t Project cargo.',
   ],
   zh_lissa_mid: [
     'They went out on the first ship. Now I\'m growing the next forty.',
     'Xil writes from Citadel: the flowers sell before he unpacks them.',
   ],
   zh_lissa_council: [
-    'Without the project\'s heat the frames go cold in winter. Aunt Nara says we\'ll manage.',
+    'Without the Project\'s heat the frames go cold in winter. Aunt Nara says we\'ll manage.',
     'Everyone\'s at the council house. I\'m watering.',
   ],
   zh_lissa_network: [
@@ -199,7 +199,7 @@ Object.assign(STR.en, {
   ],
   zh_wenna_mid: [
     'Charcoal costs more every month. Everyone with a lit post stopped buying it.',
-    'The project paid for new sails. I still mend the old ones. Waste not.',
+    'The Project paid for new sails. I still mend the old ones. Waste not.',
   ],
   zh_wenna_council: [
     'Oku wants the council to stop the bore. I want the heat post lit. We\'ll vote differently.',
@@ -237,7 +237,7 @@ Object.assign(STR.en, {
     'They say the west end gets its posts lit at last. I\'ll believe it when I fit them.',
   ],
   zr_rez_pre: [
-    'Grounded. The project says the sky is busy. It looks empty to me.',
+    'Grounded. The Project says the sky is busy. It looks empty to me.',
     'I fly Nara\'s flowers, Bzizz\'s nectar and the council\'s post. Today I fly this bench.',
   ],
   zr_rez_council: [
@@ -266,6 +266,6 @@ Object.assign(STR.en, {
   ],
 
   // ---- journal
-  zl_j_oven: 'Mother Snuff bakes in Zeelich\'s old watch house, on the project\'s heat. Her oven is cold: something sits on its flue.',
+  zl_j_oven: 'Mother Snuff bakes in Zeelich\'s old watch house, on the Project\'s heat. Her oven is cold: something sits on its flue.',
   zl_j_paid: 'Snuff paid me five kashes. The street has bread again.',
 });

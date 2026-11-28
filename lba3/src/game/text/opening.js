@@ -88,7 +88,7 @@ Object.assign(STR.en, {
   t2_ask_barrels: "That barrel jumped. Your joint from yesterday is behind it. Knock it aside with your ball.",
   t2_ask_dino: "Shh, the Dino-Fly's asleep. Creep up in Discreet and give him a pat without waking him.",
   t2_dino_woke: 'He heard you. Let him doze off again, then creep up in Discreet.',
-  t2_ask_pipe: "Go Athletic and jump the project's pipe. You used to clear fences twice that high.",
+  t2_ask_pipe: "Go Athletic and jump the Project's pipe. You used to clear fences twice that high.",
   t2_zoe_done: "Not bad for an old hero. And be back for dinner.",
   t2_zoe_close: "Close enough. And be back for dinner.",
   // TUT-MYSTERY: her one call as he leaves the yard with steps open (over her head, or at the screen's edge)

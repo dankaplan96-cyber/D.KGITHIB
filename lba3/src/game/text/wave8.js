@@ -105,7 +105,7 @@ Object.assign(STR.en, {
   w8o_pack: "The glacier: Yorna's brother's pack, for Yorna.",
   w8o_gaze: "West of Kesh: dig where the stone figures look.",
   w8o_heat: "Zeelich's west end: Old Grumm and Garn want to know where the heat goes.",
-  w8o_store: "Zeelich: the project's store in the depot yard is shut tight.",
+  w8o_store: "Zeelich: the Project's store in the depot yard is shut tight.",
   w8o_kite: "Lhar: Pim's kite is torn. Lumi could mend it.",
   w8o_ferry: 'The West Pier: Captain Ossel\'s ferry is still tied up.',
   w8o_tali: "Behind the School: Tali's ball game isn't won yet.",

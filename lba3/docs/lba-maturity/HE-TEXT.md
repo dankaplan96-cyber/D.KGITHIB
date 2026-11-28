@@ -59,7 +59,7 @@ itself, read against the English and its scene's comments). No line was heard or
 | Desert Island | האי המדברי | |
 | Kashes | קאשים (sing. קאש) | the brief suggested קשים; קאשים kept (the old Hebrew table's word, and קשים reads "hard") — one replace if the user prefers |
 | Kesh | קש | |
-| the Joint Project | המיזם המשותף / המיזם | |
+| the Sunbridge Project / the Project | פרויקט גשר השמש / הפרויקט | renamed 28.11 (P181, DIALOGUE-181); was the Joint Project, המיזם המשותף / המיזם. The full name is a construct: no ה, and a prefix joins it directly (לפרויקט גשר השמש, מפרויקט גשר השמש) |
 | the bore / the drill | הקידוח / המקדחה | |
 | the shell | הקליפה | |
 | heat post | עמוד חום | |

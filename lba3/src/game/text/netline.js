@@ -8,7 +8,7 @@ Object.assign(STR.en, {
   n_zl_irsaradio: 'Irsa (radio)',
 
   // ---- the workshop: Baldino wants his isolator back
-  nw_bal_iso: "One more thing. The code line at the station is old project cable, and its joint is cracked. Only my isolator holds a cracked joint, so I want it back off Kell's feed box. Irsa will hold the lane by hand. Pick it up on your way to the port.",
+  nw_bal_iso: "One more thing. The code line at the station is old Project cable, and its joint is cracked. Only my isolator holds a cracked joint, so I want it back off Kell's feed box. Irsa will hold the lane by hand. Pick it up on your way to the port.",
 
   // ---- Mill Lane: Irsa takes the bypass
   nw_irsa_1: "Baldino wants his clip back? Then I hold the lane. I've run the mills' line onto Kell's feed switch, the bypass the chief kept promising. It jumps when the ground knocks, so a hand stays on it.",
@@ -45,7 +45,7 @@ Object.assign(STR.en, {
   nw_zoe_after: "The needle hasn't moved, and neither have I.",
 
   // ---- Desert Island: Ilka at the relief wheel, Dallan at the relay
-  nw_ilka_2: "Set it on the frame, then open the relief wheel a quarter turn: that's its steam. And keep your ball handy. The project's drones don't like anything they didn't build.",
+  nw_ilka_2: "Set it on the frame, then open the relief wheel a quarter turn: that's its steam. And keep your ball handy. The Project's drones don't like anything they didn't build.",
   nw_relay_bore: "The relay clicks onto the frame. A quarter turn of the relief wheel, and steam rattles up its little pipe. The lamp lights. The wheel kicks in his hands.",
   nw_ilka_hold: "Go! I've got the wheel.",
   nw_ilka_after: "The wheel kicks four, and rests. I've stopped noticing.",
@@ -59,7 +59,7 @@ Object.assign(STR.en, {
   nw_yorna_after: "Pim's holding the light, and I'm holding Pim's light. Go on.",
 
   // ---- the station: the cracked joint, his own hand
-  nw_bal_joint: "The project's own code line into the shaft, and here's its joint: cracked through. It jumps with every knock. Clip my isolator on it in a rest, and it will hold while the code goes.",
+  nw_bal_joint: "The Project's own code line into the shaft, and here's its joint: cracked through. It jumps with every knock. Clip my isolator on it in a rest, and it will hold while the code goes.",
   nw_bal_joint_b: "Irsa sent my isolator over on my ship; she's holding Kell's lane by hand. Here's the code line's joint: cracked through. Clip it on in a rest, and it will hold while the code goes.",
   nw_tw_joint: "In the rest after four.",
   nw_kick: "(The fourth knock throws the clip off the joint. Four, not three.)",

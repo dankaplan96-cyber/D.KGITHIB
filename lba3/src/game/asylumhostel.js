@@ -46,7 +46,7 @@ const enamelTex = (line, { w = 1024, h = 128, bg = '#245e5c', fg = '#f2e6c8', px
   x.fillStyle = fg; x.font = `bold ${px}px Georgia, 'Times New Roman', serif`; x.textAlign = 'center'; x.textBaseline = 'middle';
   x.fillText(line, W / 2, H / 2 + 3, W - 60);
 });
-export const HOSTEL_SIGN = "JOINT PROJECT · WORKERS' HOSTEL";
+export const HOSTEL_SIGN = "SUNBRIDGE PROJECT · WORKERS' HOSTEL";   // (DIALOGUE-181: renamed 28.11; set at 50 px below to fit)
 export const COUNCIL_PLAQUE = ['SEALED BY ORDER OF THE', 'CITADEL ISLAND COUNCIL', "AFTER FUNFROCK'S FALL.", 'NEVER AGAIN.'];
 export const plaqueTex = (lines, { w = 512, h = 320 } = {}) => canvasTex(w, h, (x, W, H) => {
   const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#8a6a3a'); g.addColorStop(0.5, '#b8924e'); g.addColorStop(1, '#6e5230');
@@ -98,7 +98,7 @@ export function buildAsylumFront(scene, physics) {
   k.add(rbox(ow + 0.02, 0.12, D - 0.5, 0.02), trim, 0, 0.06, zc + 0.25);
   k.add(rbox(ow + 1.0, 0.13, 0.62, 0.02), trim, 0, 0.065, zf + 0.31);
   // the sign, the lanterns, the plants
-  k.add(plane(ow + 0.3, 0.34), MAT.map(enamelTex(HOSTEL_SIGN), 0.55), 0, oh + 0.55, zf + 0.012);
+  k.add(plane(ow + 0.3, 0.34), MAT.map(enamelTex(HOSTEL_SIGN, { px: 50 }), 0.55), 0, oh + 0.55, zf + 0.012);
   k.add(rbox(ow + 0.4, 0.42, 0.04, 0.01), br, 0, oh + 0.55, zf - 0.012);
   for (const s of [-1, 1]) {
     const lx = s * (ow / 2 + 0.72), ly = 2.55, lz = zf + 0.1;

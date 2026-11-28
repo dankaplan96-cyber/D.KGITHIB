@@ -22,7 +22,7 @@ Object.assign(STR.en, {
   lf_ossel_4: "The winch house is behind the gateway. Bridge down first. That's how she was built.",
   lf_ossel_wait: 'Bridge down first, then the catch. The winch house, behind the gateway.',
   lf_ossel_wait2: "The bridge is down. Now the catch, from its far side. You'll not get a hand round that drum.",
-  lf_ossel_grounded: "The project grounded everything that flies. A ferry floats. I checked the form.",
+  lf_ossel_grounded: "The Project grounded everything that flies. A ferry floats. I checked the form.",
   lf_ossel_free: "She's off the catch! Twelve years I've rung that bell for nobody.",
   lf_ossel_free2: 'You freed her. You ring her off. The handle by the cabin, all the way down.',
   lf_ossel_board: 'Come aboard. The handle by the cabin, all the way down.',
@@ -49,7 +49,7 @@ Object.assign(STR.en, {
   // ---- the first sailing
   lf_first_tw: 'Bell rung. Handle down.',
   lf_first_ossel1: 'Listen to her. Twelve years, and she still knows the way.',
-  lf_first_ossel2: 'The project grounded the shuttles. The lane will be glad of a boat.',
+  lf_first_ossel2: 'The Project grounded the shuttles. The lane will be glad of a boat.',
   lf_first_tw2: 'How long were you going to keep coming?',
   lf_first_ossel3: 'Until the timetable said otherwise. It never did.',
   lf_first_oshra: 'A ferry! Running! Wait for me, I have a kettle.',
@@ -80,11 +80,11 @@ Object.assign(STR.en, {
 
   // ---- the sailings (subtitles; who speaks is the key's middle part)
   // ch. 3, before the shield drops
-  lf_s_pre_w1: 'The project grounded everything that flies. Nobody thought to ground a ferry.',
+  lf_s_pre_w1: 'The Project grounded everything that flies. Nobody thought to ground a ferry.',
   lf_s_pre_o1: 'My glaze is held at the spaceport with my ship. My kettle wasn\'t.',
   lf_s_pre_c1: 'Mill Lane, on time. I said she\'d sail.',
   lf_s_pre_w2: 'That platform hums all day now. My burrow hums with it.',
-  lf_s_pre_o2: 'Everyone on the street works for the project or sells to it. Me included, when they let me fly.',
+  lf_s_pre_o2: 'Everyone on the street works for the Project or sells to it. Me included, when they let me fly.',
   lf_s_pre_c2: 'West Pier, on time. Mind the step.',
   // ch. 3, after the shield drops
   lf_s_post_w1: 'A ship went over the clouds in a great hurry. The platform\'s gone quiet.',

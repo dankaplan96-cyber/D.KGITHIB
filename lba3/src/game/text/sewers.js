@@ -17,9 +17,9 @@ Object.assign(STR.en, {
   sw_hatch2: '(The old sewers. I haven\'t been down there since FunFrock\'s days.)',
 
   // ---- the valve
-  sw_valve1: "The project's new valve. They bolted it straight onto the old gate winch, and its brace runs through the drum. No wonder it knocks.",
+  sw_valve1: "The Project's new valve. They bolted it straight onto the old gate winch, and its brace runs through the drum. No wonder it knocks.",
   sw_valve2: 'Eased shut. Quiet. And the winch turns again.',
-  sw_valve_after: 'Quiet now. Someone at the project will wonder why.',
+  sw_valve_after: 'Quiet now. Someone at the Project will wonder why.',
 
   // ---- the chest
   sw_chest1: 'A rolled-up map, a stub of chalk... and under them, a few old kashes nobody came back for.',
@@ -63,13 +63,13 @@ Object.assign(STR.en, {
   sw_sky_storm: 'A storm over Citadel. Little lightning flickers in the glass.',
 
   // ---- Fosse, the sewer man
-  sw_fo1: 'Forty years I kept these drains. Twelve quiet ones. Then the project ran a pipe down my well-house.',
+  sw_fo1: 'Forty years I kept these drains. Twelve quiet ones. Then the Project ran a pipe down my well-house.',
   sw_fo2: "Clank. Clank. All day. It's their valve on the old winch, out on the island. The brace goes right through the drum.",
   sw_tw_fo: "I'll take a look.",
-  sw_fo3: "Ease it shut and I'll take my padlock off the lift for you. Keeps the project's men from coming up my way.",
+  sw_fo3: "Ease it shut and I'll take my padlock off the lift for you. Keeps the Project's men from coming up my way.",
   sw_fo_again: 'Still knocking. The valve, on the island. I can hear it in my teeth.',
   sw_fo_quiet1: 'Listen. Nothing. Twelve years, and now a quiet day.',
-  sw_fo_quiet2: "Padlock's off the lift for you now. Up it and you're in the lower town. Don't tell the project.",
+  sw_fo_quiet2: "Padlock's off the lift for you now. Up it and you're in the lower town. Don't tell the Project.",
   sw_fo_after: 'Quiet. I could get used to it. I won\'t, mind. Something else will knock.',
 
   // ---- Tralu's cave
@@ -78,7 +78,7 @@ Object.assign(STR.en, {
 
   // ---- the journal
   sw_j_knock: "Something knocks under the street hatch in the lower town. Arthur has been down there.",
-  sw_j_gate: 'The project\'s valve was jamming the sewer gate. It opens now.',
+  sw_j_gate: 'The Project\'s valve was jamming the sewer gate. It opens now.',
   sw_j_arthur: "Arthur's map was in the old chest. Ask him about it.",
   sw_j_fosse: "Fosse, the sewer man, wants the knocking stopped. He'll take his padlock off the lift to the street.",
   sw_j_globe: "Bersimon's weather globe is in a little room off the sewer hall. Warm air may have clouded it.",

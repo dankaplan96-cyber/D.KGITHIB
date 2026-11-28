@@ -14,8 +14,8 @@ Object.assign(STR.en, {
   l_toast_owed_fee: 'Nell\'s payment: {n} kashes',
 
   // ---- the house
-  l_desk_0: "Zoé's board for the Water Office: a pin for every house waiting for the project's heat. Ours is near the top.",
-  l_desk_1: "Zoé's connections board. Green pins are on the project's heat, red ones still wait. Bug Street is green. The harbour row is all red.",
+  l_desk_0: "Zoé's board for the Water Office: a pin for every house waiting for the Project's heat. Ours is near the top.",
+  l_desk_1: "Zoé's connections board. Green pins are on the Project's heat, red ones still wait. Bug Street is green. The harbour row is all red.",
   l_desk_2: "(She sends the office a new list every week. If anyone knows who's been left out, it's her.)",
   l_desk_plan: '(The red pins are the houses missing from Vesk\'s plan. She saw that before anyone.)',
   l_trunk: 'The old travel trunk. Desert Island, Zeelich... these days it holds seed packets.',
@@ -28,7 +28,7 @@ Object.assign(STR.en, {
 
   // ---- the old pump
   l_bram_dry: 'Dry as the well. Everything is, this morning.',
-  l_bram_1: 'Twinsen! Just the man. The project ran its pipe right past my pump, and the handle seized the day they dug.',
+  l_bram_1: 'Twinsen! Just the man. The Project ran its pipe right past my pump, and the handle seized the day they dug.',
   l_bram_2: 'Mira says the pipe makes the pump pointless. The figures look fine, she says. Figures don\'t carry buckets.',
   l_tw_bram: "I'll have a look at it.",
   l_bram_3: 'Mind the valve pin. It rusted in when they dug.',
@@ -73,7 +73,7 @@ Object.assign(STR.en, {
   l_odile_after: [
     'Category: machinery. Sub-category: humming.',
     'Half of Zeelich\'s forms have one box for "pot". You\'d be amazed what fits in it.',
-    'The project barge is lovely. The noise at shift change is not.',
+    'The Project barge is lovely. The noise at shift change is not.',
     "The Zeelich crates go down to the Esmers' house once I've stamped them. Every last one.",
   ],
   l_crate_look: 'An Esmer crate, "SOUP POT (1)". It hums.',
@@ -84,7 +84,7 @@ Object.assign(STR.en, {
   l_toast_coupler: 'Heat coupler',
   l_nell_0: "Arthur's dad, right? He still owes me a sprocket.",
   l_nell_1: 'Esmer engines are wonderful machines. Try getting a spare part for one, though. Three weeks, by ship.',
-  l_nell_posts: 'Third heat post on the harbour row tripped this week. Readings jump when the ground hums. The project says it\'s the salt air.',
+  l_nell_posts: 'Third heat post on the harbour row tripped this week. Readings jump when the ground hums. The Project says it\'s the salt air.',
   l_nell_c1: "That's a heat coupler! Mine, I bet. Xil was getting me one from Zeelich. My engine's been dead a month.",
   l_nell_c2: 'Set it on the bench. Careful, couplers run hot until they settle. When it glows, cool it in the water barrel. Quick.',
   l_nell_hot: 'Glowing? Barrel! Now!',
@@ -93,7 +93,7 @@ Object.assign(STR.en, {
   l_nell_pay: "Papers cleared? Then she's mine. Here, part of what I owe Xil. He'd want you to have it. Don't spend it on sprockets.",
   l_nell_after: [
     'She purrs now. Esmer engines purr, did you know?',
-    "If the project's couplers run like this one, they'll need a lot of water.",
+    "If the Project's couplers run like this one, they'll need a lot of water.",
     'Arthur came by. He wanted to know if a paddle boat could use a coupler. I said no. He said "yet".',
   ],
   l_coupler_on: 'It catches... the engine turns. And it\'s getting warm.',
