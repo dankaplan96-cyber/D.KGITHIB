@@ -7,8 +7,9 @@
 //      Expressive bank in the manifest, except the ones listed silent (machines; signs and places); the synthesis
 //      engine is gone (no live synthesis in Babble, no voicewords.js / voicesynth.js in the game's files)
 //   1. the depot guard's entry complaint, by the story's own code (his bank never asked for by name before): voiced once,
-//      from his Expressive bank, one utterance; 1b. a line whose bank is cold (every bank forgotten, the bank answered
-//      late) waits for it and is then voiced once
+//      from his Expressive bank, one utterance, each line he is given heard once; 1b. a line whose bank is cold (every
+//      bank forgotten, the bank answered late but inside the 2.5 s wait) waits for it and is then voiced once; 1c. a bank
+//      answered after the wait: that line is silent (never begun late), the speaker's next line is voiced
 //   2. a line from every kind of speaker (the main cast, Vesk and Gilbert, residents of each family, the peoples that
 //      were synthesised before: elves, Zeelich's triangle-heads, Mosquibees, moles, Spheros, Oren, the big creature):
 //      each voiced from an Expressive bank (never synthesised, never silent once its bank is in), started once per line,
@@ -23,14 +24,16 @@
 import { launch, open, menu, checker, optional } from './lib/boot.mjs';
 import fs from 'node:fs';
 const { check, done } = checker({ info: 'always' });
-const DELAY = +(process.env.DELAY ?? 600), SLOW = 900;
+const DELAY = +(process.env.DELAY ?? 600), SLOW = 300, LATE_MS = 4000;
+const LATE = 'quetch-f-3';   // (a bank answered after a line's wait (BANK_WAIT 2.5 s): section 1c)
 const BLOCK = 'grobo-kid-1.ogg';   // (the Grobo children's only Expressive bank: Pim, Dot)
 optional(new RegExp('assets/voice2/' + BLOCK.replace('.', '\\.')), 'answered 404 on purpose: a bank that is not there (section 4)');
 const { browser, context, page } = await launch();
 await context.route(/assets\/voice2?\/.*\.(ogg|json)$/, async (route) => {
-  if (route.request().url().endsWith('/voice2/' + BLOCK)) return route.fulfill({ status: 404, body: '' });
-  // (the Esmer women's banks answered later still: section 1b's wait)
-  await new Promise((r) => setTimeout(r, DELAY + (/\/voice2\/esmer-f-/.test(route.request().url()) ? SLOW : 0))); return route.fallback();
+  const u = route.request().url();
+  if (u.endsWith('/voice2/' + BLOCK)) return route.fulfill({ status: 404, body: '' });
+  // (the Esmer women's banks answered later still: section 1b's wait; LATE after the wait is over: section 1c)
+  await new Promise((r) => setTimeout(r, DELAY + (/\/voice2\/esmer-f-/.test(u) ? SLOW : 0) + (u.endsWith('/voice2/' + LATE + '.ogg') ? LATE_MS : 0))); return route.fallback();
 });
 await open(page, '?nocine');
 await menu(page, 'new');
@@ -93,7 +96,8 @@ const S1 = await page.evaluate(async () => {
   for (let k = 0; k < 20; k++) { G.step(1 / 30); await V161.wait(33); }
   const W = G.story.depot, guard = W.guard();
   if (!guard) return { guard: false };
-  const h0 = B.heardN, pl0 = V161.plays;
+  const h0 = B.heardN, pl0 = V161.plays, issued = [], say0 = G.say;
+  G.say = function (name, lines, ...a) { if (name === 'n_dw_guard') issued.push(...lines); return say0.call(this, name, lines, ...a); };
   let peak = 0, active = 0;
   G.hero.pos.set(D.valve.x, G.hero.pos.y, D.valve.z + 0.5);
   W.spotted(guard);
@@ -102,20 +106,38 @@ const S1 = await page.evaluate(async () => {
     G.input.taps.add('KeyE'); G.step(0.02); G.input.taps.add('KeyE'); G.step(0.02);
   }
   for (let k = 0; k < 30; k++) { G.step(1 / 30); await V161.wait(20); }
-  return { guard: true, heard: B.heard.filter((x) => x.i >= h0).map((x) => `${x.key}:${x.how}${x.why ? ':' + x.why : ''}`), plays: V161.plays - pl0, peak: +peak.toFixed(3), active };
+  G.say = say0;
+  const hs = B.heard.filter((x) => x.i >= h0);
+  return { guard: true, heard: hs.map((x) => `${x.key}:${x.how}${x.why ? ':' + x.why : ''}`), texts: hs.filter((x) => x.key === 'n_dw_guard').map((x) => x.text), issued, plays: V161.plays - pl0, peak: +peak.toFixed(3), active };
 });
 const g1 = S1.heard?.filter((x) => x.startsWith('n_dw_guard')) || [];
-check('1. the depot guard\'s entry complaint (cold bank, the story\'s own code): voiced once, from his Expressive bank, one voice at a time, heard', S1.guard && g1.length >= 1 && g1[0] === 'n_dw_guard:expr' && S1.heard.every((x) => /:expr$/.test(x)) && S1.plays === S1.heard.length && S1.active <= 1 && S1.peak > 0.01, S1);
+// (each line the scene issued is heard once, in order: as many voiced lines as issued, each text once, as many
+//  utterances played as lines heard)
+check('1. the depot guard\'s entry complaint (cold bank, the story\'s own code): each of his lines voiced once, from his Expressive bank, one voice at a time, heard', S1.guard && g1.length >= 1 && g1.every((x) => x === 'n_dw_guard:expr') && S1.issued.length === g1.length && S1.texts.join('|') === S1.issued.join('|') && new Set(S1.texts).size === S1.texts.length && S1.heard.every((x) => /:expr$/.test(x)) && S1.plays === S1.heard.length && S1.active <= 1 && S1.peak > 0.01, S1);
 
-// ---- 1b. the wait itself: every bank forgotten (voiceBanks reset: nothing decoded, nothing fetched ahead), the manifest
-// and a bank answered late (DELAY, then SLOW ms more): the line starts once its bank is in, voiced once, from it
+// ---- 1b. the wait itself: every bank forgotten (forgetBanks: nothing decoded, nothing fetched ahead; the manifest kept),
+// the bank answered late (DELAY + SLOW ms, inside BANK_WAIT): the line starts once its bank is in, voiced once, from it
 const S1b = await page.evaluate(async () => {
   const G = game, B = G.audio.babble, V = await import('/src/engine/voice.js');
-  V.voiceBanks('assets/voice/');
+  V.forgetBanks();
   const r = await V161.say('n_nara', 'The wind is turning. Can you feel it?');
   return { bank: V.exprBankOf(V.voiceFor('n_nara'))?.[0], ...r };
 });
-check(`1b. a cold line waits for its bank (manifest ${DELAY} ms, the bank ${DELAY + SLOW} ms late) and is then voiced once from it, never synthesised`, S1b.how.join() === 'expr' && S1b.plays === 1 && S1b.played.length >= 1 && S1b.played.every((p) => p.startsWith(`x:${S1b.bank}:`)) && S1b.peak > 0.005, S1b);
+check(`1b. a cold line waits for its bank (every bank forgotten, the bank answered ${DELAY + SLOW} ms late: inside the 2.5 s wait) and is then voiced once from it, never synthesised`, S1b.how.join() === 'expr' && S1b.plays === 1 && S1b.played.length >= 1 && S1b.played.every((p) => p.startsWith(`x:${S1b.bank}:`)) && S1b.peak > 0.005, S1b);
+// (1c. a bank answered after the wait: the line is silent, nothing starts late; once the bank is in, the speaker's next
+//  line is voiced from it)
+const S1c = await page.evaluate(async (LATE) => {
+  const G = game, B = G.audio.babble, V = await import('/src/engine/voice.js');
+  const id = Object.keys(V.VOICES).find((k) => V.exprBankOf(V.voiceFor('n_' + k))?.[0] === LATE);
+  if (!id) return { id: null };
+  const a = await V161.say('n_' + id, 'Is that you? I was just going to bed.');
+  const p0 = V161.plays;
+  for (let k = 0; k < 60; k++) { G.step(1 / 30); await V161.wait(50); }   // (the late bank comes in meanwhile: nothing may start)
+  const latePlays = V161.plays - p0;
+  const b = await V161.say('n_' + id, 'Is that you? I was just going to bed.');
+  return { id, a, b, latePlays };
+}, LATE);
+check(`1c. a bank answered after the line's wait (${LATE}, ${LATE_MS} ms late): that line is silent, nothing starts late; the speaker's next line is voiced from it`, S1c.id && S1c.a.how.join() === 'silent:late' && S1c.a.plays === 0 && S1c.latePlays === 0 && S1c.b.how.join() === 'expr' && S1c.b.plays === 1 && S1c.b.played.every((p) => p.startsWith(`x:${LATE}:`)), S1c);
 
 // ---- 2. every kind of speaker, each line twice
 const LINES = [

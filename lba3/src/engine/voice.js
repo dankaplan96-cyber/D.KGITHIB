@@ -473,10 +473,12 @@ const BANK_WAIT = 2.5;   // (P163: a line whose bank is still loading waits this
 let BANK_URL = (typeof window !== 'undefined' && window.LBA_VOICE_URL) || 'assets/voice/';
 let MANIFEST = null, MANIFEST_P = null;
 const BANKS = new Map();  // id ('x:<id>' for an Expressive bank) -> { state: 'loading' | 'ready' | 'failed', buf, used, p }
-const BYTES = new Map();  // the same keys -> a bank's file, fetched ahead (prefetch) and not yet decoded: Promise<ArrayBuffer>
+const BYTES = new Map();  // the same keys -> a bank's file (fetched ahead by prefetch, or when first wanted; kept): Promise<ArrayBuffer>
 const DECODERS = new Map();   // sample rate -> an OfflineAudioContext that only decodes
 // where the banks are (tests and the tools; null: none, every line silent)
 export function voiceBanks(url) { BANK_URL = url; MANIFEST = null; MANIFEST_P = null; BANKS.clear(); BYTES.clear(); BANK2_URL = url ? url.replace(/voice\/?$/, 'voice2/') : null; MAN2 = null; MAN2_P = null; MAN_DONE.clear(); PREFETCHED.clear(); }
+// (tests: every bank forgotten, decoded and fetched, the manifests kept: the next line of any speaker is a cold one)
+export function forgetBanks() { BANKS.clear(); BYTES.clear(); }
 // VOICE-2: the Expressive banks (assets/voice2), their own manifest; their banks share BANKS, keyed 'x:<id>'
 let BANK2_URL = (typeof window !== 'undefined' && window.LBA_VOICE2_URL) || 'assets/voice2/';
 let MAN2 = null, MAN2_P = null;
@@ -563,24 +565,29 @@ export function classicLength(v, text, o = {}) {
 }
 export function setVoiceMode(m) { return setPlanMode(m); }
 
+const RETRY_FAILED = 20000;   // (ms: a bank that failed, e.g. the network dropped, is asked for again after this)
 function loadBank(id, sr = 48000, set = 'c') {
   const key = set === 'x' ? 'x:' + id : id;
   let e = BANKS.get(key);
+  if (e && e.state === 'failed' && Date.now() - e.failedAt > RETRY_FAILED) { BANKS.delete(key); BYTES.delete(key); e = null; }
   if (e) { e.used = Date.now(); return e.p; }
   const info = (set === 'x' ? MAN2 : MANIFEST)?.banks?.[id];
   if (!info) return Promise.resolve(null);
   e = { state: 'loading', buf: null, used: Date.now() };
+  // (the file's bytes are kept once fetched (7 MB for every Expressive bank): a bank evicted below decodes again from
+  //  them when its speaker comes back, never from the network; decodeAudioData takes its buffer, so it gets a copy)
   const pre = BYTES.get(key);
-  BYTES.delete(key);
-  e.p = (pre ? pre.then((ab) => ab || fetchBank(set, info)) : fetchBank(set, info)).then((ab) => {
+  const bytes = pre ? pre.then((ab) => ab || fetchBank(set, info)) : fetchBank(set, info);
+  BYTES.set(key, bytes.catch(() => null));
+  e.p = bytes.then((ab) => {
     // (decoded by a context of its own, off the main thread, at the rate it will play at: played from 16 kHz, the
     //  browser's linear resampling left images at 12-20 kHz, about 52 dB down)
     let D = DECODERS.get(sr);
     if (!D) DECODERS.set(sr, (D = new OfflineAudioContext(1, 1, sr)));
-    return new Promise((res, rej) => D.decodeAudioData(ab, res, rej));
+    return new Promise((res, rej) => D.decodeAudioData(ab.slice(0), res, rej));
   })
     .then((buf) => { e.buf = buf; e.state = 'ready'; evict(); return buf; })
-    .catch((err) => { console.warn('voice bank failed', id, err); e.state = 'failed'; return null; });
+    .catch((err) => { console.warn('voice bank failed', id, err); e.state = 'failed'; e.failedAt = Date.now(); BYTES.delete(key); return null; });
   BANKS.set(key, e);
   return e.p;
 }
@@ -860,8 +867,8 @@ export class Babble {
     if (!b) { this._note(text, 'silent', 'no bank'); return; }
     const e = BANKS.get(b[2] === 'x' ? 'x:' + b[0] : b[0]);
     if (e?.state === 'ready') { this._speak(text, b, e, this.opts.maxDur); return; }
-    if (e?.state === 'failed') { this._note(text, 'silent', 'failed'); return; }
-    if (!e) loadBank(b[0], this.audio.ctx.sampleRate, b[2]);
+    if (e?.state === 'failed' && !(Date.now() - e.failedAt > RETRY_FAILED)) { this._note(text, 'silent', 'failed'); return; }
+    if (!e || e.state === 'failed') loadBank(b[0], this.audio.ctx.sampleRate, b[2]);
     this.waiting = { text, t };   // (pump: it starts once its bank is decoded)
   }
   // the voice can't be heard (muted, the audio suspended): the mouth still moves with the line's plan
