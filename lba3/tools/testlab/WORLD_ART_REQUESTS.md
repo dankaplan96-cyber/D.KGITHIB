@@ -6207,3 +6207,9 @@ The user pointed to their own original LBA1 on this machine (the GOG copy's DOS 
 - **24 = the landing for the other islands** (right): fields, a small pier, a cottage (102).
 - **25 = the outskirts** (woods, a cottage 52, the coast); **37/38** are a walled yard and a tiled water room with a basin and a ladder: likely **the Water Tower** (the holomap lists one on Principal; our reading, not confirmed by a sign). Not a fortress: the island's "fortress" is FunFrock's headquarters (105).
 - In the list of what fans remember, "the fortress/castle" and "the passage under the town" become **FunFrock's headquarters** and **the Forger's Cell**; the rest stands.
+
+### Three proposals from the original's Principal Island (the user approved passing them on, 28.11)
+Seen in the original while checking ORDER-81; none exists in our game today (a grep of `lba3/src`: no locksmith, no water tower, no sleeping guard; the tavern, the library, the sentries and the sewers do exist). Per our rules, **each waits for the cloud to say whether it has a story purpose** before anything is built; nothing is meant as filling.
+1. **A sleeping guard at a guard post** (the original's 18, the Library's gardens: one of the soldiers asleep at his post). A short stealth beat for Discreet: slip past him quietly, or wake him by running. Needs no new system if a sentry can already sit in a "sleeping" state with a smaller hearing radius.
+2. **A locksmith** (the original's 27: keys on the walls, a counter). A clear place to buy or be given a key, if we have (or plan) locked doors that need one; otherwise it is clutter and should not be built.
+3. **A water tower** (the holomap lists one on Principal; 37/38 in our reading). A tall landmark seen from far off that can be climbed: a view point, or a step of a quest (a valve, something hidden at the top). Only if a quest gives it a reason.
