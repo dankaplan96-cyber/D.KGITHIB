@@ -50,6 +50,7 @@ import { W4, buildPondBoats, buildHarbourBits, buildPostcard, buildRaphSeat } fr
 import { TAVERN_PLAN } from '../tavern.js';
 import { otrBarDoors } from '../otrbar.js';
 import '../text/wave4.js';
+import '../text/puzzles182.js';
 
 export const BOAT_KEYS = ['project', 'zeelich', 'dig', 'steam', 'pass', 'observatory', 'home'];
 export const LETTER_HOOK = ['dig', 'steam', 'pass', 'observatory', 'evacuation', 'council'];
@@ -140,7 +141,7 @@ export class Wave4 extends ChapterBase {
   applyFlags() {
     const f = this.f;
     if (f.w4b_sail && !['tight', 'half', 'free'].includes(f.w4b_sail)) delete f.w4b_sail;
-    for (const k of ['w4b_tries', 'w4b_lampTries', 'w4l_wrong']) if (f[k] != null && !(Number.isInteger(f[k]) && f[k] >= 0)) delete f[k];
+    for (const k of ['w4b_tries', 'w4b_kLoss', 'w4b_lampTries', 'w4l_wrong']) if (f[k] != null && !(Number.isInteger(f[k]) && f[k] >= 0)) delete f[k];
     // (each step implies the ones before it)
     if (f.w4b_won) { f.w4b_keel = true; f.w4b_sail = 'half'; }
     if (f.w4b_keel) f.w4b_keelSeen = true;
@@ -399,7 +400,9 @@ export class Wave4 extends ChapterBase {
   startRace(first) {
     const g = this.game, f = this.f, P = W4.pond, B = W4.boats, h = g.hero;
     if (!P || !B || g.state !== 'play') return;
-    const kind = first || !f.w4b_keel ? 'heel' : f.w4b_sail === 'half' ? 'win' : f.w4b_sail === 'tight' ? 'circle' : f.w4b_sail === 'free' ? 'drift' : 'heel';
+    // (P182: the keel on and the sail never set — as Arthur left it — was 'heel', and Twinsen said Lulu's had something
+    //  under it that his had not: 'trim' keeps it upright and turns it slowly; the sail is what is left)
+    const kind = first || !f.w4b_keel ? 'heel' : f.w4b_sail === 'half' ? 'win' : f.w4b_sail === 'tight' ? 'circle' : f.w4b_sail === 'free' ? 'drift' : 'trim';
     const x0 = P.x + RACE.len / 2, zA = P.z + 0.33, zL = P.z - 0.33;
     this.race = { first, kind, t: 0, end: null, A: { x: x0, z: zA, yaw: Math.PI, v: 0 }, L: { x: x0, z: zL, done: false } };
     B.lulu.visible(true); B.lulu.setSail(0.75); B.arthur.setSail(first ? 0.45 : this.sailAngle(f.w4b_sail));
@@ -431,6 +434,11 @@ export class Wave4 extends ChapterBase {
     } else if (R.kind === 'circle') {
       if (t > 0.7) A.yaw -= 1.5 * dt;
       A.x += Math.cos(A.yaw) * 0.26 * dt; A.z -= Math.sin(A.yaw) * 0.26 * dt; heel = 0.1;
+    } else if (R.kind === 'trim') {
+      const k = Math.min(1, t / 3.4);
+      A.yaw = Math.PI - (Math.PI / 2) * 0.7 * k * k;   // (upright, but it still bears off into the wind, slower)
+      const v = 0.3 * (1 - k) + 0.05;
+      A.x += Math.cos(A.yaw) * v * dt; A.z -= Math.sin(A.yaw) * v * dt; heel = 0.07 + gust * 0.04;
     } else if (R.kind === 'drift') {
       A.x -= 0.06 * dt; A.z += 0.2 * dt; A.yaw = Math.PI + Math.min(0.9, t * 0.3); flap = 0.35; heel = 0.04;
     }
@@ -449,12 +457,18 @@ export class Wave4 extends ChapterBase {
     this.endRace(false);
     if (R.first) {
       f.w4b_seen = true;
-      this.chain([['arthur', 'w4b_ar_lose'], ['hero', 'w4b_tw_seen'], ['lulu', 'w4b_lu_best']], () => { this.applyWorld(); g.save(false); });
+      this.chain([['arthur', 'w4b_ar_lose'], ['hero', 'w4b_tw_seen'], ['lulu', 'w4b_lu_best'], ['hero', 'p182_tw_lookhers']], () => { this.applyWorld(); g.save(false); });   // (P182: where to look next)
       return;
     }
     f.w4b_tries = (f.w4b_tries || 0) + 1;
     if (R.kind !== 'win') {
-      const lines = R.kind === 'heel' ? [['arthur', 'w4b_ar_heel'], ['hero', f.w4b_keelSeen ? 'w4b_tw_heel' : 'w4b_tw_why']] : R.kind === 'circle' ? [['arthur', 'w4b_ar_circle'], ['hero', 'w4b_tw_circle']] : [['arthur', 'w4b_ar_drift'], ['hero', 'w4b_tw_drift']];
+      const lines = R.kind === 'heel' ? [['arthur', 'w4b_ar_heel'], ['hero', f.w4b_keelSeen ? 'w4b_tw_heel' : 'w4b_tw_why']] : R.kind === 'trim' ? [['arthur', 'p182_ar_trim'], ['hero', 'p182_tw_trim']] : R.kind === 'circle' ? [['arthur', 'w4b_ar_circle'], ['hero', 'w4b_tw_circle']] : [['arthur', 'w4b_ar_drift'], ['hero', 'w4b_tw_drift']];
+      // (P182: the sail's question: the flags if never read; after two losses with the keel on, a plainer word)
+      if (f.w4b_keel) {
+        f.w4b_kLoss = (f.w4b_kLoss || 0) + 1;
+        if (!f.w4b_wind) lines.push(['hero', 'w4b_tw_noflags']);
+        else if (f.w4b_kLoss >= 2) lines.push(['hero', 'p182_tw_plain']);
+      }
       this.chain(lines, () => { this.applyWorld(); g.save(false); });
       return;
     }
