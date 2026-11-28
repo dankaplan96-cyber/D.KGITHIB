@@ -1,19 +1,27 @@
 # LBA2-NPCS (P179): LBA2's named people, twelve years on
 
 Research for P179 (pilot tester, 28.11). He asked for more continuity with LBA2's named, memorable NPCs. The user
-asked for research from public sources first; he then picks who comes back. This file is a proposal. No code was
+asked for research from public sources first; the user then picks who comes back. This file is a proposal. No code was
 changed. It also feeds P178, which cuts the busy places' generic walkers by about a quarter and keeps the rest
 unique.
 
 Rules kept here:
 - Names and characters are a fan-tribute continuation. Every model, outfit, prop, sound and line is our own. No
-  original art, model, sound or text is used, and nothing was downloaded into the project.
+  original art, model, sound or text is used, and nothing was downloaded into the repository.
 - Facts and proposals are kept apart, as `docs/TWELVE_YEARS.md` asks. Each entry's **LBA2** line holds the
   sourced facts. Its **12 years on** line holds our invention.
 - Chapters use the game's current 16-chapter order (`docs/STORY-CURRENT.he.md`). Chapters 10 to 13 are the expanded
   campaign. A basic-campaign number is given in brackets where it differs, for example "ch 14 (basic 10)".
 - No proposal touches the ending of chapters 15 and 16. No proposal changes a main-path flag. Anything that would
   touch the main story is marked for the narrative developer.
+- Newer decisions taken into account (status.md, OPEN-TASKS.he.md, 28.11):
+  - P181: the Joint Project is renamed **the Sunbridge Project**, and talk calls it "the Project".
+  - #72 (P180): Citadel's shops, Paul's house and Chez Luc move closer to LBA2, and **the school comes back** with a
+    teacher and children.
+  - #73 (P180): **the Hacienda comes back**, and **Port-Ludo** keeps its LBA2 name and layout, with Kesh as the new
+    quarter beside it.
+  - P183(c): **Ker'aooc becomes a Sphero**, like his housekeeper Leone.
+  - Not now: kids of all races, Twinsen's house, Bersimon's tent.
 
 ## 1. Sources and confidence
 
@@ -30,6 +38,13 @@ Confidence marks in the entries: **P** = S1 or S4 state it. **W** = the wiki alo
 character list (403), `wiki.magicball.net` (no DNS), GameFAQs (403), archive.org (refused) and
 `littlebigadventure.fandom.com` (403). The S4 copy holds about 1,400 English lines and looks incomplete for
 Zeelich's islands. Zeelich entries therefore rest more on S1, S2 and S3.
+
+**Appearance.** No images or footage were viewed, and the text sources rarely describe how anyone looks. An
+original's look is given only where a source says it (for example Anatole's moustache, Bunny's outfit, the Captain's
+peg leg). Every **Look** line below is our own proposal.
+
+**Unnamed and C entries** get facts only, plus at most a line of proposal. Fuller proposals can follow if the user
+picks them.
 
 ## 2. Corrections to the tester's list
 
@@ -105,8 +120,8 @@ Never move or rename a named person silently. These overlap with proposals below
 | Citadel town, square, lane, harbour (`walkrounds.js`: 12 residents outdoors) | 1, 2, 8, 10 (expanded only), 14 (basic 10), epilogue; visits in between | **yes** | A quarter is 3 residents. Every resident already has a name, and several carry story hooks: Old Brix (U-2), Maro and Tilde (overheard talk), Tobb (crates), Tibbo (shop counter), Neska (trader). **Candidate slots** with the fewest hooks: Oda (market-goer), Marda (harbour walker), Ume (old woman on the benches). The P178 worker and the user choose. |
 | Citadel interiors (`roomlife.js`): Chez Luc, Bazoo's shop, pharmacy, ticket office, baggage claim, spaceport | same | the spaceport terminal is busy | One terminal traveller can become Ferdi (below). |
 | Citadel plateau, old fort, beach | same | no | Quiet. One static figure there adds life without crowding. |
-| Desert Island: Kesh, the yard, the School of Magic (`storylife.js`, `wizards.js`) | 4, 5, later visits | the School of Magic is moderate | A pupil slot can become Aristide. Kesh has only 3 residents, so additions there are not P178 swaps. |
-| Hamalayi: Lhar, then the monastery camp | 6, 7, later visits | moderate (8 villagers) | One villager slot can become Kroptman. Hamalayi has no LBA continuity yet. |
+| Desert Island: Kesh, the yard, the School of Magic (`storylife.js`, `wizards.js`) | 4, 5, later visits | the School of Magic is moderate | Aristide can be added, or take a pupil's slot. Kesh has only 3 residents, so additions there are not P178 swaps. |
+| Hamalayi: Lhar, then the monastery camp | 6, 7, later visits | moderate (8 villagers) | Not a P178 place. Kroptman is an addition; the Hamalayi has no LBA continuity yet. |
 | Zeelich terminal island: the street, the council quarter (`zeelife.js`, `storylife.js`) | 3, 9, 14 (basic 10) | yes | — |
 | Zeelich's islands (`islandlife.js`: at most 8 per island) | from 4 (the shuttles) | moderate | Otringal's hotel and bar, Mosquibee's hive, Knartas's quay and zeppelin, the Platform's village. |
 
@@ -136,7 +151,8 @@ Sample lines are ours and in each character's voice. They avoid night words: the
 
 **Miss Bloop.**
 - **LBA2:** she owns Miss Bloop's Private Museum in Lupin-Burg, devoted to Twinsen; admission costs 15 kashes. Her
-  counter clerk never recognises her, or Twinsen, and charges them both admission. Twinsen once lent the museum his
+  counter clerk never recognises Twinsen and charges him admission; a line in the game text grumbles that he never
+  recognises her either (I: the line is unattributed and sounds like hers). Twinsen once lent the museum his
   Medallion and Ancestral Tunic. In LBA2 the door to them is jammed and he has to free it. During the occupation the
   Esmers closed the museum. (S1 "Museum Manager"; S2 Miss Bloop, Miss Bloop's Private Museum; S4 `08/051`, `08/104`,
   `08/217`.) P.
@@ -146,13 +162,16 @@ Sample lines are ours and in each character's voice. They avoid night words: the
   not pay the rent, so she leases a corner of Bazoo's shop: a glass case, a copy of the tunic on a stand, and a
   plaster bust of Twinsen that looks like nobody. She wants a new case, "The Project Years", and waits for a real
   object from these events.
-  - **Side quest (from ch 2):** bring her one object. **Any one** of several things the player already meets will
-    do: a warm crystal from ch 1, a burnt heat-post fuse from ch 2, an evacuation leaflet from ch 8.
+  - **Side quest (from ch 2):** bring her one object. Several small souvenirs, to be chosen with the narrative
+    developer, would each do: for example a spent crystal from the well's floor after ch 1, or a dead heat-post bulb
+    from ch 2.
+  - The game's existing kettle crystals, fuse and evacuation leaflet are main-path items and must not be used.
   - **Result:** she labels it, and the label is seen on later visits. Reward: kashes, per CLOVER-BALANCE.
   - **Cost of the quest:** the gift items must stay non-essential. No main-path item is consumed.
 - **Lines:** "Admission is fifteen kashes. Not for you, of course. For you, ten." · "My old clerk retired. He
   still comes in and asks me for the fee." · "A real crystal from the well? I'll need a bigger label."
-- **Fits:** Bazoo's shop, ch 1–2, packing her case in ch 8, epilogue. **Look:** a Grobo woman's body (as Yorna's),
+- **Fits:** Bazoo's shop, ch 1–2 and the epilogue. In ch 8 the rooms keep only Luc and Mr Bazoo (`story/interiors.js`
+  `stays`); her packing scene there would need a `stays` entry, for the narrative developer. **Look:** a Grobo woman's body (as Yorna's),
   half-moon glasses, a lilac dress, a curator's ribbon; the case and bust are two static props.
 
 **Zed.**
@@ -163,21 +182,21 @@ Sample lines are ours and in each character's voice. They avoid night words: the
 - **12 years on:** he still picks mushrooms, but they only ever came up after the rain. This year they come up in
   dry ground, in warm rings, which is exactly where the ground is warm. He is delighted. The player learns from it:
   it is an observation that matches ch 1's warm water, without explaining anything.
-  - In ch 2, once the water is back, his rings run along the project's copper pipe.
-  - In ch 8 he will not leave without his basket.
+  - In ch 2, once the water is back, his rings run along the Project's copper pipe.
+  - In ch 8 he will not leave without his basket. Like Maro and Tilde, he needs an evacuation stop (`stage: 2`).
   - In the epilogue he is back on the beach.
 - **Lines:** "No rain for a month, and look: mushrooms. Warm ones. I'm not complaining." · "They come up along the new
-  pipe now. Mushrooms like the project. I'm not sure the project likes mushrooms." · "Don't swim off this beach. It
+  pipe now. Mushrooms like the Project. I'm not sure the Project likes mushrooms." · "Don't swim off this beach. It
   gets deep all at once. Ask me how I know."
-- **Fits:** a round of his own: the plateau's slope, the beach, a bench in the square. **P178:** takes a candidate slot
-  (Ume or Oda). Ambient: his lines key on the town's existing water states (`stage` 0/1) and ch 8.
+- **Fits:** a round of his own: the plateau's slope, the beach, a bench in the square. **P178:** an addition, or a swap
+  for Ume or Oda; the user picks. Ambient: his lines key on the town's existing water states (`stage` 0/1) and ch 8.
 - **Look:** a Grobo body, a straw hat, the existing basket carry and the `kneelLook` act.
 
 **Bob.**
 - **LBA2:** a Grobo in Lupin-Burg who walks about in a raincoat during the storm, grumbling, and hints that Twinsen
   should change his behaviour to suit the situation. The wiki says his little brother is the Grobo pupil at the
-  school. (S2 Bob; S4 `08/081`.) The behaviour hint and the raincoat are P/W; the brother is W, and an I that he is the
-  space-mad pupil below.
+  school. (S2 Bob; S4 `08/081`, which holds only Twinsen's greeting.) The raincoat and the hint are W; the brother is
+  W, and that he is the space-mad pupil below is I.
 - **12 years on:** he still wears the raincoat; it became his trademark the year of the storm. He is proud of his
   brother Ferdi, the pilot (below).
 - **Lines:** "Two suns, no clouds, and you're asking why the raincoat. You weren't here for the storm." · "My little
@@ -188,7 +207,7 @@ Sample lines are ours and in each character's voice. They avoid night words: the
 **Paul.**
 - **LBA2:** the Grobo sailor of the ferry to Desert Island; his house is on Citadel's harbour. In the storm he points
   Twinsen to the Weather Wizard. (S2 Paul.) W.
-- **12 years on:** the project's light ferry retired his boat. His house is Nell's shop now (our `nellhouse.js`), and
+- **12 years on:** the Project's light ferry retired his boat. His house is Nell's shop now (our `nellhouse.js`), and
   he lives aboard his old boat at the quay. He and Sanna (who misses the sails) agree about everything.
 - **Lines:** "I sold the house to Nell. The boat doesn't leak much, and it never asks for rent." · "A ferry that runs
   on light. Fine. Who rows it home when the light goes out?"
@@ -201,7 +220,7 @@ Sample lines are ours and in each character's voice. They avoid night words: the
   ones fail with confidence. If the user prefers, he finally passed and now teaches the remedial class.
 - **Lines:** "Twelve years in this school. I know every test by heart. I just can't do any of them." · "You passed in
   a week? That was a different syllabus."
-- **Fits:** the School of Magic, ch 4 on; takes one pupil slot. Wave 2. **Look:** a Grobo body and a pupil's robe with
+- **Fits:** the School of Magic, ch 4 on; an addition, or a pupil's slot. Wave 2. **Look:** a Grobo body and a pupil's robe with
   a crooked hat.
 
 ### 7.2 Twinsun: Rabbibunnies
@@ -232,15 +251,15 @@ Sample lines are ours and in each character's voice. They avoid night words: the
 - **Lines:** "Twelve years, and still nothing but crabs. Now the Esmers pay double for them. I don't understand
   money." · "Tralu Rock? They named an island after it? Then I'm staying on this one." · (ch 8) "My boat holds six.
   Tell Zoé. Six, if they don't mind crabs."
-- **Fits:** the harbour, by the pier. **P178:** takes the Marda slot. **Look:** a Rabbibunny body, oilskin hat, a rod (as
+- **Fits:** the harbour, by the pier. **P178:** an addition, or the Marda slot if the user picks that swap. **Look:** a Rabbibunny body, oilskin hat, a rod (as
   Doran's) and a crab pot.
 
 **The school teacher.**
 - **LBA2:** the kind teacher of the Lupin-Burg school. During the storm she keeps the class in. After it she takes them
   to the Flowers Circle to sing, until an Esmer ship takes every child in a white flash. Afterwards she is found
   alone and crying, and tells Twinsen what happened. (S2 Teacher, Citadel Island School; S4 `08/312`, `08/317`.) P.
-- **12 years on:** she still teaches in the same stone house. Our `town.js` 'stone' house has LBA2's school roof; it is
-  used from outside only. Her old pupils are grown up, and she counts them every time a ship passes overhead.
+- **12 years on:** she still teaches. The user has already asked for the school back, with a teacher and children
+  (#72), so she is that teacher, and she comes with #72. Our `town.js` 'stone' house has LBA2's school roof. Her old pupils are grown up, and she counts them every time a ship passes overhead.
   - In ch 8 she leads the children's line, with Tim and Lulu.
   - This fits the evacuation's meaning and needs no flag. Narrative developer to agree.
 - **Lines:** "I lost a whole class once. To a ship. I counted them all back. I still count." · "Ferdi flies them now.
@@ -289,18 +308,19 @@ Sample lines are ours and in each character's voice. They avoid night words: the
   - He could become a roaming stall: the shop system exists (`story/shops.js`), and the carpet is a hovering prop.
   - Twinsen never rides the carpet: nobody flies in this game.
 - **Lines:** "Chedil Amiradoo! Low prices, after-sales service. The service is mostly me saying sorry." · "This
-  carpet has done more miles than your ferry, and it doesn't need the project's light."
+  carpet has done more miles than your ferry, and it doesn't need the Project's light."
 - **Fits:** the Desert yard road or Kesh, ch 4 on. Wave 2.
 
 **The old wise man of Desert Island.**
 - **LBA1/LBA2:** an old Rabbibunny. In LBA1 he sits by the Temple of Bù with a guitar and swaps it for Twinsen's flute.
   In LBA2 he charms a snake with that flute on the Hacienda's roof, gives vague warnings, and knows where the School
   of Magic is. (S2 Old Wiseman of Desert Island.) W.
-- **12 years on:** very old. He sits above our dig, near the Temple of Bù, and says the stones are warm. He is ambient
-  only: Ilka's reading of the carvings (ch 4) stays hers.
+- **12 years on:** very old. When the Hacienda comes back (#73) he is on its roof again, as in LBA2, with no snake (the
+  snake kept the flute). He says the ground under the Temple of Bù is warm. He is ambient only: Ilka's reading of the
+  carvings (ch 4) stays hers.
 - **Lines:** "I played a guitar here once, before the sand took the temple. The sand is giving it back, I see." ·
   "The flute? The snake kept it."
-- **Fits:** above the dig, ch 4–5. Wave 2. **Look:** the `lharElder` Rabbibunny body, a flute and a basket.
+- **Fits:** the Hacienda's roof (with #73), ch 4 on. Wave 2. **Look:** the `lharElder` Rabbibunny body, a flute and a basket.
 
 **Old Tim** (C). LBA2's Chez Luc waiter (S1 "waiter at Luc's"). The name clash is in §5. He fits only as option (b)
 or (c) there.
@@ -350,10 +370,12 @@ most.
   magic. Twinsen freed them, and she thanked him with a kiss. (S1; S2 Tabata, Ker'aooc; S4 `12/104` for the invitation.)
   P/W.
 - **12 years on:** she teaches at the School of Magic. She is the one wizard who never says yes to an offer from
-  Zeelich without reading it twice. That echoes the Joint Project's real benefits without exposing anything: from
-  ch 4 she asks what the project gives and what it takes. She never accuses.
-- **Lines:** "The last time Zeelich offered wizards a free trip, I spent it inside a statue." · "Warm water for
-  everyone. Lovely. Who is paying for it?" · "I told Zoé about the kiss myself, years ago. We get on very well."
+  Zeelich without reading it twice. She appears from ch 4, when Twinsen already knows about the 30% plan and the shell
+  (ch 2–3), so her lines comment only on what the player knows. They come from her own experience, not from new
+  facts.
+- **Lines:** "The last time Zeelich offered wizards a free trip, I spent it inside a statue." · "A plan that saves
+  thirty in a hundred. I've seen a list like that before. I was on it." · "I told Zoé about the kiss myself, years
+  ago. We get on very well."
 - **Fits:** the School of Magic, ch 4 on. **Look:** a Quetch woman's body (as Nell's, after P175), a tall star-patterned
   hat and a short cape.
 
@@ -362,11 +384,12 @@ most.
   Twinsen", and thinks the Esmers landing is no reason to stop the game. He scolds Twinsen for walking on the balls,
   and is cross when Twinsen cures Anatole's back. (S2 Carlo (Desert Island), Port-Ludo, Anatole; S1 lists Anatole.)
   W, with Anatole's role P.
-- **12 years on:** the same game, at Kesh by the ferry board. The score has been disputed for twelve years. When the
+- **12 years on:** the same game, at Port-Ludo's pitch once #73 brings Port-Ludo back (at Kesh's ferry board until
+  then). The score has been disputed for twelve years. When the
   ferry is seized in ch 5 ("NO FERRY"), they say good, fewer people walking through the game.
 - **Lines:** "Mr Twinsen! Mind the jack. Last time, you stood on the jack." · "Twelve years, and he still claims that
   point. The point is mine."
-- **Fits:** Kesh, ch 4 on. Kesh is not crowded, so this is an addition, not a P178 swap. **Look:** an old Quetch body
+- **Fits:** Port-Ludo (or Kesh), ch 4 on. It is not crowded, so this is an addition, not a P178 swap. **Look:** an old Quetch body
   (as Tarra's or Gilbert's build), a flat cap, a waistcoat.
 
 **Pat.**
@@ -395,7 +418,7 @@ most.
   trip with colleagues the Esmers invited, and lets Twinsen take the Gallic acid. (S2 Leone, Ker'aooc; S4 `08/284`,
   `08/285`.) P.
 - **12 years on:** she still keeps Ker'aooc's house and now runs his appointments at the School of Magic, where he
-  treats everybody. The umbrella Twinsen brought back is her sunshade, and it never leaves her hand.
+  treats everybody. P183(c) makes Ker'aooc a Sphero too, so the two Spheros make a pair. The umbrella Twinsen brought back is her sunshade, and it never leaves her hand.
 - **Lines:** "Mr Ker'aooc sees everybody for everything. The appointments are mine." · "This umbrella has been stolen
   once. Once."
 - **Fits:** the School of Magic hall, ch 4 on. **Look:** the `sphero2` body, an apron, the umbrella as a static prop.
@@ -408,7 +431,7 @@ most.
 - **12 years on:** see Carlo. His back is perfect, and Carlo calls that cheating.
 - **Lines:** "My back is perfect. Ker'aooc says so. Carlo says it's unsporting." · "Thirty years with the same
   partner. Spheros don't change partners. Or scores."
-- **Fits:** Kesh, with Carlo. **Look:** the `sphero1` body, a moustache, a cap; three balls and a jack as props.
+- **Fits:** Port-Ludo (or Kesh), with Carlo. **Look:** the `sphero1` body, a moustache, a cap; three balls and a jack as props.
 
 **Colonel Kroptman** (LBA1).
 - **LBA1:** a rebel Sphero colonel caught by FunFrock's forces in the Hamalayi. Twinsen fought his way to the fortress
@@ -417,7 +440,8 @@ most.
   fortress and the passes, but he is old and defers to Yorna. He salutes everyone.
 - **Lines:** "Colonel Kroptman, retired. The last time I crossed this pass I came back in a tank. You'll walk. Listen
   to Yorna." · "FunFrock's fortress is ice to the roof now. Good. I never liked the wallpaper."
-- **Fits:** Lhar in ch 6, the monastery camp from ch 7; takes one villager slot. **Look:** the `sphero1` body, a faded
+- **Fits:** Lhar in ch 6, the monastery camp from ch 7. An addition: the Hamalayi is not a P178 place, and Lhar's
+  villagers move with the `c6_trip` flags, so he travels with the second trip. **Look:** the `sphero1` body, a faded
   beret, medals, a walking stick.
 
 **Fab.** LBA2: a Sphero in Raph's band, at Chez Luc. A wiki trivia note says Twinsen can grab the kashes Fab hands to
@@ -425,7 +449,7 @@ Tim. (S1 "a muso"; S2 Fab, Tim.) P. 12 years on: as Pat. Lines: "Raph sends post
 "Luc says one more song and we're paying for the stools." Wave 2.
 
 **Bruce.** LBA2: a Sphero who always plays guitar by his tent in the desert (S1 "a happy camper"; S2 Bruce). P.
-12 years on: still camping, now on the dune by the Desert yard; he plays to the project's crew, who throw coins.
+12 years on: still camping, now on the dune by the Desert yard; he plays to the Project's crew, who throw coins.
 Lines: "Same tent, same three chords. The suns don't mind." · "The diggers like my music. They have to: I'm the only
 music." Wave 2.
 
@@ -451,15 +475,15 @@ it is Mrs Brune's daughter). Twelve years on they are about 20. All the names ar
 | Ours | Who in LBA2 | 12 years on | Kind | Pri | Cost |
 |---|---|---|---|---|---|
 | **Ferdi** (Grobo) | the boy who wanted to be a spaceman (I: Bob's brother) | second pilot of the spaceship at Citadel Spaceport. His first trip to Zeelich was as a captive child; this time he is flying. Grounded by the project's order in ch 1–3, flying from ch 4. | Ambient (keys on the existing flight flags) | **A** | S |
-| **Nina Brune** (Rabbibunny) | the skipping girl, Mrs Brune's daughter (I) | crew on the light ferry, as her essay said. In LBA2 she whispered that FunFrock was great; now she likes the project's order, and that small irony is all it is. | Ambient | B | S |
-| **Teo-the-roof** (Quetch) | the roof boy who wanted a museum | guides "Tralü tours" to the cave and wants Miss Bloop to give him a case | Ambient (pairs with Miss Bloop) | B | S |
-| **Pip-the-Sphero** | the little Sphero boy | one of very few young Spheros (in LBA2 the Spheros could not breed); everyone fusses over him; he is apprenticed to Nell | Ambient | C | S |
+| **Nina Brune** (Rabbibunny) | the skipping girl, Mrs Brune's daughter (I) | crew on the light ferry, as her essay said. In LBA2 she whispered that FunFrock was great; now she likes the Project's order, and that small irony is all it is. | Ambient | B | S |
+| **Gaspard** (Quetch) | the roof boy who wanted a museum | guides "Tralü tours" to the cave and wants Miss Bloop to give him a case | Ambient (pairs with Miss Bloop) | B | S |
+| **Dimmo** (Sphero) | the little Sphero boy | one of very few young Spheros (in LBA2 the Spheros could not breed); everyone fusses over him; he is apprenticed to Nell | Ambient | C | S |
 
 **Ferdi.**
 - **Lines:** "The last time I flew to Zeelich I was eight and nobody asked me. This time I'm driving." · (ch 1–3)
-  "Grounded. Project order. I've polished the same lever four times." · (ch 4 on) "Daily to Zeelich. The class of
-  my year gets a discount. There were eleven of us."
-- **Fits:** the Citadel Spaceport terminal (`roomlife.js` `terminal`); takes one traveller slot. **Look:** a young Grobo,
+  "Grounded. Project order. I've polished the same lever four times." · (ch 4 on) "Daily to Zeelich. My old class
+  flies free. Every one of them said no, thank you."
+- **Fits:** the Citadel Spaceport terminal (`roomlife.js` `terminal`); an addition, or one traveller's slot if the user picks that swap. **Look:** a young Grobo,
   a pilot's cap with goggles, a scarf.
 
 ### 7.6 Twinsun: animals
@@ -519,11 +543,11 @@ own him. Cost L.
 - **12 years on:** he still lives at the Imperial and still lies by the pool. The regime he quietly worked against has
   gone, so he is officially a hero now; he likes this very much.
   - He is writing his memoirs, and chapter one is still unfinished.
-  - The Joint Project pays him to smile on its posters ("Two worlds, one warmth"). That is a visible benefit of the
-    project, and he has started to wonder about the small print.
+  - The Sunbridge Project pays him to smile on its posters ("Two worlds, one warmth"). That is a visible benefit of
+    the Project, and he has started to wonder about the small print.
   - He and Old Haskel, the hotel's under-gas explorer (H-16), are rivals.
 - **Lines:** "Johnny Rocket. Yes, that one. First Zeelichian on Twinsun. Also the first to get sunburnt there." ·
-  "The project pays me to smile on its posters. One day I'll read what I'm smiling at." · "Haskel went down a mine.
+  "The Project pays me to smile on its posters. One day I'll read what I'm smiling at." · "Haskel went down a mine.
   I went to another planet. We don't discuss it."
 - **Fits:** the Imperial Hotel lobby, by the pool (`otrhotel.js` has the pool and deck chairs), ch 4 on. An addition;
   the hotel is not crowded.
@@ -538,7 +562,7 @@ own him. Cost L.
 - **12 years on:** retired. Orla bought the bar from him (see §5). He keeps the corner booth, tips like a king and says
   he is a businessman.
 - **Lines:** "I sold the bar to Orla. Best deal I ever made, and I've made deals you don't want to hear about." · "The
-  project's people drink here on account. I'd never have allowed an account."
+  Project's people drink here on account. I'd never have allowed an account."
 - **Fits:** the Otringal harbour bar, a booth, ch 4 on. **Cost M:** a `tri` variant (a dark suit, a hat).
 
 ### 7.8 Zeelich: Francos (our `esmer` capsule body; see §3)
@@ -627,10 +651,10 @@ he knows."
   `18/053`, `22/029`, `30/013`.) P.
 - **Look and personality:** regal, wary and dry; she trusts her swarm over speeches.
 - **12 years on:** still queen. Our Bzzra already speaks of "the queen's own comb", so naming her Astrid contradicts
-  nothing. Mosquibees know when the ground is wrong (STORY_BIBLE), so she is wary of the project without knowing why.
+  nothing. Mosquibees know when the ground is wrong (STORY_BIBLE), so she is wary of the Project without knowing why.
   Her lines move with the islands' phases ('ord', 'crisis', 'after').
 - **Lines:** "Everyone with a plan for Zeelich comes to this hive first. I listen. Then I count my bees." · "The last
-  time I trusted a ceremony, I spent it in a cell." · (crisis) "The bees won't land on the east side. They're never
+  time Zeelich held a grand ceremony, I stayed home. They came and fetched me anyway." · (crisis) "The bees won't land on the east side. They're never
   wrong. I'd like to be."
 - **Fits:** Mosquibee Island, at the great hive by Bzzra, ch 4 on. A static figure.
 - **Cost S:** `zbee2` already wears a little crown; add a larger crown and a short cape.
@@ -686,23 +710,27 @@ kangaroo body is ever made.
 Filter used: an existing race body, an existing location, no main-path flag, no named person displaced, mostly A, and
 spread across the places.
 
+Every resident in the game already has a name (`n_<id>`), so a P178 "swap" still retires a named resident. Each one
+below is therefore **an addition by default**. Swapping one in for a named resident is the user's choice, and the
+P178 worker carries it out.
+
 | # | Who | Where (chapters) | Kind | Replaces / adds | Cost |
 |---|---|---|---|---|---|
-| 1 | **Miss Bloop** (Grobo) | Bazoo's shop, Citadel (1–2, 8, epilogue) | Side | adds, indoors | S–M |
-| 2 | **Zed** (Grobo) | plateau, beach, square, Citadel (1–2, 8, epilogue) | Ambient | **P178 slot** (Ume or Oda) | S |
-| 3 | **Felix** (Rabbibunny) | the harbour, Citadel (1–2, 8, epilogue) | Ambient | **P178 slot** (Marda) | S |
+| 1 | **Miss Bloop** (Grobo) | Bazoo's shop, Citadel (1–2, epilogue; ch 8 needs a `stays` entry) | Side | adds, indoors | S–M |
+| 2 | **Zed** (Grobo) | plateau, beach, square, Citadel (1–2, 8, epilogue) | Ambient | adds, or a swap for Ume or Oda (the user picks) | S |
+| 3 | **Felix** (Rabbibunny) | the harbour, Citadel (1–2, 8, epilogue) | Ambient | adds, or a swap for Marda (the user picks) | S |
 | 4 | **The Quetch in Love, "Amos"** (Quetch) | the plateau tree, Citadel (1 on) | Side, extends H-11 | adds a static figure (quiet spot) | S–M |
-| 5 | **Ferdi**, the grown-up pupil (Grobo) | Citadel Spaceport terminal (1 on) | Ambient | one terminal traveller | S |
+| 5 | **Ferdi**, the grown-up pupil (Grobo) | Citadel Spaceport terminal (1 on) | Ambient | adds, or a swap for one terminal traveller | S |
 | 6 | **Leone** (Sphero) | the School of Magic (4 on) | Ambient | adds | S |
 | 7 | **Tabata** (Quetch) | the School of Magic (4 on) | Ambient, with a theme | adds | S |
-| 8 | **Anatole** (Sphero) | Kesh, by the ferry board (4 on) | Ambient | adds (Kesh is quiet) | S |
-| 9 | **Carlo** (Quetch) | Kesh, with Anatole (4 on) | Ambient | adds | S |
+| 8 | **Anatole** (Sphero) | Port-Ludo's pitch with #73 (Kesh's ferry board until then) (4 on) | Ambient | adds (a quiet place) | S |
+| 9 | **Carlo** (Quetch) | with Anatole (4 on) | Ambient | adds | S |
 | 10 | **Johnny Rocket** (Sup) | the Imperial Hotel's pool, Otringal (4 on) | Ambient | adds | M |
 | 11 | **Queen Astrid** (Mosquibee) | the great hive, Mosquibee Island (4 on) | Ambient | adds | S |
-| 12 | **Colonel Kroptman** (Sphero, LBA1) | Lhar (6), then the monastery camp (7 on) | Ambient | one Lhar villager slot | S |
+| 12 | **Colonel Kroptman** (Sphero, LBA1) | Lhar (6), then the monastery camp (7 on) | Ambient | adds (travels with Lhar's second trip) | S |
 
 **Why these twelve.**
-- **Spread:** five on Citadel (2 of them P178 swaps), four on Desert Island, two on Zeelich's islands and one in the
+- **Spread:** five on Citadel (Zed and Felix can be P178 swaps), four on Desert Island, two on Zeelich's islands and one in the
   Hamalayi, which has no LBA face yet.
 - **Iconic people the tester named:** Miss Bloop, Zed, Felix, Leone, Tabata, Johnny Rocket and Queen Astrid. The
   kidnapped pupils are represented by Ferdi.
@@ -711,13 +739,18 @@ spread across the places.
   - Anatole and Carlo answer Ker'aooc's existing line about the bowls players.
   - Astrid names the queen Bzzra already mentions.
   - Johnny uses the hotel's pool and deck chairs.
+  - Leone pairs with Ker'aooc, who becomes a Sphero (P183c). Anatole and Carlo get their LBA2 home when #73 brings
+    Port-Ludo back.
 - **Cheap:** eleven use an existing body (S, or S–M with a small quest). Johnny needs one outfit variant (M). No new
   species.
-- **Story-safe:** Zed's warm mushrooms and Tabata's question echo the project's benefits and costs without exposing
-  them. Nothing touches a main-path flag or the end of ch 15–16.
+- **Story-safe:**
+  - Zed's warm mushrooms come before the reveal (ch 1–2) and explain nothing.
+  - Tabata, Johnny and Astrid appear from ch 4, after the plan and the shell are known, and only comment on what the
+    player knows.
+  - Nothing touches a main-path flag or the end of ch 15–16.
 
 **Wave 2 (B):** Bob; Pat and Fab (the H-11 band payoff); Aristide; Bunny; Chedil Amiradoo; the Brune family (Mrs
-Brune, Nina, Rufus with the Discreet-mode callback); the school teacher (if not taken for ch 8); Teo the roof boy;
+Brune, Nina, Rufus with the Discreet-mode callback); the school teacher (she comes with #72, the school's return); Gaspard the roof boy;
 Paul; Bruce; Bob Vortix; Arno, Annie and Johnny (Wannies); Rick; the Captain; Mr Kurtz; Joan Loumin (a Tie). Also
 Moya (A, but L: a new body, and it gives DES-1 its puzzle), Rose-Marie and Ernestine (both L).
 
