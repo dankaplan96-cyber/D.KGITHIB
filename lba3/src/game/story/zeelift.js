@@ -255,7 +255,8 @@ export class LiftThread {
         if (!f.zt_bell) return c([['zl_kell', 'zt_kell_wait']]);
         if (!f.zt_feed) return c([['zl_kell', 'zt_kell_wait2']]);
         if (!f.zt_water) return c([['zl_kell', 'zt_kell_wait3']]);
-        if (!f.zt_kellThanks) return c([['zl_kell', 'zt_kell_done']], () => { f.zt_kellThanks = true; g.save(false); });
+        // (VESK-176: and the first hint that the chief is a Mill Lane boy)
+        if (!f.zt_kellThanks) return c([['zl_kell', 'zt_kell_done'], ['zl_kell', 'vk_kell_lane']], () => { f.zt_kellThanks = true; g.save(false); });
         return c([['zl_kell', f.c2_veskDown ? 'zt_kell_later' : 'zt_kell_after']]);
       case 'zl_irsa':
         if (!cur) return c([['zl_irsa', this.story.cur?.key === 'home' ? 'zt_irsa_home' : this.on ? (f.c2_veskDown ? 'zt_irsa_later' : 'zt_irsa_after') : 'zt_irsa_idle']]);
@@ -725,7 +726,9 @@ export class KellThread {
       if (f.cn_kell && this.kellUp) return c([['zl_kell', 'cn_kell_after']]);
       if (f.cn_closed && !f.cn_kell && !f.c9_plans) {
         if (f.cn_kellAsk) return c([['zl_kell', 'cn_kell_wait']]);
-        return c([['zl_kell', 'cn_kell_1'], ['hero', 'cn_tw_kell'], ['zl_kell', f.zt_water ? 'cn_kell_2' : 'cn_kell_2b'], ['zl_kell', 'cn_kell_3']], () => {
+        // (VESK-176: why his order is all about this lane: Vesk grew up on it, his mother a Quetch from Citadel)
+        return c([['zl_kell', 'cn_kell_1'], ['hero', 'cn_tw_kell'], ['zl_kell', f.zt_water ? 'cn_kell_2' : 'cn_kell_2b'],
+          ['hero', 'vk_tw_kell9'], ['zl_kell', 'vk_kell9a'], ['zl_kell', 'vk_kell9b'], ['hero', f.hs_notes ? 'vk_tw_kell9_pic' : 'vk_tw_kell9b'], ['zl_kell', 'cn_kell_3']], () => {
           f.cn_kellAsk = true; g.updateObjective(); g.save(false);
           // the deck comes down for them (the cart stays up at the filler)
           const L = this.L; this.busy = true; g.audio.play('lever', L.spots.kell); g.audio.play('liftWinch', L.deck);
@@ -735,7 +738,7 @@ export class KellThread {
       return false;
     }
     if (id === 'zl_brel') { if (this.dry()) return c([['zl_brel', 'cn_lane_brel']]); if (f.cn_lane) return c([['zl_brel', 'cn_brel_late']]); return false; }
-    if (id === 'zl_irsa' && this.dry()) return c([['zl_irsa', 'cn_lane_irsa']]);
+    if (id === 'zl_irsa' && this.dry()) return c([['zl_irsa', 'cn_lane_irsa'], ['zl_irsa', 'vk_irsa9']]);   // (VESK-176: she taught him)
     return false;
   }
 

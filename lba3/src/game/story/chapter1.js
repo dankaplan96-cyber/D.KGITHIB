@@ -345,7 +345,8 @@ export class Chapter1 extends ChapterBase {
         });
         // (DIALOGUE-EDIT: before the ferry has come in he can't have seen it: c1_doran_due)
         return c([['doran', f.c1_valve_depot ? 'c1_doran_depot' : f.c1_task ? 'c1_doran_drones' : f.c1_arrived ? 'c1_doran_idle' : 'c1_doran_due']]);
-      case 'xil': return c([['xil', f.c1_water ? 'c1_xil_2' : 'c1_xil_1']]);
+      // (VESK-176: once Vesk has landed, Xil has seen him: a Quetch's ears, a Zeelich dock boy's haggling)
+      case 'xil': return c([['xil', f.c1_water ? 'c1_xil_2' : 'c1_xil_1'], ...(f.c1_arrived ? [['xil', 'vk_xil']] : [])]);
       case 'pippa':
         this.chain([['pippa', f.c1_veskGone ? 'c1_pippa_2' : f.c1_water ? 'c1_pippa_heat' : 'c1_pippa_1']], () => g.openShop());
         return true;

@@ -56,4 +56,6 @@ Object.assign(STR.en, {
   // ---- the harbour sheds
   cs_shed_doran: "Doran's shed. Nets, oars and a padlock. He keeps the key on a string round his neck.",
   cs_shed_harbour: "The harbour master's shed: ropes, buoys, tide tables. Shut. Its key hangs in Odile's customs booth.",
+  // VESK-176 (P176): Vesk carries both worlds: his mother a Quetch from Citadel, his father a Zeelich docker (docs/lba-maturity/VESK-176.md)
+  vk_poster: "(Pinned beside them, a project poster: ONE WARMTH, TWO WORLDS, over a portrait of the chief engineer. Someone has pencilled an arrow at his face: WHICH ONE IS HE FROM?)",
 });

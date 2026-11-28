@@ -105,4 +105,8 @@ Object.assign(STR.en, {
   hs_box_empty: 'Empty.',
   // ---- the empty store (chapters 3 on)
   hs_store_empty: 'Swept clean. Square marks in the dust where the crates stood.',
+  // VESK-176 (P176): Vesk carries both worlds: his mother a Quetch from Citadel, his father a Zeelich docker (docs/lba-maturity/VESK-176.md)
+  vk_hs_pic: "(Tucked in the back cover: an old picture of Citadel's harbour, soft from handling, with no project lift on the quay. On the back, in another hand: 'Go and see it for me.')",
+  vk_hs_pic_tw: "Our harbour, before the project ever came. Who asked him to come and see it?",
+  vk_hs_pic2: "(The old picture of Citadel's harbour is still in the back of the notebook. 'Go and see it for me.')",
 });

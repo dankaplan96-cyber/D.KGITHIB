@@ -200,4 +200,6 @@ Object.assign(STR.en, {
   zt_kell_lunch_after: "Bread tastes better when somebody else drives.",
   zt_lunch_brel_after: 'Paper for the archive, up the back way. Every week, and never a thank-you.',
   zt_j_lunch: "I ran Kell's lift for one trip while he went for his bread. From the handle he can't see the deck, so he watches a cloth tied on the cable: when it reaches the nail on the frame, the deck is level with the landing.",
+  // VESK-176 (P176): Vesk carries both worlds: his mother a Quetch from Citadel, his father a Zeelich docker (docs/lba-maturity/VESK-176.md)
+  vk_kell_lane: "The chief will hear of it on his platform. He ran errands on this lane before he ran anything else.",
 });

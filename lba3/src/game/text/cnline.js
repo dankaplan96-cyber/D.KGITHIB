@@ -128,4 +128,12 @@ Object.assign(STR.en, {
   cn_j_stop: "The council ordered the bore stopped and I threw the stop. The drill stopped. The kicks did not. Mill Lane lost its water, as Vesk wrote it would.",
   cn_j_iso: "Baldino's isolator holds one relay against the loose line, never two.",
   cn_j_lane: "The isolator on Kell's feed box gave Mill Lane its lift and its water back. Every other station will need the same, all at once.",
+  // VESK-176 (P176): Vesk carries both worlds: his mother a Quetch from Citadel, his father a Zeelich docker (docs/lba-maturity/VESK-176.md)
+  vk_tw_kell9: "His order is all about your lane. Why does Vesk care so much about Mill Lane?",
+  vk_kell9a: "Because he grew up on it. His father worked this dock, and his mother was a Quetch from your Citadel, here long before the shuttles.",
+  vk_kell9b: "She never said how she came, and nobody up top believed her about the two suns. She kept one picture of her harbour, and he swore he'd go and see it.",
+  vk_tw_kell9b: "He went. And now he's drilling under it.",
+  vk_tw_kell9_pic: "I've seen that picture, in his desk under the fort. And now he's drilling under that harbour.",
+  vk_irsa9: "He swept this floor as a boy, and he heard a bad valve before I did. He still buys every pump from me, and he still left this lane off his ships.",
+  vk_vesk_wire: "Of course I cut it. I grew up between two worlds that could each do without my mother, and without me. This bore is the first thing neither of them can let go of.",
 });

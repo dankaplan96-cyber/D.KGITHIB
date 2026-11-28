@@ -96,7 +96,13 @@ export class CitadelStands extends ChapterBase {
     const g = this.game, h = g.hero;
     const say = (key) => { g.say('', [t(key)]); return true; };
     switch (it.kind) {
-      case 'cs_board': g.audio.play('paper'); return say(`cs_board_${it.which}_${this.townState()}`);
+      case 'cs_board': {
+        g.audio.play('paper');
+        // (VESK-176: from Vesk's arrival to the evacuation the square's board carries the project's poster, pencilled on)
+        const st = this.townState(), poster = it.which === 'square' && (st === 'hot' || st === 'mid');
+        g.say('', [t(`cs_board_${it.which}_${st}`), ...(poster ? [t('vk_poster')] : [])]);
+        return true;
+      }
       case 'cs_info': g.audio.play('select'); return say(it.key);
       case 'cs_cart': return say(it.key === 'cs_cart_port' ? (portPhase(this.story) === 'grounded' ? 'cs_cart_port_g' : 'cs_cart_port') : it.key);
       case 'cs_shed': g.audio.play('doorLocked'); return say(it.key);

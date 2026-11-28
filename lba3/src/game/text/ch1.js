@@ -176,4 +176,6 @@ Object.assign(STR.en, {
   dw_radio_2: 'And all of you up to the station gate. Half the town will be up here asking about their water.',
   dw_go: 'Now he tells us. Come on, boy.',
   dw_go_fight: 'You heard him. Your lucky day.',
+  // VESK-176 (P176): Vesk carries both worlds: his mother a Quetch from Citadel, his father a Zeelich docker (docs/lba-maturity/VESK-176.md)
+  vk_xil: "And the project's chief engineer: a Quetch's ears, but he haggles like a boy from Zeelich's docks. He had my best tea at half price before he'd finished waving.",
 });
