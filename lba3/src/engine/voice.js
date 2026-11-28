@@ -656,7 +656,7 @@ export function lettersOf(s) {
 }
 // how near a clip's syllables are to a clause's letters: 0 (nothing alike) to 1 (every onset and vowel alike), the
 // letters laid evenly over the clip's syllables
-function letterLike(clip, L) {
+export function letterLike(clip, L) {
   const S = clip.s || [];
   if (!S.length || !L.length) return 0;
   let sum = 0;
@@ -717,7 +717,10 @@ function hesitates(v, text, meta) { return !!v && v.manner === 'hesitate' && !me
 // gaps and the rate: tests compare two sayings of a line by it). b: [bank id, rate, set]. The line is fitted to maxDur (a
 // cinematic's subtitle): each clause a shorter clip first, longest first, then its last clauses are left out; the clips
 // are never stretched.
-function lineClips(info, b, v, text, plan, meta, maxDur, noLetters = false) {
+// (tools: the letters' steer off, for the listening A/B of VOICES-161: the same lines chosen by punctuation alone)
+let LETTERS = true;
+export function setLetterSteer(on) { LETTERS = !!on; }
+function lineClips(info, b, v, text, plan, meta, maxDur, noLetters = !LETTERS) {
   const [id, rate, set] = b, seed = hashStr(`${set}:${id}:${v.id}|${text}`), used = new Set(), picks = [];
   const x = set === 'x';
   if (plan.phrases[0]?.g.syl[0]?.hum && info.len.hm) { const c = exprClip(info, 'hm', 1, seed, { used }); if (c) picks.push({ c, gap: HM_GAP }); }
@@ -818,10 +821,11 @@ export class Babble {
     if (e.state === 'loading' && now - W.t < BANK_WAIT) return;
     this.waiting = null;
     if (e.state !== 'ready') { this._note(W.text, 'silent', e.state === 'failed' ? 'failed' : 'late'); return; }
-    // (a cinematic's line fits what is left of its subtitle; a line with too little left is not begun)
+    // (a cinematic's line with too little of its subtitle left is not begun; otherwise it is the same performance as
+    //  with its bank at hand (P161: fitted to the whole subtitle, not to what is left), released when the subtitle ends)
     const left = this.opts.maxDur ? this.opts.maxDur - (now - W.t) : null;
     if (left != null && left < 0.5) { this._note(W.text, 'silent', 'late'); return; }
-    this._speak(W.text, b, e, left);
+    this._speak(W.text, b, e, this.opts.maxDur);
   }
   // the talking mouth now: {o: how open (0-1), r: how round}; the visible syllables are the audible ones, same timing
   mouth(now = this.mt) {
