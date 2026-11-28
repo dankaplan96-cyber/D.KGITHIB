@@ -461,6 +461,7 @@ export class HUD {
     D.el.style.setProperty('--spk-lo', '#' + c.clone().multiplyScalar(0.6).getHexString());
     D.el.classList.remove('hidden');
     this.game.audio.babble?.start(nameKey);
+    this.game.audio.babble?.prepareLines?.(nameKey, lines);   // (P170: the box's dubbed lines fetched and decoded now)
     this._line();
   }
   _line() {
@@ -474,7 +475,7 @@ export class HUD {
   advance(auto = false) {
     const D = this.dialog;
     if (!this.talking) return;
-    if (D.shown < D.full.length) { D.shown = D.full.length; D.text.textContent = D.full; this.game.audio.babble?.hush?.(); return; } // (the voice stops with the skipped text)
+    if (D.shown < D.full.length) { D.shown = D.full.length; D.text.textContent = D.full; this.game.audio.babble?.reveal?.(); return; } // (the gibberish stops with the skipped text; P170: a dubbed line says its words to the end, the next key releases it)
     D.i++;
     if (!auto) this.game.audio.play('select');
     if (D.i >= D.lines.length) {
@@ -494,6 +495,8 @@ export class HUD {
       if (!this.autoTalk || !D.full) return;
       const words = D.full.split(/\s+/).length, slow = (this.textRate ?? 50) < 40 ? 1.3 : 1;
       D.readT = (D.readT || 0) + dt;
+      // (P170: a dubbed line is not cut by the reading time: the box moves on half a second after its words end)
+      if (this.game.audio.babble?.dubbing) D.readT = Math.min(D.readT, Math.min(7, 1.6 + words * 0.28) * slow - 0.5);
       if (D.readT >= Math.min(7, 1.6 + words * 0.28) * slow) { D.readT = 0; this.advance(true); }
       return;
     }
