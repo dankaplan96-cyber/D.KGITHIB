@@ -3282,7 +3282,8 @@ def build_sphero(name):
         # (CONNECT-1: the thigh began 3 cm under the star's lower edge (the leg hung in the air under the body); it starts
         # inside the body now, 45 units above the hip joint)
         tube(b.P('thigh' + s, coat, lambda p, s=s, k=kn[1]: {'hip' + s: 1 - smooth(k + 0.05, k - 0.03, p[1]), 'knee' + s: smooth(k + 0.05, k - 0.03, p[1])}, 50), hp if os.environ.get('CONNECT_OLD') else (hp[0], hp[1] + 45 * u, hp[2]), kn, 30 * u, 26 * u, 7)
-        sphere(b.P('knee' + s, coatD, 'knee' + s, 50), kn, 42 * u, 8, 6)
+        if not L.get('robe175'):   # (CHARS-175: under Ker'aooc's robe the ball knees came through it in a stride and a seat)
+            sphere(b.P('knee' + s, coatD, 'knee' + s, 50), kn, 42 * u, 8, 6)
         # (CONNECT-1: the shin ended 4 cm above its flat foot; now down into it)
         tube(b.P('shin' + s, L.get('hair', '#ef7b53'), 'knee' + s, 50), kn, (ft[0], 60 * u if os.environ.get('CONNECT_OLD') else 24 * u, ft[2]), 24 * u, 20 * u, 6)
         f = b.P('foot' + s, L.get('shoes', '#1f4a27'), 'foot' + s, 30)

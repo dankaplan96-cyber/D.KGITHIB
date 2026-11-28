@@ -532,7 +532,7 @@ LOOKS.twinsenSculpt = { ...LOOKS.twinsen, poly: null };
 // nothing is the game as before. Each row changes the looks it names (below) and takes their models from assets/poly175/
 // (tools/chars175-build.mjs builds them on the changed skeletons; Joe's row is his height alone, no new model). Without the
 // switch nothing is fetched or changed. Twinsen, Zoé, the guards, the Spheros, the Mosquibees, the Sups, Vesk and Baldino are
-// in no row. The bunny and citadel rows share six models: they are built together (one rebuild to take one without the other).
+// in no row. The bunny and citadel rows share six models: either turns on both (one rebuild to take one without the other).
 const r3 = (x) => Math.round(x * 1000) / 1000;
 const Q175_MEN = ['gilbert', 'worker', 'worker_b', 'archivist', 'archivist_b', 'farmerA', 'farmerA_b', 'lharMan', 'lharMan_b', 'dallan'];
 const Q175_WOMEN = ['councilB', 'lharWoman', 'kira', 'lharWoman_b', 'tarra', 'nell'];
@@ -556,7 +556,7 @@ export const C175_ROWS = {
   })),
   // 4: Grobos taller on longer legs (the body no longer sits on the ground), bigger, friendlier eyes, the mouth wider each
   // side of the trunk (read under it from the front)
-  grobo: () => Object.fromEntries(G175.map((n) => [n, { legLen: 1.0, height: r3((LOOKS[n].height || 1) * 1.07), eyeS: 1.5, browK: 0.75, cp: { mouthW: 1.3, mouthH: 1.25 } }])),
+  grobo: () => Object.fromEntries(G175.map((n) => [n, { legLen: 1.0, height: r3((LOOKS[n].height || 1) * 1.07), eyeS: 1.5, browK: 0.75, cp: { mouthH: 1.25 } }])),
   // 5: Joe the Elf a little smaller (his height only: the same model)
   joe: () => ({ joe: { height: 0.66 } }),
   // 7: Wannies taller, orange-brown fur; the hooded ones (below: *_h) for Zeelich's sunny surface
@@ -594,14 +594,19 @@ export const CHARS175 = (() => {
     else if (w.startsWith('arthur')) { rows.add('arthur'); const o = w.split('=')[1]; if (ARTHUR175[o]) arthur = o; }
     else if (C175_ROWS[w]) rows.add(w);
   }
+  // (the bunny and citadel rows share six models, built together: either one turns on both, so a body never meets a skeleton
+  //  it was not built on; to take one alone, rebuild those six with that row only — docs/lba-maturity/CHARS-175.md)
+  if (rows.has('bunny') || rows.has('citadel')) { rows.add('bunny'); rows.add('citadel'); }
   return { rows, arthur };
 })();
 // the looks whose model comes from assets/poly175/<file>.json: look name → file name
 export const C175_POLY = {};
+const C175_OLD = {};   // (each changed look as shipped: put back if its new model does not load, so a body always fits its skeleton)
 if (CHARS175.rows.size) {
   for (const r of CHARS175.rows) {
     if (r === 'arthur') continue;
     for (const [n, o] of Object.entries(C175_ROWS[r]())) {
+      C175_OLD[n] ??= { ...LOOKS[n] };
       Object.assign(LOOKS[n], o, o.cp ? { cp: { ...(LOOKS[n].cp || {}), ...o.cp } } : {});
       if (r !== 'joe') C175_POLY[n] = n;
     }
@@ -609,6 +614,7 @@ if (CHARS175.rows.size) {
   if (CHARS175.rows.has('wannie')) for (const n of ['zmole1', 'zmole2']) { LOOKS[n + '_h'] = { ...LOOKS[n], hood: HOOD175 }; C175_POLY[n + '_h'] = n + '_h'; }
   if (CHARS175.rows.has('arthur')) {
     const base = { ...LOOKS.arthur };
+    C175_OLD.arthur ??= base;
     for (const [k, o] of Object.entries(ARTHUR175)) { LOOKS['arthur_' + k] = { ...base, headS: 1.04, ...o.look, castAs: 'arthur' }; C175_POLY['arthur_' + k] = 'arthur_' + k; }
     LOOKS.arthur = { ...LOOKS['arthur_' + CHARS175.arthur] };
     C175_POLY.arthur = 'arthur_' + CHARS175.arthur;
@@ -1886,8 +1892,12 @@ export async function preloadCharacters() {
   // (CHARS-175: with the switch on, the changed looks' models from assets/poly175/; a missing one keeps the shipped model,
   //  whose skeleton then no longer matches the changed look: tools/chars175-build.mjs builds them all)
   await Promise.all(Object.entries(C175_POLY).map(async ([n, f]) => {
-    try { const r = await fetch(`assets/poly175/${f}.json`); if (r.ok) POLY[n] = await r.json(); } catch { /* the shipped model */ }
+    let ok = false;
+    try { const r = await fetch(`assets/poly175/${f}.json`); if (r.ok) { POLY[n] = await r.json(); ok = true; } } catch { /* the shipped model */ }
+    // (not there — a packed build carries assets/poly/ only, tools/game-files.mjs —: the look as shipped, with its shipped model)
+    if (!ok && C175_OLD[n]) { for (const k of Object.keys(LOOKS[n])) delete LOOKS[n][k]; Object.assign(LOOKS[n], C175_OLD[n]); }
   }));
+  if (C175_OLD.desertTrader && LOOKS.desertTrader.legLen == null) LOOKS.blTrader = { ...LOOKS.desertTrader, poly: 'desertTrader' };
   const sv = sleeveVariant();
   if (sv && POLY.twinsen) {
     try { const r = await fetch(`assets/poly/twinsen-sleeve${sv}.json`); if (r.ok) POLY.twinsen = applyPolyDelta(POLY.twinsen, await r.json()); } catch { /* the default sleeve */ }

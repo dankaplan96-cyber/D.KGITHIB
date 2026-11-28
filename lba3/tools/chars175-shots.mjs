@@ -18,14 +18,14 @@ const g = (looks, extra = '') => ({ kind: 'game', looks, q: `c=twinsen,${looks.j
 const talk = (look, fy, extra = '', fd = 1.25) => ({ kind: 'talk', looks: [look], q: `c=${look}&views=0.5&focus=head&fd=${fd}&fy=${fy}&cpitch=0.08&light=neutral&labels=0&props=0&grid=0&t=0.5&mouth=0.3${extra}` });
 // the rows: id, caption, the switch for "after", the shots (each [before, after] where the two differ)
 const ROWS = [
-  { id: 'quetch', title: '1  Quetch adults', note: 'head ×1.3, body ×1.16, limbs ×1.25, shoulders ×1.08; women 0.90–0.92 → 0.95, men 0.97–0.98 → 1.0', on: 'quetch',
-    shots: [g(['zoe', 'gilbert', 'lharWoman', 'dallan', 'nell', 'farmerA']), talk('lharWoman', 0.02)] },
-  { id: 'bunny', title: '2  Rabbibunnies', note: 'head ×1.7 (ears ×0.72 of it), body ×1.42, limbs ×1.55, legs 0.9; wizards stay taller than Twinsen', on: 'bunny',
+  { id: 'quetch', title: '1  Quetch adults', note: 'head ×1.3, body ×1.16, limbs ×1.25, shoulders ×1.08; women 0.90–0.92 → 0.95, men 0.97–0.98 → 1.0 (the Quetch guard, last, unchanged)', on: 'quetch',
+    shots: [g(['zoe', 'gilbert', 'lharWoman', 'dallan', 'nell', 'farmerA', 'vguard']), talk('lharWoman', 0.02)] },
+  { id: 'bunny', title: '2  Rabbibunnies', note: 'head ×1.7 (ears ×0.72 of it), body ×1.42, limbs ×1.55, legs 0.9; wizards stay taller than Twinsen (shown with row 9\'s clothes: the two rows share six models)', on: 'bunny',
     shots: [g(['mira', 'pippa', 'ilka', 'odile', 'magus']), talk('pippa', 0.0)] },
   { id: 'heads', title: '3  Heads (Quetch, Rabbibunny)', note: 'the tester\'s top item: talk close-ups, front', on: 'quetch,bunny',
     shots: [{ kind: 'heads', looks: ['farmerA', 'tarra', 'mira'], q: 'c=farmerA,tarra,mira&views=0&labels=0&props=0&grid=0&cy=1.9&ly=1.82&dist=3.1&gap=0.7&fov=30&light=neutral&t=0.5' }] },
-  { id: 'grobo', title: '4  Grobos', note: 'legs 0.8 → 1.0, height ×1.07, eyes ×1.5, lighter brows, the mouth wider each side of the trunk', on: 'grobo',
-    shots: [g(['doran', 'hesk', 'bram', 'yorna']), { ...talk('doran', 0.15, '&mouth=0.6', 2.3), q: talk('doran', 0.15, '&mouth=0.6', 2.3).q.replace('views=0.5', 'views=0.15') }] },
+  { id: 'grobo', title: '4  Grobos', note: 'legs 0.8 → 1.0, height ×1.07, eyes ×1.5, lighter brows, the lips 1.25× taller; Baldino and the Grobo guard (last two) unchanged', on: 'grobo',
+    shots: [g(['doran', 'hesk', 'bram', 'yorna', 'baldino', 'vguardG']), { ...talk('doran', 0.15, '&mouth=0.6', 2.3), q: talk('doran', 0.15, '&mouth=0.6', 2.3).q.replace('views=0.5', 'views=0.15') }, { ...talk('hesk', 0.15, '&mouth=0.6', 2.3), q: talk('hesk', 0.15, '&mouth=0.6', 2.3).q.replace('views=0.5', 'views=0') }] },
   { id: 'joe', title: '5  Joe the Elf', note: 'height 0.74 → 0.66 (the same model)', on: 'joe', shots: [g(['joe'])] },
   { id: 'arthur', title: '6  Arthur: three options', note: 'A Skipper (life vest), B Tinkerer (goggles, apron), C Twinsen\'s heir (ponytail, red scarf)', on: 'arthur',
     shots: [{ ...g(['arthur']), after: g(['arthur_a', 'arthur_b', 'arthur_c']) }, { kind: 'talk3', looks: ['arthur'], q: 'c=arthur&views=0.5&labels=0&props=0&grid=0&cy=1.62&ly=1.55&dist=3.4&fov=30&light=neutral&t=0.5', after: { kind: 'talk3', looks: ['arthur_a', 'arthur_b', 'arthur_c'], q: 'c=arthur_a,arthur_b,arthur_c&views=0.5&labels=0&props=0&grid=0&cy=1.62&ly=1.55&dist=3.4&gap=0.75&fov=30&light=neutral&t=0.5' } }] },
@@ -34,17 +34,22 @@ const ROWS = [
   { id: 'franco', title: '8  Francos', note: 'orange skin, big long eyes, a bigger mouth; the face rigid on the head (pivot under the face)', on: 'franco',
     shots: [g(['nara', 'oku', 'clerk', 'keeper_b']), { ...talk('nara', -0.1), after: talk('nara', 0.23) }] },
   { id: 'nara', title: '8b Nara\'s face (the user\'s zoom)', note: 'front and ¾, concerned and talking: before ~1 % of the eyes and 13 % of the mouth sank; after 0 %', on: 'franco',
-    shots: [0, 0.7].map((v) => ({ kind: 'talk', looks: ['nara'], q: `c=nara&views=${v}&focus=head&fd=0.95&fy=-0.13&cpitch=0.05&labels=0&props=0&grid=0&t=0.5&light=neutral&face=concerned&mouth=0.8`, fyAfter: 0.2 })) },
+    shots: [0, 0.7].map((v) => ({ kind: 'talk', looks: ['nara'], q: `c=nara&views=${v}&focus=head&fd=0.95&fy=-0.13&cpitch=0.05&labels=0&props=0&grid=0&t=0.5&light=neutral&face=concerned&mouth=0.8`, fyAfter: 0.1 })) },
   { id: 'citadel', title: '9  Citadel\'s clothes', note: 'shirts and jackets to the hips over trousers, a knee dress, aprons, bright colours (Ilka, the desert scientist, keeps hers)', on: 'bunny,citadel',
     shots: [g(['mira', 'pippa', 'farmerB', 'farmerB_b', 'weaver', 'odile'])] },
   { id: 'keraooc', title: '10 Ker\'aooc a Sphero', note: 'blue robe, tall blue hat with the white pompom, long white beard', on: 'keraooc',
     shots: [g(['keraooc', 'sphero1']), { kind: 'talk', looks: ['keraooc'], q: 'c=keraooc&views=0.45&labels=0&props=0&grid=0&cy=1.35&ly=1.05&dist=3.0&fov=30&light=neutral&t=0.5&mouth=0.3' }] },
+  { id: 'clips', title: '11 Clips: walk, talk, sit', note: 'the riskiest new bodies in motion (frozen frames): a Quetch, a Rabbibunny, a Grobo, a hooded Wannie, Nara (pivots moved), Ker\'aooc (new rig), Arthur B', on: 'new',
+    shots: [['walk', 0.4, ''], ['talk', 0.9, '&mouth=0.7'], ['sit', 1.2, '']].map(([a, t, x]) => {
+      const q = (L) => `c=${L}&views=0.9&anim=${a}&t=${t}&labels=0&props=0&grid=0&cy=1.5&ly=0.95&dist=10.8&gap=0.9&fov=30&light=neutral${x}`;
+      return { kind: 'clips', looks: [], q: q('lharWoman,pippa,doran,zmole1,nara,keraooc,arthur'), after: { kind: 'clips', looks: [], q: q('lharWoman,pippa,doran,zmole1_h,nara,keraooc,arthur_b') } };
+    }) },
 ];
 const only = process.argv[2] ? process.argv[2].split(',') : null;
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const tris = {};
 async function shoot(spec, on, file) {
-  const big = spec.kind === 'game', W = big ? 1280 : spec.kind === 'heads' || spec.kind === 'talk3' ? 1200 : 560, H = big ? 720 : 560;
+  const big = spec.kind === 'game', W = big ? 1280 : spec.kind === 'clips' ? 820 : spec.kind === 'heads' || spec.kind === 'talk3' ? 1200 : 560, H = big ? 720 : 560;
   const p = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: big ? 2 : 1 });
   await serveLocal(p);
   p.on('pageerror', (e) => console.error('pageerror', e.message));
