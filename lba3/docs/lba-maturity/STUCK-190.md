@@ -126,11 +126,16 @@ Saved flags: `p190_br_<arch, bypass, dunn, chain>`.
 
 - `node tests/dialogue-check.mjs`: **PASS**. Baseline 6674 keys, 233 warnings; now 6707 keys, 233 warnings, Hebrew 100%.
 - `node --check` on every touched file; the edge helper checked by hand in node (segment ends, a turned segment, a ring).
-- Browser suites (the standing rule: at most two, once each, SERVE=1): results below.
+- Browser suites (the standing rule: at most two, once each, SERVE=1; automated runtime only):
+  - `SERVE=1 node tests/puzzles-182.mjs`: **20 passed, 0 failed** (all four parts in one run; the c3b flake did not
+    recur). It ran on commit `a203ece9`. The review fixes in `eefd5032` (the copper pipe, the form's signing spot, the
+    valves hint's silence, the discs' toast, the holomap line) came during and after that run and are outside its parts.
+  - `SERVE=1 node tests/chapter5.mjs`: **23 passed, 0 failed**, VERDICT PASS, on `eefd5032` (covers steam.js: the jar,
+    the shovel, the hangar).
 - **Not run (cover changed code):** `tests/equip2.mjs` (lance), `tests/equip2b.mjs` (fork, flask, niche, wheel, chest),
   `tests/arsenal.mjs` (nooks, gain), `tests/chapter4.mjs` / `digtest` (keypad, discs, relief), `tests/chapter10.mjs`
   (valves), `tests/exp-ballastra.mjs` (bypass, door, chain), `tests/wave8.mjs` (arch), `tests/reach-approach.mjs`
-  (the dials), the spaceport suites (counter). The new toasts add no dialogue steps; a suite that reads the toast log
+  (the dials), the spaceport suites (counter, the form's signing), `tests/chapter1.mjs` / segment 05 (the copper pipe). The new toasts add no dialogue steps; a suite that reads the toast log
   for an exact count could see one more toast.
 
 ## Left for the user
