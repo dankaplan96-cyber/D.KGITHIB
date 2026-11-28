@@ -32,6 +32,16 @@ export const FACES = {
 };
 FACES.urgent = FACES.determined; FACES.relieved = FACES.pleased;
 
+// P151: the face's depth under (x, y) in a talking mouth's surface grid (characters.js mouthSurf: the mouth's bone's frame,
+// about its pivot): bilinear; NaN off the face
+export function surfAt(G, x, y) {
+  const fx = (x - G.x0) / G.dx, fy = (y - G.y0) / G.dy;
+  if (!(fx >= 0 && fy >= 0 && fx <= G.nx - 1 && fy <= G.ny - 1)) return NaN;
+  const i = Math.min(G.nx - 2, Math.floor(fx)), j = Math.min(G.ny - 2, Math.floor(fy)), u = fx - i, v = fy - j, Z = G.z;
+  const a = Z[j * G.nx + i], b = Z[j * G.nx + i + 1], c = Z[(j + 1) * G.nx + i], d = Z[(j + 1) * G.nx + i + 1];
+  if (!(a === a && b === b && c === c && d === d)) { const k = (v < 0.5 ? j : j + 1) * G.nx + (u < 0.5 ? i : i + 1); return Z[k]; }
+  return (a * (1 - u) + b * u) * (1 - v) + (c * (1 - u) + d * u) * v;
+}
 // ------------------------------------------------------------------ blob shadow
 // LBA2 draws a shaded quad under every actor (AfficheShadow / DrawShadow).
 let blobGeo = null, blobMat = null;
@@ -472,17 +482,28 @@ export class Rig {
   // FACE-1: the mouth's shape under the expression: its corners turned up (a smile) or down, and a little wider or
   // narrower; drawn into the mouth's own vertices, the bend divided by the mouth's current height so a talking mouth
   // keeps the same curve. Rewritten only when the shape or the opening changes (48–96 vertices)
+  // P151: and each point kept as far off the face as it is at rest, where the face's surface under the mouth is known
+  // (u.surf, characters.js mouthSurf): opened, widened, pursed, smiling or frowning, the mouth follows the face's curve —
+  // a pursed frown sank its corners into the chin, a wide smile lifted them off a round face. Its rest shape is unchanged.
   _mouthShape(mo) {
     const u = mo.userData, F = this.face;
     if (!u.base) return;
     const sm = F.smile, sy = mo.scale.y || 1;
     mo.scale.x = (1 - 0.2 * this.mRound * this.mOpen) * F.wide;
-    if (Math.abs(sm - (u.sm ?? 0)) < 2e-3 && Math.abs(sy - (u.sy ?? sy)) < 2e-3 && u.sm != null) return;
-    u.sm = sm; u.sy = sy;
+    const sx = mo.scale.x, dp = mo.position.y - u.y0, th = mo.rotation.x;
+    if (Math.abs(sm - (u.sm ?? 0)) < 2e-3 && Math.abs(sy - (u.sy ?? sy)) < 2e-3 && (!u.surf || (Math.abs(sx - (u.sx ?? sx)) < 2e-3 && Math.abs(dp - (u.dp ?? dp)) < 2e-4 && Math.abs(th - (u.th ?? th)) < 2e-3)) && u.sm != null) return;
+    u.sm = sm; u.sy = sy; u.sx = sx; u.dp = dp; u.th = th;
     const mesh = mo.children[0], P = mesh?.geometry.attributes.position;
     if (!P) return;
-    const a = P.array, b = u.base, hw = u.hw, amp = hw * 0.28 * sm / sy;
-    for (let i = 0; i < a.length; i += 3) { const x = b[i] / hw; a[i + 1] = b[i + 1] + amp * x * x; }
+    const a = P.array, b = u.base, hw = u.hw, amp = hw * 0.28 * sm / sy, G = u.surf, r = u.rest, cs = Math.cos(th), sn = Math.sin(th);
+    for (let i = 0; i < a.length; i += 3) {
+      const x = b[i] / hw; a[i + 1] = b[i + 1] + amp * x * x;
+      if (!G) continue;
+      // (where the point shows: scaled, tilted back as the mouth opens (rotation.x), dropped; there its own distance off the
+      //  face at rest, s0 its face then: the local z that puts it so, through the tilt)
+      const y = sy * a[i + 1], yz = y * cs - b[i + 2] * sn + dp, s1 = surfAt(G, sx * b[i], yz), s0 = surfAt(G, b[i], r * b[i + 1]);
+      a[i + 2] = s1 === s1 && s0 === s0 ? (s1 + b[i + 2] - s0 - y * sn) / cs : b[i + 2];
+    }
     P.needsUpdate = true;
   }
 

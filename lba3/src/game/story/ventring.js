@@ -23,6 +23,7 @@ import { CH7_NEW } from '../ch7stage.js';
 import { PULSE } from '../winchline.js';
 import '../text/ch7.js';
 
+export const VENT_REACH = 4.9;   // (P162: from the vent's middle; its collider is r 3.4)
 const STILL = 1.2;   // (s the ring must have stood at rest for a kick to read it)
 
 export class VentRing {
@@ -44,7 +45,9 @@ export class VentRing {
   interactables(consider, dist) {
     const f = this.f, R = this.R, V = this.M?.vent, h = this.game.hero;
     if (!this.ready() || !this.inM() || !V || R.moving || h.actT > 0) return;
-    consider(dist(V.x, V.z), 4.2, f.c7_sealSeen ? { kind: 'c7ring', label: 'p_ring' } : { kind: 'c7vent', label: 'p_vent' });
+    // (P162, the local agent's playthrough 28.11: the vent's collider (r 3.4) keeps him 3.8 m from its middle, so a reach of
+    //  4.2 m from there was a 35 cm band round the ring to find: VENT_REACH, a band of about a metre)
+    consider(dist(V.x, V.z), VENT_REACH, f.c7_sealSeen ? { kind: 'c7ring', label: 'p_ring' } : { kind: 'c7vent', label: 'p_vent' });
   }
   interact(it) {
     const g = this.game, f = this.f, R = this.R, V = this.M?.vent, h = g.hero;

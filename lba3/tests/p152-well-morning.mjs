@@ -1,6 +1,6 @@
 // P152 (the user, pilot, 27.11): "At the start of chapter 2, Twinsen by the well: characters vanish, and he talks with
 // Gilbert, but Gilbert is not there." Chapter 1's last beat played by the game's own flow — down in the well with the
-// nodes awake, he steps past the barrier: Sendell's scene, its lines, endPrologue, the fade, chapter 2's card, the
+// strainer tick gone (WELL-71), he readies the ball in the recess: Sendell's scene, its lines, endPrologue, the fade, chapter 2's card, the
 // morning lines — then checked:
 //  - every line's speaker (an NPC) is present, shown, in Twinsen's scene and within talking distance of him;
 //  - the people who stood about the well when he went down are still there for the morning (or walk off in sight:
@@ -61,9 +61,10 @@ const before = await ev(() => {
   return { around, room: G.room?.id };
 });
 is('before: Gilbert stood by the well when Twinsen went down, then in the well', before, (v) => v.room === 'well' && v.around.gilbert?.shown);
-// the nodes awake (their count) and the barrier down; he walks past it into the last chamber: Sendell's scene
-await ev(() => { const G = game, R = G.rooms.well; G.flags.nodes = 3; if (R.barrier?.c) R.barrier.c.enabled = false; for (const n of R.nodes || []) n.lit = true;
-  const h = G.hero; h.pos.set(R.chamberX + 0.6, 0, R.vein.z); h.onGround = true; G.step(0.2); for (let i = 0; i < 80 && G.state === 'cutscene'; i++) G.step(0.1); });
+// (WELL-71: the well's bottom done — its flags, set: tests/well-71.mjs plays it — he stands in the recess and readies the
+//  ball: it pulls to the wall, Sendell's scene)
+await ev(() => { const G = game, R = G.rooms.well, W = G.story.chapters[0].well; Object.assign(G.flags, { w71_v: 1, w71_seen: true, w71_gate: true, w71_bucket: true, w71_bridge: true, w71_met: true, w71_boss: true, w71_recess: true, w71_lean: true }); W.applyFlags();
+  const h = G.hero; h.pos.set(R.center.x + 7.4, 0, R.center.z - 4.4); h.onGround = true; G.step(0.2); G.input.taps.add('KeyF'); G.step(1 / 60); for (let i = 0; i < 80 && G.state === 'cutscene'; i++) G.step(0.1); });
 const said = await ev(() => { for (let i = 0; i < 30 && !game.flags.prologueDone; i++) { T.talkAll(4); game.step(0.2); } return [game.flags.sendellHeard, game.flags.prologueDone]; });
 is("Sendell's scene played and chapter 1 ended", said, (v) => v[0] === true && v[1] === true);
 // the fade, chapter 2's card (held for its time), the morning's first line: stop at each line to look

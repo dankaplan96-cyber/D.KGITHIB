@@ -497,6 +497,10 @@ export class Story {
   heatHit(o) { return this.cur.heatHit?.(o) || this.kit2b.heatHit(o) || this.depth.heatHit(o); }
   lineTargets() { const a = this.kit2b.lineTargets(), b = this.depth.lineTargets(); return b.length ? [...a, ...b] : a; }   // (WAVE3: the far doors' and the gorge's rings, depth.js)
   ballTargets() { return this.cur.ballTargets(); }
+  // (WELL-71: a throw the story takes over — the well's recess pulls the ball to the wall — and a death it turns into an
+  //  immediate retry before the strainer tick: story/well71.js)
+  throwHook(h) { return !!this.cur.throwHook?.(h); }
+  catchDeath(h) { return !!this.cur.catchDeath?.(h); }
   // (REVIEW-DESERT, the same on Citadel: the plateau's parked glider stood in its field from chapter 1, though the glider
   //  routes to Citadel open only with the evacuation (travel.js edges); before that it is not there — on a change only,
   //  so a journey film that hides the parked craft while it flies its twin is left alone; its collider with it)

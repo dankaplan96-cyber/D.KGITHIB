@@ -672,6 +672,7 @@ export class HeroCombat {
   startThrow(aim, button) {
     const g = this.g, h = this.hero;
     if (!h.hasBall || g.ball.state !== 'idle') return;
+    if (g.story?.throwHook?.(h)) return;   // (WELL-71: in the well's recess the ball pulls toward the wall on its own)
     // t: since the press; at: the throw animation's clock (it waits at the wind-up while the press may become a hold);
     // let: the starting button has been released (latched: pressing again does not turn it back into a hold)
     this.throwing = { t: 0, at: 0, let: false, released: false, button, aim };

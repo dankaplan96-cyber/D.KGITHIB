@@ -10,6 +10,7 @@ import * as P from './props.js';
 import { dressHomeLife } from './homelife.js';
 import { mergeStatic } from '../engine/merge.js';
 import { crystalShell, crystalCore, growCrystal, crystalCluster } from './crystallook.js';
+import { WL, buildWellWorks } from './wellworks.js';
 import { dressWorkshop } from './workshoplife.js';
 import { windowViewMaterial, windowViewPlane, viewPlaneGeo, TILES as VIEW_TILES } from './windowviews.js';
 
@@ -1010,62 +1011,58 @@ export function blueRocks() {
 // (the well's faceted crystals — crystalGeo, crystalShell, crystalCore, growCrystal, crystalCluster — are the whole game's
 //  crystals now: src/game/crystallook.js, CRYSTALS-ONE-LOOK)
 
+// WELL-71 (the user's spec, docs/lba-maturity/WELL-71-SPEC.md): the well's bottom as one long cave along the water's way
+// west to east: the ladder's foot (A), the wash room (B), the strainer pool and the recess with the vein (C). The works
+// themselves (water, wheel, gate, bridge, grate, bucket, the leaning growth) are wellworks.js; the story moves them
+// (story/well71.js). The recess keeps the vein where it stood (local x 5.9..10.1 on the back wall: the opening film's
+// shot 10 looks at it from the pool).
 function buildWell(scene, physics) {
   const B = new RoomBuilder(scene, physics, 'well', 1100, 0);
   const R = B.room, k = B.k;
-  const W = 21, D = 14, H = 4;
+  const S = WL.shell, W = S.W, D = S.D, H = S.H;
   R.view = 15;
-  R.follow = 0.6;
+  R.follow = 0.8;   // (a long cave: the camera keeps him near the middle)
   R.cave = true;
   const slate = MAT.stone('slate', 2), slate1 = MAT.stone('slate', 1.2), iron = MAT.iron();
   B.shell({
-    W, D, H, t: 0.5, slabH: 0.9,
+    ox: S.ox, W, D, H, t: 0.5, slabH: 0.9, hole: [WL.cleft.x0, -D / 2, WL.cleft.x1, D / 2],   // (the sump: a real cleft)
     floor: MAT.stone('slate', 3.6), slab: MAT.rubble('slate'), rimMat: MAT.rubble('slate'),
     body: slate, rail: MAT.stone('slate', 1), cap: MAT.stone('slate', 1.4), rimH: 0.55,
   });
   const rockMat = M('slaterockmat', () => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92 }));
   const stalMat = M('stalmat', () => new THREE.MeshStandardMaterial({ map: stalTex(), roughness: 0.6 }));
-  // dressed slate blocks and rough outcrops along the far walls
-  const block = (x, z, w, d, h, ry = 0) => {
-    k.add(rbox(w, h, d, 0.07), slate1, x, h / 2, z, ry, { jit: true });
-    k.add(rbox(w - 0.22, 0.05, d - 0.22, 0.02), MAT.rubble('slate'), x, h + 0.01, z, ry);
-    B.col(x, z, w / 2, d / 2, h, { rot: ry });
+  // dressed slate blocks and rough outcrops along the far walls (clear of the pipe, the shaft, the crack and the vein)
+  const block = (x, z, w, d, h, ry = 0, y = 0) => {
+    k.add(rbox(w, h, d, 0.07), slate1, x, y + h / 2, z, ry, { jit: true });
+    k.add(rbox(w - 0.22, 0.05, d - 0.22, 0.02), MAT.rubble('slate'), x, y + h + 0.01, z, ry);
+    B.col(x, z, w / 2, d / 2, y + h, { rot: ry });
   };
-  [[-9.6, -6.35, 1.7, 1.3, 1.9], [-7.55, -6.5, 1.4, 1.0, 1.0], [-4.6, -6.5, 1.6, 1.0, 1.4], [-1.3, -6.5, 1.4, 1.0, 0.85],
-    [-9.85, -2.2, 1.3, 1.6, 1.25], [-9.85, 0.4, 1.3, 1.4, 2.1], [-9.9, 6.2, 1.2, 1.2, 0.8]].forEach(([x, z, w, d, h]) => block(x, z, w, d, h));
-  k.add(rbox(1.2, 0.8, 1.0, 0.06), slate1, -9.6, 1.9 + 0.4, -6.4, 0.1, { jit: true });
-  for (const [x, z, s, ry, sd] of [[-10.2, -4.6, 1.2, 0.4, 1], [-10.1, 3.4, 1.3, 1.2, 2], [-6.0, -6.9, 1.1, 2.0, 3], [1.4, -6.85, 1.2, 0.7, 1], [9.8, -1.6, 1.0, 2.6, 2], [-10.2, 1.7, 0.9, 0.3, 3]]) {
+  [[-19.4, -6.5, 1.4, 1.0, 1.0], [-13.4, -6.5, 1.6, 1.0, 1.9], [-11.9, -6.55, 1.2, 0.9, 1.0], [0.0, -6.5, 1.4, 1.0, 0.85]].forEach(([x, z, w, d, h]) => block(x, z, w, d, h));
+  [[-21.9, -5.6, 1.1, 1.5, 1.4], [-21.95, 5.4, 1.0, 1.3, 0.9]].forEach(([x, z, w, d, h]) => block(x, z, w, d, h, 0, WL.ledge.top));
+  for (const [x, z, s, ry, sd] of [[-22.0, 0.4, 1.0, 0.4, 1], [-13.8, 6.1, 1.1, 1.2, 2], [10.0, 6.2, 1.0, 2.6, 2], [-0.9, 6.2, 0.9, 0.3, 3], [-7.0, -6.6, 0.9, 2.0, 3]]) {
     k.add(slateRock(sd), rockMat, x, 0, z, ry, { sx: s, sy: s * 1.3, sz: s });
     B.ccol(x, z, 0.75 * s, 1.1 * s * 1.3);
   }
-  // dividing slate wall with a gap the crystals have grown shut
-  const gx = 4.5;
-  for (let i = 0; i < 4; i++) { const z = -6.4 + i * 1.3, h = H - (i % 2) * 0.35; k.add(rbox(1.2, h, 1.28, 0.08), slate1, gx, h / 2, z, (i % 2) * 0.03, { jit: true }); }
-  for (let i = 0; i < 4; i++) { const z = 2.45 + i * 1.3, h = 1.1 - (i % 2) * 0.12; k.add(rbox(1.2, h, 1.28, 0.08), slate1, gx, h / 2, z, (i % 2) * 0.04, { jit: true }); }
-  B.col(gx, -4.4, 0.6, 2.6, H);
-  B.col(gx, 4.4, 0.6, 2.6, H);
-  // pillars of stacked slate drums on a plinth
-  for (const [px, pz, pr] of [[-3, 1.5, 0.7], [1.5, -2.5, 0.6], [-6.5, -2, 0.8]]) {
+  // pillars of stacked slate drums on a plinth (by the back wall; a broken one in the wash room)
+  for (const [px, pz, pr, top] of [[-17.4, -5.6, 0.7, H], [1.0, -5.0, 0.6, H], [-11.6, 2.6, 0.6, 1.3]]) {
     k.add(rbox(pr * 2.3, 0.35, pr * 2.3, 0.06), slate1, px, 0.175, pz, 0.2);
     let y = 0.35;
-    for (let i = 0; y < H - 0.1; i++) { const h = Math.min(0.9 + (i % 2) * 0.25, H - y); k.add(lathe([[pr * 0.82, 0], [pr * 0.86, 0.04], [pr * 0.86, h - 0.04], [pr * 0.82, h]], 12), slate1, px, y, pz, i * 0.7); y += h; }
-    k.add(rbox(pr * 2.2, 0.3, pr * 2.2, 0.06), slate1, px, H - 0.15, pz, 0.2);
-    B.ccol(px, pz, pr, H);
+    for (let i = 0; y < top - 0.1; i++) { const h = Math.min(0.9 + (i % 2) * 0.25, top - y); k.add(lathe([[pr * 0.82, 0], [pr * 0.86, 0.04], [pr * 0.86, h - 0.04], [pr * 0.82, h]], 12), slate1, px, y, pz, i * 0.7); y += h; }
+    if (top >= H) k.add(rbox(pr * 2.2, 0.3, pr * 2.2, 0.06), slate1, px, H - 0.15, pz, 0.2);
+    B.ccol(px, pz, pr, top);
   }
   // stalagmite clusters and blue rocks
-  for (const [x, z, n, s, sd] of [[-8.6, -5.4, 6, 1.0, 1], [-2.6, -5.95, 5, 0.9, 2], [3.25, -6.2, 7, 1.1, 3], [-4.0, 2.4, 4, 0.8, 4], [6.6, 5.0, 6, 1.0, 5], [9.7, 1.6, 5, 1.0, 6], [-6.9, 6.1, 5, 0.8, 7], [2.3, 6.2, 4, 0.75, 8], [-9.1, -3.6, 4, 0.8, 9]]) {
-    k.at(x, 0, z, 0, () => stalagmites(k, n + 2, s * 1.45, sd, stalMat));
-    B.ccol(x, z, 0.35 + s * 0.45, s * 1.6);
+  for (const [x, z, n, s, sd, y] of [[-21.7, 3.4, 4, 0.8, 1, WL.ledge.top], [-16.3, 6.3, 5, 0.9, 2, 0], [-9.4, 6.2, 5, 1.0, 3, 0], [-5.0, 6.0, 4, 0.8, 4, 0], [9.6, 4.2, 6, 1.0, 5, 0], [3.4, 6.3, 4, 0.8, 6, 0], [2.0, -6.4, 4, 0.75, 7, 0], [-14.0, -1.4, 3, 0.7, 8, 0]]) {
+    k.at(x, y, z, 0, () => stalagmites(k, n + 2, s * 1.45, sd, stalMat));
+    B.ccol(x, z, 0.35 + s * 0.45, y + s * 1.6);
   }
-  for (const [x, z, s, ry] of [[-0.3, -6.25, 1.2, 0], [9.6, -3.4, 1.4, 1], [-9.6, 4.9, 1.2, 2], [5.75, 2.6, 1.1, 0.5]]) { k.add(blueRocks(), softMat, x, 0, z, ry, { sx: s, sy: s, sz: s }); B.ccol(x, z, 0.45 * s, 0.6 * s); }
-  // iron railing between stone posts along the near ledge
-  const rz = D / 2 - 0.35;
-  const posts = [-9.4, -6.6, -3.8, -1.0, 1.8];
+  for (const [x, z, s, ry] of [[-12.0, 6.2, 1.2, 0], [7.9, 6.3, 1.3, 1], [-0.6, -6.3, 1.0, 2], [-20.2, 6.3, 1.1, 0.5]]) { k.add(blueRocks(), softMat, x, 0, z, ry, { sx: s, sy: s, sz: s }); B.ccol(x, z, 0.45 * s, 0.6 * s); }
+  // iron railing between stone posts along the wash room's near edge
+  const rz = D / 2 - 0.35, posts = [-13.4, -10.8, -8.2, -5.6];
   for (const x of posts) {
     k.add(rbox(0.36, 1.25, 0.36, 0.05), slate1, x, 0.625, rz);
     k.add(rbox(0.46, 0.12, 0.46, 0.04), slate1, x, 1.3, rz);
     k.add(torus(0.13, 0.02, 4, 12), iron, x, 1.4, rz, 0, { rx: Math.PI / 2 });
-    for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2; k.add(cyl(0.008, 0.02, 0.14, 4), iron, x + Math.cos(a) * 0.13, 1.47, rz + Math.sin(a) * 0.13); }
   }
   for (let i = 1; i < posts.length; i++) {
     const a = posts[i - 1] + 0.2, b = posts[i] - 0.2;
@@ -1081,22 +1078,12 @@ function buildWell(scene, physics) {
     B.ccol(x, z, 0.14, 2.0);
     B.light('#8ac4ff', 3.5, 6, x, 1.9, z);
   };
-  // (the user, 5.11: "in the zoom inside the well Twinsen is hidden by a lamp, you can take it out": the two posts stood
-  //  on the camera's side of the cave, a 2 m post and globe between the lens and him; now by the back wall)
-  lantern(-1.2, -D / 2 + 0.45); lantern(2.6, -D / 2 + 0.45);
+  lantern(-12.5, -6.0); lantern(2.0, -5.9); lantern(-5.3, 3.2);
 
-  // warm puddles ringed with stones, with steam
-  const puddleMat = new THREE.MeshStandardMaterial({ color: '#4fb8c8', emissive: '#1a6a7a', emissiveIntensity: 0.6, roughness: 0.1, transparent: true, opacity: 0.85 });
-  const puddles = [[-6, 3, 1.4], [-1.5, -4.5, 1.1], [2, 3.5, 1.3], [7.5, -3.5, 1.2]];
-  for (const [px, pz, pr] of puddles) {
-    const m = new THREE.Mesh(new THREE.CircleGeometry(pr, 24), puddleMat);
-    m.rotation.x = -Math.PI / 2; m.position.set(px, 0.025, pz); B.group.add(m);
-    const n = Math.round(pr * 9);
-    for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2 + px; k.add(sphere(0.13 + (i % 3) * 0.04, 7, 5), slate1, px + Math.cos(a) * (pr + 0.06), 0.02, pz + Math.sin(a) * (pr + 0.06), a, { sy: 0.45 }); }
-  }
-  // steam off the warm puddles: soft round wisps that fade in over the water and out as they rise (G1-QUEST #8: these
-  // were 90 hard white squares — untextured points — popping back to the floor at full strength)
-  const NS = 44, TOP = 2.6;
+  // steam off the warm water at the ladder's foot: soft round wisps that fade in over the water and out as they rise
+  // (G1-QUEST #8: soft points, never hard squares)
+  const puddles = [[-18.6, 3.2, 1.4], [-17.2, -2.2, 1.2], [-19.2, -4.8, 1.0], [-16.4, 1.0, 1.0]];
+  const NS = 40, TOP = 2.6;
   const sp = new Float32Array(NS * 3), sc = new Float32Array(NS * 4), sd = [];
   for (let i = 0; i < NS; i++) {
     const p = puddles[i % puddles.length];
@@ -1109,65 +1096,62 @@ function buildWell(scene, physics) {
   const wispTex = M('steamWispTex', () => canvasTex(64, 64, (x, w) => { const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,0.85)'); g.addColorStop(0.45, 'rgba(255,255,255,0.35)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, w, w); }));
   const steam = new THREE.Points(sg, new THREE.PointsMaterial({ map: wispTex, vertexColors: true, size: 13, transparent: true, opacity: 0.3, depthWrite: false }));
   steam.frustumCulled = false;
-  // (a point's size is in pixels at 1 m: this sets it so a wisp is ~1.1 m across in whatever lens the room is seen through)
   steam.onBeforeRender = (r, s, cam) => { steam.material.size = 1.1 / Math.tan(((cam.fov || 45) * Math.PI) / 360); };
   B.group.add(steam);
   R.updaters.push((dt) => {
     for (let i = 0; i < NS; i++) {
       const s = sd[i]; s.y += s.v * dt; if (s.y > TOP) s.y = 0;
-      const k = s.y / TOP;
-      sp[i * 3] = s.x + Math.sin(s.y * 1.6 + s.ph) * 0.12 * (0.4 + k); sp[i * 3 + 1] = s.y; sp[i * 3 + 2] = s.z + Math.cos(s.y * 1.3 + s.ph) * 0.08 * (0.4 + k);
-      sc[i * 4 + 3] = Math.min(1, s.y / 0.35) * (1 - k) * (1 - k);   // (in over the water, thinning out as it rises)
+      const k2 = s.y / TOP;
+      sp[i * 3] = s.x + Math.sin(s.y * 1.6 + s.ph) * 0.12 * (0.4 + k2); sp[i * 3 + 1] = s.y; sp[i * 3 + 2] = s.z + Math.cos(s.y * 1.3 + s.ph) * 0.08 * (0.4 + k2);
+      sc[i * 4 + 3] = Math.min(1, s.y / 0.35) * (1 - k2) * (1 - k2);
     }
     sg.attributes.position.needsUpdate = true;
     sg.attributes.color.needsUpdate = true;
   });
 
-  // crystals that "weren't there before" (WELL-POLISH: faceted six-sided prisms with pointed caps in clusters, a translucent
-  // shell over a glowing core, all the static ones merged into a few draw calls per colour)
+  // crystals that "weren't there before" (WELL-POLISH: faceted prisms in clusters, a translucent shell over a glowing core)
   const cyanS = crystalShell('#7fe0ff', '#1096d0', 0.4), violetS = crystalShell('#c8a0ff', '#6a2ad8', 0.4);
   const cyanC = crystalCore('#7ff0ff'), violetC = crystalCore('#b78aff');
   const tips = []; // (where a crystal points: the glints twinkle there)
-  // growing out of the walls (leaning into the room) and up from the floor
-  [[-10.35, 1.7, -4.0, Math.PI / 2, 0], [-10.35, 2.5, 3.0, Math.PI / 2, 1], [-3, 1.9, -6.85, 0, 0], [2.5, 1.5, -6.85, 0, 1],
-    [-10.3, 0, -4.6, Math.PI / 2, 1], [-10.3, 0.2, 3.9, Math.PI / 2, 0], [-6, 0.35, -6.8, 0, 1], [0.6, 0, -6.8, 0, 0]].forEach(([x, y, z, heading, c], i) => {
+  [[-22.35, 1.9, -3.4, Math.PI / 2, 0], [-22.35, 2.5, 3.0, Math.PI / 2, 1], [-15.0, 1.9, -6.85, 0, 1], [-11.0, 2.2, -6.85, 0, 0],
+    [-22.3, WL.ledge.top, -4.2, Math.PI / 2, 1], [2.6, 1.5, -6.85, 0, 1], [-1.0, 0, -6.8, 0, 0], [4.95, 1.8, -4.4, Math.PI / 2, 0]].forEach(([x, y, z, heading, c], i) => {
     crystalCluster(k, c ? violetS : cyanS, c ? violetC : cyanC, x, y, z, { n: y > 1 ? 7 : 5, s: y > 1 ? 1.1 : 0.85, heading, spread: 0.9, lean: 0.5, seed: i * 3 + 1, tips });
   });
 
-  // three crystal nodes on carved slate pedestals, to wake with the magic ball. Dull and dim until the ball strikes one:
-  // then it flashes, a ring runs out over the floor, and it goes on glowing and lighting its surroundings with a slight pulse
+  // the three dark crystals on carved slate pedestals, in the recess behind the strainer: woken when the vein takes the
+  // ball (story/prologue.js updateSendell). Dull and dim until then: then each flashes, a ring runs out over the floor,
+  // and it goes on glowing and lighting its surroundings with a slight pulse. (Not targets for the ball any more.)
   R.nodes = [];
   const smooth = (x) => x * x * (3 - 2 * x);
   const dimShell = new THREE.Color('#6f8696'), litShell = new THREE.Color('#bff8ff'), dimEm = new THREE.Color('#0e3c52'), litEm = new THREE.Color('#40e0ff');
   const dimCore = new THREE.Color('#2f7f98'), litCore = new THREE.Color('#e4ffff'), tmpC = new THREE.Color();
   const haloGeo = new THREE.BufferGeometry(); haloGeo.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0], 3));
-  for (const [nx, nz] of [[-5, -4], [0.5, -5.2], [1, 4.8]]) {
+  for (const [nx, nz] of WL.nodes) {
     k.add(lathe([[0.001, 0], [0.66, 0], [0.68, 0.1], [0.56, 0.18], [0.44, 0.3], [0.4, 0.62], [0.5, 0.72], [0.58, 0.84], [0.56, 0.9], [0.001, 0.9]], 14), slate1, nx, 0, nz);
     k.add(torus(0.5, 0.03, 5, 20), iron, nx, 0.86, nz, 0, { rx: Math.PI / 2 });
     physics.add({ type: 'cyl', x: B.cx + nx, z: B.cz + nz, r: 0.6, top: 0.9 });
     const m = crystalShell('#6f8696', '#0e3c52', 0.5, 0.82), core = crystalCore('#2f7f98');
     const grp = new THREE.Group(); grp.position.set(nx, 1.55, nz); B.group.add(grp);
     const nk = new Kit(grp);
-    growCrystal(nk, m, core, 0, -0.7, 0, 0, 0, 1.5, 0.3, 0); // a tall prism with its cap…
-    for (let s = 0; s < 4; s++) { const a = s * 1.57 + 0.5; growCrystal(nk, m, core, Math.sin(a) * 0.14, -0.62, Math.cos(a) * 0.14, a, 0.62, 0.55 + (s % 2) * 0.16, 0.095, s + 1); } // …and four shards leaning out of its foot
+    growCrystal(nk, m, core, 0, -0.7, 0, 0, 0, 1.5, 0.3, 0);
+    for (let s = 0; s < 4; s++) { const a = s * 1.57 + 0.5; growCrystal(nk, m, core, Math.sin(a) * 0.14, -0.62, Math.cos(a) * 0.14, a, 0.62, 0.55 + (s % 2) * 0.16, 0.095, s + 1); }
     nk.flush();
     const halo = new THREE.Points(haloGeo, new THREE.PointsMaterial({ map: glowTex(), color: '#7fefff', size: 2.2, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
     halo.frustumCulled = false; grp.add(halo);
     const ring = new THREE.Mesh(new THREE.RingGeometry(0.9, 1.0, 40), new THREE.MeshBasicMaterial({ color: '#8ff4ff', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
     ring.rotation.x = -Math.PI / 2; ring.position.set(nx, 0.96, nz); ring.visible = false; B.group.add(ring);
-    const light = B.light('#5fe8ff', 6, 9, nx, 2.1, nz); light.userData.base = 0; // (dark until lit)
-    const node = { mesh: grp, mat: m, core, halo, ring, light, lit: false, quiet: false, t0: null, spin: 0, ...B.world(nx, nz), y: 1.55 };
-    R.nodes.push(node);
-    R.ballTargets.push({ x: node.x, y: node.y, z: node.z, r: 1.0, node });
+    const light = B.light('#5fe8ff', 6, 9, nx, 2.1, nz); light.userData.base = 0;
+    R.nodes.push({ mesh: grp, mat: m, core, halo, ring, light, lit: false, quiet: false, t0: null, spin: 0, ...B.world(nx, nz), y: 1.55 });
   }
   R.updaters.push((dt, t) => {
     let lit = 0;
     R.nodes.forEach((n, i) => {
       if (n.lit) lit++;
-      if (n.lit && n.t0 == null) n.t0 = n.quiet ? t - 9 : t; // (woken by the ball: it flashes; restored from a save: awake at once)
+      if (n.lit && n.t0 == null) n.t0 = n.quiet ? t - 9 : t;
+      if (!n.lit) n.t0 = null;
       const age = n.lit ? t - n.t0 : 0, wake = n.lit ? smooth(Math.min(1, age / 0.45)) : 0, flash = n.lit ? Math.max(0, 1 - age / 0.55) : 0;
       const breathe = 0.5 + 0.5 * Math.sin(t * (n.lit ? 3.1 : 1.2) + i * 2.1);
-      n.spin += dt * (0.3 + 1.6 * wake); // (an accumulated turn: its speed eases up, the crystal never jumps)
+      n.spin += dt * (0.3 + 1.6 * wake);
       n.mesh.rotation.y = n.spin + i;
       n.mesh.position.y = 1.55 + Math.sin(t * 1.5 + i * 2) * 0.05 * (0.4 + wake);
       n.mat.color.copy(dimShell).lerp(litShell, wake);
@@ -1183,44 +1167,27 @@ function buildWell(scene, physics) {
     R.nodesLit = lit;
   });
 
-  // crystal barrier in the gap: a thicket of tall prisms, its cores brightening as the nodes wake, shattered when all three have
-  const barrier = new THREE.Group(); B.group.add(barrier);
-  const bk = new Kit(barrier), bCoreC = crystalCore('#7ff0ff'), bCoreV = crystalCore('#b78aff');
-  for (let i = 0; i < 13; i++) {
-    const hh = (n) => { const s = Math.sin(i * 12.9898 + n * 78.233) * 43758.5453; return s - Math.floor(s); };
-    const c = i % 2, z = -1.75 + (i / 12) * 3.5 + (hh(1) - 0.5) * 0.12;
-    growCrystal(bk, c ? violetS : cyanS, c ? bCoreV : bCoreC, gx + (hh(2) - 0.5) * 0.5, 0, z, i % 3 * 1.1 + 0.4, 0.08 + hh(3) * 0.2, 2.4 + hh(4) * 1.4, 0.3 + hh(5) * 0.12, i);
-  }
-  for (let i = 0; i < 8; i++) { // (the lower, wider ones in front, so the gap reads as grown shut, not as a fence)
-    const hh = (n) => { const s = Math.sin(i * 7.7 + n * 51.1) * 43758.5453; return s - Math.floor(s); };
-    growCrystal(bk, i % 2 ? cyanS : violetS, i % 2 ? bCoreC : bCoreV, gx + (i % 2 ? 0.5 : -0.5), 0, -1.6 + i * 0.45, i * 2.1, 0.45 + hh(1) * 0.3, 1.0 + hh(2) * 0.9, 0.24 + hh(3) * 0.08, i + 2);
-  }
-  bk.flush();
-  R.barrier = { group: barrier, c: B.col(gx, 0, 0.6, 1.9, H) };
-
-  // the vein: something under the island is calling the magic ball. A great fan of crystals out of the back wall.
+  // the vein: something under the island is calling the magic ball. A great fan of crystals out of the recess's back wall.
   const veinS = crystalShell('#b8f0ff', '#28c8f8', 0.45, 0.74), veinC = crystalCore('#a8f4ff');
   for (let i = 0; i < 16; i++) {
     const hh = (n) => { const s = Math.sin(i * 3.3 + n * 91.7) * 43758.5453; return s - Math.floor(s); };
     const v = i % 4 === 0;
     growCrystal(k, v ? violetS : veinS, v ? violetC : veinC, 5.9 + (i / 15) * 4.2 + (hh(1) - 0.5) * 0.4, (i % 4) * 0.55 * (0.5 + hh(2)), -D / 2 + 0.25, (hh(3) - 0.5) * 0.7, 0.18 + hh(4) * 0.4, 1.7 + hh(5) * 2.3, 0.3 + hh(6) * 0.2, i, tips);
   }
-  // the cracked slate around the vein
   for (const [x, s, sd] of [[5.9, 1.0, 1], [10.0, 1.1, 3]]) k.add(slateRock(sd), rockMat, x, 0, -D / 2 + 0.55, x, { sx: s, sy: s * 1.6, sz: s * 0.8 });
   B.col(8, -D / 2 + 0.9, 2.3, 0.9, H);
   const veinLight = B.light('#40d8ff', 22, 16, 8, 2.2, -D / 2 + 3);
-  R.vein = { ...B.world(8, -D / 2 + 1.9), y: 1.7, mat: veinS, core: veinC, light: veinLight, power: 0 };
+  R.vein = { ...B.world(WL.vein.x, WL.vein.z), y: 1.7, mat: veinS, core: veinC, light: veinLight, power: 0 };
   R.updaters.push((dt, t) => {
     const p = 0.75 + Math.sin(t * 2.2) * 0.25 + R.vein.power;
     veinS.emissiveIntensity = 0.45 * Math.min(p, 1.8);
     veinC.color.copy(veinC.userData.base).multiplyScalar(0.55 + 0.45 * Math.min(p, 1.8));
     veinLight.intensity = veinLight.userData.base * p;
-    // the other crystals' cores breathe (a slow, slightly different beat each colour); the barrier's brighten as the nodes wake
     cyanC.color.copy(cyanC.userData.base).multiplyScalar(0.8 + 0.2 * Math.sin(t * 1.7));
     violetC.color.copy(violetC.userData.base).multiplyScalar(0.8 + 0.2 * Math.sin(t * 1.3 + 2));
-    const b = 0.6 + (R.nodesLit || 0) * 0.25 + 0.1 * Math.sin(t * 2.6);
-    bCoreC.color.copy(bCoreC.userData.base).multiplyScalar(b); bCoreV.color.copy(bCoreV.userData.base).multiplyScalar(b);
   });
+  // the works: the water on the pump clock, the wheel, the gate, the bridge, the grate, the bucket (wellworks.js)
+  buildWellWorks(B, R, { slate1, iron, rockTip: tips });
   // glints: a few small stars that twinkle on the crystals' points, each group hopping to other points as it fades
   const glintGroups = [];
   for (let g = 0; g < 3; g++) {
@@ -1241,24 +1208,20 @@ function buildWell(scene, physics) {
       G.gm.size = 0.35 + tw * 0.4;
     }
   });
-  R.chamberX = B.cx + gx + 1.2; // stepping past the barrier into the last chamber
-  R.zones.push({ id: 'vein', ...B.world(gx + 2.5, 0), r: 2.4 });
+  R.chamberX = B.cx + WL.recess.x0; // (the recess's threshold: old tests read it)
+  R.zones.push({ id: 'vein', ...B.world(WL.vein.x, WL.vein.z + 2.6), r: 2.4 });
 
-  // the rope Twinsen came down on, under a shaft of daylight
-  const ropeX = -8, ropeZ = 4.5;
+  // the rope Twinsen came down on, under a shaft of daylight (it hangs into the warm water at the ladder's foot)
+  const ropeX = WL.rope.x, ropeZ = WL.rope.z;
   k.add(cyl(0.045, 0.045, 6, 6), MAT.cloth('#c9a66b', '#7a5a30'), ropeX, 3, ropeZ);
   for (let i = 0; i < 3; i++) k.add(torus(0.18 - i * 0.03, 0.04, 5, 14), MAT.cloth('#c9a66b', '#7a5a30'), ropeX + 0.1, 0.05 + i * 0.07, ropeZ + 0.05, 0, { rx: Math.PI / 2 });
-  // The daylight from the well mouth: an open cone drawn additively from its outside faces only, so there is no
-  // inner wall to read as a cap. Its strength falls off toward the silhouette (view angle), into the floor and
-  // above the walls, and slow streaks drift down it; dust motes sink through it and it lands as a soft pool on the
-  // floor. Three small draw calls (the old double-sided tube took two), no extra pass.
   const SH = 7.2;
   const shaftMat = new THREE.ShaderMaterial({
     uniforms: { color: { value: new THREE.Color('#ffe7b0') }, power: { value: 0.3 }, t: { value: 0 } },
     vertexShader: `varying vec3 vN; varying vec3 vV; varying vec2 vUv;
       void main() {
         vec4 wp = modelMatrix * vec4(position, 1.0);
-        vN = mat3(modelMatrix) * normal;                                  // (world space; the cone is not scaled)
+        vN = mat3(modelMatrix) * normal;
         vV = cameraPosition - wp.xyz;
         vUv = uv;
         gl_Position = projectionMatrix * viewMatrix * wp;
@@ -1266,10 +1229,9 @@ function buildWell(scene, physics) {
     fragmentShader: `uniform vec3 color; uniform float power; uniform float t;
       varying vec3 vN; varying vec3 vV; varying vec2 vUv;
       void main() {
-        // across the beam, seen from any height: 1 at its middle, 0 at its silhouette (soft edges)
         float face = max(dot(normalize(vN.xz), normalize(vV.xz)), 0.0);
         float body = face * face;
-        float y = vUv.y;                                                  // 0 at the floor, 1 at the top
+        float y = vUv.y;
         float fall = smoothstep(0.0, 0.07, y) * (1.0 - smoothstep(0.42, 0.8, y)) * mix(0.7, 1.0, y);
         float streak = 0.8 + 0.2 * sin(vUv.x * 43.98 + y * 3.0 + t * 0.35) * sin(vUv.x * 18.85 - t * 0.2);
         gl_FragColor = vec4(color * (power * body * fall * streak), 1.0);
@@ -1278,9 +1240,8 @@ function buildWell(scene, physics) {
   });
   const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 1.45, SH, 24, 1, true), shaftMat);
   shaft.position.set(ropeX, SH / 2, ropeZ); shaft.renderOrder = 2; B.group.add(shaft);
-  // where it lands: a soft warm pool (unlit, so it stays when Low/Medium quality's smaller light pool drops the lamp)
   const pool = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 3.6), new THREE.MeshBasicMaterial({ map: glowTex(), color: '#ffd89a', transparent: true, opacity: 0.3, blending: THREE.AdditiveBlending, depthWrite: false }));
-  pool.rotation.x = -Math.PI / 2; pool.position.set(ropeX, 0.035, ropeZ); pool.renderOrder = 1; B.group.add(pool);
+  pool.rotation.x = -Math.PI / 2; pool.position.set(ropeX, 0.42, ropeZ); pool.renderOrder = 1; B.group.add(pool);
   const NM = 36, mp = new Float32Array(NM * 3), md = [];
   for (let i = 0; i < NM; i++) { const h = (n) => { const s = Math.sin(i * 12.9898 + n * 78.233) * 43758.5453; return s - Math.floor(s); }; md.push({ a: h(1) * 6.283, r: Math.sqrt(h(2)), y: h(3) * 4.2, v: 0.08 + h(4) * 0.12 }); }
   const mg = new THREE.BufferGeometry(); mg.setAttribute('position', new THREE.BufferAttribute(mp, 3));
@@ -1290,17 +1251,18 @@ function buildWell(scene, physics) {
     shaftMat.uniforms.t.value = t;
     for (let i = 0; i < NM; i++) {
       const m = md[i]; m.y -= m.v * dt; if (m.y < 0.2) m.y += 4.0;
-      const rr = m.r * (1.4 - m.y * 0.12), a = m.a + t * 0.05;               // inside the cone at that height
+      const rr = m.r * (1.4 - m.y * 0.12), a = m.a + t * 0.05;
       mp[i * 3] = Math.cos(a) * rr + Math.sin(t * 0.4 + i) * 0.05; mp[i * 3 + 1] = m.y; mp[i * 3 + 2] = Math.sin(a) * rr;
     }
     mg.attributes.position.needsUpdate = true;
   });
   B.light('#fff1d0', 8, 8, ropeX, 3.5, ropeZ);
-  const midLight = B.light('#9a6aff', 4, 10, 0, 2.5, 0);
-  R.updaters.push((dt, t) => { midLight.intensity = midLight.userData.base * (0.92 + 0.08 * Math.sin(t * 1.4)); }); // (a slight pulse)
+  const midLight = B.light('#9a6aff', 4, 10, -8, 2.5, 0);
+  R.updaters.push((dt, t) => { midLight.intensity = midLight.userData.base * (0.92 + 0.08 * Math.sin(t * 1.4)); });
+  B.light('#7fd8ff', 4, 9, 5.5, 2.2, 3.0);   // (the strainer pool)
   R.exits.push({ ...B.world(ropeX, ropeZ), r: 0.7, to: 'outdoor-well' });
-  R.spawn = { ...B.world(ropeX + 1.4, ropeZ - 1.2), a: Math.PI * 0.75 };
-  R.mites = [B.world(-2, -1.5), B.world(2.5, 1), B.world(-4.5, 4.5), B.world(3, -4)];
+  R.spawn = { ...B.world(WL.ledge.x1 - 0.75, ropeZ - 0.4), a: 2.36 };   // (on the dry ledge by the rope's foot, facing the arch across the water; the user, 28.11)
+  R.mites = [];   // (WELL-71: no fights by the ladder or in the wash room; the strainer tick is the well's creature)
   return B.finish();
 }
 

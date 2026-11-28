@@ -49,8 +49,8 @@ Object.assign(STR.en, {
   it_tstrip: 'Carbon of Test 14', itd_tstrip: 'From the bore test stand on Desert Island. Two traces: the drill stops, and after it the ground kicks three times, rests, and kicks three more. Twice.',
 
   // the steam drive at the pump (a look)
-  dt_drive_cold: "(A steam drive bolted to the pump's foot. Cold. Its pipe runs off under the sand toward the project's post.)",
-  dt_drive_hot: "(Warm, and puffing. The project's heat, turning Kesh's pump.)",
+  dt_drive_cold: "(A steam drive bolted to the pump's foot. Cold. Its pipe runs off under the sand toward the Project's post.)",
+  dt_drive_hot: "(Warm, and puffing. The Project's heat, turning Kesh's pump.)",
 
   // ------------------------------------------------------------ chapter 5: the heat line and the log
   dt_board5: '(DRILL at zero. The ground needle twitches now and then, all by itself.)',
@@ -74,8 +74,8 @@ Object.assign(STR.en, {
   dt_obj_heat: 'Throw the heat line over to Kesh',
   dt_obj_log: 'Read what Dallan sent to Citadel',
   dt_sani_steam: 'The pump turns all by itself now! It puffs like Brosk\'s pipe!',
-  dt_brosk_steam: 'Steam from the project, after they took our ferry. Make up your minds, I say.',
-  dt_tarra_steam: "The project's steam turns our pump. We will drink it. We will not forget the ferry.",
+  dt_brosk_steam: 'Steam from the Project, after they took our ferry. Make up your minds, I say.',
+  dt_tarra_steam: "The Project's steam turns our pump. We will drink it. We will not forget the ferry.",
   dt_pump_seen: "(Kesh's pump turns steady now, steam puffing at its foot. Wind or no wind.)",
   dt_j_log: 'At the stand, Vesk gave Kesh the bore\'s heat line: the pump turns on steam now. Then he had Dallan send test 14 to Citadel with one trace. The kicks after the stop are gone from it. My carbon has them.',
 });

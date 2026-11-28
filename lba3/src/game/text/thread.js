@@ -29,8 +29,8 @@ Object.assign(STR.en, {
   prh_joint_1: "(My joint from yesterday. It held. But it's weeping warm water, and it's furred like their kettle.)",
   prh_joint_zoe: "So your fix worked. It's the water, then.",
   prh_joint_2: '(Warm water, coming up the line from the square. Whatever this is starts at the well.)',
-  prh_lane: "(And here, where the project's pipe goes into the ground. Louder. Everything on this lane hangs off the square's well.)",
-  prh_lane0: "(Knocking, here, where the project's pipe goes into the ground. Like the kitchen wall.)",
+  prh_lane: "(And here, where the Project's pipe goes into the ground. Louder. Everything on this lane hangs off the square's well.)",
+  prh_lane0: "(Knocking, here, where the Project's pipe goes into the ground. Like the kitchen wall.)",
   prh_cave_in: "Crystals? Down a town well?",
   prh_pool_1: '(Warm. Well water is never warm.)',
   prh_pool_2: '(Still warm.)',
@@ -84,7 +84,7 @@ Object.assign(STR.en, {
   ct_plate_again: "(IRSA'S PUMP WORKS · MILL LANE · ZEELICH. No. 14.)",
   ct_need_strip: '(Not yet. The gauge and the plate first.)',
   ct_toast_strip: 'Gauge Strip',
-  it_pstrip: 'Gauge Strip', itd_pstrip: "From the pump room under the lane. Three kicks, a rest, three kicks: a push coming up the project's pipe.",
+  it_pstrip: 'Gauge Strip', itd_pstrip: "From the pump room under the lane. Three kicks, a rest, three kicks: a push coming up the Project's pipe.",
   ct_zoe_runs: "It runs! Cold, too. Arthur left the tap open to be sure, so now we also have a clean floor.",
   ct_ar_runs: 'I left it open so we would KNOW. It worked. We know.',
   ct_tap_runs: '(Cold. As it should be.)',
@@ -200,4 +200,6 @@ Object.assign(STR.en, {
   zt_kell_lunch_after: "Bread tastes better when somebody else drives.",
   zt_lunch_brel_after: 'Paper for the archive, up the back way. Every week, and never a thank-you.',
   zt_j_lunch: "I ran Kell's lift for one trip while he went for his bread. From the handle he can't see the deck, so he watches a cloth tied on the cable: when it reaches the nail on the frame, the deck is level with the landing.",
+  // VESK-176 (P176): Vesk carries both worlds: his mother a Quetch from Citadel, his father a Zeelich docker (docs/lba-maturity/VESK-176.md)
+  vk_kell_lane: "The chief ran errands on this lane before he ran anything else. He never forgets it.",
 });

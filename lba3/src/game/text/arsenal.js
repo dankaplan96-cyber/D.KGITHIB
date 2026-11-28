@@ -62,7 +62,7 @@ Object.assign(STR.en, {
   // ---- the dark places (the lantern) and the old boards (the glove)
   a_dark: 'Too dark to see in there. Something glints.',
   a_nook_cellar: 'An old tin box behind a loose stone. FunFrock\'s stamp on the lid; the house is built on older walls. Inside: darts and a few kashes.',
-  a_nook_gal: 'A niche cut by hand, older than the project. Someone left a clover in it.',
+  a_nook_gal: 'A niche cut by hand, older than the Project. Someone left a clover in it.',
   a_nook_ug: "The old Wannie mine. On a crate inside: a miner's work glove, made for punching rock.",
   a_nook_empty: 'Nothing else in there.',
   a_adit_sign: 'WANNIE WORKS. CLOSED. (Someone has added: "DARK. BRING A LAMP.")',

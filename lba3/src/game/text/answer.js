@@ -72,7 +72,7 @@ Object.assign(STR.en, {
   co_zoe_sig: "I hear you, love. Signal's going out. Star, sun, wave.",
   co_zoe_two_b: "Arthur has his ear on the lamp room's pipe. He says two. Twice for water. Signal's going out, Twinsen.",
   co_bal_end: "It holds! The field is stable. And the council's guards are coming down for Vesk.",
-  co_guard_1: 'Chief Engineer Vesk. By order of the joint council: for the test log you cut, and for the people you left off the evacuation list.',
+  co_guard_1: 'Chief Engineer Vesk. By order of the Twin Council: for the test log you cut, and for the people you left off the evacuation list.',
   co_vesk_guard: 'I kept the water running. Write that down too.',
   co_guard_2: "It's written down. Next to the rest. Come along.",
   co_j_lane: "I turned Mill Lane's branch over to the mills at its cock, in the rest. Irsa radioed that Kell's cart was going up to the cistern, with her hand off the switch.",

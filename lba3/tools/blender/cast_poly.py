@@ -2866,10 +2866,26 @@ def build_vesk(name):
     c = (0, headY + 0.16, 0.07)
     hp_ = b.P('head', skin, 'head', 70)
     sphere(hp_, c, 0.1, 10, 8, (0.85, 1.45, 1.0))
+    n0 = len(hp_.v)
     tube(hp_, (0, c[1] - 0.06, c[2] + 0.04), (0, c[1] - 0.2, c[2] + 0.07), 0.07, 0.008, 8)   # the long sharp chin
+    if not os.environ.get('VESK_FACE_OLD'):
+        # P151 (the user, 27.11: from the side "the face sits as a separate plate in front of a split head"): the chin's top
+        # ring stood up to 1.5 cm out of the egg in front, its flat cap a shelf under the nose. The ring and its cap are drawn
+        # in toward the egg's centre to 94 % of its size: the chin comes out of the head (tools/vesk-face.mjs, the same on the
+        # shipped JSON; VESK_FACE_OLD=1 builds the old head)
+        E = lambda q: (q[0] / 0.085) ** 2 + ((q[1] - c[1]) / 0.145) ** 2 + ((q[2] - c[2]) / 0.1) ** 2
+        for i in range(n0, len(hp_.v)):
+            q = hp_.v[i]
+            if q[1] > c[1] - 0.08 and E(q) > 0.94:
+                k = math.sqrt(0.94 / E(q))
+                hp_.v[i] = (q[0] * k, c[1] + (q[1] - c[1]) * k, c[2] + (q[2] - c[2]) * k)
     tube(b.P('nose', skin, 'head', 40), (0, c[1] + 0.0, c[2] + 0.085), (0, c[1] - 0.05, c[2] + 0.15), 0.022, 0.006, 6)
     cr = b.P('crest', L.get('crest', '#5a4a8a'), 'head', 30)
     pts = [(0, c[1] + 0.1, c[2] + 0.05), (0, c[1] + 0.17, c[2] - 0.02), (0, c[1] + 0.17, c[2] - 0.12), (0, c[1] + 0.08, c[2] - 0.2)]
+    if not os.environ.get('VESK_FACE_OLD'):
+        # (P151: the crest's foot ran 2.8 cm over the crown, sky between it and the skull: the head looked split. Its two
+        #  middle points set down into the skull, the fin still sweeping back behind his head)
+        pts[1], pts[2] = (0, c[1] + 0.137, c[2] - 0.02), (0, c[1] + 0.06, c[2] - 0.11)
     cr.add([(x - 0.012, y, z) for x, y, z in pts] + [(x, y + 0.05, z - 0.02) for x, y, z in pts] + [(x + 0.012, y, z) for x, y, z in pts],
            [[i, i + 1, 5 + i, 4 + i] for i in range(3)] + [[4 + i, 5 + i, 9 + i, 8 + i] for i in range(3)])
     front = lambda x, y: c[2] + 0.1 * math.sqrt(max(0.05, 1 - (x / 0.085) ** 2 - ((y - c[1]) / 0.145) ** 2))
@@ -2893,6 +2909,11 @@ def build_vesk(name):
         return c[2] + 0.04 + 0.03 * t + math.sqrt(max(0.0, r * r - x * x))
     mhh = 0.015
     mp_, mlens, mt_ = mouth_lens(0.0, my, 0.03, mhh, 0.004 * cp.get('mouthLift', 1.0), chin_front, 9, 0.003)
+    if not os.environ.get('VESK_FACE_OLD'):
+        # (P151: the lens was laid on the chin's round, 9 mm in front of its facet: it is set back onto the chin as it is
+        #  drawn, its back 1 mm over it — tools/vesk-face.mjs measures it on the triangles; 0.15925 on today's skeleton)
+        dz_ = c[2] + 0.08925 - mp_[2]
+        mp_, mlens = (mp_[0], mp_[1], mp_[2] + dz_), [(q[0], q[1], q[2] + dz_) for q in mlens]
     b.mouth(mp_, [(mlens, '#2a0f1c')], rest=0.3, drop=-0.4 * mhh, tilt=mt_)
     # the coat's front: a placket of violet lining down it and brass buttons, so the long black coat has a centre line
     csec = [(y, hw, zf + st * smooth(hipsY, neckY, y), zb) for y, hw, zf, zb in secs]

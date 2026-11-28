@@ -261,7 +261,22 @@ export function buildPumpRoom(scene, physics) {
   // (P37: under the hanging lamp's shade, where its bulb is: above it, the shade threw a dark disc on the floor that the
   //  user took for something lying there)
   B.light('#ffe8c0', 4.5, 11, -3.0, 2.25, -0.6);
-  B.light('#ffd8a0', 3.2, 7, 4.4, 2.8, -1.6);
+  // P166 (the user, 28.11: "the room is too bright, it should be darker"): an old utility room under the lane, no window.
+  // The island's daylight fill is cut (R.indoor, environment.js setInterior: about a quarter of the sun, 0.4 of the sky,
+  // as the project office after hours), so the room is lit by its own lamps: the workshop's hanging lamp above, and a caged
+  // bulkhead lamp on the back wall over the bypass (it was a light with no lamp: a pool of light from nothing) that keeps
+  // the two handwheels, their tags, the pump's plate and its gauge readable; a little daylight down the stairs at the door
+  R.indoor = { sun: 0.25, hemi: 0.4 };
+  {
+    const BX = 4.62, BY = 2.55, cage = MAT.iron(), glass = MAT.glow('#fff0c8', '#ffd890', 1.8);
+    k.add(rbox(0.22, 0.26, 0.05, 0.015), cage, BX, BY, BZ + 0.03);                                       // the wall plate
+    k.add(cyl(0.025, 0.025, 0.14, 6), cage, BX, BY, BZ + 0.1, 0, { rx: Math.PI / 2 });                   // its arm
+    k.add(sphere(0.085, 12, 8), glass, BX, BY - 0.02, BZ + 0.2);                                         // the bulb's glass
+    for (let i = 0; i < 4; i++) k.add(torus(0.095, 0.008, 4, 12), cage, BX, BY - 0.02, BZ + 0.2, (i * Math.PI) / 4);   // its cage
+    k.add(cyl(0.11, 0.11, 0.03, 12), cage, BX, BY + 0.07, BZ + 0.2);                                     // and its hood
+  }
+  B.light('#ffd8a0', 4.2, 7.5, 4.4, 2.25, BZ + 1.5);   // (in front of the lamp, clear of the upper pipe's run under it: a hot spot there)
+  B.light('#dfe8f2', 1.4, 3.2, LX + 0.6, 1.9, 2.3);   // (the stairs' daylight at the door)
 
   let kickT = null; const shakes = { copper: 0, lower: 0, upper: 0 }; const timers = [];
   R.pump = {

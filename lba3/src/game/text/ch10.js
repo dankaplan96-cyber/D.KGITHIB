@@ -60,15 +60,15 @@ Object.assign(STR.en, {
 
   // Desert Island: the bore
   c10_ilka_1: "Twinsen! Dallan said you'd come. The bore vent is still breathing since you opened it. Steam without a pause. If your relay wants power, there's plenty.",
-  c10_ilka_2: "Set it on the bore's frame. And keep your ball handy. The project's drones don't like anything they didn't build.",
+  c10_ilka_2: "Set it on the bore's frame. And keep your ball handy. The Project's drones don't like anything they didn't build.",
   c10_relay_bore: 'The relay clicks onto the bore\'s frame. Steam rattles through its little pipe, and the lamp lights up.',
   c10_drones: 'Drones! Three of them, coming in low over the post.',
   c10_ilka_w2: "Drones down! But one of FunFrock's old clone soldiers is out by the cabins, and his sentry's awake at the gate. They take orders from nobody alive. Catch your breath, then one at a time.",
   c10_ilka_3: "That's the last of them. Dallan and I will keep the vent clear. Go, go!",
   c10_ilka_water: "You look like the desert chewed you up. Here, my canteen: the vent's water, clean and warm.",
   c10_toast_water: "Ilka's canteen: life restored",
-  c10_dallan_1: "I spent a year running this bore for the project. I can guard it a little longer for everyone else.",
-  c10_dallan_stand: "Bren! Rifle down. The council speaks for the project now, and you were on my roster for a year. Back inside.",
+  c10_dallan_1: "I spent a year running this bore for the Project. I can guard it a little longer for everyone else.",
+  c10_dallan_stand: "Bren! Rifle down. The council speaks for the Project now, and you were on my roster for a year. Back inside.",
   c10_guard_stand: "The guard looks from Dallan to the bore. He lowers his rifle and walks back to his cabin.",
   c10_tw_stand: "(The clone and the sentry won't listen. They're FunFrock's machines, still keeping old orders.)",
 
@@ -88,7 +88,7 @@ Object.assign(STR.en, {
   // all five
   c10_toast_station: 'Relay lit ({n}/5)',
   c10_all_1: "Five lamps! All five! I'm taking the next ship to Citadel. Meet me at the station, by the bore in the old fort.",
-  c10_bal_p1: "This is the project's own code line into the shaft. I've hooked my box onto it. Ours goes out on all five relays at once, and everyone has to hold for one minute.",
+  c10_bal_p1: "This is the Project's own code line into the shaft. I've hooked my box onto it. Ours goes out on all five relays at once, and everyone has to hold for one minute.",
   c10_tw_p1: 'Then everyone hold on.',
   c10_radio_mira: 'Mains steady. The fortress gauge hasn\'t moved a hair.',
   c10_radio_zoe: 'Lighthouse holding. Arthur says the needle is perfectly still.',

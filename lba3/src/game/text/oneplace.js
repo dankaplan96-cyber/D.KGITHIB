@@ -43,7 +43,7 @@ Object.assign(STR.en, {
   // ---- the tuning (the radio's own captions, and what the room says)
   om_tune_hint: '{l}{r} Turn the wheel · {e} Let go',
   om_cap_hiss: '(hiss)',
-  om_cap_news: 'RADIO: "This is the Joint Project. Hot water for every home on Citadel by the end of the season."',
+  om_cap_news: 'RADIO: "This is the Sunbridge Project. Hot water for every home on Citadel by the end of the season."',
   om_cap_news_b: 'RADIO: "Weather for Citadel: two suns, a light wind off the sea."',
   om_cap_zee: '♪ horns and bells, far away ♪',
   om_cap_home: '♪ a tune you know ♪',

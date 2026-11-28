@@ -1247,7 +1247,7 @@ export const CANV = {
     x.beginPath(); x.moveTo(470, 90); x.lineTo(470, 152); x.moveTo(464, 98); x.lineTo(470, 90); x.lineTo(476, 98); x.moveTo(464, 144); x.lineTo(470, 152); x.lineTo(476, 144); x.stroke();
     // title block
     x.strokeStyle = '#e8f4ff'; x.lineWidth = 2; x.strokeRect(330, 430, 170, 70); x.beginPath(); x.moveTo(330, 456); x.lineTo(500, 456); x.moveTo(420, 456); x.lineTo(420, 500); x.stroke();
-    x.font = 'bold 13px monospace'; x.fillText('JOINT PROJECT', 340, 449);
+    x.font = 'bold 13px monospace'; x.fillText('SUNBRIDGE PROJECT', 340, 449);
     fakeText(x, 336, 466, 80, 3, 9, 'rgba(232,244,255,0.7)', r, 2); fakeText(x, 426, 466, 70, 3, 9, 'rgba(232,244,255,0.7)', r, 2);
     fakeText(x, 20, 440, 260, 5, 12, 'rgba(232,244,255,0.5)', r, 2);
     for (let i = 0; i < 3000; i++) { x.fillStyle = r() < 0.5 ? 'rgba(0,0,0,0.06)' : 'rgba(255,255,255,0.05)'; x.fillRect(r() * W, r() * H, 2, 2); }

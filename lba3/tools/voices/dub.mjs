@@ -67,7 +67,7 @@ const sayable = (s) => hasWords(s) && !/[{}<>]/.test(s);
 // the speaker a name key ('n_balradio', 'n_veskhorn') is voiced as: voice.js voiceFor's id (radio and aliases resolved)
 export function speakerOf(nameKey) { const v = voiceFor(nameKey); return v ? { id: v.id, radio: !!v.radio } : null; }
 // the key the game looks a dubbed line up by: the speaker and the exact English words (voice.js dubKey: the same rule)
-export const lineKey = (speaker, words) => speaker + '|' + words.replace(/\s+/g, ' ').trim();
+export const lineKey = (speaker, words) => speaker + '|' + words.replace(/\s+/g, ' ').trim().toLowerCase();
 
 // ---------------------------------------------------------------- collection
 function scan(file, E) {
@@ -237,7 +237,10 @@ function parse(argv) {
   return a;
 }
 function todoOf(L, C, M) {
-  return L.filter((e) => { const V = voiceOf(C, e.speaker); if (!V) return false; const m = M.lines[e.name]; return !m || (m.hash !== lineHash(e, V) && m.hash !== lineHash(e, V, m.speed)) || !existsSync(join(OUT, m.file)); });
+  return L.filter((e) => { const V = voiceOf(C, e.speaker); if (!V) return false; const m = M.lines[e.name];
+    // (a case-only change, e.g. "project" → "Project" (28.11), sounds the same: the file is kept, nothing is sent)
+    if (m && m.voice === V.voice_id && typeof m.words === 'string' && m.words.toLowerCase() === e.words.toLowerCase() && existsSync(join(OUT, m.file))) return false;
+    return !m || (m.hash !== lineHash(e, V) && m.hash !== lineHash(e, V, m.speed)) || !existsSync(join(OUT, m.file)); });
 }
 
 async function dub(args, chs) {
