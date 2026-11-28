@@ -171,6 +171,18 @@ On the wire, after Twinsen's "You knew both, and you cut one out of the log." (`
   understands "my mother" here.
 - Baldino's next line, "He's right about one thing", still refers to the knocking ground.
 
+## Checked against P183d (a pilot tester: Vesk is nuanced and morally grey, keep him so)
+I re-read each beat. None makes him a cartoon villain, and none makes him simply good:
+- Xil's and the poster's beats are curiosity and humour. They do not judge him.
+- The picture humanises him. Twinsen's question ("Who asked him to come and see it?") leaves it open.
+- Kell's hint in chapter 3 is affection, and it is true: he never left the lane dry.
+- Kell's reveal ends on Twinsen's "And now he's drilling under it." The reason and the harm sit side by side.
+- Irsa holds both at once: the boy who swept her floor, and the ships that stop at the upper districts.
+- Vesk's own line owns the cut ("Of course I cut it"). His motive is personal, but it is not offered as an excuse: he
+  still wants to be the one holding the line.
+
+No line says what to think of him. No existing line was softened.
+
 ## New keys (13, for ElevenLabs dubbing)
 
 | Key | Speaker | File (EN / HE) |
