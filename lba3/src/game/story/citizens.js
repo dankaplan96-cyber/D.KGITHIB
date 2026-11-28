@@ -12,7 +12,7 @@ import { isleDefs, islesKey, dressIsle, ISLE_PEOPLE } from '../islandlife.js';
 import { portPhase } from '../roomlife.js';
 import '../text/storylife.js';
 
-export const EVAC_STAY = new Set(['maro', 'tilde']);
+export const EVAC_STAY = new Set(['maro', 'tilde', 'zed', 'felix']);   // (NPCS-179: Zed with his basket, Felix offering his boat)
 // (DESERT-BAR: Citadel's evacuation empties Citadel's streets, not Kesh's: Safi, Tamu and Bashir keep their rounds on
 //  Desert Island in chapter 8, which the ferry still reaches; ISLES-BAR: nor Zeelich's: Ilo, Aven and Kira keep their
 //  street rounds there too)

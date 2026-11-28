@@ -104,7 +104,8 @@ export class Epilogue extends ChapterBase {
     // (CAMPAIGN-CLARITY §7.2: with the Ballastra chapters played — the same test as the Cradle Hall's scene before it,
     //  balances.js sleepersScene — the card names Ballastra too; a base-campaign save keeps the original)
     const bl = this.story.inCampaign('survey') && !!this.f.wk_awake;
-    document.querySelector('#ending p').innerHTML = bl ? t('ep_end_text_bl', { vesk }) : t('ep_end_text', { vesk });
+    document.querySelector('#ending p').innerHTML = (bl ? t('ep_end_text_bl', { vesk }) : t('ep_end_text', { vesk }))
+      + '<br><br><small>' + t('ep_credit_gleb') + '</small>';   // (NPCS-179: the thanks under the card, story/npcs179.js Gleb)
     g.showScreen('ending');
     g.audio.setMood?.('ending');
   }

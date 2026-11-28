@@ -327,6 +327,24 @@ export const VOICES = {
   hs_worker3: { race: 'mole', seed: 1518, f0: 118, k: 0.92, rate: 0.8, contour: 'fall', legato: 0.75 },                               // Gorro
   hs_worker4: { race: 'esmer', seed: 1519, f0: 118, k: 0.94, rate: 0.74, contour: 'fall', legato: 0.82, vib: [4.8, 24], spk: 1 },    // Old Kesso
   hs_sleeper: { race: 'bee', seed: 1520, f0: 300, k: 1.24, rate: 1.0, contour: 'fall', legato: 0.75 },                                // Wix (asleep: no lines yet)
+  // --- NPCS-179: LBA2's people twelve years on, the Zeelichians at Citadel Spaceport, Gleb the Chronicler
+  zed: { race: 'grobo', seed: 1601, f0: 104, k: 0.86, rate: 0.78, contour: 'fall', legato: 0.82 },                                  // slow, content
+  felix: { race: 'bunny', seed: 1602, f0: 158, k: 1.1, rate: 1.12, contour: 'zigzag', range: 3, legato: 0.4 },                      // timid
+  amos: { race: 'quetch', seed: 1603, f0: 136, k: 1.02, rate: 0.86, contour: 'fall', legato: 0.7, range: 3 },                      // shy, wistful
+  missbloop: { race: 'grobo', seed: 1604, f0: 214, k: 1.04, rate: 1.22, contour: 'arc', legato: 0.5 },                              // proud, brisk
+  oldtim: { race: 'bunny', seed: 1605, f0: 132, k: 1.06, rate: 0.82, vib: [5.0, 22], contour: 'flat', legato: 0.6 },                // the old waiter
+  ferdi: { race: 'grobo', seed: 1606, f0: 148, k: 1.0, rate: 1.24, contour: 'bounce', legato: 0.48 },                               // young, eager
+  leone: { race: 'sphero', seed: 1607, f0: 236, k: 1.16, rate: 1.05, range: 5 },                                                    // brisk housekeeper
+  tabata: { race: 'quetch', seed: 1608, f0: 228, k: 1.16, rate: 1.0, contour: 'sing', legato: 0.6 },
+  anatole: { race: 'sphero', seed: 1609, f0: 196, k: 0.96, rate: 0.85, range: 9, legato: 0.5 },
+  carlo: { race: 'quetch', seed: 1610, f0: 118, k: 0.92, rate: 1.1, contour: 'zigzag', legato: 0.42, vib: [5.4, 18] },
+  johnny: { race: 'tri', seed: 1611, f0: 142, k: 1.06, rate: 1.0, contour: 'sing', legato: 0.62 },                                 // the star, at ease
+  mb_astrid: { race: 'bee', seed: 1612, f0: 232, k: 1.08, rate: 0.9, contour: 'flat', legato: 0.7 },                                 // regal, dry
+  kroptman: { race: 'sphero', seed: 1613, f0: 176, k: 0.9, rate: 1.06, range: 4, legato: 0.35 },                                     // clipped
+  gleb: { race: 'sphero', seed: 1614, f0: 212, k: 1.02, rate: 0.98, range: 8, legato: 0.55 },                                        // curious, warm
+  zp_vrell: { race: 'esmer', seed: 1615, f0: 232, k: 1.14, rate: 1.04, contour: 'arc', legato: 0.6 },
+  zp_maun: { race: 'esmer', seed: 1616, f0: 128, k: 0.98, rate: 0.96, contour: 'flat', legato: 0.5 },
+  zp_tosk: { race: 'esmer', seed: 1617, f0: 112, k: 0.9, rate: 1.1, contour: 'bounce', legato: 0.55 },
   // --- Rabbibunnies
   mira: { race: 'bunny', seed: 301, f0: 236, k: 1.25, rate: 1.6, contour: 'bounce', legato: 0.25, bright: 5600, range: 2, vol: 1.12 },
   pippa: { race: 'bunny', seed: 302, f0: 210, k: 1.22, rate: 1.4, contour: 'zigzag', range: 8, legato: 0.45, vol: 1.1 },                     // the merchant: quick patter
@@ -416,7 +434,7 @@ const WOMEN = new Set(['councilB', 'lhar2', 'tarra', 'nell', 'yorna', 'marda', '
   'dg_cook', 'lh_sana', 'lh_mira', 'zc_courier', 'zc_petit', 'up_wait', 'marl',
   'ot_ulla', 'ot_boss', 'ot_clerk', 'ot_guest', 'kn_nets', 'kn_mother', 'mb_bzzra', 'or_pick1', 'ce_dancer1', 'ce_lanterns', 'ug_carrier', 'pf_vill1', 'ow_oumi', 'ow_sketch',
   'pema', 'kesa',
-  'cs_corla', 'ih_liwa', 'zh_lissa', 'zh_wenna', 'zr_oma', 'hs_cook', 'ih_dela', 'ih_nima', 'ih_hanna']);
+  'cs_corla', 'ih_liwa', 'zh_lissa', 'zh_wenna', 'zr_oma', 'hs_cook', 'ih_dela', 'ih_nima', 'ih_hanna', 'missbloop', 'tabata', 'zp_vrell']);
 const MEN = new Set(['baldino', 'vesk', 'gilbert', 'worker', 'archivist', 'farmer1', 'lhar1', 'dallan', 'sage', 'resident', 'doran', 'guard', 'councilC',
   'farmer3', 'hesk', 'dtrader', 'bram', 'garrick', 'brix', 'tobb', 'aven', 'bashir', 'bersimon', 'magus', 'lhar3', 'oku', 'xil', 'chair',
   'clerk', 'keeper', 'joe', 'keraooc', 'ztri1', 'ztri2',
@@ -424,7 +442,7 @@ const MEN = new Set(['baldino', 'vesk', 'gilbert', 'worker', 'archivist', 'farme
   'dg_surv', 'dg_rod', 'dg_haul', 'dg_porter', 'dg_mech', 'dg_dig', 'dg_clerk', 'sc_master', 'lh_bero', 'lh_old', 'lh_tam', 'lh_grum',
   'zc_guard', 'zc_clerk', 'up_clerk', 'up_courier', 'up_esmer', 'up_guard', 'zt_guard', 'zt_guard2', 'tibbo',
   'ot_tanek', 'ot_sweep', 'ot_porter', 'ot_keep', 'kn_quill', 'kn_fisher', 'or_pell', 'or_pick2', 'ce_steward', 'ce_dancer2', 'ld_op', 'ld_crane', 'ld_load1', 'ow_mason',
-  'ev_tobin', 'ih_dobb', 'ih_brem', 'ih_gorrin', 'ih_tesk', 'zr_fennick', 'zr_rezz', 'dw_guard', 'ih_jorr', 'ih_brann', 'hs_foreman', 'hs_worker2', 'hs_worker3', 'hs_worker4']);
+  'ev_tobin', 'ih_dobb', 'ih_brem', 'ih_gorrin', 'ih_tesk', 'zr_fennick', 'zr_rezz', 'dw_guard', 'ih_jorr', 'ih_brann', 'hs_foreman', 'hs_worker2', 'hs_worker3', 'hs_worker4', 'zed', 'felix', 'amos', 'oldtim', 'ferdi', 'carlo', 'johnny', 'zp_maun', 'zp_tosk']);
 const PEOPLE = new Set(['quetch', 'grobo', 'bunny', 'esmer', 'elf', 'tri']);   // (Spheros, Mosquibees and moles keep their own kind of voice)
 function sexed(v, sex) {
   if (v.kid || v.id === 'hero' || v.id === 'zoe' || !PEOPLE.has(v.race)) return v;

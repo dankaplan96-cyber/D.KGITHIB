@@ -301,7 +301,7 @@ check('overheard by the plaza\'s benches: Maro and Tilde\'s words, a line a turn
 check('…after Vesk\'s departure: the light over the fortress; the well dry: the water', hGone.keys.length >= 2 && hGone.keys.every((s) => /^ro_gone_/.test(s)) && parity(hGone.keys) && hDry.keys.length >= 2 && hDry.keys.every((s) => /^ro_dry_/.test(s)), { hGone, hDry });
 // what the residents say after Vesk has gone
 const gone = await ev(() => { const G = game, C = G.story.citizens, f = G.flags, out = {};
-  for (const id of ['oda', 'brix', 'pico', 'ume']) { const n = G.npcs.find((x) => x.def.id === id); f.c1_veskGone = false; const a = C.linesFor(n); f.c1_veskGone = true; const b = C.linesFor(n); out[id] = { before: a.includes(`rs_${id}_gone`), after: b.includes(`rs_${id}_gone`) }; }
+  for (const id of ['brix', 'pico', 'tobb', 'maro']) { const n = G.npcs.find((x) => x.def.id === id); f.c1_veskGone = false; const a = C.linesFor(n); f.c1_veskGone = true; const b = C.linesFor(n); out[id] = { before: a.includes(`rs_${id}_gone`), after: b.includes(`rs_${id}_gone`) }; }
   f.c1_veskGone = false; return out; });
 check('once Vesk has gone, each resident has a line about it (and not before)', Object.values(gone).every((g) => !g.before && g.after), gone);
 // Odile at her counter: stamps forms while nobody is at the window; his again as he comes up, and she talks to him

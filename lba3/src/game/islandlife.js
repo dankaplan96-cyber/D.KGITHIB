@@ -132,6 +132,11 @@ export const ISLE_PEOPLE = {
     { id: 'mb_tend2', char: 'zbee1', tint: '#f0ffe8', color: '#b0e090', speed: 0.95, start: 1, rounds: {
       ord: [at('t2_hive', 21.2, -15.3, 'tend', [10, 14], { d: 1.0 }), at('t2_bed', 28.2, -23.3, 'tend', [6, 9], { carry: 'can', d: 1.0 }), at('t2_hive2', 31.2, -16.3, 'tend', [8, 12], { d: 1.0, carry: null })],
     } },
+    // NPCS-179: Queen Astrid, LBA2's Mosquibee queen, who kept her people free of the Emperor: by her great hive, then a
+    // look at the hives Bzzra's tenders keep (her lines move with the islands' states: story/islandpeople.js)
+    { id: 'mb_astrid', char: 'zbee2', colors: { tunic: '#7a2a7a', tunicTrim: '#7a2a7a' }, kit: ['bigCrown'], tint: '#ffffff', color: '#d0a0e0', speed: 0.6, rounds: {
+      ord: [at('as_great', 27.3, -11.4, 'stand', [24, 36], { d: 2.8, dir: 0, gest: ['nod'] }), at('as_hives', 29.7, -19.8, 'stand', [12, 18], { d: 1.8, dir: PI / 2 })],
+    } },
     { id: 'mb_flier', char: 'zbee1', tint: '#e8f0ff', color: '#a0b8f0', speed: 1.1, rounds: {
       ord: [at('fl_crates', 33.2, -35.8, 'put', [5, 7], { carry: 'crate', d: 1.0 }), at('fl_stall', 31.7, -13.8, 'put', [5, 7], { carry: null, d: 2.0, dir: -PI / 2 }), at('fl_view', 26.3, -29.8, 'stand', [6, 9], { d: 1.2 })],
     } },
@@ -320,7 +325,7 @@ export function isleDefs(game) {
       const rounds = R._isleStops[p.id];
       const full = { ord: rounds.ord, crisis: rounds.crisis || rounds.ord, after: rounds.after || rounds.ord };
       const s0 = full.ord[(p.start || 0) % full.ord.length];
-      out.push({ id: p.id, name: 'n_' + p.id, char: p.char, tint: p.tint, speed: p.speed, color: p.color, scale: p.scale, ambient: true, story: true, isle: name, area, start: p.start || 0,
+      out.push({ id: p.id, name: 'n_' + p.id, char: p.char, tint: p.tint, speed: p.speed, color: p.color, scale: p.scale, ...(p.colors ? { colors: p.colors, dress: 0 } : {}), ...(p.kit ? { kit: p.kit } : {}), ambient: true, story: true, isle: name, area, start: p.start || 0,
         phase: (f, S) => (atHome(p.id, S) ? null : islePhase(S)), rounds: full, round: full.ord, x: s0.x, z: s0.z, angle: s0.a ?? 0 });
     }
   }

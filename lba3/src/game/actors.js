@@ -14,6 +14,7 @@ import { SlashTrail } from './slashtrail.js';
 import { coinGeo, heartGeo, flaskGeo, cloverGeo, crystalModel, bonusMat } from './bonuslook.js';
 import { gemGeo, crystalShell, crystalCore } from './crystallook.js';
 import { workHands } from './workhands.js';
+import { attachKit } from './npckit179.js';
 import { ballGeo, ballMaterial, ballEmissive, ballGlowTexture, swordMeshes } from './equiplook.js';
 
 export const BEHAVIOURS = ['normal', 'athletic', 'aggressive', 'discreet'];
@@ -933,8 +934,11 @@ export class Hero extends Actor {
 export class NPC extends Actor {
   constructor(game, def) {
     // (the shared 0.45 m, or a look's own: Baldino's broad Grobo body, 0.6: SRC-2)
-    super(game, def.char ? createCharacter(def.char, dressVariant(def.char, def.dress)) : createHumanoid(def.look), def.x, def.z, (def.char && LOOKS[def.char]?.radius) || 0.45);
+    // (NPCS-179: `colors`, a person's own clothes on the shared model, in place of DRESS-1's numbered dress; `kit`, the
+    //  small pieces that tell them apart: npckit179.js)
+    super(game, def.char ? createCharacter(def.char, def.colors || dressVariant(def.char, def.dress)) : createHumanoid(def.look), def.x, def.z, (def.char && LOOKS[def.char]?.radius) || 0.45);
     this.def = def;
+    if (def.kit) attachKit(this.rig, def.kit, def.char + (def.scale || ''));
     this.name = def.name;
     this.bodyR = def.char ? contactRadius(def.char, this.rig.root.scale.x) : 0.45;   // (SOLID-NPC: Hero.keepApart)
     this.track = def.track ? new TrackRunner(def.track) : null;
