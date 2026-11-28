@@ -6195,3 +6195,15 @@ Six vertices with **zero-length normals** in a sloped stone trim of the flat tow
    - the second harbour's boats to the other islands (Proxima, the desert);
    - the island's look: blue water, stone quays, round towers, red roofs.
 The converter (reads the user's own files, writes numbers only) is on the desktop at `lba3-bench/hw81/principal.py`.
+
+### ORDER-81, checked in the original game (the desktop, 28.11)
+The user pointed to their own original LBA1 on this machine (the GOG copy's DOS version, under DOSBox): **every one of the 26 scenes was visited in the game itself** (a separate copy of the game folder, the installed game untouched; a save that starts Twinsen in the scene, loaded from the menu, a window shot, then the scene confirmed from the save the game writes on quitting). 56 views; the pictures stay on the desktop (`lba3-bench/hw81/dos/shots`, `v*.png`), not committed. `ref-principal.json` now has a `place` line per scene. **Corrections to the list above** (the shape-only guesses were half wrong):
+- **10 = the Library** (right): two floors of reading halls, shelves, desks, a roped-off display. **18 is not the harbour**: it is **the gardens in front of the Library** (its stairs, benches, flower beds, a pond, a guard post with soldiers, one asleep).
+- **Port-Belooga** (the holomap's name for the harbour) is **11**: stone quays, lifebuoys, crates, townsfolk (not "a water quarter"). Off it: 22 (a stairwell) and **23 = the Forger's Cell** (the holomap's name; a jail cell).
+- **12 is not a crossroads**: it is **the military grounds round FunFrock's headquarters** (FF banners, barbed wire, tank traps, guards), and **105 is not a passage under the town: it is Dr FunFrock's headquarters** (the holomap's name; pipes and vents, an office with his bust, a safe, cells).
+- **19 is not a market**: it is **the army camp** (guard post, water tanks on wheels, tents, sandbags, a pier).
+- **13 = the old town** (right): thatched stone houses on terraces. Its interiors: 26 a shop, **27 the locksmith** (keys on the walls), 28/29/58 homes, **30 the tavern**, 31 a cellar, **32 a stable**, 56 a tiled cellar.
+- **17 is not a walled ground**: the shore with **ancient ruins** (a carved round stone arch by the water).
+- **24 = the landing for the other islands** (right): fields, a small pier, a cottage (102).
+- **25 = the outskirts** (woods, a cottage 52, the coast); **37/38** are a walled yard and a tiled water room with a basin and a ladder: likely **the Water Tower** (the holomap lists one on Principal; our reading, not confirmed by a sign). Not a fortress: the island's "fortress" is FunFrock's headquarters (105).
+- In the list of what fans remember, "the fortress/castle" and "the passage under the town" become **FunFrock's headquarters** and **the Forger's Cell**; the rest stands.
