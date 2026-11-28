@@ -68,7 +68,7 @@ function miteLegGeo() {
   });
 }
 
-function createMiteRig() {
+export function createMiteRig() {
   const root = new THREE.Group();
   const body = new THREE.Group();
   root.add(body);

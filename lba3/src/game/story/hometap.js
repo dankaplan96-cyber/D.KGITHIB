@@ -111,30 +111,8 @@ export class HomeTap {
       const tap = touch(K.spout.x + 0.18, o.z + BZ + 0.44, Math.PI, 'setDown');
       P.house = { H, K, o, BZ, pipe, puddle, shake: 0, tap, spout: { x: K.spout.x, z: K.spout.z }, front: tap.front };
     }
-    const R = g.regions?.built?.('well');
-    if (!P.cave && R?.group) {
-      const o = R.group.position;
-      // the catch basin at the shaft's foot: a knee-high drum of dressed slate, warm water at its lip
-      const grp = new THREE.Group(); grp.position.set(POOL.x, 0, POOL.z); R.group.add(grp);
-      const slate = new THREE.MeshStandardMaterial({ color: '#5d6470', roughness: 0.9 });
-      { const d = new THREE.Mesh(new THREE.CylinderGeometry(POOL.r + 0.08, POOL.r + 0.14, POOL.h, 14), slate); d.position.y = POOL.h / 2; d.castShadow = true; grp.add(d);
-        const lip = new THREE.Mesh(new THREE.TorusGeometry(POOL.r + 0.04, 0.05, 6, 16), slate); lip.rotation.x = Math.PI / 2; lip.position.y = POOL.h; grp.add(lip); }
-      mergeStatic(grp, { recolor: true });
-      const water = new THREE.Mesh(new THREE.CircleGeometry(POOL.r, 20), new THREE.MeshStandardMaterial({ color: '#7fd0d8', roughness: 0.08, metalness: 0.1, transparent: true, opacity: 0.78, emissive: '#1f6a78', emissiveIntensity: 0.35 }));
-      water.rotation.x = -Math.PI / 2; water.position.set(POOL.x, POOL.h + 0.012, POOL.z); R.group.add(water);
-      g.physics.add({ type: 'cyl', x: o.x + POOL.x, z: o.z + POOL.z, r: POOL.r + 0.04, top: 0.75, noStand: true, seeThrough: true });   // (walked round, reached into from beside it)
-      // the growth: crystals climbing the old pillar's west side (they lean when the pump runs: kept apart, one draw)
-      // (CRYSTALS-ONE-LOOK: the well's faceted crystal, a translucent shell over a core that glows with it: crystallook.js)
-      const glow = asShell(new THREE.MeshStandardMaterial({ color: '#d8fbff', emissive: '#56d8ff', emissiveIntensity: 0.9, roughness: 0.25 }), 0.8), glowCore = linkedCore(glow);
-      const growth = new THREE.Group(); growth.position.set(GROW.x - GROW.r - 0.02, 0, GROW.z + 0.1); growth.userData.keep = true; R.group.add(growth);
-      for (let i = 0; i < 11; i++) {
-        const s = 0.07 + ((i * 7) % 5) * 0.022, c = crystalGem(glow, glowCore, { v: i, hs: s });
-        c.scale.y = 2.1; c.position.set(-0.04 - (i % 3) * 0.05, 0.25 + i * 0.2, ((i * 5) % 7) * 0.09 - 0.3); c.rotation.set(0.3 * ((i % 4) - 1.5), i, 0.9 + 0.2 * (i % 3)); growth.add(c);
-      }
-      mergeStatic(growth, { recolor: false });
-      P.cave = { R, o, water, growth, glow, lean: 0, pump: null, pool: { x: o.x + POOL.x, z: o.z + POOL.z }, grow: { x: o.x + GROW.x - GROW.r - 0.6, z: o.z + GROW.z } };
-      this.setGrowth(this.f.pr_growth || !this.f.pr_v2 ? 1 : 0);
-    }
+    // (WELL-71: the cave's warm water and the growth that leans with the pump are the well's own now, on its one pump
+    //  clock: wellworks.js, story/well71.js. pr_pool and pr_growth keep their meaning for the journal)
   }
   // a new game's first frame of play (the things were built before its flags were set)
   reset() { this.setGrowth(0); }
