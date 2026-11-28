@@ -24,6 +24,7 @@ import { ZTERMINAL } from '../zterminal.js';
 import { t } from '../i18n.js';
 import { portPhase } from '../roomlife.js';
 import '../text/islands.js';
+import { alongPoint } from './edgereach.js';
 
 // each terminal: its handle, the travel point outside, its gate's exit, its clerk, what the clerk says while grounded,
 // its board's text
@@ -82,6 +83,9 @@ export class IslandShuttle {
     const tm = TERMINALS[g.room?.id];
     if (tm && tm.H.counter) {
       consider(dist(tm.H.counter.x, tm.H.counter.z), tm.H.counter.r, { kind: 'termCounter', tm, label: 'p_tickets' });
+      // (STUCK-190: the counter is 4.2 m long (Zeelich's 3.8): its front answers along its length, not at its middle only)
+      const hp = g.hero?.pos, cp = hp && alongPoint(hp.x, hp.z, tm.H.counter.x, tm.H.counter.z, tm.H === ZTERMINAL ? 1.6 : 1.8);
+      if (cp) consider(dist(cp.x, cp.z), tm.H.counter.r, { kind: 'termCounter', tm, label: 'p_tickets' });
       consider(dist(tm.H.board.x, tm.H.board.z), tm.H.board.r, { kind: 'termBoard', tm, label: 'p_read' });
       return;
     }

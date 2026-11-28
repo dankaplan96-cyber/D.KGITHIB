@@ -90,6 +90,6 @@ Object.assign(STR.en, {
   c5_j_routed: "I set FunFrock's valves to send the steam through the condensers, not into the aquifer. That unlocked the hangar door.",
   c5_j_vent: "Dallan knew his list left Kesh behind, and looked away. I opened the relief valve slowly: the steam went through the condensers, the vent is open and the oasis is safe.",
   c5_j_north: "Zoé radioed that the second vent lies under the Hamalayi ice, near an old observatory. Hesk agreed to fly me there in FunFrock's glider.",
-  it_jar: 'Jar', itd_jar: "Brosk's jar.",
-  it_shovel: 'Shovel', itd_shovel: "Brosk's old shovel.",
+  it_jar: 'Jar', itd_jar: "Walk up to the oasis water, anywhere along its edge, and press {e} to fill it. Brosk's jar.",
+  it_shovel: 'Shovel', itd_shovel: "Press {e} at a sand drift to dig through it. Brosk's old shovel.",
 });

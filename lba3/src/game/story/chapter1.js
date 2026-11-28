@@ -279,7 +279,8 @@ export class Chapter1 extends ChapterBase {
     g.audio.play('paper');
     this.chain([['ama', 'c1_ama_form1'], ['hero', 'c1_tw_form']], () => {
       // (the counter's top is 0.85 m in from where he stands to buy: terminal.js TERMINAL.counter)
-      h.actAt(c.x, c.z - 0.85, 'use', 1.3, () => {
+      // (STUCK-190: the counter answers along its length, islands.js: he signs at the part of it in front of him)
+      h.actAt(Math.max(c.x - 1.8, Math.min(c.x + 1.8, h.pos.x)), c.z - 0.85, 'use', 1.3, () => {
         g.audio.play('paper');
         f.c1_form = true; this._signing = null;
         g.audio.play('clunk');   // (Ama's stamp)

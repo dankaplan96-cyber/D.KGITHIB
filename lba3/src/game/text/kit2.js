@@ -6,7 +6,7 @@ Object.assign(STR.en, {
   // ---- names (HUD, wheel, inventory)
   wp_pocketset: 'Pocket Set', wp_lance: 'Pump Lance',
   it_pocketset: "Arthur's Pocket Set", itd_pocketset: "Hold it out to find hidden things that hum within 12 m: the whistle quickens, the dial rises, a needle at your feet points the way. Attack: a squeal that throws Project drones off aim for 3 s.",
-  it_lance: "Bram's Pump Lance", itd_lance: "Bram's spare hand pump on a tank. Attack: a jet of water. It cools what is too hot to touch and pushes an enemy 3 m back; crystal mites freeze for 2 s. It hurts nobody. 8 jets a tank: fill it at any water (a trough, a well, a barrel, the sea).",
+  it_lance: "Bram's Pump Lance", itd_lance: "Use it here (or pick it on the weapon wheel) to take it in hand, then attack to spray a jet of water. Bram's spare hand pump on a tank. It cools what is too hot to touch and pushes an enemy 3 m back; crystal mites freeze for 2 s. It hurts nobody. 8 jets a tank: fill it at any water (a trough, a well, a barrel, the sea).",
   p_fill: 'Fill', p_turn: 'Turn', p_lift: 'Lift',
   // ---- the pocket set
   e2_ar_hint: "Dad! I made you something. It's on the rug by my radio!",

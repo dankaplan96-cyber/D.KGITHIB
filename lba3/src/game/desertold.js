@@ -236,7 +236,7 @@ export function buildOldPlaces(C) {
     const f = frame(x, z, ry), legs = [];
     for (const s of [-1, 1]) for (const t of [-1, 1]) { const [px, pz] = f(s * (len / 2 - 0.3), t * 0.3); legs.push([px, pz, H(px, pz)]); }
     const g = Math.max(H(x, z), ...legs.map((q) => q[2] - 0.15));
-    (R.troughs ||= []).push({ ...W(x, z), y: g });
+    (R.troughs ||= []).push({ ...W(x, z), y: g, ry, len });   // (ry, len: STUCK-190, the lance fills along its side)
     B.add(bbox(len, 0.5, 0.8, 0.04, 1), M.plank, x, g + 0.75, z, 0, ry, 0);
     for (const [px, pz, h] of legs) { const L = g + 0.52 - h; B.add(cyl(0.05, 0.05, L, 6), M.darkWood, px, h + L / 2 - 0.02, pz); }
     col({ type: 'box', x, z, hw: len / 2, hd: 0.45, rot: ry, top: g + 1.0, noStand: true, seeThrough: true });

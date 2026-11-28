@@ -49,6 +49,7 @@ import { WM, WM_AT, wannieMineDoors, wannieMineExit, setMineMouth } from '../wan
 import { TEMPLE } from '../celtemple.js';
 import { Blow } from '../gasblow.js';
 import '../text/liftbelow.js';
+import { alongPoint } from './edgereach.js';
 
 export const TAB = 40;                  // kashes: Sorrel's tab
 export const BOX = { kashes: 40 };      // the strongbox
@@ -181,7 +182,14 @@ export class LiftBelow extends ChapterBase {
       consider(dist(L.lever.x, L.lever.z), 1.4, { kind: 'zo_lever', x: L.lever.x, z: L.lever.z, label: f.zo_key ? 'p_zo_ride' : 'p_read' });
       return;
     }
-    if (here === 'celtemple' && TEMPLE.frieze) { const F = TEMPLE.frieze; consider(dist(F.look.x, F.z), 2.4, { kind: 'zo_murals', x: F.look.x, z: F.z, label: 'p_look' }); return; }
+    if (here === 'celtemple' && TEMPLE.frieze) {
+      const F = TEMPLE.frieze;
+      consider(dist(F.look.x, F.z), 2.4, { kind: 'zo_murals', x: F.look.x, z: F.z, label: 'p_look' });
+      // (STUCK-190: the carving is a band 6.8 m long: it answers in front of any part of it, not only its middle)
+      const p = alongPoint(h.pos.x, h.pos.z, F.look.x, F.z, 3.0);
+      consider(dist(p.x, p.z), 2.0, { kind: 'zo_murals', x: p.x, z: F.z, label: 'p_look' });
+      return;
+    }
     if (here === 'otrhotel' && HOTEL.register) { const r = HOTEL.register; consider(dist(r.x, r.z), r.r + 0.3, { kind: 'zo_register', x: r.x, z: r.z, label: 'p_read' }); return; }
     if (here === 'wm_landing' && WM.landing) {
       const L = WM.landing;

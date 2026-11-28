@@ -17,6 +17,7 @@
 import { t } from '../i18n.js';
 import { ChapterBase } from './base.js';
 import '../text/desertlife.js';
+import { alongPoint } from './edgereach.js';
 
 const DRINK_EVERY = 20;   // s between two drinks that give life back
 // the oasis's drinking place (desert-local: the pond at (−40, −15), its collider 7.7 m round; on the village side, 3.5 m
@@ -52,7 +53,12 @@ export class DesertLife extends ChapterBase {
   interactables(consider, dist) {
     const g = this.game, S = this.story, rid = g.room?.id;
     // inside the temple and the hall after their chapters: the carving, the wall diagram
-    if (rid === 'butemple' && S.index > idx(S, 'dig') && g.room.carving) { consider(dist(g.room.carving.x, g.room.carving.z), 2.2, { kind: 'dl_read', id: 'carving', label: 'p_carving' }); return; }
+    if (rid === 'butemple' && S.index > idx(S, 'dig') && g.room.carving) {
+      const C = g.room.carving, p = alongPoint(g.hero.pos.x, g.hero.pos.z, C.x, C.z, 2.8);   // (STUCK-190: along the 6.8 m relief)
+      consider(dist(C.x, C.z), 2.2, { kind: 'dl_read', id: 'carving', label: 'p_carving' });
+      consider(dist(p.x, p.z), 1.9, { kind: 'dl_read', id: 'carving', label: 'p_carving' });
+      return;
+    }
     if (rid === 'condA' && S.index > idx(S, 'steam') && g.room.diagram) { consider(dist(g.room.diagram.x, g.room.diagram.z), 1.8, { kind: 'dl_read', id: 'diagram', label: 'p_read' }); return; }
     if (rid !== 'desert' || !this.K?.open) return;
     const b = g.hero.body; if (b === 'zoe' || b === 'worker') return;
