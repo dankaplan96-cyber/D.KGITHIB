@@ -324,8 +324,8 @@ class Game {
     if (!['on', 'off'].includes(this.settings.autoControls)) this.settings.autoControls = 'on';
     // Voice Style (Settings → Sound): 'expressive' (VOICE-2, the default) or 'classic' (the voices before P18).
     // (The user, 14.11, after the A/B: Expressive and Classic "the best"; both Words versions "terrible, not pleasant to
-    //  the ear at all". Words left the menu; a saved 'words' — the old default or a choice — loads as Expressive. The
-    //  Words engine stays for the ?voicelab comparison only.)
+    //  the ear at all". Words left the menu; a saved 'words' — the old default or a choice — loads as Expressive.
+    //  P161/P163: the Words engine and the live synthesis are gone from the game; both styles play phrase banks only.)
     if (!['expressive', 'classic'].includes(this.settings.voiceMode)) this.settings.voiceMode = 'expressive';
     this.settings.voiceV = 3;
     // HE-TEXT (the user, 16.11): Settings → Game → Language, English (the default) or Hebrew. A language saved before

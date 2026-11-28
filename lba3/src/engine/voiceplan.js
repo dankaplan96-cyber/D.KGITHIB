@@ -10,9 +10,8 @@
 // by tools/voice-render/synth.mjs from these same gestures) or by the live synthesis in voice.js; the talking mouth
 // is driven from the same syllable times.
 //
-// P18-VOICES: planLine now plans a line one of two ways (setVoiceMode): 'classic', the gestures below, or 'words'
-// (voicewords.js), whose syllables follow the line's own English words.
-import { planWords } from './voicewords.js';
+// P161/P163: the Words planner (voicewords.js, P18) is gone with the synthesis that spoke it; every line is planned
+// here, and played from the phrase banks (voice.js).
 
 // vowel formants F1–F3 (Hz, an adult voice; scaled by the voice's k); 'm' is a closed-mouth hum
 export const VOWELS = { a: [730, 1100, 2450], e: [530, 1840, 2480], i: [310, 2200, 2950], o: [540, 880, 2400], u: [340, 870, 2250], y: [330, 1900, 2500], m: [260, 1000, 2300],
@@ -253,20 +252,16 @@ function quantize(st, mode) {
   return o * 12 + best;
 }
 
-// P18-VOICES: how a line's syllables are chosen. 'words' (the default): from the line's own English letters
-// (voicewords.js: letter-to-sound rules, its words, their stress); 'classic': from the speaker's own sounds (below).
-// VOICE-2: 'expressive' (the new default): the clauses and their intentions of planClassic, spoken from the
-// Expressive phrase banks (assets/voice2) by voice.js; a voice without a bank renders the classic plan.
+// The voice style (Settings → Sound → Voice Style, voice.js): 'expressive' (VOICE-2, the default: the phrase banks of
+// assets/voice2) or 'classic' (the Piper banks of assets/voice). P161: 'words' (P18) left the game with the synthesis;
+// a 'words' asked for is Expressive.
 let MODE = 'expressive';
-export const VOICE_MODES = ['expressive', 'words', 'classic'];
+export const VOICE_MODES = ['expressive', 'classic'];
 export function setVoiceMode(m) { MODE = VOICE_MODES.includes(m) ? m : 'expressive'; return MODE; }
 export const voiceMode = () => MODE;
-
-// the whole line, laid out for the live synthesis: { phrases: [{ t0, g (gesture), intent, n }], dur, syl (every
-// syllable with its time from the start of the line) }. o: { maxDur, seed, hesitate, mode (this line only) }
-export function planLine(v, text, o = {}) {
-  return (o.mode || MODE) === 'words' ? planWords(v, text, o) : planClassic(v, text, o);
-}
+// the whole line: { phrases: [{ t0, g (gesture), intent, n, quiet, s, emph }], dur, syl (every syllable with its time
+// from the start of the line) }. o: { maxDur, seed, hesitate, meta }
+export function planLine(v, text, o = {}) { return planClassic(v, text, o); }
 export function planClassic(v, text, o = {}) {
   const cl = clauses(text, o.meta || null);
   const h = (o.seed ?? 0) ^ hashStr(text) ^ v.seed;

@@ -6,6 +6,14 @@ import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+// P155b (ORDER-85): the NaN the bloom spread came from vertices with a zero-length normal: normalize(vNormal) of a zero
+// vector is NaN, lit as NaN (found: six vertices of a sloped stone trim in the flat town, x -65.8..-66.4, z -2.52 / -5.8,
+// stone-normal material; GTX 1050, High, read from the scene target). Where the interpolated normal is zero the
+// fragment takes its triangle's own normal (three's FLAT_SHADED one). Patched once, before any material compiles.
+{
+  const C = THREE.ShaderChunk, OLD = '	vec3 normal = normalize( vNormal );';
+  if (C.normal_fragment_begin.includes(OLD)) C.normal_fragment_begin = C.normal_fragment_begin.replace(OLD, '	vec3 normal = dot( vNormal, vNormal ) > 1e-12 ? normalize( vNormal ) : normalize( cross( dFdx( vViewPosition ), dFdy( vViewPosition ) ) );');
+}
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { updateShownWorld, MW } from './drawcull.js';
@@ -432,6 +440,15 @@ export class Renderer {
     this.scenePass = new ScaledRenderPass(scene, camera);
     c.addPass(this.scenePass);
     this.bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.22, 0.35, 0.92);
+    // P155: a single NaN (or infinite) pixel in the scene's half-float target was spread by the bloom's blur into a large
+    // black rectangle for one frame (High only: the only preset with bloom). The bloom's input is made finite first:
+    // NaN → 0, ±Inf → the half-float limit. max() before min(): on Direct3D a NaN operand yields the other operand.
+    {
+      const M = this.bloom.materialHighPassFilter;
+      M.fragmentShader = M.fragmentShader.replace('vec4 texel = texture2D( tDiffuse, vUv );', ['vec4 texel = texture2D( tDiffuse, vUv );',
+        'if ( any( isnan( texel ) ) ) texel = vec4( 0.0 );', 'texel = min( max( texel, vec4( 0.0 ) ), vec4( 65504.0 ) );'].join(' '));
+      M.needsUpdate = true;
+    }
     c.addPass(this.bloom);
     // the output pass reads only the part of the target the scene pass drew (automatic resolution)
     this.output = new OutputPass();

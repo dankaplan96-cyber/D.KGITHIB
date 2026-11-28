@@ -1,59 +1,46 @@
 // Gibberish voices (in the spirit of LBA2's babble): when a character takes a turn they "talk" in a voice of their
-// own. No speech engine and no recordings: original gibberish, synthesised.
+// own: original made-up words, performed offline (Piper, the LibriTTS-R voice model, CC BY 4.0) and played from phrase
+// banks. No speech engine runs in the game.
 //
-// VOICE-PHRASE (the user, 3.11: "the characters' voices are still not pleasant to the ear"): the phrase is the unit of
-// speech, not the typed letter. Before, every few typed letters started a syllable of its own that rose from and fell
-// back to silence (measured: most joins between syllables dropped 15–22 dB, evenly spaced, the voice exactly as long
-// as the typing): a stream of blips. Now a line is planned whole when it starts (voiceplan.js: clauses, their
-// intentions, connected gestures of syllables in the speaker's own sounds, pace and melody) and is played either
-//   - from the speaker's pre-rendered phrases (assets/voice, made offline by tools/voice-render from the same plans
-//     with a sample-level formant synthesiser): one clip per clause, chosen by intention and length, or
-//   - synthesised live on a pooled chain (below), the whole line scheduled at once: one tone per line, voicing
-//     carried through the voiced consonants, a soft release at the end of each clause.
-// The typing no longer drives the voice; skipping the text or closing the box releases it (a 25 ms fade).
+// VOICE-PHRASE (the user, 3.11): the phrase is the unit of speech, not the typed letter. A line is planned whole when it
+// starts (voiceplan.js: its clauses at the punctuation, each clause's intention and pause) and is played from the
+// speaker's pre-rendered phrases, one clip per clause; the typing no longer drives the voice; skipping the text or
+// closing the box releases it (a 25 ms fade).
 //
-// A voice = its race's colour (RACES) + the character's own values (VOICES): pitch f0 (Hz) and range (semitones),
-// formant scale k (bigger = smaller head), source tilt (higher = darker, softer), breath, brightness, nasality,
-// syllable rate, legato, an intonation contour, vibrato, a fixed seed, and for the main cast their sounds (cons, vow),
-// their manner (hesitate, momentum, clipped, spacious, sharp) and how they ask (rise, high), and for a resident who
-// speaks from a family's phrases, optionally which of its speakers (spk). The same line from the same speaker always
-// gets the same plan, like a recorded line.
+// VOICE-2 (the user, 14.11): Settings → Sound → Voice Style, two ways to speak (setVoiceMode):
+//   - 'expressive' (the default): the phrase banks of assets/voice2 (tools/voice-render/piper-expressive.py): natural
+//     performances of a made-up language (open syllables, pure vowels, each people's consonants), each clip one
+//     connected phrase performed for an intention (neutral, a clause that goes on, curious, uncertain, pleased,
+//     concerned, urgent, annoyed), chosen from several renderings by its measured melody, its accent measured. Each
+//     clause of a line gets its intention from the line's metadata (src/game/text/voicemeta.js, by the line's text) or
+//     from its words and punctuation (voiceplan.js intentOf); the pauses between clauses as planned, never stretched;
+//   - 'classic': the Piper banks of VOICES-PIPER (assets/voice), the speaker's own sounds.
+//   A new line never starts over the fading tail of the last one (quietAt).
 //
-// Cost: nothing per frame (pump only checks a line waiting for its bank). Synthesis: the filter chains are built once
-// per audio context and pooled; a line makes its few sources. Phrases: a bank is fetched and decoded once, off the
+// P161 / P163 / P153 (the user, 27-28.11: "the same sentence must not sound different each time"; "there are still
+// robotic voices: the guard, when you enter, complains in a robotic voice and then there is a normal voice"; "delete
+// the robotic speech files"; docs/lba-maturity/VOICES-161.md):
+//   - one line, one performance: a line's clips are a pure function of the speaker, the line's English text and the
+//     time it must fit (lineClips); the clips used lately and who spoke last no longer change it;
+//   - the clauses follow the line's punctuation, and among a clause's variants the clip whose syllables come nearest
+//     to the clause's own English letters is taken (lettersOf);
+//   - nothing is synthesised any more: the live formant synthesis (the old fallback when a bank was not decoded within
+//     0.3 s, and the voice of the peoples without banks) and the Words engine (voicewords.js, voicesynth.js and its
+//     worker) are gone. A line waits for its bank (BANK_WAIT), the banks are fetched ahead once the game is up
+//     (prefetch), the peoples without banks speak from the nearest people's family, and a line that still has no
+//     bank is silent with its text box.
+//
+// A voice = its race's colour (RACES) + the character's own values (VOICES): pitch f0 (Hz), which picks and moves a
+// family speaker's bank, the race (its family), a fixed seed, the manner (hesitate, momentum, clipped, spacious,
+// sharp: the timing between clauses) and for a resident who speaks from a family's phrases, optionally which of its
+// speakers (spk). The rest of the values shape the plan's clause timing.
+//
+// Cost: nothing per frame (pump only checks a line waiting for its bank). A bank is fetched and decoded once, off the
 // main thread; a line makes one buffer source per clause.
-//
-// P18-VOICES (the user, 12.11: "The characters' voices are fine. I want it to sound more like English in terms of the
-// letters, if possible"): two ways to speak, Settings → Sound → Voice Style (setVoiceMode):
-//   - 'words' (the default): the line's syllables follow its own English words (voicewords.js: letter-to-sound rules,
-//     stress, punctuation), blurred so it stays babble. A phrase bank can't follow arbitrary words, so the line is
-//     rendered when it starts by the sample-level formant synthesiser the banks of VOICE-PHRASE were made with
-//     (voicesynth.js: a glottal pulse, cascade formants gliding sample by sample, voicing carried through the voiced
-//     consonants) and played as one buffer (_words). A speaker who has a phrase bank keeps that bank's own pitch and
-//     pace (wordsVoice), so Twinsen is the 130 Hz Twinsen heard since VOICES-PIPER, not the synthesis's 195 Hz. Cost:
-//     one render per line when it starts (docs/lba-maturity/P18-VOICES.md); nothing per frame; no bank is fetched or
-//     decoded (the manifest only, for the pitch and pace).
-//   - 'classic': the voices as before P18 (the speaker's own sounds, the Piper phrase banks, the live synthesis).
-import { VOWELS, CONS, MOUTH_OPEN, MOUTH_ROUND, planLine, hashStr, setVoiceMode as setPlanMode, voiceMode } from './voiceplan.js';
-import { renderLine, workerSource } from './voicesynth.js';
+import { CONS, MOUTH_OPEN, MOUTH_ROUND, planLine, hashStr, setVoiceMode as setPlanMode, voiceMode } from './voiceplan.js';
 import { metaFor } from '../game/text/voicemeta.js';
 import { spoken } from '../game/i18n.js';   // (HE-TEXT: a Hebrew line on screen is voiced from its English source)
 export { voiceMode };
-//
-// VOICE-2 (the user, 14.11: "the voices resemble English, but sound monotonous, robotic and excessively deep; they lack
-// expression and natural phrasing"): a third way to speak, 'expressive', the new default (docs/lba-maturity/VOICE-2.md):
-//   - the phrase banks of assets/voice2 (tools/voice-render/piper-expressive.py): natural performances of a made-up
-//     language with its own sound (open syllables, pure vowels, each people's consonants), each clip one connected
-//     phrase performed for an intention (neutral, a clause that goes on, curious, uncertain, pleased, concerned,
-//     urgent, annoyed), chosen from several renderings by its measured melody, its accent measured;
-//   - each clause of a line gets its intention from the line's metadata (src/game/text/voicemeta.js, by the line's
-//     key, looked up by its text) or, without it, from its words and punctuation (voiceplan.js intentOf); the clip of
-//     that intention, the nearest length, and where the line names the word that carries the accent, the clip whose
-//     measured accent sits nearest to it; a relieved line may open with a released breath, an uncertain one with a
-//     short hesitation; the pauses between clauses as planned, never stretched (_expr);
-//   - a new line never starts over the fading tail of the last one (quietAt).
-
-const BW = [90, 120, 170]; // the synthesis's formant bandwidths (Hz)
 
 // Race colours. Fields: k formant scale, vowel [F1, F2] multipliers (rounded / closed mouths), f3 third-formant
 // weight, tilt (source roll-off exponent), breath, bright (lowpass Hz), nasal (0–1: hum + anti-formant), rate
@@ -384,7 +371,7 @@ export const VOICES = {
   dinofly: { race: 'beast', seed: 1003, f0: 86 },
   // OREN-GUARDIAN: Oren, Ballastra's keeper, speaking through a glazed part: low on his bowl tone's 98 Hz, level and
   // slow, no vibrato (calm, plain, a number or a state; not Sendell's light)
-  oren: { race: 'spirit', seed: 1004, f0: 98, k: 0.86, contour: 'flat', range: 2, rate: 0.7, legato: 1.1, vib: [0, 0], breath: 0.12, bright: 2600, level: 0.7 },
+  oren: { race: 'spirit', spk: 1, seed: 1004, f0: 98, k: 0.86, contour: 'flat', range: 2, rate: 0.7, legato: 1.1, vib: [0, 0], breath: 0.12, bright: 2600, level: 0.7 },
   // --- EXP-2: Ballastra's canal dwellers (chapter 11). Spoken from the families that have phrase banks (Quetch, Grobo),
   // each set apart by pitch, pace and melody; a seed of their own
   tessa: { race: 'quetch', seed: 1901, f0: 214, k: 1.1, rate: 0.97, contour: 'fall', range: 8, legato: 0.6, swing: 0.15, sex: 'f' },   // the mechanic: brisk, dry, falling
@@ -471,45 +458,33 @@ export function makeVoice(own, id = 'custom') {
   return styled(sexed({ ...BASE, ...RACES[own.race || 'quetch'], ...own, id, radio: false }, own.sex || null));
 }
 
-// the glottal-like source: harmonics falling off as 1/n^tilt (a sawtooth is 1/n: buzzy; 2+ is soft and round)
-const WAVES = new WeakMap();
-function waveFor(ctx, tilt) {
-  let m = WAVES.get(ctx);
-  if (!m) WAVES.set(ctx, (m = new Map()));
-  const key = Math.round(tilt * 10);
-  let w = m.get(key);
-  if (!w) {
-    const N = 48, re = new Float32Array(N), im = new Float32Array(N);
-    for (let n = 1; n < N; n++) im[n] = Math.pow(n, -key / 10);
-    w = ctx.createPeriodicWave(re, im);
-    m.set(key, w);
-  }
-  return w;
-}
-
-// ---------------------------------------------------------------- the pre-rendered phrases (VOICE-PHRASE)
-// assets/voice/manifest.json lists one bank per voice: the main cast's own, and the residents' families (a resident
-// speaks with the family of their people, sex and age, moved to their own pitch: the same person every visit).
-// A bank is one Ogg Opus file of short phrases (a "sprite"), fetched when its speaker is first heard of (prepare) and
-// decoded off the main thread at the game's own sample rate; at most BANKS_KEPT stay decoded (about 14 MB a bank of the
-// main cast's, 6 MB a family speaker's, at 48 kHz).
-// VOICES-PIPER: the phrases are made-up words spoken by Piper (offline, the LibriTTS-R voice model, CC BY 4.0), rendered
-// by tools/voice-render/piper-banks.py; a resident family has several speakers, and a resident keeps theirs.
-// A voice without a bank (the rarer peoples, machines), or whose bank isn't ready in time, is synthesised.
+// ---------------------------------------------------------------- the pre-rendered phrases
+// assets/voice2/manifest.json (Expressive) and assets/voice/manifest.json (Classic) list one bank per voice: the main
+// cast's own, and the residents' families (a resident speaks with the family of their people, sex and age, moved
+// toward their own pitch: the same person every visit). A bank is one Ogg Opus file of short phrases (a "sprite"),
+// fetched when its speaker is first heard of (prepare), or ahead by the background prefetch below, and decoded off the
+// main thread at the game's own sample rate; at most BANKS_KEPT stay decoded (about 12-30 MB a main-cast bank, 6-8 MB
+// a family speaker's, at 48 kHz). Both sets are made-up words spoken by Piper (offline, the LibriTTS-R voice model,
+// CC BY 4.0; tools/voice-render/piper-banks.py, piper-expressive.py).
+// P163: a voice whose bank is not ready waits for it (BANK_WAIT); a line that cannot be voiced from a bank is silent
+// with its text box. Nothing is ever synthesised.
 const BANKS_KEPT = 5;
-const BANK_WAIT = 0.3;   // a line whose bank is still decoding waits at most this long, then is synthesised
+const BANK_WAIT = 2.5;   // (P163: a line whose bank is still loading waits this long for it, then stays silent)
 let BANK_URL = (typeof window !== 'undefined' && window.LBA_VOICE_URL) || 'assets/voice/';
 let MANIFEST = null, MANIFEST_P = null;
-const BANKS = new Map();  // id -> { state: 'loading' | 'ready' | 'failed', buf, used, p }
+const BANKS = new Map();  // id ('x:<id>' for an Expressive bank) -> { state: 'loading' | 'ready' | 'failed', buf, used, p }
+const BYTES = new Map();  // the same keys -> a bank's file (fetched ahead by prefetch, or when first wanted; kept): Promise<ArrayBuffer>
 const DECODERS = new Map();   // sample rate -> an OfflineAudioContext that only decodes
-// where the banks are (tests and the render tools; null: none, synthesis only)
-export function voiceBanks(url) { BANK_URL = url; MANIFEST = null; MANIFEST_P = null; BANKS.clear(); BANK2_URL = url ? url.replace(/voice\/?$/, 'voice2/') : null; MAN2 = null; MAN2_P = null; }
+// where the banks are (tests and the tools; null: none, every line silent)
+export function voiceBanks(url) { BANK_URL = url; MANIFEST = null; MANIFEST_P = null; BANKS.clear(); BYTES.clear(); BANK2_URL = url ? url.replace(/voice\/?$/, 'voice2/') : null; MAN2 = null; MAN2_P = null; MAN_DONE.clear(); PREFETCHED.clear(); }
+// (tests: every bank forgotten, decoded and fetched, the manifests kept: the next line of any speaker is a cold one)
+export function forgetBanks() { BANKS.clear(); BYTES.clear(); }
 // VOICE-2: the Expressive banks (assets/voice2), their own manifest; their banks share BANKS, keyed 'x:<id>'
 let BANK2_URL = (typeof window !== 'undefined' && window.LBA_VOICE2_URL) || 'assets/voice2/';
 let MAN2 = null, MAN2_P = null;
 function manifest2() {
   if (MAN2 || MAN2_P || !BANK2_URL || typeof fetch !== 'function') return MAN2_P;
-  MAN2_P = fetch(BANK2_URL + 'manifest.json').then((r) => (r.ok ? r.json() : null)).catch(() => null).then((m) => (MAN2 = m));
+  MAN2_P = fetch(BANK2_URL + 'manifest.json').then((r) => (r.ok ? r.json() : null)).catch(() => null).then((m) => { MAN_DONE.add('x'); return (MAN2 = m); });
   return MAN2_P;
 }
 // the Expressive bank a voice speaks from: [bank id, playback rate] or null (a resident moved toward their own pitch
@@ -523,20 +498,24 @@ export function exprBankOf(v) {
 }
 function manifest() {
   if (MANIFEST || MANIFEST_P || !BANK_URL || typeof fetch !== 'function') return MANIFEST_P;
-  MANIFEST_P = fetch(BANK_URL + 'manifest.json').then((r) => (r.ok ? r.json() : null)).catch(() => null).then((m) => (MANIFEST = m));
+  MANIFEST_P = fetch(BANK_URL + 'manifest.json').then((r) => (r.ok ? r.json() : null)).catch(() => null).then((m) => { MAN_DONE.add('c'); return (MANIFEST = m); });
   return MANIFEST_P;
 }
+// the family a people speaks from. P163: the peoples without phrase banks of their own (Mosquibees, moles, Spheros,
+// elves, Zeelich's triangle-heads, Oren, the big creature) were synthesised: now they speak from the nearest people's
+// family, moved toward their own pitch (bankOf). Machines (robot) have no voice.
+const FAMILY_OF = { quetch: 'quetch', grobo: 'grobo', bunny: 'bunny', esmer: 'esmer', elf: 'bunny', tri: 'esmer', sphero: 'bunny', bee: 'bunny', mole: 'grobo', spirit: 'quetch', beast: 'grobo' };
 // the bank a voice speaks from: [bank id, playback rate] or null
-const FAMILY_RACES = new Set(['quetch', 'grobo', 'bunny', 'esmer']);
 export function bankOf(v, MAN = MANIFEST) {
   if (!v || !MAN) return null;
   const B = MAN.banks;
   if (B[v.id] && !B[v.id].family) return [v.id, 1];
-  if (!FAMILY_RACES.has(v.race)) return null;
+  const people = FAMILY_OF[v.race];
+  if (!people) return null;
   const sex = v.kid ? 'kid' : v.sex === 'f' || WOMEN.has(v.id) ? 'f' : v.sex === 'm' || MEN.has(v.id) ? 'm' : v.f0 >= 190 ? 'f' : 'm';
   // VOICES-PIPER: a family has several speakers (manifest.families); the resident's id picks one, the same every visit
   const F = MAN.families || {};
-  let fam = `${v.race}-${sex}`;
+  let fam = `${people}-${sex}`;
   if (!F[fam] && !B[fam]) fam = sex === 'kid' ? 'quetch-kid' : `quetch-${sex}`;
   const list = (F[fam] || [fam]).filter((b) => B[b]);
   if (!list.length) return null;
@@ -547,108 +526,73 @@ export function bankOf(v, MAN = MANIFEST) {
   const st = Math.max(-1.5, Math.min(1.5, 12 * Math.log2(v.f0 / (B[bid].f0 || v.f0))));
   return [bid, Math.pow(2, st / 12)];
 }
-// P18-VOICES: a bank's own pace (syllables a second of sound, the median of its longer clips) and the voice a Words
-// line is synthesised in: a speaker heard from a bank keeps the bank's pitch (moved to the resident's, as bankOf) and
-// pace; one without a bank keeps their own
-const PACE = new Map();
-function bankPace(id) {
-  if (PACE.has(id)) return PACE.get(id);
-  const r = [];
-  for (const c of Object.values(MANIFEST.banks[id]?.clips || {})) if (c.s.length >= 3 && c.e > c.a) r.push(c.s.length / (c.e - c.a));
-  r.sort((x, y) => x - y);
-  const p = r.length ? r[r.length >> 1] : 0;
-  PACE.set(id, p);
-  return p;
+// the bank a voice speaks from in the mode in use: [id, rate, set ('x' Expressive, 'c' Classic)] or null
+function modeBank(v) {
+  if (voiceMode() === 'expressive') { const b = exprBankOf(v); return b && [b[0], b[1], 'x']; }
+  const b = bankOf(v); return b && [b[0], b[1], 'c'];
 }
-export function wordsVoice(v) {
-  const b = v && bankOf(v);
-  if (!b) return v && !WORDS_LEGACY ? brighter(v) : v;
-  const info = MANIFEST.banks[b[0]], pace = bankPace(b[0]);
-  // (and the bank's connected speech, a legato of 0.9 at least: the phrases leave no air between words. Measured on 20
-  //  lines: at 0.75, 36 % of the joins dropped more than 15 dB, at 0.9 28 %, the phrases 16 %; at 1.0 the syllables
-  //  ran together, 11.6 dB of syllabic modulation against the phrases' 16-25)
-  const w = { ...v, f0: Math.round((info.f0 || v.f0) * b[1]), rate: pace ? pace / 6.6 : v.rate, legato: Math.max(v.legato, 0.9), bank: b[0], bankRate: b[1] };
-  return WORDS_LEGACY ? w : brighter(w);
-}
-// VOICE-2: the Words voice after 14.11 (setWordsLegacy(true): as it was, for the comparisons). Measured on 14.11 (Twinsen,
-// Zoé, Arthur, Vesk, Joss: docs/lba-maturity/VOICE-2.md): the spectrum fell 7-12 dB an octave (the Piper phrases 4-7),
-// next to nothing above 3 kHz, Twinsen at 130 Hz and Vesk at 93, voiced 75-92 % of the time, a vibrato on every vowel.
-// Now: the pitch of the speaker's Expressive bank (Twinsen 158, Vesk 112; without it, two semitones up), a source a
-// third less tilted, the brightness ceiling the soft style had lowered by 38 % raised again (to 4.6 kHz at most), the
-// formants a fifth narrower (less muffled), the vibrato down to 40 %, voiceless consonants nearly silent again inside
-// a phrase (job: lenis), and their noise 2 dB stronger
-export let WORDS_LEGACY = false;
-export function setWordsLegacy(on) { WORDS_LEGACY = !!on; }
-function brighter(w) {
-  const xb = exprBankOf(w);
-  const f0 = xb ? Math.round(MAN2.banks[xb[0]].f0 * xb[1]) : w.bank ? Math.round(w.f0 * Math.pow(2, 2 / 12)) : w.f0;
-  return { ...w, f0, tilt: w.tilt - 0.35, bright: Math.min(4600, w.bright * 1.45), bwScale: (w.bwScale || 1) * 0.8, vib: [w.vib[0], w.vib[1] * 0.4], breath: w.breath * 1.2, legato: Math.max(0.8, Math.min(w.legato, 0.9)) };
-}
-// the plan a speaker's line gets in the mode in use (cinematic.js voiceSeconds: how long the voice is heard)
+const modeReady = () => (voiceMode() === 'expressive' ? MAN2 : MANIFEST);
+// (a manifest asked for and answered with nothing: the banks are not there, e.g. a package without them; the lines are silent at once)
+const MAN_DONE = new Set();
+const modeGone = () => !modeReady() && MAN_DONE.has(voiceMode() === 'expressive' ? 'x' : 'c');
+const modeManifest = () => (voiceMode() === 'expressive' ? manifest2() : manifest());
+
+// the plan a speaker's line gets in the mode in use (cinematic.js voiceSeconds: how long the voice is heard): the
+// clauses of planLine, and the length of the clips the line will play from its bank (P161: the same choice the line
+// makes when it is spoken, so the film's timing is the voice's own)
 export function planVoiceLine(v, text, o = {}) {
-  text = spoken(text);   // (HE-TEXT: the English words, whatever the box shows)
-  if (voiceMode() === 'expressive') {
-    // (VOICE-2: the plan, its length that of the Expressive clips its clauses would play: their sound and the pauses)
-    const meta = metaFor(text), p = planLine(v, text, { ...o, meta, mode: 'classic' }), b = exprBankOf(v);
-    if (!b || !p.phrases.length) return p;
-    const info = MAN2.banks[b[0]];
-    let t = 0;
-    p.phrases.forEach((ph, i) => {
-      let key = ph.intent; while (key && !info.len[key]) key = EXPR_NEAR[key];
-      const L = info.len[key || 'tell'] || [1]; let best = L[0]; for (const l of L) if (Math.abs(l - ph.n) < Math.abs(best - ph.n)) best = l;
-      let s = 0, k = 0; for (let j = 0; j < (info.var[key] || 1); j++) { const c = info.clips[`${key}.${best}.${j}`]; if (c) { s += (c.e ?? c.sp) - (c.a ?? 0); k++; } }
-      t += (k ? s / k : 0) / b[1];
-      const nx = p.phrases[i + 1]; if (nx) t += Math.max(MIN_JOIN, nx.t0 - (ph.t0 + ph.g.dur));
-    });
-    if (t > 0) p.dur = o.maxDur ? Math.min(t, o.maxDur) : t;
-    return p;
-  }
-  if (voiceMode() !== 'words') return planLine(v, text, { ...o, meta: metaFor(text) });
-  const vw = wordsVoice(v);
-  return planLine(vw, text, { ...o, mode: 'words', target: bankLength(vw, text, o), v2: !WORDS_LEGACY, meta: WORDS_LEGACY ? null : metaFor(text) });
+  const L = voiceLine(v, text, o);
+  if (L.clips?.picks.length) L.plan.dur = o.maxDur ? Math.min(L.clips.dur, o.maxDur) : L.clips.dur;
+  return L.plan;
 }
-// (tests and tools: how long a speaker's line is heard in classic: from their bank's clips, else the classic plan)
-export function classicLength(v, text, o = {}) { return bankLength(wordsVoice(v), text, o) ?? planLine(v, text, { ...o, mode: 'classic' }).dur; }
-// how long the classic line is heard from a speaker's bank: the clips the classic plan would play (each clause's
-// intention, the nearest length, the mean of its variants' sound) and the pauses between them (as _clips joins them);
-// null without a bank (the classic plan's own length is then the line's)
-function bankLength(vw, text, o = {}) {
-  if (!vw?.bank) return null;
-  const info = MANIFEST.banks[vw.bank], rate = vw.bankRate || 1;
-  const plan = planLine(vw, text, { ...o, mode: 'classic' });
-  let t = 0;
-  plan.phrases.forEach((ph, i) => {
-    const key = info.len[ph.intent] ? ph.intent : 'tell', L = info.len[key];
-    let best = L[0]; for (const l of L) if (Math.abs(l - ph.n) < Math.abs(best - ph.n)) best = l;
-    let sum = 0, k = 0;
-    for (let j = 0; j < (info.var[key] || 1); j++) { const c = info.clips[`${key}.${best}.${j}`]; if (c) { sum += c.e != null ? c.e - c.a : c.sp; k++; } }
-    t += (k ? sum / k : 0) / rate;
-    const next = plan.phrases[i + 1];
-    if (next) t += Math.max(MIN_JOIN, next.t0 - (ph.t0 + ph.g.dur));
-  });
-  return t > 0 ? t : null;
+// a line as it will be voiced in the mode in use, without playing it: { plan, clips: { picks, dur, sig } or null (no
+// bank, or the manifest not in yet) }. (tests and tools: sig, the line's fingerprint; o.noLetters: the choice without
+// the letters, for the measurements in VOICES-161.md)
+export function voiceLine(v, text, o = {}) {
+  text = spoken(text);   // (HE-TEXT: the English words, whatever the box shows)
+  const meta = metaFor(text), plan = planLine(v, text, { ...o, meta, hesitate: hesitates(v, text, meta) });
+  const b = v && modeReady() && modeBank(v);
+  if (!b || !plan.phrases.length) return { plan, clips: null };
+  const info = (b[2] === 'x' ? MAN2 : MANIFEST).banks[b[0]];
+  return { plan, clips: lineClips(info, b, v, text, plan, meta || {}, o.maxDur, o.noLetters) };
+}
+// (tests and tools: how long a speaker's line is heard in Classic, from their bank's clips, else its plan)
+export function classicLength(v, text, o = {}) {
+  const b = v && MANIFEST && bankOf(v);
+  const p = planLine(v, text, { ...o, mode: 'classic' });
+  if (!b || !p.phrases.length) return p.dur;
+  return lineClips(MANIFEST.banks[b[0]], [b[0], b[1], 'c'], v, text, p, {}, o.maxDur).dur;
 }
 export function setVoiceMode(m) { return setPlanMode(m); }
 
+const RETRY_FAILED = 20000;   // (ms: a bank that failed, e.g. the network dropped, is asked for again after this)
 function loadBank(id, sr = 48000, set = 'c') {
   const key = set === 'x' ? 'x:' + id : id;
   let e = BANKS.get(key);
+  if (e && e.state === 'failed' && Date.now() - e.failedAt > RETRY_FAILED) { BANKS.delete(key); BYTES.delete(key); e = null; }
   if (e) { e.used = Date.now(); return e.p; }
   const info = (set === 'x' ? MAN2 : MANIFEST)?.banks?.[id];
   if (!info) return Promise.resolve(null);
   e = { state: 'loading', buf: null, used: Date.now() };
-  e.p = fetch((set === 'x' ? BANK2_URL : BANK_URL) + info.file).then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
-    .then((ab) => {
-      // (decoded by a context of its own, off the main thread, at the rate it will play at: played from 16 kHz, the
-      //  browser's linear resampling left images at 12–20 kHz, about 52 dB down)
-      let D = DECODERS.get(sr);
-      if (!D) DECODERS.set(sr, (D = new OfflineAudioContext(1, 1, sr)));
-      return new Promise((res, rej) => D.decodeAudioData(ab, res, rej));
-    })
+  // (the file's bytes are kept once fetched (7 MB for every Expressive bank): a bank evicted below decodes again from
+  //  them when its speaker comes back, never from the network; decodeAudioData takes its buffer, so it gets a copy)
+  const pre = BYTES.get(key);
+  const bytes = pre ? pre.then((ab) => ab || fetchBank(set, info)) : fetchBank(set, info);
+  BYTES.set(key, bytes.catch(() => null));
+  e.p = bytes.then((ab) => {
+    // (decoded by a context of its own, off the main thread, at the rate it will play at: played from 16 kHz, the
+    //  browser's linear resampling left images at 12-20 kHz, about 52 dB down)
+    let D = DECODERS.get(sr);
+    if (!D) DECODERS.set(sr, (D = new OfflineAudioContext(1, 1, sr)));
+    return new Promise((res, rej) => D.decodeAudioData(ab.slice(0), res, rej));
+  })
     .then((buf) => { e.buf = buf; e.state = 'ready'; evict(); return buf; })
-    .catch((err) => { console.warn('voice bank failed', id, err); e.state = 'failed'; return null; });
+    .catch((err) => { console.warn('voice bank failed', id, err); e.state = 'failed'; e.failedAt = Date.now(); BYTES.delete(key); return null; });
   BANKS.set(key, e);
   return e.p;
+}
+function fetchBank(set, info) {
+  return fetch((set === 'x' ? BANK2_URL : BANK_URL) + info.file).then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); });
 }
 function evict() {
   // (the least recently wanted go first, and only those nobody asked for in the last half minute: a scene's whole cast
@@ -657,29 +601,95 @@ function evict() {
   const old = ready.filter(([, b]) => now - b.used > 30000).sort((x, y) => x[1].used - y[1].used);
   for (const [k] of old.slice(0, Math.max(0, ready.length - BANKS_KEPT))) BANKS.delete(k);
 }
-// VOICE-2: the Expressive clip for a clause: its intention (one the bank lacks: the nearest it has), the nearest length,
-// then among that length's variants: with an accent asked for (acc, 0 the first word to 1 the last), the one whose
-// measured accent is nearest; a breath first (relief) or a hesitation first when asked, else not; none used in the
-// last six; then the line's own hash, so the same line is the same performance
+// P163: the files of every bank of the mode in use, fetched ahead one after another once the game is up (not decoded:
+// a bank's decode then takes tens of milliseconds when its speaker first talks). The cause of the robotic lines: a bank
+// first asked for when its speaker began (the depot's guard, whom nothing loaded ahead; Vesk and Gilbert, 0.5-0.6 MB
+// over the network) was not decoded within the 0.3 s a line waited, and the line was synthesised instead. The families
+// first (small; residents and enemies), then the main cast.
+const PREFETCHED = new Set();
+function prefetch() {
+  const set = voiceMode() === 'expressive' ? 'x' : 'c', M = set === 'x' ? MAN2 : MANIFEST;
+  if (!M || PREFETCHED.has(set) || typeof fetch !== 'function') return;
+  PREFETCHED.add(set);
+  const ids = Object.keys(M.banks).sort((a, b) => (!!M.banks[b].family - !!M.banks[a].family) || a.localeCompare(b));
+  // (a few seconds after the first lines, so the scene's own files and the speakers in view come first)
+  let chain = new Promise((r) => setTimeout(r, 3000));
+  for (const id of ids) {
+    const key = set === 'x' ? 'x:' + id : id;
+    chain = chain.then(() => {
+      if (BANKS.has(key) || BYTES.has(key)) return null;
+      const p = fetchBank(set, M.banks[id]).catch(() => null);   // (a failed one is fetched again when it is wanted)
+      BYTES.set(key, p);
+      return p;
+    });
+  }
+}
+
+// ---------------------------------------------------------------- P161: one line, one performance
+// A line's clips are chosen by a pure function of the bank, the speaker, the line's English text, its plan and
+// metadata, and the time it must fit: the same line from the same speaker is always the same performance (P161: "the
+// same sentence must not sound different each time"). Nothing that happened before (the clips used lately, who spoke
+// last) enters the choice. Within a line no clip is used twice.
+// Each clause plays one clip: the clause's intention (punctuation, words, metadata; one the bank lacks: the nearest it
+// has) and the nearest length are fixed; among that length's variants, the one whose syllables come nearest to the
+// clause's own English letters (lettersOf: each written syllable's onset consonant and vowel, against the clip's
+// measured syllables), its measured accent nearest to the line's emphasis word, a breath or a hesitation when the
+// metadata asks; a hash of the speaker and the line breaks a tie. A phrase bank holds 1-4 variants of each intention
+// and length, so the letters steer the choice only roughly; the punctuation (clauses, pauses, intentions, endings)
+// is followed fully.
 const EXPR_NEAR = { unsure: 'worry', worry: 'tell', warm: 'tell', excl: 'tell', no: 'tell', cont: 'tell', ask: 'tell', hm: null };
-function exprClip(bank, intent, n, recent, seed, acc, o) {
+// consonant classes (lips, tongue tip stops and nasals, hiss, liquids and glides, back of the mouth) and vowels
+const CCLASS = { m: 1, b: 1, p: 1, f: 1, v: 1, w: 1, t: 2, d: 2, n: 2, s: 3, z: 3, c: 3, x: 3, j: 3, l: 4, r: 4, y: 4, k: 5, g: 5, q: 5, h: 5 };
+const VCLASS = { a: 'a', e: 'e', i: 'i', y: 'i', o: 'o', u: 'u' };
+// a clause's written syllables: [onset consonant class (0 none), vowel] each (a vowel group a syllable; a silent final e
+// dropped; digraphs by their sound: th/sh/ch hiss, ph lips, ck/gh back)
+export function lettersOf(s) {
+  const out = [];
+  for (let w of (s || '').toLowerCase().match(/[a-z']+/g) || []) {
+    w = w.replace(/'/g, '').replace(/([^aeiouy])e$/, '$1').replace(/th|sh|ch/g, 's').replace(/ph/g, 'f').replace(/ck|gh/g, 'k').replace(/qu/g, 'k');
+    const re = /([^aeiouy]*)([aeiouy]+)/g;
+    let m, any = false;
+    while ((m = re.exec(w))) { any = true; const on = m[1]; out.push([on ? CCLASS[on[on.length - 1]] || 0 : 0, VCLASS[m[2][0]] || 'a']); }
+    if (!any && w) out.push([CCLASS[w[0]] || 0, 'a']);
+  }
+  return out;
+}
+// how near a clip's syllables are to a clause's letters: 0 (nothing alike) to 1 (every onset and vowel alike), the
+// letters laid evenly over the clip's syllables
+export function letterLike(clip, L) {
+  const S = clip.s || [];
+  if (!S.length || !L.length) return 0;
+  let sum = 0;
+  for (let j = 0; j < S.length; j++) {
+    const e = L[Math.min(L.length - 1, Math.round(S.length > 1 ? (j * (L.length - 1)) / (S.length - 1) : 0))];
+    const vk = VCLASS[S[j][3]] || S[j][3], c0 = S[j][4] ? CCLASS[S[j][4][0]] || 0 : 0;
+    sum += (vk === e[1] ? 0.6 : 0) + (c0 === e[0] ? 0.4 : 0);
+  }
+  return sum / S.length;
+}
+// the clip for one clause (pure): see above. o: { acc (0 the first word to 1 the last), breath, hes, letters, used }
+function exprClip(bank, intent, n, seed, o = {}) {
   let key = intent;
   while (key && !bank.len[key]) key = EXPR_NEAR[key];
   if (!key) return null;
-  const L = bank.len[key];
-  let best = L[0]; for (const l of L) if (Math.abs(l - n) < Math.abs(best - n)) best = l;
+  // (the nearest length; when each of its variants is already in this line, the next nearest, so no clip is heard twice
+  //  in one line while the bank has another)
+  const L = [...bank.len[key]].sort((x, y) => Math.abs(x - n) - Math.abs(y - n) || x - y);
   const nv = bank.var[key] || 1, cands = [];
+  const free = (l) => { for (let k = 0; k < nv; k++) { const id = `${key}.${l}.${k}`; if (bank.clips[id] && !o.used?.has(id)) return true; } return false; };
+  const best = L.find(free) ?? L[0];
   for (let k = 0; k < nv; k++) {
     const id = `${key}.${best}.${k}`, c = bank.clips[id];
     if (!c) continue;
-    let cost = recent.includes(id) ? 4 : 0;
-    if (acc != null && c.acc != null) cost += Math.abs(c.acc - acc) * 2;
-    cost += (!!c.br !== !!o.breath ? 1.5 : 0) + (key === 'unsure' ? 0 : !!c.hes !== !!o.hes ? 1.5 : 0);
-    cands.push({ id, c, cost: cost + (((seed >>> (k * 3)) & 7) / 7) * 0.4 });
+    let cost = o.used?.has(id) ? 4 : 0;
+    if (o.acc != null && c.acc != null) cost += Math.abs(c.acc - o.acc) * 2;
+    if (o.breath != null || o.hes != null) cost += (!!c.br !== !!o.breath ? 1.5 : 0) + (key === 'unsure' ? 0 : !!c.hes !== !!o.hes ? 1.5 : 0);
+    if (o.letters?.length) cost += (1 - letterLike(c, o.letters)) * 1.2;
+    cands.push({ id, c, cost: cost + (((seed >>> (k * 3)) & 7) / 7) * 0.05 });
   }
   if (!cands.length) return null;
   const pick = cands.reduce((a, b) => (b.cost < a.cost ? b : a));
-  recent.push(pick.id); if (recent.length > 6) recent.shift();
+  o.used?.add(pick.id);
   return { id: pick.id, ...pick.c, a: pick.c.a ?? 0, e: pick.c.e ?? pick.c.sp };
 }
 // VOICE-2: the speaker's own timing between clauses (the brief: Vesk's tension in his pauses and delivery, not his
@@ -698,111 +708,65 @@ function accentAt(s, word) {
   const i = W.indexOf(w);
   return i < 0 || W.length < 2 ? null : i / (W.length - 1);
 }
-// the clip for a clause: its intention, the nearest length, a variant not used lately
-function clipFor(bank, intent, n, recent, seed) {
-  const key = bank.len[intent] ? intent : 'tell', L = bank.len[key];
-  let best = L[0]; for (const l of L) if (Math.abs(l - n) < Math.abs(best - n)) best = l;
-  const nv = bank.var[key] || 1;
-  let vi = seed % nv;
-  for (let k = 0; k < nv; k++) { const id = `${key}.${best}.${(vi + k) % nv}`; if (!recent.includes(id)) { vi = (vi + k) % nv; break; } }
-  const id = `${key}.${best}.${vi}`;
-  recent.push(id); if (recent.length > 6) recent.shift();
-  return bank.clips[id] ? { id, ...bank.clips[id] } : null;
+// P161: Twinsen's short "hm" before his line, from the line itself (it opens as a hesitation: "Well...", "Hm", "Er",
+// "Maybe", "I think", "I don't know"; or its metadata asks for one), never from who spoke before: the same line is the
+// same each time
+const HESITANT = /^\s*(well\b|hm+|er+\b|um+\b|uh\b|maybe\b|i think\b|i guess\b|i suppose\b|i don'?t know\b|i\.\.\.)/i;
+function hesitates(v, text, meta) { return !!v && v.manner === 'hesitate' && !meta?.breath && (!!meta?.hesitate || HESITANT.test(text)); }
+// the whole line's clips (pure): [{ c, gap, ph }], the line's length (s), and its fingerprint (the bank, the clips, the
+// gaps and the rate: tests compare two sayings of a line by it). b: [bank id, rate, set]. The line is fitted to maxDur (a
+// cinematic's subtitle): each clause a shorter clip first, longest first, then its last clauses are left out; the clips
+// are never stretched.
+// (tools: the letters' steer off, for the listening A/B of VOICES-161: the same lines chosen by punctuation alone)
+let LETTERS = true;
+export function setLetterSteer(on) { LETTERS = !!on; }
+function lineClips(info, b, v, text, plan, meta, maxDur, noLetters = !LETTERS) {
+  const [id, rate, set] = b, seed = hashStr(`${set}:${id}:${v.id}|${text}`), used = new Set(), picks = [];
+  const x = set === 'x';
+  if (plan.phrases[0]?.g.syl[0]?.hum && info.len.hm) { const c = exprClip(info, 'hm', 1, seed, { used }); if (c) picks.push({ c, gap: HM_GAP }); }
+  plan.phrases.forEach((ph, i) => {
+    const next = plan.phrases[i + 1];
+    const o = { used, letters: noLetters ? null : lettersOf(ph.s) };
+    if (x) Object.assign(o, { acc: ph.emph ? accentAt(ph.s, ph.emph) : null, breath: i === 0 && !!meta.breath, hes: i === 0 && !!meta.hesitate });
+    const c = exprClip(info, ph.intent, ph.n, (seed + i * 31) >>> 0, o);
+    const pause = next ? next.t0 - (ph.t0 + ph.g.dur) : 0;
+    if (c) picks.push({ c, gap: next ? Math.max(MIN_JOIN, pause * (x ? mannerGap(v.manner, ph, next, i === plan.phrases.length - 2) : 1)) : 0, ph });
+  });
+  const total = () => picks.reduce((a, p, i) => a + (p.c.e - p.c.a) / rate + (i < picks.length - 1 ? p.gap : 0), 0);
+  if (maxDur) {
+    for (let k = 0; k < 8 && total() > maxDur; k++) {
+      const p = picks.filter((q) => q.ph && q.ph.n > 1).sort((q, r) => (r.c.e - r.c.a) - (q.c.e - q.c.a))[0];
+      if (!p) break;
+      p.ph = { ...p.ph, n: Math.max(1, Math.floor(p.ph.n * 0.7)) };
+      used.delete(p.c.id);
+      const c = exprClip(info, p.ph.intent, p.ph.n, (seed + 97 * k) >>> 0, { used, letters: noLetters ? null : lettersOf(p.ph.s) });
+      if (c) p.c = c; else used.add(p.c.id);
+    }
+    while (picks.length > 1 && total() > maxDur) picks.pop();
+  }
+  const sig = `${set}:${id}@${rate.toFixed(4)}|` + picks.map((p) => `${p.c.id}+${p.gap.toFixed(3)}`).join(',');
+  return { picks, dur: total(), sig };
 }
 
 // ---------------------------------------------------------------- the voices
-// VOICE-PHRASE: the synthesis's loudness, syllable by syllable. Through the chain below (a tone whose harmonics fall as
-// 1/n^tilt, three formant band-passes and a nasal hum, a brightness low-pass) a vowel's loudness depends on where its
-// formants sit against the voice's harmonics: measured, an "i" or "u" came out about 12 dB louder than an "a", a high
-// voice louder than a low one, and the line rose and fell in loudness with its melody. Each syllable's gain now divides
-// out the chain's power for its vowel at its pitch and gives the vowel its natural weight instead (an open "a" the
-// fullest); every voice and vowel is brought to the level of Twinsen's "a". (Before, each voice's `level` was set by
-// hand.) A voiced consonant's dip is measured against its own formants the same way.
-const VOWEL_WEIGHT = { a: 1, o: 0.92, e: 0.86, u: 0.72, i: 0.68, y: 0.7, m: 0.5, ae: 0.95, ih: 0.72, uh: 0.9, uu: 0.75, er: 0.8, ax: 0.78 };
-function chainPower(v, vk, f0, Fc = null) {
-  const bp = (f, fc, Q) => 1 / (1 + Q * Q * (f / fc - fc / f) ** 2);                          // |H|^2, a band-pass of peak 1
-  const lp = (f, fc, Q) => 1 / ((1 - (f / fc) ** 2) ** 2 + (f / (fc * Q)) ** 2);               // |H|^2, a two-pole low-pass
-  const F = Fc || VOWELS[vk] || VOWELS.a, G = [1, 0.36, 0.0484 * v.f3 * v.f3], mur = (0.06 + v.nasal * 0.3) ** 2;
-  const Fz = Fc ? [Fc[0] * Math.sqrt(v.k), Fc[1] * v.k, Fc[2] * v.k] : [0, 1, 2].map((j) => F[j] * v.k * (j < 2 ? v.vowel[j] : 1));
-  const Q = Fz.map((x, j) => x / (BW[j] * STYLE.bw * Math.sqrt(v.k)));
-  let P = 0;
-  for (let n = 1; n < 40; n++) {
-    const f = n * f0; if (f > 12000) break;
-    const h = G[0] * bp(f, Fz[0], Q[0]) + G[1] * bp(f, Fz[1], Q[1]) + G[2] * bp(f, Fz[2], Q[2]) + mur * lp(f, 320, 0.6);
-    P += Math.pow(n, -2 * v.tilt) * h * (v.radio ? bp(f, 1700, 0.9) : lp(f, v.bright, 0.5));
-  }
-  return P;
-}
-let REF = 0;
-function sylGain(v, vk, f0) {
-  REF ||= chainPower(voiceFor('n_hero'), 'a', 195);
-  return Math.max(0.05, Math.min(8, Math.sqrt(REF / chainPower(v, vk, f0)))) * (VOWEL_WEIGHT[vk] ?? 0.8);
-}
-function consGain(v, C, f0) { return C.F ? Math.max(0.05, Math.min(8, Math.sqrt(REF / chainPower(v, null, f0, C.F)))) : 1; }
-const LEVEL = 0.37;       // the synthesis's peak syllable gain (Twinsen's "a": sylGain) into the voice bus (before the voice volume)
-const CLIP_LEVEL = 0.23;  // the pre-rendered phrases' gain into the voice bus (they are normalised alike, tools/voice-render; VOICES-PIPER: 0.21 -> 0.23 keeps a chapter-1 conversation as loud as with the synthesised banks, -16.8 LUFS)
+const CLIP_LEVEL = 0.23;  // the pre-rendered phrases' gain into the voice bus (they are normalised alike, tools/voice-render; VOICES-PIPER: 0.21 -> 0.23 keeps a chapter-1 conversation as loud as before, -16.8 LUFS)
 const LEAD = 0.03;        // schedule this far ahead of the audio clock (never in the past: no clicks)
-const CHANNELS = 3;       // pooled synthesis chains: one speaking, the others free or fading
 const FADE = 0.025;       // a line cut short (skipped, closed) fades with this time constant, its sources end 0.15 s later
 const MIN_JOIN = 0.1;     // VOICE-FLOW: the least silence between two clauses' phrases (a comma's pause is 0.13 s)
 const HM_GAP = 0.28;      // the beat between Twinsen's "hm" and his answer (as heard before VOICE-FLOW)
-// P18-VOICES: a Words line, rendered: its consonants' noise (the soft style's is 0.35: a little more, so the words'
-// fricatives and bursts are there to shape them, still under the vowels), the level each line is brought to before
-// the bus (its voiced part's RMS), and the gain into the bus (set so a conversation is as loud as with the phrases)
-const WORDS_CONS = 0.5;
-const WORDS_RMS = 0.1;
-const WORDS_LEVEL = 0.245;  // (P18 measured: 0.5 left the chapter-1 conversation 2.8 LU louder than with the phrases; 0.28, 1.2)
-const WORDS_LENIS = 0.15;   // (a voiceless consonant's murmur inside a phrase, voicesynth.js o.lenis; its 50 ms fall there)
-const WORDS_LEAD = 0.02;  // (the rendered line's silence before its first sound)
-// the worker that renders Words lines off the main thread (voicesynth.js workerSource: a blob), the lines it has sent
-// back (by job id; a line skipped meanwhile is dropped), and whether a context renders offline (the render harnesses
-// and the tests: there the line is rendered in step, so a render repeats exactly)
-let WORKER = null, WORKER_OFF = false, JOB = 0, WORK_RATE = 0.01;   // (WORK_RATE: the worker's seconds of work per second of sound, learned)
-const DONE = new Map(), PENDING = new Map();   // (job id -> the Babble waiting for it: its line starts as the answer comes)
-function synthWorker() {
-  if (WORKER || WORKER_OFF) return WORKER;
-  try {
-    if (typeof Worker !== 'function' || typeof Blob !== 'function' || typeof URL?.createObjectURL !== 'function') throw new Error('no worker');
-    WORKER = new Worker(URL.createObjectURL(new Blob([workerSource()], { type: 'text/javascript' })));
-    WORKER.onmessage = (e) => {
-      const id = e.data.id;
-      if (id < 0) return;
-      DONE.set(id, e.data); while (DONE.size > 6) DONE.delete(DONE.keys().next().value);
-      const b = PENDING.get(id); PENDING.delete(id);
-      if (b && b.waiting?.render === id) b.pump();
-    };
-    WORKER.onerror = (e) => { console.warn('voice worker failed', e?.message); WORKER_OFF = true; WORKER = null; };
-  } catch { WORKER_OFF = true; WORKER = null; }
-  return WORKER;
-}
-const isOffline = (ctx) => typeof OfflineAudioContext !== 'undefined' && ctx instanceof OfflineAudioContext;
-// the worker made and warmed before the first line (prepare: a fresh worker's first render ran ~10x slower, 200 ms for
-// a 2.7 s line, in the tests' headless game): two short throwaway lines, their results dropped (job ids below 0)
-let WARMED = false;
-function warmWorker(sr) {
-  if (WARMED) return;
-  const W = synthWorker();
-  if (!W) return;
-  WARMED = true;
-  const syl = [{ t: 0, c: 's', cd: 0.07, on: [['s', 0.07]], vk: 'a', vk2: 'ih', vd: 0.35, coda: '', cod: 0.12, co: [['n', 0.06], ['t', 0.06]], a: 0, b: -1, amp: 1, stress: true, wEnd: true, last: false },
-    { t: 0.54, c: 'l', cd: 0.05, on: [['l', 0.05]], vk: 'o', vd: 0.3, coda: '', cod: 0, co: [], a: -1, b: -3, amp: 0.9, stress: false, wEnd: true, last: true }];
-  const v = { k: 1, vowel: [1, 1], f0: 150, vib: [5, 10], breath: 0.05, glide: 0.04, atk: 0.05, rel: 0.08, tilt: 2, bright: 2600, nasal: 0.1, bwScale: 1, consLvl: 0.35 };
-  for (const id of [-1, -2]) W.postMessage({ id, v, g: { syl, leg: 0.8, breath: 1 }, o: { sr, seed: 1, lead: WORDS_LEAD, tail: 0.1, cons: WORDS_CONS, words: true, lenis: WORDS_LENIS }, rms: WORDS_RMS });
-}
-export let WORDS_ENGINE = 'render';   // ('chain': the live synthesis instead; tools/voice-render/p18.mjs compares them)
-export function setWordsEngine(e) { WORDS_ENGINE = e === 'chain' ? 'chain' : 'render'; }
-let LAST_HEARD = { key: null, intent: null };   // (Twinsen hesitates before answering a question or a worry)
 
 export class Babble {
   constructor(audio) {
     this.audio = audio;
     this.v = null; this.count = 0; this.key = null; this.text = null; this.opts = {};
-    this.ctx = null; this.chans = null; this.utt = null; this.waiting = null;
+    this.utt = null; this.waiting = null;
     this.mev = []; this.mt = 0;   // (FACES-HANDS: the talking mouth's syllables; the game clock, set each frame by driveMouth)
-    this.recent = new Map();      // bank id -> the clips it used last (no immediate repeats)
     this.clips = new Set();       // clip sources alive
     this.lines = 0;               // lines spoken (tests)
-    this.played = [];             // the last phrases played (bank.clip ids; tests and the render tools)
+    this.played = [];             // the last phrases played (bank.clip ids; tests and the tools)
+    this.heard = [];              // P161: the last lines, how each was voiced: { i (the count), key, text, how ('expr' |
+                                  //  'classic' | 'silent' | 'muted'), why (silent: 'no bank' | 'late' | 'failed'), sig }
+    this.heardN = 0;
   }
 
   // a new speaker (a dialogue box opens, a subtitle starts): the previous voice is released softly.
@@ -819,21 +783,14 @@ export class Babble {
   stop() { this.hush(); this.v = null; this.audio.duck?.(false); }
   // load the banks these speakers will need (a scene's people, a cinematic's cast); { wait: true } resolves when ready
   prepare(keys, o = {}) {
-    const mp = manifest();
     const sr = this.audio.ctx?.sampleRate ?? this.audio._pre?.sampleRate;   // (AUDIO-FIX: before init, the rate of the context made ahead, not 48 kHz)
-    // (P18-VOICES: the Words voices need the manifest only, for a banked speaker's pitch and pace, and the worker)
-    if (voiceMode() === 'words' && this.audio.ctx && WORDS_ENGINE === 'render' && !isOffline(this.audio.ctx)) warmWorker(this.audio.ctx.sampleRate);
-    const mx = voiceMode() === 'words' && !WORDS_LEGACY ? manifest2() : null;   // (VOICE-2: the Words voice takes its pitch from the Expressive bank)
-    // (VOICE-2: the Expressive voices load their own banks, from their own manifest)
-    if (voiceMode() === 'expressive') {
-      const mp2 = manifest2();
-      const go2 = () => Promise.all(keys.map((k) => { const b = exprBankOf(voiceFor(k)); return b ? loadBank(b[0], sr, 'x') : null; }));
-      if (MAN2) return o.wait ? go2() : (go2(), null);
-      return mp2 ? (o.wait ? mp2.then(go2) : (mp2.then(go2), null)) : null;
-    }
-    const go = () => (voiceMode() === 'words' ? Promise.resolve([]) : Promise.all(keys.map((k) => { const b = bankOf(voiceFor(k)); return b ? loadBank(b[0], sr) : null; })));
-    if (mx && o.wait) return Promise.all([mx, mp]).then(go);
-    if (MANIFEST) return o.wait ? go() : (go(), null);
+    const mp = modeManifest();
+    const go = () => {
+      // (in the game, once the manifest is in: every bank's file fetched ahead, one after another; P163)
+      if (this.audio.ctx && !isOffline(this.audio.ctx)) prefetch();
+      return Promise.all(keys.map((k) => { const b = modeBank(voiceFor(k)); return b ? loadBank(b[0], sr, b[2]) : null; }));
+    };
+    if (modeReady()) return o.wait ? go() : (go(), null);
     return mp ? (o.wait ? mp.then(go) : (mp.then(go), null)) : null;
   }
   // FACES-HANDS: the clock the voice is scheduled on: the audio clock while the voice can be heard, the game clock (mt)
@@ -841,7 +798,8 @@ export class Babble {
   _live() { const A = this.audio, c = A.ctx; return !!(c && c.state === 'running' && A.vol.voice > 0 && A.voiceBus); }
 
   // the line `text` has typed out from `from` to `to` characters. VOICE-PHRASE: the typing no longer drives the voice:
-  // the first characters of a line start its whole utterance, planned at once; later calls change nothing.
+  // the first characters of a line start its whole utterance, planned at once; later calls change nothing (P161: a
+  // line revealed at once, or typed on, is never voiced again).
   // Returns true when this speaker has a voice (the plain typing blip is then not needed).
   chars(text, from, to) {
     if (!this.v) return false;
@@ -849,28 +807,25 @@ export class Babble {
     if (text !== this.text || from === 0) { this.text = text; this.said = spoken(text); this._line(this.said); }
     return true;
   }
-  // called every frame while a line is up: a line waiting for its bank starts when the bank is ready, or synthesised
-  // once it has waited BANK_WAIT
+  // called every frame while a line is up: a line waiting for its manifest or bank starts as soon as it is ready
+  // (BANK_WAIT at most; then it stays silent)
   pump() {
     const W = this.waiting;
     if (!W) return;
-    const now = this._live() ? this.audio.ctx.currentTime : this.mt;
-    if (W.words) { if (MANIFEST || now - W.t >= BANK_WAIT) { this.waiting = null; this._wordsLine(W.text, W.hes); } return; }
-    // (a Words line back from the worker; one that has not come back in a second is rendered here)
-    if (W.render) {
-      const d = DONE.get(W.render);
-      if (d || now - W.t >= 1 || !WORKER) {
-        this.waiting = null; DONE.delete(W.render);
-        if (d) WORK_RATE = 0.7 * WORK_RATE + 0.3 * Math.min(0.2, d.ms / 1000 / Math.max(0.2, d.pcm.length / W.sr));
-        // (the mouth and the count started with the line; here the sound, at its time or where the line has got to)
-        if (this._live()) this._words(W.plan, W.text, W.T0, W.vw, d ? { pcm: d.pcm, ms: d.ms, sr: W.sr } : null);
-      }
-      return;
-    }
-    // (VOICE-2: an Expressive line waiting for its manifest, then for its bank)
-    if (W.expr && !W.bank) { if (MAN2 || now - W.t >= BANK_WAIT) { this.waiting = null; this._exprLine(W.text, W.hes); } return; }
-    const e = BANKS.get(W.set === 'x' ? 'x:' + W.bank[0] : W.bank[0]);
-    if (e?.state === 'ready' || e?.state === 'failed' || now - W.t >= BANK_WAIT) { this.waiting = null; this._speak(W.plan, W.text, null, null, W.set === 'x' ? W.meta || {} : null); }
+    const live = this._live(), now = live ? this.audio.ctx.currentTime : this.mt;
+    if (!modeReady()) { if (now - W.t >= BANK_WAIT || modeGone() || !modeManifest()) { this.waiting = null; this._note(W.text, 'silent', 'no manifest'); } return; }
+    const b = modeBank(this.v);
+    if (!b) { this.waiting = null; this._note(W.text, 'silent', 'no bank'); return; }
+    const e = BANKS.get(b[2] === 'x' ? 'x:' + b[0] : b[0]);
+    if (!e) { if (live) loadBank(b[0], this.audio.ctx.sampleRate, b[2]); if (now - W.t >= BANK_WAIT) { this.waiting = null; this._note(W.text, 'silent', 'late'); } return; }
+    if (e.state === 'loading' && now - W.t < BANK_WAIT) return;
+    this.waiting = null;
+    if (e.state !== 'ready') { this._note(W.text, 'silent', e.state === 'failed' ? 'failed' : 'late'); return; }
+    // (a cinematic's line with too little of its subtitle left is not begun; otherwise it is the same performance as
+    //  with its bank at hand (P161: fitted to the whole subtitle, not to what is left), released when the subtitle ends)
+    const left = this.opts.maxDur ? this.opts.maxDur - (now - W.t) : null;
+    if (left != null && left < 0.5) { this._note(W.text, 'silent', 'late'); return; }
+    this._speak(W.text, b, e, this.opts.maxDur);
   }
   // the talking mouth now: {o: how open (0-1), r: how round}; the visible syllables are the audible ones, same timing
   mouth(now = this.mt) {
@@ -899,109 +854,52 @@ export class Babble {
     }
     this.utt = null;
   }
-  // sources alive (for tests: 0 a moment after stop / hush): the synthesis's tones and the phrases playing
-  get live() { return (this.chans ? this.chans.filter((c) => c.src).length : 0) + this.clips.size; }
+  // sources alive (for tests: 0 a moment after stop / hush): the phrases playing
+  get live() { return this.clips.size; }
   // utterances that can still be heard, not fading (for tests: never more than one)
   get active() { const t = this.audio.ctx?.currentTime ?? 0; return (this.utt && !this.utt.released && this.utt.end > t ? 1 : 0); }
 
   // ---------------------------------------------------------------- a line
   _line(text) {
     this.hush();   // (a new line of the same speaker: the last one's voice is released)
-    const v = this.v;
-    // Twinsen hesitates, sometimes, before answering a question or a worry
-    const heard = LAST_HEARD;
-    const hes = v.manner === 'hesitate' && heard.key && heard.key !== this.key && (heard.intent === 'ask' || heard.intent === 'worry') && (hashStr(text) % 3) !== 0;
-    // P18-VOICES: a Words line (the first one may wait a moment for the manifest: a banked speaker's pitch and pace)
-    // VOICE-2: an Expressive line (the first one may wait a moment for the banks' manifest)
-    if (voiceMode() === 'expressive') {
-      const mp2 = manifest2();
-      this.lines++;
-      if (!MAN2 && mp2) { this.waiting = { expr: true, text, hes, t: this._live() ? this.audio.ctx.currentTime : this.mt }; LAST_HEARD = { key: this.key, intent: null }; return; }
-      this._exprLine(text, hes);
-      return;
-    }
-    if (voiceMode() === 'words') {
-      const mp = manifest();
-      this.lines++;
-      if (!MANIFEST && mp) { this.waiting = { words: true, text, hes, t: this._live() ? this.audio.ctx.currentTime : this.mt }; LAST_HEARD = { key: this.key, intent: null }; return; }
-      this._wordsLine(text, hes);
-      return;
-    }
-    const plan = planLine(v, text, { maxDur: this.opts.maxDur, hesitate: hes, mode: 'classic' });
-    LAST_HEARD = { key: this.key, intent: plan.phrases.length ? plan.phrases[plan.phrases.length - 1].intent : null };
     this.lines++;
-    if (!plan.phrases.length) return;
-    // the pre-rendered phrases when this voice has them (waiting a moment for a bank still decoding)
-    const bank = this._live() && bankOf(v);
-    if (bank) {
-      const e = BANKS.get(bank[0]);
-      if (!e || e.state === 'loading') {
-        if (!e) loadBank(bank[0], this.audio.ctx.sampleRate);
-        this.waiting = { plan, text, bank, t: this.audio.ctx.currentTime };
-        return;
-      }
-    }
-    this._speak(plan, text);
+    const live = this._live();
+    if (!live) { this._mutedLine(text); return; }
+    const t = this.audio.ctx.currentTime;
+    if (!modeReady()) { if (modeManifest() && !modeGone()) this.waiting = { text, t }; else this._note(text, 'silent', 'no manifest'); return; }
+    const b = modeBank(this.v);
+    if (!b) { this._note(text, 'silent', 'no bank'); return; }
+    const e = BANKS.get(b[2] === 'x' ? 'x:' + b[0] : b[0]);
+    if (e?.state === 'ready') { this._speak(text, b, e, this.opts.maxDur); return; }
+    if (e?.state === 'failed' && !(Date.now() - e.failedAt > RETRY_FAILED)) { this._note(text, 'silent', 'failed'); return; }
+    if (!e || e.state === 'failed') loadBank(b[0], this.audio.ctx.sampleRate, b[2]);
+    this.waiting = { text, t };   // (pump: it starts once its bank is decoded)
   }
-  _wordsLine(text, hes) {
-    const vw = wordsVoice(this.v);
-    const plan = planLine(vw, text, { maxDur: this.opts.maxDur, hesitate: hes, mode: 'words', target: bankLength(vw, text, { maxDur: this.opts.maxDur }), v2: !WORDS_LEGACY, meta: WORDS_LEGACY ? null : this.opts.meta || metaFor(text) });
-    LAST_HEARD = { key: this.key, intent: plan.phrases.length ? plan.phrases[plan.phrases.length - 1].intent : null };
-    if (!plan.phrases.length) return;
-    // in the game: rendered by the worker. The line is set to start a moment from now, the render's expected time
-    // (learned from the worker's last answers) and 40 ms, at most 250 ms: the mouth and the syllable count start then,
-    // whatever happens; the sound starts then too when the worker has answered in time, else it joins the line where
-    // it has got to, faded in over 20 ms (_words), so the mouth and the sound stay together.
-    const W = this._live() && WORDS_ENGINE === 'render' && !isOffline(this.audio.ctx) && synthWorker();
-    if (W) {
-      const id = ++JOB, now = this.audio.ctx.currentTime;
-      const J = this._job(plan, text, vw);
-      const T0 = now + LEAD + Math.min(0.25, 0.04 + WORK_RATE * (plan.dur + 0.2) * 1.5);
-      this.waiting = { render: id, plan, text, vw, sr: J.o.sr, t: now, T0 };
-      PENDING.set(id, this); if (PENDING.size > 6) PENDING.delete(PENDING.keys().next().value);
-      W.postMessage({ id, ...J });
-      this.count += plan.syl.filter((x) => !x.hum).length;
-      this._mouth(plan.syl, T0, now);
-      return;
-    }
-    this._speak(plan, text, vw);
+  // the voice can't be heard (muted, the audio suspended): the mouth still moves with the line's plan
+  _mutedLine(text) {
+    const meta = this.opts.meta || metaFor(text);
+    const plan = planLine(this.v, text, { maxDur: this.opts.maxDur, hesitate: hesitates(this.v, text, meta), meta });
+    this._note(text, 'muted');
+    this._mouth(plan.syl, this.mt, this.mt);
   }
-  // VOICE-2: an Expressive line: planned (its clauses, intentions, the metadata), then spoken from the voice's
-  // Expressive bank (waiting a moment for a bank still decoding); a voice without one is synthesised as in Classic
-  _exprLine(text, hes) {
+  _note(text, how, why = null, sig = null) {
+    this.heard.push({ i: this.heardN++, key: this.key, text, how, why, sig });
+    if (this.heard.length > 64) this.heard.shift();
+  }
+  // the line from its bank (ready): planned (its clauses, intentions, the metadata), its clips chosen (lineClips) and
+  // scheduled at once
+  _speak(text, b, e, maxDur) {
     const v = this.v, meta = this.opts.meta || metaFor(text);   // (opts.meta: the audition view's chosen intention)
-    const plan = planLine(v, text, { maxDur: this.opts.maxDur, hesitate: hes && !meta?.breath, mode: 'classic', meta });
-    LAST_HEARD = { key: this.key, intent: plan.phrases.length ? plan.phrases[plan.phrases.length - 1].intent : null };
-    if (!plan.phrases.length) return;
-    const bank = this._live() && exprBankOf(v);
-    if (bank) {
-      const e = BANKS.get('x:' + bank[0]);
-      if (!e || e.state === 'loading') {
-        if (!e) loadBank(bank[0], this.audio.ctx.sampleRate, 'x');
-        this.waiting = { plan, text, bank, set: 'x', meta, t: this.audio.ctx.currentTime };
-        return;
-      }
-    }
-    this._speak(plan, text, null, null, meta || {});
-  }
-  _speak(plan, text, vw = null, pcm = null, xmeta = null) {
-    const live = this._live(), A = this.audio, ctx = A.ctx;
-    const now = live ? ctx.currentTime : this.mt;
-    const T0 = Math.max(now + LEAD, live ? this.quietAt || 0 : 0);   // (VOICE-2: never over the last line's fading tail)
-    let syl = null;
-    if (live && xmeta) {
-      const b = exprBankOf(this.v), e = b && BANKS.get('x:' + b[0]);
-      if (e?.state === 'ready') { e.used = Date.now(); syl = this._expr(plan, text, b, e, T0, xmeta); }
-      if (!syl) syl = this._synth(plan, T0);
-      this.count += syl.filter((s) => !s.hum).length;
-    } else if (live && vw) { syl = WORDS_ENGINE === 'chain' ? this._synth(plan, T0, vw) : this._words(plan, text, T0, vw, pcm); this.count += syl.filter((s) => !s.hum).length; }
-    else if (live) {
-      const b = bankOf(this.v), e = b && BANKS.get(b[0]);
-      if (e?.state === 'ready') { e.used = Date.now(); syl = this._clips(plan, text, b, e, T0); }
-      if (!syl) syl = this._synth(plan, T0);
-      this.count += syl.filter((s) => !s.hum).length;
-    }
-    if (!syl) syl = plan.syl;
+    const plan = planLine(v, text, { maxDur, hesitate: hesitates(v, text, meta), meta });
+    if (!plan.phrases.length) { this._note(text, 'silent', 'no words'); return; }
+    const ctx = this.audio.ctx, now = ctx.currentTime;
+    const T0 = Math.max(now + LEAD, this.quietAt || 0);   // (VOICE-2: never over the last line's fading tail)
+    e.used = Date.now();
+    const info = (b[2] === 'x' ? MAN2 : MANIFEST).banks[b[0]];
+    const L = lineClips(info, b, v, text, plan, meta || {}, maxDur);
+    const syl = this._play(L, b, e, info, plan, T0);
+    this._note(text, b[2] === 'x' ? 'expr' : 'classic', null, L.sig);
+    this.count += syl.filter((s) => !s.hum).length;
     this._mouth(syl, T0, now);
   }
   // the talking mouth: one open-and-close per syllable, as far as its vowel opens it, lips shut on m b p v w
@@ -1012,101 +910,19 @@ export class Babble {
       this.mev.push({ a: wall + s.t + s.cd * 0.5, d: Math.max(0.07, s.vd + s.cd * 0.5), o: (MOUTH_OPEN[s.vk] ?? 0.6) * (C?.lips ? 0.55 : 1) * (s.stress ? 1 : 0.88) * Math.min(1, 0.7 + 0.3 * s.amp) * v.mouth, r: MOUTH_ROUND[s.vk] ?? 0 });
     }
   }
-
-  // ---------------------------------------------------------------- the pre-rendered phrases
-  // each clause: the bank's phrase of the same intention and about the same length, one after another with the
-  // clause's pause between; returns the syllables (for the mouth), timed from T0
-  _clips(plan, text, [id, rate], bank, T0) {
-    const ctx = this.audio.ctx, info = MANIFEST.banks[id];
-    const recent = this.recent.get(id) || []; this.recent.set(id, recent);
-    const h = hashStr(text);
+  // the chosen clips, one after another with each clause's pause between their measured sound edges (VOICE-FLOW), one
+  // playback rate for the whole line (a resident's small pitch move), so its clauses stay in one voice; one utterance
+  // (one gain) for the line, released as one. Returns the syllables (the mouth), timed from T0.
+  _play(L, [id, rate, set], bank, info, plan, T0) {
+    const ctx = this.audio.ctx;
     const out = ctx.createGain(); out.gain.value = CLIP_LEVEL * (info.gain ?? 1) * (this.v.radio ? 1.6 : 1) * (plan.phrases[0]?.quiet ? 0.72 : 1);   // (an aside in parentheses, under the breath)
     let dest = out;
     if (this.v.radio) { const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1700; bp.Q.value = 0.9; out.connect(bp); dest = bp; }
     dest.connect(this.audio.voiceBus);
     const utt = { gain: out, srcs: [], released: false, end: T0, nodes: dest === out ? [out] : [out, dest] };
-    const syl = [];
-    // VOICE-FLOW: with the clips' measured edges (manifest a / e, tools/voice-render/clip-edges.py) each clause's clip
-    // starts so that the silence between the last one's sound and its own is the planned pause (a comma 0.13 s, a full
-    // stop 0.3 s). Before, it started at the last clip's speech mark plus the pause, and each join carried the clips'
-    // own silences too (a median 0.15-0.2 s more): a third of a second at every comma, half a second at a full stop.
-    let t = 0, i = 0, alive = 0, heard = null, gap = 0, last = 0;
-    const play = (c, r) => {
-      if (heard != null && c.a != null) t = Math.max(t, heard + gap - c.a / r);
-      const s = ctx.createBufferSource(); s.buffer = bank.buf; s.playbackRate.value = r;
-      s.connect(out);
-      s.start(T0 + t, c.o, c.d);
-      last = Math.max(last, t + c.d / r);
-      this.clips.add(s); alive++;
-      // (the utterance's own nodes go when its last phrase has ended)
-      s.onended = () => { s.disconnect(); this.clips.delete(s); if (--alive === 0) for (const n of utt.nodes) n.disconnect(); };
-      utt.srcs.push(s);
-      this.played.push(`${id}:${c.id}`); if (this.played.length > 128) this.played.shift();
-      for (const [st, cd, vd, vk, c0, amp] of c.s) syl.push({ t: t + st / r, cd: cd / r, vd: vd / r, vk, c: c0, amp, stress: amp > 1, hum: vk === 'm' && !c0 });
-    };
-    // Twinsen's hesitation: his short "hm", then the answer
-    if (plan.phrases[0]?.g.syl[0]?.hum && info.len.hm) {
-      const c = clipFor(info, 'hm', 1, recent, h);
-      if (c) { play(c, rate); if (c.e != null) { heard = t + c.e / rate; gap = HM_GAP; } else t += c.sp + 0.12; }
-    }
-    for (const ph of plan.phrases) {
-      const c = clipFor(info, ph.intent, ph.n, recent, h + i * 31);
-      i++;
-      if (!c) continue;
-      // (a touch of variety each time: within a third of a semitone)
-      const r = rate * Math.pow(2, (((h >>> (i % 16)) % 7) - 3) * 0.1 / 12);
-      play(c, r);
-      const next = plan.phrases[i], pause = next ? next.t0 - (ph.t0 + ph.g.dur) : 0;
-      if (c.e != null) { heard = t + c.e / r; gap = Math.max(MIN_JOIN, pause); }
-      // (a bank without edges: the next clause after this one's speech mark (its tail overlaps the pause) and the pause)
-      else t += c.sp / r + (next ? Math.max(0.08, pause) : 0);
-    }
-    if (!alive) for (const n of utt.nodes) n.disconnect();
-    utt.end = T0 + Math.max(t, last - 0.1) + 0.25;
-    this.utt = utt;
-    return syl;
-  }
-
-  // ---------------------------------------------------------------- VOICE-2: an Expressive line
-  // each clause: the Expressive bank's clip of its intention (exprClip: the nearest length; the accent where the line's
-  // emphasis is; a breath first for relief; never the clip just used), one after another with the clause's planned
-  // pause between their measured sound edges. The line is fitted to its time (a cinematic's subtitle): a shorter clip
-  // for each clause first, then its last clauses are left out; the clips are never stretched. One playback rate for the
-  // whole line (a resident's small pitch move), so its clauses stay in one voice. Returns the syllables (the mouth).
-  _expr(plan, text, [id, rate], bank, T0, meta) {
-    const ctx = this.audio.ctx, info = MAN2.banks[id];
-    const recent = this.recent.get('x:' + id) || []; this.recent.set('x:' + id, recent);
-    const h = hashStr(text);
-    const out = ctx.createGain(); out.gain.value = CLIP_LEVEL * (info.gain ?? 1) * (this.v.radio ? 1.6 : 1) * (plan.phrases[0]?.quiet ? 0.72 : 1);
-    let dest = out;
-    if (this.v.radio) { const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1700; bp.Q.value = 0.9; out.connect(bp); dest = bp; }
-    dest.connect(this.audio.voiceBus);
-    const utt = { gain: out, srcs: [], released: false, end: T0, nodes: dest === out ? [out] : [out, dest] };
-    // the clips, chosen before anything plays (so the line can be fitted to its time)
-    const picks = [];
-    if (plan.phrases[0]?.g.syl[0]?.hum && info.len.hm) { const c = exprClip(info, 'hm', 1, recent, h, null, {}); if (c) picks.push({ c, gap: HM_GAP }); }
-    plan.phrases.forEach((ph, i) => {
-      const next = plan.phrases[i + 1];
-      const acc = ph.emph ? accentAt(ph.s, ph.emph) : null;
-      const c = exprClip(info, ph.intent, ph.n, recent, h + i * 31, acc, { breath: i === 0 && meta.breath, hes: i === 0 && meta.hesitate });
-      if (c) picks.push({ c, gap: next ? Math.max(MIN_JOIN, (next.t0 - (ph.t0 + ph.g.dur)) * mannerGap(this.v.manner, ph, next, i === plan.phrases.length - 2)) : 0, ph });
-    });
-    const total = () => picks.reduce((a, p, i) => a + (p.c.e - p.c.a) / rate + (i < picks.length - 1 ? p.gap : 0), 0);
-    const maxDur = this.opts.maxDur;
-    if (maxDur) {
-      // (a cinematic's subtitle: each clause a shorter clip, longest first, then the last clauses go)
-      for (let k = 0; k < 8 && total() > maxDur; k++) {
-        const p = picks.filter((x) => x.ph && x.ph.n > 1).sort((x, y) => (y.c.e - y.c.a) - (x.c.e - x.c.a))[0];
-        if (!p) break;
-        p.ph = { ...p.ph, n: Math.max(1, Math.floor(p.ph.n * 0.7)) };
-        const c = exprClip(info, p.ph.intent, p.ph.n, recent, h + 97 * k, null, {});
-        if (c) p.c = c;
-      }
-      while (picks.length > 1 && total() > maxDur) picks.pop();
-    }
     let t = 0, heard = null, gap = 0, alive = 0, last = 0;
     const syl = [];
-    for (const p of picks) {
+    for (const p of L.picks) {
       const c = p.c;
       if (heard != null) t = Math.max(t, heard + gap - c.a / rate);
       const s = ctx.createBufferSource(); s.buffer = bank.buf; s.playbackRate.value = rate;
@@ -1114,9 +930,10 @@ export class Babble {
       s.start(T0 + t, c.o, c.d);
       last = Math.max(last, t + c.d / rate);
       this.clips.add(s); alive++;
+      // (the utterance's own nodes go when its last phrase has ended)
       s.onended = () => { s.disconnect(); this.clips.delete(s); if (--alive === 0) for (const n of utt.nodes) n.disconnect(); };
       utt.srcs.push(s);
-      this.played.push(`x:${id}:${c.id}`); if (this.played.length > 128) this.played.shift();
+      this.played.push(`${set === 'x' ? 'x:' : ''}${id}:${c.id}`); if (this.played.length > 128) this.played.shift();
       for (const [st, cd, vd, vk, c0, amp] of c.s) syl.push({ t: t + st / rate, cd: cd / rate, vd: vd / rate, vk, c: c0, amp, stress: amp > 1, hum: vk === 'm' && !c0 });
       heard = t + c.e / rate; gap = p.gap;
     }
@@ -1124,84 +941,6 @@ export class Babble {
     utt.end = T0 + Math.max(t, last - 0.1) + 0.25;
     this.utt = utt;
     return syl;
-  }
-
-  // ---------------------------------------------------------------- P18-VOICES: a Words line, rendered
-  // the whole line rendered at once by the sample-level synthesiser (voicesynth.js renderLine) at the context's rate,
-  // brought to WORDS_RMS over its voiced part, its rare peaks softened, and played as
-  // one buffer; released like the phrases (a 25 ms fade). In the game the render runs in a worker (_wordsLine), so the
-  // frame the line starts on does no synthesis; offline (the render harnesses, the tests) it is done here, in step with
-  // the render clock. Returns the syllables (for the mouth), timed from T0.
-  _job(plan, text, v) {
-    // (at the context's own rate: a buffer at half of it is brought up by the playback's linear interpolation, which
-    //  measured as clicks at the bursts, crest 8.5 against 5.9 before it)
-    const sr = this.audio.ctx.sampleRate;
-    const leg = plan.phrases[0]?.g.leg ?? 0.8, breath = Math.max(1, ...plan.phrases.map((p) => p.g.breath || 1));
-    // (only the values the synthesiser reads: a plain object a worker can be sent)
-    const vv = {}; for (const k of ['k', 'vowel', 'f0', 'vib', 'breath', 'glide', 'atk', 'rel', 'tilt', 'bright', 'nasal', 'bwScale', 'consLvl']) vv[k] = v[k];
-    return { v: vv, g: { syl: plan.syl, leg, breath }, o: { sr, seed: (hashStr(text) ^ v.seed) >>> 0, lead: WORDS_LEAD, tail: 0.15, cons: WORDS_CONS, words: true, lenis: WORDS_LEGACY ? WORDS_LENIS : 0.07, nzDb: WORDS_LEGACY ? -22 : -20 }, rms: WORDS_RMS };
-  }
-  _words(plan, text, T0, v, pcm = null) {
-    const ctx = this.audio.ctx, lead = WORDS_LEAD;
-    let sr;
-    if (pcm) sr = pcm.sr;
-    else {
-      const J = this._job(plan, text, v), c0 = typeof performance !== 'undefined' ? performance.now() : 0;
-      pcm = { pcm: renderLine(J.v, J.g, J.o, J.rms), ms: 0 };
-      pcm.ms = (typeof performance !== 'undefined' ? performance.now() : 0) - c0;
-      sr = J.o.sr;
-    }
-    const buf = ctx.createBuffer(1, pcm.pcm.length, sr);
-    buf.getChannelData(0).set(pcm.pcm);
-    this.cpu = { ms: pcm.ms, sec: pcm.pcm.length / sr, sr, worker: !!pcm.sr };
-    const out = ctx.createGain(); out.gain.value = WORDS_LEVEL * (v.vol ?? 1) * (v.radio ? 1.6 : 1) * (plan.phrases[0]?.quiet ? 0.72 : 1);
-    let dest = out;
-    if (v.radio) { const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1700; bp.Q.value = 0.9; out.connect(bp); dest = bp; }
-    dest.connect(this.audio.voiceBus);
-    const utt = { gain: out, srcs: [], released: false, end: T0 + plan.dur + 0.15, nodes: dest === out ? [out] : [out, dest] };
-    const src = ctx.createBufferSource(); src.buffer = buf; src.connect(out);
-    // (a line whose sound comes after its time joins it where it has got to, faded in; past its end, nothing)
-    const at = T0 - lead, nowc = ctx.currentTime;
-    if (at >= nowc + 0.004) src.start(at);
-    else {
-      const when = nowc + 0.01, off = when - at;
-      if (off >= buf.duration - 0.05) { for (const n of utt.nodes) n.disconnect(); src.disconnect(); return plan.syl; }
-      const lv = out.gain.value; out.gain.setValueAtTime(0, when); out.gain.linearRampToValueAtTime(lv, when + 0.02);
-      src.start(when, off);
-    }
-    this.clips.add(src);
-    src.onended = () => { src.disconnect(); this.clips.delete(src); for (const n of utt.nodes) n.disconnect(); };
-    utt.srcs.push(src);
-    this.utt = utt;
-    return plan.syl;
-  }
-
-  // ---------------------------------------------------------------- the synthesis
-  _build(ctx) {
-    this.ctx = ctx;
-    this.chans = [];
-    for (let c = 0; c < CHANNELS; c++) {
-      const ch = { src: null, v: null, free: 0 };
-      ch.in = ctx.createGain();                                   // tone + breath
-      ch.breath = ctx.createGain(); ch.breath.gain.value = 0; ch.breath.connect(ch.in);
-      ch.env = ctx.createGain(); ch.env.gain.value = 0;           // the syllables
-      ch.F = [0, 1, 2].map(() => {
-        const f = ctx.createBiquadFilter(); f.type = 'bandpass';
-        const g = ctx.createGain(); ch.in.connect(f); f.connect(g); g.connect(ch.env);
-        return { f, g };
-      });
-      ch.mur = ctx.createBiquadFilter(); ch.mur.type = 'lowpass'; ch.mur.frequency.value = 320; ch.mur.Q.value = 0.6; // the nasal hum
-      ch.murG = ctx.createGain(); ch.in.connect(ch.mur); ch.mur.connect(ch.murG); ch.murG.connect(ch.env);
-      ch.trem = ctx.createGain(); ch.trem.gain.value = 1; ch.env.connect(ch.trem);
-      ch.anti = ctx.createBiquadFilter(); ch.anti.type = 'peaking'; ch.anti.frequency.value = 1000; ch.anti.Q.value = 1.4; ch.trem.connect(ch.anti);
-      ch.tone = ctx.createBiquadFilter(); ch.tone.type = 'lowpass'; ch.tone.Q.value = 0.5; ch.anti.connect(ch.tone);
-      ch.cons = ctx.createBiquadFilter(); ch.cons.type = 'bandpass'; ch.cons.Q.value = 1.2;   // consonant noise
-      ch.consG = ctx.createGain(); ch.consG.gain.value = 0; ch.cons.connect(ch.consG); ch.consG.connect(ch.tone);
-      ch.out = ctx.createGain(); ch.tone.connect(ch.out);
-      ch.gate = ctx.createGain(); ch.gate.gain.value = 0; ch.out.connect(ch.gate);   // (a line cut short fades here)
-      ch.gate.connect(this.audio.voiceBus);
-      this.chans.push(ch);
-    }
   }
   // fade an utterance out and let its sources end (never revive an ended one)
   _release(u, now) {
@@ -1214,116 +953,9 @@ export class Babble {
     g.setTargetAtTime(0, now, FADE);
     const until = now + 0.15;
     for (const s of u.srcs) { if (!s.until || s.until > until) { s.until = until; try { s.stop(until); } catch { /* not started */ } } }
-    if (u.ch) u.ch.free = until + 0.01;
-    if (u.src) u.src.until = Math.min(u.src.until, until);
-  }
-  // the whole planned line on one pooled chain: one tone for the line, its syllables joined (voicing carries through
-  // the voiced consonants inside a word), pitch and formants gliding; scheduled now, nothing per frame
-  _synth(plan, T0, vOwn = null) {
-    const ctx = this.audio.ctx, v = vOwn || this.v;
-    if (ctx !== this.ctx) this._build(ctx);
-    const now = ctx.currentTime;
-    // the chain that is free soonest (a line cut short a moment ago may still be fading on another)
-    const ch = this.chans.reduce((a, b) => (b.free < a.free ? b : a));
-    const t0 = Math.max(T0, ch.free);
-    const S = STYLE, dur = plan.dur;
-    // ---- configure the chain for this voice
-    const P = [ch.env.gain, ch.consG.gain, ch.murG.gain, ch.gate.gain, ...ch.F.flatMap((F) => [F.f.frequency, F.f.Q])];
-    for (const p of P) p.cancelScheduledValues(now);
-    ch.env.gain.setValueAtTime(0, t0); ch.consG.gain.setValueAtTime(0, t0);
-    ch.gate.gain.setValueAtTime(1, t0);   // (t0 is after anything still fading on this chain has ended)
-    ch.F[0].g.gain.value = 1; ch.F[1].g.gain.value = 0.6; ch.F[2].g.gain.value = 0.22 * v.f3;
-    const mur = 0.06 + v.nasal * 0.3 + (S.hum ? 0.5 : 0);
-    ch.murG.gain.setValueAtTime(mur, t0);
-    ch.mur.frequency.value = S.hum ? 480 * Math.sqrt(v.k) : 320;
-    ch.breath.gain.value = v.breath * 2.2;
-    ch.anti.frequency.value = 1050 * v.k; ch.anti.gain.value = -v.nasal * 10;
-    if (v.radio) { ch.tone.type = 'bandpass'; ch.tone.frequency.value = 1700; ch.tone.Q.value = 0.9; }
-    else { ch.tone.type = 'lowpass'; ch.tone.frequency.value = v.bright; ch.tone.Q.value = 0.5; }
-    ch.out.gain.value = v.radio ? 1.6 : 1;   // (each syllable's own gain balances the voices: sylGain)
-    ch.v = v;
-    // ---- the sources: one tone (with its vibrato), the noise, a bee's flutter, for the whole line
-    if (ch.src && ch.src.until > t0) for (const n of ch.src.nodes) { try { n.stop(t0); } catch { /* ended */ } }   // (never later than it was to stop)
-    const end = t0 + dur + 0.45;
-    const o = ctx.createOscillator(); o.setPeriodicWave(waveFor(ctx, v.tilt));
-    const f = (st) => v.f0 * Math.pow(2, st / 12);
-    o.frequency.setValueAtTime(f(plan.syl[0].a), t0);
-    o.connect(ch.in);
-    const vib = ctx.createOscillator(); vib.frequency.value = v.vib[0] || 5;
-    const vg = ctx.createGain(); vg.gain.value = 0; vib.connect(vg); vg.connect(o.detune);
-    vg.gain.setValueAtTime(0, t0); vg.gain.setTargetAtTime(v.vib[1], t0 + 0.08, 0.15);
-    const nodes = [o, vib], all = [o, vib, vg];
-    let n = null;
-    if (this.audio.noiseBuf) {
-      n = ctx.createBufferSource(); n.buffer = this.audio.noiseBuf; n.loop = true;
-      n.connect(ch.breath); n.connect(ch.cons); nodes.push(n); all.push(n);
-    }
-    if (v.trem) {
-      const tl = ctx.createOscillator(); tl.frequency.value = v.trem[0];
-      const tg = ctx.createGain(); tg.gain.value = v.trem[1] / 2; tl.connect(tg); tg.connect(ch.trem.gain);
-      ch.trem.gain.setValueAtTime(1 - v.trem[1] / 2, t0);
-      nodes.push(tl); all.push(tl, tg);
-    } else ch.trem.gain.setValueAtTime(1, t0);
-    const src = { nodes, until: end };
-    for (const x of nodes) { x === n ? x.start(t0, (hashStr(this.text || '') % 997) / 997) : x.start(t0); x.stop(end); }
-    o.onended = () => { for (const x of all) x.disconnect(); if (ch.src === src) ch.src = null; };
-    ch.src = src;
-    ch.free = end;
-    // ---- the syllables
-    const env = ch.env.gain, fr = o.frequency, cg = ch.consG.gain, mg = ch.murG.gain;
-    const atk = v.atk / 3, rel = v.rel / 3, dip = Math.min(1.25, 0.35 + 0.8 * Math.min(1.1, v.legato));   // (a legato voice keeps more voicing through a consonant)
-    let first = true;
-    const syl = plan.syl;
-    for (let i = 0; i < syl.length; i++) {
-      const s = syl[i], C = s.c ? CONS[s.c] : null, T = t0 + s.t, Tv = T + s.cd;
-      const peak = LEVEL * (v.vol ?? 1) * s.amp * sylGain(v, s.vk, f((s.a + s.b) / 2)), prev = syl[i - 1];
-      const joined = prev && s.t - (prev.t + prev.cd + prev.vd + (prev.co ? prev.cod || 0 : prev.coda ? 0.05 : 0)) < 0.02;   // (no pause before)
-      // a consonant from Ta for d seconds: voicing carries on through a voiced one (lower), stops for a voiceless one
-      // (P18-VOICES: a Words syllable has a cluster before its vowel and its own consonants after, s.on / s.co)
-      const consAt = (C, Ta, d, edge, coda, inside) => {
-        const lvl = (C.k === 'nasal' ? 0.22 : C.k === 'liquid' ? 0.28 : C.k === 'glide' ? 0.34 : C.k === 'fric' && C.vo ? 0.15 : (C.k === 'stop' || C.k === 'affr') && C.vo ? 0.06 : vOwn && inside ? WORDS_LENIS : 0.02) * dip * (coda && C.vo ? 1.3 : 1);
-        const pc = LEVEL * (v.vol ?? 1) * s.amp * consGain(v, C, f(coda ? s.b : s.a));
-        env.setTargetAtTime(pc * lvl, Ta, edge ? atk : vOwn && inside && !C.vo ? 0.05 : 0.01);
-        if (C.F) for (let j = 0; j < 3; j++) { const Fz = (j === 0 ? C.F[0] * Math.sqrt(v.k) : C.F[j] * v.k); ch.F[j].f.frequency.setTargetAtTime(Fz, Ta, 0.015); ch.F[j].f.Q.setTargetAtTime(Fz / (BW[j] * S.bw * Math.sqrt(v.k)), Ta, 0.015); }
-        if (C.k === 'nasal') { mg.setTargetAtTime(mur + 0.12, Ta, 0.012); mg.setTargetAtTime(mur, Ta + d, 0.02); }
-        if (C.nz && S.cons > 0) {
-          const ca = peak * (C.k === 'stop' ? 0.25 : C.vo ? 0.12 : 0.2) * S.cons * (C.weak ? 0.5 : 1) * (coda && C.k === 'stop' ? 0.5 : 1) * (vOwn ? WORDS_CONS / 0.35 : 1);
-          const ta = C.k === 'stop' ? Ta + d - 0.012 : C.k === 'affr' ? Ta + d * 0.45 : Ta + 0.005, td = C.k === 'stop' ? 0.008 : C.k === 'affr' ? d * 0.5 : d * 0.6;
-          ch.cons.frequency.setValueAtTime(C.nz * Math.sqrt(v.k), ta);
-          cg.setTargetAtTime(ca, ta, 0.004); cg.setTargetAtTime(0, ta + td, 0.012);
-        }
-      };
-      if (s.on && s.on.length) { let Ta = T; s.on.forEach(([key, d], j) => { consAt(CONS[key], Ta, d, j === 0 && (first || !joined), false, !first && joined); Ta += d; }); }
-      else if (C && !s.on) consAt(C, T, s.cd, first || !joined, false);
-      else if (!first && joined) env.setTargetAtTime(peak * 0.3 * dip, T - 0.015, 0.008);  // (a vowel after a vowel: a light break)
-      else if (first || !joined) env.setTargetAtTime(0, T, 0.005);
-      // the vowel: formants (and the pitch) glide to it, the voice opens to its peak, then eases off a little
-      const vow = VOWELS[s.vk] || VOWELS.a;
-      for (let j = 0; j < 3; j++) {
-        const Fz = vow[j] * v.k * (j < 2 ? v.vowel[j] : 1);
-        ch.F[j].f.frequency.setTargetAtTime(Fz, Tv - 0.008, 0.02);
-        ch.F[j].f.Q.setTargetAtTime(Fz / (BW[j] * S.bw * Math.sqrt(v.k)), Tv - 0.008, 0.02);
-      }
-      if (s.hum) { mg.setTargetAtTime(mur + 0.45, Tv, 0.02); mg.setTargetAtTime(mur, Tv + s.vd, 0.03); }
-      fr.setTargetAtTime(f(s.a), Math.max(t0, Tv - 0.025), Math.max(0.008, v.glide / 3));
-      fr.setTargetAtTime(f(s.b), Tv + s.vd * 0.35, s.vd * 0.35);
-      env.setTargetAtTime(peak, Tv, first || !joined ? atk : 0.012);
-      env.setTargetAtTime(peak * 0.84, Tv + Math.max(0.04, s.vd * 0.3), s.vd * 0.6);
-      // the end of a clause (or before a pause): a soft release
-      const next = syl[i + 1];
-      const codDur = s.co ? s.cod || 0 : s.coda ? 0.05 : 0;
-      const gapAfter = next ? next.t - (s.t + s.cd + s.vd + (s.co ? codDur : 0)) : 1;
-      if (s.vk2) { const v2 = VOWELS[s.vk2]; for (let j = 0; j < 3; j++) { const Fz = v2[j] * v.k * (j < 2 ? v.vowel[j] : 1); ch.F[j].f.frequency.setTargetAtTime(Fz, Tv + s.vd * 0.3, s.vd * 0.25); } }
-      if (s.co && s.co.length) { let Ta = Tv + s.vd; for (const [key, d] of s.co) { consAt(CONS[key], Ta, d, false, true, !!next && gapAfter < 0.02); Ta += d; } }
-      else if (s.coda) { const cF = CONS[s.coda].F; ch.F[1].f.frequency.setTargetAtTime(cF[1] * v.k, Tv + s.vd, 0.015); env.setTargetAtTime(peak * 0.3, Tv + s.vd, 0.012); mg.setTargetAtTime(mur + 0.3, Tv + s.vd, 0.012); mg.setTargetAtTime(mur, Tv + s.vd + 0.06, 0.02); }
-      if (gapAfter > 0.07 || s.last) env.setTargetAtTime(0, Tv + (s.co && s.co.length ? s.vd + codDur * 0.85 : s.vd * 0.85 + codDur), rel * (s.last ? 1.4 : 1));
-      first = false;
-    }
-    const utt = { gain: ch.gate, srcs: nodes, released: false, end: t0 + dur + 0.1, ch, src };
-    this.utt = utt;
-    return syl.map((s) => ({ ...s, t: s.t + (t0 - T0) }));
   }
 }
+const isOffline = (ctx) => typeof OfflineAudioContext !== 'undefined' && ctx instanceof OfflineAudioContext;
 
 // FACES-HANDS: whoever is speaking opens and closes their mouth with the voice's syllables (rig.speakMouth; the rig eases it
 // and closes it the moment nothing drives it). Called once a frame. The speaker is the actor a dialogue line was given
@@ -1333,10 +965,11 @@ export function driveMouth(game) {
   const B = game.audio?.babble, v = B?.v;
   if (B) B.mt = game.time;
   // VOICE-PHRASE: once a second, the phrase banks of the family and of the people near Twinsen load ahead of their lines
+  // (P163: by the name their lines are said under, def.name, where it differs from n_<id>)
   if (B && game.audio.ctx && !(game.time < (B._nearT ?? 0))) {
     B._nearT = game.time + 1;
     const h = game.hero?.pos, keys = ['n_hero', 'n_zoe', 'n_arthur'];
-    if (h) for (const n of game.npcs || []) if (n.present && n.def?.id && n.pos && n.pos.distanceToSquared?.(h) < 400) keys.push('n_' + n.def.id);
+    if (h) for (const n of game.npcs || []) if (n.present && n.def?.id && n.pos && n.pos.distanceToSquared?.(h) < 400) keys.push(typeof n.def.name === 'string' && n.def.name.startsWith('n_') ? n.def.name : 'n_' + n.def.id);
     B.prepare(keys);
   }
   if (!v || v.radio || !B.mev.length) return;
