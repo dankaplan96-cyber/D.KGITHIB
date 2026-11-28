@@ -8,7 +8,7 @@
 // 3-letters-ab.mp3            the same exchange now: A clips by punctuation alone, B with the letters' steer (the game)
 // 4-cast-sampler.mp3          one question by twelve speakers, then Zoé concerned and relieved
 // 5-conversation-1min.mp3     chapter 1's well row, Vesk and Doran, over 60 s, over well.mp3
-// Prints numbers only (loudness, peaks, voices at once, how often the letters change a pick); none says how a voice
+// Prints numbers only (loudness, peaks, sample jumps, how often the letters change a pick); none says how a voice
 // sounds. Rendered, not auditioned.
 import { writeFileSync, mkdirSync, rmSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -45,11 +45,11 @@ const ebu = (data) => {
   const I = r.match(/I:\s+(-?[\d.]+) LUFS/g)?.pop()?.match(/-?[\d.]+/)[0], P = r.match(/Peak:\s+(-?[\d.]+) dBFS/g)?.pop()?.match(/-?[\d.]+/)[0];
   return { lufs: +I, truePeak: +P };
 };
-// the numbers of one render: loudness and peak of the voice alone and the mix, the most voices heard at once (never
-// more than one) and sample jumps over 0.25 in the voice alone (a click)
+// the numbers of one render: loudness and peak of the voice alone and the mix, and sample jumps over 0.25 in the voice
+// alone (a click). (Voices at once are checked in tests/voice-161.mjs, from the utterances themselves.)
 const stats = (r) => {
   let jumps = 0; for (let i = 1; i < r.voice.length; i++) if (Math.abs(r.voice[i] - r.voice[i - 1]) > 0.25) jumps++;
-  return { voice: ebu(r.voice), mix: ebu(r.mix), maxActive: Math.max(...r.log.map((x) => x[3])), jumps, clips: r.played.length, secs: +(r.voice.length / SR).toFixed(1) };
+  return { voice: ebu(r.voice), mix: ebu(r.mix), jumps, clips: r.played.length, secs: +(r.voice.length / SR).toFixed(1) };
 };
 const opts = { presFromStyle: true };
 const report = {};

@@ -47,7 +47,7 @@ const R = await page.evaluate(async () => {
   out.outdoor = await talk('n_gilbert', ['A ferry that runs on light! In my day we rowed, and even that was showing off.'], npc('gilbert'));
   // 2. the tense exchange (chapter 1's confrontation, the game's own lines, each speaker their own box)
   const T = [['n_zoe', 'Vesk! "Ship capacity: 30%"? What about everyone else?'], ['n_vesk', 'Ah. Zoé, isn\'t it? You weren\'t meant to read that. Still, perhaps it\'s better this way.'],
-    ['n_hero', 'You don\'t get to decide who lives. Stop the bore.'], ['n_vesk', 'Stopping now would be more dangerous than carrying on. Goodbye, Twinsen. I hope one day you understand.']];
+    ['n_hero', 'You don\'t get to decide who lives. Stop the bore.'], ['n_vesk', "Backing it out now would crack it faster than drilling on. I've run the numbers, Twinsen. You haven't. Goodbye."]];   // (c1_conf_vesk4 as DIALOGUE-EDIT left it, 15.11: its metadata is found by its text)
   out.tense = [];
   for (const [k, s] of T) out.tense.push(await talk(k, [s], null, { readMs: 1500, frames: 50 }));
   // 3. rapid skipping: a ten-line box, E every other frame
@@ -112,7 +112,7 @@ const okLine = (x, who) => x.lines === 1 && x.played.length >= 1 && x.played.eve
 check('a quiet conversation at home: Zoé, Twinsen and Arthur each heard from their own Expressive bank, mouths moving, nothing left after each box', okLine(R.home[0], 'zoe') && okLine(R.home[1], 'hero') && okLine(R.home[2], 'arthur'), R.home);
 check('dialogue outdoors (Citadel): Gilbert heard from his bank, his mouth moving, nothing left after', okLine(R.outdoor, 'gilbert'), { room: R.outdoorRoom, ...R.outdoor });
 const ti = R.tense.map((x) => x.played.map((p) => p.split(':')[2].split('.')[0]));
-check('a tense exchange: one voice at a time, each from its own bank; the metadata\'s intentions heard (Zoé urgent, Twinsen annoyed then urgent, Vesk annoyed at the end)', R.tense.every((x) => x.active === 1 && x.live === 0) && ti[0].includes('excl') && ti[2].join() === 'no,excl' && ti[3][0] === 'no', { intents: ti, tense: R.tense.map((x) => ({ active: x.active, live: x.live })) });
+check('a tense exchange: one voice at a time, each from its own bank; the metadata\'s intentions heard (Zoé urgent, Twinsen annoyed then urgent, Vesk annoyed at "You haven\'t.")', R.tense.every((x) => x.active === 1 && x.live === 0) && ti[0].includes('excl') && ti[2].join() === 'no,excl' && ti[3].includes('no') && ti[3][0] !== 'no', { intents: ti, tense: R.tense.map((x) => ({ active: x.active, live: x.live })) });
 check('rapid skipping: E every other frame through ten lines never stacks voices nor clips; the box closes into silence', R.rapid.active <= 1 && R.rapid.peak < 0.9 && R.rapid.liveAfter === 0 && R.rapid.after < 0.001, R.rapid);
 check('the same NPC again and again: the same line five times is the same performance every time (P161: one line, one performance)', R.repeat.every((x) => x && x === R.repeat[0]), R.repeat);
 check('pause in a cinematic: the line is heard, then silent under the pause (nothing alive); after resuming, the next subtitle speaks', R.pause.during > 0.01 && R.pause.under < 0.001 && R.pause.liveUnder === 0 && R.pause.pausedState === 'pause' && R.pause.after > 0.01 && R.pause.linesAfter >= 1, R.pause);

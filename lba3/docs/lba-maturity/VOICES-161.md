@@ -43,7 +43,8 @@ of the bank, the speaker, the line's English text, its plan and metadata, and th
 clips and the previous speaker no longer count. Within a line, no clip repeats while the bank has another. Twinsen's
 "hm" now comes from the line itself: it opens hesitantly ("Well", "Hm", "Er", "Maybe", "I think", "I don't know"...),
 or its metadata asks for one. A film line that had to wait for its bank gets the same performance as with the bank at
-hand. It is fitted to the whole subtitle and released when the subtitle ends.
+hand. It is fitted to the whole subtitle and released when the subtitle ends. (Source only: no suite voices a film line
+whose bank came late.)
 
 **English-like phrasing.** Clauses follow the punctuation, as before (`voiceplan.js clauses`): each clause's
 intention, its pause (comma 0.13 s, `;:—` 0.2 s, stop 0.3 s, ellipsis 0.42 s), the sentence's ending, and the clause's
@@ -77,7 +78,6 @@ in `captures/voices-161/measurements.json`.
 | | before (64e60b33) | now |
 |---|---|---|
 | The opening's Twinsen-Zoé exchange said twice: are both sayings the same clip sequence? | no (Twinsen's two answers took other variants the second time) | yes |
-| Voices at once (any frame, every render) | 1 | 1 |
 | Sample jumps > 0.25 in the voice (clicks), every render | 0 | 0 |
 | Voice loudness, the exchange | -17.5 LUFS, true peak -2.0 dBFS | -16.7 LUFS, -2.3 dBFS |
 | The guard's two lines | synthesised when the bank was late (no clips): -17.9 LUFS | 8 clips from his bank: -17.4 LUFS, -1.6 dBFS |
@@ -96,7 +96,7 @@ establishes that the result sounds more like English to a listener.
 | Path | Before | Now |
 |---|---|---|
 | Bank not decoded within 0.3 s (cold bank, late network) | synthesised | waits up to 2.5 s, then plays once from the bank; still not in: silent with its text |
-| A people without banks (elves, tri, bees, moles, Spheros, Oren, the big creature) | always synthesised | nearest people's family bank (`FAMILY_OF`), moved toward their own pitch (at most 1.5 semitones) |
+| A people without banks (elves, tri, bees, moles, Spheros, Oren, the big creature) | always synthesised | nearest people's family bank (`FAMILY_OF`), moved toward their own pitch (at most 1 semitone in Expressive, 1.5 in Classic) |
 | Machines (`n_drones`, robot race) | synthesised | silent (no bank) |
 | A bank file missing or failing (404, a dropped network) | synthesised | silent; asked for again after 20 s |
 | Manifest missing (a package without banks) | synthesised | silent |
@@ -112,8 +112,13 @@ establishes that the result sounds more like English to a listener.
   metadata asks for it. The opening exchange is the case: before, both of his answers to Zoé began with "hm"
   (`1-twinsen-zoe-ab.mp3`).
 - Elves and gnomes, triangle-heads, Mosquibees, moles, Spheros, Oren and the big creature now speak recorded phrases
-  from another people's family (Rabbibunny, Esmer, Grobo or Quetch) instead of their own synthesised timbre. Oren
-  speaks from a Quetch man's bank, so he is no longer set apart from Sendell by timbre; pitch and pace still differ.
+  from another people's family (Rabbibunny, Esmer, Grobo or Quetch) instead of their own synthesised timbre. Sendell
+  keeps his own bank. These speakers now share a recorded speaker with someone else (voice-161 2a; pitch moved by at
+  most a semitone, pace and pauses their own):
+  - Oren (`quetch-m-1`) with Quetch residents such as Farmer Harro (`n_farmer1`)
+  - a Mosquibee (`n_zbee1`) with a Sphero (`n_sphero1`) (`bunny-f-1`)
+  - the big creature (`n_dinofly`) with the pier's Grobo guard (`n_guard`) (`grobo-m-1`)
+  - a triangle-head (`n_ztri1`) with Aven (`n_aven`) (`esmer-m-3`)
   Drones are silent.
 - A line whose bank arrives more than 2.5 s late is silent instead of robotic.
 - The guard's first line is his own recorded voice, the same voice as his second.
@@ -126,8 +131,9 @@ establishes that the result sounds more like English to a listener.
 `captures/voices-161/`, each A/B file being A, a beep, then B:
 - `1-twinsen-zoe-ab.mp3`: the opening's Twinsen-Zoé exchange, said twice, over `well.mp3`. A is the Expressive voice
   before P161 and B is now. In B both sayings are identical. In A they differ.
-- `2-guard-robotic-ab.mp3`: the depot guard's warning and his line at the gate. A is the robotic synthesis heard when
-  his bank was late. B is now, from his bank.
+- `2-guard-robotic-ab.mp3`: the depot guard's warning and his line at the gate. A is the old synthesis, rendered with
+  no banks, so both of A's lines are robotic. In play only the first was (his bank had come in by the second). B is
+  now: both lines from his bank.
 - `3-letters-ab.mp3`: the same exchange now. A chooses clips by punctuation alone. B adds the letters, as the game does.
 - `4-cast-sampler.mp3`: "Where did all the water go?" spoken by Twinsen, Zoé, Arthur, Baldino, Vesk, Sendell, Oren,
   Gilbert, Mira, Doran, the desert trader and Tilde, then Zoé concerned and Zoé relieved.
@@ -142,17 +148,21 @@ lba3/tools/voice-render`, then `tar -xf`.
 
 | Suite | Result |
 |---|---|
-| `voice-161` (SERVE=1) | **PASS 14/14**: 0 the sweep (284 speakers; only `n_drones` has no bank; no synthesis left); 1 the guard's two entry lines (`dw_warn_valve`, `dw_warn_out`), each heard once, from his bank, as issued; 1b a cold bank answered 0.9 s late, waited for and voiced once; 1c a bank answered 4.6 s late, silent, nothing begun late, the next line voiced; 2a-2d 27 lines from every kind of speaker (Vesk, Gilbert, families, the former synthesised peoples), each voiced once from its bank, and the same line twice (and after other lines) the same phrase sequence; 3a-3c instant reveal, next line, rapid skipping; 4 a 404 bank silent; 5 Classic deterministic; 6 muted |
+| `voice-161` (SERVE=1) | **PASS 15/15**: 0 the sweep (284 speakers; only `n_drones` has no bank; no synthesis left); 1 the guard's two entry lines (`dw_warn_valve`, `dw_warn_out`), each heard once, from his bank, as issued; 1b a cold bank answered 0.9 s late, waited for and voiced once; 1c a bank answered 4.6 s late, silent, nothing begun late, the next line voiced; 2a-2d 27 lines from every kind of speaker (Vesk, Gilbert, families, the former synthesised peoples), each voiced once from its bank, and the same line twice (and after other lines) the same phrase sequence and the same clips actually scheduled; 2e every one of the 282 speakers with a bank: the same line planned twice, other lines between, the same fingerprint; 3a-3c instant reveal, next line, rapid skipping; 4 a 404 bank silent; 5 Classic deterministic; 6 muted |
 | `opening-tutorial` (SERVE=1) | **PASS** (48 checks) |
 | `chapter2` (SERVE=1) | **PASS** (21 checks) |
 | `dialogue-check` | **PASS** (6,637 keys; Hebrew 6,642/6,642). No player text changed |
 | `walkers` (SERVE=1) | **PASS** (37 checks) |
+| `voice-2` (SERVE=1; covers the film path: pause and resume in a cinematic) | **PASS 9/9**, after its tense exchange was given Vesk's line as DIALOGUE-EDIT rewrote it on 15.11. The old text had no metadata, so the "annoyed" check failed whatever the voice did |
 
-`voice-161` was run before this run's final code change as well (its fixes); the line above is the one run after it.
+"One voice at a time" in `voice-161` counts utterances that are still sounding and not released, taken from the
+utterances themselves (`_play`), not from `Babble.active`, which can only read 0 or 1.
+
+`voice-161` also ran during its own fixes. The line above is the run after the last code change.
 
 Retired with the synthesis: `tests/voices.mjs` and `tests/voice-phrase.mjs` (KNOWN-FAILING.md, "Retired by
 VOICES-161"). `voice-2` section 4 now requires the same line five times to be the same performance (it used to require
-the opposite), and `voicelab-smoke` lists two styles. Neither of those two suites, nor `menus`, was run here.
+the opposite). `voicelab-smoke` lists two styles. Neither `voicelab-smoke` nor `menus` was run here.
 
 ## 8. Not verified
 

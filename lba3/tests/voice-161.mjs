@@ -53,7 +53,7 @@ const S0 = await page.evaluate(async (keys) => {
   for (const k of [...new Set(keys)].sort()) { const v = V.voiceFor(k); if (!v) { silent.push(k); continue; } if (!V.exprBankOf(v)) none.push(`${k} (${v.race})`); }
   const P = Object.getPrototypeOf(B);
   const synth = ['_synth', '_build', '_words', '_wordsLine', '_job'].filter((m) => typeof P[m] === 'function');
-  return { n: new Set(keys).size, none, silent, synth, mode: game.settings.voiceMode };
+  return { n: new Set(keys).size, keys: [...new Set(keys)], none, silent, synth, mode: game.settings.voiceMode };
 }, [...keys]);
 check('0. every speaker the game names speaks from an Expressive bank (machines and signs aside, listed); the synthesis is gone from the game', S0.mode === 'expressive' && S0.none.every((k) => /^n_drones /.test(k)) && !S0.synth.length && !gone.length, { speakers: S0.n, noBank: S0.none, noVoice: S0.silent, synthMethods: S0.synth, filesLeft: gone });
 
@@ -61,20 +61,30 @@ check('0. every speaker the game names speaks from an Expressive bank (machines 
 await page.evaluate(() => {
   const G = game, A = G.audio, B = A.babble, P = Object.getPrototypeOf(B);
   window.V161 = { plays: 0, maxActive: 0 };
-  const p0 = P._play; P._play = function (...a) { V161.plays++; return p0.apply(this, a); };
+  // (every utterance scheduled, and the clips it scheduled: V161.audible() counts the utterances still sounding and not
+  //  released, from the utterances themselves, not from Babble.active)
+  V161.utts = []; V161.sched = [];
+  const p0 = P._play; P._play = function (...a) {
+    V161.plays++;
+    const r = p0.apply(this, a);
+    V161.utts.push(this.utt); if (V161.utts.length > 32) V161.utts.shift();
+    V161.sched.push(this.played.slice(-a[0].picks.length));
+    return r;
+  };
+  V161.audible = () => V161.utts.filter((u) => u && !u.released && u.end > A.ctx.currentTime).length;
   const an = A.ctx.createAnalyser(); an.fftSize = 1024; A.voiceBus.connect(an);
   const buf = new Float32Array(an.fftSize);
   V161.level = () => { an.getFloatTimeDomainData(buf); let p = 0; for (const x of buf) p = Math.max(p, Math.abs(x)); return p; };
   V161.wait = (ms) => new Promise((r) => setTimeout(r, ms));
   // say one line, step until its voice has started (or ~3 s), let it play, close; what it did
   V161.say = async (key, text, { reveal = false, frames = 50 } = {}) => {
-    const h0 = B.heardN, pl0 = V161.plays;
+    const h0 = B.heardN, pl0 = V161.plays, s0 = V161.sched.length;
     let peak = 0, active = 0, mouth = 0, since = -1;
     G.say(key, [text], null, null);
     for (let i = 0; i < 110; i++) {
       G.step(1 / 30); await V161.wait(30);
       if (reveal && i === 2) { G.input.taps.add('KeyE'); G.step(0.02); }   // (revealed at once: the line's voice must not start again)
-      peak = Math.max(peak, V161.level()); active = Math.max(active, B.active); mouth = Math.max(mouth, B.mouth().o);
+      peak = Math.max(peak, V161.level()); active = Math.max(active, V161.audible()); mouth = Math.max(mouth, B.mouth().o);
       if (B.heardN > h0 && since < 0) since = i;
       if (since >= 0 && i > frames && i - since > 25) break;   // (heard for a moment after its voice began)
     }
@@ -83,7 +93,7 @@ await page.evaluate(() => {
     await V161.wait(260); G.step(0.05);
     // (played: the clips of the line, from its fingerprint 'set:bank@rate|clip+gap,...')
     const sig = heard[0]?.sig || null, played = sig ? sig.split('|')[1].split(',').filter(Boolean).map((c) => sig.split('@')[0] + ':' + c.split('+')[0]) : [];
-    return { key, how: heard.map((x) => x.how + (x.why ? ':' + x.why : '')), sig, plays: V161.plays - pl0, played, peak: +peak.toFixed(3), active, mouth: +mouth.toFixed(2), liveAfter: B.live, state: G.state };
+    return { key, how: heard.map((x) => x.how + (x.why ? ':' + x.why : '')), sig, plays: V161.plays - pl0, played, scheduled: V161.sched.slice(s0).flat(), peak: +peak.toFixed(3), active, mouth: +mouth.toFixed(2), liveAfter: B.live, state: G.state };
   };
   V161.settle = async () => { for (let i = 0; i < 40 && G.state !== 'play'; i++) { G.input.taps.add('KeyE'); G.step(0.05); await V161.wait(10); } };
 });
@@ -102,7 +112,7 @@ const S1 = await page.evaluate(async () => {
   G.hero.pos.set(D.valve.x, G.hero.pos.y, D.valve.z + 0.5);
   W.spotted(guard);
   for (let line = 0; line < 4 && G.state === 'dialog'; line++) {
-    for (let k = 0; k < 75; k++) { G.step(1 / 30); await V161.wait(33); peak = Math.max(peak, V161.level()); active = Math.max(active, B.active); }
+    for (let k = 0; k < 75; k++) { G.step(1 / 30); await V161.wait(33); peak = Math.max(peak, V161.level()); active = Math.max(active, V161.audible()); }
     G.input.taps.add('KeyE'); G.step(0.02); G.input.taps.add('KeyE'); G.step(0.02);
   }
   for (let k = 0; k < 30; k++) { G.step(1 / 30); await V161.wait(20); }
@@ -164,10 +174,10 @@ const S2 = await page.evaluate(async (LINES) => {
   }
   return out;
 }, LINES);
-const bad2 = S2.filter((r) => !(r.a.how.join() === 'expr' && r.b.how.join() === 'expr' && r.a.plays === 1 && r.b.plays === 1 && r.a.active <= 1 && r.b.active <= 1 && r.a.peak > 0.005 && r.a.played.length >= 1 && r.a.played.every((p) => p.startsWith(`x:${r.bank}:`)) && r.a.liveAfter === 0 && r.b.liveAfter === 0));
+const bad2 = S2.filter((r) => !(r.a.how.join() === 'expr' && r.b.how.join() === 'expr' && r.a.plays === 1 && r.b.plays === 1 && r.a.active <= 1 && r.b.active <= 1 && r.a.peak > 0.005 && r.a.played.length >= 1 && r.a.played.every((p) => p.startsWith(`x:${r.bank}:`)) && r.a.scheduled.join() === r.a.played.join() && r.b.scheduled.join() === r.b.played.join() && r.a.liveAfter === 0 && r.b.liveAfter === 0));
 check(`2a. ${S2.length} lines from every kind of speaker: each voiced from its own Expressive bank (never synthesised, never silent), started once, one voice at a time, heard, nothing left after`, !bad2.length, bad2.length ? bad2 : S2.map((r) => `${r.k}: ${r.bank} ${r.a.played.length} clip(s), peak ${r.a.peak}`));
-const diff2 = S2.filter((r) => !r.same);
-check('2b. the same line said twice gives the same phrase sequence (bank, clips, gaps, rate), for every speaker (P161)', !diff2.length, diff2.length ? diff2.map((r) => ({ k: r.k, a: r.a.sig, b: r.b.sig })) : S2.map((r) => `${r.k}: ${r.a.sig.slice(0, 70)}`));
+const diff2 = S2.filter((r) => !r.same || r.a.scheduled.join() !== r.b.scheduled.join());
+check('2b. the same line said twice gives the same phrase sequence (bank, clips, gaps, rate; and the clips actually scheduled), for every speaker (P161)', !diff2.length, diff2.length ? diff2.map((r) => ({ k: r.k, a: r.a.sig, b: r.b.sig })) : S2.map((r) => `${r.k}: ${r.a.sig.slice(0, 70)}`));
 const vg = S2.filter((r) => /n_(vesk|gilbert)/.test(r.k));
 check('2c. Vesk and Gilbert (P153): every line from their own Expressive banks', vg.length === 4 && vg.every((r) => r.a.played.length && r.a.played.every((p) => /^x:(vesk|gilbert):/.test(p))), vg.map((r) => ({ k: r.k, played: r.a.played })));
 
@@ -184,6 +194,24 @@ const S2d = await page.evaluate(async () => {
 });
 check('2d. the same line after other lines (a question from Zoé before Twinsen; Gilbert\'s own other lines between) is the same performance', S2d.hero[0] && S2d.hero[0] === S2d.hero[1] && S2d.gilbert[0] && S2d.gilbert[0] === S2d.gilbert[1], S2d);
 
+// ---- 2e. every speaker the game names (the sweep's keys), without playing: the line planned twice, other lines planned
+// between, gives the same fingerprint, from an Expressive bank (voiceLine: the choice _speak makes)
+const S2e = await page.evaluate(async (keys) => {
+  const V = await import('/src/engine/voice.js');
+  const L = 'Where did all the water go? I looked everywhere, but the well is dry.', others = ['No.', 'Hey! Hands off the project\'s valve!', 'Well... maybe tomorrow.'];
+  const bad = [], none = []; let n = 0;
+  for (const k of keys) {
+    const v = V.voiceFor(k); if (!v) continue;
+    const a = V.voiceLine(v, L).clips?.sig;
+    for (const o of others) V.voiceLine(v, o);
+    const b = V.voiceLine(v, L).clips?.sig;
+    if (!a) { none.push(k); continue; }
+    n++; if (a !== b) bad.push({ k, a, b });
+  }
+  return { n, bad, none };
+}, [...new Set([...S0.keys])]);
+check(`2e. every speaker the game names (${S2e.n}): the same line planned twice, others between, the same performance; only machines without a bank`, S2e.n > 250 && !S2e.bad.length && S2e.none.every((k) => k === 'n_drones'), S2e.bad.length ? S2e : { n: S2e.n, none: S2e.none });
+
 // ---- 3. reveal at once, the next line, rapid skipping, close
 const S3 = await page.evaluate(async () => {
   const G = game, B = G.audio.babble;
@@ -191,9 +219,9 @@ const S3 = await page.evaluate(async () => {
   // a box of two lines: the second releases the first (one voice), each line started once
   const pl0 = V161.plays, h0 = B.heardN; let active = 0;
   G.say('n_hero', ['The shell? What shell?', 'I fixed that yesterday.'], null, null);
-  for (let i = 0; i < 25; i++) { G.step(1 / 30); await V161.wait(30); active = Math.max(active, B.active); }
+  for (let i = 0; i < 25; i++) { G.step(1 / 30); await V161.wait(30); active = Math.max(active, V161.audible()); }
   G.input.taps.add('KeyE'); G.step(0.02); G.input.taps.add('KeyE'); G.step(0.02);   // (reveal, then the next line)
-  for (let i = 0; i < 40; i++) { G.step(1 / 30); await V161.wait(30); active = Math.max(active, B.active); }
+  for (let i = 0; i < 40; i++) { G.step(1 / 30); await V161.wait(30); active = Math.max(active, V161.audible()); }
   G.input.taps.add('KeyE'); G.step(0.02); G.input.taps.add('KeyE'); G.step(0.02);
   await V161.wait(300); G.step(0.05);
   const two = { plays: V161.plays - pl0, heard: B.heard.filter((x) => x.i >= h0).map((x) => x.how), active, live: B.live };
@@ -201,7 +229,7 @@ const S3 = await page.evaluate(async () => {
   const lines = Array.from({ length: 10 }, (_, i) => ['Delivery forms.', 'And a very old sandwich.', "Bore blueprints. I can't read them, but Twinsen will.", 'Here: "Evacuation plan."', "That's all?"][i % 5]);
   let ra = 0, rpeak = 0, maxLive = 0; const pr0 = V161.plays;
   G.say('n_zoe', lines, null, null);
-  for (let i = 0; i < 70 && G.state === 'dialog'; i++) { G.step(1 / 30); if (i % 2) { G.input.taps.add('KeyE'); G.step(0.01); } await V161.wait(20); ra = Math.max(ra, B.active); rpeak = Math.max(rpeak, V161.level()); maxLive = Math.max(maxLive, B.live); }
+  for (let i = 0; i < 70 && G.state === 'dialog'; i++) { G.step(1 / 30); if (i % 2) { G.input.taps.add('KeyE'); G.step(0.01); } await V161.wait(20); ra = Math.max(ra, V161.audible()); rpeak = Math.max(rpeak, V161.level()); maxLive = Math.max(maxLive, B.live); }
   await V161.wait(350);
   return { rv, two, rapid: { active: ra, peak: +rpeak.toFixed(3), maxLive, plays: V161.plays - pr0, state: G.state, liveAfter: B.live, after: V161.level() } };
 });

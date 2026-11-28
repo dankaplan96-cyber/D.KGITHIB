@@ -9,7 +9,6 @@
     "lufs": -17.6,
     "truePeak": -1.9
    },
-   "maxActive": 1,
    "jumps": 0,
    "clips": 20,
    "secs": 33.1,
@@ -48,7 +47,6 @@
     "lufs": -16.8,
     "truePeak": -2
    },
-   "maxActive": 1,
    "jumps": 0,
    "clips": 16,
    "secs": 33.1,
@@ -85,7 +83,6 @@
     "lufs": -17.9,
     "truePeak": -3.3
    },
-   "maxActive": 1,
    "jumps": 0,
    "clips": 0,
    "secs": 11.7
@@ -99,7 +96,6 @@
     "lufs": -17.5,
     "truePeak": -1.8
    },
-   "maxActive": 1,
    "jumps": 0,
    "clips": 8,
    "secs": 11.7
@@ -115,7 +111,6 @@
     "lufs": -16.8,
     "truePeak": -2.4
    },
-   "maxActive": 1,
    "jumps": 0,
    "clips": 8,
    "secs": 15.8,
@@ -139,7 +134,6 @@
     "lufs": -16.9,
     "truePeak": -2
    },
-   "maxActive": 1,
    "jumps": 0,
    "clips": 8,
    "secs": 15.8,
@@ -164,7 +158,6 @@
    "lufs": -16.5,
    "truePeak": -2
   },
-  "maxActive": 1,
   "jumps": 0,
   "clips": 19,
   "secs": 46.3,
@@ -194,7 +187,6 @@
    "lufs": -17.2,
    "truePeak": -1.5
   },
-  "maxActive": 1,
   "jumps": 0,
   "clips": 78,
   "secs": 143.6,
