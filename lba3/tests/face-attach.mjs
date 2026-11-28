@@ -1,0 +1,84 @@
+// FACE-ATTACH (P151, the user 27.11: "a character's face sank into his head for a moment"; then a grey long-nosed resident by
+// the harbour rail — Vesk: grey-violet, a long nose, the violet monocle, the sharp chin — seen from the side, "the face (eye,
+// nose, mouth, beard) sits as a separate plate in front of a split head"). Every character the game builds (every look in
+// characters.js LOOKS: the cast's polygon models, the on-demand ones — Tessa and the dockers —, the sculpted fall-backs),
+// its head posed in every expression (rig.js FACES), the talking mouth wide, pursed and spread (alone and under a smile,
+// a frown, annoyance), the gaze to each side and up and down, and the talk and listen animations: its rigid face parts (the
+// eyes, the talking mouth) against the skin of the head as drawn (tests/lib/faceattach.js), each read along the way it
+// faces, against the skin it sits on (a crossing up to 1.5 cm in front of it: a trunk or a visor further out is by design).
+//   F1  no face part sinks into the head as it moves: in any pose at most SINK_MORE more of it behind the skin than at rest
+//   F2  no face part lifts off the face as it moves: in any pose its nearest point at most LIFT_MORE further off than at rest
+//   F3  every talking mouth sits on the face at rest: its nearest point within SEAT_MAX of the skin (Vesk's stood 9 mm off
+//       his chin, P151's photo)
+// Pictures: captures/fixes28/faces-*.png (Vesk from the side and three-quarter, as the user saw him; SHOTS=0 none).
+// Env: SERVE=1; ONLY=a,b (looks). Automated runtime only (SwiftShader, headless Chromium).
+import { chromium } from '/opt/node-tools/node_modules/playwright/index.mjs';
+import { serveLocal } from './lib/serve.mjs';
+import { watch, checker, URL0 } from './lib/boot.mjs';
+import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
+const { check, done } = checker({ info: 'always' });
+const SINK_MORE = 0.25, LIFT_MORE = 0.002, SEAT_MAX = 0.004;
+// left open, by name (each a model's own shape, for the character artist — FIXES-28-11.md P151): listed as KNOWN, not counted
+const OPEN = {
+  twinsen: 'the user\'s approved face (SEAT_KEEP): his mouth is not moved',
+  zmole1: 'a mole\'s mouth spread (e, wide) reaches past its snout: its corners hang in the air', zmole1_b: 'as zmole1', zmole2: 'as zmole1', zmole2_b: 'as zmole1',
+  zbee1: 'a bee\'s mouth spread past its face', zbee1_b: 'as zbee1', zbee2: 'as zbee1', zbee2_b: 'as zbee1',
+  doran: 'a Grobo\'s mouth under its trunk: the trunk covers the face there (no face read under it to seat it on)', guard: 'as doran', vguardG: 'as doran', pim: 'as doran', bram: 'as doran', councilC: 'as doran', yorna: 'as doran', hesk: 'as doran',
+  bersimon: 'a wizard\'s mouth in his beard: spread, its corners go into the beard', magus: 'as bersimon', keraooc: 'as bersimon (his long beard over the mouth when he nods)',
+  nara_c: 'an Esmer\'s mouth on a collar\'s skin (head 0.57 / torso 0.43): spread and frowning, half of it in the skin', oku: 'as nara_c', oku_b: 'as nara_c', clerk_b: 'as nara_c', keeper_b: 'as nara_c',
+  worker: 'an eye 0.3 mm off the face at rest lifts 2.4 mm as the lids narrow (pleased)', sphero2: 'a Sphero\'s mouth on its round body: 2.4 mm off as it purses', twinsenSculpt: 'the sculpted fall-back (not used: Twinsen is his model)',
+};
+const OUT = fileURLToPath(new URL('../captures/fixes28/', import.meta.url));
+const SHOTS = process.env.SHOTS !== '0';
+if (SHOTS) fs.mkdirSync(OUT, { recursive: true });
+const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const context = await browser.newContext({ viewport: { width: 900, height: 700 } });
+if (process.env.SERVE) await serveLocal(context);
+const page = await context.newPage();
+watch(page);
+const ev = (f, a) => page.evaluate(f, a);
+await page.goto(URL0 + 'lookdev.html?c=vesk&views=1.57&focus=head&fd=0.8&fy=0.17&cpitch=0.05&labels=0&t=0.5&props=0&grid=0');
+await page.waitForFunction(() => window.lookdev, null, { timeout: 180000 });
+await page.addScriptTag({ path: fileURLToPath(new URL('./lib/faceattach.js', import.meta.url)) });
+if (SHOTS) { await ev(() => lookdev.render()); await page.screenshot({ path: OUT + 'faces-vesk-side.png' }); }
+const res = await ev(async (only) => {
+  const THREE = await import('three'), CH = await import('./src/game/characters.js'), RG = await import('./src/engine/rig.js');
+  await CH.preloadCharacters(); await CH.loadPolys();
+  const names = only || Object.keys(CH.LOOKS), out = {};
+  for (const n of names) {
+    let rig;
+    try { rig = CH.createCharacter(n); } catch (e) { out[n] = { error: e.message }; continue; }
+    const r = FA.poses(rig, THREE, RG.FACES);
+    // (each part's worst against its own rest: the most more of it sunk, the most further off)
+    const rest = r.poses.rest, w = {};
+    for (const [pose, R] of Object.entries(r.poses)) for (const [p, m] of Object.entries(R)) {
+      const r0 = rest[p] || { hidden: 0, gap: 0 }, W = (w[p] ||= { rest: r0, sink: 0, sinkAt: null, sunk: 0, lift: 0, liftAt: null });
+      if (m.hidden - r0.hidden > W.sink) { W.sink = +(m.hidden - r0.hidden).toFixed(3); W.sinkAt = pose; W.sunk = m.sunk; }
+      if (m.gap != null && r0.gap != null && m.gap - r0.gap > W.lift) { W.lift = +(m.gap - r0.gap).toFixed(4); W.liftAt = pose; }
+    }
+    out[n] = { worst: w, kind: rig.mouth ? 'poly' : 'sculpt' };
+  }
+  return out;
+}, process.env.ONLY ? process.env.ONLY.split(',') : null);
+const rows = Object.entries(res).filter(([, r]) => !r.error);
+const fails1 = [], fails2 = [], fails3 = [], known = [];
+for (const [n, r] of rows) for (const [p, w] of Object.entries(r.worst)) {
+  const put = (L, txt) => (OPEN[n] ? known : L).push(txt + (OPEN[n] ? ' — KNOWN: ' + OPEN[n] : ''));
+  if (w.sink > SINK_MORE) put(fails1, `${n} ${p}: ${Math.round(w.sink * 100)} % more of it in the skin (${(w.sunk * 1000).toFixed(1)} mm deep) at ${w.sinkAt}; at rest ${Math.round((w.rest.hidden || 0) * 100)} %`);
+  if (w.lift > LIFT_MORE) put(fails2, `${n} ${p}: ${(w.lift * 1000).toFixed(1)} mm further off the face at ${w.liftAt} than at rest (${((w.rest.gap || 0) * 1000).toFixed(1)} mm)`);
+  if (p === 'mouth' && w.rest.gap != null && w.rest.gap > SEAT_MAX) put(fails3, `${n} mouth: ${(w.rest.gap * 1000).toFixed(1)} mm off the face at rest`);
+}
+for (const k of known) console.log('KNOWN', k);
+console.log(`${rows.length} looks measured (${rows.filter(([, r]) => r.kind === 'poly').length} with a talking mouth); errors: ${Object.entries(res).filter(([, r]) => r.error).map(([n, r]) => n + ': ' + r.error).join('; ') || 'none'}`);
+if (process.env.TABLE) for (const [n, r] of rows) console.log(n.padEnd(16), Object.entries(r.worst).map(([p, w]) => `${p} rest ${Math.round((w.rest.hidden || 0) * 100)}%/${((w.rest.gap || 0) * 1000).toFixed(1)}mm sink+${Math.round(w.sink * 100)}%@${w.sinkAt} lift+${(w.lift * 1000).toFixed(1)}mm@${w.liftAt}`).join(' | '));
+check(`F1 no face part sinks into the head as it moves (≤ ${SINK_MORE * 100} % more of it in the skin than at rest), every look, every pose`, !fails1.length, fails1.slice(0, 50));
+check(`F2 no face part lifts off the face as it moves (≤ ${LIFT_MORE * 1000} mm further than at rest), every look, every pose`, !fails2.length, fails2.slice(0, 50));
+check(`F3 every talking mouth sits on the face at rest (≤ ${SEAT_MAX * 1000} mm off it)`, !fails3.length, fails3.slice(0, 50));
+if (SHOTS) {
+  await page.goto(URL0 + 'lookdev.html?c=vesk&views=0.9&focus=head&fd=0.8&fy=0.17&cpitch=0.05&labels=0&t=0.5&props=0&grid=0');
+  await page.waitForFunction(() => window.lookdev, null, { timeout: 180000 });
+  await ev(() => lookdev.render()); await page.screenshot({ path: OUT + 'faces-vesk-34.png' });
+}
+done();
+await browser.close();
