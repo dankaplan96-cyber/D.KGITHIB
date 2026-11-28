@@ -172,7 +172,7 @@ Object.assign(STR.en, {
   dw_warn_task: 'Nobody told me. No pass, no yard. Out.',
   dw_warn_out: "The path is for everyone. Past the yellow line is ours. Next time I won't ask.",
   dw_again: 'I warned you!',
-  dw_radio_1: "Depot, station. Your bypass just opened. Chief says that's Twinsen: let it run.",
+  dw_radio_1: "Depot, station. Your valve just opened. Chief says that's Twinsen: let it run.",
   dw_radio_2: 'And all of you up to the station gate. Half the town will be up here asking about their water.',
   dw_go: 'Now he tells us. Come on, boy.',
   dw_go_fight: 'You heard him. Your lucky day.',

@@ -4,7 +4,8 @@ Worker: DIALOGUE-181. Branch `dialogue181`, from `ccr-c1c2c4b9-dep6ed` at `838aa
 
 **Status: done.** Part 1, the rename, is in `4e89ae57` and `3d39194d`; the coordinator merged it on main and also renamed
 Vesk's new lines and "the joint council" (now **the Twin Council**, the user's pick). Part 2, the chapter 1–4 pass, is
-in `b62d1e1c`, after merging `ccr-c1c2c4b9-dep6ed` at `591260b3`.
+in `b62d1e1c` and a closing batch (the jargon leftovers, the promise moved onto Xil's main-path line), after merging
+`ccr-c1c2c4b9-dep6ed` at `591260b3`.
 
 ## Part 1: the rename (done)
 
@@ -74,6 +75,13 @@ After a merge, run `node tools/he-bundle.mjs` again.
 The triage found 995 keys; 162 of them hold a number. Residents' idle lines, notice boards and side content in these
 chapters got only the rename. Chapters 5–16 got only the rename.
 
+**How deep the read went:**
+- Read in full, line by line: chapter 1 (`opening.js`, `well.js`, the pr_* lines, thread.js prh_*), chapter 2 (`ch1.js`,
+  thread.js ct_*), and the dialogue lines of chapter 3 (`ch2.js`, thread.js zt_*) and chapter 4 (`ch4.js`).
+- Seen through the number/jargon filter only: `digtest.js` (the bore test) and the chapters' objectives, toasts and
+  journal lines.
+- Chapters 3 and 4 read naturally; one guess-the-meaning line was fixed (Hesk's "mast stay").
+
 **How the Project is introduced (chapter 1).** There is no new scene and no new line: four existing lines that the
 player meets anyway now carry it.
 
@@ -81,9 +89,9 @@ player meets anyway now carry it.
 |---|---|---|
 | The film, first minute | The harbour worker (unchanged): "Next quarter. Every home. Vesk promised." | Heat for every home; Vesk's name |
 | The film, at home | Arthur: "Lulu says the Sunbridge Project's drilling to the middle of the world." | The full name, at first meeting; it drills. 70 characters, the film comment's own budget for this 3.8 s slot |
-| The yard, about 5 min in | Zoé: "Go Athletic and jump the Project's heat pipe. …" | Its pipes bring heat to the houses |
-| The harbour, main path (Xil's rope) | Xil: "Drills and pipes for the Sunbridge Project, which joins my world to yours." | It joins Zeelich and Twinsun |
-| The same, after | Xil: "They say the Project will bring warmth and water to both our worlds. Vesk says so, anyway, and people listen to Vesk." | Its promise. The doubt stays open (the user's rule: not every question answered) |
+| The yard, at the pipe step | Zoé: "Go Athletic and jump the Project's heat pipe. …" | Its pipes bring heat to the houses |
+| The harbour, main path (the rope comes from Xil) | Xil: "The stamp! At last. Drills and pipes for the Sunbridge Project. Warmth and water, for my world and yours." | What it promises, and that it spans his world and ours |
+| The same, on a second talk (optional) | Xil (rename only): "They say the Project will save both our worlds. Vesk says so, anyway, and people listen to Vesk." | The doubt stays open (the user's rule: not every question answered) |
 
 Vesk's own speech in chapter 2 ("The Sunbridge Project brings you warmth, light and water") then lands on a name the
 player already knows. No quest-engine change is needed, so there is no dependency for the coordinator.
@@ -99,13 +107,13 @@ player already knows. No quest-engine change is needed, so there is no dependenc
 - "Ship capacity: 30%" and "three in ten", which are the plot;
 - the character numbers (Doran's "three days", Xil's "three times", "twelve years").
 
-**Before → after (English; 15 of the 31 changed lines)**
+**Before → after (English; 15 of the 36 changed lines)**
 
 | Key | Before | After |
 |---|---|---|
 | op_ar_2 | Lulu says they're drilling to the middle of the world. | Lulu says the Sunbridge Project's drilling to the middle of the world. |
-| pr_xil_3 | The stamp! At last. Drills, pipes and sensors, for Twinsun and Zeelich's Joint Project. | The stamp! At last. Drills and pipes for the Sunbridge Project, which joins my world to yours. |
-| pr_xil_after | They say this project will save both our worlds. Vesk says so, anyway, … | They say the Project will bring warmth and water to both our worlds. Vesk says so, anyway, … |
+| pr_xil_3 | The stamp! At last. Drills, pipes and sensors, for Twinsun and Zeelich's Joint Project. | The stamp! At last. Drills and pipes for the Sunbridge Project. Warmth and water, for my world and yours. |
+| know_project | … the bypass valves gave it back hot. Its sensors show a "shell" under the bore, … | … FunFrock's old valves gave it back hot. Vesk's instruments grumble about a "shell" under the bore, … |
 | c1_vesk_3 | … FunFrock's old pipeline has three bypass valves: the orchard, our depot at the old camp, and the Whispering Cliffs. Open all three and your well fills. | … FunFrock's old pipeline has three valves, and all three are shut: the orchard, our depot at the old camp, and the Whispering Cliffs. Open them and your well fills. |
 | c1_obj_valves | Open the three bypass valves | Open the three old valves |
 | c1_vesk_tour2 | … The sensors show some odd pressure on the "shell" under the bore, but that's calibration noise. … | … My instruments grumble about the "shell" under the bore, but instruments always grumble. … |
@@ -126,9 +134,12 @@ player already knows. No quest-engine change is needed, so there is no dependenc
 - Irsa still sends Twinsen to set the dial to the strip;
 - the doors still need every station at once.
 
-**The other 16 changed keys:**
-- the rest of "bypass": c1_map_1, c1_j_vesk, ct_worker_done, ct_vesk_strip;
-- the rest of "cock": ct_cock_wrong;
+**The other 21 changed keys:**
+- the rest of "bypass": c1_map_1, c1_j_vesk, ct_worker_done, ct_vesk_strip, dw_radio_1 (the depot's radio),
+  itd_pipemap;
+- the rest of "cock": ct_cock_wrong, ct_follow, zt_cart_2;
+- pr_xil_after: back to its Part 1 text (the promise moved to pr_xil_3);
+- c4_hesk_1: "mast stay" is now "mast rope";
 - the rest of "No. 14": ct_plate_again;
 - t2_ask_pipe ("heat pipe");
 - c1_j_station ("calibration noise" out);
@@ -139,24 +150,33 @@ player already knows. No quest-engine change is needed, so there is no dependenc
 - "carbon" is now "carbon copy" in dt_log, dt_log_again, dt_strip and it_tstrip (the Hebrew already said העתק).
 
 **Totals for Part 2:**
-- 31 English keys changed, 27 Hebrew keys (four needed no Hebrew change);
+- 36 English keys changed, 32 Hebrew keys (four needed no Hebrew change);
 - 4 numbers removed (No. 14 three times, No. 9 once);
-- jargon removed: "bypass" ×6, "cock" ×2, "feed/feeder" ×2, "calibration/sensors" ×3, "network code/channel" ×2.
+- jargon removed: "bypass" ×9, "cock" ×4, "feed/feeder" ×2, "calibration/sensors" ×4, "network code/channel" ×2,
+  "mast stay" ×1.
+
+**Jargon left in later chapters (rename only, by the brief):**
+- "cock" in laneline (ev_*), quietchannel (qc_*) and kit2 (Bram's stop-cock);
+- "bypass" in ballastra (bl_bypass_stuck) and cnline (the council's hand).
+
+None of them quotes a removed phrase back. In Hebrew, "מפתח עקיפה" is the override key's own name, not the bypass valves,
+and stays.
 
 `voicemeta.js`: every rewritten line keeps its sentence count and its accented words.
 
 ## Re-dub list, chapters 1–2 (words changed; case-only changes keep their recordings)
 
-Computed with dub170's own collection (`tools/voices/dub.mjs` `collect(['well','project'])` and its todo rule): 18
-keys. The tool's todo also lists `vk_xil`, a new line from vesk176, which is not this worker's.
+Computed with dub170's own collection and its todo rule (`tools/voices/dub.mjs` `collect(['well','project'])`, case
+ignored): **20 keys**. The tool's todo also lists `vk_xil`, a new line from vesk176, which is not this worker's.
 
-- **Joint → Sunbridge (2):** `c1_vesk_speech`, `c1_vesk_1`.
-- **Rewritten (16):**
-  - chapter 1: `op_ar_2`, `t2_ask_pipe`, `pr_xil_3`, `pr_xil_after`;
-  - chapter 2: `c1_map_1`, `c1_vesk_3`, `c1_vesk_tour2`, `c1_vesk_busy`, `c1_doran_ships`, `ct_worker_1`,
-    `ct_worker_done`, `ct_bypass_see`, `ct_cock_wrong`, `ct_plate`, `ct_plate_again`, `ct_vesk_strip`.
+- **Rename, words changed (3):** `c1_vesk_speech`, `c1_vesk_1` (Joint → Sunbridge), and `pr_xil_after` ("this project" →
+  "the Project").
+- **Rewritten (17):**
+  - chapter 1: `op_ar_2`, `t2_ask_pipe`, `pr_xil_3`;
+  - chapter 2: `c1_map_1`, `c1_vesk_3`, `c1_vesk_tour2`, `c1_vesk_busy`, `c1_doran_ships`, `dw_radio_1`, `ct_worker_1`,
+    `ct_worker_done`, `ct_follow`, `ct_bypass_see`, `ct_cock_wrong`, `ct_plate`, `ct_plate_again`, `ct_vesk_strip`.
 
-`op_ar_2` is a film line: its new recording must still fit the 3.8 s slot.
+`op_ar_2` is a film line: `dub.mjs list --v` gives it a 3.8 s slot in 5.6 s of room. Its new recording must still fit.
 
 ## Tests
 
@@ -168,11 +188,17 @@ Automated runtime: SwiftShader, on a loaded machine.
   - depth-1 (`/Blue for the Project/`);
   - one-more-place (`/Sunbridge Project/`);
   - wave6-mine (three regexes);
-  - zeelich-life.
+  - zeelich-life;
+  - saveslots (`/Chapter 2 · The Sunbridge Project/`, the composed chapter title).
+
+  A node check confirms that each updated regex matches its key's final text.
 
   I checked every regex literal in `tests/*.mjs` against the old and new text of all 804 changed lines. The other hits
   are generic patterns that those tests apply to other values (sentence splitters, `/read/`, `/save/`, place names).
-- `SERVE=1 node tests/chapter1.mjs` (story chapter 2): RESULT_PENDING
+- `SERVE=1 node tests/chapter1.mjs` (story chapter 2): **VERDICT: PASS**, 33 checks, exit 0. The play showed the new
+  objective "Open the three old valves". Run once, at commit `7cfb0858`. The closing batch came after it and is text
+  only: dw_radio_1, ct_follow, zt_cart_2, itd_pipemap, know_project, pr_xil_3, pr_xil_after, c4_hesk_1. That batch is
+  covered by `dialogue-check` and the regex scan, not by that run. The run overwrote no captures.
 - By the user's rule, no other browser suite was run. So `chapter2`, `opening-tutorial`, `prologue` and the four suites
   whose regexes were updated are unverified in a browser.
 

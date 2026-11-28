@@ -70,7 +70,7 @@ Object.assign(STR.en, {
   ct_feel_upper: "(The upper pipe. Cold, and full. It runs to the square, so the heat comes up in the well itself.)",
   ct_feel_lower: '(The lower pipe. Cold and empty. Something taps on it, far off. Zoé.)',
   ct_feel_copper: "(Copper, and new. Warm. It shivers under my hand: three beats, then nothing. This one isn't on the diagram.)",
-  ct_follow: '(It runs along the back wall, behind the brick pier, to the cocks there.)',
+  ct_follow: "(It runs along the back wall, behind the brick pier, to the valves there.)",
   ct_bypass_see: "(Behind the pier: a valve on each old pipe, SQUARE and HOUSES. The houses' valve is shut, and the new copper pipe joins on just below it. So the lane's water goes down the new pipe.)",
   ct_gauge_early: '(The gauge twitches with the copper pipe. Three beats, a rest.)',
   ct_yard_runs: '(The garden tap runs. Cold.)',
@@ -140,7 +140,7 @@ Object.assign(STR.en, {
   zt_kell_wait3: "On the deck, beside the cart. And mind your feet on the edge.",
   zt_ride_top: '(Up. The whole quarter is looking at this cart.)',
   zt_cart_1: '(Heavy. One shove, and the rails do the rest.)',
-  zt_cart_2: '(The cock open, and the cistern drinks it.)',
+  zt_cart_2: "(The tap open, and the cistern drinks it.)",
   zt_kell_done: 'Hear that? Taps. The whole of Mill Lane. Thank you, Twinsen. If you ever need this lift, it is yours.',
   zt_kell_after: 'She runs on the mill line now. If you ever need a lift, ask.',
   // (DIALOGUE-2: the aftermath on Mill Lane, after the core)
