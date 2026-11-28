@@ -21,9 +21,11 @@ import { ChapterBase } from './base.js';
 import { esmerShuttle } from '../shuttle.js';
 import { crossByShip } from '../travelfilm.js';
 import '../text/ch2.js';
+import '../text/stuck190.js';
 import { revealBeat, twoShot, solidAt } from './revealcam.js';
 import { LiftThread } from './zeelift.js';
 import { f58, DRONE_EARLY, ZGUARD_PAUSE } from '../fight58.js';
+import { outdoorWannie } from '../characters.js';   // (CHARS-175 P177: a Wannie in Zeelich's sun wears the dark hood)
 //
 // MILLS (REVIEW-TASKS-19-11 task 5): the brakes have a cost. The plaza fountain and the pumps up to the east terraces run
 // off the same mills (zeelich.js R.fountain: it runs while all three turn). The first brake stops it: a cut-away to the
@@ -91,7 +93,7 @@ export class Chapter2 extends ChapterBase {
       { id: 'nara', name: 'n_nara', char: 'nara', color: '#ffc0a0', x: at('esmer1').x, z: at('esmer1').z, angle: at('esmer1').a, ...pend('esmer1') },
       { id: 'oku', name: 'n_oku', char: 'oku', color: '#bfe8d8', x: at('esmer2').x, z: at('esmer2').z, angle: at('esmer2').a, ...pend('esmer2') },
       // street life: Mosquibees, moles and the triangle-headed townsfolk (they only chat: baseTalk's idle_<id> lines)
-      ...ZFOLK.map(([id, spot]) => ({ id, name: 'n_' + id, char: id, color: '#e8e0c0', x: at(spot).x, z: at(spot).z, angle: at(spot).a, ...pend(spot) })),
+      ...ZFOLK.map(([id, spot]) => ({ id, name: 'n_' + id, char: outdoorWannie(id), color: '#e8e0c0', x: at(spot).x, z: at(spot).z, angle: at(spot).a, ...pend(spot) })),
     ];
   }
 
@@ -229,7 +231,7 @@ export class Chapter2 extends ChapterBase {
     } else if (g.room?.id === 'lighttop' && f.c2_zoeStart && !f.c2_broadcast) {
       for (const s of g.room.searches || []) {
         const m = /^dial(\d)$/.exec(s.id);
-        if (m) consider(dist(s.x, s.z), s.r, { kind: 'c2dial', i: +m[1] - 1, label: 'p_dial' });
+        if (m) consider(dist(s.x, s.z), s.r + 0.2, { kind: 'c2dial', i: +m[1] - 1, label: 'p_dial' });   // (STUCK-190: the same reach as chapter 14's dials, network.js c10dial: P181f was played here, in chapter 3)
         if (s.id === 'mic') consider(dist(s.x, s.z), s.r, { kind: 'c2mic', label: 'p_mic' });
       }
     }
@@ -276,7 +278,11 @@ export class Chapter2 extends ChapterBase {
       case 'c2mic': {
         const d = this.dials || [1, 2, 0];
         if (d.every((v, i) => v === SOLUTION[i])) this.broadcast();
-        else { g.audio.play('deny'); this.chain([['zoe', 'c2_mic_wrong'], ['balradio', 'c2_radio_wrong']]); }
+        else {
+          // (STUCK-190: from the second wrong try, a plainer word: which dial is which word)
+          g.audio.play('deny'); this._micWrong = (this._micWrong || 0) + 1;
+          this.chain([['zoe', 'c2_mic_wrong'], ['balradio', 'c2_radio_wrong']], () => { if (this._micWrong >= 2) g.hud.toast('p190_c2_mic2'); });
+        }
         return true;
       }
     }

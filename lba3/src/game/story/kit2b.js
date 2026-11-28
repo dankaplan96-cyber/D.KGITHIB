@@ -34,6 +34,7 @@ import { WATER_FLOOR } from '../../engine/physics.js';
 export const KIT2B_KASHES = { crate: 22, dtin: 10, chest: 20 };
 import '../text/kit2b.js';
 import '../text/puzzles182.js';
+import '../text/stuck190.js';
 
 export const LINE_PRICE = 25;
 const DRAW_R = 1.7;   // m: near enough to a heat source to draw its heat
@@ -442,8 +443,9 @@ export class Kit2b extends ChapterBase {
     switch (it.kind) {
       case 'e2b_niche': {
         const N = this.niche;
-        if (!f.e2b_crust) return hero([this.A.fork ? 'e2b_crust_look2' : 'e2b_crust_look']);
-        if (!f.e2b_lamp && !this.litNiche()) return hero(['e2b_niche_dark']);
+        // (STUCK-190: a "not yet" once without the fork; the sleeping crystal says what wakes it)
+        if (!f.e2b_crust) return hero(this.A.fork ? ['e2b_crust_look2'] : this.once190('crust', 'e2b_crust_look', 'p190_crust_later'));
+        if (!f.e2b_lamp && !this.litNiche()) return hero(this.A.fork ? ['e2b_niche_dark', 'p190_niche_fork'] : ['e2b_niche_dark']);
         h.actAt(N.x, N.z, 'use', 0.7, () => {
           if (f.e2b_dtin) return;
           f.e2b_dtin = true; this.applyFlags();
@@ -456,7 +458,7 @@ export class Kit2b extends ChapterBase {
       case 'e2b_wheel': {
         const W = this.wheel;
         f.e2b_wheelSeen = true;
-        if (!f.e2b_wheel) return hero(['e2b_wheel_look']);
+        if (!f.e2b_wheel) return hero(this.A.fork ? ['e2b_wheel_look', 'p190_wheel_fork'] : this.once190('wheel', 'e2b_wheel_look', 'p190_wheel_later'));
         h.actAt(W.x, W.z, 'use', 0.7, () => {
           if (f.e2b_galCache) return;
           f.e2b_galCache = true; this.applyFlags();
@@ -465,7 +467,7 @@ export class Kit2b extends ChapterBase {
         }, 0.3);
         return true;
       }
-      case 'e2b_sign': return hero(['e2b_canal_sign']);
+      case 'e2b_sign': return hero(this.A.line ? ['e2b_canal_sign'] : this.once190('canal', 'e2b_canal_sign', 'p190_canal_later'));
       case 'e2b_crack': return hero(['e2b_crack_look']);
       case 'e2b_brazier': return hero(['e2b_brazier_look']);
       case 'e2b_draw': {
@@ -481,7 +483,7 @@ export class Kit2b extends ChapterBase {
       case 'e2b_chest': {
         const H = this.chest;
         f.e2b_chestSeen = true;
-        if (!f.e2b_chestFree) return hero(this.A.heatflask ? ['e2b_chest_look', 'e2b_chest_look2'] : ['e2b_chest_look']);
+        if (!f.e2b_chestFree) return hero(this.A.heatflask ? ['e2b_chest_look', 'e2b_chest_look2'] : this.once190('chest', 'e2b_chest_look', 'p190_chest_later'));
         h.actAt(H.x, H.z, 'use', 0.8, () => {
           if (f.e2b_chest) return;
           f.e2b_chest = true; this.applyFlags();
@@ -505,6 +507,8 @@ export class Kit2b extends ChapterBase {
     g.save(false);
     return true;
   }
+  // STUCK-190: a look's line, and once a game its "not yet" after it (saved: p190_nY_<id>)
+  once190(id, look, later) { const f = this.f, k = 'p190_nY_' + id; if (f[k]) return [look]; f[k] = true; return [look, later]; }
   gainLine() { return this.gain('line', 'it_line', 'e2b_toast_linehow', () => this.lineTip()); }   // (arsenal.js: Nara's case)
   // P182: where to try it, said at the purchase (it waited for the next visit to her case): Nara if she is by her case,
   // else her card by the jar. Once (e2b_tip, as before); her gift in chapter 9 says it itself

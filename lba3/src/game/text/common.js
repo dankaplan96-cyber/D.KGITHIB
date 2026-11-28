@@ -106,7 +106,7 @@ Object.assign(STR.en, {
   inv_hint_touch_j: 'Tap a section to read it.', jr_now: 'Now', jr_empty: 'Nothing written yet.',
   it_medallion: 'Medallion', itd_medallion: "Sendell's medallion. It has felt warm ever since the well.",
   it_ball: 'Magic Ball', itd_ball: 'Throw it with {k}; hold to aim, release to throw. Each throw costs a magic point: with magic it bounces four times, without it comes straight back. It brings back bonuses it touches and activates mechanisms. Your behaviour changes how it flies.',
-  it_holomap: 'Holomap', itd_holomap: 'A 3D map of the island. Stars mark important places.',
+  it_holomap: 'Holomap', itd_holomap: 'Open it with the map key. A 3D map of the island: stars mark important places.',
   it_kashes: 'Kashes', itd_kashes: "Twinsun's currency. Pippa sells potions, magic flasks and clover leaves.",
   it_sword: 'Sword', it_pulse: 'Pulse Tool',
   shop_need: 'You need {n} more kashes.', shop_buy_key: '{k}: buy',

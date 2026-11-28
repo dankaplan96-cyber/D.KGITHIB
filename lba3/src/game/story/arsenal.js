@@ -36,6 +36,7 @@ import { rockGeometry } from '../vegetation.js';
 export const A_KASHES = { chute: 22, jetTin: 20 };
 import '../text/arsenal.js';
 import '../text/puzzles182.js';   // (P182: the hints at the cellar's boards, the tins, the line's tip)
+import '../text/stuck190.js';     // (STUCK-190: how to use what he gains here)
 
 export const PRICE = { blowgun: 15, darts: 4, penguin: 4, lantern: 10, laser: 30, cell: 5, blowtron: 35, ward: 20 };
 // the places, in each room's own coordinates (relative to its group) or, for Zeelich and the island, world ones
@@ -52,6 +53,9 @@ const SPOT = {
 
 const LIT_R = 5;   // how near the lantern must be to show a dark place's contents
 
+// STUCK-190: the how-to toast of each tool gained here (the jetpack's, a_toast_jethow, is its giver's own)
+const HOW_TOAST = { blowgun: 'p190_how_blowgun', blowtron: 'p190_how_blowtron', laser: 'p190_how_laser', lightning: 'p190_how_lightning',
+  protect: 'p190_how_protect', conch: 'p190_how_conch', lantern: 'p190_how_lantern', penguin: 'p190_how_penguin' };
 export class Arsenal extends ChapterBase {
   get A() { return this.game.hero.arms; }
   idx(key) { return this.story.chapters.findIndex((c) => c.key === key); }
@@ -326,7 +330,7 @@ export class Arsenal extends ChapterBase {
     switch (it.id) {
       case 'blowgun': A.darts = Math.min(M.darts, A.darts + 6); this.gain('blowgun', 'it_blowgun'); return;
       case 'darts': A.darts = Math.min(M.darts, A.darts + 3); g.hud.toast('a_toast_darts', { n: 3 }); break;
-      case 'penguin': A.penguins = Math.min(M.penguins, A.penguins + 1); g.hud.toast('a_toast_got', { n: t('it_penguin') }); break;
+      case 'penguin': A.penguins = Math.min(M.penguins, A.penguins + 1); g.hud.toast('a_toast_got', { n: t('it_penguin') }); this.howOnce('penguin'); break;
       case 'lantern': this.gain('lantern', 'it_lantern'); return;
       case 'laser': A.charge = Math.min(M.charge, A.charge + 5); this.gain('laser', 'it_laser'); return;
       case 'cell': A.charge = Math.min(M.charge, A.charge + 5); g.hud.toast('a_toast_got', { n: t('a_sh_cell') }); break;
@@ -339,8 +343,20 @@ export class Arsenal extends ChapterBase {
   gain(key, nameKey, then = null) {
     const g = this.game;
     this.A[key] = true;
+    // (STUCK-190: a tool says how to use it as it is found, as the line, the fork and the glove already did; a giver with
+    //  its own line after the box keeps it, and the how follows it)
+    const how = HOW_TOAST[key];
+    if (how) { const own = then; then = () => { own?.(); this.howOnce(key); }; }
     g.found(key, nameKey, then);
     g.hud.stats?.(g.hero);
+  }
+  // STUCK-190: a tool's how-to toast, once a game (saved: p190_how_<id>); the penguins also come without a found box
+  howOnce(id) {
+    const g = this.game, f = this.f, key = HOW_TOAST[id];
+    if (!key || f['p190_how_' + id]) return;
+    f['p190_how_' + id] = true;
+    const H = g.hud;
+    H.toast(key, { r: H.key('swap'), w: H.key('weapons'), k: H.key('attack'), i: H.key('inventory') }, 4200);
   }
   giveCache(darts, kashes) {
     const g = this.game, A = this.A;
@@ -397,7 +413,13 @@ export class Arsenal extends ChapterBase {
       }
       case 'a_nook': {
         const n = it.nook;
-        if (!this.lit()) { f['a_dark_' + n.id] = true; return hero(['a_dark']); }
+        // (STUCK-190: dark, and what would help — once, the lantern's stall; with a lantern owned, light it)
+        if (!this.lit()) {
+          f['a_dark_' + n.id] = true;
+          const more = A.lantern ? ['p190_dark_lit'] : f.p190_darkBuy ? [] : ['p190_dark_buy'];
+          if (!A.lantern) f.p190_darkBuy = true;
+          return hero(['a_dark', ...more]);
+        }
         g.hero.actAt(n.x, n.z, 'use', 0.6, () => {
           if (f['a_nook_' + n.id]) return;
           f['a_nook_' + n.id] = true; n.show.visible = false;
