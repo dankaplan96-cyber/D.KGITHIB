@@ -1382,7 +1382,7 @@ export function playOpening(story, cut = openingCut()) {
   [0.7, 2.35, 3.1, 4.75, 7.15, 8.6, 10.45, 12.0].forEach((n, i) => atN(n, () => sfx(i % 3 === 2 ? 'tick' : 'drip')));
   for (const b of BEATS) atN(b, () => sfx('hum'));
   for (const n of [5.3, 6.05, 9.4, 10.2]) atN(n, () => sfx('hitCrystal'));
-  atN(6.2, () => { sfx('tick'); sfx('step-sneak'); });
+  atN(6.2, () => { sfx('tick'); sfx('gearClack'); });   // (the skitter: not a step sound — those are Zoé's footfalls)
   atN(11.55, () => { sfx('break'); sfx('hitCrystal'); const p = wv(5.6, 1.6, -3.7); g.particles.burst(p.x, p.y, p.z, '#ff9a3c', 14, 1.3); });
   atN(12.5, () => { sfx('slam'); sfx('rumble'); const p = wv(5.6, 1.4, -3.7); g.particles.burst(p.x, p.y, p.z, '#ffb060', 8, 0.8); });
   atN(13.0, () => black(true));
@@ -1392,7 +1392,7 @@ export function playOpening(story, cut = openingCut()) {
   const suns = sunDiscs(); suns.group.visible = false; g.scene.add(suns.group); temps8.push(suns.group);
   const DAWN = [V(-286, 6.5, 70), V(-232, 4.2, 60), V(-180, 2.7, 52.5), V(-147, 3.1, 47.5)];
   const DAWN_L = [V(-128, 12, 44), V(-127, 8.5, 45), V(-126, 5.5, 46), V(-127, 4.0, 47.5)];
-  const dawnU = (n) => Math.pow(Math.min(1, Math.max(0, (n - 14.0) / 12.0)), 1.75);
+  const dawnU = (n) => Math.pow(Math.min(1, Math.max(0, (n - 14.0) / 12.0)), 1.55);   // (already drifting as the picture comes up: 1.75 had it at 1.4 m/s at 14.6 s)
   S(14.0, 26.0, () => { const u = dawnU(cine.t); return P(cr(DAWN, u), cr(DAWN_L, u), 48 - 4 * sm((cine.t - 18) / 8)); }, null);
   trackN(14.0, 26.0, (k, n) => {
     suns.group.visible = k < 1;
@@ -1436,6 +1436,9 @@ export function playOpening(story, cut = openingCut()) {
   // ----- 3. the Project arrives: its ship comes in round the pier's leg and stops at the berth; on the quay its banner and
   // two of its heat posts, glowing; an Esmer and a harbour man lift a crate off the stack together
   const F = W.ferry, fg = F.group, fBase = fg.position.clone(), fYaw = fg.rotation.y;
+  // (her emblem's point light stays off for the film: with it, every outdoor material needed a variant for one more light than
+  //  the title screen's and play's, compiled on screen as each came into view — the suite saw one at 19.7 s)
+  const fLights = []; fg.traverse((o) => { if (o.isLight) fLights.push([o, o.visible]); });
   const FPTS = [[-112, -22], [-34, -24], [-14, 0.15], [0, 0]].map(([dx, dz]) => ({ x: fBase.x + dx, z: fBase.z + dz }));
   const fbez = (u) => { const v = 1 - u, a = v * v * v, b = 3 * v * v * u, c = 3 * v * u * u, d = u * u * u, Q = FPTS; return { x: a * Q[0].x + b * Q[1].x + c * Q[2].x + d * Q[3].x, z: a * Q[0].z + b * Q[1].z + c * Q[2].z + d * Q[3].z }; };
   const FLUT = [0]; { let q = fbez(0); for (let i = 1; i <= 200; i++) { const r2 = fbez(i / 200); FLUT.push(FLUT[i - 1] + Math.hypot(r2.x - q.x, r2.z - q.z)); q = r2; } }
@@ -1560,6 +1563,7 @@ export function playOpening(story, cut = openingCut()) {
     shots: sh, extras: { esmer, porter },
     // (everything made for the film is in the scene, visible, for prepare's compile; then hidden as the film starts)
     prepare() {
+      for (const [l] of fLights) l.visible = false;
       W.updaters.push(dawnSky);
       suns.group.visible = true; quay.visible = true; fg.visible = true; shipAt(14.0); for (const m of mites) m.rig.root.visible = true; WR.updaters.push(caveFx);
       for (const [a, sd] of pair) { const q = atCrate(sd); put(a, q.x, q.z, Math.atan2(C0.x - q.x, C0.z - q.z), 'idle'); }
@@ -1569,7 +1573,7 @@ export function playOpening(story, cut = openingCut()) {
       const i = WR.updaters.indexOf(caveFx); if (i >= 0) WR.updaters.splice(i, 1);
       const j = W.updaters.indexOf(dawnSky); if (j >= 0) W.updaters.splice(j, 1);
       nodes.forEach((N, j) => { N.lit = false; N.quiet = false; N.t0 = null; N.halo.material.color.copy(haloWas[j]); N.light.color.copy(lightWas[j]); });
-      fg.position.copy(fBase); fg.rotation.y = fYaw; F.setVisible(false);
+      fg.position.copy(fBase); fg.rotation.y = fYaw; F.setVisible(false); for (const [l, v] of fLights) l.visible = v;
       for (const o of temps8) o.parent?.remove(o);
       disposeProps(quay); disposeProps(suns.group);   // (the film's own; the mites' shapes and looks are the game's: kept)
       tint(1, 1, 1);
@@ -1691,7 +1695,7 @@ export function playOpening(story, cut = openingCut()) {
       X188?.finish();   // (OPENING-188: its props, the ship back out of sight, the cave's crystals and lights as they were, the frame's tint)
       for (const a of cast) { a.rig.lookAt = null; a._speed = 0; a.rig.noFidget = false; if (a._plantLite != null) a.rig.plantLite = a._plantLite; if (a._contact) a.rig.contact = a._contact; }
       if (skipped) { g.audio.endCue(); }
-      document.querySelector('#fade').classList.remove('quick');
+      document.querySelector('#fade').classList.remove('quick', 'instant');   // (OPENING-188: its cut to black is instant)
       { const ti = document.querySelector('#cine-title'); ti.classList.remove('show'); ti.style.transition = ti.style.opacity = ''; }   // (skipped mid-title)
       // the house as the player finds it
       if (g.room !== R) g.enterRoom('house', twEnd, true, true);

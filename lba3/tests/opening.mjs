@@ -161,6 +161,10 @@ const watch = await ev(async ([polySizes, NBK, D2K, SEGK]) => {
   // (P120: Zoé is drawn from zoe.json with the spline lock of her tie and the twinsen head shape: her drawn mesh is not the
   //  file's size either; it is the poly cast's model)
   cast.zoe.rig.root.traverse((m) => { if (m.isSkinnedMesh && !polySizes[m.geometry.attributes.position.count]) polySizes[m.geometry.attributes.position.count] = ['zoe']; });
+  // (OPENING-188's single run: a mesh of 3 672 vertices outside the house at 91 s, in its shot of the lane (the classic film's,
+  //  which the notebook cut had cut): a town resident drawn from the poly cast with parts added, as Twinsen and Zoé are. Every
+  //  NPC's drawn mesh counts as its own poly model)
+  for (const n of G.npcs) n.rig?.root?.traverse((m) => { if (m.isSkinnedMesh && !polySizes[m.geometry.attributes.position.count]) polySizes[m.geometry.attributes.position.count] = [n.def.model || n.def.id]; });
   const seen = new Set(), notPoly = [], pops = [], subsAt = [], solids = [], bumps = [];
   let prev = {}, lastSub = '', mid = null;
   // R5: Zoé's right hand against the tap's handle (a disc of the cross's radius) and the stream's axis
@@ -311,8 +315,8 @@ const watch = await ev(async ([polySizes, NBK, D2K, SEGK]) => {
     }
     if (c.subI >= 0) { const sp = speakerOf[c.def.subs[c.subI].voice]; if (sp && (sp.rig.mOpen || 0) > 0.05) mouthBy[c.subI] = (mouthBy[c.subI] || 0) + 1; }
     for (const [id, a] of Object.entries(everyone)) if (a.rig.anim === 'talk' && talking.length < 6) talking.push({ id, t: +c.t.toFixed(2) });
-    // (the aerial is the old 8-13 s now, after the notebook: its least speed from old 8.5 s; OPENING-188: its dawn, 14.6-25.9 s)
-    if (camPrev && (SEGK ? c.t > 14.6 && c.t < 25.9 : c.t > N(NBK ? 8.5 : 3.0) && c.t < N(12.5))) { const sp = cam.position.distanceTo(camPrev) * 30; if (sp < aerial.min) aerial.min = +sp.toFixed(2), aerial.at = +c.t.toFixed(2); }
+    // (the aerial is the old 8-13 s now, after the notebook: its least speed from old 8.5 s; OPENING-188: its dawn, 15.0-25.9 s, once the black has lifted)
+    if (camPrev && (SEGK ? c.t > 15.0 && c.t < 25.9 : c.t > N(NBK ? 8.5 : 3.0) && c.t < N(12.5))) { const sp = cam.position.distanceTo(camPrev) * 30; if (sp < aerial.min) aerial.min = +sp.toFixed(2), aerial.at = +c.t.toFixed(2); }
     camPrev = cam.position.clone();
     if (cast.zoe.present && cast.zoe.rig.root.visible) {
       const fl = G.physics.groundAt(cast.zoe.pos.x, cast.zoe.pos.z), walking = cast.zoe.rig.anim === 'walk';
