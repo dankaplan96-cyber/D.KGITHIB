@@ -6167,3 +6167,31 @@ Six vertices with **zero-length normals** in a sloped stone trim of the flat tow
 - **CPU by section (p50, GTX High 1366):** the lane: render submission main 3.2 ms, other 1.2, shadow 0.6, post 0.2; people 0.9; physics 0.2; camera 0.2; other simulation 0.8; total work p95 9.2 ms. **The plateau is the heaviest scene: submission main 8.2 ms (p95 9.3), 616 draw calls, 1.68 M triangles**, work p95 14.7 ms. The depot: submission main 2.0, people 1.1, work p95 7.4. On the UHD 630: simulation 2.5–3.4 ms, render submission 4.4–7.1: the CPU is not the limit there; it is GPU-bound at Medium until Auto steps down.
 - **The hitches:** single frames of 350–440 ms on the GTX (the plateau at High twice, the depot fight under Auto) and 1.34 s on the UHD 630 on the plateau while Auto was changing step. Candidates for PERF-167 to confirm: shaders compiled on first sight (a new place, the fight's effects) and a quality step's re-compile (MSAA/bloom/shadow changes). They are what to chase; the steady rate is fine on the GTX.
 - `game.autoQ.report()` per spot is in the logs (GTX: `High … 8 lamps … full far detail`; UHD: Medium → Medium-lean). Logs `captures/hw-84/perf84-*.log`, the script `perf84.mjs`.
+
+## ORDER-81 (the desktop, 28.11): LBA1's Principal Island, reference for #68
+**Numbers in `tools/testlab/ref-principal.json`** (from the user's own LBA1, SCENE.HQR island 1 = 26 scenes, LBA_GRI/LBA_BLL grids; numbers only). Conversion: 1 LBA unit = 2.07/1238 m (Twinsen 2.07 m, as `tools/lba2-islands.py`): **a grid cell 0.856 m, a height layer 0.428 m; a scene's grid 64 × 64 cells = 54.8 × 54.8 m**. LBA1's islands are not one map: each scene is its own cube, joined by door zones.
+1. **Places** (scene numbers; names are our reading of each scene's shape, size and doors, plus memory of the game: *likely*, not checked in the game itself; no picture of the original was taken: the DOS game can't be driven to each scene from here):
+   - **18 — the harbour** (1,372 m², up to 9.9 m): the ferry to Citadel (doors to scene 0), and on to 10, 12, 19. The hero starts here.
+   - **19 — the square/market by the harbour** (2,156 m², 3.0–7.3 m, many small blocks): between the harbour (18) and the town (13).
+   - **13 — the town (the old burg)** (2,991 m², 0.4–10.7 m, the most levels: 19): houses on terraces; **ten interiors** open off it: 26, 27, 28, 29, 30, 31, 32, 56, 58 (homes and shops, 133–220 m² each) and on to 12, 19, 25.
+   - **12 — the crossroads** (2,929 m², 0.4–10.7 m): walls and a long ledge; to 11, 13, 17, 18 and **105** (a long L-shaped passage, 1,109 m², 0.4–10.7 m: likely the sewers/underpass), and 17.
+   - **11 — the water quarter** (3,002 m², much of it water): two interiors 22 (199 m²) and 23 (246 m²).
+   - **10 — the big building by the harbour** (1,943 m², up to 10.7 m): a large block with long parallel rows inside, water on its south side, only a door back to the harbour: likely **the library**.
+   - **25 — the open ground behind the town** (3,002 m², low: 0.4–5.6 m, scattered big blocks): to 13, the small interior 52 (162 m²) and **37/38**, a two-level building (756 + 246 m², 9.4 m high: likely FunFrock's old fortress/the castle).
+   - **17 — a flat walled ground** (3,002 m², 1.3–5.6 m) with no exit door of its own (left by a script): from 12.
+   - **24 — the island's second harbour** (2,949 m², 2.1–9.0 m): doors **only to other islands** (Citadel's scene 4, island 2's 39, island 3's 42, island 4's 59) and one interior (102, 150 m²): reached by boat, not on foot from the town.
+   - Small rooms without a scene door (29, 61): reached by other zones (29: three type-2 zones; 61: type-4).
+2. **Measurements** (in the json): each exterior about **55 × 55 m**; the open ground 1,372–3,002 m² each, **~25,500 m² walkable over the ten exteriors**; the town's main levels 0.4 … 10.7 m (terraces ~0.4–0.9 m apart), the harbour 1.3–8.6 m, the crossroads 0.4–10.3 m; interiors 133–246 m² (≈ 11–18 m across), the two-level building 31.7 × 24.0 m and 18.0 × 13.7 m.
+3. **Pictures:** our own height maps of the 26 scenes drawn from the numbers (each cell coloured by its height, the doors in red with their target scene, the hero start in blue): on the desktop, `C:\Users\danka\dev\lba3-bench\hw81\principal-heightmaps.png` (not committed). No screenshot of the original.
+4. **What fans remember** (from memory of LBA1, one line each; to check against the user's own memory):
+   - arriving by the ferry from Citadel into Principal's harbour;
+   - the library and the book that tells the legend;
+   - the old town's tight streets and terraces, houses to walk into;
+   - the locksmith and the shop (keys, the magic ball's upgrades, clovers);
+   - FunFrock's clones and soldiers on patrol: sneaking past in Discreet;
+   - the fortress/castle and getting into it;
+   - the passage under the town (sewers) as the way in;
+   - the tavern/bar and its regulars' gossip;
+   - the second harbour's boats to the other islands (Proxima, the desert);
+   - the island's look: blue water, stone quays, round towers, red roofs.
+The converter (reads the user's own files, writes numbers only) is on the desktop at `lba3-bench/hw81/principal.py`.
