@@ -32,4 +32,18 @@ Object.assign(STR.en, {
   p190_how_jar: "Brosk's jar: walk up to the oasis water, anywhere along its edge, and press {e} to fill it",
   p190_how_shovel: 'Shovel: {e} at a sand drift digs through it',
   p190_how_penguin: 'Penguin: use it from the inventory ({i}) on level, open ground to set one down',
+
+  // ---- D: "not yet" looks at things that cannot be reached yet (said once), and who or what might help
+  p190_dark_buy: 'A light would show it. Pippa sells lanterns at her stall.',
+  p190_dark_lit: 'My lantern would show it. Light it first, from my pack.',
+  p190_crust_later: "My hands won't crack that. Something that makes crystal ring might.",
+  p190_niche_fork: "Asleep. The fork's ring woke the crust. Maybe it wakes this too.",
+  p190_wheel_later: "Stuck fast. Not with my hands. Something that makes crystal ring, maybe. Another day.",
+  p190_wheel_fork: "Warm crystal, stuck. The fork's ring might shake it loose.",
+  p190_chest_later: 'Frozen solid. I have nothing that carries heat. Not yet.',
+  p190_canal_later: "A crate out past the rings. Rope-makers' rings: someone round here must sell the gear that catches them.",
+
+  // ---- E: what breaks it (a toast after the first look at a stuck thing)
+  p190_break_blow: 'A blow will do it: {k} to hit it, or Aggressive ({b}) and {e} to kick',
+  p190_break_blade: 'A blade will part it: the sword, {k}',
 });

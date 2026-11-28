@@ -49,6 +49,7 @@ import { W8, buildHatch, buildArch, buildLedge, buildSlate, buildPapers, turn, A
 import { ARMS } from '../weapons.js';
 import { NEAR_K, suspect, calm as calmMark, seen as seenMark, draw as drawMark } from '../noticemark.js';
 import '../text/wave8.js';
+import '../text/stuck190.js';
 
 export const PAY = { cellar: 20, darts: 5 };
 export const WAKE = 3.2;          // m: the dog wakes within this × his sneak()
@@ -196,7 +197,8 @@ export class Wave8 extends ChapterBase {
       case 'w8c_arch':
         if (it.kick) { const A = W8.arch; h.actAt(A.door.x, A.door.z, 'kick', 0.55, () => this.archOpen(), 0.2); return true; }
         f.w8c_seen = true;
-        return say(['w8c_look'], () => g.save(false));
+        // (STUCK-190: the look said "a good kick"; it now also says once how: any blow, or Aggressive's kick)
+        return say(['w8c_look'], () => { if (!f.p190_br_arch) { f.p190_br_arch = true; g.hud.toast('p190_break_blow', { k: g.hud.key('attack'), b: g.hud.key('b3'), e: g.hud.key('interact') }, 4200); } g.save(false); });
       case 'w8c_up': return this.climb('up');
       case 'w8c_down': return this.climb('down');
       case 'w8c_grate': return say(['w8c_grate']);

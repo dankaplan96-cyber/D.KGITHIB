@@ -413,7 +413,13 @@ export class Arsenal extends ChapterBase {
       }
       case 'a_nook': {
         const n = it.nook;
-        if (!this.lit()) { f['a_dark_' + n.id] = true; return hero(['a_dark']); }
+        // (STUCK-190: dark, and what would help — once, the lantern's stall; with a lantern owned, light it)
+        if (!this.lit()) {
+          f['a_dark_' + n.id] = true;
+          const more = A.lantern ? ['p190_dark_lit'] : f.p190_darkBuy ? [] : ['p190_dark_buy'];
+          if (!A.lantern) f.p190_darkBuy = true;
+          return hero(['a_dark', ...more]);
+        }
         g.hero.actAt(n.x, n.z, 'use', 0.6, () => {
           if (f['a_nook_' + n.id]) return;
           f['a_nook_' + n.id] = true; n.show.visible = false;
