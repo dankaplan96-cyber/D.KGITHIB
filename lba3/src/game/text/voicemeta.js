@@ -215,6 +215,13 @@ export const VOICE_META = {
   cn_bal_stop2: { i: ['neutral', 'neutral', 'concerned', 'neutral'], e: [null, 'drill', 'close', 'once'] },
   // (P91, 21.11: lines edited as spoken dialogue; their sentences counted again)
   wk_we_2b: { i: ['neutral', 'annoyed'], e: ['asks', 'twenty'], p: [0, 0.4] },
+  // (VESK-176, 28.11: Vesk carries both worlds)
+  vk_xil: { i: ['curious', 'annoyed'], e: ['docks', 'half'] }, vk_hs_pic_tw: ['neutral', 'curious'],
+  vk_kell_lane: { i: ['neutral', 'neutral'], e: ['errands', 'never'] }, vk_tw_kell9: { i: ['neutral', 'curious'], e: [null, 'Mill'] },
+  vk_kell9a: { i: ['neutral', 'neutral'], e: [null, 'Citadel'] }, vk_kell9b: { i: ['neutral', 'neutral'], e: ['suns', 'swore'] },
+  vk_tw_kell9b: { i: ['neutral', 'concerned'], e: [null, 'under'] }, vk_tw_kell9_pic: { i: ['neutral', 'concerned'], e: [null, 'harbour'] },
+  vk_irsa9: { i: ['neutral', 'annoyed'], e: ['before', 'upper'] },
+  vk_vesk_wire: { i: ['annoyed', 'neutral', 'neutral'], e: [null, 'without', 'neither'], p: [0, 0.4, 0.3] },
 };
 
 // the brief's intentions -> the plan's (voiceplan.js clauses: tell, ask, excl, no, worry, warm, unsure)
