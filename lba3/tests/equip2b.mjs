@@ -65,7 +65,7 @@ const l1l = await said();
 check('Nara\'s case (WALK, E, pick): the line bought for 25; found box; on the wheel and in the inventory; not offered again', l1.shop === 'shop' && l1.i >= 0 && l1.coins === 15 && l1.A.line && l1.found && l1.wheel.includes('line') && l1.inv.includes('line') && !l1.again, { l1, l1l });
 const l2 = await ev(() => { const G = game, C = G.story.arsenal.case; const r = P.use(C.x, C.z, { kind: 'a_case', near: 1.2 }); const st = G.state; P.tap('Escape', 0.2); P.settle(); return { r: r.r, st, tip: !!G.flags.e2b_tip, nara: !!P.npc('nara')?.present }; });
 const l2l = await said();
-check('…at her case again, Nara (when there) says where to try it: the old cloud canal', !l2.nara || (l2.tip && l2l.some((x) => /cloud canal/.test(x))), { l2, l2l });
+check('…where to try it, said at the purchase (P182: Nara by her case, or her card by the jar): the old cloud canal; not again at her case', l2.tip && [...l1l, ...l2l].filter((x) => /cloud canal|CLOUD CANAL/.test(x)).length === 1, { l2, l1l, l2l });
 // ---- its lesson: the cloud canal
 const c1 = await ev(() => { const G = game, h = G.hero, C = T.K().canal; const r = P.use(C.sign.x, C.sign.z, { kind: 'e2b_sign', near: 0.9 });
   P.go(C.S.x, C.S.z, { tol: 0.35 }); P.settle(); const u = T.useItem('line'); G.step(0.3);

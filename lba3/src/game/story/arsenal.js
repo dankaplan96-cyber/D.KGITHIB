@@ -35,6 +35,7 @@ import { rockGeometry } from '../vegetation.js';
 // the coal chute's purse and the test step's tin (CLOVER-BALANCE option A, the user, 25.11: kashes in place of a clover leaf)
 export const A_KASHES = { chute: 22, jetTin: 20 };
 import '../text/arsenal.js';
+import '../text/puzzles182.js';   // (P182: the hints at the cellar's boards, the tins, the line's tip)
 
 export const PRICE = { blowgun: 15, darts: 4, penguin: 4, lantern: 10, laser: 30, cell: 5, blowtron: 35, ward: 20 };
 // the places, in each room's own coordinates (relative to its group) or, for Zeelich and the island, world ones
@@ -208,7 +209,7 @@ export class Arsenal extends ChapterBase {
       for (const [lx, lz, r] of [[-1.8, -0.7, 1.3], [1.85, -0.6, 1.35], [0, -1.6, 1.4]]) g.physics.add({ type: 'cyl', ...L(lx, lz), r, top: y + 2.6, noStand: true });
       g.physics.add({ type: 'box', ...L(0, -0.35), hw: 1.05, hd: 0.55, rot: SPOT.adit.a, top: y + 2.4, noStand: true });
       g.physics.add({ type: 'cyl', ...L(1.45, 0.6), r: 0.12, top: y + 1.8, noStand: true });
-      this.nooks.push({ id: 'ug', room: 'isle_undergas', show: glove, x: x + Math.sin(SPOT.adit.a) * 0.6, y, z: z + Math.cos(SPOT.adit.a) * 0.6, give: () => this.gain('glove', 'it_glove') });
+      this.nooks.push({ id: 'ug', room: 'isle_undergas', show: glove, x: x + Math.sin(SPOT.adit.a) * 0.6, y, z: z + Math.cos(SPOT.adit.a) * 0.6, lineFirst: true, give: () => { if (!this.A.glove) this.gain('glove', 'it_glove', () => this.gloveHow()); } });
       this.adit = { x, z, y, sign: L(1.45, 0.9) };
     }
   }
@@ -295,7 +296,8 @@ export class Arsenal extends ChapterBase {
       { key: 'a_j_pearl', done: !!f.a_pearl, show: f.a_berAsk && !A.lightning },
       { key: 'a_j_pearl_give', done: !!A.lightning, show: f.a_pearl },
       { key: 'a_j_dark', done: false, show: darkLeft },
-      { key: 'a_j_boards', done: !!f.a_boards, show: f.a_boardsSeen },
+      // (P182: after a punch that only thudded, what would do it: the Wannie glove, and once he has it, to wear it)
+      { key: f.a_boards || !(f.a_boardsFist || A.glove) ? 'a_j_boards' : A.glove ? 'p182_j_boards_glove' : 'p182_j_boards', done: !!f.a_boards, show: f.a_boardsSeen },
       { key: 'a_j_jet', done: !!A.jetpack, show: this.jetReady() },
       { key: 'a_j_jetstep', done: !!f.a_jetTin, show: !!A.jetpack && !!this.step },
     ].filter((l) => l.show).map(({ key, done }) => ({ key, done }));
@@ -399,6 +401,8 @@ export class Arsenal extends ChapterBase {
         g.hero.actAt(n.x, n.z, 'use', 0.6, () => {
           if (f['a_nook_' + n.id]) return;
           f['a_nook_' + n.id] = true; n.show.visible = false;
+          // (P182: the glove after its line: the found box, then how to wear it — as the hop-pack's peg does)
+          if (n.lineFirst) { hero(['a_nook_' + n.id], () => { g.save(false); n.give(); }); return; }
           n.give();
           hero(['a_nook_' + n.id], () => g.save(false));
         }, 0.3);
@@ -416,7 +420,7 @@ export class Arsenal extends ChapterBase {
         if (there) { this.chain([['hero', 'a_jet_look'], ['baldino', 'a_jet_b1'], ['baldino', 'a_jet_b2'], ['hero', 'a_jet_tw'], ['baldino', 'a_jet_b3']], take); return true; }
         return hero(['a_jet_look', 'a_jet_note'], take);
       }
-      case 'a_jetsign': return hero(['a_jet_sign']);
+      case 'a_jetsign': return hero(A.jetpack ? ['a_jet_sign'] : ['a_jet_sign', 'p182_step_nopack']);   // (P182: before the pack, that it is not a climb)
       case 'a_jettin': {
         if (f.a_jetTin) return true;
         const S = this.step;
@@ -434,6 +438,18 @@ export class Arsenal extends ChapterBase {
     }
     return false;
   }
+  // P182: the Wannie glove's use, as Gant's gift says it (story/liftbelow.js): which key puts it on, which punches
+  gloveHow() { const g = this.game; g.hud.toast('zo_toast_glove', { r: g.hud.key('swap'), k: g.hud.key('attack'), w: g.hud.key('weapons') }, 4200); }
+  // P182: the line after a thud at the boards, once he is back in play (not over the punch itself); dropped if he left
+  boardHint(dt) {
+    const H = this._boardHint, g = this.game; if (!H) return;
+    if (this.roomId() !== 'cellar' || this.f.a_boards) { this._boardHint = null; return; }
+    if (g.state !== 'play' || g.trans || g.hero.combat?.busy) return;
+    if ((H.t -= dt) > 0) return;
+    this._boardHint = null;
+    if (H.how) this._gloveSaid = true; else this.f.a_boardsFist = true;
+    this.chain(H.keys.map((k) => ['hero', k]), () => { if (H.how) this.gloveHow(); g.save(false); });
+  }
   // a punch at the boards: only the glove breaks them
   meleeHit(o) {
     const g = this.game, f = this.f, B = this.boards;
@@ -441,7 +457,14 @@ export class Arsenal extends ChapterBase {
     if (!o.inArc(B.x, B.z, 0.7)) return false;
     o.hitSet.add(B);
     f.a_boardsSeen = true;
-    if (!o.move.glove) { g.impact(B.x, g.hero.pos.y + 1, B.z, 'wood', 'blocked'); g.hud.toast('a_boards_thud'); return true; }
+    if (!o.move.glove) {
+      g.impact(B.x, g.hero.pos.y + 1, B.z, 'wood', 'blocked'); g.hud.toast('a_boards_thud');
+      // (P182: what would break them, said a moment after the thud, once the punch is over: with no glove, Twinsen thinks of
+      //  the miners' gloves "made for punching rock" (the mine's own words); with the glove owned but not worn, to wear it)
+      if (this.A.glove) { if (!this._boardHint && !this._gloveSaid) this._boardHint = { t: 0.6, keys: ['p182_boards_glove'], how: true }; else if (!this._boardHint) this.gloveHow(); }
+      else if (!f.a_boardsFist && !this._boardHint) this._boardHint = { t: 0.6, keys: ['p182_boards_fist'] };
+      return true;
+    }
     f.a_boards = true; B.boards.visible = false;
     g.audio.play('break'); g.particles.burst(B.x, g.hero.pos.y + 0.9, B.z, '#8a6430', 26, 4); g.camRig.shake(0.25);
     const h = g.hero; h.coins += A_KASHES.chute;   // (CLOVER-BALANCE option A: kashes, no longer a clover leaf)
@@ -484,8 +507,9 @@ export class Arsenal extends ChapterBase {
     return false;
   }
 
-  update() {
+  update(dt = 0) {
     if (this.nooks) this.push();
+    this.boardHint(dt);
     // after his chapter 10 briefing, Baldino points out the pack on its peg (once)
     const g = this.game, f = this.f;
     if (this.jetPeg && !this.A.jetpack && !f.a_jetHint && g.state === 'play' && !g.trans && this.roomId() === 'workshop' && this.jetReady()) {
