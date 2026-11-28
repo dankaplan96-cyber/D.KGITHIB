@@ -1183,3 +1183,9 @@ occluders ship in v118). Still open, in this order: **60.0 FPS30-PRESENT → 62 
 Then **78** (chapter times from a real playthrough: ORDER-83's run can give them) and **81** (Principal Island reference, for later).
 
 86. **PERF-167 A: name the hitches (28.11, the user picked A and B).** Read `docs/lba-maturity/PERF-167.md`. On the Acer (GTX, High and Auto) and the UHD 630, re-run ORDER-84's `perf84.mjs` at the lane, the plateau, the depot fight and the station yard, and for every frame over 100 ms dump: `game.perf.buf.filter(f => f.why)` (compiled programs, new geometries/textures, batch builds, shadow-cache rebuilds, Auto steps, GC), the long-animation-frame section of the perf report (`perf.js:405-420`), `performance.memory` before/after. Also note which GPU the browser actually uses (chrome://gpu) and whether quality was Auto or picked by hand. Reply as **ORDER-86** with a table: hitch ms → named cause. A cloud worker is fixing A and B in parallel; your table tells it which cause dominates.
+
+87. **After PERF-167 A+B (28.11 night, merged on `ccr-c1c2c4b9-dep6ed`; read `docs/lba-maturity/PERF-167AB.md`).** On the Acer (GTX, High and Auto) and the UHD 630, at the branch head:
+    1. **An Auto step** at a menu and at a scene change: how long the pause or black hold lasts now, and whether the idle preparation of the next rung (about 80 programs over ~90 frames, one per frame, only where `KHR_parallel_shader_compile` exists) makes any slow frame in play.
+    2. **Render calls** at the plateau, the depot and the station at High (616 before on the GTX; the automated count fell about 4 %).
+    3. **ORDER-86's slow frames:** shader compiles are ruled out at those spots (automated). Name the cause: garbage collection, batch or shadow-cache rebuilds, the walk planner, or something else (Performance panel traces).
+    Reply as **ORDER-87** in `WORLD_ART_REQUESTS.md`, push to your branch.
