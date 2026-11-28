@@ -81,10 +81,18 @@ const fight = await ev(async () => {
   G.bench.setCamera('follow'); G.bench.camera();
   G.flags.c1_depotWarned = true;
   let t = 0, next = 0, throws = 0;
-  for (let i = 0; i < 360; i++) {
+  for (let i = 0; i < 600; i++) {
     t += 1 / 60; h.hp = h.maxHp; h.dead = false; h.mp = h.mpMax;
     if (i === 20) G.story.depot?.goHostile?.();
-    if (i > 20 && t > next && G.ball.ready) { next = t + 0.6; const an = t * 1.3; G.ball.launch(h, 'normal', h.magicLevel, { aim: { x: Math.sin(an), z: Math.cos(an) } }); throws++; }
+    // (the enemies at 1 hit point, the throws aimed at the nearest standing one: knock-outs happen within the run)
+    if (i === 20) for (const e of G.enemies) if (e.hp > 1) e.hp = 1;
+    if (i > 20 && t > next && G.ball.ready) {
+      next = t + 0.6; let tg = null, best = Infinity;
+      for (const e of G.enemies) { if (e.alive === false || !e.pos) continue; const d = Math.hypot(e.pos.x - h.pos.x, e.pos.z - h.pos.z); if (d < best) { best = d; tg = e; } }
+      const an = t * 1.3, ax = tg ? tg.pos.x - h.pos.x : Math.sin(an), az = tg ? tg.pos.z - h.pos.z : Math.cos(an), L = Math.hypot(ax, az) || 1;
+      if (tg) h.angle = Math.atan2(ax, az);
+      G.ball.launch(h, 'normal', h.magicLevel, { aim: { x: ax / L, z: az / L } }); throws++;
+    }
     if (G.state !== 'play') G.state = 'play';
     const draw = i % 2 === 0 || i < 40;
     G.frame(1 / 60, draw);
