@@ -1171,7 +1171,7 @@ export function* buildDesertSteps(scene, physics) {
     // (SIGN-BACK, release audit v75: one double-sided plane read mirrored from inside the post; two planes back to
     //  back in one geometry, each drawn from its front only, read the right way round from both sides: still one draw)
     const both = cached('emqBoth', () => mergeGeos([[emq(), new THREE.Matrix4()], [emq(), new THREE.Matrix4().makeRotationY(Math.PI)]]));
-    const sg = new THREE.Mesh(both, new THREE.MeshStandardMaterial({ map: signTex('JOINT PROJECT · RESEARCH POST', '#2a5a6a', 640), roughness: 0.8 }));
+    const sg = new THREE.Mesh(both, new THREE.MeshStandardMaterial({ map: signTex('SUNBRIDGE PROJECT · RESEARCH POST', '#2a5a6a', 640), roughness: 0.8 }));
     sg.scale.set(3.4, 0.9, 1); sg.position.set(POST.x0 - 0.1, postY + 3.3, POST.gateZ); sg.rotation.y = -Math.PI / 2; group.add(sg);
     R.reads.push({ id: 'post', ...W(POST.x0 - 2.2, POST.gateZ), r: 1.8 });   // (read from before the gate)
     dressPost({ group, H, col, ox, oz, updaters, occ: () => roomOcc(R, physics.terrain) }, POST);   // (POLISH-AUDIT #15: awnings, a break corner, the equipment of the job)

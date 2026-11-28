@@ -250,5 +250,53 @@
   function patchEnds(samples) {
     return edgeMeet(samples.map(([x, z, nx, nz]) => [x, z, nx, nz, NaN]));
   }
-  window.PE = { grids, meshes, judge, gaps, cover, edgeMeet, holeCovered, kerbNear: (pts, r) => pts.map(([x, z]) => kerbNear(x, z, r)), patchEnds };
+  // P149 (the user, 27.11: at a paving corner by a blue lamp post in Citadel the kerb stopped short and the paving ended
+  // square in the dirt, the lamp's foot on the kerb's end): every end of a kerb run — a stone with no stone going on along
+  // its line within 0.35 m — that has a prop by it (a lamp's post, a sign, a crate, a barrel: up to 1 m across, not a wall or
+  // a wall's pier) on the run's last 1.2 m or within 0.8 m past its end: [x, z (the end), ax, az (along the run, outward),
+  // px, pz (a point on the stone's middle, to read which side the paving is), prop {x, z, size}, resume (m along the line to where the
+  // kerb takes up again, or null)]. Node (path-ends.mjs KERBPROP) judges
+  // whether the paving's edge goes on past the end (a corner left open) or not (the paving ends there too: closed)
+  function kerbEnds() {
+    const g = G(), P = g.physics, m = new (g.camera.matrix.constructor)(), st = [];
+    g.scene.traverse((o) => {
+      if (!o.isInstancedMesh || !/kerb/i.test(o.name || '')) return;
+      o.updateWorldMatrix(true, false);
+      for (let i = 0; i < o.count; i++) {
+        o.getMatrixAt(i, m); m.premultiply(o.matrixWorld); const e = m.elements;
+        const zl = Math.hypot(e[8], e[10]) || 1, half = 0.28 * Math.hypot(e[8], e[9], e[10]);
+        st.push([e[12], e[14], e[8] / zl, e[10] / zl, half, e[13]]);
+      }
+    });
+    const cell = new Map(), key = (x, z) => Math.floor(x) + ',' + Math.floor(z);
+    st.forEach((s, i) => { const k = key(s[0], s[1]); (cell.get(k) || cell.set(k, []).get(k)).push(i); });
+    const near = (x, z) => { const out = []; for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const q of cell.get((Math.floor(x) + i) + ',' + (Math.floor(z) + j)) || []) out.push(st[q]); return out; };
+    const out = [];
+    for (const s of st) for (const sg of [-1, 1]) {
+      const ax = s[2] * sg, az = s[3] * sg, ex = s[0] + ax * s[4], ez = s[1] + az * s[4];
+      // (a stone going on: its middle within 0.35 m past this end, near the line — or any stone's body there, a corner's)
+      let goes = false;
+      for (const q of near(ex, ez)) { if (q === s) continue; for (let a = 0.05; a <= 0.35 && !goes; a += 0.1) { const x = ex + ax * a, z = ez + az * a, dx = x - q[0], dz = z - q[1], u = dx * q[2] + dz * q[3], v = -dx * q[3] + dz * q[2]; goes = Math.abs(u) <= q[4] + 0.05 && Math.abs(v) <= 0.14; } if (goes) break; }
+      if (goes) continue;
+      // a prop by the end: on the run's line, on its last 1.2 m or within 0.8 m past it
+      const gy = s[5];
+      let prop = null;
+      for (const c of P.near(ex, ez)) {
+        const r = c.type === 'box' ? Math.max(c.hw, c.hd) : (c.r ?? 0);
+        // (a prop: up to 1 m across; not masonry — a wall's pier or end: a box at least 0.5 m deep standing 0.75 m or more
+        //  over the ground at its foot, as no crate does)
+        if (c.enabled === false || c.top < gy + 0.25 || c.bottom > gy + 1.8 || isWall(c, gy) || r > 0.5 || (c.type === 'box' && Math.min(c.hw, c.hd) >= 0.25 && c.top - P.terrain.heightAt(c.x, c.z) >= 0.75)) continue;
+        const dx = c.x - ex, dz = c.z - ez, along = dx * ax + dz * az, lat = Math.abs(-dx * az + dz * ax);
+        if (along + r < -1.2 || along - r > 0.8 || lat - r > 0.45) continue;   // (on the run's last 1.2 m, or 0.8 m past its end)
+        prop = { x: +c.x.toFixed(2), z: +c.z.toFixed(2), size: +(2 * r).toFixed(2), type: c.type };
+        break;
+      }
+      // (where the kerb takes up again along the same line, if it does within 3 m: a prop standing in the kerb's line)
+      let resume = null;
+      for (let a = 0.35; a <= 3 + 1e-6 && resume == null; a += 0.05) { const x = ex + ax * a, z = ez + az * a; for (const q of near(x, z)) { if (q === s) continue; const dx = x - q[0], dz = z - q[1], u = dx * q[2] + dz * q[3], v = -dx * q[3] + dz * q[2]; if (Math.abs(u) <= q[4] && Math.abs(v) <= 0.14 && Math.abs(q[2] * ax + q[3] * az) > 0.9) { resume = +a.toFixed(2); break; } } }
+      if (prop) out.push([+ex.toFixed(2), +ez.toFixed(2), +ax.toFixed(3), +az.toFixed(3), +s[0].toFixed(2), +s[1].toFixed(2), prop, resume]);
+    }
+    return out;
+  }
+  window.PE = { grids, meshes, judge, gaps, cover, edgeMeet, holeCovered, kerbNear: (pts, r) => pts.map(([x, z]) => kerbNear(x, z, r)), patchEnds, kerbEnds };
 })();

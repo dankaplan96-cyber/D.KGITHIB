@@ -8,10 +8,10 @@ Object.assign(STR.en, {
   w_sign_quay: 'Citadel Harbour · Hands off the nets!',
   w_sign_lighthouse: '↑ Lighthouse',
   w_sign_cliffs: '→ Whispering Cliffs · Mind the drop!',
-  w_sign_depot: 'Joint Project Depot · Staff Only',
+  w_sign_depot: 'Sunbridge Project Depot · Staff Only',
   w_sign_yard: 'Project yard past the yellow line · Staff only · Guarded',
-  w_sign_station: '→ Joint Project Station (old fortress)',
-  w_sign_pipe: 'Joint Project Water Main · No Climbing',
+  w_sign_station: '→ Sunbridge Project Station (old fortress)',
+  w_sign_pipe: 'Sunbridge Project Water Main · No Climbing',
   w_sign_orchard: 'Old Orchard · Valve locked. Keep out.',
   w_door_shut: 'Locked.',
   // C-4: each locked door says why (story/prologue.js baseInteract; ids from town.js HOUSES and island.js shutDoor)
@@ -20,6 +20,6 @@ Object.assign(STR.en, {
   w_door_pink: "SEWER WORKS, says the plate. Locked. A note: 'Down below. Mind the hatch. F.'",
   w_door_water: "The water office. Closed for now.",
   w_door_plateau: "An old door into the plateau, rusted shut.",
-  w_door_passageN: "FunFrock's old passage. Barred. It ran under the fort to his asylum, where the project posts guards now.",
+  w_door_passageN: "FunFrock's old passage. Barred. It ran under the fort to his asylum, where the Project posts guards now.",
   w_door_passageS: "A trapdoor into FunFrock's old passage. Bolted from below. The asylum's block-house is just past the fort's east wall.",
 });

@@ -24,7 +24,7 @@ Object.assign(STR.en, {
   dp_bridge_home: 'DANGER: BRIDGE OUT. Under it, in fresh chalk: USE THE STONES.',
 
   // Sendell's chamber
-  dp_relief: 'Two suns over a sleeping shape, carved long before the project. Somebody knew she was here.',
+  dp_relief: 'Two suns over a sleeping shape, carved long before the Project. Somebody knew she was here.',
   dp_pool_shell: "Her light is faint. She's holding the cracks shut. The core is through the warm arch.",
   dp_pool_core: "Her light flickers. She can't hold on much longer.",
   dp_pool_home: "Her light rises and falls, slow, like breathing. She's asleep.",

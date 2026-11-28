@@ -37,7 +37,7 @@ Object.assign(STR.en, {
   it_w5t_tins: "Baldino's Tins", itd_w5t_tins: "Lilac tins of hop-pack parts from Baldino's first prototype. Nell wants all three.",
   // tuned descriptions (the tool's own description, once tuned)
   itd_w5_lance_t: "Bram's spare hand pump on a tank, tuned by Nell. Attack: a jet of water. It cools what is too hot to touch and pushes an enemy 3 m back; crystal mites freeze for 2 s. It hurts nobody. 12 jets a tank: fill it at any water (a trough, a well, a barrel, the sea).",
-  itd_w5_flask_t: "Baldino's drawing, Tashi's smithing, a project heat cell inside, Nell's copper sleeve round it. {e} at a heat post, a steam vent or a fire draws its heat. Attack: let it out in front. It thaws and melts, and burns enemies within 2.5 m for 2 (ice creatures 4). One charge; the heat fades in 150 s.",
+  itd_w5_flask_t: "Baldino's drawing, Tashi's smithing, a Project heat cell inside, Nell's copper sleeve round it. {e} at a heat post, a steam vent or a fire draws its heat. Attack: let it out in front. It thaws and melts, and burns enemies within 2.5 m for 2 (ice creatures 4). One charge; the heat fades in 150 s.",
   itd_w5_pack_t: "Baldino's hop-pack, tuned by Nell with his old prototype's parts. In Athletic mode, jump and hold the jump: it lifts you about one storey for a few seconds. It needs ground close below and open sky above, and refills on solid ground.",
 
   // ================================================================ H-12 · Baldino's prototype tins
@@ -80,7 +80,7 @@ Object.assign(STR.en, {
   w5s_broke: "The stones tumble out. A seam of rough gems behind them: one comes loose in his hand.",
   w5s_after: 'The empty frame. The seam behind it is picked clean.',
   w5s_sell1: 'A rough gem from the old adit? Let me see. Mm. Good colour, honest weight.',
-  w5s_sell2: "Twenty-five kashes. The project would offer five, and call it generous.",
+  w5s_sell2: "Twenty-five kashes. The Project would offer five, and call it generous.",
   it_w5s_gem: 'Rough Gem', itd_w5s_gem: "A rough gem from the old adit's seam under Celebration. Old Jaspa on Knartas pays fair for gems.",
 
   // ================================================================ H-14 · Ilka's breathing ground

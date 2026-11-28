@@ -40,6 +40,7 @@ import { buildOffWall, OWC, flight } from '../offwall.js';
 import { touch, handTo } from './reach.js';
 import { TrackRunner } from '../../engine/scripts.js';
 import '../text/offwall.js';
+import '../text/puzzles182.js';
 
 const COLOR = '#ffb070';
 const NAME = { ow_tali: 'n_ow_tali', hero: 'n_hero' };
@@ -235,10 +236,17 @@ export class OffTheWall extends ChapterBase {
     const lvl = f.dx_ow_miss >= 6 ? 2 : f.dx_ow_miss >= 3 ? 1 : 0;
     if (lvl <= (f.dx_ow_hint | 0)) return null;
     f.dx_ow_hint = lvl;
-    return this.hintKey(st, lvl);
+    return this.hintLines(st, lvl);
   }
-  fail(lines) { const k = this.miss(); return this.say(k ? [...lines, ['ow_tali', k]] : lines); }
-  hintKey(st, lvl) { return { c1: ['ow_c1_hint', 'ow_c1_hint2'], c2: ['ow_c2_hint', 'ow_c2_hint2'], c3: ['ow_c3_hint', 'ow_c3_hint'], c3b: ['ow_c3b_hint', 'ow_c3b_hint'] }[st]?.[lvl - 1]; }
+  fail(lines) { const k = this.miss(); return this.say(k ? [...lines, ...k] : lines); }
+  // her hint for the game in play at a level (1: after three tries, 2: after six), as [speaker, key] lines.
+  // (P182: the last game's second hint was her first again, and nothing in it ever pointed at the board: now Twinsen
+  //  thinks it; after her way, her second hint says plainly where to stand and what to aim at)
+  hintLines(st, lvl) {
+    const T = (k) => [['ow_tali', k]];
+    const L = { c1: [T('ow_c1_hint'), T('ow_c1_hint2')], c2: [T('ow_c2_hint'), T('ow_c2_hint2')], c3: [T('ow_c3_hint'), [['ow_tali', 'p182_ow_c3_hint2'], ['hero', 'p182_ow_c3_think']]], c3b: [T('ow_c3b_hint'), T('p182_ow_c3b_hint2')] };
+    return L[st]?.[lvl - 1] || null;
+  }
 
   // ================================================================ moving the pieces
   // a piece carried from one spot to another by Tali or by him: he/she walks to it, takes hold (the hand on it), walks
@@ -443,8 +451,8 @@ export class OffTheWall extends ChapterBase {
       return top(() => this.say([['ow_tali', this.pick('ow_court_any')]]));
     }
     // a game in play: her hint if one is due, else the game's own reminder
-    const lvl = f.dx_ow_hint | 0, key = lvl ? this.hintKey(st, lvl) : 'ow_wait_' + st;
-    return top(() => this.say([['ow_tali', key]]));
+    const lvl = f.dx_ow_hint | 0, lines = (lvl && this.hintLines(st, lvl)) || [['ow_tali', 'ow_wait_' + st]];
+    return top(() => this.say(lines));
   }
   // her demonstration: to her ring, a throw off her X into the bell, back; the rest of the rule
   demo() {
@@ -494,7 +502,7 @@ export class OffTheWall extends ChapterBase {
         if (this.thr.court && !this.thr.magic && this.tali()?.present && !this._dudSaid) { this._dudSaid = true; this.later(0.6, () => this.say([['ow_tali', 'ow_dud']])); }
       } else if (!flying && this.thr) {
         const T = this.thr; this.thr = null;
-        if (T.court && !T.rung && T.magic) { const k = this.miss(); if (k && this.tali()?.present && g.state === 'play') this.say([['ow_tali', k]]); }
+        if (T.court && !T.rung && T.magic) { const k = this.miss(); if (k && this.tali()?.present && g.state === 'play') this.say(k); }
       }
     }
     if (h.mp >= 1) this._dudSaid = false;

@@ -124,7 +124,7 @@ check('afterwards: Snuff on who buys her bread, Tavo carries the rolls to the de
 // chapter 3's own lines for Nara and Oku are untouched
 const n1 = await ev(() => { P.talk('nara'); P.talk('oku'); return 1; });
 const n1l = await said();
-check('Nara and Oku keep chapter 3\'s lines (the main story first)', n1l.some((l) => /cloud flower|Baldino\?|Vesk's people/.test(l)) && n1l.some((l) => /Before the project, these mills|Three mills/.test(l)), n1l);
+check('Nara and Oku keep chapter 3\'s lines (the main story first)', n1l.some((l) => /cloud flower|Baldino\?|Vesk's people/.test(l)) && n1l.some((l) => /Before the Project, these mills|Three mills/.test(l)), n1l);
 
 // after the shield drops (ISO): the lines move on
 iso('chapter 3: the shield brought down by its flag (c2_plan, c2_key, c2_broadcast, the three mills, c2_shield)');

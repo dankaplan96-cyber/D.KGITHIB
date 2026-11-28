@@ -75,6 +75,30 @@ const RESUME_WINDOW = 150; // s: coming back to a track within this resumes it
 const CACHE = 3; // decoded buffers kept (a decoded 3 min stereo track is ~69 MB at 48 kHz)
 const BAR_WAIT = 3.2; // s: the longest a change of place waits for the old track's next bar line
 
+// P156 (the user, the itch.io pilot, 28.11: "the title screen's music starts late"): the title's track is asked for first,
+// as the page starts — before the baked geometry, the cast's models and any other music (prefetchTitleMusic, from main.js
+// before anything else is fetched) — the manifest and the track's bytes in parallel; the bytes are decoded on the
+// loading screen's prepared (suspended) AudioContext before the title shows (Music.preload), so the first key or click
+// inside the game — the "Run game" click on itch.io is outside the game's frame and does not count — only resumes the
+// context: the music is already there. Nothing waits on these fetches: the title shows when the game is ready; a track
+// still on its way plays the moment it arrives.
+const EARLY = { manifest: null, bytes: new Map() };
+const musicUrl = () => (typeof window !== 'undefined' && window.LBA_MUSIC_URL) || 'assets/music/';
+export function prefetchTitleMusic(url = musicUrl()) {
+  if (EARLY.manifest || typeof fetch !== 'function') return EARLY.manifest;
+  const name = MOODS.title, json = (r) => (r.ok ? r.json() : null), bin = (r) => (r.ok ? r.arrayBuffer() : null);
+  const guess = fetch(url + name + '.mp3').then(bin).catch(() => null);   // (the renders are named after their track)
+  EARLY.manifest = fetch(url + 'manifest.json').then(json).catch(() => null);
+  EARLY.bytes.set(name, EARLY.manifest.then((m) => {
+    const f = m?.tracks?.[name]?.file;
+    return !f || f === name + '.mp3' ? guess : fetch(url + f).then(bin).catch(() => null);
+  }));
+  EARLY.t0 = typeof performance !== 'undefined' ? performance.now() : 0;
+  return EARLY.manifest;
+}
+// a prefetched track's bytes, once (decodeAudioData takes the buffer over); null when there are none
+function takeEarly(name) { const b = EARLY.bytes.get(name); if (b) EARLY.bytes.delete(name); return b || null; }
+
 function spec(name) {
   if (!(name in MOODS)) return name ? { track: name, gain: 1 } : null; // a track name used directly
   const m = MOODS[name];
@@ -119,7 +143,7 @@ export class Music {
       if (this.held) return;
       if (this.combat && this.ctx && this.ctx.currentTime - (this._lastCombatCall || 0) > 2.5) { this.combat = false; this.threatT = 0; this._update('combatOut'); }
     }, 1000);
-    this.ready = fetch(this.url + 'manifest.json').then((r) => r.json()).then((m) => { this.manifest = m; this._update(); })
+    this.ready = (EARLY.manifest || Promise.resolve(null)).then((m) => m || fetch(this.url + 'manifest.json').then((r) => r.json())).then((m) => { this.manifest = m; this._update(); })   // (P156: the manifest asked for as the page started)
       .catch((e) => { console.warn('music manifest unavailable', e); this.manifest = { tracks: {} }; });
   }
 
@@ -329,10 +353,26 @@ export class Music {
     const info = this.manifest?.tracks?.[name];
     if (!info || !this.ctx) return Promise.resolve(null);
     e = { buf: null, used: performance.now() };
-    e.promise = fetch(this.url + info.file).then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+    const early = takeEarly(name);   // (P156: the title's bytes, fetched as the page started)
+    e.promise = (early || Promise.resolve(null)).then((ab) => ab || fetch(this.url + info.file).then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }))
       .then((ab) => new Promise((res, rej) => this.ctx.decodeAudioData(ab, res, rej)))
       .then((buf) => { e.buf = buf; this._evict(); this._log(`loaded ${name}`); return buf; })
       .catch((err) => { console.warn('music load failed', name, err); this.buffers.delete(name); return null; });
+    this.buffers.set(name, e);
+    return e.promise;
+  }
+  // P156: the title's track decoded ahead, on the loading screen's prepared context (audio.prepare: made suspended where the
+  // browser wants a key or click first; decoding needs no gesture), so it is ready before the title shows. A promise of
+  // the buffer, or null (no context, no prefetch, a failed fetch: then load() fetches it as before)
+  preload(ctx) {
+    const name = MOODS.title, have = this.buffers.get(name);
+    if (have) return have.promise;
+    const early = takeEarly(name);
+    if (!early || !ctx) { if (early) EARLY.bytes.set(name, early); return Promise.resolve(null); }
+    const e = { buf: null, used: performance.now() };
+    e.promise = early.then((ab) => (ab ? new Promise((res, rej) => ctx.decodeAudioData(ab, res, rej)) : null))
+      .then((buf) => { if (!buf) { this.buffers.delete(name); return null; } e.buf = buf; this.preloadMs = Math.round(performance.now() - (EARLY.t0 || 0)); this._log(`preloaded ${name}`); return buf; })
+      .catch((err) => { console.warn('music preload failed', name, err); this.buffers.delete(name); return null; });
     this.buffers.set(name, e);
     return e.promise;
   }
@@ -409,6 +449,8 @@ export class Music {
           if (mode === 'top') inFade = FADE.top;
         }
         else if (r && this.ctx.currentTime - r.at < RESUME_WINDOW) offset = r.offset;
+        // (P156: the title's first start, nothing playing before it: in at once, not over an area's 2.6 s)
+        if (!now && !this.cueSpec && this.baseName === 'title' && want.track === MOODS.title) inFade = FADE.top;
         if (now) {
           if (waited) { const pos = this._pos(now, this.ctx.currentTime); this.lastBarSwitch = { track: now.name, wait: +wait.toFixed(2), offBar: +Math.min(...now.info.bars.map((b) => Math.abs(b - pos))).toFixed(3) }; }
           this._stop(now, fade);

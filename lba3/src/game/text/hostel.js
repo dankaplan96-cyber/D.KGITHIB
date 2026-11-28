@@ -16,8 +16,8 @@ Object.assign(STR.en, {
   // ---- the foreman (his office, by the old clone statues)
   hs_foreman_v: [
     "Twinsen! The Twinsen? Ordo, foreman. Forty of my people sleep here between shifts. Mind the rope round your old cell, they're proud of it.",
-    "The store below is the project's. The chief engineer's own men keep it. Pipe fittings, they tell me. Nobody of mine goes down there.",
-    "The Council sealed this place before any of us came. The diggers broke in, the project needed beds, and here we are.",
+    "The store below is the Project's. The chief engineer's own men keep it. Pipe fittings, they tell me. Nobody of mine goes down there.",
+    "The Council sealed this place before any of us came. The diggers broke in, the Project needed beds, and here we are.",
   ],
   hs_foreman_u: [
     "Mr Vesk's men packed up between two shifts. Every crate, gone. Pipe fittings don't need that much hurry.",
@@ -71,8 +71,8 @@ Object.assign(STR.en, {
   hs_worker3_s: ["We Wannies know tunnels. If the ground shakes, stand in a doorway. FunFrock's doorways are good ones."],
   hs_worker3_l: ["I'm going home soon. To the gas-lamps. But I'll miss your two suns. Don't tell anyone."],
   hs_worker4_v: [
-    "Sit, sit. Old Kesso remembers Zeelich before the project. Quiet. Poor. Quiet.",
-    "The young ones think the project will make us all rich. I think it will make someone rich.",
+    "Sit, sit. Old Kesso remembers Zeelich before the Project. Quiet. Poor. Quiet.",
+    "The young ones think the Project will make us all rich. I think it will make someone rich.",
   ],
   hs_worker4_u: ["You see? Someone. Not us."],
   hs_worker4_s: ["I've lived through worse. Not much worse. Sit down, there's room on the bench."],
@@ -86,7 +86,7 @@ Object.assign(STR.en, {
 
   // ---- the Council's plaque at the old bricking
   hs_plaque1: "(A bronze plaque, green with age: 'SEALED BY ORDER OF THE CITADEL ISLAND COUNCIL AFTER FUNFROCK'S FALL. NEVER AGAIN.')",
-  hs_plaque2: "So that's why nobody ever spoke of it. Sealed, and everyone glad to forget. Until the project's diggers broke back in.",
+  hs_plaque2: "So that's why nobody ever spoke of it. Sealed, and everyone glad to forget. Until the Project's diggers broke back in.",
   // ---- the brass plaque at his old cell
   hs_cellplaque1: "(A brass plaque on the rope: 'CELL 2'. Scratched under it in Esmer letters, and again in ours: 'The hero slept here. Do not touch his marks.')",
   hs_cellplaque2: "They've made it a museum. I'm not sure how I feel about that.",
@@ -100,9 +100,13 @@ Object.assign(STR.en, {
   hs_notes1: "(Vesk's notebook. Small, neat handwriting.) 'Found it on FunFrock's old plans: an asylum under the fort, sealed by their Council. Nobody here will set foot in it. Perfect.'",
   hs_notes2: "'Crystals to the boiler room. The workers are told: pipe fittings. Ordo asks no questions. Good.'",
   hs_notes3: "'The readings rise every day. Twinsun's people call it noise. Let them.'",
-  hs_notes_tw: "He hid this place on purpose. A hostel upstairs for the project's good name, and his store under it.",
+  hs_notes_tw: "He hid this place on purpose. A hostel upstairs for the Project's good name, and his store under it.",
   hs_box: "His strongbox isn't locked. He didn't think anyone would get this far.",
   hs_box_empty: 'Empty.',
   // ---- the empty store (chapters 3 on)
   hs_store_empty: 'Swept clean. Square marks in the dust where the crates stood.',
+  // VESK-176 (P176): Vesk carries both worlds: his mother a Quetch from Citadel, his father a Zeelich docker (docs/lba-maturity/VESK-176.md)
+  vk_hs_pic: "(Tucked in the back cover: an old picture of Citadel's harbour, soft from handling, with no Project lift on the quay. On the back, in another hand: 'Go and see it for me.')",
+  vk_hs_pic_tw: "Our harbour, before the Project ever came. Who asked him to come and see it?",
+  vk_hs_pic2: "(The old picture of Citadel's harbour is still in the back of the notebook. 'Go and see it for me.')",
 });

@@ -96,14 +96,14 @@ if (ONLY.includes('A')) {
   // (Mother Pudd's round takes her home now and then: talked to where she is, out or at home behind her door)
   const a2 = await ev(() => { const G = game; for (let i = 0; i < 60 && !P.npc('pf_vill1')?.present; i++) G.step(1); const k = P.talk('pf_vill1'); return { k: k.r }; });
   const a2l = await said();
-  check('A: on the Platform, Foreman Krum (TALK): four miners down the deep seam in the project\'s cage, the incline boarded, ask Vash at the Lift Dock; Mother Pudd (TALK): her Tull below', a1.k === 'talked' && a1.heard && has(a1l, /deep seam in the project's cage/) && has(a1l, /Ask Vash at the Lift Dock/) && a2.k === 'talked' && has(a2l, /My Tull is down the deep seam/), { a1, a2, a1l, a2l });
+  check('A: on the Platform, Foreman Krum (TALK): four miners down the deep seam in the project\'s cage, the incline boarded, ask Vash at the Lift Dock; Mother Pudd (TALK): her Tull below', a1.k === 'talked' && a1.heard && has(a1l, /deep seam in the Project's cage/) && has(a1l, /Ask Vash at the Lift Dock/) && a2.k === 'talked' && has(a2l, /My Tull is down the deep seam/), { a1, a2, a1l, a2l });
   await shot('wave6-01-platform-mouth');
   const a3 = await ev(() => { const r = walkIn('wm_gallery'); const h = game.hero.pos; return { ...r, y: +h.y.toFixed(2), x: +(h.x - 12100).toFixed(1) }; });
   check('A: the Wannies\' mine mouth on the Platform is a door (INPUT): in at the old incline\'s head, up behind the project\'s boards (2.7–3 m up, the west end of the deep seam)', a3.room === 'wm_gallery' && a3.y > 2.5 && a3.x < -14, a3);
   await shot('wave6-02-incline-top');
   const a4 = await ev(() => { const G = WM.gallery; const u = P.use(G.back.x, G.back.z, { kind: 'zo_back', near: 1.6, match: 2.6 }); return { u: u.r }; });
   const a4l = await said();
-  check('A: the boards from behind (E): the back of the project\'s boards, the deep shift\'s voice — don\'t knock them from up here, get the cage down, the buyer has the key', a4.u === 'used' && has(a4l, /back of the project's boards/) && has(a4l, /Get the cage down/), { a4, a4l });
+  check('A: the boards from behind (E): the back of the project\'s boards, the deep shift\'s voice — don\'t knock them from up here, get the cage down, the buyer has the key', a4.u === 'used' && has(a4l, /back of the Project's boards/) && has(a4l, /Get the cage down/), { a4, a4l });
   const a5 = await ev(() => outOf('wm-out'));
   check('A: out of the old mouth again (INPUT): on the Platform before the mine', a5.room === 'isle_platform', a5);
 }
@@ -122,7 +122,7 @@ if (ONLY.includes('B')) {
   const b2l = await said();
   const b3 = await ev(() => { const k = P.talk('zo_explorer'); return { k: k.r }; });
   const b3l = await said();
-  check('B: the Imperial Hotel by its door (INPUT): the register (E) — SORREL, project buyer, account at the harbour bar; Old Haskel (TALK) — the cage\'s motor coughs in the gas, brake on the cough', b2.room === 'otrhotel' && b2b.u === 'used' && b2b.reg && has(b2l, /SORREL, project buyer/) && b3.k === 'talked' && has(b3l, /Brake on the cough/), { b2, b2b, b3, b2l, b3l });
+  check('B: the Imperial Hotel by its door (INPUT): the register (E) — SORREL, project buyer, account at the harbour bar; Old Haskel (TALK) — the cage\'s motor coughs in the gas, brake on the cough', b2.room === 'otrhotel' && b2b.u === 'used' && b2b.reg && has(b2l, /SORREL, Project buyer/) && b3.k === 'talked' && has(b3l, /Brake on the cough/), { b2, b2b, b3, b2l, b3l });
   const b4 = await ev(() => { outOf(); const r = walkIn('otrbar'); const lys = P.npc('zo_singer'); return { ...r, lys: !!lys?.present, onStage: lys ? +lys.pos.y.toFixed(2) : null, coins: game.hero.coins, curtain: +BAR.stage.x.toFixed(1), region: regionOf() }; });
   check('B: the harbour bar by its door (INPUT): Lys stands on the stage (0.9 m up), the curtains drawn; the map\'s region inside is Otringal (was \'citadel\')', b4.room === 'otrbar' && b4.lys && b4.onStage > 0.8 && b4.region === 'isle_otringal', b4);
   await shot('wave6-04-bar-curtain-shut');

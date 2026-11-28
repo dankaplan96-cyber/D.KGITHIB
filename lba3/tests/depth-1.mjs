@@ -99,7 +99,7 @@ check('ISL-1: before Jaspa asks, the tray is only looked at (INPUT): its line, n
 const g2 = await ev(() => ({ r: P.talk('il_jaspa').r, ask: !!game.flags.dx_jaspa_ask }));
 const g2l = await said();
 await closeup('depth-isl1-03-tray-close', 'tray');
-check('ISL-1: Jaspa (TALK): his own line first, then the favour: cold stones for the project, warm ones fined; "warm ones sweat"', g2.r === 'talked' && g2.ask && has(g2l, /Blue for the project/) && has(g2l, /only takes cold stones/) && has(g2l, /warm ones sweat/) && g2l.findIndex((l) => /Blue for/.test(l)) < g2l.findIndex((l) => /only takes cold/.test(l)), { g2, g2l });
+check('ISL-1: Jaspa (TALK): his own line first, then the favour: cold stones for the project, warm ones fined; "warm ones sweat"', g2.r === 'talked' && g2.ask && has(g2l, /Blue for the Project/) && has(g2l, /only takes cold stones/) && has(g2l, /warm ones sweat/) && g2l.findIndex((l) => /Blue for/.test(l)) < g2l.findIndex((l) => /only takes cold/.test(l)), { g2, g2l });
 // a wrong attempt: the first (cold) to PROJECT, the second (warm) to PROJECT too
 const g3 = await ev(() => { const G = game, h = G.hero, out = {};
   out.t0 = take(); out.h0 = held();

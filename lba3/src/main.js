@@ -12,6 +12,7 @@ import { preloadCharacters } from './game/characters.js';
 import { Environment } from './engine/environment.js';
 import { Weather, weatherEnabled } from './game/weather.js';
 import { AudioEngine } from './engine/audio.js';
+import { prefetchTitleMusic, MOODS } from './engine/music.js';
 import { driveMouth, setVoiceMode } from './engine/voice.js';
 import { Perf, gpuQuality, oldGpuQuality, integratedGpu, startupMark, startupReport } from './engine/perf.js';
 import { Bench } from './engine/bench.js';
@@ -106,6 +107,11 @@ const TALK_ABOVE = 1.8;   // no Talk prompt for someone more than this far below
 const GOAL_FACE = 0.25, GOAL_R = 1.0, GOAL_R_NPC = 0.4;
 // FACE-PICK (findInteractable's facingPick): a thing he faces within 60°, a person within ~39°, counts as faced
 const FACE_THING = 0.5, FACE_NPC = 0.78, LINE_ALONG = 0.2, GOAL_KEEP = 0.85;
+// P172: the states the pause menu opens from (and returns to); a door's fade queues it (Game.pause)
+const PAUSE_FROM = new Set(['play', 'dialog', 'cutscene']);
+// P162: a thing he faces within ~70° (REACH_FACE) answers up to REACH_MORE m past its reach (findInteractable's consider);
+// a container (giverInReach) the same, faced
+const REACH_FACE = 0.34, REACH_MORE = 0.5;
 // the states whose shot frames Twinsen on purpose: no see-through silhouette (setState)
 const SIL_OFF = new Set(['dialog', 'cutscene', 'shop']);
 // AIM-PLATE (aimPlate): on a throw plate = within PLATE_R m of its middle, facing its line within PLATE_A rad
@@ -302,7 +308,7 @@ const SHOP = [
 
 class Game {
   constructor() {
-    this.settings = { lang: 'en', controls: 'classic', camera: 'follow', autoControls: 'on', camDist: 'far', hud: 'lba', visual: '2026', quality: 'high', res: 'auto', fps: 'auto', aa: 'msaa', music: 0.55, sfx: 0.8, voice: 0.8, voiceMode: 'expressive', textSpeed: 'normal', autoTalk: (typeof navigator !== 'undefined' && navigator.webdriver) ? 'off' : 'on', textSize: 'normal', shake: 'on', weather: 'on', difficulty: 'normal', aimAssist: 'normal', lockMode: 'toggle', minimap: 'north', tips: 'on', ...store.get(SET_KEY) };
+    this.settings = { lang: 'en', controls: 'classic', camera: 'follow', autoControls: 'on', camDist: 'far', hud: 'lba', visual: '2026', quality: 'high', res: 'auto', fps: 'auto', aa: 'msaa', music: 0.55, sfx: 0.8, voice: 0.8, voiceMode: 'real', textSpeed: 'normal', autoTalk: (typeof navigator !== 'undefined' && navigator.webdriver) ? 'off' : 'on', textSize: 'normal', shake: 'on', weather: 'on', difficulty: 'normal', aimAssist: 'normal', lockMode: 'toggle', minimap: 'north', tips: 'on', ...store.get(SET_KEY) };
     if (!['lba', 'follow', 'free'].includes(this.settings.camera)) this.settings.camera = 'lba';
     // (the user, 4.11: the camera's default distance is Medium; a stored Far from before this default moves once)
     if (!this.settings.camDistV2) { if (this.settings.camDist === 'far') this.settings.camDist = 'medium'; this.settings.camDistV2 = 1; store.set(SET_KEY, this.settings); }
@@ -326,8 +332,12 @@ class Game {
     // (The user, 14.11, after the A/B: Expressive and Classic "the best"; both Words versions "terrible, not pleasant to
     //  the ear at all". Words left the menu; a saved 'words' — the old default or a choice — loads as Expressive.
     //  P161/P163: the Words engine and the live synthesis are gone from the game; both styles play phrase banks only.)
-    if (!['expressive', 'classic'].includes(this.settings.voiceMode)) this.settings.voiceMode = 'expressive';
-    this.settings.voiceV = 3;
+    // P170 (the user, 28.11): 'real', the default from now on: the real English voices (ElevenLabs, assets/voice-el) where
+    //  a line is dubbed, the Expressive voice for the rest. Settings saved before (voiceV < 4) with the old default,
+    //  Expressive, move to Real; a Classic chosen by hand stays.
+    if (!(this.settings.voiceV >= 4) && this.settings.voiceMode === 'expressive') this.settings.voiceMode = 'real';
+    if (!['real', 'expressive', 'classic'].includes(this.settings.voiceMode)) this.settings.voiceMode = 'real';
+    this.settings.voiceV = 4;
     // HE-TEXT (the user, 16.11): Settings → Game → Language, English (the default) or Hebrew. A language saved before
     // the choice came back (langV) was never chosen here (the game was English only, whatever was stored): English.
     if (this.settings.langV !== 1 || !['en', 'he'].includes(this.settings.lang)) this.settings.lang = 'en';
@@ -733,6 +743,8 @@ class Game {
     //  one: making it took 385–446 ms of the main thread on the laptop, on the click on New Game (audio.js init))
     await nextPaint(); lap('paint');
     this.audio.prepare?.();
+    // (P156: and the title's track decoded on it now, from the bytes fetched as the page started: ready before the title)
+    this.titleMusic = this.audio.music?.preload?.(this.audio._pre) || Promise.resolve(null);
     lap('audioContext');
     await step('Almost there…', 0.96, 'shadowPrograms', 1000);
     // (TITLE-LOAD: the depth programs a few kinds of caster at a time, a painted frame between: each chunk's compile is its
@@ -767,7 +779,13 @@ class Game {
     sessionStorage.removeItem(BOOT_KEY);
     loadBar(1, 150);
     try { localStorage.setItem(LOADT_KEY, JSON.stringify({ total: this.loadTimes.total, shaders: this.loadTimes.shaders, pace: this.regions.speed, prep: this.loadTimes.prep })); } catch { /* (private mode) */ }
+    // (P156: a title track still decoding gets a moment more — never a wait on a fetch: a slow one plays when it arrives)
+    if (this.titleMusic) await Promise.race([this.titleMusic, new Promise((r) => setTimeout(r, TITLE_MUSIC_WAIT))]);
+    this.loadTimes.titleMusic = !!this.audio.music?.buffers.get(MOODS.title)?.buf;
     $('#loading').classList.add('hidden');
+    // (P156: in a page's frame — itch.io runs the game in one — the keys go to the frame only once it has the focus: the
+    //  "Run game" click left it on the page round it, so the first key did nothing, sound included)
+    try { if (window.top !== window && document.hasFocus && !document.hasFocus()) window.focus(); } catch { /* a frame of another origin: focus() is still allowed on itself */ }
     // the loading tune hands over to the game's music where the window may play sound unasked (the desktop app)
     if (window.loadMusicEnd?.(true)) this.audio.init();
     else {
@@ -958,6 +976,7 @@ class Game {
   updateTransition(dt) {
     const T = this.trans;
     if (!T) return;
+    if (this.state === 'pause') return;   // (P172: a fade waits under the pause menu)
     const f = $('#fade');
     f.style.transition = 'none';
     // (a freshly built area's shaders may take longer than a known one's: up to 20 s behind its card)
@@ -1761,6 +1780,9 @@ class Game {
     setTimeout(() => location.reload(), 500);
   }
   setState(s) {
+    // (P172: the pause menu up: a change of state from anything but the menu itself — a story's timer, a callback of a
+    //  scene or a door — is kept for Resume, not made under the menu)
+    if (this.state === 'pause' && s !== 'pause' && !this._inAct && this.screen) { this.pausedFrom = s; return; }
     const was = this.state;
     this.state = s;
     if (s !== was) startupMark(s === 'play' ? 'play' : 'state ' + s);   // (STABILIZATION: the start trace's phases: perf.js)
@@ -2017,7 +2039,12 @@ class Game {
     return moved;
   }
 
+  // (P172: the menu's own actions may change the state while it is up: setState knows them by _inAct)
   act(a, btn) {
+    this._inAct = (this._inAct || 0) + 1;
+    try { return this._act(a, btn); } finally { this._inAct--; }
+  }
+  _act(a, btn) {
     switch (a) {
       // Continue: the newest of the autosave and the manual slots (SAVE-SLOTS)
       case 'continue': { const n = this.newestSlot(); if (n != null) this.startContinue(slotKey(n)); break; }
@@ -2057,10 +2084,13 @@ class Game {
       case 'resetkeys': this.settings.keys = {}; this.applySettings(); this.buildRebind(); break;
       case 'back': this.closeChild(); break;
       case 'exitapp': window.desktop?.quit(); break; // (the desktop app only: desktop/preload.js)
-      case 'resume':
+      case 'resume': {
         this.hideScreens();
-        if (this.cine) { this.setState('cinematic'); this.cine.resume(); } else this.setState('play');
+        const back = this.pausedFrom; this.pausedFrom = null;
+        if (this.cine) { this.setState('cinematic'); this.cine.resume(); } else this.setState(back && back !== 'pause' ? back : 'play');
+        this.input.clearEdges?.();
         break;
+      }
       case 'quit': {
         // (never save half a cinematic) — a full storage asks once before quitting without the save
         const r = this.cine ? 'skip' : this.save(false);
@@ -2096,12 +2126,22 @@ class Game {
     }
   }
 
+  // P172 (a pilot tester, 28.11: Esc in Twinsen's cellar — "the menu didn't open properly and nothing worked", a reload):
+  // the pause menu opens from play, a talk or a story scene, and from a door's fade or an area built behind the black once
+  // the new scene is there (_pauseWanted); it remembers the state it came from (pausedFrom) and Resume returns to it.
+  // While it is up nothing but the menu changes the game's state (setState: a story's timer or a scene's callback that
+  // fires meanwhile is kept for Resume), and a door's fade waits (updateTransition): the menu, the keys and the scene behind
+  // it can no longer come apart (a talk or a room started under the open menu left it shown and dead)
   pause() {
-    if (this.state === 'cinematic' && this.cine) { this.pauseThumb = null; this.cine.pause(); this.setState('pause'); this.showScreen('pause'); return; }
-    if (this.state !== 'play') return;
+    if (this.state === 'cinematic' && this.cine) { this.pauseThumb = null; this.cine.pause(); this.pausedFrom = null; this.setState('pause'); this.showScreen('pause'); return; }
+    if (this.trans) { if (PAUSE_FROM.has(this.state)) this._pauseWanted = true; return; }
+    if (!PAUSE_FROM.has(this.state)) return;
+    this._pauseWanted = false;
+    this.pausedFrom = this.state;
     this.pauseThumb = null; this._thumbTok = (this._thumbTok || 0) + 1;
     this.setState('pause');
     this.showScreen('pause');
+    this.input.clearEdges?.();
     // SAVE-SLOTS: the picture for a save slot, taken from the frame drawn as the pause menu opens (after this frame's
     // render, before the browser shows it and clears the canvas); never on a session where it once took too long
     if (!this.thumbOff) { const f0 = this.renderer.renderer.info.render.frame; queueMicrotask(() => this.grabThumb(f0)); }
@@ -2328,7 +2368,7 @@ class Game {
       hud: () => t('set_h_hud_' + (s.hud === 'lba' ? 'lba' : 'modern')),
       weather: () => t('set_h_wx_' + (s.weather === 'off' ? 'off' : 'on')),
       music: () => t('set_h_music'), sfx: () => t('set_h_sfx'), voice: () => t('set_h_voice'),
-      voiceMode: () => t('set_h_vm_' + (s.voiceMode === 'classic' ? 'classic' : 'expressive')),
+      voiceMode: () => t('set_h_vm_' + (s.voiceMode === 'classic' ? 'classic' : s.voiceMode === 'real' ? 'real' : 'expressive')),
     };
     hint.fps = () => { const base = t('set_h_fps_' + (s.fps === '30' ? '30' : s.fps === '60' ? '60' : 'auto')), on = this.frameRateOnScreen(); return on ? base + ' ' + t(on.even ? 'set_h_fps_even' : 'set_h_fps_screen', on) : base; };   // (PACE-ALL: Unlimited's even pace)   // (the user, 18.11: a steady 30 FPS option)
     const q = hint.quality; hint.quality = () => q() || t('set_h_q_hand');
@@ -2501,7 +2541,15 @@ class Game {
     const consider = (d, max, o) => {
       const x = px, z = pz;
       px = pz = NaN;
-      if (!(d < max)) return;
+      // P162 (the user, 28.11: "interacting with crates and doors needs a very exact stance"): a thing — not a person — is in
+      // reach a little further, REACH_MORE m past its own reach, when he faces it within ~70° (REACH_FACE): its point is often
+      // inside its body (a door in its frame, a shed's hatch, a sign's post, a seal's ring) and his body stopped him 1.5–2 m
+      // from it. The ranking (the score below) is as it was: only the gate is wider, so the nearer, faced thing still wins
+      if (!(d < max)) {
+        if (o.kind === 'npc' || !(x === x)) return;
+        const dx = x - h.pos.x, dz = z - h.pos.z, dd = Math.hypot(dx, dz), fc = dd > 1e-3 ? (dx * fx + dz * fz) / dd : 1;
+        if (!(fc >= REACH_FACE && dd + (1 - fc) * 0.2 < max + REACH_MORE)) return;
+      }
       const s = d + (o.kind === 'npc' && !o.behind ? -0.35 : 0);
       const i = C.n++;
       C.o[i] = o; C.s[i] = s; C.x[i] = x; C.z[i] = z;
@@ -2708,11 +2756,17 @@ class Game {
   // the unsearched giver a hop here would search (in reach, about level with him), or null
   giverInReach() {
     const h = this.hero;
+    // (P162: a container he faces within ~70° answers up to REACH_MORE m further: a barrel behind another, a crate stack's
+    //  middle; the nearest of those in reach)
+    const fx = Math.sin(h.angle), fz = Math.cos(h.angle);
+    let best = null, bd = Infinity;
     for (const gv of this.givers()) {
-      if (Math.hypot(h.pos.x - gv.x, h.pos.z - gv.z) > gv.r || Math.abs(h.pos.y - (gv.y ?? h.pos.y)) > 1.5 || this.giverTaken(gv)) continue;
-      return gv;
+      const dx = gv.x - h.pos.x, dz = gv.z - h.pos.z, d = Math.hypot(dx, dz), fc = d > 1e-3 ? (dx * fx + dz * fz) / d : 1;
+      if (d > gv.r + (fc >= REACH_FACE ? REACH_MORE : 0) || Math.abs(h.pos.y - (gv.y ?? h.pos.y)) > 1.5 || this.giverTaken(gv)) continue;
+      const s = d;   // (the nearest)
+      if (s < bd) { bd = s; best = gv; }
     }
-    return null;
+    return best;
   }
   // CONTAINERS: the bonus pops out toward Twinsen, lands and stays until he takes it (no 20 s timeout: the user's
   // rule), in the save as `loot` under the giver's key, so nothing is lost between the search and the taking (a save,
@@ -3419,6 +3473,7 @@ class Game {
 
     if (this.trans && this.state === 'play') {
       // frozen while the screen fades (through a door, the hero walks on)
+      if (input.pressed('pause')) this.pause();   // (P172: the menu opens when the new scene is there)
       this.transWalk(dt);
       this.camRig.update(dt, this.hero.pos, this.hero.angle, false, null);
       this.occluders(dt);
@@ -3426,6 +3481,7 @@ class Game {
       case 'title': case 'loading': this.titleCamera(dt); this.menuNav(); break;
       case 'play': this.updatePlay(dt); break;
       case 'dialog':
+        if (input.pressed('pause')) { this.pause(); break; }   // (P172: the menu over a talk; Resume returns to it)
         this.hud.updateDialog(dt);
         if (input.pressed('interact') || input.pressed('action') || input.pressed('click') || input.pressed('recenter')) { this.tutorial.event('advance'); this.hud.advance(); }
         this.tutorial.dialog();   // (OPENING-TUT: the box's key hint, in the device in use)
@@ -3467,6 +3523,7 @@ class Game {
         break;
       case 'cinematicEnd': break; // (a skip's short dip to black)
       case 'cutscene':
+        if (input.pressed('pause')) { this.pause(); break; }   // (P172)
         this.cutscene?.(dt);
         this.camRig.update(dt, this.hero.pos, this.hero.angle, false, null);
         this.occluders(dt);
@@ -3563,7 +3620,7 @@ class Game {
     this.dirty = true;
     this.tutorial.update(dt);   // (OPENING-TUT: before the keys below act, so it sees the inventory's and the map's)
     this.heroFace(dt);   // (FACE-1: his face from what is happening: a fight, low health)
-    if (input.pressed('pause')) { this.pause(); return; }
+    if (input.pressed('pause') || this._pauseWanted) { this.pause(); return; }
     if (input.pressed('map') && h.hasBall) { this.setState('map'); this.hud.openHolomap(); return; }
     if (input.pressed('inventory')) { this.setState('inventory'); this.inventory.show(true); this.audio.play('select'); return; }
     if (input.down('wheel') && !h.noBehaviours) {
@@ -3674,6 +3731,9 @@ class Game {
 }
 
 const MAX_STEP = 1 / 30, MAX_SUB = 4, STEP_TOL = 0.1; // (see Game.advance)
+// P156: the longest the title waits for its own music still decoding (ms): the bytes are fetched from the page's start, so
+// they are normally decoded long before; a slow fetch is not waited on (it plays when it comes)
+const TITLE_MUSIC_WAIT = 600;
 // TITLE-LOAD: the longest slice of texture-layer reading (drawbatch.js warmLayers) in one task, behind the black or the
 // loading screen (ms; a slice ends at the first piece past it)
 const LAYER_SLICE_MS = 30;
@@ -3849,6 +3909,8 @@ const meaSting = () => {
   window.loadMusicEnd = end;
   setTimeout(() => end(false), 64000);
 };
+// P156: the title's music asked for before anything else the page fetches (engine/music.js prefetchTitleMusic)
+prefetchTitleMusic();
 if (SPLASH_MS) meaSting();
 loadBar(0.08);
 // resolves after the browser has painted (so a loading message shows before a long synchronous step)

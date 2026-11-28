@@ -33,6 +33,7 @@ import { WATER_FLOOR } from '../../engine/physics.js';
 // CLOVER-BALANCE option A (the user, 25.11): the cloud-canal crate, Ilka's tin and the frozen chest pay kashes, no clover leaf
 export const KIT2B_KASHES = { crate: 22, dtin: 10, chest: 20 };
 import '../text/kit2b.js';
+import '../text/puzzles182.js';
 
 export const LINE_PRICE = 25;
 const DRAW_R = 1.7;   // m: near enough to a heat source to draw its heat
@@ -378,6 +379,7 @@ export class Kit2b extends ChapterBase {
       if (C) { if (this.onLanding()) out.push(C.toShore); else out.push(C.toLanding); if (!this.f.e2b_crate) out.push(C.crateT); }
       if (this.mill && this.game.hero.pos.y < this.mill.ty - 1) out.push(this.mill.ringT);   // (from below the gallery)
     }
+    out.push(...(this.story.depth?.w5?.lineTins?.() || []));   // (P182: Baldino's tins: the cord slips off, story/wave5.js)
     return out;
   }
   arrived(where) {
@@ -503,7 +505,17 @@ export class Kit2b extends ChapterBase {
     g.save(false);
     return true;
   }
-  gainLine() { return this.gain('line', 'it_line', 'e2b_toast_linehow'); }   // (arsenal.js: Nara's case)
+  gainLine() { return this.gain('line', 'it_line', 'e2b_toast_linehow', () => this.lineTip()); }   // (arsenal.js: Nara's case)
+  // P182: where to try it, said at the purchase (it waited for the next visit to her case): Nara if she is by her case,
+  // else her card by the jar. Once (e2b_tip, as before); her gift in chapter 9 says it itself
+  lineTip() {
+    const g = this.game, f = this.f;
+    if (f.e2b_tip || g.state !== 'play') return;
+    f.e2b_tip = true;
+    const n = this.speaker('nara');
+    const there = n?.present && this.roomId() === 'zeelich' && g.hero.distTo(n) < 7;
+    this.chain(there ? [['nara', 'e2b_nara_tip']] : [['hero', 'p182_line_note']], () => g.save(false));
+  }
   talkFirst(npc) {
     const g = this.game, f = this.f, A = this.A, id = npc.def.id;
     if (!this.canUse()) return false;

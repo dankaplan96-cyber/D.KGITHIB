@@ -6,6 +6,9 @@
   <meta name="theme-color" content="#0d1720">
   <title>The Awakening — a fan-made LBA tribute</title>
   <meta name="description" content="The Awakening: a free, unofficial fan-made tribute and sequel to Little Big Adventure 2, playable in the browser.">
+  <!-- P156: the title's music asked for first, as the page is read (src/engine/music.js prefetchTitleMusic takes them over) -->
+  <link rel="preload" href="assets/music/main_theme.mp3" as="fetch" crossorigin>
+  <link rel="preload" href="assets/music/manifest.json" as="fetch" crossorigin>
   <link rel="stylesheet" href="assets/fonts/rubik.css">
   <link rel="stylesheet" href="css/style.css">
   <script type="importmap">
@@ -197,7 +200,7 @@
         <div class="set-row" data-hint="music"><span class="set-label" data-i18n="music"></span><div class="set-slider"><input type="range" min="0" max="1" step="0.05" tabindex="-1" data-range="music"><output></output></div><p class="set-hint"></p></div>
         <div class="set-row" data-hint="sfx"><span class="set-label" data-i18n="sfx"></span><div class="set-slider"><input type="range" min="0" max="1" step="0.05" tabindex="-1" data-range="sfx"><output></output></div><p class="set-hint"></p></div>
         <div class="set-row" data-hint="voice"><span class="set-label" data-i18n="voice_vol"></span><div class="set-slider"><input type="range" min="0" max="1" step="0.05" tabindex="-1" data-range="voice"><output></output></div><p class="set-hint"></p></div>
-        <div class="set-row" data-hint="voiceMode"><span class="set-label" data-i18n="voice_mode"></span><div class="seg" data-setting="voiceMode"><button data-v="expressive" data-i18n="vm_expressive"></button><button data-v="classic" data-i18n="vm_classic"></button></div><p class="set-hint"></p></div>
+        <div class="set-row" data-hint="voiceMode"><span class="set-label" data-i18n="voice_mode"></span><div class="seg" data-setting="voiceMode"><button data-v="real" data-i18n="vm_real"></button><button data-v="expressive" data-i18n="vm_expressive"></button><button data-v="classic" data-i18n="vm_classic"></button></div><p class="set-hint"></p></div>
       </section>
     </div>
     <!-- UI-PASS: what the selected row does (its hint), one place under the panel -->

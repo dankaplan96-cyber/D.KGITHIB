@@ -67,7 +67,7 @@ const atlasTex = () => (ATLAS ??= canvasTex(ATLAS_W, ATLAS_H, (x) => {
   // (1) the landing's sign: 512..1024 × 0..128
   plate(512, 0, 512, 128, '#e8dcc0', '#2a1a10', ['CART STOP · LANE'], [52]);
   // (2) the cart's side plate: 0..512 × 128..192
-  plate(0, 128, 512, 64, '#e8e4d4', '#1f4f54', ['JOINT PROJECT · LIST CART'], [34]);
+  plate(0, 128, 512, 64, '#e8e4d4', '#1f4f54', ['SUNBRIDGE PROJECT · LIST CART'], [28]);   // (DIALOGUE-181: the longer name at 28 px fits the plate)
   // (3) the board's header: 512..1024 × 128..192
   plate(512, 128, 512, 64, '#1f4f54', '#e8e4d4', ['LIST CART · STOP 5 · LIGHTHOUSE PATH'], [22]);
   // (4) the schedule: 0..512 × 192..512 (every stop, every round; the lane's names)

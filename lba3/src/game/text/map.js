@@ -64,7 +64,7 @@ Object.assign(STR.en, {
   room_cellar: 'The cellar',
   room_well: 'The well cave',
   room_office: 'Water Office',
-  room_projoffice: 'Joint Project office',
+  room_projoffice: 'Sunbridge Project office',
   room_control: 'Station control room',
   room_workshop: "Baldino's workshop",
   room_lighttop: 'Lighthouse lamp room',
