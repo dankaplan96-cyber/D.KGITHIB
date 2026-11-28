@@ -1,6 +1,7 @@
 // Actors: the hero, NPCs, Grey Sentinels (+ the Warden), the magic ball,
 // projectiles, pickups and particles.
 import * as THREE from 'three';
+import { warmMaterial } from '../engine/warmup.js';
 import { createHumanoid, createBlobShadow, placeBlobShadow } from '../engine/rig.js';
 import { createCharacter, addSilhouette, writeBodyStencil, LOOKS, dressVariant } from './characters.js';
 import { TrackRunner } from '../engine/scripts.js';
@@ -1896,7 +1897,7 @@ export class Bolts {
     this.game = game;
     this.list = [];
     this.geo = new THREE.SphereGeometry(0.16, 10, 8);
-    this.mat = new THREE.MeshStandardMaterial({ color: '#ff8a7a', emissive: '#ff2a10', emissiveIntensity: 4 });
+    this.mat = warmMaterial(new THREE.MeshStandardMaterial({ color: '#ff8a7a', emissive: '#ff2a10', emissiveIntensity: 4 }));   // (PERF-167 A: its program made with the scene's, not on the first bolt)
   }
   fire(from, dir, speed, dmg) {
     const m = new THREE.Mesh(this.geo, this.mat);

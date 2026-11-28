@@ -25,7 +25,7 @@ import { LightPool, poolSize, BATTERY_LAMPS } from './engine/lightpool.js';
 import { ShadowCull, cellFor, MIN_PX } from './engine/shadowcull.js';
 import { DrawBatch, warmLayers, runFor } from './engine/drawbatch.js';
 import { TEXARRAY } from './engine/texarray.js';
-import { warmShadowPrograms, warmPassPrograms, syncWarm } from './engine/warmup.js';
+import { warmShadowPrograms, warmPassPrograms, syncWarm, warmMaterial } from './engine/warmup.js';
 import { Input, applyBindings, setKeyScheme, keyFor, keyLabel, REBINDABLE } from './engine/input.js';
 import { CameraRig } from './engine/camera.js';
 import { lerp, angleDiff, dampAngle } from './engine/math.js';
@@ -55,7 +55,7 @@ import { Weapons, freshArms } from './game/weapons.js';
 import { Gadgets } from './game/gadgets.js';
 import { createEnemy, Drone } from './game/enemies.js';
 import { koGone } from './game/death.js';
-import { tick as tickMarks } from './game/noticemark.js';   // (BEHAVIOUR-MODES: the enemies' "?" / "!")
+import { tick as tickMarks, warmMark } from './game/noticemark.js';   // (BEHAVIOUR-MODES: the enemies' "?" / "!")
 import { BehaviourMenu } from './game/behmenu.js';
 import { HUD } from './game/hud.js';
 import { Inventory } from './game/inventory.js';
@@ -425,6 +425,7 @@ class Game {
     this.renderer.setup(this.scene, this.camera);
     // (WEATHER-1: the rain lines and the motes compiled with the scene, not on the first rain; with the weather off, as before)
     { const ex = [this.env.rain, this.env.motes]; this.renderer.warmExtra = () => (weatherEnabled(this.settings) ? ex : null); }
+    warmMark(warmMaterial);   // (the enemies' "?" / "!" sprites: noticemark.js)
     this.renderer.warmSync = () => syncWarm(this.scene);   // (PERF-167 A: materials drawn only later, prepared with the scene: warmup.js)
     this.perf = new Perf(this.renderer.renderer); this.perf.game = this;
     // (PERF-BATTERY: the static casters drawn into a cached shadow map only when needed: engine/shadowcache.js)

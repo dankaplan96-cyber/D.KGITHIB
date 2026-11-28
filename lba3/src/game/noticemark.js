@@ -40,6 +40,11 @@ export function markTex() {
   return TEX;
 }
 
+// PERF-167 A: the marks' program made with the scene's (engine/warmup.js stand-ins), not on the first "?" in view: one
+// material as every mark's (made per enemy when first needed, below)
+let WARMED = null;
+export function warmMark(warm) { if (!WARMED && markTex()) WARMED = warm(new THREE.SpriteMaterial({ map: TEX.q, transparent: true, depthWrite: false, fog: false })); return WARMED; }
+
 const LIVE = new Set();
 let frame = 0;
 
