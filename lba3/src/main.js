@@ -107,6 +107,9 @@ const TALK_ABOVE = 1.8;   // no Talk prompt for someone more than this far below
 const GOAL_FACE = 0.25, GOAL_R = 1.0, GOAL_R_NPC = 0.4;
 // FACE-PICK (findInteractable's facingPick): a thing he faces within 60°, a person within ~39°, counts as faced
 const FACE_THING = 0.5, FACE_NPC = 0.78, LINE_ALONG = 0.2, GOAL_KEEP = 0.85;
+// P162: a thing he faces within ~70° (REACH_FACE) answers up to REACH_MORE m past its reach (findInteractable's consider);
+// a container (giverInReach) the same, faced
+const REACH_FACE = 0.34, REACH_MORE = 0.5;
 // the states whose shot frames Twinsen on purpose: no see-through silhouette (setState)
 const SIL_OFF = new Set(['dialog', 'cutscene', 'shop']);
 // AIM-PLATE (aimPlate): on a throw plate = within PLATE_R m of its middle, facing its line within PLATE_A rad
@@ -2510,7 +2513,15 @@ class Game {
     const consider = (d, max, o) => {
       const x = px, z = pz;
       px = pz = NaN;
-      if (!(d < max)) return;
+      // P162 (the user, 28.11: "interacting with crates and doors needs a very exact stance"): a thing — not a person — is in
+      // reach a little further, REACH_MORE m past its own reach, when he faces it within ~70° (REACH_FACE): its point is often
+      // inside its body (a door in its frame, a shed's hatch, a sign's post, a seal's ring) and his body stopped him 1.5–2 m
+      // from it. The ranking (the score below) is as it was: only the gate is wider, so the nearer, faced thing still wins
+      if (!(d < max)) {
+        if (o.kind === 'npc' || !(x === x)) return;
+        const dx = x - h.pos.x, dz = z - h.pos.z, dd = Math.hypot(dx, dz), fc = dd > 1e-3 ? (dx * fx + dz * fz) / dd : 1;
+        if (!(fc >= REACH_FACE && dd + (1 - fc) * 0.2 < max + REACH_MORE)) return;
+      }
       const s = d + (o.kind === 'npc' && !o.behind ? -0.35 : 0);
       const i = C.n++;
       C.o[i] = o; C.s[i] = s; C.x[i] = x; C.z[i] = z;
@@ -2717,11 +2728,17 @@ class Game {
   // the unsearched giver a hop here would search (in reach, about level with him), or null
   giverInReach() {
     const h = this.hero;
+    // (P162: a container he faces within ~70° answers up to REACH_MORE m further: a barrel behind another, a crate stack's
+    //  middle; the nearest of those in reach)
+    const fx = Math.sin(h.angle), fz = Math.cos(h.angle);
+    let best = null, bd = Infinity;
     for (const gv of this.givers()) {
-      if (Math.hypot(h.pos.x - gv.x, h.pos.z - gv.z) > gv.r || Math.abs(h.pos.y - (gv.y ?? h.pos.y)) > 1.5 || this.giverTaken(gv)) continue;
-      return gv;
+      const dx = gv.x - h.pos.x, dz = gv.z - h.pos.z, d = Math.hypot(dx, dz), fc = d > 1e-3 ? (dx * fx + dz * fz) / d : 1;
+      if (d > gv.r + (fc >= REACH_FACE ? REACH_MORE : 0) || Math.abs(h.pos.y - (gv.y ?? h.pos.y)) > 1.5 || this.giverTaken(gv)) continue;
+      const s = d;   // (the nearest)
+      if (s < bd) { bd = s; best = gv; }
     }
-    return null;
+    return best;
   }
   // CONTAINERS: the bonus pops out toward Twinsen, lands and stays until he takes it (no 20 s timeout: the user's
   // rule), in the save as `loot` under the giver's key, so nothing is lost between the search and the taking (a save,

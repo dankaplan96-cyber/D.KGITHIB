@@ -20,7 +20,7 @@ import { stepWalk } from './zeelift.js';
 import { storyJourney } from '../travelfilm.js';
 import { revealBeat, twoShot, solidAt } from './revealcam.js';
 import { PassThread } from './passline.js';
-import { VentRing } from './ventring.js';
+import { VentRing, VENT_REACH } from './ventring.js';
 import { CH7_NEW } from '../ch7stage.js';
 
 // (WC-1) the glider on the monks' slope for its departure film, from the monastery's gate, and where it is watched from
@@ -322,7 +322,7 @@ export class Observatory extends ChapterBase {
     } else if (r === 'hamalayi') {
       const V = this.M.vent;
       if (CH7_NEW) this.ring.interactables(consider, dist);   // (#18/#28: the ring, not the discs)
-      else if (f.c7_droneDown && !f.c7_vent) consider(dist(V.x, V.z), 4.2, { kind: 'c7vent', label: 'p_vent' });
+      else if (f.c7_droneDown && !f.c7_vent) consider(dist(V.x, V.z), VENT_REACH, { kind: 'c7vent', label: 'p_vent' });   // (P162)
     }
   }
   interact(it) {
