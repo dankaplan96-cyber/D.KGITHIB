@@ -88,8 +88,11 @@ export class Well71 {
     B.st.userData.clasp.rotation.z = 0;
     this.loose?.removeFromParent(); this.loose = null;
     if (f.w71_boss) this.dropStrainer(true);
+    Lt.rig.root.scale.setScalar(1); Lt.path = null;
     Lt.state = f.w71_boss ? 'gone' : f.w71_met ? 'wait' : 'nibble'; Lt.x = f.w71_met ? WL.crack.x - 0.9 : WL.little.x; Lt.z = f.w71_met ? WL.crack.z + 0.4 : WL.little.z;
     this.show();
+    if (B.state !== 'gone') this.poseBoss(0, B.state === 'guard' ? 'walk' : 'idle', 0);   // (posed where it stands, at once)
+    Lt.rig.root.position.set(Lt.x, 0, Lt.z); Lt.rig.root.rotation.y = Lt.a;
   }
   // the creatures are there only for the story's own visit (the opening film enters this room quietly: nothing of this)
   show() {
@@ -185,7 +188,8 @@ export class Well71 {
   }
   bossStep(dt) {
     const g = this.game, f = this.f, B = this.boss, h = g.hero, H = this.heroL(), pm = this.pump();
-    if (!B || B.state === 'gone' || !f.w71_bridge) return;
+    if (!B || B.state === 'gone') return;
+    if (!f.w71_bridge) { this.poseBoss(dt, 'idle', 0); return; }   // (a lump at its feeding place until the bridge is down)
     const D = g.combatDir?.diff || { windup: 1, cool: 1 };
     B.t += dt; B.cool = Math.max(0, B.cool - dt); B.flinch = Math.max(0, (B.flinch || 0) - dt);
     const dx = H.x - B.x, dz = H.z - B.z, d = Math.hypot(dx, dz), toHero = Math.atan2(dx, dz);
@@ -360,6 +364,7 @@ export class Well71 {
   throwHook() {
     const f = this.f;
     if (!this.here() || !f.w71_boss || f.sendellHeard || !this.inRecess()) return false;
+    f.pr_growth = true; f.pr_pool = true;   // (the journal's pump line, as the old well always set it before Sendell)
     this.ch.startSendell();
     return true;
   }

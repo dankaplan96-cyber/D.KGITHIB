@@ -54,9 +54,12 @@ The room's updater only draws from the clock.
 
 ### Section by section
 
-1. **Follow the bucket.** The first pull drags the bucket from the ladder's foot under the arch and down the channel.
+1. **Follow the bucket.** On landing he says the water is warm: `pr_cave_1`, or in a home-thread game `prh_cave_in`
+   followed by the existing `prh_pool_1` "(Warm. Well water is never warm.)". The first pull drags the bucket from the ladder's foot under the arch and down the channel.
    It jams in the wheel with a `clang` beyond the arch. If he is in the basin or the arch when the return starts, the
-   water lifts him to the ledge over 1.3 s: no damage, no camera move, no exit up the rope. The next knocks come 2.2 s
+   water lifts him to the ledge over 1.3 s: no damage, no camera move, no exit up the rope. **A player who only watches the first cycle from where he lands is
+   carried to the ledge as well**, because the spawn is in the water. This is the rule applied consistently, and it
+   teaches the rule. The user may prefer to exempt the first cycle. The next knocks come 2.2 s
    later. Lines: `w71_lifted` (first lift only) and `w71_bucket` (if he is still by the ladder once the water is back).
 2. **The wash room.** `w71_wheel` plays on his first step in (only if the bucket is still jammed).
    - Gate first (E at the red lever, `p_dial` "Turn"; his hand goes to it with `reach`): the board swings across the
@@ -78,12 +81,15 @@ The room's updater only draws from the clock.
      It comes home through the ball's own `return` state.
    - Only then does Sendell say her one line, **"Twinsen. Someone has reached her."** The existing transition follows
      (`endPrologue` → `nextChapter`).
+   - A player who throws at once, before the pump runs, skips the lean line. The leaning is still seen during the next
+     pull, and `pr_growth` is set by the throw, so the journal reads as before.
    - A toast after 22 s in the recess without a throw: `w71_nudge_ball` ("Ready the magic ball ({ball})").
 
 ### The encounter's numbers (`TICK`, `story/well71.js`)
 
 | | |
 |---|---|
+| Before the bridge | a crouched lump at its feeding place, posed there from the load on (checked in the test) |
 | Scale / body radius | 2.2× the mite / 1.0 m (solid to him) |
 | Notices him | within 7 m of its feeding place. The far ledge, 8 m away, is a safe place to watch from. |
 | Tell | plants its front legs and drags the rim back 1.1 s × difficulty `windup`, with a `grind` scrape and sparks. It keeps aiming for the first 80 % of the tell. |
@@ -136,7 +142,7 @@ from the arrival to the recess, where it is true again.
   replace them.
 - **The opening film's well shot** (now at about 72 s of the film) looks at the vein from the pool, as before. The
   recess's two front pedestals and the riser pipe are now at the frame's edges, and the vein is unobstructed.
-  Automated frame checked: `new-shot10.png` in the session scratchpad. The old build's frame could not be captured
+  Automated frame checked during this session (a scratch capture, not kept in the repo). The old build's frame could not be captured
   for comparison: the scratch run failed.
 
 ## Tests
@@ -182,7 +188,7 @@ VERDICT PASS**, about 3 min. Sound is muted: music, sfx and voice are at 0, so e
 **Updated for the new well:**
 - `tests/p152-well-morning.mjs`: the well's flags are set and the ball is thrown in the recess. **PASS** (11/11) after
   the merge.
-- `tests/prologue.mjs`: its cave part now uses the same shortcut. Updated, **not run**.
+- `tests/prologue.mjs`: its cave part now uses the same shortcut. Result: see "Suite results".
 - `tests/playthrough/02-prologue-cave.mjs`: rewritten to the new route by keys. Updated, **not run** (the campaign
   chain was not run).
 

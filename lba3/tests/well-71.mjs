@@ -10,7 +10,7 @@
 // clasp opened; the recess: the lean, the ball drawn to the wall and back, the three crystals, Sendell exactly once;
 // the chapter's end, the surface well dry, chapter 2's first objective the same as an old save past the well gives; an
 // old save inside the old well (from the ladder, the new way round); renderer.info in the well. Captures for the
-// picture sheet: captures/well-71/*.png (the sheet: SHEET=1, tools in the test itself).
+// picture sheet: captures/well-71/*.png and shots.json (the sheet from them: python3 tools/well71-sheet.py).
 // SERVE=1 node tests/well-71.mjs
 import { launch, open, menu, checker } from './lib/boot.mjs';
 import fs from 'node:fs';
@@ -82,6 +82,7 @@ const info = await ev(() => { const G = game, rr = G.renderer.renderer; G.render
 console.log('RENDERER.INFO new well', JSON.stringify(info));
 // ---------------------------------------------------------------- 1. the ladder's foot: the cycle, the bucket's ride, a missed crossing
 const W0 = await ev(() => ({ ph: W71.ph(), level: +W71.W().parts.water.A.mesh.position.y.toFixed(2), bucket: W71.W().bucketAt, f: { seen: !!game.flags.w71_seen } }));
+is('before the bridge: the tick is a lump crouched at its feeding place (its body posed there, not at the room\'s origin)', await ev(() => { const B = W71.W().boss, p = B.rig.root.position; return { at: [+p.x.toFixed(2), +p.y.toFixed(2), +p.z.toFixed(2)], state: B.state, shown: B.rig.root.visible }; }), (v) => v.state === 'lump' && v.shown && Math.abs(v.at[0] - 7.2) < 0.1 && Math.abs(v.at[2] + 1.75) < 0.1 && v.at[1] < -0.4);
 await shot('01-ladder', 'The ladder\'s foot: warm water, the tin bucket, the arch beyond');
 // wait, without moving, through the knocks and the pull: the bucket goes, the water recedes; stay: the return lifts him
 const cyc = await ev(() => {
@@ -243,13 +244,14 @@ const end = await ev(() => {
   out.sendellLine = window.__lines.map((l) => [l.name, l.text]);
   W71.until(() => G.flags.c1_started && G.state === 'play' && !G.trans, 90, true);
   out.lines = window.__lines.map((l) => [l.name, l.text.slice(0, 60)]);
+  { const i = window.__lines.findIndex((l) => l.name === 'n_sendell'); out.after = window.__lines.slice(i + 1).map((l) => l.room); }
   out.sendell = window.__lines.filter((l) => /Sendell/i.test(l.name) || l.name === 'n_sendell').map((l) => l.text);
   out.key = G.flags.chapterKey; out.started = !!G.flags.c1_started; out.state = G.state; out.room = G.room?.id ?? 'outdoor';
   out.obj = G.story.objective().replace(/<[^>]+>/g, '|');
   out.water = !!G.flags.c1_water; out.setWater = setW; out.ball = G.hero.hasBall && G.ball.state === 'idle';
   return out; });
 const sendellText = await ev(() => window.__T('pr_sendell_2'));
-is('Sendell speaks exactly once, her line exactly "Twinsen. Someone has reached her.", and nothing is said after it in the well', { end, sendellText }, (v) => v.end.sendell.length === 1 && v.end.sendell[0] === v.sendellText && v.sendellText === 'Twinsen. Someone has reached her.');
+is('Sendell speaks exactly once, her line exactly "Twinsen. Someone has reached her.", and nothing is said after it in the well', { end, sendellText }, (v) => v.end.sendell.length === 1 && v.end.sendell[0] === v.sendellText && v.sendellText === 'Twinsen. Someone has reached her.' && v.end.after.every((r) => r !== 'well'));
 is('chapter 2 starts (its first playable moment): chapter "project", in play, an objective; the ball in hand; the surface well still dry', end, (v) => v.key === 'project' && v.started && v.state === 'play' && v.obj.length > 3 && v.ball && !v.water && !v.setWater.includes(true));
 await ev(() => { window.__played = localStorage.getItem('lba3_save_v1'); });
 // an old save past the well (the old build's flags: nodes 3, no well-71 fields): the same chapter 2 start

@@ -610,7 +610,8 @@ export class Prologue extends ChapterBase {
         f.nodes = 0;
         g.updateObjective();
         this.well.onEnter(true);   // (WELL-71: the pump's cycle down here, on the well's one clock: well71.js)
-        this.chain([['hero', this.home.on ? 'prh_cave_in' : 'pr_cave_1'], ...(f.pr_stones ? [['hero', 'pr_cave_stones']] : [])], () => g.save(false));
+        // (WELL-71: warm water round his feet as he lands: the home thread's game says so too)
+        this.chain([['hero', this.home.on ? 'prh_cave_in' : 'pr_cave_1'], ...(this.home.on ? [['hero', 'prh_pool_1']] : []), ...(f.pr_stones ? [['hero', 'pr_cave_stones']] : [])], () => g.save(false));
       } else this.well.onEnter(false);
     }
   }

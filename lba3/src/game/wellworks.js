@@ -182,6 +182,8 @@ export function buildWellWorks(B, R, { slate1, iron, rockTip }) {
   W.cleftN = col(CL.x0, CL.x1, -7, BR.z0 - 0.35, 2.5, { seeThrough: true, noBall: true });
   W.cleftS = col(CL.x0, CL.x1, BR.z1 + 0.35, 7, 2.5, { seeThrough: true, noBall: true });
   W.cleftMid = col(CL.x0, CL.x1, BR.z0 - 0.35, BR.z1 + 0.35, 2.5, { seeThrough: true, noBall: true });
+  // (the bridge's two railings: nobody steps off its sides into the cleft)
+  for (const [z0, z1] of [[BR.z0 - 0.35, BR.z0 + 0.12], [BR.z1 - 0.12, BR.z1 + 0.35]]) col(CL.x0, CL.x1, z0, z1, 1.0, { seeThrough: true, noBall: true });
   // the bridge: planks on two iron stringers, hinged on the west bank; raised it stands up beside the winch
   const bridge = new THREE.Group(); bridge.position.set(CL.x0, BR.y, BR.z); G.add(bridge);
   { const bk = new Kit(bridge), len = CL.x1 - CL.x0 + 0.25, wd = BR.z1 - BR.z0;
