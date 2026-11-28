@@ -147,8 +147,8 @@ from the arrival to the recess, where it is true again.
 
 ## Tests
 
-**`tests/well-71.mjs`** (new; `SERVE=1 node tests/well-71.mjs`). On this branch after the merge: **23 passed, 0 failed,
-VERDICT PASS**, about 3 min. Sound is muted: music, sfx and voice are at 0, so every cue is checked by state.
+**`tests/well-71.mjs`** (new; `SERVE=1 node tests/well-71.mjs`). On this branch after the merge and the last fixes:
+**24 passed, 0 failed, VERDICT PASS**, about 3 min. Sound is muted: music, sfx and voice are at 0, so every cue is checked by state.
 
 **Played (keys):**
 - Down the well by its prompt on the square.
@@ -222,16 +222,42 @@ Not measured: the 8–12 minute first-play target. Only automated step times exi
 9. the ball drawn to the wall
 10. the three crystals and Sendell's line
 
-The individual frames are produced by the test and are not committed. Sendell's cinematic close-up shots (revealcam)
-did not engage in the headless run without `?nocine`, so the scene was seen only in the room's view: the close-ups are
-**unverified**.
+The individual frames are produced by the test and are not committed. The sheet is rebuilt from them with
+`python3 tools/well71-sheet.py`.
+
+Sendell's cinematic shots (revealcam beats) are off under the tests' fixed stepping. They were forced on once with
+`game.revealForce` in a scratch run and looked at as automated frames:
+- the wind-up is over his shoulder with the ball glowing in his hand and the vein behind;
+- her line is in close on the vein, with his head lower left.
+
+Nothing (no strainer, no pedestal) stood in front of the lens. With the beats on, her line still comes once, after the
+ball is back in his hand.
 
 ## Remaining gaps
 
 - No human play: readability of the cycle and the gate, and the time on a first play, are untested by a person.
-- Sendell's revealcam close-ups in the recess were not seen (above).
-- `prologue.mjs` and the playthrough step 02 were updated but not run.
+- Sendell's close-up for her line frames his head large at the lower left (automated frame). The user may want it
+  framed differently.
+- The playthrough step 02 was updated but not run (the campaign chain).
+- `opening-tutorial` did not complete in this session (see below).
 - The old build's opening-film well frame was not captured for a side-by-side.
 - Hebrew for the five new lines is mine. A reviewer who reads Hebrew should check them.
 
 ## Suite results (merged branch, once each, automated)
+
+Automated runtime only (SwiftShader). The machine was shared with another agent's tests.
+
+| Suite | Result |
+|---|---|
+| `well-71` | PASS 24/24 |
+| `p152-well-morning` (updated) | PASS 11/11 |
+| `chapter1` | PASS 33/33 |
+| `chapter2` | PASS 21/21 |
+| `walkers` | PASS 37/37 |
+| `worldfit` | PASS (1 functional, 8/8 visual) |
+| `dialogue-check` | PASS (Hebrew 100 %) |
+| `prologue` (updated) | 25 passed, 1 failed: "the well looked at", which is in the town before the descent. The **old build at 215c9fa2 fails the same check** (28 passed, 1 failed, the same values), so the failure predates this work. Every well and Sendell check passes. |
+| `opening-tutorial` | **Did not complete.** Two runs both died at a page reload inside the suite's Continue step, at different points: the browser was closed while booting. Run 1 hit the 40-minute limit after 44 passes; run 2 stopped after 9 passes. No check failed in either run. It is not shown to be caused by the well: that code builds and is drawn only in the well room, and chapter 1's town steps ran in `prologue`, `chapter1` and `well-71`. A rerun on a quiet machine is needed. |
+
+Test-written pictures outside `captures/well-71/` were restored.
+
