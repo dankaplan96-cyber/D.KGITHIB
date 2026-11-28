@@ -134,6 +134,6 @@ Object.assign(STR.en, {
   vk_kell9b: "She never said how she came, and nobody up top believed her about the two suns. She kept one picture of her harbour, and he swore he'd go and see it.",
   vk_tw_kell9b: "He went. And now he's drilling under it.",
   vk_tw_kell9_pic: "I've seen that picture, in his desk under the fort. And now he's drilling under that harbour.",
-  vk_irsa9: "He swept this floor as a boy, and he heard a bad valve before I did. He still buys every pump from me, and he still left this lane off his ships.",
+  vk_irsa9: "He swept this floor as a boy, and he heard a bad valve before I did. He still buys every pump from me, and his ships still stop at the upper districts.",
   vk_vesk_wire: "Of course I cut it. I grew up between two worlds that could each do without my mother, and without me. This bore is the first thing neither of them can let go of.",
 });

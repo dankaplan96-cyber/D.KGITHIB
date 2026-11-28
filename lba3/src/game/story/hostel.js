@@ -139,8 +139,11 @@ export class HostelLife extends ChapterBase {
           f.hs_box = true; h.coins += BOX_KASHES; g.audio.play('coin'); g.hud.toast('a_toast_kashes', { n: BOX_KASHES }); g.hud.stats?.(h); g.save(false);
         };
         // (VESK-176: the old picture of Citadel's harbour in the notebook's back cover; read again, it is still there)
+        //  (vk_pic, saved: the picture shown; a save that read the notebook before VESK-176 finds it on its next read)
+        const pic = [['narrator', 'vk_hs_pic'], 'vk_hs_pic_tw'];
+        if (f.hs_notes && !f.vk_pic) return say([...pic, ...(f.hs_box ? [] : ['hs_box'])], () => { f.vk_pic = true; box(); g.save(false); });
         if (f.hs_notes) return f.hs_box ? say(['hs_box_empty', ['narrator', 'vk_hs_pic2']]) : say(['hs_box'], box);
-        return say([['narrator', 'hs_notes1'], ['narrator', 'hs_notes2'], ['narrator', 'hs_notes3'], 'hs_notes_tw', ['narrator', 'vk_hs_pic'], 'vk_hs_pic_tw', ...(f.hs_box ? [] : ['hs_box'])], () => { f.hs_notes = true; box(); g.save(false); });
+        return say([['narrator', 'hs_notes1'], ['narrator', 'hs_notes2'], ['narrator', 'hs_notes3'], 'hs_notes_tw', ...pic, ...(f.hs_box ? [] : ['hs_box'])], () => { f.hs_notes = true; f.vk_pic = true; box(); g.save(false); });
       }
     }
     return false;

@@ -2,7 +2,7 @@
 
 A pilot tester saw that Vesk looks like a mix of a Quetch and one of Zeelich's tall people. The user decided to make
 that part of the story: Vesk carries both worlds, which suits the Joint Project, a company joining Zeelich and Twinsun.
-This pass adds seven light beats in chapters 2, 3 and 9. It adds no quest and no flag. The plot's events, the ending
+This pass adds seven light beats in chapters 2, 3 and 9. It adds no quest, and one small saved flag (`vk_pic`). The plot's events, the ending
 and Sendell's lines are unchanged. Nothing is in chapters 15–16 or the epilogue.
 
 Labels: **new invention** (this sequel's, not LBA1/LBA2 canon) for everything below. Evidence: **Automated runtime
@@ -18,7 +18,8 @@ only** (headless Chromium, SwiftShader). Nobody has played or heard these lines.
 - **The motive it sharpens:** "two worlds that could each do without my mother, and without me". The bore is the first
   thing neither world can let go of, and he means to hold it himself. This is the same belief he already shows in
   `th_vesk_2` ("I keep the whole line, or nobody keeps any of it") and in his standing order ("I will not have one
-  ordered off a fright"). It explains him without excusing him: the same man left his own lane off his ships.
+  ordered off a fright"). It explains him without excusing him: the same man keeps his lane's water running, and his
+  ships still stop at the upper districts.
 
 **The decision behind it (the timeline):**
 - `ip_ot_ulla_1` ("Twelve years ago nobody here had tasted a Twinsun apple") dates open contact to LBA2. An adult of mixed
@@ -90,14 +91,16 @@ pages and Twinsen's line.
 **Why it fits:**
 - The desk was already a readable prop.
 - A question is planted that chapter 9 answers.
-- An old save that has read the notebook gets the picture on its next read.
+- **The flag:** `vk_pic` (new, saved) is set when the picture has been shown.
+- **An old save** that read the notebook before this pass (`hs_notes`, no `vk_pic`) gets the picture and Twinsen's line
+  on its next read, then the short re-look after that.
 
 ### 4. Chapter 3, Mill Lane: Kell's thanks (a hint, on the main path)
 Kell thanks Twinsen for the water cart once (`zt_kellThanks`), and this line now follows `zt_kell_done`.
 
-- `vk_kell_lane` (Kell): "The chief will hear of it on his platform. He ran errands on this lane before he ran anything
-  else."
-- HE: "הבוס ישמע על זה על הפלטפורמה שלו. הוא עשה שליחויות בסמטה הזאת לפני שהוא ניהל משהו."
+- `vk_kell_lane` (Kell): "The chief ran errands on this lane before he ran anything else. He never forgets it."
+- HE: "הבוס עשה שליחויות בסמטה הזאת לפני שהוא ניהל משהו. הוא אף פעם לא שוכח את זה."
+- Nothing in it goes stale after Vesk has flown home: the thanks stay open for the rest of chapter 3.
 
 **Why it fits:**
 - It comes right after Vesk gave the lane the mill line on the speaking tube, and Kell said "Never left this quarter dry".
@@ -107,7 +110,7 @@ Kell thanks Twinsen for the water cart once (`zt_kellThanks`), and this line now
 - **Trigger:** Twinsen has read Vesk's standing order on the archive door, which is all about Mill Lane's water, and asks
   Kell for his lift.
 - **Placement:** between `cn_kell_2`/`cn_kell_2b` and `cn_kell_3`.
-- **Twinsen's last line** depends on an old flag. If he read the desk (`hs_notes`), he remembers the picture.
+- **Twinsen's last line** depends on `vk_pic`. If he has seen the picture on the desk, he remembers it.
 
 - `vk_tw_kell9` (Twinsen): "His order is all about your lane. Why does Vesk care so much about Mill Lane?"
   - HE: "כל ההוראה שלו היא על הסמטה שלך. למה לוסק כל כך אכפת מסמטת הטחנה?"
@@ -118,9 +121,9 @@ Kell thanks Twinsen for the water cart once (`zt_kellThanks`), and this line now
   picture of her harbour, and he swore he'd go and see it."
   - HE: "היא אף פעם לא סיפרה איך הגיעה, ואף אחד למעלה לא האמין לה על שתי השמשות. היא שמרה תמונה אחת של הנמל שלה, והוא נשבע
     שילך לראות אותו."
-- `vk_tw_kell9b` (Twinsen, the desk not read): "He went. And now he's drilling under it."
+- `vk_tw_kell9b` (Twinsen, the picture not seen): "He went. And now he's drilling under it."
   - HE: "הוא הלך. ועכשיו הוא קודח מתחתיו."
-- `vk_tw_kell9_pic` (Twinsen, the desk read): "I've seen that picture, in his desk under the fort. And now he's drilling
+- `vk_tw_kell9_pic` (Twinsen, the picture seen, `vk_pic`): "I've seen that picture, in his desk under the fort. And now he's drilling
   under that harbour."
   - HE: "ראיתי את התמונה הזאת, בשולחן שלו מתחת למבצר. ועכשיו הוא קודח מתחת לנמל הזה."
 
@@ -137,14 +140,17 @@ without softening it.
 - **Placement:** after `cn_lane_irsa` ("The chief warned us, in writing. I hate that he was right.").
 
 - `vk_irsa9` (Irsa): "He swept this floor as a boy, and he heard a bad valve before I did. He still buys every pump from
-  me, and he still left this lane off his ships."
-- HE: "הוא טאטא את הרצפה הזאת כשהיה ילד, והוא שמע שסתום מקולקל לפני ששמעתי אני. הוא עדיין קונה ממני כל משאבה, והוא עדיין
-  השאיר את הסמטה הזאת מחוץ לספינות שלו."
+  me, and his ships still stop at the upper districts."
+- HE: "הוא טאטא את הרצפה הזאת כשהיה ילד, והוא שמע שסתום מקולקל לפני ששמעתי אני. הוא עדיין קונה ממני כל משאבה, והספינות
+  שלו עדיין עוצרות רק ברובעים העליונים."
 
 **Why it fits:**
 - It pays off her pump No. 14 on Citadel and Vesk's "Irsa's pumps always knock for a month".
 - It names the contradiction plainly, as in `zt_irsa_later` ("Both are true. I do not like it either."): he kept the
-  lane's water and left its people off the evacuation.
+  lane's water, and his ships stop at the upper districts (`c2_tw_vesk1`, "Your plan picks up Zeelich's upper
+  districts").
+- It does not say that the lane itself is off the list. `co_guard_1` once said "the lane you left off" and was widened to
+  "the people" (VESK.md), so this line keeps to what the plan's text establishes.
 
 ### 7. Chapter 9, the platform after the stop: Vesk says why (the motive, on the main path)
 On the wire, after Twinsen's "You knew both, and you cut one out of the log." (`cn_tw_vesk`), and before Baldino's
@@ -186,17 +192,18 @@ On the wire, after Twinsen's "You knew both, and you cut one out of the log." (`
 No existing line was changed. `voicemeta.js` has an intention for every spoken new key; Vesk's line has a 0.4 s pause
 before "I grew up".
 
-## Code hooks (small; no new flags; save format 6 unchanged)
+## Code hooks (small; one new flag; save format 6 unchanged)
 - `story/chapter1.js`: Xil adds `vk_xil` when `c1_arrived` is set.
 - `story/stands.js`: the square's board adds `vk_poster` in the town states 'hot' and 'mid'.
-- `story/hostel.js`: the desk's first read gets the picture and Twinsen's line; a read after the box is empty gets
-  `vk_hs_pic2`.
+- `story/hostel.js`: the desk's first read gets the picture and Twinsen's line, and sets `vk_pic`. A read with
+  `hs_notes` but no `vk_pic` (an old save) gets the picture. A read after that, with the box empty, gets `vk_hs_pic2`.
 - `story/zeelift.js`: Kell's thanks in chapter 3 gets `vk_kell_lane`. Kell's ask in chapter 9 gets the reveal, with the
-  Twinsen line chosen by `hs_notes`. Irsa on the dry lane gets `vk_irsa9`.
+  Twinsen line chosen by `vk_pic`. Irsa on the dry lane gets `vk_irsa9`.
 - `story/cnline.js`: the wire chain gets `vk_vesk_wire`.
 
 **Old saves:**
-- Every beat reads only flags that already exist.
+- Every beat reads flags that already exist, except the picture's own `vk_pic`. An old save has none, so its next read
+  of the desk shows the picture.
 - A save past a one-time beat (Kell's thanks, Kell's ask) does not get it again.
 - That save still gets the later beats, which stand alone.
 
