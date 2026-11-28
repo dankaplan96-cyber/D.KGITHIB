@@ -10,6 +10,7 @@
 //   F2  no face part lifts off the face as it moves: in any pose its nearest point at most LIFT_MORE further off than at rest
 //   F3  every talking mouth sits on the face at rest: its nearest point within SEAT_MAX of the skin (Vesk's stood 9 mm off
 //       his chin, P151's photo)
+//   F4  every character with a trunk talks under it (P175 d: the sailor Grobo's mouth was above his trunk)
 // Pictures: captures/fixes28/faces-*.png (Vesk from the side and three-quarter, as the user saw him; SHOTS=0 none).
 // Env: SERVE=1; ONLY=a,b (looks). Automated runtime only (SwiftShader, headless Chromium).
 import { chromium } from '/opt/node-tools/node_modules/playwright/index.mjs';
@@ -27,6 +28,8 @@ const OPEN = {
   doran: 'a Grobo\'s mouth under its trunk: the trunk covers the face there (no face read under it to seat it on)', guard: 'as doran', vguardG: 'as doran', pim: 'as doran', bram: 'as doran', councilC: 'as doran', yorna: 'as doran', hesk: 'as doran',
   bersimon: 'a wizard\'s mouth in his beard: spread, its corners go into the beard', magus: 'as bersimon', keraooc: 'as bersimon (his long beard over the mouth when he nods)',
   nara_c: 'an Esmer\'s mouth on a collar\'s skin (head 0.57 / torso 0.43): spread and frowning, half of it in the skin', oku: 'as nara_c', oku_b: 'as nara_c', clerk_b: 'as nara_c', keeper_b: 'as nara_c',
+  farmerC: 'the mouth under the trunk sits at the chin\'s lower edge (P175 d): pleased or talking, part of it reaches past the chin', farmerC_b: 'as farmerC',
+  sphero1: 'a Sphero\'s mouth on its round body (not set back): spread and annoyed, a quarter of it in the body',
   worker: 'an eye 0.3 mm off the face at rest lifts 2.4 mm as the lids narrow (pleased)', sphero2: 'a Sphero\'s mouth on its round body: 2.4 mm off as it purses', twinsenSculpt: 'the sculpted fall-back (not used: Twinsen is his model)',
 };
 const OUT = fileURLToPath(new URL('../captures/fixes28/', import.meta.url));
@@ -57,7 +60,10 @@ const res = await ev(async (only) => {
       if (m.hidden - r0.hidden > W.sink) { W.sink = +(m.hidden - r0.hidden).toFixed(3); W.sinkAt = pose; W.sunk = m.sunk; }
       if (m.gap != null && r0.gap != null && m.gap - r0.gap > W.lift) { W.lift = +(m.gap - r0.gap).toFixed(4); W.liftAt = pose; }
     }
-    out[n] = { worst: w, kind: rig.mouth ? 'poly' : 'sculpt' };
+    // (P175 d: a trunk's root and the mouth, at rest: the mouth must be under it)
+    let trunk = null;
+    if (rig.j.trunk?.length && rig.mouth) { rig.setFace('neutral'); for (let i = 0; i < 30; i++) rig.update(1 / 60, 0); rig.root.updateMatrixWorld(true); const a = new THREE.Vector3(), b = new THREE.Vector3(); rig.j.trunk[0].getWorldPosition(a); rig.mouth.getWorldPosition(b); trunk = { root: +a.y.toFixed(3), mouth: +b.y.toFixed(3) }; }
+    out[n] = { worst: w, kind: rig.mouth ? 'poly' : 'sculpt', trunk };
   }
   return out;
 }, process.env.ONLY ? process.env.ONLY.split(',') : null);
@@ -70,6 +76,9 @@ for (const [n, r] of rows) for (const [p, w] of Object.entries(r.worst)) {
   if (p === 'mouth' && w.rest.gap != null && w.rest.gap > SEAT_MAX) put(fails3, `${n} mouth: ${(w.rest.gap * 1000).toFixed(1)} mm off the face at rest`);
 }
 for (const k of known) console.log('KNOWN', k);
+const trunks = rows.filter(([, r]) => r.trunk), over = trunks.filter(([, r]) => !(r.trunk.mouth < r.trunk.root - 0.02));
+console.log('trunks (root y / mouth y):', trunks.map(([n, r]) => `${n} ${r.trunk.root}/${r.trunk.mouth}`).join(', '));
+check(`F4 every character with a trunk talks under it (its mouth below the trunk's root): ${trunks.length} looks`, trunks.length > 0 && !over.length, over.map(([n, r]) => `${n}: mouth at ${r.trunk.mouth} m, the trunk's root at ${r.trunk.root} m`));
 console.log(`${rows.length} looks measured (${rows.filter(([, r]) => r.kind === 'poly').length} with a talking mouth); errors: ${Object.entries(res).filter(([, r]) => r.error).map(([n, r]) => n + ': ' + r.error).join('; ') || 'none'}`);
 if (process.env.TABLE) for (const [n, r] of rows) console.log(n.padEnd(16), Object.entries(r.worst).map(([p, w]) => `${p} rest ${Math.round((w.rest.hidden || 0) * 100)}%/${((w.rest.gap || 0) * 1000).toFixed(1)}mm sink+${Math.round(w.sink * 100)}%@${w.sinkAt} lift+${(w.lift * 1000).toFixed(1)}mm@${w.liftAt}`).join(' | '));
 check(`F1 no face part sinks into the head as it moves (≤ ${SINK_MORE * 100} % more of it in the skin than at rest), every look, every pose`, !fails1.length, fails1.slice(0, 50));

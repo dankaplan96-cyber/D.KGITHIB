@@ -1623,7 +1623,7 @@ function polyCharacter(L, def, P) {
   const rig = finishRig(L, def, root, mesh, bones, eyes);
   // FACES-HANDS: the talking mouth, drawn open and scaled down to a thin closed line (rest); the rig opens it with the voice
   // (rig.speakMouth). One more small mesh on the head with the eyes' shared material: no new program.
-  const m = P.mouths?.[0];
+  const m = trunkMouth(P, def) || P.mouths?.[0];
   if (m) {
     const g = new THREE.Group();
     const mb = def.bones[m.bone]?.pos || hp;   // (CAST-POLISH: the mouth's own bone: a Sphero's face is on its torso)
@@ -1639,11 +1639,41 @@ function polyCharacter(L, def, P) {
     // (P151: the face's surface under the mouth, for rig.js _mouthShape to keep it on the face as it opens, widens, purses
     //  and smiles; and the mouth set on the face at rest — mouthSurf)
     const S = mouthSurf(P, m);
-    if (S) { g.userData.surf = S.grid; if (S.seat && !SEAT_KEEP.has(L.poly)) g.position.z -= S.seat; }
+    if (S) { g.userData.surf = S.grid; if (S.seat && !SEAT_KEEP.has(L.poly) && m.bone === 'head') g.position.z -= S.seat; }   // (a Sphero's mouth, on its round body, is not set back)
     bones[m.bone].add(g);
     rig.mouth = g;
   }
   return rig;
+}
+// P175 d (a pilot tester, 28.11: the sailor Grobo talked with his mouth ABOVE his trunk): the cast's Grobos (Bram, Hesk,
+// Doran, the guards, the council's Grobo, the traders, the farmers, Yorna, Pim) had their talking mouth laid at the height
+// of the trunk's root or over it (y 1.43 against the root's 1.33); LBA's Grobo talks under the trunk, as Baldino does. A
+// model with a trunk whose mouth is not under it has the mouth set just under the trunk's root (TRUNK_MOUTH m below it), on
+// the face there (the head's own skin read straight on from the front; the trunk's, the body's and a collar's left out). Once per model (P._trunkMouth).
+const TRUNK_MOUTH = 0.05;
+function trunkMouth(P, def) {
+  if (P._trunkMouth !== undefined) return P._trunkMouth;
+  const m = P.mouths?.[0], root = def.bones.trunk0?.pos;
+  P._trunkMouth = null;
+  if (!m || !root || m.bone !== 'head' || m.pivot[1] < root[1] - 0.04) return null;
+  const tb = new Set(P.bones.map((b, i) => (/^trunk/.test(b) ? i : -1)).filter((i) => i >= 0)), A = P.pos;
+  const hi = P.bones.indexOf('head');
+  // (the face: the head's own skin, not the trunk's, the body's or a collar's)
+  const faceV = (v) => { let w = 0, wt = 0; for (let k = 0; k < 4; k++) { if (P.si[v * 4 + k] === hi) w += P.sw[v * 4 + k]; if (tb.has(P.si[v * 4 + k])) wt += P.sw[v * 4 + k]; } return w > 0.6 && wt < 0.3; };
+  const x = m.pivot[0], y = root[1] - TRUNK_MOUTH;
+  let z = -Infinity;
+  for (let i = 0; i < A.length; i += 9) {
+    const v0 = i / 3; if (!faceV(v0) || !faceV(v0 + 1) || !faceV(v0 + 2)) continue;
+    const ax = A[i], ay = A[i + 1], bx = A[i + 3], by = A[i + 4], cx = A[i + 6], cy = A[i + 7];
+    const den = (by - cy) * (ax - cx) + (cx - bx) * (ay - cy); if (Math.abs(den) < 1e-12) continue;
+    const l1 = ((by - cy) * (x - cx) + (cx - bx) * (y - cy)) / den, l2 = ((cy - ay) * (x - cx) + (ax - cx) * (y - cy)) / den, l3 = 1 - l1 - l2;
+    if (l1 < -1e-6 || l2 < -1e-6 || l3 < -1e-6) continue;
+    const zz = l1 * A[i + 2] + l2 * A[i + 5] + l3 * A[i + 8]; if (zz > z && zz < root[2] + 0.05) z = zz;
+  }
+  if (!Number.isFinite(z)) return null;
+  // (the lens as it was, about its pivot; the pivot on the face there, 4 mm proud as cast_poly.py lays a lens; mouthSurf
+  //  seats it after)
+  return (P._trunkMouth = { ...m, pivot: [x, y, z + 0.004] });
 }
 // P151: the face's surface under a talking mouth, from the model's own triangles in its rest pose (the mouth's bone has no
 // turn there): a grid round the mouth's pivot of the skin's depth along the face (z, relative to the pivot): the front-most
