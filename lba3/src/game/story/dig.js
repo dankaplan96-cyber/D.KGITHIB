@@ -494,7 +494,7 @@ export class Dig extends ChapterBase {
   markers() {
     const f = this.f, D = this.game.regions?.built('desert');
     if (!this.isCur() || !f.c4_started || !D) return [];
-    if (f.c4_seals3) return this.stars(D.dig.door);
+    if (f.c4_seals3) return this.stars(this.game.room?.id === 'butemple' && this.T ? this.T.carving : D.dig.door);   // (STUCK-190: inside the temple, the carving to read)
     if (f.c4_digOpen && f.c4_bottom) return this.stars(D.dig.carvings);
     if (f.c4_digOpen) return this.stars(D.dig);
     const tm = this.test.marker(); if (tm) return this.stars(tm);   // (CAMPAIGN-4: the test stand)
