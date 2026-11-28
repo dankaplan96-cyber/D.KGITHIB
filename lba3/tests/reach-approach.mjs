@@ -9,6 +9,7 @@
 //   R1  every approach that reaches the thing gets its prompt (the share per kind, and the misses listed)
 //   R2  no approach gets another thing's prompt where this thing was the nearer one he faced (the wrong one chosen)
 //   R3  (INFO) what is offered from 2.5 m above or below it: listed, not judged (no thing's reach has a height of its own)
+//   R5  the lighthouse's three signal dials (P181 f), each from six stances in front of it
 //   R4  every thing has a band at least 0.6 m deep to stand in for its prompt (its reach past where his body stops), and
 //       chapter 7's seal ring (the local agent's playthrough: a 35 cm band)
 // Env: SERVE=1; ROOMS=a,b (rooms; default: six of the rooms with searches or containers); MAXT (s per walk).
@@ -180,6 +181,37 @@ const r3 = await ev(async (things) => {
   }
   return out;
 }, all.filter((t) => t.kind !== 'sign').map(({ res, ...t }) => t));
+// R5 (P181 f, a pilot tester: the lighthouse signal puzzle's three dials — "screens" — on the transmitter cabinet took him a
+// long time to trigger): in the lamp room, each dial from where a player stops in front of it — its spot or a step back,
+// up to 25 cm to either side, looking at the screen —: E must be for that dial, the one he looks at, not a neighbour. (The dials' line is network.js's own, chapter 10 with Zoé's ask: run
+// here through the same call, story.interactables, with the chapter's line added as it is written there.)
+const dials = await ev(async () => {
+  const G = game; G.enterRoom('lighttop', null, true, true); G.step(0.8);
+  const R = G.room, out = [];
+  const own = G.story.interactables.bind(G.story);
+  G.story.interactables = (consider, dist) => { own(consider, dist); if (G.room?.id === 'lighttop') for (const s of R.searches || []) { const m = /^dial(\d)$/.exec(s.id); if (m) consider(dist(s.x, s.z), s.r + 0.2, { kind: 'c10dial', i: +m[1] - 1, label: 'p_dial' }); } };
+  const h = G.hero, V = new (G.camera.position.constructor)();
+  for (const d of R.dials) {
+    const sp = R.searches.find((q) => q.id === d.id); d.mesh.getWorldPosition(V);
+    const sx = V.x, sz = V.z, fa = Math.atan2(sp.x - sx, sp.z - sz);   // (the cabinet's front: from the screen out to its spot)
+    const key = 'c10dial@' + sp.x.toFixed(2) + ',' + sp.z.toFixed(2), res = [];
+    // (where a player stops in front of a screen: at its spot or a step back, up to 25 cm to either side, looking at the
+    //  screen; not only squarely on the spot)
+    const nx = Math.sin(fa), nz = Math.cos(fa), ux = nz, uz = -nx;
+    for (const back of [0, 0.3]) for (const side of [-0.25, 0, 0.25]) {
+      const x = sp.x + nx * back + ux * side, z = sp.z + nz * back + uz * side;
+      h.pos.x = x; h.pos.z = z; h.angle = Math.atan2(sx - x, sz - z); G.step(1 / 30);
+      const o = RA.offered();
+      res.push({ off: `${side * 100}cm aside, ${back * 100}cm back`, r: o === key ? 'ok' : o || 'none' });
+    }
+    out.push({ dial: d.id, res });
+  }
+  G.story.interactables = own;
+  return out;
+});
+const dialBad = dials.flatMap((d) => d.res.filter((r) => r.r !== 'ok').map((r) => `${d.dial} ${r.off}: ${r.r}`));
+const dialOk = dials.map((d) => d.res.filter((r) => r.r === 'ok').length);   // (of six stances each)
+check('R5 the lighthouse\'s three signal dials: each answers from where a player stops in front of it (its spot or a step back, 25 cm to either side, looking at the screen)', dialOk.every((n) => n === 6) && !dialBad.length, { ok: dialOk, wrong: dialBad, dials });
 // R4: the band to stand in, straight on (the seal's ring in chapter 7: 35 cm round a 3.4 m collider — the local agent's run)
 const REACH_MORE = 0.5;   // (src/main.js: a faced thing's reach goes this much further)
 const narrow = all.filter((t) => t.band && t.kind !== 'giver' && t.band.band + REACH_MORE < 0.6).map((t) => `${t.area} ${t.key}: reach ${t.band.max} m from its point, his body ${t.band.dmin} m from it at the closest: a band of ${(t.band.band + REACH_MORE).toFixed(2)} m with the faced reach`);
