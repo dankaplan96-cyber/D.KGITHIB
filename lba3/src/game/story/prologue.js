@@ -26,6 +26,7 @@ import { mergeStatic } from '../../engine/merge.js';
 import { revealBeat, solidAt } from './revealcam.js';
 import { HomeTap } from './hometap.js';
 import { OpeningSteps } from './openingsteps.js';
+import { Well71 } from './well71.js';
 import '../text/well.js';
 
 const V = POI.village;
@@ -57,6 +58,7 @@ export class Prologue extends ChapterBase {
     this.tremorT = 50;
     this.home = new HomeTap(this);   // CAMPAIGN-1: the kitchen tap, the knocking, the yard's standpipe, the pool and the growth (hometap.js)
     this.steps = new OpeningSteps(this);   // OPENING-TUT-2 (P31): the yard as Zoé's errand, one step at a time (openingsteps.js)
+    this.well = new Well71(this);   // WELL-71: the well's bottom — the bucket, the wash room, the strainer tick (well71.js)
   }
 
   // ---------------------------------------------------------------- actors
@@ -98,6 +100,7 @@ export class Prologue extends ChapterBase {
   // Esmer cargo on the pier, stamped with the energy project's emblem
   decorate() {
     this.home.build();   // (CAMPAIGN-1: its things in the house, the yard and the cave, each once its area is built)
+    this.well.build();   // (WELL-71: the ticks and the works' targets, once the well is built)
     if (!this.once('citadel')) return;
     const W = this.game.world, scene = W.root;
     const e = W.pierEnd;
@@ -304,7 +307,7 @@ export class Prologue extends ChapterBase {
     if (f.prologueDone) return `<b>${t('pr_obj_done')}</b>`;
     if (!h.hasBall) return `<b>${t('pr_obj_well')}</b>` + (f.ballHint ? s(false, 'pr_obj_ball') : '');
     { const st = this.steps.objective(); if (st) return `<b>${t('pr_obj_well')}</b><span class="s">◆ ${st}</span>`; }   // (OPENING-TUT-2: the yard's step first)
-    if (f.inWell) return `<b>${t('pr_obj_cave')}</b>` + (f.nodes >= 3 ? '' : s(false, 'pr_obj_nodes'));
+    if (f.inWell) return `<b>${t('pr_obj_cave')}</b>`;   // (WELL-71: no checklist down there; the water leads)
     if (!f.wellSeen) return `<b>${t('pr_obj_well')}</b>`;
     // the lid: its key (Mira wants proof first), then the rust; the rope (Xil, for Doran's stamp); Tim and his stones
     const lid = f.key ? 'pr_obj_lid' : f.pr_miraNo && !f.pr_kettle ? 'pr_obj_proof' : 'pr_obj_key';
@@ -346,6 +349,7 @@ export class Prologue extends ChapterBase {
 
   // can the player leave this room yet?
   canExit(room) {
+    if (room.id === 'well' && this.well.lift) return false;   // (WELL-71: carried back to the ledge, never up the rope)
     if (room.id === 'house' && !this.game.hero.hasBall) {
       this.chain([['hero', 'pr_tw_ballfirst']], () => { this.f.ballHint = true; this.game.updateObjective(); });
       return false;
@@ -380,6 +384,7 @@ export class Prologue extends ChapterBase {
   interactables(consider, dist) {
     const g = this.game, W = g.world, f = this.f, h = g.hero;
     this.home.interactables(consider, dist);
+    this.well.interactables(consider, dist);
     if (!g.room) {
       // (the rusted lid: in Aggressive the prompt is a kick, as LBA's behaviours change what Twinsen does to the world)
       const kick = f.key && !f.pr_lidOpen && !f.inWell && !f.prologueDone && h.behaviour === 'aggressive';
@@ -395,7 +400,7 @@ export class Prologue extends ChapterBase {
 
   interact(it) {
     const g = this.game, f = this.f, h = g.hero;
-    if (this.home.interact(it)) return true;
+    if (this.home.interact(it) || this.well.interact(it)) return true;
     switch (it.kind) {
       case 'roomsearch':
         if (this.asylumSearch(it)) return true;
@@ -604,9 +609,9 @@ export class Prologue extends ChapterBase {
         f.inWell = true;
         f.nodes = 0;
         g.updateObjective();
-        if (this.home.on && !f.pr_growth) this.home.pumpIn = 9;   // (CAMPAIGN-1: the pump's cycle is heard down here in any case)
-        this.chain([['hero', this.home.on ? 'prh_cave_in' : 'pr_cave_1'], ...(f.pr_stones ? [['hero', 'pr_cave_stones']] : []), ['hero', 'pr_cave_2']], () => g.save(false));
-      }
+        this.well.onEnter(true);   // (WELL-71: the pump's cycle down here, on the well's one clock: well71.js)
+        this.chain([['hero', this.home.on ? 'prh_cave_in' : 'pr_cave_1'], ...(f.pr_stones ? [['hero', 'pr_cave_stones']] : [])], () => g.save(false));
+      } else this.well.onEnter(false);
     }
   }
   onExitRoom(id) {
@@ -641,6 +646,7 @@ export class Prologue extends ChapterBase {
     // (TUT-MYSTERY: a kick or a punch at the near barrel moves it too: a player who tries it is not sent to the ball)
     const Rb = this.home.parts.barrel;
     if (!g.room && Rb && !Rb.aside && !f.pr_barrel && this.home.on && !o.hitSet.has(Rb) && o.inArc(Rb.x0, Rb.z0, 0.9)) { o.hitSet.add(Rb); g.audio.play('pipeKnock', { x: Rb.x0, z: Rb.z0 }); this.revealJoint('kick'); return true; }
+    if (this.well.meleeHit(o)) return true;   // (WELL-71: the strainer turns a kick or a punch)
     if (g.room || !L || f.prologueDone || f.inWell || f.pr_lidOpen || o.hitSet.has(L)) return false;
     if (Math.abs(h.pos.y - g.physics.groundAt(L.x, L.z)) > 1.2 || !o.inArc(L.x, L.z, 1.1)) return false;
     o.hitSet.add(L);
@@ -681,9 +687,11 @@ export class Prologue extends ChapterBase {
     if (this.bell) { this.bell.t = null; this.bell.swing.rotation.set(0, 0, 0); }
     if (this.stones) this.stones.take.visible = !f.pr_stones;
     this.pending = null;
+    // (WELL-71: the three dark crystals wake only with Sendell; an old save's node count no longer lights them, and the
+    //  old barrier is gone: a save that finished the old well loads as before)
     const R = g.rooms.well;
-    if (f.nodes) R.nodes.slice(0, f.nodes).forEach((n) => this.lightNode(n, true));
-    if (f.nodes >= 3) this.openBarrier(true);
+    if (R?.nodes) for (const n of R.nodes) { n.lit = false; if (f.sendellHeard || f.prologueDone) this.lightNode(n, true); }
+    this.well.applyFlags();
   }
 
   lightNode(n, silent = false) {
@@ -702,7 +710,8 @@ export class Prologue extends ChapterBase {
   }
 
   openBarrier(silent = false) {
-    const g = this.game, B = g.rooms.well.barrier;
+    const g = this.game, B = g.rooms.well?.barrier;
+    if (!B) return;   // (WELL-71: the cave has no crystal barrier any more)
     B.group.visible = false;
     B.c.enabled = false;
     if (silent) return;
@@ -737,10 +746,8 @@ export class Prologue extends ChapterBase {
       }
       return false;
     }
-    if (g.room !== g.rooms.well) return false;
-    for (const tg of g.room.ballTargets) {
-      if (!tg.node.lit && Math.hypot(p.x - tg.x, p.y - tg.y, p.z - tg.z) < tg.r) { this.lightNode(tg.node); return true; }
-    }
+    // (WELL-71: in the well the ball's targets are the room's own — the jammed bucket, the strainer, its clasp:
+    //  well71.js — Game.ballHitTest asks them itself; the three dark crystals are no longer struck)
     return false;
   }
   // TUT-MYSTERY (REVIEW-TASKS task 4, PUZZLES item 1): the barrels hit (or kicked) the first time. In a game with the
@@ -788,7 +795,7 @@ export class Prologue extends ChapterBase {
     this.f.sendellHeard = true;
     g.setState('cutscene');
     g.cutscene = (dt) => this.updateSendell(dt);
-    this.cut = 0; this.spoke = false; this.absorbed = false; this.released = false;
+    this.cut = 0; this.spoke = false; this.absorbed = false; this.released = false; this.woke = 0; this.back = false;
     g.ball.state = 'held';
     g.ball.holder = h;
     g.ball.mesh.visible = true;
@@ -892,7 +899,7 @@ export class Prologue extends ChapterBase {
       g.camRig.shake(0.05 * Math.sin(k * Math.PI));
       if (c >= T_IN) { this.absorbed = true; this.landPos = B.mesh.position.clone(); B.flash(this.landPos.x, this.landPos.y, this.landPos.z, 2.2); g.camRig.shake(0.3); g.audio.play('heal'); this.shot?.('sink', 0.25); }
     }
-    if (this.absorbed) {
+    if (this.absorbed && !this.back) {
       // into the crystal: it goes a little further in as it shrinks and dims, the vein flaring as it takes it
       const k = Math.min(1, (c - T_IN) / T_SINK), e = ease(k);
       B.mesh.position.copy(this.landPos); B.mesh.position.z -= 0.35 * e;
@@ -901,14 +908,31 @@ export class Prologue extends ChapterBase {
       R.vein.power = 0.85 + 0.7 * Math.sin(Math.min(1, k * 1.6) * Math.PI * 0.5) * (1 - 0.4 * k);
       if (k >= 1 && B.mesh.visible) { B.mesh.visible = false; B.track = false; B.span = 0.4; }
     }
-    if (c > 2.6 && !this.spoke) {
+    // WELL-71: as the vein takes it, the three dark crystals wake one after another; then the wall lets the ball go and it
+    // comes home through the ball's own return (MagicBall 'return' → his hand), and only then does Sendell speak — once,
+    // her one line, and the chapter ends on it (the spec: no talk after her words)
+    if (this.absorbed) {
+      const nodes = R.nodes || [];
+      while (this.woke < nodes.length && c >= T_IN + 0.25 + this.woke * 0.35) {
+        const n = nodes[this.woke++]; n.lit = true; n.quiet = false; n.t0 = null;
+        g.audio.play('heal', n); g.particles.burst(n.x, n.y, n.z, '#bff8ff', 22, 4); g.particles.burst(n.x, n.y, n.z, '#ffffff', 8, 6);
+      }
+      if (!this.back && c >= T_IN + 1.45) {
+        this.back = true;
+        B.mesh.visible = true; B.mesh.scale.setScalar(1); B.mat.emissiveIntensity = 2.5; B.track = true; B.span = 0.6;
+        B.pos.copy(this.landPos); B.pos.z += 0.5; B.mesh.position.copy(B.pos);
+        B.flash(B.pos.x, B.pos.y, B.pos.z, 0.8, false);
+        B.state = 'return'; B.retT = 0;
+        this.shot?.('vein', 0.4);
+      }
+      if (this.back && B.state === 'return') { B.update(dt); if (c > T_IN + 7) B.toHand(true); }
+    }
+    if (this.back && B.state !== 'return' && c > T_IN + 2.0 && !this.spoke) {
       this.spoke = true;
       g.cutscene = null;
-      // (each line its shot; while Sendell speaks the vein swells and motes of light rise off it: sendellGlow)
-      // (CAMPAIGN-1's last thought, the pump's next cycle, opens chapter 2 now (c1_tw_morning_pump): DIALOGUE-2 / FRESH-EYES,
-      //  the chapter ends on Sendell's words, not on a pump)
-      this.chain([['hero', 'pr_tw_ball'], ['sendell', 'pr_sendell_1'], ['hero', 'pr_tw_sendell'], ['sendell', 'pr_sendell_2']], () => this.endPrologue(),
-        (i, id) => { this.glow.on = id === 'sendell'; this.shot?.(['face', 'vein', 'face', 'close'][i], i === 0 ? 0.6 : 0.3); });
+      // (while Sendell speaks the vein swells and motes of light rise off it: sendellGlow; her line in on the vein)
+      this.chain([['sendell', 'pr_sendell_2']], () => this.endPrologue(),
+        (i, id) => { this.glow.on = id === 'sendell'; this.shot?.('close', 0.5); });
     }
   }
   // the vein while Sendell speaks: brighter, breathing with the words, a few motes of light drifting up off it (the
@@ -989,9 +1013,11 @@ export class Prologue extends ChapterBase {
         if (!f.tremorSeen) { f.tremorSeen = true; if (g.settings?.shake === 'off') g.hud.toast('pr_toast_tremor'); }
       }
     }
-    // reaching the vein
-    if (g.room === g.rooms.well && !f.sendellHeard && f.nodes >= 3) {
-      if (h.pos.x > g.room.chamberX) this.startSendell();
-    }
+    // WELL-71: the well's bottom (the pump clock, the works, the strainer tick; in the recess the ball pulls to the wall)
+    this.well.update(dt);
   }
+  // (WELL-71) readying the ball in the recess: it pulls toward the wall on its own (combat.js startThrow asks first)
+  throwHook() { return this.well.throwHook(); }
+  // (WELL-71) his death in the strainer pool: straight back to the far ledge with full health (actors.js Hero.damage)
+  catchDeath(h) { return this.well.catchDeath(h); }
 }
