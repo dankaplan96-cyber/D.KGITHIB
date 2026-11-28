@@ -6,13 +6,8 @@ Object.assign(STR.en, {
   // ---- names (HUD, wheel, inventory)
   wp_fork: 'Singing Fork', wp_line: 'Esmer Line', wp_heatflask: 'Heat Flask',
   it_fork: "Ilka's Singing Fork", itd_fork: "The dig's tool for finding crystals. Attack: strike it. Warm crystal within reach rings: a crust cracks, a sleeping crystal wakes and glows, a stuck crystal wheel turns. Crystal mites and crawlers within 6 m stagger for 1.5 s; a sentry's crystal-celled guard drops for one hit. 5 s to fall quiet. Crystal only.",
-<<<<<<< HEAD
-  it_line: 'Esmer Line', itd_line: "An Esmer rope-maker's sticky cord on a hand reel. Attack: cast it, 14 m at most. A cord ring reels you across a gap or up to a ledge; a loose thing comes to you; a light enemy is hauled in; a sentry's shield is yanked aside. It holds only to rings, loose things and light enemies.",
-  it_heatflask: 'Heat Flask', itd_heatflask: "Baldino's drawing, Tashi's smithing, a Project heat cell inside. {e} at a heat post, a steam vent or a fire draws its heat. Attack: let it out in front. It thaws and melts, and burns enemies within 2.5 m for 2 (ice creatures 4). One charge; the heat fades in 90 s.",
-=======
   it_line: 'Esmer Line', itd_line: "Use it here (or pick it on the weapon wheel) to take it in hand, then attack to cast it at a cord ring. A ring reels you across a gap or up to a ledge; a loose thing comes to you; a light enemy is hauled in; a sentry's shield is yanked aside. An Esmer rope-maker's sticky cord on a hand reel: it holds only to rings, loose things and light enemies.",
-  it_heatflask: 'Heat Flask', itd_heatflask: "Baldino's drawing, Tashi's smithing, a project heat cell inside. {e} at a heat post, a steam vent or a fire draws its heat. Attack: let it out in front. It thaws and melts, and burns enemies within 2.5 m for 2 (ice creatures 4). One charge; the heat fades in 90 s.",
->>>>>>> puzzles182
+  it_heatflask: 'Heat Flask', itd_heatflask: "Baldino's drawing, Tashi's smithing, a Project heat cell inside. {e} at a heat post, a steam vent or a fire draws its heat. Attack: let it out in front. It thaws and melts, and burns enemies within 2.5 m for 2 (ice creatures 4). One charge; the heat fades in 90 s.",
   p_draw: 'Draw heat',
   a_sh_line: 'Esmer line: a sticky cord on a hand reel',
   // ---- the singing fork (chapter 4)
