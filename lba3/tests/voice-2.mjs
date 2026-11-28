@@ -3,7 +3,7 @@
 //   1. a quiet conversation at home (Zoé, Twinsen, Arthur in the house) and dialogue outdoors (Gilbert in the square)
 //   2. a tense exchange (Vesk, Zoé, Twinsen at the station, chapter 1): the metadata's intentions, one voice at a time
 //   3. rapid skipping: E pressed every other frame through a long dialogue never stacks voices or clicks
-//   4. the same NPC talked to again and again: never the same performance twice running, one start per line
+//   4. the same NPC talked to again and again: the same performance each time (P161), one start per line
 //   5. pause and resume in a cinematic: the line stops under the pause, the next subtitle speaks after it
 //   6. a scene change in the middle of a line: no voice stacked, the close leaves nothing
 //   7. the cost: the frame a line starts on, in Citadel with its people about
@@ -114,7 +114,7 @@ check('dialogue outdoors (Citadel): Gilbert heard from his bank, his mouth movin
 const ti = R.tense.map((x) => x.played.map((p) => p.split(':')[2].split('.')[0]));
 check('a tense exchange: one voice at a time, each from its own bank; the metadata\'s intentions heard (Zoé urgent, Twinsen annoyed then urgent, Vesk annoyed at the end)', R.tense.every((x) => x.active === 1 && x.live === 0) && ti[0].includes('excl') && ti[2].join() === 'no,excl' && ti[3][0] === 'no', { intents: ti, tense: R.tense.map((x) => ({ active: x.active, live: x.live })) });
 check('rapid skipping: E every other frame through ten lines never stacks voices nor clips; the box closes into silence', R.rapid.active <= 1 && R.rapid.peak < 0.9 && R.rapid.liveAfter === 0 && R.rapid.after < 0.001, R.rapid);
-check('the same NPC again and again: the same line five times is never the same performance twice running', R.repeat.every((x, i) => i === 0 || x !== R.repeat[i - 1]) && new Set(R.repeat).size >= 2, R.repeat);
+check('the same NPC again and again: the same line five times is the same performance every time (P161: one line, one performance)', R.repeat.every((x) => x && x === R.repeat[0]), R.repeat);
 check('pause in a cinematic: the line is heard, then silent under the pause (nothing alive); after resuming, the next subtitle speaks', R.pause.during > 0.01 && R.pause.under < 0.001 && R.pause.liveUnder === 0 && R.pause.pausedState === 'pause' && R.pause.after > 0.01 && R.pause.linesAfter >= 1, R.pause);
 check('a scene change in the middle of a line: never two voices, and closing the box leaves nothing', R.scene.active <= 1 && R.scene.live === 0 && R.scene.after < 0.001, R.scene);
 check('the frame a line starts on does no synthesis: planning and scheduling under 8 ms each (Citadel, its people about)', R.cost.lineStartMs.every((x) => x < 8), R.cost);
