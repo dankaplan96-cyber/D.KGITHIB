@@ -73,7 +73,7 @@ Object.assign(STR.en, {
   rs_tamu_kevac: "The ferryman says half of Citadel's left. I'd run there and help. If there was a road.",
   rs_tamu_knet: "Hesk's back with the glider. He let me sit in it. Not fly it. Sit.",
   rs_tamu_khome: "There was a party on Citadel? Nobody told me. I'd have run.",
-  rs_bashir_kdry: "Twelve years ago it was FunFrock's men at our wells. Now it's the Project's tremors. Water always has someone to blame.",
+  rs_bashir_kdry: "Back in the day it was FunFrock's men at our wells. Now it's the Project's tremors. Water always has someone to blame.",
   rs_bashir_kwet: "Listen. The pump. I'd forgotten the sound of it.",
   rs_bashir_ksteam: 'Steam under the oasis. In my day the worst thing under the oasis was a lost sandal.',
   rs_bashir_kafter: "Steam rising from FunFrock's old hall, doing something useful. Write it down. Nobody will believe it.",
