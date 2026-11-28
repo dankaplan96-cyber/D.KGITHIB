@@ -6,6 +6,14 @@ import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+// P155b (ORDER-85): the NaN the bloom spread came from vertices with a zero-length normal: normalize(vNormal) of a zero
+// vector is NaN, lit as NaN (found: six vertices of a sloped stone trim in the flat town, x -65.8..-66.4, z -2.52 / -5.8,
+// stone-normal material; GTX 1050, High, read from the scene target). Where the interpolated normal is zero the
+// fragment takes its triangle's own normal (three's FLAT_SHADED one). Patched once, before any material compiles.
+{
+  const C = THREE.ShaderChunk, OLD = '	vec3 normal = normalize( vNormal );';
+  if (C.normal_fragment_begin.includes(OLD)) C.normal_fragment_begin = C.normal_fragment_begin.replace(OLD, '	vec3 normal = dot( vNormal, vNormal ) > 1e-12 ? normalize( vNormal ) : normalize( cross( dFdx( vViewPosition ), dFdy( vViewPosition ) ) );');
+}
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { updateShownWorld, MW } from './drawcull.js';

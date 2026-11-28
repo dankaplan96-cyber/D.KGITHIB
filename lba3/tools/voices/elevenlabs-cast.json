@@ -1,0 +1,27 @@
+{
+ "twinsen": {
+  "voice_id": "PvD2Fk7lYRv1KxtMi438",
+  "option": 2,
+  "description": "A man in his early thirties, warm and kind with a light sense of humour, gentle but brave, a soft European accent in English, the hero of a classic 1990s adventure game dub: clear, expressive, slightly theatrical, friendly and curious."
+ },
+ "zoe": {
+  "voice_id": "3MMelGySi8c6DZANNISv",
+  "option": 3,
+  "description": "A woman in her early thirties, warm, witty and practical, a little teasing, confident and caring, a soft European accent in English, an expressive classic 1990s adventure game dub voice, bright and lively."
+ },
+ "vesk": {
+  "voice_id": "Dz5PmdEeoUVOjsykK61l",
+  "option": 2,
+  "description": "A cold, confident chief engineer in his fifties, smooth and persuasive with quiet menace, precise and formal, a clipped European accent in English, a classic 1990s adventure game villain voice, controlled, never shouting."
+ },
+ "baldino": {
+  "voice_id": "pDvqXG2Q2M2pfiDKo1lc",
+  "option": 3,
+  "description": "An eccentric old inventor in his sixties, cheerful and scatterbrained, fast-talking and enthusiastic, slightly hoarse, a warm comic European accent in English, a lovable classic 1990s adventure game inventor voice."
+ },
+ "sendell": {
+  "voice_id": "AXMdmcRW9cmnNE3vp4KW",
+  "option": 3,
+  "description": "An ancient, gentle and mysterious feminine spirit, calm, soft and slow, warm and otherworldly, slightly breathy, serene and wise, a fantasy adventure game guardian spirit with a faint ethereal echo."
+ }
+}
