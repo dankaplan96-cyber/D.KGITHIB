@@ -1,5 +1,5 @@
 {
- "about": "P170 dub.mjs: lines the static scan cannot see (keys built at run time), speaker overrides and skips. chapter1.js talk: case 'tim' / 'lulu' say 'c1_' + id (+ '_heat' once the water is back). prologue.js baseTalk: Pippa says pippaKey() (pr_pippa, pr_pippa_again in chapter 1; pr_pippa_shop later). Skipped: Doran's snore (not words; the Expressive voice keeps it). The rest of lines[]: heard in the running game by tools/voices/dub-sweep.mjs (every person present at the start of each chapter, talked to through the story). Not dubbed yet: Pico and Dot (children: no voice chosen yet).",
+ "about": "P170 dub.mjs: lines the static scan cannot see (keys built at run time), speaker overrides and skips. chapter1.js talk: case 'tim' / 'lulu' say 'c1_' + id (+ '_heat' once the water is back). prologue.js baseTalk: Pippa says pippaKey() (pr_pippa, pr_pippa_again in chapter 1; pr_pippa_shop later). Skipped: Doran's snore (not words; the Expressive voice keeps it). The rest of lines[]: heard in the running game by tools/voices/dub-sweep.mjs (every person present at the start of each chapter, talked to through the story). Not dubbed yet: Pico and Dot (children: no voice chosen yet). Then, so that a later visit in these chapters is dubbed too: the four prologue lines said with a speaker variable ([id, id === 'gilbert' ? ... ]), and the chapter-1-2 lines of the residents met (rs_<id>_dry/0/1/2/work/hot/g0/g1; Bram, Odile and Nell's side stories; Sefa's shop; the ticket counter's well/project lines).",
  "lines": [
   {
    "ch": "project",
@@ -265,6 +265,261 @@
    "ch": "project",
    "id": "cs_corla",
    "key": "cs_corla_grounded"
+  },
+  {
+   "ch": "well",
+   "id": "gilbert",
+   "key": "pr_gil_wait"
+  },
+  {
+   "ch": "well",
+   "id": "mira",
+   "key": "pr_mira_wait"
+  },
+  {
+   "ch": "well",
+   "id": "tim",
+   "key": "pr_tim_after"
+  },
+  {
+   "ch": "well",
+   "id": "lulu",
+   "key": "pr_lulu_after"
+  },
+  {
+   "ch": "well",
+   "id": "oda",
+   "key": "rs_oda_0"
+  },
+  {
+   "ch": "well",
+   "id": "oda",
+   "key": "rs_oda_1"
+  },
+  {
+   "ch": "project",
+   "id": "oda",
+   "key": "rs_oda_hot"
+  },
+  {
+   "ch": "well",
+   "id": "brix",
+   "key": "rs_brix_0"
+  },
+  {
+   "ch": "well",
+   "id": "brix",
+   "key": "rs_brix_1"
+  },
+  {
+   "ch": "project",
+   "id": "brix",
+   "key": "rs_brix_hot"
+  },
+  {
+   "ch": "well",
+   "id": "maro",
+   "key": "rs_maro_0"
+  },
+  {
+   "ch": "well",
+   "id": "maro",
+   "key": "rs_maro_1"
+  },
+  {
+   "ch": "project",
+   "id": "maro",
+   "key": "rs_maro_hot"
+  },
+  {
+   "ch": "well",
+   "id": "tilde",
+   "key": "rs_tilde_0"
+  },
+  {
+   "ch": "well",
+   "id": "tilde",
+   "key": "rs_tilde_1"
+  },
+  {
+   "ch": "project",
+   "id": "tilde",
+   "key": "rs_tilde_hot"
+  },
+  {
+   "ch": "well",
+   "id": "garrick",
+   "key": "rs_garrick_0"
+  },
+  {
+   "ch": "well",
+   "id": "garrick",
+   "key": "rs_garrick_1"
+  },
+  {
+   "ch": "project",
+   "id": "garrick",
+   "key": "rs_garrick_hot"
+  },
+  {
+   "ch": "well",
+   "id": "marda",
+   "key": "rs_marda_1"
+  },
+  {
+   "ch": "well",
+   "id": "marda",
+   "key": "rs_marda_work"
+  },
+  {
+   "ch": "project",
+   "id": "marda",
+   "key": "rs_marda_hot"
+  },
+  {
+   "ch": "well",
+   "id": "tobb",
+   "key": "rs_tobb_1"
+  },
+  {
+   "ch": "well",
+   "id": "tobb",
+   "key": "rs_tobb_2"
+  },
+  {
+   "ch": "project",
+   "id": "tobb",
+   "key": "rs_tobb_hot"
+  },
+  {
+   "ch": "well",
+   "id": "ume",
+   "key": "rs_ume_1"
+  },
+  {
+   "ch": "well",
+   "id": "ume",
+   "key": "rs_ume_work"
+  },
+  {
+   "ch": "project",
+   "id": "ume",
+   "key": "rs_ume_hot"
+  },
+  {
+   "ch": "project",
+   "id": "gurt",
+   "key": "rs_gurt_g1"
+  },
+  {
+   "ch": "well",
+   "id": "rhun",
+   "key": "rs_rhun_work"
+  },
+  {
+   "ch": "well",
+   "id": "tibbo",
+   "key": "rs_tibbo_0"
+  },
+  {
+   "ch": "well",
+   "id": "tibbo",
+   "key": "rs_tibbo_1"
+  },
+  {
+   "ch": "well",
+   "id": "tibbo",
+   "key": "rs_tibbo_2"
+  },
+  {
+   "ch": "well",
+   "id": "sefa",
+   "key": "rs_sefa_1"
+  },
+  {
+   "ch": "well",
+   "id": "sefa",
+   "key": "rs_sefa_2"
+  },
+  {
+   "ch": "project",
+   "id": "bram",
+   "key": "l_bram_wait"
+  },
+  {
+   "ch": "project",
+   "id": "bram",
+   "key": "l_bram_pin"
+  },
+  {
+   "ch": "project",
+   "id": "bram",
+   "key": "l_bram_done1"
+  },
+  {
+   "ch": "project",
+   "id": "bram",
+   "key": "l_bram_done2"
+  },
+  {
+   "ch": "project",
+   "id": "odile",
+   "key": "l_odile_wait"
+  },
+  {
+   "ch": "project",
+   "id": "odile",
+   "key": "l_odile_clear1"
+  },
+  {
+   "ch": "project",
+   "id": "odile",
+   "key": "l_odile_clear2"
+  },
+  {
+   "ch": "project",
+   "id": "nell",
+   "key": "l_nell_posts"
+  },
+  {
+   "ch": "project",
+   "id": "nell",
+   "key": "l_nell_c1"
+  },
+  {
+   "ch": "project",
+   "id": "nell",
+   "key": "l_nell_c2"
+  },
+  {
+   "ch": "project",
+   "id": "nell",
+   "key": "l_nell_hot"
+  },
+  {
+   "ch": "project",
+   "id": "nell",
+   "key": "l_nell_cooled"
+  },
+  {
+   "ch": "project",
+   "id": "nell",
+   "key": "l_nell_runs"
+  },
+  {
+   "ch": "project",
+   "id": "nell",
+   "key": "l_nell_pay"
+  },
+  {
+   "ch": "well",
+   "id": "sefa",
+   "key": "sh_sefa_thanks"
+  },
+  {
+   "ch": "project",
+   "id": "cs_corla",
+   "key": "cs_corla_project_ship"
   }
  ],
  "speaker": {},
