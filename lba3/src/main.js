@@ -302,7 +302,7 @@ const SHOP = [
 
 class Game {
   constructor() {
-    this.settings = { lang: 'en', controls: 'classic', camera: 'follow', autoControls: 'on', camDist: 'far', hud: 'lba', visual: '2026', quality: 'high', res: 'auto', fps: 'auto', aa: 'msaa', music: 0.55, sfx: 0.8, voice: 0.8, voiceMode: 'expressive', textSpeed: 'normal', autoTalk: (typeof navigator !== 'undefined' && navigator.webdriver) ? 'off' : 'on', textSize: 'normal', shake: 'on', weather: 'on', difficulty: 'normal', aimAssist: 'normal', lockMode: 'toggle', minimap: 'north', tips: 'on', ...store.get(SET_KEY) };
+    this.settings = { lang: 'en', controls: 'classic', camera: 'follow', autoControls: 'on', camDist: 'far', hud: 'lba', visual: '2026', quality: 'high', res: 'auto', fps: 'auto', aa: 'msaa', music: 0.55, sfx: 0.8, voice: 0.8, voiceMode: 'real', textSpeed: 'normal', autoTalk: (typeof navigator !== 'undefined' && navigator.webdriver) ? 'off' : 'on', textSize: 'normal', shake: 'on', weather: 'on', difficulty: 'normal', aimAssist: 'normal', lockMode: 'toggle', minimap: 'north', tips: 'on', ...store.get(SET_KEY) };
     if (!['lba', 'follow', 'free'].includes(this.settings.camera)) this.settings.camera = 'lba';
     // (the user, 4.11: the camera's default distance is Medium; a stored Far from before this default moves once)
     if (!this.settings.camDistV2) { if (this.settings.camDist === 'far') this.settings.camDist = 'medium'; this.settings.camDistV2 = 1; store.set(SET_KEY, this.settings); }
@@ -326,8 +326,12 @@ class Game {
     // (The user, 14.11, after the A/B: Expressive and Classic "the best"; both Words versions "terrible, not pleasant to
     //  the ear at all". Words left the menu; a saved 'words' — the old default or a choice — loads as Expressive.
     //  P161/P163: the Words engine and the live synthesis are gone from the game; both styles play phrase banks only.)
-    if (!['expressive', 'classic'].includes(this.settings.voiceMode)) this.settings.voiceMode = 'expressive';
-    this.settings.voiceV = 3;
+    // P170 (the user, 28.11): 'real', the default from now on: the real English voices (ElevenLabs, assets/voice-el) where
+    //  a line is dubbed, the Expressive voice for the rest. Settings saved before (voiceV < 4) with the old default,
+    //  Expressive, move to Real; a Classic chosen by hand stays.
+    if (!(this.settings.voiceV >= 4) && this.settings.voiceMode === 'expressive') this.settings.voiceMode = 'real';
+    if (!['real', 'expressive', 'classic'].includes(this.settings.voiceMode)) this.settings.voiceMode = 'real';
+    this.settings.voiceV = 4;
     // HE-TEXT (the user, 16.11): Settings → Game → Language, English (the default) or Hebrew. A language saved before
     // the choice came back (langV) was never chosen here (the game was English only, whatever was stored): English.
     if (this.settings.langV !== 1 || !['en', 'he'].includes(this.settings.lang)) this.settings.lang = 'en';
@@ -2328,7 +2332,7 @@ class Game {
       hud: () => t('set_h_hud_' + (s.hud === 'lba' ? 'lba' : 'modern')),
       weather: () => t('set_h_wx_' + (s.weather === 'off' ? 'off' : 'on')),
       music: () => t('set_h_music'), sfx: () => t('set_h_sfx'), voice: () => t('set_h_voice'),
-      voiceMode: () => t('set_h_vm_' + (s.voiceMode === 'classic' ? 'classic' : 'expressive')),
+      voiceMode: () => t('set_h_vm_' + (s.voiceMode === 'classic' ? 'classic' : s.voiceMode === 'real' ? 'real' : 'expressive')),
     };
     hint.fps = () => { const base = t('set_h_fps_' + (s.fps === '30' ? '30' : s.fps === '60' ? '60' : 'auto')), on = this.frameRateOnScreen(); return on ? base + ' ' + t(on.even ? 'set_h_fps_even' : 'set_h_fps_screen', on) : base; };   // (PACE-ALL: Unlimited's even pace)   // (the user, 18.11: a steady 30 FPS option)
     const q = hint.quality; hint.quality = () => q() || t('set_h_q_hand');

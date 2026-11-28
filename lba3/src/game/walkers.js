@@ -1235,6 +1235,7 @@ export class Remarks {
     if (g.state !== 'play' || g.trans) { this.close('state'); return; }
     g.audio?.babble?.pump?.();
     C.t -= dt;
+    if (C.t <= 0 && g.audio?.babble?.dubbing && g.audio.babble.key === C.name) C.t = 0.4;   // (P170: a dubbed remark is heard to its end, then read for 0.4 s)
     if (C.t <= 0) { this.close('time'); return; }
     if (!n.present || n.inside || n.away || Math.hypot(n.pos.x - h.pos.x, n.pos.z - h.pos.z) > REMARK_AWAY) { this.close('away'); return; }
     this.place();
