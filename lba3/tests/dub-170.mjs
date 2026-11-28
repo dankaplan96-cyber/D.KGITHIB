@@ -179,24 +179,66 @@ const S7 = await page.evaluate(async () => {
   const { t } = await import('/src/game/i18n.js');
   const p0 = T.plays, h0 = B.heardN;
   // two lines: Zoé's 1.0 s subtitle (its words last longer), a gap, then Twinsen's
-  const def = { length: 6, shots: [],
-    subs: [{ t: 0.3, d: 1.0, who: 'Zoé', text: t('op_zoe_5'), voice: 'n_zoe' }, { t: 3.2, d: 2.0, who: 'Twinsen', text: t('op_tw_2'), voice: 'n_hero' }], finish() {} };
-  let after = null, atNext = null, active = 0;
+  const def = { length: 7.5, shots: [],
+    subs: [{ t: 0.3, d: 1.0, who: 'Zoé', text: t('op_zoe_5'), voice: 'n_zoe' }, { t: 4.5, d: 2.0, who: 'Twinsen', text: t('op_tw_2'), voice: 'n_hero' }], finish() {} };
+  let after = null, atNext = null, active = 0, gap = null;
   const c = new Cinematic(G, def);
   await c.start();
-  for (let i = 0; i < 200 && G.cine; i++) {
+  for (let i = 0; i < 320 && G.cine; i++) {
     G.step(1 / 30); await T.wait(25);
     const tt = G.cine?.t ?? 0;
     active = Math.max(active, T.audible());
     // (the moment Zoé's subtitle has gone: her dubbed line is not released; the audio clock runs on its own, so whether
     //  her words are still sounding at that game time depends on the machine's speed: not checked)
     if (after == null && tt > 1.35) after = { t: +tt.toFixed(2), released: T.utts[T.utts.length - 1]?.released ?? null, dubbing: B.dubbing, sub: document.querySelector('#cine-sub')?.classList.contains('show') };
-    if (atNext == null && tt > 3.45) atNext = { t: +tt.toFixed(2), first: T.utts[T.utts.length - 2]?.released ?? null, plays: T.plays - p0 };
+    // (her file over, the next subtitle not yet up: the music and effects come back, not held down through the silence)
+    if (gap == null && tt > 4.2) gap = { t: +tt.toFixed(2), ducked: !!G.audio.ducked, speaking: B.speaking, dubbing: B.dubbing };
+    if (atNext == null && tt > 4.75) { const u = T.utts[T.utts.length - 2]; atNext = { t: +tt.toFixed(2), firstAudible: !!(u && !u.released && u.end > G.audio.ctx.currentTime), plays: T.plays - p0 }; }
   }
   await T.wait(300); G.step(0.05);
-  return { heard: B.heard.filter((x) => x.i >= h0).map((x) => `${x.key}:${x.how}:${x.sig}`), plays: T.plays - p0, after, atNext, active, live: B.live, state: G.state };
+  return { heard: B.heard.filter((x) => x.i >= h0).map((x) => `${x.key}:${x.how}:${x.sig}`), plays: T.plays - p0, after, gap, atNext, active, live: B.live, state: G.state };
 });
-check('7. a film\'s subtitle plays its file; after its 1 s subtitle has gone the words go on; the next subtitle releases it; one voice at a time', S7.plays === 2 && S7.heard.join() === 'n_zoe:real:op_zoe_5,n_hero:real:op_tw_2' && S7.after?.released === false && S7.after?.sub === false && S7.atNext?.first === true && S7.active <= 1 && S7.live === 0, S7);
+check('7. a film\'s subtitle plays its file; after its 1 s subtitle has gone the words go on; once they end the music is back (not ducked through the silence); by the next subtitle it is over or released; one voice at a time', S7.plays === 2 && S7.heard.join() === 'n_zoe:real:op_zoe_5,n_hero:real:op_tw_2' && S7.after?.released === false && S7.after?.sub === false && S7.gap?.ducked === false && S7.atNext?.firstAudible === false && S7.active <= 1 && S7.live === 0, S7);
+
+// ---- 7b. Dialogue Advances: Automatically (the players' default; off under automation): a long dubbed line (Vesk's,
+//      13 s, longer than the box's 7 s reading cap) is not cut; the box moves on only after its words end
+const vesk = L.find((e) => e.key === 'c1_vesk_3');
+const S7b = await page.evaluate(async ([k, w]) => {
+  const G = game, B = G.audio.babble;
+  await T.settle();
+  G.hud.autoTalk = true;
+  G.say(k, [w], null, null);
+  let lastDub = null, heldAt9 = null, movedAt = null, t = 0;
+  for (let i = 0; i < 30 * 30 && G.state === 'dialog'; i++) {
+    lastDub = B.dubbing;
+    G.step(1 / 30); t += 1 / 30; await T.wait(30);
+    if (heldAt9 == null && t > 9) heldAt9 = { state: G.state, dubbing: B.dubbing };
+  }
+  movedAt = { t: +t.toFixed(1), state: G.state, dubbingJustBefore: lastDub };
+  G.hud.autoTalk = false;
+  await T.settle();
+  return { heldAt9, movedAt };
+}, [vesk.nameKey, vesk.words]);
+check('7b. Dialogue Advances Automatically: Vesk\'s 13 s dubbed line is not cut by the 7 s reading cap; the box moves on after its words end', S7b.heldAt9?.state === 'dialog' && S7b.heldAt9?.dubbing === true && S7b.movedAt.state === 'play' && S7b.movedAt.dubbingJustBefore === false, S7b);
+
+// ---- 7c. an overhead remark (P116) in a dubbed voice: heard to its end, though its reading time is over
+const byWho = {}; for (const e of L) if (e.words.length > 50 && e.words.length < 110) (byWho[e.speaker] ||= e);
+const S7c = await page.evaluate(async (byWho) => {
+  const G = game, B = G.audio.babble, R = G.remarks;
+  const n = G.npcs.find((x) => x.present && byWho[x.def?.id] && x.def.id !== 'zoe' && x.def.id !== 'arthur');
+  if (!R || !n) return { none: true };
+  const e = byWho[n.def.id];
+  G.hero.pos.set(n.pos.x + 1.2, n.pos.y, n.pos.z); G.step(0.05);
+  R.show(n, ['n_' + n.def.id, [e.words], null, null, '#fff']);
+  for (let i = 0; i < 4; i++) { G.step(1 / 30); await T.wait(30); }
+  if (R.cur) R.cur.t = 0.3;   // (its reading time over at once)
+  for (let i = 0; i < 20; i++) { G.step(1 / 30); await T.wait(30); }
+  const mid = { up: !!R.cur, dubbing: B.dubbing, how: B.heard.at(-1)?.how };
+  let closedDub = null;
+  for (let i = 0; i < 30 * 15 && R.cur; i++) { closedDub = B.dubbing; G.step(1 / 30); await T.wait(30); }
+  return { id: n.def.id, file: e.name, mid, closed: !R.cur, dubbingJustBefore: closedDub };
+}, byWho);
+check('7c. an overhead remark in a dubbed voice stays up while its words are said (reading time over), and closes after them', S7c.none || (S7c.mid.up && S7c.mid.dubbing && S7c.mid.how === 'real' && S7c.closed && S7c.dubbingJustBefore === false), S7c);
 
 // ---- 8. muted
 const S8 = await page.evaluate(async ([k, w]) => {

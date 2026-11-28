@@ -17,7 +17,10 @@ const R = await page.evaluate(async () => {
   const G = window.game; G.testFreeze = true;
   for (let i = 0; i < 80 && G.state !== 'play'; i++) { G.input.taps.add('KeyE'); G.step(0.05); }
   await G.audio.ctx?.resume?.();
-  const A = G.audio, B = A.babble, out = { mode: G.settings.voiceMode };
+  const out = { mode: G.settings.voiceMode };
+  // (P170: Voice Style Real is the default; this suite is about the Expressive voice, so it plays Expressive)
+  G.settings.voiceMode = 'expressive'; G.applySettings();
+  const A = G.audio, B = A.babble;
   const wait = (ms) => new Promise((res) => setTimeout(res, ms));
   const an = A.ctx.createAnalyser(); an.fftSize = 1024; A.voiceBus.connect(an);
   const buf = new Float32Array(an.fftSize);
@@ -107,7 +110,7 @@ const R = await page.evaluate(async () => {
   A.voiceBus.disconnect(an);
   return out;
 });
-check('the game starts with the Expressive voices (the default)', R.mode === 'expressive', R.mode);
+check('the game starts with Voice Style Real (the default since P170; this suite then plays Expressive)', R.mode === 'real', R.mode);
 const okLine = (x, who) => x.lines === 1 && x.played.length >= 1 && x.played.every((p) => p.startsWith(`x:${who}:`)) && x.speak > 0.01 && x.mouth > 0.3 && x.active === 1 && x.live === 0;
 check('a quiet conversation at home: Zoé, Twinsen and Arthur each heard from their own Expressive bank, mouths moving, nothing left after each box', okLine(R.home[0], 'zoe') && okLine(R.home[1], 'hero') && okLine(R.home[2], 'arthur'), R.home);
 check('dialogue outdoors (Citadel): Gilbert heard from his bank, his mouth moving, nothing left after', okLine(R.outdoor, 'gilbert'), { room: R.outdoorRoom, ...R.outdoor });

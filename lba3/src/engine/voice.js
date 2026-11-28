@@ -868,7 +868,8 @@ export class Babble {
   // (o.ring, P170: a film's subtitle has gone: a dubbed line still being said finishes its words; the next line, or the
   //  film's end, releases it)
   stop(o = {}) {
-    if (o.ring && this.dubbing) { this.waiting = null; return; }   // (the speaker kept: the mouth goes on with the words)
+    // (the speaker kept: the mouth goes on with the words; when the file ends, the speaker goes and the music comes back)
+    if (o.ring && this.dubbing) { this.waiting = null; this.utt.ring = true; return; }
     this.hush(); this.v = null; this.audio.duck?.(false);
   }
   // P170: the dubbed files of a dialogue box's or a film's lines, fetched and decoded now (the box opens with its first)
@@ -924,7 +925,7 @@ export class Babble {
         else if (d.state === 'loading' && now - W.t < DUB_WAIT) { W.dub = D; return; }
         else if (d.state === 'ready') { this.waiting = null; this._speakDub(W.text, D, d.buf, now - W.t); return; }
       }
-      this.waiting = null; this._line(W.text, true); return;
+      this.waiting = null; this._expr(W.text, now); return;
     }
     if (!modeReady()) { if (now - W.t >= BANK_WAIT || modeGone() || !modeManifest()) { this.waiting = null; this._note(W.text, 'silent', 'no manifest'); } return; }
     const b = modeBank(this.v);
@@ -976,16 +977,14 @@ export class Babble {
   get active() { const t = this.audio.ctx?.currentTime ?? 0; return (this.utt && !this.utt.released && this.utt.end > t ? 1 : 0); }
 
   // ---------------------------------------------------------------- a line
-  _line(text, noDub = false) {
-    if (!noDub) {
-      this.hush();   // (a new line of the same speaker: the last one's voice is released)
-      this.lines++;
-    }
+  _line(text) {
+    this.hush();   // (a new line of the same speaker: the last one's voice is released)
+    this.lines++;
     const live = this._live();
     if (!live) { this._mutedLine(text); return; }
     const t = this.audio.ctx.currentTime;
     // P170: Voice Style Real: the line's dubbed file, when it has one (the manifest still coming: the line waits for it)
-    if (REAL && !noDub && DUB_URL) {
+    if (REAL && DUB_URL) {
       if (!DUB && !dubSettled()) { dubManifest(); this.waiting = { text, t, dub: null }; return; }
       const D = dubOf(this.v, text);
       if (D) {
@@ -995,6 +994,10 @@ export class Babble {
         // (its file failed lately: the Expressive voice, below)
       }
     }
+    this._expr(text, t);
+  }
+  // the line in the Expressive (or Classic) voice, from its phrase bank (P170: also a dubbed line whose file failed or came late)
+  _expr(text, t = this.audio.ctx.currentTime) {
     if (!modeReady()) { if (modeManifest() && !modeGone()) this.waiting = { text, t }; else this._note(text, 'silent', 'no manifest'); return; }
     const b = modeBank(this.v);
     if (!b) { this._note(text, 'silent', 'no bank'); return; }
@@ -1038,7 +1041,8 @@ export class Babble {
   _speakDub(text, D, buf, late = 0) {
     const ctx = this.audio.ctx, now = ctx.currentTime;
     const T0 = Math.max(now + LEAD, this.quietAt || 0);
-    const off = this.opts.maxDur ? Math.min(late, Math.max(0, buf.duration - 0.5)) : 0;   // (a film's line keeps its time)
+    // (a film's line that waited for its file starts at most where its words start: never clipped into its first word)
+    const off = this.opts.maxDur ? Math.min(late, D.a ?? 0) : 0;
     if (this.opts.maxDur && off > 0 && buf.duration - off < 0.6) { this._note(text, 'silent', 'late'); return; }
     const out = ctx.createGain(); out.gain.value = DUB_LEVEL * (D.gain ?? 1) * (this.v.radio ? 1.25 : 1);
     let dest = out;
@@ -1053,9 +1057,14 @@ export class Babble {
     const s = ctx.createBufferSource(); s.buffer = buf;
     s.connect(out);
     s.start(T0, off);
-    const utt = { gain: out, srcs: [s], released: false, end: T0 + (buf.duration - off), nodes, dub: D.name };
+    // (end: where its words end (the manifest's e) and a short tail, not the file's trailing silence: the box's
+    //  auto-advance, a film's ring and a remark wait for the words only)
+    const utt = { gain: out, srcs: [s], released: false, end: T0 + Math.min(buf.duration, (D.e ?? buf.duration) + 0.15) - off, nodes, dub: D.name };
     this.clips.add(s);
-    s.onended = () => { s.disconnect(); this.clips.delete(s); for (const n of utt.nodes) n.disconnect(); };
+    s.onended = () => {
+      s.disconnect(); this.clips.delete(s); for (const n of utt.nodes) n.disconnect();
+      if (utt.ring && this.utt === utt && !utt.released) { this.utt = null; this.v = null; this.mev.length = 0; this.audio.duck?.(false); }
+    };
     this.utt = utt;
     this.played.push('el:' + D.name); if (this.played.length > 128) this.played.shift();
     this._note(text, 'real', null, D.name);
