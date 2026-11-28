@@ -171,6 +171,9 @@ Citadel's street roster goes from 12 generic residents to 9 generic plus 2 named
     too, as designed (LBA2-NPCS.md: Zed will not leave without his basket; Felix offers his boat).
   - The run reported `{"during":4,"stayed":"felix,maro,tilde,zed","after":11}`.
   - The check's literal was updated after the run to expect the four. It was not run again (the user's rule: once).
+  - After the run, Felix lost his door stop (the quay's houses are Nell's and the baggage claim) and Miss Bloop's corner
+    moved. A scratch probe re-checked them: Felix's stops are walkable, off the doors and places, and every leg of the 11
+    rounds has a route. The suite was not rerun.
 - Every other check passed:
   - The 11 Citadel residents, their 65 legs routed.
   - Nobody inside a collider, on a doorway or pushing the hero.
