@@ -11,6 +11,7 @@
 import { ChapterBase } from './base.js';
 import { t as t5 } from '../i18n.js';
 import '../text/ch5.js';
+import '../text/stuck190.js';
 import { storyJourney } from '../travelfilm.js';
 import { TestThread } from './digtest.js';
 
@@ -255,8 +256,8 @@ export class Steam extends ChapterBase {
     const c = (lines, done) => { this.chain(lines, done); return true; };
     switch (id) {
       case 'dtrader':
-        if (!f.c5_jar && (f.c5_needShovel || f.c5_planned)) return c([['dtrader', 'c5_trader_1']], () => { f.c5_jar = true; g.found('jar', 'c5_toast_jar'); g.updateObjective(); g.save(false); });
-        if (f.c5_water && !f.c5_shovel) return c([['dtrader', 'c5_trader_2']], () => { f.c5_shovel = true; g.found('shovel', 'c5_toast_shovel'); g.updateObjective(); g.save(false); });
+        if (!f.c5_jar && (f.c5_needShovel || f.c5_planned)) return c([['dtrader', 'c5_trader_1']], () => { f.c5_jar = true; g.found('jar', 'c5_toast_jar', () => g.hud.toast('p190_how_jar', null, 4200));   /* (STUCK-190: how, where it is found) */ g.updateObjective(); g.save(false); });
+        if (f.c5_water && !f.c5_shovel) return c([['dtrader', 'c5_trader_2']], () => { f.c5_shovel = true; g.found('shovel', 'c5_toast_shovel', () => g.hud.toast('p190_how_shovel', null, 4200)); g.updateObjective(); g.save(false); });
         if (!f.c5_shovel) return c([['dtrader', 'c5_trader_wait']]);
         return c([['dtrader', 'c4_trader_2']]);
       case 'dallan':
@@ -300,6 +301,10 @@ export class Steam extends ChapterBase {
       const stuck = this.room() === 'condA' && !f.c5_routed && g.time - (this.turnedAt ?? -1e9) > 20;
       this.nudge(dt, 'c5_gauges', stuck, 45, 'c5_nudge_gauges');
       this.nudge(dt, 'c5_route', stuck && !!f.c5_diagram, 100, 'c5_nudge_route');
+      // (STUCK-190: the hangar's roof hatch had no hint: the ball, then which switch)
+      const hatch = this.room() === 'condB' && !!f.c5_glider && !f.c5_hatch;
+      this.nudge(dt, 'c5_hatch1', hatch, 50, 'p190_c5_hatch1');
+      this.nudge(dt, 'c5_hatch2', hatch, 120, 'p190_c5_hatch2');
     }
     if (!this.isCur() || !D) return;
     // the geysers after the relief valve opens: get clear of the post

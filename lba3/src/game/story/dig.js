@@ -22,6 +22,7 @@ import { ChapterBase } from './base.js';
 import { YACHT_ROUTES } from '../keshlife.js';
 import { IH } from '../ihomes.js';
 import '../text/ch4.js';
+import '../text/stuck190.js';
 import { alongPoint } from './edgereach.js';
 import { TestThread } from './digtest.js';
 
@@ -357,7 +358,7 @@ export class Dig extends ChapterBase {
     D.dig.gate.flash(false); g.audio.play('deny');
     const done = () => { g.updateObjective(); g.save(false); };
     if (f.c4_codeTries === 1) this.chain([['hero', 'c4_code_wrong']], done);
-    else { g.hud.toast('c4_toast_code'); done(); }
+    else { g.hud.toast(f.c4_notebook ? 'p190_c4_code2' : 'p190_c4_code2n'); done(); }   // (STUCK-190: the second wrong code says where the code is)
   }
   // what Brosk and Sani add about the pump (Kesh's own talk asks first: story/kesh.js)
   keshLines(id) {
@@ -403,6 +404,7 @@ export class Dig extends ChapterBase {
     const key = open.length ? 'c4_cold_shut' : 'c4_cold';
     const done = () => { g.updateObjective(); g.save(false); };
     if (f.c4_coldHits === 1) this.chain([['hero', key]], done);
+    else if (f.c4_coldHits >= 3) { g.hud.toast('p190_c4_cold3'); done(); }   // (STUCK-190: the third cold one nearly says it, as Ilka's second word does)
     else { g.hud.toast(open.length ? 'c4_toast_shut' : 'c4_toast_cold'); done(); }
   }
   readCarving() {

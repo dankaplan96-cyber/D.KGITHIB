@@ -174,7 +174,7 @@ export class Shops extends ChapterBase {
     const g = this.game, f = this.f, A = g.hero.arms;
     if (f.sh_gift) return;
     f.sh_gift = true;
-    if (!full) { A.penguins = Math.min(ARMS.max.penguins, A.penguins + 1); g.hud.toast('a_toast_got', { n: t('it_penguin') }); }
+    if (!full) { A.penguins = Math.min(ARMS.max.penguins, A.penguins + 1); g.hud.toast('a_toast_got', { n: t('it_penguin') }); this.story.arsenal?.howOnce('penguin'); }
     else { A.darts = Math.min(ARMS.max.darts, A.darts + 5); g.hud.toast('a_toast_darts', { n: 5 }); }
     g.audio.play('coin'); g.hud.stats?.(g.hero);
   }

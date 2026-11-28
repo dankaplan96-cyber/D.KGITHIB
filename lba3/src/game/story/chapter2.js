@@ -21,6 +21,7 @@ import { ChapterBase } from './base.js';
 import { esmerShuttle } from '../shuttle.js';
 import { crossByShip } from '../travelfilm.js';
 import '../text/ch2.js';
+import '../text/stuck190.js';
 import { revealBeat, twoShot, solidAt } from './revealcam.js';
 import { LiftThread } from './zeelift.js';
 import { f58, DRONE_EARLY, ZGUARD_PAUSE } from '../fight58.js';
@@ -276,7 +277,11 @@ export class Chapter2 extends ChapterBase {
       case 'c2mic': {
         const d = this.dials || [1, 2, 0];
         if (d.every((v, i) => v === SOLUTION[i])) this.broadcast();
-        else { g.audio.play('deny'); this.chain([['zoe', 'c2_mic_wrong'], ['balradio', 'c2_radio_wrong']]); }
+        else {
+          // (STUCK-190: from the second wrong try, a plainer word: which dial is which word)
+          g.audio.play('deny'); this._micWrong = (this._micWrong || 0) + 1;
+          this.chain([['zoe', 'c2_mic_wrong'], ['balradio', 'c2_radio_wrong']], () => { if (this._micWrong >= 2) g.hud.toast('p190_c2_mic2'); });
+        }
         return true;
       }
     }

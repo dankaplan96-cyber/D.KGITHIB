@@ -207,7 +207,7 @@ export class Wave8 extends ChapterBase {
         h.act?.('pickup', 0.6, null, 0.3);
         f.w8a_done = true; f.w8a_seen = true; this.applyWorld();
         const full = (A.penguins ?? 0) >= ARMS.max.penguins;
-        if (!full) { A.penguins = Math.min(ARMS.max.penguins, (A.penguins ?? 0) + 1); g.hud.toast('a_toast_got', { n: t('it_penguin') }); }
+        if (!full) { A.penguins = Math.min(ARMS.max.penguins, (A.penguins ?? 0) + 1); g.hud.toast('a_toast_got', { n: t('it_penguin') }); this.story.arsenal?.howOnce('penguin'); }
         else { A.darts = Math.min(ARMS.max.darts, (A.darts ?? 0) + PAY.darts); g.hud.toast('a_toast_darts', { n: PAY.darts }); }
         g.audio.play('chest'); g.hud.stats?.(h);
         return say([full ? 'w8a_take_full' : 'w8a_take'], () => g.save(false));

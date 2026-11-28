@@ -19,6 +19,7 @@ import { storyJourney } from '../travelfilm.js';
 import { NetThread } from './netline.js';
 import { NetB8 } from './balances.js';   // (EXP-3: Tessa's B-8 on the valve room's relay, the expanded campaign only)
 import '../text/ch10.js';
+import '../text/stuck190.js';
 
 const STATIONS = ['mill', 'valves', 'light', 'bore', 'dome'];
 const LIGHT_CODE = [2, 0, 1];                 // star, sun, wave (the lighthouse dials: 0 sun · 1 wave · 2 star)
@@ -543,6 +544,10 @@ export class Network extends ChapterBase {
     if (!this.isCur()) return;
     if (this.landSay && g.state === 'play' && !g.trans && !g.cine) { this.landSay = false; this.chain([['hesk', 'c10_hesk_land']], () => { g.updateObjective(); g.save(false); }); }
     this.thread.update(dt);
+    // (STUCK-190: Mira's valve room, the campaign's one combination puzzle: a second word, then a third that nearly says it)
+    const vstuck = this.room() === 'valves' && !!f.c10_miraAsk && !f.c10_valves;
+    this.nudge(dt, 'c10_valves2', vstuck, 60, 'p190_c10_valves2');
+    this.nudge(dt, 'c10_valves3', vstuck, 150, 'p190_c10_valves3');
     if (this.room() === 'hamalayi') this.M.snow.focus = g.hero.pos;
     if (!f.c10_boreRelay || f.c10_bore) { if (this.boreWant != null) { this.boreWant = undefined; this.boreT = 0; } }
     else if (g.state === 'play') {
