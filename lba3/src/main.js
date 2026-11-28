@@ -6,6 +6,7 @@ import './engine/fastmath.js';   // (CPU-RELIEF: Math.hypot the optimiser can in
 import * as THREE from 'three';
 import { Renderer } from './engine/renderer.js';
 import { DL } from './engine/depthlook.js';
+import { LS } from './engine/lightspec.js';   // (LIGHTING-SPEC: ?light=new; off, nothing)
 import { fitRoomDepth, restoreRoomDepth } from './engine/roomdepth.js';   // (FLICKER-142)   // (DEPTH-LOOK: ?depth= candidates, off by default)
 import { loadBake } from './engine/sculpt.js';
 import { preloadCharacters } from './game/characters.js';
@@ -418,6 +419,7 @@ class Game {
     }
     L.citadel = Math.round(performance.now() - tm);
     this.env = new Environment(this.scene, this.terrain);
+    LS.attach(this);   // (LIGHTING-SPEC: the sky's sun discs, the light pools' warm-up; off, nothing)
     this.shadowCull = new ShadowCull(this.env.sunDir, this.env.sun, this.scene); // (static shadow batches, view test: engine/shadowcull.js)
     this.shadowCull.shadowsOn = () => this.renderer.renderer.shadowMap.enabled;   // (PERF-CPU: no caster tests without the shadow pass)
     this.shadowCull.defer = () => !!(this.trans?.hold && this.trans.prep);   // (ARRIVAL-STEPS: an area's staged shadow batches wait for their steps behind the black)
@@ -3556,6 +3558,7 @@ class Game {
     this.audio.setStorm(this.storm, Math.max(this.storm, W?.rainSnd ?? 0), Math.max(this.storm, W?.windSnd ?? 0));
     const focus = this.cine?.focus || this.hero.pos;
     this.env.update(dt, this.camera, this.state === 'title' ? (this._origin ??= new THREE.Vector3()) : focus);
+    LS.apply(this, dt);   // (LIGHTING-SPEC: the area's light profile over the palette; off, nothing)
     if (DL.contact) { DL.focus.copy(this.state === 'title' ? (this._origin ??= new THREE.Vector3()) : focus); DL.area = this.room?.id || 'citadel'; }   // (DEPTH-LOOK)
     // (TITLE-LOAD: the title's own fog end, a visible option: off unless TITLE_VIEW.far is set)
     if (TITLE_VIEW.far > 0 && (this.state === 'title' || this.state === 'loading') && !this.room) this.scene.fog.far = Math.min(this.scene.fog.far, TITLE_VIEW.far);

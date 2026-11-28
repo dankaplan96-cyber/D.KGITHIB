@@ -10,6 +10,7 @@
 import * as THREE from 'three';
 import { buildSculpted, sculptRigid, makeSDF, assemble } from '../engine/sculpt.js';
 import { Rig, surfAt } from '../engine/rig.js';
+import { LS } from '../engine/lightspec.js';
 
 const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 const lerp3 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
@@ -1522,8 +1523,9 @@ vec3 lbaRamp(vec3 base, vec3 n) {
 lbaSun = getShadowHW( directionalShadowMap[ 0 ], directionalLightShadows[ 0 ].shadowMapSize, directionalLightShadows[ 0 ].shadowIntensity, directionalLightShadows[ 0 ].shadowBias, directionalLightShadows[ 0 ].shadowRadius, vDirectionalShadowCoord[ 0 ] );
 #endif
 vec3 outgoingLight = mix( 0.62, 1.0, lbaSun ) * lbaRamp(diffuseColor.rgb, inverseTransformDirection(normal, viewMatrix)) + totalEmissiveRadiance;` : 'vec3 outgoingLight = lbaRamp(diffuseColor.rgb, inverseTransformDirection(normal, viewMatrix)) + totalEmissiveRadiance;'));
+      LS.charShader(sh);   // (LIGHTING-SPEC ?light=new: the area's level, the lamps and the second sun on the ramp; off, nothing)
     };
-    this.customProgramCacheKey = () => (LBA_SUN_SHADOW ? 'lba-ramp-sun' : 'lba-ramp');
+    this.customProgramCacheKey = () => (LBA_SUN_SHADOW ? 'lba-ramp-sun' : 'lba-ramp') + (LS.on ? '-ls' : '');
   }
 }
 const polyEyeMat = new LbaMaterial();

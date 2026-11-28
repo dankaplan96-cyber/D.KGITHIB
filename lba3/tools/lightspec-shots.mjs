@@ -1,0 +1,97 @@
+// LIGHTING-SPEC (docs/lba-maturity/LIGHTING-SPEC-BUILT.md): matched before/after pictures at the game camera and the
+// counts at each spot, for the stage sheets (tools/lightspec-sheet.py).
+//   SERVE=1 TAG=before QUERY=weather=1 node tools/lightspec-shots.mjs <out dir>                the game as it is
+//   SERVE=1 TAG=after  QUERY='weather=1&light=new' node tools/lightspec-shots.mjs <out dir>    the new lighting
+//   ONLY=office,house  some spots; Q=high,low the presets (default high,low); STRIP=1 also a few frames walked (moving check)
+// One browser, 1280 x 720, weather off (the tests' boot: noon, clear), a new game; each spot set the same way in both runs
+// (story state by flags, positions and headings fixed, the guard pinned on his round). Per spot and preset: one frame's
+// draw calls and triangles (the whole composer frame), the programs in all and the ones first made at the spot, the real
+// lights that light the frame (pool lamps lit, the sun, the sky fill), textures and geometries in memory.
+// Automated runtime only (SwiftShader): the pictures show the look; no number here is a GPU's time.
+import { launch, open, menu } from '../tests/lib/boot.mjs';
+import fs from 'node:fs'; import path from 'node:path';
+const OUT = process.argv[2]; fs.mkdirSync(OUT, { recursive: true });
+const TAG = process.env.TAG || 'before', ONLY = process.env.ONLY?.split(','), QS = (process.env.Q || 'high,low').split(',');
+const SPOTS = [
+  // Twinsen's house: the family room where a new game starts
+  ['house', { room: 'house', t: 1.5 }],
+  // out of the front door: the street, the play camera behind him (toward the town, then turned round)
+  ['street', { door: 'outdoor', a: Math.PI, t: 1.5 }],
+  ['street2', { door: 'outdoor', a: 0.6, t: 1.5 }],
+  // the square by the well
+  ['square', { at: [-42, 4, Math.PI], t: 1.5 }],
+  // the harbour quay
+  ['harbour', { at: [-118, 40, 0.22], t: 1.5 }],
+  // the lighthouse's headland at the weather's golden hour (needs weather=1 in the query, both runs): the low sun from
+  // the east on the faces turned to the camera
+  ['lighthouse', { at: [-100, 97, -2.29], phase: 0.79, t: 1.5 }],
+  // the same place turned round, towards the low sun (its disc over the sea): his back now away from it
+  ['turn', { at: [-100, 97, 1.22], phase: 0.79, t: 1.5 }],
+  // the Project office, Zoé's mini-mission (story file chapter1.js, startZoe): Zoé crouched by the first desk, the guard
+  // on his round by the table (last: from here on the hero is Zoé)
+  ['office', { zoe: true, hero: [-2.7, -3.3, 2.6], hide: true, guard: [2.3, -2.5, -Math.PI / 2 - 0.25], t: 1.2 }],
+  // the same room, the guard's torch at her: she is at the east desks, he faces her from the table's corner
+  ['office2', { zoe: true, hero: [3.0, 0.9, -2.4], guard: [0.9, -1.6, 0.75], t: 1.2 }],
+];
+const { browser, page, errs } = await launch({ width: 1280, height: 720 });
+const ev = (f, a) => page.evaluate(f, a);
+await page.addInitScript(() => { try { localStorage.setItem('sunshard_settings_v1', JSON.stringify({ quality: 'high', qPicked: true, qv: 4, v: 2, fps: 'auto' })); } catch {} });
+await open(page, '?nocine');
+await menu(page, 'new');
+await ev(() => { window.__seen = new Set(game.renderer.renderer.info.programs.map((p) => p.id)); });
+const res = {};
+const quality = (q) => ev((q) => { const G = game; if (G.settings.quality === q && !G.settings.qualityAuto) return; G.settings.qualityAuto = false; G.settings.quality = q; G.applySettings(); G.step(0.5); }, q);
+for (const [name, s] of SPOTS) {
+  if (ONLY && !ONLY.includes(name)) continue;
+  await ev((s) => {
+    const G = game, h = G.hero, f = G.flags;
+    // (with ?weather=1: clear, pinned, at the spot's phase of the day — noon unless given; noon and clear is the weather's
+    //  neutral, exactly the picture with the weather off)
+    if (G.weather?.enabled()) { G.weather.force('clear', 0, 'twinsun'); G.weather.setPhase(s.phase ?? 0.3, 'twinsun'); }
+    if (s.zoe) {
+      const ch = G.story.chapters.find((c) => c.key === 'project') || G.story.cur?.();
+      if (!f.c1_zoeStart) { Object.assign(f, { c1_started: true, c1_home: true, c1_arrived: true, c1_task: true, c1_water: true, c1_tour: true, c1_needZoe: true });
+        G.flags.chapterKey = 'project'; G.flags.chapter = G.story.chapters.indexOf(ch); G.story.refreshCast(); ch.startZoe(); }
+      P.settle();
+      if (G.room?.id !== 'projoffice') G.enterRoom('projoffice', null, true, true);
+      const w = ch.watcher;
+      h.pos.set(1300 + s.hero[0], G.physics.groundAt(1300 + s.hero[0], s.hero[1]), s.hero[1]); h.angle = s.hero[2];
+      if (w) { const n = w.npc; w.patrol = [[1300 + s.guard[0], s.guard[1]]]; w.wp = 0; w.waitT = 1e9; w.glance = false; w.suspicion = s.hide ? 0 : 0.5;
+        n.pos.set(1300 + s.guard[0], G.physics.groundAt(1300 + s.guard[0], s.guard[1]), s.guard[1]); n.angle = s.guard[2]; }
+      window.__pin = () => { if (!w) return; const n = w.npc; n.angle = s.guard[2]; w.suspicion = s.hide ? 0 : 0.5; if (s.hide) G.input.keys.add('Space'); else G.input.keys.delete('Space'); };
+    } else if (s.room) { window.__pin = null; P.settle(); G.enterRoom(s.room, null, true, true); }
+    else if (s.door) { window.__pin = null; if (G.room) G.exitRoom(G.doorStep(G.story.exitTo(s.door)), true, true); h.angle = s.a; }
+    else { window.__pin = null; if (G.room) G.exitRoom({ x: s.at[0], z: s.at[1], a: s.at[2] }, true, true); else { h.pos.set(s.at[0], G.physics.groundAt(s.at[0], s.at[1]), s.at[1]); } h.angle = s.at[2]; }
+    G.bench?.setCamera?.('follow');
+    if (G.camRig) { G.camRig.yaw = h.angle + Math.PI; G.camRig.lba && (G.camRig.lba.init = false); G.camRig.snap?.(); }
+    for (let i = 0; i < Math.round((s.t ?? 1.5) * 30); i++) { window.__pin?.(); G.step(1 / 30); }
+  }, s);
+  for (const q of QS) {
+    await quality(q);
+    const r = await ev(async () => {
+      const G = game, Rr = G.renderer.renderer;
+      for (let i = 0; i < 6; i++) { window.__pin?.(); G.step(1 / 30); }
+      window.__pin?.(); G.step(0); G.renderer.render();
+      Rr.info.autoReset = false; Rr.info.reset(); G.renderer.render(); const i = Rr.info; Rr.info.autoReset = true;
+      const fresh = []; for (const p of i.programs) if (!window.__seen.has(p.id)) { window.__seen.add(p.id); fresh.push(p.name); }
+      let lamps = 0; for (const l of G.lightPool.lights) if (l.intensity > 0) lamps++;
+      const real = []; G.scene.traverse((o) => { if (o.isLight && !o.userData.pool && o.visible && o.intensity > 0 && !o.userData.poolSource) real.push(o.type); });
+      return { room: G.room?.id || 'citadel', q: G.settings.quality, calls: i.render.calls, tris: i.render.triangles, programs: i.programs.length, newHere: fresh, lampsLit: lamps, lampSlots: G.lightPool.lights.length, otherLights: real, textures: i.memory.textures, geometries: i.memory.geometries, pr: Rr.getPixelRatio(), size: [Rr.domElement.width, Rr.domElement.height], ls: window.__ls?.info?.() ?? null };
+    });
+    const nm = `${name}-${q}-${TAG}`;
+    res[nm] = r; console.log(nm, JSON.stringify(r));
+    await page.screenshot({ path: path.join(OUT, nm + '.png'), timeout: 600000 });
+  }
+  if (process.env.STRIP && (name === 'street' || name === 'office')) {
+    // the moving check: a few frames walked, one picture every 10 frames (a pop or a jump shows between them)
+    for (let k = 0; k < 4; k++) {
+      await ev(() => { const G = game; P.hold?.('ArrowUp'); for (let i = 0; i < 10; i++) { window.__pin?.(); G.step(1 / 30); } P.release?.(); });
+      await page.screenshot({ path: path.join(OUT, `${name}-strip${k}-${TAG}.png`), timeout: 600000 });
+    }
+  }
+  await quality(QS[0]);
+}
+const IF = path.join(OUT, `info-${TAG}.json`), old = fs.existsSync(IF) ? JSON.parse(fs.readFileSync(IF, 'utf8')).res : {};   // (ONLY= runs add to the file)
+fs.writeFileSync(IF, JSON.stringify({ tag: TAG, query: process.env.QUERY || '', res: { ...old, ...res }, errs: errs.slice(0, 20) }, null, 1));
+console.log('errors', errs.length, JSON.stringify(errs.slice(0, 5)).slice(0, 2000));
+await browser.close();
