@@ -97,6 +97,7 @@ The user, 17.11: "let's do all the fixes I wrote so far, I think the tokens are 
 Read this first, then `status.md` (the playtest inbox P1–P65), `WORKPLAN-2026-11-09.md` and `tools/testlab/CLOUD_ORDERS.md`.
 
 ## Standing rules (unchanged)
+- **The user, 28.11: "when I send notes, don't put them at the top of the list; what already started and is running — finish it."** New notes go to the END of the queue (logged as P-rows, in the checklist). Never pause a running or started worker for a new note. A paused worker resumes before any new job starts.
 - **The user, 28.11 (story): "not every question needs an answer; some things are better left as an open question."** Keep some mysteries unexplained on purpose (e.g. how Vesk's mother crossed to Zeelich before the shuttles; his father's people stay unnamed). Workers don't fill every gap or over-explain; list a gap for the user only when it blocks play.
 - **The user, 28.11 (again): "keep all the rules we agreed; don't test every small thing; save tokens."** At most 2–3 workers at once; each worker runs ONE suite that covers its change, once (plus dialogue-check when text changed); one full test round before a release, not per worker. Every worker prompt says so.
 - **OPEN-TASKS.he.md (the user, 24.11):** the open-tasks table for the user. Update it whenever a task opens, finishes or waits for the user.
