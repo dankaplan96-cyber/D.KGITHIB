@@ -6213,3 +6213,32 @@ Seen in the original while checking ORDER-81; none exists in our game today (a g
 1. **A sleeping guard at a guard post** (the original's 18, the Library's gardens: one of the soldiers asleep at his post). A short stealth beat for Discreet: slip past him quietly, or wake him by running. Needs no new system if a sentry can already sit in a "sleeping" state with a smaller hearing radius.
 2. **A locksmith** (the original's 27: keys on the walls, a counter). A clear place to buy or be given a key, if we have (or plan) locked doors that need one; otherwise it is clutter and should not be built.
 3. **A water tower** (the holomap lists one on Principal; 37/38 in our reading). A tall landmark seen from far off that can be climbed: a view point, or a step of a quest (a valve, something hidden at the top). Only if a quest gives it a reason.
+
+## ORDER-86: the hitches named (PERF-167 A; the desktop = the user's Acer Nitro, 28-29.11)
+Today's head (`origin/ccr-c1c2c4b9-dep6ed` as of 28.11 evening), ORDER-84's spots + the station yard, 30 s of play each (perf84's keys), watched **from the moment Twinsen is put there** (the arrival counts). Every frame over 50 ms kept with its fields, the fields of **the frame before it** (`why`'s "frame before: work N ms" is that frame's: its sim/render/sections are what made the interval long), the browser's long animation frames over it, `performance.memory` before/after. Script: `lba3-bench/hw86/hitch86.mjs` (local).
+
+**GPUs (chrome://gpu, `*ACTIVE*`):** Chrome → GTX 1050 (GPU1 active; the per-app High-performance setting). The repo's desktop app (Electron, `force_high_performance_gpu`) → **also the GTX**, with no Windows setting: the UHD 630 is reached only by the local bench copy's `force_low_power_gpu`. So the user's installed game runs on the GTX here; PERF-167's "may run on the UHD 630" does not hold for the app on this machine.
+
+| run | quality | frames > 100 ms | > 50 ms |
+|---|---|---|---|
+| Chrome GTX 1920×1080 | High, by hand | **0** | 1 |
+| Chrome GTX 1920×1080 | Auto (held at High) | **0** | 17 |
+| app (Electron) GTX 1710×962 | Auto (High) | 0 (one of exactly 100 ms) | 1 |
+| app UHD 630 1710×962 | Auto (Medium → Medium-lean) | 4–5 (3 runs) | 8–13 |
+| app UHD 630 | High, by hand | 2 (+ many 67–100) | 17 |
+
+ORDER-84's GTX hitches (351/386 ms plateau High, 437 ms depot Auto) **are gone** on today's head: 4 spots × 2 presets, arrivals included, no frame over 100 ms on the GTX.
+
+**Hitch → named cause (UHD 630; each seen in 2–3 runs at the same moment):**
+| hitch | where / when | named cause (from the frame before) | screen |
+|---|---|---|---|
+| **1083–1116 ms**, then 100–133, 117, 67 ms | plateau, ~29 s in | **Auto steps Medium → Medium-lean in play**: "other sim 1098–1117 ms" = the step applied inside the sim, **26 + 34–36 + 12–15 = 72–77 shader programs compiled synchronously**, + "submit shadow 54"; then "shadow cache rebuilt" (83 ms) on the next frame drawn | black (~1.4 s of black mid-walk) |
+| **1716 ms** (lane arrival) / **700 ms** (plateau arrival, another run) | the first frames at a spot, **High picked by hand** | **the governor steps hand-picked High down to Medium** (`autoQ`: "quality: high (chosen by hand?) · governor on", runs Medium): "+11 textures (11 of them render targets)", **"submit main 1642 / 634 ms"**, no program counted: the new targets, then the first draws into them (ANGLE/driver work inside the draw calls, likely the D3D shader variants for the new target layout) | **in view** (not black) |
+| **88–100 ms** (+ 21–23 ms the frames after) | plateau, ~7 s into the roam (backing up / turning after the first walk) | **`camRig.update` 83–88 ms in one frame** (split: rig 87.9 ms, occluder fade 0); also 36 ms at the lane's arrival | in view |
+| 60–100 ms, repeated | lane ~18 s in; plateau after the step | **"submit main" 57–92 ms in one frame, no job named** (no new program/geometry/texture), 30–70 uploads / 300–1100 KB, main thread busy (long animation frame, no script attributed): probably first use of something in the draw (ANGLE's lazy shader variants or a buffer upload sync); **not confirmed** | in view |
+| 83 ms (depot), 67 ms (station) | arrivals | "shadow cache rebuilt" (+3 geometries at the station), submit main 60–83 | depot black, station in view |
+
+Not seen in any hitch: GC (one "GC −21 MB" in a 67 ms black frame), walk-planner bursts, texture-array uploads, physics over 36 ms (36 ms once at the plateau arrival).
+**Memory** (`usedJSHeapSize`): 680–860 MB in play on every run; **1.35–1.39 GB** right after the Continue load on three of the UHD runs, falling to ~710 MB within the first spot (a major GC with no hitch over 50 ms named for it). Limit 4192 MB.
+
+**Which cause dominates (for the worker on A):** on the GTX nothing is left to name. On the UHD 630: (1) Auto's in-play step compiling ~75 programs synchronously (1.1 s + 0.4 s, black), and (2) the **governor stepping a hand-picked High down in view** (0.7–1.7 s, not black; PERF-167 assumed a hand-picked High switches the governor off: it does not here). Then (3) `camRig.update`'s 88 ms frame at the plateau, (4) unnamed 60–90 ms submissions.
