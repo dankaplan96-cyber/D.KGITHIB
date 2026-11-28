@@ -22,6 +22,7 @@ import { ChapterBase } from './base.js';
 import { YACHT_ROUTES } from '../keshlife.js';
 import { IH } from '../ihomes.js';
 import '../text/ch4.js';
+import { alongPoint } from './edgereach.js';
 import { TestThread } from './digtest.js';
 
 const STORM_PERIOD = 50, STORM_LEN = 28; // (CH4-STORM: the calm between storms 45 → 22 s) // seconds (game time) between storms, and how long one blows
@@ -146,7 +147,12 @@ export class Dig extends ChapterBase {
   // ---------------------------------------------------------------- interaction
   interactables(consider, dist) {
     const g = this.game, f = this.f, D = g.regions?.built('desert'), h = g.hero;   // (LAZY-REGIONS: read each frame: never builds)
-    if (this.isCur() && g.room?.id === 'butemple' && f.c4_seals3 && !f.c4_carving && this.T) consider(dist(this.T.carving.x, this.T.carving.z), 2.2, { kind: 'c4carve', label: 'p_carving' });
+    if (this.isCur() && g.room?.id === 'butemple' && f.c4_seals3 && !f.c4_carving && this.T) {
+      consider(dist(this.T.carving.x, this.T.carving.z), 2.2, { kind: 'c4carve', label: 'p_carving' });
+      // (STUCK-190: the relief is 6.8 m wide on its dais: it answers in front of any part of it, not only its middle)
+      const p = alongPoint(g.hero.pos.x, g.hero.pos.z, this.T.carving.x, this.T.carving.z, 2.8);
+      consider(dist(p.x, p.z), 1.9, { kind: 'c4carve', label: 'p_carving' });
+    }
     // (DESERT-BAR: the notebook is on the foreman's desk inside the post's office, the cabin's own room (ihomes.js). It was
     //  taken from a spot 0.8 m before the office door, inside the door's own way in: walking up to it took him indoors to
     //  an office with no notebook)

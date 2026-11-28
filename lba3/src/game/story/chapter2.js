@@ -229,7 +229,7 @@ export class Chapter2 extends ChapterBase {
     } else if (g.room?.id === 'lighttop' && f.c2_zoeStart && !f.c2_broadcast) {
       for (const s of g.room.searches || []) {
         const m = /^dial(\d)$/.exec(s.id);
-        if (m) consider(dist(s.x, s.z), s.r, { kind: 'c2dial', i: +m[1] - 1, label: 'p_dial' });
+        if (m) consider(dist(s.x, s.z), s.r + 0.2, { kind: 'c2dial', i: +m[1] - 1, label: 'p_dial' });   // (STUCK-190: the same reach as chapter 14's dials, network.js c10dial: P181f was played here, in chapter 3)
         if (s.id === 'mic') consider(dist(s.x, s.z), s.r, { kind: 'c2mic', label: 'p_mic' });
       }
     }
