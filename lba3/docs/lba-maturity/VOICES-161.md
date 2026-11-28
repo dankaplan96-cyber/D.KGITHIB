@@ -140,7 +140,15 @@ lba3/tools/voice-render`, then `tar -xf`.
 
 ## 7. Tests (Automated runtime only, SwiftShader; one run each after the last change)
 
-RESULTS
+| Suite | Result |
+|---|---|
+| `voice-161` (SERVE=1) | **PASS 14/14**: 0 the sweep (284 speakers; only `n_drones` has no bank; no synthesis left); 1 the guard's two entry lines (`dw_warn_valve`, `dw_warn_out`), each heard once, from his bank, as issued; 1b a cold bank answered 0.9 s late, waited for and voiced once; 1c a bank answered 4.6 s late, silent, nothing begun late, the next line voiced; 2a-2d 27 lines from every kind of speaker (Vesk, Gilbert, families, the former synthesised peoples), each voiced once from its bank, and the same line twice (and after other lines) the same phrase sequence; 3a-3c instant reveal, next line, rapid skipping; 4 a 404 bank silent; 5 Classic deterministic; 6 muted |
+| `opening-tutorial` (SERVE=1) | **PASS** (48 checks) |
+| `chapter2` (SERVE=1) | **PASS** (21 checks) |
+| `dialogue-check` | **PASS** (6,637 keys; Hebrew 6,642/6,642). No player text changed |
+| `walkers` (SERVE=1) | **PASS** (37 checks) |
+
+`voice-161` was run before this run's final code change as well (its fixes); the line above is the one run after it.
 
 Retired with the synthesis: `tests/voices.mjs` and `tests/voice-phrase.mjs` (KNOWN-FAILING.md, "Retired by
 VOICES-161"). `voice-2` section 4 now requires the same line five times to be the same performance (it used to require
