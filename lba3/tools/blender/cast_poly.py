@@ -127,6 +127,13 @@ CAST = {
 }
 
 
+def cast_of(name):
+    """A character's own CAST settings. CHARS-175 (src/game/characters.js C175): a look may name another look's settings
+    (castAs: Arthur's options build on Arthur's own) and add its own on top (cp: {...}); without either, CAST[name]."""
+    L = ALL[name]['look']
+    return {**CAST.get(L.get('castAs') or name, {}), **(L.get('cp') or {})}
+
+
 def resample(half, k):
     seg = [math.dist(half[i], half[i + 1]) for i in range(len(half) - 1)]
     tot = sum(seg)
@@ -467,7 +474,7 @@ def build(name):
     L, B = S['look'], S['bones']
     bp = lambda n: tuple(B[n]['p'])
     race = L.get('race', 'quetch')
-    cp = CAST.get(name, {})   # (what is this character's own, see CAST above)
+    cp = cast_of(name)   # (what is this character's own, see CAST above)
     kid, slim = bool(L.get('kid')), (0.86 if L.get('slim') else 1.0)
     # a preteen (ARTHUR-12, characters.js design()): the skeleton gives the proportions; here a slimmer build than an
     # adult's — narrower body, thinner limbs and neck, smaller hands — at full scale
@@ -476,9 +483,10 @@ def build(name):
     # body finished as theirs are: a rounder tunic (16 sides, the shoulders sloping, soft folds in the skirt), a V opening
     # at the neck, a buckle, fuller arms and neck, trousers with a turned-up cuff at the ankle. ARTHUR_LOOK_OLD=1: as before.
     aT = teen and not os.environ.get('ARTHUR_LOOK_OLD')
-    limb = (0.92 if aT else 0.86) if teen else 1.0
+    limb = ((0.92 if aT else 0.86) if teen else 1.0) * (L.get('limbS') or 1.0)   # (CHARS-175 limbS: fuller arms and legs; 1 = as before)
     grobo, bunny, esmer = race == 'grobo', race == 'bunny', race == 'esmer'
-    wide = (1.5 if grobo else 1.0) * slim * (0.92 if kid else 0.9 if teen else 1.0)
+    # (CHARS-175 bulk: a fuller body, the tunic's sections wider and deeper; characters.js design() widens the skeleton's hips the same)
+    wide = (1.5 if grobo else 1.0) * slim * (0.92 if kid else 0.9 if teen else 1.0) * (L.get('bulk') or 1.0)
     belly = L.get('belly', 0) or 0
     hs = (L.get('headS') or 1) * (1.3 if kid else 1) * (1.1 if grobo else 1)
     outfit = L.get('outfit', 'tunic')
@@ -1026,7 +1034,7 @@ def build(name):
 
     # ---------------------------------------------------------------- neck and head
     head_w = lambda p: {'head': 1.0}
-    nr = (0.075 if grobo else 0.052) * (1.0 if not kid else 0.9) * ((1.04 if aT else 0.88) if teen else 1.0)   # (ARTHUR-LOOK: a boy's neck, not a stalk)
+    nr = (0.075 if grobo else 0.052) * (1.0 if not kid else 0.9) * ((1.04 if aT else 0.88) if teen else 1.0) * (L.get('neckS') or 1.0)   # (ARTHUR-LOOK: a boy's neck, not a stalk; CHARS-175 neckS)
     tube(b.P('neck', skin, lambda p: {'neck': 1 - smooth(headY - 0.02, headY + 0.04, p[1]), 'head': smooth(headY - 0.02, headY + 0.04, p[1])}, 60),
          (0, neckY - 0.04, neckZ), (0, headY + 0.08, headZ), nr, nr * 0.95, 8)
     # LBA2 heads are big: scale the design's head about the chin (quetch/esmer ×1.2, bunny ×1.1)
@@ -1457,7 +1465,7 @@ def build(name):
         sphere(b.P('nose', L.get('noseC') or '#3a2a2a', head_w, 180), (0, sn[1] + 0.006, sn[2] + 0.004), hw * 0.16, 6, 4)
         # the ears (CAST-POLISH: each pair its own: earLen, earSpread, and earBend = (left, right) the angle the tip folds at 60% of
         # the way up, + out to the side / - toward the other ear, so a floppy ear or a kinked one)
-        el_, es_, eb_ = cp.get('earLen', 1.0), cp.get('earSpread', 1.0), cp.get('earBend', (0.0, 0.0))
+        el_, es_, eb_ = cp.get('earLen', 1.0) * (L.get('earK') or 1.0), cp.get('earSpread', 1.0), cp.get('earBend', (0.0, 0.0))   # (CHARS-175 earK: a bigger head keeps its ears' length)
         for sxx, bend in ((1, eb_[0]), (-1, eb_[1])):
             ear, ein = b.P('ear', skin, head_w, 45), b.P('earIn', cp.get('earInCol', '#f4b8c8'), head_w, 45)
             base = (sxx * hw * 0.32, c[1] + hh * 0.55, c[2] - 0.03)
@@ -1605,7 +1613,7 @@ def build(name):
                     [flip(list(range(n_, 2 * n_))), flip(list(range(n_ - 1, -1, -1)))] + [flip([i, (i + 1) % n_, n_ + (i + 1) % n_, n_ + i]) for i in range(n_)])
             b.P('earIn', L.get('earIn') or '#c8a0a8', head_w, 40).add([pl(u * 0.74, v * 0.74 - R * 0.02, 0.0215) for u, v in outline], [flip(list(range(n_)))])
         front = lambda x, y: c[2] + R * 1.08 * math.sqrt(max(0.05, 1 - (x / R) ** 2 - ((y - c[1]) / (R * 0.92)) ** 2))
-        es_ = R * 0.15 * cp.get('eyeS', 1.0)
+        es_ = R * 0.15 * cp.get('eyeS', 1.0) * (L.get('eyeS') or 1.0)   # (CHARS-175 eyeS: a Grobo's bigger, friendlier eyes)
         eyes_on(front, c[1] + R * 0.3, R * 0.36, es_, eyec)
         # CAST-POLISH: heavy brows (a Grobo's are a ridge of its skin, darker), a wide mouth on the muzzle that flanks the trunk
         # (its own mesh: it talks); (the trunk's rounded tip and wrinkles are trunk_loft's since TRUNK-1)
@@ -2013,6 +2021,30 @@ def eye_set(b, front, ey, ex, w, h, iris, white='#f0ece0', lidc='#2a1a10', lashe
         b.eye(on(0, 0), quads)
 
 
+def eye_long(b, front, ey, ex, w, h, iris, white='#f4f0e4', lidc='#2a1a10', lashes=False, pupil='#141820', lift=0.006):
+    """CHARS-175 (P177: the Francos' big long eyes): a tall oval white, an oval iris and pupil set low in it and a little
+    inward, the upper lid's line as a strip over the top (it blinks with the group), on a face whose surface z is front(x, y)."""
+    ts = [2 * math.pi * k / 12 for k in range(12)]
+    for sx in (1, -1):
+        cx = sx * ex
+        on = lambda dx, dy, l=0.0, cx=cx: (cx + dx, ey + dy, front(cx + dx, ey + dy) + lift + l)
+        wq = [on(w * math.cos(t), h * math.sin(t)) for t in ts]
+        ic, icy = -sx * w * 0.1, -h * 0.12
+        iq = [on(ic + w * 0.7 * math.cos(t), icy + h * 0.58 * math.sin(t), 0.0012) for t in ts]
+        pq = [on(ic + w * 0.34 * math.cos(t), icy + h * 0.3 * math.sin(t), 0.0022) for t in ts]
+        gq = [on(ic + w * 0.32 + w * 0.12 * math.cos(t), icy + h * 0.26 + w * 0.12 * math.sin(t), 0.003) for t in ts[::2]]
+        arc = [math.radians(a_) for a_ in (172, 140, 110, 90, 70, 40, 8)]
+        lid = [on(w * 1.06 * math.cos(a_), h * 1.04 * math.sin(a_), 0.0028) for a_ in arc] + [on(w * 1.12 * math.cos(a_), h * 1.17 * math.sin(a_) + h * 0.03, 0.0028) for a_ in reversed(arc)]
+        quads = [(wq, white), (iq, iris), (pq, pupil), (gq, '#fbf8f0')]
+        if lashes:
+            fl_ = [on(sx * w * 0.8, h * 0.6, 0.003), on(sx * w * 1.35, h * 1.0, 0.003), on(sx * w * 0.55, h * 0.9, 0.003)]
+            if (fl_[1][0] - fl_[0][0]) * (fl_[2][1] - fl_[0][1]) - (fl_[1][1] - fl_[0][1]) * (fl_[2][0] - fl_[0][0]) < 0:
+                fl_ = fl_[::-1]
+            quads.append((fl_, lidc))
+        quads.append((lid, lidc, 'strip'))
+        b.eye(on(0, 0), quads)
+
+
 def ring_z(secs, p, x, y, front=True):
     """The z of the surface of a loft of ring(y, hw, zf, zb, n, p) sections (absolute units, ascending y) at (x, y)."""
     if y <= secs[0][0]:
@@ -2098,7 +2130,7 @@ def build_esmer(name):
     S = ALL[name]
     L, B = S['look'], S['bones']
     bp = lambda n: tuple(B[n]['p'])
-    cp = CAST.get(name, {})
+    cp = cast_of(name)
     H = S['height'] * 0.98
     skin, cloth, pants, shoes = L.get('skin', '#f0a080'), L.get('tunic', '#c84a3a'), L.get('pants', '#3a3a4a'), L.get('shoes', '#e8e0c8')
     trim = L.get('tunicTrim') or cloth
@@ -2106,9 +2138,17 @@ def build_esmer(name):
     headY, neckY, hipsY = bp('head')[1], bp('neck')[1], bp('hips')[1]
     R = 0.1 * H * (0.92 if L.get('slim') else 1.0)
     st = L.get('stoop', 0) or 0
+    # CHARS-175 (P177 + the user's zoom on Nara, 28.11: "still sinking"): `face175` is the Francos' new face: big long eyes,
+    # a bigger mouth, and the whole face — the skin under it and every part on it — carried by the head alone, so nothing on
+    # it moves against the skin in a nod, an expression or a talk (the old face lay on skin shared with the torso: P151).
+    F175 = bool(L.get('face175'))
+    faceY = 0.82 * H
+    mouthY175 = faceY - R * 0.85
     def w_cap(p):
         y = p[1]
         hd = smooth(neckY - 0.02, headY + 0.06, y)
+        if F175:   # (the face rigid on the head from 2 cm under the mouth up; the capsule bends below it, over the collar)
+            hd = max(hd, smooth(mouthY175 - 0.15, mouthY175 - 0.07, y))
         hp = 1 - smooth(hipsY - 0.05, hipsY + 0.15, y)
         return {k: v for k, v in (('hips', hp), ('torso', (1 - hp) * (1 - hd)), ('head', hd)) if v > 0}
     zc = lambda y: st * 0.5 * smooth(hipsY, headY, y)
@@ -2139,22 +2179,44 @@ def build_esmer(name):
             bands = [(0.205 * H - 1e-4, pants), (0.235 * H - 1e-4, trim), (0.66 * H - 1e-4, cloth), (0.685 * H + 1e-4, trim), (9e9, skin)]
     bulge = 1.0 if cp.get('robeLong') and not OLD else 1.06
     rings = [ell(y * H, R * k * (bulge if y <= 0.3 else 1.0) + d, R * k * (bulge if y <= 0.3 else 1.0) + d, 16, cz=zc(y * H)) for y, k, d in zip(ys, ks, dr)]
-    faceY = 0.82 * H
     banded(b, 'capsule', rings, bands, w_cap)
-    front = lambda x, y: zc(y) + math.sqrt(max(0.0, R * R - x * x))
-    ew_, eh_ = R * 0.27, R * 0.16
+    if F175:
+        # (the capsule's own radius at y, as its rings draw it: the face's parts lie on the skin where the top narrows)
+        def front(x, y):
+            yy, k = y / H, ks[-1]
+            for (ya, ka), (yb, kb) in zip(zip(ys, ks), zip(ys[1:], ks[1:])):
+                if ya <= yy <= yb and yb > ya:
+                    k = ka + (kb - ka) * (yy - ya) / (yb - ya)
+                    break
+            r_ = R * k * math.cos(math.pi / 16)   # (the 16-sided ring's flats, not its corners: the part never dips under a facet)
+            return zc(y) + math.sqrt(max(0.0, r_ * r_ - x * x))
+        ew_, eh_, ex_, lift_ = R * 0.17, R * 0.27, R * 0.3, 0.006
+    else:
+        front = lambda x, y: zc(y) + math.sqrt(max(0.0, R * R - x * x))
+        ew_, eh_, ex_, lift_ = R * 0.27, R * 0.16, R * 0.38, 0.004
     # the eyes: lidded almonds (white, iris, pupil, the lid line that blinks), a brow over each, a nose, ear nubs
-    eye_set(b, front, faceY, R * 0.38, ew_, eh_, L.get('eyes', '#2a2a2a'), lidc=shade(skin, 0.4), lashes=bool(cp.get('lashes')))
-    brow_strips(b.P('brows', cp.get('browCol') or shade(skin, 0.5), 'head', 30), front, faceY, R * 0.38, ew_, eh_, bs=cp.get('browS', 1.0), tilt=cp.get('browTilt', 0.0), lift=0.004)
-    ny_ = faceY - R * 0.3
+    if F175:
+        eye_long(b, front, faceY, ex_, ew_, eh_, L.get('eyes', '#2a2a2a'), lidc=shade(skin, 0.4), lashes=bool(cp.get('lashes')), lift=lift_)
+        brow_strips(b.P('brows', cp.get('browCol') or shade(skin, 0.5), 'head', 30), front, faceY + eh_ * 0.12, ex_, ew_ * 1.15, eh_ * 0.6, bs=cp.get('browS', 1.0) * 1.3, tilt=cp.get('browTilt', 0.0), lift=lift_)
+    else:
+        eye_set(b, front, faceY, ex_, ew_, eh_, L.get('eyes', '#2a2a2a'), lidc=shade(skin, 0.4), lashes=bool(cp.get('lashes')), lift=lift_)
+        brow_strips(b.P('brows', cp.get('browCol') or shade(skin, 0.5), 'head', 30), front, faceY, ex_, ew_, eh_, bs=cp.get('browS', 1.0), tilt=cp.get('browTilt', 0.0), lift=lift_)
+    ny_ = faceY - R * (0.5 if F175 else 0.3)
     sphere(b.P('nose', shade(skin, 0.94), 'head', 60), (0, ny_, front(0, ny_) + 0.002), R * 0.1 * cp.get('noseS', 1.0), 8, 6, (0.9, 1.1, 1.1))
     for sxx in (1, -1):
         sphere(b.P('ear', skin, 'head', 60), (sxx * R * 0.98, faceY - R * 0.12, zc(faceY) - R * 0.04), R * 0.24, 7, 5, (0.32, 1.0, 0.8))
     # (FACES-HANDS) the mouth is the face's talking mouth: a pinched lens on its own small mesh, scaled by the game to the thin
     # line the old quad was (rest 0.29 x 0.014 = 4 mm) and taller while this Esmer speaks (rig.js, voice.js)
     mw = R * 0.28
-    mp_, mlens, mt_ = mouth_lens(0.0, faceY - R * 0.62 + 0.004, mw, 0.018, 0.004 * cp.get('mouthLift', 0.0), front, 9, 0.003)
-    b.mouth(mp_, [(mlens, '#6a2a2a')], rest=0.226, drop=-0.006, tilt=mt_)
+    if F175:   # (CHARS-175: the mouth taller and darker, and its closed line thicker: read from the talk camera)
+        mp_, mlens, mt_ = mouth_lens(0.0, mouthY175, R * 0.3, 0.026, 0.006 * cp.get('mouthLift', 0.0), front, 9, 0.005)
+        # (its corners a little off the round face at rest, the middle seated: spread wide and pulled down in a frown, the corners
+        #  reach round the capsule's curve and stayed under its skin by ~3 mm; now they stay over it)
+        mlens = [(x, y, z + float(os.environ.get('F175_CORNER', '0.006')) * (x / (R * 0.3)) ** 2) for x, y, z in mlens]
+        b.mouth(mp_, [(mlens, '#561a22')], rest=0.3, drop=-0.006, tilt=mt_)
+    else:
+        mp_, mlens, mt_ = mouth_lens(0.0, faceY - R * 0.62 + 0.004, mw, 0.018, 0.004 * cp.get('mouthLift', 0.0), front, 9, 0.003)
+        b.mouth(mp_, [(mlens, '#6a2a2a')], rest=0.226, drop=-0.006, tilt=mt_)
     if not OLD and cp.get('helmet'):
         esmer_helmet(b, L, R, H, zc, w_cap)
     if not OLD and cp.get('beltBand'):
@@ -2177,8 +2239,11 @@ def build_esmer(name):
         # eye, a bridge between them and an arm back to the ear; the same dark colour.
         gl = b.P('glasses', '#2a2a30', 'head', 60)
         gx_, gr_ = R * 0.38, R * 0.25
+        gry_ = gr_ * 0.85
+        if F175:   # (CHARS-175: the rims round the long eyes and their lids, never over them)
+            gx_, gr_, gry_ = ex_, ew_ * 1.55, eh_ * 1.42
         for sxx in (1, -1):
-            loop_ = [(sxx * gx_ + gr_ * math.cos(2 * math.pi * k / 10), faceY + gr_ * 0.85 * math.sin(2 * math.pi * k / 10)) for k in range(10)]
+            loop_ = [(sxx * gx_ + gr_ * math.cos(2 * math.pi * k / 10), faceY + gry_ * math.sin(2 * math.pi * k / 10)) for k in range(10)]
             cord(gl, [(x, y, front(x, y) + 0.004) for x, y in loop_], 0.003, 3, True)   # (3 sides, 10 steps: the clerk's six wearers are many)
             ox_ = sxx * (gx_ + gr_)
             cord(gl, [(ox_, faceY, front(ox_, faceY) + 0.003), (sxx * R * 0.9, faceY + 0.004, zc(faceY) + R * 0.42), (sxx * R * 1.0, faceY - R * 0.05, zc(faceY) + R * 0.05)], 0.0025, 3, False)
@@ -2339,7 +2404,7 @@ def build_bee(name):
     S = ALL[name]
     L, B = S['look'], S['bones']
     bp = lambda n: tuple(B[n]['p'])
-    cp = CAST.get(name, {})
+    cp = cast_of(name)
     H = S['height'] * 0.98
     body, stripe, dark, eyec, wing = L.get('tunic', '#d8a040'), L.get('tunicTrim', '#5a3a1a'), L.get('skin', '#5a4a4a'), L.get('eyes', '#3a8a3a'), L.get('wing', '#7ac0a8')
     b = Builder(name, B)
@@ -2502,7 +2567,7 @@ def build_mole(name):
     S = ALL[name]
     L, B = S['look'], S['bones']
     bp = lambda n: tuple(B[n]['p'])
-    cp = CAST.get(name, {})
+    cp = cast_of(name)
     H = S['height'] * 0.98
     robe, pale, lip, apron = L.get('tunic', '#5a5068'), L.get('skin', '#e8e0d8'), L.get('lip', '#f0c060'), L.get('apron')
     b = Builder(name, B)
@@ -2557,6 +2622,12 @@ def build_mole(name):
         lz = cz_ + 0.098 * H
         tube(b.P('lamp', shade(hc, 0.6), 'head', 40), (0, 0.965 * H, lz - 0.012 * H), (0, 0.965 * H, lz + 0.02 * H), 0.024 * H, 0.027 * H, 10)
         disc(b.P('lampGlass', '#f4e8b0', 'head', 30), (0, 0.965 * H, lz + 0.0205 * H), 0.021 * H, 10, 'z', 0.0)
+    if L.get('hood'):
+        # CHARS-175 (P177: on Zeelich's sunny surface the Wannies wear dark hoods against the sun): a deep hood over the skull
+        # and the ears, set back so the brow, the eyes and the snout come out of it, and a short cowl over the shoulders
+        hc_ = L['hood']
+        sphere(b.P('hood', hc_, 'head', 45), (0, 0.905 * H, 0.02 * H), 0.122 * H, 12, 8, (1.0, 1.0, 0.92))
+        loft(b.P('cowl', hc_, w_b, 45), [ell(0.86 * H, 0.105 * H, 0.1 * H, 14, cz=0.0), ell(0.8 * H, 0.165 * H, 0.15 * H, 14, cz=0.0), ell(0.74 * H, 0.2 * H, 0.17 * H, 14, cz=0.0)])
     tf = b.P('tuft', shade(pale, 0.8), 'head', 40)
     for k in range(cp.get('tufts', 3)):
         a = (k - (cp.get('tufts', 3) - 1) / 2) * 0.55
@@ -2668,7 +2739,7 @@ def build_tri(name):
     S = ALL[name]
     L, B = S['look'], S['bones']
     bp = lambda n: tuple(B[n]['p'])
-    cp = CAST.get(name, {})
+    cp = cast_of(name)
     H = S['height'] * 0.98
     skin, suit, shirt, pants, shoes, hair = L.get('skin', '#c08a68'), L.get('tunic', '#2f6a3a'), L.get('shirt', '#e8e0c8'), L.get('pants', '#9a7a3a'), L.get('shoes', '#4a8a5a'), L.get('hair', '#e0c890')
     b = Builder(name, B)
@@ -2890,7 +2961,7 @@ def build_vesk(name):
            [[i, i + 1, 5 + i, 4 + i] for i in range(3)] + [[4 + i, 5 + i, 9 + i, 8 + i] for i in range(3)])
     front = lambda x, y: c[2] + 0.1 * math.sqrt(max(0.05, 1 - (x / 0.085) ** 2 - ((y - c[1]) / 0.145) ** 2))
     ey = c[1] + 0.035
-    cp = CAST.get(name, {})
+    cp = cast_of(name)
     # CAST-POLISH (part 3): the open eye is a lidded almond (white, iris, pupil, the lid line that blinks); the other is under the
     # monocle; a frowning brow over each; sharp ears swept back
     eye_set(b, front, ey, 0.038, 0.021, 0.0095, L.get('eyes', '#e0a020'), white='#f0e8d0', lidc='#3a2a4a', sides=(1,), tilt=0.1, pupil='#141018')
@@ -3137,7 +3208,30 @@ def build_sphero(name):
         return {'torso': 0.4 + 0.6 * k, 'hips': 0.6 - 0.6 * k}
     b.P('star', coat, w_star, 80).add(V, F)
     # the crest at the top point, the face
-    tube(b.P('crest', L.get('hair', '#ef7b53'), 'torso', 30), (0, 790 * u, 0), (0, 870 * u, -20 * u), 70 * u, 4 * u, 6)
+    if L.get('hat'):
+        # CHARS-175 (P183 c, the user 28.11: Ker'aooc the healing wizard is a Sphero, as LBA2 implies): his tall straight blue
+        # hat on the star's top point (a brim, a long cone leaning a little back, a white pompom), in place of the crest
+        hh_ = b.P('hat', L['hat'], 'torso', 40)
+        disc(hh_, (0, 808 * u, -8 * u), 108 * u, 14, 'y', 0.012)
+        tube(hh_, (0, 805 * u, -8 * u), (0, 1290 * u, -40 * u), 74 * u, 8 * u, 12)
+        loft(b.P('hatBand', L.get('tunicTrim') or '#1f5777', 'torso', 30), [ell(814 * u, 72 * u, 72 * u, 14, cz=-9 * u), ell(846 * u, 68 * u, 68 * u, 14, cz=-11 * u)])
+        sphere(b.P('pompom', L.get('pompom', '#f0eef8'), 'torso', 40), (0, 1298 * u, -41 * u), 24 * u, 8, 6)
+    else:
+        tube(b.P('crest', L.get('hair', '#ef7b53'), 'torso', 30), (0, 790 * u, 0), (0, 870 * u, -20 * u), 70 * u, 4 * u, 6)
+    if L.get('robe175'):
+        # (his blue robe: a bell skirt from under the star to the ankles; toward the hem it rides the skirt bones, as a coat does)
+        def w_robe(p):
+            x, y, z = p
+            k = 0.6 * smooth(420 * u, 90 * u, y)
+            a_ = math.atan2(x, z)
+            ca_, sa_ = math.cos(a_), math.sin(a_)
+            w = {'hips': 1 - k}
+            for bn, v in (('skirtF', max(0, ca_) ** 2), ('skirtB', max(0, -ca_) ** 2), ('skirtL', max(0, sa_) ** 2), ('skirtR', max(0, -sa_) ** 2)):
+                if v > 0:
+                    w[bn] = k * v
+            return {bn: v for bn, v in w.items() if v > 1e-4}
+        loft(b.P('robe', coat, w_robe, 50), [ell(420 * u, 150 * u, 120 * u, 18), ell(300 * u, 205 * u, 160 * u, 18), ell(170 * u, 232 * u, 180 * u, 18), ell(66 * u, 246 * u, 190 * u, 18)])
+        loft(b.P('robeHem', coatD, w_robe, 50), [ell(90 * u, 244 * u, 188 * u, 18), ell(66 * u, 256 * u, 200 * u, 18), ell(52 * u, 246 * u, 190 * u, 18)])
     fc = (0, 600 * u, 150 * u)
     sphere(b.P('face', skin, 'torso', 70), fc, 1.0, 12, 8, (171 * u, 145 * u, 95 * u))
     for sx in (1, -1):
@@ -3145,9 +3239,14 @@ def build_sphero(name):
         sphere(b.P('pupil', '#101820', 'torso', 60), (sx * 55 * u, 612 * u, 250 * u), 13 * u, 6, 4)
         tube(b.P('brow', L.get('brows', '#732717'), 'torso', 40), (sx * 20 * u, 652 * u, 236 * u), (sx * 112 * u, 682 * u, 222 * u), 14 * u, 10 * u, 5)
     tube(b.P('nose', '#af7b5b', 'torso', 50), (0, 580 * u, 240 * u), (0, 470 * u, 290 * u), 52 * u, 8 * u, 5)
+    if L.get('beard'):
+        # (CHARS-175, Ker'aooc: his long white beard from under the beak down over the robe to his knees, flat and pointed)
+        bd_ = b.P('beard', L['beard'], 'torso', 40)
+        tube(bd_, (0, 470 * u, 222 * u), (0, 330 * u, 262 * u), 92 * u, 70 * u, 10, squash=0.45)
+        tube(bd_, (0, 330 * u, 262 * u), (0, 150 * u, 268 * u), 70 * u, 6 * u, 10, squash=0.45)
     # CAST-POLISH: heavy lids over the blue eyes (skin, a little darker), and a mouth: the beak hangs over the middle of the lower
     # face, so it is a pair of lips either side of it, one mesh that opens together as it talks
-    cp = CAST.get(name, {})
+    cp = cast_of(name)
     lidc = shade(skin, 0.8)
     for sx in (1, -1):
         sphere(b.P('lid', lidc, 'torso', 60), (sx * 68 * u, (626 + cp.get('lidDrop', 0)) * u, 238 * u), 1.0, 8, 4, (62 * u, (24 + cp.get('lidDrop', 0) * 0.8) * u, 17 * u))
