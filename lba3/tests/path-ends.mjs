@@ -324,6 +324,42 @@ for (const t of f140) {
 }
 const open140 = f140.filter((t) => t.fault), cnt = (ty, l = open140) => l.filter((t) => t.type === ty).length;
 console.log(`P140: ${f140.length} found (EDGE ${cnt('EDGE', f140)}, ISLAND ${cnt('ISLAND', f140)}, HOLE ${cnt('HOLE', f140)}, PATCH ${cnt('PATCH', f140)}, LOT ${cnt('LOT', f140)}); faults: EDGE ${cnt('EDGE')}, ISLAND ${cnt('ISLAND')}, HOLE ${cnt('HOLE')}, PATCH ${cnt('PATCH')}, LOT ${cnt('LOT')}`);
+// P149 KERBPROP (the user, 27.11: a paving corner by a blue lamp post in Citadel, "the kerb stops short and the paving ends
+// square in the dirt", the lamp's foot on the kerb's end): every end of a kerb run with a prop by it (PE.kerbEnds: a lamp, a
+// sign, a bollard, a bench — not a wall) is judged on the paving as drawn: the paving's edge going on past the end (the
+// paving on the kerb's side, bare earth on the other) for 0.35 m or more is a corner the kerb left open — a prop on it
+// does not close an edge. Where the paving ends with the kerb, or another paving meets it, the end is closed.
+const kerbProps = [];
+{
+  const ends = await ev(() => PE.kerbEnds());
+  const pavIn = (x, z) => { for (const R of Object.values(rasters)) { const i = Math.floor((x - R.X0) / RES), j = Math.floor((z - R.Z0) / RES); if (i >= 0 && j >= 0 && i < R.W && j < R.H) { if (R.M[j * R.W + i] === 1) return true; } } return false; };
+  const inArea = (x, z) => Object.entries(rasters).find(([, R]) => x >= R.X0 && z >= R.Z0 && x < R.X0 + R.W * RES && z < R.Z0 + R.H * RES)?.[0] || null;
+  const meetQ = [];
+  for (const [ex, ez, ax, az, sx, sz, prop, resume] of ends) {
+    const area = inArea(ex, ez); if (!area) continue;
+    const nx = -az, nz = ax, a = pavIn(sx + nx * 0.35, sz + nz * 0.35), b = pavIn(sx - nx * 0.35, sz - nz * 0.35);
+    if (a === b) continue;   // (paving on both sides, or neither: not an edge's kerb)
+    const sd = a ? 1 : -1;
+    let run = 0;
+    for (let d = 0.1; d <= 1.2 + 1e-6; d += 0.05) {
+      const px = ex + ax * d, pz = ez + az * d;
+      if (pavIn(px + nx * sd * 0.35, pz + nz * sd * 0.35) && !pavIn(px - nx * sd * 0.35, pz - nz * sd * 0.35)) run = d; else break;
+    }
+    const t = { type: 'KERBPROP', area, x: ex, z: ez, ax, az, open: +run.toFixed(2), prop, resume };
+    t.known = isKnown140(t);
+    // (the prop standing in the kerb's line, the kerb taking up again just past it: its foot covers the gap — not a corner)
+    t.covered = resume != null && resume <= prop.size + 0.3;
+    t.fault = run >= 0.35 && !t.known && !t.covered;
+    // (and what the open stretch meets on its bare side — a wall, a face, a deck, the sea —: a closed edge, edgeMeet)
+    if (t.fault) { t.mq = meetQ.length; for (let d = 0.5; d <= Math.max(0.5, Math.min(run, 1.2)) + 1e-6; d += 0.25) meetQ.push([ex + ax * d, ez + az * d, -nx * sd, -nz * sd, NaN]); t.mn = meetQ.length - t.mq; }
+    kerbProps.push(t);
+  }
+  const met = meetQ.length ? await ev((S) => PE.edgeMeet(S), meetQ) : [];
+  for (const t of kerbProps) if (t.fault && t.mn) { const m = met.slice(t.mq, t.mq + t.mn), hit = m.filter(Boolean); if (hit.length / m.length >= 0.5) { t.fault = false; t.metBy = [...new Set(hit)].join('/'); } }
+  for (const t of kerbProps) console.log(`${t.fault ? 'FAULT ' : t.known ? 'KNOWN ' : 'ok    '}KERBPROP ${t.area.padEnd(14)} (${t.x.toFixed(1)}, ${t.z.toFixed(1)}) a kerb's end by a ${t.prop.type} ${t.prop.size} m at (${t.prop.x}, ${t.prop.z}); the paving's edge goes on ${t.open} m past it${t.resume != null ? ` (kerb again ${t.resume} m on)` : ''}${t.covered ? `, the kerb takes up again ${t.resume} m on (under the prop)` : ''}${t.metBy ? ', meeting ' + t.metBy : ''}${t.known ? ' — ' + t.known : ''}`);
+  console.log(`P149 KERBPROP: ${kerbProps.length} kerb ends with a prop by them judged; ${kerbProps.filter((t) => t.fault).length} corners left open`);
+  for (const t of kerbProps.filter((u) => u.fault)) open140.push({ ...t, samples: [[t.x, t.z, t.ax, t.az]] });
+}
 // (P140 pictures: the play camera from the paving's side, and from above, for every fault and every given spot)
 // (one picture pair per place: the faults — P140's, and P136's dead ends and gaps — and the given spots, joined within
 //  12 m per area; spots.json lists what each picture shows)
@@ -357,8 +393,9 @@ fs.writeFileSync(path.join(OUT, 'closed.json'), JSON.stringify(closed, null, 1))
 fs.writeFileSync(path.join(OUT, 'found.json'), JSON.stringify(found.map(({ hits, ...t }) => t), null, 1));
 fs.writeFileSync(path.join(OUT, 'ends.json'), JSON.stringify(all, null, 1));
 check(`paths cut off: dead ends and gaps on paths (≤ ${MAXOPEN} not accepted)`, open_.length <= MAXOPEN, open_.map((t) => `${t.type} ${t.area} (${t.x}, ${t.z})`));
-check('P140 EDGE: every paving edge a clean line (no ragged stretch, paving speck by an edge or bare speck in a paving)', !open140.some((t) => !['LOT', 'PATCH'].includes(t.type)), open140.filter((t) => !['LOT', 'PATCH'].includes(t.type)).map((t) => `${t.type} ${t.area} (${t.x}, ${t.z})`));
+check('P140 EDGE: every paving edge a clean line (no ragged stretch, paving speck by an edge or bare speck in a paving)', !open140.some((t) => !['LOT', 'PATCH', 'KERBPROP'].includes(t.type)), open140.filter((t) => !['LOT', 'PATCH', 'KERBPROP'].includes(t.type)).map((t) => `${t.type} ${t.area} (${t.x}, ${t.z})`));
 check('P140 PATCH: every WA-11 paving patch ends at a kerb, a wall, a cliff or a deck, or joins a path', !open140.some((t) => t.type === 'PATCH'), open140.filter((t) => t.type === 'PATCH').map((t) => `PATCH ${t.area} (${t.x}, ${t.z}) ${t.len} m`));
+check('P149 KERBPROP: no kerb stops short of a paving corner at a prop (a lamp, a sign, a bench on the corner)', !kerbProps.some((t) => t.fault), kerbProps.filter((t) => t.fault).map((t) => `KERBPROP ${t.area} (${t.x}, ${t.z}) ${t.open} m open, by a ${t.prop.type} at (${t.prop.x}, ${t.prop.z})`));
 check('P140 LOT: no bare earth boxed in by paving', !open140.some((t) => t.type === 'LOT'), open140.filter((t) => t.type === 'LOT').map((t) => `LOT ${t.area} (${t.x}, ${t.z}) ${t.m2} m²`));
 done();
 await browser.close();
