@@ -84,6 +84,8 @@ Object.assign(STR.en, {
   c5_obj_kesh: 'Go back to Kesh',
   c5_obj_hesk: 'Ask Hesk about a way north',
   c5_obj_glider: 'Meet Hesk in the hangar',
+  p191_c5_obj_board: 'Board the glider under the open hatch',
+  p191_c5_hatch_done: "That hatch over the glider's open. No more switches. Time to fly.",
   c5_obj_hatch: 'Open the hangar roof hatch',
   c5_j_plan: "Ilka said that opening the test bore too fast would boil the oasis. We will send its steam through FunFrock's old condensers instead.",
   c5_j_ferry: "Dallan requisitioned the ferry for an evacuation of Project staff only. Kesh's sixty people are not on the list.",

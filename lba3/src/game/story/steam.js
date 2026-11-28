@@ -191,8 +191,15 @@ export class Steam extends ChapterBase {
   }
   ballHit(p) {
     const g = this.game, f = this.f;
-    if (!this.isCur() || this.room() !== 'condB' || f.c5_hatch) return false;
+    if (!this.isCur() || this.room() !== 'condB') return false;
     const S = this.Bh.ballSwitch, V = this.Bh.ventSwitch;
+    if (f.c5_hatch) {
+      // (P192, a pilot tester: with the glider's hatch already open he kept throwing at the other switch, thinking it was
+      //  needed too: say once that the way is open)
+      const near = (q) => q && Math.hypot(p.x - q.x, p.y - q.y, p.z - q.z) < 0.9;
+      if ((near(S) || near(V)) && !this._hatchSaid) { this._hatchSaid = true; this.chain([['hero', 'p191_c5_hatch_done']]); return true; }
+      return false;
+    }
     if (Math.hypot(p.x - S.x, p.y - S.y, p.z - S.z) < 0.9) { this.openHatch(); return true; }
     // (PUZZLES phase 2: the far switch opens the condensers' vent hatch: daylight on them, their steam goes up; harmless)
     if (V && !f.c5_hatchVent && Math.hypot(p.x - V.x, p.y - V.y, p.z - V.z) < 0.9) { this.openVentHatch(); return true; }
@@ -424,7 +431,7 @@ export class Steam extends ChapterBase {
   objective() {
     const f = this.f;
     if (!f.c5_planned) return '';
-    if (f.c5_glider) return f.c5_hatch ? this.goal('c5_obj_glider') : this.goal('c5_obj_hatch');
+    if (f.c5_glider) return f.c5_hatch ? this.goal('p191_c5_obj_board') : this.goal('c5_obj_hatch');   // (P192: after the hatch, "meet Hesk" read as a further task; the glider is the next step)
     if (f.c5_radio) return this.goal('c5_obj_hesk');
     if (f.c5_vent) return this.goal('c5_obj_kesh');
     if (f.c5_relief) return this.goal('c5_obj_out');
