@@ -24,6 +24,7 @@ const { browser, page } = await launch();
 const ev = (f, a) => page.evaluate(f, a);
 const iso = (s) => console.log('ISO  ' + s);
 const SHOTS = process.env.SHOTS || 'captures/p182';
+const ONLY = process.env.ONLY || '1234';   // (parts, e.g. ONLY=3)
 fs.mkdirSync(SHOTS, { recursive: true });
 const said = () => ev(() => { const s = window._said.slice(); window._said.length = 0; return s; });
 const toasts = () => ev(() => { const s = window._toasts.slice(); window._toasts.length = 0; return s; });
@@ -33,6 +34,7 @@ await open(page, '?nocine'); await menu(page, 'new');
 await ev(async () => {
   const G = game;
   window._said = []; const sv = G.say; G.say = function (n, lines, ...a) { window._said.push(...[].concat(lines)); return sv.call(this, n, lines, ...a); };
+  window.said = () => window._said.splice(0); window.toasts = () => window._toasts.splice(0);   // (page side: clear before a step)
   window._toasts = []; const st = G.hud.toast.bind(G.hud); G.hud.toast = (k, ...a) => { window._toasts.push(k); return st(k, ...a); };
   window.T = {
     useItem(id) { P.tap('KeyI', 0.1); if (G.state !== 'inventory') return 'no inventory'; const items = G.inventory.items(), i = items.findIndex((x) => x.id === id); if (i < 0) { P.tap('KeyI', 0.1); return 'not carried'; } const n = items.length, cur = G.inventory.sel ?? 0; for (let k = 0; k < (i - cur + n) % n; k++) P.tap('ArrowRight', 0.05); const sel = G.inventory.items()[G.inventory.sel]?.id; P.tap('KeyE', 0.1); P.settle(); return sel === id ? 'used' : 'selected ' + sel; },
@@ -46,6 +48,7 @@ await ev(async () => {
 iso('chapter 4 (The Dig) by its flags; 100 kashes given for the purchases');
 await ev(() => { game.hero.coins = 100; });
 
+if (ONLY.includes('1')) {
 // ================================================================ 1 · the cellar's boarded coal chute
 const c1 = await ev(() => { const G = game, B = G.story.arsenal; T.toCit(-52.5, 82.5, Math.PI / 2); G.regions.ensure('cellar', 'test'); P.enter('house'); P.enter('cellar');
   const b = B.boards; const u = P.use(b.x, b.z, { kind: 'a_boards', near: 1.0 }); said(); toasts();
@@ -66,6 +69,8 @@ const c3l = await said(), c3t = await toasts();
 check('1 INPUT: back in the cellar with the glove not worn, a bare-fist punch: "That\'s what my Wannie glove is for" and the toast how to wear it; the journal: put it on', !c3.mid.broken && has(c3l, /Wannie glove is for/) && c3t.includes('zo_toast_glove') && c3.mid.j.includes('p182_j_boards_glove'), { c3, c3l, c3t });
 check('1 INPUT: the glove worn (the inventory, E), a punch (K) breaks the boards: the purse behind them', c3.w === 'used' && c3.weapon === 'glove' && c3.broken && c3.coins > 0, c3);
 
+}
+if (ONLY.includes('4')) {
 // ================================================================ 4 · the Esmer line, the test step, Baldino's tins
 const l1 = await ev(() => { const G = game, h = G.hero; T.toRegion('zeelich'); const C = G.story.arsenal.case; said(); toasts();
   P.use(C.x, C.z, { kind: 'a_case', near: 1.2 }); for (let i = 0; i < 40 && G.state === 'dialog'; i++) P.tap('KeyE', 0.12);
@@ -99,6 +104,8 @@ const t3l = await said();
 if (t3.absent) console.log('  INFO Baldino not present in chapter 4 here: his word not checked');
 else check('4 INPUT: Baldino (TALK) after the tin was seen: his lilac tins are bits of his first flying prototype, to fetch once the new one is ready; said once', t3.early && has(t3.a, /flying prototype/) && !has(t3l, /flying prototype/), { t3, t3l });
 
+}
+if (ONLY.includes('2')) {
 // ================================================================ 2 · Arthur's boat
 const a0 = await ev(async () => { const G = game; const W4m = await import('/src/game/wave4world.js'); window.W4 = W4m.W4; window.W = () => G.story.w4;
   T.toCit(-52.5, 82.5, Math.PI / 2); Object.assign(G.flags, { w4b_hook: 1 }); G.story.applyFlags(); G.story.refreshCast({ walk: false }); G.step(0.5); P.settle();
@@ -124,6 +131,8 @@ check('2 INPUT: the flags read (E); a second loss with the keel on: the plainer 
 const a2 = await fix('half'); const r3 = await race(); const r3l = await said();
 check('2 INPUT: the sail half out (E, the menu), a race: Arthur wins', a2.pick === 'picked' && r3.won && has(r3l, /I won/), { a2, r3, r3l });
 
+}
+if (ONLY.includes('3')) {
 // ================================================================ 3 · Tali's third game
 await ev(async () => {
   const { flight, OWC } = await import('/src/game/offwall.js'); const G = game;
@@ -136,7 +145,8 @@ await ev(async () => {
   window.faceA = (a) => { const h = G.hero, K = G.input.keys, norm = (x) => Math.atan2(Math.sin(x), Math.cos(x)); for (let i = 0; i < 400; i++) { const d = norm(a - h.angle); if (Math.abs(d) < 0.006) break; K.delete('ArrowLeft'); K.delete('ArrowRight'); K.add(d > 0 ? 'ArrowLeft' : 'ArrowRight'); G.step(Math.max(1 / 240, Math.min(1 / 30, Math.abs(d) / (Math.PI / 2) * 0.8))); K.delete('ArrowLeft'); K.delete('ArrowRight'); G.step(1 / 60); } P.release(); G.step(0.2); };
   window.throwF = () => { G.hero.mp = G.hero.mpMax; P.tap('KeyF', 0.05); for (let i = 0; i < 60 && G.state === 'play' && G.ball.state !== 'idle'; i++) G.step(0.1); for (let i = 0; i < 10 && G.state === 'play'; i++) G.step(0.1); P.settle(); };
   window.walkTo = (p) => { const w = Dl(p); return P.go(w.x, w.z, { tol: 0.25, maxT: 120 }).r; };
-  window.miss = (n) => { for (let i = 0; i < n; i++) { faceA(Math.PI); throwF(); } return G.flags.dx_ow_miss | 0; };
+  // (misses until the count has grown by n: a throw that did not count is thrown again, 3 at most)
+  window.miss = (n) => { const want = (G.flags.dx_ow_miss | 0) + n; for (let i = 0; i < n + 3 && (G.flags.dx_ow_miss | 0) < want; i++) { faceA(Math.PI); throwF(); } return G.flags.dx_ow_miss | 0; };
   window.setOw = (o) => { const f = G.flags; for (const k of Object.keys(f)) if (k.startsWith('dx_ow_')) delete f[k]; Object.assign(f, o); G.story.applyFlags(); G.step(0.3); P.settle(); };
 });
 iso('Desert Island by the room switch; games 1 and 2 won by their flags (tests/off-the-wall.mjs plays them); magic topped up before each throw');
@@ -153,5 +163,6 @@ const o4 = await ev(() => { setOw({ dx_ow_met: true, dx_ow_c1: true, dx_ow_c2: t
   return { n, l, stage: OW().stage(), moved: !!game.flags.dx_ow_moved }; });
 check('3 INPUT: after her way (c3b), six misses: her plain second hint (by the slope, the bell between you and the board, aim beside it); then off the board: done', o4.n === 6 && has(o4.l, /bell between you and my board/) && o4.moved && o4.stage === 'court', o4);
 
+}
 await browser.close();
 done();

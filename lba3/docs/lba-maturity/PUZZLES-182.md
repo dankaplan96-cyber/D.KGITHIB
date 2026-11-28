@@ -170,5 +170,64 @@ work on Baldino's test step, the pack's own first lesson. I kept the tins hop-pa
 - **Save compatibility:** only new flags (`a_boardsFist`, `w4b_kLoss`, `w5t_seen`, `w5t_balEarly`). An old save has none
   of them, and every hint then appears as it would for a new player.
 
-## Test results
-See the end of this file (filled in after the single run).
+## Test results (automated runtime only: SwiftShader, headless Chromium; no human play)
+
+**`node tests/dialogue-check.mjs`:** PASS.
+- 6653 keys.
+- Hebrew 6658 of 6658 (100%).
+- 232 warnings, the same count as the baseline taken before any change.
+
+**`SERVE=1 node tests/puzzles-182.mjs`:** the new suite, one file covering all four puzzles, played by input. Run once
+in full: 19 passed, 1 failed.
+- **The failure was in the test, not the game.** One of the six throws in the post-"her way" part (c3b) did not count
+  as a miss, so the count reached 5. The test's `miss()` now throws again until the count has really grown, at most 3
+  extra throws. I also added `ONLY=` to run one part.
+- **Re-run of that part only** (`ONLY=3`): 5 passed, 0 failed, including the plain second hint and the shot off the
+  board.
+
+What it checks, per puzzle:
+1. **Cellar.**
+   - A bare-fist punch: the thud, then the glove line; the journal points to a miner's glove.
+   - The mine with the lantern: the glove's line, the found box, then the usage toast.
+   - Back in the cellar with the glove not worn: "That's what my Wannie glove is for", the toast, and the journal
+     says to put it on.
+   - Glove worn from the inventory, one punch: the boards break and pay 22 kashes.
+2. **Boat.**
+   - After the first race: "I want a closer look at what's under it".
+   - Lulu's boat looked at (keel seen), keel fitted.
+   - Race with the sail never set: lost; "The weight works. Now the sail"; never "something under it"; the flags line.
+   - Flags read, second loss with the keel on: "Somewhere in between, then".
+   - Half out: Arthur wins.
+3. **Tali.**
+   - 3 misses: her hint.
+   - 6 misses: her second line and Twinsen's thought about the board.
+   - Talking to her repeats both lines.
+   - Off the board: the surprise and the prize.
+   - After her way (c3b): 6 misses give the plain hint, then off the board: done.
+4. **Tins and line.**
+   - Line bought: the usage toast and Nara's cloud-canal tip at once.
+   - The description begins with how to use it.
+   - Test step sign before the pack: the new line.
+   - Citadel tin from below: "Baldino might know".
+   - The line cast at the tin: the "wired down" toast, and the tin stays.
+   - Baldino: his tins line, said once.
+
+**Prompt probe at the pond (INFO).** Twinsen was placed at spots round the rim within reach of Lulu's boat, facing
+it. 13 spots gave Lulu's boat the E prompt and 1 gave Lulu's talk. Lulu standing close to her boat is not the blocker,
+so the box was left as it is.
+
+**Capture:** `captures/p182/tin-citadel.jpg`, play camera.
+- It shows the Citadel stack under the Whispering Cliffs, with the line's toast on screen.
+- From this camera the tin on top is small and hard to see. That may also be why "purple" was the only clue the
+  tester had. A bigger or brighter tin would be a separate art decision.
+
+**Not run, as instructed:** the chapter suites, `tests/wave4.mjs`, `tests/wave5.mjs`, `tests/arsenal.mjs`,
+`tests/off-the-wall.mjs`, and `tests/equip2b.mjs` (whose tip check I edited). These are known to touch the changed
+code:
+- `arsenal.mjs`: the fist punch now adds a spoken line, which `P.settle` reads through.
+- `equip2b.mjs`: the tip check was edited for the tip now coming at the purchase.
+- `off-the-wall.mjs`: makes no hint assertions.
+- `wave4.mjs`: never races with the keel on and no sail set.
+- `wave5.mjs`: looks at the tins only with the pack.
+
+They should be run at integration.
