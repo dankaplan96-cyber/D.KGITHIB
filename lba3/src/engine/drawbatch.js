@@ -37,6 +37,17 @@ export const CELL = 48;
 export const LOOSE = { n: typeof location !== 'undefined' && /[?&]loose/.test(location.search) ? 3 : 1 };
 // PERF-CALLS: the draw order kept only where it can show (`?nooverlap`: the gaps of PERF-CPU, for A/B and probes)
 export const OVERLAP = { on: !(typeof location !== 'undefined' && /[?&]nooverlap/.test(location.search)) };
+// PERF-167 B (H2: the draw count looking across the town from up top — the plateau's worst view 471 main draws, the
+// depot's 503, the street's 310; most of the extra were whole pieces drawn on their own: alone of their kind in their
+// cell, normal-mapped ones included). FAR batches: the area's lone pieces (eligible, but alone in their cell: drawn on
+// their own) are also merged per FAR.cell square and kind, and such a far batch is drawn INSTEAD of its pieces while
+// the camera is more than FAR.d from the batch's whole box (hysteresis FAR.hyst): from up top the town's lone pieces
+// come in a few draws. Within FAR.d nothing changes — the pieces are drawn on their own exactly as before, and the
+// near cells, their batches and their draw order are untouched (`?loose` showed that a near change makes coincident
+// faces flicker). A far batch is checked each frame it is shown (its pieces' place, look, geometry, flags, shown): a
+// piece that changed leaves it for good, drawn on its own, and the batch is remade. `?nofarbatch`: off (A/B, probes).
+export const FAR = { on: !(typeof location !== 'undefined' && /[?&]nofarbatch/.test(location.search)), d: 60, hyst: 4, cell: 96 };
+const _fp = new THREE.Vector3(), _fb = new THREE.Box3();
 const SPLIT = 0.5, SPLIT_TRIS = 3000;   // (PERF-BATTERY: a piece of 3000 triangles or more whose bounding radius is over half a cell is cut by triangle)
 const _m = new THREE.Matrix4(), _nm = new THREE.Matrix3(), _v = new THREE.Vector3(), _c = new THREE.Vector3();
 // ARRIVAL-2: the start of the unit runFor is running (Infinity outside one: a build run to its end never yields early).
@@ -78,7 +89,7 @@ export function explain(o, root) {
     if (g?.attributes?.tangent) return 'tangents';
     if (g?.drawRange && (g.drawRange.start !== 0 || g.drawRange.count !== Infinity)) return 'draw range';
     if (g && Object.values(g.attributes).some((a) => a.isInterleavedBufferAttribute)) return 'interleaved';
-    for (let p = o; p && p !== root; p = p.parent) if (p.userData.keep) return 'keep';
+    for (let p = o; p && p !== root; p = p.parent) if (p.userData.keep) return `keep (${p.name || p.type}${p === o ? '' : ' > …'})`;
     if (!shownIn(o, root)) return 'hidden';
     return 'other (skinned, instanced, not culled, onBeforeRender, NaN matrix)';
   }
@@ -283,6 +294,7 @@ class Area {
     //  now in other runs: drawn alone it would sort at its own material's id; as a batch of one, at its run's place)
     for (const [k, C] of this.cells) if (C.list.length < 2 && !(C.list.length === 1 && (C.list[0].cells.length > 1 || keepOne(C)))) { for (const M of C.list) M.cells = []; this.cells.delete(k); }
     for (const M of pieces) if (M.cells.length) { this.members.push(M); M.o.layers.disable(0); M.o.userData.drawBatched = true; watchGeo(M.geo); }
+    const lone = FAR.on ? pieces.filter((M) => !M.cells.length) : [];   // (PERF-167 B: the far batches' pieces)
     P.assign = performance.now() - tq;
     yield 'assign';
     tq = performance.now();
@@ -291,7 +303,89 @@ class Area {
     tq = performance.now();
     for (const C of this.cells.values()) { yield* this.buildSteps(C); yield 'cell'; }
     P.build = performance.now() - tq;   // (staged: the phases' times include the frames between their slices)
+    if (lone.length) yield* this.farSteps(lone);
   }
+  // PERF-167 B: the far batches (FAR above). Each lone piece joins the far cell of its kind (the material it is drawn
+  // with — its fold twin, or its own — its layout, shadow flags, draw order group and winding) in its FAR.cell square;
+  // a far cell of two or more pieces is merged (buildSteps, its pieces in their old order) and hidden until the camera
+  // is far from it (farUpdate). A piece in a far cell keeps its own draws near: nothing else about it changes.
+  *farSteps(lone) {
+    const L = FAR.cell, cells = (this.farCells = new Map());
+    let y = 0;
+    for (const M of lone) {
+      if ((++y & 63) === 0 && long()) yield 'far';
+      const o = M.o, g = M.geo, F = M.fold, k = M.kind;
+      if (!o.parent) continue;
+      if (!g.boundingBox) g.computeBoundingBox();
+      const sig = F ? (F.arr ? 'fold:arr' : F.tex ? 'fold:uv' : 'fold') : attrSig(g) + (g.index ? '|i' : '');
+      _c.copy(g.boundingSphere.center).applyMatrix4(o.matrixWorld);
+      _fb.copy(g.boundingBox).applyMatrix4(o.matrixWorld);
+      if (_fb.isEmpty() || !Number.isFinite(_fb.min.x + _fb.max.x + _fb.min.y + _fb.max.y + _fb.min.z + _fb.max.z)) continue;
+      const key = [k.material.uuid, sig, k.receiveShadow, k.renderOrder, k.flip, Math.floor(_c.x / L), Math.floor(_c.z / L)].join('|');
+      let C = cells.get(key);
+      if (!C) { C = { key, id: this.ids++, ...k, list: [], mesh: null, dirty: true, far: true, box: new THREE.Box3(), shown: false }; cells.set(key, C); }
+      C.box.union(_fb); C.list.push(M); M.parts.set(C.id, null); M.far = C;
+    }
+    for (const [key, C] of cells) if (C.list.length < 2) { for (const M of C.list) M.far = null; cells.delete(key); }
+    yield 'far';
+    for (const C of cells.values()) { yield* this.farBuild(C); yield 'far cell'; }
+  }
+  *farBuild(C) {
+    if (C.mesh) { C.mesh.geometry.dispose(); this.root.remove(C.mesh); C.mesh = null; }
+    C.dirty = false;
+    if (C.list.length < 2) { for (const M of C.list) { M.far = null; if (C.shown) { M.o.layers.enable(0); delete M.o.userData.farBatched; } } C.list.length = 0; C.shown = false; return; }
+    // (buildSteps' merge, a whole piece each: the same vertices as its own draws, in its old order within the batch)
+    const W = { list: C.list, fold: C.fold, id: C.id, material: C.material, receiveShadow: C.receiveShadow, renderOrder: C.renderOrder, flip: C.flip, mesh: null };
+    const saved = this._meshes;
+    yield* this.buildSteps(W);
+    this._meshes = saved;
+    C.mesh = W.mesh;
+    if (!C.mesh) return;
+    C.mesh.name = 'farBatch'; C.mesh.userData.farBatch = true; C.mesh.visible = C.shown;
+  }
+  // (a far cell's piece as it was merged: in place, shown, same material, look, geometry and flags, in no near batch)
+  farSame(M, up, F) {
+    const o = M.o, g = o.geometry;
+    return !M.out && !!o.parent && o.visible && o.material === M.material && g === M.geo && !o.castShadow && o.receiveShadow === M.rs && !o.userData.drawBatched
+      && g.attributes.position.version === M.ver && (g.index ? g.index.version : -1) === M.iver && o.matrixWorld.equals(M.mat) && up(o.parent) && (!M.look || lookVer(o.material, F) === M.lv);
+  }
+  // every frame drawn (DrawBatch.update, after the world matrices): each far batch shown or not by the camera's distance
+  // from its box; a shown one's pieces checked (a changed piece leaves it for good, the batch is remade when next shown)
+  farUpdate(camera) {
+    const cells = this.farCells; if (!cells?.size || !camera) return;
+    // (FAR.off: A/B at run time, tests/draws-up-top.mjs; farOk false: the far batches wait — main.js: while shadowcull.js's
+    //  distance detail hides small far pieces from the main pass (Medium, Low), which a batch could not follow piece by piece)
+    if (FAR.off || this.farOk?.() === false) { for (const C of cells.values()) if (C.shown) this.farHide(C); return; }
+    camera.updateMatrixWorld();
+    _fp.setFromMatrixPosition(camera.matrixWorld);
+    const root = this.root, shown = this._farShown ??= new Map(); shown.clear();
+    const up = (p) => { if (!p || p === root) return true; let v = shown.get(p); if (v === undefined) shown.set(p, (v = p.visible && up(p.parent))); return v; };
+    const F = MW.ok ? MW.frame : -1;
+    for (const C of cells.values()) {
+      const d = C.box.distanceToPoint(_fp), want = d > FAR.d + (C.shown ? -FAR.hyst : FAR.hyst);
+      if (C.shown) {
+        let bad = !want;
+        if (!bad) for (const M of C.list) if (!this.farSame(M, up, F)) { bad = true; break; }
+        if (bad) this.farHide(C);
+        if (want && bad) this.farShow(C, up, F);   // (a piece changed: it leaves, the rest shown again as one)
+      } else if (want) this.farShow(C, up, F);
+    }
+  }
+  farShow(C, up, F) {
+    let left = false;
+    for (let i = C.list.length - 1; i >= 0; i--) { const M = C.list[i]; if (!this.farSame(M, up, F)) { C.list.splice(i, 1); M.far = null; left = true; } }
+    if (left || C.dirty || !C.mesh) { const it = this.farBuild(C); while (!it.next().done); this.farRemade = (this.farRemade || 0) + 1; }
+    if (!C.mesh) { if (!C.list.length) this.farCells.delete(C.key); return; }
+    for (const M of C.list) { M.o.layers.disable(0); M.o.userData.farBatched = true; }   // (shadowcull.js leaves its main-pass switch alone meanwhile, as for a near batch's piece)
+    C.mesh.visible = true; C.shown = true; this._meshes = null;
+  }
+  farHide(C) {
+    for (const M of C.list) { M.o.layers.enable(0); delete M.o.userData.farBatched; }
+    if (C.mesh) C.mesh.visible = false;
+    C.shown = false; this._meshes = null;
+  }
+  // (every far batch mesh, shown or not: uploads behind the black — main.js uploadBatches)
+  farMeshes() { const L = []; if (this.farCells) for (const C of this.farCells.values()) if (C.mesh) L.push(C.mesh); return L; }
   // PERF-CALLS: the order kept only where it can show. Opaque draws are depth-tested, so the order of two draws changes
   // a pixel only where their surfaces lie at exactly the same depth (coincident faces), which needs their boxes to
   // touch. PERF-CPU's gaps kept every texture-array piece in its place against EVERY material the area draws with —
@@ -589,7 +683,7 @@ class Area {
     C.mesh = mesh; this._meshes = null;
   }
   // (PERF-BATTERY-2: the batch meshes, for drawcull.js BoxCull)
-  meshes() { if (!this._meshes) { this._meshes = []; for (const C of this.cells.values()) if (C.mesh) this._meshes.push(C.mesh); } return this._meshes; }
+  meshes() { if (!this._meshes) { this._meshes = []; for (const C of this.cells.values()) if (C.mesh) this._meshes.push(C.mesh); if (this.farCells) for (const C of this.farCells.values()) if (C.mesh && C.shown) this._meshes.push(C.mesh); } return this._meshes; }
   // (a piece leaves every cell it is in; the caller rebuilds the cells made dirty)
   release(M) {
     if (M.out) return;
@@ -699,11 +793,14 @@ class Area {
     return back.filter((M) => !M.out).length;
   }
   restore() {
+    if (this.farCells) { for (const C of this.farCells.values()) { if (C.shown) this.farHide(C); if (C.mesh) { C.mesh.geometry.dispose(); this.root.remove(C.mesh); C.mesh = null; } for (const M of C.list) M.far = null; } this.farCells.clear(); }
     for (const M of this.members) if (!M.out) this.release(M);
     for (const C of this.cells.values()) if (C.mesh) { C.mesh.geometry.dispose(); this.root.remove(C.mesh); C.mesh = null; }
     this.members = []; this.cells.clear(); this._meshes = null;
   }
-  stats() { let batches = 0, pieces = 0, verts = 0, folded = 0; for (const C of this.cells.values()) if (C.mesh) { batches++; pieces += C.list.length; verts += C.mesh.geometry.attributes.position.count; if (C.fold) folded += C.list.length; } return { batches, pieces, folded, verts, buildMs: +this.ms.toFixed(1), prof: this.prof ? Object.fromEntries(Object.entries(this.prof).map(([k, v]) => [k, +v.toFixed(1)])) : null }; }
+  stats() { let batches = 0, pieces = 0, verts = 0, folded = 0, far = 0, farPieces = 0, farVerts = 0, farShown = 0; for (const C of this.cells.values()) if (C.mesh) { batches++; pieces += C.list.length; verts += C.mesh.geometry.attributes.position.count; if (C.fold) folded += C.list.length; }
+    if (this.farCells) for (const C of this.farCells.values()) if (C.mesh) { far++; farPieces += C.list.length; farVerts += C.mesh.geometry.attributes.position.count; if (C.shown) farShown++; }
+    return { batches, pieces, folded, verts, far, farPieces, farVerts, farShown, buildMs: +this.ms.toFixed(1), prof: this.prof ? Object.fromEntries(Object.entries(this.prof).map(([k, v]) => [k, +v.toFixed(1)])) : null }; }
 }
 
 export class DrawBatch {
@@ -715,7 +812,7 @@ export class DrawBatch {
   // arrays (PERF-CPU): the world's painted textures from one texture array (texarray.js): one batch per cell for all of them
   constructor() { this.areas = new Map(); this.enabled = true; this.cell = CELL; this.fold = true; this.arrays = true; this.loose = LOOSE.n; this.exact = !(typeof location !== 'undefined' && /[?&]arrall/.test(location.search)); this.left = 0; }
   // build the area's batches (once) and check its pieces; call after the world matrices are up to date
-  update(root) {
+  update(root, camera = null) {
     if (!this.enabled || !root) { if (this.areas.size) this.reset(); return null; }
     let A = this.areas.get(root);
     if (!A && this.pending?.has(root)) { this.slice(root); A = this.areas.get(root); }   // (ARRIVAL-STEPS: a staged build a drawn frame needs now: finished)
@@ -724,8 +821,11 @@ export class DrawBatch {
     if (A.settling) { const it = A.settling; A.settling = null; let r; while (!(r = it.next()).done); this.left += r.value || 0; }
     this.left += A.watch();
     if (MW.check) A.verify(MW.check);
+    if (camera) { A.farOk = this.farOk; A.farUpdate(camera); }   // (PERF-167 B: the far batches for this frame's camera)
     return A;
   }
+  // (PERF-167 B: every batch mesh of the area, the far batches hidden now included: main.js uploadBatches)
+  allMeshes(root) { const A = this.areas.get(root); return A ? A.meshes().concat(A.farMeshes().filter((m) => !m.visible)) : []; }
   has(root) { return this.areas.has(root); }
   // ARRIVAL-STEPS: an area's batches built in slices behind a scene change's black (main.js prepSteps): stage() starts the
   // build, slice(root, ms) runs it until `ms` have passed (a slice ends after the piece or cell that crosses it) and

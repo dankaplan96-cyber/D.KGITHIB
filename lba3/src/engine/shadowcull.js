@@ -239,7 +239,7 @@ class Area {
     for (const cell of this.cells.values()) if (cell.dirty) { yield* this.buildSteps(cell); yield 'cell'; }
   }
   restore() {
-    const on = (o) => { if (!o.userData.drawBatched) o.layers.enable(0); };   // (a draw batch's piece stays out of the main pass)
+    const on = (o) => { if (!o.userData.drawBatched && !o.userData.farBatched) o.layers.enable(0); };   // (a draw batch's piece stays out of the main pass; PERF-167 B: a shown far batch's too)
     for (const C of this.members) { if (!C.solo) C.o.castShadow = true; on(C.o); }
     for (const C of this.quiet) on(C.o);
     for (const C of this.solo) { C.o.castShadow = true; on(C.o); }
@@ -419,7 +419,7 @@ export class ShadowCull {
         if (shown !== C.shown) { C.shown = shown; if (shown) o.layers.enable(0); else o.layers.disable(0); }
       };
       for (const C of A.members) {
-        if (C.o.userData.drawBatched) { C.shown = true; continue; }   // (RENDER-INV: drawn by a draw batch: engine/drawbatch.js)
+        if (C.o.userData.drawBatched || C.o.userData.farBatched) { C.shown = true; continue; }   // (RENDER-INV: drawn by a draw batch: engine/drawbatch.js; PERF-167 B: or a far batch shown now)
         if (!again && O.d < C.next && (C.o.__mwF ?? -1) === C.mwF) continue;
         judge(C);
       }
@@ -427,13 +427,13 @@ export class ShadowCull {
       if (fast) {
         for (let i = 0; i < Q.length; i++) {
           const C = Q[i];
-          if (C.o.userData.drawBatched) { C.shown = true; continue; }
+          if (C.o.userData.drawBatched || C.o.userData.farBatched) { C.shown = true; continue; }
           if (!again && O.d < C.next && (C.o.__mwF ?? -1) === C.mwF) continue;
           judge(C);
         }
       } else {
         const step = minPx ? 2 : 1;   // (all at once when the detail is switched off: everything shows again)
-        for (let i = minPx ? A.tick & 1 : 0; i < Q.length; i += step) { const C = Q[i]; if (C.o.userData.drawBatched) { C.shown = true; continue; } judge(C); }
+        for (let i = minPx ? A.tick & 1 : 0; i < Q.length; i += step) { const C = Q[i]; if (C.o.userData.drawBatched || C.o.userData.farBatched) { C.shown = true; continue; } judge(C); }
       }
     }
   }

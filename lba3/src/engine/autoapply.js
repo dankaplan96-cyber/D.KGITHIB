@@ -15,6 +15,14 @@ import { START_FLOOR, Governor, Calibration, describe, knobsAt, profileOf, spell
 import { gpuQuality } from './perf.js';
 import { cellFor } from './shadowcull.js';
 import { warmPassPrograms } from './warmup.js';
+import * as THREE from 'three';
+
+// PERF-167 A (H1: no program compiled in view; the UHD 630's 1.34 s frame at an Auto step): the programs of the profile
+// Auto will apply next are made in idle play, a few objects a frame (PREP_MS at most, at most one new program a frame),
+// for that profile's lamps and shadows, without applying it (renderer.js precompileParts' opts), and a menu commits it
+// only once they are ready. A scene change commits it whenever it comes (its black hold makes what is left).
+const PREP_MS = 2, PREP_KINDS = 3;
+const MENUS = new Set(['pause', 'inventory', 'map']);
 
 const SOFT = /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i;
 // (P95: v5 entries carry their profile's id; a v4 cache — High · Medium · Low by index — is moved over once, by id, so a
@@ -127,14 +135,95 @@ export class AutoApply {
   // a governor decision: queued (nothing visible changes now); Settings' line names what waits
   changed() { if (this.G.screen === 'settings') this.G.syncSettingsUI?.(); }
   // the queued profile takes effect: true when the programs must be made (the caller holds the frame)
+  // (PERF-167 A: a menu commits only a profile whose programs are ready — prepared in idle play, or the same as now;
+  //  otherwise the profile waits for the next commit point, play going on as it was)
   commit(why) {
     if (!this.on() || !this.gov.pending().length) return false;
+    if (MENUS.has(why) && !this.ready(this.gov.p)) return false;
+    this.prep = null;
     const R = this.G.renderer, fx = !!R.fxaa?.enabled, bl = !!R.bloom?.enabled;
     this.gov.commit(why);
     this.applyAll();
     if ((R.fxaa?.enabled && !fx) || (R.bloom?.enabled && !bl)) warmPassPrograms(R.renderer, R.composer);
     this.G.saveSettings?.();
     return true;
+  }
+  // PERF-167 A: what a profile's programs depend on — the light pool's size and the sun's shadows (on, filter)
+  progKey(K) { const G = this.G, S = G.renderer.shadowStateFor(K); return `${G.lampCountFor(K)}|${S.on ? 1 : 0}|${S.type}`; }
+  // whether profile p can be applied without making programs in view: the same programs as now, or prepared here
+  ready(p) {
+    const K = knobsAt(p), key = this.progKey(K);
+    return !this.canPrepare() || key === this.progKey(this.gov.knobs()) || !!this.prepDone?.has(key + '|' + (this.G.room?.id || 'citadel'));
+  }
+  // the profile to prepare: the queued one (nothing ahead of the governor: a step is prepared once it is decided)
+  prepTarget() { const g = this.gov; return g.p !== g.applied ? g.p : null; }
+  // (where the driver compiles in parallel — KHR_parallel_shader_compile, which ANGLE gives on Direct3D 11 — the programs
+  //  are made off the frame; without it each would be compiled on the spot by the next frame's driver work, a stall in
+  //  view: then nothing is prepared in play and a menu commits as before, its compiles under the pause screen)
+  canPrepare() { const GL = this.G.renderer?.renderer; return !!GL?.compileAsync && (this.prepAny === true || !!GL.extensions?.has?.('KHR_parallel_shader_compile')); }
+  // one idle play frame's share of the preparation (main.js advance: play on show, no scene change, hold or menu).
+  // Its compile calls see the profile's lamps and shadows; nothing drawn ever does (each call puts them back). The
+  // programs are made for the scene on show; a scene change before they are ready starts over there.
+  prepare(ms = PREP_MS) {
+    const G = this.G, R = G.renderer, GL = R?.renderer;
+    if (!this.on() || !R?.precompileParts || !G.lightPool || !this.canPrepare()) { this.prep = null; return; }
+    this.prepDone ??= new Set();
+    const p = this.prepTarget();
+    if (p == null) return;
+    const K = knobsAt(p), key = this.progKey(K), scene = G.room?.id || 'citadel', id = key + '|' + scene;
+    if (key === this.progKey(this.gov.knobs())) return;
+    let P = this.prep;
+    if (!P || P.id !== id) {
+      P = this.prep = { p, key, scene, id, ready: this.prepDone.has(id), gen: null, progs: [], made: 0, frames: 0, t0: performance.now() };
+      if (P.ready) return;
+    }
+    if (P.ready) return;
+    P.frames++;
+    if (!P.gen && !P.done) {
+      const n = G.lampCountFor(K), S = R.shadowStateFor(K), pool = new Set(G.lightPool.lights), lamps = [];
+      for (let i = 0; i < n; i++) lamps.push(new THREE.PointLight('#ffffff', 0, 1, 2));
+      P.gen = R.precompileParts([], R.scene, R.camera, { most: 8,
+        lights: (L) => L.filter((l) => !pool.has(l)).concat(lamps),
+        state: () => { const sm = GL.shadowMap, e = sm.enabled, t = sm.type; sm.enabled = S.on; sm.type = S.type; return () => { sm.enabled = e; sm.type = t; }; } });
+    }
+    const list = GL.info.programs, took = (n0) => { for (let i = n0; i < list.length; i++) { P.progs.push(list[i]); P.made++; } };
+    if (P.gen) {
+      const t0 = performance.now();
+      let r;
+      do { const n0 = list.length; r = P.gen.next(); took(n0); }
+      while (!r.done && r.value !== 'program' && performance.now() - t0 < ms);
+      if (r.done) { P.gen = null; P.done = true; P.k = 0; P.n = 1; }
+      return;
+    }
+    // then the sun's depth programs (one per kind of caster: warmup.js), a few kinds a frame, for stand-ins of the scene's
+    // lights at the profile's lamp count and its shadow state — drawn apart from the scene (Game.warmShadowsFor)
+    if (P.k < P.n) {
+      const S = R.shadowStateFor(K);
+      if (!S.on || !G.warmShadowsFor) { P.k = P.n = 0; return; }
+      const sm = GL.shadowMap, e = sm.enabled, t = sm.type, n0 = list.length;
+      sm.enabled = true; sm.type = S.type;
+      P.lights ??= this.standIns(G.lampCountFor(K));
+      try { P.n = G.warmShadowsFor(P.lights, [P.k, P.k + PREP_KINDS]); } finally { sm.enabled = e; sm.type = t; }
+      P.k += PREP_KINDS; took(n0);
+      return;
+    }
+    // (made: ready once the driver has finished them — KHR_parallel_shader_compile; without it three finds them ready)
+    if (P.progs.every((x) => !x.isReady || x.isReady())) { P.ready = true; P.ms = Math.round(performance.now() - P.t0); this.prepDone.add(id); P.progs = []; for (const c of P.lights || []) { c.shadow?.dispose?.(); c.dispose?.(); } P.lights = null; }
+  }
+  // stand-ins of the scene's shown lights (the light pool's replaced by n lamps), for the depth programs' warm-up: what a
+  // program reads from the lights is their kinds and counts, and which cast shadows (a small map of their own)
+  standIns(n) {
+    const G = this.G, pool = new Set(G.lightPool.lights), out = [];
+    G.scene.traverseVisible((l) => {
+      if (!l.isLight || pool.has(l)) return;
+      const c = l.isDirectionalLight ? new THREE.DirectionalLight() : l.isHemisphereLight ? new THREE.HemisphereLight() : l.isAmbientLight ? new THREE.AmbientLight() : l.isSpotLight ? new THREE.SpotLight() : l.isPointLight ? new THREE.PointLight() : l.isRectAreaLight ? new THREE.RectAreaLight() : l.isLightProbe ? new THREE.LightProbe() : null;
+      if (!c) return;
+      c.castShadow = !!l.castShadow; if (l.isSpotLight) c.map = l.map;
+      if (c.castShadow && c.shadow) c.shadow.mapSize.set(16, 16);
+      out.push(c);
+    });
+    for (let i = 0; i < n; i++) out.push(new THREE.PointLight('#ffffff', 0, 1, 2));
+    return out;   // (their small shadow maps are freed when the preparation is done: prepare)
   }
   // the post-processing passes' programs for bloom and FXAA on and off, made once (startup, under the loading screen)
   prewarm() {

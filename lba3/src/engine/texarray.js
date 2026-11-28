@@ -14,6 +14,7 @@
 // its data are copied into a new array and the twins are pointed at it.
 import * as THREE from 'three';
 import { dlHook } from './depthlook.js';
+import { warmMaterial } from './warmup.js';
 
 export const TEXARRAY = { on: !(typeof location !== 'undefined' && /[?&]notexarray/.test(location.search)), init: null };
 export const WHITE = 0;  // (layer 0 of every array: white, for plain-colour pieces: colour × 1)
@@ -131,6 +132,7 @@ export function arrayTwinOf(m, key = '256x256|4') {
     };
     t.customProgramCacheKey = () => 'merged-arr';
     TWINS.set(k, t);
+    warmMaterial(t);   // (PERF-167 A: prepared with the scene even before a batch draws with it: warmup.js syncWarm)
   }
   return t;
 }

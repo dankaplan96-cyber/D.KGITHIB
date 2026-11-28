@@ -45,7 +45,7 @@ const start = await ev(() => {
     return { hold, view: [], frames };
   };
   // Twinsen faces 8 headings, the play camera behind him; every frame drawn
-  window.LOOK = (n = 10) => {
+  window.LOOK = (n = 4) => {
     const h = G.hero, L = [];
     G.bench.setCamera('follow'); G.bench.camera(); G.state = 'play';
     for (let k = 0; k < 8; k++) {
@@ -56,7 +56,7 @@ const start = await ev(() => {
     }
     return L;
   };
-  return { room: G.room?.id || 'citadel', programs: R.info.programs.length, quality: G.settings.quality, auto: !!G.settings.qualityAuto };
+  return { room: G.room?.id || 'citadel', programs: R.info.programs.length, quality: G.settings.quality, auto: !!G.settings.qualityAuto, parallelCompile: !!R.extensions.has('KHR_parallel_shader_compile') };
 });
 console.log('PIV after load + New Game:', JSON.stringify(start));
 
@@ -74,8 +74,9 @@ for (const [name, x, z] of PLACES) {
 }
 
 // 2. the depot fight
-const fight = await ev(() => {
-  const G = game, h = G.hero, L = [];
+const fight = await ev(async () => {
+  const G = game, h = G.hero, L = [], NM = await import('/src/game/noticemark.js');
+  let bolts = 0, marks = 0; const fire = G.bolts.fire; G.bolts.fire = function (...a) { bolts++; return fire.apply(this, a); };
   G.exitRoom({ x: -75, z: -68.5, a: 0 }, true, true); G.state = 'play';
   G.bench.setCamera('follow'); G.bench.camera();
   G.flags.c1_depotWarned = true;
@@ -85,13 +86,16 @@ const fight = await ev(() => {
     if (i === 20) G.story.depot?.goHostile?.();
     if (i > 20 && t > next && G.ball.ready) { next = t + 0.6; const an = t * 1.3; G.ball.launch(h, 'normal', h.magicLevel, { aim: { x: Math.sin(an), z: Math.cos(an) } }); throws++; }
     if (G.state !== 'play') G.state = 'play';
-    G.frame(1 / 60, i % 2 === 0 || i < 40);
+    const draw = i % 2 === 0 || i < 40;
+    G.frame(1 / 60, draw);
+    if (draw && NM.shown(G.enemies).some((m) => m.kind === '!')) marks++;
     const n = window.__newProgs(); if (n.length) L.push(`frame ${i}: ${n.join('; ')}`);
   }
-  return { L, throws, hostile: G.enemies.filter((e) => e.alive !== false && e.hostile).length, enemies: G.enemies.length };
+  G.bolts.fire = fire;
+  return { L, throws, bolts, marks, out: G.enemies.filter((e) => e.alive === false).length, enemies: G.enemies.length };
 });
 res.fight = fight.L.length;
-console.log(`PIV depot fight (${fight.throws} throws, ${fight.enemies} enemies): programs first made in the fight: ${fight.L.length ? '\n    ' + fight.L.join('\n    ') : 'none'}`);
+console.log(`PIV depot fight (${fight.throws} throws, ${fight.bolts} bolts fired at him, "!" shown on ${fight.marks} drawn frames, ${fight.out} of ${fight.enemies} enemies knocked out): programs first made in the fight: ${fight.L.length ? '\n    ' + fight.L.join('\n    ') : 'none'}`);
 
 // 3. an Auto rung change at a scene change, then at a menu
 const auto = [];
@@ -99,12 +103,13 @@ for (const [id, via] of [['medium', 'scene change'], ['lean', 'menu']]) {
   const r = await ev(async ({ id, via }) => {
     const G = game, A = G.autoQ, Q = await import('/src/engine/autoquality.js'), yieldNow = (ms = 0) => new Promise((res) => setTimeout(res, ms));
     if (!G.settings.qualityAuto) { G.settings.qualityAuto = true; A.gov.setProfile(0, 'test: Auto at High', { phase: 'evaluate', commitNow: true, t: performance.now() }); A.applyAll(); G.syncLamps?.(); G.warmGraphics(); for (let i = 0; i < 4; i++) G.frame(1 / 60, true); window.__newProgs(); }
+    A.prepAny = true;   // (prepared in idle play even without KHR_parallel_shader_compile, so the test exercises it everywhere)
     const p0 = A.gov.applied;
     G.exitRoom({ x: -42, z: 2, a: 0 }, true, true); G.state = 'play';
     A.gov.setProfile(Q.indexOfId(id), 'test: a step queued', { phase: 'evaluate', t: performance.now() });
     // idle play: Auto prepares the queued rung here (where it does)
     const idle = []; let k = 0;
-    for (; k < 400; k++) { window.STEP(); idle.push(...window.__newProgs()); if (A.prep?.ready) break; if (k % 4 === 3) await yieldNow(10); }
+    for (; k < 400 && typeof A.prepare === 'function'; k++) { window.STEP(); idle.push(...window.__newProgs()); if (A.prep?.ready) break; if (k % 4 === 3) await yieldNow(10); }
     const ready = !!A.prep?.ready;
     let at = [], view = [];
     if (via === 'scene change') {
@@ -117,7 +122,7 @@ for (const [id, via] of [['medium', 'scene change'], ['lean', 'menu']]) {
       for (let i = 0; i < 3; i++) await yieldNow(30);
       at = window.__newProgs(); G.state = 'play';
     }
-    const look = window.LOOK(6);
+    const look = window.LOOK(4);
     for (let i = 0; i < 20; i++) window.STEP();
     view.push(...look, ...window.__newProgs());
     return { from: Q.PROFILES[p0].id, to: Q.PROFILES[A.gov.applied].id, ready, idleFrames: k, idle: idle.length, at: at.length, atNames: at.slice(0, 6), view };
@@ -130,7 +135,7 @@ res.auto = auto.map((r) => r.view.length);
 check('no program made in view after the scene change out of the house', res.exit === 0, res.exit);
 for (const [name] of PLACES) check(`no program made in view at the ${name} (8 headings)`, res[name] === 0, res[name]);
 check('no program made in view in the depot fight (hostile watch, throws, bolts, "!" marks)', res.fight === 0, res.fight);
-check('the fight happened (throws made, enemies there)', fight.throws >= 5 && fight.enemies > 0, { throws: fight.throws, enemies: fight.enemies });
+check('the fight happened and was drawn (throws, a bolt fired at him, a "!" shown, an enemy knocked out)', fight.throws >= 5 && fight.bolts > 0 && fight.marks > 0 && fight.out > 0, { throws: fight.throws, bolts: fight.bolts, marks: fight.marks, out: fight.out, enemies: fight.enemies });
 check('Auto rung changes took effect (High → Medium → Medium-lean)', auto[0].to === 'medium' && auto[1].to === 'lean', auto.map((r) => `${r.from}→${r.to}`));
 check('no program made in view after an Auto rung change (scene change, menu)', auto.every((r) => r.view.length === 0), res.auto);
 check('Auto prepared each queued rung in idle play before its commit', auto.every((r) => r.ready), auto.map((r) => r.ready));

@@ -422,6 +422,9 @@ export class Renderer {
     return true;
   }
   shadowsOn() { return !this.retro && (this.knobs ? !!this.knobs.shadows : this.quality !== 'low'); }
+  // PERF-167 A: the shadow state a knob set gives (applyDerived's rules): what the programs depend on, for preparing
+  // another profile's programs before it is applied (autoapply.js prepare)
+  shadowStateFor(K) { const on = !this.retro && !!K.shadows; return { on, type: this.battery && this.batteryCuts && on ? THREE.BasicShadowMap : K.filter === 'soft' ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap }; }
   // what the battery profile changes now (for the benchmark's report and Settings' note)
   batteryProfile() { return this.battery && this.batteryCuts && this.shadowsOn() ? { shadowFilter: HW_SHADOWS ? '4 hardware reads' : '5 reads', msaa: 0, minScale: this.minDyn() } : null; }
 
@@ -728,6 +731,7 @@ export class Renderer {
   precompile(scene = this.scene, camera = this.camera) {
     const R = this.renderer, prev = R.getRenderTarget();
     this.applyResize();
+    if (scene === this.scene) this.warmSync?.();   // (PERF-167 A: the stand-ins of materials drawn only later: warmup.js syncWarm)
     R.setRenderTarget(this.composer.renderTarget1);
     // (WEATHER-1: what is hidden until the weather shows it — the rain lines, the motes: warmExtra — is compiled with
     //  the rest, not on the first rainy frame. three walks only what is visible; its programs are made in the call)
@@ -747,15 +751,21 @@ export class Renderer {
   // take long to make (the user's Intel UHD 620: one warm-up step of 1 013 ms; the GTX 1050: up to 110 ms), so a step —
   // which ends after the call that crosses its time — holds at most one new program's compile wherever that is slow.
   // (`split` is kept for the callers; every object is walked once, as in precompile())
-  *precompileParts(split = [], scene = this.scene, camera = this.camera) {
+  // PERF-167 A (Auto's next rung prepared in idle play, autoapply.js prepare): `opts` — lights(list): the light list the
+  // programs are made for instead of the scene's (the light pool at another size); state(): sets the renderer's
+  // program-deciding state (the shadow map's filter / on) around each compile call and returns its undo, so nothing
+  // drawn between the calls sees it; most: the largest run (a few objects: each step makes at most a few programs)
+  *precompileParts(split = [], scene = this.scene, camera = this.camera, opts = null) {
     const R = this.renderer, mats = new Set(), Pr = R.properties;
     this.applyResize();
-    const lights = []; scene.traverseVisible((o) => { if (o.isLight) lights.push(o); });
+    if (scene === this.scene) this.warmSync?.();
+    let lights = []; scene.traverseVisible((o) => { if (o.isLight) lights.push(o); });
+    if (opts?.lights) lights = opts.lights(lights);
     const target = Object.create(scene); target.traverseVisible = (cb) => { for (const l of lights) cb(l); };
     const list = [];
     scene.traverse((o) => { if ((o.isMesh || o.isPoints || o.isLine || o.isSprite) && o.material) list.push(o); });
     yield 'parts';
-    const most = this.partObjects || 400, fresh = (o) => { const m = o.material; if (Array.isArray(m)) { for (const x of m) if (!Pr.get(x).programs) return true; return false; } return !Pr.get(m).programs; };
+    const most = opts?.most || this.partObjects || 400, fresh = (o) => { const m = o.material; if (Array.isArray(m)) { for (const x of m) if (!Pr.get(x).programs) return true; return false; } return !Pr.get(m).programs; };
     const ex = scene === this.scene ? this.warmExtra?.() : null, vis = this._warmVis ??= [];
     let i = 0, run = most;
     while (i < list.length) {
@@ -764,9 +774,10 @@ export class Renderer {
       const prev = R.getRenderTarget(), p0 = R.info.programs?.length ?? 0;
       R.setRenderTarget(this.composer.renderTarget1);
       if (ex) for (let k = 0; k < ex.length; k++) { vis[k] = ex[k].visible; ex[k].visible = true; }
+      const undo = opts?.state?.();
       try { for (const m of R.compile({ traverse: (cb) => { for (const o of part) cb(o); }, traverseVisible() {} }, camera, target)) mats.add(m); }
       catch (e) { console.warn('precompile part', e); }
-      finally { R.setRenderTarget(prev); if (ex) for (let k = 0; k < ex.length; k++) ex[k].visible = vis[k]; }
+      finally { undo?.(); R.setRenderTarget(prev); if (ex) for (let k = 0; k < ex.length; k++) ex[k].visible = vis[k]; }
       const made = (R.info.programs?.length ?? 0) - p0;
       run = made > 0 ? 1 : Math.min(most, run * 4);
       yield made > 0 ? 'program' : 'compile';

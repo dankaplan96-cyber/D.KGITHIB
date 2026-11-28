@@ -21,10 +21,10 @@ import { RefreshMeter, limitRefreshes, EvenPace, paceBudgetMs } from './engine/p
 import { FarCull, BlobBatch, BoxCull, MW, FOGCULL, setFogCull, CASTER_ONLY } from './engine/drawcull.js';
 import { BLOBS, PLANT_VIEW, armClearWarm, armClearWarmed } from './engine/rig.js';
 import { LightPool, poolSize, BATTERY_LAMPS } from './engine/lightpool.js';
-import { ShadowCull, cellFor } from './engine/shadowcull.js';
+import { ShadowCull, cellFor, MIN_PX } from './engine/shadowcull.js';
 import { DrawBatch, warmLayers, runFor } from './engine/drawbatch.js';
 import { TEXARRAY } from './engine/texarray.js';
-import { warmShadowPrograms, warmPassPrograms } from './engine/warmup.js';
+import { warmShadowPrograms, warmPassPrograms, syncWarm } from './engine/warmup.js';
 import { Input, applyBindings, setKeyScheme, keyFor, keyLabel, REBINDABLE } from './engine/input.js';
 import { CameraRig } from './engine/camera.js';
 import { lerp, angleDiff, dampAngle } from './engine/math.js';
@@ -415,6 +415,7 @@ class Game {
     this.renderer.setup(this.scene, this.camera);
     // (WEATHER-1: the rain lines and the motes compiled with the scene, not on the first rain; with the weather off, as before)
     { const ex = [this.env.rain, this.env.motes]; this.renderer.warmExtra = () => (weatherEnabled(this.settings) ? ex : null); }
+    this.renderer.warmSync = () => syncWarm(this.scene);   // (PERF-167 A: materials drawn only later, prepared with the scene: warmup.js)
     this.perf = new Perf(this.renderer.renderer); this.perf.game = this;
     // (PERF-BATTERY: the static casters drawn into a cached shadow map only when needed: engine/shadowcache.js)
     this.shadowCache = new ShadowCache(this.renderer.renderer, this.env.sun, () => this.shadowCull.area, () => LOD_BATCHES.map((b) => b.mesh));
@@ -596,13 +597,14 @@ class Game {
     };
     // (RENDER-INV: an area's static pieces drawn in one call per material and 48 m cell: engine/drawbatch.js)
     this.drawBatch = new DrawBatch();
+    this.drawBatch.farOk = () => !MIN_PX[this.shadowCull.quality];   // (PERF-167 B: no far batches while the distance detail culls small pieces)
     TEXARRAY.init = (t) => this.renderer.renderer.initTexture(t);   // (PERF-CPU: the world's texture array, sent to the GPU when made)
     TEXARRAY.renderer = this.renderer.renderer;   // (FIX-PASS 3: a large array's upload in steps, layers at a time: texarray.js)
     // (PERF-BATTERY-2: then the draw batches, terrain tiles and instanced tiles wholly outside the view by their boxes)
     this.boxCull = new BoxCull();
     this.renderer.mid = () => {
       const root = this.room?.group || this.world.root;
-      if (this.shadowCull.areas.has(root)) this.drawBatch.update(root);
+      if (this.shadowCull.areas.has(root)) this.drawBatch.update(root, this.renderer.camera);   // (PERF-167 B: the camera picks the far batches)
       this.boxCull.hide(root, this.renderer.camera, this.drawBatch.enabled ? this.drawBatch.meshes(root) : undefined, this.renderer.renderer.shadowMap.enabled, FOGCULL.far);
       // (ZPERF-1: and what stands in the scene itself outside the area, wholly beyond the fog's end: Citadel's scene-level
       //  pieces seen from Zeelich, 2 400 m away)
@@ -1194,7 +1196,7 @@ class Game {
   uploadBatches(root) {
     if (!root || this.testFreeze || !this.drawBatch?.enabled) return 0;
     const fresh = new Set();
-    for (const m of this.drawBatch.meshes(root)) if (m.parent === root && m.geometry && !m.geometry._listeners?.dispose?.length) fresh.add(m);
+    for (const m of this.drawBatch.allMeshes(root)) if (m.parent === root && m.geometry && !m.geometry._listeners?.dispose?.length) fresh.add(m);   // (PERF-167 B: the far batches hidden now too)
     // (ARRIVAL-STEPS: and the shadow batches rebuilt since — pieces the hold's frames moved left them — not on the first frame)
     if (this.stagedBatches !== false) for (const m of this.shadowCull.areas.get(root)?.proxies || []) if (m.parent === root && m.geometry && !m.geometry._listeners?.dispose?.length) fresh.add(m);
     if (!fresh.size) return 0;
@@ -1294,6 +1296,16 @@ class Game {
     for (const A of this.shadowCull?.areas.values() ?? []) { for (const M of A.members) may.add(M.o); for (const M of A.solo) may.add(M.o); }
     return warmShadowPrograms(R, C.renderTarget2, this.scene, this.camera, this.env.sun.target.position, (o) => may.has(o), range);
   }
+  // PERF-167 A: the same for stand-in lights (another profile's light pool and shadows: autoapply.js prepare), drawn apart
+  // from the scene's lights and the sun's shadow map and its cache; `range` as above
+  warmShadowsFor(lights, range) {
+    const R = this.renderer.renderer, C = this.renderer.composer;
+    if (!C) return 0;
+    const may = new Set();
+    for (const A of this.shadowCull?.areas.values() ?? []) { for (const M of A.members) may.add(M.o); for (const M of A.solo) may.add(M.o); }
+    const SC = this.shadowCache; if (SC) SC.pass = true;
+    try { return warmShadowPrograms(R, C.renderTarget2, this.scene, this.camera, null, (o) => may.has(o), range, lights); } finally { if (SC) SC.pass = false; }
+  }
   // PERF-OWP (the UHD 630, ANGLE on D3D11): the container's glint (containers.js ContainerCues) and the speaker's bubble
   // are sprites hidden until they are needed. Their programs are linked in the warm-up, but the driver finishes a
   // program on its first real draw: the first glint shown after an arrival in Zeelich took one 47–49 ms draw, a 67 ms
@@ -1344,9 +1356,11 @@ class Game {
   //  2 / 4 / 8 otherwise)
   lampCount() {
     const bat = this.renderer.battery && this.renderer.batteryCuts && !this.renderer.retro;   // (LOOK-FIRST: no battery cut)
-    if (this.autoQ?.on()) { const n = this.autoQ.gov.knobs().lamps; return bat && this.autoQ.gov.knobs().shadows ? Math.min(n, BATTERY_LAMPS) : n; }
+    if (this.autoQ?.on()) return this.lampCountFor(this.autoQ.gov.knobs());
     return poolSize(this.settings.quality, bat);
   }
+  // (PERF-167 A: the same for any profile's knobs — Auto's next rung prepared before it is applied: autoapply.js prepare)
+  lampCountFor(K) { const bat = this.renderer.battery && this.renderer.batteryCuts && !this.renderer.retro, n = K.lamps; return bat && K.shadows ? Math.min(n, BATTERY_LAMPS) : n; }
   lampFade() { return this.renderer.battery && this.renderer.batteryCuts && !this.renderer.retro && (this.autoQ?.on() ? !!this.autoQ.gov.knobs().shadows : this.settings.quality !== 'low'); }
   // what the current preset does, for the benchmark's report
   graphicsConfig() {
@@ -3355,6 +3369,8 @@ class Game {
     if (this.state === 'play' && !this.trans && (!this.benching || this.benchAuto) && !this.background) this.renderer.adapt(real * 1000);
     // AUTO-QUALITY: the governor (play) and the first start's calibration (title), with the frame's own CPU work
     this.autoQ?.frame(real, this._workMs);
+    // (PERF-167 A: the programs of the profile Auto applies next, a little each idle play frame: autoapply.js prepare)
+    if (this.autoQ && this.state === 'play' && !this.trans && !this.gfxHold && !this.preparing && !this.background && !this.benching && !this.cutscene) this.autoQ.prepare(this.spareMs(2));
   }
 
   // PERF-HIGH: the CPU time a background job (the map built after an arrival) may take in this frame: what the last

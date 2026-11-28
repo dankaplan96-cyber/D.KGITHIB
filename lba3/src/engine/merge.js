@@ -3,6 +3,7 @@
 // pieces becomes ~25 draw calls; materials are kept, so fading or tinting a material still works.
 // Only for groups whose pieces never move or change on their own.
 import * as THREE from 'three';
+import { warmMaterial } from './warmup.js';
 import { dlHook } from './depthlook.js';
 
 //
@@ -62,6 +63,7 @@ export function twinOf(m, rm = false) {
     t.name = (map ? 'merged-vct' : 'merged-vc') + (rm ? 'rm' : ''); t.userData.twin = true;
     if (rm) perVertexRM(t);
     TWINS.set(k, t);
+    warmMaterial(t);   // (PERF-167 A: prepared with the scene even before a batch draws with it: warmup.js syncWarm)
   }
   return t;
 }
