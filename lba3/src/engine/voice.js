@@ -649,7 +649,8 @@ const DUB_BYTES = new Map(); // name -> Promise<ArrayBuffer | null> (kept once f
 const DUBS_KEPT = 24;
 const DUB_WAIT = 2.5;        // (a line whose file is still coming waits this long; then it is voiced as Expressive)
 const DUB_LEVEL = 0.16;      // the files' gain into the voice bus (each file brought to the manifest's LUFS first; 0.16: a scene about as loud as the Expressive voice through the bus, DUB-170 §5)
-export const dubKey = (id, words) => id + '|' + String(words).replace(/\s+/g, ' ').trim();
+// (case ignored, 28.11: "project" → "Project" sounds the same, so a case-only text change keeps its file)
+export const dubKey = (id, words) => id + '|' + String(words).replace(/\s+/g, ' ').trim().toLowerCase();
 // (tests and tools: where the dubbed files are; null: none, every line Expressive)
 export function dubFiles(url) { DUB_URL = url; DUB = null; DUB_P = null; DUB_DONE = false; DUB_IDX.clear(); DUBS.clear(); DUB_BYTES.clear(); DUB_AHEAD.clear(); }
 export function forgetDubs() { DUBS.clear(); DUB_BYTES.clear(); DUB_AHEAD.clear(); }
