@@ -11,6 +11,9 @@
 //   F3  every talking mouth sits on the face at rest: its nearest point within SEAT_MAX of the skin (Vesk's stood 9 mm off
 //       his chin, P151's photo)
 //   F4  every character with a trunk talks under it (P175 d: the sailor Grobo's mouth was above his trunk)
+//   F5  CHARS-175 (the user's zoom on Nara, 28.11: "still sinking"): every Franco (`esmer`) with the new face (face175, the
+//       franco row of ?chars175=) shows ALL of its eyes and mouth in every pose: 0 % in the skin, not ~1 % / 13 %
+//       (CHARS175=new runs the whole cast with the switch on; without it the shipped Esmers are listed as KNOWN for F5)
 // Pictures: captures/fixes28/faces-*.png (Vesk from the side and three-quarter, as the user saw him; SHOTS=0 none).
 // Env: SERVE=1; ONLY=a,b (looks). Automated runtime only (SwiftShader, headless Chromium).
 import { chromium } from '/opt/node-tools/node_modules/playwright/index.mjs';
@@ -23,9 +26,9 @@ const SINK_MORE = 0.25, LIFT_MORE = 0.002, SEAT_MAX = 0.004;
 // left open, by name (each a model's own shape, for the character artist — FIXES-28-11.md P151): listed as KNOWN, not counted
 const OPEN = {
   twinsen: 'the user\'s approved face (SEAT_KEEP): his mouth is not moved',
-  zmole1: 'a mole\'s mouth spread (e, wide) reaches past its snout: its corners hang in the air', zmole1_b: 'as zmole1', zmole2: 'as zmole1', zmole2_b: 'as zmole1',
+  zmole1: 'a mole\'s mouth spread (e, wide) reaches past its snout: its corners hang in the air', zmole1_b: 'as zmole1', zmole2: 'as zmole1', zmole2_b: 'as zmole1', zmole1_h: 'as zmole1 (CHARS-175: the hooded Wannie, ?chars175=wannie)', zmole2_h: 'as zmole1 (CHARS-175 hooded)',
   zbee1: 'a bee\'s mouth spread past its face', zbee1_b: 'as zbee1', zbee2: 'as zbee1', zbee2_b: 'as zbee1',
-  doran: 'a Grobo\'s mouth under its trunk: the trunk covers the face there (no face read under it to seat it on)', guard: 'as doran', vguardG: 'as doran', pim: 'as doran', bram: 'as doran', councilC: 'as doran', yorna: 'as doran', hesk: 'as doran',
+  doran: 'a Grobo\'s mouth under its trunk: the trunk covers the face there (no face read under it to seat it on)', guard: 'as doran', vguardG: 'as doran', pim: 'as doran', bram: 'as doran', councilC: 'as doran', yorna: 'as doran', hesk: 'as doran', desertTrader: 'as doran (CHARS-175: seen with ?chars175=grobo; the shipped model not measured there)', blTrader: 'as desertTrader',
   bersimon: 'a wizard\'s mouth in his beard: spread, its corners go into the beard', magus: 'as bersimon', keraooc: 'as bersimon (his long beard over the mouth when he nods)',
   nara_c: 'an Esmer\'s mouth on a collar\'s skin (head 0.57 / torso 0.43): spread and frowning, half of it in the skin', oku: 'as nara_c', oku_b: 'as nara_c', clerk_b: 'as nara_c', keeper_b: 'as nara_c',
   farmerC: 'the mouth under the trunk sits at the chin\'s lower edge (P175 d): pleased or talking, part of it reaches past the chin', farmerC_b: 'as farmerC',
@@ -41,7 +44,8 @@ if (process.env.SERVE) await serveLocal(context);
 const page = await context.newPage();
 watch(page);
 const ev = (f, a) => page.evaluate(f, a);
-await page.goto(URL0 + 'lookdev.html?c=vesk&views=1.57&focus=head&fd=0.8&fy=0.17&cpitch=0.05&labels=0&t=0.5&props=0&grid=0');
+const C175 = process.env.CHARS175 ? '&chars175=' + encodeURIComponent(process.env.CHARS175) : '';
+await page.goto(URL0 + 'lookdev.html?c=vesk&views=1.57&focus=head&fd=0.8&fy=0.17&cpitch=0.05&labels=0&t=0.5&props=0&grid=0' + C175);
 await page.waitForFunction(() => window.lookdev, null, { timeout: 180000 });
 await page.addScriptTag({ path: fileURLToPath(new URL('./lib/faceattach.js', import.meta.url)) });
 if (SHOTS) { await ev(() => lookdev.render()); await page.screenshot({ path: OUT + 'faces-vesk-side.png' }); }
@@ -63,7 +67,7 @@ const res = await ev(async (only) => {
     // (P175 d: a trunk's root and the mouth, at rest: the mouth must be under it)
     let trunk = null;
     if (rig.j.trunk?.length && rig.mouth) { rig.setFace('neutral'); for (let i = 0; i < 30; i++) rig.update(1 / 60, 0); rig.root.updateMatrixWorld(true); const a = new THREE.Vector3(), b = new THREE.Vector3(); rig.j.trunk[0].getWorldPosition(a); rig.mouth.getWorldPosition(b); trunk = { root: +a.y.toFixed(3), mouth: +b.y.toFixed(3) }; }
-    out[n] = { worst: w, kind: rig.mouth ? 'poly' : 'sculpt', trunk };
+    out[n] = { worst: w, kind: rig.mouth ? 'poly' : 'sculpt', trunk, race: CH.LOOKS[n]?.race, face175: !!CH.LOOKS[n]?.face175, abs: Object.fromEntries(Object.entries(r.worst).map(([p, x]) => [p, { hidden: x.hidden, at: x.hiddenAt, sunk: x.sunk }])) };
   }
   return out;
 }, process.env.ONLY ? process.env.ONLY.split(',') : null);
@@ -84,6 +88,11 @@ if (process.env.TABLE) for (const [n, r] of rows) console.log(n.padEnd(16), Obje
 check(`F1 no face part sinks into the head as it moves (≤ ${SINK_MORE * 100} % more of it in the skin than at rest), every look, every pose`, !fails1.length, fails1.slice(0, 50));
 check(`F2 no face part lifts off the face as it moves (≤ ${LIFT_MORE * 1000} mm further than at rest), every look, every pose`, !fails2.length, fails2.slice(0, 50));
 check(`F3 every talking mouth sits on the face at rest (≤ ${SEAT_MAX * 1000} mm off it)`, !fails3.length, fails3.slice(0, 50));
+// F5 (CHARS-175): the Francos' new face, nothing of the eyes or the mouth in the skin in any pose
+const es = rows.filter(([, r]) => r.race === 'esmer'), es5 = es.filter(([, r]) => r.face175), fails5 = [];
+for (const [n, r] of es) for (const [p, x] of Object.entries(r.abs || {})) if (x.hidden > 0) (r.face175 ? fails5 : known).push(`${n} ${p}: ${Math.round(x.hidden * 100)} % in the skin (${(x.sunk * 1000).toFixed(1)} mm) at ${x.at}` + (r.face175 ? '' : ' — KNOWN (F5): the shipped Esmer face; ?chars175=franco is the fix'));
+for (const k of known.filter((t) => t.includes('KNOWN (F5)'))) console.log('KNOWN', k);
+check(`F5 every Franco with the new face (face175) shows all of its eyes and mouth in every pose (0 % in the skin): ${es5.length} looks`, !process.env.CHARS175 || (es5.length > 0 && !fails5.length), fails5.slice(0, 50));
 if (SHOTS) {
   await page.goto(URL0 + 'lookdev.html?c=vesk&views=0.9&focus=head&fd=0.8&fy=0.17&cpitch=0.05&labels=0&t=0.5&props=0&grid=0');
   await page.waitForFunction(() => window.lookdev, null, { timeout: 180000 });

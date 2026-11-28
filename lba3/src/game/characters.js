@@ -552,11 +552,11 @@ export const C175_ROWS = {
   // stay taller than Twinsen (their scale trimmed as the bigger head lifts them)
   bunny: () => Object.fromEntries(B175.map((n) => {
     const L = LOOKS[n], wiz = n === 'bersimon' || n === 'magus';
-    return [n, { headS: r3((L.headS || 1) * 1.7), earK: 0.72, bulk: L.slim ? 1.5 : 1.42, limbS: 1.55, neckS: 1.6, shoulders: 1.2, legLen: 0.9, height: wiz ? 1.18 : n === 'lharElder' ? 0.9 : Math.max(L.height || 1, 0.96) }];
+    return [n, { headS: r3((L.headS || 1) * 1.7), headN: [14, 10], ...(n === 'pippa' ? { cp: { cheekS: 1.1 } } : {}), earK: 0.72, bulk: L.slim ? 1.5 : 1.42, limbS: 1.55, neckS: 1.6, shoulders: 1.2, legLen: 0.9, height: wiz ? 1.18 : n === 'lharElder' ? 0.9 : Math.max(L.height || 1, 0.96) }];
   })),
   // 4: Grobos taller on longer legs (the body no longer sits on the ground), bigger, friendlier eyes, the mouth wider each
   // side of the trunk (read under it from the front)
-  grobo: () => Object.fromEntries(G175.map((n) => [n, { legLen: 0.92, height: r3((LOOKS[n].height || 1) * 1.05), eyeS: 1.3, cp: { mouthW: 1.3, mouthH: 1.25 } }])),
+  grobo: () => Object.fromEntries(G175.map((n) => [n, { legLen: 1.0, height: r3((LOOKS[n].height || 1) * 1.07), eyeS: 1.5, browK: 0.75, cp: { mouthW: 1.3, mouthH: 1.25 } }])),
   // 5: Joe the Elf a little smaller (his height only: the same model)
   joe: () => ({ joe: { height: 0.66 } }),
   // 7: Wannies taller, orange-brown fur; the hooded ones (below: *_h) for Zeelich's sunny surface
@@ -576,7 +576,7 @@ export const C175_ROWS = {
   // 10: Ker'aooc the healing wizard a Sphero (the user 28.11): his blue robe, his tall blue hat with the white pompom, a long
   // white beard; his brown face and dark eyes
   keraooc: () => ({ keraooc: { race: 'sphero', kid: false, outfit: undefined, stout: undefined, noEars: undefined, beardLong: undefined, pads: undefined, bells: undefined, hatStraight: undefined,
-    tunic: '#236787', tunicTrim: '#1f5777', skin: '#b08462', eyes: '#6a9ab0', brows: '#ebdfd7', hair: '#236787', shoes: '#1f5777', hat: '#236787', pompom: '#f0eef8', beard: '#ebdfd7', robe175: true, armLen: 0.92, height: 1.0 } }),
+    tunic: '#236787', tunicTrim: '#1f5777', skin: '#cfa47e', eyes: '#6a9ab0', brows: '#ebdfd7', hair: '#236787', shoes: '#1f5777', hat: '#236787', pompom: '#f0eef8', beard: '#ebdfd7', robe175: true, armLen: 0.92, height: 1.0 } }),
 };
 // 6: Arthur, three options (the user picks one; ?chars175=arthur=b): each a look of its own for the sheet, and Arthur's when picked
 export const ARTHUR175 = {

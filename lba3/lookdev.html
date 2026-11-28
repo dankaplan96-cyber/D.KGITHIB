@@ -16,6 +16,7 @@
 //   &light=neutral|outdoor|indoor   &mat=color|grey|sil   &props=0 hides door/step/chair  &grid=0
 //   &dist, &cy, &ly, &fov, &gap, &labels=0, &bg=#hex
 //   &focus=head|armL.hand  &fd= distance  &fy= lift the focus (m)  &cyaw= &cpitch=  &mouth=0..1 &round=
+//   &face=concerned  hold an expression (rig.js FACES); &chars175=new the character pass (characters.js C175_ROWS)
 //   &baked=1          load baked geometry (assets/characters) via preloadCharacters first
 //   &ov={json}        design overrides applied to every character (proportion variants)
 import * as THREE from 'three';
@@ -75,6 +76,7 @@ const rigs = slots.map(([n, v], i) => {
   rig.root.position.x = (i - (slots.length - 1) / 2) * gap;
   rig.fixedYaw = v;
   rig.t = 0; rig.blinkT = 99; rig.fidgetT = 99; // deterministic freeze frames
+  if (q.get('face')) rig.setFace(q.get('face'), 1, Infinity);   // (CHARS-175: &face=concerned holds an expression, rig.js FACES)
   if (matMode !== 'color') rig.root.traverse((m) => { if (m.isMesh) m.material = matMode === 'grey' ? grey : black; });
   scene.add(rig.root);
   return rig;

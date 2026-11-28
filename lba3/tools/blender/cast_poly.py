@@ -1459,7 +1459,7 @@ def build(name):
         # front of the neck), the eyes high on the sides, two long ears standing up in a V
         hp = b.P('head', skin, head_w, 70)
         c = (0, Hc[1] - 0.04, Hc[2] - 0.01)
-        sphere(hp, c, hw * 0.78, 10, 7, (1.0, 1.0, 1.05))
+        sphere(hp, c, hw * 0.78, *(L.get('headN') or (10, 7)), (1.0, 1.0, 1.05))   # (CHARS-175 headN: a bigger head drawn rounder, its facets as deep as before)
         sn = (0, c[1] - hh * 0.22, c[2] + hd_ * 1.25)
         tube(hp, (0, c[1] - hh * 0.05, c[2] + hd_ * 0.35), sn, hw * 0.62, hw * 0.3, 9, squash=0.85)
         sphere(b.P('nose', L.get('noseC') or '#3a2a2a', head_w, 180), (0, sn[1] + 0.006, sn[2] + 0.004), hw * 0.16, 6, 4)
@@ -1622,7 +1622,7 @@ def build(name):
             if os.environ.get('GBROW_OLD'):
                 brow_strips(b.P('brows', cp.get('browCol') or shade(skin, 0.6), head_w, 30), front, c[1] + R * 0.3, R * 0.36, es_ * 0.66, es_ * 0.36, cp.get('browS', 1.7), cp.get('browTilt', 0.0), cp.get('browArch', 0.0), 0.006)
             else:
-                brow_ridge(b.P('brows', cp.get('browCol') or shade(skin, 0.6), head_w, 55), front, c[1] + R * 0.3, R * 0.36, es_ * 0.66, es_ * 0.36, cp.get('browS', 1.7), cp.get('browTilt', 0.0), cp.get('browArch', 0.0),0.0)
+                brow_ridge(b.P('brows', cp.get('browCol') or shade(skin, 0.6), head_w, 55), front, c[1] + R * 0.3 + es_ * (1 - 1 / (L.get('eyeS') or 1.0)) * 0.4, R * 0.36, es_ * 0.66, es_ * 0.36, cp.get('browS', 1.7) * (L.get('browK') or 1.0), cp.get('browTilt', 0.0), cp.get('browArch', 0.0),0.0)
         mc_ = (0, c[1] - R * 0.35, c[2] + R * 0.62)
         mfront = lambda x, y: mc_[2] + R * 0.55 * 0.9 * math.sqrt(max(0.02, 1 - (x / (R * 0.55)) ** 2 - ((y - mc_[1]) / (R * 0.55 * 0.85)) ** 2))
         mhh = R * 0.08 * cp.get('mouthH', 1.0)
