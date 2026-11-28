@@ -979,6 +979,51 @@ export class Rig {
     return { hipsY: 0.95 + (hipH - hip0) / k, hipsZ: sneakSurge(p) * S.surge * fx, torsoX: keyP(S.hT, S.torso, p, 0.5), headX: keyP(S.hT, S.head, p, 0.5) };
   }
 
+  // (RUN-186) Twinsen's new run (RUN186 above): the stance leg solved from its planted ankle, the rest keyed. Writes the legs' and
+  // arms' targets into T and returns the pelvis, chest and head (the walk's scalar poses). Allocates nothing.
+  _run186(T, speed) {
+    const K = RUN186, j = this.j, hr = this.hipsRest, k = hr / 0.95;
+    const L1 = j.legL.knee.position.length(), L2 = j.legL.foot.position.length(), Lr = K.reach * (L1 + L2);
+    const hip0 = hr + j.legL.hip.position.y, a0 = hip0 + j.legL.knee.position.y + j.legL.foot.position.y, lt = K.toeLen * k;
+    const C = K.cyc * hr / 0.46, d = K.duty, S = d * C, X0 = K.front * S;
+    const p = ((this.phase / (Math.PI * 2)) % 1 + 1) % 1, u = (p * 2) % 1;
+    const R = this._r186 ??= { q: [0, 0, 0], o: { th: [0], kn: [0] }, th: new Array(K.swT.length + 3).fill(0), kn: new Array(K.swT.length + 3).fill(0), ts: [0, d / 2, d, ...K.swT], toe: [0, 0, K.roll[1], ...K.swToe] };
+    // a stance ankle at its own phase c (0 .. d): [ahead of the hip, the toe roll]; rolling, the ankle turns about the ball of the foot
+    const ankle = (c) => {
+      const r = K.roll[1] * smooth((c / d - K.roll[0]) / (1 - K.roll[0])), z = X0 - c * C;
+      R.q[0] = z - lt * (1 - Math.cos(r)); R.q[1] = lt * Math.sin(r); R.q[2] = r;   // (ahead, raised, rolled)
+      return R.q;
+    };
+    // the pelvis's keyed height at step phase w, lowered as far as the standing leg needs to reach its ankle
+    const hipAt = (w, c) => {
+      let h = hip0 + keyP(K.hT, K.hips, w) * k;
+      if (c != null) { const q = ankle(c), dn = Math.sqrt(Math.max(0, Lr * Lr - q[0] * q[0])); h = Math.min(h, a0 + q[1] + dn); }
+      return h;
+    };
+    // two bones, in the leg's plane: the ankle `z` ahead of and `y` below the hip → [thigh, knee] (the knee bends forward)
+    const solve = (z, y, out, i) => {
+      const dd = clamp(Math.hypot(z, y), 0.05, 0.999 * (L1 + L2));
+      const kn = Math.PI - Math.acos(clamp((L1 * L1 + L2 * L2 - dd * dd) / (2 * L1 * L2), -1, 1));
+      out.th[i] = wrap(Math.atan2(z, -y) - Math.atan2(-L2 * Math.sin(kn), -(L1 + L2 * Math.cos(kn)))); out.kn[i] = kn;
+    };
+    const cl = p, cr = (p + 0.5) % 1, standL = cl < d, standR = cr < d;
+    const hipH = hipAt(u, standL ? cl : standR ? cr : null);
+    // the stance's own poses at its contact, middle and push-off (the swing's ends pass through them), each with the pelvis it has then
+    for (let i = 0; i < 3; i++) { const c = R.ts[i], q = ankle(c); solve(q[0], hipAt(c * 2, c) - a0 - q[1], R, i); }
+    for (let i = 0; i < K.swT.length; i++) { R.th[i + 3] = K.swThigh[i]; R.kn[i + 3] = K.swKnee[i]; }
+    for (let si = 0; si < 2; si++) {
+      const c = si === 0 ? cl : cr, sd = si === 0 ? 'L' : 'R';
+      let th, kn, toe;
+      if (c < d) { const q = ankle(c); solve(q[0], hipH - a0 - q[1], R.o, 0); th = R.o.th[0]; kn = R.o.kn[0]; toe = q[2]; }
+      else { th = keyP(R.ts, R.th, c); kn = Math.max(0, keyP(R.ts, R.kn, c)); toe = keyP(R.ts, R.toe, c); }
+      T['leg' + sd] = th; T['knee' + sd] = kn; T['foot' + sd] = -(th + kn) + toe;
+      T['arm' + sd] = keyP(K.aT, K.arm, c); T['el' + sd] = keyP(K.aT, K.elbow, c); T['out' + sd] = K.out;
+    }
+    const torsoX = (K.lean + keyP(K.hT, K.leanStep, u)) * Math.min(1, speed / 4), torsoY = -K.twist * Math.cos((p - K.twistAt) * Math.PI * 2);
+    this._cycHz = speed / (C * this.root.scale.y);
+    return { hipsY: 0.95 + (hipH - hip0) / k, torsoX, torsoY, headX: -torsoX * 0.6 + keyP(K.hT, K.nod, u), headY: -torsoY * 0.8 };
+  }
+
   hitFlash() { this.flash = 1; }
   // a landing: `strength` 0.3 (a hop down a step) .. 1.2 (a long drop) sets how deep the knees take it and how long it lasts (0.22 s × strength, as before)
   // (Hero: from the height he fell, not only the speed). A quick compression, a hold and a rebound that rises a little past
@@ -1165,6 +1210,11 @@ export class Rig {
         this._cycHz = v / C;
         const P = this._sneak(T, speed);
         hipsY = P.hipsY; hipsZ = P.hipsZ; torsoX = P.torsoX; headX = P.headX; torsoY = 0; headY = 0; armOut = 0.06;
+      } else if (a === 'run' && this.run186) {
+        // (RUN-186) Twinsen's new run, ?run186=new: one cycle per RUN186.cyc body heights travelled (Rig._run186)
+        this.phase += (speed * dt / (RUN186.cyc * this.hipsRest * this.root.scale.y / 0.46)) * Math.PI * 2 - dph;
+        const P = this._run186(T, speed);
+        hipsY = P.hipsY; torsoX = P.torsoX; torsoY = P.torsoY; headX = P.headX; headY = P.headY;
       } else if (a === 'run' && (!this.j.skirt || this.legCloth)) {
         // LBA2's athletic run, from its six key poses (1.94 body heights per cycle): the body leans well into
         // it, the knee drives high in front, the heel kicks up behind on the pass, the arms pump bent
@@ -1659,7 +1709,9 @@ export class Rig {
     // strikes track their poses tightly (lag ≈ 18 ms) so the blade crosses the target in the active frames
     this.blendT = Math.max(0, (this.blendT || 0) - dt);
     const ko = a === 'ko';
-    const R = ko ? 24 : STRIKE.has(a) ? 55 : FAST.has(a) || a === 'found' ? 30 : PUMP.has(a) ? 26 : a === 'jumpPrep' || (a === 'jump' && this.actionT < 0.15) || (this.landT > 0 && this.footPlant) ? 28 : this.blendT > 0 ? 8 : 16;
+    // (RUN-186: the new run's legs and arms follow their keys closely — 1/30 s behind — so the solved stance stays on its spot and the
+    //  keyed silhouettes read crisply; its starts, stops and switches are still blended by Rig._xfade)
+    const R = ko ? 24 : STRIKE.has(a) ? 55 : FAST.has(a) || a === 'found' ? 30 : PUMP.has(a) ? 26 : a === 'jumpPrep' || (a === 'jump' && this.actionT < 0.15) || (this.landT > 0 && this.footPlant) ? 28 : this.blendT > 0 ? 8 : a === 'run' && this.run186 ? 30 : 16;
     // (a throw or a charge on the upper-body layer: the arms and the chest follow its keys as closely as a planted throw,
     // so the hand is where the keys put it when the ball leaves; the legs keep the walk's own rate)
     const Ru = this.over ? Math.max(R, 55) : a === 'jumpPrep' || a === 'jump' ? Math.min(R, 18) : R;
@@ -2123,6 +2175,46 @@ const RUN_KEYS = {
   twist: [17 * D, 0, 0, -20 * D, -8 * D, 0],
   bob: [0.03, -0.035, 0.0],     // up off the push, down on landing (× pelvis height / 0.95; LBA2 drops further, its feet sink)
   lean: 0.4,                    // ≈ 23° into the run
+};
+// (RUN-186, the pilot tester's P186: "make the run feel like LBA's") Twinsen's own run, behind ?run186=new (the hero's body only:
+// Rig.run186, set in actors.js; every other runner keeps RUN_KEYS). Our own keys, authored here, in the spirit of the classic
+// run as remembered: a cartoon sprint — a clear lean, fists pumping high on bent elbows, a bouncing pelvis that springs off
+// each foot into a flight, the knee driven up in front and the heel flicked up behind; big shapes from the isometric camera.
+// Nothing measured or taken from the original games. One cycle is two steps, its phase 0 at the left foot's contact (as the
+// walk's, so a walk → run switch keeps the same foot down). Each foot stands `duty` of the cycle: that stance leg is not keyed
+// but solved (two bones) from where its ankle stands on the ground, which moves back under him at exactly his speed (the
+// cycle is `cyc` body heights travelled), so the planted foot cannot slide at any speed or frame rate; for the last part of the
+// stance the foot rolls up onto its toes (the toe stays put, the ankle rises). The swing leg, the pelvis's height, the chest, the
+// head and the arms are keyed (degrees; thigh − = forward, knee + = folded, arm + = back, elbow − = bent), times a fraction of
+// the cycle from that leg's own contact; the swing passes through the stance's own poses at both ends (Rig._run186).
+export const RUN186 = {
+  on: typeof location !== 'undefined' && /[?&]run186=new\b/.test(location.search),
+  cyc: 1.36,                    // body heights a cycle (2.8 m for him: 1.77 cycles, 3.5 steps a second at 4.96 m/s; the old run 3.3 m)
+  duty: 0.2,                    // each foot stands a fifth of the cycle: 60 % of every step is in the air (the bounce)
+  front: 0.52,                  // the foot comes down this share of its stance ahead of the hip
+  reach: 0.975,                 // the stance leg is never asked past 97.5 % of its length
+  toeLen: 0.12,                 // (m at a pelvis of 0.95) ankle to the ball of the foot, the roll's pivot
+  roll: [0.55, 0.5],            // the roll onto the toes starts at 55 % of the stance and reaches 0.5 rad at the push-off
+  // the pelvis over one step (a fraction of the half cycle from a contact; m at a pelvis of 0.95, the hip joint's height against
+  // standing): lands, sinks into the knee (the squash), springs up through the push-off and rises into the flight
+  hT: [0, 0.2, 0.4, 0.7], hips: [-0.08, -0.115, -0.07, -0.015],
+  // the swing, after the push-off (at `duty`): the heel flicks up behind, the foot tucks under the seat as it passes, the knee
+  // drives up high in front, the shin reaches out and paws back into the next contact
+  swT: [0.3, 0.42, 0.55, 0.68, 0.8, 0.9],
+  swThigh: [18 * D, -10 * D, -45 * D, -68 * D, -60 * D, -48 * D],
+  swKnee: [95 * D, 118 * D, 110 * D, 90 * D, 55 * D, 32 * D],
+  swToe: [0.75, 0.55, 0.35, 0.2, 0.05, -0.05],   // the foot against a level sole (rad, + = toes down)
+  // an arm over a whole cycle from its own side's contact (relative to the chest): forward and up as its leg pushes off, back as its
+  // knee drives (the other arm opposite), the elbow folded tight in front and opening a little behind
+  aT: [0, 0.12, 0.25, 0.4, 0.55, 0.7, 0.85],
+  arm: [-20 * D, -45 * D, -50 * D, -20 * D, 25 * D, 50 * D, 30 * D],
+  elbow: [-95 * D, -108 * D, -112 * D, -100 * D, -82 * D, -75 * D, -85 * D],
+  out: 0.07,                    // the elbows a little out from the sides
+  lean: 0.42,                   // ≈ 24° into the run (at full speed)
+  leanStep: [-0.03, 0.0, 0.04, 0.01],   // over a step (hT's times): a little upright as he lands, more lean off the push
+  nod: [0.05, 0.07, 0.0, -0.03],        // the head over a step: dips with the landing, lifts in the flight
+  twist: 14 * D,                // the chest turns with the forward arm (peak at the arm's forward peak), the head and pelvis against it
+  twistAt: 0.22,
 };
 // (DISCREET-WALK) LBA2's discreet walk (ANIM 94, measured on the hero's robe body 1; docs/LBA2_MEASUREMENTS.md): a slow high
 // tiptoe, 2.6 s for two steps. Each step: the knee comes up high (thigh ~83° forward, knee ~100°) with the chest hunched over the

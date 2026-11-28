@@ -1,7 +1,7 @@
 // Actors: the hero, NPCs, Grey Sentinels (+ the Warden), the magic ball,
 // projectiles, pickups and particles.
 import * as THREE from 'three';
-import { createHumanoid, createBlobShadow, placeBlobShadow } from '../engine/rig.js';
+import { createHumanoid, createBlobShadow, placeBlobShadow, RUN186 } from '../engine/rig.js';
 import { createCharacter, addSilhouette, writeBodyStencil, LOOKS, dressVariant } from './characters.js';
 import { TrackRunner } from '../engine/scripts.js';
 import { angleDiff, dampAngle, clamp } from '../engine/math.js';
@@ -151,6 +151,7 @@ export class Hero extends Actor {
     super(game, createCharacter('twinsen'), x, z, 0.4);
     addSilhouette(this.rig);
     this.rig.footPlant = true;   // (ANIM-COMBAT: his feet stay planted while he stands, strikes and throws: Rig._plant)
+    this.rig.run186 = RUN186.on;   // (RUN-186: his new run, ?run186=new; Twinsen's own body only — a borrowed body (swapBody) keeps the old run)
     this.isHero = true;
     this.behaviour = 'normal';
     this.maxHp = 10; this.hp = 10;
