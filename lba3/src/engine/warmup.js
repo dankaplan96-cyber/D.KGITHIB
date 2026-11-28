@@ -29,7 +29,11 @@ const matKind = (m) => [m.side, m.shadowSide, !!m.map, !!m.alphaMap, m.alphaTest
 // of kinds. Draws a few triangles; nothing reaches the screen.
 // TITLE-LOAD: `range` [from, to): only those of the copies (the kinds in the order found, then the shadow batches' 12
 // side pairs), so a caller can spread the compiles over several tasks; returns the number of copies in all
-export function warmShadowPrograms(R, target, scene, camera, at, mayCast = () => false, range = null) {
+// PERF-167 A: `lights` (an array of stand-in lights, not in any scene) — the programs made for THEIR state instead of the
+// scene's (Auto's next rung prepared in idle play: autoapply.js prepare): the copies are drawn in a scene of their own
+// with those lights and the scene's fog and environment, so neither the scene's lights state nor the sun's shadow map
+// (and its cache: shadowcache.js) is touched — play goes on drawing as before around it
+export function warmShadowPrograms(R, target, scene, camera, at, mayCast = () => false, range = null, lights = null) {
   if (!R.shadowMap.enabled) return 0;
   const kinds = new Map(), made = [];
   const add = (o, m) => {
@@ -79,10 +83,10 @@ export function warmShadowPrograms(R, target, scene, camera, at, mayCast = () =>
   // one frame of the real scene's lights (the programs depend on them) with only the copies in it, at the sun's focus
   // so the shadow pass draws them, into a scratch target: nothing reaches the screen, and the GPU draws a few
   // triangles (drawing the whole scene here queued seconds of work on a software renderer, felt at the first door)
-  g.position.copy(at);
-  const hidden = [];
-  for (const c of scene.children) if (!c.isLight && c.visible) { c.visible = false; hidden.push(c); }
-  scene.add(g);
+  const hidden = [], own = lights ? new THREE.Scene() : null, S = own || scene;
+  if (own) { own.fog = scene.fog; own.environment = scene.environment; for (const l of lights) own.add(l); }
+  else { g.position.copy(at); for (const c of scene.children) if (!c.isLight && c.visible) { c.visible = false; hidden.push(c); } }
+  S.add(g);
   const prev = R.getRenderTarget();
   // (twice: three draws the shadow map BEFORE it takes in the frame's lights (WebGLRenderer.render: shadowMap.render,
   //  then setupLights), so the depth programs of a frame are made with the light count of the frame before: after the
@@ -90,12 +94,13 @@ export function warmShadowPrograms(R, target, scene, camera, at, mayCast = () =>
   //  with nothing in it but the lights, then the copies)
   try {
     R.setRenderTarget(target);
-    g.visible = false; R.render(scene, camera);
-    g.visible = true; R.render(scene, camera);
+    g.visible = false; R.render(S, camera);
+    g.visible = true; R.render(S, camera);
   } catch (e) { console.warn('shadow warm-up', e); }
   finally {
     R.setRenderTarget(prev);
-    scene.remove(g); for (const c of hidden) c.visible = true;
+    S.remove(g); for (const c of hidden) c.visible = true;
+    if (own) for (const l of lights) own.remove(l);
     for (const t of made) t.dispose?.();
   }
   return range ? idx + 1 : kinds.size;
@@ -149,4 +154,42 @@ export function warmPassPrograms(R, composer) {
   } catch (e) { console.warn('pass warm-up', e); }
   finally { R.setRenderTarget(prev); }
   return n;
+}
+
+// PERF-167 A (H1: no program compiled in view): materials that are drawn only later — made ahead and kept (the enemy
+// bolts' material), or made when first needed (the "!" mark over an enemy, the draw batches' twins made by a cell
+// rebuild) — are not in the scene when its programs are prepared, so their programs were made on the first frame that
+// drew them, in view. Each such material is registered here (warmMaterial); syncWarm(scene) keeps one stand-in of each
+// in a hidden group of the scene — never drawn (the group is hidden; three's compile walks hidden objects too), so
+// every preparation of the scene's programs (Renderer.precompile / precompileParts: the loading screen, a scene
+// change's black, a preset change) makes theirs with the rest, for the light and shadow state of that moment.
+// A stand-in is the material's kind of object: a sprite for a sprite material, points, a line, or a mesh whose small
+// geometry has what a program reads from one (positions, normals, uvs, 3-component colours).
+const WARM = new Set();
+let _warmGroup = null, _warmN = -1, _warmGeo = null;
+export function warmMaterial(m) { if (m?.isMaterial) WARM.add(m); return m; }
+export const warmMaterials = () => [...WARM];
+function warmGeo() {
+  if (_warmGeo) return _warmGeo;
+  const g = (_warmGeo = new THREE.BufferGeometry());
+  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([0, 0, 0, 0.01, 0, 0, 0, 0.01, 0]), 3));
+  g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array([0, 0, 1, 0, 0, 1, 0, 0, 1]), 3));
+  g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array([0, 0, 1, 0, 0, 1]), 2));
+  g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(9).fill(1), 3));
+  return g;
+}
+export function syncWarm(scene) {
+  if (!scene) return null;
+  if (!_warmGroup) { _warmGroup = new THREE.Group(); _warmGroup.name = 'warmStandIns'; _warmGroup.visible = false; _warmGroup.matrixAutoUpdate = false; _warmGroup.userData.keep = true; }
+  if (_warmGroup.parent !== scene) scene.add(_warmGroup);
+  if (_warmN === WARM.size) return _warmGroup;
+  const have = new Set(_warmGroup.children.map((c) => c.material));
+  for (const m of WARM) {
+    if (have.has(m)) continue;
+    const o = m.isSpriteMaterial ? new THREE.Sprite(m) : m.isPointsMaterial ? new THREE.Points(warmGeo(), m) : m.isLineBasicMaterial ? new THREE.LineSegments(warmGeo(), m) : new THREE.Mesh(warmGeo(), m);
+    o.name = 'warm:' + (m.name || m.type); o.frustumCulled = false; o.castShadow = false; o.matrixAutoUpdate = false; o.userData.warm = true;
+    _warmGroup.add(o);
+  }
+  _warmN = WARM.size;
+  return _warmGroup;
 }

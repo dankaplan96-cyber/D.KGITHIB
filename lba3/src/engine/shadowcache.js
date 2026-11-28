@@ -103,6 +103,7 @@ export class ShadowCache {
 
   render(lights, scene, camera) {
     const R = this.R, sm = R.shadowMap, sun = this.sun, sh = sun.shadow;
+    if (this.pass) return this.base(lights, scene, camera);   // (PERF-167 A: a warm-up of stand-in lights, not the sun's pass: the cache as it is)
     if (!sm.enabled || (!sm.autoUpdate && !sm.needsUpdate) || !lights.length) return this.base(lights, scene, camera);
     const A = this.area();
     const ok = this.enabled && A && sh.map && sun.castShadow && lights.includes(sun) && sm.type !== THREE.VSMShadowMap
