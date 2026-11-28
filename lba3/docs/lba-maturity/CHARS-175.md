@@ -11,7 +11,62 @@ game's own `characters.js`, `rig.js` and material.
 exterior camera: 43.6°, 13.4 m, 38° down) and in a talk close-up, with Twinsen beside them for scale. Arthur has three
 options, and Nara's face has its own row at the user's zoom.
 
-## How to see it and pick
+## Applied (the user's picks, 28.11): the state of the game now
+
+**The user's picks:**
+- **Every row** is in the game.
+- **Arthur is option C**, Twinsen's heir.
+- **The guards and Baldino follow in height only:** the same models, their scale only.
+
+| Look | Scale before → after |
+|---|---|
+| Grobo guard (`guard`) | 1.05 → 1.24 |
+| `vguardG` | 1.04 → 1.23 |
+| Baldino | 1.00 → 1.20 |
+| Quetch guard (`vguard`) | 1.02 → 1.07 |
+
+These follow the civilians: the Grobos' height grew ×1.18, the Quetch men's ×1.05.
+
+**What changed in the code:**
+- The pass is applied unconditionally to `LOOKS` in `src/game/characters.js` (`C175_ROWS`, `ARTHUR175`, `HEIGHT175`).
+- The switch `?chars175=` is gone.
+- The approved models **replace** the shipped files in `assets/poly/`: 53 models, with Arthur C as `arthur.json`, plus two new files, `zmole1_h.json` and `zmole2_h.json` (in `index.json`).
+- Their skeletons are folded into `art/characters/skeletons.json`, so the usual pipeline rebuilds them: `tools/dump-skeletons.mjs`, then `tools/blender/cast_poly.py` under `tools/blender/nobpy`.
+- Checked: all 75 looks with a model have a runtime skeleton equal to the one their model was built on (largest difference under 2 mm).
+
+**Removed:**
+- `assets/poly175/` (42 MB);
+- `art/characters/skeletons175.json`;
+- `tools/chars175-build.mjs`, `tools/chars175-shots.mjs` and `tools/chars175-sheet.py`, which only served the switch.
+
+The sheet and its pictures stay in `captures/chars-175/` as the record of the pick; they were made at f97f0c0d.
+
+**Fixes after the pick:**
+1. **Rabbibunny eyes:** 2.5–5 mm off the face in gaze and expression poses. The eyes had grown ×1.7 with the head, and an eye that large is strongly curved on the round head, so any change of its facing moved it off the skin. They are now `eyeScale` 0.75, about 1.27× the shipped size. No lift in any pose; 10 % of each eye in the skin at rest, against 14 % in the shipped Rabbibunnies.
+2. **Pippa's mouth:** 6.9 mm off at rest. Her own corner lift and wider mouth reached past the snout on the bigger head; now the standard values. It sits 1.4 mm off and sinks no more than the others.
+3. **Odile's cap:** found by the face-attach run below. The cap's rim was at a fixed 5.8 cm over the head's centre while the eyes grew with the head, so its peak hid 59 % of her eyes. The rim height now scales with the head (`cast_poly.py`); it is unchanged at head size 1, so no other model changes. Her eyes now measure as the others'.
+
+**Doorways (code only):**
+- Citadel's house doors are arched, 1.05 m wide, the crown 2.15 m over the doorstep, springing at 1.63 m (`architecture.js`).
+- A walker going home stops an arm's length from its closed door and steps at most about 0.55 m forward before it vanishes (`walkers.js` `knockTick`).
+- A Grobo's belly (0.48 m forward) and a Rabbibunny's body meet the leaf first, while their heads and ears stay 0.3 m or more behind the wall. So the taller heads cannot reach the lintel.
+- A Grobo's ears (1.2 m across) were already wider than any door before the pass.
+- Interiors are cut-away rooms with no ceiling; the only vaulted one is the Esmer house, and the Francos' height is unchanged.
+
+**Packaging:** `tools/game-files.mjs` lists `assets/poly/*.json`, so the two new hooded models are packed and nothing else changes.
+
+**Tests after the pick** (the user's rule: face-attach once, walkers once; automated runtime only, SwiftShader):
+- **`SERVE=1 SHOTS=0 node tests/face-attach.mjs`** (81 looks):
+  - F1, F3, F4 and F5 PASS. F5: all 11 Francos 0 % of eyes and mouth in the skin, every pose.
+  - F2 FAILED on Odile alone (her cap's peak over the bigger eyes). It is fixed above and re-measured with a development probe on the same library, not a second suite run: her eyes measure as the other Rabbibunnies'.
+- **`SERVE=1 node tests/walkers.mjs`: PASS, 37 / 0.** This includes the residents going in at their doors, never inside a collider, the benches sat on and the chats, on Citadel, Zeelich's street and Kesh.
+- **`node tools/itch-build.mjs <scratchpad>/awakening-itch.zip`:** built, 659 files, 94.8 MB zipped, all 83 `assets/poly` models (the two hooded ones included), no `poly175`.
+
+Not run: worldfit, a talk-camera suite, the interior suites and chapter1 (the coordinator's full round before release).
+
+## The review stage (the sheet the user picked from; the switch and the tools named here are gone)
+
+### How it was seen and picked
 
 - **The switch:** `?chars175=new` turns on every row. A comma list turns on only those rows, for example
   `?chars175=quetch,grobo,arthur=b`. `old`, or no switch, is the game exactly as shipped. The settings key `chars175`
@@ -233,7 +288,7 @@ The sheet shows Doran's and Hesk's talking mouths from the front.
 - **Interface for the other worker.** The Francos' rig changed (neck and head pivots lower, the names and clips the same).
   Any retargeting or clip tuning for them belongs to the action-feel worker in a later round.
 
-## What the user should decide
+## The questions put to the user (answered 28.11: every row, Arthur C, the guards and Baldino in height, Ker'aooc's 5372 triangles kept; see the top)
 
 1. **Each row:** take it, take it with changes, or leave it. The `bunny` and `citadel` rows go together unless one
    rebuild is wanted.

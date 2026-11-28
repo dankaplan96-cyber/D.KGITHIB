@@ -1545,7 +1545,7 @@ def build(name):
         if L.get('hat'):
             # CAST-POLISH: a uniform cap, a dome over the top of the head that the ears come out of, a gold band, a peak
             cap_ = b.P('hat', L['hat'], head_w, 45)
-            thr = c[1] + 0.058
+            thr = c[1] + 0.058 * (L.get('headS') or 1.0)   # (CHARS-175: the rim with the head's size, over the eyes as before)
             sphere(cap_, (0, c[1] + 0.005, c[2] - 0.004), hw * 0.84, 12, 8, (1.0, 0.92, 1.06))
             cap_.f = [f for f in cap_.f if sum(cap_.v[i][1] for i in f) / len(f) > thr]
             r_band = hw * 0.84 * math.sqrt(max(0.05, 1 - ((thr - (c[1] + 0.005)) / (hw * 0.84 * 0.92)) ** 2))
