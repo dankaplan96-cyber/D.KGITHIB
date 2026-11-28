@@ -56,9 +56,9 @@ export const steps = [
     if (!R) return { skip: true };
     const at = () => { const g = R.grooves[0], a = Math.atan2(g.x0 - V.x, g.z0 - V.z) + 0.4; return [V.x + Math.sin(a) * 3.9, V.z + Math.cos(a) * 3.9]; };
     const [sx, sz] = at(); P.go(sx, sz, { tol: 0.5, maxT: 40, run: true }); P.settle();
-    P.use(V.x, V.z, { near: 0.6 }); P.settle();
+    P.use(V.x, V.z, { near: 4.0 }); P.settle();   // (the seal is a 3.4 m drum: its prompt is at its edge, 3.85-4.2 m out)
     let turns = 0;
-    for (let i = 0; i < 8 && R.notch !== R.live && !G.flags.c7_vent; i++) { P.use(V.x, V.z, { near: 0.6, kind: 'c7ring' }); for (let k = 0; k < 60 && (R.moving || G.hero.actT > 0); k++) G.step(0.05); P.settle(); turns++; }
+    for (let i = 0; i < 8 && R.notch !== R.live && !G.flags.c7_vent; i++) { P.use(V.x, V.z, { near: 4.0, kind: 'c7ring' }); for (let k = 0; k < 60 && (R.moving || G.hero.actT > 0); k++) G.step(0.05); P.settle(); turns++; }
     for (let t = 0; t < 30 && !G.flags.c7_vent; t += 0.1) { if (G.state === 'dialog') P.settle(); else G.step(0.1); }
     P.settle();
     return { live: R.live, notch: R.notch, turns, vent: !!G.flags.c7_vent, fail: G.flags.c7_vent ? null : 'ring' };
