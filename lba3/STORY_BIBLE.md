@@ -241,6 +241,11 @@ A figure of his own, as FunFrock had: a near-black greatcoat to the floor, a tal
 his head (violet inside), angular brass pauldrons, a broad brass belt, the project's violet emblem on his chest;
 a narrow grey-violet egg of a head with a swept crest, a violet monocle, a sharp chin; a brass gauntlet with
 claws on his right forearm (tools/blender/cast_poly.py build_vesk).
+**He carries both worlds (P176, the user 28.11; docs/lba-maturity/VESK-176.md):** his mother was a Quetch from Citadel
+who reached Zeelich long before the shuttles (she never said how; nobody believed her), his father a docker on Mill
+Lane. He grew up on that lane, swept Irsa's floor and learnt pumps at her bench, and came to Citadel because he swore
+to see his mother's harbour. That is why he looks half Quetch, why he never leaves Mill Lane dry, and why he wants the
+one thing neither world can let go of, held in his own hand. Not said on screen before chapter 9 except as hints.
 
 ## Vesk's guards
 His troopers in the project's uniform (near-black coat, brass belt, the violet emblem), as FunFrock had his
