@@ -222,11 +222,11 @@ export const ROOMS = {
         D('pell_jars', ...bzAt('bowl', 0.95), 'browse', [8, 12]),
       ] },
       // NPCS-179: Miss Bloop, LBA2's museum keeper, in the corner she rents of the museum's old building (npcs179world.js
-      // BLOOP: her case, the tunic, the bust): her case, the bust dusted, a word with Mr Bazoo over the counter's end.
+      // BLOOP: her case, the tunic, the bust): her case, a word with Mr Bazoo over the counter's end.
       // Not in the evacuation (the room keeps Mr Bazoo only)
       { id: 'missbloop', char: 'yorna', colors: { tunic: '#9a6ab8', tunicTrim: '#f2d8a0', belt: '#5a3a6a' }, kit: ['halfMoons', 'rosette'], tint: '#ffffff', color: '#c8a0e0', speed: 0.75, start: 0, stops: [
-        L('bloop_case', BLOOP.case.x, BLOOP.case.z - 0.9, BLOOP.case.x, BLOOP.case.z, 'browse', [16, 24], { stage: NOW }),
-        L('bloop_bust', BLOOP.bust.x + 0.15, BLOOP.bust.z - 0.75, BLOOP.bust.x, BLOOP.bust.z, 'reach', [6, 9], { stage: NOW }),
+        // (standing, not a work act: a work step carried her into the case's plinth; nothing at the bust, which is by the door)
+        L('bloop_case', BLOOP.case.x + 0.1, BLOOP.case.z - 0.95, BLOOP.case.x, BLOOP.case.z, 'stand', [16, 24], { stage: NOW, gest: ['nod'] }),
         D('bloop_bazoo', BA.CX - BA.CW / 2 - 0.55, BA.CZ - 0.2, Math.PI / 2, 'stand', [8, 12], { stage: NOW, gest: ['nod'] }),
       ] },
     ],
@@ -365,7 +365,7 @@ export const ROOMS = {
         L('vrell_trolley', TM.trolley.x + 0.8, TM.trolley.z + 0.9, TM.trolley.x, TM.trolley.z, 'put', [5, 8], { carry: null }),
       ] },
       { id: 'zp_maun', char: 'oku_b', colors: { tunic: '#e8e4f2', tunicTrim: '#4a6ab0', belt: '#4a6ab0' }, tint: '#ffffff', color: '#c0c8f0', speed: 0.85, start: 0, when: 'flying', stops: [
-        ask('maun_desk', 2.6, [10, 14], { gest: ['nod'] }),
+        L('maun_desk', TM.PX0 - 0.6, TM.PZ1 + 0.5, TM.PX0 + 1, TM.PZ1 + 0.5, 'stand', [10, 14], { gest: ['nod'] }),   // (by the ticket platform's west end, off the luggage scale and the counter's asking line)
         L('maun_seats', 0.1, 1.9, -1.2, 1.9, 'stand', [10, 16]),
       ] },
     ],

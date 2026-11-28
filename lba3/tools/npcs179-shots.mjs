@@ -63,7 +63,7 @@ const res = await page.evaluate(async ({ mode, sqName, ONLY }) => {
   hold('felix', 'felix_fish'); await shot('felix', 'felix', 3.0, -1.6);
   await shot('amos', 'amos', 3.0, 0.5);
   await shot('gleb', 'gleb', 3.0, 0.5);
-  go('bazoo'); hold('missbloop', 'bloop_case'); await shot('missbloop', 'missbloop', 2.6, 2.1);
+  go('bazoo'); hold('missbloop', 'bloop_case'); await shot('missbloop', 'missbloop', 2.6, 1.5);
   go('tavern'); hold('oldtim', 'otim_t2'); await shot('oldtim', 'oldtim', 2.8, 0.8, { back: 3.6 });
   go('terminal'); hold('ferdi', 'ferdi_coffee'); await shot('ferdi', 'ferdi', 2.8, 0.8, { back: 3.6 });
   hold('zp_vrell', 'vrell_wall'); await shot('vrell_g', 'zp_vrell', 2.8, 0.7, { back: 3.6 });

@@ -34,9 +34,9 @@ Chapters are the 16-chapter order. "Ord" means the everyday. "Crisis" means Cita
 | Who (LBA2) | Body, look | Where | Ord | Crisis | After |
 |---|---|---|---|---|---|
 | **Zed** (Grobo mushroom picker) | `hesk`; rust shirt, olive trousers, a straw hat, a basket | Citadel: his two warm mushroom rings (one by the lane's top, one by the pink house's heat post), the lane-top bench, his door (the pink house) | ch 1 on; dry-well and hot-water lines | stays (with Maro and Tilde): his basket packed, on a plaza bench | his bench in the sun |
-| **Felix** (Rabbibunny, only catches crabs) | `ilka`; yellow oilskin over navy, a rod | Citadel quay: rod over the south edge, his crab pot, crabs to Neska at the trading house, a bench, his house by the quay, the quay house's heat post (ch 2) | ch 1 on | stays: by the pier offering his boat ("holds six") | "a whole fish" |
+| **Felix** (Rabbibunny, only catches crabs) | `ilka`; yellow oilskin over navy, a rod | Citadel quay: rod over the south edge, his crab pot, crabs to Neska at the trading house, a bench, the quay house's heat post (ch 2); no door of his own (the houses by the quay are Nell's shop and the baggage claim) | ch 1 on | stays: at his fishing place offering his boat ("holds six"), then a bench | "a whole fish" |
 | **Amos** (the Quetch in love) | `lharMan`; a rumpled brown jacket, a bag of cough drops | sits on a stone under the plateau's tree (static) | ch 1 on | at the tree: "I'll go when she goes" | epilogue line; after the note, "we walked round the square" |
-| **Miss Bloop** (museum manager) | `yorna`; lilac dress, half-moon glasses, a rosette | Mr Bazoo's shop (LBA2's museum building): her case, the bust, a word with Mr Bazoo | ch 1 on | not there (the room keeps Mr Bazoo only) | her `_home` line in the epilogue |
+| **Miss Bloop** (museum manager) | `yorna`; lilac dress, half-moon glasses, a rosette | Mr Bazoo's shop (LBA2's museum building): at her case (the bust and the tunic beside it), a word with Mr Bazoo; her corner is 1.3 m and more off the door's arrival point | ch 1 on | not there (the room keeps Mr Bazoo only) | her `_home` line in the epilogue |
 | **Old Tim** (LBA2's waiter) | `lharElder`; white jacket, black bow tie, a tray | Chez Luc: two tables, the bar's end | ch 1 on | not there (the room keeps Luc only) | `_home` line |
 | **Ferdi** (the boy who wanted to be a spaceman) | `farmerC_b` (a young Grobo); pilot's jacket, leather cap with goggles, scarf | Citadel Spaceport terminal: a back-row seat, a coffee, the ticket counter | grounded (ch 1–3) / flying (ch 4 on) | evacuation and council lines | `_a0` |
 | **Leone** (Ker'aooc's housekeeper) | `sphero2`; rose apron dress, the umbrella (furled, a cane) | beside Ker'aooc in the School's hall (static) | ch 4 on | `le_crisis` | `le_after` |
@@ -195,6 +195,14 @@ Citadel's street roster goes from 12 generic residents to 9 generic plus 2 named
 - `tests/townlife.mjs`: Brix, Pico, Tobb and Maro for the `_gone` lines.
 - `tests/solidnpc.mjs`: Zed's bench for Ume's shared bench.
 - `tests/interior-life.mjs`: the cast count, 48 → 55 room and port people, pending 39 → 45, street 47 → 46.
+
+**Touched, neither run nor edited** (the coordinator's round):
+- `tests/island-people.mjs`: Queen Astrid is a fifth person on Mosquibee Island.
+- `tests/residents.mjs`: Tabata joins the School classroom's group.
+- `tests/interior-life.mjs` room audits: the new room people stand off the furniture. A scratch sweep put each one at every
+  stop after its work step and found none inside a collider. Miss Bloop's case stop is 1.75 m from the shop's arrival
+  point, and Maun is off the luggage scale.
+- Any suite that asserts only Maro and Tilde stay on the streets in chapter 8.
 
 ## Files
 

@@ -56,7 +56,7 @@ export function buildCitadelBits(game) {
 // Mr Bazoo's shop (bazoo.js BAZOO_PLAN, its frame: the walls at x ±5.25, z ±3.75; the door in the west wall at z 2.25;
 // the counter in the middle; the display tables along the walls): Miss Bloop's corner along the front wall, west of the
 // counter's line, 1.5 m and more off the door's way in
-export const BLOOP = { case: { x: -2.7, z: 3.32 }, bust: { x: -3.85, z: 3.4 }, setBulb: null, caseAt: null };
+export const BLOOP = { case: { x: -2.2, z: 3.32 }, bust: { x: -3.2, z: 3.4 }, setBulb: null, caseAt: null };   // (the bust 1.3 m and the case 2 m off the door's arrival point (−3.85, 2.25))
 // Kesh (desert.js's frame): the pitch south-east of the yacht stop's board (−21.6, 15.2), 8 m off the yacht's lines
 export const PITCH = { jack: { x: -18.3, z: 19.0 },
   people: { anatole: { x: -20.2, z: 19.3, a: Math.PI / 2 - 0.15 }, carlo: { x: -16.4, z: 18.7, a: -Math.PI / 2 - 0.15 } } };

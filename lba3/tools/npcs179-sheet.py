@@ -6,10 +6,10 @@ from PIL import Image, ImageDraw, ImageFont
 
 src, out = sys.argv[1], sys.argv[2]
 FRAMES = [
-    ('zed', 'Zed (Grobo) - Citadel, at his warm mushroom ring, ch 1 on'),
+    ('zed', 'Zed (Grobo) - Citadel lawns: straw hat, basket, ch 1 on'),
     ('felix', 'Felix (Rabbibunny) - Citadel quay, his rod over the water'),
     ('amos', 'Amos, the Quetch in love - the plateau tree'),
-    ('missbloop', "Miss Bloop (Grobo) - her corner of Mr Bazoo's shop"),
+    ('missbloop', "Miss Bloop (Grobo) - her case in Mr Bazoo's shop"),
     ('oldtim', "Old Tim (Rabbibunny waiter) - Chez Luc"),
     ('ferdi', 'Ferdi (Grobo pilot) - Citadel Spaceport terminal'),
     ('leone', "Leone (Sphero) - beside Ker'aooc, School of Magic, ch 4 on"),

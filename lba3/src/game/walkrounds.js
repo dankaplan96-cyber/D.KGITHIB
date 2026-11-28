@@ -110,17 +110,16 @@ export function citadelRoster(game) {
       bench('zed_evac', -53.3, 34.4, [20, 30], { stage: 2 }),
     ]) },
     // Felix, LBA2's fisherman who only catches crabs: his rod over the quay's south edge, his crab pot, the crabs to Neska
-    // at the trading house (the Esmers pay double), Marda's old bench, his house by the quay; in the evacuation he stands
-    // by the pier offering his boat
+    // at the trading house (the Esmers pay double), Marda's old bench, the quay house's heat post (no door of his own: the
+    // houses by the quay are Nell's and the baggage claim); in the evacuation he stands by the pier offering his boat
     { id: 'felix', char: 'ilka', tint: '#ffffff', speed: 0.8, start: 0, color: '#e8d060', colors: FELIX_COLORS, kit: ['rod'], stops: ok([
       D('felix_fish', FELIX_FISH.x, FELIX_FISH.z, { a: Math.PI, dur: [40, 60], stage: [0, 1], gest: ['sigh'] }),
       look('felix_pot', CRAB_POT.x, CRAB_POT.z + 0.75, CRAB_POT.x, CRAB_POT.z, [6, 9], { act: 'tend', carry: 'basket', stage: [0, 1] }),
       look('felix_sell', FELIX_SELL.x, FELIX_SELL.z, FELIX_SELL.tx, FELIX_SELL.tz, [6, 9], { act: 'put', carry: null, stage: [0, 1] }),
       bench('felix_bench', -94.4, 30.3, [20, 30], { stage: [0, 1] }),
       look('felix_warm', -101.42, 31.48, -100.55, 31.25, [8, 12], { stage: 1, act: 'warm' }),
-      home('felix_home', -99.1, 31.5, [8, 12], { stage: [0, 1] }),
       look('felix_boat', FELIX_FISH.x, FELIX_FISH.z, FELIX_FISH.x - 4, FELIX_FISH.z + 1, [30, 45], { stage: 2, gest: ['nod'] }),   // (at his fishing place, turned to the pier)
-      home('felix_pack', -99.1, 31.5, [6, 10], { stage: 2 }),
+      bench('felix_wait', -94.4, 30.3, [16, 24], { stage: 2 }),
     ]) },
     // the old man: benches along the lane, the well, a long look at the pump
     { id: 'brix', char: 'desertTrader', tint: '#e8e4f0', speed: 0.8, start: 0, color: '#b8d8a0', stops: ok([
