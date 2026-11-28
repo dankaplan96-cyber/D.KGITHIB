@@ -46,7 +46,7 @@ await ev(() => { window.CIT = () => game.walkers.res.filter((r) => r.stops.lengt
 // ---- the cast
 const cast = await ev(() => { const G = game, W = G.walkers; const storyIds = new Set(G.npcs.filter((n) => !n.ambient).map((n) => n.def.id));
   return { n: CIT().length, all: W.res.length, ids: CIT().map((r) => r.def.id), stops: CIT().map((r) => r.stops.length), allIn: W.res.every((r) => G.npcs.includes(r)), clash: W.res.filter((r) => storyIds.has(r.def.id)).map((r) => r.def.id), present: CIT().filter((r) => r.present).length, waiting: W.res.filter((r) => r.def.pending).map((r) => r.def.id) }; });
-check('twelve residents walk round Citadel (ten, Sefa the Esmer trader at the trading house: WA-15b, and Tibbo at his Fix and Fill: DECLUTTER; six more wait, hidden, for Zeelich and Kesh to be built, and WC-3\'s 24 for Desert Island, the Hamalayi and Zeelich), all in the cast, none sharing an id with a story character', cast.n === 12 && cast.all === 47 && cast.waiting.length === 35 && cast.allIn && cast.clash.length === 0 && cast.present >= 10, cast);
+check('eleven residents walk round Citadel (nine — NPCS-179/P178: Oda, Marda and Granny Ume retired, Zed and Felix of LBA2 came —, Sefa the Esmer trader at the trading house: WA-15b, and Tibbo at his Fix and Fill: DECLUTTER; six more wait, hidden, for Zeelich and Kesh to be built, and WC-3\'s 24 for Desert Island, the Hamalayi and Zeelich), all in the cast, none sharing an id with a story character', cast.n === 11 && cast.all === 46 && cast.waiting.length === 35 && cast.allIn && cast.clash.length === 0 && cast.present >= 10, cast);
 check('each has a round of at least 3 stops', cast.stops.every((n) => n >= 3), cast.stops);
 const texts = await ev(async () => { const { t } = await import('/src/game/i18n.js'); const W = game.walkers; return W.res.filter((r) => !/^zr_/.test(r.def.id)).map((r) => [r.def.id, t('n_' + r.def.id) !== 'n_' + r.def.id, t('rs_' + r.def.id + '_0') !== 'rs_' + r.def.id + '_0']); });
 check('every resident has a name and lines of their own', texts.every(([, a, b]) => a && b), texts.filter(([, a, b]) => !(a && b)));
@@ -136,7 +136,7 @@ check('Pico walking the lane steps round Twinsen standing in his way: gets past,
 check('…and Twinsen is exactly where he was (never pushed)', av.moved < 1e-6, av);
 // two who meet head on pass
 const hd = await ev(() => { const G = game, W = G.walkers, P = G.physics;
-  W.force = 0; const A = CIT().find((r) => r.def.id === 'tobb'), B = CIT().find((r) => r.def.id === 'ume');
+  W.force = 0; const A = CIT().find((r) => r.def.id === 'tobb'), B = CIT().find((r) => r.def.id === 'zed');
   for (const r of CIT()) if (r !== A && r !== B) r.away = 'test';
   G.hero.pos.set(-70, P.groundAt(-70, 20, 30), 20); G.hero.sync();
   // a straight open stretch of the harbour path: A walks east → west, B west → east, on one line
@@ -152,10 +152,10 @@ check('two residents coming at each other along the path pass each other (a clea
 
 // ---- stuck: replan, then the fallback (never moved in view)
 const stuck = await ev(() => { const G = game, W = G.walkers, P = G.physics, h = G.hero;
-  const r = CIT().find((x) => x.def.id === 'marda'); W.force = 0;
+  const r = CIT().find((x) => x.def.id === 'felix'); W.force = 0;
   for (const o of CIT()) if (o !== r) o.away = 'test';
   r.reset(); G.step(0.2);
-  r.ri = 2; r.slotAt(r.stops[2]); r.arrived(r.stops[2], true); r.tmr = 0.1; G.step(1.0);    // marda_mid → marda_gate: a walk of ~14 m
+  r.ri = 2; r.slotAt(r.stops[2]); r.arrived(r.stops[2], true); r.tmr = 0.1; G.step(1.0);    // felix_sell → felix_bench: a walk of ~12 m (NPCS-179: was Marda's, marda_mid → marda_gate)
   const out = {};
   // 1) stuck once: it plans again, and carries on
   for (let i = 0; i < 30 && r.st !== 'walk'; i++) G.step(0.1, 1 / 30);
@@ -184,9 +184,9 @@ check('stuck again and again in view of the camera: never moved, the stop is giv
 check('stuck out of sight: put back on its way (ahead, on walkable ground)', stuck.unseen.rescues === 1 && stuck.unseen.jump >= 2 && stuck.unseen.ok, stuck.unseen);
 
 // ---- talking to a walking resident
-iso('Twinsen stands 1.5 m ahead of Ume as she walks the lane, facing her, and presses E');
+iso('Twinsen stands 1.5 m ahead of Zed as he walks up the lane, facing him, and presses E (NPCS-179: was Granny Ume)');
 const talk = await ev(() => { const G = game, W = G.walkers, P = G.physics, h = G.hero;
-  W.force = 0; const u = CIT().find((r) => r.def.id === 'ume');
+  W.force = 0; const u = CIT().find((r) => r.def.id === 'zed');
   for (const o of CIT()) if (o !== u) o.away = 'test';
   u.reset(); G.step(0.2); u.ri = 1; u.slotAt(u.stops[1]); u.arrived(u.stops[1], true); u.tmr = 0.1;
   for (let i = 0; i < 80 && !(u.st === 'walk' && u.path); i++) G.step(0.1, 1 / 30);
@@ -204,9 +204,9 @@ const talk = await ev(() => { const G = game, W = G.walkers, P = G.physics, h = 
   for (let i = 0; i < 50 && up(); i++) { G.step(0.05, 1 / 30); mouth = Math.max(mouth, u.rig.mOpen || 0); const d = Math.abs(Math.atan2(Math.sin(u.angleTo(h) - u.angle), Math.cos(u.angleTo(h) - u.angle))); minDiff = Math.min(minDiff, d); }
   out.stayed = +Math.hypot(u.pos.x - at[0], u.pos.z - at[1]).toFixed(2); out.faceDiff = +minDiff.toFixed(2); out.mouth = +mouth.toFixed(2); out.state2 = G.state;
   return out; });
-check('Twinsen\'s prompt is Ume (a walking resident can be talked to)', talk.walking && talk.prompt === 'ume', talk);
+check('Twinsen\'s prompt is Zed (a walking resident can be talked to)', talk.walking && talk.prompt === 'zed', talk);
 check('spoken to she stops where she is, turns to him and is the speaker (in the box, or P116 over her head)', (talk.state === 'dialog' || talk.remark) && talk.engaged && talk.speaker && talk.stayed < 0.05 && talk.faceDiff < 0.5, talk);
-const after = await ev(() => { const G = game, W = G.walkers, u = CIT().find((r) => r.def.id === 'ume');
+const after = await ev(() => { const G = game, W = G.walkers, u = CIT().find((r) => r.def.id === 'zed');
   let n = 0; for (let i = 0; i < 400 && (G.state === 'dialog' || G.remarks?.cur?.n === u); i++) { G.input.taps.add('KeyE'); G.step(0.05, 1 / 30); n++; }
   const out = { state: G.state, engaged: u.engaged }; const p0 = [u.pos.x, u.pos.z];
   G.hero.pos.set(u.pos.x + 12, G.physics.groundAt(u.pos.x + 12, u.pos.z, 30), u.pos.z + 12); G.hero.sync();

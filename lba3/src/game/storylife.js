@@ -249,6 +249,8 @@ const village = (trip) => (f, S) => {
 //  Old Dorje in his once Lhar is home again (story/hamlife.js places them indoors); out here they are not there then)
 const MEND = new Set(['evacuation', 'council', 'throttle', 'ballastra', 'balances', 'survey', 'network', 'shell', 'core']);   // (PLOT-CONSISTENCY: with the expanded campaign's 10-13, as story/hamlife.js LATE)
 const homeAt = (phase, inside) => (f, S) => { const k = phase(f, S); return k === inside ? null : k; };
+// (NPCS-179: Sana's and Old Dorje's `dress` pinned to the numbers DRESS-1 gave them before Oda and Granny Ume left Citadel's
+//  streets: the same clothes as before; their indoor selves follow by dressOf)
 const HAMALAYI_PEOPLE = [
   // Bero: sacks out of house 3 to the hand cart, the sledge's load lashed; up there, logs split and carried to the fire
   { id: 'lh_bero', char: 'lharMan', tint: '#f6eadc', speed: 0.9, color: '#d8a878', start: 0, area: 'hamalayi', phase: homeAt(village('c6_trip1'), 'mend'), rounds: {
@@ -263,7 +265,7 @@ const HAMALAYI_PEOPLE = [
       L('bero_view', 57.4, -30.2, 57.4, -20, 'stand', [5, 8], { gest: ['sigh'] }),
     ] } },
   // Sana: the washing off the rack and into house 4, the barrels; up there, mending at the rack, the pot, a look down
-  { id: 'lh_sana', char: 'lharWoman', tint: '#eaf6ff', speed: 0.95, color: '#a0d8c8', start: 1, area: 'hamalayi', phase: homeAt(village('c6_trip1'), 'mend'), rounds: {
+  { id: 'lh_sana', char: 'lharWoman', dress: 2, tint: '#eaf6ff', speed: 0.95, color: '#a0d8c8', start: 1, area: 'hamalayi', phase: homeAt(village('c6_trip1'), 'mend'), rounds: {
     lhar: [
       L('sana_rack', -5.6, -5.0, -5.6, -6.2, 'draw', [6, 9], { carry: 'basket' }),
       DOOR('sana_home', H4, -0.6, 0.9, [8, 12], { carry: null }),
@@ -275,7 +277,7 @@ const HAMALAYI_PEOPLE = [
       L('sana_view', 54.4, -29.8, 54.4, -20, 'stand', [5, 8]),
     ] } },
   // Old Dorje: warm by the fire, watching the packing with a sigh; up there, the camp's fire and the washing
-  { id: 'lh_old', char: 'lharElder', tint: '#fff6ea', speed: 0.7, color: '#e0c8f0', start: 0, area: 'hamalayi', phase: (f, S) => (S.cur?.key === 'home' ? null : village(LAST)(f, S)), rounds: {
+  { id: 'lh_old', char: 'lharElder', dress: 2, tint: '#fff6ea', speed: 0.7, color: '#e0c8f0', start: 0, area: 'hamalayi', phase: (f, S) => (S.cur?.key === 'home' ? null : village(LAST)(f, S)), rounds: {
     lhar: [
       L('old_fire', -4.8, 16.1, -4, 17.2, 'warm', [14, 20], { gest: ['sigh'] }),
       L('old_look', -11.0, 6.6, -16, 3, 'stand', [8, 12], { gest: ['sigh', 'shrug'] }),
@@ -413,7 +415,7 @@ export function storyDefs(game) {
     if (R && area === 'zeelich') (game.walkers ||= new Walkers(game)).nav.addLevel(o.x - 62, o.x + 66, 6.0);   // (Zeelich's floor bricks: as walkrounds.js zeelichRoster)
     if (R && area === 'desert') { const F = SCHOOL_PLAZA; (game.walkers ||= new Walkers(game)).nav.addShore({ x0: F.x0 + o.x, x1: F.x1 + o.x, z0: F.z0 + o.z, z1: F.z1 + o.z, min: F.min }); }
     for (const p of people) {
-      const base = { id: p.id, name: 'n_' + p.id, char: p.char, tint: p.tint, speed: p.speed, color: p.color, ambient: true, story: true, area, start: p.start || 0, phase: p.phase };
+      const base = { id: p.id, name: 'n_' + p.id, char: p.char, tint: p.tint, speed: p.speed, color: p.color, ...(p.colors ? { colors: p.colors, dress: 0 } : {}), ...(p.dress != null ? { dress: p.dress } : {}), ...(p.kit ? { kit: p.kit } : {}), ambient: true, story: true, area, start: p.start || 0, phase: p.phase };
       if (!R) { out.push({ ...base, x: 0, z: 0, angle: 0, pending: true }); continue; }
       const rounds = Object.fromEntries(Object.entries(p.rounds).map(([k, st]) => [k, st.map((s) => shift(s, o.x, o.z))]));
       const first = Object.values(rounds)[0], s0 = first[(p.start || 0) % first.length];
@@ -449,6 +451,14 @@ export const SCHOOL_ROOM = {
       SEATED('i3_bench', north(B3), [...B3, -PI / 2], [30, 45]),
       D('i3_board', -5.9, -11.5, PI, 'stand', [5, 8]),
       SEATED('i3_bench2', south(B4), [...B4, -PI / 2], [30, 45]),
+    ] },
+    // NPCS-179: Tabata, LBA2's Quetch wizard (one of the four the Esmers' "exchange" took to Zeelich), teaches here now:
+    // at the blackboard beside the pupils there, before the second group, a look out at the open edge. Off the way across
+    // the classroom from the stair to the dais (its aisle, z −10…−5.4)
+    { id: 'tabata', stays: true, char: 'nell', colors: { tunic: '#2a3a8a', tunicTrim: '#f2d060', belt: '#f2d060', pants: '#2a3a8a' }, kit: ['starHat'], tint: '#ffffff', color: '#a0a8f0', speed: 0.8, start: 0, when: school, stops: [
+      D('tab_board', -8.0, -11.6, PI, 'stand', [16, 24], { gest: ['nod'] }),
+      D('tab_group', -8.0, -3.7, PI / 2, 'stand', [14, 20], { gest: ['nod'] }),
+      D('tab_edge', -2.6, -3.5, 0, 'stand', [8, 12], { gest: ['sigh'] }),
     ] },
   ],
 };

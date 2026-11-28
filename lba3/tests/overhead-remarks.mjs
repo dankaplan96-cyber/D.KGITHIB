@@ -193,7 +193,7 @@ check('A13 the rule (TESTER-FIXES): a line of ≤ 95 characters and ≤ 3 senten
 // the head, never the box; and their whole line sets (the _dry/_work/_n lines too) by the rule
 r = await ev(() => {
   const G = game, R = G.remarks, out = {};
-  for (const id of ['oda', 'brix', 'garrick', 'dot']) {
+  for (const id of ['pico', 'brix', 'garrick', 'dot']) {
     const n = G.npcs.find((x) => x.def.id === id);
     if (!n?.present) { out[id] = 'absent'; continue; }
     const got = [];
@@ -208,10 +208,10 @@ r = await ev(() => {
 const SETS = await ev(async () => {
   const { t } = await import('./src/game/i18n.js');
   const S = game.remarks.constructor.short, out = {};
-  for (const id of ['oda', 'brix', 'garrick', 'dot']) { const keys = Object.keys((await import('./src/game/i18n.js')).STR.en).filter((k) => k.startsWith('rs_' + id + '_')); out[id] = keys.filter((k) => /_(dry|\d|work|home)$/.test(k) && !S(t(k))).map((k) => k + ': ' + t(k)); out[id + '_state'] = keys.filter((k) => !/_(dry|\d|work|home)$/.test(k) && !S(t(k))).map((k) => k); }
+  for (const id of ['pico', 'brix', 'garrick', 'dot']) { const keys = Object.keys((await import('./src/game/i18n.js')).STR.en).filter((k) => k.startsWith('rs_' + id + '_')); out[id] = keys.filter((k) => /_(dry|\d|work|home)$/.test(k) && !S(t(k))).map((k) => k + ': ' + t(k)); out[id + '_state'] = keys.filter((k) => !/_(dry|\d|work|home)$/.test(k) && !S(t(k))).map((k) => k); }
   return out;
 });
-check('A15 Oda, Brix, Garrick and Dot by the square (the desktop\'s four): each spoken to four times answers over its head every time (no box), and none of their idle lines (_dry, _0–_2, _work, _home) keeps the box by the rule (the longer story-state lines, _hot/_gone, listed)', Object.values(r).every((v) => Array.isArray(v) && v.every((w) => w === 'remark')) && Object.entries(SETS).every(([k, l]) => /_state$/.test(k) || !l.length), { talks: r, longLines: SETS });
+check('A15 Pico (Oda before NPCS-179), Brix, Garrick and Dot by the square (the desktop\'s four): each spoken to four times answers over its head every time (no box), and none of their idle lines (_dry, _0–_2, _work, _home) keeps the box by the rule (the longer story-state lines, _hot/_gone, listed)', Object.values(r).every((v) => Array.isArray(v) && v.every((w) => w === 'remark')) && Object.entries(SETS).every(([k, l]) => /_state$/.test(k) || !l.length), { talks: r, longLines: SETS });
 await shot('p116-citadel-four');
 // the sweep: who is minor here (by module) and every minor resident's generic line set by the rule
 const SW = await ev(() => {

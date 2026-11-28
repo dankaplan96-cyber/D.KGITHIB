@@ -1,0 +1,207 @@
+// NPCS-179 (docs/lba-maturity/NPCS-179.md): the small things that tell LBA2's returning people apart on the shared race
+// bodies: a hat, a crown, dark glasses, a scarf, a bow tie, a rosette, a fishing rod, a walking stick, a closed umbrella,
+// a tray, a bag of cough drops. Our own shapes, nothing from the original games.
+//
+// A person's def carries `kit: ['strawHat', 'basket', …]` (and `colors`: their clothes, characters.js DRESS_ROLES only,
+// so the shared model is recoloured and never rebuilt). attachKit(rig, kit) fits each piece to the body it is given:
+// a hat to the top of that head, glasses to its eyes, a scarf round its neck, a rod in its right hand. The places are
+// read once from the rig at bind (the bones' rest offsets and the skinned mesh's own vertices), so the same piece fits a
+// Grobo, a Quetch, a Sphero or a Sup.
+//
+// Cost: the pieces on one bone are one merged mesh on the game's shared vertex-colour material (no new program, no
+// texture): a person with a hat and a rod is two more draws, none in the shadow pass. Geometry is built once per piece
+// and body (cached by the model and the scale), shared by everyone who wears it.
+import * as THREE from 'three';
+import { part, merge, M4, MATL } from './gulls.js';
+
+const PI = Math.PI;
+const cache = new Map();
+const V = new THREE.Vector3();
+
+// the rest position of a bone in the model's frame (bones carry no rotation at bind: characters.js assemble)
+function restPos(bone, stop) { const p = new THREE.Vector3(); for (let b = bone; b && b !== stop && b.isBone; b = b.parent) p.add(b.position); return p; }
+// the box of the vertices a bone carries most of (bind pose, the model's frame), or null
+function boneBox(mesh, name) {
+  const g = mesh?.geometry, bones = mesh?.skeleton?.bones; if (!g || !bones) return null;
+  const k = bones.findIndex((b) => b.name === name); if (k < 0) return null;
+  const pos = g.attributes.position, si = g.attributes.skinIndex, sw = g.attributes.skinWeight; if (!si || !sw) return null;
+  const box = new THREE.Box3();
+  for (let i = 0; i < pos.count; i++) {
+    let best = -1, w = 0;
+    for (let c = 0; c < 4; c++) { const wc = sw.getComponent(i, c); if (wc > w) { w = wc; best = si.getComponent(i, c); } }
+    if (best === k && w > 0.5) box.expandByPoint(V.fromBufferAttribute(pos, i));
+  }
+  return box.isEmpty() ? null : box;
+}
+// what a body gives its pieces: the head's top and size, the eyes, the neck's height and front, the right hand
+function measure(rig) {
+  const j = rig.j, mesh = rig.mesh, top = j.body?.parent || null;
+  const head = j.head, hp = head ? restPos(head, top) : new THREE.Vector3(0, rig.height * 0.9, 0);
+  const hb = boneBox(mesh, head?.name) || new THREE.Box3(new THREE.Vector3(-0.12, hp.y - 0.1, -0.12), new THREE.Vector3(0.12, rig.height, 0.12));
+  const tb = boneBox(mesh, j.torso?.name);
+  const eye = j.eyes?.[0] ? j.eyes[0].position.clone() : new THREE.Vector3(0, (hb.max.y - hp.y) * 0.45, hb.max.z - hp.z);
+  // (the eyes' mesh: how far it stands out before its group's point, and how wide the pair is: the glasses' size)
+  let ez = 0.01, ew = 0.2;
+  const em = j.eyes?.[0]?.children?.[0]?.geometry; if (em) { em.computeBoundingBox(); ez = em.boundingBox.max.z; ew = em.boundingBox.max.x - em.boundingBox.min.x; }
+  const np = j.neck ? restPos(j.neck, top) : hp.clone();
+  const tp = j.torso ? restPos(j.torso, top) : np.clone();
+  const hand = j.armR?.hand ? restPos(j.armR.hand, top) : new THREE.Vector3(-0.3, rig.height * 0.45, 0);
+  return {
+    // the head in its own bone's frame
+    top: hb.max.y - hp.y, w: hb.max.x - hb.min.x, d: hb.max.z - hb.min.z, cx: (hb.max.x + hb.min.x) / 2 - hp.x, cz: (hb.max.z + hb.min.z) / 2 - hp.z,
+    front: hb.max.z - hp.z, eye, ez, es: Math.min(0.4, Math.max(0.16, ew * 0.9)),
+    // the neck in the torso's frame: its height and how far forward the chest stands under it
+    neckY: np.y - tp.y, chest: tb ? tb.max.z - tp.z : 0.15, chestW: tb ? tb.max.x - tb.min.x : 0.4, chestTop: tb ? tb.max.y - tp.y : np.y - tp.y,
+    handY: hand.y,
+  };
+}
+
+// ------------------------------------------------------------------ the pieces: { bone, build(m) → [parts] }
+const cyl = (r0, r1, h, n = 10) => new THREE.CylinderGeometry(r0, r1, h, n);
+const ball = (r, w = 10, h = 7) => new THREE.SphereGeometry(r, w, h);
+const box = (x, y, z) => new THREE.BoxGeometry(x, y, z);
+const ring = (r, t, n = 14) => new THREE.TorusGeometry(r, t, 5, n);
+const hatAt = (m, sink) => ({ x: m.cx, y: m.top - sink, z: m.cz });
+const PIECES = {
+  // Zed's straw hat: a low crown and a wide frayed brim, a red band
+  strawHat: { bone: 'head', build: (m) => { const s = Math.min(m.w, m.d), p = hatAt(m, s * 0.1); return [
+    part(cyl(s * 0.26, s * 0.3, s * 0.2, 12), '#e8cf7a', M4(p.x, p.y + s * 0.1, p.z)),
+    part(cyl(s * 0.56, s * 0.58, s * 0.025, 16), '#dcbf62', M4(p.x, p.y + s * 0.01, p.z)),
+    part(cyl(s * 0.305, s * 0.305, s * 0.05, 12), '#b8402a', M4(p.x, p.y + s * 0.04, p.z)),
+  ]; } },
+  // Carlo's flat cap and Anatole's: a soft crown, a short peak
+  flatCap: { bone: 'head', build: (m, c = '#6a5a48') => { const s = Math.min(m.w, m.d), p = hatAt(m, s * 0.12); return [
+    part(ball(s * 0.36, 12, 6), c, M4(p.x, p.y + s * 0.02, p.z - s * 0.02, 0, 0, 0, 1, 0.34, 1.05)),
+    part(box(s * 0.44, s * 0.03, s * 0.2), c, M4(p.x, p.y - s * 0.01, p.z + s * 0.36, 0.18)),
+  ]; } },
+  sailorCap: { bone: 'head', build: (m) => PIECES.flatCap.build(m, '#2a3a5a') },
+  // Ferdi's pilot cap: a leather dome with ear flaps' edge and goggles pushed up on its front
+  pilotCap: { bone: 'head', build: (m) => { const s = Math.min(m.w, m.d), p = hatAt(m, s * 0.16); return [
+    part(ball(s * 0.4, 12, 7), '#7a4a2a', M4(p.x, p.y, p.z, 0, 0, 0, 1, 0.5, 1)),
+    part(ring(s * 0.1, s * 0.025, 10), '#c8a050', M4(p.x - s * 0.13, p.y + s * 0.05, p.z + s * 0.33, -0.3)),
+    part(ring(s * 0.1, s * 0.025, 10), '#c8a050', M4(p.x + s * 0.13, p.y + s * 0.05, p.z + s * 0.33, -0.3)),
+    part(cyl(s * 0.09, s * 0.09, s * 0.02, 10), '#5a8ab0', M4(p.x - s * 0.13, p.y + s * 0.05, p.z + s * 0.33, PI / 2 - 0.3)),
+    part(cyl(s * 0.09, s * 0.09, s * 0.02, 10), '#5a8ab0', M4(p.x + s * 0.13, p.y + s * 0.05, p.z + s * 0.33, PI / 2 - 0.3)),
+  ]; } },
+  // Tabata's wizard hat: tall, a little crooked, deep blue with gold stars, a wide brim
+  starHat: { bone: 'head', build: (m) => { const s = Math.min(m.w, m.d), p = hatAt(m, s * 0.14), h = s * 1.15, out = [
+    part(cyl(s * 0.6, s * 0.62, s * 0.03, 16), '#2a3a8a', M4(p.x, p.y, p.z)),
+    part(new THREE.ConeGeometry(s * 0.34, h, 12), '#2a3a8a', M4(p.x, p.y + h / 2, p.z, -0.1, 0, 0.12)),
+  ];
+  for (let i = 0; i < 5; i++) { const a = i * 2.4, y = 0.2 + i * 0.15, r = s * 0.34 * (1 - y) + 0.004; out.push(part(new THREE.OctahedronGeometry(s * 0.06), '#f2d060', M4(p.x + Math.sin(a) * r + y * h * 0.12, p.y + y * h, p.z + Math.cos(a) * r - y * h * 0.1))); }
+  return out; } },
+  // the Colonel's faded beret, tilted, with its little badge
+  beret: { bone: 'head', build: (m) => { const s = Math.min(m.w, m.d), p = hatAt(m, s * 0.1); return [
+    part(ball(s * 0.4, 12, 6), '#7a7a52', M4(p.x + s * 0.06, p.y + s * 0.02, p.z, 0, 0, -0.25, 1, 0.26, 1)),
+    part(cyl(s * 0.05, s * 0.05, s * 0.02, 8), '#d8b04a', M4(p.x - s * 0.18, p.y + s * 0.05, p.z + s * 0.32, PI / 2 - 0.2)),
+  ]; } },
+  // Queen Astrid's crown: a gold band, five points, a red stone at the front
+  bigCrown: { bone: 'head', build: (m) => { const s = Math.min(m.w, m.d), p = hatAt(m, s * 0.06), r = s * 0.3, out = [part(cyl(r, r * 1.05, s * 0.12, 14), '#f2c45a', M4(p.x, p.y + s * 0.06, p.z))];
+    for (let i = 0; i < 5; i++) { const a = i * 2 * PI / 5; out.push(part(new THREE.ConeGeometry(s * 0.06, s * 0.18, 5), '#f2c45a', M4(p.x + Math.sin(a) * r, p.y + s * 0.2, p.z + Math.cos(a) * r))); }
+    out.push(part(ball(s * 0.045, 8, 6), '#c8302a', M4(p.x, p.y + s * 0.07, p.z + r * 1.02)));
+    return out; } },
+  // Johnny Rocket's dark glasses: two round black lenses and a gold bar, before the eyes
+  shades: { bone: 'eyes', build: (m) => { const e = m.eye, s = m.es, r = s * 0.12, z = e.z + m.ez + s * 0.04, dx = Math.max(s * 0.16, r * 1.3); return [
+    part(cyl(r, r, s * 0.02, 12), '#16161c', M4(e.x - dx, e.y, z, PI / 2)),
+    part(cyl(r, r, s * 0.02, 12), '#16161c', M4(e.x + dx, e.y, z, PI / 2)),
+    part(box(dx * 2 - r * 1.6, s * 0.02, s * 0.02), '#d8b04a', M4(e.x, e.y + r * 0.3, z)),
+  ]; } },
+  // Miss Bloop's half-moon reading glasses, low on her face
+  halfMoons: { bone: 'eyes', build: (m) => { const e = m.eye, s = m.es, r = s * 0.11, z = e.z + m.ez + s * 0.05, dx = s * 0.17; return [
+    part(new THREE.TorusGeometry(r, s * 0.012, 4, 10, PI), '#d8b04a', M4(e.x - dx, e.y - r * 0.6, z, 0, 0, PI)),
+    part(new THREE.TorusGeometry(r, s * 0.012, 4, 10, PI), '#d8b04a', M4(e.x + dx, e.y - r * 0.6, z, 0, 0, PI)),
+    part(box(dx * 2 - r * 2, s * 0.015, s * 0.015), '#d8b04a', M4(e.x, e.y - r * 0.6, z)),
+  ]; } },
+  // a silk scarf round the neck, one end down the chest (Johnny's white, Ferdi's pilot's cream)
+  scarf: { bone: 'torso', build: (m, c = '#f4f0e6') => { const r = Math.max(0.08, m.chestW * 0.3), y = m.neckY - 0.01; return [
+    part(new THREE.TorusGeometry(r, r * 0.28, 6, 14), c, M4(0, y, (m.chest - r) * 0.5, PI / 2, 0, 0, 1, 1, 0.7)),
+    part(box(r * 0.5, r * 1.6, r * 0.2), c, M4(r * 0.4, y - r * 0.85, m.chest * 0.9 + r * 0.1, -0.15, 0, 0.15)),
+  ]; } },
+  pilotScarf: { bone: 'torso', build: (m) => PIECES.scarf.build(m, '#efe2c4') },
+  // Old Tim's bow tie
+  bowTie: { bone: 'torso', build: (m) => { const s = Math.max(0.06, m.chestW * 0.12), y = Math.min(m.neckY, m.chestTop) - s * 0.6, z = m.chest + 0.01; return [
+    part(new THREE.ConeGeometry(s * 0.5, s, 4), '#1a1a22', M4(-s * 0.5, y, z, 0, 0, PI / 2)),
+    part(new THREE.ConeGeometry(s * 0.5, s, 4), '#1a1a22', M4(s * 0.5, y, z, 0, 0, -PI / 2)),
+    part(ball(s * 0.22, 6, 5), '#1a1a22', M4(0, y, z + 0.005)),
+  ]; } },
+  // Miss Bloop's curator's rosette, pinned on the chest
+  rosette: { bone: 'torso', build: (m) => { const s = Math.max(0.07, m.chestW * 0.13), y = m.neckY * 0.55, z = m.chest + 0.005; return [
+    part(cyl(s * 0.6, s * 0.6, 0.012, 12), '#8a3aa8', M4(-m.chestW * 0.2, y, z, PI / 2)),
+    part(cyl(s * 0.32, s * 0.32, 0.016, 10), '#f2d060', M4(-m.chestW * 0.2, y, z + 0.006, PI / 2)),
+    part(box(s * 0.22, s * 0.9, 0.01), '#8a3aa8', M4(-m.chestW * 0.2 - s * 0.15, y - s * 0.8, z, 0, 0, 0.2)),
+    part(box(s * 0.22, s * 0.9, 0.01), '#8a3aa8', M4(-m.chestW * 0.2 + s * 0.15, y - s * 0.8, z, 0, 0, -0.2)),
+  ]; } },
+  // the Colonel's medals: three small discs on ribbons
+  medals: { bone: 'torso', build: (m) => { const s = Math.max(0.05, m.chestW * 0.08), y = m.neckY * 0.5, z = m.chest + 0.005, out = [];
+    for (let i = 0; i < 3; i++) { const x = m.chestW * 0.12 + i * s * 1.1; out.push(part(box(s * 0.7, s * 0.8, 0.01), ['#c83a2a', '#2a5aa8', '#e8c040'][i], M4(x, y, z))); out.push(part(cyl(s * 0.35, s * 0.35, 0.012, 8), '#d8b04a', M4(x, y - s * 0.7, z + 0.004, PI / 2))); }
+    return out; } },
+  // in the right hand (the hand's frame: down its −y when the arm hangs)
+  // Felix's rod: out forward and up, a reel, the line's first metre hanging
+  rod: { bone: 'hand', build: () => { const L = 2.1, a = 0.95; return [
+    part(cyl(0.008, 0.02, L, 6), '#8a6a3a', M4(0, -0.05 + Math.cos(a) * L / 2, Math.sin(a) * L / 2, a)),
+    part(cyl(0.035, 0.035, 0.03, 10), '#3a3a44', M4(0.03, -0.03, 0.06, 0, 0, PI / 2)),
+    part(cyl(0.003, 0.003, 0.9, 3), '#e8e8e8', M4(0, -0.05 + Math.cos(a) * L - 0.45, Math.sin(a) * L)),
+  ]; } },
+  // a walking stick to the ground (the Colonel's)
+  stick: { bone: 'hand', build: (m) => { const L = Math.max(0.5, m.handY - 0.02); return [
+    part(cyl(0.018, 0.016, L, 6), '#5a3a22', M4(0, -L / 2, 0.04)),
+    part(ball(0.03, 6, 5), '#d8b04a', M4(0, 0.01, 0.04)),
+  ]; } },
+  // Leone's umbrella, furled, carried like a cane (the one that was stolen once)
+  umbrella: { bone: 'hand', build: (m) => { const L = Math.max(0.5, m.handY - 0.03); return [
+    part(cyl(0.012, 0.012, L, 6), '#3a2a22', M4(0, -L / 2, 0.05)),
+    part(new THREE.ConeGeometry(0.06, L * 0.62, 8), '#b8405a', M4(0, -L * 0.52, 0.05, PI)),
+    part(new THREE.TorusGeometry(0.045, 0.012, 4, 8, PI), '#3a2a22', M4(0, 0.03, 0.005, 0, PI / 2, 0)),
+  ]; } },
+  // Old Tim's tray, flat in the hand, two glasses on it
+  tray: { bone: 'hand', build: () => [
+    part(cyl(0.2, 0.2, 0.015, 14), '#c8c4cc', M4(-0.12, -0.06, 0.06)),
+    part(cyl(0.03, 0.025, 0.09, 8), '#bfe0e8', M4(-0.16, 0.0, 0.02)),
+    part(cyl(0.03, 0.025, 0.09, 8), '#e8c060', M4(-0.07, 0.0, 0.11)),
+  ] },
+  // Amos's paper bag of cough drops
+  drops: { bone: 'hand', build: () => [
+    part(box(0.09, 0.12, 0.06), '#f2ece0', M4(0, -0.09, 0.03)),
+    part(box(0.092, 0.03, 0.062), '#c8302a', M4(0, -0.06, 0.03)),
+  ] },
+};
+// Gleb the Chronicler: round glasses, his big notebook and pencil in hand, a satchel of notebooks
+Object.assign(PIECES, {
+  roundSpecs: { bone: 'eyes', build: (m) => { const e = m.eye, s = m.es, r = s * 0.13, z = e.z + m.ez + s * 0.035, dx = Math.max(s * 0.17, r * 1.25); return [
+    part(new THREE.TorusGeometry(r, s * 0.014, 4, 14), '#3a2a1a', M4(e.x - dx, e.y, z)),
+    part(new THREE.TorusGeometry(r, s * 0.014, 4, 14), '#3a2a1a', M4(e.x + dx, e.y, z)),
+    part(box(dx * 2 - r * 2, s * 0.016, s * 0.016), '#3a2a1a', M4(e.x, e.y + r * 0.2, z)),
+  ]; } },
+  notebook: { bone: 'hand', build: () => [
+    part(box(0.035, 0.3, 0.22), '#7a2a2a', M4(0.0, -0.12, 0.05)),
+    part(box(0.03, 0.29, 0.2), '#f2ead6', M4(0.004, -0.12, 0.05)),
+    part(cyl(0.008, 0.008, 0.16, 6), '#f2c43a', M4(-0.025, -0.06, 0.05, 0.3)),   // (his pencil, held with it)
+  ] },
+  satchel: { bone: 'torso', build: (m) => { const x = m.chestW * 0.5 + 0.04, y = -Math.max(0.12, m.neckY * 0.45); return [
+    part(box(0.12, 0.26, 0.3), '#8a5a2a', M4(x, y, 0.02)),
+    part(box(0.125, 0.1, 0.305), '#6a4220', M4(x, y + 0.09, 0.02)),
+    part(box(0.03, 0.2, 0.22), '#f2ead6', M4(x - 0.02, y + 0.16, 0.0)),
+    part(box(0.02, m.neckY + 0.3, 0.04), '#5a3a1a', M4(x * 0.3, y * 0.2 + m.neckY * 0.3, m.chest * 0.85, 0, 0, -0.75)),
+  ]; } },
+});
+export const KIT_PIECES = Object.keys(PIECES);
+
+const BONE = (rig, b) => (b === 'hand' ? rig.j?.armR?.hand : b === 'handL' ? rig.j?.armL?.hand : b === 'eyes' ? (rig.j?.eyes?.[0]?.parent || rig.j?.head) : rig.j?.[b]);
+// put a person's pieces on their rig (once); returns the meshes added
+export function attachKit(rig, kit, key = '') {
+  if (!rig || !kit?.length) return [];
+  const m = measure(rig), byBone = new Map();
+  // (one mesh a bone: pieces whose bones are the same one are merged, a Sphero's glasses with its satchel on its body)
+  for (const name of kit) { const P = PIECES[name]; if (!P) continue; const b = BONE(rig, P.bone); if (!b) continue; if (!byBone.has(b)) byBone.set(b, []); byBone.get(b).push(name); }
+  const out = [];
+  for (const [bone, names] of byBone) {
+    const k = key + '|' + bone.name + '|' + names.join(',');
+    let geo = cache.get(k);
+    if (!geo) { geo = merge(names.flatMap((n) => PIECES[n].build(m))); geo.computeBoundingSphere(); cache.set(k, geo); }
+    const mesh = new THREE.Mesh(geo, MATL);
+    mesh.castShadow = false; mesh.receiveShadow = false; mesh.name = 'kit179';
+    bone.add(mesh);
+    out.push(mesh);
+  }
+  return out;
+}

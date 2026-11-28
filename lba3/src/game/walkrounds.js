@@ -19,6 +19,7 @@
 import { WalkNav } from './walknav.js';
 import { Walkers } from './walkers.js';
 import { ZEELICH_SEATS } from './zeelich.js';
+import { ZED_RINGS, ZED_DOOR, CRAB_POT, FELIX_FISH, FELIX_SELL, ZED_COLORS, FELIX_COLORS } from './npcs179world.js';
 
 const A = (x0, z0, x1, z1) => Math.atan2(x1 - x0, z1 - z0);
 // Zeelich's benches (zeelich.js: stone ends, a plank seat at 0.5 m, a tiled back): the seat's top, the back's front face
@@ -95,13 +96,31 @@ export function citadelRoster(game) {
   const MEET = [[-52.6, 37.6], [-50.4, 37.6]];
   const DROP = stallDrop(W);
   const R = [
-    // the market-goer: from her door to the well, the stall (a basket from there), a seat in the square, home
-    { id: 'oda', char: 'lharWoman', tint: '#fff0e0', speed: 1.15, start: 2, color: '#f0b080', stops: ok([
-      home('oda_home', -65.5, 11, [14, 22]),
-      look('oda_dry', -44.0, -6.0, WELL.x, WELL.z, [6, 9], { stage: 0, gest: ['shrug', 'sigh'] }),
-      look('oda_well', -44.9, -6.4, WELL.x, WELL.z, [5, 8], { stage: 1 }),
-      look('oda_stall', -47.25, -1.61, -47.93, -1.11, [6, 9], { act: 'browse', when: [0, 0.75], carry: 'basket' }),   // (0.6 m before the counter's north half, facing it; 1.2 m from Pippa)
-      bench('oda_bench', -49, -7.4, [18, 28]),
+    // NPCS-179 (P178, the user 28.11: a quarter fewer of the busy places' generic walkers, every named person kept): Oda the
+    // market-goer, Marda the harbour walker and Granny Ume left Citadel's streets (12 → 9 of them; their lines stay in
+    // text/walkers.js). Two of LBA2's people walk part of what they walked (docs/lba-maturity/NPCS-179.md):
+    // Zed, LBA2's mushroom picker: his warm rings on the lawns (npcs179world.js ZED_RINGS; round the heat posts once they
+    // are lit), the bench by the lane's top, home; in the evacuation he waits on a plaza bench with his basket
+    { id: 'zed', char: 'hesk', tint: '#ffffff', speed: 0.85, start: 0, color: '#c8b070', colors: ZED_COLORS, kit: ['strawHat'], stops: ok([
+      look('zed_ring', ZED_RINGS[0].x - 0.75, ZED_RINGS[0].z, ZED_RINGS[0].x, ZED_RINGS[0].z, [14, 20], { act: 'tend', carry: 'basket', stage: [0, 1] }),
+      look('zed_ring2', ZED_RINGS[1].x - 0.75, ZED_RINGS[1].z, ZED_RINGS[1].x, ZED_RINGS[1].z, [12, 18], { act: 'tend', stage: [0, 1] }),
+      bench('zed_bench', -43.3, 43.4, [26, 40], { stage: [0, 1] }),
+      home('zed_home', ZED_DOOR.x, ZED_DOOR.z, [10, 16], { stage: [0, 1], carry: null }),
+      home('zed_pack', ZED_DOOR.x, ZED_DOOR.z, [6, 10], { stage: 2, carry: 'basket' }),
+      bench('zed_evac', -53.3, 34.4, [20, 30], { stage: 2 }),
+    ]) },
+    // Felix, LBA2's fisherman who only catches crabs: his rod over the quay's south edge, his crab pot, the crabs to Neska
+    // at the trading house (the Esmers pay double), Marda's old bench, his house by the quay; in the evacuation he stands
+    // by the pier offering his boat
+    { id: 'felix', char: 'ilka', tint: '#ffffff', speed: 0.8, start: 0, color: '#e8d060', colors: FELIX_COLORS, kit: ['rod'], stops: ok([
+      D('felix_fish', FELIX_FISH.x, FELIX_FISH.z, { a: Math.PI, dur: [40, 60], stage: [0, 1], gest: ['sigh'] }),
+      look('felix_pot', CRAB_POT.x, CRAB_POT.z + 0.75, CRAB_POT.x, CRAB_POT.z, [6, 9], { act: 'tend', carry: 'basket', stage: [0, 1] }),
+      look('felix_sell', FELIX_SELL.x, FELIX_SELL.z, FELIX_SELL.tx, FELIX_SELL.tz, [6, 9], { act: 'put', carry: null, stage: [0, 1] }),
+      bench('felix_bench', -94.4, 30.3, [20, 30], { stage: [0, 1] }),
+      look('felix_warm', -101.42, 31.48, -100.55, 31.25, [8, 12], { stage: 1, act: 'warm' }),
+      home('felix_home', -99.1, 31.5, [8, 12], { stage: [0, 1] }),
+      look('felix_boat', -118.6, 38.5, -122, 38.5, [30, 45], { stage: 2, gest: ['nod'] }),
+      home('felix_pack', -99.1, 31.5, [6, 10], { stage: 2 }),
     ]) },
     // the old man: benches along the lane, the well, a long look at the pump
     { id: 'brix', char: 'desertTrader', tint: '#e8e4f0', speed: 0.8, start: 0, color: '#b8d8a0', stops: ok([
@@ -163,15 +182,6 @@ export function citadelRoster(game) {
       D('dot_hop', hopStart.x, hopStart.z, { a: HOP.a, dur: [16, 24], play: 'hop' }),
       bench('dot_bench', -34.6, 43.6, [14, 20], { play: 'swing' }),   // (BENCHES-1: the bench by the spaceport bridge's foot, looking at the shuttles: Ume's, who stands, so it is free; on the plaza's she found Tilde seated as often as not)
     ]) },
-    // the harbour walker: the plaza's sign, the benches along the harbour path, the quay's gate
-    { id: 'marda', char: 'yorna', tint: '#ffffff', speed: 1.1, start: 1, color: '#e08a8a', stops: ok([
-      look('marda_sign', -52.6, 29.4, -50.5, 30, [4, 6]),
-      bench('marda_b1', -67.9, 28.4, [18, 26]),
-      look('marda_mid', -82.0, 36.0, -90, 33, [5, 8], { act: 'rest' }),
-      look('marda_gate', -95.8, 37.4, -102, 36, [6, 9]),
-      look('marda_warm', -101.42, 31.48, -100.55, 31.25, [8, 12], { stage: 1, act: 'warm', gest: ['sigh'] }),   // (the quay house's heat post; POLISH-14 b: by its front wall now, she stands on its far side from the door, town.js)
-      bench('marda_b2', -94.4, 30.3, [18, 26]),
-    ]) },
     // the porter: a crate from the quay's pile to the pile at the stall's end, and back empty (TOWN-LIFE-2: the crate he takes
     // comes off the quay's pile and stays on the stall's: townbusy.js; he used to pick it up from the bare harbour path)
     { id: 'tobb', char: 'farmerC', tint: '#ffffff', speed: 1.0, start: 0, color: '#e8a860', stops: ok([
@@ -201,13 +211,6 @@ export function citadelRoster(game) {
         ...(W.well ? [D('tibbo_well', W.well.x - 2.2, W.well.z - 1.8, { a: A(W.well.x - 2.2, W.well.z - 1.8, W.well.x, W.well.z), dur: [6, 9] })] : []),
       ] }];
     })(),
-    // the old woman: two benches by the lane's middle and what she sees from each
-    { id: 'ume', char: 'lharElder', tint: '#ffffff', speed: 0.75, start: 0, color: '#c8a0f0', stops: ok([
-      bench('ume_b1', -34.6, 43.6, [30, 46]),
-      look('ume_look', -41.0, 38.5, -44, 33, [6, 10]),
-      bench('ume_b2', -43.3, 43.4, [30, 46]),
-      look('ume_pump', -46.6, 56.4, -43, 64, [6, 10]),
-    ]) },
   ];
   return R;
 }
@@ -298,7 +301,7 @@ export function ambientDefs(game) {
   const add = (r) => {
     if (!r.stops.length) return;
     const s0 = r.stops[r.start % r.stops.length];
-    out.push({ id: r.id, name: 'n_' + r.id, char: r.char, tint: r.tint, speed: r.speed, color: r.color, ambient: true, x: s0.x, z: s0.z, angle: s0.a ?? 0, round: r.stops, start: r.start });
+    out.push({ id: r.id, name: 'n_' + r.id, char: r.char, tint: r.tint, speed: r.speed, color: r.color, ...(r.colors ? { colors: r.colors, dress: 0 } : {}), ...(r.kit ? { kit: r.kit } : {}), ambient: true, x: s0.x, z: s0.z, angle: s0.a ?? 0, round: r.stops, start: r.start });
   };
   for (const r of citadelRoster(game)) add(r);
   const pend = (ids, bodies) => { for (const id of ids) out.push({ id, name: 'n_' + id, char: bodies[id], tint: '#ffffff', ambient: true, x: 0, z: 0, angle: 0, pending: true, color: '#ffffff' }); };

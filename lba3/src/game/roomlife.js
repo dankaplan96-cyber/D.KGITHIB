@@ -77,6 +77,7 @@ import { NBRHOUSE_PLAN } from './nbrhouse.js';
 import { NELLHOUSE_PLAN } from './nellhouse.js';
 import { BAGGAGE_PLAN } from './baggage.js';
 import { TERMINAL_PLAN } from './terminal.js';
+import { BLOOP } from './npcs179world.js';
 import { ZTERMINAL_PLAN } from './zterminal.js';
 import { APRON } from './spaceport.js';
 import { SCHOOL_ROOM, UPPER_ROOM } from './storylife.js';
@@ -194,6 +195,14 @@ export const ROOMS = {
         L('kip_chat', tvSofa.x + 0.4, tvSofa.z + 1.6, tvSofa.x - 0.6, tvSofa.z + 1.6, 'stand', [22, 30], { pair: 'juke', mate: 'fenn' }),
         S('kip_table', by(tvChair(2, 0), -0.9, -0.25), seatOf(tvChair(2, 0), SEAT.chair), [25, 35]),
       ] },
+      // NPCS-179: Old Tim, LBA2's waiter at Luc's, fifty years at these tables (our Tim, the Quetch boy, is named after
+      // him: story/npcs179.js): a table's free corner, the far table, a wait at the bar's end; his tray and bow tie.
+      // Not in the evacuation (the room keeps Luc only)
+      { id: 'oldtim', char: 'lharElder', colors: { tunic: '#f2eee4', tunicTrim: '#1e1e26', belt: '#1e1e26' }, kit: ['tray', 'bowTie'], tint: '#ffffff', color: '#e8e0c8', speed: 0.7, start: 0, stops: [
+        L('otim_t3', TV.tables[3][0] - 1.05, TV.tables[3][1] - 0.9, TV.tables[3][0], TV.tables[3][1], 'put', [5, 8], { stage: NOW }),
+        L('otim_t2', TV.tables[2][0] + 1.05, TV.tables[2][1] + 0.9, TV.tables[2][0], TV.tables[2][1], 'put', [5, 8], { stage: NOW }),
+        D('otim_bar', TV.BARX + 1.35, TV.BZ1 + 0.65, -Math.PI / 2, 'stand', [12, 18], { stage: NOW, gest: ['sigh'] }),
+      ] },
     ],
   },
   bazoo: {
@@ -211,6 +220,14 @@ export const ROOMS = {
         D('pell_rabbit', ...bzAt('rabbit', 1.0), 'browse', [8, 12], { gest: ['shrug'] }),
         D('pell_corner', ...bzAt('corner', 1.05), 'browse', [6, 9]),
         D('pell_jars', ...bzAt('bowl', 0.95), 'browse', [8, 12]),
+      ] },
+      // NPCS-179: Miss Bloop, LBA2's museum keeper, in the corner she rents of the museum's old building (npcs179world.js
+      // BLOOP: her case, the tunic, the bust): her case, the bust dusted, a word with Mr Bazoo over the counter's end.
+      // Not in the evacuation (the room keeps Mr Bazoo only)
+      { id: 'missbloop', char: 'yorna', colors: { tunic: '#9a6ab8', tunicTrim: '#f2d8a0', belt: '#5a3a6a' }, kit: ['halfMoons', 'rosette'], tint: '#ffffff', color: '#c8a0e0', speed: 0.75, start: 0, stops: [
+        L('bloop_case', BLOOP.case.x, BLOOP.case.z - 0.9, BLOOP.case.x, BLOOP.case.z, 'browse', [16, 24], { stage: NOW }),
+        L('bloop_bust', BLOOP.bust.x + 0.15, BLOOP.bust.z - 0.75, BLOOP.bust.x, BLOOP.bust.z, 'reach', [6, 9], { stage: NOW }),
+        D('bloop_bazoo', BA.CX - BA.CW / 2 - 0.55, BA.CZ - 0.2, Math.PI / 2, 'stand', [8, 12], { stage: NOW, gest: ['nod'] }),
       ] },
     ],
   },
@@ -331,6 +348,26 @@ export const ROOMS = {
         TQ.stop('pq_queue', 2, [20, 30], { gest: ['shrug'], carry: 'basket' }),
         S('pq_seat', by(tmSeat(2), -0.75, 0), seatOf(tmSeat(2), SEAT.termSeat), [20, 30], { carry: 'basket', stage: EVAC }),
       ] },
+      // NPCS-179: Ferdi, the boy who wanted to be a spaceman (LBA2's class, taken by the Esmers' ship), the spaceship's
+      // second pilot: grounded with the rest in chapters 1–3, flying from chapter 4. A seat in the back row, a coffee at the
+      // café's end, a word at the ticket counter
+      { id: 'ferdi', char: 'farmerC_b', colors: { tunic: '#3a5a8a', tunicTrim: '#d8b04a', belt: '#3a2a1a', pants: '#2a3048' }, kit: ['pilotCap', 'pilotScarf'], tint: '#ffffff', color: '#a8c0e8', speed: 0.95, start: 0, when: 'always', stops: [
+        S('ferdi_seat', by(tmSeat(7), -0.75, 0), seatOf(tmSeat(7), SEAT.termSeat), [30, 45]),
+        D('ferdi_coffee', TM.KX + 1.75, TM.KZ + 0.75, -Math.PI / 2, 'browse', [8, 12]),
+        ask('ferdi_ask', -1.2, [6, 9], { stage: NOW, gest: ['shrug'] }),
+      ] },
+      // P184 (the pilot tester: some Zeelichians at Citadel Spaceport too): Vrell, an Esmer traveller (stuck on Twinsun
+      // while the flights are grounded; going home and back once they fly); Maun, an Esmer of the ship's crew, while they
+      // fly. Esmers stand (walkers.js canSit). Not in the evacuation (the project's ships carry Twinsunians)
+      { id: 'zp_vrell', char: 'nara_b', colors: { tunic: '#3a8a7a', tunicTrim: '#f2d8a0', belt: '#f2d8a0' }, tint: '#ffffff', color: '#a0e0d0', speed: 0.8, start: 0, when: ['grounded', 'flying', 'after'], stops: [
+        L('vrell_wall', TM.LX + 2.8, 3.4, TM.LX, 3.4, 'stand', [20, 30], { carry: 'case', gest: ['sigh'] }),
+        ask('vrell_ask', 0.2, [6, 9], { stage: NOW }),
+        L('vrell_trolley', TM.trolley.x + 0.8, TM.trolley.z + 0.9, TM.trolley.x, TM.trolley.z, 'put', [5, 8], { carry: null }),
+      ] },
+      { id: 'zp_maun', char: 'oku_b', colors: { tunic: '#e8e4f2', tunicTrim: '#4a6ab0', belt: '#4a6ab0' }, tint: '#ffffff', color: '#c0c8f0', speed: 0.85, start: 0, when: 'flying', stops: [
+        ask('maun_desk', 2.6, [10, 14], { gest: ['nod'] }),
+        L('maun_seats', 0.1, 1.9, -1.2, 1.9, 'stand', [10, 16]),
+      ] },
     ],
   },
   // Zeelich Spaceport's terminal: Velo at the departures counter, Pask the porter taking cases down from the arrivals
@@ -394,6 +431,13 @@ const CITADEL_PORT = [
     D('gurt_ship', AP.checks[2].x, AP.checks[2].z, AP.checks[2].a, 'reach', [6, 9]),        // (the hold's side of the hull)
     L('gurt_trolley', 9.6, 35.4, 10.4, 34.4, 'put', [5, 7]),
     L('gurt_cargo', 11.0, 46.3, 12.6, 45.6, 'browse', [10, 14]),
+  ] },
+  // NPCS-179 (P184): Tosk, an Esmer loader, with Gurt at the cargo: off the stack's far side, onto the trolley, the cargo
+  // stacks (every phase: the cargo flies when the passengers do not); clear of the walkway and the pad's ring
+  { id: 'zp_tosk', char: 'xil', colors: { tunic: '#c8783a', tunicTrim: '#5a3a2a', belt: '#5a3a2a' }, tint: '#ffffff', color: '#e8b080', speed: 0.9, start: 2, when: 'always', stops: [
+    L('tosk_crates', 11.7, 30.5, 10.45, 28.75, 'put', [5, 8], { carry: 'crate' }),
+    L('tosk_trolley', 11.3, 35.3, 10.4, 34.4, 'put', [5, 7], { carry: null }),
+    L('tosk_cargo', 11.7, 44.1, 12.6, 45.6, 'browse', [8, 12]),
   ] },
   { id: 'rhun', char: 'worker', tint: '#e8ecf4', color: '#c8d0e0', speed: 0.85, start: 0, when: 'always', stops: [
     D('rhun_list', TOOLS.x, TOOLS.z, TOOLS.a, 'browse', [10, 14]),                            // (the checklist on the tool trolley)
@@ -481,7 +525,7 @@ export function placeDefs(game) {
   const out = [], G = game.regions;
   const add = (p, place, round, extra = {}) => {
     const s0 = round ? round[p.start % round.length] : null;
-    out.push({ id: p.id, name: 'n_' + p.id, ...(p.lines ? { lines: p.lines } : {}), char: p.char, tint: p.tint, speed: p.speed, color: p.color, ambient: true, indoor: true, room: place,
+    out.push({ id: p.id, name: 'n_' + p.id, ...(p.lines ? { lines: p.lines } : {}), char: p.char, tint: p.tint, speed: p.speed, color: p.color, ...(p.colors ? { colors: p.colors, dress: 0 } : {}), ...(p.kit ? { kit: p.kit } : {}), ambient: true, indoor: true, room: place,
       stays: !!p.stays, when: p.when || null, start: p.start || 0, ...(round ? { x: s0.x, z: s0.z, angle: s0.a ?? 0, round } : { x: 0, z: 0, angle: 0, pending: true }), ...extra });
   };
   for (const [rid, R] of Object.entries(ROOMS)) {

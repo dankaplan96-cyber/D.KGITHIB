@@ -437,11 +437,11 @@ const benchC = await benchCheck('citadel', true);
 check(`Citadel: at each of its ${benchC.length} bench stops a resident sits ON the seat (no part of the body under the seat's top or behind the backrest, the bottom resting on the seat), or, one who cannot sit (a dress to the ankles), stands by the bench clear of it`,
   benchC.length >= 10 && benchC.filter((m) => m.sits).length >= 6 && benchC.every((m) => m.sits ? m.st === 'seated' && m.under === 0 && m.behind === 0 && m.rest > -0.015 && m.rest < 0.06 : m.st === 'dwell' && m.under === 0 && m.behind === 0 && !m.inBrick), benchC.map((m) => [m.sid, m.char, m.sits ? 'sits' : 'stands', m.under, m.behind, m.rest, m.inBrick]));
 
-// two rounds share a bench (Brix's lane2 and Ume's b2): one sits, the other comes and stands by it (never two on one seat).
+// two rounds share a bench (Brix's lane2 and Ume's b2; NPCS-179: Zed's bench now, Granny Ume retired — `ume` below is Zed): one sits, the other comes and stands by it (never two on one seat).
 // (Ume, a robe to the ankles, no longer sits since 2.11: Brix sits first and Ume comes; then the seat-taken rule itself, with
 //  Dot, who does sit, sent to Brix's taken bench)
-const share = await ev(() => { const G = game, W = G.walkers, ume = W.res.find((r) => r.def.id === 'ume'), brix = W.res.find((r) => r.def.id === 'brix');
-  const iu = ume.stops.findIndex((s) => s.id === 'ume_b2'), ib = brix.stops.findIndex((s) => s.id === 'brix_lane2');
+const share = await ev(() => { const G = game, W = G.walkers, ume = W.res.find((r) => r.def.id === 'zed'), brix = W.res.find((r) => r.def.id === 'brix');
+  const iu = ume.stops.findIndex((s) => s.id === 'zed_bench'), ib = brix.stops.findIndex((s) => s.id === 'brix_lane2');
   for (const q of W.res) if (q !== ume && q !== brix) q.away = 'test';
   brix.ri = ib; brix.slotAt(brix.stops[ib]); brix.st = 'dwell'; brix.tmr = 999;   // (Brix up from any bench first)
   brix.ri = ib; brix.slotAt(brix.stops[ib]); brix.arrived(brix.stops[ib], true); brix.tmr = 999; G.step(1.0, 1 / 30); brix.tmr = 999;
