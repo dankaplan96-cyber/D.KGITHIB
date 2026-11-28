@@ -25,7 +25,7 @@ import '../text/stuck190.js';
 import { revealBeat, twoShot, solidAt } from './revealcam.js';
 import { LiftThread } from './zeelift.js';
 import { f58, DRONE_EARLY, ZGUARD_PAUSE } from '../fight58.js';
-import { outdoorWannie } from '../characters.js';   // (CHARS-175 P177: a Wannie in Zeelich's sun wears the dark hood, with ?chars175=wannie)
+import { outdoorWannie } from '../characters.js';   // (CHARS-175 P177: a Wannie in Zeelich's sun wears the dark hood)
 //
 // MILLS (REVIEW-TASKS-19-11 task 5): the brakes have a cost. The plaza fountain and the pumps up to the east terraces run
 // off the same mills (zeelich.js R.fountain: it runs while all three turn). The first brake stops it: a cut-away to the

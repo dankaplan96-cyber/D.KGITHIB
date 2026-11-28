@@ -526,13 +526,12 @@ LOOKS.blTrader = { ...LOOKS.desertTrader, poly: 'desertTrader' };
 
 LOOKS.twinsenSculpt = { ...LOOKS.twinsen, poly: null };
 
-// ------------------------------------------------------------------ CHARS-175: the character pass, for the user's pick
-// (P175, P176, P177, P183; keep P174 and P184; docs/lba-maturity/CHARS-175.md). Behind the switch ?chars175= (or the settings'
-// `chars175`, read once at start): `new` (or `all`) is every row, a comma list picks rows (`quetch,bunny,arthur=b`), `old` or
-// nothing is the game as before. Each row changes the looks it names (below) and takes their models from assets/poly175/
-// (tools/chars175-build.mjs builds them on the changed skeletons; Joe's row is his height alone, no new model). Without the
-// switch nothing is fetched or changed. Twinsen, Zoé, the guards, the Spheros, the Mosquibees, the Sups, Vesk and Baldino are
-// in no row. The bunny and citadel rows share six models: either turns on both (one rebuild to take one without the other).
+// ------------------------------------------------------------------ CHARS-175: the character pass (the user's picks, 28.11)
+// (P175, P176, P177, P183; keep P174 and P184; docs/lba-maturity/CHARS-175.md, the before/after sheet captures/chars-175/).
+// Applied to LOOKS here, once, at load: every row the user approved, and Arthur's option C. The models in assets/poly/ are built
+// on these looks (tools/dump-skeletons.mjs, then tools/blender/cast_poly.py under tools/blender/nobpy), so a rebuild keeps them.
+// The guards and Baldino follow in height only (their scale; the same models). Twinsen, Zoé, the Spheros, the Mosquibees, the
+// Sups and Vesk are not changed; the looks as they were are in git (before this commit) and in the doc.
 const r3 = (x) => Math.round(x * 1000) / 1000;
 const Q175_MEN = ['gilbert', 'worker', 'worker_b', 'archivist', 'archivist_b', 'farmerA', 'farmerA_b', 'lharMan', 'lharMan_b', 'dallan'];
 const Q175_WOMEN = ['councilB', 'lharWoman', 'kira', 'lharWoman_b', 'tarra', 'nell'];
@@ -541,7 +540,7 @@ const G175 = ['doran', 'bram', 'hesk', 'yorna', 'councilC', 'farmerC', 'farmerC_
 const F175 = { nara: '#f28a3c', nara_c: '#f28a3c', nara_b: '#e8843a', oku: '#d97c38', oku_b: '#d97c38', xil: '#f4964a', keeper: '#f0903e', keeper_b: '#f0903e', clerk: '#ee9446', clerk_b: '#ee9446', councilChair: '#f2883a' };
 const W175 = { zmole1: 1.06, zmole1_b: 1.06, zmole2: 0.9, zmole2_b: 0.9 };
 const HOOD175 = '#1e1a24';
-export const C175_ROWS = {
+const C175_ROWS = {
   // 1 + 3: adult Quetches nearer Twinsen's and Zoé's build: a head 30 % bigger, fuller body and limbs, broader shoulders,
   // a sturdier neck; the women 0.95, the men 1.0 of the shared skeleton (children, Arthur, Vesk and the guards unchanged)
   quetch: () => Object.fromEntries([...Q175_MEN, ...Q175_WOMEN].map((n) => {
@@ -552,7 +551,7 @@ export const C175_ROWS = {
   // stay taller than Twinsen (their scale trimmed as the bigger head lifts them)
   bunny: () => Object.fromEntries(B175.map((n) => {
     const L = LOOKS[n], wiz = n === 'bersimon' || n === 'magus';
-    return [n, { headS: r3((L.headS || 1) * 1.7), headN: [14, 10], ...(n === 'pippa' ? { cp: { cheekS: 1.1 } } : {}), earK: 0.72, bulk: L.slim ? 1.5 : 1.42, limbS: 1.55, neckS: 1.6, shoulders: 1.2, legLen: 0.9, height: wiz ? 1.18 : n === 'lharElder' ? 0.9 : Math.max(L.height || 1, 0.96) }];
+    return [n, { headS: r3((L.headS || 1) * 1.7), headN: [14, 10], eyeScale: r3((L.eyeScale || 1) * 0.75), ...(n === 'pippa' ? { cp: { cheekS: 1.1, mouthLift: 1.0, mouthW: 1.0 } } : {}), earK: 0.72, bulk: L.slim ? 1.5 : 1.42, limbS: 1.55, neckS: 1.6, shoulders: 1.2, legLen: 0.9, height: wiz ? 1.18 : n === 'lharElder' ? 0.9 : Math.max(L.height || 1, 0.96) }];
   })),
   // 4: Grobos taller on longer legs (the body no longer sits on the ground), bigger, friendlier eyes, the mouth wider each
   // side of the trunk (read under it from the front)
@@ -574,55 +573,23 @@ export const C175_ROWS = {
     weaver: { outfit: 'dress', hem: 0.42, tunic: '#e04a8a', tunicTrim: '#f2d8a0', pants: '#f2e2cc' },
   }),
   // 10: Ker'aooc the healing wizard a Sphero (the user 28.11): his blue robe, his tall blue hat with the white pompom, a long
-  // white beard; his brown face and dark eyes
+  // white beard; a light brown face, pale blue-grey eyes and white brows (dark eyes read as dark glasses on a Sphero's)
   keraooc: () => ({ keraooc: { race: 'sphero', kid: false, outfit: undefined, stout: undefined, noEars: undefined, beardLong: undefined, pads: undefined, bells: undefined, hatStraight: undefined,
     tunic: '#236787', tunicTrim: '#1f5777', skin: '#cfa47e', eyes: '#6a9ab0', brows: '#ebdfd7', hair: '#236787', shoes: '#1f5777', hat: '#236787', pompom: '#f0eef8', beard: '#ebdfd7', robe175: true, armLen: 0.92, height: 1.0 } }),
 };
-// 6: Arthur, three options (the user picks one; ?chars175=arthur=b): each a look of its own for the sheet, and Arthur's when picked
-export const ARTHUR175 = {
-  a: { name: 'Skipper', look: { hem: 0.62, tunic: '#f2f0e8', tunicTrim: '#c8c4b8', belt: '#2a2a2a', pants: '#2a4a8a', shoes: '#2a2a2a', vest: '#e8502a', vestBand: '#f4f0e6', rolled: true, pouch: undefined, hair: '#5a3218', cp: { strap: '#6a4a2a' } } },
-  b: { name: 'Tinkerer', look: { hem: 0.55, tunic: '#2a86ad', tunicTrim: '#1d5e7a', belt: '#5a3a1a', pants: '#e8d8b0', shoes: '#6a3a1a', apron: '#8a5a34', goggles: true, cp: { gogglesUp: true, gogglesGlass: true, pockets: true, pocketY: 0.06 } } },
-  c: { name: 'Twinsen\'s heir', look: { hem: 0.5, tunic: '#2a86ad', tunicTrim: '#1d5e7a', belt: '#d36b4b', pants: '#f2ead6', shoes: '#d36b4b', hairStyle: 'tail', collar: true, collarColor: '#b32b27', pouch: undefined, cp: { strap: '#7a4a2a' } } },
-};
-export const CHARS175 = (() => {
-  let s = '';
-  try { s = (typeof location !== 'undefined' && new URLSearchParams(location.search).get('chars175')) || JSON.parse(localStorage.getItem('sunshard_settings_v1'))?.chars175 || ''; } catch { /* no storage */ }
-  const rows = new Set();
-  let arthur = 'a';
-  for (const w of String(s).toLowerCase().split(',').map((x) => x.trim()).filter(Boolean)) {
-    if (w === 'new' || w === 'all') { Object.keys(C175_ROWS).forEach((r) => rows.add(r)); rows.add('arthur'); }
-    else if (w.startsWith('arthur')) { rows.add('arthur'); const o = w.split('=')[1]; if (ARTHUR175[o]) arthur = o; }
-    else if (C175_ROWS[w]) rows.add(w);
-  }
-  // (the bunny and citadel rows share six models, built together: either one turns on both, so a body never meets a skeleton
-  //  it was not built on; to take one alone, rebuild those six with that row only — docs/lba-maturity/CHARS-175.md)
-  if (rows.has('bunny') || rows.has('citadel')) { rows.add('bunny'); rows.add('citadel'); }
-  return { rows, arthur };
-})();
-// the looks whose model comes from assets/poly175/<file>.json: look name → file name
-export const C175_POLY = {};
-const C175_OLD = {};   // (each changed look as shipped: put back if its new model does not load, so a body always fits its skeleton)
-if (CHARS175.rows.size) {
-  for (const r of CHARS175.rows) {
-    if (r === 'arthur') continue;
-    for (const [n, o] of Object.entries(C175_ROWS[r]())) {
-      C175_OLD[n] ??= { ...LOOKS[n] };
-      Object.assign(LOOKS[n], o, o.cp ? { cp: { ...(LOOKS[n].cp || {}), ...o.cp } } : {});
-      if (r !== 'joe') C175_POLY[n] = n;
-    }
-  }
-  if (CHARS175.rows.has('wannie')) for (const n of ['zmole1', 'zmole2']) { LOOKS[n + '_h'] = { ...LOOKS[n], hood: HOOD175 }; C175_POLY[n + '_h'] = n + '_h'; }
-  if (CHARS175.rows.has('arthur')) {
-    const base = { ...LOOKS.arthur };
-    C175_OLD.arthur ??= base;
-    for (const [k, o] of Object.entries(ARTHUR175)) { LOOKS['arthur_' + k] = { ...base, headS: 1.04, ...o.look, castAs: 'arthur' }; C175_POLY['arthur_' + k] = 'arthur_' + k; }
-    LOOKS.arthur = { ...LOOKS['arthur_' + CHARS175.arthur] };
-    C175_POLY.arthur = 'arthur_' + CHARS175.arthur;
-  }
-  LOOKS.blTrader = { ...LOOKS.desertTrader, poly: 'desertTrader' };
-}
-// P177: a Wannie in the open on Zeelich's surface wears the dark hood (the wannie row on): the placements ask for it by this
-export const outdoorWannie = (look) => (CHARS175.rows.has('wannie') && (look === 'zmole1' || look === 'zmole2') ? look + '_h' : look);
+// 6: Arthur, Twinsen's heir (the user's pick, option C of three on the sheet): his father's blue and orange belt, a little
+// ponytail, a red scarf in his mother's colour, a satchel strap; his head a little bigger (0.92 → 1.04)
+const ARTHUR175 = { hem: 0.5, tunic: '#2a86ad', tunicTrim: '#1d5e7a', belt: '#d36b4b', pants: '#f2ead6', shoes: '#d36b4b', hairStyle: 'tail', collar: true, collarColor: '#b32b27', pouch: undefined, cp: { strap: '#7a4a2a' } };
+// the guards and Baldino: their height only, beside the taller townsfolk (Grobos ×1.18 as the civilians' height grew, the
+// Quetch guard ×1.05 as the Quetch men's)
+const HEIGHT175 = { guard: 1.24, vguardG: 1.23, baldino: 1.2, vguard: 1.07 };
+for (const r of Object.values(C175_ROWS)) for (const [n, o] of Object.entries(r())) Object.assign(LOOKS[n], o, o.cp ? { cp: { ...(LOOKS[n].cp || {}), ...o.cp } } : {});
+for (const [n, h] of Object.entries(HEIGHT175)) LOOKS[n].height = h;
+for (const n of ['zmole1', 'zmole2']) LOOKS[n + '_h'] = { ...LOOKS[n], hood: HOOD175 };
+LOOKS.arthur = { ...LOOKS.arthur, headS: 1.04, ...ARTHUR175, castAs: 'arthur' };
+LOOKS.blTrader = { ...LOOKS.desertTrader, poly: 'desertTrader' };
+// P177: a Wannie in the open on Zeelich's surface wears the dark hood: the placements ask for it by this (story/chapter2.js)
+export const outdoorWannie = (look) => (look === 'zmole1' || look === 'zmole2' ? look + '_h' : look);
 
 // ------------------------------------------------------------------ body design
 function design(L) {
@@ -1889,15 +1856,6 @@ export async function preloadCharacters() {
   await Promise.all(names.map(async (n) => {
     try { const r = await fetch(`assets/poly/${n}.json`); if (r.ok) POLY[n] = await r.json(); } catch { /* falls back to the sculpt */ }
   }));
-  // (CHARS-175: with the switch on, the changed looks' models from assets/poly175/; a missing one keeps the shipped model,
-  //  whose skeleton then no longer matches the changed look: tools/chars175-build.mjs builds them all)
-  await Promise.all(Object.entries(C175_POLY).map(async ([n, f]) => {
-    let ok = false;
-    try { const r = await fetch(`assets/poly175/${f}.json`); if (r.ok) { POLY[n] = await r.json(); ok = true; } } catch { /* the shipped model */ }
-    // (not there — a packed build carries assets/poly/ only, tools/game-files.mjs —: the look as shipped, with its shipped model)
-    if (!ok && C175_OLD[n]) { for (const k of Object.keys(LOOKS[n])) delete LOOKS[n][k]; Object.assign(LOOKS[n], C175_OLD[n]); }
-  }));
-  if (C175_OLD.desertTrader && LOOKS.desertTrader.legLen == null) LOOKS.blTrader = { ...LOOKS.desertTrader, poly: 'desertTrader' };
   const sv = sleeveVariant();
   if (sv && POLY.twinsen) {
     try { const r = await fetch(`assets/poly/twinsen-sleeve${sv}.json`); if (r.ok) POLY.twinsen = applyPolyDelta(POLY.twinsen, await r.json()); } catch { /* the default sleeve */ }
