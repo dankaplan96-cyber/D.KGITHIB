@@ -76,7 +76,7 @@ await page.evaluate(() => {
   T.level = () => { an.getFloatTimeDomainData(buf); let p = 0; for (const x of buf) p = Math.max(p, Math.abs(x)); return p; };
   T.wait = (ms) => new Promise((r) => setTimeout(r, ms));
   // a line said in the box as a player would see it: what was heard, the box's text, the voice
-  T.say = async (key, text, { reveal = false, frames = 40 } = {}) => {
+  T.say = async (key, text, { reveal = false, frames = 70 } = {}) => {
     const h0 = B.heardN, p0 = T.plays;
     let peak = 0, active = 0, mouth = 0, since = -1, dubbingAfterReveal = null, boxText = '';
     G.say(key, [text], null, null);
@@ -85,7 +85,8 @@ await page.evaluate(() => {
       if (reveal && i === 3) { G.input.taps.add('KeyE'); G.step(0.02); }
       if (reveal && i === 8) dubbingAfterReveal = B.dubbing;
       peak = Math.max(peak, T.level()); active = Math.max(active, T.audible()); mouth = Math.max(mouth, B.mouth().o);
-      boxText = document.querySelector('#dialog .text')?.textContent || boxText;
+      const bt = document.querySelector('#dialog .text')?.textContent || '';
+      if (bt.length >= boxText.length) boxText = bt;
       if (B.heardN > h0 && since < 0) since = i;
       if (since >= 0 && i > frames && i - since > 20) break;
     }
@@ -113,17 +114,18 @@ check('2b. the same line said twice plays the same file both times', twice.every
 
 // ---- 3. reveal, next line, rapid skipping, closing
 const zoe = L.find((e) => e.speaker === 'zoe' && e.words.length > 50 && e.words.length < 90);
-const S3 = await page.evaluate(async ([k, w]) => {
+const zoe2 = L.find((e) => e.speaker === 'zoe' && e.name !== zoe.name && e.words.length > 30);
+const S3 = await page.evaluate(async ([k, w, w2]) => {
   const G = game, B = G.audio.babble;
   const rv = await T.say(k, w, { reveal: true });
   // a box of two lines: the second releases the first
   const two = { p0: T.plays, active: 0 };
   const h0 = B.heardN;
-  G.say(k, [w, w + ' ']);   // (the second line: the same words, a space more: not dubbed, so Expressive; it must release the first)
+  G.say(k, [w, w2]);   // (two of Zoé's dubbed lines: the second must release the first)
   for (let i = 0; i < 25; i++) { G.step(1 / 30); await T.wait(30); two.active = Math.max(two.active, T.audible()); }
   G.input.taps.add('KeyE'); G.step(0.02); G.input.taps.add('KeyE'); G.step(0.02);
   for (let i = 0; i < 25; i++) { G.step(1 / 30); await T.wait(30); two.active = Math.max(two.active, T.audible()); }
-  two.released = T.utts[T.utts.length - 1]?.released;
+  two.released = T.utts[T.utts.length - 2]?.released;
   G.input.taps.add('KeyE'); G.step(0.02); G.input.taps.add('KeyE'); G.step(0.02);
   await T.wait(300); G.step(0.05);
   two.heard = B.heard.filter((x) => x.i >= h0).map((x) => x.how); two.plays = T.plays - two.p0; two.live = B.live;
@@ -135,9 +137,9 @@ const S3 = await page.evaluate(async ([k, w]) => {
   await T.wait(300); G.step(0.05);
   rapid.plays = T.plays - rapid.p0; rapid.live = B.live; rapid.state = G.state; rapid.audible = T.audible();
   return { rv, two, rapid };
-}, [zoe.nameKey, zoe.words]);
+}, [zoe.nameKey, zoe.words, zoe2.words]);
 check('3a. the text revealed at once (E while it types): the dubbed line is not started again, it goes on to its end', S3.rv.plays === 1 && S3.rv.how.join() === 'real' && S3.rv.dubbingAfterReveal === true, S3.rv);
-check('3b. the next line releases the dubbed one (never two voices); closing leaves nothing playing', S3.two.plays === 1 && S3.two.released === true && S3.two.active <= 1 && S3.two.live === 0, S3.two);
+check('3b. the next line releases the dubbed one (never two voices); closing leaves nothing playing', S3.two.plays === 2 && S3.two.heard.join() === 'real,real' && S3.two.released === true && S3.two.active <= 1 && S3.two.live === 0, S3.two);
 check('3c. rapid skipping through ten dubbed lines never stacks two voices, at most one start per line; the box closes into silence', S3.rapid.active <= 1 && S3.rapid.plays <= 10 && S3.rapid.live === 0 && S3.rapid.state === 'play', S3.rapid);
 
 // ---- 4. a missing file; a line with no file
@@ -175,11 +177,11 @@ const S7 = await page.evaluate(async () => {
   const { t } = await import('/src/game/i18n.js');
   const p0 = T.plays, h0 = B.heardN;
   // two lines: Zoé's 1.0 s subtitle (its words last longer), a gap, then Twinsen's
-  const def = { length: 6, shots: [{ t0: 0, t1: 6, from: { pos: [0, 5, 10], look: [0, 0, 0] } }],
+  const def = { length: 6, shots: [],
     subs: [{ t: 0.3, d: 1.0, who: 'Zoé', text: t('op_zoe_5'), voice: 'n_zoe' }, { t: 3.2, d: 2.0, who: 'Twinsen', text: t('op_tw_2'), voice: 'n_hero' }], finish() {} };
   let after = null, atNext = null, active = 0;
-  await G.playCinematic?.(def);
-  if (!G.cine) { const c = new Cinematic(G, def); G.cine = c; c.start?.(); }
+  const c = new Cinematic(G, def);
+  await c.start();
   for (let i = 0; i < 200 && G.cine; i++) {
     G.step(1 / 30); await T.wait(25);
     const tt = G.cine?.t ?? 0;
