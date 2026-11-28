@@ -6,8 +6,9 @@
 //   0. the static sweep: every speaker the game names (n_* keys in the English text and the voice table) maps to an
 //      Expressive bank in the manifest, except the ones listed silent (machines; signs and places); the synthesis
 //      engine is gone (no live synthesis in Babble, no voicewords.js / voicesynth.js in the game's files)
-//   1. the depot guard's entry complaint, by the story's own code, cold (his bank never asked for before): voiced once,
-//      from his Expressive bank, one utterance
+//   1. the depot guard's entry complaint, by the story's own code (his bank never asked for by name before): voiced once,
+//      from his Expressive bank, one utterance; 1b. a line whose bank is cold (every bank forgotten, the bank answered
+//      late) waits for it and is then voiced once
 //   2. a line from every kind of speaker (the main cast, Vesk and Gilbert, residents of each family, the peoples that
 //      were synthesised before: elves, Zeelich's triangle-heads, Mosquibees, moles, Spheros, Oren, the big creature):
 //      each voiced from an Expressive bank (never synthesised, never silent once its bank is in), started once per line,
@@ -22,13 +23,14 @@
 import { launch, open, menu, checker, optional } from './lib/boot.mjs';
 import fs from 'node:fs';
 const { check, done } = checker({ info: 'always' });
-const DELAY = +(process.env.DELAY ?? 600);
+const DELAY = +(process.env.DELAY ?? 600), SLOW = 900;
 const BLOCK = 'grobo-kid-1.ogg';   // (the Grobo children's only Expressive bank: Pim, Dot)
 optional(new RegExp('assets/voice2/' + BLOCK.replace('.', '\\.')), 'answered 404 on purpose: a bank that is not there (section 4)');
 const { browser, context, page } = await launch();
 await context.route(/assets\/voice2?\/.*\.(ogg|json)$/, async (route) => {
   if (route.request().url().endsWith('/voice2/' + BLOCK)) return route.fulfill({ status: 404, body: '' });
-  await new Promise((r) => setTimeout(r, DELAY)); return route.fallback();
+  // (the Esmer women's banks answered later still: section 1b's wait)
+  await new Promise((r) => setTimeout(r, DELAY + (/\/voice2\/esmer-f-/.test(route.request().url()) ? SLOW : 0))); return route.fallback();
 });
 await open(page, '?nocine');
 await menu(page, 'new');
@@ -64,13 +66,14 @@ await page.evaluate(() => {
   // say one line, step until its voice has started (or ~3 s), let it play, close; what it did
   V161.say = async (key, text, { reveal = false, frames = 50 } = {}) => {
     const h0 = B.heardN, pl0 = V161.plays;
-    let peak = 0, active = 0, mouth = 0;
+    let peak = 0, active = 0, mouth = 0, since = -1;
     G.say(key, [text], null, null);
     for (let i = 0; i < 110; i++) {
       G.step(1 / 30); await V161.wait(30);
       if (reveal && i === 2) { G.input.taps.add('KeyE'); G.step(0.02); }   // (revealed at once: the line's voice must not start again)
       peak = Math.max(peak, V161.level()); active = Math.max(active, B.active); mouth = Math.max(mouth, B.mouth().o);
-      if (B.heardN > h0 && i > frames) break;
+      if (B.heardN > h0 && since < 0) since = i;
+      if (since >= 0 && i > frames && i - since > 25) break;   // (heard for a moment after its voice began)
     }
     const heard = B.heard.filter((x) => x.i >= h0);
     G.input.taps.add('KeyE'); G.step(0.02); if (G.state === 'dialog') { G.input.taps.add('KeyE'); G.step(0.02); }
@@ -103,6 +106,16 @@ const S1 = await page.evaluate(async () => {
 });
 const g1 = S1.heard?.filter((x) => x.startsWith('n_dw_guard')) || [];
 check('1. the depot guard\'s entry complaint (cold bank, the story\'s own code): voiced once, from his Expressive bank, one voice at a time, heard', S1.guard && g1.length >= 1 && g1[0] === 'n_dw_guard:expr' && S1.heard.every((x) => /:expr$/.test(x)) && S1.plays === S1.heard.length && S1.active <= 1 && S1.peak > 0.01, S1);
+
+// ---- 1b. the wait itself: every bank forgotten (voiceBanks reset: nothing decoded, nothing fetched ahead), the manifest
+// and a bank answered late (DELAY, then SLOW ms more): the line starts once its bank is in, voiced once, from it
+const S1b = await page.evaluate(async () => {
+  const G = game, B = G.audio.babble, V = await import('/src/engine/voice.js');
+  V.voiceBanks('assets/voice/');
+  const r = await V161.say('n_nara', 'The wind is turning. Can you feel it?');
+  return { bank: V.exprBankOf(V.voiceFor('n_nara'))?.[0], ...r };
+});
+check(`1b. a cold line waits for its bank (manifest ${DELAY} ms, the bank ${DELAY + SLOW} ms late) and is then voiced once from it, never synthesised`, S1b.how.join() === 'expr' && S1b.plays === 1 && S1b.played.length >= 1 && S1b.played.every((p) => p.startsWith(`x:${S1b.bank}:`)) && S1b.peak > 0.005, S1b);
 
 // ---- 2. every kind of speaker, each line twice
 const LINES = [

@@ -539,14 +539,20 @@ const modeManifest = () => (voiceMode() === 'expressive' ? manifest2() : manifes
 // clauses of planLine, and the length of the clips the line will play from its bank (P161: the same choice the line
 // makes when it is spoken, so the film's timing is the voice's own)
 export function planVoiceLine(v, text, o = {}) {
+  const L = voiceLine(v, text, o);
+  if (L.clips?.picks.length) L.plan.dur = o.maxDur ? Math.min(L.clips.dur, o.maxDur) : L.clips.dur;
+  return L.plan;
+}
+// a line as it will be voiced in the mode in use, without playing it: { plan, clips: { picks, dur, sig } or null (no
+// bank, or the manifest not in yet) }. (tests and tools: sig, the line's fingerprint; o.noLetters: the choice without
+// the letters, for the measurements in VOICES-161.md)
+export function voiceLine(v, text, o = {}) {
   text = spoken(text);   // (HE-TEXT: the English words, whatever the box shows)
-  const meta = metaFor(text), p = planLine(v, text, { ...o, meta, hesitate: hesitates(v, text, meta) });
+  const meta = metaFor(text), plan = planLine(v, text, { ...o, meta, hesitate: hesitates(v, text, meta) });
   const b = v && modeReady() && modeBank(v);
-  if (!b || !p.phrases.length) return p;
+  if (!b || !plan.phrases.length) return { plan, clips: null };
   const info = (b[2] === 'x' ? MAN2 : MANIFEST).banks[b[0]];
-  const L = lineClips(info, b, v, text, p, meta || {}, o.maxDur);
-  if (L.picks.length) p.dur = L.dur;
-  return p;
+  return { plan, clips: lineClips(info, b, v, text, plan, meta || {}, o.maxDur, o.noLetters) };
 }
 // (tests and tools: how long a speaker's line is heard in Classic, from their bank's clips, else its plan)
 export function classicLength(v, text, o = {}) {
@@ -599,7 +605,8 @@ function prefetch() {
   if (!M || PREFETCHED.has(set) || typeof fetch !== 'function') return;
   PREFETCHED.add(set);
   const ids = Object.keys(M.banks).sort((a, b) => (!!M.banks[b].family - !!M.banks[a].family) || a.localeCompare(b));
-  let chain = Promise.resolve();
+  // (a few seconds after the first lines, so the scene's own files and the speakers in view come first)
+  let chain = new Promise((r) => setTimeout(r, 3000));
   for (const id of ids) {
     const key = set === 'x' ? 'x:' + id : id;
     chain = chain.then(() => {
@@ -703,13 +710,13 @@ function hesitates(v, text, meta) { return !!v && v.manner === 'hesitate' && !me
 // gaps and the rate: tests compare two sayings of a line by it). b: [bank id, rate, set]. The line is fitted to maxDur (a
 // cinematic's subtitle): each clause a shorter clip first, longest first, then its last clauses are left out; the clips
 // are never stretched.
-function lineClips(info, b, v, text, plan, meta, maxDur) {
+function lineClips(info, b, v, text, plan, meta, maxDur, noLetters = false) {
   const [id, rate, set] = b, seed = hashStr(`${set}:${id}:${v.id}|${text}`), used = new Set(), picks = [];
   const x = set === 'x';
   if (plan.phrases[0]?.g.syl[0]?.hum && info.len.hm) { const c = exprClip(info, 'hm', 1, seed, { used }); if (c) picks.push({ c, gap: HM_GAP }); }
   plan.phrases.forEach((ph, i) => {
     const next = plan.phrases[i + 1];
-    const o = { used, letters: lettersOf(ph.s) };
+    const o = { used, letters: noLetters ? null : lettersOf(ph.s) };
     if (x) Object.assign(o, { acc: ph.emph ? accentAt(ph.s, ph.emph) : null, breath: i === 0 && !!meta.breath, hes: i === 0 && !!meta.hesitate });
     const c = exprClip(info, ph.intent, ph.n, (seed + i * 31) >>> 0, o);
     const pause = next ? next.t0 - (ph.t0 + ph.g.dur) : 0;
@@ -722,7 +729,7 @@ function lineClips(info, b, v, text, plan, meta, maxDur) {
       if (!p) break;
       p.ph = { ...p.ph, n: Math.max(1, Math.floor(p.ph.n * 0.7)) };
       used.delete(p.c.id);
-      const c = exprClip(info, p.ph.intent, p.ph.n, (seed + 97 * k) >>> 0, { used, letters: lettersOf(p.ph.s) });
+      const c = exprClip(info, p.ph.intent, p.ph.n, (seed + 97 * k) >>> 0, { used, letters: noLetters ? null : lettersOf(p.ph.s) });
       if (c) p.c = c; else used.add(p.c.id);
     }
     while (picks.length > 1 && total() > maxDur) picks.pop();

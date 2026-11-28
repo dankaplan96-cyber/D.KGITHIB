@@ -32,6 +32,15 @@ Logs: the audit's `/dev/shm/t986-audit/suite/log-<suite>.txt`; AUDIT-FIX's `/dev
 | `camsteady` (default order) | 110/110 – 110/112 run to run on v147 itself | follow (medium) · street and square "still behind him once he has stood" (6.96° > 3); follow · street, Modern "turns only as he turns" (100.9 > 99.2/min); follow · harbour pier heading reversals (12.2 > 8.7/min, the camera night's note at the top) | The order's spread: Modern controls follow the camera and the bot's route changes with it; v147 unchanged gave 110/110, 110/110 and 110/112 (FULL-TEST-23-11 §2.3). `MODES=follow,lba,free` passed every time | — |
 | ~~`slidetraps`~~ **fixed 22.11 (v126)** | 5/5 now | the harbour strip (−91.67, 44.22) | OVERLAP-3 moved the south bollard runs to the brink (z 43.0); HARBOUR-BRINK levelled the ground under the paving in `world.js` (no grid point inside a built wall face lowered, the bank sunk to meet the sea 0.1 m past it) and gave the five platform wall runs a walkable top in `island.js`; the scan spot is sea now. Automated runtime only | — |
 
+## Retired by VOICES-161 (28.11, P161/P163)
+
+| Suite | Why retired | Where its still-valid checks live |
+|---|---|---|
+| `voices` (removed) | It measured the live formant synthesis (pitch, spectrum, neighbours' distance in the synthesis's features) rendered offline with no banks (`tests/lib/voicelab.js` sets `voiceBanks(null)`). The synthesis is gone from the game (the user, P163: "delete the robotic speech files"), so it measured silence. | Every named speaker has a voice and a bank: `voice-161` section 0. Skip, close, one voice at a time: `voice-161` sections 2-3, `voice-2`. The cinematic pause: `voice-2` section 5. |
+| `voice-phrase` (removed) | Most of its 64 checks drove the Classic synthesis, the Words engine (`voicewords.js`, `voicesynth.js`, its worker) and "a repeated line is not the same twice running", which P161 reverses. | One utterance per line, release, rapid skipping, mute, Classic and Expressive from their banks, the same line the same each time: `voice-161`. The Voice Style row and its saved value: `menus`. |
+
+Also changed by VOICES-161: `voice-2` section 4 now asks that the same line five times is the same performance each time (it asked the opposite); `voicelab-smoke` lists two styles (Expressive, Classic). Offline tools that rendered through `tests/lib/voicelab.js` with no banks (`tools/sfx-render.mjs`, `tools/action-sound-2-listen.mjs`, `tools/voice-render/distinct.mjs`, `neighbours.mjs`, `diagnose.mjs` with NOBANKS) now render the voice part silent. None of these was run here.
+
 ## Fixed by FULL-TEST 23.11 (`b62399d7`)
 
 Automated runtime only (headless Chromium, SwiftShader, one suite at a time; base v147 `64c5a6cf`). A/B with HEAD's tests
