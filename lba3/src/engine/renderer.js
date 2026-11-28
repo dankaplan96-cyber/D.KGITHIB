@@ -541,12 +541,20 @@ export class Renderer {
     if (L.x === r && L.y === g && L.z === b) return;
     L.set(r, g, b); this._tint();
   }
+  // OPENING-188: a film's own light on the whole frame (the opening's dark cave, its dawn), over the area's and the light
+  // cycle's; (1, 1, 1) when no film sets it. The same uniform: no new program.
+  setCineTint(r = 1, g = 1, b = 1) {
+    const C = (this._cineTint ??= new THREE.Vector3(1, 1, 1));
+    if (C.x === r && C.y === g && C.z === b) return;
+    C.set(r, g, b); this._tint();
+  }
   _tint() {
     const U = this.output?.uniforms; if (!U?.gradeTint) return;
-    const A = this._areaTint, L = this._lightTint;
+    const A = this._areaTint, L = this._lightTint, C = this._cineTint;
     U.gradeTint.value.set(1, 1, 1);
     if (A) U.gradeTint.value.copy(A);
     if (L) U.gradeTint.value.multiply(L);
+    if (C) U.gradeTint.value.multiply(C);
   }
   setOldEdges(on) { this._edgeOld = !!on; this._outDefs(); }
   // SHADE-COST: the output pass's own pixel read through the filter as before (EDGE_CENTRE_OLD), and the five lumas'

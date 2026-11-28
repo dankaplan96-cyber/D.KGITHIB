@@ -14,6 +14,8 @@ Object.assign(STR.he, {
   op_nb_4: 'הוא הציל את ילדי טווינסאן מזיליך.',
   // the harbour: the Joint Project's lift
   n_resident: 'תושב',
+  op_banner: 'פרויקט גשר השמש',
+  op_banner_sub: 'חום ומים לכל בית',
   op_res_1: 'מתי שורת הנמל מקבלת את החימום?',
   op_wk_1: 'ברבעון הבא. כל בית יקבל. וסק הבטיח.',
   op_res_2: 'מה הזמזום הזה?',

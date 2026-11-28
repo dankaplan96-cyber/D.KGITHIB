@@ -15,6 +15,9 @@ Object.assign(STR.en, {
   op_nb_2: 'My dad, Twinsen, stood up to him and set Twinsun free.',
   op_nb_3: 'Later, lightning struck his Dino-Fly.',
   op_nb_4: "He rescued Twinsun's children from Zeelich.",
+  // (OPENING-188: the Project's banner on the quay as its ship docks; words on a cloth, not a line)
+  op_banner: 'THE SUNBRIDGE PROJECT',
+  op_banner_sub: 'Warmth and water for every home',
   // the harbour: the Joint Project's lift
   n_resident: 'Resident',
   op_res_1: 'When does the harbour row get the heat?',
