@@ -97,6 +97,7 @@ The user, 17.11: "let's do all the fixes I wrote so far, I think the tokens are 
 Read this first, then `status.md` (the playtest inbox P1–P65), `WORKPLAN-2026-11-09.md` and `tools/testlab/CLOUD_ORDERS.md`.
 
 ## Standing rules (unchanged)
+- **The user, 28.11 (again): "keep all the rules we agreed; don't test every small thing; save tokens."** At most 2–3 workers at once; each worker runs ONE suite that covers its change, once (plus dialogue-check when text changed); one full test round before a release, not per worker. Every worker prompt says so.
 - **OPEN-TASKS.he.md (the user, 24.11):** the open-tasks table for the user. Update it whenever a task opens, finishes or waits for the user.
 - **PC only (the user, 24.11):** the game is for a desktop PC. The user opens it on a phone only to look at visuals, not to play. Do not spend work on phone/portrait framing or touch controls.
 - **The user, 20.11: keep tests to a minimum while working; one full test of everything at the end.**
