@@ -1562,18 +1562,20 @@ function buildProjOffice(scene, physics) {
 // where his beam ends (engine/lightspec.js torch), first in the light pool (lsPri). No collider or prompt changes.
 function officeAfterHours(B, { LX, BZ, doorX, tX, tZ }) {
   const k = B.k, R = B.room, pools = [];
-  const lamp = (x, z, ry, lx, lz) => {
-    k.at(x, 0.78, z, ry, () => k.at(lx, 0, lz, 0, () => P.deskLamp(k, { shade: '#2f8a6a' })));
+  // (each clear of its desk's monitors: their cases are 0.52 m wide round x = ±0.31 on the two-screen desks; iry turns
+  //  the lamp so its shade runs front to back where the desk's end is narrow)
+  const lamp = (x, z, ry, lx, lz, iry = 0) => {
+    k.at(x, 0.78, z, ry, () => k.at(lx, 0, lz, iry, () => P.deskLamp(k, { shade: '#2f8a6a' })));
     const c = Math.cos(ry), s = Math.sin(ry), wx = x + lx * c + (lz + 0.12) * s, wz = z - lx * s + (lz + 0.12) * c;
     B.light('#ffcf8c', 4.2, 3.6, wx, 1.25, wz);
     // the floor's pool: before the desk (where the chair stands), a little off the lamp's side
     const fx = x + (lx * 0.5) * c + 0.75 * s, fz = z - (lx * 0.5) * s + 0.75 * c;
     pools.push({ x: fx, z: fz, w: 2.3, d: 1.9, rot: ry, col: '#ffc884', k: 0.42 });
   };
-  lamp(-3.6, BZ + 0.45, 0, 0.6, -0.2);          // desk 1 (back wall)
-  lamp(1.65, BZ + 0.45, 0, -0.6, -0.2);         // desk 2 (back wall), the lamp towards locker 2
-  lamp(LX + 0.42, 1.75, Math.PI / 2, -0.55, -0.2);   // desk 3 (west wall)
-  lamp(3.82, 0, -Math.PI / 2, 0.45, -0.15);     // the east desk island
+  lamp(-3.6, BZ + 0.45, 0, 0.655, 0.1, Math.PI / 2);    // desk 1 (back wall)
+  lamp(1.65, BZ + 0.45, 0, -0.655, 0.1, Math.PI / 2);   // desk 2 (back wall), the lamp towards locker 2
+  lamp(LX + 0.42, 1.75, Math.PI / 2, -0.55, -0.2);       // desk 3 (west wall)
+  lamp(3.82, 0, -Math.PI / 2, -0.55, -0.18, Math.PI / 2);   // the east desk island (clear of its shaft monitor)
   pools.push({ x: tX, z: tZ, y: 0.02, w: 4.0, d: 3.2, col: '#5fe8f0', k: 0.3 });               // the hologram's cyan round the table (over the rug)
   pools.push({ x: doorX, z: BZ + 1.2, w: 1.5, d: 2.0, rect: true, col: '#fff0d8', k: 0.32 });    // the yard's daylight in at the open door
   for (const [x, z] of [[-3.4, -2.2], [2.4, 1.2]]) pools.push({ x, z, w: 2.0, col: '#f4e2c0', k: 0.12 });   // the overheads' night glow

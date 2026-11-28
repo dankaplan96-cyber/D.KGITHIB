@@ -96,40 +96,75 @@ One module, one call a frame (`main.js`, after `Environment.update`), nothing sa
   a square of daylight on the floor before each window; the stove's and lamps' light reaches the people (gain 0.22).
   Modest on purpose (luma −6 %): the house is one of the places testers loved.
 
-## Numbers (sheet-1's spots; High chosen by hand, then Low; before = no switch, after = `?light=new`; both `?weather=1`, pinned clear, noon unless the spot says golden)
+## Numbers (sheet-1's spots; High chosen by hand, then Medium, then Low; before = no switch, after = `?light=new`; both `?weather=1`, pinned clear, noon unless the spot says golden)
 
-| spot | preset | draws before → after | triangles | programs in all (made at the spot) | lights lit: pool lamps/slots (+ sun + sky fill, both runs) | textures |
+Programs in all: 239 → 243 once the tool had switched High → Medium → Low by hand (the 4: the light pools' material,
+one variant per rung); 93 → 95 after load at High. **Programs first made at a spot: 0 in both runs, everywhere** (the
+house's Medium/Low lines made 81/82 and 65/66: that is the tool's own hand switch of the preset, +1 each for the pools).
+
+| spot | preset | draws before → after | triangles | lights lit: pool lamps/slots (+ sun + sky fill in both) | textures | mean luma before → after |
 |---|---|---|---|---|---|---|
-| office | high | 134 → 137 | 263k → 266k | 160 → 163 (0 / 0) | 8/8 → 8/8 | 474 → 475 |
-| office | low | 78 → 81 | 145k → 147k | 160 → 163 (0 / 0) | 2/2 → 2/2 | 461 → 462 |
-| office2 (torch at her) | high | 135 → 138 | 263k → 266k | 160 → 163 (0 / 0) | 8/8 → 8/8 | 474 → 475 |
-| office2 | low | 79 → 82 | 145k → 147k | 160 → 163 (0 / 0) | 2/2 → 2/2 | 461 → 462 |
-| house | high | 73 → 74 | 230k → 230k | 93 → 95 (0 / 0) | 8/8 → 8/8 | 455 → 456 |
-| street | high | 349 → 350 | 1090k → 1090k | 160 → 163 (0 / 0) | 1/8 → 1/8 | 455 → 456 |
-| street | low | 260 → 259 | 800k → 800k | 160 → 163 (0 / 0) | 1/2 → 1/2 | 442 → 443 |
-| street2 | high | 167 → 167 | 449k → 449k | 160 → 163 (0 / 0) | 1/8 → 1/8 | 455 → 456 |
-| square | high | 239 → 239 | 606k → 606k | 160 → 163 (0 / 0) | 2/8 → 2/8 | 455 → 456 |
-| harbour | high | 250 → 250 | 423k → 423k | 160 → 163 (0 / 0) | 1/8 → 1/8 | 455 → 456 |
-| lighthouse (golden) | high | 214 → 214 | 396k → 396k | 160 → 163 (0 / 0) | 0/8 → 0/8 | 455 → 456 |
-| lighthouse (golden) | low | 145 → 145 | 321k → 321k | 160 → 163 (0 / 0) | 0/2 → 0/2 | 442 → 443 |
-| turn (golden, towards the low sun) | high | 129 → 129 | 560k → 560k | 93 → 95 (0 / 0) | 0/8 → 0/8 | 455 → 456 |
+| office (Zoé crouched) | high | 134 → 137 | 263k → 266k | 8/8 → 8/8 | 482 → 483 | 27.8 → 16.5 |
+| office | medium | 121 → 124 | 263k → 266k | 4/4 → 4/4 | 482 → 483 | 24.6 → 14.1 |
+| office | low | 78 → 81 | 145k → 147k | 2/2 → 2/2 | +1 | 23.6 → 13.4 |
+| office2 (torch at her) | high | 135 → 138 | 263k → 266k | 8/8 → 8/8 | +1 | 24.2 → 14.9 |
+| office2 | low | 79 → 82 | 145k → 147k | 2/2 → 2/2 | +1 | 18.7 → 10.8 |
+| house | high | 73 → 74 | 230k → 230k | 8/8 → 8/8 | 455 → 456 | 66.3 → 61.8 |
+| house | low | 59 → 60 | 230k → 230k | 2/2 → 2/2 | +1 | 62.3 → 57.6 |
+| house2 (north windows) | high | 85 → 86 | 230k → 230k | 8/8 → 8/8 | +1 | 63.4 → 59.0 |
+| cellar (not staged: identity) | high | 124 → 124 | 108k → 108k | 2/8 → 2/8 | +1 | 48.4 → 48.4 |
+| street | high | 353 → 353 | 1090k → 1090k | 1/8 → 1/8 | +1 | 81.8 → 84.6 |
+| street | medium | 328 → 329 | 1035k → 1035k | 1/4 → 1/4 | +1 | 81.8 → 84.7 |
+| street | low | 258 → 259 | 799k → 800k | 1/2 → 1/2 | +1 | 85.9 → 88.6 |
+| street2 | high | 164 → 164 | 449k → 449k | 1/8 → 1/8 | +1 | 81.4 → 85.6 |
+| square | high | 238 → 238 | 603k → 603k | 2/8 → 2/8 | +1 | 99.9 → 101.6 |
+| square | medium | 200 → 200 | 555k → 555k | 2/4 → 2/4 | +1 | 99.6 → 101.3 |
+| harbour | high | 254 → 253 | 423k → 423k | 1/8 → 1/8 | +1 | 100.4 → 103.1 |
+| lighthouse (golden) | high | 235 → 235 | 397k → 397k | 0/8 → 0/8 | +1 | 98.2 → 104.4 |
+| lighthouse (golden) | low | 149 → 149 | 322k → 322k | 0/2 → 0/2 | +1 | 99.1 → 105.3 |
+| turn (golden, towards the low sun) | high | 177 → 177 | 391k → 391k | 0/8 → 0/8 | +1 | 100.9 → 102.3 |
 
 - **Lights per view:** unchanged everywhere: the sun, the sky fill and the pool's slots (8/4/2). No light is added or
   removed at run time; the second sun is a uniform, not a light.
-- **Programs:** +2 after load (both the light pools' material: made at load, 0 made in view), 95 vs 93; 163 vs 160 once
-  the tool has also switched to Low by hand (the pools' Low variant). The people's, the terrain's and every lit
-  program are the same programs with the patched text (the same count).
-- **Draws:** +3 in the office (the pools mesh, the desk lamps' new materials), +1 in the house (its pools). Outdoors 0 (±1
-  is walkers' noise).
-- **Textures:** +1 (the pools' 128×64 gradient). Triangles: +2.6k in the office (four desk lamps).
-- **CPU:** the controller's frame: ≤ 0.1 ms in these runs (SwiftShader machine; JS only, no allocation a frame).
+- **Draws:** +3 in the office (the pools mesh, the desk lamps' new materials), +1 in the house (its pools), outdoors
+  0 (±1 is walkers' noise). **Textures:** +1 (the pools' 128×64 gradient). **Triangles:** +2.6k in the office (four
+  desk lamps).
+- **CPU:** the controller's frame ≤ 0.1 ms in these runs (JS only, no allocation a frame; SwiftShader machine).
 - **GPU (not measured):** per lit pixel the second sun adds one normalize and one dot (diffuse only, no specular, no
-  shadow); per character pixel a loop over the pool's lamps (2–8) where `char.lamp > 0` (rooms only in stage 0–1);
-  the pools are a few small additive quads. Luma: office −47 % (27.8 → 14.8), house −6 %, Citadel outdoors +2…+6 %.
+  shadow; skipped where its strength is 0: interiors other than the house, unstaged areas); per character pixel a loop
+  over the pool's 2–8 lamps where `char.lamp > 0` (the office and the house); the pools are a few small additive quads.
+- **Unstaged area check:** the cellar entered straight from the house: the controller reads the identity
+  (`char [1,0,0,0]`, sun ×1, fill ×1) and the mean luma is the same (48.4 / 48.2 / 54.0 → 48.4 / 48.2 / 54.1).
+- **Moving check:** `STRIP=1` (4 pictures 10 frames apart walking) in the street and the office: no light popping between
+  them (the office has 13 lamp markers over 8 / 4 / 2 slots; the pool hands them over with its fades, the torch first).
+  Pictures only, no video; a doorway exposure check in motion was not made.
+- **Sun discs:** not seen in any capture (the play camera's pitch, and the title's view, show no sky near either sun).
+  They are in the code; the user should look up with the free camera.
+- **Chapter 10's office part** (entered by its own `startZoe`, Low, not on the sheet): the same room light; Zoé, the
+  guard, the desks, the door and the objective read.
+- **Medium** measured at the office, the house, the street, the square, the harbour, the lighthouse; office2's Medium
+  picture was lost to a browser crash (three SwiftShader browsers at once on the shared machine), its Low re-run alone.
 
-## Test (one suite for stages 0–1, once)
+## Test (one suite for stages 0–1, run once, not rerun)
 
-`SERVE=1 QUERY=light=new node tests/programs-in-view.mjs` — result: see the table at the end of this section.
+`SERVE=1 QUERY=light=new node tests/programs-in-view.mjs` (High by hand, on commit 66b488cc; the later fixes — the
+identity bug below, the desk lamps moved off the monitors — change no program):
+
+| part | result |
+|---|---|
+| after load + New Game | 95 programs (93 without the switch: +2, the light pools) |
+| out of the house (the game's scene change) | 1 made behind the black, **0 in view** |
+| lane, plateau ×2, depot yard, station yard (8 headings each) | **0 in view** |
+| depot fight (11 throws, "!" on 63 frames, 4 of 10 knocked out; 0 bolts fired at him) | **0 in view** |
+| Auto rung change (High → Medium at a scene change, Medium → lean at the pause menu) | **not reached**: the run hit its 50-minute limit first (the shared machine also ran three capture browsers). No verdict line. Not rerun (one suite per stage). |
+
+- 0 bolts fired is the same as PERF-167AB's after run (pre-existing, the throws knock the drones out first).
+- Open: the Auto rung part under the switch. Its risk is small (the switch adds no light and no rung-dependent
+  program besides the pools' material, which is registered in the warm-up like the other late materials), but it is
+  unverified: the next stage's suite run, or the Acer, should cover it.
+- Bug found and fixed after the captures' first round: `profileFor` wrote the staged areas' people values into the
+  shared identity object, so an unstaged room entered straight after the office or the house kept their people light.
+  Fixed (own object, identity frozen); verified by the cellar row above.
 
 ## Switch off
 

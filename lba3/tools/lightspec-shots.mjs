@@ -15,6 +15,10 @@ const TAG = process.env.TAG || 'before', ONLY = process.env.ONLY?.split(','), QS
 const SPOTS = [
   // Twinsen's house: the family room where a new game starts
   ['house', { room: 'house', t: 1.5 }],
+  // the house by its north windows (the window light's pools on the floor)
+  ['house2', { room: 'house', hero: [1001.6, -1.2, Math.PI], t: 1.5 }],
+  // an area not yet staged, entered straight from a staged one: it must be today's light exactly (identity profile)
+  ['cellar', { room: 'cellar', t: 1.5 }],
   // out of the front door: the street, the play camera behind him (toward the town, then turned round)
   ['street', { door: 'outdoor', a: Math.PI, t: 1.5 }],
   ['street2', { door: 'outdoor', a: 0.6, t: 1.5 }],
@@ -32,14 +36,22 @@ const SPOTS = [
   ['office', { zoe: true, hero: [-2.7, -3.3, 2.6], hide: true, guard: [2.3, -2.5, -Math.PI / 2 - 0.25], t: 1.2 }],
   // the same room, the guard's torch at her: she is at the east desks, he faces her from the table's corner
   ['office2', { zoe: true, hero: [3.0, 0.9, -2.4], guard: [0.9, -1.6, 0.75], t: 1.2 }],
+  // chapter 10's office part (throttle.js startZoe), by state, Low only: checked, not for the sheet (chapter 10)
+  ['office10', { ch10: true, q: ['low'], t: 1.5 }],
 ];
 const { browser, page, errs } = await launch({ width: 1280, height: 720 });
 const ev = (f, a) => page.evaluate(f, a);
 await page.addInitScript(() => { try { localStorage.setItem('sunshard_settings_v1', JSON.stringify({ quality: 'high', qPicked: true, qv: 4, v: 2, fps: 'auto' })); } catch {} });
 await open(page, '?nocine');
+if (process.env.TITLE) { await ev(() => { for (let i = 0; i < 10; i++) game.step(1 / 30); game.renderer.render(); }); await page.screenshot({ path: path.join(OUT, `title-${TAG}.png`), timeout: 600000 }); }
 await menu(page, 'new');
 await ev(() => { window.__seen = new Set(game.renderer.renderer.info.programs.map((p) => p.id)); });
+// (the title screen, before New Game in the first run: the most sky the game shows; TITLE=1)
+
 const res = {};
+// (written after every spot, so a crashed run keeps what it measured; ONLY= runs add to the file)
+const IF = path.join(OUT, `info-${TAG}.json`), old = fs.existsSync(IF) ? JSON.parse(fs.readFileSync(IF, 'utf8')).res : {};
+const save = () => fs.writeFileSync(IF, JSON.stringify({ tag: TAG, query: process.env.QUERY || '', res: { ...old, ...res }, errs: errs.slice(0, 20) }, null, 1));
 const quality = (q) => ev((q) => { const G = game; if (G.settings.quality === q && !G.settings.qualityAuto) return; G.settings.qualityAuto = false; G.settings.quality = q; G.applySettings(); G.step(0.5); }, q);
 for (const [name, s] of SPOTS) {
   if (ONLY && !ONLY.includes(name)) continue;
@@ -59,14 +71,20 @@ for (const [name, s] of SPOTS) {
       if (w) { const n = w.npc; w.patrol = [[1300 + s.guard[0], s.guard[1]]]; w.wp = 0; w.waitT = 1e9; w.glance = false; w.suspicion = s.hide ? 0 : 0.5;
         n.pos.set(1300 + s.guard[0], G.physics.groundAt(1300 + s.guard[0], s.guard[1]), s.guard[1]); n.angle = s.guard[2]; }
       window.__pin = () => { if (!w) return; const n = w.npc; n.angle = s.guard[2]; w.suspicion = s.hide ? 0 : 0.5; if (s.hide) G.input.keys.add('Space'); else G.input.keys.delete('Space'); };
-    } else if (s.room) { window.__pin = null; P.settle(); G.enterRoom(s.room, null, true, true); }
+    } else if (s.ch10) {
+      window.__pin = null; P.settle();
+      const ch = G.story.chapters.find((c) => c.key === 'throttle');
+      G.flags.chapterKey = 'throttle'; G.flags.chapter = G.story.chapters.indexOf(ch); G.story.refreshCast(); ch.startZoe();
+      for (let i = 0; i < 300 && G.trans; i++) G.step(1 / 30);
+      P.settle();
+    } else if (s.room) { window.__pin = null; P.settle(); G.enterRoom(s.room, null, true, true); if (s.hero) { h.pos.set(s.hero[0], G.physics.groundAt(s.hero[0], s.hero[1]), s.hero[1]); h.angle = s.hero[2]; } }
     else if (s.door) { window.__pin = null; if (G.room) G.exitRoom(G.doorStep(G.story.exitTo(s.door)), true, true); h.angle = s.a; }
     else { window.__pin = null; if (G.room) G.exitRoom({ x: s.at[0], z: s.at[1], a: s.at[2] }, true, true); else { h.pos.set(s.at[0], G.physics.groundAt(s.at[0], s.at[1]), s.at[1]); } h.angle = s.at[2]; }
     G.bench?.setCamera?.('follow');
     if (G.camRig) { G.camRig.yaw = h.angle + Math.PI; G.camRig.lba && (G.camRig.lba.init = false); G.camRig.snap?.(); }
     for (let i = 0; i < Math.round((s.t ?? 1.5) * 30); i++) { window.__pin?.(); G.step(1 / 30); }
   }, s);
-  for (const q of QS) {
+  for (const q of s.q || QS) {
     await quality(q);
     const r = await ev(async () => {
       const G = game, Rr = G.renderer.renderer;
@@ -79,7 +97,7 @@ for (const [name, s] of SPOTS) {
       return { room: G.room?.id || 'citadel', q: G.settings.quality, calls: i.render.calls, tris: i.render.triangles, programs: i.programs.length, newHere: fresh, lampsLit: lamps, lampSlots: G.lightPool.lights.length, otherLights: real, textures: i.memory.textures, geometries: i.memory.geometries, pr: Rr.getPixelRatio(), size: [Rr.domElement.width, Rr.domElement.height], ls: window.__ls?.info?.() ?? null };
     });
     const nm = `${name}-${q}-${TAG}`;
-    res[nm] = r; console.log(nm, JSON.stringify(r));
+    res[nm] = r; console.log(nm, JSON.stringify(r)); save();
     await page.screenshot({ path: path.join(OUT, nm + '.png'), timeout: 600000 });
   }
   if (process.env.STRIP && (name === 'street' || name === 'office')) {
@@ -91,7 +109,6 @@ for (const [name, s] of SPOTS) {
   }
   await quality(QS[0]);
 }
-const IF = path.join(OUT, `info-${TAG}.json`), old = fs.existsSync(IF) ? JSON.parse(fs.readFileSync(IF, 'utf8')).res : {};   // (ONLY= runs add to the file)
-fs.writeFileSync(IF, JSON.stringify({ tag: TAG, query: process.env.QUERY || '', res: { ...old, ...res }, errs: errs.slice(0, 20) }, null, 1));
+save();
 console.log('errors', errs.length, JSON.stringify(errs.slice(0, 5)).slice(0, 2000));
 await browser.close();

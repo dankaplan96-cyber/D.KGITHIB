@@ -99,7 +99,7 @@ LS.charShader = (sh) => {
 //   char: { level, lamp, sun2 }   the people's ramp level, the lamps' and the second sun's gain on them
 //   pools                the authored light pools' strength (× by rung: fainter where more real lamps draw them)
 // World and place give the base; an area id overrides. Unlisted areas get IDENTITY (stage by stage: LIGHTING-SPEC-BUILT).
-const IDENTITY = { sunK: 1, hemiK: 1, hemiTo: null, hemiMix: 0, groundTo: null, groundMix: 0, sun2: null, discs: false, char: { level: 1, lamp: 0, sun2: 0 }, pools: 1 };
+const IDENTITY = Object.freeze({ sunK: 1, hemiK: 1, hemiTo: null, hemiMix: 0, groundTo: null, groundMix: 0, sun2: null, discs: false, char: Object.freeze({ level: 1, lamp: 0, sun2: 0 }), pools: 1 });
 const C = (h) => new THREE.Color(h);
 const PLACES = {
   // Twinsun, in the open: two suns. The sky fill gives a little back for the second sun's directional light, so the shaded
@@ -155,7 +155,7 @@ const PLANET_OF = (G) => {
 // the profile for where he is now (into `out`): world × place, then the area's own, then the story's
 const _prof = { ...IDENTITY, char: { ...IDENTITY.char } };
 function profileFor(G, out) {
-  Object.assign(out, IDENTITY); out.char = Object.assign(out.char, IDENTITY.char);
+  const ch = out.char; Object.assign(out, IDENTITY); out.char = Object.assign(ch, IDENTITY.char);   // (its own char object: IDENTITY's is never written)
   const R = G.room, id = R?.id || 'citadel';
   const place = !R ? 'exterior' : R.outdoor ? 'exterior' : 'interior';
   // stage 1: Citadel's open air takes the Twinsun exterior; other regions wait for their stage (identity)
