@@ -245,6 +245,9 @@ v68 published 9.11 (1794197460-ceb9): Desert Island and the Hamalayi passes, DOO
 | P165 | 28.11 | Even the gaming PC on mains has severe FPS drops: near Twinsen's house, up top, in the fight by the pump | the user | open: with the requested performance audit (PERF-AUDIT, analysis first, the user picks 1–3 to refactor) |
 | P166 | 28.11 | Zoé's part (the tap/pump room): the room is too bright, it should be darker | the user | open |
 | P167 | 28.11 | The user asks for a full performance analysis (per-frame loops, allocations/GC, physics, rendering, polling→events) with a ranked table and an action plan; NO file changes until the user picks 1–3 | the user | open: next, after P154 |
+| P168 | 28.11 | A pilot tester (Peto): at High quality the characters look like plastic (the light's shine on them); some textures would help | pilot feedback | open: less specular/plastic look on characters game-wide (roughness, subtle cloth/skin texture), High included |
+| P169 | 28.11 | A pilot tester: in close cutscenes the characters' low-poly look bothers (in the normal view it is perfect, like the originals) | pilot feedback | open: more detail only for close-ups (a smoother LOD for cutscene/talk cameras), the play view unchanged |
+| P170 | 28.11 | Real English voices (the tester learned English from LBA2's voices; the user liked the ElevenLabs sample) | pilot feedback + the user | in work: ElevenLabs sample made (6 lines, library voices); next: original voices designed per character in LBA2's spirit (not the original actors), the full cast needs a paid plan (~150k chars) |
 
 ## Waves (cloud)
 
