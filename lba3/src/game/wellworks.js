@@ -23,7 +23,7 @@ export const WL = {
   arch: { z0: -6.2, z1: -3.8, z: -5.0, top: 2.35 },
   chB: { z0: -5.6, z1: -4.6, z: -5.1, x0: -14.5, x1: -4.0 },
   wheel: { x: -9.6, y: 1.25, z: -5.1, r: 1.1 },
-  jam: { x: -9.05, y: 0.52, z: -4.62 },            // the bucket wedged in the wheel's lowest blades
+  jam: { x: -8.75, y: 0.52, z: -4.62 },            // the bucket wedged in the wheel's lowest blades (east of the pier)
   gate: { x: -6.6, z: -4.5, stand: { x: -6.6, z: -3.55 } },
   spill: { x: -7.25 },
   shaftZ: -6.55,
@@ -219,6 +219,16 @@ export function buildWellWorks(B, R, { slate1, iron, rockTip }) {
   gate.rotation.y = Math.PI / 2;
   W.gateCol = col(Gt.x - 0.06, Gt.x + 0.06, C.z0, C.z1 + 0.05, 0.9);
   W.gateCol.enabled = false;
+
+  // the cleaners' corner by the arch: spare tin buckets stacked, a long rake and a broom against the low wall, a crate
+  { const tin = MAT.paint('#8e979c', 0.5), x0 = -13.7, z0 = 1.4;
+    const bk = (x, y, z, ry, o = {}) => k.add(lathe([[0.001, 0], [0.2, 0], [0.27, 0.48], [0.29, 0.5], [0.27, 0.51], [0.19, 0.04], [0.001, 0.04]], 14), tin, x, y, z, ry, o);
+    bk(x0, 0, z0, 0); bk(x0 + 0.62, 0, z0 + 0.1, 1); bk(x0 + 0.3, 0.47, z0 + 0.05, 2);
+    bk(x0 + 0.2, 0.2, z0 + 0.85, 0.4, { rz: Math.PI / 2 });
+    k.add(cyl(0.025, 0.025, 2.0, 6), wood, -14.3, 0.98, z0 + 1.7, 0, { rx: 0.0, rz: -0.3 }); k.add(rbox(0.5, 0.06, 0.08, 0.01), iron, -14.0, 1.95, z0 + 1.7, 0, { rz: -0.3 });
+    k.add(cyl(0.025, 0.025, 1.6, 6), wood, -14.3, 0.78, z0 - 0.7, 0, { rz: -0.25 }); k.add(cyl(0.12, 0.08, 0.32, 8), MAT.paint('#a88a4a', 0.9), -14.12, 0.14, z0 - 0.7, 0, { rz: -0.25 });
+    k.add(rbox(0.8, 0.55, 0.6, 0.03), wood, x0 + 0.4, 0.275, z0 + 2.6, 0.3, { jit: true });
+    B.col(x0 + 0.3, z0 + 0.5, 0.65, 0.7, 0.9, { noStand: true }); B.col(x0 + 0.4, z0 + 2.6, 0.45, 0.35, 0.55, { rot: 0.3 }); }
 
   // ---------------------------------------------------------------- C: the strainer pool
   const CC = WL.chC;

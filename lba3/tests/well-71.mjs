@@ -178,7 +178,7 @@ await ev(() => { game.hero.clovers = 2; });
 // (every state the tick goes through, as it happens: its own update wrapped)
 await ev(() => { const W = W71.W(), f0 = W.bossStep.bind(W); window.__bs = []; W.bossStep = (dt) => { f0(dt); const s = W.boss.state; if (window.__bs[window.__bs.length - 1] !== s) window.__bs.push(s); }; });
 const charge = await ev(() => W71.lure(['charge', 'pinned']));
-if (charge.state === 'charge') { await ev(() => game.step(0.15)); await shot('05-charging', 'The tick charges (after its tell: front legs planted, the rim dragged back over the stone)'); }
+if (charge.state === 'charge') { await ev(() => game.step(0.3)); await shot('05-charging', 'The tick charges (after its tell: front legs planted, the rim dragged back over the stone)'); }
 const pin1 = await ev(() => W71.lure(['pinned']));
 pin1.seq = await ev(() => window.__bs.slice());
 is('the lure (played: he waits on the far bank\'s stone): its tell, its charge across the channel during a pull — the current takes the rim to the grate and pins it; the clasp opens to the ball', pin1, (v) => v.state === 'pinned' && v.clasp && v.glint && v.seq.includes('plant') && v.seq.includes('charge') && v.seq.includes('swept'));
@@ -234,6 +234,7 @@ const pull = await ev(() => {
   out.lit = R.nodes.filter((n) => n.lit).length; out.ball = B.state; out.state = G.state; out.t = +t.toFixed(1);
   return out; });
 is('readying the ball in the recess: it pulls toward the wall on its own (a cutscene), the three crystals wake, and the ball comes home through its own return', pull, (v) => v.cut === 'cutscene' && v.states.includes('return') && v.ball === 'idle' && v.lit === 3);
+await ev(() => game.step(1.4));
 await shot('10-crystals', 'The three crystals awake; Sendell speaks');
 // ---------------------------------------------------------------- the chapter's end → chapter 2's first playable moment
 const end = await ev(() => {
