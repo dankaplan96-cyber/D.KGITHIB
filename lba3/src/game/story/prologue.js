@@ -616,6 +616,7 @@ export class Prologue extends ChapterBase {
     }
   }
   onExitRoom(id) {
+    if (id === 'well') { this.game.hud?.boss?.(null); this.well._bar = undefined; this.well.clearMites?.(); }
   }
 
   // ---------------------------------------------------------------- CH1-LONGER: the lid, the bell, Doran's stamp
@@ -858,8 +859,10 @@ export class Prologue extends ChapterBase {
       face: () => still(at(0.35, 2.7, 1.95), V3(H.x + fx * 0.35, fy + 1.8, H.z + fz * 0.35), 36, 0.2, 3),
       // Sendell: low behind him, the vein blazing over him (he is small against it)
       vein: () => still(at(-2.4, 1.3, 0.45), head.clone().lerp(T, 0.62).add(V3(0, 0.55, 0)), 52, 0.5, 5),
-      // her words: in on the vein, slowly
-      close: () => still(V3(T.x - fx * 3.2 + sx * 1.6, T.y + 0.1, T.z - fz * 3.2 + sz * 1.6), V3(T.x, T.y + 0.25, T.z), 44, 0.8, 4.5),
+      // her words: from behind him and to his open side, above his head — him (the ball back in his hand), the woken
+      // crystals and the vein all in the frame, slowly closing in (WELL-71, the user: the old lens stood 3.2 m back along
+      // his line, and in the recess, nearer the wall, his head filled the lower left)
+      close: () => still(at(-2.2, 2.4, 2.3), head.clone().lerp(T, 0.65).add(V3(0, 0.2, 0)), 58, 0.6, 4.5),
     };
     this.shot = (k, secs = 0.35) => { if (!beat.active || !S[k]) return; t0 = beat.t; beat.show(S[k](), secs); };
   }
@@ -933,7 +936,11 @@ export class Prologue extends ChapterBase {
       g.cutscene = null;
       // (while Sendell speaks the vein swells and motes of light rise off it: sendellGlow; her line in on the vein)
       this.chain([['sendell', 'pr_sendell_2']], () => this.endPrologue(),
-        (i, id) => { this.glow.on = id === 'sendell'; this.shot?.('close', 0.5); });
+        (i, id) => {
+          this.glow.on = id === 'sendell'; this.shot?.('close', 0.5);
+          // (the ball back in his hand, glowing, as she speaks: him, the ball and the crystals in the one frame)
+          B.state = 'held'; B.holder = h; B.mesh.visible = true; B.mesh.scale.setScalar(1); B.mat.emissiveIntensity = 3.5; B.followHand();
+        });
     }
   }
   // the vein while Sendell speaks: brighter, breathing with the words, a few motes of light drifting up off it (the

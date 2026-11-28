@@ -54,12 +54,10 @@ The room's updater only draws from the clock.
 
 ### Section by section
 
-1. **Follow the bucket.** On landing he says the water is warm: `pr_cave_1`, or in a home-thread game `prh_cave_in`
+1. **Follow the bucket.** He lands on the **dry ledge** at the rope's foot (the user, 28.11), beside the warm water. He says the water is warm: `pr_cave_1`, or in a home-thread game `prh_cave_in`
    followed by the existing `prh_pool_1` "(Warm. Well water is never warm.)". The first pull drags the bucket from the ladder's foot under the arch and down the channel.
    It jams in the wheel with a `clang` beyond the arch. If he is in the basin or the arch when the return starts, the
-   water lifts him to the ledge over 1.3 s: no damage, no camera move, no exit up the rope. **A player who only watches the first cycle from where he lands is
-   carried to the ledge as well**, because the spawn is in the water. This is the rule applied consistently, and it
-   teaches the rule. The user may prefer to exempt the first cycle. The next knocks come 2.2 s
+   water lifts him to the ledge over 1.3 s: no damage, no camera move, no exit up the rope. A player who only watches from where he lands stays dry. The next knocks come 2.2 s
    later. Lines: `w71_lifted` (first lift only) and `w71_bucket` (if he is still by the ladder once the water is back).
 2. **The wash room.** `w71_wheel` plays on his first step in (only if the bucket is still jammed).
    - Gate first (E at the red lever, `p_dial` "Turn"; his hand goes to it with `reach`): the board swings across the
@@ -99,8 +97,12 @@ The room's updater only draws from the clock.
 | Swept | in the channel (z −0.55..1.55) while the current is ≥ 0.6, whether charging or walking home. The current carries it east at 4 m/s, and the rim pins against the grate. |
 | Pinned | at least 3.5 s, until the current is < 0.35. The clasp is a ball target (sphere r 1.05 round the clasp's own place on the rim) and glints. Every other ball hit on it is a tin glance (`armor`/`blocked`: `clang`), and melee is turned with the same clang. |
 | Miss | it climbs free onto its own bank (1.2 s). The clock re-phases: knocks in 4 s. Automated: pinned again 7.2 s later. |
-| Clasp opened | the empty strainer stays at the grate. The tick backs off, rears (`growl`), then turns and follows the little one into the crack. Both shrink into it. No health bar, loot, sword or phases. |
-| Death in the encounter (no clover) | no game over. A knockdown and a fade, then back on the far ledge with full health. The tick is at its place, the bridge stays down, the clock is re-phased (3 s). The far ledge is also saved once (`w71_far`). |
+| Three phases (the user, 28.11) | Strength 3. Each blow on the clasp while it is pinned costs a third. The tick wrenches the rim off the bars (`clang`, `growl`, the clasp bent further) and scrambles onto its own bank, and the next pump comes soon (knocks in 4 s). **Phase 2**: tell 0.82× as long; a second charge straight after the first with its own 0.7 s tell (a scrape and sparks again); **two small crystal mites** come out of the crack. **Phase 3**: tell 0.75×, crystals flaring orange, a **third mite**, and the current holds it less long (at least 2.4 s, released below 0.55 instead of 3.5 s and 0.35). Every tell keeps its pose, scrape and sparks, and is scaled by the difficulty's `windup`. |
+| The mites | the game's own `Mite` (the well's old crystal mites, which a pilot tester named as a favourite): their rear-up tell, a lunge for 1, two blows or ball hits each. They come one after another out of the crack, are not saved, and are cleared on a retry or a load. When the tick leaves, they follow it to the crack. |
+| The boss bar | the game's own HUD bar (`hud.boss`, now with a name: `w71_boss_name` "Strainer Tick", Hebrew "קרצית המסננת"; the Warden's bar keeps its name). Shown in play only while the fight is on: 3/3 → 2/3 → 1/3. Hidden in a talk, the pause menu, any other menu, out of the room and once it has gone. |
+| Clasp opened (the third blow) | the empty strainer stays at the grate. The tick backs off, rears (`growl`), then turns and follows the little one into the crack. Both shrink into it. |
+| Death in the encounter (no clover) | no game over. A knockdown and a fade, then back on the far ledge with full health. The tick is at its place **at full strength in phase 1**, the mites are gone, the bridge stays down, and the clock is re-phased (3 s). The far ledge is also saved once (`w71_far`). |
+| Length | not measured with a person. Each phase needs at least one pin, about one pump cycle (16 s) plus the luring and the mites, so roughly 1–3 minutes are expected. That is an estimate, not a timing. |
 
 ### Save fields
 
@@ -148,7 +150,16 @@ from the arrival to the recess, where it is true again.
 ## Tests
 
 **`tests/well-71.mjs`** (new; `SERVE=1 node tests/well-71.mjs`). On this branch after the merge and the last fixes:
-**24 passed, 0 failed, VERDICT PASS**, about 3 min. Sound is muted: music, sfx and voice are at 0, so every cue is checked by state.
+**29 passed, 0 failed, VERDICT PASS** (the final run, after the user's three changes on 28.11: the dry ledge, the
+close-up reframed, and the three-phase fight with its bar). The added checks cover:
+- the bar shown full, named "Strainer Tick";
+- phase 1 → 2 (the bar at 2/3);
+- the bar hidden in a talk and in the pause menu, and shown again in play;
+- two mites in phase 2;
+- a death mid-fight (back on the far ledge at full health; the tick back to full strength and phase 1, the mites gone,
+  the bar full);
+- the whole fight again: three pins and three blows, the double charge recorded in phase 2, the third mite in
+  phase 3, the bar going 3/3 → 2/3 → 1/3 → gone, and the mites leaving with the tick. Sound is muted: music, sfx and voice are at 0, so every cue is checked by state.
 
 **Played (keys):**
 - Down the well by its prompt on the square.
@@ -210,7 +221,10 @@ Not measured: the 8–12 minute first-play target. Only automated step times exi
 
 ## Pictures
 
-`captures/well-71/sheet.png` (1280 × 1990), from the room's normal Follow (fixed iso) camera:
+`captures/well-71/sheet.png` (1280 × 2380, 12 frames). Frames 1–10 are from the room's normal Follow (fixed iso) view,
+including the bar mid-fight (7) and phase 3 with a mite (8). Frames 11–12 are the scene's own cinematic shots (the
+ball pulled to the wall; her line with the reframed close-up), from a scripted run without `?nocine`; the tests turn
+those shots off. The earlier ten-frame list follows, from the room's normal Follow (fixed iso) camera:
 1. the ladder's foot
 2. the water receding with the bucket
 3. the wash room's four things
@@ -236,8 +250,10 @@ ball is back in his hand.
 ## Remaining gaps
 
 - No human play: readability of the cycle and the gate, and the time on a first play, are untested by a person.
-- Sendell's close-up for her line frames his head large at the lower left (automated frame). The user may want it
-  framed differently.
+- Sendell's close-up for her line was reframed (the user, 28.11). It is now from behind him and to his open side,
+  above his head, with him, the woken crystals and the vein in frame. It was seen once as an automated frame; see
+  "Pictures".
+- The fight's length and fairness (three phases, mites) have not been played by a person.
 - The playthrough step 02 was updated but not run (the campaign chain).
 - `opening-tutorial` did not complete in this session (see below).
 - The old build's opening-film well frame was not captured for a side-by-side.
@@ -260,4 +276,10 @@ Automated runtime only (SwiftShader). The machine was shared with another agent'
 | `opening-tutorial` | **Did not complete.** Two runs both died at a page reload inside the suite's Continue step, at different points: the browser was closed while booting. Run 1 hit the 40-minute limit after 44 passes; run 2 stopped after 9 passes. No check failed in either run. It is not shown to be caused by the well: that code builds and is drawn only in the well room, and chapter 1's town steps ran in `prologue`, `chapter1` and `well-71`. A rerun on a quiet machine is needed. |
 
 Test-written pictures outside `captures/well-71/` were restored.
+
+**28.11, after the user's three changes.** On the user's rule to keep tests to a minimum, only `well-71` (29/29 PASS)
+and `dialogue-check` (PASS) were run on the final code. `p152-well-morning`, `chapter1` and `opening-tutorial` were not
+rerun; the coordinator's full round before release covers them. `prologue.js` changed again: the spawn on the ledge,
+the close-up lens, and the ball shown in his hand during her line. `hud.js` `boss()` now takes a name and defaults to
+the Warden's, so other boss bars are unchanged; this was checked in code only.
 

@@ -11,7 +11,7 @@
 // w71_boss (it has gone), w71_recess, w71_lean, w71_lifted. Text: text/well71.js.
 import * as THREE from 'three';
 import { WL, strainerMesh } from '../wellworks.js';
-import { createMiteRig } from '../enemies.js';
+import { createMiteRig, createEnemy } from '../enemies.js';
 import { touch, handTo } from './reach.js';
 import '../text/well71.js';
 
@@ -29,7 +29,11 @@ export function pumpAt(t) {
 }
 // the encounter's numbers (the report quotes them: docs/lba-maturity/WELL-71.md)
 export const TICK = { scale: 2.2, body: 1.0, see: 7.0, plant: 1.1, aimLock: 0.8, speed: 7.0, reach: 1.45, dmg: 2, recover: 1.0, cool: 0.8,
-  walk: 2.2, swept: 4.0, pinMin: 3.5, pinCurrent: 0.35, sweepAt: 0.6, claspR: 1.05, bodyR: 1.2, pinX: 1.75 };
+  walk: 2.2, swept: 4.0, pinMin: 3.5, pinCurrent: 0.35, sweepAt: 0.6, claspR: 1.05, bodyR: 1.2, pinX: 1.75,
+  // the fight in three phases (the user, 28.11: longer, with a health bar): each clasp hit while pinned costs a third.
+  // Per phase (1, 2, 3): its tell's length (× the difficulty's windup), a second charge straight after the first (its
+  // own shorter tell), how long the current holds the rim at least and how strong it must stay, the mites that join
+  hp: 3, tell: [1, 0.82, 0.75], double: [false, true, true], tell2: 0.7, pinMinP: [3.5, 3.0, 2.4], pinCurP: [0.35, 0.45, 0.55], mites: [0, 2, 3] };
 // the strainer on its back: over the shell, its rim at its feet's height, tipped a little back
 function mountStrainer(st) { st.position.set(0, 0.34, -0.1); st.rotation.set(-0.1, 0, 0); st.scale.setScalar(0.88); }
 const _cw = new THREE.Vector3();
@@ -84,6 +88,8 @@ export class Well71 {
     this.gateLevel = f.w71_gate ? 1 : 0;
     const B = this.boss, Lt = this.little;
     B.state = f.w71_boss ? 'gone' : f.w71_met ? 'guard' : 'lump'; B.x = WL.feed.x; B.z = WL.feed.z; B.a = Math.PI * 0.8; B.t = 0; B.cool = 1; B.pinT = 0;
+    B.hp = TICK.hp; B.phase = 1; B.second = false; B.st.userData.clasp.rotation.x = 0; B.rig.parts.crystal.emissive.set('#30c8f0');
+    this.clearMites(); this._bar = undefined; this.game.hud?.boss?.(null);
     B.st.visible = true; mountStrainer(B.st); B.rig.root.scale.setScalar(TICK.scale);
     B.st.userData.clasp.rotation.z = 0;
     this.loose?.removeFromParent(); this.loose = null;
@@ -166,13 +172,65 @@ export class Well71 {
     g.particles.burst(this.R.center.x + B.x, 1.2, this.R.center.z + B.z, '#ffd9a0', 8, 3);
     B.flinch = 0.25;
   }
+  // the clasp struck while the current holds the rim: a third of its strength; it wrenches free, angrier (the next phase:
+  // a quicker tell, a second charge, mites from the crack, the current holding it less long). The last blow opens it
   openClasp() {
     const g = this.game, B = this.boss;
     if (B.state !== 'pinned') return;
+    B.hp = Math.max(0, (B.hp ?? TICK.hp) - 1); this.hits = (this.hits || 0) + 1;
+    if (B.hp > 0) {
+      B.state = 'wrench'; B.t = 0; this.tClasp.done = true;
+      B.phase = TICK.hp - B.hp + 1;
+      g.audio.play('clang', this.Wd(B.x, B.z)); g.audio.play('growl', this.Wd(B.x, B.z)); g.camRig.shake(0.25);
+      g.particles.burst(this.R.center.x + WL.grate.x - 0.6, 1.3, this.R.center.z + WL.chC.z, '#ffcf8a', 12, 3.5);
+      B.st.userData.clasp.rotation.x = -0.35 * (TICK.hp - B.hp);   // (bent further each time)
+      B.rig.parts.crystal.emissive.set(B.phase >= 3 ? '#ff7a3a' : '#ffb04a');
+      this.spawnMites(TICK.mites[B.phase - 1] - this.mitesAlive());
+      return;
+    }
     B.state = 'freed'; B.t = 0; this.tClasp.done = true; this.tBody.done = true;
     g.audio.play('clunk', this.Wd(B.x, B.z)); g.camRig.shake(0.2);
     g.particles.burst(this.R.center.x + WL.grate.x - 0.6, 1.3, this.R.center.z + WL.chC.z, '#ffcf8a', 14, 3.5);
     this.dropStrainer(false);
+  }
+  // the small mites that join it (the well's old crystal mites, the game's own Mite: tell, lunge, beaten by the ball or a
+  // blow) out of the crack, one after another. Not saved: a load or a retry starts the fight again without them
+  mitesAlive() { return (this.mites || []).filter((m) => !m.e || m.e.alive).length; }
+  spawnMites(n) {
+    const g = this.game;
+    this.mites ??= [];
+    for (let i = 0; i < n; i++) {
+      const p = this.Wd(WL.crack.x - 0.7 - (i % 2) * 0.5, WL.crack.z + 0.6 + i * 0.5);
+      this.mites.push({ pending: 0.6 + i * 0.7, p, id: 'w71mite' + (this._mn = (this._mn || 0) + 1) });
+    }
+    void g;
+  }
+  mitesStep(dt) {
+    const g = this.game;
+    for (const m of this.mites || []) {
+      if (m.e || (m.pending -= dt) > 0) continue;
+      const e = createEnemy(g, { id: m.id, kind: 'mite', x: m.p.x, z: m.p.z, group: 'well71', hp: 2 });
+      e.state = 'chase'; e.angle = Math.atan2(g.hero.pos.x - e.pos.x, g.hero.pos.z - e.pos.z); m.e = e;
+      g.enemies.push(e);
+      g.particles.burst(e.pos.x, 0.3, e.pos.z, '#bfae95', 10, 2); g.audio.play('alert', e.pos);
+    }
+  }
+  clearMites() {
+    const g = this.game;
+    for (const m of this.mites || []) {
+      const e = m.e; if (!e) continue;
+      const i = g.enemies.indexOf(e); if (i >= 0) g.enemies.splice(i, 1);
+      e.rig.root.removeFromParent(); e.shadow?.removeFromParent(); g.combatDir?.done?.(e);
+    }
+    this.mites = [];
+  }
+  // the boss bar (the game's own: hud.js boss, its name the tick's), only while the fight is on and the game in play
+  bar() {
+    const g = this.game, B = this.boss, f = this.f;
+    const on = this.here() && g.state === 'play' && !g.trans && !!f.w71_bridge && !f.w71_boss && !!B && !['lump', 'stir', 'gone', 'leave'].includes(B.state);
+    const v = on ? Math.max(0, (B.hp ?? TICK.hp) / TICK.hp) : null;
+    if (v === this._bar) return;
+    this._bar = v; g.hud.boss?.(v, 'w71_boss_name');
   }
   // the empty strainer stays against the grate
   dropStrainer(silent) {
@@ -217,7 +275,7 @@ export class Well71 {
       case 'plant': {
         // the tell: front legs planted, the rim dragged back over the stone (a scrape, sparks), aim kept until aimLock
         anim = 'crouch';
-        const T = TICK.plant * D.windup;
+        const T = (B.second ? TICK.tell2 : TICK.plant * TICK.tell[(B.phase || 1) - 1]) * D.windup;
         if (B.t < T * TICK.aimLock) { turn(toHero, 4); B.aim = B.a; B.len = Math.min(11, d + 2.2); }
         if (Math.random() < dt * 9) { const w = this.Wd(B.x - Math.sin(B.a) * 1.0, B.z - Math.cos(B.a) * 1.0); g.particles.burst(w.x, 0.15, w.z, '#ffd27a', 2, 2.2); }
         if (B.t > T) { B.state = 'charge'; B.t = 0; B.hit = false; B.run = 0; g.audio.play('swingHeavy', this.Wd(B.x, B.z)); }
@@ -226,7 +284,11 @@ export class Well71 {
         anim = 'lunge'; dir = B.aim; sp = TICK.speed;
         if (!B.hit && d < TICK.reach && !h.dead) { B.hit = true; h.damage(TICK.dmg, new THREE.Vector3(this.R.center.x + B.x, 0, this.R.center.z + B.z), true); }
         if (inChan(B.z) && pm.current >= TICK.sweepAt) { B.state = 'swept'; B.t = 0; g.audio.play('gurgle', this.Wd(B.x, B.z)); break; }
-        if (B.run >= B.len || B.t > 2.2) { B.state = 'recover'; B.t = 0; }
+        if (B.run >= B.len || B.t > 2.2) {
+          // (phases 2 and 3: it plants again at once for a second charge — its own tell, a little shorter)
+          if (TICK.double[(B.phase || 1) - 1] && !B.second && !h.dead) { B.second = true; B.state = 'plant'; B.t = 0; g.audio.play('grind', this.Wd(B.x, B.z)); }
+          else { B.second = false; B.state = 'recover'; B.t = 0; }
+        }
         break; }
       case 'recover': anim = 'idle'; if (B.t > TICK.recover) { B.state = fromHome > 1.5 && d > 6 ? 'home' : 'guard'; B.t = 0; B.cool = TICK.cool * D.cool; } break;
       case 'home': {
@@ -247,19 +309,25 @@ export class Well71 {
         // it keeps pushing against the water: the bent clasp on the rim, up against the bars, is in the open
         anim = 'walk'; B.pinT += dt; turn(-Math.PI / 2, 5);
         if (Math.random() < dt * 12) { const w = this.Wd(B.x + 0.6, B.z); g.particles.burst(w.x, 0.25, w.z, '#d8f6ff', 2, 2); }
-        if (B.pinT > TICK.pinMin && pm.current < TICK.pinCurrent) { B.state = 'climb'; B.t = 0; g.audio.play('grind', this.Wd(B.x, B.z)); }
+        if (B.pinT > TICK.pinMinP[(B.phase || 1) - 1] && pm.current < TICK.pinCurP[(B.phase || 1) - 1]) { B.state = 'climb'; B.t = 0; g.audio.play('grind', this.Wd(B.x, B.z)); }
         break;
       case 'climb':
         // missed: it shoves free and out of the channel onto its own bank; the next pump comes soon (re-phased)
         anim = 'walk'; B.x -= dt * 0.8; B.z += (WL.chC.z0 - 0.9 - B.z) * Math.min(1, dt * 2.5); turn(Math.PI, 3);
         if (B.t > 1.2) { B.state = 'recover'; B.t = 0; this.rephase(4.0); }
         break;
+      case 'wrench':
+        // a blow on the clasp: it tears the rim off the bars and scrambles out onto its own bank, crystals flaring
+        anim = 'windup'; B.x -= dt * 1.4; B.z += (WL.chC.z0 - 1.0 - B.z) * Math.min(1, dt * 3); turn(toHero, 3);
+        if (B.t > 1.3) { B.state = 'recover'; B.t = 0; B.second = false; this.rephase(4.0); }
+        break;
       case 'freed': {
         // out of the strainer: it backs off the grate, rears as if to charge, then turns and follows the little one
         anim = B.t < 0.9 ? 'walk' : B.t < 2.5 ? 'windup' : 'idle';
         if (B.t < 0.9) { B.x -= dt * 1.1; turn(toHero, 3); }
         else if (B.t < 2.5) { turn(toHero, 3); if (!B.reared) { B.reared = true; g.audio.play('growl', this.Wd(B.x, B.z)); } }
-        else { B.state = 'leave'; B.t = 0; B.path = [{ x: B.x - 0.4, z: WL.chC.z0 - 1.3 }, { x: 3.4, z: -2.0 }, { x: 3.4, z: WL.crack.z + 0.3 }, { x: WL.crack.x + 0.2, z: WL.crack.z }]; this.little.state = 'leave'; this.little.t = 0; }
+        else { B.state = 'leave'; B.t = 0; B.path = [{ x: B.x - 0.4, z: WL.chC.z0 - 1.3 }, { x: 3.4, z: -2.0 }, { x: 3.4, z: WL.crack.z + 0.3 }, { x: WL.crack.x + 0.2, z: WL.crack.z }]; this.little.state = 'leave'; this.little.t = 0;
+          for (const m of this.mites || []) if (m.e?.alive) { const c = this.Wd(WL.crack.x - 0.3, WL.crack.z); Object.assign(m.e, { state: 'idle', home: c, wanderT: 0 }); m.e.def.wake = 1e9; } }
         break; }
       case 'leave': {
         const q = B.path[0];
@@ -334,6 +402,8 @@ export class Well71 {
   bossDone() {
     const g = this.game, f = this.f;
     f.w71_boss = true; f.w71_met = true;
+    for (const m of this.mites || []) if (m.e?.alive) this.game.particles.burst(m.e.pos.x, 0.3, m.e.pos.z, '#bfae95', 8, 1.6);
+    this.clearMites();
     this.show(); g.updateObjective(); g.save(false);
   }
   // on his death in the encounter: straight back to the far ledge before it, full health; the bridge stays down
@@ -353,7 +423,9 @@ export class Well71 {
     h.hp = h.maxHp; h.invuln = 1.5; h.actT = 0; h.actCb = null; h.actNext = null; h.combat?.reset();
     g.ball?.reset?.();
     g.lastSafe = { x: p.x, z: p.z };
-    Object.assign(B, { state: 'guard', x: WL.feed.x, z: WL.feed.z, a: Math.PI * 0.8, t: 0, cool: 1.5, pinT: 0, hit: false });
+    Object.assign(B, { state: 'guard', x: WL.feed.x, z: WL.feed.z, a: Math.PI * 0.8, t: 0, cool: 1.5, pinT: 0, hit: false, hp: TICK.hp, phase: 1, second: false });
+    B.st.userData.clasp.rotation.x = 0; B.rig.parts.crystal.emissive.set('#30c8f0');
+    this.clearMites();
     this.rephase(3.0);
     g.hud.stats?.(h);
     this.retries = (this.retries || 0) + 1;
@@ -420,7 +492,7 @@ export class Well71 {
     this.worksStep(dt, pm);
     // across the bridge: the far ledge is the encounter's checkpoint (saved there, once)
     if (f.w71_bridge && !f.w71_boss && !f.w71_far && H.x > WL.cleft.x1 + 0.3) { f.w71_far = true; g.save(false); }
-    this.bossStep(dt); this.littleStep(dt);
+    this.bossStep(dt); this.littleStep(dt); this.mitesStep(dt);
     // after it has gone: the recess, the crystals leaning to the pipe while the pump draws, the ball
     if (f.w71_boss && !f.sendellHeard) {
       if (this.inRecess() && !f.w71_recess && g.state === 'play') { f.w71_recess = true; this.ch.chain([['hero', 'pr_cave_2']], () => { if (pm.ph === 'rest' || pm.ph === 'knock') return; this.rephase(1.5); }); }
@@ -530,6 +602,7 @@ export class Well71 {
   draw(dt) {
     const W = this.parts, f = this.f;
     if (!W) return;
+    this.bar();   // (shown in play during the fight, hidden in a talk, a pause, a menu or out of the room)
     const live = !!f.inWell && !f.prologueDone && this.here();
     const pm = live ? this.pump() : { ph: 'rest', level: 1, current: 0 };
     const A = W.water.A;

@@ -1261,7 +1261,7 @@ function buildWell(scene, physics) {
   R.updaters.push((dt, t) => { midLight.intensity = midLight.userData.base * (0.92 + 0.08 * Math.sin(t * 1.4)); });
   B.light('#7fd8ff', 4, 9, 5.5, 2.2, 3.0);   // (the strainer pool)
   R.exits.push({ ...B.world(ropeX, ropeZ), r: 0.7, to: 'outdoor-well' });
-  R.spawn = { ...B.world(ropeX + 1.1, ropeZ - 0.5), a: 2.6 };   // (facing the arch across the water)
+  R.spawn = { ...B.world(WL.ledge.x1 - 0.75, ropeZ - 0.4), a: 2.36 };   // (on the dry ledge by the rope's foot, facing the arch across the water; the user, 28.11)
   R.mites = [];   // (WELL-71: no fights by the ladder or in the wash room; the strainer tick is the well's creature)
   return B.finish();
 }

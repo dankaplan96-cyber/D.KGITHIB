@@ -48,6 +48,7 @@ await ev(() => {
         // (as a player who has seen the knocks start the pump: off the landing to the stone when it knocks or pulls)
         const pm = W.pump(), go = pm.ph === 'knock' || pm.ph === 'pull' || (pm.ph === 'low' && pm.u < 5);
         if (Math.hypot(L.x - 6.6, L.z - 3.4) > 0.8 && go && G.state === 'play' && !(h.actT > 0)) P.go(patch.x, patch.z, { tol: 0.6, maxT: 3, run: true, stopWhen: () => stop.includes(B.state) });
+        else if (P.threats(6).length && B.state !== 'pinned' && G.state === 'play') P.fight({ maxT: 6, threatsOnly: true });   // (the mites: beaten as they come)
         else G.step(0.1);
         if (B.state !== out.last) { out.states.push(B.state); if (B.state === 'charge') out.charges++; out.last = B.state; }
         if (h.hp <= 3) h.hp = 6;
@@ -73,7 +74,7 @@ await ev(() => {
   G.story.chapters[0].steps?.applyFlags?.(); G.story.chapters[0].setLid?.('open'); G.story.refreshCast?.(); G.step(0.5);
 });
 const down = await ev(() => { const W = game.world.well; const u = P.use(W.x, W.z, { near: 1.8, kind: 'well' }); P.settle(); W71.until(() => game.room?.id === 'well' && game.state === 'play' && !game.trans, 20); return { u: u.r, room: game.room?.id, state: game.state, at: W71.L(), lines: window.__lines.map((l) => l.text.slice(0, 40)) }; });
-is('down the well by its prompt (played): in the well at the ladder\'s foot', down, (v) => v.room === 'well' && v.state === 'play' && v.at.x < -17);
+is('down the well by its prompt (played): at the ladder\'s foot, on the dry ledge beside the warm water', down, (v) => v.room === 'well' && v.state === 'play' && v.at.x < -20.7 && Math.abs(v.at.y - 0.45) < 0.05);
 // renderer.info in the well, High quality, the same spots as the old well's baseline (spawn, middle, east)
 const info = await ev(() => { const G = game, rr = G.renderer.renderer; G.renderer.setQuality?.('high'); const out = {};
   const h = G.hero, p0 = h.pos.clone();
@@ -83,7 +84,7 @@ console.log('RENDERER.INFO new well', JSON.stringify(info));
 // ---------------------------------------------------------------- 1. the ladder's foot: the cycle, the bucket's ride, a missed crossing
 const W0 = await ev(() => ({ ph: W71.ph(), level: +W71.W().parts.water.A.mesh.position.y.toFixed(2), bucket: W71.W().bucketAt, f: { seen: !!game.flags.w71_seen } }));
 is('before the bridge: the tick is a lump crouched at its feeding place (its body posed there, not at the room\'s origin)', await ev(() => { const B = W71.W().boss, p = B.rig.root.position; return { at: [+p.x.toFixed(2), +p.y.toFixed(2), +p.z.toFixed(2)], state: B.state, shown: B.rig.root.visible }; }), (v) => v.state === 'lump' && v.shown && Math.abs(v.at[0] - 7.2) < 0.1 && Math.abs(v.at[2] + 1.75) < 0.1 && v.at[1] < -0.4);
-await shot('01-ladder', 'The ladder\'s foot: warm water, the tin bucket, the arch beyond');
+await shot('01-ladder', 'The ladder\'s foot: he lands on the dry ledge; warm water, the tin bucket, the arch beyond');
 // wait, without moving, through the knocks and the pull: the bucket goes, the water recedes; stay: the return lifts him
 const cyc = await ev(() => {
   const G = game, W = W71.W(), A = W.parts.water.A.mesh, b = W.parts.bucket, out = { knocks: 0, levels: [], bucket: [] };
@@ -98,12 +99,14 @@ const cyc = await ev(() => {
 await shot('02-receding', 'The pump pulls: the water drains toward the arch and drags the bucket (wet line, exposed floor)');
 const lift = await ev(() => {
   const G = game, W = W71.W(), h = G.hero, hp0 = h.hp;
+  // (he steps down into the water late, in the middle of the low water, and stops there: too late for the arch)
+  const a = W71.at(-18.4, 0.6); const went = P.go(a.x, a.z, { tol: 0.5, maxT: 6 }).r; const inWater = W71.L();
   W71.until(() => W71.ph() === 'ret', 15, false);
   W71.until(() => !W.lift && W71.ph() !== 'ret' || G.state === 'dialog', 6, false);
   const at = W71.L(), hp1 = h.hp; P.settle();
-  return { lifts: W.lifts || 0, at, onLedge: at.x < -20.7 && Math.abs(at.y - 0.45) < 0.1, hp: [hp0, hp1], bucket: W.bucketAt, seen: !!G.flags.w71_seen, lines: window.__lines.slice(-3).map((l) => l.text.slice(0, 50)) }; });
+  return { went, inWater, lifts: W.lifts || 0, at, onLedge: at.x < -20.7 && Math.abs(at.y - 0.45) < 0.1, hp: [hp0, hp1], bucket: W.bucketAt, seen: !!G.flags.w71_seen, lines: window.__lines.slice(-3).map((l) => l.text.slice(0, 50)) }; });
 is('the first pull: three knocks (counted, sound muted), the water level drops, the arch opens, the bucket rides off under it', cyc, (v) => v.knocks === 3 && v.levels[0] < 0.1 && v.archShut === false && v.bucketMoved > 1);
-is('a missed crossing: he stayed in the water, the return lifted him onto the ledge, no damage; the bucket stayed beyond the arch (jammed)', lift, (v) => v.lifts === 1 && v.onLedge && v.hp[0] === v.hp[1] && v.bucket === 'jam' && v.seen);
+is('a missed crossing: he stepped into the water too late and stopped there; the return lifted him onto the ledge, no damage; the bucket stayed beyond the arch (jammed)', lift, (v) => v.inWater.x > -20.6 && v.lifts === 1 && v.onLedge && v.hp[0] === v.hp[1] && v.bucket === 'jam' && v.seen);
 // ---------------------------------------------------------------- the crossing: at the next pull, through the arch (he can go again at once)
 const cross = await ev(() => {
   const G = game, W = W71.W();
@@ -165,50 +168,70 @@ const far = await ev(() => {
   W71.until(() => W.boss.state === 'guard', 8);
   return { r1: r1.r, r2: r2.r, at: W71.L(), far: !!G.flags.w71_far, boss: W.boss.state, little: W.little.state, met: !!G.flags.w71_met, lifts: W.lifts }; });
 is('over the bridge to the far ledge (played): the checkpoint saved there; the little tick scurried past and the lump stood up', far, (v) => v.r2 === 'arrived' && v.far && v.at.x > -1.6 && v.boss === 'guard' && (v.little === 'wait' || v.little === 'scurry') && v.met);
-// ---------------------------------------------------------------- 3a. a death in the encounter and its retry
-const death = await ev(() => {
-  const G = game, W = W71.W(), h = G.hero, B = W.boss;
-  h.hp = 1; h.clovers = 0;   // (set: one blow from death, no clover, so one charge decides it)
-  const p = W71.at(4.6, -1.0); P.go(p.x, p.z, { tol: 0.6, maxT: 10 });
-  const t = W71.until(() => W.retrying || h.dead || G.trans, 25, false);
-  W71.until(() => !G.trans && !W.retrying && G.state === 'play', 10, false);
-  return { t, dead: h.dead, retries: W.retries || 0, hp: h.hp, max: h.maxHp, at: W71.L(), boss: B.state, home: +Math.hypot(B.x - 7.2, B.z + 1.75).toFixed(2), bridge: !!G.flags.w71_bridge, gameover: G.state === 'gameover' }; });
-is('death in the encounter: straight back to the far ledge before it, full health, the tick at its place, the bridge still down (no game over)', death, (v) => v.retries === 1 && !v.dead && v.hp === v.max && v.at.x < 0.2 && v.home < 0.5 && v.bridge && !v.gameover);
-await ev(() => { game.hero.clovers = 2; });
-// ---------------------------------------------------------------- 3b. the lure: onto the far bank's stone; a charge across the channel in a pull pins it
-// (every state the tick goes through, as it happens: its own update wrapped)
-await ev(() => { const W = W71.W(), f0 = W.bossStep.bind(W); window.__bs = []; W.bossStep = (dt) => { f0(dt); const s = W.boss.state; if (window.__bs[window.__bs.length - 1] !== s) window.__bs.push(s); }; });
+// ---------------------------------------------------------------- 3. the encounter: three phases, the boss bar, a death and its retry
+// (every state the tick goes through, as it happens: its own update wrapped; and the boss bar as the HUD shows it)
+await ev(() => {
+  const W = W71.W(), f0 = W.bossStep.bind(W); window.__bs = []; W.bossStep = (dt) => { f0(dt); const s = W.boss.state + (W.boss.phase || 1); if (window.__bs[window.__bs.length - 1] !== s) window.__bs.push(s); };
+  W71.bar = () => { const b = document.querySelector('#bossbar'); return { shown: !b.classList.contains('hidden'), name: b.querySelector('span').textContent, w: parseFloat(b.querySelector('i').style.width) }; };
+  // when pinned: face the clasp and throw (a player aiming at the glint), until it is struck or the opening passes
+  W71.hitClasp = () => { const G = game, W = W71.W(), B = W.boss, tg = W.tClasp; let tries = 0, h0 = B.hp;
+    for (; tries < 5 && B.state === 'pinned'; tries++) { W71.until(() => G.ball.state === 'idle', 4, false); P.face(tg.x, tg.z); P.tap('KeyF', 0.05); W71.until(() => B.state !== 'pinned' || G.ball.state === 'idle', 4, false); }
+    return { tries, hit: B.hp < h0 || B.state === 'freed', hp: B.hp, phase: B.phase, state: B.state }; };
+});
 const charge = await ev(() => W71.lure(['charge', 'pinned']));
 if (charge.state === 'charge') { await ev(() => game.step(0.3)); await shot('05-charging', 'The tick charges (after its tell: front legs planted, the rim dragged back over the stone)'); }
 const pin1 = await ev(() => W71.lure(['pinned']));
-pin1.seq = await ev(() => window.__bs.slice());
-is('the lure (played: he waits on the far bank\'s stone): its tell, its charge across the channel during a pull — the current takes the rim to the grate and pins it; the clasp opens to the ball', pin1, (v) => v.state === 'pinned' && v.clasp && v.glint && v.seq.includes('plant') && v.seq.includes('charge') && v.seq.includes('swept'));
+pin1.seq = await ev(() => window.__bs.slice()); pin1.bar = await ev(() => W71.bar());
+is('the lure (played: he waits on the far bank\'s stone): its tell, its charge across the channel during a pull — the current takes the rim to the grate and pins it; the clasp opens to the ball', pin1, (v) => v.state === 'pinned' && v.clasp && v.glint && v.seq.includes('plant1') && v.seq.includes('charge1') && v.seq.includes('swept1'));
+is('the boss bar, the game\'s own, shows during the fight: "Strainer Tick", full', pin1.bar, (v) => v.shown && v.name === 'Strainer Tick' && v.w === 100);
 await shot('06-pinned', 'Pinned: the current holds the strainer\'s rim to the grate; the bent clasp glints (a generous target)');
 // a missed clasp shot: he throws away from it; the tick frees itself when the current fades, the opening comes back
 const miss = await ev(() => {
   const G = game, W = W71.W(), B = W.boss, h = G.hero;
   // (set: no magic left, so the ball comes home at its first contact instead of bouncing round the pool: a clean miss;
-  //  the good shot after it is thrown with no magic too — the clasp needs none)
+  //  the clasp shots after it are thrown with no magic too — the clasp needs none)
   h.mp = 0;
   const away = W71.at(2, 6.5); P.face(away.x, away.z); P.tap('KeyF', 0.05); W71.until(() => G.ball.state === 'idle', 6, false);
-  const missed = B.state === 'pinned' && !G.flags.w71_boss;
+  const missed = B.state === 'pinned' && B.hp === 3;
   const t1 = W71.until(() => B.state === 'climb' || B.state === 'recover', 25, true);
-  const t2 = W71.until(() => B.state === 'pinned', 40, true);
-  return { missed, t1, t2, state: B.state, boss: !!G.flags.w71_boss };
+  return { missed, t1, state: B.state, hp: B.hp };
 });
-// (the second pin may need him to stay on the bank: keep luring if it hasn't come yet)
-const pin2 = miss.state === 'pinned' ? { state: 'pinned' } : await ev(() => W71.lure(['pinned']));
-is('a missed clasp shot: the tick frees itself as the current fades, and the opening comes back (pinned again)', { miss, pin2 }, (v) => v.miss.missed && v.miss.t1 < 25 && v.pin2.state === 'pinned');
-const freed = await ev(() => {
-  const G = game, W = W71.W(), B = W.boss, tg = W.tClasp;
-  let tries = 0;
-  for (; tries < 4 && B.state === 'pinned'; tries++) { W71.until(() => G.ball.state === 'idle', 4, false); P.face(tg.x, tg.z); P.tap('KeyF', 0.05); W71.until(() => B.state !== 'pinned' || G.ball.state === 'idle', 4, false); }
-  const out = { tries, state: B.state, mp: G.hero.mp };
-  G.step(1.2);
-  return out; });
-await shot('07-freed', 'The clasp open: the empty strainer stays against the grate; the tick rears as if to charge');
-const gone = await ev(() => { const G = game, W = W71.W(), B = W.boss; const t = W71.until(() => G.flags.w71_boss, 20); return { t, boss: !!G.flags.w71_boss, state: B.state, little: W.little.state, loose: !!W.loose?.visible, looseAt: W.loose ? [+W.loose.position.x.toFixed(2), +W.loose.position.z.toFixed(2)] : null, vis: B.rig.root.visible }; });
-is('one good shot opens the clasp; the tick rears, then turns and follows the little one into the crack; the empty strainer stays at the grate', { freed, gone }, (v) => v.freed.tries >= 1 && v.gone.boss && v.gone.state === 'gone' && v.gone.little === 'gone' && v.gone.loose && !v.gone.vis);
+const pin2 = await ev(() => W71.lure(['pinned']));
+is('a missed clasp shot: the tick frees itself as the current fades (no harm to it), and the opening comes back (pinned again)', { miss, pin2 }, (v) => v.miss.missed && v.miss.t1 < 25 && v.miss.hp === 3 && v.pin2.state === 'pinned');
+const hit1 = await ev(() => { const r = W71.hitClasp(); game.step(0.2); return { ...r, bar: W71.bar() }; });
+is('phase 1 → 2: the clasp struck while pinned costs it a third — the bar drops to two thirds; it wrenches free, angrier', hit1, (v) => v.hit && v.hp === 2 && v.phase === 2 && v.bar.shown && Math.abs(v.bar.w - 66.7) < 1);
+// the bar hides in a talk and in the pause menu, and comes back after
+const hide = await ev(() => { const G = game, out = {};
+  G.say('n_hero', ['(test line)'], null, G.hero); G.step(0.1); out.dialog = [G.state, W71.bar().shown]; P.settle(); G.step(0.1); out.after = W71.bar().shown;
+  G.pause(); G.step(0.1); out.pause = [G.state, W71.bar().shown]; G.act?.('resume'); G.step(0.2); out.resumed = [G.state, W71.bar().shown]; return out; });
+is('the boss bar hides in a talk and in the pause menu, and shows again in play', hide, (v) => v.dialog[0] === 'dialog' && !v.dialog[1] && v.after && v.pause[0] === 'pause' && !v.pause[1] && v.resumed[0] === 'play' && v.resumed[1]);
+// phase 2: mites out of the crack; its charge doubled
+const ph2 = await ev(() => { const G = game, W = W71.W(); W71.until(() => (W.mites || []).filter((m) => m.e).length >= 2, 6, true); return { mites: (W.mites || []).filter((m) => m.e?.alive).length, inEnemies: (W.mites || []).every((m) => G.enemies.includes(m.e)) }; });
+is('phase 2: two small crystal mites come out of the crack to join it (the game\'s own mites)', ph2, (v) => v.mites === 2 && v.inEnemies);
+// a death in the middle of the fight: back on the far ledge, full health, the tick at full strength in phase 1, no mites
+const death = await ev(() => {
+  const G = game, W = W71.W(), h = G.hero, B = W.boss;
+  h.hp = 1; h.clovers = 0;   // (set: one blow from death, no clover)
+  const p = W71.at(4.6, -1.0); P.go(p.x, p.z, { tol: 0.6, maxT: 10, fight: false });
+  const t = W71.until(() => W.retrying || h.dead || G.trans, 30, false);
+  W71.until(() => !G.trans && !W.retrying && G.state === 'play', 10, false); G.step(0.3);
+  return { t, dead: h.dead, retries: W.retries || 0, hp: h.hp, max: h.maxHp, at: W71.L(), boss: B.state, bossHp: B.hp, phase: B.phase, mites: (W.mites || []).length, home: +Math.hypot(B.x - 7.2, B.z + 1.75).toFixed(2), bridge: !!G.flags.w71_bridge, gameover: G.state === 'gameover', bar: W71.bar() }; });
+is('death mid-fight: straight back to the far ledge before it with full health (no game over); the tick at its place at full strength, phase 1, the mites gone, the bridge still down', death, (v) => v.retries === 1 && !v.dead && v.hp === v.max && v.at.x < 0.2 && v.home < 0.5 && v.bossHp === 3 && v.phase === 1 && v.mites === 0 && v.bridge && !v.gameover && v.bar.w === 100);
+await ev(() => { game.hero.clovers = 2; window.__bs = []; });
+// the whole fight again: three pins, three blows
+const f1 = await ev(() => { W71.lure(['pinned']); return W71.hitClasp(); });
+await ev(() => game.step(0.6));
+await shot('06b-bar', 'The fight\'s bar ("Strainer Tick"): one blow on the clasp, a third gone; mites are coming out of the crack');
+const f2 = await ev(() => { W71.lure(['pinned']); const r = W71.hitClasp(); return { ...r, seq: window.__bs.slice() }; });
+const ph3 = await ev(() => { const G = game, W = W71.W(); W71.until(() => (W.mites || []).filter((m) => m.e).length >= 3, 8, true); return { alive: W71.W().mitesAlive(), spawned: (W.mites || []).filter((m) => m.e).length, bar: W71.bar() }; });
+await shot('06c-phase3', 'Phase 3: a third of its strength left, crystals flaring orange, mites in the fight; the current holds it less long');
+const f3 = await ev(() => { W71.lure(['pinned']); const r = W71.hitClasp(); return { ...r, seq: window.__bs.slice() }; });
+const seq2 = f2.seq.join(' ');
+is('the fight in three phases: three pins and three blows; phase 2 doubles the charge (a second tell and charge straight after the first); phase 3 brings the third mite; the bar 3/3 → 2/3 → 1/3 → open', { f1, f2, ph3, f3, double: /charge2 plant2 charge2/.test(seq2) }, (v) => v.f1.hit && v.f1.phase === 2 && v.f2.hit && v.f2.phase === 3 && v.ph3.spawned >= 3 && Math.abs(v.ph3.bar.w - 33.3) < 1 && v.f3.state === 'freed' && v.double);
+await ev(() => game.step(1.2));
+await shot('07-freed', 'The clasp open at last: the empty strainer stays against the grate; the tick rears as if to charge');
+const gone = await ev(() => { const G = game, W = W71.W(), B = W.boss; const t = W71.until(() => G.flags.w71_boss, 20); G.step(0.2); return { t, boss: !!G.flags.w71_boss, state: B.state, little: W.little.state, loose: !!W.loose?.visible, vis: B.rig.root.visible, mites: (W.mites || []).length, bar: W71.bar().shown }; });
+is('the last blow opens the clasp; the tick rears, then follows the little one into the crack (the mites go too); the bar is gone; the empty strainer stays at the grate', gone, (v) => v.boss && v.state === 'gone' && v.little === 'gone' && v.loose && !v.vis && v.mites === 0 && !v.bar);
 // ---------------------------------------------------------------- 4. the recess: the lean, the ball, Sendell
 const recess = await ev(() => {
   const G = game, W = W71.W(), h = G.hero;
@@ -234,7 +257,7 @@ const pull = await ev(() => {
   while (t < 15 && G.state === 'cutscene') { G.step(1 / 30); t += 1 / 30; if (B.state !== last) { out.states.push(B.state); last = B.state; } }
   out.lit = R.nodes.filter((n) => n.lit).length; out.ball = B.state; out.state = G.state; out.t = +t.toFixed(1);
   return out; });
-is('readying the ball in the recess: it pulls toward the wall on its own (a cutscene), the three crystals wake, and the ball comes home through its own return', pull, (v) => v.cut === 'cutscene' && v.states.includes('return') && v.ball === 'idle' && v.lit === 3);
+is('readying the ball in the recess: it pulls toward the wall on its own (a cutscene), the three crystals wake, and the ball comes home through its own return', pull, (v) => v.cut === 'cutscene' && v.states.indexOf('return') >= 0 && v.states.indexOf('idle') > v.states.indexOf('return') && v.lit === 3);
 await ev(() => game.step(1.4));
 await shot('10-crystals', 'The three crystals awake; Sendell speaks');
 // ---------------------------------------------------------------- the chapter's end → chapter 2's first playable moment
