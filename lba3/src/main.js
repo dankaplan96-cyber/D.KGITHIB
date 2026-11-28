@@ -107,6 +107,8 @@ const TALK_ABOVE = 1.8;   // no Talk prompt for someone more than this far below
 const GOAL_FACE = 0.25, GOAL_R = 1.0, GOAL_R_NPC = 0.4;
 // FACE-PICK (findInteractable's facingPick): a thing he faces within 60°, a person within ~39°, counts as faced
 const FACE_THING = 0.5, FACE_NPC = 0.78, LINE_ALONG = 0.2, GOAL_KEEP = 0.85;
+// P172: the states the pause menu opens from (and returns to); a door's fade queues it (Game.pause)
+const PAUSE_FROM = new Set(['play', 'dialog', 'cutscene']);
 // P162: a thing he faces within ~70° (REACH_FACE) answers up to REACH_MORE m past its reach (findInteractable's consider);
 // a container (giverInReach) the same, faced
 const REACH_FACE = 0.34, REACH_MORE = 0.5;
@@ -970,6 +972,7 @@ class Game {
   updateTransition(dt) {
     const T = this.trans;
     if (!T) return;
+    if (this.state === 'pause') return;   // (P172: a fade waits under the pause menu)
     const f = $('#fade');
     f.style.transition = 'none';
     // (a freshly built area's shaders may take longer than a known one's: up to 20 s behind its card)
@@ -1773,6 +1776,9 @@ class Game {
     setTimeout(() => location.reload(), 500);
   }
   setState(s) {
+    // (P172: the pause menu up: a change of state from anything but the menu itself — a story's timer, a callback of a
+    //  scene or a door — is kept for Resume, not made under the menu)
+    if (this.state === 'pause' && s !== 'pause' && !this._inAct && this.screen) { this.pausedFrom = s; return; }
     const was = this.state;
     this.state = s;
     if (s !== was) startupMark(s === 'play' ? 'play' : 'state ' + s);   // (STABILIZATION: the start trace's phases: perf.js)
@@ -2029,7 +2035,12 @@ class Game {
     return moved;
   }
 
+  // (P172: the menu's own actions may change the state while it is up: setState knows them by _inAct)
   act(a, btn) {
+    this._inAct = (this._inAct || 0) + 1;
+    try { return this._act(a, btn); } finally { this._inAct--; }
+  }
+  _act(a, btn) {
     switch (a) {
       // Continue: the newest of the autosave and the manual slots (SAVE-SLOTS)
       case 'continue': { const n = this.newestSlot(); if (n != null) this.startContinue(slotKey(n)); break; }
@@ -2069,10 +2080,13 @@ class Game {
       case 'resetkeys': this.settings.keys = {}; this.applySettings(); this.buildRebind(); break;
       case 'back': this.closeChild(); break;
       case 'exitapp': window.desktop?.quit(); break; // (the desktop app only: desktop/preload.js)
-      case 'resume':
+      case 'resume': {
         this.hideScreens();
-        if (this.cine) { this.setState('cinematic'); this.cine.resume(); } else this.setState('play');
+        const back = this.pausedFrom; this.pausedFrom = null;
+        if (this.cine) { this.setState('cinematic'); this.cine.resume(); } else this.setState(back && back !== 'pause' ? back : 'play');
+        this.input.clearEdges?.();
         break;
+      }
       case 'quit': {
         // (never save half a cinematic) — a full storage asks once before quitting without the save
         const r = this.cine ? 'skip' : this.save(false);
@@ -2108,12 +2122,22 @@ class Game {
     }
   }
 
+  // P172 (a pilot tester, 28.11: Esc in Twinsen's cellar — "the menu didn't open properly and nothing worked", a reload):
+  // the pause menu opens from play, a talk or a story scene, and from a door's fade or an area built behind the black once
+  // the new scene is there (_pauseWanted); it remembers the state it came from (pausedFrom) and Resume returns to it.
+  // While it is up nothing but the menu changes the game's state (setState: a story's timer or a scene's callback that
+  // fires meanwhile is kept for Resume), and a door's fade waits (updateTransition): the menu, the keys and the scene behind
+  // it can no longer come apart (a talk or a room started under the open menu left it shown and dead)
   pause() {
-    if (this.state === 'cinematic' && this.cine) { this.pauseThumb = null; this.cine.pause(); this.setState('pause'); this.showScreen('pause'); return; }
-    if (this.state !== 'play') return;
+    if (this.state === 'cinematic' && this.cine) { this.pauseThumb = null; this.cine.pause(); this.pausedFrom = null; this.setState('pause'); this.showScreen('pause'); return; }
+    if (this.trans) { if (PAUSE_FROM.has(this.state)) this._pauseWanted = true; return; }
+    if (!PAUSE_FROM.has(this.state)) return;
+    this._pauseWanted = false;
+    this.pausedFrom = this.state;
     this.pauseThumb = null; this._thumbTok = (this._thumbTok || 0) + 1;
     this.setState('pause');
     this.showScreen('pause');
+    this.input.clearEdges?.();
     // SAVE-SLOTS: the picture for a save slot, taken from the frame drawn as the pause menu opens (after this frame's
     // render, before the browser shows it and clears the canvas); never on a session where it once took too long
     if (!this.thumbOff) { const f0 = this.renderer.renderer.info.render.frame; queueMicrotask(() => this.grabThumb(f0)); }
@@ -3445,6 +3469,7 @@ class Game {
 
     if (this.trans && this.state === 'play') {
       // frozen while the screen fades (through a door, the hero walks on)
+      if (input.pressed('pause')) this.pause();   // (P172: the menu opens when the new scene is there)
       this.transWalk(dt);
       this.camRig.update(dt, this.hero.pos, this.hero.angle, false, null);
       this.occluders(dt);
@@ -3452,6 +3477,7 @@ class Game {
       case 'title': case 'loading': this.titleCamera(dt); this.menuNav(); break;
       case 'play': this.updatePlay(dt); break;
       case 'dialog':
+        if (input.pressed('pause')) { this.pause(); break; }   // (P172: the menu over a talk; Resume returns to it)
         this.hud.updateDialog(dt);
         if (input.pressed('interact') || input.pressed('action') || input.pressed('click') || input.pressed('recenter')) { this.tutorial.event('advance'); this.hud.advance(); }
         this.tutorial.dialog();   // (OPENING-TUT: the box's key hint, in the device in use)
@@ -3493,6 +3519,7 @@ class Game {
         break;
       case 'cinematicEnd': break; // (a skip's short dip to black)
       case 'cutscene':
+        if (input.pressed('pause')) { this.pause(); break; }   // (P172)
         this.cutscene?.(dt);
         this.camRig.update(dt, this.hero.pos, this.hero.angle, false, null);
         this.occluders(dt);
@@ -3589,7 +3616,7 @@ class Game {
     this.dirty = true;
     this.tutorial.update(dt);   // (OPENING-TUT: before the keys below act, so it sees the inventory's and the map's)
     this.heroFace(dt);   // (FACE-1: his face from what is happening: a fight, low health)
-    if (input.pressed('pause')) { this.pause(); return; }
+    if (input.pressed('pause') || this._pauseWanted) { this.pause(); return; }
     if (input.pressed('map') && h.hasBall) { this.setState('map'); this.hud.openHolomap(); return; }
     if (input.pressed('inventory')) { this.setState('inventory'); this.inventory.show(true); this.audio.play('select'); return; }
     if (input.down('wheel') && !h.noBehaviours) {
