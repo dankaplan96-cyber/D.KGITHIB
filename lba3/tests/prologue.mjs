@@ -100,35 +100,9 @@ is('the warm stones taken: kashes, the Warm Stone', await ev(() => [game.flags.p
 await ev(() => { T.atWell(); T.tap('KeyE'); game.step(0.05); T.talkAll(); game.step(1); T.talkAll(); });
 is('down the well', await ev(() => [game.state, game.room?.id, game.flags.inWell]), (v) => v[0] === 'play' && v[1] === 'well' && v[2] === true);
 await shot('P7-cave.png');
-// fight a mite with the ball
-// (16 tries a mite from 4–6 m, each waiting until the ball is back, magic kept up like his life: a mite that had
-// walked up to 2.5 m had the ball fly over it, and a still-flying ball was reset mid-throw, 25–26.10)
-// CAMPAIGN-1: the pool at the shaft's foot felt (warm); the pump starts above and the growth on the old pillar leans
-await ev(() => { const C = game.story.chapters[0].home.parts.cave, f = game.flags; T.tp(C.pool.x + 1.5, C.pool.z + 0.4, -Math.PI / 2); T.tap('KeyE'); for (let i = 0; i < 200 && !f.pr_pool; i++) { game.step(0.05); if (game.state === 'dialog') T.talkAll(); } for (let i = 0; i < 300 && !f.pr_growth; i++) { game.step(0.05); if (game.state === 'dialog') T.talkAll(); } game.step(3); T.talkAll(); });
-is('the pool is warm to his hand; the pump starts and the growth leans toward it', await ev(() => { const C = game.story.chapters[0].home.parts.cave; return [!!game.flags.pr_pool, !!game.flags.pr_growth, +C.lean.toFixed(2), game.state]; }), (v) => v[0] && v[1] && v[2] > 0.9 && v[3] === 'play');
-// (the well's own mites only: G.enemies holds every chapter's enemies, and teleporting to those elsewhere left the well)
-// (CAMPAIGN-1: the time at the pool has woken them, and they have come over to him by the shaft, against the cave's west
-// wall: 4–6 m west of them is inside the rock. He throws from 4–6 m on whichever side is open floor with a clear line
-// to it — west first, as before —, never from inside a wall, and never on the rope's foot: the shaft's way out, r 0.7
-// (KNOWN-FAILING 22.11: a spot there took him up the rope and out of the well, room null, all four beaten)
-// (FULL-TEST-22-11: kept 1.5 m clear of it, more than a mite's hit can shove him over the 3 s a throw waits; and if he
-// is out of the well all the same, he goes back down by the well's own prompt, as a player would, and fights on: the
-// departure stays in the result. The check is the fight, not where a shove left him)
-const mites = await ev(() => { const G = game, h = G.hero, Ph = G.physics; h.hp = 10; let kills = 0; const well = G.enemies.filter((m) => /^mite\d+$/.test(m.def.id)); let side = 0, tries = 0;
-  const OFF = [[-1, 0], [-0.71, 0.71], [-0.71, -0.71], [0, 1], [0, -1], [0.71, 0.71], [0.71, -0.71], [1, 0]];
-  const exits = G.room.exits.map((e) => ({ x: e.x, z: e.z, r: e.r })), offExit = (x, z) => exits.every((e) => Math.hypot(x - e.x, z - e.z) > e.r + 1.5);
-  const backDown = () => { for (let i = 0; i < 3 && G.room?.id !== 'well'; i++) { if (G.state !== 'play') T.talkAll(); G.step(1.6); T.atWell(); T.tap('KeyE'); G.step(0.05); T.talkAll(); G.step(1); T.talkAll(); } };
-  const spot = (m, d) => { for (const [ox, oz] of OFF) { const x = m.pos.x + ox * d, z = m.pos.z + oz * d; if (offExit(x, z) && !Ph.blockedAt(x, z, 0, 0.45) && Ph.lineOfSight(x, 1.0, z, m.pos.x, 0.6, m.pos.z) && !Ph.ballFenceBetween(x, 1.0, z, m.pos.x, 0.6, m.pos.z, 0.5)) { if (ox !== -1) side++; return [x, z]; } } return [m.pos.x - d, m.pos.z]; };
-  const left = [];
-  for (const m of well) { for (let i = 0; i < 16 && m.alive; i++) { if (G.room?.id !== 'well') backDown(); if (G.room?.id !== 'well') break; const [sx, sz] = spot(m, 4 + (i % 3)); tries++; h.pos.set(sx, 0, sz); h.angle = h.angleTo(m) + (i % 4 === 3 ? 0.2 : 0); if (G.ball.state !== 'idle') G.ball.state = 'idle'; T.tap('KeyF'); for (let k = 0; k < 30 && m.alive && !(k > 3 && G.ball.state === 'idle'); k++) G.step(0.1); if (G.room?.id !== 'well') left.push({ at: [+sx.toFixed(2), +sz.toFixed(2)], hero: [+h.pos.x.toFixed(2), +h.pos.z.toFixed(2)], room: G.room?.id ?? null, state: G.state }); h.hp = 10; h.mp = Math.max(h.mp, 4); } if (!m.alive) kills++; }
-  if (G.room?.id !== 'well') backDown(); return [kills, well.length, G.room?.id ?? null, { tries, notWest: side, left }]; });
-is("the well's mites beaten with the ball", mites, (v) => v[1] > 0 && v[0] === v[1] && v[2] === 'well');
-// wake the nodes
-const nodes = await ev(() => { const G = game, h = G.hero; const out = []; for (const n of G.room?.nodes || []) { for (let i = 0; i < 12 && !n.lit; i++) { const a = i * 0.52, r = 3 + (i % 3); h.pos.set(n.x - Math.cos(a) * r, 0, n.z - Math.sin(a) * r); h.onGround = true; h.angle = Math.atan2(n.x - h.pos.x, n.z - h.pos.z); G.ball.state = 'idle'; T.tap('Digit1'); T.tap('KeyF'); G.step(1.4); } out.push(n.lit); } G.step(1.5); return [out, G.flags.nodes, G.rooms.well.barrier.c.enabled]; });
-is('the nodes woken by the ball, the barrier down', nodes, (v) => v[0].length > 0 && v[0].every(Boolean) && v[2] === false);
-await shot('P8-nodes.png');
-// walk to the vein
-await ev(() => { const z = game.room.zones[0]; T.tp(z.x - 3, z.z, Math.PI / 2); game.step(0.3); T.tp(z.x, z.z, Math.PI / 2); game.step(0.3); });
+// WELL-71: the well's bottom is tests/well-71.mjs's (the bucket, the wash room, the strainer tick, played there); here its
+// flags (set), and from the recess the ball readied: it pulls to the wall, Sendell's scene
+await ev(() => { const G = game, R = G.rooms.well, W = G.story.chapters[0].well; Object.assign(G.flags, { w71_seen: true, w71_gate: true, w71_bucket: true, w71_bridge: true, w71_met: true, w71_boss: true, w71_recess: true, w71_lean: true }); W.applyFlags(); T.tp(R.center.x + 7.4, R.center.z - 4.4, Math.PI); T.tap('KeyF'); });
 log('cutscene', await ev(() => game.state));
 await ev(() => game.step(2.3));
 await shot('P9-pull.png');
