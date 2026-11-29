@@ -263,3 +263,12 @@ chapter 1, before `c1_water`, or to Zoé; a chapter 1 or 2 save from before the 
 - **V2: Hesk's yacht line** in chapter 5 (fixed stops: Kesh, the hall, the stand): wanted.
 - **The boat:** Doran's boat, harbour ⇄ the stage below the lighthouse: wanted (scenery and charm).
 - **Not wanted now:** the original-style jump (P186's optional part).
+- **The Dino-Fly's design, agreed with the user (29.11):** a played flight of one to two minutes. Chase camera behind
+  him; steer left/right and up/down; a small wing-strength bar (flapping lifts and spends it, gliding saves it, warm
+  rising air over the sea lifts for free and refills it); cloud flowers to fly through; never a fall (out of strength he
+  glides down onto the next thermal); always lands in the island's circle; hold to skip into the film; the world's own
+  hour and weather (sunset, night with stars, rain); one secret seen only from the air (e.g. Bald Mountain's X lid);
+  its own music. **A score with a prize** (cloud flowers caught, a perfect flight's reward). **The first flight is a
+  story moment in chapter 10:** Baldino waits with the harness; the old Dino-Fly's first time in the air in years;
+  after it, the flights are open as travel (and in free play). Perches: Citadel's garden, Desert Island's glider field,
+  the Hamalayi foothills; later Principal Island. It cannot skip a gate: landings only at the perches.
