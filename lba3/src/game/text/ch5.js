@@ -71,6 +71,8 @@ Object.assign(STR.en, {
   c5_hesk_k1: "The ferry's gone. But that glider in the hangar... it glides, it doesn't climb. Launch it off the hangar roof into the wind, and if the wind likes us, we reach the Hamalayi foothills.",
   c5_hesk_k2: 'Meet me in the hangar. Bring a coat. It gets cold up north.',
   c5_board_1: "Hesk pulls the tarp away. The glider rolls out under the open hatch, into a gust of hot wind.",
+  p207_hesk_hatch: "I'm already here, see? It's the roof hatch. Two red switches up on the gantry: the one right over the glider opens it. One good throw with your ball.",
+  p207_hesk_board: "Roof's open! Pull the cover off the glider, any side will do, and climb aboard. I've got the stick.",
   c5_hesk_board: "Hold on. And if you know any prayers to Sendell, now's the time.",
 
   // objectives and journal

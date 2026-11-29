@@ -170,6 +170,10 @@ const SIG = [
   [/tavern|bar|hotel|cellar73|tavcellar/, { tint: [1.08, 0.99, 0.87], sunTo: C('#ffb878'), sunMix: 0.45, hemiTo: C('#ffc080'), hemiMix: 0.4, char: { lamp: 0.28 } }],          // the tavern's warmth
   [/office|archive|council|ticket|terminal|baggage|valves|control/, { tint: [0.95, 0.99, 1.06], sunTo: C('#d8e4ff'), sunMix: 0.35, hemiTo: C('#c8d8ff'), hemiMix: 0.32 }],        // an office's cool light
   [/temple|celtem|buhall|wtent|monast|shrine/, { tint: [1.06, 0.99, 0.9], sunTo: C('#ffc888'), sunMix: 0.4, hemiTo: C('#ffc080'), hemiMix: 0.34, glowAdd: 0.55, floor: 1.2 }],   // candles and crystal light
+  // ESMERBASE-202: the Esmers' old base, an interior in the mountain: cool steel-blue fill, the hall's door light; the
+  // hangar lit from above by the launch shaft (its daylight as the second-sun term, straight down, as the well's rope shaft)
+  [/^esmerhangar$/, { tint: [0.97, 0.99, 1.04], sunK: 0.5, hemiK: 0.82, hemiTo: C('#9aaccc'), hemiMix: 0.35, groundTo: C('#22262e'), groundMix: 0.4, floor: 1.1, sun2: { dir: [0.05, 1, 0.12], col: C('#fff0d0'), k: 0.6, wrap: 0.2 }, char: { level: 0.9, lamp: 0.24, sun2: 0.35 } }],
+  [/^esmer/, { tint: [0.97, 0.99, 1.04], sunK: 0.55, hemiK: 0.82, hemiTo: C('#a8b8d0'), hemiMix: 0.3, groundTo: C('#2a2c30'), groundMix: 0.3, char: { level: 0.92, lamp: 0.22, sun2: 0 } }],
   [/school/, { tint: [1.02, 1.01, 0.98], hemiK: 1.05, hemiTo: C('#f4f0e4'), hemiMix: 0.12 }],                                                 // a bright schoolroom
   [/asylum/, { tint: [0.95, 1.02, 0.97], sunTo: C('#d0e4d0'), sunMix: 0.35, hemiTo: C('#c4d8c4'), hemiMix: 0.34 }],                                                              // a cold, pale ward
   [/pharmacy|clinic/, { hemiTo: C('#e0f0ff'), hemiMix: 0.15 }],

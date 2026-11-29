@@ -255,7 +255,7 @@ export function voiceOf(C, id) {
   const ref = !own && C.cast?.[cid];
   const e = own || (ref && C.voices?.[ref]) || null;
   if (!e) return null;
-  return { voice_id: e.voice_id, settings: { ...DEFAULT_SETTINGS, ...(e.settings || {}) }, as: own ? cid : ref };
+  return { voice_id: e.voice_id, settings: { ...DEFAULT_SETTINGS, ...(e.settings || {}) }, as: own ? cid : ref, ...(e.model ? { model: e.model } : {}) };
 }
 
 // ---------------------------------------------------------------- the API (the key is read here and only sent as a header)
@@ -301,7 +301,9 @@ export function measure(file) {
 // ---------------------------------------------------------------- the manifest
 const hash = (s) => createHash('sha256').update(s).digest('hex').slice(0, 16);
 // what a file was made from: the exact English words, the voice, its settings, the model (and a film line's speed)
-export const lineHash = (e, V, speed = V.settings.speed) => hash(JSON.stringify([e.words, V.voice_id, { ...V.settings, speed }, MODEL]));
+// (29.11: a voice may name its own model, the cast entry's `model` (the user: the main characters on eleven_v4); the
+//  others keep MODEL, so their hashes are unchanged)
+export const lineHash = (e, V, speed = V.settings.speed) => hash(JSON.stringify([e.words, V.voice_id, { ...V.settings, speed }, V.model || MODEL]));
 export function readManifest() {
   const f = join(OUT, 'manifest.json');
   return existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : { version: 1, model: MODEL, format: FORMAT, lufs: LUFS_TARGET, lines: {} };
@@ -323,7 +325,7 @@ function parse(argv) {
 function todoOf(L, C, M) {
   return L.filter((e) => { const V = voiceOf(C, e.speaker); if (!V) return false; const m = M.lines[e.name];
     // (a case-only change, e.g. "project" → "Project" (28.11), sounds the same: the file is kept, nothing is sent)
-    if (m && m.voice === V.voice_id && typeof m.words === 'string' && m.words.toLowerCase() === e.words.toLowerCase() && existsSync(join(OUT, m.file))) return false;
+    if (m && m.voice === V.voice_id && (m.model || null) === (V.model || null) && typeof m.words === 'string' && m.words.toLowerCase() === e.words.toLowerCase() && existsSync(join(OUT, m.file))) return false;
     return !m || (m.hash !== lineHash(e, V) && m.hash !== lineHash(e, V, m.speed)) || !existsSync(join(OUT, m.file)); });
 }
 
@@ -339,7 +341,10 @@ async function dub(args, chs) {
   const key = apiKey(args);
   const u0 = await used(key);
   console.log(`account: ${u0.used} of ${u0.limit} characters used this month`);
-  if (u0.used + Math.min(est, budget) > u0.limit) { console.error('Not enough characters left this month; nothing sent.'); process.exit(3); }
+  // (--rate r: the share of the characters sent that the account is actually charged, as its history shows (about 0.44
+  //  on 29.11); the guard then counts est × r. Without it, every character counts)
+  const rate = Math.min(1, Math.max(0.1, +args.rate || 1));
+  if (u0.used + Math.min(est, budget) * rate > u0.limit) { console.error('Not enough characters left this month; nothing sent.'); process.exit(3); }
   mkdirSync(OUT, { recursive: true });
   let sent = 0, n = 0;
   for (const e of todo) {
@@ -349,7 +354,7 @@ async function dub(args, chs) {
     // (a film's line must end before the next one starts: rendered again a little faster if it does not, at most 1.15)
     let speed = V.settings.speed, buf = null, meas = null;
     for (let pass = 0; pass < 2; pass++) {
-      const body = { text: words, model_id: MODEL, voice_settings: { ...V.settings, speed }, seed: parseInt(hash(e.name).slice(0, 7), 16) };
+      const body = { text: words, model_id: V.model || MODEL, voice_settings: { ...V.settings, speed }, seed: parseInt(hash(e.name).slice(0, 7), 16) };
       if (e.prev) body.previous_text = ttsText(e.prev);
       if (e.next) body.next_text = ttsText(e.next);
       buf = await api(key, `/v1/text-to-speech/${V.voice_id}?output_format=${FORMAT}`, body, { binary: true });
@@ -361,7 +366,7 @@ async function dub(args, chs) {
       if (pass === 0 && meas.e > room && speed < 1.15 && sent + words.length <= budget) { speed = Math.min(1.15, +(speed * Math.min(1.15, (meas.e / room) * 1.02)).toFixed(3)); continue; }
       break;
     }
-    M.lines[e.name] = { file: e.name + '.mp3', key: e.key, i: e.i, speaker: e.speaker, voice: V.voice_id, as: V.as, ch: e.ch, words: e.words, hash: lineHash(e, V, speed), speed, fmt: FORMAT, bytes: buf.length, ...meas, ...(e.slot ? { slot: e.slot } : {}) };
+    M.lines[e.name] = { file: e.name + '.mp3', key: e.key, i: e.i, speaker: e.speaker, voice: V.voice_id, as: V.as, ch: e.ch, words: e.words, hash: lineHash(e, V, speed), speed, fmt: FORMAT, ...(V.model ? { model: V.model } : {}), bytes: buf.length, ...meas, ...(e.slot ? { slot: e.slot } : {}) };
     n++;
     if (n % 10 === 0) { writeManifest(M); console.log(`${n}/${todo.length} lines, ${sent} characters sent`); }
   }
@@ -416,7 +421,7 @@ async function say(args) {
     if (!V) { console.log('not cast: ' + x.speaker); continue; }
     if (existsSync(x.out)) continue;
     const settings = { ...V.settings, ...(x.settings || {}) };
-    const buf = await api(key, `/v1/text-to-speech/${V.voice_id}?output_format=${FORMAT}`, { text: x.text, model_id: MODEL, voice_settings: settings, seed: parseInt(hash(x.speaker + x.text).slice(0, 7), 16) }, { binary: true });
+    const buf = await api(key, `/v1/text-to-speech/${V.voice_id}?output_format=${FORMAT}`, { text: x.text, model_id: V.model || MODEL, voice_settings: settings, seed: parseInt(hash(x.speaker + x.text).slice(0, 7), 16) }, { binary: true });
     mkdirSync(dirname(x.out), { recursive: true });
     writeFileSync(x.out, buf);
     sent += x.text.length;

@@ -8,7 +8,8 @@
    "similarity_boost": 0.8,
    "style": 0.3,
    "speed": 1
-  }
+  },
+  "model": "eleven_v4"
  },
  "zoe": {
   "voice_id": "3MMelGySi8c6DZANNISv",
@@ -19,7 +20,8 @@
    "similarity_boost": 0.8,
    "style": 0.35,
    "speed": 1
-  }
+  },
+  "model": "eleven_v4"
  },
  "vesk": {
   "voice_id": "Dz5PmdEeoUVOjsykK61l",
@@ -30,7 +32,8 @@
    "similarity_boost": 0.8,
    "style": 0.2,
    "speed": 0.97
-  }
+  },
+  "model": "eleven_v4"
  },
  "baldino": {
   "voice_id": "pDvqXG2Q2M2pfiDKo1lc",
@@ -41,7 +44,8 @@
    "similarity_boost": 0.8,
    "style": 0.45,
    "speed": 1.05
-  }
+  },
+  "model": "eleven_v4"
  },
  "sendell": {
   "voice_id": "AXMdmcRW9cmnNE3vp4KW",
@@ -52,7 +56,8 @@
    "similarity_boost": 0.8,
    "style": 0.2,
    "speed": 0.92
-  }
+  },
+  "model": "eleven_v4"
  },
  "design": {
   "gilbert": "A grumpy but good-hearted townsman in his sixties, a retired plumber who complains about everything, gruff and a little nasal, comic and stubborn, a soft European accent in English, a classic 1990s adventure game dub voice, clear and expressive.",
@@ -299,10 +304,19 @@
     "style": 0.3,
     "speed": 1
    }
+  },
+  "valf": {
+   "voice_id": "loY1uopAz31XyhAEhNSa",
+   "library": "Valf - Young, Playful & Sarcastic (shared library; the user chose it 29.11 for Arthur, 12)",
+   "settings": {
+    "stability": 0.55,
+    "similarity_boost": 0.8,
+    "style": 0.25,
+    "speed": 1
+   }
   }
  },
  "cast": {
-  "arthur": "laura",
   "tim": "jessica",
   "lulu": "sarah",
   "worker": "roger",
@@ -463,13 +477,14 @@
   "ow_tali": "paula",
   "sc_in1": "paula",
   "sc_in3": "paula",
-  "lh_kid2": "paula"
+  "lh_kid2": "paula",
+  "arthur": "valf"
  },
  "aliases": {
   "hero": "twinsen"
  },
  "flags": {
-  "arthur": "a child: ElevenLabs refuses to design a child's voice; premade Laura (young, light) for the user's choice",
+  "arthur": "a child of 12: the user chose Valf (shared library) on multilingual v2, 29.11 (Laura sounded adult and creaky on v4)",
   "tim": "a child: premade Jessica for the user's choice",
   "lulu": "a child: premade Sarah for the user's choice",
   "pico": "a child: the shared library voice the user chose 29.11 (Teddy)",
@@ -484,7 +499,8 @@
    "similarity_boost": 0.8,
    "style": 0.3,
    "speed": 1
-  }
+  },
+  "model": "eleven_v4"
  },
  "mira": {
   "voice_id": "Kh2FwE0LPZI6I1nYXHLn",
@@ -495,7 +511,8 @@
    "similarity_boost": 0.8,
    "style": 0.3,
    "speed": 1
-  }
+  },
+  "model": "eleven_v4"
  },
  "doran": {
   "voice_id": "h2rJlHxacDJpdoOp6UmT",
@@ -506,7 +523,8 @@
    "similarity_boost": 0.8,
    "style": 0.3,
    "speed": 1
-  }
+  },
+  "model": "eleven_v4"
  },
  "pippa": {
   "voice_id": "ENSB4OZiRKitRPucTz4Q",
@@ -539,7 +557,8 @@
    "similarity_boost": 0.8,
    "style": 0.3,
    "speed": 1
-  }
+  },
+  "model": "eleven_v4"
  },
  "gleb": {
   "voice_id": "FhFpsBPvAb0qAxL2VYjJ",
@@ -550,7 +569,8 @@
    "similarity_boost": 0.8,
    "style": 0.3,
    "speed": 1
-  }
+  },
+  "model": "eleven_v4"
  },
  "zl_kell": {
   "voice_id": "L70NoUFMB77HYaszU7TB",

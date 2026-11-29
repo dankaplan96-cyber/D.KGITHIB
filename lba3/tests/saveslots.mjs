@@ -131,6 +131,25 @@ const blocked = await ev(() => {
 });
 check('Save Game is refused with a short reason during a story scene, a fight, and while he is down (the pause menu stays)', blocked.scene[0] === 'pause' && /story scene/.test(blocked.scene[1]) && blocked.fight[0] === 'pause' && /fight/.test(blocked.fight[1]) && blocked.dead[0] === 'pause' && /right now/.test(blocked.dead[1]) && blocked.free === '', blocked);
 
+// ---------------------------------------------------------------- P213: Load Game from the pause menu (asks, then reloads into the slot)
+{
+  const want = (await slot(1))?.hero?.coins;
+  await ev(() => { game.hero.coins = 987; });   // (progress not saved: it must not survive the load)
+  if ((await ev(() => game.screen)) !== 'pause') await pauseLive();
+  await page.click('#pause [data-act="loadgame"]'); await step(0.05);
+  const l1 = { shown: await shown(), rows: (await rows('loadgame')).length };
+  await page.click('#loadgame .slot[data-slot="1"]'); await step(0.05);
+  const q = { shown: await shown(), q: await msg('#slotconfirm h1'), yes: await msg('#slotconfirm [data-act="slotyes"]') };
+  const reloadedL = page.waitForEvent('load', { timeout: 300000 });
+  await page.click('#slotconfirm [data-act="slotyes"]');
+  await reloadedL;
+  await page.waitForFunction(() => window.game && (game.state === 'play' || game.state === 'dialog' || game.state === 'cutscene'), null, { timeout: 300000 });
+  await ev(() => { game.testFreeze = true; });
+  const after = await ev(() => ({ state: game.state, coins: game.hero?.coins }));
+  check('P213: the pause menu has Load Game; picking a slot asks first ("Anything since your last save will be lost"), then the page reloads into that slot (its kashes, not the unsaved ones)', l1.shown.includes('loadgame') && l1.rows >= 7 && q.shown.includes('slotconfirm') && /lost/.test(q.q) && q.yes === 'Load' && after.coins === want && after.coins !== 987, { l1, q, after, want });
+  await pauseLive();   // (the next section starts from the pause menu, as before)
+}
+
 // ---------------------------------------------------------------- Save & Quit; Load Game on the title
 await ev(() => { game.hero.coins = 11; });   // the autosave Save & Quit writes: 11 kashes
 const reloaded = page.waitForEvent('load', { timeout: 300000 });
