@@ -47,10 +47,10 @@ wire mesh and leaf cards seen through).
 ## The fix (`src/engine/camera.js`, the Follow camera only)
 
 NEAR-CUT pushes the near plane up to 1 m out (`CH_NEAR_CUT`) so a post or a branch right by the lens is cut away. Cause
-of #30: that cut reached into the house's roof or the rock face beside the lens too, and its inside showed. Now
+of #30 (the 27.11 worker's finding, not re-measured here): that cut reached into the house's roof or the rock face beside the lens too, and its inside showed. Now
 (`_lens`, `_nearClear`, `_npSolid`, `_capVol`) the cut stops 0.15 m short of anything the camera knows to be solid: the
 ground (0.3 m), a scenery volume with its eaves' band, a collider at least 0.6 m across. Posts, rails and thin trunks
-are still cut. The cut is drawn in at once and let out at no more than 1.5 m/s, so nothing flickers in and out. Only how
+are still cut. The cut is drawn in at once and let out at no more than 1.5 m/s (meant against flicker; see the measured numbers below). Only how
 deep the lens cuts changes. Where the camera stands and how it turns are as before, so aim, controls and follow
 behaviour are unchanged. Rooms, scripted shots and cinematics keep their own near plane.
 
@@ -73,12 +73,12 @@ These are the numbers left after the fix.
   (zr_rezz 34 frames, zc_courier 29, zc_clerk 20; the lens 0.09 m in a drawn wall with no camera solid within 9 m) and
   the Platform's buildings 5 (17) and 8 (13).
 - **Cover over 0.75 s:** Desert only, 2 walks (`leg 1 safi` 0.87 s, `building 11` 1.13 s).
-- **Motion, from the recorded frames (not pictures):**
+- **Motion, from the recorded frames (not pictures); percentiles over the walks of each walk's largest value:**
   - Heading step per 60th of a second: p50 1.67°, p95 4°, max 28.1°.
-  - Arm rate: p50 23 m/s, p95 79 m/s, max 552 m/s. The max is a snap at a walk's start or after a door.
+  - Arm rate: p50 23 m/s, p95 79 m/s, max 552 m/s. The max not looked into (a snap at a walk's start or after a door, a guess).
   - Near plane's largest change per frame: 0.9 m. Its reversals per walk: p95 0, max 2.
-  - With no before-scan these show no flicker from the near cut. They do not prove the camera's motion is smooth, and
-    nobody watched it.
+  - The near plane does move 0.9 m in one frame on most walks (drawn in at once). With no before-scan nothing here
+    shows whether that is seen; nobody watched it, and these numbers do not prove smooth motion.
 - **Cost of `_lens`:** 8–21 µs a frame on average per area on SwiftShader's CPU. Citadel peaked once at 123 ms, which
   looks like a one-off (the volume grid built on the first query?) and was not looked into. Not measured on a real GPU.
 - **Interiors (the fixed iso camera):** 137 rooms, 458 door spots. 4 rooms have a spot where he is hidden or off
@@ -98,5 +98,5 @@ These are the numbers left after the fix.
   `leg 21 zc_courier`, `leg 17 zc_clerk`. The lens's position is the follow code's own and was not changed here.
 - Desert's two covers; the 4 interiors above.
 - The seeds date from 27.11: doors and buildings added since are not walked.
-- A before-scan of the base (`git stash`-free: a worktree at `42497052`, the same command) and the before | after
-  sheet (`SHOTFROM=… TAG=before|after`, `tools/cam30-sheet.py`) are still to make if the effect is to be shown.
+- A before-scan (this branch with only `src/engine/camera.js` taken from `42497052`: the suite and `tests/lib/camscan.js`
+  do not exist at the base; the same command) and the before | after sheet (`SHOTFROM=… TAG=before|after`, `tools/cam30-sheet.py`) are still to make if the effect is to be shown.

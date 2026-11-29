@@ -161,7 +161,8 @@ collider a `block`, the invisible brink blocks at an isle's edge over the clouds
 way of SLIDE-RESCUE's hop off a face held there (`findFooting`'s clear line and footing test read a block from 12 cm up),
 so the slide ended in the last resort, put back on the last safe spot. The "life lost" in 27-11's replay was the
 replay's own: it set the last safe spot 40 m east, which on an isle is often the cloud sea, so the put-back fell again.
-In play the last safe spot is always firm ground (`main.js` `stableSpot`) and an unresolved slide puts him back unhurt.
+In play (code-only reading) the last safe spot walked onto is firm ground (`main.js` `stableSpot`; doors, spawns and
+travel set it without that test) and an unresolved slide puts him back unhurt.
 Fix (`zislands.js`): the brink blocks are `block: false, brink: true` again (still 0.6 m over the land's top: a wall to a
 walk or a slide). **Result: all four now resolve by the hop, standing, no respawn, no life lost** (Otringal,
 Celebration, the Platform, the Old Watch: each region's "known traps" PASS).
@@ -177,7 +178,9 @@ listed: put back unhurt.
 middle; the original's yard round the ore store (`platform-27--38`) has two fences across its front whose middles stand
 either side of our door, 0.51 m apart. A fence reaching into a door's way is now cut back along its length to the way's
 edge (the yard keeps a 1.5 m gate; one with under 0.6 m left is left out), on every isle. **Code only, unrun**:
-`island-doors` is the suite to run (the Platform house entered by input).
+`island-doors` is the suite to run (the Platform house entered by input). The brink change also flips the isle kerb
+builder's `!c.block` test (`zislands.js`, the kerb's `standing`): the path and kerb suites (`path-ends`, `feet-on-surface`)
+are affected too, unrun.
 
 **zeelich-doors, hamalayi-life** (the patch's test edits; code only, unrun): out of the terminal by the exit nearest
 where he stands (its gate since `2183c93a`); a chapter-7 save with "The wrong roof" ahead has Pim up by Sefa's shutter;
@@ -189,7 +192,7 @@ No player-facing text added (no `dialogue-check` needed). Saves: no save field c
 
 | Region | Spots | Respawns | Life lost | Held at a brink: lip / jump only | Verdict |
 |---|---|---|---|---|---|
-| Citadel | 73 | 6 | 6 (the suite's own: below) | – | known PASS; scan FAIL |
+| Citadel | 73 | 6 | 6: 4 from the suite's own sea put-back, 2 at (−22.54, −28.89) | – | known PASS; scan FAIL |
 | Desert | 10 | 0 | 0 | – | PASS |
 | Hamalayi | 35 | 2 | 0 | – | known FAIL (2 of 5); scan FAIL |
 | Otringal | 69 | 51 | 0 | 44 / 7 | known PASS; scan FAIL |
@@ -205,17 +208,19 @@ No player-facing text added (no `dialogue-check` needed). Saves: no save field c
 - **No slide on any isle costs a life** (0 everywhere). Control PASS: with the lip off, the same walks all slide and
   are put back.
 - **The lip, walking straight at the face, holds** on every brink face; the walks at ±0.6 rad slid on 13 of Otringal's
-  45 (the same pattern on the other isles), each about 0.4 m from the top. Cause read from the code: a face higher than
-  his feet at the step's end (his walk rising along the rim at an angle) went down the "up a face" branch, where a step
-  down its fall line was always taken. Fixed after the run (`17ffd4be`: that case goes to the lip too). **Not rerun**
-  (one slide run): the next slide run is its check.
+  45 (the same pattern on the other isles), (the 0.4 m is only the closest an 0.6 rad walk from 0.7 m back gets to the top: 0.7·sin 0.6). **Candidate change,
+  cause not confirmed, untested** (`17ffd4be`, its own commit, can be dropped): a guess from the code that a face higher
+  than his feet at the step's end (a walk rising along the rim at an angle) went down the "up a face" branch, where a
+  step down its fall line was always taken; that case now goes to the lip too. The next slide run is its check.
 - **Citadel, 6 dead-end slides** (no footing found: put back): (16.47, −86.24), (0.49, −71.2), (2.94, −69.85),
   (−151.35, −25.36) at the sea's edge, (−120.42, −64.24), (−68.54, 113.34). The "life lost" on four of them is the
   suite's own (its last safe spot 40 m east is the sea there); in play he is put back unhurt. Citadel passed on 23.11
-  (`FULL-TEST-23-11`); these spots are new since. Not this branch's (it changes nothing in Citadel); **handed on**.
-- **Citadel (−22.54, −28.89)**: no respawn, but 2 life lost after the hop (a hard landing's damage?): not diagnosed (no
-  probe run); handed on.
+  (`FULL-TEST-23-11`); these spots are new since. Inferred not this branch's (it changes nothing in Citadel; the base was not run); **handed on**.
+- **Citadel (−22.54, −28.89): the run's only real life loss** (2, no respawn, after the hop). Not diagnosed (no probe
+  run); handed on first. Lead: the rescue hop's own landing — `findFooting` takes footing up to 3 m below, `hopTo`'s
+  least take-off (3.2 m/s) lands about 12.9 m/s there, and `fall()` returns the speed after the whole frame's gravity
+  against the hard-landing line of 13 m/s (`Hero` `landed`: damage 2). No guard shipped untested.
 - **Hamalayi's known peak-ring trap**: 2 of its 5 spots ((4226.2, 86.7), (4225.7, 87.2)) end put back again (passed on
-  6.11). Not this branch's (no Hamalayi file changed); handed on.
+  6.11). Inferred not this branch's (no Hamalayi file changed; the base was not run); handed on.
 - Celebration (2900.21, 1812.57) and the Platform (3861.67, 1794.53): no respawn, but he ends off standable ground
   (the cloud shallows' edge, y ≈ 0.9). Listed.
