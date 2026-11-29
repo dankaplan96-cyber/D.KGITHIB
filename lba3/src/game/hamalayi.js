@@ -661,6 +661,7 @@ export function* buildHamalayiSteps(scene, physics) {
   // CAMPAIGN-5: the line carries the pulse (winchline.js: the lamps, the cable, the crank, the gauge, the upper brake)
   R.line = buildWinchLine({ group, col, W, H, kit: kitOf('lift'), updaters, lift: { x: LIFT.x, z: LIFT.z, y0: liftY0, y1: liftY1 }, winch: { x: LIFT.x + 2.4, z: LIFT.z + 1.2, y: liftY0 }, top: { x: LIFT.top.x, z: LIFT.top.z, y: L3 }, rope });
   updaters.push((dt) => {
+    if (globalThis.game?.state === 'pause') return;   // (LIFTS-69: the platform and its riders wait under the pause menu)
     if (joltT != null) { joltT += dt; if (joltT > 1.0) joltT = null; placePlat(); }
     if (Math.abs(platGoal - platY) < 0.001) return;
     const d = Math.sign(platGoal - platY) * Math.min(Math.abs(platGoal - platY), dt * (R.lift.speed || 1.6));

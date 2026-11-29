@@ -3,5 +3,5 @@
 import { STR } from '../../i18n.js';
 
 Object.assign(STR.he, {
-  p_l69_up: 'לעלות', p_l69_down: 'לרדת', p_l69_across: 'לחצות', p_l69_call: 'לקרוא',
+  p_l69_up: 'לעלות', p_l69_down: 'לרדת', p_l69_call: 'לקרוא',
 });

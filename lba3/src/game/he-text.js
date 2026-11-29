@@ -4513,7 +4513,7 @@ Object.assign(STR.he, {
 // entries in a list. A key missing here shows the English.
 
 Object.assign(STR.he, {
-  p_l69_up: 'לעלות', p_l69_down: 'לרדת', p_l69_across: 'לחצות', p_l69_call: 'לקרוא',
+  p_l69_up: 'לעלות', p_l69_down: 'לרדת', p_l69_call: 'לקרוא',
 });
 
 // ---- he/magic.js

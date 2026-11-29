@@ -1,14 +1,15 @@
-// LIFTS-69 (task #69; docs/lba-maturity/LIFTS-69.md): the lifts and moving platforms.
+// LIFTS-69 (task #69; docs/lba-maturity/LIFTS-69.md): the lifts.
 //   A  ?lifts69 off: nothing of it is built (no lift, no collider of its own), LBA2's bollard run at the promenade's end stays
 //   B  the harbour lift (Citadel), by keys: walk on, E rides up, off onto the promenade; back on, down; from the
 //      promenade's lever the deck is called up. Per frame of a ride: his feet on the deck (offset 0, never in the air),
 //      the play camera's step bounded, the lever / winch / rattle / clunk / bell heard; the gates shut where the deck is not
-//   C  the Project's hoist (Citadel): up onto the terrace and down again by keys
-//   D  Knartas's cable platform: across and back; Save & quit mid-ride (the pause menu) → Continue: on the quay's landing,
+//   C  the headland hoist (Citadel, under the lighthouse): from the beach onto the deck, up, off over the gangway onto the
+//      headland, back and down, by keys
+//   D  the harbour lift: Save & quit mid-ride (the pause menu; the deck waits under it) → Continue: on the yard's landing,
 //      standing, the game in play, a walk by keys moves him; that save loads without the switch too
 //   E  an old save (tests/fixtures/campaign/base-05, chapter 2) loads with the switch
-//   F  the existing lifts' defects (LIFTS-69 audit, on by default): the Hamalayi rope lift and the Zeelich drill pad do not
-//      move under the pause menu; Save & quit mid-ride on the rope lift → Continue: standing, free to walk
+//   F  the existing lifts' defects (LIFTS-69 audit, on by default): the Hamalayi rope lift does not move under the pause
+//      menu; Save & quit mid-ride on the rope lift → Continue: standing, free to walk
 // ONLY=ABCDEF, SHOTS=dir (default captures/lifts-69; 0: none) — pictures only of Citadel (chapter 1–2 places).
 // SERVE=1 answers this checkout. Automated runtime only (SwiftShader).
 import { launch, open, menu, checker, URL0 } from './lib/boot.mjs';
@@ -108,50 +109,38 @@ if (ONLY.includes('B') || ONLY.includes('C')) {
     check('B8 from the promenade: "Call" at the lever brings the deck up, the gate opens, he walks onto it', r.p?.label === 'p_l69_call' && r.lift.at === 1 && !r.gates.gates[1] && r.walk.ok && Math.abs(r.walk.y - r.lift.stops[1].y) < 0.08, r);
   }
   if (ONLY.includes('C')) {
-    let r = await ev(page, () => { LT.at(-30.6, -27.1, Math.PI / 2); return { lift: LT.lift('hoist'), s: LT.state() }; });
-    log('hoist', r.lift);
-    await shot(page, 'hoist-town', { pos: [-35.5, 6.8, -19.5], look: [-27.4, 5.0, -28.0] });
-    r = await ev(page, () => ({ walk: LT.go(-27.5, -27.2), pick: LT.pick() }));
-    check('C1 up the pad\'s steps onto the hoist\'s deck by keys; "Go Up"', r.walk.ok && r.pick?.label === 'p_l69_up', r);
-    r = await ev(page, () => LT.ride('hoist'));
-    check('C2 up: feet on the deck, never in the air, the camera steady, at the terrace\'s level', r.maxOff <= 0.02 && r.air === 0 && r.camMax <= 0.12 && Math.abs(r.y - r.lift.stops[1].y) < 0.05, { ...r, lift: r.lift.stops });
-    await shot(page, 'hoist-top', { pos: [-34.0, 13.6, -24.0], look: [-27.4, 9.4, -29.0] });
-    r = await ev(page, () => ({ walk: LT.go(-27.4, -31.4), s: LT.state() }));
-    check('C3 off by keys over the apron onto the terrace', r.walk.ok && r.s.y > 9.3, r);
-    r = await ev(page, () => { LT.go(-27.4, -27.5); return LT.ride('hoist'); });
-    check('C4 back down to the town\'s pad', r.maxOff <= 0.02 && r.air === 0 && Math.abs(r.y - r.lift.stops[0].y) < 0.05, { ...r, lift: undefined });
+    let r = await ev(page, () => { LT.at(-96.6, 85.0, -Math.PI / 2); return { lift: LT.lift('headland'), s: LT.state() }; });
+    log('headland', r.lift);
+    await shot(page, 'headland-beach', { pos: [-91.0, 7.4, 76.5], look: [-100.0, 4.2, 85.5] });
+    r = await ev(page, () => ({ walk: LT.go(-99.4, 85.0), pick: LT.pick() }));
+    check('C1 from the beach onto the hoist\'s deck by keys; "Go Up"', r.walk.ok && r.pick?.label === 'p_l69_up', r);
+    r = await ev(page, () => LT.ride('headland'));
+    check('C2 up: feet on the deck, never in the air, the camera steady, at the headland\'s level', r.maxOff <= 0.02 && r.air === 0 && r.camMax <= 0.12 && Math.abs(r.y - r.lift.stops[1].y) < 0.05, { ...r, lift: r.lift.stops });
+    await shot(page, 'headland-top', { pos: [-93.5, 10.6, 78.5], look: [-101.0, 6.3, 86.0] });
+    r = await ev(page, () => ({ walk: LT.go(-104.6, 85.4), s: LT.state() }));
+    check('C3 off by keys over the gangway onto the headland', r.walk.ok && r.s.y > 5.6, r);
+    r = await ev(page, () => { LT.go(-99.6, 85.0); return LT.ride('headland'); });
+    check('C4 back down to the beach', r.maxOff <= 0.02 && r.air === 0 && Math.abs(r.y - r.lift.stops[0].y) < 0.05, { ...r, lift: undefined });
   }
   await browser.close();
 }
 
-// ---------------------------------------------------------------- D: Knartas, Save & quit mid-ride
+// ---------------------------------------------------------------- D: Save & quit mid-ride
 if (ONLY.includes('D')) {
   const SAVE = path.join(os.tmpdir(), `lifts69-${process.pid}.json`);
-  let ctx;
   {
     const { browser, context, page } = await launch({ width: 960, height: 540 });
-    ctx = context;
-    await open(page, '?nocine&allregions&lifts69=new'); await menu(page, 'new'); await prep(page);
-    let r = await ev(page, () => { LT.at(2221.3, 1766.0, Math.PI / 2, 'isle_knartas'); game.story.l69.update(0); return { lift: LT.lift('knartas'), s: LT.state() }; });
-    log('knartas', r);
-    check('D1 the cable platform built at Knartas (the deck at the quay)', !!r.lift && r.lift.at === 0, r.lift);
-    r = await ev(page, () => ({ walk: LT.go(LT.lift('knartas').pos.x, LT.lift('knartas').pos.z), pick: LT.pick() }));
-    check('D2 onto the platform by keys; "Ride Across"', r.walk.ok && r.pick?.label === 'p_l69_across', r);
-    r = await ev(page, () => LT.ride('knartas'));
-    check('D3 across: feet on the deck every frame (x and y with it), never in the air, the camera steady', r.maxOff <= 0.02 && r.air === 0 && r.camMax <= 0.12 && Math.abs(r.x - r.lift.stops[1].x) < 0.7, { ...r, lift: r.lift.stops });
-    r = await ev(page, () => ({ walk: LT.go(LT.lift('knartas').landing[1].x + 1.5, 1766.0), s: LT.state() }));
-    check('D4 off onto the shore\'s stage and the shore by keys', r.walk.ok && r.s.onGround, r);
-    // back on and Save & quit half way across
-    r = await ev(page, () => {
-      const l = LT.lift('knartas'); LT.go(l.pos.x, l.pos.z);
+    await open(page, '?nocine&lifts69=new'); await menu(page, 'new'); await prep(page);
+    let r = await ev(page, () => {
+      LT.at(-73.6, 24.2, Math.PI); LT.go(-73.6, 21.9);
       game.input.taps.add('KeyE'); game.step(1 / 60);
-      for (let i = 0; i < 200 && !(game.state === 'cutscene' && LT.lift('knartas').moving && Math.abs(LT.lift('knartas').pos.x - (l.stops[0].x + l.stops[1].x) / 2) < 0.5); i++) game.frame(1 / 60, false);
-      return { s: LT.state(), lift: LT.lift('knartas').pos, safe: game.rideSafe };
+      for (let i = 0; i < 400 && !(game.state === 'cutscene' && LT.lift('harbour').pos.y > 4.0); i++) game.frame(1 / 60, false);
+      return { s: LT.state(), lift: LT.lift('harbour').pos, safe: game.rideSafe };
     });
-    check('D5 mid-ride (half way over the channel)', r.s.state === 'cutscene' && !!r.safe, r);
+    check('D1 mid-ride (half way up), the landing he boarded from kept for a save', r.s.state === 'cutscene' && r.lift.y > 4.0 && Math.abs(r.safe?.z - 23.95) < 0.01, r);
     await page.evaluate(() => { P.release(); P.tap('Escape', 0.1); });
-    const pausedAt = await ev(page, () => { const a = LT.lift('knartas').pos.x; game.step(3); return { a, b: LT.lift('knartas').pos.x, state: game.state }; });
-    check('D6 the pause menu opens mid-ride and the platform waits under it', pausedAt.state === 'pause' && Math.abs(pausedAt.a - pausedAt.b) < 1e-6, pausedAt);
+    const pausedAt = await ev(page, () => { const a = LT.lift('harbour').pos.y, ha = game.hero.pos.y; game.step(3); return { a, b: LT.lift('harbour').pos.y, ha, hb: game.hero.pos.y, state: game.state }; });
+    check('D2 the pause menu opens mid-ride and the deck and he wait under it', pausedAt.state === 'pause' && Math.abs(pausedAt.a - pausedAt.b) < 1e-6 && Math.abs(pausedAt.ha - pausedAt.hb) < 1e-6, pausedAt);
     const reloaded = page.waitForEvent('load', { timeout: 300000 });
     await page.click('#pause [data-act="quit"]', { timeout: 60000 });
     await reloaded;
@@ -159,7 +148,6 @@ if (ONLY.includes('D')) {
     await context.storageState({ path: SAVE });
     await browser.close();
   }
-  void ctx;
   for (const [q, tag] of [['?nocine&lifts69=new', 'with'], ['?nocine', 'without']]) {
     const { browser, page } = await launch({ width: 960, height: 540, storageState: SAVE });
     await open(page, q); await menu(page, 'continue');
@@ -167,11 +155,11 @@ if (ONLY.includes('D')) {
     await page.addScriptTag({ path: CAMWALK }); await ev(page, helpers);
     const r = await ev(page, () => {
       const s0 = LT.state();
-      game.input.keys.add('ArrowUp'); game.step(1.0); game.input.keys.delete('ArrowUp'); game.step(0.3);
+      game.hero.angle = 0; game.input.keys.add('ArrowUp'); game.step(1.0); game.input.keys.delete('ArrowUp'); game.step(0.3);
       const s1 = LT.state();
       return { s0, s1, moved: Math.hypot(s1.x - s0.x, s1.z - s0.z) };
     });
-    check(`D7 Continue (${tag} the switch): on the quay's landing, standing, in play, a walk by keys moves him`, r.s0.room === 'isle_knartas' && r.s0.state === 'play' && r.s0.onGround && r.s0.y > 2.0 && r.s0.x < 2224.0 && r.moved > 0.5, r);
+    check(`D3 Continue (${tag} the switch): on the yard's landing, standing, in play, a walk by keys moves him`, r.s0.room === null && r.s0.state === 'play' && r.s0.onGround && Math.abs(r.s0.y - 2.3) < 0.3 && Math.hypot(r.s0.x + 73.6, r.s0.z - 23.95) < 1.0 && r.moved > 0.5, r);
     await browser.close();
   }
 }
@@ -220,14 +208,6 @@ if (ONLY.includes('F')) {
     await page.addScriptTag({ path: CAMWALK }); await ev(page, helpers);
     const r = await ev(page, () => { const s0 = LT.state(); game.input.keys.add('ArrowUp'); game.step(1.0); game.input.keys.delete('ArrowUp'); game.step(0.3); const s1 = LT.state(); return { s0, s1, moved: Math.hypot(s1.x - s0.x, s1.z - s0.z) }; });
     check('F2 Save & quit mid-ride on the rope lift → Continue: standing on ground, in play, free to walk', r.s0.room === 'hamalayi' && r.s0.state === 'play' && r.s0.onGround && r.moved > 0.5, r);
-    // the Zeelich drill pad's lift (zeelich.js lower), under the pause menu
-    const z = await ev(page, () => {
-      LT.at(2400, 0, 0, 'zeelich');
-      const lift = game.room?.lift || game.room?.drill?.lift;
-      if (!lift?.lower) return { none: true, keys: Object.keys(game.room || {}).filter((k) => /lift|drill|pad/i.test(k)) };
-      return { ok: true };
-    });
-    log('drill pad', z);
     await browser.close();
   }
 }
