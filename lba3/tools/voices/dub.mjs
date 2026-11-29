@@ -52,14 +52,22 @@ export const LUFS_TARGET = -18;   // (each file's gain brings it here; the voice
 // A file is scanned whole, or as [file, /keys/]: only the lines whose key matches (a side file or a later chapter of
 // which a few lines are dubbed). A chapter without `npcs` has no idle lines of its own: only what its files and
 // dub-lines.json name (the second pass, 28.11 night: zeelich, steam and council are not dubbed as chapters yet).
+const STEAM_DT = /^(c5_|dt_(w5_|divert|dallan_heat|dallan_sent|log|tw_gate|dallan_gate|pump_seen|sani_steam|brosk_steam|drive_hot))/;
 export const CHAPTERS = {
   well: { files: ['src/game/story/prologue.js', 'src/game/story/opening.js', 'src/game/story/openingsteps.js', 'src/game/story/hometap.js', 'src/game/story/well71.js'], npcs: 'src/game/story/prologue.js' },
   project: { files: ['src/game/story/chapter1.js', 'src/game/story/depotwatch.js', 'src/game/story/pumpline.js', ['src/game/story/wave4.js', /^p182_/]], npcs: 'src/game/story/chapter1.js' },
   // (third pass, 29.11: chapter 3 whole: the story (chapter2.js), its arrival on Mill Lane (zeelift.js's zt_ lines and
   //  Kell's vk_kell_lane; its cn_ and vk_ lines are chapter 9's) and the street's own puzzle (zeelife.js))
   zeelich: { files: ['src/game/story/chapter2.js', ['src/game/story/zeelift.js', /^(zt_|vk_kell_lane$)/], 'src/game/story/zeelife.js'], npcs: 'src/game/story/chapter2.js' },
-  // (VESK-176's beats said by a cast speaker; P192's hatch line; the rest of these chapters keeps the Expressive voice)
-  steam: { files: [['src/game/story/steam.js', /^p191_c5_/]] },
+  // (chapter 4: Kesh and the dig, and the bore test at the research post (digtest.js; its chapter-5 half, Vesk on the
+  //  wire, the heat line and the log, is steam's: STEAM_DT))
+  dig: { files: ['src/game/story/dig.js', ['src/game/story/digtest.js', { test: (k) => !STEAM_DT.test(k) }]], npcs: 'src/game/story/dig.js' },
+  // (chapter 5 whole: steam.js and digtest.js's chapter-5 half)
+  steam: { files: ['src/game/story/steam.js', ['src/game/story/digtest.js', STEAM_DT]] },
+  // (chapters 6 and 7, the Hamalayi: passline.js's ps_ and c6_ lines are the pass's, its ob_ lines the observatory's)
+  pass: { files: ['src/game/story/pass.js', ['src/game/story/passline.js', /^(ps_|c6_)/]], npcs: 'src/game/story/pass.js' },
+  observatory: { files: ['src/game/story/observatory.js', 'src/game/story/ventring.js', ['src/game/story/passline.js', /^ob_/]], npcs: 'src/game/story/observatory.js' },
+  // (VESK-176's beats said by a cast speaker; the rest of the council keeps the Expressive voice)
   council: { files: [['src/game/story/zeelift.js', /^vk_(?!kell_lane)/], ['src/game/story/cnline.js', /^vk_/]] },
 };
 // a file's own names for its speakers (depotwatch.js: 'guard' is the depot's guard, n_dw_guard; elsewhere the pier's)
@@ -109,7 +117,8 @@ function scan(entry, E) {
     const q = [ch[1], ch[2]].find((x) => x && 'n_' + x in E);
     return q || null;
   };
-  const P = /\[\s*(?:'([a-z][a-z0-9_]*)'|([a-z][a-zA-Z0-9]*))\s*,\s*([^\[\]]*?)\]/g;
+  // (third pass: a speaker's id may hold capitals, 'councilC')
+  const P = /\[\s*(?:'([a-z][a-zA-Z0-9_]*)'|([a-z][a-zA-Z0-9]*))\s*,\s*([^\[\]]*?)\]/g;
   while ((m = P.exec(src))) {
     if (m[2] && !(m[2] = varOf(m[2], m.index))) continue;
     m.splice(1, 2, m[1] || m[2]);
