@@ -6311,3 +6311,53 @@ The pad is 60 m south of the volcano (Δz −59.5).
 9. A mole friend's news: all the Esmers are gathering underground.
 10. On the map, the mountain's flat top with the X-marked lid is the base's roof, where the shuttles come out.
 No original files, pictures or text are in the repo; the user's map picture stays with the user.
+
+## ORDER-89 (#68): Principal Island, twelve years on — the plan and a walkable blockout (the desktop, 29.11)
+**Branch `twinsun/principal-68`** (from `ccr-c1c2c4b9-dep6ed` b7117d9b), commit **50b3eb57**. Nothing to merge before the user approves.
+**The plan in ten lines** (`docs/lba-maturity/PRINCIPAL-68.md`, the user's Hebrew in `PRINCIPAL-68.he.md`):
+1. Our own design from ORDER-81's numbers and the local agent's visit to all 26 scenes. Nothing is taken from the original's files.
+2. One island about the size of Citadel's town: ~190 × 145 m of land in a 240 m terrain. The ferry comes in from the south.
+3. **Port-Belooga's quays:** a straight stone quay at 1 m, a 15 m ferry pier, and the harbour office (its door painted shut, an open question).
+4. **The old town:** thatched stone houses on two terraces (3 m and 5 m). **The tavern** has a door.
+5. **The Library:** on the west terrace (6.5 m), 24 × 14 m with a portico. Its gardens lie in front, and its door leads to a reading hall.
+6. **FunFrock's old headquarters:** on the north-east hill (10 m), fenced, gate shut. **The Project's heat stack** stands beside it ("we use it to heat it", as on Citadel). Open: who holds the key.
+7. **The old grounds:** the army's old camp, its tank traps now planters. **The shore ruins:** a carved stone arch nobody explains. **The west landing:** a pier and a cottage.
+8. **How one gets there:** the ferry from Citadel's harbour, like Desert Island. With the switch on it is open in any chapter for the review. Which chapter opens it is the story's decision.
+9. **Where it can sit (proposals for the narrative workers):**
+   - Chapter 8 (Evacuation): the families left off the list go to Principal by Doran's boats, and the Library is their shelter.
+   - Chapter 14 (Baldino's Network): one of the five places is the heat stack at the old headquarters.
+10. **Budget:** its own lazy group in `regions.js`. The blockout is batched per material (about 12 meshes, plus the terrain and the sea). When it is dressed: `mergeStatic` per quarter, under FPS30 / CPU-RELIEF.
+**The locksmith, the water tower and the sleeping guard are not built:** each is listed with the purpose it would need (my proposals of 28.11).
+**The blockout (`?principal68=1`, off by default):**
+- **Code:**
+  - `src/game/principal68.js` holds the island, the two rooms (tavern 9 × 7 m, Library hall 14 × 10 m), `P68` and `P68_PIER`.
+  - `regions.js` registers the group **always**, so a save made on the island loads without the switch (as BU-70 does).
+  - `travel.js` adds the pier and the Citadel ferry route **only with the switch**.
+  - `hud.js` names the island on the map.
+  - Text is in `text/principal68.js` and `text/he/principal68.js`, with the bundle regenerated.
+- **Walking:**
+  - Every terrace is reached by a ramp of at most ~25°; no jump.
+  - Both doors were walked in **and out by keys** in headed Chrome on the GTX 1050.
+  - With the switch, the Citadel ferry's menu lists the island.
+  - No new flags; old saves load.
+- **Tests:**
+  - `module-parse` PASS.
+  - `dialogue-check` PASS (Hebrew 7039/7039).
+  - `Q=principal68=1 ONLY=p68 tests/path-ends.mjs` **PASS**: 0 dead ends, 0 gaps; one ragged paving edge where the quay met the shore path was fixed.
+  - `path-ends` scans the island only when the switch is on.
+- **Not tested:** without the switch, `tests/travel.mjs` and the full suites were not run. The new route and stop only exist with the switch.
+**Pictures** (`captures/principal-68/`, 8 JPGs at deviceScaleFactor 2 + `sheet.jpg`; real GPU: GTX 1050, Chrome ANGLE D3D11, High):
+- the overview from above;
+- the quay;
+- the old town;
+- the Library;
+- the old headquarters;
+- the shore ruins;
+- the tavern;
+- the Library hall.
+**There is no night picture:** Twinsun has two suns and no night in our canon (STORY rules). Should a dusk or storm view stand in?
+**Questions for the user:**
+1. **The size:** is an island the size of Citadel's town right, or should Principal be bigger (the original's is the largest of LBA1's islands)?
+2. **The old headquarters:** stay shut until a chapter opens it, or open now as a place to explore?
+3. **Which chapter:** 8 (a refuge for the families) or 14 (a network station)?
+4. **Which of the locksmith, the water tower and the sleeping guard** should get a purpose and be built?
