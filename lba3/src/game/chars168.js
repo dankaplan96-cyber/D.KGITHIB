@@ -22,6 +22,7 @@ import * as THREE from 'three';
 const Q = typeof location !== 'undefined' ? location.search : '';
 export const C168 = {
   on: !/[?&]chars168=old\b/.test(Q),   // (approved 29.11: the default; ?chars168=old)
+  soft: !/[?&]charsoft=old\b/.test(Q),     // (CHARS-SOFT, the user 29.11: the soft ramp; ?charsoft=old: CHARS-168's)
   force: /[?&]c168lod=1\b/.test(Q),        // (the close-up geometry from the start: the face-attach run, the shots)
   grain: { value: 0 },                      // High's grain: 0 / 1 (set each frame: frame())
   stats: { built: 0, buildMs: 0, inUse: 0, cached: 0 },
@@ -107,6 +108,16 @@ const FRAG_GRAIN = `
 		diffuseColor.rgb *= 1.0 + 2.0 * uLbaGrain * lbaOn * ( lbaA1 * lbaG1 + lbaA2 * lbaG2 );
 	}
 `;
+// CHARS-SOFT (the user 29.11: "less plastic, fewer sharp lines"): skin, cloth and fur only (material 0 — hair, brass,
+// eyes' paint — keeps the old ramp). The light wraps round the body (the shade begins past the side, not at it), the
+// shaded side is lifted (no near-black), and both bends of the ramp are smooth curves: the old ramp's corner at 0.6 drew
+// a line along every rounded limb. The top a little lower: matte. (?charsoft=old: CHARS-168's ramp as merged)
+const SOFT_RAMP = `float w = clamp((dot(n, uLbaLight) + 0.45) / 1.45, 0.0, 1.0);
+    if (vLbaMat < 1.5) { lo = base * 0.4 + lum * vec3(0.06, 0.02, 0.0); hi = base * 1.24 + lum * vec3(0.05, 0.025, 0.0); }
+    else if (vLbaMat < 2.5) { lo = base * 0.36; hi = base * 1.2 + lum * 0.03; }
+    else { lo = base * 0.38; hi = base * 1.22 + lum * 0.05; }
+    vec3 c = mix(lo, base, smoothstep(0.0, 0.72, w));
+    return (mix(c, hi, smoothstep(0.6, 1.0, w) * 0.85) + base * rim * 0.8) * uLbaLevel;`;
 // the ramp (characters.js LbaMaterial's lbaRamp) with the switch: material 0 exactly the old one
 export const RAMP168 = `
 vec3 lbaRamp(vec3 base, vec3 n) {
@@ -122,7 +133,7 @@ vec3 lbaRamp(vec3 base, vec3 n) {
     if (vLbaMat < 1.5) { hi = base * 1.36 + lum * vec3(0.06, 0.03, 0.0); lo = base * 0.13 + lum * vec3(0.05, 0.016, 0.0); rim *= 0.05; }
     else if (vLbaMat < 2.5) { hi = base * 1.3 + lum * 0.04; rim *= 0.16; }
     else { hi = base * 1.32 + lum * 0.06; rim *= 0.3; }
-    return ((t < 0.6 ? mix(lo, base, t / 0.6) : mix(base, hi, (t - 0.6) / 0.4)) + base * rim) * uLbaLevel;
+    ${C168.soft ? SOFT_RAMP : 'return ((t < 0.6 ? mix(lo, base, t / 0.6) : mix(base, hi, (t - 0.6) / 0.4)) + base * rim) * uLbaLevel;'}
   }
   return (t < 0.6 ? mix(lo, base, t / 0.6) : mix(base, hi, (t - 0.6) / 0.4)) * uLbaLevel;
 }`;
