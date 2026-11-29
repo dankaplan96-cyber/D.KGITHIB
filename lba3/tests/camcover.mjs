@@ -69,7 +69,7 @@ const SPOTS = [
   { name: 'Citadel, the cliff plateau after a Continue from the third valve (a = 0)', x: -56.15, z: -36.67, a: 0, ch: 'project' },
   { name: 'the Hamalayi at Lhar\'s door (chapter 6)', room: 'hamalayi', x: 4273.66, z: 23.2, y: 12.1, a: 0.96 },
   { name: 'Zeelich by Oku\'s stall (chapter 3)', room: 'zeelich', x: 2372.48, z: 9.77, y: 6, a: 4.99 },
-  { name: 'Desert Island by the trader\'s stall (chapter 4)', room: 'desert', x: 3348.69, z: -4.47, y: 5, a: 4.22 },
+  { name: 'Desert Island by the trader\'s stall (chapter 4)', room: 'desert', x: 3353.59, z: -3.47, y: 5, a: 4.22 },   // (BALDINO-HOUSE: moved with the stall, 4.9 m east and 1 m south: its old place is in Baldino's house)
 ];
 let k = 0;
 for (const s of SPOTS) {

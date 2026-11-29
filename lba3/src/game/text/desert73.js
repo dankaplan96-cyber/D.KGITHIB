@@ -17,6 +17,7 @@ Object.assign(STR.en, {
   dl_tickets73: "FERRY TICKETS, half peeled off. Tickets are sold on the ferry now. Bashir says the board keeps the rain out.",
   dl_hacienda: 'HACIENDA. Chalked under it: OPEN. A price has been rubbed out, and no new one written.',
   d73_guest: "The Hacienda's guest rooms. Nailed shut. The step is swept, though.",
+  d73_baldino: "Baldino's old house. Shut since he took his workshop to Zeelich. His telescope still looks out from the roof.",   // (S38: its door, ihomes.js EXCEPT)
   ih_hacienda: 'The guest book. The last page has one name on it, written twice.',
 
   // the Hacienda's owner (ihomes.js keeper; Kesh's state: story/kesh.js lifePhase)

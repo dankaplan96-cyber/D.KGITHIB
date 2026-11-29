@@ -27,7 +27,7 @@
     { "name": "village house (S35)", "orig": { "body": 21 }, "ours": { "fit": "house kesh4" } },
     { "name": "village house (S39)", "orig": { "body": 27 }, "ours": { "fit": "house kesh0" } },
     { "name": "village house, the west one", "orig": { "body": 40 }, "ours": { "fit": "house kesh2" } },
-    { "name": "village house (S38), the tall one", "orig": { "body": 19 }, "ours": { "fit": "house kesh1" } },
+    { "name": "village house (S38), the tall one", "orig": { "body": 19 }, "ours": { "fit": "house baldino" }, "note": "BALDINO-HOUSE (29.11): Baldino's tall house built on Kesh's plaza (desert.js, desert73.js BALDINO), about 3 m west and 1 m north of the original's place; it was matched to the west house kesh1 (21.8 m off)" },
     { "name": "village house (S36)", "orig": { "body": 22 }, "ours": { "fit": "house kesh3" }, "note": "the original's S36 stands where our oasis basin is; our nearest house is 30 m off" },
     { "name": "the big house by the village (S40)", "orig": { "body": 24 }, "ours": { "fit": "house s40" }, "w": 2, "note": "WORLD-80 step 3: built (desertold.js), its door shut" },
     { "name": "the tall building at S28", "orig": { "body": 52 }, "ours": { "fit": "tower s28" }, "w": 2, "note": "WORLD-80 step 3: a tower in its hollow under the ridge, its door shut" },

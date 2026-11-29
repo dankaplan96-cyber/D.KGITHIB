@@ -120,6 +120,9 @@ export const IHOMES = {
   // place far away, IHOME_AT, follows its index; without the switch neither door is built, so neither is offered.)
   'hacienda': { k: 'cafe', style: 'kesh', keeper: 'ih_hacowner' },
   'hacienda guest': { ex: 'd73_guest', sign: 'CLOSED' },
+  // BALDINO-HOUSE (S38, desert.js): Baldino's tall house on Kesh's plaza, shut while he works on Zeelich: its name on the
+  // door, a plank across it, its line (a story lock: he lives in his workshop on Zeelich). Appended last (IHOME_AT).
+  'kesh-baldino': { ex: 'd73_baldino', sign: 'BALDINO' },
 };
 export const EXCEPT = new Set(Object.keys(IHOMES).filter((d) => IHOMES[d].ex));
 export const roomOf = (d) => 'ih_' + d.replace(/--/g, '_m').replace(/-/g, '_').replace(/ /g, '_');   // (a space: desertold.js's 'house s40')

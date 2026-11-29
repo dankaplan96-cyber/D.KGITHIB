@@ -145,7 +145,7 @@ await ev(() => { game.hero.combat.equip('ball', true); P.settle(); });
 
 // ================================================================ H-4 · where the figures look
 iso('chapter 4 (the dig) by its flags, on Desert Island near Kesh: before its window');
-const d0 = await ev(() => { setChapter('dig', { c4_started: true }); toArea('desert', 3346, -6, Math.PI); const r = P.talk('dtrader').r; return { r, ask: !!game.flags.dx_gaze_ask, built: !!D().gz }; });
+const d0 = await ev(() => { setChapter('dig', { c4_started: true }); toArea('desert', 3352, 0.5, Math.PI); const r = P.talk('dtrader').r; return { r, ask: !!game.flags.dx_gaze_ask, built: !!D().gz }; });
 const d0l = await said();
 check('H-4: before the condenser hall is dug, Brosk says nothing of it (his own talk only)', d0.built && d0.r === 'talked' && !d0.ask && !has(d0l, /stone people/), { d0, d0l });
 iso('chapter 5 by its flags with the hall dug (c5_dug); west of Kesh between the two standing figures');
@@ -179,7 +179,7 @@ await shot('wave2-h4-03-open');
 const d8 = await ev(() => { const Z = D().gz; const r = P.use(Z.x, Z.z, { kind: 'dx_hatch', near: 1.2, match: 2.4 }).r; game.step(2); return { r, n: count('sc-figures') }; });
 const d8l = await said();
 iso('from the hatch back toward Kesh: put by the plaza (the walk across the shore is not this suite\'s)');
-const d9 = await ev(() => { toArea('desert', 3346, -6, Math.PI); const r = P.talk('dtrader').r; return { r, back: !!game.flags.dx_gaze_back, inv: game.story.items().filter((i) => i.id === 'shovel').length }; });
+const d9 = await ev(() => { toArea('desert', 3352, 0.5, Math.PI); const r = P.talk('dtrader').r; return { r, back: !!game.flags.dx_gaze_back, inv: game.story.items().filter((i) => i.id === 'shovel').length }; });
 const d9l = await said();
 check('H-4: used again: its line, no second crystal; the shovel back to Brosk (TALK): his line, out of the inventory', d8.r === 'used' && d8.n === 1 && has(d8l, /open to the sky/) && d9.r === 'talked' && d9.back && d9.inv === 0 && has(d9l, /Don't tell my grandfather/), { d8, d9, d8l, d9l });
 iso('three chapters on (chapter 8, the evacuation) by its flags; at the figures');

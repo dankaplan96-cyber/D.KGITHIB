@@ -307,7 +307,7 @@ export function desertRoster(game) {
     // an old man who watches Lumi work, the water and the porch's shade
     { id: 'bashir', char: 'archivist_b', tint: '#f4e8c8', speed: 0.8, start: 0, color: '#d8c890', stops: [
       look('bas_loom', -62.6, -2.0, -58.2, -0.4, [20, 30], { act: 'rest' }),
-      look('bas_oasis', -48.6, -8.2, -42, -12, [8, 12]),
+      look('bas_oasis', -48.6, -10.6, -42, -12, [8, 12]),   // (BALDINO-HOUSE: 2.4 m north, off Baldino's house, west of the track north)
       look('bas_porch', -72.2, -0.8, -70.5, -2.8, [12, 18]),
       look('bas_home', -42.2, -38.0, -39.4, -38.6, [14, 20]),   // (PURPOSES: his own door, the old house S40: desertold.js)
     ] },
