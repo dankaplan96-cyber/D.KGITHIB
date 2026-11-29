@@ -2,6 +2,7 @@
 // tests' fixed clock and drawn after each step from 1.2 s before the first cut to 1.5 s after the second (the fixed clock alone draws nothing; the rest is stepped undrawn, its counts are not read), the game's own job counters (game.jobCounters: programs compiled, geometries and textures made,
 // draw and shadow batches built, shadow-cache rebuilds) read after every step and summed per stretch of the film by its
 // cut times; once with ?endwarm=0 (before) and once as built (after). SwiftShader: counts, not GPU milliseconds.
+// (slow: the drawn steps over 400 ms of wall time, [film time, ms] — SwiftShader, for where, not how long on a GPU)
 // SERVE=1 node tools/leftovers29/probe-ending.mjs
 import { launch, open, menu } from '../../tests/lib/boot.mjs';
 const FLAGS = { prologueDone: true, intro: true, chapter: 11, chapterKey: 'core',
@@ -31,17 +32,18 @@ const run = async (q) => {
     const G = game, c = G.cine, S = c.ending.shots, cuts = [S[1], S[2]];
     const parts = [['0–9.6 s', 0, cuts[0] - 0.15], ['cut at 9.8 s', cuts[0] - 0.15, cuts[0] + 0.5], ['9.8–19.2 s shot', cuts[0] + 0.5, cuts[1] - 0.15], ['cut at 19.2 s', cuts[1] - 0.15, cuts[1] + 0.5], ['19.7 s – end', cuts[1] + 0.5, 99]];
     const sum = parts.map(([name]) => ({ name, steps: 0, programs: 0, geometries: 0, textures: 0, drawBatches: 0, drawMs: 0, shadowBatches: 0, shadowMs: 0, shadowCache: 0, cpuMax: 0, cpuSum: 0 }));
-    let a = G.jobCounters(), guard = 0;
+    let a = G.jobCounters(), guard = 0; const slow = [];
     while (G.cine && G.cine === c && c.state === 'run' && guard++ < 2400) {
       const t = c.t, t0 = performance.now(); G.step(1 / 30); if (t > cuts[0] - 1.2 && t < cuts[1] + 1.5) G.renderer.render(); const ms = performance.now() - t0, b = G.jobCounters();
       const k = parts.findIndex(([, lo, hi]) => t >= lo && t < hi), s = sum[k < 0 ? 4 : k];
       s.steps++; s.programs += b.p - a.p; s.geometries += Math.max(0, b.g - a.g); s.textures += Math.max(0, b.x - a.x); s.drawBatches += b.dbn - a.dbn; s.drawMs += b.db - a.db; s.shadowBatches += b.sbn - a.sbn; s.shadowMs += b.sb - a.sb; s.shadowCache += b.sc - a.sc; s.cpuMax = Math.max(s.cpuMax, ms); s.cpuSum += ms;
+      if (ms > 400) slow.push([+t.toFixed(2), Math.round(ms)]);
       a = b;
     }
     for (const s of sum) { s.drawMs = Math.round(s.drawMs); s.shadowMs = Math.round(s.shadowMs); s.cpuMax = Math.round(s.cpuMax); s.cpuMean = Math.round(s.cpuSum / Math.max(1, s.steps)); delete s.cpuSum; }
-    return sum;
+    return { sum, slow };
   });
   await browser.close();
-  return { q, prep, res };
+  return { q, prep, res: res.sum, slow: res.slow };
 };
 for (const q of ['?endwarm=0', '']) { const r = await run(q); console.log(JSON.stringify(r, null, 1)); }

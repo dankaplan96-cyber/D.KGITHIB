@@ -34,7 +34,9 @@ Tests run, once each, as the user asked: the new `tests/exp-survey.mjs` and `tes
   the ring, the lever alone. Save & quit and Continue **mid-chapter**. Then the bell, hand to hand at the lever, Tessa,
   chapter 14, the journal; Save & quit and Continue after the hand-off. It is judged on flags, chapter numbers and rooms,
   not on English lines.
-- **Result (one run):** RESULT_SURVEY
+- **Result (one run, `SERVE=1`): PASS, 9 of 9 checks, no errors** (`captures/leftovers29/exp-survey.log`). Continue at the
+  start, in the middle and after the hand-off each landed in the right chapter with the right flags. All 14 `wk_` flags were
+  set by the end, and chapter 14 began numbered 14.
 - **Next (not done):** playthrough segments for Ballastra (chapter 11) and the House of Balances (chapter 12), and a
   Cradles segment that continues from them, in `tests/playthrough/`.
 
@@ -51,8 +53,24 @@ Tests run, once each, as the user asked: the new `tests/exp-survey.mjs` and `tes
   - `?endwarm=0` gives the old path (the A/B).
 - **Profile (SwiftShader, `probe-ending.mjs`).** The film stepped at 1/30 s and drawn from 8.6 s to 20.7 s. Each step reads
   the game's own job counters: programs, geometries, textures, draw and shadow batch builds, shadow-cache rebuilds.
-  These are counts, not GPU time:
-  RESULT_ENDING
+  These are counts, not GPU time. Two runs of each, at the load of a shared machine (`captures/leftovers29/probe-ending-1.log`,
+  `-2.log`). "Worst step" is wall time for step plus draw on SwiftShader: it shows where, not how long on a GPU.
+
+  | stretch | before (`?endwarm=0`) | after |
+  |---|---|---|
+  | the cut at 9.8 s (−0.15…+0.5 s) | worst step 2272 / 293 ms; no counted job | worst step 51 / 37 ms |
+  | the cut at 19.2 s | 5 new geometries (both runs); worst step 268 / 328 ms | 0 new geometries; worst step 22 / 63 ms |
+  | the prepare under black | 2.7 / 1.8 s | 2.3 / 1.5 s (the run-to-run spread is larger than the difference) |
+
+  - No program was compiled in any stretch, before or after: the prepare's compile already makes them.
+  - On SwiftShader the cut's cost is the first draw with the new set, not counted as a job. Drawing it unseen under the
+    black takes it away.
+- **The 9.8–19.2 s shot (`probe-square.mjs`, drawn frame by frame from 10.4 to 16.6 s).**
+  - Each frame: about 270 draw calls and 1.02 M triangles; no program, geometry, texture, batch or shadow-cache job.
+  - Every ~0.5 s a frame takes 0.4–1.7 s on SwiftShader with *the same* calls and triangles as its neighbours (median
+    frame 5 ms of submission). That is the software GPU's backlog showing on the CPU, not a job the game starts.
+  - So the stutter is the shot's GPU load: the scene is heavy and steady. It can only be measured with GPU timing on the
+    GTX. Nothing here was cut from the shot's art.
 - **Open: a hardware check of the 9.8–19.2 s shot's stutter (the GTX 1050).** SwiftShader cannot measure GPU time. The
   row stays open for that.
 
@@ -86,8 +104,19 @@ Tests run, once each, as the user asked: the new `tests/exp-survey.mjs` and `tes
 - **Fix (both readers, one rule, every area).** A `block` counts as a wall when it stands a fence's height (0.8 m) or
   more over the ground. Benches, tubs, planters and the spoil heaps' 0.6 m blocks stay props.
 - **[visible]** On the patch isles, kerb stones are no longer laid where a house or a fence stands on the patch's edge.
-  KERB_COUNTS
-- **Result (one run of `path-ends`, every area, `SHOTS=0`):** RESULT_PATHS
+  `probe-kerbs.mjs`, the same build with the old and new `zislands.js`:
+  - Otringal 2241 → 1770 stones;
+  - the Platform 433 → 369;
+  - Under Celebration 182 and Celebration 17, unchanged.
+  - The total, 2338, is back near PATHS-140B's approved 2318. The ~550 stones the feet pieces had added stood under
+    houses and fences.
+  - Not pictured.
+- **Result (one run of `path-ends`, every area, `SHOTS=0`): PASS, 5 of 5 checks, 0 faults** (`captures/leftovers29/path-ends.log`).
+  - P140: 58 found (EDGE 53, LOT 5), none a fault.
+  - Patch outlines: kerb 1025, wall 203, face 15, none 2 (no 2 m run).
+  - Knartas (2222.2, 1756.0): "meets 100 % (wall)". The Platform's PATCH is gone.
+  - KERBPROP PASS; no paths cut off. No known-list entry was added.
+  - The trim's mend (item 6) is in this run too.
 
 ## 6. P155's sources: the stone trim's zero-length normals; the negative colours (commit a475cd08)
 
