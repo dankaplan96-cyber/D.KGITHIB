@@ -271,6 +271,7 @@ function rummageOf(gv) {
 const ROOM_HUM = { valves: 'water', condA: 'machine', condB: 'machine', control: 'machine', c3shaft: 'machine', c3deep: 'machine', c3core: 'machine', well: 'water' };
 const SET_KEY = 'sunshard_settings_v1';
 const BOOT_KEY = 'lba3_boot';
+const BOOT_SLOT_KEY = 'lba3_boot_slot';   // (P213: the slot Load Game picked in the pause menu, read once after the reload)
 const RETRY_KEY = 'lba3_retry';   // (sessionStorage: the Continue after a reload was a Retry from Game Over)
 const $ = (s) => document.querySelector(s);
 const store = {
@@ -824,6 +825,7 @@ class Game {
     }
     if (boot === 'new') this.startNew();
     else if (boot === 'continue' && store.get(SAVE_KEY)) this.startContinue();
+    else if (boot === 'slot') { let k = null; try { k = sessionStorage.getItem(BOOT_SLOT_KEY); sessionStorage.removeItem(BOOT_SLOT_KEY); } catch { /* */ } if (k && store.get(k)) this.startContinue(k); }
     else this.showScreen('title');
     startupMark('title');
   }
@@ -2104,6 +2106,7 @@ class Game {
         const A = this.slotAsk; this.slotAsk = null;
         if (!A) { this.closeChild(); break; }
         if (A.kind === 'expover') { this.closeChild(); this.writeExpSlot(A.n); break; }
+        if (A.kind === 'load') { try { sessionStorage.setItem(BOOT_SLOT_KEY, slotKey(A.n)); } catch { /* */ } this.reloadInto('slot'); break; }
         if (A.kind === 'overwrite') this.writeSlot(A.n);
         else { store.del(slotKey(A.n)); this.slotMsg = t('slot_deleted', { n: A.n }); this.slotMsgBad = false; }
         this.closeChild();
@@ -2273,7 +2276,9 @@ class Game {
   // campaign's slot list (expslot) an empty slot takes the new save, an occupied one asks first, the source can't be picked
   pickSlot(n) {
     if (!(n >= 0 && n <= SLOT_COUNT)) return;
-    if (this.screen === 'loadgame') { if (store.get(slotKey(n))) this.startContinue(slotKey(n)); return; }
+    // (P213, the user: Load Game in the pause menu: a game in progress asks first, then the page reloads into that slot,
+    //  as Save & quit and Retry do, so nothing of the running game is carried over)
+    if (this.screen === 'loadgame') { if (!store.get(slotKey(n))) return; if (this.menuStack?.[0]?.id === 'pause') { this.slotAsk = { kind: 'load', n }; this.openChild('slotconfirm'); return; } this.startContinue(slotKey(n)); return; }
     if (this.screen === 'expslot') {
       if (!n || n === this.expFrom) return;
       if (slotInfo(n)) { this.slotAsk = { kind: 'expover', n }; this.openChild('slotconfirm'); return; }
@@ -2346,10 +2351,10 @@ class Game {
   }
   buildSlotConfirm() {
     const A = this.slotAsk || { kind: 'overwrite', n: 1 }, S = $('#slotconfirm');
-    S.querySelector('h1').textContent = t(A.kind === 'delete' ? 'slot_delete_q' : 'slot_overwrite_q', { n: A.n });
+    S.querySelector('h1').textContent = A.kind === 'load' ? t('slot_load_q') : t(A.kind === 'delete' ? 'slot_delete_q' : 'slot_overwrite_q', { n: A.n });
     const card = S.querySelector('.slot-card'); card.textContent = '';
     this.slotCard(card, A.n, slotInfo(A.n), false);
-    S.querySelector('[data-act="slotyes"]').textContent = t(A.kind === 'delete' ? 'slot_delete_yes' : 'slot_overwrite_yes');
+    S.querySelector('[data-act="slotyes"]').textContent = t(A.kind === 'load' ? 'slot_load_yes' : A.kind === 'delete' ? 'slot_delete_yes' : 'slot_overwrite_yes');
     if (A.kind === 'expover') S.querySelector('h1').textContent = t('exp_over_q', { n: A.n });
   }
   // the controls list in two columns (a wide window): left / right go across to the key beside (UI-PASS)

@@ -20,7 +20,7 @@ export const STR = {
     resume: 'Resume', save_quit: 'Save & Quit', paused: 'Paused',
     cine_skip: 'Hold to skip',   // (a story scene's corner, beside its key)
     load_game: 'Load Game', save_game: 'Save Game', slot_n: 'Slot {n}', slot_auto: 'Autosave', slot_empty: 'Empty', slot_latest: 'Latest', slot_delete: 'Delete', slot_bad: "Can't be read",
-    slot_overwrite_q: 'Overwrite Slot {n}?', slot_overwrite_yes: 'Overwrite', slot_delete_q: 'Delete Slot {n}?', slot_delete_yes: 'Delete',
+    slot_load_q: 'Load this save? Anything since your last save will be lost.', slot_load_yes: 'Load', slot_overwrite_q: 'Overwrite Slot {n}?', slot_overwrite_yes: 'Overwrite', slot_delete_q: 'Delete Slot {n}?', slot_delete_yes: 'Delete',
     slot_saved: 'Saved in Slot {n}.', slot_deleted: 'Slot {n} deleted.', slot_unreadable: "That save couldn't be read. It was set aside.",
     slot_full: 'Not enough storage space. Save over an old slot, or delete slots from Load Game on the title screen.', slot_fail: "Can't save: the browser's storage isn't available.",
     // (EXP-PLAN §6: a finished or late base-game save can start the expanded campaign in another slot)

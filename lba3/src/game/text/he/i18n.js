@@ -11,6 +11,7 @@ export const HE_I18N = {
   boot_fail: 'המשחק לא הצליח לעלות. נסו שוב, או טענו את הדף מחדש.',
   boot_retry: 'ניסיון חוזר', boot_copy: 'העתקת פרטים טכניים', boot_copied: 'הועתק',
   load_game: 'טעינת משחק', save_game: 'שמירת משחק', slot_n: 'משבצת {n}', slot_auto: 'שמירה אוטומטית', slot_empty: 'ריקה', slot_latest: 'האחרונה', slot_delete: 'מחיקה', slot_bad: 'לא ניתן לקרוא',
+  slot_load_q: 'לטעון את השמירה הזאת? כל מה שקרה מאז השמירה האחרונה יאבד.', slot_load_yes: 'טעינה',
   slot_overwrite_q: 'לשמור במקום משבצת {n}?', slot_overwrite_yes: 'לשמור במקומה', slot_delete_q: 'למחוק את משבצת {n}?', slot_delete_yes: 'מחיקה',
   slot_saved: 'נשמר במשבצת {n}.', slot_deleted: 'משבצת {n} נמחקה.', slot_unreadable: 'לא ניתן לקרוא את השמירה הזו. היא הועברה הצידה.',
   slot_full: 'אין מספיק מקום אחסון. שמרו במקום משבצת ישנה, או מחקו משבצות ב"טעינת משחק" במסך הפתיחה.', slot_fail: 'אי אפשר לשמור: אחסון הדפדפן לא זמין.',
