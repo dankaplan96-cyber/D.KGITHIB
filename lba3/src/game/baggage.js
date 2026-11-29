@@ -18,6 +18,7 @@
 //   BAGGAGE_PLAN                the layout in the room's frame (the builder's own numbers): roomlife.js places the
 //                               room's people from it, so a change of the layout carries them along
 import * as THREE from 'three';
+import { stepMat } from '../engine/textures.js';   // (P139a: ?fortstairs=calm)
 import { RoomBuilder } from './interiors.js';
 import { MAT, M, TEX, rbox, plane, cyl, sphere, lathe, railing, noticeBoard } from './props.js';
 import { boxStack, sackPile, hanging } from './roomdress.js';
@@ -97,8 +98,8 @@ export function buildBaggageRoom(scene, physics) {
   const SX0 = LX + 0.15, SX1 = LX + 1.55 * FX, N = 6, run = 0.6, rise = UY / N;
   for (let i = 0; i < N; i++) {
     const top = rise * (N - i), z = UZ1 + (i + 0.5) * run;
-    k.add(rbox(SX1 - SX0, top - 0.02, run + 0.02, 0.015), stone, (SX0 + SX1) / 2, (top - 0.02) / 2, z);
-    k.add(rbox(SX1 - SX0 + 0.04, 0.05, run + 0.04, 0.01), cap, (SX0 + SX1) / 2, top - 0.025, z);
+    k.add(rbox(SX1 - SX0, top - 0.02, run + 0.02, 0.015), stepMat(stone), (SX0 + SX1) / 2, (top - 0.02) / 2, z);
+    k.add(rbox(SX1 - SX0 + 0.04, 0.05, run + 0.04, 0.01), stepMat(cap), (SX0 + SX1) / 2, top - 0.025, z);
     B.col((SX0 + SX1) / 2, z, (SX1 - SX0) / 2, run / 2 + 0.12, top, { stair: true });   // (+0.12: the steps overlap each other and the floor at their top under groundAt's 5 cm shrink)
   }
   // the balustrade along the upper level's edge (open over the stair), the stair's own rail, globe lamps at the ends

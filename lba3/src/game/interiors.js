@@ -4,7 +4,7 @@
 // the outdoor scenery is hidden while you are inside.
 import * as THREE from 'three';
 import { mat } from '../engine/rig.js';
-import { textures } from '../engine/textures.js';
+import { textures, stepMat } from '../engine/textures.js';
 import { Kit, MAT, M, rbox, plane, cyl, sphere, torus, lathe, pipe, slab, soft, softMat, canvasTex } from './props.js';
 import * as P from './props.js';
 import { dressHomeLife } from './homelife.js';
@@ -811,7 +811,7 @@ function buildHouseWings(B, R, { HX0, HX1, HZ0, HZ1, LX, BZ, doorX }) {
   const { sx0, sx1, sz0, sz1 } = HOUSE_STAIRS;
   for (let i = 0; i < 6; i++) {
     const top = -0.13 * (i + 1), z = sz0 + 0.235 + i * 0.45;
-    k.add(rbox(sx1 - sx0 - 0.04, top + 0.82, 0.47, 0.012), MAT.wood('honey'), (sx0 + sx1) / 2, (top - 0.82) / 2, z);
+    k.add(rbox(sx1 - sx0 - 0.04, top + 0.82, 0.47, 0.012), stepMat(MAT.wood('honey')), (sx0 + sx1) / 2, (top - 0.82) / 2, z);
     B.col((sx0 + sx1) / 2, z, (sx1 - sx0) / 2, 0.35, top, { stair: true, bottom: -3 }); // (overlapping: no gap between treads)
   }
   P.railing(k, [[sx1 + 0.06, sz0 - 0.06], [sx1 + 0.06, sz1], [sx0, sz1]], { h: 0.95, mat: MAT.wood('dark'), step: 0.7 });
@@ -843,7 +843,7 @@ function buildCellar(scene, physics) {
   const sz = D / 2 - 0.95, sw = 1.25, N = 6, run = 0.4;
   for (let i = 0; i < N; i++) {
     const hgt = 0.2 * (i + 1), x = LX + 0.4 + (N - 1 - i) * run + run / 2;
-    k.add(rbox(run + 0.02, hgt, sw, 0.015), MAT.wood('honey'), x, hgt / 2, sz);
+    k.add(rbox(run + 0.02, hgt, sw, 0.015), stepMat(MAT.wood('honey')), x, hgt / 2, sz);
     B.col(x, sz, run / 2 + 0.06, sw / 2, hgt, { stair: true });
   }
   R.exits.push({ ...B.world(LX + 0.65, sz), r: 0.6, room: 'house', back: true });

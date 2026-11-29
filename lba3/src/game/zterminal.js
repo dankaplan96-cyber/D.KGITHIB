@@ -37,6 +37,7 @@
 //   ZTERMINAL_PLAN                       the layout in the room's frame (the builder's own numbers): roomlife.js places
 //                                        the hall's people from it (BIGGER-1's way)
 import * as THREE from 'three';
+import { stepMat } from '../engine/textures.js';   // (P139a: ?fortstairs=calm)
 import { RoomBuilder } from './interiors.js';
 import { MAT, M, TEX, rbox, plane, cyl, sphere, lathe, torus, canvasTex, counter } from './props.js';
 import { Batch, tm } from './kit.js';
@@ -201,7 +202,7 @@ export function buildZTerminalRoom(scene, physics) {
   const run = P.stair.run, N = P.stair.n, rise = AH / N;
   for (const x of P.stair.xs) for (let i = 0; i < N; i++) {
     const top = rise * (N - i), z = AZ1 + (i + 0.5) * run;
-    k.add(rbox(1.2, top, run + 0.02, 0.015), cap, x, top / 2, z);
+    k.add(rbox(1.2, top, run + 0.02, 0.015), stepMat(cap), x, top / 2, z);
     B.col(x, z, 0.6, run / 2 + 0.12, top, { stair: true });   // (+0.12: the steps overlap each other and the deck: no seam to drop through)
   }
   k.at(0, AH, 0, 0, () => { for (let x = AX0 + 1.3; x <= AX1 - 1.3; x += 0.9) { k.add(cyl(0.035, 0.035, 0.95, 6), MAT.steel(), x, 0.475, AZ1 - 0.06); k.add(sphere(0.06, 8, 6), TURQ(), x, 0.98, AZ1 - 0.06); } });

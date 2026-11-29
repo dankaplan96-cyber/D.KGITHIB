@@ -18,6 +18,7 @@
 //   the way in and out: an exit { room: 'tavern' } at the doorway, R.entries.tavern; the tavern's arched door is an exit
 //   { room: 'tavcellar' } (tavern.js), with its own R.entries.tavcellar
 import * as THREE from 'three';
+import { stepMat } from '../engine/textures.js';   // (P139a: ?fortstairs=calm)
 import { RoomBuilder } from './interiors.js';
 import { MAT, M, TEX, rbox, plane, cyl, sphere, lathe, jar, railing } from './props.js';
 import { sackPile, boxStack, goodsShelf } from './roomdress.js';
@@ -71,8 +72,8 @@ export function buildTavCellarRoom(scene, physics) {
   const N = 5, run = 0.75, rise = (WH - SH) / N;
   for (let i = 0; i < N - 1; i++) {
     const top = WH - rise * (i + 1), x = SX0 + (i + 0.5) * run;
-    k.add(rbox(run + 0.02, top - 0.02, AZ1 - BZ, 0.015), stone, x, (top - 0.02) / 2, (BZ + AZ1) / 2);
-    k.add(rbox(run + 0.04, 0.05, AZ1 - BZ + 0.04, 0.01), cap, x, top - 0.025, (BZ + AZ1) / 2);
+    k.add(rbox(run + 0.02, top - 0.02, AZ1 - BZ, 0.015), stepMat(stone), x, (top - 0.02) / 2, (BZ + AZ1) / 2);
+    k.add(rbox(run + 0.04, 0.05, AZ1 - BZ + 0.04, 0.01), stepMat(cap), x, top - 0.025, (BZ + AZ1) / 2);
     B.col(x, (BZ + AZ1) / 2, run / 2 + 0.12, (AZ1 - BZ) / 2, top, { stair: true });   // (+0.12: the steps overlap each other and the floor at their top under groundAt's 5 cm shrink, no seam to drop through)
   }
   const SX1 = SX0 + (N - 1) * run;   // (the stair's foot: the store's platform begins)

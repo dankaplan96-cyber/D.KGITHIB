@@ -22,6 +22,7 @@
 // zlClear(x, z, pad) keeps Zeelich's scatter (trees, rocks, grass) out of these places; it is applied after the
 // scatter's random draws, so everything else on the island keeps its place.
 import * as THREE from 'three';
+import { stepMat } from '../engine/textures.js';   // (P139a: ?fortstairs=calm)
 import { crystalMats, gemGeo } from './crystallook.js';
 import { tm, pm, ctex, bbox, boxUV, cyl, lathe, Batch, compose, tint, cached } from './kit.js';
 import { capM, glassM } from './props-esmer.js';
@@ -179,7 +180,7 @@ export function buildZeelichLife({ group, col, W, updaters, domeTex, pelleck: PH
     const rise = WH.h / STAIR.n;
     for (let k = 0; k < STAIR.n; k++) {
       const top = Y0 + (k + 1) * rise, zc = STAIR.z0 - STAIR.deep * (k + 0.5);
-      B.add(bbox(1.1, top - Y0 + 0.1, STAIR.deep + 0.01, 0.03, 1.8), C.ash, STAIR.x, (top + Y0 - 0.1) / 2, zc);
+      B.add(bbox(1.1, top - Y0 + 0.1, STAIR.deep + 0.01, 0.03, 1.8), stepMat(C.ash), STAIR.x, (top + Y0 - 0.1) / 2, zc);
       col({ type: 'box', x: STAIR.x + 0.08, z: zc, hw: 0.63, hd: STAIR.deep / 2 + 0.06, rot: 0, top });   // (into the wall: no seam at the roof's edge)
       B.add(bbox(0.14, 0.82, STAIR.deep + 0.02, 0.03, 1.8), C.ashD, STAIR.x - 0.52, top + 0.41, zc);
       col({ type: 'box', x: STAIR.x - 0.58, z: zc, hw: 0.08, hd: STAIR.deep / 2 + 0.06, rot: 0, top: top + 0.95, noStand: true });

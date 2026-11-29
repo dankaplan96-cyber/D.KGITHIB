@@ -704,8 +704,10 @@ export function wallTexture(kind) {
     }
     speckle(x, N, r, 200, ['#eee8de', '#7c7468'], 0.25, 0.3);
   }
+  const wt = toTex(c);
+  if (DL.paint && FORTSTAIRS.on) calmCopy(wt, c, null, 1);   // (P139a: a stair's calmer copy, before the wall's paint)
   if (DL.paint) paintDepthCanvas(c, null, 1);   // (DEPTH-LOOK ?depth=paint)
-  WALL_TEX[kind] = toTex(c); nameWorldTexture(WALL_TEX[kind], 'wall' + kind);
+  WALL_TEX[kind] = wt; nameWorldTexture(WALL_TEX[kind], 'wall' + kind);
   return WALL_TEX[kind];
 }
 
@@ -885,8 +887,61 @@ function paintDepth(T) {
   for (const [name, k] of Object.entries(PAINT)) {
     const t = T[name], c = t?.source?.data; if (!c?.getContext) continue;
     const L = LAYOUT[name];
+    if (FORTSTAIRS.on) calmCopy(t, c, L ? heightCanvas(L) : null, k);   // (P139a: the steps' own, calmer copy, before the wall's paint)
     paintDepthCanvas(c, L ? heightCanvas(L) : null, k * DL.paintK);
   }
+}
+
+// P139a (status.md; ORDER-73, the local agent on the GTX 1050: "the fort wall's stairs read too busy with the painted
+// relief", DEPTH-LOOK e): the candidate `?fortstairs=calm`, picked by the user 27.11 and ON by default since;
+// `?fortstairs=old` turns it off (then nothing here runs and stepMat returns the material it is given). The walls keep their painted relief and normal maps; a stair's treads and
+// risers get a calmer copy of the same texture — painted at FORTSTAIRS.k of the wall's weight (`?fscalm=`, default 0.3)
+// — and the wall normal map at FORTSTAIRS.n of its weight (`?fsnorm=`, default 0.35), its joints' shade at half. Every
+// stair built of a painted texture asks for its material through stepMat (the sweep: docs/lba-maturity/FORTSTAIRS-139.md).
+// Cost with the switch on: one more canvas texture per painted texture a stair uses (the same size: 256 or 512 px),
+// one more material per stair material (its pieces batch as before, in their own draw).
+const FS_Q = typeof location !== 'undefined' ? location.search : '';
+export const FORTSTAIRS = {
+  on: !/[?&]fortstairs=old\b/.test(FS_Q),   // (the user's pick 27.11: on by default; `?fortstairs=old` the look before)
+  k: /[?&]fscalm=([\d.]+)/.test(FS_Q) ? +/[?&]fscalm=([\d.]+)/.exec(FS_Q)[1] : 0.3,
+  n: /[?&]fsnorm=([\d.]+)/.test(FS_Q) ? +/[?&]fsnorm=([\d.]+)/.exec(FS_Q)[1] : 0.35,
+  made: 0,   // (calm materials made: tests, the report)
+  log: [],   // (each material asked for: its map's name, whether it got a calm copy — the sweep's evidence)
+};
+const CALM = new Map();   // the source texture's image source → its calm texture
+function calmCopy(t, c, hc, k) {
+  if (CALM.has(t.source)) return;
+  const cc = document.createElement('canvas'); cc.width = c.width; cc.height = c.height;
+  cc.getContext('2d').drawImage(c, 0, 0);
+  if (DL.paint && FORTSTAIRS.k > 0) paintDepthCanvas(cc, hc, k * DL.paintK * FORTSTAIRS.k);
+  const ct = toTex(cc, t.wrapS === THREE.RepeatWrapping); ct.anisotropy = t.anisotropy; ct.name = (t.name || 'tex') + '-calm';
+  nameWorldTexture(ct, 'calm');
+  CALM.set(t.source, ct);
+}
+const STEP_MAT = new Map();
+// the material for a stair's treads and risers: with `?fortstairs=calm`, a copy of m on the calm copy of its painted map
+// (its repeat, offset and wrap as m's map), its wall normal map lighter; else m itself
+export function stepMat(m) {
+  if (!FORTSTAIRS.on || !m) return m;
+  if (STEP_MAT.has(m)) return STEP_MAT.get(m);
+  textures();
+  const base = m.map ? CALM.get(m.map.source) : null;
+  FORTSTAIRS.log.push({ map: m.map ? (Object.entries(textures()).find(([, t]) => t?.source === m.map.source)?.[0] || Object.entries(WALL_TEX).find(([, t]) => t.source === m.map.source)?.[0] || m.map.name || 'other') : null, calm: !!base, normal: !!m.normalMap });
+  if (!base && !m.normalMap) { STEP_MAT.set(m, m); return m; }
+  const c = m.clone();
+  if (base) {
+    const map = m.map; let ct = base;
+    if (map.repeat.x !== base.repeat.x || map.repeat.y !== base.repeat.y || map.offset.x || map.offset.y || map.rotation || map.wrapS !== base.wrapS || map.wrapT !== base.wrapT) {
+      ct = cloneTex(base); ct.repeat.copy(map.repeat); ct.offset.copy(map.offset); ct.rotation = map.rotation; ct.center.copy(map.center); ct.wrapS = map.wrapS; ct.wrapT = map.wrapT;
+    }
+    c.map = ct;
+  }
+  if (c.normalMap) c.normalScale.multiplyScalar(FORTSTAIRS.n);
+  if (c.aoMap) c.aoMapIntensity *= 0.5;
+  c.name = (m.name || '') + ' (calm step)';
+  FORTSTAIRS.made++;
+  STEP_MAT.set(m, c);
+  return c;
 }
 export function paintDepthCanvas(c, hc, k) {
   const N = c.width, M = c.height, x = c.getContext('2d'), img = x.getImageData(0, 0, N, M), D = img.data;

@@ -7,7 +7,7 @@
 // textures with world-scaled UVs, sculpted geometry for organic shapes,
 // instancing/merging for repeated parts, a collider for every solid thing.
 import * as THREE from 'three';
-import { textures, keyJSON, wallTexture, withWallNormal } from '../engine/textures.js';
+import { textures, keyJSON, wallTexture, withWallNormal, stepMat } from '../engine/textures.js';
 import { sculptRigid } from '../engine/sculpt.js';
 import { rng, smoothstep, lerp, fbm, noise2, distToSegment } from '../engine/math.js';
 import { rockGeometry, treeGeometry } from './vegetation.js';
@@ -3195,7 +3195,7 @@ function plateauStair(W, root, o) {
     // the step (one stone from below the ground, 2 cm into each cheek: no face shared with it); its collider runs on
     // under the steps above it to the top (no seam between two: physics.js reads a brick 5 cm in from its edges), the
     // first one's from 15 cm back over the landing
-    const [px, pz] = f(m, S.lz); B.add(bbox(run + 0.02, top - bot, S.w + 0.04, 0.03, 1), trimM, px, (top + bot) / 2, pz, 0, o.ry, 0);
+    const [px, pz] = f(m, S.lz); B.add(bbox(run + 0.02, top - bot, S.w + 0.04, 0.03, 1), stepMat(trimM), px, (top + bot) / 2, pz, 0, o.ry, 0);   // (P139a: ?fortstairs=calm)
     // (CAVE-STAIR: and 0.3 m on over the apron past the top, 2 cm under the top tread: the terrain's slope from the
     //  cut under the last tread up to the apron, one point to the next, stopped him at the tread's edge)
     { const c0 = i ? a : a - 0.15, c1 = S.lx1 + 0.3, [cx, cz] = f((c0 + c1) / 2, S.lz); P.add({ type: 'box', x: cx, z: cz, hw: (c1 - c0) / 2, hd: hw, rot: o.ry, top }); }
@@ -3243,7 +3243,7 @@ function buildFlatTown(W, root) {
   const { physics } = W;
   const grp = new THREE.Group(); grp.name = 'flat-town'; root.add(grp);
   const B = new Batch(grp);
-  const rub = wallMat(), cope = tm('stone', { color: '#e8e4dc' }), step = tm('stone', { color: '#d4cec4' });
+  const rub = wallMat(), cope = tm('stone', { color: '#e8e4dc' }), step = stepMat(tm('stone', { color: '#d4cec4' }));   // (P139a: the lawn steps, the promenade's flight, the plaza's rings: ?fortstairs=calm)
   // FLAT-TOWN-2: the walls that face east, away from the sun (the inland wall behind the water office, the lawns'),
   // read near black in their shade beside the sunlit sea wall: the same rubble, lifted by its own texture as light
   // (colour only: an emissive map, ~a third of the stones' own tone)

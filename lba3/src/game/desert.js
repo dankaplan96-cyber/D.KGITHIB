@@ -33,7 +33,7 @@ import * as THREE from 'three';
 import { crystalMats, gemGeo } from './crystallook.js';
 import { Terrain, ROCK_EDGE } from '../engine/terrain.js';
 import { quietRock } from './quietrock.js';
-import { textures, cloneTex } from '../engine/textures.js';
+import { textures, cloneTex, stepMat } from '../engine/textures.js';
 import { rng, smoothstep, distToSegment } from '../engine/math.js';
 import { rockGeometry } from './vegetation.js';
 import { shuttleTraffic } from './shuttle.js';
@@ -687,7 +687,7 @@ export function* buildDesertSteps(scene, physics) {
       const s = hd.stair, n = 6, sx = s * (hd.w / 2 + 0.55);
       for (let k = 0; k < n; k++) {
         const y = (k + 1) * (hd.h + 0.3) / n, zz = hd.d / 2 - 0.5 - k * (hd.d - 1.0) / n;
-        HB.add(bbox(1.0, y, (hd.d - 1.0) / n + 0.02, 0.05, 2.2), wall, sx, y / 2, zz);
+        HB.add(bbox(1.0, y, (hd.d - 1.0) / n + 0.02, 0.05, 2.2), stepMat(wall), sx, y / 2, zz);   // (P139a: ?fortstairs=calm)
       }
     }
     // rooftop: jars, a ladder top, a clothesline

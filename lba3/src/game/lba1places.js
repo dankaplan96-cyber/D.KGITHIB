@@ -16,6 +16,7 @@
 //            after it are merged into it: one optional room, one chest)
 // Doors and exits are open in every chapter (src/game/story/index.js via lba1Doors / lba1Exit).
 import * as THREE from 'three';
+import { stepMat as calmStep } from '../engine/textures.js';   // (P139a: ?fortstairs=calm)
 import { buildLba1Room, hasLba1Room } from './lba1room.js';
 import { Kit, M as cachedMat } from './props.js';
 import { streetDist } from './town.js';
@@ -807,7 +808,7 @@ export function buildLba1Asylum(scene, physics) {
       // the steps: two treads from the floor (5) down to the pit's floor (2), each a cell's height
       for (const [z0, z1, top] of [[41.5, 42.08, 4], [42.08, 42.66, 3]]) {
         const [lx, lz] = L(10.5, (z0 + z1) / 2), d = (z1 - z0) * cw, hgt = (top - 2) * CH;
-        k.add(rbox(2 * cw - 0.04, hgt, d, 0.02), wood, lx, 2 * CH + hgt / 2, lz);
+        k.add(rbox(2 * cw - 0.04, hgt, d, 0.02), calmStep(wood), lx, 2 * CH + hgt / 2, lz);   // (P139a: ?fortstairs=calm)
         const w = R.cell(10.5, 0, (z0 + z1) / 2); physics.add({ type: 'box', x: w.x, z: w.z, hw: cw - 0.02, hd: d / 2, rot: 0, top: top * CH, stair: true });
       }
       { const [lx, lz] = L(10.5, 43.1); k.add(plane(2 * cw - 0.1, 0.7 * cw), MAT.flat('#14100c', 1), lx, 2 * CH + 0.01, lz, 0, { rx: -Math.PI / 2 }); }   // the way on, into the dark
