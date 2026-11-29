@@ -156,7 +156,9 @@ export const KEEPERS = {
   ih_brann: { room: roomOf('s28'), char: 'worker', color: '#e8c070', stand: 'table', phase: 'kesh', when: 'crew' },
   ih_joss: { room: roomOf('hall'), char: 'desertkid_b', color: '#b8c8ff', stand: 'table', phase: 'kesh' },
   ih_leya: { room: roomOf('house s40'), char: 'desertkid', color: '#f0c8a0', stand: 'table', phase: 'kesh' },
-  ih_hacowner: { room: roomOf('hacienda'), char: 'farmerC', color: '#d8b8e8', phase: 'kesh' },   // (DESERT-73: the Hacienda's owner, a Grobo, LBA2's; behind the counter)
+  // (DESERT-73: the Hacienda's owner, a Grobo, LBA2's; behind the counter. Only with the switch: without it the room has no
+  //  door, and a keeper whose room is never built would be listed with nobody to stand in it)
+  ...(D73 ? { ih_hacowner: { room: roomOf('hacienda'), char: 'farmerC', color: '#d8b8e8', phase: 'kesh' } } : {}),
 };
 export const IH = {};
 

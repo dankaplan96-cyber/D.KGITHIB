@@ -22,6 +22,15 @@ const A = await ev(() => { const G = game, D = G.rooms.desert;
   return { room: G.room?.id, ch: G.flags.chapterKey, hac: !!D.hacienda, door: !!D.hacienda?.door, portLudo: D.portLudo, reads: D.reads.map((r) => r.id),
     doors: G.story.doors().filter((d) => /hacienda/.test(d.room || '')).map((d) => d.room), npc: ['wiseman', 'anatole', 'carlo', 'gleb'].map((id) => { const n = P.npc(id); return n ? [id, n.present, +(n.pos.x - D.group.position.x).toFixed(1), +n.pos.y.toFixed(2), +n.pos.z.toFixed(1)] : [id, null]; }) }; });
 check('chapter 4 on Desert Island', A.room === 'desert' && A.ch === 'dig', A);
+// the island's blocking stones away from the Hacienda's corner (x > 30, z < −100): the same with the switch on and off
+// (compare the two runs' lines); and none inside the Hacienda's houses or yard
+const RK = await ev(() => { const G = game, D = G.rooms.desert, ox = D.group.position.x, oz = D.group.position.z;
+  const st = G.physics.colliders.filter((c) => c.type === 'cyl' && c.block && Math.abs(c.x - ox) < 160 && Math.abs(c.z - oz) < 160).map((c) => [c.x - ox, c.z - oz, c.r]);
+  const far = st.filter(([x, z]) => !(x > 30 && z < -100)); let h = 0; for (const [x, z, r] of far) h = (h * 31 + Math.round(x * 10) * 7 + Math.round(z * 10) * 13 + Math.round(r * 100)) % 1000000007;
+  const inHac = st.filter(([x, z, r]) => x + r > 36.8 && x - r < 54.7 && z + r > -123.1 && z - r < -114.4);
+  return { n: far.length, hash: h, inHacienda: inHac.map((q) => q.map((v) => +v.toFixed(1))) }; });
+console.log('STONES', JSON.stringify(RK));
+check('no blocking stone inside the Hacienda\'s houses or yard', !RK.inHacienda.length, RK);
 if (!ON) { check('switch off: no Hacienda, no Port Ludo, the bowls at the yacht stop', !A.hac && !A.portLudo && !A.reads.some((r) => /73|portludo|hacienda/.test(r)), A); await done(); await browser.close(); process.exit(); }
 check('the Hacienda built, its door offered, the boards readable, Port Ludo spotted', A.hac && A.door && A.doors.length === 1 && ['portludo', 'bar73', 'tickets73', 'hacienda'].every((r) => A.reads.includes(r)) && !!A.portLudo, A);
 
@@ -31,7 +40,14 @@ const W1 = await ev(() => { const G = game, D = G.rooms.desert, ox = D.group.pos
   const r = P.go(tx, tz, { tol: 0.8, maxT: 400 });
   return { r: r?.r ?? r, secs: +(G.time - t0).toFixed(0), at: [+(G.hero.pos.x - ox).toFixed(1), +G.hero.pos.y.toFixed(2), +G.hero.pos.z.toFixed(1)], to: [+(tx - ox).toFixed(1), +tz.toFixed(1)], d: +Math.hypot(G.hero.pos.x - tx, G.hero.pos.z - tz).toFixed(2) }; });
 check('walked from the pier to the Hacienda\'s door (INPUT, A*)', W1.d < 1.2, W1);
-// ---- the old wise man answers from the path below; the guest house's door says why it is shut
+// ---- the guest house's door says why it is shut, and the HACIENDA board reads (INPUT: walk there, face it, what E offers)
+const R1 = await ev(() => { const G = game, D = G.rooms.desert, out = {};
+  const offer = (x, z, fx, fz) => { const r = P.go(x, z, { tol: 0.35, maxT: 120 }); P.face(fx, fz); const it = G.findInteractable(); return { go: r?.r ?? r, it: it ? it.kind + ':' + (it.key || it.id || '') : null }; };
+  const g = D.hacienda.guest; out.guest = offer(g.x, g.z, g.sill.x, g.sill.z);
+  const hs = D.reads.find((r) => r.id === 'hacienda'); out.hac = offer(hs.x, hs.z, hs.x - 1.1, hs.z);
+  return out; });
+check('the guest house\'s door offers its own line, the HACIENDA board is offered to read (INPUT)', R1.guest.it === 'ihshut:d73_guest' && R1.hac.it === 'dl_read:hacienda', R1);
+// ---- the old wise man answers from the path below
 const T1 = await ev(() => { const r = P.talk('wiseman'); return { r: r?.r, lines: P.trace.slice(-3) }; });
 check('the old wise man on the roof answers a talk from below (INPUT)', T1.r === 'talked', T1);
 // ---- in by the door, the owner, out again

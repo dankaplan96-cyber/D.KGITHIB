@@ -66,6 +66,17 @@ they stopped coming.
 Materials: only those the island already draws with (the peach plaster, stone, wood, planks, the shutters' red). The
 board is one more mesh in the old-boards mesh.
 
+## Known gaps (behind the switch)
+- **Door level (P113):** walking out of the Hacienda he stood at y 1.28, about 0.4 m under the bar door's sill (1.7 m,
+  the terrace's highest corner). The sand east of the door falls toward the beach. `door-levels` will likely flag it once
+  the switch is the default: the ground before the door wants levelling to the sill (as `desert.js heightFn` does for the
+  School's door), not done.
+- **Doran's arrival line** ("Kesh, the only village on the island. I'll wait at the pier.") is said under a sign that now
+  reads PORT LUDO, KESH. **A user pick:** keep it (Kesh is the village's name today) or a line naming both.
+- **`ih_hacienda` is registered without the switch** (so a save made inside loads): suites that build every `ih_*` room
+  (overlap-sweep) build it too; not run. The owner's keeper entry exists only with the switch (island-doors lists every
+  keeper and asks each to stand in a built room).
+
 ## Not done, and why
 - **S38, Baldino's tall house** (body 19, 6.3 m square, 7.9 m tall with its rooftop telescope): its place
   (−47.8, −4.6) is Kesh's plaza: the market stall (−48, −2), Sani's spot (−44, −4), Bashir's stop by the oasis
@@ -87,7 +98,8 @@ back in the room with its owner, out by its door; the same save loaded **without
 island's spawn, no Hacienda, no page error.
 
 ## Draw calls (main + shadow, one frame, Medium, 1280×720, the game camera, chapter 4; `tools/desert73-shots.mjs`)
-Same spots, same settle, the switch off then on (the last of three runs; the runs agreed within ±4 main draws).
+Same spots, same settle. "Before" is this branch with the switch off (identical to the base for the island: nothing is
+built without the switch), "after" with it on. Three runs repeated to within ±1 main draw.
 | Spot | Before | After |
 |---|---|---|
 | **the quay street, looking east (the busiest)** | **209 + 70** | **213 + 70** |
@@ -103,10 +115,11 @@ Same spots, same settle, the switch off then on (the last of three runs; the run
 | the Hacienda's door | 35 + 15 | 45 + 24 |
 | inside the Hacienda | (new room) | 19 + 4 |
 
-At the busiest spot the change is +4 main draws (+2 %). Looking north over the plaza it is +18: a check in the same
-frame (scratch probe, switch on) hid Anatole, Carlo and Gleb and the count fell by 12 (about 4 draws a person), and the
-old boards' mesh by 1 more. The bowls, their players and Gleb now stand on Port Ludo's square, in that view; before they
-stood at the yacht stop, out of it. The rest (about 5) is the bowls' kit and noise between runs (people on rounds).
+At the busiest spot the change is +4 main draws (+2 %), not attributed. Looking north over the plaza it is +18: a check
+in the same frame (scratch probe, switch on) took Anatole, Carlo and Gleb out (`setPresent(false)`) and the count fell by
+12 (about 4 draws a person), and hiding the old boards' mesh took 1 more. The bowls' players and Gleb now stand on Port
+Ludo's square, in that view; before they stood at the yacht stop, out of it. The other 5 are not attributed (the bowls'
+kit is 4 materials, likely most of it; not measured).
 Nothing new is added to the island's batch: the Hacienda uses its materials, so its pieces only extend those merged
 meshes (that is also why its own views rise by 10–13: those meshes now reach that corner). No real-GPU frame times.
 
@@ -115,16 +128,23 @@ meshes (that is also why its own views rise by 10–13: those meshes now reach t
   Brosk's jar filled at the oasis, the shovel, the dug-out hall, the valves, the hangar, the heat line, the relief valve,
   Tarra, Hesk, the glider, chapter 6 reached. Chapter 4's suite and desert-life were not run (the one-run rule).
 - `node tests/dialogue-check.mjs`: **PASS** (6963 of 6963 Hebrew keys).
-- `tools/desert73-probe.mjs` (pre-flight tool, not a suite; switch on, chapter 4 by flags): 8 of 9 on its run.
+- `tools/desert73-probe.mjs` (pre-flight tool, not a suite; chapter 4 by flags). Switch off: PASS (no Hacienda, no
+  Port Ludo reads, the bowlers at the yacht stop; 230 blocking stones away from the Hacienda's corner, hash −324117348).
+  Switch on, the final run on the final code: **PASS, 11 of 11**; the same 230 stones, the same hash (the island's scatter
+  does not move with the switch), none inside the Hacienda. Its first run (before the boards moved): 8 of 9.
   - The Hacienda built, its door offered, the four reads there, Port Ludo's spot; the bowlers, Gleb and the wise man
     in place (the wise man on the roof at 5.49 m).
   - **The walk from the pier to the Hacienda's door by input** (A* over the game's collision, Classic controls):
     arrived, 119 s of game time.
+  - The guest house's door offers its own line (d73_guest); the HACIENDA board is offered to read (walked to, faced).
   - The wise man answers a talk from the path below. In by the door: the owner is there, and answers.
   - Save & quit, then Continue: back in the Hacienda with its owner.
   - The same save loaded **without** the switch: in the room, out to the island's pier, no Hacienda, no page error.
   - The one FAIL was the probe's own bound: out by the door he stood 2.54 m from the sill, and the bound was 2.5. The
     exit spot is 1.45 m out and the walk out carries him on. The bound is now 3.0; the probe was not re-run.
+- Source only (not exercised by input): the BAR and FERRY TICKETS reads (their spots are offered: the probe lists them;
+  the BAR read spot stands about 0.3 m from the awning's post, the tickets one about 0.7 m from a jar); Brosk's jar at the
+  oasis's east and west edges (chapter5 fills it at its usual spot; nothing at the oasis changed).
 - Not tested: death and retry on the Hacienda's terrace (it lies on the 1.7 m terrace with the sea north and east; the
   island's usual fall-into-the-sea rules apply, unchanged); chapter 4's own flow with the switch (no chapter-4 place,
   door, spot or story flag was changed); the residents' rounds over minutes (their stops are unchanged and the square
