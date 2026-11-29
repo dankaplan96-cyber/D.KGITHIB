@@ -162,7 +162,7 @@ export class CouncilThread {
         handTo(h, D, () => {
           g.audio.play('paper', D);
           ch.chain([['narrator', 'cn_compare_1'], ['hero', 'cn_tw_compare']], () => { this.busy = false; this.logged(); });
-        });
+        }, null, () => { this.busy = false; });
         return true;
       }
       case 'cn_stop': this.throwStop(); return true;
@@ -181,7 +181,7 @@ export class CouncilThread {
             if (both) { f.cn_iso = true; this.iso = null; g.found('iso', 'cn_iso_toast'); }
             g.updateObjective(); g.save(false);
           });
-        });
+        }, null, () => { this.busy = false; });
         return true;
       }
     }
@@ -267,7 +267,7 @@ export class CouncilThread {
           }, (i, id) => { if (id === 'veskwire') g.audio.play('radio', S); });
         });
       }));
-    });
+    }, null, () => { this.busy = false; });
   }
 
   // ---------------------------------------------------------------- the bench

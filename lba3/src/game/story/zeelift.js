@@ -300,7 +300,7 @@ export class LiftThread {
       });
     };
     // (onto the deck from the lane, to his place at the cart's bar)
-    h.walkTo([{ x: L.ride.x + 1.0, z: L.ride.z }, L.ride], { a: -Math.PI / 2, then: up, fail: () => { this.busy = false; } }); if (h.steer) h.steer.indoor = true;
+    h.walkTo([{ x: L.ride.x + 1.0, z: L.ride.z }, L.ride], { a: -Math.PI / 2, then: up, fail: () => { this.busy = false; }, cancel: () => { this.busy = false; } }); if (h.steer) h.steer.indoor = true;
   }
   // Brel leaves his carrying and walks to a spot (S.<key>), seen to go
   brelTo(key) {
@@ -423,7 +423,7 @@ export class LiftThread {
   takeHandle() {
     const g = this.game, f = this.f, ch = this.ch, L = this.L, h = g.hero, kell = ch.npc('zl_kell');
     this.busy = true;
-    const go = () => handTo(h, L.handle, () => this.startHold(), 1.0);
+    const go = () => handTo(h, L.handle, () => this.startHold(), 1.0, () => { this.busy = false; });
     if (!f.zt_lunchGo && !this.kellAway && kell?.present) {
       ch.chain([['zl_kell', 'zt_lunch_kell3']], () => {
         f.zt_lunchGo = true; g.save(false);
@@ -701,7 +701,7 @@ export class KellThread {
         handTo(h, L.service, () => {
           L.setService(true); g.audio.play('door', L.service);
           this.after(0.5, () => { this.busy = false; this.kellUp = false; g.enterRoom('archive', (R) => R.gallery); });
-        });
+        }, null, () => { this.busy = false; });
         return true;
       case 'cn_clip': this.clip(); return true;
       case 'cn_show': this.show(); return true;
@@ -760,7 +760,7 @@ export class KellThread {
         else this.unlock();
       });
     };
-    h.walkTo([{ x: L.ride.x + 1.0, z: L.ride.z }, L.ride], { a: -Math.PI / 2, then: up, fail: () => { this.busy = false; } }); if (h.steer) h.steer.indoor = true;
+    h.walkTo([{ x: L.ride.x + 1.0, z: L.ride.z }, L.ride], { a: -Math.PI / 2, then: up, fail: () => { this.busy = false; }, cancel: () => { this.busy = false; } }); if (h.steer) h.steer.indoor = true;
   }
   unlock() {
     const g = this.game, f = this.f, L = this.L, kell = this.ch.npc('zl_kell');
@@ -789,7 +789,7 @@ export class KellThread {
           this.lessonStart();
         });
       });
-    });
+    }, null, () => { this.busy = false; });
   }
   // ---------------------------------------------------------------- THE SECOND SHIFT: Brum comes downstairs
   walkNpc(n, pts, done, spd = 1.25) { n.controlled = true; n.forceAnim = null; this.walks = this.walks.filter((W) => W.n !== n); this.walks.push({ n, pts: pts.map((p) => ({ ...p })), spd, done }); }
@@ -824,13 +824,13 @@ export class KellThread {
       h.angle = L.handle.a; L.tug();
       ch.chain([['hero', 'cn_tw_show'], ...(brum?.present ? [['councilC', 'cn_brum_show']] : []), ...(brel?.present && brum?.present ? [['zl_brel', 'cn_brel_coat'], ['councilC', 'cn_brum_coat']] : [])], () => {
         f.cn_brumShow = true;
-        h.walkTo([L.shift.aside], { a: L.shift.aside.a, then: () => {}, fail: () => {} });
+        h.walkTo([L.shift.aside], { a: L.shift.aside.a, then: () => {}, fail: () => {}, cancel: () => {} });
         if (brel?.present) this.walkNpc(brel, [L.spots.brelWay[1], { ...L.spots.brelTap }], () => { brel.controlled = false; this.story.refreshCast(); });
         g.updateObjective(); g.save(false);
         if (brum?.present) this.walkNpc(brum, [{ ...L.spots.kell }], () => { brum.controlled = false; brum.placeAt({ ...L.spots.kell, anim: 'use' }); this.after(0.6, () => this.brumTrip()); });
         else this.brumTrip();
       });
-    });
+    }, null, () => { this.busy = false; });
   }
   // his trip: up with Kell and the cart, stopped with the cloth at the nail; the cart over the joint to the filler, tipped
   brumTrip() {

@@ -663,7 +663,7 @@ export class Cradles extends BlChapter {
   takeChair() {
     const g = this.game, f = this.f, h = g.hero, H = ROOMS.cradles, C = this.C, A = H.chairWall, B = H.chairCradle;
     this.chairBusy = true;
-    const go = (pts, a, then) => { h.walkTo(pts, { a, speed: 1.4, then, fail: then }); if (h.steer) h.steer.indoor = true; };
+    const go = (pts, a, then) => { h.walkTo(pts, { a, speed: 1.4, then, fail: then, cancel: then });   // (FIX-195: his stick taking over still finishes the move: the chair's prompt waits on chairBusy) if (h.steer) h.steer.indoor = true; };
     const lift = () => h.act('pickup', 1.0, () => { this.carry = true; g.audio.play('put'); }, 0.5);
     const aB = Math.atan2(B.x - A.x, B.z - A.z), stand = { x: B.x - Math.sin(aB) * 0.62, z: B.z - Math.cos(aB) * 0.62 };
     const down = () => h.act('setDown', 1.2, () => {

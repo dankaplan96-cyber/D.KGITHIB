@@ -226,7 +226,7 @@ export class OnePlace extends ChapterBase {
   toWheel() {
     const g = this.game, h = g.hero;
     this.busy = true;
-    handTo(h, this.OP.touch, () => this.startTune(), 1.0);
+    handTo(h, this.OP.touch, () => this.startTune(), 1.0, () => { this.busy = false; });
   }
 
   // ================================================================ talk

@@ -160,7 +160,7 @@ export class TestThread {
             return;
           }
           this.busy = false;
-        });
+        }, null, () => { this.busy = false; });
         return true;
       }
       case 'dt_strip':
@@ -173,7 +173,7 @@ export class TestThread {
             this.walkDallan();   // (Dallan goes back in through the gate, seen to go)
             g.updateObjective(); g.save(false);
           });
-        });
+        }, null, () => { this.busy = false; });
         return true;
       case 'dt_heat':
         this.busy = true;
@@ -184,7 +184,7 @@ export class TestThread {
           const dr = this.D.pump?.drive, beat = dr ? revealBeat(g, { in: 0.6 }) : null;
           beat?.show(() => ({ pos: new THREE.Vector3(dr.x + 7.5, dr.y + 4.2, dr.z + 6.5), look: new THREE.Vector3(dr.x - 1.2, dr.y + 2.6, dr.z), fov: 48 }), 0.6);
           ch.chain([['hero', 'dt_divert']], () => { beat?.release(1.2); g.save(false); this.logRequest(); });
-        });
+        }, null, () => { this.busy = false; });
         return true;
     }
     return false;
