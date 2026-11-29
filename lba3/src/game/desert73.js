@@ -45,13 +45,14 @@ const boardsTex = () => ctex('d73-boards', 256, 192, (x, W, H) => {
     const y = i * h;
     x.fillStyle = bg; x.fillRect(0, y, W, h);
     x.fillStyle = 'rgba(240,230,210,0.35)'; for (let k = 0; k < 40; k++) x.fillRect((k * 53) % W, y + (k * 29) % h, 6 + (k % 5) * 3, 2);   // (sun-bleached streaks)
-    x.fillStyle = 'rgba(250,240,220,0.8)'; x.font = 'bold 34px serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, W / 2, y + h / 2 + 2);
+    x.strokeStyle = 'rgba(250,240,220,0.6)'; x.lineWidth = 3; x.strokeRect(4, y + 4, W - 8, h - 8);
+    x.fillStyle = 'rgba(250,240,220,0.92)'; x.font = 'bold 26px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, W / 2, y + h / 2 + 2);
   });
 }, false);
 export function oldBoards(group, spots) {
   const pos = [], uvs = [], nor = [], idx = []; let base = 0;
   for (const [cx, cy, cz, ry, w, row] of spots) {
-    const g = new THREE.PlaneGeometry(w, 0.42), uv = g.attributes.uv;
+    const g = new THREE.PlaneGeometry(w, 0.5), uv = g.attributes.uv;
     for (let k = 0; k < uv.count; k++) uv.setY(k, (ROWS.length - 1 - row + uv.getY(k)) / ROWS.length);   // (canvas row 0 is the texture's top)
     g.rotateY(ry); g.translate(cx, cy, cz);
     pos.push(...g.attributes.position.array); uvs.push(...g.attributes.uv.array); nor.push(...g.attributes.normal.array);

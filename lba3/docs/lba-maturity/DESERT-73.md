@@ -1,0 +1,119 @@
+# DESERT-73 (#73, P180): the Hacienda back, Port Ludo back beside Kesh
+
+The user's pick (28.11, OPEN-TASKS row 73): LBA2's Hacienda comes back, twelve years on; Port Ludo returns under its
+name and layout, and Kesh is the newer quarter that grew up beside it. Anatole and Carlo move to Port Ludo's bowls spot.
+
+Branch `desert73` (from `ccr-c1c2c4b9-dep6ed` 2eb55086). **Everything is behind `?desert73=new`** (src/game/desert73.js
+`D73`) until the user approves. Without the switch the island looks and plays as before. Always on (harmless): the
+Hacienda's room is registered (`ih_hacienda`, built only if its door is used or a save stands in it), its keeper's entry,
+the new text keys.
+
+Evidence label for everything below: **Automated runtime only** (SwiftShader, headless Chromium). Nobody played it.
+No real-GPU timings.
+
+## Evidence used, and its limits
+- The original's numbers only: `tools/worldscore/ref/desert.json` (door zones and object bodies, island-centred),
+  turned into our frame by `desert.js DESERT_FIT` (275°, (−4, −40)). No picture of the original was compared in this
+  task. The resemblance gain is **unverified** (no curator score).
+- `WORLD_ART_REQUESTS.md` (scene numbers: the Hacienda 24/25/29/30/32, the shop 36, the beach bar 39, the ticket office
+  40, Leone's house 35, Baldino's house 38), `landmarks.json` (which of Kesh's houses stand on which original body),
+  `LBA2-NPCS.md` (the Hacienda's owner, the old wise man, Anatole, Carlo).
+- `LBA2_MEASUREMENTS.md`, `LBA2_VISUAL_NOTES.md`, `WORLD_SIMILARITY.md`: nothing on the Hacienda or Port Ludo beyond
+  the landmark scores. `TWELVE_YEARS.md`: Kesh and its people are this sequel's; Desert Island and its old places LBA2's.
+
+## Port Ludo and Kesh: a partition, not a move
+The landmark data already put our village on Port Ludo's ground: kesh0 stands on S39 (the beach bar, 1.8 m off), kesh4
+on S35 (Leone's house, 4.2 m), S40 (the ticket office) at its place, the quay street to the pier. The original's village
+centre is (−52.4, −12.9) in our frame, 15 m north of Kesh's plaza. So:
+- **Port Ludo** is the old quarter: the north and west houses (S39, S35, S40), its square between S39 and S35, the quay
+  street and the pier.
+- **Kesh** is the newer quarter: the plaza and market, Tarra's domed house, the south houses, the wind-pump, the yacht
+  stop. The cool room in FunFrock's blockhouse stays Kesh's (Kesh dug it out).
+
+| Change (switch on) | Where | Code |
+|---|---|---|
+| Map label **Port Ludo** on its square; **Kesh** kept on the plaza | Holomap, minimap | `mapdraw.js`, `text/desert73.js mp_portludo` |
+| The pier's sign: **PORT LUDO**, with **KESH →** under it; its read line | the pier | `desert.js`, `desert73.js pierSignTex`, `dl_portludo` |
+| A faded **BAR** board over S39's door (Brosk's store now) and **FERRY TICKETS** beside S40's (Bashir's home); each read | S39, S40 | `desert73.js oldBoards` (one mesh, one texture), `dl_bar73`, `dl_tickets73` |
+| The rooms of S39, S35 and S40 are named "…, Port Ludo" | map, saves | `ihomes.js PLACE_OF` |
+| **Anatole and Carlo** play on Port Ludo's square (the jack and six balls on raked sand); Gleb watches from its corner, his note says so | the square | `npcs179world.js PITCH`/`GLEB_SPOTS`, `desert73.js PITCH73`, `gl_kesh73` |
+
+Not changed: every house, door, sill, spot, track, yacht line, the oasis, the stall, Kesh's people and their rounds.
+
+## The Hacienda (LBA2's scene 24)
+Built at the original's place on the north-east terrace (1.7 m, the original's 1.71), from the original's bodies:
+the bar house (body 95, 4.46 × 7.43 m, 3.72 m tall: its roof at 5.42 m, the roof door zone's height), the guest house
+(body 94, 6.69 × 7.43, 4.64 m), the walls joining them round a yard (98, 99) with its well (100), two horned pillars,
+five palms, crates (39, 36), jars. DECLUTTER cut this block on 3.11 as a place with no use; it comes back with one.
+The cut code had both houses turned a quarter (their long sides along x); the original's walls 96/97 put the bar's long
+side along z, which also puts all three of scene 24's door zones on the bar: east (55.6, −119.7), north (53.9, −122.1)
+and the roof (50.5, −115.9).
+
+**State, twelve years on: lived in, half shut.** The bar is open; its owner (LBA2's Grobo, unnamed there) keeps it,
+with little to serve and few to serve it to. The guest rooms are nailed shut, though the step is swept. The old wise man
+is on the bar's roof again, as in LBA2, without his snake or his flute. Questions left open on purpose: why the guest
+rooms are shut; whose name is written twice in the guest book; what the Project's survey men were looking for, and why
+they stopped coming.
+
+| Piece | What it does |
+|---|---|
+| The bar's east door | leads into the Hacienda (`ihomes.js` 'hacienda', kind `cafe`, Kesh's style): the owner behind the counter (`ih_hacowner`, Kesh's states: dry · wet · steam · after · evac · net · home, and a second line about his father and the survey men); the room's own look is the guest book. Out by the door, 1.45 m before it. |
+| The guest house's door | shut: a CLOSED board and a plank on it, and its line (`ihomes.js EXCEPT`, `d73_guest`) |
+| The HACIENDA board beside the door | read (`dl_hacienda`) |
+| The old wise man (`wiseman`, `lharElder` body, a pale robe, a stick) | stands on the bar's roof by its east parapet; talked to from the path below (talk needs no height match from below). Chapter 4 on. Three everyday lines, the temple's line only after chapter 4, one for the crisis chapters, one for the aftermath (`story/npcs179.js`). |
+| The roof hatch, the yard, the well | scenery: the yard is walled on all four sides in the original's numbers (no gap), so it stays shut in; nothing invented to open it |
+
+Materials: only those the island already draws with (the peach plaster, stone, wood, planks, the shutters' red). The
+board is one more mesh in the old-boards mesh.
+
+## Not done, and why
+- **S38, Baldino's tall house** (body 19, 6.3 m square, 7.9 m tall with its rooftop telescope): its place
+  (−47.8, −4.6) is Kesh's plaza: the market stall (−48, −2), Sani's spot (−44, −4), Bashir's stop by the oasis
+  (−48.6, −8.2) and the track north (x ≈ −46). No footprint within 6 m clears those by 1.5 m (the gaps between kesh0,
+  kesh4 and the plaza are 3.7–5.2 m). **A user pick:** (a) the tall house in the plaza's north-west corner, moving the
+  stall, Sani's spot and Bashir's stop; (b) leave it out (now).
+- **S36, the shop** (body 22): its place is our oasis basin (5.4 m from the pond's centre). Brosk's jar fills anywhere
+  along the oasis's edge, so nothing is built there.
+- **The beach bar's terrace** (tables and parasols, bodies 29/30/37/11/12): the cool room's stair and Kesh's walkers
+  (Safi, Tamu, Bashir) use that ground.
+- **The Hacienda's north door and roof door**: the roof hatch is drawn, not used; the north door is not built (one door
+  leads in).
+- **Hebrew read-through** by a person: not done (dialogue-check is mechanical).
+
+## Saves
+No new flags, nothing new saved. The Hacienda's room is appended last to `IHOMES` (rooms' far places follow their index;
+every existing room keeps its place). `tools/desert73-probe.mjs`: a save inside the Hacienda, Continue with the switch:
+back in the room with its owner, out by its door; the same save loaded **without** the switch: in the room, out to the
+island's spawn, no Hacienda, no page error.
+
+## Draw calls (main + shadow, one frame, Medium, 1280×720, the game camera, chapter 4; `tools/desert73-shots.mjs`)
+(results below)
+
+## Tests (the user's rule: one suite, once)
+(results below)
+
+## Pictures
+- `captures/desert-73/sheet.png`: one row per spot, before (switch off) and after (switch on), labelled automated
+  runtime only (SwiftShader).
+- Remake: `SERVE=1 node tools/desert73-shots.mjs <dir>/before before`, the same with `after`, then
+  `python3 tools/desert73-sheet.py <dir> captures/desert-73/sheet.png`.
+
+## Files
+`src/game/desert73.js` (switch, Port Ludo's square and pitch, the pier sign, the old boards, the Hacienda's numbers),
+`src/game/desertold.js` (the Hacienda), `src/game/desert.js` (the pier sign, the boards and their reads, `R.portLudo`),
+`src/game/mapdraw.js`, `src/game/ihomes.js`, `src/game/npcs179world.js`, `src/game/story/npcs179.js`,
+`src/game/text/desert73.js`, `src/game/text/he/desert73.js`, `src/game/he-text.js` (generated), tools
+`desert73-{probe,shots}.mjs`, `desert73-sheet.py`.
+
+## Our inventions (for the user's pick)
+- Port Ludo as the old quarter and Kesh as the newer one, on the same ground; the boundary (S39, S35, S40 and the quay
+  are Port Ludo's).
+- The beach bar became Brosk's store; the ticket office Bashir's home; tickets sold on the ferry.
+- The Hacienda's state: open bar, shut guest rooms; the owner's father built it; the Project's survey men slept there.
+- The bowls pitch's place on the old square (the original's pitch is not in the numbers).
+- All the lines.
+
+## Next actions
+1. The user looks at the sheet and picks; on approval make `D73` the default (one line in desert73.js).
+2. S38 (Baldino's tall house): the user's pick above.
+3. A curator's resemblance score for Desert Island with the switch on.

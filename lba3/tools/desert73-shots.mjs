@@ -15,14 +15,14 @@ await open(page, '?nocine' + (tag === 'after' ? '&desert73=new' : '')); await me
 await page.exposeFunction('__shot', async (name) => { await page.screenshot({ path: `${dir}/${name}.png` }); });
 // [name, desert-local x, z, heading (0 = +z), shot?]
 const SPOTS = [
-  ['pier', -82, 4.5, -Math.PI / 2 - 0.25, true],          // arriving: the pier's sign by the quay
+  ['pier', -90.5, 5.5, Math.PI / 2 + 0.3, true],          // arriving: the pier's sign by the quay
   ['plaza', -50, 2, Math.PI, true],                        // Kesh's plaza, looking north over the market to Port Ludo
-  ['bar', -57.5, 0.5, Math.PI + 0.2, true],                 // S39's front: the old bar's board
-  ['square', -47.5, -11.8, -Math.PI / 2 - 0.1, true],       // Port Ludo's square from the oasis side: the bowls
+  ['bar', -53.5, -3.5, -1.99, true],                 // S39's front: the old bar's board
+  ['square', -50.5, -12.4, -Math.PI / 2 - 0.1, true],       // Port Ludo's square from the oasis side: the bowls
   ['yachtstop', -16.5, 16.5, -Math.PI / 2 - 0.4, true],     // Kesh's yacht stop, where the bowls were
-  ['s40', -42.5, -33.5, Math.PI / 2 + 0.55, true],          // the old ticket office (S40)
-  ['hacienda', 60.0, -106.5, Math.PI + 0.62, true],         // the Hacienda's terrace from the south-east
-  ['hacdoor', 58.6, -121.8, -Math.PI / 2 + 0.35, true],     // the bar's east door, the wise man on its roof
+  ['s40', -44.5, -37.5, Math.PI / 2, true],          // the old ticket office (S40)
+  ['hacienda', 53, -103.5, -2.75, true],         // the Hacienda's terrace from the south-east
+  ['hacdoor', 57.4, -118.5, -Math.PI / 2 - 0.3, true],     // the bar's east door, the wise man on its roof
   // draw-only spots (the busiest search)
   ['street', -72, 4, Math.PI / 2, false], ['tarra', -49, 9.5, 0, false], ['oasis', -36, -6, -Math.PI * 0.75, false],
   ['plazaN', -50, -4, 0, false], ['plazaE', -38, 3, -Math.PI / 2, false],
@@ -45,6 +45,14 @@ const res = await page.evaluate(async ({ SPOTS }) => {
     h.pos.set(ox + x, G.physics.groundAt(ox + x, oz + z, 40), oz + z); h.angle = a; h.onGround = true; h.vy = 0;
     G.camRig.lba.init = false; G.step(1.2); G.hud.show(false); for (let i = 0; i < 6; i++) G.frame(1 / 30, false);
     out.push({ spot, ...draws() });
+    // (the same frame with the three who moved, Anatole, Carlo and Gleb, hidden: how much of a change is people walking
+    //  into or out of the view rather than new scenery)
+    if (['plaza', 'bar', 'square', 'yachtstop', 'street'].includes(spot)) {
+      const hid = ['anatole', 'carlo', 'gleb'].map((id) => P.npc(id)).filter((n) => n?.mesh?.visible);
+      for (const n of hid) { n.mesh.visible = false; if (n.shadow) n.shadow.visible = false; }
+      out.push({ spot: spot + '-no3', ...draws() });
+      for (const n of hid) { n.mesh.visible = true; if (n.shadow) n.shadow.visible = true; }
+    }
     if (shot) await window.__shot(spot);
   }
   // inside the Hacienda (after only): by its door, its own room camera
