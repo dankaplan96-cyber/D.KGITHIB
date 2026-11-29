@@ -433,7 +433,14 @@ export const LOOKS = {
     eyes: '#2a3a5a', glasses: true, collar: true, collarColor: '#e8dcc0', height: 0.9,
   },
   hesk: {
-    // Hesk: Grobo caravan driver and sand-yacht pilot; orange driving coat, goggles up on his head
+    // Hesk: caravan driver and sand-yacht pilot. ORDER-93 / P208 (the user: he looked like Doran): a Rabbibunny now, sandy fur,
+    // his orange driving jacket with a collar and pockets, goggles pushed up between the ears; his voice stays
+    race: 'bunny', outfit: 'tunic', hem: 0.55, fur: '#dcc4a0', furDark: '#b8986e', tunic: '#d0703a', tunicTrim: '#7a3a1a', belt: '#3a2a1a', buckle: '#c8a050', pants: '#5a4a3a', shoes: '#3a2a1a',
+    eyes: '#2a2a2a', goggles: true, collar: true, collarColor: '#7a3a1a', height: 0.96,
+  },
+  hesk_g: {
+    // the Grobo body Hesk had before P208 (an orange driving coat, goggles up), kept for the walkers who wear it with their own
+    // tint (roomlife.js Hobb and Gurt, walkrounds.js Zed), so they stay Grobos
     race: 'grobo', outfit: 'tunic', hem: 0.6, belly: 0.08, skin: '#b0a08a', tunic: '#d0703a', tunicTrim: '#7a3a1a', belt: '#3a2a1a', buckle: '#c8a050', pants: '#5a4a3a', shoes: '#3a2a1a',
     eyes: '#2a2a2a', goggles: true, height: 1.06,
   },
@@ -537,8 +544,8 @@ LOOKS.twinsenSculpt = { ...LOOKS.twinsen, poly: null };
 const r3 = (x) => Math.round(x * 1000) / 1000;
 const Q175_MEN = ['gilbert', 'worker', 'worker_b', 'archivist', 'archivist_b', 'farmerA', 'farmerA_b', 'lharMan', 'lharMan_b', 'dallan'];
 const Q175_WOMEN = ['councilB', 'lharWoman', 'kira', 'lharWoman_b', 'tarra', 'nell'];
-const B175 = ['mira', 'pippa', 'odile', 'farmerB', 'farmerB_b', 'weaver', 'ilka', 'lharElder', 'bersimon', 'magus'];
-const G175 = ['doran', 'bram', 'hesk', 'yorna', 'councilC', 'farmerC', 'farmerC_b', 'desertTrader'];
+const B175 = ['mira', 'pippa', 'odile', 'farmerB', 'farmerB_b', 'weaver', 'ilka', 'lharElder', 'bersimon', 'magus', 'hesk'];
+const G175 = ['doran', 'bram', 'hesk_g', 'yorna', 'councilC', 'farmerC', 'farmerC_b', 'desertTrader'];
 const F175 = { nara: '#f28a3c', nara_c: '#f28a3c', nara_b: '#e8843a', oku: '#d97c38', oku_b: '#d97c38', xil: '#f4964a', keeper: '#f0903e', keeper_b: '#f0903e', clerk: '#ee9446', clerk_b: '#ee9446', councilChair: '#f2883a' };
 const W175 = { zmole1: 1.06, zmole1_b: 1.06, zmole2: 0.9, zmole2_b: 0.9 };
 const HOOD175 = '#1e1a24';

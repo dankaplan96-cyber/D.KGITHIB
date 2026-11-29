@@ -104,7 +104,7 @@ def pocket(b, S, c, w, h, col, flap):
     nx = max(1, math.ceil(w / 0.045))
     fy = cy + h / 2 - h * 0.32
     n = _grid(b, S, 'det_pocket', col, on, cx - w / 2, cx + w / 2, cy - h / 2, cy + h / 2, 0.006, 0.006, nx, 1 if h < 0.09 else 2)
-    return n + _grid(b, S, 'det_flap', flap, on, cx - w * 0.54, cx + w * 0.54, fy, cy + h / 2 + 0.004, 0.009, 0.008, nx, 1)
+    return n + _grid(b, S, 'det_flap', flap, on, cx - w * 0.54, cx + w * 0.54, fy, cy + h / 2 + 0.004, 0.013, 0.012, nx, 1)
 
 
 def apply(b, specs):
