@@ -3,7 +3,8 @@
 // painted icons below stay as the fallback where WebGL is unavailable (and paint the paper items' faces). The journal
 // lists what happened so far, chapter by chapter. One panel, two tabs (INVENTORY-CALM, below), the game paused behind it.
 import { t, keyHints, hintLine } from './i18n.js';
-import { keyFor, keyLabel, PAD_LABELS } from '../engine/input.js';
+import { keyFor, keyLabel } from '../engine/input.js';
+import { Glyphs, padGlyph } from './padglyph.js';
 import { stage, lookOf, TURN } from './itemlook.js';
 import { CLOVER_BASE } from './actors.js';
 
@@ -249,18 +250,20 @@ export class Inventory {
   }
   setTab(tab) { if (tab !== this.tab) { this.tab = tab; this.jpage = 0; this.render(); } }
   // the controls line, in the keys the player uses (rebound keys by name) or the pad's buttons (CLAR-2)
-  hint(K) {
-    if (this.game.input?.lastDevice === 'pad') return t('inv_hint_keys', { move: 'D-pad', close: `${PAD_LABELS.inventory} / ${PAD_LABELS.dodge}` });   // (View, or B as the menus' Back)
+  hint(K, G) {
+    // (CONTROLS-157: on a pad its buttons as glyphs, in the style in use: G fills them in after hintLine)
+    if (this.game.input?.lastDevice === 'pad' && G) return t('inv_hint_keys', { move: G.c('dpad'), close: `${G.k('inventory')} / ${G.k('dodge')}` });   // (View, or B as the menus' Back)
     if (this.game.input?.lastDevice === 'touch') return t(this.tab === 'journal' ? 'inv_hint_touch_j' : 'inv_hint_touch');   // (UI-PASS: a tap selects, Close closes)
     const mv = ['up', 'left', 'down', 'right'].map(K), move = mv.every((s) => s.length === 1) ? mv.join('') : mv.join(' ');
     const close = [...new Set([K('inventory'), keyLabel(keyFor('pause'))])].join(' / ');
     return t('inv_hint_keys', { move, close });
   }
-  // the key or button named on a control (nothing on touch: the control itself is tapped)
+  // the key or button named on a control (nothing on touch: the control itself is tapped); on a pad its controls
+  // ({ ctrl, text }: drawn as glyphs)
   keyOf(a) {
-    const d = this.game.input?.lastDevice;
+    const I = this.game.input, d = I?.lastDevice;
     if (d === 'touch') return '';
-    if (d === 'pad') return { more: PAD_LABELS.ball, use: PAD_LABELS.action, tab: `${PAD_LABELS.swap} / ${PAD_LABELS.focus}` }[a];
+    if (d === 'pad') return { more: ['y'], use: ['a'], tab: ['lb', 'rb'] }[a].map((x) => ({ ctrl: x, text: I.padLabel(x) }));
     return { more: keyLabel(keyFor('action')), use: this.game.hud?.key?.('interact') ?? keyLabel(keyFor('interact')), tab: 'Tab' }[a];
   }
   // a slot's picture: the item's own model, a still three-quarter view (painted icon without WebGL)
@@ -280,14 +283,15 @@ export class Inventory {
     this.sel = Math.max(0, Math.min(this.sel ?? 0, items.length - 1));
     const ctrs = this.counters();
     this.strip = Math.max(0, Math.min(this.strip, ctrs.length - 1));
-    const kb = (k) => (k ? ` <kbd>${esc(k)}</kbd>` : '');
+    const st = g.input?.style?.() || 'xbox', kb = (k) => (Array.isArray(k) ? ' ' + k.map((c) => padGlyph(c.ctrl, c.text, st)).join(' / ') : k ? ` <kbd>${esc(k)}</kbd>` : '');
+    const G = new Glyphs(g.input);
     const tabs = `<div class="inv-tabs" role="tablist">${['items', 'journal'].map((k) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${this.tab === k}">${t(k === 'items' ? 'inv_title' : 'journal_title')}</button>`).join('')}${kb(this.keyOf('tab'))}</div>`;
     const icon = { coin: () => document.querySelector('#coins svg')?.outerHTML || '', clover: () => document.querySelector('#clovers svg')?.outerHTML || '', crystal: () => CRYSTAL_SVG };
     const strip = `<div class="inv-strip">${ctrs.map((c, i) => `<button type="button" class="inv-ctr${this.tab === 'items' && this.zone === 'strip' && i === this.strip ? ' sel' : ''}" data-c="${i}" aria-label="${esc(t('it_' + c.id))}: ${c.n}">${icon[c.icon]()}<b>${c.n}</b></button>`).join('')}</div>`;
     this.el.innerHTML = `<div class="inv-panel lba-frame" data-tab="${this.tab}" data-more="${this.more ? 1 : 0}" role="dialog" aria-label="${esc(t(this.tab === 'items' ? 'inv_title' : 'journal_title'))}">
       <header class="inv-head">${tabs}${strip}</header>
       <div class="inv-body">${this.tab === 'items' ? this.itemsHTML(K, kb) : this.journalHTML()}</div>
-      <footer class="inv-foot"><span class="inv-hint">${hintLine(this.hint(K))}</span><button class="inv-close" type="button">${t('map_close_btn')}</button></footer></div>`;
+      <footer class="inv-foot"><span class="inv-hint">${G.fill(hintLine(this.hint(K, G)))}</span><button class="inv-close" type="button">${t('map_close_btn')}</button></footer></div>`;
     if (this.tab === 'items') {
       // a page of the grid: the slots of the selected item's page (the shape is known once the panel is laid out)
       this.fillGrid(items);

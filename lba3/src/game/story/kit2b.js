@@ -502,7 +502,7 @@ export class Kit2b extends ChapterBase {
     const g = this.game, A = this.A;
     if (A[key]) return false;
     A[key] = true;
-    g.found(key, nameKey, () => { g.hud.toast(toastKey, { w: g.hud.key('weapons'), k: g.hud.key('attack') }); then?.(); });
+    g.found(key, nameKey, () => { g.hud.toast(toastKey, { w: g.hud.kref('weapons'), k: g.hud.kref('attack') }); then?.(); });
     g.hud.stats?.(g.hero);
     g.save(false);
     return true;

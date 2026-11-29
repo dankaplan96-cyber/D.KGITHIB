@@ -5,7 +5,8 @@ import { BEHAVIOURS } from './actors.js';
 import { Color, Vector3 } from 'three';
 import { WEAPON_INFO } from './combat.js';
 import { ballIcon, SWORD_ICON } from './equiplook.js';
-import { keyFor, keyLabel, PAD_LABELS } from '../engine/input.js';
+import { keyFor, keyLabel } from '../engine/input.js';
+import { keyHtml, Glyphs, padGlyph } from './padglyph.js';   // (CONTROLS-157: the pad's buttons as glyphs)
 import { regionOf, planetOf, PLANETS } from './travel.js';
 import { mapBuilder, regionPlaces, roomName, palOf } from './mapdraw.js';
 import { stage, lookOf, TURN } from './itemlook.js';
@@ -68,6 +69,12 @@ const goalOf = (html) => {
   return (b || d).textContent.replace(/\s*\(\d+\s*\/\s*\d+\)/g, '').replace(/\s+/g, ' ').trim();
 };
 
+// CONTROLS-157: a key named in a toast (hud.kref): reads as the key's name in the device in use
+class KeyRef {
+  constructor(hud, a) { this.hud = hud; this.a = a; }
+  toString() { return this.hud.key(this.a); }
+}
+
 export class HUD {
   constructor(game) {
     this.game = game;
@@ -96,6 +103,25 @@ export class HUD {
       d.addEventListener('click', () => this.game.hero?.setBehaviour(b));
       bar.appendChild(d);
     });
+    this._devHints = null;
+  }
+
+  // CONTROLS-157: the device in use changed (main.js frame): the hints that stay up follow it at once — the behaviour
+  // bar's and the behaviour menu's badges (the keyboard's 1–4, the pad's d-pad arms), the toasts still up, the mode
+  // caption; the prompt, the tip panel, the Holomap's line and the menus redraw from the labels on their next frame.
+  deviceChanged() {
+    const I = this.game.input, pad = I?.lastDevice === 'pad', st = I?.style?.() || 'xbox', key = (pad ? 'pad:' + st : 'kbd');
+    if (this._devHints === key) return;
+    this._devHints = key;
+    const ARM = ['du', 'dr', 'dd', 'dl'];
+    document.querySelectorAll('#behaviour .beh .k, #behmenu .bbox .bk').forEach((k) => {
+      const i = +(k.dataset.n ?? [...k.parentElement.parentElement.children].indexOf(k.parentElement));
+      k.dataset.n = i;
+      if (pad) k.innerHTML = padGlyph(ARM[i], I.padLabel(ARM[i]), st);
+      else k.textContent = String(i + 1);
+    });
+    for (const d of this.toastEl?.children || []) if (d._tw) this._toastFill(d);
+    if (this.modeUntil != null && $('#modecap')?.dataset.b) { this.modeWant = $('#modecap').dataset.b; this._modeRedraw = true; this._modeTick(); this._modeRedraw = false; }
   }
 
   refreshText() {
@@ -127,12 +153,12 @@ export class HUD {
       let el = $('#modecap');
       if (!el) { addHudStyle(); el = document.createElement('div'); el.id = 'modecap'; el.setAttribute('role', 'status'); this.el.appendChild(el); }
       const tips = this.game.settings?.tips !== 'off';
-      const k = `<kbd>${String(this.key('action')).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])}</kbd>`;
+      const k = keyHtml(this.game.input, 'action');   // (CONTROLS-157: the key's cap, or the pad's button as a glyph)
       el.innerHTML = `<span class="beh-${b}"><span class="ico"></span></span><b>${t('beh_' + b)}</b>${tips ? `<span class="mk">${keyHints(t('bm_' + b, { k }))}</span>` : ''}`;
       el.dataset.b = b;
       el.dir = getLang() === 'he' ? 'rtl' : 'ltr';   // (ORDER-70: in Hebrew the box reads from the right — picture, name, then what the key does — in the same corner)
       el.classList.add('show');
-      this.modeUntil = now + MODE_SHOW;
+      if (!this._modeRedraw) this.modeUntil = now + MODE_SHOW;
       return;
     }
     if (this.modeUntil != null && now >= this.modeUntil) { this.modeUntil = null; $('#modecap')?.classList.remove('show'); }
@@ -354,6 +380,9 @@ export class HUD {
     const I = this.game.input;
     return I.label(a) || keyLabel(keyFor(a));
   }
+  // CONTROLS-157: a key named in a toast — kref(a) in its vars (it reads as key(a) wherever a string is wanted); the
+  // toast draws it as the pad's glyph on a pad and names it again when the device in use changes while it is up
+  kref(a) { return new KeyRef(this, a); }
 
   // Floating numbers at pickups (INCRUST_NUM in the original)
   float(text, pos, color = '#ffe35a') {
@@ -398,7 +427,7 @@ export class HUD {
     const now = this.game.time ?? 0;
     if (this._pFor !== text) { this._pFor = text; this._pSince = now; }
     if (now - this._pSince < PROMPT_DWELL || (this.game.hero?.speed || 0) > RUN_SPEED) { hide(); return; }
-    const html = keyHints(`<kbd>${this.game.input.label('interact')}</kbd> ${text}`);   // (HE-LTR: the key on the left in Hebrew too)
+    const html = keyHints(`${keyHtml(this.game.input, 'interact')} ${text}`);   // (HE-LTR: the key on the left in Hebrew too; CONTROLS-157: a pad's glyph)
     if (html !== this._prompt) { this.promptEl.innerHTML = html; this._prompt = html; }
     this.promptEl.classList.add('show');
   }
@@ -420,18 +449,38 @@ export class HUD {
   }
 
   toast(key, vars, ms = 2300) {
-    const msg = t(key, { e: this.key('interact'), ...vars });   // (UI-PASS: {e} in any message is the talk / use key in use)
+    // {e} in any message is the talk / use key in use (UI-PASS); CONTROLS-157: a key given as kref(a) is drawn as the
+    // pad's button on a pad, and named again if the device in use changes while the toast is up
+    const tw = { key, vars: { e: new KeyRef(this, 'interact'), ...vars } };
+    const msg = this._toastText(tw);
     // the same words already up (a repeated action), or the goal the objective panel shows: not again
-    const up = [...this.toastEl.children].find((e) => e.textContent === msg && !e.classList.contains('out'));
+    const up = [...this.toastEl.children].find((e) => (e.dataset.msg ?? e.textContent) === msg && !e.classList.contains('out'));
     if (up || (this.objShown && msg === this._goal)) return;
     const d = document.createElement('div');
     d.className = 'toast';
-    d.textContent = msg;
+    d._tw = tw;
+    this._toastFill(d, msg);
     this.toastEl.appendChild(d);
     (this.toastLog ||= []).push(msg); if (this.toastLog.length > 12) this.toastLog.shift();   // (recent toasts, for tests: they fade after 2.8 s of real time)
     while (this.toastEl.children.length > 3) this.toastEl.firstChild.remove();
     setTimeout(() => d.classList.add('out'), ms);
     setTimeout(() => d.remove(), ms + 500);
+  }
+  // a toast's words as plain text (the keys by their names in the device in use)
+  _toastText(tw) {
+    const v = {};
+    for (const [k, x] of Object.entries(tw.vars || {})) v[k] = x instanceof KeyRef ? this.key(x.a) : x;
+    return t(tw.key, v);
+  }
+  // its content: the plain words on the keyboard and on touch (as always); on a pad the keys as glyphs
+  _toastFill(d, msg = this._toastText(d._tw)) {
+    d.dataset.msg = msg;
+    if (this.game.input?.lastDevice !== 'pad' || !Object.values(d._tw.vars || {}).some((x) => x instanceof KeyRef)) { if (d.textContent !== msg || d.children.length) d.textContent = msg; return; }
+    const G = new Glyphs(this.game.input), v = {};
+    for (const [k, x] of Object.entries(d._tw.vars || {})) v[k] = x instanceof KeyRef ? G.k(x.a) : x;
+    let s = t(d._tw.key, v);
+    if (msg.startsWith('\u200e') && !s.startsWith('\u200e')) s = '\u200e' + s;   // (a Hebrew line led by its key keeps it on the left: i18n bidiHe)
+    d.innerHTML = G.fill(s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]));
   }
 
   // the red edge of a blow: a fade of its opacity only (css #vignette), run on the compositor; restarted by a new blow
@@ -525,7 +574,7 @@ export class HUD {
       this.shopSel = Math.min(this.shopSel ?? 0, list.length);
       const sel = list[this.shopSel];
       const rows = list.map((it, i) => { const u = stage.thumb(lookOf(it.id, it.id)); return `<button class="item${h.coins < it.price && !it.disabled ? ' poor' : ''}" data-i="${i}" ${it.disabled ? 'disabled' : ''}>${u ? `<img class="pic" src="${u}" alt="">` : ''}<span>${t(it.key)}</span><b>${coin()}${it.price}</b></button>`; }).join('');
-      const why = !sel ? '' : sel.disabled ? t(sel.why || 'shop_max') : h.coins < sel.price ? t('shop_need', { n: sel.price - h.coins }) : t('shop_buy_key', { k: this.key('interact') });
+      const why = !sel ? '' : sel.disabled ? t(sel.why || 'shop_max') : h.coins < sel.price ? t('shop_need', { n: sel.price - h.coins }) : (this.game.input?.lastDevice === 'pad' ? t('shop_buy_key', { k: keyHtml(this.game.input, 'interact') }) : t('shop_buy_key', { k: this.key('interact') }));
       // SHOP-UI (the user, 22.11): the title and the purse share one header row, the purse at its end, so a title of
       // any length or language wraps beside the purse instead of running under it (it was placed over the panel's corner)
       const what = sel ? this.shopWhat(sel) : '';
@@ -844,8 +893,11 @@ export class HUD {
   _hint(input) {
     const L = (a) => keyLabel(keyFor(a)), dev = input.lastDevice;
     const move = ['up', 'left', 'down', 'right'].map(L), mv = move.every((s) => s.length === 1) ? move.join('') : move.join('/');
-    const txt = dev === 'pad' ? t('map_hint_pad') : dev === 'touch' ? t('map_hint_touch') : t('map_hint_kbd', { move: mv, zoom: '+/−', centre: L('recenter'), whole: L('view'), close: `${L('map')}/${L('pause')}` });
-    if (txt !== this._hintTxt) { this._hintTxt = txt; $('#holomap .hint').innerHTML = hintLine(txt); }   // (HE-LTR: each key beside its word, in English's order)
+    const G = new Glyphs(input), pad = dev === 'pad';   // (CONTROLS-157: on a pad its buttons, as glyphs in the style in use)
+    const zoom = pad ? G.c('lt') + ' / ' + G.c('rt') : '';
+    const txt = pad ? t('map_hint_pad', { move: G.c('ls'), zoom, centre: G.c('r3'), whole: G.c('l3'), close: G.c('b') }) : dev === 'touch' ? t('map_hint_touch') : t('map_hint_kbd', { move: mv, zoom: '+/−', centre: L('recenter'), whole: L('view'), close: `${L('map')}/${L('pause')}` });
+    const key = txt + '|' + (dev === 'pad' ? input.style() : '');
+    if (key !== this._hintTxt) { this._hintTxt = key; $('#holomap .hint').innerHTML = G.fill(hintLine(txt)); }   // (HE-LTR: each key beside its word, in English's order)
   }
 
   _drawHolo(w, B, time) {

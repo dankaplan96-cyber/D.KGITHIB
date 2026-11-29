@@ -356,7 +356,7 @@ export class Arsenal extends ChapterBase {
     if (!key || f['p190_how_' + id]) return;
     f['p190_how_' + id] = true;
     const H = g.hud;
-    H.toast(key, { r: H.key('swap'), w: H.key('weapons'), k: H.key('attack'), i: H.key('inventory') }, 4200);
+    H.toast(key, { r: H.kref('swap'), w: H.kref('weapons'), k: H.kref('attack'), i: H.kref('inventory') }, 4200);
   }
   giveCache(darts, kashes) {
     const g = this.game, A = this.A;
@@ -435,7 +435,7 @@ export class Arsenal extends ChapterBase {
         const take = () => {
           if (A.jetpack) return;
           A.jetpackOn = true; f.a_jetHint = true;
-          this.gain('jetpack', 'it_jetpack', () => g.hud.toast('a_toast_jethow', { k: g.input.label('action') }));
+          this.gain('jetpack', 'it_jetpack', () => g.hud.toast('a_toast_jethow', { k: g.hud.kref('action') }));
           this.jetPeg.pack.visible = false;
           g.save(false);
         };
@@ -461,7 +461,7 @@ export class Arsenal extends ChapterBase {
     return false;
   }
   // P182: the Wannie glove's use, as Gant's gift says it (story/liftbelow.js): which key puts it on, which punches
-  gloveHow() { const g = this.game; g.hud.toast('zo_toast_glove', { r: g.hud.key('swap'), k: g.hud.key('attack'), w: g.hud.key('weapons') }, 4200); }
+  gloveHow() { const g = this.game; g.hud.toast('zo_toast_glove', { r: g.hud.kref('swap'), k: g.hud.kref('attack'), w: g.hud.kref('weapons') }, 4200); }
   // P182: the line after a thud at the boards, once he is back in play (not over the punch itself); dropped if he left
   boardHint(dt) {
     const H = this._boardHint, g = this.game; if (!H) return;

@@ -10,7 +10,7 @@ Object.assign(STR.en, {
   map_north: 'N',
   // the controls line under the Holomap ({move}, {zoom}, {centre}, {whole}, {close} are the keys in use)
   map_hint_kbd: '{move}: move · {zoom} or wheel: zoom · {centre}: Twinsen · {whole}: whole map · {close}: close',
-  map_hint_pad: 'Left stick: move · LT / RT: zoom · R3: Twinsen · L3: whole map · B: close',
+  map_hint_pad: '{move}: move · {zoom}: zoom · {centre}: Twinsen · {whole}: whole map · {close}: close',   // (CONTROLS-157: the pad's buttons in the style in use)
   map_hint_touch: 'Drag: move · pinch: zoom',
   map_key_door: 'door used',
   map_key_travel: 'travel',

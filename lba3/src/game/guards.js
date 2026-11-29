@@ -140,7 +140,7 @@ export class Guard extends Actor {
       this.rig.play('listen'); this.hurtT = 0.25; this.rig.hitFlash?.();
       g.audio.play('clang', this.pos);
       // (COMBAT-2: the first time, what gets through: a charged throw or a heavier blow; once a game)
-      if (!g.flags.hintArmour && g.hero?.combat) { g.flags.hintArmour = true; g.hud?.toast?.('hint_armour', { b: g.hud.key('ball'), k: g.hud.key('attack') }, 4200); }
+      if (!g.flags.hintArmour && g.hero?.combat) { g.flags.hintArmour = true; g.hud?.toast?.('hint_armour', { b: g.hud.kref('ball'), k: g.hud.kref('attack') }, 4200); }
       return 'blocked';
     }
     this.damage(force, from);

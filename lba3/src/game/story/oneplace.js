@@ -34,6 +34,7 @@
 //   dx_om_meals (meals eaten), dx_om_ep (the ending's dinner counted as that visit's meal).
 import * as THREE from 'three';
 import { t } from '../i18n.js';
+import { keyHtml } from '../padglyph.js';   // (CONTROLS-157)
 import { ChapterBase } from './base.js';
 import { Cinematic } from '../../engine/cinematic.js';
 import { buildOnePlace, SEATS } from '../oneplace.js';
@@ -351,7 +352,7 @@ export class OnePlace extends ChapterBase {
       document.body.appendChild(el);
     }
     if (!on || !this.tune) { el.style.display = 'none'; return; }
-    const T = this.tune, I = this.game.input, kb = (a) => `<kbd>${I.label(a)}</kbd>`;
+    const T = this.tune, I = this.game.input, kb = (a) => keyHtml(I, a);   // (CONTROLS-157: a pad's button as its glyph)
     const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
     el.innerHTML = `<div class="omcap" style="font-size:1.08em;color:#ffe8b0">${esc(this.caption())}</div>`
       + (T.line ? `<div class="omline"><b style="color:${T.line.color}">${esc(T.line.who)}</b> ${esc(T.line.text)}</div>` : '')

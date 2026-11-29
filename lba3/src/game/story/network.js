@@ -197,7 +197,7 @@ export class Network extends ChapterBase {
       f.c10_started = true; f.c10_pulse = true;
       g.hero.hasPulse = true;
       this.story.refreshCast({ walk: true }); g.updateObjective(); g.save(false);
-      g.found('pulse', 'it_pulse', () => g.hud.toast('c10_toast_pulse', { k: g.hud.key('weapons') }));   // (the relays: the objective panel names them)
+      g.found('pulse', 'it_pulse', () => g.hud.toast('c10_toast_pulse', { k: g.hud.kref('weapons') }));   // (the relays: the objective panel names them)
     });
   }
 

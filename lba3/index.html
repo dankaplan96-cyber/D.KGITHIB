@@ -47,7 +47,7 @@
 
   <!-- behaviour menu (hold Ctrl), after LBA2's COMPORTE.CPP -->
   <div id="behmenu" class="hidden">
-    <div class="bboxes"><div class="bbox lba-frame"></div><div class="bbox lba-frame"></div><div class="bbox lba-frame"></div><div class="bbox lba-frame"></div></div>
+    <div class="bboxes"><div class="bbox lba-frame"><span class="bk">1</span></div><div class="bbox lba-frame"><span class="bk">2</span></div><div class="bbox lba-frame"><span class="bk">3</span></div><div class="bbox lba-frame"><span class="bk">4</span></div></div>
     <div class="blabel lba-frame"></div>
     <div class="binfo lba-frame">
       <div class="row"><span class="ico heart"></span><div class="gauge life"><i></i></div><span class="ico kashico"></span><span class="kash"><b>0</b></span></div>
@@ -183,6 +183,15 @@
           <div class="set-row" data-hint="camDist"><span class="set-label" data-i18n="cam_dist"></span><div class="seg" data-setting="camDist"><button data-v="near" data-i18n="cd_near"></button><button data-v="medium" data-i18n="cd_medium"></button><button data-v="far" data-i18n="cd_far"></button></div><p class="set-hint"></p></div>
           <div class="set-row" data-hint="aimAssist"><span class="set-label" data-i18n="aim_assist"></span><div class="seg" data-setting="aimAssist"><button data-v="off" data-i18n="aa_off"></button><button data-v="low" data-i18n="aa_low"></button><button data-v="normal" data-i18n="aa_normal"></button><button data-v="high" data-i18n="aa_high"></button></div><p class="set-hint"></p></div>
           <div class="set-row" data-hint="lockMode"><span class="set-label" data-i18n="lock_mode"></span><div class="seg" data-setting="lockMode"><button data-v="toggle" data-i18n="lm_toggle"></button><button data-v="hold" data-i18n="lm_hold"></button></div><p class="set-hint"></p></div>
+          <!-- CONTROLS-157: each device's own camera tuning (a heading per device, "in use" beside the one in use) -->
+          <h3 class="set-group" data-dev="kbd"><span data-i18n="set_grp_kbd"></span> <span class="set-use"></span></h3>
+          <div class="set-row" data-hint="kbCamSens"><span class="set-label" data-i18n="kb_cam_sens"></span><div class="set-slider"><input type="range" min="0.25" max="2" step="0.05" tabindex="-1" data-range="kbCamSens"><output></output></div><p class="set-hint"></p></div>
+          <div class="set-row" data-hint="kbInvert"><span class="set-label" data-i18n="kb_invert"></span><div class="seg" data-setting="kbInvert"><button data-v="off" data-i18n="inv_off"></button><button data-v="y" data-i18n="inv_y"></button><button data-v="x" data-i18n="inv_x"></button><button data-v="xy" data-i18n="inv_xy"></button></div><p class="set-hint"></p></div>
+          <h3 class="set-group" data-dev="pad"><span data-i18n="set_grp_pad"></span> <span class="set-use"></span></h3>
+          <div class="set-row" data-hint="padCamSens"><span class="set-label" data-i18n="pad_cam_sens"></span><div class="set-slider"><input type="range" min="0.25" max="2" step="0.05" tabindex="-1" data-range="padCamSens"><output></output></div><p class="set-hint"></p></div>
+          <div class="set-row" data-hint="padInvert"><span class="set-label" data-i18n="pad_invert"></span><div class="seg" data-setting="padInvert"><button data-v="off" data-i18n="inv_off"></button><button data-v="y" data-i18n="inv_y"></button><button data-v="x" data-i18n="inv_x"></button><button data-v="xy" data-i18n="inv_xy"></button></div><p class="set-hint"></p></div>
+          <div class="set-row" data-hint="padDead"><span class="set-label" data-i18n="pad_dead"></span><div class="set-slider"><input type="range" min="0.05" max="0.4" step="0.01" tabindex="-1" data-range="padDead"><output></output></div><p class="set-hint"></p></div>
+          <div class="set-row" data-hint="padGlyphs"><span class="set-label" data-i18n="pad_glyphs"></span><div class="seg" data-setting="padGlyphs"><button data-v="auto" data-i18n="pg_auto"></button><button data-v="xbox" data-i18n="pg_xbox"></button><button data-v="ps" data-i18n="pg_ps"></button></div><p class="set-hint"></p></div>
         </div>
       </section>
       <section class="set-page" data-page="display" role="tabpanel">
@@ -210,9 +219,13 @@
 
   <div id="controls" class="screen hidden">
     <h1 data-i18n="controls"></h1>
-    <!-- UI-PASS: one list: each action's key beside what it does (main.js buildRebind) -->
-    <p class="hint"><b class="kscheme"></b> · <span data-i18n="rebind_hint"></span></p>
-    <div id="rebind" class="lba-frame"></div>
+    <!-- UI-PASS: one list: each action's key beside what it does (main.js buildRebind). CONTROLS-157: a tab per device,
+         the keyboard + mouse's keys (rebindable) and the gamepad's fixed layout (buildPadMap); opens on the device in use -->
+    <div class="ct-tabs set-tabs" role="tablist"><button role="tab" data-ctab="kbd" data-i18n="ct_tab_kbd"></button><button role="tab" data-ctab="pad" data-i18n="ct_tab_pad"></button></div>
+    <p class="hint ct-kbd"><b class="kscheme"></b> · <span data-i18n="rebind_hint"></span></p>
+    <p class="hint ct-pad" data-i18n="ct_pad_hint"></p>
+    <div id="rebind" class="lba-frame ct-kbd"></div>
+    <div id="padmap" class="lba-frame ct-pad"></div>
     <p class="kpad"></p>
     <div class="menu"><button data-act="resetkeys" data-i18n="rebind_reset"></button><button data-act="back" data-i18n="back"></button></div>
   </div>

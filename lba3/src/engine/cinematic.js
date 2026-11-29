@@ -22,6 +22,7 @@
 // skip" prompt with the player's real binding, and pauses with the game (pause menu, lost tab focus).
 import * as THREE from 'three';
 import { voiceFor, planVoiceLine } from './voice.js';
+import { setGlyph } from '../game/padglyph.js';   // (CONTROLS-157: the skip key as the pad's glyph)
 
 const HOLD = 0.9;                 // seconds to hold for a skip
 const PROMPT_SHOW = 3.5;          // the skip prompt fades after this long without input
@@ -242,7 +243,7 @@ export class Cinematic {
     const el = $('#cine-skip');
     el.classList.toggle('show', this.promptT < PROMPT_SHOW || this.hold > 0);
     el.style.setProperty('--k', (this.hold / HOLD).toFixed(3));
-    el.querySelector('kbd').textContent = this.skipKey();
+    { const a = pad ? 'action' : 'interact', h = inp.hintOf ? inp.hintOf(a) : { text: this.skipKey(), ctrl: null }; setGlyph(el.querySelector('kbd'), h.ctrl, h.text, inp.style?.()); }
     if (this.hold >= HOLD) this.skip();
   }
   skipKey() {

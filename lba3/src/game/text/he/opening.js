@@ -40,11 +40,11 @@ Object.assign(STR.he, {
   // OPENING-TUT: the control tips ({k}: the real key, as a <kbd>)
   tut_move: '{k} תנועה',
   tut_move_classic: '{w} הליכה · {lr} פנייה',
-  tut_move_pad: '<kbd>סטיק שמאלי</kbd> תנועה',
+  tut_move_pad: '{k} תנועה',
   tut_move_touch: 'גררו את הסטיק כדי לזוז',
   tut_inv: '{k} פתיחת החפצים',
   tut_cam: '{k} סיבוב המצלמה · או גרירה עם הכפתור הימני של העכבר',
-  tut_cam_pad: '<kbd>סטיק ימני</kbd> סיבוב המצלמה',
+  tut_cam_pad: '{k} סיבוב המצלמה',
   tut_cam_touch: 'גררו באצבע פנויה כדי לסובב את המצלמה',
   tut_cam_lba: '{k} מצלמה מאחורי טווינסן',
   tut_athletic: '{k} מעבר לאתלטי: ריצה וקפיצה',

@@ -192,7 +192,7 @@ export class Pass extends ChapterBase {
           f.c6_liftReady = true; f.c6_sword = true;
           const h = g.hero; h.hasSword = true; h.combat.equip('sword');
           g.updateObjective(); g.save(false);
-          g.found('sword', 'it_sword', () => g.hud.toast('c6_toast_sword', { k: g.hud.key('attack') }));
+          g.found('sword', 'it_sword', () => g.hud.toast('c6_toast_sword', { k: g.hud.kref('attack') }));
         });
         if (f.c6_up) return c([['yorna', 'c6_yorna_end']]);
         return c([['yorna', f.c6_liftReady ? 'c6_yorna_lift' : 'c6_yorna_3']]);

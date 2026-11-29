@@ -139,6 +139,55 @@ const fc = await ev(() => {
   return { btns, open, closed, picked, state: game.state };
 });
 check('a forced choice: only its answers (no Cancel), Esc leaves it open, an answer closes it', fc.btns.length === 2 && !fc.btns.some((c) => /leave/.test(c)) && fc.open && fc.closed === 0 && fc.picked === 'leave' && fc.state === 'play', fc);
+// ---- CONTROLS-157 (P157): the hints follow the device in use (a pad's buttons as glyphs, then the keys again), each
+// device's camera tuning, a stick's drift under the old threshold does not take the device, the controls page's tabs
+const dv = await ev(() => {
+  const G = game, h = G.hud, btn = (p) => ({ pressed: p, value: p ? 1 : 0 });
+  window.__pad = { connected: true, id: '', axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => btn(false)) };
+  navigator.getGamepads = () => [window.__pad];
+  window.padTap = (i) => { __pad.buttons[i] = btn(true); G.step(0.05); __pad.buttons[i] = btn(false); G.step(0.05); };
+  const pg = (e) => e?.querySelector('kbd.pg')?.dataset.pg || e?.textContent || null;
+  const grab = () => ({ dev: G.input.lastDevice, body: document.body.dataset.dev, toast: [...document.querySelectorAll('#toast .toast')].map((e) => [...e.querySelectorAll('kbd.pg')].map((k) => k.dataset.pg).join(',') || e.textContent).pop(), bar: [...document.querySelectorAll('#behaviour .beh .k')].map(pg), menu: [...document.querySelectorAll('#behmenu .bk')].map(pg), cap: (() => { const k = document.querySelector('#modecap .mk kbd'); return k?.dataset.pg || k?.textContent || null; })() });
+  h.toast('hint_jump', { b: h.kref('b2'), k: h.kref('action') }, 60000);
+  G.hero.setBehaviour('athletic'); h.modeCap('athletic'); G.step(0.05);
+  const out = { kbd: grab() };
+  __pad.axes = [0.5, 0, 0, 0]; G.step(1 / 60); __pad.axes = [0, 0, 0, 0]; G.step(0.05);
+  out.pad = grab();
+  G.settings.padGlyphs = 'ps'; G.applySettings(); G.step(0.05); out.ps = [G.input.label('action'), G.input.label('swap'), document.querySelector('#modecap .mk kbd')?.textContent];
+  G.settings.padGlyphs = 'auto'; G.applySettings(); G.step(0.05);
+  // the camera: the pad's tuning on the right stick, the keyboard + mouse's untouched by it
+  G.settings.padCamSens = 2; G.settings.padInvert = 'y'; G.applySettings();
+  G.input.padAxes = [0, 0, 0.5, 0.5]; G.input.mouse.dx = 100; G.input.mouse.dy = 0;
+  const c = G.input.camera(1 / 60); out.cam = [+c.dx.toFixed(4), +c.dy.toFixed(4)];
+  G.input.padAxes = [0, 0, 0, 0];
+  out.stored = (() => { const s = JSON.parse(localStorage.getItem('sunshard_settings_v1')); return [s.padCamSens, s.padInvert, s.kbCamSens]; })();
+  G.settings.padCamSens = 1; G.settings.padInvert = 'off'; G.applySettings();
+  // the dead zone: a large one holds a small push (the pad still in use); a small one with the keyboard in use: drift
+  // of 0.1 moves him by it but leaves the keyboard the device
+  dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyO' })); dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyO' })); G.step(1 / 60);
+  G.settings.padDead = 0.3; G.applySettings(); __pad.axes = [0.25, 0, 0, 0]; G.step(1 / 60); out.big = [G.input.padAxes[0], G.input.lastDevice]; __pad.axes = [0, 0, 0, 0]; G.step(1 / 60);
+  dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyO' })); dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyO' })); G.step(1 / 60);
+  G.settings.padDead = 0.05; G.applySettings(); __pad.axes = [0.1, 0, 0, 0]; G.step(1 / 60); out.small = [G.input.padAxes[0], G.input.lastDevice]; __pad.axes = [0, 0, 0, 0]; G.step(1 / 60);
+  G.settings.padDead = 0.18; G.applySettings();
+  // the controls page opened with the pad: its layout; RB turns to the keys (the first key selected); B goes back
+  __pad.axes = [0.5, 0, 0, 0]; G.step(1 / 60); __pad.axes = [0, 0, 0, 0]; G.step(0.05);
+  G.pause(); G.act('controls'); G.step(0.05);
+  out.ct = [G.ctab, document.querySelectorAll('#padmap .krow').length, document.querySelectorAll('#padmap kbd.pg').length, getComputedStyle(document.querySelector('#rebind')).display, G.menuButtons().some((b) => b.classList.contains('keybtn')), G.menuButtons().some((b) => b.dataset.act === 'resetkeys')];
+  padTap(5); out.ct2 = [G.ctab, document.querySelector('#controls .sel')?.dataset.action, getComputedStyle(document.querySelector('#padmap')).display];
+  padTap(1); out.ct3 = [G.screen, G.state];
+  G.act('resume'); G.step(0.05);
+  return out;
+});
+await key('KeyO');
+const dv2 = await ev(() => ({ dev: game.input.lastDevice, toast: [...document.querySelectorAll('#toast .toast')].map((e) => (e.querySelector('kbd.pg') ? 'GLYPH ' : '') + e.textContent).pop(), bar: [...document.querySelectorAll('#behaviour .beh .k')].map((k) => k.textContent) }));
+await ev(() => { document.querySelectorAll('#toast .toast').forEach((e) => e.remove()); });
+check('P157: keyboard: the behaviour badges 1-4, the toast and the mode caption name the keys in use (Classic: F2, Space)', dv.kbd.dev === 'kbd' && dv.kbd.bar.join() === '1,2,3,4' && dv.kbd.menu.join() === '1,2,3,4' && /Athletic \(F2\), then Space/.test(dv.kbd.toast) && dv.kbd.cap === 'Space', dv.kbd);
+check('P157: a pad touched: the badges are the d-pad arms, the toast still up and the caption show its buttons (glyphs)', dv.pad.dev === 'pad' && dv.pad.body === 'pad' && dv.pad.bar.join() === 'du,dr,dd,dl' && dv.pad.menu.join() === 'du,dr,dd,dl' && dv.pad.toast === 'dr,a' && dv.pad.cap === 'a', dv.pad);
+check('P157: Button Names ✕ ○ □ △: the labels and the glyphs in that style', dv.ps.join() === '✕,L1,✕', dv.ps);
+check('P157: a key pressed: the keys again (toast, badges), at once', dv2.dev === 'kbd' && /Athletic \(F2\), then Space/.test(dv2.toast) && !/GLYPH/.test(dv2.toast) && dv2.bar.join() === '1,2,3,4', dv2);
+check('P157: the pad\'s camera speed and invert act on the right stick only (the mouse as before), and are stored', Math.abs(dv.cam[0] - (0.5 + 0.045)) < 1e-3 && Math.abs(dv.cam[1] + 0.03) < 1e-3 && dv.stored.join() === '2,y,1', dv);
+check('P157: the dead zone: 0.3 holds a 0.25 push (yet the push makes the pad the device); 0.05 lets 0.1 through without taking the device', dv.big[0] === 0 && dv.big[1] === 'pad' && dv.small[0] === 0.1 && dv.small[1] === 'kbd', { big: dv.big, small: dv.small });
+check('P157: the controls page opened with a pad shows its layout (19 rows of glyphs, no keys to pick, no Reset); RB the keys (Up selected); B back', dv.ct[0] === 'pad' && dv.ct[1] === 19 && dv.ct[2] >= 21 && dv.ct[3] === 'none' && !dv.ct[4] && !dv.ct[5] && dv.ct2[0] === 'kbd' && dv.ct2[1] === 'up' && dv.ct2[2] === 'none' && dv.ct3[0] === 'pause', { ct: dv.ct, ct2: dv.ct2, ct3: dv.ct3 });
 // ---- the confirmation of a new game: ← → between its answers, Esc back to the title
 await ev(() => { game.save(false); game.hideScreens(); game.setState('title'); game.showScreen('title'); });
 const t1 = await ev(() => ['btn-continue', 'btn-load'].map((id) => getComputedStyle(document.getElementById(id)).display));
@@ -156,6 +205,8 @@ await browser.close();
 {
   const b2 = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   const ctx = await b2.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  // (P157: settings stored before CONTROLS-157 — no camera tuning in them: they load with its defaults)
+  await ctx.addInitScript(() => { if (!sessionStorage.getItem('p157')) { sessionStorage.setItem('p157', '1'); localStorage.setItem('sunshard_settings_v1', JSON.stringify({ lang: 'en', controls: 'classic', camera: 'follow', music: 0.3, sfx: 0.7, camDistV2: 1, camDistV3: 1 })); } });
   const ph = await ctx.newPage(); watch(ph);
   const pev = (f, a) => ph.evaluate(f, a);
   await open(ph, '?nocine');
@@ -177,6 +228,8 @@ await browser.close();
     game.inventory.show(false); game.setState('play'); game.step(0.05);
     return out;
   });
+  const old = await pev(() => { const s = game.settings; return [s.music, s.kbCamSens, s.kbInvert, s.padCamSens, s.padInvert, s.padDead, s.padGlyphs, game.input.tune.pad.dead]; });
+  check('P157: settings stored before (no camera tuning) load with its defaults, the rest kept', old.join() === '0.3,1,off,1,off,0.18,auto,0.18', old);
   check('phone: touch names from the start, an Inventory button, every button named', tp.dev === 'touch' && tp.inv && tp.labels, tp);
   check('phone: the buttons show in play and step aside in the pause menu and the inventory', tp.play && !tp.paused && !tp.inInv, tp);
   check('phone: the pause button clears the life bar; the buttons clear the weapon; a long message wraps inside the window', !tp.statsPause && !tp.btnsWeapon && tp.toast[0] >= 0 && tp.toast[1] <= tp.toast[2], tp);
