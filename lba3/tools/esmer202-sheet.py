@@ -16,7 +16,7 @@ CAP = {
     'approach': "The mesa from Ilka's survey camp: the sand path north, the climb",
     'climb': "The mesa from the School's side: the climb round the flank, the landing, the top",
     'door': "The landing halfway up and the base's round door (half open)",
-    'top': 'The top: the X lid sunk in the middle (its broken quarter over the shaft), the family, the beacon',
+    'top': 'The top: the X lid, its broken quarter over the shaft; the family',
     'upper': 'The upper floor: guard room, dormitory, the lobby with the lift and the stair',
     'lift': 'The old lift: its car, the gate open, the call button (one at each floor)',
     'hangar': 'The hangar: the grounded shuttle under the launch shaft, crates, the lift, the stair',
@@ -48,7 +48,7 @@ CH = int(CW * 9 / 16); BAR = 40; HEAD = 70
 sheet = Image.new('RGB', (cols * CW + (cols + 1) * 12, HEAD + rows * (CH + BAR + 12) + 12), (24, 24, 28))
 d = ImageDraw.Draw(sheet)
 d.text((14, 14), 'ESMERBASE-202 blockout (?esmer202=1, off by default) - automated runtime only (SwiftShader), not played', font=font(24), fill=(255, 255, 255))
-d.text((14, 44), 'Simple shapes for approval; positions from our reading of the original\'s heights and the user\'s map (ORDER-88 to confirm)', font=font(16), fill=(200, 200, 200))
+d.text((14, 44), 'Simple shapes for approval; the mesa\'s place and size from ORDER-88\'s numbers; our own design', font=font(16), fill=(200, 200, 200))
 for i, (name, im) in enumerate(pics):
     c, r = i % cols, i // cols
     x, y = 12 + c * (CW + 12), HEAD + r * (CH + BAR + 12)

@@ -148,5 +148,44 @@ numbers only from the user's copy):
 - Not run: any full suite (the switch is off by default), and a switch-off browser run. That the game is unchanged with
   the switch off rests on the source only.
 
+## Probe (`SERVE=1 node tools/esmer202-probe.mjs`, stage 2)
+**Run 2 (final code): 18 of 18 PASS, no page errors.** Chapter 4 was set by flags. Twinsen was placed once at the camp's
+north edge; everything after that was by input (A* walks, E to use, Classic controls). In order:
+1. The places are built and both ways in are offered. The family is on the top at 10.5 m.
+2. The ground: the path is dry all the way, the landing is at 7.0 m, the top at 10.5 m, the lid at 9.5 m, the ramp at
+   10.0 m. The channels read −0.66 and −0.83 m (water, as kept).
+3. From the camp up the climb and in by the round door: 17 s of game time.
+4. The upper floor: the console and the drawing read. Down by the lift.
+5. The hangar: the shuttle and the shaft read. Up the stair; the upper floor's call button brings the car; down by lift.
+6. Up by lift; down the stair; the hangar's call button brings the car; up by lift.
+7. Out by the round door onto the landing, 2.1 m from the door, at 7.0 m.
+8. Up the rest of the climb, down the ramp, in by the lid: into the hangar at the ladder. Out by the ladder onto the lid
+   (9.5 m).
+9. Up the ramp to the family. Tobi asks; one ball throw lights the beacon; Dunya pays 10 kashes.
+10. Save on the top → death → Retry: back on the top, lamp lit, payment kept.
+11. Back down to the camp (25 s).
+
+Run 1 had 17 of 18. The way out by the round door put him on the path's sloping outer edge, 0.6 m low. The landing was
+widened before the door (`esmerGround`) and run 2 found him level.
+
+## Draw calls (main + shadow, one frame; High, 960×540 at device scale 2; the screenshot run, switch on)
+| Spot | Draws |
+|---|---|
+| the camp, looking at the mesa | 50 + 13 |
+| the landing, at the door | 67 + 14 |
+| on the top (the island laid out below in view) | 186 + 23 |
+| the upper floor | 33 + 2 |
+| the lift (upper floor) | 33 + 2 |
+| the hangar | 34 + 3 |
+
+There is no switch-off comparison, so these numbers say nothing about cost. The top looks out over most of the island
+(Kesh, the School and the camp in the frustum), so the 186 is mostly the island's own draws; that is not measured.
+A before/after at the top is a next step.
+
+## Pictures
+`captures/esmer-202/` holds eight pictures plus a labelled overview, and `sheet.png` (automated runtime only, SwiftShader).
+The pictures are: overview, approach, climb, door, top, upper floor, lift, hangar. To remake them:
+`SERVE=1 node tools/esmer202-shots.mjs <dir>`, then `python3 tools/esmer202-sheet.py <dir> captures/esmer-202`.
+
 ## Questions for the user
 See the report.
