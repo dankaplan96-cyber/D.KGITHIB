@@ -1,5 +1,5 @@
-// Chapter 10 playthrough (Baldino's network): jump to the end of chapter 9 → Baldino's workshop → Oku's mill
-// (ball on the brake, climb, the relay) → the spaceship to Citadel (PLANET-1: the planets are joined by spaceship
+// Chapter 10 playthrough (Baldino's network; chapter 14 of the expanded campaign): jump to the end of chapter 9 → Baldino's
+// workshop → Oku's mill (#27: his sack hoist ridden up, the shaft stalled by a pulse, the relay) → the spaceship to Citadel (PLANET-1: the planets are joined by spaceship
 // only) → Mira's valve room (three valves) → the lighthouse (Zoé, Arthur, the dials) → Hesk's glider to Desert Island
 // (Ilka, the relay on the bore, three drones) → the Hamalayi (Pim, Sefa's dome: the relay, the telescope) → the
 // glider to Citadel, the walk into the station's yard → Baldino's code box at the bore (SHAFT-CITADEL) → chapter 11.
@@ -10,7 +10,7 @@
 // reading of her gauge, each friend taking the handle as he lets go (Mira, Zoé, Ilka, Yorna; Pim at a mirror, Dallan at
 // the relay), and the code line's joint at the station: a try in a knock is thrown off, a try in the rest after the fourth
 // holds. The takeovers are waited out (T.wait); the lamp room is still played by input.
-// Verdict: CHAPTER 10 DONE only when every ball target (the mill's brake, the three drones) fell to throws; if any
+// Verdict: CHAPTER 10 DONE only when every ball target (the three drones) fell to throws (#27: the mill is the hoist now); if any
 // had to be beaten through its own rule (an ISO assist, logged), the run ends CHAPTER 10 ASSISTED with exit code 2.
 // It plays the base campaign (exp_base): the expanded campaign's chapter 14 adds OG-6 at the mill (tests/oren-coils.mjs).
 import { launch, checker } from './lib/boot.mjs';
@@ -92,10 +92,40 @@ is('chapter 10 (network) starts in Baldino\'s workshop, the relays objective set
   G.hero.hasBall = true; G.story.chapters.find((c) => c.key === 'council')?.thread?.applyFlags?.();   // (chapter 9's flags, put on as a load would: Mill Lane's lift up on the isolator)
   G.story.nextChapter(); G.step(0.5); T.talkAll(); return [G.flags.chapterKey, G.room?.id ?? 'out', G.flags.c10_started, T.obj()]; }), (v) => v[0] === 'network' && v[2] === true && v[3].length > 0);
 await shot('C10-00-workshop.png');
-is('Oku on Zeelich asks for the mill braked', await ev(() => { T.out(); T.talk('oku'); return [game.room?.id, game.flags.c10_okuAsk]; }), (v) => v[0] === 'zeelich' && v[1] === true);
-{ const b = await ev(() => { const G = game, f = G.flags, m = G.rooms.zeelich.mills[0]; return [T.hit({ ...m.brake, get done() { return !!f.c10_millBraked; } }), m.spinning]; });
-  check('the mill brake hit (the mill stops)', b[0] === 'thrown' || b[0] === 'forced', b); if (b[0] !== 'thrown') { assists.push('mill brake: ' + b[0]); log('ISO  the mill brake was not hit by a throw: ' + b[0]); } }
-is("the old mill's relay set (1/5); the mill turns again", await ev(() => { const mt = game.rooms.zeelich.millTop; T.useAt(mt.x, mt.z, mt.y); return [game.flags.c10_mill, game.rooms.zeelich.mills[0].spinning, T.obj()]; }), (v) => v[0] === true && v[1] === true && v[2].length > 0);   // braked to climb it; src/game/story/network.js: released once the relay is set
+// #27 PACE (story/millhoist.js): the old mill's second way up. Chapter 3 took the gearbox's cog, so the sails turn Oku's
+// sack hoist: ridden with the sails turning, by the game's own interaction (E at the sling) and the ride's own steps (no
+// teleport); on the gallery the turning shaft refuses the relay; one pulse (K) at the gearbox stalls it, and the relay
+// goes on in the stall. The old way (brake, stones) is tests/playthrough/13-network.mjs's; here only its guard: held
+// sails, a sling that won't budge.
+is('Oku on Zeelich names his sack hoist (and to leave the brake alone)', await ev(() => { const G = game; window.__said = []; const s0 = G.say.bind(G); G.say = (n, t, ...r) => { window.__said.push(Array.isArray(t) ? t.join(' ') : t); return s0(n, t, ...r); };
+  T.out(); T.talk('oku'); return [G.room?.id, G.flags.c10_okuAsk, window.__said.slice(-2)]; }), (v) => v[0] === 'zeelich' && v[1] === true && v[2].some((l) => /sack hoist/.test(l) && /brake/.test(l)));
+is('the sails held: the sling will not budge (nothing changed)', await ev(() => { const G = game, m = G.rooms.zeelich.mills[0], H = G.story.cur.hoist, h = G.hero, p = H.at(4.75);
+  m.setSpinning(false); T.tp(p.x + 0.6, p.z); h.angle = Math.atan2(p.x - h.pos.x, p.z - h.pos.z); G.step(0.3); const it = G.findInteractable()?.kind; T.tap('KeyE'); G.step(0.3); T.talkAll();
+  const r = [it, H.st.mode, window.__said.slice(-1)[0], !!G.flags.c10_millBraked]; m.setSpinning(true); for (let i = 0; i < 30; i++) G.step(0.1); return r; }), (v) => v[0] === 'c10hoist' && v[1] === 'rest' && /won't budge/.test(v[2]) && !v[3]);
+{ const r0 = await ev(() => { const G = game, H = G.story.cur.hoist, h = G.hero, p = H.at(4.75);
+    T.tp(p.x + 0.6, p.z); h.angle = Math.atan2(p.x - h.pos.x, p.z - h.pos.z); G.step(0.3); const it = G.findInteractable()?.kind; window.__t0 = G.time;
+    T.tap('KeyE'); G.step(0.1); for (let k = 0; k < 40 && G.state === 'dialog'; k++) { G.input.taps.add('KeyE'); G.step(0.05); }
+    for (let k = 0; k < 60 && !(H.st.mode === 'ride' && H.st.t > 1.6); k++) G.step(0.05);
+    return { it, state: G.state, mode: H.st.mode, said: window.__said.slice(-1)[0] }; });
+  check("the sling (E): Oku's word, and the ride starts with the sails turning", r0.it === 'c10hoist' && r0.mode === 'ride' && r0.state === 'cutscene' && /clouds/.test(r0.said), r0);
+  await shot('C10-01a-hoist.png');
+  const r1 = await ev(() => { const G = game, H = G.story.cur.hoist, h = G.hero, F = H.frame();
+    for (let k = 0; k < 200 && (G.state !== 'play' || H.st.mode === 'ride'); k++) G.step(0.05);
+    G.step(0.6); return { state: G.state, mode: H.st.mode, secs: +(G.time - window.__t0).toFixed(1), y: +(h.pos.y - F.y).toFixed(2), onGround: h.onGround, r: +Math.hypot(h.pos.x - F.x, h.pos.z - F.z).toFixed(2) }; });
+  check('up the rope, along the jib, down onto the gallery: standing on its planks', r1.state === 'play' && Math.abs(r1.y) < 0.15 && r1.onGround && r1.r > 3.0 && r1.r < 3.95, r1);
+  await shot('C10-01b-gallery.png'); }
+{ const w = await ev(() => { const G = game, H = G.story.cur.hoist, F = H.frame(), h = G.hero, a = -0.3, x = F.x + Math.sin(a) * 3.45, z = F.z + Math.cos(a) * 3.45;
+    const gw = P.go(x, z, { tol: 0.4, maxT: 20, fight: false }); P.settle(); let how = 'walked: ' + gw.r;
+    if (Math.hypot(h.pos.x - x, h.pos.z - z) > 0.8 || Math.abs(h.pos.y - F.y) > 0.3) { T.tp(x, z, 0, F.y); how += ' (then placed)'; }
+    P.face(F.mt.x, F.mt.z); G.step(0.3); const it = G.findInteractable()?.kind; T.tap('KeyE'); G.step(0.3); T.talkAll();
+    return { how, it, said: window.__said.slice(-1)[0], mill: !!G.flags.c10_mill, y: +(h.pos.y - F.y).toFixed(2) }; });
+  check('on the gallery, the sails turning: the relay will not go on (the shaft spins; the pulse is named)', w.it === 'c10millspin' && !w.mill && /pulse/.test(w.said), w);
+  const p = await ev(() => { const G = game, H = G.story.cur.hoist, F = H.frame(), h = G.hero, m = G.rooms.zeelich.mills[0];
+    h.combat.equip('pulse', true); P.settle(); P.face(F.mt.x, F.mt.z); P.tap('KeyK', 0.05); G.step(0.4); const stalled = H.stalled(); T.talkAll();
+    const speed = +m.speed.toFixed(2), it = G.findInteractable()?.kind, said = window.__said.slice(-1)[0];
+    T.tap('KeyE'); G.step(1.6); T.talkAll(); h.combat.equip('ball', true); P.settle();
+    return { stalled, speed, it, said, mill: !!G.flags.c10_mill, spinning: m.spinning, braked: !!G.flags.c10_millBraked, obj: T.obj() }; });
+  check("one pulse (K) at the gearbox stalls the shaft (Oku: she's stopped); the relay set in the stall (1/5); the sails turn again; the brake never thrown", p.stalled && p.speed < 0.2 && /stopped/.test(p.said) && p.it === 'c10mill' && p.mill && p.spinning && !p.braked && p.obj.length > 0, p); }
 await shot('C10-01-mill.png');
 is('Hesk is not on Zeelich (no glider to another planet)', await ev(() => [T.npc('hesk')?.present ?? null, game.story.cur.region()]), (v) => v[0] !== true && v[1] === 'zeelich');
 is('CAMPAIGN-8 Mill Lane: the isolator off Kell\'s feed box; Irsa takes the switch as he lets go (her hands on it), the lift still up; the isolator in his pocket', await ev(() => { const G = game, L = G.rooms.zeelich.lift; T.tp(L.isoAt.front.x + 0.3, L.isoAt.front.z - 1.2); const r = P.use(L.isoAt.x, L.isoAt.z, { near: 0.6, kind: 'nw_unclip' }); T.wait(); const n = T.npc('zl_irsa');

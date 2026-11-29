@@ -6,7 +6,8 @@
 //   c15 chapter 15, the cooling machinery (story/chapter3.js, underground.js; phase 2): one pump feeds the drill's drive
 //       and the exchanger; the drain (B) is found open; both feeds with it running starve the drive (it slows, its lamp
 //       red, his line); shut, the loop closes and the exchanger cools with the drive at speed; a save halfway keeps it.
-//   c14 chapter 14, the old mill's second climb (story/network.js; phase 2): Oku names the hop-pack as the other way up
+//   c14 chapter 14, the old mill's second climb (story/network.js; #27 PACE, story/millhoist.js: Oku's sack hoist is the new way up;
+//       braked out of habit, the stones as before; the hop-pack still skips stones)
 //       (on Baldino's peg, or on his back: every other stair-stone), and has a word when it was used.
 //   c5h chapter 5, the hangar (phase 2): two switches on the gantry, each level with its roof hatch; the far one opens the
 //       condensers' vent hatch (their steam goes up, his line), the one level with the glider opens its hatch.
@@ -192,11 +193,11 @@ if (PARTS.includes('c14')) {
     cn_v: 1, cn_closed: true, cn_kell: true, cn_log: true, cn_stop: true, cn_isoGot: true, cn_isoA: true, cn_isoB: true, cn_iso: true, cn_lane: true, exp_base: 1 }); delete G.flags.exp;
     G.hero.hasBall = true; G.story.chapters.find((c) => c.key === 'council')?.thread?.applyFlags?.();
     G.story.nextChapter(); G.step(0.5); P.settle(); return [G.flags.chapterKey, G.room?.id, !!G.hero.arms?.jetpack]; }), (v) => v[0] === 'network' && v[1] === 'workshop' && !v[2]);
-  is('c14: Oku asked without the pack: the climb, and the pack on Baldino\'s peg as the other way', await ev(() => { const G = game, n = window.SAID.length; const e = G.room.exits[0]; P.through(e.x, e.z); P.settle(); P.talk('oku', { run: true }); P.settle(); return [G.room?.id, !!G.flags.c10_okuAsk, T.said(n)]; }),
-    (v) => v[0] === 'zeelich' && v[1] && v[2].some((s) => /brake/i.test(s)) && v[2].some((s) => /hop-pack is on the peg/i.test(s)));
+  is('c14: Oku asked: his sack hoist, and the brake left alone this time (#27)', await ev(() => { const G = game, n = window.SAID.length; const e = G.room.exits[0]; P.through(e.x, e.z); P.settle(); P.talk('oku', { run: true }); P.settle(); return [G.room?.id, !!G.flags.c10_okuAsk, T.said(n)]; }),
+    (v) => v[0] === 'zeelich' && v[1] && v[2].some((s) => /brake/i.test(s) && /sack hoist/i.test(s)));
   // (the pack taken and worn as the peg gives it: tests/jetpack.mjs takes it by input; staged here)
-  is('c14: with the pack, braked: Oku names the hop up every other stone', await ev(() => { const G = game, n = window.SAID.length; Object.assign(G.hero.arms, { jetpack: true, jetpackOn: true });
-    G.flags.c10_millBraked = true; G.rooms.zeelich.mills[0].setSpinning(false); P.talk('oku', { run: true }); P.settle(); return T.said(n); }), (v) => v.some((s) => /every other stone/i.test(s)));
+  is('c14: with the pack, braked out of habit: Oku sends him up the steps like last time', await ev(() => { const G = game, n = window.SAID.length; Object.assign(G.hero.arms, { jetpack: true, jetpackOn: true });
+    G.flags.c10_millBraked = true; G.rooms.zeelich.mills[0].setSpinning(false); P.talk('oku', { run: true }); P.settle(); return T.said(n); }), (v) => v.some((s) => /like last time/i.test(s)));
   await ev(() => { const mt = game.rooms.zeelich.millTop; P.go(mt.x, mt.z - 6.5, { tol: 0.8, fight: false }); P.face(mt.x, mt.z); game.step(0.5); });
   await shot('c14-oku-mill');
   // (the 4-hop climb itself is tests/jetpack.mjs's "later use" check: here he is set on the gallery, staged)
