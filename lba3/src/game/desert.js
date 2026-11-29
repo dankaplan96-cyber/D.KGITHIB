@@ -46,6 +46,7 @@ import { dressCamp, dressPost, tinted, tintedBatch, Wd } from './desertdress.js'
 import { buildOldPlaces, pavedAt, rillAt, coveAt, OLD_ROCKS, COURT, COURT_ROCKS, courtAt, courtClear, schoolDoorwayAt, SCHOOL_DOOR } from './desertold.js';
 import { buildTestStand, buildSteamDrive } from './teststand.js';
 import { D73, PORT_LUDO, pierSignTex, oldBoards } from './desert73.js';   // (DESERT-73, ?desert73=new: Port Ludo, the Hacienda)
+import { BU70, bu70Ground, bu70Clear, buildBu70Places } from './bu70.js';   // (BU-70, ?bu70=new: the Temple of Bù's upper hall, the old landing pad)
 import {
   tm, pm, ctex, cached, bbox, boxUV, cyl, lathe, tube, Batch, member, rod, mesh, instances, cullInstances, lodInstances, LodBatch, emblemMaterial, emq, mergeGeos, BATCH,
 } from './kit.js';
@@ -301,7 +302,8 @@ function heightFn(x, z) {
   // pull the ground there down to the sea floor (below the water line: a gap nobody can walk across)
   const ex = x - (DOCK.x + 17), w = (1 - smoothstep(3, 12, Math.abs(z - DOCK.z))) * smoothstep(-2.5, -1.0, ex) * (1 - smoothstep(4, 8, ex));
   const floor = DOCK.deck - 0.1;
-  return out < floor ? out + (floor - out) * w : out;
+  const fin = out < floor ? out + (floor - out) * w : out;
+  return BU70 ? bu70Ground(x, z, fin) : fin;   // (BU-70: the pad's rise, the sand before the hall's front)
 }
 
 const C = (h) => new THREE.Color(h);
@@ -966,7 +968,7 @@ export function* buildDesertSteps(scene, physics) {
     for (const [x, z, s, ry] of OLD_ROCKS) rocks.push({ x, y: H(x, z) - 0.15 * s, z, ry, s });
     const rm = pm('#ffffff', 0.95, { vertexColors: true });
     // (Kesh's places stay clear: filtered after the draw, so the island's other rocks keep their places)
-    for (let i = rocks.length - 1; i >= 0; i--) if (keshClear(rocks[i].x, rocks[i].z, rocks[i].s) || courtClear(rocks[i].x, rocks[i].z, rocks[i].s)) rocks.splice(i, 1);
+    for (let i = rocks.length - 1; i >= 0; i--) if (keshClear(rocks[i].x, rocks[i].z, rocks[i].s) || courtClear(rocks[i].x, rocks[i].z, rocks[i].s) || bu70Clear(rocks[i].x, rocks[i].z, rocks[i].s)) rocks.splice(i, 1);
     // (FEET-66B: every stone an obstacle (block): a boulder's flat top held him up to 0.5 m over its dome, and the small ones, with no collider, he walked through; as drawn, neither is stood on)
     for (const r of rocks) col({ type: 'cyl', x: r.x, z: r.z, r: r.s * 1.0, top: r.y + r.s * 0.9, seeThrough: true, block: true });
     // CLOUD_ORDERS 13: scree on the steep grey slopes (rockAt's outcrops, outside our places and off the tracks), from
@@ -983,7 +985,7 @@ export function* buildDesertSteps(scene, physics) {
       scree.push({ x, y: h - 0.25 * s, z, ry, s, scree: true });
     }
     placeRocks = () => {
-      const more = scree.filter((r) => !inBuilding(r.x, r.z, r.s) && !courtClear(r.x, r.z, r.s));
+      const more = scree.filter((r) => !inBuilding(r.x, r.z, r.s) && !courtClear(r.x, r.z, r.s) && !bu70Clear(r.x, r.z, r.s));
       // (P83: the boulder at Tali's court, after every other, so none of them changes its variant)
       const yard = COURT_ROCKS.map(([x, z, s, ry]) => ({ x, y: H(x, z) - 0.15 * s, z, ry, s }));
       const all = rocks.concat(more, yard);   // (the old rocks keep their variants: the new ones come after them)
@@ -1027,7 +1029,7 @@ export function* buildDesertSteps(scene, physics) {
       if (coastDist(x, z) < 5 || trackDist(x, z) < 2.5 || inPost(x, z, 2) || Math.hypot(x - DIG.x, z - DIG.z) < DIG.r + 1) continue;
       const h = H(x, z); if (h > BASE + 4) continue;
       const it = { x, y: h + 0.1, z, ry: rr() * 6, s: 0.5 + rr() * 0.8, color: rr() < 0.5 ? '#9a8a4a' : '#7a7a3a' };
-      if (!keshClear(x, z)) { list.push(it); col({ type: 'cyl', x, z, r: 0.45 * it.s, top: it.y + 0.275 * it.s, seeThrough: true, block: true }); }   // (FEET-66B: a shrub an obstacle, as Citadel's bushes: he walked through them, 24-46 cm)
+      if (!keshClear(x, z) && !bu70Clear(x, z, 0.5)) { list.push(it); col({ type: 'cyl', x, z, r: 0.45 * it.s, top: it.y + 0.275 * it.s, seeThrough: true, block: true }); }   // (FEET-66B: a shrub an obstacle, as Citadel's bushes: he walked through them, 24-46 cm)
     }
     const r3 = rng(4244), wide = () => (r3() - 0.5) * 280;
     for (let i = 0; i < 520; i++) {
@@ -1037,13 +1039,13 @@ export function* buildDesertSteps(scene, physics) {
       list.push({ x, y: h + 0.1, z, ry, s: 0.5 + sz * 0.8, color: c < 0.5 ? '#9a8a4a' : '#7a7a3a' });
     }
     // (TREES-1: drawn once every building of the island stands, below: none in a house's walls)
-    plantShrubs = () => cullInstances(group, shrubG, pm('#ffffff', 0.95, { flatShading: true }), list.filter((t) => !inBuilding(t.x, t.z, 0.5 * t.s - 0.05) && !courtClear(t.x, t.z, 0.5 * t.s)), { cast: true }).userData.gpuGroup = 'trees';   // (benchgpu.js; HEADING-LOAD-2: culled per instance in each pass, kit.js)
+    plantShrubs = () => cullInstances(group, shrubG, pm('#ffffff', 0.95, { flatShading: true }), list.filter((t) => !inBuilding(t.x, t.z, 0.5 * t.s - 0.05) && !courtClear(t.x, t.z, 0.5 * t.s) && !bu70Clear(t.x, t.z, 0.5 * t.s)), { cast: true }).userData.gpuGroup = 'trees';   // (benchgpu.js; HEADING-LOAD-2: culled per instance in each pass, kit.js)
     const cactM = pm('#5a8a4a', 0.75);
     const CB = new Batch(group);
     for (let i = 0; i < 26; i++) {
       const x = (rr() - 0.5) * 160, z = (rr() - 0.5) * 160;
       if (coastDist(x, z) < 8 || trackDist(x, z) < 3 || inPost(x, z, 3) || Math.hypot(x - VILLAGE.x, z - VILLAGE.z) < VILLAGE.r || Math.hypot(x - DIG.x, z - DIG.z) < DIG.r + 2) continue;
-      const y = H(x, z), h = 1.6 + rr() * 1.6, keep = !keshClear(x, z) && !courtClear(x, z, 0.5);   // (the draws happen either way: the rest keep their places)
+      const y = H(x, z), h = 1.6 + rr() * 1.6, keep = !keshClear(x, z) && !courtClear(x, z, 0.5) && !bu70Clear(x, z, 0.5);   // (the draws happen either way: the rest keep their places)
       if (keep) CB.add(cyl(0.2, 0.24, h, 8, 0), cactM, x, y + h / 2, z);
       if (keep) CB.add(new THREE.SphereGeometry(0.2, 8, 6), cactM, x, y + h, z);
       for (const s of [-1, 1]) if (rr() < 0.7) {
@@ -1059,7 +1061,7 @@ export function* buildDesertSteps(scene, physics) {
     for (let i = 0; i < 60; i++) {
       const x = (r4() - 0.5) * 280, z = (r4() - 0.5) * 280, h = 1.6 + r4() * 1.6, arms = [r4(), r4(), r4(), r4()];
       if (Math.hypot(x, z) < 78 || coastDist(x, z) < 8 || trackDist(x, z) < 3 || keepNear(x, z) < 0) continue;
-      const y = H(x, z); if (y > BASE + 4 || terrain.slopeAt(x, z) > 0.5 || courtClear(x, z, 0.5)) continue;
+      const y = H(x, z); if (y > BASE + 4 || terrain.slopeAt(x, z) > 0.5 || courtClear(x, z, 0.5) || bu70Clear(x, z, 0.5)) continue;
       CB.add(cyl(0.2, 0.24, h, 8, 0), cactM, x, y + h / 2, z);
       CB.add(new THREE.SphereGeometry(0.2, 8, 6), cactM, x, y + h, z);
       [-1, 1].forEach((sd, k) => { if (arms[k * 2] < 0.7) { const ay = y + h * (0.4 + arms[k * 2 + 1] * 0.25); CB.add(cyl(0.13, 0.13, 0.5, 7, 0), cactM, x + sd * 0.4, ay, z, 0, 0, Math.PI / 2); CB.add(cyl(0.13, 0.13, 0.7, 7, 0), cactM, x + sd * 0.62, ay + 0.35, z); } });
@@ -1683,6 +1685,7 @@ export function* buildDesertSteps(scene, physics) {
     if (text === 'SCHOOL OF MAGIC') R.reads.push({ id: 'school', ...W(x + s * 1.1, z + c * 1.1), r: 1.5 });   // (from its painted east face)
   };
   buildOldPlaces({ R, B, col, H, W, palm: staticPalm, signAt, group, terrain: physics.terrain });
+  if (BU70) { buildBu70Places({ R, B, col, H, W, group, terrain: physics.terrain }); R.reads.push(...R.bu70.reads); }   // (BU-70: the temple's upper hall, the old landing pad)
   plantShrubs();   // (TREES-1: every building registered now)
   placeRocks();   // (CLOUD_ORDERS 13: the rocks and the new scree, likewise)
   // (DOORS-1: Kesh's houses and the post's cabins say "Locked." where they lead nowhere; Tarra's door and the

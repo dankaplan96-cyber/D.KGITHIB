@@ -32,7 +32,7 @@ const ev = (f, a) => page.evaluate(f, a);
 const log = (...a) => console.log(...a);
 const shot = async (n) => { await ev(() => game.renderer.render()); await page.screenshot({ path: n, timeout: 180000 }); };
 const view = async (n) => { if (SHOTS) { await ev(() => game.renderer.render()); await page.screenshot({ path: `${SHOTS}/${n}.jpg`, type: 'jpeg', quality: 72, timeout: 180000 }); } };
-const URL0 = (process.env.GAME_URL || 'http://localhost:8123/') + '?nocine';
+const URL0 = (process.env.GAME_URL || 'http://localhost:8123/') + '?nocine' + (process.env.QUERY ? '&' + process.env.QUERY : '');   // (QUERY=bu70=new: the suite once with a URL switch on, as boot.mjs open)
 const boot = async (mode) => {
   await page.goto(URL0, { waitUntil: 'load', timeout: 180000 });
   await page.waitForFunction(() => window.game && document.querySelector('#loading').classList.contains('hidden'), null, { timeout: 480000 });   // (a shared machine under load needs the margin)
@@ -277,7 +277,9 @@ check('a cold disc again: both close, a toast this time instead of the speech (I
 const w2b = await throwAt(['seal', 2]); F = await fl();
 // a death with one disc open: Retry continues from the last save, that disc still open
 await ev(() => { const h = game.hero; h.clovers = 0; h.invuln = 0; h.hp = 1; h.damage(5, null); for (let i = 0; i < 200 && game.state !== 'gameover'; i++) game.step(1 / 30); });
-await page.click('#gameover [data-act="retry"]', { timeout: 60000 });
+// (Retry reloads the page: wait for the new page's load before reboot() looks for its loading card — BU-70 saw the wait
+//  run on the half-made document, whose #loading was not there yet: a page error in the test's own wait)
+{ const reloaded = page.waitForEvent('load', { timeout: 300000 }); await page.click('#gameover [data-act="retry"]', { timeout: 60000 }); await reloaded; }
 await reboot();
 const F2 = await fl();
 check('death → Retry: the open disc and the cold count come back from the save (ISO death)', w2b.r === 'hit' && F.s[2] && F2.s[2] && !F2.s[0] && F2.on[2] && F2.cold === F.cold, { w2b, F, F2 });
