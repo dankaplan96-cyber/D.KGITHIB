@@ -39,7 +39,7 @@ const RK = await ev(() => { const G = game, D = G.rooms.desert, ox = D.group.pos
 console.log('STONES', JSON.stringify(RK));
 if (!ON) { check('switch off: nothing of BU-70 built or offered', !A.bu && !A.doors && !A.reads.length && A.npc.every((n) => n[1] === null), A); await done(); await browser.close(); process.exit(); }
 check('no blocking stone on the pad or before the hall\'s front', !RK.onPlace.length, RK);
-check('both places built, the hall\'s door offered, the four reads, Dunya and Tobi on the pad', A.bu && A.doors === 1 && A.reads.length === 4 && A.npc.every((n) => n[1] === true && n[5] > 3.0), A);
+check('both places built, the hall\'s door offered, the four reads, Dunya and Tobi on the pad', A.bu && A.doors === 1 && A.reads.length === 4 && A.npc.every((n) => n[1] === true && n[4] > 3.0), A);
 
 // ---------------------------------------------------------------- B: pier → the hall, in, the people, the reads
 const W1 = await ev(() => { const G = game, D = G.rooms.desert, o = D.group.position, d = D.bu70.door, t0 = G.time;

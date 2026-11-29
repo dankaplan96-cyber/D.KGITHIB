@@ -61,15 +61,18 @@ const boardsTex = () => ctex('bu70-boards', 512, 512, (x, W, Hh) => {
     x.strokeStyle = 'rgba(250,240,220,0.6)'; x.lineWidth = 3; x.strokeRect(4, y + 4, 248, 56);
     x.fillStyle = 'rgba(250,240,220,0.92)'; x.font = `bold ${size}px sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, 128, y + 33);
   };
-  x.fillStyle = '#000'; x.fillRect(0, 0, W, Hh);
+  x.clearRect(0, 0, W, Hh);
   row(0, '#8a4a3a', 'TEMPLE OF BÙ · TOURS', 22);
   row(1, '#2a5a6a', 'CORE STORE', 30);
   row(2, '#7a5a3a', 'TICKETS', 30);
   row(3, '#4a6a7a', 'NO LANDING', 28);
   // the pad's paint: a ring and a five-pointed star, sun-bleached, on the right half
   const cx = 384, cy = 128, R = 120;
+  x.clearRect(256, 0, 256, 256);
+  x.save(); x.beginPath(); x.arc(cx, cy, 124, 0, 7); x.clip();
   x.fillStyle = '#d8d0c0'; x.fillRect(256, 0, 256, 256);
   for (let k = 0; k < 400; k++) { x.fillStyle = `rgba(120,100,80,${0.05 + (k % 7) * 0.01})`; x.fillRect(256 + (k * 97) % 256, (k * 61) % 256, 3, 3); }
+  x.restore();
   x.strokeStyle = 'rgba(200,70,50,0.55)'; x.lineWidth = 12; x.beginPath(); x.arc(cx, cy, R - 10, 0, 7); x.stroke();
   x.fillStyle = 'rgba(230,180,60,0.5)'; x.beginPath();
   for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 34 : 86; x.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); }
@@ -84,7 +87,7 @@ const boardsTex = () => ctex('bu70-boards', 512, 512, (x, W, Hh) => {
   x.fillStyle = 'rgba(90,60,50,0.5)'; x.fillRect(120, 420, 272, 22);
   for (let k = 0; k < 900; k++) { x.fillStyle = `rgba(255,250,235,${0.08 + (k % 5) * 0.03})`; x.fillRect((k * 131) % 512, 256 + (k * 71) % 256, 4, 2); }
 }, false);
-const boardsMat = () => cached('bu70-boardsM', () => new THREE.MeshStandardMaterial({ map: boardsTex(), roughness: 0.9 }));
+const boardsMat = () => cached('bu70-boardsM', () => new THREE.MeshStandardMaterial({ map: boardsTex(), roughness: 0.9, alphaTest: 0.5 }));   // (the pad's paint is a disc: its square's corners clear)
 // a quad over a part of the texture: [u0, v0, u1, v1] in the canvas's pixels (y down)
 function quad(w, h, [u0, v0, u1, v1], m4) {
   const g = new THREE.PlaneGeometry(w, h), uv = g.attributes.uv;
@@ -112,7 +115,7 @@ export function buildBu70Places(C) {
     stone: tm('stone', { color: '#d6c9b2' }), pale: tm('plaster', { color: '#f2eee4' }), red: pm('#c4584a', 0.8), dark: pm('#2a1c14', 0.95),
     wood: tm('wood', { color: '#9a6a40' }), darkWood: tm('wood', { color: '#6a4528' }), plank: tm('planks', { color: '#d8b080' }),
     iron: pm('#4a4440', 0.55, { metalness: 0.5 }), concrete: tm('concrete', { color: '#d8d0c0' }), teal: pm('#3f7e8a', 0.55),
-    canvas: pm('#e8d8b0', 0.9, { side: THREE.DoubleSide }), rope: pm('#c8b08a', 0.9), jar: tm('plasterWall', { color: '#eab496', rough: 0.95 }),
+    roof: tm('plaster', { color: '#d8a878' }), rope: pm('#c8b08a', 0.9), jar: tm('plasterWall', { color: '#eab496', rough: 0.95 }),
   };
   const camVol = (c, name) => occCollider(roomOcc(R, terrain), c, { name });
   const out = (R.bu70 = {});
@@ -135,10 +138,10 @@ export function buildBu70Places(C) {
     for (let k = 0; k < 5; k++) { const a = Math.PI / 2 + (k - 2) * 0.5; B.add(bbox(0.14, 0.42, 0.08, 0.02, 1), M.red, x + Math.cos(a) * 1.15, y + 4.9 + Math.sin(a) * 1.15, f - 0.1, 0, 0, a - Math.PI / 2); }
     // the doorway: jambs, a dark passage behind (the hall is down a few steps inside)
     for (const s of [-1, 1]) B.add(bbox(0.35, 3.0, 0.5, 0.04, 1.8), M.stone, x + s * 1.18, y + 1.5, f - 0.05);
-    B.add(bbox(2.1, 2.9, 0.1, 0.01, 1), M.dark, x, y + 1.45, f + 0.12);
+    B.add(bbox(2.0, 2.9, 0.06, 0.01, 1), M.dark, x, y + 1.45, f - 0.04);   // (the dark way in, just proud of the front)
     // twelve years: the Project's steel brace under the lintel and its lamp; a bench and a jar by the door (Odo's)
     B.add(bbox(2.5, 0.18, 0.22, 0.02, 1), M.iron, x, y + 3.05, f - 0.18);
-    B.add(bbox(0.28, 0.2, 0.28, 0.03, 1), pm('#fff2c8', 0.4, { emissive: '#ffd890', emissiveIntensity: 0.9 }), x, y + 3.3, f - 0.4);
+    B.add(bbox(0.28, 0.2, 0.28, 0.03, 1), M.pale, x, y + 3.3, f - 0.4);
     B.add(bbox(1.6, 0.12, 0.42, 0.03, 1), M.wood, x - 2.4, y + 0.45, f - 1.0);
     for (const s of [-1, 1]) B.add(bbox(0.12, 0.42, 0.36, 0.02, 1), M.darkWood, x - 2.4 + s * 0.65, y + 0.21, f - 1.0);
     B.add(lathe([[0.01, 0], [0.18, 0.02], [0.24, 0.25], [0.18, 0.5], [0.1, 0.56], [0.12, 0.62]], 12, 0), M.jar, x + 2.3, y, f - 1.0);
@@ -146,7 +149,7 @@ export function buildBu70Places(C) {
     const bx = x - 3.9, bz = f - 1.6;
     B.add(cyl(0.06, 0.06, 2.0, 6, 0), M.darkWood, bx - 0.8, y + 1.0, bz); B.add(cyl(0.06, 0.06, 2.0, 6, 0), M.darkWood, bx + 0.8, y + 1.0, bz);
     paintMesh(group, [quad(1.9, 0.48, rowUV(0), M4(bx, y + 1.75, bz - 0.05, Math.PI)), quad(1.9, 0.48, rowUV(0), M4(bx, y + 1.75, bz + 0.05, 0)),
-      quad(1.2, 0.3, rowUV(1), M4(x + 1.95, y + 2.3, f - 0.31, Math.PI))], 'bu70 temple boards');
+      quad(0.9, 0.24, rowUV(1), M4(x + 1.8, y + 2.0, f - 0.32, Math.PI))], 'bu70 temple boards');
     // solids: the body, the pillars, the bench, the jar; the front is a camera volume (the next shot rises over it)
     const body = col({ type: 'box', x, z: f + 1.0, hw: BUT.w / 2, hd: 1.0, top: y + 7.2, noStand: true });
     camVol(body, 'bu70 temple front');
@@ -156,7 +159,7 @@ export function buildBu70Places(C) {
     for (const s of [-1, 1]) col({ type: 'cyl', x: bx + s * 0.8, z: bz, r: 0.08, top: y + 2.0, noStand: true, seeThrough: true });
     out.door = W(BUT_DOOR.x, BUT_DOOR.z);
     out.doorY = y;
-    out.reads = [{ id: 'bu_tours', ...W(bx, bz - 1.1), r: 1.1 }, { id: 'bu_plate', ...W(x + 1.9, f - 1.0), r: 0.8 }];
+    out.reads = [{ id: 'bu_tours', ...W(bx, bz - 1.1), r: 1.1 }, { id: 'bu_plate', ...W(x + 1.8, f - 1.0), r: 0.8 }];
   }
 
   // ---------------------------------------------------------------- the old landing pad
@@ -165,7 +168,7 @@ export function buildBu70Places(C) {
     B.add(cyl(r, r + 0.15, 0.5, 40, 2.6), M.concrete, x, y - 0.25, z);                     // the pad, a hand's breadth over the sand
     B.add(new THREE.TorusGeometry(r + 0.02, 0.06, 5, 48), M.iron, x, y - 0.02, z, Math.PI / 2, 0, 0);
     // eight landing lights round the edge, dark; their glass cracked
-    for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2 + 0.2, lx = x + Math.cos(a) * (r - 0.3), lz = z + Math.sin(a) * (r - 0.3); B.add(cyl(0.12, 0.14, 0.12, 8, 0), M.iron, lx, y + 0.06, lz); B.add(cyl(0.08, 0.08, 0.05, 8, 0), pm('#b8c8c0', 0.3), lx, y + 0.14, lz); }
+    for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2 + 0.2, lx = x + Math.cos(a) * (r - 0.3), lz = z + Math.sin(a) * (r - 0.3); B.add(cyl(0.12, 0.14, 0.12, 8, 0), M.iron, lx, y + 0.06, lz); B.add(cyl(0.08, 0.08, 0.05, 8, 0), M.pale, lx, y + 0.14, lz); }
     // the beacon: a mast at the pad's north-east edge, its lamp dark (story/bu70.js lights it)
     const mx = x + 3.2, mz = z - 3.0, mTop = y + 3.6;
     B.add(cyl(0.09, 0.13, 3.6, 8, 0), M.iron, mx, y + 1.8, mz);
@@ -181,14 +184,14 @@ export function buildBu70Places(C) {
     col({ type: 'cyl', x: px, z: pz, r: 0.1, top: y + 2.7, noStand: true, seeThrough: true });
     const lx0 = px, lz0 = pz, lx1 = mx, lz1 = mz, L = Math.hypot(lx1 - lx0, lz1 - lz0), la = Math.atan2(lx1 - lx0, lz1 - lz0);
     B.add(cyl(0.012, 0.012, L, 4, 0), M.rope, (lx0 + lx1) / 2, y + 2.55, (lz0 + lz1) / 2, Math.PI / 2, la, 0);
-    for (let k = 1; k < 6; k++) { const u = k / 6; B.add(bbox(0.55, 0.6, 0.02, 0.01, 1), k % 2 ? M.canvas : pm('#a8c8d8', 0.9, { side: THREE.DoubleSide }), lx0 + (lx1 - lx0) * u, y + 2.22, lz0 + (lz1 - lz0) * u, 0, la - Math.PI / 2, 0); }
+    for (let k = 1; k < 6; k++) { const u = k / 6; B.add(bbox(0.55, 0.6, 0.02, 0.01, 1), k % 2 ? M.pale : M.teal, lx0 + (lx1 - lx0) * u, y + 2.22, lz0 + (lz1 - lz0) * u, 0, la - Math.PI / 2, 0); }
     // the lean-to on the pad's west edge, against the old billboard: posts, a canvas roof, a mat, a pot, two jars
     const bwx = x - 4.2, bwz = z + 1.0;   // (the billboard, facing east onto the pad)
     for (const s of [-1, 1]) B.add(cyl(0.08, 0.09, 3.4, 6, 0), M.darkWood, bwx - 0.3, y + 1.7, bwz + s * 1.6);
     B.add(bbox(0.12, 1.7, 3.4, 0.02, 1), M.plank, bwx - 0.3, y + 2.15, bwz);
     for (const s of [-1, 1]) B.add(cyl(0.06, 0.06, 1.9, 6, 0), M.darkWood, bwx + 1.6, y + 0.95, bwz + s * 1.4);
-    B.add(bbox(2.0, 0.04, 3.2, 0.01, 1), M.canvas, bwx + 0.7, y + 2.05, bwz, 0, 0, -0.2);
-    B.add(bbox(1.2, 0.03, 1.9, 0.01, 1), pm('#b85a3a', 0.95), bwx + 0.6, y + 0.02, bwz + 0.2);
+    B.add(bbox(2.0, 0.04, 3.2, 0.01, 1), M.roof, bwx + 0.7, y + 2.05, bwz, 0, 0, -0.2);
+    B.add(bbox(1.2, 0.03, 1.9, 0.01, 1), M.red, bwx + 0.6, y + 0.02, bwz + 0.2);
     B.add(cyl(0.22, 0.18, 0.3, 10, 0), M.iron, bwx + 0.4, y + 0.15, bwz - 1.1);
     for (const [jx, jz] of [[bwx + 0.2, bwz + 1.3], [bwx + 0.55, bwz + 1.45]]) B.add(lathe([[0.01, 0], [0.16, 0.02], [0.2, 0.22], [0.15, 0.42], [0.08, 0.46], [0.1, 0.5]], 10, 0), M.jar, jx, y, jz);
     col({ type: 'box', x: bwx - 0.3, z: bwz, hw: 0.12, hd: 1.75, top: y + 3.0, noStand: true });
@@ -197,14 +200,14 @@ export function buildBu70Places(C) {
     const dates = new THREE.SphereGeometry(0.045, 5, 4);
     const mats = [[x + 0.6, z - 0.3, 0.3], [x + 1.8, z + 1.5, -0.4], [x - 0.6, z + 2.1, 0.1]];
     for (const [mx2, mz2, a] of mats) {
-      B.add(bbox(1.1, 0.03, 1.6, 0.01, 1), pm('#c8a868', 0.95), mx2, y + 0.016, mz2, 0, a, 0);
-      for (let k = 0; k < 26; k++) { const u = ((k * 37) % 13) / 13 - 0.5, v = ((k * 53) % 17) / 17 - 0.5, c = Math.cos(a), s = Math.sin(a); B.add(dates, pm('#6a3a22', 0.6), mx2 + u * 0.9 * c + v * 1.4 * s, y + 0.06, mz2 - u * 0.9 * s + v * 1.4 * c); }
+      B.add(bbox(1.1, 0.03, 1.6, 0.01, 1), M.plank, mx2, y + 0.016, mz2, 0, a, 0);
+      for (let k = 0; k < 26; k++) { const u = ((k * 37) % 13) / 13 - 0.5, v = ((k * 53) % 17) / 17 - 0.5, c = Math.cos(a), s = Math.sin(a); B.add(dates, M.dark, mx2 + u * 0.9 * c + v * 1.4 * s, y + 0.06, mz2 - u * 0.9 * s + v * 1.4 * c); }
     }
     // the old crowd rails along the south edge, a sun hat and a blanket over them
     for (let k = 0; k < 4; k++) { const a = Math.PI * 0.25 + k * 0.32, rx = x + Math.cos(a) * (r + 0.9), rz = z + Math.sin(a) * (r + 0.9); B.add(bbox(1.3, 0.06, 0.06, 0.01, 1), M.iron, rx, y + 0.95, rz, 0, -a + Math.PI / 2, 0); B.add(cyl(0.035, 0.035, 1.0, 5, 0), M.iron, rx, y + 0.45, rz); col({ type: 'box', x: rx, z: rz, hw: 0.65, hd: 0.08, rot: -(a + Math.PI / 2), top: y + 1.0, noStand: true, seeThrough: true }); }
     // the paint and the billboard and the NO LANDING board (one mesh)
     paintMesh(group, [
-      quad(r * 1.7, r * 1.7, [256, 0, 512, 256], M4(x, y + 0.012, z, 0, -Math.PI / 2)),
+      quad(r * 2.05, r * 2.05, [256, 0, 512, 256], M4(x, y + 0.012, z, 0, -Math.PI / 2)),
       quad(3.2, 1.6, [0, 256, 512, 512], M4(bwx - 0.23, y + 2.3, bwz, Math.PI / 2)),
       quad(1.1, 0.28, rowUV(3), M4(mx - 0.12, y + 1.6, mz, -Math.PI / 2)),
     ], 'bu70 pad paint');
@@ -310,19 +313,15 @@ export function buildBuHall(scene, physics) {
     }), 0.95);
     k.add(plane(2.6, 1.6), map, 0.9, 2.3, BZ + 0.05);
   }
-  // urns and a slate pillar, as in the halls below
+  // urns, as in the halls below
   const urnM = MAT.flat('#d8d0c4', 0.6);
   for (const [x, z] of [[6.9, BZ + 0.8], [7.2, BZ + 1.7], [-3.4, 4.6]]) { k.add(lathe2(), urnM, x, 0, z); B.ccol(x, z, 0.36, 1.5, { noStand: true }); }
   B.giver('bu70_urns', 7.0, BZ + 1.25, ['money', 'life'], 2, { r: 1.0 });
-  {
-    const pill = lathe2(true);
-    for (const [x, z] of [[-1.5, 2.9]]) { k.add(pill, rough, x, 0, z); B.ccol(x, z, 0.72, 6.0); }
-  }
   // ---- the stair at the far end. It ended in rock; the Project's planks and rubble on it. Once chapter 4 is behind us it
   // is cleared from below and leads down into the lower temple (story/bu70.js setDown)
   const SX = 5.6, SZ = 3.2;
-  k.add(rbox(1.9, 0.12, 2.6, 0.03), dark, SX, 0.02, SZ);
-  for (let i = 0; i < 5; i++) k.add(rbox(1.5, 0.08, 0.36, 0.02), MAT.stone('slate', 1), SX, 0.05 - i * 0.02, SZ - 0.9 + i * 0.42);
+  k.add(rbox(1.9, 0.04, 2.6, 0.01), dark, SX, 0.01, SZ);
+  for (let i = 0; i < 5; i++) k.add(rbox(1.5, 0.05, 0.3, 0.02), MAT.stone('sand', 1), SX, 0.07 - i * 0.008, SZ - 0.9 + i * 0.42);   // (pale treads going down into the dark)
   for (const s of [-1, 1]) k.add(rbox(0.25, 0.5, 2.7, 0.04), rough, SX + s * 1.05, 0.25, SZ);
   k.add(rbox(2.3, 0.3, 0.25, 0.04), rough, SX, 0.15, SZ + 1.35);
   for (const s of [-1, 1]) B.col(SX + s * 1.05, SZ, 0.13, 1.35, 0.5, { noStand: true });
@@ -351,9 +350,8 @@ export function buildBuHall(scene, physics) {
   const lampS = glowSprite('#ffd890', 0.9, 0.5); lampS.position.set(B.cx + 2.0 - 1.05, 1.4, B.cz + 0.2 - 0.3); B.group.add(lampS);
   return { buhall: B.finish() };
 }
-function lathe2(pillar = false) {
-  return pillar ? cached('bu70-pill', () => new THREE.LatheGeometry([[0.001, 0], [0.75, 0], [0.62, 0.4], [0.55, 2.2], [0.62, 4.6], [0.8, 5.2], [0.8, 6.0], [0.001, 6.0]].map(([a, b]) => new THREE.Vector2(a, b)), 9))
-    : cached('bu70-urn', () => new THREE.LatheGeometry([[0.001, 0], [0.18, 0.02], [0.32, 0.35], [0.36, 0.7], [0.28, 1.05], [0.12, 1.25], [0.1, 1.42], [0.16, 1.5], [0.001, 1.5]].map(([a, b]) => new THREE.Vector2(a, b)), 14));
+function lathe2() {
+  return cached('bu70-urn', () => new THREE.LatheGeometry([[0.001, 0], [0.18, 0.02], [0.32, 0.35], [0.36, 0.7], [0.28, 1.05], [0.12, 1.25], [0.1, 1.42], [0.16, 1.5], [0.001, 1.5]].map(([a, b]) => new THREE.Vector2(a, b)), 14));
 }
 // a room board from the shared texture's rows (its own material: rooms are separate scenes)
 function paintRoomBoard(row) {
