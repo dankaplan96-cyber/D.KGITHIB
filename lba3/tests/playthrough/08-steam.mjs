@@ -39,7 +39,8 @@ export const steps = [
   ['Dallan', () => ({ ...P.talk('dallan', { run: true }), ok: game.flags.c5_dallanOK, fail: game.flags.c5_dallanOK ? null : 'dallan' })],
   ['the relief valve', () => { const v = game.rooms.desert.bore.valve; const r = P.use(v.x, v.z, { run: true }); P.settle(); return { ...r, relief: game.flags.c5_relief, fail: game.flags.c5_relief ? null : 'relief' }; }],
   ['out before the vent', () => { const G = game, Post = G.rooms.desert.post; P.go(Post.x0 - 8, (Post.z0 + Post.z1) / 2, { tol: 1.5, run: true, maxT: 60 }); let t = 0; while (!G.flags.c5_vent && t < 30) { G.step(0.1); t += 0.1; if (G.state !== 'play') P.settle(); } P.settle(); return { vent: G.flags.c5_vent, hp: G.hero.hp, fail: G.flags.c5_vent ? null : 'vent' }; }],
-  ['Tarra', () => ({ ...P.talk('tarra', { run: true }), radio: game.flags.c5_radio })],
+  // (LEFTOVERS-29: a talk that never reached her passed unseen: her clover is given in it, every time after the vent)
+  ['Tarra', () => ({ ...P.talk('tarra', { run: true }), radio: game.flags.c5_radio, fail: game.flags.c5_clover ? null : 'tarra' })],
   ['Hesk: the glider', () => ({ ...P.talk('hesk', { run: true }), glider: game.flags.c5_glider, fail: game.flags.c5_glider ? null : 'hesk' })],
   ['to the hangar', () => { const d = game.rooms.desert.ruins.door; P.through(d.x, d.z, { run: true }); return P.exitTo('cond-b'); }],
   // (from the west side Hesk, standing by it, gets the E prompt: walk round to where it says Board, as a player does)

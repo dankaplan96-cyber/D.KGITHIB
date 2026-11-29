@@ -189,6 +189,21 @@
     const h = hero();
     // a transition already under way (a Continue, a door just used): let it finish first
     for (let i = 0; i < 300 && G.trans; i++) G.step(DT);
+    // LEFTOVERS-29 (P171, ORDER-83: "stuck at (10898.3, −999.9): replan" in segment 08): a point outside the room he stands
+    // in is not walked to from inside it. Rooms are built far from everything (Kesh's houses at IHOME_AT, x 10400…, z −800…),
+    // so the plan from a house he had stepped into by a door's trigger on the way (a walk that ended in a transition, a
+    // back-off or a dodge in a fight) went for a point 7 km off: he pushed into the room's wall, stuck and replanned until
+    // the walk gave up, and the next step's P.enter took him out. Out by the room's own way first, as a player does.
+    if (G.room && !G.room.outdoor && !P._outRoute && G.state === 'play') {
+      const c = G.regions?.centreOf?.(G.room.id) || G.room.center;
+      const e = c && Math.hypot(tx - c.x, tz - c.z) > 150 && (G.room.exits.find((q) => !q.room) || G.room.exits[0]);
+      if (e) {
+        P._outRoute = true;
+        try { P.note(`go: (${tx.toFixed(1)}, ${tz.toFixed(1)}) is not in ${G.room.id}: out by its door first`); P.through(e.x, e.z, { run }); }
+        finally { P._outRoute = false; }
+        if (G.room && !G.room.outdoor) { P.release(); return { r: 'transition', t: 0 }; }
+      }
+    }
     // OPENING-TUT-2 (P31): chapter 1's yard is Zoé's errand first; a walk out of it does the errand, as a player who
     // follows the steps does (P.yardFirst = false: a suite that tests the yard's edge itself)
     if (P.yardFirst !== false && !P._yard && !G.room && G.story?.cur?.steps?.on && h.hasBall) {
