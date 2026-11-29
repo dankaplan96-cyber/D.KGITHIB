@@ -143,7 +143,7 @@ class RoofThread {
   take() {
     const h = this.game.hero, S = this.S;
     this.busy = true;
-    h.walkTo([S.sefa], { a: S.sefa.a, speed: 1.6, then: () => this.startHold(), fail: () => this.startHold() });
+    h.walkTo([S.sefa], { a: S.sefa.a, speed: 1.6, then: () => this.startHold(), fail: () => this.startHold(), cancel: () => { this.busy = false; } });
     if (h.steer) h.steer.indoor = true;   // (a story's own steps: life.js lets them be)
   }
   startHold() {

@@ -251,7 +251,7 @@ export class NetThread {
     const letGo = () => {
       h.actT = Math.min(h.actT, 0.01); h.actCb = null;
       let gone = false; const go = () => { if (!gone) { gone = true; stepIn(); } };
-      h.walkTo([back], { a: p.a, speed: 1.4, then: go, fail: go }); if (h.steer) h.steer.indoor = true;
+      h.walkTo([back], { a: p.a, speed: 1.4, then: go, fail: go, cancel: go }); if (h.steer) h.steer.indoor = true;
       this.after(2.5, go);
     };
     const walkUp = () => {
@@ -260,7 +260,7 @@ export class NetThread {
       this.walkNpc(n, near, () => ch.chain(say, letGo));
     };
     this.hold = p;
-    handTo(h, p, () => { contact?.(); ch.chain(lines1, walkUp); }, 60);
+    handTo(h, p, () => { contact?.(); ch.chain(lines1, walkUp); }, 60, () => { this.busy = false; this.hold = null; });
   }
   // a friend walked by the story (straight lines between the points; no planner: short ways in rooms and yards)
   walkNpc(n, pts, done, speed = 1.3) {
@@ -389,7 +389,7 @@ export class NetThread {
       g.audio.play('clunk', J); g.audio.play('deny', J); J.kick(1);
       if (!f.nw_kick) { f.nw_kick = true; this.ch.chain([['hero', 'nw_kick']], () => { this.busy = false; }); }
       else { g.hud.toast('nw_toast_kick'); this.busy = false; }
-    });
+    }, null, () => { this.busy = false; });
   }
   // the roll call while the code goes (network.js sendCode): Irsa and Arthur too
   rollCall() {

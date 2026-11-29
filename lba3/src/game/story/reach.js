@@ -21,9 +21,16 @@ export function standFor(clip, x, z, a) {
 export const touch = (x, z, a, clip, extra = {}) => ({ x, z, a, clip, front: standFor(clip, x, z, a), ...extra });
 // he steps to the spot (story/life.js leaves a marked walk alone), turns to face the thing, and the clip plays; fn runs
 // as the hand meets it. dur: the clip's length when the work takes longer (the hand is there from its contact time on)
-export function handTo(h, p, fn, dur = null) {
+// cancel (FIX-195 / P197): runs, at most once and never after fn, when the player takes over the steps (a held move, a hit)
+// or another action replaces the clip before the hand meets the thing: a guard the caller set ("busy") goes with it.
+// Without it the guard stayed set and the thing's prompt never came back until a reload (the Hamalayi lift's winch).
+export function handTo(h, p, fn, dur = null, cancel = null) {
   const H = HAND[p.clip] || HAND.reach, d = dur ?? H.dur;
-  const go = () => { h.angle = p.a; h.act(p.clip, d, fn, Math.max(0, d - H.t)); };
-  h.walkTo([p.front || standFor(p.clip, p.x, p.z, p.a)], { a: p.a, speed: 1.6, then: go, fail: go });
+  let over = false;
+  const run = () => { if (over) return; over = true; fn(); };
+  const drop = () => { if (over) return; over = true; cancel?.(); };
+  run.cancel = drop;
+  const go = () => { h.angle = p.a; h.act(p.clip, d, run, Math.max(0, d - H.t)); };
+  h.walkTo([p.front || standFor(p.clip, p.x, p.z, p.a)], { a: p.a, speed: 1.6, then: go, fail: go, cancel: drop });
   if (h.steer) h.steer.indoor = true;
 }

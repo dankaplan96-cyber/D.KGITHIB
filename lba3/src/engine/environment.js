@@ -455,10 +455,18 @@ export class Environment {
       const pos = this.rain.geometry.attributes.position.array;
       const d = this.rainData;
       const cx = camera.position.x, cy = camera.position.y, cz = camera.position.z;
+      // (FIX-195 / P198: each streak keeps its own place in the world and falls — they were drawn at the camera plus an
+      //  offset, so the whole rain rose and fell with every jump; a streak that leaves the 70 × 40 × 70 m box round the
+      //  camera wraps to its far side, re-seated at once after a scene change)
+      if (!this._rainWorld) { this._rainWorld = true; for (let i = 0; i < this.rainN; i++) { d[i * 4] += cx; d[i * 4 + 1] += cy - 10; d[i * 4 + 2] += cz; } }
+      const wrapC = (v, L) => v - L * Math.floor(v / L + 0.5);
       for (let i = 0; i < n; i++) {
         d[i * 4 + 1] -= d[i * 4 + 3] * dt;
-        if (d[i * 4 + 1] < -12) { d[i * 4 + 1] += 40; d[i * 4] = (Math.random() - 0.5) * 70; d[i * 4 + 2] = (Math.random() - 0.5) * 70; }
-        const x = cx + d[i * 4], y = cy + d[i * 4 + 1] - 10, z = cz + d[i * 4 + 2];
+        let x = d[i * 4], y = d[i * 4 + 1], z = d[i * 4 + 2];
+        if (y < cy - 22) { y = cy - 22 + (y - cy + 22) - 40 * Math.floor((y - cy + 22) / 40); x = cx + (Math.random() - 0.5) * 70; z = cz + (Math.random() - 0.5) * 70; }
+        else if (y > cy + 18) y = cy - 22 + (y - cy + 22) - 40 * Math.floor((y - cy + 22) / 40);
+        x = cx + wrapC(x - cx, 70); z = cz + wrapC(z - cz, 70);
+        d[i * 4] = x; d[i * 4 + 1] = y; d[i * 4 + 2] = z;
         pos[i * 6] = x; pos[i * 6 + 1] = y; pos[i * 6 + 2] = z;
         pos[i * 6 + 3] = x - 0.18; pos[i * 6 + 4] = y + 0.9; pos[i * 6 + 5] = z;
       }

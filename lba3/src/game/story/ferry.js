@@ -244,7 +244,7 @@ export class LastFerry extends ChapterBase {
             look(['lf_wheel_turn']);
           } };
         };
-        h.walkTo([W.stand], { a: W.a, speed: 1.3, then: () => { h.angle = W.a; go(); }, fail: () => { h.angle = W.a; go(); } });
+        h.walkTo([W.stand], { a: W.a, speed: 1.3, then: () => { h.angle = W.a; go(); }, fail: () => { h.angle = W.a; go(); }, cancel: () => { this.busy = false; } });
         if (h.steer) h.steer.indoor = true;
         return true;
       }
@@ -259,7 +259,7 @@ export class LastFerry extends ChapterBase {
           if (this.at === it.which) return look(['lf_bell_here']);
           this.callFerry(it.which);
           return look(['lf_bell_coming']);
-        });
+        }, null, () => { this.busy = false; });
         return true;
       }
       case 'dx_lf_tel': {
@@ -270,7 +270,7 @@ export class LastFerry extends ChapterBase {
         handTo(h, T, () => {
           S.setTelegraph(1); g.audio.play('lever', T);
           this.later(0.5, () => { this.busy = false; this.sailWith(); });
-        });
+        }, null, () => { this.busy = false; });
         return true;
       }
     }

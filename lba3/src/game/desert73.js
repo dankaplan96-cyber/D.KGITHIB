@@ -15,7 +15,7 @@ import * as THREE from 'three';
 import { ctex } from './kit.js';
 import './text/desert73.js';   // (its names, signs and people's lines)
 
-export const D73 = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('desert73') === 'new'; } catch { return false; } })();
+export const D73 = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('desert73') !== 'old'; } catch { return true; } })();   // (approved 29.11: the default; ?desert73=old)
 
 // ------------------------------------------------------------------ Port Ludo (desert.js's local frame)
 // The original's village centre (its doors S35, S36, S38, S39 round it) is (−52.4, −12.9) in our frame, 15 m north of

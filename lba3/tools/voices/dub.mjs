@@ -10,6 +10,8 @@
 //                                    account as 'LBA3 <Name>' and its voice id into the cast file
 //   node tools/voices/dub.mjs say    --batch <json> [--key <file>]    lines outside the game's text (samplers, auditions)
 //   node tools/voices/dub.mjs usage  [--key <file>]                   the account's characters used this month
+//   node tools/voices/dub.mjs pack   [--check]                        rebuild the voice packs (tools/voices/pack.mjs;
+//                                    `dub` does it itself after rendering)
 //
 // The API key: the environment variable ELEVENLABS_API_KEY, or a file named with --key. It is only ever sent as the
 // xi-api-key header; it is never printed, logged or written. Without it, `list` works and the rest stop with a message.
@@ -231,7 +233,7 @@ export function readManifest() {
   const f = join(OUT, 'manifest.json');
   return existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : { version: 1, model: MODEL, format: FORMAT, lufs: LUFS_TARGET, lines: {} };
 }
-function writeManifest(M) {
+export function writeManifest(M) {
   mkdirSync(OUT, { recursive: true });
   const lines = Object.fromEntries(Object.entries(M.lines).sort(([a], [b]) => a.localeCompare(b)));
   writeFileSync(join(OUT, 'manifest.json'), JSON.stringify({ ...M, lines }, null, 0).replace(/\},"/g, '},\n"') + '\n');
@@ -259,7 +261,8 @@ async function dub(args, chs) {
   const todo = todoOf(L, C, M).filter((e) => !only || only.has(e.key) || only.has(e.name) || only.has(e.speaker));
   const est = todo.reduce((s, e) => s + ttsText(e.words).length, 0);
   console.log(`to render: ${todo.length} lines, about ${est} characters (budget ${budget})`);
-  if (args.dry || !todo.length) return;
+  if (args.dry) return;
+  if (!todo.length) { await (await import('./pack.mjs')).repack(); return; }
   const key = apiKey(args);
   const u0 = await used(key);
   console.log(`account: ${u0.used} of ${u0.limit} characters used this month`);
@@ -290,6 +293,8 @@ async function dub(args, chs) {
     if (n % 10 === 0) { writeManifest(M); console.log(`${n}/${todo.length} lines, ${sent} characters sent`); }
   }
   writeManifest(M);
+  // (VOICE-PACKS: the packs the artifact and itch ship, rebuilt for what changed; tools/voices/pack.mjs)
+  await (await import('./pack.mjs')).repack();
   const u1 = await used(key);
   console.log(`done: ${n} lines rendered, ${sent} characters sent; the account's counter moved ${u1.used - u0.used} (now ${u1.used} of ${u1.limit})`);
 }
@@ -360,6 +365,7 @@ async function main() {
     return;
   }
   if (cmd === 'dub') return dub(args, chs);
+  if (cmd === 'pack') { await (await import('./pack.mjs')).repack({ check: !!args.check }); return; }
   if (cmd === 'design') { for (const name of String(args.name).split(',')) await design({ ...args, name }); return; }
   if (cmd === 'save') return save(args);
   if (cmd === 'say') return say(args);

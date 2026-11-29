@@ -440,7 +440,7 @@ const WOMEN = new Set(['councilB', 'lhar2', 'tarra', 'nell', 'yorna', 'marda', '
   'dg_cook', 'lh_sana', 'lh_mira', 'zc_courier', 'zc_petit', 'up_wait', 'marl',
   'ot_ulla', 'ot_boss', 'ot_clerk', 'ot_guest', 'kn_nets', 'kn_mother', 'mb_bzzra', 'or_pick1', 'ce_dancer1', 'ce_lanterns', 'ug_carrier', 'pf_vill1', 'ow_oumi', 'ow_sketch',
   'pema', 'kesa',
-  'cs_corla', 'ih_liwa', 'zh_lissa', 'zh_wenna', 'zr_oma', 'hs_cook', 'ih_dela', 'ih_nima', 'ih_hanna', 'missbloop', 'tabata', 'zp_vrell']);
+  'cs_corla', 'ih_liwa', 'zh_lissa', 'zh_wenna', 'zr_oma', 'hs_cook', 'ih_dela', 'ih_nima', 'ih_hanna', 'missbloop', 'tabata', 'zp_vrell', 'bu_vera', 'bu_dunya']);
 const MEN = new Set(['baldino', 'vesk', 'gilbert', 'worker', 'archivist', 'farmer1', 'lhar1', 'dallan', 'sage', 'resident', 'doran', 'guard', 'councilC',
   'farmer3', 'hesk', 'dtrader', 'bram', 'garrick', 'brix', 'tobb', 'aven', 'bashir', 'bersimon', 'magus', 'lhar3', 'oku', 'xil', 'chair',
   'clerk', 'keeper', 'joe', 'keraooc', 'ztri1', 'ztri2',
@@ -448,7 +448,7 @@ const MEN = new Set(['baldino', 'vesk', 'gilbert', 'worker', 'archivist', 'farme
   'dg_surv', 'dg_rod', 'dg_haul', 'dg_porter', 'dg_mech', 'dg_dig', 'dg_clerk', 'sc_master', 'lh_bero', 'lh_old', 'lh_tam', 'lh_grum',
   'zc_guard', 'zc_clerk', 'up_clerk', 'up_courier', 'up_esmer', 'up_guard', 'zt_guard', 'zt_guard2', 'tibbo',
   'ot_tanek', 'ot_sweep', 'ot_porter', 'ot_keep', 'kn_quill', 'kn_fisher', 'or_pell', 'or_pick2', 'ce_steward', 'ce_dancer2', 'ld_op', 'ld_crane', 'ld_load1', 'ow_mason',
-  'ev_tobin', 'ih_dobb', 'ih_brem', 'ih_gorrin', 'ih_tesk', 'zr_fennick', 'zr_rezz', 'dw_guard', 'ih_jorr', 'ih_brann', 'hs_foreman', 'hs_worker2', 'hs_worker3', 'hs_worker4', 'zed', 'felix', 'amos', 'oldtim', 'ferdi', 'carlo', 'johnny', 'zp_maun', 'zp_tosk']);
+  'ev_tobin', 'ih_dobb', 'ih_brem', 'ih_gorrin', 'ih_tesk', 'zr_fennick', 'zr_rezz', 'dw_guard', 'ih_jorr', 'ih_brann', 'hs_foreman', 'hs_worker2', 'hs_worker3', 'hs_worker4', 'zed', 'felix', 'amos', 'oldtim', 'ferdi', 'carlo', 'johnny', 'zp_maun', 'zp_tosk', 'bu_odo']);
 const PEOPLE = new Set(['quetch', 'grobo', 'bunny', 'esmer', 'elf', 'tri']);   // (Spheros, Mosquibees and moles keep their own kind of voice)
 function sexed(v, sex) {
   if (v.kid || v.id === 'hero' || v.id === 'zoe' || !PEOPLE.has(v.race)) return v;
@@ -663,21 +663,37 @@ function prefetch() {
 // box's lines, a film's subtitles), or ahead: the files of the speakers near Twinsen in the chapter being played
 // (dubAhead, one at a time, bytes only); decoded when wanted (tens of milliseconds, off the main thread), at most
 // DUBS_KEPT kept decoded.
+// VOICE-PACKS (release 179): the artifact holds at most 512 files, so the lines ship packed (tools/voices/pack.mjs):
+// a few packs per chapter, the film subtitles in a small pack of their own; the manifest's `packs` says where each
+// line's bytes are (pack, offset, length); a chapter's packs are in play order, its first pack small (about 2 MB, the
+// rest 3-4 MB). A pack is fetched once: ahead (dubPrefetch, from driveMouth: on the title and load screens the film
+// pack and the first pack of a new game's chapter and of the saved one; in play, the chapter's film and first packs at
+// once, its other packs one by one when the page is idle), or when one of its lines is wanted; a line is sliced out
+// of it and decoded. A pack that fails (or whose length is not the index's) falls back to the lines' own files (dev
+// servers and the tests serve them; the published builds ship only the packs, tools/game-files.mjs), and is asked
+// for again after RETRY_FAILED. window.LBA_VOICE_PACKS = false (or dubPacks(false)) uses the line files only.
 let REAL = true;
 export const realVoice = () => REAL;
 let DUB_URL = (typeof window !== 'undefined' && window.LBA_VOICE_EL_URL) || 'assets/voice-el/';
 let DUB = null, DUB_P = null, DUB_DONE = false;
 const DUB_IDX = new Map();   // 'speaker|words' -> the manifest's entry (with its name)
 const DUBS = new Map();      // name -> { state: 'loading' | 'ready' | 'failed', buf, used, p, failedAt }
-const DUB_BYTES = new Map(); // name -> Promise<ArrayBuffer | null> (kept once fetched)
+const DUB_BYTES = new Map(); // name -> Promise<ArrayBuffer | null> (a line's own file, kept once fetched)
+const PACKS = new Map();     // pack id -> { p: Promise<ArrayBuffer>, failedAt } (kept once fetched; lines are sliced from it)
+let PACKS_ON = !(typeof window !== 'undefined' && window.LBA_VOICE_PACKS === false);
+let DUB_CH = null;           // the chapter whose packs were last fetched ahead
+const DUB_START = new Set(); // chapters whose film and first packs were fetched ahead from the title screen
+let PF_T = 0, TITLE_CH = undefined;
 const DUBS_KEPT = 24;
 const DUB_WAIT = 2.5;        // (a line whose file is still coming waits this long; then it is voiced as Expressive)
 const DUB_LEVEL = 0.16;      // the files' gain into the voice bus (each file brought to the manifest's LUFS first; 0.16: a scene about as loud as the Expressive voice through the bus, DUB-170 §5)
 // (case ignored, 28.11: "project" → "Project" sounds the same, so a case-only text change keeps its file)
 export const dubKey = (id, words) => id + '|' + String(words).replace(/\s+/g, ' ').trim().toLowerCase();
 // (tests and tools: where the dubbed files are; null: none, every line Expressive)
-export function dubFiles(url) { DUB_URL = url; DUB = null; DUB_P = null; DUB_DONE = false; DUB_IDX.clear(); DUBS.clear(); DUB_BYTES.clear(); DUB_AHEAD.clear(); }
-export function forgetDubs() { DUBS.clear(); DUB_BYTES.clear(); DUB_AHEAD.clear(); }
+export function dubFiles(url) { DUB_URL = url; DUB = null; DUB_P = null; DUB_DONE = false; DUB_IDX.clear(); forgetDubs(); }
+export function forgetDubs() { DUBS.clear(); DUB_BYTES.clear(); DUB_AHEAD.clear(); PACKS.clear(); DUB_CH = null; DUB_START.clear(); }
+// (tests and dev: false, every line from its own file; true, from the packs where the manifest has them)
+export function dubPacks(on) { PACKS_ON = !!on; forgetDubs(); return PACKS_ON; }
 function dubManifest() {
   if (DUB || DUB_P || !DUB_URL || typeof fetch !== 'function') return DUB_P;
   DUB_P = fetch(DUB_URL + 'manifest.json').then((r) => (r.ok ? r.json() : null)).catch(() => null).then((m) => {
@@ -694,13 +710,79 @@ export function dubOf(v, text) {
 }
 // (the manifest asked for and answered: nothing more to wait for)
 const dubSettled = () => !REAL || !DUB_URL || DUB_DONE || typeof fetch !== 'function';
-function dubBytes(e) {
+// a line's own file (kept once fetched)
+function fileBytes(e) {
   let p = DUB_BYTES.get(e.name);
   if (!p) {
     p = fetch(DUB_URL + e.file).then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).catch((err) => { DUB_BYTES.delete(e.name); throw err; });
     DUB_BYTES.set(e.name, p);
   }
   return p;
+}
+// VOICE-PACKS: where a line's bytes are in its pack, or null (packs off, none in the manifest, the line not in one)
+function packOf(e) {
+  const P = PACKS_ON && DUB?.packs, at = P?.at?.[e.name], f = at && P.files?.[at.p];
+  return f ? { id: at.p, file: f.file, bytes: f.bytes, o: at.o, n: at.n } : null;
+}
+const packDown = (id) => { const k = PACKS.get(id); return !!(k && k.failedAt && !(Date.now() - k.failedAt > RETRY_FAILED)); };
+function packBytes(pk) {
+  let k = PACKS.get(pk.id);
+  if (k && k.failedAt && Date.now() - k.failedAt > RETRY_FAILED) { PACKS.delete(pk.id); k = null; }
+  if (k) return k.p;
+  k = { p: null, failedAt: 0 };
+  k.p = fetch(DUB_URL + pk.file).then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+    .then((ab) => { if (ab.byteLength !== pk.bytes) throw new Error(`pack ${pk.id}: ${ab.byteLength} bytes, the index says ${pk.bytes}`); return ab; })
+    .catch((err) => { console.warn('voice pack failed', pk.id, err); k.failedAt = Date.now(); throw err; });
+  k.p.catch(() => {});
+  PACKS.set(pk.id, k);
+  return k.p;
+}
+// a line's bytes, a copy of its own (decodeAudioData takes the buffer it is given): sliced from its pack, else its file
+function dubBytes(e) {
+  const pk = packOf(e);
+  const own = () => fileBytes(e).then((ab) => ab.slice(0));
+  if (!pk || packDown(pk.id)) return own();
+  return packBytes(pk).then((ab) => ab.slice(pk.o, pk.o + pk.n), own);
+}
+// a chapter's packs in the order they are wanted: its film pack, then its own in play order
+function chapterPacks(chapter) {
+  return Object.entries(DUB?.packs?.files || {}).filter(([, f]) => f.g === chapter || f.g === chapter + '-film')
+    .sort(([a, x], [b, y]) => (y.g.endsWith('-film') - x.g.endsWith('-film')) || a.localeCompare(b, 'en', { numeric: true }))
+    .map(([id, f]) => ({ id, file: f.file, bytes: f.bytes, film: f.g.endsWith('-film') }));
+}
+const packsOn = () => REAL && PACKS_ON && !!DUB?.packs;
+// (the chapter's start: its film pack and its first pack, fetched now, side by side)
+function dubStart(chapter) {
+  if (!packsOn() || !chapter || DUB_START.has(chapter)) return;
+  DUB_START.add(chapter);
+  const P = chapterPacks(chapter);
+  for (const pk of [P.find((x) => x.film), P.find((x) => !x.film)]) if (pk) packBytes(pk).catch(() => null);
+}
+const idle = () => new Promise((r) => (typeof requestIdleCallback === 'function' ? requestIdleCallback(() => r(), { timeout: 3000 }) : setTimeout(r, 500)));
+// the chapter being played: its start now, then its other packs one after another, each when the page is idle
+export function dubChapter(chapter) {
+  if (!packsOn() || !chapter || chapter === DUB_CH) return;
+  DUB_CH = chapter;
+  dubStart(chapter);
+  for (const pk of chapterPacks(chapter)) DUB_CHAIN = DUB_CHAIN.then(() => (PACKS.has(pk.id) || DUB_CH !== chapter ? null : idle().then(() => packBytes(pk)).catch(() => null)));
+}
+// (the saved game's chapter, read once from the save's text: the title screen's Continue)
+function savedChapter() {
+  if (TITLE_CH !== undefined) return TITLE_CH;
+  TITLE_CH = null;
+  try { const s = typeof localStorage !== 'undefined' && localStorage.getItem('lba3_save_v1'); const m = s && /"chapterKey"\s*:\s*"([a-z0-9_]+)"/.exec(s); TITLE_CH = m ? m[1] : null; } catch { /* no storage */ }
+  return TITLE_CH;
+}
+// VOICE-PACKS: called every frame (driveMouth); once a second: on the title and load screens, the start of a new game's
+// chapter and of the saved one; in play, the chapter being played (no audio context needed: bytes only)
+export function dubPrefetch(game) {
+  const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+  if (now < PF_T || !REAL || !DUB_URL || !PACKS_ON || typeof fetch !== 'function') return;
+  PF_T = now + 1000;
+  if (!DUB) { if (!DUB_P) dubManifest(); return; }
+  if (!DUB.packs) return;
+  if (game.state === 'title' || game.state === 'loading') { const c = savedChapter(); if (c) dubStart(c); dubStart(game.story?.keyOf?.(0) || 'well'); return; }
+  dubChapter(game.story?.cur?.key);
 }
 function loadDub(e, sr = 48000) {
   let d = DUBS.get(e.name);
@@ -710,7 +792,7 @@ function loadDub(e, sr = 48000) {
   d.p = dubBytes(e).then((ab) => {
     let D = DECODERS.get(sr);
     if (!D) DECODERS.set(sr, (D = new OfflineAudioContext(1, 1, sr)));
-    return new Promise((res, rej) => D.decodeAudioData(ab.slice(0), res, rej));
+    return new Promise((res, rej) => D.decodeAudioData(ab, res, rej));
   }).then((buf) => {
     d.buf = buf; d.state = 'ready';
     const ready = [...DUBS.entries()].filter(([, x]) => x.state === 'ready').sort((x, y) => x[1].used - y[1].used);
@@ -728,8 +810,11 @@ export function dubAhead(chapter, keys) {
   const ids = new Set(keys.map((k) => voiceFor(k)?.id).filter(Boolean));
   for (const [, e] of DUB_IDX) {
     if (!ids.has(e.speaker) || (chapter && e.ch && e.ch !== chapter) || DUB_AHEAD.has(e.name) || DUB_BYTES.has(e.name)) continue;
+    // (VOICE-PACKS: a packed line comes with its chapter's packs, dubPrefetch: in play, not from the title screen)
+    const pk = packOf(e);
+    if (pk && !packDown(pk.id)) continue;
     DUB_AHEAD.add(e.name);
-    DUB_CHAIN = DUB_CHAIN.then(() => (DUB_BYTES.has(e.name) ? null : dubBytes(e).catch(() => null)));
+    DUB_CHAIN = DUB_CHAIN.then(() => (DUB_BYTES.has(e.name) ? null : fileBytes(e).catch(() => null)));
   }
 }
 // syllables in the words (the cinematic's count of what was voiced; the mouth comes from the file's envelope)
@@ -1183,6 +1268,7 @@ const isOffline = (ctx) => typeof OfflineAudioContext !== 'undefined' && ctx ins
 // (game.say), else the one the voice's name key names ('n_zoe' -> the NPC with id 'zoe', 'n_hero' -> Twinsen): a cinematic's
 // subtitles speak by key only. A radio voice has no mouth in the room.
 export function driveMouth(game) {
+  dubPrefetch(game);   // (VOICE-PACKS: the voice packs of the chapter about to be played, fetched ahead)
   const B = game.audio?.babble, v = B?.v;
   if (B) B.mt = game.time;
   // VOICE-PHRASE: once a second, the phrase banks of the family and of the people near Twinsen load ahead of their lines

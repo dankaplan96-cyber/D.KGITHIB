@@ -54,7 +54,7 @@ const CUT = process.env.OPENING === 'classic' ? 'classic' : /^(old|notebook)$/.t
 
 const boot = async (mode, clear = true) => {
   // (OPENING=classic: the old film, ?opening=classic; the notebook cut is the default)
-  await page.goto((process.env.GAME_URL || 'http://localhost:8123/') + (CUT === 'classic' ? '?opening=classic' : CUT === 'notebook' ? '?opening=old' : ''), { waitUntil: 'load', timeout: 180000 });
+  await page.goto((process.env.GAME_URL || 'http://localhost:8123/') + (CUT === 'classic' ? '?opening=classic' : CUT === 'notebook' ? '?opening=old' : ''), { waitUntil: 'load', timeout: +(process.env.GOTO_MS || 180000) });   // (GOTO_MS: a loaded machine's page load)
   await page.waitForFunction(() => window.game && document.querySelector('#loading').classList.contains('hidden'), null, { timeout: +(process.env.BOOT_MS || 240000) });
   if (clear) await ev(() => localStorage.clear());
   await ev(() => { game.testFreeze = true; });

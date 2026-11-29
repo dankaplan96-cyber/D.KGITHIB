@@ -14,7 +14,7 @@
 import * as THREE from 'three';
 import { M, MAT, rbox, cyl, torus, slab, canvasTex } from './props.js';
 
-export const C72 = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('citadel72') === 'new'; } catch { return false; } })();
+export const C72 = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('citadel72') !== 'old'; } catch { return true; } })();   // (approved 29.11: the default; ?citadel72=old)
 
 // LBA2's Citadel interiors: pale grey-cream blocks with rounded edges and dark joints (the curator's R-INT note:
 // "pale rounded blocks" where ours read dark grey). Big blocks, a soft light from the top edge, a darker foot.

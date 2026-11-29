@@ -182,7 +182,7 @@ export class PassThread {
         const trip = f.c6_trip1 ? 2 : 1;
         if (this.boarded !== trip) { this.board(trip); return true; }
         this.busy = true;
-        handTo(h, L.crank.touch(), () => this.start(trip));
+        handTo(h, L.crank.touch(), () => this.start(trip), null, () => { this.busy = false; });
         return true;
       }
       case 'ps_brake':
@@ -191,7 +191,7 @@ export class PassThread {
           L.brake.set(true); g.audio.play('lever', L.brake); g.audio.play('clunk', L.brake);
           f.ps_safe = true; g.save(false);
           ch.chain([['hero', 'ps_brake_on']], () => this.rest());
-        });
+        }, null, () => { this.busy = false; });
         return true;
     }
     return false;
@@ -348,7 +348,7 @@ export class PassThread {
         handTo(h, T.lever.touch(), () => {
           T.setting(4); g.audio.play('lever', T); for (let i = 0; i < 3; i++) this.after(0.12 * (i + 1), () => g.audio.play('tick', T));
           this.startFollow();
-        });
+        }, null, () => { this.busy = false; });
         return true;
       case 'ob_read':
         ch.chain([['hero', 'ob_read_1'], ['keeper', 'ob_keeper_down'], ['hero', 'ob_read_2'], ['keeper', 'ob_keeper_r']], () => {
@@ -386,6 +386,10 @@ export class PassThread {
   update(dt) {
     const g = this.game;
     if (this.later.length && g.state === 'play') { for (const l of this.later) l.t -= dt; const due = this.later.filter((l) => l.t <= 0); this.later = this.later.filter((l) => l.t > 0); for (const l of due) l.fn(); }
+    // (FIX-195 / P197: a guard nothing is working under — no trip, no steps, no clip, no talk, no fade — for 3 s is let go,
+    //  as ferry.js and oneplace.js do: the winch's prompt hid behind a stale `busy` until a reload)
+    const h = g.hero;
+    if (this.busy && !this.run && !this.follow && !h.steer && !(h.actT > 0) && g.state === 'play' && !g.trans) { this._busyT = (this._busyT || 0) + dt; if (this._busyT > 3) { this.busy = false; this._busyT = 0; } } else this._busyT = 0;
     const L = this.L;
     if (L && !L.onKick) this.push();
     if (L) { const want = this.pulse(); if (L.active !== want) L.active = want; }

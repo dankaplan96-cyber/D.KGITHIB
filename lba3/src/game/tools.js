@@ -424,7 +424,7 @@ export class Tools {
   startZip(route, tg) {
     const h = this.h;
     this.zip = { pts: [h.pos.clone(), ...route.map((p) => new THREE.Vector3(p.x, p.y, p.z))], i: 0, d: 0, tg };
-    h.onGround = false; h.vy = 0; h.vel.set(0, 0); h.gravity = null; h.steer = null;
+    h.onGround = false; h.vy = 0; h.vel.set(0, 0); h.gravity = null; { const S = h.steer; h.steer = null; S?.cancel?.(); }   // (FIX-195: a walk's guard undone)
     this.stats.zips++;
     this.sound('reel');
   }

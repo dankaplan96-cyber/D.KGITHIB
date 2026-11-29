@@ -25,7 +25,7 @@ import { PROPS, PROM_H } from './citadel-layout.js';
 import './text/lifts69.js';
 
 const Q = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('lifts69') || ''; } catch { return ''; } })();
-export const LIFTS69 = Q === 'new';
+export const LIFTS69 = Q !== 'old';   // (approved 29.11: the default; ?lifts69=old)
 
 // the harbour lift's landing takes the place of LBA2's bollard run across the promenade's south end (only with the
 // switch: island.js lays PROPS when Citadel is built, after this module is loaded)

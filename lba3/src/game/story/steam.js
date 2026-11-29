@@ -14,6 +14,7 @@ import '../text/ch5.js';
 import '../text/stuck190.js';
 import { storyJourney } from '../travelfilm.js';
 import { TestThread } from './digtest.js';
+import { alongPoint } from './edgereach.js';
 
 const GOOD = { 1: true, 2: false, 3: true, 4: true };
 // (WC-1) the glider's spot for its departure film, from the buried hall's centre (desert.js R.ruins), and the spot it is
@@ -119,9 +120,19 @@ export class Steam extends ChapterBase {
       consider(dist(A.diagram.x, A.diagram.z), 1.6, { kind: 'c5diagram', label: 'p_read' });
       for (const v of A.valves) consider(dist(v.x, v.z), 1.0, { kind: 'c5valve', valve: v, label: 'p_valve' });
     } else if (r === 'condB') {
-      const Bh = this.Bh;
-      if (!f.c5_gliderSeen) consider(dist(Bh.glider.x, Bh.glider.z), 2.4, { kind: 'c5glider', label: 'p_look' });
-      if (f.c5_glider && f.c5_hatch) consider(dist(Bh.glider.x, Bh.glider.z), 2.4, { kind: 'c5board', label: 'p_board' });
+      const Bh = this.Bh, G = Bh.glider, hp = g.hero.pos;
+      // (P196, a pilot tester: the cover came off only from a tiny spot behind the tail. FIX-195: the old spot, plus the
+      //  points of the wing's line and the fuselage's line nearest him (edgereach.js): the wing's box is 1.6 m deep each
+      //  side and the nose and tail boxes 0.75–1.35 m wide (condenser.js), so 2.9 m and 2.3 m reach them from all round, with 0.3 m to spare where his body stops him)
+      const near = (kind, label) => {
+        consider(dist(G.x, G.z), 2.4, { kind, label });
+        if (G.cx == null) return;
+        const w = alongPoint(hp.x, hp.z, G.cx, G.cz, G.hw, G.ry), b = alongPoint(hp.x, hp.z, G.cx, G.cz, G.hl, G.ry - Math.PI / 2);
+        consider(dist(w.x, w.z), 2.9, { kind, label });
+        consider(dist(b.x, b.z), 2.3, { kind, label });
+      };
+      if (!f.c5_gliderSeen) near('c5glider', 'p_look');
+      if (f.c5_glider && f.c5_hatch) near('c5board', 'p_board');
     }
     void g;
   }

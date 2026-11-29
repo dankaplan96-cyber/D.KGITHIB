@@ -339,7 +339,8 @@ export function regionPlaces(g, region) {
     if (R.post) add({ x: (R.post.x0 + R.post.x1) / 2, z: (R.post.z0 + R.post.z1) / 2 }, 'mp_post');
     add(R.dig, 'mp_dig'); add(R.ruins, 'mp_condenser', 2);
     add(R.school, 'mp_school', 2);   // (WORLD-80 step 3: the School of Magic at the original's place)
-    add(R.portLudo, 'mp_portludo'); add(R.hacienda?.sage, 'mp_hacienda', 2);   // (DESERT-73, ?desert73=new: LBA2's old town beside Kesh, the Hacienda)
+    add(R.portLudo, 'mp_portludo'); add(R.hacienda?.sage, 'mp_hacienda', 2);
+    add(R.bu70?.door, 'mp_bu70hall', 2); add(R.bu70?.pad, 'mp_bu70pad', 2);   // (BU-70, ?bu70=new: the temple's upper hall, the old landing pad)   // (DESERT-73, ?desert73=new: LBA2's old town beside Kesh, the Hacienda)
   } else if (region === 'hamalayi') {
     const R = g.rooms.hamalayi;
     add(R.landing, 'mp_foothills'); add(R.lhar, 'mp_lhar'); add(R.monastery?.gate, 'mp_monastery'); add(R.observatory, 'mp_observatory');

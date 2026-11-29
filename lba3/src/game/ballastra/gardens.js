@@ -43,7 +43,7 @@
 //       wenna_rig, tib_sluice, rigWatch1…rigWatch4} {x, z, a}
 //     spots {gaugeUpper, gaugeLower, tunnelHatch, tap, bypassValve, gate1, rigSlot0…4, rigRange0…2} {x, z, r} ·
 //       safe [{x, z}] (several)
-//     ballTargets {gate2Latch, gate3Latch, rigSwitch0…2} {x, y, z, r}
+//     ballTargets {gate2Latch, gate3Latch, rigSwitch0…2} {x, y, z, r} · latchTell.setOn(b) (FIX-195: the two latches glint)
 //     channels.show({ upper, gardens, kiln, overflow } 0..1 flow (any subset), instant), .flows
 //     gauges.set(upper, lower 0..1, instant), .upper, .lower
 //     gate.set(id 1|2|3, 0 closed | 1 half | 2 open, instant), .get(id)
@@ -435,6 +435,11 @@ export function* buildGardensSteps(scene, physics) {
   B.add(cached('blw3l2post', () => compose([[bbox(0.22, 3.0, 0.22, 0.02), 0, 1.5, 0], [bbox(0.4, 0.2, 0.4, 0.02), 0, 0, 0]])), BM.post(), GATE2.x + 0.9, LEAT.y0 + 0.5, LEAT.z0 - 0.15);
   const latch2 = latch(GATE2.x + 0.9, LEAT.y0 + 3.1, LEAT.z0 - 0.15, 0);
   const latch3 = latch(GATE3.x, 5.6, GATE3.z, Math.PI / 2);
+  // FIX-195 (P195: a pilot tester never found these two): a warm glint on each, pulsing while the water is not shared
+  // (latchTell.setOn), seen from the plaza and the tunnel's hatch. Two sprites, one material: no cost to speak of
+  const glintM = new THREE.SpriteMaterial({ map: ctex('fx195latchGlint', 64, 64, (x, S) => { const gr = x.createRadialGradient(S / 2, S / 2, 1, S / 2, S / 2, S / 2); gr.addColorStop(0, 'rgba(255,240,190,1)'); gr.addColorStop(0.25, 'rgba(255,200,110,0.7)'); gr.addColorStop(1, 'rgba(255,160,60,0)'); x.fillStyle = gr; x.fillRect(0, 0, S, S); }, false), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false });
+  const glints = [latch2, latch3].map((lg) => { const sp = new THREE.Sprite(glintM); sp.position.set(0.1, 0.05, 0); sp.scale.setScalar(0.9); sp.renderOrder = 2; lg.add(sp); return sp; });
+  let glintOn = true;
   B.add(tube([[GATE3.x, 5.5, GATE3.z + 0.1], [PLAZA.x0 - 1.4, 6.6, (G3C.z0 + G3C.z1) / 2 - 1.0], [PLAZA.x0 - 0.6, 8.0, (G3C.z0 + G3C.z1) / 2 - 0.3]], 0.03, 4, 1), BM.iron());   // (its rod to the gate's frame)
   yield;
 
@@ -834,13 +839,14 @@ export function* buildGardensSteps(scene, physics) {
     },
     spots: {
       gaugeUpper: { ...W(GAUGE[0].x, GAUGE[0].z + 1.1), r: 0.9 }, gaugeLower: { ...W(GAUGE[1].x, GAUGE[1].z + 1.1), r: 0.9 }, tunnelHatch: { ...W(HATCH.x, HATCH.z + 1.0), r: 0.9 },
-      tap: { ...GROOMS.tunnel.tap }, bypassValve: { ...GROOMS.tunnel.bypass }, gate1: { ...GROOMS.tunnel.gate1 },
+      tap: { ...GROOMS.tunnel.tap }, bypassValve: { ...GROOMS.tunnel.bypass }, gate1: { ...GROOMS.tunnel.gate1 }, board: { ...GROOMS.tunnel.board },
       ...Object.fromEntries([0, 1, 2, 3, 4].map((i) => ['rigSlot' + i, { ...W(FRAME.x + (i - 2) * 1.15, FRAME.z - 0.95), r: 0.5 }])),
       ...Object.fromEntries([0, 1, 2].map((i) => ['rigRange' + i, { ...W(RB[i].x + 1.2, RB[i].z - RB[i].s / 2 - 1.55), r: 0.6 }])),
     },
     safe: R.safe,
     ballTargets: {
-      gate2Latch: { ...W(GATE2.x + 0.9, LEAT.z0 - 0.15), y: LEAT.y0 + 3.1, r: 0.35 }, gate3Latch: { ...W(GATE3.x, GATE3.z), y: 5.6, r: 0.35 },
+      // (FIX-195: r 0.35 → 0.55: the whole red arm and knob, not the knob alone; ballastra.js adds 0.35 m: a hit within 0.9 m)
+      gate2Latch: { ...W(GATE2.x + 0.9, LEAT.z0 - 0.15), y: LEAT.y0 + 3.1, r: 0.55 }, gate3Latch: { ...W(GATE3.x, GATE3.z), y: 5.6, r: 0.55 },
       ...Object.fromEntries([0, 1, 2].map((i) => ['rigSwitch' + i, { ...W(RB[i].x + 0.15, RB[i].z + RB[i].s / 2 + 0.75), y: MID + 3.3, r: 0.3 }])),
     },
     channels: {
@@ -869,6 +875,7 @@ export function* buildGardensSteps(scene, physics) {
       get spilling() { return S.spill.map((v) => v > 0); },
       LAMPS: ['off', 'green', 'amber', 'red'],
     },
+    latchTell: { setOn(b) { glintOn = !!b; for (const sp of glints) sp.visible = glintOn; }, get on() { return glintOn; } },   // (FIX-195)
     onChange(fn) { listeners.push(fn); return () => { const i = listeners.indexOf(fn); if (i >= 0) listeners.splice(i, 1); }; },
     // (for tests and pictures: the build's numbers)
     plan: { UP, MID, LOW, BAS, BZ0, BZ1, DYKES, NP, SP, STAIRS, PLAZA, HOUSE, G1C, G3C, LEAT, AQ, EAST, KILN, WHEEL, PIT, CHIM, RIG, RB, RIG_FLOOR, RIG_FULL, FRAME, TANK, GATE_W, GATE2, GATE3, RAFT_DX, RAFT_Z, RAFT, WALK, GANG, HATCH, GAUGE: GAUGE.map((g) => ({ x: g.x, z: g.z })) },
@@ -882,6 +889,7 @@ export function* buildGardensSteps(scene, physics) {
   updaters.push((dt, t) => {
     sea.update(dt, t); BOB.t.value = t;
     fallT.offset.y = (t * 1.4) % 1;
+    if (glintOn) { const k = 0.75 + 0.35 * Math.max(0, Math.sin(t * 2.6)); glints[0].scale.setScalar(k); glints[1].scale.setScalar(k); }
     // the basins rise or fall (about 4 s), the rafts and walkways ride them
     if (S.wtT < 1) { S.wtT = Math.min(1, S.wtT + dt / WALK_S); S.wt = S.wtFrom + (S.wtTo - S.wtFrom) * ease(S.wtT); applyWater(); if (S.wtT >= 1) sfx('clunk', -21, 4, 70); }
     // the channels' flows, the gauges, the gates, the rig's levels, dials and sluice ease to their settings
