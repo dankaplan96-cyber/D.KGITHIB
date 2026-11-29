@@ -14,8 +14,9 @@ UHD 620/630; those are listed under "For the Acer" at the end.
 | P201 | realistic skies (the user, 29.11) | approved 29.11 ("the lighting is lovely"), default; sheet-2 |
 | 2 | the well and Zeelich | approved 29.11, default; sheet-2 |
 | night lamps | every lamp lights its surroundings at night (the user, 29.11) | built, default; sheet-3 |
-| 3 | everything else | built, default since sheet-3 (`?light=nos3`: stages 0–2 only)
-| sheet-3 notes | every lamp, not too dark, twilight, weather; v179's cold open | built, default; sheet-4 |
+| 3 | everything else | built, default since sheet-3 (`?light=nos3`: stages 0–2 only) |
+| sheet-3 notes | every lamp, not too dark, twilight, weather; v179's cold open | approved 29.11 ("lovely"); sheet-4 |
+| every area | the desert's night, each area's own air | built, default; sheet-5 |
 
 ## §1 The renderer as it is (read from the running game, not from preset labels)
 
@@ -292,6 +293,32 @@ weather; in short, make it really beautiful". And, from the published v179: "too
 - Draws +2 where lamps show (pools, halos), +2 to +5 in rooms with lamps (their pools and halos); lights unchanged;
   programs at load 94 → 96.
 
+## Every area its own air (the user, 29.11; sheet-5)
+
+"In the desert, darkness is possible too" and "every area in the game should have its own unique weather, atmosphere and
+lighting". `SIG` in lightspec.js: per area (an id, or a pattern for rooms by what they are for), laid over its world's
+hours and the weather's own states:
+- `fogTo`/`fogMix`/`fogK`: its haze's colour and reach (laid before the sky, so the horizon meets it);
+- `sunTo`/`sunMix`, `hemiTo`/`hemiMix`: its colour of light, near as well as far;
+- `tint`: its grade on the frame, a few per cent (one uniform in the output pass: `Renderer.setLsTint`);
+- `nightK`: its night's light (the desert's moonlit sand, the snow); `glowAdd`: its own glow (embers, candles, crystals).
+
+| area | its air |
+|---|---|
+| Citadel | temperate: sea mist off the bay; rain showers (the weather's) |
+| Desert Island | dry heat haze; a real night, cold and starry, Kesh's and Port Ludo's lamps and windows lit (129 → 66) |
+| the Hamalayi | crisp cold light, the weather's storm as a blizzard, moonlit snow |
+| Zeelich's street | its lavender, a touch of rose |
+| Otringal / Knartas / Mosquibee / Celebration | the cloud sea's warm glow / industrial smoke / humid and golden / embers, the volcano's glow |
+| Under Celebration / the Platform / the Orchard / Old Watch / the lift dock | cave mist / the gas's haze / fresh, green-gold / wind-swept, cool / steel and cable |
+| Ballastra | a light sea air only; its own hours stay an artistic decision |
+| rooms | the workshop's forge light, the tavern's warmth, an office's cool light, the temple's candles and crystals, a bright school, the asylum's cold ward, a home's warmth |
+
+The weather's states stay per planet (Zeelich's isles share clear, mist, gusts, overcast); each isle's character comes
+from its signature. A per-isle mix of states would be a change to weather.js's tables (not made).
+Numbers (High, sheet-5's 22 spots): draws equal within ±3, lights unchanged, no program added, 0 made in view at the
+spots (the regions' first entries the same in both runs: the tool enters without the warm-up).
+
 ## Numbers (sheet-1's spots; High chosen by hand, then Medium, then Low; before = no switch, after = `?light=new`; both `?weather=1`, pinned clear, noon unless the spot says golden)
 
 Programs in all: 239 → 243 once the tool had switched High → Medium → Low by hand (the 4: the light pools' material,
@@ -361,6 +388,19 @@ identity bug below, the desk lamps moved off the monitors — change no program)
 - Bug found and fixed after the captures' first round: `profileFor` wrote the staged areas' people values into the
   shared identity object, so an unstaged room entered straight after the office or the house kept their people light.
   Fixed (own object, identity frozen); verified by the cellar row above.
+
+## Tests after stage 0–1 (one suite per stage, each run once)
+
+All are `SERVE=1 node tests/programs-in-view.mjs` (High by hand; out of the house, the lane, the plateau ×2, the depot
+yard and the station yard at 8 headings each, the depot fight, two Auto rung changes). Each verdict is FAIL with the
+same two failures, both recorded in PERF-167AB.md before the lighting work: no bolt fired in the fight (the throws knock
+the drones out first), and 2 programs made at the menu commit (behind the pause screen; 0 in view after it).
+
+| stage | run | programs after load | made in view, everywhere | verdict |
+|---|---|---|---|---|
+| P201 + stage 2 | the new light (noon) | 96 | 0 | 10 passed, 2 failed (the two above) |
+| stage 3 + the lamps + sheet-4 | `?sky=night` (the lamps' pools and halos on the whole route) | 96 | 0 | 10 passed, 2 failed (the two above) |
+| sheet-5 (every area's air) | `?sky=dusk` (the blue hour, the lamps fading in) | 96 | 0 | 10 passed, 2 failed (the two above) |
 
 ## Switch off
 

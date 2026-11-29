@@ -539,6 +539,12 @@ export class Renderer {
   // WEATHER-1: the light cycle's gentle tint of the whole frame (morning a touch cool, golden hour a touch warm), so the
   // people — lit by their own fixed ramp (characters.js LbaMaterial), not by the sun's colour — warm and cool with the
   // world. Multiplies the area's own tint; (1, 1, 1): exactly the area's grade as before. One uniform, no new program.
+  // LIGHTING-SPEC: the area's own colour of light on the frame (one uniform, no program; 1, 1, 1: none)
+  setLsTint(r = 1, g = 1, b = 1) {
+    const L = (this._lsTint ??= new THREE.Vector3(1, 1, 1));
+    if (L.x === r && L.y === g && L.z === b) return;
+    L.set(r, g, b); this._tint();
+  }
   setLightTint(r = 1, g = 1, b = 1) {
     const L = (this._lightTint ??= new THREE.Vector3(1, 1, 1));
     if (L.x === r && L.y === g && L.z === b) return;
@@ -558,6 +564,7 @@ export class Renderer {
     if (A) U.gradeTint.value.copy(A);
     if (L) U.gradeTint.value.multiply(L);
     if (C) U.gradeTint.value.multiply(C);
+    if (this._lsTint) U.gradeTint.value.multiply(this._lsTint);   // (LIGHTING-SPEC: the area's own grade, lightspec.js SIG)
   }
   setOldEdges(on) { this._edgeOld = !!on; this._outDefs(); }
   // SHADE-COST: the output pass's own pixel read through the filter as before (EDGE_CENTRE_OLD), and the five lumas'
