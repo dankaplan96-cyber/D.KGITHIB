@@ -101,8 +101,9 @@ points 3, 11.8, 20, 27.5, 38.5, 44.7, 60, 82, 97, 104.5 s), run once on b72619b0
   the poly-cast check (only that mesh, by name).
 - The scratch program log (not a suite: every frame drawn from 13.9 to 30 s and 40.8 to 48.2 s, one in ten otherwise, to 50 s)
   after the warm-up fix: the batch's program is made at 14.0 s under the black, and no other program is made to 50 s. The
-  rest of the film was logged before that fix only: nothing else was made on screen to 92 s (the handoff's own after 103 s
-  is the game camera's, as after the old films).
+  rest of the film was logged before that fix only: nothing else was made on screen to 92 s (sampled: one frame in ten outside those
+  windows). One more program is made on screen at 103.0 s, in the handoff; the old films made one at the same beat (87.0 s);
+  its cause is not identified and it is not fixed.
 - Not run either: `?opening=old` and `?opening=classic` (their code paths are unchanged but for guards), and the other suites
   that start a new game, which now meet a 106.4 s default film.
 - `node tests/dialogue-check.mjs`: PASS (after `node tools/he-bundle.mjs` for the two Hebrew strings).
@@ -114,11 +115,23 @@ overlays (subtitles, caption, title, dips) are redrawn on the canvas frames from
 took 43 s a frame under SwiftShader), so their type is close to, not exactly, the game's.
 The mp4 (960×540, 30 fps, 106.4 s, H.264 + AAC, 7.0 MB) was captured in two runs because the first hit the 2-hour limit at
 95.9 s: frames 0–2875 from a run on a7df9d3e, frames 2876–3191 and the whole overlay log from a run on 6b50c7c8. Between the two,
-only the unseen warm-up draws under the black and the ferry's emblem light changed, and neither shows in the frames used. The
+only the unseen warm-up draws under the black and the ferry's emblem light changed (the first run had that light off; the two
+were not compared frame by frame). The
 before row of the sheet is the notebook cut on this branch's base, captured the same way.
 
+**Not done / not verified:**
+- Script item 5 asked for "better camera and light" in the family scene: the light is unchanged, and the camera work is the
+  classic film's but for one reframe ("That's warm."). The scene is tightened only by dropping its cut to the well.
+- The unloading pair (3a) is staged (both palms solved onto the crate's ends, the knees and back straightening as it lifts), but
+  in the frames it reads only as the harbourman at the crates, his back to the camera, the Esmer hidden behind him; their hands'
+  contact was not measured.
+- The match cut (44.6 s) changes room (to the well) on a visible frame; that `enterRoom` was not timed, so no hitch is claimed
+  or ruled out there (its programs were warm: the log made none on screen).
+- The dawn: the script and brief ask for one; the strings' rule (dialogue-check: "two suns, no time of day") is about words, but
+  the picture now shows a sunrise. Left to the user with the decisions above.
+
 **Seen in the frames, not fixed:** in the quay shot (26–29.5 s) one of the quay's own flagpoles crosses the banner's lettering
-("SUNBRIDGE"); the ship is seen coming in during the dawn but at her berth only behind the exchange (the quay shot looks past
+("SUNBRIDGE") and the camera's push crops its right end by 29 s; the ship is seen coming in during the dawn but at her berth only behind the exchange (the quay shot looks past
 her); the vein's match-cut shot is a near view of the crystal fan rather than an exact match of the bore's composition; the
 suns are small discs at this resolution. Lip-sync: none (mouths follow the dubbed lines' syllables, as before).
 
