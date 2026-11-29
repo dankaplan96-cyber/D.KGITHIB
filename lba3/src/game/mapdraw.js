@@ -335,11 +335,15 @@ export function regionPlaces(g, region) {
     add(W.life?.customs, 'mp_customs', 2);
     const TC = g.story?.cart;   // (TOWN-CART, P191: the cart's stops while it runs; story/towncart.js)
     if (TC?.runs()) for (const s of TC.stops) add(s.at, 'mp_cart', 2);
+    const VL = g.story?.lines;   // (VEHICLES-2, P191: Doran's boat's two stops while it runs; story/vehicles2.js)
+    if (VL?.boatRuns()) for (const s of VL.boat) add(s.at, 'mp_boat', 2);
   } else if (region === 'desert') {
     const R = g.rooms.desert;
     add(R.plaza, 'mp_kesh'); add(R.oasis, 'mp_oasis'); add(R.dock, 'mp_pier'); add(R.camp, 'mp_camp');
     if (R.post) add({ x: (R.post.x0 + R.post.x1) / 2, z: (R.post.z0 + R.post.z1) / 2 }, 'mp_post');
     add(R.dig, 'mp_dig'); add(R.ruins, 'mp_condenser', 2);
+    const VL = g.story?.lines;   // (VEHICLES-2, P191: Hesk's yacht line's three stops while it runs)
+    if (VL?.yachtRuns()) for (const s of VL.yacht) add(s.at, 'mp_yacht', 2);
     add(R.school, 'mp_school', 2);   // (WORLD-80 step 3: the School of Magic at the original's place)
     add(R.portLudo, 'mp_portludo'); add(R.hacienda?.sage, 'mp_hacienda', 2);
     add(R.bu70?.door, 'mp_bu70hall', 2); add(R.bu70?.pad, 'mp_bu70pad', 2);   // (BU-70, ?bu70=new: the temple's upper hall, the old landing pad)   // (DESERT-73, ?desert73=new: LBA2's old town beside Kesh, the Hacienda)

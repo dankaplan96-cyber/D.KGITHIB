@@ -1055,13 +1055,15 @@ function mooringLine(W, parent, bx = -77.7, bz = -2.5) {
       pts[i].y -= Math.sin(u * Math.PI) * sag;
     }
     const geo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 20, 0.022, 5, false);
-    if (!rope) { rope = mesh(parent, geo, ropeMat, 0, 0, 0); rope.userData.keep = true; return; }
+    if (!rope) { rope = mesh(parent, geo, ropeMat, 0, 0, 0); rope.userData.keep = true; rope.visible = !line.hidden; return; }
     // the same vertex count every time: the new shape goes into the rope's own buffers (no reallocation)
     const G = rope.geometry;
     for (const k of ['position', 'normal']) { G.attributes[k].array.set(geo.attributes[k].array); G.attributes[k].needsUpdate = true; }
     G.computeBoundingSphere();
     geo.dispose();
   });
+  // (VEHICLES-2, P191: the line goes with the boat while Doran's boat is away in a film: story/vehicles2.js)
+  line.setHidden = (on) => { line.hidden = !!on; if (rope) rope.visible = !on; };
   W.mooring = line;
 }
 

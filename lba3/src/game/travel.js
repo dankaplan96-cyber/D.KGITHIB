@@ -301,25 +301,29 @@ export function pointHere(game) {
   for (const p of Object.values(T.points)) { if (p.region !== region) continue; const d = Math.hypot(p.x - game.hero.pos.x, p.z - game.hero.pos.z); if (d < p.r && d < bd) { bd = d; best = p; } }
   return best;
 }
-export const TITLE = { ship: 'tr_title_ship', shuttle: 'isle_title', ferry: 'tr_title_ferry', glider: 'tr_title_glider', cart: 'tc_title' };   // (cart: TOWN-CART, story/towncart.js; its stops are not in points/routes)
-export const LABEL = { ship: 'p_ship', shuttle: 'p_shuttle', ferry: 'p_ferry', glider: 'p_glider', cart: 'p_towncart' };
+export const TITLE = { ship: 'tr_title_ship', shuttle: 'isle_title', ferry: 'tr_title_ferry', glider: 'tr_title_glider', cart: 'tc_title', yacht: 'yl_title', boat: 'bt_title' };   // (cart: TOWN-CART, story/towncart.js; yacht, boat: VEHICLES-2, story/vehicles2.js; their stops are not in points/routes)
+export const LABEL = { ship: 'p_ship', shuttle: 'p_shuttle', ferry: 'p_ferry', glider: 'p_glider', cart: 'p_towncart', yacht: 'p_yachtline', boat: 'p_doranboat' };
 
 // go: under the fade, to the destination's landing; the story is told (cast, objective). No arrival toast: he picked the place in the menu (CLAR-2)
 // TRAVEL-1: around the scene change, the journey's film (src/game/travelfilm.js): the craft leaving `from` (the point he
 // took it at), the cabin on the ship, the craft arriving. The swap under the black is the same with or without it.
 export function travelTo(game, p, from = null) {
   const g = game;
+  // (VEHICLES-2, P191: a stop of a line inside the area he is in — Hesk's yacht on Desert Island — moves him within it, as
+  //  Citadel's branch does: no entering the area again, which would run its arrival's story hooks, the givers' refill)
+  const within = !!p.local && p.region !== 'citadel' && g.room?.id === p.region;
   const swap = () => {
     const l = p.landing || { x: p.x, z: p.z, a: 0 };
     if (p.region === 'citadel') {
       if (g.room) g.exitRoom(l, true);
       else { g.hero.pos.set(l.x, g.physics.groundAt(l.x, l.z), l.z); g.hero.angle = l.a ?? 0; g.lastSafe = { x: l.x, z: l.z }; g.save(false); }
-    } else g.enterRoom(p.region, l, true);
+    } else if (within) { g.hero.pos.set(l.x, g.physics.groundAt(l.x, l.z), l.z); g.hero.angle = l.a ?? 0; g.lastSafe = { x: l.x, z: l.z }; g.save(false); }
+    else g.enterRoom(p.region, l, true);
     g.story.refreshCast();
     g.audio.play('door');
     g.updateObjective();
   };
-  const need = p.region === 'citadel' ? null : [p.region];   // (LAZY-REGIONS: a region not built yet is built behind the black, under its card)
+  const need = p.region === 'citadel' || within ? null : [p.region];   // (LAZY-REGIONS: a region not built yet is built behind the black, under its card)
   playJourney(g, { from: from && from !== p ? from : null, to: p, mode: from?.mode || p.mode }, (then) => g.startTransition(swap, need, then));
 }
 export const label = (p) => t(p.name);

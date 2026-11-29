@@ -70,7 +70,13 @@ const WAY = [[-57.6, 10.5], [-61, 17], [-56, 27], [-45, 34.5], [-33, 38.5], [-22
 export function makeRoute(from, to) {
   const A = LF.berth[from], B = LF.berth[to];
   const mid = from === 'west' ? WAY : [...WAY].reverse();
-  const pts = [[A.x, A.z], ...mid, [B.x, B.z]];
+  return { ...smoothRoute([[A.x, A.z], ...mid, [B.x, B.z]], A.rot, B.rot), from, to };
+}
+// (VEHICLES-2, P191: makeRoute's way of laying a route, for any points: the first and last legs held on the berths'
+//  headings rotA / rotB (an object's rotation.y with its bow on +x), the heading between smoothed; at(s) → {x, z, rot}.
+//  Doran's boat on Citadel and Hesk's yacht line lay their ways with it: story/vehicles2.js)
+export function smoothRoute(pts, rotA, rotB) {
+  const A = { rot: rotA }, B = { x: pts[pts.length - 1][0], z: pts[pts.length - 1][1], rot: rotB };
   const STEP = 0.2, S = [];
   for (let i = 0; i < pts.length - 1; i++) {
     const [ax, az] = pts[i], [bx, bz] = pts[i + 1], d = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.ceil(d / STEP));
@@ -97,7 +103,7 @@ export function makeRoute(from, to) {
     const a = S[lo], b = S[hi], k = b.s > a.s ? (s - a.s) / (b.s - a.s) : 0;
     return { x: a.x + (b.x - a.x) * k, z: a.z + (b.z - a.z) * k, rot: a.h + (b.h - a.h) * k };
   };
-  return { L, at, from, to };
+  return { L, at };
 }
 // the voyage's speed: up to speed in ACC s, down again in the last ACC s, a steady pace between (total T s)
 export function voyage(L, T, t, ACC = 4) {
