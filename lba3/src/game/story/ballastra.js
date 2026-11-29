@@ -38,6 +38,7 @@ import { HARBOR_PAD } from '../ballastra/harbor.js';
 import { SHED } from '../ballastra/shed.js';
 import { GROOMS } from '../ballastra/gardenrooms.js';
 import { regionOf } from '../travel.js';
+import { TrackRunner } from '../../engine/scripts.js';
 import '../text/ballastra.js';
 import '../text/stuck190.js';
 import '../text/fix195.js';
@@ -442,7 +443,13 @@ export class Ballastra extends ChapterBase {
       if (back && !corvin) this.story.refreshCast();
       if (!lines.length) return;
       this.chain(lines, () => {
-        if (corvin) { this.corvinHold = false; this.corvinOut = true; this.corvinOutT = 0; this.story.refreshCast({ walk: true }); }
+        // (he walks to the ladder on a track of his own — refreshCast's walk is skipped when the camera's view test says no —
+        //  and goes up it there: update)
+        if (corvin) {
+          this.corvinHold = false; this.corvinOut = true; this.corvinOutT = 0;
+          const n = this.speaker('bl_corvin'), d = GROOMS.tunnel.door;
+          if (n?.present && d) { n.forceAnim = null; n.track = new TrackRunner([{ op: 'goto', x: d.x + 0.5, z: d.z + 0.5, speed: 1 }]); } else this.story.refreshCast();
+        }
         g.updateObjective();
       });
     };
