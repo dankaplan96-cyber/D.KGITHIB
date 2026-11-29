@@ -14,7 +14,8 @@ UHD 620/630; those are listed under "For the Acer" at the end.
 | P201 | realistic skies (the user, 29.11) | approved 29.11 ("the lighting is lovely"), default; sheet-2 |
 | 2 | the well and Zeelich | approved 29.11, default; sheet-2 |
 | night lamps | every lamp lights its surroundings at night (the user, 29.11) | built, default; sheet-3 |
-| 3 | everything else | built, default since sheet-3 (`?light=nos3`: stages 0–2 only); waiting for the user's look |
+| 3 | everything else | built, default since sheet-3 (`?light=nos3`: stages 0–2 only)
+| sheet-3 notes | every lamp, not too dark, twilight, weather; v179's cold open | built, default; sheet-4 |
 
 ## §1 The renderer as it is (read from the running game, not from preset labels)
 
@@ -245,6 +246,51 @@ Before = `?light=old`, after = the new light with stage 3; both `?weather=1`, Hi
   the region without the scene change's warm-up; not yet identified.
 - Triangles: Desert Island at night 579k → 558k (after), the same by day: not from the lamps (they add 2 quads each);
   something of the region's is hidden at night (not identified).
+
+## The user's sheet-3 notes and v179's dark cold open (sheet-4)
+
+The user (29.11): "make sure ALL the lamps work and give light, so it's not too dark; there should be twilight too, and
+weather; in short, make it really beautiful". And, from the published v179: "too dark" (the crystals on black).
+
+- **The cold open** (OPENING-188 shot 1, the well's deep chamber): the film's own darkening (×0.14) multiplied with stage
+  2's well light. Now a story condition (`STORY` in lightspec.js, while a film runs in the well): a cool fill, a soft
+  cool rim from the vein's side, a floor of light; the film's darkening eased (opening.js 0.86 → 0.55); the crystals'
+  glow lights the floor round them (their pools). Mean luma against the published v179 frames: 29 → 43, 34 → 45,
+  30 → 36: the pedestals, the floor and the walls read, the chamber stays cool and strange.
+- **No near-black room or cave:** every room and the underground has a floor of light (`floor`: under it the sky fill
+  is raised to meet it); the underground's dimming eased (sun ×0.66, fill ×0.96). The approved dark office keeps its own.
+- **The night not too dark:** the moon and the sky fill raised; the people at night ×0.78 (was ×0.66). Citadel's square
+  88 → 50 (High) / 91 → 51 (Low), Zeelich 108 → 45, the title 118 → 40; the lamps' pools clearly brighter round them.
+- **Twilight:** the evening is now golden hour → sunset → the blue hour (`dusk`: a warm-to-blue sky, the second sun's
+  glow low on the horizon, the first stars, the lamps fading in) → a short night → dawn; sunset to night about 3 of the
+  weather's 20 minutes. Shadows soften at dusk and night (the shadow's strength; its direction stays: no cache rebuild).
+- **The weather over the hours** (the weather's own blends, no clock of ours): cloud cover, rain and storm mute the low
+  sun's glow and disc and keep more of the storm's grey sky; rain at dusk with the lamps on wet ground; a misty morning
+  (the morning's fog a little closer); Desert Island's haze; the Hamalayi's snow under a sunset.
+- **Every lamp works** (`tools/lightspec-lamps.mjs`, the audit): 143 areas, 819 glowing bulbs, 382 real lights. Found and
+  fixed: 146 lights with no visible bulb (a pool of their light now), 140 dim bulbs (a halo and a pool), every room's
+  lamps (a pool each, at the rung's strength: High 0.4, Medium 0.6, Low 0.85). 0 left without their light: PASS. The
+  house and the office keep their authored pools (stages 0–1).
+
+| spot | preset | draws before → after | programs in all | made at the spot (before / after) | lamps lit | mean luma |
+|---|---|---|---|---|---|---|
+| the cold open, 3 s / 7 s / 11 s (v179 → now) | high | – | – | – | – | 29 → 43 / 34 → 45 / 30 → 36 |
+| title, dusk / night | – | – | – | – | – | 115 → 78 / 118 → 40 |
+| Citadel square, night | high | 248 → 248 | 94 → 96 | 0 / 0 | 2/8 → 2/8 | 88 → 50 |
+| Citadel square, night | low | 166 → 170 | 162 → 166 | 68 / 70 (the tool's switch to Low) | 2/2 → 2/2 | 91 → 51 |
+| Zeelich, night | high | 1169 → 1172 | – | 9 / 9 (first entry, the tool) | 0/8 → 0/8 | 108 → 45 |
+| harbour, dusk | high | 287 → 289 | 182 → 186 | 2 / 2 | 1/8 → 1/8 | 91 → 63 |
+| street, dusk | high | 260 → 262 | 182 → 186 | 0 / 0 | 1/8 → 1/8 | 107 → 65 |
+| square, rain at dusk | high | 270 → 272 | 182 → 186 | 0 / 0 | 2/8 → 2/8 | 68 → 46 |
+| harbour, storm at sunset | high | 287 → 289 | 182 → 186 | 0 / 0 | 1/8 → 1/8 | 55 → 53 |
+| harbour, misty morning | high | 287 → 287 | 182 → 186 | 0 / 0 | 1/8 → 1/8 | 100 → 98 |
+| Desert Island, haze | high | 510 → 510 | 189 → 194 | 7 / 8 (first entry) | 0/8 → 0/8 | 126 → 126 |
+| the Hamalayi, snow at sunset | high | 354 → 356 | 201 → 207 | 4 / 4 (first entry) | 0/8 → 0/8 | 158 → 76 |
+| cellar (underground) | high | 121 → 126 | – | 0 / 0 | 2/8 → 2/8 | 48 → 41 |
+| the deep shaft (underground) | high | 162 → 164 | – | 0 / 1 (a re-shot after a Low switch) | 8/8 → 8/8 | 35 → 31 |
+
+- Draws +2 where lamps show (pools, halos), +2 to +5 in rooms with lamps (their pools and halos); lights unchanged;
+  programs at load 94 → 96.
 
 ## Numbers (sheet-1's spots; High chosen by hand, then Medium, then Low; before = no switch, after = `?light=new`; both `?weather=1`, pinned clear, noon unless the spot says golden)
 
