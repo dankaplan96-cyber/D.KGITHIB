@@ -114,7 +114,7 @@ await page.click('#slotconfirm [data-act="slotyes"]'); await step(0.05);
 const o3 = { shown: await shown(), coins: (await slot(3)).hero.coins, sel: await ev(() => document.querySelector('#savegame .sel')?.dataset.slot), m: await msg('#savegame .menu-msg'), s2: (await slot(2)).hero.coins };
 check('overwriting an occupied slot asks first ("Overwrite Slot 3?", Back selected); Back keeps the old save; Overwrite replaces it and returns to the list on that slot; slot 2 untouched', o1.shown.join() === 'slotconfirm' && /Overwrite Slot 3\?/.test(o1.q) && o1.sel === 'back' && o1.coins === 5 && o2.shown.join() === 'savegame' && o2.coins === 5 && o3.shown.join() === 'savegame' && o3.coins === 7 && o3.sel === '3' && o3.s2 === 33, { o1, o2, o3 });
 await live(900);
-await page.screenshot({ path: OUT + 'save-screen.png' });
+if (process.env.SHOTS !== '0') await page.screenshot({ path: OUT + 'save-screen.png', timeout: 180000 });   // (a review capture, not a check: slow under load)
 // a pad's B goes back too
 await ev(() => { const btn = (p) => ({ pressed: p, value: p ? 1 : 0 }); window.__pad = { connected: true, axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => btn(false)) }; navigator.getGamepads = () => [window.__pad]; game.step(0.05); window.__pad.buttons[1] = btn(true); game.step(0.05); window.__pad.buttons[1] = btn(false); game.step(0.05); window.__pad.connected = false; game.step(0.05); });
 check('a pad\'s B on the Save list goes back to the pause menu', JSON.stringify(await shown()) === '["pause"]' && await ev(() => game.state === 'pause'), await shown());
@@ -162,7 +162,7 @@ const L = await rows('loadgame');
 const Lsel = await ev(() => document.querySelector('#loadgame .sel')?.dataset.slot);
 check('the title: Continue and Load Game available; Load Game lists the Autosave then slots 1–6, empty ones disabled, a Delete on each saved slot, the newest marked Latest and selected', !t1.cont && !t1.load && L.length === 7 && L[0].n === 0 && /Autosave/.test(L[0].txt) && /latest/i.test(L[0].txt) && L[2].n === 2 && !L[2].dis && L[2].del && L[3].n === 3 && !L[3].dis && [1, 4, 5, 6].every((n) => L[n].dis && /Empty/.test(L[n].txt) && !L[n].del) && !L[0].del && Lsel === '0', { t1, L, Lsel });
 await live(900);
-await page.screenshot({ path: OUT + 'load-screen.png' });
+if (process.env.SHOTS !== '0') await page.screenshot({ path: OUT + 'load-screen.png', timeout: 180000 });
 // keys on the list: → from a slot to its Delete, ← back, ↓ skips the Delete buttons
 const nav = [];
 await ev(() => { game.selectSlot(2); });
