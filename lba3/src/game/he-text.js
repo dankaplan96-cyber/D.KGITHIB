@@ -5445,6 +5445,17 @@ Object.assign(STR.he, {
   ob_j_dir: 'הטלסקופ של ספה עוקב אחרי שדות השלג כשהם רועדים. בכיוון הרביעי הוא זז בשלשות והצביע למטה: מתחת לתחנה של הפרויקט ולחפירה, לכיוון סיטדל.',
 });
 
+// ---- he/principal68.js
+// Hebrew for ../principal68.js (HE-TEXT, docs/lba-maturity/HE-TEXT.md): same keys, same placeholders, same number of
+// entries in a list. A key missing here shows the English.
+
+Object.assign(STR.he, {
+  map_p68: 'האי הראשי', map_p68_s: 'הראשי',
+  tr_p68_pier: 'האי הראשי: פורט־בלוגה',
+  room_p68_tavern: 'הטברנה, פורט־בלוגה',
+  room_p68_library: 'הספרייה',
+});
+
 // ---- he/purposes.js
 // Hebrew for ../purposes.js (HE-TEXT, docs/lba-maturity/HE-TEXT.md): same keys, same placeholders, same number of
 // entries in a list. A key missing here shows the English.

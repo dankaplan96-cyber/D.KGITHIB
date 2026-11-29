@@ -31,7 +31,7 @@ if (!REPLAY) {
   await menu(page, 'new');
   await page.addScriptTag({ path: fileURLToPath(new URL('./lib/pathends.js', import.meta.url)) });
   // every outdoor area built (the Zeelich isles, the expansion's districts: whatever this build has)
-  const areas = await ev((only) => { const R = game.regions, ids = []; for (const [id] of R.groups) if ((['zeelich', 'desert', 'hamalayi', 'ballastra', 'bl_arches', 'bl_gardens'].includes(id) || id.startsWith('isle_')) && (!only || only.includes(id) || (id.startsWith('bl_') && only.includes('ballastra')))) { try { R.buildGroup(id, 'scan'); ids.push(id); } catch (e) { ids.push(id + ' (failed: ' + e.message + ')'); } } return ids; }, ONLY);
+  const areas = await ev((only) => { const R = game.regions, ids = []; for (const [id] of R.groups) if ((['zeelich', 'desert', 'hamalayi', 'ballastra', 'bl_arches', 'bl_gardens'].includes(id) || id.startsWith('isle_') || (id === 'p68' && /principal68=1/.test(location.search))) && (!only || only.includes(id) || (id.startsWith('bl_') && only.includes('ballastra')))) { try { R.buildGroup(id, 'scan'); ids.push(id); } catch (e) { ids.push(id + ' (failed: ' + e.message + ')'); } } return ids; }, ONLY);
   console.log('areas built:', areas.join(', '));
   grids = await ev(() => PE.grids());
   if (process.env.COVER) console.log('up-facing mesh surfaces by texture (m², per area):', JSON.stringify(await ev(() => PE.cover()), null, 0));
