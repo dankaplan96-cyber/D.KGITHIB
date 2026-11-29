@@ -31,7 +31,7 @@ for r in ROWS:
             im = Image.open(p).convert('RGB').resize((TW, TH), Image.LANCZOS)
             S.paste(im, (x, y))
         k = info.get(f'{r}-{tag}', {})
-        lab = f"{r}  {tag.upper()}{'  (?light=new)' if tag == 'after' else ''}"
+        lab = f"{r}  {tag.upper()}  {os.environ.get('AFTER_LABEL', '(?light=new)') if tag == 'after' else os.environ.get('BEFORE_LABEL', '')}"
         d.text((x, y + TH + 3), lab, fill=(255, 220, 120) if tag == 'after' else (210, 210, 210), font=F)
         if k:
             n = f"draws {k.get('calls')} · {round(k.get('tris', 0) / 1000)}k tris · programs {k.get('programs')} ({len(k.get('newHere', []))} new here) · lamps lit {k.get('lampsLit')}/{k.get('lampSlots')}"
