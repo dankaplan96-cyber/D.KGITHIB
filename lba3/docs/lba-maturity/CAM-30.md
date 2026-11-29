@@ -44,4 +44,59 @@ Interiors (the fixed iso camera): every interior room, at each exit (0.25 m and 
 head and chest against the room's own meshes (room-cutaway.mjs's rays; the lids settled as the room camera shows them,
 wire mesh and leaf cards seen through).
 
-RESULTS_PLACEHOLDER
+## The fix (`src/engine/camera.js`, the Follow camera only)
+
+NEAR-CUT pushes the near plane up to 1 m out (`CH_NEAR_CUT`) so a post or a branch right by the lens is cut away. Cause
+of #30: that cut reached into the house's roof or the rock face beside the lens too, and its inside showed. Now
+(`_lens`, `_nearClear`, `_npSolid`, `_capVol`) the cut stops 0.15 m short of anything the camera knows to be solid: the
+ground (0.3 m), a scenery volume with its eaves' band, a collider at least 0.6 m across. Posts, rails and thin trunks
+are still cut. The cut is drawn in at once and let out at no more than 1.5 m/s, so nothing flickers in and out. Only how
+deep the lens cuts changes. Where the camera stands and how it turns are as before, so aim, controls and follow
+behaviour are unchanged. Rooms, scripted shots and cinematics keep their own near plane.
+
+## The after-scan (`SERVE=1 OUT=… node tests/camwalls.mjs`, once, on `17ffd4be`, 29.11): FAIL (functional 1/0, visual 42/23)
+
+Evidence: `captures/cam-30/after-29-11.log` (stdout) and `after-29-11.json` (every walk's numbers and findings). The
+whole run took about 20 minutes on SwiftShader. **There is no before-scan, so the scan cannot show the fix's effect.**
+These are the numbers left after the fix.
+
+- **Outdoors:** 545 walks, 522 walked, 23 skipped (397,685 recorded frames).
+  - **The lens was never inside a collider, a scenery volume or the terrain** in any area (`inside` 0 everywhere).
+  - 125 walks had a finding.
+- **Near plane** inside a wall-like drawn solid on 62 walks: median 2 frames, 14 of them 10 frames or longer, the
+  longest 54. Within 0.15 m of one on 107 walks: median 6 frames, the longest 113.
+  - Longest walks: `bl_gardens building 0` (115 frames together), `zeelich building 17` (83), Celebration's
+    building 1 (65), the Platform's buildings 3, 5 and 8, `zeelich building 18`, Knartas' building 0.
+  - What it reaches is mostly drawn surface that no collider or volume describes: Citadel's `townMerged`/`merged`
+    batches, the spaceport, `drawBatch`. The near test can only keep out of what the camera knows is solid.
+- **Lens inside a wall-like drawn solid:** 15 walks. Most last 1–5 frames. The long ones are Zeelich's residents' legs
+  (zr_rezz 34 frames, zc_courier 29, zc_clerk 20; the lens 0.09 m in a drawn wall with no camera solid within 9 m) and
+  the Platform's buildings 5 (17) and 8 (13).
+- **Cover over 0.75 s:** Desert only, 2 walks (`leg 1 safi` 0.87 s, `building 11` 1.13 s).
+- **Motion, from the recorded frames (not pictures):**
+  - Heading step per 60th of a second: p50 1.67°, p95 4°, max 28.1°.
+  - Arm rate: p50 23 m/s, p95 79 m/s, max 552 m/s. The max is a snap at a walk's start or after a door.
+  - Near plane's largest change per frame: 0.9 m. Its reversals per walk: p95 0, max 2.
+  - With no before-scan these show no flicker from the near cut. They do not prove the camera's motion is smooth, and
+    nobody watched it.
+- **Cost of `_lens`:** 8–21 µs a frame on average per area on SwiftShader's CPU. Citadel peaked once at 123 ms, which
+  looks like a one-off (the volume grid built on the first query?) and was not looked into. Not measured on a real GPU.
+- **Interiors (the fixed iso camera):** 137 rooms, 458 door spots. 4 rooms have a spot where he is hidden or off
+  screen:
+  - `well`: landing, and the exit to the well +0.9 m
+  - `butemple`: landing
+  - `school`: landing
+  - `sewer`: landing, and the entry from the street
+  - The well room is new since 27.11 (#71). The iso camera is not this fix's.
+
+### Open (handed on; one run, so no second pass at the fix)
+
+- The near-plane rows above where the drawn surface has no camera solid: Citadel's merged town batches, the spaceport,
+  Zeelich's and the isles' houses. Two possible fixes: camera volumes for those pieces, or the near test reading drawn
+  triangles. Either needs its own pass and its own scan.
+- Zeelich's three resident legs where the lens stands 0.09 m inside a drawn wall: `zeelich leg 30 zr_rezz`,
+  `leg 21 zc_courier`, `leg 17 zc_clerk`. The lens's position is the follow code's own and was not changed here.
+- Desert's two covers; the 4 interiors above.
+- The seeds date from 27.11: doors and buildings added since are not walked.
+- A before-scan of the base (`git stash`-free: a worktree at `42497052`, the same command) and the before | after
+  sheet (`SHOTFROM=… TAG=before|after`, `tools/cam30-sheet.py`) are still to make if the effect is to be shown.
