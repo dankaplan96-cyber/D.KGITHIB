@@ -25,6 +25,12 @@ themselves are not shipped; their licences ask that these notices be included in
 3. Rubik font: SIL Open Font License 1.1, The Rubik Project Authors (assets/fonts/OFL.txt, shipped with the desktop
    app).
 
+4. English character voices: generated with ElevenLabs (elevenlabs.io) on the project owner's paid plan; the lines
+   and the characters are this project's own.
+
+5. The Expressive voice banks (made-up words): performed offline with Piper (rhasspy/piper) using the LibriTTS-R voice
+   model, licence CC BY 4.0 (LibriTTS-R: Y. Koizumi et al., based on LibriTTS by H. Zen et al., CC BY 4.0).
+
 MIT licence (as in FluidR3 and MuseScore_General):
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
