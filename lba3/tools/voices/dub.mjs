@@ -67,8 +67,16 @@ export const CHAPTERS = {
   // (chapters 6 and 7, the Hamalayi: passline.js's ps_ and c6_ lines are the pass's, its ob_ lines the observatory's)
   pass: { files: ['src/game/story/pass.js', ['src/game/story/passline.js', /^(ps_|c6_)/]], npcs: 'src/game/story/pass.js' },
   observatory: { files: ['src/game/story/observatory.js', 'src/game/story/ventring.js', ['src/game/story/passline.js', /^ob_/]], npcs: 'src/game/story/observatory.js' },
-  // (VESK-176's beats said by a cast speaker; the rest of the council keeps the Expressive voice)
-  council: { files: [['src/game/story/zeelift.js', /^vk_(?!kell_lane)/], ['src/game/story/cnline.js', /^vk_/]] },
+  // (chapter 8: Citadel evacuated, and Zoé's lane (laneline.js))
+  evacuation: { files: ['src/game/story/evacuation.js', 'src/game/story/laneline.js'], npcs: 'src/game/story/evacuation.js' },
+  // (chapter 9: the council, the evidence and the stop (cnline.js), Mill Lane again (zeelift.js's cn_ and vk_ lines))
+  council: { files: ['src/game/story/council.js', 'src/game/story/cnline.js', ['src/game/story/zeelift.js', /^(cn_|vk_(?!kell_lane))/]], npcs: 'src/game/story/council.js' },
+  // (chapters 10-13 of the expanded campaign: Borrowed Time, Ballastra, the House of Balances and the Cradles;
+  //  balances.js holds 12 (bh_), 13 (wk_), the network's payoff (nwb_) and the epilogue's (ep_))
+  throttle: { files: ['src/game/story/throttle.js'] },
+  ballastra: { files: ['src/game/story/ballastra.js'], npcs: 'src/game/story/ballastra.js' },
+  balances: { files: [['src/game/story/balances.js', /^bh_/]] },
+  survey: { files: [['src/game/story/balances.js', /^wk_/]] },
 };
 // a file's own names for its speakers (depotwatch.js: 'guard' is the depot's guard, n_dw_guard; elsewhere the pier's)
 const FILE_IDS = { 'src/game/story/depotwatch.js': { guard: 'dw_guard' } };
@@ -178,6 +186,8 @@ export async function collect(chs) {
     for (const x of extra.lines || []) if (!x.ch || x.ch === ch) found.push({ id: x.id, key: x.key, at: 0, group: 'extra:' + x.id + ':' + x.key, file: 'extra', ch });
   }
   const lines = [], exempt = [], seen = new Map(), users = {};
+  const M0 = readManifest(), had = new Map();
+  for (const [n, m] of Object.entries(M0.lines)) if (typeof m.words === 'string') had.set(m.key + '|' + lineKey(m.speaker, m.words), n);
   for (const x of found) (users[x.key] ||= new Set()).add(force[x.key] || x.id);
   for (const x of found) {
     if (skip.has(x.key)) continue;
@@ -190,7 +200,11 @@ export async function collect(chs) {
       if (!sayable(words)) { exempt.push({ key: x.key, speaker: sp.id, words }); return; }
       const k = lineKey(sp.id, words);
       if (seen.has(k)) { const e = seen.get(k); if (x.slot && !e.slot) e.slot = x.slot; return; }
-      const name = x.key + (Array.isArray(v) ? '-' + (i + 1) : '') + (users[x.key].size > 1 ? '@' + sp.id : '');
+      // (third pass: a line keeps the name its file already has (the same key, speaker and words), so that dubbing
+      //  one chapter, or a later chapter's speaker taking up the same key, never renames a file or makes it again; a
+      //  new name that another speaker's file already holds gets the '@speaker' ending, so nothing is overwritten)
+      let name = had.get(x.key + '|' + k) || x.key + (Array.isArray(v) ? '-' + (i + 1) : '') + (users[x.key].size > 1 ? '@' + sp.id : '');
+      if (!had.has(x.key + '|' + k) && M0.lines[name] && M0.lines[name].speaker !== sp.id) name += '@' + sp.id;
       const e = { name, key: x.key, i: Array.isArray(v) ? i : null, speaker: sp.id, nameKey: 'n_' + id0, radio: sp.radio, words, ch: x.ch, group: x.group + (Array.isArray(v) ? '' : ''), at: x.at + i * 0.001, slot: x.slot || null };
       seen.set(k, e); lines.push(e);
     });

@@ -65,7 +65,9 @@
   "zl_kell": "A steady, practical freight-lift operator in his forties who works a busy dock lane, warm and dependable with a dry working man's humour, calm under pressure, a slightly rough low voice, a soft European accent in English, a classic 1990s adventure game dub voice, clear and expressive.",
   "zl_irsa": "A blunt, precise woman in her fifties who builds and mends pumps and listens to machines, a craftswoman of few words, dry and sharp but fair, a firm mid-low voice, a soft European accent in English, a classic 1990s adventure game dub voice, clear and expressive.",
   "ilka": "A brilliant, absent-minded archaeology professor in her late fifties whom the project sacked, dry wit, warm but blunt, quick and precise when she explains, a slightly husky voice, a soft European accent in English, a classic 1990s adventure game dub voice, clear and expressive.",
-  "dallan": "A tired, dutiful foreman in his forties at a desert drilling post, gruff and practical, follows the plan but has a conscience, a firm steady baritone, a soft European accent in English, a classic 1990s adventure game dub voice, clear and expressive."
+  "dallan": "A tired, dutiful foreman in his forties at a desert drilling post, gruff and practical, follows the plan but has a conscience, a firm steady baritone, a soft European accent in English, a classic 1990s adventure game dub voice, clear and expressive.",
+  "yorna": "A strong, practical woman in her forties who leads a cold mountain village through an emergency, warm but commanding, quick and decisive, a clear firm alto voice, a soft European accent in English, a classic 1990s adventure game dub voice, clear and expressive.",
+  "keeper": "An old, kindly, slightly eccentric astronomer in his seventies who keeps a mountain observatory alone, unhurried and gently wry, speaks of the stars as if they were neighbours, a soft weathered tenor, a soft European accent in English, a classic 1990s adventure game dub voice, clear and expressive."
  },
  "voices": {
   "laura": {
@@ -255,6 +257,26 @@
     "style": 0.35,
     "speed": 1.05
    }
+  },
+  "harry": {
+   "voice_id": "SOYHLrjzK2X1ezoPC6cr",
+   "library": "Harry - Fierce Warrior (premade)",
+   "settings": {
+    "stability": 0.6,
+    "similarity_boost": 0.8,
+    "style": 0.2,
+    "speed": 1
+   }
+  },
+  "river": {
+   "voice_id": "SAz9YHcvj6GT2YYXdXww",
+   "library": "River - Relaxed, Neutral, Informative (premade)",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.25,
+    "speed": 1
+   }
   }
  },
  "cast": {
@@ -307,7 +329,20 @@
   "tarra": "lily",
   "hesk": "callum",
   "dtrader": "george",
-  "weaver": "sarah"
+  "weaver": "sarah",
+  "lhar1": "brian",
+  "lhar2": "bella",
+  "lhar3": "bill",
+  "farmer1": "river",
+  "farmer2": "lily",
+  "farmer3": "harry",
+  "hedda": "alice",
+  "ev_tobin": "will",
+  "chair": "daniel",
+  "councilB": "sarah",
+  "councilC": "george",
+  "clerk": "eric",
+  "archivist": "chris"
  },
  "aliases": {
   "hero": "twinsen"
@@ -433,6 +468,28 @@
   "voice_id": "wl7mngSNzyOaXw3lr8y3",
   "option": 1,
   "description": "A tired, dutiful foreman in his forties at a desert drilling post, gruff and practical, follows the plan but has a conscience, a firm steady baritone, a soft European accent in English, a classic 1990s adventure game dub voice, clear and expressive.",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.8,
+   "style": 0.3,
+   "speed": 1
+  }
+ },
+ "yorna": {
+  "voice_id": "SC0JF9PQUJnNezs1ipWP",
+  "option": 2,
+  "description": "A strong, practical woman in her forties who leads a cold mountain village through an emergency, warm but commanding, quick and decisive, a clear firm alto voice, a soft European accent in English, a classic 1990s adventure game dub voice, clear and expressive.",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.8,
+   "style": 0.3,
+   "speed": 1
+  }
+ },
+ "keeper": {
+  "voice_id": "9JzuJ4xU0gGMdixGo6VD",
+  "option": 2,
+  "description": "An old, kindly, slightly eccentric astronomer in his seventies who keeps a mountain observatory alone, unhurried and gently wry, speaks of the stars as if they were neighbours, a soft weathered tenor, a soft European accent in English, a classic 1990s adventure game dub voice, clear and expressive.",
   "settings": {
    "stability": 0.5,
    "similarity_boost": 0.8,
