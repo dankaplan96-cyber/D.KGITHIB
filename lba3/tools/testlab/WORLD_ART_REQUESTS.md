@@ -6434,3 +6434,4 @@ The user's words: "תעשה סבב שיפורים וחדות על הדמויות
   - **Measured on the GTX at High:** the same draw calls, triangles and programs (257 / 1,090,159 / 97).
   - **Doc:** `docs/lba-maturity/CHARS-SOFT.md`. **Pictures:** `captures/chars-soft/`.
   - **Waiting for the user's approval.**
+- **CHARS-SOFT REJECTED (the user, 29.11): "מזעזע עזוב בוא נחזור למה שהיה תפסיק את המשימה הדמויות מזעזעות אחרי התיקון"** ("Terrible, leave it, let's go back to what was, stop the task: the characters are terrible after the fix"). **Do not merge `fix-chars-soft`.** The game's characters stay as merged (CHARS-168). The branch is left as a record only. The task is stopped.
