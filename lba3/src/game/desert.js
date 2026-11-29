@@ -1689,10 +1689,11 @@ export function* buildDesertSteps(scene, physics) {
   // door, off its way in (desertlife.js reads). The Hacienda's name board beside its door.
   if (D73) {
     const k0 = houseDoors[0], s40 = R.oldHomes?.s40, sp = [];
-    if (k0) { const a = k0.ry, fx = Math.sin(a), fz = Math.cos(a), lx = Math.cos(a), lz = -Math.sin(a), bx = k0.sill.x - fx * 0.12 + lx * 1.55, bz = k0.sill.z - fz * 0.12 + lz * 1.55;
-      sp.push([bx + fx * 0.06, H(k0.sill.x, k0.sill.z) + 2.55, bz + fz * 0.06, a, 1.3, 0]); R.reads.push({ id: 'bar73', ...W(bx + fx * 1.1, bz + fz * 1.1), r: 1.0 }); }
+    // (S39's over its door, above the awning, under the roof's edge; read from 1.6 m before the door, beside its way in)
+    if (k0) { const a = k0.ry, fx = Math.sin(a), fz = Math.cos(a), lx = Math.cos(a), lz = -Math.sin(a), bx = k0.sill.x, bz = k0.sill.z;
+      sp.push([bx + fx * 0.1, H(k0.sill.x, k0.sill.z) + 3.12, bz + fz * 0.1, a, 1.3, 0]); R.reads.push({ id: 'bar73', ...W(bx + fx * 1.6 + lx * 1.2, bz + fz * 1.6 + lz * 1.2), r: 1.0 }); }
     if (s40?.sill) { const a = s40.ry, fx = Math.sin(a), fz = Math.cos(a), bx = s40.sill.x - ox, bz = s40.sill.z - oz, lx = Math.cos(a), lz = -Math.sin(a), sx = bx + lx * 1.6, sz = bz + lz * 1.6;
-      sp.push([sx + fx * 0.04, s40.y + 2.6, sz + fz * 0.04, a, 1.5, 1]); R.reads.push({ id: 'tickets73', ...W(sx + fx * 1.2, sz + fz * 1.2), r: 1.0 }); }
+      sp.push([sx + fx * 0.16, s40.y + 3.1, sz + fz * 0.16, a, 1.5, 1]); R.reads.push({ id: 'tickets73', ...W(sx + fx * 1.2, sz + fz * 1.2), r: 1.0 }); }   // (over the string course)
     const hs = R.hacienda?.sign;
     if (hs) sp.push([hs.x + 0.04, hs.y, hs.z, Math.PI / 2, 1.0, 2]);
     if (sp.length) oldBoards(group, sp);

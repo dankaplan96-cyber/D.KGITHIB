@@ -87,7 +87,28 @@ back in the room with its owner, out by its door; the same save loaded **without
 island's spawn, no Hacienda, no page error.
 
 ## Draw calls (main + shadow, one frame, Medium, 1280×720, the game camera, chapter 4; `tools/desert73-shots.mjs`)
-(results below)
+Same spots, same settle, the switch off then on (the last of three runs; the runs agreed within ±4 main draws).
+| Spot | Before | After |
+|---|---|---|
+| **the quay street, looking east (the busiest)** | **209 + 70** | **213 + 70** |
+| the yacht stop | 124 + 74 | 127 + 74 |
+| Kesh's plaza, looking north | 102 + 71 | 120 + 72 |
+| the oasis | 98 + 78 | 113 + 78 |
+| east of the plaza | 88 + 66 | 102 + 66 |
+| S40 | 113 + 55 | 120 + 55 |
+| S39's front | 82 + 54 | 96 + 54 |
+| Port Ludo's square | 74 + 77 | 87 + 77 |
+| the pier | 104 + 39 | 108 + 39 |
+| the Hacienda's terrace | 18 + 17 | 31 + 26 |
+| the Hacienda's door | 35 + 15 | 45 + 24 |
+| inside the Hacienda | (new room) | 19 + 4 |
+
+At the busiest spot the change is +4 main draws (+2 %). Looking north over the plaza it is +18: a check in the same
+frame (scratch probe, switch on) hid Anatole, Carlo and Gleb and the count fell by 12 (about 4 draws a person), and the
+old boards' mesh by 1 more. The bowls, their players and Gleb now stand on Port Ludo's square, in that view; before they
+stood at the yacht stop, out of it. The rest (about 5) is the bowls' kit and noise between runs (people on rounds).
+Nothing new is added to the island's batch: the Hacienda uses its materials, so its pieces only extend those merged
+meshes (that is also why its own views rise by 10–13: those meshes now reach that corner). No real-GPU frame times.
 
 ## Tests (the user's rule: one suite, once)
 (results below)

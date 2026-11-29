@@ -17,7 +17,7 @@ await page.exposeFunction('__shot', async (name) => { await page.screenshot({ pa
 const SPOTS = [
   ['pier', -90.5, 5.5, Math.PI / 2 + 0.3, true],          // arriving: the pier's sign by the quay
   ['plaza', -50, 2, Math.PI, true],                        // Kesh's plaza, looking north over the market to Port Ludo
-  ['bar', -53.5, -3.5, -1.99, true],                 // S39's front: the old bar's board
+  ['bar', -54, -0.5, -2.3, true],                 // S39's front: the old bar's board
   ['square', -50.5, -12.4, -Math.PI / 2 - 0.1, true],       // Port Ludo's square from the oasis side: the bowls
   ['yachtstop', -16.5, 16.5, -Math.PI / 2 - 0.4, true],     // Kesh's yacht stop, where the bowls were
   ['s40', -44.5, -37.5, Math.PI / 2, true],          // the old ticket office (S40)
@@ -45,14 +45,6 @@ const res = await page.evaluate(async ({ SPOTS }) => {
     h.pos.set(ox + x, G.physics.groundAt(ox + x, oz + z, 40), oz + z); h.angle = a; h.onGround = true; h.vy = 0;
     G.camRig.lba.init = false; G.step(1.2); G.hud.show(false); for (let i = 0; i < 6; i++) G.frame(1 / 30, false);
     out.push({ spot, ...draws() });
-    // (the same frame with the three who moved, Anatole, Carlo and Gleb, hidden: how much of a change is people walking
-    //  into or out of the view rather than new scenery)
-    if (['plaza', 'bar', 'square', 'yachtstop', 'street'].includes(spot)) {
-      const hid = ['anatole', 'carlo', 'gleb'].map((id) => P.npc(id)).filter((n) => n?.mesh?.visible);
-      for (const n of hid) { n.mesh.visible = false; if (n.shadow) n.shadow.visible = false; }
-      out.push({ spot: spot + '-no3', ...draws() });
-      for (const n of hid) { n.mesh.visible = true; if (n.shadow) n.shadow.visible = true; }
-    }
     if (shot) await window.__shot(spot);
   }
   // inside the Hacienda (after only): by its door, its own room camera
