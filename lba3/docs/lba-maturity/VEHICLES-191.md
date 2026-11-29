@@ -251,3 +251,15 @@ chapter 1, before `c1_water`, or to Zoé; a chapter 1 or 2 save from before the 
 6. **V4:** may the Dino-Fly fly again, and why? Fixed stops (a) or Twinsen in control (b)? Today the bible and
    Twinsen's line in the garden say no.
 7. **The boat:** wanted, given the small saving?
+
+## 7. The user's answers (29.11, after V1 shipped)
+
+- **V4 Dino-Fly: (b)-light, a short PLAYED flight** (about one to two minutes of real control over the sea and clouds:
+  steer, climb, dive, thermals, cloud flowers; no fail state; always lands at the right perch; hold to skip into the
+  film). **Why he flies again: Baldino's harness**, auxiliary wings from the glider's spare parts, from chapter 10 on
+  (Baldino's Network) and in free play. The design is worked out with the user next (DINOFLY plan).
+- **V3: a blue riding animal** (our own design, LBA in spirit) on Desert Island: free riding on open sand only; it does
+  not jump fences; never past a walking gate.
+- **V2: Hesk's yacht line** in chapter 5 (fixed stops: Kesh, the hall, the stand): wanted.
+- **The boat:** Doran's boat, harbour ⇄ the stage below the lighthouse: wanted (scenery and charm).
+- **Not wanted now:** the original-style jump (P186's optional part).
