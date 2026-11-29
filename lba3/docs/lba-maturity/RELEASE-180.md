@@ -77,13 +77,13 @@ Logs are in `/tmp/claude-0/-home-user-D-KGITHIB/ee8386c5-a577-5abe-b3f0-c10324e7
 | face-attach | dd85e0e3 | PASS | 5/5 | |
 | dub-170 | dd85e0e3 | PASS | 23/23 | superseded by the dab75ec5 run |
 | exp-ballastra | dd85e0e3 | PASS | 36/36 | |
-| zeelich-life | dd85e0e3 | FAIL | 36/44 | One cause: the walk up the guards' stair got stuck at (2413.8, -9.9), with 6 replans, and never reached the roof. The other 7 failures follow from it (the crate stays on the flue, so there is no warm oven, no payment and no roll). **The coordinator's re-run passed 44/44**, so the coordinator treats it as noise. This worker did not re-run the case |
+| zeelich-life | dd85e0e3 | FAIL | 36/44 | One cause: the walk up the guards' stair got stuck at (2413.8, -9.9), with 6 replans, and never reached the roof. The other 7 failures follow from it (the crate stays on the flue, so there is no warm oven, no payment and no roll). **The coordinator's re-run passed 44/44**, so the coordinator treats it as noise. Its revision and log were not seen here. This worker did not re-run the case |
 | title-music | dd85e0e3 | PASS | 7/7 | |
 | puzzles-182 | dd85e0e3 | PASS | 20/20 | |
 | dialogue-check | dd85e0e3 | PASS | | Hebrew 7042 of 7042 keys; 233 warnings, as before |
 | cart-191 | dd85e0e3 | PASS | 12/12 | B2 no new save field; C1 Save & quit, then Continue; D1 format-5 saves load and play; E1 `?cart191=old` builds nothing |
-| module-parse | **dab75ec5** | PASS | 451 modules | run by hand |
-| dialogue-check | **dab75ec5** | PASS | | Hebrew 7051 of 7051 keys (P202's new text); 233 warnings; run by hand |
+| module-parse | **dab75ec5** | PASS | | run by hand; the count, 451 modules, was printed on `a9e0fb40`, which has the same `src` |
+| dialogue-check | **dab75ec5** | PASS | | run by hand; 233 warnings. The key count, Hebrew 7051 of 7051 (P202's new text), was printed on `a9e0fb40`, which has the same `src` |
 | chapter4 | **dab75ec5** | PASS | 59/59 | 1333 s. P202's suite, with the Esmer base on by default |
 | path-ends | **dab75ec5** | **PASS** | 5/5 | **Retest of v179's blocker 2:** 0 dead ends and 0 gaps; the 5 Zeelich gaps are gone |
 | walkers | **dab75ec5** | PASS | 37/37 | |
@@ -123,13 +123,18 @@ Logs are in `/tmp/claude-0/-home-user-D-KGITHIB/ee8386c5-a577-5abe-b3f0-c10324e7
 - **Not booted.** Unlike v179, the built zip was not unzipped, served and booted through `tests/shipfiles.mjs`. That
   run was queued for the end of the round and was stopped. So there is **no runtime packaging evidence for v180**,
   neither for this zip nor for the published `7b097919` one.
-- **Inspected:**
+- **Inspected (the final `dab75ec5` build's `main.js` and `index.html`):**
   - `index.html` links `assets/fonts/rubik.css` and no Google Fonts.
-  - `main.js` and `index.html` name no outside host. The only `http` in the bundle is a regex in the error-stack
-    formatter.
-  - No `/home/user`, `/tmp/claude` or `localhost` path is in the built files.
-  - No debug menu was found in the built files; the game's `?query` switches stay, as in every version.
-  - P202's `principal68` (another branch) is not in `src`.
+  - Neither file names an outside host. The only `http` in the bundle is a regex in the error-stack formatter.
+  - No `/home/user`, `/tmp/claude` or `localhost` string is in the built files.
+  - Debug menus: a grep for debug, cheat, godmode and devmenu found none.
+    - `debug` and `DEBUG_PLAN` are the path planner's internal trace, off unless asked.
+    - The "cheat" hits are story lines.
+    - `bench-out`/`benchres` in `index.html` are the pause menu's Benchmark screen, a player-facing feature since
+      earlier versions.
+    - The game's `?query` switches stay, as in every version.
+  - `principal68` (#68 Principal Island, ORDER-89, on another branch behind `?principal68=1`) is not in `src` at
+    `dab75ec5`.
 - **Secrets:** a scan of `fd4c8e9e..dab75ec5` (text files) and of the built `main.js`, `index.html` and
   `build-stamp.js` for key patterns (`sk_…`, `xi-api-key` assignments, ELEVENLABS/BUTLER key assignments, AWS, GitHub
   tokens, PEM) found nothing.
@@ -180,13 +185,16 @@ packaging evidence, and mandatory suites that did not complete.
 `plan.json` compares the artifact's files (`tools/game-files.mjs`; `src/` is inside the bundle) at `dab75ec5` with
 the same list at v179's `fd4c8e9e`, by git blob id.
 
+This is the plan as built. What the coordinator actually sent and removed was not seen here.
+
 - Artifact files: 238 at v179, **264 after** (the limit is 512).
-- **Sent:** 48 files, 114.75 MiB:
+- **To send:** 48 files, 114.75 MiB:
   - **44 new voice packs**: the packs were rebuilt, so every name changed;
   - **1 changed file**: `assets/voice-el/manifest.json`;
   - the code and the page: `src/main.js`, `src/build-stamp.js`, `index.html`.
 - **No other asset changed.** P202, the lighting and the cart are code only, and `css/style.css` is unchanged.
-- **Removed:** all **18 old v179 packs**: council-1, project-1…8, steam-1, well-1…6, well-film-1 and zeelich-1.
+- **To remove:** all **18 old v179 packs**: council-1, project-1…8, steam-1, well-1…6, well-film-1 and zeelich-1.
+  If they were not removed, the artifact holds 282 files.
 - **Batches:**
   - new 27 files, 60.63 MiB;
   - new 17 files, 41.98 MiB;
