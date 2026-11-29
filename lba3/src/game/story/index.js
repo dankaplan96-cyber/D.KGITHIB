@@ -252,6 +252,10 @@ export class Story {
   }
   nextChapter() {
     const g = this.game;
+    // (P194: a chapter never starts with Twinsen dead. Play cannot get here from the game-over screen, but a chapter
+    //  moved on by hand behind it did: chapter 10 began in Baldino's workshop with him lying there, its exit "stuck",
+    //  the game-over screen still up. Up with full life, the screen gone, before the chapter's scene and its save)
+    this.liveHero();
     const i = this.nextIndex();
     this.f.chapter = i; this.f.chapterKey = ORDER[i];
     this.stampChapter(ORDER[i]);
@@ -273,6 +277,14 @@ export class Story {
     g.updateObjective();
     g.save(false);
     if (held.length) this.holdForCard(held);
+  }
+  liveHero() {
+    const g = this.game, h = g.hero;
+    if (!h || (!h.dead && h.hp > 0)) return;
+    h.dead = false; h.deathT = 0; h.hp = h.maxHp; h.invuln = Math.max(h.invuln || 0, 1);
+    if (g.screen === 'gameover') g.hideScreens();
+    if (g.state === 'gameover') g.setState('play');
+    g.hud?.show(true); g.hud?.stats?.(h);
   }
   // The title card is read on its own: the opening line (and its speech bubble) starts once the card has faded,
   // instead of over it. Twinsen stands while the card shows (no control, as through the fade before it); E / Space

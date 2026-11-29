@@ -279,7 +279,11 @@ const gzl = await said();
 check('chapter 9: Gleb on Zeelich\'s street at his place, talked to; Yarra on his notebook (once), Tuppa on the council', gz.at?.present && Math.hypot(gz.at.x + 16.5, gz.at.z + 4.4) < 0.6 && gz.r.every((q) => q === 'talked') && gz.flag && gzl.some((l) => /red notebook/.test(l)) && gzl.some((l) => /council stops the bore|Oma's petition/.test(l)), { gz, gzl });
 
 // ---- CAMPAIGN-7: Mill Lane's states in chapter 9 (story/zeelift.js KellThread; the thread's flags set by hand, ISO)
-iso('chapter 9 with the thread: Mill Lane before the stop, after it (dry), and with the isolator on Kell\'s feed');
+// (P194: the third state is the one play leaves after the clip: cn_lane WITH cn_bv (KellThread.clip sets both). cn_lane
+//  alone is a save from before THE SECOND SHIFT, which ends the chapter (second-shift G2): set that way here, chapter 9
+//  ended under the suite, its bot walked off a Citadel ledge in the next chapter to reach Brel (game over), and chapter 10
+//  then began with Twinsen dead. The lane running again and Brel's full jug: second-shift E6, by input)
+iso('chapter 9 with the thread: Mill Lane before the stop, after it (dry), and with the isolator on Kell\'s feed (cn_lane + cn_bv, as the clip sets them)');
 const ml = await ev(() => {
   const G = game, f = G.flags, L = G.rooms.zeelich.lift, said = [];
   const sv = G.say; G.say = function (n, lines, ...a) { said.push(...lines); return sv.call(this, n, lines, ...a); };
@@ -289,15 +293,16 @@ const ml = await ev(() => {
   out.before = st({ cn_v: 1 });
   out.dry = st({ c9_heard: true, c9_plans: true, c9_vote: true, cn_closed: true, cn_kell: true, cn_log: true, cn_stop: true });
   said.length = 0; P.talk('zl_brel', { run: true }); P.talk('zl_kell', { run: true }); out.drySaid = said.slice();
-  out.back = st({ cn_isoGot: true, cn_isoA: true, cn_isoB: true, cn_iso: true, cn_lane: true });
-  said.length = 0; out.backT = P.talk('zl_brel', { run: true }).r; out.backState = G.state; out.backSaid = said.slice();   // (ZEELICH-29's run: 'no-dialog:state:gameover', on the tree before its third pass too)
-  out.iso = G.rooms.zeelich.lift.isoAt ? true : false;
+  out.back = st({ cn_isoGot: true, cn_isoA: true, cn_isoB: true, cn_iso: true, cn_lane: true, cn_bv: 1 });
+  out.back.clip = L.isoShown();
+  said.length = 0; out.backT = [P.talk('zl_kell', { run: true }).r, P.talk('zl_brel', { run: true }).r, P.talk('councilC', { run: true }).r]; out.backShow = !!f.cn_brumShow; out.backSaid = said.slice();   // (Kell first: Brel stands by the handle, whose prompt can take an E meant for him)
+  out.backAt = { ch: f.chapterKey, state: G.state, dead: G.hero.dead, room: G.room?.id };
   for (const k of Object.keys(f)) if (k.startsWith('cn_') && k !== 'cn_v') delete f[k];
   Object.assign(f, { c9_plans: false, c9_vote: false }); G.story.applyFlags(); P.settle();
   G.say = sv;
   return out;
 });
-check('chapter 9, Mill Lane: before the stop the lift is up and the standpipe runs; after the stop the cart hangs half way, unfed, the tap dry (Kell\'s hand on his brake, Brel\'s empty jug); with the isolator on the feed the deck is up and the water runs again', ml.before.water && ml.before.deck > 3 && !ml.dry.water && !ml.dry.fed && ml.dry.cartK === 0 && ml.dry.deck > 1.5 && ml.dry.deck < 2.5 && ml.dry.kell === 'use' && ml.drySaid.some((l) => /Air/.test(l)) && ml.back.water && ml.back.fed && ml.back.deck > 3 && ml.backSaid.some((l) => /Full jug/.test(l)), ml);
+check('chapter 9, Mill Lane: before the stop the lift is up and the standpipe runs; after the stop the cart hangs half way, unfed, the tap dry (Kell\'s hand on his brake, Brel\'s empty jug); with the isolator clipped on the feed the motor is fed again and the deck down at the lane for the cart (Kell on the deck, Brel points at the cloth, Brum waits to be shown); still chapter 9, Twinsen alive', ml.before.water && ml.before.deck > 3 && !ml.dry.water && !ml.dry.fed && ml.dry.cartK === 0 && ml.dry.deck > 1.5 && ml.dry.deck < 2.5 && ml.dry.kell === 'use' && ml.drySaid.some((l) => /Air/.test(l)) && ml.back.fed && ml.back.clip && ml.back.deck < 0.3 && ml.backSaid.some((l) => /on the deck with the cart/.test(l)) && ml.backSaid.some((l) => /cloth on the cable/.test(l)) && ml.backSaid.some((l) => /Show me where to stand/.test(l)) && !ml.backShow && ml.backAt.ch === 'council' && !ml.backAt.dead && ml.backAt.state !== 'gameover', ml);
 
 // ---- chapter 10: the network
 // (the base campaign's network, as tests/chapter10.mjs: the expanded campaign goes on to chapter 10 "Borrowed Time" after
@@ -311,6 +316,16 @@ check('chapter 10: Oku\'s station errand as before (the chapter first)', w1.ch =
 check('…and the street on the bore turned into a shield (Snuff\'s heat box, Bzizz\'s heat, Pelleck\'s missing form)', w1l.some((l) => /heat box alone|built for watching/.test(l)) && w1l.some((l) => /Nobody can tell me|stage now/.test(l)) && w1l.some((l) => /isn't one yet|still a dome/.test(l)), w1l);
 await shot('05-pelleck-dome', { x: -39.5, z: -1.2, a: Math.PI });
 await shot('06-burrow-posts', { x: -31, z: 3.4, a: 0 });
+
+// ---- P194 (STAGED): what the old flag setting above led to, kept as a check of the guard (story/index.js liveHero)
+iso('P194 STAGED: Twinsen dead on the game-over screen, chapter 9 moved on by hand again (story.nextChapter) into the network');
+const d1 = await ev(() => { const G = game, f = G.flags, h = G.hero; f.chapterKey = 'council'; f.chapter = G.story.chapters.findIndex((c) => c.key === 'council'); h.hp = 0; h.dead = true; h.deathT = 0; G.gameOver(); G.story.nextChapter(); P.settle(); return { ch: f.chapterKey, room: G.room?.id, state: G.state, screen: G.screen, dead: h.dead, full: h.hp === h.maxHp }; });
+await said();
+file = path.join(os.tmpdir(), 'zeelife4-' + process.pid + '.json');
+await quitAndKeep(page, context, file);
+await open(page, '?nocine'); await menu(page, 'continue'); await said();
+const d2 = await ev(() => { P.settle(); const G = game, h = G.hero, at = G.room?.id; let thr = null; if (at === 'workshop') { const e = G.room.exits[0]; thr = P.through(e.x, e.z).r; P.settle(); } return { ch: G.flags.chapterKey, at, thr, room: G.room?.id, state: G.state, dead: h.dead, hp: h.hp }; });
+check('P194: a chapter moved on behind the game-over screen starts with Twinsen up (full life, the screen gone) in Baldino\'s workshop; Save & quit → Continue there, and its exit leads out onto Zeelich', d1.ch === 'network' && d1.room === 'workshop' && !d1.dead && d1.full && d1.state !== 'gameover' && d1.screen !== 'gameover' && d2.ch === 'network' && d2.at === 'workshop' && d2.room === 'zeelich' && !d2.dead && d2.hp > 0, { d1, d2 });
 
 const fails = done(errs);
 await browser.close();
