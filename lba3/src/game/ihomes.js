@@ -24,6 +24,8 @@ import { MAT, rbox, plane, cyl, sphere, canvasTex, table, chair, bed, bookcase, 
   wardrobe, dresser, bench, stove, potStove, workbench, toolBoard, chalkboard, cargoCrate, locker, radio, gauge, valveWheel, curioShelf } from './props.js';
 import { sackPile, basket, hanging, goodsShelf, boxStack, shelfGoods } from './roomdress.js';
 import { rng } from '../engine/math.js';
+import { D73 } from './desert73.js';   // (DESERT-73, ?desert73=new)
+const PORT_LUDO_DOORS = new Set(['kesh-house0', 'kesh-house4', 'house s40']);
 
 // ---------------------------------------------------------------- who is behind each door
 // Otringal (the Esmers' capital): the plaza, the south terrace, the high town, the lower town and the harbour
@@ -113,17 +115,24 @@ export const IHOMES = {
   's28': { k: 'bunkhouse', style: 'crew', keeper: 'ih_brann' },
   'hall': { k: 'dorm', style: 'school', shut: 'lamp', keeper: 'ih_joss' },
   'house s40': { k: 'keshhome', style: 'kesh', keeper: 'ih_leya' },
+  // DESERT-73 (?desert73=new; desert73.js): LBA2's Hacienda back on the north-east terrace. The bar house's east door leads
+  // into its bar, the owner behind the counter; the guest house stays shut, its sign on the door. (Last in the list: a room's
+  // place far away, IHOME_AT, follows its index; without the switch neither door is built, so neither is offered.)
+  'hacienda': { k: 'cafe', style: 'kesh', keeper: 'ih_hacowner' },
+  'hacienda guest': { ex: 'd73_guest', sign: 'CLOSED' },
 };
 export const EXCEPT = new Set(Object.keys(IHOMES).filter((d) => IHOMES[d].ex));
 export const roomOf = (d) => 'ih_' + d.replace(/--/g, '_m').replace(/-/g, '_').replace(/ /g, '_');   // (a space: desertold.js's 'house s40')
-const DESERT_OLD = new Set(['s28', 'hall', 'house s40']);   // (desertold.js's kept old houses)
+const DESERT_OLD = new Set(['s28', 'hall', 'house s40', 'hacienda', 'hacienda guest']);   // (desertold.js's kept old houses; DESERT-73's Hacienda)
 export const regionOf = (d) => (d.startsWith('kesh-') || d.startsWith('post-') || DESERT_OLD.has(d) ? 'desert' : d.startsWith('ham-') ? 'hamalayi' : 'isle_' + d.split('-')[0]);
 export const IHOME_IDS = Object.keys(IHOMES).filter((d) => !EXCEPT.has(d)).map(roomOf);
 const DOOR = Object.fromEntries(Object.keys(IHOMES).map((d) => [roomOf(d), d]));
 export const doorOf = (r) => DOOR[r] || null;
 // #45 (25.11): the name of a room here on the map and in a save, when it has no room_<id> name of its own (mapdraw.js
 // roomName): its kind and its place, "Tea room, Otringal" (text/map.js ihn_<kind>, ihn_fmt). The ids were shown before
-const PLACE_OF = (d) => { const reg = regionOf(d); return reg.startsWith('isle_') ? reg : d.startsWith('kesh-') ? 'mp_kesh' : d.startsWith('post-') ? 'mp_post' : d.startsWith('ham-lhar') ? 'mp_lhar' : d.startsWith('ham-obs') ? 'mp_observatory' : reg === 'hamalayi' ? 'map_hamalayi' : 'map_desert'; };
+// (DESERT-73, ?desert73=new: the rooms of Port Ludo's old houses, S39 and S35 (kesh0, kesh4) and S40, are named for Port
+//  Ludo; the Hacienda's for itself)
+const PLACE_OF = (d) => { const reg = regionOf(d); return D73 && PORT_LUDO_DOORS.has(d) ? 'mp_portludo' : D73 && d === 'hacienda' ? 'mp_hacienda' : reg.startsWith('isle_') ? reg : d.startsWith('kesh-') ? 'mp_kesh' : d.startsWith('post-') ? 'mp_post' : d.startsWith('ham-lhar') ? 'mp_lhar' : d.startsWith('ham-obs') ? 'mp_observatory' : reg === 'hamalayi' ? 'map_hamalayi' : 'map_desert'; };
 export function ihomeName(id, t) {
   const d = doorOf(id), H = d && IHOMES[d];
   return H?.k ? t('ihn_fmt', { kind: t('ihn_' + H.k), place: t(PLACE_OF(d)) }) : null;
@@ -147,6 +156,9 @@ export const KEEPERS = {
   ih_brann: { room: roomOf('s28'), char: 'worker', color: '#e8c070', stand: 'table', phase: 'kesh', when: 'crew' },
   ih_joss: { room: roomOf('hall'), char: 'desertkid_b', color: '#b8c8ff', stand: 'table', phase: 'kesh' },
   ih_leya: { room: roomOf('house s40'), char: 'desertkid', color: '#f0c8a0', stand: 'table', phase: 'kesh' },
+  // (DESERT-73: the Hacienda's owner, a Grobo, LBA2's; behind the counter. Only with the switch: without it the room has no
+  //  door, and a keeper whose room is never built would be listed with nobody to stand in it)
+  ...(D73 ? { ih_hacowner: { room: roomOf('hacienda'), char: 'farmerC', color: '#d8b8e8', phase: 'kesh' } } : {}),
 };
 export const IH = {};
 
@@ -405,7 +417,7 @@ const SIZE = {
   'post-cabin0': { w: 7.0, d: 3.4 }, 'post-cabin1': { w: 6.0, d: 3.2 }, 'post-cabin2': { w: 5.0, d: 3.2 },
   'ham-landing0': { w: 4.4, d: 3.6 }, 'ham-lhar0': { w: 5.5, d: 4.4 }, 'ham-lhar1': { w: 6.2, d: 4.6 }, 'ham-lhar2': { w: 5.0, d: 4.2 },
   'ham-lhar3': { w: 4.8, d: 4.0 }, 'ham-lhar4': { w: 5.2, d: 4.2 }, 'ham-obs0': { w: 3.2, d: 2.4 },
-  's28': { w: 7.19, d: 2.47 }, 'hall': { w: 10.19, d: 7.02 }, 'house s40': { w: 6.08, d: 7.6 },   // (the tower's door is in its long west side; the hall's in its north)
+  's28': { w: 7.19, d: 2.47 }, 'hall': { w: 10.19, d: 7.02 }, 'house s40': { w: 6.08, d: 7.6 }, 'hacienda': { w: 7.43, d: 4.46 },   // (the tower's door is in its long west side; the hall's in its north)
 };
 export const buildIHome = (rid) => (scene, physics) => build(rid, scene, physics);
 

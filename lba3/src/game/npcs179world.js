@@ -9,6 +9,7 @@
 // Each place is one merged Kit (a handful of draws) in the area's own group; what is walked round gets a low collider.
 import * as THREE from 'three';
 import { Kit, MAT, rbox, cyl, sphere } from './props.js';
+import { D73, PITCH73, GLEB73 } from './desert73.js';   // (DESERT-73, ?desert73=new: the bowls on Port Ludo's square)
 
 // ------------------------------------------------------------------ the people's colours (characters.js DRESS_ROLES only)
 export const ZED_COLORS = { tunic: '#c8783a', tunicTrim: '#8a4a20', pants: '#5a6a3a', belt: '#4a3a2a', shoes: '#3a2a1a' };   // (a rust work shirt, olive trousers)
@@ -58,11 +59,11 @@ export function buildCitadelBits(game) {
 // counter's line, 1.5 m and more off the door's way in
 export const BLOOP = { case: { x: -2.2, z: 3.32 }, bust: { x: -3.2, z: 3.4 }, setBulb: null, caseAt: null };   // (the bust 1.3 m and the case 2 m off the door's arrival point (−3.85, 2.25))
 // Kesh (desert.js's frame): the pitch south-east of the yacht stop's board (−21.6, 15.2), 8 m off the yacht's lines
-export const PITCH = { jack: { x: -18.3, z: 19.0 },
+export const PITCH = D73 ? PITCH73 : { jack: { x: -18.3, z: 19.0 },
   people: { anatole: { x: -20.2, z: 19.3, a: Math.PI / 2 - 0.15 }, carlo: { x: -16.4, z: 18.7, a: -Math.PI / 2 - 0.15 } } };
 // Gleb the Chronicler: Citadel's square by its notice board (citydress.js, (−36.4, −15.2)), off its reading place;
 // Kesh beside the yacht stop's board, watching the bowls; Zeelich's street by the plaza (zeelich.js's frame, x + 2400)
-export const GLEB_SPOTS = { citadel: { x: -34.6, z: -14.9, a: -0.6 }, kesh: { x: -23.4, z: 17.4, a: Math.PI / 2 }, zeelich: { x: -16.5, z: -4.4, a: -1.04 } };
+export const GLEB_SPOTS = { citadel: { x: -34.6, z: -14.9, a: -0.6 }, kesh: D73 ? GLEB73 : { x: -23.4, z: 17.4, a: Math.PI / 2 }, zeelich: { x: -16.5, z: -4.4, a: -1.04 } };
 // Leone beside Ker'aooc in the School's hall (from his spot: wizards.js npcSpots.keraooc), between him and the benches
 export const LEONE_AT = { dx: -1.35, dz: -1.2, da: 0 };
 // Colonel Kroptman (hamalayi.js's frame): by Lhar's shrine (−8, 13), then west of the monastery camp's fire (50, −40)

@@ -45,6 +45,7 @@ import { Plume } from '../engine/softfx.js';
 import { dressCamp, dressPost, tinted, tintedBatch, Wd } from './desertdress.js';
 import { buildOldPlaces, pavedAt, rillAt, coveAt, OLD_ROCKS, COURT, COURT_ROCKS, courtAt, courtClear, schoolDoorwayAt, SCHOOL_DOOR } from './desertold.js';
 import { buildTestStand, buildSteamDrive } from './teststand.js';
+import { D73, PORT_LUDO, pierSignTex, oldBoards } from './desert73.js';   // (DESERT-73, ?desert73=new: Port Ludo, the Hacienda)
 import {
   tm, pm, ctex, cached, bbox, boxUV, cyl, lathe, tube, Batch, member, rod, mesh, instances, cullInstances, lodInstances, LodBatch, emblemMaterial, emq, mergeGeos, BATCH,
 } from './kit.js';
@@ -610,12 +611,12 @@ export function* buildDesertSteps(scene, physics) {
       col({ type: 'box', x: (x0 + xe) / 2, z, hw: (xe - x0) / 2, hd: 1.8, top: y, seeThrough: true }); }
     for (const s of [-1, 1]) col({ type: 'box', x: (x0 + x1) / 2, z: z + s * 1.85, hw: (x1 - x0) / 2, hd: 0.08, top: y + 1, noStand: true, seeThrough: true });
     // a sign
-    const sg = new THREE.Mesh(emq(), new THREE.MeshStandardMaterial({ map: signTex('KESH'), roughness: 0.8 }));
+    const sg = new THREE.Mesh(emq(), new THREE.MeshStandardMaterial({ map: D73 ? pierSignTex() : signTex('KESH'), roughness: 0.8 }));   // (DESERT-73: PORT LUDO, Kesh under it)
     sg.scale.set(1.6, 0.6, 1); sg.position.set(x1 + 2, H(x1 + 2, z + 3.2) + 2.1, z + 3.2); sg.rotation.y = -Math.PI / 2; group.add(sg);
     rod(B, [x1 + 2.05, H(x1 + 2, z + 3.2), z + 2.6], [x1 + 2.05, H(x1 + 2, z + 3.2) + 2.4, z + 2.6], 0.05, darkWood);
     rod(B, [x1 + 2.05, H(x1 + 2, z + 3.2), z + 3.8], [x1 + 2.05, H(x1 + 2, z + 3.2) + 2.4, z + 3.8], 0.05, darkWood);
     // (DESERT-BAR: the island's boards and signs are read: story/desertlife.js. Each: where to stand, how near)
-    R.reads = [{ id: 'kesh', ...W(x1 + 0.9, z + 3.2), r: 1.6 }];
+    R.reads = [{ id: D73 ? 'portludo' : 'kesh', ...W(x1 + 0.9, z + 3.2), r: 1.6 }];
   }
   R.dock = { ...W(DOCK.x - 2, DOCK.z), a: Math.PI / 2 };
   // a coil of rope on the pier (chapter 4: for Hesk's sand-yacht)
@@ -1683,6 +1684,22 @@ export function* buildDesertSteps(scene, physics) {
   //  post's office are the story's doors in their chapters, offered instead there: story/prologue.js)
   for (const d of R.houseDoors) R.shutDoors.push({ id: 'kesh-house' + d.house, x: d.x, z: d.z, y: H(d.x - ox, d.z - oz), sill: d.sill, ry: d.ry });
   for (const d of R.postDoors || []) R.shutDoors.push(d);
+  // DESERT-73 (?desert73=new): Port Ludo's old houses keep LBA2's painted boards, faded: the beach bar's over S39's door
+  // (our kesh0, Brosk's store now) and the ferry ticket office's over S40's (Bashir's home now); read from before each
+  // door, off its way in (desertlife.js reads). The Hacienda's name board beside its door.
+  if (D73) {
+    const k0 = houseDoors[0], s40 = R.oldHomes?.s40, sp = [];
+    // (S39's over its door, above the awning, under the roof's edge; read from 1.6 m before the door, beside its way in)
+    if (k0) { const a = k0.ry, fx = Math.sin(a), fz = Math.cos(a), lx = Math.cos(a), lz = -Math.sin(a), bx = k0.sill.x, bz = k0.sill.z;
+      sp.push([bx + fx * 0.1, H(k0.sill.x, k0.sill.z) + 3.12, bz + fz * 0.1, a, 1.3, 0]); R.reads.push({ id: 'bar73', ...W(bx + fx * 1.6 + lx * 1.2, bz + fz * 1.6 + lz * 1.2), r: 1.0 }); }
+    if (s40?.sill) { const a = s40.ry, fx = Math.sin(a), fz = Math.cos(a), bx = s40.sill.x - ox, bz = s40.sill.z - oz, lx = Math.cos(a), lz = -Math.sin(a), sx = bx + lx * 1.6, sz = bz + lz * 1.6;
+      sp.push([sx + fx * 0.16, s40.y + 3.1, sz + fz * 0.16, a, 1.5, 1]); R.reads.push({ id: 'tickets73', ...W(sx + fx * 1.2, sz + fz * 1.2), r: 1.0 }); }   // (over the string course)
+    const hs = R.hacienda?.sign;
+    if (hs) sp.push([hs.x + 0.04, hs.y, hs.z, Math.PI / 2, 1.0, 2]);
+    if (sp.length) oldBoards(group, sp);
+    if (hs) R.reads.push({ id: 'hacienda', ...W(hs.x + 1.1, hs.z), r: 1.0 });
+    R.portLudo = W(PORT_LUDO.x, PORT_LUDO.z);
+  }
   yield;   // (TITLE-LOAD: a step of the build: the loading card paints between steps, regions.js buildAsync)
 
   B.build();
