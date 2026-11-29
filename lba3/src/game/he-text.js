@@ -6391,6 +6391,21 @@ Object.assign(STR.he, {
   th_j_vesk: 'וסק על הקו: תחנה שיכולה להגיד לא תגיד לא. זואי אמרה לו שהאנשים במקלט יכולים לפתוח לעצמם את המים.',
 });
 
+// ---- he/towncart.js
+// Hebrew for ../towncart.js (HE-TEXT, docs/lba-maturity/HE-TEXT.md): same keys, same placeholders, same number of
+// entries in a list. A key missing here shows the English.
+
+Object.assign(STR.he, {
+  p_towncart: 'לנסוע',
+  tc_title: 'עגלת העיר: לאן?',
+  tc_harbour: 'רציף הנמל',
+  tc_plaza: 'כיכר העיר',
+  tc_lane: 'רחוב החרקים',
+  tc_bridge: 'הגשר לנמל החלל',
+  tc_station: 'המדרגות לתחנה',
+  mp_cart: 'תחנת עגלה',
+});
+
 // ---- he/walkers.js
 // Hebrew for ../walkers.js (HE-TEXT, docs/lba-maturity/HE-TEXT.md): same keys, same placeholders, same number of
 // entries in a list. A key missing here shows the English.
