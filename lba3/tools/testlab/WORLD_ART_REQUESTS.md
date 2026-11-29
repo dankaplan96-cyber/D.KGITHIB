@@ -6167,3 +6167,78 @@ Six vertices with **zero-length normals** in a sloped stone trim of the flat tow
 - **CPU by section (p50, GTX High 1366):** the lane: render submission main 3.2 ms, other 1.2, shadow 0.6, post 0.2; people 0.9; physics 0.2; camera 0.2; other simulation 0.8; total work p95 9.2 ms. **The plateau is the heaviest scene: submission main 8.2 ms (p95 9.3), 616 draw calls, 1.68 M triangles**, work p95 14.7 ms. The depot: submission main 2.0, people 1.1, work p95 7.4. On the UHD 630: simulation 2.5–3.4 ms, render submission 4.4–7.1: the CPU is not the limit there; it is GPU-bound at Medium until Auto steps down.
 - **The hitches:** single frames of 350–440 ms on the GTX (the plateau at High twice, the depot fight under Auto) and 1.34 s on the UHD 630 on the plateau while Auto was changing step. Candidates for PERF-167 to confirm: shaders compiled on first sight (a new place, the fight's effects) and a quality step's re-compile (MSAA/bloom/shadow changes). They are what to chase; the steady rate is fine on the GTX.
 - `game.autoQ.report()` per spot is in the logs (GTX: `High … 8 lamps … full far detail`; UHD: Medium → Medium-lean). Logs `captures/hw-84/perf84-*.log`, the script `perf84.mjs`.
+
+## ORDER-81 (the desktop, 28.11): LBA1's Principal Island, reference for #68
+**Numbers in `tools/testlab/ref-principal.json`** (from the user's own LBA1, SCENE.HQR island 1 = 26 scenes, LBA_GRI/LBA_BLL grids; numbers only). Conversion: 1 LBA unit = 2.07/1238 m (Twinsen 2.07 m, as `tools/lba2-islands.py`): **a grid cell 0.856 m, a height layer 0.428 m; a scene's grid 64 × 64 cells = 54.8 × 54.8 m**. LBA1's islands are not one map: each scene is its own cube, joined by door zones.
+1. **Places** (scene numbers; names are our reading of each scene's shape, size and doors, plus memory of the game: *likely*, not checked in the game itself; no picture of the original was taken: the DOS game can't be driven to each scene from here):
+   - **18 — the harbour** (1,372 m², up to 9.9 m): the ferry to Citadel (doors to scene 0), and on to 10, 12, 19. The hero starts here.
+   - **19 — the square/market by the harbour** (2,156 m², 3.0–7.3 m, many small blocks): between the harbour (18) and the town (13).
+   - **13 — the town (the old burg)** (2,991 m², 0.4–10.7 m, the most levels: 19): houses on terraces; **ten interiors** open off it: 26, 27, 28, 29, 30, 31, 32, 56, 58 (homes and shops, 133–220 m² each) and on to 12, 19, 25.
+   - **12 — the crossroads** (2,929 m², 0.4–10.7 m): walls and a long ledge; to 11, 13, 17, 18 and **105** (a long L-shaped passage, 1,109 m², 0.4–10.7 m: likely the sewers/underpass), and 17.
+   - **11 — the water quarter** (3,002 m², much of it water): two interiors 22 (199 m²) and 23 (246 m²).
+   - **10 — the big building by the harbour** (1,943 m², up to 10.7 m): a large block with long parallel rows inside, water on its south side, only a door back to the harbour: likely **the library**.
+   - **25 — the open ground behind the town** (3,002 m², low: 0.4–5.6 m, scattered big blocks): to 13, the small interior 52 (162 m²) and **37/38**, a two-level building (756 + 246 m², 9.4 m high: likely FunFrock's old fortress/the castle).
+   - **17 — a flat walled ground** (3,002 m², 1.3–5.6 m) with no exit door of its own (left by a script): from 12.
+   - **24 — the island's second harbour** (2,949 m², 2.1–9.0 m): doors **only to other islands** (Citadel's scene 4, island 2's 39, island 3's 42, island 4's 59) and one interior (102, 150 m²): reached by boat, not on foot from the town.
+   - Small rooms without a scene door (29, 61): reached by other zones (29: three type-2 zones; 61: type-4).
+2. **Measurements** (in the json): each exterior about **55 × 55 m**; the open ground 1,372–3,002 m² each, **~24,500 m² walkable over the ten large scenes (105, the passage, included)**; the town's main levels 0.4 … 10.7 m (terraces ~0.4–0.9 m apart), the harbour 1.3–8.6 m, the crossroads 0.4–10.3 m; interiors 133–246 m² (≈ 11–18 m across), the two-level building 31.7 × 24.0 m and 18.0 × 13.7 m.
+3. **Pictures:** our own height maps of the 26 scenes drawn from the numbers (each cell coloured by its height, the doors in red with their target scene, the hero start in blue): on the desktop, `C:\Users\danka\dev\lba3-bench\hw81\principal-heightmaps.png` (not committed). No screenshot of the original.
+4. **What fans remember** (from memory of LBA1, one line each; to check against the user's own memory):
+   - arriving by the ferry from Citadel into Principal's harbour;
+   - the library and the book that tells the legend;
+   - the old town's tight streets and terraces, houses to walk into;
+   - the locksmith and the shop (keys, the magic ball's upgrades, clovers);
+   - FunFrock's clones and soldiers on patrol: sneaking past in Discreet;
+   - the fortress/castle and getting into it;
+   - the passage under the town (sewers) as the way in;
+   - the tavern/bar and its regulars' gossip;
+   - the second harbour's boats to the other islands (Proxima, the desert);
+   - the island's look: blue water, stone quays, round towers, red roofs.
+The converter (reads the user's own files, writes numbers only) is on the desktop at `lba3-bench/hw81/principal.py`.
+
+### ORDER-81, checked in the original game (the desktop, 28.11)
+The user pointed to their own original LBA1 on this machine (the GOG copy's DOS version, under DOSBox): **every one of the 26 scenes was visited in the game itself** (a separate copy of the game folder, the installed game untouched; a save that starts Twinsen in the scene, loaded from the menu, a window shot, then the scene confirmed from the save the game writes on quitting). 56 views; the pictures stay on the desktop (`lba3-bench/hw81/dos/shots`, `v*.png`), not committed. `ref-principal.json` now has a `place` line per scene. **Corrections to the list above** (the shape-only guesses were half wrong):
+- **10 = the Library** (right): two floors of reading halls, shelves, desks, a roped-off display. **18 is not the harbour**: it is **the gardens in front of the Library** (its stairs, benches, flower beds, a pond, a guard post with soldiers, one asleep).
+- **Port-Belooga** (the holomap's name for the harbour) is **11**: stone quays, lifebuoys, crates, townsfolk (not "a water quarter"). Off it: 22 (a stairwell) and **23 = the Forger's Cell** (the holomap's name; a jail cell).
+- **12 is not a crossroads**: it is **the military grounds round FunFrock's headquarters** (FF banners, barbed wire, tank traps, guards), and **105 is not a passage under the town: it is Dr FunFrock's headquarters** (the holomap's name; pipes and vents, an office with his bust, a safe, cells).
+- **19 is not a market**: it is **the army camp** (guard post, water tanks on wheels, tents, sandbags, a pier).
+- **13 = the old town** (right): thatched stone houses on terraces. Its interiors: 26 a shop, **27 the locksmith** (keys on the walls), 28/29/58 homes, **30 the tavern**, 31 a cellar, **32 a stable**, 56 a tiled cellar.
+- **17 is not a walled ground**: the shore with **ancient ruins** (a carved round stone arch by the water).
+- **24 = the landing for the other islands** (right): fields, a small pier, a cottage (102).
+- **25 = the outskirts** (woods, a cottage 52, the coast); **37/38** are a walled yard and a tiled water room with a basin and a ladder: likely **the Water Tower** (the holomap lists one on Principal; our reading, not confirmed by a sign). Not a fortress: the island's "fortress" is FunFrock's headquarters (105).
+- In the list of what fans remember, "the fortress/castle" and "the passage under the town" become **FunFrock's headquarters** and **the Forger's Cell**; the rest stands.
+
+### Three proposals from the original's Principal Island (the user approved passing them on, 28.11)
+Seen in the original while checking ORDER-81; none exists in our game today (a grep of `lba3/src`: no locksmith, no water tower, no sleeping guard; the tavern, the library, the sentries and the sewers do exist). Per our rules, **each waits for the cloud to say whether it has a story purpose** before anything is built; nothing is meant as filling.
+1. **A sleeping guard at a guard post** (the original's 18, the Library's gardens: one of the soldiers asleep at his post). A short stealth beat for Discreet: slip past him quietly, or wake him by running. Needs no new system if a sentry can already sit in a "sleeping" state with a smaller hearing radius.
+2. **A locksmith** (the original's 27: keys on the walls, a counter). A clear place to buy or be given a key, if we have (or plan) locked doors that need one; otherwise it is clutter and should not be built.
+3. **A water tower** (the holomap lists one on Principal; 37/38 in our reading). A tall landmark seen from far off that can be climbed: a view point, or a step of a quest (a valve, something hidden at the top). Only if a quest gives it a reason.
+
+## ORDER-86: the hitches named (PERF-167 A; the desktop = the user's Acer Nitro, 28-29.11)
+Today's head (`origin/ccr-c1c2c4b9-dep6ed` as of 28.11 evening), ORDER-84's spots + the station yard, 30 s of play each (perf84's keys), watched **from the moment Twinsen is put there** (the arrival counts). Every frame over 50 ms kept with its fields, the fields of **the frame before it** (`why`'s "frame before: work N ms" is that frame's: its sim/render/sections are what made the interval long), the browser's long animation frames over it, `performance.memory` before/after. Script: `lba3-bench/hw86/hitch86.mjs` (local).
+
+**GPUs (chrome://gpu, `*ACTIVE*`):** Chrome → GTX 1050 (GPU1 active; the per-app High-performance setting). The repo's desktop app (Electron, `force_high_performance_gpu`) → **also the GTX**, with no Windows setting: the UHD 630 is reached only by the local bench copy's `force_low_power_gpu`. So the user's installed game runs on the GTX here; PERF-167's "may run on the UHD 630" does not hold for the app on this machine.
+
+| run | quality | frames > 100 ms | > 50 ms |
+|---|---|---|---|
+| Chrome GTX 1920×1080 | High, by hand | **0** | 1 |
+| Chrome GTX 1920×1080 | Auto (held at High) | **0** | 17 |
+| app (Electron) GTX 1710×962 | Auto (High) | 0 (one of exactly 100 ms) | 1 |
+| app UHD 630 1710×962 | Auto (Medium → Medium-lean) | 4–5 (3 runs) | 8–13 |
+| app UHD 630 | High, by hand | 2 (+ many 67–100) | 17 |
+
+ORDER-84's GTX hitches (351/386 ms plateau High, 437 ms depot Auto) **are gone** on today's head: 4 spots × 2 presets, arrivals included, no frame over 100 ms on the GTX.
+
+**Hitch → named cause (UHD 630; each seen in 2–3 runs at the same moment):**
+| hitch | where / when | named cause (from the frame before) | screen |
+|---|---|---|---|
+| **1083–1116 ms**, then 100–133, 117, 67 ms | plateau, ~29 s in | **Auto steps Medium → Medium-lean in play**: "other sim 1098–1117 ms" = the step applied inside the sim, **26 + 34–36 + 12–15 = 72–77 shader programs compiled synchronously**, + "submit shadow 54"; then "shadow cache rebuilt" (83 ms) on the next frame drawn | black (~1.4 s of black mid-walk) |
+| **1716 ms** (lane arrival) / **700 ms** (plateau arrival, another run) | the first frames at a spot, **High picked by hand** | **the governor steps hand-picked High down to Medium** (`autoQ`: "quality: high (chosen by hand?) · governor on", runs Medium): "+11 textures (11 of them render targets)", **"submit main 1642 / 634 ms"**, no program counted: the new targets, then the first draws into them (ANGLE/driver work inside the draw calls, likely the D3D shader variants for the new target layout) | **in view** (not black) |
+| **88–100 ms** (+ 21–23 ms the frames after) | plateau, ~7 s into the roam (backing up / turning after the first walk) | **`camRig.update` 83–88 ms in one frame** (split: rig 87.9 ms, occluder fade 0); also 36 ms at the lane's arrival | in view |
+| 60–100 ms, repeated | lane ~18 s in; plateau after the step | **"submit main" 57–92 ms in one frame, no job named** (no new program/geometry/texture), 30–70 uploads / 300–1100 KB, main thread busy (long animation frame, no script attributed): probably first use of something in the draw (ANGLE's lazy shader variants or a buffer upload sync); **not confirmed** | in view |
+| 83 ms (depot), 67 ms (station) | arrivals | "shadow cache rebuilt" (+3 geometries at the station), submit main 60–83 | depot black, station in view |
+
+Not seen in any hitch: GC (one "GC −21 MB" in a 67 ms black frame), walk-planner bursts, texture-array uploads, physics over 36 ms (36 ms once at the plateau arrival).
+**Memory** (`usedJSHeapSize`): 680–860 MB in play on every run; **1.35–1.39 GB** right after the Continue load on three of the UHD runs, falling to ~710 MB within the first spot (a major GC with no hitch over 50 ms named for it). Limit 4192 MB.
+
+**Which cause dominates (for the worker on A):** on the GTX nothing is left to name. On the UHD 630: (1) Auto's in-play step compiling ~75 programs synchronously (1.1 s + 0.4 s, black), and (2) the **governor stepping a hand-picked High down in view** (0.7–1.7 s, not black; PERF-167 assumed a hand-picked High switches the governor off: it does not here). Then (3) `camRig.update`'s 88 ms frame at the plateau, (4) unnamed 60–90 ms submissions.
