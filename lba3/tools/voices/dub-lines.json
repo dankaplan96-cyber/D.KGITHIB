@@ -1775,6 +1775,1676 @@
    "id": "kesa",
    "key": "rs_kesa_f1",
    "pass": 4
+  },
+  {
+   "ch": "zeelich",
+   "id": "zoe",
+   "key": "idle_generic"
+  },
+  {
+   "ch": "zeelich",
+   "id": "arthur",
+   "key": "idle_generic"
+  },
+  {
+   "ch": "zeelich",
+   "id": "vesk",
+   "key": "idle_generic"
+  },
+  {
+   "ch": "dig",
+   "id": "dkid",
+   "key": "c4_kid_1"
+  },
+  {
+   "ch": "dig",
+   "id": "dkid",
+   "key": "c4_kid_pump"
+  },
+  {
+   "ch": "dig",
+   "id": "dkid",
+   "key": "k_sani_wind"
+  },
+  {
+   "ch": "dig",
+   "id": "safi",
+   "key": "rs_safi_kdry"
+  },
+  {
+   "ch": "dig",
+   "id": "safi",
+   "key": "rs_safi_work"
+  },
+  {
+   "ch": "dig",
+   "id": "safi",
+   "key": "rs_safi_0"
+  },
+  {
+   "ch": "dig",
+   "id": "tamu",
+   "key": "rs_tamu_kdry"
+  },
+  {
+   "ch": "dig",
+   "id": "tamu",
+   "key": "rs_tamu_0"
+  },
+  {
+   "ch": "dig",
+   "id": "tamu",
+   "key": "rs_tamu_1"
+  },
+  {
+   "ch": "dig",
+   "id": "sc_pupa",
+   "key": "rs_sc_pupa_work"
+  },
+  {
+   "ch": "dig",
+   "id": "sc_pupa",
+   "key": "rs_sc_pupa_0"
+  },
+  {
+   "ch": "dig",
+   "id": "sc_pupa",
+   "key": "rs_sc_pupa_1"
+  },
+  {
+   "ch": "dig",
+   "id": "sc_pupb",
+   "key": "rs_sc_pupb_work"
+  },
+  {
+   "ch": "dig",
+   "id": "sc_pupb",
+   "key": "rs_sc_pupb_0"
+  },
+  {
+   "ch": "dig",
+   "id": "sc_pupb",
+   "key": "rs_sc_pupb_1"
+  },
+  {
+   "ch": "dig",
+   "id": "sc_pupc",
+   "key": "rs_sc_pupc_0"
+  },
+  {
+   "ch": "dig",
+   "id": "sc_pupc",
+   "key": "rs_sc_pupc_1"
+  },
+  {
+   "ch": "dig",
+   "id": "oni",
+   "key": "pp_oni_1"
+  },
+  {
+   "ch": "dig",
+   "id": "oni",
+   "key": "pp_oni_2"
+  },
+  {
+   "ch": "dig",
+   "id": "oni",
+   "key": "pp_oni_nofork"
+  },
+  {
+   "ch": "dig",
+   "id": "oni",
+   "key": "pp_oni_wait"
+  },
+  {
+   "ch": "dig",
+   "id": "brin",
+   "key": "rs_brin_f0"
+  },
+  {
+   "ch": "dig",
+   "id": "brin",
+   "key": "rs_brin_f1"
+  },
+  {
+   "ch": "dig",
+   "id": "esren",
+   "key": "rs_esren_f0"
+  },
+  {
+   "ch": "dig",
+   "id": "esren",
+   "key": "rs_esren_f1"
+  },
+  {
+   "ch": "dig",
+   "id": "gunda",
+   "key": "rs_gunda_work"
+  },
+  {
+   "ch": "dig",
+   "id": "gunda",
+   "key": "rs_gunda_f0"
+  },
+  {
+   "ch": "dig",
+   "id": "gunda",
+   "key": "rs_gunda_f1"
+  },
+  {
+   "ch": "dig",
+   "id": "bibi",
+   "key": "rs_bibi_f0"
+  },
+  {
+   "ch": "dig",
+   "id": "bibi",
+   "key": "rs_bibi_f1"
+  },
+  {
+   "ch": "dig",
+   "id": "ennu",
+   "key": "rs_ennu_f0"
+  },
+  {
+   "ch": "dig",
+   "id": "ennu",
+   "key": "rs_ennu_f1"
+  },
+  {
+   "ch": "dig",
+   "id": "oshra",
+   "key": "rs_oshra_f1"
+  },
+  {
+   "ch": "dig",
+   "id": "oshra",
+   "key": "rs_oshra_f0"
+  },
+  {
+   "ch": "dig",
+   "id": "zr_fennick",
+   "key": "idle_generic"
+  },
+  {
+   "ch": "dig",
+   "id": "zr_oma",
+   "key": "idle_generic"
+  },
+  {
+   "ch": "dig",
+   "id": "zr_yarra",
+   "key": "idle_generic"
+  },
+  {
+   "ch": "dig",
+   "id": "zr_tuppa",
+   "key": "idle_generic"
+  },
+  {
+   "ch": "dig",
+   "id": "zr_brask",
+   "key": "idle_generic"
+  },
+  {
+   "ch": "dig",
+   "id": "cs_corla",
+   "key": "cs_corla_fly"
+  },
+  {
+   "ch": "dig",
+   "id": "cs_corla",
+   "key": "cs_corla_islands"
+  },
+  {
+   "ch": "dig",
+   "id": "lf_ossel",
+   "key": "idle_generic"
+  },
+  {
+   "ch": "dig",
+   "id": "ow_tali",
+   "key": "ow_hi_1"
+  },
+  {
+   "ch": "dig",
+   "id": "ow_tali",
+   "key": "ow_hi_2"
+  },
+  {
+   "ch": "dig",
+   "id": "ow_tali",
+   "key": "ow_busy"
+  },
+  {
+   "ch": "dig",
+   "id": "anatole",
+   "key": "an_0"
+  },
+  {
+   "ch": "dig",
+   "id": "anatole",
+   "key": "an_1"
+  },
+  {
+   "ch": "dig",
+   "id": "carlo",
+   "key": "ca_1"
+  },
+  {
+   "ch": "dig",
+   "id": "carlo",
+   "key": "ca_0"
+  },
+  {
+   "ch": "dig",
+   "id": "gleb",
+   "key": "gl_kesh73"
+  },
+  {
+   "ch": "dig",
+   "id": "wiseman",
+   "key": "wm_0"
+  },
+  {
+   "ch": "dig",
+   "id": "wiseman",
+   "key": "wm_1"
+  },
+  {
+   "ch": "dig",
+   "id": "wiseman",
+   "key": "wm_2"
+  },
+  {
+   "ch": "dig",
+   "id": "bu_dunya",
+   "key": "bu_du_0"
+  },
+  {
+   "ch": "dig",
+   "id": "bu_dunya",
+   "key": "bu_du_1"
+  },
+  {
+   "ch": "dig",
+   "id": "bu_dunya",
+   "key": "bu_du_2"
+  },
+  {
+   "ch": "dig",
+   "id": "bu_tobi",
+   "key": "bu_tb_ask1"
+  },
+  {
+   "ch": "dig",
+   "id": "bu_tobi",
+   "key": "bu_tb_ask2"
+  },
+  {
+   "ch": "dig",
+   "id": "bu_tobi",
+   "key": "bu_tb_wait"
+  },
+  {
+   "ch": "dig",
+   "id": "bu_tobi",
+   "key": "bu_tb_hint"
+  },
+  {
+   "ch": "steam",
+   "id": "ilka",
+   "key": "w5b_ilka1"
+  },
+  {
+   "ch": "steam",
+   "id": "ilka",
+   "key": "w5b_ilka2"
+  },
+  {
+   "ch": "steam",
+   "id": "ilka",
+   "key": "w5b_ilka3"
+  },
+  {
+   "ch": "steam",
+   "id": "weaver",
+   "key": "k_lumi_1"
+  },
+  {
+   "ch": "steam",
+   "id": "weaver",
+   "key": "k_lumi_2"
+  },
+  {
+   "ch": "steam",
+   "id": "weaver",
+   "key": "k_lumi_wait"
+  },
+  {
+   "ch": "steam",
+   "id": "safi",
+   "key": "rs_safi_1"
+  },
+  {
+   "ch": "steam",
+   "id": "safi",
+   "key": "rs_safi_ksteam"
+  },
+  {
+   "ch": "steam",
+   "id": "tamu",
+   "key": "rs_tamu_2"
+  },
+  {
+   "ch": "steam",
+   "id": "tamu",
+   "key": "rs_tamu_ksteam"
+  },
+  {
+   "ch": "steam",
+   "id": "bashir",
+   "key": "rs_bashir_2"
+  },
+  {
+   "ch": "steam",
+   "id": "bashir",
+   "key": "rs_bashir_3"
+  },
+  {
+   "ch": "steam",
+   "id": "bashir",
+   "key": "rs_bashir_ksteam"
+  },
+  {
+   "ch": "steam",
+   "id": "dg_surv",
+   "key": "rs_dg_surv_pack"
+  },
+  {
+   "ch": "steam",
+   "id": "dg_cook",
+   "key": "rs_dg_cook_pack"
+  },
+  {
+   "ch": "steam",
+   "id": "dg_haul",
+   "key": "rs_dg_haul_1"
+  },
+  {
+   "ch": "steam",
+   "id": "dg_haul",
+   "key": "rs_dg_haul_pack"
+  },
+  {
+   "ch": "steam",
+   "id": "dg_porter",
+   "key": "rs_dg_porter_1"
+  },
+  {
+   "ch": "steam",
+   "id": "dg_porter",
+   "key": "rs_dg_porter_pack"
+  },
+  {
+   "ch": "steam",
+   "id": "dg_clerk",
+   "key": "rs_dg_clerk_pack"
+  },
+  {
+   "ch": "steam",
+   "id": "cs_corla",
+   "key": "cs_corla_steam"
+  },
+  {
+   "ch": "steam",
+   "id": "anatole",
+   "key": "an_ferry"
+  },
+  {
+   "ch": "steam",
+   "id": "carlo",
+   "key": "ca_ferry"
+  },
+  {
+   "ch": "steam",
+   "id": "bu_dunya",
+   "key": "bu_du_steam"
+  },
+  {
+   "ch": "pass",
+   "id": "dkid",
+   "key": "idle_generic"
+  },
+  {
+   "ch": "pass",
+   "id": "dtrader",
+   "key": "idle_generic"
+  },
+  {
+   "ch": "pass",
+   "id": "weaver",
+   "key": "idle_generic"
+  },
+  {
+   "ch": "pass",
+   "id": "pim",
+   "key": "c6_pim_1"
+  },
+  {
+   "ch": "pass",
+   "id": "lhar1",
+   "key": "e2b_tashi_1"
+  },
+  {
+   "ch": "pass",
+   "id": "lhar1",
+   "key": "e2b_tashi_2"
+  },
+  {
+   "ch": "pass",
+   "id": "lhar1",
+   "key": "e2b_tashi_3"
+  },
+  {
+   "ch": "pass",
+   "id": "hero",
+   "key": "e2b_tw_tashi"
+  },
+  {
+   "ch": "pass",
+   "id": "lhar1",
+   "key": "e2b_tashi_4"
+  },
+  {
+   "ch": "pass",
+   "id": "safi",
+   "key": "rs_safi_kafter"
+  },
+  {
+   "ch": "pass",
+   "id": "tamu",
+   "key": "rs_tamu_kafter"
+  },
+  {
+   "ch": "pass",
+   "id": "lh_old",
+   "key": "rs_lh_old_lhar"
+  },
+  {
+   "ch": "pass",
+   "id": "lh_old",
+   "key": "rs_lh_old_0"
+  },
+  {
+   "ch": "pass",
+   "id": "lh_old",
+   "key": "rs_lh_old_1"
+  },
+  {
+   "ch": "pass",
+   "id": "lh_tam",
+   "key": "rs_lh_tam_lhar"
+  },
+  {
+   "ch": "pass",
+   "id": "lh_tam",
+   "key": "rs_lh_tam_work"
+  },
+  {
+   "ch": "pass",
+   "id": "lh_tam",
+   "key": "rs_lh_tam_0"
+  },
+  {
+   "ch": "pass",
+   "id": "lh_kid1",
+   "key": "rs_lh_kid1_lhar"
+  },
+  {
+   "ch": "pass",
+   "id": "lh_kid1",
+   "key": "rs_lh_kid1_0"
+  },
+  {
+   "ch": "pass",
+   "id": "lh_kid1",
+   "key": "rs_lh_kid1_1"
+  },
+  {
+   "ch": "pass",
+   "id": "lh_kid2",
+   "key": "rs_lh_kid2_lhar"
+  },
+  {
+   "ch": "pass",
+   "id": "lh_kid2",
+   "key": "rs_lh_kid2_0"
+  },
+  {
+   "ch": "pass",
+   "id": "lh_kid2",
+   "key": "rs_lh_kid2_1"
+  },
+  {
+   "ch": "pass",
+   "id": "lh_mira",
+   "key": "rs_lh_mira_lhar"
+  },
+  {
+   "ch": "pass",
+   "id": "lh_mira",
+   "key": "rs_lh_mira_0"
+  },
+  {
+   "ch": "pass",
+   "id": "lh_mira",
+   "key": "rs_lh_mira_1"
+  },
+  {
+   "ch": "pass",
+   "id": "lh_grum",
+   "key": "rs_lh_grum_lhar"
+  },
+  {
+   "ch": "pass",
+   "id": "lh_grum",
+   "key": "rs_lh_grum_0"
+  },
+  {
+   "ch": "pass",
+   "id": "lh_grum",
+   "key": "rs_lh_grum_1"
+  },
+  {
+   "ch": "pass",
+   "id": "cs_corla",
+   "key": "cs_corla_pass"
+  },
+  {
+   "ch": "pass",
+   "id": "ow_tali",
+   "key": "idle_generic"
+  },
+  {
+   "ch": "pass",
+   "id": "kroptman",
+   "key": "kr_0"
+  },
+  {
+   "ch": "pass",
+   "id": "kroptman",
+   "key": "kr_1"
+  },
+  {
+   "ch": "pass",
+   "id": "gleb",
+   "key": "gl_zee"
+  },
+  {
+   "ch": "pass",
+   "id": "gleb",
+   "key": "gl_zee2"
+  },
+  {
+   "ch": "pass",
+   "id": "wiseman",
+   "key": "wm_dig"
+  },
+  {
+   "ch": "observatory",
+   "id": "pim",
+   "key": "rf_pim_kite"
+  },
+  {
+   "ch": "observatory",
+   "id": "pim",
+   "key": "dx_kite_pim1"
+  },
+  {
+   "ch": "observatory",
+   "id": "pim",
+   "key": "dx_kite_pim2"
+  },
+  {
+   "ch": "observatory",
+   "id": "pim",
+   "key": "dx_kite_pim3"
+  },
+  {
+   "ch": "observatory",
+   "id": "pim",
+   "key": "dx_kite_pim_wait"
+  },
+  {
+   "ch": "observatory",
+   "id": "lhar2",
+   "key": "idle_generic"
+  },
+  {
+   "ch": "observatory",
+   "id": "lhar3",
+   "key": "idle_generic"
+  },
+  {
+   "ch": "observatory",
+   "id": "bashir",
+   "key": "rs_bashir_kafter"
+  },
+  {
+   "ch": "observatory",
+   "id": "lh_bero",
+   "key": "rs_lh_bero_mon"
+  },
+  {
+   "ch": "observatory",
+   "id": "lh_bero",
+   "key": "rs_lh_bero_work"
+  },
+  {
+   "ch": "observatory",
+   "id": "lh_bero",
+   "key": "rs_lh_bero_0"
+  },
+  {
+   "ch": "observatory",
+   "id": "lh_sana",
+   "key": "rs_lh_sana_mon"
+  },
+  {
+   "ch": "observatory",
+   "id": "lh_sana",
+   "key": "rs_lh_sana_0"
+  },
+  {
+   "ch": "observatory",
+   "id": "lh_sana",
+   "key": "rs_lh_sana_1"
+  },
+  {
+   "ch": "observatory",
+   "id": "lh_old",
+   "key": "rs_lh_old_mon"
+  },
+  {
+   "ch": "observatory",
+   "id": "lh_tam",
+   "key": "rs_lh_tam_1"
+  },
+  {
+   "ch": "observatory",
+   "id": "lh_tam",
+   "key": "rs_lh_tam_mon"
+  },
+  {
+   "ch": "observatory",
+   "id": "lh_kid1",
+   "key": "rs_lh_kid1_mon"
+  },
+  {
+   "ch": "observatory",
+   "id": "lh_kid2",
+   "key": "rs_lh_kid2_mon"
+  },
+  {
+   "ch": "observatory",
+   "id": "lh_mira",
+   "key": "rs_lh_mira_mon"
+  },
+  {
+   "ch": "observatory",
+   "id": "lh_grum",
+   "key": "rs_lh_grum_mon"
+  },
+  {
+   "ch": "observatory",
+   "id": "kroptman",
+   "key": "kr_mon"
+  },
+  {
+   "ch": "evacuation",
+   "id": "pippa",
+   "key": "w7m_pi_hook1"
+  },
+  {
+   "ch": "evacuation",
+   "id": "pippa",
+   "key": "w7m_pi_hook2"
+  },
+  {
+   "ch": "evacuation",
+   "id": "hero",
+   "key": "w7m_tw_hook"
+  },
+  {
+   "ch": "evacuation",
+   "id": "guard",
+   "key": "idle_generic"
+  },
+  {
+   "ch": "evacuation",
+   "id": "pim",
+   "key": "idle_generic"
+  },
+  {
+   "ch": "evacuation",
+   "id": "lhar1",
+   "key": "idle_generic"
+  },
+  {
+   "ch": "evacuation",
+   "id": "ilo",
+   "key": "rs_ilo_evac"
+  },
+  {
+   "ch": "evacuation",
+   "id": "aven",
+   "key": "rs_aven_evac"
+  },
+  {
+   "ch": "evacuation",
+   "id": "kira",
+   "key": "rs_kira_evac"
+  },
+  {
+   "ch": "evacuation",
+   "id": "safi",
+   "key": "rs_safi_kevac"
+  },
+  {
+   "ch": "evacuation",
+   "id": "tamu",
+   "key": "rs_tamu_kevac"
+  },
+  {
+   "ch": "evacuation",
+   "id": "lh_old",
+   "key": "rs_lh_old_mend"
+  },
+  {
+   "ch": "evacuation",
+   "id": "lh_tam",
+   "key": "rs_lh_tam_mend"
+  },
+  {
+   "ch": "evacuation",
+   "id": "lh_kid1",
+   "key": "rs_lh_kid1_mend"
+  },
+  {
+   "ch": "evacuation",
+   "id": "lh_kid2",
+   "key": "rs_lh_kid2_mend"
+  },
+  {
+   "ch": "evacuation",
+   "id": "gurt",
+   "key": "rs_gurt_e1"
+  },
+  {
+   "ch": "evacuation",
+   "id": "gurt",
+   "key": "rs_gurt_e0"
+  },
+  {
+   "ch": "evacuation",
+   "id": "zp_tosk",
+   "key": "rs_zp_tosk_e0"
+  },
+  {
+   "ch": "evacuation",
+   "id": "rhun",
+   "key": "rs_rhun_e0"
+  },
+  {
+   "ch": "evacuation",
+   "id": "pema",
+   "key": "rs_pema_e0"
+  },
+  {
+   "ch": "evacuation",
+   "id": "dov",
+   "key": "rs_dov_e1"
+  },
+  {
+   "ch": "evacuation",
+   "id": "dov",
+   "key": "rs_dov_e0"
+  },
+  {
+   "ch": "evacuation",
+   "id": "gunda",
+   "key": "rs_gunda_e0"
+  },
+  {
+   "ch": "evacuation",
+   "id": "bibi",
+   "key": "rs_bibi_e0"
+  },
+  {
+   "ch": "evacuation",
+   "id": "cs_corla",
+   "key": "cs_corla_evac"
+  },
+  {
+   "ch": "evacuation",
+   "id": "amos",
+   "key": "am_evac"
+  },
+  {
+   "ch": "evacuation",
+   "id": "anatole",
+   "key": "an_evac"
+  },
+  {
+   "ch": "evacuation",
+   "id": "carlo",
+   "key": "ca_evac"
+  },
+  {
+   "ch": "evacuation",
+   "id": "kroptman",
+   "key": "kr_mend"
+  },
+  {
+   "ch": "evacuation",
+   "id": "wiseman",
+   "key": "wm_crisis"
+  },
+  {
+   "ch": "evacuation",
+   "id": "bu_dunya",
+   "key": "bu_du_evac"
+  },
+  {
+   "ch": "council",
+   "id": "nara",
+   "key": "e2b_nara_g1"
+  },
+  {
+   "ch": "council",
+   "id": "nara",
+   "key": "e2b_nara_g2"
+  },
+  {
+   "ch": "council",
+   "id": "zbee1",
+   "key": "zl_bz_i_council"
+  },
+  {
+   "ch": "council",
+   "id": "zmole1",
+   "key": "zl_grumm_council"
+  },
+  {
+   "ch": "council",
+   "id": "zmole2",
+   "key": "zl_snuff_i_council"
+  },
+  {
+   "ch": "council",
+   "id": "farmer1",
+   "key": "idle_generic"
+  },
+  {
+   "ch": "council",
+   "id": "farmer2",
+   "key": "idle_generic"
+  },
+  {
+   "ch": "council",
+   "id": "farmer3",
+   "key": "idle_generic"
+  },
+  {
+   "ch": "council",
+   "id": "zc_guard",
+   "key": "rs_zc_guard_0"
+  },
+  {
+   "ch": "council",
+   "id": "zc_guard",
+   "key": "rs_zc_guard_1"
+  },
+  {
+   "ch": "council",
+   "id": "zc_clerk",
+   "key": "rs_zc_clerk_0"
+  },
+  {
+   "ch": "council",
+   "id": "zc_clerk",
+   "key": "rs_zc_clerk_1"
+  },
+  {
+   "ch": "council",
+   "id": "zc_courier",
+   "key": "rs_zc_courier_work"
+  },
+  {
+   "ch": "council",
+   "id": "zc_courier",
+   "key": "rs_zc_courier_0"
+  },
+  {
+   "ch": "council",
+   "id": "zc_courier",
+   "key": "rs_zc_courier_1"
+  },
+  {
+   "ch": "council",
+   "id": "zc_petit",
+   "key": "rs_zc_petit_0"
+  },
+  {
+   "ch": "council",
+   "id": "zc_petit",
+   "key": "rs_zc_petit_1"
+  },
+  {
+   "ch": "council",
+   "id": "up_clerk",
+   "key": "rs_up_clerk_0"
+  },
+  {
+   "ch": "council",
+   "id": "up_courier",
+   "key": "rs_up_courier_0"
+  },
+  {
+   "ch": "council",
+   "id": "up_wait",
+   "key": "rs_up_wait_work"
+  },
+  {
+   "ch": "council",
+   "id": "up_wait",
+   "key": "rs_up_wait_0"
+  },
+  {
+   "ch": "council",
+   "id": "up_esmer",
+   "key": "rs_up_esmer_0"
+  },
+  {
+   "ch": "council",
+   "id": "up_guard",
+   "key": "rs_up_guard_0"
+  },
+  {
+   "ch": "council",
+   "id": "zr_fennick",
+   "key": "zr_fen_council"
+  },
+  {
+   "ch": "council",
+   "id": "zr_rezz",
+   "key": "zr_rez_council"
+  },
+  {
+   "ch": "council",
+   "id": "zr_oma",
+   "key": "zr_oma_council"
+  },
+  {
+   "ch": "council",
+   "id": "zr_yarra",
+   "key": "zr_yar_gleb"
+  },
+  {
+   "ch": "council",
+   "id": "zr_yarra",
+   "key": "zr_yar_council"
+  },
+  {
+   "ch": "council",
+   "id": "zr_tuppa",
+   "key": "zr_tup_council"
+  },
+  {
+   "ch": "council",
+   "id": "zr_brask",
+   "key": "zr_bra_council"
+  },
+  {
+   "ch": "council",
+   "id": "cs_corla",
+   "key": "cs_corla_council"
+  },
+  {
+   "ch": "council",
+   "id": "gleb",
+   "key": "gl_crisis"
+  },
+  {
+   "ch": "throttle",
+   "id": "nara",
+   "key": "zl_nara"
+  },
+  {
+   "ch": "throttle",
+   "id": "oku",
+   "key": "zl_oku"
+  },
+  {
+   "ch": "throttle",
+   "id": "zbee1",
+   "key": "zl_bz_i_mid"
+  },
+  {
+   "ch": "throttle",
+   "id": "zmole1",
+   "key": "zl_grumm_mid"
+  },
+  {
+   "ch": "throttle",
+   "id": "zmole2",
+   "key": "zl_snuff_i_mid"
+  },
+  {
+   "ch": "throttle",
+   "id": "ztri1",
+   "key": "zl_pel_mid"
+  },
+  {
+   "ch": "throttle",
+   "id": "tarra",
+   "key": "idle_generic"
+  },
+  {
+   "ch": "throttle",
+   "id": "ilka",
+   "key": "idle_generic"
+  },
+  {
+   "ch": "throttle",
+   "id": "yorna",
+   "key": "idle_generic"
+  },
+  {
+   "ch": "throttle",
+   "id": "yorna",
+   "key": "dx_pack_y1"
+  },
+  {
+   "ch": "throttle",
+   "id": "yorna",
+   "key": "dx_pack_y2"
+  },
+  {
+   "ch": "throttle",
+   "id": "clerk",
+   "key": "idle_generic"
+  },
+  {
+   "ch": "throttle",
+   "id": "chair",
+   "key": "idle_generic"
+  },
+  {
+   "ch": "throttle",
+   "id": "councilB",
+   "key": "idle_generic"
+  },
+  {
+   "ch": "throttle",
+   "id": "archivist",
+   "key": "idle_generic"
+  },
+  {
+   "ch": "throttle",
+   "id": "zr_fennick",
+   "key": "zr_fen_mid"
+  },
+  {
+   "ch": "throttle",
+   "id": "zr_oma",
+   "key": "zr_oma_mid"
+  },
+  {
+   "ch": "throttle",
+   "id": "zr_yarra",
+   "key": "zr_yar_mid"
+  },
+  {
+   "ch": "throttle",
+   "id": "zr_tuppa",
+   "key": "zr_tup_mid"
+  },
+  {
+   "ch": "throttle",
+   "id": "zr_brask",
+   "key": "zr_bra_mid"
+  },
+  {
+   "ch": "balances",
+   "id": "bersimon",
+   "key": "a_ber_ask"
+  },
+  {
+   "ch": "balances",
+   "id": "bersimon",
+   "key": "sw_ber1"
+  },
+  {
+   "ch": "balances",
+   "id": "bersimon",
+   "key": "sw_ber2"
+  },
+  {
+   "ch": "balances",
+   "id": "hero",
+   "key": "sw_tw_ber"
+  },
+  {
+   "ch": "balances",
+   "id": "bersimon",
+   "key": "sw_ber3"
+  },
+  {
+   "ch": "balances",
+   "id": "magus",
+   "key": "a_hougo_pearl_asked"
+  },
+  {
+   "ch": "balances",
+   "id": "magus",
+   "key": "ml_hougo_1"
+  },
+  {
+   "ch": "balances",
+   "id": "hero",
+   "key": "ml_tw_hougo"
+  },
+  {
+   "ch": "balances",
+   "id": "magus",
+   "key": "ml_hougo_2"
+  },
+  {
+   "ch": "balances",
+   "id": "fosse",
+   "key": "sw_fo1"
+  },
+  {
+   "ch": "balances",
+   "id": "fosse",
+   "key": "sw_fo2"
+  },
+  {
+   "ch": "balances",
+   "id": "hero",
+   "key": "sw_tw_fo"
+  },
+  {
+   "ch": "balances",
+   "id": "fosse",
+   "key": "sw_fo3"
+  },
+  {
+   "ch": "balances",
+   "id": "fosse",
+   "key": "sw_fo_again"
+  },
+  {
+   "ch": "balances",
+   "id": "keraooc",
+   "key": "a_ker_offer"
+  },
+  {
+   "ch": "balances",
+   "id": "sc_in1",
+   "key": "rs_sc_in1_work"
+  },
+  {
+   "ch": "balances",
+   "id": "sc_in1",
+   "key": "rs_sc_in1_0"
+  },
+  {
+   "ch": "balances",
+   "id": "sc_in2",
+   "key": "rs_sc_in2_0"
+  },
+  {
+   "ch": "balances",
+   "id": "sc_in2",
+   "key": "rs_sc_in2_1"
+  },
+  {
+   "ch": "balances",
+   "id": "sc_in3",
+   "key": "rs_sc_in3_work"
+  },
+  {
+   "ch": "balances",
+   "id": "sc_in3",
+   "key": "rs_sc_in3_0"
+  },
+  {
+   "ch": "balances",
+   "id": "tabata",
+   "key": "rs_tabata_0"
+  },
+  {
+   "ch": "balances",
+   "id": "tabata",
+   "key": "rs_tabata_1"
+  },
+  {
+   "ch": "balances",
+   "id": "tabata",
+   "key": "rs_tabata_2"
+  },
+  {
+   "ch": "balances",
+   "id": "hs_foreman",
+   "key": "hs_foreman_l"
+  },
+  {
+   "ch": "balances",
+   "id": "hs_cook",
+   "key": "hs_cook_l"
+  },
+  {
+   "ch": "balances",
+   "id": "hs_worker1",
+   "key": "hs_worker1_l"
+  },
+  {
+   "ch": "balances",
+   "id": "hs_worker2",
+   "key": "hs_worker2_l"
+  },
+  {
+   "ch": "balances",
+   "id": "hs_worker3",
+   "key": "hs_worker3_l"
+  },
+  {
+   "ch": "balances",
+   "id": "hs_worker4",
+   "key": "hs_worker4_l"
+  },
+  {
+   "ch": "balances",
+   "id": "leone",
+   "key": "le_0"
+  },
+  {
+   "ch": "balances",
+   "id": "leone",
+   "key": "le_1"
+  },
+  {
+   "ch": "balances",
+   "id": "leone",
+   "key": "le_2"
+  },
+  {
+   "ch": "survey",
+   "id": "bersimon",
+   "key": "a_ber_pearl1"
+  },
+  {
+   "ch": "survey",
+   "id": "bersimon",
+   "key": "a_ber_pearl2"
+  },
+  {
+   "ch": "survey",
+   "id": "bersimon",
+   "key": "a_ber_pearl3"
+  },
+  {
+   "ch": "survey",
+   "id": "lh_grum",
+   "key": "rs_lh_grum_mend"
+  },
+  {
+   "ch": "survey",
+   "id": "tabata",
+   "key": "rs_tabata_3"
+  },
+  {
+   "ch": "survey",
+   "id": "bl_wenna",
+   "key": "idle_generic"
+  },
+  {
+   "ch": "network",
+   "id": "pim",
+   "key": "c10_pim_1"
+  },
+  {
+   "ch": "network",
+   "id": "pim",
+   "key": "c10_pim_2"
+  },
+  {
+   "ch": "network",
+   "id": "safi",
+   "key": "rs_safi_knet"
+  },
+  {
+   "ch": "network",
+   "id": "tamu",
+   "key": "rs_tamu_knet"
+  },
+  {
+   "ch": "network",
+   "id": "bashir",
+   "key": "rs_bashir_knet"
+  },
+  {
+   "ch": "network",
+   "id": "zp_tosk",
+   "key": "rs_zp_tosk_a0"
+  },
+  {
+   "ch": "network",
+   "id": "cs_corla",
+   "key": "cs_corla_network"
+  },
+  {
+   "ch": "network",
+   "id": "leone",
+   "key": "le_after"
+  },
+  {
+   "ch": "network",
+   "id": "wiseman",
+   "key": "wm_after"
+  },
+  {
+   "ch": "network",
+   "id": "tessa",
+   "key": "idle_generic"
+  },
+  {
+   "ch": "network",
+   "id": "bl_hobb",
+   "key": "idle_generic"
+  },
+  {
+   "ch": "network",
+   "id": "bl_ferro",
+   "key": "idle_generic"
+  },
+  {
+   "ch": "network",
+   "id": "bl_halden",
+   "key": "idle_generic"
+  },
+  {
+   "ch": "network",
+   "id": "bl_quill",
+   "key": "idle_generic"
+  },
+  {
+   "ch": "network",
+   "id": "bl_corvin",
+   "key": "idle_generic"
+  },
+  {
+   "ch": "network",
+   "id": "bl_mags",
+   "key": "idle_generic"
+  },
+  {
+   "ch": "network",
+   "id": "bl_dunn",
+   "key": "idle_generic"
+  },
+  {
+   "ch": "network",
+   "id": "bl_sorrel",
+   "key": "idle_generic"
+  },
+  {
+   "ch": "network",
+   "id": "bl_brin",
+   "key": "idle_generic"
+  },
+  {
+   "ch": "network",
+   "id": "bl_ottie",
+   "key": "idle_generic"
+  },
+  {
+   "ch": "network",
+   "id": "bl_nuna",
+   "key": "idle_generic"
+  },
+  {
+   "ch": "network",
+   "id": "bl_fennick",
+   "key": "idle_generic"
+  },
+  {
+   "ch": "network",
+   "id": "bl_garrow",
+   "key": "idle_generic"
+  },
+  {
+   "ch": "network",
+   "id": "bl_odra",
+   "key": "idle_generic"
+  },
+  {
+   "ch": "network",
+   "id": "bl_jory",
+   "key": "idle_generic"
+  },
+  {
+   "ch": "shell",
+   "id": "hesk",
+   "key": "idle_generic"
+  },
+  {
+   "ch": "shell",
+   "id": "cs_corla",
+   "key": "cs_corla_shell"
+  },
+  {
+   "ch": "core",
+   "id": "vesk",
+   "key": "dp_vesk_fight"
+  },
+  {
+   "ch": "core",
+   "id": "dallan",
+   "key": "idle_generic"
+  },
+  {
+   "ch": "home",
+   "id": "zoe",
+   "key": "om_zoe_1b"
+  },
+  {
+   "ch": "home",
+   "id": "hero",
+   "key": "om_tw_1"
+  },
+  {
+   "ch": "home",
+   "id": "zoe",
+   "key": "om_zoe_2"
+  },
+  {
+   "ch": "home",
+   "id": "zoe",
+   "key": "om_zoe_3"
+  },
+  {
+   "ch": "home",
+   "id": "arthur",
+   "key": "om_ar_1"
+  },
+  {
+   "ch": "home",
+   "id": "arthur",
+   "key": "e2_ar_set1"
+  },
+  {
+   "ch": "home",
+   "id": "arthur",
+   "key": "e2_ar_set2b"
+  },
+  {
+   "ch": "home",
+   "id": "hero",
+   "key": "e2_tw_set"
+  },
+  {
+   "ch": "home",
+   "id": "arthur",
+   "key": "e2_ar_hide"
+  },
+  {
+   "ch": "home",
+   "id": "pim",
+   "key": "idle_pim_home"
+  },
+  {
+   "ch": "home",
+   "id": "felix",
+   "key": "rs_felix_home"
+  },
+  {
+   "ch": "home",
+   "id": "hero",
+   "key": "om_tw_inv"
+  },
+  {
+   "ch": "home",
+   "id": "brix",
+   "key": "om_brix_inv1"
+  },
+  {
+   "ch": "home",
+   "id": "brix",
+   "key": "om_brix_inv2"
+  },
+  {
+   "ch": "home",
+   "id": "brix",
+   "key": "om_brix_inv3"
+  },
+  {
+   "ch": "home",
+   "id": "brix",
+   "key": "om_brix_go"
+  },
+  {
+   "ch": "home",
+   "id": "maro",
+   "key": "rs_maro_home"
+  },
+  {
+   "ch": "home",
+   "id": "tilde",
+   "key": "rs_tilde_home"
+  },
+  {
+   "ch": "home",
+   "id": "marda",
+   "key": "rs_marda_home"
+  },
+  {
+   "ch": "home",
+   "id": "tobb",
+   "key": "rs_tobb_home"
+  },
+  {
+   "ch": "home",
+   "id": "safi",
+   "key": "rs_safi_khome"
+  },
+  {
+   "ch": "home",
+   "id": "tamu",
+   "key": "rs_tamu_khome"
+  },
+  {
+   "ch": "home",
+   "id": "bashir",
+   "key": "rs_bashir_khome"
+  },
+  {
+   "ch": "home",
+   "id": "lh_kid1",
+   "key": "rs_lh_kid1_home"
+  },
+  {
+   "ch": "home",
+   "id": "lh_kid2",
+   "key": "rs_lh_kid2_home"
+  },
+  {
+   "ch": "home",
+   "id": "cs_corla",
+   "key": "cs_corla_home"
+  },
+  {
+   "ch": "home",
+   "id": "dp_guard",
+   "key": "dp_guard_home"
+  },
+  {
+   "ch": "home",
+   "id": "dp_guard",
+   "key": "dp_guard_home_2"
+  },
+  {
+   "ch": "home",
+   "id": "dp_tolli",
+   "key": "dp_tolli_home"
+  },
+  {
+   "ch": "home",
+   "id": "dp_tolli",
+   "key": "dp_tolli_home_2"
+  },
+  {
+   "ch": "home",
+   "id": "dp_sala",
+   "key": "dp_sala_home"
+  },
+  {
+   "ch": "home",
+   "id": "dp_sala",
+   "key": "dp_sala_home_2"
+  },
+  {
+   "ch": "home",
+   "id": "amos",
+   "key": "am_home"
+  },
+  {
+   "ch": "home",
+   "id": "anatole",
+   "key": "an_home"
+  },
+  {
+   "ch": "home",
+   "id": "carlo",
+   "key": "ca_home"
+  },
+  {
+   "ch": "home",
+   "id": "kroptman",
+   "key": "kr_home"
+  },
+  {
+   "ch": "home",
+   "id": "bu_dunya",
+   "key": "bu_du_home"
+  },
+  {
+   "ch": "home",
+   "id": "ume",
+   "key": "rs_ume_home"
   }
  ],
  "speaker": {},
