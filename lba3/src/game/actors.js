@@ -424,7 +424,11 @@ export class Hero extends Actor {
       this.gravity = null;
       // (RELEASE-AUDIT-v96 A-1: at 0 life damage() has already started the clover's knockdown, whose get-up refills him,
       //  or his death: a second knockdown here replaced it and he got up at 0 life with a clover gone)
-      if (v > 13) { this.damage(2, null); if (this.hp > 0) this.act('knockdown', 0.45, null, 0, ['getup', 0.8]); }
+      // (SMALLFIX-27B: SLIDE-RESCUE's hop is the game's own move, never the player's fall: its landing — up to 3 m down at
+      //  the least take-off, about 12.9 m/s and over the 13 m/s line after a frame's gravity — costs no life (the likely
+      //  cause of the 2 life lost at Citadel (−22.54, −28.89) in the slide run; not confirmed by a run)
+      const hop = this.hopFall; this.hopFall = false;
+      if (v > 13 && !hop) { this.damage(2, null); if (this.hp > 0) this.act('knockdown', 0.45, null, 0, ['getup', 0.8]); }
       else {
         // the knees take the landing by how far he fell (a jump's apex 1.14 m ≈ 0.97, the 0.96 it always had; a step off a ledge 0.3 m, a light touch; a long
         // drop, the full bend); a hard one lifts a small puff of dust (the soft smoke of Particles, not sparks)
@@ -721,7 +725,7 @@ export class Hero extends Actor {
     const p = this.game.lastSafe;
     this.pos.set(p.x, this.game.physics.groundAt(p.x, p.z), p.z);
     this.vy = 0; this.onGround = true; this.resetMotion();
-    this.rescue = null; this.slideAnchor = null; this.slideSide = 0;
+    this.rescue = null; this.slideAnchor = null; this.slideSide = 0; this.hopFall = false;
     if (hurt) this.damage(1, null);
   }
 
@@ -865,6 +869,7 @@ export class Hero extends Actor {
     const vy = Math.max(3.2, Math.sqrt(2 * GRAVITY * (Math.max(0, dh) + 0.35)));
     const T = (vy + Math.sqrt(Math.max(0, vy * vy - 2 * GRAVITY * dh))) / GRAVITY;
     this.rescue = { x: f.x, z: f.z, speed: clamp(d / Math.max(T, 0.1), 1.5, 7), t: 0 };
+    this.hopFall = true;   // (its landing: no hard-landing damage, above)
     this.angle = Math.atan2(f.x - p.x, f.z - p.z);
     this.vy = vy; this.onGround = false; this.gravity = null; this.sliding = false;
   }
