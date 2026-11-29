@@ -12,8 +12,8 @@
 //     person is small on screen (the pixels a metre at their depth), so a far walker never becomes a dark smudge;
 //   - FORM: the colour a little darker as the surface turns from the camera and a touch brighter where it faces it, so a
 //     front-lit head or tunic still shows that it is round (the person's average brightness about the same);
-//   - the EYES' tones a little apart (the iris and the pupil darker, the white cleaner) for every look but Twinsen and
-//     Zoé (their eyes are kept as they are: a question for the user).
+//   - the EYES' tones a little apart (the iris and the pupil darker, the white cleaner).
+// Twinsen and Zoé get the contour only (their colours, shading and eyes as they were; `&csform=all` for the comparison).
 // Twinsen's hair is never touched: CHARS-168's material class 0 (his and Zoé's hair locks and ties, and every colour of
 // theirs not surely skin or cloth; brass and gold on the others) gets neither term. The switch needs CHARS-168's
 // materials (`lbaMat`); with `?chars168=old` it is off.
@@ -34,7 +34,7 @@ export const CS = {
 };
 if (typeof window !== 'undefined') window.__charsharp = CS;
 
-const PARS = '\nuniform vec4 uCs0;\nuniform vec4 uCs1;\n';
+const PARS = '\nuniform vec4 uCs0;\nuniform vec4 uCs1;\nuniform float uCsForm;\n';
 // after the ramp and lightspec's lamps and second sun (their `lsAdd` is on the same colour: an edge stays dark at dusk);
 // the hurt flash (emissive) is left out. In uniform control flow (fwidth).
 const MAIN = `
@@ -45,22 +45,27 @@ const MAIN = `
 		float csNear = smoothstep( uCs1.y, uCs1.x, uCs1.z / max( vViewPosition.z, 0.05 ) );
 		float csKeep = step( 0.5, vLbaMat );
 		float csLine = max( 1.0 - smoothstep( csW * uCs0.x * 0.45, csW * uCs0.x, csA ), 1.0 - smoothstep( uCs0.w * 0.5, uCs0.w + 1e-4, csA ) ) * csNear * csKeep;
-		float csForm = mix( 1.0, mix( uCs0.z, uCs1.w, smoothstep( 0.05, 0.8, csA ) ), csKeep );
+		float csForm = mix( 1.0, mix( uCs0.z, uCs1.w, smoothstep( 0.05, 0.8, csA ) ), csKeep * uCsForm );
 		outgoingLight = ( outgoingLight - totalEmissiveRadiance ) * csForm * mix( 1.0, uCs0.y, csLine ) + totalEmissiveRadiance;
 	}
 `;
-// onBeforeCompile's part, last (after LbaMaterial's own replacements, CHARS-168's and lightspec's)
-export function shaderCS(sh) {
+// onBeforeCompile's part, last (after LbaMaterial's own replacements, CHARS-168's and lightspec's); `mat.csForm`: the
+// material's own { value } (0: the contour only, Twinsen and Zoé: formFor)
+export function shaderCS(sh, mat) {
   if (!/#include <opaque_fragment>/.test(sh.fragmentShader) || !/vLbaMat/.test(sh.fragmentShader)) { console.warn('charsharp: the people\'s shader not as expected; the contour is off'); return; }
-  sh.uniforms.uCs0 = CS.u0; sh.uniforms.uCs1 = CS.u1;
+  sh.uniforms.uCs0 = CS.u0; sh.uniforms.uCs1 = CS.u1; sh.uniforms.uCsForm = mat.csForm;
   sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>' + PARS).replace('#include <opaque_fragment>', MAIN + '#include <opaque_fragment>');
 }
 
+// Twinsen and Zoé (the user's approved pair) get the contour only: their colours, their shading and their eyes as they
+// were. `&csform=all` gives them the form and the eyes' tones too, for the user to compare (a question, CHAR-SHARP.md).
+const PAIR = new Set(['twinsen', 'twinsen_fig', 'zoe']);
+CS.pairAll = /[?&]csform=all\b/.test(Q);
+export const formFor = (name) => (PAIR.has(name) && !CS.pairAll ? 0 : 1);
 // the eyes' vertex colours (cast_poly.py: the white, the iris, the pupil, the lid's ring): the darks darker, the white
-// cleaner. Twinsen and Zoé keep theirs. Returns the list itself when off.
-const KEEP_EYES = new Set(['twinsen', 'twinsen_fig', 'zoe']);
+// cleaner. Returns the list itself when off, and for Twinsen and Zoé.
 export function eyeTone(col, name) {
-  if (!CS.on || KEEP_EYES.has(name)) return col;
+  if (!CS.on || !formFor(name)) return col;
   const out = col.slice();
   for (let i = 0; i < out.length; i += 3) {
     const r = out[i], g = out[i + 1], b = out[i + 2], l = (0.299 * r + 0.587 * g + 0.114 * b) / 255;

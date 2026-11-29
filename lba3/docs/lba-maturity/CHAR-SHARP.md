@@ -19,9 +19,15 @@ a Franco (Nara):
 - a closer camera (3.5 m), at noon and at dusk;
 - a turned view (lit from the side);
 - the Low preset;
+- the house where a new game starts (the interior camera);
+- the right four with the bloom off;
+- three faces enlarged: the game now | `?charsharp=1` | `?charsharp=2`;
+- Twinsen and Zoé: what changed (only their outline) and the question row (`&csform=all`);
 - `?charsharp=2` against the game now;
 - the High-DPI finding below (not in the switch);
 - Twinsen's hair lock, measured.
+
+The raw captures (2732×1536 PNGs, about 150 MB) are not committed. They are remade by the commands in the tools' headers.
 
 Pictures: `tools/charsharp-shots.mjs`; the sheet: `tools/charsharp-sheet.py`; the cost: `tools/charsharp-cpu.mjs`.
 
@@ -51,8 +57,9 @@ Pictures: `tools/charsharp-shots.mjs`; the sheet: `tools/charsharp-sheet.py`; th
    - This cannot be measured here. The shots turn it off so before and after are drawn alike.
 5. **Not the cause:**
    - **FXAA:** it is off. Without MSAA, the output pass's edge smoothing is used instead.
-   - **Bloom:** it is on at High only (strength 0.22, threshold 0.92). The people's lit colours stay under the threshold
-     (CHARS-168 measured it), and the white Rabbibunny is no softer than the others on the sheet.
+   - **Bloom:** it is on at High only (strength 0.22, threshold 0.92). Measured on the white Rabbibunny (the closer
+     camera, the same frame with the bloom on and off; `NOBLOOM=1`): the bloom adds 2.5 of 255 on her fur before and 2.4
+     after. It does not soften her.
 
 ## What changed (`?charsharp=1`)
 
@@ -61,10 +68,16 @@ All of it is in the people's own material, `LbaMaterial`, on polygon people only
 - no new program (the people's program's key changes from `…-c168` to `…-c168-cs`: replaced, not added);
 - no bone, no texture.
 
+**Twinsen and Zoé get the contour only.** Their colours, shading, eyes and hair are as they were. The sheet's difference
+image shows only their outline changing. The form term is off for them through a per-material uniform (`csForm`: the same
+program, carried by `copy()` for the hit flash's clone). `&csform=all` gives them the form and the eyes' tones too, for the
+user to compare: a question, below.
+
 New module: `src/game/charsharp.js`. `characters.js` gets three hooks:
 - the import;
 - the shader part and the cache key in `LbaMaterial`;
-- the eyes' colours, in both of `polyCharacter`'s eye branches.
+- the eyes' colours, in both of `polyCharacter`'s eye branches;
+- the form's on/off per person (`csForm`).
 
 ### The terms
 
@@ -95,7 +108,7 @@ lamp. The hurt flash (emissive) is left out.
 - the white at 104 %;
 - so the eyes read at the Far camera.
 - The gaze's iris is still found from the model's own colours.
-- **Twinsen's and Zoé's eyes are kept as they are.** This is a question for the user.
+- **Twinsen's and Zoé's eyes are kept as they are** (with the form, under `&csform=all`).
 
 **Twinsen's hair is not touched.** CHARS-168's material class 0 gets neither term:
 - his and Zoé's hair locks and ties;
@@ -103,10 +116,13 @@ lamp. The hurt flash (emissive) is left out.
 - brass and gold on the others.
 
 The measurement:
-- **Setup:** the same frame drawn twice, with the contour's uniforms at the identity and at the default (`HAIRAB=1`, at Low).
-- **Inside his lock** (over 3 px from its edge, 161 px): a mean change of 0.02 of 255, max 2.
-- **The whole lock:** 1.6. The changes are only on its border, where the skull's and the cape's own new outline meets it.
-- **Twinsen's design is unchanged:** no colour, shape, hair or eye.
+- **Setup:** the same frame drawn twice, at High, with the contour's uniforms at the identity and at the default
+  (`HAIRAB=1`).
+- **Inside his lock** (over 3 px from its edge, 168 px): a change of 0.00 of 255, max 0.
+- **The whole lock:** 2.5. The changes are only on its border, where the skull's and the cape's own new outline meets it.
+- A first run (at Low, before Twinsen was made contour-only) measured 0.02 inside, max 2: the Low output pass's edge
+  smoothing reaching in.
+- **Twinsen's design is unchanged:** no colour, shape, hair or eye. Only his outline is drawn.
 
 **`?chars168=old` turns this off.** The terms need CHARS-168's per-vertex material to keep the hair out.
 
@@ -116,10 +132,17 @@ The measurement:
 `C168.frame`, which `main.js` already calls, so `main.js` is not edited. Measured: 0.12–0.16 µs a call. With the switch
 off, nothing is wrapped.
 
-**`?charsharp=2`:** the same program with other uniforms. The line is at 14 %, its width 4.2, its floor 0.26, and the
+**`?charsharp=2`:** the same program with other uniforms (Twinsen and Zoé still the contour only). The line is at 14 %, its width 4.2, its floor 0.26, and the
 form runs from 68 % to 107 %.
 
 ## Cost (the user's rule: no heavier characters, no more CPU)
+
+**Against the rule:**
+- **Draws, triangles, programs, bones and textures: unchanged.** There is no texture atlas to keep under 512 px; the people
+  have none.
+- **CPU:** no measurable change. The only script added is a 0.12–0.16 µs call a frame.
+- **GPU:** the one thing that rises. Each character pixel runs about 20 more shader instructions. That is unmeasured on any
+  real GPU, so whether it stays is the coordinator's call (see the estimate below).
 
 **Draws, triangles and programs are identical in every before/after pair.**
 - Every shot of the sheet: `captures/char-sharp/info-before.json` and `info-after.json`.
@@ -150,6 +173,8 @@ All times are in milliseconds.
 - The p90 and the means are SwiftShader's stalls (single frames of 15–29 s while its GPU process catches up). They are
   not the game's.
 - The only script added a frame is the 0.12–0.16 µs above.
+- These runs were made before Twinsen and Zoé were made contour-only. That change adds one float uniform to each
+  person's material, which three compares before uploading. It adds no draw and no program.
 
 **GPU (estimated from the shader, not measured):**
 - About 20 ALU more a character pixel: a `normalize`, a `dot`, an `fwidth`, three `smoothstep`s and a `mix`.
@@ -179,9 +204,23 @@ Raising High's integrated cap from 1.25 to 1.5 is the other option, measured aga
 ## Tests (once each, with the switch on; automated runtime only)
 
 - `node --experimental-vm-modules tests/module-parse.mjs`: PASS.
-- `SERVE=1 SHOTS=0 QUERY=charsharp=1 node tests/face-attach.mjs`: RESULT_FACE
-- `SERVE=1 QUERY=charsharp=1 node tests/programs-in-view.mjs`: RESULT_PIV
-- `SERVE=1 QUERY=charsharp=1 node tests/walkers.mjs`: RESULT_WALK
+- `SERVE=1 SHOTS=0 QUERY=charsharp=1 node tests/face-attach.mjs`: **PASS**, 5 / 0.
+  - F1–F5 pass on 81 looks, 79 with a talking mouth, with no errors.
+  - The KNOWN list is unchanged.
+  - The eyes' new tones keep the gaze's iris and every face part seated.
+- `SERVE=1 QUERY=charsharp=1 node tests/programs-in-view.mjs`: **sections 1–3 pass; 4–5 not reached.**
+  - **0 programs made in view:** out of the house (1 made behind the black), at the lane, the plateau (two spots), the depot yard
+    and the station yard (8 headings each), and in the depot fight (11 throws, 4 of 10 knocked out).
+  - **The Auto rungs:**
+    - High → Medium at a scene change: prepared in idle play, 0 made at the commit, 0 in view after it.
+    - Medium → lean at a menu: prepared, 2 made at the commit (under the pause screen), 0 in view.
+  - **Not reached:** sections 4 (without parallel compiling) and 5 (High picked while Auto has a step queued). The run hit
+    my own 60-minute cap with the machine's load at 11–12 (two other workers), so the browser was closed.
+  - Those two sections test Auto's commit points, not a material. The people's program is in the scene from the start, so
+    the warm-up makes it.
+  - The rule was to run each suite once, so the run was not repeated.
+- `SERVE=1 QUERY=charsharp=1 node tests/walkers.mjs`: **PASS**, 37 / 0, no page errors.
+  - It includes the population's cost: 0.292 ms a frame at the quay.
 
 **Old saves:** nothing is saved or read by this pass, and no setting is added, so old saves load as before.
 
@@ -194,10 +233,19 @@ Raising High's integrated cap from 1.25 to 1.5 is the other option, measured aga
 - **Shimmer in motion.** A line from `fwidth` can crawl on thin parts (fingers, ears' rims, the Sphero's points) when a
   person turns. SwiftShader stills cannot show it.
 - **The automatic resolution's softening on a slow GPU.**
+- **Not seen here at all:**
+  - the behaviour menu's figure of Twinsen (`twinsen_fig`, drawn with its own camera: it gets the contour only, like him);
+  - the 1997 look (its low resolution: the line may be too heavy there);
+  - a real dialogue close-up with CHARS-168's smoothed close-up normals.
+- **In the house:** the game's own interior camera holds the people at the line's fade range, so it reads lighter there.
+  - The house pair also differs inside Twinsen's robe.
+  - That is his idle pose between the two runs (the hero is not frozen there). The same-frame hair test above is the
+    proof that his colours are kept.
 
 ## Questions for the user
 
 1. **The look:** is `?charsharp=1` right, or do you prefer `?charsharp=2`, or something between?
-2. **Twinsen's and Zoé's eyes** were kept as they are. Should they get the same eye tones as the others?
+2. **Twinsen and Zoé get the outline only.** Should they also get the form shading and the eyes' tones, as everyone else
+   does? See the sheet's question row (`&csform=all`).
 3. **Your screen and settings:** Windows display scaling (100 / 125 / 150 %), Quality and Resolution. If the scaling is
    over 100 % on the Intel laptop, the High-DPI proposal above is the larger fix. It needs the performance owner.

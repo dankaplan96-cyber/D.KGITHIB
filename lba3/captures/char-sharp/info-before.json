@@ -348,6 +348,39 @@
      0
     ]
    }
+  },
+  "closeR-nobloom-noon": {
+   "q": "high",
+   "calls": 339,
+   "tris": 1396907,
+   "programs": 97,
+   "fov": 50,
+   "pr": 1.25,
+   "ms": false,
+   "bloom": false,
+   "sky": "noon",
+   "cs": {
+    "on": false,
+    "u0": [
+     3,
+     0.25,
+     0.76,
+     0.18
+    ],
+    "u1": [
+     70,
+     34,
+     600,
+     1.1
+    ]
+   }
+  },
+  "house": {
+   "room": "house",
+   "calls": 71,
+   "tris": 230851,
+   "programs": 97,
+   "pr": 1.25
   }
  },
  "errs": []

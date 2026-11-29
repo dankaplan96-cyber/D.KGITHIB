@@ -20,6 +20,24 @@ const ev = (f, a) => page.evaluate(f, a);
 await page.addInitScript(() => { try { localStorage.setItem('sunshard_settings_v1', JSON.stringify({ quality: 'high', qPicked: true, qv: 4, v: 2, fps: 'auto', camDist: 'far', camDistV2: 1, camDistV3: 1 })); } catch {} });
 await open(page, '?nocine');
 await menu(page, 'new');
+// HOUSE=1: first the house where a new game starts, as the game shows it (its isometric camera, High, noon)
+if (process.env.HOUSE) {
+  const r = await ev(async () => {
+    const G = game, R = G.renderer, Rr = R.renderer;
+    G.settings.qualityAuto = false; G.settings.quality = 'high'; G.applySettings(); R.setAutoRes?.(false);
+    for (let i = 0; i < 60; i++) G.step(1 / 30);
+    const cv = Rr.domElement, hid = [];
+    for (const el of document.body.querySelectorAll('*')) if (el !== cv && !el.contains(cv) && el.style.visibility !== 'hidden') { hid.push(el); el.style.visibility = 'hidden'; }
+    window.__c168?.frame?.(G, false, true);
+    R.render(); Rr.info.autoReset = false; Rr.info.reset(); R.render(); const i = Rr.info; Rr.info.autoReset = true;
+    window.__unhide = () => { for (const el of hid) el.style.visibility = ''; };
+    return { room: G.room?.id, calls: i.render.calls, tris: i.render.triangles, programs: i.programs.length, pr: R.pixelRatio?.() };
+  });
+  console.log('house', JSON.stringify(r));
+  await page.screenshot({ path: path.join(OUT, `house-${TAG}.png`), timeout: 900000 });
+  await ev(() => window.__unhide());
+  var houseRes = r;
+}
 await ev(() => { const G = game; G.exitRoom({ x: -42, z: 4, a: Math.PI }, true, true); G.hero.angle = Math.PI; for (let i = 0; i < 45; i++) G.step(1 / 30); });
 const setup = await ev(async (cast) => {
   const G = game, CH = await import('./src/game/characters.js');
@@ -93,9 +111,11 @@ for (const sky of SKIES) {
     for (const [s, cam] of SHOTS) { if (process.env.ONLY && !process.env.ONLY.split(',').includes(s)) continue; res[`${s}-${sky}${u ? '-u' + ui : ''}`] = await frame(`${s}-${sky}-${tg}`, cam); }
   }
 }
-if (process.env.EXTRA) {
-  await ev(async () => { window.__lsky.pin('noon'); for (let i = 0; i < 120; i++) game.step(1 / 30); });
-  for (const [s, cam] of EXTRA) res[`${s}-noon`] = await frame(`${s}-noon-${TAG}`, cam);   // (in this order: Low last)
+// NOBLOOM=1: the right four close at noon with the bloom off (does the bloom soften the white Rabbibunny?)
+if (process.env.NOBLOOM) {
+  await ev(async () => { window.__lsky.pin('noon'); for (let i = 0; i < 60; i++) game.step(1 / 30); game.renderer.bloomOn = false; game.renderer.applyDerived(); });
+  res['closeR-nobloom-noon'] = await frame(`closeR-nobloom-noon-${TAG}`, SHOTS[2][1]);
+  await ev(() => { game.renderer.bloomOn = true; game.renderer.applyDerived(); });
 }
 // HAIRAB=1 (with the switch): the hero from behind twice in the same frame, no step between: the contour's uniforms set to
 // the identity (line and form ×1: the old picture through the new program), then the default; their difference on his
@@ -109,6 +129,11 @@ if (process.env.HAIRAB) {
   await ev((u) => { window.__charsharp.u0.value = u; window.__charsharp.u1.value[3] = 1.05; }, u);
   res['hair-cs'] = await frame('hairab-cs', { hero: true });
 }
+if (process.env.EXTRA) {
+  await ev(async () => { window.__lsky.pin('noon'); for (let i = 0; i < 120; i++) game.step(1 / 30); });
+  for (const [s, cam] of EXTRA) res[`${s}-noon`] = await frame(`${s}-noon-${TAG}`, cam);   // (in this order: Low last)
+}
+if (typeof houseRes !== 'undefined') res.house = houseRes;
 const IF = path.join(OUT, `info-${TAG}.json`), old = fs.existsSync(IF) ? JSON.parse(fs.readFileSync(IF, 'utf8')).res : {};
 fs.writeFileSync(IF, JSON.stringify({ tag: TAG, query: process.env.QUERY || '', setup, res: { ...old, ...res }, errs: errs.slice(0, 20) }, null, 1));
 console.log('errors', errs.length, JSON.stringify(errs.slice(0, 5)).slice(0, 1500));

@@ -22,6 +22,8 @@ ROWS = [
     ('closeL-dusk', 'Dusk, the closer camera: Twinsen, Zoe, the Grobo, the Quetch woman', CLOSE),
     ('closeR-dusk', 'Dusk, the closer camera: the Rabbibunny, the Sphero, the Wannie, the Franco', CLOSE),
     ('far-low-noon', 'Low preset (pixel ratio 0.85, no MSAA, no bloom), the play camera', FAR),
+    ('house', 'The house where a new game starts, the game\'s own interior camera (High, noon): Twinsen and the child by the toys', (880, 520, 1720, 1240)),
+    ('closeR-nobloom-noon', 'Noon, the closer camera with the bloom off: the white Rabbibunny with and without the bloom (compare the row above)', CLOSE),
 ]
 def font(n):
     for f in ('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', '/usr/share/fonts/dejavu/DejaVuSans.ttf'):
@@ -29,7 +31,7 @@ def font(n):
     return ImageFont.load_default()
 F, FS, FT = font(19), font(16), font(26)
 info = {}
-for tag in ('before', 'after', 'strong'):
+for tag in ('before', 'after', 'strong', 'pairall'):
     p = os.path.join(D, f'info-{tag}.json')
     if os.path.exists(p): info[tag] = json.load(open(p))['res']
 def edge(im):
@@ -55,6 +57,24 @@ for box, who in (((430, 160, 1330, 640), 'Twinsen and Zoe'), ((1290, 100, 2190, 
     c3 = [tile(f'{src}-{t}', box, (2 * TW + PAD) // 3 - PAD) for t in ('before', 'after', 'strong')]
     if all(x[0] is not None for x in c3):
         tiles.append((f'Noon, the closer camera, {who}, enlarged: the game now | ?charsharp=1 | ?charsharp=2', [(c3[0][0], f'BEFORE  edge {c3[0][1]:.1f}'), (c3[1][0], f'?charsharp=1  edge {c3[1][1]:.1f}'), (c3[2][0], f'?charsharp=2  edge {c3[2][1]:.1f}')]))
+# Twinsen and Zoe: what changed (the pixels that differ, x4), and the question: the form and the eyes for them too
+TZ = (380, 100, 1340, 1240)
+pa = os.path.join(D, 'closeL-noon-before.png'); pb = os.path.join(D, 'closeL-noon-after.png')
+if os.path.exists(pa) and os.path.exists(pb):
+    A = np.asarray(Image.open(pa).convert('RGB').crop(TZ)).astype(int); B = np.asarray(Image.open(pb).convert('RGB').crop(TZ)).astype(int)
+    dd = np.abs(A - B).sum(-1) / 3
+    heat = Image.fromarray(np.clip(dd * 4, 0, 255).astype('uint8')).convert('RGB')
+    w3x = (2 * TW + PAD) // 3 - PAD
+    hs = heat.resize((w3x, round(heat.height * w3x / heat.width)), Image.LANCZOS)
+    a3, _ = tile('closeL-noon-before', TZ, w3x); b3, _ = tile('closeL-noon-after', TZ, w3x)
+    note = 'Only their outline lights up; the bright shapes behind them are walkers that moved between the two runs'
+    if a3 is not None and b3 is not None:
+        tiles.append(('Twinsen and Zoe get the contour only (their colours, shading, eyes and hair as they were): before | after | what changed, x4. ' + note,
+                      [(a3, 'BEFORE'), (b3, 'AFTER ?charsharp=1'), (hs, 'the difference x4 (black: unchanged)')]))
+    c2 = [tile(f'closeL-noon-{t}', TZ, w3x) for t in ('before', 'after', 'pairall')]
+    if all(x[0] is not None for x in c2):
+        tiles.append(('A question: Twinsen and Zoe with the form and the eyes\' tones too (&csform=all): the game now | ?charsharp=1 (contour only) | ?charsharp=1&csform=all',
+                      [(c2[0][0], 'BEFORE'), (c2[1][0], '?charsharp=1'), (c2[2][0], '?charsharp=1&csform=all')]))
 # the stronger level (?charsharp=2: uniforms only, the same program) next to the game now
 for shot, cap, box in ROWS[:3]:
     a, ea = tile(shot + '-before', box); b, eb = tile(shot + '-strong', box)
@@ -80,7 +100,7 @@ if os.path.exists(pi) and os.path.exists(pc):
     Dd = d[y0:y1, x0:x1]
     hair_note = f'the lock: {int(lock.sum())} px, mean change {Dd[lock].mean():.2f}; its inside (over 3 px from its edge, {int(inner.sum())} px) {Dd[inner].mean():.2f}, max {Dd[inner].max():.0f} of 255'
 if all(x[0] is not None for x in h):
-    tiles.append(("Twinsen's hair, from behind (Low, the same frame twice): the contour's uniforms at the identity | at the default. " + hair_note,
+    tiles.append(("Twinsen's hair, from behind (High, the same frame twice): the contour's uniforms at the identity | at the default. " + hair_note,
                   [(h[0][0], 'identity (the old picture)'), (h[1][0], 'the default')]))
 H = HEAD + sum(36 + max(t[0].height for t in ts) + 30 + PAD for _, ts in tiles) + 10
 W = PAD + 2 * (TW + PAD)

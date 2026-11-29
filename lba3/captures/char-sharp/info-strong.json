@@ -65,8 +65,8 @@
   },
   "closeR-noon": {
    "q": "high",
-   "calls": 351,
-   "tris": 1396870,
+   "calls": 350,
+   "tris": 1396790,
    "programs": 97,
    "fov": 50,
    "pr": 1.25,

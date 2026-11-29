@@ -39,8 +39,8 @@
   },
   "closeL-noon": {
    "q": "high",
-   "calls": 366,
-   "tris": 1418168,
+   "calls": 367,
+   "tris": 1418232,
    "programs": 97,
    "fov": 50,
    "pr": 1.25,
@@ -65,8 +65,8 @@
   },
   "closeR-noon": {
    "q": "high",
-   "calls": 351,
-   "tris": 1396870,
+   "calls": 354,
+   "tris": 1397016,
    "programs": 97,
    "fov": 50,
    "pr": 1.25,
@@ -195,8 +195,8 @@
   },
   "closeR-dusk": {
    "q": "high",
-   "calls": 355,
-   "tris": 1397064,
+   "calls": 356,
+   "tris": 1397128,
    "programs": 97,
    "fov": 50,
    "pr": 1.25,
@@ -273,8 +273,8 @@
   },
   "far-presharp-noon": {
    "q": "high",
-   "calls": 255,
-   "tris": 1083323,
+   "calls": 258,
+   "tris": 1083493,
    "programs": 97,
    "fov": 50,
    "pr": 1.25,
@@ -299,8 +299,8 @@
   },
   "far-pr2-noon": {
    "q": "high",
-   "calls": 256,
-   "tris": 1083413,
+   "calls": 258,
+   "tris": 1083493,
    "programs": 97,
    "fov": 50,
    "pr": 2,
@@ -350,14 +350,14 @@
    }
   },
   "hair-ident": {
-   "q": "low",
-   "calls": 159,
-   "tris": 434393,
-   "programs": 167,
+   "q": "high",
+   "calls": 238,
+   "tris": 1059185,
+   "programs": 97,
    "fov": 50,
-   "pr": 0.85,
+   "pr": 1.25,
    "ms": false,
-   "bloom": false,
+   "bloom": true,
    "sky": "noon",
    "cs": {
     "on": true,
@@ -370,18 +370,44 @@
     "u1": [
      70,
      34,
-     699.1,
+     1029.4,
      1
     ]
    }
   },
   "hair-cs": {
-   "q": "low",
-   "calls": 159,
-   "tris": 434393,
-   "programs": 167,
+   "q": "high",
+   "calls": 238,
+   "tris": 1059185,
+   "programs": 97,
    "fov": 50,
-   "pr": 0.85,
+   "pr": 1.25,
+   "ms": false,
+   "bloom": true,
+   "sky": "noon",
+   "cs": {
+    "on": true,
+    "u0": [
+     3,
+     0.25,
+     0.76,
+     0.18
+    ],
+    "u1": [
+     70,
+     34,
+     1029.4,
+     1.1
+    ]
+   }
+  },
+  "closeR-nobloom-noon": {
+   "q": "high",
+   "calls": 341,
+   "tris": 1397003,
+   "programs": 97,
+   "fov": 50,
+   "pr": 1.25,
    "ms": false,
    "bloom": false,
    "sky": "noon",
@@ -396,10 +422,17 @@
     "u1": [
      70,
      34,
-     699.1,
+     1029.4,
      1.1
     ]
    }
+  },
+  "house": {
+   "room": "house",
+   "calls": 71,
+   "tris": 230851,
+   "programs": 97,
+   "pr": 1.25
   }
  },
  "errs": []
