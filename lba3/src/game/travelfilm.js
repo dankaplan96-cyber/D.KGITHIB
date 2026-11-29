@@ -8,6 +8,10 @@
 //   cart (TOWN-CART, P191: Citadel's town cart, story/towncart.js): the cart pulling away from the stop with Twinsen on its
 //     bench and a Project driver (2.6 s; a stop it must back out of, a little longer), the scene change, the cart pulling
 //     up at the other stop (2.6 s), he steps off and it drives on. Its point carries the cart's ground paths (p.cart).
+//   yacht, boat (VEHICLES-2, P191: Hesk's yacht line on Desert Island, Doran's boat on Citadel, story/vehicles2.js): the
+//     craft (a twin of the one parked at its home berth) leaving the stop with Twinsen aboard and its owner at the helm,
+//     the scene change, the craft coming in to the other stop; he steps off. At its home berth the owner steps off too;
+//     anywhere else the craft goes on home along its way, the owner aboard. Its point carries the ways (p.line).
 // The films are the engine's cinematic timeline (src/engine/cinematic.js: shots, events, tracks, the hold-to-skip,
 // pause), played around the existing scene change (Game.startTransition): the departure film ends in black, the
 // transition swaps the area under that black exactly as before (the region built behind its loading card, the
@@ -47,8 +51,11 @@ const planetOf = (region) => (region === 'zeelich' || region.startsWith('isle_')
 export const LEN = {
   ship: { depart: 2.8, cabin: 4.0, space: 2.4, arrive: 3.0 },
   shuttle: { depart: 2.6, arrive: 2.4 }, ferry: { depart: 2.6, arrive: 2.6 }, glider: { depart: 2.6, arrive: 2.6 }, cart: { depart: 2.6, arrive: 2.6 },
+  yacht: { depart: 2.6, arrive: 2.6 }, boat: { depart: 2.8, arrive: 2.8 },
   step: 0.9, blend: 0.9,
 };
+// the craft's sound as it starts off or comes in (VEHICLES-2: the yacht's sail, the boat's motor)
+const SOUND = { ferry: 'horn', glider: 'whoosh', yacht: 'whoosh', boat: 'motor' };
 
 // ---------------------------------------------------------------- the parked craft and its flying twin
 // the craft standing at a travel point (null: none found — the film then flies a fresh one from the point)
@@ -97,6 +104,7 @@ function freeTwin(t) { t.parent?.remove(t); t.traverse((o) => { if (o.userData.o
 // the craft at a point, set up for a film: its twin in the scene at the parked one's place, the parked one hidden
 function stageCraft(g, p, mode) {
   if (p.craft === 'cart') return stageCart(g, p);
+  if (p.craft === 'line') return stageLine(g, p);
   const parked = vehicleOf(g, p);
   let src = parked;
   if (!src && p.craft) {   // (a story's spot: its craft stands there for the film, on the ground, its nose to p.a)
@@ -118,12 +126,13 @@ function stageCraft(g, p, mode) {
   const fwd = fwdLocal.clone().applyQuaternion(quat).setY(0).normalize();
   return { parked, wasVisible: parked?.visible ?? false, twin: t, pos, quat, yaw: e.y, fwd, fwdLocal, scale: scale.x };
 }
-function showCraft(g, C) { g.scene.add(C.twin); if (C.parked) C.parked.visible = false; if (C.cart) hideInWay(g, C); }
+function showCraft(g, C) { g.scene.add(C.twin); if (C.parked) C.parked.visible = false; if (C.cart || C.line) hideInWay(g, C); if (C.line) { C.line.onHide?.(true); hideCrew(C); } }
 function endCraft(C) {
   if (!C) return;
   if (C.driver) { C.driver.root.parent?.remove(C.driver.root); C.driver.mesh?.material?.dispose?.(); C.driver.mesh?.skeleton?.dispose?.(); C.driver = null; }   // (as the cabin's passengers: the body geometry is the look's, shared)
   if (C.hidden) { for (const n of C.hidden) { n.rig.root.visible = true; if (n.shadow) n.shadow.visible = true; } C.hidden = null; }
   freeTwin(C.twin); if (C.parked) C.parked.visible = C.wasVisible || C.parked.visible;
+  if (C.line) { C.line.onHide?.(false); backCrew(C); }   // (VEHICLES-2: the owner back as himself: every way out of a film ends here)
 }
 
 // ---------------------------------------------------------------- TOWN-CART (P191): the town cart
@@ -190,7 +199,9 @@ function cartLeave(legs) {
 // residents (walkers) frozen by the film within 1.6 m of the cart's ways: hidden while it plays (story people are
 // kept off the ways by the stops' placing)
 function hideInWay(g, C) {
-  const P = C.paths, lines = [P.in, ...P.out.map((l) => l.path)], hid = [];
+  const P = C.paths, hid = [];
+  // (VEHICLES-2: a line's ways, sampled a metre apart)
+  const lines = P ? [P.in, ...P.out.map((l) => l.path)] : [C.line.in, C.line.out].map((R) => { const o = []; for (let s = 0; s <= R.L + 0.5; s += 1) { const q = R.at(s); o.push([q.x, q.z]); } return o; });
   const near = (x, z) => lines.some((L) => { for (let i = 1; i < L.length; i++) { const [ax, az] = L[i - 1], [bx, bz] = L[i], dx = bx - ax, dz = bz - az, l2 = dx * dx + dz * dz || 1, k = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / l2)); if (Math.hypot(x - ax - dx * k, z - az - dz * k) < 1.6) return true; } return false; });
   for (const n of g.npcs || []) if (n.ambient && n.present && n.rig?.root.visible && n.pos && near(n.pos.x, n.pos.z)) { n.rig.root.visible = false; if (n.shadow) n.shadow.visible = false; hid.push(n); }
   C.hidden = hid;
@@ -224,6 +235,123 @@ function seatHero(g, C, land, dt) {
   h.rig.root.visible = true; h.shadow.visible = false;
   h.rig.root.position.copy(_sv); h.rig.root.rotation.y = new THREE.Euler().setFromQuaternion(t.quaternion, 'YXZ').y + sa;
   h.rig.play('sit'); h.rig.update(dt, 0);
+}
+
+// ---------------------------------------------------------------- VEHICLES-2 (P191): Hesk's yacht line, Doran's boat
+// The craft is the one parked at its line's home berth (Hesk's yacht at Kesh, Doran's boat in the harbour's slip),
+// copied for the film; the parked one is hidden meanwhile (and the boat's bow line with it). Its owner is at the helm:
+// a body of his own look built for the film (as the cart's driver); the story's own person is hidden and held where he
+// is (controlled: his round would walk him off, dig.js ride) until the film is over, and endCraft puts him back. The
+// ways are skyferry.js smoothRoute's ({ L, at(s) → { x, z, rot } }, rot an object's rotation.y with its bow on +x): out
+// of a stop (p.line.out) and into it (p.line.in). Speeds: the yacht as Hesk's own ride (desert.js: 11 m/s, its heel),
+// the boat slow, backing out of its berth first. Nobody collides with the copy: it exists only while a film plays.
+//   p.line: { kind: 'yacht' | 'boat', region, parked() → Object3D, out, in, home (this stop is the craft's home berth),
+//             water (it floats: at the parked one's height), hero: { seat: [x, y, z], anim }, crew: { npc, seat, anim },
+//             crewOff: { x, z, a, way: [[x, z]…] } (home: where the owner steps off to, and his way on to his own place),
+//             onHide(on) (the line's own things hidden with the craft: the boat's bow line) }
+export const LINE = { yacht: { acc: 4.5, v: 11, inLen: 14, away: 6 }, boat: { acc: 1.6, v: 4.5, inLen: 6, away: 16 } };
+function stageLine(g, p) {
+  const Ln = p.line, src = Ln?.parked?.();
+  if (!src || !Ln.out || !Ln.in) return null;
+  src.updateWorldMatrix(true, true);
+  const pos = V(), quat = new THREE.Quaternion(), scale = V();
+  src.matrixWorld.decompose(pos, quat, scale);
+  const t = twin(src); t.visible = true; t.position.copy(pos); t.quaternion.copy(quat); t.scale.copy(scale);
+  t.matrixAutoUpdate = true; t.matrixWorldAutoUpdate = true; t.name = 'filmCraft';
+  t.traverse((o) => { if (o.isMesh) o.frustumCulled = false; });   // (it moves: no stale bounds)
+  const n = (g.npcs || []).find((q) => q.def?.id === Ln.crew?.npc) || null;
+  let crew = null;
+  try {
+    crew = createCharacter(n?.def?.char || Ln.crew.npc, n?.def?.look || {}); crew.noFidget = true;
+    const [cx, cy, cz] = Ln.crew.seat; crew.root.position.set(cx, cy, cz); crew.root.rotation.y = Math.PI / 2; t.add(crew.root);
+    crew.play(Ln.crew.anim || 'idle'); crew.update(1 / 30, 0);
+  } catch (e) { console.error('journey film: the line\'s owner failed', e); crew = null; }
+  // (the stop's own stand: where the craft waits at it, on the sand or at the parked boat's height; the parked pose is
+  //  what it leaves from and comes back onto at home)
+  const st = Ln.stand, sy = Ln.water ? pos.y : g.physics.groundAt(st.x, st.z, pos.y + 3), a = st.rot + Math.PI / 2;
+  return { g, parked: src, wasVisible: src.visible, twin: t, pos: V(st.x, sy, st.z), quat: quat.clone(), ppos: pos, pquat: quat, yaw: a, fwd: V(Math.sin(a), 0, Math.cos(a)), fwdLocal: V(1, 0, 0), scale: scale.x,
+    line: Ln, K: LINE[Ln.kind] || LINE.yacht, driver: crew, npc: n, hidden: null, crewPlace: null };
+}
+// the owner himself, out of sight while his copy is at the helm (and again each frame: a recast under the black shows him)
+function hideCrew(C) {
+  const n = C.npc; if (!n) return;
+  if (!C.held) { C.held = true; C.wasControlled = !!n.controlled; }
+  n.controlled = true; n.rig.root.visible = false; if (n.shadow) n.shadow.visible = false;
+}
+function backCrew(C) {
+  const n = C.npc; if (!n || !C.held) return;
+  C.held = false; n.controlled = C.wasControlled;
+  if (n.present) { n.rig.root.visible = true; if (n.shadow) n.shadow.visible = true; }
+  // (home: he stepped off with Twinsen; on from there to his own place, his own way round the water)
+  const P = C.crewPlace; C.crewPlace = null;
+  if (P && n.present) {
+    const way = (P.way || []).map(([x, z]) => ({ op: 'goto', x, z, speed: 1 }));
+    n.placeAt({ x: P.x, z: P.z, a: P.a, ...(way.length ? { track: way } : {}) });
+    if (P.unseen) homeUnseen(C.g, n, n.placed);
+  }
+}
+// (an owner left standing by his craft: back on his own place once neither he nor it is in view, or Twinsen is 40 m
+//  off; not if the story has placed him elsewhere since, or while he talks)
+function homeUnseen(g, n, mark) {
+  if (!g || !mark) return;
+  const U = g.world.updaters, sees = (x, y, z) => _fr.containsPoint(_ls.set(x, y + 1, z));
+  const u = () => {
+    let done = n.placed !== mark || !n.present;
+    if (!done && !n.talking && !n.controlled && !g.cine && g.state === 'play') {
+      const cam = g.camera; _fm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); _fr.setFromProjectionMatrix(_fm);
+      const far = Math.hypot(g.hero.pos.x - n.pos.x, g.hero.pos.z - n.pos.z) > 40 || !!g.room;
+      if (far || (!sees(n.pos.x, n.pos.y, n.pos.z) && !sees(mark.x, n.pos.y, mark.z))) { n.placeAt(mark); done = true; }
+    }
+    if (done) Promise.resolve().then(() => { const i = U.indexOf(u); if (i >= 0) U.splice(i, 1); });
+  };
+  U.push(u);
+}
+// the distance along a way t seconds after a standing start (up to speed v at acc)
+const lineS = (K, t, L) => { const tv = K.v / K.acc; return Math.min(L, t <= tv ? 0.5 * K.acc * t * t : 0.5 * K.acc * tv * tv + K.v * (t - tv)); };
+const _lq = new THREE.Quaternion(), _le = new THREE.Euler();
+// the craft at q ({ x, z, rot }), s metres along its way, t s into its motion: on its wheels on the sand (pitched to the
+// ground under its bow and stern, with the ride's heel) or afloat (at the parked boat's height, bobbing)
+function lineAt(g, C, q, s, t, toParked = 0) {
+  const P = g.physics, c = Math.cos(q.rot), sn = -Math.sin(q.rot), T = C.twin;
+  let y, pitch;
+  if (C.line.water) { y = C.pos.y + Math.sin(t * 1.3) * 0.05; pitch = Math.sin(t * 1.1) * 0.02; }
+  else {
+    const y0 = q.y0 ?? C.pos.y + 3, yf = P.groundAt(q.x + c * 1.4, q.z + sn * 1.4, y0), yb = P.groundAt(q.x - c * 1.4, q.z - sn * 1.4, y0);
+    y = (yf + yb) / 2; pitch = Math.atan2(yf - yb, 2.8) + Math.sin(s * 0.7) * 0.03;
+  }
+  T.position.set(q.x, y, q.z);
+  _le.set(0, q.rot, pitch, 'YXZ'); T.quaternion.copy(_lq.setFromEuler(_le));
+  if (toParked > 0) { T.position.lerp(C.ppos, toParked); T.quaternion.slerp(C.pquat, toParked); }
+}
+// Twinsen aboard: his rig on the moving copy, at his seat, facing the bow
+const _ls = new THREE.Vector3(), _ly = new THREE.Euler();
+function seatLine(g, C, dt) {
+  const h = g.hero, S = C.line.hero, T = C.twin;
+  T.updateMatrixWorld(true); T.localToWorld(_ls.set(...S.seat));
+  h.rig.root.visible = true; h.shadow.visible = false;
+  h.rig.root.position.copy(_ls); h.rig.root.rotation.y = _ly.setFromQuaternion(T.quaternion, 'YXZ').y + Math.PI / 2;
+  h.rig.play(S.anim || 'sit'); h.rig.update(dt, 0);
+  C.driver?.update(dt, 0); hideCrew(C);
+}
+// the craft's way off a stop: at(t) → { x, z, rot, s }
+function lineLeave(C) { const R = C.line.out; return { at: (t) => { const s = lineS(C.K, t, R.L); return { ...R.at(s), s }; } }; }
+// once he is off at a stop that is not its home, the craft goes on home along its way, in play, until it is out of the
+// camera's view (or its time is up, or he goes indoors or travels): it never vanishes in view if it can help it
+function lineAway(g, C, t) {
+  const U = g.world.updaters, t0 = t, R = C.line.out, K = C.K, region = C.line.region || 'citadel'; C.twin.name = 'lineAway';
+  let over = false;
+  const u = (dt) => {
+    if (over) return;
+    t += dt;
+    let gone = t - t0 > K.away || !!g.trans || !!g.cine || (g.room?.id ?? 'citadel') !== region;
+    if (!gone) {
+      const s = lineS(K, t, R.L); lineAt(g, C, R.at(s), s, t); C.driver?.update(dt, 0); hideCrew(C);
+      const cam = g.camera; _fm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); _fr.setFromProjectionMatrix(_fm);
+      gone = t - t0 > 0.3 && !_fr.intersectsSphere(_fs.set(C.twin.position, 4.5));
+    }
+    if (gone) { over = true; endCraft(C); Promise.resolve().then(() => { const i = U.indexOf(u); if (i >= 0) U.splice(i, 1); }); }
+  };
+  U.push(u);
 }
 
 // the point's landing spot (where he steps off) and the direction from the craft toward it
@@ -272,6 +400,7 @@ const glideT = (s) => (-2 + Math.sqrt(4 + 28 * s)) / 14;
 function departMotion(g, C, mode, len, out) {
   const B = C.pos;
   if (mode === 'cart') { const L = cartLeave(C.paths.out); return (t) => { const q = L.at(t); cartAt(g, C, q.x, q.z, q.a); }; }   // (TOWN-CART: off along its way)
+  if (C.line) { const L = lineLeave(C), home = !!C.line.home; return (t) => { const q = L.at(t); lineAt(g, C, q, q.s, t, home ? 1 - smooth(t / 0.5) : 0); }; }   // (VEHICLES-2: off the stop along its way)
   if (mode === 'ship' || mode === 'shuttle') {
     // (it lifts, hangs a moment, then climbs away from the watcher: up and out over the far side of the pad)
     const H = mode === 'ship' ? 26 : 18, D = mode === 'ship' ? 34 : 22;
@@ -303,6 +432,10 @@ function arriveMotion(g, C, mode, len, out) {
   if (mode === 'cart') {   // (TOWN-CART: in along its way, slowing onto its stand)
     const P = C.paths.in, Lin = plen(P);
     return (t) => { const k = clamp01(t / len), q = along(P, Lin * (1 - (1 - k) * (1 - k))); cartAt(g, C, q.x, q.z, q.a); };
+  }
+  if (C.line) {   // (VEHICLES-2: the last stretch of its way in, slowing onto the stop; at its home berth, onto the parked one's place)
+    const R = C.line.in, X = Math.min(C.K.inLen, R.L), home = !!C.line.home;
+    return (t) => { const k = clamp01(t / len), s = R.L - X + X * (1 - (1 - k) * (1 - k)); lineAt(g, C, R.at(s), s, t, home ? smooth((k - 0.7) / 0.3) : 0); };
   }
   if (mode === 'ship' || mode === 'shuttle') {
     // (it comes down from over the far side of the pad, slowing, and settles)
@@ -389,7 +522,7 @@ function watchShot(g, C, land, mode, region, makeMotion, len) {
   const B = C.pos, out = V(land.x - B.x, 0, land.z - B.z);
   const dist = out.length() || 1; out.divideScalar(dist);
   const side = V(out.z, 0, -out.x);
-  const back = { ship: 11, shuttle: 8, ferry: 7, glider: 9, cart: 7 }[mode], up = { ship: 3.4, shuttle: 3.0, ferry: 4.2, glider: 3.6, cart: 3.6 }[mode];
+  const back = { ship: 11, shuttle: 8, ferry: 7, glider: 9, cart: 7, yacht: 8, boat: 7 }[mode], up = { ship: 3.4, shuttle: 3.0, ferry: 4.2, glider: 3.6, cart: 3.6, yacht: 3.4, boat: 3.0 }[mode];
   const top = mode === 'ferry' ? 2.5 : 1.8;
   _near = B;
   const move = makeMotion(out), aims = [0, 1].map((u) => { move(len * u); return V().copy(C.twin.position).add(V(0, top, 0)); });
@@ -526,8 +659,8 @@ function departFilm(g, ride, next) {
   let cab = null, space = null, cast = [], stage = null, buildStage = null;
   const h = g.hero;
   shots.push({ t0: 0, t1: D, from: W.shot });
-  tracks.push({ t0: 0, t1: D, fn: (k, t, dt) => { move(t); if (C.cart) { seatHero(g, C, land0, dt || 0); C.driver?.update(dt || 0, 0); } } });
-  events.push({ t: 0, fn: (c) => { c.focus = C.pos; g.audio.play(mode === 'ferry' ? 'horn' : mode === 'glider' ? 'whoosh' : 'rumble'); } });
+  tracks.push({ t0: 0, t1: D, fn: (k, t, dt) => { move(t); if (C.cart) { seatHero(g, C, land0, dt || 0); C.driver?.update(dt || 0, 0); } if (C.line) seatLine(g, C, dt || 0); } });
+  events.push({ t: 0, fn: (c) => { c.focus = C.pos; g.audio.play(SOUND[mode] || 'rumble'); } });
   if (ship) {
     const S = V(C.pos.x, C.pos.y + 600, C.pos.z);   // (the cabin and space float high above the area, out of its sight)
     const toW = (q, y = 0) => V(S.x + q.x, S.y + (q.y ?? y), S.z + q.z);
@@ -593,6 +726,7 @@ function departFilm(g, ride, next) {
       }
       move(0);
       if (C.cart) seatHero(g, C, land0, 0);   // (TOWN-CART: he is aboard as it pulls away)
+      if (C.line) seatLine(g, C, 0);          // (VEHICLES-2: and aboard the yacht or the boat)
     },
     finish(skipped) {
       log.t = +cine.t.toFixed(2); log.skipped = skipped; ride.skipped = skipped;
@@ -600,7 +734,7 @@ function departFilm(g, ride, next) {
       // (the passengers: their body's own material and skeleton go; the body geometry is the look's, shared)
       for (const a of cast) { a.rig.lookAt = null; a.rig.root.parent?.remove(a.rig.root); a.rig.mesh?.material?.dispose?.(); a.rig.mesh?.skeleton?.dispose?.(); }
       cab?.dispose(); space?.dispose();
-      h.rig.lookAt = null; heroShow(g, true); if (C.cart) h.rig.play('idle');
+      h.rig.lookAt = null; heroShow(g, true); if (C.cart || C.line) h.rig.play('idle');
       g.hud.show(true); $('#touch')?.classList.toggle('hidden', !g.touch);
       cine.focus = null;
       g.setState('play');
@@ -617,21 +751,21 @@ function arriveFilm(g, ride) {
   const L = LEN[mode], land = landingOf(g, p), h = g.hero;
   const W = watchShot(g, C, land, mode, p.region, (out) => arriveMotion(g, C, mode, L.arrive, out), L.arrive), move = W.move;
   // (TOWN-CART: the cart drives on after he is off, a moment longer, so it is away up its street when play resumes)
-  const tStep = L.arrive, tBlend = tStep + LEN.step, length = tBlend + LEN.blend + (C.cart ? 0.4 : 0);
+  const tStep = L.arrive, tBlend = tStep + LEN.step, length = tBlend + LEN.blend + (C.cart || (C.line && !C.line.home) ? 0.4 : 0);
   const log = logPart(ride, 'arrive', length); Object.assign(log, { craft: C.pos.toArray().map((v) => +v.toFixed(1)), cam: W.cam.toArray().map((v) => +v.toFixed(1)), parked: !!C.parked, camTried: W.tried, camMs: W.ms });
   // he steps off: from a little behind his landing spot, walking forward onto it
   const back = V(-Math.sin(land.a), 0, -Math.cos(land.a)), from = V(land.x, 0, land.z).addScaledVector(back, 1.5);
   const gy = (x, z) => g.physics.groundAt(x, z, h.pos.y + 1.0);
   const shots = [{ t0: 0, t1: tBlend, from: W.shot }, { t0: tBlend, t1: length, to: 'game' }];
   const events = [
-    { t: 0, fn: (c) => { c.focus = C.pos; g.audio.play(mode === 'ferry' ? 'horn' : mode === 'glider' ? 'whoosh' : 'rumble'); } },
-    { t: tStep, fn: (c) => { g.audio.play(mode === 'ferry' || mode === 'cart' ? 'clunk' : 'thump'); if (mode !== 'ferry' && mode !== 'cart') g.camRig.shake(0.12); h.rig.root.visible = true; h.shadow.visible = true; h.rig.play('walk'); c.focus = h.pos; ride.onStep?.(); } },
+    { t: 0, fn: (c) => { c.focus = C.pos; g.audio.play(SOUND[mode] || 'rumble'); } },
+    { t: tStep, fn: (c) => { const soft = mode === 'ferry' || mode === 'cart' || !!C.line; g.audio.play(soft ? 'clunk' : 'thump'); if (!soft) g.camRig.shake(0.12); h.rig.root.visible = true; h.shadow.visible = true; h.rig.play('walk'); c.focus = h.pos; ride.onStep?.(); } },
     { t: tBlend, fn: () => { h.rig.play('idle'); h.rig.root.position.copy(h.pos); h.rig.root.rotation.y = h.angle; h.sync(); g.camRig.snap(); } },
   ];
   // (TOWN-CART: from the bench straight into his step: the seated pose settled at once, not eased out over the walk)
-  if (C.cart) events.push({ t: tStep, fn: () => { h.rig.play('idle'); for (let i = 0; i < 20; i++) h.rig.update(1 / 20, 0); h.rig.play('walk'); h.rig.update(1 / 30, 1.65); } });
+  if (C.cart || C.line) events.push({ t: tStep, fn: () => { h.rig.play('idle'); for (let i = 0; i < 20; i++) h.rig.update(1 / 20, 0); h.rig.play('walk'); h.rig.update(1 / 30, 1.65); } });
   const tracks = [
-    { t0: 0, t1: tStep, fn: (k, t, dt) => { move(t); if (C.cart) { seatHero(g, C, land, dt || 0); C.driver?.update(dt || 0, 0); } } },
+    { t0: 0, t1: tStep, fn: (k, t, dt) => { move(t); if (C.cart) { seatHero(g, C, land, dt || 0); C.driver?.update(dt || 0, 0); } if (C.line) seatLine(g, C, dt || 0); } },
     { t0: tStep, t1: tBlend, fn: (k, t, dt) => {
       const x = from.x + (land.x - from.x) * k, z = from.z + (land.z - from.z) * k;
       h.rig.root.position.set(x, gy(x, z), z); h.rig.root.rotation.y = land.a; h.rig.update(dt, k < 1 ? 1.65 : 0);
@@ -642,14 +776,32 @@ function arriveFilm(g, ride) {
   // (TOWN-CART: once he is off, the cart drives on along its way out of the stop)
   let away = null;
   if (C.cart) { const off = cartLeave(C.paths.out), t0 = tStep + 0.35; away = { off, t0 }; tracks.push({ t0, t1: length, fn: (k, t, dt) => { const q = off.at(t - t0); cartAt(g, C, q.x, q.z, q.a); C.driver?.update(dt || 0, 0); } }); }
+  // (VEHICLES-2: away from its home the craft goes on home with its owner; at home he steps off with Twinsen, to his own
+  //  side of the craft, and walks on to his place once the film is over)
+  if (C.line && !C.line.home) { const off = lineLeave(C), t0 = tStep + 0.35; away = { line: true, t0 }; tracks.push({ t0, t1: length, fn: (k, t, dt) => { const q = off.at(t - t0); lineAt(g, C, q, q.s, t); C.driver?.update(dt || 0, 0); hideCrew(C); } }); }
+  if (C.line?.home && C.driver && C.line.crewOff) {
+    const O = C.line.crewOff, cr = C.driver, w0 = V(), w1 = V(O.x, 0, O.z), lp = V();
+    events.push({ t: tStep, fn: () => { cr.root.updateMatrixWorld(true); cr.root.getWorldPosition(w0); cr.play('walk'); } });
+    tracks.push({ t0: tStep, t1: tBlend, fn: (k, t, dt) => {
+      const T = C.twin, x = w0.x + (w1.x - w0.x) * k, z = w0.z + (w1.z - w0.z) * k, y = g.physics.groundAt(x, z, T.position.y + 1.5);
+      T.updateMatrixWorld(true); lp.set(x, y, z); T.worldToLocal(lp); cr.root.position.copy(lp);
+      const yawT = _ly.setFromQuaternion(T.quaternion, 'YXZ').y, a = k < 1 ? Math.atan2(w1.x - w0.x, w1.z - w0.z) : O.a;
+      cr.root.rotation.set(0, a - yawT, 0); cr.update(dt || 0, k < 1 ? 1.4 : 0); hideCrew(C);
+    } });
+    events.push({ t: tBlend, fn: () => { cr.play('idle'); } });
+    tracks.push({ t0: tBlend, t1: length, fn: (k, t, dt) => { cr.update(dt || 0, 0); hideCrew(C); } });
+  }
   // (the camera keeps watching the craft; when he steps off it turns to him)
   shots[0].from = (t) => { const s = W.shot(t); if (t >= tStep) s.look.lerp(V(h.rig.root.position.x, h.rig.root.position.y + 1.1, h.rig.root.position.z), smooth((t - tStep) / 0.6)); return s; };
   const cine = new Film(g, {
     length, events, tracks, shots,
-    prepare() { showCraft(g, C); heroShow(g, false); move(0); if (C.cart) seatHero(g, C, land, 0); ride.onStart?.(); },
+    prepare() { showCraft(g, C); heroShow(g, false); move(0); if (C.cart) seatHero(g, C, land, 0); if (C.line) seatLine(g, C, 0); ride.onStart?.(); },
     finish(skipped) {
       log.t = +cine.t.toFixed(2); log.skipped = skipped;
-      if (away && !skipped) cartAway(g, C, away.off, cine.t - away.t0); else endCraft(C);
+      // (VEHICLES-2: at home the owner, as himself, takes over where his copy stepped off to — or, after a skip, his own place)
+      if (C.line?.home) C.crewPlace = !skipped && C.line.crewOff ? C.line.crewOff : C.npc?.placed || null;
+      if (away?.line && !skipped) lineAway(g, C, cine.t - away.t0);
+      else if (away && !skipped) cartAway(g, C, away.off, cine.t - away.t0); else endCraft(C);
       heroShow(g, true); h.rig.play('idle');
       g.camRig.cine = false; g.camRig.snap();
       g.hud.show(true); $('#touch')?.classList.toggle('hidden', !g.touch);

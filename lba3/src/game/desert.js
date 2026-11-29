@@ -47,6 +47,7 @@ import { dressCamp, dressPost, tinted, tintedBatch, Wd } from './desertdress.js'
 import { buildOldPlaces, pavedAt, rillAt, coveAt, OLD_ROCKS, COURT, COURT_ROCKS, courtAt, courtClear, schoolDoorwayAt, SCHOOL_DOOR } from './desertold.js';
 import { buildTestStand, buildSteamDrive } from './teststand.js';
 import { D73, PORT_LUDO, BALDINO, pierSignTex, oldBoards } from './desert73.js';   // (DESERT-73, ?desert73=new: Port Ludo, the Hacienda)
+import { buildYachtStops } from './vehicles2.js';   // (VEHICLES-2, P191: Hesk's yacht line's posts at the hall and the stand; ?vehicles2=old: none)
 import { BU70, bu70Ground, bu70Clear, buildBu70Places } from './bu70.js';   // (BU-70, ?bu70=new: the Temple of Bù's upper hall, the old landing pad)
 import { E202, esmerGround, esmerClear, esmerTrack, buildEsmerPlaces } from './esmer202.js';   // (ESMERBASE-202, the default, ?esmer202=old turns it off: the mesa's climb, the top, the base's two ways in)
 // (no scatter on BU-70's places, nor on ESMERBASE-202's: each filtered after the draws, so the rest keep their places)
@@ -1676,6 +1677,7 @@ export function* buildDesertSteps(scene, physics) {
   const ENDS = { village: [YACHT.x, YACHT.z, YPATHS.toVillage], camp: [-8, -40, YPATHS.toCamp], dig: [44, 25, YPATHS.toDig] };
   R.yacht = {
     ...W(YACHT.x, YACHT.z), a: YACHT.a, riding: null,
+    group: yacht,   // (VEHICLES-2, P191: Hesk's yacht line's films fly its twin and hide it meanwhile: story/vehicles2.js)
     // where the yacht is parked: 'village', 'camp' or 'dig' (for saves)
     placeAt(key) {
       const e = ENDS[key]; if (!e) return;
@@ -1693,6 +1695,7 @@ export function* buildDesertSteps(scene, physics) {
       yachtCol.enabled = false;
     },
   };
+  R.yachtStops = buildYachtStops({ group, col, H });   // (VEHICLES-2: the line's posts, with the area: its lazy group)
   updaters.push((dt) => {
     const Y = R.yacht.riding; if (!Y) return;
     Y.d = Math.min(Y.tot, Y.d + dt * 11);
