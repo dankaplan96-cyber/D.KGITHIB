@@ -2201,8 +2201,9 @@ const RUN_KEYS = {
 // head and the arms are keyed (degrees; thigh − = forward, knee + = folded, arm + = back, elbow − = bent), times a fraction of
 // the cycle from that leg's own contact; the swing passes through the stance's own poses at both ends (Rig._run186).
 export const RUN186 = {
-  // (the user approved it 28.11: the default; ?run186=old brings back the previous run to compare)
-  on: !(typeof location !== 'undefined' && /[?&]run186=old\b/.test(location.search)),
+  // (the user approved it 28.11, then 29.11 evening, after playing: back to the previous run ("too bouncy, the arms look
+  //  odd"); ?run186=new plays this one to compare)
+  on: typeof location !== 'undefined' && /[?&]run186=new\b/.test(location.search),
   cyc: 1.36,                    // body heights a cycle (2.8 m for him: 1.77 cycles, 3.5 steps a second at 4.96 m/s; the old run 3.3 m)
   duty: 0.2,                    // each foot stands a fifth of the cycle: 60 % of every step is in the air (the bounce)
   front: 0.52,                  // the foot comes down this share of its stance ahead of the hip
