@@ -1427,6 +1427,11 @@ export function playOpening(story, cut = openingCut()) {
     //  and the Project's posts and crates first came into view at 19.4 s with a new program)
     quay.visible = stack.visible = fg.visible = suns.group.visible = true;
     try { g.renderer.renderer.compile(g.scene, g.camera); } catch { /* (they compile on their first frame instead) */ }
+    // (...and drawn, unseen, from three points of the dawn's way in: the world's draw batches are made as they come into
+    //  range, and one first made at 18.8 s compiled its program on screen — found with a per-frame program log)
+    const cam = g.camera, keepP = cam.position.clone(), keepQ = cam.quaternion.clone();
+    for (const u of [0.45, 0.75, 1]) { cam.position.copy(cr(DAWN, u)); cam.lookAt(cr(DAWN_L, u)); cam.updateMatrixWorld(); try { g.renderer.render(); } catch { /* */ } }
+    cam.position.copy(keepP); cam.quaternion.copy(keepQ); cam.updateMatrixWorld();
     loop('lap');
   });
   atN(26.0, () => loop('winch', { quiet: true }));
@@ -1436,9 +1441,6 @@ export function playOpening(story, cut = openingCut()) {
   // ----- 3. the Project arrives: its ship comes in round the pier's leg and stops at the berth; on the quay its banner and
   // two of its heat posts, glowing; an Esmer and a harbour man lift a crate off the stack together
   const F = W.ferry, fg = F.group, fBase = fg.position.clone(), fYaw = fg.rotation.y;
-  // (her emblem's point light stays off for the film: with it, every outdoor material needed a variant for one more light than
-  //  the title screen's and play's, compiled on screen as each came into view — the suite saw one at 19.7 s)
-  const fLights = []; fg.traverse((o) => { if (o.isLight) fLights.push([o, o.visible]); });
   const FPTS = [[-112, -22], [-34, -24], [-14, 0.15], [0, 0]].map(([dx, dz]) => ({ x: fBase.x + dx, z: fBase.z + dz }));
   const fbez = (u) => { const v = 1 - u, a = v * v * v, b = 3 * v * v * u, c = 3 * v * u * u, d = u * u * u, Q = FPTS; return { x: a * Q[0].x + b * Q[1].x + c * Q[2].x + d * Q[3].x, z: a * Q[0].z + b * Q[1].z + c * Q[2].z + d * Q[3].z }; };
   const FLUT = [0]; { let q = fbez(0); for (let i = 1; i <= 200; i++) { const r2 = fbez(i / 200); FLUT.push(FLUT[i - 1] + Math.hypot(r2.x - q.x, r2.z - q.z)); q = r2; } }
@@ -1563,7 +1565,6 @@ export function playOpening(story, cut = openingCut()) {
     shots: sh, extras: { esmer, porter },
     // (everything made for the film is in the scene, visible, for prepare's compile; then hidden as the film starts)
     prepare() {
-      for (const [l] of fLights) l.visible = false;
       W.updaters.push(dawnSky);
       suns.group.visible = true; quay.visible = true; fg.visible = true; shipAt(14.0); for (const m of mites) m.rig.root.visible = true; WR.updaters.push(caveFx);
       for (const [a, sd] of pair) { const q = atCrate(sd); put(a, q.x, q.z, Math.atan2(C0.x - q.x, C0.z - q.z), 'idle'); }
@@ -1573,7 +1574,7 @@ export function playOpening(story, cut = openingCut()) {
       const i = WR.updaters.indexOf(caveFx); if (i >= 0) WR.updaters.splice(i, 1);
       const j = W.updaters.indexOf(dawnSky); if (j >= 0) W.updaters.splice(j, 1);
       nodes.forEach((N, j) => { N.lit = false; N.quiet = false; N.t0 = null; N.halo.material.color.copy(haloWas[j]); N.light.color.copy(lightWas[j]); });
-      fg.position.copy(fBase); fg.rotation.y = fYaw; F.setVisible(false); for (const [l, v] of fLights) l.visible = v;
+      fg.position.copy(fBase); fg.rotation.y = fYaw; F.setVisible(false);
       for (const o of temps8) o.parent?.remove(o);
       disposeProps(quay); disposeProps(suns.group);   // (the film's own; the mites' shapes and looks are the game's: kept)
       tint(1, 1, 1);

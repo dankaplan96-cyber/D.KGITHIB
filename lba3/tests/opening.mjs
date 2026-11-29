@@ -161,10 +161,9 @@ const watch = await ev(async ([polySizes, NBK, D2K, SEGK]) => {
   // (P120: Zoé is drawn from zoe.json with the spline lock of her tie and the twinsen head shape: her drawn mesh is not the
   //  file's size either; it is the poly cast's model)
   cast.zoe.rig.root.traverse((m) => { if (m.isSkinnedMesh && !polySizes[m.geometry.attributes.position.count]) polySizes[m.geometry.attributes.position.count] = ['zoe']; });
-  // (OPENING-188's single run: a mesh of 3 672 vertices outside the house at 91 s, in its shot of the lane (the classic film's,
-  //  which the notebook cut had cut): a town resident drawn from the poly cast with parts added, as Twinsen and Zoé are. Every
-  //  NPC's drawn mesh counts as its own poly model)
-  for (const n of G.npcs) n.rig?.root?.traverse((m) => { if (m.isSkinnedMesh && !polySizes[m.geometry.attributes.position.count]) polySizes[m.geometry.attributes.position.count] = [n.def.model || n.def.id]; });
+  // (OPENING-188's single run: a skinned mesh of 3 672 vertices on screen at 91 s, in the lane shot (the classic film's, which the
+  //  notebook cut had cut): the Dino-Fly asleep in the yard, the game's own creature (dinofly.js), not a person: counted as his)
+  G.scene.traverse((m) => { if (m.isSkinnedMesh && m.name === 'dinofly-mesh' && !polySizes[m.geometry.attributes.position.count]) polySizes[m.geometry.attributes.position.count] = ['dinofly']; });
   const seen = new Set(), notPoly = [], pops = [], subsAt = [], solids = [], bumps = [];
   let prev = {}, lastSub = '', mid = null;
   // R5: Zoé's right hand against the tap's handle (a disc of the cross's radius) and the stream's axis

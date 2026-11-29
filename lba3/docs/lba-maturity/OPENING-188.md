@@ -66,9 +66,11 @@ existing tool (render.py, the MuseScore General soundfont); not listened to.
 
 **Performance:** no new file asset: the banner is a canvas, the posts, crates and the suns' discs primitives and canvases; the
 ship is the game's own ferry, the mites the game's own crystal mites. Everything new is in the scene and visible during
-prepare's compile under the black; at 14.0 s (still black) the scene is compiled again for the outdoor lights (the quay's
-props otherwise compiled on screen at 19.4 s, found with a per-frame program log). The suite checks that no shader program or
-texture is made while the picture is up, to the handoff. The dawn's colour is one multiplier on the output pass (renderer.js
+prepare's compile under the black; at 14.0 s (still black) the scene is compiled again for the outdoor lights and drawn,
+unseen, from three points of the dawn's way in. (A per-frame program log found the one program made on screen: a world draw
+batch, `merged-arr 256x256|4`, made only as it comes into range, at 18.8 s; the unseen draws make it under the black. The log
+run after that fix: see Test.) The suite checks that no shader program or texture is made while the picture is up, to the
+handoff. The dawn's colour is one multiplier on the output pass (renderer.js
 `setCineTint`, the uniform the light cycle's tint already uses: no new program) and the environment's own sky, haze and sun
 colours eased after its update each frame; the sun's direction is not moved (the shadow cache keys on it). Not measured: frame
 times on real hardware.
@@ -92,9 +94,11 @@ points 3, 11.8, 20, 27.5, 38.5, 44.7, 60, 82, 97, 104.5 s), run once on b72619b0
 - **Sections 2–6 did not run**: the first skip's boot timed out (the suite's 180 s `page.goto`) while a frame capture was
   running beside it. So **skipping (at every point), pause / resume, focus loss, Continue after the opening, a second new game
   and the first objective are not verified** for this film.
-- Fixed after the run, **not re-run**: the skitter is `gearClack`; the dawn starts already drifting (exponent 1.55) and the
-  check's window starts at 15.0 s once the black has lifted; the ferry's own point light is off during the film; `finish()`
-  also clears the fade's `instant` class (a skip between 13.0 and 14.55 s would have left it); the poly-cast check (see below).
+- Fixed after the run, **the suite not re-run**: the skitter is `gearClack`; the dawn starts already drifting (exponent 1.55)
+  and the check's window starts at 15.0 s, once the black has lifted; the on-screen program (the draw batch above: the unseen
+  draws under the black); `finish()` also clears the fade's `instant` class (a skip between 13.0 and 14.55 s would have left
+  it); the 3 672-vertex mesh is the Dino-Fly asleep in the yard (`dinofly-mesh`, found by a scratch log), now counted as his in
+  the poly-cast check (only that mesh, by name).
 - Not run either: `?opening=old` and `?opening=classic` (their code paths are unchanged but for guards), and the other suites
   that start a new game, which now meet a 106.4 s default film.
 - `node tests/dialogue-check.mjs`: PASS (after `node tools/he-bundle.mjs` for the two Hebrew strings).
