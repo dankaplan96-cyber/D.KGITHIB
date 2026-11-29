@@ -171,7 +171,7 @@ if (ONLY.includes('E')) {
   const { browser, page } = await launch({ width: 960, height: 540, storageState: F });
   await open(page, '?nocine&lifts69=new'); await menu(page, 'continue');
   const r = await ev(page, () => { for (let i = 0; i < 80 && (game.state !== 'play' || game.trans); i++) game.step(0.1); return { state: game.state, room: game.room?.id ?? null, ch: game.flags.chapterKey, onGround: game.hero.onGround }; });
-  check('E1 an old save (chapter 2, base-05) loads with the switch: in play, standing', r.state === 'play' && r.onGround, r);
+  check('E1 an old save (base-05, Zeelich's arrival) loads with the switch: in play, standing', r.state === 'play' && r.onGround, r);
   await browser.close();
 }
 

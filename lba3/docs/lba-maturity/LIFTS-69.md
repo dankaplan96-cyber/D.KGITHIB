@@ -63,5 +63,23 @@ So the task's "moving platform over a gap on the isles", "Project hoist" and "li
 - A visible ride for the honey hoist, behind a switch.
 - The Lift Dock: a manual save during its hero-hold ride is allowed (not a cutscene). Check the load (Source only so far).
 
-## 5. Results
-(filled after the run)
+## 5. Results (automated runtime only, SwiftShader, branch lifts69)
+
+**One full run** of `SERVE=1 node tests/lifts-69.mjs`: **20 passed, 0 failed, VERDICT: PASS**. Narrow probes came before it.
+- **Feet on the deck.** On every ridden frame: offset 0.000 m, 0 frames in the air, the hero's per-frame step ≤ 0.024 m.
+- **Camera.** The per-frame step is ≤ 0.023 m during a ride. The one exception is the frame the ride begins, where the play camera finishes its turn to the lever: up to 0.11 m. That limit is 0.12 m; before the camera was held during rides it moved 0.36–0.99 m.
+- **Sounds.** All five events were heard on every ride.
+- **Save & quit mid-ride.** Continue finds him on the yard's landing (−73.6, 23.95), in play and walking, both with and without the switch.
+- **Under the pause menu.** The deck and the rider wait.
+- **Old save.** base-05 loads with the switch.
+- **Hamalayi rope lift under the pause menu** (F1):
+  - Before the fix, a run of this suite measured the platform at 14.85 m when the menu opened and 19.68 m three seconds later.
+  - After the fix it stays put (14.64 → 14.64).
+  - Save & quit mid-ride → Continue: standing at the lift's foot, free to walk (F2, also before the fix).
+- `node tests/dialogue-check.mjs`: PASS. The Hebrew covers all of the new keys.
+- **Sheet.** `captures/lifts-69/sheet.png`, from the run's four pictures (Citadel, chapter 1 state).
+- **Performance.** With the switch off nothing is built (A1). With it on, each lift is about 6 meshes (merged per material), about 20 colliders, and an update that does nothing while its deck rests. No frame-time measurement was made.
+
+**Not done:**
+- No playtest, and no listening test of the ride sounds.
+- The Cistern Rise and drill-pad pause guards are Source only. They are the same one-line guard as the Hamalayi lift's, which is measured.
