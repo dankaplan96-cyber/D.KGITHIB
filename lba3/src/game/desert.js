@@ -48,6 +48,9 @@ import { buildOldPlaces, pavedAt, rillAt, coveAt, OLD_ROCKS, COURT, COURT_ROCKS,
 import { buildTestStand, buildSteamDrive } from './teststand.js';
 import { D73, PORT_LUDO, pierSignTex, oldBoards } from './desert73.js';   // (DESERT-73, ?desert73=new: Port Ludo, the Hacienda)
 import { BU70, bu70Ground, bu70Clear, buildBu70Places } from './bu70.js';   // (BU-70, ?bu70=new: the Temple of Bù's upper hall, the old landing pad)
+import { E202, esmerGround, esmerClear, esmerTrack, buildEsmerPlaces } from './esmer202.js';   // (ESMERBASE-202, ?esmer202=1, off by default: the volcano mound's climb, the Esmers' pad, the base's door)
+// (no scatter on BU-70's places, nor on ESMERBASE-202's: each filtered after the draws, so the rest keep their places)
+const placeClear = (x, z, r = 0) => bu70Clear(x, z, r) || esmerClear(x, z, r);
 import {
   tm, pm, ctex, cached, bbox, boxUV, cyl, lathe, tube, Batch, member, rod, mesh, instances, cullInstances, lodInstances, LodBatch, emblemMaterial, emq, mergeGeos, BATCH,
 } from './kit.js';
@@ -304,7 +307,8 @@ function heightFn(x, z) {
   const ex = x - (DOCK.x + 17), w = (1 - smoothstep(3, 12, Math.abs(z - DOCK.z))) * smoothstep(-2.5, -1.0, ex) * (1 - smoothstep(4, 8, ex));
   const floor = DOCK.deck - 0.1;
   const fin = out < floor ? out + (floor - out) * w : out;
-  return BU70 ? bu70Ground(x, z, fin) : fin;   // (BU-70: the pad's rise, the sand before the hall's front)
+  const fin2 = BU70 ? bu70Ground(x, z, fin) : fin;   // (BU-70: the pad's rise, the sand before the hall's front)
+  return E202 ? esmerGround(x, z, fin2) : fin2;   // (ESMERBASE-202: the climb, the pad's top; inside groundGrid's walk-back flood)
 }
 
 const C = (h) => new THREE.Color(h);
@@ -334,7 +338,7 @@ function rockAt(x, z, h, slope) {
   const old = smoothstep(0.75, 1.3, slope) + (h > 10.5 ? 0.45 : 0);
   const unpaved = 1 - smoothstep(0, 0.2, Math.max(pavedAt(x, z), keshPave(x, z)));
   if (h < 0.6) return ROCK_EDGE ? old * (1 - smoothstep(0, 0.2, Math.max(pavedAt(x, z), keshPave(x, z, 1)))) : old;   // (PATHS-140B: by the water too, no slope's rock on the paving, nor within 1 m of it, as no outcrop: on the traced edge the shore's rock cut notches into the pier road's corners; ?rockedge=old as before)
-  const clear = smoothstep(0, 6, keepNear(x, z)) * smoothstep(3, 7, trackDist(x, z)) * smoothstep(0.6, 1.4, h) * unpaved * (1 - courtAt(x, z));   // (P83: Tali's court is sand)
+  const clear = smoothstep(0, 6, keepNear(x, z)) * smoothstep(3, 7, trackDist(x, z)) * smoothstep(0.6, 1.4, h) * unpaved * (1 - courtAt(x, z)) * (E202 ? 1 - esmerTrack(x, z) : 1);   // (P83: Tali's court is sand; ESMERBASE-202: nor outcrops on the climb)
   if (clear <= 0) return old;
   // (near a place the outcrops shrink, their edge kept crisp, rather than fading: a half weight smeared the texture)
   const out = outcropNoise(x, z) + 0.3 * smoothstep(1, 8, h) + 0.45 * smoothstep(0.15, 0.7, slope) - 0.35 - 1.5 * (1 - clear);
@@ -374,6 +378,7 @@ function splatFn(x, z, h, slope, w) {
   const od = Math.hypot(x - OASIS.x, z - OASIS.z);
   if (od > OASIS.r - 1 && od < OASIS.r + 4) w[0] = 0.7 * smoothstep(OASIS.r + 4, OASIS.r + 1, od) * (1 - pv);   // (P136: nor its wet ring over Kesh's paving: a bare tongue cut into the plaza by the palms)
   if (inPost(x, z)) { w[4] = 2; w[1] = 0; w[3] = 0; }
+  if (E202) { const et = esmerTrack(x, z); if (et > 0) { w[3] = Math.max(w[3], 1.6 * et); w[1] *= 1 - 0.5 * et; w[2] *= 1 - et; } }   // (ESMERBASE-202: the climb's trodden dirt)
 }
 
 // The ground on the terrain's own grid, checked for soft-locks as on Citadel (world.js fixTraps): every walkable
@@ -969,7 +974,7 @@ export function* buildDesertSteps(scene, physics) {
     for (const [x, z, s, ry] of OLD_ROCKS) rocks.push({ x, y: H(x, z) - 0.15 * s, z, ry, s });
     const rm = pm('#ffffff', 0.95, { vertexColors: true });
     // (Kesh's places stay clear: filtered after the draw, so the island's other rocks keep their places)
-    for (let i = rocks.length - 1; i >= 0; i--) if (keshClear(rocks[i].x, rocks[i].z, rocks[i].s) || courtClear(rocks[i].x, rocks[i].z, rocks[i].s) || bu70Clear(rocks[i].x, rocks[i].z, rocks[i].s)) rocks.splice(i, 1);
+    for (let i = rocks.length - 1; i >= 0; i--) if (keshClear(rocks[i].x, rocks[i].z, rocks[i].s) || courtClear(rocks[i].x, rocks[i].z, rocks[i].s) || placeClear(rocks[i].x, rocks[i].z, rocks[i].s)) rocks.splice(i, 1);
     // (FEET-66B: every stone an obstacle (block): a boulder's flat top held him up to 0.5 m over its dome, and the small ones, with no collider, he walked through; as drawn, neither is stood on)
     for (const r of rocks) col({ type: 'cyl', x: r.x, z: r.z, r: r.s * 1.0, top: r.y + r.s * 0.9, seeThrough: true, block: true });
     // CLOUD_ORDERS 13: scree on the steep grey slopes (rockAt's outcrops, outside our places and off the tracks), from
@@ -986,7 +991,7 @@ export function* buildDesertSteps(scene, physics) {
       scree.push({ x, y: h - 0.25 * s, z, ry, s, scree: true });
     }
     placeRocks = () => {
-      const more = scree.filter((r) => !inBuilding(r.x, r.z, r.s) && !courtClear(r.x, r.z, r.s) && !bu70Clear(r.x, r.z, r.s));
+      const more = scree.filter((r) => !inBuilding(r.x, r.z, r.s) && !courtClear(r.x, r.z, r.s) && !placeClear(r.x, r.z, r.s));
       // (P83: the boulder at Tali's court, after every other, so none of them changes its variant)
       const yard = COURT_ROCKS.map(([x, z, s, ry]) => ({ x, y: H(x, z) - 0.15 * s, z, ry, s }));
       const all = rocks.concat(more, yard);   // (the old rocks keep their variants: the new ones come after them)
@@ -1030,7 +1035,7 @@ export function* buildDesertSteps(scene, physics) {
       if (coastDist(x, z) < 5 || trackDist(x, z) < 2.5 || inPost(x, z, 2) || Math.hypot(x - DIG.x, z - DIG.z) < DIG.r + 1) continue;
       const h = H(x, z); if (h > BASE + 4) continue;
       const it = { x, y: h + 0.1, z, ry: rr() * 6, s: 0.5 + rr() * 0.8, color: rr() < 0.5 ? '#9a8a4a' : '#7a7a3a' };
-      if (!keshClear(x, z) && !bu70Clear(x, z, 0.5)) { list.push(it); col({ type: 'cyl', x, z, r: 0.45 * it.s, top: it.y + 0.275 * it.s, seeThrough: true, block: true }); }   // (FEET-66B: a shrub an obstacle, as Citadel's bushes: he walked through them, 24-46 cm)
+      if (!keshClear(x, z) && !placeClear(x, z, 0.5)) { list.push(it); col({ type: 'cyl', x, z, r: 0.45 * it.s, top: it.y + 0.275 * it.s, seeThrough: true, block: true }); }   // (FEET-66B: a shrub an obstacle, as Citadel's bushes: he walked through them, 24-46 cm)
     }
     const r3 = rng(4244), wide = () => (r3() - 0.5) * 280;
     for (let i = 0; i < 520; i++) {
@@ -1040,13 +1045,13 @@ export function* buildDesertSteps(scene, physics) {
       list.push({ x, y: h + 0.1, z, ry, s: 0.5 + sz * 0.8, color: c < 0.5 ? '#9a8a4a' : '#7a7a3a' });
     }
     // (TREES-1: drawn once every building of the island stands, below: none in a house's walls)
-    plantShrubs = () => cullInstances(group, shrubG, pm('#ffffff', 0.95, { flatShading: true }), list.filter((t) => !inBuilding(t.x, t.z, 0.5 * t.s - 0.05) && !courtClear(t.x, t.z, 0.5 * t.s) && !bu70Clear(t.x, t.z, 0.5 * t.s)), { cast: true }).userData.gpuGroup = 'trees';   // (benchgpu.js; HEADING-LOAD-2: culled per instance in each pass, kit.js)
+    plantShrubs = () => cullInstances(group, shrubG, pm('#ffffff', 0.95, { flatShading: true }), list.filter((t) => !inBuilding(t.x, t.z, 0.5 * t.s - 0.05) && !courtClear(t.x, t.z, 0.5 * t.s) && !placeClear(t.x, t.z, 0.5 * t.s)), { cast: true }).userData.gpuGroup = 'trees';   // (benchgpu.js; HEADING-LOAD-2: culled per instance in each pass, kit.js)
     const cactM = pm('#5a8a4a', 0.75);
     const CB = new Batch(group);
     for (let i = 0; i < 26; i++) {
       const x = (rr() - 0.5) * 160, z = (rr() - 0.5) * 160;
       if (coastDist(x, z) < 8 || trackDist(x, z) < 3 || inPost(x, z, 3) || Math.hypot(x - VILLAGE.x, z - VILLAGE.z) < VILLAGE.r || Math.hypot(x - DIG.x, z - DIG.z) < DIG.r + 2) continue;
-      const y = H(x, z), h = 1.6 + rr() * 1.6, keep = !keshClear(x, z) && !courtClear(x, z, 0.5) && !bu70Clear(x, z, 0.5);   // (the draws happen either way: the rest keep their places)
+      const y = H(x, z), h = 1.6 + rr() * 1.6, keep = !keshClear(x, z) && !courtClear(x, z, 0.5) && !placeClear(x, z, 0.5);   // (the draws happen either way: the rest keep their places)
       if (keep) CB.add(cyl(0.2, 0.24, h, 8, 0), cactM, x, y + h / 2, z);
       if (keep) CB.add(new THREE.SphereGeometry(0.2, 8, 6), cactM, x, y + h, z);
       for (const s of [-1, 1]) if (rr() < 0.7) {
@@ -1062,7 +1067,7 @@ export function* buildDesertSteps(scene, physics) {
     for (let i = 0; i < 60; i++) {
       const x = (r4() - 0.5) * 280, z = (r4() - 0.5) * 280, h = 1.6 + r4() * 1.6, arms = [r4(), r4(), r4(), r4()];
       if (Math.hypot(x, z) < 78 || coastDist(x, z) < 8 || trackDist(x, z) < 3 || keepNear(x, z) < 0) continue;
-      const y = H(x, z); if (y > BASE + 4 || terrain.slopeAt(x, z) > 0.5 || courtClear(x, z, 0.5) || bu70Clear(x, z, 0.5)) continue;
+      const y = H(x, z); if (y > BASE + 4 || terrain.slopeAt(x, z) > 0.5 || courtClear(x, z, 0.5) || placeClear(x, z, 0.5)) continue;
       CB.add(cyl(0.2, 0.24, h, 8, 0), cactM, x, y + h / 2, z);
       CB.add(new THREE.SphereGeometry(0.2, 8, 6), cactM, x, y + h, z);
       [-1, 1].forEach((sd, k) => { if (arms[k * 2] < 0.7) { const ay = y + h * (0.4 + arms[k * 2 + 1] * 0.25); CB.add(cyl(0.13, 0.13, 0.5, 7, 0), cactM, x + sd * 0.4, ay, z, 0, 0, Math.PI / 2); CB.add(cyl(0.13, 0.13, 0.7, 7, 0), cactM, x + sd * 0.62, ay + 0.35, z); } });
@@ -1687,6 +1692,7 @@ export function* buildDesertSteps(scene, physics) {
   };
   buildOldPlaces({ R, B, col, H, W, palm: staticPalm, signAt, group, terrain: physics.terrain });
   if (BU70) { buildBu70Places({ R, B, col, H, W, group, terrain: physics.terrain }); R.reads.push(...R.bu70.reads); }   // (BU-70: the temple's upper hall, the old landing pad)
+  if (E202) { buildEsmerPlaces({ R, B, col, H, W }); R.reads.push(...R.e202.reads); }   // (ESMERBASE-202, ?esmer202=1: the Esmers' pad on the mound, the climb, the base's door)
   plantShrubs();   // (TREES-1: every building registered now)
   placeRocks();   // (CLOUD_ORDERS 13: the rocks and the new scree, likewise)
   // (DOORS-1: Kesh's houses and the post's cabins say "Locked." where they lead nowhere; Tarra's door and the

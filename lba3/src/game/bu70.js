@@ -21,6 +21,7 @@ import { smoothstep } from '../engine/math.js';
 import { RoomBuilder, glowSprite } from './interiors.js';
 import { MAT, rbox, plane, cyl as pcyl, sphere, canvasTex } from './props.js';
 import { friezeTex } from './temple.js';
+import { E202, EB } from './esmer202.js';   // (ESMERBASE-202, ?esmer202=1: the pad stands on the mound's top, the Esmers' old pad)
 import './text/bu70.js';
 
 export const BU70 = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('bu70') !== 'old'; } catch { return true; } })();   // (approved 29.11: the default; ?bu70=old)
@@ -33,7 +34,9 @@ export const BUT = { x: 35.0, z: 56.4, sill: 3.3, w: 7.4 };            // the fr
 export const BUT_DOOR = { x: 35.0, z: 55.3, r: 1.0 };                   // where he stands to go in
 const APRON = { x0: 31.0, x1: 39.0, z0: 52.0, z1: 56.8 };               // the level sand before the front
 // the pad: a low rise by the east shore (the ground there tops out at 3.2 m)
-export const PAD = { x: 92.0, z: -20.0, r: 4.6, y: 3.2 };
+// (ESMERBASE-202, ?esmer202=1: the family's place is the Esmers' square pad on the volcano mound instead: esmer202.js
+//  draws the pad; this file keeps the family's things on it, without the round disc, its star and the stage billboard)
+export const PAD = E202 ? { x: EB.pad.x, z: EB.pad.z, r: 4.6, y: EB.pad.y } : { x: 92.0, z: -20.0, r: 4.6, y: 3.2 };
 const PAD_TOP = PAD.y + 0.1;
 
 const rectD = (R, x, z) => Math.hypot(Math.max(R.x0 - x, 0, x - R.x1), Math.max(R.z0 - z, 0, z - R.z1));
@@ -41,7 +44,7 @@ const rectD = (R, x, z) => Math.hypot(Math.max(R.x0 - x, 0, x - R.x1), Math.max(
 export function bu70Ground(x, z, h) {
   if (!BU70) return h;
   const pd = Math.hypot(x - PAD.x, z - PAD.z);
-  if (pd < PAD.r + 4.5) { const k = smoothstep(PAD.r + 4.5, PAD.r + 0.3, pd); h += (PAD.y - h) * k; }
+  if (!E202 && pd < PAD.r + 4.5) { const k = smoothstep(PAD.r + 4.5, PAD.r + 0.3, pd); h += (PAD.y - h) * k; }
   const ad = rectD(APRON, x, z);
   if (ad < 2.2) { const k = smoothstep(2.2, 0, ad); if (z < APRON.z1 + 0.2 || h < BUT.sill) h += (BUT.sill - h) * k; }
   return h;
@@ -165,10 +168,10 @@ export function buildBu70Places(C) {
   // ---------------------------------------------------------------- the old landing pad
   {
     const { x, z, r } = PAD, y = PAD_TOP;
-    B.add(cyl(r, r + 0.15, 0.5, 40, 2.6), M.concrete, x, y - 0.25, z);                     // the pad, a hand's breadth over the sand
-    B.add(new THREE.TorusGeometry(r + 0.02, 0.06, 5, 48), M.iron, x, y - 0.02, z, Math.PI / 2, 0, 0);
+    if (!E202) B.add(cyl(r, r + 0.15, 0.5, 40, 2.6), M.concrete, x, y - 0.25, z);          // the pad, a hand's breadth over the sand
+    if (!E202) B.add(new THREE.TorusGeometry(r + 0.02, 0.06, 5, 48), M.iron, x, y - 0.02, z, Math.PI / 2, 0, 0);
     // eight landing lights round the edge, dark; their glass cracked
-    for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2 + 0.2, lx = x + Math.cos(a) * (r - 0.3), lz = z + Math.sin(a) * (r - 0.3); B.add(cyl(0.12, 0.14, 0.12, 8, 0), M.iron, lx, y + 0.06, lz); B.add(cyl(0.08, 0.08, 0.05, 8, 0), M.pale, lx, y + 0.14, lz); }
+    if (!E202) for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2 + 0.2, lx = x + Math.cos(a) * (r - 0.3), lz = z + Math.sin(a) * (r - 0.3); B.add(cyl(0.12, 0.14, 0.12, 8, 0), M.iron, lx, y + 0.06, lz); B.add(cyl(0.08, 0.08, 0.05, 8, 0), M.pale, lx, y + 0.14, lz); }
     // the beacon: a mast at the pad's north-east edge, its lamp dark (story/bu70.js lights it)
     const mx = x + 3.2, mz = z - 3.0, mTop = y + 3.6;
     B.add(cyl(0.09, 0.13, 3.6, 8, 0), M.iron, mx, y + 1.8, mz);
@@ -207,16 +210,16 @@ export function buildBu70Places(C) {
     for (let k = 0; k < 4; k++) { const a = Math.PI * 0.25 + k * 0.32, rx = x + Math.cos(a) * (r + 0.9), rz = z + Math.sin(a) * (r + 0.9); B.add(bbox(1.3, 0.06, 0.06, 0.01, 1), M.iron, rx, y + 0.95, rz, 0, -a + Math.PI / 2, 0); B.add(cyl(0.035, 0.035, 1.0, 5, 0), M.iron, rx, y + 0.45, rz); col({ type: 'box', x: rx, z: rz, hw: 0.65, hd: 0.08, rot: -(a + Math.PI / 2), top: y + 1.0, noStand: true, seeThrough: true }); }
     // the paint and the billboard and the NO LANDING board (one mesh)
     paintMesh(group, [
-      quad(r * 2.05, r * 2.05, [256, 0, 512, 256], M4(x, y + 0.012, z, 0, -Math.PI / 2)),
-      quad(3.2, 1.6, [0, 256, 512, 512], M4(bwx - 0.23, y + 2.3, bwz, Math.PI / 2)),
+      ...(E202 ? [] : [quad(r * 2.05, r * 2.05, [256, 0, 512, 256], M4(x, y + 0.012, z, 0, -Math.PI / 2)),
+        quad(3.2, 1.6, [0, 256, 512, 512], M4(bwx - 0.23, y + 2.3, bwz, Math.PI / 2))]),
       quad(1.1, 0.28, rowUV(3), M4(mx - 0.12, y + 1.6, mz, -Math.PI / 2)),
     ], 'bu70 pad paint');
-    // the pad and the billboard hold him up as drawn; the pad's top is the ground there
-    col({ type: 'cyl', x, z, r: r + 0.1, top: y });
+    // the pad and the billboard hold him up as drawn; the pad's top is the ground there (ESMERBASE-202: the square slab's)
+    if (!E202) col({ type: 'cyl', x, z, r: r + 0.1, top: y });
     out.pad = W(x, z); out.padY = y;
     out.beacon = { ...W(mx, mz), y0: y + 0.9, y1: mTop + 0.35 };   // (the ball lights it striking the mast anywhere above head height: story/bu70.js)
     out.setBeacon = (on) => { lampM.emissive.set(on ? '#ffc860' : '#000000'); lampM.emissiveIntensity = on ? 2.2 : 0; lampM.color.set(on ? '#fff0c8' : '#6a5a48'); halo.visible = !!on; out.beaconOn = !!on; };
-    out.reads.push({ id: 'bu_billboard', ...W(bwx + 1.0, bwz - 1.8), r: 0.9 }, { id: 'bu_nolanding', ...W(mx - 1.0, mz), r: 0.9 });
+    out.reads.push(...(E202 ? [] : [{ id: 'bu_billboard', ...W(bwx + 1.0, bwz - 1.8), r: 0.9 }]), { id: 'bu_nolanding', ...W(mx - 1.0, mz), r: 0.9 });
     // spots: the mother by the mats, the boy by the beacon
     out.spots = { dunya: { ...W(x + 0.6, z - 1.6), a: 0.1 }, tobi: { ...W(mx - 1.6, mz + 1.9), a: -2.4 } };
   }

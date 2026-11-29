@@ -2841,6 +2841,13 @@ Object.assign(STR.he, {
   en_zoe_3: 'ברוך הבא הביתה.',
 });
 
+// ---- he/esmer202.js
+// Hebrew for ../esmer202.js (HE-TEXT, docs/lba-maturity/HE-TEXT.md): same keys.
+
+Object.assign(STR.he, {
+  room_esmerbase: 'הבסיס האסמרי הישן',
+});
+
 // ---- he/ferry.js
 // Hebrew for ../ferry.js (HE-TEXT, docs/lba-maturity/HE-TEXT.md): same keys, same placeholders, same number of
 // entries in a list. A key missing here shows the English.
