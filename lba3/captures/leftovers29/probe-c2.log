@@ -1,0 +1,126 @@
+{
+ "views": [
+  {
+   "name": "title fly-over 0",
+   "cam": [
+    -65.5,
+    42,
+    88.4
+   ],
+   "base": {
+    "neg": 0,
+    "nan": 0,
+    "inf": 0,
+    "min": 0,
+    "at": []
+   }
+  },
+  {
+   "name": "title fly-over 1",
+   "cam": [
+    -68.5,
+    42,
+    86
+   ],
+   "base": {
+    "neg": 0,
+    "nan": 0,
+    "inf": 0,
+    "min": 0,
+    "at": []
+   }
+  },
+  {
+   "name": "title fly-over 2",
+   "cam": [
+    -71.4,
+    42,
+    83.7
+   ],
+   "base": {
+    "neg": 0,
+    "nan": 0,
+    "inf": 0,
+    "min": 0,
+    "at": []
+   }
+  },
+  {
+   "name": "title fly-over 3",
+   "cam": [
+    -74.5,
+    42,
+    80.9
+   ],
+   "base": {
+    "neg": 0,
+    "nan": 0,
+    "inf": 0,
+    "min": 0,
+    "at": []
+   }
+  },
+  {
+   "name": "title fly-over 4",
+   "cam": [
+    -77,
+    42,
+    78.5
+   ],
+   "base": {
+    "neg": 0,
+    "nan": 0,
+    "inf": 0,
+    "min": 0,
+    "at": []
+   }
+  },
+  {
+   "name": "title fly-over 5",
+   "cam": [
+    -79.6,
+    42,
+    75.8
+   ],
+   "base": {
+    "neg": 0,
+    "nan": 0,
+    "inf": 0,
+    "min": 0,
+    "at": []
+   }
+  },
+  {
+   "name": "title fly-over 6",
+   "cam": [
+    -82,
+    42,
+    73.3
+   ],
+   "base": {
+    "neg": 0,
+    "nan": 0,
+    "inf": 0,
+    "min": 0,
+    "at": []
+   }
+  },
+  {
+   "name": "title fly-over 7",
+   "cam": [
+    -84.3,
+    42,
+    70.6
+   ],
+   "base": {
+    "neg": 0,
+    "nan": 0,
+    "inf": 0,
+    "min": 0,
+    "at": []
+   }
+  }
+ ],
+ "zeroNormalTrisDrawable": 0,
+ "inMeshes": 0
+}

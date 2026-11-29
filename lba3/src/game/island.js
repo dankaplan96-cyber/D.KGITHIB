@@ -7,6 +7,7 @@
 // textures with world-scaled UVs, sculpted geometry for organic shapes,
 // instancing/merging for repeated parts, a collider for every solid thing.
 import * as THREE from 'three';
+import { mendNormals } from '../engine/degenerate.js';
 import { textures, keyJSON, wallTexture, withWallNormal, stepMat } from '../engine/textures.js';
 import { sculptRigid } from '../engine/sculpt.js';
 import { rng, smoothstep, lerp, fbm, noise2, distToSegment } from '../engine/math.js';
@@ -289,6 +290,7 @@ function mergeGeos(list, withColor) {
     else for (let i = 0; i < P.count; i++) idx[io + i] = i + vo;
     vo += P.count; io += g.index ? g.index.count : P.count;
   }
+  mendNormals(pos, nor, idx);   // (LEFTOVERS-29: a sliver with a zero normal never drawn: engine/degenerate.js)
   const out = new THREE.BufferGeometry();
   out.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   out.setAttribute('normal', new THREE.BufferAttribute(nor, 3));

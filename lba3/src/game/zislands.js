@@ -2534,7 +2534,10 @@ function buildIsland0(scene, physics, name, L, at) {
     const stones = [];
     const onPiece = (x, z) => land(x, z) && DG.pave(x, z) > 0.5 && PG.bAt(x, z) > 0.15 && !paved(x, z) && Math.hypot(x - pad.x, z - pad.z) > 5.5;   // (drawn paving of a piece: not the square's or the pad's)
     const face = (x, z, nx, nz) => { let prev = gy(x + nx * 0.2, z + nz * 0.2); for (let a = 0.1; a <= 0.81; a += 0.1) { const g = gy(x - nx * a, z - nz * a); if (Math.abs(g - prev) >= 0.3) return true; prev = g; } return false; };   // (a step: a wall's foot, a quay's face, a cliff; along a bank's top the kerb runs on)
-    const standing = (x, z, y) => { for (const c of physics.near(ox + x, oz + z)) if (c.enabled !== false && !c.block && c.top > y + 0.5 && (c.bottom ?? -1e9) < y + 1.2 && (c.type === 'box' ? 2 * Math.max(c.hw, c.hd) >= 1.5 : (c.r ?? 0) >= 1.2) && physics._inside(c, ox + x, oz + z, 0.12)) return true; return false; };   // (a wall, a house, the brink: the edge ends there; a lamp or a bush stands on the kerb's line, as in Citadel)
+    // (LEFTOVERS-29: a block counts here when it stands a fence's height (0.8 m) or more, as tests/lib/pathends.js isWall
+    //  reads it: the feet pieces (e293f25e) made every collider not stood on a block — the Platform's houses and Knartas's
+    //  fences too —, and the kerb ran on under a house's wall where the scan found no end: PATCH (3914.7, 1812.6))
+    const standing = (x, z, y) => { for (const c of physics.near(ox + x, oz + z)) if (c.enabled !== false && (!c.block || c.top > y + 0.8) && c.top > y + 0.5 && (c.bottom ?? -1e9) < y + 1.2 && (c.type === 'box' ? 2 * Math.max(c.hw, c.hd) >= 1.5 : (c.r ?? 0) >= 1.2) && physics._inside(c, ox + x, oz + z, 0.12)) return true; return false; };   // (a wall, a house, the brink: the edge ends there; a lamp or a bush stands on the kerb's line, as in Citadel)
     for (let j = 0; j < nJ - 1; j++) for (let i = 0; i < nI - 1; i++) {
       const a = S[j * nI + i], b = S[j * nI + i + 1], c = S[(j + 1) * nI + i + 1], d = S[(j + 1) * nI + i];
       if ((a > 0) === (b > 0) && (b > 0) === (c > 0) && (c > 0) === (d > 0)) continue;

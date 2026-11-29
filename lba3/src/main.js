@@ -2604,6 +2604,9 @@ class Game {
     this.renderer.setQuality(s.quality); this.env?.setShadowQuality(s.quality); this.syncLamps();
     this.world?.setDetail?.(s.quality);
     if (this.shadowCull) this.shadowCull.quality = s.quality;
+    // (P148: a preset picked after Auto runs as a preset: the far people's animation rate and the far small parts Auto's
+    //  lean profiles had set (autoapply.js applyAll) go back to every preset's own, full rate and full detail)
+    if (this.farCull) { this.farCull.anim.eco = false; this.farCull.anim.deep = false; this.farCull.partPx = 0.75; this.farCull.partNear = 30; }
     this.syncShadowCells();
   }
   updateObjective() { this.hud.objective(this.story.objective()); }

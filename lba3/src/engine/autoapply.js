@@ -306,11 +306,22 @@ export class AutoApply {
     return { on: this.on(), test: this.test, source: this.source, key: this.key, cached: this.cache[this.key] || null, calibration: this.cal ? { done: this.cal.done, result: this.calResult || null } : null,
       ...this.gov.state(), log: this.log.slice(-20) };
   }
+  // P148: what is drawn now, read from where each part lives (not from a profile): a preset picked by hand, the battery
+  // profile's cuts, the automatic resolution's factor of the moment
+  live() {
+    const G = this.G, R = G.renderer, sm = R.renderer?.shadowMap, map = G.env?.sun?.shadow?.mapSize?.x;
+    const ms = R.composer?.renderTarget1?.samples ?? 0, FC = G.farCull, L = G.lightPool?.lights?.length;
+    const filter = !sm?.enabled ? 'no shadows' : sm.type === THREE.PCFSoftShadowMap ? 'soft shadows' : sm.type === THREE.BasicShadowMap ? 'basic shadow filter (battery)' : 'plain shadow edges';
+    const anim = !FC ? '?' : FC.anim.deep ? 'far people animated at half rate from 15 m, a third beyond 25 m' : FC.anim.eco ? 'far people animated at half rate' : 'full-rate animation';
+    return `${G.settings.quality} preset (by hand): pixel ratio ${+R.renderer.getPixelRatio().toFixed(2)} × ${Math.round(R.effScale() * 100)} % now, ${ms ? `MSAA ${ms}×` : 'no MSAA'}, ${R.bloom?.enabled ? 'bloom' : 'no bloom'}, ${filter}${sm?.enabled && map ? `, shadow map ${map}` : ''}${sm?.enabled && G.shadowCull ? `, ${G.shadowCull.quality} small shadows` : ''}, ${L ?? '?'} lamps, ${anim}, ${FC && FC.partPx > 1 ? 'far small parts dropped' : 'full far detail'}${R.battery && R.batteryCuts ? ' · battery profile' : ''}`;
+  }
   // for the benchmark's report
   report() {
     const S = this.state(), out = [];
     out.push(`quality: ${this.on() ? `Auto — ${S.label}${S.pending.length ? ` (→ ${profileOf(S.p).name} at the next scene change or menu)` : ''} · ${S.phase === 'hold' ? 'held' : `evaluating (${S.eval?.s ?? 0} s, ${S.eval?.scenes ?? 0} scene${S.eval?.scenes === 1 ? '' : 's'})`}` : `${this.G.settings.quality} (chosen by hand${this.G.settings.qualityChosenByHand ? '' : '?'})`} · governor ${this.test ? 'off (automated test)' : this.gov.enabled ? 'on' : 'off'} · GPU timer in play: ${S.gpuTimer ? 'yes' : 'no'}`);
-    out.push(`  runs: ${spell(S.applied)}`);
+    // (P148: with a quality picked by hand the governor's profile is not in force: the line reads what the renderer, the
+    //  sun's shadow map, the lamps, the vegetation and the far culling run now)
+    out.push(`  runs: ${this.on() ? spell(S.applied) : this.live()}`);
     out.push(`  start: ${this.source}${S.cached ? ` · cached for this machine (${S.cached.src}${S.cached.margin ? ', room to spare' : ''}, ${S.cached.at}): ${profileOf(S.cached.p).name}` : ' · nothing cached for this machine'}${this.calResult ? ` · title calibration: GPU p90 ${this.calResult.gpuMs ?? (this.calResult.gpuAside ? `set aside (${this.calResult.gpuAside} frames after keep-alive marks)` : 'n/a')} ms, CPU p90 ${this.calResult.cpuMs} ms, frame p50 ${this.calResult.frameMs} ms (at ${profileOf(this.calResult.p0).name}) → ${profileOf(this.calResult.p).name}` : ''} · key ${this.key}`);
     if (S.last) out.push(`  last window: ${S.last.kind}${S.last.late ? ' (on time, but past the next refresh: shown late under the limit)' : ''} · ${S.last.fps} fps · frame p90 ${S.last.p90} ms · CPU p90 ${S.last.cpu ?? '?'} ms · GPU p90 ${S.last.gpu ?? 'n/a'} ms${S.last.gka ? ` (${Math.round(100 * S.last.gka)} % measured after a keep-alive mark${S.last.suspect ? ': late by that reading alone — a step down for it waits for the ladder\'s verdict, never in hold' : ''})` : ''} · missed ${Math.round(100 * S.last.miss)} %`);
     if (S.noHelp && Object.keys(S.noHelp).length) out.push(`  no further step down this session for ${Object.entries(S.noHelp).map(([k, p]) => `${k.toUpperCase()} pressure below ${profileOf(p).name}`).join(', ')} (a step down there bought nothing: P95)`);

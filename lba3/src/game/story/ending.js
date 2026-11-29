@@ -23,6 +23,7 @@ export const ENDING_AT = 0.3, ENDING_BAR = 2.364;          // (the music's first
 const B = (k) => ENDING_AT + ENDING_BAR * k;
 export const ENDING_LENGTH = B(24);                          // 57.04 s: three of the piece's 8-bar phrases
 export const ENDING_SHOTS = [0, B(4), B(8), B(11), B(15), B(18), ENDING_LENGTH];   // (the cuts, for the tests)
+const WARM_OUT = (() => { try { return new URLSearchParams(location.search).get('endwarm') !== '0'; } catch { return true; } })();   // (P147: below, prepare)
 export const endingOn = () => { try { return !new URLSearchParams(location.search).has('nocine'); } catch { return true; } };
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -257,6 +258,32 @@ export function playEnding(epi, done) {
       R.group.visible = true; W.root.visible = true;
       try { await (r.compileAsync ? r.compileAsync(g.scene, g.camera) : r.compile(g.scene, g.camera)); } catch { /* the first frames compile instead */ }
       R.group.visible = wasR; W.root.visible = wasW;
+      // P147 (ORDER-77, a GTX 1050: a hitch at the cuts at 9.8 s and 19.2 s, the 9.8–19.2 s shot uneven): the outdoor
+      // shots warmed under the same black, as the opening warms its cut outdoors (opening.js at 14.0 s): out by the door,
+      // the scene compiled with the island's own lights (the pass above saw the house's), then drawn unseen from the start,
+      // the middle and the end of the two shots that follow the house (their draw batches and shadow casters made, with
+      // their programs), and back in. `?endwarm=0`: as before (the A/B)
+      // (not once the film is over: a skip during the compile's await has run finish() already, cinematic.js)
+      if (WARM_OUT && c.state === 'prep') {
+        const cam = g.camera, keepP = cam.position.clone(), keepQ = cam.quaternion.clone(), keepF = cam.fov, lk = V(0, 0, 0);
+        try {
+          g.exitRoom(homeOut, true, true); shown(false);
+          try { r.compile(g.scene, g.camera); } catch { /* (they compile on their first frame instead) */ }
+          for (const [S, f] of [[shots[1], gp], [shots[2], dp]]) {
+            c.focus = f.clone();
+            for (const u of [0, 0.5, 1]) {
+              cam.position.lerpVectors(S.from.pos, S.to.pos, u); cam.lookAt(lk.lerpVectors(S.from.look, S.to.look, u));
+              cam.fov = S.from.fov + (S.to.fov - S.from.fov) * u; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+              try { g.renderer.render(); } catch { /* */ }
+            }
+          }
+        } finally {
+          c.focus = null;
+          if (g.room !== R) g.enterRoom('house', { ...twAt, a: 0 }, true, true);
+          shown(true); stage();
+          cam.position.copy(keepP); cam.quaternion.copy(keepQ); cam.fov = keepF; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+        }
+      }
       if (g.audio.ctx) await Promise.race([Promise.resolve(g.audio.music.ready).then(() => g.audio.music.load('homecoming')), new Promise((res) => setTimeout(res, 5000))]);
     },
     finish(skipped) {
