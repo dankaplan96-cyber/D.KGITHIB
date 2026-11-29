@@ -18,7 +18,7 @@ try:
 except OSError:
     f = fb = ImageFont.load_default()
 d.text((PAD, 8), 'Zeelich #29: BEFORE (the street as it was) | AFTER (the default now). Chapter 3, Medium, 1366x768.', fill=(240, 232, 210), font=fb)
-d.text((PAD, 31), 'Automated runtime only (SwiftShader). Nobody played it; no real GPU. Numbers: one frame, all passes.', fill=(200, 190, 170), font=f)
+d.text((PAD, 31), 'Automated runtime only (SwiftShader). Nobody played it; no real GPU. Numbers: per frame, all passes, mean of 24 frames.', fill=(200, 190, 170), font=f)
 y = HEAD
 for key, label in ROWS:
     for c, (dr, info) in enumerate(((before, ib), (after, ia))):
@@ -29,5 +29,5 @@ for key, label in ROWS:
         d.text((x, y + 3), f"{'BEFORE' if c == 0 else 'AFTER'}: {label}  ({s.get('calls', '?')} calls, {round(s.get('tris', 0) / 1000)}k tris)", fill=(240, 232, 210), font=f)
     y += TH + CAP + PAD
 os.makedirs(os.path.dirname(out), exist_ok=True)
-sheet.save(out, optimize=True)
+sheet.quantize(colors=256, method=Image.MEDIANCUT, dither=Image.Dither.NONE).save(out, optimize=True)   # (a palette PNG: a quarter of the size)
 print(out, sheet.size)

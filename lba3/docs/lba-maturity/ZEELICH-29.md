@@ -3,7 +3,7 @@
 Evidence: **automated runtime only (SwiftShader, headless Chromium)**. Nobody played it. Nothing was checked on a real
 GPU, so there are no GPU, frame-time or load-time numbers.
 
-**The user picked it on 27.11 (relayed by the coordinator): it is the default now, with a second pass on top (§7).**
+**The user picked it on 27.11 (relayed by the coordinator): it is the default now, with a second pass on top (§7) and a third, the east street's people (§8, 29.11).**
 `?zeelich29=old` gives the street as it was. With `old`:
 - `buildZeelich29` is never called;
 - `z29Clear` answers false;
@@ -264,10 +264,79 @@ council house 7.7 → 12.3. The Citadel square is 14.6.
 **Sheet:** `captures/zeelich-29/sheet-2.png` (1296×2392). Before is the original street, after is the final default;
 the same five spots, and the Citadel reference row.
 
+## 8. The third pass (29.11, branch `zeelich29b`): people on the east street
+The paused patch (`wip/zeelich29-fortstairs.patch`) was applied on the current branch, after CHARS-175, NPCS-179,
+LIGHT-SPEC (`?light=new`) and PERF-167AB. It applied cleanly; nothing in the newer work had to change. Both switches
+are the default (`?zeelich29=old`, `?fortstairs=old` give the looks before).
+
+**Who** (`story/zeelife.js` `streetFolk`, residents on rounds like Garn, Rezz and Oma; lines by phase, English and Hebrew):
+
+| | body | round | what is at stake for them |
+|---|---|---|---|
+| **Yarra**, fruit seller | `nara_b`, green dress (her own colours, `dress: 0`) | the east fruit stall; calling out on the street; a basket to the depot gate | Twinsun fruit comes by shuttle: grounded in chapter 3 (pears going soft), flying again in 4–8, every crate stamped at the council |
+| **Tuppa**, a Wannie | `zmole2_h`: hooded, as every Wannie outdoors in Zeelich's sun (CHARS-175) | her washing line; her door at the small domed house; buying at Yarra's stall | moved up from the burrows when the Sunbridge Project's heat made them sweat (Old Grumm's complaint); after the network the burrows cool, half her family goes back down, she keeps the house |
+| **Brask**, sign painter | `oku_b`, cream and teal | the blade signs on the north house, the tower and the hall | explains the street's wordless signs (half the street reads Esmer, half Twinsun's script); the Project pays for the brackets |
+
+- **Gleb the Chronicler** (NPCS-179) stands by the plaza from chapter 6. His place is now in `zeelich29.js` `STOPS`,
+  so no #29 piece can be fitted onto it. On Zeelich he has one more note (`gl_zee2`: the Wannie by the washing line),
+  and once he is there Yarra says once that he wrote her prices down in pencil (`zl_yarGleb`).
+- The three are part of #29: with `?zeelich29=old` they are away (`folkHere`: `R.z29` is set only when #29 is built).
+- Their stops: none inside a collider, none in a life place (`zlClear`, `liftClear`), none before a door (`clearOfDoors`).
+  The stops beside a piece (the stall, the washing line, a sign) are not in `STOPS`, so no piece moved: the #29 layout is
+  the same 30 pieces as before (probe: `placed`, `skipped` identical). Tuppa's first roll stop by Snuff's hatch was moved
+  to Yarra's stall: it stood in the Second Bake's working area.
+- Dress numbers: with `dress: 0` on Yarra and Brask (they wear their own colours), nobody else on `nara_b` or `oku_b`
+  changes dress (cast dump before/after). Tuppa takes `zmole2_h` dress 1; Mother Snuff keeps 0.
+- **Saves:** one new flag (`zl_yarGleb`); residents are not saved. An old save loads as before.
+
+**Paid for** (to keep the cost flat):
+- The five awning stripes are one material now (teal and cream): the island's batch draws each material wherever any
+  of its pieces is in view, so five draws became one in most frames. `R.z29.materials` 30 → 26.
+- The east street's gull flock is gone (two instanced draws); the plaza's flock stays. The people are that street's life.
+- No kit pieces on the three (a hat would be one more draw each).
+
+**Cost: `renderer.info`, chapter 3, Medium, 1366×768, the play camera; draw calls and triangles per frame, all passes,
+the mean of 24 frames** (`tools/zeelich29-probe.mjs`). "Original" is `?zeelich29=old&fortstairs=old`; "patch" is the
+patch as applied (commit `3bf27395`, run from a frozen copy); "third pass" is now. These spots are not §3's or §7's
+(different hero places, a different frame count), so compare within this table only.
+
+| spot | original | patch | third pass | third pass vs patch | the three people alone |
+|---|---|---|---|---|---|
+| dock | 313 / 525.8k | 333 / 578.8k | 341 / 585.8k | +8 (+2.4 %) / +1.2 % | 9 calls, 8k |
+| gate | 265 / 460.1k | 289 / 515.0k | 290 / 520.1k | +1 (+0.3 %) / +1.0 % | 12 calls, 9k |
+| plaza | 169 / 382.8k | 197 / 447.1k | 207 / 454.5k | +10 (+5.1 %) / +1.6 % | 6 calls, 7k |
+| council house | 122 / 240.5k | 137 / 299.6k | 132 / 296.5k | −5 / −1.0 % | 0 |
+| main street | 183 / 427.7k | 203 / 486.6k | 211 / 493.5k | +8 (+3.9 %) / +1.4 % | 3 calls |
+| east street | 163 / 412.4k | 181 / 464.8k | 189 / 471.7k | +8 (+4.4 %) / +1.5 % | 10 calls, 9k |
+
+- **The busiest spot is the dock** (the most draw calls): 333 → 341 calls (+2.4 %), 578.8k → 585.8k triangles (+1.2 %).
+  By triangles the busiest is the main street: 486.6k → 493.5k (+1.4 %).
+- "The three people alone": the same page and frames with their rigs hidden. They are drawn wherever they are in view,
+  even far down the street (the camera culls by view, FarCull only beyond the fog).
+- **Noise:** with nothing changed, the same page's two counts differed by up to 6 calls and 34k triangles (the
+  residents walk between counts). So the third pass is flat within the noise at the gate and the council house, and
+  +8–10 calls (2–5 %) where the east street is in view. That is the people; the savings above pay part of it.
+- Textures: `renderer.info.memory.textures` 533–541 (patch) → 535–542; nothing new is painted.
+
+**Sheet:** `captures/zeelich-29/sheet.png` (1270×2362): the original street | the default now, six spots in chapter 3
+(no later chapter shown), the counts on each frame. The §4 and §7 sheets named there were never committed (the patch
+held no pictures); this one replaces the name. Made with `tools/zeelich29-probe.mjs` and `tools/zeelich29-sheet.py`.
+
+**Tests** (the user's rule: one suite once, and `dialogue-check`):
+- `node tests/dialogue-check.mjs`: **PASS** (6906 keys; Hebrew 6911 of 6911). `node tools/he-bundle.mjs` run.
+- `SERVE=1 node tests/zeelich-life.mjs`, once: RESULT_PLACEHOLDER
+  New checks there: the three are out in chapter 3, Tuppa hooded, every stop on open ground and reachable (INPUT), each
+  talked to; the door-clear check covers them in chapter 9; Gleb on Zeelich's street in chapter 9 at his place, open
+  ground before him, Yarra's notebook line once, Tuppa on the council.
+- Edited, not run: `tests/walkers.mjs` (the street cast 46 → 49, waiting 35 → 38) and `tests/interior-life.mjs` (the
+  street 46 → 49). The numbers come from the probe's cast dump (49 residents).
+- Not run: `worldfit`, `zeelich-doors`, `walkers`, `residents` (the user's rule). The third pass adds no geometry, so
+  worldfit's last PASS (§5) still describes the pieces; the people are checked by the suite above.
+
 ## For the user
 It is the default (your pick). `?zeelich29=old` shows the street as it was, for comparison.
 
 Still open:
-- residents with routines on the new east street (§6: cast, lines, Hebrew, the walkers suite's count);
-- doors for the new buildings;
-- a real-GPU look.
+- doors for the new buildings (Tuppa's house has her stop at its front, but no door: none leads nowhere);
+- a real-GPU look at the dock and the plaza with F9;
+- nobody has played the east street's people; their lines were read only by the suite's talks.
