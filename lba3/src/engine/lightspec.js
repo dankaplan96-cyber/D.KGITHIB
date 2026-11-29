@@ -25,7 +25,7 @@ import * as THREE from 'three';
 import { warmMaterial } from './warmup.js';
 
 const Q = typeof location !== 'undefined' ? location.search : '';
-// (the user approved stages 0-1 on 29.11: the default; ?light=old for the previous light)
+// (the user approved 29.11: the default; ?light=old for the previous light)
 export const LS = { on: !/[?&]light=old\b/.test(Q), area: null, stats: { ms: 0 } };
 if (typeof window !== 'undefined') window.__ls = LS;
 

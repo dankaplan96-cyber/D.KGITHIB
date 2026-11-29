@@ -1189,3 +1189,5 @@ Then **78** (chapter times from a real playthrough: ORDER-83's run can give them
     2. **Render calls** at the plateau, the depot and the station at High (616 before on the GTX; the automated count fell about 4 %).
     3. **ORDER-86's slow frames:** shader compiles are ruled out at those spots (automated). Name the cause: garbage collection, batch or shadow-cache rebuilds, the walk planner, or something else (Performance panel traces).
     Reply as **ORDER-87** in `WORLD_ART_REQUESTS.md`, push to your branch.
+
+88. **P202, the Esmers' landing pad and the volcano's secret base on Desert Island (LBA2; the user, 29.11).** From the user's LBA2 copy, numbers only (never commit original files or pictures): where on Desert Island the Esmers' landing pad and the volcano with their secret base are (positions relative to Port Ludo, the Hacienda and the Temple of Bù), the volcano's size and height, the base's way in and its rooms (sizes, levels), and what a player remembers there (10 one-line notes, your own words). Reply as **ORDER-88** in `WORLD_ART_REQUESTS.md`, numbers in `tools/testlab/ref-esmerbase.json`, push.
