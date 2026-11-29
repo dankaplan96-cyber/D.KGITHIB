@@ -23,6 +23,7 @@
 // default), the rooms' updaters (their own lamps' flicker). Nothing here fights them: this module multiplies what they set.
 import * as THREE from 'three';
 import { warmMaterial } from './warmup.js';
+import { LSKY, SKYU, SKY_FS, installSky } from './lightsky.js';
 
 const Q = typeof location !== 'undefined' ? location.search : '';
 // (the user approved 29.11: the default; ?light=old for the previous light)
@@ -34,7 +35,6 @@ if (typeof window !== 'undefined') window.__ls = LS;
 const U = {
   lsSun2: { value: new Float32Array(8) },              // [dir.xyz (towards the sun, world), on] [colour × strength, wrap]
   uLsChar: { value: new Float32Array([1, 0, 0, 0]) },  // the people: [level, lamps' gain, second sun's gain, -]
-  uLsSky: { value: new Float32Array(16) },             // sky discs: [sun1 dir, radius°] [sun1 rgb, k] [sun2 dir, radius°] [sun2 rgb, k]
 };
 LS.U = U;
 
@@ -55,6 +55,7 @@ function install() {
   C.lights_pars_begin = C.lights_pars_begin.replace('uniform vec3 ambientLightColor;', 'uniform vec3 ambientLightColor;' + SUN2_PARS);
   C.lights_fragment_begin += SUN2;
   for (const S of Object.values(THREE.ShaderLib)) if (S?.uniforms) S.uniforms.lsSun2 = U.lsSun2;
+  installSky();   // (P201: wet ground, the glow gain)
 }
 if (LS.on) install();
 
@@ -69,14 +70,15 @@ const CHAR = `
 		if ( uLsChar.y > 0.0 ) {
 			for ( int i = 0; i < NUM_POINT_LIGHTS; i ++ ) {
 				vec3 lsV = pointLights[ i ].position - geometryPosition; float lsD = length( lsV );
-				lsAdd += pointLights[ i ].color * getDistanceAttenuation( lsD, pointLights[ i ].distance, pointLights[ i ].decay ) * ( 0.35 + 0.65 * saturate( dot( geometryNormal, lsV / max( lsD, 1e-4 ) ) ) );
+				lsAdd += pointLights[ i ].color * getDistanceAttenuation( max( lsD, 0.5 ), pointLights[ i ].distance, pointLights[ i ].decay ) * ( 0.35 + 0.65 * saturate( dot( geometryNormal, lsV / max( lsD, 1e-4 ) ) ) );
 			}
 			lsAdd *= uLsChar.y;
+			lsAdd = lsAdd / ( 1.0 + 0.5 * lsAdd );   // (CHARS-168 review: a 0.5 m floor and a soft knee: no face flares by a desk lamp)
 		}
 		#endif
 		if ( lsSun2[ 0 ].w > 0.0 && uLsChar.z > 0.0 ) {
 			vec3 lsDir = normalize( ( viewMatrix * vec4( lsSun2[ 0 ].xyz, 0.0 ) ).xyz );
-			lsAdd += uLsChar.z * lsSun2[ 1 ].rgb * saturate( dot( geometryNormal, lsDir ) );
+			lsAdd += uLsChar.z * lsSun2[ 1 ].rgb * saturate( ( dot( geometryNormal, lsDir ) + lsSun2[ 1 ].w ) / ( 1.0 + lsSun2[ 1 ].w ) );   // (the materials' wrap: CHARS-168 review)
 		}
 		outgoingLight = ( outgoingLight - totalEmissiveRadiance ) * uLsChar.x + diffuseColor.rgb * lsAdd + totalEmissiveRadiance;
 	}
@@ -106,6 +108,9 @@ const PLACES = {
   // Twinsun, in the open: two suns. The sky fill gives a little back for the second sun's directional light, so the shaded
   // sides get a direction instead of an overall lift
   'twinsun:exterior': { sun2: 'sky', discs: true, hemiK: 0.88, char: { level: 1, lamp: 0, sun2: 0.55 } },
+  // Zeelich in the open (stage 2): one sun, its own sky (lightsky.js ZE: the lavender day under a dome — it had only a
+  // flat fog-coloured background —, a rose sunset, an indigo night); no second sun except the setting one's low light
+  'zeelich:exterior': { sun2: 'sky', discs: true, dome: true, char: { level: 1, lamp: 0.12, sun2: 0.45 } },
 };
 const AREAS = {
   // P166 (the user, 28.11): Zoé's mini-mission, the Project office after hours. The daylight fill nearly gone, a cool
@@ -115,54 +120,38 @@ const AREAS = {
   // Twinsen's house: a lived-in morning room. The island's full sun and sky fill lit it as if it had no roof; now the
   // daylight comes in from the windows' side (the second-sun term as the window light: warm, soft, from the north and
   // west windows), with pools of it on the floor; the stove's glow on the people
+  // (stage 2) the well: underground. Its own light is the shaft of daylight down the rope (the second-sun term, from
+  // straight above, on the landing's floor and the ladder), the crystals' cyan and the lamps; the island's sun, which lit
+  // it as if there were no ground over it, is down to a trace. People a little dimmer, lit by the crystals and lamps.
+  well: { place: 'underground', sunK: 0.4, hemiK: 0.75, hemiTo: C('#7c98c4'), hemiMix: 0.35, groundTo: C('#1c2430'), groundMix: 0.45, sun2: { dir: [0.12, 1, 0.08], col: C('#fff0d0'), k: 0.55, wrap: 0.2 }, char: { level: 0.86, lamp: 0.26, sun2: 0.35 }, pools: 1 },
   house: { sunK: 0.5, hemiK: 0.72, hemiTo: C('#ffe6c8'), hemiMix: 0.2, sun2: { dir: [-0.5, 0.5, -0.7], col: C('#ffe2b8'), k: 0.85, wrap: 0.35 }, char: { level: 0.92, lamp: 0.22, sun2: 0.4 }, pools: 1 },
 };
-LS.AREAS = AREAS; LS.PLACES = PLACES;
+LS.AREAS = AREAS; LS.PLACES = PLACES; LS.sky = LSKY;
 // story conditions: [when(game) → true, areas (null: every), patch]. Data slot for e.g. a power failure (electric lamps
 // out, the sun unchanged). None in stages 0–1.
 const STORY = [];
 LS.STORY = STORY;
 
-// Twinsun's sky states, keyed on the weather's own day (src/game/weather.js DAY: morning, noon, golden hour — never a
-// night). The first sun is the island's (environment.js SUN_CITADEL, fixed); the second is authored per state:
-// noon: both high (the second opposite the first, from the north-east, pale); golden hour: one low warm sun over the
-// sea to the east, the first still high; morning: the second low and rose-white. Weather's cover (rain, storm, haze)
-// eases the second sun out (muted overcast); so does its going under the horizon. Weather off (the tests' boot, the
-// setting off): noon.
-const SKY = {
-  morning: { az: [0.62, -0.78], el: 11, col: C('#ffd8cc'), k: 0.3 },
-  noon: { az: [0.86, -0.5], el: 22, col: C('#fff2dc'), k: 0.26 },
-  golden: { az: [0.94, 0.34], el: 6, col: C('#ffb874'), k: 0.6 },
-};
-const DAY = [[0, 'morning'], [0.08, 'morning'], [0.26, 'noon'], [0.55, 'noon'], [0.72, 'golden'], [0.86, 'golden'], [1, 'morning']];
-const smooth = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
-const D2R = Math.PI / 180;
-const _sky = { dir: new THREE.Vector3(), col: new THREE.Color(), k: 0, el: 0 };
-function skyAt(phase) {
-  let i = 0; while (i < DAY.length - 2 && phase >= DAY[i + 1][0]) i++;
-  const A = SKY[DAY[i][1]], B = SKY[DAY[i + 1][1]], t = A === B ? 0 : smooth((phase - DAY[i][0]) / (DAY[i + 1][0] - DAY[i][0]));
-  const ax = A.az[0] + (B.az[0] - A.az[0]) * t, az = A.az[1] + (B.az[1] - A.az[1]) * t, h = Math.hypot(ax, az) || 1;
-  const el = (A.el + (B.el - A.el) * t) * D2R;
-  _sky.dir.set(ax / h * Math.cos(el), Math.sin(el), az / h * Math.cos(el));
-  _sky.col.copy(A.col).lerp(B.col, t); _sky.k = A.k + (B.k - A.k) * t; _sky.el = el / D2R;
-  return _sky;
-}
+// The sky states (Twinsun's two suns, Zeelich's one; day, golden hour, sunset, night, dawn) live in lightsky.js (P201).
+// the world he is on: outdoors from the weather's regions (Zeelich's street and its islands), indoors the world of the
+// last open air he was in (a Zeelich house is on Zeelich); Twinsun otherwise
 const PLANET_OF = (G) => {
   const R = G.room;
-  if (!R) return 'twinsun';
-  if (!R.outdoor) return 'twinsun';
-  return /zeel|^z/i.test(R.id) || R.planet === 'zeelich' ? 'zeelich' : 'twinsun';
+  if (R && !R.outdoor) return LS.lastWorld || 'twinsun';
+  const w = !R ? 'twinsun' : R.id === 'zeelich' || R.isle || R.planet === 'zeelich' ? 'zeelich' : 'twinsun';
+  LS.lastWorld = w;
+  return w;
 };
 // the profile for where he is now (into `out`): world × place, then the area's own, then the story's
 const _prof = { ...IDENTITY, char: { ...IDENTITY.char } };
 function profileFor(G, out) {
   const ch = out.char; Object.assign(out, IDENTITY); out.char = Object.assign(ch, IDENTITY.char);   // (its own char object: IDENTITY's is never written)
   const R = G.room, id = R?.id || 'citadel';
-  const place = !R ? 'exterior' : R.outdoor ? 'exterior' : 'interior';
-  // stage 1: Citadel's open air takes the Twinsun exterior; other regions wait for their stage (identity)
-  const key = PLANET_OF(G) + ':' + place;
+  out.world = PLANET_OF(G); out.place = !R || R.outdoor ? 'exterior' : 'interior'; out.dome = false;
   const lay = (p) => { if (!p) return; for (const k in p) { if (k === 'char') Object.assign(out.char, p.char); else out[k] = p[k]; } };
-  if (!R) lay(PLACES[key]);
+  // (stages 1–2: Citadel's open air and Zeelich's (its street, its islands) take their world's exterior; the other
+  //  regions — Desert Island, the Hamalayi — wait for stage 3 (identity))
+  if (!R || out.world === 'zeelich') lay(PLACES[out.world + ':' + out.place]);
   lay(AREAS[id]);
   for (const s of STORY) if ((!s.areas || s.areas.includes(id)) && s.when(G)) lay(s.patch);
   return id;
@@ -172,6 +161,7 @@ function profileFor(G, out) {
 // the live state (blended towards the profile; snapped at a scene change)
 const cur = { sunK: 1, hemiK: 1, hemiMix: 0, groundMix: 0, s2: 0, s2dir: new THREE.Vector3(0, 1, 0), s2col: new THREE.Color(0, 0, 0), wrap: 0, level: 1, lamp: 0, csun2: 0, discs: 0, pools: 1 };
 const hemiTo = new THREE.Color(), groundTo = new THREE.Color(), _c = new THREE.Color(), _v = new THREE.Vector3();
+const smooth = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
 const LUM = (c) => 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
 LS.apply = (G, dt) => {
   if (!LS.on || !G?.env) return;
@@ -181,24 +171,27 @@ LS.apply = (G, dt) => {
   LS.area = id;
   const k = snap ? 1 : 1 - Math.exp(-dt * 6);
   const to = (a, b) => a + (b - a) * k;
-  // the second sun: the sky's (Twinsun exteriors) or a room's own window light
+  // P201: the sky state over the palette (sunset, night …; noon: nothing), the dome, the lamps, wet ground
+  const T = LSKY.apply(G, env, P.world, P.place, P.dome, dt);
+  // the second sun: the sky's (Twinsun exteriors; Zeelich's setting sun) or a room's own window light
   let s2 = 0, wrap = 0;
   if (P.sun2 === 'sky') {
-    const W = G.weather, pl = W?.P?.twinsun;
-    const S = skyAt(W?.enabled?.() && pl ? pl.phase : 0.3);
     const cover = env.wx?.on ? Math.min(1, (env.wx.cover || 0) * 1.2 + (env.wx.grey || 0)) : 0;
-    s2 = S.k * smooth((S.el + 1) / 5) * (1 - 0.85 * cover);
-    _v.copy(S.dir); _c.copy(S.col); wrap = 0;
+    s2 = T.k2 * (1 - 0.85 * cover);
+    _v.copy(T.d2); _c.copy(T.c2); wrap = 0;
   } else if (P.sun2) {
     s2 = P.sun2.k; _v.fromArray(P.sun2.dir).normalize(); _c.copy(P.sun2.col); wrap = P.sun2.wrap ?? 0;
   }
+  if (P.sun2 && P.sun2 !== 'sky' && P.world === 'twinsun' && P.place === 'interior') s2 *= 1 - 0.85 * LSKY.night;   // (a window's daylight at night)
   if (snap) { cur.s2dir.copy(s2 > 0 ? _v : cur.s2dir); cur.s2col.copy(_c); }
   else { if (s2 > 0) cur.s2dir.lerp(_v, k).normalize(); cur.s2col.lerp(_c, k); }
   cur.s2 = to(cur.s2, s2); cur.wrap = to(cur.wrap, wrap);
   cur.sunK = to(cur.sunK, P.sunK); cur.hemiK = to(cur.hemiK, P.hemiK);
   cur.hemiMix = to(cur.hemiMix, P.hemiTo ? P.hemiMix : 0); if (P.hemiTo) hemiTo.copy(P.hemiTo);
   cur.groundMix = to(cur.groundMix, P.groundTo ? P.groundMix : 0); if (P.groundTo) groundTo.copy(P.groundTo);
-  cur.level = to(cur.level, P.char.level); cur.lamp = to(cur.lamp, P.char.lamp); cur.csun2 = to(cur.csun2, P.char.sun2);
+  // (P201: outdoors at night people dim with the world and take the lamps' light, so nobody looks pasted on the dark)
+  const nOut = P.place === 'exterior' ? LSKY.night : 0;
+  cur.level = to(cur.level, P.char.level * (1 - 0.34 * nOut)); cur.lamp = to(cur.lamp, P.char.lamp + 0.26 * nOut); cur.csun2 = to(cur.csun2, P.char.sun2);
   cur.discs = to(cur.discs, P.discs && !env.interior ? 1 : 0); cur.pools = to(cur.pools, P.pools);
   // onto the scene's lights (multiplying what the palette, the weather and R.indoor set this frame)
   env.sun.intensity *= cur.sunK; env.hemi.intensity *= cur.hemiK;
@@ -212,12 +205,6 @@ LS.apply = (G, dt) => {
   S2[4] = cur.s2col.r * s2i; S2[5] = cur.s2col.g * s2i; S2[6] = cur.s2col.b * s2i; S2[7] = cur.wrap;
   // the people
   const CH = U.uLsChar.value; CH[0] = cur.level; CH[1] = cur.lamp; CH[2] = cur.csun2; CH[3] = 0;
-  // the sky's discs: the first sun (env.sunDir) and the second (when it is up)
-  const SK = U.uLsSky.value, sd = env.sunDir;
-  SK[0] = sd.x; SK[1] = sd.y; SK[2] = sd.z; SK[3] = 1.5;
-  _c.copy(env.sun.color); SK[4] = _c.r; SK[5] = _c.g; SK[6] = _c.b; SK[7] = cur.discs;
-  SK[8] = cur.s2dir.x; SK[9] = cur.s2dir.y; SK[10] = cur.s2dir.z; SK[11] = 1.15;
-  SK[12] = cur.s2col.r; SK[13] = cur.s2col.g; SK[14] = cur.s2col.b; SK[15] = cur.discs * Math.min(1, cur.s2 / 0.3);
   // the authored pools: fainter where the rung has more real lamps to draw them (8 / 4 / 2)
   const n = G.lightPool?.lights.length ?? 8;
   POOL_MAT.opacity = cur.pools * (n >= 8 ? 0.6 : n >= 4 ? 0.78 : 1);
@@ -244,29 +231,19 @@ function torch(G) {
   L.intensity = L.userData.lsOn;
 }
 
-// ------------------------------------------------------------------------------------------------ the sky's discs
-const SKY_DISCS = `
-uniform vec4 uLsSky[ 4 ];
-vec3 lsDisc( vec3 d, vec4 s, vec4 c, float cov ) {
-	if ( c.w <= 0.001 ) return vec3( 0.0 );
-	float x = dot( d, normalize( s.xyz ) ), r = cos( s.w * 0.0174533 );
-	float disc = smoothstep( r - 0.00012, r + 0.00006, x );
-	float halo = pow( max( x, 0.0 ), 900.0 ) * 0.45 + pow( max( x, 0.0 ), 60.0 ) * 0.1;
-	return ( mix( vec3( 1.0 ), c.rgb, 0.35 ) * disc * 1.1 + c.rgb * halo ) * c.w * ( 1.0 - 0.75 * cov );
-}
-`;
-// Environment's sky dome, under the switch: the two discs added before its colour space line. The dome is drawn behind
+// ------------------------------------------------------------------------------------------------ the sky
+// Environment's sky dome, under the switch: P201's dome shader (lightsky.js SKY_FS: the gradient, the low sun's glow, the
+// clouds, stars, the moon, the suns' soft discs, the haze band), its own uniforms kept. The dome is drawn behind
 // everything with the depth test on, so a roof or a ridge in front of a sun hides its disc.
 LS.attach = (G) => {
   if (!LS.on) return;
   LS.game = G;
   const m = G.env?.clouds?.material;
-  if (m?.isShaderMaterial && m.fragmentShader.includes('gl_FragColor = vec4(col, 1.0);')) {
-    m.uniforms.uLsSky = U.uLsSky;
-    m.fragmentShader = m.fragmentShader.replace('varying vec3 vDir;', 'varying vec3 vDir;' + SKY_DISCS)
-      .replace('gl_FragColor = vec4(col, 1.0);', 'col += lsDisc( d, uLsSky[ 0 ], uLsSky[ 1 ], c ) + lsDisc( d, uLsSky[ 2 ], uLsSky[ 3 ], c );\n  gl_FragColor = vec4(col, 1.0);');
+  if (m?.isShaderMaterial && m.uniforms.uHorizon && m.uniforms.uTex) {
+    m.uniforms.uLsSky = SKYU.uLsSky; m.uniforms.uLsSkyB = SKYU.uLsSkyB;
+    m.fragmentShader = SKY_FS;
     m.needsUpdate = true;
-  } else console.warn('light=new: the sky shader not as expected; no sun discs');
+  } else console.warn('light: the sky shader not as expected; the old sky kept');
   warmMaterial(POOL_MAT);
 };
 
@@ -317,4 +294,4 @@ export function lightPools(parent, pools) {
 export const POOLS_MATERIAL = POOL_MAT;
 
 // what the shots tool and tests read
-LS.info = () => ({ area: LS.area, sun2: +U.lsSun2.value[3] && +(U.lsSun2.value[4] + U.lsSun2.value[5] + U.lsSun2.value[6]).toFixed(3), char: [...U.uLsChar.value].map((v) => +v.toFixed(3)), sunK: +cur.sunK.toFixed(3), hemiK: +cur.hemiK.toFixed(3), pools: +POOL_MAT.opacity.toFixed(2), ms: +LS.stats.ms.toFixed(3) });
+LS.info = () => ({ area: LS.area, sky: LSKY.state, world: _prof.world, wet: +LSKY.wet.toFixed(2), lamps: +(LS.game?.lightPool?.gain ?? 1).toFixed(2), sun2: +U.lsSun2.value[3] && +(U.lsSun2.value[4] + U.lsSun2.value[5] + U.lsSun2.value[6]).toFixed(3), char: [...U.uLsChar.value].map((v) => +v.toFixed(3)), sunK: +cur.sunK.toFixed(3), hemiK: +cur.hemiK.toFixed(3), pools: +POOL_MAT.opacity.toFixed(2), ms: +LS.stats.ms.toFixed(3) });

@@ -1506,6 +1506,7 @@ const LBA_SUN_SHADOW = typeof location === 'undefined' || !/[?&]oldshadow\b/.tes
 export class LbaMaterial extends THREE.MeshStandardMaterial {
   constructor(params) {
     super({ vertexColors: true, roughness: 1, metalness: 0, ...params });
+    if (LS.on) this.defines = { ...this.defines, LS_NO_SUN2: '' };   // (CHARS-168 review: the ramp throws three's lighting away: no second sun, no wet ground in it)
     this.onBeforeCompile = (sh) => {
       sh.uniforms.uLbaLight = LBA_LIGHT;
       sh.uniforms.uLbaLevel = LBA_LEVEL;
@@ -1531,7 +1532,7 @@ vec3 outgoingLight = mix( 0.62, 1.0, lbaSun ) * lbaRamp(diffuseColor.rgb, invers
     this.customProgramCacheKey = () => (LBA_SUN_SHADOW ? 'lba-ramp-sun' : 'lba-ramp') + (LS.on ? '-ls' : '') + (this.c168 ? '-c168' : '');
   }
   // (CHARS-168: a clone — a hit flash's own material — keeps the model's materials)
-  copy(src) { super.copy(src); this.c168 = !!src.c168; return this; }
+  copy(src) { super.copy(src); this.c168 = !!src.c168; if (LS.on) this.defines = { ...this.defines, LS_NO_SUN2: '' }; return this; }   // (three's copy resets the defines: a clone keeps the switch's define, one program as before)
 }
 const polyEyeMat = new LbaMaterial();
 // FACE-1 (P67 phase 4, the user 18.11: "the characters lack even basic facial expressions"): the brows that are part of
