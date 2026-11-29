@@ -137,8 +137,8 @@ const UNDER = /sewer|cellar|mine|cave|shaft|deep|core|gallery|vault|tunnel|bumaz
 const S3 = {
   'twinsun:interior': { floor: 0.9, sunK: 0.68, hemiK: 0.84, char: { level: 0.96, lamp: 0.18, sun2: 0 } },
   'zeelich:interior': { floor: 0.9, sunK: 0.72, hemiK: 0.86, char: { level: 0.96, lamp: 0.18, sun2: 0 } },
-  'twinsun:underground': { floor: 0.9, sunK: 0.55, hemiK: 0.86, hemiTo: C('#7c94c0'), hemiMix: 0.3, groundTo: C('#1e242e'), groundMix: 0.4, char: { level: 0.88, lamp: 0.26, sun2: 0 } },
-  'zeelich:underground': { floor: 0.9, sunK: 0.58, hemiK: 0.88, hemiTo: C('#8a7cc0'), hemiMix: 0.3, char: { level: 0.88, lamp: 0.26, sun2: 0 } },
+  'twinsun:underground': { floor: 1.35, sunK: 0.66, hemiK: 0.96, hemiTo: C('#7c94c0'), hemiMix: 0.3, groundTo: C('#1e242e'), groundMix: 0.4, char: { level: 0.88, lamp: 0.26, sun2: 0 } },
+  'zeelich:underground': { floor: 1.35, sunK: 0.68, hemiK: 0.98, hemiTo: C('#8a7cc0'), hemiMix: 0.3, char: { level: 0.88, lamp: 0.26, sun2: 0 } },
   // Desert Island: the sun's stone hot and bright, the shade under the awnings cool (a bluer fill), the sand's colour kept
   desert: { sun2: 'sky', discs: true, hemiK: 0.9, hemiTo: C('#c4d4ec'), hemiMix: 0.18, char: { level: 1, lamp: 0, sun2: 0.5 } },
   // the Hamalayi: a cool sky fill and the low second sun across the snow, so its shape and the paths read
@@ -152,7 +152,7 @@ const STORY = [
   // the opening's cold open in the well's deep chamber (OPENING-188 shot 1; the user, v179: "too dark" — the crystals on
   // black): a cool fill and a soft cool rim from the vein's side, so the pedestals, the floor and the walls read while the
   // chamber stays dark and strange; the crystals' own glow lights round them (their pools, lightlamps.js)
-  { when: (G) => !!G.cine, areas: ['well'], patch: { floor: 1.7, hemiK: 1.0, hemiTo: C('#5a78b8'), hemiMix: 0.5, sun2: { dir: [-0.45, 0.35, -0.82], col: C('#8cb8ff'), k: 0.55, wrap: 0.3 }, char: { level: 0.9, lamp: 0.3, sun2: 0.4 } } },
+  { when: (G) => !!G.cine, areas: ['well'], patch: { floor: 2.8, sunK: 0.6, hemiK: 1.45, hemiTo: C('#6a88c8'), hemiMix: 0.5, groundTo: C('#3a4256'), groundMix: 0.5, sun2: { dir: [-0.45, 0.35, -0.82], col: C('#9cc4ff'), k: 0.95, wrap: 0.35 }, char: { level: 0.9, lamp: 0.3, sun2: 0.4 } } },
 ];
 LS.STORY = STORY;
 
