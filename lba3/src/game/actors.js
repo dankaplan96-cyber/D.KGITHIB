@@ -781,10 +781,7 @@ export class Hero extends Actor {
     const P = this.game.physics, p = this.pos;
     const upFace = (x, z) => { const st = P.steepAt(x, z, p.y); return st && P.groundInfo(x, z, p.y).h > p.y + 0.01 ? st : null; };
     const st = upFace(p.x + dx, p.z + dz);
-    // (a face higher than his feet but stepped onto down its own fall line — his walk rising along an isle's rim at an
-    //  angle — is a step down onto it all the same: the lip below. SMALLFIX-27B's slide run: the walks at 0.6 rad to a
-    //  brink face, 0.4 m from its top, slid where the straight ones held)
-    if (!st || dx * st.dx + dz * st.dz >= 0) {
+    if (!st) {
       // (SMALLFIX-27B, the lip: a step down onto a face whose way down ends against a brink — the invisible block at an
       //  isle's edge over the clouds, zislands.js `brink` — before any footing is not taken: that slide had nowhere to go
       //  and ended in SLIDE-RESCUE's last resort, put back on the last safe spot (the isles' rims: 400-odd such faces).
@@ -814,7 +811,7 @@ export class Hero extends Actor {
     const P = this.game.physics, T = P.terrain, p = this.pos;
     if (!P.brinks) return null;
     const st = P.steepAt(x, z, p.y);
-    if (!st) return null;
+    if (!st || P.groundAt(x, z, p.y) > p.y + 0.01) return null;
     const sky = !!this.game.room?.sky;
     let cx = x, cz = z, d = st;
     for (let k = 0; k < 56; k++) {
