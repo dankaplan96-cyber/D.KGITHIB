@@ -26,7 +26,9 @@ themselves are not shipped; their licences ask that these notices be included in
    app).
 
 4. English character voices: generated with ElevenLabs (elevenlabs.io) on the project owner's paid plan; the lines
-   and the characters are this project's own.
+   and the characters are this project's own. Three voices come from the ElevenLabs Voice Library, shared by their
+   creators and used under the library's terms: "Teddy Twinkle - Cute Cartoon" (the boys), "Paula Paw - Energetic and
+   Adventurous" (the girls) and "Valf - Young, Playful & Sarcastic" (Arthur). Thank you to their creators.
 
 5. The Expressive voice banks (made-up words): performed offline with Piper (rhasspy/piper) using the LibriTTS-R voice
    model, licence CC BY 4.0 (LibriTTS-R: Y. Koizumi et al., based on LibriTTS by H. Zen et al., CC BY 4.0).
