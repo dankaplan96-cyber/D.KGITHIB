@@ -127,12 +127,12 @@ const AREAS = {
   well: { place: 'underground', sunK: 0.4, hemiK: 0.75, hemiTo: C('#7c98c4'), hemiMix: 0.35, groundTo: C('#1c2430'), groundMix: 0.45, sun2: { dir: [0.12, 1, 0.08], col: C('#fff0d0'), k: 0.55, wrap: 0.2 }, char: { level: 0.86, lamp: 0.26, sun2: 0.35 }, pools: 1 },
   house: { sunK: 0.5, hemiK: 0.72, hemiTo: C('#ffe6c8'), hemiMix: 0.2, sun2: { dir: [-0.5, 0.5, -0.7], col: C('#ffe2b8'), k: 0.85, wrap: 0.35 }, char: { level: 0.92, lamp: 0.22, sun2: 0.4 }, pools: 1 },
 };
-// STAGE 3 (everything else), opt-in with `?light=s3` until the user has seen it: Desert Island and the Hamalayi take
+// STAGE 3 (everything else; shown in sheet-3, the default): Desert Island and the Hamalayi take
 // Twinsun's open air with their own touches; every other room gets a fallback by place — a home, a shop or an office
 // (no R.indoor of its own) no longer lit by the island's full sun as if it had no roof; the underground (sewers,
 // cellars, mines, caves, the deep installation) dimmer and cooler, lit by its lamps. Rooms with their own R.indoor keep it.
 // Ballastra (the expansion's world) stays as it is: its sky needs an artistic decision.
-LS.s3 = /[?&]light=s3\b/.test(Q);
+LS.s3 = !/[?&]light=nos3\b/.test(Q);   // (stage 3 the default once shown, sheet-3; ?light=nos3: stages 0–2 only)
 const UNDER = /sewer|cellar|mine|cave|shaft|deep|core|gallery|vault|tunnel|bumaze|c3|undergr|crypt|well/i;
 const S3 = {
   'twinsun:interior': { sunK: 0.68, hemiK: 0.84, char: { level: 0.96, lamp: 0.18, sun2: 0 } },
