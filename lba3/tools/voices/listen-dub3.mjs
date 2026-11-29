@@ -24,7 +24,7 @@ const fileOf = (who, words) => { const sp = D.speakerOf('n_' + who); return sp &
 const left = [];
 // a run of lines: [who, key, pause before it (s)]; each read as a player reads (0.7 s + 16 characters a second), never
 // cut before its dubbed words end; a line with no file is left out
-function lines(L, { start = 0.5, gap = 0.6 } = {}) {
+function lines(L, { start = 1.5, gap = 0.6 } = {}) {
   const turns = []; let t = start;
   for (const [who, key, before = gap] of L) {
     const s = Array.isArray(E[key]) ? E[key][0] : E[key];
@@ -58,13 +58,14 @@ const real = async (name, scene, music) => {
   const r = await R.render({ root: 'game', scene, opts: { presFromStyle: true }, music, mode: 'real' });
   mp3(name, r.mix);
   const n = scene.turns.filter((t) => t.text).length, real = r.played.filter((p) => String(p).startsWith('el:')).length;
-  report[name] = { voice: ebu(r.voice), mix: ebu(r.mix), secs: +(r.voice.length / SR).toFixed(1), lines: n, dubbedPlayed: real };
+  const notReal = scene.turns.filter((t) => t.text && !r.played.includes('el:' + fileOf(t.key.slice(2), t.text)?.file.replace(/\.mp3$/, ''))).map((t) => t.key + ': ' + t.text.slice(0, 40));
+  report[name] = { voice: ebu(r.voice), mix: ebu(r.mix), secs: +(r.voice.length / SR).toFixed(1), lines: n, dubbedPlayed: real, notReal };
 };
 
 await real('1-ch3-5-zeelich-kesh.mp3', lines([
   ['zl_kell', 'zt_kell_1'], ['hero', 'zt_tw_kell', 0.4], ['zl_kell', 'zt_kell_2', 0.4], ['zl_kell', 'zt_kell_3', 0.3],
   ['zl_brel', 'zt_brel_1', 1.4], ['zl_irsa', 'zt_irsa_1', 1.4], ['zl_irsa', 'zt_irsa_3', 1.2], ['hero', 'zt_tw_irsa', 0.5], ['zl_irsa', 'zt_irsa_6', 0.4],
-  ['baldino', 'zt_bal_first', 1.4], ['oku', 'c2_oku_1', 1.4], ['nara', 'c2_nara_1', 1.2],
+  ['baldino', 'zt_bal_first', 1.4],   // (at most 24 lines a file: the voice keeps 24 decoded)
   ['tarra', 'c4_tarra_1', 2.0], ['ilka', 'c4_ilka_1', 1.4], ['hero', 'c4_tw_ilka1', 0.4], ['ilka', 'c4_ilka_2', 0.4], ['hesk', 'c4_hesk_1', 1.4],
   ['dallan', 'dt_hail_1', 1.6], ['vesk', 'dt_vesk_1', 1.0], ['dallan', 'dt_dallan_1', 0.4], ['vesk', 'dt_vesk_2', 0.4],
   ['dallan', 'c5_dallan_1', 1.8], ['doran', 'c5_doran_1', 0.4], ['weaver', 'c5_weaver_1', 0.4], ['dallan', 'c5_dallan_3', 0.4]]), 'zeelich.mp3');
