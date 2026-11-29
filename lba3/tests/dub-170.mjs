@@ -2,7 +2,7 @@
 //   0. the static sweep: every spoken line of every dubbed chapter (dub.mjs CHAPTERS: chapters 1-2, and from the third
 //      pass, 29.11, chapter 3 on as far as it went; 0d names a few keys of each and the children kept Expressive)
 //      has its file, made from its exact English words with its speaker's voice (the cast file's voice id, the hash);
-//      the files' total size
+//      the files' total size; 0e (fourth pass, 29.11): the idle lines and dub-lines.json's pass-4 lines, each with its file
 //   1. old settings and an old save: settings saved with the old default (Expressive, voiceV 3) move to Real; a v5 save
 //      from the well's chapter loads into its chapter without an error
 //   2. in the running game: a line from every speaker of chapters 1-2 plays its own file, once, with its subtitle in the
@@ -78,6 +78,21 @@ const miss3 = Object.entries(need3).filter(([c]) => D.CHAPTERS[c]).flatMap(([, k
 const kids3 = L.filter((e) => KEEP_EXPR.has(e.speaker) && THIRD.includes(e.ch)).map((e) => e.name);
 check(`0d. the third pass: ${L3.length} lines of ${THIRD.length} chapters (${THIRD.join(', ')}), each with its 64 kbps file; ${kids3.length} lines of the children kept Expressive`, THIRD.length >= 1 && L3.length >= 150 && !miss3.length && kids3.every((n) => !M.lines[n]),
   { n: L3.length, byChapter: Object.fromEntries(THIRD.map((c) => [c, L3.filter((e) => e.ch === c).length])), missing: miss3, keptExpressive: kids3.length, MB: +(L3.reduce((s, e) => s + (M.lines[e.name]?.bytes || 0), 0) / 1e6).toFixed(1) });
+
+// ---- 0e. the fourth pass (29.11): the idle lines the third pass's scan missed (every idle_<id>_<chapter>, and a
+// resident's idle list where the chapter's file names them), and dub-lines.json's `pass: 4` lines (what dub-sweep heard
+// in every chapter without a file, Zeelich street's phase lines, NPCS-179's LBA2 cast and Gleb's later notes): each
+// collected under its chapter with its 64 kbps file; children never listed (they keep the Expressive voice)
+const X4 = JSON.parse(fs.readFileSync(fileURLToPath(new URL('../tools/voices/dub-lines.json', import.meta.url)), 'utf8')).lines.filter((x) => x.pass === 4);
+const K4 = new Set(X4.map((x) => x.key));
+const L4 = L.filter((e) => (K4.has(e.key) || (e.group || '').startsWith('idle:')) && M.lines[e.name]?.fmt === 'mp3_44100_64');
+// (the pass stopped part way, the coordinator, 29.11: the credits went to Twinsen's new voice; zeelich and dig were reached)
+const need4 = ['idle_zoe_dig', 'idle_arthur_council', 'idle_ilka_shell', 'idle_dallan_evacuation', 'idle_councilC-1', 'idle_zbee1-1', 'idle_zmole2-1', 'idle_ztri1-1', 'zl_grumm_pre-1', 'zr_fen_pre-1', 'zr_oma_pre-1', 'lf_ossel_1', 'rs_bashir_kdry', 'rs_dg_cook_crew']
+  .filter((n) => !L4.some((e) => e.name === n) || !fs.existsSync(`${D.OUT}/${M.lines[n]?.file}`));
+const { voiceFor: vf4 } = await import('../src/engine/voice.js');
+const kids4 = X4.filter((x) => vf4('n_' + x.id)?.kid && !D.voiceOf(C, x.id)).map((x) => x.key);
+check(`0e. the fourth pass: ${L4.length} idle and dub-lines.json pass-4 lines, each with its 64 kbps file; no child listed`, L4.length >= 150 && !need4.length && !kids4.length,
+  { n: L4.length, byChapter: Object.fromEntries(Object.keys(D.CHAPTERS).map((c) => [c, L4.filter((e) => e.ch === c).length]).filter(([, n]) => n)), missing: need4, kidsListed: kids4, MB: +(L4.reduce((s, e) => s + (M.lines[e.name]?.bytes || 0), 0) / 1e6).toFixed(1) });
 
 // ---- 0c. the packs (VOICE-PACKS)
 const P = await import('../tools/voices/pack.mjs');
