@@ -1625,11 +1625,14 @@ class Game {
     // never a position in the air (a jump, Baldino's hop-pack): outdoors, on Citadel or in an outdoor region, the
     // last safe spot on the ground instead (indoors he can't fly)
     const air = !h.onGround && (!this.room || this.room.outdoor) && this.lastSafe;
+    // (LIFTS-69: on a lift's deck, riding or at rest, the landing it rests at or he boarded from: a save made mid-ride
+    //  loads him there, the deck at its rest stop)
+    const rs = this.rideSafe?.room === (this.room?.id ?? null) ? this.rideSafe : null;
     return {
       v: SAVE_VERSION,
       order: ORDER,   // (the chapter order this build plays: a build without a key in it falls back by it, migrateSave)
       room: this.room?.id || null,
-      hero: { x: this.room && !air ? h.pos.x : this.lastSafe.x, z: this.room && !air ? h.pos.z : this.lastSafe.z, hp: Math.max(h.hp, 4), mp: h.mp, magicLevel: h.magicLevel, clovers: h.clovers, coins: h.coins, hasBall: h.hasBall, behaviour: h.behaviour, hasSword: h.hasSword, hasPulse: h.hasPulse, weapon: h.weapon, prevWeapon: h.prevWeapon, arms: freshArms(h.arms) },
+      hero: { x: rs ? rs.x : this.room && !air ? h.pos.x : this.lastSafe.x, z: rs ? rs.z : this.room && !air ? h.pos.z : this.lastSafe.z, hp: Math.max(h.hp, 4), mp: h.mp, magicLevel: h.magicLevel, clovers: h.clovers, coins: h.coins, hasBall: h.hasBall, behaviour: h.behaviour, hasSword: h.hasSword, hasPulse: h.hasPulse, weapon: h.weapon, prevWeapon: h.prevWeapon, arms: freshArms(h.arms) },
       flags: this.flags, killed: this.killed, collected: this.collected, searched: this.searched, crates: this.brokenCrates,
       loot: this.lootSnapshot(),
       tut: this.tutorial.snapshot(),   // (OPENING-TUT: the control tips' lessons, apart from the story's flags)
@@ -1680,6 +1683,7 @@ class Game {
   applySave(s) {
     const h = this.hero;
     this.regions.clearWaits();   // (a load in the same page: the last load's waiting area states go)
+    this.rideSafe = null;   // (LIFTS-69: nor a lift's landing from before it)
     this.foundObj?.reset();   // (nor an object box from before it)
     Object.assign(h, { hp: s.hero.hp, mp: s.hero.mp, magicLevel: s.hero.magicLevel, clovers: s.hero.clovers, coins: s.hero.coins, hasBall: !!s.hero.hasBall });
     h.behaviour = s.hero.behaviour || 'normal';

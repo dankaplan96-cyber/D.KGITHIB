@@ -398,7 +398,7 @@ export function buildCisternRise({ group, col, W, updaters, Y0, mat }) {
       cloth.position.x = RP.x + (A.tugT != null ? 0.025 * Math.sin(A.tugT * 30) * Math.exp(-A.tugT * 3) : 0); }
     if (A.shiftHook) A.shiftHook(dt);   // (the story's look for the lane: story/zeelift.js keeps the coat and the barrow)
     if (A.running) fly.rotation.z += dt * 7;
-    const M = A.moving;
+    const M = globalThis.game?.state === 'pause' ? null : A.moving;   // (LIFTS-69: the deck and its riders wait under the pause menu)
     if (M) {
       M.t = Math.min(M.secs, M.t + dt);
       const k = M.t / M.secs, e = k * k * (3 - 2 * k), y = M.y0 + (M.y1 - M.y0) * e;

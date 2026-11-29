@@ -2331,6 +2331,7 @@ export function* buildZeelichSteps(scene, physics) {
         const who = [...new Set(extra.filter((a) => a && a.pos).concat([G?.hero].filter(onPad)))];
         let tt = 0;
         const u = (dt) => {
+          if (G?.state === 'pause') return;   // (LIFTS-69: the pad and its riders wait under the pause menu)
           tt = Math.min(3, tt + dt);
           const k = tt / 3, e = k * k * (3 - 2 * k), y = DECK - 8 * e;
           pad.position.y = y; padCol.top = y;
