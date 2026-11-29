@@ -378,23 +378,21 @@ const _postVox = new WeakMap();   // (CAM-SIGNPOST: a post's collider → its bo
 // are added once and never move, so the grid is built again only when the list grows. Any volume whose footprint holds
 // a point is filed under that point's cell here as in occlude.js's grid: a test that needs the point inside the footprint
 // reads the same answer from either.
-// (PERF-200: the list only grows — occlude.js add — so only the volumes added since are filed, in the list's order: the
-//  same cells in the same order as a whole rebuild. The whole grid was built again on each growth, inside camRig.update:
-//  an area's volumes arriving as Twinsen walked on gave ORDER-86's 83–88 ms camera frames on the plateau. A list that
-//  got shorter — replaced — is built whole as before)
 const VG = 4, _vgrids = new WeakMap(), vkey = (i, j) => (i * 73856093) ^ (j * 19349663);
 function vgrid(occ) {
   let G = _vgrids.get(occ);
-  const L = occ.list;
-  if (!G || G.n > L.length || G.list !== L) { G = { n: 0, list: L, map: new Map() }; _vgrids.set(occ, G); }
-  for (; G.n < L.length; G.n++) {
-    const v = L[G.n], R = v.kind === 'rev' ? v.R : Math.hypot(v.hw, v.hd);
-    for (let i = Math.floor((v.x - R) / VG); i <= Math.floor((v.x + R) / VG); i++) for (let j = Math.floor((v.z - R) / VG); j <= Math.floor((v.z + R) / VG); j++) {
-      const k = vkey(i, j);
-      let a = G.map.get(k);
-      if (!a) G.map.set(k, (a = []));
-      if (!a.includes(v)) a.push(v);
+  if (!G || G.n !== occ.list.length) {
+    G = { n: occ.list.length, map: new Map() };
+    for (const v of occ.list) {
+      const R = v.kind === 'rev' ? v.R : Math.hypot(v.hw, v.hd);
+      for (let i = Math.floor((v.x - R) / VG); i <= Math.floor((v.x + R) / VG); i++) for (let j = Math.floor((v.z - R) / VG); j <= Math.floor((v.z + R) / VG); j++) {
+        const k = vkey(i, j);
+        let a = G.map.get(k);
+        if (!a) G.map.set(k, (a = []));
+        if (!a.includes(v)) a.push(v);
+      }
     }
+    _vgrids.set(occ, G);
   }
   return G.map;
 }
