@@ -1,5 +1,5 @@
 {
- "about": "P170 dub.mjs: lines the static scan cannot see (keys built at run time), speaker overrides and skips. chapter1.js talk: case 'tim' / 'lulu' say 'c1_' + id (+ '_heat' once the water is back). prologue.js baseTalk: Pippa says pippaKey() (pr_pippa, pr_pippa_again in chapter 1; pr_pippa_shop later). Skipped: Doran's snore (not words; the Expressive voice keeps it). The rest of lines[]: heard in the running game by tools/voices/dub-sweep.mjs (every person present at the start of each chapter, talked to through the story). Then, so that a later visit in these chapters is dubbed too: the four prologue lines said with a speaker variable ([id, id === 'gilbert' ? ... ]), and the chapter-1-2 lines of the residents met (rs_<id>_dry/0/1/2/work/hot/g0/g1; Bram, Odile and Nell's side stories; Sefa's shop; the ticket counter's well/project lines). Second pass (28.11 night, DUB-170.md): Zoé's yard calls (openingsteps.js speak, tutorial.js t2_hint_*: bubbles, now voiced); the chapter 1-2 lines of PUZZLES-182 and STUCK-190 said in hero(...) lists; VESK-176's office-picture line (chapter 3); the chapter 1-2 lines of NPCS-179's new people (rs_<id>_dry/0/1/2/work/hot/g0/g1, Miss Bloop's case, Tibbo's bulb, Old Tim's namesake, Gleb's notes); Pico and Dot (premade voices now). Third pass (29.11, DUB-170.md 'Third pass'): each later chapter's lines said with a key built at run time or a speaker held in a variable, read from the source: chapter 3's lighthouse dials (zoe 'c2_dial_' + dial), the Mill Lane bench dial (hero 'zt_dial_' + dial), Brel's 'up a touch' calls (zeelift.js k), Mother Snuff's and Bzizz's chapter-3 street word ('zl_snuff_i_' + ph, 'zl_bz_i_' + ph: pre and post). Chapter 6's lamps on the lift (['hero', key]); chapter 7's Sefa on his fourth setting (keeperLine()). Chapter 8's three farmers ([id, 'c8_' + farm + '_1']).",
+ "about": "P170 dub.mjs: lines the static scan cannot see (keys built at run time), speaker overrides and skips. chapter1.js talk: case 'tim' / 'lulu' say 'c1_' + id (+ '_heat' once the water is back). prologue.js baseTalk: Pippa says pippaKey() (pr_pippa, pr_pippa_again in chapter 1; pr_pippa_shop later). Skipped: Doran's snore (not words; the Expressive voice keeps it). The rest of lines[]: heard in the running game by tools/voices/dub-sweep.mjs (every person present at the start of each chapter, talked to through the story). Then, so that a later visit in these chapters is dubbed too: the four prologue lines said with a speaker variable ([id, id === 'gilbert' ? ... ]), and the chapter-1-2 lines of the residents met (rs_<id>_dry/0/1/2/work/hot/g0/g1; Bram, Odile and Nell's side stories; Sefa's shop; the ticket counter's well/project lines). Second pass (28.11 night, DUB-170.md): Zoé's yard calls (openingsteps.js speak, tutorial.js t2_hint_*: bubbles, now voiced); the chapter 1-2 lines of PUZZLES-182 and STUCK-190 said in hero(...) lists; VESK-176's office-picture line (chapter 3); the chapter 1-2 lines of NPCS-179's new people (rs_<id>_dry/0/1/2/work/hot/g0/g1, Miss Bloop's case, Tibbo's bulb, Old Tim's namesake, Gleb's notes); Pico and Dot (premade voices now). Third pass (29.11, DUB-170.md 'Third pass'): each later chapter's lines said with a key built at run time or a speaker held in a variable, read from the source: chapter 3's lighthouse dials (zoe 'c2_dial_' + dial), the Mill Lane bench dial (hero 'zt_dial_' + dial), Brel's 'up a touch' calls (zeelift.js k), Mother Snuff's and Bzizz's chapter-3 street word ('zl_snuff_i_' + ph, 'zl_bz_i_' + ph: pre and post). Chapter 6's lamps on the lift (['hero', key]); chapter 7's Sefa on his fourth setting (keeperLine()). Chapter 8's three farmers ([id, 'c8_' + farm + '_1']). Chapter 12's three basin calls ([WHO[i], 'bh_rw_' + i + hi/lo]: Wenna, Corvin, Mags); chapter 13's lower row waiting ([id, 'wk_row_wait'], ROW). Chapter 14's lines swapped in by netline.js line(key): Ilka's second, Yorna's send-off, Sefa's first, Baldino's send, Zoé's lighthouse call. The ending film's lines (ending.js say(B(n) + t, ...): beats the film regex does not read) are listed under home. Chapters 15-16 and the epilogue: lines named in tables (relays.js HALLS and FEEDS, answer.js's knocks and wrong-count radio calls, epilogue.js LINES, each person's idle_<id>_home), and the ending film's lines on beats.",
  "lines": [
   {
    "ch": "project",
@@ -955,6 +955,316 @@
    "ch": "evacuation",
    "id": "farmer3",
    "key": "c8_f3_1"
+  },
+  {
+   "ch": "balances",
+   "id": "bl_wenna",
+   "key": "bh_rw_0_lo"
+  },
+  {
+   "ch": "balances",
+   "id": "bl_wenna",
+   "key": "bh_rw_0_hi"
+  },
+  {
+   "ch": "balances",
+   "id": "bl_corvin",
+   "key": "bh_rw_1_lo"
+  },
+  {
+   "ch": "balances",
+   "id": "bl_corvin",
+   "key": "bh_rw_1_hi"
+  },
+  {
+   "ch": "balances",
+   "id": "bl_mags",
+   "key": "bh_rw_2_lo"
+  },
+  {
+   "ch": "balances",
+   "id": "bl_mags",
+   "key": "bh_rw_2_hi"
+  },
+  {
+   "ch": "survey",
+   "id": "bl_mags",
+   "key": "wk_row_wait"
+  },
+  {
+   "ch": "survey",
+   "id": "bl_dunn",
+   "key": "wk_row_wait"
+  },
+  {
+   "ch": "survey",
+   "id": "bl_brin",
+   "key": "wk_row_wait"
+  },
+  {
+   "ch": "survey",
+   "id": "bl_ottie",
+   "key": "wk_row_wait"
+  },
+  {
+   "ch": "survey",
+   "id": "bl_nuna",
+   "key": "wk_row_wait"
+  },
+  {
+   "ch": "network",
+   "id": "ilka",
+   "key": "nw_ilka_2"
+  },
+  {
+   "ch": "network",
+   "id": "yorna",
+   "key": "nw_yorna_2"
+  },
+  {
+   "ch": "network",
+   "id": "keeper",
+   "key": "nw_keeper_1"
+  },
+  {
+   "ch": "network",
+   "id": "baldino",
+   "key": "nw_bal_p2"
+  },
+  {
+   "ch": "network",
+   "id": "zoe",
+   "key": "nw_radio_zoe"
+  },
+  {
+   "ch": "shell",
+   "id": "hero",
+   "key": "sh_k3"
+  },
+  {
+   "ch": "shell",
+   "id": "hero",
+   "key": "sh_k4"
+  },
+  {
+   "ch": "shell",
+   "id": "hero",
+   "key": "sh_knone"
+  },
+  {
+   "ch": "shell",
+   "id": "baldino",
+   "key": "rl_bal_deep"
+  },
+  {
+   "ch": "shell",
+   "id": "baldino",
+   "key": "rl_bal_gal"
+  },
+  {
+   "ch": "shell",
+   "id": "hero",
+   "key": "rl_red_on_deep"
+  },
+  {
+   "ch": "shell",
+   "id": "hero",
+   "key": "rl_red_in_deep"
+  },
+  {
+   "ch": "shell",
+   "id": "hero",
+   "key": "rl_red_on_gal"
+  },
+  {
+   "ch": "shell",
+   "id": "hero",
+   "key": "rl_red_in_gal"
+  },
+  {
+   "ch": "shell",
+   "id": "hero",
+   "key": "rl_block_deep"
+  },
+  {
+   "ch": "shell",
+   "id": "hero",
+   "key": "rl_block_gal"
+  },
+  {
+   "ch": "core",
+   "id": "zoe",
+   "key": "fd_zoe_ask"
+  },
+  {
+   "ch": "core",
+   "id": "mira",
+   "key": "fd_mira_ask"
+  },
+  {
+   "ch": "core",
+   "id": "oku",
+   "key": "fd_oku_ask"
+  },
+  {
+   "ch": "core",
+   "id": "arthur",
+   "key": "co_ar_wrong"
+  },
+  {
+   "ch": "core",
+   "id": "zoe",
+   "key": "co_zoe_wrong"
+  },
+  {
+   "ch": "home",
+   "id": "gilbert",
+   "key": "ep_gilbert"
+  },
+  {
+   "ch": "home",
+   "id": "mira",
+   "key": "ep_mira"
+  },
+  {
+   "ch": "home",
+   "id": "doran",
+   "key": "ep_doran"
+  },
+  {
+   "ch": "home",
+   "id": "pippa",
+   "key": "ep_pippa"
+  },
+  {
+   "ch": "home",
+   "id": "tim",
+   "key": "ep_tim"
+  },
+  {
+   "ch": "home",
+   "id": "lulu",
+   "key": "ep_lulu"
+  },
+  {
+   "ch": "home",
+   "id": "xil",
+   "key": "ep_xil"
+  },
+  {
+   "ch": "home",
+   "id": "arthur",
+   "key": "ep_arthur"
+  },
+  {
+   "ch": "home",
+   "id": "zoe",
+   "key": "ep_zoe_idle"
+  },
+  {
+   "ch": "home",
+   "id": "gilbert",
+   "key": "en_gilbert"
+  },
+  {
+   "ch": "home",
+   "id": "doran",
+   "key": "en_doran"
+  },
+  {
+   "ch": "home",
+   "id": "arthur",
+   "key": "en_ar_2"
+  },
+  {
+   "ch": "home",
+   "id": "zoe",
+   "key": "en_zoe_2"
+  },
+  {
+   "ch": "home",
+   "id": "hero",
+   "key": "en_tw_2"
+  },
+  {
+   "ch": "home",
+   "id": "zoe",
+   "key": "en_zoe_3"
+  },
+  {
+   "ch": "home",
+   "id": "baldino",
+   "key": "idle_baldino_home"
+  },
+  {
+   "ch": "home",
+   "id": "nara",
+   "key": "idle_nara_home"
+  },
+  {
+   "ch": "home",
+   "id": "oku",
+   "key": "idle_oku_home"
+  },
+  {
+   "ch": "home",
+   "id": "ilka",
+   "key": "idle_ilka_home"
+  },
+  {
+   "ch": "home",
+   "id": "dallan",
+   "key": "idle_dallan_home"
+  },
+  {
+   "ch": "home",
+   "id": "tarra",
+   "key": "idle_tarra_home"
+  },
+  {
+   "ch": "home",
+   "id": "hesk",
+   "key": "idle_hesk_home"
+  },
+  {
+   "ch": "home",
+   "id": "yorna",
+   "key": "idle_yorna_home"
+  },
+  {
+   "ch": "home",
+   "id": "lhar1",
+   "key": "idle_lhar1_home"
+  },
+  {
+   "ch": "home",
+   "id": "lhar2",
+   "key": "idle_lhar2_home"
+  },
+  {
+   "ch": "home",
+   "id": "lhar3",
+   "key": "idle_lhar3_home"
+  },
+  {
+   "ch": "home",
+   "id": "keeper",
+   "key": "idle_keeper_home"
+  },
+  {
+   "ch": "home",
+   "id": "farmer1",
+   "key": "idle_farmer1_home"
+  },
+  {
+   "ch": "home",
+   "id": "farmer2",
+   "key": "idle_farmer2_home"
+  },
+  {
+   "ch": "home",
+   "id": "farmer3",
+   "key": "idle_farmer3_home"
   }
  ],
  "speaker": {},

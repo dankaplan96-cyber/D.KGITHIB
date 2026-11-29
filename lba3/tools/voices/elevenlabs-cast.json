@@ -67,7 +67,9 @@
   "ilka": "A brilliant, absent-minded archaeology professor in her late fifties whom the project sacked, dry wit, warm but blunt, quick and precise when she explains, a slightly husky voice, a soft European accent in English, a classic 1990s adventure game dub voice, clear and expressive.",
   "dallan": "A tired, dutiful foreman in his forties at a desert drilling post, gruff and practical, follows the plan but has a conscience, a firm steady baritone, a soft European accent in English, a classic 1990s adventure game dub voice, clear and expressive.",
   "yorna": "A strong, practical woman in her forties who leads a cold mountain village through an emergency, warm but commanding, quick and decisive, a clear firm alto voice, a soft European accent in English, a classic 1990s adventure game dub voice, clear and expressive.",
-  "keeper": "An old, kindly, slightly eccentric astronomer in his seventies who keeps a mountain observatory alone, unhurried and gently wry, speaks of the stars as if they were neighbours, a soft weathered tenor, a soft European accent in English, a classic 1990s adventure game dub voice, clear and expressive."
+  "keeper": "An old, kindly, slightly eccentric astronomer in his seventies who keeps a mountain observatory alone, unhurried and gently wry, speaks of the stars as if they were neighbours, a soft weathered tenor, a soft European accent in English, a classic 1990s adventure game dub voice, clear and expressive.",
+  "oren": "A gentle, courteous, steady male voice of an ancient caretaker who keeps water still and speaks through pipes and stone, calm and polite, never raises his voice, measured and unhurried, quietly inflexible, a warm low voice, close and clear, never echoing, a classic 1990s adventure game dub voice.",
+  "tessa": "A brisk, dry, capable woman mechanic in her thirties who runs a float repair shed on a harbour, practical and blunt with a quick wit, no-nonsense but kind underneath, a clear mid voice, a soft European accent in English, a classic 1990s adventure game dub voice, clear and expressive."
  },
  "voices": {
   "laura": {
@@ -342,7 +344,24 @@
   "councilB": "sarah",
   "councilC": "george",
   "clerk": "eric",
-  "archivist": "chris"
+  "archivist": "chris",
+  "bl_quill": "daniel",
+  "bl_hobb": "roger",
+  "bl_ferro": "liam",
+  "bl_wenna": "bella",
+  "bl_corvin": "eric",
+  "bl_halden": "bill",
+  "bl_mags": "alice",
+  "bl_dunn": "brian",
+  "bl_sorrel": "will",
+  "bl_brin": "chris",
+  "bl_ottie": "jessica",
+  "bl_nuna": "sarah",
+  "bl_fennick": "river",
+  "bl_garrow": "harry",
+  "bl_odra": "matilda",
+  "bl_jory": "charlie",
+  "dp_guard": "eric"
  },
  "aliases": {
   "hero": "twinsen"
@@ -490,6 +509,28 @@
   "voice_id": "9JzuJ4xU0gGMdixGo6VD",
   "option": 2,
   "description": "An old, kindly, slightly eccentric astronomer in his seventies who keeps a mountain observatory alone, unhurried and gently wry, speaks of the stars as if they were neighbours, a soft weathered tenor, a soft European accent in English, a classic 1990s adventure game dub voice, clear and expressive.",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.8,
+   "style": 0.3,
+   "speed": 1
+  }
+ },
+ "oren": {
+  "voice_id": "fA5VTnAk3gEBShLyf7He",
+  "option": 3,
+  "description": "A gentle, courteous, steady male voice of an ancient caretaker who keeps water still and speaks through pipes and stone, calm and polite, never raises his voice, measured and unhurried, quietly inflexible, a warm low voice, close and clear, never echoing, a classic 1990s adventure game dub voice.",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.8,
+   "style": 0.3,
+   "speed": 1
+  }
+ },
+ "tessa": {
+  "voice_id": "j7Q7IgIArZEpUbgNe08p",
+  "option": 1,
+  "description": "A brisk, dry, capable woman mechanic in her thirties who runs a float repair shed on a harbour, practical and blunt with a quick wit, no-nonsense but kind underneath, a clear mid voice, a soft European accent in English, a classic 1990s adventure game dub voice, clear and expressive.",
   "settings": {
    "stability": 0.5,
    "similarity_boost": 0.8,

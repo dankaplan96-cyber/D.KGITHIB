@@ -53,6 +53,7 @@ export const LUFS_TARGET = -18;   // (each file's gain brings it here; the voice
 // which a few lines are dubbed). A chapter without `npcs` has no idle lines of its own: only what its files and
 // dub-lines.json name (the second pass, 28.11 night: zeelich, steam and council are not dubbed as chapters yet).
 const STEAM_DT = /^(c5_|dt_(w5_|divert|dallan_heat|dallan_sent|log|tw_gate|dallan_gate|pump_seen|sani_steam|brosk_steam|drive_hot))/;
+const CORE_C3 = /^c3_(pylon_|tw_over|ilka_|pim_|vesk_|tw_down|tw_switch|bal_end|sendell_end|core_)/;
 export const CHAPTERS = {
   well: { files: ['src/game/story/prologue.js', 'src/game/story/opening.js', 'src/game/story/openingsteps.js', 'src/game/story/hometap.js', 'src/game/story/well71.js'], npcs: 'src/game/story/prologue.js' },
   project: { files: ['src/game/story/chapter1.js', 'src/game/story/depotwatch.js', 'src/game/story/pumpline.js', ['src/game/story/wave4.js', /^p182_/]], npcs: 'src/game/story/chapter1.js' },
@@ -77,6 +78,15 @@ export const CHAPTERS = {
   ballastra: { files: ['src/game/story/ballastra.js'], npcs: 'src/game/story/ballastra.js' },
   balances: { files: [['src/game/story/balances.js', /^bh_/]] },
   survey: { files: [['src/game/story/balances.js', /^wk_/]] },
+  // (chapter 14: Baldino's network (netline.js, the mill hoist, the B-8 at the valve room: balances.js nwb_))
+  network: { files: ['src/game/story/network.js', 'src/game/story/netline.js', 'src/game/story/millhoist.js', ['src/game/story/balances.js', /^nwb_/]] },
+  // (chapters 15 and 16, the Shell and the Core: one class, chapter3.js; its core lines by key (CORE_C3), answer.js's
+  //  sh_ and co_, relays.js's rl_ and fd_)
+  shell: { files: [['src/game/story/chapter3.js', { test: (k) => !CORE_C3.test(k) }], ['src/game/story/answer.js', /^sh_/], ['src/game/story/relays.js', /^rl_/]] },
+  core: { files: [['src/game/story/chapter3.js', CORE_C3], ['src/game/story/answer.js', /^co_/], ['src/game/story/relays.js', /^fd_/]] },
+  // (the epilogue: dinner at home, the ending film (ending.js: its lines on beats, listed in dub-lines.json), and the
+  //  Ballastra people's word after it (balances.js ep_))
+  home: { files: ['src/game/story/epilogue.js', 'src/game/story/ending.js', ['src/game/story/balances.js', /^ep_/]] },
 };
 // a file's own names for its speakers (depotwatch.js: 'guard' is the depot's guard, n_dw_guard; elsewhere the pier's)
 const FILE_IDS = { 'src/game/story/depotwatch.js': { guard: 'dw_guard' } };
