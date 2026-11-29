@@ -80,9 +80,30 @@ Built on Kesh's plaza's north-west corner (`desert.js`, numbers in `desert73.js 
 | Saves | no new save fields. A save made on the house's ground before it stood there loads him beside it on the sand (`main.js unwedge`), or, from its middle (more than about 2.5 m in), at the island's spawn by the pier (`jetpack.js afterLoad`): tested for Brosk's old spot, Bashir's old stop and the house's middle. |
 
 Kept as it was: Sani's spot and pebble game, the chapter-5 circle and spawn, Gleb, the bowls, kesh0, the jars.
+
+Tests on commit 87e0915a plus the seeds' loop trim (each suite once, SwiftShader, `uptime` under 10 before each):
+- `node tests/module-parse.mjs`: **PASS** (451 modules). `node tests/dialogue-check.mjs`: **PASS** (7052 of 7052 Hebrew keys).
+- `ONLY=desert SHOTS=0 OUT=<scratch> SERVE=1 node tests/path-ends.mjs`: **PASS, 5 of 5** (no pictures written).
+- `SERVE=1 node tests/walkers.mjs`: **PASS, 37 of 37**; Kesh: Safi 171 m and 3 stops, Tamu 220 m and 4, Bashir 149 m
+  and 4 in 200 s, never inside a collider; every stop walkable, every leg routed.
+- `SERVE=1 node tests/chapter4.mjs`: **PASS, 59 of 59**, no page or console errors (Brosk talked to at his new place).
+- `SERVE=1 node tools/baldino-shots.mjs captures/baldino-house/after` (pictures and checks): **PASS, 10 of 10**: every
+  mark and stop 1.88 m or more from the house and in no solid; the door walked to and faced offers `ihshut:d73_baldino`,
+  its board drawn; walks by input (A*) north past the oasis, back, into the alley by kesh0's stair, round the north side
+  and to the plaza, all arrived; three old-save spots on its ground, the game's own snapshot loaded (`applySave`, same
+  session; not Save & Continue): beside it at (−47.13, −2.9) and (−48.6, −9.2), from its middle at the pier, each on
+  the ground (y 5) and walking off. Its first two runs failed the old-save check: the load put him on the house's top
+  (11.8 m), the box was standable; it is `noStand` since.
+- Pictures: `captures/baldino-house/{before,after}/` (2560×1440: deviceScaleFactor 2), the sheet
+  `captures/baldino-house/sheet.png` (`python3 tools/baldino-sheet.py captures/baldino-house captures/baldino-house/sheet.png`).
+  "Before" is the base commit's sources in a scratch copy, the same tool and spots.
 Touched, not run: `tests/camcover.mjs` (its Desert spot by the stall moved with the stall), `tests/depth-wave2.mjs`
 (its put-by-the-plaza spot was in the house's alley: now (−48, 0.5)), `tests/fixtures/cam30-seeds.json` (Bashir's stop,
-the stall's loop moved; a loop round the house added, as `SEEDS=new` would).
+the stall's loop moved; a loop round the house added by hand, three corners: the north-west one, 0.4 m from Gleb and
+0.9 m from kesh0's stair, left out). Not run either, and they exercise what changed: `cast-rounds` (two stops edited),
+`chapter5` (it opens on the plaza, facing the house), `island-doors` (the new shut door), `camwalls`, `desert-life`,
+`desert-bar`. The hop-pack (chapter 10) cannot reach the roof: its lift is at most 2.4 m over the ground under him
+(`jetpack.js JET.cap`); kesh0's roof is 4 m up, the house's parapet 6.8 m.
 
 ## Known gaps (behind the switch)
 - **Door level (P113):** walking out of the Hacienda he stood at y 1.28, about 0.4 m under the bar door's sill (1.7 m,
