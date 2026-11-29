@@ -21,7 +21,7 @@ import * as THREE from 'three';
 
 const Q = typeof location !== 'undefined' ? location.search : '';
 export const C168 = {
-  on: /[?&]chars168=new\b/.test(Q),
+  on: !/[?&]chars168=old\b/.test(Q),   // (approved 29.11: the default; ?chars168=old)
   force: /[?&]c168lod=1\b/.test(Q),        // (the close-up geometry from the start: the face-attach run, the shots)
   grain: { value: 0 },                      // High's grain: 0 / 1 (set each frame: frame())
   stats: { built: 0, buildMs: 0, inUse: 0, cached: 0 },

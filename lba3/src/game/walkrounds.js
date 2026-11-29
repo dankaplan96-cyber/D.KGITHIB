@@ -122,6 +122,13 @@ export function citadelRoster(game) {
       bench('felix_wait', -94.4, 30.3, [16, 24], { stage: 2 }),
     ]) },
     // the old man: benches along the lane, the well, a long look at the pump
+    { id: 'oda', char: 'lharWoman', tint: '#fff0e0', speed: 1.15, start: 2, color: '#f0b080', stops: ok([
+      home('oda_home', -65.5, 11, [14, 22]),
+      look('oda_dry', -44.0, -6.0, WELL.x, WELL.z, [6, 9], { stage: 0, gest: ['shrug', 'sigh'] }),
+      look('oda_well', -44.9, -6.4, WELL.x, WELL.z, [5, 8], { stage: 1 }),
+      look('oda_stall', -47.25, -1.61, -47.93, -1.11, [6, 9], { act: 'browse', when: [0, 0.75], carry: 'basket' }),   // (0.6 m before the counter's north half, facing it; 1.2 m from Pippa)
+      bench('oda_bench', -49, -7.4, [18, 28]),
+    ]) },
     { id: 'brix', char: 'desertTrader', tint: '#e8e4f0', speed: 0.8, start: 0, color: '#b8d8a0', stops: ok([
       bench('brix_benchE', -35.8, 2.6, [28, 44]),
       look('brix_warm', -33.25, 1.25, -33.25, 0.35, [10, 16], { stage: 1, act: 'warm', gest: ['sigh'] }),   // (the shop's heat post, once it is lit; POLISH-14 b: by the shop's wall north of the door now, he stands on its far side from the door, town.js)
@@ -183,6 +190,14 @@ export function citadelRoster(game) {
     ]) },
     // the porter: a crate from the quay's pile to the pile at the stall's end, and back empty (TOWN-LIFE-2: the crate he takes
     // comes off the quay's pile and stays on the stall's: townbusy.js; he used to pick it up from the bare harbour path)
+    { id: 'marda', char: 'yorna', tint: '#ffffff', speed: 1.1, start: 1, color: '#e08a8a', stops: ok([
+      look('marda_sign', -52.6, 29.4, -50.5, 30, [4, 6]),
+      bench('marda_b1', -67.9, 28.4, [18, 26]),
+      look('marda_mid', -82.0, 36.0, -90, 33, [5, 8], { act: 'rest' }),
+      look('marda_gate', -95.8, 37.4, -102, 36, [6, 9]),
+      look('marda_warm', -101.42, 31.48, -100.55, 31.25, [8, 12], { stage: 1, act: 'warm', gest: ['sigh'] }),   // (the quay house's heat post; POLISH-14 b: by its front wall now, she stands on its far side from the door, town.js)
+      bench('marda_b2', -94.4, 30.3, [18, 26]),
+    ]) },
     { id: 'tobb', char: 'farmerC', tint: '#ffffff', speed: 1.0, start: 0, color: '#e8a860', stops: ok([
       D('tobb_quay', QUAY_PICK.x, QUAY_PICK.z, { a: QUAY_PICK.a, act: 'put', dur: [4, 6], carry: 'crate' }),
       D('tobb_rest', -83.0, 43.3, { a: 0, act: 'rest', dur: [5, 8] }),   // (WA-15b: a breather at the Esmers' trading house door, facing it: the stall's Zeelich goods come through there)
@@ -234,6 +249,12 @@ export function zeelichRoster(game) {
   const ok = (a) => a.filter(Boolean);
   return [
     // an Esmer woman: from her door to the stall (a basket from there), a dip of the hand in the fountain, a bench
+    { id: 'ume', char: 'lharElder', tint: '#ffffff', speed: 0.75, start: 0, color: '#c8a0f0', stops: ok([
+      bench('ume_b1', -34.6, 43.6, [30, 46]),
+      look('ume_look', -41.0, 38.5, -44, 33, [6, 10]),
+      bench('ume_b2', -43.3, 43.4, [30, 46]),
+      look('ume_pump', -46.6, 56.4, -43, 64, [6, 10]),
+    ]) },
     { id: 'ilo', char: 'keeper', tint: '#ffffff', speed: 1.1, start: 1, color: '#f0b0d0', stops: ok([
       home('ilo_home', -38.5, 7.2, [14, 22]),
       look('ilo_stall', -26.6, 7.2, -26, 9, [7, 10], { act: 'browse', carry: 'basket' }),

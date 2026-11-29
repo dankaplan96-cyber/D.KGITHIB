@@ -23,7 +23,7 @@ import { MAT, rbox, plane, cyl as pcyl, sphere, canvasTex } from './props.js';
 import { friezeTex } from './temple.js';
 import './text/bu70.js';
 
-export const BU70 = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('bu70') === 'new'; } catch { return false; } })();
+export const BU70 = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('bu70') !== 'old'; } catch { return true; } })();   // (approved 29.11: the default; ?bu70=old)
 
 // ------------------------------------------------------------------ the places (desert.js's local frame)
 // The ridge's north face between x 30 and 40 rises from about 3.3 m (z 56) to 9 m (z 58); the original's stone gate

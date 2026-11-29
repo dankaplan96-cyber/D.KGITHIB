@@ -25,7 +25,7 @@ import * as THREE from 'three';
 import { warmMaterial } from './warmup.js';
 
 const Q = typeof location !== 'undefined' ? location.search : '';
-export const LS = { on: /[?&]light=new\b/.test(Q), area: null, stats: { ms: 0 } };
+export const LS = { on: !/[?&]light=old\b/.test(Q),   // (the user approved 29.11: the default; ?light=old for the previous light) area: null, stats: { ms: 0 } };
 if (typeof window !== 'undefined') window.__ls = LS;
 
 // ------------------------------------------------------------------------------------------------ shared uniforms

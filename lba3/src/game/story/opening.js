@@ -49,8 +49,9 @@ export const openingCut = () => {
   try {
     const v = new URLSearchParams(location.search).get('opening') || localStorage.getItem('lba3_opening');
     // (merged 29.11 behind ?opening=new until the user approves it: the notebook cut stays the default)
-    return v === 'classic' ? 'classic' : v === 'new' || v === '188' ? '188' : 'notebook';
-  } catch { return 'notebook'; }
+    // (the user approved the new film 29.11: the default; ?opening=old (or notebook) plays the notebook cut)
+    return v === 'classic' ? 'classic' : v === 'old' || v === 'notebook' ? 'notebook' : '188';
+  } catch { return '188'; }
 };
 // OPENING-188: the rebuilt film's clock. Its new shots (the cold open, the dawn, the ship, the drill and the vein, the rise to the
 // title) are written on the scene's own clock; the beats it keeps from the classic film are written on that film's clock
