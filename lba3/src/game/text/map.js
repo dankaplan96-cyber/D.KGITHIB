@@ -98,6 +98,7 @@ Object.assign(STR.en, {
   room_pharmacy: 'The pharmacy',
   room_nbrhouse: "The neighbours' house",
   room_nellhouse: "Nell's house",
+  room_cschool: 'The school',   // (CITADEL-72)
   room_pumproom: 'Mill Lane pump room',
   room_baggage: 'Baggage claim',
   room_tralucave: "Tralu's cave",

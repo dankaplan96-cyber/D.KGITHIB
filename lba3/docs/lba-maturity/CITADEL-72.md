@@ -5,7 +5,9 @@ hall, Paul's old harbour home (someone else lives there) and Chez Luc closer to 
 the twelve years; the school back on Citadel with a teacher and children.
 
 Branch `citadel72` (from `ccr-c1c2c4b9-dep6ed` f9d42429). **Everything is behind `?citadel72=new`** (src/game/citadel72.js
-`C72`) until the user approves. Without the switch the game is as before: same rooms, same cast, the 'stone' house shut.
+`C72`) until the user approves. Without the switch every room looks and plays as before, same cast, the 'stone' house
+shut. Always on (harmless): the `cschool` room is registered (built only if a save stands in it), its map name, its
+voices' entries.
 
 Evidence label for everything below: **Automated runtime only** (SwiftShader, headless Chromium). Nobody played it.
 No listening test. No real-GPU timings.
@@ -48,7 +50,8 @@ ROOMS-FULL scale, the WAVE7 back store, the cellar door, every prompt and quest.
 ## Doors and shells
 - Each room's door stays where it was: the left wall's front end, matching its house's front door.
 - The arched door (bazoo, ticket, pharmacy, cschool) is the shell's `kind: 'arch'` opening plus `citadel72.js archDoor`.
-  The outside doors of these houses are already arched (town.js default).
+  It rests on the study notes (the ticket office's "arched door") and the curator's R-INT notes (Bazoo's and the pharmacy's
+  arch door missing). Chez Luc, the baggage claim and Nell's keep square doors inside: no note asks for an arch there.
 - The school: the 'stone' house (town.js, unchanged) with LBA2's hip roof. Door → `cschool` (r 0.9), out to 1.2 m
   before the door, facing away (`cschool.js schoolDoors/schoolExit`). The room is registered even without the switch,
   so a save made inside loads and walks out.
@@ -87,11 +90,13 @@ materials and merge into the room's Kit.
     counter's spot; and Gilbert's Water Office round (no stop visited). None of those places, people or stops is touched
     by `C72`. Not re-run on the base (the one-run rule), so "pre-existing" is an inference, not a measurement.
     For the coordinator: update interior-life's spaceport/terminal lists for NPCS-179 and look at `vrell_ask`.
+  - Source check: the 18 spaceport/terminal failures are NPCS-179 ids missing from the suite's hard-coded per-place
+    lists (tests/interior-life.mjs); `git diff f9d42429` touches none of those people. **Gilbert's round** (no stop
+    visited at the Water Office) is **unexplained**: not attributed either way.
 
 ## Pictures
 - `captures/citadel-72/sheet.png`: one row per room, before (switch off) and after (switch on), labelled
   automated runtime only (SwiftShader).
-- `captures/citadel-72/school-outside-after.png`: the school's front with the bell and the slate.
 - Remake: `SERVE=1 node tools/citadel72-shots.mjs <dir>/before before`, the same with `after`, then
   `python3 tools/citadel72-sheet.py <dir> captures/citadel-72/sheet.png`.
 
@@ -102,7 +107,19 @@ materials and merge into the room's Kit.
 `src/game/text/he/cschool.js`, `src/game/he-text.js` (generated), `tests/interior-life.mjs`,
 `docs/lba-maturity/BUILDING_REGISTER.csv` (the 'stone' row), tools `citadel72-{shots,probe}.mjs`, `citadel72-sheet.py`.
 
+## Our inventions (for the user's pick)
+- The school was empty for years after LBA2's class was taken, and the town rebuilt it; the Sunbridge Project paid for
+  the roof (teacher's line 2).
+- Twinsen was a pupil there (teacher's line 3, Pim's line 0).
+- The four pupils, their names and lines; the teacher's lines (from the LBA2-NPCS.md proposal, lightly changed).
+- Pim and Rosa use Tim's and Lulu's kid bodies with other clothes (as the School of Magic's pupils do); Tim and Lulu
+  themselves are the prologue's children. A player may read them as the same two. Not checked in chapters 1-2 in play.
+
 ## Next actions
 1. The user looks at the sheet and picks; on approval, make `C72` the default (one line in citadel72.js) and drop the
    `QUERY` from the interior-life run.
 2. If wanted: the baggage claim's stepped outline once the study render is looked at again.
+3. Suites with explicit room lists do not list `cschool` yet: world-consistency, room-cutaway, overlaps, camera-doors.
+4. The sheet's baggage row does not show the old case (upstairs, out of the door's frame). The school's outside (bell,
+   slate) was not captured: the shot came out as the previous room (a timing bug in the tool); the probe only checks
+   that the pieces were built.

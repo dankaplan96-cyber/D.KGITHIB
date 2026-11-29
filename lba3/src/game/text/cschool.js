@@ -13,7 +13,7 @@ Object.assign(STR.en, {
   rs_cs_teacher_0: 'I lost a whole class once. To a ship. I counted every one of them back. I still count.',
   rs_cs_teacher_1: "Ferdi flies the ships now. He sat in my front row. I'm told that's progress.",
   rs_cs_teacher_2: 'The school stood empty for years. The town rebuilt it, stone by stone. The Sunbridge Project paid for the roof.',
-  rs_cs_teacher_3: "Twinsen was a pupil here too. Always late, always with a good reason. Some things don't change.",
+  rs_cs_teacher_3: "You always sat by the window, Twinsen. Always late, always with a good reason. Some things don't change.",
 
   rs_cs_pim_work: "Shh. I'm on the hard sum.",
   rs_cs_pim_0: "Miss says Twinsen went to this school. He was late too. I'm in good company.",

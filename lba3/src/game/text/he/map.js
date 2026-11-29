@@ -96,6 +96,7 @@ Object.assign(STR.he, {
   room_pharmacy: 'בית המרקחת',
   room_nbrhouse: 'הבית של השכנים',
   room_nellhouse: 'הבית של נל',
+  room_cschool: 'בית הספר',
   room_pumproom: 'חדר המשאבה בסמטת הטחנה',
   room_baggage: 'איסוף המזוודות',
   room_tralucave: 'המערה של טרלו',

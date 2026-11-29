@@ -10,7 +10,7 @@ ROWS = [
     ('bazoo', "Mr Bazoo's shop (s14)", 'pale blocks; the arched door; a Project radiator under the prices'),
     ('ticket', 'Ferry ticket office (s8)', 'pale blocks; the arched door; a stand of forgotten umbrellas'),
     ('pharmacy', 'Pharmacy (s22)', 'pale blocks; the arched door; the second globe lamp, left front'),
-    ('baggage', 'Baggage claim (s5)', 'pale blocks; an old case nobody claimed, on the belt'),
+    ('baggage', 'Baggage claim (s5)', 'pale blocks (the unclaimed old case is on the belt upstairs, out of this frame)'),
     ('nellhouse', "Paul's old home (s7)", "Nell lives there now. Rounded wall ends; her half-built machine off Paul's sitting room"),
     ('cschool', 'The school (s37), back', "before: the shut 'stone' house; after: the rebuilt classroom"),
 ]

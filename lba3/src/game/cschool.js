@@ -68,7 +68,7 @@ export function buildCSchoolRoom(scene, physics) {
   const B = new RoomBuilder(scene, physics, 'cschool', CSCHOOL_AT.x, CSCHOOL_AT.z);
   const R = B.room, k = B.k;
   const P = CSCHOOL_PLAN, { W, D, LX, BZ, DOORZ } = P, H = 3.4, t = 0.45;
-  R.view = 10; R.follow = 0.6; R.music = 'village';   // (the town heard through the windows)
+  R.view = 10; R.follow = 0.6; R.music = 'village'; R.surface = 'wood';   // (the town heard through the windows; steps on the new boards)
   const body = paleStone(), cap = MAT.wood('dark'), teal = MAT.paint('#3f9a94', 0.5), floor = MAT.planks('honey');
   B.shell({ W, D, H, t, floor, slab: MAT.rubble('grey'), rimMat: MAT.stone('sand', 1.4), body, low: MAT.wainscot('honey'), dado: 1.0, rail: cap, cap, beam: cap,
     back: P.windows.map((x) => ({ kind: 'window', at: x, w: 1.1, h: 1.25, y0: 1.25, frame: teal, sill: cap })),
