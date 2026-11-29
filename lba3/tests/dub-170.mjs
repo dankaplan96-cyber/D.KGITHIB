@@ -40,7 +40,9 @@ const C = D.cast(), M = D.readManifest();
 //  chapters' children, Sani (dkid) and Pim, on it the same way. Kell and Irsa are cast now (designed voices))
 // (fifth pass, 29.11 (P206): every child stays on it until a child voice exists: the school's pupils, Safi and Tamu,
 //  Oni and Tobi, Tali, Bibi, the Lhar children)
-const KEEP_EXPR = new Set(['pico', 'dot', 'dkid', 'pim', 'safi', 'tamu', 'sc_pupa', 'sc_pupb', 'sc_pupc', 'sc_in1', 'sc_in2', 'sc_in3', 'oni', 'bibi', 'ow_tali', 'bu_tobi', 'lh_kid1', 'lh_kid2']);
+// (29.11 later: the user chose two shared-library voices for every child, Teddy for the boys and Paula for the girls:
+//  no child stays on the Expressive voice now; the set stays for a child a later pass may add before it is cast)
+const KEEP_EXPR = new Set([]);
 const bad = [], kept = [], caseOnly = [];
 let bytes = 0;
 for (const e of L) {
