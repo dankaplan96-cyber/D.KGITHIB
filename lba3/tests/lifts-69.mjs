@@ -54,9 +54,9 @@ const helpers = () => {
         if (on) F.push([+(h.pos.y - d.pos.y).toFixed(4), h.onGround ? 1 : 0, +step.toFixed(4), +h.pos.y.toFixed(3)]);
         if (rode && !on && G.state === 'play' && !d.moving) break;
       }
-      const off = F.map((f) => Math.abs(f[0])), cst = F.slice(2).map((f) => f[2]);
+      const off = F.map((f) => Math.abs(f[0])), cst = F.slice(15).map((f) => f[2]), cam0 = Math.max(0, ...F.slice(0, 15).map((f) => f[2]));
       const dy = F.slice(1).map((f, i) => Math.abs(f[3] - F[i][3]));
-      const ci = cst.indexOf(Math.max(0, ...cst)); return { before, camAt: [ci, F.length], camTop: [...cst].sort((a, b) => b - a).slice(0, 4), frames: F.length, maxOff: Math.max(0, ...off), air: F.filter((f) => !f[1]).length, camMax: Math.max(0, ...cst), stepMax: Math.max(0, ...dy), heard: [...new Set(heard)], state: G.state, y: +h.pos.y.toFixed(3), x: +h.pos.x.toFixed(2), z: +h.pos.z.toFixed(2), lift: L().debug().find((q) => q.id === id) };
+      const ci = cst.indexOf(Math.max(0, ...cst)); return { before, cam0: +cam0.toFixed(3), camAt: [ci, F.length], camTop: [...cst].sort((a, b) => b - a).slice(0, 4), frames: F.length, maxOff: Math.max(0, ...off), air: F.filter((f) => !f[1]).length, camMax: Math.max(0, ...cst), stepMax: Math.max(0, ...dy), heard: [...new Set(heard)], state: G.state, y: +h.pos.y.toFixed(3), x: +h.pos.x.toFixed(2), z: +h.pos.z.toFixed(2), lift: L().debug().find((q) => q.id === id) };
     },
     tapE: (s = 0.8) => { I.taps.add('KeyE'); G.step(1 / 60); G.step(s); },
     wait: (s) => G.step(s),
@@ -105,10 +105,35 @@ if (ONLY.includes('B') || ONLY.includes('C')) {
     r = await ev(page, () => { const w = LT.go(-73.6, 21.7); const p = LT.pick(); return { w, p, ride: LT.ride('harbour') }; });
     check('B7 back on and down: "Go Down", feet on the deck, at the yard', r.w.ok && r.p?.label === 'p_l69_down' && r.ride.maxOff <= 0.02 && r.ride.air === 0 && Math.abs(r.ride.y - r.ride.lift.stops[0].y) < 0.05, { ...r, ride: { ...r.ride, lift: undefined } });
     // the call from the promenade's lever: the deck comes up empty and he walks on
-    r = await ev(page, () => { LT.go(-73.6, 24.0); LT.at(-73.0, 18.0, Math.PI); const w = LT.go(-72.85, 18.75, 0.3); const p = LT.pick(); LT.tapE(0.6); LT.wait(6); return { w, p, lift: LT.lift('harbour'), gates: LT.gates('harbour'), walk: LT.go(-73.6, 21.6) }; });
+    r = await ev(page, () => { LT.go(-73.6, 24.0); LT.at(-73.0, 18.0, Math.PI); const w = LT.go(-73.1, 18.3, 0.3); const p = LT.pick(); LT.tapE(0.6); LT.wait(6); return { w, p, lift: LT.lift('harbour'), gates: LT.gates('harbour'), walk: LT.go(-73.6, 21.6) }; });
     check('B8 from the promenade: "Call" at the lever brings the deck up, the gate opens, he walks onto it', r.p?.label === 'p_l69_call' && r.lift.at === 1 && !r.gates.gates[1] && r.walk.ok && Math.abs(r.walk.y - r.lift.stops[1].y) < 0.08, r);
   }
+  if (ONLY.includes('B')) {
+    // the edges by keys: off the promenade's end beside the apron (east and west), into the shaft under the raised deck
+    // from its north strip, a jump at the top landing's gate with the deck below
+    const r = await ev(page, () => {
+      const out = {}, h = game.hero, I = game.input;
+      out.zones = game.world.zones.zones.filter((z) => [[-73.6, 21.8], [-99.6, 85.0]].some(([x, zz]) => Math.hypot(z.x - x, z.z - zz) < 12 + (z.r || Math.hypot(z.hw || 0, z.hd || 0)))).map((z) => [z.type, +z.x.toFixed(1), +z.z.toFixed(1), z.r || [z.hw, z.hd]]);
+      const hold = (codes, s) => { for (const c of codes) I.keys.add(c); game.step(s); for (const c of codes) I.keys.delete(c); game.step(0.4); };
+      const L = game.story.l69.lift('harbour'); if (L.at !== 1) { L.go(1); game.step(6); }
+      LT.at(-71.6, 18.0, 0); hold(['ArrowUp'], 3); out.east = LT.state();
+      LT.at(-74.9, 18.0, 0); hold(['ArrowUp'], 3); out.west = LT.state();
+      LT.at(-75.6, 20.3, Math.PI / 2); hold(['ArrowUp'], 3); out.under = LT.state();
+      L.go(0); game.step(6);
+      LT.at(-73.6, 18.2, 0); hold(['ArrowUp'], 0.5); hold(['ArrowUp', 'Space'], 1.5); hold(['ArrowUp'], 1.5); out.jump = LT.state();
+      return out;
+    });
+    check('B9 no way past the lift: not off the promenade beside it (east, west), not under the raised deck, not over the gate by a jump', r.east.y > 5.5 && r.west.y > 5.5 && !(r.under.x > -74.8 && r.under.z > 20.6 && r.under.z < 23.0) && r.jump.y > 5.5, r);
+  }
   if (ONLY.includes('C')) {
+    const r0 = await ev(page, () => {
+      const I = game.input, L = game.story.l69.lift('headland');
+      if (L.at !== 1) { L.go(1); game.step(6); }
+      LT.at(-102.5, 83.6, Math.PI / 2); I.keys.add('ArrowUp'); game.step(3); I.keys.delete('ArrowUp'); game.step(0.4);
+      const s = LT.state(); L.go(0); game.step(6); return s;
+    });
+    check('C0 not under the headland hoist\'s raised deck from the beach to its west', !(r0.x > -100.8 && r0.x < -98.4 && r0.z > 83.8 && r0.z < 86.2 && r0.y < 3), r0);
+
     let r = await ev(page, () => { LT.at(-96.6, 85.0, -Math.PI / 2); return { lift: LT.lift('headland'), s: LT.state() }; });
     log('headland', r.lift);
     await shot(page, 'headland-beach', { pos: [-91.0, 7.4, 76.5], look: [-100.0, 4.2, 85.5] });
@@ -171,7 +196,7 @@ if (ONLY.includes('E')) {
   const { browser, page } = await launch({ width: 960, height: 540, storageState: F });
   await open(page, '?nocine&lifts69=new'); await menu(page, 'continue');
   const r = await ev(page, () => { for (let i = 0; i < 80 && (game.state !== 'play' || game.trans); i++) game.step(0.1); return { state: game.state, room: game.room?.id ?? null, ch: game.flags.chapterKey, onGround: game.hero.onGround }; });
-  check('E1 an old save (base-05, Zeelich's arrival) loads with the switch: in play, standing', r.state === 'play' && r.onGround, r);
+  check('E1 an old save (base-05, the Zeelich arrival) loads with the switch: in play, standing', r.state === 'play' && r.onGround, r);
   await browser.close();
 }
 

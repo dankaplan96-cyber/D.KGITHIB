@@ -35,14 +35,16 @@ if (LIFTS69) {
 }
 
 const SIDE = { n: [0, -1], s: [0, 1], e: [1, 0], w: [-1, 0] };
+// (every guard's collider stands this far over its floor though drawn at 1 m: a jump, 1.19 m, cleared 1 m rails — island.js C66)
+const JUMP = 1.9;
 const smooth = (k) => k * k * (3 - 2 * k);
 // the sites (world metres). deck: its centre in plan and half sizes; stops: the deck's top at each stop ({x, y, z};
 // x/z default to the deck's); open: the deck's side that opens at each stop; rails: the deck's sides that never open
 const SITES = [
   { id: 'harbour', area: null, kind: 'lift', deck: { x: -73.6, z: 21.8, hw: 1.15, hd: 1.05 }, stops: [{ y: 2.4 }, { y: PROM_H + 0.02 }], open: ['s', 'n'], rails: ['e', 'w'],
-    apron: { z0: 19.76, z1: 20.75 }, base: ['e', 'w'], speed: 1.1, sign: ['CARGO LIFT', 'HARBOUR · PROMENADE'], paint: '#2a7a72', levers: [null, [-72.36, 19.3]] },
+    apron: { z0: 19.76, z1: 20.75 }, speed: 1.1, sign: ['CARGO LIFT', 'HARBOUR · PROMENADE'], paint: '#2a7a72', levers: [null, [-72.55, 18.3]], fence: [[-75.2, -74.75, 18.7], [-72.45, -70.4, 18.7]] },
   { id: 'headland', area: null, kind: 'lift', deck: { x: -99.6, z: 85.0, hw: 1.1, hd: 1.1 }, stops: [{ y: 2.42 }, { y: 6.05 }], open: ['e', 'w'], rails: ['n', 's'],
-    apron: { x0: -104.0, x1: -100.7 }, base: ['n', 's'], speed: 1.1, sign: ['HEADLAND HOIST', 'BEACH · LIGHTHOUSE'], paint: '#7a3a2a', levers: [null, [-103.6, 86.4]] },
+    apron: { x0: -104.0, x1: -100.7 }, speed: 1.1, sign: ['HEADLAND HOIST', 'BEACH · LIGHTHOUSE'], paint: '#7a3a2a', levers: [null, [-103.6, 86.4]] },
 ];
 
 // a sign board's texture (Zeelich's and the Project's boards are English canvas text, as every sign in the game)
@@ -103,14 +105,20 @@ class Lift {
         const v = alongX ? D.z + s * (D.hd - 0.04) : D.x + s * (D.hw - 0.04), [p0x, p0z] = AP(a0, v), [p1x, p1z] = AP(a1, v), [mx, mz] = AP(am, v);
         member(FB, [p0x, B.y + 1.0, p0z], [p1x, B.y + 1.0, p1z], 0.06, paint);
         for (const u of [a0 + 0.06, a1 - 0.06]) { const [qx, qz] = AP(u, v); member(FB, [qx, B.y, qz], [qx, B.y + 1.0, qz], 0.06, paint); }
-        col({ type: 'box', x: mx, z: mz, hw: alongX ? ah : 0.08, hd: alongX ? 0.08 : ah, top: B.y + 1.0, bottom: B.y - 0.3, noStand: true, seeThrough: true, noBall: true });
+        col({ type: 'box', x: mx, z: mz, hw: alongX ? ah : 0.08, hd: alongX ? 0.08 : ah, top: B.y + JUMP, bottom: B.y - 0.3, noStand: true, seeThrough: true, noBall: true });
+      }
+      // (the harbour: the rest of the bollard run's line, either side of the apron, as a rail of the lift's own)
+      for (const [x0, x1, z] of S.fence || []) {
+        member(FB, [x0, B.y + 1.0, z], [x1, B.y + 1.0, z], 0.06, paint); member(FB, [x0, B.y + 0.5, z], [x1, B.y + 0.5, z], 0.04, paint);
+        for (let x = x0 + 0.03; x <= x1 + 1e-6; x += Math.max(0.4, (x1 - x0) / Math.ceil((x1 - x0) / 1.2))) member(FB, [x, gy(x, z, B.y + 0.5) - 0.05, z], [x, B.y + 1.0, z], 0.06, paint);
+        col({ type: 'box', x: (x0 + x1) / 2, z, hw: (x1 - x0) / 2 + 0.05, hd: 0.1, top: B.y + JUMP, bottom: B.y - 2, noStand: true, seeThrough: true, noBall: true });
       }
       // the bottom landing's guard rails round the shaft on the sides he cannot walk in from
-      for (const sd of S.base) {
+      for (const sd of ['n', 's', 'e', 'w'].filter((q) => q !== S.open[0])) {
         const [ux, uz] = SIDE[sd], x = D.x + ux * (D.hw + 0.14), z = D.z + uz * (D.hd + 0.14);
         const hw = ux ? 0.06 : D.hw + 0.14, hd = ux ? D.hd + 0.14 : 0.06;
         if (ux) member(FB, [x, A.y + 0.95, z - hd], [x, A.y + 0.95, z + hd], 0.07, paint); else member(FB, [x - hw, A.y + 0.95, z], [x + hw, A.y + 0.95, z], 0.07, paint);
-        col({ type: 'box', x, z, hw: hw + 0.04, hd: hd + 0.04, top: A.y + 1.0, bottom: A.y - 1, noStand: true, seeThrough: true, noBall: true });
+        col({ type: 'box', x, z, hw: hw + 0.04, hd: hd + 0.04, top: A.y + JUMP, bottom: A.y - 1, noStand: true, seeThrough: true, noBall: true });
       }
       { const sd = S.open[0], [ux, uz] = SIDE[sd]; this.sign(parent, ux ? (ux < 0 ? cx[0] - 0.03 : cx[1] + 0.03) : D.x, A.y + 2.3, uz ? (uz < 0 ? cz[0] - 0.03 : cz[1] + 0.03) : D.z, S, sd); }
     }
@@ -122,7 +130,7 @@ class Lift {
       GB.add(bbox(along === 'x' ? len : 0.08, 0.08, along === 'z' ? len : 0.08, 0.01, 0.5), hazard, 0, 0.9, 0);
       GB.add(bbox(along === 'x' ? len : 0.05, 0.05, along === 'z' ? len : 0.05, 0.01, 0.5), hazard, 0, 0.45, 0);
       GB.build(); g.position.set(x, st.y, z); parent.add(g);
-      const c = col({ type: 'box', x, z, hw: along === 'x' ? len / 2 : 0.06, hd: along === 'z' ? len / 2 : 0.06, top: st.y + 1.0, bottom: st.y - 1.2, noStand: true, seeThrough: true, noBall: true });
+      const c = col({ type: 'box', x, z, hw: along === 'x' ? len / 2 : 0.06, hd: along === 'z' ? len / 2 : 0.06, top: st.y + JUMP, bottom: st.y - 1.2, noStand: true, seeThrough: true, noBall: true });
       this.gates.push({ g, c, stop: i });
     });
     // ---- the call levers: a post beside each landing's opening
@@ -149,14 +157,14 @@ class Lift {
       const [ux, uz] = SIDE[sd], x = ux * (D.hw - 0.04), z = uz * (D.hd - 0.04);
       if (ux) { member(DB, [x, 1.0, -D.hd], [x, 1.0, D.hd], 0.06, paint); for (const zz of [-D.hd + 0.05, 0, D.hd - 0.05]) member(DB, [x, 0, zz], [x, 1.0, zz], 0.05, paint); }
       else { member(DB, [-D.hw, 1.0, z], [D.hw, 1.0, z], 0.06, paint); for (const xx of [-D.hw + 0.05, 0, D.hw - 0.05]) member(DB, [xx, 0, z], [xx, 1.0, z], 0.05, paint); }
-      this.deckCols.push({ dx: x, dz: z, c: col({ type: 'box', x: this.pos.x + x, z: this.pos.z + z, hw: ux ? 0.07 : D.hw, hd: ux ? D.hd : 0.07, top: this.pos.y + 1.0, bottom: this.pos.y - 0.2, noStand: true, seeThrough: true, noBall: true }) });
+      this.deckCols.push({ dx: x, dz: z, c: col({ type: 'box', x: this.pos.x + x, z: this.pos.z + z, hw: ux ? 0.07 : D.hw, hd: ux ? D.hd : 0.07, top: this.pos.y + JUMP, bottom: this.pos.y - 0.2, noStand: true, seeThrough: true, noBall: true }) });
     }
     // (the bars on the deck's open sides: closed while it is away from the stop that side opens to)
     this.bars = S.open.map((sd, i) => {
       const [ux, uz] = SIDE[sd], x = ux * (D.hw - 0.03), z = uz * (D.hd - 0.03), m = new THREE.Group(), BB = new Batch(m);
       BB.add(bbox(ux ? 0.06 : D.hw * 2, 0.06, ux ? D.hd * 2 : 0.06, 0.01, 0.5), hazard, 0, 0.95, 0); BB.build();
       m.position.set(x, 0, z); deck.add(m);
-      const c = col({ type: 'box', x: this.pos.x + x, z: this.pos.z + z, hw: ux ? 0.06 : D.hw, hd: ux ? D.hd : 0.06, top: this.pos.y + 1.0, bottom: this.pos.y - 0.2, noStand: true, seeThrough: true, noBall: true });
+      const c = col({ type: 'box', x: this.pos.x + x, z: this.pos.z + z, hw: ux ? 0.06 : D.hw, hd: ux ? D.hd : 0.06, top: this.pos.y + JUMP, bottom: this.pos.y - 0.2, noStand: true, seeThrough: true, noBall: true });
       this.deckCols.push({ dx: x, dz: z, c });
       return { m, c, stop: i };
     });
@@ -182,7 +190,7 @@ class Lift {
     const c = this.deckCol;
     c.top = p.y; c.bottom = p.y - 0.3;
     for (const k of this.deckCols) {
-      k.c.top = p.y + 1.0; k.c.bottom = p.y - 0.2;
+      k.c.top = p.y + JUMP; k.c.bottom = p.y - 0.2;
     }
     const rest = this.move ? -1 : this.at;
     for (const b of this.bars) { const shut = b.stop !== rest; b.c.enabled = shut; b.m.visible = shut; }

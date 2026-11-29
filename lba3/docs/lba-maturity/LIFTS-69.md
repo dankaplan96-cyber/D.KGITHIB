@@ -9,9 +9,9 @@ Evidence labels: **Automated** means automated runtime (SwiftShader, `tests/lift
 
 | Lift | Carry | Prompt, sound | Camera | Pause / save mid-ride | Fix |
 |---|---|---|---|---|---|
-| Hamalayi rope lift (`hamalayi.js` R.lift; `pass.js`, `passline.js`) | Riders are set to the platform's top, `platY + 0.08`, the same as its collider (Source) | Crank, bell post, `liftWinch`, `clunk`, `rattle` (Source) | Follows him (Source) | **Defect.** The platform and its rider kept moving under the pause menu, so the ride finished behind the menu. A Save & quit mid-ride loads him standing and free to walk (Automated F1, F2) | The updater waits while the game is paused |
-| Cistern Rise freight deck (`zlift.js`, `story/zeelift.js`; scripted ride and Kell's hand-run handle) | `moveDeck` riders sit at the deck's height (Source) | Lever, motor, `liftWinch`, rattle, clunk, landing bell (Source) | Follows him (Source) | **The same defect:** `moveDeck` ran in a world updater, which runs under the pause menu (Source) | The same guard. The hand-run deck (heroHold) already stopped |
-| Zeelich drill platform pad (`zeelich.js` platform.lift.lower) | Riders are set to the pad (Source) | Story-side (Source) | Follows him | **The same defect** in its updater (Source) | The same guard |
+| Hamalayi rope lift (`hamalayi.js` R.lift; `pass.js`, `passline.js`) | Riders are set to the platform's top, `platY + 0.08`, the same as its collider (Source) | Crank, bell post, `liftWinch`, `clunk`, `rattle` (Source) | Not measured | **Defect.** The platform and its rider kept moving under the pause menu, so the ride finished behind the menu. A Save & quit mid-ride loads him standing and free to walk (Automated F1, F2) | The updater waits while the game is paused |
+| Cistern Rise freight deck (`zlift.js`, `story/zeelift.js`; scripted ride and Kell's hand-run handle) | `moveDeck` riders sit at the deck's height (Source) | Lever, motor, `liftWinch`, rattle, clunk, landing bell (Source) | Not measured | **The same defect:** `moveDeck` ran in a world updater, which runs under the pause menu (Source) | The same guard. The hand-run deck (heroHold) already stopped |
+| Zeelich drill platform pad (`zeelich.js` platform.lift.lower) | Riders are set to the pad (Source) | Story-side (Source) | Not measured | **The same defect** in its updater (Source) | The same guard |
 | Citadel sewer hatches ×2 (`story/sewers.js`) | Scripted deck, carried in the scene (Source) | Lever, `liftWinch`, `p_sw_down` / `p_sw_up` (Source) | Its own eased override (Source) | The scene runs as `g.cutscene`, so it stops under pause. Citadel saves keep `lastSafe` (Source) | — |
 | Honey hoist, Mosquibee (`story/isleslife.js`) | A ride behind the black, nothing carried (Source) | `p_ride`, `liftWinch` (Source) | Cut | There is no mid-ride state (Source) | — (a visible ride is a look change: not made) |
 | The Lift Dock cage (`story/liftbelow.js`) | Hero-hold ride, the brake on E (Source) | Lever, `liftWinch`, toast (Source) | Own override | heroHold stops under pause (Source) | — |
@@ -34,7 +34,12 @@ While the deck carries him, the game runs a scene of its own (`g.cutscene`), so 
 | Harbour cargo lift | Citadel, the promenade's south end (−73.6, 21.8) | Harbour yard 2.4 m ↔ promenade 6.08 m. LBA2's bollard run `PROPS.bollards [-72.8, 18.7]` gives way to its gate (switch on only) | ~58 m (east into the street, up the promenade's flight) | `captures/lifts-69/` |
 | Headland hoist | Citadel, under the lighthouse's headland (−99.6, 85.0) | Beach 2.4 m ↔ headland 6.05 m, by a 3.3 m gangway | ~35 m (round by the path) | `captures/lifts-69/` |
 
-Both stops of each lift are open ground on Citadel in every chapter. Neither lift opens anything, and neither passes a talk zone, a guard or a checkpoint (Source).
+Both stops of each lift are open ground on Citadel in every chapter, and neither lift opens anything. Zones within 12 m of either lift, measured: one checkpoint, at (−105.5, 100.5) r 6. It is 16 m from the headland deck, on the lighthouse's door side; it is an autosave point, not a gate. No talk zone and no guard were found near either lift.
+
+Edges (B9, C0, by keys):
+- The rest of the removed bollard run's line, on either side of the apron, is a rail of the lift's own: drawn at 1 m, its collider 1.9 m.
+- Every bottom side but the open one is railed.
+- Every guard's collider stands 1.9 m above its floor, because a 1.19 m jump clears 1 m (island.js C66).
 
 ### Sites tried and dropped
 The sites were picked by walking a height map of each area as a graph, looking for points close in plan but far apart on foot. The scripts are in the session's scratchpad.
@@ -59,15 +64,26 @@ So the task's "moving platform over a gap on the isles", "Project hoist" and "li
 ## 4. Next actions
 - The user approves or rejects the two new lifts; then the switch goes on by default.
 - A moving platform on the isles needs a site with an open edge on both sides, or a rail gap drawn on purpose in `zislands.js`. The cable code was removed with the Knartas site; the lift class carries riders in x and z as well.
+- Existing lifts' cameras during rides were not measured (the Cistern ride also turns him at its start).
+- If a story scene took over mid-ride, the ride's scene would not step the deck again (Source); not seen in play.
 - A lift in a tall building: Zeelich terminal's glass lifts as a way to the bridge (LBA2's astroport lifts), or Otringal's hotel.
 - A visible ride for the honey hoist, behind a switch.
 - The Lift Dock: a manual save during its hero-hold ride is allowed (not a cutscene). Check the load (Source only so far).
 
 ## 5. Results (automated runtime only, SwiftShader, branch lifts69)
 
-**One full run** of `SERVE=1 node tests/lifts-69.mjs`: **20 passed, 0 failed, VERDICT: PASS**. Narrow probes came before it.
+**One full run** of `SERVE=1 node tests/lifts-69.mjs`: 20 passed, 0 failed (ABCDEF).
+
+The advisor's review then found three open edges:
+- off the promenade beside the apron;
+- under a raised deck from its unrailed side;
+- over a 1 m gate by a jump.
+
+They were fixed. The added edge checks (B9, C0) and the B/C sections were re-run as **one narrow run, `ONLY=BC`: 14 passed, 0 failed**. D, E and F were not re-run after those changes: the guard fixes do not touch their paths, but the harbour's upper lever moved.
+
+Other numbers:
 - **Feet on the deck.** On every ridden frame: offset 0.000 m, 0 frames in the air, the hero's per-frame step ≤ 0.024 m.
-- **Camera.** The per-frame step is ≤ 0.023 m during a ride. The one exception is the frame the ride begins, where the play camera finishes its turn to the lever: up to 0.11 m. That limit is 0.12 m; before the camera was held during rides it moved 0.36–0.99 m.
+- **Camera.** After the ride's first 0.25 s the step is ≤ 0.023 m a frame. In the first 0.25 s, when he has turned to the lever, the play camera finishes its swing: up to 0.36 m a frame. The camera is then held and carried with the deck; before that hold it swung 0.36–0.99 m a frame through the ride.
 - **Sounds.** All five events were heard on every ride.
 - **Save & quit mid-ride.** Continue finds him on the yard's landing (−73.6, 23.95), in play and walking, both with and without the switch.
 - **Under the pause menu.** The deck and the rider wait.
