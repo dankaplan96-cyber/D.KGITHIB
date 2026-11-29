@@ -107,6 +107,10 @@ export function esmerGround(x, z, h) {
     if (n.y == null) { if (n.d < w + 0.6) h = Math.max(h, 0.6); }
     else h += (n.y - h) * smoothstep(w + EB.blend, w, n.d);
   }
+  // the landing widened before the round door: level round the spot its way out puts him (the probe's first run found
+  // him on the path's sloping outer edge there, 0.6 m low)
+  const od = Math.hypot(x - DOOR.out.x, z - DOOR.out.z);
+  if (od < 3.1) h += (DOOR.y - h) * smoothstep(3.1, 1.6, od);
   return h;
 }
 // no stone, shrub or cactus of the island's scatter on the path, the top or before the door (filtered after the draws)

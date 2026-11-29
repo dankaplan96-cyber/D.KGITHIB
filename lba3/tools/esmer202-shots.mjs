@@ -43,33 +43,40 @@ const shots = await page.evaluate(async () => {
     cam.position.set(o.x + at[0], at[1], o.z + at[2]); cam.lookAt(o.x + look[0], look[1], o.z + look[2]); cam.updateMatrixWorld();
     const V = new cam.position.constructor();
     const proj = (x, y, z) => { V.set(o.x + x, y, o.z + z).project(cam); return [+((V.x + 1) / 2).toFixed(4), +((1 - V.y) / 2).toFixed(4)]; };
-    out.labels = { 'Volcano mound (the pad, the base)': proj(-11.5, 10.5, -80), Hacienda: proj(53, 3, -119), 'Port Ludo / Kesh': proj(-52, 5, -6), 'Old harbour basin': proj(-62, 0, -55),
+    out.labels = { 'Bald Mountain: the mesa over the base': proj(-12.6, 10.5, -79.9), Hacienda: proj(53, 3, -119), 'Port Ludo / Kesh': proj(-52, 5, -6), 'Old harbour basin': proj(-62, 0, -55),
       'Rocky hill': proj(37, 8, -98), "Ilka's camp": proj(-10, 3, -46), 'Research post': proj(42, 2, -21), 'Temple of Bù (dig)': proj(64, 5, 28), 'Ferry pier': proj(-106, 2, 4) };
     cam.far = f0; cam.updateProjectionMatrix();
     free('overview', at, look, { far: 3000, hideHero: true });
   }
-  // 2. the mound from Ilka's camp: the sand path north, the climb round the flank
+  // 2. the mesa from Ilka's camp: the sand path north, the climb round the flank
   stand(-9.5, -54, Math.PI);
-  out.draws.push({ spot: 'camp, looking at the mound', ...count(() => G.frame(1 / 30, true)) });
-  free('approach', [2, 14, -38], [-13, 5, -76]);
-  // 3. the whole mound from the School's side: the climb, the landing, the pad's edge
-  free('climb', [-44, 22, -62], [-12, 6, -79], { hideHero: true });
+  out.draws.push({ spot: 'camp, looking at the mesa', ...count(() => G.frame(1 / 30, true)) });
+  free('approach', [2, 14, -38], [-14, 5, -76]);
+  // 3. the whole mesa from the School's side: the climb, the landing, the top's edge
+  free('climb', [-46, 22, -62], [-13, 6, -79], { hideHero: true });
   // 4. the landing and the base's round door (Twinsen on the landing)
-  stand(-21.2, -77.5, -1.343 + Math.PI);
+  stand(-22.3, -77.4, -1.343 + Math.PI);
   out.draws.push({ spot: 'the landing, at the door', ...count(() => G.frame(1 / 30, true)) });
-  free('door', [-30, 11.5, -74], [-19.6, 8.2, -78.2]);
-  // 5. the pad: the cross, the family, the beacon, the lean-to (Twinsen on it)
-  stand(-13.0, -79.0, 0.6);
-  out.draws.push({ spot: 'on the pad', ...count(() => G.frame(1 / 30, true)) });
-  free('pad', [2, 19, -68], [-11.5, 10.5, -80.5]);
-  // 6. the base inside, its room camera pulled back to show the four chambers
-  P.enter('esmerbase'); G.step(1); P.settle();
-  if (G.room?.id === 'esmerbase') {
-    const c = G.room.center; h.pos.set(c.x + 1.0, 0, c.z - 1.0); G.camRig.lba.init = false; G.step(1.2); G.hud.show(false); for (let i = 0; i < 6; i++) G.frame(1 / 30, false);
-    out.draws.push({ spot: 'inside the base', ...count(() => G.frame(1 / 30, true)) });
+  free('door', [-31, 11.5, -74], [-20.7, 8.2, -78.1]);
+  // 5. the top: the X lid sunk in the middle (its broken quarter over the shaft), the family, the beacon, the lean-to
+  stand(-9.0, -77.5, 0.6);
+  out.draws.push({ spot: 'on the top', ...count(() => G.frame(1 / 30, true)) });
+  free('top', [4, 21, -66], [-12.6, 9.8, -80.2]);
+  // the rooms: the room camera's own angle, pulled back (k) and centred on a spot
+  const roomShot = (name, room, sx, sz, k, look) => {
+    const c = G.rooms[room].center; if (G.room?.id !== room) G.enterRoom(room, { x: c.x + sx, z: c.z + sz, a: 0 }, true, true);
+    G.step(1.0); h.pos.set(c.x + sx, 0, c.z + sz); G.camRig.lba.init = false; G.step(1.2); G.hud.show(false); for (let i = 0; i < 6; i++) G.frame(1 / 30, false);
+    out.draws.push({ spot: name, ...count(() => G.frame(1 / 30, true)) });
     const ox = cam.position.x - h.pos.x, oy = cam.position.y - h.pos.y, oz = cam.position.z - h.pos.z;
-    cam.position.set(c.x + ox * 1.25, oy * 1.25, c.z + oz * 1.25); cam.lookAt(c.x, 0.5, c.z); cam.updateMatrixWorld(); RD.render(); RD.render(); grab('inside');
-  }
+    cam.position.set(c.x + look[0] + ox * k, oy * k, c.z + look[1] + oz * k); cam.lookAt(c.x + look[0], 0.8, c.z + look[1]); cam.updateMatrixWorld(); RD.render(); RD.render(); grab(name);
+  };
+  // 6. the upper floor: the guard room, the dormitory, the lobby with the lift and the stair
+  P.enter('esmerbase'); G.step(1); P.settle();
+  if (G.room?.id === 'esmerbase') roomShot('upper', 'esmerbase', 1.0, -1.0, 1.3, [0, 0]);
+  // 7. the lift on the upper floor, close: Twinsen in its car, the gate open, the call button
+  if (G.room?.id === 'esmerbase') roomShot('lift', 'esmerbase', 6.8, -4.4, 0.55, [6.0, -3.6]);
+  // 8. the hangar: the grounded shuttle under the launch shaft, the crates, the lift's car up its shaft, the stair
+  roomShot('hangar', 'esmerhangar', 2.0, 5.0, 1.15, [0.5, -0.5]);
   return out;
 });
 let i = 1;

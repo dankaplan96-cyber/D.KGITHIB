@@ -1,135 +1,152 @@
-# ESMERBASE-202 (P202): the Esmers' old landing pad and the volcano's abandoned base, Desert Island
+# ESMERBASE-202 (P202): Bald Mountain, the Esmers' old base under the mesa, Desert Island
 
 The user's correction (29.11, status.md P202): BU-70's "singer's landing pad" was a typo. He meant **the Esmers' landing
-pad in the desert**: in LBA2, Desert Island had a volcano mound with the Esmers' secret base. This is a **blockout for the
-user's approval**, not the finished place. Our own design, twelve years after LBA2.
+pad and their base in the desert**. This is a **blockout for the user's approval**, not the finished place. Our own
+design, twelve years after LBA2.
 
 **Switch:** `?esmer202=1` (src/game/esmer202.js `E202`), **off by default**. With the switch off the island, BU-70's
 pad on the east shore, chapter 4 and every save play exactly as before. Always on (harmless, as BU-70's `buhall`): the
-base's room is registered (`esmerbase`, built only if its door is used or a save stands in it), its way out answers,
-and its one name string.
+base's two rooms are registered (one lazy group, built only if a way in is used or a save stands in them), their ways
+out answer, and the new text keys.
 
-Evidence label for everything here: **Automated runtime only (SwiftShader, headless Chromium)** where a run is named;
-**Source only** otherwise. Nobody played it. No real-GPU timings.
+Evidence label: **Automated runtime only (SwiftShader, headless Chromium)** where a run is named; **Source only**
+otherwise. Nobody played it. No real-GPU timings.
 
-## Evidence used, and its limits
-- **The user's map of LBA2's Desert Island** (a reference outside the repository; never committed). It shows the pad, a
-  crossed square, on top of a rocky round mound in the island's middle, between the Hacienda's walled compound, a rocky
-  hill with a building beside the Hacienda, and Port Ludo's quay with its harbour basin.
-- **The original's height numbers** (`tools/worldscore/ref/desert.json`, `src/game/desert-layout.js`), already our
-  island's ground through `desert.js DESERT_FIT` (the original turned 275°, shifted (−4, −40)). In them there is **one**
-  round, flat-topped hill between the harbour basin and the Hacienda: the original's (39, −13), up to 10.8 m. In our frame
-  it stands at **(−11.5, −80)**: a top about 15 × 14 m at 9.5–10.8 m, its foot about 27 × 24 m. The rocky hill beside the
-  Hacienda is the original's (61, 36), ours (37, −98); the harbour basin is the original's (14, −60), ours (−62, −59);
-  the Hacienda is ours (53, −119). Mound → Hacienda and mound → harbour point in opposite directions, as on the map.
-  **This is our reading of the numbers plus the map; ORDER-88 (the local agent's measurements) is to confirm it.**
-  `tools/testlab/ref-esmerbase.json` had not arrived when this was written (29.11).
-- Compass words differ between the map and our frame (ours is the original turned 275°), so places are named here by
-  their neighbours, not by north and south. In our frame (x east, z south): the Hacienda is north-east of the mound,
-  the harbour basin and the School of Magic west-south-west, Ilka's survey camp (−10, −46) south, the research post
-  south-east.
-- The mound was already in our island, unused: nobody walks there and no story goes there. Its flanks are 1.1–1.3 rise
-  per run: partly walkable, nowhere a path.
-- **Source only (to confirm in the overview):** the original's level-0 ground round the mound (the sand paths on the
-  user's map) is read as sea by `desert-layout.js` (0 is the sea there; the original has −6 m for its sea and 0 for low
-  ground). So narrow water channels ring the mound on our island, open only toward the north and where Ilka's camp's
-  keep holds the ground (its south side). Fixing that island-wide is a separate task (a question below).
-- STORY_BIBLE.md: the Esmers' shuttles cross Desert Island's sky "through Bald Mountain as they always did"; twelve
-  years on Esmers are trade partners. Nothing in the repository says what the Esmers did on Desert Island in LBA2 beyond
-  the user's words; we invent nothing about it.
+## Stage 2 (the user's decisions, 29.11, and ORDER-88)
+The user decided after the first blockout's pictures:
+1. The base sits by the Hacienda, under "Bald Mountain".
+2. Two ways in: the round door on the climb stays, and a hatch on the top with a ladder down.
+3. Dunya's and Tobi's family lives on the top only. BU-70's east-shore pad goes.
+4. The water channels stay. There is no island-wide change.
+5. Inside are two floors and a lift. The upper floor has a guards' dormitory (one bunk still made) and a guard room. The
+   lower floor is a hangar with an old shuttle that has not flown in years, crates, and a broken launch shaft up to the
+   top. The lift has a call button at both ends, plus a stair. The console's last entry and the child's chalk drawing
+   are the two small discoveries. No LBA2 specifics are used (no rollercoaster, statues, bridge trap, token or skating
+   guards).
+
+**What ORDER-88 gave** (`tools/testlab/ref-esmerbase.json`, the ORDER-88 section of `tools/testlab/WORLD_ART_REQUESTS.md`;
+numbers only from the user's copy):
+- **Bald Mountain** is the original's flat-topped mesa, about 70 m south-west of the Hacienda:
+  - its top is about 18 × 18 m at (39, −12) in the original's frame, with the rim at 10.5–10.8 m;
+  - a 6 × 6 m X-marked lid sits in the middle, about 1 m lower (9.5 m): the base's roof, where the shuttles came out;
+  - its foot is about 24 m across.
+- Turned into our frame the way `EB` maps everything (`desert.js DESERT_FIT`: 275°, (−4, −40)), the top centre is
+  **(−12.6, −79.9)**. That is the round hill the first blockout already used, 75 m south-west of our Hacienda (53, −119).
+  The "rocky hill" beside the Hacienda in the first pictures is a different hill (the original's (61, 36)). The mesa is
+  therefore where the base belongs, and stage 2 keeps the climb on it.
+- **The original's ways in** were from inside the Hacienda's walls (a zone between its two houses) and from the Temple
+  of Bù's lowest basement. We took the first as **a sealed iron door in the Hacienda's walled yard**: drawn only, shut,
+  unexplained (an open question). The temple's way is not built; its lower levels are BU-70's and LBA1's.
+- **The original's rooms** were an entrance hall, two small rooms, a tall hall and a shuttle room off the temple
+  basement. We took only the idea of a tall room for the craft. Sizes and layout are ours.
+- **Not taken:** the separate stone landing platform by the water 60 m further south. It stays as it is, because the
+  family's pad is on the top by the user's decision.
 
 ## Where it goes, and how it fits what is there
-- **The mound** is the original's round hill at (−11.5, −80): 30 m north of Ilka's survey camp, 45 m west of the research
-  post's north corner, 75 m south-west of the Hacienda, 55 m east of the School of Magic's path. No building, walker
-  round or story spot is within 20 m.
-- **The way to it** starts at Ilka's camp, the end of the track from Kesh (−22, 7) → (−12, −38). A short sand path runs
-  north from the camp's edge, east of the small 4.7 m knoll in front of the mound, to the mound's foot. The camp's keep
-  already holds that ground dry; the path is held at least 0.6 m over the water so it can never be cut.
-- **BU-70's pad moves** (switch on): the family, the dates, the lean-to, the washing line, the beacon and its favour now
-  stand on the mound's top. The round concrete disc with the star and the stage billboard (both from the "singer" reading)
-  are not built; the lean-to keeps its plank back wall. The east-shore rise goes back to the original's ground.
-  Dunya's and Tobi's lines already fit Esmer ships ("used to light when a ship was coming"). Without the switch BU-70 is
-  unchanged.
-- **Paths and walkers:** no Kesh walker, yacht route or chapter route passes here; the pad's two people stand on it as on
-  the east shore. Odo's, Dunya's and Tobi's lines are unchanged.
+- **The mesa:** the round hill at (−12.6, −79.9), 10.5 m high. Its neighbours:
+  - the Hacienda's terrace is 75 m north-east;
+  - Ilka's survey camp is 30 m south (the end of the track from Kesh);
+  - the research post is south-east;
+  - the School of Magic's path and the old harbour basin are west.
+  
+  The water channels ring it except on its north side and by the camp. They stay, by the user's decision.
+- **Paths and walkers:** no Kesh walker, yacht route or chapter route passes here.
+- **BU-70's family** moves to the top's east half (switch on). Their things are the mats, the lean-to, the washing line,
+  the beacon and its favour. The round disc, the star, the stage billboard and the crowd rails (from the "singer"
+  reading) are not built. Their lines already fit Esmer ships.
 
 ## The climb
-- From the mound's foot by the knoll (y ≈ 2.4) a path 2.6 m wide winds up round the flank facing the camp and the
-  School, about 150° of a turn, 25 m long, to the top's corner (y 10.4). Grade about 0.30 below the landing, 0.40
-  above it (the game walks up to 1.1). No jump. The path is cut into the flank (the hill above it on the inner side) and
-  marked by rope on posts on the outer side.
-- **Halfway, a landing** (y 7.0, about 3 m long) before **the base's way in**, set into the cut face.
-- Falling off the outer edge lands on the walkable flank or at its foot; the path is reachable from there. The island's
-  own walk-back-to-Kesh flood (desert.js `groundGrid`) includes the new ground.
+- From the camp's north edge a sand path runs to the mesa's foot, held at least 0.6 m over the water.
+- Then a path 2.6 m wide is cut into the flank. It winds about 150° round it, 25 m long, to the top's north-west corner
+  (10.5 m). The grade is about 0.30, then 0.40 (the game walks up to 1.1). There are rope posts on the outer edge and no
+  jump.
+- **Halfway is a landing** (7 m) with **the round door**, slid half open.
 
-## The pad on top
-- A **square concrete pad, 12 m**, level at 10.4 m on the mound's top, faded paint in **a cross corner to corner** (the
-  map's crossed square), a steel edge, four Esmer landing posts at the corners (one knocked over), all dark.
-- Twelve years on (BU-70's family, moved): Dunya dries dates on mats on the pad, the lean-to on its west side, the
-  washing line to the beacon mast, Tobi by the mast. The NO LANDING board in Project paint stays.
-- Esmer remnants outside the pad: **a fallen dish antenna** on the mound's north-east shoulder.
+## The top
+- The top is held level at 10.5 m, a 15 m square with old concrete. Four dark Esmer landing posts stand at its corners;
+  one is knocked over.
+- **The X lid** is 6 × 6 m, 1 m lower, in the middle, with a ramp down to it on its south side and a painted cross.
+  **One quarter is torn up over the launch shaft, with a ladder going down: the second way in.** It has its own read.
+- The family lives on the east half: the mats, Dunya, Tobi by the beacon's mast, the NO LANDING board. The lean-to is on
+  the west side and the washing line runs along the north.
+- A fallen dish antenna lies on the west shoulder.
 
-## The base: the way in and its rooms
-- **The way in:** a round Esmer doorway in the cut face at the path's landing, its round door slid half open, sand
-  drifted over the sill. In by its door, out by the same door (a room of its own, far away, as every interior).
-- **Inside** (room `esmerbase`, 18 × 13 m, one cut-away cube in LBA2's way, divided by low walls so the camera sees over
-  them; every chamber opens to the next, nothing locks):
-  1. **The airlock** (by the door): the slid door's inner face, suit hooks with one suit left on them, a drift of sand.
-  2. **The watch room**: a dead round screen on the far wall, a horseshoe of consoles and two stools; one console still
-     glows faintly.
-  3. **The bunk room**: four bunks stripped to the frames, one still made; tall lockers, a mug left on a shelf.
-  4. **The store and the shaft**: crates, some opened and emptied; a curved hull plate; a ladder up a dark shaft toward
-     the pad (closed above).
-- Dusty, quiet, cool light; nothing alive.
+## The base: two floors
+**The upper floor** (`esmerbase`, 18 × 12 m, one cut-away room with low walls):
+- **The guard room**, behind the round door: an empty rack and the watch desk. **Its console still glows** (discovery 1).
+- **The dormitory**: two double bunks stripped to the frames, **one still made**, and lockers. **One locker has a child's
+  chalk drawing** (discovery 2).
+- **The lobby**: the **lift** (a cage, its car, a sliding gate, a call button) and the **service stair** down.
 
-## What the player finds (story-light; not built in the blockout)
-For the next stage, after the user's approval. Optional, no reward needed to go on, nothing becomes mandatory:
-- **The glowing console** (watch room): its last entry blinks, a date twelve years old and one word nobody here can read.
-  Who left last, and why one console was left on, stays open.
-- **The made bunk and a child's drawing** (bunk room): a drawing pinned to a locker, a round ship over a square pad and a
-  lamp, lit; fresh chalk. Someone small has been in here. A tin under the bunk (a giver: a few kashes, once).
-- **Optional shortcut:** the ladder in the shaft ends under a hatch in the pad, packed with sand from above. Pushed open
-  from below once, it becomes a second way in and out on the pad (one new flag, off by default). Tobi notices it.
-- Questions left open on purpose: why the Esmers left the base; who still comes in (the chalk); whether the beacon ever
-  answered a ship.
+**The hangar** (`esmerhangar`, 26 × 18 × 7 m, in the mountain's heart):
+- **The shuttle**: a round lens of a hull on three legs, one buckled, its canopy dull, its ramp half down. It is our own
+  shape, not the original's craft. It stands before the **launch shaft**.
+- **The launch shaft**: a half-round bay in the far wall rising out of view, its broken lid's plates hanging at the top,
+  light and sand coming down. A ladder runs up it to the lid on the top.
+- Crates along the side, some emptied.
+- The lift's cage, with its car up the shaft while it is upstairs.
+- The stair up the left wall.
+
+**Ways between them, and out.** Every way in has a way out:
+- The round door ↔ the upper floor.
+- The lid ↔ the hangar, at the shaft's ladder.
+- The stair between the floors, which always works.
+- **The lift**: a call button at both ends brings the car (about 2.4 s), then *Go Down* / *Go Up* rides it. Standing in an
+  empty cage (a save made there) brings the car at once, so it never shuts him in. The lift's place is not saved; it is
+  upstairs on load. The stair stays a way down if the car is ever elsewhere.
+
+## What the player finds (story-light)
+- **The console's last entry** (guard room): "a date twelve years old, and one word nobody here can read".
+- **The child's chalk drawing** (dormitory): a round ship over a square pad and a lit lamp. The chalk is fresh, so
+  someone small comes in here.
+- The shuttle and the shaft each have a short read; so does the lid.
+- **Questions left open on purpose:** why the Esmers left; who left the console on; who still comes in; where the sealed
+  door in the Hacienda's yard leads; whether the beacon ever answered a ship.
+- Later, not built yet: a small giver, and Tobi noticing the lid.
 
 ## Which chapters, gated by what
-- The island is reached from chapter 4 on (the ferry; the glider later): `travel.js`. The mound, the path, the pad and the
-  base's door are built with the island and need **no flag**; every chapter that visits Desert Island has them.
-- Dunya and Tobi are there from chapter 4 on, as BU-70 already has them (`story/bu70.js open`). The beacon favour is
-  unchanged.
-- Nothing on the main path reads anything here; the base is optional in every chapter.
+- The island is reached from chapter 4 on (`travel.js`). The mesa, the climb, both ways in, the lift and the stair need
+  **no flag**.
+- The family is there from chapter 4 on, as BU-70 had it. Nothing on the main path reads anything here.
 
 ## Performance budget
 - **Outdoors:** every piece goes into the island's static batch (`desert.js B`, merged per material) with the island's
-  own materials (stone, concrete, iron, plank, the teal and the red); no new texture; no new light. Target: under +10 main
-  draws at the pad, under +3 anywhere else; shadows flat. (BU-70's pad measured +14 at the pad, +4 at the busiest spot.)
-- **The base:** its own lazy group in `regions.js` (`esmerbase`), built the first time its door is used (or a save stands
-  in it), merged per material by the room kit (`RoomBuilder.finish`). Three lights. Not built when the switch is off and
-  nobody stands in it.
-- No measurement yet: the screenshot run records draws at the spots it shoots (below).
+  materials. No new texture, no new light. Target: under +10 main draws on the top, under +3 elsewhere.
+- **The base:** its own lazy group (`regions.js` 'esmerbase': both rooms), built when a way in is used. Each room's kit is
+  merged per material. The moving parts are separate meshes: each lift car and gate, and the shuttle (ten meshes).
+  There are three lights per room. Draw counts are measured in the screenshot run (below).
 
-## Constants (one place: src/game/esmer202.js `EB`)
+## Constants (one place: src/game/esmer202.js `EB`, `EBR`)
 | Constant | Value (desert.js's local frame) | What |
 |---|---|---|
-| `EB.mound` | (−11.5, −80) | the round hill's centre (the original's ground) |
-| `EB.pad` | (−11.5, −80), y 10.4, half 6.0 | the square pad, level |
-| `EB.lead` | (−9.5, −55) → (−7, −59.5) → (−5.5, −63.5) → (−6.6, −66.8) | the sand path from the camp to the foot (held dry only) |
-| `EB.spiral` | centre the mound, angle 0.30 → −2.35 rad, radius 12.5 → 8.0 | the climb |
-| `EB.climb` | [u, y]: [0, 2.4], [0.55, 7.0], [0.69, 7.0], [1, 10.4] | its heights; the landing between 0.55 and 0.69 |
-| `EB.door` | u 0.62 on the climb | the base's way in, on the landing's inner side |
-| `EB.base` | room at (13100, 0), 18 × 13 × 4.2 m | the interior |
-When ORDER-88's numbers arrive, these move in one file.
+| `EB.mound` | (−12.6, −79.9) | ORDER-88's mesa top (39, −12), turned |
+| `EB.top` | y 10.5, half 7.5 | the top, held level |
+| `EB.lid` | half 3, y 9.5, ramp 1.2 × 2.2 m (south) | the X lid |
+| `EB.hatch`, `EB.hatchOut` | (+1.5, −1.5) r 0.8; (−1.4, +1.4) | the broken quarter; where the ladder puts him |
+| `EB.family` | pad (4.6, 3), mast (5.6, −4.6), post (0.6, −6.4), lean-to (−5.2, 3.2) | BU-70's things, from the centre |
+| `EB.lead`, `EB.spiral`, `EB.climb` | as before | the sand path, the climb, its heights (landing 0.55–0.69 at 7 m) |
+| `EB.doorU` | 0.62 | the round door on the landing |
+| `EB.sealed` | (43.65, −118.6) | the sealed door in the Hacienda's yard |
+| `EB.baseAt`, `EB.hangarAt` | (13100, 0), (13200, 0) | the rooms |
+| `EBR.base`, `EBR.hangar` | in each room's frame | the lift, its button, the stair, arrival spots, the shaft, the ship |
 
 ## Saves and old games
-- No new flag in the blockout. A save made inside the base loads with the switch; without it, it loads in the room and
-  its way out puts him at Desert Island's pier landing (the climb is not there without the switch).
-- BU-70's flags (`bu70_ask`, `bu70_lit`, `bu70_paid`) keep their meaning; the beacon simply stands elsewhere.
+- **No new flag.** New text keys only:
+  - the rooms' names (`room_esmerbase`, `room_esmerhangar`);
+  - `dl_e202_lid`;
+  - `e202_log`, `e202_drawing`, `e202_shuttle`, `e202_shaft`;
+  
+  all with Hebrew.
+- A save inside either room loads with the switch. Without it, it loads in the room, and the round door's and the lid's
+  ways out land at the pier, because the climb is not there without the switch. The stair and the lift work either way.
+- BU-70's flags keep their meaning; the beacon simply stands on the mesa.
 
-## Not done in this stage
-The discoveries, reads, the tin, the hatch, Hebrew for any new line (only the room's name is new), sounds, a curator's
-resemblance score, any suite. The interior and the pieces are simple shapes.
+## Tests and pictures (automated runtime only)
+- `tools/esmer202-probe.mjs` (one run, by input except the first placement at the camp): see "Probe" below.
+- `tools/esmer202-shots.mjs` + `tools/esmer202-sheet.py` produce `captures/esmer-202/` and `sheet.png`.
+- `tests/module-parse.mjs` PASS. `node tools/he-bundle.mjs` and `tests/dialogue-check.mjs` PASS.
+- Not run: any full suite (the switch is off by default), and a switch-off browser run. That the game is unchanged with
+  the switch off rests on the source only.
 
 ## Questions for the user
-See the report (2–4 at most): where the base's way in should be; whether BU-70's pad moves to the mound (as built) or
-both stay; whether the water channels round the mound should become the original's dry sand paths island-wide.
+See the report.

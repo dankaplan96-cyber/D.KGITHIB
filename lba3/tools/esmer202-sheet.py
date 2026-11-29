@@ -12,12 +12,14 @@ def font(n):
         if os.path.exists(p): return ImageFont.truetype(p, n)
     return ImageFont.load_default()
 CAP = {
-    'overview': 'Desert Island from high up: where the volcano mound stands',
-    'approach': "The mound from Ilka's survey camp: the sand path north, the climb",
-    'climb': "The mound from the School's side: the climb round the flank, the landing, the pad",
+    'overview': 'Desert Island from high up: Bald Mountain, the mesa south-west of the Hacienda',
+    'approach': "The mesa from Ilka's survey camp: the sand path north, the climb",
+    'climb': "The mesa from the School's side: the climb round the flank, the landing, the top",
     'door': "The landing halfway up and the base's round door (half open)",
-    'pad': 'The Esmers\' square pad on top: the cross, Dunya and Tobi, the beacon, the lean-to',
-    'inside': 'The base inside: airlock, watch room, bunk room, store (low walls)',
+    'top': 'The top: the X lid sunk in the middle (its broken quarter over the shaft), the family, the beacon',
+    'upper': 'The upper floor: guard room, dormitory, the lobby with the lift and the stair',
+    'lift': 'The old lift: its car, the gate open, the call button (one at each floor)',
+    'hangar': 'The hangar: the grounded shuttle under the launch shaft, crates, the lift, the stair',
 }
 files = sorted([f for f in os.listdir(src) if f.endswith('.png') and f[0].isdigit()], key=lambda f: int(f.split('-')[0]))
 labels = json.load(open(os.path.join(src, 'labels.json'))) if os.path.exists(os.path.join(src, 'labels.json')) else {}
@@ -30,7 +32,7 @@ for f in files:
         for text, (u, v) in labels.items():
             x, y = u * W, v * H
             if not (0 <= x < W and 0 <= y < H): continue
-            main = text.startswith('Volcano')
+            main = text.startswith('Bald')
             r = 14 if main else 8
             d.ellipse([x - r, y - r, x + r, y + r], outline=(230, 40, 30) if main else (255, 255, 255), width=4 if main else 3)
             tw = d.textlength(text, font=F)
