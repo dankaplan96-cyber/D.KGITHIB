@@ -146,3 +146,76 @@ probes (colliders and their builders, the reach sets, the slides). The pictures 
   the base when the machine is quiet.
 
 > 27.11 (coordinator): correction to commit message "inside-out PASS after merge": the post-merge run did not finish (the browser was closed under memory pressure, load 24, three other workers running); the worker's own PASS on its branch stands. Rerun after the merge when the machine is quiet.
+
+> 29.11: the four isle slides, the slides off the isles' edges, the Platform door fence and the two suites' checks above
+> were taken up by SMALLFIX-27B (below).
+
+## SMALLFIX-27B (stopped 27.11 as `wip/smallfix-27b.patch`; resumed and finished 29.11 on branch `cam30b`)
+
+Base `ccr-c1c2c4b9-dep6ed` at `42497052`; the patch applied cleanly. Code `123bd928` (the patch + the fence),
+`17ffd4be` (the lip's second case, after the run). Automated runtime only (SwiftShader, headless Chromium); nobody played
+it. By the user's rule, **one** slide run and no other suite.
+
+**The 4 isle slides into new obstacles (2 "cost a life").** Cause: SMALLFIX-27-11's rule made every noStand isle
+collider a `block`, the invisible brink blocks at an isle's edge over the clouds too; as a block the brink stood in the
+way of SLIDE-RESCUE's hop off a face held there (`findFooting`'s clear line and footing test read a block from 12 cm up),
+so the slide ended in the last resort, put back on the last safe spot. The "life lost" in 27-11's replay was the
+replay's own: it set the last safe spot 40 m east, which on an isle is often the cloud sea, so the put-back fell again.
+In play the last safe spot is always firm ground (`main.js` `stableSpot`) and an unresolved slide puts him back unhurt.
+Fix (`zislands.js`): the brink blocks are `block: false, brink: true` again (still 0.6 m over the land's top: a wall to a
+walk or a slide). **Result: all four now resolve by the hop, standing, no respawn, no life lost** (Otringal,
+Celebration, the Platform, the Old Watch: each region's "known traps" PASS).
+
+**Slides off the isles' edges (27-11's 166).** Most rim faces run down to the brink with no footing above it: a slide
+there can only be put back. Fix at the step (`actors.js` `Hero.footOfSlope` + `brinkFace`, counted in `physics.js`): a
+step from firm ground onto a face whose way down meets a brink (or the cloud sea) before any footing is not taken — the
+part down the face is taken out and he goes along the top, as at a face's foot. Asked only in a game with brinks; one
+`steepAt` a step otherwise. Faces with no ground above them within 12 m (only a jump or a knock gets him there) are
+listed: put back unhurt.
+
+**The Platform door fence** (`zislands.js`). Cause: the doorway rule (things left out of a door's way) read a thing's
+middle; the original's yard round the ore store (`platform-27--38`) has two fences across its front whose middles stand
+either side of our door, 0.51 m apart. A fence reaching into a door's way is now cut back along its length to the way's
+edge (the yard keeps a 1.5 m gate; one with under 0.6 m left is left out), on every isle. **Code only, unrun**:
+`island-doors` is the suite to run (the Platform house entered by input).
+
+**zeelich-doors, hamalayi-life** (the patch's test edits; code only, unrun): out of the terminal by the exit nearest
+where he stands (its gate since `2183c93a`); a chapter-7 save with "The wrong roof" ahead has Pim up by Sefa's shutter;
+Retry waits for the reload's own load event.
+
+No player-facing text added (no `dialogue-check` needed). Saves: no save field changed.
+
+### The slide run (`SERVE=1 SHOW=1 node tests/slidetraps.mjs`, once, on `123bd928`): FAIL, 9 passed / 10 failed
+
+| Region | Spots | Respawns | Life lost | Held at a brink: lip / jump only | Verdict |
+|---|---|---|---|---|---|
+| Citadel | 73 | 6 | 6 (the suite's own: below) | – | known PASS; scan FAIL |
+| Desert | 10 | 0 | 0 | – | PASS |
+| Hamalayi | 35 | 2 | 0 | – | known FAIL (2 of 5); scan FAIL |
+| Otringal | 69 | 51 | 0 | 44 / 7 | known PASS; scan FAIL |
+| Knartas | 62 | 15 | 0 | 15 / 0 | FAIL |
+| Mosquibee | 56 | 45 | 0 | 42 / 3 | FAIL |
+| Celebration | 33 | 13 | 0 | 13 / 0 | known PASS; scan FAIL |
+| Under-gas | 63 | 37 | 0 | 36 / 1 | FAIL |
+| the Platform | 54 | 5 | 0 | 2 / 3 | known PASS; scan FAIL |
+| the Lift Dock | 0 | – | – | decks, railed | PASS |
+| the Orchard | 13 | 7 | 0 | 7 / 0 | PASS |
+| the Old Watch | 36 | 16 | 0 | 14 / 2 | known PASS; scan FAIL |
+
+- **No slide on any isle costs a life** (0 everywhere). Control PASS: with the lip off, the same walks all slide and
+  are put back.
+- **The lip, walking straight at the face, holds** on every brink face; the walks at ±0.6 rad slid on 13 of Otringal's
+  45 (the same pattern on the other isles), each about 0.4 m from the top. Cause read from the code: a face higher than
+  his feet at the step's end (his walk rising along the rim at an angle) went down the "up a face" branch, where a step
+  down its fall line was always taken. Fixed after the run (`17ffd4be`: that case goes to the lip too). **Not rerun**
+  (one slide run): the next slide run is its check.
+- **Citadel, 6 dead-end slides** (no footing found: put back): (16.47, −86.24), (0.49, −71.2), (2.94, −69.85),
+  (−151.35, −25.36) at the sea's edge, (−120.42, −64.24), (−68.54, 113.34). The "life lost" on four of them is the
+  suite's own (its last safe spot 40 m east is the sea there); in play he is put back unhurt. Citadel passed on 23.11
+  (`FULL-TEST-23-11`); these spots are new since. Not this branch's (it changes nothing in Citadel); **handed on**.
+- **Citadel (−22.54, −28.89)**: no respawn, but 2 life lost after the hop (a hard landing's damage?): not diagnosed (no
+  probe run); handed on.
+- **Hamalayi's known peak-ring trap**: 2 of its 5 spots ((4226.2, 86.7), (4225.7, 87.2)) end put back again (passed on
+  6.11). Not this branch's (no Hamalayi file changed); handed on.
+- Celebration (2900.21, 1812.57) and the Platform (3861.67, 1794.53): no respawn, but he ends off standable ground
+  (the cloud shallows' edge, y ≈ 0.9). Listed.
