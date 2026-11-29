@@ -133,12 +133,12 @@ check('Save Game is refused with a short reason during a story scene, a fight, a
 
 // ---------------------------------------------------------------- P213: Load Game from the pause menu (asks, then reloads into the slot)
 {
-  const want = (await slot(1))?.hero?.coins;
+  const want = (await slot(2))?.hero?.coins;   // (slot 2: the suite saved 33 kashes there above; slot 1 is never written)
   await ev(() => { game.hero.coins = 987; });   // (progress not saved: it must not survive the load)
   if ((await ev(() => game.screen)) !== 'pause') await pauseLive();
   await page.click('#pause [data-act="loadgame"]'); await step(0.05);
   const l1 = { shown: await shown(), rows: (await rows('loadgame')).length };
-  await page.click('#loadgame .slot[data-slot="1"]'); await step(0.05);
+  await page.click('#loadgame .slot[data-slot="2"]'); await step(0.05);
   const q = { shown: await shown(), q: await msg('#slotconfirm h1'), yes: await msg('#slotconfirm [data-act="slotyes"]') };
   const reloadedL = page.waitForEvent('load', { timeout: 300000 });
   await page.click('#slotconfirm [data-act="slotyes"]');
