@@ -160,6 +160,7 @@ Object.assign(STR.en, {
   gl_square: "Noted: the well. Everyone stands round it now, just to listen.",
   gl_kesh: "Two old friends by the yacht stop, arguing over one point. Twelve years. Still one point.",
   gl_zee: "Zeelich changes slower than Twinsun. Except the prices. I write those in pencil.",
+  gl_zee2: "Noted: a Wannie lives up in the sun now, by the washing line. Hood on. She waves.",
   gl_crisis: "Everyone's packing, so I'm writing faster. Somebody should remember how it looked.",
   gl_nudge: "My notes say you're after this: {obj}",
   gl_nudge_none: "My notes say nothing pressing. Take a walk. I'll write it down.",

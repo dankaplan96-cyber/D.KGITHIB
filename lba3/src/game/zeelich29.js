@@ -55,7 +55,11 @@ const BUILDINGS = [
 // zeelich.js npcSpots), island-local
 const STOPS = [[-38.5, 7.2], [-26.6, 7.2], [-21.2, 1.4], [-31, 2.2], [-44.5, -1.6], [-4.0, -3.0], [3, -4.6], [-20.6, -3.4], [-24, 3.6], [-6, 3.4], [-12.5, 1.6],
   [-34.0, -16.3], [-20.4, -16.4], [-29.4, -6.6], [-23.0, -6.3], [-26.8, 2.6], [-5.5, 22.5], [0.5, 25.5], [-54.0, 0.5], [-28.4, -2.4], [-26.6, 2.9],
-  [-34.5, -3.2], [-24, 7.0], [-15.5, -2.6], [-29.0, 5.6], [-12.0, 3.0], [-60.5, 0.9], [35.2, 3.6], [46.5, -4.5]];
+  [-34.5, -3.2], [-24, 7.0], [-15.5, -2.6], [-29.0, 5.6], [-12.0, 3.0], [-60.5, 0.9], [35.2, 3.6], [46.5, -4.5],
+  // (the third pass: Gleb the Chronicler's place from chapter 6, npcs179world.js GLEB_SPOTS; the east street's people,
+  //  story/zeelife.js streetFolk: only the stops away from the pieces placed here — the others stand beside a house, the
+  //  stall, the washing line or a sign on purpose, off its collider; kept here they would push those pieces out)
+  [-16.5, -4.4], [18.0, -4.2], [13.6, 5.4]];
 // the blade signs' emblems (#29 second pass): a 3 × 2 atlas, 256 × 172 — a loaf, a jar, a cog, a flower, a cup, a fish,
 // cream on teal, plum or gold boards with a gold rim (painted here: no words, no original art)
 const sign29Tex = () => ctex('z29signs', 256, 172, (x, W, H) => {
@@ -278,7 +282,10 @@ export function buildZeelich29(ctx) {
     P.add(cached('z29awn' + w, () => { const g = bbox(w, 0.025, 0.78, 0.01, 1).clone(); g.translate(0, 0, 0.39); g.rotateX(0.42); const uv = g.attributes.uv, q = g.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, q.getX(i) / 0.9, q.getZ(i) / 0.9); return g; }), EM.canvas(ca, cb));
     for (const sx of [-1, 1]) P.add(cached('z29awnstrut', () => cyl(0.012, 0.012, 0.62, 4).rotateX(0.95)), EM.brass(), sx * (w / 2 - 0.05), -0.24, 0.27);
   };
-  const AWN = { 'z29-north': ['#2f7a84', '#f4eee0'], 'z29-mid': ['#a87838', '#f4eee0'], 'z29-tower': ['#3a6a80', '#f4eee0'], 'z29-hall': ['#c86a5a', '#f8eee4'], 'z29-south': ['#2f7a84', '#f8eee4'] };
+  // (the third pass: one stripe for all five, the street's teal and cream. Each pair was a material of its own, and the
+  //  island's batch draws a material wherever any of its pieces is in view: five draws in most frames, one now — paid
+  //  toward the east street's people, docs/lba-maturity/ZEELICH-29.md §8)
+  const AWN1 = ['#2f7a84', '#f4eee0'], AWN = { 'z29-north': AWN1, 'z29-mid': AWN1, 'z29-tower': AWN1, 'z29-hall': AWN1, 'z29-south': AWN1 };
   for (const b of BUILDINGS) {
     if (!built.has(b.id)) continue;
     const W2 = b.w - 0.32, n = Math.max(0, Math.floor((W2 - 0.9) / 2.1)), base = Math.min(0.38, (b.wallH ?? b.h - 0.46) * 0.15);
@@ -317,17 +324,17 @@ export function buildZeelich29(ctx) {
   prop('laundry', -1.6, 7.6, 0.08, 1.9, (P) => laundry(P, { w: 3.0 }), { lane: 4.6 });
 
   // ---------------------------------------------------------------- street life: birds
-  // two small flocks of the town's gulls (gulls.js: two instanced draws each, no shadow, simulated only near him): the
-  // plaza's lamps, the fountain's rim and the stall's canopy; the east street's new roofs and lamps. They sit, peck and
+  // a small flock of the town's gulls (gulls.js: two instanced draws, no shadow, simulated only near him): the plaza's
+  // lamps, the fountain's rim and the stall's canopy. They sit, peck and
   // lift off when he comes close, as on Citadel's square.
   const birds = [];
   if (ctx.group && ctx.updaters) {
     const bg = new THREE.Group(); bg.name = 'z29 gulls'; bg.position.set(-ox, 0, -oz); ctx.group.add(bg);
     const W = (x, z, y) => ({ x: x + ox, z: z + oz, y });
-    const roof = (id, dx, dz) => { const b = BUILDINGS.find((q) => q.id === id); return b && built.has(b.id) ? W(b.x + dx, b.z + dz, Y0 + (b.domed === false ? b.h - 0.46 : (b.wallH ?? b.h)) + 0.25) : null; };
     const flocks = [
       { name: 'z29 gulls plaza', n: 3, seed: 29, perches: [W(-29.8, -5.8, Y0 + 3.66), W(-18.2, 5.4, Y0 + 3.66), W(-22.1, 0, Y0 + 0.74), W(-25.4, 1.3, Y0 + 0.74), W(-24, 9.2, Y0 + 2.62), W(-22, 2.6, Y0)] },
-      { name: 'z29 gulls east', n: 3, seed: 31, perches: [roof('z29-north', -1, 0.5), roof('z29-north', 1.2, -0.6), roof('z29-hall', 0, 0), W(8.5, -4.1, Y0 + 3.66), W(13.5, 4.1, Y0 + 3.66), W(9, 1.8, Y0)].filter(Boolean) },
+      // (the east street's flock — the north house's and the hall's roofs, two lamps — was left out in the third pass: its
+      //  two draws went to the east street's three people, who are that street's life now)
     ];
     for (const f of flocks) birds.push(new Gulls({ parent: bg, physics, name: f.name, perches: f.perches, n: f.n, seed: f.seed }));
     ctx.updaters.push((dt) => {

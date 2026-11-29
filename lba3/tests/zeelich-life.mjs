@@ -77,6 +77,19 @@ check('the hatch (INPUT): an old watch house, its crest chiselled off; the oven 
 const pe = await ev(() => { P.talk('ztri1'); P.talk('zmole1'); return 1; });
 const pel = await said();
 check('Mr Pelleck (his dome, his wages, his filed form) and Old Grumm (the dark post over a burrow that sweats already)', pel.some((l) => /depot's books|old violet|Form 7-B/.test(l)) && pel.some((l) => /burrow|vents/.test(l)), pel);
+// ---- #29 third pass (ZEELICH-29.md §8): the east street's people — Yarra at the east fruit stall, Tuppa the Wannie (hooded
+// in the sun, CHARS-175) at her washing line, Brask at the blade signs; every stop on open ground (not inside a collider,
+// reachable), each talked to (INPUT) in chapter 3's words
+const ez = await ev(() => { const G = game, ids = ['zr_yarra', 'zr_tuppa', 'zr_brask'], out = {};
+  for (const id of ids) { const n = P.npc(id); out[id] = { present: !!n?.present && !n.away, char: n?.def.char, stops: (n?.stops || []).map((s) => [+(s.x - 2400).toFixed(1), +s.z.toFixed(1), G.physics.blockedAt(s.x, s.z, 6.0, 0.25)]) }; }
+  const go = [];
+  for (const id of ids) for (const s of P.npc(id)?.stops || []) { const r = P.go(s.x, s.z, { tol: 1.1, maxT: 60 }); go.push([id, s.id, r.r]); }
+  const said = [];
+  for (const id of ids) { const r = P.talk(id); said.push([id, r.r]); }
+  return { out, go, said }; });
+const ezl = await said();
+check('the east street\'s people are out in chapter 3 (Tuppa hooded), their stops on open ground and reachable (INPUT)', Object.values(ez.out).every((o) => o.present && o.stops.length === 3 && o.stops.every((q) => !q[2])) && ez.out.zr_tuppa.char === 'zmole2_h' && ez.go.every((g) => g[2] === 'arrived'), ez);
+check('…and talked to (INPUT): Yarra\'s grounded pears, Tuppa up from the sweating burrows, Brask\'s signs without words', ez.said.every((q) => q[1] === 'talked') && ezl.some((l) => /pears|depot crews/.test(l)) && ezl.some((l) => /burrows|hood/.test(l)) && ezl.some((l) => /signs|brackets/.test(l)), { said: ez.said, ezl });
 const fl = await ev(() => { const L = game.rooms.zeelich.life; const r = P.use(L.flowers.x, L.flowers.z, { kind: 'zlnara', near: 0.8 }); return { r: r.r }; });
 const fll = await said();
 check('Nara\'s cloud flowers by the pad, crated for Citadel and HELD while the shuttles are grounded (INPUT)', fl.r === 'used' && fll.some((l) => /HELD/.test(l)), { fl, fll });
@@ -235,7 +248,7 @@ check('asked, not done, at the council: Snuff wants her charcoal cart back if th
 //  side; Oma's leg from the petition box to the notice board crossed the council door's front, chapter 9)
 const k3 = await ev(() => {
   const G = game, Z = G.rooms.zeelich, doors = Z.houseDoors.map((d, i) => ({ ...d, a: Z.houseFacing[i] ?? 0 })), hits = {};
-  const folk = G.npcs.filter((n) => ['zr_fennick', 'zr_rezz', 'zr_oma'].includes(n.def.id));
+  const folk = G.npcs.filter((n) => ['zr_fennick', 'zr_rezz', 'zr_oma', 'zr_yarra', 'zr_tuppa', 'zr_brask'].includes(n.def.id));
   if (G.room?.id !== 'zeelich') { const e = G.room?.exits?.find((x) => !x.room); if (e) P.through(e.x, e.z); }
   G.hero.pos.set(Z.spawn.x, G.physics.groundAt(Z.spawn.x, Z.spawn.z), Z.spawn.z); P.settle();
   let n = 0;
@@ -251,7 +264,14 @@ const k3 = await ev(() => {
   }
   return { n, hits, here: folk.filter((f) => f.present && !f.away).map((f) => f.def.id) };
 });
-check('chapter 9: the street\'s residents (Fennick, Rezz, Oma) never stand or walk before a house door (300 s of their rounds)', k3.n > 600 && k3.here.includes('zr_oma') && Object.keys(k3.hits).length === 0, k3);
+check('chapter 9: the street\'s residents (Fennick, Rezz, Oma, Yarra, Tuppa, Brask) never stand or walk before a house door (300 s of their rounds)', k3.n > 600 && k3.here.includes('zr_oma') && k3.here.includes('zr_tuppa') && Object.keys(k3.hits).length === 0, k3);
+// (NPCS-179: Gleb the Chronicler stands on Zeelich's street by the plaza from chapter 6; the #29 pieces keep his place
+//  clear. Yarra says once that he wrote her prices down; Tuppa on the council)
+const gz = await ev(() => { const G = game, n = P.npc('gleb'), ox = G.rooms.zeelich.group.position.x;
+  const at = n ? { present: !!n.present, x: +(n.pos.x - ox).toFixed(2), z: +n.pos.z.toFixed(2), blocked: G.physics.blockedAt(n.pos.x + Math.sin(n.angle) * 0.9, n.pos.z + Math.cos(n.angle) * 0.9, 6.0, 0.2) } : null;
+  const r = [P.talk('gleb').r, P.talk('zr_yarra').r, P.talk('zr_tuppa').r]; return { at, r, flag: !!G.flags.zl_yarGleb }; });
+const gzl = await said();
+check('chapter 9: Gleb on Zeelich\'s street at his place, open ground before him; Yarra on his notebook (once), Tuppa on the council', gz.at?.present && Math.hypot(gz.at.x + 16.5, gz.at.z + 4.4) < 0.6 && !gz.at.blocked && gz.r.every((q) => q === 'talked') && gz.flag && gzl.some((l) => /red notebook/.test(l)) && gzl.some((l) => /council stops the bore|Oma's petition/.test(l)), { gz, gzl });
 
 // ---- CAMPAIGN-7: Mill Lane's states in chapter 9 (story/zeelift.js KellThread; the thread's flags set by hand, ISO)
 iso('chapter 9 with the thread: Mill Lane before the stop, after it (dry), and with the isolator on Kell\'s feed');

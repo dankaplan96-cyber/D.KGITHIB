@@ -37,6 +37,7 @@ export function clearOfDoors(stops, Z) {
   });
 }
 
+const Z29_FOLK = ['zr_yarra', 'zr_tuppa', 'zr_brask'];
 export class ZeelichLife extends ChapterBase {
   // (LAZY-REGIONS: Zeelich once it is built; never builds it — the street's state goes on it as it is built)
   get Z() { return this.game.regions?.built('zeelich'); }
@@ -76,8 +77,8 @@ export class ZeelichLife extends ChapterBase {
     const A = (x0, z0, x1, z1) => Math.atan2(x1 - x0, z1 - z0);
     const S = (id, x, z, tx, tz, dur, act = 'stand', o = {}) => ({ id, x: ox + x, z: oz + z, a: A(x, z, tx, tz), dur, act, ...o });
     const pad = Z?.shuttlePad ? [Z.shuttlePad.x - ox, Z.shuttlePad.z - oz] : [-44, 8];
-    const def = (id, char, color, speed, stops0) => { const stops = Z ? clearOfDoors(stops0, Z) : stops0; return (Z ? { id, name: 'n_' + id, char, tint: '#ffffff', color, speed, ambient: true, x: stops[0].x, z: stops[0].z, angle: stops[0].a, round: stops, start: 0 }
-      : { id, name: 'n_' + id, char, tint: '#ffffff', color, ambient: true, x: 0, z: 0, angle: 0, pending: true }); };
+    const def = (id, char, color, speed, stops0, look = {}) => { const stops = Z ? clearOfDoors(stops0, Z) : stops0; return (Z ? { id, name: 'n_' + id, char, tint: '#ffffff', color, speed, ambient: true, x: stops[0].x, z: stops[0].z, angle: stops[0].a, round: stops, start: 0, ...look }
+      : { id, name: 'n_' + id, char, tint: '#ffffff', color, ambient: true, x: 0, z: 0, angle: 0, pending: true, ...look }); };
     return [
       def('zr_fennick', 'worker_b', '#e8a040', 1.0, [
         S('fen_post1', 15.0, -5.6, 15.6, -6.4, [8, 12], 'tend'),
@@ -103,11 +104,35 @@ export class ZeelichLife extends ChapterBase {
         S('oma_box', -27.2, -6.7, -27.6, -8.4, [8, 11], 'put'),
         S('oma_look', -26.8, -1.8, -25.5, -8.4, [5, 8]),
       ]),
+      // #29 third pass (docs/lba-maturity/ZEELICH-29.md §8): the east street's new houses get their people, each with a
+      // job and a stake in the Sunbridge Project. Yarra keeps the east fruit stall (Twinsun fruit by shuttle: grounded in
+      // chapter 3) and takes a basket to the depot's crews; Tuppa, a Wannie, moved up from the burrows into the small
+      // domed house when the Project's heat warmed them (Old Grumm's complaint), hooded in the sun (CHARS-175), and
+      // buys fruit at Yarra's stall; Brask paints and hangs the street's blade signs (emblems, no words: half the
+      // street reads Esmer, half Twinsun's script). Their stops stand clear of the #29 pieces (zeelich29.js STOPS)
+      def('zr_yarra', 'nara_b', '#7ac890', 0.9, [
+        S('yar_stall', 19.8, -5.5, 19.8, -7.6, [12, 18], 'tend', { carry: null }),
+        S('yar_call', 18.0, -4.2, 18.0, 0, [7, 10]),
+        S('yar_depot', 13.6, 5.4, 12, 8, [6, 9], 'stand', { carry: 'basket' }),
+      ], { colors: { tunic: '#3f8a66', tunicTrim: '#f2c45a', belt: '#7a4a2a' }, dress: 0 }),   // (dress 0: her own colours, no dress number taken from the others on nara_b; no kit piece: a draw each)
+      def('zr_tuppa', 'zmole2_h', '#d8a070', 0.8, [
+        S('tup_wash', -1.6, 6.5, -1.6, 7.6, [12, 18], 'tend', { carry: null }),
+        S('tup_house', 2.4, 9.0, 2.4, 11.8, [9, 13]),
+        S('tup_fruit', 22.0, -5.3, 20.6, -7.6, [6, 9], 'browse', { carry: 'basket' }),
+      ]),
+      def('zr_brask', 'oku_b', '#e0c890', 1.0, [
+        S('bra_north', 5.4, -7.8, 5.15, -9.2, [10, 14], 'tend'),
+        S('bra_tower', 31.4, -6.9, 30.75, -8.3, [10, 14], 'tend'),
+        S('bra_hall', 32.8, 7.6, 32.15, 9.2, [10, 14], 'tend'),
+      ], { colors: { tunic: '#e8dcc4', tunicTrim: '#3a6a80', pants: '#5a6a8a' }, dress: 0 }),
     ];
   }
+  // Gleb the Chronicler on Zeelich's street (story/npcs179.js gleb(): from chapter 6, 'pass', on; not after the ending)
+  glebHere() { const i = this.idx('pass'); return i >= 0 && this.story.index >= i && this.story.cur?.key !== 'home'; }
   folkHere(id) {
     const ph = this.phase();
     if (id === 'zr_rezz') return ph === 'pre' || ph === 'post' || ph === 'council';   // (grounded, or the council checks every departure)
+    if (Z29_FOLK.includes(id)) return !!this.Z?.z29;   // (#29's houses built: zeelich29.js sets R.z29; ?zeelich29=old: the street as it was, without them)
     return true;
   }
   place(id) {
@@ -335,6 +360,16 @@ export class ZeelichLife extends ChapterBase {
         const k = { zr_fennick: 'zr_fen_', zr_rezz: 'zr_rez_', zr_oma: 'zr_oma_' }[id] + (ph === 'post' ? 'pre' : id === 'zr_rezz' && ph !== 'council' ? 'pre' : ph);
         npc.engage?.();
         g.say('n_' + id, [pick(k)], () => npc.release?.(), npc);
+        return true;
+      }
+      // #29 third pass: the east street's people, by phase. Once Gleb the Chronicler is on the street (NPCS-179: chapter 6
+      // on), Yarra says once that he wrote her prices down (zl_yarGleb, a new flag: an old save simply has not heard it)
+      case 'zr_yarra': case 'zr_tuppa': case 'zr_brask': {
+        const base = { zr_yarra: 'zr_yar_', zr_tuppa: 'zr_tup_', zr_brask: 'zr_bra_' }[id], k = base + (ph === 'post' ? 'pre' : ph);
+        const gleb = id === 'zr_yarra' && !f.zl_yarGleb && this.glebHere();
+        npc.engage?.();
+        g.say('n_' + id, [gleb ? t('zr_yar_gleb') : pick(k)], () => npc.release?.(), npc);
+        if (gleb) f.zl_yarGleb = true;
         return true;
       }
       case 'zh_lissa': return one('zh_lissa', 'zh_lissa_' + (ph === 'post' ? 'pre' : ph));
