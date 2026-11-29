@@ -18,7 +18,7 @@ under the scene change, hold to skip. Evidence is **automated runtime only (Swif
   drives.
 - **The stops** (`towncart.js`). Each new stop has a sign, *CART STOP · <name>* in the lane landing's colours with a
   teal band, and a stone bench on iron legs. Signs and benches are one group merged per material and per 24 m cell
-  (`mergeStatic`), about three draw calls a stop, drawn only in view. The lane stop reuses the landing, bench and
+  (`mergeStatic`). Measured: 13 meshes for the four new stops, so about three draw calls a stop, drawn only in view. The lane stop reuses the landing, bench and
   *CART STOP · LANE* sign that are already there.
 - **Holomap.** While the service runs, each stop is named "Cart stop" (prio 2) on Citadel's map.
 - **Switch.** `?cart191=old` turns all of it off: nothing is built and there is no prompt or map label. The cart is on
@@ -74,8 +74,19 @@ Evidence: automated runtime only (SwiftShader). `SERVE=1`, one suite at a time, 
 | `tests/travel.mjs` | 25 passed, **2 failed** | Both failures are the same Zeelich shuttle leg, Celebration Island → Under Celebration. The walk to Celebration's pad gets stuck (`plan ok=false`), and the prompt there is an island item. That leg alone was re-run once with `?cart191=old`: the same failure. It predates the cart and is not on Citadel. Every Citadel route, the films, the skips and PLANET-1 pass, and the cart's stops are not in `travel.points` or `routes`. |
 | `tests/story-journeys.mjs` | 29 passed, **1 failed** | "Save → Continue after the glider's films": chapter 6 on the Hamalayi loaded as `observatory`. The failing case (chapter 5's skip in the arrival, then Save → Continue) was run alone twice, once with `?cart191=old` and once with the cart on: **PASS both times**. It depends on the order of the full suite and is not on Citadel. |
 
+A one-boot probe (`tests/lib/try.mjs`, a scratch script, not a suite) checked three more things:
+- **The benches and posts in every chapter state:** chapter 1, chapter 2 before and after the water, chapter 8 (with
+  its lane thread) and chapter 10. No other collider overlaps a new bench or post. The nearest story person is at least
+  3.8 m away (Corla, from the bridge post). The nearest point of chapter 8's list-cart paths (`pass`, `leave`) is at
+  least 5.4 m away.
+- **The neighbours keep their prompts** in chapter 2 after the water: Corla, Nell, Bram, Odile and Doran each answer
+  E at their own talk spot, not the cart.
+- **Escape during the cart's films:** the pause menu opens in the departure film and in the arrival film, and the film
+  holds. A save made there holds the stop he left (departure) or the stop he reached (arrival), and Resume carries on.
+  Save & quit saves the same way.
+
 Pictures (deviceScaleFactor 2, `captures/cart-191/`): `cart-191-1-stop.png` (the harbour stop with its sign and
-bench), `cart-191-2-list.png` (the E list), `cart-191-3-film.png` (the cart pulling away with him aboard),
+bench), `cart-191-2-list.png` (the E list; retaken with the pointer parked, so no row is lit by hover), `cart-191-3-film.png` (the cart pulling away with him aboard),
 `cart-191-4-arrival.png` (he is off at the square's stop).
 
 ## Open
@@ -85,8 +96,6 @@ bench), `cart-191-2-list.png` (the E list), `cart-191-3-film.png` (the cart pull
 - **The station stop is at the stair's foot**, 25 m from the square's stop. If the user wants the stop at the gate,
   that needs a road up to the plateau, which does not exist.
 - **Not measured:** the chapter 2 bot's walked metres (`chapter-balance.md`) with the cart. The bot does not ride it.
-- **Not tested:** Save & quit *during* a ride's film. By the code, the save holds the stop he left (departure) or the
-  one he reached (arrival), because `travelTo`'s swap is the only move.
 - In the films, the camera search sometimes falls back to the high view (the bridge arrival: the kiosk and boards
   crowd the low spots).
 - The arrival's step-off: he goes from the bench's 'sit' straight into a walk, with the pose settled at the step.

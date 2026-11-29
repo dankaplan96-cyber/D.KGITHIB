@@ -129,7 +129,7 @@ const ride = async (from, to, { hold = null, shots = false } = {}) => {
     return { ok: true, i, state: G.state, items: (window._menuItems || []).map((it) => it.stop?.id) };
   }, [from, to]);
   if (r0.fail || r0.i < 0) return { ...r0, fail: r0.fail || 'no item ' + to };
-  if (shots) await shot('cart-191-2-list');
+  if (shots) { await page.mouse.move(0, 0); await shot('cart-191-2-list'); }   // (the pointer off the list: no row lit by a hover)
   await ev(([i]) => { window._ride = { n0: game.travel.films.n || 0, kids: game.scene.children.length, states: [], seated: false, driver: false }; document.querySelector(`#shop .item[data-i="${i}"]`).click(); }, [r0.i]);
   // the films: watch (he seated on the cart, the driver on his bench), optionally a picture, optionally the skip
   if (shots) {
