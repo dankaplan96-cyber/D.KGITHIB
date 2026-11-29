@@ -16,6 +16,8 @@ Object.assign(STR.en, {
   fx_d_sea: 'Some of it still spills into the sea.',
   fx_d_kiln: "The kiln's leat takes too much.",
   fx_d_kilnDry: "Corvin's wheel has stopped.",
+  // the gardens' gauge with some water but less than enough
+  fx_gaugeL_low: "(The gardens' gauge: {g}, still below the green band.)",
   // the splitter board in the tunnel: the pointer to the two latches outside
   fx_board: "(The splitter board: three gates under a sprout, a flame and a wave. Gardens {g1}, kiln {g2}, sea {g3}. Only the gardens' gate has a wheel down here. Rods run up from the other two, through the roof, to latches outside.)",
   // the water first reaches the board: the teach

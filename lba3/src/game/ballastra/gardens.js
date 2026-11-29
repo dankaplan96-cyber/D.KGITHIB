@@ -839,7 +839,7 @@ export function* buildGardensSteps(scene, physics) {
     },
     spots: {
       gaugeUpper: { ...W(GAUGE[0].x, GAUGE[0].z + 1.1), r: 0.9 }, gaugeLower: { ...W(GAUGE[1].x, GAUGE[1].z + 1.1), r: 0.9 }, tunnelHatch: { ...W(HATCH.x, HATCH.z + 1.0), r: 0.9 },
-      tap: { ...GROOMS.tunnel.tap }, bypassValve: { ...GROOMS.tunnel.bypass }, gate1: { ...GROOMS.tunnel.gate1 },
+      tap: { ...GROOMS.tunnel.tap }, bypassValve: { ...GROOMS.tunnel.bypass }, gate1: { ...GROOMS.tunnel.gate1 }, board: { ...GROOMS.tunnel.board },
       ...Object.fromEntries([0, 1, 2, 3, 4].map((i) => ['rigSlot' + i, { ...W(FRAME.x + (i - 2) * 1.15, FRAME.z - 0.95), r: 0.5 }])),
       ...Object.fromEntries([0, 1, 2].map((i) => ['rigRange' + i, { ...W(RB[i].x + 1.2, RB[i].z - RB[i].s / 2 - 1.55), r: 0.6 }])),
     },

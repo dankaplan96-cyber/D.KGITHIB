@@ -188,23 +188,34 @@ const n2d = await timed(() => {
   const look = T.use(GD.spots.bypassValve, 'bl_bypass', 0.8);
   P.tap('F3', 0.1);
   const k1 = T.use(GD.spots.bypassValve, 'bl_bypass', 0.8), k2 = T.use(GD.spots.bypassValve, 'bl_bypass', 0.8);
+  const co = P.npc('bl_corvin'), corvinAfter = co ? { present: co.present, walking: !!co.track } : null;   // (FIX-195: he walks out, not gone)
   P.tap('F1', 0.1);
   const g1 = T.use(GD.spots.gate1, 'bl_gate1', 0.8), g2 = T.use(GD.spots.gate1, 'bl_gate1', 0.8);
-  return { look, k1, k2, g1, g2, free: GD.bypass.free, gates: [1, 2, 3].map((i) => GD.gate.get(i)), flows: GD.channels.flows, ...T.view() };
+  const board = T.use(GD.spots.board, 'bl_tboard', 0.8);
+  return { look, k1, k2, g1, g2, board, corvinAfter, wl: G.flags.fx_wl ?? null, free: GD.bypass.free, gates: [1, 2, 3].map((i) => GD.gate.get(i)), flows: GD.channels.flows, ...T.view() };
 });
 check('the bypass is rusted solid (a hand will not move it); two kicks free it and the water reaches the board; the gardens\' gate opened', n2d.look.said.some((l) => /rusted solid/.test(l)) && n2d.free && n2d.bl.bypass && n2d.gates[0] === 2 && n2d.flows.gardens > 0.3 && n2d.flows.gardens < 0.6 && !n2d.bl.n2, n2d);
+// FIX-195 (P195): the teach as the water reaches the board; Corvin says his line and walks out; the readout says which way;
+// the board points outside
+check('FIX-195: the teach (only the gardens\' gate has a wheel down here), the ladder on its first rung; Corvin\'s line, then he walks out (still there, walking)', n2d.k2.said.some((l) => /Only the gardens' gate has a wheel/.test(l)) && n2d.wl === 1 && n2d.k2.said.some((l) => /turning again/.test(l)) && n2d.corvinAfter?.present, { k2: n2d.k2.said, wl: n2d.wl, corvin: n2d.corvinAfter });
+check('FIX-195: "steady, steady, steady" now says which way (some still spills into the sea); the board: rods to latches outside', n2d.g2.said.some((l) => /steady.*spills into the sea/.test(l)) && n2d.board.said.some((l) => /latches outside/.test(l)), { g2: n2d.g2.said, board: n2d.board.said });
 await saveQuit();
 await castIn('bl_wenna');
 const r1 = await ev(() => { const G = game, GD = G.rooms.bl_gardens.gardens; return { ...T.view(), gates: [1, 2, 3].map((i) => GD.gate.get(i)), tap: GD.tap.open, free: GD.bypass.free, flows: GD.channels.flows, corvin: P.npc('bl_corvin')?.present }; });
 check('Save & quit → Continue mid-puzzle: the tunnel, chapter 11, the tap shut, the bypass free, the gates as he left them', r1.key === 'ballastra' && r1.room === 'bl_tunnel' && !r1.tap && r1.free && r1.gates.join() === '2,2,2' && Math.abs(r1.flows.gardens - 1 / 3) < 0.02, r1);
 const n2e = await timed(() => {
   const G = game; const out = T.through(G.rooms.bl_tunnel.exits[0]); const GD = G.rooms.bl_gardens.gardens, B = GD.ballTargets;
+  // (FIX-195: Wenna says what is missing and where the latches are; they glint, the ball's aim lists them, the star is on one)
+  const we = T.talk('bl_wenna'), aim = G.ballAimTargets().filter((q) => q === B.gate2Latch || q === B.gate3Latch).map((q) => q.r);
+  window.__fx = { we: we.said, aim, tell: GD.latchTell.on, star: T.ch().target()?.label, obj: T.obj() };
   const s1 = T.ball({ ...B.gate3Latch }, 'bl_g3'), s2 = T.ball({ ...B.gate3Latch }, 'bl_g3'), k1 = T.ball({ ...B.gate2Latch }, 'bl_g2');
   for (let i = 0; i < 30; i++) { G.step(0.1); if (G.state === 'dialog') P.settle(); } P.settle();
   P.grab?.(12); P.settle();
-  return { out: out.room, s1, s2, k1, gates: [1, 2, 3].map((i) => GD.gate.get(i)), flows: GD.channels.flows, rafts: GD.rafts.state, walk: GD.walkways.level, kiln: GD.kiln.running, ...T.view(), said: window.__said.slice(-10) };
+  window.__fx.tellAfter = GD.latchTell.on;
+  return { fx: window.__fx, out: out.room, s1, s2, k1, gates: [1, 2, 3].map((i) => GD.gate.get(i)), flows: GD.channels.flows, rafts: GD.rafts.state, walk: GD.walkways.level, kiln: GD.kiln.running, ...T.view(), said: window.__said.slice(-10) };
 });
 console.log('N2 latches:', JSON.stringify(n2e).slice(0, 1500));
+check('FIX-195: Wenna names the sea\'s share and the latches across the channel; both latches glint, in the ball\'s aim with r 0.55; the star on the sea\'s latch; the objective names the latches; the glint off once shared', n2e.fx.we.some((l) => /sea's getting a third/.test(l)) && n2e.fx.we.some((l) => /latches are across the channel/.test(l)) && n2e.fx.tell && n2e.fx.aim.length === 2 && n2e.fx.aim.every((r) => r === 0.55) && n2e.fx.star === 'fx_mk_sea' && /latches outside/.test(n2e.fx.obj) && n2e.fx.tellAfter === false, n2e.fx);
 check("the latches by the ball across the channel: the sea's gate down to shut, the kiln's to half", n2e.s1.hit && n2e.s2.hit && n2e.k1.hit && n2e.gates.join() === '2,1,0', { gates: n2e.gates, s1: n2e.s1.said, k1: n2e.k1.said });
 check("shared: the gardens' channel full and the kiln's wheel steady; the basins rise, the rafts recover; Wenna's thanks and a clover", n2e.bl.n2 && n2e.flows.gardens > 0.6 && n2e.flows.kiln > 0.25 && n2e.flows.kiln < 0.45 && n2e.kiln && n2e.rafts === 1 && n2e.walk === 1 && n2e.said.some((l) => /this week's water/.test(l)), { flows: n2e.flows, rafts: n2e.rafts, walk: n2e.walk });
 const n2f = await timed(() => { const co = T.talk('bl_corvin'); return { co, ...T.view() }; });

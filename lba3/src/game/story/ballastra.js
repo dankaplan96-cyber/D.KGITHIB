@@ -396,7 +396,9 @@ export class Ballastra extends ChapterBase {
     const both = f.bl_gaugeU && f.bl_gaugeL && !f.bl_gauges && !f.bl_n2;
     if (both) f.bl_gauges = true;
     const after = () => { if (both) this.chain([['hero', 'bl_tw_gauges']], () => { g.updateObjective(); g.save(false); }); else g.updateObjective(); };
-    if (which === 'U') this.chain([['narrator', 'bl_gaugeU']], after); else this.say('bl_gaugeL', { g: flowWord(fl.gardens) }, after);
+    // (FIX-195, pattern I: "the gardens' gauge: steady" at a third read as enough: below the band it says so)
+    const low = !f.bl_n2 && fl.gardens > 0.02 && fl.gardens < 0.6;
+    if (which === 'U') this.chain([['narrator', 'bl_gaugeU']], after); else this.say(low ? 'fx_gaugeL_low' : 'bl_gaugeL', { g: flowWord(fl.gardens) }, after);
   }
   // FIX-195 (P195): the hint ladder, STUCK-190's nudge pattern but saved (fx_wl) and re-readable (Wenna, the objective's
   // sub-line, the star). Rung 1 is the teach when the water first reaches the board; rung 2 after 50 s in the gardens'
