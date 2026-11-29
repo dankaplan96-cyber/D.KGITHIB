@@ -29,7 +29,7 @@ const blockM = () => M('tc_block', () => std(TEX.stone('grey'), '#b8b4aa', 0.9, 
 const capM = () => M('tc_cap', () => { const m = std(TEX.stone('grey'), '#c8c2b6', 0.9, 1.2, 0.12); m.userData.rockSet = true; return m; });   // (rockSet: the rubble is set into the rims it caps: rocksettle.js rocksOutOfBuilt)
 const waterM = () => M('tc_water', () => { const m = new THREE.MeshStandardMaterial({ color: '#8ccfd8', emissive: '#4e9aa0', emissiveIntensity: 0.6, roughness: 0.25, metalness: 0.05, transparent: true, opacity: 0.88 }); m.userData.noShadow = true; return m; });
 const boneM = () => M('tc_bone', () => new THREE.MeshStandardMaterial({ color: '#e6d4b8', roughness: 0.7, emissive: '#5a4c3c', emissiveIntensity: 0.6 })), tipM = () => MAT.paint('#5a3a2c', 0.6), rustM = () => MAT.paint('#6e4532', 0.85);
-const globeM = () => MAT.glow('#d6f2ff', '#5ab0e0', 1.5), eggM = () => M('tc_egg', () => new THREE.MeshStandardMaterial({ color: '#5aa0c8', roughness: 0.3, emissive: '#1e4a66', emissiveIntensity: 0.6 }));
+const globeM = () => MAT.glow('#d6f2ff', '#5ab0e0', 1.5), eggM = () => M('tc_egg', () => new THREE.MeshStandardMaterial({ color: '#5aa0c8', roughness: 0.3, emissive: '#1e4a66', emissiveIntensity: 0.6, side: THREE.DoubleSide }));   // (P211: both sides: every egg is an open half shell now, seen from inside too)
 
 // CAVE-LOOK (P69, the user in the cave: "inside, everything is weird and not right"; CAVE-STAIR left it "a rectangular
 // box of one dark rubble texture on floor, walls and terrace face, closer to a cellar than a cave"): the walls, the
@@ -130,9 +130,9 @@ function eggs(k, n = 4) {
 // P211: the one whole egg in the cave, on the terrace by the barred gate (a look, story/wave4.js w4r_egg; no answer)
 const wholeM = () => M('tc_egg_whole', () => new THREE.MeshStandardMaterial({ color: '#62aed2', roughness: 0.28, emissive: '#2a6a8e', emissiveIntensity: 0.85 }));
 function wholeEgg(k) {
-  k.add(sphere(0.19, 14, 10), wholeM(), 0, 0.22, 0, 0, { sy: 1.25 });
-  k.add(rbox(0.07, 0.012, 0.05, 0.004), eggM(), 0.3, 0.01, 0.12, 0.6);
-  return { r: 0.24, top: 0.48 };
+  k.add(sphere(0.25, 16, 12), wholeM(), 0, 0.29, 0, 0, { sy: 1.25 });   // (larger than the shells' 0.17: it reads as the one whole egg)
+  k.add(rbox(0.07, 0.012, 0.05, 0.004), eggM(), 0.38, 0.01, 0.14, 0.6);
+  return { r: 0.28, top: 0.62 };
 }
 // a short stone post with a cyan glass globe
 function globePost(k) {

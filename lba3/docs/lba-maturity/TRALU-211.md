@@ -51,7 +51,7 @@ answer. The lines avoid the word "shell", because the main plot uses it.
 |---|---|
 | `src/game/story/wave4.js` | The take is offered whenever `!w4r_case`, with the lid lines for an unknown owner. `applyFlags` no longer marks the postcard read when the case is held (it would have turned on wave8's `w8o_raph` on every load). Postcard variant and wait line. Sim's gate accepts the case. Raph's want lines, the song in the give chain (`chain`'s `onLine`), the tune in the ending. The egg's look. The journal opens from the case or a meeting, with the wait line while `!isleOpen()` |
 | `src/game/raphsong.js` (new) | Raph's tune: eight bars of 3/4 in G (about 11 s), plucked WebAudio tones on the effects bus. It does nothing when the audio is not running, never stacks over itself, and lets go on the audio clock |
-| `src/game/tralucave.js` | `eggs()`: every egg broken (cups, tipped cups, chips). `wholeEgg()`: the one whole egg on the terrace. `R.cache.egg` |
+| `src/game/tralucave.js` | `eggs()`: every egg broken (cups, tipped cups, chips; the shell material two-sided, since every egg is an open shell now). `wholeEgg()`: the one whole egg on the terrace, a little larger than the shells (0.25 m radius against 0.17) and brighter. `R.cache.egg` |
 | `src/game/story/sewers.js` | The case's dead-end "Look" removed; wave4's take reads the same lid line |
 | `src/game/text/wave4.js`, `text/he/wave4.js`, `he-text.js` | 14 new lines, with Hebrew; bundle rebuilt |
 | `tests/tralu-211.mjs` (new) | The quest by input (below) |
@@ -60,8 +60,8 @@ answer. The lines avoid the word "shell", because the main plot uses it.
 Old saves: the only new flag is `w4r_egg`, and it defaults to off. A held case still implies nothing else. Save format
 is unchanged (6).
 
-**Visible changes for the user's pick:** the cave's egg clutches are now all broken (no whole eggs), plus one slightly
-brighter whole egg by the gate. Raph's guitar now appears on his lap during the song, where before it appeared only after
+**Visible changes for the user's pick:** the cave's egg clutches are now all broken (no whole eggs; shells two-sided),
+plus one larger, brighter whole egg by the gate (picture 4). Raph's guitar now appears on his lap during the song, where before it appeared only after
 the talk.
 
 ## New text keys (for dubbing)
@@ -75,7 +75,9 @@ the talk.
 ## Tests
 
 - `node tools/he-bundle.mjs`; `node tests/dialogue-check.mjs`: PASS (Hebrew 100 %, no new warnings). `node tests/module-parse.mjs`: PASS (452 files).
-- `SERVE=1 node tests/tralu-211.mjs`: **10/10 PASS** (automated runtime only, SwiftShader). It starts from the chapter-2
+- `SERVE=1 node tests/tralu-211.mjs`: **10/10 PASS** (automated runtime only, SwiftShader; the final run after the egg's
+  last change. An earlier run failed only the egg's new prompt check, because the bot stood 1.35 m off. That was a test
+  placement, not the game). It starts from the chapter-2
   campaign save (format 5) through Continue. Chapter 2: into the cave by input, Take, the lines, in the pockets, the
   journal with the wait, flags reloaded without the postcard. Up the stair to the egg, twice. ISO (logged): the
   chapter moved to 4 by its flags. The tavern postcard and its pocket variant. Spaceship and shuttle to Otringal by
@@ -91,7 +93,20 @@ the talk.
   give still contains "burned in the lid", "word with Madam Orla" and 20 kashes); `sewers-ways.mjs` 7.
 
 Screenshots (deviceScaleFactor 2, play camera), in `captures/tralu-211/`: `tralu-211-1-case-in-cave.png`,
-`tralu-211-2-raph-receives-case.png` (mid-song, guitar on his lap), `tralu-211-3-reward.png` (the toast).
+`tralu-211-2-raph-receives-case.png` (mid-song, guitar on his lap), `tralu-211-3-reward.png` (the toast), and an extra
+`tralu-211-4-whole-egg.png` (the terrace: broken clutches, the whole egg by the gate).
+
+**Code-only (not run):** Raph met before the case (`w211_raph_want`, `w211_raph_want2`, and the journal opening from
+`w4r_met`); Sim's widened gate; the tune in the ending by the lighthouse; the Hebrew rendering of the ♪ lines (only
+`dialogue-check` ran); the edited `sewers-ways.mjs` section 7.
+
+**Not applicable:**
+- *Death.* Nothing in the quest is timed or dangerous, and nothing is lost on a death: every step is a flag saved when
+  its talk ends.
+- *Missed throws.* No throw is involved.
+- *Full inventory.* The quest item is listed from its flag (`items()`), and the pockets have no cap in this game.
+- *Sequence breaks.* These are the point of the change: the case can be taken before or after the postcard, Fenn, or
+  meeting Raph, and each order is covered by a line.
 
 ## Open, for others
 

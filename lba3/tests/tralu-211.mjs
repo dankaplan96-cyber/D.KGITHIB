@@ -14,7 +14,7 @@
 //      for: raphsong.js), the tip jar: 20 kashes, once; the case out of the pockets; the journal done
 //   7. Raph again (TALK): his own line, no second tune stacked, no kashes
 //   8. Save & quit → Continue: the flags kept, the kashes once, Raph his own line; the case gone from the cave
-// SHOTS=dir (default captures/tralu-211): the case in the cave, Raph receiving it (mid-song), the reward (the toast),
+// SHOTS=dir (default captures/tralu-211): the case in the cave, Raph receiving it (mid-song), the reward (the toast), the egg,
 // at deviceScaleFactor 2, the play camera. SERVE=1 answers this checkout's files by request routing.
 // Automated runtime only (SwiftShader, headless Chromium): the tune is checked as asked for, not listened to.
 import { launch, open, menu, checker } from './lib/boot.mjs';
@@ -81,11 +81,13 @@ const b2l = await said();
 check('1. E takes it: the lid read ("RAPH"), "plays on Otringal now", no passenger flights yet; in the pockets; the journal: find Raph, take him the case, the wait; a reload of the flags does not mark the postcard read', b2.u === 'used' && b2.w4r.w4r_case && b2.holds && has(b2l, /RAPH/) && has(b2l, /plays on Otringal now/) && has(b2l, /No passenger flights/) && JSON.stringify(b2.j) === JSON.stringify(['w4r_j_find-', 'w4r_j_case-', 'w211_j_wait-']) && !b2.afterApply.w4r_card, { b2, b2l });
 
 // ---------------------------------------------------------------- 2. the one whole egg
+const c0 = await ev(() => { const E = game.room.cache.egg; P.go(E.x - 0.55, E.z + 0.85, { tol: 0.2 }); P.face(E.x, E.z); P.settle(); return { y: +game.hero.pos.y.toFixed(2), kind: P.target()?.kind }; });
+await shot('tralu-211-4-whole-egg');
 const c1 = await ev(() => { const E = game.room.cache.egg; const u = P.use(E.x, E.z, { kind: 'w4r_egg', near: 0.9, match: 1.5 }); return { u: u.r, y: +game.hero.pos.y.toFixed(2), egg: !!game.flags.w4r_egg }; });
 const c1l = await said();
 const c2 = await ev(() => { const E = game.room.cache.egg; const u = P.use(E.x, E.z, { kind: 'w4r_egg', near: 0.9, match: 1.5 }); return { u: u.r }; });
 const c2l = await said();
-check('2. up the cave\'s stair to the terrace (INPUT), the whole egg (E): "Except this one", warm, left where it is; again: "Still whole. Still warm."', c1.u === 'used' && c1.egg && c1.y > 1.5 && has(c1l, /Except this one/) && has(c1l, /leave it where it is/) && c2.u === 'used' && has(c2l, /Still whole/) && !has(c2l, /Except/), { c1, c1l, c2, c2l });
+check('2. up the cave\'s stair to the terrace (INPUT), the whole egg (E): "Except this one", warm, left where it is; again: "Still whole. Still warm."', c0.kind === 'w4r_egg' && c1.u === 'used' && c1.egg && c1.y > 1.5 && has(c1l, /Except this one/) && has(c1l, /leave it where it is/) && c2.u === 'used' && has(c2l, /Still whole/) && !has(c2l, /Except/), { c0, c1, c1l, c2, c2l });
 
 // ---------------------------------------------------------------- 3. chapter 4 (ISO)
 iso('the story moved on to chapter 4 (The Dig) by its flags: the passenger flights and shuttles open with it');
