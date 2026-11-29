@@ -154,6 +154,15 @@ Plus a check that the stored hand-pick shape loads as chosen by hand.
 - A second run was started and then stopped at once, on the coordinator's pause of browser runs for the v179 release
   round.
 
+**Second run** (after merging `ccr-c1c2c4b9-dep6ed` at v179, `timeout 3600` as the coordinator set it, with another
+worker taking screenshots at the same time): **cut again by the 3600 s limit (exit 124)**, this time in section 3's
+menu step.
+- Before the cut it matched the first run: 96 programs after load (the base grew by 3), High by hand, 0 in view at
+  the five places and in the fight.
+- New: Auto High → Medium at a scene change was prepared in idle play (99 frames, 82 programs), 0 programs made at the
+  commit, 0 in view.
+- The menu step and sections 4–5 still did not run.
+
 **Next step:** one run of `SERVE=1 node tests/programs-in-view.mjs` with no short timeout, once browsers are allowed
 again (about 45–60 min on this machine).
 
