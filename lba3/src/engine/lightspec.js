@@ -24,6 +24,7 @@
 import * as THREE from 'three';
 import { warmMaterial } from './warmup.js';
 import { LSKY, SKYU, SKY_FS, installSky } from './lightsky.js';
+import { lampsFor, warmLamps } from './lightlamps.js';
 
 const Q = typeof location !== 'undefined' ? location.search : '';
 // (the user approved 29.11: the default; ?light=old for the previous light)
@@ -233,6 +234,8 @@ LS.apply = (G, dt) => {
   // the authored pools: fainter where the rung has more real lamps to draw them (8 / 4 / 2)
   const n = G.lightPool?.lights.length ?? 8;
   POOL_MAT.opacity = cur.pools * (n >= 8 ? 0.6 : n >= 4 ? 0.78 : 1);
+  // the user (29.11): every lamp lights its surroundings at night — the ones without a real light slot too (lightlamps.js)
+  if (P.place === 'exterior' && !/^ballastra|^bl_/i.test(id)) LS.lampSites = lampsFor(G, G.room ? G.room.group : G.world?.root, NIGHT_POOL, smooth((T.lamps - 1.15) / 1.0));
   torch(G);
   LS.stats.ms = performance.now() - t0;
 };
@@ -269,7 +272,9 @@ LS.attach = (G) => {
     m.fragmentShader = SKY_FS;
     m.needsUpdate = true;
   } else console.warn('light: the sky shader not as expected; the old sky kept');
-  warmMaterial(POOL_MAT);
+  if (!POOL_MAT.map) POOL_MAT.map = poolTex();
+  NIGHT_POOL.map = POOL_MAT.map;
+  warmMaterial(POOL_MAT); warmLamps();   // (the lamps' night pools share the rooms' pool program; their halos: one more)
 };
 
 // ------------------------------------------------------------------------------------------------ authored light pools
@@ -317,6 +322,8 @@ export function lightPools(parent, pools) {
   return m;
 }
 export const POOLS_MATERIAL = POOL_MAT;
+// the outdoor lamps' pools at night (lightlamps.js): the same program, their own strength (the night's share)
+const NIGHT_POOL = POOL_MAT.clone(); NIGHT_POOL.name = 'lightspec-lamp-pools'; NIGHT_POOL.opacity = 0;
 
 // what the shots tool and tests read
-LS.info = () => ({ area: LS.area, sky: LSKY.state, world: _prof.world, wet: +LSKY.wet.toFixed(2), lamps: +(LS.game?.lightPool?.gain ?? 1).toFixed(2), sun2: +U.lsSun2.value[3] && +(U.lsSun2.value[4] + U.lsSun2.value[5] + U.lsSun2.value[6]).toFixed(3), char: [...U.uLsChar.value].map((v) => +v.toFixed(3)), sunK: +cur.sunK.toFixed(3), hemiK: +cur.hemiK.toFixed(3), pools: +POOL_MAT.opacity.toFixed(2), ms: +LS.stats.ms.toFixed(3) });
+LS.info = () => ({ area: LS.area, lampSites: LS.lampSites ?? 0, sky: LSKY.state, world: _prof.world, wet: +LSKY.wet.toFixed(2), lamps: +(LS.game?.lightPool?.gain ?? 1).toFixed(2), sun2: +U.lsSun2.value[3] && +(U.lsSun2.value[4] + U.lsSun2.value[5] + U.lsSun2.value[6]).toFixed(3), char: [...U.uLsChar.value].map((v) => +v.toFixed(3)), sunK: +cur.sunK.toFixed(3), hemiK: +cur.hemiK.toFixed(3), pools: +POOL_MAT.opacity.toFixed(2), ms: +LS.stats.ms.toFixed(3) });

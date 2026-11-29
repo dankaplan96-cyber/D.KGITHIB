@@ -54,7 +54,23 @@ const SPOTS2 = [
   ['zeelich-sunset', { room: 'zeelich', zphase: 0.835, near: true, t: 2 }],
   ['zeelich-night', { room: 'zeelich', zphase: 0.92, near: true, t: 2 }],
 ];
-const SPOTS = process.env.SET === '2' ? SPOTS2 : SPOTS1;
+// SET=3: stage 3 (Desert Island, the Hamalayi, the rooms' fallback, the underground); before ?light=old, after the new
+// light with ?light=s3 until the stage is the default
+const SPOTS3 = [
+  ['desert-noon', { room: 'desert', phase: 0.3, near: true, t: 2 }],
+  ['desert-golden', { room: 'desert', phase: 0.74, near: true, t: 2 }],
+  ['desert-night', { room: 'desert', phase: 0.92, near: true, t: 2 }],
+  ['hamalayi-noon', { room: 'hamalayi', phase: 0.3, near: true, t: 2 }],
+  ['hamalayi-sunset', { room: 'hamalayi', phase: 0.835, near: true, t: 2 }],
+  ['office', { room: 'office', t: 1.5 }],
+  ['tavern', { room: 'tavern', t: 1.5 }],
+  ['buhall', { room: 'buhall', t: 1.5 }],
+  ['cellar', { room: 'cellar', t: 1.5 }],
+  ['sewer', { room: 'sewer', t: 1.5 }],
+  ['c3shaft', { room: 'c3shaft', t: 1.5 }],
+  ['workshop', { room: 'workshop', t: 1.5 }],
+];
+const SPOTS = process.env.SET === '3' ? SPOTS3 : process.env.SET === '2' ? SPOTS2 : SPOTS1;
 const { browser, page, errs } = await launch({ width: 1280, height: 720 });
 const ev = (f, a) => page.evaluate(f, a);
 await page.addInitScript(() => { try { localStorage.setItem('sunshard_settings_v1', JSON.stringify({ quality: 'high', qPicked: true, qv: 4, v: 2, fps: 'auto' })); } catch {} });
