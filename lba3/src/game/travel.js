@@ -32,7 +32,7 @@ import { playJourney, FILMS } from './travelfilm.js';
 import './text/islands.js';
 import { doorOf, regionOf as homeRegionOf } from './ihomes.js';
 import { HARBOR_PAD } from './ballastra/harbor.js';
-import { P68, P68_PIER } from './principal68.js';   // (#68, ORDER-89: Principal Island's blockout, ?principal68=1)
+import { P68, P68_ANY, P68_PIER } from './principal68.js';   // (#68, ORDER-89: Principal Island's blockout, ?principal68=1)
 
 // (EXP-2: Ballastra, the expansion's world: Float Harbor, the Arch District and the Water Gardens; by spaceship only)
 export const PLANETS = { twinsun: ['citadel', 'desert', 'hamalayi'], zeelich: ['zeelich', ...ISLES.map((n) => 'isle_' + n)], ballastra: ['ballastra', 'bl_arches', 'bl_gardens'] };
@@ -45,7 +45,7 @@ Object.assign(INSIDE, { bl_shed: 'ballastra', bl_oren: 'bl_arches', bl_mags: 'bl
 // (WAVE6 second round: every interior whose door stands outside Citadel answers its own region, not 'citadel': Otringal's
 //  bar and hotel, the Dark Monk's temple on Celebration, Zeelich's homes, EXP-3's two Ballastra rooms)
 Object.assign(INSIDE, { otrbar: 'isle_otringal', otrhotel: 'isle_otringal', celtemple: 'isle_celebration', zh_pelleck: 'zeelich', zh_nara: 'zeelich', zh_oku: 'zeelich', zh_bakery: 'zeelich', bl_cradles: 'bl_arches', bl_house: 'bl_gardens' });
-Object.assign(INSIDE, { p68_tavern: 'p68', p68_library: 'p68' });   // (#68: Principal Island's two rooms)
+Object.assign(INSIDE, { p68_tavern: 'p68', p68_library: 'p68', p68_lock: 'p68' });   // (#68: Principal Island's two rooms)
 if (P68) PLANETS.twinsun.push('p68');   // (only with the switch: the island is on Twinsun's globe)
 Object.assign(INSIDE, { kc_pump: 'isle_otringal', kc_goats: 'hamalayi', kc_mill: 'zeelich' });   // (KEYS-CLOVER: the small-key rooms; FunFrock's passage is Citadel's)
 let lastOut = 'citadel', lastPos = null;
@@ -154,7 +154,7 @@ export function buildTravel(game) {
   const edge = (a, b, mode, gate) => { if (points[a] && points[b]) routes.push({ a, b, mode, gate }); };
   const story = G.story;
   edge('citadel_ferry', 'desert_ferry', 'ferry', (s) => reached('dig')(s) && s.cur.key !== 'steam');   // (in ch. 5 the project has taken the ferry)
-  if (P68) edge('citadel_ferry', 'p68_pier', 'ferry', () => true);   // (#68, ORDER-89: the blockout's ferry, open in any chapter while it is reviewed; its chapter is the story's to decide)
+  if (P68) edge('citadel_ferry', 'p68_pier', 'ferry', (s) => P68_ANY || reached('evacuation')(s) || String(s.game?.room?.id || '').startsWith('p68'));   // (and always back from the island: no one is stranded there)   // (#68, ORDER-91: from chapter 8 on, the families' refuge; ?principal68=any: any chapter, for a review)
   edge('desert_glider', 'hamalayi_glider', 'glider', reached('pass'));
   edge('hamalayi_glider', 'citadel_glider', 'glider', reached('evacuation'));
   edge('desert_glider', 'citadel_glider', 'glider', reached('evacuation'));

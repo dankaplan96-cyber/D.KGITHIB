@@ -58,7 +58,7 @@ function vehicleOf(g, p) {
   if (T?.vehicles?.[p.id]) return T.vehicles[p.id];
   if (p.id === 'citadel_port') return g.world.spaceport?.ship || null;
   if (p.id === 'citadel_ferry') return g.world.ferry?.group || null;
-  if (p.id === 'desert_ferry') return R?.ferry?.group || null;
+  if (p.id === 'desert_ferry' || p.id === 'p68_pier') return R?.ferry?.group || null;   // (#68: Principal Island's pier, ?principal68=1)
   if (p.id === 'hamalayi_glider') return R?.gliderObj || null;
   if ((p.mode === 'ship' || p.mode === 'shuttle') && R?.group) {
     let best = null, bd = 9;

@@ -77,3 +77,42 @@ island is reviewed. **Which chapter opens it is the story's decision.**
   through by keys in both directions (checked on real hardware).
 - **Tests with the switch:** `tests/module-parse.mjs`; `Q=principal68=1 tests/path-ends.mjs` (which scans the island
   only when the switch is on).
+
+## Step 2 (ORDER-91, the user's answers of 29.11)
+- **Bigger:** the island ×1.5 (terrain 360 m; ~285 × 215 m of land). Every place's position, the coast and the terraces
+  scale; the buildings keep their sizes. The old town gains houses (each kept only where it clears the paths, the
+  others, the tavern and the shop) and more open ground between the quarters. Still one lazy group.
+- **FunFrock's headquarters stays shut.** Who holds the key stays open.
+- **The locksmith** (Brannoc) has a shop in the old town, with a door, a counter, a wall of keys and a workbench. He made
+  the gate's lock and will not make its key "until someone tells me what's behind it".
+- **The old guard** (Corporal Tull) is one of FunFrock's troopers still keeping the gate twelve years on. He stands
+  before a faded sentry box.
+  - **His model was built in Blender:** `tools/blender/cast_poly.py build_fclone` with the new `old` option, which gives
+    a faded coat, a patch front and back, no pack, a tin medal on a ribbon and a knitted scarf.
+  - **The look is `fcloneOld`** (`characters.js`, `art/characters/skeletons.json`): 1984 triangles,
+    `assets/poly/fcloneOld.json`.
+  - **It loads only on the island** (`loadPolys`), not at startup.
+  - **The Blender files** are under `art/blender/characters/fcloneOld/`: the work file, the export and four previews.
+- **The water tower:** not now.
+- **Night:** twelve lamp posts along the quay and through the old town. Their lights join the light pool and are lit at
+  dusk and night by the lighting stages (`?sky=night`).
+
+### Chapter 8 (Evacuation): the island is the refuge (`story/p68.js`, behind the switch)
+The families left off the list come over in Doran's boats, and the Library becomes their shelter. The island stays open
+from then on (with the switch the ferry is open in any chapter for the review; the story's gate is the narrative
+workers' to set).
+1. **The quay.** Hessa and her son Lio wait by Doran's boat. "Twelve families, Twinsen. The children are cold. Is there a
+   roof on this island that isn't FunFrock's?" (`p68_met`; the journal: *Find the families a roof.*)
+2. **The Library.** Merrow the librarian: "Books do not like children. Children do not like books… On the other hand,
+   the books have waited a hundred years. They can wait on the floor." The hall becomes theirs (`p68_shelter`): bedrolls
+   between the shelves, the boat gone back, Hessa and Lio inside.
+3. **A roof.** Hessa in the hall: "A roof, and the smell of old paper. The little ones think it's a palace." (`p68_told`)
+4. **After:**
+   - Tull: "Tell the little ones in the Library a guard is on duty. They sleep better. So do I."
+   - Brannoc: "The Library's back door sticks. I've oiled it."
+
+New flags only (`p68_met`, `p68_shelter`, `p68_told`); old saves have none. Every line is in English with its Hebrew
+(`text/principal68.js`, `text/he/principal68.js`), for the narrative workers' review.
+
+**Proposal:** chapter 8 needs a line that sends Twinsen over (Zoé or Doran on Citadel: "Doran's boats took some of
+them to Principal Island"). It was not written here, so the main story is untouched.

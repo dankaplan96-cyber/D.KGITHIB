@@ -3122,9 +3122,25 @@ def build_fclone(name):
     for sx in (1, -1):
         tube(b.P('strap', red, 'torso', 40), (sx * 110 * u, 900 * u, (125 if os.environ.get('CONNECT_OLD') else 112) * u), (sx * 165 * u, 590 * u, (250 if os.environ.get('CONNECT_OLD') else 238) * u), 18 * u, 18 * u, 5, squash=0.4)   # (CONNECT-1: on the chest, not 1.8 cm off it)
         tube(b.P('strap', red, 'torso', 40), (sx * 110 * u, 900 * u, -120 * u), (sx * 150 * u, 600 * u, -150 * u), 18 * u, 18 * u, 5, squash=0.4)
-    # the pack and its bedroll
-    box(b.P('pack', L.get('pack', '#872f1f'), 'torso', 40), -190 * u, 165 * u, 600 * u, 1000 * u, -330 * u, -150 * u)
-    tube(b.P('roll', L.get('roll', '#4f9bbf'), 'torso', 50), (-200 * u, 545 * u, -235 * u), (175 * u, 545 * u, -235 * u), 60 * u, 60 * u, 10)
+    old = bool(L.get('old'))   # (ORDER-91, #68: `fcloneOld`, a trooper twelve years on: no pack, a patched coat, a tin medal, a scarf)
+    if not old:
+        # the pack and its bedroll
+        box(b.P('pack', L.get('pack', '#872f1f'), 'torso', 40), -190 * u, 165 * u, 600 * u, 1000 * u, -330 * u, -150 * u)
+        tube(b.P('roll', L.get('roll', '#4f9bbf'), 'torso', 50), (-200 * u, 545 * u, -235 * u), (175 * u, 545 * u, -235 * u), 60 * u, 60 * u, 10)
+    else:
+        # two square patches sewn on the coat (one on the front below the belt, one on the back), a lighter cloth, just
+        # proud of the coat's surface; the pack's place on the back is bare, two short strap ends hang where it was
+        pc = L.get('patch', '#a29a72')
+        box(b.P('patch', pc, lambda q: {'hips': 1.0}, 40), 60 * u, 170 * u, 330 * u, 440 * u, 272 * u, 280 * u)
+        box(b.P('patch', pc, 'torso', 40), -150 * u, -50 * u, 640 * u, 720 * u, -222 * u, -214 * u)
+        for sx in (1, -1):
+            tube(b.P('strapEnd', red, 'torso', 40), (sx * 120 * u, 880 * u, -150 * u), (sx * 128 * u, 790 * u, -170 * u), 16 * u, 14 * u, 5, squash=0.4)
+        # the tin medal on the left breast on its ribbon, and a knitted scarf round the neck with one end down the front
+        disc(b.P('medal', L.get('medal', '#d8b048'), 'torso', 70), (95 * u, 760 * u, 203 * u), 34 * u, 10, 'z', 0.01)
+        box(b.P('ribbon', L.get('scarf', '#b84a3a'), 'torso', 70), 80 * u, 110 * u, 795 * u, 850 * u, 184 * u, 192 * u)
+        sc = b.P('scarf', L.get('scarf', '#b84a3a'), lambda q: {'torso': 0.6, 'head': 0.4}, 50)
+        loft(sc, [ell(y * u, rx * u, rz * u, 10, cz=10 * u) for y, rx, rz in ((905, 118, 110), (935, 112, 104), (958, 96, 90))], cap_top=False, cap_bottom=False)
+        tube(b.P('scarf', L.get('scarf', '#b84a3a'), 'torso', 50), (-40 * u, 915 * u, 120 * u), (-55 * u, 700 * u, 222 * u), 34 * u, 28 * u, 6, squash=0.45)
     # head: a small face under the helmet, a chin strap
     hd = bp('head')
     sk = L.get('skin', '#f3af53')

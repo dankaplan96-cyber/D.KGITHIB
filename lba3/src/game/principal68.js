@@ -24,13 +24,15 @@ import { textures, cloneTex } from '../engine/textures.js';
 import { smoothstep, distToSegment } from '../engine/math.js';
 import { quietRock } from './quietrock.js';
 import { skyTinted } from '../engine/lightsky.js';
-import { Batch, pm, cached } from './kit.js';
+import { Batch, pm, cached, lathe, cyl, bbox } from './kit.js';
 import { RoomBuilder } from './interiors.js';
 import './text/principal68.js';
 
-export const P68 = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('principal68') === '1'; } catch { return false; } })();
+export const P68 = (() => { try { return ['1', 'any'].includes(new URLSearchParams(globalThis.location?.search || '').get('principal68')); } catch { return false; } })();
+// (ORDER-91: the ferry runs from chapter 8 on, the families' refuge; ?principal68=any opens it in any chapter, for a review)
+export const P68_ANY = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('principal68') === 'any'; } catch { return false; } })();
 export const P68_AT = { x: 5200, z: -2400 };
-export const P68_ROOMS = { p68_tavern: { x: 5800, z: -2400 }, p68_library: { x: 5900, z: -2400 } };
+export const P68_ROOMS = { p68_tavern: { x: 5800, z: -2400 }, p68_library: { x: 5900, z: -2400 }, p68_lock: { x: 6000, z: -2400 } };   // (ORDER-91: + the locksmith's shop)
 // ORDER-91 (the user: "bigger"): the island ×1.5 — the places' positions, the coast and the terraces scale, the
 // buildings keep their sizes (people's scale), the old town gets more houses and the quarters more open ground between
 const K = 1.5;
@@ -128,18 +130,25 @@ export function buildP68(scene, physics) {
   const TOWN = [[-40, 22, 7, 6, 3.2, 0.1], [-29, 27, 6, 6, 3.0, 0], [-16, 29, 7, 5, 3.4, -0.05], [12, 25, 6, 7, 3.0, 0.2], [17, 12, 6, 6, 3.2, -0.3], [-40, 8, 6, 7, 3.0, 0.15],
     [-31, -9, 7, 6, 3.4, 0], [-17, -13, 6, 6, 3.0, 0.1], [-2, -6, 6, 5, 3.2, -0.1], [-28, 4, 5, 5, 2.8, 0]];
   const TAV = { x: 3, z: 18, w: 10, d: 8, h: 3.8 };
+  const LOCK = { x: -24, z: 30, w: 7, d: 6, h: 3.4 };   // (ORDER-91: the locksmith's shop, its door to the south)
   { // (ORDER-91: the old houses at ×1.5; then more, each kept only where it clears the paths, the houses and the tavern)
     const placed = TOWN.map(([x, z, w, d, h, r]) => [x * K, z * K, w, d, h, r]);
     const MORE = [[-60, 36, 6, 6, 3.0, 0.1], [-50, 46, 7, 5, 3.2, 0], [-36, 42, 6, 6, 3.4, -0.1], [-22, 46, 6, 5, 3.0, 0.05], [16, 44, 6, 6, 3.2, 0.2], [28, 34, 7, 6, 3.0, -0.15],
       [30, 22, 6, 6, 3.2, 0.1], [-62, 18, 6, 7, 3.0, 0], [-64, 4, 6, 6, 3.2, 0.2], [-50, -14, 6, 6, 3.0, -0.1], [-38, -22, 7, 5, 3.2, 0.05], [-2, -20, 6, 6, 3.0, 0.1], [6, -8, 6, 6, 3.2, -0.2], [-16, 30, 5, 5, 2.8, 0]];
     const clear = (x, z, w, d) => PATHS.every((p) => distToSegment(x, z, p[0], p[1], p[2], p[3]) > p[4] + Math.max(w, d) * 0.6 + 1.2)
       && placed.every(([a, b, w2, d2]) => Math.hypot(a - x, b - z) > (Math.max(w, d) + Math.max(w2, d2)) * 0.62 + 1.5)
-      && Math.hypot(TAV.x - x, TAV.z - z) > 11;
+      && Math.hypot(TAV.x - x, TAV.z - z) > 11 && Math.hypot(LOCK.x - x, LOCK.z - z) > 10;
     for (const H of MORE) if (clear(H[0], H[1], H[2], H[3])) placed.push(H);
     for (const [x, z, w, d, h, r] of placed) house(x, z, w, d, h, { rot: r });
   }
   const tavY = house(TAV.x, TAV.z, TAV.w, TAV.d, TAV.h, { roof: M.thatch, body: M.plaster, door: 1 });
   B.add(boxGeo(), M.wood, TAV.x + 2.4, tavY + 2.6, TAV.z + TAV.d / 2 + 0.3, 0, 0, 0, 1.6, 0.9, 0.08);   // the tavern's sign board (no words)
+  { // ORDER-91: the locksmith's shop, a slate roof, a big iron key hung over the door as his sign
+    const y = house(LOCK.x, LOCK.z, LOCK.w, LOCK.d, LOCK.h, { roof: M.slate, body: M.stone, door: 1 }), fz = LOCK.z + LOCK.d / 2 + 0.35;
+    B.add(boxGeo(), M.iron, LOCK.x + 1.6, y + 2.75, fz, 0, 0, 0, 1.1, 0.12, 0.08);
+    B.add(cylGeo(), M.iron, LOCK.x + 1.0, y + 2.6, fz, Math.PI / 2, 0, 0, 0.22, 0.08, 0.22);
+    B.add(boxGeo(), M.iron, LOCK.x + 2.05, y + 2.55, fz, 0, 0, 0, 0.12, 0.22, 0.08);
+  }
   // steps up to the upper terrace (a visible flight over the ramp)
   for (let i = 0; i < 6; i++) B.add(boxGeo(), M.stone, -30, gy(-30, 12 - i * 1.2) - 0.4, 12 - i * 1.2, 0, 0, 0, 4.2, 0.45, 1.25);
 
@@ -165,6 +174,12 @@ export function buildP68(scene, physics) {
   const fence = (x0, z0, x1, z1) => { const L = Math.hypot(x1 - x0, z1 - z0), a = Math.atan2(x1 - x0, z1 - z0); const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, y = Math.min(gy(x0, z0), gy(x1, z1), gy(cx, cz)); B.add(boxGeo(), M.fence, cx, y, cz, 0, a, 0, 0.12, 2.2, L); col({ type: 'box', x: cx, z: cz, hw: 0.1, hd: L / 2, rot: a, top: y + 2.2, noStand: true }); };
   fence(FX0, FZ0, FX1, FZ0); fence(FX0, FZ0, FX0, FZ1); fence(FX1, FZ0, FX1, FZ1); fence(FX0, FZ1, GATE - 2, FZ1); fence(GATE + 2, FZ1, FX1, FZ1);
   { const y = gy(GATE, FZ1); B.add(boxGeo(), M.iron, GATE, y, FZ1, 0, 0, 0, 4.0, 2.4, 0.15); col({ type: 'box', x: GATE, z: FZ1, hw: 2, hd: 0.15, top: y + 2.4, noStand: true }); }
+  { // ORDER-91: the old guard's sentry box beside the gate, its stripes faded (he stands before it)
+    const x = GATE + 4.2, z = FZ1 + 1.6, y = gy(x, z);
+    B.add(boxGeo(), M.white, x, y, z, 0, 0, 0, 1.6, 2.5, 1.5); B.add(boxGeo(), M.red, x, y + 2.5, z, 0, 0, 0, 1.9, 0.25, 1.8);
+    for (let k = 0; k < 3; k++) B.add(boxGeo(), M.red, x, y + 0.4 + k * 0.7, z + 0.76, 0, 0, 0, 1.6, 0.22, 0.02);
+    col({ type: 'box', x, z, hw: 0.85, hd: 0.8, top: y + 2.75, noStand: true });
+  }
   { const x = 84, z = -60, y = gy(x, z); B.add(cylGeo(), M.iron, x, y, z, 0, 0, 0, 1.4, 20, 1.4); B.add(cylGeo(), M.red, x, y + 18, z, 0, 0, 0, 1.5, 0.8, 1.5); B.add(boxGeo(), M.iron, (x + HQ.x + HQ.w / 2) / 2, y + 3, z, 0, 0, 0, x - HQ.x - HQ.w / 2, 0.8, 0.8); col({ type: 'cyl', x, z, r: 1.5, top: y + 20, noStand: true }); }
 
   // --- the old grounds: the tank traps are planters now, a water tank on wheels, two stalls
@@ -180,26 +195,75 @@ export function buildP68(scene, physics) {
   house(-111, 45, 7, 6, 3.0, { rot: 0.4 });
   for (let i = 0; i < 6; i++) { const x = -90 - i * 3, z = 54, y = gy(x, z); B.add(boxGeo(), M.wood, x, y, z, 0, 0, 0, 0.14, 1.1, 0.14); }
   { const x = -126, z = 39, y = gy(x, z); B.add(boxGeo(), M.wood, x - 5, 0.65, z, 0, 0.3, 0, 10, 0.3, 2.4); col({ type: 'box', x: x - 5, z, hw: 5, hd: 1.2, rot: 0.3, top: 0.95, bottom: -3 }); void y; }
+  // --- ORDER-91: lamps (lit at dusk and night by the lighting stages: lightsky.js, the light pool's gain): iron posts,
+  // a warm glass globe each; their point lights are markers the light pool copies near the focus (lightpool.js)
+  const lights = [], glow = pm('#ffe2a8', 0.4, { emissive: '#ffb050', emissiveIntensity: 1.6 });
+  const LAMPS = [[-50, 74], [-24, 74], [12, 74], [40, 74], [-8, 56], [-14, 40], [-24, 22], [-40, 6], [-58, -2], [6, 30], [20, 24], [-74, -14]];
+  for (const [x, z] of LAMPS) {
+    const y = gy(x, z);
+    B.add(cylGeo(), M.iron, x, y, z, 0, 0, 0, 0.08, 3.2, 0.08); B.add(boxGeo(), M.iron, x, y + 3.15, z, 0, 0, 0, 0.5, 0.06, 0.5);
+    B.add(cached('p68globe', () => new THREE.SphereGeometry(0.22, 10, 7)), glow, x, y + 2.95, z);
+    col({ type: 'cyl', x, z, r: 0.14, top: y + 3.2, noStand: true });
+    const l = new THREE.PointLight('#ffc070', 0, 11, 2); l.position.set(x, y + 2.95, z); l.userData.base = 1.4; group.add(l); lights.push(l);
+  }
+  // --- ORDER-91: Doran's old boat at the quay (chapter 8, until the families are in: story/p68.js setBoat)
+  const boat = new THREE.Group(); boat.visible = false; group.add(boat);
+  { const BB = new Batch(boat), bx = 18, bz = QUAY.z + 3.2;
+    BB.add(boxGeo(), pm('#6a4a32', 0.85), bx, -0.4, bz, 0, 0, 0, 7.5, 1.1, 2.4); BB.add(boxGeo(), pm('#d8d0bc', 0.85), bx - 1.2, 0.7, bz, 0, 0, 0, 2.4, 1.2, 1.8);
+    BB.add(cylGeo(), pm('#6a4a32', 0.85), bx + 1.8, 0.7, bz, 0, 0, 0, 0.07, 3.2, 0.07); BB.build(); }
+  // --- ORDER-91: the ferry tied up along the pier (as Desert Island's: a simple hull; the journey film flies its twin)
+  const ferry = new THREE.Group(); ferry.position.set(PIER.x + PIER.hw + 1.9, SEA_Y - 0.5, PIER.z0 + 9); ferry.rotation.y = Math.PI / 2; group.add(ferry);
+  { const FB = new Batch(ferry), teal = pm('#3f8a8a', 0.6), plank = pm('#a07a52', 0.85);
+    FB.add(lathe([[0.01, 0], [1.4, 0.15], [1.7, 0.9], [1.75, 1.6], [1.6, 1.66], [0.01, 1.66]], 20, 1), pm('#e8eef2', 0.4), 0, 0, 0, 0, 0, 0, 3.6, 1, 1);
+    FB.add(cyl(1.62, 1.62, 0.06, 20, 1), plank, 0, 1.69, 0, 0, 0, 0, 3.55, 1, 1);
+    FB.add(cyl(1.78, 1.76, 0.16, 20, 1), teal, 0, 1.55, 0, 0, 0, 0, 3.6, 1, 1);
+    FB.add(bbox(6.2, 1.3, 2.2, 0.15, 1), teal, 0, 2.37, 0);
+    FB.add(bbox(5.8, 0.12, 2.6, 0.04, 1), pm('#2a3a44', 0.5), 0, 3.07, 0);
+    FB.build(); }
   B.build();
 
   // ------------------------------------------------------------------ the doors and the rooms
-  const tavDoor = { x: TAV.x, z: TAV.z + TAV.d / 2 + 0.5 }, libDoor = { x: LIB.x, z: LIB.z + LIB.d / 2 + 0.5 };
-  const rooms = { p68_tavern: tavernRoom(scene, physics), p68_library: libraryRoom(scene, physics) };
+  const tavDoor = { x: TAV.x, z: TAV.z + TAV.d / 2 + 0.5 }, libDoor = { x: LIB.x, z: LIB.z + LIB.d / 2 + 0.5 }, lockDoor = { x: LOCK.x, z: LOCK.z + LOCK.d / 2 + 0.5 };
+  const rooms = { p68_tavern: tavernRoom(scene, physics), p68_library: libraryRoom(scene, physics), p68_lock: lockRoom(scene, physics) };
   const R = {
-    id: 'p68', outdoor: true, group, center: new THREE.Vector3(ox, 0, oz), lights: [], searches: [], ballTargets: [], givers: [], updaters, colliders,
-    exits: [{ ...Wd(tavDoor.x, tavDoor.z), r: 0.7, room: 'p68_tavern' }, { ...Wd(libDoor.x, libDoor.z), r: 0.8, room: 'p68_library' }],
-    music: 'harbour', terrain, H: (x, z) => terrain.heightAt(x - ox, z - oz),
+    id: 'p68', outdoor: true, group, center: new THREE.Vector3(ox, 0, oz), searches: [], ballTargets: [], givers: [], updaters, colliders,
+    exits: [{ ...Wd(tavDoor.x, tavDoor.z), r: 0.7, room: 'p68_tavern' }, { ...Wd(libDoor.x, libDoor.z), r: 0.8, room: 'p68_library' }, { ...Wd(lockDoor.x, lockDoor.z), r: 0.7, room: 'p68_lock' }],
+    lights, music: 'harbour', terrain, H: (x, z) => terrain.heightAt(x - ox, z - oz),
     env: { fog: '#dfe6e4', sun: '#fff4e2', hemiSky: '#e4ecee', hemiGround: '#8a8a6a', sunI: 2.6, hemiI: 1.25, fogRange: [80, 280] },
-    spawn: P68_PIER.landing, entries: { p68_tavern: Wd(tavDoor.x, tavDoor.z + 2, 0), p68_library: Wd(libDoor.x, libDoor.z + 2, 0) },
+    spawn: P68_PIER.landing, entries: { p68_tavern: Wd(tavDoor.x, tavDoor.z + 2, 0), p68_library: Wd(libDoor.x, libDoor.z + 2, 0), p68_lock: Wd(lockDoor.x, lockDoor.z + 2, 0) },
+    // (ORDER-91: where the island's people stand: story/p68.js place)
+    npcSpots: { guard: Wd(GATE + 2.4, FZ1 + 2.2, 0), hessa: Wd(14, QUAY.z - 2.2, Math.PI - 0.5), lio: Wd(15.4, QUAY.z - 3.4, Math.PI + 0.4) },   // (facing the town: he comes from there)
     safe: [P68_PIER.landing, ...[[-4, 40], [-20, 20], [-60, -10], [40, -26], [30, 0]].map(([x, z]) => Wd(x * K, z * K))],
     sample: [[-4, 44], [-4, 30], [-20, 6], [-38, -6], [-60, -12], [20, 12], [42, -20], [42, -28], [60, 30], [76, 18], [-60, 40], [-80, 30]].map(([x, z]) => Wd(x * K, z * K)),
   };
   R.env.fogColor = new THREE.Color(R.env.fog);
-  R.p68 = { tavDoor: Wd(tavDoor.x, tavDoor.z), libDoor: Wd(libDoor.x, libDoor.z), hqGate: Wd(GATE, FZ1), pier: { ...P68_PIER } };
+  R.p68 = { tavDoor: Wd(tavDoor.x, tavDoor.z), libDoor: Wd(libDoor.x, libDoor.z), lockDoor: Wd(lockDoor.x, lockDoor.z), hqGate: Wd(GATE, FZ1), pier: { ...P68_PIER }, setBoat: (on) => { boat.visible = !!on; } };
+  R.ferry = { group: ferry, setVisible(b) { ferry.visible = !!b; } };   // (travelfilm.js vehicleOf: the craft at Port-Belooga's pier)
   return { p68: R, ...rooms };
 }
 
 // ------------------------------------------------------------------ the rooms (simple boxes: the blockout)
+// ORDER-91: the locksmith's shop (Brannoc): his counter, the wall of keys behind it (every one on its hook), a workbench
+// with a lock in pieces, the big padlock he keeps on display; warm light. Nothing here is the old headquarters' key.
+function lockRoom(scene, physics) {
+  const C = P68_ROOMS.p68_lock, W = 8, D = 6, H = 3.2;
+  const B = new RoomBuilder(scene, physics, 'p68_lock', C.x, C.z), R = B.room;
+  B.floor(W, D, pm('#7a6a5a', 0.9)); B.walls(W, D, H, pm('#d8ccb4', 0.9), pm('#5a4a3a', 0.85));
+  const wood = pm('#6a4a30', 0.85), brass = pm('#c8a050', 0.4, { metalness: 0.6 }), iron = pm('#4a4a50', 0.5, { metalness: 0.5 });
+  B.box(4.4, 1.0, 0.7, wood, -0.4, 0.5, -0.8); B.col(-0.4, -0.8, 2.2, 0.35, 1.0, { noStand: true });   // the counter
+  B.box(4.6, 2.0, 0.08, wood, -0.4, 1.6, -D / 2 + 0.08);   // the key board on the back wall
+  for (let r = 0; r < 4; r++) for (let k = 0; k < 9; k++) { const x = -2.4 + k * 0.5 + (r % 2) * 0.2, y = 0.85 + r * 0.42; B.box(0.06, 0.24, 0.03, k % 3 ? brass : iron, x, y + 0.4, -D / 2 + 0.14, 0, false); B.box(0.13, 0.13, 0.03, k % 3 ? brass : iron, x, y + 0.58, -D / 2 + 0.14, 0, false); }
+  B.box(1.8, 0.85, 0.8, wood, W / 2 - 1.1, 0.43, 0.6); B.col(W / 2 - 1.1, 0.6, 0.9, 0.4, 0.85, { noStand: true });   // the workbench
+  B.box(0.3, 0.2, 0.2, iron, W / 2 - 1.3, 0.95, 0.5); B.box(0.12, 0.12, 0.3, brass, W / 2 - 0.8, 0.92, 0.7);
+  B.box(0.6, 0.7, 0.25, iron, -W / 2 + 0.6, 1.15, 1.4); B.col(-W / 2 + 0.6, 1.4, 0.3, 0.2, 1.5, { noStand: true });   // the padlock on its stand
+  B.box(0.4, 0.8, 0.4, wood, -W / 2 + 0.6, 0.4, 1.4);
+  B.light('#ffd8a0', 1.5, 9, 0, 2.6, 0);
+  R.npcSpots = { lock: { ...B.world(-0.4, -1.55), a: 0 } };
+  R.exits.push({ ...B.world(0, D / 2 - 0.2), r: 0.7, room: 'p68' });
+  R.spawn = { ...B.world(0, D / 2 - 1.2), a: Math.PI };
+  R.entries = { p68: R.spawn }; R.view = 9; R.music = 'home'; R.surface = 'wood';
+  return B.finish();
+}
 function tavernRoom(scene, physics) {
   const C = P68_ROOMS.p68_tavern, W = 9, D = 7, H = 3.2;
   const B = new RoomBuilder(scene, physics, 'p68_tavern', C.x, C.z), R = B.room;
@@ -224,6 +288,12 @@ function libraryRoom(scene, physics) {
   for (const [x, z] of [[-1.8, 0.6], [2.2, 0.6]]) { B.box(2.6, 0.78, 1.2, wood, x, 0.39, z); B.box(0.5, 0.05, 0.35, paper, x + 0.3, 0.8, z); B.col(x, z, 1.3, 0.6, 0.78, { noStand: true }); }   // reading desks
   B.box(1.6, 1.0, 1.0, wood, 4.6, 0.5, -1.6); B.col(4.6, -1.6, 0.8, 0.5, 1.0, { noStand: true });   // the librarian's desk
   B.light('#fff0d0', 1.4, 12, 0, 3.4, 0); B.light('#fff0d0', 1.0, 9, -4, 3.2, -2);
+  // ORDER-91: the families' bedrolls between the shelves (shown once the hall is theirs: story/p68.js setBeds)
+  const beds = new THREE.Group(); beds.visible = false; B.group.add(beds);
+  { const BB = new Batch(beds), cloth = [pm('#b85a4a', 0.95), pm('#5a7aa8', 0.95), pm('#c8a858', 0.95), pm('#6a8a5a', 0.95)];
+    [[-4.6, 2.6], [-2.6, 3.4], [3.4, 3.2], [5.4, 2.4], [-5.2, -1.2], [0.4, 3.6]].forEach(([x, z], i) => BB.add(cached('p68roll', () => new THREE.BoxGeometry(0.8, 0.16, 1.9).translate(0, 0.08, 0)), cloth[i % 4], x, 0, z, 0, i % 2 ? 0.2 : -0.15, 0)); BB.build(); }
+  R.p68lib = { setBeds: (on) => { beds.visible = !!on; } };
+  R.npcSpots = { merrow: { ...B.world(4.6, -0.6), a: 0 }, hessa: { ...B.world(-3.6, 1.8), a: 0.6 }, lio: { ...B.world(-2.4, 2.6), a: -0.4 } };
   R.exits.push({ ...B.world(0, D / 2 - 0.2), r: 0.8, room: 'p68' });
   R.spawn = { ...B.world(0, D / 2 - 1.3), a: Math.PI };
   R.entries = { p68: R.spawn }; R.view = 11; R.music = 'home'; R.surface = 'wood';
