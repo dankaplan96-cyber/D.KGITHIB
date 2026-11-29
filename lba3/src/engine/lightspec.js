@@ -103,7 +103,7 @@ LS.charShader = (sh) => {
 //   char: { level, lamp, sun2 }   the people's ramp level, the lamps' and the second sun's gain on them
 //   pools                the authored light pools' strength (× by rung: fainter where more real lamps draw them)
 // World and place give the base; an area id overrides. Unlisted areas get IDENTITY (stage by stage: LIGHTING-SPEC-BUILT).
-const IDENTITY = Object.freeze({ floor: 0, sunK: 1, hemiK: 1, hemiTo: null, hemiMix: 0, groundTo: null, groundMix: 0, sun2: null, discs: false, char: Object.freeze({ level: 1, lamp: 0, sun2: 0 }), pools: 1 });
+const IDENTITY = Object.freeze({ fogTo: null, fogMix: 0, fogK: 1, nightK: 1, glowAdd: 0, floor: 0, sunK: 1, hemiK: 1, hemiTo: null, hemiMix: 0, groundTo: null, groundMix: 0, sun2: null, discs: false, char: Object.freeze({ level: 1, lamp: 0, sun2: 0 }), pools: 1 });
 const C = (h) => new THREE.Color(h);
 const PLACES = {
   // Twinsun, in the open: two suns. The sky fill gives a little back for the second sun's directional light, so the shaded
@@ -145,6 +145,38 @@ const S3 = {
   hamalayi: { sun2: 'sky', discs: true, hemiK: 0.86, hemiTo: C('#c0d6f4'), hemiMix: 0.25, char: { level: 1, lamp: 0, sun2: 0.5 } },
 };
 LS.S3 = S3;
+// SIGNATURES (the user, 29.11: "every area in the game should have its own unique weather, atmosphere and lighting"):
+// each area's own air over its world's hours and the weather's own states — fogTo/fogMix: its haze's colour (the sky's
+// horizon follows it), fogK: how close the haze comes, nightK: its night's light (a desert's moonlit sand, the snow),
+// glowAdd: its own glow (embers, candles, crystals), hemiTo/hemiMix: its fill's colour. Our own design.
+const SIG = [
+  // the open air
+  ['citadel', { fogTo: C('#cfe0ee'), fogMix: 0.12, fogK: 0.95 }],                                        // temperate: sea mist off the bay
+  ['desert', { fogTo: C('#f2dcbc'), fogMix: 0.26, fogK: 0.86, nightK: 1.7, glowAdd: 0.2 }],                  // dry heat haze; cold, bright starry nights, Kesh's and Port Ludo's windows
+  ['hamalayi', { fogTo: C('#dde8f6'), fogMix: 0.2, fogK: 1.05, nightK: 1.35 }],                            // crisp cold light; moonlit snow
+  ['zeelich', { fogTo: C('#e4d8ee'), fogMix: 0.1 }],
+  ['isle_otringal', { fogTo: C('#f4d8c8'), fogMix: 0.26, hemiTo: C('#ffd8c0'), hemiMix: 0.15 }],          // the warm glow off the cloud sea
+  ['isle_knartas', { fogTo: C('#a89c96'), fogMix: 0.34, fogK: 0.8, hemiTo: C('#c8bcb0'), hemiMix: 0.2 }],  // industrial smoke
+  ['isle_mosquibee', { fogTo: C('#f2dc9a'), fogMix: 0.3, fogK: 0.85, hemiTo: C('#ffe4a0'), hemiMix: 0.2 }], // humid and golden
+  ['isle_celebration', { fogTo: C('#e0906a'), fogMix: 0.28, hemiTo: C('#ffb080'), hemiMix: 0.2, groundTo: C('#6a2a1a'), groundMix: 0.3, glowAdd: 0.6 }],   // embers, the volcano's glow
+  ['isle_undergas', { fogTo: C('#9ab0b8'), fogMix: 0.35, fogK: 0.72 }],                                   // Under Celebration: a cave mist
+  ['isle_platform', { fogTo: C('#c8d0a0'), fogMix: 0.3, fogK: 0.82 }],                                    // the gas's haze
+  ['isle_orchard', { fogTo: C('#e0ecd0'), fogMix: 0.15, hemiTo: C('#f0f4d8'), hemiMix: 0.12 }],           // fresh, green-gold
+  ['isle_oldwatch', { fogTo: C('#d0d8e8'), fogMix: 0.2, fogK: 0.92 }],                                    // wind-swept, cool
+  ['isle_liftdock', { fogTo: C('#c4ccd8'), fogMix: 0.15 }],                                               // steel and cable
+  [/^ballastra$|^bl_arches$|^bl_gardens$/, { fogTo: C('#d4ecec'), fogMix: 0.12 }],                         // Ballastra: a light sea air only (its hours: an artistic decision)
+  // the rooms, by what they are for
+  [/workshop|forge|smith|kiln|mill/, { hemiTo: C('#ffb878'), hemiMix: 0.22, glowAdd: 0.3, char: { lamp: 0.26 } }],   // the forge's warm light, sparks
+  [/tavern|bar|hotel|cellar73|tavcellar/, { hemiTo: C('#ffc890'), hemiMix: 0.28, char: { lamp: 0.26 } }],          // the tavern's warmth
+  [/office|archive|council|ticket|terminal|baggage|valves|control/, { hemiTo: C('#d0dcff'), hemiMix: 0.2 }],        // an office's cool light
+  [/temple|celtem|buhall|wtent|monast|shrine/, { hemiTo: C('#ffc890'), hemiMix: 0.22, glowAdd: 0.4 }],               // candles and crystal light
+  [/school/, { hemiK: 1.05, hemiTo: C('#f4f0e4'), hemiMix: 0.12 }],                                                 // a bright schoolroom
+  [/asylum/, { hemiTo: C('#c8d8c8'), hemiMix: 0.22 }],                                                              // a cold, pale ward
+  [/pharmacy|clinic/, { hemiTo: C('#e0f0ff'), hemiMix: 0.15 }],
+  [/obsv|upper|observ/, { hemiTo: C('#a8b8f0'), hemiMix: 0.2, glowAdd: 0.2 }],                                      // the dome's blue
+  [/house|home|nbr|nell/, { hemiTo: C('#ffe0c0'), hemiMix: 0.14 }],                                                 // a home's warmth
+];
+LS.SIG = SIG;
 LS.AREAS = AREAS; LS.PLACES = PLACES; LS.sky = LSKY; LS.audit = AUDIT;
 // story conditions: [when(game) → true, areas (null: every), patch]. Data slot for e.g. a power failure (electric lamps
 // out, the sun unchanged). None in stages 0–1.
@@ -172,8 +204,8 @@ function profileFor(G, out) {
   const ch = out.char; Object.assign(out, IDENTITY); out.char = Object.assign(ch, IDENTITY.char);   // (its own char object: IDENTITY's is never written)
   const R = G.room, id = R?.id || 'citadel';
   out.world = PLANET_OF(G); out.place = !R || R.outdoor ? 'exterior' : 'interior'; out.dome = false;
-  if (/^ballastra|^bl_/i.test(id)) { out.place = 'none'; return id; }   // (Ballastra: as it is — its sky and light are an artistic decision for later)
   const lay = (p) => { if (!p) return; for (const k in p) { if (k === 'char') Object.assign(out.char, p.char); else out[k] = p[k]; } };
+  if (/^ballastra|^bl_/i.test(id)) { out.place = 'none'; for (const [k, sig] of SIG) if (k instanceof RegExp && k.test(id)) { lay(sig); break; } return id; }   // (Ballastra: no hours of its own yet — an artistic decision for later; a light sea air only)
   // (stages 1–2: Citadel's open air and Zeelich's (its street, its islands) take their world's exterior; the other
   //  regions — Desert Island, the Hamalayi — wait for stage 3 (identity))
   if (!R || out.world === 'zeelich') lay(PLACES[out.world + ':' + out.place]);
@@ -184,6 +216,7 @@ function profileFor(G, out) {
       lay(S3[out.world + ':' + out.place]);
     }
   }
+  if (!AREAS[id]) for (const [k, sig] of SIG) if (k === id || (k instanceof RegExp && k.test(id))) { lay(sig); break; }
   lay(AREAS[id]);
   for (const s of STORY) if ((!s.areas || s.areas.includes(id)) && s.when(G)) lay(s.patch);
   return id;
@@ -203,8 +236,13 @@ LS.apply = (G, dt) => {
   LS.area = id;
   const k = snap ? 1 : 1 - Math.exp(-dt * 6);
   const to = (a, b) => a + (b - a) * k;
+  // the area's own air (SIG): its haze's colour and reach, laid first so the sky's horizon meets it
+  if (P.fogMix > 0 && P.fogTo) env.fog.color.lerp(P.fogTo, P.fogMix);
+  if (P.fogK !== 1 && !env.interior) { env.fog.near *= P.fogK; env.fog.far *= P.fogK; }
   // P201: the sky state over the palette (sunset, night …; noon: nothing), the dome, the lamps, wet ground
   const T = LSKY.apply(G, env, P.world, P.place, P.dome, dt);
+  if (P.nightK !== 1 && LSKY.night > 0) { const k = 1 + (P.nightK - 1) * LSKY.night; env.hemi.intensity *= k; env.sun.intensity *= k; }
+  if (P.glowAdd) SKYU.lsGlow.value[0] += P.glowAdd;
   // the second sun: the sky's (Twinsun exteriors; Zeelich's setting sun) or a room's own window light
   let s2 = 0, wrap = 0;
   if (P.sun2 === 'sky') {

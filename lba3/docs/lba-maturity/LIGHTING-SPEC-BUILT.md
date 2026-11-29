@@ -14,7 +14,7 @@ UHD 620/630; those are listed under "For the Acer" at the end.
 | P201 | realistic skies (the user, 29.11) | approved 29.11 ("the lighting is lovely"), default; sheet-2 |
 | 2 | the well and Zeelich | approved 29.11, default; sheet-2 |
 | night lamps | every lamp lights its surroundings at night (the user, 29.11) | built, default; sheet-3 |
-| 3 | everything else | built, default since sheet-3 (`?light=nos3`: stages 0–2 only)
+| 3 | everything else | built, default since sheet-3 (`?light=nos3`: stages 0–2 only) |
 | sheet-3 notes | every lamp, not too dark, twilight, weather; v179's cold open | built, default; sheet-4 |
 
 ## §1 The renderer as it is (read from the running game, not from preset labels)
