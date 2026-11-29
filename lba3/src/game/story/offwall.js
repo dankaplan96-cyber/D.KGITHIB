@@ -284,9 +284,9 @@ export class OffTheWall extends ChapterBase {
       if (!this.mv) return;
       this.mv.phase = 'carry'; this.mv.A = { x: h.pos.x, z: h.pos.z };
       const ang = angTo(h.pos, Bw);
-      h.walkTo([Bw], { a: ang, speed: 1.0, then: finish, fail: finish });
+      h.walkTo([Bw], { a: ang, speed: 1.0, then: finish, fail: finish, cancel: finish });
       if (h.steer) h.steer.indoor = true;
-    });
+    }, null, finish);
   }
   endCarry() {
     const M = this.mv, C = this.C; if (!M) return;

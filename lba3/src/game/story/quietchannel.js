@@ -214,7 +214,7 @@ export class QuietChannel extends ChapterBase {
       this.entry.push(w.w);
       Q.setCount(this.entry.length);
       if (this.entry.length >= 3) { this.mode = 'rest'; this.restT = REST; }
-    });
+    }, null, () => { this.busy = false; });
     return true;
   }
   // a knock on the pipe (his from the far side, or Twinsen's): the needle, the lamp (his only), the sound, a shudder
@@ -257,7 +257,7 @@ export class QuietChannel extends ChapterBase {
       this.QH?.setOpen(true);
       this.mode = 'chatter'; this.idleT = 6;
       this.lines([['hero', 'qc_tw_cock'], ['qc_mattoradio', 'qc_cock_1'], ['qc_mattoradio', 'qc_cock_2']], () => { g.save(false); this.story.refreshCast(); });
-    });
+    }, null, () => { this.busy = false; });
     return true;
   }
   // the control room's horn: what the channel carries now

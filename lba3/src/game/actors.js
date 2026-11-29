@@ -301,7 +301,9 @@ export class Hero extends Actor {
     //  takes over; a tap shorter than that is ignored while the game's few steps play)
     if (this.steer) {
       this.steerPush = Math.hypot(mv.x, mv.y) > 0.3 ? (this.steerPush || 0) + dt : 0;
-      if (this.steerPush >= STEER_TAKE || this.hurtT > 0.15 || wheel) { this.steer = null; this.steerPush = 0; }
+      // (FIX-195 / P197: a guard the caller set for the few steps — "busy" — is undone by its cancel(): the lift's winch
+      //  showed no prompt until a reload after a held key took over the walk to its crank)
+      if (this.steerPush >= STEER_TAKE || this.hurtT > 0.15 || wheel) { const S = this.steer; this.steer = null; this.steerPush = 0; S.cancel?.(); }
     } else this.steerPush = 0;
 
     if (!locked && this.steer) {
@@ -674,6 +676,10 @@ export class Hero extends Actor {
 
   // play a one-shot body action that locks movement; cb fires when `at` seconds remain
   act(anim, dur, cb = null, at = 0, next = null) {
+    // (FIX-195 / P197: a pending callback that this act replaces — a knockdown over a hand on a crank — never fires: its
+    //  cancel(), when it has one (story/reach.js handTo), undoes the caller's guard)
+    const lost = this.actCb; this.actCb = null;
+    if (lost && lost !== cb) lost.cancel?.();
     this.actAnim = anim; this.actT = dur; this.actCb = cb; this.actFireT = at; this.actNext = next;
     this.rig.play(anim); this.rig.actionT = 0;
     this.vel.set(0, 0);
@@ -687,8 +693,12 @@ export class Hero extends Actor {
   // through the same physics as the player's own walk (so the feet keep pace and nothing is walked through),
   // along the given waypoints, then turns to face `a` and then() runs. Any stick input takes over at once (no
   // then()); if he can't get there (blocked for a moment, or too long) fail() runs instead.
-  walkTo(pts, { a = null, speed = 1.9, then = null, fail = null } = {}) {
-    this.steer = { pts: pts.map((p) => ({ x: p.x, z: p.z })), a, speed, then, fail, t: 0, stuck: 0 };
+  // cancel(): runs when the walk is dropped with neither (the player's own stick, a hit, the wheel, another walkTo), so a
+  // guard the caller set for it is undone (FIX-195 / P197)
+  walkTo(pts, { a = null, speed = 1.9, then = null, fail = null, cancel = null } = {}) {
+    const old = this.steer;
+    this.steer = { pts: pts.map((p) => ({ x: p.x, z: p.z })), a, speed, then, fail, cancel, t: 0, stuck: 0 };
+    old?.cancel?.();
   }
   steerStep(dt) {
     const S = this.steer, out = { wx: 0, wz: 0, turning: 0 };

@@ -252,7 +252,7 @@ export class ShellThread {
       }
       B.set(true); g.audio.play('valve', B); f.co_branch = true;
       this.ch.chain([['hero', 'co_tw_cock']], () => this.irsaHolding());
-    });
+    }, null, () => { this.busy = false; });
   }
   irsaHolding() {
     const g = this.game, f = this.f;
@@ -300,7 +300,7 @@ export class ShellThread {
       const early = p > ANSWER.three[2] + ANSWER.len && p < ANSWER.two[0];
       if (!this.said.slam) { this.said.slam = true; this.after(0.5, () => this.ch.chain([['hero', early ? 'co_lock_slam' : 'co_lock_knock']], () => { this.busy = false; })); }
       else { this.after(0.5, () => { g.hud.toast('co_toast_slam'); this.busy = false; }); }
-    });
+    }, null, () => { this.busy = false; });
   }
   // two knocks on the main: Arthur hears them on the kitchen pipe (or Zoé in the lamp room), Zoé sends the signal
   signal(n) {

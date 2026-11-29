@@ -217,7 +217,7 @@ export class LaneThread {
       g.updateObjective(); g.save(false);
       this.after(1.6, () => { g.audio.play('clang', U.sumpAt); g.camRig?.shake?.(0.05); });
       this.after(2.0, () => ch.chain([['hero', 'ev_cock_open'], ['hero', 'ev_gate_clank']], () => { this.busy = false; g.updateObjective(); g.save(false); }));
-    });
+    }, null, () => { this.busy = false; });
   }
   // the people: Zoé on her round, Twinsen while they wait, after at the bridge (asked before the town's own talk)
   talkFirst(npc) {

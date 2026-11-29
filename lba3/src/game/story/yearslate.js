@@ -188,7 +188,7 @@ export class TwelveYears extends ChapterBase {
       Y.setBoard('none'); g.audio.play('paper', c);
       g.save(false);
       this.later(0.7, () => { this.busy = false; this.showCard(() => this.say([['hero', 'tyl_tw_card'], ['hero', 'tyl_tw_card2']])); });
-    }));
+    }, null, () => { this.busy = false; }));
     return true;
   }
 
@@ -203,10 +203,10 @@ export class TwelveYears extends ChapterBase {
       this.later(1.0, () => {
         const back = { x: D.x + D.dir.x * 1.3, z: D.z + D.dir.z * 1.3 };
         const then = () => { this.knocking = null; this.busy = false; this.answer(k, 'door'); };
-        h.walkTo([back], { a: D.a, speed: 1.2, then, fail: then });
+        h.walkTo([back], { a: D.a, speed: 1.2, then, fail: then, cancel: then });
         if (h.steer) h.steer.indoor = true;   // (life.js lets a story's own steps in an area be)
       });
-    }, 1.0);
+    }, 1.0, () => { this.knocking = null; this.busy = false; });
     return true;
   }
   // a door's answer (or the same said face to face)
