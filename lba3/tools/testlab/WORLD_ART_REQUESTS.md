@@ -6279,3 +6279,7 @@ ORDER-84 on the old code: plateau 410 (534), depot 193. **The same code gives 51
 **Memory:** JS heap 1.38–1.41 GB right after Continue on every UHD run (once it stayed up through lane and plateau, 1.47 GB, then fell to 707 MB at the station); 700–900 MB in play otherwise.
 
 **For the worker, in order:** (1) do the first use of every prepared/warmed program (`getUniforms`, which runs three's first-use check) inside the black / load / pause, not at its first draw in view: this is the UHD's frequent 60–90 ms frame, the pause-menu hold, and the preparation's slow frames; (2) `_fvProps`' full-scene walk for unread posts; (3) the GTX's ~260 ms frames with a free main thread need a trace that catches one.
+
+## The user, 29.11: no performance work for now (to the coordinator)
+The user's words: "אני לא רוצה שתתעסק כרגע בפרפורמנס רק דברים שקשורים למשחקיות והנראות" ("I don't want you dealing with performance right now, only things related to gameplay and visuals"). So from now on the local agent takes **only gameplay orders** (stuck places, puzzles, playthroughs by real keys, controls, reach, dialogue flow) **and visual ones** (places, art, looks, before/after on real hardware), until the user says otherwise. Performance orders (frame times, hitches, traces, render calls, Auto quality, GPU runs) are set aside here: please don't queue more. ORDER-87 was the last one; its findings stay for whoever picks performance up again.
+Open on this side: only ORDER-78 (a real person's chapter times), which waits for the user to play a new game.
