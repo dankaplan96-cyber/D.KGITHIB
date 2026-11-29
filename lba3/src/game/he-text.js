@@ -4508,6 +4508,14 @@ Object.assign(STR.he, {
   zo_j_blow: 'מארל: הנשיפה גרה בכיס הגז. רק האש של עצמה פוגעת בה.',
 });
 
+// ---- he/lifts69.js
+// Hebrew for ../lifts69.js (HE-TEXT, docs/lba-maturity/HE-TEXT.md): same keys, same placeholders, same number of
+// entries in a list. A key missing here shows the English.
+
+Object.assign(STR.he, {
+  p_l69_up: 'לעלות', p_l69_down: 'לרדת', p_l69_across: 'לחצות', p_l69_call: 'לקרוא',
+});
+
 // ---- he/magic.js
 // Hebrew for ../magic.js (HE-TEXT, docs/lba-maturity/HE-TEXT.md): same keys, same placeholders, same number of
 // entries in a list. A key missing here shows the English.
