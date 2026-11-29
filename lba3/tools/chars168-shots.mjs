@@ -68,7 +68,7 @@ async function frame(name, cam) {
   return r;
 }
 const res = {};
-const SHOTS = [['game', null], ['talk-tz', { who: ['twinsen', 'zoe'], fd: 2.3 }], ['face-tw', { who: ['twinsen'], fd: 1.05, up: 0.02 }], ['face-lw', { who: ['lharWoman'], fd: 1.0, up: 0.02, yaw: 0.5 }], ['back-tw', { who: ['twinsen'], fd: 1.25, up: 0.3, yaw: Math.PI }], ['talk-r1', { who: ['lharWoman', 'doran', 'mira'], fd: 2.9, yaw: 0.0 }], ['talk-r2', { who: ['nara', 'zmole1'], fd: 2.4 }]];
+const SHOTS = [['game', null], ['talk-tz', { who: ['twinsen', 'zoe'], fd: 2.3 }], ['face-tw', { who: ['twinsen'], fd: 1.05, up: 0.02 }], ['face-lw', { who: ['lharWoman'], fd: 1.0, up: 0.02, yaw: 0.5 }], ['back-tw', { who: ['twinsen'], fd: 1.25, up: 0.3, yaw: Math.PI }], ['face-do', { who: ['doran'], fd: 2.1, up: -0.25 }], ['face-do3', { who: ['doran'], fd: 2.1, up: -0.2, yaw: 0.6 }], ['talk-r1', { who: ['lharWoman', 'doran', 'mira'], fd: 2.9, yaw: 0.0 }], ['talk-r2', { who: ['nara', 'zmole1'], fd: 2.4 }]];
 for (const q of QS) {
   await quality(q);
   for (const [s, cam] of SHOTS) { if (process.env.ONLY && !process.env.ONLY.split(',').includes(s)) continue; if (q !== 'high' && (s.startsWith('talk-r') || s.startsWith('face') || s.startsWith('back'))) continue; res[`${s}-${q}`] = await frame(`${s}-${q}-${TAG}`, cam); }

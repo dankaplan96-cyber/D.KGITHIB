@@ -55,6 +55,7 @@ def lum(hexc):
 # (thickness, how the inner ends sit: + lifted, - frowning), mouth (width, corner lift: + smile, - down, height), the lips'
 # colour; clothing: hem band, neck binding, patch pockets, sleeve cuffs...; hat shapes. Read by build() below.
 CAST = {
+    'doran': dict(placket=True),   # (ORDER-93 step 1, the user's pilot: Doran's coat with a front placket and buttons)
     # ---- the people of Citadel
     'gilbert': dict(browS=1.7, browTilt=-0.25, mouthY=0.834, mouthW=1.15, mouthLift=0.6, noseS=1.1, pockets=True, pocketY=0.12,
                     dome=0.016, fluff=0.046, shoulderDrop=0.022, moustacheSwept=True),   # (G1-ART: a rounded bald crown, a fringe of white tufts, round shoulders; MOUSTACHE-1)
@@ -553,6 +554,41 @@ def build(name):
                 return bodyR[-1][1:]
             loft(b.P('belt', L['belt'], w_blob, 50), [ring(y_, max(hw_ * 1.012, hw0) * slim, max(zf_ * 1.012, zf0) + belly, min(zb_ * 1.012, zb0), BLOB_N, 0.7)
                                                       for y_, hw0, zf0, zb0 in ((cut - 0.004, 0.495, 0.475, -0.376), (cut + 0.05, 0.5, 0.481, -0.381)) for hw_, zf_, zb_ in [blob_at(y_)]])
+        if cp.get('placket'):
+            # ORDER-93 (the user 29.11: the people's shapes "too simple, undefined"): a Grobo's trunk hangs down the middle of
+            # the belly to the belt, so a centre placket hides behind it. The coat closes double-breasted instead, a boatman's
+            # pea coat: the overlap's edge in the trim colour down one side, a hair proud of the coat and following its curve,
+            # and two rows of three buttons either side of the trunk (a low dome each). Same material (vertex colours), same bones.
+            def sec_at(y):
+                for (ya, *sa), (yb, *sb) in zip(bodyR, bodyR[1:]):
+                    if ya <= y <= yb:
+                        t = (y - ya) / (yb - ya)
+                        return [u + (v - u) * t for u, v in zip(sa, sb)]
+                return bodyR[-1][1:]
+
+            def coat_z(x, y, d=0.0):   # (the loft's front surface at (x, y), as ring() draws it, d proud)
+                hw, zf, zb = sec_at(y)
+                s_ = min(0.999, (abs(x) / (hw * slim)) ** (1 / 0.7))
+                return (zf + belly) * (1 - s_ * s_) ** (0.5 * 0.7) + d
+            y0, y1, rows = cut + 0.06, shY - 0.04, 4   # (the user 29.11: "fewer triangles, not too heavy": 4 rows follow the coat's curve)
+            xe, he = 0.17, 0.014
+            pk = b.P('placket', trim, w_blob, 50)
+            vs, fs = [], []
+            for i in range(rows + 1):
+                y = y0 + (y1 - y0) * i / rows
+                vs += [(xe - he, y, coat_z(xe - he, y, 0.004)), (xe + he, y, coat_z(xe + he, y, 0.004)), (xe, y, coat_z(xe, y, 0.008))]
+            for i in range(rows):
+                a, b2 = 3 * i, 3 * (i + 1)
+                fs += [[a, a + 2, b2 + 2, b2], [a + 2, a + 1, b2 + 1, b2 + 2]]
+            pk.add(vs, fs)
+            # the buttons: a low dome each, 8 triangles (a ball's back half was inside the coat: 64 triangles a button)
+            bt = b.P('button', '#d8c8a0', w_blob, 180)
+            for k in range(3):
+                y = y0 + (y1 - y0) * (0.18 + 0.32 * k)
+                for xb in (-0.12, 0.12):
+                    vs = [(xb, y, coat_z(xb, y, 0.009))] + [(xb + 0.016 * math.cos(2 * math.pi * i / 8), y + 0.016 * math.sin(2 * math.pi * i / 8),
+                                                              coat_z(xb + 0.016 * math.cos(2 * math.pi * i / 8), y + 0.016 * math.sin(2 * math.pi * i / 8), 0.0)) for i in range(8)]
+                    bt.add(vs, [[0, 1 + i, 1 + (i + 1) % 8] for i in range(8)])
         if cp.get('coatLong') and L.get('belt'):
             # CAST-POLISH-NAMED (GROBO-COAT): every Grobo had the same body, the coat cut at the hips over round trousers, so the
             # looks written as long coats and robes (Yorna's felt coat, Councillor Brum's robe) were Doran's and Hesk's shape in
