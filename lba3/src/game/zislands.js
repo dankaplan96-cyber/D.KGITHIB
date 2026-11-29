@@ -1761,6 +1761,12 @@ function buildIsland0(scene, physics, name, L, at) {
   // on (he would slide to the waterline and be held there). Each grid square with land and sea corners whose land
   // is more than a step above the sea is closed by a low invisible block, so he stops at the brink.
   // (On decks the rails along their open edges do that: below.)
+  // (SMALLFIX-27B: block: false, as it was before SMALLFIX-27-11's rule made every noStand isle collider a block: as a
+  //  block it stood in the way of SLIDE-RESCUE's hop off a face held at the brink (findFooting's clear line and footing
+  //  test read a block from 12 cm up), and a slide that hopped back up onto the rim on the base was put back instead —
+  //  Otringal (1881.7, 1876.2), Celebration (2905.5, 1820.1), the Platform (3856.9, 1756.0), the Old Watch (5208.5,
+  //  1774.8). It stands 0.6 m over the land's top: it holds a walk or a slide as a wall does. brink: Hero.footOfSlope's
+  //  lip reads it)
   let edges = 0;
   if (!S.decks) for (let j = 0; j < L.nz - 1; j++) for (let i = 0; i < L.nx - 1; i++) {
     const c = [H[j * L.nx + i], H[j * L.nx + i + 1], H[(j + 1) * L.nx + i], H[(j + 1) * L.nx + i + 1]];
@@ -1768,7 +1774,7 @@ function buildIsland0(scene, physics, name, L, at) {
     if (!landC.length || landC.length === 4) continue;
     const top = Math.max(...landC);
     if (top - SHORE <= MAX_SLOPE * cell * 0.75) continue;
-    col({ type: 'box', x: cx(i) + cell / 2, z: cz(j) + cell / 2, hw: cell / 2, hd: cell / 2, top: top + 0.6, noStand: true, seeThrough: true });
+    col({ type: 'box', x: cx(i) + cell / 2, z: cz(j) + cell / 2, hw: cell / 2, hd: cell / 2, top: top + 0.6, noStand: true, seeThrough: true, block: false, brink: true });
     edges++;
   }
 
@@ -1897,6 +1903,23 @@ function buildIsland0(scene, physics, name, L, at) {
     const t = d.face, fx = d.x + t[0] * d.sx / 2, fz = d.z + t[1] * d.sz / 2;
     return { x0: t[0] ? Math.min(fx, fx + t[0] * 2.2) : d.x - 0.75, x1: t[0] ? Math.max(fx, fx + t[0] * 2.2) : d.x + 0.75, z0: t[1] ? Math.min(fz, fz + t[1] * 2.2) : d.z - 0.75, z1: t[1] ? Math.max(fz, fz + t[1] * 2.2) : d.z + 0.75, y: d.y };
   });
+  // (SMALLFIX-27B, the Platform door fence: the doorway rule below reads a thing's middle, and a fence is long. The
+  //  original's yard round the Platform's ore store (platform-27--38) has two fences across its front whose middles
+  //  stand either side of our door, 0.51 m apart: drawn across the door and walked through, or shutting it once given a
+  //  collider. A fence reaching into a door's way is cut back along its length to the way's edge (the yard keeps a
+  //  1.5 m gate); one with less than 0.6 m left is left out)
+  for (const o of A.decor) {
+    if (o.shape !== 'fence') continue;
+    for (const w of doorWays) {
+      const al = o.sx > o.sz, hx = Math.max(0.2, o.sx) / 2, hz = Math.max(0.2, o.sz) / 2;
+      if (Math.abs(o.y - w.y) >= 1.0 || o.x - hx >= w.x1 || o.x + hx <= w.x0 || o.z - hz >= w.z1 || o.z + hz <= w.z0) continue;
+      const c = al ? o.x : o.z, h = al ? hx : hz, w0 = al ? w.x0 : w.z0, w1 = al ? w.x1 : w.z1;
+      const lo = w0 - (c - h), hi = c + h - w1;   // (what is left of it before the way, and past it)
+      if (Math.max(lo, hi) < 0.6) { o.shape = 'skip'; o.solid = false; R.leftOut.push({ shape: 'fence', x: +(ox + o.x).toFixed(2), z: +(oz + o.z).toFixed(2), why: 'doorway' }); break; }
+      const a = lo >= hi ? c - h : w1, b = lo >= hi ? w0 : c + h;
+      if (al) { o.x = (a + b) / 2; o.sx = b - a; } else { o.z = (a + b) / 2; o.sz = b - a; }
+    }
+  }
   // (P65-2 OVERLAP-SWEEP: a slab or a plant lying on one of the original's things that was seated moves with it — Undergas'
   //  table, a slab on a crate with two potted plants on it: the crate went 31 cm down to the ground, the slab and the
   //  plants stayed, 32 cm over it)

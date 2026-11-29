@@ -424,7 +424,11 @@ export class Hero extends Actor {
       this.gravity = null;
       // (RELEASE-AUDIT-v96 A-1: at 0 life damage() has already started the clover's knockdown, whose get-up refills him,
       //  or his death: a second knockdown here replaced it and he got up at 0 life with a clover gone)
-      if (v > 13) { this.damage(2, null); if (this.hp > 0) this.act('knockdown', 0.45, null, 0, ['getup', 0.8]); }
+      // (SMALLFIX-27B: SLIDE-RESCUE's hop is the game's own move, never the player's fall: its landing — up to 3 m down at
+      //  the least take-off, about 12.9 m/s and over the 13 m/s line after a frame's gravity — costs no life (the likely
+      //  cause of the 2 life lost at Citadel (−22.54, −28.89) in the slide run; not confirmed by a run)
+      const hop = this.hopFall; this.hopFall = false;
+      if (v > 13 && !hop) { this.damage(2, null); if (this.hp > 0) this.act('knockdown', 0.45, null, 0, ['getup', 0.8]); }
       else {
         // the knees take the landing by how far he fell (a jump's apex 1.14 m ≈ 0.97, the 0.96 it always had; a step off a ledge 0.3 m, a light touch; a long
         // drop, the full bend); a hard one lifts a small puff of dust (the soft smoke of Particles, not sparks)
@@ -721,7 +725,7 @@ export class Hero extends Actor {
     const p = this.game.lastSafe;
     this.pos.set(p.x, this.game.physics.groundAt(p.x, p.z), p.z);
     this.vy = 0; this.onGround = true; this.resetMotion();
-    this.rescue = null; this.slideAnchor = null; this.slideSide = 0;
+    this.rescue = null; this.slideAnchor = null; this.slideSide = 0; this.hopFall = false;
     if (hurt) this.damage(1, null);
   }
 
@@ -777,12 +781,46 @@ export class Hero extends Actor {
     const P = this.game.physics, p = this.pos;
     const upFace = (x, z) => { const st = P.steepAt(x, z, p.y); return st && P.groundInfo(x, z, p.y).h > p.y + 0.01 ? st : null; };
     const st = upFace(p.x + dx, p.z + dz);
-    if (!st) return o;
+    if (!st) {
+      // (SMALLFIX-27B, the lip: a step down onto a face whose way down ends against a brink — the invisible block at an
+      //  isle's edge over the clouds, zislands.js `brink` — before any footing is not taken: that slide had nowhere to go
+      //  and ended in SLIDE-RESCUE's last resort, put back on the last safe spot (the isles' rims: 400-odd such faces).
+      //  As at the foot of a face: the part down it taken out, along the top; onto ground too steep to stand on even so
+      //  (the top's edge bends, or rises: he would slide all the same), no step. Asked only when the step leaves
+      //  standing ground for a face)
+      const bf = this.brinkFace(p.x + dx, p.z + dz);
+      if (!bf) return o;
+      const kb = dx * bf.dx + dz * bf.dz;
+      if (kb <= 0) return o;
+      const bx = dx - kb * bf.dx, bz = dz - kb * bf.dz;
+      if (P.steepAt(p.x + bx, p.z + bz, p.y)) { o.x = 0; o.z = 0; } else { o.x = bx; o.z = bz; }
+      return o;
+    }
     const k = dx * st.dx + dz * st.dz;   // (st.dx, st.dz: the way down the face; k < 0: up it)
     if (k >= 0) return o;
     const ax = dx - k * st.dx, az = dz - k * st.dz;
     if (upFace(p.x + ax, p.z + az)) { o.x = 0; o.z = 0; } else { o.x = ax; o.z = az; }
     return o;
+  }
+
+  // (SMALLFIX-27B) the face at (x, z) under his feet' height, when its way down (followed 0.25 m at a time, up to 14 m)
+  // meets a brink collider, or the cloud sea's ground (an area over the clouds, R.sky: where the brink blocks leave a gap
+  // a slide ends at the waterline all the same), before ground he can stand on: its way down {dx, dz}; else null (and at
+  // once in a game that has built no brink: physics.brinks)
+  brinkFace(x, z) {
+    const P = this.game.physics, T = P.terrain, p = this.pos;
+    if (!P.brinks) return null;
+    const st = P.steepAt(x, z, p.y);
+    if (!st || P.groundAt(x, z, p.y) > p.y + 0.01) return null;
+    const sky = !!this.game.room?.sky;
+    let cx = x, cz = z, d = st;
+    for (let k = 0; k < 56; k++) {
+      for (let ni = 0, NL = P.near(cx, cz); ni < NL.length; ni++) { const c = NL[ni]; if (c.brink && c.enabled && P._inside(c, cx, cz, this.radius)) return st; }
+      if (sky && T.heightAt(cx, cz) < WATER_FLOOR) return st;
+      if (k && !(d = P.steepAt(cx, cz, T.heightAt(cx, cz) + 0.3))) return null;   // (ground to stand on, or a floor, before it)
+      cx += d.dx * 0.25; cz += d.dz * 0.25;
+    }
+    return null;
   }
 
   // somewhere he can stand after a hop: not steep, not water, nothing solid there, and the ground round it (0.45 m)
@@ -828,6 +866,7 @@ export class Hero extends Actor {
     const vy = Math.max(3.2, Math.sqrt(2 * GRAVITY * (Math.max(0, dh) + 0.35)));
     const T = (vy + Math.sqrt(Math.max(0, vy * vy - 2 * GRAVITY * dh))) / GRAVITY;
     this.rescue = { x: f.x, z: f.z, speed: clamp(d / Math.max(T, 0.1), 1.5, 7), t: 0 };
+    this.hopFall = true;   // (its landing: no hard-landing damage, above)
     this.angle = Math.atan2(f.x - p.x, f.z - p.z);
     this.vy = vy; this.onGround = false; this.gravity = null; this.sliding = false;
   }

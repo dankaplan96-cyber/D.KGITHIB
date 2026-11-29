@@ -32,6 +32,7 @@ export class Physics {
     c.bottom ??= -50;
     if (c.block) c.noStand = true;
     c.enabled ??= true;
+    if (c.brink) this.brinks = (this.brinks || 0) + 1;   // (SMALLFIX-27B: an isle's edge over the clouds; Hero.brinkFace asks only when there are some)
     c._cam = 0;   // (GC-STREET: the camera's per-query mark, camera.js _stamp)
     if (c.type === 'box') {
       c.cos = Math.cos(c.rot || 0);
