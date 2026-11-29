@@ -1,5 +1,14 @@
 # CHARS-SOFT: the people less plastic and less triangular, without one more triangle (the user, 29.11)
 
+**APPROVED by the user (29.11) in its gentle form (commit 6fec2823).** The full-strength version below was called
+"terrible"; the user then asked for it gentler and approved that:
+- AO at 20 %, never below 0.8;
+- the normals halfway between the model's own and the twin's (`NRM_MIX` 0.5);
+- the ramp near CHARS-168's: a little wrap (0.2), the shade at about 0.22–0.26 of the colour with a touch of cool on cloth
+  and fur, the top at 1.26–1.3.
+
+The numbers further down describe the stronger first try, kept for the record.
+
 The user, 29.11:
 - "a round of improvements on the characters: less plastic, fewer sharp lines"; "use Blender";
 - then: "everything is too sharp, too triangular: softer, more natural";
