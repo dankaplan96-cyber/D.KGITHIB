@@ -777,12 +777,46 @@ export class Hero extends Actor {
     const P = this.game.physics, p = this.pos;
     const upFace = (x, z) => { const st = P.steepAt(x, z, p.y); return st && P.groundInfo(x, z, p.y).h > p.y + 0.01 ? st : null; };
     const st = upFace(p.x + dx, p.z + dz);
-    if (!st) return o;
+    if (!st) {
+      // (SMALLFIX-27B, the lip: a step down onto a face whose way down ends against a brink — the invisible block at an
+      //  isle's edge over the clouds, zislands.js `brink` — before any footing is not taken: that slide had nowhere to go
+      //  and ended in SLIDE-RESCUE's last resort, put back on the last safe spot (the isles' rims: 400-odd such faces).
+      //  As at the foot of a face: the part down it taken out, along the top; onto ground too steep to stand on even so
+      //  (the top's edge bends, or rises: he would slide all the same), no step. Asked only when the step leaves
+      //  standing ground for a face)
+      const bf = this.brinkFace(p.x + dx, p.z + dz);
+      if (!bf) return o;
+      const kb = dx * bf.dx + dz * bf.dz;
+      if (kb <= 0) return o;
+      const bx = dx - kb * bf.dx, bz = dz - kb * bf.dz;
+      if (P.steepAt(p.x + bx, p.z + bz, p.y)) { o.x = 0; o.z = 0; } else { o.x = bx; o.z = bz; }
+      return o;
+    }
     const k = dx * st.dx + dz * st.dz;   // (st.dx, st.dz: the way down the face; k < 0: up it)
     if (k >= 0) return o;
     const ax = dx - k * st.dx, az = dz - k * st.dz;
     if (upFace(p.x + ax, p.z + az)) { o.x = 0; o.z = 0; } else { o.x = ax; o.z = az; }
     return o;
+  }
+
+  // (SMALLFIX-27B) the face at (x, z) under his feet' height, when its way down (followed 0.25 m at a time, up to 14 m)
+  // meets a brink collider, or the cloud sea's ground (an area over the clouds, R.sky: where the brink blocks leave a gap
+  // a slide ends at the waterline all the same), before ground he can stand on: its way down {dx, dz}; else null (and at
+  // once in a game that has built no brink: physics.brinks)
+  brinkFace(x, z) {
+    const P = this.game.physics, T = P.terrain, p = this.pos;
+    if (!P.brinks) return null;
+    const st = P.steepAt(x, z, p.y);
+    if (!st || P.groundAt(x, z, p.y) > p.y + 0.01) return null;
+    const sky = !!this.game.room?.sky;
+    let cx = x, cz = z, d = st;
+    for (let k = 0; k < 56; k++) {
+      for (let ni = 0, NL = P.near(cx, cz); ni < NL.length; ni++) { const c = NL[ni]; if (c.brink && c.enabled && P._inside(c, cx, cz, this.radius)) return st; }
+      if (sky && T.heightAt(cx, cz) < WATER_FLOOR) return st;
+      if (k && !(d = P.steepAt(cx, cz, T.heightAt(cx, cz) + 0.3))) return null;   // (ground to stand on, or a floor, before it)
+      cx += d.dx * 0.25; cz += d.dz * 0.25;
+    }
+    return null;
   }
 
   // somewhere he can stand after a hop: not steep, not water, nothing solid there, and the ground round it (0.45 m)

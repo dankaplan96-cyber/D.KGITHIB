@@ -159,7 +159,7 @@ const CH_KI_A = 60, CH_KI_STEP = 0.5;   // (CAM-EASE-IN: the keep rules' entry e
 const CH_KI_WAYS = 3, CH_KI_BLEND = 1, CH_KI_MID = [0.5, 0.4, 0.6];   // (CAM-EASE-ROUND: the ways tried for that entry's next spot — straight, round his pivot, round it tilt first: _easeWay; an entry over CH_KI_BLEND m none of them eases, split over two frames at a spot CH_KI_MID of the way: _chase)
 const CH_KT_A = 30, CH_KT_T = 0.6, CH_VCAP_A = 30, CH_VCAP_AFTER = 1;   // (CAM-EASE: the "tilt" keep-out let go over play time — speeding up at most CH_KT_A m/s², for at most CH_KT_T s —; the turn's cap, under a lock-on and CH_VCAP_AFTER s after it, at most CH_VCAP_A rad/s²: _chase)
 // CAM-KEYWALK: the pad off a tall box's sides near its top (m: pad, the band under the top, how tall over the ground)
-const CH_CAP_PAD = 0.5, CH_CAP_BAND = 1.8, CH_CAP_TALL = 3.5, CH_CAP_UP = 0.45;
+const CH_CAP_PAD = 0.5, CH_CAP_AUTO = 1.0, CH_CAP_BAND = 1.8, CH_CAP_TALL = 3.5, CH_CAP_UP = 0.45, CAP8 = [[1, 0], [-1, 0], [0, 1], [0, -1], [0.71, 0.71], [0.71, -0.71], [-0.71, 0.71], [-0.71, -0.71]];
 const CH_OVER_SET = [[CH_OVER_ARMS[0], CH_OVER_P], ...CH_OVER_HI.map((a) => [a, CH_OVER_HI_P]), ...CH_OVER_ARMS.slice(1).map((a) => [a, CH_OVER_P])];
 // (the lead's look-ahead turn at most CH_LEAD_YAW rad: a quick turn's spring speed times CH_LEAD s read headings well past
 // where the view ever goes; its pivot risen with the ground ahead, at most CH_LEAD_RISE m a metre: CAM-STAIRS)
@@ -169,6 +169,15 @@ const CH_LEAD_YAW = 0.42, CH_LEAD_RISE = 1.0;
 // CH_NEAR_KEEP m beyond the cut (it shrinks back to the camera's own near plane as the arm comes in). Every other view
 // (rooms, scripted shots, cinematics, the story's reveal beats) keeps the camera's own near plane.
 const CH_NEAR_CUT = 1.0, CH_NEAR_KEEP = 2.0;
+// CAM-30 (OPEN-TASKS #30, "the camera goes into a wall"; tests/camwalls.mjs): the cut never reaches into what the camera
+// knows to be solid — the ground, a scenery volume (a house's walls and roof, a cliff block), a wall-like collider —: the
+// near plane cut a hole into the roof or the rock face beside the lens and its inside showed (Citadel's house corners,
+// the isles' cliffs, 0.1–1.3 s at a time). Its middle, its corners and its edges' middles are kept CH_NP_GAP m out of
+// them (CH_NP_GROUND over the ground; off a tall volume's sides near its top as the lens keeps, _capVol); where they are
+// not, the near plane comes in to the furthest that is (by halving), down to the camera's own. Only the lens's depth of
+// cut changes: the camera stands and turns as before. Posts, rails and thin trunks (a collider narrower than CH_NP_THIN)
+// are still cut, as NEAR-CUT means to
+const CH_NP_GAP = 0.15, CH_NP_GROUND = 0.3, CH_NP_THIN = 0.6, CH_NP_OUT = 1.5, NP9 = [[0, 0], [-1, -1], [1, -1], [1, 1], [-1, 1], [0, -1], [0, 1], [-1, 0], [1, 0]];
 const CH_SHOULDER = 0.22, CH_LOCK_K = 0.45, CH_LOCK_MAX = 4, CH_LOCK_ARM = 0.3, CH_LOCK_ARM_MAX = 3;
 // CAM-CLEAR-2 (AUDIT-CH12 #1, #2, #12-#15: at Far the Follow camera collapsed to a few metres in the fort yard, at the
 // station gate and the beam pad, out of the house door and in the lane by the Bug house; rose ~24 m at the foot of the
@@ -370,6 +379,13 @@ function outside(c, x, z) {
 //  added: physics.js, occlude.js); was a shared Set, whose clear() made a new table and whose adds grew it again, a dozen
 //  queries a step: the largest garbage of the camera's clearance)
 let _stamp = 0;
+// CAM-30: how far (x, z) lies outside a scenery volume's footprint (0 on it)
+function volOut(v, x, z) {
+  const dx = x - v.x, dz = z - v.z;
+  if (v.kind === 'rev') return Math.max(0, Math.hypot(dx, dz) - v.R);
+  const lx = dx * v.cos - dz * v.sin, lz = dx * v.sin + dz * v.cos;
+  return Math.hypot(Math.max(0, Math.abs(lx) - v.hw), Math.max(0, Math.abs(lz) - v.hd));
+}
 const _tall = [];   // (_keepOut's colliders too tall to rise over)
 const _cells = [], NO_SKIP = new Set(), NONE_V = [], _near3 = [], _inF = [];
 const _postVox = new WeakMap();   // (CAM-SIGNPOST: a post's collider → its boards' cells, or null: _postProps)
@@ -540,18 +556,73 @@ export class CameraRig {
     const cam = this.cam;
     this._fid = (this._fid || 0) + 1; this._busy = true;   // (G1-CAM: a frame's own answers, see _sees)
     try { this._update(dt, focus, heroAngle, moving, input, cam); } finally { this._busy = false; }
-    this._lens(focus);
+    this._lens(focus, dt);
   }
   // NEAR-CUT: the near plane for this frame's view (see CH_NEAR_CUT)
-  _lens(focus) {
+  _lens(focus, dt = 1 / 60) {
     const cam = this.cam;
     this.near0 ??= cam.near;
     let n = this.near0;
     if (!this.cine && !this.override && !this.iso && this.mode === 'follow' && focus) {
       const d = Math.hypot(cam.position.x - focus.x, cam.position.y - (focus.y + 1.0), cam.position.z - focus.z);
       n = Math.max(this.near0, Math.min(CH_NEAR_CUT, d - CH_NEAR_KEEP));
-    }
+      // (CAM-30: drawn in at once where the cut would reach a solid; let out again at most CH_NP_OUT m/s, so a post or an
+      //  eave the cut takes away again comes and goes gradually, not in a flicker as the lens slides along a wall)
+      const clear = n > this.near0 + 1e-3 ? this._nearClear(n) : n;
+      this._npCut = this._npCut == null ? clear : Math.min(clear, this._npCut + CH_NP_OUT * Math.min(dt, 0.1));
+      n = Math.max(this.near0, this._npCut);
+    } else this._npCut = null;
     if (Math.abs(cam.near - n) > 1e-4) { cam.near = n; cam.updateProjectionMatrix(); }
+  }
+
+  // CAM-30: the furthest near plane up to n whose nine points (NP9) stand CH_NP_GAP m out of the solids the camera knows
+  _nearClear(n) {
+    const cam = this.cam;
+    cam.updateMatrixWorld();
+    const e = cam.matrixWorld.elements, t = Math.tan((cam.fov * Math.PI) / 360) / (cam.zoom || 1), a = cam.aspect, c = cam.position;
+    const hit = (m) => {
+      const hy = t * m, hx = hy * a;
+      for (let i = 0; i < NP9.length; i++) {
+        const u = NP9[i][0] * hx, w = NP9[i][1] * hy;
+        if (this._npSolid(c.x - e[8] * m + e[0] * u + e[4] * w, c.y - e[9] * m + e[1] * u + e[5] * w, c.z - e[10] * m + e[2] * u + e[6] * w)) return true;
+      }
+      return false;
+    };
+    if (!hit(n)) return n;
+    let lo = this.near0, hi = n;
+    for (let i = 0; i < 7; i++) { const m = (lo + hi) / 2; if (hit(m)) hi = m; else lo = m; }
+    return lo;
+  }
+
+  // CAM-30: is (x, y, z) within CH_NP_GAP of the ground, a scenery volume (the camera's own ones too: a pipe is drawn
+  // solid) or a collider at least CH_NP_THIN across (not a post, a rail, a sign's pole, a thin trunk)?
+  _npSolid(x, y, z) {
+    const T = this.terrain, P = this.physics, occ = this.occ?.(), g = CH_NP_GAP;
+    if (T && T.heightAt(x, z) > y - CH_NP_GROUND) return true;
+    if (P) {
+      const L = P.near(x, z);
+      for (let ci = 0; ci < L.length; ci++) {
+        const c = L[ci];
+        if (!c.enabled || c.fades || (c.camSkip && occ) || y <= c.bottom - g || y >= c.top + g) continue;
+        if (c.type === 'cyl' ? c.r < CH_NP_THIN / 2 : Math.min(c.hw, c.hd) < CH_NP_THIN / 2) continue;
+        if (P._inside(c, x, z, g)) return true;
+      }
+    }
+    if (occ) {
+      const sv = ++_stamp;
+      for (let gi = 0; gi < 4; gi++) {
+        const L = vnear(occ, x + GAP4[gi][0] * CH_CAP_AUTO, z + GAP4[gi][1] * CH_CAP_AUTO);
+        for (let vi = 0; vi < L.length; vi++) {
+          const v = L[vi];
+          if (v._cam === sv) continue;
+          v._cam = sv;
+          if (y < v.y0 - g || y > v.top + CH_CAP_UP || volOut(v, x, z) > CH_CAP_AUTO + g) continue;
+          for (let k = 0; k < GAP11.length; k++) { const K = GAP11[k], px = x + K[0] * g, py = y + K[1] * g, pz = z + K[2] * g; if (py >= v.y0 && py <= occ.topAt(v, px, pz)) return true; }
+          if (this._capVol(v, x, y, z, occ)) return true;   // (its eaves and cornice, as the lens keeps off them)
+        }
+      }
+    }
+    return false;
   }
 
   _update(dt, focus, heroAngle, moving, input, cam) {
@@ -901,6 +972,26 @@ export class CameraRig {
           }
         }
       }
+    }
+    return false;
+  }
+
+  // CAM-30: is (x, y, z) within CH_CAP_PAD of a tall scenery volume's sides (more than CH_CAP_TALL over the ground) in
+  // the band CH_CAP_BAND under its top there (up to CH_CAP_UP over it) — where a house's eaves, cornice and parapet, a
+  // tower's crenels, a roof's boards stand out of its volume, as _solidAt keeps off a tall collider's? (The near plane's
+  // test only, _npSolid: the same pad on the lens's own spot moved the camera in tight spots — camwalls' arm rate p95
+  // 47 → 66 m/s, a building walk's largest step 4.8 → 16.7°/frame — and was dropped.)
+  _capVol(v, x, y, z, occ) {
+    if (v.camOnly || v.walkUnder || y > v.top + CH_CAP_UP) return false;
+    const T = this.terrain;
+    if (v._capTall === undefined) v._capTall = !T || v.top - Math.max(v.y0, T.heightAt(v.x, v.z)) > CH_CAP_TALL;
+    if (!v._capTall) return false;
+    // (a volume made from a collider — occAuto's, a builder's occCollider —, is the walls' box: the roof drawn over them
+    //  overhangs it further — Desert Island's houses' roof slabs 0.7–0.9 m —: CH_CAP_AUTO off it)
+    const pad = v.src ? CH_CAP_AUTO : CH_CAP_PAD;
+    for (let ri = 0; ri < CAP8.length; ri++) {
+      const t = occ.topAt(v, x + CAP8[ri][0] * pad, z + CAP8[ri][1] * pad);
+      if (t > -Infinity && y < t + CH_CAP_UP && y > t - CH_CAP_BAND && y >= v.y0) return true;
     }
     return false;
   }

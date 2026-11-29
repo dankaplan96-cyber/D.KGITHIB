@@ -63,7 +63,11 @@ const tour = async (tag) => {
     }, d);
     await shot(tag + '-in-' + d.room);
     const o = await ev((d) => {
-      const G = game, e = G.room?.exits?.find((x) => !x.room || x.room === 'zeelich') || G.room?.exits?.[0];
+      // (SMALLFIX-27B: out by the way he came in. The terminal has two since P83 item 10 (2183c93a): the door from the
+      //  bridge and the gate from the deck; in by the gate, the first exit (the door's) put him 7.84 m from the gate he
+      //  came in by. The exit nearest where he stands inside is his own door's; a room with one exit is as before)
+      const G = game, h0 = G.hero.pos, ex = (G.room?.exits || []).filter((x) => !x.room || x.room === 'zeelich');
+      const e = ex.sort((a, b) => Math.hypot(a.x - h0.x, a.z - h0.z) - Math.hypot(b.x - h0.x, b.z - h0.z))[0] || G.room?.exits?.[0];
       if (!e || G.room?.outdoor) return { out: 'no exit' };
       const t = P.through(e.x, e.z); const h = G.hero.pos;
       for (let i = 0; i < 20; i++) G.frame(1 / 30, false);

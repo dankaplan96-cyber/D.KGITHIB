@@ -177,10 +177,16 @@ const old = await ev(() => {
   for (const key of ['observatory', 'network']) {
     setChapter(key, {});
     out[key] = Object.fromEntries(['yorna', 'pim', 'lhar1', 'lhar2', 'lhar3'].map((id) => { const n = G.npcs.find((q) => q.def.id === id); return [id, n.present ? +(n.pos.x - M.group.position.x).toFixed(0) : null]; }));
+    // (SMALLFIX-27B: since P109 part 2 (d67e5d2a, 23.11) a chapter-7 save that has not met Sefa has "The wrong roof" ahead
+    //  (rf_v): Pim is up on the peak by Sefa's signalling shutter (story/observatory.js RoofThread.place, M.shutter.pim),
+    //  not in Lhar's square and not at the monastery. This check is from 8.11)
+    const pim = G.npcs.find((q) => q.def.id === 'pim'), sp = M.shutter?.pim;
+    out[key].roof = !!G.flags.rf_v && G.story.cur?.key === 'observatory';
+    out[key].pimShutter = pim?.present && sp ? +Math.hypot(pim.pos.x - sp.x, pim.pos.z - sp.z).toFixed(2) : null;
   }
   return out;
 });
-check('a save with only chapter 7\'s or 10\'s key: Yorna, Pim and the three are at the monastery (x > 25), not in Lhar\'s square', Object.values(old).every((o) => Object.entries(o).every(([id, x]) => x === null ? id === 'pim' : x > 25)), old);
+check('a save with only chapter 7\'s or 10\'s key: Yorna, Pim and the three are at the monastery (x > 25), not in Lhar\'s square; in chapter 7 with the wrong roof ahead, Pim up by the shutter', Object.values(old).every((o) => Object.entries(o).every(([id, x]) => id === 'roof' || id === 'pimShutter' ? true : id === 'pim' && o.roof ? o.pimShutter !== null && o.pimShutter < 1.5 : x === null ? id === 'pim' : x > 25)) && old.observatory.roof, old);
 
 // ---------------------------------------------------------------- the epilogue
 iso('the epilogue by its flags (ep_dinner, ep_free)');
@@ -199,7 +205,12 @@ iso('chapter 7 by its flags; saved at the monastery yard; then 99 damage');
 await ev(([D]) => { setChapter('observatory', { ...D, c7_started: true }); const G = game, Y = G.rooms.hamalayi.monastery.yard; G.hero.pos.set(Y.x, G.physics.groundAt(Y.x, Y.z + 3, 60), Y.z + 3); P.settle(); G.save(false); }, [DONE6]);
 const dd = await ev(() => { const G = game, h = G.hero; h.clovers = 0; h.invuln = 0; h.damage(99, null); G.step(3); return { state: G.state }; });
 check('a death in the Hamalayi: Game Over', dd.state === 'gameover', dd);
-await page.click('#gameover [data-act="retry"]');
+// (SMALLFIX-27B: Retry reloads the page (main.js reloadInto, 0.5 s after the click). The wait for the boot ran on the old
+//  page, before the reload, and passed at once; the reload then dropped the next wait, and the check read the new page
+//  while it was still loading. Now the reload's own load event first, as francos and isles-bar do)
+const reloaded = page.waitForEvent('load', { timeout: 600000 });
+await page.click('#gameover [data-act="retry"]', { timeout: 60000, noWaitAfter: true });
+await reloaded;
 await page.waitForFunction(() => window.game && document.querySelector('#loading').classList.contains('hidden') && !window.game.preparing, null, { timeout: 600000 });
 await page.waitForFunction(() => game.state === 'play', null, { timeout: 120000 }).catch(() => {});
 await page.addScriptTag({ path: new URL('./lib/player.js', import.meta.url).pathname });
