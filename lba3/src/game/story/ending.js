@@ -263,7 +263,8 @@ export function playEnding(epi, done) {
       // the scene compiled with the island's own lights (the pass above saw the house's), then drawn unseen from the start,
       // the middle and the end of the two shots that follow the house (their draw batches and shadow casters made, with
       // their programs), and back in. `?endwarm=0`: as before (the A/B)
-      if (WARM_OUT) {
+      // (not once the film is over: a skip during the compile's await has run finish() already, cinematic.js)
+      if (WARM_OUT && c.state === 'prep') {
         const cam = g.camera, keepP = cam.position.clone(), keepQ = cam.quaternion.clone(), keepF = cam.fov, lk = V(0, 0, 0);
         try {
           g.exitRoom(homeOut, true, true); shown(false);

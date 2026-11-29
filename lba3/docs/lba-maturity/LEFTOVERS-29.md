@@ -22,7 +22,9 @@ Tests run, once each, as the user asked: the new `tests/exp-survey.mjs` and `tes
   given. The cast's closest approach to a Kesh door trigger over 90 s of their rounds: Tarra 1.24 m (house 2, her mark
   before her house), the weaver 3.6 m, everyone else over 8 m.
 - Also: segment 08's "Tarra" step had no `fail`, so a missed talk passed unseen. It now fails without her clover.
-- Not run again (the user's rule): segment 08 itself.
+- **Open: what walked him into house 3** (not reproduced). In the next segment 08 run, look for the new line
+  `go: (x, z) is not in ih_…: out by its door first`: it names the walk.
+- Not run (the user's rule): segment 08 itself.
 
 ## 2. P171 — a test for chapter 13 "The Cradles" (`survey`) — `tests/exp-survey.mjs` (new)
 
@@ -53,8 +55,9 @@ Tests run, once each, as the user asked: the new `tests/exp-survey.mjs` and `tes
   - `?endwarm=0` gives the old path (the A/B).
 - **Profile (SwiftShader, `probe-ending.mjs`).** The film stepped at 1/30 s and drawn from 8.6 s to 20.7 s. Each step reads
   the game's own job counters: programs, geometries, textures, draw and shadow batch builds, shadow-cache rebuilds.
-  These are counts, not GPU time. Two runs of each, at the load of a shared machine (`captures/leftovers29/probe-ending-1.log`,
-  `-2.log`). "Worst step" is wall time for step plus draw on SwiftShader: it shows where, not how long on a GPU.
+  Two runs of each, on a shared, loaded machine (`captures/leftovers29/probe-ending-1.log`, `-2.log`).
+  - **The count that repeated in both runs:** at the 19.2 s cut, 5 new geometries before, 0 after.
+  - "Worst step" is wall time for step plus draw on SwiftShader. It varied 8× between runs: indicative only.
 
   | stretch | before (`?endwarm=0`) | after |
   |---|---|---|
@@ -63,16 +66,23 @@ Tests run, once each, as the user asked: the new `tests/exp-survey.mjs` and `tes
   | the prepare under black | 2.7 / 1.8 s | 2.3 / 1.5 s (the run-to-run spread is larger than the difference) |
 
   - No program was compiled in any stretch, before or after: the prepare's compile already makes them.
-  - On SwiftShader the cut's cost is the first draw with the new set, not counted as a job. Drawing it unseen under the
-    black takes it away.
-- **The 9.8–19.2 s shot (`probe-square.mjs`, drawn frame by frame from 10.4 to 16.6 s).**
+  - At the 9.8 s cut no job was counted either way. Its slow first frame is most likely the first draw with the new set,
+    which the unseen draw under the black now makes; shown only by wall time, so indicative.
+- **The 9.8–19.2 s shot (`probe-square.mjs`, drawn frame by frame from 10.4 to 16.6 s): no discrete job found.**
   - Each frame: about 270 draw calls and 1.02 M triangles; no program, geometry, texture, batch or shadow-cache job.
-  - Every ~0.5 s a frame takes 0.4–1.7 s on SwiftShader with *the same* calls and triangles as its neighbours (median
-    frame 5 ms of submission). That is the software GPU's backlog showing on the CPU, not a job the game starts.
-  - So the stutter is the shot's GPU load: the scene is heavy and steady. It can only be measured with GPU timing on the
-    GTX. Nothing here was cut from the shot's art.
-- **Open: a hardware check of the 9.8–19.2 s shot's stutter (the GTX 1050).** SwiftShader cannot measure GPU time. The
-  row stays open for that.
+  - Every ~0.5 s a frame took 0.4–1.7 s on SwiftShader with *the same* calls and triangles as its neighbours (median
+    5 ms of submission).
+  - Those frames are most likely the probe's own doing: about 190 frames drawn back to back inside one page call, with
+    nothing presented. They are not evidence about the game.
+  - The load is not unusual: ORDER-84 measured the same GTX at 56 fps on the plateau with 616 calls and 1.68 M
+    triangles.
+  - **The cause of the stutter on the GTX is not established.** Nothing was cut from the shot's art.
+- **Open: the 9.8–19.2 s shot on the GTX 1050.** Needs a per-frame trace there (`game.perf.buf` jobs, the Performance
+  panel). Also check the warmed cuts on that machine.
+- **Not run (the user's rule):** `tests/ending-film.mjs`, which covers the film's skip, replay and end state that this
+  prepare change touches.
+  - The block is guarded so a skip during the compile's await leaves it out (`c.state === 'prep'`).
+  - Its room changes are the film's own quiet ones (`enterRoom` / `exitRoom` with `quiet`): no music mood, no save.
 
 ## 4. P148 — `game.autoQ.report()` under a hand-picked quality (commit 784a36b9)
 
@@ -84,7 +94,8 @@ Tests run, once each, as the user asked: the new `tests/exp-survey.mjs` and `tes
   - the battery profile when on.
   Under Auto the line is unchanged, byte for byte.
 - **Also fixed (the game).** A hand pick after Auto kept Auto's lean far-culling settings (people at half rate, small parts
-  dropped): `applyGraphics` set everything else back but not those. They are now reset to every preset's own.
+  dropped): `applyGraphics` set everything else back but not those. They are now reset to every preset's own. **Source-reviewed only:** in the probe Auto stayed at High, so the lean state
+  never arose.
 - **Probe A, after:**
   - Auto: `runs: High: resolution 100 %, MSAA 4×, bloom, …`
   - Medium by hand: `runs: medium preset (by hand): pixel ratio 1 × 100 % now, MSAA 2×, no bloom, plain shadow edges, shadow map 1024, medium small shadows, 4 lamps, full-rate animation, full far detail`
@@ -108,9 +119,9 @@ Tests run, once each, as the user asked: the new `tests/exp-survey.mjs` and `tes
   - Otringal 2241 → 1770 stones;
   - the Platform 433 → 369;
   - Under Celebration 182 and Celebration 17, unchanged.
-  - The total, 2338, is back near PATHS-140B's approved 2318. The ~550 stones the feet pieces had added stood under
-    houses and fences.
-  - Not pictured.
+  - The total, 2338, is back near PATHS-140B's approved 2318. That is consistent with the removed stones standing under
+    houses and fences, as at the Platform spot. Elsewhere it was not checked one by one.
+  - **Not inspected:** no picture was taken.
 - **Result (one run of `path-ends`, every area, `SHOTS=0`): PASS, 5 of 5 checks, 0 faults** (`captures/leftovers29/path-ends.log`).
   - P140: 58 found (EDGE 53, LOT 5), none a fault.
   - Patch outlines: kerb 1025, wall 203, face 15, none 2 (no 2 m run).
@@ -132,8 +143,15 @@ Tests run, once each, as the user asked: the new `tests/exp-survey.mjs` and `tes
   - a triangle with a zero-normal vertex and less than 1 cm² of area is made exactly degenerate (all three indices on
     one vertex: never drawn; index ranges unchanged);
   - a larger one would take its face's normal (none is known).
-- **After (probe C):** 0 triangles with a zero normal and any area left, in all meshes at a new game (Citadel). fix-p155b's
-  shader guard stays.
+- **After:**
+  - Probe C: 0 triangles with a zero normal and any area left at a new game (Citadel).
+  - `probe-normals-all.mjs`, every region group built (133: the outdoor areas, the isles, every room; 11,274 meshes):
+    **0**.
+  - fix-p155b's shader guard stays.
+- **A cost of the mend.** The collapsed sliver no longer covers its hairline. At the stair's end caps that can leave a
+  sub-pixel crack where the sliver closed the cap; with the shader guard it had been shading correctly. A watertight
+  variant keeps the triangle and borrows the cap's normal from a coincident vertex. It was not done. Not inspected in a
+  picture.
 - **The negative colours: not reproduced here (BLOCKED on the GTX).**
   - Probe C read the scene drawn into a half-float target as raw halves, at four views: the fort wall west of the
     square, the street by the house, the square, the plateau. Result: 0 negative, 0 NaN, 0 Inf components.
@@ -142,14 +160,23 @@ Tests run, once each, as the user asked: the new `tests/exp-survey.mjs` and `tes
   - Every terrain split term was read in the source (`terrain.js` ROCK/PAVE/LAWN splits, EDGE_CUT). Each is
     non-negative for non-negative inputs. The renderer's global light-chunk patches add or multiply only saturated
     terms.
+  - Probe C2 read the same during the title's fly-over (ORDER-85's own view on the GTX, 8 frames): 0 negative, 0 NaN.
+  - The local agent's fuller note is not in the repository: the commits `3afd813d` and `da2013aa` carry only the summary.
   - So nothing here pins the "chunk". The −5,424 values were seen only on the GTX (ORDER-85). The next step is a
     per-material read there: the probe's half-float read with the materials switched one class at a time.
   - P155's bloom guard stays.
+
+## Not run, recommended (the user's rule: one run each of the two above)
+- `tests/playthrough/08-steam.mjs` (the new `P.go` guard, the Tarra step's `fail`).
+- `tests/island-doors.mjs`, `tests/door-sweep.mjs`: their walks start inside rooms; the guard applies only to a
+  target more than 150 m from the room.
+- `tests/ending-film.mjs` (P147).
+- `tests/worldfit.mjs` or `tests/overlaps.mjs` on the mended merges (P155).
 
 ## Changed paths
 `src/engine/autoapply.js`, `src/main.js` (P148) · `src/game/zislands.js`, `tests/lib/pathends.js` (isles) ·
 `src/engine/degenerate.js` (new), `src/game/kit.js`, `src/game/island.js`, `src/game/zeelich.js` (P155) ·
 `src/game/story/ending.js` (P147) · `tests/lib/player.js`, `tests/playthrough/08-steam.mjs` (P171) ·
-`tests/exp-survey.mjs` (new) · `tools/leftovers29/*.mjs` (probes) · this file, `status.md`.
+`tests/exp-survey.mjs` (new), `tests/README.md` · `tools/leftovers29/*.mjs` (probes) · this file, `status.md`.
 
 Saves: nothing saved changed shape; no flag added. An old save loads as before.
