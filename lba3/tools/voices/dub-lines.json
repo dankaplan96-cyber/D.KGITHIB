@@ -3510,6 +3510,16 @@
    "ch": "zeelich",
    "id": "w4_raph",
    "key": "w211_song_4"
+  },
+  {
+   "ch": "steam",
+   "id": "hesk",
+   "key": "yl_hesk_first"
+  },
+  {
+   "ch": "project",
+   "id": "doran",
+   "key": "bt_doran_first"
   }
  ],
  "speaker": {},

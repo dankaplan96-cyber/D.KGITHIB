@@ -160,3 +160,9 @@ If a worker's branch exists without a report (the session ended), read its last 
 7. **Camera**: the clear-view swing on the pier / Modern controls (a design call for the user), awnings and sails for the
    camera's sight test.
 8. **Length**: the 15-hour target — chapter-balance.md's ledger; the user's own first-play time is the real measure.
+
+## Night of 29–30.11 (the user: "night mode, we meet tomorrow, continue by the plan")
+- When the v181 round says GO: publish to itch.io only (`[itch]` commit on the head that was tested + check the run). No artifact.
+- Keep 2 workers on the queue in order (CHECKLIST.he.md "בתור"): after CHAR-SHARP and the opening frame → P203 clutter pass (Citadel's harbour first, before/after for the user), the per-isle weather mixes, P80 puzzles (more interesting, not only clearer). Things that need the user's eye are built OFF by default with pictures for the morning.
+- Merge only what is approved or invisible (fixes, tests). New text: Hebrew + dub (credits ~52k left).
+- Morning: a short Hebrew summary MORNING-30-11.he.md + the checklist artifact updated.
