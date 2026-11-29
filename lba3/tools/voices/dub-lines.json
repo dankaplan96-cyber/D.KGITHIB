@@ -1,5 +1,5 @@
 {
- "about": "P170 dub.mjs: lines the static scan cannot see (keys built at run time), speaker overrides and skips. chapter1.js talk: case 'tim' / 'lulu' say 'c1_' + id (+ '_heat' once the water is back). prologue.js baseTalk: Pippa says pippaKey() (pr_pippa, pr_pippa_again in chapter 1; pr_pippa_shop later). Skipped: Doran's snore (not words; the Expressive voice keeps it). The rest of lines[]: heard in the running game by tools/voices/dub-sweep.mjs (every person present at the start of each chapter, talked to through the story). Then, so that a later visit in these chapters is dubbed too: the four prologue lines said with a speaker variable ([id, id === 'gilbert' ? ... ]), and the chapter-1-2 lines of the residents met (rs_<id>_dry/0/1/2/work/hot/g0/g1; Bram, Odile and Nell's side stories; Sefa's shop; the ticket counter's well/project lines). Second pass (28.11 night, DUB-170.md): Zoé's yard calls (openingsteps.js speak, tutorial.js t2_hint_*: bubbles, now voiced); the chapter 1-2 lines of PUZZLES-182 and STUCK-190 said in hero(...) lists; VESK-176's office-picture line (chapter 3); the chapter 1-2 lines of NPCS-179's new people (rs_<id>_dry/0/1/2/work/hot/g0/g1, Miss Bloop's case, Tibbo's bulb, Old Tim's namesake, Gleb's notes); Pico and Dot (premade voices now).",
+ "about": "P170 dub.mjs: lines the static scan cannot see (keys built at run time), speaker overrides and skips. chapter1.js talk: case 'tim' / 'lulu' say 'c1_' + id (+ '_heat' once the water is back). prologue.js baseTalk: Pippa says pippaKey() (pr_pippa, pr_pippa_again in chapter 1; pr_pippa_shop later). Skipped: Doran's snore (not words; the Expressive voice keeps it). The rest of lines[]: heard in the running game by tools/voices/dub-sweep.mjs (every person present at the start of each chapter, talked to through the story). Then, so that a later visit in these chapters is dubbed too: the four prologue lines said with a speaker variable ([id, id === 'gilbert' ? ... ]), and the chapter-1-2 lines of the residents met (rs_<id>_dry/0/1/2/work/hot/g0/g1; Bram, Odile and Nell's side stories; Sefa's shop; the ticket counter's well/project lines). Second pass (28.11 night, DUB-170.md): Zoé's yard calls (openingsteps.js speak, tutorial.js t2_hint_*: bubbles, now voiced); the chapter 1-2 lines of PUZZLES-182 and STUCK-190 said in hero(...) lists; VESK-176's office-picture line (chapter 3); the chapter 1-2 lines of NPCS-179's new people (rs_<id>_dry/0/1/2/work/hot/g0/g1, Miss Bloop's case, Tibbo's bulb, Old Tim's namesake, Gleb's notes); Pico and Dot (premade voices now). Third pass (29.11, DUB-170.md 'Third pass'): each later chapter's lines said with a key built at run time or a speaker held in a variable, read from the source: chapter 3's lighthouse dials (zoe 'c2_dial_' + dial), the Mill Lane bench dial (hero 'zt_dial_' + dial), Brel's 'up a touch' calls (zeelift.js k), Mother Snuff's and Bzizz's chapter-3 street word ('zl_snuff_i_' + ph, 'zl_bz_i_' + ph: pre and post).",
  "lines": [
   {
    "ch": "project",
@@ -865,6 +865,71 @@
    "ch": "project",
    "id": "dot",
    "key": "rs_dot_gone"
+  },
+  {
+   "ch": "zeelich",
+   "id": "zoe",
+   "key": "c2_dial_sun"
+  },
+  {
+   "ch": "zeelich",
+   "id": "zoe",
+   "key": "c2_dial_wave"
+  },
+  {
+   "ch": "zeelich",
+   "id": "zoe",
+   "key": "c2_dial_star"
+  },
+  {
+   "ch": "zeelich",
+   "id": "hero",
+   "key": "zt_dial_steady"
+  },
+  {
+   "ch": "zeelich",
+   "id": "hero",
+   "key": "zt_dial_double"
+  },
+  {
+   "ch": "zeelich",
+   "id": "hero",
+   "key": "zt_dial_triple"
+  },
+  {
+   "ch": "zeelich",
+   "id": "zl_brel",
+   "key": "zt_lunch_up"
+  },
+  {
+   "ch": "zeelich",
+   "id": "zl_brel",
+   "key": "zt_lunch_down"
+  },
+  {
+   "ch": "zeelich",
+   "id": "zl_brel",
+   "key": "zt_lunch_up2"
+  },
+  {
+   "ch": "zeelich",
+   "id": "zl_brel",
+   "key": "zt_lunch_down2"
+  },
+  {
+   "ch": "zeelich",
+   "id": "zmole2",
+   "key": "zl_snuff_i_pre"
+  },
+  {
+   "ch": "zeelich",
+   "id": "zmole2",
+   "key": "zl_snuff_i_post"
+  },
+  {
+   "ch": "zeelich",
+   "id": "zbee1",
+   "key": "zl_bz_i_pre"
   }
  ],
  "speaker": {},

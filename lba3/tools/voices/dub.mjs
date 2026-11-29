@@ -41,7 +41,10 @@ const CAST_FILE = join(LBA3, 'tools/voices/elevenlabs-cast.json');
 const LINES_FILE = join(LBA3, 'tools/voices/dub-lines.json');
 export const OUT = join(LBA3, 'assets/voice-el');
 const MODEL = 'eleven_multilingual_v2';
-const FORMAT = 'mp3_44100_128';
+// (third pass, 29.11: new lines at 64 kbps, half the size, as section 8 of DUB-170.md advised for speech; the first two
+//  passes' files stay at 128 kbps: the hash leaves the format out, so they are not rendered again. Each line's own
+//  format is in its manifest entry, `fmt`)
+const FORMAT = 'mp3_44100_64';
 const API = 'https://api.elevenlabs.io';
 export const LUFS_TARGET = -18;   // (each file's gain brings it here; the voice bus then mixes it like the Expressive voice)
 
@@ -52,8 +55,10 @@ export const LUFS_TARGET = -18;   // (each file's gain brings it here; the voice
 export const CHAPTERS = {
   well: { files: ['src/game/story/prologue.js', 'src/game/story/opening.js', 'src/game/story/openingsteps.js', 'src/game/story/hometap.js', 'src/game/story/well71.js'], npcs: 'src/game/story/prologue.js' },
   project: { files: ['src/game/story/chapter1.js', 'src/game/story/depotwatch.js', 'src/game/story/pumpline.js', ['src/game/story/wave4.js', /^p182_/]], npcs: 'src/game/story/chapter1.js' },
+  // (third pass, 29.11: chapter 3 whole: the story (chapter2.js), its arrival on Mill Lane (zeelift.js's zt_ lines and
+  //  Kell's vk_kell_lane; its cn_ and vk_ lines are chapter 9's) and the street's own puzzle (zeelife.js))
+  zeelich: { files: ['src/game/story/chapter2.js', ['src/game/story/zeelift.js', /^(zt_|vk_kell_lane$)/], 'src/game/story/zeelife.js'], npcs: 'src/game/story/chapter2.js' },
   // (VESK-176's beats said by a cast speaker; P192's hatch line; the rest of these chapters keeps the Expressive voice)
-  zeelich: { files: [['src/game/story/zeelift.js', /^vk_kell_lane$/]] },
   steam: { files: [['src/game/story/steam.js', /^p191_c5_/]] },
   council: { files: [['src/game/story/zeelift.js', /^vk_(?!kell_lane)/], ['src/game/story/cnline.js', /^vk_/]] },
 };
@@ -86,16 +91,37 @@ function scan(entry, E) {
   const out = [];   // { id, key, at (offset in the file), group (one array literal or one call), slot? }
   const isKey = (k) => k in E && (!only || only.test(k)) && (hasWords(E[k]) || (Array.isArray(E[k]) && E[k].some(hasWords)));
   const k0 = (k) => k in E && (hasWords(E[k]) || (Array.isArray(E[k]) && E[k].some(hasWords)));
-  const push = (id, key, at, group, slot) => { if (!NOT_SPEAKERS.has(id) && isKey(key)) out.push({ id: ids[id] || id, key, at, group, slot, file }); };
+  // (third pass: a speaker is a name the game has, n_<id>; a list of other words, ['pause', 'inventory', ...], is not)
+  const push = (id, key, at, group, slot) => { if (!NOT_SPEAKERS.has(id) && ('n_' + (ids[id] || id)) in E && isKey(key)) out.push({ id: ids[id] || id, key, at, group, slot, file }); };
   let m;
   // conversation pairs ['id', <expression naming one or more keys>]; the pairs of one conversation stand in one
   // bracketed list on one source line: that line is their group (their neighbours for previous_text / next_text)
   const lineOf = (i) => src.slice(0, i).split('\n').length;
-  const P = /\[\s*'([a-z][a-z0-9_]*)'\s*,\s*([^\[\]]*?)\]/g;
+  // (third pass: a pair whose speaker is a variable, [bal, 'key'] after `const bal = here ? 'baldino' : 'balradio'`:
+  //  the variable's last assignment within the 2,000 characters before it names the speaker, its first quoted name
+  //  the game has; a variable with no quoted name there, [id, ...], is listed in dub-lines.json instead)
+  const varOf = (v, at) => {
+    const back = src.slice(Math.max(0, at - 2000), at);
+    const as = [...back.matchAll(new RegExp('(?<![=!<>])\\b' + v + '\\s*=(?!=)\\s*([^;,\\n]*)', 'g'))].pop();
+    // (only a name, or a choice of two names: `here ? 'baldino' : 'balradio'`)
+    const ch = as && /(?:^|\?)\s*'([a-z0-9_]+)'(?:\s*:\s*'([a-z0-9_]+)')?\s*$/.exec(as[1].trim());
+    if (!ch) return null;
+    const q = [ch[1], ch[2]].find((x) => x && 'n_' + x in E);
+    return q || null;
+  };
+  const P = /\[\s*(?:'([a-z][a-z0-9_]*)'|([a-z][a-zA-Z0-9]*))\s*,\s*([^\[\]]*?)\]/g;
   while ((m = P.exec(src))) {
+    if (m[2] && !(m[2] = varOf(m[2], m.index))) continue;
+    m.splice(1, 2, m[1] || m[2]);
     const id = m[1];
     if (k0(id) && !('n_' + id in E)) continue;   // (a list of keys, not a pair)
     for (const k of m[2].matchAll(/'([a-z][a-zA-Z0-9_]*)'/g)) push(id, k[1], m.index, file + ':' + lineOf(m.index));
+    // (third pass: a key held in a variable, ['hero', key] after `const key = a ? 'k1' : b ? 'k2' : 'k3'`: the keys
+    //  quoted in that variable's assignments within the 1,500 characters before it)
+    if (/^\s*[a-z][a-zA-Z0-9]*\s*$/.test(m[2])) {
+      const v = m[2].trim(), back = src.slice(Math.max(0, m.index - 1500), m.index);
+      for (const as of back.matchAll(new RegExp('(?<![=!<>.\\w])' + v + '\\s*=(?!=)\\s*([^;\\n]*)', 'g'))) for (const k of as[1].matchAll(/'([a-z][a-zA-Z0-9_]*)'/g)) push(id, k[1], m.index, file + ':' + lineOf(m.index));
+    }
     // (a key built at run time, 'ct_feel_' + it.which: every key of that prefix and one more word; a prefix of two
     //  words at least, so 'c1_' + id is not every chapter line: those are listed in dub-lines.json)
     for (const k of m[2].matchAll(/'([a-z][a-z0-9]*_[a-z0-9]+_)'\s*\+/g)) for (const key of Object.keys(E)) if (key.startsWith(k[1]) && /^[a-z0-9]+$/.test(key.slice(k[1].length))) push(id, key, m.index, file + ':' + lineOf(m.index) + ':' + key);
@@ -288,7 +314,7 @@ async function dub(args, chs) {
       if (pass === 0 && meas.e > room && speed < 1.15 && sent + words.length <= budget) { speed = Math.min(1.15, +(speed * Math.min(1.15, (meas.e / room) * 1.02)).toFixed(3)); continue; }
       break;
     }
-    M.lines[e.name] = { file: e.name + '.mp3', key: e.key, i: e.i, speaker: e.speaker, voice: V.voice_id, as: V.as, ch: e.ch, words: e.words, hash: lineHash(e, V, speed), speed, bytes: buf.length, ...meas, ...(e.slot ? { slot: e.slot } : {}) };
+    M.lines[e.name] = { file: e.name + '.mp3', key: e.key, i: e.i, speaker: e.speaker, voice: V.voice_id, as: V.as, ch: e.ch, words: e.words, hash: lineHash(e, V, speed), speed, fmt: FORMAT, bytes: buf.length, ...meas, ...(e.slot ? { slot: e.slot } : {}) };
     n++;
     if (n % 10 === 0) { writeManifest(M); console.log(`${n}/${todo.length} lines, ${sent} characters sent`); }
   }
@@ -313,7 +339,7 @@ async function design(args) {
   const r = await api(key, '/v1/text-to-voice/create-previews', { voice_description: desc, text: sample });
   const ids = [];
   (r.previews || []).forEach((p, i) => { writeFileSync(join(out, `${id}-${i + 1}.mp3`), Buffer.from(p.audio_base_64, 'base64')); ids.push(p.generated_voice_id); });
-  writeFileSync(join(out, `${id}.json`), JSON.stringify({ desc, ids }, null, 1));
+  writeFileSync(join(out, `${id}.json`), JSON.stringify({ desc, ids, text: sample }, null, 1));   // (the words, for measuring the rate)
   const u1 = await used(key);
   console.log(`${ids.length} previews for ${id} in ${out}; the account's counter moved ${u1.used - u0.used}`);
 }
@@ -322,7 +348,9 @@ async function save(args) {
   const P = JSON.parse(readFileSync(join(out, `${id}.json`), 'utf8'));
   const gid = P.ids[(+args.pick || 1) - 1];
   const key = apiKey(args);
-  const name = 'LBA3 ' + id.replace(/^dw_/, 'Depot ').replace(/^./, (c) => c.toUpperCase());
+  // (the account's name for it: the character's English name, 'LBA3 Kell' for zl_kell; the first passes' as they were)
+  const E = (await text()).en;
+  const name = 'LBA3 ' + (id === 'dw_guard' ? 'Depot guard' : String(E['n_' + id] || id).replace(/^./, (c) => c.toUpperCase()));
   const r = await api(key, '/v1/text-to-voice', { voice_name: name, voice_description: P.desc, generated_voice_id: gid });
   C[id] = { voice_id: r.voice_id, option: +args.pick || 1, description: P.desc, settings: C[id]?.settings || { stability: 0.5, similarity_boost: 0.8, style: 0.3, speed: 1 } };
   delete C.cast?.[id];
@@ -372,4 +400,6 @@ async function main() {
   if (cmd === 'usage') { const u = await used(apiKey(args)); console.log(`${u.used} of ${u.limit} characters used this month`); return; }
   throw new Error('unknown command ' + cmd);
 }
-if (process.argv[1] === fileURLToPath(import.meta.url)) await main();
+// (third pass: not a top-level await: pack.mjs imports this module, and `dub` imports pack.mjs at its end; with the
+//  await, that import waited for this module, which waited for it, and the run ended unsettled before repacking)
+if (process.argv[1] === fileURLToPath(import.meta.url)) main().catch((e) => { console.error(String(e?.message || e)); process.exit(1); });
