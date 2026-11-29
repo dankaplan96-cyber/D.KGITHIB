@@ -87,7 +87,8 @@ export class LightPool {
     const dt = time == null || this._t == null ? Infinity : Math.max(0, Math.min(0.25, time - this._t));
     this._t = time;
     const S = this.slots, n = S.length, by = new Map(cand.map((c) => [c.s, c]));
-    for (const c of cand) if (S.some((x) => x.s === c.s)) c.near *= 0.85;   // (a lamp being shown keeps its light unless another is clearly nearer)
+    for (const c of cand) if (S.some((x) => x.s === c.s)) c.near *= 0.85;
+    for (const c of cand) if (c.s.userData.lsPri) c.near *= 0.05;   // (LIGHTING-SPEC: a lamp the play depends on — the guard's torch — before the others)   // (a lamp being shown keeps its light unless another is clearly nearer)
     cand.sort((a, b) => a.near - b.near);
     const want = new Set(cand.slice(0, n).map((c) => c.s));
     // (a lamp waiting for a light — the lantern switched on — has the leaving one fade twice as fast)

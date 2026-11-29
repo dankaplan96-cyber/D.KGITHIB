@@ -9,6 +9,7 @@ import { Kit, MAT, M, rbox, plane, cyl, sphere, torus, lathe, pipe, slab, soft, 
 import * as P from './props.js';
 import { dressHomeLife } from './homelife.js';
 import { mergeStatic } from '../engine/merge.js';
+import { LS, lightPools } from '../engine/lightspec.js';
 import { crystalShell, crystalCore, growCrystal, crystalCluster } from './crystallook.js';
 import { WL, buildWellWorks } from './wellworks.js';
 import { dressWorkshop } from './workshoplife.js';
@@ -405,6 +406,10 @@ function buildHouse(scene, physics) {
   k.add(plane(1.4, 0.5), sunM(0.12, 0.8), doorX, 0.06, HZ1 + 0.2, 0, { rx: -Math.PI / 2 });           // the threshold
   k.add(plane(1.6, 0.6), sunM(0.12, 0.85), doorX, 0.0, HZ1 + 0.68, 0, { rx: -Math.PI / 2 });            // the step outside
   k.add(plane(1.3, 1.5), sunM(0.25, 0.45), doorX, 0.75, HZ1 + 0.22);                                    // daylight in the doorway
+  // (LIGHTING-SPEC ?light=new: the room no longer takes the island's full sun as if it had no roof; its daylight comes in
+  //  at the windows: a soft square of it on the floor before each one, the north row's and the west row's)
+  if (LS.on) lightPools(B.group, [[0.6, HZ0], [2.8, HZ0], [-10.8, HZ0]].map(([x, z]) => ({ x: x + 0.35, z: z + 1.05, w: 1.25, d: 1.35, rect: true, col: '#ffe6c0', k: 0.3 }))
+    .concat([[HX0, 0.6], [HX0, 9.3]].map(([x, z]) => ({ x: x + 1.05, z: z + 0.3, w: 1.35, d: 1.25, rect: true, col: '#ffe6c0', k: 0.3 }))));
   R.exits.push({ ...B.world(doorX, HZ1 - 0.15), r: 0.75, to: 'outdoor' });
   R.spawn = { ...B.world(doorX, HZ1 - 1.6), a: Math.PI };
   k.at(doorX, 0, HZ1 - 0.75, 0, () => P.rug(k, 1.3, 0.8, ['#8a3a2a', '#5a2418', '#d8a040', '#e8d0a0', '#2a140c'], 4));
@@ -1526,14 +1531,18 @@ function buildProjOffice(scene, physics) {
   //  daylight that comes in at the open door. Every lamp now hangs where a light is; the corner light with no lamp is gone.
   //  It also answers the cloud's own note of 5.11, "Zoé's scene is too brightly lit": the office after hours.)
   R.indoor = { sun: 0.22, hemi: 0.42 };
+  // (LIGHTING-SPEC, P166 ?light=new: after hours the overhead lamps are turned down to a night glow; the desk lamps,
+  //  the hologram, the screens, the dado's cyan strip and the guard's torch light the room: officeAfterHours below)
+  const AH = LS.on;
   for (const [x, z] of [[-3.4, -2.2], [2.4, 1.2]]) {
     k.at(x, 0, z, 0, () => P.hangingLamp(k, 2.55, H + 0.2, { shade: '#3f8a86' }));
-    B.light('#f4ecdc', 22, 6.5, x, 2.45, z);
+    B.light('#f4ecdc', AH ? 3.5 : 22, AH ? 5 : 6.5, x, 2.45, z);
   }
-  const holoLight = B.light('#5ff4ff', 5, 6, tX, 1.9, tZ);
+  const holoLight = B.light('#5ff4ff', AH ? 6 : 5, 6, tX, 1.9, tZ);
   B.light('#fff2dc', 3.2, 4.5, doorX, 1.7, BZ + 0.7);   // (daylight in at the door)
-  for (const x of [-1.92, 3.2]) B.light('#bff6ff', 2.4, 3.4, x, 2.2, BZ + 0.35);
-  for (const z of [-1.2, 3.0]) B.light('#bff6ff', 2.4, 3.4, LX + 0.35, 2.2, z);
+  for (const x of [-1.92, 3.2]) B.light('#bff6ff', AH ? 1.4 : 2.4, 3.4, x, 2.2, BZ + 0.35);
+  for (const z of [-1.2, 3.0]) B.light('#bff6ff', AH ? 1.4 : 2.4, 3.4, LX + 0.35, 2.2, z);
+  if (AH) officeAfterHours(B, { H, LX, BZ, doorX, tX, tZ });
   R.updaters.push((dt, tt) => {
     fp.holo.rotation.y = tt * 0.4;
     fp.shell.rotation.x = Math.sin(tt * 0.3) * 0.15;
@@ -1544,6 +1553,36 @@ function buildProjOffice(scene, physics) {
   // the guard's loop around the blueprint table (world coords)
   R.patrol = [[-3.6, -2.5], [2.3, -2.5], [2.3, 2.9], [-0.6, 3.1], [-3.6, 2.9]].map(([x, z]) => [B.cx + x, B.cz + z]);
   return B.finish();
+}
+
+// LIGHTING-SPEC (P166, the user 28.11: "Zoé's MINI-MISSION … darker: after hours"; ?light=new only): a lamp on each
+// desk (a warm pool on the desk and the floor before it: where she can be seen), soft authored pools under them, the
+// hologram's cyan round the table and the open door's daylight on the tiles, so the room reads at Low's 2 real lamps
+// too; the dark between the desks is where she sneaks. The guard's torch: a lamp marker the lighting controller moves to
+// where his beam ends (engine/lightspec.js torch), first in the light pool (lsPri). No collider or prompt changes.
+function officeAfterHours(B, { LX, BZ, doorX, tX, tZ }) {
+  const k = B.k, R = B.room, pools = [];
+  // (each clear of its desk's monitors: their cases are 0.52 m wide round x = ±0.31 on the two-screen desks; iry turns
+  //  the lamp so its shade runs front to back where the desk's end is narrow)
+  const lamp = (x, z, ry, lx, lz, iry = 0) => {
+    k.at(x, 0.78, z, ry, () => k.at(lx, 0, lz, iry, () => P.deskLamp(k, { shade: '#2f8a6a' })));
+    const c = Math.cos(ry), s = Math.sin(ry), wx = x + lx * c + (lz + 0.12) * s, wz = z - lx * s + (lz + 0.12) * c;
+    B.light('#ffcf8c', 4.2, 3.6, wx, 1.25, wz);
+    // the floor's pool: before the desk (where the chair stands), a little off the lamp's side
+    const fx = x + (lx * 0.5) * c + 0.75 * s, fz = z - (lx * 0.5) * s + 0.75 * c;
+    pools.push({ x: fx, z: fz, w: 2.3, d: 1.9, rot: ry, col: '#ffc884', k: 0.42 });
+  };
+  lamp(-3.6, BZ + 0.45, 0, 0.655, 0.1, Math.PI / 2);    // desk 1 (back wall)
+  lamp(1.65, BZ + 0.45, 0, -0.655, 0.1, Math.PI / 2);   // desk 2 (back wall), the lamp towards locker 2
+  lamp(LX + 0.42, 1.75, Math.PI / 2, -0.55, -0.2);       // desk 3 (west wall)
+  lamp(3.82, 0, -Math.PI / 2, -0.55, -0.18, Math.PI / 2);   // the east desk island (clear of its shaft monitor)
+  pools.push({ x: tX, z: tZ, y: 0.02, w: 4.0, d: 3.2, col: '#5fe8f0', k: 0.3 });               // the hologram's cyan round the table (over the rug)
+  pools.push({ x: doorX, z: BZ + 1.2, w: 1.5, d: 2.0, rect: true, col: '#fff0d8', k: 0.32 });    // the yard's daylight in at the open door
+  for (const [x, z] of [[-3.4, -2.2], [2.4, 1.2]]) pools.push({ x, z, w: 2.0, col: '#f4e2c0', k: 0.12 });   // the overheads' night glow
+  lightPools(B.group, pools);
+  const torch = B.light('#ffe2a0', 0, 3.8, 0, 1, 0);
+  torch.userData.lsOn = 4.5; torch.userData.lsPri = true;
+  R.lsTorch = torch;
 }
 
 // ------------------------------------------------------------------ the station's control room
