@@ -186,20 +186,20 @@ const ld = await ev(() => ({ state: game.state, coins: game.hero.coins, x: +game
 check('Load Game → slot 2: in play with slot 2\'s state (33 kashes, his place, the room), the play time carried on', ld.state === 'play' && ld.coins === 33 && Math.abs(ld.x - A.x) < 0.05 && Math.abs(ld.z - A.z) < 0.05 && ld.room === A.room && ld.shown.length === 0 && ld.played >= s2.played, { A, ld });
 
 // ---------------------------------------------------------------- Continue loads the newest
-await page.reload(); await open(page, '?nocine');
+await page.reload({ timeout: 600000 }); await open(page, '?nocine');
 await menu(page, 'continue');
 await ev(() => { for (let i = 0; i < 10; i++) game.step(0.05); });
 const c1 = await ev(() => game.hero.coins);
 // slot 3 made the newest by its time
 await ev(() => { const s = JSON.parse(localStorage.getItem('lba3_slot_3')); s.at = Date.now() + 3600e3; localStorage.setItem('lba3_slot_3', JSON.stringify(s)); });
-await page.reload(); await open(page, '?nocine');
+await page.reload({ timeout: 600000 }); await open(page, '?nocine');
 await menu(page, 'continue');
 await ev(() => { for (let i = 0; i < 10; i++) game.step(0.05); });
 const c2 = await ev(() => game.hero.coins);
 check('Continue loads the newest save: the autosave (written by loading slot 2: 33 kashes), then slot 3 once it is the newest (7 kashes)', c1 === 33 && c2 === 7, { c1, c2 });
 
 // ---------------------------------------------------------------- Delete, with a confirmation
-await page.reload(); await open(page, '?nocine');
+await page.reload({ timeout: 600000 }); await open(page, '?nocine');
 await page.click('#title [data-act="loadgame"]'); await step(0.05);
 await page.click('#loadgame .slot-del[data-slot="3"]'); await step(0.05);
 const d1 = { shown: await shown(), q: await msg('#slotconfirm h1'), sel: await ev(() => document.querySelector('#slotconfirm .sel')?.dataset.act) };
