@@ -364,6 +364,10 @@ const S7c = await page.evaluate(async (byWho) => {
   if (!R || !n) return { none: true };
   const e = byWho[n.def.id];
   G.hero.pos.set(n.pos.x + 1.2, n.pos.y, n.pos.z); G.step(0.05);
+  // (the move itself can start a door's or an area's change (P206 run: 'state'): let it finish before the remark)
+  for (let i = 0; i < 40 && (G.trans || G.state !== 'play'); i++) { G.step(1 / 30); await T.wait(30); }
+  await T.settle();
+  const before = { state: G.state, trans: !!G.trans };
   R.show(n, ['n_' + n.def.id, [e.words], null, null, '#fff']);
   for (let i = 0; i < 4; i++) { G.step(1 / 30); await T.wait(30); }
   if (R.cur) R.cur.t = 0.3;   // (its reading time over at once)
@@ -371,7 +375,7 @@ const S7c = await page.evaluate(async (byWho) => {
   const mid = { up: !!R.cur, dubbing: B.dubbing, how: B.heard.at(-1)?.how };
   let closedDub = null;
   for (let i = 0; i < 30 * 15 && R.cur; i++) { closedDub = B.dubbing; G.step(1 / 30); await T.wait(30); }
-  return { id: n.def.id, file: e.name, mid, closed: !R.cur, dubbingJustBefore: closedDub, log: R.log.slice(-3) };
+  return { id: n.def.id, file: e.name, mid, closed: !R.cur, dubbingJustBefore: closedDub, log: R.log.slice(-3), before, after: { state: G.state, trans: !!G.trans } };
 }, byWho);
 check('7c. an overhead remark in a dubbed voice stays up while its words are said (reading time over), and closes after them', S7c.none || (S7c.mid.up && S7c.mid.dubbing && S7c.mid.how === 'real' && S7c.closed && S7c.dubbingJustBefore === false), S7c);
 
