@@ -191,7 +191,9 @@ function buildHangar(scene, physics) {
   glCols.push(B.col(1.79, 5.09, 1.35, 0.45, 2.5, { noStand: true, rot: -0.3 }));   // the tail: its frame's (0, 2.4)
   // (DESERT-BAR: gone(): flown north at the end of chapter 5: the hall is open in later chapters, story/desertlife.js;
   //  its tarp with it)
-  R.glider = { x: B.cx + 2.5, z: B.cz + 2.8 + 2.0, uncover() { tarp.visible = false; }, gone() { gl.visible = false; for (const c of glCols) c.enabled = false; } };
+  // (FIX-195 / P196: cx, cz, ry, hw, hl: its body for the story's reach — the wing ±hw along its frame's x, the fuselage ±hl
+  //  along its z — so looking at it and boarding answer all round it, not at one spot behind the tail)
+  R.glider = { x: B.cx + 2.5, z: B.cz + 2.8 + 2.0, cx: B.cx + 2.5, cz: B.cz + 2.8, ry: -0.3, hw: 4.6, hl: 2.7, uncover() { tarp.visible = false; }, gone() { gl.visible = false; for (const c of glCols) c.enabled = false; } };
   // a gantry along the right side with two ball switches, each level with the roof hatch it opens (PUZZLES phase 2: which
   // one is over the glider is the question; the room's cut-away shows the switches, the glider and the condensers, and an
   // opened hatch shows where it is by its shaft of daylight). The near one (z 2.8) is the glider's hatch; the far one

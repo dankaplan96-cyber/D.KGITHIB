@@ -1630,7 +1630,7 @@ export function* buildDesertSteps(scene, physics) {
     const dust = new THREE.Points(g, new THREE.PointsMaterial({ color: '#e8c890', size: 1.6, transparent: true, opacity: 0, depthWrite: false, map: ctex('dustp', 64, 64, (x, S) => { const gr = x.createRadialGradient(S / 2, S / 2, 1, S / 2, S / 2, S / 2); gr.addColorStop(0, 'rgba(255,240,210,0.9)'); gr.addColorStop(1, 'rgba(255,240,210,0)'); x.fillStyle = gr; x.fillRect(0, 0, S, S); }, false) }));
     dust.frustumCulled = false; group.add(dust);
     const clear = new THREE.Color('#f0d2a2'), storm = new THREE.Color('#d8a868');
-    let level = 0, t = 0;
+    let level = 0, t = 0, dustPlaced = false;
     R.storm = {
       level: 0,
       setLevel(k) { this.level = Math.max(0, Math.min(1, k)); },
@@ -1644,10 +1644,15 @@ export function* buildDesertSteps(scene, physics) {
       dust.material.opacity = level * 0.55; dust.visible = level > 0.02;
       if (!dust.visible) return;
       const f = R.storm.focus || { x: ox, z: oz };
+      // (FIX-195 / P198: each grain keeps its own place in the world, wrapped in an 80 m square round him — they were drawn
+      //  at his position plus an offset, so the storm walked with him; each rides the ground under itself)
+      const fx = f.x - ox, fz = f.z - oz;
+      if (!dustPlaced) { dustPlaced = true; for (const s of seed) { s[0] += fx; s[2] += fz; } }
       for (let i = 0; i < N; i++) {
         const s = seed[i];
-        s[0] += dt * 14 * s[3]; if (s[0] > 40) s[0] -= 80;
-        pos[i * 3] = f.x - ox + s[0]; pos[i * 3 + 1] = H(f.x - ox, f.z - oz) + s[1] + Math.sin(t * 2 + i) * 0.4; pos[i * 3 + 2] = f.z - oz + s[2];
+        s[0] += dt * 14 * s[3];
+        s[0] = fx + (s[0] - fx) - 80 * Math.floor((s[0] - fx) / 80 + 0.5); s[2] = fz + (s[2] - fz) - 80 * Math.floor((s[2] - fz) / 80 + 0.5);
+        pos[i * 3] = s[0]; pos[i * 3 + 1] = H(s[0], s[2]) + s[1] + Math.sin(t * 2 + i) * 0.4; pos[i * 3 + 2] = s[2];
       }
       g.attributes.position.needsUpdate = true;
     });

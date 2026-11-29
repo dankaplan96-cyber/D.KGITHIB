@@ -184,6 +184,28 @@ function splatFn(x, z, h, slope, w) {
   if (x > MONAST.x - 8.6 && x < MONAST.x + 8.6 && z > MONAST.z - 1.4 && z < MONAST.z + 9.6) { const e = Math.min(x - MONAST.x + 8.6, MONAST.x + 8.6 - x, z - MONAST.z + 1.4, MONAST.z + 9.6 - z) + Math.sin(x * 1.3 + z) * 0.25; const k = smoothstep(0.0, 1.2, e); w[4] = Math.max(w[4], 0.95 * k); w[1] *= 1 - k * 0.6; w[3] *= 1 - k; }
 }
 
+// FIX-195 (P198, a pilot tester's wish): snow on the Hamalayi's pines. A copy of the shared pine (vegetation.js caches it
+// for every island) with the tops of its needle tiers painted white in its vertex colours: the same triangles, the same
+// draws, no texture. Both LODs, so a pine keeps its snow as it switches. Upward faces only (normal.y), above the trunk.
+const SNOWCAP = new Map();
+function snowCapped(geo) {
+  if (SNOWCAP.has(geo)) return SNOWCAP.get(geo);
+  const g = geo.clone(), P = g.attributes.position, N = g.attributes.normal, C = g.attributes.color;
+  if (C && N) {
+    const col = C.array.slice(), snow = [0.95, 0.97, 1.0];
+    for (let i = 0; i < P.count; i++) {
+      if (P.getY(i) < 1.35) continue;
+      const k = smoothstep(0.28, 0.72, N.getY(i)) * (0.9 + 0.1 * Math.sin(P.getX(i) * 9 + P.getZ(i) * 7));
+      if (k <= 0) continue;
+      for (let c = 0; c < 3; c++) col[i * 3 + c] += (snow[c] - col[i * 3 + c]) * Math.min(1, k);
+    }
+    g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  }
+  g.userData = { ...geo.userData };
+  SNOWCAP.set(geo, g);
+  return g;
+}
+
 // powder snow: soft drifts and a sparkle of blue-white grains
 const snowTex = () => ctex('hsnow', 256, 256, (x, S) => {
   const r = rng(23);
@@ -934,7 +956,7 @@ export function* buildHamalayiSteps(scene, physics) {
 
   // ---- pines on the lower slopes, rocks everywhere
   {
-    const pine = treeGeometry('pine', 1), pm2 = pm('#ffffff', 0.85, { vertexColors: true });
+    const pine = snowCapped(treeGeometry('pine', 1)), pm2 = pm('#ffffff', 0.85, { vertexColors: true });
     const list = [];
     for (let i = 0; i < 260 && list.length < 70; i++) {
       const x = (r0() - 0.5) * 190, z = (r0() - 0.5) * 190;
@@ -968,7 +990,7 @@ export function* buildHamalayiSteps(scene, physics) {
     for (let i = list.length - 1; i >= 0; i--) if (list[i].x > MONAST.x && list[i].x < MONAST.x + 13 && list[i].z > MONAST.z + 10.5 && list[i].z < MONAST.z + 19) list.splice(i, 1);
     // (THE SECOND SHIFT: none through the goats' house in Lhar nor at the peak's signalling shutter; filtered, no draw moves)
     for (let i = list.length - 1; i >= 0; i--) if (Math.hypot(list[i].x - GOATS.x, list[i].z - GOATS.z) < 3.0 + 1.67 * list[i].s || Math.hypot(list[i].x - SHUT.x, list[i].z - SHUT.z) < 1.2 + 1.67 * list[i].s) list.splice(i, 1);
-    lodInstances(group, pine, treeGeometry('pine', 1, 1), pm2, list);
+    lodInstances(group, pine, snowCapped(treeGeometry('pine', 1, 1)), pm2, list);
     // (CAM-COVER, release audit v75 F-8: their crowns count for the play camera's sight lines as Citadel's pines do —
     //  world.js SIGHT, camera.js _line: by Lhar's door a pine filled the view while the sight test read him as seen)
     for (const t of list) col({ type: 'cyl', x: t.x, z: t.z, r: 0.4 * t.s, top: t.y + 6, seeThrough: true, sight: { r: 0.85 * t.s, y0: t.y + 1.0 * t.s, y1: t.y + 4.6 * t.s } });
@@ -998,16 +1020,22 @@ export function* buildHamalayiSteps(scene, physics) {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     const flakes = new THREE.Points(g, new THREE.PointsMaterial({ color: '#ffffff', size: 0.16, transparent: true, opacity: 0.85, depthWrite: false }));
     flakes.frustumCulled = false; group.add(flakes);
-    let snowLevel = 0.5;
+    let snowLevel = 0.5, snowPlaced = false;
+    const wrapC = (v, L) => v - L * Math.floor(v / L + 0.5), wrap0 = (v, L) => v - L * Math.floor(v / L);   // (into −L/2…L/2, 0…L)
     R.snow = { setLevel(k) { snowLevel = k; }, focus: null };
     updaters.push((dt, t) => {
       for (const p of puffs) { p.sp.visible = !p.s.off; if (p.s.off) continue; const k = (t * 0.25 + p.ph) % 1; p.sp.position.set(p.s.x + k * 1.5, p.s.y + k * 3, p.s.z); p.sp.scale.setScalar(0.6 + k * 1.8); p.sp.material.opacity = (1 - k) * 0.7; }
       flakes.visible = snowLevel > 0.02; flakes.material.opacity = snowLevel * 0.9;
       const f = R.snow.focus; if (!f) return;
+      // (FIX-195 / P198, a pilot tester: the flakes jumped with Twinsen — each was drawn at his position plus its offset.
+      //  Now each flake keeps its own place in the world and falls; only a flake that leaves the 60 × 22 × 60 m box round
+      //  him wraps to its far side, so a jump, a lift ride or a teleport moves none on screen and re-seats them at once)
+      const fx = f.x - ox, fy = f.y - 6, fz = f.z - oz;
+      if (!snowPlaced) { snowPlaced = true; for (const s of seed) { s[0] += fx; s[1] += fy; s[2] += fz; } }
       for (let i = 0; i < N; i++) {
         const s = seed[i]; s[1] -= dt * 1.4 * s[3]; s[0] += Math.sin(t + i) * dt * 0.3;
-        if (s[1] < -2) s[1] += 22;
-        pos[i * 3] = f.x - ox + s[0]; pos[i * 3 + 1] = f.y + s[1] - 4; pos[i * 3 + 2] = f.z - oz + s[2];
+        s[0] = fx + wrapC(s[0] - fx, 60); s[1] = fy + wrap0(s[1] - fy, 22); s[2] = fz + wrapC(s[2] - fz, 60);
+        pos[i * 3] = s[0]; pos[i * 3 + 1] = s[1]; pos[i * 3 + 2] = s[2];
       }
       g.attributes.position.needsUpdate = true;
     });

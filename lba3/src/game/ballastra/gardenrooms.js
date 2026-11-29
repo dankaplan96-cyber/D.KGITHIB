@@ -13,7 +13,7 @@
 // CONTRACT (world coordinates)
 //   buildGardenRooms(scene, physics) → { rooms: { bl_tunnel, bl_kiln }, tunnel: { setGates({1, 2, 3} 0..2),
 //     setTap(open, instant), setBypass(free, instant) }, kiln: { setRunning(b), turn(speed 0..1, dt) } }
-//   GROOMS (filled when built): tunnel { spawn, door, tap, bypass, gate1 {x, z, r} }, kiln { spawn, door, corvin {x, z, a} }
+//   GROOMS (filled when built): tunnel { spawn, door, tap, bypass, gate1, board {x, z, r} }, kiln { spawn, door, corvin {x, z, a} }
 //   bl_house   (EXP-3, chapter 12) the House of Balances' front hall over the causeway: the counter under the great
 //              balance beam, the order book on its stand, the test bench (a Balance Works coil, a knock lever, a needle,
 //              an empty regulator saddle with its test card), the project's crates, the brass SOLD cabinet.
@@ -146,7 +146,8 @@ function buildTunnel(scene, physics) {
   place();
   Object.assign(GROOMS.tunnel, {
     door: B.world(LX, BZ + 0.95), spawn: R.spawn,
-    gate1: { ...B.world(BX + slots[0], BZ + 1.5), r: 0.8 }, bypass: { ...B.world(VX, BZ + 1.75), r: 0.8 }, tap: { ...B.world(TX + 0.8, BZ + 1.5), r: 0.8 },
+    gate1: { ...B.world(BX + slots[0], BZ + 1.5), r: 0.8 }, board: { ...B.world(BX + slots[1] + 0.3, BZ + 1.3), r: 0.8 },   // (FIX-195: the board, read: where the other two gates are worked from)
+    bypass: { ...B.world(VX, BZ + 1.75), r: 0.8 }, tap: { ...B.world(TX + 0.8, BZ + 1.5), r: 0.8 },
   });
   return { R: B.finish(), ctl };
 }

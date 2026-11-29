@@ -40,6 +40,9 @@ import { GROOMS } from '../ballastra/gardenrooms.js';
 import { regionOf } from '../travel.js';
 import '../text/ballastra.js';
 import '../text/stuck190.js';
+import '../text/fix195.js';
+import { gardensFlow, sharedFlow, flowMiss } from './gardensflow.js';
+export { gardensFlow };
 
 const gold = '#ffcf4a';
 export const BL_REGIONS = ['ballastra', 'bl_arches', 'bl_gardens'];
@@ -59,19 +62,8 @@ export function readyCast() {
   return (READY_P ??= loadPolys(ONDEMAND_POLYS).catch(() => {}).then(() => { READY = true; }));
 }
 
-// ---- the gardens' water (N2): where the aqueduct's water goes for a set of flags
-// The copper tap sits on the main before the splitter board: open, it takes everything into the kiln's leat. Shut, the
-// water goes round the old bypass to the board, or, with the bypass seized, has nowhere to go but over into the sea.
-// The board shares it by its gates (0 shut, 1 half, 2 open). Solved: the gardens full (2/3), the kiln steady (1/3).
-export function gardensFlow(f) {
-  const g = [f.bl_g1 ?? 0, f.bl_g2 ?? 2, f.bl_g3 ?? 2];
-  if (!f.bl_tapShut) return { gardens: 0, kiln: 1, sea: 0, tap: true };
-  if (!f.bl_bypass) return { gardens: 0, kiln: 0, sea: 1, stuck: true };
-  const n = g[0] + g[1] + g[2];
-  if (!n) return { gardens: 0, kiln: 0, sea: 1, shut: true };
-  return { gardens: g[0] / n, kiln: g[1] / n, sea: g[2] / n };
-}
-const shared = (f, fl = gardensFlow(f)) => !!f.bl_tapShut && !!f.bl_bypass && fl.gardens >= 0.6 && fl.kiln >= 0.25 && fl.kiln <= 0.45;
+// ---- the gardens' water (N2): gardensflow.js (pure: tests/gardens-flow.mjs)
+const shared = sharedFlow;
 const flowWord = (v) => t('bl_f_' + (v <= 0.02 ? 0 : v < 0.3 ? 1 : v < 0.45 ? 2 : v < 0.6 ? 3 : 4));
 
 export class Ballastra extends ChapterBase {
@@ -118,7 +110,9 @@ export class Ballastra extends ChapterBase {
       case 'bl_ferro': return H(f.bl_n1 ? 'boatOwner_moored' : 'boatOwner');
       case 'bl_wenna': return GD(f.bl_n2 ? 'wenna_rafts' : 'wenna_gauges');
       case 'bl_corvin': {
-        if (f.bl_corvinRun && !f.bl_n2) { const T = R.built('bl_tunnel'); return T?.spawn ? { x: T.spawn.x + 0.9, z: T.spawn.z + 0.4, a: Math.PI } : undefined; }
+        if ((f.bl_corvinRun || this.corvinHold) && !f.bl_n2) { const T = R.built('bl_tunnel'); return T?.spawn ? { x: T.spawn.x + 0.9, z: T.spawn.z + 0.4, a: Math.PI } : undefined; }
+        // (FIX-195: his wheel turning again, he walks to the ladder first, in view, then goes up it to his kiln)
+        if (this.corvinOut && !f.bl_n2 && R.built('bl_tunnel')) { const d = GROOMS.tunnel.door; return d ? { x: d.x + 0.5, z: d.z + 0.5, a: Math.PI } : undefined; }
         if (f.bl_n2) return GD('corvin_wheel');
         const K = R.built('bl_kiln');
         return K?.npcSpots ? spot(K.npcSpots.corvin_kiln, { anim: 'tinker', via: GROOMS.tunnel.door }) : undefined;
@@ -178,6 +172,7 @@ export class Ballastra extends ChapterBase {
     GD.rafts.setState(f.bl_n2 ? (f.bl_rafts2 ? 2 : 1) : 0, instant);
     GD.kiln.setRunning(fl.kiln > 0.05, instant);
     GD.wheel.setSpeed(Math.min(1, fl.kiln * 1.5));
+    GD.latchTell?.setOn(!f.bl_n2);   // (FIX-195: the two latches across the channel glint until the water is shared)
   }
   regionBuilt(ids) { if (ids.some((id) => BL_REGIONS.includes(id))) this.sync(true); }
 
@@ -230,6 +225,13 @@ export class Ballastra extends ChapterBase {
     if (r === 'bl_gardens' && f.bl_n2 && !f.bl_n2seen) { this.gardensScene(); return; }
     this.nudge(dt, 'latch', r === 'ballastra' && !!f.bl_hobb && !f.bl_released && !f.bl_n1, 60, 'bl_nudge_latch');
     this.nudge(dt, 'bypass', r === 'bl_tunnel' && !!f.bl_bypassSeen && !f.bl_bypass, 45, 'bl_nudge_bypass');
+    if (this.where() === 'bl_gardens' && f.bl_bypass && !f.bl_n2) this.ladder(dt, false);
+    // (Corvin at the ladder, or out of the tunnel's view: up it; never while he is being talked to — this runs only in play)
+    if (this.corvinOut) {
+      const n = this.speaker('bl_corvin'), d = GROOMS.tunnel.door;
+      this.corvinOutT = (this.corvinOutT || 0) + dt;
+      if (f.bl_n2 || !n?.present || r !== 'bl_tunnel' || this.corvinOutT > 8 || (d && Math.hypot(n.pos.x - d.x, n.pos.z - d.z) < 1.0)) { this.corvinOut = false; this.story.refreshCast(); }
+    }
     this.nudge(dt, 'pawl', r === 'bl_pump' && !!f.bl_pawlSeen && !f.bl_pawl, 40, 'bl_nudge_pawl');
   }
   // the chapter's end: the next chapter (behind a scene change; from Ballastra by the ship's film home)
@@ -278,6 +280,7 @@ export class Ballastra extends ChapterBase {
         at(T.tap, 'bl_tap', f.bl_tapSeen ? 'p_valve' : 'p_look');
         if (!f.bl_bypass) at(T.bypass, 'bl_bypass', kick ? 'p_kick' : 'p_valve', { kick });
         at(T.gate1, 'bl_gate1', 'p_turn');
+        at(T.board, 'bl_tboard', 'p_read');   // (FIX-195: the board says where the other two gates are worked from)
         return;
       }
       case 'bl_arches': {
@@ -327,6 +330,7 @@ export class Ballastra extends ChapterBase {
         }, 0.3);
         return true;
       case 'bl_board': c([['narrator', 'bl_board_read']]); return true;
+      case 'bl_tboard': { const pos = (k) => t('bl_gp_' + (f['bl_g' + k] ?? (k === 1 ? 0 : 2))); this.say('fx_board', { g1: pos(1), g2: pos(2), g3: pos(3) }); return true; }
       case 'bl_dunndoor':
         if ((f.bl_silt | 0) < 3) { c([['narrator', 'bl_silt_look']]); return true; }
         if (it.kick) { const A = this.A, p = A.spots.dunnDoor; h.angle = Math.atan2(p.x - h.pos.x, p.z - h.pos.z); h.act('kick', 0.55, () => this.dunnOpen(), 0.2); return true; }
@@ -394,22 +398,51 @@ export class Ballastra extends ChapterBase {
     const after = () => { if (both) this.chain([['hero', 'bl_tw_gauges']], () => { g.updateObjective(); g.save(false); }); else g.updateObjective(); };
     if (which === 'U') this.chain([['narrator', 'bl_gaugeU']], after); else this.say('bl_gaugeL', { g: flowWord(fl.gardens) }, after);
   }
+  // FIX-195 (P195): the hint ladder, STUCK-190's nudge pattern but saved (fx_wl) and re-readable (Wenna, the objective's
+  // sub-line, the star). Rung 1 is the teach when the water first reaches the board; rung 2 after 50 s in the gardens'
+  // area or three more gate changes, rung 3 after 70 s more or three more. Each later rung is said once as a toast.
+  ladder(dt, change) {
+    const g = this.game, f = this.f, rung = f.fx_wl | 0;
+    if (!f.bl_bypass || f.bl_n2 || rung < 1 || rung >= 3) return;
+    if (change) this.wlN = (this.wlN | 0) + 1; else this.wlT = (this.wlT || 0) + dt;
+    if ((this.wlN | 0) < 3 && (this.wlT || 0) < (rung === 1 ? 50 : 70)) return;
+    f.fx_wl = rung + 1; this.wlN = 0; this.wlT = 0;
+    g.hud.toast('fx_hint_' + (rung + 1), null, 7000);
+    g.updateObjective(); g.save(false);
+  }
   // after a change at the tap, the bypass or a gate: the water moves; a line says where it goes now
   water(what) {
     const g = this.game, f = this.f, GD = this.GD, fl = gardensFlow(f);
     if (GD) this.syncGardens(GD, false);
     if (!f.bl_n2 && shared(f, fl)) { this.solve(); return; }
-    // (the kiln's wheel back to turning: Corvin goes back to it)
-    if (f.bl_corvinRun && !fl.stuck) { f.bl_corvinRun = false; this.story.refreshCast({ walk: true }); }
+    // (the kiln's wheel back to turning: Corvin says so and walks back out to his kiln — FIX-195: he vanished. He stays
+    //  where he is until his line is said: corvinOut then walks him to the ladder)
+    const back = !!f.bl_corvinRun && !fl.stuck, corvin = back && this.speaker('bl_corvin')?.present;
+    if (back) f.bl_corvinRun = false;
+    if (back && corvin) this.corvinHold = true;
+    // (FIX-195: the water at the board for the first time: the teach, rung 1 of the hint ladder; a gate moved: its count)
+    const teach = what === 'bypass' && !!f.bl_bypass && !(f.fx_wl > 0);
+    if (teach) f.fx_wl = 1;
+    if (f.bl_bypass && (what === 'gate1' || what === 'g2' || what === 'g3')) this.ladder(0, true);
     g.updateObjective(); g.save(false);
-    const flowLine = (done) => this.say('bl_flow', { g: flowWord(fl.gardens), k: flowWord(fl.kiln), s: flowWord(fl.sea) }, done);
+    // (FIX-195: "gardens steady, kiln steady, sea steady" read as solved: the readout now ends with which way to go)
+    const miss = flowMiss(f, fl) ?? 'gate';
+    const flowLine = (done) => this.say('fx_flow', { g: flowWord(fl.gardens), k: flowWord(fl.kiln), s: flowWord(fl.sea), d: t('fx_d_' + miss) }, done);
     const after = () => {
       // the wrong attempt: shut with the bypass seized, nothing reaches the kiln either: Corvin comes running
       if (fl.stuck && !f.bl_corvinRun && what === 'tapShut') {
         f.bl_corvinRun = true; g.save(false); this.story.refreshCast();
         g.audio.play('door');
         this.chain([['bl_corvin', 'bl_co_run1'], ['hero', 'bl_tw_c1'], ['bl_corvin', 'bl_co_run2'], ['bl_corvin', 'bl_co_run3'], ['hero', 'bl_tw_bypass']], () => g.updateObjective());
+        return;
       }
+      const lines = [...(corvin ? [['bl_corvin', 'fx_co_back']] : []), ...(teach ? [['hero', 'fx_tw_board']] : [])];
+      if (back && !corvin) this.story.refreshCast();
+      if (!lines.length) return;
+      this.chain(lines, () => {
+        if (corvin) { this.corvinHold = false; this.corvinOut = true; this.corvinOutT = 0; this.story.refreshCast({ walk: true }); }
+        g.updateObjective();
+      });
     };
     const pos = (k) => t('bl_gp_' + (f['bl_g' + k] ?? (k === 1 ? 0 : 2)));
     if (what === 'gate1') this.say('bl_gate1', { g1: pos(1), g2: pos(2), g3: pos(3) }, () => flowLine(after));
@@ -431,7 +464,7 @@ export class Ballastra extends ChapterBase {
   // shared: the gardens' channel runs and the kiln turns steady
   solve() {
     const g = this.game, f = this.f;
-    f.bl_n2 = true; f.bl_corvinRun = false;
+    f.bl_n2 = true; f.bl_corvinRun = false; this.corvinHold = this.corvinOut = false;
     this.sync(false); this.story.refreshCast(); g.updateObjective(); g.save(false);
     g.audio.play('chest');
     if (this.room() === 'bl_gardens') this.gardensScene();
@@ -578,6 +611,13 @@ export class Ballastra extends ChapterBase {
       case 'bl_wenna':
         if (f.bl_n2) return c([['bl_wenna', 'bl_we_after']]);
         if (!f.bl_wenna1) return c([['bl_wenna', 'bl_we_1'], ['hero', 'bl_tw_w1'], ['bl_wenna', 'bl_we_2']], () => { f.bl_wenna1 = true; g.updateObjective(); g.save(false); });
+        if (f.bl_gauges && f.bl_tapShut && f.bl_bypass) {
+          // (FIX-195: "Still dry" told him nothing: she says what is wrong with the water now, and from the ladder's second
+          //  rung where the two latches are; from the third, the rule)
+          const fl = gardensFlow(f), miss = flowMiss(f, fl), wl = f.fx_wl | 0;
+          const first = miss === 'sea' ? 'fx_we_sea_' + (fl.sea < 0.3 ? 0 : fl.sea < 0.45 ? 1 : 2) : miss === 'kiln' ? 'fx_we_kiln' : miss === 'kilnDry' ? 'fx_we_kilnDry' : miss === 'shut' ? 'fx_we_shut' : 'fx_we_gate';
+          return c([['bl_wenna', first], ...(wl >= 2 || miss === 'sea' || miss === 'kiln' || miss === 'kilnDry' ? [['bl_wenna', 'fx_we_latch']] : []), ...(wl >= 3 ? [['bl_wenna', 'fx_we_rule']] : [])]);
+        }
         return c([['bl_wenna', !f.bl_gauges ? 'bl_we_g' : f.bl_tapSeen ? 'bl_we_wait' : 'bl_we_tunnel']]);
       case 'bl_corvin':
         if (f.bl_n2 && !f.bl_float) return c([['bl_corvin', 'bl_co_s1'], ['bl_corvin', 'bl_co_s2'], ['hero', 'bl_tw_co'], ['bl_corvin', 'bl_co_s3']], () => { f.bl_float = true; g.updateObjective(); g.save(false); });
@@ -641,6 +681,9 @@ export class Ballastra extends ChapterBase {
     if (!this.inMine()) return;
     if (f.bl_cw != null && !(f.bl_cw >= 0 && f.bl_cw <= 2)) f.bl_cw = 2;
     for (const k of [1, 2, 3]) if (f['bl_g' + k] != null && !(f['bl_g' + k] >= 0 && f['bl_g' + k] <= 2)) delete f['bl_g' + k];
+    // (FIX-195: a save from before with the bypass already free and the water not shared: the ladder from its first rung)
+    if (f.bl_bypass && !f.bl_n2 && !(f.fx_wl > 0)) f.fx_wl = 1;
+    this.corvinHold = this.corvinOut = false; this.wlN = 0; this.wlT = 0;
     this.settleOwed('bl_oweKash', 'coin', 5, 'bl_toast_kash');
     this.settleOwed('bl_oweClover', 'clover', 1, 'bl_toast_clover');
     this.sync(true);
@@ -655,7 +698,7 @@ export class Ballastra extends ChapterBase {
     if (!f.bl_tessa1 && !f.bl_n1) return this.goal('bl_obj_find');
     if (!f.bl_n1) return this.goal('bl_obj_lift') + this.sub(!!f.bl_crank, 'bl_sub_crank') + this.sub(!!f.bl_released, 'bl_sub_load') + this.sub(false, 'bl_sub_level');
     if (!f.bl_tessa2) return this.goal('bl_obj_shed');
-    if (!f.bl_n2) return this.goal('bl_obj_water') + this.sub(!!f.bl_gauges, 'bl_sub_gauges') + this.sub(!!f.bl_tapSeen, 'bl_sub_where') + this.sub(false, 'bl_sub_share');
+    if (!f.bl_n2) { const wl = f.bl_bypass ? f.fx_wl | 0 : 0; return this.goal('bl_obj_water') + this.sub(!!f.bl_gauges, 'bl_sub_gauges') + this.sub(!!f.bl_tapSeen, 'bl_sub_where') + this.sub(false, wl >= 3 ? 'fx_sub_rule' : wl >= 1 ? 'fx_sub_latches' : 'bl_sub_share'); }
     if (!f.bl_float) return this.goal('bl_obj_corvin');
     if (!f.bl_plan) return this.goal('bl_obj_halden');
     if (!f.bl_spill) return this.goal('bl_obj_spill') + this.sub(!!f.bl_chain, 'bl_sub_chain') + this.sub(!!f.bl_pawl, 'bl_sub_pawl') + this.sub(false, 'bl_sub_gate');
@@ -673,7 +716,15 @@ export class Ballastra extends ChapterBase {
       return T('ballastra', H?.stands.tessa_lift, 'bl_mk_tessa');
     }
     if (!f.bl_tessa2) return T('ballastra', H?.stands.tessa_lift, 'bl_mk_tessa');
-    if (!f.bl_n2) return T('bl_gardens', !f.bl_gauges ? GD?.spots.gaugeUpper : GD?.spots.tunnelHatch, !f.bl_gauges ? 'bl_mk_gardens' : 'bl_mk_hatch');
+    if (!f.bl_n2) {
+      // (FIX-195: the star stayed on the tunnel's hatch, sending him back down, while the two latches he needed are outside)
+      const B = GD?.ballTargets;
+      if (f.bl_gauges && f.bl_bypass && f.bl_tapShut && (f.fx_wl | 0) >= 1 && (f.bl_g1 ?? 0) === 2 && B) {
+        if ((f.bl_g3 ?? 2) !== 0) return T('bl_gardens', B.gate3Latch, 'fx_mk_sea');
+        if ((f.bl_g2 ?? 2) !== 1) return T('bl_gardens', B.gate2Latch, 'fx_mk_kiln');
+      }
+      return T('bl_gardens', !f.bl_gauges ? GD?.spots.gaugeUpper : GD?.spots.tunnelHatch, !f.bl_gauges ? 'bl_mk_gardens' : 'bl_mk_hatch');
+    }
     if (!f.bl_float) return T('bl_gardens', GD?.stands.corvin_wheel, 'bl_mk_corvin');
     if (!f.bl_plan) return T('bl_arches', A?.doors.orenOut, 'bl_mk_halden');
     if (!f.bl_spill) return T('bl_arches', A?.doors.pumpOut, 'bl_mk_pump');
