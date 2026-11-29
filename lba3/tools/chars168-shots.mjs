@@ -13,7 +13,7 @@ import fs from 'node:fs'; import path from 'node:path';
 const OUT = process.argv[2]; fs.mkdirSync(OUT, { recursive: true });
 // ONLY=game,face-tw: those shots only
 const TAG = process.env.TAG || 'before', QS = (process.env.Q || 'high,low').split(','), DIAG = !!process.env.DIAG;
-const CAST = ['zmole1', 'nara', 'twinsen', 'zoe', 'lharWoman', 'doran', 'mira'];   // (left to right as the camera sees them)
+const CAST = process.env.CAST ? process.env.CAST.split(',') : ['zmole1', 'nara', 'twinsen', 'zoe', 'lharWoman', 'doran', 'mira'];   // (left to right as the camera sees them; CAST=a,b,c: another row, ORDER-93)
 const { browser, page, errs } = await launch({ width: 1280, height: 720 });
 const ev = (f, a) => page.evaluate(f, a);
 await page.addInitScript(() => { try { localStorage.setItem('sunshard_settings_v1', JSON.stringify({ quality: 'high', qPicked: true, qv: 4, v: 2, fps: 'auto' })); } catch {} });
@@ -23,13 +23,13 @@ await menu(page, 'new');
 await ev(() => { const G = game; G.exitRoom({ x: -42, z: 4, a: Math.PI }, true, true); G.hero.angle = Math.PI; for (let i = 0; i < 45; i++) G.step(1 / 30); });
 // the row: Twinsen (a copy of the hero's look) and the cast, 4.5 m ahead of the hero across his facing, 1 m apart, all
 // facing back towards him and the camera that follows behind him
-const setup = await ev(async (cast) => {
+const setup = await ev(async ([cast, sp]) => {
   const G = game, CH = await import('./src/game/characters.js');
   await CH.loadPolys?.(cast);
   const h = G.hero, a = h.angle, fx = Math.sin(a), fz = Math.cos(a), rx = Math.cos(a), rz = -Math.sin(a);
   window.__row = [];
   cast.forEach((n, i) => {
-    const r = CH.createCharacter(n), d = (i - (cast.length - 1) / 2) * 1.0;
+    const r = CH.createCharacter(n), d = (i - (cast.length - 1) / 2) * sp;
     const x = h.pos.x + fx * 4.5 - rx * d, z = h.pos.z + fz * 4.5 - rz * d;
     r.root.position.set(x, G.physics.groundAt(x, z), z); r.root.rotation.y = a + Math.PI;
     G.scene.add(r.root); window.__row.push({ n, r });
@@ -40,7 +40,7 @@ const setup = await ev(async (cast) => {
   const cv = G.renderer.renderer.domElement;
   for (const el of document.body.querySelectorAll('*')) if (el !== cv && !el.contains(cv)) el.style.visibility = 'hidden';
   return { hero: [h.pos.x, h.pos.z, a] };
-}, CAST);
+}, [CAST, +(process.env.SPACE || 1)]);   // (SPACE: the row's spacing, m)
 console.log('setup', JSON.stringify(setup));
 const quality = (q) => ev((q) => { const G = game; G.settings.qualityAuto = false; G.settings.quality = q; G.applySettings(); G.step(0.5); }, q);
 // one frame measured: draw calls, triangles, programs; then the picture
@@ -69,9 +69,11 @@ async function frame(name, cam) {
 }
 const res = {};
 const SHOTS = [['game', null], ['talk-tz', { who: ['twinsen', 'zoe'], fd: 2.3 }], ['face-tw', { who: ['twinsen'], fd: 1.05, up: 0.02 }], ['face-lw', { who: ['lharWoman'], fd: 1.0, up: 0.02, yaw: 0.5 }], ['back-tw', { who: ['twinsen'], fd: 1.25, up: 0.3, yaw: Math.PI }], ['face-do', { who: ['doran'], fd: 2.1, up: -0.25 }], ['face-do3', { who: ['doran'], fd: 2.1, up: -0.2, yaw: 0.6 }], ['talk-r1', { who: ['lharWoman', 'doran', 'mira'], fd: 2.9, yaw: 0.0 }], ['talk-r2', { who: ['nara', 'zmole1'], fd: 2.4 }]];
+// PER=1 (ORDER-93): each of the row close, from the front and three-quarters, framed on the body (c-<look>, c3-<look>)
+if (process.env.PER) for (const n of CAST) SHOTS.push([`c-${n}`, { who: [n], fd: 1.9, up: -0.2 }], [`c3-${n}`, { who: [n], fd: 1.9, up: -0.15, yaw: 0.6 }]);
 for (const q of QS) {
   await quality(q);
-  for (const [s, cam] of SHOTS) { if (process.env.ONLY && !process.env.ONLY.split(',').includes(s)) continue; if (q !== 'high' && (s.startsWith('talk-r') || s.startsWith('face') || s.startsWith('back'))) continue; res[`${s}-${q}`] = await frame(`${s}-${q}-${TAG}`, cam); }
+  for (const [s, cam] of SHOTS) { if (process.env.ONLY && !process.env.ONLY.split(',').includes(s)) continue; if (q !== 'high' && (s.startsWith('talk-r') || s.startsWith('face') || s.startsWith('back') || s.startsWith('c'))) continue; res[`${s}-${q}`] = await frame(`${s}-${q}-${TAG}`, cam); }
 }
 if (DIAG) {
   await quality('high');

@@ -127,6 +127,33 @@ CAST = {
     'vesk': dict(browS=1.6, browTilt=-0.55, mouthLift=0.9),
 }
 
+# ORDER-93, the light form (details93.py): small details laid on each body as built (buttons, a garment's edge, pockets),
+# by look. DET_OFF=1 builds without them; DET_PARTS=1 lists each body's parts (names and extents) to place them.
+import details93  # noqa: E402
+DET = {
+    # a Grobo: two breast pockets with flaps on the green coat, clear of the trunk (Doran's pea coat is built in, placket)
+    'bram': [('pocket', ['coat'], (x, 1.3), 0.13, 0.12, '#4e6c40', '#3a5a2a') for x in (0.25, -0.25)],
+    # a Quetch: the tunic's neck opening, a short dark slit, and two brass buttons beside it
+    'lharMan': [('strip', ['torso'], [(0.0, 1.535), (0.0, 1.47), (0.0, 1.405)], 0.007, '#4e2c14'),
+                ('buttons', ['torso'], [(0.026, 1.49), (0.026, 1.43)], 0.011, '#e8c060')],
+    # a Rabbibunny: two small breast pockets with flaps either side of the jacket's buttons
+    'mira': [('pocket', ['torso'], (x, 1.22), 0.08, 0.07, '#2a7cc4', '#1f5aa0') for x in (0.12, -0.12)],
+    # a Franco: the robe's wrapped front, its edge running from the collar band down across to the hem band
+    'nara': [('strip', ['capsule%d' % i for i in range(5)], [(-0.12, 1.31), (-0.08, 1.2), (-0.03, 1.07), (0.02, 0.95), (0.06, 0.84), (0.08, 0.74)], 0.008, '#b45838')],
+    # a Wannie: three buttons down the robe under the collar
+    'zmole1': [('buttons', ['robe0', 'robe1'], [(0.0, 1.44), (0.0, 1.31), (0.0, 1.18)], 0.018, '#d8c8a0')],
+}
+_export_plain = Builder.export
+
+
+def _export_det(self, path):
+    if not os.environ.get('DET_OFF') and (self.name in DET or os.environ.get('DET_PARTS')):
+        details93.apply(self, DET.get(self.name, []))
+    return _export_plain(self, path)
+
+
+Builder.export = _export_det
+
 
 def cast_of(name):
     """A character's own CAST settings. CHARS-175 (src/game/characters.js C175): a look may name another look's settings
