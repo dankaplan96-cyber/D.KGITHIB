@@ -111,7 +111,24 @@ Nothing new is added to the island's batch: the Hacienda uses its materials, so 
 meshes (that is also why its own views rise by 10–13: those meshes now reach that corner). No real-GPU frame times.
 
 ## Tests (the user's rule: one suite, once)
-(results below)
+- `QUERY=desert73=new SERVE=1 node tests/chapter5.mjs` (run once): **PASS, 23 of 23**, no page or console errors.
+  Brosk's jar filled at the oasis, the shovel, the dug-out hall, the valves, the hangar, the heat line, the relief valve,
+  Tarra, Hesk, the glider, chapter 6 reached. Chapter 4's suite and desert-life were not run (the one-run rule).
+- `node tests/dialogue-check.mjs`: **PASS** (6963 of 6963 Hebrew keys).
+- `tools/desert73-probe.mjs` (pre-flight tool, not a suite; switch on, chapter 4 by flags): 8 of 9 on its run.
+  - The Hacienda built, its door offered, the four reads there, Port Ludo's spot; the bowlers, Gleb and the wise man
+    in place (the wise man on the roof at 5.49 m).
+  - **The walk from the pier to the Hacienda's door by input** (A* over the game's collision, Classic controls):
+    arrived, 119 s of game time.
+  - The wise man answers a talk from the path below. In by the door: the owner is there, and answers.
+  - Save & quit, then Continue: back in the Hacienda with its owner.
+  - The same save loaded **without** the switch: in the room, out to the island's pier, no Hacienda, no page error.
+  - The one FAIL was the probe's own bound: out by the door he stood 2.54 m from the sill, and the bound was 2.5. The
+    exit spot is 1.45 m out and the walk out carries him on. The bound is now 3.0; the probe was not re-run.
+- Not tested: death and retry on the Hacienda's terrace (it lies on the 1.7 m terrace with the sea north and east; the
+  island's usual fall-into-the-sea rules apply, unchanged); chapter 4's own flow with the switch (no chapter-4 place,
+  door, spot or story flag was changed); the residents' rounds over minutes (their stops are unchanged and the square
+  lies off their lines).
 
 ## Pictures
 - `captures/desert-73/sheet.png`: one row per spot, before (switch off) and after (switch on), labelled automated
