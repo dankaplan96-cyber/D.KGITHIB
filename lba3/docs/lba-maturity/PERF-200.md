@@ -163,8 +163,21 @@ menu step.
   commit, 0 in view.
 - The menu step and sections 4–5 still did not run.
 
-**Next step:** one run of `SERVE=1 node tests/programs-in-view.mjs` with no short timeout, once browsers are allowed
-again (about 45–60 min on this machine).
+**Third run, complete** (after merging `ccr-c1c2c4b9-dep6ed` with the skies and stage 2, `timeout 5400`, one run):
+**16 passed, 2 failed; no page errors.**
+
+| section | result |
+|---|---|
+| 1. out of the house; lane, plateau ×2, depot yard, station yard | 1 program behind the black; 0 in view everywhere: PASS |
+| 2. depot fight | 0 programs in view: PASS. "a bolt fired at him": **FAIL** (0 bolts; 11 throws, 4 of 10 knocked out, "!" on 63 frames). The same failure as PERF-167AB's run, from the aimed throws: not a PERF-200 change |
+| 3. Auto High → Medium at a scene change | prepared (105 frames, 82 programs), 0 at the commit, 0 in view: PASS |
+| 3. Auto Medium → lean at a menu | prepared (98 frames, 82 programs), 0 in view: PASS; **2 programs made at the commit** (under the pause screen): **FAIL**, the same 2 as PERF-167AB's run (not yet identified) |
+| 4. no parallel compiling | inventory and map do not commit (step still queued); the pause commits lean → medium, 0 programs under it, 0 in view: PASS |
+| 5. hand pick | chip High: Auto off, governor off, queued step dropped, no knobs, report "governor off (quality picked by hand)"; then 300 slow frames, a scene change and the pause: no step, High with bloom, no knobs: PASS. Auto chip again: governor on, knobs in force, nothing pending (Medium): PASS |
+| stored hand-pick settings | load as chosen by hand: PASS |
+
+Both failures were present before this branch and are unchanged by it. The bloom-target warm-up stays untested,
+because bloom had already been drawn in the run.
 
 ## Files
 - `src/engine/autoapply.js`, `src/main.js`, `src/engine/renderer.js`;
