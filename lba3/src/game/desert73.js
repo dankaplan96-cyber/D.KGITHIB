@@ -27,6 +27,15 @@ export const PITCH73 = { jack: { x: -56.5, z: -12.6 },
   people: { anatole: { x: -59.4, z: -12.4, a: Math.PI / 2 - 0.1 }, carlo: { x: -53.6, z: -12.8, a: -Math.PI / 2 - 0.1 } } };
 export const GLEB73 = { x: -55.0, z: -9.9, a: -2.62 };   // (Gleb watching the bowls from the square's north-east corner, by kesh0)
 
+// S38, Baldino's tall house (the user's pick, 29.11: in Kesh's plaza's north-west corner; built in desert.js). The
+// original's body 19 is 6.3 m square and 7.9 m tall with a telescope on its roof, at (−47.8, −4.6) in our frame, on
+// the market. Ours is 6.2 m square (the most that clears kesh0's roof stair to the west and the track north to the
+// east by 1.5 m each; about 3 m west and 1 m north of the original's place), its walls 6.3 m, the telescope's tube
+// up to 7.9 m. Its door faces the plaza and stays shut (ihomes.js EXCEPT 'kesh-baldino'): Baldino works on Zeelich.
+// To make room: the stall (and Brosk with it) 5 m east, Sani's look at the pump, Bashir's stop by the oasis 2.4 m
+// north, the oasis palm that stood on the track by its east wall left out (desert.js, castrounds.js, walkrounds.js).
+export const BALDINO = { x: -50.8, z: -5.55, w: 6.2, h: 6.3, ry: 0.03 };
+
 // the pier's sign: the old town's name, Kesh's under it
 export const pierSignTex = () => ctex('d73-pier', 256, 96, (x, W, H) => {
   x.fillStyle = '#2f6a7a'; x.fillRect(0, 0, W, H); x.strokeStyle = '#f2e6c8'; x.lineWidth = 6; x.strokeRect(6, 6, W - 12, H - 12);

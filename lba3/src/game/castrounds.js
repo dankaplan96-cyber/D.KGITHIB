@@ -72,9 +72,9 @@ export const CAST_ROUNDS = [
   // spot moves to the cool room's doorway once it draws — story/kesh.js — and there he has no round); both keep clear of
   // the pump and its gears
   { id: 'dtrader', ch: ['dig', 'steam'], room: 'desert', mark: spot('desert', 'trader'), speed: 0.8,
-    stops: [M([12, 18]), T('wares', -0.7, 0.55, [-0.7, 1.4], 'tinker', [8, 12]), T('water', 1.2, -2.6, [8, -11.6], 'stand', [5, 8], { gest: ['shrug'] })] },
+    stops: [M([12, 18]), T('wares', -0.7, 0.55, [-0.7, 1.4], 'tinker', [8, 12]), T('water', 1.6, -3.1, [3.1, -12.6], 'stand', [5, 8], { gest: ['shrug'] })] },   // (BALDINO-HOUSE: the stall 5 m east now, desert.js STALL; his look across the water from beside it, at the oasis's middle still)
   { id: 'dkid', ch: ['dig', 'steam'], room: 'desert', mark: spot('desert', 'kid'), speed: 1.5,
-    stops: [M([6, 9]), T('pump', 2.6, 2.6, [14, -3], 'stand', [3, 5], { gest: ['nod'] }), T('pebble', -1.6, -2.0, [-1.6, -2.85], 'kneelWork', [3, 5])] },   // (NO-AIR 3: Brosk at his stall's counter from behind it; Sani kneels at the pebble game on its flat stone, storylife.js KESH_LIFE)
+    stops: [M([6, 9]), T('pump', 4.5, 3.0, [14, -3], 'stand', [3, 5], { gest: ['nod'] }), T('pebble', -1.6, -2.0, [-1.6, -2.85], 'kneelWork', [3, 5])] },   // (NO-AIR 3: Brosk at his stall's counter from behind it; Sani kneels at the pebble game on its flat stone, storylife.js KESH_LIFE; BALDINO-HOUSE: his look at the pump 1.9 m further east, past the stall's east end: the stall stands where it was)
   // Hesk at his sand-yacht in Kesh: the runner, the sail's sheet
   { id: 'hesk', ch: ['dig', 'steam'], room: 'desert', mark: spot('desert', 'hesk'), speed: 1.0,
     when: (f, g) => (g.story.cur.key === 'dig' ? (f.c4_yacht || 'village') === 'village' : !!f.c5_planned && !f.c5_glider),

@@ -46,13 +46,13 @@ import { Plume } from '../engine/softfx.js';
 import { dressCamp, dressPost, tinted, tintedBatch, Wd } from './desertdress.js';
 import { buildOldPlaces, pavedAt, rillAt, coveAt, OLD_ROCKS, COURT, COURT_ROCKS, courtAt, courtClear, schoolDoorwayAt, SCHOOL_DOOR } from './desertold.js';
 import { buildTestStand, buildSteamDrive } from './teststand.js';
-import { D73, PORT_LUDO, pierSignTex, oldBoards } from './desert73.js';   // (DESERT-73, ?desert73=new: Port Ludo, the Hacienda)
+import { D73, PORT_LUDO, BALDINO, pierSignTex, oldBoards } from './desert73.js';   // (DESERT-73, ?desert73=new: Port Ludo, the Hacienda)
 import { BU70, bu70Ground, bu70Clear, buildBu70Places } from './bu70.js';   // (BU-70, ?bu70=new: the Temple of Bù's upper hall, the old landing pad)
 import { E202, esmerGround, esmerClear, esmerTrack, buildEsmerPlaces } from './esmer202.js';   // (ESMERBASE-202, the default, ?esmer202=old turns it off: the mesa's climb, the top, the base's two ways in)
 // (no scatter on BU-70's places, nor on ESMERBASE-202's: each filtered after the draws, so the rest keep their places)
 const placeClear = (x, z, r = 0) => bu70Clear(x, z, r) || esmerClear(x, z, r);
 import {
-  tm, pm, ctex, cached, bbox, boxUV, cyl, lathe, tube, Batch, member, rod, mesh, instances, cullInstances, lodInstances, LodBatch, emblemMaterial, emq, mergeGeos, BATCH,
+  tm, pm, ctex, cached, bbox, boxUV, cyl, lathe, tube, Batch, member, rod, mesh, instances, cullInstances, lodInstances, LodBatch, emblemMaterial, emq, mergeGeos, BATCH, brassM,
 } from './kit.js';
 
 export const DESERT = { x: 3400, z: 0 };
@@ -65,6 +65,14 @@ const DOCK = { x: -106, z: 4, deck: 2.0 };
 // (LAZY-REGIONS: where the ferry lands, known before the island is built: travel.js)
 export const DESERT_DOCK = { x: DESERT.x + DOCK.x - 2, z: DESERT.z + DOCK.z, a: Math.PI / 2 };
 const VILLAGE = { x: -50, z: 2, r: 19 };
+// the market stall (BALDINO-HOUSE: moved 5 m east from (−48, −2), Baldino's tall house stands on the plaza's north-west
+// corner now, desert73.js BALDINO; Brosk stands behind it, 1.4 m north of its middle)
+const STALL = { x: -43.1, z: -1.0 };
+// how far (x, z) is outside Baldino's house (negative inside)
+function baldinoOut(x, z) {
+  const B = BALDINO, c = Math.cos(B.ry), s = Math.sin(B.ry), dx = x - B.x, dz = z - B.z, lx = Math.abs(c * dx - s * dz) - B.w / 2, lz = Math.abs(s * dx + c * dz) - B.w / 2;
+  return lx > 0 || lz > 0 ? Math.hypot(Math.max(lx, 0), Math.max(lz, 0)) : Math.max(lx, lz);
+}
 // (KESH-ORIG, MAP-ORIG: LBA2's Kesh has paved grey streets and a paved plaza, and a paved strip along the quay: the
 //  plaza's core and the street west to the quay (the first track's stretch), 0..1)
 function keshPave(x, z, m = 0) {   // (m: the paving grown by m metres, PATHS-140B: the shore's rock kept that far off it)
@@ -729,7 +737,7 @@ export function* buildDesertSteps(scene, physics) {
 
   // market stall on the plaza
   {
-    const sx = VILLAGE.x + 2, sz = VILLAGE.z - 4, gy = H(sx, sz);
+    const sx = STALL.x, sz = STALL.z, gy = H(sx, sz);
     const SB = new Batch(group);
     SB.add(bbox(2.8, 0.9, 1.0, 0.04, 1), wood, sx, gy + 0.45, sz);
     for (const [dx, dz] of [[-1.3, -0.45], [1.3, -0.45], [-1.3, 0.45], [1.3, 0.45]]) SB.add(cyl(0.05, 0.05, 2.4, 6, 0), darkWood, sx + dx, gy + 1.2, sz + dz);
@@ -741,6 +749,76 @@ export function* buildDesertSteps(scene, physics) {
     // (CAM-COVER, release audit v75 F-8: the awning is a scenery volume for the play camera, as the research post's are —
     //  passed through while he stands under it: by the trader the camera stood over it, the cloth between it and him)
     roomOcc(R, physics.terrain).add({ kind: 'box', x: ox + sx, z: oz + sz, hw: 1.65, hd: 0.85, y0: gy + 2.25, y1: gy + 2.7, walkUnder: true, name: 'stall awning' });
+  }
+
+  // ================================================================ S38, Baldino's tall house (desert73.js BALDINO)
+  // A narrow two-storey house of Kesh's grey stone on the plaza's north-west corner: a string course between the storeys,
+  // the parapet's low domes, small deep windows (the upper storey's shutters closed: nobody lives there now), the door
+  // to the plaza shut (its board and line: ihomes.js EXCEPT 'kesh-baldino'), and on the roof Baldino's telescope on a
+  // stone drum, its brass tube raised to the sky. Everything in the island's batch B (one merge per material); one solid
+  // box to the parapet's top (no roof to stand on), the door's step a floor.
+  {
+    const { x: bx, z: bz, w, h, ry } = BALDINO, d = w, cs = Math.cos(ry), sn = Math.sin(ry);
+    const at = (lx, lz) => [bx + cs * lx + sn * lz, bz - sn * lx + cs * lz];
+    const gs = [[-1, -1], [1, -1], [1, 1], [-1, 1], [0, 0]].map(([a, b]) => { const [x, z] = at(a * w / 2, b * d / 2); return H(x, z); });
+    const gy = Math.max(...gs), low = Math.min(...gs) - 0.6;
+    const wall = tm('stone', { color: '#d4d0c8', rough: 0.92 }), roofStone = tm('stone', { color: '#bcb8b0' }), shutter = pm('#2f7a9a', 0.7), brass = brassM();
+    const add = (geo, mat, lx, y, lz, yaw = 0, sx = 1, sy = sx, sz = sx) => { const [x, z] = at(lx, lz); B.add(geo, mat, x, y, z, 0, ry + yaw, 0, sx, sy, sz); };
+    // a face's point: u along it (left to right seen from outside), v out of it
+    const FACE = { front: [0, (u, v) => [u, d / 2 + v]], back: [Math.PI, (u, v) => [-u, -d / 2 - v]], right: [Math.PI / 2, (u, v) => [w / 2 + v, -u]], left: [-Math.PI / 2, (u, v) => [-w / 2 - v, u]] };
+    const onFace = (side, u, v, geo, mat, y) => { const [yaw, p] = FACE[side], [lx, lz] = p(u, v); add(geo, mat, lx, y, lz, yaw); };
+    add(bbox(w, gy + h - low, d, 0.22, 2.2), wall, 0, (gy + h + low) / 2, 0);
+    add(bbox(w + 0.14, 0.18, d + 0.14, 0.03, 1), roofStone, 0, gy + h * 0.52, 0);   // the string course
+    for (const [px, pz, pw, pd] of [[0, d / 2 - 0.12, w, 0.24], [0, -d / 2 + 0.12, w, 0.24], [w / 2 - 0.12, 0, 0.24, d], [-w / 2 + 0.12, 0, 0.24, d]]) add(bbox(pw, 0.55, pd, 0.1, 2.2), wall, px, gy + h + 0.25, pz);
+    add(bbox(w - 0.4, 0.1, d - 0.4, 0.02, 2), roofStone, 0, gy + h + 0.02, 0);
+    // the parapet's low domes (Kesh's, desert.js HOUSES): two on the front, one on the back's west half
+    const dome = cached('kesh-pdome', () => new THREE.SphereGeometry(1, 10, 3, 0, Math.PI * 2, 0, Math.PI / 2));
+    const ring = cached('kesh-pdring', () => new THREE.CylinderGeometry(1, 1, 1, 10));
+    for (const [u, sgn] of [[-w / 4, 1], [w / 4, 1], [-w / 4, -1]]) {
+      const lz = sgn * (d / 2 - 0.12), y = gy + h + 0.52;
+      add(ring, wall, u, y + 0.05, lz, 0, 0.72, 0.1, 0.36);
+      add(dome, wall, u, y + 0.1, lz, 0, 0.62, 0.5, 0.34);
+    }
+    // the door: recessed, framed in wood, its leaf shut; the sill's step before it
+    onFace('front', 0, -0.05, bbox(1.25, 2.15, 0.3, 0.04, 1), dark, gy + 1.08);
+    onFace('front', 0, 0.02, bbox(1.45, 0.16, 0.38, 0.03, 1), wood, gy + 2.2);
+    for (const s of [-1, 1]) onFace('front', s * 0.68, 0.02, bbox(0.14, 2.2, 0.36, 0.03, 1), wood, gy + 1.1);
+    onFace('front', 0, 0.04, bbox(1.2, 2.1, 0.08, 0.02, 0.6), plank, gy + 1.05);
+    onFace('front', 0, 0.32, bbox(1.7, 0.16, 0.6, 0.02, 1), roofStone, gy + 0.02);
+    { const [sx, sz] = at(0, d / 2 + 0.32); col({ type: 'box', x: sx, z: sz, hw: 0.85, hd: 0.3, rot: ry, top: gy + 0.1, seeThrough: true, deck: true }); }
+    // windows: small and deep; on the ground floor beside the door one shutter open, the upper storey's shut
+    const win = (side, u, y, open) => {
+      onFace(side, u, -0.05, bbox(0.7, 0.8, 0.3, 0.03, 1), dark, y);
+      onFace(side, u, 0.03, bbox(0.86, 0.1, 0.34, 0.02, 1), wood, y - 0.45);
+      if (open) { const [yaw, p] = FACE[side], [lx, lz] = p(u - 0.6, 0.12); add(bbox(0.38, 0.8, 0.05, 0.01, 0.6), shutter, lx, y, lz, yaw + 0.5); }
+      else onFace(side, u, 0.11, bbox(0.74, 0.84, 0.06, 0.01, 0.6), shutter, y);
+    };
+    const y1 = gy + 2.0, y2 = gy + h * 0.52 + 1.4;
+    win('front', -1.9, y1, true); win('front', 1.9, y1, false);
+    for (const u of [-1.4, 1.4]) win('front', u, y2, false);
+    for (const side of ['left', 'right', 'back']) { win(side, 0.9, y1, false); win(side, -0.6, y2, false); }
+    // the roof: jars by the front parapet; the telescope on its drum at the back's east corner, its tube raised to the
+    // north-east sky (pivot 0.4 of the way up the tube; its top at 7.9 m)
+    for (let k = 0; k < 2; k++) add(lathe([[0.01, 0], [0.22, 0.04], [0.3, 0.3], [0.18, 0.55], [0.15, 0.62], [0.17, 0.66]], 12, 0), pm(['#c86a3a', '#d8a050'][k], 0.85), -w / 2 + 0.8 + k * 0.62, gy + h + 0.07, d / 2 - 0.7);
+    {
+      const [tx, tz] = [1.2, -1.2], top = gy + h + 0.07, piv = top + 0.7, tilt = 0.9, yaw = -0.7, L = 2.0;
+      add(cyl(0.55, 0.62, 0.25, 12, 1), roofStone, tx, top + 0.125, tz);
+      add(cyl(0.08, 0.11, 0.45, 8, 0), iron, tx, top + 0.475, tz);
+      for (const s of [-1, 1]) add(bbox(0.05, 0.36, 0.08, 0, 1), iron, tx + s * 0.19, piv - 0.05, tz, 0);
+      // the tube's axis: up and toward the house's north-east (local), turned with the house
+      const ax = -Math.sin(tilt) * Math.sin(yaw), ay = Math.cos(tilt), az = -Math.sin(tilt) * Math.cos(yaw), off = L / 2 - 0.4 * L;
+      const [cx, cz] = at(tx + ax * off, tz + az * off), [ox2, oz2] = at(tx + ax * (L * 0.6 - 0.12), tz + az * (L * 0.6 - 0.12)), [ex, ez] = at(tx - ax * (L * 0.4 + 0.08), tz - az * (L * 0.4 + 0.08));
+      B.add(cyl(0.13, 0.17, L, 10, 0), brass, cx, piv + ay * off, cz, -tilt, ry + yaw, 0);
+      B.add(cyl(0.2, 0.2, 0.22, 10, 0), brass, ox2, piv + ay * (L * 0.6 - 0.12), oz2, -tilt, ry + yaw, 0);   // the objective's hood
+      B.add(cyl(0.05, 0.05, 0.18, 6, 0), iron, ex, piv - ay * (L * 0.4 + 0.08), ez, -tilt, ry + yaw, 0);   // the eyepiece
+    }
+    // (to the parapet's top; noStand: no roof to stand on, and a save made on this ground before the house stood here
+    //  loads him on the sand in it, not on its roof: main.js unwedge puts him out beside it, jetpack.js afterLoad back
+    //  at the island's spawn from its middle)
+    col({ type: 'box', x: bx, z: bz, hw: w / 2, hd: d / 2, rot: ry, top: gy + h + 0.52, noStand: true });
+    R.baldino = { ...W(bx, bz), gy, door: { ...W(...at(0, d / 2 + 0.9)), sill: W(...at(0, d / 2 + 0.05)), y: gy, ry } };
+    fitAdd({ region: 'desert', name: 'house baldino', x: ox + bx, z: oz + bz, ry, oy: gy, w, d, base: low - gy, plinth: 0.1, floor: 0.02, steps: 0.6,
+      openings: [{ side: 'front', kind: 'door', x0: -0.75, x1: 0.75, y0: 0, y1: 2.3 }, ...[-1.9, 1.9].map((u) => ({ side: 'front', kind: 'window', x0: u - 0.45, x1: u + 0.45, y0: 1.5, y1: 2.45 }))] });
   }
 
   // ================================================================ the oasis: pond, palms, reeds
@@ -772,6 +850,9 @@ export function* buildDesertSteps(scene, physics) {
       // (ADV-2: the one palm in front of the pump's gearbox is left out, so the ball and the eye reach the gears from
       // the village side; its random draws still happen, so everything placed after it stays where it was)
       if (px < PUMP.x - 1.5 && px > PUMP.x - 7 && Math.abs(pz - PUMP.z) < 2.6) { g.visible = false; continue; }
+      // (BALDINO-HOUSE: likewise the one on the track north, 0.8 m off Baldino's east wall: a trunk there left a gap he
+      //  could catch in)
+      if (baldinoOut(px, pz) < 1.5 + 0.3 * s) { g.visible = false; continue; }
       col({ type: 'cyl', x: px, z: pz, r: 0.3 * s, top: H(px, pz) + 6, seeThrough: true });
     }
     updaters.push((dt, t) => { for (const p of palms) p.crown.rotation.x = Math.sin(t * 0.9 + p.ph) * 0.04; });
@@ -1698,6 +1779,7 @@ export function* buildDesertSteps(scene, physics) {
   // (DOORS-1: Kesh's houses and the post's cabins say "Locked." where they lead nowhere; Tarra's door and the
   //  post's office are the story's doors in their chapters, offered instead there: story/prologue.js)
   for (const d of R.houseDoors) R.shutDoors.push({ id: 'kesh-house' + d.house, x: d.x, z: d.z, y: H(d.x - ox, d.z - oz), sill: d.sill, ry: d.ry });
+  { const d = R.baldino.door; R.shutDoors.push({ id: 'kesh-baldino', x: d.x, z: d.z, y: d.y, sill: d.sill, ry: d.ry }); }   // (BALDINO-HOUSE: shut, its board and line: ihomes.js EXCEPT)
   for (const d of R.postDoors || []) R.shutDoors.push(d);
   // DESERT-73 (?desert73=new): Port Ludo's old houses keep LBA2's painted boards, faded: the beach bar's over S39's door
   // (our kesh0, Brosk's store now) and the ferry ticket office's over S40's (Bashir's home now); read from before each
@@ -1728,7 +1810,7 @@ export function* buildDesertSteps(scene, physics) {
     dallan: at(31, -19, -Math.PI / 2),
     guard: at(24.5, -18.5, -Math.PI / 2),
     kid: at(-44, -4, 0.6),
-    trader: at(VILLAGE.x + 2, VILLAGE.z - 5.4, 0),
+    trader: at(STALL.x, STALL.z - 1.4, 0),   // (behind the stall's counter)
     weaver: R.kesh.lumi,   // (at her loom, in the sail's shade: keshlife.js)
   };
   R.spawn = { ...R.dock };

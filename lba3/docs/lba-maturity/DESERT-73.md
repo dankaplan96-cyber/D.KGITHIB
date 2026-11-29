@@ -66,6 +66,45 @@ they stopped coming.
 Materials: only those the island already draws with (the peach plaster, stone, wood, planks, the shutters' red). The
 board is one more mesh in the old-boards mesh.
 
+## S38, Baldino's tall house (the user's pick, 29.11; BALDINO-HOUSE)
+Built on Kesh's plaza's north-west corner (`desert.js`, numbers in `desert73.js BALDINO`), always (not behind
+`?desert73=old`). Evidence: **automated runtime only (SwiftShader)**; nobody played it.
+
+| | |
+|---|---|
+| The house | our design in Kesh's grey stone: two storeys, a string course, the parapet's low domes, small deep windows (the upper storey's shutters closed), rooftop jars. **6.2 m square** (the original's body 19 is 6.3): 6.3 m clears kesh0's roof stair to the west and the track north to the east by 1.46 m at best, 6.2 m by 1.51. Walls 6.3 m; the telescope's brass tube on its stone drum reaches 7.9 m. Centre (−50.8, −5.55), turned 0.03 rad: about 3 m west and 1 m north of the original's place (−47.8, −4.6). |
+| Its door | to the plaza, drawn and shut: a BALDINO board and a plank across it (`ihomes.js EXCEPT 'kesh-baldino'`). Tried: "Baldino's old house. Shut since he took his workshop to Zeelich. His telescope still looks out from the roof." (`d73_baldino`, Hebrew in `text/he/desert73.js`). A story lock: Baldino lives and works in his workshop on Zeelich. Never "Locked.". |
+| Build | the island's batch B (one merge per material; materials new to it: the wall, the roof stone, the shutters, the brass, two jar colours: up to six more draws, not measured), in the desert's lazy group; one box collider to the parapet's top, `noStand` (no roof to stand on); the door's step a floor (`deck`); registered with `fitAdd` ('house baldino'; `tools/worldscore/landmarks.json` S38 points at it now, not kesh1). |
+| What moved | **the market stall** and Brosk behind it: (−48, −2) → (−43.1, −1.0), 5.0 m east (`desert.js STALL`; his look across the water now (+1.6, −3.1) from his mark, still at the oasis's middle). **Sani's spot** (−44, −4) stays: only his look at the pump moved, (−41.4, −1.4) → (−39.5, −1.0), 1.9 m, out of the stall's new place (`castrounds.js`). **Bashir's stop by the oasis** (−48.6, −8.2) → (−48.6, −10.6), 2.4 m north (`walkrounds.js`). **One oasis palm** at (−46.59, −5.65), on the track 0.8 m off the east wall, left out the ADV-2 way (its random draws still taken: nothing else moves). |
+| Clearances | measured in the game (`tools/baldino-shots.mjs`): every Kesh mark and stop round the plaza (Brosk's and Sani's chapter 4–5 rounds resolved from their marks, Safi's, Tamu's and Bashir's stops, every `npcSpots`) is 1.88 m or more from the house and inside no solid. From the plan (`desert73.js` numbers): kesh0's stair 1.51 m, the track north's line 1.51 m, Gleb 1.68 m, chapter 5's opening circle 1.65 m, Doran's chapter-5 place 1.82 m, Sani's pebble stone 2.14 m, the oasis's rim 2.30 m; the stall 1.52 m from the track north's line, Brosk 1.84 m from Sani. |
+| Saves | no new save fields. A save made on the house's ground before it stood there loads him beside it on the sand (`main.js unwedge`), or, from its middle (more than about 2.5 m in), at the island's spawn by the pier (`jetpack.js afterLoad`): tested for Brosk's old spot, Bashir's old stop and the house's middle. |
+
+Kept as it was: Sani's spot and pebble game, the chapter-5 circle and spawn, Gleb, the bowls, kesh0, the jars.
+
+Tests on commit 87e0915a plus the seeds' loop trim (each suite once, SwiftShader, `uptime` under 10 before each):
+- `node tests/module-parse.mjs`: **PASS** (451 modules). `node tests/dialogue-check.mjs`: **PASS** (7052 of 7052 Hebrew keys).
+- `ONLY=desert SHOTS=0 OUT=<scratch> SERVE=1 node tests/path-ends.mjs`: **PASS, 5 of 5** (no pictures written).
+- `SERVE=1 node tests/walkers.mjs`: **PASS, 37 of 37**; Kesh: Safi 171 m and 3 stops, Tamu 220 m and 4, Bashir 149 m
+  and 4 in 200 s, never inside a collider; every stop walkable, every leg routed.
+- `SERVE=1 node tests/chapter4.mjs`: **PASS, 59 of 59**, no page or console errors (Brosk talked to at his new place).
+- `SERVE=1 node tools/baldino-shots.mjs captures/baldino-house/after` (pictures and checks): **PASS, 10 of 10**: every
+  mark and stop 1.88 m or more from the house and in no solid; the door walked to and faced offers `ihshut:d73_baldino`,
+  its board drawn; walks by input (A*) north past the oasis, back, into the alley by kesh0's stair, round the north side
+  and to the plaza, all arrived; three old-save spots on its ground, the game's own snapshot loaded (`applySave`, same
+  session; not Save & Continue): beside it at (−47.13, −2.9) and (−48.6, −9.2), from its middle at the pier, each on
+  the ground (y 5) and walking off. Its first two runs failed the old-save check: the load put him on the house's top
+  (11.8 m), the box was standable; it is `noStand` since.
+- Pictures: `captures/baldino-house/{before,after}/` (2560×1440: deviceScaleFactor 2), the sheet
+  `captures/baldino-house/sheet.png` (`python3 tools/baldino-sheet.py captures/baldino-house captures/baldino-house/sheet.png`).
+  "Before" is the base commit's sources in a scratch copy, the same tool and spots.
+Touched, not run: `tests/camcover.mjs` (its Desert spot by the stall moved with the stall), `tests/depth-wave2.mjs`
+(its put-by-the-plaza spot was in the house's alley: now (−48, 0.5)), `tests/fixtures/cam30-seeds.json` (Bashir's stop,
+the stall's loop moved; a loop round the house added by hand, three corners: the north-west one, 0.4 m from Gleb and
+0.9 m from kesh0's stair, left out). Not run either, and they exercise what changed: `cast-rounds` (two stops edited),
+`chapter5` (it opens on the plaza, facing the house), `island-doors` (the new shut door), `camwalls`, `desert-life`,
+`desert-bar`. The hop-pack (chapter 10) cannot reach the roof: its lift is at most 2.4 m over the ground under him
+(`jetpack.js JET.cap`); kesh0's roof is 4 m up, the house's parapet 6.8 m.
+
 ## Known gaps (behind the switch)
 - **Door level (P113):** walking out of the Hacienda he stood at y 1.28, about 0.4 m under the bar door's sill (1.7 m,
   the terrace's highest corner). The sand east of the door falls toward the beach. `door-levels` will likely flag it once
@@ -78,11 +117,7 @@ board is one more mesh in the old-boards mesh.
   keeper and asks each to stand in a built room).
 
 ## Not done, and why
-- **S38, Baldino's tall house** (body 19, 6.3 m square, 7.9 m tall with its rooftop telescope): its place
-  (−47.8, −4.6) is Kesh's plaza: the market stall (−48, −2), Sani's spot (−44, −4), Bashir's stop by the oasis
-  (−48.6, −8.2) and the track north (x ≈ −46). No footprint within 6 m clears those by 1.5 m (the gaps between kesh0,
-  kesh4 and the plaza are 3.7–5.2 m). **A user pick:** (a) the tall house in the plaza's north-west corner, moving the
-  stall, Sani's spot and Bashir's stop; (b) leave it out (now).
+- **S38, Baldino's tall house**: built (the user's pick (a), 29.11): see "S38, Baldino's tall house" above.
 - **S36, the shop** (body 22): its place is our oasis basin (5.4 m from the pond's centre). Brosk's jar fills anywhere
   along the oasis's edge, so nothing is built there.
 - **The beach bar's terrace** (tables and parasols, bodies 29/30/37/11/12): the cool room's stair and Kesh's walkers
@@ -173,5 +208,5 @@ meshes (that is also why its own views rise by 10–13: those meshes now reach t
 
 ## Next actions
 1. The user looks at the sheet and picks; on approval make `D73` the default (one line in desert73.js).
-2. S38 (Baldino's tall house): the user's pick above.
+2. S38 (Baldino's tall house): built (29.11). A person to look at it in play; `tests/camwalls.mjs` with the new loop.
 3. A curator's resemblance score for Desert Island with the switch on.
