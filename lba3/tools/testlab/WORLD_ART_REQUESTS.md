@@ -6242,3 +6242,40 @@ Not seen in any hitch: GC (one "GC −21 MB" in a 67 ms black frame), walk-plann
 **Memory** (`usedJSHeapSize`): 680–860 MB in play on every run; **1.35–1.39 GB** right after the Continue load on three of the UHD runs, falling to ~710 MB within the first spot (a major GC with no hitch over 50 ms named for it). Limit 4192 MB.
 
 **Which cause dominates (for the worker on A):** on the GTX nothing is left to name. On the UHD 630: (1) Auto's in-play step compiling ~75 programs synchronously (1.1 s + 0.4 s, black), and (2) the **governor stepping a hand-picked High down in view** (0.7–1.7 s, not black; PERF-167 assumed a hand-picked High switches the governor off: it does not here). Then (3) `camRig.update`'s 88 ms frame at the plateau, (4) unnamed 60–90 ms submissions.
+
+## ORDER-87: after PERF-167 A+B, on the Acer (GTX 1050 and UHD 630), 29.11
+Build: `ccr-c1c2c4b9-dep6ed` at 68e60f7d (A+B merged). The desktop app's code (`desktop/copy-game.mjs`) for the UHD 630 (the local bench copy with `force_low_power_gpu`), headed Chrome 1920×1080 at 125 % for the GTX. ORDER-86's watcher extended (`lba3-bench/hw86/hitch87.mjs`, local), plus a browser trace (Electron contentTracing / Chrome tracing, parsed per slow frame: `trace87.py`), a timer on every synchronous GL query with its JS stack (`SYNC=1`), and a timer on every camera-rig method (`CAMPROBE=1`). 9 runs.
+
+### 1. An Auto step at a menu and at a scene change
+| | UHD 630 | GTX 1050 |
+|---|---|---|
+| step prepared in idle play | 67–81 programs over 107–128 frames (~3 s); `autoQ.prep` ready before every commit | 81 programs over 107–128 frames (3.1 s) |
+| **pause-menu commit** | the pause screen holds **0.19 / 0.70 / 1.32 s** once (3 runs; under the menu, not in play); then play resumes smoothly. Before (ORDER-86): 1.1 s black + 0.4 s mid-walk | **0.12–0.14 s** under the menu |
+| **scene-change commit** (prepared) | black **0.37–0.39 s**, longest frame 36 ms, **the same as a scene change with no step** (0.37 s) | 0.34 s, longest 19 ms (no step: 0.34 s) |
+| scene-change commit, not prepared | not a cold test: the rung had been drawn earlier in the run (0.37 s) | same (0.37 s) |
+| **slow frames from the idle preparation** | **yes**: 60–90 ms frames, about 1 in 15–20 preparation frames (lane: 4 in 77; station: 6 in 110), against ~3 in 1100 frames without it | **yes**: 2–6 frames of 53–125 ms per preparation, and one of 507 ms (below) |
+
+What the pause screen's hold is: the first draw of the new rung's programs (3 frames of 48–58 ms, one of **564 ms**), the same cause as §3.
+
+### 2. Render calls at High (GTX, 30 s of roaming each)
+| spot | calls mean (p95) | draws incl. multi-draw | shadow calls | `submit main` ms p50 / p95 |
+|---|---|---|---|---|
+| lane | 275 (284) | 446 | 35 | 3.5–4.3 / 4.3–5.2 |
+| plateau | 512 / 543 / 616 in 3 runs (526 / 552 / 618) | 700–832 | 94–105 | 5.5–6.8 / 6.2–7.7 |
+| depot fight | 194 (194) | 250 | 92 | 2.0 / 2.2 |
+| station yard | 497 (540) | 697 | 80 | 6.6 / 8.2 |
+ORDER-84 on the old code: plateau 410 (534), depot 193. **The same code gives 512–616 at the plateau over three roams**, so a roaming window can't show a 4 % drop; the frame cost is small either way (submission p95 under 8.2 ms, frame p95 18.2–18.4 ms at 57 fps). On the UHD at Auto (Medium/lean): plateau 402–446 (p95 503–505), station 352–360 (p95 400).
+
+### 3. ORDER-86's slow frames: the causes
+| slow frame | where | cause (trace + timers) |
+|---|---|---|
+| **60–90 ms, the most frequent on the UHD** (lane, plateau, station, arrivals; ~10–20 per 2 min) | three.js's **first use of a program** | `WebGLProgram.getUniforms()` → three's `onFirstUse` (`renderer.debug.checkShaderErrors`, on by default, not set by the game) → **`gl.getProgramInfoLog`** waits **43–62 ms** for the GPU process (trace: `GLES2Implementation::GetProgramiv` → `CommandBufferHelper::Finish` / `WaitForGetOffset`). The programs are made beforehand (warm-up / preparation, so no "programs compiled" is named) but first drawn in view, and the first synchronous query waits for the GPU process's queue: ~3 frames of 14–16 ms GPU tasks on the GPU-bound UHD 630, near 0 on the GTX. **With `checkShaderErrors = false` (tested): the same wait moves to `getProgramParameter(ACTIVE_UNIFORMS)`** in `WebGLUniforms` (16–55 ms). So turning the check off doesn't fix it; the first use (`getUniforms`) of every prepared program has to be done behind the black / load / pause, where a queue drain doesn't show. Total on the UHD: 130 first uses, 1.84 s per 2½ min. In the GTX's preparation the waits are in the main and the shadow passes (`renderBufferDirect` from the render list and from `WebGLShadowMap`); GL `deleteProgram` was called only 1–3 times per phase, so it isn't drawn programs being freed and re-made |
+| **64–88 ms** (UHD and GTX), plateau ~7 s into the roam; 36 ms at the lane's arrival | `camRig.update` (no GC inside: the trace shows plain JS) | the method probe caught the path **`_update > _chase > _talkShot > _favPose > _fvProps`** (14 ms that time, hero at −87.4, 16, −75.9): `_fvProps`, the first time near thin posts not read yet (CAM-SIGNPOST), walks the whole scene (`propsNear(…, Infinity, …)`) and voxelises the posts (`_postProps`). The 64–88 ms version didn't happen under the probe: **probable, not confirmed** |
+| 262 / 264 ms (GTX, plateau, 2 of 4 runs), 507 ms (GTX, during the preparation), 400 ms (UHD, once) | outside the game's frame | the long animation frame is 270–495 ms with **blocking 0** and only 16–18 ms of script (the game's rAF): **the main thread was free**, the time went in the GPU process / compositor. Not caught in the two traced runs; **cause not named** |
+| one 72 ms | lane | `interact` 40 ms in the sim + a **major GC of 39 ms** inside it (the only GC in any slow frame) |
+| 67–88 ms at arrivals | depot, station, plateau | "shadow cache rebuilt" + a first-use wait as above |
+
+**Not found in any slow frame:** batch builds, the walk planner, texture uploads, compiles in view (A holds: none counted at these spots).
+**Memory:** JS heap 1.38–1.41 GB right after Continue on every UHD run (once it stayed up through lane and plateau, 1.47 GB, then fell to 707 MB at the station); 700–900 MB in play otherwise.
+
+**For the worker, in order:** (1) do the first use of every prepared/warmed program (`getUniforms`, which runs three's first-use check) inside the black / load / pause, not at its first draw in view: this is the UHD's frequent 60–90 ms frame, the pause-menu hold, and the preparation's slow frames; (2) `_fvProps`' full-scene walk for unread posts; (3) the GTX's ~260 ms frames with a free main thread need a trace that catches one.
