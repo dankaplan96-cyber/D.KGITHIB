@@ -30,7 +30,7 @@ export const LAYOUT = 2;               // (1: 12 MB packs by name; 2: play order
 export const FIRST = 2e6;              // a new group's first pack: about this size
 export const TARGET = 3.5e6;           // its other packs: about this size (the coordinator, 29.11: 3-4 MB)
 export const STUB = 0.5e6;             // a group's packs below this, with new lines to come, are laid out afresh (plan())
-export const MAX = 4.5e6;           // a pack grows by appended lines up to this (the artifact's own cap: 32 MiB a file)
+export const MAX = 4e6;             // a pack grows by appended lines up to this (fourth pass, 29.11: 4 MB, was 4.5; the user: packs about 3-4 MB. The artifact's own cap: 32 MiB a file)
 // the order a chapter's story files are played in, where it is not CHAPTERS' own (the well: the yard after the opening
 // film, the kitchen, the town and the well, the well's bottom)
 const PLAY_FILES = { well: ['src/game/story/opening.js', 'src/game/story/openingsteps.js', 'src/game/story/hometap.js', 'src/game/story/prologue.js', 'src/game/story/well71.js'] };

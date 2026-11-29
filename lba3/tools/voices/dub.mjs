@@ -194,6 +194,19 @@ export async function collect(chs) {
       const key = own in E ? own : Array.isArray(E[list]) ? list : 'idle_generic';
       found.push({ id, key, at: 0, group: 'idle:' + id + ':' + key, file: 'idle', ch });
     }
+    // (fourth pass, 29.11: npcIds() reads only literal `{ id: '…' }` defs, so where a chapter builds its people with a
+    //  helper (dig, pass, evacuation, council, the network, the Shell) their idle lines were missed: 68 lines. Now every
+    //  idle_<id>_<chapter> of a speaker the game names is collected for that chapter (baseTalk says it whenever the
+    //  chapter has nothing of its own for them; the cast's included, unlike the npcIds skip above), and a resident's
+    //  list idle_<id> where the chapter's npcs file names the id ('councilC' in council.js, ZFOLK's 'zbee1' in chapter2.js))
+    const npcSrc = C.npcs ? readFileSync(join(LBA3, C.npcs), 'utf8') : '';
+    for (const k of Object.keys(E)) {
+      if (!k.startsWith('idle_')) continue;
+      const id = k.endsWith('_' + ch) ? k.slice(5, -ch.length - 1) : null;
+      if (id && ('n_' + id) in E) { found.push({ id, key: k, at: 0, group: 'idle:' + id + ':' + k, file: 'idle', ch }); continue; }
+      const lid = k.slice(5);
+      if (Array.isArray(E[k]) && ('n_' + lid) in E && npcSrc.includes(`'${lid}'`) && !(('idle_' + lid + '_' + ch) in E)) found.push({ id: lid, key: k, at: 0, group: 'idle:' + lid + ':' + k, file: 'idle', ch });
+    }
     for (const x of extra.lines || []) if (!x.ch || x.ch === ch) found.push({ id: x.id, key: x.key, at: 0, group: 'extra:' + x.id + ':' + x.key, file: 'extra', ch });
   }
   const lines = [], exempt = [], seen = new Map(), users = {};
