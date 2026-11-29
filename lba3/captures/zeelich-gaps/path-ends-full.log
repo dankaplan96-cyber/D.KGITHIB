@@ -1,0 +1,53 @@
+$ SERVE=1 SHOTS=0 node tests/path-ends.mjs | grep -v "^ok "      (commit 21ac6c84, 29.11, automated runtime only, SwiftShader; the "ok" lines left out, the KNOWN reasons shortened)
+areas built: zeelich, desert, hamalayi, ballastra, bl_arches, bl_gardens, isle_otringal, isle_knartas, isle_mosquibee, isle_celebration, isle_undergas, isle_platform, isle_liftdock, isle_orchard, isle_oldwatch
+ground read as: citadel traced, desert traced, hamalayi traced, isle_otringal traced, isle_knartas traced, isle_mosquibee traced, isle_celebration traced, isle_undergas traced, isle_platform traced, isle_liftdock traced, isle_orchard traced, isle_oldwatch traced
+isle WA-11 patch paving (grid points, judged since P140): isle_otringal 721, isle_celebration 1, isle_undergas 28, isle_platform 90 ; under decks, left out: isle_liftdock 26
+paved m² citadel: 2764 as drawn, 2821 by the splat's share
+paved m² desert: 2014 as drawn, 1963 by the splat's share
+paved m² hamalayi: 374 as drawn, 373 by the splat's share
+paved m² isle_otringal: 4115 as drawn, 4160 by the splat's share
+paved m² isle_knartas: 634 as drawn, 680 by the splat's share
+paved m² isle_mosquibee: 71 as drawn, 70 by the splat's share
+paved m² isle_celebration: 327 as drawn, 331 by the splat's share
+paved m² isle_undergas: 790 as drawn, 794 by the splat's share
+paved m² isle_platform: 823 as drawn, 821 by the splat's share
+paved m² isle_orchard: 72 as drawn, 73 by the splat's share
+paved m² isle_oldwatch: 65 as drawn, 67 by the splat's share
+CLOSED GAP citadel        (-27.3, -52.2) 1.89 m across 9 m of edge, closed by wall 26 m × 5.6 m at (-28, -51.8)
+CLOSED GAP citadel        (-27.2, -50.1) 2.02 m across 8.25 m of edge, closed by wall 26 m × 5.6 m at (-28, -51.8)
+CLOSED GAP citadel        (-72.4, -4.2) 5.08 m across 2.75 m of edge, closed by deck
+CLOSED GAP isle_otringal  (1947.3, 1737.3) 3.57 m across 1.75 m of edge, closed by wall 8.69 m × 8.23 m at (1952, 1739.8)
+CLOSED GAP isle_otringal  (1950.2, 1739.9) 3.75 m across 2.5 m of edge, closed by wall 8.69 m × 8.13 m at (1952, 1739.8)
+CLOSED GAP isle_otringal  (1954, 1748.9) 2 m across 2.25 m of edge, closed by wall 9.64 m × 6.18 m at (1955.4, 1753.3)
+CLOSED GAP isle_otringal  (1949, 1749.9) 5.72 m across 2.25 m of edge, closed by wall 6.84 m × 6.19 m at (1945, 1747.7)
+CLOSED GAP isle_otringal  (1906, 1847.8) 3.46 m across 1.75 m of edge, closed by wall 3.54 m × 1.18 m at (1904.3, 1849.9)
+CLOSED GAP isle_otringal  (1903.7, 1850.3) 3.84 m across 1.75 m of edge, closed by wall 3.54 m × 1.18 m at (1904.3, 1849.9)
+CLOSED GAP isle_otringal  (1903.7, 1864.4) 4.42 m across 1.5 m of edge, closed by wall 8.24 m × 4.38 m at (1902.8, 1864.6)
+CLOSED GAP isle_otringal  (1906.6, 1865.5) 3.75 m across 2.25 m of edge, closed by wall 8.24 m × 4.38 m at (1902.8, 1864.6)
+CLOSED GAP isle_otringal  (1907, 1867.4) 4.94 m across 2.5 m of edge, closed by wall 8.24 m × 4.39 m at (1902.8, 1864.6)
+CLOSED GAP isle_otringal  (1901.8, 1868) 5.18 m across 1.75 m of edge, closed by wall 8.24 m × 4.38 m at (1902.8, 1864.6)
+
+14 areas (citadel, desert, hamalayi, isle_otringal, isle_knartas, isle_mosquibee, isle_celebration, isle_undergas, isle_platform, isle_liftdock, isle_orchard, isle_oldwatch, zeelich, ballastra); 57 strip ends, 797 gap rays (16 open)
+found: 0 on paths (0 dead ends, 0 gaps), 0 accepted as deliberate; 0 on isle patches (not paths)
+isle patches: none
+WA-11 patch outlines (samples every 1 m): {"wall":224,"kerb":1019,"none":2}
+KNOWN LOT    citadel        (-81.2, -72.9) 845.5 m² of bare earth 12.4 m across, touching paving along 6.3 m on 2 side(s) — the camp's fenced work yard on the northern plateau (P140)
+KNOWN LOT    citadel        (-73.9, 34.8) 13.3 m² of bare earth 3.5 m across, touching paving along 4.8 m on 2 side(s) — the trodden way west past the baggage-claim building (P140)
+KNOWN LOT    desert         (3353.4, -17.9) 173.9 m² of bare earth 4.5 m across, touching paving along 10.8 m on 2 side(s) — the oasis's damp ring (P140)
+KNOWN LOT    desert         (3402.4, 10.4) 637.4 m² of bare earth 8.4 m across, touching paving along 17.8 m on 2 side(s) — the desert's sand tracks (P140)
+KNOWN LOT    isle_oldwatch  (5188.4, 1801.3) 37.7 m² of bare earth 4 m across, touching paving along 10 m on 2 side(s) — the island's worn paths at the landing pad (P140)
+P140: 58 found (EDGE 53, ISLAND 0, HOLE 0, PATCH 0, LOT 5); faults: EDGE 0, ISLAND 0, HOLE 0, PATCH 0, LOT 0
+P149 KERBPROP: 17 kerb ends with a prop by them judged; 0 corners left open
+P140 pictures: 0 places
+PASS paths cut off: dead ends and gaps on paths (≤ 0 not accepted) []
+PASS P140 EDGE: every paving edge a clean line (no ragged stretch, paving speck by an edge or bare speck in a paving) []
+PASS P140 PATCH: every WA-11 paving patch ends at a kerb, a wall, a cliff or a deck, or joins a path []
+PASS P149 KERBPROP: no kerb stops short of a paving corner at a prop (a lamp, a sign, a bench on the corner) []
+PASS P140 LOT: no bare earth boxed in by paving []
+--- verdict (tests/README.md "Reading a verdict") ---
+functional: 5 passed, 0 failed
+errors:     none
+resources:  no required file missing, 0 optional
+visual:     0 capture(s) written for review, not judged here
+VERDICT: PASS
+ALL PASSED

@@ -846,7 +846,7 @@ export function* buildZeelichSteps(scene, physics) {
     const loc = (p) => [p.x - ox, p.z - oz];
     const doors = [...houses.filter((h) => h.door).map((h) => h.door), ...mills.map((m) => loc(m.api.door)), [21.2, 20.5], [53.8, -6.2], [DEPOT.gate[0] / 2 + DEPOT.gate[1] / 2, DEPOT.z0],
       ...[life.watch?.hatch, life.watch?.door, life.burrow, life.watch?.stairFoot, lift?.door, lift?.works?.door].filter((p) => p && p.x != null).map(loc)];
-    buildZeelich29({ group, B, col, physics, ox, oz, Y0, R, tm, updaters, seats: ZEELICH_SEATS, doors, houses: HOUSES, foreM: new THREE.MeshStandardMaterial({ map: fore29Tex(), roughness: 0.86 }), foreTile: 2.4 });
+    buildZeelich29({ group, B, col, physics, ox, oz, Y0, R, tm, updaters, seats: ZEELICH_SEATS, doors, houses: HOUSES, plaza: PLAZA, foreM: new THREE.MeshStandardMaterial({ map: fore29Tex(), roughness: 0.86 }), foreTile: 2.4 });
     yield;
   }
 

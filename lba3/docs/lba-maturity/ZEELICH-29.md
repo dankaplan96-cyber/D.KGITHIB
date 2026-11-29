@@ -356,6 +356,50 @@ held no pictures); this one replaces the name. Made with `tools/zeelich29-probe.
 - Not run: `worldfit`, `zeelich-doors`, `walkers`, `residents` (the user's rule). The third pass adds no geometry, so
   worldfit's last PASS (§5) still describes the pieces; the people are checked by the suite above.
 
+## 9. Path gaps (ZEELICH-GAPS, 29.11: RELEASE-179's blocker 2)
+Evidence: **automated runtime only (SwiftShader)**. Nobody played it.
+
+**What path-ends found.** Five gaps on Zeelich, there only with #29 on. Each was a forecourt (§2, `fore29Tex`, read as
+paving: its texture is named `zpave`) stopping 1–4.5 m short of other paving, across a strip of bare granite that read
+as a path cut off. World x − 2400 = island-local.
+
+| # | path-ends' place | what was between | what changed |
+|---|---|---|---|
+| 1 | (2378.3, −9.0) | the council's arcade floor and the court of the new house behind the plaza (`z29-mid`): 1.7 m, the alley between the two houses | the court runs west to the arcade floor, 10 cm under it; the alley's mouth is paved to the house fronts |
+| 2 | (2405.5, −7.1) | the new north house's court (`z29-north`) and the watch house's: 2.7 m, the foot of the guards' stair on bare granite | one court from the north house to the watch house (their fronts line up); the stair's foot stands on it |
+| 3 | (2384.8, −5.8) | `z29-mid`'s court and the octagonal hall's (house 2): 1.0 m, the alley between them | the deeper court (`z29-mid`) runs east to the hall's; the two are one slab, stepped at the hall's front |
+| 4 | (2382.4, 4.9) | the plaza's ring and Baldino's workshop court (house 4): a wedge of 0.4–4.5 m | the court is splayed to the plaza: from its west front corner toward the plaza's middle down to the ring, then under the ring back to the street |
+| 5 | (2364.8, 5.0) | the vaulted house's court (house 3, Oku's) and the plaza's ring: 3.6–6 m | the same splay from its east front corner |
+
+**How** (`zeelich29.js`, the forecourts; `zeelich.js` passes `PLAZA`). A rule, not five patches:
+- two courts on one side of the street less than 3.2 m apart are joined: one court where their fronts line up, else the
+  deeper one runs on to the other's edge; the council's arcade floor counts as a neighbour and never moves;
+- a court whose side sees the plaza's ring within 6 m over 1 m or more of its length is splayed. The splay's edge points
+  at the plaza's middle, so no line square to it meets the ring again; the ring's part runs under the ring stone at
+  r − 0.04, as the arcade's floor does (P136);
+- each run of joined courts is one slab in island coordinates (kit.js `slabGeo`): no faces on faces, the flags run on
+  without a seam. The courts not joined are the same rectangles as before, now as slabs too (their flags' phase moves).
+- `R.z29.joins` lists what fired: `z29-mid → house1 arcade floor`, `z29-mid ↔ house2`, `z29-north + watch house (one
+  court)`, `house3 splayed`, `house4 splayed`. Mr Pelleck's court (house 0) sees the ring over 0.5 m only: not splayed.
+
+Still visual only: no collider, no prop and no stop moved (`placed`/`skipped` and every collider near the five spots
+the same before and after: `captures/zeelich-gaps/{before,after}/info.json`). Nothing new to walk into, so nothing to get
+stuck on. `?zeelich29=old` is untouched (the courts are #29's). The courts stay 0.85 cm over the slab, under every other
+paving there; worldfit was not run (the user's test budget): the heights are from the source.
+
+**Tests** (once each, SERVE=1, at `21ac6c84`):
+- `SERVE=1 SHOTS=0 ONLY=zeelich node tests/path-ends.mjs`: **PASS 5/5**, 0 dead ends, 0 gaps, 8 open gap rays in no
+  cluster (`captures/zeelich-gaps/path-ends-zeelich/`).
+- `SERVE=1 SHOTS=0 node tests/path-ends.mjs` (every area): **PASS 5/5** (`captures/zeelich-gaps/path-ends-full.log`).
+  SHOTS=0: the checks are the same; only the per-end pictures are left out.
+- `SERVE=1 node tests/zeelich-life.mjs`: **PASS 44/44** (`captures/zeelich-gaps/zeelich-life.log`), among them the
+  street's routes walked by input, the guards' stair at gap 2 climbed by walking, and the east street's people's stops
+  reached by walking. The three chapter 9–10 failures of §8 pass on this run too; nothing here touched them.
+
+**Pictures** (deviceScaleFactor 2, chapter 3, Medium; `tools/zeelich-gaps-shots.mjs`): `captures/zeelich-gaps/before/`,
+`after/`, and the sheet `captures/zeelich-gaps/sheet.png` (`tools/zeelich-gaps-sheet.py`): per spot, the play camera
+before | after, then the view from above before | after.
+
 ## For the user
 It is the default (your pick). `?zeelich29=old` shows the street as it was, for comparison.
 
