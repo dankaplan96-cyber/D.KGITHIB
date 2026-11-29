@@ -6530,3 +6530,25 @@ The user's words: "תעשה סבב שיפורים וחדות על הדמויות
 - the old guard at the gate;
 - the old guard in Blender;
 - night on the quay and in the old town.
+- **ORDER-93, for every character, then Hesk (the user, 30.11: "לכל הדמויות, ואז הסק": "for every character, then Hesk"). `chars/shapes-93` at 86148651.**
+  - **The light form now on 42 looks:**
+    - every species: Grobos, Quetches, Rabbibunnies, Wannies, Francos, and Joe;
+    - the cost: +0.5 % to +1.8 % triangles each, +0.77 % over the 42.
+  - **Left as they are:** looks that already have their own buttons, pockets, vests, aprons or emblems, or wear no clothes. The list is in `SHAPES-93.md`; a detail there would be clutter.
+  - **Hesk is a Rabbibunny pilot (P208):**
+    - sandy fur;
+    - his orange jacket, with a collar and pockets;
+    - goggles pushed up between the ears (new in the bunny head);
+    - 3848 → 2932 triangles;
+    - his voice and his places stay.
+  - **`hesk_g`:** Hesk's Grobo body is kept under this name for three walkers who wore it, Hobb and Gurt (`roomlife.js`) and Zed (`walkrounds.js`). So they stay Grobos, unchanged.
+  - **Each new triangle:** its corners and middle are at least 1 mm in front of the shipped surface (checked for all 41 looks it was added to).
+  - **Draws and programs:** unchanged. Each look is still one mesh and one material.
+  - **Tests (once each):**
+    - module-parse PASS;
+    - walkers PASS 37/0;
+    - face-attach PASS 5/0. Its trunk-mouth list named `hesk`; it now names `hesk_g`.
+  - **Pictures:** `captures/shapes-93/`:
+    - `sheet-grobo.jpg`, `sheet-quetch.jpg`, `sheet-bunny.jpg`, `sheet-zeelich.jpg`;
+    - `hesk.jpg`.
+  - **Not merged:** waiting for the user's approval.
