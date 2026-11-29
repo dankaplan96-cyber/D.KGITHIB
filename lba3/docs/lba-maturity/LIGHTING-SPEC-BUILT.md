@@ -11,9 +11,10 @@ UHD 620/630; those are listed under "For the Acer" at the end.
 |---|---|---|
 | 0 | P166: Zoé's mini-mission (the Project office) darker, after hours | approved 29.11, default (`?light=old`: the previous light) |
 | 1 | Citadel (open air) and Twinsen's house | approved 29.11, default |
-| P201 | realistic skies (the user, 29.11) | built, on with the new light; sheet-2 |
-| 2 | the well and Zeelich | built; sheet-2 |
-| 3 | everything else | not started (identity profile) |
+| P201 | realistic skies (the user, 29.11) | approved 29.11 ("the lighting is lovely"), default; sheet-2 |
+| 2 | the well and Zeelich | approved 29.11, default; sheet-2 |
+| night lamps | every lamp lights its surroundings at night (the user, 29.11) | built, default; sheet-3 |
+| 3 | everything else | built, default since sheet-3 (`?light=nos3`: stages 0–2 only); waiting for the user's look |
 
 ## §1 The renderer as it is (read from the running game, not from preset labels)
 
@@ -151,23 +152,99 @@ Those pictures are another person's work: only the look was taken; nothing of th
    flares by a desk lamp.
 3. The second sun on people uses the materials' wrap.
 
-## Numbers for P201 and stage 2 (first round)
+## Numbers for P201 and stage 2 (sheet-2)
 
-Before = `?light=old`, after = the new light; both `?weather=1` at the same hour of the weather's day; High then Low.
-Counts only (SwiftShader). Draws equal within ±2 at every spot (the sky adds none: the Zeelich dome is the same mesh
-as Citadel's); lamps lit and slots equal; textures +1 (the pools' gradient). Programs made at the spots: 0 in both
-runs except Zeelich's first visit (9 in both: the tool enters the region without the scene change's warm-up).
+Sheet: `captures/light-spec/sheet-2.png` (automated runtime only, SwiftShader). Before = `?light=old`, after = the new
+light; both `?weather=1` at the same hour of the weather's day (sunset 0.835, night 0.92, golden 0.74, noon 0.3),
+High then Low; the rain spots with the weather's rain forced and the ground as after a while of rain. Counts only.
+The film frame (`tools/lightspec-film.mjs`): the opening at 34 s; at the game's own noon the film is unchanged (it
+draws its own dawn and suns), so the after frame pins `?sky=sunset` to show a film camera under the new sky.
 
-| spot | draws (High) before → after | lamps lit | mean luma before → after |
-|---|---|---|---|
-| harbour, sunset | 227 → 227 | 1/8 | 90 → 52 |
-| harbour, night | 298 → 298 | 1/8 | 89 → 32 |
-| square, rain, night | 274 → 272 | 2/8 | 68 → 19 (the night brightened since) |
-| square, rain, noon | 272 → 274 | 2/8 | 73 → 58 (wet) |
-| lighthouse, golden | 253 → 253 | 0/8 | 96 → 97 |
-| the well | 107 → 107 | 7/8 | 34 → 33 |
-| Zeelich: day / sunset / night | 1169 → 1170 | 0/8 | 113 → 113 / 110 → 63 / 110 → 22 |
+| spot | preset | draws before → after | triangles | programs in all | made at the spot (before / after) | lamps lit | mean luma |
+|---|---|---|---|---|---|---|---|
+| title, sunset | – | – | – | – | – | – | 114 → 72 |
+| title, night | – | – | – | – | – | – | 116 → 33 |
+| harbour, sunset (Near camera) | high | 227 → 227 | 622k → 622k | 94 → 96 | 0 / 0 | 1/8 → 1/8 | 90 → 52 |
+| harbour, sunset | low | 168 → 168 | 340k → 340k | 162 → 165 | 68 / 69 (the tool's switch to Low) | 1/2 → 1/2 | 91 → 53 |
+| harbour, night | high | 298 → 298 | 432k → 432k | 162 → 165 | 0 / 0 | 1/8 → 1/8 | 89 → 33 |
+| square, rain, night | high | 274 → 272 | 711k → 711k | 162 → 165 | 0 / 0 | 2/8 → 2/8 | 68 → 21 |
+| square, rain, night | low | 169 → 171 | 522k → 522k | 162 → 165 | 0 / 0 | 2/2 → 2/2 | 69 → 21 |
+| square, rain, noon | high | 272 → 274 | 711k → 711k | 162 → 165 | 0 / 0 | 2/8 → 2/8 | 73 → 58 |
+| street, noon (Near) | high | 309 → 311 | 784k → 784k | 162 → 165 | 0 / 0 | 2/8 → 2/8 | 109 → 112 |
+| lighthouse, golden | high | 253 → 253 | 413k → 413k | 162 → 165 | 0 / 0 | 0/8 → 0/8 | 96 → 103 |
+| the well | high | 107 → 107 | 212k → 212k | 162 → 165 | 0 / 0 | 7/8 → 7/8 | 34 → 33 |
+| the well | low | 57 → 57 | 113k → 113k | 162 → 165 | 0 / 0 | 2/2 → 2/2 | 37 → 33 |
+| Zeelich, day | high | 1169 → 1170 | 780k → 781k | 171 → 174 | 9 / 9 (the tool enters without the scene change's warm-up) | 0/8 → 0/8 | 113 → 113 |
+| Zeelich, sunset | high | 1170 → 1170 | 780k → 781k | 182 → 185 | 2 / 2 | 0/8 → 0/8 | 110 → 63 |
+| Zeelich, night | high | 1169 → 1170 | 780k → 781k | 182 → 185 | 0 / 0 | 0/8 → 0/8 | 109 → 25 |
+| Zeelich, night | low | 703 → 705 | 456k → 457k | 182 → 185 | 0 / 0 | 0/2 → 0/2 | 111 → 24 |
 
+- Draws equal within ±2 (walkers); no light added; programs +2 at load (the light pools; +3 once the tool has switched
+  to Low by hand); the skies, the wet ground and the people's changes add none. The controller's frame ≤ 0.1 ms.
+- GPU (not measured): the sky's per-pixel work grew (stars, moon, discs) on sky pixels only; the wet ground adds one
+  uniform test a lit pixel when dry and a few noise reads where wet; the people's lamp loop as in stage 0.
+
+## The lamps at night (the user, 29.11: "the lamps should light up and affect their surroundings with their light at night")
+
+`src/engine/lightlamps.js`. The real lights are few (the light pool's 8 / 4 / 2 slots: the nearest lamps), so every
+outdoor lamp also gets the cheap part of its light, which never runs out:
+- a soft pool of its light on the ground under it (one merged additive mesh per area, the rooms' pool program);
+- a halo round its bulb (one batch of camera-facing points per area, additive, depth-tested: a wall hides it);
+- both fade in at dusk and out by day (the sky state's lamp gain), so by day nothing shows and nothing is drawn.
+- The lamps are found from the drawn world (no builder lists them): meshes whose material glows (not a window pane),
+  clustered into bulb-sized sites, 1.2–9 m over the ground; 64 in Citadel, 26–30 on Desert Island, 22 in the Hamalayi.
+  Scanned once per area, the first frame it is shown (behind the scene change's black).
+- The nearest lamps still take the real slots: walls, doors and people passing lit (the soft-capped lamp term), their
+  highlights on wet ground. Windows, lamp globes and screens glow more at night (the glow gain).
+- Halos' program: made at load by a hidden stand-in shaped like the halos (three makes points with a uv attribute a
+  different program, so the generic stand-in would not do).
+- Ballastra is left out (as it is).
+
+## Stage 3: everything else (the default since sheet-3; `?light=nos3` gives stages 0–2 only)
+
+- **Desert Island:** Twinsun's open air (two suns, the sky states) with a slightly cooler fill in the shade, the sand's
+  colour kept (noon luma 127 → 127). Its sea, lit by its own glow, now follows the sky's hour (it glowed day-bright at
+  night) and is kept out of the night's glow gain (`LS_NO_GLOW`, `skyTinted(…, { emissive: true })`).
+- **The Hamalayi:** a cool sky fill and the low second sun across the snow (noon 184 → 180), its own sunset and night.
+- **The rooms fallback** (a home, a shop, an office with no `R.indoor` of its own): the island sun ×0.68, the fill ×0.84,
+  the people take the lamps a little (0.18): no longer lit as if the roof were missing (luma 6–17 % lower).
+- **The underground** (sewers, cellars, mines, caves, the deep installation, by name, without their own `R.indoor`):
+  sun ×0.45, fill ×0.74 and cooler, the people 0.88 and lit by the lamps (luma 20–29 % lower).
+- Rooms with their own tuned `R.indoor` (the mines' "too dark" rounds, the pump room, the office, Tralu's cave) are left
+  alone. Ballastra (the expansion's world) is left exactly as it is: no sky state, no lamps' pools, no profile.
+
+## Numbers for the lamps and stage 3 (sheet-3)
+
+Before = `?light=old`, after = the new light with stage 3; both `?weather=1`, High then Low; night = the weather's 0.92.
+
+| spot | preset | draws before → after | programs in all | made at the spot (before / after) | lamps lit | mean luma |
+|---|---|---|---|---|---|---|
+| Citadel square, night | high | 246 → 250 | 94 → 96 | 0 / 0 | 2/8 → 2/8 | 88 → 34 |
+| Citadel square, night | low | 168 → 170 | 162 → 166 | 68 / 70 (the tool's switch to Low) | 2/2 → 2/2 | 91 → 35 |
+| harbour, night | high | 291 → 293 | 162 → 166 | 0 / 0 | 1/8 → 1/8 | 90 → 36 |
+| street of lamps, night | high | 260 → 262 | 162 → 166 | 0 / 0 | 1/8 → 1/8 | 107 → 45 |
+| street of lamps, night | low | 140 → 142 | 162 → 166 | 0 / 0 | 1/2 → 1/2 | 108 → 44 |
+| Port Ludo, night | high | 526 → 528 | 169 → 174 | 7 / 8 (first visit, the tool's entry without the warm-up) | 0/8 → 0/8 | 131 → 34 |
+| Zeelich's street, night | high | 1169 → 1172 | 187 → 193 | 10 / 10 (first visit) | 0/8 → 0/8 | 108 → 25 |
+| Zeelich's street, night | low | 704 → 706 | 196 → 202 | 9 / 9 | 0/2 → 0/2 | 110 → 24 |
+| the Hamalayi, night | high | 352 → 354 | 201 → 207 | 5 / 5 (first visit) | 0/8 → 0/8 | 168 → 67 |
+| Desert Island, noon | high | 519 → 519 | 204 → 210 | 0 / 0 | 0/8 → 0/8 | 127 → 127 |
+| Desert Island, night | high | 519 → 521 | 204 → 210 | 0 / 0 | 0/8 → 0/8 | 121 → 30 |
+| the Hamalayi, noon / sunset | high | 355 → 355 / 351 → 353 | 204 → 210 | 0 / 0 | 0/8 | 184 → 180 / 166 → 75 |
+| Water Office (fallback) | high | 135 → 135 | 204 → 210 | 0 / 0 | 5/8 → 5/8 | 35 → 32 |
+| tavern (fallback) | high | 128 → 128 | 204 → 210 | 0 / 0 | 5/8 → 5/8 | 74 → 67 |
+| the Bù hall (fallback) | high | 76 → 76 | 204 → 210 | 0 / 0 | 3/8 → 3/8 | 30 → 25 |
+| cellar (underground) | high | 121 → 121 | 204 → 210 | 0 / 0 | 2/8 → 2/8 | 48 → 34 |
+| sewer (underground) | high | 60 → 60 | 204 → 210 | 0 / 0 | 7/8 → 7/8 | 60 → 48 |
+| the deep shaft (underground) | high | 162 → 162 | 207 → 213 | 2 / 2 | 8/8 → 8/8 | 35 → 25 |
+| Zeelich's workshop (fallback) | high | 264 → 264 | 219 → 225 | 6 / 6 | 8/8 → 8/8 | 36 → 34 |
+
+- Draws: +2 where lamps show at night (one pool mesh, one halo batch per area), 0 by day. Lights: unchanged.
+- Programs: at load 94 → 96; the lamps' pools and halos add their programs to the warm-up (made at the tool's switch
+  to Low in this run, never at a spot). Port Ludo's first visit made one more than before (8 vs 7): the tool enters
+  the region without the scene change's warm-up; not yet identified.
+- Triangles: Desert Island at night 579k → 558k (after), the same by day: not from the lamps (they add 2 quads each);
+  something of the region's is hidden at night (not identified).
 
 ## Numbers (sheet-1's spots; High chosen by hand, then Medium, then Low; before = no switch, after = `?light=new`; both `?weather=1`, pinned clear, noon unless the spot says golden)
 
