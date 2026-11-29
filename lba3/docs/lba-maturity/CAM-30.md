@@ -89,6 +89,25 @@ These are the numbers left after the fix.
   - `sewer`: landing, and the entry from the street
   - The well room is new since 27.11 (#71). The iso camera is not this fix's.
 
+### 29.11, later: the fix reverted (`camera.js` back to `42497052`)
+
+The coordinator asked for a before-scan on the base, then: keep the near-cut fix only if clearly better, else revert.
+The before-scan could not run: the permission system refused it under the user's rule (the after-scan once, no
+other suite). So "clearly better" is not shown. By the coordinator's rule `src/engine/camera.js` is back to the base.
+The fix is kept in history (`123bd928`, and `wip/cam30.patch`); `tests/camwalls.mjs`, `tests/lib/camscan.js`, the
+frozen seeds and `tools/cam30-sheet.py` stay. To finish: run the before-scan (this branch as it is now: base
+`camera.js`, the same command), compare with `captures/cam-30/after-29-11.json`, and re-apply the `camera.js` part of
+`123bd928` if it wins. **#30 is open.**
+
+Worst spots left (from the after-scan, with the fix in), not fixed now:
+- Zeelich residents' routes, the lens about 0.09 m inside a drawn wall with no camera solid within 9 m:
+  `zeelich leg 30 zr_rezz` (34 frames), `leg 21 zc_courier` (29), `leg 17 zc_clerk` (20; cam ≈ (2384.0, 12.6, 14.4)).
+- The Platform's buildings with drawn walls and no collider or volume the camera knows: `isle_platform building 5
+  @3910,1827` (lens 17 frames), `building 8 @3915.2,1754.2` (lens 13, near plane 54), `building 3 @3907.3,1811.6`
+  (near plane 61).
+- Near plane longest: `bl_gardens building 0` (115), `zeelich building 17` (83), Celebration's building 1 (65),
+  `zeelich building 18` (56), Knartas' building 0 (57).
+
 ### Open (handed on; one run, so no second pass at the fix)
 
 - The near-plane rows above where the drawn surface has no camera solid: Citadel's merged town batches, the spaceport,
