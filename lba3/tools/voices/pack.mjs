@@ -29,7 +29,8 @@ import { OUT, CHAPTERS, readManifest, writeManifest, collect } from './dub.mjs';
 export const LAYOUT = 2;               // (1: 12 MB packs by name; 2: play order, a small first pack, 3.5 MB packs)
 export const FIRST = 2e6;              // a new group's first pack: about this size
 export const TARGET = 3.5e6;           // its other packs: about this size (the coordinator, 29.11: 3-4 MB)
-export const MAX = 4.5e6;              // a pack grows by appended lines up to this (the artifact's own cap: 32 MiB a file)
+export const STUB = 0.5e6;             // a group's packs below this, with new lines to come, are laid out afresh (plan())
+export const MAX = 4.5e6;           // a pack grows by appended lines up to this (the artifact's own cap: 32 MiB a file)
 // the order a chapter's story files are played in, where it is not CHAPTERS' own (the well: the yard after the opening
 // film, the kitchen, the town and the well, the well's bottom)
 const PLAY_FILES = { well: ['src/game/story/opening.js', 'src/game/story/openingsteps.js', 'src/game/story/hometap.js', 'src/game/story/prologue.js', 'src/game/story/well71.js'] };
@@ -63,8 +64,16 @@ export async function plan(M = readManifest()) {
   }
   // the previous packs: their surviving lines in their order; dirty when any line left or changed, or the file is off
   const packs = new Map(), placed = new Set();
+  // (third pass, 29.11: a group that was only a stub, a few lines of a chapter not yet dubbed (zeelich, steam and
+  //  council held 0.1-0.4 MB), is laid out afresh in play order once its chapter's lines come, as a new group is,
+  //  so that its first pack is the chapter's start and not the stub grown to MAX)
+  const gBytes = {}, gNew = new Set();
+  for (const pf of Object.values(prev.files || {})) gBytes[pf.g] = (gBytes[pf.g] || 0) + pf.bytes;
+  for (const [n, c] of cur) if (!prev.at?.[n]) gNew.add(c.g);
+  const stub = (g) => gNew.has(g) && (gBytes[g] || 0) < STUB;
   for (const id of Object.keys(prev.files || {}).sort(byId)) {
     const pf = prev.files[id];
+    if (stub(pf.g)) continue;
     const was = Object.entries(prev.at || {}).filter(([, a]) => a.p === id).sort((x, y) => x[1].o - y[1].o);
     const keep = was.filter(([n, a]) => { const c = cur.get(n); return c && c.g === pf.g && c.h === a.h; }).map(([n]) => n);
     const f = join(OUT, pf.file);

@@ -16,6 +16,7 @@
 //   R.isle (name); R.spawn {x,z,a} beside the shuttle; R.pad {x,z,y} the shuttle (its interactable); R.cloudY
 //   R.land(x, z) → is this ground (not sea); R.sample [{x,z}] points of the main walkable area
 import { placeTag } from '../engine/placetag.js';
+import { skyTinted } from '../engine/lightsky.js';
 import * as THREE from 'three';
 import { Terrain, ROCK_EDGE } from '../engine/terrain.js';
 import { graniteTex, quietRock } from './quietrock.js';
@@ -2607,7 +2608,7 @@ function buildIsland0(scene, physics, name, L, at) {
   {
     const mk = (tex, y, rep, color, opacity, speed, transparent) => {
       const map = cloneTex(tex); map.wrapS = map.wrapT = THREE.RepeatWrapping; map.repeat.set(rep, rep);
-      const m = new THREE.MeshBasicMaterial({ map, color, transparent, opacity, depthWrite: !transparent, fog: true });
+      const m = skyTinted(new THREE.MeshBasicMaterial({ map, color, transparent, opacity, depthWrite: !transparent, fog: true }));   // (P201)
       const pl = new THREE.Mesh(cached('isle-cloudpl', () => new THREE.PlaneGeometry(1400, 1400).rotateX(-Math.PI / 2)), m);
       pl.position.y = y; pl.renderOrder = transparent ? -1 : 0; group.add(pl);
       updaters.push((dt, t) => { map.offset.set(t * speed, t * speed * 0.6); });
@@ -2620,7 +2621,7 @@ function buildIsland0(scene, physics, name, L, at) {
     mk(cloudTex(true, grey), CY - 2.5, 14 * rep, ct[0], op[0], 0.0012, false);
     mk(cloudTex(false, grey), CY, 10 * rep, ct[1], op[1], 0.002, true);
     mk(cloudTex(false, grey), CY + 1.1, 6 * rep, ct[2], op[2], -0.0015, true);
-    const puffM = new THREE.SpriteMaterial({ map: puffTex(grey), color: S.cloudTint || plain ? ct[2] : '#fff4f8', transparent: true, depthWrite: false, fog: true, opacity: 0.8 });
+    const puffM = skyTinted(new THREE.SpriteMaterial({ map: puffTex(grey), color: S.cloudTint || plain ? ct[2] : '#fff4f8', transparent: true, depthWrite: false, fog: true, opacity: 0.8 }));   // (P201)
     const puffs = [], spots = [];
     for (let j = 0; j < L.nz; j += 4) for (let i = 0; i < L.nx; i += 4) {
       const k = j * L.nx + i; if (H[k] != null) continue;
