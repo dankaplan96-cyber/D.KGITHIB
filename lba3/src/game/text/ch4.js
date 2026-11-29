@@ -8,7 +8,7 @@ Object.assign(STR.en, {
 
   // arrival
   c4_arrive: 'Back on Twinsun, Doran trades the ship for the Project\'s ferry. Two days south of Citadel, it slides into the shallows of Desert Island.',
-  c4_doran_1: "Kesh, the only village on the island. I'll wait at the pier. Don't let the sun cook your brain.",
+  c4_doran_1: "Port Ludo, and Kesh grown up around it. I'll wait at the pier. Don't let the sun cook your brain.",
   c4_tw_arrive: "A professor the Project sacked. Someone in the village must know her.",
 
   // the village
