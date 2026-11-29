@@ -6361,3 +6361,46 @@ No original files, pictures or text are in the repo; the user's map picture stay
 2. **The old headquarters:** stay shut until a chapter opens it, or open now as a place to explore?
 3. **Which chapter:** 8 (a refuge for the families) or 14 (a network station)?
 4. **Which of the locksmith, the water tower and the sleeping guard** should get a purpose and be built?
+
+## ORDER-90: UI/UX, the HUD, keyboard and wireless-controller settings (the desktop, 29.11)
+**Branch `ui/controls-90`** (from `ccr-c1c2c4b9-dep6ed` 1532521a), commit **61ac601e**. The doc is `docs/lba-maturity/CONTROLS-90.md`. Nothing to merge before the user approves.
+**Hardware:**
+- **The pad:** the user's wireless pad. Chrome reports it as "Xbox 360 Controller for Windows (STANDARD GAMEPAD)": standard mapping, 17 buttons, 4 axes, `vibrationActuator` with `dual-rumble`.
+- **The machine:** Windows 11, Chrome (ANGLE D3D11, GTX 1050).
+- **The real pad:** seen, with every button and stick arriving, but only after its first press (the case the new line explains). It switched itself off before the in-game run.
+- **Simulated:** the in-game flows below were run with a simulated pad of the same id.
+- **Not available:** no PlayStation or other pad; the desktop build was not run.
+**What changed:**
+- **(a) Connecting:**
+  - A toast names the pad when it connects.
+  - The Gamepad tab's line says how to make a Bluetooth/USB pad show up ("press any button"), or names the pad connected and its family.
+  - A pad lost **in play while in use** pauses the game with "Controller disconnected: reconnect it, or press a key to go on with the keyboard." Reconnecting it resumes play, and a key resumes on the keyboard. Elsewhere a toast says so.
+  - Battery: Chrome reports none, so nothing is shown.
+- **(b) Mapping:**
+  - **Pad rebinding** (new): the 12 buttons; the sticks and the d-pad fixed. A button already taken swaps, with a note. Reset per tab. Hints follow the new buttons.
+  - Menus keep the physical A/B whatever is bound.
+  - A **drawing of the pad**: our line art, each button's action at the sides.
+  - A **test strip**: chips light while held.
+  - **Vibration** (Settings → Controls → Gamepad): off by default; on, a rumble when Twinsen is hit.
+  - On the pad tab, B and LB/RB are testable: hold B (0.6 s) or Menu to go back; the tab bar is in arrow reach.
+  - CONTROLS-157's known limits closed: the weapon pill and item descriptions show glyphs; the pad tab has its own line instead of "Esc cancels"; the tabs are in arrow navigation.
+  - The keyboard page is unchanged.
+- **(c) HUD pass** (screenshots, not a hand play-through):
+  - Covered: the play HUD, the inventory, LT, the pause menu and Otringal, in four set-ups (keyboard EN 1366; pad EN 1366; pad HE 1366; pad EN 1920).
+  - Found: no overlap, no wrong device; Hebrew mirrors; 1920 reads.
+  - Proposal: LT before the ball opens the behaviour menu, not the map, so an early player may hunt for the map.
+**Tests:**
+- `module-parse` PASS; `dialogue-check` PASS.
+- `menus` **40/40** (its KEYS list gains `padRumble`).
+- `ui-p92` **29/29**.
+- `controls` **90 passed, 2 failed**: both "camera f60" smoothness checks (acceleration max 175 m/s²). The camera is not touched by this change; not checked on the base.
+- `inventory-calm` **22 passed, 1 failed**: the 844×390 journal spill ("done out of"). **The same failure happens on the base** 1532521a, so it predates this change.
+- `opening-tutorial` **40 passed, then the page crashed** (SwiftShader here); not rerun.
+- On Windows, `controls`/`inventory-calm` need `URL.pathname` → a path (`/C:/…`) and the local Playwright. Those were patched for the run only, not committed.
+**Pictures** (`captures/controls-90/`):
+- `sheet.jpg`, before|after at 1366×768: the controls page's pad tab; a pad connecting; a button rebound; the pad lost in play (before: play went on); reconnected.
+- `connect-and-remap.webm`: 28 s, connect → test → Attack to LB → Reset.
+**Questions for the user:**
+1. Is holding B (0.6 s) to leave the pad page right, or should only Menu leave it?
+2. Should Vibration stay off by default?
+3. Should LT open the holomap from the start too?
