@@ -6283,3 +6283,31 @@ ORDER-84 on the old code: plateau 410 (534), depot 193. **The same code gives 51
 ## The user, 29.11: no performance work for now (to the coordinator)
 The user's words: "אני לא רוצה שתתעסק כרגע בפרפורמנס רק דברים שקשורים למשחקיות והנראות" ("I don't want you dealing with performance right now, only things related to gameplay and visuals"). So from now on the local agent takes **only gameplay orders** (stuck places, puzzles, playthroughs by real keys, controls, reach, dialogue flow) **and visual ones** (places, art, looks, before/after on real hardware), until the user says otherwise. Performance orders (frame times, hitches, traces, render calls, Auto quality, GPU runs) are set aside here: please don't queue more. ORDER-87 was the last one; its findings stay for whoever picks performance up again.
 Open on this side: only ORDER-78 (a real person's chapter times), which waits for the user to play a new game.
+
+## ORDER-88 (P202): the Esmers' landing pad and the volcano with their base, LBA2's Desert Island (the desktop, 29.11)
+From the user's own LBA2 copy, numbers only (`tools/testlab/ref-esmerbase.json`; frame = `tools/worldscore/ref/desert.json`, m, island-centred). The game's own names: the holomap's **"Esmer Base"**, **Bald Mountain** (the **Hacienda del Monte-Pelado** is named after it), Port-Ludo, the Temple of Bù / Temple-Park. **The user pointed it out on a map (29.11): the volcano is the rocky mountain with an X on its top**, south-west of the Hacienda; the dark stone pad with the saucer is further south, by the water. The game's text: "Their space shuttles come and go through Bald Mountain, it's like they have an anthill underneath".
+**Where (Δx, Δz in that frame):**
+| | at | from the Hacienda (82.8, 43.2) | from the Temple of Bù's door (48.4, 49.7) | from Port-Ludo (−25.9, −43.8) |
+|---|---|---|---|---|
+| **the volcano** (top centre) | (39, −12) | (−44, −55): 70.5 m | (−9, −62): 62 m | (+65, +32): 72 m |
+| **the landing pad** (centre) | (34, −71.5) | (−49, −115): 125 m | (−14, −121): 122 m | (+60, −28): 66 m |
+The pad is 60 m south of the volcano (Δz −59.5).
+**The volcano:** a flat-topped mesa in the island's own ground. The top is ~18 × 18 m (x 30–48, z −21..−3) with its rim 10.5–10.8 m above the sea, and the middle sits ~1 m lower (9.5 m, about 6 × 6 m: the X lid). The foot is ~24 m across at 2 m. It is the island's second-highest ground (the highest is 11.4 m at its west end). No door zone is on it.
+**The landing pad:** a raised stone platform at 1.3 m, ~23 × 14 m (x 22.5–46, z −79..−64.5), with six crates and an 8.6 m tall building on it (6.7 × 3.3 m). West of it is a walled basin of water (x 4.5–19.5, z −76.5..−49.5, walls 2.3 m) with a 10 m long building standing in it.
+**The base's ways in and rooms** (the scene graph; floors from the rooms' grids):
+- **In 1: the Hacienda.** An exterior zone between its two buildings, inside its walls (x 79.5–86.3, z 40.4–46.4, 3.9 m up) leads straight to the base's first room (29). The Hacienda's own room (24: 20.5 × 19.7 m, floors 0.4 and 4.7 m, a ladder) also has a door to 29. So the wizards' "gathering at the Hacienda" sits on top of the base.
+- **In 2: the Temple of Bù's lowest basement.** The park's door → 10 → 11 → 12 joins the base at 32. The temple staff's lines say the lower floors are "closed for repairs" by Esmer volunteers.
+- **Rooms:** **29**, the entrance hall: 19.7 × 18 m, floors at 1.3 / 3.9 / 5.6 m, doors to the Hacienda, 30 and 25. **25**, a side room: 11 × 11 m, levels 2.1 / 3.0 / 6.8 m, 10 objects, a dead end. **30**, a room the same shape as 25 and the way on, with a door down to 32. **32**, a tall hall: 19.7 × 21.4 m, floors from 0.4 to 10.7 m (~10 m high), doors to 30 and to 12. **12**, the temple's lowest basement: 55 × 55 m, 2180 m² of floor at 18 levels from 0.9 to 10.7 m, 32 objects, doors to 11 (up into the temple), 32 (the base) and 114. **114** opens off 12: 10 objects, four of them models used nowhere else (likely the shuttle room; its grid is uncertain: 17 × 19 m with levels to 10.7 m, or 11 × 11 m).
+- **Not in the data:** where the rooms lie under the island (interiors have no world position), and whether the X lid opens into 32 or 114. That would take a visit in the original (as in ORDER-81), if the cloud wants it.
+**What a player remembers (my own words):**
+1. The Esmers arrive as friendly visitors in saucers and are suddenly everywhere on Desert Island.
+2. People say their shuttles fly in and out of Bald Mountain, as if there were an anthill under it.
+3. The wizards are invited to a "gathering" at the Hacienda del Monte-Pelado, and they vanish.
+4. The Hacienda is the front door: from inside its walls you go down into the base.
+5. The Temple of Bù's lower floors are "closed for repairs", and the volunteers doing the work are Esmers.
+6. Temple-Park sells a 7-Kash ticket and has tourist minibuses, until the visitors stop coming.
+7. Port-Ludo empties: Esmers patrol the streets, the Turkish bath is shut, and the ferries are banned.
+8. The orders are to find the base and steal a shuttle; a travel token programs where it goes.
+9. A mole friend's news: all the Esmers are gathering underground.
+10. On the map, the mountain's flat top with the X-marked lid is the base's roof, where the shuttles come out.
+No original files, pictures or text are in the repo; the user's map picture stays with the user.
