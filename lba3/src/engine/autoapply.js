@@ -123,6 +123,8 @@ export class AutoApply {
     this.prep = null;
     if (g.p === g.applied) return;
     const from = profileOf(g.p).name;
+    // (a step down never applied is never judged: Governor.judgeStep reads lastDown only once it is in force)
+    if (g.lastDown && !g.lastDown.done && g.lastDown.to === g.p) g.lastDown = null;
     g.p = g.applied;
     this.note({ kind: 'set', why: `quality picked by hand: the queued step to ${from} dropped, the governor off`, what: profileOf(g.applied).name });
   }

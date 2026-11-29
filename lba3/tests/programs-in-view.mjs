@@ -184,10 +184,14 @@ const hand = await ev(async () => {
     G.state = 'pause'; for (let i = 0; i < 5; i++) A.frame(1 / 60, 2); G.state = 'play';
     for (let i = 0; i < 10; i++) window.STEP();
     const steps = A.log.slice(n0).filter((e) => e.kind === 'commit' || e.kind === 'down' || e.kind === 'up');
-    return { before, after, end: { quality: G.settings.quality, auto: !!G.settings.qualityAuto, knobs: R.knobs, rQuality: R.quality, bloom: !!R.bloom?.enabled, governing: A.governing() }, steps: steps.map((e) => `${e.kind}: ${e.what || ''} (${e.why || ''})`) };
+    const end = { quality: G.settings.quality, auto: !!G.settings.qualityAuto, knobs: R.knobs, rQuality: R.quality, bloom: !!R.bloom?.enabled, governing: A.governing() };
+    // Auto picked again with its chip: the governor back on, its profile in force, nothing pending
+    document.querySelector('.seg[data-setting="quality"] button[data-v="auto"]').click();
+    const back = { auto: !!G.settings.qualityAuto, governing: A.governing(), knobs: !!R.knobs, pending: A.gov.p !== A.gov.applied, profile: Q.PROFILES[A.gov.applied].id };
+    return { before, after, end, back, steps: steps.map((e) => `${e.kind}: ${e.what || ''} (${e.why || ''})`) };
   } finally { A.test = test0; }
 });
-console.log(`PIV hand pick: before ${JSON.stringify(hand.before)} · after the chip ${JSON.stringify(hand.after)} · after slow frames, a scene change and the pause ${JSON.stringify(hand.end)} · Auto's steps after the pick: ${hand.steps.length ? hand.steps.join('; ') : 'none'}`);
+console.log(`PIV hand pick: before ${JSON.stringify(hand.before)} · after the chip ${JSON.stringify(hand.after)} · after slow frames, a scene change and the pause ${JSON.stringify(hand.end)} · Auto's steps after the pick: ${hand.steps.length ? hand.steps.join('; ') : 'none'} · Auto picked again ${JSON.stringify(hand.back)}`);
 
 check('no program made in view after the scene change out of the house', res.exit === 0, res.exit);
 for (const [name] of PLACES) check(`no program made in view at the ${name} (8 headings)`, res[name] === 0, res[name]);
@@ -201,6 +205,7 @@ check('stored settings with a hand-picked High (qPicked, qv 4) load as chosen by
 check('no parallel compiling: the inventory and the map do not commit a step; the pause screen does', !noExt.canPrepare && !noExt.inventory && !noExt.map && noExt.stillQueued && noExt.pause && noExt.to === 'medium', noExt);
 check('no parallel compiling: no program made in view after the pause screen\'s commit', noExt.view.length === 0, noExt.view);
 check('a hand pick turns the governor off and drops Auto\'s queued step (report says so)', hand.before.auto && hand.before.queued && !hand.after.auto && hand.after.quality === 'high' && !hand.after.governing && !hand.after.queued && hand.after.knobs === null && /governor off/.test(hand.after.report), hand.after);
+check('Auto picked again with its chip: the governor back on, Auto\'s knobs in force, nothing pending', hand.back.auto && hand.back.governing && hand.back.knobs && !hand.back.pending, hand.back);
 check('after a hand pick, slow frames, a scene change and the pause screen apply nothing of Auto\'s (High, its bloom, no knobs, no step)', !hand.steps.length && hand.end.quality === 'high' && hand.end.rQuality === 'high' && hand.end.bloom && hand.end.knobs === null && !hand.end.auto, { end: hand.end, steps: hand.steps });
 const fails = done();
 await browser.close();

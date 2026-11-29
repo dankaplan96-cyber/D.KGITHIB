@@ -62,7 +62,8 @@ let cur = null, gap = [];
 for (let i = 0; i < S.length; i++) {
   const n = byId.get(S[i]), dt = (D[i + 1] ?? 0) / 1000, name = n.callFrame.functionName;
   if (isIn(S[i])) {
-    if (!cur) cur = { ms: 0, self: new Map(), stack: new Map() };
+    if (!cur) cur = { ms: 0, n: 0, big: 0, self: new Map(), stack: new Map() };
+    cur.n++; if (dt > cur.big) cur.big = dt;
     for (const g of gap) { cur.ms += g.dt; cur.self.set(g.l, (cur.self.get(g.l) || 0) + g.dt); }
     gap = []; cur.ms += dt;
     const l = label(n); cur.self.set(l, (cur.self.get(l) || 0) + dt);
@@ -73,7 +74,7 @@ for (let i = 0; i < S.length; i++) {
 }
 runs.sort((a, b) => b.ms - a.ms);
 for (const R of runs.slice(0, 4)) {
-  console.log(`PROFILE a stretch of ${R.ms.toFixed(1)} ms inside camRig.update; samples by function:`);
+  console.log(`PROFILE a stretch of ${R.ms.toFixed(1)} ms inside camRig.update (${R.n} samples, the longest ${R.big.toFixed(1)} ms); samples by function:`);
   for (const [l, v] of [...R.self].sort((a, b) => b[1] - a[1]).slice(0, 8)) console.log(`    ${v.toFixed(1)} ms  ${l}`);
   console.log('  by the nearest camera.js function: ' + [...R.stack].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([l, v]) => `${l} ${v.toFixed(1)} ms`).join(' · '));
 }

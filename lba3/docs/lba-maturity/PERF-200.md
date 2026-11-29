@@ -29,16 +29,25 @@ program" fit **High being applied** for the first time in that session (after a 
 down to Medium. A step down would turn bloom off, and would at most remake the two MSAA targets. This is INFERRED
 from the code; ORDER-86's script (`hitch86.mjs`, local) was not available to check how High was set.
 
+**For ORDER-87, to settle this:**
+- the exact lines of `hitch86.mjs` that set High;
+- `game.autoQ.report()`, `game.renderer.knobs` and `game.autoQ.log` just before and after the hitch frame;
+- whether the measured head had P148's `live()` "runs:" line. Before P148 that line printed the governor's last
+  profile under a hand pick (ORDER-79), which would read as "runs Medium".
+
 **Changed** (`src/engine/autoapply.js`, `src/main.js`, `src/engine/renderer.js`):
 - `governing()` = not the automated tests and `on()`, read at each use (never a stored flag). The report says
   "governor off (quality picked by hand)". `state().governor` carries it. The GPU timer feeds the governor only then.
 - `handPicked()`, called from `Game.applyGraphics` when a preset is picked, drops a queued step and its preparation
-  (logged as `set: quality picked by hand: the queued step to … dropped`). Picking Auto again starts from the profile
-  last in force.
+  (logged as `set: quality picked by hand: the queued step to … dropped`). A step down dropped that way is also
+  cleared from the governor's judging (`lastDown`), so it is never judged as "bought nothing". Picking Auto again
+  starts from the profile last in force. The benchmark's fixed runs set presets through `applyGraphics` too, so they
+  now also drop a queued step. The "as played" run turns Auto on and restores it.
 - `renderer.warmTargets()`, called from `Game.warmGraphics` (the preset change's hold): if bloom is on, its 11
   targets get GPU memory there (`initRenderTarget`, nothing drawn), not on the first frame shown. If the canvas
   size is about to change, they are left to it. The MSAA targets' sample change still happens on the next frame
-  drawn: moving it would mean resizing the canvas between a drawn frame and its display.
+  drawn: moving it would mean resizing the canvas between a drawn frame and its display. **Untested:** in the suite,
+  bloom was already drawn at High earlier in the same run, so its targets existed before section 5.
 - **Old settings:** unchanged. A stored `qPicked` preset with `qv ≥ 3` loads as chosen by hand, and one stored with no
   `qualityAuto` key at all loads as a hand pick. The one-time move of everyone to Auto (`qv < 3`, the user's rule of
   28.10) stays as it was. No new stored field and no new `qv` step.
@@ -93,7 +102,7 @@ between runs.
 | frames over 20 ms | 1–4 per run (worst 43, 88, 68 ms), at different moments each run |
 | calls in those worst frames | ordinary: 1 `_chaseClear`, 3–4 `occluded`, 11–13 `_solidAt`, 8 `_sees`, 8–12 `_line`; no search |
 | most calls in any one frame | 24 `_chaseOK`, 80 `_line`, 85 `_solidAt` (a search frame, bounded by `CH_SEARCH_N` = 24 candidates) |
-| the profile of a 29.8 ms frame | one sample covers 29.5 ms, landing in `terrain.heightAt` (a lookup) under `_groundNeed`. A gap that long means the thread was paused (the shared machine or the engine), not running camera code |
+| the profile of a 29.8 ms stretch | 29.5 ms of the samples landed in `terrain.heightAt` under `_groundNeed`. Both are fixed-cost lookups, with no lazy, cached or growing path (read: a bilinear read of the height grid, and a fixed ring of 9–13 reads). Whether that was one long sample gap (a paused thread) or many samples, the probe did not print. It now prints the sample count and the longest gap. The 68 ms frame of that run did not appear as a stretch at all |
 
 - **The occluder grid** (camera.js `vgrid`, rebuilt whole whenever the volume list grows) was the first suspect. On the
   walk: 225 volumes, 0.2–0.5 ms per whole rebuild, and the list never grew. Ruled out, and my incremental version of
@@ -103,7 +112,7 @@ between runs.
 - **The rig's searches** take a bounded number of candidates per frame, except on a new shot (`fresh`: a snap or a
   scene change). That fits ORDER-86's 36 ms at the lane's arrival, not the plateau spike 7 s into the roam.
 
-So the rig's own work per frame is bounded, and the spike's repeatability on the UHD 630 (the same moment in 2–3
+So, as far as these runs show, the rig's own work per frame is bounded, and the spike's repeatability on the UHD 630 (the same moment in 2–3
 runs) points outside the rig's logic. Two possibilities, both INFERRED: a major garbage collection landing in that
 frame (a heap of 680–860 MB, and ORDER-86's GC rule only sees a drop in heap size), or the engine re-optimising
 `_chase`.
@@ -129,7 +138,8 @@ One suite, run once: `tests/programs-in-view.mjs`, with two sections added.
   nothing made in view after it.
 - **5:** High picked with Settings' own chip while Auto has a step queued and the governor runs as on real hardware.
   The governor goes off and the step is dropped. Then 300 slow frames, a scene change and the pause screen apply
-  nothing of Auto's: no commit, no knobs, the preset still High with its bloom.
+  nothing of Auto's: no commit, no knobs, the preset still High with its bloom. Then Auto picked again with its chip:
+  the governor on, Auto's knobs in force, nothing pending.
 
 Plus a check that the stored hand-pick shape loads as chosen by hand.
 
