@@ -1,8 +1,11 @@
 # CAM-30 (27.11): #30, "two places where the camera goes into a wall" — the play camera against walls, game-wide
 
-Worktree branch `cam30` of `ccr-c1c2c4b9-dep6ed` from `ffe34e88`. Every result here is **automated runtime only
-(SwiftShader, headless Chromium)**: nobody played it, no real GPU, no frame times on real hardware. Every suite ran with
-`SERVE=1`. Pictures: `captures/cam-30/sheet.png` (before | after, the same walk replayed by input to the same frame).
+Written 27.11 on branch `cam30` (from `ccr-c1c2c4b9-dep6ed` at `ffe34e88`), stopped there for the token limit and saved
+as `wip/cam30.patch`; resumed 29.11 on branch `cam30b` (from `ccr-c1c2c4b9-dep6ed` at `42497052`; the patch applied
+cleanly). Every result here is **automated runtime only (SwiftShader, headless Chromium)**: nobody played it, no real
+GPU, no frame times on real hardware. The suite ran with `SERVE=1`. **No before-scan was ever recorded** (the 27.11
+worker's numbers were not saved; the user's rule for the resume: the after-scan once), so there is no before/after
+here and no picture sheet (`tools/cam30-sheet.py` stays for a later SHOTFROM pair).
 
 ## What #30 was and how it was looked for
 
@@ -20,8 +23,8 @@ keys) at 60 fps, recording every camera update (`tests/lib/camwalk.js`, `tests/l
   that touch as one): its corners 1.0 m off the walls, a whole turn at the first corner, then round by input.
 
 The seeds are the game's own data, frozen in `tests/fixtures/cam30-seeds.json`, so the walks are the same before and
-after a fix. 397 walks outdoors (about 400,000 recorded frames), 21 skipped (a start inside something, a door whose room
-has no exit back to it in the state walked, the terminal's ticket dialogue).
+after a fix. The walk and skip counts are this run's (below). The seeds were frozen on 27.11: doors and buildings added since
+(NPCS-179's cast, the well, P152 …) are not walked — not covered.
 
 Judged per frame, against the drawn opaque triangles round the walk (instanced meshes by instance; foliage cards, glass,
 decals and skinned bodies left out):
