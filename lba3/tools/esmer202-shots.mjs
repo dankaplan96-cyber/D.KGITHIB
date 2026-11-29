@@ -10,7 +10,7 @@ const [dir] = process.argv.slice(2);
 fs.mkdirSync(dir, { recursive: true });
 const { browser, page } = await launch({ width: 960, height: 540, scale: 2 });
 page.setDefaultTimeout(0);
-await open(page, '?nocine&esmer202=1'); await menu(page, 'new');
+await open(page, '?nocine');   // (ESMERBASE-202 is the default) await menu(page, 'new');
 const shots = await page.evaluate(async () => {
   const G = game, out = { shots: [], labels: {}, draws: [] };
   G.settings.quality = 'high'; G.applySettings();
@@ -64,24 +64,38 @@ const shots = await page.evaluate(async () => {
   free('top', [4, 21, -66], [-12.6, 9.8, -80.2]);
   // the rooms: the room camera's own angle, pulled back (k) and centred on a spot
   const roomShot = (name, room, sx, sz, k, look) => {
-    const c = G.rooms[room].center; if (G.room?.id !== room) G.enterRoom(room, { x: c.x + sx, z: c.z + sz, a: 0 }, true, true);
+    const c = G.rooms[room].center; G.enterRoom(room, { x: c.x + sx, z: c.z + sz, a: 0 }, true, true);   // (straight in: the shots after a walked door came out black)
+    for (let i = 0; i < 40 && G.trans; i++) G.step(0.1);
+    P.settle();   // (a remark or a scene left open stops the camera's follow: the room's pictures came out black)
     G.step(1.0); h.pos.set(c.x + sx, 0, c.z + sz); G.camRig.lba.init = false; G.step(1.2); G.hud.show(false); for (let i = 0; i < 6; i++) G.frame(1 / 30, false);
-    out.draws.push({ spot: name, ...count(() => G.frame(1 / 30, true)) });
-    const ox = cam.position.x - h.pos.x, oy = cam.position.y - h.pos.y, oz = cam.position.z - h.pos.z;
-    cam.position.set(c.x + look[0] + ox * k, oy * k, c.z + look[1] + oz * k); cam.lookAt(c.x + look[0], 0.8, c.z + look[1]); cam.updateMatrixWorld(); RD.render(); RD.render(); grab(name);
+    // (the picture's own camera, as LBA2's room view: 45° round, 35° down, a narrow lens framing `k` × the room's size;
+    //  the rig's camera is not used: it follows on its own schedule)
+    const cam = G.camera, f0 = cam.fov, p0 = cam.position.clone(), q0 = cam.quaternion.clone();
+    const R = G.rooms[room], view = Math.max(R.view || 18, 12) * k, dist = 110, el = 0.62;
+    cam.position.set(c.x + look[0] + Math.cos(el) * Math.sin(Math.PI / 4) * dist, Math.sin(el) * dist, c.z + look[1] + Math.cos(el) * Math.cos(Math.PI / 4) * dist);
+    cam.fov = (2 * Math.atan((view / 2) / dist) * 180) / Math.PI; cam.updateProjectionMatrix();
+    cam.lookAt(c.x + look[0], 0.8, c.z + look[1]); cam.updateMatrixWorld(); RD.render(); RD.render(); grab(name);
+    cam.fov = f0; cam.updateProjectionMatrix(); cam.position.copy(p0); cam.quaternion.copy(q0); cam.updateMatrixWorld();
+    out.draws.push({ spot: name, ...count(() => G.frame(1 / 30, true)) });   // (counted after the picture: a counted frame before it left the rooms' pictures black)
   };
-  // 6. the upper floor: the guard room, the dormitory, the lobby with the lift and the stair
-  P.enter('esmerbase'); G.step(1); P.settle();
-  if (G.room?.id === 'esmerbase') roomShot('upper', 'esmerbase', 1.0, -1.0, 1.3, [0, 0]);
-  // 7. the lift on the upper floor, close: Twinsen in its car, the gate open, the call button
-  if (G.room?.id === 'esmerbase') roomShot('lift', 'esmerbase', 6.8, -4.4, 0.55, [6.0, -3.6]);
-  // 8. the hangar: the grounded shuttle under the launch shaft, the crates, the lift's car up its shaft, the stair
-  roomShot('hangar', 'esmerhangar', 2.0, 5.0, 1.15, [0.5, -0.5]);
+  // 6. the entrance hall (ORDER-88's room 29): the guard post and its rubble ramp, the lookout, the family's racks, the bulkhead
+  roomShot('hall', 'esmerbase', 1.5, -3.0, 1.15, [-1.0, -1.0]);
+  // 7. the dormitory (room 25): the bunks' dais, the made bunk, the lockers, the caved-in corner
+  roomShot('dorm', 'esmerdorm', 1.5, 1.5, 1.2, [0, -0.5]);
+  // 8. the lobby (room 30): the old lift (Twinsen in its car), its call button, the stair down
+  roomShot('lift', 'esmerlobby', 3.0, -4.0, 1.0, [0.5, -1.5]);
+  // 9. the hangar (room 32): the grounded shuttle on its dais, the gallery and its long stair, the lift, the crates
+  roomShot('hangar', 'esmerhangar', 1.0, 7.5, 1.05, [0, -1.0]);
+  // 10. the light down the launch shaft: the beam, the motes, the plants in its light
+  roomShot('shaft', 'esmerhangar', 3.5, -5.0, 0.55, [3.5, -6.5]);
+  out.lum = out.lum || [];
   return out;
 });
 let i = 1;
 for (const [name, url] of shots.shots) { fs.writeFileSync(`${dir}/${i}-${name}.png`, Buffer.from(url.split(',')[1], 'base64')); console.log('shot', i, name); i++; }
 fs.writeFileSync(`${dir}/labels.json`, JSON.stringify(shots.labels, null, 1));
 fs.writeFileSync(`${dir}/draws.json`, JSON.stringify(shots.draws, null, 1));
+shots.lum = shots.lum;
 for (const d of shots.draws) console.log(JSON.stringify(d));
+for (const d of shots.lum || []) console.log('LUM', JSON.stringify(d));
 await browser.close();

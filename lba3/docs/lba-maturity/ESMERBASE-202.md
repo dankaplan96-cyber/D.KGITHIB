@@ -1,16 +1,76 @@
 # ESMERBASE-202 (P202): Bald Mountain, the Esmers' old base under the mesa, Desert Island
 
 The user's correction (29.11, status.md P202): BU-70's "singer's landing pad" was a typo. He meant **the Esmers' landing
-pad and their base in the desert**. This is a **blockout for the user's approval**, not the finished place. Our own
-design, twelve years after LBA2.
+pad and their base in the desert**. Our own design, twelve years after LBA2. **Approved by the user for the full build
+(29.11); built (below).**
 
-**Switch:** `?esmer202=1` (src/game/esmer202.js `E202`), **off by default**. With the switch off the island, BU-70's
-pad on the east shore, chapter 4 and every save play exactly as before. Always on (harmless, as BU-70's `buhall`): the
-base's two rooms are registered (one lazy group, built only if a way in is used or a save stands in them), their ways
-out answer, and the new text keys.
+**Switch:** **on by default** (src/game/esmer202.js `E202`). `?esmer202=old` brings back the previous island: BU-70's pad
+on the east shore, no climb, no ways in. Always registered (harmless, as BU-70's `buhall`): the base's four rooms (one
+lazy group, built only if a way in is used or a save stands in them), their ways out, the text keys.
 
 Evidence label: **Automated runtime only (SwiftShader, headless Chromium)** where a run is named; **Source only**
 otherwise. Nobody played it. No real-GPU timings.
+
+## Built (the full build, 29.11)
+
+**Rooms at ORDER-88's sizes** (`ref-esmerbase.json`, metres). Layout, look and contents are ours.
+
+| Original (ORDER-88) | Ours | Size, levels | What changed in 12 years |
+|---|---|---|---|
+| 29, the entrance hall: 19.7 × 18 m, floors 1.3 / 3.9 / 5.6 | `esmerbase`, the entrance hall | 19.7 × 18 m; floor, the guard post +2.6, the lookout +4.3 (walls 7.2 m) | The round door from the climb comes in here. The guard post's stair fell in and is **a rubble ramp** now. Its console still glows (discovery 1). **Dunya's family keeps date racks and jars** in the hall's cool by the door. **A bulkhead in the far wall is welded shut** (where it leads: open, like the sealed door in the Hacienda's yard). Chalk tallies, sand in from the door, a helmet and papers dropped. |
+| 25, a side room: 11.1 × 11.1 m, levels 2.1 / 3.0 / 6.8 (a dead end) | `esmerdorm`, the dormitory | 11.1 × 11.1 m; floor, the bunks' dais +0.9 (two steps), a loft of shelves +4.7 (out of reach) | Bunks stripped to the frames, **one still made**; lockers, one with **a child's fresh chalk drawing** (discovery 2). **Its back corner caved in**: rock and sand fill it. |
+| 30, a side room, the way on (as 25) | `esmerlobby`, the lift lobby | 11.1 × 11.1 m; floor, the stair's dais +0.9 (three steps), a gantry +4.7 (out of reach) | **The lift half-works**: the car comes when called, slowly (about 4.5 s), its lamp sputtering. The service stair down always works. Chalk tallies by the lift. |
+| 32, the tall hall: 19.7 × 21.4 m, floors 0.4 … 10.7 | `esmerhangar`, the hangar | 19.7 × 21.4 m, walls 10.3 m; floor, the launch dais +0.45 (one step), the gallery +5.2 (the stair from the lobby comes in on it; a long stair down) | **The shuttle** has not flown in years: one leg buckled, its canopy dull, a dim light under it still on. **One hull panel was taken off** and left by the crates (scavengers); crates pried open. **The launch shaft** rises to the X lid on the mesa's top; its lid is broken, so light and sand come down, and **plants grow at its foot in the light**. |
+| 12, the Temple of Bù's basement; 24, the Hacienda's room | not built | | Not ours. The sealed bulkhead and the sealed door in the Hacienda's yard are the only hints of other ways in. |
+
+**Ways in and out.** Every way in has a way out:
+- The round door ↔ the hall.
+- The X lid's broken quarter ↔ the hangar, at the shaft's ladder.
+- The hall ↔ the dormitory, and the hall ↔ the lobby, by doorways.
+- The lobby's stair ↔ the hangar's gallery. It always works.
+- The lift between the lobby and the hangar's floor:
+  - A call button at both ends brings the car.
+  - Standing in an empty cage brings the car at once.
+  - **Its floor is kept in the save** as one optional flag, `e202_liftDown`. When the flag is absent the car is upstairs, so older saves have it upstairs.
+- Every level change is steps (at most 0.3 m each, overlapping treads) or the rubble ramp. Raised edges have rails, and the long stair's open side has a guard. No jump is needed anywhere.
+
+**Materials (merged per material, lazy-grouped).**
+- Outdoors uses the island's own concrete, the cliff rock for the door's surround, and the island's sand for drifts on the top and in the lid.
+- The Esmers' metal is a blue-grey steel (`#5f6e7a` outdoors, `#6a7884` indoors) with the teal trim, used for the posts, the lid and its rim, the lift and the shaft's rings.
+- The shuttle has plate seams, radial seams, a dark patch where the panel was taken, and a dim light under it.
+- Every room has sand and dust drifts and a few dropped things.
+
+**The light shaft.**
+- Three crossed soft quads, additive, with a gradient texture. They use a standard basic material, so no new shader program.
+- Sixty dust motes as additive points, drifting in the room's updater.
+- A pool of daylight on the floor (`lightspec.js lightPools`), and one real light at the shaft's top.
+- The hangar's own interior signature (`lightspec.js SIG`, `^esmerhangar$`): a cool steel fill, and the shaft's daylight as the second-sun term from straight above, as the well's rope shaft has it.
+- The other three rooms share one `^esmer` interior signature (a cool steel-blue fill).
+
+**Switch flip.** `?esmer202` is on by default; `?esmer202=old` is the previous island, following the bu70 and lifts69 pattern.
+- No test expected the east-shore pad by position.
+- `tools/bu70-probe.mjs` (a tool, not a suite) now reads the pad's place from the game.
+
+**Tests of the full build** (automated runtime only, SwiftShader; each once, the 1-minute load under 10 before each):
+- `tests/module-parse.mjs`: PASS (451 files). `node tools/he-bundle.mjs`, then `tests/dialogue-check.mjs`: PASS.
+- `tools/esmer202-probe.mjs` (the full route, by input): **18 of 18 PASS, no page errors** (run 2).
+  - It covers both ways in, the hall's guard post up the rubble ramp, the lobby, the lift both ways with each end's call
+    button, the stair both ways, the hangar, the dormitory and both ways out.
+  - It also covers the beacon favour on the top, and death → Retry. After the reload the lift was still downstairs: its
+    save field.
+  - Run 1 had 3 FAILs: the walker could not climb the ramp or the long stair. Adjacent treads left a seam under the
+    ground probe's 5 cm shrink. The treads now overlap and are marked as stairs, as `baggage.js` does. A short
+    diagnosis, `tools/esmer202-diag.mjs`, confirmed the fix before the rerun.
+- `ONLY=desert tests/path-ends.mjs`: **PASS** (5 of 5).
+- `tests/chapter4.mjs` (the suite that covers BU-70): **PASS, 59 of 59**.
+- `QUERY=esmer202=old tests/chapter4.mjs` (the switch off): **PASS, 59 of 59**, no errors.
+- The screenshot run made 10 pictures plus `sheet.png`; see Pictures. The first runs' room pictures came out black. Inside
+  a room the camera rig follows on its own schedule, so the tool now places its own room camera.
+- Draw counts recorded by that run (main + shadow, High): about 126–129 + 0–4 at every spot. They are flat between the
+  rooms and the outdoors, so the count is dominated by something else in this build. They are not attributable, and
+  there is no switch-off comparison.
+- Not run: the full release round (v180 has its own), `door-levels`, `overlap-sweep`, `room-cutaway`, and any real-GPU
+  timing.
 
 ## Stage 2 (the user's decisions, 29.11, and ORDER-88)
 The user decided after the first blockout's pictures:
@@ -71,7 +131,7 @@ numbers only from the user's copy):
   the west side and the washing line runs along the north.
 - A fallen dish antenna lies on the west shoulder.
 
-## The base: two floors
+## The base as stage 2 had it (superseded by "Built" above)
 **The upper floor** (`esmerbase`, 18 × 12 m, one cut-away room with low walls):
 - **The guard room**, behind the round door: an empty rack and the watch desk. **Its console still glows** (discovery 1).
 - **The dormitory**: two double bunks stripped to the frames, **one still made**, and lockers. **One locker has a child's
@@ -182,7 +242,7 @@ There is no switch-off comparison, so these numbers say nothing about cost. The 
 (Kesh, the School and the camp in the frustum), so the 186 is mostly the island's own draws; that is not measured.
 A before/after at the top is a next step.
 
-## Pictures
+## Pictures (the full build: 1 overview + labelled, 2 approach, 3 climb, 4 door, 5 top, 6 hall, 7 dormitory, 8 lift lobby, 9 hangar, 10 the light shaft)
 `captures/esmer-202/` holds eight pictures plus a labelled overview, and `sheet.png` (automated runtime only, SwiftShader).
 The pictures are: overview, approach, climb, door, top, upper floor, lift, hangar. To remake them:
 `SERVE=1 node tools/esmer202-shots.mjs <dir>`, then `python3 tools/esmer202-sheet.py <dir> captures/esmer-202`.

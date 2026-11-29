@@ -16,10 +16,12 @@ CAP = {
     'approach': "The mesa from Ilka's survey camp: the sand path north, the climb",
     'climb': "The mesa from the School's side: the climb round the flank, the landing, the top",
     'door': "The landing halfway up and the base's round door (half open)",
-    'top': 'The top: the X lid, its broken quarter over the shaft; the family',
-    'upper': 'The upper floor: guard room, dormitory, the lobby with the lift and the stair',
-    'lift': 'The old lift: its car, the gate open, the call button (one at each floor)',
-    'hangar': 'The hangar: the grounded shuttle under the launch shaft, crates, the lift, the stair',
+    'top': 'The top: the X lid, its broken quarter over the shaft; the family; sand',
+    'hall': 'The entrance hall (29): the guard post, its rubble ramp, the lookout, date racks',
+    'dorm': 'The dormitory (25): the bunks on their dais, one still made; the caved-in corner',
+    'lift': 'The lobby (30): the old lift, its call button, the stair down',
+    'hangar': 'The hangar (32): the grounded shuttle, the gallery and its stair, the lift',
+    'shaft': 'The light down the launch shaft: dust in it, plants growing at its foot',
 }
 files = sorted([f for f in os.listdir(src) if f.endswith('.png') and f[0].isdigit()], key=lambda f: int(f.split('-')[0]))
 labels = json.load(open(os.path.join(src, 'labels.json'))) if os.path.exists(os.path.join(src, 'labels.json')) else {}
@@ -47,8 +49,8 @@ cols, rows = 2, (n + 1) // 2
 CH = int(CW * 9 / 16); BAR = 40; HEAD = 70
 sheet = Image.new('RGB', (cols * CW + (cols + 1) * 12, HEAD + rows * (CH + BAR + 12) + 12), (24, 24, 28))
 d = ImageDraw.Draw(sheet)
-d.text((14, 14), 'ESMERBASE-202 blockout (?esmer202=1, off by default) - automated runtime only (SwiftShader), not played', font=font(24), fill=(255, 255, 255))
-d.text((14, 44), 'Simple shapes for approval; the mesa\'s place and size from ORDER-88\'s numbers; our own design', font=font(16), fill=(200, 200, 200))
+d.text((14, 14), 'ESMERBASE-202, the full build (the default; ?esmer202=old turns it off) - automated runtime only (SwiftShader), not played', font=font(24), fill=(255, 255, 255))
+d.text((14, 44), 'The mesa and the rooms at ORDER-88\'s sizes; layout, look and contents our own, twelve years on', font=font(16), fill=(200, 200, 200))
 for i, (name, im) in enumerate(pics):
     c, r = i % cols, i // cols
     x, y = 12 + c * (CW + 12), HEAD + r * (CH + BAR + 12)
