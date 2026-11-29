@@ -38,7 +38,9 @@ const { lines: L, exempt } = await D.collect(Object.keys(D.CHAPTERS));
 const C = D.cast(), M = D.readManifest();
 // (the user, 29.11: Pico and Dot back on the Expressive voice, no shared voices; the third pass keeps the later
 //  chapters' children, Sani (dkid) and Pim, on it the same way. Kell and Irsa are cast now (designed voices))
-const KEEP_EXPR = new Set(['pico', 'dot', 'dkid', 'pim']);
+// (fifth pass, 29.11 (P206): every child stays on it until a child voice exists: the school's pupils, Safi and Tamu,
+//  Oni and Tobi, Tali, Bibi, the Lhar children)
+const KEEP_EXPR = new Set(['pico', 'dot', 'dkid', 'pim', 'safi', 'tamu', 'sc_pupa', 'sc_pupb', 'sc_pupc', 'sc_in1', 'sc_in2', 'sc_in3', 'oni', 'bibi', 'ow_tali', 'bu_tobi', 'lh_kid1', 'lh_kid2']);
 const bad = [], kept = [], caseOnly = [];
 let bytes = 0;
 for (const e of L) {
@@ -260,7 +262,7 @@ if (PACKED) {
 
 // ---- 4. a missing file; a line with no file
 const gil = sample.find((x) => x.name === BLOCK);
-const later = await page.evaluate(async () => { const { t } = await import('/src/game/i18n.js'); return t('idle_gilbert_dig'); });
+const later = await page.evaluate(async () => { const { t } = await import('/src/game/i18n.js'); return t('rs_pico_0'); });   // (a child's line: no file in any voice (P206: every later chapter is dubbed now))
 const S4 = await page.evaluate(async ([k, w, l]) => ({ missing: await T.say(k, w), later: await T.say(k, l) }), [gil.key, gil.words, later]);
 check(`4. a dubbed line whose sound is not there (${BLOCK}: ${PACKED ? 'not in the packs\' index and ' : ''}its file answered 404): that line is the Expressive voice, not silent; a later chapter's line (no file) is Expressive`, S4.missing.how.join() === 'expr' && S4.missing.plays === 0 && S4.missing.peak > 0.005 && S4.later.how.join() === 'expr', S4);
 
@@ -358,7 +360,7 @@ check('7b. Dialogue Advances Automatically: Vesk\'s 13 s dubbed line is not cut 
 const byWho = {}; for (const e of L) if (e.words.length > 50 && e.words.length < 110) (byWho[e.speaker] ||= e);
 const S7c = await page.evaluate(async (byWho) => {
   const G = game, B = G.audio.babble, R = G.remarks;
-  const n = G.npcs.find((x) => x.present && byWho[x.def?.id] && x.def.id !== 'zoe' && x.def.id !== 'arthur');
+  const n = G.npcs.find((x) => x.present && x.def?.minor && byWho[x.def.id] && x.def.id !== 'zoe' && x.def.id !== 'arthur');   // (a minor resident, as the game gives remarks: a story person's own scene can open a box over it)
   if (!R || !n) return { none: true };
   const e = byWho[n.def.id];
   G.hero.pos.set(n.pos.x + 1.2, n.pos.y, n.pos.z); G.step(0.05);
@@ -369,7 +371,7 @@ const S7c = await page.evaluate(async (byWho) => {
   const mid = { up: !!R.cur, dubbing: B.dubbing, how: B.heard.at(-1)?.how };
   let closedDub = null;
   for (let i = 0; i < 30 * 15 && R.cur; i++) { closedDub = B.dubbing; G.step(1 / 30); await T.wait(30); }
-  return { id: n.def.id, file: e.name, mid, closed: !R.cur, dubbingJustBefore: closedDub };
+  return { id: n.def.id, file: e.name, mid, closed: !R.cur, dubbingJustBefore: closedDub, log: R.log.slice(-3) };
 }, byWho);
 check('7c. an overhead remark in a dubbed voice stays up while its words are said (reading time over), and closes after them', S7c.none || (S7c.mid.up && S7c.mid.dubbing && S7c.mid.how === 'real' && S7c.closed && S7c.dubbingJustBefore === false), S7c);
 
