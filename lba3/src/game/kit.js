@@ -2,6 +2,7 @@
 // builder (src/game/zeelich.js keeps its own copy for now). Bevelled boxes with world-scaled UVs, lathes,
 // tubes, merged batches per material, wall panels with openings, polygon helpers.
 import * as THREE from 'three';
+import { mendNormals } from '../engine/degenerate.js';
 import { settleRockRanges } from './rocksettle.js';
 import { textures, keyJSON, withWallNormal } from '../engine/textures.js';
 export const MC = new Map();
@@ -140,6 +141,7 @@ export function mergeGeos(list, withColor) {
     else for (let i = 0; i < P.count; i += 3) { idx[io + i] = i + vo; idx[io + i + 1] = (flip ? i + 2 : i + 1) + vo; idx[io + i + 2] = (flip ? i + 1 : i + 2) + vo; }
     vo += P.count; io += g.index ? g.index.count : P.count;
   }
+  mendNormals(pos, nor, idx);   // (LEFTOVERS-29: a sliver with a zero normal never drawn: engine/degenerate.js)
   const out = new THREE.BufferGeometry();
   out.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   out.setAttribute('normal', new THREE.BufferAttribute(nor, 3));

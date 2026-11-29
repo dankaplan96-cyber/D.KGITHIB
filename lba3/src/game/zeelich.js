@@ -31,6 +31,7 @@
 // R.cloudY = -3. Mill brakes are 3.0 m above the ground; the old mill's balcony (R.millTop.y) is 8.75 m up.
 import { placeTag } from '../engine/placetag.js';
 import * as THREE from 'three';
+import { mendNormals } from '../engine/degenerate.js';
 import { fitAdd } from './worldfit.js';
 import { esmerShuttle, shuttleTraffic } from './shuttle.js';
 import { Dog, addDogs } from './dogs.js';
@@ -407,6 +408,7 @@ function mergeGeos(list, withColor) {
     else for (let i = 0; i < P.count; i += 3) { idx[io + i] = i + vo; idx[io + i + 1] = (flip ? i + 2 : i + 1) + vo; idx[io + i + 2] = (flip ? i + 1 : i + 2) + vo; }
     vo += P.count; io += g.index ? g.index.count : P.count;
   }
+  mendNormals(pos, nor, idx);   // (LEFTOVERS-29: a sliver with a zero normal never drawn: engine/degenerate.js)
   const out = new THREE.BufferGeometry();
   out.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   out.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
