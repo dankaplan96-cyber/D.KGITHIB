@@ -1,7 +1,7 @@
 # CITADEL-72: the before/after sheet for the user, one row per room at the game's own room camera. Run after
 # tools/citadel72-shots.mjs <dir>/before before and <dir>/after after:
 #   python3 tools/citadel72-sheet.py <dir> captures/citadel-72/sheet.png
-import sys, json, os
+import sys, json, os, textwrap
 from PIL import Image, ImageDraw, ImageFont
 
 src, out = sys.argv[1], sys.argv[2]
@@ -11,7 +11,7 @@ ROWS = [
     ('ticket', 'Ferry ticket office (s8)', 'pale blocks; the arched door; a stand of forgotten umbrellas'),
     ('pharmacy', 'Pharmacy (s22)', 'pale blocks; the arched door; the second globe lamp, left front'),
     ('baggage', 'Baggage claim (s5)', 'pale blocks; an old case nobody claimed, on the belt'),
-    ('nellhouse', "Paul's old home, now Nell's (s7)", "rounded wall ends; her machine off Paul's sitting room"),
+    ('nellhouse', "Paul's old home (s7)", "Nell lives there now. Rounded wall ends; her half-built machine off Paul's sitting room"),
     ('cschool', 'The school (s37), back', "before: the shut 'stone' house; after: the rebuilt classroom"),
 ]
 def draws(tag):
@@ -34,7 +34,7 @@ for i, (room, name, what) in enumerate(ROWS):
     y = 70 + i * (TH + PAD)
     d.text((PAD, y + 6), name, fill=(240, 240, 240), font=fb)
     yy = y + 34
-    for line in [what[k:k + 34] for k in range(0, len(what), 34)]:
+    for line in textwrap.wrap(what, 32):
         d.text((PAD, yy), line, fill=(200, 200, 205), font=f); yy += 20
     b, a = DB.get(room, {}), DA.get(room, {})
     def dc(r): return ('%d + %d' % (r['main'], r['shadow'])) if 'main' in r else 'n/a'
