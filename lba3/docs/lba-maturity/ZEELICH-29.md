@@ -274,7 +274,7 @@ are the default (`?zeelich29=old`, `?fortstairs=old` give the looks before).
 | | body | round | what is at stake for them |
 |---|---|---|---|
 | **Yarra**, fruit seller | `nara_b`, green dress (her own colours, `dress: 0`) | the east fruit stall; calling out on the street; a basket to the depot gate | Twinsun fruit comes by shuttle: grounded in chapter 3 (pears going soft), flying again in 4–8, every crate stamped at the council |
-| **Tuppa**, a Wannie | `zmole2_h`: hooded, as every Wannie outdoors in Zeelich's sun (CHARS-175) | her washing line; her door at the small domed house; buying at Yarra's stall | moved up from the burrows when the Sunbridge Project's heat made them sweat (Old Grumm's complaint); after the network the burrows cool, half her family goes back down, she keeps the house |
+| **Tuppa**, a Wannie | `zmole2_h`: hooded, as every Wannie outdoors in Zeelich's sun (CHARS-175) | her washing line; the front of the small domed house (her home; it has no door, §6); buying at Yarra's stall | moved up from the burrows when the Sunbridge Project's heat made them sweat (Old Grumm's complaint); after the network the burrows cool, half her family goes back down, she keeps the house |
 | **Brask**, sign painter | `oku_b`, cream and teal | the blade signs on the north house, the tower and the hall | explains the street's wordless signs (half the street reads Esmer, half Twinsun's script); the Project pays for the brackets |
 
 - **Gleb the Chronicler** (NPCS-179) stands by the plaza from chapter 6. His place is now in `zeelich29.js` `STOPS`,
@@ -332,21 +332,27 @@ held no pictures); this one replaces the name. Made with `tools/zeelich29-probe.
   1. *The three talked to:* all three answered (`talked`), but only Brask's line reached the check. Yarra's and Tuppa's
      lines are short, so P116 says them over the head, not through `game.say`, which the check listened to. Test-side.
   2. *Gleb in chapter 9:* he was at his place and talked to, Yarra's notebook line came once, but (a) the ground 0.9 m
-     before him is not open: a planter (a cylinder, r 0.78 m) and the kerb, the same on the tree before the third pass
-     (scratch diagnostic on both trees), so NPCS-179's placement; (b) Tuppa's line was over her head (as 1).
+     before him is not open: the plaza's own planter (`zeelich.js` `planters`, PLAZA + (6.6, −4), from before #29) and the
+     kerb, so NPCS-179's placement, not #29's; (b) Tuppa's line was over her head (as 1).
   3. *Mill Lane, chapter 9:* every state was right (the deck, the cart, the feed, the water, Kell's brake, Brel's "Air");
-     only Brel's last line, "Full jug. I check it twice now.", was not heard: P116 again (one short line). Test-side.
-  4–5. *Chapter 10:* after the chapter began in Baldino's workshop the checks heard nothing and Oku's errand flag stayed
-     unset. A scratch diagnostic (ch 3 → ch 9 → ch 10 by flags, as the suite does) passed it on both trees: out of the
-     workshop, Oku's errand set, every line heard. In the suite run my chapter-9 talks (Gleb, Yarra, Tuppa) came just
-     before; the likeliest cause, not proven.
-  **Fixed in the suite after the run, not run again (the user's rule):** the checks also hear P116's over-the-head
-  lines (1, 2b, 3); the "open ground before Gleb" part is dropped; the Gleb check moved to the end of the suite, in
-  chapter 10, so its talks come after every chapter check (4–5).
-  Scratch diagnostic (not a suite, both trees): `zr_yarra` and `zr_tuppa` remarks with their chapter-3 lines, Brask's in
-  the box; Gleb's place and its colliders identical before and after the third pass.
+     Brel's last line, "Full jug.", was not heard: with the isolator's flags set by hand the game goes to **game over**
+     (`P.talk` → `no-dialog:state:gameover`), after the network's call lines (Baldino, Mira) play.
+  4–5. *Chapter 10:* follows from 3: the chapter starts in Baldino's workshop, its exit answers `stuck`, every talk
+     `cannot reach citadel: no door to citadel from workshop`, so Oku's errand is never asked.
+  **3–5 are not the third pass's, nor #29's:** a scratch diagnostic doing the suite's chapter-9 and chapter-10 steps
+  gave the same game over and the same stuck workshop on the final tree, on the patch tree (`3bf27395`) and on the final
+  tree with `?zeelich29=old&fortstairs=old`. They are open on the branch (§ For the user).
+  **Changed in the suite after the run, not run again (the user's rule):** the new checks also hear P116's over-the-head
+  lines (1, 2b); the "open ground before Gleb" part is dropped (the Gleb check stays in chapter 9, before Mill Lane); the
+  Mill Lane and chapter-10 checks now print the talk results and the game state, so the next run says why.
+  Scratch diagnostics (not suites; `scratchpad`, not kept): Yarra's and Tuppa's chapter-3 lines go over their heads
+  (P116), Brask's longer one in the box; in chapter 9 Tuppa's council line over her head and Yarra's notebook line in the
+  box, once. Gleb's place and the colliders before him are the same on the patch tree; the planter is older than #29
+  (source).
+  The diagnostic's chapter-9 talks (Gleb, Yarra, Tuppa) are exactly what the edited Gleb check asks for.
 - Edited, not run: `tests/walkers.mjs` (the street cast 46 → 49, waiting 35 → 38) and `tests/interior-life.mjs` (the
-  street 46 → 49). The numbers come from the probe's cast dump (49 residents).
+  street 46 → 49). 49 is the probe's cast dump; 38 waiting is from the source (the three wait hidden until Zeelich is
+  built, as Garn, Rezz and Oma do).
 - Not run: `worldfit`, `zeelich-doors`, `walkers`, `residents` (the user's rule). The third pass adds no geometry, so
   worldfit's last PASS (§5) still describes the pieces; the people are checked by the suite above.
 
@@ -354,6 +360,9 @@ held no pictures); this one replaces the name. Made with `tools/zeelich29-probe.
 It is the default (your pick). `?zeelich29=old` shows the street as it was, for comparison.
 
 Still open:
+- **zeelich-life's chapter 9–10 steps** (§8 tests 3–5): setting the isolator's flags by hand in chapter 9 ends in game
+  over, and chapter 10 then starts in a workshop whose exit is stuck. The same before #29. Not fixed here (another
+  owner's thread: CAMPAIGN-7, `story/zeelift.js`, and the suite's flag-setting);
 - doors for the new buildings (Tuppa's house has her stop at its front, but no door: none leads nowhere);
 - a real-GPU look at the dock and the plaza with F9;
 - nobody has played the east street's people; their lines were read only by the suite's talks.

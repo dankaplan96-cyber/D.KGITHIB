@@ -267,14 +267,22 @@ const k3 = await ev(() => {
   return { n, hits, here: folk.filter((f) => f.present && !f.away).map((f) => f.def.id) };
 });
 check('chapter 9: the street\'s residents (Fennick, Rezz, Oma, Yarra, Tuppa, Brask) never stand or walk before a house door (300 s of their rounds)', k3.n > 600 && k3.here.includes('zr_oma') && k3.here.includes('zr_tuppa') && Object.keys(k3.hits).length === 0, k3);
+// (NPCS-179: Gleb the Chronicler stands on Zeelich's street by the plaza from chapter 6; the #29 pieces keep his place
+//  clear (zeelich29.js STOPS). Yarra says once that he wrote her prices down; Tuppa on the council. ZEELICH-29's run also
+//  asked for open ground 0.9 m before him: it is not (the plaza's own planter and the kerb, NPCS-179's placement, the same
+//  without #29), so that part is gone)
+const gz = await ev(() => { const G = game, n = P.npc('gleb'), ox = G.rooms.zeelich.group.position.x;
+  { const R = G.remarks; if (R && !R._z29) { const sh = R.show; R.show = function (q, a) { (window._said ||= []).push(...a[1]); return sh.call(this, q, a); }; R._z29 = true; } }   // (P116, as in chapter 3: this is the game after the Continue)
+  const at = n ? { present: !!n.present, x: +(n.pos.x - ox).toFixed(2), z: +n.pos.z.toFixed(2) } : null;
+  const r = [P.talk('gleb').r, P.talk('zr_yarra').r, P.talk('zr_tuppa').r]; return { ch: G.flags.chapterKey, at, r, flag: !!G.flags.zl_yarGleb }; });
+const gzl = await said();
+check('chapter 9: Gleb on Zeelich\'s street at his place, talked to; Yarra on his notebook (once), Tuppa on the council', gz.at?.present && Math.hypot(gz.at.x + 16.5, gz.at.z + 4.4) < 0.6 && gz.r.every((q) => q === 'talked') && gz.flag && gzl.some((l) => /red notebook/.test(l)) && gzl.some((l) => /council stops the bore|Oma's petition/.test(l)), { gz, gzl });
+
 // ---- CAMPAIGN-7: Mill Lane's states in chapter 9 (story/zeelift.js KellThread; the thread's flags set by hand, ISO)
 iso('chapter 9 with the thread: Mill Lane before the stop, after it (dry), and with the isolator on Kell\'s feed');
 const ml = await ev(() => {
   const G = game, f = G.flags, L = G.rooms.zeelich.lift, said = [];
   const sv = G.say; G.say = function (n, lines, ...a) { said.push(...lines); return sv.call(this, n, lines, ...a); };
-  // (P116: Brel's one short line after the isolator goes over his head, not through G.say: heard here too. ZEELICH-29's
-  //  run found backSaid empty on that alone: the states were right)
-  const rs = G.remarks?.show; if (rs) G.remarks.show = function (n, a) { said.push(...a[1]); return rs.call(this, n, a); };
   const look = () => ({ deck: +(L.deckY - L.y0).toFixed(2), cartK: L.cartK, fed: !!L.state.fed, water: !!L.state.water, kell: P.npc('zl_kell')?.forceAnim || null });
   const st = (o) => { Object.assign(f, o); G.story.applyFlags(); P.settle(); return look(); };
   const out = {};
@@ -282,11 +290,11 @@ const ml = await ev(() => {
   out.dry = st({ c9_heard: true, c9_plans: true, c9_vote: true, cn_closed: true, cn_kell: true, cn_log: true, cn_stop: true });
   said.length = 0; P.talk('zl_brel', { run: true }); P.talk('zl_kell', { run: true }); out.drySaid = said.slice();
   out.back = st({ cn_isoGot: true, cn_isoA: true, cn_isoB: true, cn_iso: true, cn_lane: true });
-  said.length = 0; P.talk('zl_brel', { run: true }); out.backSaid = said.slice();
+  said.length = 0; out.backT = P.talk('zl_brel', { run: true }).r; out.backState = G.state; out.backSaid = said.slice();   // (ZEELICH-29's run: 'no-dialog:state:gameover', on the tree before its third pass too)
   out.iso = G.rooms.zeelich.lift.isoAt ? true : false;
   for (const k of Object.keys(f)) if (k.startsWith('cn_') && k !== 'cn_v') delete f[k];
   Object.assign(f, { c9_plans: false, c9_vote: false }); G.story.applyFlags(); P.settle();
-  G.say = sv; if (rs) G.remarks.show = rs;
+  G.say = sv;
   return out;
 });
 check('chapter 9, Mill Lane: before the stop the lift is up and the standpipe runs; after the stop the cart hangs half way, unfed, the tap dry (Kell\'s hand on his brake, Brel\'s empty jug); with the isolator on the feed the deck is up and the water runs again', ml.before.water && ml.before.deck > 3 && !ml.dry.water && !ml.dry.fed && ml.dry.cartK === 0 && ml.dry.deck > 1.5 && ml.dry.deck < 2.5 && ml.dry.kell === 'use' && ml.drySaid.some((l) => /Air/.test(l)) && ml.back.water && ml.back.fed && ml.back.deck > 3 && ml.backSaid.some((l) => /Full jug/.test(l)), ml);
@@ -297,25 +305,12 @@ check('chapter 9, Mill Lane: before the stop the lift is up and the standpipe ru
 iso('chapter 9 done by flags (c9_vote); the base campaign (exp_base); story.nextChapter() into the network (as tests/chapter10.mjs)');
 await ev(() => { const f = game.flags; Object.assign(f, { c9_form: true, c9_nara: true, c9_oku: true, c9_clerk: true, c9_heard: true, c9_plans: true, c9_vote: true, exp_base: 1 }); delete f.exp; game.story.nextChapter(); P.settle(); });
 await said();
-const w1 = await ev(() => { const f = game.flags; if (game.room?.id === 'workshop') { const e = game.room.exits[0]; P.through(e.x, e.z); P.settle(); } P.talk('oku'); const ask = !!f.c10_okuAsk; P.talk('zmole2'); P.talk('zbee1'); P.talk('ztri1'); return { ch: f.chapterKey, room: game.room?.id, ask }; });
+const w1 = await ev(() => { const f = game.flags, st0 = game.state; let thr = null; if (game.room?.id === 'workshop') { const e = game.room.exits[0]; thr = P.through(e.x, e.z).r; P.settle(); } const t = [P.talk('oku').r]; const ask = !!f.c10_okuAsk; t.push(P.talk('zmole2').r, P.talk('zbee1').r, P.talk('ztri1').r); return { ch: f.chapterKey, room: game.room?.id, ask, st0, thr, t }; });   // (thr, t: ZEELICH-29's run saw 'stuck' and 'cannot reach citadel' after the game over above)
 const w1l = await said();
 check('chapter 10: Oku\'s station errand as before (the chapter first)', w1.ch === 'network' && w1.room === 'zeelich' && w1.ask, { w1, w1l: w1l.slice(0, 4) });
 check('…and the street on the bore turned into a shield (Snuff\'s heat box, Bzizz\'s heat, Pelleck\'s missing form)', w1l.some((l) => /heat box alone|built for watching/.test(l)) && w1l.some((l) => /Nobody can tell me|stage now/.test(l)) && w1l.some((l) => /isn't one yet|still a dome/.test(l)), w1l);
 await shot('05-pelleck-dome', { x: -39.5, z: -1.2, a: Math.PI });
 await shot('06-burrow-posts', { x: -31, z: 3.4, a: 0 });
-
-// (NPCS-179: Gleb the Chronicler stands on Zeelich's street by the plaza from chapter 6; the #29 pieces keep his place
-//  clear (zeelich29.js STOPS). Yarra says once that he wrote her prices down; Tuppa in the network's words. Last in the
-//  suite, so its talks change nothing the chapters' checks above read. ZEELICH-29's run had it in chapter 9 with a check
-//  that the ground 0.9 m before him was open: it is not, on the tree before the third pass too (a planter and the kerb,
-//  NPCS-179's placement), so that part is gone)
-const gz = await ev(() => { const G = game, n = P.npc('gleb'), ox = G.rooms.zeelich.group.position.x;
-  { const R = G.remarks; if (R && !R._z29) { const sh = R.show; R.show = function (q, a) { (window._said ||= []).push(...a[1]); return sh.call(this, q, a); }; R._z29 = true; } }   // (P116, as in chapter 3: this is the game after the Continue)
-  if (G.room?.id !== 'zeelich') { const e = G.room?.exits?.find((x) => !x.room); if (e) P.through(e.x, e.z); }
-  const at = n ? { present: !!n.present, x: +(n.pos.x - ox).toFixed(2), z: +n.pos.z.toFixed(2) } : null;
-  const r = [P.talk('gleb').r, P.talk('zr_yarra').r, P.talk('zr_tuppa').r]; return { ch: G.flags.chapterKey, at, r, flag: !!G.flags.zl_yarGleb }; });
-const gzl = await said();
-check('Gleb on Zeelich\'s street at his place (chapter 10), talked to; Yarra on his notebook (once), Tuppa on the cooling burrows', gz.at?.present && Math.hypot(gz.at.x + 16.5, gz.at.z + 4.4) < 0.6 && gz.r.every((q) => q === 'talked') && gz.flag && gzl.some((l) => /red notebook/.test(l)) && gzl.some((l) => /burrows are cooling|Grumm visited/.test(l)), { gz, gzl });
 
 const fails = done(errs);
 await browser.close();
