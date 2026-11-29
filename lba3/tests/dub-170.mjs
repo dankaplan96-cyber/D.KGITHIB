@@ -1,5 +1,6 @@
 // P170 (the user, 28.11): the real English voices (ElevenLabs, tools/voices/dub.mjs, assets/voice-el; DUB-170.md).
-//   0. the static sweep: every spoken line of chapters 1-2 (the story keys well and project, as dub.mjs collects them)
+//   0. the static sweep: every spoken line of every dubbed chapter (dub.mjs CHAPTERS: chapters 1-2, and from the third
+//      pass, 29.11, chapter 3 on as far as it went; 0d names a few keys of each and the children kept Expressive)
 //      has its file, made from its exact English words with its speaker's voice (the cast file's voice id, the hash);
 //      the files' total size
 //   1. old settings and an old save: settings saved with the old default (Expressive, voiceV 3) move to Real; a v5 save
@@ -35,7 +36,9 @@ const D = await import('../tools/voices/dub.mjs');
 //  in the middle of their conversations)
 const { lines: L, exempt } = await D.collect(Object.keys(D.CHAPTERS));
 const C = D.cast(), M = D.readManifest();
-const KEEP_EXPR = new Set(['zl_kell', 'zl_irsa', 'pico', 'dot']);   // (the user, 29.11: Pico and Dot back on the Expressive voice, no shared voices)
+// (the user, 29.11: Pico and Dot back on the Expressive voice, no shared voices; the third pass keeps the later
+//  chapters' children, Sani (dkid) and Pim, on it the same way. Kell and Irsa are cast now (designed voices))
+const KEEP_EXPR = new Set(['pico', 'dot', 'dkid', 'pim']);
 const bad = [], kept = [], caseOnly = [];
 let bytes = 0;
 for (const e of L) {
@@ -53,7 +56,7 @@ for (const e of L) {
   bytes += fs.statSync(f).size;
 }
 const speakers = [...new Set(L.map((e) => e.speaker))];
-check(`0. every spoken line of chapters 1-2 and the second pass (${L.length} lines, ${speakers.length} speakers) has its file, from its exact English words in its speaker's voice`, L.length > 250 && !bad.length,
+check(`0. every spoken line of every dubbed chapter (${Object.keys(D.CHAPTERS).join(', ')}: ${L.length} lines, ${speakers.length} speakers) has its file, from its exact English words in its speaker's voice`, L.length > 250 && !bad.length,
   { lines: L.length, speakers, bad: bad.slice(0, 12), keptExpressive: kept, caseOnly: caseOnly.length, exemptPlaceholders: exempt.length, skipped: JSON.parse(fs.readFileSync(fileURLToPath(new URL('../tools/voices/dub-lines.json', import.meta.url)), 'utf8')).skip, MB: +(bytes / 1e6).toFixed(1) });
 // (the second pass's keys by name: the well's bottom, VESK-176, P182, P190, P192, Zoé's yard calls, NPCS-179, Pico and Dot)
 const SECOND = /^(w71_|vk_|p182_|p190_|p191_c5_|t2_(zoe_call|dino_woke|zoe_done|zoe_close|call_|hint_)|rs_(zed|felix|missbloop|oldtim|ferdi|zp_vrell|zp_tosk|pico|dot)_|am_|mb179_|tb179_|tim179_|gl_)/;
@@ -62,6 +65,19 @@ const bad2 = L2.filter((e) => { const m = M.lines[e.name]; return !m || !fs.exis
 const need2 = ['w71_bucket', 'w71_lifted', 'w71_wheel', 'w71_lean', 'vk_vesk_wire', 'vk_tw_kell9', 'vk_hs_pic_tw', 'p182_ar_trim', 'p190_dark_buy', 'p191_c5_hatch_done', 't2_zoe_call', 't2_hint_dino', 't2_call_kettle', 'gl_0', 'rs_missbloop_0', 'rs_zp_tosk_g0'].filter((k) => !L2.some((e) => e.key === k));
 check(`0b. the second pass's ${L2.length} lines (new keys and new speakers) each have their file`, L2.length >= 70 && !bad2.length && !need2.length,
   { n: L2.length, bad: bad2, notCollected: need2, bySpeaker: Object.fromEntries([...new Set(L2.map((e) => e.speaker))].map((sp) => [sp, L2.filter((e) => e.speaker === sp).length])) });
+
+// ---- 0d. the third pass (29.11): chapter 3 on, each chapter whole: its lines collected, each with its file at 64 kbps
+// (a few keys by name from every chapter: the arrival, a designed new voice, a line found by a variable speaker or key,
+//  a dub-lines.json line), and the children kept on the Expressive voice
+const THIRD = ['zeelich', 'dig', 'steam', 'pass', 'observatory', 'evacuation', 'council', 'throttle', 'ballastra', 'balances', 'survey', 'network', 'shell', 'core', 'home'].filter((c) => D.CHAPTERS[c]);
+const L3 = L.filter((e) => THIRD.includes(e.ch) && !KEEP_EXPR.has(e.speaker) && M.lines[e.name]?.fmt === 'mp3_44100_64');
+const need3 = { zeelich: ['zt_kell_1', 'zt_irsa_3', 'c2_bal_sealed1', 'c2_dial_sun', 'zt_lunch_up'], dig: ['c4_ilka_1', 'dt_dallan_1', 'c4_hesk_2'], steam: ['c5_tarra_1', 'dt_w5_1'], pass: ['c6_yorna_1', 'ps_lamps'],
+  observatory: ['c7_keeper_1', 'ob_keeper_4'], evacuation: ['c8_f3_1', 'ev_tobin_z0'], council: ['c9_councilC_1', 'cn_kell_1', 'cn_bal_iso1'], throttle: ['og_oren_2'], ballastra: ['bl_tw_q1'], balances: ['bh_rw_1_hi'], survey: ['wk_row_wait'],
+  network: ['nw_bal_p2'], shell: ['rl_bal_deep'], core: ['c3_core_vesk1', 'fd_oku_ask'], home: ['en_zoe_3', 'idle_keeper_home'] };
+const miss3 = Object.entries(need3).filter(([c]) => D.CHAPTERS[c]).flatMap(([, ks]) => ks).filter((k) => !L3.some((e) => e.key === k));
+const kids3 = L.filter((e) => KEEP_EXPR.has(e.speaker) && THIRD.includes(e.ch)).map((e) => e.name);
+check(`0d. the third pass: ${L3.length} lines of ${THIRD.length} chapters (${THIRD.join(', ')}), each with its 64 kbps file; ${kids3.length} lines of the children kept Expressive`, THIRD.length >= 1 && L3.length >= 150 && !miss3.length && kids3.every((n) => !M.lines[n]),
+  { n: L3.length, byChapter: Object.fromEntries(THIRD.map((c) => [c, L3.filter((e) => e.ch === c).length])), missing: miss3, keptExpressive: kids3.length, MB: +(L3.reduce((s, e) => s + (M.lines[e.name]?.bytes || 0), 0) / 1e6).toFixed(1) });
 
 // ---- 0c. the packs (VOICE-PACKS)
 const P = await import('../tools/voices/pack.mjs');
@@ -183,7 +199,7 @@ for (const x of sample) {
 // (a line that was not 'real': why, from the page: was its file found, and its load's state)
 for (const r of S2) if (r.how.join() !== 'real') r.diag = await page.evaluate(async ([k, w, n]) => { const V = await import('/src/engine/voice.js'); return { found: V.dubOf(V.voiceFor(k), w)?.name ?? null, wanted: n }; }, [r.key, r.words, r.name]);
 const badS2 = S2.filter((r) => r.how.join() !== 'real' || r.file !== r.name || r.plays !== 1 || r.active > 1 || !(r.peak > 0.005) || !(r.mouth > 0.1) || r.boxText !== r.words || r.liveAfter);
-check(`2a. a line from each of ${S2.length} speakers of chapters 1-2: its own file, once, with its subtitle, heard, the mouth moving, one voice at a time, nothing left after`, S2.length >= 20 && !badS2.length,
+check(`2a. a line from each of ${S2.length} cast speakers of the dubbed chapters: its own file, once, with its subtitle, heard, the mouth moving, one voice at a time, nothing left after`, S2.length >= 20 && !badS2.length,
   { n: S2.length, bad: badS2.map((r) => ({ name: r.name, diag: r.diag, how: r.how, file: r.file, plays: r.plays, peak: r.peak, mouth: r.mouth, active: r.active, box: r.boxText === r.words })), peaks: Object.fromEntries(S2.map((r) => [r.speaker, r.peak])) });
 const twice = await page.evaluate(async ([k, w]) => [await T.say(k, w), await T.say(k, w)], [sample[0].key, sample[0].words]);
 check('2b. the same line said twice plays the same file both times', twice.every((r) => r.how.join() === 'real' && r.file === sample[0].name && r.plays === 1), twice.map((r) => ({ how: r.how, file: r.file, plays: r.plays })));

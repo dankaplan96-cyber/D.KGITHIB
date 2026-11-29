@@ -1,386 +1,541 @@
 {
-  "twinsen": {
-    "voice_id": "PvD2Fk7lYRv1KxtMi438",
-    "option": 2,
-    "description": "A man in his early thirties, warm and kind with a light sense of humour, gentle but brave, a soft European accent in English, the hero of a classic 1990s adventure game dub: clear, expressive, slightly theatrical, friendly and curious.",
-    "settings": {
-      "stability": 0.45,
-      "similarity_boost": 0.8,
-      "style": 0.3,
-      "speed": 1
-    }
-  },
-  "zoe": {
-    "voice_id": "3MMelGySi8c6DZANNISv",
-    "option": 3,
-    "description": "A woman in her early thirties, warm, witty and practical, a little teasing, confident and caring, a soft European accent in English, an expressive classic 1990s adventure game dub voice, bright and lively.",
-    "settings": {
-      "stability": 0.45,
-      "similarity_boost": 0.8,
-      "style": 0.35,
-      "speed": 1
-    }
-  },
-  "vesk": {
-    "voice_id": "Dz5PmdEeoUVOjsykK61l",
-    "option": 2,
-    "description": "A cold, confident chief engineer in his fifties, smooth and persuasive with quiet menace, precise and formal, a clipped European accent in English, a classic 1990s adventure game villain voice, controlled, never shouting.",
-    "settings": {
-      "stability": 0.6,
-      "similarity_boost": 0.8,
-      "style": 0.2,
-      "speed": 0.97
-    }
-  },
-  "baldino": {
-    "voice_id": "pDvqXG2Q2M2pfiDKo1lc",
-    "option": 3,
-    "description": "An eccentric old inventor in his sixties, cheerful and scatterbrained, fast-talking and enthusiastic, slightly hoarse, a warm comic European accent in English, a lovable classic 1990s adventure game inventor voice.",
-    "settings": {
-      "stability": 0.35,
-      "similarity_boost": 0.8,
-      "style": 0.45,
-      "speed": 1.05
-    }
-  },
-  "sendell": {
-    "voice_id": "AXMdmcRW9cmnNE3vp4KW",
-    "option": 3,
-    "description": "An ancient, gentle and mysterious feminine spirit, calm, soft and slow, warm and otherworldly, slightly breathy, serene and wise, a fantasy adventure game guardian spirit with a faint ethereal echo.",
-    "settings": {
-      "stability": 0.6,
-      "similarity_boost": 0.8,
-      "style": 0.2,
-      "speed": 0.92
-    }
-  },
-  "design": {
-    "gilbert": "A grumpy but good-hearted townsman in his sixties, a retired plumber who complains about everything, gruff and a little nasal, comic and stubborn, a soft European accent in English, a classic 1990s adventure game dub voice, clear and expressive.",
-    "mira": "A brisk woman in her forties, the town's water clerk, precise and proper, a little officious but kind underneath, quick and clear, a soft European accent in English, a classic 1990s adventure game dub voice.",
-    "doran": "An old harbour master in his seventies, slow and sleepy, deep and weathered, kindly, a sailor who has seen everything, a warm soft European accent in English, a classic 1990s adventure game dub voice.",
-    "pippa": "A cheerful market stall woman in her thirties, quick friendly sales patter, warm and bubbly, a soft European accent in English, a classic 1990s adventure game shopkeeper voice, bright and clear.",
-    "dw_guard": "A gruff security guard in his forties at a guarded work yard, curt and bossy, a bit bored, a firm clipped European accent in English, a classic 1990s adventure game guard voice, clear, never screaming.",
-    "xil": "A smooth, sly cargo trader in his forties, chatty and gossipy, a fast talker who always has a deal, a soft exotic European accent in English, a classic 1990s adventure game dub voice, clear and expressive.",
-    "gleb": "A warm, curious travelling chronicler in his fifties who notices everything and writes it all down, friendly and unhurried with a slightly dry sense of humour, a gentle storyteller, a soft European accent in English, a classic 1990s adventure game dub voice, clear and expressive."
-  },
-  "voices": {
-    "laura": {
-      "voice_id": "FGY2WhTYpPnrIDTdsKH5",
-      "library": "Laura - Enthusiast, Quirky Attitude (premade)",
-      "settings": {
-        "stability": 0.45,
-        "similarity_boost": 0.8,
-        "style": 0.35,
-        "speed": 1.05
-      }
-    },
-    "jessica": {
-      "voice_id": "cgSgspJ2msm6clMCkdW9",
-      "library": "Jessica - Playful, Bright, Warm (premade)",
-      "settings": {
-        "stability": 0.45,
-        "similarity_boost": 0.8,
-        "style": 0.35,
-        "speed": 1.05
-      }
-    },
-    "sarah": {
-      "voice_id": "EXAVITQu4vr4xnSDxMaL",
-      "library": "Sarah - Mature, Reassuring, Confident (premade)",
-      "settings": {
-        "stability": 0.5,
-        "similarity_boost": 0.8,
-        "style": 0.25,
-        "speed": 1.05
-      }
-    },
-    "roger": {
-      "voice_id": "CwhRBWXzGAHq8TQ4Fs17",
-      "library": "Roger - Laid-Back, Casual, Resonant (premade)",
-      "settings": {
-        "stability": 0.5,
-        "similarity_boost": 0.8,
-        "style": 0.25,
-        "speed": 1
-      }
-    },
-    "chris": {
-      "voice_id": "iP95p4xoKVk53GoZ742B",
-      "library": "Chris - Charming, Down-to-Earth (premade)",
-      "settings": {
-        "stability": 0.5,
-        "similarity_boost": 0.8,
-        "style": 0.25,
-        "speed": 1
-      }
-    },
-    "adam": {
-      "voice_id": "pNInz6obpgDQGcFmaJgB",
-      "library": "Adam - Dominant, Firm (premade)",
-      "settings": {
-        "stability": 0.6,
-        "similarity_boost": 0.8,
-        "style": 0.15,
-        "speed": 1
-      }
-    },
-    "eric": {
-      "voice_id": "cjVigY5qzO86Huf0OWal",
-      "library": "Eric - Smooth, Trustworthy (premade)",
-      "settings": {
-        "stability": 0.6,
-        "similarity_boost": 0.8,
-        "style": 0.15,
-        "speed": 1.05
-      }
-    },
-    "callum": {
-      "voice_id": "N2lVS1w4EtoT3dr4eOWO",
-      "library": "Callum - Husky Trickster (premade)",
-      "settings": {
-        "stability": 0.4,
-        "similarity_boost": 0.8,
-        "style": 0.4,
-        "speed": 1.05
-      }
-    },
-    "liam": {
-      "voice_id": "TX3LPaxmHKxFdv7VOQHJ",
-      "library": "Liam - Energetic, Social Media Creator (premade)",
-      "settings": {
-        "stability": 0.45,
-        "similarity_boost": 0.8,
-        "style": 0.35,
-        "speed": 1.05
-      }
-    },
-    "matilda": {
-      "voice_id": "XrExE9yKIg1WjnnlVkGX",
-      "library": "Matilda - Knowledgable, Professional (premade)",
-      "settings": {
-        "stability": 0.5,
-        "similarity_boost": 0.8,
-        "style": 0.3,
-        "speed": 1
-      }
-    },
-    "george": {
-      "voice_id": "JBFqnCBsd6RMkjVDRZzb",
-      "library": "George - Warm, Captivating Storyteller (premade)",
-      "settings": {
-        "stability": 0.5,
-        "similarity_boost": 0.8,
-        "style": 0.3,
-        "speed": 1
-      }
-    },
-    "daniel": {
-      "voice_id": "onwK4e9ZLuTAKqWW03F9",
-      "library": "Daniel - Steady Broadcaster (premade)",
-      "settings": {
-        "stability": 0.6,
-        "similarity_boost": 0.8,
-        "style": 0.15,
-        "speed": 0.97
-      }
-    },
-    "brian": {
-      "voice_id": "nPczCjzI2devNBz1zQrb",
-      "library": "Brian - Deep, Resonant and Comforting (premade)",
-      "settings": {
-        "stability": 0.55,
-        "similarity_boost": 0.8,
-        "style": 0.2,
-        "speed": 0.97
-      }
-    },
-    "bill": {
-      "voice_id": "pqHfZKP75CvOlQylNhV4",
-      "library": "Bill - Wise, Mature, Balanced (premade)",
-      "settings": {
-        "stability": 0.5,
-        "similarity_boost": 0.8,
-        "style": 0.3,
-        "speed": 0.97
-      }
-    },
-    "alice": {
-      "voice_id": "Xb7hH8MSUJpSbSDYk0k2",
-      "library": "Alice - Clear, Engaging Educator (premade)",
-      "settings": {
-        "stability": 0.5,
-        "similarity_boost": 0.8,
-        "style": 0.3,
-        "speed": 1
-      }
-    },
-    "will": {
-      "voice_id": "bIHbv24MWmeRgasZH58o",
-      "library": "Will - Relaxed Optimist (premade)",
-      "settings": {
-        "stability": 0.5,
-        "similarity_boost": 0.8,
-        "style": 0.3,
-        "speed": 1
-      }
-    },
-    "lily": {
-      "voice_id": "pFZP5JQG7iQjIQuC4Bku",
-      "library": "Lily - Velvety Actress (premade)",
-      "settings": {
-        "stability": 0.5,
-        "similarity_boost": 0.8,
-        "style": 0.3,
-        "speed": 1
-      }
-    },
-    "bella": {
-      "voice_id": "hpp4J3VqNfWAUOO0d1Us",
-      "settings": {
-        "stability": 0.5,
-        "similarity_boost": 0.8,
-        "style": 0.3,
-        "speed": 1
-      }
-    },
-    "charlie": {
-      "voice_id": "IKne3meq5aSn9XLyUdCD",
-      "settings": {
-        "stability": 0.45,
-        "similarity_boost": 0.8,
-        "style": 0.35,
-        "speed": 1.05
-      }
-    }
-  },
-  "cast": {
-    "arthur": "laura",
-    "tim": "jessica",
-    "lulu": "sarah",
-    "worker": "roger",
-    "resident": "chris",
-    "guard": "adam",
-    "radio": "eric",
-    "joe": "callum",
-    "sphero1": "liam",
-    "sphero2": "matilda",
-    "bersimon": "george",
-    "magus": "daniel",
-    "keraooc": "brian",
-    "fosse": "bill",
-    "ama": "alice",
-    "bern": "will",
-    "bram": "bill",
-    "odile": "lily",
-    "nell": "matilda",
-    "oda": "alice",
-    "maro": "sarah",
-    "tilde": "alice",
-    "marda": "matilda",
-    "ume": "lily",
-    "sefa": "sarah",
-    "cs_corla": "jessica",
-    "brix": "george",
-    "garrick": "brian",
-    "tobb": "liam",
-    "gurt": "roger",
-    "rhun": "chris",
-    "dov": "will",
-    "tibbo": "callum",
-    "zed": "will",
-    "felix": "chris",
-    "amos": "eric",
-    "missbloop": "bella",
-    "oldtim": "bill",
-    "ferdi": "charlie",
-    "zp_vrell": "lily",
-    "zp_tosk": "brian"
-  },
-  "aliases": {
-    "hero": "twinsen"
-  },
-  "flags": {
-    "arthur": "a child: ElevenLabs refuses to design a child's voice; premade Laura (young, light) for the user's choice",
-    "tim": "a child: premade Jessica for the user's choice",
-    "lulu": "a child: premade Sarah for the user's choice",
-    "pico": "a child: no premade library voice is a child's (the account's premade list, 28.11); premade Laura (Arthur's) for the user's choice",
-    "dot": "a child: no premade library voice is a child's; premade Jessica (Tim's and Corla's) for the user's choice"
-  },
-  "gilbert": {
-    "voice_id": "pt3WVurHjW4E1kHz0SZe",
-    "option": 3,
-    "description": "A grumpy but good-hearted townsman in his sixties, a retired plumber who complains about everything, gruff and a little nasal, comic and stubborn, a soft European accent in English, a classic 1990s adventure game dub voice, clear and expressive.",
-    "settings": {
-      "stability": 0.5,
-      "similarity_boost": 0.8,
-      "style": 0.3,
-      "speed": 1
-    }
-  },
-  "mira": {
-    "voice_id": "Kh2FwE0LPZI6I1nYXHLn",
-    "option": 3,
-    "description": "A brisk woman in her forties, the town's water clerk, precise and proper, a little officious but kind underneath, quick and clear, a soft European accent in English, a classic 1990s adventure game dub voice.",
-    "settings": {
-      "stability": 0.5,
-      "similarity_boost": 0.8,
-      "style": 0.3,
-      "speed": 1
-    }
-  },
-  "doran": {
-    "voice_id": "h2rJlHxacDJpdoOp6UmT",
-    "option": 1,
-    "description": "An old harbour master in his seventies, slow and sleepy, deep and weathered, kindly, a sailor who has seen everything, a warm soft European accent in English, a classic 1990s adventure game dub voice.",
-    "settings": {
-      "stability": 0.5,
-      "similarity_boost": 0.8,
-      "style": 0.3,
-      "speed": 1
-    }
-  },
-  "pippa": {
-    "voice_id": "ENSB4OZiRKitRPucTz4Q",
-    "option": 1,
-    "description": "A cheerful market stall woman in her thirties, quick friendly sales patter, warm and bubbly, a soft European accent in English, a classic 1990s adventure game shopkeeper voice, bright and clear.",
-    "settings": {
-      "stability": 0.5,
-      "similarity_boost": 0.8,
-      "style": 0.3,
-      "speed": 1
-    }
-  },
-  "dw_guard": {
-    "voice_id": "12AvRgqmPrC9ypiaWLG8",
-    "option": 3,
-    "description": "A gruff security guard in his forties at a guarded work yard, curt and bossy, a bit bored, a firm clipped European accent in English, a classic 1990s adventure game guard voice, clear, never screaming.",
-    "settings": {
-      "stability": 0.5,
-      "similarity_boost": 0.8,
-      "style": 0.3,
-      "speed": 1
-    }
-  },
-  "xil": {
-    "voice_id": "VitSS4wa1A1lZ6KkF5zv",
-    "option": 2,
-    "description": "A smooth, sly cargo trader in his forties, chatty and gossipy, a fast talker who always has a deal, a soft exotic European accent in English, a classic 1990s adventure game dub voice, clear and expressive.",
-    "settings": {
-      "stability": 0.5,
-      "similarity_boost": 0.8,
-      "style": 0.3,
-      "speed": 1
-    }
-  },
-  "gleb": {
-    "voice_id": "FhFpsBPvAb0qAxL2VYjJ",
-    "option": 1,
-    "description": "A warm, curious travelling chronicler in his fifties who notices everything and writes it all down, friendly and unhurried with a slightly dry sense of humour, a gentle storyteller, a soft European accent in English, a classic 1990s adventure game dub voice, clear and expressive.",
-    "settings": {
-      "stability": 0.5,
-      "similarity_boost": 0.8,
-      "style": 0.3,
-      "speed": 1
-    }
+ "twinsen": {
+  "voice_id": "PvD2Fk7lYRv1KxtMi438",
+  "option": 2,
+  "description": "A man in his early thirties, warm and kind with a light sense of humour, gentle but brave, a soft European accent in English, the hero of a classic 1990s adventure game dub: clear, expressive, slightly theatrical, friendly and curious.",
+  "settings": {
+   "stability": 0.45,
+   "similarity_boost": 0.8,
+   "style": 0.3,
+   "speed": 1
   }
+ },
+ "zoe": {
+  "voice_id": "3MMelGySi8c6DZANNISv",
+  "option": 3,
+  "description": "A woman in her early thirties, warm, witty and practical, a little teasing, confident and caring, a soft European accent in English, an expressive classic 1990s adventure game dub voice, bright and lively.",
+  "settings": {
+   "stability": 0.45,
+   "similarity_boost": 0.8,
+   "style": 0.35,
+   "speed": 1
+  }
+ },
+ "vesk": {
+  "voice_id": "Dz5PmdEeoUVOjsykK61l",
+  "option": 2,
+  "description": "A cold, confident chief engineer in his fifties, smooth and persuasive with quiet menace, precise and formal, a clipped European accent in English, a classic 1990s adventure game villain voice, controlled, never shouting.",
+  "settings": {
+   "stability": 0.6,
+   "similarity_boost": 0.8,
+   "style": 0.2,
+   "speed": 0.97
+  }
+ },
+ "baldino": {
+  "voice_id": "pDvqXG2Q2M2pfiDKo1lc",
+  "option": 3,
+  "description": "An eccentric old inventor in his sixties, cheerful and scatterbrained, fast-talking and enthusiastic, slightly hoarse, a warm comic European accent in English, a lovable classic 1990s adventure game inventor voice.",
+  "settings": {
+   "stability": 0.35,
+   "similarity_boost": 0.8,
+   "style": 0.45,
+   "speed": 1.05
+  }
+ },
+ "sendell": {
+  "voice_id": "AXMdmcRW9cmnNE3vp4KW",
+  "option": 3,
+  "description": "An ancient, gentle and mysterious feminine spirit, calm, soft and slow, warm and otherworldly, slightly breathy, serene and wise, a fantasy adventure game guardian spirit with a faint ethereal echo.",
+  "settings": {
+   "stability": 0.6,
+   "similarity_boost": 0.8,
+   "style": 0.2,
+   "speed": 0.92
+  }
+ },
+ "design": {
+  "gilbert": "A grumpy but good-hearted townsman in his sixties, a retired plumber who complains about everything, gruff and a little nasal, comic and stubborn, a soft European accent in English, a classic 1990s adventure game dub voice, clear and expressive.",
+  "mira": "A brisk woman in her forties, the town's water clerk, precise and proper, a little officious but kind underneath, quick and clear, a soft European accent in English, a classic 1990s adventure game dub voice.",
+  "doran": "An old harbour master in his seventies, slow and sleepy, deep and weathered, kindly, a sailor who has seen everything, a warm soft European accent in English, a classic 1990s adventure game dub voice.",
+  "pippa": "A cheerful market stall woman in her thirties, quick friendly sales patter, warm and bubbly, a soft European accent in English, a classic 1990s adventure game shopkeeper voice, bright and clear.",
+  "dw_guard": "A gruff security guard in his forties at a guarded work yard, curt and bossy, a bit bored, a firm clipped European accent in English, a classic 1990s adventure game guard voice, clear, never screaming.",
+  "xil": "A smooth, sly cargo trader in his forties, chatty and gossipy, a fast talker who always has a deal, a soft exotic European accent in English, a classic 1990s adventure game dub voice, clear and expressive.",
+  "gleb": "A warm, curious travelling chronicler in his fifties who notices everything and writes it all down, friendly and unhurried with a slightly dry sense of humour, a gentle storyteller, a soft European accent in English, a classic 1990s adventure game dub voice, clear and expressive.",
+  "zl_kell": "A steady, practical freight-lift operator in his forties who works a busy dock lane, warm and dependable with a dry working man's humour, calm under pressure, a slightly rough low voice, a soft European accent in English, a classic 1990s adventure game dub voice, clear and expressive.",
+  "zl_irsa": "A blunt, precise woman in her fifties who builds and mends pumps and listens to machines, a craftswoman of few words, dry and sharp but fair, a firm mid-low voice, a soft European accent in English, a classic 1990s adventure game dub voice, clear and expressive.",
+  "ilka": "A brilliant, absent-minded archaeology professor in her late fifties whom the project sacked, dry wit, warm but blunt, quick and precise when she explains, a slightly husky voice, a soft European accent in English, a classic 1990s adventure game dub voice, clear and expressive.",
+  "dallan": "A tired, dutiful foreman in his forties at a desert drilling post, gruff and practical, follows the plan but has a conscience, a firm steady baritone, a soft European accent in English, a classic 1990s adventure game dub voice, clear and expressive.",
+  "yorna": "A strong, practical woman in her forties who leads a cold mountain village through an emergency, warm but commanding, quick and decisive, a clear firm alto voice, a soft European accent in English, a classic 1990s adventure game dub voice, clear and expressive.",
+  "keeper": "An old, kindly, slightly eccentric astronomer in his seventies who keeps a mountain observatory alone, unhurried and gently wry, speaks of the stars as if they were neighbours, a soft weathered tenor, a soft European accent in English, a classic 1990s adventure game dub voice, clear and expressive.",
+  "oren": "A gentle, courteous, steady male voice of an ancient caretaker who keeps water still and speaks through pipes and stone, calm and polite, never raises his voice, measured and unhurried, quietly inflexible, a warm low voice, close and clear, never echoing, a classic 1990s adventure game dub voice.",
+  "tessa": "A brisk, dry, capable woman mechanic in her thirties who runs a float repair shed on a harbour, practical and blunt with a quick wit, no-nonsense but kind underneath, a clear mid voice, a soft European accent in English, a classic 1990s adventure game dub voice, clear and expressive."
+ },
+ "voices": {
+  "laura": {
+   "voice_id": "FGY2WhTYpPnrIDTdsKH5",
+   "library": "Laura - Enthusiast, Quirky Attitude (premade)",
+   "settings": {
+    "stability": 0.45,
+    "similarity_boost": 0.8,
+    "style": 0.35,
+    "speed": 1.05
+   }
+  },
+  "jessica": {
+   "voice_id": "cgSgspJ2msm6clMCkdW9",
+   "library": "Jessica - Playful, Bright, Warm (premade)",
+   "settings": {
+    "stability": 0.45,
+    "similarity_boost": 0.8,
+    "style": 0.35,
+    "speed": 1.05
+   }
+  },
+  "sarah": {
+   "voice_id": "EXAVITQu4vr4xnSDxMaL",
+   "library": "Sarah - Mature, Reassuring, Confident (premade)",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.25,
+    "speed": 1.05
+   }
+  },
+  "roger": {
+   "voice_id": "CwhRBWXzGAHq8TQ4Fs17",
+   "library": "Roger - Laid-Back, Casual, Resonant (premade)",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.25,
+    "speed": 1
+   }
+  },
+  "chris": {
+   "voice_id": "iP95p4xoKVk53GoZ742B",
+   "library": "Chris - Charming, Down-to-Earth (premade)",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.25,
+    "speed": 1
+   }
+  },
+  "adam": {
+   "voice_id": "pNInz6obpgDQGcFmaJgB",
+   "library": "Adam - Dominant, Firm (premade)",
+   "settings": {
+    "stability": 0.6,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "speed": 1
+   }
+  },
+  "eric": {
+   "voice_id": "cjVigY5qzO86Huf0OWal",
+   "library": "Eric - Smooth, Trustworthy (premade)",
+   "settings": {
+    "stability": 0.6,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "speed": 1.05
+   }
+  },
+  "callum": {
+   "voice_id": "N2lVS1w4EtoT3dr4eOWO",
+   "library": "Callum - Husky Trickster (premade)",
+   "settings": {
+    "stability": 0.4,
+    "similarity_boost": 0.8,
+    "style": 0.4,
+    "speed": 1.05
+   }
+  },
+  "liam": {
+   "voice_id": "TX3LPaxmHKxFdv7VOQHJ",
+   "library": "Liam - Energetic, Social Media Creator (premade)",
+   "settings": {
+    "stability": 0.45,
+    "similarity_boost": 0.8,
+    "style": 0.35,
+    "speed": 1.05
+   }
+  },
+  "matilda": {
+   "voice_id": "XrExE9yKIg1WjnnlVkGX",
+   "library": "Matilda - Knowledgable, Professional (premade)",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.3,
+    "speed": 1
+   }
+  },
+  "george": {
+   "voice_id": "JBFqnCBsd6RMkjVDRZzb",
+   "library": "George - Warm, Captivating Storyteller (premade)",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.3,
+    "speed": 1
+   }
+  },
+  "daniel": {
+   "voice_id": "onwK4e9ZLuTAKqWW03F9",
+   "library": "Daniel - Steady Broadcaster (premade)",
+   "settings": {
+    "stability": 0.6,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "speed": 0.97
+   }
+  },
+  "brian": {
+   "voice_id": "nPczCjzI2devNBz1zQrb",
+   "library": "Brian - Deep, Resonant and Comforting (premade)",
+   "settings": {
+    "stability": 0.55,
+    "similarity_boost": 0.8,
+    "style": 0.2,
+    "speed": 0.97
+   }
+  },
+  "bill": {
+   "voice_id": "pqHfZKP75CvOlQylNhV4",
+   "library": "Bill - Wise, Mature, Balanced (premade)",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.3,
+    "speed": 0.97
+   }
+  },
+  "alice": {
+   "voice_id": "Xb7hH8MSUJpSbSDYk0k2",
+   "library": "Alice - Clear, Engaging Educator (premade)",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.3,
+    "speed": 1
+   }
+  },
+  "will": {
+   "voice_id": "bIHbv24MWmeRgasZH58o",
+   "library": "Will - Relaxed Optimist (premade)",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.3,
+    "speed": 1
+   }
+  },
+  "lily": {
+   "voice_id": "pFZP5JQG7iQjIQuC4Bku",
+   "library": "Lily - Velvety Actress (premade)",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.3,
+    "speed": 1
+   }
+  },
+  "bella": {
+   "voice_id": "hpp4J3VqNfWAUOO0d1Us",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.3,
+    "speed": 1
+   }
+  },
+  "charlie": {
+   "voice_id": "IKne3meq5aSn9XLyUdCD",
+   "settings": {
+    "stability": 0.45,
+    "similarity_boost": 0.8,
+    "style": 0.35,
+    "speed": 1.05
+   }
+  },
+  "harry": {
+   "voice_id": "SOYHLrjzK2X1ezoPC6cr",
+   "library": "Harry - Fierce Warrior (premade)",
+   "settings": {
+    "stability": 0.6,
+    "similarity_boost": 0.8,
+    "style": 0.2,
+    "speed": 1
+   }
+  },
+  "river": {
+   "voice_id": "SAz9YHcvj6GT2YYXdXww",
+   "library": "River - Relaxed, Neutral, Informative (premade)",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.25,
+    "speed": 1
+   }
+  }
+ },
+ "cast": {
+  "arthur": "laura",
+  "tim": "jessica",
+  "lulu": "sarah",
+  "worker": "roger",
+  "resident": "chris",
+  "guard": "adam",
+  "radio": "eric",
+  "joe": "callum",
+  "sphero1": "liam",
+  "sphero2": "matilda",
+  "bersimon": "george",
+  "magus": "daniel",
+  "keraooc": "brian",
+  "fosse": "bill",
+  "ama": "alice",
+  "bern": "will",
+  "bram": "bill",
+  "odile": "lily",
+  "nell": "matilda",
+  "oda": "alice",
+  "maro": "sarah",
+  "tilde": "alice",
+  "marda": "matilda",
+  "ume": "lily",
+  "sefa": "sarah",
+  "cs_corla": "jessica",
+  "brix": "george",
+  "garrick": "brian",
+  "tobb": "liam",
+  "gurt": "roger",
+  "rhun": "chris",
+  "dov": "will",
+  "tibbo": "callum",
+  "zed": "will",
+  "felix": "chris",
+  "amos": "eric",
+  "missbloop": "bella",
+  "oldtim": "bill",
+  "ferdi": "charlie",
+  "zp_vrell": "lily",
+  "zp_tosk": "brian",
+  "zl_brel": "roger",
+  "oku": "bill",
+  "nara": "alice",
+  "zmole2": "matilda",
+  "zbee1": "charlie",
+  "tarra": "lily",
+  "hesk": "callum",
+  "dtrader": "george",
+  "weaver": "sarah",
+  "lhar1": "brian",
+  "lhar2": "bella",
+  "lhar3": "bill",
+  "farmer1": "river",
+  "farmer2": "lily",
+  "farmer3": "harry",
+  "hedda": "alice",
+  "ev_tobin": "will",
+  "chair": "daniel",
+  "councilB": "sarah",
+  "councilC": "george",
+  "clerk": "eric",
+  "archivist": "chris",
+  "bl_quill": "daniel",
+  "bl_hobb": "roger",
+  "bl_ferro": "liam",
+  "bl_wenna": "bella",
+  "bl_corvin": "eric",
+  "bl_halden": "bill",
+  "bl_mags": "alice",
+  "bl_dunn": "brian",
+  "bl_sorrel": "will",
+  "bl_brin": "chris",
+  "bl_ottie": "jessica",
+  "bl_nuna": "sarah",
+  "bl_fennick": "river",
+  "bl_garrow": "harry",
+  "bl_odra": "matilda",
+  "bl_jory": "charlie",
+  "dp_guard": "eric"
+ },
+ "aliases": {
+  "hero": "twinsen"
+ },
+ "flags": {
+  "arthur": "a child: ElevenLabs refuses to design a child's voice; premade Laura (young, light) for the user's choice",
+  "tim": "a child: premade Jessica for the user's choice",
+  "lulu": "a child: premade Sarah for the user's choice",
+  "pico": "a child: no premade library voice is a child's (the account's premade list, 28.11); premade Laura (Arthur's) for the user's choice",
+  "dot": "a child: no premade library voice is a child's; premade Jessica (Tim's and Corla's) for the user's choice"
+ },
+ "gilbert": {
+  "voice_id": "pt3WVurHjW4E1kHz0SZe",
+  "option": 3,
+  "description": "A grumpy but good-hearted townsman in his sixties, a retired plumber who complains about everything, gruff and a little nasal, comic and stubborn, a soft European accent in English, a classic 1990s adventure game dub voice, clear and expressive.",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.8,
+   "style": 0.3,
+   "speed": 1
+  }
+ },
+ "mira": {
+  "voice_id": "Kh2FwE0LPZI6I1nYXHLn",
+  "option": 3,
+  "description": "A brisk woman in her forties, the town's water clerk, precise and proper, a little officious but kind underneath, quick and clear, a soft European accent in English, a classic 1990s adventure game dub voice.",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.8,
+   "style": 0.3,
+   "speed": 1
+  }
+ },
+ "doran": {
+  "voice_id": "h2rJlHxacDJpdoOp6UmT",
+  "option": 1,
+  "description": "An old harbour master in his seventies, slow and sleepy, deep and weathered, kindly, a sailor who has seen everything, a warm soft European accent in English, a classic 1990s adventure game dub voice.",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.8,
+   "style": 0.3,
+   "speed": 1
+  }
+ },
+ "pippa": {
+  "voice_id": "ENSB4OZiRKitRPucTz4Q",
+  "option": 1,
+  "description": "A cheerful market stall woman in her thirties, quick friendly sales patter, warm and bubbly, a soft European accent in English, a classic 1990s adventure game shopkeeper voice, bright and clear.",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.8,
+   "style": 0.3,
+   "speed": 1
+  }
+ },
+ "dw_guard": {
+  "voice_id": "12AvRgqmPrC9ypiaWLG8",
+  "option": 3,
+  "description": "A gruff security guard in his forties at a guarded work yard, curt and bossy, a bit bored, a firm clipped European accent in English, a classic 1990s adventure game guard voice, clear, never screaming.",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.8,
+   "style": 0.3,
+   "speed": 1
+  }
+ },
+ "xil": {
+  "voice_id": "VitSS4wa1A1lZ6KkF5zv",
+  "option": 2,
+  "description": "A smooth, sly cargo trader in his forties, chatty and gossipy, a fast talker who always has a deal, a soft exotic European accent in English, a classic 1990s adventure game dub voice, clear and expressive.",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.8,
+   "style": 0.3,
+   "speed": 1
+  }
+ },
+ "gleb": {
+  "voice_id": "FhFpsBPvAb0qAxL2VYjJ",
+  "option": 1,
+  "description": "A warm, curious travelling chronicler in his fifties who notices everything and writes it all down, friendly and unhurried with a slightly dry sense of humour, a gentle storyteller, a soft European accent in English, a classic 1990s adventure game dub voice, clear and expressive.",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.8,
+   "style": 0.3,
+   "speed": 1
+  }
+ },
+ "zl_kell": {
+  "voice_id": "L70NoUFMB77HYaszU7TB",
+  "option": 1,
+  "description": "A steady, practical freight-lift operator in his forties who works a busy dock lane, warm and dependable with a dry working man's humour, calm under pressure, a slightly rough low voice, a soft European accent in English, a classic 1990s adventure game dub voice, clear and expressive.",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.8,
+   "style": 0.3,
+   "speed": 1
+  }
+ },
+ "zl_irsa": {
+  "voice_id": "ou5zPKkJdC6A6RorGn6X",
+  "option": 3,
+  "description": "A blunt, precise woman in her fifties who builds and mends pumps and listens to machines, a craftswoman of few words, dry and sharp but fair, a firm mid-low voice, a soft European accent in English, a classic 1990s adventure game dub voice, clear and expressive.",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.8,
+   "style": 0.3,
+   "speed": 1
+  }
+ },
+ "ilka": {
+  "voice_id": "BFmg56ugW5xVXLeuPF7u",
+  "option": 2,
+  "description": "A brilliant, absent-minded archaeology professor in her late fifties whom the project sacked, dry wit, warm but blunt, quick and precise when she explains, a slightly husky voice, a soft European accent in English, a classic 1990s adventure game dub voice, clear and expressive.",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.8,
+   "style": 0.3,
+   "speed": 1
+  }
+ },
+ "dallan": {
+  "voice_id": "wl7mngSNzyOaXw3lr8y3",
+  "option": 1,
+  "description": "A tired, dutiful foreman in his forties at a desert drilling post, gruff and practical, follows the plan but has a conscience, a firm steady baritone, a soft European accent in English, a classic 1990s adventure game dub voice, clear and expressive.",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.8,
+   "style": 0.3,
+   "speed": 1
+  }
+ },
+ "yorna": {
+  "voice_id": "SC0JF9PQUJnNezs1ipWP",
+  "option": 2,
+  "description": "A strong, practical woman in her forties who leads a cold mountain village through an emergency, warm but commanding, quick and decisive, a clear firm alto voice, a soft European accent in English, a classic 1990s adventure game dub voice, clear and expressive.",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.8,
+   "style": 0.3,
+   "speed": 1
+  }
+ },
+ "keeper": {
+  "voice_id": "9JzuJ4xU0gGMdixGo6VD",
+  "option": 2,
+  "description": "An old, kindly, slightly eccentric astronomer in his seventies who keeps a mountain observatory alone, unhurried and gently wry, speaks of the stars as if they were neighbours, a soft weathered tenor, a soft European accent in English, a classic 1990s adventure game dub voice, clear and expressive.",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.8,
+   "style": 0.3,
+   "speed": 1
+  }
+ },
+ "oren": {
+  "voice_id": "fA5VTnAk3gEBShLyf7He",
+  "option": 3,
+  "description": "A gentle, courteous, steady male voice of an ancient caretaker who keeps water still and speaks through pipes and stone, calm and polite, never raises his voice, measured and unhurried, quietly inflexible, a warm low voice, close and clear, never echoing, a classic 1990s adventure game dub voice.",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.8,
+   "style": 0.3,
+   "speed": 1
+  }
+ },
+ "tessa": {
+  "voice_id": "j7Q7IgIArZEpUbgNe08p",
+  "option": 1,
+  "description": "A brisk, dry, capable woman mechanic in her thirties who runs a float repair shed on a harbour, practical and blunt with a quick wit, no-nonsense but kind underneath, a clear mid voice, a soft European accent in English, a classic 1990s adventure game dub voice, clear and expressive.",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.8,
+   "style": 0.3,
+   "speed": 1
+  }
+ }
 }

@@ -55,7 +55,7 @@ export async function openRenderer({ roots }) {
         V.voiceBanks?.(banks === false ? null : `http://voice.local/${root}/assets/voice/`);
         if (banks !== false && V.Babble.prototype.prepare) opts.prepare = async (B) => { await B.prepare(scene.turns.map((t) => t.key), { wait: true }); };
         // (P170: mode 'real', the dubbed files of the scene's lines decoded before the render starts)
-        if (mode === 'real') { V.dubFiles(`http://voice.local/${root}/assets/voice-el/`); const p0 = opts.prepare; opts.prepare = async (B) => { await p0?.(B); for (const t of scene.turns) if (t.key && t.text) await B.prepareLines(t.key, [t.text]); }; }
+        if (mode === 'real') { V.dubPacks?.(false); V.dubFiles(`http://voice.local/${root}/assets/voice-el/`);   /* (DUB-170 third pass: the line files, not the packs: a listening file is about the voices, and a 3 MB pack decoded during the offline render could miss DUB_WAIT and fall back) */ const p0 = opts.prepare; opts.prepare = async (B) => { await p0?.(B); for (const t of scene.turns) if (t.key && t.text) await B.prepareLines(t.key, [t.text]); }; }
         const t0 = performance.now();
         const out = await S.renderScene(V, scene, opts);
         return { mix: S.f32Base64(out.mix), voice: S.f32Base64(out.voice), sr: out.sr, log: out.log, count: out.count, played: out.played, ms: performance.now() - t0 };
