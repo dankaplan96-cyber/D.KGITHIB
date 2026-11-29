@@ -1,0 +1,176 @@
+[
+ {
+  "type": "END",
+  "area": "zeelich",
+  "y": 6.010000228881836,
+  "x": 2428.53,
+  "z": -8.13,
+  "dx": 0,
+  "dz": -1,
+  "w": 5.71,
+  "len": 5.3,
+  "gap": null,
+  "mesh": true,
+  "patch": false,
+  "notPath": null,
+  "id": 0,
+  "h0": 6,
+  "hits": [
+   {
+    "kind": "solid",
+    "a": 0.25,
+    "size": 4.96,
+    "top": 9.4,
+    "x": 2428.6,
+    "z": -10.8
+   }
+  ],
+  "dead": false,
+  "why": "solid 4.96 m @0.25"
+ },
+ {
+  "type": "END",
+  "area": "zeelich",
+  "y": 6.010000228881836,
+  "x": 2350.53,
+  "z": -0.13,
+  "dx": -1,
+  "dz": 0,
+  "w": 7,
+  "len": 5.5,
+  "gap": null,
+  "mesh": true,
+  "patch": false,
+  "notPath": null,
+  "id": 1,
+  "h0": 6,
+  "hits": [
+   {
+    "kind": "face",
+    "a": 0.5,
+    "dh": -12
+   },
+   {
+    "kind": "prop",
+    "a": 1,
+    "size": 0.72,
+    "top": 0.88,
+    "x": 2349.2,
+    "z": -0.2
+   },
+   {
+    "kind": "prop",
+    "a": 0.25,
+    "size": 3.13,
+    "top": 0.43,
+    "x": 2349.5,
+    "z": -5.1
+   }
+  ],
+  "dead": false,
+  "why": "face -12 m @0.5; prop 0.72 m @1; prop 3.13 m @0.25"
+ },
+ {
+  "type": "END",
+  "area": "zeelich",
+  "y": 6.010000228881836,
+  "x": 2429.78,
+  "z": 9.12,
+  "dx": 0,
+  "dz": 1,
+  "w": 6,
+  "len": 5.8,
+  "gap": null,
+  "mesh": true,
+  "patch": false,
+  "notPath": null,
+  "id": 2,
+  "h0": 6,
+  "hits": [
+   {
+    "kind": "solid",
+    "a": 0,
+    "size": 5.36,
+    "top": 4.9,
+    "x": 2429.8,
+    "z": 11.4
+   }
+  ],
+  "dead": false,
+  "why": "solid 5.36 m @0"
+ },
+ {
+  "type": "END",
+  "area": "zeelich",
+  "y": 6.010000228881836,
+  "x": 2412.3,
+  "z": 9.1,
+  "dx": 0.124,
+  "dz": 0.992,
+  "w": 5,
+  "len": 6.5,
+  "gap": null,
+  "mesh": true,
+  "patch": false,
+  "notPath": null,
+  "id": 3,
+  "h0": 6,
+  "hits": [
+   {
+    "kind": "solid",
+    "a": 0,
+    "size": 10,
+    "top": 2.4,
+    "x": 2419,
+    "z": 9
+   },
+   {
+    "kind": "prop",
+    "a": 0,
+    "size": 0.6,
+    "top": 3.55,
+    "x": 2414,
+    "z": 9
+   },
+   {
+    "kind": "prop",
+    "a": 0,
+    "size": 0.6,
+    "top": 3.55,
+    "x": 2410,
+    "z": 9
+   }
+  ],
+  "dead": false,
+  "why": "solid 10 m @0; prop 0.6 m @0; prop 0.6 m @0"
+ },
+ {
+  "type": "END",
+  "area": "zeelich",
+  "y": 6.010000228881836,
+  "x": 2400.78,
+  "z": 9.62,
+  "dx": 0,
+  "dz": 1,
+  "w": 5,
+  "len": 7,
+  "gap": null,
+  "mesh": true,
+  "patch": false,
+  "notPath": null,
+  "id": 4,
+  "h0": 6,
+  "hits": [
+   {
+    "kind": "solid",
+    "a": 0.25,
+    "size": 4.36,
+    "top": 6,
+    "x": 2400.9,
+    "z": 11.8
+   }
+  ],
+  "dead": false,
+  "why": "solid 4.36 m @0.25"
+ }
+]
