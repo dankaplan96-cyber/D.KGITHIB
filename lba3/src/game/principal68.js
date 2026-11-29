@@ -31,9 +31,12 @@ import './text/principal68.js';
 export const P68 = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('principal68') === '1'; } catch { return false; } })();
 export const P68_AT = { x: 5200, z: -2400 };
 export const P68_ROOMS = { p68_tavern: { x: 5800, z: -2400 }, p68_library: { x: 5900, z: -2400 } };
-const SEA_Y = -0.2, SIZE = 240, SEGS = 120;
-const QUAY = { x0: -46, x1: 36, z: 52, y: 1.0 };                       // the stone quay's edge (the sea south of it)
-const PIER = { x: -4, z0: 52, z1: 67, hw: 2.2, y: 1.0 };                // the ferry's pier, out from the quay
+// ORDER-91 (the user: "bigger"): the island ×1.5 — the places' positions, the coast and the terraces scale, the
+// buildings keep their sizes (people's scale), the old town gets more houses and the quarters more open ground between
+const K = 1.5;
+const SEA_Y = -0.2, SIZE = 360, SEGS = 180;
+const QUAY = { x0: -69, x1: 54, z: 78, y: 1.0 };                       // the stone quay's edge (the sea south of it)
+const PIER = { x: -6, z0: 78, z1: 93, hw: 2.2, y: 1.0 };                // the ferry's pier, out from the quay
 export const P68_PIER = { x: P68_AT.x + PIER.x, z: P68_AT.z + PIER.z1 - 2.5, landing: { x: P68_AT.x + PIER.x, z: P68_AT.z + PIER.z0 - 3, a: Math.PI } };
 
 // ------------------------------------------------------------------ the ground
@@ -44,11 +47,11 @@ const PLATS = [
   [-80, -42, -46, -6, 6.5, 12],  // the Library's terrace and gardens
   [20, -22, 66, 14, 3.5, 9],     // the old grounds
   [20, -64, 64, -30, 10.0, 16],  // FunFrock's hill
-];
+].map(([a, b, c, d, h, r]) => [a * K, b * K, c * K, d * K, h, r]);   // (ORDER-91: ×1.5)
 const rectDist = (x, z, r) => Math.hypot(Math.max(r[0] - x, 0, x - r[2]), Math.max(r[1] - z, 0, z - r[3]));
 function landAt(x, z) {
   if (x > QUAY.x0 && x < QUAY.x1 && z > QUAY.z) return -3;             // the harbour basin south of the quay
-  const d = Math.hypot(x / 96, z / 72) + 0.035 * Math.sin(x * 0.11 + 1) * Math.cos(z * 0.13);
+  const d = Math.hypot(x / (96 * K), z / (72 * K)) + 0.035 * Math.sin(x * 0.11 / K + 1) * Math.cos(z * 0.13 / K);
   let h = -3 + 4 * smoothstep(1.06, 0.94, d);                         // the coast: the sea floor to 1 m
   if (h > 0) for (const P of PLATS) h = Math.max(h, P[4] * (1 - smoothstep(0, P[5], rectDist(x, z, P))));
   return h;
@@ -59,8 +62,8 @@ const heightAt = (x, z) => landAt(x, z);
 const PATHS = [
   [-4, 50, -4, 28, 3.2, 1], [-4, 28, -20, 4, 2.6, 1], [-20, 4, -40, -4, 2.4, 1], [-40, -4, -60, -16, 2.6, 1],   // quay → town → Library
   [-4, 28, 30, 4, 2.6, 0], [30, 4, 42, -22, 2.4, 0], [42, -22, 42, -32, 2.6, 0],                               // town → the old grounds → the HQ's gate
-  [-50, 44, -84, 24, 2.0, 0], [40, 44, 76, 14, 2.0, 0],   // (from the quay's ends: no soil crossing its paving)                                                         // along the shore: west landing, east ruins
-];
+  [-50, 44, -84, 24, 2.0, 0], [40, 44, 76, 14, 2.0, 0],   // (from the quay's ends: no soil crossing its paving; along the shore: the west landing, the east ruins)
+].map(([a, b, c, d, w, k]) => [a * K, b * K, c * K, d * K, w, k]);   // (ORDER-91: ×1.5, the same widths)
 function pathAt(x, z) { let s = 0, k = 0; for (const p of PATHS) { const d = distToSegment(x, z, p[0], p[1], p[2], p[3]); const v = smoothstep(p[4] + 0.8, p[4] - 0.4, d); if (v > s) { s = v; k = p[5]; } } return [s, k]; }
 const COL = { grass: new THREE.Color('#7f9a58'), grassDry: new THREE.Color('#a8a46a'), sand: new THREE.Color('#d8c49a'), rock: new THREE.Color('#8c8478'), pave: new THREE.Color('#b6aa94'), soil: new THREE.Color('#9a7c58') };
 function colorFn(x, z, h, slope, c) {
@@ -72,7 +75,7 @@ function colorFn(x, z, h, slope, c) {
 function splatFn(x, z, h, slope, w) {
   w[0] = smoothstep(0.9, 1.6, h); w[1] = 1 - w[0]; w[2] = smoothstep(0.85, 1.2, slope) * 1.5; w[3] = 0; w[4] = 0;
   const [s, k] = pathAt(x, z); if (s > 0) { if (k) w[4] = 2 * s; else w[3] = 1.6 * s; w[0] *= 1 - s; }
-  if (x > QUAY.x0 - 3 && x < QUAY.x1 + 3 && z > 38) { const q = smoothstep(38, 42, z) * smoothstep(QUAY.x0 - 3, QUAY.x0, x) * smoothstep(QUAY.x1 + 3, QUAY.x1, x); w[4] = Math.max(w[4], 2 * q); w[0] *= 1 - q; w[1] *= 1 - q; }   // the quay's paving
+  if (x > QUAY.x0 - 3 && x < QUAY.x1 + 3 && z > QUAY.z - 14) { const q = smoothstep(QUAY.z - 14, QUAY.z - 10, z) * smoothstep(QUAY.x0 - 3, QUAY.x0, x) * smoothstep(QUAY.x1 + 3, QUAY.x1, x); w[4] = Math.max(w[4], 2 * q); w[0] *= 1 - q; w[1] *= 1 - q; }   // the quay's paving
 }
 
 // ------------------------------------------------------------------ simple massing
@@ -117,57 +120,66 @@ export function buildP68(scene, physics) {
   col({ type: 'box', x: PIER.x, z: (PIER.z0 + PIER.z1) / 2, hw: PIER.hw, hd: (PIER.z1 - PIER.z0) / 2, top: PIER.y, bottom: -3 });
   for (const s of [-1, 1]) for (let zz = PIER.z0 + 2; zz < PIER.z1; zz += 4) { B.add(cylGeo(), M.wood, PIER.x + s * (PIER.hw - 0.2), -3, zz, 0, 0, 0, 0.18, 4.6, 0.18); }
   for (let xx = QUAY.x0 + 4; xx < QUAY.x1 - 2; xx += 9) if (Math.abs(xx - PIER.x) > 4) { B.add(cylGeo(), M.iron, xx, QUAY.y, QUAY.z - 0.3, 0, 0, 0, 0.22, 0.6, 0.22); col({ type: 'cyl', x: xx, z: QUAY.z - 0.3, r: 0.25, top: QUAY.y + 0.6, noStand: true }); }
-  for (const [x, z, n] of [[-30, 46, 3], [14, 47, 2], [24, 45, 4]]) for (let i = 0; i < n; i++) block(x + (i % 2) * 1.3, z + Math.floor(i / 2) * 1.3, 1.2, 1.2, 1.1, M.wood);
-  house(-30, 40, 9, 6, 3.6, { roof: M.slate, body: M.plaster, door: 1 });   // the harbour office (its door painted shut: an open question)
-  for (const x of [-20, 6, 28]) { B.add(boxGeo(), M.white, x, QUAY.y, QUAY.z - 0.4, 0, 0, 0, 0.12, 1.2, 0.12); B.add(cylGeo(), M.red, x, QUAY.y + 0.9, QUAY.z - 0.48, Math.PI / 2, 0, 0, 0.35, 0.12, 0.35); }
+  for (const [x, z, n] of [[-45, 70, 3], [21, 71, 2], [36, 68, 4]]) for (let i = 0; i < n; i++) block(x + (i % 2) * 1.3, z + Math.floor(i / 2) * 1.3, 1.2, 1.2, 1.1, M.wood);
+  house(-45, 62, 9, 6, 3.6, { roof: M.slate, body: M.plaster, door: 1 });   // the harbour office (its door painted shut: an open question)
+  for (const x of [-30, 9, 42]) { B.add(boxGeo(), M.white, x, QUAY.y, QUAY.z - 0.4, 0, 0, 0, 0.12, 1.2, 0.12); B.add(cylGeo(), M.red, x, QUAY.y + 0.9, QUAY.z - 0.48, Math.PI / 2, 0, 0, 0.35, 0.12, 0.35); }
 
   // --- the old town: thatched stone houses on two terraces; the tavern's door
   const TOWN = [[-40, 22, 7, 6, 3.2, 0.1], [-29, 27, 6, 6, 3.0, 0], [-16, 29, 7, 5, 3.4, -0.05], [12, 25, 6, 7, 3.0, 0.2], [17, 12, 6, 6, 3.2, -0.3], [-40, 8, 6, 7, 3.0, 0.15],
     [-31, -9, 7, 6, 3.4, 0], [-17, -13, 6, 6, 3.0, 0.1], [-2, -6, 6, 5, 3.2, -0.1], [-28, 4, 5, 5, 2.8, 0]];
-  for (const [x, z, w, d, h, r] of TOWN) house(x, z, w, d, h, { rot: r });
-  const TAV = { x: 2, z: 12, w: 10, d: 8, h: 3.8 };
+  const TAV = { x: 3, z: 18, w: 10, d: 8, h: 3.8 };
+  { // (ORDER-91: the old houses at ×1.5; then more, each kept only where it clears the paths, the houses and the tavern)
+    const placed = TOWN.map(([x, z, w, d, h, r]) => [x * K, z * K, w, d, h, r]);
+    const MORE = [[-60, 36, 6, 6, 3.0, 0.1], [-50, 46, 7, 5, 3.2, 0], [-36, 42, 6, 6, 3.4, -0.1], [-22, 46, 6, 5, 3.0, 0.05], [16, 44, 6, 6, 3.2, 0.2], [28, 34, 7, 6, 3.0, -0.15],
+      [30, 22, 6, 6, 3.2, 0.1], [-62, 18, 6, 7, 3.0, 0], [-64, 4, 6, 6, 3.2, 0.2], [-50, -14, 6, 6, 3.0, -0.1], [-38, -22, 7, 5, 3.2, 0.05], [-2, -20, 6, 6, 3.0, 0.1], [6, -8, 6, 6, 3.2, -0.2], [-16, 30, 5, 5, 2.8, 0]];
+    const clear = (x, z, w, d) => PATHS.every((p) => distToSegment(x, z, p[0], p[1], p[2], p[3]) > p[4] + Math.max(w, d) * 0.6 + 1.2)
+      && placed.every(([a, b, w2, d2]) => Math.hypot(a - x, b - z) > (Math.max(w, d) + Math.max(w2, d2)) * 0.62 + 1.5)
+      && Math.hypot(TAV.x - x, TAV.z - z) > 11;
+    for (const H of MORE) if (clear(H[0], H[1], H[2], H[3])) placed.push(H);
+    for (const [x, z, w, d, h, r] of placed) house(x, z, w, d, h, { rot: r });
+  }
   const tavY = house(TAV.x, TAV.z, TAV.w, TAV.d, TAV.h, { roof: M.thatch, body: M.plaster, door: 1 });
   B.add(boxGeo(), M.wood, TAV.x + 2.4, tavY + 2.6, TAV.z + TAV.d / 2 + 0.3, 0, 0, 0, 1.6, 0.9, 0.08);   // the tavern's sign board (no words)
   // steps up to the upper terrace (a visible flight over the ramp)
-  for (let i = 0; i < 6; i++) B.add(boxGeo(), M.stone, -20 + i * 0.0, gy(-20, 8 - i * 1.2) - 0.4, 8 - i * 1.2, 0, 0, 0, 4.2, 0.45, 1.25);
+  for (let i = 0; i < 6; i++) B.add(boxGeo(), M.stone, -30, gy(-30, 12 - i * 1.2) - 0.4, 12 - i * 1.2, 0, 0, 0, 4.2, 0.45, 1.25);
 
   // --- the Library and its gardens (west terrace)
-  const LIB = { x: -63, z: -30, w: 24, d: 14, h: 8.5 };
+  const LIB = { x: -94, z: -45, w: 24, d: 14, h: 8.5 };
   const libY = block(LIB.x, LIB.z, LIB.w, LIB.d, LIB.h, M.plaster);
   B.add(boxGeo(), M.slate, LIB.x, libY + LIB.h, LIB.z, 0, 0, 0, LIB.w + 1.2, 0.6, LIB.d + 1.2);
   B.add(roofGeo(), M.slate, LIB.x, libY + LIB.h + 0.6, LIB.z, 0, 0, 0, LIB.w * 0.8, 3.2, LIB.d * 0.9);
   for (const dx of [-9.6, -5.6, -2.0, 2.0, 5.6, 9.6]) { B.add(cylGeo(), M.white, LIB.x + dx, libY, LIB.z + LIB.d / 2 + 1.4, 0, 0, 0, 0.45, 6.4, 0.45); col({ type: 'cyl', x: LIB.x + dx, z: LIB.z + LIB.d / 2 + 1.4, r: 0.5, top: libY + 6.4, noStand: true }); }   // (the portico: the doorway between the middle two)
   B.add(boxGeo(), M.white, LIB.x, libY + 6.4, LIB.z + LIB.d / 2 + 1.4, 0, 0, 0, 16, 0.7, 1.6);
   B.add(boxGeo(), M.wood, LIB.x, libY, LIB.z + LIB.d / 2 + 0.02, 0, 0, 0, 2.4, 3.2, 0.14);   // the doors
-  for (const [x, z] of [[-70, -12], [-56, -12], [-72, -18], [-54, -18]]) block(x, z, 3.2, 1.4, 0.5, M.green, { stand: true });   // flower beds
-  for (const [x, z, r] of [[-66, -9, 0], [-60, -9, 0]]) block(x, z, 1.8, 0.5, 0.45, M.wood, { rot: r });                     // benches
-  { const y = gy(-63, -15); B.add(cylGeo(), M.stone, -63, y, -15, 0, 0, 0, 2.6, 0.45, 2.6); B.add(cylGeo(), M.water, -63, y + 0.05, -15, 0, 0, 0, 2.2, 0.42, 2.2); col({ type: 'cyl', x: -63, z: -15, r: 2.6, top: y + 0.45, noStand: true }); }
+  for (const [x, z] of [[LIB.x - 7, LIB.z + 18], [LIB.x + 7, LIB.z + 18], [LIB.x - 9, LIB.z + 12], [LIB.x + 9, LIB.z + 12]]) block(x, z, 3.2, 1.4, 0.5, M.green, { stand: true });   // flower beds
+  for (const [x, z, r] of [[LIB.x - 3, LIB.z + 21, 0], [LIB.x + 3, LIB.z + 21, 0]]) block(x, z, 1.8, 0.5, 0.45, M.wood, { rot: r });                     // benches
+  { const px = LIB.x, pz = LIB.z + 15, y = gy(px, pz); B.add(cylGeo(), M.stone, px, y, pz, 0, 0, 0, 2.6, 0.45, 2.6); B.add(cylGeo(), M.water, px, y + 0.05, pz, 0, 0, 0, 2.2, 0.42, 2.2); col({ type: 'cyl', x: px, z: pz, r: 2.6, top: y + 0.45, noStand: true }); }
 
   // --- FunFrock's old headquarters on the hill: shut, fenced; the Project's heat stack beside it
-  const HQ = { x: 40, z: -50, w: 26, d: 16, h: 9 };
+  const HQ = { x: 60, z: -75, w: 26, d: 16, h: 9 };
   const hqY = block(HQ.x, HQ.z, HQ.w, HQ.d, HQ.h, M.stoneDark);
   for (const [dx, dz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) block(HQ.x + dx * (HQ.w / 2 - 1.5), HQ.z + dz * (HQ.d / 2 - 1.5), 4, 4, HQ.h + 3, M.stoneDark);
   B.add(boxGeo(), M.iron, HQ.x, hqY + 0.2, HQ.z + HQ.d / 2 + 0.05, 0, 0, 0, 4.2, 4.0, 0.2);   // its great door, shut
   // the fence round the hill top, a gate on the path (shut)
-  const FX0 = 18, FX1 = 62, FZ0 = -64, FZ1 = -31, GATE = 42;
+  const FX0 = 27, FX1 = 93, FZ0 = -96, FZ1 = -46.5, GATE = 63;
   const fence = (x0, z0, x1, z1) => { const L = Math.hypot(x1 - x0, z1 - z0), a = Math.atan2(x1 - x0, z1 - z0); const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, y = Math.min(gy(x0, z0), gy(x1, z1), gy(cx, cz)); B.add(boxGeo(), M.fence, cx, y, cz, 0, a, 0, 0.12, 2.2, L); col({ type: 'box', x: cx, z: cz, hw: 0.1, hd: L / 2, rot: a, top: y + 2.2, noStand: true }); };
   fence(FX0, FZ0, FX1, FZ0); fence(FX0, FZ0, FX0, FZ1); fence(FX1, FZ0, FX1, FZ1); fence(FX0, FZ1, GATE - 2, FZ1); fence(GATE + 2, FZ1, FX1, FZ1);
   { const y = gy(GATE, FZ1); B.add(boxGeo(), M.iron, GATE, y, FZ1, 0, 0, 0, 4.0, 2.4, 0.15); col({ type: 'box', x: GATE, z: FZ1, hw: 2, hd: 0.15, top: y + 2.4, noStand: true }); }
-  { const x = 56, z = -40, y = gy(x, z); B.add(cylGeo(), M.iron, x, y, z, 0, 0, 0, 1.4, 20, 1.4); B.add(cylGeo(), M.red, x, y + 18, z, 0, 0, 0, 1.5, 0.8, 1.5); B.add(boxGeo(), M.iron, (x + HQ.x + HQ.w / 2) / 2, y + 3, z, 0, 0, 0, x - HQ.x - HQ.w / 2, 0.8, 0.8); col({ type: 'cyl', x, z, r: 1.5, top: y + 20, noStand: true }); }
+  { const x = 84, z = -60, y = gy(x, z); B.add(cylGeo(), M.iron, x, y, z, 0, 0, 0, 1.4, 20, 1.4); B.add(cylGeo(), M.red, x, y + 18, z, 0, 0, 0, 1.5, 0.8, 1.5); B.add(boxGeo(), M.iron, (x + HQ.x + HQ.w / 2) / 2, y + 3, z, 0, 0, 0, x - HQ.x - HQ.w / 2, 0.8, 0.8); col({ type: 'cyl', x, z, r: 1.5, top: y + 20, noStand: true }); }
 
   // --- the old grounds: the tank traps are planters now, a water tank on wheels, two stalls
-  for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) { const x = 30 + i * 7, z = -14 + j * 8, y = gy(x, z); B.add(boxGeo(), M.iron, x, y, z, 0, 0.785, 0, 0.3, 0.9, 2.0); B.add(boxGeo(), M.iron, x, y, z, 0, -0.785, 0, 0.3, 0.9, 2.0); B.add(cylGeo(), M.green, x, y + 0.9, z, 0, 0, 0, 0.8, 0.5, 0.8); col({ type: 'cyl', x, z, r: 0.9, top: y + 1.4, noStand: true }); }
-  { const x = 58, z = 6, y = gy(x, z); B.add(cylGeo(), M.stoneDark, x, y + 0.6, z, Math.PI / 2, 0, 0, 1.2, 4, 1.2); col({ type: 'box', x, z, hw: 2, hd: 1.3, top: y + 2.4, noStand: true }); }
-  for (const [x, z] of [[26, 10], [36, 10]]) { block(x, z, 3.4, 1.6, 1.0, M.wood); B.add(boxGeo(), M.red, x, gy(x, z) + 2.4, z, 0, 0, 0, 3.8, 0.12, 2.2); }
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) { const x = 45 + i * 9, z = -21 + j * 10, y = gy(x, z); B.add(boxGeo(), M.iron, x, y, z, 0, 0.785, 0, 0.3, 0.9, 2.0); B.add(boxGeo(), M.iron, x, y, z, 0, -0.785, 0, 0.3, 0.9, 2.0); B.add(cylGeo(), M.green, x, y + 0.9, z, 0, 0, 0, 0.8, 0.5, 0.8); col({ type: 'cyl', x, z, r: 0.9, top: y + 1.4, noStand: true }); }
+  { const x = 87, z = 9, y = gy(x, z); B.add(cylGeo(), M.stoneDark, x, y + 0.6, z, Math.PI / 2, 0, 0, 1.2, 4, 1.2); col({ type: 'box', x, z, hw: 2, hd: 1.3, top: y + 2.4, noStand: true }); }
+  for (const [x, z] of [[39, 15], [54, 15]]) { block(x, z, 3.4, 1.6, 1.0, M.wood); B.add(boxGeo(), M.red, x, gy(x, z) + 2.4, z, 0, 0, 0, 3.8, 0.12, 2.2); }
 
   // --- the shore ruins (east): broken walls and a round arch of carved stone
-  for (const [x, z, w, h, r] of [[74, 6, 6, 2.2, 0.3], [79, 18, 4, 1.4, -0.2], [70, 22, 5, 3.0, 1.2], [82, 10, 3, 1.0, 0.6]]) block(x, z, w, 0.9, h, M.stone, { rot: r });
-  { const x = 77, z = 13, y = gy(x, z); const g = cached('p68arch', () => new THREE.TorusGeometry(2.6, 0.45, 6, 14, Math.PI)); B.add(g, M.stone, x, y, z, 0, 0.5, 0); for (const s of [-1, 1]) col({ type: 'cyl', x: x + Math.cos(0.5) * 2.6 * s, z: z - Math.sin(0.5) * 2.6 * s, r: 0.5, top: y + 1.2, noStand: true }); }
+  for (const [x, z, w, h, r] of [[111, 9, 6, 2.2, 0.3], [118.5, 27, 4, 1.4, -0.2], [105, 33, 5, 3.0, 1.2], [123, 15, 3, 1.0, 0.6]]) block(x, z, w, 0.9, h, M.stone, { rot: r });
+  { const x = 115.5, z = 19.5, y = gy(x, z); const g = cached('p68arch', () => new THREE.TorusGeometry(2.6, 0.45, 6, 14, Math.PI)); B.add(g, M.stone, x, y, z, 0, 0.5, 0); for (const s of [-1, 1]) col({ type: 'cyl', x: x + Math.cos(0.5) * 2.6 * s, z: z - Math.sin(0.5) * 2.6 * s, r: 0.5, top: y + 1.2, noStand: true }); }
 
   // --- the west landing: fields, a fence, a small pier, a cottage
-  house(-74, 30, 7, 6, 3.0, { rot: 0.4 });
-  for (let i = 0; i < 6; i++) { const x = -60 - i * 3, z = 36, y = gy(x, z); B.add(boxGeo(), M.wood, x, y, z, 0, 0, 0, 0.14, 1.1, 0.14); }
-  { const x = -84, z = 26, y = gy(x, z); B.add(boxGeo(), M.wood, x - 5, 0.65, z, 0, 0.3, 0, 10, 0.3, 2.4); col({ type: 'box', x: x - 5, z, hw: 5, hd: 1.2, rot: 0.3, top: 0.95, bottom: -3 }); void y; }
+  house(-111, 45, 7, 6, 3.0, { rot: 0.4 });
+  for (let i = 0; i < 6; i++) { const x = -90 - i * 3, z = 54, y = gy(x, z); B.add(boxGeo(), M.wood, x, y, z, 0, 0, 0, 0.14, 1.1, 0.14); }
+  { const x = -126, z = 39, y = gy(x, z); B.add(boxGeo(), M.wood, x - 5, 0.65, z, 0, 0.3, 0, 10, 0.3, 2.4); col({ type: 'box', x: x - 5, z, hw: 5, hd: 1.2, rot: 0.3, top: 0.95, bottom: -3 }); void y; }
   B.build();
 
   // ------------------------------------------------------------------ the doors and the rooms
@@ -179,8 +191,8 @@ export function buildP68(scene, physics) {
     music: 'harbour', terrain, H: (x, z) => terrain.heightAt(x - ox, z - oz),
     env: { fog: '#dfe6e4', sun: '#fff4e2', hemiSky: '#e4ecee', hemiGround: '#8a8a6a', sunI: 2.6, hemiI: 1.25, fogRange: [80, 280] },
     spawn: P68_PIER.landing, entries: { p68_tavern: Wd(tavDoor.x, tavDoor.z + 2, 0), p68_library: Wd(libDoor.x, libDoor.z + 2, 0) },
-    safe: [P68_PIER.landing, Wd(-4, 40), Wd(-20, 20), Wd(-60, -10), Wd(40, -26), Wd(30, 0)],
-    sample: [Wd(-4, 44), Wd(-4, 30), Wd(-20, 6), Wd(-38, -6), Wd(-60, -12), Wd(20, 12), Wd(42, -20), Wd(42, -28), Wd(60, 30), Wd(76, 18), Wd(-60, 40), Wd(-80, 30)],
+    safe: [P68_PIER.landing, ...[[-4, 40], [-20, 20], [-60, -10], [40, -26], [30, 0]].map(([x, z]) => Wd(x * K, z * K))],
+    sample: [[-4, 44], [-4, 30], [-20, 6], [-38, -6], [-60, -12], [20, 12], [42, -20], [42, -28], [60, 30], [76, 18], [-60, 40], [-80, 30]].map(([x, z]) => Wd(x * K, z * K)),
   };
   R.env.fogColor = new THREE.Color(R.env.fog);
   R.p68 = { tavDoor: Wd(tavDoor.x, tavDoor.z), libDoor: Wd(libDoor.x, libDoor.z), hqGate: Wd(GATE, FZ1), pier: { ...P68_PIER } };
