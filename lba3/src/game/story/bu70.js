@@ -108,8 +108,9 @@ export class Bu70 extends ChapterBase {
   // (answered with or without the switch: a save made in the hall comes out before its front)
   exitTo(to) {
     if (to !== 'bu70-out') return null;
-    const D = this.game.regions?.built?.('desert');
-    const o = D?.group?.position || { x: 3400, z: 0 };
+    // (as dig.js's bu-out: read through game.rooms, so a load in a chapter that does not build the island has it built
+    //  behind the exit's black first: main.js checkDoors probe)
+    const o = this.game.rooms.desert.group.position;
     return { room: 'desert', x: o.x + BUT_DOOR.x, z: o.z + BUT_DOOR.z - 1.4, a: Math.PI };
   }
 
@@ -146,7 +147,7 @@ export class Bu70 extends ChapterBase {
         const out = ['bu_od_0', 'bu_od_1', 'bu_od_2'];
         if (this.down) out.push('bu_od_open');
         if (f.bu70_lit) out.push('bu_od_beacon');
-        if (p === 'steam') return c([cyc(['bu_od_steam', ...out])]);
+        if (p === 'steam' && this.crew()) return c([cyc(['bu_od_steam', ...out])]);   // (Vera's warm cores: while she is here)
         return c([cyc(out)]);
       }
       case 'bu_vera': {

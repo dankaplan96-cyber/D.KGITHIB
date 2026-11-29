@@ -10,7 +10,6 @@ ROWS = [
     ('ridge', 'The ridge from the dig', 'the hall\'s front under the brow (our reading of the original\'s bodies 68-70)'),
     ('hall', 'Inside the upper hall (ch. 4)', "a new room: the Project's core store in the temple's cool; Odo at his old ticket window, Vera at her table; the tour map; the stair under rubble"),
     ('hall5', 'The hall after chapter 4', 'the stair cleared from below: down into the lower temple and back; Vera gone with the ferry, her note'),
-    ('temple', 'The lower temple (after ch. 4)', 'a stair up through its west wall to the hall (one frieze gives way); the relief and the maze unchanged'),
     ('pad', 'The old landing pad', 'a round pad on a low rise by the east shore: dates drying on the painted star, a lean-to against the old billboard, a washing line on the beacon mast'),
     ('padnear', 'On the pad', 'Dunya at the mats, Tobi by the beacon (the favour: light it with the ball)'),
     ('padlit', 'The beacon lit', 'the lamp stays lit once the favour is done'),
