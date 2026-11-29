@@ -27,6 +27,7 @@
 //   wannieMineDoors() / wannieMineExit(to)  the Platform's mine mouth leads into the gallery's upper end (always open:
 //                                           the shortcut once the bulkhead is down); 'wm-out' back out before the mouth
 import * as THREE from 'three';
+import { stepMat } from '../engine/textures.js';   // (P139a: ?fortstairs=calm)
 import { RoomBuilder, glowSprite } from './interiors.js';
 import { MAT, M, rbox, plane, cyl, sphere, canvasTex, barrel, crate, jar } from './props.js';
 import { rockGeo, rockMat, floorTex } from './underground.js';
@@ -387,7 +388,7 @@ function buildGallery(scene, physics) {
   const IZ0 = -4.0, IZ1 = 3.0, run = (INC.x0 - INC.x1) / INC.n;
   for (let i = 0; i < INC.n; i++) {
     const tp = INC.top * (i + 1) / (INC.n + 1), x = INC.x0 - (i + 0.5) * run;
-    k.add(rbox(run + 0.02, tp, IZ1 - IZ0, 0.015), rock(), x, tp / 2, (IZ0 + IZ1) / 2);
+    k.add(rbox(run + 0.02, tp, IZ1 - IZ0, 0.015), stepMat(rock()), x, tp / 2, (IZ0 + IZ1) / 2);
     k.add(rbox(0.14, 0.05, IZ1 - IZ0 - 0.2, 0.01), timber(), x + run / 2 - 0.08, tp + 0.02, (IZ0 + IZ1) / 2);
     B.col(x, (IZ0 + IZ1) / 2, run / 2 + 0.12, (IZ1 - IZ0) / 2, tp, { stair: true });
   }

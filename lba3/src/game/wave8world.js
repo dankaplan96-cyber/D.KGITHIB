@@ -16,6 +16,7 @@
 //   papers  (Otringal's market) a stack of news sheets under a stone at one end of an unattended stall's counter, the
 //           day's bill (CLOUD CRIER · NEWS) tied to the stall's post beside it
 import * as THREE from 'three';
+import { stepMat } from '../engine/textures.js';   // (P139a: ?fortstairs=calm)
 import { MAT, M, rbox, cyl, sphere, canvasTex, plane, Kit } from './props.js';
 import { rockGeometry } from './vegetation.js';
 import { dogRig } from './dogs.js';
@@ -153,6 +154,7 @@ export function archLane(at = ARCH_AT) { const f = at.foot, p = (lz) => turn(f.x
 // (+z out). Returns their group and colliders.
 const STEPS = { w: 1.3, rise: 0.24, from: 2.0, to: 7.0 };   // (risers of 0.24 m at most, as the isles' flights: zislands.js S.flights)
 function bankSteps(parent, physics, foot, wf, stone) {
+  stone = stepMat(stone);   // (P139a: ?fortstairs=calm)
   const grp = new THREE.Group(); grp.name = 'wave8 arch steps'; parent.add(grp);
   const T = physics.terrain, S = STEPS, k = new Kit(grp), out = [];
   const span = (lz, d) => { let lo = Infinity, hi = -Infinity; for (const lx of [-S.w / 2, 0, S.w / 2]) for (const dz of [-d / 2, 0, d / 2]) { const p = wf(lx, lz + dz), h = T.heightAt(p.x, p.z); lo = Math.min(lo, h); hi = Math.max(hi, h); } return { lo, hi }; };

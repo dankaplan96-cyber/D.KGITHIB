@@ -12,6 +12,7 @@
 // gives it a box of its own (LH_ANNEX), so he never walks into them.
 import * as THREE from 'three';
 import { Batch, tm, pm, lathe, boxUV, tint, cached } from './kit.js';
+import { stepMat } from '../engine/textures.js';
 
 export const LH = {
   HW: 2.2, CH: 0.5,    // the shaft: half-width and the corners' cut (corner points 2.78 m from the axis)
@@ -225,8 +226,8 @@ export function buildLighthouse(grp, lampMat) {
   }
   // the step before the door, to z 3.3 (he stands >= 3.5 from the axis), and the flight down to the path
   // (USER-ASKS 3, "a door in the air": the headland falls ~1.1 m in front of the door; world.js gives each its collider)
-  BN.add(rb(bx(dw + 1.0, 0.4, 0.55, 1)), rubble, 0, -0.05, 3.02);
-  for (const S of LH_STEPS) BN.add(rb(bx(LH_STEP_W, S.top + 1.5, S.z1 - S.z0, 1)), rubble, 0, S.top - (S.top + 1.5) / 2, (S.z0 + S.z1) / 2);
+  BN.add(rb(bx(dw + 1.0, 0.4, 0.55, 1)), stepMat(rubble), 0, -0.05, 3.02);   // (P139a: ?fortstairs=calm)
+  for (const S of LH_STEPS) BN.add(rb(bx(LH_STEP_W, S.top + 1.5, S.z1 - S.z0, 1)), stepMat(rubble), 0, S.top - (S.top + 1.5) / 2, (S.z0 + S.z1) / 2);
 
   BC.build(); BN.build();
   return { topY, lampY: glazeY0 + glazeH / 2, capY };

@@ -40,7 +40,7 @@ import * as THREE from 'three';
 import { RoomBuilder, blueRocks, glowSprite } from './interiors.js';
 import { MAT, M, TEX, rbox, cyl, sphere, torus, lathe, plane, pipe, canvasTex, soft, softMat } from './props.js';
 import * as P from './props.js';
-import { textures, cloneTex } from '../engine/textures.js';
+import { textures, cloneTex, stepMat } from '../engine/textures.js';
 import { pumpDoors, pumpExit } from './pumproom.js';
 
 export const SEWER_AT = { sewer: { x: 5800, z: 0 }, sewervault: { x: 5880, z: 0 }, sewerglobe: { x: 5960, z: 0 } };
@@ -213,10 +213,11 @@ function buildHall(scene, physics) {
   let massN = 0;
   const mass = (x0, z0, x1, z1, top, { pave = true, col = true, lip = true, stair = false } = {}) => {
     const w = x1 - x0, d = z1 - z0, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, h = top - 0.1 - BASE;
-    k.add(new THREE.BoxGeometry(w, h, d), rubbleM(), cx, BASE + h / 2, cz);
+    const sm = stair ? stepMat : (m) => m;   // (P139a: a stair's treads calmer, ?fortstairs=calm)
+    k.add(new THREE.BoxGeometry(w, h, d), sm(rubbleM()), cx, BASE + h / 2, cz);
     // (FLICKER-142: neighbouring masses' lips 4 mm apart in height: where they overlap their tops lay in one plane)
-    if (lip) k.add(rbox(w + 0.08, 0.12, d + 0.08, 0.035), capM(), cx, top - 0.07 + (massN++ % 3) * 0.004, cz);
-    if (pave) k.add(new THREE.BoxGeometry(w - 0.06, 0.04, d - 0.06), paveM(), cx, top - 0.005, cz);
+    if (lip) k.add(rbox(w + 0.08, 0.12, d + 0.08, 0.035), sm(capM()), cx, top - 0.07 + (massN++ % 3) * 0.004, cz);
+    if (pave) k.add(new THREE.BoxGeometry(w - 0.06, 0.04, d - 0.06), sm(paveM()), cx, top - 0.005, cz);
     if (col) B.col(cx, cz, w / 2, d / 2, top, stair ? { stair: true } : {});
   };
   // stairs from level hi down to lo across the rectangle, in n treads; dir: which way they go down ('+x', '-x', '+z', '-z')

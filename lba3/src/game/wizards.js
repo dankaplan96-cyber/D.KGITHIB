@@ -18,6 +18,7 @@
 //   wizardDoors() [{x,z,r,room,region?}]   wizardExit(to) for 'wtent-out' and 'school-out'
 //   R.npcSpots: wtent {bersimon}, school {magus, keraooc}
 import * as THREE from 'three';
+import { stepMat } from '../engine/textures.js';   // (P139a: ?fortstairs=calm)
 import { RoomBuilder, glowSprite } from './interiors.js';
 import { MAT, rbox, plane, cyl, sphere, lathe, canvasTex, table, bench, jar, plate, candle, rug, railing, barrel, M, TEX, Kit } from './props.js';
 import { DESERT } from './desert.js';
@@ -261,7 +262,7 @@ function buildSchoolRoom(scene, physics) {
   // --- the stair down to the walkway, the rocks either side of it
   for (let i = 0; i < 3; i++) {
     const top = CL - L * (i + 1), x = X(40 + i) + s / 2, z0 = Z(8), z1 = Z(13);
-    k.add(rbox(s + 0.02, top, z1 - z0, 0.015), cap, x, top / 2, (z0 + z1) / 2);
+    k.add(rbox(s + 0.02, top, z1 - z0, 0.015), stepMat(cap), x, top / 2, (z0 + z1) / 2);
     B.col(x, (z0 + z1) / 2, s / 2 + 0.12, (z1 - z0) / 2, top, { stair: true });   // (+0.12: the steps overlap each other and the floor at their top under groundAt's 5 cm shrink)
   }
   rocks(40, 3, 47, 8, CL - 0.3, CL + 0.6, 5);
@@ -282,7 +283,7 @@ function buildSchoolRoom(scene, physics) {
   }
   for (let i = 0; i < 4; i++) {
     const top = WK - L * (i + 1), x = X(46 + i) + s / 2;
-    k.add(rbox(s + 0.02, top, SZ1 - SZ0, 0.015), cap, x, top / 2, (SZ0 + SZ1) / 2);
+    k.add(rbox(s + 0.02, top, SZ1 - SZ0, 0.015), stepMat(cap), x, top / 2, (SZ0 + SZ1) / 2);
     B.col(x, (SZ0 + SZ1) / 2, s / 2 + 0.12, (SZ1 - SZ0) / 2, top, { stair: true });
   }
   for (const z of [SZ0, SZ1]) {

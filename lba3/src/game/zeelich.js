@@ -36,7 +36,7 @@ import { esmerShuttle, shuttleTraffic } from './shuttle.js';
 import { Dog, addDogs } from './dogs.js';
 import { esmerBuilding, Place, setLook, glassM, tealGlassM, capParts, capSpike, capM, frondTree, goldPlant } from './props-esmer.js';
 const MAT_PAD = () => new THREE.MeshStandardMaterial({ color: '#8a8f9a', roughness: 0.7, metalness: 0.2 });
-import { textures, keyJSON, cloneTex, withWallNormal, registerWallTexture } from '../engine/textures.js';
+import { textures, keyJSON, cloneTex, withWallNormal, registerWallTexture, paintDepthCanvas } from '../engine/textures.js';
 import { rng, lerp, smoothstep } from '../engine/math.js';
 import { SpriteBatch } from '../engine/spritebatch.js';
 import { rockGeometry, grassClumpGeometry, flowerGeometry } from './vegetation.js';
@@ -48,6 +48,7 @@ import { roomOcc } from './roomocc.js';
 import { buildCisternRise, liftClear } from './zlift.js';
 import { touch } from './story/reach.js';
 import { f58, COVER58 } from './fight58.js';
+import { Z29, buildZeelich29, z29Clear } from './zeelich29.js';   // (#29: on by default since the user's pick 27.11; ?zeelich29=old the street before)
 
 export const ZEELICH = { x: 2400, z: 0 };
 const Y0 = 6.0;              // walking level of the island
@@ -224,7 +225,8 @@ export const puffTex = (grey = false) => ctex('puff' + (grey ? 'g' : ''), 128, 1
 }, false);
 // ZSTYLE-1: the island's rock, LBA2's Zeelich ground (measured on the original's Otringal, Knartas and the Platform:
 // grey granite #62625c–#aaa19a with pale #d6d1d4 lights, no lawn): a neutral speckled grey, lit planes and fine cracks
-const graniteTex = () => ctex('zgranite', 512, 512, (x, S) => {
+const graniteTex = () => (Z29.on ? granite29Tex() : graniteTex0());
+const graniteTex0 = () => ctex('zgranite', 512, 512, (x, S) => {
   const r = rng(91);
   x.fillStyle = '#c4c0b8'; x.fillRect(0, 0, S, S);
   for (let i = 0; i < 220; i++) {
@@ -254,7 +256,54 @@ const ribTex = () => registerWallTexture('zrib', ctex('zrib', 128, 128, (x, S) =
 }), { kind: 'ribs', N: 128, n: 8 });
 // ZSTYLE-2: LBA2's Zeelich paving (LBA2_VISUAL_NOTES: lavender-grey paving with lighter borders; the original's Otringal
 // paving #d3ced9 / #afa5ad): pale lavender-grey flags in staggered rows, thin joints; it was the dark grey cobble
-const paveTex = () => ctex('zpave', 256, 256, (x, S) => {
+// #29 (on by default; ?zeelich29=old the originals): the street's flags, the kerbs and the granite with the Citadel's contrast — the same sizes, the
+// flags' tones spread wider (some warmer), darker joints, a hairline crack here and there, and the painted relief the
+// world's textures have had since DEPTH-LOOK (e) (textures.js paintDepthCanvas: Zeelich's own textures had none). Off:
+// the textures below, unchanged. (Named as the originals: tests/lib/pathends.js finds the paving by name.)
+const pave29Tex = () => { const t = ctex('zpave29', 256, 256, (x, S) => {
+  const r = rng(61), cols = 4, rows = 6, cw = S / cols, rh = S / rows;
+  x.fillStyle = '#958fa0'; x.fillRect(0, 0, S, S);
+  for (let j = 0; j < rows; j++) for (let i = -1; i < cols; i++) {
+    const x0 = i * cw + (j % 2 ? cw / 2 : 0) + 2, y0 = j * rh + 2, k = 0.87 + r() * 0.16, warm = r() < 0.15;
+    x.fillStyle = warm ? `rgb(${222 * k | 0},${206 * k | 0},${204 * k | 0})` : `rgb(${210 * k | 0},${205 * k | 0},${222 * k | 0})`;
+    x.beginPath(); x.roundRect(x0, y0, cw - 4, rh - 4, 3); x.fill();
+    if (r() < 0.12) { x.strokeStyle = 'rgba(110,104,122,0.35)'; x.lineWidth = 1; x.beginPath(); x.moveTo(x0 + r() * cw * 0.6, y0 + 2); x.lineTo(x0 + cw * 0.3 + r() * cw * 0.3, y0 + rh * 0.5); x.lineTo(x0 + r() * cw * 0.8, y0 + rh - 6); x.stroke(); }
+  }
+  for (let i = 0; i < 900; i++) { x.fillStyle = r() < 0.5 ? 'rgba(116,110,128,0.2)' : 'rgba(250,248,252,0.3)'; x.fillRect(r() * S, r() * S, 1 + r() * 1.5, 1 + r() * 1.5); }
+  paintDepthCanvas(x.canvas, null, 0.4);
+}); t.name = 'zpave'; return t; };
+const kerb29Tex = () => { const t = ctex('zkerb29', 128, 128, (x, S) => {
+  const r = rng(71);
+  x.fillStyle = '#ebe7f0'; x.fillRect(0, 0, S, S);
+  for (let i = 0; i < 700; i++) { x.fillStyle = r() < 0.5 ? 'rgba(130,124,142,0.24)' : 'rgba(255,255,255,0.5)'; x.fillRect(r() * S, r() * S, 1 + r(), 1 + r()); }
+  x.fillStyle = 'rgba(112,106,124,0.6)'; x.fillRect(0, 0, 2, S);   // (one joint a metre, as the original: the plaza's star is laid in it)
+  paintDepthCanvas(x.canvas, null, 0.6);
+}); t.name = 'zkerb'; return t; };
+const granite29Tex = () => ctex('zgranite29', 512, 512, (x, S) => {
+  x.drawImage(graniteTex0().source.data, 0, 0);
+  const r = rng(93);
+  // weathered patches and seams: darker, a little warmer, larger than the speckle (they read from the play camera)
+  for (let i = 0; i < 70; i++) {
+    const px = r() * S, py = r() * S, w = 40 + r() * 110, h = 20 + r() * 50, rot = r() * 3, t = r();
+    x.fillStyle = t < 0.5 ? 'rgba(120,112,100,0.16)' : t < 0.8 ? 'rgba(160,150,132,0.16)' : 'rgba(236,232,226,0.22)';
+    wrap9(S, (a, b) => { x.beginPath(); x.ellipse(px + a, py + b, w / 2, h / 2, rot, 0, 7); x.fill(); });
+  }
+  paintDepthCanvas(x.canvas, null, 0.5);
+});
+// the forecourts' flags (#29): square, a warm pale stone, half-bond rows, low contrast (the street's are lilac-grey runners)
+export const fore29Tex = () => { const t = ctex('zfore29', 256, 256, (x, S) => {
+  const r = rng(63), n = 4, q = S / n;
+  x.fillStyle = '#b4aaa0'; x.fillRect(0, 0, S, S);
+  for (let j = 0; j < n; j++) for (let i = -1; i < n; i++) {
+    const x0 = i * q + (j % 2 ? q / 2 : 0) + 2, y0 = j * q + 2, k = 0.9 + r() * 0.12;
+    x.fillStyle = `rgb(${236 * k | 0},${226 * k | 0},${214 * k | 0})`; x.beginPath(); x.roundRect(x0, y0, q - 4, q - 4, 4); x.fill();
+  }
+  for (let i = 0; i < 700; i++) { x.fillStyle = r() < 0.5 ? 'rgba(140,128,116,0.2)' : 'rgba(255,252,246,0.3)'; x.fillRect(r() * S, r() * S, 1 + r(), 1 + r()); }
+  paintDepthCanvas(x.canvas, null, 0.35);
+}); t.name = 'zpave'; return t; };
+const paveTex = () => (Z29.on ? pave29Tex() : pave0Tex());
+const kerbTex = () => (Z29.on ? kerb29Tex() : kerb0Tex());
+const pave0Tex = () => ctex('zpave', 256, 256, (x, S) => {
   const r = rng(61), cols = 4, rows = 6, cw = S / cols, rh = S / rows;
   x.fillStyle = '#a49fac'; x.fillRect(0, 0, S, S);
   for (let j = 0; j < rows; j++) for (let i = -1; i < cols; i++) {
@@ -265,7 +314,7 @@ const paveTex = () => ctex('zpave', 256, 256, (x, S) => {
   for (let i = 0; i < 900; i++) { x.fillStyle = r() < 0.5 ? 'rgba(120,114,130,0.22)' : 'rgba(250,248,252,0.3)'; x.fillRect(r() * S, r() * S, 1 + r() * 1.5, 1 + r() * 1.5); }
 });
 // the borders' kerb stone: a pale lavender-white with fine speckle and a joint each metre (lighter than the flags)
-const kerbTex = () => ctex('zkerb', 128, 128, (x, S) => {
+const kerb0Tex = () => ctex('zkerb', 128, 128, (x, S) => {
   const r = rng(71);
   x.fillStyle = '#f2eff6'; x.fillRect(0, 0, S, S);
   for (let i = 0; i < 500; i++) { x.fillStyle = r() < 0.5 ? 'rgba(150,144,160,0.2)' : 'rgba(255,255,255,0.5)'; x.fillRect(r() * S, r() * S, 1 + r(), 1 + r()); }
@@ -789,6 +838,14 @@ export function* buildZeelichSteps(scene, physics) {
   // CAMPAIGN-3: the Cistern Rise on Mill Lane (the freight lift, the quarter's cistern, Irsa's Pump Works): src/game/zlift.js
   const lift = buildCisternRise({ group, col, W, updaters, Y0, mat: { stone: tm('stone', { color: '#d6d2cc' }), planks: tm('planks'), cobble: tm('cobble'), brass: brassM(), teal: tealM(), steel: darkSteel() } });
   yield;
+  // #29 (?zeelich29=new): the street brought to the Citadel's level, src/game/zeelich29.js (on by default; ?zeelich29=old: nothing)
+  if (Z29.on) {
+    const loc = (p) => [p.x - ox, p.z - oz];
+    const doors = [...houses.filter((h) => h.door).map((h) => h.door), ...mills.map((m) => loc(m.api.door)), [21.2, 20.5], [53.8, -6.2], [DEPOT.gate[0] / 2 + DEPOT.gate[1] / 2, DEPOT.z0],
+      ...[life.watch?.hatch, life.watch?.door, life.burrow, life.watch?.stairFoot, lift?.door, lift?.works?.door].filter((p) => p && p.x != null).map(loc)];
+    buildZeelich29({ group, B, col, physics, ox, oz, Y0, R, tm, updaters, seats: ZEELICH_SEATS, doors, houses: HOUSES, foreM: new THREE.MeshStandardMaterial({ map: fore29Tex(), roughness: 0.86 }), foreTile: 2.4 });
+    yield;
+  }
 
   buildIslets();
   yield;   // (TITLE-LOAD: a step of the build: the loading card paints between steps, regions.js buildAsync)
@@ -1659,17 +1716,20 @@ export function* buildZeelichSteps(scene, physics) {
   function buildStreetFurniture() {
     for (let x = -44; x <= 34; x += 10.5) { lamps.push([x, -4.1]); lamps.push([x + 5, 4.1]); }
     lamps.push([PLAZA.x - 5.8, PLAZA.z - 5.8], [PLAZA.x + 5.8, PLAZA.z + 5.8 - 0.4]);
-    const lampGeo = cached('zlamp', () => ({
+    // (#29: the lamps a little lighter — 6-sided turnings and slimmer rings, as the street's other brass reads at the Far
+    //  camera — about half their 0.9k triangles a lamp, spent on the new buildings; ?zeelich29=old the lamps as before)
+    const LS = Z29.on ? { l: 6, c: 6, tr: 4, tt: 8, g: 6 } : { l: 10, c: 8, tr: 6, tt: 12, g: 10 };
+    const lampGeo = cached('zlamp' + LS.l, () => ({
       metal: compose([
-        [lathe([[0, 0], [0.3, 0], [0.3, 0.1], [0.2, 0.2], [0.13, 0.5], [0.1, 0.58], [0.12, 0.64], [0, 0.64]], 10)],
-        [cyl(0.05, 0.07, 2.7, 8), 0, 1.95, 0], [new THREE.TorusGeometry(0.09, 0.025, 6, 12).rotateX(Math.PI / 2), 0, 1.1, 0], [new THREE.TorusGeometry(0.075, 0.025, 6, 12).rotateX(Math.PI / 2), 0, 3.1, 0],
+        [lathe([[0, 0], [0.3, 0], [0.3, 0.1], [0.2, 0.2], [0.13, 0.5], [0.1, 0.58], [0.12, 0.64], [0, 0.64]], LS.l)],
+        [cyl(0.05, 0.07, 2.7, LS.c), 0, 1.95, 0], [new THREE.TorusGeometry(0.09, 0.025, LS.tr, LS.tt).rotateX(Math.PI / 2), 0, 1.1, 0], [new THREE.TorusGeometry(0.075, 0.025, LS.tr, LS.tt).rotateX(Math.PI / 2), 0, 3.1, 0],
         [tube([[0, 3.2, 0], [0.12, 3.55, 0], [0.42, 3.62, 0], [0.62, 3.5, 0], [0.64, 3.36, 0]], 0.03, 5, 1)],
         [tube([[0, 2.9, 0], [0.3, 3.1, 0], [0.5, 3.38, 0]], 0.02, 4, 1)],
-        [lathe([[0, 0], [0.2, 0.02], [0.16, 0.12], [0.07, 0.26], [0.02, 0.4], [0, 0.42]], 10), 0.64, 3.2, 0],
-        [lathe([[0, 0], [0.14, 0], [0.16, 0.04], [0.12, 0.06], [0, 0.06]], 10), 0.64, 2.66, 0],
-        [lathe([[0, 0], [0.04, 0], [0.04, 0.3], [0.08, 0.36], [0, 0.48]], 8), 0, 3.2, 0],
+        [lathe([[0, 0], [0.2, 0.02], [0.16, 0.12], [0.07, 0.26], [0.02, 0.4], [0, 0.42]], LS.l), 0.64, 3.2, 0],
+        [lathe([[0, 0], [0.14, 0], [0.16, 0.04], [0.12, 0.06], [0, 0.06]], LS.l), 0.64, 2.66, 0],
+        [lathe([[0, 0], [0.04, 0], [0.04, 0.3], [0.08, 0.36], [0, 0.48]], LS.c), 0, 3.2, 0],
       ]),
-      glass: lathe([[0.05, 0], [0.15, 0.08], [0.19, 0.28], [0.15, 0.46], [0.06, 0.54]], 10).translate(0.64, 2.68, 0),
+      glass: lathe([[0.05, 0], [0.15, 0.08], [0.19, 0.28], [0.15, 0.46], [0.06, 0.54]], LS.g).translate(0.64, 2.68, 0),
     }));
     const lm = tm('brass', { color: '#d8c0a0', rough: 0.4, metal: 0.6 }), lg = pm('#fff4e4', 0.3, { emissive: '#ffd8a8', emissiveIntensity: 1.4 });   // (ZSTYLE-1: warm white, not pink)
     for (const [x, z] of lamps) {
@@ -2400,7 +2460,7 @@ export function* buildZeelichSteps(scene, physics) {
       if (!onIsland(x, z, 2) || !isClear(x, z, 1)) continue;
       const v = items[0].length <= items[1].length ? 0 : 1;
       const s = 0.9 + r() * 0.35, it = { x, y: Y0 - 0.05, z, ry: r() * 6, s };
-      if (zlClear(x, z, 1) || liftClear(x, z, 1)) continue;   // (after the draws: the island's other trees keep their places)
+      if (zlClear(x, z, 1) || liftClear(x, z, 1) || z29Clear(x, z, 1)) continue;   // (after the draws: the island's other trees keep their places)
       items[v].push(it);
       col({ type: 'cyl', x, z, r: 0.3, top: Y0 + 2.6 * s, seeThrough: true });
     }
@@ -2415,7 +2475,7 @@ export function* buildZeelichSteps(scene, physics) {
       const x = -48 + r() * 84, z = -28 + r() * 56;
       if (!onIsland(x, z, 1.2) || !isClear(x, z, 1.5)) continue;
       const s = 0.25 + r() * 0.5, it = { x, y: Y0 - 0.1, z, ry: r() * 6, s, color: new THREE.Color('#eeece8').multiplyScalar(0.95 + r() * 0.15) };
-      if (zlClear(x, z, 1) || liftClear(x, z, 1)) continue;
+      if (zlClear(x, z, 1) || liftClear(x, z, 1) || z29Clear(x, z, 1)) continue;
       rocks[i % 3].push(it);
       col({ type: 'cyl', x, z, r: 1.0 * s, top: Y0 + 0.9 * s, seeThrough: true, block: true });   // (FEET-66B: every stone in the grass an obstacle (block): a boulder's flat top held him up to 0.5 m over its dome, and the small ones, with no collider, he walked through; as drawn, neither is stood on)
     }
@@ -2430,7 +2490,7 @@ export function* buildZeelichSteps(scene, physics) {
       if (patch < 0.6) continue;   // (ZEELICH-2: tufts in a few patches on the granite, no lawn)
       const gr = { x, y: Y0 - 0.02, z, ry: r() * 6, s: 0.8 + r() * 0.7, color: new THREE.Color().setHSL(0.1 + r() * 0.04, 0.42, 0.5 + r() * 0.15) };   // (ZSTYLE-1: dry golden tufts, as Knartas' and Otringal's)
       const fl = r() < 0.35 ? [Math.floor(r() * 4), { x: x + (r() - 0.5) * 0.6, y: Y0, z: z + (r() - 0.5) * 0.6, ry: r() * 6, s: 0.9 + r() * 0.6 }] : null;
-      if (zlClear(x, z, 0.1) || liftClear(x, z, 0.1)) continue;   // (the draws are made either way)
+      if (zlClear(x, z, 0.1) || liftClear(x, z, 0.1) || z29Clear(x, z, 0.1)) continue;   // (the draws are made either way)
       grass.push(gr);
       if (fl) flowers[fl[0]].push(fl[1]);
     }

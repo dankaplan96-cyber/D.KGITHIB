@@ -22,6 +22,7 @@
 //     lectern {x, z, r}        sealDoor { x, z, open, setOpen(b, instant) }
 //     frieze {x, z, look: {x, y, z}}   the Wannies' carving under the prophecy (WAVE6 second round: story/liftbelow.js)
 import * as THREE from 'three';
+import { stepMat } from '../engine/textures.js';   // (P139a: ?fortstairs=calm)
 import { RoomBuilder } from './interiors.js';
 import { MAT, M, TEX, rbox, plane, cyl, sphere, lathe, canvasTex } from './props.js';
 
@@ -152,7 +153,7 @@ export function buildCelTempleRoom(scene, physics) {
 
   // --- the sealed door in the left wall at the back, up a short stair: open now, dark beyond; four empty sockets
   const SDX = LX + 0.3;
-  for (let i = 0; i < 3; i++) { const top = 0.2 * (i + 1), x = LX + 1.6 - (i + 0.5) * 0.42; k.add(rbox(0.44, top, 2.0, 0.02), g, x, top / 2, SEALZ); B.col(x, SEALZ, 0.22 + 0.12, 1.0, top, { stair: true }); }
+  for (let i = 0; i < 3; i++) { const top = 0.2 * (i + 1), x = LX + 1.6 - (i + 0.5) * 0.42; k.add(rbox(0.44, top, 2.0, 0.02), stepMat(g), x, top / 2, SEALZ); B.col(x, SEALZ, 0.22 + 0.12, 1.0, top, { stair: true }); }
   k.add(rbox(0.12, 3.0, 2.0, 0.03), MAT.flat('#0a0b0e', 0.95), SDX - 0.18, 0.6 + 1.5, SEALZ);
   for (const s of [-1, 1]) k.add(rbox(0.4, 3.4, 0.4, 0.04), g, SDX + 0.05, 0.6 + 1.7, SEALZ + s * 1.2);
   k.add(rbox(0.42, 0.4, 2.82, 0.04), g, SDX + 0.05, 0.6 + 3.4, SEALZ);   // (FLICKER-142: 1 cm proud of the pillars' faces)

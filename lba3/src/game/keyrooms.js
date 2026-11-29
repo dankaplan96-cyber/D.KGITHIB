@@ -23,6 +23,7 @@
 //     kc_mill:   tin {x, z}, setTin(open)
 //   clover box prop: cloverBox(k) (a small LBA-style casket, its lid apart: boxLid) → its footprint
 import * as THREE from 'three';
+import { stepMat } from '../engine/textures.js';   // (P139a: ?fortstairs=calm)
 import { RoomBuilder, glowSprite } from './interiors.js';
 import { esmerRoom } from './zhomes.js';
 import { MAT, M, rbox, plane, cyl, sphere, canvasTex, table, chair, crate, barrel, chest, gauge, valveWheel, workbench, toolBoard, wallShelf, frame, jar, papers } from './props.js';
@@ -231,8 +232,8 @@ export function buildKcGoats(scene, physics) {
   const N = 8, rise = LOFT / N, run = 0.27, SX0 = 2.12, SD = 1.1, SZ = -D / 2 + SD / 2;
   for (let i = 0; i < N; i++) {
     const x = SX0 - i * run, top = (i + 1) * rise;
-    k.add(rbox(run + 0.02, 0.06, SD - 0.02, 0.01), MAT.planks('honey'), x, top - 0.03, SZ);
-    k.add(rbox(run, top - 0.06, SD - 0.08, 0.01), planks, x, (top - 0.06) / 2, SZ);
+    k.add(rbox(run + 0.02, 0.06, SD - 0.02, 0.01), stepMat(MAT.planks('honey')), x, top - 0.03, SZ);
+    k.add(rbox(run, top - 0.06, SD - 0.08, 0.01), stepMat(planks), x, (top - 0.06) / 2, SZ);
     B.col(x, SZ, run / 2 + 0.09, SD / 2, top, { stair: true });   // (+0.09: over each other and the loft's edge under groundAt's 5 cm shrink)
   }
   const LX1 = SX0 - (N - 1) * run - run / 2;   // (the loft's east edge: the top step's west edge)

@@ -227,7 +227,7 @@ export class Npcs179 extends ChapterBase {
     const k = this.ck, out = ['gl_1', 'gl_2'];
     if (k === 'home' || !this.at('dig')) out.push('gl_bloop', 'gl_square');
     else if (!this.at('pass')) out.push('gl_kesh');
-    else out.push('gl_zee');
+    else out.push('gl_zee', ...(this.built('zeelich')?.z29 ? ['gl_zee2'] : []));   // (#29 third pass: the east street's people)
     if (this.state() === 'crisis') out.push('gl_crisis');
     return out;
   }

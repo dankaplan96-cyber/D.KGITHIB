@@ -27,6 +27,7 @@
 // keshFlat(x,z) / keshBank(x,z) / keshDrift(x,z) shape the ground (desert.js heightFn, local coordinates);
 // keshClear(x,z) keeps the island's scatter (rocks, shrubs, cacti) out of these places.
 import * as THREE from 'three';
+import { stepMat } from '../engine/textures.js';   // (P139a: ?fortstairs=calm)
 import { smoothstep, distToSegment } from '../engine/math.js';
 import { tm, pm, ctex, bbox, cyl, lathe, Batch, mesh, rod } from './kit.js';
 
@@ -308,7 +309,7 @@ export function buildKesh({ group, col, H, W, updaters, ox, oz }) {
     const rise = COOL.h / STAIR.n;
     for (let k = 0; k < STAIR.n; k++) {
       const top = gy + (k + 1) * rise, zc = STAIR.z0 - k * STAIR.deep - STAIR.deep / 2;
-      B.add(bbox(1.1, top - base, STAIR.deep + 0.01, 0.03, 2.2), adobe, STAIR.x, (top + base) / 2, zc);
+      B.add(bbox(1.1, top - base, STAIR.deep + 0.01, 0.03, 2.2), stepMat(adobe), STAIR.x, (top + base) / 2, zc);
       col({ type: 'box', x: STAIR.x, z: zc, hw: 0.55, hd: STAIR.deep / 2 + 0.06, top });   // (overlapping treads: no seam to drop through; solid from the side)
     }
   }

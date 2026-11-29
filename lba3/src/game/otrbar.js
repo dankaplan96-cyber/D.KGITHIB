@@ -24,6 +24,7 @@
 //     counter {x,z,r}  (a search spot behind the bar)                       winch {x,y,z,r}  (a ball target, high)
 //     setCurtain(open)  (WAVE6 H-16: the curtains drawn, or gathered at the posts once the winch is freed)
 import * as THREE from 'three';
+import { stepMat } from '../engine/textures.js';   // (P139a: ?fortstairs=calm)
 import { RoomBuilder } from './interiors.js';
 import { MAT, M, TEX, rbox, plane, cyl, sphere, lathe, canvasTex, table, counter, jar, pottedPlant, railing } from './props.js';
 import { FIT } from './worldfit.js';
@@ -115,7 +116,7 @@ export function buildOtrBarRoom(scene, physics) {
   const SX0 = -6.6, SX1 = -4.8, N = 3, run = 0.42;   // (the stair down at the raised floor's front)
   for (let i = 0; i < N; i++) {
     const tp = UH * (N - i) / (N + 1), z = UZ1 + (i + 0.5) * run;
-    k.add(rbox(SX1 - SX0, tp, run + 0.02, 0.015), darkStone, (SX0 + SX1) / 2, tp / 2, z);
+    k.add(rbox(SX1 - SX0, tp, run + 0.02, 0.015), stepMat(darkStone), (SX0 + SX1) / 2, tp / 2, z);
     B.col((SX0 + SX1) / 2, z, (SX1 - SX0) / 2, run / 2 + 0.12, tp, { stair: true });   // (+0.12: no seam to drop through)
   }
   const bal = (pts) => k.at(0, UH, 0, 0, () => railing(k, pts, { h: 0.9, mat: WOOD(), step: 0.22 }));
@@ -131,7 +132,7 @@ export function buildOtrBarRoom(scene, physics) {
   k.add(rbox(GX1 - GX0, GH, GZ1 - BZ - 0.3, 0.03), MAT.wood('dark'), (GX0 + GX1) / 2, GH / 2, (BZ + 0.3 + GZ1) / 2);
   k.add(rbox(GX1 - GX0, 0.02, GZ1 - BZ - 0.32, 0.01), MAT.planks('honey'), (GX0 + GX1) / 2, GH + 0.005, (BZ + 0.3 + GZ1) / 2);
   B.col((GX0 + GX1) / 2, (BZ + 0.3 + GZ1) / 2, (GX1 - GX0) / 2 + 0.06, (GZ1 - BZ - 0.3) / 2 + 0.06, GH);
-  for (let i = 0; i < 3; i++) { const z = GZ1 + (i + 0.5) * 0.4, tp = GH * (3 - i) / 3; k.add(rbox(1.8, tp, 0.42, 0.015), MAT.wood('dark'), GX0 + 1.2, tp / 2, z); B.col(GX0 + 1.2, z, 0.9, 0.2 + 0.12, tp, { stair: true }); }
+  for (let i = 0; i < 3; i++) { const z = GZ1 + (i + 0.5) * 0.4, tp = GH * (3 - i) / 3; k.add(rbox(1.8, tp, 0.42, 0.015), stepMat(MAT.wood('dark')), GX0 + 1.2, tp / 2, z); B.col(GX0 + 1.2, z, 0.9, 0.2 + 0.12, tp, { stair: true }); }
   // (WAVE6 H-16: the two curtains are a pair of their own meshes, drawn together over the stage while the winch is
   //  jammed and gathered to the frame's posts once it is freed: BAR.setCurtain, story/liftbelow.js)
   const curtain = MAT.flat('#e0703a', 0.7, { emissive: '#3a1408' });

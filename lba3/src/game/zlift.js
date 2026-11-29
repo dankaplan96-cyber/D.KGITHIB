@@ -28,6 +28,7 @@
 //     on the feed box), kellDeck, kellDoor (Kell's spots), setService(open), setIso(on)
 //   liftClear(x, z, pad)   the scatter keeps off it (zeelich.js)
 import * as THREE from 'three';
+import { stepMat } from '../engine/textures.js';   // (P139a: ?fortstairs=calm)
 import { mergeStatic } from '../engine/merge.js';
 import { touch } from './story/reach.js';
 
@@ -86,8 +87,8 @@ export function buildCisternRise({ group, col, W, updaters, Y0, mat }) {
   // ---- the stair up the south face, from the bridge's side (12 steps of 0.3 m), an outer rail
   for (let i = 0; i < STAIR.n; i++) {
     const x = STAIR.x0 - (i + 0.5) * STAIR.tread, top = Y0 + (i + 1) * (T.h / STAIR.n);
-    add(box(STAIR.tread, top - Y0, STAIR.w), stone, x, (Y0 + top) / 2, STAIR.z0 + STAIR.w / 2);
-    add(box(STAIR.tread + 0.04, 0.06, STAIR.w + 0.06), stone, x, top - 0.03, STAIR.z0 + STAIR.w / 2);
+    add(box(STAIR.tread, top - Y0, STAIR.w), stepMat(stone), x, (Y0 + top) / 2, STAIR.z0 + STAIR.w / 2);
+    add(box(STAIR.tread + 0.04, 0.06, STAIR.w + 0.06), stepMat(stone), x, top - 0.03, STAIR.z0 + STAIR.w / 2);
     // (each step's brick runs on under the ones above it, to the stair's head: no seam between two steps to drop into;
     //  stair: the height under his feet decides, step by step, and the steps ahead never push him aside)
     { const xe = STAIR.x0 - i * STAIR.tread; col({ type: 'box', x: (xe + T.x0) / 2, z: STAIR.z0 + STAIR.w / 2 - 0.075, hw: (xe - T.x0) / 2, hd: STAIR.w / 2 + 0.075, rot: 0, top, stair: true }); }   // (0.15 m into the terrace's brick: no seam at the head either, physics.js groundInfo)

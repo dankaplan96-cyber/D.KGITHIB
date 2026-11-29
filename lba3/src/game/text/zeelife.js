@@ -265,6 +265,70 @@ Object.assign(STR.en, {
     'A quiet day. I put up a notice saying so.',
   ],
 
+  // ---- #29 third pass: the east street's people (story/zeelife.js streetFolk; docs/lba-maturity/ZEELICH-29.md §8)
+  n_zr_yarra: 'Yarra', n_zr_tuppa: 'Tuppa', n_zr_brask: 'Brask',
+  zr_yar_pre: [
+    'Twinsun pears, a week old. The shuttles are grounded, so they get older every day. Half price.',
+    'The depot crews buy a basket a day. The Sunbridge Project pays on time. The pears don\'t care.',
+  ],
+  zr_yar_mid: [
+    'Shuttles again! Pears on Monday, plums on Thursday. My stall has a week now.',
+    'Citadel folk come up and buy our cloud figs. Then they ask what they are.',
+  ],
+  zr_yar_council: [
+    'Every flight checked, every crate stamped. My plums wait in a queue like everyone else.',
+    'If the council stops the Project, who buys fruit at the depot? Nobody asks the fruit seller.',
+  ],
+  zr_yar_network: [
+    'The crews still eat. Different crews, same baskets.',
+    'Fruit doesn\'t care who won the vote. It ripens anyway.',
+  ],
+  zr_yar_late: [
+    'Pears, plums and cloud figs. Everything flies again, and so does my price list.',
+    'Quiet weeks are good weeks for a fruit seller.',
+  ],
+  zr_yar_gleb: 'A Sphero with a red notebook wrote my prices down. In pencil, he said. In case.',
+  zr_tup_pre: [
+    'We came up from the burrows in spring. Down there the walls sweat now. The Project\'s heat.',
+    'Up here the sun is too bright for a Wannie. Hence the hood. Hence the washing line too.',
+  ],
+  zr_tup_mid: [
+    'Grumm says come home. I say: a window. I have three now.',
+    'Snuff\'s rolls, every morning. In the burrows we baked on stones. This is better. Don\'t tell Grumm.',
+  ],
+  zr_tup_council: [
+    'If the council stops the bore, the burrows cool down. I\'d still keep the house.',
+    'Half the burrow signed Oma\'s petition. The other half came up to see my windows.',
+  ],
+  zr_tup_network: [
+    'The ground is quieter. The burrows are cooling. My washing still dries faster up here.',
+    'Grumm visited. He sat by the window all afternoon and said nothing. That means yes.',
+  ],
+  zr_tup_late: [
+    'Half the family went back down. I kept the house, and the hood.',
+    'The burrows are cool again. I go down for tea and come up for the light.',
+  ],
+  zr_bra_pre: [
+    'No words on the signs. Half the street reads Esmer, half reads Twinsun script. Everyone reads a loaf.',
+    'The Sunbridge Project pays for the brackets. The paint is mine. So are the fish.',
+  ],
+  zr_bra_mid: [
+    'People off the shuttles ask for the bakery. I point at the loaf. It works every time.',
+    'Six new signs this quarter. A cup for the hall. Tea, mostly.',
+  ],
+  zr_bra_council: [
+    'Oma wants a sign for the council. I asked what emblem. She said, a queue.',
+    'Nobody hangs a new sign until the vote. So I repaint the old ones.',
+  ],
+  zr_bra_network: [
+    'Baldino wants a sign with a lightning bolt. I gave him a cog. He is thinking about it.',
+    'The tower\'s fish faded in a year. Zeelich\'s sun is honest.',
+  ],
+  zr_bra_late: [
+    'Last sign of the year done. Next year, a sign for my own door.',
+    'A street with signs is a street that expects visitors. We do now.',
+  ],
+
   // ---- journal
   zl_j_oven: 'Mother Snuff bakes in Zeelich\'s old watch house, on the Project\'s heat. Her oven is cold: something sits on its flue.',
   zl_j_paid: 'Snuff paid me five kashes. The street has bread again.',

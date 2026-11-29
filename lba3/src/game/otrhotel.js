@@ -19,6 +19,7 @@
 //   HOTEL (filled when the lobby is built): desk {x,z,r}, register {x,z,r} (a read spot on the desk),
 //     machines [{x,z,a,kind}] (life, magic), npcSpots {clerk, explorer, manicurist} {x,z,a}
 import * as THREE from 'three';
+import { stepMat } from '../engine/textures.js';   // (P139a: ?fortstairs=calm)
 import { RoomBuilder } from './interiors.js';
 import { MAT, M, TEX, rbox, plane, cyl, sphere, lathe, canvasTex, jar, railing } from './props.js';
 import { FIT } from './worldfit.js';
@@ -91,7 +92,7 @@ export function buildOtrHotelRoom(scene, physics) {
   const slab = (x0, z0, x1, z1) => { k.add(rbox(x1 - x0, UH, z1 - z0, 0.03), dark, (x0 + x1) / 2, UH / 2, (z0 + z1) / 2); k.add(rbox(x1 - x0 - 0.04, 0.02, z1 - z0 - 0.04, 0.01), floor, (x0 + x1) / 2, UH + 0.005, (z0 + z1) / 2); B.col((x0 + x1) / 2, (z0 + z1) / 2, (x1 - x0) / 2 + 0.06, (z1 - z0) / 2 + 0.06, UH); };
   slab(LX, BZ, W / 2, UZ1); slab(LX, UZ1, UX1, 2.6);
   // two stairs down: from the back strip's front (right of the lounge) and from the left strip's front
-  const stair = (x, z0, dir, axis) => { for (let i = 0; i < 3; i++) { const tp = UH * (3 - i) / 4; if (axis === 'z') { const z = z0 + dir * (i + 0.5) * 0.45; k.add(rbox(1.6, tp, 0.47, 0.015), dark, x, tp / 2, z); B.col(x, z, 0.8, 0.225 + 0.12, tp, { stair: true }); } else { const xx = x + dir * (i + 0.5) * 0.45; k.add(rbox(0.47, tp, 1.6, 0.015), dark, xx, tp / 2, z0); B.col(xx, z0, 0.225 + 0.12, 0.8, tp, { stair: true }); } } };
+  const stair = (x, z0, dir, axis) => { for (let i = 0; i < 3; i++) { const tp = UH * (3 - i) / 4; if (axis === 'z') { const z = z0 + dir * (i + 0.5) * 0.45; k.add(rbox(1.6, tp, 0.47, 0.015), stepMat(dark), x, tp / 2, z); B.col(x, z, 0.8, 0.225 + 0.12, tp, { stair: true }); } else { const xx = x + dir * (i + 0.5) * 0.45; k.add(rbox(0.47, tp, 1.6, 0.015), stepMat(dark), xx, tp / 2, z0); B.col(xx, z0, 0.225 + 0.12, 0.8, tp, { stair: true }); } } };
   stair(6.4, UZ1, 1, 'z'); stair(UX1, 1.4, 1, 'x');
   const postsZ = (x0, x1, z) => { for (let x = x0; x <= x1; x += 0.9) { k.add(cyl(0.05, 0.06, 0.9, 8), GOLD(), x, UH + 0.45, z); k.add(sphere(0.07, 8, 6), GOLD(), x, UH + 0.94, z); } k.add(cyl(0.02, 0.02, x1 - x0, 6), MAT.paint('#2f8a9a', 0.4), (x0 + x1) / 2, UH + 0.8, z, 0, { rz: Math.PI / 2 }); B.col((x0 + x1) / 2, z, (x1 - x0) / 2, 0.06, UH + 1.0, { seeThrough: true, noStand: true }); };
   const postsX = (z0, z1, x) => { for (let z = z0; z <= z1; z += 0.9) { k.add(cyl(0.05, 0.06, 0.9, 8), GOLD(), x, UH + 0.45, z); k.add(sphere(0.07, 8, 6), GOLD(), x, UH + 0.94, z); } k.add(cyl(0.02, 0.02, z1 - z0, 6), MAT.paint('#2f8a9a', 0.4), x, UH + 0.8, (z0 + z1) / 2, 0, { rx: Math.PI / 2 }); B.col(x, (z0 + z1) / 2, 0.06, (z1 - z0) / 2, UH + 1.0, { seeThrough: true, noStand: true }); };
