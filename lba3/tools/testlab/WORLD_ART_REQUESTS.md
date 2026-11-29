@@ -6485,3 +6485,48 @@ The user's words: "תעשה סבב שיפורים וחדות על הדמויות
 - Do they approve this pass?
 - Should the same go on to the other looks of each race?
 - Hesk's bunny body next?
+
+## ORDER-91 (#68 step 2): the user's answers to ORDER-89, on `twinsun/principal-68` (the desktop, 29.11)
+**Commit a4b2cd83** on `twinsun/principal-68` (merged with the cloud's head 4e56ea54 first). Behind `?principal68=1`, off by default. Nothing to merge before the user approves. The plan's step-2 section is in `docs/lba-maturity/PRINCIPAL-68.md` (+ `.he.md`).
+- **Bigger, ×1.5:**
+  - Terrain 360 m (~285 × 215 m of land). The places' positions, the coast and the terraces scale; the buildings keep their sizes.
+  - The old town gains houses, each kept only where it clears the paths, the other houses, the tavern and the shop. More open ground lies between the quarters. Still one lazy group.
+- **FunFrock's headquarters stays shut.** Who holds the key stays open.
+- **The locksmith Brannoc** (a Quetch):
+  - His shop is in the old town: a slate roof, an iron key over the door, and a door into room `p68_lock` (8 × 6 m) with a counter, a wall of keys, a workbench and the padlock on its stand.
+  - "FunFrock's gate? I made that lock. I won't make its key. Not until someone tells me what's behind it."
+- **The old guard, Corporal Tull:**
+  - One of FunFrock's troopers, still before a faded sentry box at the shut gate. Funny and sad: "Whose orders? The orders. They came twelve years ago. They haven't changed since."
+  - **Built in Blender (the user asked):** a new look `fcloneOld`.
+    - `cast_poly.py build_fclone` with an `old` option: faded coat, a patch front and back, no pack, a tin medal on a ribbon, a knitted scarf. 1984 tris.
+    - Made with Blender 5.3 through the bridge; the bridge's four previews are in `art/blender/characters/fcloneOld/previews/`.
+    - Its skeleton entry is a copy of `fclone`'s.
+    - `assets/poly/fcloneOld.json` is **not** in `assets/poly/index.json`: it is fetched only when the island is first built (`loadPolys`, as Ballastra's cast).
+  - Note for `fix-chars-soft` (the other session's shading pass): this new poly has not had the soft-normals bake.
+- **Chapter 8 (Evacuation): the refuge** (`src/game/story/p68.js`, asked beside the chapter like BU-70):
+  1. Hessa and her son Lio wait on the quay by Doran's boat: "Twelve families, Twinsen. The children are cold. Is there a roof on this island that isn't FunFrock's?" (`p68_met`)
+  2. Merrow the librarian: "Books do not like children…", then "the books have waited a hundred years. They can wait on the floor." The hall is theirs (`p68_shelter`): bedrolls between the shelves, the boat gone back, Hessa and Lio inside.
+  3. Hessa: "A roof, and the smell of old paper. The little ones think it's a palace." (`p68_told`)
+  4. After: Tull and Brannoc have their lines.
+  - A journal entry for chapter 8 and after. New flags only. Voices are set in `voice.js`. Every line is in English and Hebrew, and the lines avoid night words.
+  - Played end to end from `base-11` (chapter 8) in headed Chrome on the GTX 1050: the ferry menu, the people placed, the old guard's model fetched, the three flags in order, the shop's door by keys. No page error.
+  - **For the narrative workers:** a line on Citadel in chapter 8 that sends Twinsen over (Zoé or Doran). Not written, so the main story is untouched.
+- **The ferry:** Citadel's ferry reaches the island **from chapter 8 on**. `?principal68=any` opens it in any chapter, for a review, and the way back from the island is always open. A ferry is moored at the pier for the journey film.
+- **Night:** twelve lamp posts along the quay and through the old town. Their point lights join the light pool, with emissive globes. Pictures: `?sky=night`.
+- **The water tower:** not now.
+**Tests:**
+- `module-parse` PASS; `dialogue-check` PASS (Hebrew 7083/7083).
+- `Q=principal68=1 ONLY=p68 path-ends` **PASS** (0 dead ends, 0 gaps, paving clean).
+- `QUERY=principal68=1 travel.mjs`: **25 passed, 2 failed, 1 resource**:
+  - The failures are both the Zeelich shuttle Celebration → Undergas, not the island.
+  - The resource is `zeelich_b.mp3` (the local server reset the connection).
+  - The island's checks pass: the ferry gated by chapter (2, 4 closed; 8 open), its menu names only Twinsun places (the check's regex gains "Principal"), and both rides show the craft leaving and arriving, land in place and survive Save → Continue.
+  - travel.mjs was run 3 times to fix the island's own failures: the any-chapter gate (now chapter 8) and the missing moored ferry.
+**Pictures:** `captures/principal-68/91-*.jpg` + `sheet-91.jpg` (real GPU: GTX 1050, High; the beats at deviceScaleFactor 2):
+- the size, before | after;
+- beat 1 on the quay;
+- the Library as shelter;
+- the locksmith;
+- the old guard at the gate;
+- the old guard in Blender;
+- night on the quay and in the old town.
