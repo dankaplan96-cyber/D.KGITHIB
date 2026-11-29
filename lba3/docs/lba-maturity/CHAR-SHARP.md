@@ -208,17 +208,22 @@ Raising High's integrated cap from 1.25 to 1.5 is the other option, measured aga
   - F1–F5 pass on 81 looks, 79 with a talking mouth, with no errors.
   - The KNOWN list is unchanged.
   - The eyes' new tones keep the gaze's iris and every face part seated.
-- `SERVE=1 QUERY=charsharp=1 node tests/programs-in-view.mjs`: **sections 1–3 pass; 4–5 not reached.**
-  - **0 programs made in view:** out of the house (1 made behind the black), at the lane, the plateau (two spots), the depot yard
-    and the station yard (8 headings each), and in the depot fight (11 throws, 4 of 10 knocked out).
-  - **The Auto rungs:**
-    - High → Medium at a scene change: prepared in idle play, 0 made at the commit, 0 in view after it.
-    - Medium → lean at a menu: prepared, 2 made at the commit (under the pause screen), 0 in view.
-  - **Not reached:** sections 4 (without parallel compiling) and 5 (High picked while Auto has a step queued). The run hit
-    my own 60-minute cap with the machine's load at 11–12 (two other workers), so the browser was closed.
-  - Those two sections test Auto's commit points, not a material. The people's program is in the scene from the start, so
-    the warm-up makes it.
-  - The rule was to run each suite once, so the run was not repeated.
+- `SERVE=1 QUERY=charsharp=1 node tests/programs-in-view.mjs`: **0 programs made in view anywhere**. The verdict is
+  FAIL, 16 / 2, and both failures were there before this pass.
+  - **0 in view:**
+    - out of the house;
+    - the lane, the plateau (two spots), the depot yard and the station yard, at 8 headings each;
+    - the depot fight;
+    - after both Auto rung changes;
+    - without parallel compiling, after the pause screen's commit.
+  - **The hand-pick checks:** all pass.
+  - **The two failures, both pre-existing:**
+    - "a bolt fired at him": 0 bolts. The aimed throws knock the drones out first. PERF-167AB, PERF-200 and
+      LIGHTING-SPEC-BUILT record the same.
+    - "the commit itself made no program": 2 programs made at the Medium → lean commit, under the pause screen. These
+      are the same 2 as PERF-167AB's and PERF-200's runs (made there without this switch), not yet identified.
+  - **Two runs.** The first, before Twinsen and Zoé were made contour-only, was cut by my own 60-minute cap at a load of
+    11–12, after section 3 with the same results. The second, the one above, ran to the end with the final code.
 - `SERVE=1 QUERY=charsharp=1 node tests/walkers.mjs`: **PASS**, 37 / 0, no page errors.
   - It includes the population's cost: 0.292 ms a frame at the quay.
 
