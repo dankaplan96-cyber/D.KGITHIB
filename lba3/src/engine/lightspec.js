@@ -24,6 +24,7 @@
 import * as THREE from 'three';
 import { warmMaterial } from './warmup.js';
 import { LSKY, SKYU, SKY_FS, installSky } from './lightsky.js';
+import { lampsFor, warmLamps, AUDIT } from './lightlamps.js';
 
 const Q = typeof location !== 'undefined' ? location.search : '';
 // (the user approved 29.11: the default; ?light=old for the previous light)
@@ -102,7 +103,7 @@ LS.charShader = (sh) => {
 //   char: { level, lamp, sun2 }   the people's ramp level, the lamps' and the second sun's gain on them
 //   pools                the authored light pools' strength (× by rung: fainter where more real lamps draw them)
 // World and place give the base; an area id overrides. Unlisted areas get IDENTITY (stage by stage: LIGHTING-SPEC-BUILT).
-const IDENTITY = Object.freeze({ sunK: 1, hemiK: 1, hemiTo: null, hemiMix: 0, groundTo: null, groundMix: 0, sun2: null, discs: false, char: Object.freeze({ level: 1, lamp: 0, sun2: 0 }), pools: 1 });
+const IDENTITY = Object.freeze({ floor: 0, sunK: 1, hemiK: 1, hemiTo: null, hemiMix: 0, groundTo: null, groundMix: 0, sun2: null, discs: false, char: Object.freeze({ level: 1, lamp: 0, sun2: 0 }), pools: 1 });
 const C = (h) => new THREE.Color(h);
 const PLACES = {
   // Twinsun, in the open: two suns. The sky fill gives a little back for the second sun's directional light, so the shaded
@@ -123,31 +124,36 @@ const AREAS = {
   // (stage 2) the well: underground. Its own light is the shaft of daylight down the rope (the second-sun term, from
   // straight above, on the landing's floor and the ladder), the crystals' cyan and the lamps; the island's sun, which lit
   // it as if there were no ground over it, is down to a trace. People a little dimmer, lit by the crystals and lamps.
-  well: { place: 'underground', sunK: 0.4, hemiK: 0.75, hemiTo: C('#7c98c4'), hemiMix: 0.35, groundTo: C('#1c2430'), groundMix: 0.45, sun2: { dir: [0.12, 1, 0.08], col: C('#fff0d0'), k: 0.55, wrap: 0.2 }, char: { level: 0.86, lamp: 0.26, sun2: 0.35 }, pools: 1 },
+  well: { floor: 1.1, place: 'underground', sunK: 0.4, hemiK: 0.75, hemiTo: C('#7c98c4'), hemiMix: 0.35, groundTo: C('#1c2430'), groundMix: 0.45, sun2: { dir: [0.12, 1, 0.08], col: C('#fff0d0'), k: 0.55, wrap: 0.2 }, char: { level: 0.86, lamp: 0.26, sun2: 0.35 }, pools: 1 },
   house: { sunK: 0.5, hemiK: 0.72, hemiTo: C('#ffe6c8'), hemiMix: 0.2, sun2: { dir: [-0.5, 0.5, -0.7], col: C('#ffe2b8'), k: 0.85, wrap: 0.35 }, char: { level: 0.92, lamp: 0.22, sun2: 0.4 }, pools: 1 },
 };
-// STAGE 3 (everything else), opt-in with `?light=s3` until the user has seen it: Desert Island and the Hamalayi take
+// STAGE 3 (everything else; shown in sheet-3, the default): Desert Island and the Hamalayi take
 // Twinsun's open air with their own touches; every other room gets a fallback by place — a home, a shop or an office
 // (no R.indoor of its own) no longer lit by the island's full sun as if it had no roof; the underground (sewers,
 // cellars, mines, caves, the deep installation) dimmer and cooler, lit by its lamps. Rooms with their own R.indoor keep it.
 // Ballastra (the expansion's world) stays as it is: its sky needs an artistic decision.
-LS.s3 = /[?&]light=s3\b/.test(Q);
+LS.s3 = !/[?&]light=nos3\b/.test(Q);   // (stage 3 the default once shown, sheet-3; ?light=nos3: stages 0–2 only)
 const UNDER = /sewer|cellar|mine|cave|shaft|deep|core|gallery|vault|tunnel|bumaze|c3|undergr|crypt|well/i;
 const S3 = {
-  'twinsun:interior': { sunK: 0.68, hemiK: 0.84, char: { level: 0.96, lamp: 0.18, sun2: 0 } },
-  'zeelich:interior': { sunK: 0.72, hemiK: 0.86, char: { level: 0.96, lamp: 0.18, sun2: 0 } },
-  'twinsun:underground': { sunK: 0.45, hemiK: 0.74, hemiTo: C('#7c94c0'), hemiMix: 0.3, groundTo: C('#1e242e'), groundMix: 0.4, char: { level: 0.88, lamp: 0.26, sun2: 0 } },
-  'zeelich:underground': { sunK: 0.5, hemiK: 0.76, hemiTo: C('#8a7cc0'), hemiMix: 0.3, char: { level: 0.88, lamp: 0.26, sun2: 0 } },
+  'twinsun:interior': { floor: 0.9, sunK: 0.68, hemiK: 0.84, char: { level: 0.96, lamp: 0.18, sun2: 0 } },
+  'zeelich:interior': { floor: 0.9, sunK: 0.72, hemiK: 0.86, char: { level: 0.96, lamp: 0.18, sun2: 0 } },
+  'twinsun:underground': { floor: 1.35, sunK: 0.66, hemiK: 0.96, hemiTo: C('#7c94c0'), hemiMix: 0.3, groundTo: C('#1e242e'), groundMix: 0.4, char: { level: 0.88, lamp: 0.26, sun2: 0 } },
+  'zeelich:underground': { floor: 1.35, sunK: 0.68, hemiK: 0.98, hemiTo: C('#8a7cc0'), hemiMix: 0.3, char: { level: 0.88, lamp: 0.26, sun2: 0 } },
   // Desert Island: the sun's stone hot and bright, the shade under the awnings cool (a bluer fill), the sand's colour kept
   desert: { sun2: 'sky', discs: true, hemiK: 0.9, hemiTo: C('#c4d4ec'), hemiMix: 0.18, char: { level: 1, lamp: 0, sun2: 0.5 } },
   // the Hamalayi: a cool sky fill and the low second sun across the snow, so its shape and the paths read
   hamalayi: { sun2: 'sky', discs: true, hemiK: 0.86, hemiTo: C('#c0d6f4'), hemiMix: 0.25, char: { level: 1, lamp: 0, sun2: 0.5 } },
 };
 LS.S3 = S3;
-LS.AREAS = AREAS; LS.PLACES = PLACES; LS.sky = LSKY;
+LS.AREAS = AREAS; LS.PLACES = PLACES; LS.sky = LSKY; LS.audit = AUDIT;
 // story conditions: [when(game) → true, areas (null: every), patch]. Data slot for e.g. a power failure (electric lamps
 // out, the sun unchanged). None in stages 0–1.
-const STORY = [];
+const STORY = [
+  // the opening's cold open in the well's deep chamber (OPENING-188 shot 1; the user, v179: "too dark" — the crystals on
+  // black): a cool fill and a soft cool rim from the vein's side, so the pedestals, the floor and the walls read while the
+  // chamber stays dark and strange; the crystals' own glow lights round them (their pools, lightlamps.js)
+  { when: (G) => !!G.cine, areas: ['well'], patch: { floor: 2.8, sunK: 0.6, hemiK: 1.45, hemiTo: C('#6a88c8'), hemiMix: 0.5, groundTo: C('#3a4256'), groundMix: 0.5, sun2: { dir: [-0.45, 0.35, -0.82], col: C('#9cc4ff'), k: 0.95, wrap: 0.35 }, char: { level: 0.9, lamp: 0.3, sun2: 0.4 } } },
+];
 LS.STORY = STORY;
 
 // The sky states (Twinsun's two suns, Zeelich's one; day, golden hour, sunset, night, dawn) live in lightsky.js (P201).
@@ -166,6 +172,7 @@ function profileFor(G, out) {
   const ch = out.char; Object.assign(out, IDENTITY); out.char = Object.assign(ch, IDENTITY.char);   // (its own char object: IDENTITY's is never written)
   const R = G.room, id = R?.id || 'citadel';
   out.world = PLANET_OF(G); out.place = !R || R.outdoor ? 'exterior' : 'interior'; out.dome = false;
+  if (/^ballastra|^bl_/i.test(id)) { out.place = 'none'; return id; }   // (Ballastra: as it is — its sky and light are an artistic decision for later)
   const lay = (p) => { if (!p) return; for (const k in p) { if (k === 'char') Object.assign(out.char, p.char); else out[k] = p[k]; } };
   // (stages 1–2: Citadel's open air and Zeelich's (its street, its islands) take their world's exterior; the other
   //  regions — Desert Island, the Hamalayi — wait for stage 3 (identity))
@@ -216,12 +223,16 @@ LS.apply = (G, dt) => {
   cur.groundMix = to(cur.groundMix, P.groundTo ? P.groundMix : 0); if (P.groundTo) groundTo.copy(P.groundTo);
   // (P201: outdoors at night people dim with the world and take the lamps' light, so nobody looks pasted on the dark)
   const nOut = P.place === 'exterior' ? LSKY.night : 0;
-  cur.level = to(cur.level, P.char.level * (1 - 0.34 * nOut)); cur.lamp = to(cur.lamp, P.char.lamp + 0.26 * nOut); cur.csun2 = to(cur.csun2, P.char.sun2);
+  cur.level = to(cur.level, P.char.level * (1 - 0.22 * nOut)); cur.lamp = to(cur.lamp, P.char.lamp + 0.26 * nOut); cur.csun2 = to(cur.csun2, P.char.sun2);
   cur.discs = to(cur.discs, P.discs && !env.interior ? 1 : 0); cur.pools = to(cur.pools, P.pools);
   // onto the scene's lights (multiplying what the palette, the weather and R.indoor set this frame)
   env.sun.intensity *= cur.sunK; env.hemi.intensity *= cur.hemiK;
   if (cur.hemiMix > 0.001) env.hemi.color.lerp(hemiTo, cur.hemiMix);
   if (cur.groundMix > 0.001) env.hemi.groundColor.lerp(groundTo, cur.groundMix);
+  // (the user, v179 and sheet-3: no near-black frame where the subject sits on black — a cave, a crystal chamber, a cellar:
+  //  under the area's floor of light the sky fill is raised to meet it; the approved dark office keeps its own)
+  cur.floor = to(cur.floor ?? 0, P.floor || 0);
+  if (cur.floor > 0.01) { const lv = env.sun.intensity * LUM(env.sun.color) + env.hemi.intensity * LUM(env.hemi.color), hl = LUM(env.hemi.color); if (lv < cur.floor && hl > 0.01) env.hemi.intensity += (cur.floor - lv) / hl; }
   // the second sun's uniform: its strength in the sun's units (the island sun's intensity × the state's share, so the
   // weather's dimming and the storm reach it too; a room's: of the room's daylight)
   const S2 = U.lsSun2.value, base = env.interior ? 2.6 : env.sun.intensity / Math.max(0.05, cur.sunK);
@@ -233,6 +244,12 @@ LS.apply = (G, dt) => {
   // the authored pools: fainter where the rung has more real lamps to draw them (8 / 4 / 2)
   const n = G.lightPool?.lights.length ?? 8;
   POOL_MAT.opacity = cur.pools * (n >= 8 ? 0.6 : n >= 4 ? 0.78 : 1);
+  // the user (29.11): every lamp lights its surroundings at night — the ones without a real light slot too (lightlamps.js)
+  // (the user, sheet-3: "make sure ALL the lamps work and give light": the rooms' lamps too — lit day and night, their pools
+  //  fainter where the rung has more real lights to draw them)
+  const nLights = G.lightPool?.lights.length ?? 8;
+  if (P.place === 'exterior') LS.lampSites = lampsFor(G, G.room ? G.room.group : G.world?.root, NIGHT_POOL, smooth((T.lamps - 1.15) / 1.0), { id });
+  else if ((P.place === 'interior' || P.place === 'underground') && id !== 'house' && id !== 'projoffice') LS.lampSites = lampsFor(G, G.room?.group, NIGHT_POOL, nLights >= 8 ? 0.4 : nLights >= 4 ? 0.6 : 0.85, { inside: true, id });
   torch(G);
   LS.stats.ms = performance.now() - t0;
 };
@@ -269,7 +286,9 @@ LS.attach = (G) => {
     m.fragmentShader = SKY_FS;
     m.needsUpdate = true;
   } else console.warn('light: the sky shader not as expected; the old sky kept');
-  warmMaterial(POOL_MAT);
+  if (!POOL_MAT.map) POOL_MAT.map = poolTex();
+  NIGHT_POOL.map = POOL_MAT.map;
+  warmMaterial(POOL_MAT); warmLamps(G.scene);   // (the lamps' night pools share the rooms' pool program; their halos: one more)
 };
 
 // ------------------------------------------------------------------------------------------------ authored light pools
@@ -317,6 +336,8 @@ export function lightPools(parent, pools) {
   return m;
 }
 export const POOLS_MATERIAL = POOL_MAT;
+// the outdoor lamps' pools at night (lightlamps.js): the same program, their own strength (the night's share)
+const NIGHT_POOL = POOL_MAT.clone(); NIGHT_POOL.name = 'lightspec-lamp-pools'; NIGHT_POOL.opacity = 0;
 
 // what the shots tool and tests read
-LS.info = () => ({ area: LS.area, sky: LSKY.state, world: _prof.world, wet: +LSKY.wet.toFixed(2), lamps: +(LS.game?.lightPool?.gain ?? 1).toFixed(2), sun2: +U.lsSun2.value[3] && +(U.lsSun2.value[4] + U.lsSun2.value[5] + U.lsSun2.value[6]).toFixed(3), char: [...U.uLsChar.value].map((v) => +v.toFixed(3)), sunK: +cur.sunK.toFixed(3), hemiK: +cur.hemiK.toFixed(3), pools: +POOL_MAT.opacity.toFixed(2), ms: +LS.stats.ms.toFixed(3) });
+LS.info = () => ({ area: LS.area, lampSites: LS.lampSites ?? 0, sky: LSKY.state, world: _prof.world, wet: +LSKY.wet.toFixed(2), lamps: +(LS.game?.lightPool?.gain ?? 1).toFixed(2), sun2: +U.lsSun2.value[3] && +(U.lsSun2.value[4] + U.lsSun2.value[5] + U.lsSun2.value[6]).toFixed(3), char: [...U.uLsChar.value].map((v) => +v.toFixed(3)), sunK: +cur.sunK.toFixed(3), hemiK: +cur.hemiK.toFixed(3), pools: +POOL_MAT.opacity.toFixed(2), ms: +LS.stats.ms.toFixed(3) });

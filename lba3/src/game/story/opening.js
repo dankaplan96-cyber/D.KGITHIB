@@ -1334,7 +1334,7 @@ export function playOpening(story, cut = openingCut()) {
   // (after the room's own updaters: the chamber's fill lights down, the cracked crystal's colours over its own)
   const caveFx = () => {
     if (g.room !== WR) return;
-    if (cave.dark > 0) { const k = 1 - 0.86 * cave.dark; g.env.hemi.intensity *= k; g.env.sun.intensity *= k; }
+    if (cave.dark > 0) { const k = 1 - 0.55 * cave.dark; g.env.hemi.intensity *= k; g.env.sun.intensity *= k; }   // (the user, v179: "too dark": 0.86 → 0.55 with the lighting's cool fill and rim, lightspec.js STORY: the pedestals, the floor and the walls read)
     const n = nodes[CRACKED], c = cave.crack;
     if (n && c > 0) {
       // (the shell goes dark as the glow inside it turns orange: a lit ember, not a pale crystal tinted)

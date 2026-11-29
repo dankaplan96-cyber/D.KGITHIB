@@ -54,7 +54,47 @@ const SPOTS2 = [
   ['zeelich-sunset', { room: 'zeelich', zphase: 0.835, near: true, t: 2 }],
   ['zeelich-night', { room: 'zeelich', zphase: 0.92, near: true, t: 2 }],
 ];
-const SPOTS = process.env.SET === '2' ? SPOTS2 : SPOTS1;
+// SET=3: stage 3 (Desert Island, the Hamalayi, the rooms' fallback, the underground); before ?light=old, after the new
+// light with ?light=s3 until the stage is the default
+const SPOTS3 = [
+  // the user (29.11): the lamps light their surroundings at night: Citadel's square, the harbour, a street of lamps,
+  // Port Ludo, Zeelich's street, the Hamalayi
+  ['square-night', { at: [-42, 4, Math.PI], phase: 0.92, near: true, t: 2 }],
+  ['harbour-night', { at: [-118, 40, 0.22], phase: 0.92, near: true, t: 1.5 }],
+  ['street-night', { door: 'outdoor', a: Math.PI, phase: 0.92, near: true, t: 1.5 }],
+  ['portludo-night', { room: 'desert', hero: [3300, 5, Math.PI / 2], phase: 0.92, near: true, t: 2 }],
+  ['zeelich-night', { room: 'zeelich', zphase: 0.92, near: true, t: 2 }],
+  ['hamalayi-night', { room: 'hamalayi', phase: 0.92, near: true, t: 2 }],
+  ['desert-noon', { room: 'desert', phase: 0.3, near: true, t: 2 }],
+  ['desert-golden', { room: 'desert', phase: 0.74, near: true, t: 2 }],
+  ['desert-night', { room: 'desert', phase: 0.92, near: true, t: 2 }],
+  ['hamalayi-noon', { room: 'hamalayi', phase: 0.3, near: true, t: 2 }],
+  ['hamalayi-sunset', { room: 'hamalayi', phase: 0.835, near: true, t: 2 }],
+  ['office', { room: 'office', t: 1.5 }],
+  ['tavern', { room: 'tavern', t: 1.5 }],
+  ['buhall', { room: 'buhall', t: 1.5 }],
+  ['cellar', { room: 'cellar', t: 1.5 }],
+  ['sewer', { room: 'sewer', t: 1.5 }],
+  ['c3shaft', { room: 'c3shaft', t: 1.5 }],
+  ['workshop', { room: 'workshop', t: 1.5 }],
+];
+// SET=4 (the user's sheet-3 notes): the night not too dark, the twilight, the weather over the hours (wx: the weather's
+// own state, forced on Twinsun: clear, haze, rain, wind, storm; the Hamalayi shows its rain as snow, Desert Island its
+// haze), the underground readable
+const SPOTS4 = [
+  ['square-night', { at: [-42, 4, Math.PI], phase: 0.93, near: true, t: 2 }],
+  ['zeelich-night', { room: 'zeelich', zphase: 0.93, near: true, t: 2 }],
+  ['harbour-dusk', { at: [-118, 40, 0.22], phase: 0.865, near: true, t: 1.5 }],
+  ['street-dusk', { door: 'outdoor', a: Math.PI, phase: 0.865, near: true, t: 1.5 }],
+  ['square-rain-dusk', { at: [-42, 4, Math.PI], phase: 0.865, wx: 'rain', rain: true, near: true, t: 2 }],
+  ['harbour-storm-sunset', { at: [-118, 40, 0.22], phase: 0.8, wx: 'storm', rain: true, near: true, t: 2 }],
+  ['harbour-misty-morning', { at: [-118, 40, 0.22], phase: 0.12, wx: 'haze', near: true, t: 2 }],
+  ['desert-haze', { room: 'desert', phase: 0.3, wx: 'haze', near: true, t: 2 }],
+  ['hamalayi-snow-sunset', { room: 'hamalayi', phase: 0.8, wx: 'rain', near: true, t: 2 }],
+  ['cellar', { room: 'cellar', t: 1.5 }],
+  ['c3shaft', { room: 'c3shaft', t: 1.5 }],
+];
+const SPOTS = process.env.SET === '4' ? SPOTS4 : process.env.SET === '3' ? SPOTS3 : process.env.SET === '2' ? SPOTS2 : SPOTS1;
 const { browser, page, errs } = await launch({ width: 1280, height: 720 });
 const ev = (f, a) => page.evaluate(f, a);
 await page.addInitScript(() => { try { localStorage.setItem('sunshard_settings_v1', JSON.stringify({ quality: 'high', qPicked: true, qv: 4, v: 2, fps: 'auto' })); } catch {} });
@@ -80,7 +120,7 @@ for (const [name, s] of SPOTS) {
     // (with ?weather=1: clear, pinned, at the spot's phase of the day — noon unless given; noon and clear is the weather's
     //  neutral, exactly the picture with the weather off)
     if (G.weather?.enabled()) {
-      G.weather.force(s.rain ? 'rain' : 'clear', 0, 'twinsun'); G.weather.setPhase(s.phase ?? 0.3, 'twinsun');
+      G.weather.force(s.wx || (s.rain ? 'rain' : 'clear'), 0, 'twinsun'); G.weather.setPhase(s.phase ?? 0.3, 'twinsun');
       G.weather.force('clear', 0, 'zeelich'); G.weather.setPhase(s.zphase ?? 0.3, 'zeelich');
     }
     if (window.__ls?.sky) window.__ls.sky.wetPin = s.rain ? 1 : 0;   // (rain spots: the ground as after a while of rain)
