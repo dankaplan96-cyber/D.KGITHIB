@@ -6242,3 +6242,122 @@ Not seen in any hitch: GC (one "GC −21 MB" in a 67 ms black frame), walk-plann
 **Memory** (`usedJSHeapSize`): 680–860 MB in play on every run; **1.35–1.39 GB** right after the Continue load on three of the UHD runs, falling to ~710 MB within the first spot (a major GC with no hitch over 50 ms named for it). Limit 4192 MB.
 
 **Which cause dominates (for the worker on A):** on the GTX nothing is left to name. On the UHD 630: (1) Auto's in-play step compiling ~75 programs synchronously (1.1 s + 0.4 s, black), and (2) the **governor stepping a hand-picked High down in view** (0.7–1.7 s, not black; PERF-167 assumed a hand-picked High switches the governor off: it does not here). Then (3) `camRig.update`'s 88 ms frame at the plateau, (4) unnamed 60–90 ms submissions.
+
+## ORDER-87: after PERF-167 A+B, on the Acer (GTX 1050 and UHD 630), 29.11
+Build: `ccr-c1c2c4b9-dep6ed` at 68e60f7d (A+B merged). The desktop app's code (`desktop/copy-game.mjs`) for the UHD 630 (the local bench copy with `force_low_power_gpu`), headed Chrome 1920×1080 at 125 % for the GTX. ORDER-86's watcher extended (`lba3-bench/hw86/hitch87.mjs`, local), plus a browser trace (Electron contentTracing / Chrome tracing, parsed per slow frame: `trace87.py`), a timer on every synchronous GL query with its JS stack (`SYNC=1`), and a timer on every camera-rig method (`CAMPROBE=1`). 9 runs.
+
+### 1. An Auto step at a menu and at a scene change
+| | UHD 630 | GTX 1050 |
+|---|---|---|
+| step prepared in idle play | 67–81 programs over 107–128 frames (~3 s); `autoQ.prep` ready before every commit | 81 programs over 107–128 frames (3.1 s) |
+| **pause-menu commit** | the pause screen holds **0.19 / 0.70 / 1.32 s** once (3 runs; under the menu, not in play); then play resumes smoothly. Before (ORDER-86): 1.1 s black + 0.4 s mid-walk | **0.12–0.14 s** under the menu |
+| **scene-change commit** (prepared) | black **0.37–0.39 s**, longest frame 36 ms, **the same as a scene change with no step** (0.37 s) | 0.34 s, longest 19 ms (no step: 0.34 s) |
+| scene-change commit, not prepared | not a cold test: the rung had been drawn earlier in the run (0.37 s) | same (0.37 s) |
+| **slow frames from the idle preparation** | **yes**: 60–90 ms frames, about 1 in 15–20 preparation frames (lane: 4 in 77; station: 6 in 110), against ~3 in 1100 frames without it | **yes**: 2–6 frames of 53–125 ms per preparation, and one of 507 ms (below) |
+
+What the pause screen's hold is: the first draw of the new rung's programs (3 frames of 48–58 ms, one of **564 ms**), the same cause as §3.
+
+### 2. Render calls at High (GTX, 30 s of roaming each)
+| spot | calls mean (p95) | draws incl. multi-draw | shadow calls | `submit main` ms p50 / p95 |
+|---|---|---|---|---|
+| lane | 275 (284) | 446 | 35 | 3.5–4.3 / 4.3–5.2 |
+| plateau | 512 / 543 / 616 in 3 runs (526 / 552 / 618) | 700–832 | 94–105 | 5.5–6.8 / 6.2–7.7 |
+| depot fight | 194 (194) | 250 | 92 | 2.0 / 2.2 |
+| station yard | 497 (540) | 697 | 80 | 6.6 / 8.2 |
+ORDER-84 on the old code: plateau 410 (534), depot 193. **The same code gives 512–616 at the plateau over three roams**, so a roaming window can't show a 4 % drop; the frame cost is small either way (submission p95 under 8.2 ms, frame p95 18.2–18.4 ms at 57 fps). On the UHD at Auto (Medium/lean): plateau 402–446 (p95 503–505), station 352–360 (p95 400).
+
+### 3. ORDER-86's slow frames: the causes
+| slow frame | where | cause (trace + timers) |
+|---|---|---|
+| **60–90 ms, the most frequent on the UHD** (lane, plateau, station, arrivals; ~10–20 per 2 min) | three.js's **first use of a program** | `WebGLProgram.getUniforms()` → three's `onFirstUse` (`renderer.debug.checkShaderErrors`, on by default, not set by the game) → **`gl.getProgramInfoLog`** waits **43–62 ms** for the GPU process (trace: `GLES2Implementation::GetProgramiv` → `CommandBufferHelper::Finish` / `WaitForGetOffset`). The programs are made beforehand (warm-up / preparation, so no "programs compiled" is named) but first drawn in view, and the first synchronous query waits for the GPU process's queue: ~3 frames of 14–16 ms GPU tasks on the GPU-bound UHD 630, near 0 on the GTX. **With `checkShaderErrors = false` (tested): the same wait moves to `getProgramParameter(ACTIVE_UNIFORMS)`** in `WebGLUniforms` (16–55 ms). So turning the check off doesn't fix it; the first use (`getUniforms`) of every prepared program has to be done behind the black / load / pause, where a queue drain doesn't show. Total on the UHD: 130 first uses, 1.84 s per 2½ min. In the GTX's preparation the waits are in the main and the shadow passes (`renderBufferDirect` from the render list and from `WebGLShadowMap`); GL `deleteProgram` was called only 1–3 times per phase, so it isn't drawn programs being freed and re-made |
+| **64–88 ms** (UHD and GTX), plateau ~7 s into the roam; 36 ms at the lane's arrival | `camRig.update` (no GC inside: the trace shows plain JS) | the method probe caught the path **`_update > _chase > _talkShot > _favPose > _fvProps`** (14 ms that time, hero at −87.4, 16, −75.9): `_fvProps`, the first time near thin posts not read yet (CAM-SIGNPOST), walks the whole scene (`propsNear(…, Infinity, …)`) and voxelises the posts (`_postProps`). The 64–88 ms version didn't happen under the probe: **probable, not confirmed** |
+| 262 / 264 ms (GTX, plateau, 2 of 4 runs), 507 ms (GTX, during the preparation), 400 ms (UHD, once) | outside the game's frame | the long animation frame is 270–495 ms with **blocking 0** and only 16–18 ms of script (the game's rAF): **the main thread was free**, the time went in the GPU process / compositor. Not caught in the two traced runs; **cause not named** |
+| one 72 ms | lane | `interact` 40 ms in the sim + a **major GC of 39 ms** inside it (the only GC in any slow frame) |
+| 67–88 ms at arrivals | depot, station, plateau | "shadow cache rebuilt" + a first-use wait as above |
+
+**Not found in any slow frame:** batch builds, the walk planner, texture uploads, compiles in view (A holds: none counted at these spots).
+**Memory:** JS heap 1.38–1.41 GB right after Continue on every UHD run (once it stayed up through lane and plateau, 1.47 GB, then fell to 707 MB at the station); 700–900 MB in play otherwise.
+
+**For the worker, in order:** (1) do the first use of every prepared/warmed program (`getUniforms`, which runs three's first-use check) inside the black / load / pause, not at its first draw in view: this is the UHD's frequent 60–90 ms frame, the pause-menu hold, and the preparation's slow frames; (2) `_fvProps`' full-scene walk for unread posts; (3) the GTX's ~260 ms frames with a free main thread need a trace that catches one.
+
+## The user, 29.11: no performance work for now (to the coordinator)
+The user's words: "אני לא רוצה שתתעסק כרגע בפרפורמנס רק דברים שקשורים למשחקיות והנראות" ("I don't want you dealing with performance right now, only things related to gameplay and visuals"). So from now on the local agent takes **only gameplay orders** (stuck places, puzzles, playthroughs by real keys, controls, reach, dialogue flow) **and visual ones** (places, art, looks, before/after on real hardware), until the user says otherwise. Performance orders (frame times, hitches, traces, render calls, Auto quality, GPU runs) are set aside here: please don't queue more. ORDER-87 was the last one; its findings stay for whoever picks performance up again.
+Open on this side: only ORDER-78 (a real person's chapter times), which waits for the user to play a new game.
+
+## ORDER-88 (P202): the Esmers' landing pad and the volcano with their base, LBA2's Desert Island (the desktop, 29.11)
+From the user's own LBA2 copy, numbers only (`tools/testlab/ref-esmerbase.json`; frame = `tools/worldscore/ref/desert.json`, m, island-centred). The game's own names: the holomap's **"Esmer Base"**, **Bald Mountain** (the **Hacienda del Monte-Pelado** is named after it), Port-Ludo, the Temple of Bù / Temple-Park. **The user pointed it out on a map (29.11): the volcano is the rocky mountain with an X on its top**, south-west of the Hacienda; the dark stone pad with the saucer is further south, by the water. The game's text: "Their space shuttles come and go through Bald Mountain, it's like they have an anthill underneath".
+**Where (Δx, Δz in that frame):**
+| | at | from the Hacienda (82.8, 43.2) | from the Temple of Bù's door (48.4, 49.7) | from Port-Ludo (−25.9, −43.8) |
+|---|---|---|---|---|
+| **the volcano** (top centre) | (39, −12) | (−44, −55): 70.5 m | (−9, −62): 62 m | (+65, +32): 72 m |
+| **the landing pad** (centre) | (34, −71.5) | (−49, −115): 125 m | (−14, −121): 122 m | (+60, −28): 66 m |
+The pad is 60 m south of the volcano (Δz −59.5).
+**The volcano:** a flat-topped mesa in the island's own ground. The top is ~18 × 18 m (x 30–48, z −21..−3) with its rim 10.5–10.8 m above the sea, and the middle sits ~1 m lower (9.5 m, about 6 × 6 m: the X lid). The foot is ~24 m across at 2 m. It is the island's second-highest ground (the highest is 11.4 m at its west end). No door zone is on it.
+**The landing pad:** a raised stone platform at 1.3 m, ~23 × 14 m (x 22.5–46, z −79..−64.5), with six crates and an 8.6 m tall building on it (6.7 × 3.3 m). West of it is a walled basin of water (x 4.5–19.5, z −76.5..−49.5, walls 2.3 m) with a 10 m long building standing in it.
+**The base's ways in and rooms** (the scene graph; floors from the rooms' grids):
+- **In 1: the Hacienda.** An exterior zone between its two buildings, inside its walls (x 79.5–86.3, z 40.4–46.4, 3.9 m up) leads straight to the base's first room (29). The Hacienda's own room (24: 20.5 × 19.7 m, floors 0.4 and 4.7 m, a ladder) also has a door to 29. So the wizards' "gathering at the Hacienda" sits on top of the base.
+- **In 2: the Temple of Bù's lowest basement.** The park's door → 10 → 11 → 12 joins the base at 32. The temple staff's lines say the lower floors are "closed for repairs" by Esmer volunteers.
+- **Rooms:** **29**, the entrance hall: 19.7 × 18 m, floors at 1.3 / 3.9 / 5.6 m, doors to the Hacienda, 30 and 25. **25**, a side room: 11 × 11 m, levels 2.1 / 3.0 / 6.8 m, 10 objects, a dead end. **30**, a room the same shape as 25 and the way on, with a door down to 32. **32**, a tall hall: 19.7 × 21.4 m, floors from 0.4 to 10.7 m (~10 m high), doors to 30 and to 12. **12**, the temple's lowest basement: 55 × 55 m, 2180 m² of floor at 18 levels from 0.9 to 10.7 m, 32 objects, doors to 11 (up into the temple), 32 (the base) and 114. **114** opens off 12: 10 objects, four of them models used nowhere else (likely the shuttle room; its grid is uncertain: 17 × 19 m with levels to 10.7 m, or 11 × 11 m).
+- **Not in the data:** where the rooms lie under the island (interiors have no world position), and whether the X lid opens into 32 or 114. That would take a visit in the original (as in ORDER-81), if the cloud wants it.
+**What a player remembers (my own words):**
+1. The Esmers arrive as friendly visitors in saucers and are suddenly everywhere on Desert Island.
+2. People say their shuttles fly in and out of Bald Mountain, as if there were an anthill under it.
+3. The wizards are invited to a "gathering" at the Hacienda del Monte-Pelado, and they vanish.
+4. The Hacienda is the front door: from inside its walls you go down into the base.
+5. The Temple of Bù's lower floors are "closed for repairs", and the volunteers doing the work are Esmers.
+6. Temple-Park sells a 7-Kash ticket and has tourist minibuses, until the visitors stop coming.
+7. Port-Ludo empties: Esmers patrol the streets, the Turkish bath is shut, and the ferries are banned.
+8. The orders are to find the base and steal a shuttle; a travel token programs where it goes.
+9. A mole friend's news: all the Esmers are gathering underground.
+10. On the map, the mountain's flat top with the X-marked lid is the base's roof, where the shuttles come out.
+No original files, pictures or text are in the repo; the user's map picture stays with the user.
+
+## ORDER-89 (#68): Principal Island, twelve years on — the plan and a walkable blockout (the desktop, 29.11)
+**Branch `twinsun/principal-68`** (from `ccr-c1c2c4b9-dep6ed` b7117d9b), commit **50b3eb57**. Nothing to merge before the user approves.
+**The plan in ten lines** (`docs/lba-maturity/PRINCIPAL-68.md`, the user's Hebrew in `PRINCIPAL-68.he.md`):
+1. Our own design from ORDER-81's numbers and the local agent's visit to all 26 scenes. Nothing is taken from the original's files.
+2. One island about the size of Citadel's town: ~190 × 145 m of land in a 240 m terrain. The ferry comes in from the south.
+3. **Port-Belooga's quays:** a straight stone quay at 1 m, a 15 m ferry pier, and the harbour office (its door painted shut, an open question).
+4. **The old town:** thatched stone houses on two terraces (3 m and 5 m). **The tavern** has a door.
+5. **The Library:** on the west terrace (6.5 m), 24 × 14 m with a portico. Its gardens lie in front, and its door leads to a reading hall.
+6. **FunFrock's old headquarters:** on the north-east hill (10 m), fenced, gate shut. **The Project's heat stack** stands beside it ("we use it to heat it", as on Citadel). Open: who holds the key.
+7. **The old grounds:** the army's old camp, its tank traps now planters. **The shore ruins:** a carved stone arch nobody explains. **The west landing:** a pier and a cottage.
+8. **How one gets there:** the ferry from Citadel's harbour, like Desert Island. With the switch on it is open in any chapter for the review. Which chapter opens it is the story's decision.
+9. **Where it can sit (proposals for the narrative workers):**
+   - Chapter 8 (Evacuation): the families left off the list go to Principal by Doran's boats, and the Library is their shelter.
+   - Chapter 14 (Baldino's Network): one of the five places is the heat stack at the old headquarters.
+10. **Budget:** its own lazy group in `regions.js`. The blockout is batched per material (about 12 meshes, plus the terrain and the sea). When it is dressed: `mergeStatic` per quarter, under FPS30 / CPU-RELIEF.
+**The locksmith, the water tower and the sleeping guard are not built:** each is listed with the purpose it would need (my proposals of 28.11).
+**The blockout (`?principal68=1`, off by default):**
+- **Code:**
+  - `src/game/principal68.js` holds the island, the two rooms (tavern 9 × 7 m, Library hall 14 × 10 m), `P68` and `P68_PIER`.
+  - `regions.js` registers the group **always**, so a save made on the island loads without the switch (as BU-70 does).
+  - `travel.js` adds the pier and the Citadel ferry route **only with the switch**.
+  - `hud.js` names the island on the map.
+  - Text is in `text/principal68.js` and `text/he/principal68.js`, with the bundle regenerated.
+- **Walking:**
+  - Every terrace is reached by a ramp of at most ~25°; no jump.
+  - Both doors were walked in **and out by keys** in headed Chrome on the GTX 1050.
+  - With the switch, the Citadel ferry's menu lists the island.
+  - No new flags; old saves load.
+- **Tests:**
+  - `module-parse` PASS.
+  - `dialogue-check` PASS (Hebrew 7039/7039).
+  - `Q=principal68=1 ONLY=p68 tests/path-ends.mjs` **PASS**: 0 dead ends, 0 gaps; one ragged paving edge where the quay met the shore path was fixed.
+  - `path-ends` scans the island only when the switch is on.
+- **Not tested:** without the switch, `tests/travel.mjs` and the full suites were not run. The new route and stop only exist with the switch.
+**Pictures** (`captures/principal-68/`, 8 JPGs at deviceScaleFactor 2 + `sheet.jpg`; real GPU: GTX 1050, Chrome ANGLE D3D11, High):
+- the overview from above;
+- the quay;
+- the old town;
+- the Library;
+- the old headquarters;
+- the shore ruins;
+- the tavern;
+- the Library hall.
+**There is no night picture:** Twinsun has two suns and no night in our canon (STORY rules). Should a dusk or storm view stand in?
+**Questions for the user:**
+1. **The size:** is an island the size of Citadel's town right, or should Principal be bigger (the original's is the largest of LBA1's islands)?
+2. **The old headquarters:** stay shut until a chapter opens it, or open now as a place to explore?
+3. **Which chapter:** 8 (a refuge for the families) or 14 (a network station)?
+4. **Which of the locksmith, the water tower and the sleeping guard** should get a purpose and be built?
