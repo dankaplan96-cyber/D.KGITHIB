@@ -44,7 +44,8 @@
    "similarity_boost": 0.8,
    "style": 0.45,
    "speed": 1.05
-  }
+  },
+  "model": "eleven_v4"
  },
  "sendell": {
   "voice_id": "AXMdmcRW9cmnNE3vp4KW",
@@ -55,7 +56,8 @@
    "similarity_boost": 0.8,
    "style": 0.2,
    "speed": 0.92
-  }
+  },
+  "model": "eleven_v4"
  },
  "design": {
   "gilbert": "A grumpy but good-hearted townsman in his sixties, a retired plumber who complains about everything, gruff and a little nasal, comic and stubborn, a soft European accent in English, a classic 1990s adventure game dub voice, clear and expressive.",
@@ -486,7 +488,8 @@
    "similarity_boost": 0.8,
    "style": 0.3,
    "speed": 1
-  }
+  },
+  "model": "eleven_v4"
  },
  "mira": {
   "voice_id": "Kh2FwE0LPZI6I1nYXHLn",
@@ -497,7 +500,8 @@
    "similarity_boost": 0.8,
    "style": 0.3,
    "speed": 1
-  }
+  },
+  "model": "eleven_v4"
  },
  "doran": {
   "voice_id": "h2rJlHxacDJpdoOp6UmT",
@@ -508,7 +512,8 @@
    "similarity_boost": 0.8,
    "style": 0.3,
    "speed": 1
-  }
+  },
+  "model": "eleven_v4"
  },
  "pippa": {
   "voice_id": "ENSB4OZiRKitRPucTz4Q",
@@ -541,7 +546,8 @@
    "similarity_boost": 0.8,
    "style": 0.3,
    "speed": 1
-  }
+  },
+  "model": "eleven_v4"
  },
  "gleb": {
   "voice_id": "FhFpsBPvAb0qAxL2VYjJ",
@@ -552,7 +558,8 @@
    "similarity_boost": 0.8,
    "style": 0.3,
    "speed": 1
-  }
+  },
+  "model": "eleven_v4"
  },
  "zl_kell": {
   "voice_id": "L70NoUFMB77HYaszU7TB",
