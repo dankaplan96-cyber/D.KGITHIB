@@ -303,6 +303,8 @@ export class Network extends ChapterBase {
     if (this.hoist.interact(it)) return true;
     switch (it.kind) {
       case 'c10mill':
+        // (#27: a stall about to run out holds through the act, so the sails don't start under his hands)
+        if (this.hoist.stalled()) this.hoist.stallT = Math.max(this.hoist.stallT, 2);
         h.act('use', 1.0, () => {
           this.hoist.stallT = 0;
           this.lightRelay('mill');

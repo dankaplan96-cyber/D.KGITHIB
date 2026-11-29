@@ -50,10 +50,10 @@ export class MillHoist {
     mesh(G, iron, [[torus(0.13, 0.03, 6, 14), 0, JIB_Y - 0.14, R_OUT, 0, Math.PI / 2], [cyl(0.02, 0.02, 0.2, 5), 0, JIB_Y - 0.14, R_OUT, 0, 0, Math.PI / 2]]);
     // moving: the trolley on the jib, the rope (a unit length, scaled), the sling (a plank on two short ropes to a hook)
     this.trolley = mesh(G, iron, [[new THREE.BoxGeometry(0.22, 0.12, 0.26), 0, 0, 0]], false);
-    this.rope = mesh(G, rope, [[cyl(0.022, 0.022, 1, 5), 0, 0.5, 0]], false);
+    this.rope = mesh(G, rope, [[cyl(0.04, 0.04, 1, 6), 0, 0.5, 0]], false);
     this.sling = new THREE.Group(); G.add(this.sling);
     mesh(this.sling, wood, [[new THREE.BoxGeometry(0.62, 0.05, 0.36), 0, 0.025, 0]]);
-    mesh(this.sling, rope, [[cyl(0.015, 0.015, 1.1, 4), -0.29, 0.58, 0, 0, 0, -0.27], [cyl(0.015, 0.015, 1.1, 4), 0.29, 0.58, 0, 0, 0, 0.27], [torus(0.06, 0.014, 5, 10), 0, 1.16, 0]], false);
+    mesh(this.sling, rope, [[cyl(0.025, 0.025, 1.1, 4), -0.29, 0.58, 0, 0, 0, -0.27], [cyl(0.025, 0.025, 1.1, 4), 0.29, 0.58, 0, 0, 0, 0.27], [torus(0.06, 0.014, 5, 10), 0, 1.16, 0]], false);
     this.G = G;
     this.rest();
     this.show();
@@ -83,8 +83,11 @@ export class MillHoist {
   }
   // the sling: braked, it doesn't move; turning, Oku's word and up he goes
   ride() {
-    const g = this.game, ch = this.ch;
+    const ch = this.ch;
     if (!this.turning()) { ch.chain([['hero', 'c10_hoist_still']]); return; }
+    // (Oku's word on the first ride only: a second ride after a fall goes straight up)
+    if (this.saidUp) { this.lift(); return; }
+    this.saidUp = true;
     ch.chain([['oku', 'c10_hoist_up']], () => this.lift());
   }
   lift() {
