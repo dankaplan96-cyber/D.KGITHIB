@@ -227,3 +227,7 @@ What is missing is evidence and an owner decision, so the label is NOT VERIFIED.
   - offline play;
   - itch.io's upload check and its iframe;
   - the workflow's own zip, which will differ from the check zip by its stamp.
+
+## Coordinator: the head checks before publishing (29.11, night)
+
+On `7f9a3d93` (= 838a00b6's game + docs), one at a time, guard < 9: **chapter4 59/59, walkers 37/37, dub-170 23/23, path-ends (desert) 5/5** — RELEASE-181's open item 3 cleared. Item 1 (the shared-library voices' terms) recorded in DUB-170. Item 2 (opening, story-journeys, programs-in-view) goes to the local agent's real GPU (ORDER-95), as in v180. Published to itch.io from this head.
