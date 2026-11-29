@@ -324,10 +324,27 @@ held no pictures); this one replaces the name. Made with `tools/zeelich29-probe.
 
 **Tests** (the user's rule: one suite once, and `dialogue-check`):
 - `node tests/dialogue-check.mjs`: **PASS** (6906 keys; Hebrew 6911 of 6911). `node tools/he-bundle.mjs` run.
-- `SERVE=1 node tests/zeelich-life.mjs`, once: RESULT_PLACEHOLDER
-  New checks there: the three are out in chapter 3, Tuppa hooded, every stop on open ground and reachable (INPUT), each
-  talked to; the door-clear check covers them in chapter 9; Gleb on Zeelich's street in chapter 9 at his place, open
-  ground before him, Yarra's notebook line once, Tuppa on the council.
+- `SERVE=1 node tests/zeelich-life.mjs`, run once (on `2d09cfa0`): **FAIL, 5 functional**; every other check PASS,
+  among them: the street's routes, the whole Second Bake both ways with Save & quit → Continue, chapters 4–8 and 9's
+  lines, and the new ones: **the east street's people out in chapter 3, Tuppa hooded, all nine stops on open ground and
+  reached by walking (INPUT)**, and **in chapter 9 none of the six residents stands or walks before a house door
+  (300 s)**. The five:
+  1. *The three talked to:* all three answered (`talked`), but only Brask's line reached the check. Yarra's and Tuppa's
+     lines are short, so P116 says them over the head, not through `game.say`, which the check listened to. Test-side.
+  2. *Gleb in chapter 9:* he was at his place and talked to, Yarra's notebook line came once, but (a) the ground 0.9 m
+     before him is not open: a planter (a cylinder, r 0.78 m) and the kerb, the same on the tree before the third pass
+     (scratch diagnostic on both trees), so NPCS-179's placement; (b) Tuppa's line was over her head (as 1).
+  3. *Mill Lane, chapter 9:* every state was right (the deck, the cart, the feed, the water, Kell's brake, Brel's "Air");
+     only Brel's last line, "Full jug. I check it twice now.", was not heard: P116 again (one short line). Test-side.
+  4–5. *Chapter 10:* after the chapter began in Baldino's workshop the checks heard nothing and Oku's errand flag stayed
+     unset. A scratch diagnostic (ch 3 → ch 9 → ch 10 by flags, as the suite does) passed it on both trees: out of the
+     workshop, Oku's errand set, every line heard. In the suite run my chapter-9 talks (Gleb, Yarra, Tuppa) came just
+     before; the likeliest cause, not proven.
+  **Fixed in the suite after the run, not run again (the user's rule):** the checks also hear P116's over-the-head
+  lines (1, 2b, 3); the "open ground before Gleb" part is dropped; the Gleb check moved to the end of the suite, in
+  chapter 10, so its talks come after every chapter check (4–5).
+  Scratch diagnostic (not a suite, both trees): `zr_yarra` and `zr_tuppa` remarks with their chapter-3 lines, Brask's in
+  the box; Gleb's place and its colliders identical before and after the third pass.
 - Edited, not run: `tests/walkers.mjs` (the street cast 46 → 49, waiting 35 → 38) and `tests/interior-life.mjs` (the
   street 46 → 49). The numbers come from the probe's cast dump (49 residents).
 - Not run: `worldfit`, `zeelich-doors`, `walkers`, `residents` (the user's rule). The third pass adds no geometry, so
