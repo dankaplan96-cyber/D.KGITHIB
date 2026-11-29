@@ -194,8 +194,12 @@ function snowCapped(geo) {
   if (C && N) {
     const col = C.array.slice(), snow = [0.95, 0.97, 1.0];
     for (let i = 0; i < P.count; i++) {
-      if (P.getY(i) < 1.35) continue;
-      const k = smoothstep(0.28, 0.72, N.getY(i)) * (0.9 + 0.1 * Math.sin(P.getX(i) * 9 + P.getZ(i) * 7));
+      const y = P.getY(i);
+      if (y < 1.35) continue;
+      // (vegetation.js: tier i spans y 1.375 + i … 1.925 + i: its height within the tier, 0 at the skirt, 1 at the top;
+      //  its sides face up too (normal.y ≈ 0.9), so the white fades out down each tier, a cap and a green skirt)
+      const u = Math.min(1, ((y - 1.375) - Math.floor(y - 1.375)) / 0.55);
+      const k = smoothstep(0.55, 0.85, N.getY(i)) * smoothstep(0.3, 0.75, u) * (0.85 + 0.15 * Math.sin(P.getX(i) * 9 + P.getZ(i) * 7));
       if (k <= 0) continue;
       for (let c = 0; c < 3; c++) col[i * 3 + c] += (snow[c] - col[i * 3 + c]) * Math.min(1, k);
     }
