@@ -2280,6 +2280,30 @@ Object.assign(STR.he, {
   ct_p_move: 'תנועה', ct_p_cam: 'סיבוב המצלמה',
 });
 
+// ---- he/controls90.js
+// Hebrew for ../controls90.js (HE-TEXT, docs/lba-maturity/HE-TEXT.md): same keys, same placeholders, same number of
+// entries in a list. A key missing here shows the English.
+
+Object.assign(STR.he, {
+  pad_conn_toast: 'בקר חובר: {name}',
+  pad_lost_toast: 'הבקר התנתק',
+  pad_lost_pause: 'הבקר התנתק: חבר אותו שוב, או לחץ על מקש כדי להמשיך במקלדת.',
+  pad_conn: 'מחובר: {name} (כפתורי {fam})',
+  pf_xbox: 'Xbox', pf_ps: 'PlayStation', pf_generic: 'רגילים',
+  pad_none: 'עדיין אין בקר. חיברת בקר ב־Bluetooth או ב־USB? לחץ על כפתור כלשהו בבקר: הדפדפן מראה בקר רק אחרי הלחיצה הראשונה.',
+  ct_pad_hint2: 'בחר פעולה, ואז לחץ על הכפתור החדש שלה בבקר. החצים או Esc מבטלים. בתפריטים {a} ו־{b}; בעמוד הזה החזק את {b} כדי לחזור.',
+  ct_p_beh_s: 'התנהגויות',
+  ct_tabs_pad: 'ההתקן האחר: הלשוניות שבסוף הרשימה ({k} מהשורה הראשונה).',
+  pr_wait: 'לחץ על כפתור…',
+  pr_set: '{a}: {k}',
+  pr_swap: '{a} ו־{b} החליפו כפתורים',
+  pr_cancel: 'שום דבר לא השתנה',
+  pr_reset: 'הכפתורים של הבקר חזרו לברירת המחדל',
+  pt_title: 'נסה את הכפתורים:', pt_move: 'תנועה', pt_cam: 'מצלמה', pt_beh: 'התנהגויות',
+  pad_rumble: 'רטט',
+  set_h_rumble: 'רטט קצר בבקר כשטווינסן נפגע (איפה שהדפדפן מאפשר).',
+});
+
 // ---- he/cschool.js
 // Hebrew for ../cschool.js (HE-TEXT, docs/lba-maturity/HE-TEXT.md): same keys, same placeholders, same number of entries
 // in a list. A key missing here shows the English.

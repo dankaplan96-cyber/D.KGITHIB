@@ -2,6 +2,7 @@
 // own small 3D model (itemlook.js), the selected one turning, and larger beside its name and description; the
 // painted icons below stay as the fallback where WebGL is unavailable (and paint the paper items' faces). The journal
 // lists what happened so far, chapter by chapter. One panel, two tabs (INVENTORY-CALM, below), the game paused behind it.
+import { keyHtml } from './padglyph.js';   // (ORDER-90)
 import { t, keyHints, hintLine } from './i18n.js';
 import { keyFor, keyLabel } from '../engine/input.js';
 import { Glyphs, padGlyph } from './padglyph.js';
@@ -310,7 +311,8 @@ export class Inventory {
     const g = this.game, sel = this.current();
     let text = '';
     if (sel) {
-      const full = t('itd_' + sel.id, { k: K('ball'), e: K('interact') }) + (sel.id === 'ball' && g.story.magic ? ' ' + g.story.magic.ballNote() : '');
+      const KG = (a) => (g.input?.lastDevice === 'pad' ? keyHtml(g.input, a) : K(a));   // (ORDER-90: on a pad, the button's glyph, not its letter)
+      const full = t('itd_' + sel.id, { k: KG('ball'), e: KG('interact') }) + (sel.id === 'ball' && g.story.magic ? ' ' + g.story.magic.ballNote() : '');
       const [lead, rest] = splitLead(full);
       const amount = sel.n == null ? '' : ` <span>${sel.id === 'ball' ? t('it_level', { n: sel.n }) : typeof sel.n === 'number' ? '× ' + sel.n : esc(sel.n)}</span>`;
       const acts = `<button type="button" class="inv-more" aria-expanded="${this.more}">${keyHints(t(this.more ? 'inv_less' : 'inv_more') + kb(this.keyOf('more')))}</button>`

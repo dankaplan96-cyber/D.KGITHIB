@@ -28,7 +28,8 @@ import { ShadowCull, cellFor, MIN_PX } from './engine/shadowcull.js';
 import { DrawBatch, warmLayers, runFor } from './engine/drawbatch.js';
 import { TEXARRAY } from './engine/texarray.js';
 import { warmShadowPrograms, warmPassPrograms, syncWarm, warmMaterial } from './engine/warmup.js';
-import { Input, applyBindings, setKeyScheme, keyFor, keyLabel, REBINDABLE } from './engine/input.js';
+import { Input, applyBindings, setKeyScheme, keyFor, keyLabel, REBINDABLE, applyPadBindings, padButtonOf, padDefaultOf, padInfo, padName, PAD_BTN, PAD_REBINDABLE } from './engine/input.js';
+import './game/text/controls90.js';   // (ORDER-90: connecting a pad, its rebinding, its test strip)
 import { CameraRig } from './engine/camera.js';
 import { lerp, angleDiff, dampAngle } from './engine/math.js';
 import { buildWorldSteps, POI, QUAY, rocksOutOfMasonry } from './game/world.js';
@@ -312,13 +313,17 @@ const SHOP = [
 
 // CONTROLS-157 (P157): each device's own camera tuning and the pad's button names (Settings → Controls → Advanced).
 // The defaults are the game's rates before: sensitivity 1, nothing inverted, the sticks' dead zone 0.18.
-const CAM_TUNE_DEFAULTS = { kbCamSens: 1, kbInvert: 'off', padCamSens: 1, padInvert: 'off', padDead: 0.18, padGlyphs: 'auto' };
+const CAM_TUNE_DEFAULTS = { kbCamSens: 1, kbInvert: 'off', padCamSens: 1, padInvert: 'off', padDead: 0.18, padGlyphs: 'auto', padRumble: 'off' };   // (ORDER-90: padRumble, off as the game always was)
 const INVERTS = ['off', 'y', 'x', 'xy'];
 function checkCamTune(s) {
   const num = (k, lo, hi) => { const v = +s[k]; s[k] = Number.isFinite(v) ? Math.min(hi, Math.max(lo, Math.round(v * 100) / 100)) : CAM_TUNE_DEFAULTS[k]; };
   num('kbCamSens', 0.25, 2); num('padCamSens', 0.25, 2); num('padDead', 0.05, 0.4);
   for (const k of ['kbInvert', 'padInvert']) if (!INVERTS.includes(s[k])) s[k] = 'off';
   if (!['auto', 'xbox', 'ps'].includes(s.padGlyphs)) s.padGlyphs = 'auto';
+  if (!['off', 'on'].includes(s.padRumble)) s.padRumble = 'off';
+  // (ORDER-90: the pad's rebound buttons { action: button 0..11 }; anything else is dropped)
+  const pk = s.padKeys && typeof s.padKeys === 'object' && !Array.isArray(s.padKeys) ? s.padKeys : {};
+  s.padKeys = Object.fromEntries(Object.entries(pk).filter(([a, i]) => PAD_REBINDABLE.includes(a) && Number.isInteger(i) && i >= 0 && i < PAD_BTN.length));
 }
 
 class Game {
@@ -516,6 +521,14 @@ class Game {
     this.audio.setMood('title');
     this.env.onThunder = () => this.audio.play('thunder');
     this.input = new Input(this.renderer.canvas);
+    // ORDER-90: a pad connected or lost. The browser shows a pad only after its first button press (a Bluetooth pad too):
+    // the toast comes then, and the Controls page's line says so before. A pad lost while it was in use in play pauses
+    // the game and the pause screen says why; reconnected while that pause is up, play resumes; a key goes on with the
+    // keyboard.
+    if (typeof addEventListener !== 'undefined') {
+      addEventListener('gamepadconnected', (e) => this.padConnected(e.gamepad));
+      addEventListener('gamepaddisconnected', (e) => this.padLost(e.gamepad));
+    }
     this.camRig = new CameraRig(this.camera, this.terrain, this.physics);
     this.camRig.occ = () => (this.room ? (this.room.occ || null) : this.world.occ);   // the scenery volumes for the play camera: Citadel's (Game.occluders), an outdoor room's own (game/roomocc.js)
     this.camRig.relative = () => this.settings.controls !== 'classic';   // (CAM-2: camera-relative controls: the free orbit never turns by itself)
@@ -1886,9 +1899,12 @@ class Game {
   menuButtons() {
     if (!this.screen) return [];
     if (this.screen === 'settings') return this.settingsItems();
-    const keys = this.screen === 'controls' && this.ctab !== 'pad' ? '#rebind .keybtn, ' : '';   // (CONTROLS-157: the gamepad's list has no keys to pick)
+    const keys = this.screen === 'controls' ? (this.ctab !== 'pad' ? '#rebind .keybtn, ' : '#padmap .padbtn, ') : '';   // (ORDER-90: the pad's buttons can be picked)
     // (a button not shown — the desktop's Quit Game in a browser, the developer tools without their flag — is not a stop)
-    return [...document.querySelectorAll(`#${this.screen} :is(${keys}.menu button):not(:disabled)`)].filter((b) => (b.offsetParent !== null || !b.closest('.desktop-only, .dev-only')) && !(this.screen === 'controls' && this.ctab === 'pad' && b.dataset.act === 'resetkeys'));
+    const list = [...document.querySelectorAll(`#${this.screen} :is(${keys}.menu button):not(:disabled)`)].filter((b) => (b.offsetParent !== null || !b.closest('.desktop-only, .dev-only')));
+    // (ORDER-90: the controls page's tab bar in the arrows' reach, last: the selection opens on the first row, and Up from it wraps to the tabs)
+    if (this.screen === 'controls') list.push(...document.querySelectorAll('#controls .ct-tabs button'));
+    return list;
   }
   focusMenu(scroll = false) {
     const btns = this.menuButtons();
@@ -2121,7 +2137,7 @@ class Game {
       case 'settings': case 'controls': this.openChild(a); break;
       // INVENTORY-CALM: the pause menu's Journal: the inventory window on its Journal tab; it shuts back to this menu
       case 'journal': if (this.state !== 'pause' || !this.hero) break; this.hideScreens(); this.setState('inventory'); this.inventory.show(true, { tab: 'journal', from: 'pause' }); this.input.clearEdges?.(); break;
-      case 'resetkeys': this.settings.keys = {}; this.applySettings(); this.buildRebind(); break;
+      case 'resetkeys': if (this.ctab === 'pad') { this.settings.padKeys = {}; this._padNote = t('pr_reset'); } else this.settings.keys = {}; this.applySettings(); this.buildRebind(); break;   // (ORDER-90: each tab resets its own device)
       case 'back': this.closeChild(); break;
       case 'exitapp': window.desktop?.quit(); break; // (the desktop app only: desktop/preload.js)
       case 'resume': {
@@ -2172,7 +2188,31 @@ class Game {
   // While it is up nothing but the menu changes the game's state (setState: a story's timer or a scene's callback that
   // fires meanwhile is kept for Resume), and a door's fade waits (updateTransition): the menu, the keys and the scene behind
   // it can no longer come apart (a talk or a room started under the open menu left it shown and dead)
+  // ORDER-90: a pad came (the toast names it; a pause the loss made ends) or went (in play with it in use: a pause)
+  padConnected(p) {
+    const P = padInfo(p);
+    this.hud?.toast?.('pad_conn_toast', { name: P.name });
+    if (this.screen === 'controls') { this.padStatus(); this.padDraw(); }
+    if (this._padLostPause && this.state === 'pause') { this._padLostPause = false; this.setPadLostLine(false); this.act('resume'); }
+  }
+  padLost(p) {
+    if ([...(navigator.getGamepads?.() || [])].some((x) => x && x.connected && x.index !== p?.index)) return;   // (another pad is still there)
+    if (this.screen === 'controls') { this.padStatus(); this.padDraw(); }
+    if (this.state === 'play' && !this.trans && this.input.lastDevice === 'pad') {
+      this.pause();
+      if (this.state !== 'pause') return;
+      this._padLostPause = true; this.setPadLostLine(true);
+      const k = (ev) => {
+        if (ev.code === 'Escape') return;   // (Esc is the pause menu's own Resume)
+        removeEventListener('keydown', k, true);
+        if (this._padLostPause && this.state === 'pause') { this._padLostPause = false; this.setPadLostLine(false); this.input.lastDevice = 'kbd'; this.act('resume'); }
+      };
+      addEventListener('keydown', k, true);
+    } else this.hud?.toast?.('pad_lost_toast');
+  }
+  setPadLostLine(on) { const el = typeof document !== 'undefined' && document.getElementById('pause-padlost'); if (!el) return; el.textContent = on ? t('pad_lost_pause') : ''; el.classList.toggle('hidden', !on); }
   pause() {
+    if (this._padLostPause) { this._padLostPause = false; this.setPadLostLine(false); }
     if (this.state === 'cinematic' && this.cine) { this.pauseThumb = null; this.cine.pause(); this.pausedFrom = null; this.setState('pause'); this.showScreen('pause'); return; }
     if (this.trans) { if (PAUSE_FROM.has(this.state)) this._pauseWanted = true; return; }
     if (!PAUSE_FROM.has(this.state)) return;
@@ -2401,6 +2441,7 @@ class Game {
       tips: () => t('set_h_tips_' + (s.tips === 'off' ? 'off' : 'on')),
       textSize: () => t('set_h_tsz'),
       shake: () => t('set_h_shake'),
+      padRumble: () => t('set_h_rumble'),   // (ORDER-90)
       keys: () => t('set_h_keys'),
       // (CONTROLS-157: each device's own rows)
       kbCamSens: () => t('set_h_kbsens', { l: L('camL'), r: L('camR') }), kbInvert: () => t('set_h_kbinv'),
@@ -2485,26 +2526,120 @@ class Game {
     this.buildPadMap();
     this.ctTab(this.ctab || 'kbd');
   }
-  // CONTROLS-157: the gamepad's layout (its buttons are fixed): each control's glyph beside what it does, in the button
-  // style in use, two columns as the keyboard's list
+  // CONTROLS-157 / ORDER-90: the gamepad's page. Its twelve buttons are rebindable (pick a row, press the new button on
+  // the pad; the d-pad or Esc cancels; a button already taken swaps with it); the sticks and the d-pad are fixed. Beside
+  // the list a drawing of the pad (our own line art, by the pad's family) names what each button does; under them the
+  // test strip lights an action while its button is held. The line above says which pad is connected.
   buildPadMap() {
     const el = $('#padmap'); if (!el) return;
-    const I = this.input, g = (c) => ctrlHtml(I, c);
-    const rows = [
-      [t('ct_p_move'), g('ls')], [t('ct_p_cam'), g('rs')],
-      ...['normal', 'athletic', 'aggressive', 'discreet'].map((b, i) => [t('ct_p_beh', { b: t('beh_' + b) }), g(['du', 'dr', 'dd', 'dl'][i])]),
-      [t('ct_p_a'), g('a')], [t('ct_dodge'), g('b')], [t('ct_attack'), g('x')], [t('ct_ball'), g('y')],
-      [t('ct_swap'), g('lb')], [t('ct_focus'), g('rb')], [t('ct_p_lt'), g('lt')], [t('ct_wheel'), g('rt')],
-      [t('ct_inv'), g('view')], [t('ct_pause'), g('menu')], [t('ct_view'), g('l3')], [t('ct_p_r3'), g('r3')],
-      [t('ct_p_menus'), g('dpad') + g('a') + g('b')],   // (the pages' LB / RB: the line under the list)
-    ];
-    const esc = (x) => String(x).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
-    el.innerHTML = rows.map(([d, k]) => `<div class="krow"><span class="kdesc">${esc(d)}</span><span class="kglyph">${k}</span></div>`).join('');
+    const I = this.input, g = (c) => ctrlHtml(I, c), esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+    const fixedRows = [[t('ct_p_move'), g('ls')], [t('ct_p_cam'), g('rs')],
+      ...['normal', 'athletic', 'aggressive', 'discreet'].map((b, i) => [t('ct_p_beh', { b: t('beh_' + b) }), g(['du', 'dr', 'dd', 'dl'][i])])];
+    const DESC = { action: 'ct_p_a', dodge: 'ct_dodge', attack: 'ct_attack', ball: 'ct_ball', swap: 'ct_swap', focus: 'ct_focus', map: 'ct_p_lt', weapons: 'ct_wheel', inventory: 'ct_inv', pause: 'ct_pause', view: 'ct_view', r3: 'ct_p_r3' };
+    const moved = (a) => padButtonOf(a) !== padDefaultOf(a);
+    el.innerHTML = fixedRows.map(([d, k]) => `<div class="krow"><span class="kdesc">${esc(d)}</span><span class="kglyph">${k}</span></div>`).join('')
+      + PAD_REBINDABLE.map((a) => `<div class="krow"><span class="kdesc">${esc(t(DESC[a]))}</span><button class="padbtn${moved(a) ? ' moved' : ''}${this._padWait?.a === a ? ' wait' : ''}" data-pact="${a}" aria-label="${esc(t(DESC[a]))}">${this._padWait?.a === a ? esc(t('pr_wait')) : g(PAD_BTN[padButtonOf(a)])}</button></div>`).join('')
+      + `<div class="krow"><span class="kdesc">${esc(t('ct_p_menus'))}</span><span class="kglyph">${g('dpad') + g('a') + g('b')}</span></div>`;
     el.style.setProperty('--rows', Math.ceil(el.children.length / 2));
+    el.querySelectorAll('.padbtn').forEach((b) => b.addEventListener('click', () => this.startPadWait(b.dataset.pact)));
+    const G = new Glyphs(I), hint = $('#controls .padhint');
+    if (hint) hint.innerHTML = G.fill(hintLine(t('ct_pad_hint2', { a: G.c('a'), b: G.c('b') })));
+    this.padStatus(); this.padDraw(); this.padTestBuild();
+  }
+  // which pad is connected (its name and its family's buttons), or how to make one show up; and the last change
+  padStatus() {
+    const el = $('#controls .padstatus'); if (!el) return;
+    const pads = typeof navigator !== 'undefined' && navigator.getGamepads ? [...navigator.getGamepads()].filter((p) => p && p.connected) : [];
+    const P = pads[0] ? padInfo(pads[0]) : null;
+    const line = P ? t('pad_conn', { name: P.name, fam: t('pf_' + P.family) }) : t('pad_none');
+    el.textContent = line + (this._padNote ? ' · ' + this._padNote : '');
+    this._padSeen = pads.length;
+  }
+  // the drawing: the pad's outline, its buttons (the family's names) and, at the sides, what each button does now
+  padDraw() {
+    const el = $('#paddraw'); if (!el) return;
+    const I = this.input, st = I.style(), nm = (c) => padName(c, st), esc = (x) => String(x).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
+    const X = 190;   // (the pad's left edge in the drawing)
+    const at = { a: [X + 190, 118], b: [X + 212, 96], x: [X + 168, 96], y: [X + 190, 74], lb: [X + 52, 26], rb: [X + 188, 26], lt: [X + 52, 8], rt: [X + 188, 8], view: [X + 98, 84], menu: [X + 142, 84], l3: [X + 52, 96], r3: [X + 154, 146] };
+    const act = {}; for (const a of PAD_REBINDABLE) act[PAD_BTN[padButtonOf(a)]] = t(a === 'r3' ? 'kb_tswitch' : 'kb_' + a);
+    // labels: the left side's controls on the left, the right side's on the right
+    const L = [['lt', 14], ['lb', 36], ['view', 66], ['l3', 100]], R = [['rt', 14], ['rb', 36], ['menu', 58], ['y', 78], ['x', 98], ['b', 118], ['a', 138], ['r3', 164]];
+    let s = `<svg viewBox="0 0 640 206" role="img"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">`;
+    s += `<path d="M${X + 30} 40 Q${X + 120} 30 ${X + 210} 40 Q${X + 246} 46 ${X + 252} 96 L${X + 262} 168 Q${X + 262} 188 ${X + 238} 184 Q${X + 214} 180 ${X + 196} 150 L${X + 44} 150 Q${X + 26} 180 ${X + 2} 184 Q${X - 22} 188 ${X - 22} 168 L${X - 12} 96 Q${X - 6} 46 ${X + 30} 40 Z"/>`;
+    s += `<rect x="${X + 34}" y="20" width="36" height="10" rx="4"/><rect x="${X + 170}" y="20" width="36" height="10" rx="4"/><rect x="${X + 38}" y="2" width="28" height="12" rx="5"/><rect x="${X + 174}" y="2" width="28" height="12" rx="5"/>`;
+    s += `<circle cx="${X + 52}" cy="96" r="13"/><circle cx="${X + 154}" cy="146" r="13"/>`;   // the sticks (their clicks: L3, R3)
+    s += `<path d="M${X + 84} 128 h10 v-10 h8 v10 h10 v8 h-10 v10 h-8 v-10 h-10 Z"/>`;   // the d-pad
+    for (const c of ['a', 'b', 'x', 'y']) s += `<circle cx="${at[c][0]}" cy="${at[c][1]}" r="10"/>`;
+    s += `<rect x="${X + 91}" y="79" width="14" height="10" rx="4"/><rect x="${X + 135}" y="79" width="14" height="10" rx="4"/></g>`;
+    s += `<g font-size="11" font-weight="bold" text-anchor="middle" fill="currentColor">`;
+    for (const c of ['a', 'b', 'x', 'y']) s += `<text x="${at[c][0]}" y="${at[c][1] + 3.5}">${esc(nm(c))}</text>`;
+    s += `</g><g font-size="15" fill="currentColor"><g stroke="currentColor" stroke-width="0.8" opacity="0.55">`;
+    for (const [c, y] of L) s += `<path d="M${X - 34} ${y - 4} L${at[c][0] - 14} ${at[c][1]}" fill="none"/>`;
+    for (const [c, y] of R) s += `<path d="M${X + 276} ${y - 4} L${at[c][0] + 12} ${at[c][1]}" fill="none"/>`;
+    s += `</g>`;
+    for (const [c, y] of L) s += `<text x="${X - 38}" y="${y}" text-anchor="end"><tspan font-weight="bold">${esc(nm(c))}</tspan> ${esc(act[c] || '')}</text>`;
+    for (const [c, y] of R) s += `<text x="${X + 280}" y="${y}"><tspan font-weight="bold">${esc(nm(c))}</tspan> ${esc(act[c] || '')}</text>`;
+    s += `<text x="${X + 98}" y="198" text-anchor="middle">${esc(nm('dpad'))}: ${esc(t('ct_p_beh_s'))}</text></g></svg>`;
+    el.innerHTML = s;
+  }
+  // the test strip: one chip per action (the sticks and the d-pad too); lit while held (padTestStep, every frame)
+  padTestBuild() {
+    const el = $('#padtest'); if (!el) return;
+    const I = this.input, g = (c) => ctrlHtml(I, c), esc = (x) => String(x).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
+    const chips = [['move', g('ls'), t('pt_move')], ['cam', g('rs'), t('pt_cam')], ['dpad', g('dpad'), t('pt_beh')],
+      ...PAD_REBINDABLE.map((a) => [a, g(PAD_BTN[padButtonOf(a)]), t(a === 'r3' ? 'kb_tswitch' : 'kb_' + a)])];
+    el.innerHTML = `<span class="pt-title">${esc(t('pt_title'))}</span>` + chips.map(([k, gl, n]) => `<span class="pt-chip" data-pt="${k}">${gl}<span>${esc(n)}</span></span>`).join('');
+  }
+  padTestStep() {
+    const el = $('#padtest'); if (!el || !el.offsetParent) return;
+    const I = this.input, ax = I.padAxes || [0, 0, 0, 0];
+    const on = { move: ax[0] !== 0 || ax[1] !== 0, cam: ax[2] !== 0 || ax[3] !== 0, dpad: ['b1', 'b2', 'b3', 'b4'].some((a) => I.now.has(a) && I.lastDevice === 'pad') };
+    for (const a of PAD_REBINDABLE) on[a] = I.lastDevice === 'pad' && I.now.has(a);
+    for (const c of el.querySelectorAll('.pt-chip')) c.classList.toggle('lit', !!on[c.dataset.pt]);
+    // a pad that came or went while the page is open: the line above says so
+    const n = navigator.getGamepads ? [...navigator.getGamepads()].filter((p) => p && p.connected).length : 0;
+    if (n !== this._padSeen) { this.padStatus(); this.padDraw(); }
+  }
+  // a pad button awaited for an action: the first button pressed (not one already held when the wait began) takes it
+  startPadWait(a) {
+    this._rebindOff?.();
+    const p = [...(navigator.getGamepads?.() || [])].find((x) => x && x.connected);
+    this._padWait = { a, t0: performance.now(), held: new Set(p ? p.buttons.map((b, i) => (b.pressed ? i : -1)).filter((i) => i >= 0) : []) };
+    this._padNote = ''; const sel = this.menuSel; this.buildPadMap(); this.menuSel = sel; this.focusMenu();
+    const esc = (e) => { if (e.code === 'Escape') { e.preventDefault(); e.stopPropagation(); this.endPadWait(null); } };
+    this._padWaitOff = () => { removeEventListener('keydown', esc, true); this._padWaitOff = null; };
+    addEventListener('keydown', esc, true);
+  }
+  padWaitStep() {
+    const W = this._padWait; if (!W) return;
+    const p = [...(navigator.getGamepads?.() || [])].find((x) => x && x.connected);
+    if (performance.now() - W.t0 > 8000) return this.endPadWait(null);   // (nothing pressed: given up)
+    if (!p) return;
+    for (let i = 0; i < p.buttons.length; i++) {
+      const on = !!p.buttons[i]?.pressed;
+      if (!on) { W.held.delete(i); continue; }
+      if (W.held.has(i)) continue;
+      if (i >= 12) return this.endPadWait(null);   // (the d-pad cancels)
+      if (i < PAD_BTN.length) return this.endPadWait(i);
+    }
+  }
+  endPadWait(i) {
+    const W = this._padWait; this._padWait = null; this._padWaitOff?.();
+    if (W && i != null) {
+      const name = (a) => t(a === 'r3' ? 'kb_tswitch' : 'kb_' + a);
+      const keys = { ...(this.settings.padKeys || {}) }; delete keys[W.a]; keys[W.a] = i;
+      this.settings.padKeys = keys; this.applySettings();
+      const sw = (this.padSwaps || []).find(([a]) => a === W.a);
+      this._padNote = sw ? t('pr_swap', { a: name(sw[0]), b: name(sw[1]) }) : t('pr_set', { a: name(W.a), k: padName(PAD_BTN[i], this.input.style()) });
+      this.audio.play('select');
+    } else if (W) { this._padNote = t('pr_cancel'); this.audio.play('blip'); }
+    const sel = this.menuSel; this.buildPadMap(); this.menuSel = sel; this.focusMenu();
+    this.input.clearEdges?.();   // (the button just taken doesn't also act on the menu)
   }
   // the controls page's tab: 'kbd' (the keys, rebindable) or 'pad' (the gamepad's layout); chosen when the page opens
   // by the device in use, turned by its tabs, Tab, or LB / RB — never by a device change while it is open
   ctTab(tab) {
+    if (this._padWait) this.endPadWait(null);   // (ORDER-90)
     this.ctab = tab === 'pad' ? 'pad' : 'kbd';
     const C = $('#controls'); if (!C) return;
     C.dataset.ctab = this.ctab;
@@ -2515,13 +2650,13 @@ class Game {
   ctHint() {
     const el = $('#controls .kpad'); if (!el) return;
     const G = new Glyphs(this.input), pad = this.input.lastDevice === 'pad';
-    const txt = t('ct_tabs_k', { k: pad ? `${G.c('lb')} / ${G.c('rb')}` : keyLabel(keyFor('cycle')) });
+    const txt = pad && this.ctab === 'pad' ? t('ct_tabs_pad', { k: G.c('du') }) : t('ct_tabs_k', { k: pad ? `${G.c('lb')} / ${G.c('rb')}` : keyLabel(keyFor('cycle')) });
     el.innerHTML = G.fill(hintLine(txt));
   }
   // Tab (Shift+Tab), or LB / RB on a pad: the other tab (two tabs: either way is the other one); true when it turned
   controlsTabNav() {
     const i = this.input, pad = i.lastDevice === 'pad';
-    if (!(i.pressed('cycle') || (pad && (i.pressed('swap') || i.pressed('focus'))))) return false;
+    if (!(i.pressed('cycle') || (pad && this.ctab !== 'pad' && (i.pressed('swap') || i.pressed('focus'))))) return false;   // (ORDER-90: on the pad's tab LB / RB are the test strip's; the tab bar, reached by the d-pad, turns it)
     this.ctTab(this.ctab === 'pad' ? 'kbd' : 'pad'); this.audio.play('blip');
     this.menuSel = 0; this.focusMenu(true);
     return true;
@@ -2536,7 +2671,7 @@ class Game {
     // hand from then on; Settings' Auto chip sets qualityAuto and the governor's tier
     if (this.settings.qualityAuto && this.autoQ && this.settings.quality !== this.autoQ.tier()) this.settings.qualityAuto = false;
     { const f = String(this.settings.fps); this.settings.fps = f === '30' || f === '60' ? f : 'auto'; }   // (FPS30: 'auto' is Unlimited — the old "As the screen" / "Off"; anything else unknown too)
-    const s = this.settings, was = this._applied || {}, now = { ...s, keys: JSON.stringify(s.keys || {}) };
+    const s = this.settings, was = this._applied || {}, now = { ...s, keys: JSON.stringify(s.keys || {}), padKeys: JSON.stringify(s.padKeys || {}) };
     const changed = (k) => now[k] !== was[k];
     if (changed('keys') || changed('controls')) { setKeyScheme(s.controls); applyBindings(s.keys || {}); }
     // CONTROLS-157: each device's camera tuning and the pad's button names
@@ -2544,7 +2679,8 @@ class Game {
     { const inv = (v) => ({ invX: v === 'x' || v === 'xy', invY: v === 'y' || v === 'xy' });
       Object.assign(this.input.tune.kbd, { sens: s.kbCamSens }, inv(s.kbInvert));
       Object.assign(this.input.tune.pad, { sens: s.padCamSens, dead: s.padDead }, inv(s.padInvert));
-      this.input.padStyle = s.padGlyphs; }
+      this.input.padStyle = s.padGlyphs; this.input.rumbleOn = s.padRumble === 'on'; }
+    if (changed('padKeys')) this.padSwaps = applyPadBindings(s.padKeys || {});   // (ORDER-90: the pad's rebound buttons)
     if (changed('lang') || changed('keys')) {
       setLang(s.lang);
       document.documentElement.lang = s.lang;
@@ -3691,11 +3827,18 @@ class Game {
   menuNav() {
     const btns = this.menuButtons();
     const i = this.input;
+    if (this.screen === 'controls' && this.ctab === 'pad') this.padTestStep();   // (ORDER-90: the test strip, the pad's line)
     // (while a key is awaited, the keys belong to the rebinding; a pad's B or Menu gives it up)
-    if (this._rebindOff) { if (i.lastDevice === 'pad' && (i.pressed('dodge') || i.pressed('pause'))) { this.cancelRebind(); this.audio.play('select'); } return false; }
+    if (this._rebindOff) { if (i.lastDevice === 'pad' && (i.pressed('p_back') || i.pressed('pause'))) { this.cancelRebind(); this.audio.play('select'); } return false; }
+    if (this._padWait) { this.padWaitStep(); return false; }   // (ORDER-90: a pad button awaited: the pad belongs to it)
     if (!btns.length) return false;
     if (this.screen === 'settings' && i.lastDevice !== this._descDev) { this._descDev = i.lastDevice; this.syncSettingsUI(); }   // (the keys or the pad's buttons, as in use)
-    if (i.menu('back') && CHILD_SCREENS.has(this.screen)) { this.audio.play('select'); this.act('back'); return true; }
+    // (ORDER-90: on the pad's tab a short B is the test strip's; holding it 0.6 s, or Menu, goes back)
+    const padTab = this.screen === 'controls' && this.ctab === 'pad' && i.lastDevice === 'pad';
+    if (padTab && i.pressed('p_back')) this._bAt = performance.now();
+    const holdB = padTab && i.now.has('p_back') && this._bAt && performance.now() - this._bAt > 600;
+    if (holdB) this._bAt = 0;
+    if ((padTab ? holdB || i.pressed('pause') : i.menu('back')) && CHILD_SCREENS.has(this.screen)) { this.audio.play('select'); this.act('back'); return true; }
     if (this.screen === 'settings' && this.settingsNav(btns)) return false;
     if (this.screen === 'loadgame' && this.slotNav(btns)) return false;
     if (this.screen === 'controls' && this.controlsTabNav()) return false;
