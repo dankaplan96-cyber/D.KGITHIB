@@ -31,10 +31,11 @@ import { islePhase } from '../islandlife.js';
 import { OTRHOTEL_AT } from '../otrhotel.js';
 import { buildCitadelBits, buildBazooBits, buildKeshBits, AMOS_ROCK, PITCH, BLOOP, GLEB_SPOTS, LEONE_AT, KROPT } from '../npcs179world.js';
 import '../text/npcs179.js';
+import { D73 } from '../desert73.js';   // (DESERT-73, ?desert73=new: the old wise man on the Hacienda's roof)
 
 export const BLOOP_PAY = 15;
 const PI = Math.PI;
-const COLORS = { amos: '#c8a070', leone: '#d8b0c0', anatole: '#a8d0a0', carlo: '#d0c0a0', johnny: '#f0f0f0', kroptman: '#b8b890', gleb: '#a8c8f0' };
+const COLORS = { amos: '#c8a070', leone: '#d8b0c0', anatole: '#a8d0a0', carlo: '#d0c0a0', johnny: '#f0f0f0', kroptman: '#b8b890', gleb: '#a8c8f0', wiseman: '#e8d8a8' };
 // each one's body, clothes (characters.js DRESS_ROLES) and the small pieces that tell them apart (npckit179.js)
 const CAST = [
   { id: 'amos', char: 'lharMan', colors: { tunic: '#7a5a3a', tunicTrim: '#5a3e26', pants: '#4a4a5a', belt: '#3a2a1a' }, kit: ['drops'] },
@@ -44,6 +45,9 @@ const CAST = [
   { id: 'johnny', char: 'ztri1', colors: { tunic: '#f4f2ea', pants: '#f4f2ea', shoes: '#c8a050', hair: '#f2d890', tie: '#d8b04a' }, kit: ['shades', 'scarf'] },
   { id: 'kroptman', char: 'sphero1', colors: { tunic: '#6a7048', tunicTrim: '#4a5032', shoes: '#2a2a20' }, kit: ['beret', 'medals', 'stick'] },
   { id: 'gleb', char: 'sphero2', colors: { tunic: '#4a6a8a', tunicTrim: '#c8a868', shoes: '#3a2a1a' }, kit: ['roundSpecs', 'notebook', 'satchel'] },
+  // DESERT-73 (?desert73=new): LBA2's old wise man of Desert Island, on the Hacienda's roof again, as in LBA2 (LBA2-NPCS.md);
+  // no snake, no flute. Only with the switch (an old save never lists him: no flag is his)
+  ...(D73 ? [{ id: 'wiseman', char: 'lharElder', colors: { tunic: '#e2d4b4', tunicTrim: '#a8763a', belt: '#7a4a2a', pants: '#8a7a5a' }, kit: ['stick'] }] : []),
 ];
 export const N179_IDS = CAST.map((c) => c.id);
 
@@ -86,6 +90,11 @@ export class Npcs179 extends ChapterBase {
         buildKeshBits(this.game);
         const o = R.group.position, p = PITCH.people[id], kneel = this.pose.pitch === id;
         return { x: o.x + p.x, z: o.z + p.z, a: p.a, anim: kneel ? 'kneelWork' : null, track: null };
+      }
+      case 'wiseman': {   // (DESERT-73: on the Hacienda's bar roof, by its east parapet: talked to from the path below)
+        if (!this.at('dig')) return null;
+        const H = this.built('desert')?.hacienda; if (!H?.sage) return null;
+        return { x: H.sage.x, y: H.roofY, z: H.sage.z, a: Math.PI / 2, anim: null, pin: true, track: null };
       }
       case 'johnny': {
         if (islePhase(this.story) == null) return null;
@@ -204,6 +213,10 @@ export class Npcs179 extends ChapterBase {
         return c([st === 'ord' ? cyc('kroptC', ['kr_mon', 'kr_1']) : 'kr_mend']);
       }
       case 'gleb': return this.glebTalk(npc, c, cyc);
+      case 'wiseman': {   // (DESERT-73: the temple's line only once chapter 4 has found it)
+        if (st !== 'ord') return c([st === 'crisis' ? 'wm_crisis' : 'wm_after']);
+        return c([cyc('wiseman', this.story.index > this.ix('dig') ? ['wm_0', 'wm_1', 'wm_dig', 'wm_2'] : ['wm_0', 'wm_1', 'wm_2'])]);
+      }
     }
     return false;
   }
@@ -226,7 +239,7 @@ export class Npcs179 extends ChapterBase {
   glebNotes() {
     const k = this.ck, out = ['gl_1', 'gl_2'];
     if (k === 'home' || !this.at('dig')) out.push('gl_bloop', 'gl_square');
-    else if (!this.at('pass')) out.push('gl_kesh');
+    else if (!this.at('pass')) out.push(D73 ? 'gl_kesh73' : 'gl_kesh');
     else out.push('gl_zee', ...(this.built('zeelich')?.z29 ? ['gl_zee2'] : []));   // (#29 third pass: the east street's people)
     if (this.state() === 'crisis') out.push('gl_crisis');
     return out;

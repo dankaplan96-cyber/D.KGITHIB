@@ -28,6 +28,7 @@ import { crystalGem, linkedCore, asShell } from './crystallook.js';
 import { tm, pm, ctex, bbox, cyl, lathe, tube, cached, frame, scaleUV, TILE } from './kit.js';
 import { fitAdd } from './worldfit.js';
 import { roomOcc, occCollider } from './roomocc.js';
+import { D73, HACIENDA } from './desert73.js';   // (DESERT-73, ?desert73=new: the Hacienda)
 import { rng, smoothstep } from '../engine/math.js';
 
 // ------------------------------------------------------------------ the places (local metres, desert.js's frame)
@@ -535,8 +536,36 @@ export function buildOldPlaces(C) {
   // Kesh's south houses: jars at their corners (clear of their doors, the containers and the people's places)
   for (const [x, z, c] of [[-33.0, 12.4, '#d8a050'], [-32.4, 13.2, '#c86a3a'], [-39.4, 18.2, '#a85030'], [-46.6, 19.4, '#d8a050'], [-47.6, 19.15, '#c86a3a']]) jar(x, z, c, 0.9);   // (PLACE-3: the last one out of the house's back wall: 41 cm in it)
 
-  // PURPOSES (3.11.2026): the three old doors kept are lived in; their doors are story/purposes.js's (d.own: no "Locked.")
   const own = (id) => { const d = R.shutDoors.find((e) => e.id === id); if (d) d.own = true; return d || null; };
+  // ================================================================ DESERT-73 (?desert73=new): the Hacienda, LBA2's scene 24
+  // (the walled block DECLUTTER cut on 3.11, back with a use: desert73.js HACIENDA). The original's numbers put the bar
+  // house (body 95) 4.46 m along x and 7.43 m along z, the guest house (body 94) 6.69 × 7.43, both on the 1.71 m terrace;
+  // the cut code had them turned a quarter. All three of scene 24's door zones are the bar's: its east door leads in
+  // (ihomes.js 'hacienda': the owner behind the counter), the roof's hatch and the north door stay as they are. The guest
+  // house is shut (its sign and line: ihomes.js EXCEPT). Only materials the island already draws with (no draw call added).
+  if (D73) {
+    const { bar: Hb, guest: Hg, yard: Y, well: Wl, sage } = HACIENDA;
+    const guest = adobe({ name: 'hacienda guest', x: Hg.x, z: Hg.z, w: Hg.w, d: Hg.d, h: Hg.h, ry: 0, tint: '#eab496', shutter: '#c84a3a', door: { side: 'front', u: -0.8 }, shut: true,
+      windows: [{ side: 'front', u: 1.8 }, { side: 'front', u: 1.8, up: true }, { side: 'front', u: -2.2, up: true }, { side: 'left', u: 1.4 }, { side: 'left', u: -1.6, up: true }, { side: 'right', u: 2.0, up: true }, { side: 'back', u: 1.2, up: true }] });
+    const bar = adobe({ name: 'hacienda', x: Hb.x, z: Hb.z, w: Hb.w, d: Hb.d, h: Hb.h, ry: 0, tint: '#eab496', shutter: '#c84a3a', door: { side: 'right', u: 1.5 }, shut: true, lived: true, domes: [],
+      windows: [{ side: 'right', u: -2.6 }, { side: 'front', u: 0.8 }, { side: 'back', u: -0.9 }] });
+    // the yard walls joining the two houses (bodies 98, 99) and the well in the yard (100)
+    for (const z of [Y.z0, Y.z1]) lowWall((Y.x0 + Y.x1) / 2, z, Y.x1 - Y.x0 - 0.1, 0, 2.6, M.peach);
+    { const { x, z } = Wl, g = guest.gy; B.add(cyl(1.0, 1.1, 0.9, 14, 1.5), M.stone, x, g + 0.45, z); B.add(cyl(0.72, 0.72, 0.2, 14, 0), M.dark, x, g + 0.85, z); for (const s of [-1, 1]) B.add(cyl(0.07, 0.07, 2.2, 6), M.darkWood, x + s * 0.9, g + 1.1, z); B.add(bbox(2.1, 0.12, 0.3, 0, 1), M.darkWood, x, g + 2.2, z); col({ type: 'cyl', x, z, r: 1.1, top: g + 0.9, noStand: true }); }
+    // the roof's hatch (scene 24's door zone at 5.42 m, the roof's south-west corner): a low wooden lid on a kerb
+    { const g = bar.gy + Hb.h; B.add(bbox(1.1, 0.3, 1.1, 0.03, 1), M.stone, 51.0, g + 0.2, -115.6); B.add(bbox(0.95, 0.08, 0.95, 0, 0.6), M.plank, 51.0, g + 0.38, -115.6, 0, 0.12, 0); }
+    // twelve years: the bar's crates by its north wall (body 39), a cart's load by the east path (body 36), jars under the
+    // yard walls, the guest house's ground-floor window boarded
+    crate(51.4, -123.0, 0.2); crate(52.3, -123.1, 0.5, 0.7); crate(56.4, -115.6, 0.3); crate(56.5, -114.7, 0.3, 0.7);
+    for (const [x, z, c] of [[44.6, -121.4, '#c86a3a'], [45.4, -121.5, '#d8a050'], [48.8, -115.9, '#a85030'], [49.6, -116.0, '#c86a3a']]) jar(x, z, c, 0.9);
+    { const [x, z] = [Hg.x + 1.8, Hg.z + Hg.d / 2 + 0.2], g = guest.gy; for (const t of [-0.22, 0.22]) B.add(bbox(1.0, 0.12, 0.06, 0, 0.6), M.plank, x, g + 2.0 + t, z, 0, 0, t * 0.7); }
+    for (const [x, z, ry] of [[36.5, -125.0, 0], [55.2, -112.6, 0]]) hornedPillar(x, z, ry, 4.25);
+    C.palm(47.0, -126.8, 1.0, 0.9); C.palm(43.2, -112.0, 1.05, 2.0); C.palm(59.0, -122.5, 0.95, 4.1); C.palm(41.4, -127.1, 0.9, 1.6); C.palm(49.7, -108.5, 1.0, 5.0);
+    R.hacienda = { door: own('hacienda'), guest: own('hacienda guest'), gy: bar.gy, roofY: bar.gy + Hb.h + 0.07, sage: W(sage.x, sage.z),
+      sign: { x: Hb.x + Hb.w / 2, z: -117.6, y: bar.gy + 2.0 } };
+  }
+
+  // PURPOSES (3.11.2026): the three old doors kept are lived in; their doors are story/purposes.js's (d.own: no "Locked.")
   R.oldHomes = { s40: own('house s40'), s28: own('s28'), hall: own('hall') };
   R.school = W(SCHOOL_SITE.x, SCHOOL_SITE.z);
 }
