@@ -30,7 +30,7 @@ import * as THREE from 'three';
 import { Place, esmerBuilding, setLook, capM, bin, barrel, jars, flowerBed, bannerPole, cageLamp, hangingLine, stall, flagPole, laundry, EM, cm, tileTex } from './props-esmer.js';
 import { Gulls } from './gulls.js';
 import { roomOcc } from './roomocc.js';
-import { bbox, cyl, compose, cached, ctex, Batch as KitBatch } from './kit.js';
+import { bbox, cyl, compose, cached, ctex, slabGeo, Batch as KitBatch } from './kit.js';
 import { zlClear } from './zeelife.js';
 import { liftClear } from './zlift.js';
 
@@ -203,21 +203,78 @@ export function buildZeelich29(ctx) {
   // granite between them (P136: paving that stops short of other paving). Visual only (his floor is the island's
   // bricks): the top 0.85 cm over the slab, between the mill tracks' gravel (0.4) and the street (1.4), 4.5 mm or more
   // from each (worldfit's 3 mm)
+  // (ZEELICH-GAPS, RELEASE-179's path-ends blocker: five courts stopped 1–4.5 m short of the paving beside them — the
+  //  arcade's floor, the next house's court, the plaza's ring — across a strip of bare granite that read as a path cut
+  //  off. Now: two courts on one side of the street less than JOIN apart are joined, one court where their fronts line
+  //  up, else the deeper one runs on to the other's edge, paving the alley's mouth between their houses; the council's
+  //  arcade floor is such a neighbour (never moved: the court runs in 10 cm under it). A court whose side faces the
+  //  plaza across less than 6 m of bare granite (path-ends' gap) is splayed to the plaza: from its house-front corner
+  //  toward the plaza's middle down to the ring, then under the ring's stone (as the arcade's floor, P136) back to the
+  //  street. The splay's diagonal points at the plaza's middle, so no line out of it meets the ring again. Each run of
+  //  joined courts is one slab in island coordinates: no faces on faces, the flags run on without a seam. Visual only,
+  //  as before: no collider, nothing he can walk into)
   kind = 'forecourts';
+  const JOIN = 3.2, ZA = 3.15, PL = ctx.plaza;
   const fronts = [];
-  for (const h of ctx.houses || []) {
-    if (h.arcade) continue;
+  (ctx.houses || []).forEach((h, i) => {
     const zf = h.ry === 0 ? h.z + h.d / 2 : h.z - h.d / 2;
-    fronts.push([h.x - h.w / 2 - 0.2, h.x + h.w / 2 + 0.2, zf]);
+    if (h.arcade) { const hw = (h.w - 0.2) / 2; fronts.push({ id: 'house' + i + ' arcade floor', x0: h.x - hw, x1: h.x + hw, zf, fixed: true }); return; }   // (zeelich.js buildPaths: its floor, the house's width less 0.2 m)
+    fronts.push({ id: 'house' + i, x0: h.x - h.w / 2 - 0.2, x1: h.x + h.w / 2 + 0.2, zf });
+  });
+  fronts.push({ id: 'watch house', x0: 8.4, x1: 13.6, zf: -9.2 });   // (zeelife.js WH)
+  for (const b of BUILDINGS) if (built.has(b.id)) fronts.push({ id: b.id, x0: b.x - b.w / 2 - 0.2, x1: b.x + b.w / 2 + 0.2, zf: b.z < 0 ? b.z + b.d / 2 : b.z - b.d / 2 });
+  const joins = [], runs = [];
+  for (const s of [-1, 1]) {
+    const row = fronts.filter((f) => Math.sign(f.zf) === s && (f.fixed || Math.abs(f.zf - s * ZA) >= 0.58)).sort((a, b) => a.x0 - b.x0);
+    let run = null;
+    for (let i = 0; i < row.length; i++) {
+      const c = row[i], p = row[i - 1], g = p ? c.x0 - p.x1 : Infinity;
+      if (c.fixed) { if (run && g > 0 && g <= JOIN) { run[run.length - 1].x1 = c.x0 + 0.1; joins.push(`${p.id} → ${c.id}`); } run = null; continue; }
+      if (p && g > 0 && g <= JOIN) {
+        if (p.fixed) { c.x0 = p.x1 - 0.1; joins.push(`${c.id} → ${p.id}`); run = [c]; runs.push(run); continue; }
+        const q = run[run.length - 1];
+        if (Math.abs(q.zf - c.zf) < 0.05) { q.x1 = c.x1; q.id += ' + ' + c.id; joins.push(`${q.id} (one court)`); continue; }
+        if (Math.abs(q.zf) > Math.abs(c.zf)) q.x1 = c.x0; else c.x0 = q.x1;
+        joins.push(`${q.id} ↔ ${c.id}`); run.push(c); continue;
+      }
+      run = [c]; runs.push(run);
+    }
   }
-  fronts.push([8.4, 13.6, -9.2]);   // (the watch house, zeelife.js WH)
-  for (const b of BUILDINGS) if (built.has(b.id)) fronts.push([b.x - b.w / 2 - 0.2, b.x + b.w / 2 + 0.2, b.z < 0 ? b.z + b.d / 2 : b.z - b.d / 2]);
+  // the splay: the points from the street's line round the ring to the house-front corner K (side −1: the court's west
+  // edge faces the plaza, +1 its east edge), or null where less than 1 m of that edge sees the ring within 6 m
+  const splay = (c, side, s) => {
+    if (!PL) return null;
+    const X = side < 0 ? c.x0 : c.x1, R = PL.r - 0.04;
+    let seen = 0;
+    for (let z = s * 3.6; Math.abs(z) <= Math.abs(c.zf); z += s * 0.25) {
+      const dz = z - PL.z; if (Math.abs(dz) >= PL.r) continue;
+      const d = side * (PL.x - side * Math.sqrt(PL.r * PL.r - dz * dz) - X);
+      if (d > 0 && d < 6) seen += 0.25;
+    }
+    const zb = s * ZA - PL.z; if (seen < 1 || Math.abs(zb) >= R) return null;
+    const ba = Math.atan2(zb, -side * Math.sqrt(R * R - zb * zb)), ta = Math.atan2(c.zf - PL.z, X - PL.x);
+    let da = ta - ba; while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI;
+    const n = Math.max(2, Math.ceil(Math.abs(da) / 0.1)), P = [];
+    for (let k = 0; k <= n; k++) { const a = ba + (da * k) / n; P.push([PL.x + Math.cos(a) * R, PL.z + Math.sin(a) * R]); }
+    P.push([X, c.zf]);
+    joins.push(`${c.id} splayed to the plaza (${seen.toFixed(2)} m of its side within 6 m of the ring)`);
+    return P;
+  };
   let courts = 0;
-  for (const [x0, x1, zf] of fronts) {
-    const s = Math.sign(zf), za = s * 3.15, d = Math.abs(zf - za) + 0.02;
-    if (d < 0.6 || !ctx.foreM) continue;
-    B.add(bbox(x1 - x0, 0.03, d, 0.004, ctx.foreTile || 3.2), ctx.foreM, (x0 + x1) / 2, Y0 + 0.0085 - 0.015, (za + zf) / 2);
-    courts++;
+  for (const run of runs) {
+    if (!ctx.foreM) break;
+    const s = Math.sign(run[0].zf), a = run[0], b = run[run.length - 1], e = 0.01, zs = s * (ZA - e), back = (c) => c.zf + s * e;
+    const west = PL && a.x0 > PL.x ? splay({ ...a, zf: back(a) }, -1, s) : null, east = PL && b.x1 < PL.x ? splay({ ...b, zf: back(b) }, 1, s) : null;
+    const P = [];
+    // (the street's line west → east, up the east end, the backs east → west, down the west end)
+    if (west) P.push(west[0]); else P.push([a.x0, zs]);
+    if (east) P.push(...east); else P.push([b.x1, zs], [b.x1, back(b)]);
+    for (let i = run.length - 1; i >= 0; i--) { const c = run[i]; if (i < run.length - 1 || !east) P.push([c.x1, back(c)]); P.push([c.x0, back(c)]); }
+    if (west) P.push(...west.slice(1, -1).reverse());
+    // (drop repeated points: a court's corner where the next court's starts)
+    const Q = P.filter((p, i) => { const q = P[(i + P.length - 1) % P.length]; return Math.hypot(p[0] - q[0], p[1] - q[1]) > 1e-3; });
+    B.add(slabGeo(Q, 0.03, ctx.foreTile || 3.2), ctx.foreM, 0, Y0 + 0.0085 - 0.03, 0);
+    courts += run.length;
   }
 
   // ---------------------------------------------------------------- the ground: tile bands across the street
@@ -346,6 +403,6 @@ export function buildZeelich29(ctx) {
   }
 
   for (const k in cost) cost[k].tris = Math.round(cost[k].tris);
-  R.z29 = { placed: placed.map((p) => p.name), skipped, lines, bands, courts, birds: birds.reduce((t, f) => t + f.n, 0), cost, materials: mats.size };
+  R.z29 = { placed: placed.map((p) => p.name), skipped, lines, bands, courts, joins, birds: birds.reduce((t, f) => t + f.n, 0), cost, materials: mats.size };
   return R.z29;
 }
