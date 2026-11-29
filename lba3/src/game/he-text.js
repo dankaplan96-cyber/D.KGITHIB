@@ -1325,7 +1325,7 @@ Object.assign(STR.he, {
 
   // arrival
   c4_arrive: 'בחזרה בטווינסאן, דורן מחליף את הספינה במעבורת של הפרויקט. יומיים דרומה מסיטדל, היא גולשת אל המים הרדודים של האי המדברי.',
-  c4_doran_1: 'קש, הכפר היחיד באי. אחכה ליד המזח. אל תיתן לשמש לבשל לך את המוח.',
+  c4_doran_1: 'פורט לודו, וקש שצמחה סביבה. אחכה ליד המזח. אל תיתן לשמש לבשל לך את המוח.',
   c4_tw_arrive: 'פרופסורית שהפרויקט פיטר. מישהו בכפר בטח מכיר אותה.',
 
   // the village
@@ -6400,6 +6400,21 @@ Object.assign(STR.he, {
   th_j_fit: 'התקנתי את ה-B-7 על ההסתעפות של מקלט המבצר וכיוונתי את התחום שלו על הירוק. בחדר הרחצה יש מים.',
   th_j_hold: 'אורן ניסה לסגור את ה-B-7. יד על הידית עוצרת אותו, אז עכשיו גילברט מחזיק אותה.',
   th_j_vesk: 'וסק על הקו: תחנה שיכולה להגיד לא תגיד לא. זואי אמרה לו שהאנשים במקלט יכולים לפתוח לעצמם את המים.',
+});
+
+// ---- he/towncart.js
+// Hebrew for ../towncart.js (HE-TEXT, docs/lba-maturity/HE-TEXT.md): same keys, same placeholders, same number of
+// entries in a list. A key missing here shows the English.
+
+Object.assign(STR.he, {
+  p_towncart: 'לנסוע',
+  tc_title: 'עגלת העיר: לאן?',
+  tc_harbour: 'רציף הנמל',
+  tc_plaza: 'כיכר העיר',
+  tc_lane: 'רחוב החרקים',
+  tc_bridge: 'הגשר לנמל החלל',
+  tc_station: 'המדרגות לתחנה',
+  mp_cart: 'תחנת עגלה',
 });
 
 // ---- he/walkers.js

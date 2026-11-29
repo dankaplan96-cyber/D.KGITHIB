@@ -279,6 +279,26 @@
     "style": 0.25,
     "speed": 1
    }
+  },
+  "teddy": {
+   "voice_id": "XjGYkUkzth8BPs29fmcV",
+   "library": "Teddy Twinkle - Cute Cartoon (shared library; the user chose it 29.11 for the boys)",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.3,
+    "speed": 1
+   }
+  },
+  "paula": {
+   "voice_id": "iukn3a1vSSNFmdi5NZS4",
+   "library": "Paula Paw - Energetic and Adventurous (shared library; the user chose it 29.11 for the girls)",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.3,
+    "speed": 1
+   }
   }
  },
  "cast": {
@@ -425,7 +445,25 @@
   "hs_worker4": "harry",
   "leone": "sarah",
   "dp_tolli": "callum",
-  "dp_sala": "jessica"
+  "dp_sala": "jessica",
+  "pico": "teddy",
+  "dkid": "teddy",
+  "tamu": "teddy",
+  "sc_pupb": "teddy",
+  "sc_pupc": "teddy",
+  "oni": "teddy",
+  "bu_tobi": "teddy",
+  "pim": "teddy",
+  "lh_kid1": "teddy",
+  "sc_in2": "teddy",
+  "dot": "paula",
+  "safi": "paula",
+  "sc_pupa": "paula",
+  "bibi": "paula",
+  "ow_tali": "paula",
+  "sc_in1": "paula",
+  "sc_in3": "paula",
+  "lh_kid2": "paula"
  },
  "aliases": {
   "hero": "twinsen"
@@ -434,8 +472,8 @@
   "arthur": "a child: ElevenLabs refuses to design a child's voice; premade Laura (young, light) for the user's choice",
   "tim": "a child: premade Jessica for the user's choice",
   "lulu": "a child: premade Sarah for the user's choice",
-  "pico": "a child: no premade library voice is a child's (the account's premade list, 28.11); premade Laura (Arthur's) for the user's choice",
-  "dot": "a child: no premade library voice is a child's; premade Jessica (Tim's and Corla's) for the user's choice"
+  "pico": "a child: the shared library voice the user chose 29.11 (Teddy)",
+  "dot": "a child: the shared library voice the user chose 29.11 (Paula)"
  },
  "gilbert": {
   "voice_id": "pt3WVurHjW4E1kHz0SZe",

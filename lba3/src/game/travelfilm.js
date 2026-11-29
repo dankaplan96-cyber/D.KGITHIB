@@ -5,6 +5,9 @@
 //     Twinsen at a window and the other passengers (4 s, src/game/shipcabin.js), the planet falling away and the other
 //     one ahead (2.4 s); then the scene change; then the ship comes down onto the other pad (3 s) and he steps off.
 //   ferry, glider, Esmer shuttle: the craft leaving (2.6 s), the scene change, the craft arriving (2.4 s), he steps off.
+//   cart (TOWN-CART, P191: Citadel's town cart, story/towncart.js): the cart pulling away from the stop with Twinsen on its
+//     bench and a Project driver (2.6 s; a stop it must back out of, a little longer), the scene change, the cart pulling
+//     up at the other stop (2.6 s), he steps off and it drives on. Its point carries the cart's ground paths (p.cart).
 // The films are the engine's cinematic timeline (src/engine/cinematic.js: shots, events, tracks, the hold-to-skip,
 // pause), played around the existing scene change (Game.startTransition): the departure film ends in black, the
 // transition swaps the area under that black exactly as before (the region built behind its loading card, the
@@ -27,6 +30,7 @@ import { esmerShuttle } from './shuttle.js';
 import { buildShipCabin } from './shipcabin.js';
 import { createCharacter } from './characters.js';
 import { buildGlider } from './valveroom.js';
+import { LANE } from './lanegate.js';
 
 export const FILMS = {
   on: !(typeof location !== 'undefined' && new URLSearchParams(location.search).has('nocine')),
@@ -42,7 +46,7 @@ const planetOf = (region) => (region === 'zeelich' || region.startsWith('isle_')
 // how long each part runs (seconds)
 export const LEN = {
   ship: { depart: 2.8, cabin: 4.0, space: 2.4, arrive: 3.0 },
-  shuttle: { depart: 2.6, arrive: 2.4 }, ferry: { depart: 2.6, arrive: 2.6 }, glider: { depart: 2.6, arrive: 2.6 },
+  shuttle: { depart: 2.6, arrive: 2.4 }, ferry: { depart: 2.6, arrive: 2.6 }, glider: { depart: 2.6, arrive: 2.6 }, cart: { depart: 2.6, arrive: 2.6 },
   step: 0.9, blend: 0.9,
 };
 
@@ -92,6 +96,7 @@ function freeTwin(t) { t.parent?.remove(t); t.traverse((o) => { if (o.userData.o
 
 // the craft at a point, set up for a film: its twin in the scene at the parked one's place, the parked one hidden
 function stageCraft(g, p, mode) {
+  if (p.craft === 'cart') return stageCart(g, p);
   const parked = vehicleOf(g, p);
   let src = parked;
   if (!src && p.craft) {   // (a story's spot: its craft stands there for the film, on the ground, its nose to p.a)
@@ -113,8 +118,113 @@ function stageCraft(g, p, mode) {
   const fwd = fwdLocal.clone().applyQuaternion(quat).setY(0).normalize();
   return { parked, wasVisible: parked?.visible ?? false, twin: t, pos, quat, yaw: e.y, fwd, fwdLocal, scale: scale.x };
 }
-function showCraft(g, C) { g.scene.add(C.twin); if (C.parked) C.parked.visible = false; }
-function endCraft(C) { if (!C) return; freeTwin(C.twin); if (C.parked) C.parked.visible = C.wasVisible || C.parked.visible; }
+function showCraft(g, C) { g.scene.add(C.twin); if (C.parked) C.parked.visible = false; if (C.cart) hideInWay(g, C); }
+function endCraft(C) {
+  if (!C) return;
+  if (C.driver) { C.driver.root.parent?.remove(C.driver.root); C.driver.mesh?.material?.dispose?.(); C.driver.mesh?.skeleton?.dispose?.(); C.driver = null; }   // (as the cabin's passengers: the body geometry is the look's, shared)
+  if (C.hidden) { for (const n of C.hidden) { n.rig.root.visible = true; if (n.shadow) n.shadow.visible = true; } C.hidden = null; }
+  freeTwin(C.twin); if (C.parked) C.parked.visible = C.wasVisible || C.parked.visible;
+}
+
+// ---------------------------------------------------------------- TOWN-CART (P191): the town cart
+// The cart is chapter 8's list cart (lanegate.js), copied for the film: the copy stands on the stop's stand, a Project
+// driver in the Project's teal on its driver's bench (built for the film and freed after, as the cabin's passengers).
+// It never stands anywhere outside a film, so no collider; its ground paths (p.cart: in, ending at the stand; out, legs
+// that may back out first) keep to the streets, and a resident frozen on one by the film is hidden for it.
+const CART_DRIVER = { tunic: '#2f6f74', tunicTrim: '#1f4f54', pants: '#24545a' };
+function stageCart(g, p) {
+  const Ct = g.world?.laneGate?.cart, st = p.cart?.stand;
+  if (!Ct || !st) return null;
+  const grp = Ct.group, keep = { pos: grp.position.clone(), quat: grp.quaternion.clone(), x: Ct.x, z: Ct.z, a: Ct.a };
+  Ct.pose(st.x, st.z, st.a);
+  const pos = V(), quat = new THREE.Quaternion(), scale = V();
+  grp.matrixWorld.decompose(pos, quat, scale);
+  const t = twin(grp); t.visible = true; t.position.copy(pos); t.quaternion.copy(quat); t.scale.copy(scale);
+  // (the list cart as it was: chapter 8's scenes pose it themselves; it stays hidden)
+  grp.position.copy(keep.pos); grp.quaternion.copy(keep.quat); Object.assign(Ct, { x: keep.x, z: keep.z, a: keep.a }); grp.updateMatrixWorld(true);
+  t.matrixAutoUpdate = true; t.matrixWorldAutoUpdate = true; t.name = 'filmCraft';
+  let driver = null;
+  try {
+    driver = createCharacter('worker', CART_DRIVER); driver.noFidget = true;
+    driver.root.position.set(0, LANE.BED, 1.05); t.add(driver.root); driver.play('sit'); driver.update(1 / 30, 0);
+  } catch (e) { console.error('journey film: the cart\'s driver failed', e); driver = null; }
+  return { parked: null, wasVisible: false, twin: t, pos, quat, yaw: st.a, fwd: V(Math.sin(st.a), 0, Math.cos(st.a)), fwdLocal: V(0, 0, 1), scale: scale.x, cart: true, driver, paths: p.cart, hidden: null };
+}
+// a polyline's length, and its pose s metres along it ({ x, z, a: the heading; past its end, on along its last leg});
+// near a corner the two legs' headings blend (lanegate.js pathPose's rule)
+const plen = (P) => { let n = 0; for (let i = 1; i < P.length; i++) n += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); return n; };
+function along(P, s) {
+  const seg = []; for (let i = 1; i < P.length; i++) seg.push(Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
+  let i = 0, acc = 0; s = Math.max(0, s);
+  while (i < seg.length - 1 && acc + seg[i] < s) { acc += seg[i]; i++; }
+  const u = seg[i] > 0 ? (s - acc) / seg[i] : 0, A = P[i], B = P[i + 1];
+  const head = (k) => Math.atan2(P[k + 1][0] - P[k][0], P[k + 1][1] - P[k][1]);
+  const blend = (h0, h1, w) => h0 + Math.atan2(Math.sin(h1 - h0), Math.cos(h1 - h0)) * w;
+  let a = head(i); const R = 1.4, rest = seg[i] - (s - acc);
+  if (i < seg.length - 1 && rest < R) a = blend(a, head(i + 1), 0.5 * (1 - rest / R));
+  if (i > 0 && s - acc < R) a = blend(head(i - 1), a, 0.5 + 0.5 * ((s - acc) / R));
+  return { x: A[0] + (B[0] - A[0]) * u, z: A[1] + (B[1] - A[1]) * u, a };
+}
+// the cart on the ground at (x, z) heading a: its height and pitch from the ground under its axles (lanegate.js pose)
+const _cq = new THREE.Quaternion(), _ce = new THREE.Euler();
+function cartAt(g, C, x, z, a) {
+  const P = g.physics, fx = Math.sin(a) * 1.15, fz = Math.cos(a) * 1.15, y0 = C.pos.y + 1.5;
+  const yf = P.groundAt(x + fx, z + fz, y0), yb = P.groundAt(x - fx, z - fz, y0);
+  C.twin.position.set(x, (yf + yb) / 2, z);
+  _ce.set(-Math.atan2(yf - yb, 2.3), a, 0, 'YXZ'); C.twin.quaternion.copy(_cq.setFromEuler(_ce));
+}
+// the cart's way off a stop from its start (t: seconds): pulling away along it (s = ½·3.2·t² m: 10.8 m in 2.6 s); or
+// a leg it backs along first (rev) and then on; or, a stop at a dead end, backing away for the whole film (½·1.4·t²).
+// T1: the time it backs for before it goes on (the departure's film is that much longer)
+const CART_ACC = 3.2, CART_BACK = 1.4, CART_V = 7.0;
+function cartLeave(legs) {
+  const rev = legs[0]?.rev ? legs[0] : null, Lr = rev ? plen(rev.path) : 0;
+  const fwd = (rev ? legs.slice(1) : legs).flatMap((l, i) => (i ? l.path.slice(1) : l.path)), Lf = fwd.length > 1 ? plen(fwd) : 0;
+  const back = (s) => { const q = along(rev.path, Math.min(Lr, s)); return { x: q.x, z: q.z, a: q.a + Math.PI }; };
+  if (rev && fwd.length < 2) return { T1: 0, at: (t) => back(0.5 * CART_BACK * t * t) };
+  const T1 = rev ? Math.max(1.4, Lr / 3.0) : 0, tv = CART_V / CART_ACC;
+  // (on: speeding up to CART_V, and stopping at the end of its way: past it is nobody's street)
+  const on = (u) => Math.min(Lf, u <= tv ? 0.5 * CART_ACC * u * u : 0.5 * CART_ACC * tv * tv + CART_V * (u - tv));
+  return { T1, at(t) { if (rev && t < T1) return back(Lr * smooth(t / T1)); return along(fwd, on(Math.max(0, t - T1))); } };
+}
+// residents (walkers) frozen by the film within 1.6 m of the cart's ways: hidden while it plays (story people are
+// kept off the ways by the stops' placing)
+function hideInWay(g, C) {
+  const P = C.paths, lines = [P.in, ...P.out.map((l) => l.path)], hid = [];
+  const near = (x, z) => lines.some((L) => { for (let i = 1; i < L.length; i++) { const [ax, az] = L[i - 1], [bx, bz] = L[i], dx = bx - ax, dz = bz - az, l2 = dx * dx + dz * dz || 1, k = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / l2)); if (Math.hypot(x - ax - dx * k, z - az - dz * k) < 1.6) return true; } return false; });
+  for (const n of g.npcs || []) if (n.ambient && n.present && n.rig?.root.visible && n.pos && near(n.pos.x, n.pos.z)) { n.rig.root.visible = false; if (n.shadow) n.shadow.visible = false; hid.push(n); }
+  C.hidden = hid;
+}
+// once the arrival's film is over the cart drives on up its street in play, until it is out of the camera's view (or
+// 5 s, or he goes indoors or travels), and only then goes: it never vanishes in view. Renamed: it is no film's any more
+const _fr = new THREE.Frustum(), _fm = new THREE.Matrix4(), _fs = new THREE.Sphere();
+function cartAway(g, C, off, t) {
+  const W = g.world, t0 = t; C.twin.name = 'cartAway';
+  let over = false;
+  const u = (dt) => {
+    if (over) return;
+    t += dt;
+    let gone = t - t0 > 5 || !!g.room || !!g.trans || !!g.cine;
+    if (!gone) {
+      const q = off.at(t); cartAt(g, C, q.x, q.z, q.a); C.driver?.update(dt, 0);
+      const cam = g.camera; _fm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); _fr.setFromProjectionMatrix(_fm);
+      gone = t - t0 > 0.3 && !_fr.intersectsSphere(_fs.set(C.twin.position, 2.6));
+    }
+    if (gone) { over = true; endCraft(C); Promise.resolve().then(() => { const i = W.updaters.indexOf(u); if (i >= 0) W.updaters.splice(i, 1); }); }
+  };
+  W.updaters.push(u);
+}
+// Twinsen on the cart's side bench, on the side of the stop's landing (its rear seat): his rig on the moving copy
+const _sv = new THREE.Vector3();
+function seatHero(g, C, land, dt) {
+  const h = g.hero, S = LANE.SEATS, t = C.twin;
+  if (C.seat == null) { t.updateMatrixWorld(true); const l = t.worldToLocal(_sv.set(land.x, t.position.y, land.z)); C.seat = l.x < 0 ? 0 : 1; }
+  const [sx, sz, sa] = S[C.seat];
+  t.updateMatrixWorld(true); t.localToWorld(_sv.set(sx, LANE.BED, sz));
+  h.rig.root.visible = true; h.shadow.visible = false;
+  h.rig.root.position.copy(_sv); h.rig.root.rotation.y = new THREE.Euler().setFromQuaternion(t.quaternion, 'YXZ').y + sa;
+  h.rig.play('sit'); h.rig.update(dt, 0);
+}
 
 // the point's landing spot (where he steps off) and the direction from the craft toward it
 function landingOf(g, p) { const l = p.landing || { x: p.x, z: p.z, a: 0 }; return { x: l.x, z: l.z, a: l.a ?? 0 }; }
@@ -161,6 +271,7 @@ const glideT = (s) => (-2 + Math.sqrt(4 + 28 * s)) / 14;
 // departure: the craft at time t (0 … len)
 function departMotion(g, C, mode, len, out) {
   const B = C.pos;
+  if (mode === 'cart') { const L = cartLeave(C.paths.out); return (t) => { const q = L.at(t); cartAt(g, C, q.x, q.z, q.a); }; }   // (TOWN-CART: off along its way)
   if (mode === 'ship' || mode === 'shuttle') {
     // (it lifts, hangs a moment, then climbs away from the watcher: up and out over the far side of the pad)
     const H = mode === 'ship' ? 26 : 18, D = mode === 'ship' ? 34 : 22;
@@ -189,6 +300,10 @@ function departMotion(g, C, mode, len, out) {
 // arrival: the craft at time t (0 … len), on its parked spot at len
 function arriveMotion(g, C, mode, len, out) {
   const B = C.pos;
+  if (mode === 'cart') {   // (TOWN-CART: in along its way, slowing onto its stand)
+    const P = C.paths.in, Lin = plen(P);
+    return (t) => { const k = clamp01(t / len), q = along(P, Lin * (1 - (1 - k) * (1 - k))); cartAt(g, C, q.x, q.z, q.a); };
+  }
   if (mode === 'ship' || mode === 'shuttle') {
     // (it comes down from over the far side of the pad, slowing, and settles)
     const H = mode === 'ship' ? 24 : 18, D = mode === 'ship' ? 30 : 20;
@@ -274,7 +389,7 @@ function watchShot(g, C, land, mode, region, makeMotion, len) {
   const B = C.pos, out = V(land.x - B.x, 0, land.z - B.z);
   const dist = out.length() || 1; out.divideScalar(dist);
   const side = V(out.z, 0, -out.x);
-  const back = { ship: 11, shuttle: 8, ferry: 7, glider: 9 }[mode], up = { ship: 3.4, shuttle: 3.0, ferry: 4.2, glider: 3.6 }[mode];
+  const back = { ship: 11, shuttle: 8, ferry: 7, glider: 9, cart: 7 }[mode], up = { ship: 3.4, shuttle: 3.0, ferry: 4.2, glider: 3.6, cart: 3.6 }[mode];
   const top = mode === 'ferry' ? 2.5 : 1.8;
   _near = B;
   const move = makeMotion(out), aims = [0, 1].map((u) => { move(len * u); return V().copy(C.twin.position).add(V(0, top, 0)); });
@@ -403,14 +518,15 @@ function departFilm(g, ride, next) {
   const mode = ride.mode, C = stageCraft(g, ride.from, mode);
   if (!C) return null;
   const L = LEN[mode], land0 = landingOf(g, ride.from);
-  const W = watchShot(g, C, land0, mode, ride.from.region, (out) => departMotion(g, C, mode, L.depart, out), L.depart), move = W.move;
-  const ship = mode === 'ship', tCab = L.depart, tSpace = ship ? tCab + L.cabin : 0, length = ship ? tSpace + L.space : L.depart;
+  const D = mode === 'cart' ? L.depart + cartLeave(C.paths.out).T1 : L.depart;   // (TOWN-CART: a stop it backs out of first takes longer)
+  const W = watchShot(g, C, land0, mode, ride.from.region, (out) => departMotion(g, C, mode, D, out), D), move = W.move;
+  const ship = mode === 'ship', tCab = D, tSpace = ship ? tCab + L.cabin : 0, length = ship ? tSpace + L.space : D;
   const log = logPart(ride, 'depart', length); Object.assign(log, { craft: C.pos.toArray().map((v) => +v.toFixed(1)), cam: W.cam.toArray().map((v) => +v.toFixed(1)), parked: !!C.parked, camTried: W.tried, camMs: W.ms });
   const events = [], tracks = [], shots = [];
   let cab = null, space = null, cast = [], stage = null, buildStage = null;
   const h = g.hero;
-  shots.push({ t0: 0, t1: L.depart, from: W.shot });
-  tracks.push({ t0: 0, t1: L.depart, fn: (k, t) => move(t) });
+  shots.push({ t0: 0, t1: D, from: W.shot });
+  tracks.push({ t0: 0, t1: D, fn: (k, t, dt) => { move(t); if (C.cart) { seatHero(g, C, land0, dt || 0); C.driver?.update(dt || 0, 0); } } });
   events.push({ t: 0, fn: (c) => { c.focus = C.pos; g.audio.play(mode === 'ferry' ? 'horn' : mode === 'glider' ? 'whoosh' : 'rumble'); } });
   if (ship) {
     const S = V(C.pos.x, C.pos.y + 600, C.pos.z);   // (the cabin and space float high above the area, out of its sight)
@@ -476,6 +592,7 @@ function departFilm(g, ride, next) {
         c.warm = stage;
       }
       move(0);
+      if (C.cart) seatHero(g, C, land0, 0);   // (TOWN-CART: he is aboard as it pulls away)
     },
     finish(skipped) {
       log.t = +cine.t.toFixed(2); log.skipped = skipped; ride.skipped = skipped;
@@ -483,7 +600,7 @@ function departFilm(g, ride, next) {
       // (the passengers: their body's own material and skeleton go; the body geometry is the look's, shared)
       for (const a of cast) { a.rig.lookAt = null; a.rig.root.parent?.remove(a.rig.root); a.rig.mesh?.material?.dispose?.(); a.rig.mesh?.skeleton?.dispose?.(); }
       cab?.dispose(); space?.dispose();
-      h.rig.lookAt = null; heroShow(g, true);
+      h.rig.lookAt = null; heroShow(g, true); if (C.cart) h.rig.play('idle');
       g.hud.show(true); $('#touch')?.classList.toggle('hidden', !g.touch);
       cine.focus = null;
       g.setState('play');
@@ -499,7 +616,8 @@ function arriveFilm(g, ride) {
   if (!C) return null;
   const L = LEN[mode], land = landingOf(g, p), h = g.hero;
   const W = watchShot(g, C, land, mode, p.region, (out) => arriveMotion(g, C, mode, L.arrive, out), L.arrive), move = W.move;
-  const tStep = L.arrive, tBlend = tStep + LEN.step, length = tBlend + LEN.blend;
+  // (TOWN-CART: the cart drives on after he is off, a moment longer, so it is away up its street when play resumes)
+  const tStep = L.arrive, tBlend = tStep + LEN.step, length = tBlend + LEN.blend + (C.cart ? 0.4 : 0);
   const log = logPart(ride, 'arrive', length); Object.assign(log, { craft: C.pos.toArray().map((v) => +v.toFixed(1)), cam: W.cam.toArray().map((v) => +v.toFixed(1)), parked: !!C.parked, camTried: W.tried, camMs: W.ms });
   // he steps off: from a little behind his landing spot, walking forward onto it
   const back = V(-Math.sin(land.a), 0, -Math.cos(land.a)), from = V(land.x, 0, land.z).addScaledVector(back, 1.5);
@@ -507,11 +625,13 @@ function arriveFilm(g, ride) {
   const shots = [{ t0: 0, t1: tBlend, from: W.shot }, { t0: tBlend, t1: length, to: 'game' }];
   const events = [
     { t: 0, fn: (c) => { c.focus = C.pos; g.audio.play(mode === 'ferry' ? 'horn' : mode === 'glider' ? 'whoosh' : 'rumble'); } },
-    { t: tStep, fn: (c) => { g.audio.play(mode === 'ferry' ? 'clunk' : 'thump'); if (mode !== 'ferry') g.camRig.shake(0.12); h.rig.root.visible = true; h.shadow.visible = true; h.rig.play('walk'); c.focus = h.pos; ride.onStep?.(); } },
+    { t: tStep, fn: (c) => { g.audio.play(mode === 'ferry' || mode === 'cart' ? 'clunk' : 'thump'); if (mode !== 'ferry' && mode !== 'cart') g.camRig.shake(0.12); h.rig.root.visible = true; h.shadow.visible = true; h.rig.play('walk'); c.focus = h.pos; ride.onStep?.(); } },
     { t: tBlend, fn: () => { h.rig.play('idle'); h.rig.root.position.copy(h.pos); h.rig.root.rotation.y = h.angle; h.sync(); g.camRig.snap(); } },
   ];
+  // (TOWN-CART: from the bench straight into his step: the seated pose settled at once, not eased out over the walk)
+  if (C.cart) events.push({ t: tStep, fn: () => { h.rig.play('idle'); for (let i = 0; i < 20; i++) h.rig.update(1 / 20, 0); h.rig.play('walk'); h.rig.update(1 / 30, 1.65); } });
   const tracks = [
-    { t0: 0, t1: tStep, fn: (k, t) => move(t) },
+    { t0: 0, t1: tStep, fn: (k, t, dt) => { move(t); if (C.cart) { seatHero(g, C, land, dt || 0); C.driver?.update(dt || 0, 0); } } },
     { t0: tStep, t1: tBlend, fn: (k, t, dt) => {
       const x = from.x + (land.x - from.x) * k, z = from.z + (land.z - from.z) * k;
       h.rig.root.position.set(x, gy(x, z), z); h.rig.root.rotation.y = land.a; h.rig.update(dt, k < 1 ? 1.65 : 0);
@@ -519,14 +639,17 @@ function arriveFilm(g, ride) {
     } },
     { t0: tBlend, t1: length, fn: (k, t, dt) => { h.rig.update(dt, 0); } },
   ];
+  // (TOWN-CART: once he is off, the cart drives on along its way out of the stop)
+  let away = null;
+  if (C.cart) { const off = cartLeave(C.paths.out), t0 = tStep + 0.35; away = { off, t0 }; tracks.push({ t0, t1: length, fn: (k, t, dt) => { const q = off.at(t - t0); cartAt(g, C, q.x, q.z, q.a); C.driver?.update(dt || 0, 0); } }); }
   // (the camera keeps watching the craft; when he steps off it turns to him)
   shots[0].from = (t) => { const s = W.shot(t); if (t >= tStep) s.look.lerp(V(h.rig.root.position.x, h.rig.root.position.y + 1.1, h.rig.root.position.z), smooth((t - tStep) / 0.6)); return s; };
   const cine = new Film(g, {
     length, events, tracks, shots,
-    prepare() { showCraft(g, C); heroShow(g, false); move(0); ride.onStart?.(); },
+    prepare() { showCraft(g, C); heroShow(g, false); move(0); if (C.cart) seatHero(g, C, land, 0); ride.onStart?.(); },
     finish(skipped) {
       log.t = +cine.t.toFixed(2); log.skipped = skipped;
-      endCraft(C);
+      if (away && !skipped) cartAway(g, C, away.off, cine.t - away.t0); else endCraft(C);
       heroShow(g, true); h.rig.play('idle');
       g.camRig.cine = false; g.camRig.snap();
       g.hud.show(true); $('#touch')?.classList.toggle('hidden', !g.touch);

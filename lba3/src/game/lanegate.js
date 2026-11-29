@@ -51,7 +51,7 @@ const PATHS = {
   back: [[STOP.x, STOP.z], [-45.75, 58.8], [-47.4, 57.9], [-49.2, 58.6]],
   leave: [[-49.2, 58.6], [-46.7, 57.2], [-45.95, 52.0], [-46.0, 44.0], [-45.6, 36.0]],
 };
-export const LANE = { GATE, GRATE, LANDING, BOARD, STOP, PATHS };
+export const LANE = { GATE, GRATE, LANDING, BOARD, STOP, PATHS, SEATS, BED };   // (SEATS, BED: the town cart's ride film seats Twinsen and its driver, travelfilm.js)
 
 // one texture for the signs and the board's sheets (a quad on its part: atlas(u0, v0, u1, v1), in the canvas's pixels)
 const ATLAS_W = 1024, ATLAS_H = 512;
