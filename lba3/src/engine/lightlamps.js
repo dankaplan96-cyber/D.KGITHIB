@@ -38,18 +38,20 @@ export function warmLamps(scene) {
 // a glowing material that is a lamp's bulb or glass (not a window pane: those only glow; not a dim trim)
 const isWindow = (m) => { const e = m.emissive; return e.r > 0.5 && e.g > 0.35 && e.b < e.r && (m.roughness ?? 1) <= 0.3 && (m.emissiveIntensity ?? 1) <= 0.4 && !(e.b > 0.6); };
 function glowing(m) {
-  if (!m || !m.emissive || m.userData?.lsNoLamp || isWindow(m)) return false;
+  if (!m || !m.emissive || m.emissiveMap || m.userData?.lsNoLamp || isWindow(m)) return false;   // (emissiveMap: a screen, a sign, a sea)
   const e = m.emissive, k = m.emissiveIntensity ?? 1;
   return (e.r + e.g + e.b) * k > 0.15 && !(m.transparent && m.opacity < 0.3);
 }
 const _v = new THREE.Vector3(), _m = new THREE.Matrix4(), _c = new THREE.Color();
 
 // the lamp sites of an area: [{ x, y, z, col }] in world space
-function scan(root, groundAt) {
+function scan(root, groundAt, [lo, hi] = [1.2, 9]) {
   const cells = new Map();
+  let strength = 0;
   const add = (x, y, z, col) => {
     const k = Math.round(x / CELL) + ',' + Math.round(y / CELL) + ',' + Math.round(z / CELL);
-    let c = cells.get(k); if (!c) cells.set(k, (c = { x: 0, y: 0, z: 0, n: 0, lo: [x, y, z], hi: [x, y, z], col }));
+    let c = cells.get(k); if (!c) cells.set(k, (c = { x: 0, y: 0, z: 0, n: 0, lo: [x, y, z], hi: [x, y, z], col: col.clone(), str: strength }));
+    c.str = Math.max(c.str, strength);
     c.x += x; c.y += y; c.z += z; c.n++;
     c.lo[0] = Math.min(c.lo[0], x); c.lo[1] = Math.min(c.lo[1], y); c.lo[2] = Math.min(c.lo[2], z);
     c.hi[0] = Math.max(c.hi[0], x); c.hi[1] = Math.max(c.hi[1], y); c.hi[2] = Math.max(c.hi[2], z);
@@ -63,7 +65,7 @@ function scan(root, groundAt) {
     const each = (M) => {
       for (const g of groups) {
         const m = mats[g.materialIndex ?? 0]; if (!glowing(m)) continue;
-        _c.copy(m.emissive);
+        _c.copy(m.emissive); strength = (m.emissive.r + m.emissive.g + m.emissive.b) * (m.emissiveIntensity ?? 1);
         const step = Math.max(1, Math.floor(g.count / 600));   // (a sample of the vertices: a site needs a few)
         for (let i = g.start; i < g.start + g.count; i += step) {
           const vi = idx ? idx.getX(i) : i;
@@ -81,27 +83,28 @@ function scan(root, groundAt) {
     const w = Math.max(c.hi[0] - c.lo[0], c.hi[2] - c.lo[2]);
     if (w > 1.4) continue;
     const x = c.x / c.n, y = c.y / c.n, z = c.z / c.n, gy = groundAt(x, z);
-    if (!(y - gy > 1.2 && y - gy < 9)) continue;
+    if (!(y - gy > lo && y - gy < hi)) continue;
     if (sites.some((s) => Math.hypot(s.x - x, s.z - z) < 1.6 && Math.abs(s.y - y) < 1.5)) continue;
-    sites.push({ x, y, z, gy, col: c.col.clone() });
+    sites.push({ x, y, z, gy, col: c.col.clone(), dim: c.str < 0.5 });
     if (sites.length >= SITE_MAX) break;
   }
   return sites;
 }
 
 // one area's pools and halos (added to its root; hidden with it)
-function build(root, sites, poolMat) {
+function build(root, sites, poolMat, inside = false) {
   const pos = [], uv = [], col = [], idx = [], hp = [], hc = [];
   const inv = new THREE.Matrix4().copy(root.matrixWorld).invert();
   for (const s of sites) {
     // the light's colour: the bulb's hue drawn towards a lamp's warm white (a blue glass globe still throws warm light)
     _c.copy(s.col); const mx = Math.max(_c.r, _c.g, _c.b, 1e-3); _c.multiplyScalar(1 / mx).lerp(WARM, 0.6);
-    const h = s.y - s.gy, r = Math.min(3.6, 1.6 + h * 0.55), k = 0.55;
+    const h = s.y - s.gy, r = inside ? Math.min(2.2, 0.9 + h * 0.5) : Math.min(3.8, 1.7 + h * 0.6), k = s.k ?? (inside ? 0.45 : 0.72);
     const v = pos.length / 3;
     for (const [a, b, u, t] of [[-r, -r, 0, 0], [r, -r, 0.5, 0], [r, r, 0.5, 1], [-r, r, 0, 1]]) {
       _v.set(s.x + a, s.gy + 0.06, s.z + b).applyMatrix4(inv); pos.push(_v.x, _v.y, _v.z); uv.push(u, t); col.push(_c.r * k, _c.g * k, _c.b * k);
     }
     idx.push(v, v + 2, v + 1, v, v + 3, v + 2);
+    if (s.noHalo) continue;
     _v.set(s.x, s.y, s.z).applyMatrix4(inv); hp.push(_v.x, _v.y, _v.z);
     _c.copy(s.col); _c.multiplyScalar(1 / Math.max(_c.r, _c.g, _c.b, 1e-3)).lerp(WARM, 0.35); hc.push(_c.r * 0.8, _c.g * 0.8, _c.b * 0.8);
   }
@@ -116,17 +119,34 @@ function build(root, sites, poolMat) {
 }
 
 const DONE = new WeakMap();
-// each frame (lightspec.js): the area shown now scanned once; the night share sets the pools' and halos' strength
-export function lampsFor(G, root, poolMat, night) {
+export const AUDIT = new Map();   // (tests: per area — the sites, the lights, the lights without a bulb, the dim bulbs)
+// each frame (lightspec.js): the area shown now scanned once. inside: a room (its lamps are lit day and night: pools
+// at the rung's strength, small halos); otherwise the open air (pools and halos at the night's share).
+// sources: the light pool's lamp markers; a marker with no glowing bulb near it (a light from a fire, a window, a hidden
+// bulb) gets a pool too, never a halo
+export function lampsFor(G, root, poolMat, k, { inside = false, id = '' } = {}) {
   if (!root) return 0;
   let A = DONE.get(root);
   if (!A) {
     const gy = (x, z) => { try { const y = G.physics?.groundAt?.(x, z, 60); return Number.isFinite(y) ? y : 0; } catch { return 0; } };
-    const sites = scan(root, gy);
-    A = sites.length ? build(root, sites, poolMat) : { n: 0 };
+    const sites = scan(root, gy, inside ? [0.5, 3.6] : [1.2, 9]);
+    let lights = 0, noBulb = 0;
+    for (const L of G.lightPool?.sources ?? []) {
+      let p = L, inRoot = false; for (; p; p = p.parent) if (p === root) { inRoot = true; break; }
+      if (!inRoot || !(L.userData.base > 0 || L.intensity > 0) || L.userData.lsPri) continue;
+      lights++;
+      L.getWorldPosition(_v);
+      if (sites.some((s) => Math.hypot(s.x - _v.x, s.z - _v.z) < 1.8 && Math.abs(s.y - _v.y) < 2)) continue;
+      noBulb++;
+      const g = gy(_v.x, _v.z);
+      if (_v.y - g > 0.3 && _v.y - g < 9) sites.push({ x: _v.x, y: _v.y, z: _v.z, gy: g, col: L.color.clone(), noHalo: true, k: 0.5 });
+    }
+    A = sites.length ? build(root, sites, poolMat, inside) : { n: 0 };
+    A.lights = lights; A.noBulb = noBulb; A.dim = sites.filter((s) => s.dim).length; A.inside = inside;
     DONE.set(root, A);
+    AUDIT.set(id || root.name || root.uuid, { sites: sites.length, bulbs: sites.length - noBulb, lights, noBulb, dim: A.dim, pools: A.pools ? sites.length : 0, halos: A.halos ? sites.filter((s) => !s.noHalo).length : 0 });
   }
-  poolMat.opacity = night; HALO_MAT.opacity = night;
-  if (A.pools) A.pools.visible = A.halos.visible = night > 0.003;
+  poolMat.opacity = k; HALO_MAT.opacity = inside ? k * 0.45 : k; HALO_MAT.size = inside ? 0.8 : 1.7;
+  if (A.pools) A.pools.visible = A.halos.visible = k > 0.003;
   return A.n;
 }

@@ -137,8 +137,8 @@ const UNDER = /sewer|cellar|mine|cave|shaft|deep|core|gallery|vault|tunnel|bumaz
 const S3 = {
   'twinsun:interior': { sunK: 0.68, hemiK: 0.84, char: { level: 0.96, lamp: 0.18, sun2: 0 } },
   'zeelich:interior': { sunK: 0.72, hemiK: 0.86, char: { level: 0.96, lamp: 0.18, sun2: 0 } },
-  'twinsun:underground': { sunK: 0.45, hemiK: 0.74, hemiTo: C('#7c94c0'), hemiMix: 0.3, groundTo: C('#1e242e'), groundMix: 0.4, char: { level: 0.88, lamp: 0.26, sun2: 0 } },
-  'zeelich:underground': { sunK: 0.5, hemiK: 0.76, hemiTo: C('#8a7cc0'), hemiMix: 0.3, char: { level: 0.88, lamp: 0.26, sun2: 0 } },
+  'twinsun:underground': { sunK: 0.55, hemiK: 0.86, hemiTo: C('#7c94c0'), hemiMix: 0.3, groundTo: C('#1e242e'), groundMix: 0.4, char: { level: 0.88, lamp: 0.26, sun2: 0 } },
+  'zeelich:underground': { sunK: 0.58, hemiK: 0.88, hemiTo: C('#8a7cc0'), hemiMix: 0.3, char: { level: 0.88, lamp: 0.26, sun2: 0 } },
   // Desert Island: the sun's stone hot and bright, the shade under the awnings cool (a bluer fill), the sand's colour kept
   desert: { sun2: 'sky', discs: true, hemiK: 0.9, hemiTo: C('#c4d4ec'), hemiMix: 0.18, char: { level: 1, lamp: 0, sun2: 0.5 } },
   // the Hamalayi: a cool sky fill and the low second sun across the snow, so its shape and the paths read
@@ -218,7 +218,7 @@ LS.apply = (G, dt) => {
   cur.groundMix = to(cur.groundMix, P.groundTo ? P.groundMix : 0); if (P.groundTo) groundTo.copy(P.groundTo);
   // (P201: outdoors at night people dim with the world and take the lamps' light, so nobody looks pasted on the dark)
   const nOut = P.place === 'exterior' ? LSKY.night : 0;
-  cur.level = to(cur.level, P.char.level * (1 - 0.34 * nOut)); cur.lamp = to(cur.lamp, P.char.lamp + 0.26 * nOut); cur.csun2 = to(cur.csun2, P.char.sun2);
+  cur.level = to(cur.level, P.char.level * (1 - 0.22 * nOut)); cur.lamp = to(cur.lamp, P.char.lamp + 0.26 * nOut); cur.csun2 = to(cur.csun2, P.char.sun2);
   cur.discs = to(cur.discs, P.discs && !env.interior ? 1 : 0); cur.pools = to(cur.pools, P.pools);
   // onto the scene's lights (multiplying what the palette, the weather and R.indoor set this frame)
   env.sun.intensity *= cur.sunK; env.hemi.intensity *= cur.hemiK;
@@ -236,7 +236,11 @@ LS.apply = (G, dt) => {
   const n = G.lightPool?.lights.length ?? 8;
   POOL_MAT.opacity = cur.pools * (n >= 8 ? 0.6 : n >= 4 ? 0.78 : 1);
   // the user (29.11): every lamp lights its surroundings at night — the ones without a real light slot too (lightlamps.js)
-  if (P.place === 'exterior' && !/^ballastra|^bl_/i.test(id)) LS.lampSites = lampsFor(G, G.room ? G.room.group : G.world?.root, NIGHT_POOL, smooth((T.lamps - 1.15) / 1.0));
+  // (the user, sheet-3: "make sure ALL the lamps work and give light": the rooms' lamps too — lit day and night, their pools
+  //  fainter where the rung has more real lights to draw them)
+  const nLights = G.lightPool?.lights.length ?? 8;
+  if (P.place === 'exterior') LS.lampSites = lampsFor(G, G.room ? G.room.group : G.world?.root, NIGHT_POOL, smooth((T.lamps - 1.15) / 1.0), { id });
+  else if ((P.place === 'interior' || P.place === 'underground') && !AREAS[id]) LS.lampSites = lampsFor(G, G.room?.group, NIGHT_POOL, nLights >= 8 ? 0.4 : nLights >= 4 ? 0.6 : 0.85, { inside: true, id });
   torch(G);
   LS.stats.ms = performance.now() - t0;
 };
