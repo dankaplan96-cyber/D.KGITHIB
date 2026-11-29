@@ -267,7 +267,7 @@ function steps(B, mat, x, z, dx, dz, w, y0, y1, { rise = 0.28, run = 0.42, rubbl
     const top = y0 + ((i + 1) * (y1 - y0)) / n, cx = x + dx * run * (i + 0.5), cz = z + dz * run * (i + 0.5);
     const sx = dx ? run : w, sz = dx ? w : run, j = rubble ? ((i * 37) % 7) / 7 - 0.5 : 0;
     B.k.add(rbox(sx + (rubble ? 0.15 : 0), top, sz + (rubble ? 0.2 * j : 0), rubble ? 0.12 : 0.03), mat, cx, top / 2, cz + (rubble ? 0.1 * j : 0), rubble ? 0.12 * j : 0);
-    B.col(cx, cz, sx / 2, sz / 2, top);
+    B.col(cx, cz, sx / 2 + (dx ? 0.12 : 0), sz / 2 + (dz ? 0.12 : 0), top, { stair: true });   // (overlapping treads: no seam under groundAt's 5 cm shrink, as baggage.js)
   }
   return { x: x + dx * run * n, z: z + dz * run * n };
 }
