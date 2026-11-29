@@ -44,8 +44,13 @@ The pictures are made by `tools/chars168-shots.mjs`, and the sheet by `tools/cha
 - anything else unmatched: **cloth**, except brass and gold, which keep the old ramp.
 
 **Twinsen and Zoé are strict.** Only colours surely matched to their skin or clothes change. Everything else keeps the old
-ramp exactly: their hair locks and ties (`swapHair`/`hairBand`, marked `c168keep`), the scalp painted round them
-(`paintScalp`, marked `c168paint`), the medallion, the belt's shades and the eyes' paint.
+ramp exactly: their hair locks and ties (`swapHair`/`hairBand`, marked `c168keep`), the medallion, the belt's shades and
+the eyes' paint. The scalp painted round the lock (`paintScalp`, marked `c168paint`) counts as skin, so the bare skull has
+no seam. Its colours and levelled normals are unchanged.
+
+**A triangle has one material.** If any corner is kept, the whole triangle keeps the old ramp; otherwise the majority
+wins. A varying that mixed two classes would switch ramps inside the triangle. The first build had 734 such triangles
+over all looks, 71 of them on Twinsen's skull by the lock; now there are 0 (development probe).
 
 **Twinsen's hair is not touched.** Its triangles are class 0, which is the old ramp, and it gets no grain. In the close-up
 geometry its triangles and normals are kept unchanged.
@@ -114,12 +119,13 @@ background walker had moved.
   dinofly and town cloth keep the old one.
 - Measured: 94 → 95 at High, and 161 → 163 after the change to Low (one for each rung visited).
 - The new program belongs to a material in the scene, so the scene's warm-up (`Renderer.precompile` /
-  `precompileParts`, and Auto's next-rung preparation) makes it with the rest. It is never compiled in view.
+  `precompileParts`, and Auto's next-rung preparation) should make it with the rest. **That is by construction, not
+  measured:** no frame was checked for a compile in view.
 - The close-up swap makes no program: the shader is the same.
 - Its first use per look uploads its normals (≤ 0.2 MB) and, for a look with brow morphs, a second morph texture
   (about 0.85 MB for Twinsen).
 
-**Shader cost:**
+**Shader cost** (estimated from reading the shader, not measured):
 
 | Rung | Vertex | Fragment (character pixels only) |
 |---|---|---|
@@ -129,7 +135,7 @@ background walker had moved.
 - The fragment text grows from 4,849 to 6,938 characters.
 - No texture is sampled, and no light is added.
 
-**Medium and Low are not strictly "as they are".** They pay the attribute, the varyings and about 25 ALU on character
+**DEVIATION: Medium and Low are not strictly "as they are".** They pay the attribute, the varyings and about 25 ALU on character
 pixels, for the matte ramp to be the same at every rung. Auto changing rungs mid-play then does not flip the people
 between matte and plastic. If the user wants the rule literal, the matte ramp can be limited to High: one condition in
 `LbaMaterial`, with a program per rung prepared by the warm-up.
@@ -182,11 +188,44 @@ The user's rule: face-attach once, nothing else.
 - F1–F5 all pass on 81 looks, 79 of them with a talking mouth, with no errors.
 - The open (KNOWN) list is the same as before.
 - The run is set up with the switch on and every person built with the close-up geometry (`c168lod=1`).
+- Since no position moves, this run shows that the path builds and poses every look without error and keeps the face
+  parts seated. It says nothing about how the close-up looks.
 - The face-attach test takes `QUERY` now, added to its page's query.
 - The switch-off path is shown unchanged by the shader-text identity above, not by a second run.
 
+**The real trigger in a real talk:** `SERVE=1 QUERY=chars168=new node tools/chars168-talk.mjs`. It starts a new game,
+goes to the yard and talks to Zoé as a player would, calling what `main.js` calls before each drawn frame. Nothing is
+forced.
+
+| Stage | Close-up geometry in use | Twinsen / Zoé, share of the frame's height | Programs |
+|---|---|---|---|
+| Before the talk | 0 | 0.28 / 0.23 | 94 |
+| Every line of the talk | 2 (both of them) | 0.62–0.93 | 94 |
+| Just after, while the shot holds | 2 | 0.83 / 0.62 | 94 |
+| Walked off | 0 (every person on its own geometry) | 0.21 / 0.20 | 94 |
+
+- The two builds took 21 ms of CPU in all, spread over 2 ms slices.
+- The program count does not move with the swap.
+
+**Twinsen's hair, measured.** In the from-behind close-up at High, the lock's core changed by a mean of 0.4 of 255. The
+bare scalp beside it, which is skin, changed by about 7.
+
+**Not re-shot:** the sheet's rows for the faces, the residents and Low were taken before the one-material-a-triangle fix.
+Their looks had no mixed triangles except Twinsen's skull by the lock, which the re-shot rows (play camera, Twinsen and
+Zoé, from behind) cover.
+
 **Development probes** (not suites): the class of every colour of the seven looks above, the shader hooks under the
 four switch combinations, the switch-off text identity, and the bloom on/off/Medium pixel comparison.
+
+## Files
+
+| File | Change |
+|---|---|
+| `src/game/chars168.js` | new: the whole change |
+| `src/game/characters.js` | `LbaMaterial`: the ramp text, the hook, the key and `copy`; `polyGeometry`: `lbaMat`; `polyCharacter`: the flag and `register`; `swapHair`/`paintScalp`: the marks |
+| `src/main.js` | shared file: 2 lines, the import and `C168.frame(this)` before the render |
+| `tests/face-attach.mjs` | shared file: takes `QUERY` |
+| `tools/chars168-shots.mjs`, `tools/chars168-sheet.py`, `tools/chars168-talk.mjs` | new tools |
 
 ## Limits and next steps
 

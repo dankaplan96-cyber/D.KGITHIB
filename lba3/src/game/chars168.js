@@ -10,8 +10,9 @@
 // sheen), warms skin's shaded side, and gives cloth and fur a soft light edge at grazing angles (fabric fuzz, where
 // plastic would show a hard highlight). At High only, a faint grain in the model's own space (a few % of the colour, a
 // coarse mottle and a fine weave; fur streaked along its length) — faded out wherever a grain cell would be smaller than
-// a pixel, so it never shimmers at the play camera. Twinsen's and Zoé's hair (their spline locks and ties, the painted
-// scalp round them) and every colour of theirs not matched to their skin or clothes keep the old ramp exactly.
+// a pixel, so it never shimmers at the play camera. Twinsen's and Zoé's hair (their spline locks and ties; the scalp
+// painted round them counts as skin) and every colour of theirs not matched to their skin or clothes keep the old ramp exactly;
+// a triangle has one material (no ramp switch inside it).
 //
 // P169 "blocky in close cutscenes": while a dialogue's or a cinematic's camera holds a person large on the screen, that
 // person's model is drawn with smoothed shading normals (lodGeometry below): the facets of cheeks, jaws and hands shade
@@ -64,8 +65,18 @@ export function classify(L, P, name) {
     return c;
   };
   for (let v = 0; v < n; v++) out[v] = cls(P.col[v * 3], P.col[v * 3 + 1], P.col[v * 3 + 2]);
-  if (P.c168keep != null) out.fill(0, P.c168keep);          // (the spline lock and its tie: characters.js swapHair, hairBand)
-  if (P.c168paint) for (const v of P.c168paint) out[v] = 0;  // (the scalp painted round it: paintScalp)
+  // (the scalp painted round the lock — paintScalp: skin with the hair's shade, levelled normals — is skin, so the bare
+  //  skull has no seam; the lock and its tie keep the old ramp: characters.js swapHair, hairBand)
+  if (P.c168paint) for (const v of P.c168paint) out[v] = 1;
+  if (P.c168keep != null) out.fill(0, P.c168keep);
+  // one material a triangle (a varying mixing two would switch ramps inside it): any corner kept → kept; else the most
+  // corners' (a tie: the lower)
+  for (let v = 0; v < n; v += 3) {
+    const a = out[v], b = out[v + 1], c = out[v + 2];
+    if (a === b && b === c) continue;
+    const m = !a || !b || !c ? 0 : a === b || a === c ? a : b === c ? b : Math.min(a, b, c);
+    out[v] = out[v + 1] = out[v + 2] = m;
+  }
   return out;
 }
 

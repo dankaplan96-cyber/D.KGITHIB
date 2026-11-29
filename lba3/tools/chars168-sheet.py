@@ -12,6 +12,7 @@ ROWS = [
     ('game-high', 'High, the play camera (Follow, Far): Twinsen from behind, the row of the cast', (300, 120, 980, 545)),
     ('talk-tz-high', 'High, a talk close-up: Twinsen and Zoe', (250, 120, 1030, 720)),
     ('face-tw-high', 'High, closer still: Twinsen (skin, the tunic\'s cloth; the jaw\'s facets)', (300, 0, 980, 720)),
+    ('back-tw-high', 'High, Twinsen from behind, close: his hair keeps the old ramp (the lock: mean change 0.4 of 255)', (300, 0, 980, 720)),
     ('talk-r1-high', 'High, a talk close-up: a Quetch woman, a Grobo (Doran), a Rabbibunny (Mira)', (150, 60, 1130, 720)),
     ('talk-r2-high', 'High, a talk close-up: a Franco (Nara) and a Wannie', (200, 60, 1080, 720)),
     ('face-lw-high', 'High, three-quarter: the Quetch woman (her dress\'s sheen; the cheek)', (300, 0, 980, 720)),
