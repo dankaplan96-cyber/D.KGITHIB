@@ -23,6 +23,7 @@ import * as THREE from 'three';
 import { RoomBuilder } from './interiors.js';
 import { MAT, TEX, rbox, plane, cyl, sphere, lathe, table, chair, armchair, bed, counter, floorLamp, frame, jar, candle, rug, hangingLamp, crate } from './props.js';
 import { goodsShelf, boxStack, hanging } from './roomdress.js';
+import { C72, roundEnds } from './citadel72.js';   // (CITADEL-72, ?citadel72=new)
 
 export const NELLHOUSE_AT = { x: 7800, z: 0 };
 // (the user 2.11, "make them bigger": the floor 1.5 times the first cut; the furniture its own size)
@@ -76,6 +77,8 @@ export function buildNellHouseRoom(scene, physics) {
     posts: MAT.wood('dark'), postsAt: (L) => [0.48, L - 0.48, L / 2],
     left: [{ at: DOORZ, w: 1.2, h: 2.3, y0: 0, kind: 'door' }, { kind: 'window', at: -2.9 * F, w: 1.0, h: 1.15, y0: 1.05, curtain: '#e8dcc0' }] });
   R.exits.push({ x: B.cx + LX + 0.45, z: B.cz + DOORZ, r: 0.75, to: 'nellhouse-out' });
+  // (CITADEL-72: LBA2's scene 7 ends its walls in a round, not square)
+  if (C72) roundEnds(B, { W, D, H, t: 0.4, body: MAT.paper('#4f6b6b', '#9cc4bc', 'diamond'), cap: MAT.wood('dark') });
   R.spawn = { x: B.cx + LX + 1.4, z: B.cz + DOORZ, a: Math.PI / 2 };
 
   // --- the left wall: the bed at the front, a wall lamp, the sideboard with a bowl under the big painting
@@ -113,7 +116,8 @@ export function buildNellHouseRoom(scene, physics) {
   k.at(TX, 0, TZ, 0, () => hangingLamp(k, 2.3, H, { shade: '#c8a050' }));
   k.at(0.25, 1.85, BZ + 0.02, 0, () => hanging(k, { w: 0.9, h: 1.0 }));
   // (what she is building: a frame with a great brass cog, a copper boiler and a crank, half put together)
-  B.put(-1.0 * F, -2.2 * F, 0.5, (kk) => {
+  // (CITADEL-72: off Paul's old sitting room, the middle of LBA2's layout, to her corner by the right wall)
+  B.put(C72 ? 3.6 : -1.0 * F, C72 ? -1.2 : -2.2 * F, C72 ? -Math.PI / 2 + 0.2 : 0.5, (kk) => {
     kk.add(rbox(0.9, 0.12, 0.6, 0.02), MAT.wood('dark'), 0, 0.06, 0);
     for (const sx of [-0.38, 0.38]) kk.add(rbox(0.06, 1.3, 0.06, 0.01), MAT.iron(), sx, 0.75, 0);
     kk.add(rbox(0.82, 0.06, 0.06, 0.01), MAT.iron(), 0, 1.38, 0);

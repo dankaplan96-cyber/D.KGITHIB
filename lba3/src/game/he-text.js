@@ -2210,6 +2210,37 @@ Object.assign(STR.he, {
   ct_p_move: 'תנועה', ct_p_cam: 'סיבוב המצלמה',
 });
 
+// ---- he/cschool.js
+// Hebrew for ../cschool.js (HE-TEXT, docs/lba-maturity/HE-TEXT.md): same keys, same placeholders, same number of entries
+// in a list. A key missing here shows the English.
+
+Object.assign(STR.he, {
+  n_cs_teacher: 'המורה', n_cs_pim: 'פים', n_cs_rosa: 'רוזה', n_cs_teo: 'טאו', n_cs_mina: 'מינה',
+
+  rs_cs_teacher_dry: 'אין מים בבאר, אז התרגילים היום הם על מים. בחיסור הם ממש טובים.',
+  rs_cs_teacher_home: 'כולם בבית. ספרתי. פעמיים.',
+  rs_cs_teacher_0: 'פעם איבדתי כיתה שלמה. לספינה. ספרתי את כולם בחזרה, אחד אחד. אני עדיין סופרת.',
+  rs_cs_teacher_1: 'פרדי מטיס את הספינות עכשיו. הוא ישב אצלי בשורה הראשונה. אומרים לי שזו התקדמות.',
+  rs_cs_teacher_2: 'בית הספר עמד ריק שנים. העיר בנתה אותו מחדש, אבן אחר אבן. פרויקט גשר השמש שילם על הגג.',
+  rs_cs_teacher_3: 'גם טווינסן למד כאן. תמיד איחר, ותמיד עם סיבה טובה. יש דברים שלא משתנים.',
+
+  rs_cs_pim_work: 'ששש. אני בתרגיל הקשה.',
+  rs_cs_pim_0: 'המורה אומרת שטווינסן למד בבית הספר הזה. גם הוא איחר. אני בחברה טובה.',
+  rs_cs_pim_1: 'כשאגדל אטיס ספינה, כמו פרדי. או אדוג סרטנים, כמו פליקס. לפליקס יש יותר חופשות.',
+
+  rs_cs_rosa_work: 'אני מעתיקה מהלוח. ממש יפה. בערך.',
+  rs_cs_rosa_0: 'ציירנו את הספינות של הפרויקט. לשלי יש חיוך. לאמיתיות אין.',
+  rs_cs_rosa_1: 'לגלובוס יש את שתי השמשות על חוטים. סובבתי את זיליך סיבוב שלם ואף אחד לא נפל.',
+
+  rs_cs_teo_work: 'שבע פעמים שמונה זה... תשאלו אותי אחרי ההפסקה.',
+  rs_cs_teo_0: 'סבא שלי אומר שהפעמון של בית הספר הישן אף פעם לא עבד. הזה עובד. כל בוקר.',
+  rs_cs_teo_1: 'עוד מעט הפסקה. אני אחראי על הכדור. זה תפקיד חשוב.',
+
+  rs_cs_mina_work: 'אני מציירת את המעבורת. היא צריכה עוד עשן.',
+  rs_cs_mina_0: 'אני סופרת את הספינות מהחלון. גם המורה סופרת. היא מעמידה פנים שלא.',
+  rs_cs_mina_1: 'התמונה של הכיתה שלנו תלויה על הקיר, ליד הישנה. הישנה כבר כולה גדולה עכשיו.',
+});
+
 // ---- he/deeplife.js
 // Hebrew for ../deeplife.js (HE-TEXT, docs/lba-maturity/HE-TEXT.md): same keys, same placeholders, same number of
 // entries in a list. A key missing here shows the English.

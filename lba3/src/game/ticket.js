@@ -24,6 +24,7 @@ import * as THREE from 'three';
 import { RoomBuilder } from './interiors.js';
 import { MAT, M, TEX, CANV, rbox, plane, cyl, sphere, lathe, canvasTex, chair, noticeBoard, pottedPlant, hangingLamp, rug, ledger, deskBell, papers, coatStand } from './props.js';
 import { sack, boxStack, goodsShelf, hanging } from './roomdress.js';
+import { C72, paleStone, archDoor } from './citadel72.js';   // (CITADEL-72, ?citadel72=new)
 
 export const TICKET_AT = { x: 6800, z: 0 };
 // (the user 2.11, "make them bigger": the floor 1.5 times the first cut; the furniture its own size)
@@ -83,6 +84,18 @@ function till(k) {
   k.add(rbox(0.2, 0.1, 0.02, 0.01), MAT.glow('#d8f0e8', '#80c0b0', 0.6), 0, 0.36, -0.14);
 }
 
+// a stand of furled umbrellas: a teal bucket, five shafts leaning out, their hooked handles up
+function umbrellaStand(k) {
+  k.add(cyl(0.16, 0.13, 0.45, 12), MAT.paint('#2f6f74', 0.5), 0, 0.225, 0);
+  k.add(cyl(0.165, 0.165, 0.04, 12), MAT.brass(), 0, 0.44, 0);
+  ['#b0302c', '#3a5a9a', '#e8b830', '#2f8a5a', '#7a3a8a'].forEach((c, i) => {
+    const a = i * 1.26, lean = 0.12, x = Math.sin(a) * 0.06, z = Math.cos(a) * 0.06;
+    k.add(cyl(0.012, 0.055, 0.85, 8), MAT.paint(c, 0.6), x + Math.sin(a) * 0.05, 0.5, z + Math.cos(a) * 0.05, a, { rx: lean });
+    k.add(new THREE.TorusGeometry(0.045, 0.012, 5, 10, Math.PI), MAT.wood('dark'), x + Math.sin(a) * 0.1, 0.95, z + Math.cos(a) * 0.1, a);
+  });
+  return { r: 0.2, top: 1.0 };
+}
+
 export function buildTicketRoom(scene, physics) {
   const B = new RoomBuilder(scene, physics, 'ticket', TICKET_AT.x, TICKET_AT.z);
   const R = B.room, k = B.k;
@@ -91,12 +104,14 @@ export function buildTicketRoom(scene, physics) {
   const P = TICKET_PLAN, { F, W, D } = P, H = 3.7;
   R.view = 9.5; R.follow = 0.55; R.music = 'office';   // (ORDER 19: the harbour's ticket office: the town heard through the walls)
   // (the same pale grey blocks as the tavern and the shop: Citadel's stone inside, lit a little from within)
-  const stone = M('tv_stone', () => { const t = TEX.stone('grey'), m = new THREE.MeshStandardMaterial({ map: t, color: '#e6e4ea', roughness: 0.9, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: 0.32 }); m.userData.tile = 2; return m; });
+  const stone = C72 ? paleStone() : M('tv_stone', () => { const t = TEX.stone('grey'), m = new THREE.MeshStandardMaterial({ map: t, color: '#e6e4ea', roughness: 0.9, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: 0.32 }); m.userData.tile = 2; return m; });
   const rough = MAT.rubble('grey'), cap = MAT.stone('grey', 1.4);
   const { LX, BZ, DOORZ } = P;
   B.shell({ floor: MAT.tiles('#ecebe6', '#2c2c32', '#5a5a60', true, 8), slab: rough, body: stone, low: stone, rail: MAT.iron(), cap, H, t: 0.5, dado: 1.0, rimH: 0.45, rimMat: rough, W, D,
     back: [{ kind: 'window', at: -1.2 * F, w: 0.9, h: 1.0, y0: 1.6, curtain: '#b0302c' }, { kind: 'window', at: 2.0 * F, w: 0.9, h: 1.0, y0: 1.6, curtain: '#b0302c' }],
-    left: [{ at: DOORZ, w: 1.3, h: 2.4, y0: 0, kind: 'door' }] });
+    left: [C72 ? { at: DOORZ, w: 1.3, h: 2.4 + 0.65, y0: 0, kind: 'arch' } : { at: DOORZ, w: 1.3, h: 2.4, y0: 0, kind: 'door' }] });
+  // (CITADEL-72: the study's "arched door" at the left wall's front end)
+  if (C72) archDoor(B, { LX, z: DOORZ, w: 1.3, hs: 2.4, t: 0.5, body: stone, ring: cap, sill: MAT.stone('sand', 1) });
   R.exits.push({ x: B.cx + LX + 0.45, z: B.cz + DOORZ, r: 0.75, to: 'ticket-out' });
   R.spawn = { x: B.cx + LX + 1.4, z: B.cz + DOORZ, a: Math.PI / 2 };
 
@@ -141,6 +156,9 @@ export function buildTicketRoom(scene, physics) {
   B.put(W / 2 - 0.35, 2.7, 0, (kk) => { coatStand(kk); return { r: 0.25, top: 1.8 }; });
   B.put(W / 2 - 0.5, D / 2 - 0.45, 0.2, (kk) => boxStack(kk, { n: 3, seed: 9, w: 0.55 }));
   k.at(-3.0, 2.3, BZ + 0.03, 0, () => hanging(k, { w: 0.8, h: 1.0, bands: ['#2f6f74', '#e8dcc0', '#b0302c', '#e8dcc0', '#2f6f74'] }));
+  // (CITADEL-72, twelve years on: a stand of umbrellas left behind by the coat stand. In LBA2 the clerk's son stole
+  //  umbrellas; Ines keeps the ones people forget)
+  if (C72) B.put(W / 2 - 0.35, 1.7, 0.3, (kk) => umbrellaStand(kk));
 
   B.light('#ffe8c8', 5, 12, -0.5 * F, 3.4, 0.8 * F); B.light('#ffe8c8', 4, 10, 1.8 * F, 3.4, -1.6 * F);
   return { ticket: B.finish() };

@@ -22,6 +22,7 @@ import { stepMat } from '../engine/textures.js';   // (P139a: ?fortstairs=calm)
 import { RoomBuilder } from './interiors.js';
 import { MAT, M, TEX, rbox, plane, cyl, sphere, lathe, railing, noticeBoard } from './props.js';
 import { boxStack, sackPile, hanging } from './roomdress.js';
+import { C72, paleStone } from './citadel72.js';   // (CITADEL-72, ?citadel72=new)
 
 export const BAGGAGE_AT = { x: 8200, z: 0 };
 // (the user 2.11, "make them bigger": 1.5 times as wide and a quarter longer than the first cut (it was long already),
@@ -80,7 +81,7 @@ export function buildBaggageRoom(scene, physics) {
   const P = BAGGAGE_PLAN, { FX, FZ, W, D } = P, H = 5.3;
   R.view = 11.5; R.follow = 0.65; R.music = 'office';   // (ORDER 19: the baggage claim: the town heard through the walls)
   // (the tavern's pale grey blocks: Citadel's stone inside)
-  const stone = M('tv_stone', () => { const t = TEX.stone('grey'), m = new THREE.MeshStandardMaterial({ map: t, color: '#e6e4ea', roughness: 0.9, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: 0.32 }); m.userData.tile = 2; return m; });
+  const stone = C72 ? paleStone() : M('tv_stone', () => { const t = TEX.stone('grey'), m = new THREE.MeshStandardMaterial({ map: t, color: '#e6e4ea', roughness: 0.9, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: 0.32 }); m.userData.tile = 2; return m; });
   const rough = MAT.rubble('grey'), cap = MAT.stone('grey', 1.4), floor = MAT.tiles('#a7a5a0', '#9a9893', '#3c3c40', false, 6);
   const { LX, BZ, UY, UZ1, DOORZ } = P;
   B.shell({ floor, slab: rough, body: stone, low: stone, rail: MAT.iron(), cap, H, t: 0.55, dado: 1.0, rimH: 0.45, rimMat: rough, W, D,
@@ -120,7 +121,9 @@ export function buildBaggageRoom(scene, physics) {
     x0 = a.x + a.w / 2;
   }
   // --- the claim hall: the belt along the back wall with cases and Zeelich parcels on it, red benches, boxes and crates
-  k.at(P.belt.x, UY, P.belt.z, 0, () => { belt(k, P.belt.hw * 2); const cases = [[-1.4, '#7a4a2a'], [-0.6, '#2f8a9a'], [0.3, '#a8302a'], [1.1, '#2f8a9a']]; cases.forEach(([x, c]) => k.add(rbox(0.5, 0.3, 0.38, 0.04), MAT.paint(c, 0.55), x, 1.0, 0)); });
+  k.at(P.belt.x, UY, P.belt.z, 0, () => { belt(k, P.belt.hw * 2); const cases = [[-1.4, '#7a4a2a'], [-0.6, '#2f8a9a'], [0.3, '#a8302a'], [1.1, '#2f8a9a']]; cases.forEach(([x, c]) => k.add(rbox(0.5, 0.3, 0.38, 0.04), MAT.paint(c, 0.55), x, 1.0, 0));
+    // (CITADEL-72, twelve years on: at the belt's end an old case nobody has claimed, grey with dust, its label curled)
+    if (C72) { k.add(rbox(0.56, 0.34, 0.4, 0.05), MAT.paint('#8a7a66', 0.8), 1.7, 1.02, 0.02, 0.15); k.add(rbox(0.14, 0.04, 0.04, 0.01), MAT.brass(), 1.7, 1.21, 0.02, 0.15); k.add(rbox(0.12, 0.005, 0.18, 0.002), MAT.paint('#e8dcb8', 0.9), 1.82, 1.195, 0.12, 0.5, { rz: 0.25 }); } });
   B.col(P.belt.x, P.belt.z, P.belt.hw, P.belt.hd, UY + 0.9, { noStand: true });
   B.put(-2.4 * FX, BZ + 0.55, 0, (kk) => bench(kk), { y: UY });
   B.put(3.3 * FX, -6.6 * FZ, -Math.PI / 2, (kk) => bench(kk), { y: UY });

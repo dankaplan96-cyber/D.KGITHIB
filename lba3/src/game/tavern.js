@@ -28,6 +28,7 @@ import { stepMat } from '../engine/textures.js';   // (P139a: ?fortstairs=calm)
 import { RoomBuilder } from './interiors.js';
 import { MAT, M, TEX, rbox, plane, cyl, sphere, lathe, table, chair, jar, plate, counter, noticeBoard, pottedPlant, railing, barrel, hangingLamp, crate } from './props.js';
 import { hanging, sackPile } from './roomdress.js';
+import { C72, paleStone, crenels } from './citadel72.js';   // (CITADEL-72, ?citadel72=new: LBA2's pale rounded blocks, crenellated tops)
 
 export const TAVERN_AT = { x: 6600, z: 0 };
 // (the user 2.11, "make them bigger, it's really small": the floor 1.5 times the first cut; the furniture its own size)
@@ -86,7 +87,7 @@ export function buildTavernRoom(scene, physics) {
   R.view = 11.5; R.follow = 0.65; R.music = 'village';   // (ORDER 19: the town's own folk playlist in the tavern, not the family's Home)
   // (the original's walls are pale grey blocks with a cool cast: the grey stone texture lightened toward them, lit a
   //  little from within as the sewers' masonry is, so a face turned from every lamp still reads as stone)
-  const stone = M('tv_stone', () => { const t = TEX.stone('grey'), m = new THREE.MeshStandardMaterial({ map: t, color: '#e6e4ea', roughness: 0.9, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: 0.32 }); m.userData.tile = 2; return m; });
+  const stone = C72 ? paleStone() : M('tv_stone', () => { const t = TEX.stone('grey'), m = new THREE.MeshStandardMaterial({ map: t, color: '#e6e4ea', roughness: 0.9, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: 0.32 }); m.userData.tile = 2; return m; });
   const rough = MAT.rubble('grey'), cap = MAT.stone('grey', 1.4);
   const floor = MAT.tiles('#a7a5a0', '#9a9893', '#3c3c40', false, 6);
   const { LX, BZ, DOORZ } = P;
@@ -95,6 +96,7 @@ export function buildTavernRoom(scene, physics) {
     left: [{ at: DOORZ, w: 1.8, h: 2.6, y0: 0, kind: 'door' },
       { kind: 'window', at: -1.0 * F, w: 0.9, h: 1.1, y0: 4.1 }, { kind: 'window', at: 1.6 * F, w: 0.9, h: 1.1, y0: 4.1 }, { kind: 'window', at: 4.2 * F, w: 0.9, h: 1.1, y0: 4.1 }] });
   R.exits.push({ x: B.cx + LX + 0.5, z: B.cz + DOORZ, r: 0.85, to: 'tavern-out' });
+  if (C72) crenels(B, { W, D, H, t: 0.6, body: stone, cap });   // (CITADEL-72: LBA2's scene 3 has crenellated wall tops)
   R.spawn = { x: B.cx + LX + 1.6, z: B.cz + DOORZ, a: Math.PI / 2 };
 
   // --- the gallery along the back wall: a stone deck 3 m up on a solid face, an arched door in its face

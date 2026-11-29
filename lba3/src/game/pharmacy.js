@@ -25,6 +25,7 @@ import * as THREE from 'three';
 import { RoomBuilder } from './interiors.js';
 import { MAT, M, TEX, rbox, plane, cyl, sphere, lathe, jar, chair, noticeBoard, pottedPlant, hangingLamp, rug, papers } from './props.js';
 import { sackPile, basket, hanging } from './roomdress.js';
+import { C72, paleStone, archDoor } from './citadel72.js';   // (CITADEL-72, ?citadel72=new)
 
 // (the user 2.11, "make them bigger": the floor 1.5 times the first cut; the shelves, counter and jars their own size,
 //  a few more shelves on the longer walls)
@@ -104,11 +105,13 @@ export function buildPharmacyRoom(scene, physics) {
   const P = PHARMACY_PLAN, { F, W, D } = P, H = 3.7;
   R.view = 10; R.follow = 0.55; R.music = 'office';   // (ORDER 19: a town shop: the square heard through the walls, as the water office)
   // (the same pale grey blocks as the tavern, the shop and the ticket office)
-  const stone = M('tv_stone', () => { const t = TEX.stone('grey'), m = new THREE.MeshStandardMaterial({ map: t, color: '#e6e4ea', roughness: 0.9, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: 0.32 }); m.userData.tile = 2; return m; });
+  const stone = C72 ? paleStone() : M('tv_stone', () => { const t = TEX.stone('grey'), m = new THREE.MeshStandardMaterial({ map: t, color: '#e6e4ea', roughness: 0.9, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: 0.32 }); m.userData.tile = 2; return m; });
   const rough = MAT.rubble('grey'), cap = MAT.stone('grey', 1.4);
   const { LX, BZ, DOORZ } = P;
   B.shell({ floor: MAT.tiles('#b8b6b0', '#aeaca6', '#4a4a50', false, 6), slab: rough, body: stone, low: stone, rail: MAT.iron(), cap, H, t: 0.5, dado: 1.0, rimH: 0.45, rimMat: rough, W, D,
-    left: [{ at: DOORZ, w: 1.3, h: 2.4, y0: 0, kind: 'door' }] });
+    left: [C72 ? { at: DOORZ, w: 1.3, h: 2.4 + 0.65, y0: 0, kind: 'arch' } : { at: DOORZ, w: 1.3, h: 2.4, y0: 0, kind: 'door' }] });
+  // (CITADEL-72: LBA2's door is arched, the curator's R-INT note on scene 22)
+  if (C72) archDoor(B, { LX, z: DOORZ, w: 1.3, hs: 2.4, t: 0.5, body: stone, ring: cap, sill: MAT.stone('sand', 1) });
   R.exits.push({ x: B.cx + LX + 0.45, z: B.cz + DOORZ, r: 0.75, to: 'pharmacy-out' });
   R.spawn = { x: B.cx + LX + 1.4, z: B.cz + DOORZ, a: Math.PI / 2 };
   // the floor's scattered black tiles (the original's)
@@ -140,7 +143,8 @@ export function buildPharmacyRoom(scene, physics) {
   R.npcSpots = { pharmacist: { x: B.cx + P.spot.x, z: B.cz + P.spot.z, a: P.spot.a } };
 
   // --- the lamps, the front: red chairs, a second plant, two teal jars on the floor; the notice board by the door
-  for (const [x, z] of [[W / 2 - 0.5, -0.6 * F]]) B.put(x, z, 0, (kk) => postLamp(kk));
+  // (CITADEL-72: the study's two globe lamps, at the left front and the right; the left one stands clear of the door's way)
+  for (const [x, z] of [[W / 2 - 0.5, -0.6 * F], ...(C72 ? [[LX + 1.25, D / 2 - 0.4]] : [])]) B.put(x, z, 0, (kk) => postLamp(kk));
   for (const x of [-1.9 * F, -1.1 * F]) B.put(x, D / 2 - 0.45, Math.PI, (kk) => chair(kk, { pal: 'pale', cushion: '#b0302c' }));
   k.at(0.6 * F, 0, D / 2 - 0.55, 0, () => pottedPlant(k, { kind: 'leafy', s: 1.2, potColor: '#5e5c66' }));
   B.ccol(0.6 * F, D / 2 - 0.55, 0.35, 1.0);

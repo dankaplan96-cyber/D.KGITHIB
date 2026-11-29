@@ -342,6 +342,12 @@ export const VOICES = {
   mb_astrid: { race: 'bee', seed: 1612, f0: 232, k: 1.08, rate: 0.9, contour: 'flat', legato: 0.7 },                                 // regal, dry
   kroptman: { race: 'sphero', seed: 1613, f0: 176, k: 0.9, rate: 1.06, range: 4, legato: 0.35 },                                     // clipped
   gleb: { race: 'sphero', seed: 1614, f0: 212, k: 1.02, rate: 0.98, range: 8, legato: 0.55 },                                        // curious, warm
+  // (CITADEL-72: Citadel's school, ?citadel72=new: LBA2's teacher and four pupils)
+  cs_teacher: { race: 'bunny', seed: 1720, f0: 222, k: 1.12, rate: 0.9, contour: 'arc', range: 4, legato: 0.7, sex: 'f' },       // patient, clear
+  cs_pim: { race: 'quetch', seed: 1721, kid: true, f0: 300, k: 1.22, rate: 1.14, contour: 'bounce', range: 5, legato: 0.55 },
+  cs_rosa: { race: 'quetch', seed: 1722, kid: true, f0: 350, k: 1.3, rate: 1.04, contour: 'sing', range: 6, legato: 0.66 },
+  cs_teo: { race: 'quetch', seed: 1723, kid: true, f0: 284, k: 1.2, rate: 1.0, contour: 'zigzag', range: 5, legato: 0.5 },
+  cs_mina: { race: 'quetch', seed: 1724, kid: true, f0: 330, k: 1.28, rate: 0.95, contour: 'arc', range: 6, legato: 0.72 },
   zp_vrell: { race: 'esmer', seed: 1615, f0: 232, k: 1.14, rate: 1.04, contour: 'arc', legato: 0.6 },
   zp_maun: { race: 'esmer', seed: 1616, f0: 128, k: 0.98, rate: 0.96, contour: 'flat', legato: 0.5 },
   zp_tosk: { race: 'esmer', seed: 1617, f0: 112, k: 0.9, rate: 1.1, contour: 'bounce', legato: 0.55 },

@@ -23,6 +23,8 @@ import { placeDefs, StoryRounds, portPhase, whenPhases } from '../roomlife.js';
 import { TERMINAL } from '../terminal.js';
 import { ZTERMINAL } from '../zterminal.js';
 import '../text/interiors.js';
+import { dressSchoolOutside } from '../cschool.js';   // (CITADEL-72)
+import '../text/cschool.js';
 
 export class InteriorLife extends ChapterBase {
   constructor(story) {
@@ -31,7 +33,7 @@ export class InteriorLife extends ChapterBase {
   }
   npcDefs() {
     // (rebuilt when a place its people live in has just been built; otherwise the same list)
-    const R = this.game.regions, ids = ['tavern', 'bazoo', 'ticket', 'pharmacy', 'nbrhouse', 'nellhouse', 'baggage', 'terminal', 'zterminal', 'zeelich', 'school', 'upper', 'otrbar', 'otrhotel'];
+    const R = this.game.regions, ids = ['tavern', 'bazoo', 'ticket', 'pharmacy', 'nbrhouse', 'nellhouse', 'baggage', 'cschool', 'terminal', 'zterminal', 'zeelich', 'school', 'upper', 'otrbar', 'otrhotel'];
     const key = ids.map((id) => (R?.built(id) ? 1 : 0)).join('') + (this.game.world?.spaceport ? 1 : 0) + (R?.built('zeelich')?.spaceport ? 1 : 0);
     if (!this._defs || this._key !== key) { this._key = key; this._defs = placeDefs(this.game); }
     return this._defs;
@@ -51,6 +53,8 @@ export class InteriorLife extends ChapterBase {
     if (n.away === 'story') { n.away = null; return n.reset(); }
     return undefined;
   }
+  // CITADEL-72 (?citadel72=new): the school's bell and slate outside the 'stone' house
+  decorate() { dressSchoolOutside(this.game); }
   // refreshCast: a placement that leaves a household round's person on their mark does not put them back on it
   keeps(n, p) { return this.rounds.keeps(n, p); }
   // the terminals' GROUNDED notices: up while passenger flights are grounded (chapters 1–3), as the clerks say

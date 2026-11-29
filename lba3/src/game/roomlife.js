@@ -80,7 +80,9 @@ import { TERMINAL_PLAN } from './terminal.js';
 import { BLOOP } from './npcs179world.js';
 import { ZTERMINAL_PLAN } from './zterminal.js';
 import { APRON } from './spaceport.js';
-import { SCHOOL_ROOM, UPPER_ROOM } from './storylife.js';
+import { SCHOOL_ROOM, UPPER_ROOM, BENCH_SEAT } from './storylife.js';
+import { CSCHOOL_PLAN } from './cschool.js';   // (CITADEL-72)
+import { C72 } from './citadel72.js';
 import { OTRBAR_ROOM, OTRHOTEL_ROOM } from './islandlife.js';
 import { workSpot, workStep, storySig, standsAt } from './workhands.js';
 
@@ -398,6 +400,41 @@ export const ROOMS = {
       ] },
     ],
   },
+  // CITADEL-72 (?citadel72=new): Citadel's school, rebuilt (cschool.js CSCHOOL_PLAN). LBA2's teacher at her desk, the
+  // board, among the desks and at the window counting ships; four pupils on the benches (one each, sat from the bench's
+  // aisle end), each up now and then: the board, the globe, the ball basket, the drawings. Not in the evacuation
+  ...(C72 ? { cschool: (() => {
+    const SP = CSCHOOL_PLAN, bz = (r, dz) => SP.rows[r] + dz;
+    // a pupil on the bench of column c, row r, at dz along it, sat from the end at side (−1 / +1): the bench faces the board
+    const pupil = (id, c, r, dz, side, dur) => ({ id, x: SP.bx(c), z: SP.rows[r] + side * 1.05, a: -Math.PI / 2, act: 'stand', seat: { x: SP.bx(c), z: bz(r, dz), a: -Math.PI / 2, spec: BENCH_SEAT }, dur, stage: NOW });
+    return {
+      floors: [hall(SP)],
+      people: [
+        { id: 'cs_teacher', char: 'mira', colors: { tunic: '#b8603a', tunicTrim: '#7a3a22', belt: '#4a2a1a', pants: '#5a4a6a' }, kit: ['notebook'], tint: '#ffffff', color: '#e8b090', speed: 0.8, start: 0, stops: [
+          D('cst_desk', SP.spot.x, SP.spot.z, SP.spot.a, 'stand', [14, 20], { spot: 'teacher', stage: NOW, gest: ['nod'] }),
+          D('cst_board', SP.LX + 0.7, SP.board.z - 0.7, -Math.PI / 2, 'reach', [8, 12], { stage: NOW }),          // (writing on the board)
+          D('cst_aisle', (SP.bx(0) + SP.cols[1]) / 2, SP.rows[1] + 0.2, -Math.PI / 2, 'stand', [8, 12], { stage: NOW, gest: ['nod'] }),   // (between the desks, over Teo's slate)
+          D('cst_window', SP.windows[0], SP.BZ + 0.55, Math.PI, 'stand', [6, 9], { stage: NOW, gest: ['sigh'] }),   // (counting the ships)
+        ] },
+        { id: 'cs_pim', char: 'tim', colors: { tunic: '#3a8a5a', tunicTrim: '#2a5a3a' }, tint: '#ffffff', color: '#a8e0a0', speed: 1.1, start: 0, stops: [
+          pupil('csp_bench', 0, 0, 0.35, 1, [30, 45]),
+          D('csp_board', SP.LX + 0.75, SP.desk.z + 1.15, -Math.PI / 2, 'reach', [6, 9], { stage: NOW }),
+        ] },
+        { id: 'cs_rosa', char: 'lulu', colors: { tunic: '#e8a030', tunicTrim: '#a8701a' }, tint: '#ffffff', color: '#f0c080', speed: 1.05, start: 0, stops: [
+          pupil('csr_bench', 1, 0, -0.35, -1, [30, 45]),
+          L('csr_globe', SP.globe.x, SP.globe.z + 0.75, SP.globe.x, SP.globe.z, 'stand', [6, 9], { stage: NOW }),
+        ] },
+        { id: 'cs_teo', char: 'desertkid', colors: { tunic: '#3a5a9a', tunicTrim: '#2a3a6a' }, tint: '#ffffff', color: '#a0b8f0', speed: 1.15, start: 0, stops: [
+          pupil('cst_bench', 0, 1, 0.35, 1, [30, 45]),
+          L('cst_balls', SP.balls.x - 0.8, SP.balls.z, SP.balls.x, SP.balls.z, 'reach', [5, 8], { stage: NOW }),
+        ] },
+        { id: 'cs_mina', char: 'desertkid_b', colors: { tunic: '#8a4ab0', tunicTrim: '#5a2a7a' }, tint: '#ffffff', color: '#d0a8f0', speed: 1.0, start: 0, stops: [
+          pupil('csm_bench', 1, 1, -0.35, -1, [30, 45]),
+          L('csm_drawings', SP.drawings.x, SP.BZ + 0.7, SP.drawings.x, SP.BZ, 'stand', [6, 9], { stage: NOW, gest: ['nod'] }),
+        ] },
+      ],
+    };
+  })() } : {}),
   // WC-3 (storylife.js): the School of Magic's classroom (from chapter 4) and the council's antechamber (chapter 9)
   school: SCHOOL_ROOM,
   upper: UPPER_ROOM,

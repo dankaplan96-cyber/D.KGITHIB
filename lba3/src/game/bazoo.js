@@ -23,6 +23,7 @@ import * as THREE from 'three';
 import { RoomBuilder } from './interiors.js';
 import { MAT, M, TEX, rbox, plane, cyl, sphere, lathe, jar, plate, noticeBoard, pottedPlant, barrel, wallShelf, hangingLamp, rug, ledger, deskBell, papers, wallClock, crate } from './props.js';
 import { goodsShelf, shelfGoods, sackPile, sack, boxStack, basket, hanging } from './roomdress.js';
+import { C72, paleStone, archDoor, radiator } from './citadel72.js';   // (CITADEL-72, ?citadel72=new)
 
 export const BAZOO_AT = { x: 6700, z: 0 };
 // (the user 2.11, "make them bigger": the floor 1.5 times the first cut; the goods and the tables their own size.
@@ -85,11 +86,13 @@ export function buildBazooRoom(scene, physics) {
   const P = BAZOO_PLAN, { F, W, D } = P, H = 3.8;
   R.view = 10; R.follow = 0.6; R.music = 'office';   // (ORDER 19: a town shop: the square heard through the walls, as the water office)
   // (the same pale grey blocks as the tavern: Citadel's stone inside, lit a little from within)
-  const stone = M('tv_stone', () => { const t = TEX.stone('grey'), m = new THREE.MeshStandardMaterial({ map: t, color: '#e6e4ea', roughness: 0.9, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: 0.32 }); m.userData.tile = 2; return m; });
+  const stone = C72 ? paleStone() : M('tv_stone', () => { const t = TEX.stone('grey'), m = new THREE.MeshStandardMaterial({ map: t, color: '#e6e4ea', roughness: 0.9, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: 0.32 }); m.userData.tile = 2; return m; });
   const rough = MAT.rubble('grey'), cap = MAT.stone('grey', 1.4);
   const { LX, BZ, DOORZ } = P;
   B.shell({ floor: MAT.tiles('#a7a5a0', '#9a9893', '#3c3c40', false, 5), slab: rough, body: stone, low: stone, rail: MAT.iron(), cap, H, t: 0.5, dado: 1.0, rimH: 0.45, rimMat: rough, W, D,
-    left: [{ at: DOORZ, w: 1.4, h: 2.4, y0: 0, kind: 'door' }] });
+    left: [C72 ? { at: DOORZ, w: 1.4, h: 2.4 + 0.7, y0: 0, kind: 'arch' } : { at: DOORZ, w: 1.4, h: 2.4, y0: 0, kind: 'door' }] });
+  // (CITADEL-72: LBA2's door is arched, the curator's R-INT note on scene 14)
+  if (C72) archDoor(B, { LX, z: DOORZ, w: 1.4, hs: 2.4, t: 0.5, body: stone, ring: cap, sill: MAT.stone('sand', 1) });
   R.exits.push({ x: B.cx + LX + 0.45, z: B.cz + DOORZ, r: 0.75, to: 'bazoo-out' });
   R.spawn = { x: B.cx + LX + 1.4, z: B.cz + DOORZ, a: Math.PI / 2 };
 
@@ -134,6 +137,8 @@ export function buildBazooRoom(scene, physics) {
   B.put(1.4 * F, 2.4 * F, 0.1, (kk) => { kk.add(rbox(0.9, 0.42, 0.6, 0.03), MAT.wood('honey'), 0, 0.21, 0); for (const sx of [-0.2, 0.2]) kk.add(rbox(0.36, 0.06, 0.5, 0.01), MAT.paint('#2a6a8a', 0.6), sx, 0.45, 0); return { hw: 0.45, hd: 0.3, top: 0.48 }; });
   // the prices on a board by the door
   k.at(LX + 0.03, 1.5, DOORZ - 1.3, Math.PI / 2, () => noticeBoard(k, 0.7, 0.5, 11));
+  // (CITADEL-72, twelve years on: one of the Project's heat radiators under the price board, as Luc's has)
+  if (C72) { radiator(k, LX, DOORZ - 1.65, 0.9); B.col(LX + 0.08, DOORZ - 1.65, 0.1, 0.45, 0.75, { noStand: true }); }
 
   // --- ROOMS-FULL: a shop that is stocked. Shelves of goods over the back tables and in two corners, sacks and
   // parcels waiting by the walls, his ledger and bell on the counter, lamps over it, a rug where customers stand,

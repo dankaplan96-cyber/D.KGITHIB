@@ -57,6 +57,7 @@ import { buildTraluCaveRoom } from './tralucave.js';
 import { buildBaggageRoom } from './baggage.js';
 import { buildTavCellarRoom } from './tavcellar.js';
 import { buildNellHouseRoom } from './nellhouse.js';
+import { CSCHOOL_AT, buildCSchoolRoom } from './cschool.js';   // (CITADEL-72: Citadel's school, LBA2's scene 37)
 import { PUMPROOM_AT, buildPumpRoom } from './pumproom.js';
 import { buildBallastra, buildBallastraSteps } from './ballastra/harbor.js';   // (EXPANSION W-1: Float Harbor, Ballastra)
 import { buildArches, buildArchesSteps } from './ballastra/arches.js';   // (EXPANSION W-2: the Arch District, Ballastra)
@@ -81,7 +82,8 @@ const AT = { house: [1000, 0], well: [1100, 0], office: [1200, 0], projoffice: [
   bl_oren: [3800, -3800], bl_mags: [3900, -3800], bl_pump: [4000, -3800],   // (bl_oren, bl_mags, bl_pump: EXPANSION W-2's rooms)
   bl_tunnel: [3800, -4600], bl_kiln: [3900, -4600], bl_house: [4000, -4600], bl_cradles: [4100, -3800] };   // (bl_house, bl_cradles: EXP-3)   // (bl_tunnel, bl_kiln: EXPANSION W-3's rooms)
 for (const [k, v] of Object.entries(HAM_AT)) AT[k] = [v.x, v.z];   // (HAMALAYI-LIFE)
-AT.pumproom = [PUMPROOM_AT.x, PUMPROOM_AT.z];   // (CAMPAIGN-2: the lane's pump room)
+AT.pumproom = [PUMPROOM_AT.x, PUMPROOM_AT.z];
+AT.cschool = [CSCHOOL_AT.x, CSCHOOL_AT.z]; REF.cschool = 70;   // (CITADEL-72)   // (CAMPAIGN-2: the lane's pump room)
 for (const [k, v] of Object.entries(WM_AT)) AT[k] = [v.x, v.z];   // (WAVE6 H-16: the deep seam's three rooms)
 for (const [k, v] of Object.entries(KR_AT)) AT[k] = [v.x, v.z];   // (KEYS-CLOVER: the four rooms behind the small-key doors)
 const OUT_AT = { zeelich: [2400, 0], desert: [3400, 0], hamalayi: [4300, 0], ballastra: [3000, -3000], bl_arches: [3000, -3800], bl_gardens: [3000, -4600] };   // (ballastra, bl_arches, bl_gardens: EXPANSION W-1..W-3)
@@ -141,7 +143,8 @@ function groupDefs() {
   add('nellhouse', ['nellhouse'], buildNellHouseRoom);   // (LBA-CITADEL-6: Paul's house of LBA2's scene 7, now Nell's, in the 'wing2' house)
   add('tavcellar', ['tavcellar'], buildTavCellarRoom);   // (LBA-CITADEL-7: Chez Luc's cellar, LBA2's scene 4, under the tavern)
   add('baggage', ['baggage'], buildBaggageRoom);   // (LBA-CITADEL-8: the baggage claim, LBA2's scene 5, in the 'bug' house)
-  add('tralucave', ['tralucave'], buildTraluCaveRoom);   // (LBA-CITADEL-9: Tralu's cave, LBA2's scene 2, behind the plateau's door)
+  add('tralucave', ['tralucave'], buildTraluCaveRoom);
+  add('cschool', ['cschool'], buildCSchoolRoom);   // (CITADEL-72: Citadel's school, LBA2's scene 37, in the 'stone' house; its door opens with ?citadel72=new)   // (LBA-CITADEL-9: Tralu's cave, LBA2's scene 2, behind the plateau's door)
   add('zterminal', ['zterminal'], buildZTerminalRoom);   // (SPACEPORT-1: the terminal at Zeelich Spaceport, after LBA2's departure and arrival halls (scenes 78, 82))
   add('terminal', ['terminal'], buildTerminalRoom);   // (SPACEPORT-1: the terminal at Citadel Spaceport, after LBA2's departure hall (scene 78))
   for (const id of ZHOMES) add(id, [id], buildZHome(id));   // (ZEELICH-DOORS: the street's houses inside, zhomes.js)
