@@ -8,3 +8,6 @@ tests/*.png
 # offline single-file builds (tools/offline-build.py)
 /dist/
 tests/out/
+
+# path-ends.mjs default scan output (test byproduct, regenerated each run)
+captures/paths-136/scan/
