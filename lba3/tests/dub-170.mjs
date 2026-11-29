@@ -35,7 +35,7 @@ const D = await import('../tools/voices/dub.mjs');
 //  in the middle of their conversations)
 const { lines: L, exempt } = await D.collect(Object.keys(D.CHAPTERS));
 const C = D.cast(), M = D.readManifest();
-const KEEP_EXPR = new Set(['zl_kell', 'zl_irsa']);
+const KEEP_EXPR = new Set(['zl_kell', 'zl_irsa', 'pico', 'dot']);   // (the user, 29.11: Pico and Dot back on the Expressive voice, no shared voices)
 const bad = [], kept = [], caseOnly = [];
 let bytes = 0;
 for (const e of L) {
@@ -59,8 +59,8 @@ check(`0. every spoken line of chapters 1-2 and the second pass (${L.length} lin
 const SECOND = /^(w71_|vk_|p182_|p190_|p191_c5_|t2_(zoe_call|dino_woke|zoe_done|zoe_close|call_|hint_)|rs_(zed|felix|missbloop|oldtim|ferdi|zp_vrell|zp_tosk|pico|dot)_|am_|mb179_|tb179_|tim179_|gl_)/;
 const L2 = L.filter((e) => SECOND.test(e.key) && !KEEP_EXPR.has(e.speaker));
 const bad2 = L2.filter((e) => { const m = M.lines[e.name]; return !m || !fs.existsSync(`${D.OUT}/${m.file}`) || m.words !== e.words; }).map((e) => e.name);
-const need2 = ['w71_bucket', 'w71_lifted', 'w71_wheel', 'w71_lean', 'vk_vesk_wire', 'vk_tw_kell9', 'vk_hs_pic_tw', 'p182_ar_trim', 'p190_dark_buy', 'p191_c5_hatch_done', 't2_zoe_call', 't2_hint_dino', 't2_call_kettle', 'gl_0', 'rs_missbloop_0', 'rs_zp_tosk_g0', 'rs_pico_0', 'rs_dot_0'].filter((k) => !L2.some((e) => e.key === k));
-check(`0b. the second pass's ${L2.length} lines (new keys and new speakers) each have their file`, L2.length >= 80 && !bad2.length && !need2.length,
+const need2 = ['w71_bucket', 'w71_lifted', 'w71_wheel', 'w71_lean', 'vk_vesk_wire', 'vk_tw_kell9', 'vk_hs_pic_tw', 'p182_ar_trim', 'p190_dark_buy', 'p191_c5_hatch_done', 't2_zoe_call', 't2_hint_dino', 't2_call_kettle', 'gl_0', 'rs_missbloop_0', 'rs_zp_tosk_g0'].filter((k) => !L2.some((e) => e.key === k));
+check(`0b. the second pass's ${L2.length} lines (new keys and new speakers) each have their file`, L2.length >= 70 && !bad2.length && !need2.length,
   { n: L2.length, bad: bad2, notCollected: need2, bySpeaker: Object.fromEntries([...new Set(L2.map((e) => e.speaker))].map((sp) => [sp, L2.filter((e) => e.speaker === sp).length])) });
 
 // ---- 0c. the packs (VOICE-PACKS)
