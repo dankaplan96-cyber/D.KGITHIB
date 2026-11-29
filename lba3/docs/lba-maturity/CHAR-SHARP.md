@@ -3,7 +3,7 @@
 The user, 29.11: the characters look **smeared, not defined**, and their shapes are too simple. The shapes go to the local
 agent's Blender pass (ORDER-93). This pass is the other half: sharper on screen with the same meshes.
 
-Branch: this worktree's branch, from `ccr-c1c2c4b9-dep6ed` at bc7a09b8.
+Branch: `worktree-agent-adf5becaeb7303af5`, from `ccr-c1c2c4b9-dep6ed` at bc7a09b8.
 
 **Behind `?charsharp=1` until the user approves.** `?charsharp=2` is the same look stronger, for comparison.
 `?charsharp=old`, or no switch, is the game as it was.
@@ -144,9 +144,16 @@ form runs from 68 % to 107 %.
 - **GPU:** the one thing that rises. Each character pixel runs about 20 more shader instructions. That is unmeasured on any
   real GPU, so whether it stays is the coordinator's call (see the estimate below).
 
-**Draws, triangles and programs are identical in every before/after pair.**
-- Every shot of the sheet: `captures/char-sharp/info-before.json` and `info-after.json`.
-- The busy square at four headings: `tools/charsharp-cpu.mjs`.
+**Draws, triangles and programs: the same in every pair drawn on the same timeline.**
+- **The busy square at four headings** (`tools/charsharp-cpu.mjs`): identical, in the table below.
+- **The first set of sheet shots** (commit a030c26d's `info-*.json`, all 13 pairs): identical.
+- **The final set** (`captures/char-sharp/info-before.json`, `info-after.json`):
+  - 9 of 15 pairs are identical. That includes every far, side, hero, dusk-far, Low and house pair.
+  - 6 differ by 1–3 draws and 64–170 triangles: closeL and closeR at noon, closeR at dusk, the bloom-off pair, and the
+    presharp and pixel ratio 2 rows.
+  - The cause is timing, not cost. The final after run stepped 60 frames in the house first, and its before run did
+    not, so the background walkers, gulls and dogs stand elsewhere. Programs are 97 in all of them.
+  - The material adds no geometry by construction.
 
 | Frame (High) | Draws | Triangles | Programs |
 |---|---|---|---|
@@ -204,6 +211,10 @@ Raising High's integrated cap from 1.25 to 1.5 is the other option, measured aga
 ## Tests (once each, with the switch on; automated runtime only)
 
 - `node --experimental-vm-modules tests/module-parse.mjs`: PASS.
+**When they ran:** face-attach and walkers ran at a030c26d, before Twinsen and Zoé were made contour-only (813e6dd1).
+That change is one uniform, with no geometry. It was then exercised with 0 page errors by four shot runs and by the full
+programs-in-view run.
+
 - `SERVE=1 SHOTS=0 QUERY=charsharp=1 node tests/face-attach.mjs`: **PASS**, 5 / 0.
   - F1–F5 pass on 81 looks, 79 with a talking mouth, with no errors.
   - The KNOWN list is unchanged.
@@ -242,10 +253,12 @@ Raising High's integrated cap from 1.25 to 1.5 is the other option, measured aga
   - the behaviour menu's figure of Twinsen (`twinsen_fig`, drawn with its own camera: it gets the contour only, like him);
   - the 1997 look (its low resolution: the line may be too heavy there);
   - a real dialogue close-up with CHARS-168's smoothed close-up normals.
-- **In the house:** the game's own interior camera holds the people at the line's fade range, so it reads lighter there.
-  - The house pair also differs inside Twinsen's robe.
-  - That is his idle pose between the two runs (the hero is not frozen there). The same-frame hair test above is the
-    proof that his colours are kept.
+- **In the house:** the contour reads lighter there, at the game's own interior camera. Not measured: whether that is
+  the line's distance fade or the iso view's angles.
+  - The house pair also differs inside Twinsen's robe. That is his idle pose between the two runs: the hero is not
+    frozen there.
+  - **The proof that the real hero is contour-only** is the same-frame test above (`hairab-ident` | `hairab-cs`, High).
+    Inside his cape the mean change is 0.006 of 255, max 5 at one edge pixel. Inside his lower robe it is 0.
 
 ## Questions for the user
 
