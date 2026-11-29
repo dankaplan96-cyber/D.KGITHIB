@@ -389,6 +389,19 @@ identity bug below, the desk lamps moved off the monitors — change no program)
   shared identity object, so an unstaged room entered straight after the office or the house kept their people light.
   Fixed (own object, identity frozen); verified by the cellar row above.
 
+## Tests after stage 0–1 (one suite per stage, each run once)
+
+All are `SERVE=1 node tests/programs-in-view.mjs` (High by hand; out of the house, the lane, the plateau ×2, the depot
+yard and the station yard at 8 headings each, the depot fight, two Auto rung changes). Each verdict is FAIL with the
+same two failures, both recorded in PERF-167AB.md before the lighting work: no bolt fired in the fight (the throws knock
+the drones out first), and 2 programs made at the menu commit (behind the pause screen; 0 in view after it).
+
+| stage | run | programs after load | made in view, everywhere | verdict |
+|---|---|---|---|---|
+| P201 + stage 2 | the new light (noon) | 96 | 0 | 10 passed, 2 failed (the two above) |
+| stage 3 + the lamps + sheet-4 | `?sky=night` (the lamps' pools and halos on the whole route) | 96 | 0 | 10 passed, 2 failed (the two above) |
+| sheet-5 (every area's air) | `?sky=dusk` (the blue hour, the lamps fading in) | 96 | 0 | 10 passed, 2 failed (the two above) |
+
 ## Switch off
 
 Without `?light=new`: `install()` is not run (no shader text or uniform added), `LS.apply`/`attach`/`charShader` return
