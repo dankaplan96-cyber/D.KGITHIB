@@ -167,6 +167,7 @@ function profileFor(G, out) {
   const ch = out.char; Object.assign(out, IDENTITY); out.char = Object.assign(ch, IDENTITY.char);   // (its own char object: IDENTITY's is never written)
   const R = G.room, id = R?.id || 'citadel';
   out.world = PLANET_OF(G); out.place = !R || R.outdoor ? 'exterior' : 'interior'; out.dome = false;
+  if (/^ballastra|^bl_/i.test(id)) { out.place = 'none'; return id; }   // (Ballastra: as it is — its sky and light are an artistic decision for later)
   const lay = (p) => { if (!p) return; for (const k in p) { if (k === 'char') Object.assign(out.char, p.char); else out[k] = p[k]; } };
   // (stages 1–2: Citadel's open air and Zeelich's (its street, its islands) take their world's exterior; the other
   //  regions — Desert Island, the Hamalayi — wait for stage 3 (identity))
@@ -274,7 +275,7 @@ LS.attach = (G) => {
   } else console.warn('light: the sky shader not as expected; the old sky kept');
   if (!POOL_MAT.map) POOL_MAT.map = poolTex();
   NIGHT_POOL.map = POOL_MAT.map;
-  warmMaterial(POOL_MAT); warmLamps();   // (the lamps' night pools share the rooms' pool program; their halos: one more)
+  warmMaterial(POOL_MAT); warmLamps(G.scene);   // (the lamps' night pools share the rooms' pool program; their halos: one more)
 };
 
 // ------------------------------------------------------------------------------------------------ authored light pools

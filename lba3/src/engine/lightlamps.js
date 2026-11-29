@@ -10,7 +10,6 @@
 // ground). Scanned once per area, the first frame it is shown (behind the scene change's black); one program each for
 // the pools (the rooms' own) and the halos (made in the warm-up).
 import * as THREE from 'three';
-import { warmMaterial } from './warmup.js';
 
 const SITE_MAX = 220, CELL = 1.0;
 const WARM = new THREE.Color('#ffd49a');
@@ -26,7 +25,15 @@ function haloTex() {
 }
 export const HALO_MAT = new THREE.PointsMaterial({ size: 1.7, sizeAttenuation: true, vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: true, opacity: 0 });
 HALO_MAT.name = 'lightspec-halos';
-export function warmLamps() { HALO_MAT.map = haloTex(); warmMaterial(HALO_MAT); }
+// (the halos' program made with the scene's: a hidden stand-in shaped as the halos are — positions and colours, no uv:
+//  three makes points with a uv attribute a different program, so warmup.js's generic stand-in would not do)
+export function warmLamps(scene) {
+  HALO_MAT.map = haloTex();
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute([0, -1000, 0], 3)); g.setAttribute('color', new THREE.Float32BufferAttribute([0, 0, 0], 3));
+  const p = new THREE.Points(g, HALO_MAT); p.name = 'warm:lightspec-halos'; p.visible = false; p.frustumCulled = false; p.userData.keep = true; p.userData.lsSkip = true;
+  scene.add(p);
+}
 
 // a glowing material that is a lamp's bulb or glass (not a window pane: those only glow; not a dim trim)
 const isWindow = (m) => { const e = m.emissive; return e.r > 0.5 && e.g > 0.35 && e.b < e.r && (m.roughness ?? 1) <= 0.3 && (m.emissiveIntensity ?? 1) <= 0.4 && !(e.b > 0.6); };

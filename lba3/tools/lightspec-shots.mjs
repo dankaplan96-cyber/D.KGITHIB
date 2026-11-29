@@ -57,6 +57,14 @@ const SPOTS2 = [
 // SET=3: stage 3 (Desert Island, the Hamalayi, the rooms' fallback, the underground); before ?light=old, after the new
 // light with ?light=s3 until the stage is the default
 const SPOTS3 = [
+  // the user (29.11): the lamps light their surroundings at night: Citadel's square, the harbour, a street of lamps,
+  // Port Ludo, Zeelich's street, the Hamalayi
+  ['square-night', { at: [-42, 4, Math.PI], phase: 0.92, near: true, t: 2 }],
+  ['harbour-night', { at: [-118, 40, 0.22], phase: 0.92, near: true, t: 1.5 }],
+  ['street-night', { door: 'outdoor', a: Math.PI, phase: 0.92, near: true, t: 1.5 }],
+  ['portludo-night', { room: 'desert', hero: [3300, 5, Math.PI / 2], phase: 0.92, near: true, t: 2 }],
+  ['zeelich-night', { room: 'zeelich', zphase: 0.92, near: true, t: 2 }],
+  ['hamalayi-night', { room: 'hamalayi', phase: 0.92, near: true, t: 2 }],
   ['desert-noon', { room: 'desert', phase: 0.3, near: true, t: 2 }],
   ['desert-golden', { room: 'desert', phase: 0.74, near: true, t: 2 }],
   ['desert-night', { room: 'desert', phase: 0.92, near: true, t: 2 }],

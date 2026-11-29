@@ -29,7 +29,15 @@ const smooth = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
 // a region's own cloud sea and puffs (Zeelich, its islands: MeshBasic / Sprite materials that take no light): their
 // colour × the state's tint each frame (1 at noon: as they were). Registered when built; nothing without the switch.
 const TINTED = new Set();
-export function skyTinted(m) { if (LSKY.on) { m.userData.lsBase = m.color.clone(); TINTED.add(m); } return m; }
+// (emissive: true — a sea or a surface lit by its own glow, Desert Island's water: its glow tinted too, and kept out of
+//  the night's lamp glow gain with the LS_NO_GLOW define)
+export function skyTinted(m, { emissive = false } = {}) {
+  if (LSKY.on) {
+    m.userData.lsBase = m.color.clone(); TINTED.add(m);
+    if (emissive && m.emissive) { m.userData.lsBaseE = m.emissive.clone(); m.defines = { ...m.defines, LS_NO_GLOW: '' }; }
+  }
+  return m;
+}
 export const LSKY = { on: !/[?&]light=old\b/.test(Q), pinned: arg('sky') || null, wetPin: arg('wet') != null ? +arg('wet') : null, wet: 0, state: 'noon', night: 0, m: 0 };
 LSKY.pin = (name) => { LSKY.pinned = name || null; };
 
@@ -45,9 +53,9 @@ const TW = {
   noon: S({ sun2: { az: [0.86, -0.5], el: 22, col: '#fff2dc', k: 0.26, r: 1.4 } }),
   morning: S({ sun2: { az: [0.62, -0.78], el: 11, col: '#ffd8cc', k: 0.3, r: 1.7 }, scat: ['#ffd8c8', 0.3] }),
   golden: S({ m: 0.25, sun2: { az: [0.94, 0.34], el: 6, col: '#ffb874', k: 0.6, r: 2.4 }, zen: '#4a78c0', hor: '#f2c896', scat: ['#ffb060', 0.55], cloud: '#ffdcb0', lamps: 1.1, glow: 0.15 }),
-  sunset: S({ m: 1, sun1: { col: '#ff9a6a', k: 0.3 }, sun2: { az: [-0.25, 1], el: 2.6, col: '#ff4c22', k: 0.8, r: 4.6 }, d1: 0, zen: '#2c2050', hor: '#d65a3a', scat: ['#ff6a2a', 0.95], cloud: '#e66e56', hemi: '#c27088', ground: '#42242a', hemiK: 0.78, sea: [0.82, 0.42, 0.38], fogK: 0.9, stars: 0.08, lamps: 1.9, glow: 0.8 }),
-  night: S({ m: 1, sun1: { col: '#a8d2ea', k: 0.28 }, sun2: { az: [-0.25, 1], el: -12, col: '#ff4c22', k: 0, r: 4.6 }, d1: 0, zen: '#040820', hor: '#1a2648', scat: ['#3c5a8a', 0.25], cloud: '#1a2036', hemi: '#4a60a4', ground: '#161a2a', hemiK: 0.8, sea: [0.22, 0.28, 0.44], fogK: 0.85, stars: 1, moon: 1, lamps: 2.4, glow: 2.2 }),
-  dawn: S({ m: 0.7, sun1: { col: '#ffd0c0', k: 0.7 }, sun2: { az: [0.62, -0.78], el: 1.6, col: '#ff8a70', k: 0.45, r: 3.4 }, d1: 0.6, zen: '#2a3878', hor: '#e09c9a', scat: ['#ffa090', 0.75], cloud: '#eaa8b2', hemi: '#9a9ad0', ground: '#3a3446', hemiK: 0.84, sea: [0.72, 0.66, 0.82], fogK: 0.78, stars: 0.25, moon: 0.35, lamps: 1.5, glow: 0.6 }),
+  sunset: S({ tint: '#e0a088', m: 1, sun1: { col: '#ff9a6a', k: 0.3 }, sun2: { az: [-0.25, 1], el: 2.6, col: '#ff4c22', k: 0.8, r: 4.6 }, d1: 0, zen: '#2c2050', hor: '#d65a3a', scat: ['#ff6a2a', 0.95], cloud: '#e66e56', hemi: '#c27088', ground: '#42242a', hemiK: 0.78, sea: [0.82, 0.42, 0.38], fogK: 0.9, stars: 0.08, lamps: 1.9, glow: 0.8 }),
+  night: S({ tint: '#36466e', m: 1, sun1: { col: '#a8d2ea', k: 0.28 }, sun2: { az: [-0.25, 1], el: -12, col: '#ff4c22', k: 0, r: 4.6 }, d1: 0, zen: '#040820', hor: '#1a2648', scat: ['#3c5a8a', 0.25], cloud: '#1a2036', hemi: '#4a60a4', ground: '#161a2a', hemiK: 0.8, sea: [0.22, 0.28, 0.44], fogK: 0.85, stars: 1, moon: 1, lamps: 2.4, glow: 2.2 }),
+  dawn: S({ tint: '#c8b0c0', m: 0.7, sun1: { col: '#ffd0c0', k: 0.7 }, sun2: { az: [0.62, -0.78], el: 1.6, col: '#ff8a70', k: 0.45, r: 3.4 }, d1: 0.6, zen: '#2a3878', hor: '#e09c9a', scat: ['#ffa090', 0.75], cloud: '#eaa8b2', hemi: '#9a9ad0', ground: '#3a3446', hemiK: 0.84, sea: [0.72, 0.66, 0.82], fogK: 0.78, stars: 0.25, moon: 0.35, lamps: 1.5, glow: 0.6 }),
 };
 // Zeelich (one sun): its lavender day gets a dome (it had none: a flat fog-coloured background); a rose sunset with the
 // sun low and soft; an indigo night with a lilac moon
@@ -217,7 +225,7 @@ export function installSky() {
   if (!SC.emissivemap_fragment || !SC.normal_fragment_maps || !SC.lights_fragment_end || !SC.emissivemap_pars_fragment) { console.warn('P201: three.js chunks not as expected; no wet ground or glow'); return; }
   // (the uniforms default to 0: a material that never got them is exactly as before)
   SC.emissivemap_pars_fragment = WET_PARS + SC.emissivemap_pars_fragment;
-  SC.emissivemap_fragment += '\n\ttotalEmissiveRadiance *= 1.0 + lsGlow.x;\n';
+  SC.emissivemap_fragment += '\n#ifndef LS_NO_GLOW\n\ttotalEmissiveRadiance *= 1.0 + lsGlow.x;\n#endif\n';
   SC.normal_fragment_maps += WET;
   SC.lights_fragment_end += '\n#if ( defined( STANDARD ) || defined( PHYSICAL ) ) && !defined( LS_NO_SUN2 )\n\treflectedLight.indirectSpecular += lsReflK;\n#endif\n';
   for (const Sx of Object.values(THREE.ShaderLib)) if (Sx?.uniforms) { Sx.uniforms.lsWet = SKYU.lsWet; Sx.uniforms.lsGlow = SKYU.lsGlow; }
@@ -236,7 +244,7 @@ LSKY.apply = (G, env, world, place, dome, dt) => {
     if (T.hasHemi) env.hemi.color.lerp(T.hemi, m);
     if (T.hasGround) env.hemi.groundColor.lerp(T.ground, m);
     env.hemi.intensity *= 1 + (T.hemiK - 1) * m;
-    if (T.hasHor && !env.region?.fogColor) env.fog.color.lerp(T.hor, m);
+    if (T.hasHor) env.fog.color.lerp(T.hor, m);   // (a region's live fog — the sandstorm's — is laid on first: this only takes it towards the hour)
     env.fog.near *= 1 + (T.fogK - 1) * m; env.fog.far *= 1 + (T.fogK - 1) * m;
     const SU = env.skyU;
     SU.uHorizon.value.copy(env.fog.color);
@@ -261,7 +269,7 @@ LSKY.apply = (G, env, world, place, dome, dt) => {
     env.sun.intensity *= 1 - 0.7 * n; env.hemi.intensity *= 1 - 0.42 * n;
     if (n > 0.001) env.hemi.color.lerp(_c.set('#5a6aa8'), 0.4 * n);
   }
-  for (const tm of TINTED) tm.color.copy(tm.userData.lsBase).multiply(T.tint);
+  for (const tm of TINTED) { tm.color.copy(tm.userData.lsBase).multiply(T.tint); if (tm.userData.lsBaseE) tm.emissive.copy(tm.userData.lsBaseE).multiply(T.tint); }
   // the sky's uniforms (the discs: the first sun where the environment points it, unless the state hides it)
   // (the films — the opening's dawn draws Twinsun's two suns itself, opening188.js sunDiscs — keep their own suns)
   const K = SKYU.uLsSky.value, B = SKYU.uLsSkyB.value, sd = env.sunDir, sh = out && !G.cine ? 1 : 0;
