@@ -14,7 +14,8 @@
 //   F5  CHARS-175 (the user's zoom on Nara, 28.11: "still sinking"): every Franco (`esmer`, the new face: face175) shows ALL
 //       of its eyes and mouth in every pose: 0 % in the skin, not ~1 % / 13 %
 // Pictures: captures/fixes28/faces-*.png (Vesk from the side and three-quarter, as the user saw him; SHOTS=0 none).
-// Env: SERVE=1; ONLY=a,b (looks). Automated runtime only (SwiftShader, headless Chromium).
+// Env: SERVE=1; ONLY=a,b (looks); QUERY=chars168=new&c168lod=1 (a switch on, added to the page's query: CHARS-168's
+// close-up geometry measured). Automated runtime only (SwiftShader, headless Chromium).
 import { chromium } from '/opt/node-tools/node_modules/playwright/index.mjs';
 import { serveLocal } from './lib/serve.mjs';
 import { watch, checker, URL0 } from './lib/boot.mjs';
@@ -22,6 +23,7 @@ import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 const { check, done } = checker({ info: 'always' });
 const SINK_MORE = 0.25, LIFT_MORE = 0.002, SEAT_MAX = 0.004;
+const LQ = process.env.QUERY ? '&' + process.env.QUERY : '';
 // left open, by name (each a model's own shape, for the character artist — FIXES-28-11.md P151): listed as KNOWN, not counted
 const OPEN = {
   twinsen: 'the user\'s approved face (SEAT_KEEP): his mouth is not moved',
@@ -43,7 +45,7 @@ if (process.env.SERVE) await serveLocal(context);
 const page = await context.newPage();
 watch(page);
 const ev = (f, a) => page.evaluate(f, a);
-await page.goto(URL0 + 'lookdev.html?c=vesk&views=1.57&focus=head&fd=0.8&fy=0.17&cpitch=0.05&labels=0&t=0.5&props=0&grid=0');
+await page.goto(URL0 + 'lookdev.html?c=vesk&views=1.57&focus=head&fd=0.8&fy=0.17&cpitch=0.05&labels=0&t=0.5&props=0&grid=0' + LQ);
 await page.waitForFunction(() => window.lookdev, null, { timeout: 180000 });
 await page.addScriptTag({ path: fileURLToPath(new URL('./lib/faceattach.js', import.meta.url)) });
 if (SHOTS) { await ev(() => lookdev.render()); await page.screenshot({ path: OUT + 'faces-vesk-side.png' }); }
@@ -92,7 +94,7 @@ for (const [n, r] of es) for (const [p, x] of Object.entries(r.abs || {})) if (x
 for (const k of known.filter((t) => t.includes('KNOWN (F5)'))) console.log('KNOWN', k);
 check(`F5 every Franco with the new face (face175) shows all of its eyes and mouth in every pose (0 % in the skin): ${es5.length} looks`, es5.length > 0 && !fails5.length, fails5.slice(0, 50));
 if (SHOTS) {
-  await page.goto(URL0 + 'lookdev.html?c=vesk&views=0.9&focus=head&fd=0.8&fy=0.17&cpitch=0.05&labels=0&t=0.5&props=0&grid=0');
+  await page.goto(URL0 + 'lookdev.html?c=vesk&views=0.9&focus=head&fd=0.8&fy=0.17&cpitch=0.05&labels=0&t=0.5&props=0&grid=0' + LQ);
   await page.waitForFunction(() => window.lookdev, null, { timeout: 180000 });
   await ev(() => lookdev.render()); await page.screenshot({ path: OUT + 'faces-vesk-34.png' });
 }

@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { Renderer } from './engine/renderer.js';
 import { DL } from './engine/depthlook.js';
 import { LS } from './engine/lightspec.js';   // (LIGHTING-SPEC: ?light=new; off, nothing)
+import { C168 } from './game/chars168.js';   // (CHARS-168: ?chars168=new; off, nothing)
 import { fitRoomDepth, restoreRoomDepth } from './engine/roomdepth.js';   // (FLICKER-142)   // (DEPTH-LOOK: ?depth= candidates, off by default)
 import { loadBake } from './engine/sculpt.js';
 import { preloadCharacters } from './game/characters.js';
@@ -3667,6 +3668,7 @@ class Game {
     if (this.state !== 'dialog') this.bubble.visible = false;
     if (render && !this.trans?.hold && !(this.gfxHold && performance.now() - this.gfxHold.t < 4000)) {
       const t0 = performance.now();
+      C168.frame(this);   // (CHARS-168: High's grain; the close-up geometry in a dialogue or a cinematic; off, nothing)
       this.renderer.render();
       this.behMenu.render(this.renderer.renderer, dt);
       this._renderMs = performance.now() - t0;

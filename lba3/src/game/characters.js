@@ -11,6 +11,7 @@ import * as THREE from 'three';
 import { buildSculpted, sculptRigid, makeSDF, assemble } from '../engine/sculpt.js';
 import { Rig, surfAt } from '../engine/rig.js';
 import { LS } from '../engine/lightspec.js';
+import { C168, classify, shader168, RAMP168, register } from './chars168.js';   // (CHARS-168: ?chars168=new; off, nothing)
 
 const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 const lerp3 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
@@ -1479,7 +1480,7 @@ function faceSkin(P) {
   }
   return (P._faceSkin = si ? { si, sw, n } : null);
 }
-function polyGeometry(def, P, rec = null) {
+function polyGeometry(def, P, rec = null, L = null) {
   const names = Object.keys(def.bones);
   const map = P.bones.map((b) => names.indexOf(b));
   const FS = faceSkin(P);
@@ -1489,6 +1490,7 @@ function polyGeometry(def, P, rec = null) {
   geo.setAttribute('color', new THREE.BufferAttribute(polyColors(P.col, rec), 3));
   geo.setAttribute('skinIndex', new THREE.Uint16BufferAttribute((FS?.si || P.si).map((i) => Math.max(0, map[i])), 4));
   geo.setAttribute('skinWeight', new THREE.Float32BufferAttribute(FS?.sw || P.sw, 4));
+  if (C168.on && L) geo.setAttribute('lbaMat', new THREE.BufferAttribute(classify(L, P, L.poly), 1));   // (CHARS-168: skin, cloth, fur)
   geo.computeBoundingSphere();
   return geo;
 }
@@ -1510,23 +1512,26 @@ export class LbaMaterial extends THREE.MeshStandardMaterial {
       sh.fragmentShader = sh.fragmentShader
         .replace('#include <common>', `#include <common>
 uniform vec3 uLbaLight;
-uniform float uLbaLevel;
+uniform float uLbaLevel;` + (this.c168 ? RAMP168 : `
 vec3 lbaRamp(vec3 base, vec3 n) {
   float t = clamp(dot(n, uLbaLight), 0.1, 1.0);
   vec3 lo = base * 0.12;
   vec3 hi = mix(base * 1.5, vec3(1.0), 0.3); // (the top of a ramp stays the colour's hue: pale blue, not white)
   return (t < 0.6 ? mix(lo, base, t / 0.6) : mix(base, hi, (t - 0.6) / 0.4)) * uLbaLevel;
-}`)
+}`))
         .replace('vec3 outgoingLight = totalDiffuse + totalSpecular + totalEmissiveRadiance;',
           (LBA_SUN_SHADOW ? `float lbaSun = 1.0;
 #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0 && !defined( SHADOWMAP_TYPE_VSM )
 lbaSun = getShadowHW( directionalShadowMap[ 0 ], directionalLightShadows[ 0 ].shadowMapSize, directionalLightShadows[ 0 ].shadowIntensity, directionalLightShadows[ 0 ].shadowBias, directionalLightShadows[ 0 ].shadowRadius, vDirectionalShadowCoord[ 0 ] );
 #endif
 vec3 outgoingLight = mix( 0.62, 1.0, lbaSun ) * lbaRamp(diffuseColor.rgb, inverseTransformDirection(normal, viewMatrix)) + totalEmissiveRadiance;` : 'vec3 outgoingLight = lbaRamp(diffuseColor.rgb, inverseTransformDirection(normal, viewMatrix)) + totalEmissiveRadiance;'));
+      if (this.c168) shader168(sh);   // (CHARS-168 ?chars168=new: a polygon model's materials and High's grain: chars168.js)
       LS.charShader(sh);   // (LIGHTING-SPEC ?light=new: the area's level, the lamps and the second sun on the ramp; off, nothing)
     };
-    this.customProgramCacheKey = () => (LBA_SUN_SHADOW ? 'lba-ramp-sun' : 'lba-ramp') + (LS.on ? '-ls' : '');
+    this.customProgramCacheKey = () => (LBA_SUN_SHADOW ? 'lba-ramp-sun' : 'lba-ramp') + (LS.on ? '-ls' : '') + (this.c168 ? '-c168' : '');
   }
+  // (CHARS-168: a clone — a hit flash's own material — keeps the model's materials)
+  copy(src) { super.copy(src); this.c168 = !!src.c168; return this; }
 }
 const polyEyeMat = new LbaMaterial();
 // FACE-1 (P67 phase 4, the user 18.11: "the characters lack even basic facial expressions"): the brows that are part of
@@ -1653,10 +1658,11 @@ function irisOf(cols) {
 }
 function polyCharacter(L, def, P) {
   const gk = L.recolor ? L.poly + L.recolor.key : L.poly;
-  const pg = (polyGeo[gk] ??= polyGeometry(def, P, L.recolor));
+  const pg = (polyGeo[gk] ??= polyGeometry(def, P, L.recolor, L));
   addBrowMorphs(pg, P, L.poly);
   const { mesh, bones } = assemble(def, pg);
   mesh.material = new LbaMaterial({ side: THREE.DoubleSide }); // (the cape and robe are open shells)
+  if (C168.on) mesh.material.c168 = true;   // (CHARS-168: before its first compile)
   const root = new THREE.Group();
   root.add(mesh);
   const hp = def.bones.head.pos;
@@ -1692,6 +1698,7 @@ function polyCharacter(L, def, P) {
     return g;
   });
   const rig = finishRig(L, def, root, mesh, bones, eyes);
+  register(mesh, pg, gk, P, rig);   // (CHARS-168: the close-up geometry in dialogues and cinematics; off, nothing)
   // FACES-HANDS: the talking mouth, drawn open and scaled down to a thin closed line (rest); the rig opens it with the voice
   // (rig.speakMouth). One more small mesh on the head with the eyes' shared material: no new program.
   const m = trunkMouth(P, def) || P.mouths?.[0];
@@ -1992,6 +1999,7 @@ function paintScalp(P, ctx) {
     const nrm = nv ? nv.clone().lerp(hsLevel(nv, nv), wc).normalize().toArray() : towardDown(n0, Math.max(wc, wl * (ctx.line?.tilt || 0)));
     P.col.splice(v * 3, 3, ...col);
     P.nrm.splice(v * 3, 3, ...nrm);
+    (P.c168paint ||= new Set()).add(v);   // (CHARS-168: the painted scalp keeps its look)
   }
 }
 // hairform's lock: stations along the balls' centre line (y, z; x 0), each a ring of HF_M points
@@ -2248,12 +2256,14 @@ function swapHair(P, ctx, { verts, tris }) {
     out.col.push(P.col[v * 3], P.col[v * 3 + 1], P.col[v * 3 + 2]);
     for (let k = 0; k < 4; k++) { out.si.push(P.si[v * 4 + k]); out.sw.push(P.sw[v * 4 + k]); }
   }
+  const keepFrom = out.pos.length / 3;   // (CHARS-168: the lock and its tie from here on keep their look)
   for (const t of tris) for (const i of t) {
     const [p, col, u, nr] = verts[i], w = weights(u), tot = w.reduce((a, e) => a + e[1], 0);
     out.pos.push(...p); out.nrm.push(...(nr || [0, -1, 0])); out.col.push(...col);
     for (let k = 0; k < 4; k++) { out.si.push(w[k] ? P.bones.indexOf(w[k][0]) : 0); out.sw.push(w[k] ? w[k][1] / tot : 0); }
   }
   Object.assign(P, out);
+  P.c168keep = keepFrom; P.c168paint = null;
   ctx.cap = [0.02, 0.065]; ctx.front ??= [0.06, 0.12];
 }
 const LOOK_MODEL = {
