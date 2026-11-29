@@ -61,6 +61,20 @@ await ev(() => { toKbd(); game.act('back'); game.act('controls'); game.step(0.05
 await shot('controls-kbd', 'Controls page: keyboard + mouse');
 await ev(() => { toPad(); game.ctTab('pad'); game.menuSel = 0; game.focusMenu(); game.step(0.05); });
 await shot('controls-pad', 'Controls page: gamepad');
+// 8. Settings' Advanced fold selected: its line (nine labels), English and Hebrew
+await ev(() => { game.act('back'); game.act('settings'); game.setAdv = {}; game.setTabTo('controls');
+  const it = game.settingsItems(); game.menuSel = it.findIndex((e) => e.classList.contains('set-fold')); game.focusMenu(true); game.step(0.05); });
+await shot('settings-fold', 'Settings: the Advanced fold\'s line');
+await ev(() => { game.settings.lang = 'he'; game.applySettings(); game.syncSettingsUI(); game.focusMenu(true); game.step(0.05); });
+await shot('settings-fold-he', 'Settings (Hebrew): the Advanced fold\'s line');
+await ev(() => { game.settings.lang = 'en'; game.applySettings(); game.act('back'); game.act('resume'); game.step(0.1); });
+// 9. the behaviour menu (the default LBA HUD): Ctrl held on the keyboard, LT held on the pad
+const behShot = async (id, label) => { await page.waitForTimeout(300); await ev(() => { game.renderer.render(); game.behMenu.render(game.renderer.renderer, 1 / 60); }); await page.screenshot({ path: OUT + id + '.png', timeout: 180000 }); shots.push({ id, label, file: id + '.png' }); console.log('shot', id); };
+await ev(() => { toKbd(); dispatchEvent(new KeyboardEvent('keydown', { code: 'ControlLeft' })); game.step(0.1); });
+await behShot('behmenu-kbd', 'Behaviour menu, keyboard (Ctrl held): 1-4');
+await ev(() => { dispatchEvent(new KeyboardEvent('keyup', { code: 'ControlLeft' })); game.step(0.05); toPad(); PAD.buttons[6] = { pressed: true, value: 1 }; game.step(0.1); });
+await behShot('behmenu-pad', 'Behaviour menu, gamepad (LT held): d-pad arms');
+await ev(() => { PAD.buttons[6] = { pressed: false, value: 0 }; game.step(0.05); });
 writeFileSync(OUT + 'shots.json', JSON.stringify(shots, null, 1));
 console.log(errs.length ? 'ERRORS ' + errs.join(' | ') : 'no page errors');
 await browser.close();

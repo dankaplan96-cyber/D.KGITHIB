@@ -175,7 +175,7 @@ check('pause → Journal: the window on its journal tab; Esc shuts it back to th
 const pd = await ev(() => {
   const G = game, I = G.inventory, a = G.hero.arms, r = {};
   TOPLAY(); navigator.getGamepads = () => [PAD];
-  padTap(8); r.open = G.state; r.hint = INV().querySelector('.inv-hint')?.textContent; r.tabKey = INV().querySelector('.inv-tabs kbd')?.textContent;
+  padTap(8); r.open = G.state; r.hint = INV().querySelector('.inv-hint')?.textContent; r.tabKey = [...INV().querySelectorAll('.inv-tabs kbd')].map((k) => k.textContent).join(' / ');   // (P157: one glyph per button)
   padTap(5); r.tab = I.tab; padTap(4); r.tab2 = I.tab;
   I.sel = 1; I.render(); padTap(3); r.more = I.more; r.moreKey = INV().querySelector('.inv-more kbd')?.textContent; padTap(3);
   padTap(1); r.closed = G.state;

@@ -122,6 +122,8 @@ All the earlier UI-PASS checks passed: Controls first key, two columns, rebindin
 - Hebrew with a pad.
 - Settings → Controls → Advanced.
 - Both controls-page tabs.
+- The Advanced fold's line in English and Hebrew. The nine labels wrap to two lines and clear Back.
+- The behaviour menu in the default HUD: keyboard (Ctrl held, 1–4) and pad (LT held, d-pad arms clear of the portraits).
 
 ## Known limits
 
@@ -129,5 +131,16 @@ All the earlier UI-PASS checks passed: Controls first key, two columns, rebindin
 - The behaviour bar keeps the digits 1–4 on the keyboard. They work in both schemes, but Classic's own first key for
   them is F1–F4, which the toasts name.
 - Pad buttons are not rebindable. That was so before, and the page says so.
+- The weapon pill's swap hint and the Settings row lines name pad buttons as plain text (`LB`, `RB`), not glyphs.
+- On a pad, the keyboard tab's line still says "Esc cancels". On the pad, B cancels a key being awaited.
+- The controls page's tab bar is outside arrow navigation. If Tab is rebound to another action, only LB/RB or a click
+  turns it.
+- With a pad in use, Settings → Keys → "Change" opens the Gamepad tab. LB/RB turns to the keys.
+- `ct_pad` and `ct_pad_text`, the old one-line pad summary, are unused now.
+- Suites touched or affected but not run (the one-suite rule):
+  - `menus.mjs`: `KEYS` updated.
+  - `inventory-calm.mjs`: the tab key is now read as two glyphs, `LB / RB`.
+  - `controls.mjs`, `opening-tutorial.mjs`, `ui-p92.mjs`: read only. Their pad expectations hold, because a glyph's
+    text is the old label and toasts built from plain strings keep the same text.
 - No real gamepad hardware was tested. The pad is simulated with a standard mapping and no id. The Auto style's
   Sony detection is by id string only.
