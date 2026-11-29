@@ -60,6 +60,7 @@ import { buildNellHouseRoom } from './nellhouse.js';
 import { CSCHOOL_AT, buildCSchoolRoom } from './cschool.js';   // (CITADEL-72: Citadel's school, LBA2's scene 37)
 import { PUMPROOM_AT, buildPumpRoom } from './pumproom.js';
 import { BUHALL_AT, buildBuHall } from './bu70.js';   // (BU-70: the Temple of Bù's upper hall)
+import { EB as ESMER_EB, buildEsmerBase } from './esmer202.js';   // (ESMERBASE-202: the Esmers' old base under the mesa: its entrance hall, dormitory, lobby and hangar)
 import { buildBallastra, buildBallastraSteps } from './ballastra/harbor.js';   // (EXPANSION W-1: Float Harbor, Ballastra)
 import { buildArches, buildArchesSteps } from './ballastra/arches.js';   // (EXPANSION W-2: the Arch District, Ballastra)
 import { buildGardens, buildGardensSteps } from './ballastra/gardens.js';   // (EXPANSION W-3: the Water Gardens, Ballastra)
@@ -85,6 +86,7 @@ const AT = { house: [1000, 0], well: [1100, 0], office: [1200, 0], projoffice: [
 for (const [k, v] of Object.entries(HAM_AT)) AT[k] = [v.x, v.z];   // (HAMALAYI-LIFE)
 AT.pumproom = [PUMPROOM_AT.x, PUMPROOM_AT.z];
 AT.cschool = [CSCHOOL_AT.x, CSCHOOL_AT.z]; REF.cschool = 70;
+AT.esmerbase = [ESMER_EB.baseAt.x, ESMER_EB.baseAt.z]; AT.esmerdorm = [ESMER_EB.dormAt.x, ESMER_EB.dormAt.z]; AT.esmerlobby = [ESMER_EB.lobbyAt.x, ESMER_EB.lobbyAt.z]; AT.esmerhangar = [ESMER_EB.hangarAt.x, ESMER_EB.hangarAt.z]; REF.esmerbase = 200;   // (ESMERBASE-202: registered with or without ?esmer202=old, so a save inside loads; only the doors need the switch on)
 AT.buhall = [BUHALL_AT.x, BUHALL_AT.z]; REF.buhall = 60;   // (BU-70: registered with or without ?bu70=new, so a save inside loads; only its door needs the switch)   // (CITADEL-72)   // (CAMPAIGN-2: the lane's pump room)
 for (const [k, v] of Object.entries(WM_AT)) AT[k] = [v.x, v.z];   // (WAVE6 H-16: the deep seam's three rooms)
 for (const [k, v] of Object.entries(KR_AT)) AT[k] = [v.x, v.z];   // (KEYS-CLOVER: the four rooms behind the small-key doors)
@@ -128,6 +130,7 @@ function groupDefs() {
   add('condenser', ['condA', 'condB'], buildCondenser);
   add('butemple', ['butemple'], buildTemple);
   add('buhall', ['buhall'], buildBuHall);   // (BU-70)
+  add('esmerbase', ['esmerbase', 'esmerdorm', 'esmerlobby', 'esmerhangar'], buildEsmerBase);   // (ESMERBASE-202: its own lazy group, built when its door is used)
   for (const [id, fn] of Object.entries(WIZARD_ROOMS)) add(id, [id], (S, P) => ({ [id]: fn(S, P) }));
   if (hasLba1Room('asylum')) add('asylum', ['asylum'], buildLba1Asylum);
   if (hasLba1Room('bumaze')) add('bumaze', ['bumaze'], buildLba1Temple);   // (DECLUTTER: the dark halls are merged into the maze)
