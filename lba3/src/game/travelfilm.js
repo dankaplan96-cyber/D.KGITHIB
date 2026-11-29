@@ -629,7 +629,7 @@ function arriveFilm(g, ride) {
     { t: tBlend, fn: () => { h.rig.play('idle'); h.rig.root.position.copy(h.pos); h.rig.root.rotation.y = h.angle; h.sync(); g.camRig.snap(); } },
   ];
   // (TOWN-CART: from the bench straight into his step: the seated pose settled at once, not eased out over the walk)
-  if (C.cart) events.push({ t: tStep, fn: () => h.rig.update(0.45, 1.65) });
+  if (C.cart) events.push({ t: tStep, fn: () => { h.rig.play('idle'); for (let i = 0; i < 20; i++) h.rig.update(1 / 20, 0); h.rig.play('walk'); h.rig.update(1 / 30, 1.65); } });
   const tracks = [
     { t0: 0, t1: tStep, fn: (k, t, dt) => { move(t); if (C.cart) { seatHero(g, C, land, dt || 0); C.driver?.update(dt || 0, 0); } } },
     { t0: tStep, t1: tBlend, fn: (k, t, dt) => {

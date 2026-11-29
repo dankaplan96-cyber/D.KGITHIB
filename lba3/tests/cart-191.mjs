@@ -52,6 +52,12 @@ const helpers = () => {
       document.querySelector('#shop .leave')?.click(); G.step(0.2); P.settle();
       return { title, items };
     },
+    // (during a ride's films: he seated on the cart's copy, the driver's body on it)
+    watch() {
+      const R = window._ride, c = G.scene.getObjectByName('filmCraft'), h = G.hero; if (!R) return;
+      if (!R.states.includes(G.state)) R.states.push(G.state);
+      if (c && G.cine) { const hp = h.rig.root.position, cp = c.position; if (h.rig.root.visible && Math.hypot(hp.x - cp.x, hp.z - cp.z) < 2.0 && hp.y > cp.y + 0.3) R.seated = true; if (c.children.some((o) => o.children?.some?.((q) => q.isSkinnedMesh))) R.driver = true; }
+    },
     save: () => { try { return JSON.parse(localStorage.getItem('lba3_save_v1')); } catch { return null; } },
   };
   if (!G._menuSpy) { G._menuSpy = true; const om = G.openMenu; G.openMenu = function (k, items, cb, o) { window._menuItems = items; return om.call(this, k, items, cb, o); }; }
@@ -127,9 +133,9 @@ const ride = async (from, to, { hold = null, shots = false } = {}) => {
   await ev(([i]) => { window._ride = { n0: game.travel.films.n || 0, kids: game.scene.children.length, states: [], seated: false, driver: false }; document.querySelector(`#shop .item[data-i="${i}"]`).click(); }, [r0.i]);
   // the films: watch (he seated on the cart, the driver on his bench), optionally a picture, optionally the skip
   if (shots) {
-    await ev(() => { const G = game, F = G.travel.films; for (let k = 0; k < 900; k++) { const e = F.log.at(-1); if (G.cine && e?.part === 'depart' && G.cine.t >= 1.3) break; G.step(1 / 30); } });
+    await ev(() => { const G = game, F = G.travel.films; for (let k = 0; k < 900; k++) { const e = F.log.at(-1); if (G.cine && e?.part === 'depart' && G.cine.t >= 1.3) break; G.step(1 / 30); CT.watch(); } });
     await shot('cart-191-3-film');
-    await ev(() => { const G = game, F = G.travel.films; for (let k = 0; k < 900; k++) { const e = F.log.at(-1); if (G.cine && e?.part === 'arrive' && G.cine.t >= 2.95) break; G.step(1 / 30); } });
+    await ev(() => { const G = game, F = G.travel.films; for (let k = 0; k < 900; k++) { const e = F.log.at(-1); if (G.cine && e?.part === 'arrive' && G.cine.t >= 3.45) break; G.step(1 / 30); CT.watch(); } });
     await shot('cart-191-4-arrival');
   }
   if (hold) {
@@ -142,10 +148,7 @@ const ride = async (from, to, { hold = null, shots = false } = {}) => {
   return ev(([from, to]) => {
     const G = game, F = G.travel.films, s = CT.stop(to), h = G.hero, PH = G.physics, R = window._ride, L = s.landing;
     for (let k = 0; k < 1200 && !(G.state === 'play' && !G.trans && !G.cine); k++) {
-      G.step(1 / 30);
-      if (!R.states.includes(G.state)) R.states.push(G.state);
-      const c = G.scene.getObjectByName('filmCraft');
-      if (c && G.cine) { const hp = h.rig.root.position, cp = c.position; if (h.rig.root.visible && Math.hypot(hp.x - cp.x, hp.z - cp.z) < 2.0 && hp.y > cp.y + 0.3) R.seated = true; if (c.children.some((o) => o.children?.some?.((q) => q.isSkinnedMesh))) R.driver = true; }
+      G.step(1 / 30); CT.watch();
     }
     G.step(0.3);
     const parts = F.log.filter((e) => e.n > R.n0), x = h.pos.x, z = h.pos.z, gy = PH.groundAt(x, z, h.pos.y + 0.5);
