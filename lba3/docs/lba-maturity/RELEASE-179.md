@@ -83,18 +83,41 @@ The live artifact v178 (1795877889-ba61) is the repo at `0853c92e` for every ass
 The comparison is `tools/game-files.mjs` at HEAD against the same list at `0853c92e`, by sha256 of each file. `src/` modules are not counted: they are inside the bundle.
 
 - Artifact files: 216 at v178, **238 after** (the limit is 512).
-- To send: **80 files, 93.2 MiB**: the 3 code and page files, 22 new and 55 changed assets. 158 assets are unchanged.
+- To send: **80 files, 93.2 MiB**: the 3 code and page files, 22 new and 55 changed assets. 158 assets are unchanged. Batch 1 holds the new files only; batch 2 holds the changed files and the code, and is the switch.
 - Largest served file: 9.47 MiB (the limit is 32 MiB).
 - To remove: **none**: every file live at v178 is still served (the artifact never had `assets/voice-el`).
 
-### Batch 1: 65 files, 60.04 MiB
+### Batch 1: 22 files, 44.29 MiB
 
 ```json
-[{"as":"src/main.js","path":"/tmp/claude-0/-home-user-D-KGITHIB/ee8386c5-a577-5abe-b3f0-c10324e7c3bd/scratchpad/v179/main.js"},
-{"as":"src/build-stamp.js","path":"/tmp/claude-0/-home-user-D-KGITHIB/ee8386c5-a577-5abe-b3f0-c10324e7c3bd/scratchpad/v179/build-stamp.js"},
-{"as":"index.html","path":"/tmp/claude-0/-home-user-D-KGITHIB/ee8386c5-a577-5abe-b3f0-c10324e7c3bd/scratchpad/v179/index.html"},
-{"as":"assets/music/manifest.json","path":"/home/user/D.KGITHIB/.claude/worktrees/agent-a61ac3e89a073d166/lba3/assets/music/manifest.json"},
-{"as":"assets/music/opening188.mp3","path":"/home/user/D.KGITHIB/.claude/worktrees/agent-a61ac3e89a073d166/lba3/assets/music/opening188.mp3"},
+[{"as":"assets/music/opening188.mp3","path":"/home/user/D.KGITHIB/.claude/worktrees/agent-a61ac3e89a073d166/lba3/assets/music/opening188.mp3"},
+{"as":"assets/poly/zmole1_h.json","path":"/home/user/D.KGITHIB/.claude/worktrees/agent-a61ac3e89a073d166/lba3/assets/poly/zmole1_h.json"},
+{"as":"assets/poly/zmole2_h.json","path":"/home/user/D.KGITHIB/.claude/worktrees/agent-a61ac3e89a073d166/lba3/assets/poly/zmole2_h.json"},
+{"as":"assets/voice-el/manifest.json","path":"/home/user/D.KGITHIB/.claude/worktrees/agent-a61ac3e89a073d166/lba3/assets/voice-el/manifest.json"},
+{"as":"assets/voice-el/pack-council-1-5fbd3730.mp3","path":"/home/user/D.KGITHIB/.claude/worktrees/agent-a61ac3e89a073d166/lba3/assets/voice-el/pack-council-1-5fbd3730.mp3"},
+{"as":"assets/voice-el/pack-project-1-e0672019.mp3","path":"/home/user/D.KGITHIB/.claude/worktrees/agent-a61ac3e89a073d166/lba3/assets/voice-el/pack-project-1-e0672019.mp3"},
+{"as":"assets/voice-el/pack-project-2-72d90e53.mp3","path":"/home/user/D.KGITHIB/.claude/worktrees/agent-a61ac3e89a073d166/lba3/assets/voice-el/pack-project-2-72d90e53.mp3"},
+{"as":"assets/voice-el/pack-project-3-d125ead5.mp3","path":"/home/user/D.KGITHIB/.claude/worktrees/agent-a61ac3e89a073d166/lba3/assets/voice-el/pack-project-3-d125ead5.mp3"},
+{"as":"assets/voice-el/pack-project-4-37e2f947.mp3","path":"/home/user/D.KGITHIB/.claude/worktrees/agent-a61ac3e89a073d166/lba3/assets/voice-el/pack-project-4-37e2f947.mp3"},
+{"as":"assets/voice-el/pack-project-5-ae96864d.mp3","path":"/home/user/D.KGITHIB/.claude/worktrees/agent-a61ac3e89a073d166/lba3/assets/voice-el/pack-project-5-ae96864d.mp3"},
+{"as":"assets/voice-el/pack-project-6-0b4cc60e.mp3","path":"/home/user/D.KGITHIB/.claude/worktrees/agent-a61ac3e89a073d166/lba3/assets/voice-el/pack-project-6-0b4cc60e.mp3"},
+{"as":"assets/voice-el/pack-project-7-479fc484.mp3","path":"/home/user/D.KGITHIB/.claude/worktrees/agent-a61ac3e89a073d166/lba3/assets/voice-el/pack-project-7-479fc484.mp3"},
+{"as":"assets/voice-el/pack-project-8-6842811a.mp3","path":"/home/user/D.KGITHIB/.claude/worktrees/agent-a61ac3e89a073d166/lba3/assets/voice-el/pack-project-8-6842811a.mp3"},
+{"as":"assets/voice-el/pack-steam-1-e31e5c34.mp3","path":"/home/user/D.KGITHIB/.claude/worktrees/agent-a61ac3e89a073d166/lba3/assets/voice-el/pack-steam-1-e31e5c34.mp3"},
+{"as":"assets/voice-el/pack-well-1-68bd0852.mp3","path":"/home/user/D.KGITHIB/.claude/worktrees/agent-a61ac3e89a073d166/lba3/assets/voice-el/pack-well-1-68bd0852.mp3"},
+{"as":"assets/voice-el/pack-well-2-6eb61467.mp3","path":"/home/user/D.KGITHIB/.claude/worktrees/agent-a61ac3e89a073d166/lba3/assets/voice-el/pack-well-2-6eb61467.mp3"},
+{"as":"assets/voice-el/pack-well-3-0ed21f5d.mp3","path":"/home/user/D.KGITHIB/.claude/worktrees/agent-a61ac3e89a073d166/lba3/assets/voice-el/pack-well-3-0ed21f5d.mp3"},
+{"as":"assets/voice-el/pack-well-4-9e782f51.mp3","path":"/home/user/D.KGITHIB/.claude/worktrees/agent-a61ac3e89a073d166/lba3/assets/voice-el/pack-well-4-9e782f51.mp3"},
+{"as":"assets/voice-el/pack-well-5-7d57f9ec.mp3","path":"/home/user/D.KGITHIB/.claude/worktrees/agent-a61ac3e89a073d166/lba3/assets/voice-el/pack-well-5-7d57f9ec.mp3"},
+{"as":"assets/voice-el/pack-well-6-6f2e7694.mp3","path":"/home/user/D.KGITHIB/.claude/worktrees/agent-a61ac3e89a073d166/lba3/assets/voice-el/pack-well-6-6f2e7694.mp3"},
+{"as":"assets/voice-el/pack-well-film-1-cdae5cfd.mp3","path":"/home/user/D.KGITHIB/.claude/worktrees/agent-a61ac3e89a073d166/lba3/assets/voice-el/pack-well-film-1-cdae5cfd.mp3"},
+{"as":"assets/voice-el/pack-zeelich-1-0cf2fa0d.mp3","path":"/home/user/D.KGITHIB/.claude/worktrees/agent-a61ac3e89a073d166/lba3/assets/voice-el/pack-zeelich-1-0cf2fa0d.mp3"}]
+```
+
+### Batch 2: 58 files, 48.90 MiB
+
+```json
+[{"as":"assets/music/manifest.json","path":"/home/user/D.KGITHIB/.claude/worktrees/agent-a61ac3e89a073d166/lba3/assets/music/manifest.json"},
 {"as":"assets/poly/archivist_b.json","path":"/home/user/D.KGITHIB/.claude/worktrees/agent-a61ac3e89a073d166/lba3/assets/poly/archivist_b.json"},
 {"as":"assets/poly/archivist.json","path":"/home/user/D.KGITHIB/.claude/worktrees/agent-a61ac3e89a073d166/lba3/assets/poly/archivist.json"},
 {"as":"assets/poly/arthur.json","path":"/home/user/D.KGITHIB/.claude/worktrees/agent-a61ac3e89a073d166/lba3/assets/poly/arthur.json"},
@@ -145,36 +168,13 @@ The comparison is `tools/game-files.mjs` at HEAD against the same list at `0853c
 {"as":"assets/poly/xil.json","path":"/home/user/D.KGITHIB/.claude/worktrees/agent-a61ac3e89a073d166/lba3/assets/poly/xil.json"},
 {"as":"assets/poly/yorna.json","path":"/home/user/D.KGITHIB/.claude/worktrees/agent-a61ac3e89a073d166/lba3/assets/poly/yorna.json"},
 {"as":"assets/poly/zmole1_b.json","path":"/home/user/D.KGITHIB/.claude/worktrees/agent-a61ac3e89a073d166/lba3/assets/poly/zmole1_b.json"},
-{"as":"assets/poly/zmole1_h.json","path":"/home/user/D.KGITHIB/.claude/worktrees/agent-a61ac3e89a073d166/lba3/assets/poly/zmole1_h.json"},
 {"as":"assets/poly/zmole1.json","path":"/home/user/D.KGITHIB/.claude/worktrees/agent-a61ac3e89a073d166/lba3/assets/poly/zmole1.json"},
 {"as":"assets/poly/zmole2_b.json","path":"/home/user/D.KGITHIB/.claude/worktrees/agent-a61ac3e89a073d166/lba3/assets/poly/zmole2_b.json"},
-{"as":"assets/poly/zmole2_h.json","path":"/home/user/D.KGITHIB/.claude/worktrees/agent-a61ac3e89a073d166/lba3/assets/poly/zmole2_h.json"},
 {"as":"assets/poly/zmole2.json","path":"/home/user/D.KGITHIB/.claude/worktrees/agent-a61ac3e89a073d166/lba3/assets/poly/zmole2.json"},
-{"as":"assets/voice-el/manifest.json","path":"/home/user/D.KGITHIB/.claude/worktrees/agent-a61ac3e89a073d166/lba3/assets/voice-el/manifest.json"},
-{"as":"assets/voice-el/pack-council-1-5fbd3730.mp3","path":"/home/user/D.KGITHIB/.claude/worktrees/agent-a61ac3e89a073d166/lba3/assets/voice-el/pack-council-1-5fbd3730.mp3"},
-{"as":"assets/voice-el/pack-project-1-e0672019.mp3","path":"/home/user/D.KGITHIB/.claude/worktrees/agent-a61ac3e89a073d166/lba3/assets/voice-el/pack-project-1-e0672019.mp3"},
-{"as":"assets/voice-el/pack-project-2-72d90e53.mp3","path":"/home/user/D.KGITHIB/.claude/worktrees/agent-a61ac3e89a073d166/lba3/assets/voice-el/pack-project-2-72d90e53.mp3"},
-{"as":"assets/voice-el/pack-project-3-d125ead5.mp3","path":"/home/user/D.KGITHIB/.claude/worktrees/agent-a61ac3e89a073d166/lba3/assets/voice-el/pack-project-3-d125ead5.mp3"}]
-```
-
-### Batch 2: 15 files, 33.15 MiB
-
-```json
-[{"as":"assets/voice-el/pack-project-4-37e2f947.mp3","path":"/home/user/D.KGITHIB/.claude/worktrees/agent-a61ac3e89a073d166/lba3/assets/voice-el/pack-project-4-37e2f947.mp3"},
-{"as":"assets/voice-el/pack-project-5-ae96864d.mp3","path":"/home/user/D.KGITHIB/.claude/worktrees/agent-a61ac3e89a073d166/lba3/assets/voice-el/pack-project-5-ae96864d.mp3"},
-{"as":"assets/voice-el/pack-project-6-0b4cc60e.mp3","path":"/home/user/D.KGITHIB/.claude/worktrees/agent-a61ac3e89a073d166/lba3/assets/voice-el/pack-project-6-0b4cc60e.mp3"},
-{"as":"assets/voice-el/pack-project-7-479fc484.mp3","path":"/home/user/D.KGITHIB/.claude/worktrees/agent-a61ac3e89a073d166/lba3/assets/voice-el/pack-project-7-479fc484.mp3"},
-{"as":"assets/voice-el/pack-project-8-6842811a.mp3","path":"/home/user/D.KGITHIB/.claude/worktrees/agent-a61ac3e89a073d166/lba3/assets/voice-el/pack-project-8-6842811a.mp3"},
-{"as":"assets/voice-el/pack-steam-1-e31e5c34.mp3","path":"/home/user/D.KGITHIB/.claude/worktrees/agent-a61ac3e89a073d166/lba3/assets/voice-el/pack-steam-1-e31e5c34.mp3"},
-{"as":"assets/voice-el/pack-well-1-68bd0852.mp3","path":"/home/user/D.KGITHIB/.claude/worktrees/agent-a61ac3e89a073d166/lba3/assets/voice-el/pack-well-1-68bd0852.mp3"},
-{"as":"assets/voice-el/pack-well-2-6eb61467.mp3","path":"/home/user/D.KGITHIB/.claude/worktrees/agent-a61ac3e89a073d166/lba3/assets/voice-el/pack-well-2-6eb61467.mp3"},
-{"as":"assets/voice-el/pack-well-3-0ed21f5d.mp3","path":"/home/user/D.KGITHIB/.claude/worktrees/agent-a61ac3e89a073d166/lba3/assets/voice-el/pack-well-3-0ed21f5d.mp3"},
-{"as":"assets/voice-el/pack-well-4-9e782f51.mp3","path":"/home/user/D.KGITHIB/.claude/worktrees/agent-a61ac3e89a073d166/lba3/assets/voice-el/pack-well-4-9e782f51.mp3"},
-{"as":"assets/voice-el/pack-well-5-7d57f9ec.mp3","path":"/home/user/D.KGITHIB/.claude/worktrees/agent-a61ac3e89a073d166/lba3/assets/voice-el/pack-well-5-7d57f9ec.mp3"},
-{"as":"assets/voice-el/pack-well-6-6f2e7694.mp3","path":"/home/user/D.KGITHIB/.claude/worktrees/agent-a61ac3e89a073d166/lba3/assets/voice-el/pack-well-6-6f2e7694.mp3"},
-{"as":"assets/voice-el/pack-well-film-1-cdae5cfd.mp3","path":"/home/user/D.KGITHIB/.claude/worktrees/agent-a61ac3e89a073d166/lba3/assets/voice-el/pack-well-film-1-cdae5cfd.mp3"},
-{"as":"assets/voice-el/pack-zeelich-1-0cf2fa0d.mp3","path":"/home/user/D.KGITHIB/.claude/worktrees/agent-a61ac3e89a073d166/lba3/assets/voice-el/pack-zeelich-1-0cf2fa0d.mp3"},
-{"as":"css/style.css","path":"/home/user/D.KGITHIB/.claude/worktrees/agent-a61ac3e89a073d166/lba3/css/style.css"}]
+{"as":"css/style.css","path":"/home/user/D.KGITHIB/.claude/worktrees/agent-a61ac3e89a073d166/lba3/css/style.css"},
+{"as":"src/main.js","path":"/tmp/claude-0/-home-user-D-KGITHIB/ee8386c5-a577-5abe-b3f0-c10324e7c3bd/scratchpad/v179/main.js"},
+{"as":"src/build-stamp.js","path":"/tmp/claude-0/-home-user-D-KGITHIB/ee8386c5-a577-5abe-b3f0-c10324e7c3bd/scratchpad/v179/build-stamp.js"},
+{"as":"index.html","path":"/tmp/claude-0/-home-user-D-KGITHIB/ee8386c5-a577-5abe-b3f0-c10324e7c3bd/scratchpad/v179/index.html"}]
 ```
 
 ### New assets (22)
@@ -279,10 +279,63 @@ None.
 - **Size vs v178:** not measured, because no v178 zip was built here. The dub alone adds about 41 MB of mp3, which
   barely compresses. itch.io's HTML5 limits: please check the upload cap before pushing (not verified here).
 
+## Packaging evidence (automated and inspected)
+
+- **The package was booted (automated):** the itch zip was unzipped into an empty folder and served with
+  `python3 -m http.server`. Then `GAME_URL=http://localhost:8197/ node tests/shipfiles.mjs` ran against it, without
+  `SERVE`, through New Game into the opening. Result: **PASS**: all 154 requested files are shipped, no required file
+  is missing, there are no errors, and the server answered 155 requests, all 200, with 0 404s.
+- **Requests seen in the server log:** `src/main.js` (the bundle), `src/build-stamp.js`, `assets/bake.bin`, the voice
+  `manifest.json`, then `pack-well-film-1` and `pack-well-1` (fetched ahead), then `pack-well-2` and `pack-well-3` at
+  idle time. So the packed voices work in the shipped build, not only in the module tree.
+- **Contents (inspected):** `index.html`, `THIRD-PARTY-NOTICES.txt`, `css/style.css`, `src/main.js`,
+  `src/build-stamp.js`, `vendor/three` (the modules used), `assets/bake.bin`, the loading pictures, and asset folders
+  (poly, lba1, lba2/islands, music, voice, voice2, fonts, voice-el with manifest and 18 packs). There are **no** tests,
+  tools, docs, captures, single-line mp3s or the cast file. No debug menu was found in the files; the game's
+  `?query` switches stay, as in every published version.
+- **Secrets:** a scan of the v179 diff since `0853c92e` and of the built `main.js`, `index.html` and
+  `build-stamp.js` for API-key patterns (`sk_…`, `xi-api-key`, BUTLER/ELEVENLABS assignments) found nothing.
+- **The artifact page itself** (the wrapper and `LBA_BAKE_URL = 'assets/bake.wasm'`): **inspected only**, not
+  booted. It is built by the same `tools/artifact-page.py` as every version since v150.
+
+## Credits and permissions (inspected; missing evidence is an owner decision, not clearance)
+
+| distributed for the first time in v179 | evidence in the repo | status |
+|---|---|---|
+| The ElevenLabs dub (511 lines, `assets/voice-el`, model eleven_multilingual_v2; premade and Voice-Design voices on the user's account) | No entry in `THIRD-PARTY-NOTICES.txt` or `ASSET_MANIFEST.md`. The in-game disclaimer says "sound and music are original" and does not name ElevenLabs. DUB-170.md records that no community-library voices with owners' terms were used. | **Owner decision (the user):** whether the account's plan allows distributing the audio in a free game, and whether a credit line is wanted or required by the plan's terms (not verified here). |
+| `assets/music/opening188.mp3` (the OPENING-188 cue) | An original cue (`tools/music/tracks/opening188.py`), rendered with the MuseScore General soundfont, which notice 1 covers. | Covered. Notice 1 says "19 tracks", which is now one short (cosmetic). |
+| Franchise branding | The page's description says "unofficial fan-made tribute". The in-game disclaimer says "Non-commercial fan project, not affiliated with Adeline Software or [2.21]", in English and Hebrew. | Unchanged since earlier versions. |
+| Piper voices (`assets/voice2`, CC BY 4.0) | Credited in `ASSET_MANIFEST.md`, which is not shipped, but not in `THIRD-PARTY-NOTICES.txt`, which is. | Pre-existing, not new in v179. Owner: add the CC BY attribution to the shipped notices. |
+
+## Verdict: NO-GO as built; GO once the two owner decisions below are made
+
+Under the release rules there is no GO with an unresolved distribution clearance. Everything else needed for a GO is
+in place: the main path passes (opening, tutorial, chapters 1, 2 and 5), old saves load, the package boots with no
+missing file, and both builds are made.
+
+| # | blocker | owner | evidence | exact retest |
+|---|---|---|---|---|
+| 1 | The ElevenLabs dub is distributed with no recorded terms or credit | the user | the Credits table above | none (a decision); if a credit is added: `node tests/dialogue-check.mjs` and Hebrew via `tools/he-bundle.mjs` |
+| 2 | `path-ends`: 5 path gaps on Zeelich from ZEELICH-29 | the coordinator and the user decide: ship them, or the ZEELICH-29 world worker clears them | the round's `path-ends` log; Zeelich-only runs: `?zeelich29=old` PASS, v178 tree PASS | `SERVE=1 SHOTS=0 ONLY=zeelich node tests/path-ends.mjs`, then the full `path-ends` |
+
+- **Is item 2 a main-path blocker?** In my judgement, no: `chapter2` and `zeelich-life` (44/44) pass, and the gaps
+  are dead ends on the east street, not a way through.
+- **NOT VERIFIED here:**
+  - the pack wait on a real network (the tests serve files instantly);
+  - the artifact page booted as published;
+  - GPU performance (SwiftShader only; perf200 is the next version);
+  - offline play (the game is built to need only the Rubik font from Google Fonts, but this was not run);
+  - itch.io's upload size cap;
+  - a person playing.
+- **Not applicable:** install and uninstall (a web build; saves stay in browser storage, untouched).
+
 ## Publishing steps (for the coordinator)
 
-1. Send batch 1, then batch 2, with `publish_files` (mode patch), with `base_version` = v178's `1795877889-ba61`, then
-   the version that batch 1 returns.
-2. There is nothing to remove.
+1. Send batch 1 with `publish_files` (mode patch), with `base_version` = v178's `1795877889-ba61`. Batch 1 is the 22
+   new files only (the music cue, two models, the voice manifest and the 18 packs). The live v178 code never asks for
+   them, so the artifact stays whole between the calls.
+2. Send batch 2 with the version batch 1 returns. Batch 2 is the 55 changed files plus `src/main.js`,
+   `src/build-stamp.js` and `index.html`. **This call is the switch to v179.**
+3. There is nothing to remove.
 3. Commit the publish record as usual. The stamp `2026-11-29T08:38:40Z` lives only in the built
    `src/build-stamp.js`; the worktree's stamp file was not changed.
