@@ -112,7 +112,12 @@
   const groundY = (P, x, z, y) => (Number.isFinite(y) ? P.groundAt(x, z, y + 0.3) : P.terrain.heightAt(x, z));
   // a floor standing over the ground here (a bridge's or a pier's deck, a house's terrace, a stair's tread)
   const deck = (P, x, z) => { const th = P.terrain.heightAt(x, z), fy = P.groundAt(x, z, th + 0.7); return fy - th > 0.025 && fy - th < 0.7; };   // (the spaceport footbridge's deck lands 3 cm over the ground)
-  const isWall = (c, gy) => !c.block && (c.type === 'box' ? 2 * Math.max(c.hw, c.hd) >= 1.5 && c.top - gy >= 0.5 : (c.r ?? 0) >= 1.2);
+  // (LEFTOVERS-29: `block` no longer marks a prop alone. FEET-66B and the isles' feet pieces (e293f25e) made every collider
+  //  that is not stood on a block — a house, a fence, a wall of the old town as well as a bench or a tub —, so a block
+  //  over BLOCK_WALL (a fence's height, over a seat's or a planter's) is a wall like any other solid. The isles' kerb
+  //  builder reads the same rule: zislands.js standing)
+  const BLOCK_WALL = 0.8;
+  const isWall = (c, gy) => (!c.block || c.top - gy >= BLOCK_WALL) && (c.type === 'box' ? 2 * Math.max(c.hw, c.hd) >= 1.5 && c.top - gy >= 0.5 : (c.r ?? 0) >= 1.2);
   function solidsAt(P, x, z, gy, seen, a, hits) {
     for (const c of P.near(x, z)) {
       if (seen.has(c) || c.enabled === false) continue;
