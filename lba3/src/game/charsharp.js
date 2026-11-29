@@ -1,0 +1,84 @@
+// CHAR-SHARP (docs/lba-maturity/CHAR-SHARP.md; the user, 29.11: "the characters look smeared, not defined"), ON only with
+// `?charsharp=1` (or `=2`, stronger) until the user approves; `?charsharp=old` (or no switch) is the previous look. Without the switch this
+// module changes nothing: no shader text, no program key, no colour, no per-frame work.
+//
+// The people have no textures (polygon models with vertex colours: characters.js polyCharacter; the eyes and the mouth
+// are small meshes with their own vertex colours), so there is nothing to raise in resolution or filter. What made them
+// read soft is the shading: LBA2's ramp (characters.js LbaMaterial, CHARS-168's materials) lights every surface from one
+// fixed direction, so a person facing that light is one flat fill from edge to edge, and nothing separates their outline
+// from the ground behind. With the switch, in the people's own material (the same draws, no extra mesh):
+//   - a CONTOUR: a thin ink line, the surface's own colour darkened, where it turns away from the camera. Its width is
+//     about the same number of pixels at every distance (from the screen-space change of N·V), and it fades out where a
+//     person is small on screen (the pixels a metre at their depth), so a far walker never becomes a dark smudge;
+//   - FORM: the colour a little darker as the surface turns from the camera and a touch brighter where it faces it, so a
+//     front-lit head or tunic still shows that it is round (the person's average brightness about the same);
+//   - the EYES' tones a little apart (the iris and the pupil darker, the white cleaner) for every look but Twinsen and
+//     Zoé (their eyes are kept as they are: a question for the user).
+// Twinsen's hair is never touched: CHARS-168's material class 0 (his and Zoé's hair locks and ties, and every colour of
+// theirs not surely skin or cloth; brass and gold on the others) gets neither term. The switch needs CHARS-168's
+// materials (`lbaMat`); with `?chars168=old` it is off.
+import { C168 } from './chars168.js';
+
+const Q = typeof location !== 'undefined' ? location.search : '';
+// (`?charsharp=2`: the same look stronger, a darker and wider line and more form, for the user to compare: uniforms only,
+//  the same program)
+const LEVEL = (/[?&]charsharp=([12])\b/.exec(Q) || [])[1] | 0;
+export const CS = {
+  on: LEVEL > 0 && !/[?&]charsharp=old\b/.test(Q) && C168.on,
+  level: LEVEL,
+  // [contour width (× the pixel's change of N·V), the line's brightness, form: the edge's brightness, the line's floor (N·V)]
+  u0: { value: LEVEL === 2 ? [4.2, 0.14, 0.68, 0.26] : [3.0, 0.25, 0.76, 0.18] },
+  // [pixels a metre where the line is full, where it is gone, pixels a metre at 1 m (set each frame), form: the brightness
+  //  where the surface faces the camera (a touch over 1: the person's average brightness kept)]
+  u1: { value: [70, 34, 600, LEVEL === 2 ? 1.07 : 1.05] },
+};
+if (typeof window !== 'undefined') window.__charsharp = CS;
+
+const PARS = '\nuniform vec4 uCs0;\nuniform vec4 uCs1;\n';
+// after the ramp and lightspec's lamps and second sun (their `lsAdd` is on the same colour: an edge stays dark at dusk);
+// the hurt flash (emissive) is left out. In uniform control flow (fwidth).
+const MAIN = `
+	{
+		float csC = dot( normal, normalize( vViewPosition ) );
+		float csA = saturate( csC );
+		float csW = clamp( fwidth( csC ), 1e-4, 0.15 );
+		float csNear = smoothstep( uCs1.y, uCs1.x, uCs1.z / max( vViewPosition.z, 0.05 ) );
+		float csKeep = step( 0.5, vLbaMat );
+		float csLine = max( 1.0 - smoothstep( csW * uCs0.x * 0.45, csW * uCs0.x, csA ), 1.0 - smoothstep( uCs0.w * 0.5, uCs0.w + 1e-4, csA ) ) * csNear * csKeep;
+		float csForm = mix( 1.0, mix( uCs0.z, uCs1.w, smoothstep( 0.05, 0.8, csA ) ), csKeep );
+		outgoingLight = ( outgoingLight - totalEmissiveRadiance ) * csForm * mix( 1.0, uCs0.y, csLine ) + totalEmissiveRadiance;
+	}
+`;
+// onBeforeCompile's part, last (after LbaMaterial's own replacements, CHARS-168's and lightspec's)
+export function shaderCS(sh) {
+  if (!/#include <opaque_fragment>/.test(sh.fragmentShader) || !/vLbaMat/.test(sh.fragmentShader)) { console.warn('charsharp: the people\'s shader not as expected; the contour is off'); return; }
+  sh.uniforms.uCs0 = CS.u0; sh.uniforms.uCs1 = CS.u1;
+  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>' + PARS).replace('#include <opaque_fragment>', MAIN + '#include <opaque_fragment>');
+}
+
+// the eyes' vertex colours (cast_poly.py: the white, the iris, the pupil, the lid's ring): the darks darker, the white
+// cleaner. Twinsen and Zoé keep theirs. Returns the list itself when off.
+const KEEP_EYES = new Set(['twinsen', 'twinsen_fig', 'zoe']);
+export function eyeTone(col, name) {
+  if (!CS.on || KEEP_EYES.has(name)) return col;
+  const out = col.slice();
+  for (let i = 0; i < out.length; i += 3) {
+    const r = out[i], g = out[i + 1], b = out[i + 2], l = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+    const k = l < 0.4 ? 0.72 : l > 0.75 ? 1.04 : 1;
+    out[i] = Math.min(255, Math.round(r * k)); out[i + 1] = Math.min(255, Math.round(g * k)); out[i + 2] = Math.min(255, Math.round(b * k));
+  }
+  return out;
+}
+
+// each drawn frame (chars168.js frame): the pixels a metre at 1 m for the scene pass's height
+export function frame(G) {
+  if (!CS.on) return;
+  const R = G.renderer, cam = G.camera;
+  if (!R?.renderer || !cam) return;
+  const h = R.renderer.domElement.height * (R.effScale ? R.effScale() : 1);
+  CS.u1.value[2] = (cam.projectionMatrix.elements[5] * h) / 2;
+}
+CS.frame = frame;
+// (run after CHARS-168's own per-frame work, which main.js calls before each drawn frame; switch off: not wrapped)
+if (CS.on) { const f168 = C168.frame; C168.frame = (G, ...a) => { f168(G, ...a); frame(G); }; }
+CS.info = () => ({ on: CS.on, u0: [...CS.u0.value], u1: CS.u1.value.map((v) => +v.toFixed(1)) });

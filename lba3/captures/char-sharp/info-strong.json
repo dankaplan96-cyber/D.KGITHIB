@@ -1,0 +1,94 @@
+{
+ "tag": "strong",
+ "query": "charsharp=2",
+ "setup": {
+  "hero": [
+   -42,
+   4,
+   3.141592653589793
+  ],
+  "dpr": 2,
+  "pr": 1.25
+ },
+ "res": {
+  "far-noon": {
+   "q": "high",
+   "calls": 255,
+   "tris": 1083323,
+   "programs": 97,
+   "fov": 50,
+   "pr": 1.25,
+   "ms": false,
+   "bloom": true,
+   "sky": "noon",
+   "cs": {
+    "on": true,
+    "u0": [
+     4.2,
+     0.14,
+     0.68,
+     0.26
+    ],
+    "u1": [
+     70,
+     34,
+     1029.4,
+     1.1
+    ]
+   }
+  },
+  "closeL-noon": {
+   "q": "high",
+   "calls": 366,
+   "tris": 1418168,
+   "programs": 97,
+   "fov": 50,
+   "pr": 1.25,
+   "ms": false,
+   "bloom": true,
+   "sky": "noon",
+   "cs": {
+    "on": true,
+    "u0": [
+     4.2,
+     0.14,
+     0.68,
+     0.26
+    ],
+    "u1": [
+     70,
+     34,
+     1029.4,
+     1.1
+    ]
+   }
+  },
+  "closeR-noon": {
+   "q": "high",
+   "calls": 351,
+   "tris": 1396870,
+   "programs": 97,
+   "fov": 50,
+   "pr": 1.25,
+   "ms": false,
+   "bloom": true,
+   "sky": "noon",
+   "cs": {
+    "on": true,
+    "u0": [
+     4.2,
+     0.14,
+     0.68,
+     0.26
+    ],
+    "u1": [
+     70,
+     34,
+     1029.4,
+     1.1
+    ]
+   }
+  }
+ },
+ "errs": []
+}

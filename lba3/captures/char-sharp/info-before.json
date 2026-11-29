@@ -1,0 +1,354 @@
+{
+ "tag": "before",
+ "query": "",
+ "setup": {
+  "hero": [
+   -42,
+   4,
+   3.141592653589793
+  ],
+  "dpr": 2,
+  "pr": 1.25
+ },
+ "res": {
+  "far-noon": {
+   "q": "high",
+   "calls": 255,
+   "tris": 1083323,
+   "programs": 97,
+   "fov": 50,
+   "pr": 1.25,
+   "ms": false,
+   "bloom": true,
+   "sky": "noon",
+   "cs": {
+    "on": false,
+    "u0": [
+     3,
+     0.25,
+     0.76,
+     0.18
+    ],
+    "u1": [
+     70,
+     34,
+     600,
+     0
+    ]
+   }
+  },
+  "closeL-noon": {
+   "q": "high",
+   "calls": 366,
+   "tris": 1418168,
+   "programs": 97,
+   "fov": 50,
+   "pr": 1.25,
+   "ms": false,
+   "bloom": true,
+   "sky": "noon",
+   "cs": {
+    "on": false,
+    "u0": [
+     3,
+     0.25,
+     0.76,
+     0.18
+    ],
+    "u1": [
+     70,
+     34,
+     600,
+     0
+    ]
+   }
+  },
+  "closeR-noon": {
+   "q": "high",
+   "calls": 351,
+   "tris": 1396870,
+   "programs": 97,
+   "fov": 50,
+   "pr": 1.25,
+   "ms": false,
+   "bloom": true,
+   "sky": "noon",
+   "cs": {
+    "on": false,
+    "u0": [
+     3,
+     0.25,
+     0.76,
+     0.18
+    ],
+    "u1": [
+     70,
+     34,
+     600,
+     0
+    ]
+   }
+  },
+  "side-noon": {
+   "q": "high",
+   "calls": 295,
+   "tris": 1245488,
+   "programs": 97,
+   "fov": 50,
+   "pr": 1.25,
+   "ms": false,
+   "bloom": true,
+   "sky": "noon",
+   "cs": {
+    "on": false,
+    "u0": [
+     3,
+     0.25,
+     0.76,
+     0.18
+    ],
+    "u1": [
+     70,
+     34,
+     600,
+     0
+    ]
+   }
+  },
+  "heroBack-noon": {
+   "q": "high",
+   "calls": 237,
+   "tris": 1059095,
+   "programs": 97,
+   "fov": 50,
+   "pr": 1.25,
+   "ms": false,
+   "bloom": true,
+   "sky": "noon",
+   "cs": {
+    "on": false,
+    "u0": [
+     3,
+     0.25,
+     0.76,
+     0.18
+    ],
+    "u1": [
+     70,
+     34,
+     600,
+     0
+    ]
+   }
+  },
+  "far-dusk": {
+   "q": "high",
+   "calls": 257,
+   "tris": 1083435,
+   "programs": 97,
+   "fov": 50,
+   "pr": 1.25,
+   "ms": false,
+   "bloom": true,
+   "sky": "dusk",
+   "cs": {
+    "on": false,
+    "u0": [
+     3,
+     0.25,
+     0.76,
+     0.18
+    ],
+    "u1": [
+     70,
+     34,
+     600,
+     0
+    ]
+   }
+  },
+  "closeL-dusk": {
+   "q": "high",
+   "calls": 369,
+   "tris": 1418344,
+   "programs": 97,
+   "fov": 50,
+   "pr": 1.25,
+   "ms": false,
+   "bloom": true,
+   "sky": "dusk",
+   "cs": {
+    "on": false,
+    "u0": [
+     3,
+     0.25,
+     0.76,
+     0.18
+    ],
+    "u1": [
+     70,
+     34,
+     600,
+     0
+    ]
+   }
+  },
+  "closeR-dusk": {
+   "q": "high",
+   "calls": 355,
+   "tris": 1397064,
+   "programs": 97,
+   "fov": 50,
+   "pr": 1.25,
+   "ms": false,
+   "bloom": true,
+   "sky": "dusk",
+   "cs": {
+    "on": false,
+    "u0": [
+     3,
+     0.25,
+     0.76,
+     0.18
+    ],
+    "u1": [
+     70,
+     34,
+     600,
+     0
+    ]
+   }
+  },
+  "side-dusk": {
+   "q": "high",
+   "calls": 296,
+   "tris": 1245248,
+   "programs": 97,
+   "fov": 50,
+   "pr": 1.25,
+   "ms": false,
+   "bloom": true,
+   "sky": "dusk",
+   "cs": {
+    "on": false,
+    "u0": [
+     3,
+     0.25,
+     0.76,
+     0.18
+    ],
+    "u1": [
+     70,
+     34,
+     600,
+     0
+    ]
+   }
+  },
+  "heroBack-dusk": {
+   "q": "high",
+   "calls": 239,
+   "tris": 1059207,
+   "programs": 97,
+   "fov": 50,
+   "pr": 1.25,
+   "ms": false,
+   "bloom": true,
+   "sky": "dusk",
+   "cs": {
+    "on": false,
+    "u0": [
+     3,
+     0.25,
+     0.76,
+     0.18
+    ],
+    "u1": [
+     70,
+     34,
+     600,
+     0
+    ]
+   }
+  },
+  "far-presharp-noon": {
+   "q": "high",
+   "calls": 255,
+   "tris": 1083323,
+   "programs": 97,
+   "fov": 50,
+   "pr": 1.25,
+   "ms": false,
+   "bloom": true,
+   "sky": "noon",
+   "cs": {
+    "on": false,
+    "u0": [
+     3,
+     0.25,
+     0.76,
+     0.18
+    ],
+    "u1": [
+     70,
+     34,
+     600,
+     0
+    ]
+   }
+  },
+  "far-pr2-noon": {
+   "q": "high",
+   "calls": 256,
+   "tris": 1083413,
+   "programs": 97,
+   "fov": 50,
+   "pr": 2,
+   "ms": false,
+   "bloom": true,
+   "sky": "noon",
+   "cs": {
+    "on": false,
+    "u0": [
+     3,
+     0.25,
+     0.76,
+     0.18
+    ],
+    "u1": [
+     70,
+     34,
+     600,
+     0
+    ]
+   }
+  },
+  "far-low-noon": {
+   "q": "low",
+   "calls": 179,
+   "tris": 495215,
+   "programs": 167,
+   "fov": 50,
+   "pr": 0.85,
+   "ms": false,
+   "bloom": false,
+   "sky": "noon",
+   "cs": {
+    "on": false,
+    "u0": [
+     3,
+     0.25,
+     0.76,
+     0.18
+    ],
+    "u1": [
+     70,
+     34,
+     600,
+     0
+    ]
+   }
+  }
+ },
+ "errs": []
+}

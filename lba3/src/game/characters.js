@@ -12,6 +12,7 @@ import { buildSculpted, sculptRigid, makeSDF, assemble } from '../engine/sculpt.
 import { Rig, surfAt } from '../engine/rig.js';
 import { LS } from '../engine/lightspec.js';
 import { C168, classify, shader168, RAMP168, register } from './chars168.js';   // (CHARS-168: ?chars168=new; off, nothing)
+import { CS, shaderCS, eyeTone } from './charsharp.js';   // (CHAR-SHARP: ?charsharp=1; off, nothing)
 
 const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 const lerp3 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
@@ -1528,8 +1529,9 @@ lbaSun = getShadowHW( directionalShadowMap[ 0 ], directionalLightShadows[ 0 ].sh
 vec3 outgoingLight = mix( 0.62, 1.0, lbaSun ) * lbaRamp(diffuseColor.rgb, inverseTransformDirection(normal, viewMatrix)) + totalEmissiveRadiance;` : 'vec3 outgoingLight = lbaRamp(diffuseColor.rgb, inverseTransformDirection(normal, viewMatrix)) + totalEmissiveRadiance;'));
       if (this.c168) shader168(sh);   // (CHARS-168 ?chars168=new: a polygon model's materials and High's grain: chars168.js)
       LS.charShader(sh);   // (LIGHTING-SPEC ?light=new: the area's level, the lamps and the second sun on the ramp; off, nothing)
+      if (this.c168 && CS.on) shaderCS(sh);   // (CHAR-SHARP ?charsharp=1: the contour and the form on a polygon person, last: charsharp.js)
     };
-    this.customProgramCacheKey = () => (LBA_SUN_SHADOW ? 'lba-ramp-sun' : 'lba-ramp') + (LS.on ? '-ls' : '') + (this.c168 ? '-c168' : '');
+    this.customProgramCacheKey = () => (LBA_SUN_SHADOW ? 'lba-ramp-sun' : 'lba-ramp') + (LS.on ? '-ls' : '') + (this.c168 ? '-c168' : '') + (this.c168 && CS.on ? '-cs' : '');
   }
   // (CHARS-168: a clone — a hit flash's own material — keeps the model's materials)
   copy(src) { super.copy(src); this.c168 = !!src.c168; if (LS.on) this.defines = { ...this.defines, LS_NO_SUN2: '' }; return this; }   // (three's copy resets the defines: a clone keeps the switch's define, one program as before)
@@ -1679,7 +1681,7 @@ function polyCharacter(L, def, P) {
     g.position.set(cx - hp[0], E2[0].pivot[1] - hp[1], E2[0].pivot[2] - hp[2]);
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-    geo.setAttribute('color', new THREE.BufferAttribute(polyColors(col), 3));
+    geo.setAttribute('color', new THREE.BufferAttribute(polyColors(eyeTone(col, L.poly)), 3));   // (CHAR-SHARP: the eyes' tones; off, as they are; the gaze's iris from the model's own)
     geo.computeVertexNormals();
     g.add(new THREE.Mesh(geo, polyEyeMat));
     bones[E2[0].bone].add(g);
@@ -1690,7 +1692,7 @@ function polyCharacter(L, def, P) {
     g.position.set(e.pivot[0] - hp[0], e.pivot[1] - hp[1], e.pivot[2] - hp[2]);
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.Float32BufferAttribute(e.pos, 3));
-    geo.setAttribute('color', new THREE.BufferAttribute(polyColors(e.col), 3));
+    geo.setAttribute('color', new THREE.BufferAttribute(polyColors(eyeTone(e.col, L.poly)), 3));   // (CHAR-SHARP: the eyes' tones; off, as they are)
     geo.computeVertexNormals();
     g.add(new THREE.Mesh(geo, polyEyeMat));
     bones[e.bone].add(g);
