@@ -128,4 +128,20 @@ Object.assign(STR.en, {
   w4r_j_title: "Raph's guitar",
   w4r_j_find: "Find Raph, who sends postcards from Otringal.",
   w4r_j_case: 'Take his guitar case from Tralu\'s cave to him.',
+
+  // ---------------------------------------------------------------- P211 · the case from the first chapter, Raph's song, the egg
+  w211_take_new: "Raph, the old lighthouse keeper. They say he plays on Otringal now. I'll take it to him.",
+  w211_tw_wait: 'No passenger flights to Otringal yet. The case can wait in my pocket.',
+  w211_tw_card_have: "And his guitar case is in my pocket. Otringal, then.",
+  w211_raph_want: "My own guitar's still in its case in Tralu's cave, back on Citadel. If you're ever passing, I'd play you something on six strings.",
+  w211_raph_want2: 'Tralu\'s cave, on Citadel. A case with my name burned in the lid. Six strings inside.',
+  w211_raph_tune: 'Give me a moment. Six strings, and only one of them sulking... There.',
+  w211_song_1: '♪ Old lamp on the rock, you never said much, ♪',
+  w211_song_2: '♪ just a turn and a blink and a warm yellow touch. ♪',
+  w211_song_3: '♪ They gave you new lights, and they gave me the sky, ♪',
+  w211_song_4: '♪ and the cave kept my case till a friend came by. ♪',
+  w211_egg_1: 'Every egg in here is broken open. Except this one.',
+  w211_egg_2: "It's warm. Twelve years in a cold cave, and it's warm. I'll leave it where it is.",
+  w211_egg_again: 'Still whole. Still warm.',
+  w211_j_wait: 'No passenger flights to Otringal yet.',
 });

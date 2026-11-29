@@ -26,6 +26,12 @@
 //   the door; the stage is Lys's, WAVE6). Raph on a crate by the bar's door with a borrowed Esmer harp. The case: his
 //   guitar again, 20 kashes from his tip jar, a word with Madam Orla (the Knartas lens at 8). 4. The ending: Raph plays
 //   by Citadel's lighthouse door.
+//   P211 (the pilot tester: the cave "empty apart from a few coins"; the user: a small side quest): the case is taken
+//   from the first chapter on, before anyone has named Raph (it was a look until the postcard or Fenn; both wait for
+//   chapter 4). The journal keeps the story from then (its owner on Otringal: the case's own card says so; while the
+//   passenger flights are grounded, chapters 1-3, a line says it has to wait). Raph met first wants it back and says
+//   where it is. Given: he tunes up and sings four lines (raphsong.js plays the tune), then the tip jar as before; by
+//   the lighthouse in the ending the tune again. In the cave, every egg broken but one: a look, no answer (w4r_egg).
 // After-lines (TASK #65, WAVE4.md "Filled"): what the three stories changed, said once each, later in the story, in each
 //   person's own voice. No reward, no new piece, nothing to do: Arthur packing for the shelter (chapter 8, after
 //   Grandpa's tunnels: the boat in the bag, or the race waiting); Arthur on the radio after the two knocks (chapter 12,
@@ -38,7 +44,7 @@
 //   w4b_arAfter, w4b_luAfter, w4b_lampHeard, w4b_lamp, w4b_lampTries, w4b_lampSaid;
 //   w4l_ask, w4l_heard (Odile's explanation), w4l_wrong, w4l_sack, w4l_given, w4l_reply, w4l_replyGiven, w4l_telSent,
 //   w4l_telAfter, w4l_milaAfter, w4l_temAfter, w4l_odAfter;
-//   w4r_fenn, w4r_card, w4r_case, w4r_sim, w4r_met, w4r_found;
+//   w4r_fenn, w4r_card, w4r_case, w4r_sim, w4r_met, w4r_found; w4r_egg (P211: the whole egg looked at);
 //   the after-lines said: w4b_ar8, w4b_ar12, w4l_milaCrisis, w4l_milaHome, w4l_telHome, w4r_crisis.
 //   A race or a signal under way is not saved: a load stands the boats at rest.
 import * as THREE from 'three';
@@ -49,6 +55,7 @@ import { islePhase } from '../islandlife.js';
 import { W4, buildPondBoats, buildHarbourBits, buildPostcard, buildRaphSeat } from '../wave4world.js';
 import { TAVERN_PLAN } from '../tavern.js';
 import { otrBarDoors } from '../otrbar.js';
+import { playRaphSong } from '../raphsong.js';
 import '../text/wave4.js';
 import '../text/puzzles182.js';
 
@@ -149,8 +156,7 @@ export class Wave4 extends ChapterBase {
     if (f.w4b_seen) f.w4b_hook = 1;
     if (f.w4l_given) f.w4l_sack = true;
     if (f.w4l_sack) f.w4l_ask = true;
-    if (f.w4r_found) f.w4r_case = true;
-    if (f.w4r_case) f.w4r_card = true;
+    if (f.w4r_found) f.w4r_case = true;   // (P211: a case held no longer implies the postcard read: it is taken first now)
     this.endRace(true); this.endLamp(true);
     this.ensure(); this.applyWorld();
   }
@@ -200,8 +206,10 @@ export class Wave4 extends ChapterBase {
       return;
     }
     if (here === 'tavern' && W4.card && this.isleOpen()) { const c = W4.card; consider(dist(c.x, c.z), 1.1, { kind: 'w4r_card', x: c.x, z: c.z, label: 'p_read' }); return; }
-    if (here === 'tralucave' && (f.w4r_card || f.w4r_fenn) && !f.w4r_case) {
-      const C = g.room?.cache?.case; if (C) consider(dist(C.x, C.z), 1.2, { kind: 'w4r_case', x: C.x, z: C.z, label: 'p_w4_take' });
+    if (here === 'tralucave') {
+      // (P211: the case from the first chapter on, whether or not he has heard of Raph; the one whole egg, a look)
+      const C = g.room?.cache?.case; if (C && !f.w4r_case) consider(dist(C.x, C.z), 1.2, { kind: 'w4r_case', x: C.x, z: C.z, label: 'p_w4_take' });
+      const E = g.room?.cache?.egg; if (E && h.pos.y > E.y - 0.5) consider(dist(E.x, E.z), 1.1, { kind: 'w4r_egg', x: E.x, z: E.z, label: 'p_look' });
     }
   }
   interact(it) {
@@ -226,13 +234,21 @@ export class Wave4 extends ChapterBase {
       case 'w4r_card': {
         const first = !f.w4r_card;
         f.w4r_card = true; g.audio.play('paper');
-        return say(first ? ['w4r_card', 'w4r_tw_card'] : ['w4r_card_again'], () => g.save(false));
+        // (P211: the case may be in his pocket already; with the flights grounded, it has to wait)
+        const tw = f.w4r_found ? [] : [f.w4r_case ? 'w211_tw_card_have' : 'w4r_tw_card', ...(this.isleOpen() ? [] : ['w211_tw_wait'])];
+        return say(first ? ['w4r_card', ...tw] : ['w4r_card_again'], () => g.save(false));
       }
       case 'w4r_case':
         h.act?.('pickup', 0.6, null, 0.3);
         f.w4r_case = true; g.room?.cache?.setCase?.(false); g.audio.play('rummageCase');
-        g.found('parcel', 'it_w4r_case', () => this.chain([['hero', 'w4r_take']], () => g.save(false)));
+        // (P211: before anyone has named him, the lid says whose it is; Twinsen knows the name)
+        g.found('parcel', 'it_w4r_case', () => this.chain(f.w4r_card || f.w4r_fenn || f.w4r_met ? [['hero', 'w4r_take']] : [['hero', 'sw_case'], ['hero', 'w211_take_new'], ...(this.isleOpen() ? [] : [['hero', 'w211_tw_wait']])], () => g.save(false)));
         return true;
+      case 'w4r_egg': {
+        // (P211: the one whole egg among the broken ones. Not every question needs an answer: nothing comes of it)
+        const first = !f.w4r_egg; f.w4r_egg = true;
+        return say(first ? ['w211_egg_1', 'w211_egg_2'] : ['w211_egg_again'], () => { if (first) g.save(false); });
+      }
     }
     return false;
   }
@@ -263,7 +279,7 @@ export class Wave4 extends ChapterBase {
   talkFirst(npc) {
     const id = npc?.def?.id, g = this.game, f = this.f;
     if (!id || !this.able() || this.busy()) return false;
-    const c = (lines, done) => { npc.engage?.(); this.chain(lines.map((l) => (Array.isArray(l) ? l : [id, l])), () => { npc.release?.(); done?.(); }); return true; };
+    const c = (lines, done, onLine) => { npc.engage?.(); this.chain(lines.map((l) => (Array.isArray(l) ? l : [id, l])), () => { npc.release?.(); done?.(); }, onLine); return true; };
     const out = this.here() === 'citadel';
     switch (id) {
       // ---- H-9
@@ -306,7 +322,7 @@ export class Wave4 extends ChapterBase {
         if (!this.isleOpen() || f.w4r_fenn || f.w4r_case) return false;
         return c(['w4r_fenn'], () => { f.w4r_fenn = true; g.save(false); });
       case 'ot_keep':
-        if (!(f.w4r_card || f.w4r_fenn) || f.w4r_found || f.w4r_sim) return false;
+        if (!(f.w4r_card || f.w4r_fenn || f.w4r_case) || f.w4r_found || f.w4r_sim) return false;
         return c(['w4r_sim'], () => { f.w4r_sim = true; g.save(false); });
       case 'w4_raph': return this.raph(npc, c);
     }
@@ -380,19 +396,23 @@ export class Wave4 extends ChapterBase {
   }
   raph(npc, c) {
     const f = this.f, g = this.game, h = g.hero;
-    if (this.ck === 'home' && f.w4r_found) return c(['w4r_raph_home']);
+    if (this.ck === 'home' && f.w4r_found) return c(['w4r_raph_home'], null, () => playRaphSong(g.audio));   // (P211: the tune again)
     // (once, after the case or a first meeting: Citadel's hill families on his old lighthouse's cliffs, chapter 8's
     //  plan done or chapter 9)
     if ((f.w4r_found || (f.w4r_met && !f.w4r_case)) && !f.w4r_crisis && (this.ck === 'council' || (this.ck === 'evacuation' && f.c8_zoeDone))) return c(['w4r_raph_crisis'], () => { f.w4r_crisis = true; });
     if (f.w4r_found) return c(['w4r_raph_after']);
     if (f.w4r_case) {
-      return c(['w4r_raph_case', 'w4r_raph_case2'], () => {
+      // (P211: his guitar out of the case onto his lap as he tunes it, the tune with the first sung line; the flags and
+      //  the tip jar at the end, as before: a talk left mid-song gives nothing and can be had again)
+      const S = W4.seats.otr;
+      return c(['w4r_raph_case', 'w211_raph_tune', 'w211_song_1', 'w211_song_2', 'w211_song_3', 'w211_song_4', 'w4r_raph_case2'], () => {
         f.w4r_found = true; f.w4r_met = true;
         h.coins += PAY.raph; g.audio.play('coin'); g.hud.toast('w4r_toast_kashes', { n: PAY.raph }); g.hud.stats?.(h);
         this.applyWorld(); g.save(false);
-      });
+      }, (i, id, key) => { if (key === 'w211_raph_tune') S?.set('guitar'); if (key === 'w211_song_1') playRaphSong(g.audio); });
     }
-    return c(f.w4r_met ? ['w4r_raph_0'] : ['w4r_raph_0', 'w4r_raph_1'], () => { f.w4r_met = true; g.save(false); });
+    // (P211: met before the case: he wants it back and says where it is)
+    return c(f.w4r_met ? ['w4r_raph_0', 'w211_raph_want2'] : ['w4r_raph_0', 'w4r_raph_1', 'w211_raph_want'], () => { f.w4r_met = true; g.save(false); });
   }
 
   // ================================================================ the race on the pond
@@ -595,7 +615,12 @@ export class Wave4 extends ChapterBase {
       if (f.w4l_given) L.push({ key: 'w4l_j_reply', done: !!f.w4l_replyGiven });
       out.push({ title: t('w4l_j_title'), lines: L });
     }
-    if (f.w4r_card || f.w4r_fenn) out.push({ title: t('w4r_j_title'), lines: [{ key: 'w4r_j_find', done: !!f.w4r_met || !!f.w4r_found }, { key: 'w4r_j_case', done: !!f.w4r_found }] });
+    if (f.w4r_card || f.w4r_fenn || f.w4r_case || f.w4r_met) {
+      // (P211: from the case taken or Raph met too; while the passenger flights are grounded, the wait said)
+      const L = [{ key: 'w4r_j_find', done: !!f.w4r_met || !!f.w4r_found }, { key: 'w4r_j_case', done: !!f.w4r_found }];
+      if (!f.w4r_found && !this.isleOpen()) L.push({ key: 'w211_j_wait', done: false });
+      out.push({ title: t('w4r_j_title'), lines: L });
+    }
     return out;
   }
   items() {
