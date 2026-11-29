@@ -21,8 +21,7 @@ Object.assign(STR.en, {
   map_to_ballastra: 'spaceship to Ballastra',
 
   // ---- chapter 10's end, in the expanded campaign once this chapter follows it (story/throttle.js)
-  th_bal_exp1: "Twinsen! The relays are built. But the Project's control room can still overrule any station they sit on. That B-7 let one station say no.",
-  th_tw_exp1: "One B-7. We'd need one at every station.",
+  th_bal_exp1: "Twinsen! The relays are built, but the Project's control room can overrule any station. That B-7 let one station say no. We'd need one at every station.",
   th_zoe_exp1: 'Then we need whoever mended it. There was a return label on that crate.',
   th_label: "(Zoé's label, torn off crate 212/3: TESSA'S FLOAT REPAIRS · FLOAT HARBOR · BALLASTRA.)",
   th_tw_exp2: "Ballastra. That's where Oren said he was.",

@@ -4,7 +4,7 @@
 // built five relays, each powered by what is already there and each held by a friend: the water mains under
 // Citadel (Mira, in FunFrock's valve room: two marks on every gauge), the lighthouse transmitter (Zoé holds the
 // frequency, Arthur reads the needle, and gets to say "station ready"), Baldino's old mill on Zeelich (Oku;
-// brake it with the ball, climb, set the relay), the bore vent on Desert Island (Ilka and Dallan; project drones
+// ride his sack hoist up with the sails turning, stall the shaft with a pulse, set the relay: millhoist.js), the bore vent on Desert Island (Ilka and Dallan; project drones
 // come for the relay), and Sefa's dome on the Hamalayi (Pim holds the big mirror's chain; ice mites on the
 // ridge). Hesk's glider flies Twinsen between Twinsun's regions (Citadel, Desert Island, the Hamalayi), in any
 // order; between Zeelich and Twinsun he takes the spaceship, Zeelich Spaceport ⇄ Citadel Spaceport (travel.js: the
@@ -18,6 +18,7 @@ import { SHAFT_TOP } from '../island.js';
 import { storyJourney } from '../travelfilm.js';
 import { NetThread } from './netline.js';
 import { NetB8 } from './balances.js';   // (EXP-3: Tessa's B-8 on the valve room's relay, the expanded campaign only)
+import { MillHoist } from './millhoist.js';   // (#27 PACE: Oku's sack hoist, the old mill's second way up)
 import '../text/ch10.js';
 import '../text/stuck190.js';
 
@@ -44,6 +45,7 @@ export class Network extends ChapterBase {
   // CAMPAIGN-8 (wave 6): the friends seen taking their stations over, the knocking turned to four (story/netline.js)
   get thread() { return (this.story._nw ||= new NetThread(this)); }
   get b8() { return (this.story._b8 ||= new NetB8(this)); }
+  get hoist() { return (this.story._hoist ||= new MillHoist(this)); }
   codeBoxAt() { return CODE_BOX; }
   get R() { return this.game.rooms; }
   get Z() { return this.R.zeelich; }
@@ -105,6 +107,7 @@ export class Network extends ChapterBase {
     // relays: one at each station
     const mt = Z?.millTop;
     if (mt && !this.relays.mill) this.relays.mill = put(buildRelay(), Z.group, mt.x + 0.5, mt.y - 0.05, mt.z + 0.3, 0);
+    if (mt) this.hoist.build();   // (#27: the sack hoist's jib and sling, shown from this chapter on)
     const V = this.R.valves;
     if (V && !this.relays.valves) this.relays.valves = put(buildRelay(), V.group, V.board.x + 2.8, 0, V.board.z - 0.5, 0);
     const L = this.R.lighttop;
@@ -276,7 +279,9 @@ export class Network extends ChapterBase {
     this.b8.interactables(consider, dist);
     if (r === 'zeelich') {
       const mt = this.Z.millTop;
-      if (f.c10_millBraked && !f.c10_mill && Math.abs(h.pos.y - mt.y) < 1.3) consider(dist(mt.x, mt.z), 1.8, { kind: 'c10mill', label: 'p_relay' });
+      // (#27: still by the brake, or for a few seconds by a pulse at the gearbox; turning, the hoist's 'c10millspin' says why not)
+      if ((f.c10_millBraked || this.hoist.stalled()) && !f.c10_mill && Math.abs(h.pos.y - mt.y) < 1.3) consider(dist(mt.x, mt.z), 1.8, { kind: 'c10mill', label: 'p_relay' });
+      this.hoist.interactables(consider, dist);
     } else if (!r) {   // (Citadel, outdoors: Baldino's code box at the shaft's collar)
       if (this.done() >= 5 && !f.c10_done && !this.thread.on) consider(dist(CODE_BOX.x, CODE_BOX.z), 1.8, { kind: 'c10console', label: 'p_station' });   // (CAMPAIGN-8: the joint instead, netline.js)
     } else if (r === 'valves' && f.c10_miraAsk && !f.c10_valves) {
@@ -295,9 +300,13 @@ export class Network extends ChapterBase {
     const g = this.game, f = this.f, h = g.hero, T = this.thread;
     if (T.interact(it)) return true;
     if (this.b8.interact(it)) return true;
+    if (this.hoist.interact(it)) return true;
     switch (it.kind) {
       case 'c10mill':
+        // (#27: a stall about to run out holds through the act, so the sails don't start under his hands)
+        if (this.hoist.stalled()) this.hoist.stallT = Math.max(this.hoist.stallT, 2);
         h.act('use', 1.0, () => {
+          this.hoist.stallT = 0;
           this.lightRelay('mill');
           this.Z.mills[0].setSpinning(true);
           // (PUZZLES phase 2: up with the hop-pack on his back, Oku has a word about it)
@@ -397,16 +406,19 @@ export class Network extends ChapterBase {
     const m = this.Z.mills[0];
     if (Math.hypot(p.x - m.brake.x, p.y - m.brake.y, p.z - m.brake.z) < 0.9) {
       const g = this.game;
-      f.c10_millBraked = true; m.setSpinning(false);
+      f.c10_millBraked = true; m.setSpinning(false); this.hoist.stallT = 0;
       g.audio.play('chest'); g.particles.burst(m.brake.x, m.brake.y, m.brake.z, '#ffe8a0', 16, 3);
-      this.chain([['oku', 'c10_oku_brake']], () => { g.updateObjective(); g.save(false); });
+      // (#27: from below, Oku's word on the habit: the hoist stops with her, the stones it is; from the gallery: clip it on)
+      this.chain([['oku', this.hoist.onTop() ? 'c10_mill_stall' : 'c10_oku_brake']], () => { g.updateObjective(); g.save(false); });
       return true;
     }
     return false;
   }
   // the pulse tool stalls the north mill too (machinery: the tool's other use)
+  // (#27: from the gallery a pulse stalls the sail shaft for a few seconds instead: millhoist.js)
   pulseHit(o) {
     const f = this.f;
+    if (this.hoist.pulse(o)) return true;
     if (!this.isCur() || this.room() !== 'zeelich' || !f.c10_okuAsk || f.c10_millBraked) return false;
     const m = this.Z.mills[0], dx = m.brake.x - o.x, dz = m.brake.z - o.z, d = Math.hypot(dx, dz);
     if (d > o.range + 1.5 || (dx * o.fx + dz * o.fz) / d < Math.cos(o.cone + 0.3)) return false;
@@ -443,12 +455,11 @@ export class Network extends ChapterBase {
         if (this.done() >= 5 && !f.c10_done) return c([['baldino', 'c10_bal_p1']]);
         return c([['baldino', 'c10_bal_after']]);
       case 'oku': {
-        // (PUZZLES phase 2, chapter-balance's proposal: the second climb is a choice. Oku names the other way up: the
-        //  hop-pack on Twinsen's back (every other stair-stone), or on Baldino's peg if he hasn't taken it)
-        const hop = ['oku', g.hero.arms?.jetpack ? 'c10_oku_hop' : 'c10_oku_peg'];
-        if (!f.c10_okuAsk) return c([['oku', 'c10_oku_1'], hop], () => { f.c10_okuAsk = true; ok(); });
+        // (#27 PACE: the second climb is new: Oku's sack hoist runs off the turning sails (chapter 3 took the gearbox's
+        //  cog), so the brake is the wrong habit this time; braked, the stones still go up, and the hop-pack works anyway)
+        if (!f.c10_okuAsk) return c([['oku', 'c10_oku_1']], () => { f.c10_okuAsk = true; ok(); });
         if (f.c10_mill) return c([['oku', 'c10_oku_2']]);
-        return c([['oku', f.c10_millBraked ? 'c10_oku_brake' : 'c10_oku_1'], hop]);
+        return c([['oku', f.c10_millBraked ? 'c10_oku_brake' : 'c10_oku_again']]);
       }
       case 'mira':
         if (!f.c10_miraAsk) return c([['mira', f.og_room ? 'c10_mira_1x' : 'c10_mira_1'], ['mira', 'c10_mira_2']], () => { f.c10_miraAsk = true; g.startTransition(() => { g.enterRoom('valves', null, true); ok(); if (!this.thread.valvesIn()) this.chain([['narrator', 'c10_valves_in'], ['hero', 'c10_valve_hint']]); }); });
@@ -544,6 +555,7 @@ export class Network extends ChapterBase {
     if (!this.isCur()) return;
     if (this.landSay && g.state === 'play' && !g.trans && !g.cine) { this.landSay = false; this.chain([['hesk', 'c10_hesk_land']], () => { g.updateObjective(); g.save(false); }); }
     this.thread.update(dt);
+    this.hoist.update(dt);
     // (STUCK-190: Mira's valve room, the campaign's one combination puzzle: a second word, then a third that nearly says it)
     const vstuck = this.room() === 'valves' && !!f.c10_miraAsk && !f.c10_valves && !this.gaugeLevels().every((x) => x === 2);   // (not while the relay is trimmed, EXP-3)
     this.nudge(dt, 'c10_valves2', vstuck, 60, 'p190_c10_valves2');
@@ -595,6 +607,7 @@ export class Network extends ChapterBase {
     this.thread.push();   // (CAMPAIGN-8: the code line's joint beside it; the isolator off Kell's feed box)
     for (const [s, r] of Object.entries(this.relays || {})) { r.visible = on && (!!f['c10_' + s] || (s === 'bore' && !!f.c10_boreRelay)); r.userData.setOn?.(!!f['c10_' + s] || (s === 'bore' && !!f.c10_boreRelay)); }
     this.b8.dress();   // (EXP-3: Tessa's boxes on the relays)
+    this.hoist.show();
   }
   regionBuilt() { this.showProps(); }
   // (END-RESUME, base.js: the end saved, the next chapter not begun: on to it after a load)
@@ -605,6 +618,7 @@ export class Network extends ChapterBase {
     if (f.c10_pulse || this.story.index > this.pos) this.game.hero.hasPulse = true;
     this.thread.applyFlags();
     this.b8.applyFlags();
+    this.hoist.reset();
     this.showProps();
     if (!on) return;
     // (LAZY-REGIONS: the flags are set now; what they change in an area goes on it when it is built — at once if it

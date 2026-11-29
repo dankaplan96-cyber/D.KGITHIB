@@ -4,7 +4,7 @@ import '../he-text.js';   // (HE-TEXT: the Hebrew of these lines; a key missing 
 
 Object.assign(STR.en, {
   n_ilkaradio: 'Ilka (radio)', n_yornaradio: 'Yorna (radio)', n_heskradio: 'Hesk (radio)', n_pimradio: 'Pim (radio)',
-  p_relay: 'Set relay', p_fly: 'Fly', p_station: 'Use',
+  p_relay: 'Set relay', p_fly: 'Fly', p_station: 'Use', p_c10_hoist: 'Ride Up',
   fly_title: "Hesk's glider: where to?",
   fly_citadel: 'Citadel Island', fly_desert: 'Desert Island', fly_hamalayi: 'The Hamalayi',
   fly_done: '(done)', fly_here: '(you are here)',
@@ -27,11 +27,15 @@ Object.assign(STR.en, {
   c10_hesk_idle: "She's light, she's fast, and she lands anywhere flat. Just say where.",
 
   // Zeelich: Oku's mill
-  c10_oku_1: "Baldino's relay on the old mill? The wind's the only power up there. I'll hold her steady while you climb, but you'll have to put the brake on first. You know how.",
-  c10_oku_brake: "That's it. Up you go, and don't look at the clouds.",
+  c10_oku_1: "Baldino's relay on the old mill? Since you took my cog, her sails only turn my sack hoist. Ride the sling up, and leave the brake alone this time: no sails, no lift.",
+  c10_oku_brake: "Habit, eh? She's still now, and so is my hoist. The steps, then, like last time.",
+  c10_oku_again: 'Sit in the sling and let the wind do the work. My grandmother rode it every harvest.',
+  c10_hoist_up: "Hold the rope, and don't look at the clouds.",
+  c10_hoist_still: "The sling won't budge. No sails, no hoist.",
+  c10_mill_spin: "The shaft's spinning too fast to clip on to. One pulse at the gearbox should stop her for a breath.",
+  c10_mill_stall: "She's stopped! Quick, before the wind notices.",
+  c10_mill_go: "And she's off again.",
   // (PUZZLES phase 2: the second climb is a choice: the stones, or the hop-pack every other stone)
-  c10_oku_hop: "Or use Baldino's hop-pack. Jump from a stone and hold it: every other stone, and your knees will thank you.",
-  c10_oku_peg: "Baldino's hop-pack is on the peg by his door, if your knees would rather fly. The stones work too.",
   c10_oku_2hop: "Up in four hops. My grandmother would have called that cheating. I'll stay by her, in case the wind drops.",
   c10_relay_mill: "Twinsen sets the relay on the mill's balcony and runs its wire to the sail shaft. The little lamp glows as the sails take up the wind again.",
   c10_oku_2: "I'll stay by her. If the wind drops, I'll turn the sails by hand. My grandmother did it once, in the year of the long calm.",
