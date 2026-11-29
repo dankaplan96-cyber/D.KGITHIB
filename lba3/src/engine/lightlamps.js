@@ -130,7 +130,7 @@ export function lampsFor(G, root, poolMat, k, { inside = false, id = '' } = {}) 
   if (!A) {
     const gy = (x, z) => { try { const y = G.physics?.groundAt?.(x, z, 60); return Number.isFinite(y) ? y : 0; } catch { return 0; } };
     const sites = scan(root, gy, inside ? [0.5, 3.6] : [1.2, 9]);
-    let lights = 0, noBulb = 0;
+    let lights = 0, noBulb = 0, unfixed = 0;
     for (const L of G.lightPool?.sources ?? []) {
       let p = L, inRoot = false; for (; p; p = p.parent) if (p === root) { inRoot = true; break; }
       if (!inRoot || !(L.userData.base > 0 || L.intensity > 0) || L.userData.lsPri) continue;
@@ -138,13 +138,14 @@ export function lampsFor(G, root, poolMat, k, { inside = false, id = '' } = {}) 
       L.getWorldPosition(_v);
       if (sites.some((s) => Math.hypot(s.x - _v.x, s.z - _v.z) < 1.8 && Math.abs(s.y - _v.y) < 2)) continue;
       noBulb++;
-      const g = gy(_v.x, _v.z);
-      if (_v.y - g > 0.3 && _v.y - g < 9) sites.push({ x: _v.x, y: _v.y, z: _v.z, gy: g, col: L.color.clone(), noHalo: true, k: 0.5 });
+      let g = gy(_v.x, _v.z);
+      if (!(_v.y - g > 0.3 && _v.y - g < 9)) g = _v.y - 1.6;   // (no floor found under it — water, a ledge: the pool 1.6 m under the light)
+      if (Number.isFinite(g)) sites.push({ x: _v.x, y: _v.y, z: _v.z, gy: g, col: L.color.clone(), noHalo: true, k: 0.5 }); else unfixed++;
     }
     A = sites.length ? build(root, sites, poolMat, inside) : { n: 0 };
     A.lights = lights; A.noBulb = noBulb; A.dim = sites.filter((s) => s.dim).length; A.inside = inside;
     DONE.set(root, A);
-    AUDIT.set(id || root.name || root.uuid, { sites: sites.length, bulbs: sites.length - noBulb, lights, noBulb, dim: A.dim, pools: A.pools ? sites.length : 0, halos: A.halos ? sites.filter((s) => !s.noHalo).length : 0 });
+    AUDIT.set(id || root.name || root.uuid, { inside, unfixed, sites: sites.length, bulbs: sites.length - (noBulb - unfixed), lights, noBulb, dim: A.dim, pools: A.pools ? sites.length : 0, halos: A.halos ? sites.filter((s) => !s.noHalo).length : 0 });
   }
   poolMat.opacity = k; HALO_MAT.opacity = inside ? k * 0.45 : k; HALO_MAT.size = inside ? 0.8 : 1.7;
   if (A.pools) A.pools.visible = A.halos.visible = k > 0.003;

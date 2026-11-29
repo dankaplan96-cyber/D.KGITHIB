@@ -246,13 +246,14 @@ export function installSky() {
 const _c = new THREE.Color();
 LSKY.apply = (G, env, world, place, dome, dt) => {
   const T = LSKY.state2(G, world), out = place === 'exterior', inside = place === 'interior';
-  const m = out ? T.m : 0;
+  let m = out ? T.m : 0;
   // the weather over the hour (its own blends, no clock of ours): cloud cover, rain and storm mute the low sun's glow and
   // its disc, and grey the evening sky; the lamps and the wet ground carry a rainy dusk
   const wcov = out && env.wx?.on ? Math.min(1, (env.wx.cover || 0) * 1.2 + (env.wx.grey || 0)) : 0, wc = Math.max(wcov, out ? env.storm || 0 : 0);
-  if (wc > 0) { T.scatK *= 1 - 0.7 * wc; T.k2 *= 1 - 0.85 * wc; }
+  if (wc > 0) { T.scatK *= 1 - 0.7 * wc; T.k2 *= 1 - 0.9 * wc; T.d1 *= 1 - wc; }
   // soft moonlit shadows at night, softer in the blue hour (the light's direction stays: the shadow cache keys on it)
   env.sun.shadow.intensity = out ? 1 + (T.shadow - 1) * m - 0.25 * wc * m : 1;
+  m *= 1 - 0.45 * wc;   // (a storm's grey sky and fog keep more of their own colour over the evening's)
   if (out) {
     if (T.has1) env.sun.color.lerp(T.c1, m);
     env.sun.intensity *= 1 + (T.k1 - 1) * m;
