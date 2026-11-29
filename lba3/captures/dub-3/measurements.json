@@ -1,0 +1,59 @@
+{
+ "1-ch3-5-zeelich-kesh.mp3": {
+  "voice": {
+   "lufs": -17.3,
+   "truePeak": -2.4
+  },
+  "mix": {
+   "lufs": -17.3,
+   "truePeak": -2.2
+  },
+  "secs": 188.7,
+  "lines": 23,
+  "dubbedPlayed": 23,
+  "notReal": []
+ },
+ "2-ch6-9-hamalayi-council.mp3": {
+  "voice": {
+   "lufs": -17.5,
+   "truePeak": -2.3
+  },
+  "mix": {
+   "lufs": -17.5,
+   "truePeak": -2.1
+  },
+  "secs": 157.4,
+  "lines": 23,
+  "dubbedPlayed": 23,
+  "notReal": []
+ },
+ "3-ch10-13-oren-ballastra.mp3": {
+  "voice": {
+   "lufs": -17.6,
+   "truePeak": -2.4
+  },
+  "mix": {
+   "lufs": -17.8,
+   "truePeak": -1.9
+  },
+  "secs": 102.3,
+  "lines": 19,
+  "dubbedPlayed": 19,
+  "notReal": []
+ },
+ "4-ch14-16-home.mp3": {
+  "voice": {
+   "lufs": -17.2,
+   "truePeak": -2.5
+  },
+  "mix": {
+   "lufs": -17.2,
+   "truePeak": -2.2
+  },
+  "secs": 98.2,
+  "lines": 13,
+  "dubbedPlayed": 13,
+  "notReal": []
+ },
+ "leftOut": []
+}

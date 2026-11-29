@@ -19,6 +19,18 @@ function resolve(spec, here) {
   return null;
 }
 const list = (dir, re) => existsSync(join(ROOT, dir)) ? readdirSync(join(ROOT, dir)).filter((f) => re.test(f)).sort().map((f) => `${dir}/${f}`) : [];
+// VOICE-PACKS (release 179): the dubbed voices ship as the packs their manifest names (tools/voices/pack.mjs), not one
+// file per line (522 files: past the artifact's 512 alone). The line files stay in the repository: dev servers and the
+// tests use them, and the game falls back to them where a pack fails. A manifest without packs ships the line files.
+function voiceEl() {
+  const dir = 'assets/voice-el', mf = join(ROOT, dir, 'manifest.json');
+  if (!existsSync(mf)) return [];
+  const packs = JSON.parse(readFileSync(mf, 'utf-8')).packs?.files;
+  if (!packs) return list(dir, /\.(mp3|json)$/);
+  const files = Object.values(packs).map((p) => `${dir}/${p.file}`);
+  for (const f of files) if (!existsSync(join(ROOT, f))) throw new Error('missing voice pack: ' + f + ' (run node tools/voices/pack.mjs)');
+  return [`${dir}/manifest.json`, ...files.sort()];
+}
 
 export function gameFiles() {
   const files = {}, todo = ['src/main.js'], seen = new Set();
@@ -30,7 +42,7 @@ export function gameFiles() {
     files[p] = p;
     for (const m of readFileSync(join(ROOT, p), 'utf-8').matchAll(SPEC)) { const r = resolve(m[1], p); if (r) todo.push(r); }
   }
-  for (const p of [...list('css', /\.css$/), ...list('assets/fonts', /\.(css|woff2|txt)$/), ...list('assets/poly', /\.json$/), ...list('assets/lba1', /\.json$/), ...list('assets/lba2/islands', /\.json$/), ...list('assets/music', /\.mp3$/), 'assets/music/manifest.json', ...list('assets/voice', /\.(ogg|json)$/), ...list('assets/voice2', /\.(ogg|json)$/), ...list('assets/voice-el', /\.(mp3|json)$/),   // (P170: the real English voices, tools/voices/dub.mjs)
+  for (const p of [...list('css', /\.css$/), ...list('assets/fonts', /\.(css|woff2|txt)$/), ...list('assets/poly', /\.json$/), ...list('assets/lba1', /\.json$/), ...list('assets/lba2/islands', /\.json$/), ...list('assets/music', /\.mp3$/), 'assets/music/manifest.json', ...list('assets/voice', /\.(ogg|json)$/), ...list('assets/voice2', /\.(ogg|json)$/), ...voiceEl(),   // (P170: the real English voices, tools/voices/dub.mjs; VOICE-PACKS: as packs)
    // (RELEASE-AUDIT-v96 A-2: the Expressive banks; without them every desktop build fell back to Classic)
  'assets/ui-loading.jpg', 'assets/ui-loading-2.jpg', 'assets/ui-loading-3.jpg', 'assets/ui-loading-4.jpg', 'assets/ui-loading-5.jpg']) files[p] = p;
   files['assets/bake.wasm'] = 'assets/bake.bin';

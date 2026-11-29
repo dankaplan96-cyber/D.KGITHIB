@@ -1,7 +1,8 @@
 // P170 (the user, 28.11): the real English voices (ElevenLabs, tools/voices/dub.mjs, assets/voice-el; DUB-170.md).
-//   0. the static sweep: every spoken line of chapters 1-2 (the story keys well and project, as dub.mjs collects them)
+//   0. the static sweep: every spoken line of every dubbed chapter (dub.mjs CHAPTERS: chapters 1-2, and from the third
+//      pass, 29.11, chapter 3 on as far as it went; 0d names a few keys of each and the children kept Expressive)
 //      has its file, made from its exact English words with its speaker's voice (the cast file's voice id, the hash);
-//      the files' total size
+//      the files' total size; 0e (fourth pass, 29.11): the idle lines and dub-lines.json's pass-4 lines, each with its file
 //   1. old settings and an old save: settings saved with the old default (Expressive, voiceV 3) move to Real; a v5 save
 //      from the well's chapter loads into its chapter without an error
 //   2. in the running game: a line from every speaker of chapters 1-2 plays its own file, once, with its subtitle in the
@@ -16,6 +17,12 @@
 //   7. a film's subtitle: its file plays with the subtitle and finishes its words after the subtitle has gone; the
 //      next subtitle releases it
 //   8. the voice muted: nothing plays, the mouth follows the file's envelope
+//   VOICE-PACKS (release 179): by default the suite runs as the published builds do: the lines come from the packs
+//   (tools/voices/pack.mjs) and every line's own file answers 404. 0c: every pack is up to date, under 32 MiB, and each
+//   line's slice is its file byte for byte; 1b: only the chapter being played has its packs fetched; 2c: the lines
+//   came from the packs, each pack fetched once; 4b: a pack that fails falls back to the lines' own files; a pack a
+//   little late still plays the file, one later than DUB_WAIT gives the Expressive voice (never silence).
+//   DUB_FILES=1: the old way, every line from its own file (dev servers), the pack checks skipped.
 // Automated runtime only (SwiftShader, headless Chromium): nothing here says how a voice sounds.
 import { launch, open, menu, checker, optional } from './lib/boot.mjs';
 import fs from 'node:fs';
@@ -29,7 +36,11 @@ const D = await import('../tools/voices/dub.mjs');
 //  in the middle of their conversations)
 const { lines: L, exempt } = await D.collect(Object.keys(D.CHAPTERS));
 const C = D.cast(), M = D.readManifest();
-const KEEP_EXPR = new Set(['zl_kell', 'zl_irsa']);
+// (the user, 29.11: Pico and Dot back on the Expressive voice, no shared voices; the third pass keeps the later
+//  chapters' children, Sani (dkid) and Pim, on it the same way. Kell and Irsa are cast now (designed voices))
+// (fifth pass, 29.11 (P206): every child stays on it until a child voice exists: the school's pupils, Safi and Tamu,
+//  Oni and Tobi, Tali, Bibi, the Lhar children)
+const KEEP_EXPR = new Set(['pico', 'dot', 'dkid', 'pim', 'safi', 'tamu', 'sc_pupa', 'sc_pupb', 'sc_pupc', 'sc_in1', 'sc_in2', 'sc_in3', 'oni', 'bibi', 'ow_tali', 'bu_tobi', 'lh_kid1', 'lh_kid2']);
 const bad = [], kept = [], caseOnly = [];
 let bytes = 0;
 for (const e of L) {
@@ -47,15 +58,65 @@ for (const e of L) {
   bytes += fs.statSync(f).size;
 }
 const speakers = [...new Set(L.map((e) => e.speaker))];
-check(`0. every spoken line of chapters 1-2 and the second pass (${L.length} lines, ${speakers.length} speakers) has its file, from its exact English words in its speaker's voice`, L.length > 250 && !bad.length,
+check(`0. every spoken line of every dubbed chapter (${Object.keys(D.CHAPTERS).join(', ')}: ${L.length} lines, ${speakers.length} speakers) has its file, from its exact English words in its speaker's voice`, L.length > 250 && !bad.length,
   { lines: L.length, speakers, bad: bad.slice(0, 12), keptExpressive: kept, caseOnly: caseOnly.length, exemptPlaceholders: exempt.length, skipped: JSON.parse(fs.readFileSync(fileURLToPath(new URL('../tools/voices/dub-lines.json', import.meta.url)), 'utf8')).skip, MB: +(bytes / 1e6).toFixed(1) });
 // (the second pass's keys by name: the well's bottom, VESK-176, P182, P190, P192, Zoé's yard calls, NPCS-179, Pico and Dot)
 const SECOND = /^(w71_|vk_|p182_|p190_|p191_c5_|t2_(zoe_call|dino_woke|zoe_done|zoe_close|call_|hint_)|rs_(zed|felix|missbloop|oldtim|ferdi|zp_vrell|zp_tosk|pico|dot)_|am_|mb179_|tb179_|tim179_|gl_)/;
 const L2 = L.filter((e) => SECOND.test(e.key) && !KEEP_EXPR.has(e.speaker));
 const bad2 = L2.filter((e) => { const m = M.lines[e.name]; return !m || !fs.existsSync(`${D.OUT}/${m.file}`) || m.words !== e.words; }).map((e) => e.name);
-const need2 = ['w71_bucket', 'w71_lifted', 'w71_wheel', 'w71_lean', 'vk_vesk_wire', 'vk_tw_kell9', 'vk_hs_pic_tw', 'p182_ar_trim', 'p190_dark_buy', 'p191_c5_hatch_done', 't2_zoe_call', 't2_hint_dino', 't2_call_kettle', 'gl_0', 'rs_missbloop_0', 'rs_zp_tosk_g0', 'rs_pico_0', 'rs_dot_0'].filter((k) => !L2.some((e) => e.key === k));
-check(`0b. the second pass's ${L2.length} lines (new keys and new speakers) each have their file`, L2.length >= 80 && !bad2.length && !need2.length,
+const need2 = ['w71_bucket', 'w71_lifted', 'w71_wheel', 'w71_lean', 'vk_vesk_wire', 'vk_tw_kell9', 'vk_hs_pic_tw', 'p182_ar_trim', 'p190_dark_buy', 'p191_c5_hatch_done', 't2_zoe_call', 't2_hint_dino', 't2_call_kettle', 'gl_0', 'rs_missbloop_0', 'rs_zp_tosk_g0'].filter((k) => !L2.some((e) => e.key === k));
+check(`0b. the second pass's ${L2.length} lines (new keys and new speakers) each have their file`, L2.length >= 70 && !bad2.length && !need2.length,
   { n: L2.length, bad: bad2, notCollected: need2, bySpeaker: Object.fromEntries([...new Set(L2.map((e) => e.speaker))].map((sp) => [sp, L2.filter((e) => e.speaker === sp).length])) });
+
+// ---- 0d. the third pass (29.11): chapter 3 on, each chapter whole: its lines collected, each with its file at 64 kbps
+// (a few keys by name from every chapter: the arrival, a designed new voice, a line found by a variable speaker or key,
+//  a dub-lines.json line), and the children kept on the Expressive voice
+const THIRD = ['zeelich', 'dig', 'steam', 'pass', 'observatory', 'evacuation', 'council', 'throttle', 'ballastra', 'balances', 'survey', 'network', 'shell', 'core', 'home'].filter((c) => D.CHAPTERS[c]);
+const L3 = L.filter((e) => THIRD.includes(e.ch) && !KEEP_EXPR.has(e.speaker) && M.lines[e.name]?.fmt === 'mp3_44100_64');
+const need3 = { zeelich: ['zt_kell_1', 'zt_irsa_3', 'c2_bal_sealed1', 'c2_dial_sun', 'zt_lunch_up'], dig: ['c4_ilka_1', 'dt_dallan_1', 'c4_hesk_2'], steam: ['c5_tarra_1', 'dt_w5_1'], pass: ['c6_yorna_1', 'ps_lamps'],
+  observatory: ['c7_keeper_1', 'ob_keeper_4'], evacuation: ['c8_f3_1', 'ev_tobin_z0'], council: ['c9_councilC_1', 'cn_kell_1', 'cn_bal_iso1'], throttle: ['og_oren_2'], ballastra: ['bl_tw_q1'], balances: ['bh_rw_1_hi'], survey: ['wk_row_wait'],
+  network: ['nw_bal_p2'], shell: ['rl_bal_deep'], core: ['c3_core_vesk1', 'fd_oku_ask'], home: ['en_zoe_3', 'idle_keeper_home'] };
+const miss3 = Object.entries(need3).filter(([c]) => D.CHAPTERS[c]).flatMap(([, ks]) => ks).filter((k) => !L3.some((e) => e.key === k));
+const kids3 = L.filter((e) => KEEP_EXPR.has(e.speaker) && THIRD.includes(e.ch)).map((e) => e.name);
+check(`0d. the third pass: ${L3.length} lines of ${THIRD.length} chapters (${THIRD.join(', ')}), each with its 64 kbps file; ${kids3.length} lines of the children kept Expressive`, THIRD.length >= 1 && L3.length >= 150 && !miss3.length && kids3.every((n) => !M.lines[n]),
+  { n: L3.length, byChapter: Object.fromEntries(THIRD.map((c) => [c, L3.filter((e) => e.ch === c).length])), missing: miss3, keptExpressive: kids3.length, MB: +(L3.reduce((s, e) => s + (M.lines[e.name]?.bytes || 0), 0) / 1e6).toFixed(1) });
+
+// ---- 0e. the fourth pass (29.11): the idle lines the third pass's scan missed (every idle_<id>_<chapter>, and a
+// resident's idle list where the chapter's file names them), and dub-lines.json's `pass: 4` lines (what dub-sweep heard
+// in every chapter without a file, Zeelich street's phase lines, NPCS-179's LBA2 cast and Gleb's later notes): each
+// collected under its chapter with its 64 kbps file; children never listed (they keep the Expressive voice)
+const X4 = JSON.parse(fs.readFileSync(fileURLToPath(new URL('../tools/voices/dub-lines.json', import.meta.url)), 'utf8')).lines.filter((x) => x.pass === 4);
+const K4 = new Set(X4.map((x) => x.key));
+const L4 = L.filter((e) => (K4.has(e.key) || (e.group || '').startsWith('idle:')) && M.lines[e.name]?.fmt === 'mp3_44100_64');
+// (the pass stopped part way, the coordinator, 29.11: the credits went to Twinsen's new voice; zeelich and dig were reached)
+const need4 = ['idle_zoe_dig', 'idle_arthur_council', 'idle_ilka_shell', 'idle_dallan_evacuation', 'idle_councilC-1', 'idle_zbee1-1', 'idle_zmole2-1', 'idle_ztri1-1', 'zl_grumm_pre-1', 'zr_fen_pre-1', 'zr_oma_pre-1', 'lf_ossel_1', 'rs_bashir_kdry', 'rs_dg_cook_crew']
+  .filter((n) => !L4.some((e) => e.name === n) || !fs.existsSync(`${D.OUT}/${M.lines[n]?.file}`));
+const { voiceFor: vf4 } = await import('../src/engine/voice.js');
+const kids4 = X4.filter((x) => vf4('n_' + x.id)?.kid && !D.voiceOf(C, x.id)).map((x) => x.key);
+check(`0e. the fourth pass: ${L4.length} idle and dub-lines.json pass-4 lines, each with its 64 kbps file; no child listed`, L4.length >= 150 && !need4.length && !kids4.length,
+  { n: L4.length, byChapter: Object.fromEntries(Object.keys(D.CHAPTERS).map((c) => [c, L4.filter((e) => e.ch === c).length]).filter(([, n]) => n)), missing: need4, kidsListed: kids4, MB: +(L4.reduce((s, e) => s + (M.lines[e.name]?.bytes || 0), 0) / 1e6).toFixed(1) });
+
+// ---- 0c. the packs (VOICE-PACKS)
+const P = await import('../tools/voices/pack.mjs');
+const PACKED = !!M.packs && process.env.DUB_FILES !== '1';
+if (M.packs) {
+  const pl = await P.plan(M), badPk = [];
+  for (const [id, f] of Object.entries(M.packs.files)) {
+    const fp = `${D.OUT}/${f.file}`;
+    if (!fs.existsSync(fp)) { badPk.push(`${id}: ${f.file} missing`); continue; }
+    const buf = fs.readFileSync(fp);
+    if (buf.length !== f.bytes) badPk.push(`${id}: ${buf.length} bytes, index ${f.bytes}`);
+    if (buf.length >= 32 * 1048576) badPk.push(`${id}: ${buf.length} bytes, over the artifact's 32 MiB`);
+    for (const [n, a] of Object.entries(M.packs.at).filter(([, a]) => a.p === id)) {
+      const lf = `${D.OUT}/${M.lines[n]?.file}`;
+      if (!M.lines[n] || !fs.existsSync(lf) || !buf.subarray(a.o, a.o + a.n).equals(fs.readFileSync(lf))) badPk.push(`${n}: its slice of ${id} is not its file`);
+    }
+  }
+  const unpacked = Object.keys(M.lines).filter((n) => !M.packs.at[n]);
+  check(`0c. the voice packs: ${Object.keys(M.packs.files).length} packs hold all ${Object.keys(M.packs.at).length} lines, up to date (pack.mjs --check), each under 32 MiB, each line's slice its file byte for byte`,
+    !pl.changed && !badPk.length && !unpacked.length,
+    { packs: Object.fromEntries(Object.entries(M.packs.files).map(([id, f]) => [id, `${f.n} lines, ${(f.bytes / 1e6).toFixed(1)} MB`])), stale: pl.changed, bad: badPk.slice(0, 12), unpacked: unpacked.slice(0, 12) });
+}
 
 // one line per speaker (the longest under 90 characters: a few seconds), and a few more
 const pick = {};
@@ -70,12 +131,44 @@ const oldSave = fixture.origins[0].localStorage.find((e) => e.name === 'lba3_sav
 const oldSet = JSON.parse(fixture.origins[0].localStorage.find((e) => e.name === 'sunshard_settings_v1').value);
 const { browser, context, page } = await launch();
 await context.route(new RegExp('assets/voice-el/' + BLOCK + '\\.mp3$'), (route) => route.fulfill({ status: 404, body: '' }));
+// VOICE-PACKS: as published, the line files are not there (only the packs); the blocked line is taken out of the packs'
+// index, so section 4 still has a line whose sound is missing. Every voice-el request is counted.
+const NET = [];
+let filesOff = PACKED, packRule = null;
+page.on('request', (r) => { const m = r.url().match(/assets\/voice-el\/([^/?]+)/); if (m) NET.push(m[1]); });
+if (PACKED) {
+  optional(/assets\/voice-el\/(?!pack-)[^/?]+\.mp3/, 'pack mode: a line file answered 404, as on the published builds (only the packs ship)');
+  await context.route(/assets\/voice-el\/(?!pack-)[^/?]+\.mp3$/, (route) => (filesOff ? route.fulfill({ status: 404, body: '' }) : route.fallback()));
+  const M2 = JSON.parse(JSON.stringify(M)); delete M2.packs.at[BLOCK];
+  await context.route(/assets\/voice-el\/manifest\.json$/, (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(M2) }));
+  await context.route(/assets\/voice-el\/pack-[^/?]+\.mp3$/, async (route) => {
+    const R = packRule;
+    if (R && route.request().url().includes(R.file)) { if (R.ms === 404) return route.fulfill({ status: 404, body: '' }); await new Promise((r) => setTimeout(r, R.ms)); }
+    return route.fallback();
+  });
+}
+const packOfFile = (f) => Object.entries(M.packs?.files || {}).find(([, x]) => x.file === f)?.[1];
 await page.addInitScript(([s, set]) => { if (!sessionStorage.getItem('dub170')) { sessionStorage.setItem('dub170', '1'); localStorage.setItem('lba3_save_v1', s); localStorage.setItem('sunshard_settings_v1', set); } }, [oldSave, JSON.stringify({ ...oldSet, voiceMode: 'expressive', voiceV: 3 })]);
 await open(page, '?nocine');
 const S1a = await page.evaluate(() => ({ mode: game.settings.voiceMode, v: game.settings.voiceV }));
+// (VOICE-PACKS: on the title screen, before Continue: the chapter's film and first packs are fetched ahead)
+for (let i = 0; i < 3; i++) { await page.evaluate(() => game.step(1 / 30)); await page.waitForTimeout(1100); }
+const titleNet = { state: await page.evaluate(() => game.state), packs: [...new Set(NET.filter((f) => f.startsWith('pack-')))] };
 await menu(page, 'continue');
 const S1 = await page.evaluate(async () => { for (let i = 0; i < 30; i++) { game.step(1 / 30); await new Promise((r) => setTimeout(r, 20)); } return { chapter: game.story.cur.key, state: game.state, room: game.room?.id || null }; });
 check('1. old settings (Expressive, the old default, voiceV 3) move to Real; a v5 save from the well\'s chapter loads into its chapter', S1a.mode === 'real' && S1a.v === 4 && S1.chapter === 'well', { settings: S1a, save: S1 });
+
+// ---- 1b. lazy by chapter (VOICE-PACKS): in the well's chapter, no other chapter's pack has been asked for
+await page.evaluate(async () => { for (let i = 0; i < 70; i++) { game.step(1 / 30); await new Promise((r) => setTimeout(r, 15)); } });
+await page.waitForTimeout(1500);
+if (PACKED) {
+  const asked = [...new Set(NET.filter((f) => f.startsWith('pack-')))];
+  const groups = asked.map((f) => packOfFile(f)?.g);
+  const first = ['well-film-1', 'well-1'].map((id) => M.packs.files[id]?.file);
+  check(`1b. on the title screen only the well's film and first packs are fetched ahead (${titleNet.packs.join(', ') || 'none'}); in the well's chapter only its packs are fetched (${asked.length}), no other chapter's`,
+    first.every((f) => titleNet.packs.includes(f)) && titleNet.packs.length === first.length && asked.length > 0 && groups.every((g) => g === 'well' || g === 'well-film'),
+    { title: titleNet, asked, groups, all: Object.keys(M.packs.files) });
+}
 
 // the page's helpers
 await page.evaluate(() => {
@@ -123,7 +216,7 @@ for (const x of sample) {
 // (a line that was not 'real': why, from the page: was its file found, and its load's state)
 for (const r of S2) if (r.how.join() !== 'real') r.diag = await page.evaluate(async ([k, w, n]) => { const V = await import('/src/engine/voice.js'); return { found: V.dubOf(V.voiceFor(k), w)?.name ?? null, wanted: n }; }, [r.key, r.words, r.name]);
 const badS2 = S2.filter((r) => r.how.join() !== 'real' || r.file !== r.name || r.plays !== 1 || r.active > 1 || !(r.peak > 0.005) || !(r.mouth > 0.1) || r.boxText !== r.words || r.liveAfter);
-check(`2a. a line from each of ${S2.length} speakers of chapters 1-2: its own file, once, with its subtitle, heard, the mouth moving, one voice at a time, nothing left after`, S2.length >= 20 && !badS2.length,
+check(`2a. a line from each of ${S2.length} cast speakers of the dubbed chapters: its own file, once, with its subtitle, heard, the mouth moving, one voice at a time, nothing left after`, S2.length >= 20 && !badS2.length,
   { n: S2.length, bad: badS2.map((r) => ({ name: r.name, diag: r.diag, how: r.how, file: r.file, plays: r.plays, peak: r.peak, mouth: r.mouth, active: r.active, box: r.boxText === r.words })), peaks: Object.fromEntries(S2.map((r) => [r.speaker, r.peak])) });
 const twice = await page.evaluate(async ([k, w]) => [await T.say(k, w), await T.say(k, w)], [sample[0].key, sample[0].words]);
 check('2b. the same line said twice plays the same file both times', twice.every((r) => r.how.join() === 'real' && r.file === sample[0].name && r.plays === 1), twice.map((r) => ({ how: r.how, file: r.file, plays: r.plays })));
@@ -158,11 +251,39 @@ check('3a. the text revealed at once (E while it types): the dubbed line is not 
 check('3b. the next line releases the dubbed one (never two voices); closing leaves nothing playing', S3.two.plays === 2 && S3.two.heard.join() === 'real,real' && S3.two.released === true && S3.two.active <= 1 && S3.two.live === 0, S3.two);
 check('3c. rapid skipping through ten dubbed lines never stacks two voices, at most one start per line; the box closes into silence', S3.rapid.active <= 1 && S3.rapid.plays <= 10 && S3.rapid.live === 0 && S3.rapid.state === 'play', S3.rapid);
 
+// ---- 2c. the lines came from the packs (VOICE-PACKS)
+if (PACKED) {
+  const pk = NET.filter((f) => f.startsWith('pack-')), per = {};
+  for (const f of pk) per[f] = (per[f] || 0) + 1;
+  const lineFiles = NET.filter((f) => f.endsWith('.mp3') && !f.startsWith('pack-'));
+  check(`2c. pack mode: every speaker's line above came from the packs (${Object.keys(per).length} packs fetched, each once; line files asked for: ${lineFiles.length}, all 404)`,
+    Object.keys(per).length >= 2 && Object.values(per).every((n) => n === 1) && Object.keys(per).some((f) => packOfFile(f)?.g === 'project'), { per, lineFiles: lineFiles.slice(0, 8) });
+}
+
 // ---- 4. a missing file; a line with no file
 const gil = sample.find((x) => x.name === BLOCK);
-const later = await page.evaluate(async () => { const { t } = await import('/src/game/i18n.js'); return t('idle_gilbert_dig'); });
+const later = await page.evaluate(async () => { const { t } = await import('/src/game/i18n.js'); return t('rs_pico_0'); });   // (a child's line: no file in any voice (P206: every later chapter is dubbed now))
 const S4 = await page.evaluate(async ([k, w, l]) => ({ missing: await T.say(k, w), later: await T.say(k, l) }), [gil.key, gil.words, later]);
-check(`4. a dubbed file answered 404 (${BLOCK}): that line is the Expressive voice, not silent; a later chapter's line (no file) is Expressive`, S4.missing.how.join() === 'expr' && S4.missing.plays === 0 && S4.missing.peak > 0.005 && S4.later.how.join() === 'expr', S4);
+check(`4. a dubbed line whose sound is not there (${BLOCK}: ${PACKED ? 'not in the packs\' index and ' : ''}its file answered 404): that line is the Expressive voice, not silent; a later chapter's line (no file) is Expressive`, S4.missing.how.join() === 'expr' && S4.missing.plays === 0 && S4.missing.peak > 0.005 && S4.later.how.join() === 'expr', S4);
+
+// ---- 4b. a pack that fails; a pack that comes late (VOICE-PACKS)
+if (PACKED) {
+  const x = sample.find((s) => s.name !== BLOCK && M.packs.at[s.name] && M.packs.files[M.packs.at[s.name].p].g === 'project');
+  const file = M.packs.files[M.packs.at[x.name].p].file;
+  optional(new RegExp('assets/voice-el/' + file.replace('.', '\\.')), 'answered 404 on purpose: a pack that fails (section 4b)');
+  const forget = () => page.evaluate(async () => (await import('/src/engine/voice.js')).forgetDubs());
+  const say = () => page.evaluate(([k, w]) => T.say(k, w), [x.key, x.words]);
+  filesOff = false; packRule = { file, ms: 404 }; await forget();
+  const n0 = NET.length, failed = await say(), viaFile = NET.slice(n0).includes(x.name + '.mp3');
+  filesOff = true; packRule = { file, ms: 1200 }; await forget();
+  const late = await say();
+  packRule = { file, ms: 5000 }; await forget();
+  const tooLate = await say();
+  packRule = null; await page.waitForTimeout(3000); await forget();
+  check(`4b. a pack that fails (${file}, 404): its line plays from its own file; the pack 1.2 s late: still the dubbed file; 5 s late (past DUB_WAIT): the Expressive voice, not silent`,
+    failed.how.join() === 'real' && failed.file === x.name && viaFile && late.how.join() === 'real' && late.file === x.name && tooLate.how.join() === 'expr' && tooLate.peak > 0.005,
+    { line: x.name, failed: { how: failed.how, file: failed.file, viaFile }, late: { how: late.how, file: late.file }, tooLate: { how: tooLate.how, peak: tooLate.peak } });
+}
 
 // ---- 5. Voice Style Expressive, then Real
 const S5 = await page.evaluate(async ([k, w]) => {
@@ -239,10 +360,14 @@ check('7b. Dialogue Advances Automatically: Vesk\'s 13 s dubbed line is not cut 
 const byWho = {}; for (const e of L) if (e.words.length > 50 && e.words.length < 110) (byWho[e.speaker] ||= e);
 const S7c = await page.evaluate(async (byWho) => {
   const G = game, B = G.audio.babble, R = G.remarks;
-  const n = G.npcs.find((x) => x.present && byWho[x.def?.id] && x.def.id !== 'zoe' && x.def.id !== 'arthur');
+  const n = G.npcs.find((x) => x.present && x.def?.minor && byWho[x.def.id] && x.def.id !== 'zoe' && x.def.id !== 'arthur');   // (a minor resident, as the game gives remarks: a story person's own scene can open a box over it)
   if (!R || !n) return { none: true };
   const e = byWho[n.def.id];
   G.hero.pos.set(n.pos.x + 1.2, n.pos.y, n.pos.z); G.step(0.05);
+  // (the move itself can start a door's or an area's change (P206 run: 'state'): let it finish before the remark)
+  for (let i = 0; i < 40 && (G.trans || G.state !== 'play'); i++) { G.step(1 / 30); await T.wait(30); }
+  await T.settle();
+  const before = { state: G.state, trans: !!G.trans };
   R.show(n, ['n_' + n.def.id, [e.words], null, null, '#fff']);
   for (let i = 0; i < 4; i++) { G.step(1 / 30); await T.wait(30); }
   if (R.cur) R.cur.t = 0.3;   // (its reading time over at once)
@@ -250,7 +375,7 @@ const S7c = await page.evaluate(async (byWho) => {
   const mid = { up: !!R.cur, dubbing: B.dubbing, how: B.heard.at(-1)?.how };
   let closedDub = null;
   for (let i = 0; i < 30 * 15 && R.cur; i++) { closedDub = B.dubbing; G.step(1 / 30); await T.wait(30); }
-  return { id: n.def.id, file: e.name, mid, closed: !R.cur, dubbingJustBefore: closedDub };
+  return { id: n.def.id, file: e.name, mid, closed: !R.cur, dubbingJustBefore: closedDub, log: R.log.slice(-3), before, after: { state: G.state, trans: !!G.trans } };
 }, byWho);
 check('7c. an overhead remark in a dubbed voice stays up while its words are said (reading time over), and closes after them', S7c.none || (S7c.mid.up && S7c.mid.dubbing && S7c.mid.how === 'real' && S7c.closed && S7c.dubbingJustBefore === false), S7c);
 

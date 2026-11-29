@@ -49,8 +49,9 @@ export const openingCut = () => {
   try {
     const v = new URLSearchParams(location.search).get('opening') || localStorage.getItem('lba3_opening');
     // (merged 29.11 behind ?opening=new until the user approves it: the notebook cut stays the default)
-    return v === 'classic' ? 'classic' : v === 'new' || v === '188' ? '188' : 'notebook';
-  } catch { return 'notebook'; }
+    // (the user approved the new film 29.11: the default; ?opening=old (or notebook) plays the notebook cut)
+    return v === 'classic' ? 'classic' : v === 'old' || v === 'notebook' ? 'notebook' : '188';
+  } catch { return '188'; }
 };
 // OPENING-188: the rebuilt film's clock. Its new shots (the cold open, the dawn, the ship, the drill and the vein, the rise to the
 // title) are written on the scene's own clock; the beats it keeps from the classic film are written on that film's clock
@@ -1333,7 +1334,7 @@ export function playOpening(story, cut = openingCut()) {
   // (after the room's own updaters: the chamber's fill lights down, the cracked crystal's colours over its own)
   const caveFx = () => {
     if (g.room !== WR) return;
-    if (cave.dark > 0) { const k = 1 - 0.86 * cave.dark; g.env.hemi.intensity *= k; g.env.sun.intensity *= k; }
+    if (cave.dark > 0) { const k = 1 - 0.55 * cave.dark; g.env.hemi.intensity *= k; g.env.sun.intensity *= k; }   // (the user, v179: "too dark": 0.86 → 0.55 with the lighting's cool fill and rim, lightspec.js STORY: the pedestals, the floor and the walls read)
     const n = nodes[CRACKED], c = cave.crack;
     if (n && c > 0) {
       // (the shell goes dark as the glow inside it turns orange: a lit ember, not a pale crystal tinted)

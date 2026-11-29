@@ -33,6 +33,7 @@ export class LightPool {
     this.scene = scene;
     this.lights = [];
     this.fade = false;   // (PERF-BATTERY-2: the battery profile's nearest lamps, faded)
+    this.gain = 1;   // (P201: the lighting controller's lamp gain — brighter at dusk and night; 1: as before)
     this.slots = [];
     this.setSize(size);
     this.sources = [];
@@ -113,7 +114,7 @@ export class LightPool {
       const L = this.lights[i], x = S[i], c = x.s && by.get(x.s);
       if (!c || !(x.w > 0)) { L.intensity = 0; continue; }
       L.position.set(c.x, c.y, c.z);
-      L.color.copy(c.s.color); L.intensity = c.s.intensity * smooth(x.w); L.distance = c.s.distance; L.decay = c.s.decay;
+      L.color.copy(c.s.color); L.intensity = c.s.intensity * smooth(x.w) * this.gain; L.distance = c.s.distance; L.decay = c.s.decay;
     }
   }
 }

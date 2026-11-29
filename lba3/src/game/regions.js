@@ -59,6 +59,7 @@ import { buildTavCellarRoom } from './tavcellar.js';
 import { buildNellHouseRoom } from './nellhouse.js';
 import { CSCHOOL_AT, buildCSchoolRoom } from './cschool.js';   // (CITADEL-72: Citadel's school, LBA2's scene 37)
 import { PUMPROOM_AT, buildPumpRoom } from './pumproom.js';
+import { BUHALL_AT, buildBuHall } from './bu70.js';   // (BU-70: the Temple of Bù's upper hall)
 import { buildBallastra, buildBallastraSteps } from './ballastra/harbor.js';   // (EXPANSION W-1: Float Harbor, Ballastra)
 import { buildArches, buildArchesSteps } from './ballastra/arches.js';   // (EXPANSION W-2: the Arch District, Ballastra)
 import { buildGardens, buildGardensSteps } from './ballastra/gardens.js';   // (EXPANSION W-3: the Water Gardens, Ballastra)
@@ -83,7 +84,8 @@ const AT = { house: [1000, 0], well: [1100, 0], office: [1200, 0], projoffice: [
   bl_tunnel: [3800, -4600], bl_kiln: [3900, -4600], bl_house: [4000, -4600], bl_cradles: [4100, -3800] };   // (bl_house, bl_cradles: EXP-3)   // (bl_tunnel, bl_kiln: EXPANSION W-3's rooms)
 for (const [k, v] of Object.entries(HAM_AT)) AT[k] = [v.x, v.z];   // (HAMALAYI-LIFE)
 AT.pumproom = [PUMPROOM_AT.x, PUMPROOM_AT.z];
-AT.cschool = [CSCHOOL_AT.x, CSCHOOL_AT.z]; REF.cschool = 70;   // (CITADEL-72)   // (CAMPAIGN-2: the lane's pump room)
+AT.cschool = [CSCHOOL_AT.x, CSCHOOL_AT.z]; REF.cschool = 70;
+AT.buhall = [BUHALL_AT.x, BUHALL_AT.z]; REF.buhall = 60;   // (BU-70: registered with or without ?bu70=new, so a save inside loads; only its door needs the switch)   // (CITADEL-72)   // (CAMPAIGN-2: the lane's pump room)
 for (const [k, v] of Object.entries(WM_AT)) AT[k] = [v.x, v.z];   // (WAVE6 H-16: the deep seam's three rooms)
 for (const [k, v] of Object.entries(KR_AT)) AT[k] = [v.x, v.z];   // (KEYS-CLOVER: the four rooms behind the small-key doors)
 const OUT_AT = { zeelich: [2400, 0], desert: [3400, 0], hamalayi: [4300, 0], ballastra: [3000, -3000], bl_arches: [3000, -3800], bl_gardens: [3000, -4600] };   // (ballastra, bl_arches, bl_gardens: EXPANSION W-1..W-3)
@@ -125,6 +127,7 @@ function groupDefs() {
   { const st = one('desert', buildDesertSteps); add('desert', ['desert'], whole(st), st); }
   add('condenser', ['condA', 'condB'], buildCondenser);
   add('butemple', ['butemple'], buildTemple);
+  add('buhall', ['buhall'], buildBuHall);   // (BU-70)
   for (const [id, fn] of Object.entries(WIZARD_ROOMS)) add(id, [id], (S, P) => ({ [id]: fn(S, P) }));
   if (hasLba1Room('asylum')) add('asylum', ['asylum'], buildLba1Asylum);
   if (hasLba1Room('bumaze')) add('bumaze', ['bumaze'], buildLba1Temple);   // (DECLUTTER: the dark halls are merged into the maze)

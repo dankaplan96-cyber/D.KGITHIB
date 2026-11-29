@@ -30,6 +30,7 @@
 // Heights the story may need: walking level Y0 = 6.0, platform deck DECK = 6.42 (both world y), cloud sea
 // R.cloudY = -3. Mill brakes are 3.0 m above the ground; the old mill's balcony (R.millTop.y) is 8.75 m up.
 import { placeTag } from '../engine/placetag.js';
+import { skyTinted } from '../engine/lightsky.js';
 import * as THREE from 'three';
 import { mendNormals } from '../engine/degenerate.js';
 import { fitAdd } from './worldfit.js';
@@ -2364,7 +2365,7 @@ export function* buildZeelichSteps(scene, physics) {
     const size = 1600;
     const mk = (tex, y, rep, color, opacity, speed, transparent) => {
       const map = cloneTex(tex); map.wrapS = map.wrapT = THREE.RepeatWrapping; map.repeat.set(rep, rep);
-      const m = new THREE.MeshBasicMaterial({ map, color, transparent, opacity, depthWrite: !transparent, fog: true });
+      const m = skyTinted(new THREE.MeshBasicMaterial({ map, color, transparent, opacity, depthWrite: !transparent, fog: true }));   // (P201: rose at sunset, indigo at night)
       const pl = mesh(group, cached('cloudpl', () => new THREE.PlaneGeometry(size, size).rotateX(-Math.PI / 2)), m, 0, y, 0, 0, { cast: false });
       pl.receiveShadow = false; pl.renderOrder = transparent ? -1 : 0;
       updaters.push((dt, t) => { map.offset.set(t * speed, t * speed * 0.6); });
@@ -2378,7 +2379,7 @@ export function* buildZeelichSteps(scene, physics) {
     // big puffs hugging the cliffs and drifting further out
     const ring = resample(ISL, 7);
     const puffs = [];
-    const pm2 = new THREE.SpriteMaterial({ map: puffTex(true), color: '#ece8f4', transparent: true, depthWrite: false, fog: true, opacity: 0.8 });
+    const pm2 = skyTinted(new THREE.SpriteMaterial({ map: puffTex(true), color: '#ece8f4', transparent: true, depthWrite: false, fog: true, opacity: 0.8 }));
     // (PERF-ARRIVAL: all the puffs in one draw call, engine/spritebatch.js; they were one call each)
     const SB = new SpriteBatch(group, pm2, ring.length + Math.ceil(ring.length / 2) + 8);
     const add = (x, y, z, s) => { const sp = SB.add(x, y, z, s * 1.6, s); puffs.push({ sp, y, ph: r() * 6 }); };

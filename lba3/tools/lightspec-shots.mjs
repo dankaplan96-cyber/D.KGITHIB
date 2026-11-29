@@ -12,7 +12,7 @@ import { launch, open, menu } from '../tests/lib/boot.mjs';
 import fs from 'node:fs'; import path from 'node:path';
 const OUT = process.argv[2]; fs.mkdirSync(OUT, { recursive: true });
 const TAG = process.env.TAG || 'before', ONLY = process.env.ONLY?.split(','), QS = (process.env.Q || 'high,low').split(',');
-const SPOTS = [
+const SPOTS1 = [
   // Twinsen's house: the family room where a new game starts
   ['house', { room: 'house', t: 1.5 }],
   // the house by its north windows (the window light's pools on the floor)
@@ -39,11 +39,96 @@ const SPOTS = [
   // chapter 10's office part (throttle.js startZoe), by state, Low only: checked, not for the sheet (chapter 10)
   ['office10', { ch10: true, q: ['low'], t: 1.5 }],
 ];
+// SET=2: P201's skies and stage 2 (the well, Zeelich). phase: the weather's day (both runs: the old light shows its own
+// palette at that hour; the new, its sky state: 0.3 noon, 0.74 golden, 0.835 sunset, 0.92 night); rain: the weather's
+// rain forced (wet ground); near: Settings → Camera distance Near (the play camera that sees the horizon)
+const SPOTS2 = [
+  ['harbour-sunset', { at: [-118, 40, 0.22], phase: 0.835, near: true, t: 1.5 }],
+  ['harbour-night', { at: [-118, 40, 0.22], phase: 0.92, near: true, t: 1.5 }],
+  ['square-rain-night', { at: [-42, 4, Math.PI], phase: 0.92, rain: true, near: true, t: 2 }],
+  ['square-rain-day', { at: [-42, 4, Math.PI], phase: 0.3, rain: true, near: true, t: 2 }],
+  ['street-noon', { door: 'outdoor', a: 0.6, phase: 0.3, near: true, t: 1.5 }],
+  ['lighthouse-golden', { at: [-100, 97, -2.29], phase: 0.74, t: 1.5 }],
+  ['well', { room: 'well', t: 1.5 }],
+  ['zeelich-day', { room: 'zeelich', zphase: 0.3, near: true, t: 2 }],
+  ['zeelich-sunset', { room: 'zeelich', zphase: 0.835, near: true, t: 2 }],
+  ['zeelich-night', { room: 'zeelich', zphase: 0.92, near: true, t: 2 }],
+];
+// SET=3: stage 3 (Desert Island, the Hamalayi, the rooms' fallback, the underground); before ?light=old, after the new
+// light with ?light=s3 until the stage is the default
+const SPOTS3 = [
+  // the user (29.11): the lamps light their surroundings at night: Citadel's square, the harbour, a street of lamps,
+  // Port Ludo, Zeelich's street, the Hamalayi
+  ['square-night', { at: [-42, 4, Math.PI], phase: 0.92, near: true, t: 2 }],
+  ['harbour-night', { at: [-118, 40, 0.22], phase: 0.92, near: true, t: 1.5 }],
+  ['street-night', { door: 'outdoor', a: Math.PI, phase: 0.92, near: true, t: 1.5 }],
+  ['portludo-night', { room: 'desert', hero: [3300, 5, Math.PI / 2], phase: 0.92, near: true, t: 2 }],
+  ['zeelich-night', { room: 'zeelich', zphase: 0.92, near: true, t: 2 }],
+  ['hamalayi-night', { room: 'hamalayi', phase: 0.92, near: true, t: 2 }],
+  ['desert-noon', { room: 'desert', phase: 0.3, near: true, t: 2 }],
+  ['desert-golden', { room: 'desert', phase: 0.74, near: true, t: 2 }],
+  ['desert-night', { room: 'desert', phase: 0.92, near: true, t: 2 }],
+  ['hamalayi-noon', { room: 'hamalayi', phase: 0.3, near: true, t: 2 }],
+  ['hamalayi-sunset', { room: 'hamalayi', phase: 0.835, near: true, t: 2 }],
+  ['office', { room: 'office', t: 1.5 }],
+  ['tavern', { room: 'tavern', t: 1.5 }],
+  ['buhall', { room: 'buhall', t: 1.5 }],
+  ['cellar', { room: 'cellar', t: 1.5 }],
+  ['sewer', { room: 'sewer', t: 1.5 }],
+  ['c3shaft', { room: 'c3shaft', t: 1.5 }],
+  ['workshop', { room: 'workshop', t: 1.5 }],
+];
+// SET=4 (the user's sheet-3 notes): the night not too dark, the twilight, the weather over the hours (wx: the weather's
+// own state, forced on Twinsun: clear, haze, rain, wind, storm; the Hamalayi shows its rain as snow, Desert Island its
+// haze), the underground readable
+const SPOTS4 = [
+  ['square-night', { at: [-42, 4, Math.PI], phase: 0.93, near: true, t: 2 }],
+  ['zeelich-night', { room: 'zeelich', zphase: 0.93, near: true, t: 2 }],
+  ['harbour-dusk', { at: [-118, 40, 0.22], phase: 0.865, near: true, t: 1.5 }],
+  ['street-dusk', { door: 'outdoor', a: Math.PI, phase: 0.865, near: true, t: 1.5 }],
+  ['square-rain-dusk', { at: [-42, 4, Math.PI], phase: 0.865, wx: 'rain', rain: true, near: true, t: 2 }],
+  ['harbour-storm-sunset', { at: [-118, 40, 0.22], phase: 0.8, wx: 'storm', rain: true, near: true, t: 2 }],
+  ['harbour-misty-morning', { at: [-118, 40, 0.22], phase: 0.12, wx: 'haze', near: true, t: 2 }],
+  ['desert-haze', { room: 'desert', phase: 0.3, wx: 'haze', near: true, t: 2 }],
+  ['hamalayi-snow-sunset', { room: 'hamalayi', phase: 0.8, wx: 'rain', near: true, t: 2 }],
+  ['cellar', { room: 'cellar', t: 1.5 }],
+  ['c3shaft', { room: 'c3shaft', t: 1.5 }],
+];
+// SET=5 (the user: "every area … its own unique weather, atmosphere and lighting"): each area at its best hour and weather
+const SPOTS5 = [
+  ['citadel-mist-morning', { at: [-118, 40, 0.22], phase: 0.12, wx: 'haze', near: true, t: 2 }],
+  ['citadel-shower', { door: 'outdoor', a: Math.PI, phase: 0.3, wx: 'rain', rain: true, near: true, t: 2 }],
+  ['desert-heat-haze', { room: 'desert', phase: 0.3, wx: 'haze', near: true, t: 2 }],
+  ['desert-night-kesh', { room: 'desert', hero: [3326, 3, Math.PI / 2], phase: 0.93, near: true, t: 2 }],
+  ['hamalayi-blizzard', { room: 'hamalayi', phase: 0.3, wx: 'storm', near: true, t: 2 }],
+  ['zeelich-dusk', { room: 'zeelich', zphase: 0.865, near: true, t: 2 }],
+  ['otringal-golden', { room: 'isle_otringal', zphase: 0.74, near: true, t: 2 }],
+  ['knartas-smoke', { room: 'isle_knartas', zphase: 0.3, zwx: 'overcast', near: true, t: 2 }],
+  ['mosquibee-golden', { room: 'isle_mosquibee', zphase: 0.74, near: true, t: 2 }],
+  ['celebration-dusk', { room: 'isle_celebration', zphase: 0.865, near: true, t: 2 }],
+  ['undergas-mist', { room: 'isle_undergas', zphase: 0.3, zwx: 'mist', near: true, t: 2 }],
+  ['platform-haze', { room: 'isle_platform', zphase: 0.3, zwx: 'gusts', near: true, t: 2 }],
+  ['orchard-morning', { room: 'isle_orchard', zphase: 0.12, near: true, t: 2 }],
+  ['oldwatch-sunset', { room: 'isle_oldwatch', zphase: 0.835, near: true, t: 2 }],
+  ['liftdock-noon', { room: 'isle_liftdock', zphase: 0.3, near: true, t: 2 }],
+  ['ballastra', { room: 'ballastra', t: 2, near: true }],
+  ['workshop', { room: 'workshop', t: 1.5 }],
+  ['tavern', { room: 'tavern', t: 1.5 }],
+  ['office', { room: 'office', t: 1.5 }],
+  ['butemple', { room: 'butemple', t: 1.5 }],
+  ['cschool', { room: 'cschool', t: 1.5 }],
+  ['asylum', { room: 'asylum', t: 1.5 }],
+];
+const SPOTS = process.env.SET === '5' ? SPOTS5 : process.env.SET === '4' ? SPOTS4 : process.env.SET === '3' ? SPOTS3 : process.env.SET === '2' ? SPOTS2 : SPOTS1;
 const { browser, page, errs } = await launch({ width: 1280, height: 720 });
 const ev = (f, a) => page.evaluate(f, a);
 await page.addInitScript(() => { try { localStorage.setItem('sunshard_settings_v1', JSON.stringify({ quality: 'high', qPicked: true, qv: 4, v: 2, fps: 'auto' })); } catch {} });
 await open(page, '?nocine');
-if (process.env.TITLE) { await ev(() => { for (let i = 0; i < 10; i++) game.step(1 / 30); game.renderer.render(); }); await page.screenshot({ path: path.join(OUT, `title-${TAG}.png`), timeout: 600000 }); }
+// (TITLE=1: the title fly-over; TITLE_PHASES=0.835,0.92: at those hours of the weather's day, ?weather=1)
+if (process.env.TITLE) for (const ph of (process.env.TITLE_PHASES || '0.3').split(',')) {
+  await ev((ph) => { const G = game; if (G.weather?.enabled()) G.weather.setPhase(+ph, 'twinsun'); for (let i = 0; i < 20; i++) G.step(1 / 30); G.renderer.render(); }, ph);
+  await page.screenshot({ path: path.join(OUT, `title${ph === '0.3' ? '' : '-' + ph}-${TAG}.png`), timeout: 600000 });
+}
 await menu(page, 'new');
 await ev(() => { window.__seen = new Set(game.renderer.renderer.info.programs.map((p) => p.id)); });
 // (the title screen, before New Game in the first run: the most sky the game shows; TITLE=1)
@@ -59,7 +144,12 @@ for (const [name, s] of SPOTS) {
     const G = game, h = G.hero, f = G.flags;
     // (with ?weather=1: clear, pinned, at the spot's phase of the day — noon unless given; noon and clear is the weather's
     //  neutral, exactly the picture with the weather off)
-    if (G.weather?.enabled()) { G.weather.force('clear', 0, 'twinsun'); G.weather.setPhase(s.phase ?? 0.3, 'twinsun'); }
+    if (G.weather?.enabled()) {
+      G.weather.force(s.wx || (s.rain ? 'rain' : 'clear'), 0, 'twinsun'); G.weather.setPhase(s.phase ?? 0.3, 'twinsun');
+      G.weather.force(s.zwx || 'clear', 0, 'zeelich'); G.weather.setPhase(s.zphase ?? 0.3, 'zeelich');
+    }
+    if (window.__ls?.sky) window.__ls.sky.wetPin = s.rain ? 1 : 0;   // (rain spots: the ground as after a while of rain)
+    if (G.settings.camDist !== (s.near ? 'near' : 'far')) { G.settings.camDist = s.near ? 'near' : 'far'; G.applySettings(); }
     if (s.zoe) {
       const ch = G.story.chapters.find((c) => c.key === 'project') || G.story.cur?.();
       if (!f.c1_zoeStart) { Object.assign(f, { c1_started: true, c1_home: true, c1_arrived: true, c1_task: true, c1_water: true, c1_tour: true, c1_needZoe: true });
@@ -77,7 +167,7 @@ for (const [name, s] of SPOTS) {
       G.flags.chapterKey = 'throttle'; G.flags.chapter = G.story.chapters.indexOf(ch); G.story.refreshCast(); ch.startZoe();
       for (let i = 0; i < 300 && G.trans; i++) G.step(1 / 30);
       P.settle();
-    } else if (s.room) { window.__pin = null; P.settle(); G.enterRoom(s.room, null, true, true); if (s.hero) { h.pos.set(s.hero[0], G.physics.groundAt(s.hero[0], s.hero[1]), s.hero[1]); h.angle = s.hero[2]; } }
+    } else if (s.room) { window.__pin = null; P.settle(); if (G.room?.id !== s.room) G.enterRoom(s.room, null, true, true); if (s.hero) { h.pos.set(s.hero[0], G.physics.groundAt(s.hero[0], s.hero[1]), s.hero[1]); h.angle = s.hero[2]; } }
     else if (s.door) { window.__pin = null; if (G.room) G.exitRoom(G.doorStep(G.story.exitTo(s.door)), true, true); h.angle = s.a; }
     else { window.__pin = null; if (G.room) G.exitRoom({ x: s.at[0], z: s.at[1], a: s.at[2] }, true, true); else { h.pos.set(s.at[0], G.physics.groundAt(s.at[0], s.at[1]), s.at[1]); } h.angle = s.at[2]; }
     G.bench?.setCamera?.('follow');

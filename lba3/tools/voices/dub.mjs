@@ -10,11 +10,14 @@
 //                                    account as 'LBA3 <Name>' and its voice id into the cast file
 //   node tools/voices/dub.mjs say    --batch <json> [--key <file>]    lines outside the game's text (samplers, auditions)
 //   node tools/voices/dub.mjs usage  [--key <file>]                   the account's characters used this month
+//   node tools/voices/dub.mjs pack   [--check]                        rebuild the voice packs (tools/voices/pack.mjs;
+//                                    `dub` does it itself after rendering)
 //
 // The API key: the environment variable ELEVENLABS_API_KEY, or a file named with --key. It is only ever sent as the
 // xi-api-key header; it is never printed, logged or written. Without it, `list` works and the rest stop with a message.
 //
-// Output: assets/voice-el/<file>.mp3 (mp3_44100_128: mp3 is what the game's music already plays on every browser) and
+// Output: assets/voice-el/<file>.mp3 (mp3: what the game's music already plays on every browser; mp3_44100_128 for
+// chapters 1-2, mp3_44100_64 from the third pass on, FORMAT) and
 // assets/voice-el/manifest.json: per line its text key, the speaker, the voice id, the hash of the exact English text
 // with the voice and its settings, the duration, where the sound starts and ends, the loudness gain (to LUFS_TARGET) and
 // the mouth's envelope. A line is rendered again only when its hash changed, so a re-run costs nothing.
@@ -39,21 +42,52 @@ const CAST_FILE = join(LBA3, 'tools/voices/elevenlabs-cast.json');
 const LINES_FILE = join(LBA3, 'tools/voices/dub-lines.json');
 export const OUT = join(LBA3, 'assets/voice-el');
 const MODEL = 'eleven_multilingual_v2';
-const FORMAT = 'mp3_44100_128';
+// (third pass, 29.11: new lines at 64 kbps, half the size, as section 8 of DUB-170.md advised for speech; the first two
+//  passes' files stay at 128 kbps: the hash leaves the format out, so they are not rendered again. Each line's own
+//  format is in its manifest entry, `fmt`)
+const FORMAT = 'mp3_44100_64';
 const API = 'https://api.elevenlabs.io';
 export const LUFS_TARGET = -18;   // (each file's gain brings it here; the voice bus then mixes it like the Expressive voice)
 
 // the chapters and the source files whose lines they speak (story keys: src/game/story/index.js ORDER)
 // A file is scanned whole, or as [file, /keys/]: only the lines whose key matches (a side file or a later chapter of
 // which a few lines are dubbed). A chapter without `npcs` has no idle lines of its own: only what its files and
-// dub-lines.json name (the second pass, 28.11 night: zeelich, steam and council are not dubbed as chapters yet).
+// dub-lines.json name. (The third pass, 29.11, made every chapter from 3 to the epilogue whole, in story order.)
+const STEAM_DT = /^(c5_|dt_(w5_|divert|dallan_heat|dallan_sent|log|tw_gate|dallan_gate|pump_seen|sani_steam|brosk_steam|drive_hot))/;
+const CORE_C3 = /^c3_(pylon_|tw_over|ilka_|pim_|vesk_|tw_down|tw_switch|bal_end|sendell_end|core_)/;
 export const CHAPTERS = {
   well: { files: ['src/game/story/prologue.js', 'src/game/story/opening.js', 'src/game/story/openingsteps.js', 'src/game/story/hometap.js', 'src/game/story/well71.js'], npcs: 'src/game/story/prologue.js' },
   project: { files: ['src/game/story/chapter1.js', 'src/game/story/depotwatch.js', 'src/game/story/pumpline.js', ['src/game/story/wave4.js', /^p182_/]], npcs: 'src/game/story/chapter1.js' },
-  // (VESK-176's beats said by a cast speaker; P192's hatch line; the rest of these chapters keeps the Expressive voice)
-  zeelich: { files: [['src/game/story/zeelift.js', /^vk_kell_lane$/]] },
-  steam: { files: [['src/game/story/steam.js', /^p191_c5_/]] },
-  council: { files: [['src/game/story/zeelift.js', /^vk_(?!kell_lane)/], ['src/game/story/cnline.js', /^vk_/]] },
+  // (third pass, 29.11: chapter 3 whole: the story (chapter2.js), its arrival on Mill Lane (zeelift.js's zt_ lines and
+  //  Kell's vk_kell_lane; its cn_ and vk_ lines are chapter 9's) and the street's own puzzle (zeelife.js))
+  zeelich: { files: ['src/game/story/chapter2.js', ['src/game/story/zeelift.js', /^(zt_|vk_kell_lane$)/], 'src/game/story/zeelife.js'], npcs: 'src/game/story/chapter2.js' },
+  // (chapter 4: Kesh and the dig, and the bore test at the research post (digtest.js; its chapter-5 half, Vesk on the
+  //  wire, the heat line and the log, is steam's: STEAM_DT))
+  dig: { files: ['src/game/story/dig.js', ['src/game/story/digtest.js', { test: (k) => !STEAM_DT.test(k) }]], npcs: 'src/game/story/dig.js' },
+  // (chapter 5 whole: steam.js and digtest.js's chapter-5 half)
+  steam: { files: ['src/game/story/steam.js', ['src/game/story/digtest.js', STEAM_DT]] },
+  // (chapters 6 and 7, the Hamalayi: passline.js's ps_ and c6_ lines are the pass's, its ob_ lines the observatory's)
+  pass: { files: ['src/game/story/pass.js', ['src/game/story/passline.js', /^(ps_|c6_)/]], npcs: 'src/game/story/pass.js' },
+  observatory: { files: ['src/game/story/observatory.js', 'src/game/story/ventring.js', ['src/game/story/passline.js', /^ob_/]], npcs: 'src/game/story/observatory.js' },
+  // (chapter 8: Citadel evacuated, and Zoé's lane (laneline.js))
+  evacuation: { files: ['src/game/story/evacuation.js', 'src/game/story/laneline.js'], npcs: 'src/game/story/evacuation.js' },
+  // (chapter 9: the council, the evidence and the stop (cnline.js), Mill Lane again (zeelift.js's cn_ and vk_ lines))
+  council: { files: ['src/game/story/council.js', 'src/game/story/cnline.js', ['src/game/story/zeelift.js', /^(cn_|vk_(?!kell_lane))/]], npcs: 'src/game/story/council.js' },
+  // (chapters 10-13 of the expanded campaign: Borrowed Time, Ballastra, the House of Balances and the Cradles;
+  //  balances.js holds 12 (bh_), 13 (wk_), the network's payoff (nwb_) and the epilogue's (ep_))
+  throttle: { files: ['src/game/story/throttle.js'] },
+  ballastra: { files: ['src/game/story/ballastra.js'], npcs: 'src/game/story/ballastra.js' },
+  balances: { files: [['src/game/story/balances.js', /^bh_/]] },
+  survey: { files: [['src/game/story/balances.js', /^wk_/]] },
+  // (chapter 14: Baldino's network (netline.js, the mill hoist, the B-8 at the valve room: balances.js nwb_))
+  network: { files: ['src/game/story/network.js', 'src/game/story/netline.js', 'src/game/story/millhoist.js', ['src/game/story/balances.js', /^nwb_/]] },
+  // (chapters 15 and 16, the Shell and the Core: one class, chapter3.js; its core lines by key (CORE_C3), answer.js's
+  //  sh_ and co_, relays.js's rl_ and fd_)
+  shell: { files: [['src/game/story/chapter3.js', { test: (k) => !CORE_C3.test(k) }], ['src/game/story/answer.js', /^sh_/], ['src/game/story/relays.js', /^rl_/]] },
+  core: { files: [['src/game/story/chapter3.js', CORE_C3], ['src/game/story/answer.js', /^co_/], ['src/game/story/relays.js', /^fd_/]] },
+  // (the epilogue: dinner at home, the ending film (ending.js: its lines on beats, listed in dub-lines.json), and the
+  //  Ballastra people's word after it (balances.js ep_))
+  home: { files: ['src/game/story/epilogue.js', 'src/game/story/ending.js', ['src/game/story/balances.js', /^ep_/]] },
 };
 // a file's own names for its speakers (depotwatch.js: 'guard' is the depot's guard, n_dw_guard; elsewhere the pier's)
 const FILE_IDS = { 'src/game/story/depotwatch.js': { guard: 'dw_guard' } };
@@ -84,16 +118,38 @@ function scan(entry, E) {
   const out = [];   // { id, key, at (offset in the file), group (one array literal or one call), slot? }
   const isKey = (k) => k in E && (!only || only.test(k)) && (hasWords(E[k]) || (Array.isArray(E[k]) && E[k].some(hasWords)));
   const k0 = (k) => k in E && (hasWords(E[k]) || (Array.isArray(E[k]) && E[k].some(hasWords)));
-  const push = (id, key, at, group, slot) => { if (!NOT_SPEAKERS.has(id) && isKey(key)) out.push({ id: ids[id] || id, key, at, group, slot, file }); };
+  // (third pass: a speaker is a name the game has, n_<id>; a list of other words, ['pause', 'inventory', ...], is not)
+  const push = (id, key, at, group, slot) => { if (!NOT_SPEAKERS.has(id) && ('n_' + (ids[id] || id)) in E && isKey(key)) out.push({ id: ids[id] || id, key, at, group, slot, file }); };
   let m;
   // conversation pairs ['id', <expression naming one or more keys>]; the pairs of one conversation stand in one
   // bracketed list on one source line: that line is their group (their neighbours for previous_text / next_text)
   const lineOf = (i) => src.slice(0, i).split('\n').length;
-  const P = /\[\s*'([a-z][a-z0-9_]*)'\s*,\s*([^\[\]]*?)\]/g;
+  // (third pass: a pair whose speaker is a variable, [bal, 'key'] after `const bal = here ? 'baldino' : 'balradio'`:
+  //  the variable's last assignment within the 2,000 characters before it names the speaker, its first quoted name
+  //  the game has; a variable with no quoted name there, [id, ...], is listed in dub-lines.json instead)
+  const varOf = (v, at) => {
+    const back = src.slice(Math.max(0, at - 2000), at);
+    const as = [...back.matchAll(new RegExp('(?<![=!<>])\\b' + v + '\\s*=(?!=)\\s*([^;,\\n]*)', 'g'))].pop();
+    // (only a name, or a choice of two names: `here ? 'baldino' : 'balradio'`)
+    const ch = as && /(?:^|\?)\s*'([a-z0-9_]+)'(?:\s*:\s*'([a-z0-9_]+)')?\s*$/.exec(as[1].trim());
+    if (!ch) return null;
+    const q = [ch[1], ch[2]].find((x) => x && 'n_' + x in E);
+    return q || null;
+  };
+  // (third pass: a speaker's id may hold capitals, 'councilC')
+  const P = /\[\s*(?:'([a-z][a-zA-Z0-9_]*)'|([a-z][a-zA-Z0-9]*))\s*,\s*([^\[\]]*?)\]/g;
   while ((m = P.exec(src))) {
+    if (m[2] && !(m[2] = varOf(m[2], m.index))) continue;
+    m.splice(1, 2, m[1] || m[2]);
     const id = m[1];
     if (k0(id) && !('n_' + id in E)) continue;   // (a list of keys, not a pair)
     for (const k of m[2].matchAll(/'([a-z][a-zA-Z0-9_]*)'/g)) push(id, k[1], m.index, file + ':' + lineOf(m.index));
+    // (third pass: a key held in a variable, ['hero', key] after `const key = a ? 'k1' : b ? 'k2' : 'k3'`: the keys
+    //  quoted in that variable's assignments within the 1,500 characters before it)
+    if (/^\s*[a-z][a-zA-Z0-9]*\s*$/.test(m[2])) {
+      const v = m[2].trim(), back = src.slice(Math.max(0, m.index - 1500), m.index);
+      for (const as of back.matchAll(new RegExp('(?<![=!<>.\\w])' + v + '\\s*=(?!=)\\s*([^;\\n]*)', 'g'))) for (const k of as[1].matchAll(/'([a-z][a-zA-Z0-9_]*)'/g)) push(id, k[1], m.index, file + ':' + lineOf(m.index));
+    }
     // (a key built at run time, 'ct_feel_' + it.which: every key of that prefix and one more word; a prefix of two
     //  words at least, so 'c1_' + id is not every chapter line: those are listed in dub-lines.json)
     for (const k of m[2].matchAll(/'([a-z][a-z0-9]*_[a-z0-9]+_)'\s*\+/g)) for (const key of Object.keys(E)) if (key.startsWith(k[1]) && /^[a-z0-9]+$/.test(key.slice(k[1].length))) push(id, key, m.index, file + ':' + lineOf(m.index) + ':' + key);
@@ -138,9 +194,24 @@ export async function collect(chs) {
       const key = own in E ? own : Array.isArray(E[list]) ? list : 'idle_generic';
       found.push({ id, key, at: 0, group: 'idle:' + id + ':' + key, file: 'idle', ch });
     }
+    // (fourth pass, 29.11: npcIds() reads only literal `{ id: '…' }` defs, so where a chapter builds its people with a
+    //  helper (dig, pass, evacuation, council, the network, the Shell) their idle lines were missed: 68 lines. Now every
+    //  idle_<id>_<chapter> of a speaker the game names is collected for that chapter (baseTalk says it whenever the
+    //  chapter has nothing of its own for them; the cast's included, unlike the npcIds skip above), and a resident's
+    //  list idle_<id> where the chapter's npcs file names the id ('councilC' in council.js, ZFOLK's 'zbee1' in chapter2.js))
+    const npcSrc = C.npcs ? readFileSync(join(LBA3, C.npcs), 'utf8') : '';
+    for (const k of Object.keys(E)) {
+      if (!k.startsWith('idle_')) continue;
+      const id = k.endsWith('_' + ch) ? k.slice(5, -ch.length - 1) : null;
+      if (id && ('n_' + id) in E) { found.push({ id, key: k, at: 0, group: 'idle:' + id + ':' + k, file: 'idle', ch }); continue; }
+      const lid = k.slice(5);
+      if (Array.isArray(E[k]) && ('n_' + lid) in E && npcSrc.includes(`'${lid}'`) && !(('idle_' + lid + '_' + ch) in E)) found.push({ id: lid, key: k, at: 0, group: 'idle:' + lid + ':' + k, file: 'idle', ch });
+    }
     for (const x of extra.lines || []) if (!x.ch || x.ch === ch) found.push({ id: x.id, key: x.key, at: 0, group: 'extra:' + x.id + ':' + x.key, file: 'extra', ch });
   }
   const lines = [], exempt = [], seen = new Map(), users = {};
+  const M0 = readManifest(), had = new Map();
+  for (const [n, m] of Object.entries(M0.lines)) if (typeof m.words === 'string') had.set(m.key + '|' + lineKey(m.speaker, m.words), n);
   for (const x of found) (users[x.key] ||= new Set()).add(force[x.key] || x.id);
   for (const x of found) {
     if (skip.has(x.key)) continue;
@@ -153,7 +224,11 @@ export async function collect(chs) {
       if (!sayable(words)) { exempt.push({ key: x.key, speaker: sp.id, words }); return; }
       const k = lineKey(sp.id, words);
       if (seen.has(k)) { const e = seen.get(k); if (x.slot && !e.slot) e.slot = x.slot; return; }
-      const name = x.key + (Array.isArray(v) ? '-' + (i + 1) : '') + (users[x.key].size > 1 ? '@' + sp.id : '');
+      // (third pass: a line keeps the name its file already has (the same key, speaker and words), so that dubbing
+      //  one chapter, or a later chapter's speaker taking up the same key, never renames a file or makes it again; a
+      //  new name that another speaker's file already holds gets the '@speaker' ending, so nothing is overwritten)
+      let name = had.get(x.key + '|' + k) || x.key + (Array.isArray(v) ? '-' + (i + 1) : '') + (users[x.key].size > 1 ? '@' + sp.id : '');
+      if (!had.has(x.key + '|' + k) && M0.lines[name] && M0.lines[name].speaker !== sp.id) name += '@' + sp.id;
       const e = { name, key: x.key, i: Array.isArray(v) ? i : null, speaker: sp.id, nameKey: 'n_' + id0, radio: sp.radio, words, ch: x.ch, group: x.group + (Array.isArray(v) ? '' : ''), at: x.at + i * 0.001, slot: x.slot || null };
       seen.set(k, e); lines.push(e);
     });
@@ -231,7 +306,7 @@ export function readManifest() {
   const f = join(OUT, 'manifest.json');
   return existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : { version: 1, model: MODEL, format: FORMAT, lufs: LUFS_TARGET, lines: {} };
 }
-function writeManifest(M) {
+export function writeManifest(M) {
   mkdirSync(OUT, { recursive: true });
   const lines = Object.fromEntries(Object.entries(M.lines).sort(([a], [b]) => a.localeCompare(b)));
   writeFileSync(join(OUT, 'manifest.json'), JSON.stringify({ ...M, lines }, null, 0).replace(/\},"/g, '},\n"') + '\n');
@@ -259,7 +334,8 @@ async function dub(args, chs) {
   const todo = todoOf(L, C, M).filter((e) => !only || only.has(e.key) || only.has(e.name) || only.has(e.speaker));
   const est = todo.reduce((s, e) => s + ttsText(e.words).length, 0);
   console.log(`to render: ${todo.length} lines, about ${est} characters (budget ${budget})`);
-  if (args.dry || !todo.length) return;
+  if (args.dry) return;
+  if (!todo.length) { await (await import('./pack.mjs')).repack(); return; }
   const key = apiKey(args);
   const u0 = await used(key);
   console.log(`account: ${u0.used} of ${u0.limit} characters used this month`);
@@ -285,11 +361,13 @@ async function dub(args, chs) {
       if (pass === 0 && meas.e > room && speed < 1.15 && sent + words.length <= budget) { speed = Math.min(1.15, +(speed * Math.min(1.15, (meas.e / room) * 1.02)).toFixed(3)); continue; }
       break;
     }
-    M.lines[e.name] = { file: e.name + '.mp3', key: e.key, i: e.i, speaker: e.speaker, voice: V.voice_id, as: V.as, ch: e.ch, words: e.words, hash: lineHash(e, V, speed), speed, bytes: buf.length, ...meas, ...(e.slot ? { slot: e.slot } : {}) };
+    M.lines[e.name] = { file: e.name + '.mp3', key: e.key, i: e.i, speaker: e.speaker, voice: V.voice_id, as: V.as, ch: e.ch, words: e.words, hash: lineHash(e, V, speed), speed, fmt: FORMAT, bytes: buf.length, ...meas, ...(e.slot ? { slot: e.slot } : {}) };
     n++;
     if (n % 10 === 0) { writeManifest(M); console.log(`${n}/${todo.length} lines, ${sent} characters sent`); }
   }
   writeManifest(M);
+  // (VOICE-PACKS: the packs the artifact and itch ship, rebuilt for what changed; tools/voices/pack.mjs)
+  await (await import('./pack.mjs')).repack();
   const u1 = await used(key);
   console.log(`done: ${n} lines rendered, ${sent} characters sent; the account's counter moved ${u1.used - u0.used} (now ${u1.used} of ${u1.limit})`);
 }
@@ -308,7 +386,7 @@ async function design(args) {
   const r = await api(key, '/v1/text-to-voice/create-previews', { voice_description: desc, text: sample });
   const ids = [];
   (r.previews || []).forEach((p, i) => { writeFileSync(join(out, `${id}-${i + 1}.mp3`), Buffer.from(p.audio_base_64, 'base64')); ids.push(p.generated_voice_id); });
-  writeFileSync(join(out, `${id}.json`), JSON.stringify({ desc, ids }, null, 1));
+  writeFileSync(join(out, `${id}.json`), JSON.stringify({ desc, ids, text: sample }, null, 1));   // (the words, for measuring the rate)
   const u1 = await used(key);
   console.log(`${ids.length} previews for ${id} in ${out}; the account's counter moved ${u1.used - u0.used}`);
 }
@@ -317,7 +395,9 @@ async function save(args) {
   const P = JSON.parse(readFileSync(join(out, `${id}.json`), 'utf8'));
   const gid = P.ids[(+args.pick || 1) - 1];
   const key = apiKey(args);
-  const name = 'LBA3 ' + id.replace(/^dw_/, 'Depot ').replace(/^./, (c) => c.toUpperCase());
+  // (the account's name for it: the character's English name, 'LBA3 Kell' for zl_kell; the first passes' as they were)
+  const E = (await text()).en;
+  const name = 'LBA3 ' + (id === 'dw_guard' ? 'Depot guard' : String(E['n_' + id] || id).replace(/^./, (c) => c.toUpperCase()));
   const r = await api(key, '/v1/text-to-voice', { voice_name: name, voice_description: P.desc, generated_voice_id: gid });
   C[id] = { voice_id: r.voice_id, option: +args.pick || 1, description: P.desc, settings: C[id]?.settings || { stability: 0.5, similarity_boost: 0.8, style: 0.3, speed: 1 } };
   delete C.cast?.[id];
@@ -360,10 +440,13 @@ async function main() {
     return;
   }
   if (cmd === 'dub') return dub(args, chs);
+  if (cmd === 'pack') { await (await import('./pack.mjs')).repack({ check: !!args.check }); return; }
   if (cmd === 'design') { for (const name of String(args.name).split(',')) await design({ ...args, name }); return; }
   if (cmd === 'save') return save(args);
   if (cmd === 'say') return say(args);
   if (cmd === 'usage') { const u = await used(apiKey(args)); console.log(`${u.used} of ${u.limit} characters used this month`); return; }
   throw new Error('unknown command ' + cmd);
 }
-if (process.argv[1] === fileURLToPath(import.meta.url)) await main();
+// (third pass: not a top-level await: pack.mjs imports this module, and `dub` imports pack.mjs at its end; with the
+//  await, that import waited for this module, which waited for it, and the run ended unsettled before repacking)
+if (process.argv[1] === fileURLToPath(import.meta.url)) main().catch((e) => { console.error(String(e?.message || e)); process.exit(1); });
