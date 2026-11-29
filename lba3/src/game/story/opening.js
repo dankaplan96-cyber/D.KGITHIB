@@ -31,6 +31,8 @@ import { MAT, Kit } from '../props.js';
 import { t } from '../i18n.js';
 import '../text/opening.js';
 import { SHIFT, pierW, pierAng } from '../island.js';
+import { createMiteRig } from '../enemies.js';
+import { sunDiscs, banner, heatPost, postCrystal, crate, dispose as disposeProps } from './opening188.js';
 
 // LBA3-RUN: two cuts of the film. `notebook` (the default by the user's pick, 23.11) and `classic` (the film as it was, 88 s:
 // ?opening=classic or localStorage lba3_opening = 'classic'). The notebook opens on Twinsen's sketchbook, 0–NB_END s of the
@@ -42,9 +44,42 @@ import { SHIFT, pierW, pierAng } from '../island.js';
 // (in the classic cut they change nothing).
 export const openingCut = () => {
   // (the user's pick, 23.11: the notebook cut is the opening; ?opening=classic or lba3_opening = 'classic' plays the old film)
-  try { return (new URLSearchParams(location.search).get('opening') || localStorage.getItem('lba3_opening')) === 'classic' ? 'classic' : 'notebook'; } catch { return 'notebook'; }
+  // (OPENING-188, on its branch until the user approves it: the rebuilt film is the default; ?opening=old (or notebook) plays
+  //  the notebook cut, the default before it; ?opening=classic the classic film)
+  try {
+    const v = new URLSearchParams(location.search).get('opening') || localStorage.getItem('lba3_opening');
+    return v === 'classic' ? 'classic' : v === 'old' || v === 'notebook' ? 'notebook' : '188';
+  } catch { return '188'; }
 };
+// OPENING-188: the rebuilt film's clock. Its new shots (the cold open, the dawn, the ship, the drill and the vein, the rise to the
+// title) are written on the scene's own clock; the beats it keeps from the classic film are written on that film's clock
+// ("old" seconds) and laid on the new one by these segments: old o0..o1 plays at new n0.. (run: the old clock runs on past o1
+// for that many seconds, with no old event fired, until the next segment: Zoé's walk under the rise). Between segments the old
+// clock holds where the last one ended. One table: the test, the music cue (tools/music/tracks/opening188.py) and the doc
+// (docs/lba-maturity/OPENING-188.md, Built) are written from it.
+export const OP188_SEG = [
+  { o0: -16.5, o1: 19.6, n0: 0, what: 'the cold open, the dawn, the ship (new shots); the lift: res_1, wk_1' },
+  { o0: 23.8, o1: 28.62, n0: 36.1, what: 'the crate: res_2, wk_2' },
+  { o0: 29.0, o1: 63.3, n0: 48.0, what: "home: the mast, the tap, the joke, the hum, \"That's warm.\"" },
+  { o0: 66.5, o1: 81.25, n0: 82.3, run: 3.95, what: 'the decision; Zoé goes out (her walk runs on under the rise)' },
+  { o0: 81.6, o1: 87.0, n0: 101.0, what: 'inside: the ball; the handoff to play' },
+];
+export const OP188_LENGTH = 106.4;
 export function cutClock(cut) {
+  if (cut === '188') {
+    const SEG = OP188_SEG, S0 = SEG[0];
+    const newOf = (o) => { for (const s of SEG) if (o >= s.o0 && o < s.o1) return s.n0 + o - s.o0; return null; };
+    // (a move's end: in a segment, or the end of the one before the gap it falls in)
+    const newEnd = (o) => { let e = S0.n0; for (const s of SEG) { if (o >= s.o0 && o <= s.o1) return s.n0 + o - s.o0; if (o > s.o1) e = s.n0 + s.o1 - s.o0; } return e; };
+    // (a track's start: in a segment, or the start of the next one after the gap it falls in; none after the last)
+    const newStart = (o) => { for (const s of SEG) { if (o < s.o0) return s.n0; if (o < s.o1) return s.n0 + o - s.o0; } return null; };
+    const oldOf = (n) => {
+      let s = S0;
+      for (const x of SEG) if (n >= x.n0) s = x;
+      return n < S0.n0 ? S0.o0 - (S0.n0 - n) : s.o0 + Math.min(n - s.n0, s.o1 - s.o0 + (s.run || 0));
+    };
+    return { cut: '188', NB: 0, D2: 0, NB_END: 0, OLD_END: 87.0, LENGTH: OP188_LENGTH, MUSIC_AT: 0.5, MUSIC: 'opening188', SEG, newOf, oldOf, newEnd, newStart };
+  }
   if (cut !== 'notebook') {
     const id = (o) => o;
     return { cut: 'classic', NB: 0, D2: 0, NB_END: 0, OLD_END: 88.0, LENGTH: 88.0, MUSIC_AT: 2.5, MUSIC: 'opening', newOf: id, oldOf: id, newEnd: id };
@@ -70,8 +105,9 @@ const PP = (x, z) => pierW(x, z);
 const sm = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
 
 export function playOpening(story, cut = openingCut()) {
-  const CK = cutClock(cut), NBCUT = CK.cut === 'notebook';
+  const CK = cutClock(cut), NBCUT = CK.cut === 'notebook', C188 = CK.cut === '188';
   const { NB, NB_END, OLD_END, MUSIC_AT, newOf, oldOf, newEnd } = CK, OPENING_LENGTH = CK.LENGTH;
+  const PRE = C188 ? 17 : NB;   // (how long before old 0 s the family's hands are already at their work: the notebook, or 188's first shots)
   const g = story.game, W = g.world, R = g.rooms.house, H = g.hero, WR = g.rooms.well;
   const zoe = story.cur.npc('zoe'), arthur = story.cur.npc('arthur');
   const xil = g.npcs.find((n) => n.def.id === 'xil');   // (on the pier behind the lift: he listens in)
@@ -83,6 +119,8 @@ export function playOpening(story, cut = openingCut()) {
   // (the user, 5.11: "in the opening film Vesk's ship is already in the harbour, it isn't logical": the project's
   //  ferry brings him in chapter 2 — chapter1.js startArrival — so it is not at the pier in the opening; the barge
   //  and the lift are being unloaded)
+  // (OPENING-188: the approved script has the Project's ship come in and dock as the harbour wakes: she is seen arriving,
+  //  without Vesk, and is gone again after the film: finish puts her back hidden, where chapter 1's arrival finds her)
   W.ferry?.setVisible?.(false);
   const bore = W.station.bore, boreY = g.physics.groundAt(bore.x, bore.z);
   const home = W.houses[0], nbr = W.houses.find((h) => h.id === 'nbr');
@@ -159,6 +197,8 @@ export function playOpening(story, cut = openingCut()) {
   // turning with the handle (0.7 of its turn: the wrist and forearm take the rest); and palm up under the spout, the
   // water landing on it (just over the watering can's handle, 1.02)
   const STREAM_PALM_Y = 1.075;
+  // (OPENING-188: no cut to the well after "That's warm.": her palm stays in the stream until the line's voice is done, 63.3)
+  const WET_END = C188 ? 63.25 : 62.4;
   const tapAt = () => K.handle.getWorldPosition(V(0, 0, 0));
   const fromShoulder = (p) => { const s = zo.rig.j.armR.sh.getWorldPosition(V(0, 0, 0)); return V(p.x - s.x, 0, p.z - s.z).normalize(); };
   const onTap = (liftAt) => (tt) => {
@@ -214,7 +254,7 @@ export function playOpening(story, cut = openingCut()) {
   const twEnd = hx(1.55, -1.75), twEndA = Math.atan2(-1, 0.25);
   // (indoors the house is an open set like LBA2's: the south and east walls are cut away for the game's camera,
   // so every shot in it looks north or west, and is pitched so the frame stays under the wall tops)
-  const shots = [
+  const shots = C188 ? [] : [   // (OPENING-188 writes its own: shots188 below)
     // 1 — Citadel Island from the air, then down over the water to the harbour (the caption: where, when)
     // (OPEN-FILM: one move from 0 to 13 s through the same three framings. It was two eased shots: the camera came to a
     // dead stop over the water at 9.0 (the frames 6.5-9.5 s are all but identical) and set off again into a 4 s dive.
@@ -341,8 +381,9 @@ export function playOpening(story, cut = openingCut()) {
   // (a track on the old clock: its function is given old seconds and its k on them; one that starts in the cut is gone, one
   // that runs into it ends where the cut starts. trackN: on the scene's own clock)
   const track = (t0, t1, fn) => {
-    if (newOf(t0) == null) return;
-    tracks.push({ t0: newOf(t0), t1: newEnd(t1), fn: (k, n, dt) => fn(k >= 1 ? 1 : Math.min(1, Math.max(0, (oldOf(n) - t0) / ((t1 - t0) || 1))), oldOf(n), dt) });
+    const n0 = CK.newStart ? CK.newStart(t0) : newOf(t0);   // (OPENING-188: a move from before a segment starts with it)
+    if (n0 == null || (CK.newStart && newEnd(t1) <= n0)) return;
+    tracks.push({ t0: n0, t1: newEnd(t1), fn: (k, n, dt) => fn(k >= 1 ? 1 : Math.min(1, Math.max(0, (oldOf(n) - t0) / ((t1 - t0) || 1))), oldOf(n), dt) });
   };
   const trackN = (t0, t1, fn) => tracks.push({ t0, t1, fn });
   // the title "LBA3 / The Awakening" up from n0 to n1 on the scene's own clock, as the subtitles are, with the stylesheet's
@@ -415,7 +456,11 @@ export function playOpening(story, cut = openingCut()) {
   });
 
   // the lift's unload cycle on the clock
-  const liftU = [[6.0, 0], [13.0, 0.16], [14.2, 0.22], [21.0, 0.45], [24.8, 0.7], [27.0, 0.88], [28.6, 1.0]];
+  // (OPENING-188: the drill's cutaway no longer parts the exchange's two halves: the boom swings while the worker answers, and
+  //  the crate hangs over the deck as the next shot comes, without a jump at the cut; the hoist is done, and the lever thrown on
+  //  to swing, while his hand is still on it: by 16.8)
+  const liftU = C188 ? [[6.0, 0], [13.0, 0.16], [14.2, 0.22], [16.8, 0.45], [19.6, 0.6], [23.8, 0.64], [24.8, 0.7], [27.0, 0.88], [28.6, 1.0]]
+    : [[6.0, 0], [13.0, 0.16], [14.2, 0.22], [21.0, 0.45], [24.8, 0.7], [27.0, 0.88], [28.6, 1.0]];
   track(0, 29.0, (k, tt) => {
     let u = 0;
     for (let i = 1; i < liftU.length; i++) if (tt <= liftU[i][0]) { const [a0, u0] = liftU[i - 1], [a1, u1] = liftU[i]; u = u0 + (u1 - u0) * Math.min(1, Math.max(0, (tt - a0) / (a1 - a0))); break; } else u = liftU[i][1];
@@ -434,7 +479,7 @@ export function playOpening(story, cut = openingCut()) {
     water(f);
     if (f > 0) stream.scale.x = stream.scale.z = f * (1 + Math.sin(flowWobble) * 0.08);
     // (R5: while her hand is under the spout the water lands on it: the stream ends at her palm, not through it)
-    const onHand = sm((tt - 60.05) / 0.3) * sm((62.4 - tt) / 0.1);
+    const onHand = sm((tt - 60.05) / 0.3) * sm((WET_END - tt) / 0.1);
     if (f > 0) stream.scale.y = 1 + (Math.max(0.2, (K.spout.y - STREAM_PALM_Y - 0.03) / (K.spout.y - K.basin.y)) - 1) * onHand;
     steamOn = tt > 59.6 && tt < 70.0 ? Math.min(1, (tt - 59.6) / 1.2) : Math.max(0, steamOn - (dt || 0));
     steamT += dt || 0;
@@ -453,7 +498,7 @@ export function playOpening(story, cut = openingCut()) {
   track(69.4, 69.9, (k) => { handle.rotation.y = -1.6 * (1 - sm(k)); });
   // under the island: the vein brightens and fades with the hum
   track(83.6, 84.0, (k) => setFade(1 - k));
-  track(62.4, 66.5, (k) => { WR.vein.power = Math.sin(k * Math.PI) * 0.9 + Math.max(0, Math.sin(k * Math.PI * 5)) * 0.25 * Math.sin(k * Math.PI); });
+  if (!C188) track(62.4, 66.5, (k) => { WR.vein.power =Math.sin(k * Math.PI) * 0.9 + Math.max(0, Math.sin(k * Math.PI * 5)) * 0.25 * Math.sin(k * Math.PI); });
 
   // walks
   // the resident waits by the lift for his word with the worker, then goes on down the pier
@@ -643,8 +688,12 @@ export function playOpening(story, cut = openingCut()) {
   // everyone's rig, every frame (after the moves above)
   // (on the scene's clock from its first frame, the notebook's too; bends and grips are on the old clock: negative in the
   // notebook)
+  let ttWas = null;
   trackN(0, OPENING_LENGTH, (k, n, dt) => {
     const tt = oldOf(n);
+    // (OPENING-188: where its old clock jumps — a segment's start — the planted feet are let go and found again: a cut)
+    if (C188 && ttWas != null && Math.abs(tt - ttWas - (dt || 0)) > 0.25) for (const a of cast) a._feet = null;
+    ttWas = tt;
     for (const a of cast) {
       restore(a);
       applyBend(a, -1); a._bend = null;
@@ -680,7 +729,7 @@ export function playOpening(story, cut = openingCut()) {
     at(8.0, () => { loop('lap'); loop('winch', { quiet: true }); });
     at(8.5, () => sfx('ropeCreak'));
     at(9.6, () => sfx('ropeCreak'));
-  } else {
+  } else if (!C188) {   // (OPENING-188: its own, from the dawn)
     // sound of the place first, the music after a moment
     at(0, () => loop('lap'));
     at(2.2, () => sfx('ropeCreak'));
@@ -707,9 +756,10 @@ export function playOpening(story, cut = openingCut()) {
   // the hum: at the pier, then the drill, then the pier again
   at(18.6, () => { sfx('hum'); look(worker, L.puddle.getWorldPosition(new THREE.Vector3())); });
   at(19.2, () => sfx('rattle'));
-  at(19.55, () => { cine.focus = V(bore.x, boreY, bore.z); W.station.setActive(true); });
+  if (!C188) at(19.55, () => { cine.focus = V(bore.x, boreY, bore.z); W.station.setActive(true); });   // (OPENING-188: its drill comes after the exchange)
   at(20.8, () => sfx('hum'));
-  at(23.75, () => { W.station.setActive(stationWas); cine.focus = harbourFocus; put(resident, resSpot2.x, resSpot2.z, Math.atan2(wkSpot.x - resSpot2.x, wkSpot.z - resSpot2.z)); });
+  // (OPENING-188: at its cut from the lift to the crate)
+  at(C188 ? 23.8 : 23.75, () => { W.station.setActive(stationWas); cine.focus = harbourFocus; put(resident, resSpot2.x, resSpot2.z, Math.atan2(wkSpot.x - resSpot2.x, wkSpot.z - resSpot2.z)); });
   at(22.6, () => { look(worker, null); });
   at(23.9, () => { look(resident, head(worker)); look(worker, head(resident)); });
   // the worker answers over his shoulder, then bends to the crate and frees the hook (his hand on the crate's
@@ -783,7 +833,7 @@ export function playOpening(story, cut = openingCut()) {
   bend(zo, 40.95, 44.75, { torso: [0.2] }); bend(zo, 58.05, 60.1, { torso: [0.2] }); bend(zo, 69.0, 70.05, { torso: [0.2] });
   grip(zo, 'R', 40.95, 44.85, onTap(44.4), { ein: 0.45, eout: 0.45 });
   grip(zo, 'R', 58.2, 60.15, onTap(null), { ein: 0.35, eout: 0.4 });   // (from once the reach has the arm up: from the arm at her side the solve swung it wide)
-  grip(zo, 'R', 59.75, 62.4, inStream, { ein: 0.45, eout: 0.1 });
+  grip(zo, 'R', 59.75, WET_END, inStream, { ein: 0.45, eout: C188 ? 0.3 : 0.1 });
   grip(zo, 'R', 69.0, 70.35, onTap(69.85), { ein: 0.4, eout: 0.55 });
 
   // ---------------------------------------------------------------- NO-AIR: hands on things
@@ -888,16 +938,16 @@ export function playOpening(story, cut = openingCut()) {
     return { palm: palmSeat.clone().addScaledVector(UP, lift).addScaledVector(hullAxis, side).lerp(nat, show), fingers: aF, normal: aLeft };
   };
   const onDeck = (lx, rub = 0) => (tt) => ({ palm: hullPt(lx + rub * Math.sin(tt * 5.2), 0, 0.004), fingers: aF.clone().add(V(0, -0.25, 0)), normal: V(0, -1, 0) });
-  grip(ar, 'R', -NB - 0.5, 36.95, mastHand, { ein: 0.35, eout: 0.4 });   // (LBA3-RUN: from the notebook on: he is at it all along)
+  grip(ar, 'R', -PRE - 0.5, 36.95, mastHand, { ein: 0.35, eout: 0.4 });   // (LBA3-RUN: from the notebook on: he is at it all along)
   grip(ar, 'R', 36.85, 53.85, onDeck(0.105, 0.028), { ein: 0.5, eout: 0.35 });
   grip(ar, 'R', 58.2, OPENING_LENGTH, onDeck(0.105, 0.028), { ein: 0.45, eout: 0.01 });
-  grip(ar, 'L', -NB - 0.5, 31.3, onDeck(-0.115), { ein: 0.35, eout: 0.4 });
+  grip(ar, 'L', -PRE - 0.5, 31.3, onDeck(-0.115), { ein: 0.35, eout: 0.4 });
   grip(ar, 'L', 34.9, 53.85, onDeck(-0.115), { ein: 0.5, eout: 0.35 });
   grip(ar, 'L', 58.2, OPENING_LENGTH, onDeck(-0.115), { ein: 0.45, eout: 0.01 });
   // Zoé's tray: her palms on the soil of the two pots she is filling, pressing in turn
   const onPot = (i, ph) => (tt) => { const p = K.pots[i]; return { palm: V(p.x, p.y + 0.006 - 0.006 * Math.max(0, Math.sin(tt * 4.2 + ph)), p.z), fingers: V(0, -0.45, -1), normal: V(0, -1, 0) }; };
-  grip(zo, 'L', -NB - 0.5, 39.65, onPot(0, 0), { ein: 0.35, eout: 0.4 });
-  grip(zo, 'R', -NB - 0.5, 39.65, onPot(1, Math.PI), { ein: 0.35, eout: 0.4 });
+  grip(zo, 'L', -PRE - 0.5, 39.65, onPot(0, 0), { ein: 0.35, eout: 0.4 });
+  grip(zo, 'R', -PRE - 0.5, 39.65, onPot(1, Math.PI), { ein: 0.35, eout: 0.4 });
   // the house hums: dust from the beams, everybody looks up; Arthur knows what it is
   at(53.6, () => { sfx('hum'); sfx('rattle'); for (const [x, z] of [[-0.5, 0.5], [1.5, -1.0], [-2.0, -2.0]]) { const p = hx(x, z); g.particles.burst(p.x, 2.85, p.z, '#d8c8a8', 5, 0.4); } });
   at(53.8, () => { look(tw, hv(-0.4, 3.0, 0.2)); look(zo, hv(-1.6, 3.0, -2.0)); play(ar, 'kneelLook'); look(ar, hv(2.0, 3.0, 1.6)); });
@@ -917,12 +967,14 @@ export function playOpening(story, cut = openingCut()) {
   // her palm under the stream (touchWater's lean; the arm and hand from the grip above)
   bend(zo, 60.0, 66.3, { torso: [0.12], head: [0.05] });
   // down the well (a dip, the cave, a dip back)
-  at(62.05, () => fade(true));
-  at(62.4, () => {
+  // (the cave's crystal mites stand still while nothing runs them: out of the picture until the prologue)
+  const hideMites = () => { for (const e of g.enemies || []) if (e.rig?.root && Math.abs(e.pos.x - WR.center.x) < 40) { unseen.push([e, e.rig.root.visible, e.shadow?.visible]); e.rig.root.visible = false; if (e.shadow) e.shadow.visible = false; } };
+  if (C188) at(62.95, () => fade(true));   // (OPENING-188: the vein came before, in the cold open and at the drill: a dip to the decision)
+  else at(62.05, () => fade(true));
+  if (!C188) at(62.4, () => {
     g.enterRoom('well', null, true, true);
     g.hero.pos.set(twSpot.x, 0, twSpot.z);     // (the hero stays at home; the room change moved him)
-    // the cave's crystal mites stand still while nothing runs them: out of the picture until the prologue
-    for (const e of g.enemies || []) if (e.rig?.root && Math.abs(e.pos.x - WR.center.x) < 40) { unseen.push([e, e.rig.root.visible, e.shadow?.visible]); e.rig.root.visible = false; if (e.shadow) e.shadow.visible = false; }
+    hideMites();
     sfx('hum');
   });
   at(63.9, () => sfx('hum'));
@@ -930,7 +982,7 @@ export function playOpening(story, cut = openingCut()) {
   at(66.5, () => {
     reveal();
     WR.vein.power = 0;
-    g.enterRoom('house', twSpot, true, true);
+    if (g.room !== R) g.enterRoom('house', twSpot, true, true);   // (OPENING-188: still there)
     put(tw, twSpot.x, twSpot.z, 0, 'idle');    // (turned to the table, to put the screwdriver down)
     play(zo, 'idle'); look(zo, head(tw));
   });
@@ -959,7 +1011,7 @@ export function playOpening(story, cut = openingCut()) {
     put(tw, twEnd.x, twEnd.z, twEndA + 0.6, 'idle'); look(tw, null);
     loop('lap', { quiet: true });
   });
-  if (newOf(76.4) != null) titleUp(newOf(76.4), newOf(81.0));   // (the classic film: after its last line, before the dip)
+  if (!C188 && newOf(76.4) != null) titleUp(newOf(76.4), newOf(81.0));   // (the classic film: after its last line, before the dip)
   at(81.25, () => fade(true));
   at(81.6, NBCUT ? () => {
     sfx('door');
@@ -1250,6 +1302,288 @@ export function playOpening(story, cut = openingCut()) {
   };
   })();
 
+  // ---------------------------------------------------------------- OPENING-188: the rebuilt film's own shots (the scene's clock)
+  // The approved script (docs/lba-maturity/OPENING-188.md): 1 the cold open under the island (0-14 s, no words); 2 dawn over
+  // Twinsun (14-26); 3 the Sunbridge Project at the harbour: its ship docks, its banner, its heat posts, an Esmer and a
+  // Twinsunian unloading together (26-29.5), then the classic film's exchange at the lift (29.5-40.9); 4 the drill, the hum
+  // going down, a match cut to the vein (40.9-48); 5 the family (48-91, the classic film's, without its cut to the well);
+  // 6 Zoé goes out, the camera rises over the house to the island, the ground shivers, the title (91-100.6); then inside,
+  // the ball and the handoff (101-106.4). The kept beats are on the old clock (OP188_SEG); these are on the new one.
+  const X188 = !C188 ? null : (() => {
+  const sh = [], temps8 = [], quay = new THREE.Group(); quay.name = 'op188quay';
+  const S = (t0, t1, from, to = null, ex = {}) => sh.push({ t0, t1, from, to, ...ex });
+  const ON = (o) => newOf(o);
+  const ease3 = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * x * (x * (x * 6 - 15) + 10); };
+  const lerpV = (a, b, k) => a.clone().lerp(b, k);
+  // a Catmull-Rom curve through points (uniform), at u 0..1
+  const cr = (Q, u) => {
+    const n = Q.length - 1, x = Math.min(n - 1e-6, Math.max(0, u * n)), i = Math.floor(x), s = x - i;
+    const P0 = Q[Math.max(0, i - 1)], P1 = Q[i], P2 = Q[i + 1], P3 = Q[Math.min(n, i + 2)];
+    const s2 = s * s, s3 = s2 * s, o = V(0, 0, 0);
+    return o.addScaledVector(P0, -s + 2 * s2 - s3).addScaledVector(P1, 2 - 5 * s2 + 3 * s3).addScaledVector(P2, s + 4 * s2 - 3 * s3).addScaledVector(P3, -s2 + s3).multiplyScalar(0.5);
+  };
+  const black = (on, slow = false) => { const f = document.querySelector('#fade'); f.classList.toggle('instant', on && !slow); f.classList.remove('quick'); f.classList.toggle('on', on); };
+  const tint = (r, g2, b) => g.renderer.setCineTint?.(r, g2, b);
+
+  // ----- 1. the cold open: the well's deep chamber, dark; the vein beats; the three dark crystals flicker; crystal mites
+  // scatter into the cracks; one crystal cracks with an orange glow; a deep boom; black
+  const cave = { dark: 0, crack: 0 };
+  const nodes = WR.nodes || [], CRACKED = 0, ORANGE = new THREE.Color('#ff4a00'), EMBER = new THREE.Color('#2a1008'), HOT = new THREE.Color('#ff7a20'), haloWas = nodes.map((n) => n.halo.material.color.clone()), lightWas = nodes.map((n) => n.light.color.clone());
+  // (after the room's own updaters: the chamber's fill lights down, the cracked crystal's colours over its own)
+  const caveFx = () => {
+    if (g.room !== WR) return;
+    if (cave.dark > 0) { const k = 1 - 0.86 * cave.dark; g.env.hemi.intensity *= k; g.env.sun.intensity *= k; }
+    const n = nodes[CRACKED], c = cave.crack;
+    if (n && c > 0) {
+      // (the shell goes dark as the glow inside it turns orange: a lit ember, not a pale crystal tinted)
+      n.mat.color.lerp(EMBER, c); n.mat.emissive.lerp(ORANGE, c); n.mat.emissiveIntensity = n.mat.emissiveIntensity * (1 - c) + (0.9 + 0.5 * Math.sin(cine.t * 9) ** 2) * c;
+      n.core.color.lerp(HOT, c);
+      n.halo.material.color.copy(haloWas[CRACKED]).lerp(ORANGE, c); n.halo.material.opacity = Math.max(n.halo.material.opacity, 0.55 * c);
+      n.light.color.copy(lightWas[CRACKED]).lerp(ORANGE, c); n.light.intensity = Math.max(n.light.intensity, 7 * c);
+    }
+  };
+  // the vein's heartbeat: a double beat (lub-dub) every 1.5 s, its power between beats a dim breath
+  const BEATS = [2.0, 3.5, 5.0, 6.5, 8.0, 9.5, 11.0];   // (on the cue's timpani: every two quarters from bar 1's third)
+  const beat = (n) => { let p = 0; for (const b of BEATS) { const a = n - b; if (a > -0.05 && a < 1.2) p = Math.max(p, Math.exp(-((a / 0.09) ** 2)) * 0.9 + Math.exp(-(((a - 0.28) / 0.11) ** 2)) * 0.6); } return p; };
+  trackN(0, 13.0, (k, n) => {
+    WR.vein.power = -0.62 + 1.35 * beat(n) + 0.25 * sm((n - 9.6) / 1.6);   // (dim under the room's own breathing: 0.75 ± 0.25)
+    // the three crystals flicker, the cracked one last and longest; quiet: no ring, no flash
+    const FL = [[[5.3, 5.42], [6.05, 6.12], [9.4, 9.55], [10.2, 10.6], [11.05, 11.15]], [[5.6, 5.7], [6.3, 6.38], [9.8, 9.9]], [[5.85, 5.95], [6.6, 6.72], [10.0, 10.1]]];
+    nodes.forEach((N, i) => { N.quiet = true; N.lit = k < 1 && FL[i].some(([a, b]) => n >= a && n < b) || (i === CRACKED && n >= 11.55 && k < 1); });
+    cave.crack = sm((n - 11.55) / 0.25) * (1 - 0.35 * sm((n - 12.2) / 0.6));
+  });
+  // the mites: three of the game's crystal mites at the pedestals' feet, still; at the flicker they bolt for the cracks
+  const mites = [
+    { at: [5.0, -2.95], to: [[4.5, -4.2], [4.1, -5.25]], go: 6.15, sp: 2.4 },
+    { at: [8.25, -3.05], to: [[9.4, -4.8], [10.0, -5.55]], go: 6.35, sp: 2.2 },
+    { at: [6.35, -5.15], to: [[5.0, -5.6], [4.15, -5.45]], go: 6.5, sp: 2.0 },
+  ].map((m) => { const rig = createMiteRig(); rig.root.scale.setScalar(0.62); g.scene.add(rig.root); temps8.push(rig.root); return { ...m, rig }; });
+  const placeMites = (n, dt) => {
+    for (const m of mites) {
+      const pts = [m.at, ...m.to].map(([x, z]) => wv(x, 0, z)), seg = [];
+      let len = 0; for (let i = 1; i < pts.length; i++) { seg.push(pts[i].distanceTo(pts[i - 1])); len += seg[i - 1]; }
+      const T = len / m.sp, u = n < m.go ? 0 : Math.min(len, m.sp * (n - m.go) * Math.min(1, (n - m.go) / 0.25));
+      let d = u, i = 0; while (i < seg.length - 1 && d > seg[i]) { d -= seg[i]; i++; }
+      const p = pts[i].clone().lerp(pts[i + 1], Math.min(1, d / seg[i])), dir = pts[i + 1].clone().sub(pts[i]);
+      p.y = g.physics.groundAt(p.x, p.z);
+      m.rig.root.position.copy(p);
+      m.rig.root.rotation.y = n < m.go ? Math.atan2(wv(7.6, 0, -6.3).x - p.x, wv(7.6, 0, -6.3).z - p.z) : Math.atan2(dir.x, dir.z);
+      m.rig.root.visible = g.room === WR && u < len - 0.05 && n < 13.0;
+      m.rig.play(n >= m.go - 0.35 && n < m.go ? 'windup' : 'idle');   // (a start: up on their legs, then off)
+      if (dt > 0) m.rig.update(dt, n >= m.go && u < len ? m.sp : 0);
+      void T;
+    }
+  };
+  trackN(0, 13.05, (k, n, dt) => placeMites(n, dt));
+  // the chamber, low and dark, slowly toward the vein; the three crystals; the one that cracks
+  S(0, 5.0, () => P(lerpV(wv(7.15, 0.62, 0.9), wv(7.3, 0.66, 0.1), sm(cine.t / 5.0)), lerpV(wv(7.6, 1.35, -6.2), wv(7.6, 1.3, -6.2), sm(cine.t / 5.0)), 54 - 2 * sm(cine.t / 5)), null);
+  S(5.0, 9.25, () => { const k = sm((cine.t - 5.0) / 4.25); return P(lerpV(wv(8.9, 1.05, -0.55), wv(8.6, 0.98, -0.95), k), lerpV(wv(6.6, 0.95, -4.55), wv(6.6, 0.98, -4.6), k), 52); }, null);
+  S(9.25, 14.0, () => { const k = sm((cine.t - 9.25) / 3.6); const sh2 = 0.03 * Math.max(0, 1 - Math.abs(cine.t - 12.55) / 0.5) * Math.sin(cine.t * 61); return P(lerpV(wv(7.55, 1.5, -0.95), wv(7.2, 1.48, -1.45), k).add(V(sh2, sh2 * 0.6, 0)), wv(5.6, 1.3, -3.7), 34 - 4 * k); }, null);
+  [0.7, 2.35, 3.1, 4.75, 7.15, 8.6, 10.45, 12.0].forEach((n, i) => atN(n, () => sfx(i % 3 === 2 ? 'tick' : 'drip')));
+  for (const b of BEATS) atN(b, () => sfx('hum'));
+  for (const n of [5.3, 6.05, 9.4, 10.2]) atN(n, () => sfx('hitCrystal'));
+  atN(6.2, () => { sfx('tick'); sfx('gearClack'); });   // (the skitter: not a step sound — those are Zoé's footfalls)
+  atN(11.55, () => { sfx('break'); sfx('hitCrystal'); const p = wv(5.6, 1.6, -3.7); g.particles.burst(p.x, p.y, p.z, '#ff9a3c', 14, 1.3); });
+  atN(12.5, () => { sfx('slam'); sfx('rumble'); const p = wv(5.6, 1.4, -3.7); g.particles.burst(p.x, p.y, p.z, '#ffb060', 8, 0.8); });
+  atN(13.0, () => black(true));
+
+  // ----- 2. dawn over Twinsun: from far out at sea, low, the two suns coming up out of the haze on either side of the island;
+  // the camera skims the waves toward the harbour, faster and faster; where and when (the caption)
+  const suns = sunDiscs(); suns.group.visible = false; g.scene.add(suns.group); temps8.push(suns.group);
+  const DAWN = [V(-286, 6.5, 70), V(-232, 4.2, 60), V(-180, 2.7, 52.5), V(-147, 3.1, 47.5)];
+  const DAWN_L = [V(-128, 12, 44), V(-127, 8.5, 45), V(-126, 5.5, 46), V(-127, 4.0, 47.5)];
+  const dawnU = (n) => Math.pow(Math.min(1, Math.max(0, (n - 14.0) / 12.0)), 1.55);   // (already drifting as the picture comes up: 1.75 had it at 1.4 m/s at 14.6 s)
+  S(14.0, 26.0, () => { const u = dawnU(cine.t); return P(cr(DAWN, u), cr(DAWN_L, u), 48 - 4 * sm((cine.t - 18) / 8)); }, null);
+  trackN(14.0, 26.0, (k, n) => {
+    suns.group.visible = k < 1;
+    const c = g.camera.position, r = sm((n - 14.0) / 9.0);
+    // (out of the horizon's haze: above the sea's line from the first frame, fading in as they clear it — the sea is drawn
+    //  without depth, so a sun under the line would show through it)
+    suns.place(0, c, 1.68 - 0.36, 0.014 + 0.1 * r, 780, 0.3 + 0.7 * sm((n - 14.3) / 2.5));
+    suns.place(1, c, 1.68 + 0.34, 0.01 + 0.085 * sm((n - 15.2) / 9.0), 780, 0.25 + 0.75 * sm((n - 15.4) / 2.5));
+    // (the light: first light, low and warm, toward the day's own by the harbour; one multiplier on the frame, renderer.js)
+    const w = sm((n - 14.0) / 3.0), d = sm((n - 19.0) / 8.0), mix = (a, b) => (a + (b - a) * w) * (1 - d) + d;
+    tint(mix(0.78, 1.04), mix(0.7, 0.96), mix(0.72, 0.9));
+  });
+  // (the dawn's sky and haze: after the environment's own update each frame, its colours toward first light — a warm horizon
+  //  and haze, a deeper zenith, a low warm sun on the land — easing to the day's by the harbour; nothing is kept: the next
+  //  frame's update sets them again, and the updater leaves at the dawn's end or with finish)
+  const HAZE = new THREE.Color('#f0a070'), ZEN = new THREE.Color('#5a6f9c'), SUNC = new THREE.Color('#ffb27a');
+  const dawnSky = () => {
+    const n = cine?.t ?? 0; if (g.room || n < 13.9 || n > 26.2) return;
+    const e = g.env, k = 1 - sm((n - 18.5) / 7.5);
+    e.fog.color.lerp(HAZE, 0.62 * k); e.skyU.uHorizon.value.copy(e.fog.color); e.skyU.uZenith.value.lerp(ZEN, 0.55 * k);
+    e.skyU.uCloud.value.lerp(HAZE, 0.35 * k); e.waterU.uSky.value.lerp(HAZE, 0.5 * k);
+    e.sun.color.lerp(SUNC, 0.7 * k); e.hemi.intensity *= 1 - 0.3 * k;
+  };
+  trackN(26.0, 26.1, () => tint(1, 1, 1));
+  atN(14.0, () => {
+    WR.vein.power = 0; cave.dark = 0; cave.crack = 0; for (const N of nodes) { N.lit = false; N.quiet = false; }
+    g.exitRoom({ ...HP(-80, -4), a: 0 }, true, true);
+    put(tw, twSpot.x, twSpot.z, 0, 'tinker');   // (the hero is at home, out of sight: the exit stood him at the harbour)
+    reveal();
+    cine.focus = harbourFocus;
+    // (still under the black: the film's own props compiled again for the outdoor lights — prepare's pass saw the cave's,
+    //  and the Project's posts and crates first came into view at 19.4 s with a new program)
+    quay.visible = stack.visible = fg.visible = suns.group.visible = true;
+    try { g.renderer.renderer.compile(g.scene, g.camera); } catch { /* (they compile on their first frame instead) */ }
+    // (...and drawn, unseen, from three points of the dawn's way in: the world's draw batches are made as they come into
+    //  range, and one first made at 18.8 s compiled its program on screen — found with a per-frame program log)
+    const cam = g.camera, keepP = cam.position.clone(), keepQ = cam.quaternion.clone();
+    for (const u of [0.45, 0.75, 1]) { cam.position.copy(cr(DAWN, u)); cam.lookAt(cr(DAWN_L, u)); cam.updateMatrixWorld(); try { g.renderer.render(); } catch { /* */ } }
+    cam.position.copy(keepP); cam.quaternion.copy(keepQ); cam.updateMatrixWorld();
+    loop('lap');
+  });
+  atN(26.0, () => loop('winch', { quiet: true }));
+  atN(14.55, () => black(false, true));
+  atN(18.2, () => sfx('ropeCreak'));
+
+  // ----- 3. the Project arrives: its ship comes in round the pier's leg and stops at the berth; on the quay its banner and
+  // two of its heat posts, glowing; an Esmer and a harbour man lift a crate off the stack together
+  const F = W.ferry, fg = F.group, fBase = fg.position.clone(), fYaw = fg.rotation.y;
+  const FPTS = [[-112, -22], [-34, -24], [-14, 0.15], [0, 0]].map(([dx, dz]) => ({ x: fBase.x + dx, z: fBase.z + dz }));
+  const fbez = (u) => { const v = 1 - u, a = v * v * v, b = 3 * v * v * u, c = 3 * v * u * u, d = u * u * u, Q = FPTS; return { x: a * Q[0].x + b * Q[1].x + c * Q[2].x + d * Q[3].x, z: a * Q[0].z + b * Q[1].z + c * Q[2].z + d * Q[3].z }; };
+  const FLUT = [0]; { let q = fbez(0); for (let i = 1; i <= 200; i++) { const r2 = fbez(i / 200); FLUT.push(FLUT[i - 1] + Math.hypot(r2.x - q.x, r2.z - q.z)); q = r2; } }
+  const FLEN = FLUT[200], SHIP0 = 14.0, SHIP1 = 28.6, DEC = 16, FV = (FLEN + DEC) / (SHIP1 - SHIP0), TC = (FLEN - DEC) / FV;
+  const fs = (n) => { const t2 = Math.min(SHIP1 - SHIP0, Math.max(0, n - SHIP0)); return t2 < TC ? FV * t2 : FLEN - DEC * (1 - (t2 - TC) / (SHIP1 - SHIP0 - TC)) ** 2; };
+  const fu = (s) => { let i = 1; while (i < 200 && FLUT[i] < s) i++; const s0 = FLUT[i - 1], s1 = FLUT[i]; return (i - 1 + (s1 > s0 ? Math.min(1, (s - s0) / (s1 - s0)) : 0)) / 200; };
+  const shipAt = (n) => {
+    const u = fu(fs(n)), p = fbez(u), q = fbez(Math.min(1, u + 0.004)), r2 = fbez(Math.max(0, u - 0.004));
+    fg.position.x = p.x; fg.position.z = p.z; fg.rotation.y = n >= SHIP1 ? fYaw : Math.atan2(-(q.z - r2.z), q.x - r2.x);
+  };
+  trackN(13.9, 48.0, (k, n) => { fg.visible = k < 1 && !g.room; shipAt(n); });   // (seen from the dawn to the drill; at her berth from 28.6)
+  atN(24.6, () => sfx('horn'));
+  atN(28.35, () => { sfx('horn'); sfx('steam'); });
+  // the quay: the banner (its words from the strings table), two heat posts glowing by its poles, the crates and the pair
+  const qy = (x, z) => g.physics.groundAt(x, z);
+  const BAN = { x: -118.35, z: 41.75, ry: 2.0 };   // (on the quay where the pier's arm leaves it, turned to the town: clear of the bell's post and the flagpoles in its shot)
+  const ban = banner(t('op_banner'), t('op_banner_sub')); ban.group.position.set(BAN.x, qy(BAN.x, BAN.z), BAN.z); ban.group.rotation.y = BAN.ry; quay.add(ban.group);
+  const glow = postCrystal();
+  for (const s of [-1, 1]) {
+    const x = BAN.x + Math.cos(BAN.ry) * s * 3.0, z = BAN.z - Math.sin(BAN.ry) * s * 3.0, p = heatPost(glow);
+    p.position.set(x, qy(x, z) - 0.04, z); p.rotation.y = s; quay.add(p);
+  }
+  // (the pair and their crates beyond the banner, on the arm; seen until the exchange's first shot, whose camera stands there)
+  const stack = new THREE.Group(); quay.add(stack);
+  const C0 = { x: -122.9, z: 43.25 }, cr0 = crate(0.62), cr1 = crate(0.62), cr2 = crate(0.56);
+  cr0.position.set(C0.x, qy(C0.x, C0.z), C0.z); stack.add(cr0);
+  cr2.position.set(C0.x + 0.1, qy(C0.x + 0.1, C0.z + 0.8), C0.z + 0.8); cr2.rotation.y = -0.3; stack.add(cr2);
+  const LIFT0 = cr0.position.y + 0.62 * 0.8;   // (the top crate sits on the bottom one)
+  cr1.position.set(C0.x, LIFT0, C0.z); stack.add(cr1);
+  g.scene.add(quay); temps8.push(quay);
+  const esmer = extra('oku'), porter = extra('worker_b');
+  const crN = V(1, 0, 0);   // (the crate's local +x: the pair stand at its two ends)
+  const atCrate = (s, d = 0.62) => ({ x: C0.x + crN.x * s * d, z: C0.z + crN.z * s * d });
+  const lifted = (n) => 0.32 * sm((n - 26.9) / 1.1);
+  trackN(13.95, 48.0, (k, n) => {
+    const out = !g.room && k < 1; quay.visible = out; stack.visible = esmer.rig.root.visible = porter.rig.root.visible = out && n < 29.5;
+    cr1.position.y = LIFT0 + lifted(n);
+    glow.emissiveIntensity = 1.3 + Math.sin(n * 2.2) * 0.25;
+  });
+  const sideOf = (sd) => () => {
+    const c = cr1.position.clone().add(V(0, 0.62 * 0.4, 0)), nrm = crN.clone().multiplyScalar(sd);
+    return { palm: c.addScaledVector(nrm, 0.31 + 0.012).addScaledVector(V(-nrm.z, 0, nrm.x), 0.0), fingers: V(0, -1, 0).addScaledVector(nrm, -0.25), normal: nrm.clone().negate() };
+  };
+  const pair = [[esmer, -1], [porter, 1]];
+  // (bent to it, both hands on its ends, and up together: the knees and the back straighten as it comes off the stack)
+  for (const [a, sd] of pair) {
+    const side = sideOf(sd);
+    const two = (hand) => () => { const T = side(); const along = V(-crN.z, 0, crN.x).multiplyScalar(hand * 0.17); T.palm.add(along); return T; };
+    grip(a, 'L', oldOf(25.4), oldOf(29.6), two(sd), { ein: 0.4, eout: 0.4 });
+    grip(a, 'R', oldOf(25.4), oldOf(29.6), two(-sd), { ein: 0.4, eout: 0.4 });
+    bend(a, oldOf(25.2), oldOf(29.8), (tt) => { const kk = 1 - sm((tt - oldOf(26.9)) / 1.1); return { torso: [0.28 + 0.12 * kk], kneeL: [0.16 * kk], kneeR: [0.16 * kk], hipL: [-0.1 * kk], hipR: [-0.1 * kk], hips: -0.05 * kk, shL: [-0.5], shR: [-0.5] }; });
+  }
+  const OS = (o0, o1, from, to = null, ex) => S(ON(o0), newEnd(o1), from, to, ex);
+  // (then the classic film's two shots of the exchange at the lift, the ship at her berth behind them now)
+  OS(13.0, 19.6, P(PV(-79.7, 3.3, -1.75), PV(-85.1, 2.25, -3.05), 44), P(PV(-79.9, 3.2, -1.85), PV(-85.1, 2.4, -3.1), 44));
+  OS(23.8, 28.62, P(PV(-80.9, 3.85, 0.3), PV(-83.8, 2.8, -3.9), 44), P(PV(-81.1, 3.8, 0.1), PV(-83.8, 2.75, -4.0), 44));
+  // (the shot: from the quay's end over the banner to the pier, the ship coming in to her berth)
+  S(26.0, 29.5, () => { const k = sm((cine.t - 26.0) / 3.5); return P(lerpV(V(-114.0, 3.9, 40.6), V(-114.45, 3.85, 40.95), k), lerpV(V(-127.5, 3.2, 47.5), V(-127.5, 3.1, 47.6), k), 50 - 2 * k); }, null);
+
+  // ----- 4. the drill: the derrick in FunFrock's old fortress, the station working; the camera goes up and over it and looks
+  // down the bore as the hum goes down; a match cut to the vein under the island, glowing in time with it
+  const BV = (x, y, z) => V(bore.x + x, boreY + y, bore.z + z);
+  S(40.92, 44.6, () => { const k = ease3((cine.t - 40.92) / 3.68); return P(lerpV(BV(16.5, 8.2, 9.2), BV(6.8, 10.2, 3.8), k), lerpV(BV(0, 5.2, 0), BV(0, 0.4, 0), k), 46 - 6 * k); }, null);
+  S(44.6, 48.0, () => { const k = sm((cine.t - 44.6) / 3.02); return P(lerpV(wv(8.0, 2.55, -0.4), wv(8.0, 2.45, -0.9), k), wv(8.0, 1.5, -6.3), 46 - 2 * k); }, null);
+  atN(40.92, () => { cine.focus = V(bore.x, boreY, bore.z); W.station.setActive(true); sfx('hum'); });
+  atN(42.6, () => { sfx('hum'); sfx('rumble'); });
+  atN(44.6, () => {
+    stopLoop('lap');
+    g.enterRoom('well', null, true, true);
+    g.hero.pos.set(twSpot.x, 0, twSpot.z);     // (the hero stays at home; the room change moved him)
+    hideMites(); cave.dark = 0.55;
+    W.station.setActive(stationWas);
+    sfx('hum');
+  });
+  trackN(44.6, 47.7, (k, n) => { WR.vein.power = k >= 1 ? 0 : 0.35 + 0.9 * Math.max(0, Math.sin((n - 44.6) * Math.PI / 1.5)) ** 2; });
+  atN(46.1, () => sfx('hum'));
+  atN(47.25, () => fade(true));
+  atN(48.0, () => { reveal(); cave.dark = 0; });   // (the old clock's 29.0 takes the house: enterRoom, the room's tone)
+
+  // ----- 5. (the family: the classic film's shots on the old clock, laid on the new one)
+  OS(29.0, 31.2, P(hv(4.35, 2.75, 4.35), hv(0.2, 0.6, -0.55), 44), P(hv(4.2, 2.68, 4.2), hv(0.15, 0.6, -0.58), 44));
+  OS(31.2, 33.1, P(hv(0.4, 1.5, 2.35), hv(2.0, 1.1, 2.05), 42), P(hv(0.45, 1.48, 2.33), hv(2.0, 1.1, 2.05), 42));
+  OS(33.1, 35.0, P(hv(3.4, 2.05, 3.0), hv(0.0, 0.8, -0.5), 42), P(hv(3.3, 2.03, 2.9), hv(0.0, 0.8, -0.5), 42));
+  OS(35.0, 45.3, () => tapCam(ot()));
+  OS(45.3, 48.0, P(hv(-0.9, 1.75, -1.0), hv(-2.4, 1.45, -2.5), 42), P(hv(-0.95, 1.74, -1.05), hv(-2.4, 1.46, -2.52), 41));
+  OS(48.0, 50.8, P(hv(-2.45, 1.8, -0.95), hv(-0.5, 1.45, -0.3), 46), P(hv(-2.4, 1.79, -0.92), hv(-0.5, 1.45, -0.3), 45));
+  OS(50.8, 53.4, () => overShoulder());
+  OS(53.4, 54.8, P(hv(-3.0, 2.3, 3.0), hv(0.3, 1.0, -0.6), 54), P(hv(-2.9, 2.27, 2.9), hv(0.3, 1.0, -0.6), 54));
+  OS(54.8, 58.0, P(hv(0.4, 1.5, 2.35), hv(2.0, 1.1, 2.05), 42), P(hv(0.47, 1.48, 2.32), hv(2.0, 1.1, 2.05), 42));
+  OS(58.0, 60.1, P(hv(-3.5, 1.62, -3.2), hv(-2.2, 1.44, -2.7), 50), P(hv(-3.47, 1.62, -3.2), hv(-2.22, 1.43, -2.72), 49));
+  // ("That's warm.": the stove's side at her hand's height, held to the end of her line; a slow push in on her face)
+  OS(60.1, 63.3, P(hv(-1.3, 1.42, -3.0), hv(-2.33, 1.46, -2.83), 56), P(hv(-1.4, 1.43, -2.98), hv(-2.33, 1.47, -2.83), 53));   // (her face whole: at 1.3 the new Zoé's head was over the frame)
+  OS(66.5, 72.2, P(hv(-1.9, 2.05, 2.6), hv(-0.7, 1.05, -1.4), 46), P(hv(-1.8, 2.05, 2.7), hv(-0.45, 1.02, -1.15), 47));
+  OS(72.2, 75.2, () => goingOut());
+
+  // ----- 6. outside: she comes out of the door and turns along the lane; the camera rises over the house to the island; the
+  // ground shivers; the title. Then inside, the ball, the handoff (the old clock's 81.6 on)
+  const RISE0 = 93.5, RISE1 = 100.6, SHIV = [94.9, 96.6];
+  const R1 = V(-46.5, 24, 95), R2 = V(-57, 54, 126), RL = V(-44, 1.5, 46);
+  S(ON(75.2), ON(81.6), () => {
+    const st = street(), n = cine.t, k = ease3((n - RISE0) / (RISE1 - 0.6 - RISE0));
+    const a = st.pos, v = 1 - k, pos = a.clone().multiplyScalar(v * v).addScaledVector(R1, 2 * v * k).addScaledVector(R2, k * k);
+    const lk = st.look.clone().lerp(RL, sm((n - RISE0 - 0.4) / (RISE1 - 1.2 - RISE0)));
+    const sv = Math.max(0, Math.min(1, (n - SHIV[0]) / 0.3, (SHIV[1] - n) / 0.9));   // (the shiver: a fine tremble, not a shake)
+    if (sv > 0) pos.add(V(Math.sin(n * 47) * 0.05, Math.sin(n * 59 + 1) * 0.04, Math.sin(n * 43 + 2) * 0.05).multiplyScalar(sv));
+    return P(pos, lk, 46 + 8 * k);
+  }, null);
+  atN(SHIV[0], () => { sfx('rumble'); sfx('rattle'); for (const [x, z] of [[-46.2, 75.8], [-31.0, 74.0], [-40.5, 70.0]]) g.particles.burst(x, qy(x, z) + 2.6, z, '#d8c8a8', 6, 0.5); });
+  atN(SHIV[0] + 0.5, () => sfx('hum'));
+  const TITLE_IN = 96.2, TITLE_OUT = 99.7;   // (on the cue's hit, bar 44)
+  trackN(TITLE_IN, TITLE_OUT + 0.6, (k, n) => {
+    const el = document.querySelector('#cine-title'); if (!el) return;
+    el.style.transition = 'none'; el.classList.add('op188');
+    if (k >= 1) { el.classList.remove('show'); el.style.opacity = '0'; return; }
+    el.style.opacity = String(n < TITLE_OUT ? sm((n - TITLE_IN) / 0.45) : 1 - sm((n - TITLE_OUT) / 0.6));
+  });
+  atN(100.25, () => fade(true));
+  OS(81.6, 83.6, P(hv(3.3, 2.3, 0.3), V(twEnd.x - 1.6, 1.1, twEnd.z + 0.1), 46), P(hv(3.5, 2.6, 0.6), V(twEnd.x - 2.0, 1.05, twEnd.z + 0.1), 46));
+  S(ON(83.6), OPENING_LENGTH, null, 'game');
+
+  return {
+    shots: sh, extras: { esmer, porter },
+    // (everything made for the film is in the scene, visible, for prepare's compile; then hidden as the film starts)
+    prepare() {
+      W.updaters.push(dawnSky);
+      suns.group.visible = true; quay.visible = true; fg.visible = true; shipAt(14.0); for (const m of mites) m.rig.root.visible = true; WR.updaters.push(caveFx);
+      for (const [a, sd] of pair) { const q = atCrate(sd); put(a, q.x, q.z, Math.atan2(C0.x - q.x, C0.z - q.z), 'idle'); }
+    },
+    start() { suns.group.visible = false; fg.visible = false; cave.dark = 1; placeMites(0, 0); hideMites(); },
+    finish() {
+      const i = WR.updaters.indexOf(caveFx); if (i >= 0) WR.updaters.splice(i, 1);
+      const j = W.updaters.indexOf(dawnSky); if (j >= 0) W.updaters.splice(j, 1);
+      nodes.forEach((N, j) => { N.lit = false; N.quiet = false; N.t0 = null; N.halo.material.color.copy(haloWas[j]); N.light.color.copy(lightWas[j]); });
+      fg.position.copy(fBase); fg.rotation.y = fYaw; F.setVisible(false);
+      for (const o of temps8) o.parent?.remove(o);
+      disposeProps(quay); disposeProps(suns.group);   // (the film's own; the mites' shapes and looks are the game's: kept)
+      tint(1, 1, 1);
+      document.querySelector('#cine-title')?.classList.remove('op188');
+    },
+  };
+  })();
+  if (X188) shots.push(...X188.shots);
+
   // ---------------------------------------------------------------- lines (each speaker babbles in their own voice)
   const C = { zoe: '#ffb0d0', hero: '#8fc2ff', arthur: '#ffe070', worker: '#9fe0d8', resident: '#e8d8a0' };
   const subs = [];
@@ -1272,8 +1606,8 @@ export function playOpening(story, cut = openingCut()) {
     nb(0.35, 'op_nb_1', 3.5); nb(4.0, 'op_nb_2', 3.8); nb(7.95, 'op_nb_3', 2.6); nb(10.75, 'op_nb_4', 2.65);
   }
   say(14.6, 'resident', 'op_res_1', 2.3, resident, { at: 0.35, d: 1.2, o: { shR: [-0.55, 0, -0.3], elR: [-2.0], head: [0.03, 0, 0.07] } });   // (NO-AIR: a thumb back over his shoulder at the harbour row; it was both forearms held up in front of him, as if he carried something)
-  say(16.95, 'worker', 'op_wk_1', 2.6, worker);   // (his hand stays on the lift's control; ends with the cut to the drill at 19.6)
-  say(24.0, 'resident', 'op_res_2', 1.7, resident, { at: 0.1, d: 1.1, o: { shL: [-0.62, 0, 0.22], elL: [-0.45], head: [-0.08, 0, 0.06] } });   // (an open hand up, toward the hum)
+  say(C188 ? 16.75 : 16.95, 'worker', 'op_wk_1', 2.6, worker);   // (OPENING-188: 0.2 s sooner, so "Vesk promised." ends before the next question)   // (his hand stays on the lift's control; ends with the cut to the drill at 19.6)
+  say(C188 ? 24.15 : 24.0, 'resident', 'op_res_2', 1.7, resident, { at: 0.1, d: 1.1, o: { shL: [-0.62, 0, 0.22], elL: [-0.45], head: [-0.08, 0, 0.06] } });   // (an open hand up, toward the hum)
   say(25.8, 'worker', 'op_wk_2', 2.4, worker);
   say(31.3, 'arthur', 'op_ar_1', 1.8, ar);
   say(33.2, 'hero', 'op_tw_0', 1.9, tw, { at: 0.55, d: 0.95, o: { shR: [-0.62, 0, -0.08], elR: [0.12] } });   // ("Now the sail.": the screwdriver at the boat)
@@ -1296,7 +1630,7 @@ export function playOpening(story, cut = openingCut()) {
   //  them so each one reads as new); then where and when over his face, twelve years on)
   // (P127: the four lines are Arthur's narration now, subtitles with his name (above); "FunFrock is dead…", the user's
   //  pick 23.11 under the second line, stays a caption in the notebook's look, just over his line while he reads it)
-  const caps = NBCUT ? [
+  const caps = C188 ? [{ t: 15.7, d: 5.4, text: t('op_cap_place'), sub: t('op_cap_time') }] : NBCUT ? [
     { t: 4.0, d: 3.8, text: t('op_cap_lore_sub'), cls: 'recap recap-over' },
     { t: 13.65, d: 3.2, text: t('op_cap_place'), sub: t('op_cap_time') },
   ] : [{ t: 1.6, d: 5.0, text: t('op_cap_place'), sub: t('op_cap_time') }, { t: 7.0, d: 6.8, text: t('op_cap_lore'), sub: t('op_cap_lore_sub') }];
@@ -1319,8 +1653,8 @@ export function playOpening(story, cut = openingCut()) {
         NBX.start();
         loop('room');
       } else {
-        g.exitRoom({ ...HP(-80, -4), a: 0 }, true, true);
-        c.focus = harbourFocus;
+        // (OPENING-188: the cold open first, under the island: the well's deep chamber)
+        if (C188) { g.enterRoom('well', null, true, true); c.focus = null; } else { g.exitRoom({ ...HP(-80, -4), a: 0 }, true, true); c.focus = harbourFocus; }
         // the hero is at home (out of sight while the camera is at the harbour)
         put(tw, twSpot.x, twSpot.z, 0, 'tinker');
         hold(TB.screwdriver, tw, [0, -0.05, 0.02], [-0.3, 0, Math.PI / 2]);
@@ -1339,12 +1673,16 @@ export function playOpening(story, cut = openingCut()) {
       put(resident, resSpot.x, resSpot.z, Math.atan2(wkSpot.x - resSpot.x, wkSpot.z - resSpot.z), 'idle');
       L.pose(0); L.shake(0); W.boatSurge = 0; WR.vein.power = 0;
       handle.rotation.y = 0; water(0);
+      X188?.prepare();   // (OPENING-188: its suns, the ship, the quay's props, the mites: in the scene and visible for the compile)
       // compile every material the scene will show while the screen is still black
       const r = g.renderer.renderer;
       R.group.visible = true; WR.group.visible = true; W.root.visible = true;
       try { await (r.compileAsync ? r.compileAsync(g.scene, g.camera) : r.compile(g.scene, g.camera)); } catch { /* the first frames compile instead */ }
-      WR.group.visible = false;
-      if (NBCUT) W.root.visible = false; else R.group.visible = false;   // (as the game's room leaves them: in the house, or outside)
+      if (C188) { R.group.visible = false; W.root.visible = false; X188.start(); }   // (in the well, as the game's room leaves it)
+      else {
+        WR.group.visible = false;
+        if (NBCUT) W.root.visible = false; else R.group.visible = false;   // (as the game's room leaves them: in the house, or outside)
+      }
       // the cue decoded before the picture starts, so it can enter on time
       if (g.audio.ctx) await Promise.race([Promise.resolve(g.audio.music.ready).then(() => g.audio.music.load(CK.MUSIC)), new Promise((res) => setTimeout(res, 5000))]);
     },
@@ -1355,9 +1693,10 @@ export function playOpening(story, cut = openingCut()) {
       for (const o of temps) o.parent?.remove(o);
       for (const g2 of [flats, caveFlat]) g2.traverse((o) => o.geometry?.dispose()); for (const m of setMats) m.dispose();
       NBX?.dispose();   // (the notebook)
+      X188?.finish();   // (OPENING-188: its props, the ship back out of sight, the cave's crystals and lights as they were, the frame's tint)
       for (const a of cast) { a.rig.lookAt = null; a._speed = 0; a.rig.noFidget = false; if (a._plantLite != null) a.rig.plantLite = a._plantLite; if (a._contact) a.rig.contact = a._contact; }
       if (skipped) { g.audio.endCue(); }
-      document.querySelector('#fade').classList.remove('quick');
+      document.querySelector('#fade').classList.remove('quick', 'instant');   // (OPENING-188: its cut to black is instant)
       { const ti = document.querySelector('#cine-title'); ti.classList.remove('show'); ti.style.transition = ti.style.opacity = ''; }   // (skipped mid-title)
       // the house as the player finds it
       if (g.room !== R) g.enterRoom('house', twEnd, true, true);
@@ -1374,10 +1713,10 @@ export function playOpening(story, cut = openingCut()) {
       story.cur.afterOpening();   // flags, the family's places, control, objective (with the ball step), save
     },
   });
-  cine.extras = { worker, resident };   // (the scene-only cast, for the tests' per-frame checks)
+  cine.extras = { worker, resident, ...(X188?.extras || {}) };   // (the scene-only cast, for the tests' per-frame checks)
   cine.speakers = { n_worker: worker, n_resident: resident };   // (OPEN-FILM: their mouths move with their voices: voice.js driveMouth)
   cine.notebook = NBX?.test ?? null;   // (LBA3-RUN: for the tests)
-  cine.clock = { cut: CK.cut, nb: NB, d2: CK.D2 };
+  cine.clock = { cut: CK.cut, nb: NB, d2: CK.D2, seg: CK.SEG || null };
   return cine;
 }
 

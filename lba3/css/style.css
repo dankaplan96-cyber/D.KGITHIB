@@ -564,6 +564,7 @@ body.hud-lba #weapon.show { opacity: 1; }
 #cine-title { position: absolute; left: 0; right: 0; top: 14%; text-align: center; color: #fff6e4; opacity: 0;
   transition: opacity 1.4s ease; text-shadow: 0 2px 18px rgba(0, 0, 0, 0.45); }
 #cine-title.show { opacity: 1; }
+#cine-title.op188 h1 { text-transform: uppercase; letter-spacing: 0.12em; }   /* (OPENING-188: THE AWAKENING over the island) */
 #cine-title h1 { margin: 0; font-size: clamp(2.6rem, 8vw, 5.2rem); font-weight: 900; letter-spacing: 0.08em; }
 #cine-title p { margin: 0.1em 0 0; font-size: clamp(1.1rem, 2.8vw, 1.8rem); font-weight: 500; letter-spacing: 0.32em; text-transform: uppercase; }
 #cine-skip { position: absolute; right: max(16px, 2.5vw); bottom: max(16px, 3vh); pointer-events: auto; cursor: pointer; user-select: none;
