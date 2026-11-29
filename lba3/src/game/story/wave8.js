@@ -87,7 +87,7 @@ export const DEEDS = [
   { id: 'matto', done: (f) => has(f, 'dx_qc_open'), start: (f) => has(f, 'dx_qc_heard') },
   { id: 'boat', done: (f) => has(f, 'w4b_won'), start: (f) => has(f, 'w4b_hook') },
   { id: 'letters', done: (f) => has(f, 'w4l_given'), start: (f) => has(f, 'w4l_ask') },
-  { id: 'raph', done: (f) => has(f, 'w4r_found'), start: (f) => has(f, 'w4r_card', 'w4r_fenn') },
+  { id: 'raph', done: (f) => has(f, 'w4r_found'), start: (f) => has(f, 'w4r_card', 'w4r_fenn') && !f.w4r_case },   // (P211: not while the case is already in his pocket)
   { id: 'cistern', done: (f) => has(f, 'w5c_open'), start: (f) => has(f, 'w5c_ask', 'w5c_fill') },
   { id: 'breath', done: (f) => has(f, 'w5b_done'), start: (f) => has(f, 'w5b_ask', 'w5b_1', 'w5b_2', 'w5b_3') },
   { id: 'pippa', done: (f) => has(f, 'w7m_done'), start: (f) => has(f, 'w7m_hook') },
