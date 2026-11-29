@@ -1415,6 +1415,7 @@ class Game {
     const hold = this.testFreeze ? null : (this.gfxHold = { t: performance.now() });
     this.warmShadows();
     warmPassPrograms(R, this.renderer.composer);
+    this.renderer.warmTargets();   // (PERF-200: bloom's targets, if it just came on, made now under the hold, not on the next frame shown)
     this.warmMenus();
     this.lightPool.update(this.state === 'title' || this.state === 'loading' ? this.camera.position : this.hero.pos);
     this.renderer.precompile().catch(() => {}).finally(() => { if (hold && this.gfxHold === hold) this.gfxHold = null; });
@@ -2603,6 +2604,7 @@ class Game {
       this.renderer.timer = this.benching ? this.renderer.timer : this.autoQ.timer();
       return;
     }
+    this.autoQ?.handPicked();   // (PERF-200: Auto's queued step dropped; the governor runs only under Auto: autoapply.js governing)
     this.renderer.setKnobs(null);
     if (!this.benching) this.renderer.timer = null;
     this.renderer.setQuality(s.quality); this.env?.setShadowQuality(s.quality); this.syncLamps();
