@@ -61,7 +61,7 @@ export class Lines {
     const g = this.game, f = this.f, key = this.story.cur?.key;
     if (!VEH2 || g.hero?.body === 'zoe') return false;
     if (key === 'project') { if (f.c1_ship) return false; } else if (key !== 'home') return false;
-    // (Doran on Citadel, by his harbour: where the story has him, or walking back to it from the boat)
+    // (Doran on Citadel, by his harbour: where the story has him, or standing by his boat after a ride)
     const n = this.npc('doran'), p = n?.placed;
     return !!(n?.present && p && Math.hypot(p.x - (-118), p.z - 45) < 6 && Math.hypot(n.pos.x - p.x, n.pos.z - p.z) < 20);
   }
@@ -112,7 +112,9 @@ export class Lines {
       line: { kind: 'boat', region: 'citadel', parked: () => B, home, water: true, ...SEATS.boat,
         stand: home ? { x: Bh.x, z: Bh.z, rot: Bh.rot } : { x: s.stand[0], z: s.stand[1], rot: -Math.PI / 2 },
         in: home ? toHarbour : toLight, out: home ? toLight : toHarbour,
-        crewOff: home && s.crewOff ? { ...s.crewOff } : null,
+        // (in chapter 2 he is put straight on his place at the film's end: his walk to the spaceport, c1_radio, starts
+        //  from there, and from the leg's tip it would cross the crates and the slip)
+        crewOff: home && s.crewOff && this.story.cur?.key === 'home' ? { ...s.crewOff } : null,
         onHide: (on) => W.mooring?.setHidden?.(on) } };
   }
 

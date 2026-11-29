@@ -247,12 +247,14 @@ function seatHero(g, C, land, dt) {
 // the boat slow, backing out of its berth first. Nobody collides with the copy: it exists only while a film plays.
 //   p.line: { kind: 'yacht' | 'boat', region, parked() → Object3D, out, in, home (this stop is the craft's home berth),
 //             water (it floats: at the parked one's height), hero: { seat: [x, y, z], anim }, crew: { npc, seat, anim },
-//             crewOff: { x, z, a, way: [[x, z]…] } (home: where the owner steps off to, and his way on to his own place),
+//             crewOff: { x, z, a, unseen } (home: where the owner steps off to; unseen: he stands there until neither he
+//             nor his own place is in view, then is put on it),
 //             onHide(on) (the line's own things hidden with the craft: the boat's bow line) }
 export const LINE = { yacht: { acc: 4.5, v: 11, inLen: 14, away: 6 }, boat: { acc: 1.6, v: 4.5, inLen: 6, away: 16 } };
 function stageLine(g, p) {
   const Ln = p.line, src = Ln?.parked?.();
   if (!src || !Ln.out || !Ln.in) return null;
+  AWAY?.();   // (a ride taken while the last one's craft still goes home: that one ends now, under the film's black, first)
   src.updateWorldMatrix(true, true);
   const pos = V(), quat = new THREE.Quaternion(), scale = V();
   src.matrixWorld.decompose(pos, quat, scale);
@@ -282,11 +284,11 @@ function backCrew(C) {
   const n = C.npc; if (!n || !C.held) return;
   C.held = false; n.controlled = C.wasControlled;
   if (n.present) { n.rig.root.visible = true; if (n.shadow) n.shadow.visible = true; }
-  // (home: he stepped off with Twinsen; on from there to his own place, his own way round the water)
+  // (home: he stepped off with Twinsen; where his copy stepped to, or his own place)
   const P = C.crewPlace; C.crewPlace = null;
   if (P && n.present) {
-    const way = (P.way || []).map(([x, z]) => ({ op: 'goto', x, z, speed: 1 }));
-    n.placeAt({ x: P.x, z: P.z, a: P.a, ...(way.length ? { track: way } : {}) });
+    const on = n.placed && Math.hypot(n.placed.x - P.x, n.placed.z - P.z) < 0.05;
+    n.placeAt(on ? n.placed : { x: P.x, z: P.z, a: P.a });   // (his own place as the story gave it, its pose with it)
     if (P.unseen) homeUnseen(C.g, n, n.placed);
   }
 }
@@ -337,9 +339,11 @@ function seatLine(g, C, dt) {
 function lineLeave(C) { const R = C.line.out; return { at: (t) => { const s = lineS(C.K, t, R.L); return { ...R.at(s), s }; } }; }
 // once he is off at a stop that is not its home, the craft goes on home along its way, in play, until it is out of the
 // camera's view (or its time is up, or he goes indoors or travels): it never vanishes in view if it can help it
+let AWAY = null;   // (the craft going home now, if any: ends it)
 function lineAway(g, C, t) {
   const U = g.world.updaters, t0 = t, R = C.line.out, K = C.K, region = C.line.region || 'citadel'; C.twin.name = 'lineAway';
   let over = false;
+  const stop = () => { if (over) return; over = true; AWAY = null; endCraft(C); const i = U.indexOf(u); if (i >= 0) U.splice(i, 1); };
   const u = (dt) => {
     if (over) return;
     t += dt;
@@ -349,9 +353,9 @@ function lineAway(g, C, t) {
       const cam = g.camera; _fm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); _fr.setFromProjectionMatrix(_fm);
       gone = t - t0 > 0.3 && !_fr.intersectsSphere(_fs.set(C.twin.position, 4.5));
     }
-    if (gone) { over = true; endCraft(C); Promise.resolve().then(() => { const i = U.indexOf(u); if (i >= 0) U.splice(i, 1); }); }
+    if (gone) { over = true; AWAY = null; endCraft(C); Promise.resolve().then(() => { const i = U.indexOf(u); if (i >= 0) U.splice(i, 1); }); }
   };
-  U.push(u);
+  U.push(u); AWAY = stop;
 }
 
 // the point's landing spot (where he steps off) and the direction from the craft toward it
