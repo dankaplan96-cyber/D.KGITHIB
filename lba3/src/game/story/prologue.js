@@ -408,7 +408,7 @@ export class Prologue extends ChapterBase {
         g.searched.push(it.spot.id);
         h.hasBall = true;
         // (I-24: the found-object box and dance first, as LBA2 shows the ball when it is taken; then his line and the keys)
-        g.found('ball', 'it_ball', () => g.say('n_hero', t('pr_cupboard'), () => { g.hud.toast('pr_toast_ball', { ball: g.hud.key('ball'), map: g.hud.key('map') }); g.updateObjective(); g.save(false); }, h));
+        g.found('ball', 'it_ball', () => g.say('n_hero', t('pr_cupboard'), () => { g.hud.toast('pr_toast_ball', { ball: g.hud.kref('ball'), map: g.hud.kref('map') }); g.updateObjective(); g.save(false); }, h));
         return true;
       case 'well':
         if (f.prologueDone) { g.say('n_hero', t('pr_well_after'), null, h); return true; }
@@ -422,7 +422,7 @@ export class Prologue extends ChapterBase {
             const near = (id) => { const n = this.speaker(id); return n?.present && n.distTo(h) < 9; };
             const lines = [['hero', 'pr_well_stuck'], ...(near('gilbert') ? [['gilbert', 'pr_gil_kick']] : []), ...(near('gilbert') && near('mira') ? [['mira', 'pr_mira_kick']] : [])];
             // (INTERACT-PICK, P115 (6): the keys come with Gilbert's "Give it a good kick", not 10 s later after the talk)
-            const keys = (i, id, key) => { if (key === 'pr_gil_kick' && g.tutorial?.tips) g.hud.toast('pr_nudge_kick', { b: g.hud.key('b3'), k: g.hud.key('interact') }, 4200); };
+            const keys = (i, id, key) => { if (key === 'pr_gil_kick' && g.tutorial?.tips) g.hud.toast('pr_nudge_kick', { b: g.hud.kref('b3'), k: g.hud.kref('interact') }, 4200); };
             this.chain(lines, () => { g.updateObjective(); g.save(false); }, keys);
             return true;
           }
@@ -438,7 +438,7 @@ export class Prologue extends ChapterBase {
         return true;
       case 'rocks':
         // (the jump's keys, as at the Whispering Cliffs' stones: main.js hitTarget)
-        this.chain([['hero', 'pr_rocks_look']], () => g.hud.toast('hint_jump', { b: g.hud.key('b2'), k: g.hud.key('action') }));
+        this.chain([['hero', 'pr_rocks_look']], () => g.hud.toast('hint_jump', { b: g.hud.kref('b2'), k: g.hud.kref('action') }));
         return true;
       case 'stones':
         f.pr_stones = true;
@@ -998,8 +998,8 @@ export class Prologue extends ChapterBase {
     if (this.pending && g.state === 'play' && (this.pending.t -= dt) <= 0) { const fn = this.pending.fn; this.pending = null; fn(); }
     // a nudge for a player stuck at the lid or at Doran's nap (HINTS-LESS: once, after a while, never for one who gets it)
     const W = g.world, near = (x, z, r) => !g.room && Math.hypot(h.pos.x - x, h.pos.z - z) < r;
-    this.nudge(dt, 'lid', f.pr_lidStuck && !f.pr_lidOpen && !f.inWell && near(W.well.x, W.well.z, 10), 30, 'pr_nudge_kick', { b: g.hud.key('b3'), k: g.hud.key('interact') });
-    if (B) this.nudge(dt, 'bell', f.metXil && !f.pr_bell && !f.stamp && near(B.x, B.z, 14), 35, 'pr_nudge_bell', { ball: g.hud.key('ball') });
+    this.nudge(dt, 'lid', f.pr_lidStuck && !f.pr_lidOpen && !f.inWell && near(W.well.x, W.well.z, 10), 30, 'pr_nudge_kick', { b: g.hud.kref('b3'), k: g.hud.kref('interact') });
+    if (B) this.nudge(dt, 'bell', f.metXil && !f.pr_bell && !f.stamp && near(B.x, B.z, 14), 35, 'pr_nudge_bell', { ball: g.hud.kref('ball') });
     // overhearing the kids (Discreet mode, close and quiet)
     if (!g.room && !f.overheard && h.behaviour === 'discreet') {
       const tim = this.speaker('tim');

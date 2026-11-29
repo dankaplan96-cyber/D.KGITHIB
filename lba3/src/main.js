@@ -58,6 +58,8 @@ import { koGone } from './game/death.js';
 import { tick as tickMarks, warmMark } from './game/noticemark.js';   // (BEHAVIOUR-MODES: the enemies' "?" / "!")
 import { BehaviourMenu } from './game/behmenu.js';
 import { HUD } from './game/hud.js';
+import { padGlyph, ctrlHtml, Glyphs } from './game/padglyph.js';   // (CONTROLS-157: the pad's buttons as glyphs)
+import './game/text/controls157.js';
 import { Inventory } from './game/inventory.js';
 import { Tutorial } from './game/tutorial.js';   // (OPENING-TUT: the control tips)
 import { FoundObject } from './game/found.js';
@@ -306,9 +308,21 @@ const SHOP = [
   { id: 'clover', key: 'shop_clover', price: 22 },
 ];
 
+// CONTROLS-157 (P157): each device's own camera tuning and the pad's button names (Settings → Controls → Advanced).
+// The defaults are the game's rates before: sensitivity 1, nothing inverted, the sticks' dead zone 0.18.
+const CAM_TUNE_DEFAULTS = { kbCamSens: 1, kbInvert: 'off', padCamSens: 1, padInvert: 'off', padDead: 0.18, padGlyphs: 'auto' };
+const INVERTS = ['off', 'y', 'x', 'xy'];
+function checkCamTune(s) {
+  const num = (k, lo, hi) => { const v = +s[k]; s[k] = Number.isFinite(v) ? Math.min(hi, Math.max(lo, Math.round(v * 100) / 100)) : CAM_TUNE_DEFAULTS[k]; };
+  num('kbCamSens', 0.25, 2); num('padCamSens', 0.25, 2); num('padDead', 0.05, 0.4);
+  for (const k of ['kbInvert', 'padInvert']) if (!INVERTS.includes(s[k])) s[k] = 'off';
+  if (!['auto', 'xbox', 'ps'].includes(s.padGlyphs)) s.padGlyphs = 'auto';
+}
+
 class Game {
   constructor() {
-    this.settings = { lang: 'en', controls: 'classic', camera: 'follow', autoControls: 'on', camDist: 'far', hud: 'lba', visual: '2026', quality: 'high', res: 'auto', fps: 'auto', aa: 'msaa', music: 0.55, sfx: 0.8, voice: 0.8, voiceMode: 'real', textSpeed: 'normal', autoTalk: (typeof navigator !== 'undefined' && navigator.webdriver) ? 'off' : 'on', textSize: 'normal', shake: 'on', weather: 'on', difficulty: 'normal', aimAssist: 'normal', lockMode: 'toggle', minimap: 'north', tips: 'on', ...store.get(SET_KEY) };
+    this.settings = { lang: 'en', controls: 'classic', camera: 'follow', autoControls: 'on', camDist: 'far', hud: 'lba', visual: '2026', quality: 'high', res: 'auto', fps: 'auto', aa: 'msaa', music: 0.55, sfx: 0.8, voice: 0.8, voiceMode: 'real', textSpeed: 'normal', autoTalk: (typeof navigator !== 'undefined' && navigator.webdriver) ? 'off' : 'on', textSize: 'normal', shake: 'on', weather: 'on', difficulty: 'normal', aimAssist: 'normal', lockMode: 'toggle', minimap: 'north', tips: 'on', ...CAM_TUNE_DEFAULTS, ...store.get(SET_KEY) };
+    checkCamTune(this.settings);   // (CONTROLS-157: each device's camera tuning, the pad's button names)
     if (!['lba', 'follow', 'free'].includes(this.settings.camera)) this.settings.camera = 'lba';
     // (the user, 4.11: the camera's default distance is Medium; a stored Far from before this default moves once)
     if (!this.settings.camDistV2) { if (this.settings.camDist === 'far') this.settings.camDist = 'medium'; this.settings.camDistV2 = 1; store.set(SET_KEY, this.settings); }
@@ -1852,7 +1866,7 @@ class Game {
     if (id === 'settings') { this.syncSettingsUI(); this.setTabTo(this.setTab || 'game'); }
     if (id === 'savegame' || id === 'loadgame' || id === 'expslot') this.buildSlots(id);
     if (id === 'slotconfirm') this.buildSlotConfirm();
-    if (id === 'controls') this.buildRebind();   // (UI-PASS: before the selection is drawn: on a first opening it fell on Reset)
+    if (id === 'controls') { this.ctab = this.input.lastDevice === 'pad' ? 'pad' : 'kbd'; this.buildRebind(); }   // (UI-PASS: before the selection is drawn: on a first opening it fell on Reset; CONTROLS-157: the device in use's list)
     if (id === 'pause') { $('#pause-msg').textContent = ''; $('#btn-save').classList.toggle('blocked', !!this.saveBlockReason()); }
     this.screenT = 0;
     this.menuSel = 0;
@@ -1864,9 +1878,9 @@ class Game {
   menuButtons() {
     if (!this.screen) return [];
     if (this.screen === 'settings') return this.settingsItems();
-    const keys = this.screen === 'controls' ? '#rebind .keybtn, ' : '';
+    const keys = this.screen === 'controls' && this.ctab !== 'pad' ? '#rebind .keybtn, ' : '';   // (CONTROLS-157: the gamepad's list has no keys to pick)
     // (a button not shown — the desktop's Quit Game in a browser, the developer tools without their flag — is not a stop)
-    return [...document.querySelectorAll(`#${this.screen} :is(${keys}.menu button):not(:disabled)`)].filter((b) => b.offsetParent !== null || !b.closest('.desktop-only, .dev-only'));
+    return [...document.querySelectorAll(`#${this.screen} :is(${keys}.menu button):not(:disabled)`)].filter((b) => (b.offsetParent !== null || !b.closest('.desktop-only, .dev-only')) && !(this.screen === 'controls' && this.ctab === 'pad' && b.dataset.act === 'resetkeys'));
   }
   focusMenu(scroll = false) {
     const btns = this.menuButtons();
@@ -1943,14 +1957,16 @@ class Game {
       return confirm;
     }
     if (slider && dir) {
-      const v = Math.round(Math.max(0, Math.min(1, +slider.value + dir * 0.05)) * 20) / 20;
+      // (CONTROLS-157: a slider's own range and step — the volumes 0..1 by 0.05 as before, a speed 0.25..2)
+      const lo = +(slider.min || 0), hi = +(slider.max || 1), st = +(slider.step || 0.05), n = Math.round(1 / st);
+      const v = Math.round(Math.max(lo, Math.min(hi, +slider.value + dir * st)) * n) / n;
       if (v !== +slider.value) { slider.value = v; slider.dispatchEvent(new Event('input', { bubbles: true })); }
     }
     return confirm && !!slider;
   }
   syncRange(r) {
-    const v = +r.value;
-    r.style.setProperty('--v', `${v * 100}%`);
+    const v = +r.value, lo = +(r.min || 0), hi = +(r.max || 1);
+    r.style.setProperty('--v', `${((v - lo) / (hi - lo || 1)) * 100}%`);   // (the filled part of the track: 0..1 as before)
     const o = r.parentElement.querySelector('output'); if (o) o.textContent = `${Math.round(v * 100)}%`;
   }
 
@@ -1982,6 +1998,7 @@ class Game {
         this.applySettings(); this.syncSettingsUI();
       }
       if (b.dataset.tab) { this.setTabTo(b.dataset.tab); this.audio.play('blip'); }
+      if (b.dataset.ctab && this.screen === 'controls') { this.ctTab(b.dataset.ctab); this.audio.play('blip'); this.menuSel = 0; this.focusMenu(); }
       if (b.classList.contains('set-fold')) { this.toggleAdvanced(); this.audio.play('blip'); }
     });
     document.querySelectorAll('[data-range]').forEach((r) => {
@@ -2377,8 +2394,12 @@ class Game {
       textSize: () => t('set_h_tsz'),
       shake: () => t('set_h_shake'),
       keys: () => t('set_h_keys'),
+      // (CONTROLS-157: each device's own rows)
+      kbCamSens: () => t('set_h_kbsens', { l: L('camL'), r: L('camR') }), kbInvert: () => t('set_h_kbinv'),
+      padCamSens: () => t('set_h_padsens'), padInvert: () => t('set_h_padinv'), padDead: () => t('set_h_dead'),
+      padGlyphs: () => t('set_h_pg_' + (s.padGlyphs === 'xbox' || s.padGlyphs === 'ps' ? s.padGlyphs : 'auto')),
       aimAssist: () => t('set_h_aa'),
-      lockMode: () => t('set_h_lm_' + (s.lockMode === 'hold' ? 'hold' : 'toggle'), { k: this.input.lastDevice === 'pad' || this.input.lastDevice === 'touch' ? this.hud.key('focus') : `${L('focus')} / right-click` }),
+      lockMode: () => t('set_h_lm_' + (s.lockMode === 'hold' ? 'hold' : 'toggle'), { k: this.input.lastDevice === 'pad' || this.input.lastDevice === 'touch' ? this.hud.key('focus') : `${L('focus')} / right-click` }),   // (CONTROLS-157: hud.key names the pad's RB / R1)
       visual: () => t('set_h_vis_' + (s.visual === '1997' ? '1997' : '2026')),
       hud: () => t('set_h_hud_' + (s.hud === 'lba' ? 'lba' : 'modern')),
       weather: () => t('set_h_wx_' + (s.weather === 'off' ? 'off' : 'on')),
@@ -2388,6 +2409,8 @@ class Game {
     hint.fps = () => { const base = t('set_h_fps_' + (s.fps === '30' ? '30' : s.fps === '60' ? '60' : 'auto')), on = this.frameRateOnScreen(); return on ? base + ' ' + t(on.even ? 'set_h_fps_even' : 'set_h_fps_screen', on) : base; };   // (PACE-ALL: Unlimited's even pace)   // (the user, 18.11: a steady 30 FPS option)
     const q = hint.quality; hint.quality = () => q() || t('set_h_q_hand');
     this._setHint = hint;
+    // (CONTROLS-157: the device in use is marked beside its heading — by words, not a colour)
+    document.querySelectorAll('#settings .set-group').forEach((h) => { const on = h.dataset.dev === (this.input.lastDevice === 'pad' ? 'pad' : 'kbd'); h.classList.toggle('in-use', on); const u = h.querySelector('.set-use'); if (u) u.textContent = on ? t('set_grp_use') : ''; });
     document.querySelectorAll('#settings [data-hint]').forEach((row) => { const h = row.querySelector('.set-hint'); if (h) h.textContent = hint[row.dataset.hint]?.() ?? ''; });
     this.settingsDesc();
   }
@@ -2397,11 +2420,13 @@ class Game {
     const el = $('#settings .set-desc'); if (!el || this.screen !== 'settings') return;
     const it = this.settingsItems()[this.menuSel], H = this._setHint || {};
     let txt = '';
-    if (it?.classList.contains('set-tabs')) txt = t('set_h_tabs', { k: this.input.lastDevice === 'pad' ? 'LB / RB' : `${keyLabel(keyFor('cycle'))} / ← →` });
+    const G = new Glyphs(this.input);   // (CONTROLS-157: a pad's LB / RB as glyphs, in the style in use)
+    if (it?.classList.contains('set-tabs')) txt = t('set_h_tabs', { k: this.input.lastDevice === 'pad' ? `${G.c('lb')} / ${G.c('rb')}` : `${keyLabel(keyFor('cycle'))} / ← →` });
     else if (it?.classList.contains('set-fold')) txt = t('set_h_fold', { list: [...it.nextElementSibling.querySelectorAll('.set-label')].map((l) => l.textContent).join(', ') });
     else if (it?.dataset.hint) txt = H[it.dataset.hint]?.() ?? '';
     // (HE-LTR: the tab bar's line is a key hint, "{keys}: turn the page": its keys before its words as in English)
-    if (el.textContent !== txt) { if (it?.classList.contains('set-tabs')) el.innerHTML = hintLine(txt); else el.textContent = txt; }
+    const plain = G.plain(txt);
+    if (el.textContent !== plain || el.dataset.k !== txt) { el.dataset.k = txt; if (it?.classList.contains('set-tabs')) el.innerHTML = G.fill(hintLine(txt)); else el.textContent = txt; }
   }
 
   // The controls screen (UI-PASS): one list, an action's key beside what it does, from the keys in use (the movement
@@ -2448,8 +2473,50 @@ class Game {
     row(t('ct_freecam'), fixed(`${L('camL')} / ${L('camR')} · ${t('ct_rdrag')}`));
     row(t('ct_mouse'), fixed(t('ct_mouse_keys')));
     el.style.setProperty('--rows', Math.ceil(el.children.length / 2));
-    $('#controls .kpad').textContent = `${t('ct_pad')}: ${t('ct_pad_text')}`;
     $('#controls .kscheme').textContent = t('ct_scheme', { s: t(classic ? 'ctrl_classic' : 'ctrl_modern') });
+    this.buildPadMap();
+    this.ctTab(this.ctab || 'kbd');
+  }
+  // CONTROLS-157: the gamepad's layout (its buttons are fixed): each control's glyph beside what it does, in the button
+  // style in use, two columns as the keyboard's list
+  buildPadMap() {
+    const el = $('#padmap'); if (!el) return;
+    const I = this.input, g = (c) => ctrlHtml(I, c);
+    const rows = [
+      [t('ct_p_move'), g('ls')], [t('ct_p_cam'), g('rs')],
+      ...['normal', 'athletic', 'aggressive', 'discreet'].map((b, i) => [t('ct_p_beh', { b: t('beh_' + b) }), g(['du', 'dr', 'dd', 'dl'][i])]),
+      [t('ct_p_a'), g('a')], [t('ct_dodge'), g('b')], [t('ct_attack'), g('x')], [t('ct_ball'), g('y')],
+      [t('ct_swap'), g('lb')], [t('ct_focus'), g('rb')], [t('ct_p_lt'), g('lt')], [t('ct_wheel'), g('rt')],
+      [t('ct_inv'), g('view')], [t('ct_pause'), g('menu')], [t('ct_view'), g('l3')], [t('ct_p_r3'), g('r3')],
+      [t('ct_p_menus'), g('dpad') + g('a') + g('b')],   // (the pages' LB / RB: the line under the list)
+    ];
+    const esc = (x) => String(x).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
+    el.innerHTML = rows.map(([d, k]) => `<div class="krow"><span class="kdesc">${esc(d)}</span><span class="kglyph">${k}</span></div>`).join('');
+    el.style.setProperty('--rows', Math.ceil(el.children.length / 2));
+  }
+  // the controls page's tab: 'kbd' (the keys, rebindable) or 'pad' (the gamepad's layout); chosen when the page opens
+  // by the device in use, turned by its tabs, Tab, or LB / RB — never by a device change while it is open
+  ctTab(tab) {
+    this.ctab = tab === 'pad' ? 'pad' : 'kbd';
+    const C = $('#controls'); if (!C) return;
+    C.dataset.ctab = this.ctab;
+    C.querySelectorAll('[data-ctab]').forEach((b) => b.setAttribute('aria-selected', b.dataset.ctab === this.ctab));
+    this.ctHint();
+  }
+  // the line under the lists: how to turn to the other device's list, in the device in use
+  ctHint() {
+    const el = $('#controls .kpad'); if (!el) return;
+    const G = new Glyphs(this.input), pad = this.input.lastDevice === 'pad';
+    const txt = t('ct_tabs_k', { k: pad ? `${G.c('lb')} / ${G.c('rb')}` : keyLabel(keyFor('cycle')) });
+    el.innerHTML = G.fill(hintLine(txt));
+  }
+  // Tab (Shift+Tab), or LB / RB on a pad: the other tab (two tabs: either way is the other one); true when it turned
+  controlsTabNav() {
+    const i = this.input, pad = i.lastDevice === 'pad';
+    if (!(i.pressed('cycle') || (pad && (i.pressed('swap') || i.pressed('focus'))))) return false;
+    this.ctTab(this.ctab === 'pad' ? 'kbd' : 'pad'); this.audio.play('blip');
+    this.menuSel = 0; this.focusMenu(true);
+    return true;
   }
   // a key awaited on the controls screen is given up (B on a pad: a pad can't give a key)
   cancelRebind() { if (!this._rebindOff) return; this._rebindOff(); const k = this.menuSel; this.buildRebind(); this.menuSel = k; this.focusMenu(); this.input.clearEdges?.(); }
@@ -2464,6 +2531,12 @@ class Game {
     const s = this.settings, was = this._applied || {}, now = { ...s, keys: JSON.stringify(s.keys || {}) };
     const changed = (k) => now[k] !== was[k];
     if (changed('keys') || changed('controls')) { setKeyScheme(s.controls); applyBindings(s.keys || {}); }
+    // CONTROLS-157: each device's camera tuning and the pad's button names
+    checkCamTune(s);
+    { const inv = (v) => ({ invX: v === 'x' || v === 'xy', invY: v === 'y' || v === 'xy' });
+      Object.assign(this.input.tune.kbd, { sens: s.kbCamSens }, inv(s.kbInvert));
+      Object.assign(this.input.tune.pad, { sens: s.padCamSens, dead: s.padDead }, inv(s.padInvert));
+      this.input.padStyle = s.padGlyphs; }
     if (changed('lang') || changed('keys')) {
       setLang(s.lang);
       document.documentElement.lang = s.lang;
@@ -3472,6 +3545,19 @@ class Game {
     if (this.screen === 'settings') this.syncSettingsUI();
   }
 
+  // CONTROLS-157: the device in use (or the pad's button style) changed: the page says which (body[data-dev], for the
+  // glyphs' styles), the HUD's badges and toasts follow (hud.deviceChanged), the open inventory and the controls page
+  // redraw their key lines; the prompt, the tips, the Holomap's line and Settings follow on their own next frame
+  deviceHints() {
+    const I = this.input, d = I.lastDevice, key = d + (d === 'pad' ? ':' + I.style() : '');
+    if (key === this._hintDevKey) return;
+    this._hintDevKey = key;
+    if (typeof document !== 'undefined') document.body.dataset.dev = d;
+    this.hud?.deviceChanged?.();
+    if (this.state === 'inventory' && this.inventory?.el && !this.inventory.el.classList.contains('hidden')) this.inventory.render();
+    if (this.screen === 'controls' && !this._rebindOff) this.ctHint();
+  }
+
   step(seconds, dt = 1 / 60) {
     this._transBudget = null;
     for (let t = 0; t < seconds; t += dt) this.frame(dt, false);
@@ -3484,6 +3570,7 @@ class Game {
     const input = this.input;
     input.update();
     this.controlsByDevice();
+    this.deviceHints();
 
     this.updateTransition(dt);
     driveMouth(this);   // (FACES-HANDS: the speaker's mouth follows the voice's syllables)
@@ -3597,6 +3684,7 @@ class Game {
     if (i.menu('back') && CHILD_SCREENS.has(this.screen)) { this.audio.play('select'); this.act('back'); return true; }
     if (this.screen === 'settings' && this.settingsNav(btns)) return false;
     if (this.screen === 'loadgame' && this.slotNav(btns)) return false;
+    if (this.screen === 'controls' && this.controlsTabNav()) return false;
     if (this.screen === 'controls' && this.keysNav(btns)) return false;
     // (UI-PASS: answers side by side — the confirmations, the controls' Reset and Back — take left / right too)
     const lr = i.menu('right') ? 1 : i.menu('left') ? -1 : 0, cur = btns[this.menuSel], row = cur?.parentElement;
@@ -3700,7 +3788,7 @@ class Game {
     if (!this.room) this.world.zones.update(h.pos, { enter: (z) => this.onZoneEnter(z) });
     this.checkDoors();
     this.story.update(dt);
-    if (this._jumpHintT > 0 && (this._jumpHintT -= dt) <= 0) this.hud.toast('hint_jump', { b: this.hud.key('b2'), k: this.hud.key('action') });
+    if (this._jumpHintT > 0 && (this._jumpHintT -= dt) <= 0) this.hud.toast('hint_jump', { b: this.hud.kref('b2'), k: this.hud.kref('action') });
     if (this.state !== 'play') return;
 
     // remember a safe spot to return to after a fall

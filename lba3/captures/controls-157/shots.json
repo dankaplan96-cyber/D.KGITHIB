@@ -1,0 +1,42 @@
+[
+ {
+  "id": "hud-kbd",
+  "label": "Keyboard: prompt, mode caption, toast, behaviour bar",
+  "file": "hud-kbd.png"
+ },
+ {
+  "id": "hud-pad",
+  "label": "Gamepad (A B X Y): the same hints",
+  "file": "hud-pad.png"
+ },
+ {
+  "id": "hud-ps",
+  "label": "Gamepad (✕ ○ □ △): the same hints",
+  "file": "hud-ps.png"
+ },
+ {
+  "id": "inv-pad",
+  "label": "Gamepad: the inventory's lines",
+  "file": "inv-pad.png"
+ },
+ {
+  "id": "hud-pad-he",
+  "label": "Hebrew, gamepad: only the text right to left",
+  "file": "hud-pad-he.png"
+ },
+ {
+  "id": "settings-pad",
+  "label": "Settings, Controls, Advanced: each device's camera tuning",
+  "file": "settings-pad.png"
+ },
+ {
+  "id": "controls-kbd",
+  "label": "Controls page: keyboard + mouse",
+  "file": "controls-kbd.png"
+ },
+ {
+  "id": "controls-pad",
+  "label": "Controls page: gamepad",
+  "file": "controls-pad.png"
+ }
+]

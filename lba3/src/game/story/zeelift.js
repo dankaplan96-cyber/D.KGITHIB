@@ -442,7 +442,7 @@ export class LiftThread {
     h.angle = L.handle.a;
     this._holdFn ||= (dt, input) => this.holdStep(dt, input);
     g.heroHold = this._holdFn;
-    g.hud.toast('zt_toast_handle', { u: g.hud.key('up'), d: g.hud.key('down'), e: g.hud.key('interact') }, 6500);
+    g.hud.toast('zt_toast_handle', { u: g.hud.kref('up'), d: g.hud.kref('down'), e: g.hud.kref('interact') }, 6500);
   }
   letGo() {
     const g = this.game, L = this.L;

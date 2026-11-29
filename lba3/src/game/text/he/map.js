@@ -9,7 +9,7 @@ Object.assign(STR.he, {
   map_north: 'צ',
   // the controls line under the Holomap
   map_hint_kbd: '{move}: תזוזה · {zoom} או גלגלת: זום · {centre}: טווינסן · {whole}: כל המפה · {close}: סגירה',
-  map_hint_pad: 'סטיק שמאלי: תזוזה · LT / RT: זום · R3: טווינסן · L3: כל המפה · B: סגירה',
+  map_hint_pad: '{move}: תזוזה · {zoom}: זום · {centre}: טווינסן · {whole}: כל המפה · {close}: סגירה',
   map_hint_touch: 'גרירה: תזוזה · צביטה: זום',
   map_key_door: 'דלת שנכנסת בה',
   map_key_travel: 'נסיעה',

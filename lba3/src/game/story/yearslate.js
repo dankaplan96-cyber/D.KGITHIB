@@ -31,6 +31,7 @@
 //   dx_tyl_all (her word for a full album said). A knock or a view in progress is not saved.
 import * as THREE from 'three';
 import { t, STR } from '../i18n.js';
+import { keyHtml } from '../padglyph.js';   // (CONTROLS-157)
 import { ChapterBase } from './base.js';
 import { buildYearsLate, capture, spotWorld, SPOTS, SPOT_IDS, NARA } from '../yearslate.js';
 import { zhomeDoors, zhomeExit, ZH } from '../zhomes.js';
@@ -343,7 +344,7 @@ export class TwelveYears extends ChapterBase {
       + `<div style="margin-top:0.8em;display:flex;flex-wrap:wrap;gap:0.4em">${(Array.isArray(stamps) ? stamps : []).map((s, i) => `<span style="font-family:Rubik,sans-serif;font-weight:bold;font-size:0.68em;color:${i ? '#8a2a2a' : '#2a4a7a'};border:2px solid currentColor;border-radius:${i ? 3 : 12}px;padding:1px 5px;transform:rotate(${(i % 2 ? 4 : -5) + i}deg);opacity:0.8">${esc(s)}</span>`).join('')}</div>`;
     const keys = document.createElement('div');
     keys.style.cssText = 'flex-basis:100%;text-align:center;color:#fff;opacity:0.85;text-shadow:0 1px 2px #000;';
-    keys.innerHTML = t('tyl_card_keys', { e: `<kbd>${esc(g.input.label?.('interact') ?? 'E')}</kbd>` });
+    keys.innerHTML = t('tyl_card_keys', { e: keyHtml(g.input, 'interact') });
     el.append(front, back, keys);
     el.style.display = 'flex';
     return true;
@@ -431,7 +432,7 @@ export class TwelveYears extends ChapterBase {
     if (V.pic && c._for !== V.pic) { c.width = V.pic.width; c.height = V.pic.height; c.getContext('2d').drawImage(V.pic, 0, 0); c._for = V.pic; }
     c.style.opacity = V.then && V.pic ? '1' : '0';
     el.querySelector('.tyltag').textContent = t(V.then ? 'tyl_then' : 'tyl_now');
-    const I = g.input, kb = (a) => `<kbd>${esc(I.label?.(a) ?? a)}</kbd>`;
+    const I = g.input, kb = (a) => keyHtml(I, a);   // (CONTROLS-157: a pad's button as its glyph)
     el.querySelector('.tylcap').innerHTML = `<div style="color:#ffe8b0;font-style:italic">${esc(t('tyl_cap_' + V.id))}</div><div style="opacity:0.85;font-size:0.9em;margin-top:3px">${t('tyl_album_keys', { e: kb('interact'), b: kb('pause') })}</div>`;
     el.style.display = 'block';
   }

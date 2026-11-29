@@ -263,7 +263,7 @@ export class Kit2 extends ChapterBase {
     this.f.e2_hide = true;   // (POCKET-SET: Arthur's valve is hidden in the house to try it on)
     if (this.set) this.set.grp.visible = false;
     // (the key that holds it out: the tip panel says it while the valve is to find (tutorial.js 'pset'); tips off: a toast)
-    g.found('pocketset', 'it_pocketset', () => { if (!g.tutorial?.tips) g.hud.toast('e2_toast_sethow', { r: g.hud.key('swap'), w: g.hud.key('weapons'), k: g.hud.key('attack') }); });
+    g.found('pocketset', 'it_pocketset', () => { if (!g.tutorial?.tips) g.hud.toast('e2_toast_sethow', { r: g.hud.kref('swap'), w: g.hud.kref('weapons'), k: g.hud.kref('attack') }); });
     g.hud.stats?.(g.hero);
     g.save(false);
   }
@@ -277,7 +277,7 @@ export class Kit2 extends ChapterBase {
     this.chain(lines, () => {
       if (A.lance) return;
       A.lance = true; A.water = LANCE.tank;
-      g.found('lance', 'it_lance', () => g.hud.toast('e2_toast_lancehow', { r: g.hud.key('swap'), w: g.hud.key('weapons'), k: g.hud.key('attack') }));
+      g.found('lance', 'it_lance', () => g.hud.toast('e2_toast_lancehow', { r: g.hud.kref('swap'), w: g.hud.kref('weapons'), k: g.hud.kref('attack') }));
       g.hud.stats?.(g.hero);
       g.save(false);
     });

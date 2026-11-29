@@ -35,6 +35,7 @@
 import * as THREE from 'three';
 import { t, keyHints } from './i18n.js';
 import { keyFor, keyLabel } from '../engine/input.js';
+import { keyHtml } from './padglyph.js';
 import './text/opening.js';
 import './text/wswitch.js';   // (WEAPON-SWITCH / POCKET-SET: the two tips anywhere in the game)
 
@@ -128,7 +129,7 @@ export class Tutorial {
 
   // ---------------------------------------------------------------- bindings, in the device in use
   dev() { return this.g.input?.lastDevice || 'kbd'; }
-  key(a) { return `<kbd>${esc(this.g.hud?.key?.(a) || keyLabel(keyFor(a)))}</kbd>`; }
+  key(a) { return this.g.input?.hintOf ? keyHtml(this.g.input, a) : `<kbd>${esc(this.g.hud?.key?.(a) || keyLabel(keyFor(a)))}</kbd>`; }   // (CONTROLS-157: a pad's button as its glyph)
   // the behaviours: a key each on the keyboard and pad (1–4 / the d-pad), the cycle button on a touch screen
   mode(n) { return this.dev() === 'touch' ? this.key('cycle') : this.key('b' + n); }
   classic() { return this.g.settings?.controls !== 'modern'; }
@@ -194,13 +195,13 @@ export class Tutorial {
     const g = this.g, d = this.dev(), K = (a) => this.key(a);
     switch (id) {
       case 'move':
-        if (d === 'pad') return t('tut_move_pad');
+        if (d === 'pad') return t('tut_move_pad', { k: K('move') });
         if (d === 'touch') return t('tut_move_touch');
         return this.classic() ? t('tut_move_classic', { w: K('up'), lr: K('left') + K('right') }) : t('tut_move', { k: K('up') + K('left') + K('down') + K('right') });
       case 'inventory': return t('tut_inv', { k: K('inventory') });
       case 'camera':
-        if (g.settings.camera === 'lba') return t('tut_cam_lba', { k: d === 'pad' ? '<kbd>R3</kbd>' : K('recenter') });
-        return d === 'pad' ? t('tut_cam_pad') : d === 'touch' ? t('tut_cam_touch') : t('tut_cam', { k: K('camL') + K('camR') });
+        if (g.settings.camera === 'lba') return t('tut_cam_lba', { k: K('recenter') });
+        return d === 'pad' ? t('tut_cam_pad', { k: K('cam') }) : d === 'touch' ? t('tut_cam_touch') : t('tut_cam', { k: K('camL') + K('camR') });
       case 'athletic': return t('tut_athletic', { k: this.mode(2) });
       case 'jump': return t('tut_jump', { k: K('action') });
       case 'ball': {

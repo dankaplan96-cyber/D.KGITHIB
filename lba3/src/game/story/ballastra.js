@@ -483,7 +483,7 @@ export class Ballastra extends ChapterBase {
   // STUCK-190: what breaks a stuck thing, said once after its first look (saved: p190_br_<id>): a blow (any melee), or a blade
   blowHow(id, key = 'p190_break_blow') {
     const g = this.game, f = this.f; if (f['p190_br_' + id]) return; f['p190_br_' + id] = true;
-    g.hud.toast(key, { k: g.hud.key('attack'), b: g.hud.key('b3'), e: g.hud.key('interact') }, 4200);
+    g.hud.toast(key, { k: g.hud.kref('attack'), b: g.hud.kref('b3'), e: g.hud.kref('interact') }, 4200);
   }
   meleeHit(o) {
     const g = this.game, f = this.f, r = this.room(), h = g.hero;

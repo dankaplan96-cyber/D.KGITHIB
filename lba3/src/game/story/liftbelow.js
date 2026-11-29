@@ -142,7 +142,7 @@ export class LiftBelow extends ChapterBase {
       B.setCalm(!!f.zo_blow); B.setBox(!!f.zo_box);
       if (!this.blow) {
         const R = this.built('wm_blow');
-        this.blow = new Blow(this.game, R, B); this.blow.onBeaten = () => this.blowBeaten(); this.blow.onHint = (k) => this.game.hud.toast(k, { k: this.game.hud.key('attack') }, 3200);
+        this.blow = new Blow(this.game, R, B); this.blow.onBeaten = () => this.blowBeaten(); this.blow.onHint = (k) => this.game.hud.toast(k, { k: this.game.hud.kref('attack') }, 3200);
         // (a ball target that follows it while it is awake: the ball's aim finds it, and goes through its gas)
         this._blowT = { x: 0, y: 0, z: 0, r: 1.45, material: 'flesh', result: 'switch', done: true, onHit: (p) => this.blow.puff(p) };
         R.ballTargets.push(this._blowT);
@@ -341,7 +341,7 @@ export class LiftBelow extends ChapterBase {
       f.zo_glove = own ? 'own' : 'given';
       const after = () => this.chain([['zo_gant', 'zo_gant_lamps']], () => g.save(false));
       if (own) this.chain([['zo_gant', 'zo_gant_glove_own']], after);
-      else this.chain([['zo_gant', 'zo_gant_glove']], () => this.story.arsenal.gain('glove', 'it_glove', () => { g.hud.toast('zo_toast_glove', { r: g.hud.key('swap'), k: g.hud.key('attack'), w: g.hud.key('weapons') }, 4200); after(); }));
+      else this.chain([['zo_gant', 'zo_gant_glove']], () => this.story.arsenal.gain('glove', 'it_glove', () => { g.hud.toast('zo_toast_glove', { r: g.hud.kref('swap'), k: g.hud.kref('attack'), w: g.hud.kref('weapons') }, 4200); after(); }));
     });
     const ask = () => {
       const items = [...(f.zo_billShown ? [] : [{ key: 'zo_m_bill', id: 'bill' }]), ...(f.zo_murals && !f.zo_muralsTold ? [{ key: 'zo_m_murals', id: 'murals' }] : []), { key: 'zo_m_leave', id: 'leave' }];
@@ -560,7 +560,7 @@ export class LiftBelow extends ChapterBase {
     const armed = !!h.arms?.glove;
     if (B.state === 'asleep') {
       if (h.pos.x > WM.blow.wake && !h.dead) {
-        if (armed) { B.wake(); g.audio.setMood('boss'); g.hud.toast('zo_blow_wake', { k: g.hud.key('attack') }, 4500); }
+        if (armed) { B.wake(); g.audio.setMood('boss'); g.hud.toast('zo_blow_wake', { k: g.hud.kref('attack') }, 4500); }
         else if (!this.sleepSaid) { this.sleepSaid = true; this.chain([['hero', 'zo_blow_asleep']]); }
       }
     }

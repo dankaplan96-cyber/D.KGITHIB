@@ -155,7 +155,7 @@ class RoofThread {
     this._holdFn ||= (dt, input) => this.holdStep(dt, input);
     g.heroHold = this._holdFn;
     this.beat = this.scope();
-    g.hud.toast('rf_toast_shutter', { l: g.hud.key('left'), r: g.hud.key('right'), u: g.hud.key('up'), d: g.hud.key('down'), e: g.hud.key('interact') }, 6500);
+    g.hud.toast('rf_toast_shutter', { l: g.hud.kref('left'), r: g.hud.kref('right'), u: g.hud.kref('up'), d: g.hud.kref('down'), e: g.hud.kref('interact') }, 6500);
   }
   letGo() {
     const g = this.game, S = this.S;

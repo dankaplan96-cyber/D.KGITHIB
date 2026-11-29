@@ -67,6 +67,23 @@ export function keyLabel(code) {
 // View: inventory · Menu: pause · L3: camera distance · R3: switch target (recenter when nothing is focused)
 const PADMAP = { action: [0], dodge: [1], attack: [2], ball: [3], swap: [4], focus: [5], map: [6], wheel: [6], weapons: [7], inventory: [8], pause: [9], view: [10], r3: [11], up: [12], down: [13], left: [14], right: [15], b1: [12], b2: [15], b3: [13], b4: [14] };
 export const PAD_LABELS = { action: 'A', dodge: 'B', attack: 'X', ball: 'Y', swap: 'LB', focus: 'RB', wheel: 'LT', weapons: 'RT', map: 'LT', inventory: 'View', pause: 'Menu', view: 'L3', tswitch: 'R3', interact: 'A', b1: 'D-pad ↑', b2: 'D-pad →', b3: 'D-pad ↓', b4: 'D-pad ←' };
+// CONTROLS-157: every action a hint can name has a pad control (the keyboard's key never stands in for one on a pad):
+// the movement keys are the left stick's directions, Z / C the right stick's, Enter (recentre) R3, Tab (next behaviour)
+// the d-pad. A control's name in the two button styles (generic face positions: bottom / right / left / top); the
+// sticks' and the d-pad's names are the same in both. The glyphs drawn for them: src/game/padglyph.js.
+export const PAD_CTRL = { action: 'a', interact: 'a', dodge: 'b', attack: 'x', ball: 'y', swap: 'lb', focus: 'rb', wheel: 'lt', map: 'lt', weapons: 'rt', inventory: 'view', pause: 'menu', view: 'l3', tswitch: 'r3', recenter: 'r3', recenterPad: 'r3', b1: 'du', b2: 'dr', b3: 'dd', b4: 'dl', cycle: 'dpad', up: 'lsu', down: 'lsd', left: 'lsl', right: 'lsr', camL: 'rsl', camR: 'rsr', move: 'ls', cam: 'rs', m_ok: 'a', m_back: 'b' };
+const PAD_NAMES = {
+  xbox: { a: 'A', b: 'B', x: 'X', y: 'Y', lb: 'LB', rb: 'RB', lt: 'LT', rt: 'RT', view: 'View', menu: 'Menu', l3: 'L3', r3: 'R3' },
+  ps: { a: '✕', b: '○', x: '□', y: '△', lb: 'L1', rb: 'R1', lt: 'L2', rt: 'R2', view: 'Create', menu: 'Options', l3: 'L3', r3: 'R3' },
+};
+const PAD_SHARED = { du: 'D-pad ↑', dr: 'D-pad →', dd: 'D-pad ↓', dl: 'D-pad ←', dpad: 'D-pad', ls: 'L stick', rs: 'R stick', lsu: 'L ↑', lsd: 'L ↓', lsl: 'L ←', lsr: 'L →', rsl: 'R ←', rsr: 'R →' };
+// a control's name in a button style ('xbox' letters, 'ps' shapes)
+export function padName(ctrl, style = 'xbox') { return PAD_NAMES[style === 'ps' ? 'ps' : 'xbox'][ctrl] ?? PAD_SHARED[ctrl] ?? ''; }
+// the button style a pad's own name suggests (Sony's vendor id or its pads' names: shapes; anything else, or no name, letters)
+export function padStyleOf(pad) { return /054c|playstation|dualsense|dualshock|wireless controller/i.test(pad?.id || '') ? 'ps' : 'xbox'; }
+// how far a stick must move to make the pad the device in use, whatever dead zone is chosen (the old dead zone's 0.18:
+// a small dead zone and a drifting stick must not flip the hints and the controls scheme back and forth)
+const DEVICE_STICK = 0.18;
 const DIRS = ['up', 'down', 'left', 'right'];
 // UI-PASS: the menus' own keys, never rebound: the arrows move, Enter confirms, Esc goes back, whatever the bindings
 // (Classic's Up rebound to another key keeps the arrow working in menus; Pause rebound away from Esc keeps Esc as Back)
@@ -85,7 +102,12 @@ export class Input {
     this.mouse = { dx: 0, dy: 0, down: false, clicked: false, moved: 0, x: 0, y: 0, lastMove: -1e9, left: false, leftTap: false, right: false, rightDrag: false, rightTap: false, rightAt: 0, wheel: 0, inside: false };
     this.pad = null;
     this.padAxes = [0, 0, 0, 0];
+    this.touchCam = { dx: 0, dy: 0 };
     this.lastDevice = 'kbd';
+    // CONTROLS-157: each device's own camera tuning (Settings → Controls → Advanced; main.js applySettings). The defaults
+    // are the rates the game always had: sens 1, nothing inverted, the sticks' dead zone 0.18.
+    this.tune = { kbd: { sens: 1, invX: false, invY: false }, pad: { sens: 1, invX: false, invY: false, dead: 0.18 } };
+    this.padStyle = 'auto';   // 'auto' (by the pad's name) | 'xbox' | 'ps'
 
     addEventListener('keydown', (e) => {
       if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT')) return;
@@ -181,7 +203,7 @@ export class Input {
     }, { passive: true });
     cv.addEventListener('touchmove', (e) => {
       for (const t of e.changedTouches) if (t.identifier === camId) {
-        this.mouse.dx += (t.clientX - lx) * 1.5; this.mouse.dy += (t.clientY - ly) * 1.5;
+        this.touchCam.dx += (t.clientX - lx) * 1.5; this.touchCam.dy += (t.clientY - ly) * 1.5;   // (CONTROLS-157: its own, untouched by the mouse's tuning)
         lx = t.clientX; ly = t.clientY;
       }
     }, { passive: true });
@@ -232,8 +254,9 @@ export class Input {
     //  Twinsen: he walks with the stick itself; the d-pad picks behaviours in play)
     const kbd = DIRS.filter((d) => this.now.has(d));
     if (this.pad) {
-      const dz = (v) => (Math.abs(v) < 0.18 ? 0 : v);
+      const dead = this.tune.pad.dead, dz = (v) => (Math.abs(v) < dead ? 0 : v);   // (CONTROLS-157: the dead zone chosen; 0.18 as before)
       this.padAxes = [0, 1, 2, 3].map((i) => dz(this.pad.axes[i] || 0));
+      this.padId = this.pad.id || '';
       for (const [a, idx] of Object.entries(PADMAP)) {
         if (idx.some((i) => this.pad.buttons[i]?.pressed || this.padTaps.has(i))) { this.now.add(a); this.lastDevice = 'pad'; }
       }
@@ -245,7 +268,8 @@ export class Input {
       const [ax, ay] = this.padAxes;
       if (ax < -0.6) this.now.add('left'); if (ax > 0.6) this.now.add('right');
       if (ay < -0.6) this.now.add('up'); if (ay > 0.6) this.now.add('down');
-      if (this.padAxes.some((v) => v !== 0)) this.lastDevice = 'pad';
+      // (CONTROLS-157: the pad becomes the device in use past a fixed stick travel, not the dead zone chosen: 0.18 before)
+      if ([0, 1, 2, 3].some((i) => Math.abs(this.pad.axes[i] || 0) >= DEVICE_STICK)) this.lastDevice = 'pad';
     }
     this.padTaps.clear();
     this.padDirs = DIRS.filter((d) => this.now.has(d) && !kbd.includes(d));
@@ -255,9 +279,21 @@ export class Input {
   // what to show for an action on the device in use: the pad button, the touch button's glyph, or the (rebound) key.
   // The one place prompts get their labels from.
   label(a) {
-    if (this.lastDevice === 'pad') return PAD_LABELS[a] ?? '';
+    if (this.lastDevice === 'pad') return padName(PAD_CTRL[a], this.style());
     if (this.lastDevice === 'touch') { const b = document.querySelector(`[data-touch="${a}"]`); if (b) return b.textContent; }
     return keyLabel(keyFor(a));
+  }
+  // CONTROLS-157: the pad's button style in use ('xbox' letters or 'ps' shapes): the setting, or by the pad's name
+  style() {
+    if (this.padStyle === 'xbox' || this.padStyle === 'ps') return this.padStyle;
+    return padStyleOf({ id: this.padId });
+  }
+  // a pad control's name in the style in use (the controls page names every pad control, whatever the device)
+  padLabel(ctrl) { return padName(ctrl, this.style()); }
+  // what a hint shows for an action: { text, ctrl } — ctrl is the pad control when the pad is in use (its glyph), else null
+  hintOf(a) {
+    if (this.lastDevice === 'pad' && PAD_CTRL[a]) return { text: padName(PAD_CTRL[a], this.style()), ctrl: PAD_CTRL[a] };
+    return { text: this.label(a) || keyLabel(keyFor(a)), ctrl: null };
   }
   down(a) { return this.now.has(a); }
   pressed(a) { return this.now.has(a) && !this.prev.has(a); }
@@ -292,13 +328,16 @@ export class Input {
   // Camera delta (consumed).
   // (CAM-2: the stick and the keys turn it at a rate per second — 2.7 / 1.8 rad/s and 2.1 rad/s, what they did per frame
   // at 60 fps — so the same at any frame rate; the mouse by how far it moved)
+  // (CONTROLS-157: each device's sensitivity and invert — the mouse and the Z / C keys by the keyboard + mouse's, the
+  //  right stick by the pad's; a touch drag by neither. At sens 1, nothing inverted, the rates are the ones above)
   camera(dt = 1 / 60) {
-    const k = dt * 60;
-    let dx = this.mouse.dx * 0.005 + this.padAxes[2] * 0.045 * k;
-    let dy = this.mouse.dy * 0.004 + this.padAxes[3] * 0.03 * k;
-    if (this.down('camL')) dx -= 0.035 * k;
-    if (this.down('camR')) dx += 0.035 * k;
-    this.mouse.dx = this.mouse.dy = 0;
+    const k = dt * 60, K = this.tune.kbd, P = this.tune.pad;
+    const kx = K.sens * (K.invX ? -1 : 1), ky = K.sens * (K.invY ? -1 : 1), px = P.sens * (P.invX ? -1 : 1), py = P.sens * (P.invY ? -1 : 1);
+    let dx = this.mouse.dx * 0.005 * kx + this.padAxes[2] * 0.045 * k * px + this.touchCam.dx * 0.005;
+    let dy = this.mouse.dy * 0.004 * ky + this.padAxes[3] * 0.03 * k * py + this.touchCam.dy * 0.004;
+    if (this.down('camL')) dx -= 0.035 * k * kx;
+    if (this.down('camR')) dx += 0.035 * k * kx;
+    this.mouse.dx = this.mouse.dy = 0; this.touchCam.dx = this.touchCam.dy = 0;
     return { dx, dy };
   }
 

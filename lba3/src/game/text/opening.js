@@ -44,11 +44,11 @@ Object.assign(STR.en, {
   // bindings in the device in use, as <kbd> keys
   tut_move: '{k} Move',
   tut_move_classic: '{w} Walk · {lr} Turn',
-  tut_move_pad: '<kbd>Left stick</kbd> Move',
+  tut_move_pad: '{k} Move',   // (CONTROLS-157: {k} the left stick's glyph)
   tut_move_touch: 'Drag the stick to move',
   tut_inv: '{k} Open Inventory',
   tut_cam: '{k} Turn the camera · or drag with the right mouse button',
-  tut_cam_pad: '<kbd>Right stick</kbd> Turn the camera',
+  tut_cam_pad: '{k} Turn the camera',
   tut_cam_touch: 'Drag with a free finger to turn the camera',
   tut_cam_lba: '{k} Camera behind Twinsen',
   tut_athletic: '{k} Switch to Athletic: run and jump',
