@@ -297,7 +297,9 @@ export class Steam extends ChapterBase {
         return c([['ilka', f.c5_vent ? 'c5_ilka_after' : f.c5_routed ? 'c5_ilka_relief' : 'c5_ilka_2']]);
       case 'hesk':
         if (f.c5_radio && !f.c5_glider) return c([['hesk', 'c5_hesk_k1'], ['hesk', 'c5_hesk_k2']], () => { f.c5_glider = true; this.story.refreshCast({ walk: true }); g.updateObjective(); g.save(false); });
-        if (f.c5_glider) return c([['hesk', 'c5_hesk_k2']]);
+        // (the pilot tester, 29.11: asked again IN the hangar, Hesk still said "Meet me in the hangar" and gave no help with
+        //  the hatch or the glider's cover; now he answers the step in hand)
+        if (f.c5_glider) return c([['hesk', f.c5_hatch ? 'p207_hesk_board' : 'p207_hesk_hatch']]);
         return c([['hesk', 'c5_hesk_1']]);
       case 'doran': return c([['doran', 'c5_doran_1']]);
     }
