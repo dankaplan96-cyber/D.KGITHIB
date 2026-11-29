@@ -6425,3 +6425,12 @@ The user's words: "תעשה סבב שיפורים וחדות על הדמויות
 - **Cost:** the same draw calls, triangles and programs at the play camera (257 / 1,090,159 / 97, High, GTX 1050).
 - **Pictures:** `captures/chars-soft/sheet.jpg`, before|after at High on the real GPU.
 - **Note for whoever regenerates a model by its script:** re-run `softnormals.py` on it afterwards. Twinsen's sleeve-variant deltas still apply, but their replaced triangles keep the old normals.
+- **CHARS-SOFT update (29.11, later): `fix-chars-soft` is now at 250721f1.** The user, after the first pass: "everything is too sharp, too triangular … won't it be too heavy for fps? They feel plastic. Research how quality characters are built in Blender, then go on."
+  - **The new way, with no extra triangles** (`tools/blender/charlook.py`, all 80 models):
+    - Shading normals come from a rounded twin (Catmull-Clark, volume kept, thin pieces' edges kept) via Data Transfer.
+    - Ambient occlusion is baked by Cycles into a per-place table (`aoP`/`aoV`), which `characters.js` applies when building the colours. No colour key in the files changes.
+    - The soft ramp's shade goes cool for cloth and fur.
+  - **The ×6 subdivision was tried and left out:** +55 % triangles at the play camera and 373 MB of models.
+  - **Measured on the GTX at High:** the same draw calls, triangles and programs (257 / 1,090,159 / 97).
+  - **Doc:** `docs/lba-maturity/CHARS-SOFT.md`. **Pictures:** `captures/chars-soft/`.
+  - **Waiting for the user's approval.**
