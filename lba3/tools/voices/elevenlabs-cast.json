@@ -304,6 +304,16 @@
     "style": 0.3,
     "speed": 1
    }
+  },
+  "valf": {
+   "voice_id": "loY1uopAz31XyhAEhNSa",
+   "library": "Valf - Young, Playful & Sarcastic (shared library; the user chose it 29.11 for Arthur, 12)",
+   "settings": {
+    "stability": 0.55,
+    "similarity_boost": 0.8,
+    "style": 0.25,
+    "speed": 1
+   }
   }
  },
  "cast": {
@@ -467,13 +477,14 @@
   "ow_tali": "paula",
   "sc_in1": "paula",
   "sc_in3": "paula",
-  "lh_kid2": "paula"
+  "lh_kid2": "paula",
+  "arthur": "valf"
  },
  "aliases": {
   "hero": "twinsen"
  },
  "flags": {
-  "arthur": "a child: ElevenLabs refuses to design a child's voice; premade Laura (young, light) for the user's choice",
+  "arthur": "a child of 12: the user chose Valf (shared library) on multilingual v2, 29.11 (Laura sounded adult and creaky on v4)",
   "tim": "a child: premade Jessica for the user's choice",
   "lulu": "a child: premade Sarah for the user's choice",
   "pico": "a child: the shared library voice the user chose 29.11 (Teddy)",
@@ -648,16 +659,5 @@
    "style": 0.3,
    "speed": 1
   }
- },
- "arthur": {
-  "voice_id": "FGY2WhTYpPnrIDTdsKH5",
-  "library": "Laura - Enthusiast, Quirky Attitude (premade) (Arthur alone on eleven_v4, the user 29.11)",
-  "settings": {
-   "stability": 0.45,
-   "similarity_boost": 0.8,
-   "style": 0.35,
-   "speed": 1.05
-  },
-  "model": "eleven_v4"
  }
 }
