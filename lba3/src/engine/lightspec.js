@@ -126,6 +126,24 @@ const AREAS = {
   well: { place: 'underground', sunK: 0.4, hemiK: 0.75, hemiTo: C('#7c98c4'), hemiMix: 0.35, groundTo: C('#1c2430'), groundMix: 0.45, sun2: { dir: [0.12, 1, 0.08], col: C('#fff0d0'), k: 0.55, wrap: 0.2 }, char: { level: 0.86, lamp: 0.26, sun2: 0.35 }, pools: 1 },
   house: { sunK: 0.5, hemiK: 0.72, hemiTo: C('#ffe6c8'), hemiMix: 0.2, sun2: { dir: [-0.5, 0.5, -0.7], col: C('#ffe2b8'), k: 0.85, wrap: 0.35 }, char: { level: 0.92, lamp: 0.22, sun2: 0.4 }, pools: 1 },
 };
+// STAGE 3 (everything else), opt-in with `?light=s3` until the user has seen it: Desert Island and the Hamalayi take
+// Twinsun's open air with their own touches; every other room gets a fallback by place — a home, a shop or an office
+// (no R.indoor of its own) no longer lit by the island's full sun as if it had no roof; the underground (sewers,
+// cellars, mines, caves, the deep installation) dimmer and cooler, lit by its lamps. Rooms with their own R.indoor keep it.
+// Ballastra (the expansion's world) stays as it is: its sky needs an artistic decision.
+LS.s3 = /[?&]light=s3\b/.test(Q);
+const UNDER = /sewer|cellar|mine|cave|shaft|deep|core|gallery|vault|tunnel|bumaze|c3|undergr|crypt|well/i;
+const S3 = {
+  'twinsun:interior': { sunK: 0.68, hemiK: 0.84, char: { level: 0.96, lamp: 0.18, sun2: 0 } },
+  'zeelich:interior': { sunK: 0.72, hemiK: 0.86, char: { level: 0.96, lamp: 0.18, sun2: 0 } },
+  'twinsun:underground': { sunK: 0.45, hemiK: 0.74, hemiTo: C('#7c94c0'), hemiMix: 0.3, groundTo: C('#1e242e'), groundMix: 0.4, char: { level: 0.88, lamp: 0.26, sun2: 0 } },
+  'zeelich:underground': { sunK: 0.5, hemiK: 0.76, hemiTo: C('#8a7cc0'), hemiMix: 0.3, char: { level: 0.88, lamp: 0.26, sun2: 0 } },
+  // Desert Island: the sun's stone hot and bright, the shade under the awnings cool (a bluer fill), the sand's colour kept
+  desert: { sun2: 'sky', discs: true, hemiK: 0.9, hemiTo: C('#c4d4ec'), hemiMix: 0.18, char: { level: 1, lamp: 0, sun2: 0.5 } },
+  // the Hamalayi: a cool sky fill and the low second sun across the snow, so its shape and the paths read
+  hamalayi: { sun2: 'sky', discs: true, hemiK: 0.86, hemiTo: C('#c0d6f4'), hemiMix: 0.25, char: { level: 1, lamp: 0, sun2: 0.5 } },
+};
+LS.S3 = S3;
 LS.AREAS = AREAS; LS.PLACES = PLACES; LS.sky = LSKY;
 // story conditions: [when(game) → true, areas (null: every), patch]. Data slot for e.g. a power failure (electric lamps
 // out, the sun unchanged). None in stages 0–1.
@@ -152,6 +170,13 @@ function profileFor(G, out) {
   // (stages 1–2: Citadel's open air and Zeelich's (its street, its islands) take their world's exterior; the other
   //  regions — Desert Island, the Hamalayi — wait for stage 3 (identity))
   if (!R || out.world === 'zeelich') lay(PLACES[out.world + ':' + out.place]);
+  if (LS.s3 && R && !AREAS[id] && !/^ballastra|^bal_/i.test(id)) {
+    if (S3[id]) { out.place = 'exterior'; lay(S3[id]); }
+    else if (!R.outdoor && !R.indoor) {   // (a room tuned with its own R.indoor — the mines' "too dark" rounds — is left alone)
+      if (UNDER.test(id)) out.place = 'underground';
+      lay(S3[out.world + ':' + out.place]);
+    }
+  }
   lay(AREAS[id]);
   for (const s of STORY) if ((!s.areas || s.areas.includes(id)) && s.when(G)) lay(s.patch);
   return id;
