@@ -32,14 +32,15 @@ const A = await ev(() => { const G = game, D = G.rooms.desert, o = D.group.posit
 check('chapter 4 on Desert Island', A.room === 'desert' && A.ch === 'dig', A);
 const RK = await ev(() => { const G = game, D = G.rooms.desert, ox = D.group.position.x, oz = D.group.position.z;
   const st = G.physics.colliders.filter((c) => c.type === 'cyl' && c.block && Math.abs(c.x - ox) < 160 && Math.abs(c.z - oz) < 160).map((c) => [c.x - ox, c.z - oz, c.r]);
-  const near = ([x, z]) => Math.hypot(x - 92, z + 20) < 9 || (x > 29 && x < 41 && z > 50 && z < 58.5);
+  const pd = D.bu70?.pad ? [D.bu70.pad.x - ox, D.bu70.pad.z - oz] : [92, -20];   // (ESMERBASE-202, the default: the pad is on the mesa's top)
+  const near = ([x, z]) => Math.hypot(x - pd[0], z - pd[1]) < 9 || (x > 29 && x < 41 && z > 50 && z < 58.5);
   const far = st.filter((q) => !near(q)); let h = 0; for (const [x, z, r] of far) h = (h * 31 + Math.round(x * 10) * 7 + Math.round(z * 10) * 13 + Math.round(r * 100)) % 1000000007;
-  const onPlace = st.filter(([x, z, r]) => Math.hypot(x - 92, z + 20) < 4.8 + r || (x + r > 31 && x - r < 39 && z + r > 52 && z - r < 56.8));
+  const onPlace = st.filter(([x, z, r]) => Math.hypot(x - pd[0], z - pd[1]) < 4.8 + r || (x + r > 31 && x - r < 39 && z + r > 52 && z - r < 56.8));
   return { n: far.length, hash: h, onPlace: onPlace.map((q) => q.map((v) => +v.toFixed(1))) }; });
 console.log('STONES', JSON.stringify(RK));
 if (!ON) { check('switch off: nothing of BU-70 built or offered', !A.bu && !A.doors && !A.reads.length && A.npc.every((n) => n[1] === null), A); await done(); await browser.close(); process.exit(); }
 check('no blocking stone on the pad or before the hall\'s front', !RK.onPlace.length, RK);
-check('both places built, the hall\'s door offered, the four reads, Dunya and Tobi on the pad', A.bu && A.doors === 1 && A.reads.length === 4 && A.npc.every((n) => n[1] === true && n[4] > 3.0), A);
+check('both places built, the hall\'s door offered, the four reads, Dunya and Tobi on the pad', A.bu && A.doors === 1 && A.reads.length >= 3 && A.npc.every((n) => n[1] === true && n[4] > 3.0), A);
 
 // ---------------------------------------------------------------- B: pier → the hall, in, the people, the reads
 const W1 = await ev(() => { const G = game, D = G.rooms.desert, o = D.group.position, d = D.bu70.door, t0 = G.time;

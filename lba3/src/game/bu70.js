@@ -21,7 +21,7 @@ import { smoothstep } from '../engine/math.js';
 import { RoomBuilder, glowSprite } from './interiors.js';
 import { MAT, rbox, plane, cyl as pcyl, sphere, canvasTex } from './props.js';
 import { friezeTex } from './temple.js';
-import { E202, EB } from './esmer202.js';   // (ESMERBASE-202, ?esmer202=1: the family lives on the top of the mesa over the Esmers' old base)
+import { E202, EB } from './esmer202.js';   // (ESMERBASE-202, the default; ?esmer202=old: the family lives on the top of the mesa over the Esmers' old base)
 import './text/bu70.js';
 
 export const BU70 = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('bu70') !== 'old'; } catch { return true; } })();   // (approved 29.11: the default; ?bu70=old)
@@ -34,7 +34,7 @@ export const BUT = { x: 35.0, z: 56.4, sill: 3.3, w: 7.4 };            // the fr
 export const BUT_DOOR = { x: 35.0, z: 55.3, r: 1.0 };                   // where he stands to go in
 const APRON = { x0: 31.0, x1: 39.0, z0: 52.0, z1: 56.8 };               // the level sand before the front
 // the pad: a low rise by the east shore (the ground there tops out at 3.2 m)
-// (ESMERBASE-202, ?esmer202=1: the family's place is the top of the mesa over the Esmers' old base instead: esmer202.js
+// (ESMERBASE-202, the default; ?esmer202=old: the family's place is the top of the mesa over the Esmers' old base instead: esmer202.js
 //  draws the top; this file keeps the family's things on it, without the round disc, its star, the stage billboard and the
 //  crowd rails)
 export const PAD = E202 ? { x: EB.mound.x + EB.family.pad[0], z: EB.mound.z + EB.family.pad[1], r: 4.6, y: EB.top.y - 0.08 } : { x: 92.0, z: -20.0, r: 4.6, y: 3.2 };

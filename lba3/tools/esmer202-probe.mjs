@@ -1,6 +1,6 @@
-// ESMERBASE-202: a pre-flight probe (not a suite) for ?esmer202=1 on Desert Island: up the mesa's climb, in by the round
-// door, round the upper floor, the lift both ways (each end's call button), the service stair, the hangar, out by the
-// shaft's ladder onto the top, in again by the lid, back out; the beacon favour on the top; a death there → Retry; back
+// ESMERBASE-202: a pre-flight probe (not a suite) for the Esmers' base on Desert Island (the default): up the mesa's climb,
+// in by the round door, the hall's guard post, the lobby, the lift both ways (each end's call button), the stair, the
+// hangar, the dormitory, out by the round door; in again by the lid, out by the shaft's ladder onto the top; the beacon favour on the top; a death there → Retry; back
 // down to the camp. Automated runtime only (SwiftShader, headless Chromium). Nobody played this. Chapter 4 by flags.
 //   SERVE=1 node tools/esmer202-probe.mjs
 // Walks and uses are by input (A* over the game's collision, the player harness steering, Classic controls, E to use),
@@ -11,7 +11,7 @@ const { browser, page } = await launch();
 page.setDefaultTimeout(0);
 const errs = []; page.on('pageerror', (e) => errs.push(String(e).slice(0, 200)));
 const ev = (f, a) => page.evaluate(f, a);
-await open(page, '?nocine&esmer202=1'); await menu(page, 'new');
+await open(page, '?nocine');   // (ESMERBASE-202 is the default) await menu(page, 'new');
 await ev(() => { const G = game;
   Object.assign(G.flags, { prologueDone: true, intro: true, chapter: 1, chapterKey: 'project', c1_started: true, c1_done: true, c1_radio: true, c1_veskGone: true, c1_plan: true });
   G.hero.hasBall = true; G.story.nextChapter(); P.settle();
@@ -42,24 +42,30 @@ const W1 = await ev(() => { const G = game, D = G.rooms.desert, o = D.group.posi
   return { r: r.r, secs: +(G.time - t0).toFixed(0), at: window.__at() }; });
 check('walked from the camp up the climb and in by the round door (INPUT, A*)', W1.at[0] === 'esmerbase', W1);
 
-// ---------------------------------------------------------------- C: the upper floor; the lift down; the hangar; stair; calls
+// ---------------------------------------------------------------- C: the rooms: the hall, the lobby, the lift both ways, the stair, the hangar, the dormitory
 const C1 = await ev(() => { const out = {};
-  out.log = window.__use('e202_read', 'e202_log'); out.drawing = window.__use('e202_read', 'e202_drawing');
-  out.down = window.__use('e202_ride'); game.step(1); P.settle(); out.downAt = window.__at();
+  out.log = window.__use('e202_read', 'e202_log');   // (on the guard post: up its rubble ramp)
+  out.logY = +game.hero.pos.y.toFixed(2);
+  P.enter('esmerlobby'); game.step(0.5); P.settle(); out.lobby = window.__at();
+  out.down = window.__use('e202_ride'); game.step(1); P.settle(); out.downAt = window.__at(); out.flag = !!game.flags.e202_liftDown;
   return out; });
-check('upper floor: the console and the drawing read; the lift down to the hangar (INPUT)', C1.log.tg === 'e202_read' && C1.drawing.tg === 'e202_read' && C1.downAt[0] === 'esmerhangar', C1);
+check('the hall: up the rubble ramp to the guard post, the console read; into the lobby; the lift down to the hangar (INPUT)', C1.log.tg === 'e202_read' && C1.logY > 2.4 && C1.lobby[0] === 'esmerlobby' && C1.downAt[0] === 'esmerhangar' && C1.flag, C1);
 const C2 = await ev(() => { const out = {};
   out.shuttle = window.__use('e202_read', 'e202_shuttle'); out.shaft = window.__use('e202_read', 'e202_shaft');
-  const r = P.exitTo('e202-stair-up'); game.step(0.5); P.settle(); out.stairUp = [r?.r, window.__at()];
-  out.call = window.__use('e202_call'); for (let i = 0; i < 12; i++) game.step(0.25); out.ride = window.__use('e202_ride'); game.step(1); P.settle(); out.rideAt = window.__at();
+  P.enter('esmerlobby'); game.step(0.5); P.settle(); out.stairUp = window.__at();
+  out.call = window.__use('e202_call'); for (let i = 0; i < 24; i++) game.step(0.25); out.ride = window.__use('e202_ride'); game.step(1); P.settle(); out.rideAt = window.__at();
   return out; });
-check('hangar: the shuttle and the shaft read; up the stair; the upper call button brings the car; down by lift (INPUT)', C2.shuttle.tg === 'e202_read' && C2.shaft.tg === 'e202_read' && C2.stairUp[1][0] === 'esmerbase' && C2.call.tg === 'e202_call' && C2.rideAt[0] === 'esmerhangar', C2);
+check('the hangar: the shuttle and the shaft read; up the gallery\'s long stair to the lobby; its call button brings the car; down by lift (INPUT)', C2.shuttle.tg === 'e202_read' && C2.shaft.tg === 'e202_read' && C2.stairUp[0] === 'esmerlobby' && C2.call.tg === 'e202_call' && C2.rideAt[0] === 'esmerhangar', C2);
 const C3 = await ev(() => { const out = {};
   out.up = window.__use('e202_ride'); game.step(1); P.settle(); out.upAt = window.__at();
-  const r = P.exitTo('e202-stair-dn'); game.step(0.5); P.settle(); out.stairDn = [r?.r, window.__at()];
-  out.call = window.__use('e202_call'); for (let i = 0; i < 12; i++) game.step(0.25); out.ride = window.__use('e202_ride'); game.step(1); P.settle(); out.rideAt = window.__at();
+  P.enter('esmerhangar'); game.step(0.5); P.settle(); out.stairDn = window.__at();
+  out.call = window.__use('e202_call'); for (let i = 0; i < 24; i++) game.step(0.25); out.here = window.__at(); out.flag = !!game.flags.e202_liftDown;
+  P.enter('esmerlobby'); game.step(0.5); P.settle(); out.back = window.__at();
+  P.enter('esmerbase'); game.step(0.5); P.settle(); P.enter('esmerdorm'); game.step(0.5); P.settle(); out.dorm = window.__at();
+  out.drawing = window.__use('e202_read', 'e202_drawing');
+  P.enter('esmerbase'); game.step(0.5); P.settle(); out.hall = window.__at();
   return out; });
-check('the lift up; down the stair; the hangar\'s call button brings the car; up by lift (INPUT)', C3.upAt[0] === 'esmerbase' && C3.stairDn[1][0] === 'esmerhangar' && C3.call.tg === 'e202_call' && C3.rideAt[0] === 'esmerbase', C3);
+check('the lift up; down the stair to the gallery; the hangar\'s call button brings the car (saved: downstairs); up the stair; the dormitory, the drawing read; back in the hall (INPUT)', C3.upAt[0] === 'esmerlobby' && C3.stairDn[0] === 'esmerhangar' && C3.stairDn[2] > 5 && C3.call.tg === 'e202_call' && C3.flag && C3.back[0] === 'esmerlobby' && C3.dorm[0] === 'esmerdorm' && C3.drawing.tg === 'e202_read' && C3.hall[0] === 'esmerbase', C3);
 const X1 = await ev(() => { const G = game, r = P.exitTo('e202-out'); G.step(0.5); P.settle();
   const D = G.rooms.desert, d = D.e202.door; return { r: r?.r, at: window.__at(), fromDoor: +Math.hypot(G.hero.pos.x - d.x, G.hero.pos.z - d.z).toFixed(2) }; });
 check('out by the round door onto the landing, outside its zone (INPUT)', X1.at[0] === 'desert' && X1.fromDoor > 1.0 && X1.fromDoor < 2.6 && Math.abs(X1.at[2] - 7.0) < 0.5, X1);
@@ -90,8 +96,8 @@ await page.waitForFunction(() => window.game && document.querySelector('#loading
 await page.addScriptTag({ path: new URL('../tests/lib/player.js', import.meta.url).pathname }).catch(() => {});
 await ev(() => { game.testFreeze = true; game.step(1); P.settle(); });
 const D1 = await ev(() => { const G = game, D = G.rooms.desert, o = D.group.position;
-  return { state: G.state, room: G.room?.id, lit: !!G.flags.bu70_lit, on: D?.bu70?.beaconOn, paid: !!G.flags.bu70_paid, hp: G.hero.hp, at: [+(G.hero.pos.x - o.x).toFixed(1), +G.hero.pos.y.toFixed(2), +(G.hero.pos.z - o.z).toFixed(1)] }; });
-check('death on the top → Retry: back from the save on the mesa, the lamp lit, the thanks kept', D1.state === 'play' && D1.room === 'desert' && D1.lit && D1.on && D1.paid && D1.hp > 0 && D1.at[1] > 10, D1);
+  return { state: G.state, room: G.room?.id, liftDown: !!G.flags.e202_liftDown, lit: !!G.flags.bu70_lit, on: D?.bu70?.beaconOn, paid: !!G.flags.bu70_paid, hp: G.hero.hp, at: [+(G.hero.pos.x - o.x).toFixed(1), +G.hero.pos.y.toFixed(2), +(G.hero.pos.z - o.z).toFixed(1)] }; });
+check('death on the top → Retry: back from the save on the mesa, the lamp lit, the thanks kept, the lift still downstairs (its save field)', D1.state === 'play' && D1.room === 'desert' && D1.lit && D1.on && D1.paid && D1.hp > 0 && D1.at[1] > 10 && D1.liftDown, D1);
 const W4 = await ev(() => { const G = game, D = G.rooms.desert, o = D.group.position, t0 = G.time;
   const r = P.go(o.x - 10, o.z - 51, { tol: 0.8, maxT: 300 });
   return { r: r?.r ?? r, secs: +(G.time - t0).toFixed(0), at: [+(G.hero.pos.x - o.x).toFixed(1), +G.hero.pos.y.toFixed(2), +(G.hero.pos.z - o.z).toFixed(1)] }; });

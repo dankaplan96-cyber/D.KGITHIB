@@ -37,7 +37,7 @@ import { HARBOR_PAD } from './ballastra/harbor.js';
 export const PLANETS = { twinsun: ['citadel', 'desert', 'hamalayi'], zeelich: ['zeelich', ...ISLES.map((n) => 'isle_' + n)], ballastra: ['ballastra', 'bl_arches', 'bl_gardens'] };
 export const planetOf = (region) => (PLANETS.zeelich.includes(region) ? 'zeelich' : PLANETS.ballastra.includes(region) ? 'ballastra' : 'twinsun');
 // interiors and the regions they open from (the rest of the interiors are on Citadel)
-const INSIDE = { workshop: 'zeelich', upper: 'zeelich', council: 'zeelich', archive: 'zeelich', zterminal: 'zeelich', condA: 'desert', condB: 'desert', butemple: 'desert', bumaze: 'desert', school: 'desert', esmerbase: 'desert', esmerhangar: 'desert', obsv: 'hamalayi' };
+const INSIDE = { workshop: 'zeelich', upper: 'zeelich', council: 'zeelich', archive: 'zeelich', zterminal: 'zeelich', condA: 'desert', condB: 'desert', butemple: 'desert', bumaze: 'desert', school: 'desert', esmerbase: 'desert', esmerdorm: 'desert', esmerlobby: 'desert', esmerhangar: 'desert', obsv: 'hamalayi' };
 INSIDE.ham_hall = 'hamalayi';   // (HAMALAYI-LIFE: the monastery's hall, hamrooms.js)
 Object.assign(INSIDE, { wm_landing: 'isle_platform', wm_gallery: 'isle_platform', wm_blow: 'isle_platform' });   // (WAVE6 H-16: the deep seam, under the Platform)
 Object.assign(INSIDE, { bl_shed: 'ballastra', bl_oren: 'bl_arches', bl_mags: 'bl_arches', bl_pump: 'bl_arches', bl_tunnel: 'bl_gardens', bl_kiln: 'bl_gardens' });   // (EXP-2: Ballastra's rooms)

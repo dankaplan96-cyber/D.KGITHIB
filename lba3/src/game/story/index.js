@@ -77,7 +77,7 @@ import { Npcs179 } from './npcs179.js';
 import { Lifts69 } from '../lifts69.js';   // (LIFTS-69, ?lifts69=new: more lifts and a cable platform)
 import { Bu70 } from './bu70.js';   // (BU-70, ?bu70=new: the Temple of Bù's upper hall, the old landing pad)
 import { TownCart } from './towncart.js';   // (TOWN-CART, P191: the Project's town cart on Citadel; ?cart191=old turns it off)
-import { esmerDoors, esmerExit, esmerInteractables, esmerInteract } from './esmer202.js';   // (ESMERBASE-202, ?esmer202=1: the ways into the Esmers' old base under the mesa, its lift and reads)
+import { esmerDoors, esmerExit, esmerInteractables, esmerInteract } from './esmer202.js';   // (ESMERBASE-202, the default; ?esmer202=old: the ways into the Esmers' old base under the mesa, its lift and reads)
 import '../text/common.js';
 
 // The story in order. Each chapter has a stable key; saves store the key (flags.chapterKey) as well as the
