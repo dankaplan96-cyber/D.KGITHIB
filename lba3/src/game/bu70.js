@@ -21,7 +21,7 @@ import { smoothstep } from '../engine/math.js';
 import { RoomBuilder, glowSprite } from './interiors.js';
 import { MAT, rbox, plane, cyl as pcyl, sphere, canvasTex } from './props.js';
 import { friezeTex } from './temple.js';
-import { E202, EB } from './esmer202.js';   // (ESMERBASE-202, ?esmer202=1: the pad stands on the mound's top, the Esmers' old pad)
+import { E202, EB } from './esmer202.js';   // (ESMERBASE-202, ?esmer202=1: the family lives on the top of the mesa over the Esmers' old base)
 import './text/bu70.js';
 
 export const BU70 = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('bu70') !== 'old'; } catch { return true; } })();   // (approved 29.11: the default; ?bu70=old)
@@ -34,9 +34,12 @@ export const BUT = { x: 35.0, z: 56.4, sill: 3.3, w: 7.4 };            // the fr
 export const BUT_DOOR = { x: 35.0, z: 55.3, r: 1.0 };                   // where he stands to go in
 const APRON = { x0: 31.0, x1: 39.0, z0: 52.0, z1: 56.8 };               // the level sand before the front
 // the pad: a low rise by the east shore (the ground there tops out at 3.2 m)
-// (ESMERBASE-202, ?esmer202=1: the family's place is the Esmers' square pad on the volcano mound instead: esmer202.js
-//  draws the pad; this file keeps the family's things on it, without the round disc, its star and the stage billboard)
-export const PAD = E202 ? { x: EB.pad.x, z: EB.pad.z, r: 4.6, y: EB.pad.y } : { x: 92.0, z: -20.0, r: 4.6, y: 3.2 };
+// (ESMERBASE-202, ?esmer202=1: the family's place is the top of the mesa over the Esmers' old base instead: esmer202.js
+//  draws the top; this file keeps the family's things on it, without the round disc, its star, the stage billboard and the
+//  crowd rails)
+export const PAD = E202 ? { x: EB.mound.x + EB.family.pad[0], z: EB.mound.z + EB.family.pad[1], r: 4.6, y: EB.top.y - 0.08 } : { x: 92.0, z: -20.0, r: 4.6, y: 3.2 };
+// (ESMERBASE-202: the beacon's mast, the washing line's post and the lean-to round the mesa's top, off the X lid)
+const FAM = E202 ? { mast: [EB.mound.x + EB.family.mast[0], EB.mound.z + EB.family.mast[1]], post: [EB.mound.x + EB.family.post[0], EB.mound.z + EB.family.post[1]], leanto: [EB.mound.x + EB.family.leanto[0], EB.mound.z + EB.family.leanto[1]] } : null;
 const PAD_TOP = PAD.y + 0.1;
 
 const rectD = (R, x, z) => Math.hypot(Math.max(R.x0 - x, 0, x - R.x1), Math.max(R.z0 - z, 0, z - R.z1));
@@ -173,7 +176,7 @@ export function buildBu70Places(C) {
     // eight landing lights round the edge, dark; their glass cracked
     if (!E202) for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2 + 0.2, lx = x + Math.cos(a) * (r - 0.3), lz = z + Math.sin(a) * (r - 0.3); B.add(cyl(0.12, 0.14, 0.12, 8, 0), M.iron, lx, y + 0.06, lz); B.add(cyl(0.08, 0.08, 0.05, 8, 0), M.pale, lx, y + 0.14, lz); }
     // the beacon: a mast at the pad's north-east edge, its lamp dark (story/bu70.js lights it)
-    const mx = x + 3.2, mz = z - 3.0, mTop = y + 3.6;
+    const [mx, mz] = FAM ? FAM.mast : [x + 3.2, z - 3.0], mTop = y + 3.6;
     B.add(cyl(0.09, 0.13, 3.6, 8, 0), M.iron, mx, y + 1.8, mz);
     B.add(bbox(0.04, 0.34, 1.16, 0.01, 1), M.plank, mx - 0.09, y + 1.6, mz);
     B.add(bbox(0.5, 0.1, 0.5, 0.02, 1), M.iron, mx, mTop + 0.05, mz);
@@ -182,14 +185,14 @@ export function buildBu70Places(C) {
     const halo = glowSprite('#ffd890', 2.2, 0.7); halo.position.set(mx, mTop + 0.35, mz); halo.visible = false; group.add(halo);
     col({ type: 'cyl', x: mx, z: mz, r: 0.2, top: mTop, noStand: true, seeThrough: true });
     // the washing line from the mast to a post at the lean-to: the old loudspeaker brackets hold it
-    const px = x - 3.6, pz = z - 3.2;
+    const [px, pz] = FAM ? FAM.post : [x - 3.6, z - 3.2];
     B.add(cyl(0.07, 0.08, 2.7, 6, 0), M.darkWood, px, y + 1.35, pz);
     col({ type: 'cyl', x: px, z: pz, r: 0.1, top: y + 2.7, noStand: true, seeThrough: true });
     const lx0 = px, lz0 = pz, lx1 = mx, lz1 = mz, L = Math.hypot(lx1 - lx0, lz1 - lz0), la = Math.atan2(lx1 - lx0, lz1 - lz0);
     B.add(cyl(0.012, 0.012, L, 4, 0), M.rope, (lx0 + lx1) / 2, y + 2.55, (lz0 + lz1) / 2, Math.PI / 2, la, 0);
     for (let k = 1; k < 6; k++) { const u = k / 6; B.add(bbox(0.55, 0.6, 0.02, 0.01, 1), k % 2 ? M.pale : M.teal, lx0 + (lx1 - lx0) * u, y + 2.22, lz0 + (lz1 - lz0) * u, 0, la - Math.PI / 2, 0); }
     // the lean-to on the pad's west edge, against the old billboard: posts, a canvas roof, a mat, a pot, two jars
-    const bwx = x - 4.2, bwz = z + 1.0;   // (the billboard, facing east onto the pad)
+    const [bwx, bwz] = FAM ? FAM.leanto : [x - 4.2, z + 1.0];   // (the billboard, facing east onto the pad)
     for (const s of [-1, 1]) B.add(cyl(0.08, 0.09, 3.4, 6, 0), M.darkWood, bwx - 0.3, y + 1.7, bwz + s * 1.6);
     B.add(bbox(0.12, 1.7, 3.4, 0.02, 1), M.plank, bwx - 0.3, y + 2.15, bwz);
     for (const s of [-1, 1]) B.add(cyl(0.06, 0.06, 1.9, 6, 0), M.darkWood, bwx + 1.6, y + 0.95, bwz + s * 1.4);
@@ -207,7 +210,7 @@ export function buildBu70Places(C) {
       for (let k = 0; k < 26; k++) { const u = ((k * 37) % 13) / 13 - 0.5, v = ((k * 53) % 17) / 17 - 0.5, c = Math.cos(a), s = Math.sin(a); B.add(dates, M.dark, mx2 + u * 0.9 * c + v * 1.4 * s, y + 0.06, mz2 - u * 0.9 * s + v * 1.4 * c); }
     }
     // the old crowd rails along the south edge, a sun hat and a blanket over them
-    for (let k = 0; k < 4; k++) { const a = Math.PI * 0.25 + k * 0.32, rx = x + Math.cos(a) * (r + 0.9), rz = z + Math.sin(a) * (r + 0.9); B.add(bbox(1.3, 0.06, 0.06, 0.01, 1), M.iron, rx, y + 0.95, rz, 0, -a + Math.PI / 2, 0); B.add(cyl(0.035, 0.035, 1.0, 5, 0), M.iron, rx, y + 0.45, rz); col({ type: 'box', x: rx, z: rz, hw: 0.65, hd: 0.08, rot: -(a + Math.PI / 2), top: y + 1.0, noStand: true, seeThrough: true }); }
+    if (!E202) for (let k = 0; k < 4; k++) { const a = Math.PI * 0.25 + k * 0.32, rx = x + Math.cos(a) * (r + 0.9), rz = z + Math.sin(a) * (r + 0.9); B.add(bbox(1.3, 0.06, 0.06, 0.01, 1), M.iron, rx, y + 0.95, rz, 0, -a + Math.PI / 2, 0); B.add(cyl(0.035, 0.035, 1.0, 5, 0), M.iron, rx, y + 0.45, rz); col({ type: 'box', x: rx, z: rz, hw: 0.65, hd: 0.08, rot: -(a + Math.PI / 2), top: y + 1.0, noStand: true, seeThrough: true }); }
     // the paint and the billboard and the NO LANDING board (one mesh)
     paintMesh(group, [
       ...(E202 ? [] : [quad(r * 2.05, r * 2.05, [256, 0, 512, 256], M4(x, y + 0.012, z, 0, -Math.PI / 2)),
