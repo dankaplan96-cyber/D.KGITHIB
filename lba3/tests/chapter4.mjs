@@ -32,7 +32,7 @@ const ev = (f, a) => page.evaluate(f, a);
 const log = (...a) => console.log(...a);
 const shot = async (n) => { await ev(() => game.renderer.render()); await page.screenshot({ path: n, timeout: 180000 }); };
 const view = async (n) => { if (SHOTS) { await ev(() => game.renderer.render()); await page.screenshot({ path: `${SHOTS}/${n}.jpg`, type: 'jpeg', quality: 72, timeout: 180000 }); } };
-const URL0 = (process.env.GAME_URL || 'http://localhost:8123/') + '?nocine';
+const URL0 = (process.env.GAME_URL || 'http://localhost:8123/') + '?nocine' + (process.env.QUERY ? '&' + process.env.QUERY : '');   // (QUERY=bu70=new: the suite once with a URL switch on, as boot.mjs open)
 const boot = async (mode) => {
   await page.goto(URL0, { waitUntil: 'load', timeout: 180000 });
   await page.waitForFunction(() => window.game && document.querySelector('#loading').classList.contains('hidden'), null, { timeout: 480000 });   // (a shared machine under load needs the margin)

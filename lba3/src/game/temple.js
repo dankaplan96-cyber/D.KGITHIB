@@ -14,6 +14,7 @@ import * as THREE from 'three';
 import { stepMat } from '../engine/textures.js';   // (P139a: ?fortstairs=calm)
 import { RoomBuilder, glowSprite } from './interiors.js';
 import { MAT, rbox, plane, cyl, sphere, torus, lathe, canvasTex } from './props.js';
+import { BU70 } from './bu70.js';   // (BU-70, ?bu70=new: the way up to the temple's upper hall)
 
 export const TEMPLE = { x: 3830, z: 0 };
 
@@ -50,7 +51,7 @@ const reliefTex = () => canvasTex(768, 400, (x, W, H) => {
   for (let i = 0; i < 900; i++) { x.fillStyle = `rgba(0,0,0,${Math.random() * 0.12})`; x.fillRect(Math.random() * W, Math.random() * H, 2 + Math.random() * 5, 2 + Math.random() * 5); }
 });
 // the wall friezes: a band of pink arches on a darker ground (the reference's carved panels)
-const friezeTex = () => canvasTex(512, 128, (x, W, H) => {
+export const friezeTex = () => canvasTex(512, 128, (x, W, H) => {
   x.fillStyle = '#4a3a44'; x.fillRect(0, 0, W, H);
   x.fillStyle = '#8a5a62';
   for (let i = 0; i < 6; i++) { const cx = 43 + i * 85; x.beginPath(); x.moveTo(cx - 34, H - 12); x.lineTo(cx - 34, 52); x.arc(cx, 52, 34, Math.PI, 0); x.lineTo(cx + 34, H - 12); x.closePath(); x.fill(); }
@@ -67,7 +68,8 @@ function buildTempleRoom(scene, physics) {
   const slate = MAT.stone('slate', 2), rough = MAT.rubble('slate');
   // (WORLD-ART-7: slate halls kept; a paler, warmer grey floor parts it from the walls, carved sandstone bands as the one warm accent)
   B.shell({ floor: MAT.stone('grey', 3), slab: rough, body: slate, low: rough, rail: MAT.stone('sand', 1), cap: MAT.iron(), H, t: 0.6, dado: 1.2, rimH: 0.55, rimMat: rough, W, D,
-    back: [{ at: -8.5, w: 2.2, h: 3.0, y0: 0, kind: 'door' }] });
+    back: [{ at: -8.5, w: 2.2, h: 3.0, y0: 0, kind: 'door' }],
+    ...(BU70 ? { left: [{ at: -4.2, w: 1.6, h: 2.6, y0: 0, kind: 'door', view: MAT.flat('#0a0a10') }] } : {}) });
   const BZ = -D / 2;
   // the way in: steps down from the project's cut (back left)
   for (let i = 0; i < 4; i++) k.add(rbox(2.2, 0.2, 0.6, 0.03), MAT.stone('sand', 1), -8.5, 0.1 + i * 0.12, BZ - 0.6 - i * 0.4);
@@ -77,7 +79,7 @@ function buildTempleRoom(scene, physics) {
   // friezes along both far walls
   const fz = MAT.map(friezeTex(), 0.9);
   for (let i = 0; i < 4; i++) k.add(plane(4.2, 1.05), fz, -3.5 + i * 4.4, 3.4, BZ + 0.04);
-  for (let i = 0; i < 3; i++) k.add(plane(4.2, 1.05), fz, -W / 2 + 0.04, 3.4, -4.6 + i * 4.4, Math.PI / 2);
+  for (let i = BU70 ? 1 : 0; i < 3; i++) k.add(plane(4.2, 1.05), fz, -W / 2 + 0.04, 3.4, -4.6 + i * 4.4, Math.PI / 2);   // (BU-70: the first gives way to the stair up)
 
   // the great relief on the back wall, on a raised dais with two steps
   k.add(rbox(8.38, 0.3, 3.2, 0.05), stepMat(rough), 5.6, 0.15, BZ + 1.6);   // (FLICKER-142: 1 cm in from the piers' outer faces)
@@ -153,6 +155,21 @@ function buildTempleRoom(scene, physics) {
     R.exits.push({ x: B.cx + sx, z: B.cz + sz + 0.4, r: 0.7, room: 'bumaze' });
     const back = { x: B.cx + sx + 1.6, z: B.cz + sz - 1.6, a: 0 };
     R.entries = { bumaze: back };
+  }
+  // BU-70 (?bu70=new): a stair up through the west wall to the temple's upper hall (bu70.js 'buhall'), rubble in it until
+  // chapter 4 is behind us (story/bu70.js opens it); the hall's stair comes down here
+  if (BU70) {
+    const ux = -W / 2, uz = -4.2, plug = new THREE.Group(); B.group.add(plug);
+    for (let i = 0; i < 4; i++) k.add(rbox(0.36, 0.12, 1.5, 0.02), MAT.stone('slate', 1), ux - 0.25 - i * 0.12, 0.06 + i * 0.12, uz);
+    for (let i = 0; i < 6; i++) { const m = new THREE.Mesh(rbox(0.5 + (i % 3) * 0.12, 0.35 + (i % 2) * 0.2, 0.5, 0.08), rough); m.position.set(ux + 0.25 + (i % 2) * 0.35, 0.2 + Math.floor(i / 2) * 0.35, uz - 0.5 + (i % 3) * 0.5); m.rotation.y = i * 0.7; m.castShadow = true; m.receiveShadow = true; plug.add(m); }
+    const plugCol = B.col(ux + 0.5, uz, 0.5, 0.9, 1.2, { noStand: true });
+    const upExit = { x: B.cx + ux + 0.7, z: B.cz + uz, r: 0.6, room: 'buhall' };
+    R.up = {
+      open: false,
+      setOpen(b) { this.open = !!b; plug.visible = !b; plugCol.enabled = !b; const i = R.exits.indexOf(upExit); if (b && i < 0) R.exits.push(upExit); else if (!b && i >= 0) R.exits.splice(i, 1); },
+    };
+    R.entries.buhall = { x: B.cx + ux + 1.9, z: B.cz + uz + 0.4, a: Math.PI / 2 };
+    R.up.setOpen(false);
   }
   return B.finish();
 }
