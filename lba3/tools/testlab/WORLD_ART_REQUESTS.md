@@ -6404,3 +6404,24 @@ No original files, pictures or text are in the repo; the user's map picture stay
 1. Is holding B (0.6 s) to leave the pad page right, or should only Menu leave it?
 2. Should Vibration stay off by default?
 3. Should LT open the holomap from the start too?
+
+## CHARS-SOFT: the people less plastic, without the sharp lines (the user, 29.11; the desktop)
+The user's words: "תעשה סבב שיפורים וחדות על הדמויות פחות פלסטיקיות פחות קוים חדים" ("a round of improvements and sharpness on the characters: less plastic, fewer sharp lines"), and "תשתמש בבלנדר" ("use Blender").
+**Branch `fix-chars-soft`** (from `ccr-c1c2c4b9-dep6ed` 6409522f), commit **4ad7d0bd**. Doc: `docs/lba-maturity/CHARS-SOFT.md`. Nothing to merge until the user approves.
+- **(1) Blender:** `tools/blender/softnormals.py` bakes smooth shading normals into all 80 models in `assets/poly/`:
+  - corners welded by place;
+  - creases over 70° kept;
+  - Weighted Normal applied;
+  - **only `nrm` changes**: no vertex moves, no head is reshaped, and Twinsen's and Zoé's hair (built at runtime) is untouched.
+
+  The play camera is now as smooth as CHARS-168's close-ups.
+- **(2) A soft ramp for skin, cloth and fur** (`chars168.js` `SOFT_RAMP`; `?charsoft=old` gives back the merged ramp):
+  - the light wraps round the body;
+  - the shade is lifted to about 36–40 %;
+  - no corner in the ramp, so no line along limbs;
+  - a slightly lower top.
+
+  Hair, brass and the eyes' paint keep the old ramp.
+- **Cost:** the same draw calls, triangles and programs at the play camera (257 / 1,090,159 / 97, High, GTX 1050).
+- **Pictures:** `captures/chars-soft/sheet.jpg`, before|after at High on the real GPU.
+- **Note for whoever regenerates a model by its script:** re-run `softnormals.py` on it afterwards. Twinsen's sleeve-variant deltas still apply, but their replaced triangles keep the old normals.
