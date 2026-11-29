@@ -75,7 +75,7 @@ export class AutoApply {
     const T = G.perf?.gpuTimer;
     // (GPU-TIMER-KA: ka — the frame was measured after a keep-alive mark: autoquality.js treats such a reading with care)
     // (PACE-ALL: and to Unlimited's even pace, which reads the GPU's p90 against the refresh)
-    if (T) T.onFrame = (ms, ka) => { const t = performance.now(); G.evenPace?.gpu(t, ms, ka); if (this.cal && !this.cal.done) this.cal.gpu(ms, ka); else this.gov.gpu(t, ms, ka); };
+    if (T) T.onFrame = (ms, ka) => { const t = performance.now(); G.evenPace?.gpu(t, ms, ka); if (!this.governing()) return; if (this.cal && !this.cal.done) this.cal.gpu(ms, ka); else this.gov.gpu(t, ms, ka); };
   }
   // a cached entry for this machine and power source: its settled profile (held), or one higher to try when the last
   // session there had lots of room (evaluated), or a calibration's start (evaluated). false: nothing usable cached
@@ -112,6 +112,20 @@ export class AutoApply {
   // progress — frames at the old pace — is not judged; the evaluation and the profile are untouched
   onPace() { if (this.on() && !this.test) this.gov.resetWin(performance.now() + 1500); }
   on() { const s = this.G.settings; return !!s.qualityAuto && s.visual !== '1997'; }
+  // PERF-200: whether the governor runs — only under Auto (never under a quality picked by hand, nor the automated tests).
+  // Read from the settings at each use, not kept in a flag: whatever turns Auto off (Settings, the benchmark's fixed runs,
+  // a test writing qualityAuto) turns the governor off with it, and Auto turned back on resumes it
+  governing() { return !this.test && this.on(); }
+  // PERF-200: a quality picked by hand (Game.applyGraphics): a step Auto had queued is dropped with its preparation, so
+  // nothing of Auto's is waiting for a commit point; Auto picked again starts from the profile last in force
+  handPicked() {
+    const g = this.gov;
+    this.prep = null;
+    if (g.p === g.applied) return;
+    const from = profileOf(g.p).name;
+    g.p = g.applied;
+    this.note({ kind: 'set', why: `quality picked by hand: the queued step to ${from} dropped, the governor off`, what: profileOf(g.applied).name });
+  }
   tier() { return describe(this.gov.knobs()).tier; }
   label() { return describe(this.gov.knobs()).text; }
   // (P137: Settings' line in the player's language — the profile's name by id, q_prof_<id>; the benchmark keeps label())
@@ -137,9 +151,12 @@ export class AutoApply {
   // the queued profile takes effect: true when the programs must be made (the caller holds the frame)
   // (PERF-167 A: a menu commits only a profile whose programs are ready — prepared in idle play, or the same as now;
   //  otherwise the profile waits for the next commit point, play going on as it was)
+  // (PERF-200: without parallel compiling — nothing prepared — only the pause screen commits of the menus, its compiles
+  //  under it; the inventory and the map, opened mid-fight or mid-walk, never do: the step waits for the pause or the next
+  //  scene change)
   commit(why) {
     if (!this.on() || !this.gov.pending().length) return false;
-    if (MENUS.has(why) && !this.ready(this.gov.p)) return false;
+    if (MENUS.has(why) && (this.canPrepare() ? !this.ready(this.gov.p) : why !== 'pause')) return false;
     this.prep = null;
     const R = this.G.renderer, fx = !!R.fxaa?.enabled, bl = !!R.bloom?.enabled;
     this.gov.commit(why);
@@ -153,7 +170,7 @@ export class AutoApply {
   // whether profile p can be applied without making programs in view: the same programs as now, or prepared here
   ready(p) {
     const K = knobsAt(p), key = this.progKey(K);
-    return !this.canPrepare() || key === this.progKey(this.gov.knobs()) || !!this.prepDone?.has(key + '|' + (this.G.room?.id || 'citadel'));
+    return key === this.progKey(this.gov.knobs()) || !!this.prepDone?.has(key + '|' + (this.G.room?.id || 'citadel'));
   }
   // the profile to prepare: the queued one (nothing ahead of the governor: a step is prepared once it is decided)
   prepTarget() { const g = this.gov; return g.p !== g.applied ? g.p : null; }
@@ -303,7 +320,7 @@ export class AutoApply {
   note(e) { this.gov.note(e); }
 
   state() {
-    return { on: this.on(), test: this.test, source: this.source, key: this.key, cached: this.cache[this.key] || null, calibration: this.cal ? { done: this.cal.done, result: this.calResult || null } : null,
+    return { on: this.on(), governor: this.governing(), test: this.test, source: this.source, key: this.key, cached: this.cache[this.key] || null, calibration: this.cal ? { done: this.cal.done, result: this.calResult || null } : null,
       ...this.gov.state(), log: this.log.slice(-20) };
   }
   // P148: what is drawn now, read from where each part lives (not from a profile): a preset picked by hand, the battery
@@ -318,11 +335,13 @@ export class AutoApply {
   // for the benchmark's report
   report() {
     const S = this.state(), out = [];
-    out.push(`quality: ${this.on() ? `Auto — ${S.label}${S.pending.length ? ` (→ ${profileOf(S.p).name} at the next scene change or menu)` : ''} · ${S.phase === 'hold' ? 'held' : `evaluating (${S.eval?.s ?? 0} s, ${S.eval?.scenes ?? 0} scene${S.eval?.scenes === 1 ? '' : 's'})`}` : `${this.G.settings.quality} (chosen by hand${this.G.settings.qualityChosenByHand ? '' : '?'})`} · governor ${this.test ? 'off (automated test)' : this.gov.enabled ? 'on' : 'off'} · GPU timer in play: ${S.gpuTimer ? 'yes' : 'no'}`);
+    out.push(`quality: ${this.on() ? `Auto — ${S.label}${S.pending.length ? ` (→ ${profileOf(S.p).name} at the next scene change or menu)` : ''} · ${S.phase === 'hold' ? 'held' : `evaluating (${S.eval?.s ?? 0} s, ${S.eval?.scenes ?? 0} scene${S.eval?.scenes === 1 ? '' : 's'})`}` : `${this.G.settings.quality} (chosen by hand${this.G.settings.qualityChosenByHand ? '' : '?'})`} · governor ${this.test ? 'off (automated test)' : this.governing() ? 'on' : 'off (quality picked by hand)'} · GPU timer in play: ${S.gpuTimer ? 'yes' : 'no'}`);
     // (P148: with a quality picked by hand the governor's profile is not in force: the line reads what the renderer, the
     //  sun's shadow map, the lamps, the vegetation and the far culling run now)
     out.push(`  runs: ${this.on() ? spell(S.applied) : this.live()}`);
     out.push(`  start: ${this.source}${S.cached ? ` · cached for this machine (${S.cached.src}${S.cached.margin ? ', room to spare' : ''}, ${S.cached.at}): ${profileOf(S.cached.p).name}` : ' · nothing cached for this machine'}${this.calResult ? ` · title calibration: GPU p90 ${this.calResult.gpuMs ?? (this.calResult.gpuAside ? `set aside (${this.calResult.gpuAside} frames after keep-alive marks)` : 'n/a')} ms, CPU p90 ${this.calResult.cpuMs} ms, frame p50 ${this.calResult.frameMs} ms (at ${profileOf(this.calResult.p0).name}) → ${profileOf(this.calResult.p).name}` : ''} · key ${this.key}`);
+    // (PERF-200: whether the next step's programs can be made ahead in idle play here, and how far that got)
+    if (this.on() && !this.test) { const GL = this.G.renderer?.renderer, P = this.prep; out.push(`  prepare: KHR_parallel_shader_compile ${GL?.extensions?.has?.('KHR_parallel_shader_compile') ? 'yes' : 'NO'} · ${this.canPrepare() ? 'the next step is prepared in idle play, a menu commits it once ready' : 'nothing prepared: a step waits for the pause screen or a scene change'}${P ? ` · ${profileOf(P.p).name} for ${P.scene}: ${P.ready ? `ready (${P.made} programs, ${P.frames} frames, ${P.ms} ms)` : `${P.made} programs made over ${P.frames} frames`}` : ''}`); }
     if (S.last) out.push(`  last window: ${S.last.kind}${S.last.late ? ' (on time, but past the next refresh: shown late under the limit)' : ''} · ${S.last.fps} fps · frame p90 ${S.last.p90} ms · CPU p90 ${S.last.cpu ?? '?'} ms · GPU p90 ${S.last.gpu ?? 'n/a'} ms${S.last.gka ? ` (${Math.round(100 * S.last.gka)} % measured after a keep-alive mark${S.last.suspect ? ': late by that reading alone — a step down for it waits for the ladder\'s verdict, never in hold' : ''})` : ''} · missed ${Math.round(100 * S.last.miss)} %`);
     if (S.noHelp && Object.keys(S.noHelp).length) out.push(`  no further step down this session for ${Object.entries(S.noHelp).map(([k, p]) => `${k.toUpperCase()} pressure below ${profileOf(p).name}`).join(', ')} (a step down there bought nothing: P95)`);
     return out;

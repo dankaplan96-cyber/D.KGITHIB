@@ -622,6 +622,18 @@ export class Renderer {
     return this.knobs || this.quality === 'high' ? Math.min(dpr, igpu ? 1.25 : 2) : this.quality === 'medium' ? Math.min(dpr, igpu ? 1 : 1.25) : Math.min(dpr, 0.85);
   }
   setIntegrated(on) { this.integrated = !!on; this.resize(); }
+  // PERF-200: bloom's 11 render targets (1 bright + 5 × 2 blur levels) are given GPU memory on their first draw; the first
+  // time bloom is on in a session (High picked by hand after Auto's Medium: ORDER-86's "+11 render targets" frames of
+  // 0.7–1.7 s on the UHD 630, in view) that is the first frame drawn after the change. Done here instead, under the
+  // preset change's hold (Game.warmGraphics). Nothing is drawn; a pending change of the canvas size leaves them to it
+  warmTargets() {
+    const b = this.bloom, C = this.composer, W = this._want, GL = this.renderer;
+    if (!b?.enabled || !C || !GL.initRenderTarget) return 0;
+    if (W && (Math.floor(W.w * W.pr) !== C.renderTarget1.width || Math.floor(W.h * W.pr) !== C.renderTarget1.height)) return 0;
+    let n = 0;
+    for (const t of [b.renderTargetBright, ...b.renderTargetsHorizontal, ...b.renderTargetsVertical]) if (t) { GL.initRenderTarget(t); n++; }
+    return n;
+  }
   // the lowest automatic-resolution factor per preset (Low never below a 0.7 pixel ratio: text and faces blur)
   // (AUTO-QUALITY: with knobs, the governor's factor; never under a 0.6 pixel ratio)
   minDyn() { return this.knobs ? Math.min(this.knobs.scale, Math.max(0.3, 0.6 / this.basePixelRatio())) : this.quality === 'low' ? Math.min(1, 0.7 / this.basePixelRatio()) : this.battery && this.batteryCuts ? BATTERY_MIN_SCALE : 0.6; }

@@ -13,8 +13,12 @@
 //   3. an Auto rung change: Auto on, a step queued (High → Medium, then Medium → Medium-lean), idle play frames (Auto
 //      prepares the queued rung there: autoapply.js prepare), then its commit point — a scene change (house and back)
 //      and a menu (the pause screen) — and play again: programs made in view after each commit; the ones made at the
-//      commit itself (behind the black / under the pause screen) are printed too (they lengthen that hold).
-// PASS: 0 programs made in view in 1–3.   node tests/programs-in-view.mjs   (SERVE=1 to serve from this checkout)
+//      commit itself (behind the black / under the pause screen) are printed too (they lengthen that hold);
+//   4. (PERF-200) without parallel compiling (nothing prepared): only the pause screen commits a queued step, never the
+//      inventory or the map; nothing made in view after it;
+//   5. (PERF-200) High picked with Settings' chip while Auto has a step queued: the governor off, the step dropped, and
+//      slow frames, a scene change and the pause screen apply nothing of Auto's.
+// PASS: 0 programs made in view in 1–4, and 5's checks.   node tests/programs-in-view.mjs   (SERVE=1 to serve from this checkout)
 import { launch, open, checker } from './lib/boot.mjs';
 const { check, done } = checker({ info: 'always' });
 const { browser, page } = await launch({ width: 960, height: 540 });
@@ -140,6 +144,51 @@ for (const [id, via] of [['medium', 'scene change'], ['lean', 'menu']]) {
 }
 res.auto = auto.map((r) => r.view.length);
 
+// 4. (PERF-200) without parallel compiling (SwiftShader has none; prepAny off): a queued step is committed by the pause
+// screen only — never by the inventory or the map (opened mid-play) — and its programs are made under the pause screen
+const noExt = await ev(async () => {
+  const G = game, A = G.autoQ, Q = await import('/src/engine/autoquality.js'), yieldNow = (ms = 0) => new Promise((res) => setTimeout(res, ms));
+  A.prepAny = false; A.prep = null;
+  const p0 = A.gov.applied;
+  A.gov.setProfile(Q.indexOfId('medium'), 'test: a step queued (no parallel compiling)', { phase: 'evaluate', t: performance.now() });
+  for (let i = 0; i < 30; i++) window.STEP();
+  const madeIdle = window.__newProgs().length;
+  const r = { canPrepare: A.canPrepare(), madeIdle };
+  G.state = 'inventory'; r.inventory = A.commit('inventory'); G.state = 'map'; r.map = A.commit('map'); G.state = 'play';
+  r.stillQueued = A.gov.p !== A.gov.applied;
+  G.state = 'pause'; r.pause = A.commit('pause'); if (r.pause) G.warmGraphics();
+  for (let i = 0; i < 3; i++) await yieldNow(30);
+  r.atPause = window.__newProgs().length; G.state = 'play';
+  const look = window.LOOK(4); for (let i = 0; i < 20; i++) window.STEP();
+  r.view = [...look, ...window.__newProgs()];
+  r.from = Q.PROFILES[p0].id; r.to = Q.PROFILES[A.gov.applied].id;
+  return r;
+});
+console.log(`PIV no parallel compiling: prepared ${noExt.canPrepare ? 'yes?!' : 'no'} (${noExt.madeIdle} programs in idle play) · inventory commits ${noExt.inventory}, map ${noExt.map} (still queued: ${noExt.stillQueued}) · pause commits ${noExt.pause} (${noExt.from} → ${noExt.to}, ${noExt.atPause} programs under the pause screen) · in view after it: ${noExt.view.length}${noExt.view.length ? '\n    ' + noExt.view.join('\n    ') : ''}`);
+
+// 5. (PERF-200) a quality picked by hand turns the governor off: Auto with a step queued, then High picked with Settings'
+// own chip (its click handler); the governor as on real hardware (A.test off); then slow play frames, a scene change and
+// the pause screen — nothing of Auto's may apply (no commit, no knobs, the preset still High with its bloom)
+const hand = await ev(async () => {
+  const G = game, A = G.autoQ, R = G.renderer, Q = await import('/src/engine/autoquality.js');
+  const test0 = A.test; A.test = false;
+  try {
+    A.gov.setProfile(Q.indexOfId('low'), 'test: a step queued before the hand pick', { phase: 'evaluate', t: performance.now() });
+    const before = { auto: !!G.settings.qualityAuto, queued: A.gov.p !== A.gov.applied };
+    document.querySelector('.seg[data-setting="quality"] button[data-v="high"]').click();
+    const n0 = A.log.length;
+    const after = { auto: !!G.settings.qualityAuto, quality: G.settings.quality, governing: A.governing(), queued: A.gov.p !== A.gov.applied, knobs: R.knobs, report: A.report()[0] };
+    // slow frames in play: the governor would step down on these (60 ms, GPU-bound)
+    for (let i = 0; i < 300; i++) A.frame(0.06, 5);
+    await window.TRAVEL(() => G.exitRoom({ x: -80, z: -78, a: 0 }, false, true));
+    G.state = 'pause'; for (let i = 0; i < 5; i++) A.frame(1 / 60, 2); G.state = 'play';
+    for (let i = 0; i < 10; i++) window.STEP();
+    const steps = A.log.slice(n0).filter((e) => e.kind === 'commit' || e.kind === 'down' || e.kind === 'up');
+    return { before, after, end: { quality: G.settings.quality, auto: !!G.settings.qualityAuto, knobs: R.knobs, rQuality: R.quality, bloom: !!R.bloom?.enabled, governing: A.governing() }, steps: steps.map((e) => `${e.kind}: ${e.what || ''} (${e.why || ''})`) };
+  } finally { A.test = test0; }
+});
+console.log(`PIV hand pick: before ${JSON.stringify(hand.before)} · after the chip ${JSON.stringify(hand.after)} · after slow frames, a scene change and the pause ${JSON.stringify(hand.end)} · Auto's steps after the pick: ${hand.steps.length ? hand.steps.join('; ') : 'none'}`);
+
 check('no program made in view after the scene change out of the house', res.exit === 0, res.exit);
 for (const [name] of PLACES) check(`no program made in view at the ${name} (8 headings)`, res[name] === 0, res[name]);
 check('no program made in view in the depot fight (hostile watch, throws, bolts, "!" marks)', res.fight === 0, res.fight);
@@ -148,6 +197,11 @@ check('Auto rung changes took effect (High → Medium → Medium-lean)', auto[0]
 check('no program made in view after an Auto rung change (scene change, menu)', auto.every((r) => r.view.length === 0), res.auto);
 check('Auto prepared each queued rung in idle play before its commit', auto.every((r) => r.ready), auto.map((r) => r.ready));
 check('the commit itself made no program (all ready before it)', auto.every((r) => r.at === 0), auto.map((r) => r.at));
+check('stored settings with a hand-picked High (qPicked, qv 4) load as chosen by hand, not Auto', start.auto === false && start.quality === 'high', start);
+check('no parallel compiling: the inventory and the map do not commit a step; the pause screen does', !noExt.canPrepare && !noExt.inventory && !noExt.map && noExt.stillQueued && noExt.pause && noExt.to === 'medium', noExt);
+check('no parallel compiling: no program made in view after the pause screen\'s commit', noExt.view.length === 0, noExt.view);
+check('a hand pick turns the governor off and drops Auto\'s queued step (report says so)', hand.before.auto && hand.before.queued && !hand.after.auto && hand.after.quality === 'high' && !hand.after.governing && !hand.after.queued && hand.after.knobs === null && /governor off/.test(hand.after.report), hand.after);
+check('after a hand pick, slow frames, a scene change and the pause screen apply nothing of Auto\'s (High, its bloom, no knobs, no step)', !hand.steps.length && hand.end.quality === 'high' && hand.end.rQuality === 'high' && hand.end.bloom && hand.end.knobs === null && !hand.end.auto, { end: hand.end, steps: hand.steps });
 const fails = done();
 await browser.close();
 process.exit(fails ? 1 : 0);
