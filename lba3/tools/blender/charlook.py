@@ -19,8 +19,9 @@ import bpy, bmesh, json, math, os, sys
 
 CREASE, SUB_CREASE, FLAT = 70.0, 100.0, 0.22
 AO_DIST = float(os.environ.get('AO_DIST', '0.15'))      # metres: the reach of the occlusion (a person's scale)
-AO_STRENGTH = float(os.environ.get('AO_STRENGTH', '0.4'))   # the factor = 1 − STRENGTH × (1 − ao), never under AO_MIN
-AO_MIN = 0.6
+AO_STRENGTH = float(os.environ.get('AO_STRENGTH', '0.2'))   # (gentle, the user 29.11: 0.4 was too much)   # the factor = 1 − STRENGTH × (1 − ao), never under AO_MIN
+AO_MIN = 0.8
+NRM_MIX = float(os.environ.get('NRM_MIX', '0.5'))   # the twin's share of the normal (1: the twin's; 0.5, gentle: halfway from the model's own)
 argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 SRC, OUT = argv[0], argv[1]
 NAMES = argv[2:] or sorted(f[:-5] for f in os.listdir(SRC) if f.endswith('.json') and f != 'index.json')
@@ -118,7 +119,9 @@ def look(d):
         if fi < 0: continue
         p = lm.polygons[fi]
         for j, li in enumerate(range(p.loop_start, p.loop_start + 3)):
-            v = cn[li].vector; nrm[(3 * t + j) * 3:(3 * t + j) * 3 + 3] = [round(v.x, 4), round(v.y, 4), round(v.z, 4)]
+            v = cn[li].vector; k = (3 * t + j) * 3; o = d['nrm'][k:k + 3]
+            m = [o[0] + (v.x - o[0]) * NRM_MIX, o[1] + (v.y - o[1]) * NRM_MIX, o[2] + (v.z - o[2]) * NRM_MIX]; l = math.sqrt(sum(c * c for c in m)) or 1.0
+            nrm[k:k + 3] = [round(m[0] / l, 4), round(m[1] / l, 4), round(m[2] / l, 4)]
     el.to_mesh_clear(); lo.modifiers.remove(dt)
     # 3. ambient occlusion, baked on the twin (its vertices: the model's own places first), Cycles
     ca = hm.color_attributes.new('ao', 'BYTE_COLOR', 'POINT'); hm.color_attributes.active_color = ca
