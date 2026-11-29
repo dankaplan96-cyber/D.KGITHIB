@@ -16,7 +16,8 @@
 // The API key: the environment variable ELEVENLABS_API_KEY, or a file named with --key. It is only ever sent as the
 // xi-api-key header; it is never printed, logged or written. Without it, `list` works and the rest stop with a message.
 //
-// Output: assets/voice-el/<file>.mp3 (mp3_44100_128: mp3 is what the game's music already plays on every browser) and
+// Output: assets/voice-el/<file>.mp3 (mp3: what the game's music already plays on every browser; mp3_44100_128 for
+// chapters 1-2, mp3_44100_64 from the third pass on, FORMAT) and
 // assets/voice-el/manifest.json: per line its text key, the speaker, the voice id, the hash of the exact English text
 // with the voice and its settings, the duration, where the sound starts and ends, the loudness gain (to LUFS_TARGET) and
 // the mouth's envelope. A line is rendered again only when its hash changed, so a re-run costs nothing.
@@ -51,7 +52,7 @@ export const LUFS_TARGET = -18;   // (each file's gain brings it here; the voice
 // the chapters and the source files whose lines they speak (story keys: src/game/story/index.js ORDER)
 // A file is scanned whole, or as [file, /keys/]: only the lines whose key matches (a side file or a later chapter of
 // which a few lines are dubbed). A chapter without `npcs` has no idle lines of its own: only what its files and
-// dub-lines.json name (the second pass, 28.11 night: zeelich, steam and council are not dubbed as chapters yet).
+// dub-lines.json name. (The third pass, 29.11, made every chapter from 3 to the epilogue whole, in story order.)
 const STEAM_DT = /^(c5_|dt_(w5_|divert|dallan_heat|dallan_sent|log|tw_gate|dallan_gate|pump_seen|sani_steam|brosk_steam|drive_hot))/;
 const CORE_C3 = /^c3_(pylon_|tw_over|ilka_|pim_|vesk_|tw_down|tw_switch|bal_end|sendell_end|core_)/;
 export const CHAPTERS = {
