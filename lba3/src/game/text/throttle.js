@@ -15,16 +15,11 @@ Object.assign(STR.en, {
   p_governor: 'Inspect', p_hold: 'Hold',
 
   // ---- OG-1: the call (he is on Mill Lane, Zeelich; Mira on Zoé's lighthouse relay)
-  og_mira_call1: "Twinsen? It's Mira, on Zoé's lighthouse relay. The mains under town are hammering.",
-  og_mira_call2: 'Every kick goes straight to the shelters. Gilbert says the old joints are weeping.',
-  og_tw_call: "I'm on the next ship. Keep everyone off the pipes.",
-  og_mira_call3: "Come to the Water Office. I'll take you down.",
+  og_mira_call1: "Twinsen? Mira, on Zoé's lighthouse relay. The mains under town are hammering the shelters.",
+  og_mira_call3: 'The old joints are weeping. Come to the Water Office.',
 
   // the Water Office, then the valve room
-  og_mira_office1: 'There you are. Listen to the floor.',
-  og_tw_office: "That's the mains?",
-  og_mira_office2: 'Every three seconds since the stop. Come down.',
-  og_mira_room1: 'Nothing evens the kicks out now. The shelters get a slug of water, then nothing.',
+  og_mira_office1: 'There you are. Hear the floor? Every three seconds since the stop. Come down.',
   og_mira_room2: 'Open a wheel while it kicks, and the kick goes down the drain. Between kicks it does nothing.',
   og_tw_early: "Nothing's moving yet. Wait for the kick.",
   og_mira_bleed1: "That's it. That's also water the shelters won't get.",
@@ -32,32 +27,25 @@ Object.assign(STR.en, {
   og_nudge: 'Turn a wheel just as the needles jump.',
 
   // the governor rings: Oren
-  og_mira_s1: "That's not me. I haven't touched a thing.",
   og_oren_1: 'It was too loud to hold. It is quiet now.',
-  og_tw_o1: "Who's that?",
+  og_tw_o1: "Who's that? Where are you?",
   og_oren_2: 'Oren. I keep water still where I can reach it.',
-  og_tw_o2: 'Where are you?',
   og_oren_3: "On Ballastra, a long way from you. Something under your town strikes an old stone with every kick, and I hear it.",
-  og_oren_4: 'Sixty-one people in your two shelters. Nine are lying down.',
-  og_mira_s2: 'How does it know that?',
-  og_oren_5: 'Weight on the floors. The pipes run under them.',
+  og_oren_4: 'Sixty-one people in your two shelters. Nine are lying down. The floors tell me.',
   og_mira_wheel: 'Gilbert wants his washroom back. A little more on four.',
   og_oren_6: 'Green holds. Above green, the old joints split.',
   og_mira_s3: "He's right. I hate that he's right.",
   og_tw_o3: "Thank you, Oren. Whatever you are.",
-  og_oren_7: 'Keep the wheels shut. Water should be still.',
-  og_mira_plate: 'The plate says Balance Works, Ballastra. The Project fitted it. I never saw the order.',
-  og_mira_s4: "Go and tell Gilbert at the fortress shelter. He'll want to hear it from you.",
+  og_mira_plate: 'Balance Works, Ballastra, on the plate. The Project fitted it, and I never saw the order. Go and tell Gilbert.',
   og_gov_look: "A glazed governor on the inlet, BALANCE WORKS · BALLASTRA on its plate. It's warm, and humming very quietly.",
   og_mira_after: "It hums when nobody's running water. Like it's listening.",
 
   // the fortress shelter's door
   og_gil_1: 'The pipes stopped shouting. Was that you?',
   og_tw_g1: 'Partly. Someone called Oren did the rest.',
-  og_gil_2: 'Then thank Oren for us. First quiet in two days.',
   og_tim_1: 'The little ones slept right through. Even Lulu.',
   og_lulu_1: "I wasn't asleep. I was resting my eyes.",
-  og_gil_3: 'Oren, if you can hear this: thank you.',
+  og_gil_3: 'First quiet in two days. Oren, if you can hear this: thank you.',
   og_gil_wait: "Mira's down in the valve room with it. Whatever it is.",
   og_tim_wait: "It goes bang, bang, bang. Lulu counts them.",
   og_lulu_wait: 'Forty-one bangs. Forty-two.',
@@ -71,13 +59,11 @@ Object.assign(STR.en, {
   // ---- the washroom, and Zoé on the relay
   th_gil_wash: 'Mira says the washroom stays shut. Green holds, the pipe says. Sixty-one people, one bucket.',
   th_tw_wash: 'Balance Works. Zoé, are you on the relay?',
-  th_zoe_r1: "I heard. Balance Works is in the Project's delivery register. I saw it the day I took the plan.",
-  th_tw_z1: 'Can you get back in there?',
-  th_zoe_r2: "By the door, this time. The council opened the Project's records to the evacuation committee. That's me.",
+  th_zoe_r1: "I heard. Balance Works is in the Project's delivery register.",
+  th_zoe_r2: "And this time I can walk in by the door. The council opened the Project's records to the evacuation committee. That's me.",
 
   // ---- Zoé in the project office
   th_guard_1: "Evacuation committee, is it? Last time Vesk's plan walked out of this room, I never saw who carried it.",
-  th_zoe_g1: "Council's order. The Project's records are open to the evacuation committee.",
   th_guard_2: "The records, fine. The crates are Vesk's.",
   th_zoe_g2: "We'll see.",
   th_reg: "(The delivery register.) Day 212: from Balance Works, Ballastra, one trial regulator, model B-7, in crate 212/3. Day 214: 'Returned to sender.' Signed V.",
@@ -86,23 +72,18 @@ Object.assign(STR.en, {
   th_crateC: 'Stencilled 212/2. Gauge glass. FRAGILE, three times, in three hands.',
   th_crateB1: 'Two crates. The top one says 198/4, monitor screens. The one under it is turned to the wall.',
   th_crateB2: '(Zoé hauls the bottom crate round.) Stencilled 212/3.',
-  th_guard_3: 'That one came back from somewhere and never left. He said if anyone asked, it went back.',
-  th_crate_open: '(Inside, in straw: a brass regulator with a red hand lever, and a tag tied to the lever.)',
-  th_note: "(The tag, in Vesk's hand: 'B-7. It works. A station fitted with this can refuse the control room. Do not fit. Log as returned. V.')",
-  th_zoe_note1: 'Returned. It never left the room.',
-  th_zoe_note2: "Sixty-one people and one bucket. They can have it.",
+  th_guard_3: 'That one came back and never left. He said if anyone asked, it went back.',
+  th_note: "(In the straw, a brass regulator. On its red lever, Vesk's tag: 'B-7. It works. A station fitted with this can refuse the control room. Do not fit. Log as returned. V.')",
+  th_zoe_note1: 'Returned. It never left the room. Sixty-one people, one bucket: they can have it.',
   th_guard_after: "I didn't see you. I never see you.",
   th_zoe_more: 'Crate 212/3. Somewhere in here.',
 
   // ---- the hand-over at the shelter
-  th_zoe_hand1: 'Your Balance Works, model B-7. Vesk wrote that it went back. It was by the door.',
-  th_tw_hand: 'It has a hand lever.',
-  th_zoe_hand2: "That's why he hid it. Read the tag.",
+  th_zoe_hand1: 'Your Balance Works B-7. Vesk wrote that it went back. It was by the door all along.',
+  th_zoe_hand2: "It has a hand lever. That's why he hid it.",
 
   // ---- the branch
-  th_spray: '(Water bursts out of the open flange and knocks him back.)',
   th_tw_spray: 'Feed first. Then the flange.',
-  th_fit: '(He seats the B-7 between the flanges and runs the bolts down.)',
   th_gil_joint: "That old joint's weeping again!",
   th_gil_less: 'Less. Still weeping.',
   th_gil_trickle: "That's a trickle. The kettle would win.",
@@ -113,13 +94,12 @@ Object.assign(STR.en, {
 
   // Oren tries the lever; a hand holds it
   th_oren_push: 'That part has a lever.',
-  th_hold: '(He takes the lever and holds it open.)',
   th_oren_hand: 'A hand on the lever. I do not push against a hand.',
   th_gil_mine: "Then it's mine. I'll hold it.",
   th_oren_tired: 'Hold it, then. A hand gets tired. I do not.',
 
   // Vesk on the wire
-  th_vesk_1: "Twinsen. The fortress branch just stopped answering my board. That's a B-7, isn't it. I sent those back.",
+  th_vesk_1: 'The fortress branch just stopped answering my board. A B-7. I sent those back.',
   th_tw_v1: 'You wrote that you did. It was in your office.',
   th_vesk_2: 'A station that can say no will say no, the first day the town is frightened. I keep the whole line, or nobody keeps any of it.',
   th_zoe_v1: 'Then nobody keeps it. These people can turn their own water on.',

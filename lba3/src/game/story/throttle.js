@@ -239,7 +239,7 @@ export class Throttle extends ChapterBase {
   call() {
     const g = this.game, f = this.f, away = this.onZeelich();
     f.og_started = true;
-    this.chain([['miraradio', 'og_mira_call1'], ['miraradio', 'og_mira_call2'], ['hero', 'og_tw_call'], ['miraradio', 'og_mira_call3']], () => {
+    this.chain([['miraradio', 'og_mira_call1'], ['miraradio', 'og_mira_call3']], () => {
       g.updateObjective(); g.save(false);
       if (away) this.flyHome(); else { f.og_home = true; g.updateObjective(); }
     });
@@ -266,6 +266,12 @@ export class Throttle extends ChapterBase {
     if (!f.og_started && free) { this.call(); return; }
     // home: on Citadel (by the story's ship, or a save that took the travel menu itself)
     if (f.og_started && !f.og_arrived && free && !this.onZeelich()) { f.og_home = f.og_arrived = true; g.updateObjective(); g.save(false); }
+    // (#26 PACE: Mira's "Hear the floor?" is heard: the mains knock under the Water Office with every kick until he goes down)
+    if (this.room() === 'office' && f.og_started && !f.og_room && g.state !== 'title') {
+      const p = this.phase();
+      if (this.officeP != null && p < this.officeP) { g.audio.play('pipeKnock'); g.camRig.shake(0.02); }
+      this.officeP = p;
+    } else this.officeP = null;
     this.nudge(dt, 'og_bleed', this.hammering() && !(f.og_bleed > 0), 45, 'og_nudge');
     // a save made during Zoé's part comes back as Zoé where she stood (her finds kept)
     if (this.resumeZoe && free) { this.resumeZoe = false; this.becomeZoe(); }
@@ -303,7 +309,7 @@ export class Throttle extends ChapterBase {
     if (id === 'valves') this.setupValves();
     if (id === 'projoffice' && this.zoePart() && !this.f.th_met) {
       this.f.th_met = true;
-      this.chain([['guard', 'th_guard_1'], ['zoe', 'th_zoe_g1'], ['guard', 'th_guard_2'], ['zoe', 'th_zoe_g2']], () => { this.game.updateObjective(); this.game.save(false); });
+      this.chain([['guard', 'th_guard_1'], ['guard', 'th_guard_2'], ['zoe', 'th_zoe_g2']], () => { this.game.updateObjective(); this.game.save(false); });
     }
   }
   onExitRoom() { if (this.isCur()) this.story.refreshCast(); }
@@ -377,14 +383,13 @@ export class Throttle extends ChapterBase {
             const J = this.jointAt(); g.particles.burst(J.x, J.y - 0.75, J.z, '#cfefff', 18, 3);
             const p = this.branch.P, a = Math.atan2(h.pos.x - p.x, h.pos.z - p.z);
             g.physics.move(h, Math.sin(a) * 0.6, Math.cos(a) * 0.6);
-            this.chain([['narrator', 'th_spray'], ['hero', 'th_tw_spray']]);
+            this.chain([['hero', 'th_tw_spray']]);   // (#26: the burst and the shove show it; no narration)
           }, 0.25);
           return true;
         }
         h.act('use', 1.2, () => {
           f.th_fitted = true; f.th_band = BAND_START; g.audio.play('clunk');
-          this.showBranch(); g.updateObjective(); g.save(false);
-          this.chain([['narrator', 'th_fit']]);
+          this.showBranch(); g.updateObjective(); g.save(false);   // (#26: the B-7 seen in place; no narration)
         }, 0.6);
         return true;
       case 'thband':
@@ -416,7 +421,7 @@ export class Throttle extends ChapterBase {
   held() {
     const g = this.game, f = this.f;
     g.audio.play('clunk');
-    this.chain([['narrator', 'th_hold'], ['oren', 'th_oren_hand'], ['gilbert', 'th_gil_mine']], () => {
+    this.chain([['oren', 'th_oren_hand'], ['gilbert', 'th_gil_mine']], () => {
       f.th_lever = true; this.holding = false;
       this.story.refreshCast({ walk: true }); g.updateObjective(); g.save(false);
       this.chain([['oren', 'th_oren_tired']], () => {
@@ -428,7 +433,7 @@ export class Throttle extends ChapterBase {
           const toBallastra = this.story.keyOf(this.story.nextIndex()) === 'ballastra';
           if (toBallastra) readyCast();   // (the Ballastra cast's models, fetched ahead)
           const lines = toBallastra
-            ? [['balradio', 'th_bal_exp1'], ['hero', 'th_tw_exp1'], ['zoe', 'th_zoe_exp1'], ['narrator', 'th_label'], ['hero', 'th_tw_exp2'], ['balradio', 'th_bal_exp2'], ['zoe', 'th_zoe_end']]
+            ? [['balradio', 'th_bal_exp1'], ['zoe', 'th_zoe_exp1'], ['narrator', 'th_label'], ['hero', 'th_tw_exp2'], ['balradio', 'th_bal_exp2'], ['zoe', 'th_zoe_end']]
             : [['balradio', 'th_bal_end1'], ['hero', 'th_tw_end'], ['zoe', 'th_zoe_end']];
           this.chain(lines, () => {
             f.th_done = true; g.save(false);
@@ -453,7 +458,7 @@ export class Throttle extends ChapterBase {
     }
     h.act('use', 1.0, () => {
       f.th_b7 = true; g.audio.play('rummageCrate');
-      this.chain([['narrator', 'th_crate_open'], ['narrator', 'th_note'], ['zoe', 'th_zoe_note1'], ['zoe', 'th_zoe_note2']], () => {
+      this.chain([['narrator', 'th_note'], ['zoe', 'th_zoe_note1']], () => {
         this.story.refreshCast(); g.updateObjective(); g.save(false);
       });
     }, 0.5);
@@ -486,8 +491,9 @@ export class Throttle extends ChapterBase {
     this.showGovernor();
     g.updateObjective();
     const wheel = V?.valves?.[3];
-    this.chain([['mira', 'og_mira_s1'], ['oren', 'og_oren_1'], ['hero', 'og_tw_o1'], ['oren', 'og_oren_2'], ['hero', 'og_tw_o2'], ['oren', 'og_oren_3'], ['oren', 'og_oren_4'], ['mira', 'og_mira_s2'], ['oren', 'og_oren_5'],
-      ['mira', 'og_mira_wheel'], ['oren', 'og_oren_6'], ['mira', 'og_mira_s3'], ['hero', 'og_tw_o3'], ['oren', 'og_oren_7'], ['mira', 'og_mira_plate'], ['mira', 'og_mira_s4']], () => {
+    // (#26 PACE: ten lines where there were sixteen; the clues kept: Ballastra and the old stone, green holds, the plate)
+    this.chain([['oren', 'og_oren_1'], ['hero', 'og_tw_o1'], ['oren', 'og_oren_2'], ['oren', 'og_oren_3'], ['oren', 'og_oren_4'],
+      ['mira', 'og_mira_wheel'], ['oren', 'og_oren_6'], ['mira', 'og_mira_s3'], ['hero', 'og_tw_o3'], ['mira', 'og_mira_plate']], () => {
       this.pres.setMode('turning');
       g.updateObjective(); g.save(false);
     }, (i, id, key) => {
@@ -502,13 +508,13 @@ export class Throttle extends ChapterBase {
     const c = (lines, done) => { this.chain(lines, done); return true; };
     switch (id) {
       case 'mira':
-        if (r === 'office' && !f.og_room) return c([['mira', 'og_mira_office1'], ['hero', 'og_tw_office'], ['mira', 'og_mira_office2']], () => this.downstairs());
+        if (r === 'office' && !f.og_room) return c([['mira', 'og_mira_office1']], () => this.downstairs());
         if (r === 'valves') return c([['mira', f.og_steady ? 'og_mira_after' : 'og_mira_room2']]);
         return false;
       case 'gilbert':
         if (f.og_steady && !f.og_thanks) {
-          return c([['gilbert', 'og_gil_1'], ['hero', 'og_tw_g1'], ['gilbert', 'og_gil_2'], ['tim', 'og_tim_1'], ['lulu', 'og_lulu_1'], ['gilbert', 'og_gil_3'],
-            ['gilbert', 'th_gil_wash'], ['hero', 'th_tw_wash'], ['zoeradio', 'th_zoe_r1'], ['hero', 'th_tw_z1'], ['zoeradio', 'th_zoe_r2']], () => {
+          return c([['gilbert', 'og_gil_1'], ['hero', 'og_tw_g1'], ['gilbert', 'og_gil_3'], ['tim', 'og_tim_1'], ['lulu', 'og_lulu_1'],
+            ['gilbert', 'th_gil_wash'], ['hero', 'th_tw_wash'], ['zoeradio', 'th_zoe_r1'], ['zoeradio', 'th_zoe_r2']], () => {
             f.og_thanks = true; g.save(false);
             this.startZoe();
           });
@@ -545,7 +551,7 @@ export class Throttle extends ChapterBase {
       g.enterRoom('valves', null, true);
       f.og_room = true;
       this.story.refreshCast(); this.setupValves();
-      this.chain([['mira', 'og_mira_room1'], ['mira', 'og_mira_room2']], () => { g.updateObjective(); g.save(false); });
+      this.chain([['mira', 'og_mira_room2']], () => { g.updateObjective(); g.save(false); });
     });
   }
 
@@ -582,7 +588,7 @@ export class Throttle extends ChapterBase {
       g.updateObjective();
     }, null, () => {
       this.handing = false;
-      this.chain([['zoe', 'th_zoe_hand1'], ['hero', 'th_tw_hand'], ['zoe', 'th_zoe_hand2']], () => { g.updateObjective(); g.save(false); });
+      this.chain([['zoe', 'th_zoe_hand1']], () => { g.updateObjective(); g.save(false); });
     });
   }
 
