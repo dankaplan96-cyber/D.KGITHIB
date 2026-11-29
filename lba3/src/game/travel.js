@@ -301,8 +301,8 @@ export function pointHere(game) {
   for (const p of Object.values(T.points)) { if (p.region !== region) continue; const d = Math.hypot(p.x - game.hero.pos.x, p.z - game.hero.pos.z); if (d < p.r && d < bd) { bd = d; best = p; } }
   return best;
 }
-export const TITLE = { ship: 'tr_title_ship', shuttle: 'isle_title', ferry: 'tr_title_ferry', glider: 'tr_title_glider' };
-export const LABEL = { ship: 'p_ship', shuttle: 'p_shuttle', ferry: 'p_ferry', glider: 'p_glider' };
+export const TITLE = { ship: 'tr_title_ship', shuttle: 'isle_title', ferry: 'tr_title_ferry', glider: 'tr_title_glider', cart: 'tc_title' };   // (cart: TOWN-CART, story/towncart.js; its stops are not in points/routes)
+export const LABEL = { ship: 'p_ship', shuttle: 'p_shuttle', ferry: 'p_ferry', glider: 'p_glider', cart: 'p_towncart' };
 
 // go: under the fade, to the destination's landing; the story is told (cast, objective). No arrival toast: he picked the place in the menu (CLAR-2)
 // TRAVEL-1: around the scene change, the journey's film (src/game/travelfilm.js): the craft leaving `from` (the point he

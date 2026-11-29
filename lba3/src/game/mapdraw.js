@@ -333,6 +333,8 @@ export function regionPlaces(g, region) {
     add(W.signs?.find((sg) => sg.key === 'w_sign_orchard'), 'mp_orchard', 2);
     add(W.life?.pump, 'mp_pump', 2);
     add(W.life?.customs, 'mp_customs', 2);
+    const TC = g.story?.cart;   // (TOWN-CART, P191: the cart's stops while it runs; story/towncart.js)
+    if (TC?.runs()) for (const s of TC.stops) add(s.at, 'mp_cart', 2);
   } else if (region === 'desert') {
     const R = g.rooms.desert;
     add(R.plaza, 'mp_kesh'); add(R.oasis, 'mp_oasis'); add(R.dock, 'mp_pier'); add(R.camp, 'mp_camp');
