@@ -263,7 +263,8 @@ LSKY.apply = (G, env, world, place, dome, dt) => {
   }
   for (const tm of TINTED) tm.color.copy(tm.userData.lsBase).multiply(T.tint);
   // the sky's uniforms (the discs: the first sun where the environment points it, unless the state hides it)
-  const K = SKYU.uLsSky.value, B = SKYU.uLsSkyB.value, sd = env.sunDir, sh = out ? 1 : 0;
+  // (the films — the opening's dawn draws Twinsun's two suns itself, opening188.js sunDiscs — keep their own suns)
+  const K = SKYU.uLsSky.value, B = SKYU.uLsSkyB.value, sd = env.sunDir, sh = out && !G.cine ? 1 : 0;
   K[0] = sd.x; K[1] = sd.y; K[2] = sd.z; K[3] = T.d1 > 0 ? T.d1 : 1;
   K[4] = env.sun.color.r; K[5] = env.sun.color.g; K[6] = env.sun.color.b; K[7] = sh * smooth(T.d1 / 0.6);
   K[8] = T.d2.x; K[9] = T.d2.y; K[10] = T.d2.z; K[11] = T.r2;
