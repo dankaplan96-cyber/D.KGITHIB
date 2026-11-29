@@ -1,7 +1,7 @@
 # LIGHTING-SPEC: what is built (stage by stage)
 
-The user's spec: `LIGHTING-SPEC.md`. Branch `light-spec`. Everything below is behind `?light=new` until the user
-approves; without the switch the game is exactly as before (see "Switch off" below).
+The user's spec: `LIGHTING-SPEC.md`. Branch `light-spec`. Stages 0–1 were behind `?light=new` until the user approved them (29.11);
+the new light is now the default and `?light=old` gives the previous light exactly (see "Switch off" below).
 
 Automated runtime only (SwiftShader, headless Chromium, 1280×720, one shared machine): the pictures show the look, the
 numbers are counts (draw calls, triangles, programs, lights). None is a GPU time or a frame time on the user's GTX 1050 or
@@ -9,9 +9,10 @@ UHD 620/630; those are listed under "For the Acer" at the end.
 
 | Stage | What | State |
 |---|---|---|
-| 0 | P166: Zoé's mini-mission (the Project office) darker, after hours | built, sheet-1, waiting for the user's look |
-| 1 | Citadel (open air) and Twinsen's house | built, sheet-1, waiting for the user's look |
-| 2 | the well and Zeelich | not started (identity profile) |
+| 0 | P166: Zoé's mini-mission (the Project office) darker, after hours | approved 29.11, default (`?light=old`: the previous light) |
+| 1 | Citadel (open air) and Twinsen's house | approved 29.11, default |
+| P201 | realistic skies (the user, 29.11) | built, on with the new light; sheet-2 |
+| 2 | the well and Zeelich | built; sheet-2 |
 | 3 | everything else | not started (identity profile) |
 
 ## §1 The renderer as it is (read from the running game, not from preset labels)
@@ -95,6 +96,78 @@ One module, one call a frame (`main.js`, after `Environment.update`), nothing sa
   little); the daylight comes in from the north and west windows' side (the second-sun term as a soft window light), with
   a square of daylight on the floor before each window; the stove's and lamps' light reaches the people (gain 0.22).
   Modest on purpose (luma −6 %): the house is one of the places testers loved.
+
+## P201: realistic skies (`src/engine/lightsky.js`)
+
+The user (29.11): "for the lighting I want realistic skies like the picture I sent" (a fan's LBA2 editor shots: a deep
+red misty sunset with a big soft sun low behind the lighthouse, a starry night with a moon, glowing lamps, wet ground).
+Those pictures are another person's work: only the look was taken; nothing of them is in the repository.
+
+- **Sky states**, per world, keyed on the weather's own day (no clock of its own):
+  - Twinsun: day (today's noon, exactly), morning, golden hour, **sunset** (the second sun low and big behind the
+    lighthouse seen from the harbour, a red haze, a red-purple sky, the island sun dimmed and reddened, mist), a **short
+    night** (about 1.5 of the day's 20 minutes: both suns down, stars, the Emerald Moon low in the north-east where the
+    title fly-over sees it, the ground lit by moonlight and the lamps, still readable), **dawn**.
+  - Zeelich: one sun, its lavender day now under a dome (it had only a flat fog-coloured background), a rose sunset, an
+    indigo night with a lilac moon; its sea of clouds and puffs take the state's tint.
+- **Lore note for the user:** the project's rule was "no Earth-style night on Twinsun". P201 asks for a starry night,
+  so the night is built short and readable (Twinsun's two suns both set only briefly). If the user prefers no night in
+  the day's cycle, one line (`DAY` in lightsky.js) stops the evening at sunset; the night stays available to the story
+  (`LS.sky.pin('night')`).
+- **The dome's shader:** a gradient (horizon = the fog colour, so the land and sea meet it), the low sun's glow along the
+  horizon, the cloud ceiling lit from the sun's side, stars, the moon (a disc with darker seas and a halo), the suns'
+  soft discs with halos, a haze band. Drawn behind everything with the depth test on (a roof hides a sun). One draw, as
+  before. The films that draw their own suns (the opening's dawn: opening188.js) keep theirs.
+- **Atmosphere over the frame:** sun, sky fill, fog (colour and distance: the mist), the sea's tint and reflection, the
+  clouds, all by the state's weight (0 at noon).
+- **Wet ground where it rains** (Citadel's rain and storm; it dries slowly after): up-facing surfaces darker and glossy,
+  puddles in the low noise (High and Medium), the sky reflected; the lamps' highlights come from the ordinary lighting
+  on the wet, smooth surfaces. People are never wet (their ramp). Low: darker and glossy only.
+- **Lamps at dusk and night:** the light pool's gain (×1.9 at sunset, ×2.4 at night) and the emissive glow (lamp globes,
+  windows, screens: ×3.2 at night). People outdoors at night dim with the world (×0.66) and take the lamps' light.
+- **Cost:** no light added, no program added by the skies (the uniforms default to identity). Programs after load
+  (High): 94 → 96, the +2 being the light pools as in stage 0–1. A bug found here: three's `copy` reset the people's
+  `LS_NO_SUN2` define on cloned materials (one extra program); fixed. The wet ground is one uniform test a pixel when dry.
+- Pin a state: `?sky=noon|morning|golden|sunset|night|dawn`, `?wet=1`; in play `LS.sky.pin(name)`.
+- Where the sky shows: the title fly-over (its top reaches about 8° over the horizon), the play camera at Camera
+  distance Near (about 5°), the free camera and the films. At the default Far play camera the horizon is out of frame
+  (its top looks about 4° under it): there the sky's light, mist, lamps and wet ground carry the look.
+
+## Stage 2: the well and Zeelich
+
+- **The well** (`well`, underground): the island's sun, which lit it as if there were no ground over it, down to 0.4,
+  the fill to 0.75 and cooled; the shaft of daylight down the rope as a light from straight above (the second-sun term)
+  on the landing's floor and the ladder; the crystals' and lamps' light on the people (level 0.86). The puzzle objects
+  (valves, strainer, crystals) keep their own glow.
+- **Zeelich** (its street and islands: `zeelich:exterior`): its own sky as above; the setting sun's low light at sunset;
+  the people take the lamps a little (gain 0.12, more at night). Zeelich's houses take the night from Zeelich's sky (the
+  world of the last open air).
+
+## CHARS-168's three review notes (done)
+
+1. `LbaMaterial` defines `LS_NO_SUN2` and keeps it through `copy`: the second sun's and the wet ground's code no longer
+   runs in the people's shader only to be thrown away. The picture does not change.
+2. The lamps' light on people: a 0.5 m floor in the distance falloff and a soft knee (`x / (1 + 0.5 x)`): no face
+   flares by a desk lamp.
+3. The second sun on people uses the materials' wrap.
+
+## Numbers for P201 and stage 2 (first round)
+
+Before = `?light=old`, after = the new light; both `?weather=1` at the same hour of the weather's day; High then Low.
+Counts only (SwiftShader). Draws equal within ±2 at every spot (the sky adds none: the Zeelich dome is the same mesh
+as Citadel's); lamps lit and slots equal; textures +1 (the pools' gradient). Programs made at the spots: 0 in both
+runs except Zeelich's first visit (9 in both: the tool enters the region without the scene change's warm-up).
+
+| spot | draws (High) before → after | lamps lit | mean luma before → after |
+|---|---|---|---|
+| harbour, sunset | 227 → 227 | 1/8 | 90 → 52 |
+| harbour, night | 298 → 298 | 1/8 | 89 → 32 |
+| square, rain, night | 274 → 272 | 2/8 | 68 → 19 (the night brightened since) |
+| square, rain, noon | 272 → 274 | 2/8 | 73 → 58 (wet) |
+| lighthouse, golden | 253 → 253 | 0/8 | 96 → 97 |
+| the well | 107 → 107 | 7/8 | 34 → 33 |
+| Zeelich: day / sunset / night | 1169 → 1170 | 0/8 | 113 → 113 / 110 → 63 / 110 → 22 |
+
 
 ## Numbers (sheet-1's spots; High chosen by hand, then Medium, then Low; before = no switch, after = `?light=new`; both `?weather=1`, pinned clear, noon unless the spot says golden)
 
