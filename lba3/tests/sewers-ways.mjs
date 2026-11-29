@@ -167,7 +167,7 @@ check('Bersimon: the globe is where his magic for Twinsen comes from; he tops it
 r = await ev(() => { P.exitTo('wtent-out'); return P.enter('tralucave'); });
 check('out of the tent onto the plateau, into Tralu\'s cave (INPUT)', r.r === 'entered', r);
 const C = await ev(() => game.room.cache);
-await ev((C) => P.use(C.case.x, C.case.z, { near: 0.8, kind: 'swcase' }), C);
+await ev((C) => P.use(C.case.x, C.case.z, { near: 0.8, kind: 'w4r_case' }), C);   // (P211: the case is taken now, its lid read as he does: story/wave4.js)
 s = await said();
 check('Raph\'s guitar case (INPUT)', has(s, /RAPH/), s);
 const [cl0, k0] = await ev(() => [game.hero.clovers, game.hero.coins]);

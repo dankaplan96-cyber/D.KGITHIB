@@ -3445,6 +3445,71 @@
    "ch": "home",
    "id": "ume",
    "key": "rs_ume_home"
+  },
+  {
+   "ch": "well",
+   "id": "hero",
+   "key": "w211_take_new"
+  },
+  {
+   "ch": "well",
+   "id": "hero",
+   "key": "w211_tw_wait"
+  },
+  {
+   "ch": "well",
+   "id": "hero",
+   "key": "w211_tw_card_have"
+  },
+  {
+   "ch": "well",
+   "id": "hero",
+   "key": "w211_egg_1"
+  },
+  {
+   "ch": "well",
+   "id": "hero",
+   "key": "w211_egg_2"
+  },
+  {
+   "ch": "well",
+   "id": "hero",
+   "key": "w211_egg_again"
+  },
+  {
+   "ch": "zeelich",
+   "id": "w4_raph",
+   "key": "w211_raph_want"
+  },
+  {
+   "ch": "zeelich",
+   "id": "w4_raph",
+   "key": "w211_raph_want2"
+  },
+  {
+   "ch": "zeelich",
+   "id": "w4_raph",
+   "key": "w211_raph_tune"
+  },
+  {
+   "ch": "zeelich",
+   "id": "w4_raph",
+   "key": "w211_song_1"
+  },
+  {
+   "ch": "zeelich",
+   "id": "w4_raph",
+   "key": "w211_song_2"
+  },
+  {
+   "ch": "zeelich",
+   "id": "w4_raph",
+   "key": "w211_song_3"
+  },
+  {
+   "ch": "zeelich",
+   "id": "w4_raph",
+   "key": "w211_song_4"
   }
  ],
  "speaker": {},

@@ -5,7 +5,7 @@
 //     clusters of blue eggs; a stair down from it; a lower cave floor with clusters of pale spiked stalagmites; a
 //     railed pool of pale cyan water; posts with cyan glass globes; an old stone guard house of squared blocks with
 //     barred windows: barrels inside, a table with plates and a bottle, a bench, iron candle stands
-// Twelve years on (ours): the eggs are empty shells, broken open long ago; the gate's bars are rusted; the guard house
+// Twelve years on (ours): the eggs are empty shells, broken open long ago, all but one (P211: a look, no answer); the gate's bars are rusted; the guard house
 // is a store again (a lantern, a coil of rope, a crate).
 //
 // CONTRACT
@@ -13,6 +13,7 @@
 //   buildTraluCaveRoom(scene, physics) → { tralucave }   (regions.js group 'tralucave')
 //   traluCaveDoors() / traluCaveExit(to)   the plateau's door leads in ({ house: 'plateau' }: story/prologue.js no
 //                                          longer offers it as shut); 'tralucave-out' leads back out before it
+//   R.cache { case, egg, crate, setCase(on) }   the spots story/wave4.js and story/sewers.js read (P211: egg)
 import * as THREE from 'three';
 import { stepMat } from '../engine/textures.js';   // (P139a: ?fortstairs=calm)
 import { RoomBuilder } from './interiors.js';
@@ -28,7 +29,7 @@ const blockM = () => M('tc_block', () => std(TEX.stone('grey'), '#b8b4aa', 0.9, 
 const capM = () => M('tc_cap', () => { const m = std(TEX.stone('grey'), '#c8c2b6', 0.9, 1.2, 0.12); m.userData.rockSet = true; return m; });   // (rockSet: the rubble is set into the rims it caps: rocksettle.js rocksOutOfBuilt)
 const waterM = () => M('tc_water', () => { const m = new THREE.MeshStandardMaterial({ color: '#8ccfd8', emissive: '#4e9aa0', emissiveIntensity: 0.6, roughness: 0.25, metalness: 0.05, transparent: true, opacity: 0.88 }); m.userData.noShadow = true; return m; });
 const boneM = () => M('tc_bone', () => new THREE.MeshStandardMaterial({ color: '#e6d4b8', roughness: 0.7, emissive: '#5a4c3c', emissiveIntensity: 0.6 })), tipM = () => MAT.paint('#5a3a2c', 0.6), rustM = () => MAT.paint('#6e4532', 0.85);
-const globeM = () => MAT.glow('#d6f2ff', '#5ab0e0', 1.5), eggM = () => M('tc_egg', () => new THREE.MeshStandardMaterial({ color: '#5aa0c8', roughness: 0.3, emissive: '#1e4a66', emissiveIntensity: 0.6 }));
+const globeM = () => MAT.glow('#d6f2ff', '#5ab0e0', 1.5), eggM = () => M('tc_egg', () => new THREE.MeshStandardMaterial({ color: '#5aa0c8', roughness: 0.3, emissive: '#1e4a66', emissiveIntensity: 0.6, side: THREE.DoubleSide }));   // (P211: both sides: every egg is an open half shell now, seen from inside too)
 
 // CAVE-LOOK (P69, the user in the cave: "inside, everything is weird and not right"; CAVE-STAIR left it "a rectangular
 // box of one dark rubble texture on floor, walls and terrace face, closer to a cellar than a cave"): the walls, the
@@ -114,14 +115,24 @@ function spikes(k, n = 5, s = 1) {
   }
   return { r: 0.32 * s, top: 0.9 * s };
 }
-// a clutch of blue eggs, broken open long ago: half shells and one whole
+// a clutch of blue eggs, broken open long ago: half shells, upright or tipped on their sides, and a few chips
+// (P211: every one of them broken now; they had a whole egg at every other place. The one whole egg is wholeEgg below)
 function eggs(k, n = 4) {
+  const cap = new THREE.SphereGeometry(0.17, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.55);
   for (let i = 0; i < n; i++) {
     const a = i * 2.1, r = i ? 0.24 : 0, x = Math.sin(a) * r, z = Math.cos(a) * r;
-    if (i % 2) k.add(sphere(0.17, 12, 8), eggM(), x, 0.15, z, a, { sy: 1.25 });
-    else k.add(new THREE.SphereGeometry(0.17, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.55), eggM(), x, 0.03, z, a, { rx: Math.PI, sy: 1.2 });
+    if (i % 2) k.add(cap, eggM(), x, 0.1, z, a, { rx: 1.9, sy: 1.2 });
+    else k.add(cap, eggM(), x, 0.03, z, a, { rx: Math.PI, sy: 1.2 });
   }
+  for (let i = 0; i < 2; i++) { const a = i * 2.9 + 0.7; k.add(rbox(0.07, 0.012, 0.05, 0.004), eggM(), Math.sin(a) * 0.42, 0.01, Math.cos(a) * 0.42, a); }
   return { r: 0.4, top: 0.4 };
+}
+// P211: the one whole egg in the cave, on the terrace by the barred gate (a look, story/wave4.js w4r_egg; no answer)
+const wholeM = () => M('tc_egg_whole', () => new THREE.MeshStandardMaterial({ color: '#62aed2', roughness: 0.28, emissive: '#2a6a8e', emissiveIntensity: 0.85 }));
+function wholeEgg(k) {
+  k.add(sphere(0.25, 16, 12), wholeM(), 0, 0.29, 0, 0, { sy: 1.25 });   // (larger than the shells' 0.17: it reads as the one whole egg)
+  k.add(rbox(0.07, 0.012, 0.05, 0.004), eggM(), 0.38, 0.01, 0.14, 0.6);
+  return { r: 0.28, top: 0.62 };
 }
 // a short stone post with a cyan glass globe
 function globePost(k) {
@@ -211,6 +222,8 @@ export function buildTraluCaveRoom(scene, physics) {
   // on the terrace: the egg clutches (empty shells), spikes, a globe post at each end of the edge
   for (const [x, z, n] of [[-7.6, -6.2, 5], [-3.0, -6.0, 3], [-8.2, -3.4, 4], [-3.6, -4.4, 4]]) B.put(x * F, z * F, x, (kk) => eggs(kk, n), { y: TY });
   for (const [x, z, s] of [[-6.6, -5.2, 0.9], [-2.0, -4.2, 0.8], [-8.6, -5.6, 1.0]]) B.put(x * F, z * F, 0, (kk) => spikes(kk, 5, s), { y: TY });
+  const EGG = [-6.2 * F, -6.2 * F];   // (P211: the one whole egg, between the far clutch and the gate)
+  B.put(EGG[0], EGG[1], 0, (kk) => wholeEgg(kk), { y: TY });
   for (const x of [LX + 0.45, SX0 - 0.35]) B.put(x, TZ1 - 0.35, 0, (kk) => globePost(kk), { y: TY });
 
   // --- the old guard house at the back right: squared blocks, a doorway and barred windows in its front
@@ -246,7 +259,7 @@ export function buildTraluCaveRoom(scene, physics) {
   });
   ck.flush();
   const caseCol = B.ccol(10.2, BZ + 0.32, 0.3, 1.3);
-  R.cache = { case: { ...B.world(10.2, BZ + 1.15) }, crate: { ...B.world(8.2 * F, -6.2 * F + 0.95), at: B.world(8.2 * F, -6.2 * F) },
+  R.cache = { case: { ...B.world(10.2, BZ + 1.15) }, egg: { ...B.world(EGG[0], EGG[1]), y: TY }, crate: { ...B.world(8.2 * F, -6.2 * F + 0.95), at: B.world(8.2 * F, -6.2 * F) },
     setCase(on) { caseG.visible = !!on; caseCol.enabled = !!on; } };
 
   // --- the lower cave: the railed pool at the front right, globe posts at its corners, spike clusters, boulders
