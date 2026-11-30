@@ -14,3 +14,7 @@ captures/paths-136/scan/
 captures/fixes28/faces-vesk-side.png
 captures/fixes28/faces-vesk-34.png
 captures/dinofly-206/raw/
+# (the well test's raw shots: tests/well-71.mjs writes them each run; the sheet is tracked)
+captures/well-71/*.png
+!captures/well-71/sheet.png
+captures/well-71/shots.json
