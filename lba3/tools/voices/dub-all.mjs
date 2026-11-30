@@ -77,11 +77,14 @@ function helpers(src) {
     const body = src.slice(m.index + m[0].length, m.index + m[0].length + 700);
     const end = body.search(/\n\s{0,4}\}\s*\n|\n\s{2}[a-zA-Z_$][\w$]*\s*\([^()]*\)\s*\{/);
     const b = end > 0 ? body.slice(0, end) : body.slice(0, 400);
-    const ki = pn.findIndex((p) => p && (new RegExp(`(?:\\bt|\\bpick|\\bpickLine)\\(\\s*${p}\\b`).test(b) || new RegExp(`\\[\\s*'[a-z][\\w]*'\\s*,\\s*${p}\\s*\\]`).test(b) || new RegExp(`\\.map\\(\\(\\w+\\)\\s*=>[^\\n]*\\['([a-z]\\w*)',\\s*\\w+\\]`).test(b) && p === pn[0]));
+    const ki = pn.findIndex((p) => p && (new RegExp(`\\b${p}\\.map\\(\\((\\w+)\\)\\s*=>[^\\n]*\\[\\s*(?:id|who|spk|sp)\\s*,\\s*\\1\\s*\\]`).test(b) || new RegExp(`(?:\\bt|\\bpick|\\bpickLine)\\(\\s*${p}\\b`).test(b) || new RegExp(`\\[\\s*'[a-z][\\w]*'\\s*,\\s*${p}\\s*\\]`).test(b) || new RegExp(`\\.map\\(\\(\\w+\\)\\s*=>[^\\n]*\\['([a-z]\\w*)',\\s*\\w+\\]`).test(b) && p === pn[0]));
     if (ki < 0) continue;
     const kp = pn[ki];
     let who = null, x;
-    if ((x = new RegExp(`\\[\\s*'([a-z][\\w]*)'\\s*,\\s*${kp}\\s*\\]`).exec(b))) who = x[1];
+    // (the speaker a free variable of the enclosing talk, `c = (lines) => this.chain(lines.map((l) => (Array.isArray(l)
+    //  ? l : [id, l])))` inside `switch (id) { case 'arthur': ...`: the case the call stands in names them)
+    if ((x = /\.map\(\((\w+)\)\s*=>[^\n]*\[\s*(id|who|spk|sp)\s*,\s*\1\s*\]/.exec(b)) && !pn.includes(x[2])) who = { free: x[2] };
+    else if ((x = new RegExp(`\\[\\s*'([a-z][\\w]*)'\\s*,\\s*${kp}\\s*\\]`).exec(b))) who = x[1];
     else if ((x = /\.map\(\(\w+\)\s*=>[^\n]*\['([a-z]\w*)',\s*\w+\]/.exec(b))) who = x[1];
     else if ((x = /\bsay\(\s*'n_([a-z][\w]*)'\s*,/.exec(b))) who = x[1];
     else if (/\bsay\(\s*(?:''|"")\s*,/.test(b)) who = '';
@@ -93,7 +96,7 @@ function helpers(src) {
       if (wi >= 0) { const dm = /=\s*'([^']*)'/.exec(params[wi]); who = { arg: wi, def: dm ? dm[1] : '' , pre: /'n_'\s*\+/.test(s[1]) }; }
     }
     if (who === null) continue;
-    (H[name] ||= []).push({ key: ki, who });
+    (H[name] ||= []).push({ key: ki, who, at: m.index });
   }
   return H;
 }
@@ -140,8 +143,18 @@ export function sideScan(E, files, scan, LBA3) {
           res = { who: null, why: 'say(' + a0.slice(0, 40) + ')' }; break;
         }
         if (H[c.name]) {
-          const h = H[c.name][0];
+          // (the nearest definition of that name before the call: a file may define c() in several talks)
+          const h = H[c.name].filter((d) => d.at < c.open).pop() || H[c.name][0];
           if (h.who === '') { res = { who: '', why: c.name + ': narration' }; break; }
+          if (h.who.free) {
+            // (only a case between the helper's own definition and the call: the same talk)
+            const back = src.slice(Math.max(h.at, c.open - 3000), c.open);
+            const cs = [...back.matchAll(/case '([a-z][\w]*)'\s*:/g)].pop();
+            // (and no method begins between that case and the call: orla(npc, c) is given c, its case is not Orla's)
+            const after = cs ? back.slice(cs.index) : '';
+            const id = cs && ('n_' + cs[1]) in E && !/\n\s{2}(?:async\s+)?[a-zA-Z_$][\w$]*\s*\([^()]*\)\s*\{/.test(after) ? cs[1] : null;
+            res = { who: id, why: id ? null : c.name + ': the npc' }; break;
+          }
           if (typeof h.who === 'string') { res = { who: h.who === 'npc' ? null : h.who, why: h.who === 'npc' ? c.name + ': the npc' : null }; break; }
           const a = A[h.who.arg];
           const l = a == null ? h.who.def : lit(a);

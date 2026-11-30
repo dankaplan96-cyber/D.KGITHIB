@@ -1,0 +1,73 @@
+// DUB-ALL (the user, 30.11: "Twinsen talked to the Dino-Fly at the start of the game and it is still gibberish. Make
+// sure the WHOLE game is really dubbed in English! And remove the Classic voices: keep only English and gibberish, and
+// give the gibberish a name that fits the LBA world"; docs/lba-maturity/DUB-ALL.md).
+//   0. the static collection reads the Dino-Fly's own text (dinofly.js, outside src/game/text): Twinsen's df_hi and
+//      df_rest are collected under his voice, each has its file and its place in a pack (the published builds carry
+//      only the packs); the Dino-Fly's stage directions (df_rumble, df_again, df_pet) are left to the Twinsunian voice
+//   1. at the start of the game, Twinsen talks to the Dino-Fly in the yard through the pet's own talk (dinofly.js:
+//      the story's chain): his two lines play their dubbed files from the packs, the Dino-Fly's rumble is Twinsunian;
+//      the debug record (window.__undubbed) holds none of Twinsen's lines
+//   2. Voice Style: two buttons, English (real) and Twinsunian (expressive); a saved 'classic' loads as English,
+//      a saved 'expressive' (voiceV 5) stays Twinsunian
+// Automated runtime only (SwiftShader, headless Chromium): nothing here says how a voice sounds.
+import { launch, open, menu, checker } from './lib/boot.mjs';
+const { check, done } = checker({ info: 'always' });
+const D = await import('../tools/voices/dub.mjs');
+
+// ---- 0. static
+const { lines: L, staged } = await D.collect(Object.keys(D.CHAPTERS));
+const M = D.readManifest();
+const df = ['df_hi', 'df_rest'].map((k) => L.find((e) => e.key === k && e.speaker === 'hero'));
+const ok0 = df.every((e) => e && M.lines[e.name] && M.lines[e.name].words === e.words && M.packs?.at?.[e.name]);
+check('0. the Dino-Fly\'s text is read: Twinsen\'s df_hi and df_rest are collected in his voice, each with its file and its pack; the stage directions stay Twinsunian',
+  ok0 && ['df_rumble', 'df_again', 'df_pet'].every((k) => staged.some((s) => s.key === k) && !L.some((e) => e.key === k)),
+  { lines: df.map((e) => e && { name: e.name, file: M.lines[e.name]?.file, pack: M.packs?.at?.[e.name]?.p }), staged: staged.map((s) => s.key) });
+
+// ---- 1. the yard, the start of a new game
+const { browser, context, page } = await launch();
+await context.addInitScript(() => { window.__undubbed = []; });
+await open(page, '?nocine');
+await menu(page, 'new');
+const S1 = await page.evaluate(async () => {
+  const G = game, B = G.audio.babble, wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  await G.audio.ctx?.resume?.();
+  for (let i = 0; i < 40 && G.state !== 'play'; i++) { G.input.taps.add('KeyE'); G.step(0.05); await wait(10); }
+  const pet = G.world?.pets?.find((p) => p.id === 'dinofly');
+  if (!pet) return { error: 'no Dino-Fly', chapter: G.story.cur?.key };
+  pet.state.awakeT = 30;   // (awake: spoken to, not stroked)
+  const h0 = B.heardN;
+  pet.talk(G);
+  // (the conversation as a player reads it: each line said to its end, then E for the next)
+  for (let n = 0; n < 3; n++) {
+    for (let i = 0; i < 160; i++) { G.step(1 / 30); await wait(25); if (B.heardN > h0 + n && !B.dubbing && !B.waiting && i > 20) break; }
+    G.input.taps.add('KeyE'); G.step(0.02); if (G.state === 'dialog') { G.input.taps.add('KeyE'); G.step(0.02); }
+    await wait(150);
+  }
+  for (let i = 0; i < 20 && G.state === 'dialog'; i++) { G.input.taps.add('KeyE'); G.step(0.05); await wait(20); }
+  return { chapter: G.story.cur?.key, heard: B.heard.filter((x) => x.i >= h0).map((x) => ({ key: x.key, how: x.how, why: x.why, file: x.sig, text: x.text.slice(0, 40) })), undubbed: window.__undubbed.filter((u) => u.speaker === 'hero' || u.speaker === 'dinofly') };
+});
+const tw = S1.heard?.filter((h) => h.key === 'n_hero') || [];
+check('1. at the start of the game Twinsen talks to the Dino-Fly: his two lines play their dubbed files (df_hi, df_rest), the Dino-Fly\'s rumble is Twinsunian; no line of Twinsen\'s is in the undubbed record',
+  S1.chapter === 'well' && tw.length === 2 && tw.every((h) => h.how === 'real') && tw[0].file === 'df_hi' && tw[1].file === 'df_rest'
+  && S1.heard.some((h) => h.key === 'n_dinofly' && h.how === 'expr') && !S1.undubbed.some((u) => u.speaker === 'hero'), S1);
+
+// ---- 2. Voice Style: English and Twinsunian; Classic gone, a saved 'classic' is English
+const S2 = await page.evaluate(() => {
+  const seg = document.querySelector('[data-setting="voiceMode"]');
+  const buttons = [...(seg?.querySelectorAll('button') || [])].map((b) => ({ v: b.dataset.v, label: b.textContent.trim() }));
+  return { buttons, mode: game.settings.voiceMode, v: game.settings.voiceV };
+});
+const loads = [];
+for (const saved of [{ voiceMode: 'classic', voiceV: 4 }, { voiceMode: 'expressive', voiceV: 5 }, { voiceMode: 'expressive', voiceV: 3 }]) {
+  const p = await context.newPage();
+  await p.addInitScript((s) => { localStorage.setItem('sunshard_settings_v1', JSON.stringify(s)); }, saved);
+  await open(p, '?nocine');
+  loads.push({ saved, loaded: await p.evaluate(() => ({ mode: game.settings.voiceMode, v: game.settings.voiceV, hint: document.querySelector('[data-hint="voiceMode"]') ? true : false })) });
+  await p.close();
+}
+check('2. Voice Style has two choices, English (real) and Twinsunian (expressive); a saved Classic loads as English, a saved Twinsunian stays, the old default (voiceV 3) moves to English',
+  S2.buttons.length === 2 && S2.buttons[0].v === 'real' && S2.buttons[0].label === 'English' && S2.buttons[1].v === 'expressive' && S2.buttons[1].label === 'Twinsunian'
+  && loads[0].loaded.mode === 'real' && loads[0].loaded.v === 5 && loads[1].loaded.mode === 'expressive' && loads[2].loaded.mode === 'real', { menu: S2, loads });
+
+await browser.close();
+done();

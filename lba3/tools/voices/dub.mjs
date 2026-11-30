@@ -305,6 +305,13 @@ const UI_KEY = /(^|_)(toast|obj|j|sub|mk|goal|where|it|room|ihn|lbl|label|title|
 //  (islandpeople.js): their speaker is that id; the residents' chatter)
 const OWN_ID = /^(rs|ip)_/;
 const CHATTER = /^(rs|ip|idle|ro|rm|hb)_|_(after|later|idle|again)(_|\d|$)/;
+// (speakers a file picks by its own logic: townbusy.js overhear(), Maro and Tilde take turns, the even lines Maro's;
+//  harbourlife.js bark(), Doran at his rod)
+const SIDE_RULES = [
+  { file: 'src/game/townbusy.js', key: /^ro_[a-z]+_(\d)$/, id: (m) => (+m[1] % 2 ? 'tilde' : 'maro') },
+  { file: 'src/game/harbourlife.js', key: /^rf_(catch_\d|miss)$/, id: () => 'doran' },
+];
+const SWITCHED = /(^|\/)(p68|bu70)\.js$/;
 let SIDE = null;
 export async function sideLines(E) {
   if (SIDE) return SIDE;
@@ -328,7 +335,24 @@ export async function sideLines(E) {
     const e = { id, key: x.key, at: x.line * 100, group: 'own:' + id + ':' + x.key, file: x.file, ch: chOf(x.file, x.key), side: true };
     lines.push(e); ownId.push(e);
   }
-  for (const e of lines) e.tier = storyRank(e.ch) <= 1 ? 0 : CHATTER.test(e.key) ? 2 : 1;
+  // (the speakers a file decides from its own data, read from the source: SIDE_RULES; an `of:` table, isleslife.js's
+  //  INDOOR: il_ulla: { ..., of: 'ot_ulla' }: the keys il_ulla, il_ulla_2, il_ulla_<state> are Ulla's)
+  const all = [...R.unresolved, ...R.unvoiced];
+  for (const f of new Set(all.map((x) => x.file))) {
+    const src = readFileSync(join(LBA3, f), 'utf8'), own = {};
+    for (const m of src.matchAll(/^\s*([a-z][a-z0-9_]*):\s*\{[^\n}]*\bof:\s*'([a-z][a-z0-9_]*)'/gm)) if (('n_' + m[2]) in E) own[m[1]] = m[2];
+    for (const x of all.filter((y) => y.file === f)) {
+      if (got.has(x.key) || UI_KEY.test(x.key)) continue;
+      let id = null;
+      for (const R0 of SIDE_RULES) { const m = R0.file === f && R0.key.exec(x.key); if (m) { id = R0.id(m); break; } }
+      if (!id) { const p = x.key.split('_'); for (let j = p.length; j >= 2 && !id; j--) id = own[p.slice(0, j).join('_')] || null; }
+      if (!id || !speakerOf('n_' + id)) continue;
+      got.add(x.key);
+      lines.push({ id, key: x.key, at: (x.line || 0) * 100, group: 'rule:' + f + ':' + id, file: f, ch: chOf(f, x.key), side: true });
+    }
+  }
+  // (tier 3: places behind a URL switch that is off by default, ?principal68=1 and ?bu70=new: rendered last)
+  for (const e of lines) e.tier = SWITCHED.test(e.file) ? 3 : storyRank(e.ch) <= 1 ? 0 : CHATTER.test(e.key) ? 2 : 1;
   // (story order: the opening and the first hours, the side quests and systems, the residents' chatter; each by chapter)
   lines.sort((a, b) => a.tier - b.tier || storyRank(a.ch) - storyRank(b.ch) || a.file.localeCompare(b.file) || a.at - b.at);
   return (SIDE = { lines, R, ownId });
@@ -470,6 +494,42 @@ async function dub(args, chs) {
   console.log(`done: ${n} lines rendered, ${sent} characters sent; the account's counter moved ${u1.used - u0.used} (now ${u1.used} of ${u1.limit})`);
 }
 
+// DUB-ALL: the audit (docs/lba-maturity/DUB-ALL.md): every voiced line the collection finds, by source file and by
+// speaker, dubbed or not, against an earlier manifest (--before <manifest.json>: what was dubbed then); the lines the
+// side scan could not give a speaker, and those it found unvoiced (narration, interface). --json <file> writes it all.
+async function audit(args) {
+  const { lines: L, exempt, staged } = await collect(Object.keys(CHAPTERS));
+  const M = readManifest(), B = args.before ? JSON.parse(readFileSync(args.before, 'utf8')) : { lines: {} };
+  const now = new Set(Object.values(M.lines).map((e) => lineKey(e.speaker, e.words)));
+  const was = new Set(Object.values(B.lines).map((e) => lineKey(e.speaker, e.words)));
+  const fileOf = (e) => e.side || (/^(src\/[^:]+)/.exec(e.group || '')?.[1]) || (e.group?.startsWith('idle:') ? '(chapter idle lines)' : e.group?.startsWith('extra:') ? '(dub-lines.json)' : '(other)');
+  const area = (e) => (e.side ? 'side' : 'chapters');
+  const T = { files: {}, speakers: {}, areas: {}, total: { lines: 0, chars: 0, before: 0, beforeChars: 0, now: 0, nowChars: 0 } };
+  const add = (o, e) => { o.lines++; o.chars += e.words.length; const k = lineKey(e.speaker, e.words); if (was.has(k)) { o.before++; o.beforeChars += e.words.length; } if (now.has(k)) { o.now++; o.nowChars += e.words.length; } else (o.missing ||= []).push(e.name); };
+  const z = () => ({ lines: 0, chars: 0, before: 0, beforeChars: 0, now: 0, nowChars: 0 });
+  for (const e of L) { add(T.files[fileOf(e)] ||= z(), e); add(T.speakers[e.speaker] ||= z(), e); add(T.areas[area(e) + (e.side ? ' tier ' + e.tier : '')] ||= z(), e); add(T.total, e); }
+  const { R } = await sideLines((await text()).en);
+  const E = (await text()).en;
+  const words = (k) => [].concat(E[k]).filter((s) => typeof s === 'string' && /[A-Za-z]/.test(s));
+  const dub0 = new Set(Object.values(M.lines).map((e) => String(e.words).replace(/\s+/g, ' ').trim().toLowerCase()));
+  const resolved = new Set(L.map((e) => e.key));
+  const left = (list) => { const by = {}; const seen = new Set(); for (const x of list) { if (resolved.has(x.key) || seen.has(x.key)) continue; seen.add(x.key); const w = words(x.key).filter((s) => !dub0.has(s.replace(/\s+/g, ' ').trim().toLowerCase())); if (!w.length) continue; const b = (by[x.file] ||= { keys: 0, chars: 0 }); b.keys++; b.chars += w.reduce((s, y) => s + y.length, 0); } return by; };
+  const out = { ...T, exempt, staged, unresolved: left(R.unresolved), unvoiced: left(R.unvoiced) };
+  for (const o of Object.values(out.files)) if (o.missing) o.missing = o.missing.slice(0, 400);
+  if (args.json) writeFileSync(args.json, JSON.stringify(out, null, 1) + '\n');
+  const row = (n, o) => `| ${n} | ${o.lines} | ${o.chars} | ${o.before} (${o.beforeChars}) | ${o.now} (${o.nowChars}) | ${o.lines - o.now} (${o.chars - o.nowChars}) |`;
+  console.log('| Area | Lines | Characters | Dubbed before | Dubbed now | Not dubbed |\n|---|---|---|---|---|---|');
+  for (const [n, o] of Object.entries(T.areas).sort()) console.log(row(n, o));
+  console.log(row('**all**', T.total));
+  console.log('\n| Source file | Lines | Characters | Dubbed before | Dubbed now | Not dubbed |\n|---|---|---|---|---|---|');
+  for (const [n, o] of Object.entries(T.files).sort((a, b) => b[1].chars - a[1].chars)) console.log(row('`' + n.replace(/^src\/game\//, '') + '`', o));
+  console.log('\n| Speaker | Lines | Characters | Dubbed before | Dubbed now | Not dubbed |\n|---|---|---|---|---|---|');
+  for (const [n, o] of Object.entries(T.speakers).sort((a, b) => b[1].chars - a[1].chars)) console.log(row(n, o));
+  const tab = (t, by) => { console.log(`\n| ${t} | Keys | Characters |\n|---|---|---|`); for (const [f, b] of Object.entries(by).sort((a, b) => b[1].chars - a[1].chars)) console.log(`| \`${f.replace(/^src\/game\//, '')}\` | ${b.keys} | ${b.chars} |`); };
+  tab('Unresolved (speaker decided at run time)', out.unresolved);
+  tab('Unvoiced (narration, interface)', out.unvoiced);
+}
+
 async function design(args) {
   const C = cast(), id = args.name, desc = C.design?.[id];
   if (!desc) throw new Error('no design.' + id + ' description in the cast file');
@@ -538,6 +598,7 @@ async function main() {
     return;
   }
   if (cmd === 'dub') return dub(args, chs);
+  if (cmd === 'audit') return audit(args);
   if (cmd === 'pack') { await (await import('./pack.mjs')).repack({ check: !!args.check }); return; }
   if (cmd === 'design') { for (const name of String(args.name).split(',')) await design({ ...args, name }); return; }
   if (cmd === 'save') return save(args);

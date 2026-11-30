@@ -98,6 +98,17 @@ const kids4 = X4.filter((x) => vf4('n_' + x.id)?.kid && !D.voiceOf(C, x.id)).map
 check(`0e. the fourth pass: ${L4.length} idle and dub-lines.json pass-4 lines, each with its 64 kbps file; no child listed`, L4.length >= 150 && !need4.length && !kids4.length,
   { n: L4.length, byChapter: Object.fromEntries(Object.keys(D.CHAPTERS).map((c) => [c, L4.filter((e) => e.ch === c).length]).filter(([, n]) => n)), missing: need4, kidsListed: kids4, MB: +(L4.reduce((s, e) => s + (M.lines[e.name]?.bytes || 0), 0) / 1e6).toFixed(1) });
 
+// ---- 0f. DUB-ALL (30.11): the rest of the game's source (dub.mjs sideLines: the side quests, residents, shops, the
+// Dino-Fly ...): every side line collected, each with its file (check 0 holds them too); a few keys by name from each
+// area; the stage directions under someone else's name stay Twinsunian (staged: never a file)
+const LS = L.filter((e) => e.side);
+const needS = ['df_hi', 'df_rest', 'rs_luc_0', 'sw_ar1', 'kc_unlock', 'hs_crate1', 'e2_bram_l1', 'a_jet_b1', 'ro_dry_0', 'rf_catch_0', 'qc_p2_ok_1', 'ow_wow_4', 'lf_first_ossel1', 'il_ulla', 'ip_kn_kid_1', 'tyl_ysel_1', 'zo_gant_glove', 'fr_mott_pay', 'w8q_1', 'dx_jaspa_done2', 'k_brosk_pay', 'w4b_ar_lampdone']
+  .filter((k) => !LS.some((e) => e.key === k && M.lines[e.name] && fs.existsSync(`${D.OUT}/${M.lines[e.name].file}`)));
+const { staged: ST } = await D.collect(Object.keys(D.CHAPTERS));
+const stagedFiled = ST.filter((x) => Object.values(M.lines).some((m) => m.speaker === x.speaker && m.words === x.words));
+check(`0f. DUB-ALL: ${LS.length} side lines (${[...new Set(LS.map((e) => e.side))].length} source files outside the chapters), each with its file; ${ST.length} stage directions left Twinsunian`, LS.length >= 1000 && !needS.length && !stagedFiled.length,
+  { n: LS.length, byTier: Object.fromEntries([0, 1, 2, 3].map((t) => [t, LS.filter((e) => e.tier === t).length])), missing: needS, staged: ST.map((x) => x.key), stagedWithFile: stagedFiled.map((x) => x.key), MB: +(LS.reduce((s0, e) => s0 + (M.lines[e.name]?.bytes || 0), 0) / 1e6).toFixed(1) });
+
 // ---- 0c. the packs (VOICE-PACKS)
 const P = await import('../tools/voices/pack.mjs');
 const PACKED = !!M.packs && process.env.DUB_FILES !== '1';
@@ -158,7 +169,7 @@ for (let i = 0; i < 3; i++) { await page.evaluate(() => game.step(1 / 30)); awai
 const titleNet = { state: await page.evaluate(() => game.state), packs: [...new Set(NET.filter((f) => f.startsWith('pack-')))] };
 await menu(page, 'continue');
 const S1 = await page.evaluate(async () => { for (let i = 0; i < 30; i++) { game.step(1 / 30); await new Promise((r) => setTimeout(r, 20)); } return { chapter: game.story.cur.key, state: game.state, room: game.room?.id || null }; });
-check('1. old settings (Expressive, the old default, voiceV 3) move to Real; a v5 save from the well\'s chapter loads into its chapter', S1a.mode === 'real' && S1a.v === 4 && S1.chapter === 'well', { settings: S1a, save: S1 });
+check('1. old settings (Expressive, the old default, voiceV 3) move to Real; a v5 save from the well\'s chapter loads into its chapter', S1a.mode === 'real' && S1a.v === 5 && S1.chapter === 'well', { settings: S1a, save: S1 });   // (DUB-ALL: voiceV 5, Classic gone)
 
 // ---- 1b. lazy by chapter (VOICE-PACKS): in the well's chapter, no other chapter's pack has been asked for
 await page.evaluate(async () => { for (let i = 0; i < 70; i++) { game.step(1 / 30); await new Promise((r) => setTimeout(r, 15)); } });
