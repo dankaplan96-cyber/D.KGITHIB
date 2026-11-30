@@ -6,6 +6,7 @@ export const HE_I18N = {
   continue: 'המשך', new_game: 'משחק חדש', overwrite_q: 'להתחיל משחק חדש?', overwrite_sub: 'השמירה האוטומטית תוחלף. משבצות השמירה נשארות.', overwrite_yes: 'משחק חדש',
   settings: 'הגדרות', controls: 'מקשים', back: 'חזרה',
   resume: 'חזרה למשחק', save_quit: 'שמירה ויציאה', paused: 'הפסקה',
+  menu_btn: 'תפריט ({k})', menu_btn_touch: 'תפריט', stuck_btn: 'נתקעתי', stuck_done: 'שוב על קרקע יציבה',
   cine_skip: 'החזקה לדילוג',
   boot_fail_gfx: 'המשחק לא הצליח להפעיל גרפיקה תלת־ממדית בדפדפן הזה. נסו שוב, או הפעילו מחדש את הדפדפן.',
   boot_fail: 'המשחק לא הצליח לעלות. נסו שוב, או טענו את הדף מחדש.',

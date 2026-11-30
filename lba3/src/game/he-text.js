@@ -5416,6 +5416,8 @@ Object.assign(STR.he, {
   tut_aggressive: '{k} מעבר לאגרסיבי: בעיטות ואגרופים',
   tut_kick: '{k} בעיטה במכסה',
   tut_dodge: '{k} התחמקות',
+  tut_menu: '{k} או הכפתור ≡: תפריט',
+  tut_menu_touch: '≡ (למעלה מימין): תפריט',
   tut_dlg_next: ' הבא',
   tut_dlg_all: ' הצגת הכול',
 
