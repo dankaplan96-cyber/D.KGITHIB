@@ -52,14 +52,19 @@ for (const TAG of TAGS) {
       const p = pools.geometry.attributes.position, v = new pools.position.constructor(), out = [];
       for (let i = 0; i < p.count; i += 4) { let x = 0, y = 0, z = 0; for (let k = 0; k < 4; k++) { v.fromBufferAttribute(p, i + k).applyMatrix4(pools.matrixWorld); x += v.x / 4; y += v.y / 4; z += v.z / 4; } out.push({ x, y, z, d: Math.hypot(x - s.at[0], z - s.at[1]) }); }
       out.sort((a, b) => a.d - b.d);
-      // (the side he stands on: the spot's, or the next one round where both places are on the lamp's own ground, open)
+      // (the side he stands on: the spot's, or the next one round where both places are on the lamp's own ground, open;
+      //  OUT: the nearest point that way 9–20 m out which is beyond every lamp's reach, 11 m from each site)
+      const free = (x, z, y0) => { const y = G.physics.groundAt(x, z, y0 + 1); return Math.abs(y - y0) < 0.6 && !G.physics.blockedAt(x, z, y, 0.5); };
       const pick = (c) => {
-        for (let k = 0; k < 8; k++) {
-          const a = s.side + k * Math.PI / 4, ok = [s.din, s.dout].every((d) => { const x = c.x + Math.sin(a) * d, z = c.z + Math.cos(a) * d, y = G.physics.groundAt(x, z, c.y + 1);
-            return Math.abs(y - c.y) < 0.5 && !G.physics.blockedAt(x, z, y, 0.5); });
-          if (ok) { c.side = a; return c; }
+        for (const far of [11, 9]) for (let k = 0; k < 8; k++) {
+          const a = s.side + k * Math.PI / 4;
+          if (!free(c.x + Math.sin(a) * s.din, c.z + Math.cos(a) * s.din, c.y)) continue;
+          for (let d = 9; d <= 20; d += 0.5) {
+            const x = c.x + Math.sin(a) * d, z = c.z + Math.cos(a) * d;
+            if (free(x, z, c.y) && out.every((o) => Math.hypot(o.x - x, o.z - z) > far)) { c.side = a; c.dout = d; c.far = far; return c; }
+          }
         }
-        c.side = s.side; return c;
+        c.side = s.side; c.dout = s.dout; c.far = 0; return c;
       };
       if (!s.grass) return pick(out[0]);
       // (on the terrain: no floor brick under four points 2.5 m round the lamp's foot nor under the foot)
@@ -76,7 +81,7 @@ for (const TAG of TAGS) {
           const G = game, h = G.hero, Rr = G.renderer.renderer;
           if (G.settings.quality !== q || G.settings.qualityAuto) { G.settings.qualityAuto = false; G.settings.quality = q; G.applySettings(); }
           window.__ls.sky.pin(sky);
-          const d = pos === 'in' ? s.din : s.dout, x = lamp.x + Math.sin(lamp.side) * d, z = lamp.z + Math.cos(lamp.side) * d;
+          const d = pos === 'in' ? s.din : lamp.dout, x = lamp.x + Math.sin(lamp.side) * d, z = lamp.z + Math.cos(lamp.side) * d;
           h.pos.set(x, G.physics.groundAt(x, z), z);
           h.angle = Math.atan2(lamp.x - x, lamp.z - z) + (pos === 'in' ? 0.5 : 0);   // (facing the lamp: the camera behind him sees it and its pool)
           h.vel?.set?.(0, 0, 0);
@@ -103,11 +108,14 @@ for (const TAG of TAGS) {
         const G = game, Rr = G.renderer.renderer, gl = Rr.getContext(), px = new Uint8Array(4);
         if (G.settings.quality !== 'high') { G.settings.quality = 'high'; G.applySettings(); }
         window.__ls.sky.pin('night'); for (let i = 0; i < 10; i++) G.step(1 / 30);
-        const a = [], b = [];
-        for (let i = 0; i < 4; i++) { G.renderer.render(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); }   // (warm-up)
-        for (let i = 0; i < 20; i++) { gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); let t = performance.now(); G.renderer.render(); a.push(performance.now() - t); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); b.push(performance.now() - t); }
-        const pc = (v, p) => { const s = [...v].sort((x, y) => x - y); return +s[Math.min(s.length - 1, Math.floor(p * s.length))].toFixed(2); };
-        return { submit: { p50: pc(a, 0.5), p95: pc(a, 0.95) }, frame: { p50: pc(b, 0.5), p95: pc(b, 0.95) }, n: 20, size: [Rr.domElement.width, Rr.domElement.height] };
+        // the term's own cost, relative, in one page: frames drawn with the term's lamps as this frame set them and with
+        // none (the count set to 0 for that render), interleaved (the machine's load drifts alike over both)
+        const N = window.__lamp252?.U.lsLampN.value, n = N ? N[0] : 0, on = [], off = [];
+        const draw = () => { gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); const t = performance.now(); G.renderer.render(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return performance.now() - t; };
+        for (let i = 0; i < 4; i++) draw();   // (warm-up)
+        for (let i = 0; i < 12; i++) { if (N) N[0] = n; on.push(draw()); if (N) { N[0] = 0; off.push(draw()); N[0] = n; } }
+        const pc = (v, p) => { if (!v.length) return null; const s = [...v].sort((x, y) => x - y); return +s[Math.min(s.length - 1, Math.floor(p * s.length))].toFixed(1); };
+        return { lamps: n, frame: { p50: pc(on, 0.5), p95: pc(on, 0.95) }, termOff: N ? { p50: pc(off, 0.5), p95: pc(off, 0.95) } : null, n: on.length, size: [Rr.domElement.width, Rr.domElement.height] };
       });
       info[`perf-${name}-${TAG}`] = pf; console.log('perf', name, TAG, JSON.stringify(pf)); save();
     }
@@ -119,7 +127,23 @@ for (const TAG of TAGS) {
     let withTerm = 0; for (const p of I.programs) for (const sh of gl.getAttachedShaders(p.program)) if (gl.getShaderParameter(sh, gl.SHADER_TYPE) === gl.FRAGMENT_SHADER && /lsLampN/.test(gl.getShaderSource(sh))) withTerm++;
     const people = [G.hero, ...(G.npcs || [])].filter(Boolean), lit = new Set(), bare = [];
     for (const a of people) for (const k in a) if (a[k]?.isObject3D && !a[k].isLight) a[k].traverse((o) => { for (const m of [o.material].flat()) if (m && (m.isMeshStandardMaterial || m.isMeshLambertMaterial || m.isMeshPhongMaterial)) { lit.add(m); if (!('LS_NO_SUN2' in (m.defines || {}))) bare.push((a.name || a.id || '?') + ':' + (o.name || m.name || m.type)); } });
-    return { programs: I.programs.length, withTerm, peopleLitMats: lit.size, peopleMatsWithoutNoSun2: bare.slice(0, 20), nBare: bare.length, sources: G.lightPool.sources.length, names: I.programs.map((p) => p.name).sort() };
+    // Twinsen's own meshes (hair included): how many were looked at, and each lit material's LS_NO_SUN2
+    const heroMats = []; let heroMeshes = 0;
+    for (const k in G.hero) if (G.hero[k]?.isObject3D && !G.hero[k].isLight) G.hero[k].traverse((o) => { if (!o.isMesh) return; heroMeshes++; for (const m of [o.material].flat()) if (m) heroMats.push((o.name || '-') + ':' + (m.name || m.type) + (m.isMeshStandardMaterial || m.isMeshLambertMaterial || m.isMeshPhongMaterial ? ('LS_NO_SUN2' in (m.defines || {}) ? ' [no term]' : ' [TERM]') : ' [unlit]')); });
+    // the people's lit materials without the define: what they are (skinned or not, shared with the world's props or not)
+    const bareMats = new Map();
+    for (const a of people) for (const k in a) if (a[k]?.isObject3D && !a[k].isLight) a[k].traverse((o) => { for (const m of [o.material].flat()) if (m && (m.isMeshStandardMaterial || m.isMeshLambertMaterial) && !('LS_NO_SUN2' in (m.defines || {}))) bareMats.set(m.uuid, { who: a.name || a.id, mesh: o.name || o.type, skinned: !!o.isSkinnedMesh, mat: m.name || m.type, vc: !!m.vertexColors }); });
+    return { programs: I.programs.length, withTerm, peopleLitMats: lit.size, nBare: bare.length, bareMats: [...bareMats.values()].slice(0, 12), nBareMats: bareMats.size, heroMeshes, heroMats: [...new Set(heroMats)], sources: G.lightPool.sources.length, names: I.programs.map((p) => p.name).sort() };
+  });
+  // a room round trip and back to Citadel: the lamp markers are made once per area (the light pool's sources unchanged)
+  info[`trip-${TAG}`] = await ev(() => {
+    const G = game, n0 = G.lightPool.sources.length;
+    G.enterRoom('house', null, true, true); for (let i = 0; i < 6; i++) G.step(1 / 30);
+    const n1 = G.lightPool.sources.length;
+    G.exitRoom(G.doorStep(G.story.exitTo('outdoor')), true, true); for (let i = 0; i < 6; i++) G.step(1 / 30);
+    G.enterRoom('house', null, true, true); for (let i = 0; i < 6; i++) G.step(1 / 30);
+    G.exitRoom(G.doorStep(G.story.exitTo('outdoor')), true, true); for (let i = 0; i < 6; i++) G.step(1 / 30);
+    return { before: n0, inRoom: n1, afterTwoTrips: G.lightPool.sources.length, term: window.__lamp252?.n() ?? null };
   });
   save();
 }

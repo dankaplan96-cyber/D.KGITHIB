@@ -51,7 +51,7 @@ for spot, sky in rows:
             S.paste(im.resize((TW, TH), Image.LANCZOS), (x, y))
         d.text((x, y + TH + 2), f'{"IN" if pos == "in" else "OUT of"} the pool · {tag.upper()}', fill=(255, 210, 110) if tag == 'after' else (210, 210, 210), font=F)
         if k:
-            d.text((x, y + TH + 21), f"draws {k.get('calls')} · real lamps {k.get('lampsLit')}/{k.get('lampSlots')} · term {k.get('term') if k.get('term') is not None else '-'} · tunic {t}", fill=(165, 165, 165), font=FS)
+            d.text((x, y + TH + 21), f"real lamps {k.get('lampsLit')}/{k.get('lampSlots')} · term {k.get('term') if k.get('term') is not None else '-'} · tunic {t}", fill=(165, 165, 165), font=FS)
     y += TH + LAB + PAD
 for i, line in enumerate(FOOT.split('|') if FOOT else []):
     d.text((PAD, y + 2 + i * 17), line, fill=(200, 200, 200), font=FS)

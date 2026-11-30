@@ -223,12 +223,21 @@ function markers252(G, root, A, sites) {
   const pool = G.lightPool;
   const inv = new THREE.Matrix4().copy(root.matrixWorld).invert();
   for (const s of sites) {
+    // (a builder's light with no bulb by it — a fire, a crystal, a cyan sign — is not a street lamp: the term draws it in
+    //  its own colour, strength and fall; only a lamp's bulb takes the lamps' rule)
+    if (s.mk && s.noHalo) { s.own = true; s.lc = s.mk.color.clone(); continue; }
     s.lc = lampCol(s.mk ? s.mk.color : s.col, new THREE.Color());
-    if (s.mk) { s.mk.userData.lc = s.lc; continue; }
+    // (a low lantern is nearer what it lights: its strength by its height, so its foot gets what a 3 m street lamp's does)
+    s.hk = Math.max(0.4, Math.min(1, (s.y - s.gy) / 3));
+    // (and a lamp among others — Zeelich's lanterns a few metres apart on pale stone — shares the street's light with
+    //  them: their pools overlap and summed, the street burnt to a pale wash on the first sheet)
+    let nb = 0; for (const o of sites) if (o !== s && !o.noHalo && Math.hypot(o.x - s.x, o.z - s.z) < 7) nb++;
+    s.hk *= Math.max(0.4, 1 / (1 + 0.4 * nb));
+    if (s.mk) continue;
     if (!pool) continue;
     const L = new THREE.PointLight('#ffffff', 0, R252, DECAY252);
     L.name = 'lamp252'; L.position.set(s.x, s.y, s.z).applyMatrix4(inv);
-    L.visible = false; Object.assign(L.userData, { poolSource: true, lamp252: true, lc: s.lc, wp: new THREE.Vector3(s.x, s.y, s.z), i252: s.dim ? I252_DIM : I252 });
+    L.visible = false; Object.assign(L.userData, { poolSource: true, lamp252: true, lc: s.lc, wp: new THREE.Vector3(s.x, s.y, s.z), i252: (s.dim ? I252_DIM : I252) * s.hk });
     root.add(L); pool.sources.push(L); s.mk = L;
   }
   A.sites = sites.filter((s) => s.mk);
@@ -242,9 +251,10 @@ const wpOf = (s) => s.mk.userData.wp ?? s.mk.getWorldPosition(s.p ??= new THREE.
 // or leaves the list at nothing), each without the share its real light (a slot of the light pool) already gives
 function term252(G, A, k, on) {
   const U = LAMPU.lsLamp.value, N = LAMPU.lsLampN.value, pool = G.lightPool;
-  for (const s of A.sites) { const u = s.mk.userData; if (u.lamp252) s.mk.intensity = on ? u.i252 * k : 0; else { u.lc = on ? s.lc : null; u.lk = on ? LK252 : null; u.ld = on ? DECAY252 : null; } }   // (a builder's light: its own colour and strength again on Low)
+  for (const s of A.sites) { const u = s.mk.userData; if (u.lamp252) s.mk.intensity = on ? u.i252 * k : 0; else if (!s.own) { u.lc = on ? s.lc : null; u.lk = on ? LK252 * s.hk : null; u.ld = on ? DECAY252 : null; } }   // (a builder's lamp: its own colour and strength again on Low)
   N[0] = 0;
-  const K = on ? Math.min(LAMP_MAX, LAMP_K[G.settings?.quality] ?? 8) : 0;
+  // (the battery profile — 2 real lights on High and Medium, for the GPU — takes at most 4 lamps in the term)
+  const K = on ? Math.min(LAMP_MAX, LAMP_K[G.settings?.quality] ?? 8, pool && pool.lights.length <= 2 ? 4 : LAMP_MAX) : 0;
   if (!K || !(k > 0.003) || !pool || !G.camera) return;
   const cam = G.camera, f = G.hero?.pos ?? cam.position;
   _pm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); _fr.setFromProjectionMatrix(_pm);
