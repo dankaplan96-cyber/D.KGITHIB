@@ -27,6 +27,7 @@ import { DepotWatch } from './depotwatch.js';
 import { PumpLine } from './pumpline.js';
 import { f58, DRONE_EARLY } from '../fight58.js';
 import { TERMINAL } from '../terminal.js';
+import { POPIN, inSight } from '../popin240.js';   // (POPIN-240: one rule for "can he see it")
 import '../text/ch1.js';
 const SHIP_HULL = 3.0;   // (the ship's hull radius on the spaceport's pad, spaceport.js hullAt)
 
@@ -933,6 +934,7 @@ export class Chapter1 extends ChapterBase {
   unseen(p) {
     const g = this.game;
     if (g.room) return true;   // (he is in a room: the street is not on screen)
+    if (POPIN.on) return !inSight(g, p.x, p.y, p.z, 1.2);   // (POPIN-240: not "beyond 70 m")
     const cam = g.camRig.cam;
     cam.updateMatrixWorld();
     if (cam.position.distanceTo(p) > 70) return true;

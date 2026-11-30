@@ -67,6 +67,7 @@
 // rounds only while the hero is in the house (a cast round: in its area and near). tests/interior-life.mjs and
 // tests/cast-rounds.mjs measure it.
 import { Walkers } from './walkers.js';
+import { POPIN, inSight, live } from './popin240.js';   // (POPIN-240: back on the mark only out of sight)
 import { CAST_ROUNDS, CAST_FLOORS } from './castrounds.js';
 import { dampAngle, clamp, rng } from '../engine/math.js';
 import { TAVERN_PLAN } from './tavern.js';
@@ -750,11 +751,16 @@ export class StoryRounds {
   }
   // a cast round ends (the hero has gone, the chapter's state moved on): back on the mark the chapter gave, if that is
   // still their place (a new place is given by refreshCast itself)
-  release(n, S) {
+  release(n, S, away = false) {
     S.active = false;
     // (a person the chapter drives itself — a farmer marching off — is the chapter's: left where it takes them from)
     if (!S.def?.ch || !S.mark || n.controlled || !n.placed || !samePlace(n.placed, S.mark)) return;
     if (Math.hypot(n.pos.x - S.mark.x, n.pos.z - S.mark.z) > SAME || n.forceAnim !== (n.placed.anim ?? null)) {
+      // (POPIN-240: the hero 40 m off can still see them: they stay where they stand until neither they nor the mark
+      //  is in sight — release is asked again every frame while they are 'away'; a round ended for good, as before)
+      const g = this.game;
+      if (POPIN.on && away && live(g) && Math.hypot(n.pos.x - S.mark.x, n.pos.z - S.mark.z) > SAME && (inSight(g, n.pos.x, n.pos.y, n.pos.z) || inSight(g, S.mark.x, n.pos.y, S.mark.z))) { S.waitMark = true; return; }
+      S.waitMark = false;
       n.placeAt(n.placed); n.gait = 0;
       S.log.push(`${this.game.time.toFixed(1)} back on the mark`); if (S.log.length > 30) S.log.shift();
     }
@@ -793,7 +799,7 @@ export class StoryRounds {
   driveCast(n, dt, D, S) {
     const g = this.game, why = this.castBlock(n, D);
     if (S && S.mark && (!n.placed || !samePlace(n.placed, S.mark))) { S.active = false; S.none = false; S.mark = null; }   // (placed elsewhere by refreshCast)
-    if (why === 'away') { if (S) this.release(n, S); return false; }
+    if (why === 'away') { if (S) this.release(n, S, true); return false; }
     if (why) { if (S) S.active = false; return false; }
     if (!S || !S.active) {
       const m = n.placed;
