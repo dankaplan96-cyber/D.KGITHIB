@@ -689,7 +689,8 @@ export class StoryRounds {
   // chapter gave when the round started: the same place again leaves them on their way.)
   keeps(n, p) {
     const S = this.st.get(n.def.id);
-    if (S?.def?.ch) return !!(S.active && p && n.present && samePlace(p, S.mark));
+    // (POPIN-240: one waiting in sight to be put back on the mark, the same mark again, is left where they stand too)
+    if (S?.def?.ch) return !!((S.active || S.waitMark) && p && n.present && samePlace(p, S.mark));
     const D = this.def(n.def.id);
     if (!D || !S?.active || !p || !n.present) return false;
     return this.onMark(D, p);

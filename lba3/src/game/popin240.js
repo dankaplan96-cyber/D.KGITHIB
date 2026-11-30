@@ -27,12 +27,19 @@
 import * as THREE from 'three';
 
 const Q = typeof location !== 'undefined' ? location.search : '';
-export const POPIN = { on: !/[?&]popin240=old\b/.test(Q), FADE_T: 0.3, EDGE: 0.75, fades: 0, deferred: 0 };
+// (fades, deferred: counts for the tests; calls, ms: inSight's own, `measure` on: tests/popin240.mjs)
+export const POPIN = { on: !/[?&]popin240=old\b/.test(Q), FADE_T: 0.3, EDGE: 0.75, fades: 0, deferred: 0, measure: false, calls: 0, sights: 0, ms: 0 };
 if (typeof window !== 'undefined') window.__popin240 = POPIN;
 
 const _fr = new THREE.Frustum(), _m = new THREE.Matrix4(), _s = new THREE.Sphere(), _fw = new THREE.Vector3();
 // can the play camera see a person standing at (x, y, z) (y: the feet; a person's head ~1.6 m over them)?
 export function inSight(g, x, y, z, r = 1.6) {
+  if (!POPIN.measure) return sight(g, x, y, z, r);
+  const t0 = performance.now(), v = sight(g, x, y, z, r);
+  POPIN.ms += performance.now() - t0; POPIN.calls++;
+  return v;
+}
+function sight(g, x, y, z, r) {
   const cam = g?.camera; if (!cam) return false;
   if (y == null || !Number.isFinite(y)) y = g.physics?.groundAt(x, z) ?? 0;
   const c = cam.position, dx = x - c.x, dy = y + 0.9 - c.y, dz = z - c.z, d = Math.hypot(dx, dy, dz);
@@ -49,6 +56,7 @@ export function inSight(g, x, y, z, r = 1.6) {
   if (!_fr.intersectsSphere(_s)) return false;
   // (behind cover: both the head and the chest hidden from the lens)
   const P = g.physics;
+  if (POPIN.measure) POPIN.sights++;
   if (P && !P.lineOfSight(c.x, c.y, c.z, x, y + 1.5, z) && !P.lineOfSight(c.x, c.y, c.z, x, y + 0.9, z)) return false;
   return true;
 }
