@@ -1241,7 +1241,9 @@ export class CameraRig {
       // (at his back the space round him may be cut on one side — a house he walks past —: that is no reason to swing)
       const b0 = this._chaseOK(T, yaw0, full, pq(full, 0), heroV), base = b0 >= 0 && b0 <= 2 * CH_K_CLUT + 1e-6;
       // (PIPE-CAM: his back's view hidden by the pipe's tube CH_PIPE_T s: it looks round him, walking too — see CH_K_PIPE_HIDE)
-      C.pipeT = b0 >= 0 && this._pipeHid && !lock && !C.door ? (C.pipeT || 0) + dt : 0;
+      // (and with his back's whole arm blocked — the promenade's shelf behind him, the arm risen and drawn in —, the view
+      //  where it stands now: there it looked down the main's line for 3.6 s under Modern controls)
+      C.pipeT = !lock && !C.door && !fresh && (b0 >= 0 ? this._pipeHid : this._pipeHides(this.cam.position, heroV)) ? (C.pipeT || 0) + dt : 0;
       const pipeGo = C.pipeT >= CH_PIPE_T;
       // (while he walks, his back blocked — a house's corner he walks past, a door he walks up to — the arm comes in as
       // before: a swing out and back as he passes turned the view against his own turns; it looks round once he stands)
