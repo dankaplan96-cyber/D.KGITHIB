@@ -107,7 +107,7 @@ check(`0e. the fourth pass: ${L4.length} idle and dub-lines.json pass-4 lines, e
 // Dino-Fly ...): every side line collected, each with its file (check 0 holds them too); a few keys by name from each
 // area; the stage directions under someone else's name stay Twinsunian (staged: never a file)
 const LS = L.filter((e) => e.side);
-const needS = ['df_hi', 'df_rest', 'rs_luc_0', 'sw_ar1', 'kc_unlock', 'hs_crate1', 'e2_bram_l1', 'a_jet_b1', 'lf_first_oshra', 'w4l_mila_give', 'dx_brosk_1', 'ih_post_cabin0_dry', 'qc_p2_ok_1', 'ow_wow_4', 'lf_first_ossel1', 'il_ulla', 'ip_kn_kid_1', 'tyl_ysel_1', 'zo_gant_glove', 'fr_mott_pay', 'w8q_1', 'dx_jaspa_done2', 'k_brosk_pay', 'w4b_ar_lampdone']
+const needS = ['df_hi', 'df_rest', 'rs_luc_0', 'sw_ar1', 'kc_unlock', 'hs_crate1', 'e2_bram_l1', 'a_jet_b1', 'dp_bal_core', 'zo_orla_tab', 'dx_brosk_1', 'ih_post_cabin0_dry', 'qc_p2_ok_1', 'ow_wow_4', 'lf_first_ossel1', 'il_ulla', 'ip_kn_kid_1', 'tyl_ysel_1', 'zo_gant_glove', 'fr_mott_pay', 'w8q_1', 'dx_jaspa_done2', 'k_brosk_pay', 'w4b_ar_lampdone']
   .filter((k) => !LS.some((e) => e.key === k && M.lines[e.name] && fs.existsSync(`${D.OUT}/${M.lines[e.name].file}`)));
 const { staged: ST } = await D.collect(Object.keys(D.CHAPTERS));
 const stagedFiled = ST.filter((x) => Object.values(M.lines).some((m) => m.speaker === x.speaker && m.words === x.words));
