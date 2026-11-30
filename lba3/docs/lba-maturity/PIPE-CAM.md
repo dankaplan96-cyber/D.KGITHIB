@@ -38,7 +38,9 @@ volumes unless strict; `occlude.js` `hit` skips them too). So for the Follow cam
   volume — `_pipeCut`'s samples and candidate lists, nothing allocated.
 - Follow (`_chase`): a view the tube hides costs `CH_K_PIPE_HIDE` (1.0) in the search round him (`_chaseOK`), more than a
   40° swing; once his back's own view has been hidden `CH_PIPE_T` (0.25 s) the search runs while he walks too, and the
-  back-keeping rules (`backArm`, `_walkClears`) no longer count a view the tube hides as one that sees him. The search
+  back-keeping rules (`backArm`, `_walkClears`) no longer count a view the tube hides as one that sees him. With his
+  back's whole arm blocked (the arm risen or drawn in by a wall or a shelf behind him) the view where the camera stands
+  now is what is tested (`0004d9bc`: the promenade under Modern controls, 3.62 s → 0.6 s). The search
   then picks the cheapest clear view — almost always a swing of 10–20° off his back, eased at the existing swing rates —
   and it comes back behind him by the existing rules once he is out from under the main. The arm is **not** drawn in for
   the tube (a shorter arm at the same tilt looks along the same line) and the view does not rise over it.
@@ -48,9 +50,10 @@ volumes unless strict; `occlude.js` `hit` skips them too). So for the Follow cam
   unchanged. No new draws, materials or shader programs; no per-frame allocation (the one closure per frame `_chase`
   already made is the one it makes now). The cost is one more pair of sampled lines in each search candidate, the same
   as `_pipeCut`'s.
-- **Default ON**, behind `?pipecam=0` (read once at load, as `DF206`). It is a bug fix (the hero hidden) with no other
-  change in the walks measured: the view only turns where the tube hides him (see "Side effects" for what that means
-  under Modern controls).
+- **Default ON**, behind `?pipecam=0` (read once at load, as `DF206`) — **for the coordinator to confirm**: it is a bug
+  fix (the hero hidden), but it is a visible behaviour change too — the view turns 10–40° off his back under the main —
+  and it made a few walks worse (listed under "Side effects"). If those count as side effects under the brief's rule,
+  flip the default (`!== '0'` → `=== '1'` in `PIPECAM`).
 
 ## How it was measured: `tests/pipecam.mjs` (new)
 
@@ -87,6 +90,7 @@ Evidence: `captures/pipe-cam/*.log` (stdout of each run; Follow at Far also the 
 | Follow, Near (79) | 45.36 → 15.77 | 24 → 13 | 3.78 → 2.18 | 14.2 % → 5.4 % |
 | Follow, Far, **Modern** controls, along + across (44) | 46.75 → 10.79 | 16 → 7 | 4.52 → 2.07 | 24.0 % → 6.3 % |
 | Fixed (LBA2) view, Far (79) | 76.77 → 15.20 | 29 → 11 | 4.60 → 2.25 | 23.9 % → 5.3 % |
+| **Free** orbit, Modern (79) — what a gamepad switches to (`controlsByDevice`) | 85.82 s, not changed | 37 walks > 0.2 s | 4.60 s | |
 
 Before / after: Follow Far "before" is the base build `7e68041d`; the others are `?pipecam=0` on the fixed build
 (the same spots re-run with `?pipecam=0` for the pictures gave the base build's numbers to the hundredth: 4.48, 4.33,
@@ -101,22 +105,39 @@ Near (2.18 s), the slope at (-75.5, -43.8) under Modern controls (2.07 s), the F
 
 ## Side effects checked
 
+Walks made worse (Follow, Far, Classic unless named; before → after, hidden / least arm):
+- `along under + @-75.5,-43.8` (a slope down the main): hidden 0.12 → 1.03 s (Modern 0.12 → 2.07 s). Traced: a 20°
+  swing is chosen, then CAM-FOLD folds it away when the tube lets him show for a frame on the slope; hidden again
+  0.3 s later with the arm risen. A guard on the fold was tried (no fold within 1 s of the tube hiding him): it fixed this
+  walk (0.17 s) but made `beside - @-79.2,-60.8` 0.17 → 2.05 s; reverted, not committed.
+- `along under - @-79.2,-60.8`: least arm 9.52 → 3.22 m (the swung heading meets the trestles at the dead end and the
+  arm comes in; hidden 1.60 → 1.43 s). `along under - @-74.0,-35.5`: least arm 6.88 → 4.25 m, and its largest heading
+  step 11.84° → 14.86° a 60th (hidden 2.95 → 0.30 s).
+- `across under - @-57.7,-70.1`: a 30° swing for a 0.3–0.4 s graze, the arm at 3.2 m by the walls (hidden 0.38 → 0.58 s).
+- `beside - @-70.5,-71.3`: hidden 0.78 → 0.87 s in all (its longest stretch 0.78 → 0.48 s).
+
+Measured over all the walks:
+
 - **Inside anything solid**: 0 frames in every run, before and after.
 - **The swing**: the view turns 10–20° off his back on most walks under the main, up to ~40° on some (largest heading
   off his back while walking steady, 95th percentile over the walks 29.8° → 40.8°), and comes back behind him by the
   existing rules once he is out from under it. Largest heading step per 60th of a second: 95th percentile 3.85° before
   and after; the largest single step rose on one walk (`along under - @-74.0,-35.5`, 11.84° → 14.86°: a step already in
   that walk before, at the promenade's north shelf). Not judged from stills.
-- **The arm** (distance): least arm per walk unchanged (0.97 m anywhere, from walls, before and after); largest arm rate
+- **The arm** (distance): the least arm over all the walks is unchanged (0.97 m, from walls, before and after; per walk two came in further, listed above); largest arm rate
   unchanged (376 m/s, a walk's first frame).
-- **Modern controls**: his own heading over each walk turned at most 6.1° before and after (the swing does not bend his
-  path in these walks). Aim held with the mouse: not run; code-level only — the swing changes the view's heading as the
+- **Modern controls** (the run's settings line: `controls: modern`): his own heading over each walk turned at most 6.1°
+  before and after. Why a swing does not bend his path: `actors.js` `inputYaw` — under Follow a stick direction held
+  keeps the view heading it was pushed under (`refYaw`); only a new direction reads the view as it is now. Aim held with the mouse: not run; code-level only — the swing changes the view's heading as the
   existing swings round walls do; the aim maps the cursor through the camera, and `aimHold` keeps the chase's heading.
 - **A crossing under the main** (0.4 s or less hidden after): the search may now take a swing in a tight spot (one walk:
   30° with the arm at 3.2 m by the walls); out in the open, crossing leaves the view at his back (`_walkClears`: his back
   is clear half a second on).
 - `tests/camcitadel.mjs` (Citadel's tight spots by keyboard, Follow at Medium, its existing bounds), once on the fixed build
   (`0004d9bc`, `SERVE=1`, load 7.9 at start): **PASS**, functional 61/0, visual 60/0 (60 walks).
+- `tests/chapter1.mjs` (the three valves on the main: the depot wheel, the orchard valve by a thrown ball from fixed
+  spots, the cliff wheel; save and Continue), once on `0004d9bc` + this doc, `SERVE=1`, load 5.8: **PASS**, functional 33/0.
+  Staged (its own helpers place him and throw), not a player-input walk; aim by mouse under the main: untested.
 - Cost: no draws, materials, shader programs or per-frame allocations added (code-level: nothing in the renderer, the
   world's meshes or the characters is touched); the CPU cost is one more pair of sampled lines per candidate of a search
   that is running anyway, and a frame's base test — not profiled on hardware.
@@ -139,4 +160,18 @@ recorded frames above (largest heading step per 60th of a second), never from th
   (low, hangs at waist height), and pipe runs in other regions (none of them registered as `camOnly` pipe volumes; not
   surveyed for this report).
 - Interiors, dialogue two-shots (already strict: they count the tube), cinematics: unchanged.
+- **The Free orbit** (what a connected gamepad switches play to, `main.js` `controlsByDevice`: Modern + Free) is not
+  changed: 85.8 s hidden over the 79 walks, longest 4.6 s, the station main over the gate lane included. The free orbit is
+  turned by the player; it only draws in for scenery, which does not help under a pipe. Whether the user's photo was
+  on Follow or on Free is not known. Open for a decision (an automatic turn there would take the view from the player).
+- `tests/camwalls.mjs` (CAM-30) was not run: its seeds are frozen (`tests/fixtures/cam30-seeds.json`) and cannot be
+  pointed at the pipe's spots, and its "covering him" finding counts only wall-like solids (two extents of 1.5 m or
+  more), which a 0.6 m tube is not. `tests/pipecam.mjs` is the measure here; it judges nothing unless `CHECK=1`, so its
+  PASS lines are not verdicts.
+- Other regions: pipes built elsewhere are not `pipeVolumes` runs and were not surveyed: the pipe items of Zeelich's
+  isles (`zislands.js` `EP.pipeRun`, solid colliders), Zeelich's `tube()` runs (`zeelich.js`), and the depot's waist-high
+  bypass loop in Citadel.
+- Load: the first runs (the base Follow-Far scan, the Near and Fixed pairs) ran at a 1-minute load of 13–23, before the
+  coordinator's "under 8" rule; one Fixed-view run was killed for memory (page crash) and run again under 8. Frames are
+  stepped, so the numbers do not depend on load; the timing of the run does.
 - Hardware: none; SwiftShader only. No person played it.
