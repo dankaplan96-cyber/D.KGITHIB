@@ -46,8 +46,9 @@ const CUT203 = {
   blCrates: [[15.4, -1.6, 0.3], [18.2, -6.4, 0.3]],
   // the second pass (the user's picks of 30.11, CLUTTER-203.md "Second pass"). Zeelich's plaza (island-local): the bins at
   // its two benches (zeelich29.js: the bench whose bin it is; its spot stays reserved in the fit) and the lamp on its east
-  // side whose twin, the plaza's own lamp, stands 1.3 m off (zeelich.js buildStreetFurniture; its glow and light pool
-  // are found from its glass, lightlamps.js, so they go with it)
+  // side whose twin, the plaza's own lamp, stands 1.3 m off (zeelich.js buildStreetFurniture). Its glass and collider go
+  // with it; the night's glow site there stays: lightlamps.js merges bulbs closer than 1.6 m, so the twins always shared
+  // one pool, now the remaining lamp's (69 sites in Zeelich with it and without it)
   zlBenchBin: BENCH_BINS,
   zlLamp: [[-18, 4.1, 0.3]],
 };

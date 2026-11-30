@@ -65,7 +65,7 @@ export function keyLabel(code) {
 // is in reach) · B: dodge · X: attack (hold: charge / heavy) · Y: magic ball (again: recall) · LB: quick weapon swap ·
 // RB: focus · LT: a tap, the holomap; held, the behaviour menu (in the holomap: zoom out) · RT: weapon selector ·
 // View: inventory · Menu: pause · L3: camera distance · R3: switch target (recenter when nothing is focused)
-const PADMAP = { p_ok: [0], p_back: [1], action: [0], dodge: [1], attack: [2], ball: [3], swap: [4], focus: [5], padmap: [6], weapons: [7], inventory: [8], pause: [9], view: [10], r3: [11], up: [12], down: [13], left: [14], right: [15], b1: [12], b2: [15], b3: [13], b4: [14] };
+const PADMAP = { p_ok: [0], p_back: [1], p_menu: [9], action: [0], dodge: [1], attack: [2], ball: [3], swap: [4], focus: [5], padmap: [6], weapons: [7], inventory: [8], pause: [9], view: [10], r3: [11], up: [12], down: [13], left: [14], right: [15], b1: [12], b2: [15], b3: [13], b4: [14] };
 export const PAD_LABELS = { action: 'A', dodge: 'B', attack: 'X', ball: 'Y', swap: 'LB', focus: 'RB', wheel: 'LT', weapons: 'RT', map: 'LT', inventory: 'View', pause: 'Menu', view: 'L3', tswitch: 'R3', interact: 'A', b1: 'D-pad ↑', b2: 'D-pad →', b3: 'D-pad ↓', b4: 'D-pad ←' };
 // CONTROLS-157: every action a hint can name has a pad control (the keyboard's key never stands in for one on a pad):
 // the movement keys are the left stick's directions, Z / C the right stick's, Enter (recentre) R3, Tab (next behaviour)
@@ -90,7 +90,8 @@ const DIRS = ['up', 'down', 'left', 'right'];
 // ORDER-90: the pad's buttons can be rebound (Settings → Controls → Gamepad). The sticks and the d-pad stay fixed; the
 // twelve buttons (the standard mapping's 0..11) can each take one action, and giving an action a button another action
 // had swaps the two (a button does one thing; no action is left without one). Menus keep the physical A (OK) and B
-// (back), whatever is bound, so a rebinding never locks anyone out of a menu. Defaults: exactly the old layout.
+// (back), whatever is bound, so a rebinding never locks anyone out of a menu; the Gamepad tab is left by the physical
+// Menu (p_menu), whatever Pause is bound to (the user, 30.11). Defaults: exactly the old layout.
 export const PAD_BTN = ['a', 'b', 'x', 'y', 'lb', 'rb', 'lt', 'rt', 'view', 'menu', 'l3', 'r3'];   // (index: the button's number)
 export const PAD_REBINDABLE = ['action', 'dodge', 'attack', 'ball', 'swap', 'focus', 'map', 'weapons', 'inventory', 'pause', 'view', 'r3'];
 const PAD_DEFAULT = { action: 0, dodge: 1, attack: 2, ball: 3, swap: 4, focus: 5, map: 6, weapons: 7, inventory: 8, pause: 9, view: 10, r3: 11 };

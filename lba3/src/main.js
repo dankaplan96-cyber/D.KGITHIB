@@ -3846,7 +3846,8 @@ class Game {
     if (this.screen === 'settings' && i.lastDevice !== this._descDev) { this._descDev = i.lastDevice; this.syncSettingsUI(); }   // (the keys or the pad's buttons, as in use)
     // (ORDER-90: on the pad's tab B is the test strip's; the user, 30.11: only Menu goes back from it, no hold of B)
     const padTab = this.screen === 'controls' && this.ctab === 'pad' && i.lastDevice === 'pad';
-    if ((padTab ? i.pressed('pause') : i.menu('back')) && CHILD_SCREENS.has(this.screen)) { this.audio.play('select'); this.act('back'); return true; }
+    if ((padTab ? i.pressed('p_menu') : i.menu('back'))   // (the physical Menu, as A and B are: Pause may be rebound on this page)
+        && CHILD_SCREENS.has(this.screen)) { this.audio.play('select'); this.act('back'); return true; }
     if (this.screen === 'settings' && this.settingsNav(btns)) return false;
     if (this.screen === 'loadgame' && this.slotNav(btns)) return false;
     if (this.screen === 'controls' && this.controlsTabNav()) return false;

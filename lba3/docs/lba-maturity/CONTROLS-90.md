@@ -47,7 +47,8 @@ understand and to map". Built on CONTROLS-157. Branch `ui/controls-90`; nothing 
   - Every hint follows the new buttons (`PAD_CTRL` is updated).
   - Menus keep the physical A (OK) and B (back) whatever is bound, so nobody is locked out of a menu.
   - On this tab B lights the strip, and **only Menu** goes back (the user, 30.11: the hold of B for 0.6 s is gone; the
-    page's line says "on this page Menu goes back"). LB/RB light the strip there instead of turning the tab. The tab bar is reached with the arrows: it is last in the list, and Up from the first
+    page's line says "on this page Menu goes back"). It is the physical Menu button (`p_menu`), as A and B are fixed
+    for menus, so a Pause rebound on this very page does not move the way out. LB/RB light the strip there instead of turning the tab. The tab bar is reached with the arrows: it is last in the list, and Up from the first
     row reaches it.
 - **Settings → Controls → Gamepad → Vibration (new):**
   - **On by default** (the user, 30.11). Settings are stored whole, so every settings saved before hold the old default,
@@ -95,6 +96,10 @@ understand and to map". Built on CONTROLS-157. Branch `ui/controls-90`; nothing 
   (a timeout, no check failed); C rerun alone (`ONLY=C`, `BOOT_TIMEOUT=900000`) **PASS** 7/7. `node tools/he-bundle.mjs`,
   `node tests/dialogue-check.mjs` **PASS**. The holomap opened in the house before the ball shows Citadel, no page error.
   Not seen with a real pad.
+- **After a review (same day):** the tab's way out became the physical Menu (above); `tests/controls.mjs` rerun 95/97,
+  the same two camera f60 FAILs ("Twinsen stays well inside LBA2's frame box", "smooth — no lurch"). A probe
+  (SwiftShader): a stored record with `padRumble: 'off'` and no `rumbleV` loads On (`rumbleV` 1); Off chosen and
+  stored, then reloaded, stays Off; with Pause rebound to X, X does not leave the Gamepad tab and Menu does.
 
 ## Files
 - **Code:**

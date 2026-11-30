@@ -21,7 +21,7 @@ ROWS = [
 if SET2:
     ROWS = [
         ('square', 'The well square', "Brix's and Tibbo's stops at the well left out (both keep their other stops): nobody walks to them"),
-        ('zeelich', "Zeelich's plaza", 'the two bench bins, and the lamp at the plaza\'s east side whose twin stands 1.3 m off (its light goes with it)'),
+        ('zeelich', "Zeelich's plaza", 'the two bench bins, and the lamp at the plaza\'s east side whose twin stands 1.3 m off (the twins shared one night glow; it stays, now the twin\'s)'),
         ('pile', "Citadel's quay", "Tobb's crate pile beside the Esmer cargo: 6 crates when full, now 4 (shown full; his round unchanged)"),
     ]
 def info(tag):
