@@ -6552,3 +6552,23 @@ The user's words: "תעשה סבב שיפורים וחדות על הדמויות
     - `sheet-grobo.jpg`, `sheet-quetch.jpg`, `sheet-bunny.jpg`, `sheet-zeelich.jpg`;
     - `hesk.jpg`.
   - **Not merged:** waiting for the user's approval.
+
+## ORDER-94: the vehicles' models with Blender (the desktop, 30.11)
+**Branch `vehicles/models-94`**, commit **95ca79d1**. The doc is `docs/lba-maturity/MODELS-94.md`. Nothing is wired into play (the controllers are the cloud's), and nothing is merged before the user approves.
+- **(a) The strider, the blue riding animal (V3):**
+  - Our own design: long legs, padded feet for the sand, a blue-grey coat, long ears, a short mane, a Kesh-striped blanket, a saddle, stirrups and reins.
+  - **Blender:** `tools/blender/mount_poly.py` → `assets/poly/strider.json`, with its own skeleton (`skel`) and the seat point (`seat`).
+  - **Budget:** 2720 triangles (the game's people are 3300–3900), 22 bones (people 17–20, the Dino-Fly 26), one material (one draw call), no texture, no new shader program. Fetched on demand.
+  - **Animations** (`src/game/mount94.js`, procedural like the Dino-Fly's):
+    - idle; walk (1.5 m/s); trot (3.4 m/s); gallop (6.2 m/s); stop (sniffs); kneel (lowered 0.45 m for mounting and dismounting); a turn lean.
+    - Gaits blend over 0.35 s. `STRIDER_GAITS` gives the rates and strides for the controller, and `seat()` gives the rider's point.
+- **(b) The Dino-Fly's flight (V4):**
+  - **Baldino's harness** (`tools/blender/dinofly_harness_poly.py` → `assets/poly/dinofly_harness.json`): spars over the wings' leading edges on clamps, struts from the saddle, canvas panels over the membranes, a chest strap and buckle.
+  - It is skinned to the Dino-Fly's own bones and **merged into its mesh at load**: still one draw call, 1240 → 1632 triangles, no new bones.
+  - **The flight's poses** (`src/game/dinoflight94.js`): perch, takeoff (1.6 s), beat (strength 0..1: strong ±48° at ~2.2/s, tired ±26° at ~1.4/s drooping), glide, bank (±1: roll up to 24°), land (1.4 s, the flare). The legs tuck in the air.
+  - `seat()` and **Twinsen's `RIDER_POSE`** (the cast skeleton's bone names) are shown seated on both mounts in the pictures.
+- **(c) The Esmer shuttle:** not done this round (it was "if time allows").
+- **Evidence:**
+  - In the game's own renderer on the GTX 1050 (headed Chrome, High), on Desert Island's sand, with no page error.
+  - `captures/models-94/`: `sheet.jpg`, a still of every gait and flight state, the Blender views, and `models94-clips.webm` (every gait and state in turn plus a turntable of each; `clips-marks.json` gives each clip's start).
+- **93a:** both are within a walker's budget by the static counts (triangles, bones, draw calls, materials, no textures). **Frame time at the busy Citadel square and on the UHD 630 was not measured.** They are not in play yet; that measure belongs with the controller, before a merge.
