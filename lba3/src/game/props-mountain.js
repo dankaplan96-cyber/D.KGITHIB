@@ -145,7 +145,8 @@ export function mountainSign(k, boards, { h = 2.3 } = {}) {
       k.add(box(L - 0.25, 0.04, T + 0.02), MM.snow(), 0.06 + (L - 0.25) / 2 + 0.02, H / 2 + 0.02, 0);
     });
   });
-  return { r: 0.22, top: h };
+  // (WORLD-SENSE P229: its arms, for the caller's thin colliders: signcol.js armCols; k.at turned each by b.a − π/2)
+  return { r: 0.22, top: h, foot: 0.5, arms: boards.map((b, i) => { const y = h - 0.25 - i * 0.34; return { a: b.a, from: 0.06, len: L, y0: y - H / 2, y1: y + H / 2 + 0.06 }; }) };
 }
 
 // ================================================================ notice board under a little slate roof (faces +z)

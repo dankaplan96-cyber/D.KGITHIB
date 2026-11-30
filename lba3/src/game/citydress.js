@@ -19,7 +19,8 @@ import * as P from './props.js';
 import { Kit } from './props.js';
 import { streetDist } from './town.js';
 import { lifeClear } from './townlife.js';
-import { cut203 } from './clutter203.js';   // (P203 CLUTTER-203)
+import { cut203 } from './clutter203.js';
+import { armCols } from './signcol.js';   // (WORLD-SENSE P229: the signposts' arms)   // (P203 CLUTTER-203)
 
 const CUSTOMS = { x0: -114.5, x1: -104.5, z0: 30.5, z1: 38.6 };   // Odile's booth, the barrier, the held crate
 const CELL = 40;
@@ -106,6 +107,7 @@ export function buildCityDressing(root, physics, W) {
       //  stood on nor in the way, so he walked through it)
       if (got.r != null) physics.add({ type: 'cyl', x: cx, z: cz, r: got.r, top: y + got.top, noStand: true, block: true, seeThrough: !tall });
       else physics.add({ type: 'box', x: cx, z: cz, hw: got.hw, hd: got.hd, rot: ry, top: y + got.top, noStand: true, block: true, seeThrough: !tall });
+      if (got.arms) armCols((c) => physics.add(c), cx, cz, y, got.arms, ry);   // (WORLD-SENSE P229: a signpost's arrows at his head's height)
       count++; kinds[name] = (kinds[name] || 0) + 1;
       items.push({ name, x: cx, z: cz, ry, ...(got.r != null ? { r: got.r } : { hw: got.hw, hd: got.hd }) });
       return [cx, cz];

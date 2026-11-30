@@ -44,6 +44,7 @@ import { CH7_NEW } from './ch7stage.js';
 import { ventSeal } from './ventseal.js';
 import { roomOcc, occCollider } from './roomocc.js';
 import { buildWinchLine } from './winchline.js';
+import { armCols, signCol } from './signcol.js';   // (WORLD-SENSE P229: the signposts' arms)
 import { MM, TRIM, mountainHouse, mountainSign, noticeBoard, dryWall, fence, woodpile, sledge, trough, hayRack, dryingRack, lanternPost, firePit, markerFlag, windsock, bellPost, wheel, liftWinch, prayerWheels, monasteryHall, monasteryGate, observatory, heatCabinetDress, drift, logGeo } from './props-mountain.js';
 
 export const HAMALAYI = { x: 4300, z: 0 };
@@ -288,6 +289,9 @@ export function* buildHamalayiSteps(scene, physics) {
       if (o.see) c.seeThrough = true;
       col(c);
     }
+    // (WORLD-SENSE P229: a signpost's arrows at his head's height, and the rocks piled round its foot, 1.2 m across: the
+    //  post's collider is 0.22 m round)
+    if (fp.arms) { armCols(col, x, z, gy, fp.arms, ry); if (fp.foot) signCol(col, x, z, fp.foot, fp.foot, 0, gy + 0.36); }
     dress.placed.push({ name, x, z, r: +rad.toFixed(2) });
     return { ...fp, gy };
   };
