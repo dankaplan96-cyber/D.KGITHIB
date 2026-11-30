@@ -434,7 +434,14 @@ export const LOOKS = {
     eyes: '#2a3a5a', glasses: true, collar: true, collarColor: '#e8dcc0', height: 0.9,
   },
   hesk: {
-    // Hesk: Grobo caravan driver and sand-yacht pilot; orange driving coat, goggles up on his head
+    // Hesk: caravan driver and sand-yacht pilot. ORDER-93 / P208 (the user: he looked like Doran): a Rabbibunny now, sandy fur,
+    // his orange driving jacket with a collar and pockets, goggles pushed up between the ears; his voice stays
+    race: 'bunny', outfit: 'tunic', hem: 0.55, fur: '#dcc4a0', furDark: '#b8986e', tunic: '#d0703a', tunicTrim: '#7a3a1a', belt: '#3a2a1a', buckle: '#c8a050', pants: '#5a4a3a', shoes: '#3a2a1a',
+    eyes: '#2a2a2a', goggles: true, collar: true, collarColor: '#7a3a1a', height: 0.96,
+  },
+  hesk_g: {
+    // the Grobo body Hesk had before P208 (an orange driving coat, goggles up), kept for the walkers who wear it with their own
+    // tint (roomlife.js Hobb and Gurt, walkrounds.js Zed), so they stay Grobos
     race: 'grobo', outfit: 'tunic', hem: 0.6, belly: 0.08, skin: '#b0a08a', tunic: '#d0703a', tunicTrim: '#7a3a1a', belt: '#3a2a1a', buckle: '#c8a050', pants: '#5a4a3a', shoes: '#3a2a1a',
     eyes: '#2a2a2a', goggles: true, height: 1.06,
   },
@@ -538,8 +545,8 @@ LOOKS.twinsenSculpt = { ...LOOKS.twinsen, poly: null };
 const r3 = (x) => Math.round(x * 1000) / 1000;
 const Q175_MEN = ['gilbert', 'worker', 'worker_b', 'archivist', 'archivist_b', 'farmerA', 'farmerA_b', 'lharMan', 'lharMan_b', 'dallan'];
 const Q175_WOMEN = ['councilB', 'lharWoman', 'kira', 'lharWoman_b', 'tarra', 'nell'];
-const B175 = ['mira', 'pippa', 'odile', 'farmerB', 'farmerB_b', 'weaver', 'ilka', 'lharElder', 'bersimon', 'magus'];
-const G175 = ['doran', 'bram', 'hesk', 'yorna', 'councilC', 'farmerC', 'farmerC_b', 'desertTrader'];
+const B175 = ['mira', 'pippa', 'odile', 'farmerB', 'farmerB_b', 'weaver', 'ilka', 'lharElder', 'bersimon', 'magus', 'hesk'];
+const G175 = ['doran', 'bram', 'hesk_g', 'yorna', 'councilC', 'farmerC', 'farmerC_b', 'desertTrader'];
 const F175 = { nara: '#f28a3c', nara_c: '#f28a3c', nara_b: '#e8843a', oku: '#d97c38', oku_b: '#d97c38', xil: '#f4964a', keeper: '#f0903e', keeper_b: '#f0903e', clerk: '#ee9446', clerk_b: '#ee9446', councilChair: '#f2883a' };
 const W175 = { zmole1: 1.06, zmole1_b: 1.06, zmole2: 0.9, zmole2_b: 0.9 };
 const HOOD175 = '#1e1a24';
@@ -1481,6 +1488,26 @@ function faceSkin(P) {
   }
   return (P._faceSkin = si ? { si, sw, n } : null);
 }
+// CHARS-SOFT 3 (the user 29.11: "plastic"): each model's ambient occlusion, baked in Blender (tools/blender/charlook.py):
+// a factor per place in the model's own coordinates (aoP: x, y, z as in pos; aoV: 0-255). A vertex found at such a place
+// is darkened by it (under a chin, in an armpit, inside a sleeve, under a brim); one not found (a lock built at runtime, a
+// head rebuilt) stays as it was, and no colour in the file is changed (the brows' and the hair's colours are keys).
+// ?charsoft=old: none (as CHARS-168).
+const aoKey = (x, y, z) => x + ',' + y + ',' + z;
+function aoMapOf(J) {
+  if (!J?.aoP || !J.aoV) return null;
+  const m = new Map(), p = J.aoP, v = J.aoV;
+  for (let i = 0; i < v.length; i++) m.set(aoKey(p[3 * i], p[3 * i + 1], p[3 * i + 2]), Math.pow(v[i] / 255, 2.2));   // (a factor as seen: linear)
+  return m;
+}
+function applyAO(geo, P) {
+  if (!C168.soft || !P.aoMap) return;
+  const c = geo.attributes.color.array, pos = P.pos;
+  for (let v = 0, n = pos.length / 3; v < n; v++) {
+    const f = P.aoMap.get(aoKey(pos[3 * v], pos[3 * v + 1], pos[3 * v + 2]));
+    if (f !== undefined) { c[3 * v] *= f; c[3 * v + 1] *= f; c[3 * v + 2] *= f; }
+  }
+}
 function polyGeometry(def, P, rec = null, L = null) {
   const names = Object.keys(def.bones);
   const map = P.bones.map((b) => names.indexOf(b));
@@ -1489,6 +1516,7 @@ function polyGeometry(def, P, rec = null, L = null) {
   geo.setAttribute('position', new THREE.Float32BufferAttribute(P.pos, 3));
   geo.setAttribute('normal', new THREE.Float32BufferAttribute(P.nrm, 3));
   geo.setAttribute('color', new THREE.BufferAttribute(polyColors(P.col, rec), 3));
+  applyAO(geo, P);   // (CHARS-SOFT 3)
   geo.setAttribute('skinIndex', new THREE.Uint16BufferAttribute((FS?.si || P.si).map((i) => Math.max(0, map[i])), 4));
   geo.setAttribute('skinWeight', new THREE.Float32BufferAttribute(FS?.sw || P.sw, 4));
   if (C168.on && L) geo.setAttribute('lbaMat', new THREE.BufferAttribute(classify(L, P, L.poly), 1));   // (CHARS-168: skin, cloth, fur)
@@ -1843,7 +1871,7 @@ export function addSilhouette(rig, color = '#40c8ff') {
 export const ONDEMAND_POLYS = ['tessa', 'docker1', 'docker2', 'docker3'];
 export async function loadPolys(names = ONDEMAND_POLYS) {
   await Promise.all(names.filter((n) => !POLY[n]).map(async (n) => {
-    try { const r = await fetch(`assets/poly/${n}.json`); if (r.ok) POLY[n] = await r.json(); } catch { /* falls back to the sculpt */ }
+    try { const r = await fetch(`assets/poly/${n}.json`); if (r.ok) { POLY[n] = await r.json(); POLY[n].aoMap = aoMapOf(POLY[n]); } } catch { /* falls back to the sculpt */ }
   }));
 }
 // TUNIC-SLEEVE (P123, the user 24.11: Twinsen's tunic "looks like a sleeve inside the tunic"). The default model's sleeve
@@ -1875,7 +1903,9 @@ export async function preloadCharacters() {
     try { const r = await fetch(`assets/poly/twinsen-sleeve${sv}.json`); if (r.ok) POLY.twinsen = applyPolyDelta(POLY.twinsen, await r.json()); } catch { /* the default sleeve */ }
   }
   const tw = POLY.twinsen;
+  const ao = Object.fromEntries(names.map((n) => [n, aoMapOf(POLY[n])]));   // (CHARS-SOFT 3: from the files as loaded, before the looks' model steps)
   if (LOOK.size || ZOE_HAIR !== 'old') for (const n of names) if (POLY[n]) POLY[n] = lookModel(n, POLY[n], tw);
+  for (const n of names) if (POLY[n] && ao[n]) POLY[n].aoMap = ao[n];
 }
 // TWINSEN-ZOE-LOOK (the user, 22.11: Twinsen and Zoé "more like the original … keep the current one and we'll compare";
 // then the focus: Twinsen from behind under the Follow camera, "the hair is a bit too pixelated, but I'm not sure"; then
