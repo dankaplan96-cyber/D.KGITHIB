@@ -881,6 +881,7 @@ export function* buildDesertSteps(scene, physics) {
     const ring = new THREE.Mesh(new THREE.RingGeometry(0.18, 0.3, 20), wm);
     ring.rotation.x = -Math.PI / 2; ring.position.set(sx, low + 0.03, sz); group.add(ring);
     stream.visible = ring.visible = false;
+    R.oasisPour = { stream, ring };   // (for the test's draw count)
     updaters.push((dt, t) => {
       const on = !!R.pump?.running && R.oasis.level > 0.8;
       stream.visible = ring.visible = on;
