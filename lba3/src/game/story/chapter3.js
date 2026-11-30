@@ -477,7 +477,7 @@ export class Chapter3 extends ChapterBase {
     // nudges for a stuck player only (HINTS-LESS): no pylon after 40 s of the fight, no hit on the coil after 25 s
     const core = g.room?.id === 'c3core';
     this.nudge(dt, 'pylons', core && f.c3_fight && !f.c3_overload && this.pylons() === 0 && this.fd.pending() == null, 40, 'c3_toast_fight');
-    this.nudge(dt, 'bleed', core && f.c3_overload && !f.c3_bleed && !f.c3_turned && g.state === 'play', 30, 'c3_toast_bleed');
+    this.nudge(dt, 'bleed', core && f.c3_overload && !f.c3_bleed && !f.c3_turned && g.state === 'play', 10, 'c3_toast_bleed');   // (P258, the main tester: "is the big drone immortal? how do I open the bleed valve?": 30 s → 10 s)
     this.nudge(dt, 'coil', core && f.c3_overload && !f.c3_turned && !(f.c3_coil > 0) && !!this.coil, 25, 'c3_toast_coil');
     // a defeat during the fight respawns at the core's entrance with the fight still on (pylons kept)
     if (f.c3_fight && !f.c3_turned && g.room?.id === 'c3core') {
