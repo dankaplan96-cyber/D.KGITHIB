@@ -69,7 +69,7 @@ function enclosing(src, p, back = 1500) {
 // { arg: i, def } (the speaker is that argument; def when it is missing) | 'npc' | '' (narration) }
 function helpers(src) {
   const H = {};
-  const defs = [...src.matchAll(/(?:(?:const|let)\s+([A-Za-z_$][\w$]*)\s*=\s*\(([^()]*)\)\s*=>\s*)|(?:^[ \t]+(?:async\s+)?([A-Za-z_$][\w$]*)\s*\(([^()]*)\)\s*\{)/gm)];
+  const defs = [...src.matchAll(/(?:(?:\bconst|\blet|,)\s*([A-Za-z_$][\w$]*)\s*=\s*\(([^()]*)\)\s*=>\s*)|(?:^[ \t]+(?:async\s+)?([A-Za-z_$][\w$]*)\s*\(([^()]*)\)\s*\{)/gm)];
   for (const m of defs) {
     const name = m[1] || m[3], params = (m[2] ?? m[4]).split(',').map((s) => s.trim()).filter(Boolean);
     if (!name || /^(if|for|while|switch|catch|function|return)$/.test(name)) continue;

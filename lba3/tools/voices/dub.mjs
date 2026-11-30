@@ -310,6 +310,9 @@ const CHATTER = /^(rs|ip|idle|ro|rm|hb)_|_(after|later|idle|again)(_|\d|$)/;
 const SIDE_RULES = [
   { file: 'src/game/townbusy.js', key: /^ro_[a-z]+_(\d)$/, id: (m) => (+m[1] % 2 ? 'tilde' : 'maro') },
   { file: 'src/game/harbourlife.js', key: /^rf_(catch_\d|miss)$/, id: () => 'doran' },
+  // (ihomes.js: a room's own look (its id's key, ih_<room>, with lookKey's _<state> and _after) and its kind's
+  //  (ihk_<piece>) are Twinsen's, story/ihomes.js interact 'ihlook'; a shut door's line (ih_shut_, ex:) is narration)
+  { file: 'src/game/ihomes.js', key: /^(ihk_[a-z0-9_]+|ih_(?!shut)[a-z0-9_]+)$/, id: () => 'hero' },
 ];
 const SWITCHED = /(^|\/)(p68|bu70)\.js$/;
 let SIDE = null;
@@ -346,6 +349,9 @@ export async function sideLines(E) {
       let id = null;
       for (const R0 of SIDE_RULES) { const m = R0.file === f && R0.key.exec(x.key); if (m) { id = R0.id(m); break; } }
       if (!id) { const p = x.key.split('_'); for (let j = p.length; j >= 2 && !id; j--) id = own[p.slice(0, j).join('_')] || null; }
+      // (a helper that speaks as the npc talked to (say1(npc, key), one(key) with the npc's own name): the speaker whose
+      //  id the key holds, lf_oshra_tea Oshra's (n_lf_oshra), dx_jaspa_1 Jaspa's)
+      if (!id && /the npc$|^after$/.test(x.ctx || '')) { const p = x.key.split('_'); for (let i = 0; i < p.length && !id; i++) for (let j = p.length; j > i && !id; j--) { const c = p.slice(i, j).join('_'); if (c.length > 2 && ('n_' + c) in E && speakerOf('n_' + c)) id = c; } }
       if (!id || !speakerOf('n_' + id)) continue;
       got.add(x.key);
       lines.push({ id, key: x.key, at: (x.line || 0) * 100, group: 'rule:' + f + ':' + id, file: f, ch: chOf(f, x.key), side: true });
