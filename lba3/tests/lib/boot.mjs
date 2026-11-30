@@ -87,7 +87,15 @@ export async function launch({ width = 960, height = 540, storageState, locale, 
   if (process.env.WALKCHECK) await context.addInitScript(() => { window.__walkcheck = 1; });
   // (CPU-WALK: NOFREEZE=1 runs a suite on the walk and the draw-batch check as they were before CPU-WALK, the A/B)
   if (process.env.NOFREEZE) await context.addInitScript(() => { window.__nofreeze = 1; });
+  // (DUB-ALL: UNDUBBED=<file> turns on voice.js's record of the lines voiced with no dubbed file and appends each to
+  //  the file, one JSON line each: tools/voices/dub-heard.mjs reads them)
+  if (process.env.UNDUBBED) await context.addInitScript(() => { window.__undubbed = []; window.__undubbedLog = true; });
   const page = await context.newPage();
+  if (process.env.UNDUBBED) {
+    const { appendFileSync } = await import('node:fs');
+    const suite = (process.argv[1] || '').replace(/^.*\//, '');
+    page.on('console', (m) => { const t = m.text(); if (t.startsWith('[undubbed] ')) { try { appendFileSync(process.env.UNDUBBED, JSON.stringify({ ...JSON.parse(t.slice(11)), suite }) + '\n'); } catch { /* a line the file cannot take */ } } });
+  }
   const errs = watch(page);
   return { browser, context, page, errs };
 }

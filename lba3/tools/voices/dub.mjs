@@ -101,7 +101,37 @@ export async function text() {
   for (const f of readdirSync(T).filter((x) => x.endsWith('.js'))) await import(join(T, f));
   ({ STR } = await import(join(LBA3, 'src/game/i18n.js')));
   ({ voiceFor } = await import(join(LBA3, 'src/engine/voice.js')));
+  // (DUB-ALL, 30.11: a module outside src/game/text that adds English lines of its own, Object.assign(STR.en, {...})
+  //  (dinofly.js: df_hi, df_rest), cannot be imported here (three.js, the DOM): its object literal is read from the
+  //  source and evaluated alone. Before this, those lines were not in the text and never dubbed)
+  for (const f of srcFiles()) {
+    if (f.startsWith('src/game/text/') || f === 'src/game/i18n.js') continue;
+    const src = readFileSync(join(LBA3, f), 'utf8');
+    for (const m of src.matchAll(/Object\.assign\(STR\.en,\s*\{/g)) {
+      const lit = objectLiteral(src, m.index + m[0].length - 1);
+      try { for (const [k, v] of Object.entries(Function('return (' + lit + ')')())) if (!(k in STR.en)) STR.en[k] = v; } catch (e) { console.warn('text of ' + f + ' not read: ' + e.message); }
+    }
+  }
   return STR;
+}
+// every source file of the game, sorted (src/**/*.js)
+export function srcFiles(dir = 'src') {
+  const out = [];
+  for (const n of readdirSync(join(LBA3, dir))) { const p = dir + '/' + n; if (statSync(join(LBA3, p)).isDirectory()) out.push(...srcFiles(p)); else if (n.endsWith('.js')) out.push(p); }
+  return out.sort();
+}
+// the source of the object literal whose '{' is at i (strings, templates and comments skipped)
+function objectLiteral(src, i) {
+  let d = 0, j = i;
+  for (; j < src.length; j++) {
+    const c = src[j];
+    if (c === '"' || c === "'" || c === '`') { for (j++; j < src.length && src[j] !== c; j++) if (src[j] === '\\') j++; continue; }
+    if (c === '/' && src[j + 1] === '/') { j = src.indexOf('\n', j); continue; }
+    if (c === '/' && src[j + 1] === '*') { j = src.indexOf('*/', j) + 1; continue; }
+    if (c === '{') d++;
+    else if (c === '}' && --d === 0) break;
+  }
+  return src.slice(i, j + 1);
 }
 const hasWords = (s) => typeof s === 'string' && /[A-Za-z]/.test(s);
 const sayable = (s) => hasWords(s) && !/[{}<>]/.test(s);
@@ -111,7 +141,7 @@ export function speakerOf(nameKey) { const v = voiceFor(nameKey); return v ? { i
 export const lineKey = (speaker, words) => speaker + '|' + words.replace(/\s+/g, ' ').trim().toLowerCase();
 
 // ---------------------------------------------------------------- collection
-function scan(entry, E) {
+export function scan(entry, E) {
   const [file, only] = Array.isArray(entry) ? entry : [entry, null];
   const src = readFileSync(join(LBA3, file), 'utf8');
   const ids = FILE_IDS[file] || {};
@@ -179,7 +209,7 @@ function npcIds(file) {
 
 // every spoken line of the chapters: [{ name (the file's stem), key, i (index in a list, or null), speaker, nameKey,
 // radio, words, ch, group, prev, next, slot }], and the exempt ones (placeholders: words that change at run time)
-export async function collect(chs) {
+export async function collect(chs, o = {}) {
   const E = (await text()).en;
   const extra = existsSync(LINES_FILE) ? JSON.parse(readFileSync(LINES_FILE, 'utf8')) : {};
   const skip = new Set(extra.skip || []), force = extra.speaker || {};
@@ -209,6 +239,11 @@ export async function collect(chs) {
     }
     for (const x of extra.lines || []) if (!x.ch || x.ch === ch) found.push({ id: x.id, key: x.key, at: 0, group: 'extra:' + x.id + ':' + x.key, file: 'extra', ch });
   }
+  // DUB-ALL (30.11): with every chapter asked for, the rest of the game's source too (dub-all.mjs sideScan: the side
+  // quests, residents, shops, the Dino-Fly ...); a line the chapters already hold keeps its chapter's entry (seen, below)
+  const side = o.side ?? chs.length === Object.keys(CHAPTERS).length;
+  if (side) found.push(...(await sideLines(E)).lines);
+  const staged = [];
   const lines = [], exempt = [], seen = new Map(), users = {};
   const M0 = readManifest(), had = new Map();
   for (const [n, m] of Object.entries(M0.lines)) if (typeof m.words === 'string') had.set(m.key + '|' + lineKey(m.speaker, m.words), n);
@@ -223,13 +258,18 @@ export async function collect(chs) {
       if (!hasWords(words)) return;
       if (!sayable(words)) { exempt.push({ key: x.key, speaker: sp.id, words }); return; }
       const k = lineKey(sp.id, words);
+      // (DUB-ALL: a side file's stage direction, a whole line in parentheses under someone who is not Twinsen or Zoé
+      //  thinking aloud ("(A deep, happy rumble. He nudges Twinsen's hand with his snout.)"), is not words to say: it
+      //  keeps the Twinsunian voice, as the game gives it now (voice.js: an aside under the breath). The chapters'
+      //  own dubbed lines are kept as they are)
+      if (x.side && /^\s*\(.*\)\s*$/s.test(words) && !['hero', 'zoe'].includes(sp.id) && !seen.has(k) && !had.has(x.key + '|' + k)) { staged.push({ key: x.key, speaker: sp.id, words, file: x.file }); return; }
       if (seen.has(k)) { const e = seen.get(k); if (x.slot && !e.slot) e.slot = x.slot; return; }
       // (third pass: a line keeps the name its file already has (the same key, speaker and words), so that dubbing
       //  one chapter, or a later chapter's speaker taking up the same key, never renames a file or makes it again; a
       //  new name that another speaker's file already holds gets the '@speaker' ending, so nothing is overwritten)
       let name = had.get(x.key + '|' + k) || x.key + (Array.isArray(v) ? '-' + (i + 1) : '') + (users[x.key].size > 1 ? '@' + sp.id : '');
       if (!had.has(x.key + '|' + k) && M0.lines[name] && M0.lines[name].speaker !== sp.id) name += '@' + sp.id;
-      const e = { name, key: x.key, i: Array.isArray(v) ? i : null, speaker: sp.id, nameKey: 'n_' + id0, radio: sp.radio, words, ch: x.ch, group: x.group + (Array.isArray(v) ? '' : ''), at: x.at + i * 0.001, slot: x.slot || null };
+      const e = { name, key: x.key, i: Array.isArray(v) ? i : null, speaker: sp.id, nameKey: 'n_' + id0, radio: sp.radio, words, ch: x.ch, group: x.group + (Array.isArray(v) ? '' : ''), at: x.at + i * 0.001, slot: x.slot || null, ...(x.side ? { side: x.file, tier: x.tier } : {}) };
       seen.set(k, e); lines.push(e);
     });
   }
@@ -241,7 +281,57 @@ export async function collect(chs) {
     G.sort((a, b) => a.at - b.at);
     for (let j = 0; j < G.length; j++) { if (G[j - 1]) G[j].prev = G[j - 1].words; if (G[j + 1]) G[j].next = G[j + 1].words; }
   }
-  return { lines, exempt };
+  return { lines, exempt, staged };
+}
+
+// DUB-ALL: the lines of the source files outside CHAPTERS (dub-all.mjs sideScan), each with the chapter it is first
+// heard in (its pack: the chapter's packs are fetched ahead while it is played): a key's own ending (rs_<id>_evac,
+// idle_<id>_home), else its file's first chapter (SIDE_CH, from the file's own header); `tier` orders the rendering
+// (0 the first two chapters, 1 the side quests and systems, 2 the residents' chatter)
+const STORY = ['well', 'project', 'zeelich', 'dig', 'steam', 'pass', 'observatory', 'evacuation', 'council', 'throttle', 'ballastra', 'balances', 'survey', 'network', 'shell', 'core', 'home'];
+export const storyRank = (ch) => { const i = STORY.indexOf(ch); return i < 0 ? STORY.length : i; };
+const SIDE_CH = {
+  'src/game/dinofly.js': 'well', 'src/game/story/prologue.js': 'well', 'src/game/story/sewers.js': 'well', 'src/game/story/citizens.js': 'well', 'src/game/story/stands.js': 'well', 'src/game/story/shops.js': 'well', 'src/game/story/magic.js': 'well', 'src/game/story/islands.js': 'well', 'src/game/story/hostel.js': 'well', 'src/game/story/npcs179.js': 'well', 'src/game/townbusy.js': 'well', 'src/game/harbourlife.js': 'well', 'src/game/townplay.js': 'well', 'src/main.js': 'well', 'src/game/story/keysclover.js': 'well', 'src/game/story/interiors.js': 'well',
+  'src/game/story/life.js': 'project', 'src/game/story/arsenal.js': 'project', 'src/game/story/kit2.js': 'project', 'src/game/story/oneplace.js': 'project', 'src/game/story/wave4.js': 'project', 'src/game/story/kit2b.js': 'project', 'src/game/story/vehicles2.js': 'zeelich',
+  'src/game/story/zeelife.js': 'zeelich', 'src/game/story/ferry.js': 'zeelich', 'src/game/story/workshop.js': 'zeelich', 'src/game/story/yearslate.js': 'zeelich', 'src/game/story/wave8.js': 'zeelich', 'src/game/story/isleslife.js': 'zeelich', 'src/game/story/quietchannel.js': 'zeelich',
+  'src/game/story/depth.js': 'dig', 'src/game/story/kesh.js': 'dig', 'src/game/story/liftbelow.js': 'dig', 'src/game/story/offwall.js': 'dig', 'src/game/story/purposes.js': 'dig', 'src/game/story/francos.js': 'dig', 'src/game/story/bu70.js': 'dig', 'src/game/story/ihomes.js': 'dig', 'src/game/story/wave5.js': 'dig',
+  'src/game/story/desertlife.js': 'pass', 'src/game/story/hamlife.js': 'pass',
+  'src/game/story/wave7.js': 'evacuation', 'src/game/story/p68.js': 'evacuation', 'src/game/story/islandpeople.js': 'council', 'src/game/story/deeplife.js': 'ballastra',
+};
+const KEY_CH = { dry: 'well', hot: 'project', gone: 'project', evac: 'evacuation', home: 'home', steam: 'steam', council: 'council', network: 'network' };
+// (interface words a helper's argument can hold: a toast, an objective, a journal line, a marker, an item's name)
+const UI_KEY = /(^|_)(toast|obj|j|sub|mk|goal|where|it|room|ihn|lbl|label|title|hint|prompt|card|log|tip)(_|$)|^(p|it|n|t2_n)_/;
+// (a resident's own lines, keys built from the speaker's id: rs_<id>_<state> (citizens.js), ip_<id>_<state>
+//  (islandpeople.js): their speaker is that id; the residents' chatter)
+const OWN_ID = /^(rs|ip)_/;
+const CHATTER = /^(rs|ip|idle|ro|rm|hb)_|_(after|later|idle|again)(_|\d|$)/;
+let SIDE = null;
+export async function sideLines(E) {
+  if (SIDE) return SIDE;
+  const { sideScan } = await import('./dub-all.mjs');
+  const covered = new Set(Object.values(CHAPTERS).flatMap((C) => C.files.map((f) => (Array.isArray(f) ? null : f))).filter(Boolean));
+  const R = sideScan(E, srcFiles().filter((f) => !covered.has(f)), scan, LBA3);
+  const lines = [], ownId = [];
+  const chOf = (file, key) => { const m = /_([a-z]+)$/.exec(key); return (m && KEY_CH[m[1]]) || (/^idle_.*_([a-z]+)$/.exec(key)?.[1]) || SIDE_CH[file] || 'home'; };
+  for (const x of R.resolved) {
+    if (x.how !== 'pair' && UI_KEY.test(x.key)) continue;
+    lines.push({ id: x.id, key: x.key, at: x.at, group: x.group, slot: x.slot, file: x.file, ch: STORY.includes(chOf(x.file, x.key)) ? chOf(x.file, x.key) : 'home', side: true });
+  }
+  const got = new Set(lines.map((x) => x.key));
+  for (const x of R.unresolved) {
+    if (got.has(x.key) || !OWN_ID.test(x.key) || UI_KEY.test(x.key)) continue;
+    const parts = x.key.split('_');
+    let id = null;
+    for (let j = parts.length; j > 1 && !id; j--) { const c = parts.slice(1, j).join('_'); if (('n_' + c) in E && speakerOf('n_' + c)) id = c; }
+    if (!id) continue;
+    got.add(x.key);
+    const e = { id, key: x.key, at: x.line * 100, group: 'own:' + id + ':' + x.key, file: x.file, ch: chOf(x.file, x.key), side: true };
+    lines.push(e); ownId.push(e);
+  }
+  for (const e of lines) e.tier = storyRank(e.ch) <= 1 ? 0 : CHATTER.test(e.key) ? 2 : 1;
+  // (story order: the opening and the first hours, the side quests and systems, the residents' chatter; each by chapter)
+  lines.sort((a, b) => a.tier - b.tier || storyRank(a.ch) - storyRank(b.ch) || a.file.localeCompare(b.file) || a.at - b.at);
+  return (SIDE = { lines, R, ownId });
 }
 
 // ---------------------------------------------------------------- the cast
@@ -333,7 +423,10 @@ async function dub(args, chs) {
   const { lines: L } = await collect(chs), C = cast(), M = readManifest();
   const budget = +(args.budget || 45000);
   const only = args.only ? new Set(String(args.only).split(',')) : null;
-  const todo = todoOf(L, C, M).filter((e) => !only || only.has(e.key) || only.has(e.name) || only.has(e.speaker));
+  // (DUB-ALL: --tier n renders the side lines up to that tier only: 0 the first two chapters' side lines, 1 the side
+  //  quests and systems, 2 the residents' chatter; the chapters' own lines have no tier and always count)
+  const tier = args.tier === undefined ? Infinity : +args.tier;
+  const todo = todoOf(L, C, M).filter((e) => (!only || only.has(e.key) || only.has(e.name) || only.has(e.speaker)) && !(e.tier > tier));
   const est = todo.reduce((s, e) => s + ttsText(e.words).length, 0);
   console.log(`to render: ${todo.length} lines, about ${est} characters (budget ${budget})`);
   if (args.dry) return;
