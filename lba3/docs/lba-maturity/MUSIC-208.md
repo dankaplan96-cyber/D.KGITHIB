@@ -118,8 +118,9 @@ Automated runtime only (headless Chromium, SwiftShader, `SERVE=1`), one suite at
   above the agreed ~10): **no switch: VERDICT PASS (8/8)**; **`MUSIC208=1`: VERDICT PASS (8/8)** (`main_theme_m.mp3`
   asked for second, after the manifest, before the geometry; decoded before the title; full level 0.1 s after the
   key; the five entries remapped); **`MUSIC208=old`: VERDICT PASS (8/8)**. No console error in any.
-  Observed: the manifest's preload is now asked for a few ms before the title's MP3 (it was after it while the MP3's
-  preload was a static `<link>`); both are still the first two requests.
+  Observed: the manifest is now asked for a few ms before the title's MP3 (206 and 210 ms in the default run). The
+  MP3's preload was a static `<link>` above the manifest's, so it probably came first before; that was not measured.
+  Both are still the first two requests, long before the geometry (2.7 s).
 - Module parse: import of src/engine/music.js in Node; `tools/music/lint.py` on every score (all ok).
 
 Not tested: a playlist piece of the variants actually played in a place (tests/music.mjs and tests/music-places.mjs do
