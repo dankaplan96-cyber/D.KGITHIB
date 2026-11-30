@@ -29,13 +29,13 @@ const { check, done } = checker({ info: 'always' });
 const ev = (f, a) => page.evaluate(f, a);
 const iso = (s) => console.log('ISO  ' + s);
 const is = (label, v, ok) => { check(label, !!ok(v), v); return v; };
-// a play-camera picture; `view` puts him off to one side so the camera sees past him (pier: seaward of the coil by the
-// far rail, looking along the pier to the land, Doran and the coil ahead on the right; pond: at the rim's old spot, looking
+// a play-camera picture; `view` puts him off to one side so the camera sees past him (pier: landward of the coil by the
+// far rail, looking out along the pier the way a player comes, the coil and Doran's back ahead on the left; pond: at the rim's old spot, looking
 // across the pond, the pipe's end on the left), then back where he stood
 const shot = async (n, view = null) => {
   if (!SHOTS) return;
   const back = await ev((view) => { const G = game, h = G.hero, was = { x: h.pos.x, z: h.pos.z, a: h.angle };
-    if (view === 'pier') { const R = G.rooms.desert.rope; T.tp(R.x - 3.6, R.z + 2.3, R.x + 6, R.z + 2.3); }
+    if (view === 'pier') { const R = G.rooms.desert.rope; T.tp(R.x + 3.0, R.z + 2.4, R.x - 5, R.z + 2.4); }
     if (view === 'pond') { const D = G.rooms.desert, E = D.oasisEdge, O = D.oasis; T.tp(E.x, E.z, O.x, O.z); }
     G.camRig.lba && (G.camRig.lba.init = false); for (let i = 0; i < 8; i++) G.step(0.1); G.renderer.render(); return view ? was : null; }, view);
   await page.screenshot({ path: path.join(SHOTS, n + '.jpg'), type: 'jpeg', quality: 80, timeout: 240000 }).catch((e) => console.log('  shot failed ' + e.message));

@@ -5,7 +5,7 @@ LBA1 and LBA2. Rounds 1 and 2 (`PUZZLES.md`) and P182/P190 (`PUZZLES-182.md`, ST
 fair**. This round is about **interest**: the player watches the world, carries a clue from one place to an action in
 another, uses a tool or a behaviour mode cleverly, or reads a person. "Fetch it, deliver it" is not enough.
 
-Base `ccr-c1c2c4b9-dep6ed` at `6a14ac31`. Labels as in `PROJECT_CONTRACT.md`: **Source-reviewed only** means read in the
+Base `ccr-c1c2c4b9-dep6ed` at `6a14ac31`; merged up to `d16c2dba` (v182, the full dubbing). Labels as in `PROJECT_CONTRACT.md`: **Source-reviewed only** means read in the
 code. **Automated runtime only (SwiftShader)** means a test bot drove it in headless Chromium. Nobody has played any of it.
 
 Note: `status.md` already has a row named **P205**, about lighting (sheet-5). This doc keeps the name the task gave it.
@@ -147,7 +147,70 @@ No existing line was changed.
 
 ## 4. Tests
 
-FILLED IN BELOW AFTER THE RUNS.
+All results are **Automated runtime only (SwiftShader)**: headless Chromium, `SERVE=1`, one browser at a time on a shared
+machine. The steps were played by a bot that knows the solution. That shows the puzzles work; it does not show that a
+first-time player would find them. Discoverability and fun are design judgments, still waiting for a person to play.
+
+| Test | Result | Notes |
+|---|---|---|
+| `node tests/dialogue-check.mjs` | **PASS** | Hebrew 100 %. 234 warnings, the same as before (one long line of mine was shortened to keep it so). Run again after each merge. |
+| `SERVE=1 node tests/puzzles205.mjs` (new) | **29/29** | Run three times (the last after merging `d16c2dba`), 29/29 each. Part A (16 checks) and part B (13 checks) are listed below. Part A alone again after the last view change: 16/16. |
+| `SERVE=1 QUERY=puzzles205=1 node tests/chapter4.mjs` | **60/60** | Before the v182 merge. The whole chapter with the switch on. The rope step was changed on purpose: with the switch it is eased out in Discreet, and it is now a check (before, it was only a log line). |
+| `SERVE=1 QUERY=puzzles205=1 node tests/chapter5.mjs` | **24/24** | After the `d16c2dba` merge. The suite now takes `QUERY`. With the switch it fills warm at the old spot first, then cool at the pipe, by input. |
+| `SERVE=1 node tests/puzzles-182.mjs` | **20/20** | After the v182 merge. |
+
+**What `tests/puzzles205.mjs` checks.** The steps are played by input through `tests/lib/player.js`: walking, E, talk,
+and the behaviour keys 1/3/4. The chapter itself is reached by its flags, and the walks between Kesh and the pier are
+skipped (logged as ISO).
+
+Part A, Hesk's rope:
+- ON:
+  - before Hesk asks, Doran is not on the coil;
+  - Hesk asks, and Doran dozes against the coil (0.55 m from it, the doze pose);
+  - Doran talked to: he snores, and Twinsen's line;
+  - tug 1 (Normal): not taken, his grip and the line;
+  - **save, Continue (ON)**: one tug kept, Doran still on the coil;
+  - tug 2: the bell mumble, "On tiptoe" and the Discreet toast;
+  - Discreet: the prompt is `p205_p_ease`; E takes the rope, Doran still dozing, the rope carried;
+  - Doran talked to after: "a sail";
+  - staged back twice: Aggressive wakes him at once; tug 3 wakes him; "Next time, ask";
+  - Hesk rides to the camp.
+- Saves across the switch:
+  - the ON mid-puzzle save, loaded OFF: Doran off the coil and awake, the coil picked up at once;
+  - an OFF save taken after Hesk asked, loaded ON: Doran on the coil.
+- OFF: Doran stays awake at his place; the coil is picked up at once.
+
+Part B, Brosk's jar:
+- ON:
+  - Brosk's new line and the "cool water" objective;
+  - a fill at the old spot (6.35 m from the pipe's end): warm, the two lines, no water;
+  - Brosk asked meanwhile: "before it gets in";
+  - a second warm fill (4.89 m from the pipe): the "bed" line, and the star moves to the rim by the pipe;
+  - **save, Continue (ON)**: two warm fills kept, the star by the pipe;
+  - the pour: **+2 draws** at the spot (145 against 143 in the last run, 133 against 131 before; measured with it shown and hidden);
+  - a fill by the pipe (2.24 m from its end): cool, then Brosk's shovel.
+- Saves across the switch:
+  - the ON mid-puzzle save, loaded OFF: the old fill works at once;
+  - an OFF save with the jar given, loaded ON: the old spot gives warm water first.
+- OFF: Brosk's old line and the old instant fill.
+
+**Not verified**:
+- a person's play;
+- whether a first-time player thinks of Discreet before the third tug, or of the pipe before the second warm fill;
+- Doran's sitting pose against the coil, seen only in automated pictures;
+- 30/60 FPS (no timing window was added; nothing here is timed);
+- muted play (every answer is also a line);
+- the rest of the suites (campaign-thread, save-migration, the playthrough segments 07/08), by the rule of minimal tests.
+
+The test harness (the bot) found one issue during the work, now fixed. At the rim straight under the pipe, the pump
+tower's legs stand between the play camera and Twinsen. The star was moved 8 degrees round, where he is seen beside the
+pour (`b-on-3-cool`), and the catch radius was widened to 3 m.
+
+**Sheet**: `captures/puzzles-205/sheet.jpg` (`tools/puzzles205-sheet.py` from the test's `SHOTS=` pictures; the
+full-size shots are not committed).
+- Row A: before (the coil on the pier); after: Doran asleep against it, the Ease Out prompt in Discreet, the rope out
+  with Doran still asleep.
+- Row B: before (the old fill); after: the warm fill and its line, the pour at the pipe's end, the cool fill and its line.
 
 ## 5. Saves
 
@@ -163,3 +226,22 @@ mode, from before, during or after either puzzle, loads in the other:
 - **B mid-puzzle, ON → OFF**: the jar is given, warm fills may be counted. The old fill works at once.
 - **B mid-puzzle, OFF → ON**: the jar is given. The new puzzle starts there.
 - **The tries counters** (`p205_*`) are ignored when the switch is off.
+
+## 6. Questions for the user
+
+1. **Turn it on?** To make A and B the default, change one line in `src/game/puzzles205.js`.
+2. **Chapter 4, the fallback.** The third tug wakes Doran, so nobody can get stuck. Should it be the fourth, so Discreet
+   gets more of a chance, or should it stay at three?
+3. **Chapter 5, how much the star tells.** The star moves to the pipe after two warm fills. Should it wait until the
+   third?
+4. **The next ones to build.** Rows 3 to 7 of §2 are proposals. Which should be built next? Row 5 (Zoé reads the
+   lighthouse) gives Zoé more to do; row 3 (the cliffs) is the earliest in the game.
+
+## Resumable checkpoint
+
+- **Done**: A and B, behind `?puzzles205=1`. All are committed on this worktree branch, with their tests:
+  `tests/puzzles205.mjs`, plus `chapter4.mjs` and `chapter5.mjs`, which now take the switch.
+- **Next, if continued**:
+  - a person plays both puzzles;
+  - the dubbing of the 16 new spoken lines (§3);
+  - the user picks from §2 rows 3 to 7.
