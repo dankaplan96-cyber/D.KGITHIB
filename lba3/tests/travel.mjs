@@ -136,7 +136,7 @@ await leg('desert_glider', 'Citadel', 'citadel', 'citadel_glider');
 const tw = matrix.slice();
 check('Twinsun: Citadel ⇄ Desert Island ⇄ the Hamalayi, every region from every other by ferry or glider, by input (8 legs)', tw.length === 8 && tw.every((m) => m.ok), tw);
 const twMenus = tw.flatMap((m) => m.menu || []);
-check('Twinsun\'s ferry and glider menus name only Twinsun places (no Zeelich, no spaceship)', twMenus.length > 0 && twMenus.every((t) => /^(Citadel|Desert|The Hamalayi)/.test(t)), twMenus);
+check('Twinsun\'s ferry and glider menus name only Twinsun places (no Zeelich, no spaceship)', twMenus.length > 0 && twMenus.every((t) => /^(Citadel|Desert|The Hamalayi|Principal)/.test(t)), twMenus);   // (#68: Principal Island is on Twinsun, with ?principal68=1)
 // the planets: by spaceship only
 const s1 = await leg('citadel_port', 'Zeelich Spaceport', 'zeelich', 'zeelich_port');
 check('Citadel Spaceport\'s menu lists only Zeelich Spaceport; the spaceship lands him on Zeelich\'s spaceport deck', JSON.stringify(s1.r.items) === JSON.stringify(['Zeelich Spaceport']) && matrix.at(-1).ok, { r: s1.r, l: s1.l });

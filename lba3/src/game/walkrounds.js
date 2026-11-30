@@ -101,7 +101,7 @@ export function citadelRoster(game) {
     // text/walkers.js). Two of LBA2's people walk part of what they walked (docs/lba-maturity/NPCS-179.md):
     // Zed, LBA2's mushroom picker: his warm rings on the lawns (npcs179world.js ZED_RINGS; round the heat posts once they
     // are lit), the bench by the lane's top, home; in the evacuation he waits on a plaza bench with his basket
-    { id: 'zed', char: 'hesk', tint: '#ffffff', speed: 0.85, start: 0, color: '#c8b070', colors: ZED_COLORS, kit: ['strawHat'], stops: ok([
+    { id: 'zed', char: 'hesk_g', tint: '#ffffff', speed: 0.85, start: 0, color: '#c8b070', colors: ZED_COLORS, kit: ['strawHat'], stops: ok([
       look('zed_ring', ZED_RINGS[0].x - 0.75, ZED_RINGS[0].z, ZED_RINGS[0].x, ZED_RINGS[0].z, [14, 20], { act: 'tend', carry: 'basket', stage: [0, 1] }),
       look('zed_ring2', ZED_RINGS[1].x - 0.75, ZED_RINGS[1].z, ZED_RINGS[1].x, ZED_RINGS[1].z, [12, 18], { act: 'tend', stage: [0, 1] }),
       bench('zed_bench', -43.3, 43.4, [26, 40], { stage: [0, 1] }),

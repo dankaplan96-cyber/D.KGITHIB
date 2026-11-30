@@ -51,10 +51,10 @@ body.big-text #modecap b { font-size: 19px; } body.big-text #modecap .mk { font-
 // the Holomap's regions and planets (CONNECT, VP-9)
 const MODE_COLOR = { ferry: '#5ab0ff', glider: '#ffd860', shuttle: '#ff9ad0', ship: '#ffffff' };
 // where each place sits on the planet's little globe (unit radius; Zeelich's islands round its spaceport island)
-const PLANET_POS = { citadel: [-0.38, 0.22], desert: [0.42, 0.42], hamalayi: [0.08, -0.56], zeelich: [0, 0], ballastra: [-0.2, 0.42], bl_arches: [0.05, -0.02], bl_gardens: [0.3, -0.42] };   // (EXP-2: Ballastra's three areas)
+const PLANET_POS = { citadel: [-0.38, 0.22], desert: [0.42, 0.42], hamalayi: [0.08, -0.56], zeelich: [0, 0], ballastra: [-0.2, 0.42], bl_arches: [0.05, -0.02], bl_gardens: [0.3, -0.42], p68: [-0.62, -0.3] };   // (#68: Principal Island, drawn only with ?principal68=1: travel.js PLANETS)   // (EXP-2: Ballastra's three areas)
 PLANETS.zeelich.slice(1).forEach((id, i, a) => { const ang = (i / a.length) * Math.PI * 2 - Math.PI / 2; PLANET_POS[id] = [Math.cos(ang) * 0.66, Math.sin(ang) * 0.66]; });
-const REGION_NAME = (r) => ({ citadel: 'map_citadel', desert: 'map_desert', hamalayi: 'map_hamalayi', zeelich: 'isle_zeelich', ballastra: 'map_bl_harbor', bl_arches: 'map_bl_arches', bl_gardens: 'map_bl_gardens' }[r] || r);   // (EXP-2: Ballastra's areas)
-const SHORT_NAME = (r) => ({ citadel: 'map_citadel_s', desert: 'map_desert_s', hamalayi: 'map_hamalayi_s', zeelich: 'map_zeelich_s', ballastra: 'map_bl_harbor', bl_arches: 'map_bl_arches', bl_gardens: 'map_bl_gardens' }[r] || r);
+const REGION_NAME = (r) => ({ citadel: 'map_citadel', desert: 'map_desert', hamalayi: 'map_hamalayi', zeelich: 'isle_zeelich', ballastra: 'map_bl_harbor', bl_arches: 'map_bl_arches', bl_gardens: 'map_bl_gardens', p68: 'map_p68' }[r] || r);   // (EXP-2: Ballastra's areas)
+const SHORT_NAME = (r) => ({ p68: 'map_p68_s', citadel: 'map_citadel_s', desert: 'map_desert_s', hamalayi: 'map_hamalayi_s', zeelich: 'map_zeelich_s', ballastra: 'map_bl_harbor', bl_arches: 'map_bl_arches', bl_gardens: 'map_bl_gardens' }[r] || r);
 
 // CLAR-2 (the user: "still a lot of unnecessary text on screen"; LBA2 shows almost none). The objective panel comes up
 // for a few seconds when the goal changes, then steps aside; it stays in the pause menu, the Holomap and the journal.
@@ -221,14 +221,14 @@ export class HUD {
     // back to the ball when that is not the next one anyway; in the key in use (LB on a pad, ⇄ on touch, a rebound key
     // by its name). While the pill shows (a change, a fight, the key held, a tool that reads out), never through a
     // whole walk. The strip: what he owns, in the cycle's order, the one in hand lit (a change, or the key held).
-    const held = this.swapHeld || 0, nx = c.nextOf(w), K = this.key('swap');
+    const held = this.swapHeld || 0, nx = c.nextOf(w), GL = new Glyphs(g.input), K = GL.k('swap');   // (ORDER-90: on a pad, the bumper's glyph, not the letters 'LB')
     const showing = (this.weaponShowT || 0) > 0 || held > 0;
     let altTxt = '';
     if (nx && (showing || c.busy || g.targeting?.lock)) {
       if (held > 0 && w !== 'ball') altTxt = t('ws_next', { k: K, w: t('wp_ball') });
       else { altTxt = t('ws_next', { k: K, w: this.wpName(h, nx) }); if (w !== 'ball' && nx !== 'ball' && c.has('ball')) altTxt += ' · ' + t('ws_hold', { k: K, w: t('wp_ball') }); }
     }
-    if (this._alt !== altTxt) { this._alt = altTxt; el.querySelector('.alt').textContent = altTxt; }
+    if (this._alt !== altTxt) { this._alt = altTxt; const A = el.querySelector('.alt'); if (GL.list.length) A.innerHTML = GL.fill(altTxt.replace(/[&<>]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[ch])); else A.textContent = altTxt; }
     this.weaponStrip(el, h, showing && !!nx);
     if (el.style.getPropertyValue('--hold') !== (held > 0 ? held.toFixed(2) : '')) el.style.setProperty('--hold', held > 0 ? held.toFixed(2) : '');
     const r = el.querySelector('.ready');

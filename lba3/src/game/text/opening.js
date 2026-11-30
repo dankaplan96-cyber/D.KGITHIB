@@ -15,6 +15,8 @@ Object.assign(STR.en, {
   op_nb_2: 'My dad, Twinsen, stood up to him and set Twinsun free.',
   op_nb_3: 'Later, lightning struck his Dino-Fly.',
   op_nb_4: "He rescued Twinsun's children from Zeelich.",
+  // (OPENING-FRAME: the framed film's last line, Arthur's, as the notebook shuts; the other three are op_nb_1, 2 and 4)
+  op_nb_end: "Dad's going to need a new notebook.",
   // (OPENING-188: the Project's banner on the quay as its ship docks; words on a cloth, not a line)
   op_banner: 'THE SUNBRIDGE PROJECT',
   op_banner_sub: 'Warmth and water for every home',

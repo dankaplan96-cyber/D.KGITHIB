@@ -865,7 +865,7 @@ kbd.pg[data-pg="dl"] { background-image: url("data:image/svg+xml,%3Csvg xmlns='h
 /* the controls page: a tab per device; the gamepad's layout laid out as the keyboard's list */
 #controls .ct-tabs { width: min(520px, 100%); }
 #controls[data-ctab="pad"] .ct-kbd, #controls:not([data-ctab="pad"]) .ct-pad { display: none !important; }
-#controls[data-ctab="pad"] [data-act="resetkeys"] { display: none; }
+/* ORDER-90: each tab resets its own device (the pad's rebound buttons too) */
 #padmap { display: grid; grid-template-columns: 1fr; width: min(1120px, 100%); flex: none; text-align: start; background: rgba(0, 0, 0, 0.6); }
 @media (min-width: 1000px) { #padmap { grid-template-columns: 1fr 1fr; grid-auto-flow: column; grid-template-rows: repeat(var(--rows, 10), auto); } }
 #padmap .krow { display: flex; align-items: center; gap: 12px; min-height: 40px; padding: 4px 12px; border-top: 1px solid rgba(255, 255, 255, 0.1); }
@@ -873,3 +873,21 @@ kbd.pg[data-pg="dl"] { background-image: url("data:image/svg+xml,%3Csvg xmlns='h
 #padmap .kglyph { flex: none; display: inline-flex; align-items: center; justify-content: flex-end; gap: 4px; min-width: 96px; font-size: 18px; }
 @media (max-height: 760px) { #padmap .krow { min-height: 34px; padding: 2px 10px; } #padmap .kdesc { font-size: 14px; } #padmap .kglyph { font-size: 16px; } }
 :root[lang=he] #padmap .kdesc { unicode-bidi: plaintext; }
+/* ORDER-90: the pad's page: its drawing beside the list, the rebindable buttons, the connection line, the test strip */
+#controls .padwrap { display: flex; gap: 14px; align-items: flex-start; width: min(1120px, 100%); }
+#controls .padwrap #padmap { flex: 1; min-width: 0; width: auto; }
+#paddraw { flex: none; width: 420px; color: var(--ink-dim, #cfd6e0); }
+#paddraw svg { width: 100%; height: auto; display: block; }
+@media (max-width: 1240px) { #paddraw { display: none; } }
+#controls .padwrap #padmap { grid-template-columns: 1fr; grid-auto-flow: row; grid-template-rows: none; }
+@media (min-width: 1500px) { #controls .padwrap #padmap { grid-template-columns: 1fr 1fr; grid-auto-flow: column; grid-template-rows: repeat(var(--rows, 10), auto); } }
+#padmap .padbtn { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 96px; min-height: 30px; font-size: 18px; padding: 2px 10px; }
+#padmap .padbtn.moved { outline: 1px dashed rgba(255, 220, 120, 0.7); outline-offset: 2px; }
+#padmap .padbtn.wait { font-size: 13px; }
+#controls .padstatus { margin: 2px 0; font-size: 14px; color: var(--ink, #fff); text-shadow: 1px 1px 0 #000; text-align: start; width: min(1120px, 100%); }
+#padtest { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; width: min(1120px, 100%); margin: 2px 0 6px; font-size: 12px; }
+#padtest .pt-title { color: var(--ink-dim, #cfd6e0); margin-inline-end: 4px; }
+#padtest .pt-chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 10px; background: rgba(0, 0, 0, 0.55); border: 1px solid rgba(255, 255, 255, 0.15); opacity: 0.7; }
+#padtest .pt-chip.lit { background: rgba(255, 214, 102, 0.85); color: #1a1408; opacity: 1; border-color: #ffd666; }
+#pause-padlost { margin: 4px 0 8px; padding: 6px 12px; background: rgba(120, 30, 20, 0.8); border: 1px solid #ffb08a; color: #fff; font-size: 15px; }
+

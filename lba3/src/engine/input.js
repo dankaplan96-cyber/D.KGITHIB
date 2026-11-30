@@ -65,7 +65,7 @@ export function keyLabel(code) {
 // is in reach) · B: dodge · X: attack (hold: charge / heavy) · Y: magic ball (again: recall) · LB: quick weapon swap ·
 // RB: focus · LT: holomap (before the ball: the behaviour menu; in the holomap: zoom out) · RT: weapon selector ·
 // View: inventory · Menu: pause · L3: camera distance · R3: switch target (recenter when nothing is focused)
-const PADMAP = { action: [0], dodge: [1], attack: [2], ball: [3], swap: [4], focus: [5], map: [6], wheel: [6], weapons: [7], inventory: [8], pause: [9], view: [10], r3: [11], up: [12], down: [13], left: [14], right: [15], b1: [12], b2: [15], b3: [13], b4: [14] };
+const PADMAP = { p_ok: [0], p_back: [1], action: [0], dodge: [1], attack: [2], ball: [3], swap: [4], focus: [5], map: [6], wheel: [6], weapons: [7], inventory: [8], pause: [9], view: [10], r3: [11], up: [12], down: [13], left: [14], right: [15], b1: [12], b2: [15], b3: [13], b4: [14] };
 export const PAD_LABELS = { action: 'A', dodge: 'B', attack: 'X', ball: 'Y', swap: 'LB', focus: 'RB', wheel: 'LT', weapons: 'RT', map: 'LT', inventory: 'View', pause: 'Menu', view: 'L3', tswitch: 'R3', interact: 'A', b1: 'D-pad ↑', b2: 'D-pad →', b3: 'D-pad ↓', b4: 'D-pad ←' };
 // CONTROLS-157: every action a hint can name has a pad control (the keyboard's key never stands in for one on a pad):
 // the movement keys are the left stick's directions, Z / C the right stick's, Enter (recentre) R3, Tab (next behaviour)
@@ -87,6 +87,38 @@ const DEVICE_STICK = 0.18;
 const DIRS = ['up', 'down', 'left', 'right'];
 // UI-PASS: the menus' own keys, never rebound: the arrows move, Enter confirms, Esc goes back, whatever the bindings
 // (Classic's Up rebound to another key keeps the arrow working in menus; Pause rebound away from Esc keeps Esc as Back)
+// ORDER-90: the pad's buttons can be rebound (Settings → Controls → Gamepad). The sticks and the d-pad stay fixed; the
+// twelve buttons (the standard mapping's 0..11) can each take one action, and giving an action a button another action
+// had swaps the two (a button does one thing; no action is left without one). Menus keep the physical A (OK) and B
+// (back), whatever is bound, so a rebinding never locks anyone out of a menu. Defaults: exactly the old layout.
+export const PAD_BTN = ['a', 'b', 'x', 'y', 'lb', 'rb', 'lt', 'rt', 'view', 'menu', 'l3', 'r3'];   // (index: the button's number)
+export const PAD_REBINDABLE = ['action', 'dodge', 'attack', 'ball', 'swap', 'focus', 'map', 'weapons', 'inventory', 'pause', 'view', 'r3'];
+const PAD_DEFAULT = { action: 0, dodge: 1, attack: 2, ball: 3, swap: 4, focus: 5, map: 6, weapons: 7, inventory: 8, pause: 9, view: 10, r3: 11 };
+let PADB = { ...PAD_DEFAULT };
+export const padButtonOf = (a) => PADB[a];
+export const padDefaultOf = (a) => PAD_DEFAULT[a];
+// over: { action: button number } (the player's choices, in order); returns the swaps made [[a, b], …]
+export function applyPadBindings(over = {}) {
+  PADB = { ...PAD_DEFAULT }; const swaps = [];
+  for (const [a, i] of Object.entries(over || {})) {
+    if (!(a in PADB) || !Number.isInteger(i) || i < 0 || i >= PAD_BTN.length || PADB[a] === i) continue;
+    const other = Object.keys(PADB).find((b) => b !== a && PADB[b] === i);
+    if (other) { PADB[other] = PADB[a]; swaps.push([a, other]); }
+    PADB[a] = i;
+  }
+  for (const a of PAD_REBINDABLE) PADMAP[a] = [PADB[a]];
+  PADMAP.wheel = [PADB.map];
+  for (const a of PAD_REBINDABLE) if (a !== 'r3') PAD_CTRL[a] = PAD_BTN[PADB[a]];
+  PAD_CTRL.interact = PAD_CTRL.action; PAD_CTRL.wheel = PAD_CTRL.map; PAD_CTRL.tswitch = PAD_CTRL.recenter = PAD_CTRL.recenterPad = PAD_BTN[PADB.r3];
+  return swaps;
+}
+// a pad's name for people (the browser's id without its vendor/product numbers) and its family: Xbox, PlayStation or
+// another (whose glyphs are the letters)
+export function padInfo(pad) {
+  const id = pad?.id || '', name = id.replace(/\s*\((?:STANDARD GAMEPAD|Vendor|vendor)[^)]*\)\s*/g, ' ').replace(/^[0-9a-f]{4}-[0-9a-f]{4}-/i, '').replace(/\s+/g, ' ').trim() || 'Controller';
+  const family = /054c|playstation|dualsense|dualshock|wireless controller/i.test(id) ? 'ps' : /045e|xbox|xinput/i.test(id) ? 'xbox' : 'generic';
+  return { name, family, mapping: pad?.mapping || '', rumble: !!pad?.vibrationActuator };
+}
 const MENU_KEYS = { m_up: ['ArrowUp'], m_down: ['ArrowDown'], m_left: ['ArrowLeft'], m_right: ['ArrowRight'], m_ok: ['Enter', 'NumpadEnter'], m_back: ['Escape'] };
 
 export class Input {
@@ -108,6 +140,7 @@ export class Input {
     // are the rates the game always had: sens 1, nothing inverted, the sticks' dead zone 0.18.
     this.tune = { kbd: { sens: 1, invX: false, invY: false }, pad: { sens: 1, invX: false, invY: false, dead: 0.18 } };
     this.padStyle = 'auto';   // 'auto' (by the pad's name) | 'xbox' | 'ps'
+    this.rumbleOn = false;   // (ORDER-90: Settings → Controls → Gamepad → Vibration; off: as the game always was)
 
     addEventListener('keydown', (e) => {
       if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT')) return;
@@ -288,6 +321,12 @@ export class Input {
     if (this.padStyle === 'xbox' || this.padStyle === 'ps') return this.padStyle;
     return padStyleOf({ id: this.padId });
   }
+  // ORDER-90: a short rumble on the pad in use, when Vibration is on and the browser can (Chrome: vibrationActuator)
+  rumble(ms = 160, strong = 0.6, weak = 0.35) {
+    const v = this.rumbleOn && this.lastDevice === 'pad' && this.pad?.vibrationActuator;
+    if (!v) return false;
+    try { v.playEffect('dual-rumble', { duration: ms, strongMagnitude: strong, weakMagnitude: weak }); return true; } catch { return false; }
+  }
   // a pad control's name in the style in use (the controls page names every pad control, whatever the device)
   padLabel(ctrl) { return padName(ctrl, this.style()); }
   // what a hint shows for an action: { text, ctrl } — ctrl is the pad control when the pad is in use (its glyph), else null
@@ -299,8 +338,10 @@ export class Input {
   pressed(a) { return this.now.has(a) && !this.prev.has(a); }
   // menus (UI-PASS): a direction ('up' …), 'ok' or 'back' by the bound keys, the fixed menu keys, or the pad (A / B)
   menu(d) {
+    // (ORDER-90: on a pad, the physical A and B, whatever the actions are bound to)
+    if (this.lastDevice === 'pad' && (d === 'ok' || d === 'back')) return d === 'ok' ? this.pressed('p_ok') : this.pressed('p_back') || this.pressed('pause');
     if (d === 'ok') return this.pressed('interact') || this.pressed('action') || this.pressed('recenter') || this.pressed('m_ok');
-    if (d === 'back') return this.pressed('pause') || this.pressed('m_back') || (this.lastDevice === 'pad' && this.pressed('dodge'));
+    if (d === 'back') return this.pressed('pause') || this.pressed('m_back');
     return this.pressed(d) || this.pressed('m_' + d);
   }
   menuHeld(d) { return this.now.has(d) || this.now.has('m_' + d); }

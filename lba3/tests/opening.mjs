@@ -35,6 +35,10 @@
 //      and stops at her berth; where and when is one caption over the dawn; no new shader program or texture is made once the
 //      film runs (everything was warmed under the black); the title comes up on the cue's hit (its bar in the music manifest);
 //      every skip leaves the ship hidden at her berth, the cave's crystals and lights as they were, the frame's tint back to 1
+//  14. OPENING-FRAME (OPENING=frame, ?opening=frame: the rebuilt film framed by Arthur's notebook): the film opens on the
+//      notebook, shut, which opens by itself; three of its lines in Arthur's voice; the rebuilt film F0 s later (13's checks on
+//      its clock); after the title the last page turns and the book shuts under his last line, the film's last; nothing of
+//      Twinsen in the book's shots; the book is seen only in its two passages; the whole film at most 15 s longer than 13's
 //   (times below are the film's own "old" seconds where they name its beats, put on the scene's clock by N(): the notebook
 //   came first and the outside shot was cut, src/game/story/opening.js newOf)
 //   (R5: the scene's dips now come back up on its own clock, so 7 and 8 cover the whole scene: with wall-clock timers the
@@ -50,11 +54,12 @@ if (process.env.SERVE) await serveLocal(page);   // (SERVE=1: this checkout's fi
 const errs = watchPage(page);
 const ev = (f, a) => page.evaluate(f, a);
 const { check, done } = checker({ info: 'always' });
-const CUT = process.env.OPENING === 'classic' ? 'classic' : /^(old|notebook)$/.test(process.env.OPENING || '') ? 'notebook' : '188';   // (OPENING-188: the rebuilt film is the default on its branch; OPENING=old the notebook cut, OPENING=classic the classic film)
+const CUT = process.env.OPENING === 'classic' ? 'classic' : /^(old|notebook)$/.test(process.env.OPENING || '') ? 'notebook' : process.env.OPENING === 'frame' ? 'frame' : '188';
+const R188 = CUT === '188' || CUT === 'frame';   // (OPENING-FRAME: the rebuilt film's body, F0 s later)   // (OPENING-188: the rebuilt film is the default on its branch; OPENING=old the notebook cut, OPENING=classic the classic film)
 
 const boot = async (mode, clear = true) => {
   // (OPENING=classic: the old film, ?opening=classic; the notebook cut is the default)
-  await page.goto((process.env.GAME_URL || 'http://localhost:8123/') + (CUT === 'classic' ? '?opening=classic' : CUT === 'notebook' ? '?opening=old' : ''), { waitUntil: 'load', timeout: +(process.env.GOTO_MS || 180000) });   // (GOTO_MS: a loaded machine's page load)
+  await page.goto((process.env.GAME_URL || 'http://localhost:8123/') + (CUT === 'classic' ? '?opening=classic' : CUT === 'notebook' ? '?opening=old' : CUT === 'frame' ? '?opening=frame' : ''), { waitUntil: 'load', timeout: +(process.env.GOTO_MS || 180000) });   // (GOTO_MS: a loaded machine's page load)
   await page.waitForFunction(() => window.game && document.querySelector('#loading').classList.contains('hidden'), null, { timeout: +(process.env.BOOT_MS || 240000) });
   if (clear) await ev(() => localStorage.clear());
   await ev(() => { game.testFreeze = true; });
@@ -124,7 +129,7 @@ if (process.env.SKIPS) {
 // ---------------------------------------------------------------- 1. full playback
 await boot('new');
 // (the film's old seconds on the scene's clock: opening.js newOf)
-const { nb: NBK, d2: D2K, cut: CUT_RUN, seg: SEGK } = await ev(() => game.cine.clock);
+const { nb: NBK, d2: D2K, cut: CUT_RUN, seg: SEGK, f0: F0K = 0, close: CLK = 0, closeAt: CLAT = null } = await ev(() => game.cine.clock);
 check(`the cut asked for plays (${CUT})`, CUT_RUN === CUT, CUT_RUN);
 // (OPENING-188: its segments, opening.js OP188_SEG; an old time between two segments is the next one's start)
 const segN = (S, o) => { for (const s of S) { if (o < s.o0) return s.n0; if (o < s.o1) return s.n0 + o - s.o0; } return null; };
@@ -142,12 +147,12 @@ const polySizes = await ev(async () => {
   return o;
 });
 await page.addScriptTag({ path: fileURLToPath(new URL('./lib/contact.js', import.meta.url)) });
-const watch = await ev(async ([polySizes, NBK, D2K, SEGK]) => {
+const watch = await ev(async ([polySizes, NBK, D2K, SEGK, F0K, CLK]) => {
   const segN = (S, o) => { for (const s of S) { if (o < s.o0) return s.n0; if (o < s.o1) return s.n0 + o - s.o0; } return null; };
   const N = (o) => (SEGK ? segN(SEGK, o) : o < 75.2 ? o + NBK : o + D2K), NW = (W) => W.map(([a, b]) => [N(a), N(b)]);
   // (OPENING-188: the cold open's room and words; the ship; the programs and textures once the film runs; the title's start)
   const C8 = { coldRooms: new Set(), coldSubs: 0, blackAt: null, ship: [], prog0: null, tex0: null, made: [], titleAt: null,
-    bars: SEGK ? (await (await fetch('assets/music/manifest.json')).json()).tracks.opening188?.bars : null };
+    bars: SEGK ? (await (await fetch('assets/music/manifest.json')).json()).tracks[game.cine.def.music.name]?.bars : null, cover: {}, bookSeen: [] };
   const G = game, c = G.cine, cam = G.camera, v = new G.camera.position.constructor();
   // NO-AIR: the hands' gaps (m) in the beats' own windows; lim: 3 cm
   const NA = { lim: 0.03, lever: { n: 0, max: 0, off: [] }, crate: { n: 0, max: 0, off: [] }, tool: { n: 0, max: 0, off: [] }, shade: { n: 0, max: 0, off: [] }, hull: { n: 0, max: 0, off: [] }, deck: { n: 0, max: 0, off: [] }, pots: { n: 0, max: 0, off: [] },
@@ -315,7 +320,7 @@ const watch = await ev(async ([polySizes, NBK, D2K, SEGK]) => {
     if (c.subI >= 0) { const sp = speakerOf[c.def.subs[c.subI].voice]; if (sp && (sp.rig.mOpen || 0) > 0.05) mouthBy[c.subI] = (mouthBy[c.subI] || 0) + 1; }
     for (const [id, a] of Object.entries(everyone)) if (a.rig.anim === 'talk' && talking.length < 6) talking.push({ id, t: +c.t.toFixed(2) });
     // (the aerial is the old 8-13 s now, after the notebook: its least speed from old 8.5 s; OPENING-188: its dawn, 15.0-25.9 s, once the black has lifted)
-    if (camPrev && (SEGK ? c.t > 15.0 && c.t < 25.9 : c.t > N(NBK ? 8.5 : 3.0) && c.t < N(12.5))) { const sp = cam.position.distanceTo(camPrev) * 30; if (sp < aerial.min) aerial.min = +sp.toFixed(2), aerial.at = +c.t.toFixed(2); }
+    if (camPrev && (SEGK ? c.t > F0K + 15.0 && c.t < F0K + 25.9 : c.t > N(NBK ? 8.5 : 3.0) && c.t < N(12.5))) { const sp = cam.position.distanceTo(camPrev) * 30; if (sp < aerial.min) aerial.min = +sp.toFixed(2), aerial.at = +c.t.toFixed(2); }
     camPrev = cam.position.clone();
     if (cast.zoe.present && cast.zoe.rig.root.visible) {
       const fl = G.physics.groundAt(cast.zoe.pos.x, cast.zoe.pos.z), walking = cast.zoe.rig.anim === 'walk';
@@ -325,7 +330,7 @@ const watch = await ev(async ([polySizes, NBK, D2K, SEGK]) => {
         f.h = h; f.t = +c.t.toFixed(3);
       }
     }
-    if (NBC && G.room === HOUSE && c.t < NBC.end && !dark) {
+    if (NBC && G.room === HOUSE && (c.t < NBC.end || (NBC.close && c.t >= NBC.close[0] && c.t < NBC.close[1])) && !dark) {
       // (P122) nothing of him in the shots over the book (no hand, sleeve or forearm, nor his medal on its cord); no hand in
       // his close-up (every 6th frame: three draws each)
       if (i % 6 === 0) {
@@ -354,10 +359,16 @@ const watch = await ev(async ([polySizes, NBK, D2K, SEGK]) => {
         if (C8.prog0 != null && (pr > C8.prog0 || tx > C8.tex0)) C8.made.push({ t: +c.t.toFixed(2), dark, prog: pr - C8.prog0, tex: tx - C8.tex0 });
         C8.prog0 = pr; C8.tex0 = tx;
       }
-      if (c.t < 13.0) { C8.coldRooms.add(G.room?.id || 'out'); if (c.subI >= 0) C8.coldSubs++; }
-      if (C8.blackAt == null && c.t > 12 && dark) C8.blackAt = +c.t.toFixed(2);
+      if (c.t >= F0K && c.t < F0K + 13.0) { C8.coldRooms.add(G.room?.id || 'out'); if (c.subI >= 0) C8.coldSubs++; }
+      if (C8.blackAt == null && c.t > F0K + 12 && dark) C8.blackAt = +(c.t - F0K).toFixed(2);
       const fg = G.world.ferry.group;
-      if (i % 15 === 0 && c.t > 14 && c.t < 40) C8.ship.push([+c.t.toFixed(1), fg.visible, +fg.position.x.toFixed(2), +fg.position.z.toFixed(2)]);
+      if (i % 15 === 0 && c.t > F0K + 14 && c.t < F0K + 40) C8.ship.push([+(c.t - F0K).toFixed(1), fg.visible, +fg.position.x.toFixed(2), +fg.position.z.toFixed(2)]);
+      // (OPENING-FRAME: the cover shut, open, and shut again; the book only in its two passages)
+      if (NBC?.hinge) {
+        for (const k of [0.2, NBC.cover.open[1] + 0.1, NBC.cover.shut[0] - 0.1, NBC.cover.shut[1] + 0.1]) if (Math.abs(c.t - k) < 0.02) C8.cover[k.toFixed(2)] = +NBC.hinge.rotation.z.toFixed(3);
+        let vis = NBC.book.visible; for (let o = NBC.book.parent; vis && o; o = o.parent) vis = o.visible;
+        if (vis && !dark && ((c.t > NBC.end && c.t < NBC.close[0]) || c.t >= NBC.close[1]) && C8.bookSeen.length < 6) C8.bookSeen.push(+c.t.toFixed(2));
+      }
       if (C8.titleAt == null && +getComputedStyle(document.querySelector('#cine-title')).opacity > 0.01) C8.titleAt = +c.t.toFixed(3);
     }
     const capEl = document.querySelector('#cine-cap'), cap = capEl && capEl.style.opacity === '1' ? capEl.textContent : '';
@@ -373,8 +384,8 @@ const watch = await ev(async ([polySizes, NBK, D2K, SEGK]) => {
   G.audio.play = play0;
   const offbeat = stepsHeard.filter((s) => !footDown.some((d) => Math.abs(s - d) <= 0.1));
   const paperOk = NBC ? NBC.turns.every((t0) => paper.some((p) => Math.abs(p - t0) < 0.05) && paper.some((p) => Math.abs(p - (t0 + NBC.turnLen - 0.08)) < 0.05)) : true;
-  return { C8: { ...C8, coldRooms: [...C8.coldRooms] }, nohands, turn, paper: { at: paper, ok: paperOk }, capsAt, overlaySeen, title, NA, mouthBy: window.__cine.def.subs.map((s, i) => [s.voice, mouthBy[i] || 0]), talking, aerial, steps: { heard: stepsHeard.length, feet: footDown.length, offbeat: offbeat.slice(0, 8) }, mid, hand, footJumps, seen: [...seen].sort(), notPoly, pops, subsAt, solids, bumps, lines: subs.length, voiced: subs.map((s, i) => [s.voice, window.__cine.voiced[i] || 0]), ctx: G.audio.ctx?.state };
-}, [polySizes, NBK, D2K, SEGK]);
+  return { C8: { ...C8, coldRooms: [...C8.coldRooms] }, nohands, turn, paper: { at: paper, ok: paperOk }, capsAt, overlaySeen, title, NA, mouthBy: window.__cine.def.subs.map((s, i) => [s.voice, mouthBy[i] || 0]), talking, aerial, steps: { heard: stepsHeard.length, feet: footDown.length, offbeat: offbeat.slice(0, 8) }, mid, hand, footJumps, seen: [...seen].sort(), notPoly, pops, subsAt, solids, bumps, lines: subs.length, subTexts: subs.map((s) => s.text), voiced: subs.map((s, i) => [s.voice, window.__cine.voiced[i] || 0]), ctx: G.audio.ctx?.state };
+}, [polySizes, NBK, D2K, SEGK, F0K, CLK]);
 check('the scene moves to the house; still nothing saved mid-scene', watch.mid?.room === 'house' && !watch.mid.saved, watch.mid);
 check('every character on screen is from the poly cast (assets/poly)', watch.notPoly.length === 0 && ['twinsen', 'zoe', 'arthur', 'worker'].every((n) => watch.seen.includes(n)), { notPoly: watch.notPoly, seen: watch.seen });
 check('nobody vanishes or jumps on screen (only under a dip to black)', watch.pops.length === 0, watch.pops.slice(0, 6));
@@ -385,7 +396,7 @@ check('R5: her fingers are in the stream under the spout', watch.hand.wet >= 45 
 check("R5: standing feet don't jump (more than 9 cm in a frame) while the picture is up", watch.footJumps.length === 0, watch.footJumps);
 check('the title is shown, and never while a subtitle is up (on the scene clock; maturity saw both at 25 s)', watch.title.top > 0.99 && watch.title.withSub < 0.01, watch.title);
 // (P127: the notebook cut opens on Arthur reading the notebook's four lines; the classic cut on the harbour's resident)
-check('subtitles with the speaker, in order', watch.subsAt.length === watch.lines && watch.subsAt.some((x) => x.startsWith('Zoé') && x.includes("The tap's stopped again")) && (CUT === 'notebook' ? watch.subsAt[4] : watch.subsAt[0]).startsWith('Resident'), watch.subsAt);
+check('subtitles with the speaker, in order', watch.subsAt.length === watch.lines && watch.subsAt.some((x) => x.startsWith('Zoé') && x.includes("The tap's stopped again")) && (CUT === 'notebook' ? watch.subsAt[4] : CUT === 'frame' ? watch.subsAt[3] : watch.subsAt[0]).startsWith('Resident'), watch.subsAt);
 check("every spoken line babbles in its speaker's voice", watch.ctx === 'running' && watch.voiced.every(([vk, n]) => vk && n >= 2), watch.voiced);
 check("OPEN-FILM: every line's speaker moves their mouth with it (the worker and the resident too)", watch.mouthBy.every(([vk, n]) => n >= 4), watch.mouthBy);
 check('OPEN-FILM: no line plays the looping talk gesture (one gesture per line, or none)', watch.talking.length === 0, watch.talking);
@@ -399,21 +410,34 @@ if (CUT === 'notebook') {
   check("P122: no hands in the notebook's film: nothing of Twinsen (hand, sleeve, forearm) in any shot over the book, no hand in his close-up", watch.nohands.over > 50 && watch.nohands.close > 10 && watch.nohands.seen.length === 0, watch.nohands);
   check('P122: each page turns by itself: flat on the right before, its top outer corner up first, over on the left after; a paper sound at the lift and at the landing', watch.turn.bad.length === 0 && watch.turn.cornerFirst >= 10 && watch.turn.flatR > 200 && watch.turn.flatL > 100 && watch.paper.ok, { ...watch.turn, paper: watch.paper });
   check("LBA3-RUN: the page's drawing is laid over the screen as it turns into the island", watch.overlaySeen);
-} else if (CUT === '188') {
+} else if (R188) {
   const C8 = watch.C8, sh = C8.ship, berth = sh.filter(([t]) => t > 29), moving = sh.filter(([t]) => t > 15 && t < 28);
   const still = berth.length > 3 && berth.every(([, v, x, z]) => v && x === berth[0][2] && z === berth[0][3]);
   const moved = moving.length > 3 && moving.every(([, v]) => v) && Math.hypot(moving[0][2] - moving[moving.length - 1][2], moving[0][3] - moving[moving.length - 1][3]) > 40;
   check('OPENING-188: the cold open is in the well, wordless, and goes to black before the dawn; where and when is one caption', C8.coldRooms.join() === 'well' && C8.coldSubs === 0 && C8.blackAt != null && C8.blackAt < 14 && watch.capsAt.length === 1 && watch.capsAt[0].startsWith('Citadel Island') && !watch.overlaySeen, { rooms: C8.coldRooms, subs: C8.coldSubs, blackAt: C8.blackAt, capsAt: watch.capsAt });
   check("OPENING-188: the Project's ship comes in (over 40 m from the dawn) and stops at her berth", moved && still, { moving: moving.slice(0, 3).concat(moving.slice(-2)), berth: berth.slice(0, 2) });
-  check('OPENING-188: no shader program or texture is made once the film is on screen (warmed under the black), to the handoff', C8.made.every((m) => m.dark || m.t >= 103), C8.made);
-  const hit = C8.bars ? 0.5 + C8.bars[43] : null;
+  check('OPENING-188: no shader program or texture is made once the film is on screen (warmed under the black), to the handoff', C8.made.every((m) => m.dark || m.t >= 103 + F0K + CLK), C8.made);
+  // (OPENING-FRAME: its cue's bar for the rebuilt cue's 44 is 44 + its intro, the bar on F0)
+  const off = C8.bars ? C8.bars.findIndex((b) => Math.abs(b - F0K) < 0.01) : -1, hit = C8.bars && off >= 0 ? 0.5 + C8.bars[43 + off] : null;
   check("OPENING-188: the title comes up on the cue's hit (bar 44, within a frame)", hit != null && C8.titleAt != null && Math.abs(C8.titleAt - hit) <= 0.05, { titleAt: C8.titleAt, hit });
+  if (CUT === 'frame') {
+    // OPENING-FRAME (the user 29.11): the notebook opens the film and closes it
+    // (voiced is in the film's list order, the notebook's lines first: the last line's voice is found by its words)
+    const ar3 = watch.subsAt.slice(0, 3), arV = watch.voiced.slice(0, 3), last = watch.subsAt[watch.subsAt.length - 1], lastV = watch.voiced[watch.subTexts.findIndex((x) => x.includes('new notebook'))] || [];
+    check("OPENING-FRAME: Arthur opens the notebook: three of its lines in his voice, in order (Dad's notebook, Twinsen, Zeelich), then the rebuilt film; his last line as he shuts it, the film's last",
+      ar3.length === 3 && ar3.every((x) => x.startsWith('Arthur')) && ar3[0].includes("Dad's notebook") && ar3[1].includes('Twinsen') && ar3[2].includes('Zeelich') && arV.every(([vk, n]) => vk === 'n_arthur' && n >= 2)
+      && last.startsWith('Arthur') && last.includes('new notebook') && lastV[0] === 'n_arthur' && lastV[1] >= 2, { ar3, arV, last, lastV });
+    const cv = C8.cover, vals = Object.values(cv), shut = (x) => Math.abs(x + Math.PI) < 0.01, open = (x) => Math.abs(x) < 0.01;
+    check('OPENING-FRAME: the cover is shut, opens by itself, and shuts again at the close; the book is seen only in its two passages', vals.length === 4 && shut(vals[0]) && open(vals[1]) && open(vals[2]) && shut(vals[3]) && C8.bookSeen.length === 0, { cover: cv, bookSeen: C8.bookSeen });
+    check("OPENING-FRAME (P122): nothing of Twinsen in the book's shots; each page turns by itself, its top outer corner up first, with its two paper sounds", watch.nohands.over > 50 && watch.nohands.seen.length === 0 && watch.turn.bad.length === 0 && watch.turn.cornerFirst >= 10 && watch.turn.flatR > 200 && watch.turn.flatL > 100 && watch.paper.ok, { nohands: watch.nohands, ...watch.turn, paper: watch.paper });
+    check('OPENING-FRAME: the whole film at most 15 s longer than the rebuilt one (106.4 s)', F0K + CLK <= 15.0 + 1e-6, { f0: F0K, close: CLK, length: 106.4 + F0K + CLK });
+  }
 } else check('the classic cut: where and when, then the originals in two lines; no notebook', watch.capsAt.length === 2 && watch.capsAt[0].startsWith('Citadel Island') && !watch.overlaySeen, watch.capsAt);
 // (the notebook cut: her walk outside is cut: her steps to the sink and down the hall are left, 6 or 7)
 check("OPEN-FILM: every footstep heard is one of Zoé's feet coming down (within 0.1 s)", watch.steps.heard >= (CUT === 'notebook' ? 5 : 10) && watch.steps.offbeat.length === 0, watch.steps);
 { const N = watch.NA, ok = (o, n) => o.n >= n && o.off.length === 0;
   // (OPENING-188: one hold, the first; the lever thrown on as the boom swings, by old 19.4)
-  check("NO-AIR: the worker's hand is on the lift's lever (within 3 cm) through both holds, and the lever is thrown under it", ok(N.lever, CUT === '188' ? 50 : 120) && Math.abs(N.leverAt[15.2] - N.leverAt[13.6]) > 0.3 && Math.abs(N.leverAt[CUT === '188' ? 19.4 : 22] - N.leverAt[15.2]) > 0.3, { lever: N.lever, leverAt: N.leverAt });
+  check("NO-AIR: the worker's hand is on the lift's lever (within 3 cm) through both holds, and the lever is thrown under it", ok(N.lever, R188 ? 50 : 120) && Math.abs(N.leverAt[15.2] - N.leverAt[13.6]) > 0.3 && Math.abs(N.leverAt[R188 ? 19.4 : 22] - N.leverAt[15.2]) > 0.3, { lever: N.lever, leverAt: N.leverAt });
   check('NO-AIR: both his hands are on the crate as it comes down to the deck (within 3 cm, never through it), and it comes down with them', ok(N.crate, 50) && N.through <= 0.02 && N.crateY.from - N.crateY.to > 0.2, { crate: N.crate, throughM: N.through, crateY: N.crateY });
   check("NO-AIR: the screwdriver's tip is in the lamp's screw (within 3 cm) while Twinsen mends it, and the screw turns in", ok(N.tool, 300) && Math.abs(N.screw[45.9][0] - N.screw[29.1][0]) > 3 && N.screw[29.1][1] - N.screw[45.9][1] > 3, { tool: N.tool, screw: N.screw });
   check("NO-AIR: Twinsen's other hand is on the lamp's shade", ok(N.shade, 150), N.shade);
@@ -433,7 +457,9 @@ const kids0 = full.sceneKids;
 //  door's dip, the last shot, the handoff)
 // (OPENING-188: the cold open's flicker and its crack, the dawn, the ship coming in, the crate, the drill's match cut to the vein,
 //  the tap, the dip after "That's warm.", the title over the island, the handoff)
-for (const at of CUT === '188' ? [3, 11.8, 20, 27.5, 38.5, 44.7, 60, 82.0, 97, 104.5] : CUT === 'notebook' ? [3, 12, 17.4, N(21), N(50), N(64), N(74.95), N(82.6), N(84.6)] : [3, 21, 50, 64, 77, 85]) {
+// (OPENING-FRAME: the cover opening, the page turning, the notebook's dip, just after the cold open comes up; the dawn, the
+//  crate, the tap, the title; the last page turning, the cover shutting, the ball after the close)
+for (const at of CUT === 'frame' ? [0.9, 8.6, 11.6, 12.05, 32, 50.5, 72, 109, CLAT + 0.7, CLAT + 2.2, CLAT + CLK + 1.5] : CUT === '188' ? [3, 11.8, 20, 27.5, 38.5, 44.7, 60, 82.0, 97, 104.5] : CUT === 'notebook' ? [3, 12, 17.4, N(21), N(50), N(64), N(74.95), N(82.6), N(84.6)] : [3, 21, 50, 64, 77, 85]) {
   await boot('new');
   await runTo(at);
   await holdSkip();
@@ -447,7 +473,7 @@ await page.keyboard.down('KeyE'); await run(0.3); await page.keyboard.up('KeyE')
 check('a short press does not skip', await ev(() => game.state === 'cinematic' && game.cine?.state === 'run'));
 
 // ---------------------------------------------------------------- 3. pause / resume
-await runTo(CUT === '188' ? 15 : N(20));
+await runTo(R188 ? 15 + F0K : N(20));
 await page.keyboard.press('Escape');
 await run(0.1);
 const p0 = await ev(() => ({ state: game.state, paused: game.cine?.paused, t: game.cine?.t, screen: !document.querySelector('#pause').classList.contains('hidden') }));

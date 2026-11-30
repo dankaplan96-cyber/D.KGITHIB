@@ -947,6 +947,7 @@ export class Hero extends Actor {
     g.audio.play('hurt');
     g.hud.hurt();
     g.camRig.shake(0.3);
+    g.input?.rumble?.(heavy ? 260 : 160, heavy ? 0.9 : 0.6, heavy ? 0.5 : 0.35);   // (ORDER-90: with Vibration on, the pad in use shakes as the camera does)
     if (from) {
       const a = Math.atan2(this.pos.x - from.x, this.pos.z - from.z);
       this.kb.set(Math.sin(a) * 7, Math.cos(a) * 7);
