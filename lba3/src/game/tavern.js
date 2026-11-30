@@ -198,9 +198,10 @@ export function buildTavernRoom(scene, physics) {
   });
   for (const z of [4.4, 5.1]) B.put(W / 2 - 0.55, z, 0, (kk) => barrel(kk, { r: 0.3, h: 0.75, pal: 'dark' }));
   B.put(W / 2 - 0.6, 3.6, 0.2, (kk) => { const f = crate(kk, 0.6, { pal: 'honey' }); for (let i = 0; i < 4; i++) jar(kk, -0.15 + (i % 2) * 0.3, 0.6, -0.12 + Math.floor(i / 2) * 0.24, 'bottle', ['#2f8a7a', '#7a3a2a'][i % 2], 0.9); return f; });
-  // (WORLD-SENSE P233: the sacks by the barrels; the cellar door's corner is the jukebox's)
+  // (WORLD-SENSE P233: the sacks on the arched door's other side, square against the gallery's face, west of the door's
+  //  way into the room; its right-hand corner is the jukebox's. Beside the barrels they made a wedge with a chair)
   if (WS_OLD) B.put(AX + 1.25, GZ1 + 0.55, 0.4, (kk) => sackPile(kk, { seed: 4 }));
-  else B.put(W / 2 - 0.5, 5.95, Math.PI / 2, (kk) => sackPile(kk, { seed: 4 }));
+  else B.put(AX - 1.5, GZ1 + 0.44, 0, (kk) => sackPile(kk, { seed: 4 }));
   k.at(LX + 0.04, 2.0, -1.0 * F, Math.PI / 2, () => hanging(k, { w: 1.4, h: 1.0 }));
 
   B.light('#ffe2b8', 7, 18, -2.25 * S, 5.4, 5.25 * S); B.light('#ffe2b8', 6.5, 18, 3.75 * S, 5.5, -3.0 * S); B.light('#fff0d8', 3.5, 10, 2.25 * S, GH + 2.3, BZ + 3.0 * S); B.light('#ffd8a0', 3, 7, BARX + 0.4, 2.6, 3.9 * S);

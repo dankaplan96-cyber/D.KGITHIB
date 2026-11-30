@@ -168,10 +168,10 @@ page.setDefaultTimeout(1800000);
 await page.addInitScript({ path: lib('placerec.js') });
 // (PLACE-2: three's module hands itself to the recorder as it loads, so the recorder knows where each mesh is added;
 //  the game's files are served as they are)
-await page.route('**/vendor/three/build/three.module.min.js', async (route) => {
-  const res = await route.fetch(), body = await res.text();
-  await route.fulfill({ response: res, body: body + "\nimport * as __PLACE_T from './three.module.min.js'; globalThis.__PLACE_REC?.three?.(__PLACE_T);\n" });
-});
+// (read from this checkout, not fetched: SERVE=1 has no server to fetch from — WORLD-SENSE)
+const THREE_SRC = fs.readFileSync(fileURLToPath(new URL('../vendor/three/build/three.module.min.js', import.meta.url)), 'utf8');
+await page.route('**/vendor/three/build/three.module.min.js', (route) => route.fulfill({ status: 200, headers: { 'content-type': 'text/javascript', 'cache-control': 'no-store' },
+  body: THREE_SRC + "\nimport * as __PLACE_T from './three.module.min.js'; globalThis.__PLACE_REC?.three?.(__PLACE_T);\n" }));
 await open(page, '?nocine');
 await menu(page, 'new');
 await page.addScriptTag({ path: lib('placecollect.js') });
