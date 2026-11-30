@@ -295,8 +295,16 @@ export class Chapter3 extends ChapterBase {
       const gd = this.guardian;
       if (gd) { gd.setLevel?.(4); gd.state = 'chase'; gd.stateT = 0; gd.coolT = 1.5; }
       g.audio.play('rumble'); g.camRig.shake(0.3);
+      this.phaseHearts(bled ? 'c12-heart-bleed' : 'c12-heart-over');   // (HEARTS-243: life between the phases)
       g.updateObjective(); g.save(false);   // (the objective names the valve, then the coil; a nudge comes only if he is stuck)
     });
+  }
+  // HEARTS-243: the guardian's fight lets out its hearts between two phases, from the bleed valve's spot on the deck
+  // ring (where he goes next, or stands), toward him (game.phaseHearts: by the difficulty, none with ?hearts243=old)
+  phaseHearts(key) {
+    const g = this.game, C = this.R.c3core, at = C?.bleed;
+    if (!at || g.room?.id !== 'c3core') return;
+    g.phaseHearts?.(key, at.x, (C.floorY ?? 0) + 1.2, at.z);
   }
   // the bleed valve turned: the surge runs out to the vents; Vesk takes what is left into his coil
   openBleed() {
@@ -307,6 +315,7 @@ export class Chapter3 extends ChapterBase {
     if (C?.bleed) g.particles.burst(C.bleed.x, (C.floorY ?? 0) + 1.2, C.bleed.z, '#ffd080', 24, 4);
     this.chain([['ilkaradio', 'c3_ilka_bled'], ['vesk', 'c3_vesk_coil']], () => {
       this.ensureCoil();
+      this.phaseHearts('c12-heart-bleed');   // (HEARTS-243: life before the coil)
       g.updateObjective(); g.save(false);
     });
   }
