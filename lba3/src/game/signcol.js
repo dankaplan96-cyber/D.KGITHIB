@@ -9,7 +9,9 @@ export const SIGN_HEAD = 1.75;   // (m over the ground: a board whose underside 
 export const WS_OLD = typeof location !== 'undefined' && /[?&]worldsense=old\b/.test(location.search);
 
 // a thin box over a board: centre (x, z), half length hw along the board, half depth hd, turned by rot (physics' box: its
-// local x runs along (cos rot, −sin rot) — a group turned by ry about y has rot = ry), up to top (absolute y)
+// local x runs along (cos rot, −sin rot) — a group turned by ry about y has rot = ry), up to top (absolute y); extra.bottom:
+// a board on a post starts a little under its own underside (physics stops him at a box whose bottom is under his 1.7 m),
+// so the air under it is no invisible wall and the magic ball flies under it
 export function signCol(add, x, z, hw, hd, rot, top, extra = {}) {
   if (WS_OLD) return null;
   return add({ type: 'box', x, z, hw, hd: Math.max(0.06, hd), rot, top, noStand: true, block: true, seeThrough: true, sign: true, ...extra });
@@ -22,7 +24,7 @@ export function armCols(add, x, z, gy, arms, turn = 0) {
   for (const m of arms || []) {
     if (m.y0 >= SIGN_HEAD) continue;
     const a = m.a + turn, mid = (m.from ?? 0) + m.len / 2;
-    out.push(signCol(add, x + Math.sin(a) * mid, z + Math.cos(a) * mid, m.len / 2, 0.06, a - Math.PI / 2, gy + m.y1));
+    out.push(signCol(add, x + Math.sin(a) * mid, z + Math.cos(a) * mid, m.len / 2, 0.06, a - Math.PI / 2, gy + m.y1, { bottom: gy + m.y0 - 0.05 }));
   }
   return out;
 }

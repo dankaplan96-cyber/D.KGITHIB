@@ -45,6 +45,7 @@ import { LANCE, FLASK, FORK } from '../tools.js';
 import { JET } from '../jetpack.js';
 import { CRYSTAL_IDS, CRYSTAL_QUEST } from '../crystals.js';
 import { W5, turn, buildChalkList, buildTinStack, buildCistern, buildBucket, buildIceHole, buildSeam, buildStake, TIN_H } from '../wave5world.js';
+import { signCol, WS_OLD } from '../signcol.js';   // (WORLD-SENSE: the chalk list on the ground, and solid)
 import '../text/wave5.js';
 import '../text/puzzles182.js';
 
@@ -121,8 +122,11 @@ export class Wave5 extends ChapterBase {
     const Wd = g.world;
     if (Wd?.life?.shop?.bench && Wd.root && !W5.list) {
       // (outside the lean-to's east post, facing the path from town: townlife.js SHOP, its open front to the south)
-      const B = Wd.life.shop.bench, x = B.x + 2.15, z = B.z + 0.4, y = P.groundAt(x, z, (B.y ?? 3) + 1.5);
+      // (WORLD-SENSE P233: it stood 71 cm over the ground (place-scan: a brick there as it was built, gone after): the
+      //  ground within a step of the terrain; and it gets a sign's thin collider, he walked through its board)
+      const B = Wd.life.shop.bench, x = B.x + 2.15, z = B.z + 0.4, y = WS_OLD ? P.groundAt(x, z, (B.y ?? 3) + 1.5) : P.groundAt(x, z, P.terrain.heightAt(x, z) + 0.3);
       buildChalkList(Wd.root, x, y, z, Math.PI / 4);
+      signCol((c) => P.add(c), x + Math.sin(Math.PI / 4) * 0.1, z + Math.cos(Math.PI / 4) * 0.1, 0.5, 0.2, Math.PI / 4, y + 1.45);
     }
     if (Wd?.shard1Spot && Wd.root && !W5.tins?.[1]) this.placeTin(1, Wd.root);
     const D = this.built('desert');

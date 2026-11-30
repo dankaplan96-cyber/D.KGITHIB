@@ -113,7 +113,7 @@ export function buildCartStops(game) {
       put(plate(i, 0.96, 0.24), signM, x - fx * 0.05, y + 1.84, z - fz * 0.05, ry + PI);
       put(new THREE.BoxGeometry(1.0, 0.04, 0.06), iron, x, y + 1.98, z, ry);   // (the plate's iron cap)
       PHY.add({ type: 'cyl', x, z, r: 0.08, top: y + 2.0, noStand: true, seeThrough: true });
-      signCol((c) => PHY.add(c), x, z, 0.5, 0.06, ry, y + 2.0);   // (WORLD-SENSE P229: the 1 m plate at his head)
+      signCol((c) => PHY.add(c), x, z, 0.5, 0.06, ry, y + 2.0, { bottom: y + 1.67 });   // (WORLD-SENSE P229: the 1 m plate at his head)
       si++;
     }
   }

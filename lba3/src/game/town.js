@@ -684,7 +684,7 @@ export function buildTown(scene, W) {
   const sg = at('twinsen', 4.6, 6.0);
   sign(dress, sg[0], gy(sg), sg[1], tw.ry + 0.3, 'Bug St.');
   solid({ type: 'cyl', x: sg[0], z: sg[1], r: 0.12, top: gy(sg) + 2.1 });
-  { const a = tw.ry + 0.3; signCol((c) => physics.add(c), sg[0] + Math.cos(a) * 0.45 + Math.sin(a) * 0.05, sg[1] - Math.sin(a) * 0.45 + Math.cos(a) * 0.05, 0.56, 0.06, a, gy(sg) + 1.95); }   // (WORLD-SENSE P229: the board, 1 m out to one side at his head)
+  { const a = tw.ry + 0.3; signCol((c) => physics.add(c), sg[0] + Math.cos(a) * 0.45 + Math.sin(a) * 0.05, sg[1] - Math.sin(a) * 0.45 + Math.cos(a) * 0.05, 0.56, 0.06, a, gy(sg) + 1.95, { bottom: gy(sg) + 1.5 }); }   // (WORLD-SENSE P229: the board, 1 m out to one side at his head)
   // shop: globe sign and barrels; low stone walls by the water office and the stone house
   const sh = at('shop', 4.1, 3.3);   // (P113: 0.2 m further out than it stood, clear of the shop's terrace)
   globeSign(dress, sh[0], gy(sh), sh[1]);

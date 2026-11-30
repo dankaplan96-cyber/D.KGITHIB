@@ -83,7 +83,7 @@ for (const [area, A] of Object.entries(data)) {
 }
 const census = await page.evaluate((cands) => {
   const PH = game.physics, STEP = 0.55, LOW = 0.12, HEAD = 1.75;   // (HEAD: signcol.js SIGN_HEAD; physics' body is 1.7 m)
-  const blocks = (c, g) => c.enabled !== false && c.bottom < g + 1.5 && (c.block ? c.top > g + LOW + 0.1 : c.top > g + STEP + 0.05) && c.top < g + 40;
+  const blocks = (c, g) => c.enabled !== false && c.bottom < g + 1.7 && (c.block ? c.top > g + LOW + 0.1 : c.top > g + STEP + 0.05) && c.top < g + 40;
   return cands.map((s) => {
     const g = Number.isFinite(s.g) ? s.g : Math.min(...s.parts.map((p) => p[1]));
     const low = s.parts.filter((p) => p[1] < g + HEAD && p[2] > g + 0.15);
@@ -199,6 +199,15 @@ if (!ONLY || ONLY.includes('tavern')) {
   check('down to the cellar the cellar\'s music plays, back up the house music', st.cellar?.[1] === 'tavcellar' && !/^jukebox/.test(st.cellar?.[2]) && st['back up']?.[1] === 'tavern' && st['back up']?.[2] === J.mood0, J.steps);
   check('another pick (Sea Wind), out by the street door: the street\'s music; in again the house music', J.mood2 === 'jukebox_seawind' && st.street?.[1] === 'citadel' && !/^jukebox/.test(st.street?.[2]) && st['in again']?.[2] === J.mood0, [J.mood2, J.steps]);
   check('"Let it rest" brings the house music back', J.mood3 === 'jukebox_village' && J.mood4 === J.mood0 && J.state === 'play', [J.mood3, J.mood4, J.state]);
+  // the picked piece plays, and plays again when it ends (Market Day has an ending, not a loop: music.js's one-piece list
+  // indoors goes round once more). Real time: the track is fetched and decoded; headless, nothing is listened to
+  const hasCtx = await page.evaluate(() => { const G = game; G.audio.setMood('jukebox_market'); return !!G.audio.ctx; });
+  const voice = (fresh) => page.waitForFunction((fresh) => { const st = game.audio.music?.state?.(); return st?.voices?.some((v) => v.track === 'village_b' && !v.stopping && (!fresh || v.pos < 8)); }, fresh, { timeout: 90000, polling: 500 }).then(() => true, () => false);
+  const v1 = hasCtx && await voice(false);
+  const v2 = v1 && await page.evaluate(() => game.audio.music.finishPiece()) && await page.waitForTimeout(7000).then(() => voice(true));
+  const vs = await page.evaluate(() => game.audio.music?.state?.().voices || null);
+  check('the picked piece plays, and from its first bar again when it ends (music.state voices; not listened to)', hasCtx ? v1 && v2 : true, { hasCtx, v1, v2, vs });
+  if (!hasCtx) console.log('NOTE no AudioContext in this run: the voices were not checked');
 }
 
 // ------------------------------------------------------------------ 4. walk-by: a sample of signs walked at by the keyboard

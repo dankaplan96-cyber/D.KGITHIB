@@ -537,7 +537,7 @@ function signpost(W, parent, x, z, ry, key, draw) {
   void front; void back;
   W.physics.add({ type: 'cyl', x, z, r: 0.2, top: y + 2.2, seeThrough: true });
   // (WORLD-SENSE P229: the 1.25 m board at his head's height reached 0.6 m past the post's collider: he walked into it)
-  signCol((c) => W.physics.add(c), x + Math.sin(ry) * 0.09, z + Math.cos(ry) * 0.09, 0.64, 0.07, ry, y + 2.1);
+  signCol((c) => W.physics.add(c), x + Math.sin(ry) * 0.09, z + Math.cos(ry) * 0.09, 0.64, 0.07, ry, y + 2.1, { bottom: y + 1.42 });
   W.signs.push({ x, z, key });
   return g;
 }

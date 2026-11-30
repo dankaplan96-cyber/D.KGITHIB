@@ -569,7 +569,7 @@ export function warnSign(P, { text = 'KEEP CLEAR' } = {}) {
   P.add(cached('ewarntri', () => { const s = new THREE.Shape(); s.moveTo(-0.22, 0); s.lineTo(0.22, 0); s.lineTo(0, 0.38); s.closePath(); const g = new THREE.ExtrudeGeometry(s, { depth: 0.04, bevelEnabled: false }); return tint(g, '#d8382a'); }), EM.vc(), 0, 1.83, 0.04);
   P.add(cached('ewarnmark', () => tint(compose([[bbox(0.04, 0.14, 0.01, 0.005), 0, 0.17, 0], [bbox(0.04, 0.04, 0.01, 0.005), 0, 0.06, 0]]), '#fff4e0')), EM.vc(), 0, 1.83, 0.085);
   P.cyl(0, 0, 0.16, 2.1); P.r = 0.6;
-  { const [bx, bz] = P.pt(0, 0.06); signCol((c) => P.cols.push(c), bx, bz, 0.51, 0.06, P.ry, P.y + 1.82); }   // (WORLD-SENSE P229: the 1 m board at his head, 0.5 m out each side of the post)
+  { const [bx, bz] = P.pt(0, 0.06); signCol((c) => P.cols.push(c), bx, bz, 0.51, 0.06, P.ry, P.y + 1.82, { bottom: P.y + 1.25 }); }   // (WORLD-SENSE P229: the 1 m board at his head, 0.5 m out each side of the post)
   return P;
 }
 // hazard barrier: two posts and a striped rail
