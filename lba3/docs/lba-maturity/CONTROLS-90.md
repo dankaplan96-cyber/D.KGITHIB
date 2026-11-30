@@ -89,6 +89,12 @@ understand and to map". Built on CONTROLS-157. Branch `ui/controls-90`; nothing 
   LT tap opens the holomap on the release and B closes it without a dodge; LT held: the behaviour menu after 0.3 s (not
   at 0.15 s), → in it takes Athletic, let go it closes and no map opens; Vibration On in fresh settings; the Gamepad
   tab: B held 1 s stays, Menu goes back; the drawing's lines.
+- **Runs (30.11, each once, automated runtime only, SwiftShader):** `tests/controls.mjs` 95/97 (the five new checks
+  pass; the 2 FAILs are the Follow camera's smoothness at 60 fps, failing before this change); `tests/menus.mjs`
+  **PASS** 40/40; `tests/ui-p92.mjs` A and B 22/22, then its section C did not boot within 300 s on the loaded machine
+  (a timeout, no check failed); C rerun alone (`ONLY=C`, `BOOT_TIMEOUT=900000`) **PASS** 7/7. `node tools/he-bundle.mjs`,
+  `node tests/dialogue-check.mjs` **PASS**. The holomap opened in the house before the ball shows Citadel, no page error.
+  Not seen with a real pad.
 
 ## Files
 - **Code:**

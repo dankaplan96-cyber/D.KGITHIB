@@ -225,7 +225,13 @@ runs (cause not isolated: no recount with people hidden). Triangles not measured
 runtime only (SwiftShader). `tests/walkers.mjs` now allows Tibbo, the shopkeeper, two stops (his counter and the bench
 beside it; the ≥ 40 m walk is not asked of him) and checks that no round holds either well stop.
 
-TESTS_P2
+| Suite | Result |
+|---|---|
+| `tests/walkers.mjs` | **PASS** 38/38 (Brix: 5 stops, Tibbo: counter and bench; no round holds a well stop; 13 residents) |
+| `tests/zeelich-life.mjs` | first run 43/44: Yarra (east street, x 13–20, far from the plaza) arrived but no talk opened; rerun once: **PASS** 44/44 |
+| `tests/path-ends.mjs` (`SHOTS=0`) | **PASS** 5/5 |
+| `tests/townlife.mjs` (Tobb's pile) | 63/64: Tobb's round **PASS** (he takes a crate off the quay's pile, sets it on the stall's); the one FAIL is the evacuation check, which wants no resident on the streets but Maro and Tilde and finds Zed and Felix: their evacuation stops are NPCS-179's (`zed_evac`, `felix_wait`, stage 2), not touched here (not re-run on the code before) |
+| `tests/module-parse.mjs` | **PASS** (465 files) |
 
 ## Saves
 Source only, plus chapter2's own save → Continue (PASS, switch on). No save field, no flag. A save taken anywhere loads
