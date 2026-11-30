@@ -15,6 +15,7 @@ import { createMiteRig, createEnemy } from '../enemies.js';
 import { touch, handTo } from './reach.js';
 import '../text/well71.js';
 
+const WELL_NODES_OLD = typeof location !== 'undefined' && new URLSearchParams(location.search).get('wellnodes') === 'old';
 // the pump clock (s): three knocks, the pull, low water, the return, rest
 export const PUMP = { knock: 1.5, pull: 1.4, low: 7.0, ret: 1.6, rest: 4.5 };
 const T_PULL = PUMP.knock, T_LOW = T_PULL + PUMP.pull, T_RET = T_LOW + PUMP.low, T_REST = T_RET + PUMP.ret, PERIOD = T_REST + PUMP.rest;
@@ -70,6 +71,11 @@ export class Well71 {
     this.tBucket = tg({ ...this.Wd(WL.jam.x, WL.jam.z), y: WL.jam.y + 0.05, r: 0.85, onHit: () => this.knockBucket() });
     this.tClasp = tg({ x: 0, y: 1.3, z: 0, r: TICK.claspR, result: 'switch', onHit: () => this.openClasp() });
     this.tBody = tg({ x: 0, y: 1.0, z: 0, r: TICK.bodyR, result: 'blocked', onHit: () => this.glance() });
+    // (WELL-NODES, the user, 30.11: "I just stood by the crystals and the ball's pull and Sendell happened; not intuitive.
+    //  The ball doesn't wake the crystals as in the earlier versions": each dark crystal in the recess wakes to a ball hit
+    //  (1/3, 2/3, 3/3, as before WELL-71); the third calls Sendell, who pulls the ball into the vein. Live once the tick
+    //  has gone. ?wellnodes=old: any throw in the recess calls her, as WELL-71 built it)
+    this.tNodes = (R.nodes || []).map((n, i) => tg({ x: n.x, y: n.y, z: n.z, r: 0.85, material: 'crystal', result: 'switch', node: n, onHit: () => this.wakeNode(i) }));
     // the room's own updater draws from the clock (water, flow, lean); it only reads, never advances
     R.updaters.push((dt) => this.draw(dt));
     this.applyFlags();
@@ -433,8 +439,18 @@ export class Well71 {
 
   // ---------------------------------------------------------------- the throw at the recess: the ball pulls to the wall
   inRecess() { const H = this.heroL(), RC = WL.recess; return H.x > RC.x0 - 0.1 && H.z < RC.z1 + 0.6; }
+  // a dark crystal struck: it wakes (the prologue's flash, toast and count); the third calls Sendell once the ball is back
+  wakeNode(i) {
+    const f = this.f, R = this.game.rooms.well, n = R?.nodes?.[i];
+    if (!n || n.lit || f.sendellHeard) return;
+    f.w71_nodes = (f.w71_nodes || 0) | (1 << i);
+    this.ch.lightNode(n);
+    if (R.nodes.every((m) => m.lit)) { f.pr_growth = true; f.pr_pool = true; this.ch.pending = { t: 1.3, fn: () => { if (!f.sendellHeard) this.ch.startSendell(); } }; }
+    else this.game.save(false);
+  }
   throwHook() {
     const f = this.f;
+    if (!WELL_NODES_OLD) return false;
     if (!this.here() || !f.w71_boss || f.sendellHeard || !this.inRecess()) return false;
     f.pr_growth = true; f.pr_pool = true;   // (the journal's pump line, as the old well always set it before Sendell)
     this.ch.startSendell();
@@ -494,6 +510,7 @@ export class Well71 {
     if (f.w71_bridge && !f.w71_boss && !f.w71_far && H.x > WL.cleft.x1 + 0.3) { f.w71_far = true; g.save(false); }
     this.bossStep(dt); this.littleStep(dt); this.mitesStep(dt);
     // after it has gone: the recess, the crystals leaning to the pipe while the pump draws, the ball
+    for (const t2 of this.tNodes || []) t2.done = WELL_NODES_OLD || !f.w71_boss || !!f.sendellHeard || t2.node.lit;
     if (f.w71_boss && !f.sendellHeard) {
       if (this.inRecess() && !f.w71_recess && g.state === 'play') { f.w71_recess = true; this.ch.chain([['hero', 'pr_cave_2']], () => { if (pm.ph === 'rest' || pm.ph === 'knock') return; this.rephase(1.5); }); }
       if (!f.w71_lean && H.x > 2.5 && pm.ph === 'low' && pm.u > T_LOW + 0.8 && g.state === 'play') { f.w71_lean = true; f.pr_growth = true; this.ch.chain([['hero', 'w71_lean']], () => { g.updateObjective(); g.save(false); }); }

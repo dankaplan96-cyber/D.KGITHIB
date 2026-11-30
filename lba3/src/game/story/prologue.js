@@ -307,6 +307,7 @@ export class Prologue extends ChapterBase {
     if (f.prologueDone) return `<b>${t('pr_obj_done')}</b>`;
     if (!h.hasBall) return `<b>${t('pr_obj_well')}</b>` + (f.ballHint ? s(false, 'pr_obj_ball') : '');
     { const st = this.steps.objective(); if (st) return `<b>${t('pr_obj_well')}</b><span class="s">◆ ${st}</span>`; }   // (OPENING-TUT-2: the yard's step first)
+    if (f.inWell && f.w71_recess && !f.sendellHeard) return `<b>${t('pr_obj_nodes')}</b><span class="s">◆ ${f.nodes || 0}/3</span>`;   // (WELL-NODES)
     if (f.inWell) return `<b>${t('pr_obj_cave')}</b>`;   // (WELL-71: no checklist down there; the water leads)
     if (!f.wellSeen) return `<b>${t('pr_obj_well')}</b>`;
     // the lid: its key (Mira wants proof first), then the rust; the rope (Xil, for Doran's stamp); Tim and his stones
@@ -692,7 +693,8 @@ export class Prologue extends ChapterBase {
     // (WELL-71: the three dark crystals wake only with Sendell; an old save's node count no longer lights them, and the
     //  old barrier is gone: a save that finished the old well loads as before)
     const R = g.rooms.well;
-    if (R?.nodes) for (const n of R.nodes) { n.lit = false; if (f.sendellHeard || f.prologueDone) this.lightNode(n, true); }
+    if (R?.nodes) R.nodes.forEach((n, i) => { n.lit = false; if (f.sendellHeard || f.prologueDone || (f.w71_nodes & (1 << i))) this.lightNode(n, true); });
+    if (!f.sendellHeard && f.w71_nodes) f.nodes = [0, 1, 2].filter((i) => f.w71_nodes & (1 << i)).length;   // (WELL-NODES: the ones he woke)
     this.well.applyFlags();
   }
 

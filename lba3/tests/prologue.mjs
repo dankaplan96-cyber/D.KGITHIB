@@ -102,7 +102,7 @@ is('down the well', await ev(() => [game.state, game.room?.id, game.flags.inWell
 await shot('P7-cave.png');
 // WELL-71: the well's bottom is tests/well-71.mjs's (the bucket, the wash room, the strainer tick, played there); here its
 // flags (set), and from the recess the ball readied: it pulls to the wall, Sendell's scene
-await ev(() => { const G = game, R = G.rooms.well, W = G.story.chapters[0].well; Object.assign(G.flags, { w71_seen: true, w71_gate: true, w71_bucket: true, w71_bridge: true, w71_met: true, w71_boss: true, w71_recess: true, w71_lean: true }); W.applyFlags(); T.tp(R.center.x + 7.4, R.center.z - 4.4, Math.PI); T.tap('KeyF'); });
+await ev(() => { const G = game, R = G.rooms.well, W = G.story.chapters[0].well; Object.assign(G.flags, { w71_seen: true, w71_gate: true, w71_bucket: true, w71_bridge: true, w71_met: true, w71_boss: true, w71_recess: true, w71_lean: true }); W.applyFlags(); T.tp(R.center.x + 7.4, R.center.z - 4.4, Math.PI); [0, 1, 2].forEach((i) => W.wakeNode(i)); for (let i = 0; i < 30 && G.state !== 'cutscene'; i++) G.step(0.1); });
 log('cutscene', await ev(() => game.state));
 await ev(() => game.step(2.3));
 await shot('P9-pull.png');
