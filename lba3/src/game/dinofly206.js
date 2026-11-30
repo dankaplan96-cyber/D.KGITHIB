@@ -62,7 +62,7 @@ const wrapA = (a) => a - 2 * PI * Math.floor((a + PI) / (2 * PI));
 //   principal Principal Island, later (the user): a data slot only, off
 export const PERCHES = [
   { id: 'citadel', region: 'citadel', name: 'df_citadel', spot: { x: -53.7, z: 70.6, a: -PI / 2 - 0.25 }, landing: { x: -51.2, z: 69.0, a: -1.0 }, post: null, garden: true, view: { side: 1, dist: 7.5, up: 3.9 } },
-  { id: 'desert', region: 'desert', name: 'df_desert', spot: { x: 3351, z: -45, a: PI }, landing: { x: 3348.2, z: -41.4, a: 2.5 }, post: { x: 3353.6, z: -42.2 }, view: { back: true, side: 1, dist: 11, up: 4.6 } },
+  { id: 'desert', region: 'desert', name: 'df_desert', spot: { x: 3351, z: -42.4, a: PI }, landing: { x: 3348.2, z: -40.6, a: 2.2 }, post: { x: 3353.6, z: -42.2 }, view: { back: true, side: 1, dist: 11, up: 4.6 } },
   { id: 'hamalayi', region: 'hamalayi', name: 'df_hamalayi', spot: { x: 4321, z: 77, a: PI }, landing: { x: 4317.6, z: 80.2, a: 2.5 }, post: { x: 4323.8, z: 79.6 }, view: { back: true, side: 1, dist: 11, up: 4.6 } },
   { id: 'principal', region: 'principal', name: 'df_principal', spot: null, landing: null, post: null, off: true },
 ];
@@ -260,7 +260,13 @@ function buildSky(from, to) {
 // fly(M, flapPhase, beat 0…1, bank, pitch): wings out in the glide, beating by `beat`; legs tucked back; neck forward.
 const DEG = PI / 180;
 const _qa = new THREE.Quaternion(), _eq = new THREE.Euler(0, 0, 0, 'XZY');
-function setBone(B, n, x, y, z, mirror) { const b = B[n]; if (!b) return; b.quaternion.setFromEuler(_eq.set(x * DEG, (mirror ? -y : y) * DEG, (mirror ? -z : z) * DEG, 'XZY')); }
+function setQ(b, x, y, z, mirror) { if (b) b.quaternion.setFromEuler(_eq.set(x * DEG, (mirror ? -y : y) * DEG, (mirror ? -z : z) * DEG, 'XZY')); }
+// (the bones a pose sets, looked up once per model: nothing is built a frame)
+function rigOf(M) {
+  if (M.fl) return M.fl;
+  const B = M.bones, side = (s) => ({ m: s === 'R', w0: B['wing0' + s], w1: B['wing1' + s], w2: B['wing2' + s], th: B['thigh' + s], sh: B['shin' + s], ft: B['foot' + s] });
+  return (M.fl = { list: Object.values(B).filter((b) => b.name !== 'root'), sides: [side('L'), side('R')] });
+}
 export const FLYER = {
   build() {
     const M = dinoflyModel(); if (!M) return null;
@@ -271,21 +277,21 @@ export const FLYER = {
   },
   // the flight pose (bones absolute; the rest pose is the model's wings-out stance)
   fly(M, ph, beat, bank, pitch, legs = 1) {
-    const B = M.bones;
-    for (const b of Object.values(B)) if (b.name !== 'root') b.quaternion.identity();
+    const B = M.bones, R = rigOf(M);
+    for (let i = 0; i < R.list.length; i++) R.list[i].quaternion.identity();
     B.body.position.copy(B.body.userData.rest);
     B.body.scale.set(1, 1, 1);
-    setBone(B, 'body', -pitch * 0.6, 0, -bank * 0.2);
+    setQ(B.body, -pitch * 0.6, 0, -bank * 0.2);
     const w = Math.sin(ph), w1 = Math.sin(ph - 0.7), w2 = Math.sin(ph - 1.3);
-    for (const m of [false, true]) {
-      const s = m ? 'R' : 'L';
-      setBone(B, 'wing0' + s, 4 * beat * w, -6 + 8 * beat * Math.cos(ph), 6 + 34 * beat * w, m);
-      setBone(B, 'wing1' + s, 0, 4, -4 + 16 * beat * w1, m);
-      setBone(B, 'wing2' + s, 0, 6, -3 + 12 * beat * w2, m);
-      setBone(B, 'thigh' + s, 72 * legs, 0, 4, m); setBone(B, 'shin' + s, -28 * legs, 0, 0, m); setBone(B, 'foot' + s, 30 * legs, 0, 0, m);
+    for (let i = 0; i < 2; i++) {
+      const S = R.sides[i], m = S.m;
+      setQ(S.w0, 4 * beat * w, -6 + 8 * beat * Math.cos(ph), 6 + 34 * beat * w, m);
+      setQ(S.w1, 0, 4, -4 + 16 * beat * w1, m);
+      setQ(S.w2, 0, 6, -3 + 12 * beat * w2, m);
+      setQ(S.th, 72 * legs, 0, 4, m); setQ(S.sh, -28 * legs, 0, 0, m); setQ(S.ft, 30 * legs, 0, 0, m);
     }
-    setBone(B, 'neck0', 34, 0, 0); setBone(B, 'neck1', 14, bank * 6, 0); setBone(B, 'neck2', -6, bank * 6, 0); setBone(B, 'head', -30 + pitch * 10, 0, 0);
-    setBone(B, 'tail0', -10, 0, 0); setBone(B, 'tail1', 4 + 3 * w, bank * -8, 0); setBone(B, 'tail2', 6, bank * -8, 0);
+    setQ(B.neck0, 34, 0, 0); setQ(B.neck1, 14, bank * 6, 0); setQ(B.neck2, -6, bank * 6, 0); setQ(B.head, -30 + pitch * 10, 0, 0);
+    setQ(B.tail0, -10, 0, 0); setQ(B.tail1, 4 + 3 * w, bank * -8, 0); setQ(B.tail2, 6, bank * -8, 0);
     for (const e of M.eyes) e.scale.y = 1;
   },
   // Twinsen's seat on his back, in the model's frame (between the wing roots, astride)
@@ -533,7 +539,7 @@ export function startFlight(game, fromId, toId, opts = {}) {
   // ---- the take-off (in the real place): he beats up off the perch, forward and up, the camera behind and beside
   const TK = 2.6;
   const takeoff = (t, dt) => {
-    const k = clamp(t / TK, 0, 1), up = smooth((k - 0.15) / 0.85) * 11, fwd = smooth(k) * 14 + k * k * 8;
+    const k = clamp(t / TK, 0, 1), up = smooth((k - 0.05) / 0.6) * 11, fwd = smooth(k) * 14 + k * k * 8;
     _s.set(spot.x + fw.x * fwd, gy0 + up, spot.z + fw.z * fwd);
     S.ph += dt * (k < 0.12 ? 2 : 6); S.beat = k < 0.12 ? 0.3 : 1;
     FLYER.fly(M, S.ph, S.beat, 0, 0, smooth(k / 0.4));
@@ -658,7 +664,7 @@ function arrival(g, to, flyer, rec, opts) {
       { t: T_IN, fn: () => { g.audio.play('landSoft'); g.camRig.shake?.(0.08); } },
       { t: T_STEP, fn: () => { seat(); walk0.copy(h.rig.root.position); h.rig.root.quaternion.identity(); h.rig.play('walk'); } },
       { t: T_OFF, fn: () => { h.rig.play('idle'); h.rig.root.position.copy(h.pos); h.rig.root.rotation.set(0, l.a, 0); h.sync?.(); if (h.shadow) h.shadow.visible = true; } },
-      { t: T_CARD, fn: () => { if (!rec.skipped || rec.caught) { rec.scoreShown = true; preScore(g, rec); cardEl = card(lines()); } } },
+      { t: T_CARD, fn: () => { if (!rec.skipped) { rec.scoreShown = true; preScore(g, rec); cardEl = card(lines()); } } },
     ],
     tracks: [
       { t0: 0, t1: T_IN, fn: (k, t, dt) => {

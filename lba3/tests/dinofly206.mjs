@@ -22,7 +22,8 @@
 //   J  cost: main draw calls and programs in the garden before, at the take-off, in the sky (two moments), at the arrival
 // SHOTS=dir (default captures/dinofly-206/raw; 0: none): the key moments for the sheet (tools/dinofly206-sheet.py).
 // SERVE=1 answers this checkout. Evidence: automated runtime only (SwiftShader).
-import { launch, open, menu, checker } from './lib/boot.mjs';
+import { launch, open, menu, checker, expectError } from './lib/boot.mjs';
+expectError(/dino-fly flight step failed/, 'E3 throws inside a flight step on purpose: the flight must land anyway');
 import fs from 'node:fs';
 import path from 'node:path';
 const { check, done } = checker({ info: 'always' });
@@ -61,7 +62,9 @@ const helpers = async () => {
         const h = G.hero, PH = G.physics, l = DF.perch(to).landing, x = h.pos.x, z = h.pos.z, gy = PH.groundAt(x, z, h.pos.y + 0.5);
         const inside = PH.near(x, z).filter((c) => c.enabled !== false && c.top > h.pos.y + 0.3 && (c.bottom == null || c.bottom < h.pos.y + 1.6) && PH._inside(c, x, z, -0.1)).length;
         let sv = null; try { sv = JSON.parse(localStorage.getItem('lba3_save_v1')); } catch { /* */ }
-        return { room: G.room?.id ?? 'citadel', state: G.state, cine: !!G.cine, trans: !!G.trans, d: +Math.hypot(x - l.x, z - l.z).toFixed(2), dy: +(h.pos.y - gy).toFixed(2), inside,
+        let people = 99, who = null, stops = 99;
+        for (const n of G.npcs) { if (!n.present || !n.pos || !n.rig.root.visible) continue; if (n.ambient) for (const q of n.stops || []) stops = Math.min(stops, Math.hypot(q.x - l.x, q.z - l.z)); const d = Math.hypot(n.pos.x - x, n.pos.z - z); if (d < people) { people = d; who = n.def.id; } }
+        return { people: +people.toFixed(2), who, stops: +stops.toFixed(2), room: G.room?.id ?? 'citadel', state: G.state, cine: !!G.cine, trans: !!G.trans, d: +Math.hypot(x - l.x, z - l.z).toFixed(2), dy: +(h.pos.y - gy).toFixed(2), inside,
           left: G.scene.children.filter((c) => /^df/.test(c.name)).map((c) => c.name), hud: !!document.querySelector('#df-hud,#df-card'), heroShown: h.rig.root.visible,
           world: to === 'citadel' ? G.world.root.visible : !!G.rooms[to]?.group?.visible, garden: !!G.world.dinofly?.visible,
           save: sv ? { room: sv.room ?? 'citadel', d: +Math.hypot(sv.hero.x - l.x, sv.hero.z - l.z).toFixed(2) } : null, rec: DF.FLIGHT.last && (({ caught, total, landed, skipped, arriveSkipped, minAlt, emptyT, warmT, autoT, inSkyT, seenX, error }) => ({ caught, total, landed, skipped, arriveSkipped, minAlt: +minAlt.toFixed(2), emptyT: +emptyT.toFixed(1), warmT: +warmT.toFixed(1), autoT: +autoT.toFixed(1), inSkyT: +inSkyT.toFixed(1), seenX, error }))(DF.FLIGHT.last) };
@@ -126,7 +129,7 @@ if (SHOTS) {
   await shot('dinofly206-8-baldino');
   await ev(() => { game.camRig.override = null; game.frame(1 / 30, false); });
 }
-const cost0 = await ev(() => { VT.out('citadel', -48.6, 69.6, -1.3); return VT.cost(); });
+const cost0 = await ev(() => { VT.out('citadel', -48.6, 69.6, -1.3); window._prog0 = game.renderer.renderer.info.programs.map((p) => p.name + ':' + p.cacheKey); return VT.cost(); });
 const B1 = await ev(() => {
   const G = game; window._said = []; window._menuItems = null;
   const r = P.talk('baldino');
@@ -135,9 +138,9 @@ const B1 = await ev(() => {
 check('B2 talking to Baldino in the garden by input plays the moment (Baldino, Twinsen, the Dino-Fly) and opens the list: Desert Island, the Hamalayi',
   B1.talk === 'talked' && B1.speakers.includes('baldino') && B1.speakers.includes('hero') && B1.state === 'shop' && JSON.stringify(B1.items) === '["desert","hamalayi"]', B1);
 await ev(() => VT.pick('desert'));
-const costT = await ev(() => { const G = game; for (let k = 0; k < 60 && G.cine?.t < 1.4; k++) G.frame(1 / 30, false); return VT.cost(); });
+const costT = await ev(() => { const G = game; for (let k = 0; k < 60 && G.cine?.t < 1.4; k++) G.frame(1 / 30, false); const r = VT.cost(); window._tk = { pos: G.camera.position.clone(), look: G.camRig.look.clone(), fov: G.camera.fov }; return r; });
 if (SHOTS) await shot('dinofly206-1-takeoff');
-const costS1 = await ev(() => { const G = game; for (let k = 0; k < 200 && G.cine?.rec?.phase !== 'sky'; k++) G.frame(1 / 30, false); for (let k = 0; k < 60; k++) G.frame(1 / 30, false); return { ...VT.cost(), phase: G.cine?.rec?.phase }; });
+const costS1 = await ev(() => { const G = game; for (let k = 0; k < 200 && G.cine?.rec?.phase !== 'sky'; k++) G.frame(1 / 30, false); for (let k = 0; k < 60; k++) G.frame(1 / 30, false); const r = { ...VT.cost(), phase: G.cine?.rec?.phase }; const p0 = new Set(window._prog0); r.newPrograms = G.renderer.renderer.info.programs.map((p) => p.name + ':' + p.cacheKey).filter((k) => !p0.has(k)).map((k) => k.slice(0, 160)); return r; });
 // the first flowers by the bot's keys, a picture there and at a warm air
 const B2a = await ev(() => DFB.fly({ until: (c) => c.rec.caught >= 2 && c.rec.t > 12 }));
 const costS2 = await ev(() => VT.cost());
@@ -152,7 +155,7 @@ if (SHOTS) await shot('dinofly206-6-landing');
 if (SHOTS) { await ev(() => { const G = game; for (let k = 0; k < 300 && !(G.cine && G.cine.t > 5.6); k++) G.frame(1 / 30, false); }); await shot('dinofly206-7-score'); }
 await ev(() => VT.land());
 const B3 = await ev(() => { const G = game, r = VT.after('desert'); r.first = !!G.flags.df_first; r.pending = G.story.df.pending(); r.open = G.story.df.open(); r.balPlace = G.story.df.place('baldino'); r.said = (window._said || []).slice(-3); return r; });
-const landedOK = (r, room) => r.room === room && r.state === 'play' && !r.cine && !r.trans && r.d < 0.6 && Math.abs(r.dy) < 0.3 && !r.inside && !r.left.length && !r.hud && r.heroShown && r.world && r.save?.room === room && r.save.d < 0.6 && r.rec.landed;
+const landedOK = (r, room) => r.room === room && r.people > 0.7 && r.stops > 1.0 && r.state === 'play' && !r.cine && !r.trans && r.d < 0.6 && Math.abs(r.dy) < 0.3 && !r.inside && !r.left.length && !r.hud && r.heroShown && r.world && r.save?.room === room && r.save.d < 0.6 && r.rec.landed;
 check('B3 the first flight by input (the bot\'s arrows): flowers caught; he lands in Desert Island\'s circle and steps off at its perch, on the ground, in no collider, in play, nothing of the flight left; the autosave there; df_first; Baldino\'s garden place gone; Twinsen\'s line after',
   landedOK(B3, 'desert') && B3.rec.caught > 0 && B3.first && !B3.pending && B3.open && B3.balPlace === undefined && B3.said.some((s) => /wingbeat/i.test(s)), { B3, bot: { keys: B2.keys, minAlt: B2.minAlt }, B2a: B2a.keys });
 
@@ -168,6 +171,7 @@ for (const [from, to] of [['desert', 'hamalayi'], ['hamalayi', 'citadel']]) {
 }
 check('C1 from each perch by input (walk up, E, pick, fly): Desert Island → the Hamalayi → Citadel\'s garden; each lands at its perch in play, saved there, nothing of the flight left, the garden Dino-Fly back in his place',
   Object.entries(C).every(([k, c]) => c.menu.prompt?.kind === 'dfPerch' && landedOK(c.after, k.split('>')[1])) && C['hamalayi>citadel'].after.garden, C);
+const costG2 = await ev(() => { const G = game, T = window._tk; G.camRig.override = { pos: T.pos.clone(), look: T.look.clone() }; for (let i = 0; i < 6; i++) G.frame(1 / 30, false); const r = VT.cost(); G.camRig.override = null; G.frame(1 / 30, false); return r; });
 const C2 = await ev(() => { const G = game; P.settle(); const it = VT.prompt(); return { it, near: +Math.hypot(G.hero.pos.x - G.world.dinofly.position.x, G.hero.pos.z - G.world.dinofly.position.z).toFixed(2) }; });
 check('C2 in the garden after landing: the Dino-Fly offers the flights again (Fly)', C2.it?.kind === 'pet' && C2.it.label === 'p_dfly', C2);
 
@@ -213,10 +217,40 @@ await ev(() => VT.land());
 const E2 = await ev(() => VT.after('citadel'));
 check('E1 holding E in the sky skips the played part into the arrival film (Citadel, the garden), and holding it there puts him at the perch in play', E0.items?.includes('citadel') && E1.skipped && E1.phase === 'arrive' && E1.room === 'citadel' && E2.rec.arriveSkipped && landedOK({ ...E2, rec: { ...E2.rec, landed: true } }, 'citadel'), { E1, E2 });
 
+// ---------------------------------------------------------------- K: the Dino-Fly's own spots
+const K = await ev(() => {
+  const G = game, out = {};
+  for (const id of ['desert', 'hamalayi']) {
+    const p = DF.perch(id), s = p.spot; VT.out(id, p.at.x + 3, p.at.z + 3);
+    const PH = G.physics, y = PH.groundAt(s.x, s.z, 60);
+    out[id] = PH.near(s.x, s.z).filter((c) => c.enabled !== false && !c.camOnly && c.top > y + 0.3 && PH._inside(c, s.x, s.z, 1.3)).map((c) => [c.type, +c.x.toFixed(1), +c.z.toFixed(1)]);
+  }
+  return out;
+});
+check('K1 where the Dino-Fly stands on each far perch (Desert Island, the Hamalayi): nothing solid within 1.3 m', !K.desert.length && !K.hamalayi.length, K);
+
+// E2: hold E during the take-off
+await ev(() => { const G = game; if ((G.room?.id ?? 'citadel') !== 'hamalayi') { const p = DF.perch('hamalayi'); VT.out('hamalayi', p.at.x + 3, p.at.z + 3); } });
+const E20 = await atPerch('hamalayi');
+await ev(() => { VT.pick('desert'); const G = game; for (let k = 0; k < 40 && G.cine?.t < 0.8; k++) G.frame(1 / 30, false); });
+const E2t = await ev(() => DF.FLIGHT.last.phase);
+await page.keyboard.down('KeyE'); await ev(() => { for (let i = 0; i < 36; i++) game.frame(1 / 30, false); }); await page.keyboard.up('KeyE');
+await page.waitForTimeout(800);
+await ev(() => VT.land());
+const ET = await ev(() => VT.after('desert'));
+check('E2 holding E during the take-off (still in the real place) skips to Desert Island\'s perch, in play, the areas shown again', E20.items?.includes('desert') && E2t === 'takeoff' && ET.rec.skipped && landedOK({ ...ET, rec: { ...ET.rec, landed: true } }, 'desert'), { E2t, ET });
+// E3: an error inside a flight step (provoked): the flight is skipped to its landing, nobody left in the air
+const E30 = await atPerch('desert');
+await ev(() => { VT.pick('hamalayi'); DFB.fly({ until: (c) => c.rec.phase === 'sky' && c.rec.inSkyT > 2 }); game.cine.sky.lineZ = () => { throw new Error('E3: provoked'); }; for (let i = 0; i < 6; i++) game.frame(1 / 30, false); });
+await page.waitForTimeout(800);
+await ev(() => VT.land());
+const E3 = await ev(() => VT.after('hamalayi'));
+check('E3 an error thrown inside a flight step (provoked) ends the played part as a skip: he lands at the Hamalayi\'s perch in play, nothing of the flight left', E30.items?.includes('hamalayi') && !!E3.rec.error && E3.rec.skipped && landedOK({ ...E3, rec: { ...E3.rec, landed: true } }, 'hamalayi'), E3);
+
 // ---------------------------------------------------------------- F: the prize (a perfect flight pays once a way)
 const F = {};
 for (const k of ['first', 'again']) {
-  const coins0 = await ev(() => game.hero.coins);
+  const coins0 = await ev(() => { const G = game; if (G.room) VT.out('citadel', -48.6, 69.6, -1.3); return G.hero.coins; });
   await atPerch('citadel');
   await ev(() => VT.pick('hamalayi'));
   const bot = await ev(() => DFB.fly({ until: (c) => c.sky && c.S.pos.x - c.sky.ox > c.sky.dest.x - 300 }));
@@ -268,9 +302,34 @@ await open(page, '?nocine&dinofly206=1'); await menu(page, 'continue'); await he
 const H3 = await ev(() => { const G = game; G.step(0.5); P.settle(); const r = VT.after('citadel'), p = DF.perch('citadel').landing; return { room: r.room, state: r.state, dy: r.dy, inside: r.inside, d: +Math.hypot(G.hero.pos.x - p.x, G.hero.pos.z - p.z).toFixed(2), y: +G.hero.pos.y.toFixed(2), left: r.left }; });
 check('H2 Quit mid-flight → reload → Continue: on the take-off perch (the garden), on the ground, in no collider, in play, nothing of the flight', H3.room === 'citadel' && H3.state === 'play' && Math.abs(H3.dy) < 0.3 && !H3.inside && H3.d < 3 && !H3.left.length, H3);
 
+// ---------------------------------------------------------------- L: free play (after the story), hands off
+const L0 = await ev(() => {
+  const G = game, f = G.flags;
+  Object.assign(f, { prologueDone: true, intro: true, chapterKey: 'home', c1_water: true, c1_ship: true, c4_done: true, c4_yacht: 'village', c5_planned: true, c5_glider: true, ep_free: true, ep_dinner: true, w4r_found: true, df_first: true });
+  f.chapter = G.story.chapters.findIndex((c) => c.key === 'home');
+  G.story.applyFlags(); G.story.refreshCast(); G.updateObjective(); G.step(0.3); P.settle();
+  VT.out('citadel', -48.6, 69.6, -1.3);
+  return { key: f.chapterKey, open: G.story.df.open() };
+});
+const L1m = await atPerch('citadel');
+await ev(() => { VT.pick('desert'); DFB.fly({ mode: 'none' }); VT.land(); });
+const L1 = await ev(() => VT.after('desert'));
+check('L1 free play (after the story): the flights open; a flight with no hands on the keys still lands in Desert Island\'s circle and at its perch', L0.key === 'home' && L0.open && L1m.items?.includes('desert') && landedOK(L1, 'desert'), { L0, L1 });
+
+// ---------------------------------------------------------------- H3: Quit during the arrival film (chapter 10's first flight), Continue
+await ev((v) => VT.load(v), oldSave('base-13-cit'));
+await ev(() => { window._menuItems = null; P.talk('baldino'); VT.pick('desert'); DFB.fly({ mode: 'none' }); const G = game; for (let k = 0; k < 900 && !(G.cine && DF.FLIGHT.last.phase === 'arrive' && G.cine.t > 1.0); k++) G.frame(1 / 30, false); P.tap('Escape', 0.1); });
+const reloaded2 = page.waitForEvent('load', { timeout: +process.env.BOOT_TIMEOUT || 300000 });
+await page.click('#pause [data-act="quit"]', { timeout: 60000 });
+await reloaded2;
+await open(page, '?nocine&dinofly206=1'); await menu(page, 'continue'); await helpers();
+const H4 = await ev(() => { const G = game; G.step(0.5); P.settle(); const p = DF.perch('desert').landing, h = G.hero, hk = G.npcs.find((n) => n.def.id === 'hesk'); return { room: G.room?.id ?? 'citadel', state: G.state, d: +Math.hypot(h.pos.x - p.x, h.pos.z - p.z).toFixed(2), dy: +(h.pos.y - G.physics.groundAt(h.pos.x, h.pos.z, h.pos.y + 0.5)).toFixed(2), first: !!G.flags.df_first, pending: G.story.df.pending(), hesk: !!hk?.present && Math.hypot(hk.pos.x - h.pos.x, hk.pos.z - h.pos.z) < 120, left: G.scene.children.filter((c) => /^df/.test(c.name)).length }; });
+check('H3 Quit during the first flight\'s arrival film → Continue: on Desert Island\'s perch (the scene change had saved there), on the ground, in play; df_first not set (the moment waits again in the garden), Hesk\'s glider still there as the way on',
+  H4.room === 'desert' && H4.state === 'play' && H4.d < 1 && Math.abs(H4.dy) < 0.3 && !H4.first && H4.pending && H4.hesk && !H4.left, H4);
+
 // ---------------------------------------------------------------- J: cost (main draws, programs)
 check('J1 cost: the sky draws fewer calls than the garden it leaves and makes at most a few programs (automated runtime only, SwiftShader)',
-  costS1.calls < cost0.calls && costS2.calls < cost0.calls && costS1.programs - cost0.programs <= 6, { garden: cost0, takeoff: costT, sky1: costS1, sky2: costS2, arrival: costA });
+  costS1.calls < cost0.calls && costS2.calls < cost0.calls && costS1.programs - cost0.programs <= 6, { garden: cost0, gardenTakeoffView: costG2, takeoff: costT, sky1: costS1, sky2: costS2, arrival: costA });
 
 // ================================================================ I: the switch off
 const offCheck = async (q) => {

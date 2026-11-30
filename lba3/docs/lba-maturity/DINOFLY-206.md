@@ -110,8 +110,14 @@ Evidence: **automated runtime only (SwiftShader)**. Nobody has played it with ha
 - **Every way out** (the landing, a skip, an error in a step, an area that fails to load) runs the same `restore()`
   before the scene change: the areas, the environment, the garden Dino-Fly, the strip, the music. An error in a flight
   step skips to the landing instead of hanging. An area that fails to load leaves him on the take-off perch.
-- **Tested:** the landing, a skip in the sky, a skip in the arrival, pause and resume, and Quit mid-flight → Continue.
-  Continue puts him on the take-off perch, on the ground (section 6, H2).
+- **Tested** (section 7):
+  - the landing; a skip in the take-off, in the sky and in the arrival; an error thrown in a sky step;
+  - pause and resume;
+  - Quit in the sky → Continue: on the take-off perch, on the ground;
+  - Quit during the first flight's arrival film → Continue: on the destination perch, where the scene change had saved
+    him. `df_first` is unset, so the moment waits again in the garden, and Hesk's glider is still the way on.
+- **By inspection, not run:** an area that fails to load. The scene change then never calls the arrival, and he stays on
+  the take-off perch with everything already put back.
 
 ## 4. The model hook (ORDER-94)
 
@@ -126,35 +132,45 @@ Swap these for the harness model and the flight clips when the local agent deliv
 
 ## 5. Cost
 
-Measured in the suite (section J), SwiftShader, 960 × 540, the default preset, build at this commit:
+Measured in the suite (section J1): SwiftShader, 960 × 540, the default preset, on this task's last commit.
+
 | Moment | Draw calls (main + shadow) | Programs | Triangles |
 |---|---|---|---|
 | The garden (Citadel), before: Twinsen by the Dino-Fly | 271 + 59 = 330 | 97 | 930k |
-| The take-off, t ≈ 1.4 s (camera behind him, over the garden toward the town) | 287 + 60 = 347 | 97 | 1011k |
+| The garden through the take-off's own camera, no flight (the Dino-Fly napping) | 265 + 48 = 313 | 103 | 912k |
+| The take-off, t ≈ 1.4 s | 278 + 58 = 336 | 97 | 889k |
 | The sky, 2 s in | 33 + 3 = 36 | 100 (+3) | 102k |
 | The sky, among the flowers (12 s in) | 34 + 3 = 37 | 100 | 104k |
-| The arrival at Desert Island's perch, t ≈ 2.4 s | 144 + 31 = 175 | 103 (+3) | 434k |
+| The arrival at Desert Island's perch, t ≈ 2.4 s | 137 + 31 = 168 | 103 | 452k |
 
-- **The sky.** The sky moments draw about a ninth of the garden's calls.
-- **Programs.** The 3 programs the sky makes are the instanced vertex-colour material (clouds, flowers), the warm air's
-  material and the islands' merged mesh's variant. The 3 at the arrival are Desert Island's own, first drawn there.
-- **The take-off.** It draws 16 calls more than the garden view before it. The Dino-Fly copy replaces the napping one,
-  which is hidden: 3 draws for 3. The difference is the take-off's camera, which looks over the garden at more of the
-  town; the overflown area is the same.
-- **Not measured:** GPU time. These are CPU-side counts from renderer.info, under SwiftShader, so they are not a hardware
-  benchmark.
+- **The sky** draws about a ninth of the garden's calls.
+- **The take-off is over the same view without a flight** by 13 main and 10 shadow calls (+5 % and +21 %): 278 + 58
+  against 265 + 48.
+  - The Dino-Fly copy replaces the napping one, which is hidden: 3 draws for 3.
+  - While the flight runs, the detail and shadow focus follows the Dino-Fly instead of Twinsen (`cine.focus`). That is
+    the likely difference, but it was not measured, so the rest is not identified.
+  - This moment is **over** the brief's "at or below the overflown area" by those calls.
+- **New programs** (diffed by cache key, garden → sky): **3**. One is a MeshStandard variant with instancing and vertex
+  colours: the clouds and the flowers, on the shared vertex-colour material. Two are MeshBasic variants: one is the warm
+  air's, the other is not identified. The arrival's count (103) also has Desert Island's own programs, first drawn there.
+- **Not measured:** GPU time. These are CPU-side counts from `renderer.info` under SwiftShader, not a hardware benchmark.
 
-What makes the difference: while the sky is up, every area is hidden. What is drawn is:
+**What is drawn in the sky.** While the sky is up, every area is hidden. What remains:
 - the sky dome and the sea (the environment's own);
-- the Dino-Fly copy, Twinsen;
+- the Dino-Fly copy and Twinsen;
 - the islands (one merged mesh);
 - the clouds, the flowers and the warm air (one instanced mesh each).
 
-The lights stay, so no material needs a variant for fewer lights. The flyer and Twinsen cast no shadow in the sky,
-because nothing there receives one. Clouds and flowers use the shared vertex-colour material (`kit.js` VC/pm: one
-program, different uniforms). The warm air is the one new material: an additive basic material with a scrolling streak
-texture and vertex alpha. Nothing is allocated per frame in the flight's step: scratch vectors and quaternions are kept,
-and the strip writes the page only when a value changes. `input.move()`'s own small object is the game's, as in play.
+**Why so few programs.**
+- The lights stay, so no material needs a variant for fewer lights.
+- The flyer and Twinsen cast no shadow in the sky, because nothing there receives one.
+
+**No allocation per frame.**
+- The flight's step and the pose use kept scratch vectors and quaternions, and the bones a pose sets are looked up once
+  per model (`rigOf`).
+- The strip writes the page only when a value changes.
+- `input.move()`'s small object is the game's own, as in play.
+
 The sky is built when the flight starts (one merge, one raycast for the circle's stones) and freed when it ends.
 
 ## 6. Tests
@@ -164,16 +180,21 @@ fly through the next flower). Result in section 7.
 
 ## 7. Results
 
-Run once with the switch, after the last edit, on build 9a018662 plus this task's last commit. Load was checked before
-each run.
+Run with the switch on this task's last commit, which includes the merge of `ccr-c1c2c4b9-dep6ed` at dcf1f084.
+
+- **Load.** It was 3–9 for the earlier runs. The final `dinofly206.mjs` run and the final `chapter10.mjs` and
+  `walkers.mjs` runs went at 13–20, with another worker's suites on the machine. The suites step the game themselves,
+  so load slows them but does not change what they check.
 
 | Check | Result |
 |---|---|
-| `SERVE=1 node tests/dinofly206.mjs` | **PASS 14/14** (845 s), log `.dflogs/t5.log` in the worktree (not in git) |
-| `tests/chapter10.mjs` with the switch (`GAME_URL='http://localhost:8123/?dinofly206=1&nocine&z='`) | **PASS 33/33**. The switch took: the objective shows the harness line. Without the switch, before this work: 33/33 |
-| `tests/walkers.mjs` with the switch | **PASS 37/37** (the same URL trick). Without the switch, before this work: 37/37 |
+| `SERVE=1 node tests/dinofly206.mjs` | **PASS 19/19** (1337 s). The one EXPECTED console error is the one E3 provokes. Log `.dflogs/t7.log` in the worktree, not in git |
+| `tests/chapter10.mjs` with the switch (`GAME_URL='http://localhost:8123/?dinofly206=1&nocine&z='`) | **PASS 33/33**, run again after the last edit to `story/index.js`. The switch took: the objective shows the harness line |
+| `tests/walkers.mjs` with the switch (the same URL) | **PASS 37/37**, run again after the last edit |
 | `node --experimental-vm-modules tests/module-parse.mjs` | PASS (all modules) |
 | `node tools/he-bundle.mjs`, then `node tests/dialogue-check.mjs` | PASS, Hebrew 100%; no warning on the new keys |
+
+Before this work, without the switch: chapter 10 33/33, walkers 37/37.
 
 ### What `tests/dinofly206.mjs` checks
 
@@ -184,14 +205,14 @@ each run.
 - **B2.** Talking to Baldino by input (`P.talk`) plays the moment (10 lines; Baldino, Twinsen, the narrator) and opens
   the list: Desert Island, the Hamalayi.
 - **B3.** The first flight by the bot's arrows: 29 of 30 flowers, 96.5 s in the sky. He lands at Desert Island's perch
-  in play, 0.46 m off the landing, on the ground, in no collider; the autosave is there. `df_first` is set, Baldino's
+  in play, 0.27 m off the landing, on the ground, in no collider; the autosave is there. `df_first` is set, Baldino's
   garden place is gone, and Twinsen's "He remembered every wingbeat." plays.
 - **C1, C2.** Desert → Hamalayi (17/18 flowers, 62 s) and Hamalayi → Citadel (28/36, 112 s), each by input from the
   perch: walk up, E, pick. Each lands at its perch with nothing of the flight left. In the garden the Dino-Fly says
   "Fly" again.
 - **D1.** The bar run empty, then hands off. He sinks to 7.44 m (the floor is 7 m) and is steered onto warm air
   (1.3 s in it), which refills the bar to full. He still lands in the circle.
-- **E1.** Holding E in the sky ends the played part. The arrival film plays at the garden, and holding E there puts him
+- **E1.** Holding E in the sky ends the played part. A skipped flight shows no score card and scores nothing. The arrival film plays at the garden, and holding E there puts him
   at the perch in play.
 - **F1.** A perfect flight Citadel → Hamalayi pays 25 kashes and sets `df_perfect_citadel-hamalayi`; a second pays 0.
   **Assisted:** the bot missed 8 of 36 flowers, which the test counts as caught, so what is tested is the prize's own
@@ -201,6 +222,18 @@ each run.
 - **H1.** Esc mid-flight: the pause menu holds the flight (0 m moved in 2 s), and a manual save is refused ("You can't
   save during a story scene."). Resume carries on (16 m in 1 s).
 - **H2.** Quit mid-flight → reload → Continue: in the garden on the take-off perch, 0 m off, on the ground, in play.
+- **K1.** Where the Dino-Fly stands on Desert Island's and the Hamalayi's perches, nothing solid is within 1.3 m.
+  Desert Island's spot was moved 2.6 m north off two low walls this showed.
+- **E2.** Holding E during the take-off, still in the real place, lands him at Desert Island's perch, the areas shown
+  again.
+- **E3.** An error thrown inside a sky step (provoked) ends the played part as a skip. He lands at the Hamalayi's perch
+  in play, nothing of the flight left.
+- **L1.** Free play (after the story): the flights are open. With no hands on the keys he still lands in Desert Island's
+  circle, at its perch.
+- **H3.** Quit during the first flight's arrival film (chapter 10) → Continue: on Desert Island's perch, 0.4 m off, on
+  the ground, in play. `df_first` is unset and the moment pending; Hesk is there.
+- **Every landing** is also checked against people and the residents' round stops (the nearest more than 0.7 m and
+  1 m away), as `vehicles2-191.mjs` A3 does.
 - **J1.** The costs (section 5).
 - **I1.** The switch off, with no query and with `?dinofly206=old`, on `base-13-cit`: no hook, no list, no Baldino in
   the garden, no objective line, no flight object, no `df_` flag. The save keys are as today.
@@ -211,7 +244,8 @@ each run.
   from the suite's `SHOTS` run. It shows the take-off, warm air, flowers, the bar run empty, the X from above, the
   destination and its circle, the landing, the score card, and Baldino in the garden.
 - The full-size shots are not in git.
-- VIDEO_LINE
+- No video was made. For the last two hours of the session another worker's suites kept the machine's load at
+  13–20, so frame-by-frame capture under SwiftShader was not attempted.
 
 ## 8. The switch off
 
@@ -250,6 +284,12 @@ Spoken (the user dubs them):
 
 ## 10. Open
 
+- **Pad and touch.**
+  - Pad: the controls come from the game's own `input.move()` and the films' own skip (hold A), but no run used a
+    pad.
+  - Touch: the on-screen stick is hidden during the flight, as in every film, so touch players fly hands-off. The
+    flight still lands, as L1 shows, but they cannot steer, catch flowers on purpose or skip by touch except with the
+    skip button.
 - **Not played by a person.** Feel (turn rate, climb, the bar's length, the flowers' spacing) and the camera need a
   human; the bot catches 17–29 of a way's flowers.
 - **The models.** The flight pose is the existing model posed in code, with Twinsen in his sitting clip. The harness and

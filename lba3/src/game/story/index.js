@@ -394,7 +394,7 @@ export class Story {
 
   // ---- routed hooks
   objective() { return this.cur.objective(); }
-  markers() { let ms = this.cur.markers(); const d = this.df.markers(); if (d.length) ms = ms.concat(d); const w = this.wayStar(ms); return w ? ms.concat(w) : ms; }   // (DINOFLY-206: Baldino in the garden; nothing without the switch)
+  markers() { const ms = this.cur.markers(); const w = this.wayStar(ms), out = w ? ms.concat(w) : ms; const d = this.df.markers(); return d.length ? out.concat(d) : out; }   // (DINOFLY-206: Baldino in the garden, after the way-star (an optional star never takes it); nothing without the switch)
   // CITADEL-3-9 (the campaign): back on Citadel (or anywhere) while the objective's star is in another region, the map
   // had no star at all; now a star stands on the travel stop here that leads toward it (the ferry, the glider field,
   // the spaceport, a shuttle pad), by the routes open in this chapter. Reads only built regions; nothing is saved.
