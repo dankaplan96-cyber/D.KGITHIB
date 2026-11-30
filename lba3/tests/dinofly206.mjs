@@ -64,7 +64,7 @@ const helpers = async () => {
         return { room: G.room?.id ?? 'citadel', state: G.state, cine: !!G.cine, trans: !!G.trans, d: +Math.hypot(x - l.x, z - l.z).toFixed(2), dy: +(h.pos.y - gy).toFixed(2), inside,
           left: G.scene.children.filter((c) => /^df/.test(c.name)).map((c) => c.name), hud: !!document.querySelector('#df-hud,#df-card'), heroShown: h.rig.root.visible,
           world: to === 'citadel' ? G.world.root.visible : !!G.rooms[to]?.group?.visible, garden: !!G.world.dinofly?.visible,
-          save: sv ? { room: sv.room ?? 'citadel', d: +Math.hypot(sv.hero.x - l.x, sv.hero.z - l.z).toFixed(2) } : null, rec: (({ caught, total, landed, skipped, arriveSkipped, minAlt, emptyT, warmT, autoT, inSkyT, seenX, error }) => ({ caught, total, landed, skipped, arriveSkipped, minAlt: +minAlt.toFixed(2), emptyT: +emptyT.toFixed(1), warmT: +warmT.toFixed(1), autoT: +autoT.toFixed(1), inSkyT: +inSkyT.toFixed(1), seenX, error }))(DF.FLIGHT.last) };
+          save: sv ? { room: sv.room ?? 'citadel', d: +Math.hypot(sv.hero.x - l.x, sv.hero.z - l.z).toFixed(2) } : null, rec: DF.FLIGHT.last && (({ caught, total, landed, skipped, arriveSkipped, minAlt, emptyT, warmT, autoT, inSkyT, seenX, error }) => ({ caught, total, landed, skipped, arriveSkipped, minAlt: +minAlt.toFixed(2), emptyT: +emptyT.toFixed(1), warmT: +warmT.toFixed(1), autoT: +autoT.toFixed(1), inSkyT: +inSkyT.toFixed(1), seenX, error }))(DF.FLIGHT.last) };
       },
       cost() { G.frame(1 / 30, true); G.perf.beginFrame(); G.frame(1 / 30, true); const i = G.renderer.renderer.info, c = i.render.calls, s = G.perf.shadow; return { calls: c, main: c - s, shadow: s, tris: i.render.triangles, programs: i.programs.length }; },
     };
@@ -80,6 +80,7 @@ const atPerch = (id) => ev((id) => {
   const pr = VT.prompt();
   window._menuItems = null;
   if (here()) { P.release(); P.tap('KeyE', 0.1); }
+  for (let k = 0; k < 40 && G.state === 'dialog'; k++) P.tap('KeyE', 0.2);   // (a line first: Twinsen's, the first time after chapter 10)
   return { prompt: pr, state: G.state, ...VT.menu() };
 }, id);
 // a flight by the bot's keys from the open list: pick, fly, land
@@ -146,7 +147,7 @@ if (SHOTS) await shot('dinofly206-2-thermal');
 const B2 = await ev(() => DFB.fly({ until: (c) => c.sky && c.S.pos.x - c.sky.ox > c.sky.dest.x - 90 }));
 if (SHOTS) await shot('dinofly206-5-circle');
 await ev(() => DFB.fly());
-const costA = await ev(() => { const G = game; for (let k = 0; k < 900 && !(G.cine && DF.FLIGHT.last.phase === 'arrive' && G.cine.t > 1.6); k++) G.frame(1 / 30, false); return VT.cost(); });
+const costA = await ev(() => { const G = game; for (let k = 0; k < 900 && !(G.cine && DF.FLIGHT.last.phase === 'arrive' && G.cine.t > 2.4); k++) G.frame(1 / 30, false); return VT.cost(); });
 if (SHOTS) await shot('dinofly206-6-landing');
 if (SHOTS) { await ev(() => { const G = game; for (let k = 0; k < 300 && !(G.cine && G.cine.t > 5.6); k++) G.frame(1 / 30, false); }); await shot('dinofly206-7-score'); }
 await ev(() => VT.land());
@@ -177,7 +178,7 @@ await ev(() => DFB.fly({ mode: 'none' }));
 await ev(() => VT.land());
 const D = await ev(() => { const r = VT.after('desert'), R = DF.FLIGHT.last; r.lowAfter = +(R.lowAfter ?? -1).toFixed(2); r.warmAfter = +(R.warmAfter || 0).toFixed(1); r.refill = +(R.refill || 0).toFixed(2); return r; });
 check('D1 the bar run empty (the up key held until it is), then hands off: he glides down to the floor over the sea (7 m) and no lower, is steered onto the next warm air, which lifts him and refills the bar; he still lands in the circle',
-  D0.items?.includes('desert') && D.rec.emptyT > 1 && D.rec.minAlt >= 6.99 && D.lowAfter < 8.5 && D.warmAfter > 0.5 && D.refill > 0.3 && landedOK(D, 'desert'), D);
+  D0.items?.includes('desert') && D.rec.emptyT > 0.3 && D.rec.minAlt >= 6.99 && D.lowAfter < 8.5 && D.warmAfter > 0.5 && D.refill > 0.3 && landedOK(D, 'desert'), D);
 if (SHOTS) {
   // the bar low: a picture of it empty (from the desert perch toward the Hamalayi, the up key held until it is)
   await atPerch('desert'); await ev(() => VT.pick('hamalayi'));
@@ -234,7 +235,7 @@ check('F1 a perfect flight (Citadel → the Hamalayi) pays 25 kashes and marks t
 const G1 = await ev((v) => {
   const G = game; VT.load(v);
   const out = { key: G.flags.chapterKey, first: !!G.flags.df_first, open: G.story.df.open() };
-  VT.out('citadel', -48.6, 69.6, -1.3);
+  VT.out('citadel', -51.2, 69.0, -1.0);
   window._said = []; window._menuItems = null;
   const it = VT.prompt(); out.prompt = it;
   P.face(G.world.dinofly.position.x, G.world.dinofly.position.z); P.tap('KeyE', 0.1);

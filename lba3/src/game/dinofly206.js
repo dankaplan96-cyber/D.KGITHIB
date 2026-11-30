@@ -149,8 +149,8 @@ function islandParts(kind, cx, cz, rnd, out) {
     // Bald Mountain: the flat-topped mesa, its X lid on top (one quarter broken: ESMERBASE-202)
     const mx = cx - 110, mz = cz + 90, top = 46;   // (on the near shore, beside the landing circle's way in)
     out.push([new THREE.CylinderGeometry(34, 46, top, 14), mx, sea + top / 2, mz, 0.4, 1, 1, 1, ramp([[0, '#c99a72'], [top * 0.6, '#b98962'], [top, '#d6b28c']])]);
-    out.push([new THREE.CylinderGeometry(25, 25, 0.6, 14), mx, sea + top + 0.2, mz, 0, 1, 1, 1, '#6d6f7c']);
-    for (let i = 0; i < 4; i++) { if (i === 2) continue; const a = PI / 4 + i * PI / 2; out.push([new THREE.BoxGeometry(22, 0.9, 5), mx + Math.cos(a) * 11, sea + top + 0.7, mz - Math.sin(a) * 11, a, 1, 1, 1, '#2e3442']); }
+    out.push([new THREE.CylinderGeometry(27, 27, 0.6, 14), mx, sea + top + 0.2, mz, 0, 1, 1, 1, '#a9adb8']);
+    for (let i = 0; i < 4; i++) { if (i === 2) continue; const a = PI / 4 + i * PI / 2; out.push([new THREE.BoxGeometry(24, 1.0, 6.5), mx + Math.cos(a) * 12, sea + top + 0.75, mz - Math.sin(a) * 12, a, 1, 1, 1, '#1d2230']); }
     out.push([new THREE.CylinderGeometry(7, 7, 0.4, 8), mx + Math.cos(PI / 4 + PI) * 13, sea + top + 0.65, mz - Math.sin(PI / 4 + PI) * 13, 0, 1, 1, 1, '#14161c']);
     for (let i = 0; i < 6; i++) { const a = rnd() * PI * 2, d = 60 + rnd() * 80; out.push([hill(18, 7, 8, 3, 0.3, rnd), cx + Math.cos(a) * d, sea + 3, cz + Math.sin(a) * d, 0, 1, 1, 1, '#e0c393']); }
     return { mesa: { x: mx, y: sea + top, z: mz } };
@@ -176,17 +176,20 @@ function flowerGeo() {
 }
 // the warm air: an open column (it shimmers upward) with a pale ring on the sea; the landing beam is one of them
 function warmGeo() {
-  const col = new THREE.CylinderGeometry(1, 1, 1, 16, 1, true); col.translate(0, 0.5, 0);
+  const col = new THREE.CylinderGeometry(1, 1, 1, 16, 6, true); col.translate(0, 0.5, 0);
+  // (its alpha: none at the sea, strong low down, fading to nothing at the top)
+  const P = col.attributes.position, c = new Float32Array(P.count * 4);
+  for (let k = 0; k < P.count; k++) { const y = P.getY(k), a = y < 0.12 ? y / 0.12 : 1 - (y - 0.12) / 0.88; c[k * 4] = c[k * 4 + 1] = c[k * 4 + 2] = 1; c[k * 4 + 3] = Math.max(0, a) * 0.9; }
+  col.setAttribute('color', new THREE.BufferAttribute(c, 4));
   return col;
 }
 let STREAK = null;   // (the warm air's streaks: one small canvas, kept for the session)
 function streakTex() {
   if (STREAK) return STREAK;
   const cv = document.createElement('canvas'); cv.width = 64; cv.height = 128; const x = cv.getContext('2d');
-  const gr = x.createLinearGradient(0, 0, 0, 128); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.25, 'rgba(255,255,255,0.55)'); gr.addColorStop(0.8, 'rgba(255,255,255,0.75)'); gr.addColorStop(1, 'rgba(255,255,255,0.15)');
-  x.fillStyle = gr; x.fillRect(0, 0, 64, 128);
-  x.globalCompositeOperation = 'destination-in';
-  for (let i = 0; i < 9; i++) { x.fillStyle = `rgba(255,255,255,${0.35 + (i % 3) * 0.25})`; x.fillRect(i * 7 + 1, (i * 37) % 128, 3, 70); x.fillRect(i * 7 + 1, ((i * 37) % 128) - 128, 3, 70); }
+  // (streaks only, wrapping up and down: they scroll; the column's own fade at its foot and top is in its vertex alpha)
+  x.fillStyle = 'rgba(255,255,255,0.12)'; x.fillRect(0, 0, 64, 128);
+  for (let i = 0; i < 9; i++) { const y0 = (i * 37) % 128, a = 0.45 + (i % 3) * 0.2; x.fillStyle = `rgba(255,255,255,${a})`; x.fillRect(i * 7 + 1, y0, 3, 64); x.fillRect(i * 7 + 1, y0 - 128, 3, 64); }
   STREAK = new THREE.CanvasTexture(cv); STREAK.wrapS = STREAK.wrapT = THREE.RepeatWrapping; STREAK.colorSpace = THREE.SRGBColorSpace;
   return STREAK;
 }
@@ -219,7 +222,7 @@ function buildSky(from, to) {
   const warm = [];
   for (let x = 110; x < L - 160; x += 170 + rnd() * 50) warm.push({ x, z: lineZ(x) + (rnd() < 0.5 ? -1 : 1) * (14 + rnd() * 14), r: THERMAL_R, h: 90 });
   const wgeo = warmGeo(); own.push(wgeo);
-  const wmat = new THREE.MeshBasicMaterial({ map: streakTex(), color: '#ffc66a', transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+  const wmat = new THREE.MeshBasicMaterial({ map: streakTex(), vertexColors: true, color: '#ffc25c', transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
   wmat.map = streakTex().clone(); wmat.map.needsUpdate = true; wmat.map.repeat.set(3, 1); own.push(wmat, wmat.map);
   const warmMesh = new THREE.InstancedMesh(wgeo, wmat, warm.length + 1); warmMesh.name = 'dfWarm'; warmMesh.frustumCulled = false; warmMesh.renderOrder = 4;
   warm.forEach((w, i) => { _m4.compose(_v.set(w.x, 0, w.z), _q.identity(), _s.set(w.r, w.h, w.r)); warmMesh.setMatrixAt(i, _m4); });
@@ -452,7 +455,9 @@ export function startFlight(game, fromId, toId, opts = {}) {
     if (rec.inSkyT > T_MAX) auto = 1;
     // out of strength, low: toward the next warm air ahead (the player's own steering still counts, a little)
     let warmAt = null; for (const w of sky.warm) if (w.x > lx + 8) { warmAt = w; break; }
-    const tired = S.s <= 0.001 && warmAt;
+    // (tired: the bar ran empty; it stays so until the warm air has refilled a third of it, gliding refills it slowly)
+    if (S.s <= 0.001) S.tired = true; else if (S.s > 0.33) S.tired = false;
+    const tired = S.tired && warmAt;
     // off the way: the wind turns him back; never flown backwards
     const off = lz - sky.lineZ(clamp(lx, 0, sky.L));
     let assistYaw = null, assistK = 0;
@@ -468,10 +473,10 @@ export function startFlight(game, fromId, toId, opts = {}) {
     let inWarm = false; for (const w of sky.warm) if (Math.hypot(w.x - lx, w.z - lz) < w.r) { inWarm = true; break; }
     if (auto > 0.6) up = clamp((22 - S.pos.y) / 10, -1, 0.6);
     let vyT, beatT;
-    if (up > 0.15 && S.s > 0) { vyT = 5.2 * up; beatT = 0.4 + 0.6 * up; S.s -= S_CLIMB * up * dt; S.v = damp(S.v, CRUISE - 3 * up, 0.6, dt); }
+    if (up > 0.15 && S.s > 0 && !S.tired) { vyT = 5.2 * up; beatT = 0.4 + 0.6 * up; S.s -= S_CLIMB * up * dt; S.v = damp(S.v, CRUISE - 3 * up, 0.6, dt); }
     else if (up > 0.15) { vyT = -0.5; beatT = 0.25; S.v = damp(S.v, CRUISE - 2, 0.6, dt); }
     else if (up < -0.15) { vyT = -7.5 * -up; beatT = 0; S.s += S_DIVE * dt; S.v = Math.min(V_MAX, S.v + 4.5 * -up * dt); }
-    else { vyT = S.s <= 0.001 ? -2.0 : -1.1; beatT = 0.06; S.s += S_GLIDE * dt; S.v = damp(S.v, CRUISE, 0.35, dt); }   // (tired wings sink faster, toward the warm air below)
+    else { vyT = S.tired ? -2.0 : -1.1; beatT = 0.06; S.s += S_GLIDE * (S.tired ? 0.25 : 1) * dt; S.v = damp(S.v, CRUISE, 0.35, dt); }   // (tired wings sink faster, toward the warm air below)
     if (inWarm) { vyT += 4.6; S.s += S_WARM * dt; rec.warmT += dt; }
     S.s = clamp(S.s, 0, 1); if (S.s <= 0.001) rec.emptyT += dt;
     if (rec.emptyT > 0) { rec.lowAfter = Math.min(rec.lowAfter ?? 99, S.pos.y); if (inWarm) rec.warmAfter = (rec.warmAfter || 0) + dt; rec.refill = Math.max(rec.refill || 0, S.s); }
@@ -510,10 +515,10 @@ export function startFlight(game, fromId, toId, opts = {}) {
     if (hud) {
       // (the page is written only when a value changes: half-percent steps of the bar, the count, the empty pulse)
       const bw = Math.round(S.s * 200); if (bw !== hud.bw) { hud.bw = bw; hud.bar.style.width = bw / 2 + '%'; }
-      const em = S.s <= 0.001; if (em !== hud.em) { hud.em = em; hud.bar.classList.toggle('df-empty', em); }
+      const em = !!S.tired; if (em !== hud.em) { hud.em = em; hud.bar.classList.toggle('df-empty', em); }
       if (rec.caught !== hud.nc) { hud.nc = rec.caught; hud.n.textContent = rec.caught + ' / ' + rec.total; }
       S.hintT -= dt; if (S.hintT <= 0 && hud.hint.style.opacity !== '0') hud.hint.style.opacity = '0';
-      if (S.capT > 0) { S.capT -= dt; hud.cap.style.opacity = '1'; } else if (S.s <= 0.001) { if (hud.cap.dataset.k !== 'low') { hud.cap.dataset.k = 'low'; hud.cap.textContent = t('df_low'); } hud.cap.style.opacity = '1'; } else { hud.cap.style.opacity = '0'; hud.cap.dataset.k = ''; }
+      if (S.capT > 0) { S.capT -= dt; hud.cap.style.opacity = '1'; } else if (S.tired) { if (hud.cap.dataset.k !== 'low') { hud.cap.dataset.k = 'low'; hud.cap.textContent = t('df_low'); } hud.cap.style.opacity = '1'; } else { hud.cap.style.opacity = '0'; hud.cap.dataset.k = ''; }
     }
   };
   // the chase camera: behind and a little above, the look ahead of him; it leans into the turns
