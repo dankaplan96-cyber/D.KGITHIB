@@ -45,8 +45,10 @@ async function pass(mode) {
   await open(page, '?nocine' + (mode === 'old' ? '&popin240=old' : ''));
   await menu(page, 'new');
   await ev(PROBE); await page.waitForFunction(() => window.POP?.ready);
+  const cost = await costAt();
+  console.log('  ' + mode + ' cost ' + JSON.stringify({ ...cost, programKeys: cost.programKeys.length }));
   const out = [];
-  for (const P0 of PLACES) {
+  if (!process.env.COST_ONLY) for (const P0 of PLACES) {
     const r = await ev(async ([pl, save, ways]) => {
       const G = game; POP.on = false;
       localStorage.setItem('lba3_save_v1', save); G.startContinue(); P.settle();
@@ -99,10 +101,8 @@ async function pass(mode) {
     console.log('  ' + mode + ' ' + JSON.stringify(r));
     out.push(r);
   }
-  const staged = await stagedCases();
-  console.log('  ' + mode + ' staged ' + JSON.stringify(staged));
-  const cost = await costAt();
-  console.log('  ' + mode + ' cost ' + JSON.stringify(cost));
+  const staged = process.env.COST_ONLY ? null : await stagedCases();
+  if (staged) console.log('  ' + mode + ' staged ' + JSON.stringify(staged));
   const res = await ev(() => ({ events: POP.events, late: POP.late, frames: POP.frames, drawnSum: POP.drawnSum, fades: window.__popin240?.fades ?? null, deferred: window.__popin240?.deferred ?? null, err: POP.err || null }));
   return { places: out, staged, cost, ...res };
 }
@@ -168,19 +168,32 @@ async function stagedCases() {
     return out;
   }, saveOf('base-03'));
 }
-// the cost: one frame drawn at fixed places of Citadel (render calls, triangles, programs)
+// the cost, first in each pass (the same state in both: a new game, chapter 2's save, Citadel): the frame drawn at
+// three fixed places (render calls, triangles, the session's programs), then a fade-in under way and after it (S1's
+// way: the nearest story person made present again in view, drawn 0.1 s and 0.6 s later)
 async function costAt() {
-  return ev(() => {
-    const G = game, R = G.renderer.renderer, out = [];
-    POP.on = false;
+  return ev(async (save) => {
+    const G = game, R = G.renderer.renderer, spots = [], PM = await import('/src/game/popin240.js');
+    POP.on = false; localStorage.setItem('lba3_save_v1', save); G.startContinue(); P.settle();
+    const draw = () => { G.renderer.render(); G.renderer.render(); return { calls: R.info.render.calls, tris: R.info.render.triangles, programs: R.info.programs?.length ?? null }; };
     for (const at of [{ x: -42, z: 8, a: 0 }, { x: -70, z: -2, a: Math.PI / 2 }, { x: -30, z: 30, a: Math.PI }]) {
       G.exitRoom(at, true, true); P.settle(); G.step(1.0);
-      G.renderer.render(); G.renderer.render();
-      out.push({ at: [at.x, at.z], calls: R.info.render.calls, tris: R.info.render.triangles, programs: R.info.programs?.length ?? null });
+      spots.push({ at: [at.x, at.z], ...draw() });
     }
-    { const h = (t) => { let x = 0; for (let i = 0; i < t.length; i++) x = (x * 31 + t.charCodeAt(i)) >>> 0; return x.toString(36); }; out.programKeys = (R.info.programs || []).map((q) => q.name + (String(q.cacheKey).includes('lba-ramp') ? ':lba' : '') + ':' + h(String(q.cacheKey))); }
-    return out;
-  });
+    G.exitRoom({ x: -42, z: 8, a: Math.PI }, true, true); P.settle(); G.step(1.0);
+    const h = G.hero, n = G.npcs.filter((q) => !q.ambient && q.present && q.placed && !G.room && Math.abs(q.pos.x) < 300 && PM.inSight(G, q.pos.x, q.pos.y, q.pos.z)).sort((a, b) => a.distTo(h) - b.distTo(h))[0];
+    let fade = null;
+    if (n) {
+      const before = draw();
+      n.setPresent(false); G.step(0.3); G.story.refreshCast(); G.step(0.1);
+      const mid = { ...draw(), level: +PM.fadeOf(n).toFixed(2) };
+      G.step(0.5);
+      fade = { who: n.def.id, d: +n.distTo(h).toFixed(1), before, mid, after: { ...draw(), level: PM.fadeOf(n) } };
+    }
+    const hs = (t) => { let x = 0; for (let i = 0; i < t.length; i++) x = (x * 31 + t.charCodeAt(i)) >>> 0; return x.toString(36); };
+    const programKeys = (R.info.programs || []).map((q) => q.name + (String(q.cacheKey).includes('lba-ramp') ? ':lba' : '') + ':' + hs(String(q.cacheKey)));
+    return { spots, fade, programKeys };
+  }, saveOf('base-03'));
 }
 
 const walkEv = (R) => R.events.filter((e) => !e.staged && e.area !== 'staged');
@@ -188,7 +201,7 @@ const near = (E) => E.filter((e) => e.why === 'game' && !e.covered && e.d < POP_
 const old = await pass('old');
 const neu = process.env.ONLY_OLD ? null : await pass('new');
 for (const [name, R] of [['old', old], ['new', neu]]) {
-  if (!R) continue;
+  if (!R || process.env.COST_ONLY) continue;
   const W = walkEv(R), N = near(W);
   console.log(`${name}: walks: ${W.length} appearances in ${R.frames} frames; shown by the game in plain view within ${POP_NEAR} m without a fade: ${N.length}${R.err ? '; probe error ' + R.err : ''}`);
   const by = {}; for (const e of W) { const k = e.area + ' ' + e.why; by[k] = (by[k] || 0) + 1; } console.log('  by place and why: ' + JSON.stringify(by));
@@ -204,7 +217,7 @@ for (const [name, R] of [['old', old], ['new', neu]]) {
   console.log(`  late (a joint in view while left out as outside it): ${R.late.length} frames, ${new Set(R.late.map((l) => l.id)).size} people; people drawn per frame: ${(R.drawnSum / Math.max(1, R.frames)).toFixed(2)}; fades: ${R.fades}, resident stops moved out of sight: ${R.deferred}`);
 }
 if (process.env.REPORT) fs.writeFileSync(process.env.REPORT, JSON.stringify({ old, new: neu }, null, 1));
-if (neu) {
+if (neu && !process.env.COST_ONLY) {
   const st = (R) => R.events.filter((e) => e.staged);
   const bad = (R) => st(R).filter((e) => e.why === 'game' && !e.covered && !e.faded && e.d < 100);
   check(`walks: with the default nobody is shown by the game within ${POP_NEAR} m of the camera in plain view without a fade (before: ${near(walkEv(old)).length})`, near(walkEv(neu)).length === 0, near(walkEv(neu)).slice(0, 12));
@@ -212,11 +225,16 @@ if (neu) {
   check('staged: S1 (the chapter makes someone present) still puts them on their place', Object.entries(neu.staged).filter(([k]) => k.startsWith('S1')).every(([, v]) => typeof v === 'string' || (v.present && v.at < 0.5)), neu.staged);
   check('staged: S2 (a resident given back) is on the streets again, S3 (a door) out of its house', Object.entries(neu.staged).filter(([k]) => /^S[23]/.test(k)).every(([, v]) => typeof v === 'string' || v.present), neu.staged);
   check('staged: S4 a point in plain view 80 / 120 m off (short of the fog\'s edge) is not "unseen" for the residents', neu.staged.S4.every((r) => typeof r[1] === 'string' || r[2] === false || r[1] > 140), { old: old.staged.S4, new: neu.staged.S4 });
-  // (programs: the whole session's; one a pass's walk compiled and the other's did not — a shop's item stage — is named)
-  const pk = (R) => new Set(R.cost.programKeys), onlyNew = [...pk(neu)].filter((k) => !pk(old).has(k)), onlyOld = [...pk(old)].filter((k) => !pk(neu).has(k));
-  console.log('programs only in the default: ' + JSON.stringify(onlyNew) + '; only before: ' + JSON.stringify(onlyOld));
-  check('cost: no more draw calls at the fixed places (+6 for the people walking in and out of view); no program of the people\'s material added', neu.cost.every((c, i) => c.calls <= old.cost[i].calls + 6) && !onlyNew.some((k) => /:lba:/.test(k)), { old: old.cost.map((c) => [c.calls, c.programs]), new: neu.cost.map((c) => [c.calls, c.programs]), onlyNew });
   check('the people drawn per frame on the walks: no more than before (+5 % for the walks\' own differences)', neu.drawnSum / neu.frames <= 1.05 * old.drawnSum / old.frames, { old: (old.drawnSum / old.frames).toFixed(2), new: (neu.drawnSum / neu.frames).toFixed(2) });
+}
+if (neu) {
+  // (programs: the session's, listed by kind and key; the people's material's own marked :lba)
+  const pk = (R) => R.cost.programKeys, onlyNew = pk(neu).filter((k) => !pk(old).includes(k)), onlyOld = pk(old).filter((k) => !pk(neu).includes(k));
+  const lba = (R) => pk(R).filter((k) => /:lba:/.test(k)).length;
+  console.log(`programs: before ${pk(old).length} (${lba(old)} of the people's material), default ${pk(neu).length} (${lba(neu)}); only in the default: ${JSON.stringify(onlyNew)}; only before: ${JSON.stringify(onlyOld)}`);
+  check('cost: the same draw calls at the three fixed places of Citadel (± 2), the same programs', neu.cost.spots.every((c, i) => Math.abs(c.calls - old.cost.spots[i].calls) <= 2) && onlyNew.length === 0 && pk(neu).length === pk(old).length, { old: old.cost.spots, new: neu.cost.spots, onlyNew, onlyOld });
+  const F = neu.cost.fade;
+  check('cost: a fade-in under way draws no more calls than the frame after it, and adds no program; it ends at full strength', !F || (F.mid.calls <= F.after.calls && F.mid.programs === F.after.programs && F.after.level === 1 && F.mid.level < 1), { old: old.cost.fade, new: F });
 }
 await browser.close();
 done();
