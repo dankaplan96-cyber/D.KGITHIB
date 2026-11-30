@@ -3296,6 +3296,7 @@ class Game {
       const region = this.room?.id;
       for (const d of this.story.doors()) {
         if ((d.region || undefined) !== region) continue;
+        if (d.y != null && Math.abs(h.pos.y - d.y) > (d.yTol ?? 1.2)) continue;   // (a door under a stair: from its own floor only — STUCK-218)
         if (Math.hypot(h.pos.x - d.x, h.pos.z - d.z) < d.r) { this.audio.play('doorIn'); this.walkNext = true; this.enterRoom(d.room, d.spawn || null); this.walkNext = false; return; }   // (a door may name where in the room it lands: SEWERS-1)
       }
     }

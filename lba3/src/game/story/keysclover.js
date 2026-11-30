@@ -234,7 +234,7 @@ export class KeysClover extends ChapterBase {
       if (d?.sill) { const a = d.ry ?? 0; out.push({ region: 'isle_otringal', house: 'otringal-16-6', x: d.sill.x + Math.sin(a) * 0.45, z: d.sill.z + Math.cos(a) * 0.45, r: 0.85, room: 'kc_pump' }); }
     }
     if (f.kc_door_goat && this.goat && this.built('hamalayi')) out.push({ region: 'hamalayi', house: 'kc_goats', x: this.goat.door.x, z: this.goat.wall - 0.5, r: 0.8, room: 'kc_goats' });
-    if (f.kc_door_mill && this.mill && this.built('zeelich')) { const M = this.mill; const ux = (M.door.x - M.centre.x), uz = (M.door.z - M.centre.z), l = Math.hypot(ux, uz) || 1; out.push({ region: 'zeelich', house: 'kc_mill', x: M.centre.x + ux / l * 3.05, z: M.centre.z + uz / l * 3.05, r: 0.75, room: 'kc_mill' }); }
+    if (f.kc_door_mill && this.mill && this.built('zeelich')) { const M = this.mill; const ux = (M.door.x - M.centre.x), uz = (M.door.z - M.centre.z), l = Math.hypot(ux, uz) || 1; out.push({ region: 'zeelich', house: 'kc_mill', x: M.centre.x + ux / l * 3.05, z: M.centre.z + uz / l * 3.05, y: M.door.y, yTol: 0.6, r: 0.75, room: 'kc_mill' }); }   // (STUCK-218: y: from the ground only; the stair-stones pass over it)
     void g;
     return out;
   }
