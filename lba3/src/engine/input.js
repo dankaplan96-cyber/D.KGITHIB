@@ -63,9 +63,9 @@ export function keyLabel(code) {
 // Sticks: move and camera. D-pad in play: Twinsen's four behaviours, as F1–F4 (the user, 31.10): ↑ Normal ·
 // → Athletic · ↓ Aggressive · ← Discreet; in menus it moves the selection. A: behaviour action (talks when something
 // is in reach) · B: dodge · X: attack (hold: charge / heavy) · Y: magic ball (again: recall) · LB: quick weapon swap ·
-// RB: focus · LT: holomap (before the ball: the behaviour menu; in the holomap: zoom out) · RT: weapon selector ·
+// RB: focus · LT: a tap, the holomap; held, the behaviour menu (in the holomap: zoom out) · RT: weapon selector ·
 // View: inventory · Menu: pause · L3: camera distance · R3: switch target (recenter when nothing is focused)
-const PADMAP = { p_ok: [0], p_back: [1], action: [0], dodge: [1], attack: [2], ball: [3], swap: [4], focus: [5], map: [6], wheel: [6], weapons: [7], inventory: [8], pause: [9], view: [10], r3: [11], up: [12], down: [13], left: [14], right: [15], b1: [12], b2: [15], b3: [13], b4: [14] };
+const PADMAP = { p_ok: [0], p_back: [1], p_menu: [9], action: [0], dodge: [1], attack: [2], ball: [3], swap: [4], focus: [5], padmap: [6], weapons: [7], inventory: [8], pause: [9], view: [10], r3: [11], up: [12], down: [13], left: [14], right: [15], b1: [12], b2: [15], b3: [13], b4: [14] };
 export const PAD_LABELS = { action: 'A', dodge: 'B', attack: 'X', ball: 'Y', swap: 'LB', focus: 'RB', wheel: 'LT', weapons: 'RT', map: 'LT', inventory: 'View', pause: 'Menu', view: 'L3', tswitch: 'R3', interact: 'A', b1: 'D-pad ↑', b2: 'D-pad →', b3: 'D-pad ↓', b4: 'D-pad ←' };
 // CONTROLS-157: every action a hint can name has a pad control (the keyboard's key never stands in for one on a pad):
 // the movement keys are the left stick's directions, Z / C the right stick's, Enter (recentre) R3, Tab (next behaviour)
@@ -90,7 +90,8 @@ const DIRS = ['up', 'down', 'left', 'right'];
 // ORDER-90: the pad's buttons can be rebound (Settings → Controls → Gamepad). The sticks and the d-pad stay fixed; the
 // twelve buttons (the standard mapping's 0..11) can each take one action, and giving an action a button another action
 // had swaps the two (a button does one thing; no action is left without one). Menus keep the physical A (OK) and B
-// (back), whatever is bound, so a rebinding never locks anyone out of a menu. Defaults: exactly the old layout.
+// (back), whatever is bound, so a rebinding never locks anyone out of a menu; the Gamepad tab is left by the physical
+// Menu (p_menu), whatever Pause is bound to (the user, 30.11). Defaults: exactly the old layout.
 export const PAD_BTN = ['a', 'b', 'x', 'y', 'lb', 'rb', 'lt', 'rt', 'view', 'menu', 'l3', 'r3'];   // (index: the button's number)
 export const PAD_REBINDABLE = ['action', 'dodge', 'attack', 'ball', 'swap', 'focus', 'map', 'weapons', 'inventory', 'pause', 'view', 'r3'];
 const PAD_DEFAULT = { action: 0, dodge: 1, attack: 2, ball: 3, swap: 4, focus: 5, map: 6, weapons: 7, inventory: 8, pause: 9, view: 10, r3: 11 };
@@ -106,8 +107,8 @@ export function applyPadBindings(over = {}) {
     if (other) { PADB[other] = PADB[a]; swaps.push([a, other]); }
     PADB[a] = i;
   }
-  for (const a of PAD_REBINDABLE) PADMAP[a] = [PADB[a]];
-  PADMAP.wheel = [PADB.map];
+  for (const a of PAD_REBINDABLE) if (a !== 'map') PADMAP[a] = [PADB[a]];
+  PADMAP.padmap = [PADB.map];   // (the map's button itself: a tap is the holomap, a hold the behaviour menu, Input.update)
   for (const a of PAD_REBINDABLE) if (a !== 'r3') PAD_CTRL[a] = PAD_BTN[PADB[a]];
   PAD_CTRL.interact = PAD_CTRL.action; PAD_CTRL.wheel = PAD_CTRL.map; PAD_CTRL.tswitch = PAD_CTRL.recenter = PAD_CTRL.recenterPad = PAD_BTN[PADB.r3];
   return swaps;
@@ -119,6 +120,9 @@ export function padInfo(pad) {
   const family = /054c|playstation|dualsense|dualshock|wireless controller/i.test(id) ? 'ps' : /045e|xbox|xinput/i.test(id) ? 'xbox' : 'generic';
   return { name, family, mapping: pad?.mapping || '', rumble: !!pad?.vibrationActuator };
 }
+// (the user, 30.11: LT opens the holomap from the start of the game, before the ball too; the behaviour menu, LT's before
+//  the ball, stays on it: held this long (s of game frames) it is the behaviour menu's hold, as Ctrl on the keyboard)
+export const PAD_MAP_HOLD = 0.3;
 const MENU_KEYS = { m_up: ['ArrowUp'], m_down: ['ArrowDown'], m_left: ['ArrowLeft'], m_right: ['ArrowRight'], m_ok: ['Enter', 'NumpadEnter'], m_back: ['Escape'] };
 
 export class Input {
@@ -136,6 +140,7 @@ export class Input {
     this.padAxes = [0, 0, 0, 0];
     this.touchCam = { dx: 0, dy: 0 };
     this.lastDevice = 'kbd';
+    this.mapT = -1; this.padMapTap = false;   // (the pad's map button: how long it is held, s; a tap this frame)
     // CONTROLS-157: each device's own camera tuning (Settings → Controls → Advanced; main.js applySettings). The defaults
     // are the rates the game always had: sens 1, nothing inverted, the sticks' dead zone 0.18.
     this.tune = { kbd: { sens: 1, invX: false, invY: false }, pad: { sens: 1, invX: false, invY: false, dead: 0.18 } };
@@ -257,8 +262,8 @@ export class Input {
     }
   }
 
-  // Call once per frame before reading.
-  update() {
+  // Call once per frame before reading (dt: the frame's time, for the pad's map button: a tap or a hold).
+  update(dt = 1 / 60) {
     this.prev = this.now;
     this.now = new Set();
     for (const [a, codes] of Object.entries(KEYMAP)) if (codes.some((c) => this.keys.has(c) || this.taps.has(c))) this.now.add(a);
@@ -277,7 +282,7 @@ export class Input {
     M.rightTap = false;
     this.wheelSteps = M.wheel; M.wheel = 0;
     if (this.wheelSteps) this.now.add('tswitch');
-    this.padAction = false;
+    this.padAction = false; this.padMapTap = false;
 
     const pads = navigator.getGamepads ? navigator.getGamepads() : [];
     this.pad = null;
@@ -295,6 +300,15 @@ export class Input {
       }
       this.padHeld.clear(); for (let i = 0; i < this.pad.buttons.length; i++) if (this.pad.buttons[i]?.pressed) this.padHeld.add(i);
       if (this.now.has('action') && this.lastDevice === 'pad') this.padAction = true;
+      // the map's button (LT unless rebound; 'padmap' while it is down: the holomap zooms out with it): let go within
+      // PAD_MAP_HOLD s it is the holomap's press ('map', on the release); held longer, the behaviour menu's ('wheel')
+      if (this.now.has('padmap')) {
+        this.mapT = this.mapT >= 0 ? this.mapT + dt : 0;
+        if (this.mapT >= PAD_MAP_HOLD) this.now.add('wheel');
+      } else if (this.mapT >= 0) {
+        if (this.mapT < PAD_MAP_HOLD) { this.now.add('map'); this.padMapTap = true; }
+        this.mapT = -1;
+      }
       // R3: switch target when something is focused, otherwise recenter (the game decides; both are offered)
       if (this.now.has('r3')) { this.now.add('tswitch'); this.now.add('recenterPad'); }
       // the left stick also drives menus and the behaviour menu (as the d-pad does)
@@ -303,7 +317,7 @@ export class Input {
       if (ay < -0.6) this.now.add('up'); if (ay > 0.6) this.now.add('down');
       // (CONTROLS-157: the pad becomes the device in use past a fixed stick travel, not the dead zone chosen: 0.18 before)
       if ([0, 1, 2, 3].some((i) => Math.abs(this.pad.axes[i] || 0) >= DEVICE_STICK)) this.lastDevice = 'pad';
-    }
+    } else this.mapT = -1;
     this.padTaps.clear();
     this.padDirs = DIRS.filter((d) => this.now.has(d) && !kbd.includes(d));
     if (this.mouse.clicked) { this.now.add('click'); this.mouse.clicked = false; }

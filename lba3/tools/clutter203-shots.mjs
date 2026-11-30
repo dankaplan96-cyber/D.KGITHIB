@@ -23,6 +23,10 @@ const SPOTS = {
   portludo: { group: 'desert', play: [-72, 4, Math.PI / 2], eye: [-60, 32, 14], at: [-68, -6] },
   zeelich: { group: 'zeelich', play: [-31, 4.2, Math.PI / 2 + 0.5], eye: [-24, 30, 22], at: [-24, 0] },
   ballastra: { group: 'ballastra', play: [12, -6, 0.72], eye: [0, 36, 40], at: [0, 0] },
+  // (the second pass, 30.11: Tobb's crate pile on the quay close up, walkrounds.js QUAY_PILE; the area's boxes: the harbour's)
+  // from the north, over the way to the pier (from the east the ferry board hides it). Tobb's round takes crates off it, so
+  // for the picture it is shown full: `full` by tag (the pass before: 6; after: 4; the same slots, travel.js's board aside)
+  pile: { group: 'citadel', area: 'harbour', play: [-113.6, 43.4, -2.83], eye: [-113.2, 5.5, 45.2], at: [-115, 38.8], full: { before: 6, after: 4 } },
 };
 const want = only ? only.split(',') : Object.keys(SPOTS);
 const groups = [...new Set(want.map((a) => SPOTS[a].group))];
@@ -66,7 +70,7 @@ for (const grp of groups) {
     const r = await page.evaluate(async ({ area, S, tag }) => {
       const G = game, h = G.hero, R = G.renderer.renderer;
       const { AREAS203, inArea203 } = await import('./src/game/clutter203.js');
-      const A = AREAS203.find((a) => a.id === area);
+      const A = AREAS203.find((a) => a.id === (S.area || area));
       const room = S.group === 'citadel' ? null : G.rooms[S.group];
       if (room && G.room?.id !== S.group) { G.enterRoom(S.group, null, true); P.settle(); }
       if (!room && G.room) { G.exitRoom({ x: S.play[0], z: S.play[1], a: S.play[2] }, true, true); P.settle(); }
@@ -76,7 +80,8 @@ for (const grp of groups) {
         const X = o.x + S.play[0], Z = o.z + S.play[1];
         h.pos.set(X, G.physics.groundAt(X, Z, (o.y || 0) + 40), Z); h.angle = S.play[2]; h.onGround = true; h.vy = 0;
       }
-      G.camRig.lba.init = false; G.step(1.2); G.hud.show(false); for (let i = 0; i < 6; i++) G.frame(1 / 30, false);
+      G.camRig.lba.init = false; G.step(1.2);
+      if (S.full) G.world.busy?.quay.set(S.full[tag]);   // (the second pass: Tobb's pile shown full) G.hud.show(false); for (let i = 0; i < 6; i++) G.frame(1 / 30, false);
       const draws = () => {
         const n = { main: 0, shadow: 0 }, orig = R.renderBufferDirect.bind(R);
         R.renderBufferDirect = (cam, scene, ...a) => { n[scene ? 'main' : 'shadow']++; return orig(cam, scene, ...a); };

@@ -38,6 +38,40 @@ check('prompt shows W on the keyboard (Classic: LBA2 talks and searches with W)'
 check('prompt shows the rebound key', rebound.show && rebound.key === 'G', rebound);
 check('prompt shows A on a pad', pad.show && pad.key === 'A', pad);
 
+// ---------------------------------------------------------------- 1b. the user, 30.11 (docs/lba-maturity/CONTROLS-90.md):
+// Vibration on by default; LT opens the holomap from the start (a tap, before the ball too), held it is the behaviour menu;
+// on the Gamepad tab only Menu goes back (B is the test strip's)
+const lt = await ev(() => {
+  const G = game, I = G.input, btn = (i, on) => { PAD.buttons[i] = { pressed: on }; };
+  navigator.getGamepads = () => [PAD]; G.step(0.05);
+  const holo = () => !document.querySelector('#holomap').classList.contains('hidden');
+  const out = { ball: G.hero.hasBall, rumble: G.settings.padRumble, rumbleOn: I.rumbleOn, errs: [] };
+  // a tap: the holomap, opened on the release
+  btn(6, true); G.step(1 / 60); out.down = G.state; btn(6, false); G.step(1 / 60); G.step(0.2);
+  out.tap = G.state; out.holo = holo();
+  try { out.view = { ...G.hud.holoView }; } catch (e) { out.errs.push(String(e)); }
+  btn(1, true); G.step(0.05); btn(1, false); G.step(0.2); out.closed = G.state; out.dodge = G.hero.combat.dodgeT > 0;
+  // held: the behaviour menu while it is down, the world's movement frozen; let go, no holomap
+  btn(6, true); G.step(0.15); out.early = G.behMenu.open; G.step(0.3); out.held = G.behMenu.open; out.heldState = G.state;
+  btn(15, true); G.step(1 / 60); btn(15, false); G.step(1 / 60); out.beh = G.hero.behaviour;   // (→ in the menu: the next behaviour)
+  btn(6, false); G.step(0.2); out.after = { state: G.state, menu: G.behMenu.open, holo: holo() };
+  G.hero.setBehaviour('normal'); G.step(0.1);
+  // the Gamepad tab: B lights the strip and stays; Menu goes back
+  btn(9, true); G.step(1 / 60); btn(9, false); G.step(0.1); out.pause = G.state;
+  G.act('controls'); G.step(0.1); out.tab = [G.screen, G.ctab];
+  out.hint = document.querySelector('#controls .padhint')?.textContent ?? null; out.draw = [...document.querySelectorAll('#paddraw text')].map((x) => x.textContent).filter((x) => /LT/.test(x));
+  btn(1, true); G.step(1.0); out.bHeld = G.screen; btn(1, false); G.step(0.1); out.bAfter = G.screen;
+  btn(9, true); G.step(1 / 60); btn(9, false); G.step(0.1); out.menu = G.screen;
+  for (let i = 0; i < 6 && G.state !== 'play'; i++) { btn(9, true); G.step(1 / 60); btn(9, false); G.step(0.1); }
+  out.end = G.state;
+  return out;
+});
+check('Vibration is on by default (Settings → Controls → Gamepad)', lt.rumble === 'on' && lt.rumbleOn === true, lt);
+check('pad: before the ball, a tap of LT opens the holomap (on the release), B closes it without a dodge', !lt.ball && lt.down === 'play' && lt.tap === 'map' && lt.holo && lt.closed === 'play' && !lt.dodge && !lt.errs.length, lt);
+check('pad: LT held (0.3 s) is the behaviour menu, → in it takes the next behaviour, let go it closes with no holomap', !lt.early && lt.held && lt.heldState === 'play' && lt.beh === 'athletic' && lt.after.state === 'play' && !lt.after.menu && !lt.after.holo, lt);
+check('pad: on the Gamepad tab B held 1 s stays on the page, Menu goes back', lt.pause === 'pause' && lt.tab[0] === 'controls' && lt.tab[1] === 'pad' && lt.bHeld === 'controls' && lt.bAfter === 'controls' && lt.menu !== 'controls' && lt.end === 'play' && /Menu goes back/.test(lt.hint || '') && !/hold/i.test((lt.hint || '').replace(/^[^;]*;/, '')), lt);
+check('pad drawing: LT is the Holomap, and its line names the hold for the behaviour menu', lt.draw.some((x) => /^LT Holomap/.test(x)) && lt.draw.some((x) => /hold LT: the behaviour menu/.test(x)), lt.draw);
+
 // ---------------------------------------------------------------- 2. pad A interacts in Athletic
 const padA = await ev(() => {
   const G = game; G.hero.behaviour = 'athletic'; atCupboard();

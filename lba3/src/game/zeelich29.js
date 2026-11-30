@@ -33,6 +33,7 @@ import { roomOcc } from './roomocc.js';
 import { bbox, cyl, compose, cached, ctex, slabGeo, Batch as KitBatch } from './kit.js';
 import { zlClear } from './zeelife.js';
 import { liftClear } from './zlift.js';
+import { cut203 } from './clutter203.js';   // (CLUTTER-203's second pass, the user 30.11: the plaza's two bench bins)
 
 const Q = typeof location !== 'undefined' ? location.search : '';
 export const Z29 = { on: !/[?&]zeelich29=old\b/.test(Q) };   // (the user's pick 27.11: on by default; `?zeelich29=old` the street before)
@@ -103,7 +104,7 @@ export function buildZeelich29(ctx) {
   let kind = 'other';
   let B = { add: (geo, mat, ...a) => { tally(geo, mat); return ctx.B.add(geo, mat, ...a); }, addM: (geo, mat, m) => { tally(geo, mat); return ctx.B.addM(geo, mat, m); } };
   function tally(geo, mat) { const n = (geo.index ? geo.index.count : geo.attributes.position.count) / 3; (cost[kind] ||= { tris: 0, parts: 0 }); cost[kind].tris += n; cost[kind].parts++; mats.add(mat); }
-  const placed = [], skipped = [];
+  const placed = [], skipped = [], cut = [];
   const doors = (ctx.doors || []).map(([x, z]) => [x, z]);
   // ---------------------------------------------------------------- where a piece may stand
   const blockers = (x, z, rad) => {
@@ -139,6 +140,9 @@ export function buildZeelich29(ctx) {
     for (const [dx, dz] of [[0, 0], [0.5, 0], [-0.5, 0], [0, 0.5], [0, -0.5], [0.9, 0], [-0.9, 0], [0, 0.9], [0, -0.9]]) {
       if (o.fixed && (dx || dz)) break;
       const w = why(x + dx, z + dz, r, o); if (w) { if (dx === 0 && dz === 0) o.first = w; continue; }
+      // (CLUTTER-203's second pass: a piece left out where it would stand: its ground stays reserved, as drawn (cutR: the
+      //  piece's own radius), so every later piece fits exactly as before; listed in R.z29.cut)
+      if (o.cut) { placed.push({ name, x: x + dx, z: z + dz, r: Math.max(r, o.cutR || 0), cut: true }); cut.push(`${name} (${(x + dx).toFixed(2)}, ${(z + dz).toFixed(2)})`); return { cut: true }; }
       const P = new Place(B, x + dx, Y0, z + dz, ry);
       const k0 = kind; kind = name.replace(/^z29-\w+ /, ''); draw(P); kind = k0; addCols(P);
       placed.push({ name, x: x + dx, z: z + dz, r: Math.max(r, P.r || 0) });
@@ -295,7 +299,8 @@ export function buildZeelich29(ctx) {
   // a bin at each bench's end (zeelich.js ZEELICH_SEATS: [x, z, ry]), on the side away from the lamp
   for (const [x, z, ry] of ctx.seats || []) {
     const c = Math.cos(ry), s = Math.sin(ry);
-    for (const side of [1, -1]) { const lx = side * 1.45, bx = x + c * lx, bz = z - s * lx; if (prop('bin', bx, bz, ry, 0.42, (P) => bin(P, { color: '#2f7f86' }), { lane: 3.75, stop: 1.0, door: 1.6 })) break; }
+    const cutBin = cut203('zlBenchBin', x, z);   // (CLUTTER-203's second pass: the plaza's two bench bins; bin() sets P.r 0.45)
+    for (const side of [1, -1]) { const lx = side * 1.45, bx = x + c * lx, bz = z - s * lx; if (prop('bin', bx, bz, ry, 0.42, (P) => bin(P, { color: '#2f7f86' }), { lane: 3.75, stop: 1.0, door: 1.6, cut: cutBin, cutR: 0.45 })) break; }
   }
   // banner poles either side of the gate's street end (zeelich.js buildGateway: x −47.2, the arch's piers at z ±4.1)
   for (const s of [-1, 1]) prop('gate banner', -45.6, s * 5.0, 0, 0.45, (P) => bannerPole(P, { h: 5.0, colors: ['#2f7a84', '#e8b84a', '#f4eee0'] }), { lane: 4.4 });
@@ -403,6 +408,6 @@ export function buildZeelich29(ctx) {
   }
 
   for (const k in cost) cost[k].tris = Math.round(cost[k].tris);
-  R.z29 = { placed: placed.map((p) => p.name), skipped, lines, bands, courts, joins, birds: birds.reduce((t, f) => t + f.n, 0), cost, materials: mats.size };
+  R.z29 = { placed: placed.filter((p) => !p.cut).map((p) => p.name), skipped, cut, lines, bands, courts, joins, birds: birds.reduce((t, f) => t + f.n, 0), cost, materials: mats.size };
   return R.z29;
 }

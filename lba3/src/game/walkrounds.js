@@ -20,6 +20,7 @@ import { WalkNav } from './walknav.js';
 import { Walkers } from './walkers.js';
 import { ZEELICH_SEATS } from './zeelich.js';
 import { ZED_RINGS, ZED_DOOR, CRAB_POT, FELIX_FISH, FELIX_SELL, ZED_COLORS, FELIX_COLORS } from './npcs179world.js';
+import { stopCut203 } from './clutter203.js';   // (CLUTTER-203's second pass: two stops at the well left out)
 
 const A = (x0, z0, x1, z1) => Math.atan2(x1 - x0, z1 - z0);
 // Zeelich's benches (zeelich.js: stone ends, a plank seat at 0.5 m, a tiled back): the seat's top, the back's front face
@@ -132,7 +133,7 @@ export function citadelRoster(game) {
     { id: 'brix', char: 'desertTrader', tint: '#e8e4f0', speed: 0.8, start: 0, color: '#b8d8a0', stops: ok([
       bench('brix_benchE', -35.8, 2.6, [28, 44]),
       look('brix_warm', -33.25, 1.25, -33.25, 0.35, [10, 16], { stage: 1, act: 'warm', gest: ['sigh'] }),   // (the shop's heat post, once it is lit; POLISH-14 b: by the shop's wall north of the door now, he stands on its far side from the door, town.js)
-      look('brix_well', -39.4, -7.6, WELL.x, WELL.z, [6, 10], { gest: ['sigh', 'shrug'] }),
+      !stopCut203('brix_well') && look('brix_well', -39.4, -7.6, WELL.x, WELL.z, [6, 10], { gest: ['sigh', 'shrug'] }),   // (CLUTTER-203, the user 30.11: left out; ?clutter203=old keeps it)
       bench('brix_lane', -47.8, 19.5, [28, 44]),
       look('brix_pump', -45.6, 58.6, -42, 65, [8, 12]),
       bench('brix_lane2', -43.3, 43.4, [24, 36]),
@@ -222,7 +223,8 @@ export function citadelRoster(game) {
         D('tibbo_counter', c.x, c.z, { a: A(c.x, c.z, out.x, out.z), dur: [30, 45] }),
         D('tibbo_bench', b.x, b.z, { a: A(b.x, b.z, out.x, out.z), act: 'tinker', dur: [8, 12] }),
         // (a look at the square's well now and then: the town's news, and who might need darts)
-        ...(W.well ? [D('tibbo_well', W.well.x - 2.2, W.well.z - 1.8, { a: A(W.well.x - 2.2, W.well.z - 1.8, W.well.x, W.well.z), dur: [6, 9] })] : []),
+        // (CLUTTER-203, the user 30.11: left out — his counter and bench stay; ?clutter203=old keeps it)
+        ...(W.well && !stopCut203('tibbo_well') ? [D('tibbo_well', W.well.x - 2.2, W.well.z - 1.8, { a: A(W.well.x - 2.2, W.well.z - 1.8, W.well.x, W.well.z), dur: [6, 9] })] : []),
       ] }];
     })(),
   ];
