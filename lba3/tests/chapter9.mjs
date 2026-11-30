@@ -11,7 +11,7 @@ const log = (...a) => console.log(...a);
 const is = (label, v, ok) => { check(label, !!ok(v), v); return v; };
 const shot = async (n) => { await ev(() => game.renderer.render()); await page.screenshot({ path: n, timeout: 180000 }); };
 const boot = async (mode) => {
-  await page.goto((process.env.GAME_URL || 'http://localhost:8123/') + '?nocine', { waitUntil: 'load', timeout: 180000 });
+  await page.goto((process.env.GAME_URL || 'http://localhost:8123/') + '?nocine' + (process.env.QUERY ? '&' + process.env.QUERY : ''), { waitUntil: 'load', timeout: 180000 });   // (QUERY=puzzles207=1: the suite once with a URL switch on)
   await page.waitForFunction(() => window.game && document.querySelector('#loading').classList.contains('hidden'), null, { timeout: 240000 });
   await page.evaluate(() => { game.testFreeze = true; });
   if (mode) await page.click(`[data-act="${mode}"]`, { timeout: 180000 });
@@ -55,7 +55,15 @@ is('chapter 9 (council) starts on Zeelich, in play, an objective set', await ev(
 await shot('C9-00-dock.png');
 is('the street folk (Mosquibees, moles, triangle heads) stand on the street and talk', await ev(() => ['zbee1', 'zbee2', 'zmole1', 'zmole2', 'ztri1', 'ztri2'].map((id) => { const n = T.npc(id); if (!n) return id + ' missing'; const g = game.physics.groundAt(n.pos.x, n.pos.z, n.pos.y + 1); T.talk(id); return id + (Math.abs(g - n.pos.y) < 0.3 ? ' on the street' : ' OFF THE GROUND') + (game.state === 'play' ? ', talked' : ' STUCK ' + game.state); })), (v) => v.length === 6 && v.every((x) => x.endsWith('on the street, talked')));
 is('Baldino: the petition, back out, an objective set', await ev(() => { const Z = game.rooms.zeelich; const r = T.door(Z.workshopDoor); T.talk('baldino'); const back = T.out(); return [r, game.flags.c9_form, back, T.obj()]; }), (v) => v[0] === 'workshop' && v[1] === true && v[2] === 'zeelich' && v[3].length > 0);
-is("Nara's stamp", await ev(() => { T.talk('nara'); return [game.flags.c9_nara]; }), (v) => v[0] === true);
+// (PUZZLES-207, QUERY=puzzles207=1: Nara wants something off the drill itself; the carbon of test 14 picked from the
+//  "Show Nara" menu (clicked); the carbon still carried after, for the archive)
+const P207 = /puzzles207=(1|on|new)/.test(process.env.QUERY || '');
+if (P207) is("PUZZLES-207: Nara's stamp for the carbon of test 14 (talk, the menu, the carbon clicked); the carbon kept", await ev(() => { const G = game, n = T.npc('nara'), h = G.hero;
+  h.pos.set(n.pos.x + Math.sin(n.angle) * 1.4, n.pos.y, n.pos.z + Math.cos(n.angle) * 1.4); h.onGround = true; h.angle = Math.atan2(n.pos.x - h.pos.x, n.pos.z - h.pos.z); G.step(0.8); T.tap('KeyE'); G.step(0.05);
+  for (let i = 0; i < 80 && G.state === 'dialog'; i++) { G.input.taps.add('KeyE'); G.step(0.05); }
+  const st = G.state, b = [...document.querySelectorAll('#shop .item')].find((x) => /Carbon Copy|בדיקה 14/.test(x.textContent)); b?.click(); G.step(0.2); T.talkAll();
+  return [G.flags.c9_nara, st, !!b, G.story.items().some((x) => x.id === 'tstrip')]; }), (v) => v[0] === true && v[1] === 'shop' && v[2] && v[3]);
+else is("Nara's stamp", await ev(() => { T.talk('nara'); return [game.flags.c9_nara]; }), (v) => v[0] === true);
 is('Oku asks for the mills to be freed (all braked)', await ev(() => { T.talk('oku'); return [game.flags.c9_okuAsk, game.rooms.zeelich.mills.map((m) => m.spinning)]; }), (v) => v[0] === true && v[1].every((m) => m === false));
 is('the three mills freed by the ball', await ev(() => { const G = game, f = G.flags; return G.rooms.zeelich.mills.map((m) => T.hit({ ...m.brake, get done() { return !!f['c9_free_' + m.id]; } })).concat([G.story.cur.millsFree()]); }), (v) => v.slice(0, 3).every((x) => x !== 'FAILED') && v[3] === 3);
 await shot('C9-01-mills.png');

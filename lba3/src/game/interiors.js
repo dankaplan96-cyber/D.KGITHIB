@@ -14,6 +14,7 @@ import { crystalShell, crystalCore, growCrystal, crystalCluster } from './crysta
 import { WL, buildWellWorks } from './wellworks.js';
 import { dressWorkshop } from './workshoplife.js';
 import { windowViewMaterial, windowViewPlane, viewPlaneGeo, TILES as VIEW_TILES } from './windowviews.js';
+import { P207 } from './puzzles207.js';   // (PUZZLES-207, ?puzzles207=1: the old keeper's marks in the lamp room)
 
 export const texMat = (tex, rx, ry, extra = {}) => {
   const t = tex.clone(); t.needsUpdate = true; t.repeat.set(rx, ry);
@@ -2033,6 +2034,25 @@ function buildLightTop(scene, physics) {
   { const [x, z] = pol((50 * Math.PI) / 180, 2.55); k.at(x, 0, z, 0, () => { for (let i = 0; i < 4; i++) k.add(torus(0.22 - i * 0.03, 0.035, 5, 16), MAT.cloth('#c9a66b', '#7a5a30'), 0, 0.035 + i * 0.06, 0, 0, { rx: Math.PI / 2 }); }); B.ccol(x, z, 0.26, 0.3, { noStand: true, seeThrough: true }); }
   { const [x, z] = pol((-15 * Math.PI) / 180, 2.5); B.put(x, z, 0.4, P.crate, 0.5);   // (PLACE-1: -15°, not -20°: it stood 9 cm into the second barrel)
     B.giver('crate', x, z, ['money', 'life', 'magic'], 3, { r: 1.0, top: 0.6 }); }
+
+  // --- PUZZLES-207 (?puzzles207=1): the old keeper's marks, white strokes painted on the dado under three windows: one,
+  //     two, three, his order of the dials; what each window looks out on says which dial (story/chapter2.js). Built only
+  //     with the switch on; one painted colour, merged with the room's own painted parts (no draw of its own).
+  //     R.keeperMarks [{i, x, z, r, mx, my, mz}]: i the order (0..2), x/z/r where Zoé reads it, mx/my/mz the mark itself.
+  R.keeperMarks = [];
+  if (P207) {
+    const paintW = MAT.paint('#ece6d2', 0.75), stroke = new THREE.BoxGeometry(0.05, 0.34, 0.014), my = 0.6, rr = Rr - 0.009;
+    for (const [n, deg] of [[1, 168.75], [2, 303.75], [3, 236.25]]) {
+      const ph = (deg * Math.PI) / 180;
+      for (let j = 0; j < n; j++) {
+        const off = (j - (n - 1) / 2) * 0.1;   // (along the wall: the tangent (cos, -sin))
+        k.add(stroke, paintW, Math.sin(ph) * rr + Math.cos(ph) * off, my, Math.cos(ph) * rr - Math.sin(ph) * off, ph, { rz: (j % 2 ? -0.05 : 0.04) });
+      }
+      const [sx, sz] = pol(ph, Rr - 0.45), [mx, mz] = pol(ph, rr);
+      const w = B.world(mx, mz);
+      R.keeperMarks.push({ i: n - 1, ...B.world(sx, sz), r: 0.95, mx: w.x, my, mz: w.z });
+    }
+  }
 
   // --- light: cool daylight from the glazing, the lamp's warm glow
   B.light('#dceeff', 5, 8, -1.6, 2.3, -1.6);

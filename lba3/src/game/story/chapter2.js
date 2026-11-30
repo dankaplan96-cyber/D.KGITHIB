@@ -22,6 +22,8 @@ import { esmerShuttle } from '../shuttle.js';
 import { crossByShip } from '../travelfilm.js';
 import '../text/ch2.js';
 import '../text/stuck190.js';
+import { P207 } from '../puzzles207.js';   // (PUZZLES-207, ?puzzles207=1: Baldino's call breaks up; Zoé reads the old keeper's marks)
+import '../text/puzzles207.js';
 import { revealBeat, twoShot, solidAt } from './revealcam.js';
 import { LiftThread } from './zeelift.js';
 import { f58, DRONE_EARLY, ZGUARD_PAUSE } from '../fight58.js';
@@ -234,6 +236,8 @@ export class Chapter2 extends ChapterBase {
         if (m) consider(dist(s.x, s.z), s.r + 0.2, { kind: 'c2dial', i: +m[1] - 1, label: 'p_dial' });   // (STUCK-190: the same reach as chapter 14's dials, network.js c10dial: P181f was played here, in chapter 3)
         if (s.id === 'mic') consider(dist(s.x, s.z), s.r, { kind: 'c2mic', label: 'p_mic' });
       }
+      // (PUZZLES-207: the old keeper's three marks under the windows; a separate list, not room.searches)
+      if (P207) for (const m of g.room.keeperMarks || []) consider(dist(m.x, m.z), m.r, { kind: 'p207mark', i: m.i, label: 'p_look' });
     }
   }
 
@@ -272,12 +276,14 @@ export class Chapter2 extends ChapterBase {
         d[it.i] = (d[it.i] + 1) % 3;
         g.room.dials?.[it.i]?.set?.(d[it.i]);
         g.audio.play('select');
-        this.chain([['zoe', 'c2_dial_' + DIAL[d[it.i]]]]);
+        this.chain([['zoe', 'c2_dial_' + DIAL[d[it.i]]]], P207 ? () => this.p207Turned() : undefined);
         return true;
       }
+      case 'p207mark': this.p207Read(it.i); return true;
       case 'c2mic': {
         const d = this.dials || [1, 2, 0];
         if (d.every((v, i) => v === SOLUTION[i])) this.broadcast();
+        else if (P207) this.p207Wrong();
         else {
           // (STUCK-190: from the second wrong try, a plainer word: which dial is which word)
           g.audio.play('deny'); this._micWrong = (this._micWrong || 0) + 1;
@@ -451,6 +457,7 @@ export class Chapter2 extends ChapterBase {
     this.saved = { behaviour: h.behaviour, hasBall: h.hasBall };
     this.story.refreshCast({ walk: true });
     this.dials = [1, 2, 0];
+    this._p207t = 0; this._p207turns = 0; this._p207gt = 0;
     g.rooms.lighttop.dials?.forEach((d, i) => d.set?.(this.dials[i]));
     g.rooms.lighttop.transmitter?.setOn?.(false);
     g.startTransition(() => {
@@ -480,6 +487,53 @@ export class Chapter2 extends ChapterBase {
       g.updateObjective();
       g.save(false);
     });
+  }
+
+  // ---------------------------------------------------------------- PUZZLES-207: the old keeper's marks (?puzzles207=1)
+  // Baldino's call breaks up after "first... the old keeper". Under three of the windows the keeper painted one, two and
+  // three strokes (interiors.js R.keeperMarks): the order; Zoé, reading one, says what that window looks out on (the
+  // sunrise, the sea, the sky where the stars come out): the dial. The ladder, so nobody is stuck: (1) her own line on
+  // the way in, "he must have marked it"; (2) the unread marks glint, and she points one out: after three dial turns
+  // with no mark read, after 40 s in the room with none, or after the first wrong broadcast; (3) the second wrong
+  // broadcast: Baldino comes back through, "sun, wave, star" (the old c2_radio_wrong); (4) the third: STUCK-190's plain
+  // toast. The flags p207_marks (a bit per mark read), p207_wrong, p207_glint are saved; the outcome is c2_broadcast.
+  p207Marks() { const b = this.f.p207_marks || 0; return (b & 1) + ((b >> 1) & 1) + ((b >> 2) & 1); }
+  p207Read(i) {
+    const g = this.game, f = this.f, h = g.hero, m = g.room?.keeperMarks?.find((x) => x.i === i);
+    if (!m) return;
+    h.angle = Math.atan2(m.mx - h.pos.x, m.mz - h.pos.z);
+    f.p207_marks = (f.p207_marks || 0) | (1 << i);
+    g.audio.play('select');
+    this.chain([['zoe', 'p207_mark_' + (i + 1)]], () => g.updateObjective());
+  }
+  p207Turned() { if (!this.f.p207_marks && (this._p207turns = (this._p207turns || 0) + 1) >= 3) this.p207Glint(); }
+  p207Glint() {
+    const f = this.f;
+    if (this.p207Marks() >= 3) return;
+    const first = !f.p207_glint;
+    f.p207_glint = true; this._p207gt = 0;
+    if (first) this.chain([['zoe', 'p207_zoe_glint']]);
+  }
+  p207Wrong() {
+    const g = this.game, f = this.f, n = (f.p207_wrong = (f.p207_wrong || 0) + 1);
+    g.audio.play('deny');
+    this.chain([['zoe', 'c2_mic_wrong'], ...(n >= 2 ? [['balradio', 'c2_radio_wrong']] : [])], () => {
+      if (n === 1) this.p207Glint();
+      if (n >= 3) g.hud.toast('p190_c2_mic2');
+    });
+  }
+  // per frame in Zoé's segment: the timer of rung 2, and the glint on the marks not read yet (particles only)
+  p207Tick(dt) {
+    const g = this.game, f = this.f, R = g.room;
+    if (!P207 || R?.id !== 'lighttop' || !f.c2_zoeStart || f.c2_broadcast || g.state !== 'play' || g.trans) return;
+    this._p207t = (this._p207t || 0) + dt;
+    if (!f.p207_marks && !f.p207_glint && this._p207t > 40) this.p207Glint();
+    if (!f.p207_glint || this.p207Marks() >= 3) return;
+    this._p207gt = (this._p207gt || 0) - dt;
+    if (this._p207gt > 0) return;
+    this._p207gt = 2.2;
+    const y0 = R.group?.position?.y || 0;
+    for (const m of R.keeperMarks || []) if (!((f.p207_marks || 0) & (1 << m.i))) g.particles?.burst(m.mx, y0 + m.my, m.mz, '#fff4c8', 8, 0.6);
   }
 
   // ---------------------------------------------------------------- platform
@@ -633,12 +687,13 @@ export class Chapter2 extends ChapterBase {
     if (!this.reached()) return;
     this.lift.update(dt);
     this.depotTick(dt);
+    this.p207Tick(dt);
     // a save made during Zoe's segment resumes before it (in the workshop, as Twinsen)
     if (g.room?.id === 'lighttop' && !f.c2_zoeStart && g.state === 'play' && !g.trans) g.enterRoom(g.regions.has('workshop') ? 'workshop' : 'zeelich', null, true);
   }
   onEnterRoom(id) {
     const f = this.f;
-    if (id === 'lighttop' && f.c2_zoeStart && !f.c2_broadcast) this.chain([['zoe', 'c2_zoe_in'], ['balradio', 'c2_radio_freq']]);
+    if (id === 'lighttop' && f.c2_zoeStart && !f.c2_broadcast) this.chain(P207 ? [['zoe', 'c2_zoe_in'], ['balradio', 'p207_radio_cut'], ['zoe', 'p207_zoe_cut']] : [['zoe', 'c2_zoe_in'], ['balradio', 'c2_radio_freq']]);
   }
   applyFlags() {
     const f = this.f, RG = this.game.regions;
@@ -670,7 +725,7 @@ export class Chapter2 extends ChapterBase {
     const back = n && f.c2_shield ? this.sub(this.millsFreed() >= 3, 'c2_sub_free', { n: this.millsFreed() }) : '';
     if (f.c2_veskDown) return this.goal('c2_obj_shaft') + back;
     if (f.c2_shield) return this.goal('c2_obj_vesk') + back;
-    if (f.c2_zoeStart && !f.c2_broadcast) return this.goal('c2_obj_zoe');
+    if (f.c2_zoeStart && !f.c2_broadcast) return this.goal('c2_obj_zoe') + (P207 ? this.sub(this.p207Marks() >= 3, 'p207_sub_marks', { n: this.p207Marks() }) : '');
     if (f.c2_key) return n < 3 ? this.goal('c2_obj_mills', { n }) : this.goal('c2_obj_gate');
     if (f.c2_cog && f.c2_cyl) return this.goal('c2_obj_build') + this.sub(n >= 3, 'c2_sub_mills', { n });
     if (f.c2_plan) return this.goal('c2_obj_parts') + this.sub(f.c2_cog, 'c2_sub_cog') + this.sub(f.c2_cyl, 'c2_sub_cyl') + this.sub(n >= 3, 'c2_sub_mills', { n });

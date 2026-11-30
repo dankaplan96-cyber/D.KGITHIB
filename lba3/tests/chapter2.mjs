@@ -9,7 +9,7 @@ const log = (...a) => console.log(...a);
 const is = (label, v, ok) => { check(label, !!ok(v), v); return v; };
 const shot = async (n) => { await ev(() => game.renderer.render()); await page.screenshot({ path: n, timeout: 180000 }); };
 const boot = async (mode) => {
-  await page.goto((process.env.GAME_URL || 'http://localhost:8123/') + '?nocine', { waitUntil: 'load', timeout: 180000 });
+  await page.goto((process.env.GAME_URL || 'http://localhost:8123/') + '?nocine' + (process.env.QUERY ? '&' + process.env.QUERY : ''), { waitUntil: 'load', timeout: 180000 });   // (QUERY=puzzles207=1: the suite once with a URL switch on)
   await page.waitForFunction(() => window.game && document.querySelector('#loading').classList.contains('hidden'), null, { timeout: 240000 });
   await page.evaluate(() => { game.testFreeze = true; });
   if (mode) await page.click(`[data-act="${mode}"]`, { timeout: 180000 });
@@ -73,6 +73,12 @@ is('the three mills braked by the ball', await ev(() => game.rooms.zeelich.mills
 await ev(() => { const G = game, Z = G.rooms.zeelich; if (G.rooms.workshop) { T.tp(Z.workshopDoor.x, Z.workshopDoor.z + 0.01); G.step(1.5); T.talkAll(); } T.talk('baldino'); for (let i = 0; i < 120 && G.trans; i++) G.step(1 / 30); G.step(0.5); T.talkAll(); });
 is("the override key made; Zoé's segment in the lighthouse top", await ev(() => [game.flags.c2_key, game.flags.c2_zoeStart, game.room?.id, game.hero.body]), (v) => v[0] === true && v[1] === true && v[2] === 'lighttop' && v[3] === 'zoe');
 await shot('C2-02-zoe.png');
+// (PUZZLES-207, QUERY=puzzles207=1: Baldino's call breaks up; Zoé reads the old keeper's three marks under the windows,
+//  E at each, before the dials are set; with the switch off there are none)
+const P207 = /puzzles207=(1|on|new)/.test(process.env.QUERY || '');
+if (P207) is("PUZZLES-207: the call breaks up; Zoé reads the old keeper's three marks (E at each): one, two, three strokes", await ev(() => { const G = game, R = G.room, out = [];
+  for (const m of R.keeperMarks || []) { T.tp(m.x, m.z, Math.atan2(m.mx - m.x, m.mz - m.z)); T.tap('KeyE'); G.step(0.1); out.push((document.querySelector('#dialog')?.textContent || '').slice(0, 40)); T.talkAll(); }
+  return [G.flags.p207_marks, out]; }), (v) => v[0] === 7 && v[1].length === 3 && v[1].every((s) => s.length > 0));
 await ev(() => { const G = game, R = G.room; if (R?.id !== 'lighttop') return;
   const use = (id, n = 1) => { const s = R.searches.find((x) => x.id === id); for (let k = 0; k < n; k++) { T.tp(s.x, s.z); T.tap('KeyE'); G.step(0.1); T.talkAll(); } };
   // dials start at [1,2,0] (wave, star, sun): wrong first, then set sun/wave/star

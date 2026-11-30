@@ -5704,6 +5704,31 @@ Object.assign(STR.he, {
   p205_how_jar: 'הכד של ברוסק: ליד שפת מי הנווה לוחצים {e} כדי למלא אותו',
 });
 
+// ---- he/puzzles207.js
+// Hebrew for ../puzzles207.js (HE-TEXT, docs/lba-maturity/HE-TEXT.md): same keys, same placeholders, same number of
+// entries in a list. A key missing here shows the English.
+
+Object.assign(STR.he, {
+  // ---- chapter 3: the lighthouse, the old keeper's marks
+  p207_radio_cut: 'זואי, את שומעת אותי? החוגות הולכות לפי סדר, קודם... השומר הזקן... (רחש)',
+  p207_zoe_cut: 'בלדינו? הוא נעלם. השומר הזקן... הוא בטח סימן את הסדר איפשהו כאן.',
+  p207_zoe_glint: 'רגע. משהו צבוע שם מתחת לחלון.',
+  p207_mark_1: 'קו אחד, צבוע מתחת לחלון הזה. הוא פונה למקום שבו השמש עולה: המבט הראשון של השומר בכל יום.',
+  p207_mark_2: 'שני קווים. ממש למטה, הים מתגלגל אל הסלעים, גל אחרי גל.',
+  p207_mark_3: 'שלושה קווים. מהצד הזה אין כלום חוץ משמיים פתוחים. כשהפנס דולק, שם יוצאים הכוכבים.',
+  p207_sub_marks: 'הסימנים של השומר הזקן ({n}/3)',
+  // ---- chapter 9: Nara's stamp, for something off the drill
+  p207_nara_want: 'מילים, טווינסן. גם לפרויקט יש מילים, ויפות יותר. תראה לי משהו מהמקדחה עצמה, משהו שהצוותים יכירו, ותקבל את הפרח שלי.',
+  p207_nara_wait: 'משהו מהמקדחה, טווינסן. אז תקבל את הפרח שלי.',
+  p207_nara_no: 'זה לא יגיד כלום לצוותים. משהו מהמקדחה עצמה.',
+  p207_tw_think: 'מהמקדחה עצמה... החזקתי בידיים את עמדת הבדיקה שלה, באי המדברי.',
+  p207_tw_show: 'זה יצא מהרשם בעמדת בדיקת הקידוח. הקו העליון הוא המקדחה נעצרת. התחתון הוא האדמה, אחרי שהיא נעצרה.',
+  p207_nara_yes: 'שלוש, הפסקה, עוד שלוש... הצוותים מדברים על דפיקה באדמה בין המשמרות, ומנהלי העבודה קוראים לזה התייצבות. תן לי את העתירה.',
+  p207_m_title: 'להראות לנרה',
+  p207_m_none: 'עוד כלום',
+  p207_how_strip: 'לדבר עם נרה ולהראות לה את ההעתק של בדיקה 14.',
+});
+
 // ---- he/quietchannel.js
 // Hebrew for ../quietchannel.js (HE-TEXT, docs/lba-maturity/HE-TEXT.md): same keys, same placeholders, same number of
 // entries in a list. A key missing here shows the English.
