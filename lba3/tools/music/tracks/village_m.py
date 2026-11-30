@@ -1,34 +1,39 @@
 """Citadel Village, "mysterious" variant (MUSIC-208, 30.11.2026; behind ?music208=1, docs/lba-maturity/MUSIC-208.md).
 
 The same piece as village.py, bar for bar (6/8, 4 + 76 bars, the same tempo and loop points): its three tunes (VA,
-VB with Twinsen's hook at bar 25, VC) at the same bars, note for note, but the jig becomes a barcarolle. The oom-pah
+VB with Twinsen's hook at bar 25, VC) at the same bars (each first statement note for note, some repeats in long notes), but the jig becomes a barcarolle. The oom-pah
 bass and the off-beat accordion go: a nylon guitar rocks in broken chords, the bass holds each bar, a soft pad and
 strings sustain, a bass drum and a shaker mark only the two big beats. The town tune is reharmonised toward E minor
 (Em7, Cmaj7, Bm7, Am7, Em9 under the same G-major notes), so it starts in shadow and comes home to G at the end of each
 phrase. The staccato xylophone, bouncing bassoon and wood block of the B strain become a legato flute over the harp.
-The E-minor strain keeps its harmony, on the English horn. Original, written by hand.
+The repeats of the town tune and the B strain go in long notes (the tune's skeleton); the guitar plays a note a
+beat. The E-minor strain keeps its harmony, on the English horn. Original, written by hand.
 
   intro  1-4   guitar, pad, the clarinet's pickup (as in the original)
   A1     5-12  the town tune, clarinet
-  A2    13-20  the tune on the flute, the clarinet's low countermelody, harp
+  A2    13-20  the tune in long notes on the flute, the clarinet's low countermelody, harp
   B1    21-28  E minor -> G: the B strain legato on the flute over the harp (bar 25: the hook), cello holds
-  B2    29-36  the B strain on muted strings, the celesta answers
+  B2    29-36  the B strain in long notes on the strings, the celesta answers
   C1    37-44  E minor: the English horn over the guitar, the cello's line
   C2    45-52  the same on the clarinet and violas, the pad
   A3    53-60  the tune on the violins, a bandoneon and a choir holding the chords
   B3    61-68  the clarinet with the B strain, celesta on the hook
-  A4    69-76  the tune on the pan flute, lighter
+  A4    69-76  the tune in long notes on the pan flute, lighter
   link  77-80  guitar and pad back to bar 5
 """
 from score import Song, P, pad, arp, bassline, groove
 from tracks.village import VA, VB, VC, VC_CH
 
-VA_CH = 'Em7 | Cmaj7 | Bm7 Am7 | Em | G6 | Em9 | Am7 D7sus4 | G'
-VB_CH = 'Em9 | Am7 | Bm7 G | Em7 | Cadd9 | Am7 | D | G'
+VA_CH = 'Em7 | Cmaj7 | Bm7 | Em | G6 | Em9 | Am7 | G'
+VB_CH = 'Em7 | Am7 | G | Em7 | Cadd9 | Am7 | D | G'
+# the repeats in long notes (the tune's skeleton: its first note of each half-bar), so only the first statement of each
+# strain runs in eighths
+VA_LONG = 'D5:q. B4:q. | E5:q. D5:q. | F#5:q. A4:q. | B4:h. | D5:q. B4:q. | G5:q. F#5:q. | A5:q. C5:q. | G4:h.'
+VB_LONG = 'B4:q. G5:q. | E5:q. C5:q. | D5:q. A5:q. | G5:q. D5:q. | E5:q. C6:q. | A5:q. E5:q. | F#5:q. D5:q. | G5:q. r:q.'
 CL_LOW = ("G4:q. B4:q. | E4:q. G4:q. | F#4:q. E4:q. | G4:e A4:e B4:e E4:q. | E4:q. G4:q. | G4:q. F#4:e E4:e D4:e |"
           "C4:q. D4:q. | D4:q. r:q.")
-CELLO_C = 'B3:q. G3:q. | E3:q. G3:q. | F#3:q. A3:q. | B3:q. D4:q. | C4:q. B3:q. | A3:q. E3:q. | F#3:q. B3:q. | G3:q. B3:q.'
-ROCK = '0 1 2 3 2 1'
+CELLO_C = 'B3:q. G3:q. | E3:q. G3:q. | F#3:q. A3:q. | B3:q. D4:q. | C4:q. G3:q. | A3:q. E3:q. | F#3:q. B3:q. | G3:q. B3:q.'
+ROCK = '0 r 2 r 1 r'   # (one note a beat: the old jig's guitar played six)
 PULSE = {'bd': 'x...........', 'shaker': 'o.....o.....'}
 
 
@@ -91,7 +96,7 @@ def song():
 
     # ------------------------------------------------------------ A2 (13-20): flute, the clarinet low, harp
     fl.dyn(13, 'mp')
-    fl.line(13, VA)
+    fl.line(13, VA_LONG)
     cl.dyn(13, 'p')
     cl.line(13, CL_LOW)
     hp.dyn(13, 'p')
@@ -116,7 +121,7 @@ def song():
 
     # ------------------------------------------------------------ B2 (29-36): muted strings, celesta answers
     vn.dyn(29, 'mp')
-    vn.line(29, VB)
+    vn.line(29, VB_LONG)
     ce.dyn(29, 'p')
     ce.line(32, 'r:q. B5:e A5:e G5:e')
     ce.line(36, 'r:q. D6:e B5:e G5:e')
@@ -165,7 +170,7 @@ def song():
 
     # ------------------------------------------------------------ A4 (69-76): pan flute, lighter
     pf.dyn(69, 'mp')
-    pf.line(69, VA)
+    pf.line(69, VA_LONG)
     bed(69, 77, 'p')
     st.dyn(69, 'pp')
     pad(st, 69, 77, n=2, low=P('B2'), high=P('B3'))

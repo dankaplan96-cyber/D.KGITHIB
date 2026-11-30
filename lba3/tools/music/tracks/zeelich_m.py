@@ -2,7 +2,7 @@
 
 The same piece as zeelich.py, bar for bar (A lydian, 7/8 grouped 2+2+3, 150, 4 + 56 bars, the same loop points): the
 cloud tune (ZA) on the ocarina, the koto's F#-minor strain (ZB) and Twinsen's hook bent into 7/8 (ZC) at the same
-bars, note for note. Zeelich was already strange; this variant gives it room. The kit groove (kick, bongos, congas,
+bars (first statements note for note; two repeats in long notes). Zeelich was already strange; this variant gives it room. The kit groove (kick, bongos, congas,
 shaker on every eighth) becomes a soft hand drum on the bar's first and last group; the kalimba plays its ostinato
 with rests in it and only where the tune is quiet; the bass holds each chord instead of sliding; glass, a halo pad
 and a soft choir hold the lydian chords. The cloud tune leans on F# minor (F#m9 under its third bar, where the original
@@ -12,21 +12,22 @@ the flute an octave down. Original, written by hand.
 
   intro  1-4   glass pad, the kalimba alone, a hand drum enters
   A      5-12  the cloud tune, ocarina
-  A'    13-20  the tune on the vibraphone and the flute, the violins' held line
+  A'    13-20  the tune in long notes (its skeleton) on the vibraphone and the flute, the violins' held line
   B     21-28  F# minor: the koto's tune, the sitar's answers, a choir
   B'    29-36  the same on the violins and the koto, the kalimba
   C     37-44  Twinsen's hook in 7/8 lydian, celesta and harp, halo pad
   C'    45-52  the hook on the vibraphone and the low flute
-  A''   53-60  the cloud tune on the ocarina and violins, thinning to the loop point (bar 5)
+  A''   53-60  the cloud tune on the ocarina, the violins below it in long notes, thinning to the loop point (bar 5)
 """
 from score import Song, P, pad, arp, bassline, groove
 from tracks.zeelich import ZA, ZB, ZC, ZC_CH, SITAR
 
 ZA_CH = 'Aadd9 | B/A | F#m9 | F#m7 | Aadd9 | Aadd9 | G#m7:h C#m7:q. | B'
 ZB_CH = 'Dadd9/F# | E | D | C#m | Dadd9/F# | D | A:h E:q. | E'
+ZA_LONG = 'E5:q A5:q E5:q. | D#5:q F#5:q B5:q. | C#6:q A5:q E5:q. | F#5:q E5:q C#5:q. | E5:q A5:q D#6:q. | E6:q. D#6:q B5:q | B5:q G#5:q C#6:q. | B5:q. r:q r:q'
 OSTI = '0 2 1 r 0 r r'
 HAND = {'conga': 'x.............', 'tumba': '........x.....', 'shaker': '....o.........'}
-VN_A = ('C#4:q. D#4:q. r:e | D#4:q. F#4:q. r:e | E4:q. C#4:q. r:e | C#4:q. A3:q. r:e |'
+VN_A = ('C#4:q. B3:q. r:e | D#4:q. F#4:q. r:e | E4:q. C#4:q. r:e | C#4:q. A3:q. r:e |'
         'C#4:q. E4:q. r:e | F#4:q. D#4:q. r:e | D#4:q. E4:q. r:e | D#4:q. F#4:q. r:e')
 
 
@@ -92,9 +93,9 @@ def song():
 
     # ------------------------------------------------------------ A' (13-20): vibraphone + flute, violins held
     vb.dyn(13, 'mp')
-    vb.line(13, ZA)
+    vb.line(13, ZA_LONG)
     fl.dyn(13, 'p')
-    fl.line(13, ZA, transpose=-12)
+    fl.line(13, ZA_LONG, transpose=-12)
     vn.dyn(13, 'p')
     vn.line(13, VN_A)
     hl.dyn(13, 'pp')
@@ -145,9 +146,9 @@ def song():
     oc.dyn(53, 'mp')
     oc.line(53, ZA)
     vn.dyn(53, 'p')
-    vn.line(53, ZA, transpose=-12)
+    vn.line(53, ZA_LONG, transpose=-12)
     hp.dyn(53, 'p')
-    arp(hp, 53, 61, '0 1 2 3 2 1 0', step=0.5, n=4, low=P('A3'), high=P('A5'), length=0.9)
+    arp(hp, 53, 61, '0 1 2 1 2 1 0', step=0.5, n=3, low=P('A3'), high=P('A4'), length=0.9)
     gl.dyn(53, 'pp')
     pad(gl, 53, 61, n=3, low=P('C#4'), high=P('C#5'))
     bed(53, 59, 'mp', osti=False)

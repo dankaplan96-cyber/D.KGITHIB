@@ -236,7 +236,7 @@
    "sampleRate": 48000,
    "duration": 104.68,
    "lufs": -17.5,
-   "truePeak": -5.1,
+   "truePeak": -5.09,
    "limiterGR": 0.0,
    "bytes": 1466304,
    "bars": [
@@ -296,7 +296,7 @@
    "loopStartSample": 552960,
    "loopEndSample": 4976640,
    "loopLength": 92.16,
-   "seamMaxDiff": 1.5837061482538994e-07
+   "seamMaxDiff": 1.5851790836213242e-07
   },
   "facility": {
    "file": "facility.mp3",
@@ -878,7 +878,7 @@
    "sampleRate": 48000,
    "duration": 101.0,
    "lufs": -17.0,
-   "truePeak": -3.28,
+   "truePeak": -3.26,
    "limiterGR": 0.0,
    "bytes": 1414896,
    "bars": [
@@ -943,7 +943,7 @@
    "loopStartSample": 576000,
    "loopEndSample": 4800000,
    "loopLength": 88.0,
-   "seamMaxDiff": 4.061030462208792e-05
+   "seamMaxDiff": 4.072778657950721e-05
   },
   "main_theme": {
    "file": "main_theme.mp3",
@@ -1089,7 +1089,7 @@
    "loopStartSample": 720384,
    "loopEndSample": 4836864,
    "loopLength": 85.76,
-   "seamMaxDiff": 5.2913223769421314e-05
+   "seamMaxDiff": 5.2923582015682036e-05
   },
   "mountain": {
    "file": "mountain.mp3",
@@ -1725,7 +1725,7 @@
    "sampleRate": 48000,
    "duration": 101.485,
    "lufs": -17.0,
-   "truePeak": -4.81,
+   "truePeak": -5.46,
    "limiterGR": 0.0,
    "bytes": 1421616,
    "bars": [
@@ -1827,7 +1827,7 @@
    "loopStartSample": 609840,
    "loopEndSample": 4823280,
    "loopLength": 87.78,
-   "seamMaxDiff": 6.983000401805661e-07
+   "seamMaxDiff": 5.061442453144216e-06
   },
   "well": {
    "file": "well.mp3",
@@ -2234,7 +2234,7 @@
    "loopStartSample": 672000,
    "loopEndSample": 4435200,
    "loopLength": 78.4,
-   "seamMaxDiff": 3.550233148630344e-06
+   "seamMaxDiff": 5.419379979207384e-06
   }
  }
 }

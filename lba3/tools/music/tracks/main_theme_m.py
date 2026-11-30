@@ -26,7 +26,7 @@ C_LEAD = ("B4:q. C#5:e D5:q G5:q~ | G5:h F#5:q D5:q | E5:w | r:w |"
           "C5:q D5:q E5:q A5:q~ | A5:h G5:q E5:q | F#5:w | r:h r:q A4:q")
 CELESTA_C = {32: 'r:q G5:e A5:e B5:q E6:q', 36: 'r:h C#6:e E6:e A6:q'}
 CELLO_CTR = ("F#3:h A3:h | B3:h. A3:q | A3:h E3:q C#3:q | D3:q. E3:e F#3:q A3:q |"
-             "A3:h F#3:h | F#3:h G3:h | G3:h E3:q C#3:q | D3:h. r:q")
+             "A3:h F#3:h | B2:h D3:h | B3:h A3:q C#3:q | D3:h. r:q")
 PULSE = {'bd': 'x...............', 'shaker': 'o...o...o...o...'}
 
 

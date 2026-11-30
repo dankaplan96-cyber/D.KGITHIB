@@ -1,7 +1,7 @@
 """Island Exploration, "mysterious" variant (MUSIC-208, 30.11.2026; behind ?music208=1, docs/lba-maturity/MUSIC-208.md).
 
 The same piece as island.py, bar for bar (C, 4/4, 120, 2 + 44 bars, the same loop points): the walking tune (IA), the
-A-minor strain (IB) and Twinsen's theme in C at the same bars, note for note. The sunny strum, bouncing bass, marimba
+A-minor strain (IB) and Twinsen's theme in C at the same bars (first statements note for note; the flute's repeat in long notes). The sunny strum, bouncing bass, marimba
 and congas go: a fingerpicked nylon guitar and the harp move in eighths, the bass holds each chord, pads and a soft
 choir sustain, a bass drum on one and a shaker on the beat. The tune is reharmonised toward A minor (Am7, Fmaj7, Em7,
 Dm7 under the same C-major notes), so the walk starts in the shade and each phrase lands on Cadd9; the bridge ends on
@@ -10,7 +10,7 @@ G7 back into Am7 instead of home. Twinsen's theme (bars 27-34) gets the same mod
 
   intro  1-2   guitar, pad
   A      3-10  the walking tune, clarinet
-  A'    11-18  the tune on the flute, harp, celesta at the phrase ends
+  A'    11-18  the tune in long notes on the flute (its skeleton), harp, celesta at the phrase ends
   B     19-26  A minor: English horn, the violins' line underneath, harp
   C     27-34  Twinsen's theme in C on a soft horn, violins, choir; a timpani roll instead of hits
   A''   35-46  the tune on the recorder over the violins (12 bars: the last four a quiet walk back to bar 3)
@@ -19,8 +19,9 @@ from score import Song, P, pad, arp, bassline, groove, roll
 from themes import TWIN_A, shift
 from tracks.island import IA, IB
 
-IA_CH = 'Am7 | Fmaj7 | Em7 | Am | Fmaj7 | Dm7 | Dm7 Em7 | Cadd9'
-IB_CH = 'Am9 | Em7 | Fmaj7 | C/E | Dm9 | Em7 | Am Fmaj7 | G7sus4'
+IA_CH = 'Am7 | Fmaj7 | Em7 | Am | Am7 | Dm7 | Dm7 Em7 | Cadd9'
+IA_LONG = 'G4:q E5:q G5:h | A5:h. C5:q | D5:h G5:h | E5:h C5:h | A4:q E5:q A5:h | F5:h. C5:q | F5:h D5:q B4:q | C5:h. r:q'
+IB_CH = 'Am9 | Em7 | Fmaj7 | C/E | Dm9 | Em7 | Am | G7sus4'
 TW_CH = 'Am9 | Fadd9 | Em7 | Fmaj7#11 | Am9 | Fmaj7 | Dm9 Em7 | Cadd9'
 PICK = '0 2 1 3 2 1 3 2'
 PULSE = {'bd': 'x...............', 'shaker': 'o...o...o...o...'}
@@ -78,7 +79,7 @@ def song():
 
     # ------------------------------------------------------------ A' (11-18): flute, harp, celesta
     fl.dyn(11, 'mp')
-    fl.line(11, IA)
+    fl.line(11, IA_LONG)
     hp.dyn(11, 'p')
     arp(hp, 11, 19, '0 1 2 3 4 3 2 1', step=0.5, n=5, low=P('A2'), high=P('C5'), length=0.9)
     ce.line(14, 'r:h. E5:e G5:e')
@@ -91,7 +92,7 @@ def song():
     eh.dyn(19, 'mp')
     eh.line(19, IB)
     vn.dyn(19, 'p')
-    vn.line(19, 'C4:h E4:h | B3:h. D4:q | C4:h A3:h | G3:h C4:h | A3:h F4:h | D4:h B3:h | C4:h C4:h | D4:h. r:q')
+    vn.line(19, 'C4:h E4:h | B3:h. D4:q | C4:h A3:h | G3:h C4:h | A3:h C4:h | D4:h B3:h | C4:h C4:h | D4:h. r:q')
     hp.dyn(19, 'p')
     arp(hp, 19, 27, '0 1 2 3 2 1 2 3', step=0.5, n=4, low=P('A3'), high=P('A5'), length=0.9)
     wp.dyn(19, 'pp')
