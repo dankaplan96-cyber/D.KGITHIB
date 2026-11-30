@@ -22,7 +22,8 @@ import { C168 } from './chars168.js';
 const Q = typeof location !== 'undefined' ? location.search : '';
 // (`?charsharp=2`: the same look stronger, a darker and wider line and more form, for the user to compare: uniforms only,
 //  the same program)
-const LEVEL = (/[?&]charsharp=([12])\b/.exec(Q) || [])[1] | 0;
+// (the user approved 30.11: level 1 the default; ?charsharp=2 stronger, ?charsharp=old the look before)
+const LEVEL = /[?&]charsharp=old\b/.test(Q) ? 0 : +((/[?&]charsharp=([12])\b/.exec(Q) || [])[1] || 1);
 export const CS = {
   on: LEVEL > 0 && !/[?&]charsharp=old\b/.test(Q) && C168.on,
   level: LEVEL,

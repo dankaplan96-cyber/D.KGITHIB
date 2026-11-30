@@ -54,12 +54,12 @@ if (process.env.SERVE) await serveLocal(page);   // (SERVE=1: this checkout's fi
 const errs = watchPage(page);
 const ev = (f, a) => page.evaluate(f, a);
 const { check, done } = checker({ info: 'always' });
-const CUT = process.env.OPENING === 'classic' ? 'classic' : /^(old|notebook)$/.test(process.env.OPENING || '') ? 'notebook' : process.env.OPENING === 'frame' ? 'frame' : '188';
+const CUT = process.env.OPENING === 'classic' ? 'classic' : /^(old|notebook)$/.test(process.env.OPENING || '') ? 'notebook' : /^(188|new)$/.test(process.env.OPENING || '') ? '188' : 'frame';   // (the framed film the default since 30.11; OPENING=188 the rebuilt film alone)
 const R188 = CUT === '188' || CUT === 'frame';   // (OPENING-FRAME: the rebuilt film's body, F0 s later)   // (OPENING-188: the rebuilt film is the default on its branch; OPENING=old the notebook cut, OPENING=classic the classic film)
 
 const boot = async (mode, clear = true) => {
   // (OPENING=classic: the old film, ?opening=classic; the notebook cut is the default)
-  await page.goto((process.env.GAME_URL || 'http://localhost:8123/') + (CUT === 'classic' ? '?opening=classic' : CUT === 'notebook' ? '?opening=old' : CUT === 'frame' ? '?opening=frame' : ''), { waitUntil: 'load', timeout: +(process.env.GOTO_MS || 180000) });   // (GOTO_MS: a loaded machine's page load)
+  await page.goto((process.env.GAME_URL || 'http://localhost:8123/') + (CUT === 'classic' ? '?opening=classic' : CUT === 'notebook' ? '?opening=old' : CUT === '188' ? '?opening=188' : ''), { waitUntil: 'load', timeout: +(process.env.GOTO_MS || 180000) });   // (GOTO_MS: a loaded machine's page load)
   await page.waitForFunction(() => window.game && document.querySelector('#loading').classList.contains('hidden'), null, { timeout: +(process.env.BOOT_MS || 240000) });
   if (clear) await ev(() => localStorage.clear());
   await ev(() => { game.testFreeze = true; });

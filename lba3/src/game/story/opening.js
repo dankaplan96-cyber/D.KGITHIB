@@ -51,8 +51,9 @@ export const openingCut = () => {
     // (merged 29.11 behind ?opening=new until the user approves it: the notebook cut stays the default)
     // (the user approved the new film 29.11: the default; ?opening=old (or notebook) plays the notebook cut)
     // (OPENING-FRAME, the user 29.11: the rebuilt film framed by Arthur's notebook; ?opening=frame until the user approves it)
-    return v === 'classic' ? 'classic' : v === 'old' || v === 'notebook' ? 'notebook' : v === 'frame' ? 'frame' : '188';
-  } catch { return '188'; }
+    // (the user approved the framed film 30.11: the default; ?opening=188 plays the rebuilt film without the notebook)
+    return v === 'classic' ? 'classic' : v === 'old' || v === 'notebook' ? 'notebook' : v === '188' || v === 'new' ? '188' : 'frame';
+  } catch { return 'frame'; }
 };
 // OPENING-188: the rebuilt film's clock. Its new shots (the cold open, the dawn, the ship, the drill and the vein, the rise to the
 // title) are written on the scene's own clock; the beats it keeps from the classic film are written on that film's clock
