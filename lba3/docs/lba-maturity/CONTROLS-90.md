@@ -46,11 +46,13 @@ understand and to map". Built on CONTROLS-157. Branch `ui/controls-90`; nothing 
   - **Reset to Defaults** now acts on the tab it is on.
   - Every hint follows the new buttons (`PAD_CTRL` is updated).
   - Menus keep the physical A (OK) and B (back) whatever is bound, so nobody is locked out of a menu.
-  - On this tab a short B lights the strip, and **holding B for 0.6 s** (or Menu) goes back. LB/RB light the strip there
-    instead of turning the tab. The tab bar is reached with the arrows: it is last in the list, and Up from the first
+  - On this tab B lights the strip, and **only Menu** goes back (the user, 30.11: the hold of B for 0.6 s is gone; the
+    page's line says "on this page Menu goes back"). LB/RB light the strip there instead of turning the tab. The tab bar is reached with the arrows: it is last in the list, and Up from the first
     row reaches it.
 - **Settings → Controls → Gamepad → Vibration (new):**
-  - Off by default, as the game always was.
+  - **On by default** (the user, 30.11). Settings are stored whole, so every settings saved before hold the old default,
+    Off, chosen or not: a marker (`rumbleV`) moves a stored Off to On once; a choice made after that stays. (A player who
+    chose Off on purpose before 30.11 gets On once and can turn it off again.)
   - On: a short rumble on the pad in use when Twinsen is hit, longer for a heavy hit.
 - **Keyboard:** the page is unchanged (rebinding, conflicts and Reset as before).
 - **CONTROLS-157's known limits closed:**
@@ -69,8 +71,24 @@ understand and to map". Built on CONTROLS-157. Branch `ui/controls-90`; nothing 
   - The Hebrew pages mirror correctly.
   - The 1920 text reads at full size.
   - The inventory's LB/RB and View/B show as glyphs.
-- **Not done:** a play-through of chapters 1–2 by hand. LT before the ball opens the behaviour menu, not the holomap; a
-  player looking for the map that early may hunt for it (left as is: a proposal).
+- **Not done:** a play-through of chapters 1–2 by hand.
+
+## LT: the holomap from the start (the user, 30.11)
+- **The rule:** a **tap** of LT (let go within 0.3 s) opens the holomap, from the start of the game, before the ball
+  too. **Held** 0.3 s, LT is the behaviour menu (as Ctrl on the keyboard) until let go; let go then, no map opens.
+  Nothing was removed: every button and the d-pad were taken, so the one button carries both, by tap and hold.
+- **What changes in feel:** the map opens on LT's release, not its press. In the holomap LT still zooms out at once.
+  The d-pad still picks each behaviour directly.
+- **A rebound map button** carries both the same way (`input.js`: `padmap`, `PAD_MAP_HOLD`).
+- **The keyboard is unchanged:** H / M open the holomap only once the ball (and the holomap with it) is found, as
+  before; Ctrl holds the behaviour menu. (A question for the user: should H / M open it from the start too?)
+- **Text:** the list's row reads "Holomap (hold: the behaviour menu)"; the drawing's LT is "Holomap", its bottom line
+  "D-pad: behaviours · hold LT: the behaviour menu"; the Controls page's pad line and the help table say "LT: holomap
+  (hold: the behaviour menu)". Hebrew for each.
+- **Checks** (`tests/controls.mjs` 1b, automated runtime only, SwiftShader): in the house before the ball, a one-frame
+  LT tap opens the holomap on the release and B closes it without a dodge; LT held: the behaviour menu after 0.3 s (not
+  at 0.15 s), → in it takes Athletic, let go it closes and no map opens; Vibration On in fresh settings; the Gamepad
+  tab: B held 1 s stays, Menu goes back; the drawing's lines.
 
 ## Files
 - **Code:**
@@ -82,6 +100,7 @@ understand and to map". Built on CONTROLS-157. Branch `ui/controls-90`; nothing 
     a hit.
   - `index.html`, `css/style.css`.
 - **Text:** `text/controls90.js` and `text/he/controls90.js`.
-- **Tests:** `tests/menus.mjs` (its KEYS list gains `padRumble`).
-- **Saves:** old settings load. `padKeys` defaults to `{}` and `padRumble` to `off`, and unknown values are dropped.
+- **Tests:** `tests/menus.mjs` (its KEYS list gains `padRumble`); `tests/controls.mjs` 1b (30.11: Vibration, LT, the tab's Back).
+- **Saves:** old settings load. `padKeys` defaults to `{}` and `padRumble` to `on` (30.11; `rumbleV` above), and
+  unknown values are dropped.
   Game saves are untouched.

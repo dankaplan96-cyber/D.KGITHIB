@@ -858,7 +858,7 @@ export class HUD {
     const K = input.keys;
     let z = V.zoom, anchor = null;
     if (K.has('Equal') || K.has('NumpadAdd') || K.has('PageUp') || input.down('weapons')) z *= Math.exp(1.8 * dt);
-    if (K.has('Minus') || K.has('NumpadSubtract') || K.has('PageDown') || input.down('wheel')) z *= Math.exp(-1.8 * dt);
+    if (K.has('Minus') || K.has('NumpadSubtract') || K.has('PageDown') || input.down('wheel') || input.down('padmap')) z *= Math.exp(-1.8 * dt);   // (a pad: LT, at once: input.js)
     if (input.pressed('focus')) z *= 1.5;
     if (input.pressed('swap')) z /= 1.5;
     if (this._wheel) { z *= Math.pow(1.25, -this._wheel.n); anchor = [this._wheel.x * W, this._wheel.y * H]; this._wheel = null; }

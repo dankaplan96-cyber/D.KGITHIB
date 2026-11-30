@@ -23,7 +23,7 @@ Object.assign(STR.en, {
   ct_tab_kbd: 'Keyboard + mouse', ct_tab_pad: 'Gamepad', ct_tabs_k: '{k}: other device',
   ct_pad_hint: 'The buttons are fixed. Stick speed, invert and dead zone: Settings, Controls, Advanced.',
   ct_p_beh: 'Behaviour: {b}', ct_p_a: 'Behaviour action; talk or use when something is in reach',
-  ct_p_lt: 'Holomap (before the Magic Ball: behaviour menu)', ct_p_r3: 'Next target (nothing focused: recenter)',
+  ct_p_lt: 'Holomap (hold: the behaviour menu)', ct_p_r3: 'Next target (nothing focused: recenter)',
   ct_p_menus: 'Menus: move, confirm, back',
   ct_p_move: 'Move', ct_p_cam: 'Turn the camera',
 });

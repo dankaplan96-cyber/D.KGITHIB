@@ -314,14 +314,14 @@ const SHOP = [
 
 // CONTROLS-157 (P157): each device's own camera tuning and the pad's button names (Settings → Controls → Advanced).
 // The defaults are the game's rates before: sensitivity 1, nothing inverted, the sticks' dead zone 0.18.
-const CAM_TUNE_DEFAULTS = { kbCamSens: 1, kbInvert: 'off', padCamSens: 1, padInvert: 'off', padDead: 0.18, padGlyphs: 'auto', padRumble: 'off' };   // (ORDER-90: padRumble, off as the game always was)
+const CAM_TUNE_DEFAULTS = { kbCamSens: 1, kbInvert: 'off', padCamSens: 1, padInvert: 'off', padDead: 0.18, padGlyphs: 'auto', padRumble: 'on' };   // (ORDER-90: padRumble; on by default since the user's 30.11, rumbleV below)
 const INVERTS = ['off', 'y', 'x', 'xy'];
 function checkCamTune(s) {
   const num = (k, lo, hi) => { const v = +s[k]; s[k] = Number.isFinite(v) ? Math.min(hi, Math.max(lo, Math.round(v * 100) / 100)) : CAM_TUNE_DEFAULTS[k]; };
   num('kbCamSens', 0.25, 2); num('padCamSens', 0.25, 2); num('padDead', 0.05, 0.4);
   for (const k of ['kbInvert', 'padInvert']) if (!INVERTS.includes(s[k])) s[k] = 'off';
   if (!['auto', 'xbox', 'ps'].includes(s.padGlyphs)) s.padGlyphs = 'auto';
-  if (!['off', 'on'].includes(s.padRumble)) s.padRumble = 'off';
+  if (!['off', 'on'].includes(s.padRumble)) s.padRumble = 'on';
   // (ORDER-90: the pad's rebound buttons { action: button 0..11 }; anything else is dropped)
   const pk = s.padKeys && typeof s.padKeys === 'object' && !Array.isArray(s.padKeys) ? s.padKeys : {};
   s.padKeys = Object.fromEntries(Object.entries(pk).filter(([a, i]) => PAD_REBINDABLE.includes(a) && Number.isInteger(i) && i >= 0 && i < PAD_BTN.length));
@@ -360,6 +360,10 @@ class Game {
     if (!(this.settings.voiceV >= 4) && this.settings.voiceMode === 'expressive') this.settings.voiceMode = 'real';
     if (!['real', 'expressive', 'classic'].includes(this.settings.voiceMode)) this.settings.voiceMode = 'real';
     this.settings.voiceV = 4;
+    // (the user, 30.11: Vibration on by default. The settings are stored whole, so the old default, Off, is in every
+    //  settings saved before (rumbleV < 1) whether chosen or not: it moves to On once; a choice made from now on stays)
+    if (!(this.settings.rumbleV >= 1) && this.settings.padRumble === 'off') this.settings.padRumble = 'on';
+    this.settings.rumbleV = 1;
     // HE-TEXT (the user, 16.11): Settings → Game → Language, English (the default) or Hebrew. A language saved before
     // the choice came back (langV) was never chosen here (the game was English only, whatever was stored): English.
     if (this.settings.langV !== 1 || !['en', 'he'].includes(this.settings.lang)) this.settings.lang = 'en';
@@ -2548,7 +2552,7 @@ class Game {
     el.style.setProperty('--rows', Math.ceil(el.children.length / 2));
     el.querySelectorAll('.padbtn').forEach((b) => b.addEventListener('click', () => this.startPadWait(b.dataset.pact)));
     const G = new Glyphs(I), hint = $('#controls .padhint');
-    if (hint) hint.innerHTML = G.fill(hintLine(t('ct_pad_hint2', { a: G.c('a'), b: G.c('b') })));
+    if (hint) hint.innerHTML = G.fill(hintLine(t('ct_pad_hint2', { a: G.c('a'), b: G.c('b'), m: G.c('menu') })));
     this.padStatus(); this.padDraw(); this.padTestBuild();
   }
   // which pad is connected (its name and its family's buttons), or how to make one show up; and the last change
@@ -2584,7 +2588,8 @@ class Game {
     s += `</g>`;
     for (const [c, y] of L) s += `<text x="${X - 38}" y="${y}" text-anchor="end"><tspan font-weight="bold">${esc(nm(c))}</tspan> ${esc(act[c] || '')}</text>`;
     for (const [c, y] of R) s += `<text x="${X + 280}" y="${y}"><tspan font-weight="bold">${esc(nm(c))}</tspan> ${esc(act[c] || '')}</text>`;
-    s += `<text x="${X + 98}" y="198" text-anchor="middle">${esc(nm('dpad'))}: ${esc(t('ct_p_beh_s'))}</text></g></svg>`;
+    // (the user, 30.11: the map's button, LT, held is the behaviour menu)
+    s += `<text x="${X + 98}" y="198" text-anchor="middle">${esc(nm('dpad'))}: ${esc(t('ct_p_beh_s'))} · ${esc(t('pad_hold_beh', { lt: nm(PAD_BTN[padButtonOf('map')]) }))}</text></g></svg>`;
     el.innerHTML = s;
   }
   // the test strip: one chip per action (the sticks and the d-pad too); lit while held (padTestStep, every frame)
@@ -2599,7 +2604,7 @@ class Game {
     const el = $('#padtest'); if (!el || !el.offsetParent) return;
     const I = this.input, ax = I.padAxes || [0, 0, 0, 0];
     const on = { move: ax[0] !== 0 || ax[1] !== 0, cam: ax[2] !== 0 || ax[3] !== 0, dpad: ['b1', 'b2', 'b3', 'b4'].some((a) => I.now.has(a) && I.lastDevice === 'pad') };
-    for (const a of PAD_REBINDABLE) on[a] = I.lastDevice === 'pad' && I.now.has(a);
+    for (const a of PAD_REBINDABLE) on[a] = I.lastDevice === 'pad' && I.now.has(a === 'map' ? 'padmap' : a);   // (the map's chip: while its button is down)
     for (const c of el.querySelectorAll('.pt-chip')) c.classList.toggle('lit', !!on[c.dataset.pt]);
     // a pad that came or went while the page is open: the line above says so
     const n = navigator.getGamepads ? [...navigator.getGamepads()].filter((p) => p && p.connected).length : 0;
@@ -3722,7 +3727,7 @@ class Game {
     PLANT_VIEW.tick++;   // (ANIM-POLISH-3: the frame a character's view mark (FarCull) belongs to)
     if (this.played != null && PLAYED.has(this.state)) this.played += dt;   // (SAVE-SLOTS: play time, shown in the save slots)
     const input = this.input;
-    input.update();
+    input.update(dt);   // (dt: the pad's map button, a tap or a hold)
     this.controlsByDevice();
     this.deviceHints();
 
@@ -3839,12 +3844,9 @@ class Game {
     if (this._padWait) { this.padWaitStep(); return false; }   // (ORDER-90: a pad button awaited: the pad belongs to it)
     if (!btns.length) return false;
     if (this.screen === 'settings' && i.lastDevice !== this._descDev) { this._descDev = i.lastDevice; this.syncSettingsUI(); }   // (the keys or the pad's buttons, as in use)
-    // (ORDER-90: on the pad's tab a short B is the test strip's; holding it 0.6 s, or Menu, goes back)
+    // (ORDER-90: on the pad's tab B is the test strip's; the user, 30.11: only Menu goes back from it, no hold of B)
     const padTab = this.screen === 'controls' && this.ctab === 'pad' && i.lastDevice === 'pad';
-    if (padTab && i.pressed('p_back')) this._bAt = performance.now();
-    const holdB = padTab && i.now.has('p_back') && this._bAt && performance.now() - this._bAt > 600;
-    if (holdB) this._bAt = 0;
-    if ((padTab ? holdB || i.pressed('pause') : i.menu('back')) && CHILD_SCREENS.has(this.screen)) { this.audio.play('select'); this.act('back'); return true; }
+    if ((padTab ? i.pressed('pause') : i.menu('back')) && CHILD_SCREENS.has(this.screen)) { this.audio.play('select'); this.act('back'); return true; }
     if (this.screen === 'settings' && this.settingsNav(btns)) return false;
     if (this.screen === 'loadgame' && this.slotNav(btns)) return false;
     if (this.screen === 'controls' && this.controlsTabNav()) return false;
@@ -3889,10 +3891,11 @@ class Game {
     this.tutorial.update(dt);   // (OPENING-TUT: before the keys below act, so it sees the inventory's and the map's)
     this.heroFace(dt);   // (FACE-1: his face from what is happening: a fight, low health)
     if (input.pressed('pause') || this._pauseWanted) { this.pause(); return; }
-    if (input.pressed('map') && h.hasBall) { this.setState('map'); this.hud.openHolomap(); return; }
+    // (the holomap comes with the ball; on a pad, the user 30.11, a tap of LT opens it from the start of the game: input.js)
+    if (input.pressed('map') && (h.hasBall || input.padMapTap)) { this.setState('map'); this.hud.openHolomap(); return; }
     if (input.pressed('inventory')) { this.setState('inventory'); this.inventory.show(true); this.audio.play('select'); return; }
     if (input.down('wheel') && !h.noBehaviours) {
-      // hold Ctrl: behaviour menu, world frozen (not while the story holds the behaviour: Zoé's search, the escorts)
+      // hold Ctrl (a pad: hold LT): behaviour menu, world frozen (not while the story holds the behaviour: Zoé's search, the escorts)
       const i = BEHAVIOURS.indexOf(h.behaviour);
       if (input.pressed('right') || input.pressed('next')) h.setBehaviour(BEHAVIOURS[(i + 1) % 4]);
       if (input.pressed('left') || input.pressed('prev')) h.setBehaviour(BEHAVIOURS[(i + 3) % 4]);
