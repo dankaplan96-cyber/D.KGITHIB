@@ -24,8 +24,10 @@ is added. Missing entries fall back to the planet's tables.
 
 When he lands on a different Zeelich place (an isle or the street), the weather is drawn at once from that place's
 `arrive` weights, behind the travel's fade. Without that, a 5–10 minute clear spell carried over from the last place
-would hide the isle's character on a short visit. The draw is skipped while a story hold is in force or a state is
-pinned (the tests' `force()`). Interiors keep the last outdoor place's mix.
+would hide the isle's character on a short visit. If a hold is in force on landing (the loading screen while an isle is
+built, a cutscene), the draw waits for its first free frame. It snaps if he has been there less than 1.5 s of play,
+and otherwise blends over 4 s. A state pinned by the tests' `force()` is left alone. Interiors keep the last outdoor
+place's mix.
 
 The time shares below come from `node tools/isles204-mix.mjs 200`: the game's own `Weather` class, 200 hours of
 clock on each place.
@@ -135,19 +137,24 @@ Under an automated browser the weather is **off** unless `?weather=1`, so the re
 
 | Test | Query | Result |
 |---|---|---|
-| `node tests/module-parse.mjs` (`--experimental-vm-modules` parse of every module under src/) | – | RESULTS_MODULE |
-| `tests/isles204.mjs` (new) | `weather=1` (off), then `weather=1&isles204=1` | RESULTS_ISLES |
-| `tests/exp-ballastra.mjs` | `isles204=1` | RESULTS_EXP |
-| `tests/worldfit.mjs` | `isles204=1` | RESULTS_WORLDFIT |
-| `tests/zeelich-life.mjs` | `isles204=1` | RESULTS_ZLIFE |
-| `tests/weather.mjs` (the weather director, its own `weather=1`) | `isles204=1` | RESULTS_WEATHER |
+| `node tests/module-parse.mjs` (`--experimental-vm-modules` parse of every module under src/) | – | PASS (459 files) |
+| `tests/isles204.mjs` (new) | `weather=1` (off), then `weather=1&isles204=1` | **12 passed, 0 failed**, PASS (the first run found two faults, both fixed: a landing during the loading screen never drew; the test reused part 1's profile) |
+| `tests/exp-ballastra.mjs` | `isles204=1` | 36 passed, 0 failed, PASS |
+| `tests/worldfit.mjs` | `isles204=1` | 1 passed, 0 failed, PASS |
+| `tests/zeelich-life.mjs` | `isles204=1` | 44 passed, 0 failed, PASS (first run; the guards' stair held) |
+| `tests/weather.mjs` (the weather director, its own `weather=1`) | `isles204=1` | 20 passed, 3 failed. **The same 3 fail without the switch** (baseline run, 20/3): Citadel's default boot and the light floor checks predate this change (the lighting controller's default light); not touched here |
 
 `tests/isles204.mjs` checks the following. With the switch off, Ballastra has no weather region and no hours, and
-an isle draws nothing. With it on: landing on Knartas and the Orchard (12 landings) always gives a state of that isle's
-mix; a story hold still pins clear and a forced state stays pinned; noon is identical to the area's own env; at night
+an isle draws nothing. With it on: landing on Knartas and the Orchard (12 landings, plus 6 under a hold that lifts
+after landing) always gives a state of that isle's mix, and not all clear (this run: Knartas 3 clear, 2 mist,
+1 overcast; the Orchard 3 clear, 3 gusts); a story hold still pins clear and a forced state stays pinned; noon is identical to the area's own env; at night
 the harbour, Arch District and Water Gardens show the night sky, the dome and their lamps (pools, halos, gain);
 the sea is darker; Oren's room gets the fade only, with no pools; re-entering twice adds no programs and no
 geometries; a High → Low → High quality switch keeps the night lamps; he walks at night.
+
+The `exp-ballastra`, `worldfit` and `zeelich-life` runs came before the last `weather.js` fix (the deferred landing
+draw). That code only runs with the weather on, which these suites do not turn on. `module-parse`, `isles204` and
+`weather` were run after it.
 
 ## Open questions for the user
 

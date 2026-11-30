@@ -272,10 +272,14 @@ export class Weather {
       else if (this._snap && p.k < 1) p.k = 1;
       p.pinned = false;
     }
-    // ISLES-204: landing on another Zeelich place (an isle, the street): the weather drawn from its own mix, at once
+    // ISLES-204: landing on another Zeelich place (an isle, the street): the weather drawn from its own mix — at once
+    // behind the landing's fade, or (a hold in force on landing: the loading screen, a cutscene) at its first free frame,
+    // blended if he has been there a while; a pinned state (tests' force) is left alone
     if (ISLES204 && rk === 'zeelich') {
       const id = G.room?.id || 'zeelich';
-      if (p.place !== id) { p.place = id; const A = ZMIX[id]?.arrive; if (A && !why && !p.pinned) this.go(p, this.draw(A), 0); }
+      if (p.place !== id) { p.place = id; p.landed = 0; p.toDraw = !!ZMIX[id]?.arrive; }
+      else if (!why) p.landed += bdt;   // (the time there in play: a loading screen does not count)
+      if (p.toDraw && !why) { p.toDraw = false; if (!p.pinned) this.go(p, this.draw(ZMIX[id].arrive), p.landed < 1.5 ? 0 : HOLD_BLEND); }
     }
     const def = R.defs[R.map[p.state]];
     if (p.region !== rk) { p.region = rk; p.k = 1; }   // (a new place, behind a door or a travel's fade: at once)

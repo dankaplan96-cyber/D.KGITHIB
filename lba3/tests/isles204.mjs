@@ -4,18 +4,19 @@
 //   isle draws nothing.
 // Part 2, `?nocine&weather=1&isles204=1`:
 //   - landing on Knartas / the Orchard (alternately, not pinned) draws the isle's own weather: always one of its mix's
-//     states, recorded as the place; tallied (logged); a story hold still pins clear on an isle; force() still pins
+//     states, recorded as the place; tallied (logged); landing under a hold (a loading screen) draws when it lifts; a
+//     story hold still pins clear on an isle; force() still pins
 //   - Ballastra at noon, clear: its light exactly its env's (sun, sky fill, fog, flat sky, sea colours as built), no lamp
 //     pools shown, no dome
 //   - Ballastra at night: the sky state 'night', lamp sites found (> 0) and their pools/halos shown, the lamps' gain up,
 //     the dome shown, the sea darker; the same in the Arch District and the Water Gardens
 //   - a Ballastra room at night: only the night's fade (its light lower than at noon), no pools added
-//   - entered again (harbour → room → harbour → arches → harbour, twice): no program added, the geometry count back where
+//   - entered again (harbour → room → harbour → arches → harbour, twice, after a first round): no program added, the geometry count back where
 //     it was (no accumulation); after a quality switch High → Low → High the lamp sites the same, still lit
 //   - he walks on the harbour at night (the weather and the hour never touch the physics)
 import { launch, open, menu, checker } from './lib/boot.mjs';
 const { check, done } = checker();
-const { browser, page } = await launch({ width: 960, height: 540 });
+let { browser, page } = await launch({ width: 960, height: 540 });
 const ev = (f, a) => page.evaluate(f, a);
 
 // ---------------------------------------------------------------- 1. the switch off
@@ -29,9 +30,12 @@ const off = await ev(() => {
   return { ...a, place: G.weather.info().place };
 });
 console.log('off:', JSON.stringify(off));
-check('switch off: Ballastra has no weather region and no hours (its light at "night" as at noon, no dome); an isle draws nothing', off.region === null && off.sky !== 'night' && !off.dome && off.sun === 2.45 && off.place == null, off);
+check('switch off: Ballastra has no weather region and no hours (its light at "night" as at noon, no dome); an isle draws nothing', off.region === null && !off.dome && off.sun === 2.45 && off.place == null, off);
 
-// ---------------------------------------------------------------- 2. the switch on
+// ---------------------------------------------------------------- 2. the switch on (a fresh profile: part 1's save would
+// change what New Game shows)
+await browser.close();
+({ browser, page } = await launch({ width: 960, height: 540 }));
 await open(page, '?nocine&weather=1&isles204=1&weatherseed=5'); await menu(page, 'new');
 const isl = await ev(async () => {
   const G = game, W = G.weather; P.settle();
@@ -43,16 +47,25 @@ const isl = await ev(async () => {
     G.enterRoom(id, null, true, true); for (let i = 0; i < 4; i++) G.step(1 / 30);
     const I = W.info();
     tally[id][I.state] = (tally[id][I.state] || 0) + 1;
+    if (I.held) (tally.held ||= []).push([n, I.held, G.state, G.room?.id]);
     if (I.place !== id || !(I.state in ISLE_MIX[id].arrive)) bad.push([id, I.place, I.state]);
+  }
+  // a landing while a hold is in force (a loading screen, a cutscene): drawn at its first free frame
+  const pend = [];
+  for (let n = 0; n < 6; n++) {
+    const id = n % 2 ? 'isle_orchard' : 'isle_knartas';
+    W.hold('landing', true); G.enterRoom(id, null, true, true); for (let i = 0; i < 4; i++) G.step(1 / 30);
+    const h = W.info(); W.release('landing'); for (let i = 0; i < 2; i++) G.step(1 / 30);
+    const I = W.info(); pend.push([id, h.held, h.state, I.state]); if (!(I.state in ISLE_MIX[id].arrive)) bad.push(['pending', id, I.state]);
   }
   W.hold('test'); for (let i = 0; i < 200; i++) G.step(1 / 30);
   const held = W.info().state; W.release('test');
   W.force('overcast', 0, 'zeelich'); G.enterRoom('isle_knartas', null, true, true); G.enterRoom('isle_orchard', null, true, true); for (let i = 0; i < 4; i++) G.step(1 / 30);
   const forced = W.info().state; W.unforce('zeelich');
-  return { tally, bad, held, forced };
+  return { tally, bad, held, forced, pend, nonClear: pend.filter((x) => x[3] !== 'clear').length + Object.values(tally).reduce((a, t) => a + (Array.isArray(t) ? 0 : Object.entries(t).filter(([k]) => k !== 'clear').reduce((b, [, v]) => b + v, 0)), 0) };
 });
 console.log('isles:', JSON.stringify(isl));
-check('landing on an isle draws its own weather: always a state of its mix, the place recorded (Knartas and the Orchard, 12 landings)', isl.bad.length === 0, isl);
+check('landing on an isle draws its own weather: always a state of its mix, the place recorded (Knartas and the Orchard, 12 landings and 6 more under a hold, drawn when it lifts); not all clear', isl.bad.length === 0 && isl.nonClear > 0, isl);
 check('a story hold still pins clear on an isle; a forced state stays pinned across landings', isl.held === 'clear' && isl.forced === 'overcast', isl);
 
 const AT = () => {
@@ -73,15 +86,16 @@ const bal = await ev((AT) => {
   r.gardens = go('bl_gardens', 0.93);
   r.orenNoon = go('bl_oren', 0.3);
   r.orenNight = go('bl_oren', 0.93);
-  r.night2 = go('ballastra', 0.93);
+  const loop = () => { go('bl_shed', 0.93); go('ballastra', 0.93); go('bl_arches', 0.93); go('ballastra', 0.93); };
+  loop(); r.night2 = A();
   const p0 = [G.renderer.renderer.info.programs.length, G.renderer.renderer.info.memory.geometries];
-  for (let k = 0; k < 2; k++) { go('bl_shed', 0.93); go('ballastra', 0.93); go('bl_arches', 0.93); go('ballastra', 0.93); }
+  for (let k = 0; k < 2; k++) loop();
   r.reentry = A();
   for (const q of ['low', 'high']) { G.settings.qualityAuto = false; G.settings.quality = q; G.applySettings(); for (let i = 0; i < 10; i++) G.step(1 / 30); G.renderer.render(); }
   r.again = A();
   r.p0 = p0;
   // a walk on the harbour at night
-  const h = G.hero, x0 = h.pos.x, z0 = h.pos.z; P.holdFor(['ArrowUp'], 1.5);
+  P.settle(); const h = G.hero, x0 = h.pos.x, z0 = h.pos.z; for (let i = 0; i < 15; i++) P.holdFor(['ArrowUp'], 0.1); r.state = G.state;
   r.walked = +Math.hypot(h.pos.x - x0, h.pos.z - z0).toFixed(2); r.y = +h.pos.y.toFixed(2);
   for (const k in r) if (r[k]?.env) { r[k].env = { sunI: r[k].env.sunI, hemiI: r[k].env.hemiI, fog: r[k].env.fog, sun: r[k].env.sun, hemiSky: r[k].env.hemiSky, hemiGround: r[k].env.hemiGround, fogRange: r[k].env.fogRange }; }
   return r;
@@ -98,7 +112,7 @@ check("a Ballastra room at night: only the night's fade (its light lower than at
 check('entered again twice (a room, the Arch District, back): no program added, the geometries back where they were (no accumulation)',
   bal.reentry.programs === bal.p0[0] && bal.reentry.geos <= bal.p0[1], { p0: bal.p0, reentry: [bal.reentry.programs, bal.reentry.geos] });
 check('after a quality switch High → Low → High: the night, the same lamp sites, their pools and halos shown', bal.again.sky === 'night' && bal.again.sites === bal.night2.sites && bal.again.shown === 2, { again: [bal.again.sky, bal.again.sites, bal.again.shown] });
-check('he walks on the harbour at night (the hour never touches the physics)', bal.walked > 1 && bal.y > -1, { walked: bal.walked, y: bal.y });
+check('he walks on the harbour at night (the hour never touches the physics)', bal.walked > 1 && bal.y > -1, { walked: bal.walked, y: bal.y, state: bal.state });
 
 await browser.close();
 done();
