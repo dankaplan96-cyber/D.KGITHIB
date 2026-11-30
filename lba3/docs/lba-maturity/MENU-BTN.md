@@ -106,4 +106,34 @@ but it is an inference, not confirmed. The button and the fullscreen pause addre
 
 ## Tests
 
-RESULTS_PLACEHOLDER
+All runs are automated runtime only (SwiftShader, headless Chromium, `SERVE=1`), one suite at a time, with the
+machine's load checked first.
+
+| Suite | Result |
+| --- | --- |
+| `tests/menus.mjs` (`SHOTS=1`) | **PASS 54/54**: 40 before, plus 14 new checks, listed below |
+| `tests/pause-anywhere.mjs` (P172) | **PASS 5/5** |
+| `tests/ui-p92.mjs` | **PASS 29/29** |
+| `node --experimental-vm-modules tests/module-parse.mjs` | **PASS** (472 files) |
+| `node tests/dialogue-check.mjs` | **PASS** (every Hebrew key present) |
+| `tests/uipass.mjs` | Run on the first commit (button, no later changes to its areas), with a local server for its phone part: 31 passed, 2 failed. Both failures are **pre-existing**: the base (`1d057b2b~1`) gives the same two ("Controls: … ↑ … wrapping" and "P157: the controls page … RB the keys"), and both predate ORDER-90's tab and reset rules. The phone checks pass, including "the pause button clears the life bar" |
+| `tests/display.mjs` | A full run with the button (and the removed eighth pause entry) gave 30/31. The one failure was that entry's 800×600 pause-menu fit, which went away with it. Since then display.mjs has timed out on its first screenshot, **on the base as well**, because the machine's load was 10–17 from other workers' browsers. **A clean display.mjs run on the final commit is still owed** |
+
+The 14 new `tests/menus.mjs` checks:
+- **The button itself:** its corner, key and tooltip; it clears the life bars and the goal panel; a click opens the
+  menu with Resume selected; no focus leak (Enter and Space after Resume); the label follows a rebind (O).
+- **Fullscreen:** `fullscreenchange` and `webkitfullscreenchange` in play open the menu, but not over the inventory or
+  the settings; the Esc that left fullscreen, sent before or after the event, does not close the menu again.
+- **P172:**
+  - the cellar, by Esc, P, the button and the pad's Menu;
+  - a door's fade;
+  - a talk and a story scene;
+  - rapid use, with the menu stack checked;
+  - the tester's path on a chapter 2 save, via the real stairs. No arrival talk came up on that path, so the
+    over-a-talk branch there did not run; the talk case is covered by the separate check.
+- **Layout and the tip:** geometry at 1366×768 in English and Hebrew in both HUD styles, and at 390×844; the town tip.
+
+**Captures** (`captures/menu-btn/`, about 300 KB in all, 1366×768):
+- `hud-en-1366.jpg` and `hud-he-1366.jpg`: the default HUD with the life bars and the goal panel forced on, and the
+  button in the top right with its P.
+- `pause-en-1366.jpg`: the pause menu.
