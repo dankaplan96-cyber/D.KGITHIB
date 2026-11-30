@@ -1234,3 +1234,24 @@ Then **78** (chapter times from a real playthrough: ORDER-83's run can give them
     - **Keep working:** every rig, skin weight and animation; `characters.js` builds; story looks referenced by id stay the same ids. Run `tools/blender/charlook.py` on any regenerated model (CHARS-SOFT), and keep 93's details where the garment stays.
     - **Evidence:** before|after per species at the play camera and close (1366×768 @2x, your real GPU), triangles/draws per look before|after, frame time at Citadel's square; `tests/face-attach.mjs`, `tests/walkers.mjs`.
     Reply as **ORDER-96** in this file (as you did for 90/91/93), push `chars/clothes-96`; nothing is merged before the user approves the pictures. **Order: do 96 first**, then 94, 95, 92.
+
+---
+## TONIGHT (30.11, the user is starting you): the orders in this order: **97, 96, 98, 99, 94, 95, 92**
+Pull `ccr-c1c2c4b9-dep6ed` first (it carries v183's candidate: the full English dubbing, the Dino-Fly's flight, the two new puzzles, the clothes' colours, the mysterious music, CHAR-SHARP, the clutter pass, isles' weather, puddles, the notebook opening, the controller changes). Each order on its own branch, pushed there only; reply in this file under the order's number. Nothing is merged before the user approves.
+
+97. **The black square, on the real GPU (a new tester, 30.11: "a black square jumped on the screen now and then, about once a minute, for a frame"; P155/P234).** ORDER-82/85 found a non-finite pixel in the half-float scene target, spread by the bloom; the bloom's input was made finite (renderer.js), but the pixel's source was never found and one pixel still reaches the output.
+    - On the GTX 1050 and the UHD 630 (Chrome; Edge too if you can), play 10 minutes in each of: Citadel's square, the lighthouse, Desert Island's Kesh, Zeelich's street, Ballastra, with the per-frame scan you built (ORDER-82: lossless capture, a frame with a near-black square counted). Day and dusk, rain on.
+    - Find the **source**: the material/mesh whose pixel goes NaN/Inf (e.g. bisect by hiding groups, or write the scene target's first non-finite pixel's object id); the light (lamp pools, the new night lamps), the wet ground's new reflection (WET-205, now the default), CHAR-SHARP's contour (now the default) and the new music aren't excluded.
+    - Fix it at the source if it is small and safe, on branch **`fix/black-square-97`**, with the before/after counts; else report the culprit precisely.
+98. **"Why does the work PC show 100 fps and my gaming PC at home doesn't?" (the user, 30.11; on the user's own home PC — you are on it).** The work PC (Intel UHD 770, 100 Hz screen, Medium, pixel ratio 1.00) showed 100 fps at Citadel by Twinsen's house (F9 overlay).
+    - Open the published itch build and the branch build on this PC in Chrome, press **F9** in the same spot (Twinsen's garden) and at Citadel's square; record every overlay line: fps, refresh, pixel ratio, quality, the GPU line (NVIDIA or Intel?), GPU timer, draw calls.
+    - Check: the screen's refresh rate in Windows (fps can't pass it); Windows → Display → Graphics: is Chrome on the NVIDIA card ("High performance")? chrome://gpu's renderer line; Windows scaling (Settings → Display → Scale: tell the user the number — the user doesn't know it); the game's Auto choice (High at 1.25 on a discrete card?).
+    - If Chrome is on the integrated GPU, say so plainly with the one-time fix steps for the user; if the game's Auto picks too heavy a preset for the card, propose the change with numbers. No code change needed unless the numbers show a game bug; then branch **`perf/home-pc-98`**.
+99. **v183's new things on the real GPU (frame time and a look), each a short headed run, GTX 1050 then UHD 630:**
+    - the Dino-Fly's flight (`?nocine`, a chapter 10+ save or the suite's setup in `tests/dinofly206.mjs`): frame time at take-off (the cloud measured +13 main / +10 shadow draws there over the same view: find why if it shows), in the sky, landing;
+    - the wet ground in Citadel's rain (`?weather=1`, rain pinned): frame time dry vs wet at the square and the lane;
+    - Citadel's square with the clothes' colours and CHAR-SHARP (both default now): frame time vs `?clothes177=old&charsharp=old`;
+    - a 2-minute screen recording of each for the user (`captures/v183-gpu/`, ≤ 20 MB each, not in git if larger: say where).
+    Reply with the numbers; branch only if you fix something (**`perf/v183-99`**).
+
+**Paste line for the user:** "בצע את הוראות 97, 96, 98, 99, 94, 95 ו־92 מ־CLOUD_ORDERS.md, לפי הסדר הזה"
