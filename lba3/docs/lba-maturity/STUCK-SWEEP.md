@@ -173,6 +173,17 @@ other changes of this pass (the Dino-Fly, the well) are elsewhere; this A/B does
 - In the patch sweep after the fix, only the house's west corner and the barrel by it (72°) remain, listed and not
   judged.
 
+**Regression on the final code** (`b8ba07c3`):
+
+| suite | result |
+|---|---|
+| `tests/well-71.mjs` | 29 / 29 PASS |
+| `tests/well-town.mjs` (the bay rocks), `tests/lifts-69.mjs`, the rooms guard run against the known list | **blocked** |
+
+The blocked runs crashed at boot, from a browser closed under load. The shared disk was then full (33 MB free of 252
+GB) and the load average was 17. They were not run again. The net is not regression-tested on the stepping stones and
+the lifts; the water rule and the lift's own hold (`heroHold` returns before it) are reasoned from the source only.
+
 ## 4. Still open (the work list)
 
 - **Known findings.** `tests/fixtures/stuck-sweep-known.json` lists every judged finding not fixed in this pass, each
