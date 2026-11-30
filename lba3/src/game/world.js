@@ -13,7 +13,7 @@ import { textures } from '../engine/textures.js';
 import { buildTown, townHeight, streetDist, bugFootDist, LAWN_FENCE, HOUSE_PADS, HOUSE_KEEP, HOUSE_FLATS, HOUSE_PADS_PRE, HOUSE_FLATS_PRE, OLD_BUG, OLD_PINK_DZ } from './town.js';
 import { treeGeometry, rockGeometry, grassClumpGeometry, flowerGeometry, tulipGeometry, palmGeometry } from './vegetation.js';
 import { buildIsland, keepClear, keepClearNew, STUMP, SHIFT, ISLET, QUAY_R, HARBOUR_PLAT, plateauStairAt, plateauStairGround, PLATEAU_STAIR_BOX } from './island.js';
-import { buildDinoFly, DINO_AT } from './dinofly.js';
+import { buildDinoFly, DINO_AT, dinoLane } from './dinofly.js';
 import { buildLighthouse, LH_STEPS, LH_STEP_W, LH_ANNEX } from './lighthouse.js';
 import { buildStatue } from './statue.js';
 import { buildCliffRocks, stoneColumnGeometry, plateauStonesGeometry, ROCKS_OLD, rockFootColliders } from './cliffs.js';
@@ -1473,6 +1473,8 @@ export function* buildWorldSteps(parentScene) {
   // (WA-15: none where the harbour front's Zeelich buildings stand)
   for (const t of trees) if (!t.gone && zhClear(t.x, t.z, 0.6 + 0.42 * t.s)) { t.s = 1e-4; t.gone = true; }
   for (const b of bushes) if (!b.gone && zhClear(b.x, b.z, 0.3 + 0.6 * b.s)) { b.s = 1e-4; b.gone = true; }
+  // (DINOFLY-STUCK: none that would leave less than a lane between itself and the napping Dino-Fly, dinofly.js dinoLane)
+  for (const b of bushes) if (!b.gone && dinoLane(b.x, b.z, 0.6 * b.s)) { b.s = 1e-4; b.gone = true; }
   // (CLIMB-1: none in the climb's masonry or on its paved terrace, lba1places.js)
   for (const t of trees) if (!t.gone && climbClear(t.x, t.z, 0.6 + 0.42 * t.s)) { t.s = 1e-4; t.gone = true; }
   for (const b of bushes) if (!b.gone && climbClear(b.x, b.z, 0.3 + 0.6 * b.s)) { b.s = 1e-4; b.gone = true; }
@@ -1665,7 +1667,9 @@ export function* buildWorldSteps(parentScene) {
   //  checks only the new houses, so a boulder stood half inside the stone house's west corner (−31.5, −25.0), stopping
   //  the lane round it dead and holding a slide off the terrace bank in the pocket behind it: SLIDE-RESCUE found no
   //  footing and put him back)
-  for (const r of rocks) if (blockDist(r.x, r.z, false) < r.s * 1.1 + 0.2 || gridPaveDist(r.x, r.z) < r.s * 1.1 || flatClear(r.x, r.z, r.s * 1.1) || fenceDist(r.x, r.z) < r.s * 1.1 + 0.3 || doorLane(r.x, r.z, r.s * 1.1) || isletClear(r.x, r.z) || newPathDist(r.x, r.z) < 2.5 || inNewHouse(r.x, r.z, r.s * 1.1 + 0.3) || keepClearNew(r.x, r.z, r.s * 1.1) || (r.h > 1.2 && isletSteep(r.x, r.z, 0.55)) || climbClear(r.x, r.z, r.s * 1.1) || benchRoom(r.x, r.z, r.s * 1.1)) r.s = 1e-4;
+  // (DINOFLY-STUCK: and a lane round the napping Dino-Fly, dinofly.js dinoLane: a boulder 0.69 m from his tail, too narrow
+  //  for Twinsen, closed the yard's path west past him into a dead-end pocket)
+  for (const r of rocks) if (blockDist(r.x, r.z, false) < r.s * 1.1 + 0.2 || gridPaveDist(r.x, r.z) < r.s * 1.1 || flatClear(r.x, r.z, r.s * 1.1) || fenceDist(r.x, r.z) < r.s * 1.1 + 0.3 || doorLane(r.x, r.z, r.s * 1.1) || isletClear(r.x, r.z) || newPathDist(r.x, r.z) < 2.5 || inNewHouse(r.x, r.z, r.s * 1.1 + 0.3) || keepClearNew(r.x, r.z, r.s * 1.1) || (r.h > 1.2 && isletSteep(r.x, r.z, 0.55)) || climbClear(r.x, r.z, r.s * 1.1) || benchRoom(r.x, r.z, r.s * 1.1) || dinoLane(r.x, r.z, r.s * 1.1)) r.s = 1e-4;
   const rockMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 });
   for (let v = 0; v < 3; v++) mkInst(rockGeometry(v + 1), rockMat, rocks.filter((r, i) => i % 3 === v), true, (c) => c.setRGB(1, 1, 1).multiplyScalar(0.9 + rand() * 0.15), rockGeometry(v + 1, 1));
   if (BATCH.on) batchFor(rockMat).build();

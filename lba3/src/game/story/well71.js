@@ -85,7 +85,7 @@ export class Well71 {
   applyFlags() {
     const W = this.parts, f = this.f;
     if (!W) return;
-    this.lift = null; this.bucketRide = null; this.gateT = null; this.lowerT = null; this.bucketFall = null; this.leaving = null;
+    this.lift = null; this.bucketRide = null; this.gateT = null; this.lowerT = null; this.bucketFall = null; this.leaving = null; this.pressT = 0; this.squeeze = false; this.shoving = false;
     if (this.game.heroHold === this._hold) this.game.heroHold = null;
     this.setBucket(f.w71_bucket ? 'floor' : f.w71_seen ? 'jam' : 'ladder');
     W.gate.rotation.y = f.w71_gate ? 0 : Math.PI / 2; W.gateCol.enabled = !!f.w71_gate;
@@ -359,7 +359,44 @@ export class Well71 {
     // he cannot walk through it (solid while it is there)
     if (B.state !== 'leave' && B.state !== 'gone' && !h.dead) {
       const R0 = TICK.body + 0.4, ex = H.x - B.x, ez = H.z - B.z, e = Math.hypot(ex, ez);
-      if (e < R0 && e > 1e-3) g.physics.move(h, (ex / e) * Math.min(R0 - e, 6 * dt + 0.02), (ez / e) * Math.min(R0 - e, 6 * dt + 0.02));
+      // (STUCK-SWEEP: in a pocket — the wall, a crystal plinth, the tick across its mouth — he pressed against the tick and
+      //  could not get out until it charged. Pressing on it, hardly moving, for 0.4 s, he shoves it aside the way he walks,
+      //  at a walk's pace, through its physics, for as long as he keeps walking into it; where it cannot go either, he
+      //  squeezes past it, until clear of its body)
+      const free = B.state !== 'pinned' && B.state !== 'swept';
+      const pressing = free && h.wantsMove && (h.speed ?? 0) < 0.6 && e < R0 + 0.06;
+      this.pressT = pressing ? (this.pressT || 0) + dt : 0;
+      if (this.pressT > 0.4) this.shoving = true;
+      if (this.shoving && !(free && h.wantsMove && e < R0 + 0.15)) this.shoving = false;
+      if (this.shoving && e > 1e-3) {
+        const o = this.R.center, pr = (this._probe ??= { pos: new THREE.Vector3(), radius: TICK.body, onGround: true, vy: 0 });
+        pr.pos.set(o.x + B.x, 0, o.z + B.z);
+        const x0 = pr.pos.x, z0 = pr.pos.z, step = 2.0 * dt;
+        g.physics.move(pr, (-ex / e) * step, (-ez / e) * step);
+        B.x = pr.pos.x - o.x; B.z = pr.pos.z - o.z;
+        if (Math.hypot(pr.pos.x - x0, pr.pos.z - z0) < step * 0.3) this.squeeze = true;
+      }
+      if (this.squeeze && e > R0 + 0.2) this.squeeze = false;
+      if (e < R0 && e > 1e-3 && !this.squeeze && !this.shoving) {
+        const want = Math.min(R0 - e, 6 * dt + 0.02), hx = h.pos.x, hz = h.pos.z;
+        g.physics.move(h, (ex / e) * want, (ez / e) * want);
+        // STUCK-SWEEP (P234's second report, a new player wedged at the well's bottom "with a blue creature in a nest" until
+        // he "clipped through"; docs/lba-maturity/STUCK-SWEEP.md): against a wall, a pillar or the riser the push could not
+        // move him, and the tick, parked on him (guard, plant, recover), held him pinned there: 30 of 74 spots in the recess
+        // and on the far bank, no way out over 1.2 m in 8 tries of 1 s. Now what the push could not do, the tick does:
+        // it gives way by the rest, through the room's physics as its own moves (never into a wall). Held by the current at
+        // the grate (swept, pinned) it cannot give way: then he is not pushed into the wall at all and walks off
+        const left = want - Math.hypot(h.pos.x - hx, h.pos.z - hz);
+        if (left > 0.005) {
+          if (B.state === 'pinned' || B.state === 'swept') { h.pos.x = hx; h.pos.z = hz; }
+          else {
+            const o = this.R.center, pr = (this._probe ??= { pos: new THREE.Vector3(), radius: TICK.body, onGround: true, vy: 0 });
+            pr.pos.set(o.x + B.x, 0, o.z + B.z);
+            g.physics.move(pr, (-ex / e) * left, (-ez / e) * left);
+            B.x = pr.pos.x - o.x; B.z = pr.pos.z - o.z;
+          }
+        }
+      }
     }
     this.poseBoss(dt, anim, sp);
   }

@@ -197,7 +197,12 @@ export function buildCityDressing(root, physics, W) {
   // the lighthouse junction (BENCHES-1: no street bin by Twinsen's own bench: it stood in his front garden, at the bench's end,
   // between it and his door)
   { const x = -43.3, z = 73.0;
-    post(x, z, [{ text: 'LIGHTHOUSE', a: heading(x, z, ...TO.lighthouse), color: '#c8452f' }, { text: 'SQUARE', a: heading(x, z, -45.6, 60), color: '#2a8a7a' }]); }
+    post(x, z, [{ text: 'LIGHTHOUSE', a: heading(x, z, ...TO.lighthouse), color: '#c8452f' }, { text: 'SQUARE', a: heading(x, z, -45.6, 60), color: '#2a8a7a' }]);
+    // (STUCK-SWEEP: 0.68 m between the project's copper pipe's north end (z 72.12, tutorial.js PIPE) and this post, narrower
+    //  than Twinsen, a 54° notch he stood wedged in on the yard's first minutes; that stretch is solid at the pipe's height,
+    //  so he slides off it or jumps it as he does the pipe. Nothing drawn changes)
+    const g = physics.groundAt(-43.5, 72.46);
+    physics.add({ type: 'box', x: -43.45, z: 72.46, hw: 0.16, hd: 0.36, top: g + 0.64, noStand: true, block: true, seeThrough: true, noBall: true }); }
   // ---------------------------------------------------------------- the harbour path and the quay
   binEnd(-94.4, 30.3, 1); binEnd(-67.9, 28.4, -1);   // (BENCHES-1: the first was against the bench's back: its old place)
   place('handcart', (k) => P.handCart(k, { load: 'sacks', seed: 7 }), -58.4, 30.2, 0.15, FP.cart);
