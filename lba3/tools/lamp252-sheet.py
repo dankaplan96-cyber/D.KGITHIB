@@ -22,7 +22,9 @@ for spot in ('grass', 'square', 'zeelich'):
         if any(k.startswith(f'{spot}-{sky}-') for k in info): rows.append((spot, sky))
 NAMES = {'grass': "Citadel: a blue-globe street lamp on the grass", 'square': "Citadel: the paved square by the well", 'zeelich': "Zeelich: the street where he arrives"}
 W = PAD + 4 * (TW + PAD)
-H = HEAD + len(rows) * (TH + LAB + 22 + PAD) + 10
+FOOT = os.environ.get('FOOT', '')   # (lines split by |: the route's counts, under the pictures; or a file: <shots dir>/foot.txt)
+if not FOOT and os.path.exists(os.path.join(D, 'foot.txt')): FOOT = open(os.path.join(D, 'foot.txt')).read().strip()
+H = HEAD + len(rows) * (TH + LAB + 22 + PAD) + 10 + (40 if FOOT else 0)
 S = Image.new('RGB', (W, H), (22, 22, 26))
 d = ImageDraw.Draw(S)
 d.text((PAD, 8), f'LAMP-252: the lamps\' light, before (as now) and after (?lamp252=1) — preset {Q}, the play camera, Twinsen in and out of a pool', fill=(240, 240, 240), font=FT)
@@ -49,7 +51,9 @@ for spot, sky in rows:
             S.paste(im.resize((TW, TH), Image.LANCZOS), (x, y))
         d.text((x, y + TH + 2), f'{"IN" if pos == "in" else "OUT of"} the pool · {tag.upper()}', fill=(255, 210, 110) if tag == 'after' else (210, 210, 210), font=F)
         if k:
-            d.text((x, y + TH + 21), f"draws {k.get('calls')} · programs {k.get('programs')} · real lamps {k.get('lampsLit')}/{k.get('lampSlots')} · term {k.get('term') if k.get('term') is not None else '-'} · tunic {t}", fill=(165, 165, 165), font=FS)
+            d.text((x, y + TH + 21), f"draws {k.get('calls')} · real lamps {k.get('lampsLit')}/{k.get('lampSlots')} · term {k.get('term') if k.get('term') is not None else '-'} · tunic {t}", fill=(165, 165, 165), font=FS)
     y += TH + LAB + PAD
+for i, line in enumerate(FOOT.split('|') if FOOT else []):
+    d.text((PAD, y + 2 + i * 17), line, fill=(200, 200, 200), font=FS)
 S.save(OUT, quality=88)
 print('wrote', OUT, S.size)

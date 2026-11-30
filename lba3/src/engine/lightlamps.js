@@ -214,11 +214,11 @@ export const lamp252On = (G) => LAMP252 && (LAMP_K[G?.settings?.quality] ?? 8) >
 // one rule, `lc`, read by the light pool); every other bulb gets an invisible marker at the bulb, as strong as the
 // builders' street lamps once they are raised: Twinsun's night is a bright one (the moon's sun and the sky fill ~1.3 each,
 // the user's "not too dark"), and a lamp's pool has to stand out of it as a lamp's light does — about 3 times the night's
-// light at its foot. A softer fall than the inverse square (DECAY252: a wider pool, and a wall a metre from a bulb not
-// burnt white): 17 at 3 m up gives ~4 there with the night's lamp gain, ~1.6 6 m out; reach 10 m; a dim bulb 12; the
-// builders' own lamp lights (5–6) × LK252 (`lk`) with the same fall (`ld`). Lit only at the night's share (LightPool
-// reads wp, lc, lk, ld)
-const I252 = 17, I252_DIM = 12, R252 = 10, LK252 = 3.4, DECAY252 = 1.3;
+// light at its foot. A softer fall than the inverse square (DECAY252 1: a wider pool, and an awning or a wall a metre
+// from a bulb less burnt white — the first sheet at 1.3 burnt the square's market awning): 12 at 3 m up gives ~4 there
+// with the night's lamp gain (2.4), ~2 6 m out, the window closing it by 10 m; a dim bulb 10.5; the builders' own lamp
+// lights (5–6) × LK252 (`lk`) with the same fall (`ld`). Lit only at the night's share (LightPool reads wp, lc, lk, ld)
+const I252 = 12, I252_DIM = 10.5, R252 = 10, LK252 = 2.4, DECAY252 = 1;
 function markers252(G, root, A, sites) {
   const pool = G.lightPool;
   const inv = new THREE.Matrix4().copy(root.matrixWorld).invert();
