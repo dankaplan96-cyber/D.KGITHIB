@@ -50,7 +50,8 @@ export const openingCut = () => {
     const v = new URLSearchParams(location.search).get('opening') || localStorage.getItem('lba3_opening');
     // (merged 29.11 behind ?opening=new until the user approves it: the notebook cut stays the default)
     // (the user approved the new film 29.11: the default; ?opening=old (or notebook) plays the notebook cut)
-    return v === 'classic' ? 'classic' : v === 'old' || v === 'notebook' ? 'notebook' : '188';
+    // (OPENING-FRAME, the user 29.11: the rebuilt film framed by Arthur's notebook; ?opening=frame until the user approves it)
+    return v === 'classic' ? 'classic' : v === 'old' || v === 'notebook' ? 'notebook' : v === 'frame' ? 'frame' : '188';
   } catch { return '188'; }
 };
 // OPENING-188: the rebuilt film's clock. Its new shots (the cold open, the dawn, the ship, the drill and the vein, the rise to the
@@ -67,9 +68,21 @@ export const OP188_SEG = [
   { o0: 81.6, o1: 87.0, n0: 101.0, what: 'inside: the ball; the handoff to play' },
 ];
 export const OP188_LENGTH = 106.4;
+// OPENING-FRAME (docs/lba-maturity/OPENING-FRAME.md): the rebuilt film framed by the notebook. The notebook opens it (0-F0 s
+// of the scene's clock: the cover, two spreads, Arthur's three lines, a dip to black); the rebuilt film plays whole, F0 s
+// later; after its title the close goes in (CLOSE s: inside, the last page turned, the book shut, his last line), then its
+// last shots (the ball, the handoff). On the old clock the close is a hold at 81.65 s: the room is entered at 81.6 (as in
+// the rebuilt film, the first frame of the close), and nothing after it runs until the close is over.
+export const OPF = { F0: 12.0, CLOSE: 3.0 };
+export const OPF_SEG = [
+  ...OP188_SEG.slice(0, -1).map((s) => ({ ...s, n0: s.n0 + OPF.F0 })),
+  { o0: 81.6, o1: 81.65, n0: 101.0 + OPF.F0, what: 'inside again (the close: the old clock holds at 81.65 while Arthur shuts the book)' },
+  { o0: 81.65, o1: 87.0, n0: 101.05 + OPF.F0 + OPF.CLOSE, what: 'inside: the ball; the handoff to play' },
+];
 export function cutClock(cut) {
-  if (cut === '188') {
-    const SEG = OP188_SEG, S0 = SEG[0];
+  if (cut === '188' || cut === 'frame') {
+    const FR = cut === 'frame', F0 = FR ? OPF.F0 : 0, CL = FR ? OPF.CLOSE : 0;
+    const SEG = FR ? OPF_SEG : OP188_SEG, S0 = SEG[0];
     const newOf = (o) => { for (const s of SEG) if (o >= s.o0 && o < s.o1) return s.n0 + o - s.o0; return null; };
     // (a move's end: in a segment, or the end of the one before the gap it falls in)
     const newEnd = (o) => { let e = S0.n0; for (const s of SEG) { if (o >= s.o0 && o <= s.o1) return s.n0 + o - s.o0; if (o > s.o1) e = s.n0 + s.o1 - s.o0; } return e; };
@@ -80,7 +93,8 @@ export function cutClock(cut) {
       for (const x of SEG) if (n >= x.n0) s = x;
       return n < S0.n0 ? S0.o0 - (S0.n0 - n) : s.o0 + Math.min(n - s.n0, s.o1 - s.o0 + (s.run || 0));
     };
-    return { cut: '188', NB: 0, D2: 0, NB_END: 0, OLD_END: 87.0, LENGTH: OP188_LENGTH, MUSIC_AT: 0.5, MUSIC: 'opening188', SEG, newOf, oldOf, newEnd, newStart };
+    return { cut, NB: 0, D2: 0, NB_END: F0, F0, CLOSE: CL, CLOSE_AT: FR ? 101.0 + F0 : null, OLD_END: 87.0, LENGTH: OP188_LENGTH + F0 + CL, MUSIC_AT: 0.5,
+      MUSIC: FR ? 'opening_frame' : 'opening188', SEG, newOf, oldOf, newEnd, newStart };
   }
   if (cut !== 'notebook') {
     const id = (o) => o;
@@ -107,9 +121,10 @@ const PP = (x, z) => pierW(x, z);
 const sm = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
 
 export function playOpening(story, cut = openingCut()) {
-  const CK = cutClock(cut), NBCUT = CK.cut === 'notebook', C188 = CK.cut === '188';
+  // (C188: the rebuilt film's body, in its own cut and in the frame's; FR: the frame, OPENING-FRAME)
+  const CK = cutClock(cut), NBCUT = CK.cut === 'notebook', FR = CK.cut === 'frame', C188 = CK.cut === '188' || FR;
   const { NB, NB_END, OLD_END, MUSIC_AT, newOf, oldOf, newEnd } = CK, OPENING_LENGTH = CK.LENGTH;
-  const PRE = C188 ? 17 : NB;   // (how long before old 0 s the family's hands are already at their work: the notebook, or 188's first shots)
+  const PRE = C188 ? 17 + (CK.F0 || 0) : NB;   // (how long before old 0 s the family's hands are already at their work: the notebook, or 188's first shots)
   const g = story.game, W = g.world, R = g.rooms.house, H = g.hero, WR = g.rooms.well;
   const zoe = story.cur.npc('zoe'), arthur = story.cur.npc('arthur');
   const xil = g.npcs.find((n) => n.def.id === 'xil');   // (on the pier behind the lift: he listens in)
@@ -1067,22 +1082,24 @@ export function playOpening(story, cut = openingCut()) {
   // out of its frame (P122); the pages turn by themselves. Two spreads of the history, a cut to
   // his face (twelve years on: where and when), the last page (the island, in pencil); the camera comes down onto it and
   // the drawing turns into the real island (a picture of the page laid over the screen, faded out over the aerial).
-  const NBX = !NBCUT ? null : (() => {
+  // (OPENING-FRAME: the same book, its own timings; the cover on a hinge, the close at the end: below, after the notebook cut's own)
+  const NBX = !(NBCUT || FR) ? null : (() => {
   const NBK = drawNotebook();
   const PW = 0.17, PH = 0.238, H0 = 0.0103, SEG = 18;
   const nbTex = [], nbMats = [], nbGeos = [];
   const ntex = (c) => { const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8; nbTex.push(tx); return tx; };
   const nmat = (o) => { const m = new THREE.MeshStandardMaterial({ roughness: 0.9, metalness: 0, ...o }); nbMats.push(m); return m; };
   const book = new THREE.Group(); book.name = 'openingNotebook'; book.userData.keep = true;   // (its leaves move: never batched)
+  const left = [];   // (the left half: its board, its pages' edge, the first page, its dashes; OPENING-FRAME: the cover)
   {
     const cover = nmat({ map: ntex(NBK.cover), roughness: 0.75 }), edge = nmat({ color: '#e6d8b8' });
-    const box = (w, h, d, m, x, y) => { const g2 = new THREE.BoxGeometry(w, h, d); nbGeos.push(g2); const me = new THREE.Mesh(g2, m); me.position.set(x, y, 0); book.add(me); };
-    for (const sd of [-1, 1]) { box(PW + 0.008, 0.003, PH + 0.012, cover, sd * (PW + 0.008) / 2, 0.0015); box(PW, 0.007, PH, edge, sd * PW / 2, 0.0065); }
+    const box = (w, h, d, m, x, y) => { const g2 = new THREE.BoxGeometry(w, h, d); nbGeos.push(g2); const me = new THREE.Mesh(g2, m); me.position.set(x, y, 0); book.add(me); return me; };
+    for (const sd of [-1, 1]) { const a = box(PW + 0.008, 0.003, PH + 0.012, cover, sd * (PW + 0.008) / 2, 0.0015), b = box(PW, 0.007, PH, edge, sd * PW / 2, 0.0065); if (sd < 0) left.push(a, b); }
     box(0.014, 0.005, PH + 0.012, cover, 0, 0.0015);
   }
   const PAPER = '#e2d9ca';   // (the paper's own white under the room's lamp: the canvases are already light)
   const flatPage = (c, x0) => { const g2 = new THREE.PlaneGeometry(PW, PH); g2.rotateX(-Math.PI / 2); nbGeos.push(g2); const me = new THREE.Mesh(g2, nmat({ map: ntex(c), color: PAPER })); me.position.set(x0, H0, 0); book.add(me); return me; };
-  flatPage(NBK.L1, -PW / 2); flatPage(NBK.R3, PW / 2);
+  left.push(flatPage(NBK.L1, -PW / 2)); flatPage(NBK.R3, PW / 2);
   // a leaf: front and back, bent across its width as it goes over (the free edge leads as it lifts, lags as it lands);
   // layR / layL: how far over the page under it it lies on the right / on the left
   // (P122, the user 24.11: "make the notebook film without the hands" — the pages turn by themselves, as if a breath of air
@@ -1146,13 +1163,16 @@ export function playOpening(story, cut = openingCut()) {
     return { me, n: out.length / 18 };
   };
   const trailL = trail(NB_TRAIL.L, -PW, H0 + 0.0003), trailR = trail(NB_TRAIL.R, 0, H0 + 0.0016 + 0.0003);
+  left.push(trailL.me);
   // (the dashes reach the clones with the first caption, Twinsen with the second; at the first turn the leaf's own dashes
   // are drawn into its page, which carries them over)
   const CLONES = 0.52;   // (the share of the left page's dashes up to the clones)
+  // (when: to the clones, on to Twinsen, over the gutter. OPENING-FRAME: on its own lines, from the cover's landing)
+  const [DA0, DA1, DA2, DA3, DB0, DB1] = FR ? [1.3, 3.3, 4.8, 6.3, 6.3, 7.1] : [1.0, 3.6, 4.1, 5.7, 5.7, 6.6];
   const showDashes = (n) => {
-    const a = n < 1.0 ? 0 : n < 3.6 ? CLONES * sm((n - 1.0) / 2.6) : n < 4.1 ? CLONES : CLONES + (1 - CLONES) * Math.min(1, (n - 4.1) / 1.6);
+    const a = n < DA0 ? 0 : n < DA1 ? CLONES * sm((n - DA0) / (DA1 - DA0)) : n < DA2 ? CLONES : CLONES + (1 - CLONES) * Math.min(1, (n - DA2) / (DA3 - DA2));
     trailL.me.geometry.setDrawRange(0, Math.round(a * trailL.n) * 6);
-    trailR.me.geometry.setDrawRange(0, Math.round(Math.max(0, Math.min(1, (n - 5.7) / 0.9)) * trailR.n) * 6);
+    trailR.me.geometry.setDrawRange(0, Math.round(Math.max(0, Math.min(1, (n - DB0) / (DB1 - DB0))) * trailR.n) * 6);
   };
   const bakeTrail = () => {
     const x = NBK.r1, P = NB_TRAIL.R;
@@ -1167,8 +1187,11 @@ export function playOpening(story, cut = openingCut()) {
   //  frames him a touch smaller)
   const nbSpot = hx(-0.93, -0.25), NB_A = -0.06;
   const placeBook = () => {
-    const a = NB_A, f = V(Math.sin(a), 0, Math.cos(a)), X = V(-Math.cos(a), 0, Math.sin(a)), Y = V(0, 1, 0), Z = f.clone().negate();
-    const c = hv(-0.95, TB.top + 0.0005, 0.31);
+    const a = FR ? NB_A + Math.PI / 2 : NB_A, f = V(Math.sin(a), 0, Math.cos(a)), X = V(-Math.cos(a), 0, Math.sin(a)), Y = V(0, 1, 0), Z = f.clone().negate();
+    // (OPENING-FRAME: a quarter turn, read from the west chair, at the table's west end: where the notebook cut has it, the
+    //  screwdriver he lays down at old 67.15 lies across its left page at the close (its shaft reaches x -0.81, z 0.38); here
+    //  it clears that by 4 cm, and the fruit bowl by 5)
+    const c = FR ? hv(-1.05, TB.top + 0.0005, 0.35) : hv(-0.95, TB.top + 0.0005, 0.31);
     BM.makeBasis(X, Y, Z).setPosition(c);
     book.quaternion.setFromRotationMatrix(BM);
     book.position.set(c.x - R.center.x, c.y, c.z - R.center.z);   // (the room's group stands at its centre, unturned)
@@ -1179,55 +1202,6 @@ export function playOpening(story, cut = openingCut()) {
   const BM = new THREE.Matrix4();
   const bw = (x, y, z) => V(x, y, z).applyMatrix4(BM);
   const bd = (v) => v.clone().transformDirection(BM);
-  // the turns: [start, leaf]; each 0.85 s: the corner lifts (0.25 s), the leaf goes over, lands
-  const TURNS = [[7.05, leafA], [15.3, leafB]], TT = 0.85;
-  trackN(0, NB_END, (k, n) => {
-    for (const [t0, L] of TURNS) L.set(Math.min(1, Math.max(0, (n - t0) / TT)));
-    showDashes(n);
-    if (n > TURNS[0][0] + TT) trailL.me.visible = false;   // (under the first leaf now)
-  });
-  // his hands (grips on the old clock: o = n - NB)
-  const gripN = (side, n0, n1, target, o) => grip(tw, side, n0 - NB, n1 - NB, (tt) => target(tt + NB), o);
-  // (P122, the user 24.11: "make the notebook film without the hands" — he leans over his book on both hands set wide on
-  //  the table's edge in front of him, the heels at the edge, the fingers pointing away from him: outside every shot over
-  //  the book (wider than its frame at the sides, nearer him than its foot), arms and sleeves too, and under the foot of
-  //  his close-up. They rested by the book's boards at the frame's foot, and the right one turned the pages by their
-  //  corner, under a camera 0.6 m over the page: a fist and a sleeve in the picture. The pages turn by themselves (the
-  //  leaf above). On screens other than 16:9 the shots keep him out too (fitShot below))
-  // (the table's near edge, book-local z at x along the book: the book lies turned NB_A to the table; the palm's middle 4.5 cm
-  //  in from it, the heel on the edge)
-  const edgeZ = (x) => { const o = bw(x, 0, 0), dz = bd(V(0, 0, 1)).z; return (TB.z - 0.45 - o.z) / dz; };
-  const edgeHold = (sd) => () => { const x = sd * 0.44; return { palm: bw(x, 0.012, edgeZ(x) - 0.045), fingers: bd(V(sd * 0.2, -0.05, -0.98)).normalize(), normal: bd(V(0, -1, 0)) }; };
-  // (P119: he stays over his book to the end of it — the last page turned, his hands on the table, his eyes on the
-  //  drawing as it becomes the island. He straightened and let go at 15.95, in his close-up: his head came up out of the
-  //  look at the book and he stared into the lens for the shot's last quarter second. The hands come off under the
-  //  page's picture, which covers the screen from 17.1)
-  const NB_LET = NB_END - 0.02;
-  gripN('L', -0.5, NB_LET, edgeHold(-1), { ein: 0.3, eout: 0.3 });
-  gripN('R', -0.5, NB_LET, edgeHold(1), { ein: 0.3, eout: 0.3 });
-  const bookMid = () => bw(0, 0.01, 0.01);
-  // (bent over the book a little more than the tinkering pose, so his hands reach the table top beside it and its pages'
-  //  corners: from the tinkering pose they stopped 5-8 cm short)
-  // (P119: on the still 'lean' pose, rig.js, whose chest is bent 0.06 more than the tinkering one's was)
-  // (P122: 2 cm lower, so his hands reach the table's edge wide of the book)
-  bend(tw, -NB - 0.5, NB_LET - NB, { torso: [0.14], hips: -0.04, kneeL: [0.12], kneeR: [0.12] });
-  atN(0, () => look(tw, bookMid()));
-  for (const [t0] of TURNS) { atN(t0, () => sfx('paper')); atN(t0 + TT - 0.08, () => sfx('paper')); }
-  atN(TURNS[0][0], bakeTrail);
-  // the cut to his face: a smile at the children; a look over at his own son at his boat; back to the book
-  atN(13.55, () => tw.rig.setFace('pleased', 0.6, 2.4));
-  atN(14.15, () => look(tw, eyesOf(ar)));
-  atN(14.9, () => look(tw, bookMid()));
-  // (HANDS-2, the user's pick 24.11: the lamp under repair stood between this shot's camera and his face, its green shade a
-  //  shape in the frame's corner for the whole 2.8 s: a film cheat, it is off the table for this shot only, back for the
-  //  next one and the mending; finish() puts it back if the film is skipped here)
-  atN(13.4, () => { TB.lamp.body.visible = TB.lamp.screw.visible = false; });
-  atN(16.2, () => { TB.lamp.body.visible = TB.lamp.screw.visible = true; });
-  // the camera: over his right shoulder (book-local), easing in a little over the two spreads; his face from across the
-  // table; back over the book and down onto the last page until its drawing fills the frame
-  // (from above his right shoulder, not in his way: the book's pages face him, so this is the one side they read from)
-  // (straight down on the pages, turned so their top is the frame's top — the camera's `up` is the page's; his hands outside
-  //  it (P122). Over his shoulder his head hid the book: he stands over it; from his side the pages lay across the frame)
   const pageUp = () => bd(V(0, 0, -1));   // (a shot's `up`: cinematic.js rolls the frame by it and puts the world's back)
   // (P122: the notebook's shots are framed for 16:9 with him outside them. On other screens cinematic.js fitFov keeps a 16:9
   //  frame's whole width, opening the height on a narrower one: at 4:3 that showed his body and hands below the table's
@@ -1246,61 +1220,164 @@ export function playOpening(story, cut = openingCut()) {
   const overBook = (u) => ({ ...P(bw(0, 0.60 - 0.02 * u, 0.03), bw(0, 0, 0.004), fitShot(34 - 1.5 * u, 0.62, true)), up: pageUp() });
   const nearBook = () => ({ ...P(bw(0, 0.5, 0.015), bw(0, 0, 0.002), fitShot(33, 0.62, true)), up: pageUp() });
   const lerpP = (A, B2, k) => ({ ...P(A.pos.clone().lerp(B2.pos, k), A.look.clone().lerp(B2.look, k), A.fov + (B2.fov - A.fov) * k), up: A.up });
-  shots.unshift(
-    { t0: 0, t1: 13.4, from: () => overBook(sm(cine.t / 13.4)), to: null },
-    // (his face from the front and to his left: Arthur's side, so his look over at his son turns his face to us)
-    { t0: 13.4, t1: 16.2, from: () => P(hv(-0.42, 1.46, 1.62), hv(-0.97, 1.5, -0.2), fitShot(36, 0.72, false)), to: () => P(hv(-0.45, 1.47, 1.54), hv(-0.97, 1.52, -0.2), fitShot(35, 0.72, false)) },
-    { t0: 16.2, t1: NB_END, from: () => lerpP(overBook(1), nearBook(), sm((cine.t - 16.2) / 0.7)), to: null },
-  );
-  // the drawing turns into the island: a picture of the last spread laid over the screen exactly where the page is (a
-  // projective transform of its four corners), faded in over the lit page; it opens out to fill the screen; the scene
-  // changes under it (the aerial, old 8 s); it fades away over the island
-  let overlay = null;
-  const dropOverlay = () => { overlay?.remove(); overlay = null; };
-  const quadCss = (w, h, q) => {   // (the CSS matrix3d taking a w × h box onto the quad q: TL, TR, BR, BL, in px)
-    const [[x0, y0], [x1, y1], [x2, y2], [x3, y3]] = q, dx1 = x1 - x2, dx2 = x3 - x2, dx3 = x0 - x1 + x2 - x3, dy1 = y1 - y2, dy2 = y3 - y2, dy3 = y0 - y1 + y2 - y3;
-    const det = dx1 * dy2 - dx2 * dy1, G = det ? (dx3 * dy2 - dx2 * dy3) / det : 0, Hh = det ? (dx1 * dy3 - dx3 * dy1) / det : 0;
-    const a = x1 - x0 + G * x1, b = x3 - x0 + Hh * x3, d = y1 - y0 + G * y1, e = y3 - y0 + Hh * y3;
-    return `matrix3d(${a / w},${d / w},0,${G / w},${b / h},${e / h},0,${Hh / h},0,0,1,0,${x0},${y0},0,1)`;
+  if (NBCUT) {
+    // the turns: [start, leaf]; each 0.85 s: the corner lifts (0.25 s), the leaf goes over, lands
+    const TURNS = [[7.05, leafA], [15.3, leafB]], TT = 0.85;
+    trackN(0, NB_END, (k, n) => {
+      for (const [t0, L] of TURNS) L.set(Math.min(1, Math.max(0, (n - t0) / TT)));
+      showDashes(n);
+      if (n > TURNS[0][0] + TT) trailL.me.visible = false;   // (under the first leaf now)
+    });
+    // his hands (grips on the old clock: o = n - NB)
+    const gripN = (side, n0, n1, target, o) => grip(tw, side, n0 - NB, n1 - NB, (tt) => target(tt + NB), o);
+    // (P122, the user 24.11: "make the notebook film without the hands" — he leans over his book on both hands set wide on
+    //  the table's edge in front of him, the heels at the edge, the fingers pointing away from him: outside every shot over
+    //  the book (wider than its frame at the sides, nearer him than its foot), arms and sleeves too, and under the foot of
+    //  his close-up. They rested by the book's boards at the frame's foot, and the right one turned the pages by their
+    //  corner, under a camera 0.6 m over the page: a fist and a sleeve in the picture. The pages turn by themselves (the
+    //  leaf above). On screens other than 16:9 the shots keep him out too (fitShot below))
+    // (the table's near edge, book-local z at x along the book: the book lies turned NB_A to the table; the palm's middle 4.5 cm
+    //  in from it, the heel on the edge)
+    const edgeZ = (x) => { const o = bw(x, 0, 0), dz = bd(V(0, 0, 1)).z; return (TB.z - 0.45 - o.z) / dz; };
+    const edgeHold = (sd) => () => { const x = sd * 0.44; return { palm: bw(x, 0.012, edgeZ(x) - 0.045), fingers: bd(V(sd * 0.2, -0.05, -0.98)).normalize(), normal: bd(V(0, -1, 0)) }; };
+    // (P119: he stays over his book to the end of it — the last page turned, his hands on the table, his eyes on the
+    //  drawing as it becomes the island. He straightened and let go at 15.95, in his close-up: his head came up out of the
+    //  look at the book and he stared into the lens for the shot's last quarter second. The hands come off under the
+    //  page's picture, which covers the screen from 17.1)
+    const NB_LET = NB_END - 0.02;
+    gripN('L', -0.5, NB_LET, edgeHold(-1), { ein: 0.3, eout: 0.3 });
+    gripN('R', -0.5, NB_LET, edgeHold(1), { ein: 0.3, eout: 0.3 });
+    const bookMid = () => bw(0, 0.01, 0.01);
+    // (bent over the book a little more than the tinkering pose, so his hands reach the table top beside it and its pages'
+    //  corners: from the tinkering pose they stopped 5-8 cm short)
+    // (P119: on the still 'lean' pose, rig.js, whose chest is bent 0.06 more than the tinkering one's was)
+    // (P122: 2 cm lower, so his hands reach the table's edge wide of the book)
+    bend(tw, -NB - 0.5, NB_LET - NB, { torso: [0.14], hips: -0.04, kneeL: [0.12], kneeR: [0.12] });
+    atN(0, () => look(tw, bookMid()));
+    for (const [t0] of TURNS) { atN(t0, () => sfx('paper')); atN(t0 + TT - 0.08, () => sfx('paper')); }
+    atN(TURNS[0][0], bakeTrail);
+    // the cut to his face: a smile at the children; a look over at his own son at his boat; back to the book
+    atN(13.55, () => tw.rig.setFace('pleased', 0.6, 2.4));
+    atN(14.15, () => look(tw, eyesOf(ar)));
+    atN(14.9, () => look(tw, bookMid()));
+    // (HANDS-2, the user's pick 24.11: the lamp under repair stood between this shot's camera and his face, its green shade a
+    //  shape in the frame's corner for the whole 2.8 s: a film cheat, it is off the table for this shot only, back for the
+    //  next one and the mending; finish() puts it back if the film is skipped here)
+    atN(13.4, () => { TB.lamp.body.visible = TB.lamp.screw.visible = false; });
+    atN(16.2, () => { TB.lamp.body.visible = TB.lamp.screw.visible = true; });
+    // the camera: over his right shoulder (book-local), easing in a little over the two spreads; his face from across the
+    // table; back over the book and down onto the last page until its drawing fills the frame
+    // (from above his right shoulder, not in his way: the book's pages face him, so this is the one side they read from)
+    // (straight down on the pages, turned so their top is the frame's top — the camera's `up` is the page's; his hands outside
+    //  it (P122). Over his shoulder his head hid the book: he stands over it; from his side the pages lay across the frame)
+    shots.unshift(
+      { t0: 0, t1: 13.4, from: () => overBook(sm(cine.t / 13.4)), to: null },
+      // (his face from the front and to his left: Arthur's side, so his look over at his son turns his face to us)
+      { t0: 13.4, t1: 16.2, from: () => P(hv(-0.42, 1.46, 1.62), hv(-0.97, 1.5, -0.2), fitShot(36, 0.72, false)), to: () => P(hv(-0.45, 1.47, 1.54), hv(-0.97, 1.52, -0.2), fitShot(35, 0.72, false)) },
+      { t0: 16.2, t1: NB_END, from: () => lerpP(overBook(1), nearBook(), sm((cine.t - 16.2) / 0.7)), to: null },
+    );
+    // the drawing turns into the island: a picture of the last spread laid over the screen exactly where the page is (a
+    // projective transform of its four corners), faded in over the lit page; it opens out to fill the screen; the scene
+    // changes under it (the aerial, old 8 s); it fades away over the island
+    let overlay = null;
+    const dropOverlay = () => { overlay?.remove(); overlay = null; };
+    const quadCss = (w, h, q) => {   // (the CSS matrix3d taking a w × h box onto the quad q: TL, TR, BR, BL, in px)
+      const [[x0, y0], [x1, y1], [x2, y2], [x3, y3]] = q, dx1 = x1 - x2, dx2 = x3 - x2, dx3 = x0 - x1 + x2 - x3, dy1 = y1 - y2, dy2 = y3 - y2, dy3 = y0 - y1 + y2 - y3;
+      const det = dx1 * dy2 - dx2 * dy1, G = det ? (dx3 * dy2 - dx2 * dy3) / det : 0, Hh = det ? (dx1 * dy3 - dx3 * dy1) / det : 0;
+      const a = x1 - x0 + G * x1, b = x3 - x0 + Hh * x3, d = y1 - y0 + G * y1, e = y3 - y0 + Hh * y3;
+      return `matrix3d(${a / w},${d / w},0,${G / w},${b / h},${e / h},0,${Hh / h},0,0,1,0,${x0},${y0},0,1)`;
+    };
+    const OV0 = 16.9, OV1 = 17.0, OV2 = 17.55;
+    trackN(OV0, NB_END + 1.45, (k, n) => {
+      if (k >= 1) { dropOverlay(); return; }
+      const c = NBK.S3, W0 = innerWidth, H1 = innerHeight;
+      if (!overlay) {
+        overlay = document.createElement('div'); overlay.id = 'opening-page';
+        overlay.style.cssText = 'position:absolute;inset:0;pointer-events:none;overflow:hidden;opacity:0';
+        c.style.cssText = 'position:absolute;left:0;top:0;transform-origin:0 0;filter:sepia(0.3) saturate(1.15) brightness(0.93)';   // (about the lit page's tone)
+        overlay.appendChild(c); document.querySelector('#cine').prepend(overlay);
+      }
+      const cam = g.camera; cam.updateMatrixWorld();
+      const scr = (v) => { v.project(cam); return [(v.x + 1) / 2 * W0, (1 - v.y) / 2 * H1]; };
+      const q0 = [scr(bw(-PW, H0, -PH / 2)), scr(bw(PW, H0, -PH / 2)), scr(bw(PW, H0, PH / 2)), scr(bw(-PW, H0, PH / 2))];
+      const sc = Math.max(W0 / 1120, H1 / 630), cx = W0 / 2, cy = H1 / 2;   // (the drawing's 16:9 frame over the screen)
+      const q1 = [[cx - 600 * sc, cy - 420 * sc], [cx + 600 * sc, cy - 420 * sc], [cx + 600 * sc, cy + 420 * sc], [cx - 600 * sc, cy + 420 * sc]];
+      const e = sm((n - OV1) / (OV2 - OV1)), q = q0.map((p, i) => [p[0] + (q1[i][0] - p[0]) * e, p[1] + (q1[i][1] - p[1]) * e]);
+      c.style.transform = quadCss(c.width, c.height, q);
+      overlay.style.opacity = String(n < NB_END ? Math.min(1, (n - OV0) / 0.2) : Math.max(0, 1 - sm((n - NB_END) / 1.3)));
+    });
+    // the title over the island
+    titleUp(18.2, 21.2);   // (its fade out ends at 22.6, the first line at 24.2)
+    // ...and at the island (old 8 s): the house hidden, the book put away; Twinsen to the lamp, the screwdriver in his hand
+    at(8.0, () => {
+      stopLoop('room');
+      g.exitRoom({ ...HP(-80, -4), a: 0 }, true, true);
+      cine.focus = harbourFocus;
+      book.visible = false;
+      // (the user, 25.11, a picture of the title over the pier: "here is Twinsen, that's what I meant": exitRoom stands the
+      //  hero at the harbour, in the shot. He is at home while the camera is at the harbour, as in the film's own cut)
+      put(tw, twSpot.x, twSpot.z, 0, 'tinker');
+      play(tw, 'tinker'); look(tw, null);   // (he goes to the lamp under the dip at old 29 s, where the film puts him)
+      hold(TB.screwdriver, tw, [0, -0.05, 0.02], [-0.3, 0, Math.PI / 2]);
+      tipLocal.set(-0.23, 0.016, 0).applyEuler(sdv.rotation).add(sdv.position); axisLocal.set(-1, 0, 0).applyEuler(sdv.rotation).normalize();
+    });
+    return {
+      start: () => { put(tw, nbSpot.x, nbSpot.z, NB_A, 'lean'); placeBook(); leafA.set(0); leafB.set(0); showDashes(0); },
+      dispose: () => { dropOverlay(); for (const x of [...nbGeos, ...nbMats, ...nbTex]) x.dispose(); },
+      test: { book, leaves: [leafA.F.me, leafB.F.me], leafGrid: [SEG, ROWS], turns: TURNS.map(([t0]) => t0), turnLen: TT, end: NB_END, closeUp: [13.4, 16.2] },
+    };
+  }
+  // ---- OPENING-FRAME (the user 29.11): the notebook frames the rebuilt film. Arthur's notebook (his dad's: Twinsen's sketchbook)
+  // lies shut on the table; it opens by itself (P122: no hands in its film; the pages and the cover go over by themselves),
+  // two spreads of the past in his voice, a slow dip to black: the rebuilt film, F0 s on. After its title, inside again, the
+  // last page turns to the island as it is now and the book shuts under his last line; then the ball and the handoff.
+  const F0 = CK.F0, CL0 = CK.CLOSE_AT, CLE = newOf(81.65);   // (the close: from the room's dip coming up to the cut to the ball)
+  // the cover: the left half (its board, its pages' edge, the first page and its dashes) on a hinge along the spine, 11.8 mm
+  // over the table; shut, it lies turned over onto the right half, the leather up, its first page just clear of the pages
+  // under it (they reach 11.9 mm)
+  const HINGE_Y = 0.0118, hinge = new THREE.Group(); hinge.name = 'openingNotebookCover'; hinge.position.set(0, HINGE_Y, 0); book.add(hinge);
+  for (const m of left) { hinge.add(m); m.position.y -= HINGE_Y; }
+  const coverU = (u) => thetaOf(u) / Math.PI;   // (as a leaf goes over: a slow lift, then down)
+  const setCover = (open) => { hinge.rotation.z = -Math.PI * (1 - open); };
+  const COVER_OPEN = [0.3, 1.3], COVER_SHUT = [CL0 + 1.75, CL0 + 2.7];
+  const TURNS = [[8.25, leafA], [CL0 + 0.35, leafB]], TT = 0.85;
+  trackN(0, F0, (k, n) => {
+    setCover(coverU((n - COVER_OPEN[0]) / (COVER_OPEN[1] - COVER_OPEN[0])));
+    leafA.set(Math.min(1, Math.max(0, (n - TURNS[0][0]) / TT)));
+    showDashes(n);
+    if (n > TURNS[0][0] + TT) trailL.me.visible = false;   // (under the first leaf now)
+  });
+  atN(COVER_OPEN[0], () => sfx('paper')); atN(COVER_OPEN[1] - 0.06, () => sfx('put'));
+  for (const [t0] of TURNS) { atN(t0, () => sfx('paper')); atN(t0 + TT - 0.08, () => sfx('paper')); }
+  atN(TURNS[0][0], bakeTrail);
+  // (the open ends on a slow dip to black as his third line's voice ends; the book is put away under it: the rebuilt film's
+  //  cold open comes up out of this black, at F0 — X188's first event)
+  atN(11.35, () => fade(true, false));
+  atN(F0 - 0.05, () => { book.visible = false; });
+  // the close: the book as the open left it (open at the second spread), back under the title's dip; the last leaf turns to
+  // the island, the cover shuts over it (the leaves go with it: they lie on the left now), the cut to the ball
+  atN(CL0, () => { book.visible = true; setCover(1); leafA.set(1); leafB.set(0); });
+  trackN(TURNS[1][0], TURNS[1][0] + TT, (k) => leafB.set(k));
+  atN(COVER_SHUT[0], () => { for (const L of [leafA, leafB]) for (const me of [L.F.me, L.B.me]) { hinge.add(me); me.position.y = -HINGE_Y; } sfx('paper'); });
+  trackN(COVER_SHUT[0], COVER_SHUT[1], (k) => setCover(1 - coverU(k)));
+  atN(COVER_SHUT[1] - 0.06, () => sfx('put'));
+  atN(CLE, () => { book.visible = false; });   // (the cut to the ball: the book is the film's, gone with it)
+  // the camera: straight down on the book, as the notebook cut's (its top the frame's top, nobody in it). Shut, the book is its
+  // right half: the frame starts over it and eases to the whole spread as the cover opens, then closes in a little over the
+  // two spreads; at the close, over the spread, and back over the right half as it shuts
+  const fOpen = () => {
+    const n = cine.t, pan = (1 - sm((n - 0.3) / 1.2)) * PW * 0.5, u = sm((n - 1.0) / 10.5);
+    return { ...P(bw(pan, 0.60 - 0.035 * u, 0.03 - 0.012 * u), bw(pan, 0, 0.004 - 0.002 * u), fitShot(34 - 1.5 * u, 0.62, true)), up: pageUp() };
   };
-  const OV0 = 16.9, OV1 = 17.0, OV2 = 17.55;
-  trackN(OV0, NB_END + 1.45, (k, n) => {
-    if (k >= 1) { dropOverlay(); return; }
-    const c = NBK.S3, W0 = innerWidth, H1 = innerHeight;
-    if (!overlay) {
-      overlay = document.createElement('div'); overlay.id = 'opening-page';
-      overlay.style.cssText = 'position:absolute;inset:0;pointer-events:none;overflow:hidden;opacity:0';
-      c.style.cssText = 'position:absolute;left:0;top:0;transform-origin:0 0;filter:sepia(0.3) saturate(1.15) brightness(0.93)';   // (about the lit page's tone)
-      overlay.appendChild(c); document.querySelector('#cine').prepend(overlay);
-    }
-    const cam = g.camera; cam.updateMatrixWorld();
-    const scr = (v) => { v.project(cam); return [(v.x + 1) / 2 * W0, (1 - v.y) / 2 * H1]; };
-    const q0 = [scr(bw(-PW, H0, -PH / 2)), scr(bw(PW, H0, -PH / 2)), scr(bw(PW, H0, PH / 2)), scr(bw(-PW, H0, PH / 2))];
-    const sc = Math.max(W0 / 1120, H1 / 630), cx = W0 / 2, cy = H1 / 2;   // (the drawing's 16:9 frame over the screen)
-    const q1 = [[cx - 600 * sc, cy - 420 * sc], [cx + 600 * sc, cy - 420 * sc], [cx + 600 * sc, cy + 420 * sc], [cx - 600 * sc, cy + 420 * sc]];
-    const e = sm((n - OV1) / (OV2 - OV1)), q = q0.map((p, i) => [p[0] + (q1[i][0] - p[0]) * e, p[1] + (q1[i][1] - p[1]) * e]);
-    c.style.transform = quadCss(c.width, c.height, q);
-    overlay.style.opacity = String(n < NB_END ? Math.min(1, (n - OV0) / 0.2) : Math.max(0, 1 - sm((n - NB_END) / 1.3)));
-  });
-  // the title over the island
-  titleUp(18.2, 21.2);   // (its fade out ends at 22.6, the first line at 24.2)
-  // ...and at the island (old 8 s): the house hidden, the book put away; Twinsen to the lamp, the screwdriver in his hand
-  at(8.0, () => {
-    stopLoop('room');
-    g.exitRoom({ ...HP(-80, -4), a: 0 }, true, true);
-    cine.focus = harbourFocus;
-    book.visible = false;
-    // (the user, 25.11, a picture of the title over the pier: "here is Twinsen, that's what I meant": exitRoom stands the
-    //  hero at the harbour, in the shot. He is at home while the camera is at the harbour, as in the film's own cut)
-    put(tw, twSpot.x, twSpot.z, 0, 'tinker');
-    play(tw, 'tinker'); look(tw, null);   // (he goes to the lamp under the dip at old 29 s, where the film puts him)
-    hold(TB.screwdriver, tw, [0, -0.05, 0.02], [-0.3, 0, Math.PI / 2]);
-    tipLocal.set(-0.23, 0.016, 0).applyEuler(sdv.rotation).add(sdv.position); axisLocal.set(-1, 0, 0).applyEuler(sdv.rotation).normalize();
-  });
+  const fClose = () => {
+    const c = cine.t - CL0, u = sm(c / 3.0), pan = sm((c - 1.85) / 1.1) * PW * 0.5;
+    return { ...P(bw(pan, 0.575 - 0.02 * u, 0.02), bw(pan, 0, 0.003), fitShot(33.5 - u, 0.62, true)), up: pageUp() };
+  };
+  shots.unshift({ t0: 0, t1: F0, from: fOpen, to: null }, { t0: CL0, t1: CLE, from: fClose, to: null });
   return {
-    start: () => { put(tw, nbSpot.x, nbSpot.z, NB_A, 'lean'); placeBook(); leafA.set(0); leafB.set(0); showDashes(0); },
-    dispose: () => { dropOverlay(); for (const x of [...nbGeos, ...nbMats, ...nbTex]) x.dispose(); },
-    test: { book, leaves: [leafA.F.me, leafB.F.me], leafGrid: [SEG, ROWS], turns: TURNS.map(([t0]) => t0), turnLen: TT, end: NB_END, closeUp: [13.4, 16.2] },
+    start: () => { placeBook(); setCover(0); leafA.set(0); leafB.set(0); showDashes(0); },
+    dispose: () => { for (const x of [...nbGeos, ...nbMats, ...nbTex]) x.dispose(); },
+    test: { book, hinge, leaves: [leafA.F.me, leafB.F.me], leafGrid: [SEG, ROWS], turns: TURNS.map(([t0]) => t0), turnLen: TT, end: F0, closeUp: [-1, -1], close: [CL0, CLE], cover: { open: COVER_OPEN, shut: COVER_SHUT } },
   };
   })();
 
@@ -1311,9 +1388,16 @@ export function playOpening(story, cut = openingCut()) {
   // going down, a match cut to the vein (40.9-48); 5 the family (48-91, the classic film's, without its cut to the well);
   // 6 Zoé goes out, the camera rises over the house to the island, the ground shivers, the title (91-100.6); then inside,
   // the ball and the handoff (101-106.4). The kept beats are on the old clock (OP188_SEG); these are on the new one.
+  const atN0 = atN, trackN0 = trackN;
   const X188 = !C188 ? null : (() => {
+  // (OPENING-FRAME: the whole film plays F0 s later, after the notebook: its own times below are the rebuilt film's, and these
+  //  put them on the scene's clock — atN, trackN, SL, ct() the film's own time, oldN its old clock; ON / newEnd / OS are the
+  //  cut's clock already. F0 is 0 in the rebuilt film's own cut)
+  const F0 = CK.F0 || 0, ct = () => cine.t - F0, oldN = (n) => oldOf(n + F0);
+  const atN = (n, fn) => atN0(n + F0, fn), trackN = (t0, t1, fn) => trackN0(t0 + F0, t1 + F0, F0 ? (k, n, dt) => fn(k, n - F0, dt) : fn);
   const sh = [], temps8 = [], quay = new THREE.Group(); quay.name = 'op188quay';
   const S = (t0, t1, from, to = null, ex = {}) => sh.push({ t0, t1, from, to, ...ex });
+  const SL = (t0, t1, from, to = null, ex = {}) => S(t0 + F0, t1 + F0, from, to, ex);
   const ON = (o) => newOf(o);
   const ease3 = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * x * (x * (x * 6 - 15) + 10); };
   const lerpV = (a, b, k) => a.clone().lerp(b, k);
@@ -1327,6 +1411,20 @@ export function playOpening(story, cut = openingCut()) {
   const black = (on, slow = false) => { const f = document.querySelector('#fade'); f.classList.toggle('instant', on && !slow); f.classList.remove('quick'); f.classList.toggle('on', on); };
   const tint = (r, g2, b) => g.renderer.setCineTint?.(r, g2, b);
 
+  // (OPENING-FRAME: out of the notebook's black into the cold open: the well's chamber, as the rebuilt film's prepare enters it;
+  //  the house's tone out; the scene compiled again for the cave's lights and drawn once from the first shot, still under the
+  //  black; the picture comes up a moment later, as it does at the rebuilt film's start)
+  if (F0) {
+    atN(0, () => {
+      stopLoop('room');
+      g.enterRoom('well', null, true, true); cine.focus = null;
+      put(tw, twSpot.x, twSpot.z, 0, 'tinker');   // (the hero stays at home; the room change moved him)
+      try { g.renderer.renderer.compile(g.scene, g.camera); } catch { /* (they compile on their first frame instead) */ }
+      const cam = g.camera; cam.position.copy(wv(7.15, 0.62, 0.9)); cam.up.set(0, 1, 0); cam.lookAt(wv(7.6, 1.35, -6.2)); cam.updateMatrixWorld();
+      try { g.renderer.render(); } catch { /* */ }
+    });
+    atN(0.1, () => fade(false, false));
+  }
   // ----- 1. the cold open: the well's deep chamber, dark; the vein beats; the three dark crystals flicker; crystal mites
   // scatter into the cracks; one crystal cracks with an orange glow; a deep boom; black
   const cave = { dark: 0, crack: 0 };
@@ -1338,7 +1436,7 @@ export function playOpening(story, cut = openingCut()) {
     const n = nodes[CRACKED], c = cave.crack;
     if (n && c > 0) {
       // (the shell goes dark as the glow inside it turns orange: a lit ember, not a pale crystal tinted)
-      n.mat.color.lerp(EMBER, c); n.mat.emissive.lerp(ORANGE, c); n.mat.emissiveIntensity = n.mat.emissiveIntensity * (1 - c) + (0.9 + 0.5 * Math.sin(cine.t * 9) ** 2) * c;
+      n.mat.color.lerp(EMBER, c); n.mat.emissive.lerp(ORANGE, c); n.mat.emissiveIntensity = n.mat.emissiveIntensity * (1 - c) + (0.9 + 0.5 * Math.sin(ct() * 9) ** 2) * c;
       n.core.color.lerp(HOT, c);
       n.halo.material.color.copy(haloWas[CRACKED]).lerp(ORANGE, c); n.halo.material.opacity = Math.max(n.halo.material.opacity, 0.55 * c);
       n.light.color.copy(lightWas[CRACKED]).lerp(ORANGE, c); n.light.intensity = Math.max(n.light.intensity, 7 * c);
@@ -1378,9 +1476,9 @@ export function playOpening(story, cut = openingCut()) {
   };
   trackN(0, 13.05, (k, n, dt) => placeMites(n, dt));
   // the chamber, low and dark, slowly toward the vein; the three crystals; the one that cracks
-  S(0, 5.0, () => P(lerpV(wv(7.15, 0.62, 0.9), wv(7.3, 0.66, 0.1), sm(cine.t / 5.0)), lerpV(wv(7.6, 1.35, -6.2), wv(7.6, 1.3, -6.2), sm(cine.t / 5.0)), 54 - 2 * sm(cine.t / 5)), null);
-  S(5.0, 9.25, () => { const k = sm((cine.t - 5.0) / 4.25); return P(lerpV(wv(8.9, 1.05, -0.55), wv(8.6, 0.98, -0.95), k), lerpV(wv(6.6, 0.95, -4.55), wv(6.6, 0.98, -4.6), k), 52); }, null);
-  S(9.25, 14.0, () => { const k = sm((cine.t - 9.25) / 3.6); const sh2 = 0.03 * Math.max(0, 1 - Math.abs(cine.t - 12.55) / 0.5) * Math.sin(cine.t * 61); return P(lerpV(wv(7.55, 1.5, -0.95), wv(7.2, 1.48, -1.45), k).add(V(sh2, sh2 * 0.6, 0)), wv(5.6, 1.3, -3.7), 34 - 4 * k); }, null);
+  SL(0, 5.0, () => P(lerpV(wv(7.15, 0.62, 0.9), wv(7.3, 0.66, 0.1), sm(ct() / 5.0)), lerpV(wv(7.6, 1.35, -6.2), wv(7.6, 1.3, -6.2), sm(ct() / 5.0)), 54 - 2 * sm(ct() / 5)), null);
+  SL(5.0, 9.25, () => { const k = sm((ct() - 5.0) / 4.25); return P(lerpV(wv(8.9, 1.05, -0.55), wv(8.6, 0.98, -0.95), k), lerpV(wv(6.6, 0.95, -4.55), wv(6.6, 0.98, -4.6), k), 52); }, null);
+  SL(9.25, 14.0, () => { const k = sm((ct() - 9.25) / 3.6); const sh2 = 0.03 * Math.max(0, 1 - Math.abs(ct() - 12.55) / 0.5) * Math.sin(ct() * 61); return P(lerpV(wv(7.55, 1.5, -0.95), wv(7.2, 1.48, -1.45), k).add(V(sh2, sh2 * 0.6, 0)), wv(5.6, 1.3, -3.7), 34 - 4 * k); }, null);
   [0.7, 2.35, 3.1, 4.75, 7.15, 8.6, 10.45, 12.0].forEach((n, i) => atN(n, () => sfx(i % 3 === 2 ? 'tick' : 'drip')));
   for (const b of BEATS) atN(b, () => sfx('hum'));
   for (const n of [5.3, 6.05, 9.4, 10.2]) atN(n, () => sfx('hitCrystal'));
@@ -1395,7 +1493,7 @@ export function playOpening(story, cut = openingCut()) {
   const DAWN = [V(-286, 6.5, 70), V(-232, 4.2, 60), V(-180, 2.7, 52.5), V(-147, 3.1, 47.5)];
   const DAWN_L = [V(-128, 12, 44), V(-127, 8.5, 45), V(-126, 5.5, 46), V(-127, 4.0, 47.5)];
   const dawnU = (n) => Math.pow(Math.min(1, Math.max(0, (n - 14.0) / 12.0)), 1.55);   // (already drifting as the picture comes up: 1.75 had it at 1.4 m/s at 14.6 s)
-  S(14.0, 26.0, () => { const u = dawnU(cine.t); return P(cr(DAWN, u), cr(DAWN_L, u), 48 - 4 * sm((cine.t - 18) / 8)); }, null);
+  SL(14.0, 26.0, () => { const u = dawnU(ct()); return P(cr(DAWN, u), cr(DAWN_L, u), 48 - 4 * sm((ct() - 18) / 8)); }, null);
   trackN(14.0, 26.0, (k, n) => {
     suns.group.visible = k < 1;
     const c = g.camera.position, r = sm((n - 14.0) / 9.0);
@@ -1412,7 +1510,7 @@ export function playOpening(story, cut = openingCut()) {
   //  frame's update sets them again, and the updater leaves at the dawn's end or with finish)
   const HAZE = new THREE.Color('#f0a070'), ZEN = new THREE.Color('#5a6f9c'), SUNC = new THREE.Color('#ffb27a');
   const dawnSky = () => {
-    const n = cine?.t ?? 0; if (g.room || n < 13.9 || n > 26.2) return;
+    const n = (cine ? ct() : 0); if (g.room || n < 13.9 || n > 26.2) return;
     const e = g.env, k = 1 - sm((n - 18.5) / 7.5);
     e.fog.color.lerp(HAZE, 0.62 * k); e.skyU.uHorizon.value.copy(e.fog.color); e.skyU.uZenith.value.lerp(ZEN, 0.55 * k);
     e.skyU.uCloud.value.lerp(HAZE, 0.35 * k); e.waterU.uSky.value.lerp(HAZE, 0.5 * k);
@@ -1491,22 +1589,22 @@ export function playOpening(story, cut = openingCut()) {
   for (const [a, sd] of pair) {
     const side = sideOf(sd);
     const two = (hand) => () => { const T = side(); const along = V(-crN.z, 0, crN.x).multiplyScalar(hand * 0.17); T.palm.add(along); return T; };
-    grip(a, 'L', oldOf(25.4), oldOf(29.6), two(sd), { ein: 0.4, eout: 0.4 });
-    grip(a, 'R', oldOf(25.4), oldOf(29.6), two(-sd), { ein: 0.4, eout: 0.4 });
-    bend(a, oldOf(25.2), oldOf(29.8), (tt) => { const kk = 1 - sm((tt - oldOf(26.9)) / 1.1); return { torso: [0.28 + 0.12 * kk], kneeL: [0.16 * kk], kneeR: [0.16 * kk], hipL: [-0.1 * kk], hipR: [-0.1 * kk], hips: -0.05 * kk, shL: [-0.5], shR: [-0.5] }; });
+    grip(a, 'L', oldN(25.4), oldN(29.6), two(sd), { ein: 0.4, eout: 0.4 });
+    grip(a, 'R', oldN(25.4), oldN(29.6), two(-sd), { ein: 0.4, eout: 0.4 });
+    bend(a, oldN(25.2), oldN(29.8), (tt) => { const kk = 1 - sm((tt - oldN(26.9)) / 1.1); return { torso: [0.28 + 0.12 * kk], kneeL: [0.16 * kk], kneeR: [0.16 * kk], hipL: [-0.1 * kk], hipR: [-0.1 * kk], hips: -0.05 * kk, shL: [-0.5], shR: [-0.5] }; });
   }
   const OS = (o0, o1, from, to = null, ex) => S(ON(o0), newEnd(o1), from, to, ex);
   // (then the classic film's two shots of the exchange at the lift, the ship at her berth behind them now)
   OS(13.0, 19.6, P(PV(-79.7, 3.3, -1.75), PV(-85.1, 2.25, -3.05), 44), P(PV(-79.9, 3.2, -1.85), PV(-85.1, 2.4, -3.1), 44));
   OS(23.8, 28.62, P(PV(-80.9, 3.85, 0.3), PV(-83.8, 2.8, -3.9), 44), P(PV(-81.1, 3.8, 0.1), PV(-83.8, 2.75, -4.0), 44));
   // (the shot: from the quay's end over the banner to the pier, the ship coming in to her berth)
-  S(26.0, 29.5, () => { const k = sm((cine.t - 26.0) / 3.5); return P(lerpV(V(-114.0, 3.9, 40.6), V(-114.45, 3.85, 40.95), k), lerpV(V(-127.5, 3.2, 47.5), V(-127.5, 3.1, 47.6), k), 50 - 2 * k); }, null);
+  SL(26.0, 29.5, () => { const k = sm((ct() - 26.0) / 3.5); return P(lerpV(V(-114.0, 3.9, 40.6), V(-114.45, 3.85, 40.95), k), lerpV(V(-127.5, 3.2, 47.5), V(-127.5, 3.1, 47.6), k), 50 - 2 * k); }, null);
 
   // ----- 4. the drill: the derrick in FunFrock's old fortress, the station working; the camera goes up and over it and looks
   // down the bore as the hum goes down; a match cut to the vein under the island, glowing in time with it
   const BV = (x, y, z) => V(bore.x + x, boreY + y, bore.z + z);
-  S(40.92, 44.6, () => { const k = ease3((cine.t - 40.92) / 3.68); return P(lerpV(BV(16.5, 8.2, 9.2), BV(6.8, 10.2, 3.8), k), lerpV(BV(0, 5.2, 0), BV(0, 0.4, 0), k), 46 - 6 * k); }, null);
-  S(44.6, 48.0, () => { const k = sm((cine.t - 44.6) / 3.02); return P(lerpV(wv(8.0, 2.55, -0.4), wv(8.0, 2.45, -0.9), k), wv(8.0, 1.5, -6.3), 46 - 2 * k); }, null);
+  SL(40.92, 44.6, () => { const k = ease3((ct() - 40.92) / 3.68); return P(lerpV(BV(16.5, 8.2, 9.2), BV(6.8, 10.2, 3.8), k), lerpV(BV(0, 5.2, 0), BV(0, 0.4, 0), k), 46 - 6 * k); }, null);
+  SL(44.6, 48.0, () => { const k = sm((ct() - 44.6) / 3.02); return P(lerpV(wv(8.0, 2.55, -0.4), wv(8.0, 2.45, -0.9), k), wv(8.0, 1.5, -6.3), 46 - 2 * k); }, null);
   atN(40.92, () => { cine.focus = V(bore.x, boreY, bore.z); W.station.setActive(true); sfx('hum'); });
   atN(42.6, () => { sfx('hum'); sfx('rumble'); });
   atN(44.6, () => {
@@ -1543,7 +1641,7 @@ export function playOpening(story, cut = openingCut()) {
   const RISE0 = 93.5, RISE1 = 100.6, SHIV = [94.9, 96.6];
   const R1 = V(-46.5, 24, 95), R2 = V(-57, 54, 126), RL = V(-44, 1.5, 46);
   S(ON(75.2), ON(81.6), () => {
-    const st = street(), n = cine.t, k = ease3((n - RISE0) / (RISE1 - 0.6 - RISE0));
+    const st = street(), n = ct(), k = ease3((n - RISE0) / (RISE1 - 0.6 - RISE0));
     const a = st.pos, v = 1 - k, pos = a.clone().multiplyScalar(v * v).addScaledVector(R1, 2 * v * k).addScaledVector(R2, k * k);
     const lk = st.look.clone().lerp(RL, sm((n - RISE0 - 0.4) / (RISE1 - 1.2 - RISE0)));
     const sv = Math.max(0, Math.min(1, (n - SHIV[0]) / 0.3, (SHIV[1] - n) / 0.9));   // (the shiver: a fine tremble, not a shake)
@@ -1560,7 +1658,7 @@ export function playOpening(story, cut = openingCut()) {
     el.style.opacity = String(n < TITLE_OUT ? sm((n - TITLE_IN) / 0.45) : 1 - sm((n - TITLE_OUT) / 0.6));
   });
   atN(100.25, () => fade(true));
-  OS(81.6, 83.6, P(hv(3.3, 2.3, 0.3), V(twEnd.x - 1.6, 1.1, twEnd.z + 0.1), 46), P(hv(3.5, 2.6, 0.6), V(twEnd.x - 2.0, 1.05, twEnd.z + 0.1), 46));
+  OS(F0 ? 81.65 : 81.6, 83.6, P(hv(3.3, 2.3, 0.3), V(twEnd.x - 1.6, 1.1, twEnd.z + 0.1), 46), P(hv(3.5, 2.6, 0.6), V(twEnd.x - 2.0, 1.05, twEnd.z + 0.1), 46));
   S(ON(83.6), OPENING_LENGTH, null, 'game');
 
   return {
@@ -1603,9 +1701,19 @@ export function playOpening(story, cut = openingCut()) {
   // pages' times are as they were; the first line starts 0.15 s sooner and runs 0.15 s longer for "Dad's notebook."
   // (19 characters a second, as his line at the boat), the second 0.1 s later so the two read as two (the same speaker,
   // the same place on the screen). The film's length is unchanged.
+  const nb = (tt, key, d) => subs.push({ t: tt, d, who: t('n_arthur'), color: C.arthur, text: t(key), voice: 'n_arthur' });
   if (NBCUT) {
-    const nb = (tt, key, d) => subs.push({ t: tt, d, who: t('n_arthur'), color: C.arthur, text: t(key), voice: 'n_arthur' });
     nb(0.35, 'op_nb_1', 3.5); nb(4.0, 'op_nb_2', 3.8); nb(7.95, 'op_nb_3', 2.6); nb(10.75, 'op_nb_4', 2.65);
+  }
+  // OPENING-FRAME: three of the notebook's four dubbed lines over its two spreads (the Dino-Fly's is left out: the frame is
+  // short), each starting as the last one's voice ends; his last line as he shuts it, at the close (CK.CLOSE_AT + 0.55:
+  // written out, as tools/voices/dub.mjs reads the films' lines from the source). (The three reused lines go through nbF,
+  // which dub.mjs does not read: their files are the notebook cut's, and read twice the scan gave them its own times' room)
+  if (FR) {
+    const nbF = nb;
+    nbF(0.4, 'op_nb_1', 4.25); nbF(4.7, 'op_nb_2', 3.85); nbF(8.75, 'op_nb_4', 2.75);
+    nb(113.55, 'op_nb_end', 2.15);   // (its voice must end by the cut to the ball, 116.05 s: about 2.4 s at most)
+    if (Math.abs(113.55 - (CK.CLOSE_AT + 0.55)) > 1e-6) console.warn('opening: the close line is off its close', CK.CLOSE_AT);
   }
   say(14.6, 'resident', 'op_res_1', 2.3, resident, { at: 0.35, d: 1.2, o: { shR: [-0.55, 0, -0.3], elR: [-2.0], head: [0.03, 0, 0.07] } });   // (NO-AIR: a thumb back over his shoulder at the harbour row; it was both forearms held up in front of him, as if he carried something)
   say(C188 ? 16.75 : 16.95, 'worker', 'op_wk_1', 2.6, worker);   // (OPENING-188: 0.2 s sooner, so "Vesk promised." ends before the next question)   // (his hand stays on the lift's control; ends with the cut to the drill at 19.6)
@@ -1632,7 +1740,7 @@ export function playOpening(story, cut = openingCut()) {
   //  them so each one reads as new); then where and when over his face, twelve years on)
   // (P127: the four lines are Arthur's narration now, subtitles with his name (above); "FunFrock is dead…", the user's
   //  pick 23.11 under the second line, stays a caption in the notebook's look, just over his line while he reads it)
-  const caps = C188 ? [{ t: 15.7, d: 5.4, text: t('op_cap_place'), sub: t('op_cap_time') }] : NBCUT ? [
+  const caps = C188 ? [{ t: 15.7 + (CK.F0 || 0), d: 5.4, text: t('op_cap_place'), sub: t('op_cap_time') }] : NBCUT ? [
     { t: 4.0, d: 3.8, text: t('op_cap_lore_sub'), cls: 'recap recap-over' },
     { t: 13.65, d: 3.2, text: t('op_cap_place'), sub: t('op_cap_time') },
   ] : [{ t: 1.6, d: 5.0, text: t('op_cap_place'), sub: t('op_cap_time') }, { t: 7.0, d: 6.8, text: t('op_cap_lore'), sub: t('op_cap_lore_sub') }];
@@ -1656,10 +1764,16 @@ export function playOpening(story, cut = openingCut()) {
         loop('room');
       } else {
         // (OPENING-188: the cold open first, under the island: the well's deep chamber)
-        if (C188) { g.enterRoom('well', null, true, true); c.focus = null; } else { g.exitRoom({ ...HP(-80, -4), a: 0 }, true, true); c.focus = harbourFocus; }
+        // (OPENING-FRAME: the notebook first, at home: the book shut on the table, the room's tone; the hero at the lamp, as in
+        //  the rebuilt film, out of its shots)
+        if (FR) { g.enterRoom('house', twSpot, true, true); c.focus = null; NBX.start(); loop('room'); }
+        else if (C188) { g.enterRoom('well', null, true, true); c.focus = null; } else { g.exitRoom({ ...HP(-80, -4), a: 0 }, true, true); c.focus = harbourFocus; }
         // the hero is at home (out of sight while the camera is at the harbour)
         put(tw, twSpot.x, twSpot.z, 0, 'tinker');
         hold(TB.screwdriver, tw, [0, -0.05, 0.02], [-0.3, 0, Math.PI / 2]);
+        // (OPENING-FRAME: by the cupboard while the notebook is read, out of its shots: at the lamp, beside the book, his shoulder
+        //  and the screwdriver filled a third of the frame; at the lamp again under the black, F0: X188's first event)
+        if (FR) put(tw, twEnd.x, twEnd.z, twEndA, 'idle');
         tipLocal.set(-0.23, 0.016, 0).applyEuler(sdv.rotation).add(sdv.position); axisLocal.set(-1, 0, 0).applyEuler(sdv.rotation).normalize();
       }
       setScrew(0);
@@ -1680,7 +1794,7 @@ export function playOpening(story, cut = openingCut()) {
       const r = g.renderer.renderer;
       R.group.visible = true; WR.group.visible = true; W.root.visible = true;
       try { await (r.compileAsync ? r.compileAsync(g.scene, g.camera) : r.compile(g.scene, g.camera)); } catch { /* the first frames compile instead */ }
-      if (C188) { R.group.visible = false; W.root.visible = false; X188.start(); }   // (in the well, as the game's room leaves it)
+      if (C188) { (FR ? WR : R).group.visible = false; W.root.visible = false; X188.start(); }   // (in the well, as the game's room leaves it; OPENING-FRAME: in the house)
       else {
         WR.group.visible = false;
         if (NBCUT) W.root.visible = false; else R.group.visible = false;   // (as the game's room leaves them: in the house, or outside)
@@ -1718,7 +1832,7 @@ export function playOpening(story, cut = openingCut()) {
   cine.extras = { worker, resident, ...(X188?.extras || {}) };   // (the scene-only cast, for the tests' per-frame checks)
   cine.speakers = { n_worker: worker, n_resident: resident };   // (OPEN-FILM: their mouths move with their voices: voice.js driveMouth)
   cine.notebook = NBX?.test ?? null;   // (LBA3-RUN: for the tests)
-  cine.clock = { cut: CK.cut, nb: NB, d2: CK.D2, seg: CK.SEG || null };
+  cine.clock = { cut: CK.cut, nb: NB, d2: CK.D2, seg: CK.SEG || null, f0: CK.F0 || 0, close: CK.CLOSE || 0, closeAt: CK.CLOSE_AT ?? null };
   return cine;
 }
 
