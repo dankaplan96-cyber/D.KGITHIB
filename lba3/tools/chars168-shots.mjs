@@ -56,7 +56,7 @@ async function frame(name, cam) {
       const a = G.hero.angle + Math.PI + (cam.yaw || 0);   // (the row faces back along the hero's facing)
       C.position.set(m.x + Math.sin(a) * cam.fd, m.y + (cam.up ?? 0.12), m.z + Math.cos(a) * cam.fd);
       C.near = 0.1;   // (the follow camera's near cut is for its own distance to him)
-      C.lookAt(m.x, m.y - 0.05, m.z); C.updateMatrixWorld(); C.updateProjectionMatrix();
+      C.lookAt(m.x, m.y - (cam.down ?? 0.05), m.z);   // (down: aimed lower, at the body: ORDER-96's full shots) C.updateMatrixWorld(); C.updateProjectionMatrix();
     }
     window.__c168?.frame?.(G, !!cam, true);
     G.renderer.render();
@@ -71,9 +71,11 @@ const res = {};
 const SHOTS = [['game', null], ['talk-tz', { who: ['twinsen', 'zoe'], fd: 2.3 }], ['face-tw', { who: ['twinsen'], fd: 1.05, up: 0.02 }], ['face-lw', { who: ['lharWoman'], fd: 1.0, up: 0.02, yaw: 0.5 }], ['back-tw', { who: ['twinsen'], fd: 1.25, up: 0.3, yaw: Math.PI }], ['face-do', { who: ['doran'], fd: 2.1, up: -0.25 }], ['face-do3', { who: ['doran'], fd: 2.1, up: -0.2, yaw: 0.6 }], ['talk-r1', { who: ['lharWoman', 'doran', 'mira'], fd: 2.9, yaw: 0.0 }], ['talk-r2', { who: ['nara', 'zmole1'], fd: 2.4 }]];
 // PER=1 (ORDER-93): each of the row close, from the front and three-quarters, framed on the body (c-<look>, c3-<look>)
 if (process.env.PER) for (const n of CAST) SHOTS.push([`c-${n}`, { who: [n], fd: 1.9, up: -0.2 }], [`c3-${n}`, { who: [n], fd: 1.9, up: -0.15, yaw: 0.6 }]);
+// FULL=1 (ORDER-96): each of the row whole, head to feet, from the front and three-quarters (f-<look>, f3-<look>)
+if (process.env.FULL) for (const n of CAST) SHOTS.push([`f-${n}`, { who: [n], fd: 3.0, up: -0.55, down: 0.8 }], [`f3-${n}`, { who: [n], fd: 3.0, up: -0.5, down: 0.8, yaw: 0.6 }]);
 for (const q of QS) {
   await quality(q);
-  for (const [s, cam] of SHOTS) { if (process.env.ONLY && !process.env.ONLY.split(',').includes(s)) continue; if (q !== 'high' && (s.startsWith('talk-r') || s.startsWith('face') || s.startsWith('back') || s.startsWith('c'))) continue; res[`${s}-${q}`] = await frame(`${s}-${q}-${TAG}`, cam); }
+  for (const [s, cam] of SHOTS) { if (process.env.ONLY && !process.env.ONLY.split(',').includes(s)) continue; if (q !== 'high' && (s.startsWith('talk-r') || s.startsWith('face') || s.startsWith('back') || s.startsWith('c') || s.startsWith('f'))) continue; res[`${s}-${q}`] = await frame(`${s}-${q}-${TAG}`, cam); }
 }
 if (DIAG) {
   await quality('high');
