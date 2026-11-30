@@ -13,6 +13,7 @@ import { sculptRigid } from '../engine/sculpt.js';
 import { rng, smoothstep, lerp, fbm, noise2, distToSegment } from '../engine/math.js';
 import { rockGeometry, treeGeometry } from './vegetation.js';
 import { buildHouse } from './architecture.js';
+import { cut203 } from './clutter203.js';   // (P203 CLUTTER-203, ?clutter203=1)
 import { buildHarbourShed } from './harbourshed.js';
 import { mergeStatic } from '../engine/merge.js';
 import { viewCull } from '../engine/viewinst.js';
@@ -427,9 +428,10 @@ function barrelGeo() {
     return { body: compose([[body], [top]]), hoops: compose([0.1, 0.36, 0.6, 0.85].map((hy) => [new THREE.TorusGeometry(0.36 + Math.sin(hy / 0.95 * Math.PI) * 0.07, 0.018, 6, 22).rotateX(Math.PI / 2), 0, hy, 0])) };
   });
 }
-function barrels(W, parent, list, r) {
+function barrels(W, parent, list, r, cut = null) {
   const B = barrelGeo();
-  const items = list.map(([x, z, lying, y0]) => ({ x, y: (y0 ?? W.H(x, z)) + (lying ? 0.4 : 0), z, ry: r() * 6, rz: lying ? Math.PI / 2 : (r() - 0.5) * 0.04 }));
+  // (CLUTTER-203: a barrel left out still takes its draws, so nothing after it moves)
+  const items = list.map(([x, z, lying, y0]) => ({ x, y: (y0 ?? W.H(x, z)) + (lying ? 0.4 : 0), z, ry: r() * 6, rz: lying ? Math.PI / 2 : (r() - 0.5) * 0.04 })).filter((it) => !cut?.(it.x, it.z));
   instances(parent, B.body, tm('wood', { color: '#c89060' }), items);
   instances(parent, B.hoops, pm('#3a3a3a', 0.5, { metalness: 0.5 }), items);
   for (const it of items) W.physics.add({ type: 'cyl', x: it.x, z: it.z, r: 0.42, top: it.y + 1, noStand: true, seeThrough: true });
@@ -467,12 +469,15 @@ function crateMesh(scale = 1) {
   return g;
 }
 // static crate stacks (instanced)
-function crateStack(W, parent, list, r) {
+function crateStack(W, parent, list, r, cut = null) {
   const C = crateGeo(), [a, b] = crateMats();
   const items = [];
   for (const [x, z, n = 1, s = 1] of list) {
     const y = W.H(x, z), ry = r() * 0.6;
-    for (let k = 0; k < n; k++) items.push({ x: x + (r() - 0.5) * 0.06, y: y + k * s, z: z + (r() - 0.5) * 0.06, ry: ry + (r() - 0.5) * 0.25, s });
+    // (CLUTTER-203: a stack left out still takes its draws, so nothing after it moves)
+    const mine = []; for (let k = 0; k < n; k++) mine.push({ x: x + (r() - 0.5) * 0.06, y: y + k * s, z: z + (r() - 0.5) * 0.06, ry: ry + (r() - 0.5) * 0.25, s });
+    if (cut?.(x, z)) continue;
+    items.push(...mine);
     W.physics.add({ type: 'box', x, z, hw: s / 2, hd: s / 2, rot: ry, top: y + (n - 0.05) * s, seeThrough: n * s < 1.6 });   // (FEET-66B: the top crate's lid, 0.95 of it: 5 cm under the stack's full height, where he stood)
   }
   instances(parent, C.planks, a, items);
@@ -834,9 +839,9 @@ function buildHarbour(W0, root, r) {
   lamp(W, g, -63.2, -11.2);
   { const tacc = { list: [], cups: [], parent: g }; tulipBed(W, g, -64.8, -9.0, 4.2, 1.4, 0, r, tacc); tulipBed(W, g, -63.6, 1.2, 1.4, 3.4, 0, r, tacc); tulipFlush(tacc); }
   bench(W, g, -65.0, -6.6, Math.PI, r);   // (BENCHES-1: 0.4 m back from the tulip bed before it: 1.2 m clear for the sitter's feet)
-  barrels(W, g, [[-73.1, 5.6], [-72.3, 6.1], [-73.2, 4.7], [-70.3, 6.2, true, QH]], r);   // (PLACE-2: the lying one 0.5 m off the harbour master's shed: its end was 21 cm in the wall. HARBOUR-BRINK: it lies on the south face's top, at the quay's level, QH: the terrain under it is the bank inside the face)
+  barrels(W, g, [[-73.1, 5.6], [-72.3, 6.1], [-73.2, 4.7], [-70.3, 6.2, true, QH]], r, (x, z) => cut203('harbourBarrels', x, z));   // (CLUTTER-203: two of the four with the switch)   // (PLACE-2: the lying one 0.5 m off the harbour master's shed: its end was 21 cm in the wall. HARBOUR-BRINK: it lies on the south face's top, at the quay's level, QH: the terrain under it is the bank inside the face)
   W.givers.push({ id: 'quay-barrels', x: -72.6 + d.x, z: 5.4 + d.z, r: 1.8, top: 1.1, kinds: ['money', 'life'], n: 2 });
-  crateStack(W, g, [[-71.6, -11.6, 2], [-70.5, -12.0, 1], [-72.6, -10.6, 1, 0.8]], r);
+  crateStack(W, g, [[-71.6, -11.6, 2], [-70.5, -12.0, 1], [-72.6, -10.6, 1, 0.8]], r, (x, z) => cut203('harbourCrates', x, z));   // (CLUTTER-203: one stack of the three with the switch)
   netHeap(W, g, -73.0, 2.2, r);
   // iron mooring bitts at the quay edge
   for (const z of [-11.0, 3.6]) {

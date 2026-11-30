@@ -19,6 +19,7 @@ import * as P from './props.js';
 import { Kit } from './props.js';
 import { streetDist } from './town.js';
 import { lifeClear } from './townlife.js';
+import { cut203 } from './clutter203.js';   // (P203 CLUTTER-203)
 
 const CUSTOMS = { x0: -114.5, x1: -104.5, z0: 30.5, z1: 38.6 };   // Odile's booth, the barrier, the held crate
 const CELL = 40;
@@ -92,6 +93,9 @@ export function buildCityDressing(root, physics, W) {
       const cx = x + ox, cz = z + oz, pts = samples(cx, cz, ry, fp);
       const why = pts.map(([px, pz, r]) => whyNot(px, pz, r + (o.pad ?? 0.1), o)).find(Boolean);
       if (why) { if (!ox && !oz) first = why; continue; }
+      // (CLUTTER-203, ?clutter203=1: a piece the pass leaves out keeps its ground reserved, so every later piece is fitted
+      //  exactly as without the switch, and is not built: no mesh, no collider, not in the items)
+      if (cut203(name, cx, cz)) { for (const [px, pz, r] of pts) placed.push({ x: px, z: pz, r: r + 0.05 }); (W.clutter203 ||= []).push({ name, x: +cx.toFixed(2), z: +cz.toFixed(2) }); return [cx, cz]; }
       // stand it on the lowest ground under its footprint (it sinks a touch on a slope rather than float)
       const y = Math.min(...pts.map(([px, pz]) => H(px, pz))) - 0.02;
       const k = kitAt(cx, cz);

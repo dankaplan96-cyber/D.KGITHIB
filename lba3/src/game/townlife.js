@@ -24,6 +24,7 @@ import * as THREE from 'three';
 import { MAT, rbox, plane, cyl, sphere, lathe, torus, canvasTex, Kit } from './props.js';
 import * as P from './props.js';
 import { occOf } from '../engine/occlude.js';
+import { cut203 } from './clutter203.js';   // (P203 CLUTTER-203)
 
 const PUMP = { x: -42.0, z: 65.0 };
 const GARDEN = { x: -60.0, z: 83.5 };   // (west of the house, where the ground is flat)
@@ -285,12 +286,13 @@ export function buildTownLife(root, physics, W) {
     void crateCol;
 
     // --- cargo from both worlds on the quay: Esmer crates, Mosquibee honey jars on a pallet, a Twinsun barrel row
-    for (const [ex, ez, s] of [[-108.6, 31.9, 0.7], [-107.7, 31.95, 0.6], [-108.15, 31.9, 0.5]]) {
+    // (CLUTTER-203, ?clutter203=1: the three spare Esmer crates and their collider left out, the held crate beside them tells it)
+    if (!cut203('esmerSpares', -108.15, 31.9)) for (const [ex, ez, s] of [[-108.6, 31.9, 0.7], [-107.7, 31.95, 0.6], [-108.15, 31.9, 0.5]]) {
       const ey = gy(ex, ez) + (s === 0.5 ? 0.7 : 0);
       k.add(rbox(s, s * 0.8, s * 0.8, 0.05), MAT.paint('#9a7ac8', 0.55), ex, ey + s * 0.4, ez);
       k.add(rbox(0.04, s * 0.82, s * 0.82, 0.01), MAT.brass(), ex, ey + s * 0.41, ez);
     }
-    box(-108.15, 31.9, 0.75, 0.32, gy(-108.15, 31.9) + 1.1);
+    if (!cut203('esmerSpares', -108.15, 31.9)) box(-108.15, 31.9, 0.75, 0.32, gy(-108.15, 31.9) + 1.1);
     {
       const hx = -105.8, hz = 32.3, hy = gy(hx, hz);
       k.add(rbox(1.2, 0.12, 0.8, 0.02), MAT.wood('pale'), hx, hy + 0.06, hz);

@@ -58,6 +58,7 @@ import { esmerShuttle } from '../shuttle.js';
 import { Gulls } from '../gulls.js';
 import { WATER_FLOOR } from '../../engine/physics.js';
 import { mergeStatic } from '../../engine/merge.js';
+import { cut203 } from '../clutter203.js';   // (P203 CLUTTER-203)
 import { cloneTex } from '../../engine/textures.js';
 
 export { BALLASTRA };
@@ -493,8 +494,8 @@ export function* buildBallastraSteps(scene, physics) {
   lan(-5.6, 6.6, FL, -Math.PI / 2); lan(-14.4, -5.3, FL, Math.PI / 2); lan(-10.75, -16.0, FL, -Math.PI / 2); lan(-16.0, -28.0, PD, 0); lan(-25.0, -28.2, PD, 0); lan(-29.25, -2.0, FL, -Math.PI / 2);
   for (const [x, z] of [[12, 11.6], [16, 11.6], [21.6, 9], [21.6, 3], [21.6, -3], [14.4, -12], [14.4, -18], [14.4, -24], [-18.5, 22], [-33.6, 14], [-33.6, 22]]) props(bollard(P(x, x < -17 ? PD : QY, z)));
   // the quay: cargo by crane A's barge, by crane B, the jars waiting for customs, nets, a barrow, sacks
-  props(crateStack(P(18.0, QY, 10.2, 0.2), { seed: 1, n: 3 })); props(crateStack(P(20.6, QY, 1.4, -0.3), { seed: 2, n: 4 })); props(crateStack(P(15.4, QY, -1.6, 0.1), { seed: 3, n: 2 }));
-  props(crateStack(P(18.2, QY, -6.4, 0.5), { seed: 5, n: 3 }));
+  props(crateStack(P(18.0, QY, 10.2, 0.2), { seed: 1, n: 3 })); props(crateStack(P(20.6, QY, 1.4, -0.3), { seed: 2, n: 4 })); if (!cut203('blCrates', 15.4, -1.6)) props(crateStack(P(15.4, QY, -1.6, 0.1), { seed: 3, n: 2 }));
+  if (!cut203('blCrates', 18.2, -6.4)) props(crateStack(P(18.2, QY, -6.4, 0.5), { seed: 5, n: 3 }));   // (CLUTTER-203, ?clutter203=1: two of the quay's four stacks; each stack its own seed, nothing else moves)
   props(jarCrate(P(11.6, QY, 11.0, 0.1), { seed: 1 })); props(jarCrate(P(15.6, QY, 5.6, -0.2), { seed: 2 }));
   props(netPile(P(20.4, QY, -9.6 + 2.0))); props(netRack(P(16.6, QY, -10.8 + 0.2, 0), { w: 2.8 })); props(netRack(P(16.6, QY, -14.0, 0), { w: 2.8, color: '#7a6a5a' }));
   props(barrow(P(13.2, QY, 1.6, 0.6)));
