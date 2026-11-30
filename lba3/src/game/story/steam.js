@@ -464,8 +464,8 @@ export class Steam extends ChapterBase {
   // pump's pipe pours in has not touched the warm bed yet: filled within POUR_R of the pipe's end, it is cool. The hints
   // grow with the warm fills: (1) warm, underneath; (2) the bed is hot, the water coming in is not; (3) the pipe, and the
   // star moves to it. Brosk, asked meanwhile, says to catch it before it gets in. Flag: p205_warm (warm fills so far);
-  // c5_water is the jar filled, in both modes. With the pump stopped (no pour) any fill counts, as before.
-  coolAsked() { const D = this.game.regions?.built('desert'); return P205 && !!D?.pump?.running && !!D.oasisPipe; }
+  // c5_water is the jar filled, in both modes. With the pump never fixed (c4_pump unset: no pour) any fill counts, as before.
+  coolAsked() { const D = this.game.regions?.built('desert'); return P205 && !!this.f.c4_pump && !!D?.oasisPipe; }   // (the pump fixed in chapter 4: it pours)
   atPour() { const P = this.D.oasisPipe, h = this.game.hero.pos; return Math.hypot(h.x - P.x, h.z - P.z) < POUR_R; }
   // the rim's point by the pipe's end, where he stands to catch its pour (the star's place after the third hint)
   pourSpot() { const D = this.D, O = D.oasis, P = D.oasisPipe, dx = P.x - O.x, dz = P.z - O.z, d = Math.hypot(dx, dz) || 1, r = O.r + 0.9; return { x: O.x + dx / d * r, z: O.z + dz / d * r }; }

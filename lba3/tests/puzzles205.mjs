@@ -101,6 +101,7 @@ const toCh5 = () => ev(() => {
   const G = game; P.settle();
   Object.assign(G.flags, { prologueDone: true, intro: true, chapter: 3, chapterKey: 'dig', c4_started: true, c4_done: true, c4_pump: true, c4_trust: true, c4_carving: true, dt_v: 1, dt_hail: true, dt_cut: true, dt_second: true, dt_again: true, dt_strip: true });
   G.hero.hasBall = true; G.story.nextChapter(); G.step(0.5); P.settle();
+  G.story.applyFlags(); G.step(0.3); P.settle();   // (the pump as its flag has it, as a load does: running)
   return { ch: G.flags.chapterKey, room: G.room?.id, pump: G.rooms.desert?.pump?.state, running: !!G.rooms.desert?.pump?.running };
 });
 const talkBrosk = () => ev(() => { const G = game, n = P.npc('dtrader'); T.tp(n.pos.x + Math.sin(n.angle) * 2.0, n.pos.z + Math.cos(n.angle) * 2.0, n.pos.x, n.pos.z); T.said(); const k = P.talk('dtrader'); P.settle(); return { k: k.r, jar: !!G.flags.c5_jar, shovel: !!G.flags.c5_shovel, said: T.said(), obj: T.obj() }; });
