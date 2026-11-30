@@ -33,17 +33,21 @@ if (typeof window !== 'undefined') window.__popin240 = POPIN;
 
 const _fr = new THREE.Frustum(), _m = new THREE.Matrix4(), _s = new THREE.Sphere(), _fw = new THREE.Vector3();
 // can the play camera see a person standing at (x, y, z) (y: the feet; a person's head ~1.6 m over them)?
-export function inSight(g, x, y, z, r = 1.6) {
-  if (!POPIN.measure) return sight(g, x, y, z, r);
-  const t0 = performance.now(), v = sight(g, x, y, z, r);
+// (cap: a nearer limit in m from the camera, for the story's own walks — story.seen, chapter 1's walkers — whose waits
+//  must end: there "out of sight" keeps their old 70 m as well, so the cover test only ever lets them go sooner; a
+//  chapter's people are never held up by a far glimpse — tests/chapter8.mjs, the children sent to the depot)
+export function inSight(g, x, y, z, r = 1.6, cap = Infinity) {
+  if (!POPIN.measure) return sight(g, x, y, z, r, cap);
+  const t0 = performance.now(), v = sight(g, x, y, z, r, cap);
   POPIN.ms += performance.now() - t0; POPIN.calls++;
   return v;
 }
-function sight(g, x, y, z, r) {
+function sight(g, x, y, z, r, cap) {
   const cam = g?.camera; if (!cam) return false;
   if (y == null || !Number.isFinite(y)) y = g.physics?.groundAt(x, z) ?? 0;
   const c = cam.position, dx = x - c.x, dy = y + 0.9 - c.y, dz = z - c.z, d = Math.hypot(dx, dy, dz);
   const fog = g.scene?.fog;
+  if (d > cap) return false;
   if (d >= Math.max(fog?.far ?? 0, 250) + 10) return false;   // (beyond what the far cull draws: drawcull.js FarCull)
   // (the edge of sight: past three quarters of the fog, a person is mostly the fog's colour; in view depth, as the fog)
   if (fog && fog.far < 800) {

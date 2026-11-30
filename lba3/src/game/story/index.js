@@ -653,7 +653,7 @@ export class Story {
   seen(p) {
     const c = this.game.camera; if (!c) return false;
     const y = p.y ?? this.game.physics.groundAt(p.x, p.z);
-    if (POPIN.on) return inSight(this.game, p.x, y, p.z, 1.2);   // (POPIN-240: the one rule, not "within 70 m")
+    if (POPIN.on) return inSight(this.game, p.x, y, p.z, 1.2, 70);   // (POPIN-240: the one rule, with the story walks' 70 m kept: behind cover is out of sight too)
     _sv.set(p.x, y + 0.9, p.z);
     if (c.position.distanceTo(_sv) > 70) return false;
     c.updateMatrixWorld(); _sm.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse); _sf.setFromProjectionMatrix(_sm);

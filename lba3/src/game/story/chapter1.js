@@ -934,7 +934,7 @@ export class Chapter1 extends ChapterBase {
   unseen(p) {
     const g = this.game;
     if (g.room) return true;   // (he is in a room: the street is not on screen)
-    if (POPIN.on) return !inSight(g, p.x, p.y, p.z, 1.2);   // (POPIN-240: not "beyond 70 m")
+    if (POPIN.on) return !inSight(g, p.x, p.y, p.z, 1.2, 70);   // (POPIN-240: the one rule, the 70 m kept for the story's walks: behind cover is out of sight too)
     const cam = g.camRig.cam;
     cam.updateMatrixWorld();
     if (cam.position.distanceTo(p) > 70) return true;
