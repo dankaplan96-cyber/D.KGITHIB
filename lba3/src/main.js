@@ -2902,6 +2902,10 @@ class Game {
     // (the objective's own thing — INTERACT-PICK's goal — faced squarely, within ~32°, keeps the key: the tap at his elbow
     //  on the tap's step, Zoé ahead on hers, the well's way down, whoever else stands nearer his line)
     if (gi >= 0 && C.o[gi] === res && aim(C.x[gi], C.z[gi]) >= GOAL_KEEP) return res;
+    // (LOCK-252: a thing that asks for it — `firm`: someone works at it, Vesk's hands on his lock beside its bar — keeps the
+    //  key once picked and faced within FACE_THING: from the stance the hand clip leaves him in, 35° off the bar, the
+    //  one after a slammed lift, Vesk 1.2 m on along his line took E and the bar could not be tried again)
+    if (res.firm) { const j = C.o.indexOf(res); if (j >= 0 && j < C.n && C.x[j] === C.x[j] && aim(C.x[j], C.z[j]) >= FACE_THING) return res; }
     const h = this.hero, L = this._line ||= { lat: [], al: [] };
     // (i's place against his facing line: how far off it, how far along it)
     // (a thing within arm's reach, under 0.5 m, where aim() reads 0 — "not looked at" —, counts as faced only squarely
