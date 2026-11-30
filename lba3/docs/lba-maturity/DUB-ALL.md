@@ -73,13 +73,13 @@ collection) plus **Automated runtime only** (the sweeps). The files are **Render
 | | Lines | Characters |
 |---|---|---|
 | Collected before this pass (the chapters and `dub-lines.json`) | 2,376 | 175,387 |
-| Collected now (every source file) | 3,900 | 285,426 |
+| Collected now (every source file) | 3,907 | 285,905 |
 | Dubbed before | 2,376 | 175,387 |
-| **Dubbed now** | **3,883** | **283,997** |
+| **Dubbed now** | **3,890** | **284,476** |
 | Not dubbed: found, cast, waiting for credits (`dub-lines.json` `pending`) | 17 | 1,429 |
 
-- **1,507 new files**: 61.8 MB at `mp3_44100_64`, 128 minutes of speech. 1,565 were rendered; 58 were removed (below).
-- **Packs**: 44 → 61 files, 108.3 → 170.1 MB. The largest is 4.0 MB. The artifact's own files stay far under 512.
+- **1,514 new files**: 62.0 MB at `mp3_44100_64`, 128.5 minutes of speech. 1,572 were rendered; 58 were removed (below).
+- **Packs**: 44 → 61 files, 108.3 → 170.4 MB. The largest is 4.0 MB. The artifact's own files stay far under 512.
 - **Speakers**: 276 now say at least one line, against 104 in the third pass's check. **93 speakers** got a cast entry
   (the table below). No new paid voice was designed, and no new shared-library voice was used, so
   `THIRD-PARTY-NOTICES.txt` is unchanged.
@@ -92,8 +92,8 @@ By area (`dub.mjs audit`; "chapters" includes `dub-lines.json`, where the 37 lin
 | side tier 0 (chapters 1-2) | 458 | 31933 | 0 (0) | 458 (31933) | 0 (0) |
 | side tier 1 (side quests and systems) | 726 | 52501 | 0 (0) | 726 (52501) | 0 (0) |
 | side tier 2 (residents' chatter) | 262 | 19806 | 0 (0) | 262 (19806) | 0 (0) |
-| side tier 3 (`?principal68`, `?bu70` only) | 41 | 3182 | 0 (0) | 41 (3182) | 0 (0) |
-| **all** | 3900 | 285426 | 2376 (175387) | 3883 (283997) | 17 (1429) |
+| side tier 3 (`?principal68`, `?bu70`, `?dinofly206` only) | 48 | 3661 | 0 (0) | 48 (3661) | 0 (0) |
+| **all** | 3907 | 285905 | 2376 (175387) | 3890 (284476) | 17 (1429) |
 
 ### By source file
 
@@ -159,6 +159,7 @@ By area (`dub.mjs audit`; "chapters" includes `dub-lines.json`, where the 37 lin
 | `story/epilogue.js` | 8 | 582 | 8 (582) | 8 (582) | 0 (0) |
 | `story/deeplife.js` | 6 | 494 | 0 (0) | 6 (494) | 0 (0) |
 | `story/depotwatch.js` | 10 | 488 | 10 (488) | 10 (488) | 0 (0) |
+| `story/dinofly206.js` | 7 | 479 | 0 (0) | 7 (479) | 0 (0) |
 | `story/oneplace.js` | 10 | 431 | 0 (0) | 10 (431) | 0 (0) |
 | `story/well71.js` | 5 | 400 | 5 (400) | 5 (400) | 0 (0) |
 | `story/openingsteps.js` | 5 | 355 | 5 (355) | 5 (355) | 0 (0) |
@@ -178,8 +179,8 @@ By area (`dub.mjs audit`; "chapters" includes `dub-lines.json`, where the 37 lin
 
 | Speaker | Lines | Characters | Dubbed before | Dubbed now | Not dubbed |
 |---|---|---|---|---|---|
-| hero | 1098 | 73153 | 503 (32403) | 1098 (73153) | 0 (0) |
-| baldino | 106 | 11878 | 84 (9887) | 103 (11466) | 3 (412) |
+| hero | 1101 | 73262 | 503 (32403) | 1101 (73262) | 0 (0) |
+| baldino | 110 | 12248 | 84 (9887) | 107 (11836) | 3 (412) |
 | zoe | 145 | 10728 | 141 (10585) | 145 (10728) | 0 (0) |
 | arthur | 95 | 6154 | 62 (4337) | 95 (6154) | 0 (0) |
 | vesk | 63 | 5981 | 62 (5956) | 63 (5981) | 0 (0) |
@@ -459,11 +460,11 @@ By area (`dub.mjs audit`; "chapters" includes `dub-lines.json`, where the 37 lin
 
 ## Characters used
 
-- The account counter read **137,969** of 189,929 at the start, and **186,779** after the last render. The counter lags
+- The account counter read **137,969** of 189,929 at the start, and **186,990** after the last render. The counter lags
   a few minutes behind, so it may still move by a few hundred.
-- That is **48,810** charged for **110,929** characters sent, a rate of **0.44**. Twinsen's lines on `eleven_v4` cost the
+- That is **49,021** charged for **111,408** characters sent, a rate of **0.44**. Twinsen's lines on `eleven_v4` cost the
   same as the rest.
-- **About 3,150 are left**, the safety margin asked for. The work stopped there.
+- **About 2,940 are left**. The work stopped at the safety margin of about 3,000; the Dino-Fly's played flight (7 lines, added by the coordinator at the end) took it about 60 under.
 - 2,489 characters (about 1,100 charged) went on 58 lines that were rendered and then removed (below).
 
 | Tranche | Lines | Sent | Counter after |
@@ -474,6 +475,7 @@ By area (`dub.mjs audit`; "chapters" includes `dub-lines.json`, where the 37 lin
 | 4. the last collected lines (Oshra, the deep crew, the switched places) | 61 | 4,556 | 184,305 |
 | 5. lines said through a talk method dispatched by the npc's id | 55 | 4,425 | 186,257 |
 | 6. 20 of the 37 lines found last | 20 | 1,188 | 186,779 |
+| 7. the Dino-Fly's played flight (`?dinofly206=1`, merged at the end): Baldino's `df_bal_open`, `df_bal_1-3`, Twinsen's `df_tw_1`, `df_tw_land`, `df_tw_self` (`df_ready` is narration) | 7 | 479 | 186,990 |
 
 ## Not dubbed, and why
 
