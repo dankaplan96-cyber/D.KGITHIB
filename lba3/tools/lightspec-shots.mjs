@@ -119,7 +119,21 @@ const SPOTS5 = [
   ['cschool', { room: 'cschool', t: 1.5 }],
   ['asylum', { room: 'asylum', t: 1.5 }],
 ];
-const SPOTS = process.env.SET === '5' ? SPOTS5 : process.env.SET === '4' ? SPOTS4 : process.env.SET === '3' ? SPOTS3 : process.env.SET === '2' ? SPOTS2 : SPOTS1;
+// SET=6 (WET-205, P216: the wet ground's puddles and sky reflection, ?wet205=1): Citadel's square, a lane, the harbour in
+// pinned rain at noon and dusk (the default Far camera, as played), one Near view (the reflection), and dry (both identical)
+const SPOTS6 = [
+  ['square-noon-wet', { at: [-42, 4, Math.PI], phase: 0.3, rain: true, t: 2 }],
+  ['square-dusk-wet', { at: [-42, 4, Math.PI], phase: 0.865, rain: true, t: 2 }],
+  ['lane-noon-wet', { at: [-41.5, 24, -0.2], phase: 0.3, rain: true, t: 2 }],
+  ['lane-golden-wet', { at: [-41.5, 24, -0.2], phase: 0.74, rain: true, t: 2 }],
+  ['harbour-noon-wet', { at: [-118, 40, 0.22], phase: 0.3, rain: true, t: 2 }],
+  ['harbour-dusk-wet', { at: [-118, 40, 0.22], phase: 0.865, rain: true, t: 2 }],
+  ['square-near-wet', { at: [-42, 4, Math.PI], phase: 0.3, rain: true, near: true, t: 2 }],
+  ['street-noon-wet', { door: 'outdoor', a: 0.6, phase: 0.3, rain: true, t: 2 }],
+  ['square-noon-dry', { at: [-42, 4, Math.PI], phase: 0.3, t: 2 }],
+  ['harbour-dusk-dry', { at: [-118, 40, 0.22], phase: 0.865, t: 2 }],
+];
+const SPOTS = process.env.SET === '6' ? SPOTS6 : process.env.SET === '5' ? SPOTS5 : process.env.SET === '4' ? SPOTS4 : process.env.SET === '3' ? SPOTS3 : process.env.SET === '2' ? SPOTS2 : SPOTS1;
 const { browser, page, errs } = await launch({ width: 1280, height: 720 });
 const ev = (f, a) => page.evaluate(f, a);
 await page.addInitScript(() => { try { localStorage.setItem('sunshard_settings_v1', JSON.stringify({ quality: 'high', qPicked: true, qv: 4, v: 2, fps: 'auto' })); } catch {} });
@@ -184,7 +198,7 @@ for (const [name, s] of SPOTS) {
       const fresh = []; for (const p of i.programs) if (!window.__seen.has(p.id)) { window.__seen.add(p.id); fresh.push(p.name); }
       let lamps = 0; for (const l of G.lightPool.lights) if (l.intensity > 0) lamps++;
       const real = []; G.scene.traverse((o) => { if (o.isLight && !o.userData.pool && o.visible && o.intensity > 0 && !o.userData.poolSource) real.push(o.type); });
-      return { room: G.room?.id || 'citadel', q: G.settings.quality, calls: i.render.calls, tris: i.render.triangles, programs: i.programs.length, newHere: fresh, lampsLit: lamps, lampSlots: G.lightPool.lights.length, otherLights: real, textures: i.memory.textures, geometries: i.memory.geometries, pr: Rr.getPixelRatio(), size: [Rr.domElement.width, Rr.domElement.height], ls: window.__ls?.info?.() ?? null };
+      return { room: G.room?.id || 'citadel', q: G.settings.quality, calls: i.render.calls, tris: i.render.triangles, programs: i.programs.length, newHere: fresh, lampsLit: lamps, lampSlots: G.lightPool.lights.length, otherLights: real, textures: i.memory.textures, geometries: i.memory.geometries, pr: Rr.getPixelRatio(), size: [Rr.domElement.width, Rr.domElement.height], ls: window.__ls?.info?.() ?? null, wetU: window.__ls?.sky?.wetU ? Array.from(window.__ls.sky.wetU.slice(0, 4)).map((v) => +v.toFixed(3)) : null };
     });
     const nm = `${name}-${q}-${TAG}`;
     res[nm] = r; console.log(nm, JSON.stringify(r)); save();

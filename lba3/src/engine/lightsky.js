@@ -40,6 +40,9 @@ export function skyTinted(m, { emissive = false } = {}) {
   return m;
 }
 export const LSKY = { on: !/[?&]light=old\b/.test(Q), pinned: arg('sky') || null, wetPin: arg('wet') != null ? +arg('wet') : null, wet: 0, state: 'noon', night: 0, m: 0 };
+// WET-205 (P216): the wet ground's puddles and sky reflection; `?wet205=1` on, `?wet205=old` or nothing: as before.
+// To make it the default: `: false` -> `: true` here.
+LSKY.wet205 = arg('wet205') != null ? arg('wet205') === '1' : false;
 LSKY.pin = (name) => { LSKY.pinned = name || null; };
 
 // ------------------------------------------------------------------------------------------------ the states
@@ -152,6 +155,7 @@ export const SKYU = {
   lsWet: { value: new Float32Array(12) },    // [wet, puddles, time, reflect] [horizon rgb, -] [zenith rgb, -]
   lsGlow: { value: new Float32Array(4) },    // [emissive gain − 1, -, -, -]
 };
+LSKY.wetU = SKYU.lsWet.value;   // (a test handle: WET-205's sheets and checks read the wet uniforms)
 
 // the dome (environment.js's sky, replaced under the switch; its own uniforms kept)
 export const SKY_FS = /* glsl */`
@@ -239,6 +243,19 @@ const WET = `
 	}
 #endif
 `;
+// (WET-205: with the switch, the puddles only where water would stand — the surface's own (unbumped) normal near level,
+//  so no puddles on roofs, slopes or a stair's nose — and not on grass and leaves (a green-dominant colour: they were
+//  blue-grey sheets of sky there, read as holes), and grass's sheen mostly off (bluish in a tree's shade); the rest
+//  exactly as above)
+const WET205 = WET.replace(`		if ( lsWet[ 0 ].y > 0.0 && lsUp > 0.0 ) {
+			float n = lsN2( lsP.xz * 0.21 ) * 0.62 + lsN2( lsP.xz * 0.83 + 7.3 ) * 0.38;
+			lsPud = smoothstep( 0.6, 0.67, n + 0.1 * lsWet[ 0 ].x ) * lsUp * lsWet[ 0 ].y * lsWet[ 0 ].x;
+		}`, `		float lsVeg = smoothstep( 0.1, 0.3, ( diffuseColor.g - max( diffuseColor.r, diffuseColor.b ) ) / ( diffuseColor.g + 0.001 ) );
+		float lsLev = smoothstep( 0.94, 0.985, normalize( ( vec4( nonPerturbedNormal, 0.0 ) * viewMatrix ).xyz ).y ) * ( 1.0 - lsVeg );
+		if ( lsWet[ 0 ].y > 0.0 && lsLev > 0.0 ) {
+			float n = lsN2( lsP.xz * 0.21 ) * 0.62 + lsN2( lsP.xz * 0.83 + 7.3 ) * 0.38;
+			lsPud = smoothstep( 0.6, 0.67, n + 0.1 * lsWet[ 0 ].x ) * lsLev * lsUp * lsWet[ 0 ].y * lsWet[ 0 ].x;
+		}`).replace('( 0.4 * lsW + 0.85 * lsPud )', '( 0.4 * lsW * ( 1.0 - 0.8 * lsVeg ) + 0.85 * lsPud )');
 let installed = false;
 export function installSky() {
   if (installed) return; installed = true;
@@ -247,7 +264,7 @@ export function installSky() {
   // (the uniforms default to 0: a material that never got them is exactly as before)
   SC.emissivemap_pars_fragment = WET_PARS + SC.emissivemap_pars_fragment;
   SC.emissivemap_fragment += '\n#ifndef LS_NO_GLOW\n\ttotalEmissiveRadiance *= 1.0 + lsGlow.x;\n#endif\n';
-  SC.normal_fragment_maps += WET;
+  SC.normal_fragment_maps += LSKY.wet205 ? WET205 : WET;
   SC.lights_fragment_end += '\n#if ( defined( STANDARD ) || defined( PHYSICAL ) ) && !defined( LS_NO_SUN2 )\n\treflectedLight.indirectSpecular += lsReflK;\n#endif\n';
   for (const Sx of Object.values(THREE.ShaderLib)) if (Sx?.uniforms) { Sx.uniforms.lsWet = SKYU.lsWet; Sx.uniforms.lsGlow = SKYU.lsGlow; }
 }
@@ -330,7 +347,11 @@ LSKY.apply = (G, env, world, place, dome, dt) => {
   const want = LSKY.wetPin != null ? LSKY.wetPin : rain > 0.05 ? Math.min(1, rain * 1.6) : 0;
   LSKY.wet = LSKY.wetPin != null || !(dt > 0) ? want : LSKY.wet + (want - LSKY.wet) * Math.min(1, dt * (want > LSKY.wet ? 0.12 : 0.012));
   const Wt = SKYU.lsWet.value, n = G.lightPool?.lights.length ?? 8;
-  Wt[0] = out && world === 'twinsun' && !env.region ? LSKY.wet : 0;   // (Citadel's rain only: Desert Island and the Hamalayi have none, Zeelich no rain) Wt[1] = n >= 4 ? 1 : 0; Wt[2] = env.time; Wt[3] = n >= 4 ? 1 : 0.6;
+  Wt[0] = out && world === 'twinsun' && !env.region ? LSKY.wet : 0;   // (Citadel's rain only: Desert Island and the Hamalayi have none, Zeelich no rain)
+  // (WET-205, P216: these three sat at the end of the comment above since P201, so the puddles and the sky's reflection
+  //  never showed; with the switch: puddles where the pool has 4+ lamps — High and Medium; Low darker, glossy and a
+  //  weaker sheen, no puddles. Off: Wt[1..3] stay 0, exactly as before)
+  if (LSKY.wet205) { Wt[1] = n >= 4 ? 1 : 0; Wt[2] = env.time; Wt[3] = n >= 4 ? 1 : 0.6; }
   Wt[4] = env.fog.color.r; Wt[5] = env.fog.color.g; Wt[6] = env.fog.color.b;
   Wt[8] = env.skyU.uZenith.value.r; Wt[9] = env.skyU.uZenith.value.g; Wt[10] = env.skyU.uZenith.value.b;
   return T;
