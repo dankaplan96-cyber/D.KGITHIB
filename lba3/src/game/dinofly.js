@@ -32,6 +32,11 @@ Object.assign(STR.he, {
 let DATA = null;
 const LOAD = fetch('assets/poly/dinofly.json')
   .then((r) => (r.ok ? r.json() : null)).then((j) => (DATA = j)).catch(() => null);
+// DINOFLY-206 (?dinofly206=1, src/game/dinofly206.js): a copy of the model for the played flight, built from the same
+// data (null until it has loaded); nothing calls it without that switch
+export const dinoflyLoaded = LOAD;
+export function dinoflyModel() { return DATA ? buildModel(DATA) : null; }
+export function dinoflyPose(M, alert, open, yaw, pitch, br) { pose(M, alert, open, yaw, pitch, br); }
 
 const D = Math.PI / 180;
 // poses: degrees per bone [x, y, z] (Euler order XZY, the original's rotation order). +x tips a forward-pointing
@@ -257,11 +262,15 @@ export function buildDinoFly(scene, W, x, z, ry0, opts = {}) {
     for (const e of M.eyes) e.scale.y = S.lid;
   });
   W.pets = W.pets || [];
+  // (DINOFLY-206: W.dinoflyHook, set only with ?dinofly206=1 (story/dinofly206.js), may answer his prompt and E first:
+  //  the flights once Baldino's harness is on him. Without it, as before)
+  W.dinofly = root;
   W.pets.push({
     id: 'dinofly', x, z, r: 3.6, state: S,
     // (BEHAVIOUR-MODES: asleep he is stroked, not spoken to)
-    label() { return S.asleep() ? 'p_pet' : 'p_talk'; },
+    label() { return W.dinoflyHook?.label?.(S) || (S.asleep() ? 'p_pet' : 'p_talk'); },
     talk(g) {
+      if (W.dinoflyHook?.talk?.(g, S)) return;
       if (S.asleep()) {
         S.petT = 3.5;
         g.flags.pr_dino = true;   // (the opening's yard step: story/openingsteps.js; harmless in any later chapter)

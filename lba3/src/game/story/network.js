@@ -162,6 +162,7 @@ export class Network extends ChapterBase {
   place(id) {
     const f = this.f, R = this.R;
     if (!this.reached()) return undefined;
+    { const dp = this.story.df?.place(id); if (dp !== undefined) return dp; }   // (DINOFLY-206: Baldino with the harness in the garden; ?dinofly206=1 only)
     if (id === 'vesk' || id === 'doran') return null;
     { const tp = this.thread.place(id); if (tp !== undefined) return tp; }
     if (!['baldino', 'hesk', 'oku', 'mira', 'zoe', 'arthur', 'ilka', 'dallan', 'pim'].includes(id)) return undefined;
@@ -202,7 +203,7 @@ export class Network extends ChapterBase {
   // (the chapter saves as it opens: STUCK-218), talking to Baldino plays it again, so the relays are never out of reach
   plan(first) {
     const g = this.game, f = this.f;
-    this.chain([...(first ? [['narrator', this.story.inCampaign('throttle') ? 'c10_narr_exp' : 'c10_narr']] : []), ['baldino', 'c10_bal_1'], ['baldino', 'c10_bal_2'], ['baldino', 'c10_bal_3'], ...(f.w_pair ? [['baldino', 'c10_bal_pair']] : []), ['hero', 'c10_tw_b1'], ['baldino', 'c10_bal_pulse1'], ['baldino', 'c10_bal_pulse2'], ...(this.thread.on ? [['baldino', 'nw_bal_iso']] : []), ...(this.b8.has() ? [['baldino', 'nwb_bal']] : []), ['baldino', 'c10_bal_4'], ['heskradio', 'c10_hesk_1']], () => {
+    this.chain([...(first ? [['narrator', this.story.inCampaign('throttle') ? 'c10_narr_exp' : 'c10_narr']] : []), ['baldino', 'c10_bal_1'], ['baldino', 'c10_bal_2'], ['baldino', 'c10_bal_3'], ...(f.w_pair ? [['baldino', 'c10_bal_pair']] : []), ['hero', 'c10_tw_b1'], ['baldino', 'c10_bal_pulse1'], ['baldino', 'c10_bal_pulse2'], ...(this.thread.on ? [['baldino', 'nw_bal_iso']] : []), ...(this.b8.has() ? [['baldino', 'nwb_bal']] : []), ...(this.story.df?.openLines() || []), ['baldino', 'c10_bal_4'], ['heskradio', 'c10_hesk_1']], () => {
       if (f.c10_started) return;
       f.c10_started = true; f.c10_pulse = true;
       g.hero.hasPulse = true;
@@ -653,10 +654,10 @@ export class Network extends ChapterBase {
   objective() {
     const f = this.f;
     if (!f.c10_started) return this.goal('c10_obj_bal');
-    { const to = this.thread.objective(); if (to) return to; }
+    { const to = this.thread.objective(); if (to) return to + (this.story.df?.objSub(this) || ''); }   // (DINOFLY-206: the harness's optional line; nothing without the switch)
     const n = this.done();
     if (n >= 5) return this.goal('c10_obj_platform');
-    return this.goal('c10_obj_stations', { n }) + this.sub(!!f.c10_mill, 'c10_sub_mill') + this.thread.subIrsa() + this.sub(!!f.c10_valves, 'c10_sub_valves') + this.b8.sub() + this.sub(!!f.c10_light, this.thread.line('c10_sub_light')) + this.sub(!!f.c10_bore, 'c10_sub_bore') + this.sub(!!f.c10_dome, 'c10_sub_dome') + (n === 0 && this.region() === 'zeelich' ? this.sub(false, 'c10_sub_fly') : '');
+    return this.goal('c10_obj_stations', { n }) + this.sub(!!f.c10_mill, 'c10_sub_mill') + this.thread.subIrsa() + this.sub(!!f.c10_valves, 'c10_sub_valves') + this.b8.sub() + this.sub(!!f.c10_light, this.thread.line('c10_sub_light')) + this.sub(!!f.c10_bore, 'c10_sub_bore') + this.sub(!!f.c10_dome, 'c10_sub_dome') + (n === 0 && this.region() === 'zeelich' ? this.sub(false, 'c10_sub_fly') : '') + (this.story.df?.objSub(this) || '');
   }
   items() {
     if (!this.reached() || !this.f.c10_started) return [];
