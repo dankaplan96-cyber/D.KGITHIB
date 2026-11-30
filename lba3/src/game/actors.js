@@ -446,6 +446,18 @@ export class Hero extends Actor {
       if (this.jumpBuf > 0 && beh === 'athletic' && !this.sliding) this.jump();
     }
     if (this.pos.y < -3) this.respawnFromFall();
+    // STUCK-SWEEP (docs/lba-maturity/STUCK-SWEEP.md): the last net. Some hollows have no way out by walking or a
+    // jump: three on the Zeelich isles' rims (a dip in the slope by the brink, steep all round), dropped into from above.
+    // After 2 s of trying to walk (a turn on the spot does not count) without getting 0.8 m from where he was, he is checked
+    // for a way out on foot (8 ways, 1.2 m, the walk's own rules); water a step away (a stepping stone) counts as one,
+    // the way off being his jump. Boxed in, he hops out as SLIDE-RESCUE does (onto standable ground within 6 m, a scramble up to
+    // 2.6 m, no wall or rock across the hop). With no such footing (a closed cell, a story's cage) nothing happens, and
+    // nothing happens against a wall, a person or anything with a way out. The check runs once per 2 s held
+    if (wanted > 0.3 && this.onGround && !this.rescue && !this.steer && this.actT <= 0 && g.state === 'play' && !g.cine) {
+      const H = (this.stuckAt ??= { x: this.pos.x, z: this.pos.z, t: 0 });
+      if (Math.hypot(this.pos.x - H.x, this.pos.z - H.z) > 0.8) { H.x = this.pos.x; H.z = this.pos.z; H.t = 0; }
+      else if ((H.t += dt) > 2) { H.t = 0; if (this.boxedIn()) { const f = this.findFooting() || this.findFooting(2.6, 4); if (f) this.hopTo(f); } }
+    } else if (this.stuckAt) { this.stuckAt.x = this.pos.x; this.stuckAt.z = this.pos.z; this.stuckAt.t = 0; }
     this.speed = Math.hypot(this.pos.x - this.prevPos.x, this.pos.z - this.prevPos.z) / Math.max(dt, 1e-4);
     {
       // what really happened (resolved displacement, not the request): see `motion` in the constructor
@@ -831,6 +843,28 @@ export class Hero extends Actor {
       cx += d.dx * 0.25; cz += d.dz * 0.25;
     }
     return null;
+  }
+
+  // (STUCK-SWEEP) no way out on foot from here: each of 8 ways, 1.2 m in 0.1 m steps through physics.move (a step up,
+  // never up a face too steep to stand, nothing solid), ends steep or short of 1.2 m
+  boxedIn() {
+    const P = this.game.physics, p = this.pos, pr = (this._boxProbe ??= { pos: p.clone(), radius: this.radius, onGround: true, vy: 0 });
+    for (let k = 0; k < 8; k++) {
+      const a = (k * Math.PI) / 4, sx = Math.sin(a), sz = Math.cos(a);
+      pr.pos.copy(p); pr.radius = this.radius; pr.onGround = true;
+      let ok = true;
+      for (let i = 1; i <= 12 && ok; i++) {
+        const tx = p.x + sx * 0.1 * i, tz = p.z + sz * 0.1 * i;
+        P.move(pr, tx - pr.pos.x, tz - pr.pos.z);
+        if (Math.hypot(pr.pos.x - tx, pr.pos.z - tz) > 0.04) ok = false;
+        else pr.pos.y = P.groundAt(tx, tz, pr.pos.y);
+      }
+      if (ok && !P.steepAt(pr.pos.x, pr.pos.z, pr.pos.y)) return false;
+      // (water a step away — a stepping stone, a rock in the sea, a raft: the way off is his jump, his to make. A jump up
+      //  out of a hollow is not an exit: boxed in he has no run-up, and a standing jump goes straight up)
+      if (!this.game.room?.sky) for (const d of [0.5, 0.9]) { const wg = P.groundInfo(p.x + sx * d, p.z + sz * d, p.y + 0.6); if (wg.h < WATER_FLOOR && !wg.brick) return false; }   // (not over the clouds: there it is the isle's edge)
+    }
+    return true;
   }
 
   // somewhere he can stand after a hop: not steep, not water, nothing solid there, and the ground round it (0.45 m)

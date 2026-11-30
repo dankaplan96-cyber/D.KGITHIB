@@ -9,18 +9,19 @@
 //     along the short back wall, under two windows with red blinds, round tables with red stools on it; a straight
 //     stair against the gallery's face climbing toward the left wall, teal iron railings, white globe lamps on the
 //     newels; an arched door in the gallery's face down to the cellar (the original's scene 4: tavcellar.js)
-//   - the jukebox at the stair's foot, a red sofa against the stair's side, the bar at the front left by the door (a
+//   - the jukebox at the stair's foot (ours: against the gallery's face, WORLD-SENSE P233), a red sofa against the stair's side, the bar at the front left by the door (a
 //     pale counter along the wall turning into the room, a tap barrel and bottles on it, red stools), square tables with
 //     red chairs in the front, teal potted plants, a picture high on the long wall
 // Twelve years on (ours): the harbour's people drink here now. A ferry timetable board by the stair's foot, glazed
 // Esmer jars on the shelf behind the bar, one of the project's heat radiators under the long wall's windows. The
-// jukebox stays.
+// jukebox stays, and plays: E at its front picks one of its tunes (story/jukebox.js).
 //
 // CONTRACT
 //   TAVERN_AT                  where the room stands (regions.js)
 //   buildTavernRoom(scene, physics) → { tavern }   (regions.js group 'tavern')
 //   tavernDoors(W) / tavernExit(to, W)   the 'south' house's door leads in; 'tavern-out' leads back out before it
 //   R.npcSpots.luc              behind the bar (the story layer may put Luc there)
+//   R.jukebox                   { x, z, a, hd, front } in the world: story/jukebox.js offers its tunes at its front
 //   TAVERN_PLAN                 the layout in the room's frame (the builder's own numbers): roomlife.js places the
 //                               room's people from it, so a change of the layout carries them along
 import * as THREE from 'three';
@@ -28,7 +29,8 @@ import { stepMat } from '../engine/textures.js';   // (P139a: ?fortstairs=calm)
 import { RoomBuilder } from './interiors.js';
 import { MAT, M, TEX, rbox, plane, cyl, sphere, lathe, table, chair, jar, plate, counter, noticeBoard, pottedPlant, railing, barrel, hangingLamp, crate } from './props.js';
 import { hanging, sackPile } from './roomdress.js';
-import { C72, paleStone, crenels } from './citadel72.js';   // (CITADEL-72, ?citadel72=new: LBA2's pale rounded blocks, crenellated tops)
+import { C72, paleStone, crenels } from './citadel72.js';
+import { WS_OLD } from './signcol.js';   // (WORLD-SENSE P233: ?worldsense=old, the jukebox where it stood)   // (CITADEL-72, ?citadel72=new: LBA2's pale rounded blocks, crenellated tops)
 
 export const TAVERN_AT = { x: 6600, z: 0 };
 // (the user 2.11, "make them bigger, it's really small": the floor 1.5 times the first cut; the furniture its own size)
@@ -43,7 +45,10 @@ export const TAVERN_PLAN = (() => {
     lone: { x: BARX + 1.6, z: BZ0 - 0.9 },                                                       // (the lone stool by the bar's turn)
     luc: { x: LX + 0.85, z: 2.7 * F, a: Math.PI / 2 },                                           // (Luc's spot behind the bar)
     shelfZ: [BZ0 + 0.3, BZ1 - 0.3],                                                              // (the bottle shelf behind him)
-    juke: { x: SX0 + 1.4, z: SZ1 + 0.8 }, sofa: { x: -0.9 * F, z: SZ1 + 0.42, w: 2.2 },
+    // (WORLD-SENSE P233, the user 30.11: "it stands in the middle of the room instead of against the wall": its back
+    //  against the gallery's face in the corner by the right wall, its glowing front to the room and the camera, past the
+    //  cellar's arched door; it stood 1.4 m out from the stair's foot, 2.8 m from any wall. a: the way its front faces)
+    juke: WS_OLD ? { x: SX0 + 1.4, z: SZ1 + 0.8, a: 0 } : { x: W / 2 - 0.5, z: GZ1 + 0.31, a: 0 }, sofa: { x: -0.9 * F, z: SZ1 + 0.42, w: 2.2 },
     tables: [[1.35, 5.1], [4.95, 8.1], [5.1, 2.4], [1.5, 9.3]].map(([x, z]) => [x * S, z * S]),                                 // (the square tables in front)
     chairs: [[0, -0.75, 0], [0, 0.75, Math.PI], [-0.85, 0, Math.PI / 2], [0.85, 0, -Math.PI / 2]] };   // (round each: dx, dz, the way its sitter faces)
 })();
@@ -163,10 +168,12 @@ export function buildTavernRoom(scene, physics) {
   k.add(plane(1.6, 0.5), MAT.paper('#f2e6c8', '#b0302c', 'leaf'), LX + 0.03, 2.75, (BZ0 + BZ1) / 2, Math.PI / 2);
   R.npcSpots = { luc: { x: B.cx + P.luc.x, z: B.cz + P.luc.z, a: P.luc.a } };
 
-  // --- the floor: the jukebox at the stair's foot, the red sofa against the stair's side, square tables in front
-  // (the jukebox stands beside the stair's foot, off the way up: the stair is climbed from its foot end only)
-  B.put(P.juke.x, P.juke.z, 0, (kk) => jukebox(kk));
-  const juke = B.light('#ffb060', 1.6, 3, P.juke.x, 1.0, P.juke.z + 0.6);
+  // --- the floor: the jukebox in the corner by the gallery's face, the red sofa against the stair's side, square tables
+  // in front (WORLD-SENSE P233: E at its front picks a tune: story/jukebox.js)
+  const J = P.juke;
+  B.put(J.x, J.z, J.a, (kk) => jukebox(kk));
+  const juke = B.light('#ffb060', 1.6, 3, J.x + Math.sin(J.a) * 0.6, 1.0, J.z + Math.cos(J.a) * 0.6);
+  R.jukebox = { ...B.world(J.x, J.z), a: J.a, hd: 0.3, front: B.world(J.x + Math.sin(J.a) * 0.85, J.z + Math.cos(J.a) * 0.85) };
   R.updaters.push((dt, t) => { if (juke) juke.intensity = 1.4 + Math.sin(t * 6) * 0.25; });
   B.put(P.sofa.x, P.sofa.z, 0, (kk) => sofa(kk, P.sofa.w));
   for (const [x, z] of P.tables) {
@@ -191,7 +198,10 @@ export function buildTavernRoom(scene, physics) {
   });
   for (const z of [4.4, 5.1]) B.put(W / 2 - 0.55, z, 0, (kk) => barrel(kk, { r: 0.3, h: 0.75, pal: 'dark' }));
   B.put(W / 2 - 0.6, 3.6, 0.2, (kk) => { const f = crate(kk, 0.6, { pal: 'honey' }); for (let i = 0; i < 4; i++) jar(kk, -0.15 + (i % 2) * 0.3, 0.6, -0.12 + Math.floor(i / 2) * 0.24, 'bottle', ['#2f8a7a', '#7a3a2a'][i % 2], 0.9); return f; });
-  B.put(AX + 1.25, GZ1 + 0.55, 0.4, (kk) => sackPile(kk, { seed: 4 }));
+  // (WORLD-SENSE P233: the sacks on the arched door's other side, square against the gallery's face, west of the door's
+  //  way into the room; its right-hand corner is the jukebox's. Beside the barrels they made a wedge with a chair)
+  if (WS_OLD) B.put(AX + 1.25, GZ1 + 0.55, 0.4, (kk) => sackPile(kk, { seed: 4 }));
+  else B.put(AX - 1.5, GZ1 + 0.44, 0, (kk) => sackPile(kk, { seed: 4 }));
   k.at(LX + 0.04, 2.0, -1.0 * F, Math.PI / 2, () => hanging(k, { w: 1.4, h: 1.0 }));
 
   B.light('#ffe2b8', 7, 18, -2.25 * S, 5.4, 5.25 * S); B.light('#ffe2b8', 6.5, 18, 3.75 * S, 5.5, -3.0 * S); B.light('#fff0d8', 3.5, 10, 2.25 * S, GH + 2.3, BZ + 3.0 * S); B.light('#ffd8a0', 3, 7, BARX + 0.4, 2.6, 3.9 * S);

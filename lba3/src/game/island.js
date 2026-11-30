@@ -24,6 +24,7 @@ import { PROPS, CLIFFS_TOP } from './citadel-layout.js';
 import { streetDist } from './town.js';
 import './text/world.js';
 import { HATCHES } from './sewers.js';
+import { signCol } from './signcol.js';   // (WORLD-SENSE P229: the board's own thin collider)
 import { f58, COVER58 } from './fight58.js';
 import { TOWN_FLAT, PROM, PROM_H, PROM_WALLS, PROM_STAIR, PLAZA, LAWN, PIPE_METER, PROM_EDGE } from './citadel-layout.js';
 
@@ -535,6 +536,8 @@ function signpost(W, parent, x, z, ry, key, draw) {
   const back = mesh(g, cached('signq', () => new THREE.PlaneGeometry(1.2, 0.58)), face, 0, 1.78, 0.05, Math.PI, { cast: false });
   void front; void back;
   W.physics.add({ type: 'cyl', x, z, r: 0.2, top: y + 2.2, seeThrough: true });
+  // (WORLD-SENSE P229: the 1.25 m board at his head's height reached 0.6 m past the post's collider: he walked into it)
+  signCol((c) => W.physics.add(c), x + Math.sin(ry) * 0.09, z + Math.cos(ry) * 0.09, 0.64, 0.07, ry, y + 2.1, { bottom: y + 1.42 });
   W.signs.push({ x, z, key });
   return g;
 }
@@ -2608,7 +2611,8 @@ function drawPipe(W, B, prof, { r = 0.3, every = 3.2, supEvery = 4.6, avoid = ()
     // (C66, ORDER 66.2: an A-frame where people walk under the main — camFrames, the promenade's walk — as the camera's own
     //  volumes, as CAM-FIXTOP made the station bridge's: occlude.js camOnly, so LBA2's rule passes through the open frame
     //  but the Fixed view's last resort does not stand behind a leg or the cap. Each leaning leg as three steps of its
-    //  lean, the cap whole. The tube is the camera's already (pipeVolumes): under it he shows as his outline, by design)
+    //  lean, the cap whole. The tube is the camera's already (pipeVolumes; PIPE-CAM, 30.11: no longer an outline under it —
+    //  the Follow view looks round the tube))
     if (camFrames(x, z)) {
       const occ = occOf(W), rot = Math.atan2(-nz, nx);
       for (const sgn of [-1, 1]) {
@@ -2666,13 +2670,15 @@ function drawPipe(W, B, prof, { r = 0.3, every = 3.2, supEvery = 4.6, avoid = ()
   return { curve, pts };
 }
 // BUG-WALL: a run of pipe as the camera's own volumes (src/engine/occlude.js camOnly: the play camera keeps out of
-// the tube, but the view does not rise over it as it does over a house); pts: [x, y, z] along it, r: its radius
+// the tube, but the view does not rise over it as it does over a house); pts: [x, y, z] along it, r: its radius.
+// (PIPE-CAM, 30.11: marked `pipe`: a Follow view whose lines to his head and chest pass through the tube does not count
+//  as seeing him, and the view looks round it — camera.js CH_K_PIPE_HIDE —: under the main he is no longer an outline)
 function pipeVolumes(W, pts, r) {
   const occ = occOf(W), R = r * 1.42;   // (the flanges)
   for (let i = 0; i < pts.length - 1; i++) {
     const [ax, ay, az] = pts[i], [bx, by, bz] = pts[i + 1], dx = bx - ax, dz = bz - az, L = Math.hypot(dx, dz);
     if (Math.max(ay, by) + R < Math.min(W.H(ax, az), W.H(bx, bz))) continue;   // (under the ground)
-    occ.add({ kind: 'box', camOnly: true, x: (ax + bx) / 2, z: (az + bz) / 2, hw: L / 2 + R, hd: R, rot: L > 1e-4 ? Math.atan2(-dz, dx) : 0,
+    occ.add({ kind: 'box', camOnly: true, pipe: true, x: (ax + bx) / 2, z: (az + bz) / 2, hw: L / 2 + R, hd: R, rot: L > 1e-4 ? Math.atan2(-dz, dx) : 0,
       y0: Math.min(ay, by) - R, y1: Math.max(ay, by) + R });
   }
 }

@@ -2493,7 +2493,8 @@ export function signPost(k, boards, { h = 2.5, post = '#7a5232', board = SFC.blu
       labelOn(k, b.text, 0.8, 0.19, 0.07 + 0.47, 0, -T / 2 - 0.004, Math.PI);
     });
   });
-  return { r: 0.2, top: h + 0.2 };
+  // (WORLD-SENSE P229: its arms, for the caller's thin colliders: signcol.js armCols)
+  return { r: 0.2, top: h + 0.2, arms: boards.map((b, i) => { const y = h - 0.22 - i * 0.33; return { a: b.a, from: 0.07, len: L, y0: y - H / 2, y1: y + H / 2 }; }) };
 }
 
 // ---- notice board / timetable / departures on two posts under a little clay roof; faces +z

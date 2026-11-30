@@ -47,7 +47,7 @@ const DOORS = { pel: 'zh_pelleck', oku: 'zh_oku', bak: 'zh_bakery', nara: 'zh_na
 const WRONG = ['pel', 'oku', 'bak'];
 // who answers each wrong door (speaker id; null: through the door), the line, the line when nobody comes
 const ANSWER = { pel: ['ztri1', 'tyl_knock_pel', 'tyl_knock_pel_out'], oku: ['zh_wenna', 'tyl_knock_oku', 'tyl_knock_oku_out'], bak: ['zmole2', 'tyl_knock_bak', 'tyl_knock_bak_out'] };
-const ZEE_ROOMS = new Set(['zeelich', 'workshop', 'zterminal', 'upper', 'council', 'archive']);   // (the terminal island and its rooms)
+const ZEE_ROOMS = new Set(['zeelich', 'workshop', 'zterminal', 'upper', 'council', 'archive', 'zcell']);   // (the terminal island and its rooms)
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
 const list = (v) => String(v || '').split(',').filter(Boolean);

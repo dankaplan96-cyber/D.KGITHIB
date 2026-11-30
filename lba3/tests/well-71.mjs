@@ -244,8 +244,15 @@ is('the recess: his "trembling ball" thought, then the pump runs and every cryst
 await shot('08-lean', 'Behind the strainer: the three dark crystals, the vein, the riser pipe; the growth leans to the pipe while the pump draws');
 await ev(() => { window.__lines.length = 0; window.__ballStates = []; });
 const pull0 = await ev(() => {
-  const G = game, B = G.ball, R = G.rooms.well, ch = G.story.chapters[0], out = { states: [] };
-  P.face(R.vein.x, R.vein.z); P.tap('KeyF', 0.05);
+  const G = game, B = G.ball, R = G.rooms.well, ch = G.story.chapters[0], out = { states: [], woke: [], toasts: [] };
+  // (WELL-NODES: a throw that misses the crystals is an ordinary throw; each crystal struck wakes, the third calls Sendell)
+  out.miss = (() => { P.face(R.vein.x, R.vein.z + 6); P.tap('KeyF', 0.05); for (let i = 0; i < 60 && B.state !== 'idle'; i++) G.step(1 / 30); return [G.state, R.nodes.filter((n) => n.lit).length]; })();
+  for (const n of R.nodes) {
+    P.face(n.x, n.z); P.tap('KeyF', 0.05);
+    for (let i = 0; i < 75 && G.state !== 'cutscene' && (B.state !== 'idle' || i < 3); i++) G.step(1 / 30);
+    out.woke.push(R.nodes.filter((m) => m.lit).length); out.toasts.push(G.flags.nodes);
+  }
+  for (let i = 0; i < 90 && G.state !== 'cutscene'; i++) G.step(1 / 30);
   out.cut = G.state; window.__pullOut = out;
   let t = 0, last = '';
   while (t < 1.25 && G.state === 'cutscene') { G.step(1 / 30); t += 1 / 30; if (B.state !== last) { out.states.push(B.state); last = B.state; } }
@@ -257,7 +264,8 @@ const pull = await ev(() => {
   while (t < 15 && G.state === 'cutscene') { G.step(1 / 30); t += 1 / 30; if (B.state !== last) { out.states.push(B.state); last = B.state; } }
   out.lit = R.nodes.filter((n) => n.lit).length; out.ball = B.state; out.state = G.state; out.t = +t.toFixed(1);
   return out; });
-is('readying the ball in the recess: it pulls toward the wall on its own (a cutscene), the three crystals wake, and the ball comes home through its own return', pull, (v) => v.cut === 'cutscene' && v.states.indexOf('return') >= 0 && v.states.indexOf('idle') > v.states.indexOf('return') && v.lit === 3);
+is('WELL-NODES: a throw past the crystals wakes none and calls nobody; each crystal struck wakes (1, 2, 3, counted)', pull, (v) => v.miss[0] === 'play' && v.miss[1] === 0 && v.woke.join() === '1,2,3' && v.toasts.join() === '1,2,3');
+is('after the third crystal: the ball pulls toward the wall on its own (a cutscene), the three crystals wake, and the ball comes home through its own return', pull, (v) => v.cut === 'cutscene' && v.states.indexOf('return') >= 0 && v.states.indexOf('idle') > v.states.indexOf('return') && v.lit === 3);
 await ev(() => game.step(1.4));
 await shot('10-crystals', 'The three crystals awake; Sendell speaks');
 // ---------------------------------------------------------------- the chapter's end → chapter 2's first playable moment

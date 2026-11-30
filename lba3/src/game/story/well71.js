@@ -15,6 +15,7 @@ import { createMiteRig, createEnemy } from '../enemies.js';
 import { touch, handTo } from './reach.js';
 import '../text/well71.js';
 
+const WELL_NODES_OLD = typeof location !== 'undefined' && new URLSearchParams(location.search).get('wellnodes') === 'old';
 // the pump clock (s): three knocks, the pull, low water, the return, rest
 export const PUMP = { knock: 1.5, pull: 1.4, low: 7.0, ret: 1.6, rest: 4.5 };
 const T_PULL = PUMP.knock, T_LOW = T_PULL + PUMP.pull, T_RET = T_LOW + PUMP.low, T_REST = T_RET + PUMP.ret, PERIOD = T_REST + PUMP.rest;
@@ -70,6 +71,11 @@ export class Well71 {
     this.tBucket = tg({ ...this.Wd(WL.jam.x, WL.jam.z), y: WL.jam.y + 0.05, r: 0.85, onHit: () => this.knockBucket() });
     this.tClasp = tg({ x: 0, y: 1.3, z: 0, r: TICK.claspR, result: 'switch', onHit: () => this.openClasp() });
     this.tBody = tg({ x: 0, y: 1.0, z: 0, r: TICK.bodyR, result: 'blocked', onHit: () => this.glance() });
+    // (WELL-NODES, the user, 30.11: "I just stood by the crystals and the ball's pull and Sendell happened; not intuitive.
+    //  The ball doesn't wake the crystals as in the earlier versions": each dark crystal in the recess wakes to a ball hit
+    //  (1/3, 2/3, 3/3, as before WELL-71); the third calls Sendell, who pulls the ball into the vein. Live once the tick
+    //  has gone. ?wellnodes=old: any throw in the recess calls her, as WELL-71 built it)
+    this.tNodes = (R.nodes || []).map((n, i) => tg({ x: n.x, y: n.y, z: n.z, r: 0.85, material: 'crystal', result: 'switch', node: n, onHit: () => this.wakeNode(i) }));
     // the room's own updater draws from the clock (water, flow, lean); it only reads, never advances
     R.updaters.push((dt) => this.draw(dt));
     this.applyFlags();
@@ -79,7 +85,7 @@ export class Well71 {
   applyFlags() {
     const W = this.parts, f = this.f;
     if (!W) return;
-    this.lift = null; this.bucketRide = null; this.gateT = null; this.lowerT = null; this.bucketFall = null; this.leaving = null;
+    this.lift = null; this.bucketRide = null; this.gateT = null; this.lowerT = null; this.bucketFall = null; this.leaving = null; this.pressT = 0; this.squeeze = false; this.shoving = false;
     if (this.game.heroHold === this._hold) this.game.heroHold = null;
     this.setBucket(f.w71_bucket ? 'floor' : f.w71_seen ? 'jam' : 'ladder');
     W.gate.rotation.y = f.w71_gate ? 0 : Math.PI / 2; W.gateCol.enabled = !!f.w71_gate;
@@ -186,6 +192,9 @@ export class Well71 {
       B.st.userData.clasp.rotation.x = -0.35 * (TICK.hp - B.hp);   // (bent further each time)
       B.rig.parts.crystal.emissive.set(B.phase >= 3 ? '#ff7a3a' : '#ffb04a');
       this.spawnMites(TICK.mites[B.phase - 1] - this.mitesAlive());
+      // (HEARTS-243: life between the phases, popped up where he stands at the clasp, so none falls in the channel:
+      //  game.phaseHearts, by the difficulty)
+      g.phaseHearts?.('w71-heart-' + B.phase, g.hero.pos.x, g.hero.pos.y + 1.0, g.hero.pos.z, null);
       return;
     }
     B.state = 'freed'; B.t = 0; this.tClasp.done = true; this.tBody.done = true;
@@ -353,7 +362,44 @@ export class Well71 {
     // he cannot walk through it (solid while it is there)
     if (B.state !== 'leave' && B.state !== 'gone' && !h.dead) {
       const R0 = TICK.body + 0.4, ex = H.x - B.x, ez = H.z - B.z, e = Math.hypot(ex, ez);
-      if (e < R0 && e > 1e-3) g.physics.move(h, (ex / e) * Math.min(R0 - e, 6 * dt + 0.02), (ez / e) * Math.min(R0 - e, 6 * dt + 0.02));
+      // (STUCK-SWEEP: in a pocket — the wall, a crystal plinth, the tick across its mouth — he pressed against the tick and
+      //  could not get out until it charged. Pressing on it, hardly moving, for 0.4 s, he shoves it aside the way he walks,
+      //  at a walk's pace, through its physics, for as long as he keeps walking into it; where it cannot go either, he
+      //  squeezes past it, until clear of its body)
+      const free = B.state !== 'pinned' && B.state !== 'swept';
+      const pressing = free && h.wantsMove && (h.speed ?? 0) < 0.6 && e < R0 + 0.06;
+      this.pressT = pressing ? (this.pressT || 0) + dt : 0;
+      if (this.pressT > 0.4) this.shoving = true;
+      if (this.shoving && !(free && h.wantsMove && e < R0 + 0.15)) this.shoving = false;
+      if (this.shoving && e > 1e-3) {
+        const o = this.R.center, pr = (this._probe ??= { pos: new THREE.Vector3(), radius: TICK.body, onGround: true, vy: 0 });
+        pr.pos.set(o.x + B.x, 0, o.z + B.z);
+        const x0 = pr.pos.x, z0 = pr.pos.z, step = 2.0 * dt;
+        g.physics.move(pr, (-ex / e) * step, (-ez / e) * step);
+        B.x = pr.pos.x - o.x; B.z = pr.pos.z - o.z;
+        if (Math.hypot(pr.pos.x - x0, pr.pos.z - z0) < step * 0.3) this.squeeze = true;
+      }
+      if (this.squeeze && e > R0 + 0.2) this.squeeze = false;
+      if (e < R0 && e > 1e-3 && !this.squeeze && !this.shoving) {
+        const want = Math.min(R0 - e, 6 * dt + 0.02), hx = h.pos.x, hz = h.pos.z;
+        g.physics.move(h, (ex / e) * want, (ez / e) * want);
+        // STUCK-SWEEP (P234's second report, a new player wedged at the well's bottom "with a blue creature in a nest" until
+        // he "clipped through"; docs/lba-maturity/STUCK-SWEEP.md): against a wall, a pillar or the riser the push could not
+        // move him, and the tick, parked on him (guard, plant, recover), held him pinned there: 30 of 74 spots in the recess
+        // and on the far bank, no way out over 1.2 m in 8 tries of 1 s. Now what the push could not do, the tick does:
+        // it gives way by the rest, through the room's physics as its own moves (never into a wall). Held by the current at
+        // the grate (swept, pinned) it cannot give way: then he is not pushed into the wall at all and walks off
+        const left = want - Math.hypot(h.pos.x - hx, h.pos.z - hz);
+        if (left > 0.005) {
+          if (B.state === 'pinned' || B.state === 'swept') { h.pos.x = hx; h.pos.z = hz; }
+          else {
+            const o = this.R.center, pr = (this._probe ??= { pos: new THREE.Vector3(), radius: TICK.body, onGround: true, vy: 0 });
+            pr.pos.set(o.x + B.x, 0, o.z + B.z);
+            g.physics.move(pr, (-ex / e) * left, (-ez / e) * left);
+            B.x = pr.pos.x - o.x; B.z = pr.pos.z - o.z;
+          }
+        }
+      }
     }
     this.poseBoss(dt, anim, sp);
   }
@@ -433,8 +479,18 @@ export class Well71 {
 
   // ---------------------------------------------------------------- the throw at the recess: the ball pulls to the wall
   inRecess() { const H = this.heroL(), RC = WL.recess; return H.x > RC.x0 - 0.1 && H.z < RC.z1 + 0.6; }
+  // a dark crystal struck: it wakes (the prologue's flash, toast and count); the third calls Sendell once the ball is back
+  wakeNode(i) {
+    const f = this.f, R = this.game.rooms.well, n = R?.nodes?.[i];
+    if (!n || n.lit || f.sendellHeard) return;
+    f.w71_nodes = (f.w71_nodes || 0) | (1 << i);
+    this.ch.lightNode(n);
+    if (R.nodes.every((m) => m.lit)) { f.pr_growth = true; f.pr_pool = true; this.ch.pending = { t: 1.3, fn: () => { if (!f.sendellHeard) this.ch.startSendell(); } }; }
+    else this.game.save(false);
+  }
   throwHook() {
     const f = this.f;
+    if (!WELL_NODES_OLD) return false;
     if (!this.here() || !f.w71_boss || f.sendellHeard || !this.inRecess()) return false;
     f.pr_growth = true; f.pr_pool = true;   // (the journal's pump line, as the old well always set it before Sendell)
     this.ch.startSendell();
@@ -494,6 +550,7 @@ export class Well71 {
     if (f.w71_bridge && !f.w71_boss && !f.w71_far && H.x > WL.cleft.x1 + 0.3) { f.w71_far = true; g.save(false); }
     this.bossStep(dt); this.littleStep(dt); this.mitesStep(dt);
     // after it has gone: the recess, the crystals leaning to the pipe while the pump draws, the ball
+    for (const t2 of this.tNodes || []) t2.done = WELL_NODES_OLD || !f.w71_boss || !!f.sendellHeard || t2.node.lit;
     if (f.w71_boss && !f.sendellHeard) {
       if (this.inRecess() && !f.w71_recess && g.state === 'play') { f.w71_recess = true; this.ch.chain([['hero', 'pr_cave_2']], () => { if (pm.ph === 'rest' || pm.ph === 'knock') return; this.rephase(1.5); }); }
       if (!f.w71_lean && H.x > 2.5 && pm.ph === 'low' && pm.u > T_LOW + 0.8 && g.state === 'play') { f.w71_lean = true; f.pr_growth = true; this.ch.chain([['hero', 'w71_lean']], () => { g.updateObjective(); g.save(false); }); }

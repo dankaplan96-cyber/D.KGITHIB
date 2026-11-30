@@ -59,10 +59,10 @@ const PIPE = { x: -43.5, z0: 66.0, z1: 72.1, reach: 4.5 };
 // Discreet with the panel free ("Hold {k} to hide"; done the first time he hides); 'cover' wherever the story asks him
 // to hide (a watcher on his round: Zoé's office, the archive; or a room with cover spots and an enemy about): the same
 // key and where it works, in each such place until he hides there (not saved: shown again after a load, a few seconds)
-export const ORDER = ['cover', 'normal', 'hide', 'move', 'inventory', 'camera', 'athletic', 'jump', 'ball', 'arc', 'magic', 'discreet', 'kick', 'dodge', 'talk', 'use', 'advance', 'map', 'pset', 'wswitch'];   // (the hide tips first: they apply only in Discreet, the moment he is in it; the kids' "Back to Normal" before the plain hide tip)
+export const ORDER = ['cover', 'normal', 'hide', 'move', 'inventory', 'menu', 'camera', 'athletic', 'jump', 'ball', 'arc', 'magic', 'discreet', 'kick', 'dodge', 'talk', 'use', 'advance', 'map', 'pset', 'wswitch'];   // (the hide tips first: they apply only in Discreet, the moment he is in it; the kids' "Back to Normal" before the plain hide tip)
 const ANY = new Set(['pset', 'wswitch', 'hide', 'cover']);
 const YARD = ['zoe', 'inv', 'tap', 'dino', 'barrels', 'pipe'];   // (OPENING-TUT-2: the yard's steps, story/openingsteps.js; BEHAVIOUR-MODES: 'dino')
-const PANEL = new Set(['move', 'inventory', 'camera', 'athletic', 'jump', 'ball', 'arc', 'magic', 'cover', 'discreet', 'hide', 'normal', 'kick', 'dodge', 'pset', 'wswitch']);
+const PANEL = new Set(['move', 'inventory', 'menu', 'camera', 'athletic', 'jump', 'ball', 'arc', 'magic', 'cover', 'discreet', 'hide', 'normal', 'kick', 'dodge', 'pset', 'wswitch']);
 const COVER_MAX = 12;       // s the 'cover' tip shows in one place at most
 
 let styled = false;
@@ -153,6 +153,9 @@ export class Tutorial {
     switch (id) {
       case 'move': return at === 'house' && !h.steer;
       case 'inventory': return h.hasBall && (at === 'house' || at === 'yard');
+      // MENU-BTN (the user, 30.11): once, when the town opens up after the yard: the menu key that works everywhere (P: on
+      // itch.io's fullscreen Esc leaves it) and the HUD's ≡ button. Done by opening the menu (main.js pause)
+      case 'menu': return at === 'town' && this.done.has('move');
       case 'camera': return at === 'yard' && (g.settings.camera === 'free' || g.settings.camera === 'lba');
       case 'athletic': return at === 'yard' && h.hasBall && this.nearPipe() && h.behaviour !== 'athletic';
       case 'jump': return at === 'yard' && h.behaviour === 'athletic' && this.nearPipe() && h.onGround;
@@ -190,7 +193,7 @@ export class Tutorial {
     return null;
   }
   // an optional tip's time on screen in all before it is let go (none: it stays while it applies)
-  max(id) { return { move: 40, inventory: 20, camera: 15, athletic: 25, jump: 25, ball: 40, arc: 15, magic: 8, discreet: 40, hide: 10, normal: 10, dodge: 10, wswitch: 14 }[id]; }
+  max(id) { return { move: 40, inventory: 20, menu: 10, camera: 15, athletic: 25, jump: 25, ball: 40, arc: 15, magic: 8, discreet: 40, hide: 10, normal: 10, dodge: 10, wswitch: 14 }[id]; }
   text(id) {
     const g = this.g, d = this.dev(), K = (a) => this.key(a);
     switch (id) {
@@ -199,6 +202,7 @@ export class Tutorial {
         if (d === 'touch') return t('tut_move_touch');
         return this.classic() ? t('tut_move_classic', { w: K('up'), lr: K('left') + K('right') }) : t('tut_move', { k: K('up') + K('left') + K('down') + K('right') });
       case 'inventory': return t('tut_inv', { k: K('inventory') });
+      case 'menu': return d === 'touch' ? t('tut_menu_touch') : t('tut_menu', { k: d === 'pad' ? K('pause') : `<kbd>${esc(g.hud?.menuKeyLabel?.() || 'P')}</kbd>` });
       case 'camera':
         if (g.settings.camera === 'lba') return t('tut_cam_lba', { k: K('recenter') });
         return d === 'pad' ? t('tut_cam_pad', { k: K('cam') }) : d === 'touch' ? t('tut_cam_touch') : t('tut_cam', { k: K('camL') + K('camR') });

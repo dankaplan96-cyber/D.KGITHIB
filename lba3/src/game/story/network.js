@@ -178,7 +178,10 @@ export class Network extends ChapterBase {
         return R.workshop?.npcSpots?.baldino ?? Z.npcSpots.baldinoOut;
       case 'hesk': return f.c10_started ? this.heskSpot(this.region()) : null;
       case 'oku': return f.c10_okuAsk ? { x: Z.millTop.x + 2.2, z: Z.millTop.z + 3.0, a: Math.PI } : Z.npcSpots.esmer2;
-      case 'mira': return f.c10_miraAsk && R.valves ? { x: R.valves.spawn.x + 1.6, z: R.valves.spawn.z - 1.8, a: Math.PI * 0.75 } : undefined;
+      // (STUCK-237, the tester 30.11: she was cast in the valve room from her first word on, and the only way down is with
+      //  her: left before the valves were set, he found no Mira and no door. Down there while he is, or once the valves are
+      //  set; until then in the office, where asking her takes him down again)
+      case 'mira': return f.c10_miraAsk && R.valves && (f.c10_valves || this.room() === 'valves') ? { x: R.valves.spawn.x + 1.6, z: R.valves.spawn.z - 1.8, a: Math.PI * 0.75 } : undefined;
       case 'zoe': case 'arthur': return this.lightSpot(id);   // (the lamp room, by the stair top: LIGHT_CAST)
       case 'ilka': return D?.bore ? { x: D.bore.x - 2.6, z: D.bore.z + 2.4, a: 0.6 } : undefined;
       case 'dallan': return D?.bore ? { x: D.bore.x + 2.8, z: D.bore.z + 2.6, a: -0.6 } : undefined;
@@ -472,6 +475,8 @@ export class Network extends ChapterBase {
       }
       case 'mira':
         if (!f.c10_miraAsk) return c([['mira', f.og_room ? 'c10_mira_1x' : 'c10_mira_1'], ['mira', 'c10_mira_2']], () => { f.c10_miraAsk = true; g.startTransition(() => { g.enterRoom('valves', null, true); ok(); if (!this.thread.valvesIn()) this.chain([['narrator', 'c10_valves_in'], ['hero', 'c10_valve_hint']]); }); });
+        // (STUCK-237: asked again in the office before the valves are set, she takes him down again)
+        if (!f.c10_valves && this.room() !== 'valves') return c([['mira', 'c10_mira_1x'], ['mira', 'c10_mira_2']], () => { g.startTransition(() => { g.enterRoom('valves', null, true); ok(); if (!this.thread.valvesIn()) this.chain([['narrator', 'c10_valves_in'], ['hero', 'c10_valve_hint']]); }); });
         return c([['mira', f.c10_valves ? 'c10_mira_3' : 'c10_mira_2']]);
       case 'zoe':
         if (!f.c10_zoeAsk) return c([['zoe', 'c10_zoe_1'], ['arthur', 'c10_ar_1'], ['zoe', 'c10_zoe_2']], () => { f.c10_zoeAsk = true; ok(); });
