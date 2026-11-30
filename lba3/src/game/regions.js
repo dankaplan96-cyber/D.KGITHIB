@@ -63,7 +63,8 @@ import { BUHALL_AT, buildBuHall } from './bu70.js';   // (BU-70: the Temple of B
 import { EB as ESMER_EB, buildEsmerBase } from './esmer202.js';   // (ESMERBASE-202: the Esmers' old base under the mesa: its entrance hall, dormitory, lobby and hangar)
 import { buildBallastra, buildBallastraSteps } from './ballastra/harbor.js';   // (EXPANSION W-1: Float Harbor, Ballastra)
 import { buildArches, buildArchesSteps } from './ballastra/arches.js';   // (EXPANSION W-2: the Arch District, Ballastra)
-import { buildGardens, buildGardensSteps } from './ballastra/gardens.js';   // (EXPANSION W-3: the Water Gardens, Ballastra)
+import { buildGardens, buildGardensSteps } from './ballastra/gardens.js';
+import { buildP68, P68_AT, P68_ROOMS } from './principal68.js';   // (#68, ORDER-89, ?principal68=1: Principal Island's blockout; registered always, so a save on it loads)   // (EXPANSION W-3: the Water Gardens, Ballastra)
 
 // Reference build times (ms, the development container, SwiftShader, quiet machine): only the loading card's pace,
 // scaled by how fast this computer built Citadel (Regions.speed). A wrong guess only makes the bar's pace uneven.
@@ -85,12 +86,13 @@ const AT = { house: [1000, 0], well: [1100, 0], office: [1200, 0], projoffice: [
   bl_tunnel: [3800, -4600], bl_kiln: [3900, -4600], bl_house: [4000, -4600], bl_cradles: [4100, -3800] };   // (bl_house, bl_cradles: EXP-3)   // (bl_tunnel, bl_kiln: EXPANSION W-3's rooms)
 for (const [k, v] of Object.entries(HAM_AT)) AT[k] = [v.x, v.z];   // (HAMALAYI-LIFE)
 AT.pumproom = [PUMPROOM_AT.x, PUMPROOM_AT.z];
+for (const [k, v] of Object.entries(P68_ROOMS)) AT[k] = [v.x, v.z];   // (#68: the tavern and the Library, Principal Island's blockout)
 AT.cschool = [CSCHOOL_AT.x, CSCHOOL_AT.z]; REF.cschool = 70;
 AT.esmerbase = [ESMER_EB.baseAt.x, ESMER_EB.baseAt.z]; AT.esmerdorm = [ESMER_EB.dormAt.x, ESMER_EB.dormAt.z]; AT.esmerlobby = [ESMER_EB.lobbyAt.x, ESMER_EB.lobbyAt.z]; AT.esmerhangar = [ESMER_EB.hangarAt.x, ESMER_EB.hangarAt.z]; REF.esmerbase = 200;   // (ESMERBASE-202: registered with or without ?esmer202=old, so a save inside loads; only the doors need the switch on)
 AT.buhall = [BUHALL_AT.x, BUHALL_AT.z]; REF.buhall = 60;   // (BU-70: registered with or without ?bu70=new, so a save inside loads; only its door needs the switch)   // (CITADEL-72)   // (CAMPAIGN-2: the lane's pump room)
 for (const [k, v] of Object.entries(WM_AT)) AT[k] = [v.x, v.z];   // (WAVE6 H-16: the deep seam's three rooms)
 for (const [k, v] of Object.entries(KR_AT)) AT[k] = [v.x, v.z];   // (KEYS-CLOVER: the four rooms behind the small-key doors)
-const OUT_AT = { zeelich: [2400, 0], desert: [3400, 0], hamalayi: [4300, 0], ballastra: [3000, -3000], bl_arches: [3000, -3800], bl_gardens: [3000, -4600] };   // (ballastra, bl_arches, bl_gardens: EXPANSION W-1..W-3)
+const OUT_AT = { p68: [P68_AT.x, P68_AT.z], zeelich: [2400, 0], desert: [3400, 0], hamalayi: [4300, 0], ballastra: [3000, -3000], bl_arches: [3000, -3800], bl_gardens: [3000, -4600] };   // (ballastra, bl_arches, bl_gardens: EXPANSION W-1..W-3)
 const isleAt = (id) => { const i = ISLES.includes(id.slice(5)) ? SLOTS.indexOf(id.slice(5)) : -1; return i >= 0 ? [1900 + i * 330, 1800] : null; };
 export const CITADEL_REF = 5200;   // (Citadel's own build, the same machine)
 
@@ -159,6 +161,7 @@ function groupDefs() {
   add('ballastra', ['ballastra', 'bl_shed'], buildBallastra, buildBallastraSteps);   // (EXPANSION W-1: Float Harbor and Tessa's shed, src/game/ballastra/)
   add('bl_arches', ['bl_arches', 'bl_oren', 'bl_mags', 'bl_pump', 'bl_cradles'], buildArches, buildArchesSteps);   // (EXP-3: + the Cradle Hall)   // (EXPANSION W-2: the Arch District and its three rooms, src/game/ballastra/)
   add('bl_gardens', ['bl_gardens', 'bl_tunnel', 'bl_kiln', 'bl_house'], buildGardens, buildGardensSteps);   // (EXP-3: + the House of Balances)   // (EXPANSION W-3: the Water Gardens, the service tunnel and Corvin's kiln, src/game/ballastra/)
+  add('p68', ['p68', 'p68_tavern', 'p68_library', 'p68_lock'], buildP68);   // (#68, ORDER-89: Principal Island, twelve years on: the blockout; its ferry stop only with ?principal68=1)
   add('otrbar', ['otrbar'], buildOtrBarRoom);   // (ZEELICH-1: Otringal's harbour bar, after LBA2's scene 136)
   add('otrhotel', ['otrhotel'], buildOtrHotelRoom);   // (ZEELICH-1: the Imperial Hotel's lobby at Otringal, after LBA2's scene 81)
   add('celtemple', ['celtemple'], buildCelTempleRoom);   // (ZEELICH-1: the Temple of the Dark Monk under Celebration's summit, after LBA2's scene 93)

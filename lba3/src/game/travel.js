@@ -32,6 +32,7 @@ import { playJourney, FILMS } from './travelfilm.js';
 import './text/islands.js';
 import { doorOf, regionOf as homeRegionOf } from './ihomes.js';
 import { HARBOR_PAD } from './ballastra/harbor.js';
+import { P68, P68_ANY, P68_PIER } from './principal68.js';   // (#68, ORDER-89: Principal Island's blockout, ?principal68=1)
 
 // (EXP-2: Ballastra, the expansion's world: Float Harbor, the Arch District and the Water Gardens; by spaceship only)
 export const PLANETS = { twinsun: ['citadel', 'desert', 'hamalayi'], zeelich: ['zeelich', ...ISLES.map((n) => 'isle_' + n)], ballastra: ['ballastra', 'bl_arches', 'bl_gardens'] };
@@ -44,6 +45,8 @@ Object.assign(INSIDE, { bl_shed: 'ballastra', bl_oren: 'bl_arches', bl_mags: 'bl
 // (WAVE6 second round: every interior whose door stands outside Citadel answers its own region, not 'citadel': Otringal's
 //  bar and hotel, the Dark Monk's temple on Celebration, Zeelich's homes, EXP-3's two Ballastra rooms)
 Object.assign(INSIDE, { otrbar: 'isle_otringal', otrhotel: 'isle_otringal', celtemple: 'isle_celebration', zh_pelleck: 'zeelich', zh_nara: 'zeelich', zh_oku: 'zeelich', zh_bakery: 'zeelich', bl_cradles: 'bl_arches', bl_house: 'bl_gardens' });
+Object.assign(INSIDE, { p68_tavern: 'p68', p68_library: 'p68', p68_lock: 'p68' });   // (#68: Principal Island's two rooms)
+if (P68) PLANETS.twinsun.push('p68');   // (only with the switch: the island is on Twinsun's globe)
 Object.assign(INSIDE, { kc_pump: 'isle_otringal', kc_goats: 'hamalayi', kc_mill: 'zeelich' });   // (KEYS-CLOVER: the small-key rooms; FunFrock's passage is Citadel's)
 let lastOut = 'citadel', lastPos = null;
 export function regionOf(game) {
@@ -141,6 +144,7 @@ export function buildTravel(game) {
   { const o = ZEELICH, p = ZPORT.pad; pt('zeelich_port', { region: 'zeelich', mode: 'ship', x: o.x + p.x, z: o.z + p.z, r: 6.4, landing: { x: o.x + p.x, z: o.z + ZPORT.land, a: Math.PI }, name: 'tr_zeelich_port' }); }
   later(pt('zeelich_shuttle', { region: 'zeelich', mode: 'shuttle', r: 5.0, name: 'isle_zeelich' }));
   // (EXP-2: Float Harbor's pad on Ballastra, the freighter's stop; its region is built when he first lands there)
+  if (P68) pt('p68_pier', { region: 'p68', mode: 'ferry', x: P68_PIER.x, z: P68_PIER.z, r: 3.4, landing: { ...P68_PIER.landing }, name: 'tr_p68_pier' });   // (#68: Port-Belooga's pier)
   pt('ballastra_port', { region: 'ballastra', mode: 'ship', x: HARBOR_PAD.x, z: HARBOR_PAD.z, r: 6.4, landing: { ...HARBOR_PAD.landing }, name: 'tr_ballastra_port' });
   for (const n of ISLES) if (hasIsland(n)) later(pt('isle_' + n, { region: 'isle_' + n, mode: 'shuttle', r: 5.0, name: 'isle_' + n }));
   for (const id of ['desert', 'hamalayi', 'zeelich', ...ISLES.map((n) => 'isle_' + n)]) if (G.regions?.built(id)) travelRegion(G, id);
@@ -150,6 +154,7 @@ export function buildTravel(game) {
   const edge = (a, b, mode, gate) => { if (points[a] && points[b]) routes.push({ a, b, mode, gate }); };
   const story = G.story;
   edge('citadel_ferry', 'desert_ferry', 'ferry', (s) => reached('dig')(s) && s.cur.key !== 'steam');   // (in ch. 5 the project has taken the ferry)
+  if (P68) edge('citadel_ferry', 'p68_pier', 'ferry', (s) => P68_ANY || reached('evacuation')(s) || String(s.game?.room?.id || '').startsWith('p68'));   // (and always back from the island: no one is stranded there)   // (#68, ORDER-91: from chapter 8 on, the families' refuge; ?principal68=any: any chapter, for a review)
   edge('desert_glider', 'hamalayi_glider', 'glider', reached('pass'));
   edge('hamalayi_glider', 'citadel_glider', 'glider', reached('evacuation'));
   edge('desert_glider', 'citadel_glider', 'glider', reached('evacuation'));

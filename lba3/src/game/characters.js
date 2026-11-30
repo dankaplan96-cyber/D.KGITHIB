@@ -259,6 +259,13 @@ export const LOOKS = {
     race: 'fclone', tunic: '#576743', tunicTrim: '#4a5a3a', belt: '#872f1f', skin: '#f3af53', helmet: '#576743', pack: '#872f1f', roll: '#4f9bbf',
     shoes: '#872f1f', hands: '#e3a34f', armLen: 1.7, neck: 0.08,
   },
+  // ORDER-91 (#68): one of those troopers twelve years on, still keeping Principal Island's old headquarters: the same
+  // body (cast_poly.py build_fclone with `old`), his coat faded and patched, the pack long gone, a tin medal, a knitted
+  // scarf. His model is not in assets/poly/index.json: it is fetched only for Principal Island (story/p68.js loadPolys)
+  fcloneOld: {
+    race: 'fclone', old: true, tunic: '#7d8668', tunicTrim: '#5e6a4c', belt: '#7a3a2a', skin: '#f0b060', helmet: '#6c745a', pack: '#7a3a2a', roll: '#4f9bbf',
+    shoes: '#6a3424', hands: '#e3a34f', armLen: 1.7, neck: 0.08, patch: '#a89c74', medal: '#d8b048', scarf: '#b84a3a',
+  },
   // ---- LBA1's Spheros, back on Citadel (tools/blender/cast_poly.py build_sphero, after bodies 69 and 70)
   sphero1: {
     race: 'sphero', tunic: '#5b9f63', tunicTrim: '#4f8f57', skin: '#d3af87', hair: '#ef7b53', eyes: '#2787a7', brows: '#732717', shoes: '#1f4a27', armLen: 0.92,
