@@ -64,7 +64,7 @@ async function run({ holdMp3 = 0 } = {}) {
       await new Promise((r) => setTimeout(r, 100));
       const v = M.voices.find((x) => x.name === 'main_theme');
       out.ctx.push(A.ctx?.state || 'none'); out.gain.push(v ? +v.gain.gain.value.toFixed(2) : null);
-      if (hold && v && v.gain.gain.value > 0.9) { out.heardAt = Math.round(performance.now() - t); break; }
+      if (hold && v && v.gain.gain.value > 0.9) { out.heardAt = Math.round(performance.now() - t); out.heardWall = Date.now(); break; }
     }
     const v = M.voices.find((x) => x.name === 'main_theme');
     out.voice = v ? { start: +v.start.toFixed(2), now: +A.ctx.currentTime.toFixed(2), gain: +v.gain.gain.value.toFixed(2) } : null;
@@ -72,7 +72,7 @@ async function run({ holdMp3 = 0 } = {}) {
     return out;
   }, holdMp3);
   await browser.close();
-  return { reqs, titleAt, atTitle, before, k0, after, mp3At, heldAtTitle: holdMp3 ? mp3At == null || mp3At > titleAt : null };
+  return { t0, reqs, titleAt, atTitle, before, k0, after, mp3At, heldAtTitle: holdMp3 ? mp3At == null || mp3At > titleAt : null };
 }
 
 // ---------------------------------------------------------------- A, B, C: a normal start
@@ -96,7 +96,9 @@ check('C the first key (the frame focused at the title) starts the title music a
 const S = await run({ holdMp3: 2000 });
 check('D the title does not wait for a slow track: it shows while the track\'s file is still held back',
   S.heldAtTitle === true && S.atTitle.ready === false, { normal: N.titleAt, slow: S.titleAt, mp3Released: S.mp3At, atTitle: S.atTitle });
-const heardAbs = S.after.heardAt != null ? S.k0 + S.after.heardAt : null;
+// (MUSIC-208: on the wall clock, the page's and the test's, as mp3At: k0 + heardAt counted from before the key's press, and
+//  under load the press itself took seconds, so the music looked heard before the bytes were let through)
+const heardAbs = S.after.heardWall != null ? S.after.heardWall - S.t0 : null;
 // (the decode and the first frames after it share the main thread with SwiftShader's frames, ~0.5–1 s each here under load:
 //  5 s; the base took 3.8 s with nothing else to wait for but its own fetch, decode and a 2.6 s fade)
 check('D the key pressed before the track came: the music starts as the bytes arrive (within 5 s of them, at full level)',

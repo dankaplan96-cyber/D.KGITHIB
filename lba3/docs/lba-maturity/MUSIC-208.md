@@ -130,6 +130,13 @@ Automated runtime only (headless Chromium, SwiftShader, `SERVE=1`), one suite at
   Observed: the manifest is now asked for a few ms before the title's MP3 (206 and 210 ms in the default run). The
   MP3's preload was a static `<link>` above the manifest's, so it probably came first before; that was not measured.
   Both are still the first two requests, long before the geometry (2.7 s).
+- After the re-render (01c1ace5), `MUSIC208=1` once more (load 9.3): **VERDICT FAIL, 7/8**: D's second check found
+  the music "heard" 1.3 s after the key but before the held file was let through (130.7 against 136.1 s). That is the
+  test's own clock: it added the in-page time since the poll began to the moment *before* the key's press, while the
+  file's release is timed after the press returns, and under load the press took seconds. The check now reads both on
+  the wall clock (`heardWall`, the page's `Date.now()`, as `mp3At`). With that: **`MUSIC208=1` VERDICT PASS (8/8)**
+  (load 9.0; released at 77.25 s, heard at 78.15 s) and **no switch VERDICT PASS (8/8)** (load 6.3; 93.48 / 94.67 s).
+  `=old` was not run again after that change (it ran 8/8 on 2df28dfd).
 - Module parse: import of src/engine/music.js in Node; `tools/music/lint.py` on every score (all ok).
 
 Not tested: a playlist piece of the variants actually played in a place (tests/music.mjs and tests/music-places.mjs do
