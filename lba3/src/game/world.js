@@ -20,6 +20,8 @@ import { buildCliffRocks, stoneColumnGeometry, plateauStonesGeometry, ROCKS_OLD,
 import { setLod, LOD_DETAIL, setLodDetail, BATCH, LodBatch } from './kit.js';
 import { culledToo } from '../engine/viewinst.js';
 import { mergeStatic } from '../engine/merge.js';
+import { P206 } from './puzzles206.js';   // (PUZZLES-206, ?puzzles206=1: three old targets under the cliffs)
+import { buildOldPosts206 } from './cliffs206.js';
 import { COAST, LEVELS, PROPS, SHELVES, CLIFFS_TOP } from './citadel-layout.js';
 import { lifeClear } from './townlife.js';
 import { buildHarbourZeelich, zhClear } from './harbourzeelich.js';
@@ -1812,6 +1814,8 @@ export function* buildWorldSteps(parentScene) {
     for (const s of [-1, 1]) add(stand, new THREE.CylinderGeometry(0.045, 0.055, 1.18, 6), wood, T.x, g + 0.55, T.z + s * 0.27, { rx: -s * Math.atan2(0.42, 1.1) });
     mergeStatic(stand);
     const ringMat = new THREE.MeshStandardMaterial({ color: '#ff8a2a', emissive: '#ff6a00', emissiveIntensity: 1.6 });
+    // (PUZZLES-206: with the switch the live target looks like the two old ones beside it: a dull hoop, no glow, until hit)
+    if (P206) { ringMat.color.set('#6e4e34'); ringMat.emissive.set('#000000'); }
     const faceTex = (() => {
       const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), S = 128;
       ['#b8302a', '#f2ead6', '#b8302a', '#f2ead6', '#e0a83a'].forEach((col, i) => { x.fillStyle = col; x.beginPath(); x.arc(S / 2, S / 2, S / 2 - i * 12.5, 0, 7); x.fill(); });
@@ -1829,7 +1833,8 @@ export function* buildWorldSteps(parentScene) {
     mergeStatic(disc, { recolor: true, retex: true });   // (the butt, the bracket and both faces: one draw; the hoop, whose glow changes, its own)
     physics.add({ type: 'cyl', x: T.x, z: T.z, r: 0.25, top: g + 2.4, seeThrough: true });
     W.target = { x: T.x, y: ty, z: T.z, ringMat, disc, hit: false };
-    W.updaters.push((dt, t) => { if (!W.target.hit) disc.rotation.z = Math.sin(t * 2) * 0.07; });
+    W.updaters.push((dt, t) => { if (!W.target.hit && !P206) disc.rotation.z = Math.sin(t * 2) * 0.07; });   // (PUZZLES-206: still on its pin until its rope pulls: cliffs206.js)
+    if (P206) buildOldPosts206(W, { scene, physics, H, T: W.target, face, wood });
 
     // shard pedestal on top of the plateau
     const pg = H(P.x, P.z);

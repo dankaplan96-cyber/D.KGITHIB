@@ -9,7 +9,7 @@ const log = (...a) => console.log(...a);
 const is = (label, v, ok) => { check(label, !!ok(v), v); return v; };
 const shot = async (n) => { await ev(() => game.renderer.render()); await page.screenshot({ path: n, timeout: 180000 }); };
 const boot = async (mode) => {
-  await page.goto((process.env.GAME_URL || 'http://localhost:8123/') + '?nocine', { waitUntil: 'load', timeout: 180000 });
+  await page.goto((process.env.GAME_URL || 'http://localhost:8123/') + '?nocine' + (process.env.QUERY ? '&' + process.env.QUERY : ''), { waitUntil: 'load', timeout: 180000 });   // (QUERY=puzzles206=1: the suite once with a URL switch on)
   await page.waitForFunction(() => window.game && document.querySelector('#loading').classList.contains('hidden'), null, { timeout: 240000 });
   await page.evaluate(() => { game.testFreeze = true; });
   if (mode) await page.click(`[data-act="${mode}"]`, { timeout: 180000 });
@@ -51,6 +51,11 @@ if (hasOffice) {
   await ev(() => { const h = game.world.houses.find((x) => x.id === 'water'); T.door(h.door); const s = game.room.searches.find((x) => x.id === 'pipemap'); T.tp(s.x, s.z); T.tap('KeyE'); game.step(0.1); T.talkAll(); const e = game.room.exits[0]; T.door(e); });
   is('the Water Office: the pipe map found, back outside', await ev(() => [game.flags.c1_map, game.room?.id ?? 'out']), (v) => v[0] === true && v[1] === 'out');
 } else check('the Water Office room exists (the pipe map)', false, 'no office room');
+// (PUZZLES-206, QUERY=puzzles206=1: three old targets under the cliffs; the objective asks for the right one. The valves
+//  below are opened by their wheels here: the cliffs' own puzzle is tests/puzzles206.mjs's)
+const P206 = /puzzles206=1/.test(process.env.QUERY || '');
+is(P206 ? 'the objective names the right old target at the cliffs (PUZZLES-206)' : 'the objective names the old target at the cliffs',
+  await ev(async (P206) => { const { t } = await import('/src/game/i18n.js'); const o = T.obj(); return { ok: o.includes(t(P206 ? 'p206_valve_cliff' : 'c1_valve_cliff')), o }; }, P206), (v) => v.ok);
 // valves
 const valves = await ev(() => (game.world.valves || []).map((v) => ({ id: v.id, kind: v.kind, x: v.x, y: v.y, z: v.z })));
 is('three bypass valves to open', valves, (v) => v.length === 3);
