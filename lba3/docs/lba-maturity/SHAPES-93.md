@@ -135,6 +135,7 @@ The user: he looked like Doran.
   look, before | after, from the front and at three-quarters. A few close shots have a stall in front, because the row
   stands in the square.
 - `hesk.jpg`: Hesk: before (front, three-quarters) | after (front, three-quarters).
+- `hesk-turntable.gif`: Hesk turning, his idle frozen (`SERVE=1 node tools/turntable93.mjs hesk <out>`, frames to a GIF).
 - `species-light.jpg`: the first six (one per species). `play-camera.jpg`: the follow camera.
 
 ## Tests (once each, on this branch with everything above)
