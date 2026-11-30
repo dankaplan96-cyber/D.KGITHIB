@@ -440,8 +440,9 @@ const WOMEN = new Set(['councilB', 'lhar2', 'tarra', 'nell', 'yorna', 'marda', '
   'dg_cook', 'lh_sana', 'lh_mira', 'zc_courier', 'zc_petit', 'up_wait', 'marl',
   'ot_ulla', 'ot_boss', 'ot_clerk', 'ot_guest', 'kn_nets', 'kn_mother', 'mb_bzzra', 'or_pick1', 'ce_dancer1', 'ce_lanterns', 'ug_carrier', 'pf_vill1', 'ow_oumi', 'ow_sketch',
   'pema', 'kesa',
-  'cs_corla', 'ih_liwa', 'zh_lissa', 'zh_wenna', 'zr_oma', 'hs_cook', 'ih_dela', 'ih_nima', 'ih_hanna', 'missbloop', 'tabata', 'zp_vrell', 'bu_vera', 'bu_dunya']);
-const MEN = new Set(['baldino', 'vesk', 'gilbert', 'worker', 'archivist', 'farmer1', 'lhar1', 'dallan', 'sage', 'resident', 'doran', 'guard', 'councilC',
+  'cs_corla', 'ih_liwa', 'zh_lissa', 'zh_wenna', 'zr_oma', 'hs_cook', 'ih_dela', 'ih_nima', 'ih_hanna', 'missbloop', 'tabata', 'zp_vrell', 'bu_vera', 'bu_dunya', 'p68_hessa']);   // (#68: Hessa)
+const MEN = new Set(['p68_guard', 'p68_lock', 'p68_merrow',   // (#68: Corporal Tull, Brannoc, Merrow)
+  'baldino', 'vesk', 'gilbert', 'worker', 'archivist', 'farmer1', 'lhar1', 'dallan', 'sage', 'resident', 'doran', 'guard', 'councilC',
   'farmer3', 'hesk', 'dtrader', 'bram', 'garrick', 'brix', 'tobb', 'aven', 'bashir', 'bersimon', 'magus', 'lhar3', 'oku', 'xil', 'chair',
   'clerk', 'keeper', 'joe', 'keraooc', 'ztri1', 'ztri2',
   'luc', 'hobb', 'fenn', 'fosse', 'mrbazoo', 'rollo', 'wim', 'osk', 'gurt', 'bern', 'dov', 'ollo', 'pask', 'rhun', 'brin',

@@ -55,6 +55,7 @@ def lum(hexc):
 # (thickness, how the inner ends sit: + lifted, - frowning), mouth (width, corner lift: + smile, - down, height), the lips'
 # colour; clothing: hem band, neck binding, patch pockets, sleeve cuffs...; hat shapes. Read by build() below.
 CAST = {
+    'doran': dict(placket=True),   # (ORDER-93 step 1, the user's pilot: Doran's coat with a front placket and buttons)
     # ---- the people of Citadel
     'gilbert': dict(browS=1.7, browTilt=-0.25, mouthY=0.834, mouthW=1.15, mouthLift=0.6, noseS=1.1, pockets=True, pocketY=0.12,
                     dome=0.016, fluff=0.046, shoulderDrop=0.022, moustacheSwept=True),   # (G1-ART: a rounded bald crown, a fringe of white tufts, round shoulders; MOUSTACHE-1)
@@ -75,7 +76,8 @@ CAST = {
     'vguardG': dict(trim='#c8a050', epaulette='#c8a050', strap='#8a6a30', glove='#16141a', mouthLift=-0.4, browS=1.8, browTilt=-0.5),
     # ---- the Desert Island and Zeelich
     'ilka': dict(browTilt=0.3, mouthLift=0.9, earBend=(0.0, 0.4), earLen=1.0, pockets=True, pocketY=0.08),
-    'hesk': dict(browS=1.9, browTilt=-0.3, mouthLift=0.6, mouthW=1.0, earS=1.05, gogglesUp=True),   # (CAST-POLISH-NAMED: GOGGLES-HESK)
+    'hesk': dict(browS=1.9, browTilt=-0.3, mouthLift=0.6, mouthW=1.0, earLen=0.95),   # (ORDER-93 / P208: a Rabbibunny pilot now; his goggles in the bunny head)
+    'hesk_g': dict(browS=1.9, browTilt=-0.3, mouthLift=0.6, mouthW=1.0, earS=1.05, gogglesUp=True),   # (his Grobo body, for the walkers who wear it: CAST-POLISH-NAMED GOGGLES-HESK)
     'tarra': dict(browS=0.9, browTilt=0.3, mouthLift=1.0, noseS=0.95, lip='#8a4a4a', hemH=0.06),
     'dallan': dict(browS=1.6, browTilt=-0.3, mouthLift=-0.3, mouthY=0.834, pockets=True, pocketY=0.12),
     'desertkid': dict(browS=0.8, mouthW=1.2, mouthLift=1.5, hairCuts=[0.0, 0.035, 0.072, 0.092, 0.11], hem=0.5, noseS=1.0),
@@ -125,6 +127,93 @@ CAST = {
     'ztri2': dict(rolled=True, browS=1.5, browTilt=-0.1, mouthLift=0.5, noseS=1.1),
     'vesk': dict(browS=1.6, browTilt=-0.55, mouthLift=0.9),
 }
+
+# ORDER-93, the light form (details93.py): small details laid on each body as built (buttons, a garment's edge, pockets),
+# by look. DET_OFF=1 builds without them; DET_PARTS=1 lists each body's parts (names and extents) to place them.
+import details93  # noqa: E402
+def _slit(top, bot, col, btn, r=0.011, n=2, dx=0.026):   # (a tunic's neck opening and its buttons beside it)
+    ys = [top - (top - bot) * (k + 0.6) / (n + 0.4) for k in range(n)]
+    return [('strip', ['torso'], [(0.0, top), (0.0, (top + bot) / 2), (0.0, bot)], 0.007, col), ('buttons', ['torso'], [(dx, y) for y in ys], r, btn)]
+
+
+def _btns(parts, x, ys, r, col):
+    return [('buttons', parts, [(x, y) for y in ys], r, col)]
+
+
+def _pockets(parts, y, w, h, body, flap, x=0.25):
+    return [('pocket', parts, (xx, y), w, h, body, flap) for xx in (x, -x)]
+
+
+def _edge(parts, x, y0, y1, col, n=5, hw=0.008):   # (a garment's front edge, straight down)
+    return [('strip', parts, [(x, y0 + (y1 - y0) * k / (n - 1)) for k in range(n)], hw, col)]
+
+
+def _wrap(parts, top, bot, col, side=1):   # (a robe's wrapped front: its edge from the collar across to the hem)
+    pts = [(-0.12, 0.0), (-0.08, 0.19), (-0.03, 0.4), (0.02, 0.6), (0.06, 0.8), (0.08, 1.0)]
+    return [('strip', parts, [(side * x, top - (top - bot) * t) for x, t in pts], 0.008, col)]
+
+
+CAPS = ['capsule%d' % i for i in range(5)]
+DET = {
+    # ---- Grobos (the trunk hangs down the middle: details either side of it). Doran's pea coat is built in (placket).
+    'bram': _pockets(['coat'], 1.3, 0.13, 0.12, '#4e6c40', '#3a5a2a'),
+    'desertTrader': _pockets(['coat'], 1.3, 0.13, 0.12, shade('#2f7a9a', 0.82), shade('#2f7a9a', 0.62)),
+    'farmerC': _btns(['coat'], -0.16, (1.02, 1.16, 1.30), 0.016, '#d8a040'),   # (his brother farmerC_b's row is on the other side)
+    'farmerC_b': _btns(['coat'], 0.16, (1.02, 1.16, 1.30), 0.016, '#d8a040'),
+    'guard': _btns(['coat'], 0.16, (0.86, 0.99, 1.12), 0.015, '#c8a050') + _btns(['coat'], -0.16, (0.86, 0.99, 1.12), 0.015, '#c8a050'),
+    'pim': _btns(['coat'], 0.15, (0.78, 0.9, 1.02), 0.014, '#e8c040'),
+    'councilC': _edge(['coat', 'coatSkirt'], 0.17, 1.5, 0.4, '#e8e0d0', 7),
+    'yorna': _edge(['coat', 'coatSkirt'], -0.17, 1.5, 0.4, '#e8b84a', 7),
+    # ---- Quetches (a tunic: its neck opening, buttons; a dress: buttons or a wrapped bodice)
+    'lharMan': _slit(1.535, 1.405, '#4e2c14', '#e8c060'),
+    'farmerA': _slit(1.535, 1.405, shade('#6a8a3a', 0.6), '#c8a050'),
+    'farmerA_b': _slit(1.535, 1.405, shade('#6a8a3a', 0.6), '#c8a050'),
+    'gilbert': _btns(['torso'], 0.0, (1.47, 1.39, 1.31), 0.011, '#e8c060'),
+    'lharMan_b': _btns(['torso'], 0.0, (1.47, 1.38, 1.29), 0.011, '#e8c060'),
+    'tim': _slit(1.2, 1.1, shade('#e0b03a', 0.6), '#a07a20', 0.009, 1, 0.022),
+    'desertkid': _slit(1.2, 1.1, shade('#e8d8b0', 0.62), '#c86a3a', 0.009, 1, 0.022),
+    'desertkid_b': _btns(['torso'], 0.0, (1.12, 1.04), 0.009, '#c86a3a'),
+    'lulu': _btns(['torso'], 0.0, (1.13, 1.06), 0.009, '#f4f2ea'),
+    'councilB': _btns(['torso'], 0.0, (1.47, 1.39, 1.31), 0.01, '#f2d070'),
+    'lharWoman': _btns(['torso'], 0.0, (1.47, 1.39, 1.31), 0.01, '#f2d8a0'),
+    'tarra': _wrap(['torso'], 1.52, 1.06, shade('#7a3a5a', 0.65)),
+    'lharWoman_b': _wrap(['torso'], 1.52, 1.06, shade('#2f6a5a', 0.65), -1),
+    # ---- Rabbibunnies (a robe: its front edge down the bodice and the skirt; a jacket: breast pockets)
+    'mira': [('pocket', ['torso'], (x, 1.22), 0.08, 0.07, '#2a7cc4', '#1f5aa0') for x in (0.12, -0.12)],
+    'hesk': [('pocket', ['torso'], (x, 1.22), 0.08, 0.07, shade('#d0703a', 0.82), '#7a3a1a') for x in (0.12, -0.12)],   # (the pilot's jacket)
+    'farmerB_b': [('pocket', ['torso'], (x, 1.22), 0.08, 0.07, shade('#d8503a', 0.85), '#8a2a1a') for x in (0.12, -0.12)],
+    'bersimon': _edge(['torso'], 0.13, 1.41, 0.93, '#1f6a72', 4) + _edge(['skirt'], 0.15, 0.88, 0.36, '#1f6a72', 4),   # (off the middle: the beard hangs there)
+    'magus': _edge(['torso'], 0.13, 1.41, 0.93, '#f2f2f2', 4) + _edge(['skirt'], 0.15, 0.88, 0.18, '#f2f2f2', 5),   # (off the middle: the beard hangs there)
+    'lharElder': _edge(['torso'], 0.13, 1.41, 0.93, '#e8c060', 4) + _edge(['skirt'], 0.15, 0.88, 0.16, '#e8c060', 5),   # (off the middle: the beard hangs there)
+    # ---- Wannies
+    'zmole1': _btns(['robe0', 'robe1'], 0.0, (1.44, 1.31, 1.18), 0.018, '#d8c8a0'),
+    'zmole1_h': _btns(['robe0', 'robe1'], 0.0, (1.31, 1.18), 0.018, '#d8c8a0'),   # (zmole1 outdoors: the cowl covers the top one)
+    'zmole2_b': _btns(['robe0', 'robe1'], 0.0, (1.44, 1.31, 1.18), 0.018, '#c8b890'),
+    # ---- Francos (a tube robe between its bands: a wrapped front, a front edge, or buttons)
+    'nara': _wrap(CAPS, 1.31, 0.74, '#b45838'),
+    'nara_c': _wrap(CAPS, 1.31, 1.03, '#b45838'),
+    'nara_b': _wrap(CAPS, 1.31, 1.03, shade('#3a6a9a', 0.7)),
+    'councilChair': _wrap(CAPS, 1.31, 0.74, shade('#5a2a7a', 0.65), -1),
+    'oku': _edge(CAPS, 0.06, 1.31, 0.74, shade('#2a6a72', 0.65), 5),
+    'oku_b': _edge(CAPS, 0.06, 1.31, 0.5, shade('#2a6a72', 0.65), 6),
+    'keeper': _edge(CAPS, -0.06, 1.31, 0.74, shade('#2a3a7a', 0.6), 5),
+    'xil': _btns(CAPS, 0.0, (1.22, 1.08, 0.94), 0.014, '#c8a0ff'),
+    'clerk': _btns(CAPS, 0.0, (1.22, 1.07, 0.92), 0.013, '#5a4a8a'),
+    'clerk_b': _btns(CAPS, 0.0, (1.24, 1.12), 0.013, '#5a4a8a'),
+    'keeper_b': _btns(CAPS, 0.0, (1.24, 1.12), 0.013, '#e8e0b0'),
+    # ---- the elf
+    'joe': _btns(['tunic'], 0.0, (1.1, 0.99, 0.88), 0.011, '#e8c060'),
+}
+_export_plain = Builder.export
+
+
+def _export_det(self, path):
+    if not os.environ.get('DET_OFF') and (self.name in DET or os.environ.get('DET_PARTS')):
+        details93.apply(self, DET.get(self.name, []))
+    return _export_plain(self, path)
+
+
+Builder.export = _export_det
 
 
 def cast_of(name):
@@ -553,6 +642,41 @@ def build(name):
                 return bodyR[-1][1:]
             loft(b.P('belt', L['belt'], w_blob, 50), [ring(y_, max(hw_ * 1.012, hw0) * slim, max(zf_ * 1.012, zf0) + belly, min(zb_ * 1.012, zb0), BLOB_N, 0.7)
                                                       for y_, hw0, zf0, zb0 in ((cut - 0.004, 0.495, 0.475, -0.376), (cut + 0.05, 0.5, 0.481, -0.381)) for hw_, zf_, zb_ in [blob_at(y_)]])
+        if cp.get('placket'):
+            # ORDER-93 (the user 29.11: the people's shapes "too simple, undefined"): a Grobo's trunk hangs down the middle of
+            # the belly to the belt, so a centre placket hides behind it. The coat closes double-breasted instead, a boatman's
+            # pea coat: the overlap's edge in the trim colour down one side, a hair proud of the coat and following its curve,
+            # and two rows of three buttons either side of the trunk (a low dome each). Same material (vertex colours), same bones.
+            def sec_at(y):
+                for (ya, *sa), (yb, *sb) in zip(bodyR, bodyR[1:]):
+                    if ya <= y <= yb:
+                        t = (y - ya) / (yb - ya)
+                        return [u + (v - u) * t for u, v in zip(sa, sb)]
+                return bodyR[-1][1:]
+
+            def coat_z(x, y, d=0.0):   # (the loft's front surface at (x, y), as ring() draws it, d proud)
+                hw, zf, zb = sec_at(y)
+                s_ = min(0.999, (abs(x) / (hw * slim)) ** (1 / 0.7))
+                return (zf + belly) * (1 - s_ * s_) ** (0.5 * 0.7) + d
+            y0, y1, rows = cut + 0.06, shY - 0.04, 4   # (the user 29.11: "fewer triangles, not too heavy": 4 rows follow the coat's curve)
+            xe, he = 0.17, 0.014
+            pk = b.P('placket', trim, w_blob, 50)
+            vs, fs = [], []
+            for i in range(rows + 1):
+                y = y0 + (y1 - y0) * i / rows
+                vs += [(xe - he, y, coat_z(xe - he, y, 0.004)), (xe + he, y, coat_z(xe + he, y, 0.004)), (xe, y, coat_z(xe, y, 0.008))]
+            for i in range(rows):
+                a, b2 = 3 * i, 3 * (i + 1)
+                fs += [[a, a + 2, b2 + 2, b2], [a + 2, a + 1, b2 + 1, b2 + 2]]
+            pk.add(vs, fs)
+            # the buttons: a low dome each, 8 triangles (a ball's back half was inside the coat: 64 triangles a button)
+            bt = b.P('button', '#d8c8a0', w_blob, 180)
+            for k in range(3):
+                y = y0 + (y1 - y0) * (0.18 + 0.32 * k)
+                for xb in (-0.12, 0.12):
+                    vs = [(xb, y, coat_z(xb, y, 0.009))] + [(xb + 0.016 * math.cos(2 * math.pi * i / 8), y + 0.016 * math.sin(2 * math.pi * i / 8),
+                                                              coat_z(xb + 0.016 * math.cos(2 * math.pi * i / 8), y + 0.016 * math.sin(2 * math.pi * i / 8), 0.0)) for i in range(8)]
+                    bt.add(vs, [[0, 1 + i, 1 + (i + 1) % 8] for i in range(8)])
         if cp.get('coatLong') and L.get('belt'):
             # CAST-POLISH-NAMED (GROBO-COAT): every Grobo had the same body, the coat cut at the hips over round trousers, so the
             # looks written as long coats and robes (Yorna's felt coat, Councillor Brum's robe) were Doran's and Hesk's shape in
@@ -1554,6 +1678,31 @@ def build(name):
                 visor(b.P('hatPeak', shade(L['hat'], 0.7), head_w, 35), 0, thr - 0.002, c[2] - 0.004, r_band * 0.96, r_band * 1.42, 0.95, 0.018, 0.007, 8)
             else:
                 box(b.P('hatPeak', shade(L['hat'], 0.7), head_w, 30), -hw * 0.5, hw * 0.5, thr - 0.012, thr + 0.006, c[2] + r_band * 0.95, c[2] + r_band * 1.35, top_front=thr - 0.016)
+        if L.get('goggles'):
+            # ORDER-93 / P208 (Hesk, the sand-yacht pilot, a Rabbibunny now): his driving goggles pushed up on his brow between
+            # the ears, brass cups round dark glass turned up with the head, a leather band round it. Light: 8-sided cups.
+            gg = b.P('goggles', '#c89a48', head_w, 40)
+            gls_ = b.P('goggleGlass', shade('#c89a48', 0.28), head_w, 60)
+            R_, hs3 = hw * 0.78, (1.0, 1.0, 1.05)
+
+            def on_head(th, dy, out=0.0):
+                k_ = math.sqrt(max(0.0, 1 - (dy / (R_ * hs3[1])) ** 2))
+                p_ = Vector((R_ * k_ * math.sin(th), dy, R_ * hs3[2] * k_ * math.cos(th)))
+                n_ = Vector((p_.x / hs3[0] ** 2, p_.y / hs3[1] ** 2, p_.z / hs3[2] ** 2)).normalized()
+                return Vector(c) + p_ + n_ * out, n_
+            gn_, gr_ = 8, R_ * 0.2
+            for sxx in (1, -1):
+                base_, n_ = on_head(sxx * 0.36, R_ * 0.5, -0.004)
+                e_ = base_ + n_ * 0.03
+                tube(gg, tuple(base_), tuple(e_), gr_ * 0.92, gr_, gn_, cap=False)
+                u_ = n_.cross(Vector((0, 1, 0))).normalized()
+                w_ = n_.cross(u_).normalized()
+                lc_ = e_ - n_ * 0.004
+                gls_.add([tuple(lc_ + u_ * (gr_ * 0.95 * math.cos(2 * math.pi * k / gn_)) + w_ * (gr_ * 0.95 * math.sin(2 * math.pi * k / gn_))) for k in range(gn_)] + [tuple(lc_ + n_ * 0.003)],
+                         [[k, (k + 1) % gn_, gn_] for k in range(gn_)], 180)
+            yb_ = c[1] + R_ * 0.5
+            rb_ = R_ * math.sqrt(1 - 0.25) * 1.03
+            tube(b.P('strap', '#3a2a20', head_w, 40), (0, yb_ - 0.012, c[2]), (0, yb_ + 0.012, c[2]), rb_ * 1.05, rb_ * 1.04, 12, cap=False)
         if L.get('wizHat'):
             # (a pointed hat with a brim and a band; the point folds over a little, as LBA2's wizards')
             wz = b.P('wizHat', L['wizHat'], head_w, 40)
@@ -3122,9 +3271,25 @@ def build_fclone(name):
     for sx in (1, -1):
         tube(b.P('strap', red, 'torso', 40), (sx * 110 * u, 900 * u, (125 if os.environ.get('CONNECT_OLD') else 112) * u), (sx * 165 * u, 590 * u, (250 if os.environ.get('CONNECT_OLD') else 238) * u), 18 * u, 18 * u, 5, squash=0.4)   # (CONNECT-1: on the chest, not 1.8 cm off it)
         tube(b.P('strap', red, 'torso', 40), (sx * 110 * u, 900 * u, -120 * u), (sx * 150 * u, 600 * u, -150 * u), 18 * u, 18 * u, 5, squash=0.4)
-    # the pack and its bedroll
-    box(b.P('pack', L.get('pack', '#872f1f'), 'torso', 40), -190 * u, 165 * u, 600 * u, 1000 * u, -330 * u, -150 * u)
-    tube(b.P('roll', L.get('roll', '#4f9bbf'), 'torso', 50), (-200 * u, 545 * u, -235 * u), (175 * u, 545 * u, -235 * u), 60 * u, 60 * u, 10)
+    old = bool(L.get('old'))   # (ORDER-91, #68: `fcloneOld`, a trooper twelve years on: no pack, a patched coat, a tin medal, a scarf)
+    if not old:
+        # the pack and its bedroll
+        box(b.P('pack', L.get('pack', '#872f1f'), 'torso', 40), -190 * u, 165 * u, 600 * u, 1000 * u, -330 * u, -150 * u)
+        tube(b.P('roll', L.get('roll', '#4f9bbf'), 'torso', 50), (-200 * u, 545 * u, -235 * u), (175 * u, 545 * u, -235 * u), 60 * u, 60 * u, 10)
+    else:
+        # two square patches sewn on the coat (one on the front below the belt, one on the back), a lighter cloth, just
+        # proud of the coat's surface; the pack's place on the back is bare, two short strap ends hang where it was
+        pc = L.get('patch', '#a29a72')
+        box(b.P('patch', pc, lambda q: {'hips': 1.0}, 40), 60 * u, 170 * u, 330 * u, 440 * u, 272 * u, 280 * u)
+        box(b.P('patch', pc, 'torso', 40), -150 * u, -50 * u, 640 * u, 720 * u, -222 * u, -214 * u)
+        for sx in (1, -1):
+            tube(b.P('strapEnd', red, 'torso', 40), (sx * 120 * u, 880 * u, -150 * u), (sx * 128 * u, 790 * u, -170 * u), 16 * u, 14 * u, 5, squash=0.4)
+        # the tin medal on the left breast on its ribbon, and a knitted scarf round the neck with one end down the front
+        disc(b.P('medal', L.get('medal', '#d8b048'), 'torso', 70), (95 * u, 760 * u, 203 * u), 34 * u, 10, 'z', 0.01)
+        box(b.P('ribbon', L.get('scarf', '#b84a3a'), 'torso', 70), 80 * u, 110 * u, 795 * u, 850 * u, 184 * u, 192 * u)
+        sc = b.P('scarf', L.get('scarf', '#b84a3a'), lambda q: {'torso': 0.6, 'head': 0.4}, 50)
+        loft(sc, [ell(y * u, rx * u, rz * u, 10, cz=10 * u) for y, rx, rz in ((905, 118, 110), (935, 112, 104), (958, 96, 90))], cap_top=False, cap_bottom=False)
+        tube(b.P('scarf', L.get('scarf', '#b84a3a'), 'torso', 50), (-40 * u, 915 * u, 120 * u), (-55 * u, 700 * u, 222 * u), 34 * u, 28 * u, 6, squash=0.45)
     # head: a small face under the helmet, a chin strap
     hd = bp('head')
     sk = L.get('skin', '#f3af53')

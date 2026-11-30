@@ -6361,3 +6361,194 @@ No original files, pictures or text are in the repo; the user's map picture stay
 2. **The old headquarters:** stay shut until a chapter opens it, or open now as a place to explore?
 3. **Which chapter:** 8 (a refuge for the families) or 14 (a network station)?
 4. **Which of the locksmith, the water tower and the sleeping guard** should get a purpose and be built?
+
+## ORDER-90: UI/UX, the HUD, keyboard and wireless-controller settings (the desktop, 29.11)
+**Branch `ui/controls-90`** (from `ccr-c1c2c4b9-dep6ed` 1532521a), commit **61ac601e**. The doc is `docs/lba-maturity/CONTROLS-90.md`. Nothing to merge before the user approves.
+**Hardware:**
+- **The pad:** the user's wireless pad. Chrome reports it as "Xbox 360 Controller for Windows (STANDARD GAMEPAD)": standard mapping, 17 buttons, 4 axes, `vibrationActuator` with `dual-rumble`.
+- **The machine:** Windows 11, Chrome (ANGLE D3D11, GTX 1050).
+- **The real pad:** seen, with every button and stick arriving, but only after its first press (the case the new line explains). It switched itself off before the in-game run.
+- **Simulated:** the in-game flows below were run with a simulated pad of the same id.
+- **Not available:** no PlayStation or other pad; the desktop build was not run.
+**What changed:**
+- **(a) Connecting:**
+  - A toast names the pad when it connects.
+  - The Gamepad tab's line says how to make a Bluetooth/USB pad show up ("press any button"), or names the pad connected and its family.
+  - A pad lost **in play while in use** pauses the game with "Controller disconnected: reconnect it, or press a key to go on with the keyboard." Reconnecting it resumes play, and a key resumes on the keyboard. Elsewhere a toast says so.
+  - Battery: Chrome reports none, so nothing is shown.
+- **(b) Mapping:**
+  - **Pad rebinding** (new): the 12 buttons; the sticks and the d-pad fixed. A button already taken swaps, with a note. Reset per tab. Hints follow the new buttons.
+  - Menus keep the physical A/B whatever is bound.
+  - A **drawing of the pad**: our line art, each button's action at the sides.
+  - A **test strip**: chips light while held.
+  - **Vibration** (Settings → Controls → Gamepad): off by default; on, a rumble when Twinsen is hit.
+  - On the pad tab, B and LB/RB are testable: hold B (0.6 s) or Menu to go back; the tab bar is in arrow reach.
+  - CONTROLS-157's known limits closed: the weapon pill and item descriptions show glyphs; the pad tab has its own line instead of "Esc cancels"; the tabs are in arrow navigation.
+  - The keyboard page is unchanged.
+- **(c) HUD pass** (screenshots, not a hand play-through):
+  - Covered: the play HUD, the inventory, LT, the pause menu and Otringal, in four set-ups (keyboard EN 1366; pad EN 1366; pad HE 1366; pad EN 1920).
+  - Found: no overlap, no wrong device; Hebrew mirrors; 1920 reads.
+  - Proposal: LT before the ball opens the behaviour menu, not the map, so an early player may hunt for the map.
+**Tests:**
+- `module-parse` PASS; `dialogue-check` PASS.
+- `menus` **40/40** (its KEYS list gains `padRumble`).
+- `ui-p92` **29/29**.
+- `controls` **90 passed, 2 failed**: both "camera f60" smoothness checks (acceleration max 175 m/s²). The camera is not touched by this change; not checked on the base.
+- `inventory-calm` **22 passed, 1 failed**: the 844×390 journal spill ("done out of"). **The same failure happens on the base** 1532521a, so it predates this change.
+- `opening-tutorial` **40 passed, then the page crashed** (SwiftShader here); not rerun.
+- On Windows, `controls`/`inventory-calm` need `URL.pathname` → a path (`/C:/…`) and the local Playwright. Those were patched for the run only, not committed.
+**Pictures** (`captures/controls-90/`):
+- `sheet.jpg`, before|after at 1366×768: the controls page's pad tab; a pad connecting; a button rebound; the pad lost in play (before: play went on); reconnected.
+- `connect-and-remap.webm`: 28 s, connect → test → Attack to LB → Reset.
+**Questions for the user:**
+1. Is holding B (0.6 s) to leave the pad page right, or should only Menu leave it?
+2. Should Vibration stay off by default?
+3. Should LT open the holomap from the start too?
+
+## CHARS-SOFT: the people less plastic, without the sharp lines (the user, 29.11; the desktop)
+The user's words: "תעשה סבב שיפורים וחדות על הדמויות פחות פלסטיקיות פחות קוים חדים" ("a round of improvements and sharpness on the characters: less plastic, fewer sharp lines"), and "תשתמש בבלנדר" ("use Blender").
+**Branch `fix-chars-soft`** (from `ccr-c1c2c4b9-dep6ed` 6409522f), commit **4ad7d0bd**. Doc: `docs/lba-maturity/CHARS-SOFT.md`. Nothing to merge until the user approves.
+- **(1) Blender:** `tools/blender/softnormals.py` bakes smooth shading normals into all 80 models in `assets/poly/`:
+  - corners welded by place;
+  - creases over 70° kept;
+  - Weighted Normal applied;
+  - **only `nrm` changes**: no vertex moves, no head is reshaped, and Twinsen's and Zoé's hair (built at runtime) is untouched.
+
+  The play camera is now as smooth as CHARS-168's close-ups.
+- **(2) A soft ramp for skin, cloth and fur** (`chars168.js` `SOFT_RAMP`; `?charsoft=old` gives back the merged ramp):
+  - the light wraps round the body;
+  - the shade is lifted to about 36–40 %;
+  - no corner in the ramp, so no line along limbs;
+  - a slightly lower top.
+
+  Hair, brass and the eyes' paint keep the old ramp.
+- **Cost:** the same draw calls, triangles and programs at the play camera (257 / 1,090,159 / 97, High, GTX 1050).
+- **Pictures:** `captures/chars-soft/sheet.jpg`, before|after at High on the real GPU.
+- **Note for whoever regenerates a model by its script:** re-run `softnormals.py` on it afterwards. Twinsen's sleeve-variant deltas still apply, but their replaced triangles keep the old normals.
+- **CHARS-SOFT update (29.11, later): `fix-chars-soft` is now at 250721f1.** The user, after the first pass: "everything is too sharp, too triangular … won't it be too heavy for fps? They feel plastic. Research how quality characters are built in Blender, then go on."
+  - **The new way, with no extra triangles** (`tools/blender/charlook.py`, all 80 models):
+    - Shading normals come from a rounded twin (Catmull-Clark, volume kept, thin pieces' edges kept) via Data Transfer.
+    - Ambient occlusion is baked by Cycles into a per-place table (`aoP`/`aoV`), which `characters.js` applies when building the colours. No colour key in the files changes.
+    - The soft ramp's shade goes cool for cloth and fur.
+  - **The ×6 subdivision was tried and left out:** +55 % triangles at the play camera and 373 MB of models.
+  - **Measured on the GTX at High:** the same draw calls, triangles and programs (257 / 1,090,159 / 97).
+  - **Doc:** `docs/lba-maturity/CHARS-SOFT.md`. **Pictures:** `captures/chars-soft/`.
+  - **Waiting for the user's approval.**
+- **CHARS-SOFT REJECTED (the user, 29.11): "מזעזע עזוב בוא נחזור למה שהיה תפסיק את המשימה הדמויות מזעזעות אחרי התיקון"** ("Terrible, leave it, let's go back to what was, stop the task: the characters are terrible after the fix"). **Do not merge `fix-chars-soft`.** The game's characters stay as merged (CHARS-168). The branch is left as a record only. The task is stopped.
+- **CHARS-SOFT APPROVED in its gentle form (the user, 29.11, after the rejection above).** The user's words: "רגע תעצור התיקון האחרון שעשיתה תעשה אותו עדין יותר ותעביר לי לאישור" ("wait, stop — make the last fix gentler and send it to me for approval"). Shown the three-way picture (`captures/chars-soft/compare-gentle.jpg`: the game now | the previous fix | gentle), the user answered: **"כן"** ("yes").
+  - **Please merge `fix-chars-soft` at b3ac8176.** This replaces the "do not merge" above.
+  - **The gentle values:**
+    - AO 20 %, never below 0.8;
+    - the normals halfway to the rounded twin's;
+    - the ramp near CHARS-168's, with a touch of cool on cloth and fur.
+  - **Cost:** the same draw calls, triangles and programs as today (GTX, High: 257 / 1,090,159 / 97).
+  - **Doc:** `docs/lba-maturity/CHARS-SOFT.md`.
+  - **Note:** a model regenerated by its script needs `tools/blender/charlook.py` run on it again.
+
+## ORDER-93: the species' shapes, in the light form (the desktop, 29.11)
+**Branch `chars/shapes-93`** (from `fix-chars-soft` b3ac8176, the gentle look the user approved), commits **a0a9b9c8**, **fbf7f756**. The docs are `docs/lba-maturity/SHAPES-93.md` and `.he.md`. Nothing to merge before the user approves.
+**The user, 29.11:**
+- On Doran's first try (a pea coat, +420 triangles): "better; try to bring the triangles down so it isn't too heavy". The light version is +64.
+- Then: **"a light version for every character"**.
+**What (93a's limits held):**
+- Small garment details laid on each body as built: buttons, a garment's edge, pockets with a flap.
+- Not changed: no head, hand or silhouette reshaped; Twinsen and Zoé untouched.
+- No bone, no program, no texture; vertex colours, so one mesh and one material.
+**Per character:**
+- **Grobo:**
+  - **Doran:** a pea coat: two rows of three buttons beside the trunk, the overlap's edge down one side. 3586 → 3650.
+  - **Bram:** two breast pockets with flaps. 3790 → 3826.
+- **Quetch:** `lharMan`, the tunic's neck opening and two brass buttons. 3356 → 3380.
+- **Rabbibunny:** Mira, two small breast pockets. 3238 → 3254.
+- **Wannie:** `zmole1`, three buttons under the collar. 2578 → 2602.
+- **Franco:** Nara, the robe's wrapped front edge. 2104 → 2124.
+**Not done yet:**
+- **Sphero:** no clothes, so a detail would be clutter.
+- **Hesk's Rabbibunny pilot body (P208):** a new body, its own step.
+- **The variants and the rest of each race:** after the user approves this pass.
+**How:**
+- `tools/blender/details93.py` projects each detail onto the named parts; `DET` in `cast_poly.py` lists them per look.
+- The shipped models are **not** regenerated. Today's `cast_poly.py` output differs from the shipped models in places (Doran's arms by up to 19 cm). So only the added triangles are appended. Checked: nothing removed, the same bones, every new corner in front of the shipped surface.
+- The shipped triangles keep their normals and AO; the new ones take charlook's.
+**Cost (GTX 1050, High, 1280×720, Citadel's square):**
+- Draw calls and programs: unchanged (256 / 97).
+- Triangles at the play camera: +136 (1,083,607 → 1,083,743).
+- Not measured: the UHD 630's frame time (the user: no performance work for now).
+**Tests (once each, headless SwiftShader):**
+- `tests/face-attach.mjs`: PASS 5/0.
+- `tests/walkers.mjs`: PASS 37/0.
+**Pictures:** `captures/shapes-93/`:
+- `doran-light.jpg`;
+- `species-light.jpg` (before|after, front and three-quarters);
+- `play-camera.jpg`.
+**For the user:**
+- Do they approve this pass?
+- Should the same go on to the other looks of each race?
+- Hesk's bunny body next?
+
+## ORDER-91 (#68 step 2): the user's answers to ORDER-89, on `twinsun/principal-68` (the desktop, 29.11)
+**Commit a4b2cd83** on `twinsun/principal-68` (merged with the cloud's head 4e56ea54 first). Behind `?principal68=1`, off by default. Nothing to merge before the user approves. The plan's step-2 section is in `docs/lba-maturity/PRINCIPAL-68.md` (+ `.he.md`).
+- **Bigger, ×1.5:**
+  - Terrain 360 m (~285 × 215 m of land). The places' positions, the coast and the terraces scale; the buildings keep their sizes.
+  - The old town gains houses, each kept only where it clears the paths, the other houses, the tavern and the shop. More open ground lies between the quarters. Still one lazy group.
+- **FunFrock's headquarters stays shut.** Who holds the key stays open.
+- **The locksmith Brannoc** (a Quetch):
+  - His shop is in the old town: a slate roof, an iron key over the door, and a door into room `p68_lock` (8 × 6 m) with a counter, a wall of keys, a workbench and the padlock on its stand.
+  - "FunFrock's gate? I made that lock. I won't make its key. Not until someone tells me what's behind it."
+- **The old guard, Corporal Tull:**
+  - One of FunFrock's troopers, still before a faded sentry box at the shut gate. Funny and sad: "Whose orders? The orders. They came twelve years ago. They haven't changed since."
+  - **Built in Blender (the user asked):** a new look `fcloneOld`.
+    - `cast_poly.py build_fclone` with an `old` option: faded coat, a patch front and back, no pack, a tin medal on a ribbon, a knitted scarf. 1984 tris.
+    - Made with Blender 5.3 through the bridge; the bridge's four previews are in `art/blender/characters/fcloneOld/previews/`.
+    - Its skeleton entry is a copy of `fclone`'s.
+    - `assets/poly/fcloneOld.json` is **not** in `assets/poly/index.json`: it is fetched only when the island is first built (`loadPolys`, as Ballastra's cast).
+  - Note for `fix-chars-soft` (the other session's shading pass): this new poly has not had the soft-normals bake.
+- **Chapter 8 (Evacuation): the refuge** (`src/game/story/p68.js`, asked beside the chapter like BU-70):
+  1. Hessa and her son Lio wait on the quay by Doran's boat: "Twelve families, Twinsen. The children are cold. Is there a roof on this island that isn't FunFrock's?" (`p68_met`)
+  2. Merrow the librarian: "Books do not like children…", then "the books have waited a hundred years. They can wait on the floor." The hall is theirs (`p68_shelter`): bedrolls between the shelves, the boat gone back, Hessa and Lio inside.
+  3. Hessa: "A roof, and the smell of old paper. The little ones think it's a palace." (`p68_told`)
+  4. After: Tull and Brannoc have their lines.
+  - A journal entry for chapter 8 and after. New flags only. Voices are set in `voice.js`. Every line is in English and Hebrew, and the lines avoid night words.
+  - Played end to end from `base-11` (chapter 8) in headed Chrome on the GTX 1050: the ferry menu, the people placed, the old guard's model fetched, the three flags in order, the shop's door by keys. No page error.
+  - **For the narrative workers:** a line on Citadel in chapter 8 that sends Twinsen over (Zoé or Doran). Not written, so the main story is untouched.
+- **The ferry:** Citadel's ferry reaches the island **from chapter 8 on**. `?principal68=any` opens it in any chapter, for a review, and the way back from the island is always open. A ferry is moored at the pier for the journey film.
+- **Night:** twelve lamp posts along the quay and through the old town. Their point lights join the light pool, with emissive globes. Pictures: `?sky=night`.
+- **The water tower:** not now.
+**Tests:**
+- `module-parse` PASS; `dialogue-check` PASS (Hebrew 7083/7083).
+- `Q=principal68=1 ONLY=p68 path-ends` **PASS** (0 dead ends, 0 gaps, paving clean).
+- `QUERY=principal68=1 travel.mjs`: **25 passed, 2 failed, 1 resource**:
+  - The failures are both the Zeelich shuttle Celebration → Undergas, not the island.
+  - The resource is `zeelich_b.mp3` (the local server reset the connection).
+  - The island's checks pass: the ferry gated by chapter (2, 4 closed; 8 open), its menu names only Twinsun places (the check's regex gains "Principal"), and both rides show the craft leaving and arriving, land in place and survive Save → Continue.
+  - travel.mjs was run 3 times to fix the island's own failures: the any-chapter gate (now chapter 8) and the missing moored ferry.
+**Pictures:** `captures/principal-68/91-*.jpg` + `sheet-91.jpg` (real GPU: GTX 1050, High; the beats at deviceScaleFactor 2):
+- the size, before | after;
+- beat 1 on the quay;
+- the Library as shelter;
+- the locksmith;
+- the old guard at the gate;
+- the old guard in Blender;
+- night on the quay and in the old town.
+- **ORDER-93, for every character, then Hesk (the user, 30.11: "לכל הדמויות, ואז הסק": "for every character, then Hesk"). `chars/shapes-93` at 86148651.**
+  - **The light form now on 42 looks:**
+    - every species: Grobos, Quetches, Rabbibunnies, Wannies, Francos, and Joe;
+    - the cost: +0.5 % to +1.8 % triangles each, +0.77 % over the 42.
+  - **Left as they are:** looks that already have their own buttons, pockets, vests, aprons or emblems, or wear no clothes. The list is in `SHAPES-93.md`; a detail there would be clutter.
+  - **Hesk is a Rabbibunny pilot (P208):**
+    - sandy fur;
+    - his orange jacket, with a collar and pockets;
+    - goggles pushed up between the ears (new in the bunny head);
+    - 3848 → 2932 triangles;
+    - his voice and his places stay.
+  - **`hesk_g`:** Hesk's Grobo body is kept under this name for three walkers who wore it, Hobb and Gurt (`roomlife.js`) and Zed (`walkrounds.js`). So they stay Grobos, unchanged.
+  - **Each new triangle:** its corners and middle are at least 1 mm in front of the shipped surface (checked for all 41 looks it was added to).
+  - **Draws and programs:** unchanged. Each look is still one mesh and one material.
+  - **Tests (once each):**
+    - module-parse PASS;
+    - walkers PASS 37/0;
+    - face-attach PASS 5/0. Its trunk-mouth list named `hesk`; it now names `hesk_g`.
+  - **Pictures:** `captures/shapes-93/`:
+    - `sheet-grobo.jpg`, `sheet-quetch.jpg`, `sheet-bunny.jpg`, `sheet-zeelich.jpg`;
+    - `hesk.jpg`.
+  - **Not merged:** waiting for the user's approval.

@@ -197,7 +197,14 @@ export class Network extends ChapterBase {
     if (this.R.workshop) g.enterRoom('workshop', null, true); else g.enterRoom('zeelich', this.Z.workshopDoor, true);
     this.story.refreshCast({ walk: true });
     // (Twinsen got Baldino's test pair talking in chapter 3: he remembers it)
-    this.chain([['narrator', this.story.inCampaign('throttle') ? 'c10_narr_exp' : 'c10_narr'], ['baldino', 'c10_bal_1'], ['baldino', 'c10_bal_2'], ['baldino', 'c10_bal_3'], ...(f.w_pair ? [['baldino', 'c10_bal_pair']] : []), ['hero', 'c10_tw_b1'], ['baldino', 'c10_bal_pulse1'], ['baldino', 'c10_bal_pulse2'], ...(this.thread.on ? [['baldino', 'nw_bal_iso']] : []), ...(this.b8.has() ? [['baldino', 'nwb_bal']] : []), ...(this.story.df?.openLines() || []), ['baldino', 'c10_bal_4'], ['heskradio', 'c10_hesk_1']], () => {
+    this.plan(true);
+  }
+  // Baldino's plan, the pulse tool and Hesk's call. Played as the chapter opens; if a load or a closed game cut it short
+  // (the chapter saves as it opens: STUCK-218), talking to Baldino plays it again, so the relays are never out of reach
+  plan(first) {
+    const g = this.game, f = this.f;
+    this.chain([...(first ? [['narrator', this.story.inCampaign('throttle') ? 'c10_narr_exp' : 'c10_narr']] : []), ['baldino', 'c10_bal_1'], ['baldino', 'c10_bal_2'], ['baldino', 'c10_bal_3'], ...(f.w_pair ? [['baldino', 'c10_bal_pair']] : []), ['hero', 'c10_tw_b1'], ['baldino', 'c10_bal_pulse1'], ['baldino', 'c10_bal_pulse2'], ...(this.thread.on ? [['baldino', 'nw_bal_iso']] : []), ...(this.b8.has() ? [['baldino', 'nwb_bal']] : []), ...(this.story.df?.openLines() || []), ['baldino', 'c10_bal_4'], ['heskradio', 'c10_hesk_1']], () => {
+      if (f.c10_started) return;
       f.c10_started = true; f.c10_pulse = true;
       g.hero.hasPulse = true;
       this.story.refreshCast({ walk: true }); g.updateObjective(); g.save(false);
@@ -453,6 +460,7 @@ export class Network extends ChapterBase {
         if (!f.c10_started) return false;
         return c([['hesk', 'c10_hesk_fly']], () => this.openFlights());
       case 'baldino':
+        if (!f.c10_started) { this.plan(false); return true; }   // (STUCK-218: the plan cut short by a load)
         if (this.done() >= 5 && !f.c10_done) return c([['baldino', 'c10_bal_p1']]);
         return c([['baldino', 'c10_bal_after']]);
       case 'oku': {

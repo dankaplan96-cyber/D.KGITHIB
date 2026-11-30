@@ -179,7 +179,7 @@ export const ROOMS = {
         D('luc_shelf', TV.luc.x, TV.luc.z + 0.9, -Math.PI / 2, 'reachHigh', [6, 9], { stage: 2, carry: 'crate' }),   // (the evacuation: the good bottles boxed)
         D('luc_stack', TV.BARX + 1.5, TV.BZ1 - 0.5, 0, 'put', [5, 7], { stage: 2, carry: null }),   // (stacked by the bar's end, off the way in from the door)
       ] },
-      { id: 'hobb', char: 'hesk', tint: '#d6e2f0', color: '#a8c8e8', speed: 0.95, start: 0, stops: [
+      { id: 'hobb', char: 'hesk_g', tint: '#d6e2f0', color: '#a8c8e8', speed: 0.95, start: 0, stops: [
         S('hobb_stool', by(tvStool, 0.65, 0), [tvStool.x, tvStool.z, -Math.PI / 2, SEAT.barStool], [40, 60]),
         S('hobb_table', by(tvChair(1, 2), -0.7, -0.65), seatOf(tvChair(1, 2), SEAT.chair), [25, 35]),   // (the table by the front wall)
       ] },
@@ -462,7 +462,7 @@ const MAP = { x: -5.6, z: 44.2 };   // (the Zeelich map's stand: read from its w
 const AP = APRON, front = (o, d) => ({ x: o.x + Math.sin(o.ry) * d, z: o.z + Math.cos(o.ry) * d, a: o.ry + Math.PI });   // (before a thing built facing +z, facing it)
 const TOOLS = front(AP.tools, 0.78), PALLET = { x: AP.pallet.x, z: AP.pallet.z + 1.15 }, HOSE = { x: 0.81, z: 42.53 };
 const CITADEL_PORT = [
-  { id: 'gurt', char: 'hesk', tint: '#dfe6fb', color: '#e0a060', speed: 0.9, start: 1, when: 'always', stops: [
+  { id: 'gurt', char: 'hesk_g', tint: '#dfe6fb', color: '#e0a060', speed: 0.9, start: 1, when: 'always', stops: [
     L('gurt_crates', 9.0, 30.4, 10.45, 28.75, 'put', [5, 8], { carry: 'crate' }),          // (a crate off the cargo side's stack)
     L('gurt_pallet', PALLET.x, PALLET.z, AP.pallet.x, AP.pallet.z, 'put', [5, 7], { carry: null }),   // (set on the loading pallet)
     D('gurt_ship', AP.checks[2].x, AP.checks[2].z, AP.checks[2].a, 'reach', [6, 9]),        // (the hold's side of the hull)
