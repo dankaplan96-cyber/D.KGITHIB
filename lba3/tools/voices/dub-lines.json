@@ -3520,6 +3520,191 @@
    "ch": "project",
    "id": "doran",
    "key": "bt_doran_first"
+  },
+  {
+   "ch": "pass",
+   "id": "hl_monk",
+   "key": "dx_way_tenpa_hint"
+  },
+  {
+   "ch": "dig",
+   "id": "hl_monk",
+   "key": "w5c_tenpa1"
+  },
+  {
+   "ch": "dig",
+   "id": "hl_monk",
+   "key": "w5c_tenpa2"
+  },
+  {
+   "ch": "dig",
+   "id": "hl_monk",
+   "key": "w5c_tenpa_after1"
+  },
+  {
+   "ch": "dig",
+   "id": "hl_monk",
+   "key": "w5c_tenpa_after2"
+  },
+  {
+   "ch": "zeelich",
+   "id": "oshra",
+   "key": "lf_first_oshra"
+  },
+  {
+   "ch": "dig",
+   "id": "fr_tuffo",
+   "key": "fr_x_tomott"
+  },
+  {
+   "ch": "dig",
+   "id": "fr_gubb",
+   "key": "fr_x_tomott"
+  },
+  {
+   "ch": "dig",
+   "id": "fr_pella",
+   "key": "fr_x_tomott"
+  },
+  {
+   "ch": "project",
+   "id": "bern",
+   "key": "tm_pilot"
+  },
+  {
+   "ch": "project",
+   "id": "brix",
+   "key": "om_brix_sit"
+  },
+  {
+   "ch": "project",
+   "id": "brix",
+   "key": "om_brix_hint"
+  },
+  {
+   "ch": "project",
+   "id": "brix",
+   "key": "om_brix_sitdown"
+  },
+  {
+   "ch": "project",
+   "id": "brix",
+   "key": "om_brix_news"
+  },
+  {
+   "ch": "project",
+   "id": "brix",
+   "key": "om_brix_news_b"
+  },
+  {
+   "ch": "project",
+   "id": "brix",
+   "key": "om_brix_zee"
+  },
+  {
+   "ch": "project",
+   "id": "kn_mother",
+   "key": "w4l_mila_give"
+  },
+  {
+   "ch": "project",
+   "id": "kn_mother",
+   "key": "w4l_mila_give2"
+  },
+  {
+   "ch": "project",
+   "id": "kn_mother",
+   "key": "w4l_mila_gift"
+  },
+  {
+   "ch": "project",
+   "id": "kn_mother",
+   "key": "w4l_mila_after"
+  },
+  {
+   "ch": "project",
+   "id": "kn_mother",
+   "key": "w4l_mila_crisis"
+  },
+  {
+   "ch": "project",
+   "id": "kn_mother",
+   "key": "w4l_mila_home"
+  },
+  {
+   "ch": "project",
+   "id": "arthur",
+   "key": "w4b_ar_lamp0"
+  },
+  {
+   "ch": "project",
+   "id": "arthur",
+   "key": "w4b_ar_lamp1"
+  },
+  {
+   "ch": "project",
+   "id": "arthur",
+   "key": "w4b_ar_lampwait"
+  },
+  {
+   "ch": "project",
+   "id": "hero",
+   "key": "w4b_tw_set_tight"
+  },
+  {
+   "ch": "project",
+   "id": "hero",
+   "key": "w4b_tw_set_half"
+  },
+  {
+   "ch": "project",
+   "id": "hero",
+   "key": "w4b_tw_set_free"
+  },
+  {
+   "ch": "dig",
+   "id": "nell",
+   "key": "w5n_hook1"
+  },
+  {
+   "ch": "dig",
+   "id": "nell",
+   "key": "w5n_hook2"
+  },
+  {
+   "ch": "dig",
+   "id": "baldino",
+   "key": "p182_bal_tin"
+  },
+  {
+   "ch": "dig",
+   "id": "baldino",
+   "key": "w5t_bal1"
+  },
+  {
+   "ch": "dig",
+   "id": "baldino",
+   "key": "w5t_bal2"
+  },
+  {
+   "ch": "dig",
+   "id": "il_jaspa",
+   "key": "w5s_jaspa"
+  },
+  {
+   "ch": "dig",
+   "id": "ilka",
+   "key": "w5b_after"
+  },
+  {
+   "ch": "dig",
+   "id": "ilka",
+   "key": "w5b_give1"
+  },
+  {
+   "ch": "dig",
+   "id": "ilka",
+   "key": "w5b_give2"
   }
  ],
  "speaker": {},

@@ -42,7 +42,7 @@ export function skyTinted(m, { emissive = false } = {}) {
 export const LSKY = { on: !/[?&]light=old\b/.test(Q), pinned: arg('sky') || null, wetPin: arg('wet') != null ? +arg('wet') : null, wet: 0, state: 'noon', night: 0, m: 0 };
 // WET-205 (P216): the wet ground's puddles and sky reflection; `?wet205=1` on, `?wet205=old` or nothing: as before.
 // To make it the default: `: false` -> `: true` here.
-LSKY.wet205 = arg('wet205') != null ? arg('wet205') === '1' : false;
+LSKY.wet205 = arg('wet205') != null ? arg('wet205') !== 'old' : true;   // (the user approved the pictures 30.11: the default; ?wet205=old as before)
 LSKY.pin = (name) => { LSKY.pinned = name || null; };
 
 // ------------------------------------------------------------------------------------------------ the states

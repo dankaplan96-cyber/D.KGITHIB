@@ -7,7 +7,7 @@
 // AREAS203: the seven areas of the pass (census and pictures: tools/clutter203-census.mjs, tools/clutter203-shots.mjs),
 // in each region's own frame (Citadel: the world; a region: its group's position), boxes [[x0, z0, x1, z1], ...].
 const Q = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('clutter203'); } catch { return null; } })();
-export const CL203 = { on: Q === '1' || Q === 'new' };
+export const CL203 = { on: Q !== 'old' };   // (the user approved the pictures 30.11: the default; ?clutter203=old the world before)
 
 export const AREAS203 = [
   { id: 'harbour', name: "Citadel's harbour", region: 'citadel', box: [[-124, 26, -74, 60]] },

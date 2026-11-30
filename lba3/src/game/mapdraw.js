@@ -26,6 +26,8 @@ import './text/map.js';
 import { WATER_FLOOR } from '../engine/physics.js';
 import { textures } from '../engine/textures.js';
 import { ihomeName } from './ihomes.js';
+import { perch } from './dinofly206.js';
+const PERCH_AT = (id) => perch(id)?.at;   // (DINOFLY-206: a perch's place on the map, while the Dino-Fly flies; ?dinofly206=1 only)
 
 const PAL = {
   twinsun: { build: [204, 128, 94], edge: [74, 42, 30], floor: [218, 207, 186], tree: [46, 98, 48], wall: [58, 44, 38], fence: [120, 96, 74], path: [214, 186, 132], street: [200, 192, 176], shallow: [104, 182, 206], deep: [26, 72, 120], foam: [226, 246, 246], sea: 0 },
@@ -337,6 +339,7 @@ export function regionPlaces(g, region) {
     if (TC?.runs()) for (const s of TC.stops) add(s.at, 'mp_cart', 2);
     const VL = g.story?.lines;   // (VEHICLES-2, P191: Doran's boat's two stops while it runs; story/vehicles2.js)
     if (VL?.boatRuns()) for (const s of VL.boat) add(s.at, 'mp_boat', 2);
+    if (g.story?.df?.open()) add(PERCH_AT('citadel'), 'mp_dfly', 2);   // (DINOFLY-206: the perches while he flies; ?dinofly206=1 only)
   } else if (region === 'desert') {
     const R = g.rooms.desert;
     add(R.plaza, 'mp_kesh'); add(R.oasis, 'mp_oasis'); add(R.dock, 'mp_pier'); add(R.camp, 'mp_camp');
@@ -344,6 +347,7 @@ export function regionPlaces(g, region) {
     add(R.dig, 'mp_dig'); add(R.ruins, 'mp_condenser', 2);
     const VL = g.story?.lines;   // (VEHICLES-2, P191: Hesk's yacht line's three stops while it runs)
     if (VL?.yachtRuns()) for (const s of VL.yacht) add(s.at, 'mp_yacht', 2);
+    if (g.story?.df?.open()) add(PERCH_AT('desert'), 'mp_dfly', 2);
     add(R.school, 'mp_school', 2);   // (WORLD-80 step 3: the School of Magic at the original's place)
     add(R.portLudo, 'mp_portludo'); add(R.hacienda?.sage, 'mp_hacienda', 2);
     add(R.bu70?.door, 'mp_bu70hall', 2); add(R.bu70?.pad, 'mp_bu70pad', 2);   // (BU-70, ?bu70=new: the temple's upper hall, the old landing pad)   // (DESERT-73, ?desert73=new: LBA2's old town beside Kesh, the Hacienda)
@@ -351,6 +355,7 @@ export function regionPlaces(g, region) {
     const R = g.rooms.hamalayi;
     add(R.landing, 'mp_foothills'); add(R.lhar, 'mp_lhar'); add(R.monastery?.gate, 'mp_monastery'); add(R.observatory, 'mp_observatory');
     add(R.lift?.bottom, 'mp_lift', 2); add(R.basin, 'mp_basin', 2); add(R.hut, 'mp_hut', 2); add(R.gorge?.tree, 'mp_gorge', 2);
+    if (g.story?.df?.open()) add(PERCH_AT('hamalayi'), 'mp_dfly', 2);
   } else if (region === 'zeelich') {
     const R = g.rooms.zeelich;
     add(R.street, 'mp_street'); add(R.dock, 'mp_zdock'); add(R.depot, 'mp_zdepot'); add(R.platform, 'mp_platform'); add(R.spaceport?.pad, 'mp_zport');

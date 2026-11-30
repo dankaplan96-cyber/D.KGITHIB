@@ -18,7 +18,8 @@
 //   3. revealing the line at once (E while it types) does not voice it again; the next line releases the old one;
 //      rapid skipping never stacks two voices; closing leaves nothing playing
 //   4. a bank that is not there (answered 404): its speaker's lines are silent with the text box, not synthesised
-//   5. Classic (Settings → Voice Style): voiced from the Classic banks, the same line the same each time
+//   5. Classic: voiced from the Classic banks, the same line the same each time (DUB-ALL, 30.11: Classic left Settings →
+//      Voice Style; its engine path stays in voice.js, shared with Twinsunian's bank loading, and the voice lab auditions it)
 //   6. the voice muted (its volume at 0): nothing plays, the mouth still moves
 // Automated runtime only (SwiftShader, headless Chromium): nothing here says how a voice sounds.
 import { launch, open, menu, checker, optional } from './lib/boot.mjs';

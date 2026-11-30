@@ -818,6 +818,20 @@ export function dubAhead(chapter, keys) {
     DUB_CHAIN = DUB_CHAIN.then(() => (DUB_BYTES.has(e.name) ? null : fileBytes(e).catch(() => null)));
   }
 }
+// DUB-ALL (30.11): a debug record, off by default. With window.__undubbed set to an array, every line a speaker says
+// in Voice Style 'real' with no dubbed file is pushed to it once: { speaker (voiceFor's id), name (the name key), words
+// (the English), how: 'babble' (voiced Twinsunian), 'call' (an overhead call, only read), 'early' (the manifest was not
+// in yet: check it against the manifest) }. tools/voices/dub-heard.mjs runs the suites with it and lists what it found.
+const UNDUB_SEEN = new Set();
+function undubbed(v, name, text, how) {
+  if (typeof window === 'undefined' || !Array.isArray(window.__undubbed) || !v) return;
+  const words = spoken(text), k = dubKey(v.id, words);
+  if (UNDUB_SEEN.has(k)) return;
+  UNDUB_SEEN.add(k);
+  const e = { speaker: v.id, name, words, how };
+  window.__undubbed.push(e);
+  if (window.__undubbedLog) console.log('[undubbed] ' + JSON.stringify(e));   // (tests/lib/boot.mjs UNDUBBED=<file> collects these)
+}
 // syllables in the words (the cinematic's count of what was voiced; the mouth comes from the file's envelope)
 const sylCount = (w) => Math.max(1, (String(w).toLowerCase().match(/[aeiouy]+/g) || []).length);
 
@@ -997,6 +1011,7 @@ export class Babble {
   // already speaking or waiting keeps the floor. Returns the call's opts (whose they are: `this.opts === ` it) or null.
   call(nameKey, text, o = {}) {
     const v = voiceFor(nameKey);
+    if (REAL && v && DUB && !dubOf(v, text)) undubbed(v, nameKey, text, 'call');
     if (!REAL || !v || !dubOf(v, text) || (this.v && (this.speaking || this.dubbing || this.waiting))) return null;
     const opts = { at: o.at || null, dubOnly: true };
     this.start(nameKey, opts);
@@ -1105,6 +1120,7 @@ export class Babble {
   _line(text) {
     this.hush();   // (a new line of the same speaker: the last one's voice is released)
     this.lines++;
+    if (REAL && !dubOf(this.v, text)) undubbed(this.v, this.key, text, DUB ? 'babble' : 'early');
     const live = this._live();
     if (!live) { this._mutedLine(text); return; }
     const t = this.audio.ctx.currentTime;

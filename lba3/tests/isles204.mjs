@@ -1,6 +1,6 @@
 // ISLES-204 (docs/lba-maturity/ISLES-204.md): each Zeelich isle its own weather mix; Ballastra's hours.
 //   node tests/isles204.mjs            (SERVE=1 to serve the folder itself)
-// Part 1, `?nocine&weather=1` (the switch off): Ballastra has no weather region and no hours (as before); landing on an
+// Part 1, `?nocine&weather=1&isles204=old` (the switch off; on by default since 30.11): Ballastra has no weather region and no hours (as before); landing on an
 //   isle draws nothing.
 // Part 2, `?nocine&weather=1&isles204=1`:
 //   - landing on Knartas / the Orchard (alternately, not pinned) draws the isle's own weather: always one of its mix's
@@ -21,7 +21,7 @@ let { browser, page } = await launch({ width: 960, height: 540 });
 const ev = (f, a) => page.evaluate(f, a);
 
 // ---------------------------------------------------------------- 1. the switch off
-await open(page, '?nocine&weather=1&weatherseed=5'); await menu(page, 'new');
+await open(page, '?nocine&weather=1&isles204=old&weatherseed=5'); await menu(page, 'new');
 const off = await ev(() => {
   const G = game; P.settle();
   G.enterRoom('ballastra', null, true, true); for (let i = 0; i < 30; i++) G.step(1 / 30);
