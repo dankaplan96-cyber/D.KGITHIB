@@ -1346,6 +1346,10 @@ function buildGallery(scene, physics) {
       setLit(b) { this.lit = !!b; },
     };
     pl.body = body; pl.heart = heart; pl.glow = glow;
+    // (STUCK-251c, the tester: "the 3rd platform is even covered by the crystal": the play camera looks from +x+z, and this
+    //  pillar, north of the stones, stands right over the middle stone on screen. Its body turns to clear glass while
+    //  Twinsen is behind it from the camera; its heart and its collider stay as they are)
+    if (p.face) { body.transparent = true; pl.fade = 1; }
     R.pillars.push(pl);
     R.ballTargets.push({ ...B.world(hx, hz), y: hy, r: 1.0, pillar: i, ...(p.face ? { node: NO_AIM } : {}) });
   });
@@ -1355,7 +1359,7 @@ function buildGallery(scene, physics) {
   //  gaps onto 1.3 m discs on a zigzag. SR 0.85: the gaps ~0.5–0.6 m, the same places, so the bank shot's plate and the mirror stay)
   const SP = [[-3.6, 2.6], [-1.9, 1.2], [0.0, 0.0], [1.6, -1.5], [3.85, -1.9]], SETS = [[0, 1], [2], [3, 4]], SR = 0.85;
   const stoneGroup = new THREE.Group(); B.group.add(stoneGroup);
-  const stones = SP.map(([x, z], j) => {
+  const mkStone = ([x, z], j) => {
     const g = new THREE.Group(); g.position.set(x, 0, z); stoneGroup.add(g);
     const sk = new Kit(g);
     sk.add(lathe([[0.001, -4.2], [SR * 1.05, -4.2], [SR * 1.1, -1.2], [SR, -0.15], [SR - 0.08, 0], [0.001, 0]], 7), rock, 0, 0, 0, j);
@@ -1368,7 +1372,12 @@ function buildGallery(scene, physics) {
     g.position.y = low;
     const c = B.ccol(x, z, SR, low, { enabled: false });
     return { g, c, low, top: DY - 0.02, t: -1, delay: 0 };
-  });
+  };
+  const stones = SP.map(mkStone);
+  // (STUCK-251b, the main tester: still falling "hundreds of times", the 3rd stone hidden by a crystal: a stone between each
+  //  pair on the way, risen once both its neighbours' sets are up: short hops all the way; the puzzle (three pillars) is the same)
+  const FILL = [[0, 1, 0, 0], [1, 2, 0, 1], [2, 3, 1, 2], [3, 4, 2, 2]].map(([a, b, sa, sb], n) => ({ s: mkStone([(SP[a][0] + SP[b][0]) / 2, (SP[a][1] + SP[b][1]) / 2], 10 + n), need: [sa, sb] }));
+  const ALL = [...stones, ...FILL.map((F) => F.s)];
   const raised = [false, false, false];
   // CAMPAIGN-9: the crew's survey mirror, a tall brass panel on a post up from the chasm floor against the far cliff, turned so a
   // throw from the middle stone's plate comes off it onto the third heart
@@ -1394,6 +1403,7 @@ function buildGallery(scene, physics) {
     raise(i, instant = false) {
       if (raised[i]) return; raised[i] = true;
       SETS[i].forEach((j, n) => { const s = stones[j]; s.c.enabled = true; s.t = instant ? 99 : -n * 0.35; });
+      for (const F of FILL) if (F.need.every((k) => raised[k]) && F.s.t < 0 && !F.s.c.enabled) { F.s.c.enabled = true; F.s.t = instant ? 99 : -0.5; }
     },
   };
   R.stonePlate = { ...B.world(SP[2][0], SP[2][1]), a: Math.PI / 2, stone: stones[2], up: () => raised[1] && stones[2].t > 1.5, mat: plateM() };
@@ -1449,7 +1459,7 @@ function buildGallery(scene, physics) {
 
   flushNoShadow(kt);
   R.updaters.push((dt, tt) => {
-    for (const s of stones) {
+    for (const s of ALL) {
       if (s.t < -0.5 && !s.c.enabled) continue;
       s.t += dt;
       const kk = smoothstep(0, 1.5, s.t);
@@ -1464,6 +1474,11 @@ function buildGallery(scene, physics) {
       p.heart.emissive.setRGB(0.13 + 0.4 * e, 0.19 + 0.75 * e, 0.28 + 0.72 * e); p.heart.emissiveIntensity = 0.3 + 2.0 * e * pulse;
       p.heart.color.setRGB(0.6 + 0.3 * e, 0.64 + 0.34 * e, 0.72 + 0.28 * e);
       p.light.intensity = 9 * e * pulse; p.glow.material.opacity = 0.75 * e * pulse;
+      if (p.fade != null) {
+        const h = globalThis.game?.hero?.pos, inFront = h && (p.x + p.z) - (h.x + h.z) > 1.0 * Math.SQRT2 && h.y > DY - 1.5;
+        p.fade += ((inFront ? 0.3 : 1) - p.fade) * Math.min(1, dt * 4);
+        p.body.opacity = p.fade; p.body.depthWrite = p.fade > 0.95;
+      }
     }
     archGlow.material.opacity = 0.3 + Math.sin(tt * 0.8) * 0.06;
   });
