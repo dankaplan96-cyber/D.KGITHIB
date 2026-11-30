@@ -1,0 +1,49 @@
+{
+ "switch": false,
+ "res": {
+  "street": {
+   "chapter": "project",
+   "area": null,
+   "calls": 168,
+   "tris": 509261,
+   "maxCalls": 276,
+   "maxTris": 919235,
+   "frames": 90,
+   "programs": 181,
+   "geometries": 1454,
+   "textures": 500,
+   "peopleWithin30m": 12,
+   "changedWithin30m": 3,
+   "people": [
+    "gilbert:gilbert/0",
+    "pippa:pippa/0",
+    "tim:tim/0",
+    "lulu:lulu/0",
+    "joe:joe/0",
+    "sphero1:sphero1/0",
+    "sphero2:sphero2/0",
+    "brix:desertTrader/1",
+    "garrick:farmerA/2",
+    "dot:pim/1",
+    "tibbo:farmerA/3",
+    "gleb:sphero2/own"
+   ]
+  },
+  "hamalayi": {
+   "chapter": "observatory",
+   "area": null,
+   "calls": 62,
+   "tris": 349968,
+   "maxCalls": 82,
+   "maxTris": 460547,
+   "frames": 90,
+   "programs": 186,
+   "geometries": 1564,
+   "textures": 524,
+   "peopleWithin30m": 0,
+   "changedWithin30m": 0,
+   "people": []
+  }
+ },
+ "errs": []
+}
