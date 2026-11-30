@@ -227,7 +227,13 @@ function buildHall(scene, physics) {
       const top = hi - ((hi - lo) * (i + 1)) / (n + 1);
       const s0 = sgn > 0 ? i * run : L - (i + 1) * run;
       const [a0, b0, a1, b1] = alongX ? [x0 + s0, z0, x0 + s0 + run, z1] : [x0, z0 + s0, x1, z0 + s0 + run];
-      mass(a0, b0, a1, b1, top, { stair: true });
+      // (STUCK-230, the user 30.11: he could not climb from the island's top tread onto the platform: tread and platform met
+      //  edge to edge, and under groundAt's 5 cm shrink a 10 cm seam between them read as a steep face, so he was put
+      //  back on the tread. Each tread's collider now runs 0.12 m into its neighbours and the level at each end, as the
+      //  tavern cellar's (tavcellar.js): no seam; the look unchanged)
+      mass(a0, b0, a1, b1, top, { stair: true, col: false });
+      const ox = alongX ? 0.12 : 0, oz = alongX ? 0 : 0.12;
+      B.col((a0 + a1) / 2, (b0 + b1) / 2, (a1 - a0) / 2 + ox, (b1 - b0) / 2 + oz, top, { stair: true });
     }
   };
   const bridge = (x0, z0, x1, z1) => B.col((x0 + x1) / 2, (z0 + z1) / 2, (x1 - x0) / 2, (z1 - z0) / 2, 0, { seeThrough: true });   // (an invisible tread over a seam of water between two slabs)
