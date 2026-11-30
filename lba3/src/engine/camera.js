@@ -204,6 +204,19 @@ const CH_SOFT_T = 1.0, CH_SOFT_GO = 1.0;   // (CAM-COVER: a round crown counts o
 const CH_LOW_SEE = 0.25, CH_EL_KEEP_DOOR = (11 * Math.PI) / 180;   // (CAM-ROOFEDGE: the low point of him that nothing tall may hide, m over his feet: _sees; his chest inside the frame's foot just out of a door: _chase)
 const CH_K_SW = 1 / CH_SW_MAX, CH_K_RISE = 0.5 / 0.36, CH_K_ARM = 4.4, CH_K_PIPE = 0.6, CH_K_KEEP = 0.2, CH_K_CLUT = 0.15, CH_SEARCH_T = 0.15, CH_SEARCH_N = 24, CH_SW_HOLD = 1.2, CH_SW_DELAY = 0.4, CH_SW_COOL = 3, CH_COOL_ARM = 0.5;
 const CH_HOLD_IDLE = 1.0, CH_SW_SETTLE = 0.3;
+// PIPE-CAM (the user, 30.11, a photo under the project's water main in Citadel: "didn't we fix this already??"): the
+// pipeline's tube is the camera's own volume (camOnly: the view never rises over a pipe, BUG-WALL), so the sight lines
+// passed through it and walking along under the main, or standing under it, he showed only as his outline for as long
+// as he stayed there (tests/pipecam.mjs). Its runs are marked `pipe` (island.js pipeVolumes): a view whose lines to his
+// head and his chest both pass through one costs CH_K_PIPE_HIDE in the search round him (_chaseOK), more than a swing of
+// 40° off his back; once his back's own view has been hidden so CH_PIPE_T s the search runs while he walks too, and
+// the rules that keep the view at his back (CAM-KEYWALK, CAM-FOLD, CAM-STEADY's walk-clear) no longer count a view the
+// tube hides as one that sees him. The arm is not drawn in for it (a shorter arm looks along the same line), the view
+// does not rise over the pipe, and the tube is never faded: the view looks round it, as round a post. The Fixed view
+// (_lba) counts the tube in its "hidden for most of a second" rule, which turns the view by 15° steps to the least turn
+// that shows him (as behind a wall), and takes no heading the tube hides. ?pipecam=0: the game before
+const PIPECAM = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('pipecam') !== '0'; } catch { return true; } })();
+const CH_K_PIPE_HIDE = 1.0, CH_PIPE_T = 0.25;
 // CAM-RECOVER: the quicker let-out to the whole arm (see the arm's let-out in _chase)
 const CH_QUICK_GAP = 1.5, CH_QUICK_NEAR = 1.5, CH_QUICK_HOLD = 0.25, CH_QUICK_V = 7, CH_QUICK_A = 10, CH_QUICK_PUMP = 3;
 // CAM-WALKSWING: the search while he walks (see _chaseClear)
@@ -407,6 +420,7 @@ const _pass = [[0, false], [0, true]], SOLID_PASS = (gap) => { _pass[0][0] = gap
 const RIM5 = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]], GAP4 = [[-1, -1], [1, -1], [-1, 1], [1, 1]], GAP11 = [[0, 0, 0], [1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1], [0, 1, 0], [0, -1, 0], [0.7, 0, 0.7], [0.7, 0, -0.7], [-0.7, 0, 0.7], [-0.7, 0, -0.7]];
 
 const _f3 = new THREE.Vector3(), _v = new THREE.Vector3(), _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _cd = new THREE.Vector3(), _e = new THREE.Vector3(), _t = new THREE.Vector3(), _os = new THREE.Vector3();
+const _pb = new THREE.Vector3(), _ph = new THREE.Vector3();   // (PIPE-CAM: backArm's view and his place there)
 // LBA2's forced camera: the look-ahead shrinks with the sine of the pitch above the view's own, to nothing at 90°
 const aheadK = (p, p0) => (p <= p0 + 1e-4 ? 1 : clamp(1 - (Math.sin(p) - Math.sin(p0)) / (1 - Math.sin(p0)), 0, 1));
 
@@ -781,7 +795,8 @@ export class CameraRig {
       const dHero = Math.hypot(cam.position.x - hero.x, cam.position.z - hero.z) / Math.max(cp, 0.1);
       _v.set(hero.x, hero.y, hero.z);
       L.hideCool = Math.max(0, (L.hideCool || 0) - dt);
-      if (this.occluded(_v, cp, sn, toCam, dHero, true) < dHero - 0.5) this.hiddenT += dt; else this.hiddenT = 0;
+      // (PIPE-CAM: or his head and chest behind the pipeline's tube, the camera's own volume, which the rise passes through)
+      if (this.occluded(_v, cp, sn, toCam, dHero, true) < dHero - 0.5 || (PIPECAM && this._pipeHides(cam.position, hero))) this.hiddenT += dt; else this.hiddenT = 0;
       // hidden for most of a second (and not again for 4 s: passing a tree trunk or two doesn't swing the view about):
       // the smallest turn of the view, 15° at a time up to 90° either way, that shows him again (none: it stays)
       if (this.hiddenT > 0.8 && !L.hideCool && !L.fix) {
@@ -790,6 +805,7 @@ export class CameraRig {
         search: for (const lowOnly of [true, false]) for (let k = 1; k <= 6; k++) for (const sg of [1, -1]) {
           const y2 = L.goalYaw + sg * k * (Math.PI / 12);
           if (this.occluded(_v, cp, sn, y2, dHero, true) < dHero - 0.5) continue;
+          if (PIPECAM && this._pipeHides(_pb.set(hero.x + Math.sin(y2) * cp * dHero, hero.y + 1.4 + sn * dHero, hero.z + Math.cos(y2) * cp * dHero), hero)) continue;
           if (lowOnly && this._scenePitch(hero, F, y2, v.pitch, this.dist, F.y + 1)[0] > STEEP) continue;
           L.goalYaw = y2; L.swingBy = 'hidden'; L.steepCool = Math.max(L.steepCool, STEEP_COOL); break search;
         }
@@ -1115,7 +1131,26 @@ export class CameraRig {
     // nothing looked round, while the arm could not get out past the corner and stayed at MIN-VIEW)
     if (this.occluded(T, Math.cos(q), Math.sin(q), yw, a, true, true) < a - 0.01) return -1;
     if (rise > 0 && this._overTall(p, heroV)) return -1;   // (a rise looks over a low wall or a fence, not over a house)
-    return (this._pipeCut(p, heroV) ? CH_K_PIPE : 0) + this._clutter(p, heroV) * CH_K_CLUT;
+    const hid = (this._pipeHid = this._pipeHides(p, heroV));   // (PIPE-CAM: read by _chaseClear and _walkClears)
+    return (this._pipeCut(p, heroV) ? CH_K_PIPE : 0) + (hid ? CH_K_PIPE_HIDE : 0) + this._clutter(p, heroV) * CH_K_CLUT;
+  }
+
+  // PIPE-CAM: do the lines from p to his head and to his chest both pass through the pipeline's tube (a volume marked
+  // `pipe`: island.js pipeVolumes)? (as _pipeCut, the same samples and candidates, nothing made)
+  _pipeHides(p, hero) {
+    const occ = PIPECAM ? this.occ?.() : null;
+    if (!occ) return false;
+    for (let hi = 0; hi < 2; hi++) {
+      const dx = hero.x - p.x, dy = hero.y + (hi === 0 ? 1.5 : 1.0) - p.y, dz = hero.z - p.z, n = Math.ceil(Math.hypot(dx, dy, dz) / 0.25);
+      this._segCands(p, dx, dy, dz, n, 1, n - 1, null, occ);
+      let cut = false;
+      for (let i = 1; i < n - 1 && !cut; i++) {
+        const k = i / n, x = p.x + dx * k, y = p.y + dy * k, z = p.z + dz * k;
+        for (let vi = 0; vi < _segVols.length; vi++) { const v = _segVols[vi]; if (v.pipe && y >= v.y0 && y <= occ.topAt(v, x, z)) { cut = true; break; } }
+      }
+      if (!cut) return false;
+    }
+    return true;
   }
 
   // CAM-CLEAR-2: does the line from p to his head pass over anything standing more than CH_LOW_WALL over his feet (a
@@ -1187,7 +1222,7 @@ export class CameraRig {
     for (const s of CH_WALK_SEE) {
       const k = s / dt, ox = (T.x - C.pT.x) * k, oz = (T.z - C.pT.z) * k;
       const T2 = (C._wT ??= new THREE.Vector3()).set(T.x + ox, T.y, T.z + oz), H2 = (C._wH ??= new THREE.Vector3()).set(heroV.x + ox, heroV.y, heroV.z + oz);
-      if (this._chaseOK(T2, yaw0, full, pq(full, 0), H2) >= 0) return true;
+      if (this._chaseOK(T2, yaw0, full, pq(full, 0), H2) >= 0 && !this._pipeHid) return true;   // (PIPE-CAM: behind the tube is not clear)
     }
     return false;
   }
@@ -1205,6 +1240,11 @@ export class CameraRig {
       C.searchT -= dt; C.coolT = Math.max(0, (C.coolT || 0) - dt);
       // (at his back the space round him may be cut on one side — a house he walks past —: that is no reason to swing)
       const b0 = this._chaseOK(T, yaw0, full, pq(full, 0), heroV), base = b0 >= 0 && b0 <= 2 * CH_K_CLUT + 1e-6;
+      // (PIPE-CAM: his back's view hidden by the pipe's tube CH_PIPE_T s: it looks round him, walking too — see CH_K_PIPE_HIDE)
+      // (and with his back's whole arm blocked — the promenade's shelf behind him, the arm risen and drawn in —, the view
+      //  where it stands now: there it looked down the main's line for 3.6 s under Modern controls)
+      C.pipeT = !lock && !C.door && !fresh && (b0 >= 0 ? this._pipeHid : this._pipeHides(this.cam.position, heroV)) ? (C.pipeT || 0) + dt : 0;
+      const pipeGo = C.pipeT >= CH_PIPE_T;
       // (while he walks, his back blocked — a house's corner he walks past, a door he walks up to — the arm comes in as
       // before: a swing out and back as he passes turned the view against his own turns; it looks round once he stands)
       const walking = C.pT && Math.hypot(T.x - C.pT.x, T.z - C.pT.z) / dt > 0.6;
@@ -1278,7 +1318,7 @@ export class CameraRig {
       // (CH_SW_COOL s), only a view at his back that is blocked outright and would draw the arm in past CH_COOL_ARM of it)
       // (CAM-WALKSWING: a blocked one too waits while the view turns faster than 2 × CH_TURN_V: it looks round the heading
       // the turn goes to, which moves on with each search)
-      else if (!base && (fresh || C.srch || (C.searchT <= 0 && (C.blockT >= CH_SW_DELAY || deepGo) && (!(C.coolT > 0) || (b0 < 0 && (C.want ?? full) < CH_COOL_ARM * full))))
+      else if (!base && (fresh || C.srch || (C.searchT <= 0 && (C.blockT >= CH_SW_DELAY || deepGo || pipeGo) && (!(C.coolT > 0) || pipeGo || (b0 < 0 && (C.want ?? full) < CH_COOL_ARM * full))))
         && (fresh || (b0 < 0 && Math.abs(C.vyaw) < 2 * CH_TURN_V) || Math.abs(C.vyaw) < 0.5)
         // (CAM-WALKSWING: a swing just chosen is kept CH_SW_MIN s before another search may change it: on the old mill's
         // stair-stones, his pivot still rising after a landing, a search every CH_SEARCH_T s chose 20°, 40°, 60° and then
@@ -1557,7 +1597,13 @@ export class CameraRig {
       const y1 = C.yaw + (C.sw ?? 0);
       // (CAM-WALKSWING: looked for round the heading the chase is turning to — its goal — not where it is on the way: the
       // School's channel, turning toward the camp, the view turned its back into the school's wall and came in to 1 m)
-      this._chaseClear(dt, C, T, C.hold || lock ? C.yaw : C.yaw + angleDiff(C.yaw, C.goal), full, pq, _t.set(hero.x, hero.y, hero.z), fresh, lock, C.dyc ?? 0, C.vmaxNow ?? CH_VMAX, (yw, T2 = T) => armFor(yw, T2, true));
+      // (PIPE-CAM: the arm at his back that "sees him" through the pipe's tube does not, for the rules that keep the view there)
+      const backArm = (yw, T2 = T) => {
+        const r = armFor(yw, T2, true);
+        if (PIPECAM && r[1]) { at(_pb, yw, r[0], T2, r[2] === 2 ? r[3] : pq(r[0])); if (this._pipeHides(_pb, _ph.set(hero.x + T2.x - T.x, hero.y, hero.z + T2.z - T.z))) r[1] = false; }
+        return r;
+      };
+      this._chaseClear(dt, C, T, C.hold || lock ? C.yaw : C.yaw + angleDiff(C.yaw, C.goal), full, pq, _t.set(hero.x, hero.y, hero.z), fresh, lock, C.dyc ?? 0, C.vmaxNow ?? CH_VMAX, backArm);
       W.swing = angleDiff(y1 - (C.dyc ?? 0), C.yaw + C.sw); W.off = C.sw; W.chase = C.dyc ?? 0;   // (the swing off his back, and the chase's own turn this frame: tests/lib/camrec.js traces)
     }
     // CAM-CLEAR-2: stuck close behind a post (the way out through it blocked, the arm it wants clear beyond it): the
