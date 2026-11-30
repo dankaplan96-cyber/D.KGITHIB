@@ -123,11 +123,15 @@ export class Wave5 extends ChapterBase {
     if (Wd?.life?.shop?.bench && Wd.root && !W5.list) {
       // (outside the lean-to's east post, facing the path from town: townlife.js SHOP, its open front to the south)
       // (WORLD-SENSE P233: it stood 71 cm over the ground (place-scan: a brick there as it was built, gone after): the
-      //  ground within a step of the terrain; and it gets a sign's thin collider, he walked through its board)
-      const B = Wd.life.shop.bench, x = B.x + 2.15, z = B.z + 0.4, y = WS_OLD ? P.groundAt(x, z, (B.y ?? 3) + 1.5) : P.groundAt(x, z, P.terrain.heightAt(x, z) + 0.3);
+      //  ground within a step over the terrain (the brick 0.7 m up is not its ground); and it gets a sign's thin collider, he walked through its board)
+      const B = Wd.life.shop.bench, x = B.x + 2.15, z = B.z + 0.4, y = WS_OLD ? P.groundAt(x, z, (B.y ?? 3) + 1.5) : P.groundAt(x, z, P.terrain.heightAt(x, z));
       buildChalkList(Wd.root, x, y, z, Math.PI / 4);
-      signCol((c) => P.add(c), x + Math.sin(Math.PI / 4) * 0.1, z + Math.cos(Math.PI / 4) * 0.1, 0.5, 0.2, Math.PI / 4, y + 1.45);
+      if (W5.list) W5.list.col = signCol((c) => P.add(c), x + Math.sin(Math.PI / 4) * 0.1, z + Math.cos(Math.PI / 4) * 0.1, 0.5, 0.2, Math.PI / 4, y + 1.45);
     }
+    // (WORLD-SENSE: set down again on each pass (a decoration, an area built): built early, the ground under it read 3.0 m,
+    //  the finished town's is 2.3)
+    const L = W5.list;
+    if (L && !WS_OLD) { const y2 = P.groundAt(L.x, L.z, P.terrain.heightAt(L.x, L.z)); if (Math.abs(y2 - L.y) > 0.02) { L.grp.position.y += y2 - L.y; L.y = y2; if (L.col) L.col.top = y2 + 1.45; } }
     if (Wd?.shard1Spot && Wd.root && !W5.tins?.[1]) this.placeTin(1, Wd.root);
     const D = this.built('desert');
     if (D && !W5.tins?.[2]) this.placeTin(2, D.group);
