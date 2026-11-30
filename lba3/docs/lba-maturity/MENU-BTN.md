@@ -121,4 +121,23 @@ fullscreen, `leftFullscreen`, `act('unstick')`, the pause screen's availability)
 
 ## Tests
 
-RESULTS_PLACEHOLDER
+Automated runtime only (SwiftShader, headless Chromium, `SERVE=1`). Each suite was run one at a time, with the load
+checked first.
+
+| Suite | Result |
+| --- | --- |
+| `tests/menus.mjs` (`SHOTS=1`) | **PASS 55/55**. It was 40 before; it adds 15: the button (corner, key, tooltip, clear of the bars and the goal panel), a click opens the menu with I'm Stuck below Resume, no focus leak (Enter/Space after Resume), the rebind label (O), fullscreenchange + webkitfullscreenchange in play (not over the inventory or the settings), I'm Stuck hidden over a talk, wedged between two colliders → free + walking + same hp + no save + toast, shut in a ring of 18 posts → out of it on the room's floor, P172 ×4 (the cellar by Esc / P / button / pad Menu; a door's fade; a talk and a scene; rapid use with the menu stack), geometry at 1366×768 EN/HE in both HUD styles and at 390×844, the town tip |
+| `tests/ui-p92.mjs` | **PASS 29/29** |
+| `tests/pause-anywhere.mjs` (P172) | **PASS 5/5** |
+| `tests/uipass.mjs` (phone part: a local server, `GAME_URL`) | 31 passed, 2 failed. Both failures are **pre-existing**: the base (`1d057b2b~1`) gives the same two, "Controls: … ↑ … wrapping" and "P157: the controls page … RB the keys". Both predate ORDER-90's tab and reset rules. The phone checks pass, including "the pause button clears the life bar" |
+| `tests/display.mjs` | 30/31 before the fix, with the one failure **caused by this change**: at 800×600 the pause menu, one entry longer, ended at 638 px. Two of the three runs before the fix reached it (one passed: the goal text differs). Fixed in `css/style.css`: tighter spacing between 441 and 680 px high. After the fix, display.mjs timed out on its own first screenshot **on the base too** (machine load 10–17, other workers' browsers). So its measure was re-run without screenshots in a probe: the pause menu fits at 1920×1080, 1366×768, 1280×720, 1024×768, 800×600 (bottom 541 of 600) and 640×360. **A full display.mjs run after the fix is still owed** |
+| `node --experimental-vm-modules tests/module-parse.mjs` | **PASS** (473 files) |
+| `node tests/dialogue-check.mjs` | **PASS** (Hebrew 7198 of 7198) |
+
+The wedge and ring fixtures in the house measured 1–7 ms per press (one or two probes). Outcomes: `wedge` for the
+wedge; `safe` (the room's entry) for the ring.
+
+**Captures** (`captures/menu-btn/`, about 300 KB in all, 1366×768):
+- `hud-en-1366.jpg` and `hud-he-1366.jpg`: the default HUD with the life bars and the goal panel forced on, the button
+  top right with its P.
+- `pause-en-1366.jpg`: the pause menu with I'm Stuck.
