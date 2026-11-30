@@ -212,7 +212,9 @@ const CH_HOLD_IDLE = 1.0, CH_SW_SETTLE = 0.3;
 // 40° off his back; once his back's own view has been hidden so CH_PIPE_T s the search runs while he walks too, and
 // the rules that keep the view at his back (CAM-KEYWALK, CAM-FOLD, CAM-STEADY's walk-clear) no longer count a view the
 // tube hides as one that sees him. The arm is not drawn in for it (a shorter arm looks along the same line), the view
-// does not rise over the pipe, and the tube is never faded: the view looks round it, as round a post. ?pipecam=0: before
+// does not rise over the pipe, and the tube is never faded: the view looks round it, as round a post. The Fixed view
+// (_lba) counts the tube in its "hidden for most of a second" rule, which turns the view by 15° steps to the least turn
+// that shows him (as behind a wall), and takes no heading the tube hides. ?pipecam=0: the game before
 const PIPECAM = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('pipecam') !== '0'; } catch { return true; } })();
 const CH_K_PIPE_HIDE = 1.0, CH_PIPE_T = 0.25;
 // CAM-RECOVER: the quicker let-out to the whole arm (see the arm's let-out in _chase)
@@ -793,7 +795,8 @@ export class CameraRig {
       const dHero = Math.hypot(cam.position.x - hero.x, cam.position.z - hero.z) / Math.max(cp, 0.1);
       _v.set(hero.x, hero.y, hero.z);
       L.hideCool = Math.max(0, (L.hideCool || 0) - dt);
-      if (this.occluded(_v, cp, sn, toCam, dHero, true) < dHero - 0.5) this.hiddenT += dt; else this.hiddenT = 0;
+      // (PIPE-CAM: or his head and chest behind the pipeline's tube, the camera's own volume, which the rise passes through)
+      if (this.occluded(_v, cp, sn, toCam, dHero, true) < dHero - 0.5 || (PIPECAM && this._pipeHides(cam.position, hero))) this.hiddenT += dt; else this.hiddenT = 0;
       // hidden for most of a second (and not again for 4 s: passing a tree trunk or two doesn't swing the view about):
       // the smallest turn of the view, 15° at a time up to 90° either way, that shows him again (none: it stays)
       if (this.hiddenT > 0.8 && !L.hideCool && !L.fix) {
@@ -802,6 +805,7 @@ export class CameraRig {
         search: for (const lowOnly of [true, false]) for (let k = 1; k <= 6; k++) for (const sg of [1, -1]) {
           const y2 = L.goalYaw + sg * k * (Math.PI / 12);
           if (this.occluded(_v, cp, sn, y2, dHero, true) < dHero - 0.5) continue;
+          if (PIPECAM && this._pipeHides(_pb.set(hero.x + Math.sin(y2) * cp * dHero, hero.y + 1.4 + sn * dHero, hero.z + Math.cos(y2) * cp * dHero), hero)) continue;
           if (lowOnly && this._scenePitch(hero, F, y2, v.pitch, this.dist, F.y + 1)[0] > STEEP) continue;
           L.goalYaw = y2; L.swingBy = 'hidden'; L.steepCool = Math.max(L.steepCool, STEEP_COOL); break search;
         }
