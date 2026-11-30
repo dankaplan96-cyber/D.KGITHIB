@@ -23,6 +23,7 @@ import { t } from './i18n.js';
 import { dampAngle, clamp } from '../engine/math.js';
 import { Gulls, part, merge, M4, MATL } from './gulls.js';
 import { QUAY_PILE, stallDrop, PLAY } from './walkrounds.js';
+import { quayFull203 } from './clutter203.js';
 import { TownPlay } from './townplay.js';
 import { strollPace } from './walkers.js';
 import { HarbourLife } from './harbourlife.js';
@@ -51,7 +52,7 @@ const LOOK_R = 3.6;                  // m: a resident's head follows Twinsen wit
 const BARK_EACH = 9, BARK_ANY = 2.5; // s: one resident's bark again / anyone's
 const HEAR_R = 7.5;                  // m from the chatting pair: their words are heard
 const COUNTER_R = 5.0;               // m: Odile leaves her forms when Twinsen comes this close
-const QUAY_FULL = 6, QUAY_MIN = 2, STALL_MAX = 3;
+const QUAY_FULL = quayFull203(6), QUAY_MIN = 2, STALL_MAX = 3;   // (CLUTTER-203's second pass: Tobb's quay pile full at 4)
 
 // ------------------------------------------------------------------ a pile of crates (one instanced draw)
 // (Tobb's crate as he carries it, walkers.js CARRY.crate, a fifth larger on the piles: a pile of the hand size read as

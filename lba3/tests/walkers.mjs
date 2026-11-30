@@ -45,9 +45,13 @@ await ev(() => { window.CIT = () => game.walkers.res.filter((r) => r.stops.lengt
 //  checked in tests/zeelich-life.mjs — not the citizens' rs_* table)
 // ---- the cast
 const cast = await ev(() => { const G = game, W = G.walkers; const storyIds = new Set(G.npcs.filter((n) => !n.ambient).map((n) => n.def.id));
-  return { n: CIT().length, all: W.res.length, ids: CIT().map((r) => r.def.id), stops: CIT().map((r) => r.stops.length), allIn: W.res.every((r) => G.npcs.includes(r)), clash: W.res.filter((r) => storyIds.has(r.def.id)).map((r) => r.def.id), present: CIT().filter((r) => r.present).length, waiting: W.res.filter((r) => r.def.pending).map((r) => r.def.id) }; });
+  return { n: CIT().length, all: W.res.length, ids: CIT().map((r) => r.def.id), stops: CIT().map((r) => r.stops.length), stopIds: Object.fromEntries(CIT().filter((r) => ['brix', 'tibbo'].includes(r.def.id)).map((r) => [r.def.id, r.stops.map((q) => q.id)])), allIn: W.res.every((r) => G.npcs.includes(r)), clash: W.res.filter((r) => storyIds.has(r.def.id)).map((r) => r.def.id), present: CIT().filter((r) => r.present).length, waiting: W.res.filter((r) => r.def.pending).map((r) => r.def.id) }; });
 check('thirteen residents walk round Citadel (eleven — NPCS-179/P178: Zed and Felix of LBA2 came; the user, 29.11: Oda and Marda back —, Sefa the Esmer trader at the trading house: WA-15b, and Tibbo at his Fix and Fill: DECLUTTER; six more wait, hidden, for Zeelich and Kesh to be built, and WC-3\'s 24 for Desert Island, the Hamalayi and Zeelich; ZEELICH-29\'s Yarra, Tuppa and Brask on Zeelich\'s east street: 51 in all, 38 waiting), all in the cast, none sharing an id with a story character', cast.n === 13 && cast.all === 51 && cast.waiting.length === 38 && cast.allIn && cast.clash.length === 0 && cast.present >= 10, cast);
-check('each has a round of at least 3 stops', cast.stops.every((n) => n >= 3), cast.stops);
+// (CLUTTER-203's second pass, the user 30.11: Brix's and Tibbo's stops at the well are left out; Tibbo keeps his counter
+//  and the bench beside it — a shopkeeper's two stops, a metre apart; ?clutter203=old the three of before)
+const SHOP = new Set(['tibbo']);
+check('each has a round of at least 3 stops (Tibbo, at his shop: 2)', cast.ids.every((id, i) => cast.stops[i] >= (SHOP.has(id) ? 2 : 3)), cast.stops);
+check('nobody walks to the well\'s removed stops (Brix\'s and Tibbo\'s); both keep their other stops', !Object.values(cast.stopIds).flat().some((id) => /^(brix|tibbo)_well$/.test(id)) && cast.stopIds.brix?.length >= 5 && cast.stopIds.tibbo?.length === 2, cast.stopIds);
 const texts = await ev(async () => { const { t } = await import('/src/game/i18n.js'); const W = game.walkers; return W.res.filter((r) => !/^zr_/.test(r.def.id)).map((r) => [r.def.id, t('n_' + r.def.id) !== 'n_' + r.def.id, t('rs_' + r.def.id + '_0') !== 'rs_' + r.def.id + '_0']); });
 check('every resident has a name and lines of their own', texts.every(([, a, b]) => a && b), texts.filter(([, a, b]) => !(a && b)));
 
@@ -101,7 +105,7 @@ const run = await ev(() => { const G = game, W = G.walkers, P = G.physics; W.for
   const ms = W.stats.ms; W.measure = false; W.force = null;
   return { out, frames, msPerFrame: +(ms / frames).toFixed(3), hero: [G.hero.pos.x - hx, G.hero.pos.z - hz], rescues: CIT().map((r) => r.rescues), noRoute: CIT().map((r) => r.log.filter((l) => /no route|gave|timed/.test(l)).length), nav: W.nav.stats }; });
 const R = run.out, ids = Object.keys(R);
-check('over five minutes every resident covers ground (≥ 40 m) and visits at least 3 different stops', ids.every((i) => R[i].dist >= 40 && R[i].stops >= 3), Object.fromEntries(ids.map((i) => [i, [Math.round(R[i].dist), R[i].stops]])));
+check('over five minutes every resident covers ground (≥ 40 m) and visits at least 3 different stops (Tibbo: his counter and bench, both)', ids.every((i) => SHOP.has(i) ? R[i].stops === 2 : R[i].dist >= 40 && R[i].stops >= 3), Object.fromEntries(ids.map((i) => [i, [Math.round(R[i].dist), R[i].stops]])));
 check('no resident is ever inside a collider, in the water or on a slope the hero would slide down', ids.every((i) => R[i].inCol === 0 && R[i].water === 0 && R[i].steep === 0), Object.fromEntries(ids.map((i) => [i, [R[i].inCol, R[i].water, R[i].steep]])));
 check('none stands on a doorway (a house door) while it walks or waits', ids.every((i) => R[i].onDoor === 0), Object.fromEntries(ids.map((i) => [i, R[i].onDoor])));
 check('they keep to their planned routes (never more than 3 m off the route while avoiding others)', ids.every((i) => R[i].maxDev < 3.0), Object.fromEntries(ids.map((i) => [i, +R[i].maxDev.toFixed(1)])));

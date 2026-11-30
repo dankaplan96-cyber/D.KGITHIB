@@ -8,8 +8,9 @@ Evidence for everything below: **automated runtime only (SwiftShader, headless C
 timings.
 
 ## The switch
-- `?clutter203=1` turns the pass on. **Off by default** until the user approves the pictures; the default (also
-  `?clutter203=old`) is the world exactly as before. `src/game/clutter203.js` (`CL203`, `cut203`, `AREAS203`).
+- **On by default** since the user approved the pictures (30.11, P220); `?clutter203=old` is the world exactly as before
+  the pass (both passes). `src/game/clutter203.js` (`CL203`, `cut203`, `AREAS203`; the second pass: `stopCut203`,
+  `quayFull203`). (Until 30.11 it was off by default and `?clutter203=1` turned it on.)
 - Nothing is saved and no flag is added: an old save loads into either world.
 - How a piece is left out, so nothing else moves:
   - island.js `crateStack` and `barrels` still take the random draws of a left-out piece (the island's random stream
@@ -159,7 +160,7 @@ Triangles were not measured.
 | Ballastra's harbour | 64 + 39 | 64 + 39 | 139 -> 139 | 5 -> 5 |
 
 Flat everywhere, within one draw: the lane's play view and high view differ by one each way, cause not isolated (no recount with people hidden; the census shows only removals there, and residents move between runs). No measurable change in draws either way (triangles not measured). 
-## Questions for the user
+## Questions for the user (answered 30.11: 1–3 yes, as the second pass below; 4 yes, P220)
 1. **People on the well square.** Chapter 1's square holds 11 people (8 of the story's, with lines, and 3 residents).
    No resident was moved off it here. Should Brix's and Tibbo's stops at the well (two residents at the rim beside
    Gilbert's place) go?
@@ -170,6 +171,62 @@ Flat everywhere, within one draw: the lane's play view and high view differ by o
 4. **Approve or not:** with your yes, `CL203.on` becomes the default (one line in `src/game/clutter203.js`), with
    `?clutter203=old` the world before.
 
+## Second pass: the user's picks (30.11)
+The answers to questions 1–3, behind the same switch, by the same rules: remove only; nothing moves or appears
+elsewhere; a left-out piece's collider goes with it; `?clutter203=old` is the world before both passes.
+
+| | What | How, and why nothing else moves |
+|---|---|---|
+| **Removed (stops)** | Brix's stop at the well (`brix_well`, at the rim beside Gilbert's place) and Tibbo's (`tibbo_well`) | `walkrounds.js` leaves the two stops out of their rounds (`stopCut203`). The residents stay: Brix keeps his five other stops (the benches, the shop's heat post, the pump), Tibbo his counter and the bench beside it. A round is not saved, and each resident draws from his own random stream, so nobody else's round changes. Nothing in the story or the talk uses either stop (their ids appear nowhere else); the well's one-off gathering (`townplay.js` wellJoy) picks whoever is near, with stops of its own |
+| **Removed** | Zeelich's plaza: the bins at its two benches, the west bench (−31, 2.2) and the street bench at its north-west corner (−31, −4.6) | `zeelich29.js` `prop` takes `cut`: the bin's spot is found as before and kept reserved in the fit at the bin's own radius (0.45 m), so every later piece fits exactly as before and the other side of the bench is not tried (`R.z29.cut` lists them). The two other bins on the street (−15.98, 4.54), (4.48, −4.54) stay |
+| **Removed** | Zeelich's plaza: one street lamp, the one at (−18, 4.1) on the plaza's east side | The plaza's own lamp at (−18.2, 5.4) stands 1.3 m from it: a twin. With it gone, four lamps stand round the star at even spacing (NW −29.8/−5.8, N −23/−4.1, SW −28.5/4.1, SE −18.2/5.4); taking any of the other three would leave a quarter of the plaza dark. Its glass, its glow and its collider go with it. The night lighting finds its glow sites from the drawn glass (`lightlamps.js`): the same 69 sites in Zeelich with it and without it, because the twins' bulbs, 1.3 m apart, were always merged into one site (sites closer than 1.6 m merge): that pool is now the remaining lamp's. Zeelich's street lamps have no real lights of their own. No festoon, tile band or gull perch is on it (the gulls perch on the plaza's own two lamps); the lamp loop draws no randoms |
+| **Thinned** | Tobb's crate pile on Citadel's quay: 6 crates when full, now 4 | `townbusy.js` `QUAY_FULL` (`quayFull203`). The pile's place, its six slots and its collider's footprint are unchanged; full, its collider's top is 0.31 m over the ground (it was 0.62): a state the pile already showed after two of Tobb's trips. Still `block` (0.31 > the 0.12 m a block may be stepped over): not a step. He takes a crate at 4, 3, and at 2 it is restocked unseen, as before. It has no prompt and is not searchable (no container) |
+
+**Census** (`tools/clutter203-census.mjs`, the seven areas' boxes; before = the pass as approved, the code before these
+changes; after = with them):
+- Default, before → after: only removals. Harbour: 2 of the pile's crates (its top layer), its collider's top 2.42 →
+  2.11 (the same box). Zeelich: the lamp and the two bins, and their 3 colliders (lamp: cyl 0.22, `noStand`; bins:
+  cyl 0.34, `noStand`). In the whole world 6015 → 6012 colliders. Nothing added or moved; citydress's items and skipped
+  list unchanged. (The square's statue top differs by 2 mm, as it does from run to run by itself.)
+- `?clutter203=old`, before → after: identical (6027 colliders both; only the statue's run-to-run 1 mm).
+- None of the removed colliders could be stood on (`noStand` / a lower `block`), so none was a step or a foothold, and
+  none edged a drop: nobody is stranded and no hole opens.
+
+**People and the pile, read in the game** (`tools/clutter203-probe2.mjs`: Citadel chapter 1 with the water back, every
+resident simulated in full for two minutes; then Zeelich's first visit):
+
+| | default (the pass) | `?clutter203=old` |
+|---|---|---|
+| Brix's round | benchE, warm, lane, pump, lane2 | benchE, warm, **well**, lane, pump, lane2 |
+| Tibbo's round | counter, bench | counter, bench, **well** |
+| half-seconds either dwelt within 2.5 m of the old well spots (of 240) | Brix 0, Tibbo 0 | Brix 14, Tibbo 17 |
+| Tobb's pile full: crates, collider top | 4, 0.31 m | 6, 0.62 m |
+| Zeelich: lamp glow sites; bins left out | 69; bin (−29.55, −4.60), bin (−30.64, 4.50) | 69; none |
+
+**Pictures:** `captures/clutter-203/sheet-2.jpg` (the well square, Zeelich's plaza, Tobb's pile; play camera and a high
+view, before | after). `tools/clutter203-shots.mjs` has a `pile` spot (from the north: from the east the ferry board
+hides the pile); for that picture the pile is set full (6 before, 4 after), since Tobb's round takes crates off it.
+People move between runs: the well's pictures show the square, not a proof that nobody stands at the rim (the table
+above is).
+
+**Draw calls** (main + shadow at the play camera; high view's main; the mean of 6 drawn frames, people included):
+
+| Area | Before | After | High before -> after |
+|---|---|---|---|
+| The well square | 152 + 31 | 152 + 31 | 163 -> 163 |
+| Zeelich's street (the plaza) | 213 + 20 | 203 + 20 | 223 -> 223 |
+| Citadel's harbour | 148 + 35 | 147 + 35 | 182 -> 181 |
+| Tobb's pile (close, from the north) | 124 + 25 | 124 + 25 | 87 -> 87 |
+
+The removed pieces were merged into their area's batches; the differences are within the people's movement between
+runs (cause not isolated: no recount with people hidden). Triangles not measured.
+
+**Tests (second pass)**, each once, `SERVE=1`, the default (the pass on), load checked under 10 before each; automated
+runtime only (SwiftShader). `tests/walkers.mjs` now allows Tibbo, the shopkeeper, two stops (his counter and the bench
+beside it; the ≥ 40 m walk is not asked of him) and checks that no round holds either well stop.
+
+TESTS_P2
+
 ## Saves
 Source only, plus chapter2's own save → Continue (PASS, switch on). No save field, no flag. A save taken anywhere loads
 into either world. A save made standing where a removed piece
@@ -177,11 +234,13 @@ stood loads him on the open ground there (the pieces were not floors). The break
 untouched.
 
 ## Files
-`src/game/clutter203.js` (new: the switch, the areas, the cut list), `src/game/island.js` (crateStack, barrels: a cut
+`src/game/clutter203.js` (new: the switch, the areas, the cut list), the second pass: `src/game/walkrounds.js` (two
+stops), `src/game/zeelich.js` (a lamp), `src/game/zeelich29.js` (two bins; `prop`'s `cut`), `src/game/townbusy.js`
+(the pile), `tools/clutter203-probe2.mjs`; `src/game/island.js` (crateStack, barrels: a cut
 keeps its draws), `src/game/townlife.js` (the spare Esmer crates), `src/game/citydress.js` (a cut piece keeps its
 fit), `src/game/ballastra/harbor.js` (two stacks); tools
 `clutter203-census.mjs`, `clutter203-shots.mjs`, `clutter203-sheet.py`; pictures `captures/clutter-203/`
-(`sheet.png` only; the per-area 2560×1440 JPEGs are regenerated with `tools/clutter203-shots.mjs`, not kept in the repo).
+(`sheet.png` and the second pass's `sheet-2.jpg` only; the per-area 2560×1440 JPEGs are regenerated with `tools/clutter203-shots.mjs`, not kept in the repo).
 
 ## Not done
 - No person played it; no real GPU. The opening film passes the harbour (13–29 s): with the switch its corner shows

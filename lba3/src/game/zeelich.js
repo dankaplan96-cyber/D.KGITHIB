@@ -50,7 +50,8 @@ import { roomOcc } from './roomocc.js';
 import { buildCisternRise, liftClear } from './zlift.js';
 import { touch } from './story/reach.js';
 import { f58, COVER58 } from './fight58.js';
-import { Z29, buildZeelich29, z29Clear } from './zeelich29.js';   // (#29: on by default since the user's pick 27.11; ?zeelich29=old the street before)
+import { Z29, buildZeelich29, z29Clear } from './zeelich29.js';
+import { cut203 } from './clutter203.js';   // (CLUTTER-203's second pass, the user 30.11: one plaza lamp)   // (#29: on by default since the user's pick 27.11; ?zeelich29=old the street before)
 
 export const ZEELICH = { x: 2400, z: 0 };
 const Y0 = 6.0;              // walking level of the island
@@ -1736,6 +1737,7 @@ export function* buildZeelichSteps(scene, physics) {
     }));
     const lm = tm('brass', { color: '#d8c0a0', rough: 0.4, metal: 0.6 }), lg = pm('#fff4e4', 0.3, { emissive: '#ffd8a8', emissiveIntensity: 1.4 });   // (ZSTYLE-1: warm white, not pink)
     for (const [x, z] of lamps) {
+      if (cut203('zlLamp', x, z)) continue;   // (CLUTTER-203's second pass: the plaza's east twin; its glass, glow and collider with it)
       placeTag('lamp');   // (PLACE-2: names each piece for tests/place-scan.mjs; nothing in play)
       const ry = z > 0 ? -Math.PI / 2 : Math.PI / 2;
       B.add(lampGeo.metal, lm, x, Y0, z, 0, ry, 0);
