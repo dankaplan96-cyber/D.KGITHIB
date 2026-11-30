@@ -144,7 +144,7 @@
       const exits = R ? R.exits || [] : [];
       const doors = [...exits.map((e) => ({ x: e.x, z: e.z, r: (e.r || 0.7) + 0.2 })), ...((!R || R.outdoor) ? G.story.doors().filter((d) => (d.region || undefined) === R?.id).map((d) => ({ x: d.x, z: d.z, r: (d.r || 0.7) + 0.2 })) : [])];
       const inDoor = (x, z) => doors.some((d) => Math.hypot(x - d.x, z - d.z) < d.r);
-      const C = R ? R.center : { x: H.pos.x, z: H.pos.z };
+      const C = R?.center || R?.group?.position || { x: H.pos.x, z: H.pos.z };
       // the seeds: where he lands, and a step in from each exit
       const seeds = [{ x: H.pos.x, z: H.pos.z, y: H.pos.y }];
       for (const e of exits) {

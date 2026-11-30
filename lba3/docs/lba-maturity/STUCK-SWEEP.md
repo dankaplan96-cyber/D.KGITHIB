@@ -107,23 +107,57 @@ These were not fixed further in this pass; see section 4.
 `tests/well-71.mjs` on the fix: **29 / 29 PASS**. That covers the whole encounter: the charges, the pin at the grate,
 the clasp, the death and retry.
 
-## 3. Counts
+## 3. Counts and the last net
 
-Rooms (147, new game, before any fix of this pass except the Dino-Fly):
+Swept in the new-game state. "Judged" is through-gaps plus held corners under 60°.
 
-| | count |
-|---|---|
-| trapped | 1: `asylum` (7003.76, -15.55) at y -6, reached by walking down; not yet looked at |
-| sharp inner corners (< 75°) | 595 |
-| of them HELD (a 30° turn does not free him) | 360 |
-| of them THROUGH-GAP | 85 (80 in `bumaze`, LBA1's maze: corridors between its brick walls 0.74 m wide, narrower than Twinsen) |
+| | areas | trapped | sharp corners (< 75°) | judged |
+|---|---|---|---|---|
+| rooms (`KIND=rooms`) | 147, none capped | 1 | 595: 360 HELD, 85 THROUGH-GAP (80 of these in `bumaze`) | 301 |
+| outdoors (`KIND=outdoor`) | 17 | 3 | 338: 305 HELD, 38 THROUGH-GAP | 165 |
 
-Rooms with the most notches: bumaze 184, asylum 53, well 34, otrhotel 15, condA 14, sewer 13, school 12, c3gallery 11,
-baggage 11, tralucave 11, otrbar 11, c3deep 10, butemple 10. Every other room has under 10.
+- Rooms with the most notches: bumaze 184, asylum 53, well 34, otrhotel 15, condA 14, sewer 13, school 12. Every other
+  room has under 12.
+- Outdoor judged counts by area: Citadel 55, isle_knartas 24, isle_otringal 16, isle_platform 15, bl_gardens 14,
+  desert 13, hamalayi 9, zeelich 6, bl_arches 4, the rest 0–2.
+- The first outdoor run had an error in 12 areas, a missing room centre in the sweep; it was fixed and those 12 were
+  run again. Reports: `captures/stuck-sweep/*.json`, not committed.
 
-Outdoors: see the run's report, `captures/stuck-sweep/outdoor-before.json`. It is filled in below once the run ends.
+**The trapped spots.**
+- **Three on the Zeelich isles' rims.** isle_platform (3886.21, 1809.04); isle_oldwatch (5186.79, 1806.3) and
+  (5204.29, 1819.8). Each is a dip in the slope beside the brink blocks, steep all round, dropped into from above. No
+  walk or jump gets out.
+- **One in the asylum.** (7003.76, -15.55) at y -6, reached on foot from the entrance (`src: entry`). It is a way under
+  the room's floor to the sea bed, below the game's -3 m fall line, where the fall respawn takes him with a life lost.
+  Open.
 
-Citadel's garden, in the fix's patch sweep, has two held notches still open:
+**The last net** (`src/game/actors.js` `Hero.update`, `boxedIn`). This is the cause-level guard for pockets like the
+isles' dips.
+- Trigger: 2 s of trying to move without getting 0.8 m from where he was.
+- He is then checked for a way out on foot: 8 ways, 1.2 m, the walk's own rules.
+- Boxed in, he hops out as SLIDE-RESCUE does: onto standable ground within 6 m, a scramble up to 2.6 m, no wall or rock
+  across the hop.
+- With no such footing (a closed cell, a story's cage) nothing happens. Nothing happens against a wall, a person, or
+  anything with a way out.
+- Cost: one 8-way probe per 2 s held, nothing in passing.
+- With it, the three isle spots pass the sweep's confirmation by keys: 0 trapped on isle_platform and isle_oldwatch.
+
+**After this pass**, the final runs with the known list written (`BASELINE=1`):
+
+| | trapped | sharp corners | judged, now in the known list as "open" |
+|---|---|---|---|
+| rooms | 1 (the asylum) | 594 | 288 |
+| outdoors | 0 | 338 | 155 |
+
+- The known list holds 1 trapped spot and 443 notches. The run after it passes only if nothing new appears.
+- In the well, judged notches went from 16 to 14 (all notches 34 to 33). The static sweep runs with the tick asleep, so
+  the tick fix shows in section 2's probe, not here.
+
+**SLIDE-RESCUE regression** (`tests/slidekeys.mjs`, steep spots by keys): Citadel and the Hamalayi fail, the Desert
+passes. The same two fail with the last net switched off (an A/B run of the same build), so the failures are not from
+this pass. Citadel (13.17, -89.21): 2 life lost and a respawn. The Hamalayi (4226.7, 86.2): a 3 s slide.
+
+**The garden.** In the fix's patch sweep, Citadel's garden has two held notches still open:
 - the house's west corner and the barrel by it: 72°;
 - the end of the project's copper pipe and a post, 0.68 m apart: 54°.
 
@@ -131,6 +165,7 @@ Citadel's garden, in the fix's patch sweep, has two held notches still open:
 
 - **Known findings.** `tests/fixtures/stuck-sweep-known.json` lists every judged finding not fixed in this pass, each
   marked "open". It is a guard against new ones, not an acceptance of these.
+- **The asylum's way under the floor** to y -6 (section 3).
 - **The LBA1 rooms.** bumaze's 0.74 m corridors and the asylum's cell seams are the bulk. They need a look in play: the
   corridors may be meant to be walked on top, as LBA1 does.
 - **The well's south-west corner.** It stays a pocket with the tick across it. Fill the corner, or let the tick give way
