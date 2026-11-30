@@ -135,6 +135,12 @@ export const VOICE_META = {
   ep_tw_2: { i: 'pleased', h: 1 }, ep_zoe_2: ['pleased', 'pleased', 'pleased'], ep_zoe_3: ['neutral', 'neutral', 'pleased', 'pleased'],
   ep_gilbert: ['pleased', 'pleased', 'pleased'], ep_mira: ['pleased', 'pleased'], ep_doran: ['relieved', 'pleased', 'pleased', 'pleased'],
   ep_arthur: 'curious', ep_zoe_idle: ['pleased', 'pleased', 'pleased'], ep_baldino_vesk: ['neutral', 'neutral', 'annoyed', 'annoyed'],
+  // (VESK-CELL: his cell on Zeelich after the ending; a hesitation before the thanks and before the pencil)
+  ep_vc_guard: ['neutral', 'annoyed'], ep_vc_h1: { i: ['neutral', 'annoyed', 'annoyed'], e: [null, 'ten', 'ten'] }, ep_vc_tw_h: 'curious',
+  ep_vc_h2: ['neutral', 'neutral', 'pleased'], ep_vc_h3: { i: ['uncertain', 'neutral'], h: 1, p: [0, 0.5] }, ep_vc_h4: { i: ['annoyed', 'neutral'], e: [null, 'better'] },
+  ep_vc_h_again: { i: ['neutral', 'annoyed'], e: ['nine', null] }, ep_vc_l1: ['annoyed', 'annoyed', 'annoyed'], ep_vc_tw_l: 'neutral',
+  ep_vc_l2: { i: ['annoyed', 'annoyed'], e: [null, 'winter'] }, ep_vc_l3: { i: ['uncertain', 'neutral'], h: 1, e: [null, 'second'] }, ep_vc_l4: ['neutral', 'neutral'],
+  ep_vc_l_again: ['annoyed', 'neutral'],
   // ---------------------------------------------------------------- the middle chapters: Sendell, Arthur's call, home again
   c5_doran_1: ['curious', 'annoyed', 'uncertain', 'pleased', 'pleased'], c5_zoe_radio2: ['concerned', 'concerned', 'concerned'], c5_tw_radio: ['neutral', 'curious'],
   c5_zoe_radio3: ['pleased', 'pleased', 'concerned'], c7_sendell_1: 'neutral', c7_tw_s1: ['neutral', 'concerned', 'concerned'],

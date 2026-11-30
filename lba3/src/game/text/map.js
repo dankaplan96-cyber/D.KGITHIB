@@ -84,6 +84,7 @@ Object.assign(STR.en, {
   room_upper: 'Council antechamber',
   room_council: 'Council chamber',
   room_archive: 'Project archive',
+  room_zcell: 'Council holding room',   // (VESK-CELL)
   room_valves: 'Valve control room',
   room_arena: 'Training yard',
   // (#45, 25.11: the rooms that showed their id, "Otrbar", "Tavcellar", "Bl_kiln")
