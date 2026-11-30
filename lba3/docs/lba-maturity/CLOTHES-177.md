@@ -39,15 +39,50 @@ Only the colour of a trim, collar, belt or buckle that a model already has can c
 - `createCharacter(look)` with no overrides (the look's own wearer, DRESS-1's dress 0) takes `C177[look]` as its overrides when
   the switch is on.
 - `dressVariant(look, n)` (everyone else on that model) turns its colours from `LOOKS[look]` + `C177[look]`, so the people who
-  share a model get brighter dresses too; the map still starts from the baked colours.
+  share a model get brighter dresses too; the map still starts from the baked colours. Trousers that are not the dress's own
+  cloth are **not** turned: they stay the look's new everyday ones (denim, grey). Turned round the wheel, the new blue
+  trousers came out maroon on most dresses (the census's first run). The shirts still differ per person.
 - A person with **colours of their own** (`colors:` in roomlife.js, storylife.js, npcs179.js, p68.js, bu70.js ...) keeps them.
 - CHARS-168's per-vertex material (skin / cloth / fur) is classified from the colours the model was **baked** in
   (`bakedLook`), not the new ones: otherwise a cloth colour no longer matching would fall to the hue guess (a gold-ish one
-  becomes "brass"). With the switch on this also applies to DRESS-1's existing dresses (the correct reading); off, unchanged.
+  becomes "brass"). Only for the 13 looks in `C177` (their wearers and their DRESS-1 dresses); every other look, and the switch
+  off, exactly as before.
 - **Cross-talk guard:** `dressColour` maps any baked colour that is a shade of a changed role. Bram's cap, belt and shoes are
   shades of his old trousers' brown, so they were taken along; each now has its own colour one step off (an exact pair wins).
   `tools/clothes177-check.mjs` lists every baked colour of every changed model and what it becomes: **0 flags** (no colour
   named by an unchanged key moved, no changed key left behind).
+
+### Who wears what (`tools/clothes177-census.mjs`, `captures/clothes-177/census.txt`)
+
+This comes from the game's whole cast (`G.story.npcDefs()`, the dress numbers as the game gives them), not from the look
+comments. 51 placements use the 13 looks:
+
+- **The designed colours (dress 0), 17:**
+  - Gilbert, Bram, Jorr (farmer1), Rod and Wim, Tashi (lhar1), Ludo and Ollo, Dawa (lhar2), Mrs Ardo and Mrs Pell, Kira;
+  - **Mother Tarra herself** (`tarra`, dress 0);
+  - lhar3 (lharElder), Sani (dkid), Pico, Tuffo.
+- **A turned dress, 26:**
+  - farmerA: Tobin, Garrick, Tibbo. farmerA_b: Tam, Brin.
+  - lharMan: Bero (out and in), Luc. lharMan_b: Dov.
+  - lharWoman: Oda, Kesa, Sana (out and in). lharWoman_b: `pell_q`.
+  - tarra: Ines, Ressa.
+  - lharElder: Ume, Old Dorje (out and in), **the hall's monk**.
+  - desertkid: Oni, Little Kel, Oona (sc_in3). desertkid_b: Rafi (sc_pupc).
+- **Their own colours, unchanged, 8:**
+  - bu_odo, Amos, Carlo, bu_dunya;
+  - Old Tim and the wise man (lharElder);
+  - cs_teo, bu_tobi, cs_mina.
+
+**Turned dresses that are still not good (on the census, not all on the sheet):**
+- `pell_q` (lharWoman_b dress 1): plum → a khaki-mustard dress, `#95804d`.
+  - The look's comment names `pell` and `pell_q` both as Mrs Pell, yet DRESS-1 gives them dress 0 and dress 1 (no
+    `dressOf`), so one person may wear two dresses. That was already so before this change.
+- Ume and the monk (lharElder dress 1): olive-brown → a lighter brown, `#816749`, with cream.
+- Garrick (farmerA dress 2, on the sheet): his red shirt and pink trousers become a tan shirt (`#b47455`, browner in the
+  light than the hex suggests) over denim. The denim is better; the shirt is not.
+
+These come from DRESS-1's turn of the new base. Fixing them means giving those people their own colours (a placement edit,
+outside this task's files) or a pick on the sheet (question 6).
 
 ## 3. The townspeople's looks (step 2)
 
@@ -113,8 +148,11 @@ Garrick on farmerA dress 2, Tibbo on farmerA dress 3). Two runs each:
 | `?clothes177=1`, 2 | 168 / 276 | 510 025 / 919 235 | 181 | 1 454 |
 
 - Programs and geometries are equal in every run, and so is the maximum draw count.
-- The averages move between runs of the same build too, because the residents' rounds are not frame-exact between runs. The
-  4 354 extra triangles of the first switched run are that noise, not the change: the per-body counts above are exact.
+- The two runs as today agree to 12 triangles. The first switched run is about 5 120 triangles and 1 draw higher on average,
+  with a maximum 1 800 lower; the second switched run is exactly 764 higher on average.
+- The cause was not identified. One thing that fits: an object of about 764 triangles that is present in some page loads and
+  not in others. The same 764 appears in the staged rows below, in both directions relative to the switch.
+- The proof that the change costs nothing is the per-body equality above, not these averages.
 
 **Second spot: the staged rows** (`tools/clothes177-shots.mjs`; Citadel's square, High, the play camera, with every changed
 look in view in two rows of 8 including one DRESS-1 variant; the square's own people hidden; `captures/clothes-177/shots-info-*.json`):
@@ -126,7 +164,8 @@ look in view in two rows of 8 including one DRESS-1 variant; the square's own pe
 
 - Row b is identical.
 - Row a is 764 triangles lower in **every** shot of the switched run, the close-ups included, where only one of the row is
-  drawn. That is a scene object that differs between the two page loads, not the row.
+  drawn. That is the same unidentified object of about 764 triangles that differs between page loads, not the row (it was
+  not named).
 - A few close-ups also differ by 1 to 6 draws in one direction or the other, as the gull and other ambient things move.
 - Characters are not heavier. No frame time was measured: SwiftShader's frame time says nothing about a GPU.
 
@@ -142,13 +181,21 @@ code as it was. Results are in `captures/clothes-177/`.
     the full run above passes F5 with 11 looks.
 - `SERVE=1 QUERY=clothes177=1 node tests/walkers.mjs`: **PASS**, 37 of 37, no page errors (`walkers-on.txt`). Garrick and
   Pico (changed looks) walk among the residents.
+  - The suite does not assert the switch itself. `QUERY` is added to the page's URL by `tests/lib/boot.mjs` `open()`, the
+    same path on which the measure and shots tools checked `window.__clothes177.on`.
+  - It ran **before** the last two edits: the material gate below, and the trousers kept on turned dresses. Those change
+    colours only, and `module-parse` and `clothes177-check` were rerun after them.
+- `face-attach` also ran before those two edits (colours only; faces and skin weights untouched).
 - `tools/clothes177-check.mjs`: 0 flags, with the same cost per body (`check.txt`).
 - The tools check that the switch took: `window.__clothes177.on` must match the run's query, or they exit.
 - Not run: any full chapter suite. Saves are not touched (the switch is a URL flag; nothing is stored).
 
-**Seen on the sheet, not a defect of the switch:** DRESS-1's other dresses are turned round the colour wheel from the new
-colours. Garrick (farmerA dress 2) goes from a red shirt and pink trousers to a terracotta shirt and green trousers. The rule
-that turns them is DRESS-1's and was not changed here.
+**DRESS-1's other dresses:**
+- They are turned round the colour wheel from the new colours.
+- Garrick (farmerA dress 2, the sheet's last row) goes from a red shirt and pink trousers to a terracotta shirt and denim
+  trousers.
+- See §2 for the two turned dresses that are still muddy.
+- To keep everyone but the look's own wearer exactly as today: `const c177 = false` in `dressVariant` (one line).
 
 ## 6. Questions for the user
 
@@ -159,12 +206,15 @@ that turns them is DRESS-1's and was not changed here.
 4. The hand-picked people with their own colours (the LBA2 returnees, Principal Island, the Bu people): look at them in a
    later pass, or leave them?
 5. The palettes themselves: approve, or pick per row on the sheet (each row can be taken or left on its own).
+6. The people who share a model: take the turned dresses (shirts varied, trousers the look's new everyday ones), or keep
+   them exactly as today (one line)? `pell_q` (khaki-mustard), Ume and the monk (light brown) and Garrick (a tan shirt on
+   the sheet, where his red was livelier) are the weak ones.
 
 ## 7. Files
 
 - `src/game/characters.js`: the `CLOTHES-177` block (`CLOTHES177`, `C177`), `createCharacter`, `dressVariant`, `polyGeometry`'s
   classify input.
-- `tools/clothes177-check.mjs` (the recolour per baked colour), `tools/clothes177-measure.mjs` (the cost at the square),
+- `tools/clothes177-check.mjs` (the recolour per baked colour), `tools/clothes177-census.mjs` (who wears what), `tools/clothes177-measure.mjs` (the cost at the square),
   `tools/clothes177-shots.mjs` + `tools/clothes177-sheet.py` (the sheet).
-- `captures/clothes-177/`: `sheet.jpg` (1.9 MB), `measure-*.json`, `shots-info-*.json`, `check.txt`, `face-attach-on.txt`,
+- `captures/clothes-177/`: `sheet.jpg` (1.9 MB), `measure-*.json`, `shots-info-*.json`, `check.txt`, `census.txt`/`census.json`, `face-attach-on.txt`,
   `walkers-on.txt`. The full-size shots are not in git (they are rebuilt by the two tools).

@@ -1361,8 +1361,9 @@ export function createCharacter(lookName, overrides = {}) {
   const key = lookName + JSON.stringify(onlyColours ? {} : overrides);
   const def = defs[key] ??= splitArms({ ...design(onlyColours ? { ...(LOOKS[lookName] || LOOKS.twinsen) } : L), key });
   const recolor = onlyColours && Object.keys(overrides).length ? dressMap(LOOKS[lookName] || LOOKS.twinsen, overrides) : null;
-  // (CLOTHES-177: a recoloured model's materials (CHARS-168 classify) read from the colours it was baked in, not the new ones)
-  if (poly) return polyCharacter({ ...L, poly: polyName, recolor, ...(CLOTHES177.on && recolor ? { bakedLook: LOOKS[lookName] || LOOKS.twinsen } : {}) }, def, poly);
+  // (CLOTHES-177: a changed look's recoloured model reads its materials (CHARS-168 classify) from the colours it was baked in,
+  //  not the new ones; every other look as before)
+  if (poly) return polyCharacter({ ...L, poly: polyName, recolor, ...(CLOTHES177.on && recolor && C177[lookName] ? { bakedLook: LOOKS[lookName] } : {}) }, def, poly);
   const { mesh, bones } = buildSculpted(def);
   const root = new THREE.Group();
   root.add(mesh);
@@ -1471,7 +1472,11 @@ const TRIMS = ['tunicTrim', 'belt', 'buckle', 'collarColor', 'emblem', 'cord'];
 const HAIRS = ['#2a1a12', '#5a3a1a', '#8a4a20', '#c89a50', '#9a9a98', '#e8e2d8', '#3a2a2a', '#6a4a2a'];
 const CREW_HATS = ['#e8c030', '#eeece4', '#c8402a', '#e8c030', '#eeece4'];   // (P127: the crew's hard hats, yellow, white or red)
 export function dressVariant(lookName, n) {
-  const base = CLOTHES177.on && C177[lookName] && LOOKS[lookName] ? { ...LOOKS[lookName], ...C177[lookName] } : LOOKS[lookName];   // (CLOTHES-177: turned from the new colours)
+  // (CLOTHES-177: turned from the new colours; trousers that are not the dress's own cloth stay the look's new everyday ones,
+  //  denim or grey: turned round the wheel, blue trousers came out maroon. To turn the other dresses from the old colours as
+  //  before, while the wearers keep C177: `const c177 = false`)
+  const c177 = CLOTHES177.on && C177[lookName] && LOOKS[lookName];
+  const base = c177 ? { ...LOOKS[lookName], ...C177[lookName] } : LOOKS[lookName];
   if (!base || !n) return {};
   const out = {}, c = new THREE.Color(), hsl = {};
   const turn = (n * 0.382) % 1, light = [1, 0.78, 1.18, 0.9, 1.08][n % 5];
@@ -1480,6 +1485,7 @@ export function dressVariant(lookName, n) {
     if (typeof v !== 'string' || !/^#[0-9a-f]{6}$/i.test(v)) continue;
     if (k === 'hair' || k === 'beard') { out[k] = HAIRS[(HAIRS.indexOf(v) + 1 + n * 3) % HAIRS.length]; continue; }
     if (base.crew && k === 'hardhat') { out[k] = CREW_HATS[n % CREW_HATS.length]; continue; }
+    if (c177 && k === 'pants' && base.pants !== base.tunic) { out[k] = v; continue; }
     c.set(v).getHSL(hsl, THREE.SRGBColorSpace);
     if (base.crew) {
       // P127: the Joint Project's crew stay in their orange-yellow overalls (a turn round the wheel made blue and teal ones:

@@ -1,0 +1,328 @@
+{
+ "gilbert": [
+  {
+   "id": "gilbert",
+   "dress": 0,
+   "today": "#b8483b #7a2a20 #4a5a6a",
+   "switched": "#c8503a #f0dcb0 #34507a"
+  }
+ ],
+ "bram": [
+  {
+   "id": "bram",
+   "dress": 0,
+   "today": "#5a7a4a #3a5a2a #5a4a3a",
+   "switched": "#5f904a #3a6a2a #4a5068"
+  }
+ ],
+ "farmerA": [
+  {
+   "id": "farmer1",
+   "dress": 0,
+   "today": "#6a8a3a #3a5a1a #8a6a4a",
+   "switched": "#58a040 #2f6a22 #3f5a85"
+  },
+  {
+   "id": "ev_tobin",
+   "dress": 1,
+   "today": "#304269 #172044 #3c6960",
+   "switched": "#383679 #231d50 #3f5a85"
+  },
+  {
+   "id": "garrick",
+   "dress": 2,
+   "today": "#9e494b #662822 #9f5b99",
+   "switched": "#b47455 #794b2c #3f5a85"
+  },
+  {
+   "id": "tibbo",
+   "dress": 3,
+   "today": "#38794a #1a4e2e #667945",
+   "switched": "#3e8c6f #225c4a #3f5a85"
+  },
+  {
+   "id": "bu_odo",
+   "dress": "own",
+   "today": "#b8603a #f2d8a0 #6a5a4a",
+   "switched": "#b8603a #f2d8a0 #6a5a4a"
+  }
+ ],
+ "farmerA_b": [
+  {
+   "id": "dg_rod",
+   "dress": 0,
+   "today": "#6a8a3a #3a5a1a #8a6a4a",
+   "switched": "#e0aa30 #a8761a #34507a"
+  },
+  {
+   "id": "lh_tam",
+   "dress": 1,
+   "today": "#304269 #172044 #3c6960",
+   "switched": "#23b1af #1a7e78 #34507a"
+  },
+  {
+   "id": "wim",
+   "dress": 0,
+   "today": "#6a8a3a #3a5a1a #8a6a4a",
+   "switched": "#e0aa30 #a8761a #34507a"
+  },
+  {
+   "id": "brin",
+   "dress": 1,
+   "today": "#304269 #172044 #3c6960",
+   "switched": "#23b1af #1a7e78 #34507a"
+  }
+ ],
+ "lharMan": [
+  {
+   "id": "lhar1",
+   "dress": 0,
+   "today": "#7a4a2a #e8c060 #4a3a3a",
+   "switched": "#c0402e #f0e0b8 #4a5670"
+  },
+  {
+   "id": "lh_bero",
+   "dress": 1,
+   "today": "#245c4b #e8c060 #2e3931",
+   "switched": "#2a9054 #f0e0b8 #4a5670"
+  },
+  {
+   "id": "luc",
+   "dress": 1,
+   "today": "#245c4b #e8c060 #2e3931",
+   "switched": "#2a9054 #f0e0b8 #4a5670"
+  },
+  {
+   "id": "hl_bero",
+   "dress": 1,
+   "today": "#245c4b #e8c060 #2e3931",
+   "switched": "#2a9054 #f0e0b8 #4a5670"
+  },
+  {
+   "id": "amos",
+   "dress": "own",
+   "today": "#7a5a3a #5a3e26 #4a4a5a",
+   "switched": "#7a5a3a #5a3e26 #4a4a5a"
+  }
+ ],
+ "lharMan_b": [
+  {
+   "id": "dg_mech",
+   "dress": 0,
+   "today": "#7a4a2a #e8c060 #4a3a3a",
+   "switched": "#3f7f4a #f0e0b8 #4a4a58"
+  },
+  {
+   "id": "ollo",
+   "dress": 0,
+   "today": "#7a4a2a #e8c060 #4a3a3a",
+   "switched": "#3f7f4a #f0e0b8 #4a4a58"
+  },
+  {
+   "id": "dov",
+   "dress": 1,
+   "today": "#245c4b #e8c060 #2e3931",
+   "switched": "#483461 #f0e0b8 #4a4a58"
+  },
+  {
+   "id": "carlo",
+   "dress": "own",
+   "today": "#f2ead8 #6a4a2a #5a4a3a",
+   "switched": "#f2ead8 #6a4a2a #5a4a3a"
+  }
+ ],
+ "lharWoman": [
+  {
+   "id": "lhar2",
+   "dress": 0,
+   "today": "#2f6a5a #f2d8a0 #2f6a5a",
+   "switched": "#2f9a82 #f2d8a0 #2f9a82"
+  },
+  {
+   "id": "oda",
+   "dress": 1,
+   "today": "#502750 #f2d8a0 #502750",
+   "switched": "#74296f #f2d8a0 #74296f"
+  },
+  {
+   "id": "lh_sana",
+   "dress": 2,
+   "today": "#667a3b #f2d8a0 #667a3b",
+   "switched": "#87af3e #f2d8a0 #87af3e"
+  },
+  {
+   "id": "kesa",
+   "dress": 1,
+   "today": "#502750 #f2d8a0 #502750",
+   "switched": "#74296f #f2d8a0 #74296f"
+  },
+  {
+   "id": "hl_sana",
+   "dress": 2,
+   "today": "#667a3b #f2d8a0 #667a3b",
+   "switched": "#87af3e #f2d8a0 #87af3e"
+  },
+  {
+   "id": "bu_dunya",
+   "dress": "own",
+   "today": "#c86a3a #f2e2b0 #c86a3a",
+   "switched": "#c86a3a #f2e2b0 #c86a3a"
+  }
+ ],
+ "lharWoman_b": [
+  {
+   "id": "zc_petit",
+   "dress": 0,
+   "today": "#2f6a5a #f2d8a0 #2f6a5a",
+   "switched": "#8a6ab8 #f2d8a0 #8a6ab8"
+  },
+  {
+   "id": "pell",
+   "dress": 0,
+   "today": "#2f6a5a #f2d8a0 #2f6a5a",
+   "switched": "#8a6ab8 #f2d8a0 #8a6ab8"
+  },
+  {
+   "id": "pell_q",
+   "dress": 1,
+   "today": "#502750 #f2d8a0 #502750",
+   "switched": "#95804d #f2d8a0 #95804d"
+  }
+ ],
+ "kira": [
+  {
+   "id": "kira",
+   "dress": 0,
+   "today": "#3a7a4a #f2d8a0 #3a7a4a",
+   "switched": "#4a9a58 #f2d8a0 #4a9a58"
+  }
+ ],
+ "tarra": [
+  {
+   "id": "tarra",
+   "dress": 0,
+   "today": "#7a3a5a #e8c060 #7a3a5a",
+   "switched": "#a84a7a #f2e6cc #a84a7a"
+  },
+  {
+   "id": "ines",
+   "dress": 1,
+   "today": "#395d30 #e8c060 #395d30",
+   "switched": "#4c7f3d #f2e6cc #4c7f3d"
+  },
+  {
+   "id": "ressa",
+   "dress": 2,
+   "today": "#4e488c #e8c060 #4e488c",
+   "switched": "#6d68b6 #f2e6cc #6d68b6"
+  }
+ ],
+ "lharElder": [
+  {
+   "id": "lhar3",
+   "dress": 0,
+   "today": "#5a3a7a #e8c060 #3a2a4a",
+   "switched": "#6e5aa8 #f0e6d0 #4a3e6a"
+  },
+  {
+   "id": "ume",
+   "dress": 1,
+   "today": "#5d5330 #e8c060 #383422",
+   "switched": "#816749 #f0e6d0 #4a3e6a"
+  },
+  {
+   "id": "lh_old",
+   "dress": 2,
+   "today": "#48868c #e8c060 #335355",
+   "switched": "#7cb5ac #f0e6d0 #4a3e6a"
+  },
+  {
+   "id": "oldtim",
+   "dress": "own",
+   "today": "#f2eee4 #1e1e26 #3a2a4a",
+   "switched": "#f2eee4 #1e1e26 #3a2a4a"
+  },
+  {
+   "id": "hl_monk",
+   "dress": 1,
+   "today": "#5d5330 #e8c060 #383422",
+   "switched": "#816749 #f0e6d0 #4a3e6a"
+  },
+  {
+   "id": "hl_dorje",
+   "dress": 2,
+   "today": "#48868c #e8c060 #335355",
+   "switched": "#7cb5ac #f0e6d0 #4a3e6a"
+  },
+  {
+   "id": "wiseman",
+   "dress": "own",
+   "today": "#e2d4b4 #a8763a #8a7a5a",
+   "switched": "#e2d4b4 #a8763a #8a7a5a"
+  }
+ ],
+ "desertkid": [
+  {
+   "id": "dkid",
+   "dress": 0,
+   "today": "#e8d8b0 #c86a3a #8a6a4a",
+   "switched": "#f0c840 #d8503a #3f5f95"
+  },
+  {
+   "id": "oni",
+   "dress": 1,
+   "today": "#70cece #329872 #3c6960",
+   "switched": "#24bfca #2aab62 #3f5f95"
+  },
+  {
+   "id": "lh_kid1",
+   "dress": 2,
+   "today": "#f0d1e7 #c464cc #9f5b99",
+   "switched": "#e87ec3 #bb69da #3f5f95"
+  },
+  {
+   "id": "cs_teo",
+   "dress": "own",
+   "today": "#3a5a9a #2a3a6a #8a6a4a",
+   "switched": "#3a5a9a #2a3a6a #8a6a4a"
+  },
+  {
+   "id": "sc_in3",
+   "dress": 1,
+   "today": "#70cece #329872 #3c6960",
+   "switched": "#24bfca #2aab62 #3f5f95"
+  },
+  {
+   "id": "bu_tobi",
+   "dress": "own",
+   "today": "#6a9ac8 #f2e2b0 #8a6a4a",
+   "switched": "#6a9ac8 #f2e2b0 #8a6a4a"
+  }
+ ],
+ "desertkid_b": [
+  {
+   "id": "pico",
+   "dress": 0,
+   "today": "#e8d8b0 #c86a3a #8a6a4a",
+   "switched": "#5ab4a0 #f2e2b0 #4a5a7a"
+  },
+  {
+   "id": "sc_pupc",
+   "dress": 1,
+   "today": "#70cece #329872 #3c6960",
+   "switched": "#8d4688 #f2e2b0 #4a5a7a"
+  },
+  {
+   "id": "cs_mina",
+   "dress": "own",
+   "today": "#8a4ab0 #5a2a7a #8a6a4a",
+   "switched": "#8a4ab0 #5a2a7a #8a6a4a"
+  },
+  {
+   "id": "fr_tuffo",
+   "dress": 0,
+   "today": "#e8d8b0 #c86a3a #8a6a4a",
+   "switched": "#5ab4a0 #f2e2b0 #4a5a7a"
+  }
+ ]
+}

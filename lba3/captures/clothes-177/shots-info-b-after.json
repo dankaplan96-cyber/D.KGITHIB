@@ -20,8 +20,8 @@
    "geometries": 1465
   },
   "c-lharMan": {
-   "calls": 365,
-   "tris": 1333829,
+   "calls": 368,
+   "tris": 1334465,
    "programs": 97,
    "geometries": 1467
   },
@@ -74,8 +74,8 @@
    "geometries": 1471
   },
   "c3-kira": {
-   "calls": 306,
-   "tris": 1310292,
+   "calls": 311,
+   "tris": 1311660,
    "programs": 97,
    "geometries": 1471
   },
@@ -86,8 +86,8 @@
    "geometries": 1472
   },
   "c3-lharElder": {
-   "calls": 315,
-   "tris": 1318256,
+   "calls": 316,
+   "tris": 1318692,
    "programs": 97,
    "geometries": 1472
   },

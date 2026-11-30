@@ -15,7 +15,7 @@
   #735c49 ×   24  =              
   #5f2018 ×   12  #b9aa88        
   cost: as today 3 meshes, 4312 tris, 2 material kinds; ?clothes177=1 3 meshes, 4312 tris, 2 material kinds (same)
-  dressVariant 1..3 (tunic trim pants belt): #32985f #f0dcb0 #5c2b31 #162c27 | #b164cc #f0dcb0 #418c4f #432140 | #abaf39 #f0dcb0 #4d326b #293319
+  dressVariant 1..3 (tunic trim pants belt): #32985f #f0dcb0 #34507a #162c27 | #b164cc #f0dcb0 #34507a #432140 | #abaf39 #f0dcb0 #34507a #293319
 
 == bram
   #a4a8b4 × 4494  =              skin
@@ -33,7 +33,7 @@
   #4a3a2a ×  120  =              belt
   #4e6c40 ×   72  #537e41        
   cost: as today 3 meshes, 3922 tris, 2 material kinds; ?clothes177=1 3 meshes, 3922 tris, 2 material kinds (same)
-  dressVariant 1..3 (tunic trim pants belt): #3c3d6e #252350 #503d3b #233935 | #a5715c #794c35 #597965 #573554 | #467e66 #295d49 #54445c #384228
+  dressVariant 1..3 (tunic trim pants belt): #3c3d6e #252350 #4a5068 #233935 | #a5715c #794c35 #4a5068 #573554 | #467e66 #295d49 #4a5068 #384228
 
 == farmerA
   #e0a878 × 3408  =              skin
@@ -54,7 +54,7 @@
   #3f5222 ×   24  #345f26        
   #2d4614 ×   12  #25521a        
   cost: as today 3 meshes, 3380 tris, 2 material kinds; ?clothes177=1 3 meshes, 3380 tris, 2 material kinds (same)
-  dressVariant 1..3 (tunic trim pants belt): #383679 #231d50 #653438 #17443a | #b47455 #794b2c #4e995d #662261 | #3e8c6f #225c4a #583c75 #3b4e1a
+  dressVariant 1..3 (tunic trim pants belt): #383679 #231d50 #3f5a85 #17443a | #b47455 #794b2c #3f5a85 #662261 | #3e8c6f #225c4a #3f5a85 #3b4e1a
 
 == farmerA_b
   #e0a878 × 2808  =              skin
@@ -73,7 +73,7 @@
   #3f5222 ×   24  #85651d        
   #2d4614 ×   12  #835c14        
   cost: as today 3 meshes, 3572 tris, 2 material kinds; ?clothes177=1 3 meshes, 3572 tris, 2 material kinds (same)
-  dressVariant 1..3 (tunic trim pants belt): #23b1af #1a7e78 #5c2b31 #17443a | #df62bd #be279b #418c4f #662261 | #6fcc29 #55911e #4d326b #3b4e1a
+  dressVariant 1..3 (tunic trim pants belt): #23b1af #1a7e78 #34507a #17443a | #df62bd #be279b #34507a #662261 | #6fcc29 #55911e #34507a #3b4e1a
 
 == lharMan
   #2a1a10 × 2964  =              shoes hair eyes
@@ -90,7 +90,7 @@
   #4e2c14 ×   24  #73261c        
   #b4954a ×   12  #baae8f        
   cost: as today 3 meshes, 3460 tris, 2 material kinds; ?clothes177=1 3 meshes, 3460 tris, 2 material kinds (same)
-  dressVariant 1..3 (tunic trim pants belt): #2a9054 #f0e0b8 #563b3c #162c27 | #a74dcc #f0e0b8 #5a8264 #432140 | #a6a630 #f0e0b8 #564463 #293319
+  dressVariant 1..3 (tunic trim pants belt): #2a9054 #f0e0b8 #4a5670 #162c27 | #a74dcc #f0e0b8 #4a5670 #432140 | #a6a630 #f0e0b8 #4a5670 #293319
 
 == lharMan_b
   #d8a880 × 2808  =              skin
@@ -106,7 +106,7 @@
   #3a2a20 ×   72  =              
   #b4954a ×   12  #baae8f        
   cost: as today 3 meshes, 3256 tris, 2 material kinds; ?clothes177=1 3 meshes, 3256 tris, 2 material kinds (same)
-  dressVariant 1..3 (tunic trim pants belt): #483461 #f0e0b8 #51382d #162c27 | #92814e #f0e0b8 #457a64 #432140 | #3c6d6f #f0e0b8 #58345d #293319
+  dressVariant 1..3 (tunic trim pants belt): #483461 #f0e0b8 #4a4a58 #162c27 | #92814e #f0e0b8 #4a4a58 #432140 | #3c6d6f #f0e0b8 #4a4a58 #293319
 
 == lharWoman
   #e0b090 × 2808  =              skin
@@ -192,7 +192,7 @@
   #f4f0e4 ×   72  =              
   #c8c0b8 ×   24  =              furDark
   cost: as today 3 meshes, 3146 tris, 2 material kinds; ?clothes177=1 3 meshes, 3146 tris, 2 material kinds (same)
-  dressVariant 1..3 (tunic trim pants belt): #816749 #f0e6d0 #514432 #f0e6d0 | #7cb5ac #f0e6d0 #4c7a74 #f0e6d0 | #94548c #f0e6d0 #5d3a58 #f0e6d0
+  dressVariant 1..3 (tunic trim pants belt): #816749 #f0e6d0 #4a3e6a #f0e6d0 | #7cb5ac #f0e6d0 #4a3e6a #f0e6d0 | #94548c #f0e6d0 #4a3e6a #f0e6d0
 
 == desertkid
   #d8a070 × 2784  =              skin
@@ -208,7 +208,7 @@
   #3a2a20 ×   72  =              
   #8f856d ×   24  #947c28        
   cost: as today 3 meshes, 2972 tris, 2 material kinds; ?clothes177=1 3 meshes, 2972 tris, 2 material kinds (same)
-  dressVariant 1..3 (tunic trim pants belt): #24bfca #2aab62 #713439 #2aab62 | #e87ec3 #bb69da #4fab63 #bb69da | #70dc36 #c3c631 #603d82 #c3c631
+  dressVariant 1..3 (tunic trim pants belt): #24bfca #2aab62 #3f5f95 #2aab62 | #e87ec3 #bb69da #3f5f95 #bb69da | #70dc36 #c3c631 #3f5f95 #c3c631
 
 == desertkid_b
   #d8a070 × 2784  =              skin
@@ -225,6 +225,6 @@
   #3a2a20 ×   72  =              
   #766534 ×   72  =              
   cost: as today 3 meshes, 3456 tris, 2 material kinds; ?clothes177=1 3 meshes, 3456 tris, 2 material kinds (same)
-  dressVariant 1..3 (tunic trim pants belt): #8d4688 #f2e2b0 #5d3c3d #f2e2b0 | #a8c07f #f2e2b0 #5a8d67 #f2e2b0 | #506da3 #f2e2b0 #5a456c #f2e2b0
+  dressVariant 1..3 (tunic trim pants belt): #8d4688 #f2e2b0 #4a5a7a #f2e2b0 | #a8c07f #f2e2b0 #4a5a7a #f2e2b0 | #506da3 #f2e2b0 #4a5a7a #f2e2b0
 
 flags: 0
