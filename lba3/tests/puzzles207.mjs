@@ -133,7 +133,6 @@ if (ONLY.includes('A')) {
   is('A ON INPUT: Baldino (TALK) builds the key; Zoé in the lamp room; his call breaks up after "first... the old keeper"; she says he must have marked the order; the objective counts the marks (0/3)', { ...a1, said: short(a1.said) }, (v) => v.key && v.room === 'lighttop' && v.body === 'zoe' && has(a1.said, /first\.\.\. the old keeper/) && has(a1.said, /marked the order somewhere/) && !has(a1.said, /what wakes us/) && /marks \(0\/3\)/.test(v.obj));
   const marks = await ev(() => game.room.keeperMarks.map((m) => ({ i: m.i, x: +m.x.toFixed(2), z: +m.z.toFixed(2) })));
   is('A ON: three marks in the room', marks, (v) => v.length === 3);
-  const dOn = await roomView();
   await shot('a-on-0-room');
   // rung 2 by dials alone: three turns, no mark read
   const t1 = await useL('dial1'); const t2 = await useL('dial2'); const t3 = await useL('dial3');
@@ -152,6 +151,7 @@ if (ONLY.includes('A')) {
   const a2 = await ev(() => { const G = game; P.settle(); for (let i = 0; i < 60 && (G.trans || G.room?.id === 'lighttop'); i++) { G.step(0.1); P.settle(); } return { room: G.room?.id, body: G.hero.body, zoeStart: !!G.flags.c2_zoeStart, marks: G.flags.p207_marks, wrong: G.flags.p207_wrong }; });
   const a3 = await toZoe();
   is('A ON: a save mid-puzzle → Continue: back in the workshop as Twinsen; Baldino (TALK) starts the segment again; the marks read and the wrong count kept (3/3), the dials as at the start', { a2, a3: { ...a3, said: short(a3.said) } }, (v) => v.a2.body !== 'zoe' && !v.a2.zoeStart && v.a2.marks === 7 && v.a2.wrong === 1 && v.a3.room === 'lighttop' && v.a3.body === 'zoe' && /marks \(3\/3\)/.test(v.a3.obj) && v.a3.dials.join() === '1,2,0');
+  const dOn = await roomView();   // (the draws: here and in the OFF run below, the same path: Continue from S1, Baldino, the room)
   const w2 = await useL('mic');
   is('A ON INPUT: a second wrong broadcast: Baldino comes back through, "Sun, wave, star"', { ...w2, said: short(w2.said) }, (v) => v.wrong === 2 && has(w2.said, /Sun, wave, star/) && !v.toasts.includes('p190_c2_mic2'));
   const w3 = await useL('mic');
@@ -168,7 +168,7 @@ if (ONLY.includes('A')) {
   const dOff = await roomView();
   await shot('a-off-0-room');
   is('A: the save taken mid-puzzle ON, loaded OFF: the segment again with the old riddle ("what wakes us"), no marks in the room, no marks line in the objective', { room: x1.room, said: short(x1.said), marks: x1m, obj: x1.obj }, (v) => v.room === 'lighttop' && has(x1.said, /what wakes us/) && !has(x1.said, /old keeper/) && v.marks === 0 && !/marks/.test(v.obj));
-  is('A: the draws in the lamp room from the stair, ON against OFF (the same moment): the marks add no mesh and at most 3 draws', { on: dOn, off: dOff, d: dOn.calls - dOff.calls, dm: dOn.meshes - dOff.meshes }, (v) => Math.abs(v.d) <= 3 && v.dm <= 1);
+  is('A: the draws in the lamp room from the stair, ON against OFF (the same path: S1 continued, the segment again): the marks add no mesh and at most 3 draws', { on: dOn, off: dOff, d: dOn.calls - dOff.calls, dm: dOn.meshes - dOff.meshes }, (v) => Math.abs(v.d) <= 3 && v.dm <= 1);
   const xw = await useL('mic');
   is('A OFF INPUT: a first wrong broadcast: Baldino gives the order at once (the old way)', { ...xw, said: short(xw.said) }, (v) => has(xw.said, /Sun, wave, star/) && v.wrong === 1);
   await useL('dial1');   // (mid-puzzle, OFF)

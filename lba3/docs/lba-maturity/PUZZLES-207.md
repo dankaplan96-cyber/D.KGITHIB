@@ -47,9 +47,15 @@ To make it the default, change the one line the file names.
 - **Now**:
   - On the way in, Zoé asks herself the order (`c2_zoe_in`, as before). Baldino's call breaks up: "The dials go in
     order, first... the old keeper... (static)". Zoé: "He must have marked the order somewhere in here."
-  - The old keeper painted white strokes on the dado under three of the windows: one, two and three. They are not in
-    order round the room (one by the stair, three past the transmitter, two by the barrels).
-  - **E at a mark** (prompt "Inspect"): Zoé reads it and says what that window looks out on.
+  - The old keeper painted white strokes on the glass of three windows, at eye height: one, two and three. They are not
+    in order round the room: one right of the transmitter, three left of it, two over the keeper's desk, by the clock.
+  - Placement was measured, not guessed: a probe projected the glazing onto the room camera's picture every 5 degrees.
+    The panes it sees face on are 170 to 280 degrees, and the transmitter covers 180 to 225, so the marks are at 172, 236
+    and 284 degrees. A first try on the dado under the sill was hidden behind the furniture, and one at the side panes
+    was seen edge-on.
+  - **E at a mark** (prompt "Inspect"): Zoé reads it and says what that window looks out on. Each prompt's point is near
+    the glass, so where she stands to read a mark it is nearer than the dials or the microphone; the desk's mark is read
+    from past the desk's far end, where nothing else is in reach.
     - One stroke: "It looks out where the sun comes up: the keeper's first look of the day."
     - Two strokes: "Right below, the sea rolls in on the rocks, wave after wave."
     - Three strokes: "Nothing out this way but open sky. When the lamp is lit, that's where the stars come out."

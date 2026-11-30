@@ -2045,7 +2045,7 @@ function buildLightTop(scene, physics) {
   //     where nothing else is in reach); mx/my/mz the mark itself; sx/sz a place to stand to read it (the tests').
   R.keeperMarks = [];
   if (P207) {
-    const paintW = MAT.paint('#f4f0e2', 0.75), stroke = new THREE.BoxGeometry(0.065, 0.4, 0.012), my = 1.48, rr = Rr + 0.07;
+    const paintW = MAT.paint('#f4f0e2', 0.75), stroke = new THREE.BoxGeometry(0.085, 0.42, 0.012), my = 1.36, rr = Rr + 0.07;
     for (const [n, deg, pDeg, pR, sDeg, sR] of [[1, 172, 172, 2.7, 172, 2.45], [2, 284, 288, 2.6, 305, 2.2], [3, 236.25, 236.25, 2.7, 236.25, 2.45]]) {
       const ph = (deg * Math.PI) / 180;
       for (let j = 0; j < n; j++) {
