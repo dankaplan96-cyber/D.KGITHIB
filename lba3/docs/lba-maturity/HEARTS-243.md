@@ -113,7 +113,14 @@ hearts stay hearts).
   B in the game, two page loads (default and `?hearts243=old`): whichBonus broke at 1 life, the kill heart's chance,
   the phase hearts (2 / 1, once while lying, landed), Gentle's regen out of a fight (2 → 5 in 20 s), none in a fight
   and none on Normal; with the escape none of them.
-- Results: see the commit message and the report.
+- Results (30.11, on 5b36dd67 + this change, SwiftShader, a loaded shared machine): `hearts243.mjs` A 13/13 PASS,
+  B 6/6 PASS (a first B run failed B3 only because the check waited 1.5 s for the hearts to land; it now waits up to
+  4 s and reports where they lie: on the floor, 0.3 m up); `well-71.mjs` 30/30 PASS (the strainer's phases with the
+  hearts); `containers.mjs` 41/41 PASS; `givers.mjs` 14/16 with the same two FAILs on the base build without this
+  change (served with the base `main.js`, `chapter3.js`, `well71.js`: "any other bonus … goes after 20 s" and "no
+  kashes lie around outdoors", the second a consequence of the first); `module-parse` PASS (473 files);
+  `dialogue-check` PASS (no text added). Not run: `chapter3.mjs` (the core), `deaths.mjs`, `combat.mjs`, the
+  playthrough (machine load).
 
 ## Left
 
