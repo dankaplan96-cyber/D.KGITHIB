@@ -18,7 +18,9 @@
 // of the fog's edge of sight (three quarters of the way from the fog's start to its end: a person there is mostly fog),
 // inside the camera's view, and not behind cover (the lines from the camera to the head and to the chest are both
 // blocked by the colliders or the ground: physics.lineOfSight). People appear only where it is false — out of the
-// view, behind a wall or a door, at the fog's edge. Where an appearance in sight cannot be put off (the chapter needs
+// view, behind a wall or a door, at the fog's edge. One exception: the story's own walks (story.seen, chapter 1's
+// walkers), whose waits must end, keep their 70 m as well (the cap below) — a chapter's people are never held up by a
+// far glimpse; for them the rule only adds the cover. Where an appearance in sight cannot be put off (the chapter needs
 // the person there now, a resident's every stop is in sight, a door), it fades in over FADE_T s: the body's material
 // (characters.js LbaMaterial) has a dissolve level, a uniform of its own (the same program, the same draws; 1 draws
 // it as before), and its small parts — eyes, mouth, kit, what it carries — come at half way.
