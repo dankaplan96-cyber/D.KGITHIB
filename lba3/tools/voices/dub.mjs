@@ -349,11 +349,18 @@ export async function sideLines(E) {
   for (const f of new Set(all.map((x) => x.file))) {
     const src = readFileSync(join(LBA3, f), 'utf8'), own = {};
     for (const m of src.matchAll(/^\s*([a-z][a-z0-9_]*):\s*\{[^\n}]*\bof:\s*'([a-z][a-z0-9_]*)'/gm)) if (('n_' + m[2]) in E) own[m[1]] = m[2];
+    // (a talk method the file dispatches by the npc's id: `if (id === 'il_jaspa') return this.jaspaTalk(npc)`, `case
+    //  'x': return this.xTalk(npc)`: a line its helpers say as the npc (after(npc, keys), say1(npc, key)) is that id's)
+    const disp = {};
+    for (const m of src.matchAll(/(?:id === '([a-z][a-z0-9_]*)'\)|case '([a-z][a-z0-9_]*)':)\s*return this\.([A-Za-z_$][\w$]*)\(npc/g)) if (('n_' + (m[1] || m[2])) in E) disp[m[3]] = m[1] || m[2];
+    const lines0 = src.split('\n');
+    const methodAt = (ln) => { for (let i = ln - 1; i >= 0; i--) { const m = /^ {2}([A-Za-z_$][\w$]*)\(npc\b[^)]*\)\s*\{/.exec(lines0[i]); if (m) return m[1]; if (/^ {2}[A-Za-z_$][\w$]*\([^)]*\)\s*\{/.test(lines0[i])) return null; } return null; };
     for (const x of all.filter((y) => y.file === f)) {
       if (got.has(x.key) || UI_KEY.test(x.key)) continue;
       let id = null;
       for (const R0 of SIDE_RULES) { const m = R0.file === f && R0.key.exec(x.key); if (m) { id = R0.id(m); break; } }
       if (!id) { const p = x.key.split('_'); for (let j = p.length; j >= 2 && !id; j--) id = own[p.slice(0, j).join('_')] || null; }
+      if (!id && x.line && /the npc$|^after$/.test(x.ctx || '')) id = disp[methodAt(x.line)] || null;
       // (a helper that speaks as the npc talked to (say1(npc, key), one(key) with the npc's own name): the speaker whose
       //  id the key holds, lf_oshra_tea Oshra's (n_lf_oshra), dx_jaspa_1 Jaspa's)
       if (!id && /the npc$|^after$/.test(x.ctx || '')) { const p = x.key.split('_'); for (let i = 0; i < p.length && !id; i++) for (let j = p.length; j > i && !id; j--) { const c = p.slice(i, j).join('_'); if (c.length > 2 && ('n_' + c) in E && speakerOf('n_' + c)) id = c; } }
