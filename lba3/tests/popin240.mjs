@@ -17,7 +17,7 @@
 //   the residents' "out of sight" for a point in plain view 75-100 m and ~120 m from Twinsen.
 // The run is made twice in one browser: `?popin240=old` (as before) and the default, compared. Automated runtime only
 // (SwiftShader). REPORT=<file.json> writes every event. ONLY_OLD=1: the old pass only; COST_ONLY=1, STAGED_ONLY=1
-// (the cost and the staged cases, no walks).
+// (the cost and the staged cases, no walks); PLACES=citadel-town,citadel-evacuation (only those walks), NO_STAGED=1.
 import { launch, open, menu, checker } from './lib/boot.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -47,13 +47,16 @@ const PLACES = [
 ];
 
 async function pass(mode) {
+  // (each pass boots with no saves: the first pass's last save would have the second build its areas at startup and
+  //  compile their programs there — a control-room screen's — which the first did not)
+  if (/^http/.test(page.url())) await page.evaluate(() => { try { localStorage.clear(); sessionStorage.clear(); } catch { /* */ } });
   await open(page, '?nocine' + (mode === 'old' ? '&popin240=old' : ''));
   await menu(page, 'new');
   await ev(PROBE); await page.waitForFunction(() => window.POP?.ready);
   const cost = await costAt();
   console.log('  ' + mode + ' cost ' + JSON.stringify({ ...cost, programKeys: cost.programKeys.length }));
   const out = [];
-  if (WALKS) for (const P0 of PLACES) {
+  if (WALKS) for (const P0 of PLACES.filter((p) => !process.env.PLACES || process.env.PLACES.split(',').includes(p.area))) {
     const r = await ev(async ([pl, save, ways]) => {
       const G = game, PS = window.__popin240; POP.on = false;
       localStorage.setItem('lba3_save_v1', save); G.startContinue(); P.settle();
@@ -109,7 +112,7 @@ async function pass(mode) {
     console.log('  ' + mode + ' ' + JSON.stringify(r));
     out.push(r);
   }
-  const staged = COST_ONLY ? null : await stagedCases();
+  const staged = COST_ONLY || process.env.NO_STAGED ? null : await stagedCases();
   if (staged) console.log('  ' + mode + ' staged ' + JSON.stringify(staged));
   const res = await ev(() => ({ events: POP.events, late: POP.late, frames: POP.frames, drawnSum: POP.drawnSum, fades: window.__popin240?.fades ?? null, deferred: window.__popin240?.deferred ?? null, err: POP.err || null }));
   return { places: out, staged, cost, ...res };
@@ -250,7 +253,7 @@ if (neu && WALKS) {
   check(`walks: with the default nobody is shown by the game within ${POP_NEAR} m of the camera in plain view without a fade (before: ${near(walkEv(old)).length})`, near(walkEv(neu)).length === 0, near(walkEv(neu)).slice(0, 12));
   check('the people drawn per frame on the walks: no more than before (+5 % for the walks\' own differences)', neu.drawnSum / neu.frames <= 1.05 * old.drawnSum / old.frames, { old: (old.drawnSum / old.frames).toFixed(2), new: (neu.drawnSum / neu.frames).toFixed(2) });
 }
-if (neu && !COST_ONLY) {
+if (neu && !COST_ONLY && neu.staged) {
   const S = neu.staged, cases = Object.entries(S).filter(([k]) => /^S[123]/.test(k));
   const st = (R) => R.events.filter((e) => e.staged);
   const bad = (R) => st(R).filter((e) => e.why === 'game' && !e.covered && !e.faded && e.d < 100);
