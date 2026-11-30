@@ -96,11 +96,11 @@ To make it the default, change the one line the file names.
   - **A second warm fill**: "It's the pond's bed that's hot. The water coming in hasn't touched it yet." The star moves
     to the rim by the pipe.
   - **A third**: "The pump's pipe, then."
-  - **Fill within 2.6 m of the pipe's end**, either side of it: "Straight from the pipe, before the pond gets to it.
+  - **Fill within 3 m of the pipe's end** (about 5 m of rim), either side of it: "Straight from the pipe, before the pond gets to it.
     Cool." The jar is full.
 - **Completion**: `c5_water`, then Brosk's shovel, as before.
 - **Flag** (new): `p205_warm`, the warm fills so far.
-- **Safety**: if the pump is not running (no pour), any fill counts, as before.
+- **Safety**: if the pump was never fixed (`c4_pump` unset, so nothing pours in), any fill counts, as before.
 - **Cost**: the pour is two meshes with one material, drawn only with the switch on (measured: §4).
 - **Files**: `story/steam.js` (`coolAsked`, `atPour`, `pourSpot`, `warmFill`, Brosk's lines, the star, the objective);
   `desert.js` (`R.oasisPipe`, the pour).

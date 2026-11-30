@@ -29,13 +29,13 @@ const { check, done } = checker({ info: 'always' });
 const ev = (f, a) => page.evaluate(f, a);
 const iso = (s) => console.log('ISO  ' + s);
 const is = (label, v, ok) => { check(label, !!ok(v), v); return v; };
-// a play-camera picture; `view` puts him off to one side so the camera sees past him (pier: north of the coil, looking
-// south-west at Doran and the coil; pond: on the rim beside the pipe, looking along it), then back where he stood
+// a play-camera picture; `view` puts him off to one side so the camera sees past him (pier: beyond the coil, seaward,
+// looking back at Doran and the coil; pond: at the rim's old spot, looking at the pipe's end), then back where he stood
 const shot = async (n, view = null) => {
   if (!SHOTS) return;
   const back = await ev((view) => { const G = game, h = G.hero, was = { x: h.pos.x, z: h.pos.z, a: h.angle };
-    if (view === 'pier') { const R = G.rooms.desert.rope; T.tp(R.x + 2.2, R.z + 2.2, R.x - 0.6, R.z - 0.4); }
-    if (view === 'pond') { const D = G.rooms.desert, O = D.oasis, P0 = D.oasisPipe, dx = P0.x - O.x, dz = P0.z - O.z, d = Math.hypot(dx, dz); T.tp(O.x + dx / d * 10.5 - dz / d * 2.2, O.z + dz / d * 10.5 + dx / d * 2.2, P0.x, P0.z); }
+    if (view === 'pier') { const R = G.rooms.desert.rope; T.tp(R.x - 2.7, R.z + 1.0, R.x, R.z - 0.2); }
+    if (view === 'pond') { const D = G.rooms.desert, E = D.oasisEdge, P0 = D.oasisPipe; T.tp(E.x + 0.6, E.z + 0.4, P0.x, P0.z); }
     G.camRig.lba && (G.camRig.lba.init = false); for (let i = 0; i < 8; i++) G.step(0.1); G.renderer.render(); return view ? was : null; }, view);
   await page.screenshot({ path: path.join(SHOTS, n + '.jpg'), type: 'jpeg', quality: 80, timeout: 240000 }).catch((e) => console.log('  shot failed ' + e.message));
   if (back) await ev((w) => { const h = game.hero; h.pos.set(w.x, game.physics.groundAt(w.x, w.z), w.z); h.angle = w.a; game.step(0.2); }, back);
@@ -211,7 +211,7 @@ if (ONLY.includes('B')) {
   is('B ON: the pour at the pipe drawn (the pump running): +2 draws at the spot at most', dr, (v) => v.vis && v.d >= 0 && v.d <= 2);
   await shot('b-on-2-pour', 'pond');
   const b6 = await fillAt('pour', 'b-on-3-cool');
-  is('B ON INPUT: the jar filled (E) on the rim by the pipe, under its pour: cool; the jar of water', b6, (v) => v.prompt === 'c5fill' && v.water && v.dPipe < 2.6 && has(v.said, /Straight from the pipe/));
+  is('B ON INPUT: the jar filled (E) on the rim by the pipe, under its pour: cool; the jar of water', b6, (v) => v.prompt === 'c5fill' && v.water && v.dPipe < 3.0 && has(v.said, /Straight from the pipe/));
   const b7 = await talkBrosk();
   is('B ON INPUT: Brosk (TALK): the shovel for the jar', b7, (v) => v.shovel && has(v.said, /A fair trade/));
 

@@ -18,7 +18,7 @@ import { alongPoint } from './edgereach.js';
 import { P205 } from '../puzzles205.js';   // (PUZZLES-205, ?puzzles205=1: Brosk wants cool water; the pond is warm from underneath)
 import '../text/puzzles205.js';
 
-const POUR_R = 2.6;   // (PUZZLES-205: from the pipe's end over the pond, how near the jar is filled from its pour: either side of the pipe)
+const POUR_R = 3.0;   // (PUZZLES-205: from the pipe's end over the pond, how near the jar is filled from its pour: either side of the pipe, ~5 m of rim)
 
 const GOOD = { 1: true, 2: false, 3: true, 4: true };
 // (WC-1) the glider's spot for its departure film, from the buried hall's centre (desert.js R.ruins), and the spot it is
@@ -467,8 +467,10 @@ export class Steam extends ChapterBase {
   // c5_water is the jar filled, in both modes. With the pump never fixed (c4_pump unset: no pour) any fill counts, as before.
   coolAsked() { const D = this.game.regions?.built('desert'); return P205 && !!this.f.c4_pump && !!D?.oasisPipe; }   // (the pump fixed in chapter 4: it pours)
   atPour() { const P = this.D.oasisPipe, h = this.game.hero.pos; return Math.hypot(h.x - P.x, h.z - P.z) < POUR_R; }
-  // the rim's point by the pipe's end, where he stands to catch its pour (the star's place after the third hint)
-  pourSpot() { const D = this.D, O = D.oasis, P = D.oasisPipe, dx = P.x - O.x, dz = P.z - O.z, d = Math.hypot(dx, dz) || 1, r = O.r + 0.9; return { x: O.x + dx / d * r, z: O.z + dz / d * r }; }
+  // the rim's point by the pipe's end, where he stands to catch its pour (the star's place after the second warm fill):
+  // 8 degrees round from the pipe toward the village side, clear of the pipe's rail and of the pump tower, whose legs
+  // stand between the play camera and the rim straight under the pipe (2.3 m from the pipe's end: inside POUR_R)
+  pourSpot() { const D = this.D, O = D.oasis, P = D.oasisPipe, a = Math.atan2(P.z - O.z, P.x - O.x) - 0.14, r = O.r + 0.9; return { x: O.x + Math.cos(a) * r, z: O.z + Math.sin(a) * r }; }
   warmFill() {
     const g = this.game, f = this.f, n = (f.p205_warm = (f.p205_warm || 0) + 1);
     g.audio.play('trickle');
