@@ -114,6 +114,7 @@ const GOAL_FACE = 0.25, GOAL_R = 1.0, GOAL_R_NPC = 0.4;
 const FACE_THING = 0.5, FACE_NPC = 0.78, LINE_ALONG = 0.2, GOAL_KEEP = 0.85;
 // P172: the states the pause menu opens from (and returns to); a door's fade queues it (Game.pause)
 const PAUSE_FROM = new Set(['play', 'dialog', 'cutscene']);
+const FS_ESC_MS = 400;   // (MENU-BTN: an Esc this soon after leaving fullscreen opened the menu does not close it)
 // P162: a thing he faces within ~70° (REACH_FACE) answers up to REACH_MORE m past its reach (findInteractable's consider);
 // a container (giverInReach) the same, faced
 const REACH_FACE = 0.34, REACH_MORE = 0.5;
@@ -2063,7 +2064,24 @@ class Game {
       if (k >= 0 && k !== this.menuSel) { this.menuSel = k; this.focusMenu(); }
     };
     for (const el of document.querySelectorAll('.screen')) if (el.id !== 'settings' && el.id !== 'loading') { el.addEventListener('pointermove', pickSlot); el.addEventListener('pointerdown', pickSlot); }
-    $('#pausebtn').addEventListener('click', () => this.pause());
+    // MENU-BTN: the HUD's menu button opens the pause menu (play only: out of play #hud.busy hides it). It never takes
+    // the keyboard's focus (Enter, Recenter, would press it again under the game), and the click is the button's alone
+    // (the canvas under it never sees it: no attack)
+    { const pb = $('#pausebtn');
+      pb.addEventListener('mousedown', (e) => e.preventDefault());
+      pb.addEventListener('click', () => { pb.blur(); if (this.state === 'play') this.pause(); }); }
+    // MENU-BTN: leaving fullscreen in play pauses (on itch.io Esc leaves the embedded fullscreen and the game never sees
+    // the key). A page in a frame (itch.io's embed) may be made fullscreen by the page round it, and then it hears no
+    // fullscreenchange of its own: there the frame going from the screen's size to a smaller one counts the same
+    const fsLeft = () => { if (!(document.fullscreenElement || document.webkitFullscreenElement)) this.leftFullscreen(); };
+    document.addEventListener('fullscreenchange', fsLeft);
+    document.addEventListener('webkitfullscreenchange', fsLeft);
+    let framed = false; try { framed = window.top !== window; } catch { framed = true; }
+    if (framed) {
+      const full = () => typeof screen !== 'undefined' && innerWidth >= screen.width - 8 && innerHeight >= screen.height - 8;
+      let was = full();
+      addEventListener('resize', () => { const f = full(); if (was && !f) this.leftFullscreen(); was = f; });
+    }
     // a story scene stops when the window loses focus (its music would run on without the picture)
     document.addEventListener('visibilitychange', () => {
       if (document.hidden && this.state === 'cinematic') this.pause();
@@ -2223,6 +2241,12 @@ class Game {
       addEventListener('keydown', k, true);
     } else this.hud?.toast?.('pad_lost_toast');
   }
+  // MENU-BTN: out of fullscreen during play: the pause menu (not over a menu, a talk, a story scene or the title)
+  // (a browser that also hands the page the Esc that left fullscreen, before or after the event: that Esc must not
+  //  close the menu it opened again — the pause menu's Back waits FS_ESC_MS)
+  leftFullscreen() {
+    if (this.state === 'play' && !this.screen && this.hero && !this.cine) { this.pause(); if (this.state === 'pause') this._fsPauseAt = performance.now(); }
+  }
   setPadLostLine(on) { const el = typeof document !== 'undefined' && document.getElementById('pause-padlost'); if (!el) return; el.textContent = on ? t('pad_lost_pause') : ''; el.classList.toggle('hidden', !on); }
   pause() {
     if (this._padLostPause) { this._padLostPause = false; this.setPadLostLine(false); }
@@ -2231,6 +2255,7 @@ class Game {
     if (!PAUSE_FROM.has(this.state)) return;
     this._pauseWanted = false;
     this.pausedFrom = this.state;
+    if (this.state === 'play') this.tutorial?.finish?.('menu');   // (MENU-BTN: the menu tip is learned)
     this.pauseThumb = null; this._thumbTok = (this._thumbTok || 0) + 1;
     this.setState('pause');
     this.showScreen('pause');
@@ -2697,6 +2722,7 @@ class Game {
       Object.assign(this.input.tune.pad, { sens: s.padCamSens, dead: s.padDead }, inv(s.padInvert));
       this.input.padStyle = s.padGlyphs; this.input.rumbleOn = s.padRumble === 'on'; }
     if (changed('padKeys')) this.padSwaps = applyPadBindings(s.padKeys || {});   // (ORDER-90: the pad's rebound buttons)
+    this.hud?.menuBtn?.();   // (MENU-BTN: the button's key after a rebind; it writes only on a change)
     if (changed('lang') || changed('keys')) {
       setLang(s.lang);
       document.documentElement.lang = s.lang;
@@ -3787,7 +3813,7 @@ class Game {
       case 'pause': case 'gameover': case 'ending':
         // a grace period, so a key still held from the last line of dialogue doesn't press a button
         if (this.state !== 'pause' && this.screenT < 1.2) { this.screenT += dt; break; }
-        if (!this.menuNav() && this.state === 'pause' && input.menu('back') && (this.screen === 'pause' || this.screen === 'benchres')) this.act('resume');
+        if (!this.menuNav() && this.state === 'pause' && input.menu('back') && (this.screen === 'pause' || this.screen === 'benchres') && !(performance.now() - (this._fsPauseAt || -1e9) < FS_ESC_MS && input.lastKey === 'Escape')) this.act('resume');
         break;
       case 'cinematic':
         if (input.pressed('pause')) { this.pause(); break; }

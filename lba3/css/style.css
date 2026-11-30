@@ -75,7 +75,18 @@ kbd { display: inline-block; min-width: 24px; padding: 1px 7px; border-radius: 6
 #bossbar { position: absolute; top: 64px; left: 50%; transform: translateX(-50%); width: min(460px, 70vw); text-align: center; font-weight: 700; text-shadow: 0 2px 4px #000; letter-spacing: 0.04em; }
 #bossbar div { height: 12px; margin-top: 4px; background: rgba(0, 0, 0, 0.6); border: 2px solid #b8862b; border-radius: 6px; overflow: hidden; }
 #bossbar i { display: block; height: 100%; background: linear-gradient(90deg, #ff3a2a, #ff9a3a); transition: width 0.25s; }
-#pausebtn { position: absolute; top: 16px; left: 50%; transform: translateX(-50%); pointer-events: auto; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); background: var(--panel); color: var(--ink); font-weight: 900; cursor: pointer; }
+/* MENU-BTN (the user, 30.11: on itch.io a new tester "couldn't find the menu in play": Esc leaves the embedded
+   fullscreen there). The menu button: top right in both HUD styles, a small framed ≡ with its key (P) in a badge at its
+   corner; in play only (#hud.busy hides it: dialogue, scenes, menus); never takes the keyboard's focus (tabindex -1, main.js:
+   Enter is Recenter). The goal panel stands beside it. Same place in Hebrew (HE-LTR: only the text turns). */
+#pausebtn { position: absolute; top: max(14px, env(safe-area-inset-top)); right: max(14px, env(safe-area-inset-right)); pointer-events: auto; width: 38px; height: 38px; padding: 0; display: flex; align-items: center; justify-content: center; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.45); background: var(--panel); color: var(--ink); cursor: pointer; opacity: 0.8; transition: opacity 0.15s, background-color 0.15s, border-color 0.15s, transform 0.08s; }
+#pausebtn .mb-ico { width: 22px; height: 22px; filter: drop-shadow(0 1px 1px #000); }
+#pausebtn .mb-key { position: absolute; left: -7px; bottom: -7px; line-height: 1; pointer-events: none; }
+#pausebtn .mb-key kbd { margin: 0; min-width: 15px; padding: 1px 4px; font-size: 10px; line-height: 1.25; border-radius: 4px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.7); }
+#pausebtn:hover { opacity: 1; border-color: var(--accent); background-color: rgba(10, 20, 30, 0.92); }
+#pausebtn:active { transform: scale(0.93); background-color: rgba(255, 207, 74, 0.28); }
+#objective { inset-inline-end: 64px; }   /* (beside the menu button) */
+@media (pointer: coarse) { #pausebtn { width: 44px; height: 44px; } #pausebtn .mb-ico { width: 26px; height: 26px; } }
 /* (PACE-SIM: the red edge is drawn once, on a layer of its own, and only its opacity is animated — on the compositor.
    It was the box-shadow itself that was animated: the whole screen's 160 px blur repainted every frame for 0.6 s after
    each blow, the combat route's late frames on the laptop. hud.js hurt() plays the fade) */
@@ -198,6 +209,7 @@ body.hud-busy #touch { visibility: hidden; }
   #toast { top: 200px; }   /* (UI-PASS: under the goal panel, not over it) */
   .bar { width: min(240px, 36vw); }   /* (clear of the pause button in the middle) */
   #minimap { width: 110px; height: 110px; top: 16px; bottom: auto; }
+  body:not(.hud-lba) #pausebtn { right: 134px; }   /* (MENU-BTN: the minimap has the corner here; the button beside it) */
   .beh { width: 50px; }
   .beh .lbl { font-size: 10.5px; }
   .beh .k { font-size: 11px; }
@@ -255,14 +267,14 @@ html[lang="he"] { --txs: 1.1; }
 #shop button.sel, #shop button:hover { background: linear-gradient(0deg, #6a0c00, #d24a00 60%, #ffb43a); border-color: #fff; }
 
 /* incrust HUD: hidden until something changes */
-body.hud-lba #minimap, body.hud-lba #behaviour, body.hud-lba #pausebtn { display: none; }
+body.hud-lba #minimap, body.hud-lba #behaviour { display: none; }
+body.hud-lba #pausebtn { border-radius: 0; background-color: rgba(0, 0, 0, 0.6); border-color: rgba(255, 255, 255, 0.8); }   /* (MENU-BTN: the LBA HUD's square white frame) */
 body.hud-lba #objective { border-radius: 0; background: rgba(0, 0, 0, 0.72); border: 1px solid rgba(255, 255, 255, 0.8); backdrop-filter: none; }
 body.hud-lba #stats { opacity: 0; transform: translateY(-6px); transition: opacity 0.35s, transform 0.35s; }
 body.hud-lba #stats.show { opacity: 1; transform: none; }
 body.hud-lba #prompt { border-radius: 0; background: rgba(0, 0, 0, 0.6); border: 1px solid rgba(255, 255, 255, 0.8); }
 body.hud-lba .bar { border-radius: 0; border: 1px solid #fff; }
 body.hud-lba .toast { border-radius: 0; background: rgba(0, 0, 0, 0.88); border: 1px solid rgba(255, 255, 255, 0.85); }
-@media (pointer: coarse) { body.hud-lba #pausebtn { display: block; } }
 
 #floats { position: fixed; inset: 0; pointer-events: none; z-index: 3; }
 .float { position: absolute; transform: translate(-50%, -50%); font-weight: 900; font-size: 22px; color: #ffe35a; text-shadow: 2px 2px 0 #000, -1px -1px 0 #000; white-space: nowrap; }
