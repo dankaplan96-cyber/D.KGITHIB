@@ -13,7 +13,8 @@ const log = (...a) => console.log(...a);
 const is = (label, v, ok) => { check(label, !!ok(v), v); return v; };
 const shot = async (n) => { await ev(() => game.renderer.render()); await page.screenshot({ path: n, timeout: 180000 }); };
 const boot = async (mode) => {
-  await page.goto((process.env.GAME_URL || 'http://localhost:8123/') + '?nocine', { waitUntil: 'load', timeout: 180000 });
+  // (QUERY=puzzles205=1: the suite once with a URL switch on)
+  await page.goto((process.env.GAME_URL || 'http://localhost:8123/') + '?nocine' + (process.env.QUERY ? '&' + process.env.QUERY : ''), { waitUntil: 'load', timeout: 180000 });
   await page.waitForFunction(() => window.game && document.querySelector('#loading').classList.contains('hidden'), null, { timeout: 240000 });
   await page.evaluate(() => { game.testFreeze = true; });
   if (mode) await page.click(`[data-act="${mode}"]`, { timeout: 180000 });
@@ -55,7 +56,10 @@ is('chapter 5 (steam) starts at Kesh on Desert Island, in play, an objective set
   G.hero.hasBall = true; G.story.nextChapter(); G.step(0.5); T.talkAll(); return [G.flags.chapterKey, G.room?.id, G.state, T.obj()]; }), (v) => v[0] === 'steam' && v[1] === 'desert' && v[2] === 'play' && v[3].length > 0);
 await shot('C5-00-kesh.png');
 is("the trader's jar, the objectives set", await ev(() => { T.talk('dtrader'); return [game.flags.c5_jar, T.obj()]; }), (v) => v[0] === true && v[1].length > 0);
-is('the jar filled at the oasis', await ev(() => { const e = game.rooms.desert.oasisEdge; T.useAt(e.x, e.z); return [game.flags.c5_water]; }), (v) => v[0] === true);
+// (PUZZLES-205, QUERY=puzzles205=1: the rim gives warm water; the jar is filled cool under the pump pipe's pour, by input)
+const P205 = /puzzles205=1/.test(process.env.QUERY || '');
+if (P205) is('PUZZLES-205: the jar filled at the old spot is warm (poured back)', await ev(() => { game.story.applyFlags(); game.step(0.3); P.settle();   /* (ISO: the pump and the full oasis as their flags have them, as a load or chapter 4 leaves them; this suite jumps in by flags) */ const e = game.rooms.desert.oasisEdge; P.use(e.x, e.z, { kind: 'c5fill', near: 1.0 }); P.settle(); return [game.flags.c5_water, game.flags.p205_warm]; }), (v) => v[0] !== true && v[1] === 1);
+is('the jar filled at the oasis', await ev((p205) => { const e = p205 ? game.story.cur.pourSpot() : game.rooms.desert.oasisEdge; if (p205) { P.use(e.x, e.z, { kind: 'c5fill', near: 1.0 }); P.settle(); } else T.useAt(e.x, e.z); return [game.flags.c5_water]; }, P205), (v) => v[0] === true);
 is('the shovel from the trader', await ev(() => { T.talk('dtrader'); return [game.flags.c5_shovel, T.obj()]; }), (v) => v[0] === true);
 is("the ruins' door dug out, an objective set", await ev(() => { const d = game.rooms.desert.ruins.door; T.useAt(d.x, d.z + 1.2); game.step(1.5); T.talkAll(); return [game.flags.c5_dug, T.obj()]; }), (v) => v[0] === true && v[1].length > 0);
 is('into the condenser hall', await ev(() => { const G = game, d = G.rooms.desert.ruins.door; T.tp(d.x, d.z + 1.6); G.step(0.3); T.tp(d.x, d.z); G.step(1.6); T.talkAll(); return G.room?.id; }), (v) => v === 'condA');

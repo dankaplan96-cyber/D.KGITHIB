@@ -25,6 +25,8 @@ import '../text/ch4.js';
 import '../text/stuck190.js';
 import { alongPoint } from './edgereach.js';
 import { TestThread } from './digtest.js';
+import { P205 } from '../puzzles205.js';   // (PUZZLES-205, ?puzzles205=1: Doran asleep against Hesk's rope)
+import '../text/puzzles205.js';
 
 const STORM_PERIOD = 50, STORM_LEN = 28; // (CH4-STORM: the calm between storms 45 → 22 s) // seconds (game time) between storms, and how long one blows
 const CODES = ['c4_code_147', 'c4_code_417', 'c4_code_741'];   // the keypad: three orders of its worn keys (the notebook: 4-1-7)
@@ -117,7 +119,9 @@ export class Dig extends ChapterBase {
       case 'dtrader': return S.trader;
       case 'weaver': return S.weaver;
       // (0.85 m in from the pier's rope rail at dock.z + 1.75: at + 1.4 his body stood through the rail)
-      case 'doran': return { x: D.dock.x + 1.2, z: D.dock.z + 0.9, a: Math.PI / 2 };
+      // (PUZZLES-205: once Hesk has asked for the rope, Doran has dozed off with his back against it, until it is taken;
+      //  eased out from under him in Discreet he sleeps on there)
+      case 'doran': return this.doranDozing() ? this.doranAtRope() : { x: D.dock.x + 1.2, z: D.dock.z + 0.9, a: Math.PI / 2 };
       // everyone else stays where the earlier chapters left them
     }
     return undefined;
@@ -165,7 +169,7 @@ export class Dig extends ChapterBase {
     const pu = D.pump;
     if (f.c4_started && pu.state === 'jammed') consider(dist(pu.x, pu.z), 3.7, { kind: 'c4listen', label: 'p_listen' });
     if (pu.state === 'leak') consider(dist(pu.joint.x, pu.joint.z), 1.5, { kind: 'c4joint', label: 'p_push' });
-    if (f.c4_heskAsk && !f.c4_rope) consider(dist(D.rope.x, D.rope.z), 1.4, { kind: 'c4rope', label: 'p_rope' });
+    if (f.c4_heskAsk && !f.c4_rope) consider(dist(D.rope.x, D.rope.z), 1.4, { kind: 'c4rope', label: this.doranOnRope() && h.behaviour === 'discreet' ? 'p205_p_ease' : 'p_rope' });
     if (f.c4_ilka && !f.c4_notebook && !this.deskSpot()) consider(dist(D.post.desk.x, D.post.desk.z), 1.5, { kind: 'c4desk', label: 'p_desk' });   // (only if the office has no room)
     if (!f.c4_digOpen) consider(dist(D.dig.gate.x, D.dig.gate.z), 1.8, { kind: 'c4gate', label: 'p_code' });
     // the carving over the temple's door (five vents breathing), from the bottom of the dig
@@ -187,8 +191,8 @@ export class Dig extends ChapterBase {
     if (this.test.interact(it)) return true;
     switch (it.kind) {
       case 'c4rope':
-        f.c4_rope = true; D.rope.setVisible(false); g.found('ropecoil', 'c4_toast_rope');
-        this.chain([['hero', 'c4_rope_got']], () => { g.updateObjective(); g.save(false); });
+        if (this.doranOnRope()) return this.ropeUnderDoran();
+        this.takeRope();
         return true;
       case 'c4desk':
         f.c4_notebook = true; g.found('notebook', 'c4_toast_notebook');
@@ -221,7 +225,12 @@ export class Dig extends ChapterBase {
     if (this.test.talk(npc)) return true;   // (CAMPAIGN-4: Dallan at the test stand)
     const c = (lines, done) => { this.chain(lines, done); return true; };
     switch (id) {
-      case 'doran': return c([['doran', 'c4_doran_1']]);
+      case 'doran':
+        // (PUZZLES-205: asleep against the rope he only snores; after the rope he dreams, or grumbles if he was woken)
+        if (this.doranOnRope()) return c([['doran', 'p205_doran_snore'], ...(f.p205_tug ? [] : [['hero', 'p205_tw_asleep']])]);
+        if (this.doranDozing()) return c([['doran', 'p205_doran_dream']]);
+        if (P205 && f.p205_woke) return c([['doran', 'p205_doran_after']]);
+        return c([['doran', 'c4_doran_1']]);
       case 'dkid': case 'dtrader': { const l = this.keshLines(id); return l.length ? c(l, () => g.updateObjective()) : false; }
       case 'weaver': return c([['weaver', f.c4_pump ? 'c4_weaver_2' : 'c4_weaver_1']]);
       case 'tarra':
@@ -253,7 +262,7 @@ export class Dig extends ChapterBase {
   talkHesk(c) {
     const f = this.f, at = f.c4_yacht || 'village';
     if (!f.c4_trust) return c([['hesk', 'c4_hesk_idle']]);
-    if (!f.c4_rope) return c([['hesk', f.c4_heskAsk ? 'c4_hesk_wait' : 'c4_hesk_1'], ...(f.c4_heskAsk ? [] : [['hesk', 'c4_hesk_rope']])], () => { f.c4_heskAsk = true; this.game.updateObjective(); });
+    if (!f.c4_rope) return c([['hesk', f.c4_heskAsk ? 'c4_hesk_wait' : 'c4_hesk_1'], ...(f.c4_heskAsk ? [] : [['hesk', 'c4_hesk_rope']])], () => { f.c4_heskAsk = true; if (P205) this.story.refreshCast({ walk: true }); this.game.updateObjective(); });   // (PUZZLES-205: Doran to his nap on the coil)
     let to = null, key = null, line = null;
     if (at === 'village' && !f.c4_ilka) { to = 'camp'; key = 'toCamp'; line = f.c4_rode ? 'c4_hesk_camp' : 'c4_hesk_2'; }
     else if (at === 'village' && f.c4_ilka) { to = 'dig'; key = 'toDig'; line = 'c4_hesk_dig'; }
@@ -262,6 +271,39 @@ export class Dig extends ChapterBase {
     if (!to) return c([['hesk', 'c4_hesk_idle']]);
     return c([['hesk', line]], () => this.ride(key, to));
   }
+  // ---------------------------------------------------------------- PUZZLES-205: the rope under a sleeping Doran
+  // Hesk sends him to the coil on the pier; Doran, who waits there for him, has dozed off with his back against it. A tug
+  // (Normal or Athletic) only makes him grip it in his sleep; the second tug says to go gently and shows the Discreet key;
+  // in Discreet it eases out from under him and he sleeps on; Aggressive, or a third tug, wakes him and he lets it go.
+  // Flags: p205_tug (tugs so far), p205_woke / p205_sneak (how it ended); c4_rope is the rope taken, in both modes.
+  doranOnRope() { const f = this.f; return P205 && this.isCur() && !!f.c4_heskAsk && !f.c4_rope && !f.p205_woke; }
+  doranDozing() { return this.doranOnRope() || (P205 && this.isCur() && !!this.f.p205_sneak); }
+  // sat on the planks with his back to the coil, facing along the pier toward the land (the doze pose leans back)
+  doranAtRope() { const R = this.D?.rope; return R ? { x: R.x - 0.55, z: R.z, a: -Math.PI / 2, anim: 'doze' } : null; }
+  ropeUnderDoran() {
+    const g = this.game, f = this.f, h = g.hero, beh = h.behaviour;
+    if (beh === 'discreet') {
+      h.act('use', 1.2, () => { f.p205_sneak = true; this.takeRope([['hero', 'p205_tw_sneak']]); }, 0.6);
+      return true;
+    }
+    const n = beh === 'aggressive' ? 3 : (f.p205_tug = (f.p205_tug || 0) + 1);
+    h.act('use', 0.6, null, 0.3);
+    if (n >= 3) {
+      f.p205_woke = true;
+      const d = this.npc('doran'); if (d) d.forceAnim = null;
+      this.chain([['doran', 'p205_doran_woke']], () => this.takeRope());
+      return true;
+    }
+    if (n === 1) this.chain([['doran', 'p205_doran_grip'], ['hero', 'p205_tw_tug1']], () => g.save(false));
+    else this.chain([['doran', 'p205_doran_grip2'], ['hero', 'p205_tw_tug2']], () => { g.hud.toast('tut_discreet', { k: g.hud.key('b4') }, 4200); g.save(false); });
+    return true;
+  }
+  takeRope(lines = []) {
+    const g = this.game, f = this.f, D = g.regions?.built('desert');
+    f.c4_rope = true; D?.rope.setVisible(false); g.found('ropecoil', 'c4_toast_rope');
+    this.chain([...lines, ['hero', 'c4_rope_got']], () => { if (P205) this.story.refreshCast({ walk: true }); g.updateObjective(); g.save(false); });
+  }
+
   ride(key, to) {
     const g = this.game, f = this.f, D = this.D;
     const hesk = this.npc('hesk');
