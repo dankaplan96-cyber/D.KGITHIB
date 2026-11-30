@@ -10,7 +10,7 @@
 //   2. Voice Style: two buttons, English (real) and Twinsunian (expressive); a saved 'classic' loads as English,
 //      a saved 'expressive' (voiceV 5) stays Twinsunian
 // Automated runtime only (SwiftShader, headless Chromium): nothing here says how a voice sounds.
-import { launch, open, menu, checker } from './lib/boot.mjs';
+import { launch, open, menu, checker, optional } from './lib/boot.mjs';
 const { check, done } = checker({ info: 'always' });
 const D = await import('../tools/voices/dub.mjs');
 
@@ -24,7 +24,12 @@ check('0. the Dino-Fly\'s text is read: Twinsen\'s df_hi and df_rest are collect
   { lines: df.map((e) => e && { name: e.name, file: M.lines[e.name]?.file, pack: M.packs?.at?.[e.name]?.p }), staged: staged.map((s) => s.key) });
 
 // ---- 1. the yard, the start of a new game
+// (as published: only the packs ship, every line's own file answers 404, so the yard's lines must come from a pack)
+optional(/assets\/voice-el\/(?!pack-)[^/?]+\.mp3/, 'as the published builds: a line\'s own file is not shipped, only the packs');
 const { browser, context, page } = await launch();
+await context.route(/assets\/voice-el\/(?!pack-)[^/?]+\.mp3$/, (route) => route.fulfill({ status: 404, body: '' }));
+const NET = [];
+page.on('request', (r) => { const m = r.url().match(/assets\/voice-el\/([^/?]+)/); if (m) NET.push(m[1]); });
 await context.addInitScript(() => { window.__undubbed = []; });
 await open(page, '?nocine');
 await menu(page, 'new');
@@ -47,8 +52,10 @@ const S1 = await page.evaluate(async () => {
   return { chapter: G.story.cur?.key, heard: B.heard.filter((x) => x.i >= h0).map((x) => ({ key: x.key, how: x.how, why: x.why, file: x.sig, text: x.text.slice(0, 40) })), undubbed: window.__undubbed.filter((u) => u.speaker === 'hero' || u.speaker === 'dinofly') };
 });
 const tw = S1.heard?.filter((h) => h.key === 'n_hero') || [];
-check('1. at the start of the game Twinsen talks to the Dino-Fly: his two lines play their dubbed files (df_hi, df_rest), the Dino-Fly\'s rumble is Twinsunian; no line of Twinsen\'s is in the undubbed record',
-  S1.chapter === 'well' && tw.length === 2 && tw.every((h) => h.how === 'real') && tw[0].file === 'df_hi' && tw[1].file === 'df_rest'
+S1.packsFetched = [...new Set(NET.filter((f) => f.startsWith('pack-')))];
+S1.dfPack = df.map((e) => e && M.packs?.at?.[e.name]?.p);
+check('1. at the start of the game Twinsen talks to the Dino-Fly: his two lines play their dubbed files (df_hi, df_rest) from the well\'s first pack (line files 404, as published), the Dino-Fly\'s rumble is Twinsunian; no line of Twinsen\'s is in the undubbed record',
+  S1.chapter === 'well' && S1.dfPack.every((p) => p === 'well-1') && tw.length === 2 && tw.every((h) => h.how === 'real') && tw[0].file === 'df_hi' && tw[1].file === 'df_rest'
   && S1.heard.some((h) => h.key === 'n_dinofly' && h.how === 'expr') && !S1.undubbed.some((u) => u.speaker === 'hero'), S1);
 
 // ---- 2. Voice Style: English and Twinsunian; Classic gone, a saved 'classic' is English
