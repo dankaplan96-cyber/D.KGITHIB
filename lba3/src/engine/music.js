@@ -84,14 +84,35 @@ const BAR_WAIT = 3.2; // s: the longest a change of place waits for the old trac
 // still on its way plays the moment it arrives.
 const EARLY = { manifest: null, bytes: new Map() };
 const musicUrl = () => (typeof window !== 'undefined' && window.LBA_MUSIC_URL) || 'assets/music/';
+
+// MUSIC-208 (a tester: "too bright"; docs/lba-maturity/MUSIC-208.md): "mysterious" variants of the pieces heard most in
+// the first hours, rendered as <track>_m (tools/music/tracks/*_m.py: the same length, loop points, bar lines and loudness).
+// Only with ?music208=1 (index.html sets window.LBA_MUSIC208 and preloads the title's variant); without it, or with
+// ?music208=old, every place plays exactly what it played before. With it, the manifest entry of each track below is
+// replaced by its variant's, so the moods, playlists, prefetches and resume points work on the same names.
+// To make it the default: index.html's LBA_MUSIC208 line (its comment has the expression).
+const Q208 = typeof location !== 'undefined' ? location.search : '';
+export const MUSIC208 = {
+  on: typeof window !== 'undefined' && window.LBA_MUSIC208 != null ? !!window.LBA_MUSIC208 : /[?&]music208=1\b/.test(Q208),
+  tracks: ['main_theme', 'village', 'island', 'desert_isle', 'zeelich'],
+};
+const file208 = (name) => (MUSIC208.on && MUSIC208.tracks.includes(name) ? name + '_m' : name);
+// the manifest as the music plays it: with the switch, each listed track's entry is its variant's (when rendered)
+function remap208(m) {
+  if (!m?.tracks || !MUSIC208.on || m.music208) return m;
+  for (const t of MUSIC208.tracks) if (m.tracks[t + '_m']) m.tracks[t] = { ...m.tracks[t + '_m'] };
+  m.music208 = true;
+  return m;
+}
+
 export function prefetchTitleMusic(url = musicUrl()) {
   if (EARLY.manifest || typeof fetch !== 'function') return EARLY.manifest;
   const name = MOODS.title, json = (r) => (r.ok ? r.json() : null), bin = (r) => (r.ok ? r.arrayBuffer() : null);
-  const guess = fetch(url + name + '.mp3').then(bin).catch(() => null);   // (the renders are named after their track)
-  EARLY.manifest = fetch(url + 'manifest.json').then(json).catch(() => null);
+  const guess = fetch(url + file208(name) + '.mp3').then(bin).catch(() => null);   // (the renders are named after their track)
+  EARLY.manifest = fetch(url + 'manifest.json').then(json).then(remap208).catch(() => null);
   EARLY.bytes.set(name, EARLY.manifest.then((m) => {
     const f = m?.tracks?.[name]?.file;
-    return !f || f === name + '.mp3' ? guess : fetch(url + f).then(bin).catch(() => null);
+    return !f || f === file208(name) + '.mp3' ? guess : fetch(url + f).then(bin).catch(() => null);
   }));
   EARLY.t0 = typeof performance !== 'undefined' ? performance.now() : 0;
   return EARLY.manifest;
@@ -143,7 +164,7 @@ export class Music {
       if (this.held) return;
       if (this.combat && this.ctx && this.ctx.currentTime - (this._lastCombatCall || 0) > 2.5) { this.combat = false; this.threatT = 0; this._update('combatOut'); }
     }, 1000);
-    this.ready = (EARLY.manifest || Promise.resolve(null)).then((m) => m || fetch(this.url + 'manifest.json').then((r) => r.json())).then((m) => { this.manifest = m; this._update(); })   // (P156: the manifest asked for as the page started)
+    this.ready = (EARLY.manifest || Promise.resolve(null)).then((m) => m || fetch(this.url + 'manifest.json').then((r) => r.json())).then((m) => { this.manifest = remap208(m); this._update(); })   // (P156: the manifest asked for as the page started)
       .catch((e) => { console.warn('music manifest unavailable', e); this.manifest = { tracks: {} }; });
   }
 
