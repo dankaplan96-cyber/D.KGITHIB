@@ -3520,6 +3520,228 @@
    "ch": "project",
    "id": "doran",
    "key": "bt_doran_first"
+  },
+  {
+   "ch": "pass",
+   "id": "hl_monk",
+   "key": "dx_way_tenpa_hint",
+   "pending": "DUB-ALL: credits"
+  },
+  {
+   "ch": "dig",
+   "id": "hl_monk",
+   "key": "w5c_tenpa1",
+   "pending": "DUB-ALL: credits"
+  },
+  {
+   "ch": "dig",
+   "id": "hl_monk",
+   "key": "w5c_tenpa2",
+   "pending": "DUB-ALL: credits"
+  },
+  {
+   "ch": "dig",
+   "id": "hl_monk",
+   "key": "w5c_tenpa_after1",
+   "pending": "DUB-ALL: credits"
+  },
+  {
+   "ch": "dig",
+   "id": "hl_monk",
+   "key": "w5c_tenpa_after2",
+   "pending": "DUB-ALL: credits"
+  },
+  {
+   "ch": "zeelich",
+   "id": "oshra",
+   "key": "lf_first_oshra",
+   "pending": "DUB-ALL: credits"
+  },
+  {
+   "ch": "dig",
+   "id": "fr_tuffo",
+   "key": "fr_x_tomott",
+   "pending": "DUB-ALL: credits"
+  },
+  {
+   "ch": "dig",
+   "id": "fr_gubb",
+   "key": "fr_x_tomott",
+   "pending": "DUB-ALL: credits"
+  },
+  {
+   "ch": "dig",
+   "id": "fr_pella",
+   "key": "fr_x_tomott",
+   "pending": "DUB-ALL: credits"
+  },
+  {
+   "ch": "project",
+   "id": "bern",
+   "key": "tm_pilot",
+   "pending": "DUB-ALL: credits"
+  },
+  {
+   "ch": "project",
+   "id": "brix",
+   "key": "om_brix_sit",
+   "pending": "DUB-ALL: credits"
+  },
+  {
+   "ch": "project",
+   "id": "brix",
+   "key": "om_brix_hint",
+   "pending": "DUB-ALL: credits"
+  },
+  {
+   "ch": "project",
+   "id": "brix",
+   "key": "om_brix_sitdown",
+   "pending": "DUB-ALL: credits"
+  },
+  {
+   "ch": "project",
+   "id": "brix",
+   "key": "om_brix_news",
+   "pending": "DUB-ALL: credits"
+  },
+  {
+   "ch": "project",
+   "id": "brix",
+   "key": "om_brix_news_b",
+   "pending": "DUB-ALL: credits"
+  },
+  {
+   "ch": "project",
+   "id": "brix",
+   "key": "om_brix_zee",
+   "pending": "DUB-ALL: credits"
+  },
+  {
+   "ch": "project",
+   "id": "kn_mother",
+   "key": "w4l_mila_give",
+   "pending": "DUB-ALL: credits"
+  },
+  {
+   "ch": "project",
+   "id": "kn_mother",
+   "key": "w4l_mila_give2",
+   "pending": "DUB-ALL: credits"
+  },
+  {
+   "ch": "project",
+   "id": "kn_mother",
+   "key": "w4l_mila_gift",
+   "pending": "DUB-ALL: credits"
+  },
+  {
+   "ch": "project",
+   "id": "kn_mother",
+   "key": "w4l_mila_after",
+   "pending": "DUB-ALL: credits"
+  },
+  {
+   "ch": "project",
+   "id": "kn_mother",
+   "key": "w4l_mila_crisis",
+   "pending": "DUB-ALL: credits"
+  },
+  {
+   "ch": "project",
+   "id": "kn_mother",
+   "key": "w4l_mila_home",
+   "pending": "DUB-ALL: credits"
+  },
+  {
+   "ch": "project",
+   "id": "arthur",
+   "key": "w4b_ar_lamp0",
+   "pending": "DUB-ALL: credits"
+  },
+  {
+   "ch": "project",
+   "id": "arthur",
+   "key": "w4b_ar_lamp1",
+   "pending": "DUB-ALL: credits"
+  },
+  {
+   "ch": "project",
+   "id": "arthur",
+   "key": "w4b_ar_lampwait",
+   "pending": "DUB-ALL: credits"
+  },
+  {
+   "ch": "project",
+   "id": "hero",
+   "key": "w4b_tw_set_tight",
+   "pending": "DUB-ALL: credits"
+  },
+  {
+   "ch": "project",
+   "id": "hero",
+   "key": "w4b_tw_set_half",
+   "pending": "DUB-ALL: credits"
+  },
+  {
+   "ch": "project",
+   "id": "hero",
+   "key": "w4b_tw_set_free",
+   "pending": "DUB-ALL: credits"
+  },
+  {
+   "ch": "dig",
+   "id": "nell",
+   "key": "w5n_hook1",
+   "pending": "DUB-ALL: credits"
+  },
+  {
+   "ch": "dig",
+   "id": "nell",
+   "key": "w5n_hook2",
+   "pending": "DUB-ALL: credits"
+  },
+  {
+   "ch": "dig",
+   "id": "baldino",
+   "key": "p182_bal_tin",
+   "pending": "DUB-ALL: credits"
+  },
+  {
+   "ch": "dig",
+   "id": "baldino",
+   "key": "w5t_bal1",
+   "pending": "DUB-ALL: credits"
+  },
+  {
+   "ch": "dig",
+   "id": "baldino",
+   "key": "w5t_bal2",
+   "pending": "DUB-ALL: credits"
+  },
+  {
+   "ch": "dig",
+   "id": "il_jaspa",
+   "key": "w5s_jaspa",
+   "pending": "DUB-ALL: credits"
+  },
+  {
+   "ch": "dig",
+   "id": "ilka",
+   "key": "w5b_after",
+   "pending": "DUB-ALL: credits"
+  },
+  {
+   "ch": "dig",
+   "id": "ilka",
+   "key": "w5b_give1",
+   "pending": "DUB-ALL: credits"
+  },
+  {
+   "ch": "dig",
+   "id": "ilka",
+   "key": "w5b_give2",
+   "pending": "DUB-ALL: credits"
   }
  ],
  "speaker": {},
