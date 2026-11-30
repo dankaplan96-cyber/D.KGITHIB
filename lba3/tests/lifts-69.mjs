@@ -76,7 +76,7 @@ const shot = async (page, name, cam) => {
 // ---------------------------------------------------------------- A: the switch off
 if (ONLY.includes('A')) {
   const { browser, page } = await launch({ width: 960, height: 540 });
-  await open(page, '?nocine'); await menu(page, 'new'); await prep(page);
+  await open(page, '?nocine&lifts69=old'); await menu(page, 'new'); await prep(page);   // (the lifts are the default since 29.11: 'off' is ?lifts69=old)
   const r = await ev(page, () => { LT.at(-73.6, 23.6, Math.PI); game.step(1); return { lifts: game.story.l69.list.length, bollard: game.physics.colliders.some((c) => Math.abs(c.x + 72.8) < 0.01 && Math.abs(c.z - 18.7) < 0.01 && c.enabled), pick: LT.pick() }; });
   check('A1 off: no lift built, LBA2\'s bollard run at the promenade\'s end in place', r.lifts === 0 && r.bollard && r.pick?.kind !== 'l69', r);
   await browser.close();
