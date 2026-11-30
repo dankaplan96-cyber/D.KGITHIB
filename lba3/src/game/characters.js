@@ -608,6 +608,43 @@ LOOKS.blTrader = { ...LOOKS.desertTrader, poly: 'desertTrader' };
 // P177: a Wannie in the open on Zeelich's surface wears the dark hood: the placements ask for it by this (story/chapter2.js)
 export const outdoorWannie = (look) => (look === 'zmole1' || look === 'zmole2' ? look + '_h' : look);
 
+// ------------------------------------------------------------------ CLOTHES-177: the townspeople's everyday colours (P177, 30.11)
+// (docs/lba-maturity/CLOTHES-177.md; behind `?clothes177=1` until the user approves; `?clothes177=old` or no switch: as today)
+// The models' colours are baked per vertex (cast_poly.py), so these reach the screen only through DRESS-1's recolour (dressMap:
+// every baked shade of a clothing role mapped to the role's new colour): colours only, no shape, no model rebuilt (a rebuild
+// without Blender would lose CHARS-SOFT's normals and AO). Keys are DRESS_ROLES only. A look's own wearer (dress 0) takes these;
+// DRESS-1's other dresses of the look are turned from them (dressVariant); a person with colours of their own keeps those.
+// Brighter, plainer everyday cloth (no gold regalia, fewer muddy browns); hair, skin, fur and the shapes as they are.
+// To make it the default: `on: !/[?&]clothes177=old\b/.test(Q177)`.
+const Q177 = typeof location !== 'undefined' ? location.search : '';
+export const CLOTHES177 = { on: /[?&]clothes177=1\b/.test(Q177) };
+if (typeof window !== 'undefined') window.__clothes177 = CLOTHES177;
+export const C177 = {
+  // Citadel: Gilbert at the well keeps his red, a clearer one, cream piping for the maroon, navy trousers
+  gilbert: { tunic: '#c8503a', tunicTrim: '#f0dcb0', pants: '#34507a' },
+  // Bram, the lane's pump keeper: his moss-green cardigan a fresher green, grey-blue trousers
+  // (his cap, belt and shoes are shades of the old trousers' brown: each given its own colour, one step off, so the trousers'
+  //  change does not take them along: tools/clothes177-check.mjs)
+  bram: { tunic: '#5f904a', tunicTrim: '#3a6a2a', pants: '#4a5068', hat: '#6b5b4b', belt: '#4b3b2b', shoes: '#3b2b1b' },
+  // the hill farmers (Citadel's lanes and farms): a green work shirt over denim; the heavier hand a mustard one
+  farmerA: { tunic: '#58a040', tunicTrim: '#2f6a22', pants: '#3f5a85' },
+  farmerA_b: { tunic: '#e0aa30', tunicTrim: '#a8761a', pants: '#34507a' },
+  // the Lhar men (the Hamalayi): a red mountain jacket, a spruce-green one, cream piping, grey trousers
+  lharMan: { tunic: '#c0402e', tunicTrim: '#f0e0b8', pants: '#4a5670' },
+  lharMan_b: { tunic: '#3f7f4a', tunicTrim: '#f0e0b8', pants: '#4a4a58' },
+  // the Lhar women: a jade dress, a lilac one (the shape is ORDER-96's); Kira the gardener a fresher leaf green
+  lharWoman: { tunic: '#2f9a82', pants: '#2f9a82' },
+  lharWoman_b: { tunic: '#8a6ab8', pants: '#8a6ab8' },
+  kira: { tunic: '#4a9a58', pants: '#4a9a58', apron: '#efe4c4' },
+  // Mother Tarra (Kesh): her plum a brighter berry, cream for the gold trim and belt
+  tarra: { tunic: '#a84a7a', pants: '#a84a7a', tunicTrim: '#f2e6cc', belt: '#f2e6cc' },
+  // the Lhar elder: a softer violet, cream for the gold
+  lharElder: { tunic: '#6e5aa8', tunicTrim: '#f0e6d0', belt: '#f0e6d0', pants: '#4a3e6a' },
+  // Kesh's children: a sunny shirt, a mint one, over blue trousers (the cream smocks and brown trousers were the desert's dust)
+  desertkid: { tunic: '#f0c840', tunicTrim: '#d8503a', belt: '#d8503a', pants: '#3f5f95' },
+  desertkid_b: { tunic: '#5ab4a0', tunicTrim: '#f2e2b0', belt: '#f2e2b0', pants: '#4a5a7a' },
+};
+
 // ------------------------------------------------------------------ body design
 function design(L) {
   const kid = !!L.kid;
@@ -1315,6 +1352,7 @@ function splitArms(def) {
 
 const defs = {};
 export function createCharacter(lookName, overrides = {}) {
+  if (CLOTHES177.on && C177[lookName] && !Object.keys(overrides).length) overrides = C177[lookName];   // (CLOTHES-177: the look's own wearer)
   const L = { ...(LOOKS[lookName] || LOOKS.twinsen), ...overrides };
   const polyName = 'poly' in L ? L.poly : lookName; // (every look has a Blender model unless poly: null)
   const poly = polyName && POLY[polyName];
@@ -1322,7 +1360,9 @@ export function createCharacter(lookName, overrides = {}) {
   const onlyColours = poly && Object.keys(overrides).every((k) => DRESS_ROLES.includes(k));
   const key = lookName + JSON.stringify(onlyColours ? {} : overrides);
   const def = defs[key] ??= splitArms({ ...design(onlyColours ? { ...(LOOKS[lookName] || LOOKS.twinsen) } : L), key });
-  if (poly) return polyCharacter({ ...L, poly: polyName, recolor: onlyColours && Object.keys(overrides).length ? dressMap(LOOKS[lookName] || LOOKS.twinsen, overrides) : null }, def, poly);
+  const recolor = onlyColours && Object.keys(overrides).length ? dressMap(LOOKS[lookName] || LOOKS.twinsen, overrides) : null;
+  // (CLOTHES-177: a recoloured model's materials (CHARS-168 classify) read from the colours it was baked in, not the new ones)
+  if (poly) return polyCharacter({ ...L, poly: polyName, recolor, ...(CLOTHES177.on && recolor ? { bakedLook: LOOKS[lookName] || LOOKS.twinsen } : {}) }, def, poly);
   const { mesh, bones } = buildSculpted(def);
   const root = new THREE.Group();
   root.add(mesh);
@@ -1431,7 +1471,7 @@ const TRIMS = ['tunicTrim', 'belt', 'buckle', 'collarColor', 'emblem', 'cord'];
 const HAIRS = ['#2a1a12', '#5a3a1a', '#8a4a20', '#c89a50', '#9a9a98', '#e8e2d8', '#3a2a2a', '#6a4a2a'];
 const CREW_HATS = ['#e8c030', '#eeece4', '#c8402a', '#e8c030', '#eeece4'];   // (P127: the crew's hard hats, yellow, white or red)
 export function dressVariant(lookName, n) {
-  const base = LOOKS[lookName];
+  const base = CLOTHES177.on && C177[lookName] && LOOKS[lookName] ? { ...LOOKS[lookName], ...C177[lookName] } : LOOKS[lookName];   // (CLOTHES-177: turned from the new colours)
   if (!base || !n) return {};
   const out = {}, c = new THREE.Color(), hsl = {};
   const turn = (n * 0.382) % 1, light = [1, 0.78, 1.18, 0.9, 1.08][n % 5];
@@ -1526,7 +1566,7 @@ function polyGeometry(def, P, rec = null, L = null) {
   applyAO(geo, P);   // (CHARS-SOFT 3)
   geo.setAttribute('skinIndex', new THREE.Uint16BufferAttribute((FS?.si || P.si).map((i) => Math.max(0, map[i])), 4));
   geo.setAttribute('skinWeight', new THREE.Float32BufferAttribute(FS?.sw || P.sw, 4));
-  if (C168.on && L) geo.setAttribute('lbaMat', new THREE.BufferAttribute(classify(L, P, L.poly), 1));   // (CHARS-168: skin, cloth, fur)
+  if (C168.on && L) geo.setAttribute('lbaMat', new THREE.BufferAttribute(classify(L.bakedLook || L, P, L.poly), 1));   // (CHARS-168: skin, cloth, fur; CLOTHES-177: by the baked colours)
   geo.computeBoundingSphere();
   return geo;
 }
