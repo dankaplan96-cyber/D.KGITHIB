@@ -33,7 +33,6 @@ import './game/text/controls90.js';   // (ORDER-90: connecting a pad, its rebind
 import { CameraRig } from './engine/camera.js';
 import { lerp, angleDiff, dampAngle } from './engine/math.js';
 import { buildWorldSteps, POI, QUAY, rocksOutOfMasonry } from './game/world.js';
-import { stuckBlocked, unstick } from './game/unstick.js';   // (MENU-BTN / P242: the pause menu's I'm Stuck)
 import { streetDist } from './game/town.js';
 import { buildWizardTent } from './game/wizards.js';
 import { buildLba1Door } from './game/lba1places.js';
@@ -115,6 +114,7 @@ const GOAL_FACE = 0.25, GOAL_R = 1.0, GOAL_R_NPC = 0.4;
 const FACE_THING = 0.5, FACE_NPC = 0.78, LINE_ALONG = 0.2, GOAL_KEEP = 0.85;
 // P172: the states the pause menu opens from (and returns to); a door's fade queues it (Game.pause)
 const PAUSE_FROM = new Set(['play', 'dialog', 'cutscene']);
+const FS_ESC_MS = 400;   // (MENU-BTN: an Esc this soon after leaving fullscreen opened the menu does not close it)
 // P162: a thing he faces within ~70° (REACH_FACE) answers up to REACH_MORE m past its reach (findInteractable's consider);
 // a container (giverInReach) the same, faced
 const REACH_FACE = 0.34, REACH_MORE = 0.5;
@@ -1901,13 +1901,7 @@ class Game {
     if (id === 'savegame' || id === 'loadgame' || id === 'expslot') this.buildSlots(id);
     if (id === 'slotconfirm') this.buildSlotConfirm();
     if (id === 'controls') { this.ctab = this.input.lastDevice === 'pad' ? 'pad' : 'kbd'; this.buildRebind(); }   // (UI-PASS: before the selection is drawn: on a first opening it fell on Reset; CONTROLS-157: the device in use's list)
-    if (id === 'pause') {
-      $('#pause-msg').textContent = ''; $('#btn-save').classList.toggle('blocked', !!this.saveBlockReason());
-      // (MENU-BTN / P242: I'm Stuck only over play — not a talk, a story scene, a ride or a flight, a boss's arena — and
-      //  left out, not dimmed, where it isn't offered)
-      const sb = $('#btn-stuck'), off = !!stuckBlocked(this, this.pausedFrom);
-      if (sb) { sb.disabled = off; sb.classList.toggle('hidden', off); }
-    }
+    if (id === 'pause') { $('#pause-msg').textContent = ''; $('#btn-save').classList.toggle('blocked', !!this.saveBlockReason()); }
     this.screenT = 0;
     this.menuSel = 0;
     this.focusMenu();
@@ -2177,16 +2171,6 @@ class Game {
       case 'resetkeys': if (this.ctab === 'pad') { this.settings.padKeys = {}; this._padNote = t('pr_reset'); } else this.settings.keys = {}; this.applySettings(); this.buildRebind(); break;   // (ORDER-90: each tab resets its own device)
       case 'back': this.closeChild(); break;
       case 'exitapp': window.desktop?.quit(); break; // (the desktop app only: desktop/preload.js)
-      // MENU-BTN / P242: I'm Stuck: the menu closes (Resume's own way) and he is put on free ground near where he is,
-      // or back where he came in (game/unstick.js); no save is written, no life lost
-      case 'unstick': {
-        if (this.state !== 'pause' || this.screen !== 'pause' || stuckBlocked(this, this.pausedFrom)) { this.audio.play('deny'); break; }
-        this._act('resume');
-        if (this.state !== 'play') break;
-        unstick(this);
-        this.hud.toast('stuck_done');
-        break;
-      }
       case 'resume': {
         this.hideScreens();
         const back = this.pausedFrom; this.pausedFrom = null;
@@ -2258,8 +2242,10 @@ class Game {
     } else this.hud?.toast?.('pad_lost_toast');
   }
   // MENU-BTN: out of fullscreen during play: the pause menu (not over a menu, a talk, a story scene or the title)
+  // (a browser that also hands the page the Esc that left fullscreen, before or after the event: that Esc must not
+  //  close the menu it opened again — the pause menu's Back waits FS_ESC_MS)
   leftFullscreen() {
-    if (this.state === 'play' && !this.screen && this.hero && !this.cine) this.pause();
+    if (this.state === 'play' && !this.screen && this.hero && !this.cine) { this.pause(); if (this.state === 'pause') this._fsPauseAt = performance.now(); }
   }
   setPadLostLine(on) { const el = typeof document !== 'undefined' && document.getElementById('pause-padlost'); if (!el) return; el.textContent = on ? t('pad_lost_pause') : ''; el.classList.toggle('hidden', !on); }
   pause() {
@@ -3823,7 +3809,7 @@ class Game {
       case 'pause': case 'gameover': case 'ending':
         // a grace period, so a key still held from the last line of dialogue doesn't press a button
         if (this.state !== 'pause' && this.screenT < 1.2) { this.screenT += dt; break; }
-        if (!this.menuNav() && this.state === 'pause' && input.menu('back') && (this.screen === 'pause' || this.screen === 'benchres')) this.act('resume');
+        if (!this.menuNav() && this.state === 'pause' && input.menu('back') && (this.screen === 'pause' || this.screen === 'benchres') && !(performance.now() - (this._fsPauseAt || -1e9) < FS_ESC_MS && input.lastKey === 'Escape')) this.act('resume');
         break;
       case 'cinematic':
         if (input.pressed('pause')) { this.pause(); break; }

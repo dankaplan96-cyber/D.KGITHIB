@@ -18,8 +18,8 @@ export const STR = {
   en: {
     continue: 'Continue', new_game: 'New Game', overwrite_q: 'Start a new game?', overwrite_sub: 'The autosave will be replaced. Your save slots are kept.', overwrite_yes: 'New Game', settings: 'Settings', controls: 'Controls', back: 'Back',
     resume: 'Resume', save_quit: 'Save & Quit', paused: 'Paused',
-    // MENU-BTN (the user, 30.11): the play HUD's menu button (its tooltip: {k} the menu key) and the pause menu's I'm Stuck (P242)
-    menu_btn: 'Menu ({k})', menu_btn_touch: 'Menu', stuck_btn: "I'm Stuck", stuck_done: 'Back on solid ground',
+    // MENU-BTN (the user, 30.11): the play HUD's menu button (its tooltip: {k} the menu key)
+    menu_btn: 'Menu ({k})', menu_btn_touch: 'Menu',
     cine_skip: 'Hold to skip',   // (a story scene's corner, beside its key)
     load_game: 'Load Game', save_game: 'Save Game', slot_n: 'Slot {n}', slot_auto: 'Autosave', slot_empty: 'Empty', slot_latest: 'Latest', slot_delete: 'Delete', slot_bad: "Can't be read",
     slot_load_q: 'Load this save? Anything since your last save will be lost.', slot_load_yes: 'Load', slot_overwrite_q: 'Overwrite Slot {n}?', slot_overwrite_yes: 'Overwrite', slot_delete_q: 'Delete Slot {n}?', slot_delete_yes: 'Delete',

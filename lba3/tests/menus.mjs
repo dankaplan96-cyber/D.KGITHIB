@@ -1,6 +1,6 @@
 // Menus, pause, settings and input states, through the real page: clicks on the buttons and keyboard events
 // (page.keyboard → the game's keydown/keyup listeners). Fresh browser profile (no saved settings, no save).
-import { launch, open, checker } from './lib/boot.mjs';
+import { launch, open, menu, checker } from './lib/boot.mjs';
 const { check, done } = checker();
 const { browser, context, page, errs } = await launch();
 const ev = (f, a) => page.evaluate(f, a);
@@ -238,7 +238,7 @@ check('reset keys: back to the defaults', await ev(() => game.keyName('interact'
 await page.click('#controls [data-act="back"]'); await page.click('#pause [data-act="resume"]'); await step(0.1);
 check('after the menus: in play, no overlay', await ev(() => game.state === 'play') && (await shown()).length === 0, await shown());
 
-// ==== MENU-BTN (the user, 30.11; docs/lba-maturity/MENU-BTN.md): the HUD's menu button, I'm Stuck, leaving fullscreen
+// ==== MENU-BTN (the user, 30.11; docs/lba-maturity/MENU-BTN.md): the HUD's menu button, leaving fullscreen
 const box = (sel) => ev((sel) => { const e = document.querySelector(sel); if (!e) return null; const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; }, sel);
 const hits = (a, b) => !!a && !!b && a.w > 0 && b.w > 0 && a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b;
 const mb = await ev(() => { const b = document.querySelector('#pausebtn'), r = b.getBoundingClientRect(), cs = getComputedStyle(b); return { vis: cs.visibility, disp: cs.display, right: innerWidth - r.right, top: r.top, w: r.width, key: b.querySelector('.mb-key')?.textContent, title: b.title, aria: b.getAttribute('aria-label'), tab: b.tabIndex, hud: game.settings.hud }; });
@@ -247,10 +247,10 @@ await ev(() => { game.hud.forceStats = true; game.hud.stats(game.hero); game.hud
 const ov = { btn: await box('#pausebtn'), stats: await box('#stats'), obj: await box('#objective'), objOn: await ev(() => document.querySelector('#objective').classList.contains('show')) };
 await ev(() => { game.hud.forceStats = false; game.hud.objT = 0; game.step(0.1); });
 check('MENU-BTN: the button clears the life bars and the goal panel (shown)', ov.objOn && !hits(ov.btn, ov.stats) && !hits(ov.btn, ov.obj), ov);
-// a click opens the pause menu, I'm Stuck right below Resume; Resume; the button keeps no focus: Enter / Space stay in play
+// a click opens the pause menu (Resume selected); Resume; the button keeps no focus: Enter / Space stay in play
 await page.click('#pausebtn'); await step(0.1);
-const pm = await ev(() => ({ st: game.state, sc: game.screen, order: game.menuButtons().map((b) => b.dataset.act).slice(0, 3), stuck: document.querySelector('#btn-stuck').textContent, btnVis: getComputedStyle(document.querySelector('#pausebtn')).visibility }));
-check('MENU-BTN: a click on the button opens the pause menu; I\'m Stuck is offered right below Resume; the button steps aside under the menu', pm.st === 'pause' && pm.sc === 'pause' && pm.order.join() === 'resume,unstick,journal' && pm.stuck === "I'm Stuck" && pm.btnVis === 'hidden', pm);
+const pm = await ev(() => ({ st: game.state, sc: game.screen, order: game.menuButtons().map((b) => b.dataset.act).slice(0, 2), sel: document.querySelector('#pause .menu button.sel')?.dataset.act, btnVis: getComputedStyle(document.querySelector('#pausebtn')).visibility }));
+check('MENU-BTN: a click on the button opens the pause menu (Resume selected); the button steps aside under the menu', pm.st === 'pause' && pm.sc === 'pause' && pm.order.join() === 'resume,journal' && pm.sel === 'resume' && pm.btnVis === 'hidden', pm);
 await page.click('#pause [data-act="resume"]'); await step(0.1);
 await page.keyboard.press('Enter'); await step(0.1); await page.keyboard.press('Space'); await step(0.3);
 const fo = await ev(() => ({ st: game.state, focus: document.activeElement?.id || document.activeElement?.tagName }));
@@ -267,10 +267,10 @@ check('MENU-BTN: Pause rebound to O: the button says O (and O pauses); reset: P 
 // leaving fullscreen in play pauses (document.fullscreenElement is null in the test: the event as the browser sends it on the way out)
 await ev(() => document.dispatchEvent(new Event('fullscreenchange'))); await step(0.1);
 const fs1 = await ev(() => [game.state, game.screen, document.fullscreenElement]);
-await page.keyboard.press('Escape'); await step(0.1);
+await page.waitForTimeout(450); await page.keyboard.press('Escape'); await step(0.1);   // (main.js FS_ESC_MS: an Esc this soon after is the one that left fullscreen)
 await ev(() => document.dispatchEvent(new Event('webkitfullscreenchange'))); await step(0.1);
 const fs2 = await ev(() => game.state);
-await page.keyboard.press('Escape'); await step(0.1);
+await page.waitForTimeout(450); await page.keyboard.press('Escape'); await step(0.1);
 // ... but not over another screen: the inventory, the settings under the pause menu
 await page.keyboard.press('KeyI'); await step(0.1);
 await ev(() => document.dispatchEvent(new Event('fullscreenchange'))); await step(0.1);
@@ -283,55 +283,16 @@ const fs4 = await ev(() => [game.state, game.screen, (game.menuStack || []).leng
 await page.keyboard.press('Escape'); await step(0.1); await page.keyboard.press('Escape'); await step(0.1);
 const fs5 = await ev(() => [game.state, game.screen]);
 check('MENU-BTN: leaving fullscreen in play opens the pause menu (fullscreenchange and webkitfullscreenchange); not over the inventory or the settings (one level deep, Back still works)', fs1[0] === 'pause' && fs1[1] === 'pause' && fs1[2] === null && fs2 === 'pause' && fs3[0] === 'inventory' && fs3[1] === null && fs4[0] === 'pause' && fs4[1] === 'settings' && fs4[2] === 1 && fs5[0] === 'play' && fs5[1] === null, { fs1, fs2, fs3, fs4, fs5 });
-// I'm Stuck is not offered over a talk (nor a story scene: stuckBlocked)
-await ev(() => { game.say('n_hero', 'Test line.', null, game.hero); game.step(0.3); });
-await page.keyboard.press('Escape'); await step(0.1);
-const ts = await ev(() => { const b = document.querySelector('#btn-stuck'); return { st: game.state, from: game.pausedFrom, hidden: b.classList.contains('hidden'), disabled: b.disabled, inList: game.menuButtons().some((x) => x === b) }; });
-await page.keyboard.press('Escape'); await step(0.1);
-for (let i = 0; i < 10 && (await ev(() => game.state)) === 'dialog'; i++) { await page.keyboard.press('KeyE'); await step(0.3); }
-check('I\'m Stuck: over a talk it is left out of the pause menu (hidden, disabled, not in the arrows\' list)', ts.st === 'pause' && ts.from === 'dialog' && ts.hidden && ts.disabled && !ts.inList && await ev(() => game.state === 'play'), ts);
-// a hero wedged between two colliders (overlapping both): I'm Stuck by clicks, onto free ground, play resumes
-const stuck = async () => {
-  await page.click('#pausebtn'); await step(0.1);
-  const vis = await ev(() => !document.querySelector('#btn-stuck').classList.contains('hidden'));
-  await page.click('#btn-stuck'); await step(1.5);
-  return vis;
-};
-await ev(() => { const P = game.physics, R = game.room;
-  // (an open spot on the house's floor, clear of everything for 2.2 m, 2.5 m or more from its entry)
-  let c = null;
-  for (let d = 2.5; d < 7 && !c; d += 0.5) for (let a = 0; a < 6.28 && !c; a += 0.3) { const x = R.spawn.x + Math.sin(a) * d, z = R.spawn.z + Math.cos(a) * d, y = P.groundAt(x, z); if (game.onRoomFloor(R, { x, z }) && R.bounds.some((b) => x > b.x0 + 2.5 && x < b.x1 - 2.5 && z > b.z0 + 2.5 && z < b.z1 - 2.5) && P.overlapAt(x, z, y, 2.2) === 0) c = { x, z, y }; }
-  window.MB = { c, cols: [], saves: 0 };
-  const sv = game.save.bind(game); game.save = (...a) => { MB.saves++; return sv(...a); };
-  MB.restore = () => { game.save = sv; for (const k of MB.cols) k.enabled = false; MB.cols = []; };
-});
-const w0 = await ev(() => { const P = game.physics, h = game.hero, { c } = MB;
-  if (!c) return { noSpot: true };
-  MB.cols.push(P.add({ type: 'cyl', x: c.x - 0.7, z: c.z, r: 0.45, top: c.y + 2.5 }), P.add({ type: 'cyl', x: c.x + 0.7, z: c.z, r: 0.45, top: c.y + 2.5 }));
-  h.pos.set(c.x, c.y, c.z); h.angle = Math.PI / 2;
-  return { ov: P.overlapAt(h.pos.x, h.pos.z, h.pos.y, h.radius), hp: h.hp, saves: MB.saves };
-});
-const w1v = await stuck();
-const w1 = await ev(async () => { const P = game.physics, h = game.hero, { UNSTICK } = await import('./src/game/unstick.js');
-  const r = { st: game.state, ov: P.overlapAt(h.pos.x, h.pos.z, h.pos.y, h.radius), d: Math.hypot(h.pos.x - MB.c.x, h.pos.z - MB.c.z), how: UNSTICK.last?.how, hp: h.hp, saves: MB.saves, toast: !!game.hud.toastLog?.includes('Back on solid ground') };
-  for (const k of MB.cols) k.enabled = false; MB.cols = [];
-  const x = h.pos.x, z = h.pos.z; window.P.holdFor(['ArrowUp'], 0.8); r.walks = Math.hypot(h.pos.x - x, h.pos.z - z);
-  return r; });
-check('I\'m Stuck: wedged between two colliders → the button, then I\'m Stuck: the menu closes, he stands clear of both (a few metres at most), walks again; no life lost, no save, "Back on solid ground"', w0.ov > 0.03 && w1v && w1.st === 'play' && w1.ov === 0 && w1.d < 3.5 && w1.walks > 0.5 && w1.hp === w0.hp && w1.saves === w0.saves && w1.toast, { w0, w1 });
-// shut in: a ring of tall posts round him (he can't walk out): I'm Stuck takes him out of it, back where he came in at worst
-const rg0 = await ev(() => { const P = game.physics, h = game.hero, { c } = MB;
-  for (let i = 0; i < 18; i++) { const a = (i / 18) * Math.PI * 2; MB.cols.push(P.add({ type: 'cyl', x: c.x + Math.sin(a) * 1.7, z: c.z + Math.cos(a) * 1.7, r: 0.32, top: c.y + 3 })); }
-  h.pos.set(c.x, c.y, c.z); game.step(0.1);
-  let far = 0; for (const k of ['ArrowUp', 'ArrowLeft', 'ArrowDown']) { window.P.holdFor([k], 0.7); far = Math.max(far, Math.hypot(h.pos.x - c.x, h.pos.z - c.z)); }
-  return { far, hp: h.hp, saves: MB.saves };
-});
-await stuck();
-const rg1 = await ev(async () => { const h = game.hero, { UNSTICK } = await import('./src/game/unstick.js');
-  const r = { st: game.state, out: Math.hypot(h.pos.x - MB.c.x, h.pos.z - MB.c.z), how: UNSTICK.last?.how, probes: UNSTICK.last?.probes, ms: Math.round(UNSTICK.last?.ms), hp: h.hp, saves: MB.saves, onFloor: game.onRoomFloor(game.room, h.pos), room: game.room.id };
-  const x = h.pos.x, z = h.pos.z; window.P.holdFor(['ArrowUp'], 0.8); r.walks = Math.hypot(h.pos.x - x, h.pos.z - z);
-  MB.restore(); return r; });
-check('I\'m Stuck: shut in by a ring of posts (holding the keys keeps him inside) → outside the ring on the same room\'s floor, walking; no life lost, no save', rg0.far < 1.5 && rg1.st === 'play' && rg1.out > 2.1 && rg1.onFloor && rg1.room === 'house' && ['hop', 'safe', 'spawn'].includes(rg1.how) && rg1.walks > 0.5 && rg1.hp === rg0.hp && rg1.saves === rg0.saves, { rg0, rg1 });
-
+// a browser that also hands the page the Esc that left fullscreen, before the event or after it: the menu stays open
+await page.keyboard.down('Escape'); await ev(() => document.dispatchEvent(new Event('fullscreenchange'))); await page.keyboard.up('Escape'); await step(0.1); await step(0.1);
+const fe1 = await ev(() => game.state);
+await page.waitForTimeout(450); await page.keyboard.press('Escape'); await step(0.1);
+const fe1b = await ev(() => game.state);
+await ev(() => document.dispatchEvent(new Event('fullscreenchange'))); await page.keyboard.press('Escape'); await step(0.1); await step(0.1);
+const fe2 = await ev(() => game.state);
+await page.waitForTimeout(450); await page.keyboard.press('Escape'); await step(0.1);
+const fe2b = await ev(() => game.state);
+check('MENU-BTN: the Esc that left fullscreen, delivered just before or just after the event, does not close the menu it opened; a later Esc does', fe1 === 'pause' && fe1b === 'play' && fe2 === 'pause' && fe2b === 'play', { fe1, fe1b, fe2, fe2b });
 // ==== P172 (the main tester, 28.11: the pause menu in Twinsen's cellar "didn't open properly and nothing worked"):
 // open and close by every way in, in the cellar, during a door's fade, over a talk and over a story scene
 const padBtn = (i) => ev((i) => { const btn = (p) => ({ pressed: p, value: p ? 1 : 0 }); window.__pad = { connected: true, axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => btn(false)) }; navigator.getGamepads = () => [window.__pad]; game.step(0.05); window.__pad.buttons[i] = btn(true); game.step(0.05); window.__pad.buttons[i] = btn(false); game.step(0.05); }, i);
@@ -388,6 +349,51 @@ const rp0 = await ev(() => [game.screen, (game.menuStack || []).length]);
 for (let i = 0; i < 3; i++) { await page.keyboard.press('Escape'); await step(0.1); }
 const rp2 = await ev(() => [game.state, [...document.querySelectorAll('.screen')].filter((e) => !e.classList.contains('hidden') && e.id !== 'loading').length, (game.menuStack || []).length]);
 check('P172 rapid: the button and Esc ×12 → play, nothing left open; pause → Settings → Controls, Esc ×3 → play, the menu stack empty', rp1.st === 'play' && !rp1.shown && rp0[0] === 'controls' && rp2[0] === 'play' && rp2[1] === 0 && rp2[2] === 0 && await walks(), { rp1, rp0, rp2 });
+
+// P172 on the tester's own path: a chapter 2 save (fixture new-04) loaded by Continue, into the house (a door's transition), then
+// down the real stairs to the cellar and back up, twice each way: each time the menu is asked for under the door's
+// fade (Esc, P, the button, the pad's Menu in turn) and must open once the room is there; over any arrival talk it is
+// opened and closed again; then he walks
+{
+  const fsm = await import('node:fs');
+  const save = JSON.parse(fsm.readFileSync(new URL('./fixtures/campaign/new-04.save.json', import.meta.url), 'utf8'));
+  for (const o of save.origins || []) o.origin = new URL(process.env.GAME_URL || 'http://localhost:8123/').origin;
+  const L2 = await launch({ width: 960, height: 540, storageState: save });
+  const pg = L2.page, ev2 = (f, a) => pg.evaluate(f, a);
+  await open(pg, '?nocine'); await menu(pg, 'continue');
+  const inHouse = await ev2(() => { P.settle(); game.enterRoom('house'); for (let i = 0; i < 200 && game.trans; i++) game.step(1 / 30); P.settle(); for (let i = 0; i < 30 && game.state === 'dialog'; i++) P.tap('KeyE', 0.3); return [game.room?.id, game.state, game.flags.chapterKey]; });   // (into the house by a door's own transition, its story hooks and fade: the harness's walk from this save's spot across town is not what is tested)
+  const pad2 = (i) => ev2((i) => { const btn = (p) => ({ pressed: p, value: p ? 1 : 0 }); window.__pad = { connected: true, axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => btn(false)) }; navigator.getGamepads = () => [window.__pad]; game.step(0.05); window.__pad.buttons[i] = btn(true); game.step(0.05); window.__pad.buttons[i] = btn(false); game.step(0.05); }, i);
+  const pad2Off = () => ev2(() => { if (window.__pad) window.__pad.connected = false; navigator.getGamepads = () => []; game.input.lastDevice = 'kbd'; game.step(0.05); });
+  const st2 = () => ev2(() => ({ st: game.state, sc: game.screen, shown: !document.querySelector('#pause').classList.contains('hidden'), sel: !!document.querySelector('#pause .menu button.sel'), room: game.room?.id, trans: !!game.trans, from: game.pausedFrom }));
+  const OPEN = { Esc: () => pg.keyboard.press('Escape'), P: () => pg.keyboard.press('KeyP'), button: () => ev2(() => document.querySelector('#pausebtn').click()), pad: () => pad2(9) };
+  const CLOSE = { Esc: () => pg.keyboard.press('Escape'), P: () => pg.keyboard.press('KeyP'), button: () => pg.click('#pause [data-act="resume"]'), pad: () => pad2(9) };
+  const legs = [];
+  for (const [how, to] of [['Esc', 'cellar'], ['P', 'house'], ['button', 'cellar'], ['pad', 'house']]) {
+    const go = await ev2((to) => { const G = game, e = G.room?.exits?.find((x) => x.room === to); if (!e) return { noExit: to, room: G.room?.id }; P.go(e.x, e.z, { tol: 0.25, stopOnTrans: true }); return { from: G.room.id, trans: !!G.trans }; }, to);
+    await OPEN[how]();
+    const during = await st2();
+    await ev2(() => { for (let i = 0; i < 300 && game.state !== 'pause'; i++) game.step(1 / 30); });
+    const opened = await st2();
+    await CLOSE[how](); await ev2(() => game.step(0.1));
+    const closed = await st2();
+    // an arrival talk (the room's remark): the menu over it too, then the talk to its end
+    let talk = null;
+    await ev2(() => game.step(1.0));
+    if (how !== 'button' && (await ev2(() => game.state)) === 'dialog') {   // (the button is not shown over a talk)
+      await OPEN[how](); await ev2(() => game.step(0.1)); const a = await st2();
+      await CLOSE[how](); await ev2(() => game.step(0.1)); const b = await st2();
+      await ev2(() => { for (let i = 0; i < 30 && game.state === 'dialog'; i++) P.tap('KeyE', 0.3); });
+      talk = { a: a.st + '/' + a.shown, b: b.st + '/' + b.shown };
+    }
+    await ev2(() => { for (let i = 0; i < 30 && game.state === 'dialog'; i++) P.tap('KeyE', 0.3); });
+    if (how === 'pad') await pad2Off();
+    const walks2 = await ev2(() => { for (let i = 0; i < 20 && game.state !== 'play'; i++) game.step(0.2); if (game.state !== 'play') return 'state ' + game.state; const h = game.hero, x = h.pos.x, z = h.pos.z; P.holdFor(['ArrowUp'], 0.6); return Math.hypot(h.pos.x - x, h.pos.z - z) > 0.2; });
+    legs.push({ how, to, go, during: during.trans + '/' + during.shown, opened, closed: closed.st + '/' + closed.shown + '/' + closed.room, talk, walks: walks2 });
+  }
+  const okLeg = (l) => l.go.trans && l.during === 'true/false' && l.opened.st === 'pause' && l.opened.shown && l.opened.sel && !l.opened.trans && l.opened.room === l.to && l.closed.startsWith('play/false/') && (!l.talk || (l.talk.a === 'pause/true' && l.talk.b === 'dialog/false')) && l.walks === true;
+  check('P172 on the tester\'s path (chapter 2 save, Continue, the house\'s real stairs down to the cellar and up, ×2): the menu asked for under the door\'s fade by Esc / P / the button / the pad\'s Menu opens once the room is there and closes; over an arrival talk too; he walks', inHouse[0] === 'house' && legs.length === 4 && legs.every(okLeg), { inHouse, legs });
+  await L2.browser.close();
+}
 
 // ==== MENU-BTN at 1366×768 (both HUD styles, English and Hebrew) and a phone's width; SHOTS=1: captures/menu-btn/
 await ev(() => { const G = game; if (G.room?.id !== 'house') G.enterRoom('house', null, true, true); G.step(0.5); });
