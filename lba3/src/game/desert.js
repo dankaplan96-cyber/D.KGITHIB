@@ -47,6 +47,7 @@ import { dressCamp, dressPost, tinted, tintedBatch, Wd } from './desertdress.js'
 import { buildOldPlaces, pavedAt, rillAt, coveAt, OLD_ROCKS, COURT, COURT_ROCKS, courtAt, courtClear, schoolDoorwayAt, SCHOOL_DOOR } from './desertold.js';
 import { buildTestStand, buildSteamDrive } from './teststand.js';
 import { D73, PORT_LUDO, BALDINO, pierSignTex, oldBoards } from './desert73.js';   // (DESERT-73, ?desert73=new: Port Ludo, the Hacienda)
+import { P205 } from './puzzles205.js';   // (PUZZLES-205, ?puzzles205=1: the pump's pipe pours into the pond, chapter 5's cool water)
 import { buildYachtStops } from './vehicles2.js';   // (VEHICLES-2, P191: Hesk's yacht line's posts at the hall and the stand; ?vehicles2=old: none)
 import { BU70, bu70Ground, bu70Clear, buildBu70Places } from './bu70.js';   // (BU-70, ?bu70=new: the Temple of Bù's upper hall, the old landing pad)
 import { E202, esmerGround, esmerClear, esmerTrack, buildEsmerPlaces } from './esmer202.js';   // (ESMERBASE-202, the default, ?esmer202=old turns it off: the mesa's climb, the top, the base's two ways in)
@@ -868,6 +869,25 @@ export function* buildDesertSteps(scene, physics) {
     },
   };
   R.oasis.setLevel(0.15);
+  // PUZZLES-205 (story/steam.js): where the pump's pipe ends over the pond, 6.4 m out from its middle (the tube below): the
+  // water it pours in has not yet lain on the pond's warm bed. With the switch on, the pour is drawn while the pump runs:
+  // a short stream and a ring spreading on the water, one material (2 draws, only with ?puzzles205=1)
+  R.oasisPipe = { ...W(OASIS.x + 5, OASIS.z + 4), y: oasisY + 0.6 };
+  if (P205) {
+    const wm = new THREE.MeshBasicMaterial({ color: '#d8f4ff', transparent: true, opacity: 0.7, depthWrite: false });
+    const sx = OASIS.x + 5.05, sz = OASIS.z + 4.04, top = oasisY + 0.6, low = oasisY + 0.28;
+    const stream = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.11, top - low, 8, 1, true), wm);
+    stream.position.set(sx, (top + low) / 2, sz); group.add(stream);
+    const ring = new THREE.Mesh(new THREE.RingGeometry(0.18, 0.3, 20), wm);
+    ring.rotation.x = -Math.PI / 2; ring.position.set(sx, low + 0.03, sz); group.add(ring);
+    stream.visible = ring.visible = false;
+    updaters.push((dt, t) => {
+      const on = !!R.pump?.running && R.oasis.level > 0.8;
+      stream.visible = ring.visible = on;
+      if (!on) return;
+      const u = (t * 0.9) % 1; ring.scale.setScalar(0.6 + 1.6 * u); wm.opacity = 0.75 - 0.25 * u;
+    });
+  }
 
   // ================================================================ the wind-pump (three seized gears)
   const pumpGy = H(PUMP.x, PUMP.z);

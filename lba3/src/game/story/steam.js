@@ -15,6 +15,10 @@ import '../text/stuck190.js';
 import { storyJourney } from '../travelfilm.js';
 import { TestThread } from './digtest.js';
 import { alongPoint } from './edgereach.js';
+import { P205 } from '../puzzles205.js';   // (PUZZLES-205, ?puzzles205=1: Brosk wants cool water; the pond is warm from underneath)
+import '../text/puzzles205.js';
+
+const POUR_R = 2.6;   // (PUZZLES-205: from the pipe's end over the pond, how near the jar is filled from its pour: either side of the pipe)
 
 const GOOD = { 1: true, 2: false, 3: true, 4: true };
 // (WC-1) the glider's spot for its departure film, from the buried hall's centre (desert.js R.ruins), and the spot it is
@@ -149,8 +153,9 @@ export class Steam extends ChapterBase {
         }, 0.6);
         return true;
       case 'c5fill':
+        if (this.coolAsked() && !this.atPour()) { this.warmFill(); return true; }
         f.c5_water = true; g.audio.play('heal'); g.hud.toast('c5_toast_water');
-        this.chain([['hero', 'c5_fill']], () => { g.updateObjective(); g.save(false); });
+        this.chain([['hero', this.coolAsked() ? 'p205_fill_cool' : 'c5_fill']], () => { g.updateObjective(); g.save(false); });
         return true;
       case 'c5relief': this.openRelief(); return true;
       case 'c5diagram': f.c5_diagram = true; this.chain([['hero', 'c5_diagram']], () => g.updateObjective()); return true;
@@ -274,9 +279,9 @@ export class Steam extends ChapterBase {
     const c = (lines, done) => { this.chain(lines, done); return true; };
     switch (id) {
       case 'dtrader':
-        if (!f.c5_jar && (f.c5_needShovel || f.c5_planned)) return c([['dtrader', 'c5_trader_1']], () => { f.c5_jar = true; g.found('jar', 'c5_toast_jar', () => g.hud.toast('p190_how_jar', null, 4200));   /* (STUCK-190: how, where it is found) */ g.updateObjective(); g.save(false); });
+        if (!f.c5_jar && (f.c5_needShovel || f.c5_planned)) return c([['dtrader', P205 ? 'p205_trader_1' : 'c5_trader_1']], () => { f.c5_jar = true; g.found('jar', 'c5_toast_jar', () => g.hud.toast('p190_how_jar', null, 4200));   /* (STUCK-190: how, where it is found) */ g.updateObjective(); g.save(false); });
         if (f.c5_water && !f.c5_shovel) return c([['dtrader', 'c5_trader_2']], () => { f.c5_shovel = true; g.found('shovel', 'c5_toast_shovel', () => g.hud.toast('p190_how_shovel', null, 4200)); g.updateObjective(); g.save(false); });
-        if (!f.c5_shovel) return c([['dtrader', 'c5_trader_wait']]);
+        if (!f.c5_shovel) return c([['dtrader', this.coolAsked() && f.p205_warm ? 'p205_trader_warm' : 'c5_trader_wait']]);
         return c([['dtrader', 'c4_trader_2']]);
       case 'dallan':
         if (f.c5_vent && !f.c5_radio) return c([['dallan', 'c5_dallan_k1'], ['ilka', 'c5_ilka_k1']]);
@@ -437,7 +442,7 @@ export class Steam extends ChapterBase {
     const tm = this.test.marker(); if (tm) return this.stars(tm);   // (CAMPAIGN-4: the test stand)
     if (f.c5_routed) return this.stars(D.bore.valve);
     if (f.c5_dug || f.c5_shovel) return this.stars(D.ruins.door);
-    if (f.c5_jar && !f.c5_water) return this.stars(D.oasisEdge);
+    if (f.c5_jar && !f.c5_water) return this.stars(this.coolAsked() && f.p205_warm >= 2 ? this.pourSpot() : D.oasisEdge);   // (PUZZLES-205: the pipe once he has said so)
     if (f.c5_needShovel || f.c5_jar) return this.stars(this.starNpc('dtrader'));
     return this.stars(D.ruins.door);
   }
@@ -450,9 +455,27 @@ export class Steam extends ChapterBase {
     if (f.c5_relief) return this.goal('c5_obj_out');
     if (f.c5_routed) return this.test.objective5() || this.goal('c5_obj_relief');   // (CAMPAIGN-4: the heat line, the log)
     if (f.c5_dug) return this.goal('c5_obj_valves') + this.sub(!!f.c5_diagram, 'c5_sub_diagram');
-    if (f.c5_needShovel || f.c5_jar) return this.goal('c5_obj_hall') + this.sub(!!f.c5_water, 'c5_sub_water') + this.sub(!!f.c5_shovel, 'c5_sub_shovel');
+    if (f.c5_needShovel || f.c5_jar) return this.goal('c5_obj_hall') + this.sub(!!f.c5_water, P205 ? 'p205_sub_water' : 'c5_sub_water') + this.sub(!!f.c5_shovel, 'c5_sub_shovel');
     return this.goal('c5_obj_hall');
   }
+  // ---------------------------------------------------------------- PUZZLES-205: cool water for Brosk's shovel
+  // Brosk asks for cool water. The pond is warm from underneath (desertlife.js's drink line says so in this chapter): a
+  // jar filled anywhere on its rim is warm, he says so and pours it back (no walk to Brosk to find out). The water the
+  // pump's pipe pours in has not touched the warm bed yet: filled within POUR_R of the pipe's end, it is cool. The hints
+  // grow with the warm fills: (1) warm, underneath; (2) the bed is hot, the water coming in is not; (3) the pipe, and the
+  // star moves to it. Brosk, asked meanwhile, says to catch it before it gets in. Flag: p205_warm (warm fills so far);
+  // c5_water is the jar filled, in both modes. With the pump stopped (no pour) any fill counts, as before.
+  coolAsked() { const D = this.game.regions?.built('desert'); return P205 && !!D?.pump?.running && !!D.oasisPipe; }
+  atPour() { const P = this.D.oasisPipe, h = this.game.hero.pos; return Math.hypot(h.x - P.x, h.z - P.z) < POUR_R; }
+  // the rim's point by the pipe's end, where he stands to catch its pour (the star's place after the third hint)
+  pourSpot() { const D = this.D, O = D.oasis, P = D.oasisPipe, dx = P.x - O.x, dz = P.z - O.z, d = Math.hypot(dx, dz) || 1, r = O.r + 0.9; return { x: O.x + dx / d * r, z: O.z + dz / d * r }; }
+  warmFill() {
+    const g = this.game, f = this.f, n = (f.p205_warm = (f.p205_warm || 0) + 1);
+    g.audio.play('trickle');
+    const lines = n === 1 ? [['hero', 'dl_oasis_steam'], ['hero', 'p205_fill_warm1']] : n === 2 ? [['hero', 'p205_fill_warm2']] : [['hero', 'p205_fill_warm3']];
+    this.chain(lines, () => { g.updateObjective(); g.save(false); });
+  }
+
   items() {
     const f = this.f, out = [];
     if (f.c5_jar && !f.c5_shovel) out.push({ id: 'jar', icon: 'part' });
