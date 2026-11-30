@@ -6572,3 +6572,28 @@ The user's words: "תעשה סבב שיפורים וחדות על הדמויות
   - In the game's own renderer on the GTX 1050 (headed Chrome, High), on Desert Island's sand, with no page error.
   - `captures/models-94/`: `sheet.jpg`, a still of every gait and flight state, the Blender views, and `models94-clips.webm` (every gait and state in turn plus a turntable of each; `clips-marks.json` gives each clip's start).
 - **93a:** both are within a walker's budget by the static counts (triangles, bones, draw calls, materials, no textures). **Frame time at the busy Citadel square and on the UHD 630 was not measured.** They are not in play yet; that measure belongs with the controller, before a merge.
+
+## ORDER-96: everyday clothes instead of floor-length dresses and robes (P177) (the desktop, 30.11)
+**Branch `chars/clothes-96`** (from `ccr-c1c2c4b9-dep6ed` 430d92f5), commit **38342ce6**. The docs are `docs/lba-maturity/CLOTHES-96.md` and `.he.md`. Nothing to merge before the user approves.
+**Re-dressed (the garment's shape in the mesh):**
+- **`lharWoman`, `kira`, `councilB`:** dresses to the knee over dark tights (Kira's in brown work tights, with her apron).
+- **`lharWoman_b`, `tarra`:** dresses to mid-calf over dark tights or stockings.
+- **`lharElder`:** a long coat to the knee over his trousers.
+- **`yorna`, `councilC`:** their coats to the knee (`coatLong` 0.5).
+**How:**
+- Each look is rebuilt in Blender: its runtime skeleton dumped (`hem` sets the skirt bones), `cast_poly.py` with 93's details, then `charlook.py` (gentle).
+- The colours are as baked, so CLOTHES-177's map holds: `clothes177-check` reports 0 flags.
+- `C177` names the new tights for `lharWoman`, `lharWoman_b`, `kira` and `tarra`.
+**Cost (93a):**
+- **Triangles:** 0 to +8.5 % per look (the shins and feet that now show).
+- **Skeleton:** the same. The models now use the look's own knee and foot bones, hidden before.
+- **Draw calls and programs:** unchanged (245 / 97 at the play camera).
+- **Frame time:** not measured (the user's no-performance rule).
+**Tests (once each):**
+- module-parse PASS;
+- face-attach PASS 5/0;
+- walkers PASS 38/0.
+**Kept by the order:** Twinsen, Zoé, Hesk's pilot body; the uniforms (clones, the Project's staff, the Francos); the Rabbibunnies already done by CHARS-175.
+**Question for the user:** the wizards (Bersimon, the magus) keep their robes and pointed hats, as LBA2's wizards. Should they change?
+**Pictures:** `captures/clothes-96/sheet.jpg`. Each look whole, BEFORE | AFTER, from the front and at three-quarters; GTX 1050, High.
+**`chars168-shots.mjs FULL=1`** (new): each look whole.
