@@ -81,6 +81,20 @@ is('after the load: still "Hear Baldino out", no relay, no pulse', await ev(() =
 is('talking to Baldino plays the plan again: started, the pulse, the relays objective', await ev(() => { const G = game; if (G.room?.id !== 'workshop' && G.R?.workshop) G.enterRoom('workshop', null, true); G.step(1.0); T.talk('baldino'); T.wait(); T.talkAll(); return [!!G.flags.c10_started, !!G.hero.hasPulse, T.obj(), T.miss.slice()]; }), (v) => v[0] && v[1] && /relay/i.test(v[2]) && !v[3].length);
 is('Baldino after that: his usual line, the plan not replayed', await ev(() => { const G = game; const said = []; const s0 = G.say.bind(G); G.say = (n, t, ...r) => { said.push(Array.isArray(t) ? t.join(' ') : String(t)); return s0(n, t, ...r); }; T.talk('baldino'); T.talkAll(); G.say = s0; return said; }), (v) => v.length >= 1 && v.length <= 2 && !v.some((s) => /Five stations, five friends, one minute/.test(s)));
 
+// (3) the tester's own way on from there: Oku asked, the mill braked with the ball, the small-key door open; up the
+// stair-stones by input (jumps), the relay on the gallery by E
+await page.addScriptTag({ path: fileURLToPath(new URL('./lib/player.js', import.meta.url)) });
+is('braked, the small-key door open: up the stair-stones by input to the gallery, not into the mill; the relay set', await ev(() => { const G = game;
+  Object.assign(G.flags, { c10_okuAsk: true, c10_millBraked: true, kc_door_mill: true, kc_key_mill: true });
+  if (P.here() !== 'zeelich') P.enter('zeelich'); P.settle(); G.story.kc.buildZeelich?.(); G.story.applyFlags?.(); G.step(0.5); P.settle();
+  const m = G.rooms.zeelich.mills[0]; m.setSpinning?.(false);
+  const rooms = []; const e0 = G.enterRoom.bind(G); G.enterRoom = (id, ...r) => { rooms.push(id); return e0(id, ...r); };
+  const r = P.climbOldMill(); P.settle();
+  const mt = G.rooms.zeelich.millTop; let u = null;
+  for (let k = 0; k < 3 && !G.flags.c10_mill; k++) { u = P.use(mt.x, mt.z, { near: 1.2 }); P.settle(); }
+  G.enterRoom = e0;
+  return { top: r.top, rooms, inMill: rooms.includes('kc_mill'), mill: !!G.flags.c10_mill, room: G.room?.id, obj: T.obj() }; }), (v) => v.top && !v.inMill && v.mill);
+
 // (2) the old mill's small-key door against its stair-stones
 is('the mill door fires from the ground only (not from the stair-stones over it)', await ev(() => { const G = game;
   G.flags.kc_door_mill = true; G.regions.ensure('zeelich', 'test'); G.enterRoom('zeelich', null, true); G.step(0.5); G.story.kc.buildZeelich?.();
