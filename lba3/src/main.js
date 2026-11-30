@@ -76,6 +76,7 @@ import { metaFor } from './game/text/voicemeta.js';   // (FACE-1: a line's inten
 import { intentOf } from './engine/voiceplan.js';
 import { roomName } from './game/mapdraw.js';
 import { BUILT } from './build-stamp.js';
+import { heartTune, pickBonus, killHeart, regenStep } from './game/hearts243.js';   // (HEARTS-243: hearts per difficulty; ?hearts243=old)
 
 const SAVE_KEY = 'lba3_save_v1'; // (storage key kept stable; the format version lives inside the save)
 const SAVE_VERSION = 6;
@@ -3072,17 +3073,38 @@ class Game {
     this.giveBonus(gv.kinds, gv.n || 1, gv.x, y, gv.z, this.hero.pos, { loot: lk, from: { x: gv.x, z: gv.z, r: Math.max(0.3, gv.r - 1.0) } });
     return true;
   }
-  whichBonus(kinds) {
+  // (how much each is needed: what you have against what you should have, > 1: short of it; HEARTS-243: a heart first
+  //  while his life is under the difficulty's share of the bar: hearts243.js pickBonus)
+  whichBonus(kinds) { return pickBonus(kinds, this.hero, this.heartTune(), MONEY_NEED); }
+  // HEARTS-243: the hearts' rules for the difficulty in play (the old ones with ?hearts243=old)
+  heartTune() { return heartTune(this.settings.difficulty); }
+  // a beaten enemy's bonus (b) is out: while he is hurt, a heart as well, by the difficulty's chance
+  killHeart(b, x, y, z, to = null) {
     const h = this.hero;
-    const can = kinds.filter((k) => k !== 'magic' || h.magicLevel > 0);
-    if (!can.length) return kinds.includes('magic') ? 'life' : null; // (magic without the ball: a heart instead)
-    // how much each is needed: what you have against what you should have (> 1: short of it)
-    const need = (k) => k === 'money' ? MONEY_NEED / Math.max(1, h.coins)
-      : k === 'life' ? (h.hp > h.maxHp * 0.2 ? h.maxHp / h.hp : h.maxHp)
-      : k === 'magic' ? (h.mp > 0 ? h.mpMax / h.mp : h.mpMax) : 0;
-    let best = null, bv = 1;
-    for (const k of can) if (need(k) > bv) { bv = need(k); best = k; }
-    return best || can[Math.floor(Math.random() * can.length)];
+    if (!killHeart(this.heartTune(), h.hp, h.maxHp, b?.type)) return null;
+    return this.giveBonus(['life'], 1, x, y, z, to);
+  }
+  // a boss fight between two phases lets out its hearts (HEART_TUNE phaseHearts), kept until taken under `key`; none
+  // more while one of them still lies there (a retry or a reload does not pile them up)
+  phaseHearts(key, x, y, z, to = this.hero?.pos) {
+    const n = this.heartTune().phaseHearts | 0;
+    if (n <= 0 || this.pickups.list.some((p) => p.loot && (p.loot === key || p.loot.startsWith(key + '#')))) return 0;
+    // (a second one a little aside, so two straight up do not lie as one)
+    for (let i = 0; i < n; i++) this.giveBonus(['life'], 1, x + (i ? 0.35 * Math.sin(i * 2.4) : 0), y, z + (i ? 0.35 * Math.cos(i * 2.4) : 0), to, { loot: i ? key + '#' + (i + 1) : key });
+    return n;
+  }
+  // Gentle: out of a fight his life comes back slowly to a part of the bar (hearts243.js regenStep)
+  heartRegen(dt) {
+    const h = this.hero, st = (this._regen ??= { calm: 0, acc: 0, hp: h.hp });
+    const hurt = h.hp < st.hp; st.hp = h.hp;
+    const T = this.heartTune();
+    if (!(T.regenTo > 0)) return;
+    const low = !h.dead && h.hp > 0 && h.hp < Math.ceil(h.maxHp * T.regenTo - 1e-9);
+    // (inFight only asked while it could matter; the core's guardian counts all through its fight, its dive's climb and
+    //  its time stuck in the deck too; the well's strainer by its boss bar, which inFight reads)
+    const fighting = low && (this.inFight() || this.enemies.some((e) => e.alive && e.present && e.def?.kind === 'guardian' && !e.def.passive && this.flags.c3_fight && !this.flags.c3_turned));
+    const add = regenStep(T, st, dt, h.hp, h.maxHp, fighting, hurt || h.dead);
+    if (add > 0) { h.hp = Math.min(h.maxHp, h.hp + add); st.hp = h.hp; this.hud.float('♥', h.pos, '#ff5a6a'); this.hud.stats?.(h); }
   }
   // pop a bonus out of (x, y, z): toward `to` like a giver (70° up, ±13°), or straight up when there is no `to`
   // (a broken crate, a defeated enemy). LBA2: 40 units/tick at weight 15 → 3.15 m/s up, 1.13 m/s out, 7.8 m/s².
@@ -3383,11 +3405,11 @@ class Game {
   onEnemyKilled(e) {
     this.killed.push(e.id);
     // (an enemy with a knock-out, src/game/death.js, lets its bonus out of the body when it hits the ground)
-    if (!e.ko) this.giveBonus(['money', 'life', 'magic'], 1, e.pos.x, e.pos.y + 0.8, e.pos.z);
+    if (!e.ko) { const b = this.giveBonus(['money', 'life', 'magic'], 1, e.pos.x, e.pos.y + 0.8, e.pos.z); this.killHeart(b, e.pos.x, e.pos.y + 0.8, e.pos.z, this.hero.pos); }
     this.save(false);
   }
   // LBA's GiveExtraBonus for a beaten enemy: one bonus out of its body, in an arc toward Twinsen, onto the ground
-  enemyBonus(e, x, y, z) { return this.giveBonus(['money', 'life', 'magic'], 1, x, y, z, this.hero.pos); }
+  enemyBonus(e, x, y, z) { const b = this.giveBonus(['money', 'life', 'magic'], 1, x, y, z, this.hero.pos), k = this.killHeart(b, x, y, z, this.hero.pos); if (k) k.koDrop = true; return b; }
 
   // A heart is not taken while his life is full, nor a flask while his magic is (LBA2 does the same: EXTRA.CPP leaves
   // it and it hops off); it stays on the ground for later. So is a clover leaf while he holds his cap (CLOVER-BALANCE:
@@ -3992,6 +4014,7 @@ class Game {
     if (!this.room) this.world.zones.update(h.pos, { enter: (z) => this.onZoneEnter(z) });
     this.checkDoors();
     this.story.update(dt);
+    this.heartRegen(dt);   // (HEARTS-243: Gentle only)
     if (this._jumpHintT > 0 && (this._jumpHintT -= dt) <= 0) this.hud.toast('hint_jump', { b: this.hud.kref('b2'), k: this.hud.kref('action') });
     if (this.state !== 'play') return;
 

@@ -192,6 +192,9 @@ export class Well71 {
       B.st.userData.clasp.rotation.x = -0.35 * (TICK.hp - B.hp);   // (bent further each time)
       B.rig.parts.crystal.emissive.set(B.phase >= 3 ? '#ff7a3a' : '#ffb04a');
       this.spawnMites(TICK.mites[B.phase - 1] - this.mitesAlive());
+      // (HEARTS-243: life between the phases, popped up where he stands at the clasp, so none falls in the channel:
+      //  game.phaseHearts, by the difficulty)
+      g.phaseHearts?.('w71-heart-' + B.phase, g.hero.pos.x, g.hero.pos.y + 1.0, g.hero.pos.z, null);
       return;
     }
     B.state = 'freed'; B.t = 0; this.tClasp.done = true; this.tBody.done = true;
