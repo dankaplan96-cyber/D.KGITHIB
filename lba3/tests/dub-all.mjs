@@ -42,11 +42,16 @@ const S1 = await page.evaluate(async () => {
   pet.state.awakeT = 30;   // (awake: spoken to, not stroked)
   const h0 = B.heardN;
   pet.talk(G);
-  // (the conversation as a player reads it: each line said to its end, then E for the next)
-  for (let n = 0; n < 3; n++) {
-    for (let i = 0; i < 160; i++) { G.step(1 / 30); await wait(25); if (B.heardN > h0 + n && !B.dubbing && !B.waiting && i > 20) break; }
-    G.input.taps.add('KeyE'); G.step(0.02); if (G.state === 'dialog') { G.input.taps.add('KeyE'); G.step(0.02); }
-    await wait(150);
+  // (the conversation as a player reads it: each line said to its end, then E (a tap every half second until the next
+  //  line starts: the first may only show the rest of the text))
+  let target = 1;
+  for (let i = 0; i < 900 && target <= 3; i++) {
+    G.step(1 / 30); await wait(25);
+    if (B.heardN >= h0 + target + 1) { target++; continue; }
+    if (B.heardN >= h0 + target && !B.dubbing && !B.waiting && !B.speaking) {
+      if (target === 3) break;
+      if (i % 15 === 0) { G.input.taps.add('KeyE'); G.step(0.02); }
+    }
   }
   for (let i = 0; i < 20 && G.state === 'dialog'; i++) { G.input.taps.add('KeyE'); G.step(0.05); await wait(20); }
   return { chapter: G.story.cur?.key, heard: B.heard.filter((x) => x.i >= h0).map((x) => ({ key: x.key, how: x.how, why: x.why, file: x.sig, text: x.text.slice(0, 40) })), undubbed: window.__undubbed.filter((u) => u.speaker === 'hero' || u.speaker === 'dinofly') };

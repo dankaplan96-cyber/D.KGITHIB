@@ -43,6 +43,10 @@ const C = D.cast(), M = D.readManifest();
 // (29.11 later: the user chose two shared-library voices for every child, Teddy for the boys and Paula for the girls:
 //  no child stays on the Expressive voice now; the set stays for a child a later pass may add before it is cast)
 const KEEP_EXPR = new Set([]);
+// (DUB-ALL, 30.11: dub-lines.json lines marked `pending`: found and cast, not rendered for lack of credits this month;
+//  listed, not failed, until the next `dub` renders them (DUB-ALL.md lists them))
+const PENDING = new Set(JSON.parse(fs.readFileSync(fileURLToPath(new URL('../tools/voices/dub-lines.json', import.meta.url)), 'utf8')).lines.filter((x) => x.pending).map((x) => x.id + '|' + x.key));
+const pending = [];
 const bad = [], kept = [], caseOnly = [];
 let bytes = 0;
 for (const e of L) {
@@ -50,6 +54,7 @@ for (const e of L) {
   const f = m && `${D.OUT}/${m.file}`;
   if (!V && KEEP_EXPR.has(e.speaker)) { kept.push(e.name); continue; }
   if (!V) { bad.push(`${e.name}: ${e.speaker} not cast`); continue; }
+  if (!m && PENDING.has(e.nameKey.slice(2) + '|' + e.key)) { pending.push(e.name); continue; }
   if (!m) { bad.push(`${e.name}: no file`); continue; }
   if (!fs.existsSync(f)) { bad.push(`${e.name}: ${m.file} missing`); continue; }
   if (m.voice !== V.voice_id) bad.push(`${e.name}: voice ${m.voice}, cast ${V.voice_id}`);
@@ -61,7 +66,7 @@ for (const e of L) {
 }
 const speakers = [...new Set(L.map((e) => e.speaker))];
 check(`0. every spoken line of every dubbed chapter (${Object.keys(D.CHAPTERS).join(', ')}: ${L.length} lines, ${speakers.length} speakers) has its file, from its exact English words in its speaker's voice`, L.length > 250 && !bad.length,
-  { lines: L.length, speakers, bad: bad.slice(0, 12), keptExpressive: kept, caseOnly: caseOnly.length, exemptPlaceholders: exempt.length, skipped: JSON.parse(fs.readFileSync(fileURLToPath(new URL('../tools/voices/dub-lines.json', import.meta.url)), 'utf8')).skip, MB: +(bytes / 1e6).toFixed(1) });
+  { lines: L.length, speakers: speakers.length, bad: bad.slice(0, 12), pendingCredits: pending, keptExpressive: kept, caseOnly: caseOnly.length, exemptPlaceholders: exempt.length, skipped: JSON.parse(fs.readFileSync(fileURLToPath(new URL('../tools/voices/dub-lines.json', import.meta.url)), 'utf8')).skip, MB: +(bytes / 1e6).toFixed(1) });
 // (the second pass's keys by name: the well's bottom, VESK-176, P182, P190, P192, Zoé's yard calls, NPCS-179, Pico and Dot)
 const SECOND = /^(w71_|vk_|p182_|p190_|p191_c5_|t2_(zoe_call|dino_woke|zoe_done|zoe_close|call_|hint_)|rs_(zed|felix|missbloop|oldtim|ferdi|zp_vrell|zp_tosk|pico|dot)_|am_|mb179_|tb179_|tim179_|gl_)/;
 const L2 = L.filter((e) => SECOND.test(e.key) && !KEEP_EXPR.has(e.speaker));
