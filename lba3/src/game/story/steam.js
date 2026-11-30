@@ -279,7 +279,7 @@ export class Steam extends ChapterBase {
     const c = (lines, done) => { this.chain(lines, done); return true; };
     switch (id) {
       case 'dtrader':
-        if (!f.c5_jar && (f.c5_needShovel || f.c5_planned)) return c([['dtrader', P205 ? 'p205_trader_1' : 'c5_trader_1']], () => { f.c5_jar = true; g.found('jar', 'c5_toast_jar', () => g.hud.toast('p190_how_jar', null, 4200));   /* (STUCK-190: how, where it is found) */ g.updateObjective(); g.save(false); });
+        if (!f.c5_jar && (f.c5_needShovel || f.c5_planned)) return c([['dtrader', P205 ? 'p205_trader_1' : 'c5_trader_1']], () => { f.c5_jar = true; g.found('jar', 'c5_toast_jar', () => g.hud.toast(this.coolAsked() ? 'p205_how_jar' : 'p190_how_jar', null, 4200));   /* (STUCK-190: how, where it is found) */ g.updateObjective(); g.save(false); });
         if (f.c5_water && !f.c5_shovel) return c([['dtrader', 'c5_trader_2']], () => { f.c5_shovel = true; g.found('shovel', 'c5_toast_shovel', () => g.hud.toast('p190_how_shovel', null, 4200)); g.updateObjective(); g.save(false); });
         if (!f.c5_shovel) return c([['dtrader', this.coolAsked() && f.p205_warm ? 'p205_trader_warm' : 'c5_trader_wait']]);
         return c([['dtrader', 'c4_trader_2']]);

@@ -58,7 +58,8 @@ To make it the default, change the one line the file names.
 
 - **Player's goal**: Hesk's rope, from the pier. Unchanged: Hesk's lines and the objective still say "the coil on the pier".
 - **What the player knows**: Doran sleeps through things (chapter 1: only the harbour bell woke him). The opening
-  taught that you creep up on a sleeping creature in Discreet (the Dino-Fly).
+  taught that you creep up on a sleeping creature in Discreet: the Dino-Fly step in the yard, which is in the default
+  opening (`openingsteps.js` 'dino'; left out with `?dino=lba2`).
 - **What is visible**: once Hesk has asked, Doran is sitting on the pier planks, asleep, leaning back against the coil
   (his chapter-1 doze pose). Before Hesk asks, he stands at his usual place, awake.
 - **Valid actions and feedback**:
@@ -139,11 +140,19 @@ All are in `text/puzzles205.js`, with Hebrew in `text/he/puzzles205.js`.
 
 **Not spoken (no dubbing):**
 - the prompt `p205_p_ease`;
-- the objective line `p205_sub_water`.
+- the objective line `p205_sub_water`;
+- the toast `p205_how_jar`: the jar's how-to, with the switch on. `p190_how_jar` said "anywhere along its edge",
+  which the new puzzle makes false.
 
 **Reused, already dubbed:** `dl_oasis_steam` (Twinsen's warm-water line) and the opening's `tut_discreet` toast.
 
 No existing line was changed.
+
+**Dubbing**: DUB-ALL (`d16c2dba`) counts 3,907 of 3,907 spoken lines with a file; these 16 are new on top of that.
+- The keys are in `text/puzzles205.js` and are said from `story/dig.js` and `story/steam.js`, so
+  `tools/voices/dub.mjs` collects them from those chapters.
+- Until they are dubbed, they are listed as not dubbed.
+- `tests/dub-all.mjs` checks only the Dino-Fly's lines and the Voice Style buttons, so it does not fail on these.
 
 ## 4. Tests
 
@@ -154,7 +163,7 @@ first-time player would find them. Discoverability and fun are design judgments,
 | Test | Result | Notes |
 |---|---|---|
 | `node tests/dialogue-check.mjs` | **PASS** | Hebrew 100 %. 234 warnings, the same as before (one long line of mine was shortened to keep it so). Run again after each merge. |
-| `SERVE=1 node tests/puzzles205.mjs` (new) | **29/29** | Run three times (the last after merging `d16c2dba`), 29/29 each. Part A (16 checks) and part B (13 checks) are listed below. Part A alone again after the last view change: 16/16. |
+| `SERVE=1 node tests/puzzles205.mjs` (new) | **29/29** | Run three times (the last after merging `d16c2dba`), 29/29 each. Part A (16 checks) and part B (13 checks) are listed below. Part A was run alone again after the last view change: 16/16. Part B was run alone again after the `p205_how_jar` fix: 13/13. |
 | `SERVE=1 QUERY=puzzles205=1 node tests/chapter4.mjs` | **60/60** | Before the v182 merge. The whole chapter with the switch on. The rope step was changed on purpose: with the switch it is eased out in Discreet, and it is now a check (before, it was only a log line). |
 | `SERVE=1 QUERY=puzzles205=1 node tests/chapter5.mjs` | **24/24** | After the `d16c2dba` merge. The suite now takes `QUERY`. With the switch it fills warm at the old spot first, then cool at the pipe, by input. |
 | `SERVE=1 node tests/puzzles-182.mjs` | **20/20** | After the v182 merge. |
@@ -183,6 +192,7 @@ Part A, Hesk's rope:
 Part B, Brosk's jar:
 - ON:
   - Brosk's new line and the "cool water" objective;
+  - the jar's how-to toast is `p205_how_jar`, not `p190_how_jar` (with the switch off, it is the old one);
   - a fill at the old spot (6.35 m from the pipe's end): warm, the two lines, no water;
   - Brosk asked meanwhile: "before it gets in";
   - a second warm fill (4.89 m from the pipe): the "bed" line, and the star moves to the rim by the pipe;
@@ -234,13 +244,23 @@ mode, from before, during or after either puzzle, loads in the other:
    gets more of a chance, or should it stay at three?
 3. **Chapter 5, how much the star tells.** The star moves to the pipe after two warm fills. Should it wait until the
    third?
-4. **The next ones to build.** Rows 3 to 7 of §2 are proposals. Which should be built next? Row 5 (Zoé reads the
+4. **Doran's second mumble** ("...the bell... not yet...") recalls chapter 1's bell on a pier that has none. The
+   "tiptoe" line and the Discreet toast give the real answer. Is the joke worth the possible false lead? A person
+   should judge.
+5. **The next ones to build.** Rows 3 to 7 of §2 are proposals. Which should be built next? Row 5 (Zoé reads the
    lighthouse) gives Zoé more to do; row 3 (the cliffs) is the earliest in the game.
 
 ## Resumable checkpoint
 
 - **Done**: A and B, behind `?puzzles205=1`. All are committed on this worktree branch, with their tests:
   `tests/puzzles205.mjs`, plus `chapter4.mjs` and `chapter5.mjs`, which now take the switch.
+- **Before making it the default**, two playthrough segments take the old routes by input and would fail. Change them
+  with the switch line:
+  - `tests/playthrough/07-dig.mjs` "the rope from the pier": press 4 (Discreet) first;
+  - `tests/playthrough/08-steam.mjs` "water from the oasis": fill at `story.cur.pourSpot()`.
+
+  `campaign-thread`, `p81-revisits`, `desert-life` and `vehicles2-191` set these flags directly, so they are not
+  affected. None of these was run here.
 - **Next, if continued**:
   - a person plays both puzzles;
   - the dubbing of the 16 new spoken lines (§3);

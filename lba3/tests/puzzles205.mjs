@@ -105,7 +105,7 @@ const toCh5 = () => ev(() => {
   G.story.applyFlags(); G.step(0.3); P.settle();   // (the pump as its flag has it, as a load does: running)
   return { ch: G.flags.chapterKey, room: G.room?.id, pump: G.rooms.desert?.pump?.state, running: !!G.rooms.desert?.pump?.running };
 });
-const talkBrosk = () => ev(() => { const G = game, n = P.npc('dtrader'); T.tp(n.pos.x + Math.sin(n.angle) * 2.0, n.pos.z + Math.cos(n.angle) * 2.0, n.pos.x, n.pos.z); T.said(); const k = P.talk('dtrader'); P.settle(); return { k: k.r, jar: !!G.flags.c5_jar, shovel: !!G.flags.c5_shovel, said: T.said(), obj: T.obj() }; });
+const talkBrosk = () => ev(() => { const G = game, n = P.npc('dtrader'); T.tp(n.pos.x + Math.sin(n.angle) * 2.0, n.pos.z + Math.cos(n.angle) * 2.0, n.pos.x, n.pos.z); T.said(); T.toasts(); const k = P.talk('dtrader'); P.settle(); for (let i = 0; i < 20; i++) G.step(0.1); P.settle(); return { k: k.r, jar: !!G.flags.c5_jar, shovel: !!G.flags.c5_shovel, said: T.said(), toasts: T.toasts(), obj: T.obj() }; });
 // the jar filled by input (E on the rim); with `pic`, the picture is taken while his line is up, then it plays out
 const fillAt = async (where, pic = null) => {
   const r0 = await ev(([where, hold]) => {
@@ -191,7 +191,7 @@ if (ONLY.includes('B')) {
   await boot(true, 'new');
   const b0 = await toCh5(); iso('chapter 5 by its flags (as tests/chapter5.mjs): ' + JSON.stringify(b0));
   const b1 = await talkBrosk();
-  is('B ON INPUT: Brosk (TALK): water first, and cool, not soup; the jar given; the objective says cool water', b1, (v) => v.jar && has(v.said, /cool, mind, not soup/) && /cool water/.test(v.obj));
+  is('B ON INPUT: Brosk (TALK): water first, and cool, not soup; the jar given; the objective says cool water; the jar\'s how-to no longer says "anywhere along its edge"', b1, (v) => v.jar && has(v.said, /cool, mind, not soup/) && /cool water/.test(v.obj) && v.toasts.includes('p205_how_jar') && !v.toasts.includes('p190_how_jar'));
   const b2 = await fillAt('edge', 'b-on-1-warm');
   is('B ON INPUT: the jar filled (E) at the old spot on the rim: warm, something underneath heats it; poured back, no water', b2, (v) => v.prompt === 'c5fill' && !v.water && v.warm === 1 && has(v.said, /Something underneath is heating it/) && has(v.said, /pour it back/));
   const b3 = await talkBrosk();
@@ -225,7 +225,7 @@ if (ONLY.includes('B')) {
   await boot(false, 'new');
   await toCh5();
   const o3 = await talkBrosk();
-  is('B OFF INPUT: Brosk (TALK): the old line, "Business is business"; the old objective', o3, (v) => v.jar && has(v.said, /Business is business/) && !/cool water/.test(v.obj));
+  is('B OFF INPUT: Brosk (TALK): the old line, "Business is business"; the old objective', o3, (v) => v.jar && has(v.said, /Business is business/) && !/cool water/.test(v.obj) && v.toasts.includes('p190_how_jar'));
   await shot('b-off-1-oasis', 'pond');
   await ev(() => game.save(false));
   const S4 = await snap();

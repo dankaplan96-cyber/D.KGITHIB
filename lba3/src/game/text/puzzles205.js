@@ -27,4 +27,5 @@ Object.assign(STR.en, {
   p205_fill_warm3: "The pump's pipe, then. I'll catch it as it pours in, before the pond warms it.",
   p205_fill_cool: 'Straight from the pipe, before the pond gets to it. Cool.',
   p205_sub_water: 'Fill the jar with cool water',
+  p205_how_jar: "Brosk's jar: at the oasis water's edge, press {e} to fill it",   // (not spoken: the jar's how-to; p190_how_jar's 'anywhere along its edge' is no longer true)
 });
