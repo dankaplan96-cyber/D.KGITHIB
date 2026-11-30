@@ -1135,6 +1135,11 @@ function buildWell(scene, physics) {
     k.add(lathe([[0.001, 0], [0.66, 0], [0.68, 0.1], [0.56, 0.18], [0.44, 0.3], [0.4, 0.62], [0.5, 0.72], [0.58, 0.84], [0.56, 0.9], [0.001, 0.9]], 14), slate1, nx, 0, nz);
     k.add(torus(0.5, 0.03, 5, 20), iron, nx, 0.86, nz, 0, { rx: Math.PI / 2 });
     physics.add({ type: 'cyl', x: B.cx + nx, z: B.cz + nz, r: 0.6, top: 0.9 });
+    // (STUCK-SWEEP: a plinth 0.7 m from the vein's wall and one 0.1 m from the recess's west wall left slots narrower than
+    //  Twinsen (0.8 m) that he walked into and stood wedged in, the strainer tick across the way out; the rest of the gap
+    //  to the wall is solid too, as the eye reads it: nothing changes on screen)
+    const toWall = nz < -3.8 && nz > -4.5 ? { x: nx, z: (nz - 0.5 + -5.2) / 2, hw: 0.5, hd: (nz - 0.5 - -5.2) / 2 + 0.05 } : nx < 5.7 && nz > -4.5 ? { x: (4.9 + nx) / 2, z: nz, hw: (nx - 4.9) / 2 + 0.05, hd: 0.5 } : null;
+    if (toWall) physics.add({ type: 'box', x: B.cx + toWall.x, z: B.cz + toWall.z, hw: toWall.hw, hd: toWall.hd, top: 0.9, seeThrough: true });
     const m = crystalShell('#6f8696', '#0e3c52', 0.5, 0.82), core = crystalCore('#2f7f98');
     const grp = new THREE.Group(); grp.position.set(nx, 1.55, nz); B.group.add(grp);
     const nk = new Kit(grp);

@@ -1,0 +1,80 @@
+// STUCK-SWEEP (the user, 30.11, after a new player was wedged at the well's bottom: "make sure nobody gets stuck in places
+// like this in the WHOLE game"; docs/lba-maturity/STUCK-SWEEP.md): every outdoor area and every room the game builds
+// (regions.js, and Citadel), swept for trapped pockets: places a player can get to (walking, dropping down, an Athletic
+// jump onto something) from where he comes in, and cannot walk or jump out of. tests/lib/stucksweep.js does the work in
+// the page (the flood fill, the fast walk-out with the hero's own Hero.update, the confirmation by held keys).
+//   FAIL  a trapped spot not on KNOWN below (each with why it is left)
+//   ONLY=id,id  those areas; KIND=rooms|outdoor; PART=i/n  the i-th of n slices of the list (run in pieces)
+//   SAVE=<fixture>  a campaign fixture's state (tests/fixtures/campaign/<fixture>.save.json) instead of a new game's
+//   REPORT=<file.json>  every area's numbers and spots (default captures/stuck-sweep/<tag>.json); TAG=before|after
+//   MAXMS=<ms per area> (default 60000)
+// Evidence: automated runtime only (SwiftShader).
+import { launch, open, checker } from './lib/boot.mjs';
+import fs from 'node:fs';
+import path from 'node:path';
+const { check, done } = checker();
+const t0 = Date.now();
+const log = (s, o) => console.log(`[${((Date.now() - t0) / 1000) | 0}s] ${s}`, o === undefined ? '' : JSON.stringify(o));
+const TAG = process.env.TAG || 'run';
+const REPORT = process.env.REPORT || `captures/stuck-sweep/${TAG}.json`;
+fs.mkdirSync(path.dirname(REPORT), { recursive: true });
+const MAXMS = +process.env.MAXMS || 60000;
+// AT=x,z MAXR=m: Citadel from one spot only (a patch); V182=1: v182's Dino-Fly shape and boulder put back (the A/B that
+// shows the sweep catches the tester's case: SERVE=1 V182=1 ONLY=citadel AT=-53.7,70.6 MAXR=9)
+const AT = process.env.AT ? (([x, z]) => ({ x, z }))(process.env.AT.split(',').map(Number)) : null;
+const MAXR = +process.env.MAXR || 60;
+
+// trapped spots measured and left: [area, x, z (world, ±0.6 m), why]
+const KNOWN = [
+];
+// sharp notches measured and left: [area, x, z (±0.6 m), why]
+const KNOWN_NOTCH = [
+];
+const knownN = (id, t) => KNOWN_NOTCH.find(([a, x, z]) => a === id && Math.hypot(t.x - x, t.z - z) < 0.6);
+const known = (id, t) => KNOWN.find(([a, x, z]) => a === id && Math.hypot(t.x - x, t.z - z) < 0.6);
+
+const { browser, page } = await launch({ width: 640, height: 360 });
+const ev = (f, a) => page.evaluate(f, a);
+await open(page, '?nocine');
+if (process.env.SAVE) {
+  const v = JSON.parse(fs.readFileSync(`tests/fixtures/campaign/${process.env.SAVE}.save.json`, 'utf8')).origins.flatMap((o) => o.localStorage).find((kv) => kv.name === 'lba3_save_v1').value;
+  await ev((v) => localStorage.setItem('lba3_save_v1', v), v);
+  await open(page, '?nocine');
+  await page.click('[data-act="continue"]', { timeout: 60000 });
+  await page.waitForFunction(() => game.state === 'play' && !game.trans, null, { timeout: 600000 });
+} else {
+  await page.click('[data-act="new"]');
+  if (await ev(() => game.screen === 'confirmnew')) await page.click('#confirmnew [data-act="newyes"]');
+  await page.waitForFunction(() => game.state === 'play' && game.room?.id === 'house', null, { timeout: 600000 });
+}
+await ev(() => { game.testFreeze = true; game.settings.controls = 'classic'; game.step(0.5); P.settle(); P.yardFirst = false; });
+await page.addScriptTag({ path: new URL('./lib/stucksweep.js', import.meta.url).pathname });
+if (process.env.V182) await ev(() => SW.v182());
+
+let areas = await ev(() => SW.areas());
+if (process.env.ONLY) { const o = process.env.ONLY.split(','); areas = areas.filter((a) => o.includes(a.id)); }
+if (process.env.KIND) areas = areas.filter((a) => (process.env.KIND === 'outdoor') === a.outdoor);
+if (process.env.PART) { const [i, n] = process.env.PART.split('/').map(Number); areas = areas.filter((_, k) => k % n === i - 1); }
+log(`${areas.length} areas`, areas.map((a) => a.id));
+
+const res = [];
+for (const a of areas) {
+  let r;
+  try { r = await ev(({ id, maxMs, at, maxR }) => SW.area(id, { maxMs, at, maxR }), { id: a.id, maxMs: MAXMS, at: a.id === 'citadel' ? AT : null, maxR: MAXR }); }
+  catch (e) { r = { id: a.id, err: e.message.slice(0, 200) }; await ev(() => { try { P.settle(); } catch { /* */ } }).catch(() => {}); }
+  res.push(r);
+  const tr = r.trapped || [];
+  log(`${r.id}: ${r.err ? 'ERR ' + r.err : `${r.cells} cells, ${r.samples} samples, ${r.candidates} not out fast, ${tr.length} trapped, ${(r.notches || []).length} notches${r.capped ? ' (capped)' : ''} ${r.ms?.all} ms`}`);
+  for (const n of r.notches || []) log(`  NOTCH ${r.id} (${n.x}, ${n.z}) y ${n.y} local ${JSON.stringify(n.local)} ${n.angle}° x${n.hits}${n.held ? ' HELD' : ''}${n.through ? ' THROUGH-GAP' : ''} esc ${n.esc}${knownN(r.id, n) ? ' [known]' : ''}: ${n.pair.join(' | ')}`);
+  for (const t of tr) log(`  TRAPPED ${r.id} (${t.x}, ${t.z}) y ${t.y} local ${JSON.stringify(t.local)} by ${t.how}${known(r.id, t) ? ' [known]' : ''}: ${t.touch.join(' | ')}`);
+  fs.writeFileSync(REPORT, JSON.stringify({ tag: TAG, save: process.env.SAVE || 'new game', when: new Date().toISOString(), areas: res }, null, 1));
+}
+await browser.close();
+const errs = res.filter((r) => r.err), news = res.flatMap((r) => (r.trapped || []).filter((t) => !known(r.id, t)).map((t) => ({ id: r.id, x: t.x, z: t.z, how: t.how })));
+const newN = res.flatMap((r) => (r.notches || []).filter((n) => (n.held || n.through) && !knownN(r.id, n)).map((n) => ({ id: r.id, x: n.x, z: n.z, angle: n.angle })));
+const total = res.reduce((s, r) => s + (r.trapped?.length || 0), 0);
+log(`areas ${res.length}, trapped ${total}, new ${news.length}, notches ${res.reduce((s, r) => s + (r.notches?.length || 0), 0)} (new ${newN.length}), errors ${errs.length}; report ${REPORT}`);
+check(`every area swept (${res.length}): built, entered and filled`, errs.length === 0, errs.map((r) => ({ id: r.id, err: r.err })));
+check('no notch that holds him (stopped dead in an inner corner under 75°, a 30° turn and Up move him under 0.3 m) and no through-gap (a slot narrower than him with floor reached beyond it), outside KNOWN_NOTCH; the other sharp corners are listed, not judged', newN.length === 0, newN.slice(0, 40));
+check('no trapped pocket a player can reach (walk, drop, Athletic jump) and not walk or jump out of, outside KNOWN', news.length === 0, news.slice(0, 40));
+done();
