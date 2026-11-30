@@ -8,4 +8,4 @@
 // a save from either mode, before, during or after either puzzle, loads in the other; new ones only count tries.
 // To make it the default: the line below becomes  !/[?&]puzzles205=old\b/.test(Q)
 const Q = typeof location !== 'undefined' ? location.search : '';
-export const P205 = /[?&]puzzles205=1\b/.test(Q);
+export const P205 = !/[?&]puzzles205=old\b/.test(Q);   // (the user approved 30.11: the default)

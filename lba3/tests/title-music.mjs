@@ -25,7 +25,7 @@ const ORIGIN = new URL(URL0).origin;
 //  the game's — a frame of the same origin shares it, and the sound started unasked)
 const WRAP = 'http://wrapper.test';
 const M208 = process.env.MUSIC208 || '';                              // (MUSIC-208: '', '1' or 'old')
-const ON208 = M208 === '1';
+const ON208 = M208 !== 'old';   // (the variants the default since 30.11: no switch = on)
 const TITLE_FILE = ON208 ? 'main_theme_m.mp3' : 'main_theme.mp3';
 const TITLE_RE = ON208 ? /main_theme_m\.mp3/ : /main_theme\.mp3/;
 const GAME_Q = '?nocine' + (M208 ? '&music208=' + M208 : '');

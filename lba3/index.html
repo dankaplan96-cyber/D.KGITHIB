@@ -8,7 +8,7 @@
   <meta name="description" content="The Awakening: a free, unofficial fan-made tribute and sequel to Little Big Adventure 2, playable in the browser.">
   <!-- P156: the title's music asked for first, as the page is read (src/engine/music.js prefetchTitleMusic takes them over).
        MUSIC-208: with ?music208=1 the title's "mysterious" variant (main_theme_m.mp3) instead; music.js reads LBA_MUSIC208 -->
-  <script>window.LBA_MUSIC208 = /[?&]music208=1\b/.test(location.search); // MUSIC-208, to make the variants the default: = !/[?&]music208=old\b/.test(location.search);
+  <script>window.LBA_MUSIC208 = !/[?&]music208=old\b/.test(location.search);   // (the user approved 30.11: the default) // MUSIC-208, to make the variants the default: = !/[?&]music208=old\b/.test(location.search);
     (function () { var l = document.createElement('link'); l.rel = 'preload'; l.as = 'fetch'; l.crossOrigin = 'anonymous'; l.href = 'assets/music/main_theme' + (window.LBA_MUSIC208 ? '_m' : '') + '.mp3'; document.head.appendChild(l); })();</script>
   <link rel="preload" href="assets/music/manifest.json" as="fetch" crossorigin>
   <link rel="stylesheet" href="assets/fonts/rubik.css">

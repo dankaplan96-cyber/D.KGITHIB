@@ -3899,7 +3899,8 @@ class Game {
     this.heroFace(dt);   // (FACE-1: his face from what is happening: a fight, low health)
     if (input.pressed('pause') || this._pauseWanted) { this.pause(); return; }
     // (the holomap comes with the ball; on a pad, the user 30.11, a tap of LT opens it from the start of the game: input.js)
-    if (input.pressed('map') && (h.hasBall || input.padMapTap)) { this.setState('map'); this.hud.openHolomap(); return; }
+    // (the user 30.11: the keyboard's H/M open it from the start too, as the pad's LT tap)
+    if (input.pressed('map')) { this.setState('map'); this.hud.openHolomap(); return; }
     if (input.pressed('inventory')) { this.setState('inventory'); this.inventory.show(true); this.audio.play('select'); return; }
     if (input.down('wheel') && !h.noBehaviours) {
       // hold Ctrl (a pad: hold LT): behaviour menu, world frozen (not while the story holds the behaviour: Zoé's search, the escorts)

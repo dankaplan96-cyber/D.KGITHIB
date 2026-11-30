@@ -149,7 +149,7 @@ await shot('C4-01-oasis.png');
 // Hesk, the rope, the ride
 log('hesk', await ev(() => { T.talk('hesk'); return [game.flags.c4_heskAsk, T.obj()]; }));
 // (PUZZLES-205, QUERY=puzzles205=1: Doran dozes against the coil; it is eased out from under him in Discreet, key 4)
-const P205 = /puzzles205=1/.test(process.env.QUERY || '');
+const P205 = !/puzzles205=old/.test(process.env.QUERY || '');   // (the default since 30.11)
 log('rope', await ev((p205) => { const R = game.rooms.desert.rope; if (p205) T.tap('Digit4'); T.useAt(R.x, R.z); if (p205) T.tap('Digit1'); return [game.flags.c4_rope, game.flags.p205_sneak ?? null]; }, P205));
 check('the rope taken (PUZZLES-205 on: eased out from under the sleeping Doran in Discreet)', await ev(() => !!game.flags.c4_rope) && (!P205 || await ev(() => !!game.flags.p205_sneak)));
 log('ride', await ev(() => { T.talk('hesk'); const G = game; for (let i = 0; i < 400 && G.state !== 'play'; i++) G.step(0.05); return [G.flags.c4_yacht, G.state, Math.round(G.hero.pos.x), Math.round(G.hero.pos.z)]; }));

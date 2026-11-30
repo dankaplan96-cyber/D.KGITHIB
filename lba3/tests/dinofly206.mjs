@@ -344,7 +344,7 @@ const offCheck = async (q) => {
     return out;
   }, oldSave('base-13-cit'));
 };
-const I1 = await offCheck('?nocine'), I2 = await offCheck('?nocine&dinofly206=old');
+const I1 = await offCheck('?nocine&dinofly206=0'), I2 = await offCheck('?nocine&dinofly206=old');   // (on by default since 30.11: '=0' and '=old' are off)
 const offOK = (o) => !o.on && !o.hook && !o.pending && !o.open && !o.lines && !o.obj && o.prompt?.label !== 'p_dfly' && !o.df && !o.flags.length && !(o.bal && Math.hypot(o.bal[0] + 50.8, o.bal[1] - 72.6) < 1);
 check('I1 the switch off (no query, and ?dinofly206=old) on a chapter 10 save: no hook, no list, no Baldino in the garden, no objective line, no flight object, no df_ flag; the save\'s keys as today', offOK(I1) && offOK(I2) && I1.keys === I2.keys, { I1, I2 });
 

@@ -617,7 +617,7 @@ export const outdoorWannie = (look) => (look === 'zmole1' || look === 'zmole2' ?
 // Brighter, plainer everyday cloth (no gold regalia, fewer muddy browns); hair, skin, fur and the shapes as they are.
 // To make it the default: `on: !/[?&]clothes177=old\b/.test(Q177)`.
 const Q177 = typeof location !== 'undefined' ? location.search : '';
-export const CLOTHES177 = { on: /[?&]clothes177=1\b/.test(Q177) };
+export const CLOTHES177 = { on: !/[?&]clothes177=old\b/.test(Q177) };   // (the user approved 30.11: the default)
 if (typeof window !== 'undefined') window.__clothes177 = CLOTHES177;
 export const C177 = {
   // Citadel: Gilbert at the well keeps his red, a clearer one, cream piping for the maroon, navy trousers

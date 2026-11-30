@@ -45,7 +45,7 @@ const SAVE = 'lba3_save_v1';
 const snap = () => ev((k) => localStorage.getItem(k), SAVE);
 // boot with the switch on or off; 'new' or 'continue' (a saved game put back first, when given)
 const boot = async (on, mode, saved = null) => {
-  await page.goto((process.env.GAME_URL || 'http://localhost:8123/') + '?nocine' + (on ? '&puzzles205=1' : ''), { waitUntil: 'load', timeout: 240000 });
+  await page.goto((process.env.GAME_URL || 'http://localhost:8123/') + '?nocine' + (on ? '' : '&puzzles205=old'), { waitUntil: 'load', timeout: 240000 });
   if (saved != null) await ev(([k, v]) => localStorage.setItem(k, v), [SAVE, saved]);
   await page.waitForFunction(() => window.game && document.querySelector('#loading').classList.contains('hidden'), null, { timeout: 480000 });
   await ev(() => { game.testFreeze = true; });

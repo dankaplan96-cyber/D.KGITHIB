@@ -44,7 +44,7 @@ import { t } from './i18n.js';
 import './text/dinofly206.js';
 
 const Q = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('dinofly206') || ''; } catch { return ''; } })();
-export const DF206 = Q === '1' || Q === 'on';
+export const DF206 = Q !== 'old' && Q !== '0';   // (the user approved 30.11: the default; ?dinofly206=old the game before)
 
 const PI = Math.PI;
 const $ = (s) => document.querySelector(s);
