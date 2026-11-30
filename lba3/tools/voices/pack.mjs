@@ -24,7 +24,7 @@ import { readFileSync, writeFileSync, existsSync, readdirSync, unlinkSync } from
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { OUT, CHAPTERS, readManifest, writeManifest, collect } from './dub.mjs';
+import { OUT, LBA3, CHAPTERS, readManifest, writeManifest, collect } from './dub.mjs';
 
 export const LAYOUT = 2;               // (1: 12 MB packs by name; 2: play order, a small first pack, 3.5 MB packs)
 export const FIRST = 2e6;              // a new group's first pack: about this size
@@ -33,16 +33,23 @@ export const STUB = 0.5e6;             // a group's packs below this, with new l
 export const MAX = 4e6;             // a pack grows by appended lines up to this (fourth pass, 29.11: 4 MB, was 4.5; the user: packs about 3-4 MB. The artifact's own cap: 32 MiB a file)
 // the order a chapter's story files are played in, where it is not CHAPTERS' own (the well: the yard after the opening
 // film, the kitchen, the town and the well, the well's bottom)
-const PLAY_FILES = { well: ['src/game/story/opening.js', 'src/game/story/openingsteps.js', 'src/game/story/hometap.js', 'src/game/story/prologue.js', 'src/game/story/well71.js'] };
+// (DUB-ALL, 30.11: the yard's own side lines with it: the Dino-Fly's talk (dinofly.js) is heard in the first minutes,
+//  so it belongs in the well's first packs, not after the residents' chatter)
+const PLAY_FILES = { well: ['src/game/story/opening.js', 'src/game/story/openingsteps.js', 'src/game/dinofly.js', 'src/game/story/hometap.js', 'src/game/story/prologue.js', 'src/game/story/well71.js'] };
 // every line's place in play order (lines the collection no longer finds go last, by name)
 async function playOrder() {
   const { lines } = await collect(Object.keys(CHAPTERS));
-  const fileRank = (ch, grp) => {
+  // (DUB-ALL: a dub-lines.json line ranks with the play file that names its key, or the key's prefix ('t2_call_' + x):
+  //  Zoé's yard calls with openingsteps.js, not after every other line of the chapter)
+  const SRC = new Map();
+  const src = (f) => { if (!SRC.has(f)) SRC.set(f, existsSync(join(LBA3, f)) ? readFileSync(join(LBA3, f), 'utf8') : ''); return SRC.get(f); };
+  const fileRank = (ch, grp, key) => {
     const files = (PLAY_FILES[ch] || CHAPTERS[ch].files.map((f) => (Array.isArray(f) ? f[0] : f)));
-    const i = files.findIndex((f) => grp.startsWith(f + ':'));
+    let i = files.findIndex((f) => grp.startsWith(f + ':'));
+    if (i < 0 && grp.startsWith('extra:') && key) { const pre = key.replace(/[a-z0-9]+$/, ''); i = files.findIndex((f) => src(f).includes(`'${key}'`) || (pre.split('_').length > 2 && src(f).includes(`'${pre}'`))); }
     return i >= 0 ? i : files.length + (grp.startsWith('idle:') ? 0 : 1);
   };
-  const sorted = lines.map((e, j) => ({ name: e.name, r: [fileRank(e.ch, e.group || ''), e.at || 0, j] }))
+  const sorted = lines.map((e, j) => ({ name: e.name, r: [fileRank(e.ch, e.group || '', e.key), e.at || 0, j] }))
     .sort((a, b) => a.r[0] - b.r[0] || a.r[1] - b.r[1] || a.r[2] - b.r[2]);
   return new Map(sorted.map((x, i) => [x.name, i]));
 }
@@ -51,7 +58,10 @@ const group = (e) => (e.ch || 'misc') + (e.slot ? '-film' : '');
 const PACK_RE = /^pack-.+\.mp3$/;
 
 // the packs and index the current line files call for, given the manifest's previous index
-export async function plan(M = readManifest()) {
+// (relayout: groups laid out afresh in play order, as a new group is: `pack.mjs --relayout well` (DUB-ALL, 30.11: the
+//  well's side lines had gone to its last packs, the Dino-Fly's talk in its seventh))
+export async function plan(M = readManifest(), { relayout = [] } = {}) {
+  const relay = new Set(relayout);
   const prev = M.packs?.layout === LAYOUT ? M.packs : { files: {}, at: {} };
   const rank = await playOrder();
   const byPlay = (a, b) => (rank.get(a) ?? 1e9) - (rank.get(b) ?? 1e9) || a.localeCompare(b);
@@ -73,7 +83,7 @@ export async function plan(M = readManifest()) {
   const stub = (g) => gNew.has(g) && (gBytes[g] || 0) < STUB;
   for (const id of Object.keys(prev.files || {}).sort(byId)) {
     const pf = prev.files[id];
-    if (stub(pf.g)) continue;
+    if (stub(pf.g) || relay.has(pf.g)) continue;
     const was = Object.entries(prev.at || {}).filter(([, a]) => a.p === id).sort((x, y) => x[1].o - y[1].o);
     const keep = was.filter(([n, a]) => { const c = cur.get(n); return c && c.g === pf.g && c.h === a.h; }).map(([n]) => n);
     const f = join(OUT, pf.file);
@@ -142,8 +152,8 @@ function byId(a, b) {
   return ga.localeCompare(gb) || na - nb;
 }
 
-export async function repack({ check = false, quiet = false } = {}) {
-  const r = await plan();
+export async function repack({ check = false, quiet = false, relayout = [] } = {}) {
+  const r = await plan(undefined, { relayout });
   const say = (s) => { if (!quiet) console.log(s); };
   const sum = Object.entries(r.index.files).map(([id, f]) => `${id} ${f.n} lines ${(f.bytes / 1e6).toFixed(1)} MB`).join('; ');
   if (check) { say(r.changed ? `packs out of date: ${r.write.size} to write, ${r.stale.length} to remove` : `packs up to date (${r.lines} lines): ${sum}`); return r; }
@@ -157,6 +167,7 @@ export async function repack({ check = false, quiet = false } = {}) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const check = process.argv.includes('--check');
-  const r = await repack({ check });
+  const i = process.argv.indexOf('--relayout'), relayout = i > 0 ? String(process.argv[i + 1] || '').split(',').filter(Boolean) : [];
+  const r = await repack({ check, relayout });
   if (check && r.changed) process.exit(1);
 }

@@ -305,11 +305,16 @@ const UI_KEY = /(^|_)(toast|obj|j|sub|mk|goal|where|it|room|ihn|lbl|label|title|
 //  (islandpeople.js): their speaker is that id; the residents' chatter)
 const OWN_ID = /^(rs|ip)_/;
 const CHATTER = /^(rs|ip|idle|ro|rm|hb)_|_(after|later|idle|again)(_|\d|$)/;
-// (speakers a file picks by its own logic: townbusy.js overhear(), Maro and Tilde take turns, the even lines Maro's;
-//  harbourlife.js bark(), Doran at his rod)
+// (speakers a file picks by its own logic. Not here: townbusy.js's bubbles (Maro and Tilde overheard, ro_; the bumps,
+//  rb_; Doran at his rod, harbourlife.js rf_; the children's play, townplay.js rp_): townbusy.js say() only shows the
+//  words over the head, no voice speaks them, so they are not dubbed)
 const SIDE_RULES = [
-  { file: 'src/game/townbusy.js', key: /^ro_[a-z]+_(\d)$/, id: (m) => (+m[1] % 2 ? 'tilde' : 'maro') },
-  { file: 'src/game/harbourlife.js', key: /^rf_(catch_\d|miss)$/, id: () => 'doran' },
+  // (ferry.js: its crew speak by NAME (Oshra as n_oshra); deeplife.js talkFirst: the crew's `${id}_home`, Baldino's
+  //  dp_bal_ in chapters 15-16, Vesk's dp_vesk_ at the core)
+  { file: 'src/game/story/ferry.js', key: /^lf_(oshra|ossel|wick)_/, id: (m) => (m[1] === 'oshra' ? 'oshra' : 'lf_' + m[1]) },
+  { file: 'src/game/story/deeplife.js', key: /^dp_bal_/, id: () => 'baldino' },
+  { file: 'src/game/story/deeplife.js', key: /^dp_vesk_/, id: () => 'vesk' },
+  { file: 'src/game/story/deeplife.js', key: /^(dp_(?:guard|tolli|sala))_home/, id: (m) => m[1] },
   // (ihomes.js: a room's own look (its id's key, ih_<room>, with lookKey's _<state> and _after) and its kind's
   //  (ihk_<piece>) are Twinsen's, story/ihomes.js interact 'ihlook'; a shut door's line (ih_shut_, ex:) is narration)
   { file: 'src/game/ihomes.js', key: /^(ihk_[a-z0-9_]+|ih_(?!shut)[a-z0-9_]+)$/, id: () => 'hero' },
@@ -532,7 +537,12 @@ async function audit(args) {
   console.log('\n| Speaker | Lines | Characters | Dubbed before | Dubbed now | Not dubbed |\n|---|---|---|---|---|---|');
   for (const [n, o] of Object.entries(T.speakers).sort((a, b) => b[1].chars - a[1].chars)) console.log(row(n, o));
   const tab = (t, by) => { console.log(`\n| ${t} | Keys | Characters |\n|---|---|---|`); for (const [f, b] of Object.entries(by).sort((a, b) => b[1].chars - a[1].chars)) console.log(`| \`${f.replace(/^src\/game\//, '')}\` | ${b.keys} | ${b.chars} |`); };
-  tab('Unresolved (speaker decided at run time)', out.unresolved);
+  // (a file that never gives a line to a speaker (no say('n_…'), chain(), say(npc…), a speaker's name key) only shows
+  //  its words: the inventory, the HUD, the map, the tutorial panel ...)
+  const speaks = (f) => /say\(\s*'n_|\.chain\(|say\(\s*(?:npc|n|NAME|who|name)\b|'n_'\s*\+/.test(readFileSync(join(LBA3, f), 'utf8'));
+  const split = (by, yes) => Object.fromEntries(Object.entries(by).filter(([f]) => speaks(f) === yes));
+  tab('Unresolved, in files that give lines to speakers (the runtime hook covers what is heard)', split(out.unresolved, true));
+  tab('Unresolved, in files that only show words (interface: never voiced)', split(out.unresolved, false));
   tab('Unvoiced (narration, interface)', out.unvoiced);
 }
 
