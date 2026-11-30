@@ -6597,3 +6597,21 @@ The user's words: "תעשה סבב שיפורים וחדות על הדמויות
 **Question for the user:** the wizards (Bersimon, the magus) keep their robes and pointed hats, as LBA2's wizards. Should they change?
 **Pictures:** `captures/clothes-96/sheet.jpg`. Each look whole, BEFORE | AFTER, from the front and at three-quarters; GTX 1050, High.
 **`chars168-shots.mjs FULL=1`** (new): each look whole.
+
+## ORDER-95: the heavy runs on the real GPU (the desktop, 30.11)
+**Evidence label: real GPU.** GTX 1050, headed Chrome (ANGLE D3D11), `SERVE=1` from a clean checkout of `ccr-c1c2c4b9-dep6ed` at **ccd082c1**. Each suite was run once, unchanged; the only local change was the launch line (Chrome on the GPU instead of SwiftShader, and this PC's Playwright path). The UHD 630 was not run.
+**Verdicts:**
+- **`tests/opening.mjs`: PASS** (56/0, 430 s): every skip point, pause and focus, continue, a second new game, the tap, the cupboard and the door.
+- **`tests/programs-in-view.mjs`: FAIL, 3 functional** (15/3, 47 s; it no longer times out). Programs made in view: **0 everywhere** (out of the house, the lane, the plateau ×2, the depot yard, the station yard, the depot fight, after each Auto change). The three FAILs:
+  - **The fight:** no bolt was fired at him (11 throws, `!` on 63 frames, 4 of 10 knocked out, **0 bolts**), so the "fight happened" check fails. The enemies didn't shoot in that window.
+  - **Auto medium → lean at a menu:** the commit itself made **2 programs** (ids 275, 267) behind the pause/black screen. 0 in view after it. High → medium made 0.
+  - **No parallel compiling:** the inventory commits a step, but **the map doesn't**, and the pause screen didn't commit (lean → medium, 0 programs under it). 0 in view after.
+- **`tests/story-journeys.mjs`: FAIL, 1 functional** (29/1, 94 s). Every journey film, skip, films-off and rider check passed. The FAIL is **WC-1 Save → Continue after the glider's films**. It should land in chapter 6 at the Hamalayi landing; it lands in chapter key `observatory`, on the Hamalayi, in play, **127.6 m** from the landing.
+- **#30's camera "before" scan, `tests/camwalls.mjs`:** `captures/cam-30/before-30-11.json` (committed with this reply). `tests/fixtures/cam30-seeds.json` untouched. 547 walks, 1389 s, **FAIL 23 visual** (42/23). That is the same 23 checks as the cloud's `after-29-11.log`, but with **335 findings against its 186**:
+  - **Near plane:** 316 vs 169. Desert 49 vs 14, Zeelich 55 vs 32, Otringal 43 vs 19, Knartas 37 vs 17, Citadel 31 vs 17, Undergas 10 vs 1; others within a few.
+  - **Lens inside a solid:** 17 vs 15.
+  - **Covers > 0.75 s:** 2 vs 2.
+  - **Interiors:** the same list (the well, the Bù temple, the School and the sewer landings, and the rim list).
+  - Two things changed between the scans: the code (29.11 vs ccd082c1, which carries v183's controller changes) and the renderer (SwiftShader vs the GPU, so more frames are sampled per walk). This run can't tell which caused the rise. For a fair before|after, run the "after" on the same machine.
+**Frame times:** none of the four suites records them. The GPU was also shared during the whole run with the desktop's ORDER-97 scan (headed Chrome/Edge, High), so this run gives no frame time worth reporting. If you want numbers, say where (spot, quality) and I'll take them on a quiet GPU. The user set performance work aside on 29.11.
+Logs are kept locally (`lba3-bench/hw95/*.log`); nothing else is committed.
