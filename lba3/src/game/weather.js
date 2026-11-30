@@ -9,6 +9,7 @@
 //            Hamalayi a light snow flurry instead of rain.
 //   Zeelich  clear · mist (the cloud sea's mist drifting over the island) · gusts (petals) · overcast (a pale
 //            grey-violet spell). No rain; every state keeps the pink-violet LBA2 identity.
+//            ISLES-204 (`?isles204=1`): each isle its own mix of these four (ZMIX below), Ballastra Twinsun's hours.
 // The light cycle (about 20 minutes) changes colour, intensity and fog only: the sun's direction stays fixed (the rooms
 // and views were composed under it, and ShadowCache keys its cached static casters on it). Its darkest point, with a
 // storm on top, is never below the storm palette's light (Environment.lightFloor).
@@ -31,6 +32,7 @@
 // before (a light rain draws 40 % of them; Low 60 % at most); the motes one draw of ≤ 320 points (Medium 160, Low none).
 import * as THREE from 'three';
 import { rng } from '../engine/math.js';
+import { ISLES204 } from '../engine/isles204.js';
 
 const Q = typeof location !== 'undefined' ? location.search : '';
 const NOWEATHER = /[?&]noweather\b/.test(Q);
@@ -140,6 +142,48 @@ export const REGIONS = {
   hamalayi: { planet: 'twinsun', defs: HAMALAYI, map: { clear: 'clear', haze: 'haze', rain: 'snow', wind: 'wind', storm: 'snow' } },
   zeelich: { planet: 'zeelich', defs: ZEELICH, map: { clear: 'clear', mist: 'mist', gusts: 'gusts', overcast: 'overcast' } },
 };
+// ISLES-204 (`?isles204=1`, docs/lba-maturity/ISLES-204.md): Ballastra's open air (its harbour, the Arch District, the
+// Water Gardens) takes the weather's day — Desert Island's path: Twinsun's clock, its own map of the states. Hours only:
+// every state shows as clear there (a sea haze of its own is a question for the user), its light sea air is the lighting
+// controller's signature (lightspec.js SIG). The sky's hours over it: lightsky.js BA.
+if (ISLES204) REGIONS.ballastra = { planet: 'twinsun', defs: { clear: CLEAR }, map: { clear: 'clear', haze: 'clear', rain: 'clear', wind: 'clear', storm: 'clear' } };
+// ISLES-204: each Zeelich isle its own mix of Zeelich's four states (nothing new is drawn: the states are the street's).
+// Per place (the room id; the street 'zeelich' too): hold [s] and next {weights} where they differ from the planet's
+// tables (a missing entry: the planet's), arrive {weights}: the weather drawn when he lands there (behind the travel's
+// fade), so a short visit already shows the isle's character. The identities are the isles' own (lightspec.js SIG and
+// zislands.js / zplaces.js): time shares in ISLES-204.md (tools/isles204-mix.mjs).
+const ZMIX = {
+  // the street: today's tables; arriving, a draw with today's shares (clear 66 %, mist 12, gusts 9, overcast 12)
+  zeelich: { arrive: { clear: 6.6, mist: 1.2, gusts: 0.9, overcast: 1.2 } },
+  // Otringal, the big town on the cloud sea's warm side: mostly clear, the cloud sea's mist now and then
+  isle_otringal: { arrive: { clear: 6, mist: 2, gusts: 1, overcast: 0.5 }, hold: { clear: [360, 720] },
+    next: { clear: { mist: 2, gusts: 1, overcast: 0.5 }, mist: { clear: 3, overcast: 0.5 }, gusts: { clear: 3, mist: 0.5 }, overcast: { clear: 3, mist: 1 } } },
+  // Knartas, the Francos' industrial isle: a smoky grey sky most of the time, haze between, little clear sky
+  isle_knartas: { arrive: { overcast: 4, mist: 2.5, clear: 2, gusts: 0.5 }, hold: { clear: [150, 300], overcast: [240, 420], mist: [150, 300], gusts: [90, 150] },
+    next: { clear: { overcast: 3, mist: 1.5, gusts: 0.5 }, mist: { overcast: 2, clear: 1 }, gusts: { overcast: 1, clear: 1 }, overcast: { mist: 2, clear: 1.5, gusts: 0.3 } } },
+  // Mosquibee, humid and golden: long spells of warm haze, no wind
+  isle_mosquibee: { arrive: { mist: 4, clear: 3, overcast: 1 }, hold: { clear: [200, 400], mist: [200, 360], overcast: [120, 200] },
+    next: { clear: { mist: 3, overcast: 0.7 }, mist: { clear: 2, overcast: 1 }, gusts: { mist: 2, clear: 1 }, overcast: { mist: 2, clear: 1 } } },
+  // Celebration, the risen figure's volcanic isle: the volcano's breath as gusts, grey spells of its smoke; no cloud-sea mist
+  isle_celebration: { arrive: { clear: 3, gusts: 2.5, overcast: 2 }, hold: { clear: [240, 480], gusts: [120, 220], overcast: [150, 260] },
+    next: { clear: { gusts: 2, overcast: 1.5 }, gusts: { clear: 1.5, overcast: 1.5 }, overcast: { clear: 1.5, gusts: 1.5 }, mist: { clear: 2, overcast: 1 } } },
+  // Under Celebration, sheltered under the figure: the cave mist almost always, never a gust
+  isle_undergas: { arrive: { mist: 6, clear: 2, overcast: 1 }, hold: { clear: [120, 240], mist: [300, 600], overcast: [120, 200] },
+    next: { clear: { mist: 4, overcast: 1 }, mist: { clear: 1.5, overcast: 1 }, gusts: { mist: 3 }, overcast: { mist: 3, clear: 1 } } },
+  // the Platform, the Wannies' terraces in the gas: its haze and grey spells
+  isle_platform: { arrive: { mist: 3.5, overcast: 2, clear: 2.5 }, hold: { clear: [200, 400], mist: [180, 340], overcast: [150, 260] },
+    next: { clear: { mist: 2.5, overcast: 1.5 }, mist: { clear: 1.5, overcast: 1.5 }, gusts: { mist: 2, clear: 1 }, overcast: { mist: 2, clear: 1.5 } } },
+  // the Lift Dock on its stilts at the cloud line: the cloud sea's mist rolling over the deck, gusts through the cables
+  isle_liftdock: { arrive: { mist: 3, gusts: 2.5, clear: 2.5 }, hold: { clear: [200, 400], mist: [150, 300], gusts: [120, 220] },
+    next: { clear: { mist: 2, gusts: 2 }, mist: { clear: 1.5, gusts: 1.5 }, gusts: { clear: 1.5, mist: 1.5 }, overcast: { clear: 2, mist: 1 } } },
+  // the Nectar Orchard: fresh and clear, the blossom on the wind (the gusts' petals), never a grey spell
+  isle_orchard: { arrive: { clear: 6, gusts: 3, mist: 0.7 }, hold: { clear: [360, 720], gusts: [150, 260], mist: [90, 160] },
+    next: { clear: { gusts: 2.5, mist: 0.6 }, gusts: { clear: 3 }, mist: { clear: 3 }, overcast: { clear: 3 } } },
+  // the Old Watch on its crescent ridge: wind-swept and cool, grey spells off the ridge, little mist
+  isle_oldwatch: { arrive: { gusts: 4.5, clear: 2.5, overcast: 1.5, mist: 0.4 }, hold: { clear: [150, 300], gusts: [240, 420], overcast: [120, 220], mist: [90, 150] },
+    next: { clear: { gusts: 3, overcast: 1, mist: 0.3 }, gusts: { clear: 1.5, overcast: 1.2 }, overcast: { gusts: 2, clear: 1 }, mist: { gusts: 2, clear: 1 } } },
+};
+export const ISLE_MIX = ISLES204 ? ZMIX : {};
 const PKEYS = Object.keys(PLANETS);
 export const PLANET_STATES = Object.fromEntries(Object.entries(PLANETS).map(([k, p]) => [k, Object.keys(p.hold)]));
 
@@ -181,6 +225,7 @@ export class Weather {
     if (!R.outdoor) return null;
     if (R.id === 'desert' || R.id === 'hamalayi' || R.id === 'zeelich') return R.id;
     if (R.isle) return 'zeelich';
+    if (ISLES204 && (R.id === 'ballastra' || R.id === 'bl_arches' || R.id === 'bl_gardens')) return 'ballastra';
     return null;   // (another outdoor place: no weather until it is given its own)
   }
   // the story's holds this frame (polled: none of them needs a call), then the explicit ones; sets this._snap
@@ -227,6 +272,18 @@ export class Weather {
       else if (this._snap && p.k < 1) p.k = 1;
       p.pinned = false;
     }
+    // ISLES-204: landing on another Zeelich place (an isle, the street): the weather drawn from its own mix — at once
+    // behind the landing's fade, or after a black hold in force on landing (the loading screen, a film) at its first
+    // free frame. A hold in view over the landing (a cutscene, a story beat) keeps its released clear: no draw. The first
+    // Zeelich place after a new game, a load or the weather turned on draws nothing (clear, as before). A pinned state
+    // (tests' force) is left alone.
+    if (ISLES204 && rk === 'zeelich') {
+      const id = G.room?.id || 'zeelich';
+      if (p.place !== id) { p.toDraw = p.place != null && !!ZMIX[id]?.arrive; p.place = id; p.landed = 0; }
+      else if (!why) p.landed += bdt;   // (the time there in play: a loading screen does not count)
+      if (p.toDraw && why && !this._snap) p.toDraw = false;
+      if (p.toDraw && !why) { p.toDraw = false; if (!p.pinned) this.go(p, this.draw(ZMIX[id].arrive), p.landed < 1.5 ? 0 : HOLD_BLEND); }
+    }
     const def = R.defs[R.map[p.state]];
     if (p.region !== rk) { p.region = rk; p.k = 1; }   // (a new place, behind a door or a travel's fade: at once)
     if (p.k < 1) p.k = Math.min(1, p.k + bdt / p.dur);
@@ -247,7 +304,8 @@ export class Weather {
     p.state = name;
     p.dur = Math.max(0.001, secs);
     p.k = secs > 0 ? 0 : 1;
-    p.left = this.span(PLANETS[p.key].hold[name]);
+    const mix = ISLES204 && p.key === 'zeelich' ? ZMIX[p.place] : null;   // (ISLES-204: the last Zeelich place's own holds)
+    p.left = this.span(mix?.hold?.[name] || PLANETS[p.key].hold[name]);
     // (a colour that was not showing takes the new one's at once: a fog or a mote fading in never changes hue on the way;
     //  one fading out keeps its own: update)
     const to = R.defs[R.map[name]], f = p.from;
@@ -256,11 +314,19 @@ export class Weather {
   }
   // the next state: the planet's weights from this one (Twinsun's haze three times likelier in the morning)
   pick(p) {
-    const N = PLANETS[p.key].next[p.state];
+    const N = (ISLES204 && p.key === 'zeelich' && ZMIX[p.place]?.next?.[p.state]) || PLANETS[p.key].next[p.state];
     let sum = 0;
     for (const k in N) sum += N[k] * (k === 'haze' && this.lightName(p.phase) === 'morning' ? 3 : 1);
     let r = this.rand() * sum;
     for (const k in N) { r -= N[k] * (k === 'haze' && this.lightName(p.phase) === 'morning' ? 3 : 1); if (r <= 0) return k; }
+    return 'clear';
+  }
+  // ISLES-204: a state drawn from weights { name: w }
+  draw(N) {
+    let sum = 0;
+    for (const k in N) sum += N[k];
+    let r = this.rand() * sum;
+    for (const k in N) { r -= N[k]; if (r <= 0) return k; }
     return 'clear';
   }
   // the light at a phase of the day, into `out`
@@ -340,7 +406,7 @@ export class Weather {
     return {
       on: this.enabled(), live: this.live, region: this.region, held: this.held, planet: R?.planet ?? null,
       state: p?.state ?? null, shown: R ? R.map[p.state] : null, k: p?.k ?? 1, phase: p?.phase ?? null, light: p ? this.lightName(p.phase) : null,
-      left: p?.left ?? null, pinned: p?.pinned ?? false,
+      left: p?.left ?? null, pinned: p?.pinned ?? false, place: p?.place ?? null,
     };
   }
   // the blended values by name (tests)

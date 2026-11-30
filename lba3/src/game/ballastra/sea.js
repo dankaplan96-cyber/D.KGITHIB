@@ -23,6 +23,7 @@ import * as THREE from 'three';
 import { textures, cloneTex } from '../../engine/textures.js';
 import { fbm, smoothstep } from '../../engine/math.js';
 import { tm } from '../kit.js';
+import { seaTinted } from '../../engine/lightsky.js';
 
 export const SEA_WY = 0;
 const BED = { half: 128, n: 256 };        // the height texture: 1 m a texel over ±128 m
@@ -155,6 +156,7 @@ export function seaSetup(group, ox, oz, physics, { picture = null, picBox = [-60
     uPicBox: { value: new THREE.Vector4(ox + picBox[0], picBox[1], oz + picBox[2], picBox[3]) },
   }]);
   U.uBed.value = bedTexture(); U.uSea.value = sea; U.uPic.value = picture;
+  seaTinted(U);   // (ISLES-204: its colours follow Ballastra's hours; off: nothing)
   // (no picture: a fully clear one, so the shader has nothing to mirror)
   if (!picture) { const t = new THREE.DataTexture(new Uint8Array(4), 1, 1); t.needsUpdate = true; U.uPic.value = t; }
   const mat = new THREE.ShaderMaterial({ uniforms: U, vertexShader: WATER_VS, fragmentShader: WATER_FS, transparent: true, fog: true, depthWrite: false });

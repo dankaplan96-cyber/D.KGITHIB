@@ -24,6 +24,7 @@
 import * as THREE from 'three';
 import { warmMaterial } from './warmup.js';
 import { LSKY, SKYU, SKY_FS, installSky } from './lightsky.js';
+import { ISLES204 } from './isles204.js';
 import { lampsFor, warmLamps, AUDIT } from './lightlamps.js';
 
 const Q = typeof location !== 'undefined' ? location.search : '';
@@ -112,6 +113,10 @@ const PLACES = {
   // Zeelich in the open (stage 2): one sun, its own sky (lightsky.js ZE: the lavender day under a dome — it had only a
   // flat fog-coloured background —, a rose sunset, an indigo night); no second sun except the setting one's low light
   'zeelich:exterior': { sun2: 'sky', discs: true, dome: true, char: { level: 1, lamp: 0.12, sun2: 0.45 } },
+  // ISLES-204 (`?isles204=1`): Ballastra in the open, its hours (lightsky.js BA): by day its light as it was (no second
+  // sun at noon, no dome: its flat sea-air sky); from the golden hour the low sun, the dome fading in ('eve'), the night
+  // and its lamps (lightlamps.js, as everywhere outdoors); people dim at night and take the lamps' light
+  'ballastra:exterior': { sun2: 'sky', discs: true, dome: 'eve', char: { level: 1, lamp: 0, sun2: 0.5 } },
 };
 const AREAS = {
   // P166 (the user, 28.11): Zoé's mini-mission, the Project office after hours. The daylight fill nearly gone, a cool
@@ -209,7 +214,13 @@ function profileFor(G, out) {
   const R = G.room, id = R?.id || 'citadel';
   out.world = PLANET_OF(G); out.place = !R || R.outdoor ? 'exterior' : 'interior'; out.dome = false;
   const lay = (p) => { if (!p) return; for (const k in p) { if (k === 'char') Object.assign(out.char, p.char); else out[k] = p[k]; } };
-  if (/^ballastra|^bl_/i.test(id)) { out.place = 'none'; for (const [k, sig] of SIG) if (k instanceof RegExp && k.test(id)) { lay(sig); break; } return id; }   // (Ballastra: no hours of its own yet — an artistic decision for later; a light sea air only)
+  if (/^ballastra|^bl_/i.test(id)) {   // (Ballastra: a light sea air only; its hours behind ?isles204=1)
+    out.place = 'none';
+    // (ISLES-204: the open air its hours; its rooms only the night's fade at their windows — no day-time change, no pools)
+    if (ISLES204 && (R?.outdoor || !UNDER.test(id))) { out.world = 'ballastra'; if (R?.outdoor) { out.place = 'exterior'; lay(PLACES['ballastra:exterior']); } else out.place = 'interior'; }   // (a room underground — the service tunnel — as it was: no window to fade)
+    for (const [k, sig] of SIG) if (k instanceof RegExp && k.test(id)) { lay(sig); break; }
+    return id;
+  }
   // (stages 1–2: Citadel's open air and Zeelich's (its street, its islands) take their world's exterior; the other
   //  regions — Desert Island, the Hamalayi — wait for stage 3 (identity))
   if (!R || out.world === 'zeelich') lay(PLACES[out.world + ':' + out.place]);
@@ -294,7 +305,7 @@ LS.apply = (G, dt) => {
   //  fainter where the rung has more real lights to draw them)
   const nLights = G.lightPool?.lights.length ?? 8;
   if (P.place === 'exterior') LS.lampSites = lampsFor(G, G.room ? G.room.group : G.world?.root, NIGHT_POOL, smooth((T.lamps - 1.15) / 1.0), { id });
-  else if ((P.place === 'interior' || P.place === 'underground') && id !== 'house' && id !== 'projoffice') LS.lampSites = lampsFor(G, G.room?.group, NIGHT_POOL, nLights >= 8 ? 0.4 : nLights >= 4 ? 0.6 : 0.85, { inside: true, id });
+  else if ((P.place === 'interior' || P.place === 'underground') && id !== 'house' && id !== 'projoffice' && P.world !== 'ballastra') LS.lampSites = lampsFor(G, G.room?.group, NIGHT_POOL, nLights >= 8 ? 0.4 : nLights >= 4 ? 0.6 : 0.85, { inside: true, id });
   torch(G);
   LS.stats.ms = performance.now() - t0;
 };

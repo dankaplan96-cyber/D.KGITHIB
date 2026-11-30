@@ -20,6 +20,7 @@
 // `?sky=noon|morning|golden|sunset|night|dawn` pins a state (sheets, tests); `?wet=1` wets the ground. LSKY.pin(name)
 // does it in play (a story moment); LSKY.pin(null) lets go.
 import * as THREE from 'three';
+import { ISLES204 } from './isles204.js';
 
 const Q = typeof location !== 'undefined' ? location.search : '';
 const arg = (k) => (new RegExp(`[?&]${k}=([\\w.-]+)`).exec(Q) || [])[1];
@@ -80,6 +81,17 @@ const DAY = [[0, 'dawn'], [0.04, 'dawn'], [0.1, 'morning'], [0.26, 'noon'], [0.5
 const MOON = { twinsun: [new THREE.Vector3(0.6, 0.1, -0.79).normalize(), C('#d6f0e0')], zeelich: [new THREE.Vector3(0.55, 0.16, -0.82).normalize(), C('#e8dcff')] };
 const PREP = (T) => { for (const k in T) { const s = T[k]; s._col1 = s.sun1.col ? C(s.sun1.col) : null; for (const f of ['zen', 'hor', 'cloud', 'hemi', 'ground']) s['_' + f] = s[f] ? C(s[f]) : null; s._scat = C(s.scat[0]); s._tint = C(s.tint); if (s.sun2) { s._c2 = C(s.sun2.col); const h = Math.hypot(...s.sun2.az), e = s.sun2.el * D2R; s._d2 = new THREE.Vector3(s.sun2.az[0] / h * Math.cos(e), Math.sin(e), s.sun2.az[1] / h * Math.cos(e)); } } };
 PREP(TW); PREP(ZE);
+// ISLES-204 (`?isles204=1`): Ballastra's hours — Twinsun's day, the same keys and states (it runs on Twinsun's clock,
+// weather.js REGIONS.ballastra), but at noon no second sun: noon is Ballastra's light as it was. From the golden hour
+// the low sun, sunset, the blue hour, night with stars and the moon, dawn. (One sun or two, which moon: the user's.)
+const BA = { ...TW, noon: S({}) };
+PREP({ noon: BA.noon });
+// its seas (ballastra/sea.js: their own unlit water, fixed colours): darkened with the hour as the Citadel sea is
+const SEAS = [];   // ([uniforms, their colours as built]: an array, walked by index — nothing made a frame)
+export function seaTinted(U) {
+  if (LSKY.on && ISLES204) SEAS.push([U, { deep: U.uDeep.value.clone(), shallow: U.uShallow.value.clone(), sky: U.uSky.value.clone() }]);
+  return U;
+}
 
 // the frame's blended state (no allocation a frame)
 const F = { shadow: 1, tint: new THREE.Color(1, 1, 1), m: 0, k1: 1, c1: new THREE.Color(), has1: false, d2: new THREE.Vector3(0, 1, 0), c2: new THREE.Color(), k2: 0, r2: 1.4, d1: 1.6, zen: new THREE.Color(), hasZen: false, hor: new THREE.Color(), hasHor: false, scat: new THREE.Color(), scatK: 0, cloud: new THREE.Color(), hasCloud: false, hemi: new THREE.Color(), hasHemi: false, ground: new THREE.Color(), hasGround: false, hemiK: 1, sea: new THREE.Vector3(1, 1, 1), fogK: 1, stars: 0, moon: 0, lamps: 1, glow: 0, el2: 0 };
@@ -128,9 +140,9 @@ function blend(T, phase) {
 }
 // the state for a world at the weather's phase (weather off — the tests' boot, the setting off — noon)
 LSKY.state2 = (G, world) => {
-  const W = G.weather, p = W?.P?.[world];
+  const W = G.weather, p = W?.P?.[world === 'ballastra' ? 'twinsun' : world];
   const phase = W?.enabled?.() && p ? p.phase : 0.3;
-  return blend(world === 'zeelich' ? ZE : TW, phase);
+  return blend(world === 'zeelich' ? ZE : world === 'ballastra' ? BA : TW, phase);
 };
 
 // ------------------------------------------------------------------------------------------------ shared uniforms
@@ -246,7 +258,7 @@ export function installSky() {
 const _c = new THREE.Color();
 LSKY.apply = (G, env, world, place, dome, dt) => {
   const T = LSKY.state2(G, world), out = place === 'exterior', inside = place === 'interior';
-  let m = out ? T.m : 0;
+  let m = out ? T.m : 0, eve = 1;
   // the weather over the hour (its own blends, no clock of ours): cloud cover, rain and storm mute the low sun's glow and
   // its disc, and grey the evening sky; the lamps and the wet ground carry a rainy dusk
   const wcov = out && env.wx?.on ? Math.min(1, (env.wx.cover || 0) * 1.2 + (env.wx.grey || 0)) : 0, wc = Math.max(wcov, out ? env.storm || 0 : 0);
@@ -264,7 +276,14 @@ LSKY.apply = (G, env, world, place, dome, dt) => {
     env.fog.near *= 1 + (T.fogK - 1) * m; env.fog.far *= 1 + (T.fogK - 1) * m;
     const SU = env.skyU;
     SU.uHorizon.value.copy(env.fog.color);
-    if (env.region && dome) {
+    if (dome === 'eve') {
+      // (ISLES-204, Ballastra: no dome by day — its flat sea-air sky as it was; the dome fades in with the evening's
+      //  weight, from the fog's own colour, so nothing pops: shown and hidden here every frame)
+      eve = smooth(m / 0.25);
+      env.clouds.visible = eve > 0.004;
+      SU.uZenith.value.copy(env.fog.color); if (T.hasZen) SU.uZenith.value.lerp(T.zen, eve);
+      SU.uCloud.value.copy(env.fog.color).lerp(T.hasCloud ? T.cloud : WHITE, T.hasCloud ? eve : 0.6 * eve); SU.uCover.value = 0;
+    } else if (env.region && dome) {
       // (a region's dome: its zenith from the state, its clouds pale; the environment set none of these for it)
       SU.uZenith.value.copy(T.hasZen ? T.zen : env.fog.color); SU.uCloud.value.copy(T.hasCloud ? T.cloud : _c.copy(env.fog.color).lerp(WHITE, 0.6)); SU.uCover.value = 0;
       env.clouds.visible = true;
@@ -279,7 +298,11 @@ LSKY.apply = (G, env, world, place, dome, dt) => {
       W.uSky.value.lerp(env.fog.color, m * 0.7);
       W.uRefl.value = Math.max(W.uRefl.value, 0.3 + 0.35 * m);
     }
-  } else if (inside && world === 'twinsun') {
+    if (world === 'ballastra') {
+      _c.setRGB(1 + (T.sea.x - 1) * m, 1 + (T.sea.y - 1) * m, 1 + (T.sea.z - 1) * m);
+      for (let i = 0; i < SEAS.length; i++) { const U = SEAS[i][0], B = SEAS[i][1]; U.uDeep.value.copy(B.deep).multiply(_c); U.uShallow.value.copy(B.shallow).multiply(_c); U.uSky.value.copy(B.sky).lerp(env.fog.color, m * 0.7); }
+    }
+  } else if (inside && (world === 'twinsun' || world === 'ballastra')) {
     // a home or a shop at night: the daylight at the windows fades, the lamps carry the room
     const n = LSKY.night;
     env.sun.intensity *= 1 - 0.7 * n; env.hemi.intensity *= 1 - 0.42 * n;
@@ -290,16 +313,16 @@ LSKY.apply = (G, env, world, place, dome, dt) => {
   // (the films — the opening's dawn draws Twinsun's two suns itself, opening188.js sunDiscs — keep their own suns)
   const K = SKYU.uLsSky.value, B = SKYU.uLsSkyB.value, sd = env.sunDir, sh = out && !G.cine ? 1 : 0;
   K[0] = sd.x; K[1] = sd.y; K[2] = sd.z; K[3] = T.d1 > 0 ? T.d1 : 1;
-  K[4] = env.sun.color.r; K[5] = env.sun.color.g; K[6] = env.sun.color.b; K[7] = sh * smooth(T.d1 / 0.6);
+  K[4] = env.sun.color.r; K[5] = env.sun.color.g; K[6] = env.sun.color.b; K[7] = sh * eve * smooth(T.d1 / 0.6);
   K[8] = T.d2.x; K[9] = T.d2.y; K[10] = T.d2.z; K[11] = T.r2;
-  K[12] = T.c2.r; K[13] = T.c2.g; K[14] = T.c2.b; K[15] = sh * Math.min(1, T.k2 / 0.25);
-  B[0] = T.scat.r; B[1] = T.scat.g; B[2] = T.scat.b; B[3] = T.scatK;
+  K[12] = T.c2.r; K[13] = T.c2.g; K[14] = T.c2.b; K[15] = sh * eve * Math.min(1, T.k2 / 0.25);
+  B[0] = T.scat.r; B[1] = T.scat.g; B[2] = T.scat.b; B[3] = T.scatK * eve;
   const [md, mc] = MOON[world] || MOON.twinsun;
-  B[4] = md.x; B[5] = md.y; B[6] = md.z; B[7] = T.moon;
-  B[8] = mc.r; B[9] = mc.g; B[10] = mc.b; B[11] = T.stars;
+  B[4] = md.x; B[5] = md.y; B[6] = md.z; B[7] = T.moon * eve;
+  B[8] = mc.r; B[9] = mc.g; B[10] = mc.b; B[11] = T.stars * eve;
   B[12] = env.time; B[13] = 0.25 + 0.35 * m;
   // the lamps and the glow
-  const lit = out ? T.lamps : inside && world === 'twinsun' ? 1 + 0.3 * LSKY.night : 1;
+  const lit = out ? T.lamps : inside && (world === 'twinsun' || world === 'ballastra') ? 1 + 0.3 * LSKY.night : 1;
   if (G.lightPool) G.lightPool.gain = lit;
   SKYU.lsGlow.value[0] = out || inside ? T.glow * (out ? 1 : 0.5) : 0;
   // wet ground: where it rains (Citadel), drying slowly after
