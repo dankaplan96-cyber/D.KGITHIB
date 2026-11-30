@@ -9,6 +9,10 @@ Node model** (`tests/hearts243.mjs` part A runs the real rule functions over a g
 **Automated runtime only (SwiftShader)**. Nobody has played the change. Health-lost numbers are the playthrough bot's on
 the 12-chapter base game (7–9.11, `chapter-balance.md`), not a person's.
 
+**Open against "never a long stretch at low life":** the Hamalayi (chapters 6–7) has no container at all. There, on
+Normal and Hard, life comes back only from the kills (3 ice mites, the heavy drone), the tea and a clover; Gentle has
+its regen. Normal's rise is a judgement for the coordinator: per kill while hurt 0.37 → 0.59, at low life 0.60 → 0.89.
+
 ## Where hearts come from (before)
 
 A heart gives 3 life of 10 (+1 per singing crystal). Sources in this build:
@@ -119,8 +123,16 @@ hearts stay hearts).
   hearts); `containers.mjs` 41/41 PASS; `givers.mjs` 14/16 with the same two FAILs on the base build without this
   change (served with the base `main.js`, `chapter3.js`, `well71.js`: "any other bonus … goes after 20 s" and "no
   kashes lie around outdoors", the second a consequence of the first); `module-parse` PASS (473 files);
-  `dialogue-check` PASS (no text added). Not run: `chapter3.mjs` (the core), `deaths.mjs`, `combat.mjs`, the
-  playthrough (machine load).
+  `dialogue-check` PASS (no text added).
+- `tests/chapter3.mjs` (the core) gained three HEARTS-243 checks: the overload's heart (lying on the deck by the valve,
+  off any solid, or already taken while hurt), the valve's heart (landed 0.3 m over the deck, 1.15 m from the valve,
+  off any solid), and Gentle at 2 life for 20 s in the fight: no life back (the guardian in the deck, `ground`). The
+  valve's heart and the no-regen check PASS in four runs. The overload's heart was given in every run (at full life)
+  and in one run lay on the deck (0.3 m, 1.15 m from the valve); in the others it was gone by the check, which now
+  records the pick-up: in the last run it was taken at 8 of 10 life (hurt in the fight), all three checks PASS. One FAIL in every run, "the cock turned in a knock kicks
+  back", also FAILs on the base build (served with the base `main.js`, `chapter3.js`, `well71.js`): not this change
+  (the last act, LOCK-252's area). Not run: `deaths.mjs` (full life and invulnerable: no kill heart), `combat.mjs`
+  (counts a bonus as ≥ 1), the playthrough (machine load).
 
 ## Left
 
