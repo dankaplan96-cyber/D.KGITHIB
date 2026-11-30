@@ -93,7 +93,8 @@ and 1.57 rad/s while he turned (his own rate). It never got more than 0.26 rad a
 
 **Runs.** Fixed: `SERVE=1 node tests/dinofly-stuck.mjs`, 10 of 11 passed. C1 failed on the test's own threshold:
 he had been left in Discreet, which walks 0.79 m in 1.2 s. It now walks in Normal: `ONLY=C`, 3 of 3. `BEFORE=1 ONLY=A`:
-2 passed, 5 failed (A1–A5), as in the table.
+2 passed, 5 failed (A1–A5), as in the table. The last full run, on the final code of the day (with STUCK-SWEEP's
+changes, `5c48f04d`): **11 of 11 passed**.
 
 Other suites, on the fix:
 
