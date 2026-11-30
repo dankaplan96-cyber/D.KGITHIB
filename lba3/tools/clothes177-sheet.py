@@ -21,6 +21,8 @@ F, FS, FT = font(15), font(13), font(20)
 infos = {}
 for p in glob.glob(os.path.join(D, 'info-*-*.json')):
     j = json.load(open(p))
+    if 'switch' not in j or 'cast' not in j:
+        continue   # (not clothes177-shots.mjs's)
     row = os.path.basename(p)[5:-5].rsplit('-', 1)[0]
     infos.setdefault(row, {})[j['tag']] = j
 rows = sorted(infos)

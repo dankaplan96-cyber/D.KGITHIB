@@ -6,7 +6,7 @@
 // vertex: the AO factor is the same in both, so on / off × baked is the new colour). Flags:
 //   CROSS  a baked colour named by a key the look does NOT change (or by skin, fur, hair, eyes ...) came out changed
 //   MISS   a key the look changes kept a baked colour of exactly its old hex
-// Also the dresses DRESS-1 turns from the new colours (dressVariant 1..3), as a list of hexes. Automated runtime only.
+// Also each body's cost with the switch off and on (meshes, triangles, material kinds: must be the same), and the dresses DRESS-1 turns from the new colours (dressVariant 1..3), as a list of hexes. Automated runtime only.
 import { chromium } from '/opt/node-tools/node_modules/playwright/index.mjs';
 const URL0 = process.env.GAME_URL || 'http://localhost:8123/';
 const ONLY = process.argv.slice(2);
@@ -27,8 +27,11 @@ const out = await p.evaluate(async (only) => {
     const L = CH.LOOKS[n], C = CH.C177[n] || {};
     const P = await (await fetch(`assets/poly/${n}.json`)).json();
     const was = CH.CLOTHES177.on;
-    CH.CLOTHES177.on = false; const off = CH.createCharacter(n).mesh.geometry.attributes.color.array;
-    CH.CLOTHES177.on = true; const on = CH.createCharacter(n).mesh.geometry.attributes.color.array;
+    // (the cost of a body: its meshes (a draw each), triangles, distinct materials' programs keys)
+    const cost = (rig) => { let m = 0, t = 0; const k = new Set(); rig.root.traverse((o) => { if (!o.isMesh) return; m++; const g = o.geometry; t += (g.index ? g.index.count : g.attributes.position.count) / 3; k.add(o.material.type + (o.material.customProgramCacheKey?.() || '')); }); return `${m} meshes, ${t} tris, ${k.size} material kinds`; };
+    CH.CLOTHES177.on = false; const rOff = CH.createCharacter(n), off = rOff.mesh.geometry.attributes.color.array;
+    CH.CLOTHES177.on = true; const rOn = CH.createCharacter(n), on = rOn.mesh.geometry.attributes.color.array;
+    const costs = { off: cost(rOff), on: cost(rOn) };
     const first = new Map(), count = new Map();
     for (let v = 0; v < P.col.length / 3; v++) {
       const k = hx(P.col[3 * v], P.col[3 * v + 1], P.col[3 * v + 2]);
@@ -48,7 +51,7 @@ const out = await p.evaluate(async (only) => {
       rows.push({ baked: k, n: count.get(k), keys: ks.join(' '), now: ch ? nh : '=', flag });
     }
     rows.sort((a, b) => b.n - a.n);
-    res[n] = { rows, variants: [1, 2, 3].map((d) => { const o = CH.dressVariant(n, d); return ['tunic', 'tunicTrim', 'pants', 'belt'].map((q) => o[q] || '-').join(' '); }) };
+    res[n] = { rows, costs, variants: [1, 2, 3].map((d) => { const o = CH.dressVariant(n, d); return ['tunic', 'tunicTrim', 'pants', 'belt'].map((q) => o[q] || '-').join(' '); }) };
     CH.CLOTHES177.on = was;
   }
   return res;
@@ -58,6 +61,8 @@ let bad = 0;
 for (const [n, r] of Object.entries(out)) {
   console.log(`\n== ${n}`);
   for (const w of r.rows) { if (w.flag) bad++; console.log(`  ${w.baked} ×${String(w.n).padStart(5)}  ${w.now.padEnd(8)} ${w.flag.padEnd(5)} ${w.keys}`); }
+  console.log(`  cost: as today ${r.costs.off}; ?clothes177=1 ${r.costs.on}${r.costs.off === r.costs.on ? ' (same)' : '  DIFFERENT'}`);
+  if (r.costs.off !== r.costs.on) bad++;
   console.log('  dressVariant 1..3 (tunic trim pants belt):', r.variants.join(' | '));
 }
 console.log(`\nflags: ${bad}`);

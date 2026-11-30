@@ -5,7 +5,7 @@
 //   SERVE=1 TAG=before CAST=a,b,c node tools/clothes177-shots.mjs <out dir>
 //   SERVE=1 TAG=after QUERY=clothes177=1 CAST=a,b,c node tools/clothes177-shots.mjs <out dir>   (the run checks the switch took)
 // Shots: game-<ROW> — the follow camera as the game sets it behind him (the play camera); c-<look> / c3-<look> — each one
-// close, from the front and three-quarters, framed on the body. Per shot: draw calls, triangles, programs.
+// close, from the front and three-quarters, framed on the body, the rest of the row hidden. Per shot: draw calls, triangles, programs.
 // Automated runtime only (SwiftShader): the pictures show the look; no number here is a GPU's time.
 import { launch, open, menu } from '../tests/lib/boot.mjs';
 import fs from 'node:fs'; import path from 'node:path';
@@ -33,7 +33,11 @@ await ev(async ([cast, sp]) => {
     r.root.position.set(x, G.physics.groundAt(x, z), z); r.root.rotation.y = a + Math.PI;
     G.scene.add(r.root); window.__row.push({ n, r });
   });
-  window.__pose = () => { for (const { r } of window.__row) { r.t = 0; for (let i = 0; i < 30; i++) r.update(1 / 60, 0); r.root.updateMatrixWorld(true); } };
+  // (the square's own people hidden: only the row and Twinsen, nobody walking into the comparison)
+  window.__pose = () => {
+    for (const n of G.npcs) if (n.rig?.root) n.rig.root.visible = false;
+    for (const { r } of window.__row) { r.t = 0; for (let i = 0; i < 30; i++) r.update(1 / 60, 0); r.root.updateMatrixWorld(true); }
+  };
   window.__pose();
   const cv = G.renderer.renderer.domElement;
   for (const el of document.body.querySelectorAll('*')) if (el !== cv && !el.contains(cv)) el.style.visibility = 'hidden';
@@ -44,6 +48,7 @@ async function frame(name, cam) {
     const G = game, R = G.renderer, Rr = R.renderer, C = G.camera;
     if (!cam) for (let i = 0; i < 20; i++) G.step(1 / 30);
     window.__pose();
+    for (const { n, r } of window.__row) r.root.visible = !cam || n === cam.who;   // (close: the one alone, no neighbour in front)
     if (cam) {
       const e = window.__row.find((x) => x.n === cam.who).r, p = new C.position.constructor();
       (e.j?.torso || e.root).getWorldPosition(p);
@@ -65,8 +70,8 @@ res[`game-${ROW}`] = await frame(`game-${ROW}-${TAG}`, null);
 for (const n of CAST) {
   if (n === 'twinsen') continue;
   const f = n.replace('#', '-');
-  res[`c-${f}`] = await frame(`c-${f}-${TAG}`, { who: n, fd: 2.3, up: 0.15 });
-  res[`c3-${f}`] = await frame(`c3-${f}-${TAG}`, { who: n, fd: 2.3, up: 0.2, yaw: 0.65 });
+  res[`c-${f}`] = await frame(`c-${f}-${TAG}`, { who: n, fd: 3.1, up: 0.1 });
+  res[`c3-${f}`] = await frame(`c3-${f}-${TAG}`, { who: n, fd: 3.1, up: 0.15, yaw: 0.65 });
 }
 const IF = path.join(OUT, `info-${ROW}-${TAG}.json`);
 fs.writeFileSync(IF, JSON.stringify({ tag: TAG, query: process.env.QUERY || '', switch: on, cast: CAST, res, errs: errs.slice(0, 20) }, null, 1));
