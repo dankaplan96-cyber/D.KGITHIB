@@ -23,10 +23,14 @@ Three faults, measured from the drawn model (its skinned triangles, lying pose) 
    open.
 3. **A dead-end pocket.** The box, the tail and the boulder closed a pocket 1.2 m wide open only to the west.
 
-Walks by keys (Classic, Up held, from a ring 6 m round him) stopped in 52 of 112 straight lines in v182. The tester's
-kind of walk, steering round him (a lap 0.5 m off his outline, Left/Right to keep on it, Up held), was **held 17.5 s
-walking and 19.2 s the other way** at the boulder's gap. A turn of 30° and Up did not free him there (0.00 m moved in
-1 s, both ways). A player trying to go round keeps being steered back into the gap, which matches "a minute or two".
+Straight walks by keys (Classic, Up held, 112 lines across a ring 6 m round him) held him at three spots again and again:
+-55.18, 67.75 (tail and boulder, up to 4.1 s per line, for as long as Up was held), -53.53, 68.46 (the V, 3.1 s) and
+-54.66, 68.91 (the pocket, 3.2 s). With v182's shape put back into today's build (`BEFORE=1`):
+- **Steering round him.** This is the tester's kind of walk: a lap 0.5 m off his outline, Left/Right to keep on it,
+  Up held. It was **held 17.5 s walking and 19.2 s the other way** at the boulder's gap, and the lap was never
+  finished.
+- **A small turn does not help.** From the gap and the pocket, a turn of 30° and Up moved him 0.00 m in 1 s, both
+  ways. A player trying to go round keeps being steered back into the gap, which matches "a minute or two".
 
 **The view.** The Follow camera turned only as fast as Twinsen turned (1.57 rad/s, his turn rate on the spot). With
 his facing still it stayed within 0.35 rad/s, and it never turned more than 0.26 rad beyond him in any 1/3 s. No
@@ -75,16 +79,29 @@ and Modern where named.
 | A2 Classic running | FAIL: 3 of 13 held 2.1–3.5 s | PASS 13/13 |
 | A3 Modern walking | FAIL: 3 of 13 held 5.6–6.8 s | PASS 13/13 |
 | A4 laps round him, both ways, walk and run | FAIL: held 17.5 / 19.2 / 9.4 / 11.2 s, lap not finished | PASS: 4 laps, hold 0 |
-| A5 the tester's lines from the trace | FAIL: wedged (the gap, the V at 86°, the pocket at 128°; a 30° turn frees nothing) | see the final run below |
-| A6 Discreet at both flanks and the tail: asleep, "Pet", petted | PASS | PASS |
+| A5 the tester's 7 lines from the trace | FAIL: wedged at the gap, at the V (86°) and in the pocket (128°); a 30° turn frees nothing there (0.00 m) | PASS: 3 walk past (the boulder's old gap among them); 4 straight at him stop as at a wall (2–33° between the push-outs), and a 30° turn walks him on (1.3–2.0 m in 1 s) |
+| A6 Discreet at both flanks and the tail: asleep, "Pet", petted | PASS | PASS (1.44–1.66 m from the pivot, asleep) |
+| B1 chapter 10 (`base-13-cit`, Baldino by him): past him, 8 directions | | PASS 13/13 |
+| B2 chapter 10: laps both ways | | PASS, hold 0 |
+| C1 v182 saves at the 3 wedge spots: Continue, then a walk off | | PASS: no overlap; 2.0–2.4 m in 1.2 s away from him, at least 1.2 m along him |
 
 Lines not walked: 3–4 of 16 per pass, each named in the log. Their way is blocked by something else (the house, the
 shed) or the start was in a dialogue. Every pass walked all 8 directions.
 
-**Sections B and C (fixed build, final run).** B is chapter 10 (`base-13-cit`), with Baldino waiting by him: the walks
-past and two laps. C is v182 saves made at the three wedge spots: Continue, then a walk off.
+**The view.** In every walk of the fix, the Follow camera turned at most 0.35–0.6 rad/s while Twinsen's facing was still
+and 1.57 rad/s while he turned (his own rate). It never got more than 0.26 rad ahead of him in 1/3 s.
 
-The opening/tutorial suite and `tests/dinofly206.mjs` were also run; see the commit and report for their counts.
+**Runs.** Fixed: `SERVE=1 node tests/dinofly-stuck.mjs`, 10 of 11 passed. C1 failed on the test's own threshold:
+he had been left in Discreet, which walks 0.79 m in 1.2 s. It now walks in Normal: `ONLY=C`, 3 of 3. `BEFORE=1 ONLY=A`:
+2 passed, 5 failed (A1–A5), as in the table.
+
+Other suites, on the fix:
+
+| suite | result | what it covers |
+|---|---|---|
+| `tests/opening-tutorial.mjs` | 48 / 48 PASS | the Dino-Fly's yard step: woken in Normal, Discreet, petted; also B and C |
+| `tests/dinofly206.mjs` | 19 / 19 PASS | the flight; 1 error is provoked by the test on purpose |
+| `tests/module-parse.mjs` | PASS | 472 files |
 
 ## 4. Retest
 
