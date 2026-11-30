@@ -43,11 +43,12 @@ Aggressive opens it, from anywhere round the well.
 - **Player's goal**: open the lid. Unchanged: the objective is still "Open the rusted lid".
 - **What the player knows**: Gilbert fixes things by kicking them ("I kick them every morning", chapter 1's row with
   Mira). The opening taught the four behaviours, Aggressive's kick among them.
-- **What is visible**: the lid's two hinges on its hinged edge. One is flaking orange rust, the other dark iron. They
-  are merged into the lid's mesh, so they cost no new draw.
+- **What is visible**: the lid is two halves (LID-HALVES, below), each on one hinge at its outer edge. The front
+  half's hinge is flaking orange rust; the back half's is dark iron (without the switch, both are dark iron). Each
+  hinge is merged into its half's mesh, so it costs no draw.
 - **Valid actions and feedback**:
   - **Pull (E, Normal)** the first time: the padlock is off, the lid is rusted to the rim. The weak hinge squeaks,
-    puffs rust flakes and the lid shivers. Twinsen: "One hinge squeaked when I pulled. The other one didn't budge."
+    puffs rust flakes and its half lifts a hair and shivers. Twinsen: "One hinge squeaked when I pulled. The other one didn't budge."
     Then Gilbert's "Give it a good kick", Mira's "That explains his pipes", and the keys' toast, as today.
   - **Pull again**: the same squeak and flakes. "Still stuck. And that same hinge squeaks again." The clue can be
     had again at any time.
@@ -58,10 +59,10 @@ Aggressive opens it, from anywhere round the well.
   - **Gilbert, asked again (or after a miss)**: "Not just anywhere! Kick the one that complains. Works on pipes."
   - **Kick from the weak hinge's side**: the lid swings open, "There. Years of rust, one kick.", and Gilbert's "Told you."
     as today.
-    - The weak side is the arc of the rim within 55 degrees of the weak hinge's bearing from the well's middle, and
-      nearer it than the other hinge.
-    - That is about 1.7 m of the walk round the well, on the side away from Gilbert and Mira. Along it the prompt is
-      Kick, never their Talk (checked by input).
+    - The weak side is the arc of the rim within 55 degrees of the weak hinge's bearing from the well's middle (the
+      front half's outer edge, −z).
+    - That is about 1.7 m of the walk round the well, on the side away from Gilbert and Mira (they stand at the back).
+      Along it the prompt is Kick, never their Talk (checked by input).
   - **The floor**: the third miss shakes the weak hinge loose anyway, "(That shook the weak hinge loose.)", and the lid opens.
   - **The ball**: unchanged, it only bounces off ("It needs weight behind it").
 - **Clues in words, not only sound**: the squeak is also the flakes, the shiver and Twinsen's line. The lines never
@@ -75,12 +76,34 @@ Aggressive opens it, from anywhere round the well.
   - `p206_lidMiss`: the misses;
   - `p206_gilAsk`: Gilbert asked once while it is stuck.
 - **Files**: `story/prologue.js`:
-  - `HINGE_WEAK`, `KICK_ARC`, `KICK_FLOOR`;
+  - `WEAK_SIDE`, `KICK_ARC`, `KICK_FLOOR`;
   - the hinges in `buildLid`;
   - `lidWeakSide`, `lidSqueak`, `kickLid206`;
   - the well's `interact`, `meleeHit`, Gilbert's talk, the journal, the nudge, the shiver in `update`.
 - **LBA pattern**: P1 (the pull shows where the lid is weak, then the kick applies it), P2 (a miss says what happened
   and only costs a walk round the rim), P3 (Gilbert, asked again, says it his way), P5 (Gilbert and his pipes).
+
+### The lid in two halves (LID-HALVES, the default in both modes)
+
+The user asked (30.11, through the coordinator) for the lid to be two half-lids opening to the sides, "it will look
+better". This is **not** behind the switch: the lid's look and its opening are the same with `?puzzles206=old`.
+
+- **The look**: the old lid was one disc hinged on its back edge. Now the disc is split down the middle along x.
+  - Each half has its planks, two iron bands, a ring to pull it by and one hinge mid-way along its outer edge
+    (z = ±0.93 m from the middle).
+  - The hinges are at the front and back, so the halves clear the roof's posts (at ±x) and the beam overhead.
+  - The padlock's hasp lies across the seam (0.55 m east of the middle, clear of the bucket's rope).
+- **The opening**: on the kick, both halves swing up and outward together. The swing takes 0.55 s with a small
+  overshoot, as the one lid's did. They rest at 102 degrees, past upright, each leaning away from the shaft.
+- **A load**: an open lid is set open directly (`setLid('open')`, both halves). `lid.pivot` is still the back half's,
+  so the tests that read its rotation are unchanged.
+- **The way down**: the well's prompt and its room (`enterRoom('well')`) are unchanged, as are its collider and the
+  camera's view of it.
+- **Cost**:
+  - each half is one merged mesh (`mergeStatic` with `retex`: wood, bands, ring and hinge with their roughness in the
+    vertices). Two halves make two draws, where the one lid was two (its wood and its bands);
+  - the padlock is one draw while it is there (was two: its iron and its hasp).
+- **Files**: `story/prologue.js` (`LID_SWING`, `buildLid`, `lidOpenTo`, `setLid`, the swing in `update`).
 
 ### B · Chapter 2, the Whispering Cliffs: "the one the wind pulls"
 
@@ -217,9 +240,10 @@ All are in `text/puzzles206.js`, with Hebrew in `text/he/puzzles206.js`. No exis
 
 **Where they are said**:
 
-- the keys are said from `story/prologue.js`, `story/chapter1.js` and `cliffs206.js` (through `game.say`);
-- `tools/voices/dub.mjs` collects by chapter, so check that it finds the cliffs' lines in `cliffs206.js` (outside
-  `story/`).
+- the keys are said from `story/prologue.js`, `story/chapter1.js` and `src/game/cliffs206.js`;
+- `tools/voices/dub.mjs` collects by chapter. Its `project` chapter now also reads `cliffs206.js` (the `p206_` keys).
+  `node tools/voices/dub.mjs list --ch well,project` lists all 14, under `well` (the lid) and `project` (the cliffs);
+- until they are dubbed, they are listed as not dubbed.
 
 ## 6. Pictures
 
@@ -228,7 +252,8 @@ shots are not committed).
 
 - **Row A**:
   - before: the lid stuck, any kick opens it;
-  - after: the pull, with one hinge's flakes (staged for the picture); a kick from the front that only thuds; the lid open.
+  - after: the pull, with one hinge's flakes (staged for the picture); a kick from the side that only thuds; the lid open.
+- **Row "Lid"** (the default, both modes): the two halves closed, mid-swing after the kick, and open.
 - **Row B**:
   - before: one glowing target;
   - after: three alike; a gust as the live board jerks; the right one hit, the stones up.
@@ -248,7 +273,7 @@ shots are not committed).
 - **Done**: A and B behind `?puzzles206=1`, committed on this worktree branch with their tests.
 - **Before making it the default**, the playthrough segments that take the old routes by input need the switch's
   route:
-  - `tests/playthrough/01-prologue-surface.mjs` "the lid: a kick" (kick from the weak hinge's side: `w.x − 0.75, w.z + 1.6`);
+  - `tests/playthrough/01-prologue-surface.mjs` "the lid: a kick" (kick from the weak hinge's side: `w.x + 0.3, w.z − 1.65`);
   - `tests/playthrough/04-project-valves.mjs` "cliffs: the target" (throw at `world.target`, past the two old ones).
 
   Neither was run here.

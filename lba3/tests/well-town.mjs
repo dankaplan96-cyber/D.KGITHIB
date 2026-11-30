@@ -21,7 +21,7 @@ const URL0 = (process.env.GAME_URL || 'http://localhost:8123/') + '?nocine' + (p
 // (PUZZLES-206, QUERY=puzzles206=1: the lid gives only at the hinge that squeaks: the kick from that side of the rim, the
 //  journal's line and the keys' toast are the switch's own)
 const P206 = /puzzles206=1/.test(process.env.QUERY || '');
-const KICK = P206 ? [-0.75, 1.6] : [-2.0, 0];   // (from the well's middle: P206 the weak hinge's side, else the west)
+const KICK = P206 ? [0.3, -1.65] : [-2.0, 0];   // (from the well's middle: P206 the weak hinge's side (the front half's), else the west)
 const JLID = P206 ? 'p206_j_lid' : 'pr_j_lid';
 const SHOTS = process.env.SHOTS;
 const view = async (n) => { if (SHOTS) { await ev(() => game.renderer.render()); await page.screenshot({ path: `${SHOTS}/${n}.jpg`, type: 'jpeg', quality: 80, timeout: 180000 }); } };

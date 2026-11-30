@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # PUZZLES-206: the before/after sheet for the user from tests/puzzles206.mjs's pictures (SHOTS=dir).
 #   python3 tools/puzzles206-sheet.py <shots dir> captures/puzzles-206/sheet-a.jpg
-# Two rows (A: the well's lid, B: the Whispering Cliffs), the "before" (switch off) first, then the new puzzle's moments.
+# Three rows (A: the well's lid puzzle, the lid's two halves (the default), B: the Whispering Cliffs), the "before" (switch off) first, then the new puzzle's moments.
 import sys
 from PIL import Image, ImageDraw, ImageFont
 
@@ -12,6 +12,11 @@ ROWS = [
         ('a-on-1-hinge', 'AFTER: pulled, one hinge squeaks and flakes'),
         ('a-on-2-miss', 'AFTER: a kick from the front only thuds'),
         ('a-on-3-open', 'AFTER: kicked at the weak hinge: open'),
+    ]),
+    ('Lid  The well\'s lid in two halves (the default, both modes)', [
+        ('l-1-closed', 'closed (stuck), the hinges on the outer edges'),
+        ('l-2-mid', 'kicked: both halves swing up and out'),
+        ('l-3-open', 'open, each half leaning out'),
     ]),
     ('B  Chapter 2, the Whispering Cliffs', [
         ('b-off-1-target', 'BEFORE: one glowing target, "hit it"'),
@@ -43,5 +48,5 @@ for title, cells in ROWS:
             d.text((x + 10, y + 10), 'missing: ' + name, fill='#f88', font=font)
         d.text((x + 4, y + H + 4), cap, fill='#e8e8e8', font=font)
     y += H + CAP + PAD
-sheet.save(out, 'JPEG', quality=82)
+sheet.save(out, 'JPEG', quality=72)
 print(out, sheet.size)

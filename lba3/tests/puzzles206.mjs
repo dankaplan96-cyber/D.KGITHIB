@@ -78,6 +78,7 @@ const toKey = () => ev(() => {
   const G = game; P.settle();
   if (G.room) { const s = G.room.searches[0]; P.use(s.x, s.z); const e = G.room.exits.find((x) => !x.room); P.through(e.x, e.z); P.settle(); }
   Object.assign(G.flags, { wellSeen: true, pr_row: true, pr_kettle: true, key: true }); G.hero.hasKey = true; G.updateObjective();
+  const w = G.world.well; T.tp(w.x - 2.5, w.z - 3.5, w.x, w.z);   // (the walk across town skipped)
   return { room: G.room?.id ?? 'out', ball: G.hero.hasBall };
 });
 const lid = () => ev(() => { const L = game.story.chapters[0].lid, f = game.flags; return { stuck: !!f.pr_lidStuck, open: !!f.pr_lidOpen, miss: f.p206_lidMiss || 0, rot: +L.pivot.rotation.x.toFixed(2) }; });
@@ -95,7 +96,7 @@ const kickFrom = (a, r = 1.75) => ev(([a, r]) => {
   T.beh(1);
   return { prompt: tg?.label, kind: tg?.kind, at, said: T.said(), sounds: T.sounds() };
 }, [a, r]);
-const WEAK = -0.42 / 0.92;   // (about −0.43 rad: the weak hinge's bearing; world: the −x end of the hinged edge)
+const WEAK = Math.PI;   // (the weak hinge's bearing: the front half's outer edge, −z)
 
 if (ONLY.includes('A')) {
   // ---------------------------------------------------------------- A ON
@@ -108,32 +109,32 @@ if (ONLY.includes('A')) {
   const a2 = await pull();
   is('A ON INPUT: pulled again: the same hinge squeaks again', a2, (v) => has(v.said, /same hinge squeaks/) && v.sounds.includes('tapSqueak'));
   // (the picture: from the weak hinge's side, the squeak's flakes staged for it)
-  if (SHOTS) { await ev(() => { const C = game.story.chapters[0], L = C.lid, w = game.world.well; T.tp(w.x - 1.3, w.z + 2.6, L.hinge.x, L.hinge.z); C.lidSqueak(); game.step(0.25); }); await shot('a-on-1-hinge'); }
-  const k1 = await kickFrom(Math.PI);
+  if (SHOTS) { await ev(() => { const C = game.story.chapters[0], L = C.lid, w = game.world.well; T.tp(w.x + 1.2, w.z - 2.7, L.hinge.x, L.hinge.z); C.lidSqueak(); game.step(0.25); }); await shot('a-on-1-hinge'); }
+  const k1 = await kickFrom(-Math.PI / 2);
   const lk1 = await lid();
-  if (SHOTS) { await ev(() => { const w = game.world.well; T.tp(w.x + 0.3, w.z - 2.4, w.x, w.z); }); await shot('a-on-2-miss'); }
-  is('A ON INPUT: Aggressive, a kick from the front (the padlock\'s side): the prompt is a kick; it only thuds, the weak hinge squeaks; "that side hasn\'t moved"', { k1, lk1 }, (v) => v.k1.prompt === 'p_kick' && !v.lk1.open && v.lk1.miss === 1 && has(v.k1.said, /hasn't moved in years/) && v.k1.sounds.includes('thump') && v.k1.sounds.includes('tapSqueak'));
+  if (SHOTS) { await ev(() => { const w = game.world.well; T.tp(w.x - 2.6, w.z - 0.6, w.x, w.z); }); await shot('a-on-2-miss'); }
+  is('A ON INPUT: Aggressive, a kick from the side (by the roof\'s post): the prompt is a kick; it only thuds, the weak hinge squeaks; "that side hasn\'t moved"', { k1, lk1 }, (v) => v.k1.prompt === 'p_kick' && !v.lk1.open && v.lk1.miss === 1 && has(v.k1.said, /hasn't moved in years/) && v.k1.sounds.includes('thump') && v.k1.sounds.includes('tapSqueak'));
   await ev(() => game.save(false));
   const S1 = await snap();
   await boot(true, 'continue', S1);
   is('A ON: save, Continue: the lid still stuck, one miss kept', await lid(), (v) => v.stuck && !v.open && v.miss === 1);
   const g1 = await ev(() => { T.said(); const r = P.talk('gilbert'); P.settle(); return { r: r.r, said: T.said() }; });
   is('A ON INPUT: Gilbert, asked after the miss: "kick the one that complains"', g1, (v) => has(v.said, /Kick the one that complains/));
-  const k2 = await kickFrom(Math.PI / 2);
-  is('A ON INPUT: a kick from the side away from the hinges: a thud, "the squeaky hinge is the weak one"', { k2, l: await lid() }, (v) => !v.l.open && v.l.miss === 2 && has(v.k2.said, /squeaky hinge is the weak one/));
+  const k2 = await kickFrom(-0.3);
+  is('A ON INPUT: a kick from the back (the sound hinge\'s side): a thud, "the squeaky hinge is the weak one"', { k2, l: await lid() }, (v) => !v.l.open && v.l.miss === 2 && has(v.k2.said, /squeaky hinge is the weak one/));
   // the weak hinge's arc: the prompt is a kick (not Gilbert's or Mira's talk) from its middle and both its edges
   const arc = await ev((WEAK) => { const G = game, w = G.world.well, out = []; T.beh(3);
-    for (const d of [-0.85, -0.45, 0, 0.35]) { const a = WEAK + d; P.go(w.x + Math.sin(a) * 1.75, w.z + Math.cos(a) * 1.75, { tol: 0.3 }); P.face(w.x, w.z); G.step(0.1); out.push({ d, label: P.target()?.label, weak: G.story.chapters[0].lidWeakSide(G.hero.pos.x, G.hero.pos.z) }); }
+    for (const d of [-0.5, 0, 0.5]) { const a = WEAK + d; P.go(w.x + Math.sin(a) * 1.75, w.z + Math.cos(a) * 1.75, { tol: 0.3 }); P.face(w.x, w.z); G.step(0.1); out.push({ d, label: P.target()?.label, weak: G.story.chapters[0].lidWeakSide(G.hero.pos.x, G.hero.pos.z) }); }
     T.beh(1); return out; }, WEAK);
-  is('A ON INPUT: along the weak hinge\'s arc (−0.85 … +0.35 rad round it) the prompt is a kick and the spot counts as the weak side', arc, (v) => v.every((s) => s.label === 'p_kick' && s.weak));
+  is('A ON INPUT: along the weak hinge\'s arc (±0.5 rad round it) the prompt is a kick and the spot counts as the weak side', arc, (v) => v.every((s) => s.label === 'p_kick' && s.weak));
   const k3 = await kickFrom(WEAK - 0.2);
   const lk3 = await lid();
   is('A ON INPUT: a kick from the weak hinge\'s side: the lid swings open (pr_lidOpen), "years of rust, one kick"', { k3, lk3 }, (v) => v.lk3.open && v.lk3.rot > 1.5 && has(v.k3.said, /one kick/));
-  if (SHOTS) { await ev(() => { const w = game.world.well; T.tp(w.x - 1.4, w.z + 2.5, w.x, w.z); }); await shot('a-on-3-open'); }
+  if (SHOTS) { await ev(() => { const w = game.world.well; T.tp(w.x + 1.2, w.z - 2.7, w.x, w.z); }); await shot('a-on-3-open'); }
   // the floor: staged back to two misses, a third kick from the front shakes it loose
   await ev(() => { const C = game.story.chapters[0], f = game.flags; f.pr_lidOpen = false; f.pr_lidStuck = true; f.p206_lidMiss = 2; C.setLid('stuck'); game.step(0.2); });
   iso('staged back: the lid stuck, two misses');
-  const k4 = await kickFrom(Math.PI);
+  const k4 = await kickFrom(-Math.PI / 2);
   is('A ON INPUT: the third miss (from the front) shakes the weak hinge loose: the lid opens, its own line', { k4, l: await lid() }, (v) => v.l.open && has(v.k4.said, /shook the weak hinge loose/));
 
   // ---------------------------------------------------------------- saves across the switch
@@ -150,12 +151,34 @@ if (ONLY.includes('A')) {
   const S2 = await snap();
   await boot(true, 'continue', S2);
   const x2 = await pull();
-  const x3 = await kickFrom(Math.PI);
-  is('A saves: an OFF save (lid stuck) loaded ON: the pull squeaks, a kick from the front only thuds', { x2, x3, l: await lid() }, (v) => has(v.x2.said, /same hinge squeaks/) && !v.l.open && v.l.miss === 1);
+  const x3 = await kickFrom(-Math.PI / 2);
+  is('A saves: an OFF save (lid stuck) loaded ON: the pull squeaks, a kick from the side only thuds', { x2, x3, l: await lid() }, (v) => has(v.x2.said, /same hinge squeaks/) && !v.l.open && v.l.miss === 1);
   // ---------------------------------------------------------------- A OFF
   await boot(false, 'continue', S2);
-  const o2 = await kickFrom(Math.PI);
-  is('A OFF INPUT: a kick from the front opens it at once (as before)', { o2, l: await lid() }, (v) => v.o2.prompt === 'p_kick' && v.l.open && has(v.o2.said, /one kick/));
+  // LID-HALVES (the user, 30.11: the default, both modes): the lid is two halves, each swinging up and out on its own
+  // hinge. Closed, mid-swing and open, from the front (the kick by input from the front, as before)
+  const halves = () => ev(() => { const L = game.story.chapters[0].lid; return L.pivots.map((p) => +p.rotation.x.toFixed(2)); });
+  const h0 = await halves();
+  if (SHOTS) { await ev(() => { const w = game.world.well; T.tp(w.x - 0.5, w.z - 3.0, w.x, w.z); }); await shot('l-1-closed'); }
+  const mid = await ev(() => {
+    const G = game, w = G.world.well, L = G.story.chapters[0].lid; T.said();
+    T.beh(3); P.go(w.x, w.z - 1.75, { tol: 0.3 }); P.face(w.x, w.z); G.step(0.1);
+    const label = P.target()?.label; P.tap('KeyE', 0.05);
+    for (let i = 0; i < 60 && L.t == null; i++) G.step(1 / 30);
+    for (let i = 0; i < 8; i++) G.step(1 / 30);
+    return { label, k: L.pivots.map((p) => +p.rotation.x.toFixed(2)) };
+  });
+  if (SHOTS) await shot('l-2-mid');
+  const o2 = await ev(() => { const G = game; for (let i = 0; i < 20; i++) G.step(0.1); P.settle(); for (let i = 0; i < 6; i++) G.step(0.1); T.beh(1); return { said: T.said() }; });
+  if (SHOTS) { await ev(() => { const w = game.world.well; T.tp(w.x - 0.5, w.z - 3.0, w.x, w.z); }); await shot('l-3-open'); }
+  const h1 = await halves();
+  is('A OFF INPUT: a kick from the front opens it at once (as before); LID-HALVES: both halves were shut, swing out together (mid-swing both part-way), rest open leaning out (back +, front −)',
+    { h0, mid, o2, h1, l: await lid() }, (v) => v.mid.label === 'p_kick' && v.l.open && has(v.o2.said, /one kick/) && v.h0.every((r) => r === 0)
+      && v.mid.k[0] > 0.2 && v.mid.k[0] < 1.7 && Math.abs(v.mid.k[0] + v.mid.k[1]) < 0.01 && v.h1[0] > 1.7 && v.h1[1] < -1.7);
+  await ev(() => game.save(false));
+  const S5 = await snap();
+  await boot(false, 'continue', S5);
+  is('A OFF: Save, Continue: both halves open, the way down offered (the well\'s prompt leads in with the rope)', { h: await halves(), open: (await lid()).open }, (v) => v.open && v.h[0] > 1.7 && v.h[1] < -1.7);
 }
 
 // ================================================================== B: the cliffs
@@ -164,7 +187,7 @@ const toCh2 = () => ev(() => {
   const G = game; P.settle();
   Object.assign(G.flags, { prologueDone: true, intro: true }); G.hero.hasBall = true; G.story.nextChapter(); G.step(0.5); P.settle();
   Object.assign(G.flags, { c1_home: true, c1_arrived: true, c1_task: true });
-  if (G.room) G.exitRoom({ x: -62, z: -18, a: 0 }, true); P.settle(); G.step(0.5); G.updateObjective();
+  if (G.room) G.exitRoom({ x: -62, z: 2, a: 0 }, true);   // (in the street, 32 m from the targets: not yet arrived) P.settle(); G.step(0.5); G.updateObjective();
   return { ch: G.flags.chapter, room: G.room?.id ?? 'out' };
 });
 // Mira's saying, by input at the water office's pipe map (the office entered by its door, as tests/chapter1.mjs)
@@ -199,9 +222,10 @@ const throwAt = (i) => ev((i) => {
 const watchGust = () => ev(() => {
   const G = game, W = G.world, D = W.target.disc; let maxLive = 0; T.said(); T.sounds();
   const C = G.story.cliffs206; C.gustT = 0.05;
+  const pose = () => W.posts206.grp.children.map((c) => c.matrixWorld.elements.join(',')).join('|'), before = pose();
   for (let t = 0; t < 60; t++) { G.step(0.1); maxLive = Math.max(maxLive, Math.abs(D.rotation.z)); if (G.state === 'dialog') P.settle(); }
   P.settle();
-  return { maxLive: +maxLive.toFixed(2), oldMoved: W.posts206.grp.children.some((c) => c.rotation.z !== 0 || c.position.y !== 0), said: T.said(), sounds: T.sounds() };
+  return { maxLive: +maxLive.toFixed(2), oldMoved: pose() !== before, said: T.said(), sounds: T.sounds() };
 });
 
 if (ONLY.includes('B')) {
@@ -213,7 +237,7 @@ if (ONLY.includes('B')) {
   is('B ON: the objective asks for the right old target', await ev(() => T.obj()), (v) => /the right old target/.test(v));
   const c0 = await ev(() => { const G = game, W = G.world, P0 = W.posts206; return { n: P0?.posts.length, glow: W.target.ringMat.emissive.getHex(), aims: G.ballAimTargets().filter((t2) => P0.posts.some((p) => Math.hypot(p.x - t2.x, p.z - t2.z) < 0.3)).length, gap: Math.min(...P0.posts.filter((p) => !p.live).map((p) => Math.hypot(p.x - W.target.x, p.z - W.target.z))) }; });
   is('B ON: three targets under the cliff; the live hoop dull like the old ones; the ball curves toward all three; > 3.5 m apart', c0, (v) => v.n === 3 && v.glow === 0 && v.aims === 3 && v.gap > 3.5);
-  const r0 = await ev(() => { const D = game.world.target.disc; let m = 0; game.story.cliffs206.gustT = 99; for (let t = 0; t < 20; t++) { game.step(0.1); m = Math.max(m, Math.abs(D.rotation.z)); } return +m.toFixed(3); });
+  const r0 = await ev(() => { const D = game.world.target.disc, C = game.story.cliffs206; let m = 0; C.gustT = 99; C.g = null; C.tw = null; D.rotation.z = 0; for (let t = 0; t < 20; t++) { game.step(0.1); m = Math.max(m, Math.abs(D.rotation.z)); } return +m.toFixed(3); });
   is('B ON: with no wind the live board hangs still (no rocking to give it away)', r0, (v) => v === 0);
   // walking up from the street by input: his question, then the first gust
   const w1 = await ev(() => { const G = game, Tg = G.world.target; T.said(); T.tp(Tg.x + 4, Tg.z + 17, Tg.x, Tg.z); G.story.cliffs206.gustT = 99; P.go(Tg.x + 1.5, Tg.z + 9, { tol: 0.6 }); for (let t = 0; t < 30; t++) { G.step(0.1); if (G.state === 'dialog') break; } P.settle(); return { said: T.said(), arrived: G.story.cliffs206.arrived }; });
@@ -222,7 +246,7 @@ if (ONLY.includes('B')) {
   is('B ON: a gust: the whistle, the grind under the edge, the live board jerks (> 0.2 rad), the old ones stay still; "something under the edge grinds"', gu, (v) => v.sounds.includes('gust') && v.sounds.includes('grind') && v.maxLive > 0.2 && !v.oldMoved && has(v.said, /under the edge grinds/));
   // (the pictures: the three from the way up, then a gust caught as the live board jerks)
   if (SHOTS) {
-    await ev(() => { const Tg = game.world.target; T.tp(Tg.x + 2.5, Tg.z + 9.5, Tg.x - 1.2, Tg.z + 1.5); game.story.cliffs206.gustT = 99; game.step(0.3); });
+    await ev(() => { const Tg = game.world.target; T.tp(Tg.x + 3.5, Tg.z + 7, Tg.x - 2, Tg.z + 1.5); game.story.cliffs206.gustT = 99; game.step(0.3); });
     await shot('b-on-1-three');
     await ev(() => { game.story.cliffs206.gustT = 0.02; for (let i = 0; i < 9; i++) game.step(0.1); });
     await shot('b-on-2-gust');
@@ -242,12 +266,14 @@ if (ONLY.includes('B')) {
   const c3 = await cliffs();
   is('B ON INPUT: a third miss: "that one jumped with the wind", the live hoop lights (the floor)', { t3, c3 }, (v) => v.c3.miss === 3 && v.c3.glow !== 0 && !v.c3.hit && has(v.t3.said, /jumped with the wind/));
   const dr = await ev(() => { const G = game, W = G.world, Tg = W.target; T.tp(Tg.x + 2, Tg.z + 9, Tg.x, Tg.z); for (let i = 0; i < 5; i++) G.step(0.1);
-    const calls = () => { G.renderer.render(); return G.renderer.info?.render?.calls ?? G.renderer.renderer?.info?.render?.calls; };
-    const on = calls(); W.posts206.grp.visible = false; const off = calls(); W.posts206.grp.visible = true; return { on, off, d: on - off }; });
-  is('B ON: the cost: the two old targets and the ropes draw at most 3 more at the spot (shown against hidden)', dr, (v) => v.d >= 0 && v.d <= 3);
+    // (each state settled first: a few steps and renders, the draw batches rebuilt; the last frame's count)
+    const calls = () => { let c = 0; for (let i = 0; i < 4; i++) { G.step(0.05); G.renderer.render(); c = G.renderer.info?.render?.calls ?? G.renderer.renderer?.info?.render?.calls; } return c; };
+    const on1 = calls(); W.posts206.grp.visible = false; const off = calls(); W.posts206.grp.visible = true; const on = calls();
+    return { on1, off, on, d: on - off, meshes: W.posts206.grp.children.length }; });
+  is('B ON: the cost: the two old targets and the ropes draw at most 3 more at the spot (shown against hidden)', dr, (v) => v.d >= 0 && v.d <= 3 && v.meshes <= 3);
   const t4 = await throwAt(2);
   is('B ON INPUT: the ball at the live target: the stones rise (the old outcome, `target`)', { t4, c: await cliffs() }, (v) => v.c.hit && v.c.flag && v.c.risen && v.t4.sounds.includes('rumble'));
-  if (SHOTS) { await ev(() => { const Tg = game.world.target; T.tp(Tg.x + 2.5, Tg.z + 9.5, Tg.x - 1.2, Tg.z + 1.5); for (let t = 0; t < 20; t++) game.step(0.1); }); await shot('b-on-3-stones'); }
+  if (SHOTS) { await ev(() => { const Tg = game.world.target; T.tp(Tg.x + 3.5, Tg.z + 7, Tg.x - 2, Tg.z + 1.5); for (let t = 0; t < 20; t++) game.step(0.1); }); await shot('b-on-3-stones'); }
 
   // ---------------------------------------------------------------- saves across the switch
   await boot(false, 'continue', S3);
@@ -263,7 +289,7 @@ if (ONLY.includes('B')) {
   await toCh2();
   const m2 = await pipeMap();
   is('B OFF INPUT: Mira\'s old line ("hit the old target to raise the stones"), the old objective', { m2, o: await ev(() => T.obj()) }, (v) => has(v.m2.said, /hit the old target to raise the stones/) && /\(the old target\)/.test(v.o));
-  if (SHOTS) { await ev(() => { const Tg = game.world.target; T.tp(Tg.x + 2.5, Tg.z + 9.5, Tg.x - 1.2, Tg.z + 1.5); }); await shot('b-off-1-target'); }
+  if (SHOTS) { await ev(() => { const Tg = game.world.target; T.tp(Tg.x + 3.5, Tg.z + 7, Tg.x - 2, Tg.z + 1.5); }); await shot('b-off-1-target'); }
   const z1 = await ev(() => { const D = game.world.target.disc; let m = 0; for (let t = 0; t < 20; t++) { game.step(0.1); m = Math.max(m, Math.abs(D.rotation.z)); } return { rock: +m.toFixed(3), posts: !!game.world.posts206 }; });
   is('B OFF: one target, rocking on its pin as before', z1, (v) => !v.posts && v.rock > 0.03);
   await throwAt(2);

@@ -72,7 +72,7 @@ is('Gilbert and Mira: with the crystals, Mira gives the lid key', await ev(() =>
 // the lid: rusted; the ball bounces off; a kick in Aggressive (E) opens it
 await ev(() => { T.atWell(); T.tap('KeyE'); game.step(0.05); T.talkAll(); });
 is('the lid: unlocked but rusted to the rim', await ev(() => [game.flags.pr_lidStuck, game.flags.pr_lidOpen, game.story.chapters[0].lid.lock.visible]), (v) => v[0] === true && !v[1] && v[2] === false);
-await ev((P206) => { T.tap('Digit3'); game.step(0.1); if (P206) { const w = game.world.well; for (let i = 0; i < 30; i++) { T.tp(w.x - 0.75, w.z + 1.6, Math.PI * 0.85); T.face(w); if (game.findInteractable()?.kind === 'well') break; game.step(0.5); } } }, P206);
+await ev((P206) => { T.tap('Digit3'); game.step(0.1); if (P206) { const w = game.world.well; for (let i = 0; i < 30; i++) { T.tp(w.x + 0.3, w.z - 1.65, 0); T.face(w); if (game.findInteractable()?.kind === 'well') break; game.step(0.5); } } }, P206);
 is('Aggressive: the well\'s prompt is a kick', await ev(() => game.findInteractable()?.label), (v) => v === 'p_kick');
 await ev(() => { T.tap('KeyE'); game.step(1.2); T.talkAll(); T.tap('Digit1'); });
 is('the kick opens the lid (it swings up)', await ev(() => [game.flags.pr_lidOpen, +game.story.chapters[0].lid.pivot.rotation.x.toFixed(2)]), (v) => v[0] === true && v[1] > 1.5);
