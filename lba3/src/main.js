@@ -358,8 +358,14 @@ class Game {
     //  a line is dubbed, the Expressive voice for the rest. Settings saved before (voiceV < 4) with the old default,
     //  Expressive, move to Real; a Classic chosen by hand stays.
     if (!(this.settings.voiceV >= 4) && this.settings.voiceMode === 'expressive') this.settings.voiceMode = 'real';
-    if (!['real', 'expressive', 'classic'].includes(this.settings.voiceMode)) this.settings.voiceMode = 'real';
-    this.settings.voiceV = 4;
+    // DUB-ALL (the user, 30.11: "remove the Classic voices: keep only English and gibberish, and give the gibberish a
+    //  name that fits the LBA world"): two styles, 'real' (English, the default) and 'expressive', shown as Twinsunian
+    //  (the internal value kept, so settings saved with it load as they were). A saved 'classic' becomes the real
+    //  voices (voiceV 5). The Classic banks' engine code stays in voice.js (it shares the bank loading with Twinsunian,
+    //  and the voice lab still auditions it); the game no longer offers it.
+    if (this.settings.voiceMode === 'classic') this.settings.voiceMode = 'real';
+    if (!['real', 'expressive'].includes(this.settings.voiceMode)) this.settings.voiceMode = 'real';
+    this.settings.voiceV = 5;
     // HE-TEXT (the user, 16.11): Settings → Game → Language, English (the default) or Hebrew. A language saved before
     // the choice came back (langV) was never chosen here (the game was English only, whatever was stored): English.
     if (this.settings.langV !== 1 || !['en', 'he'].includes(this.settings.lang)) this.settings.lang = 'en';
@@ -2458,7 +2464,7 @@ class Game {
       hud: () => t('set_h_hud_' + (s.hud === 'lba' ? 'lba' : 'modern')),
       weather: () => t('set_h_wx_' + (s.weather === 'off' ? 'off' : 'on')),
       music: () => t('set_h_music'), sfx: () => t('set_h_sfx'), voice: () => t('set_h_voice'),
-      voiceMode: () => t('set_h_vm_' + (s.voiceMode === 'classic' ? 'classic' : s.voiceMode === 'real' ? 'real' : 'expressive')),
+      voiceMode: () => t('set_h_vm_' + (s.voiceMode === 'real' ? 'real' : 'expressive')),
     };
     hint.fps = () => { const base = t('set_h_fps_' + (s.fps === '30' ? '30' : s.fps === '60' ? '60' : 'auto')), on = this.frameRateOnScreen(); return on ? base + ' ' + t(on.even ? 'set_h_fps_even' : 'set_h_fps_screen', on) : base; };   // (PACE-ALL: Unlimited's even pace)   // (the user, 18.11: a steady 30 FPS option)
     const q = hint.quality; hint.quality = () => q() || t('set_h_q_hand');
