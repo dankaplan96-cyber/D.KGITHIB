@@ -69,7 +69,7 @@ check(`0. every spoken line of every dubbed chapter (${Object.keys(D.CHAPTERS).j
   { lines: L.length, speakers: speakers.length, bad: bad.slice(0, 12), pendingCredits: pending, keptExpressive: kept, caseOnly: caseOnly.length, exemptPlaceholders: exempt.length, skipped: JSON.parse(fs.readFileSync(fileURLToPath(new URL('../tools/voices/dub-lines.json', import.meta.url)), 'utf8')).skip, MB: +(bytes / 1e6).toFixed(1) });
 // (the second pass's keys by name: the well's bottom, VESK-176, P182, P190, P192, Zoé's yard calls, NPCS-179, Pico and Dot)
 const SECOND = /^(w71_|vk_|p182_|p190_|p191_c5_|t2_(zoe_call|dino_woke|zoe_done|zoe_close|call_|hint_)|rs_(zed|felix|missbloop|oldtim|ferdi|zp_vrell|zp_tosk|pico|dot)_|am_|mb179_|tb179_|tim179_|gl_)/;
-const L2 = L.filter((e) => SECOND.test(e.key) && !KEEP_EXPR.has(e.speaker));
+const L2 = L.filter((e) => SECOND.test(e.key) && !KEEP_EXPR.has(e.speaker) && !PENDING.has(e.nameKey.slice(2) + '|' + e.key));
 const bad2 = L2.filter((e) => { const m = M.lines[e.name]; return !m || !fs.existsSync(`${D.OUT}/${m.file}`) || m.words !== e.words; }).map((e) => e.name);
 const need2 = ['w71_bucket', 'w71_lifted', 'w71_wheel', 'w71_lean', 'vk_vesk_wire', 'vk_tw_kell9', 'vk_hs_pic_tw', 'p182_ar_trim', 'p190_dark_buy', 'p191_c5_hatch_done', 't2_zoe_call', 't2_hint_dino', 't2_call_kettle', 'gl_0', 'rs_missbloop_0', 'rs_zp_tosk_g0'].filter((k) => !L2.some((e) => e.key === k));
 check(`0b. the second pass's ${L2.length} lines (new keys and new speakers) each have their file`, L2.length >= 70 && !bad2.length && !need2.length,
@@ -107,7 +107,7 @@ check(`0e. the fourth pass: ${L4.length} idle and dub-lines.json pass-4 lines, e
 // Dino-Fly ...): every side line collected, each with its file (check 0 holds them too); a few keys by name from each
 // area; the stage directions under someone else's name stay Twinsunian (staged: never a file)
 const LS = L.filter((e) => e.side);
-const needS = ['df_hi', 'df_rest', 'rs_luc_0', 'sw_ar1', 'kc_unlock', 'hs_crate1', 'e2_bram_l1', 'a_jet_b1', 'ro_dry_0', 'rf_catch_0', 'qc_p2_ok_1', 'ow_wow_4', 'lf_first_ossel1', 'il_ulla', 'ip_kn_kid_1', 'tyl_ysel_1', 'zo_gant_glove', 'fr_mott_pay', 'w8q_1', 'dx_jaspa_done2', 'k_brosk_pay', 'w4b_ar_lampdone']
+const needS = ['df_hi', 'df_rest', 'rs_luc_0', 'sw_ar1', 'kc_unlock', 'hs_crate1', 'e2_bram_l1', 'a_jet_b1', 'lf_first_oshra', 'w4l_mila_give', 'dx_brosk_1', 'ih_post_cabin0_dry', 'qc_p2_ok_1', 'ow_wow_4', 'lf_first_ossel1', 'il_ulla', 'ip_kn_kid_1', 'tyl_ysel_1', 'zo_gant_glove', 'fr_mott_pay', 'w8q_1', 'dx_jaspa_done2', 'k_brosk_pay', 'w4b_ar_lampdone']
   .filter((k) => !LS.some((e) => e.key === k && M.lines[e.name] && fs.existsSync(`${D.OUT}/${M.lines[e.name].file}`)));
 const { staged: ST } = await D.collect(Object.keys(D.CHAPTERS));
 const stagedFiled = ST.filter((x) => Object.values(M.lines).some((m) => m.speaker === x.speaker && m.words === x.words));
@@ -138,7 +138,7 @@ if (M.packs) {
 
 // one line per speaker (the longest under 90 characters: a few seconds), and a few more
 const pick = {};
-for (const e of L) if (D.voiceOf(C, e.speaker) && e.words.length < 90 && (!pick[e.speaker] || e.words.length > pick[e.speaker].words.length)) pick[e.speaker] = e;
+for (const e of L) if (D.voiceOf(C, e.speaker) && M.lines[e.name] && e.words.length < 90 && (!pick[e.speaker] || e.words.length > pick[e.speaker].words.length)) pick[e.speaker] = e;   // (DUB-ALL: a line pending for credits has no file yet)
 const sample = Object.values(pick).map((e) => ({ name: e.name, key: e.nameKey, words: e.words, speaker: e.speaker }));
 const BLOCK = sample.find((x) => x.speaker === 'gilbert')?.name;   // (its file answered 404: section 4)
 optional(new RegExp('assets/voice-el/' + BLOCK + '\\.mp3'), 'answered 404 on purpose: a dubbed file that is not there (section 4)');
