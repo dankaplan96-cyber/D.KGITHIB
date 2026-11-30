@@ -41,6 +41,7 @@ import { Kit, MAT, M, rbox, plane, cyl, sphere, torus, lathe, pipe, slab, canvas
 import * as P from './props.js';
 import { rng, smoothstep, lerp } from '../engine/math.js';
 import { cloneTex } from '../engine/textures.js';
+import { signCol } from './signcol.js';   // (WORLD-SENSE P229)
 
 // ================================================================ shared kit
 const GC = new Map();
@@ -863,6 +864,7 @@ function buildDeep(scene, physics) {
   k.at(DR.x + 1.3, 0, DR.z + 0.2, Math.PI / 4, () => { k.add(cyl(0.04, 0.04, 1.3, 6), iron(), 0, 0.65, 0);   // (REVIEW-UNDER: turned to the room's camera; at −π/4 the plate stood edge-on, a bare black pole)
     k.at(0, 1.35, 0.02, 0, () => signPlate(k, 0.6, 0.36, signMat(['DRAIN', 'NOT UNDER LOAD'], { w: 256, h: 150, bg: '#6a2a24', emblem: false }))); });
   B.ccol(DR.x + 1.3, DR.z + 0.2, 0.12, 1.6, { noStand: true, seeThrough: true });
+  signCol((c) => { B.room.colliders.push(c); return B.physics.add(c); }, B.cx + DR.x + 1.3 + Math.sin(Math.PI / 4) * 0.02, B.cz + DR.z + 0.2 + Math.cos(Math.PI / 4) * 0.02, 0.36, 0.06, Math.PI / 4, 1.6);   // (WORLD-SENSE P229: the plate)
   const drainGlow = glowSprite('#40e0ff', 1.6, 0); drainGlow.position.set(DR.x, 0.3, DR.z); B.group.add(drainGlow);
 
   R.valves = [];
@@ -1301,6 +1303,7 @@ function buildGallery(scene, physics) {
   for (let i = 1; i < tape.length; i++) if (i !== 2) k.add(pipe(sag([tape[i - 1][0], DY + 0.85, tape[i - 1][1]], [tape[i][0], DY + 0.85, tape[i][1]], 0.12, 6), 0.02, 0.05, 4), MAT.flat('#e8b830', 0.6), 0, 0, 0);
   k.at(-6.2, DY, 1.9, -0.4, () => { k.add(cyl(0.04, 0.04, 1.5, 6), iron(), 0, 0.75, 0); k.at(0, 1.6, 0.02, 0, () => signPlate(k, 0.9, 0.5, signMat(['DANGER', 'BRIDGE OUT'], { w: 320, h: 170, bg: '#6a2a24', emblem: false }))); });
   B.ccol(-6.2, 1.9, 0.12, DY + 2.0, { noStand: true, seeThrough: true });
+  signCol((c) => { B.room.colliders.push(c); return B.physics.add(c); }, B.cx - 6.2 + Math.sin(-0.4) * 0.02, B.cz + 1.9 + Math.cos(-0.4) * 0.02, 0.5, 0.06, -0.4, DY + 1.95);   // (WORLD-SENSE P229: the 1 m plate at his head)
   k.at(-7.8, DY, -6.6, 2.4, () => floodlight(k, { h: 1.5, tilt: 0.3 })); B.ccol(-7.8, -6.6, 0.35, DY + 2, { noStand: true });
   B.light('#fff0d0', 4, 8, -7.4, DY + 1.6, -5.9);
   crateStack(B, -11.6, -1.4, 0.2, [[0.9, 0.75, 0.9], [0.7, 0.55, 0.7, null, 0.3]], DY);

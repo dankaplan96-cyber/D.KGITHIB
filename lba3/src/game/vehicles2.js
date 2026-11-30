@@ -35,6 +35,7 @@ import * as THREE from 'three';
 import { MAT, canvasTex } from './props.js';
 import { mergeStatic } from '../engine/merge.js';
 import { smoothRoute } from './skyferry.js';
+import { signCol } from './signcol.js';   // (WORLD-SENSE P229: the stops' plates)
 
 const Q = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('vehicles2') || ''; } catch { return ''; } })();
 export const VEH2 = Q !== 'old';
@@ -137,6 +138,7 @@ export function buildYachtStops({ group, col, H }) {
     if (!s.post || !s.sign) continue;
     signPost(root, (x, z) => H(x, z), s.post.x, s.post.z, s.landing, 'YACHT STOP · ' + s.sign, true);
     col({ type: 'cyl', x: s.post.x, z: s.post.z, r: 0.09, top: H(s.post.x, s.post.z) + 2.7, noStand: true, seeThrough: true, camR: -0.3 });
+    signCol(col, s.post.x, s.post.z, 0.56, 0.06, Math.atan2(s.landing.x - s.post.x, s.landing.z - s.post.z), H(s.post.x, s.post.z) + 1.92);   // (WORLD-SENSE P229: the 1.1 m plate at his head)
   }
   mergeStatic(root);
   return root;
@@ -168,6 +170,7 @@ export function buildBoatStage(game) {
   for (const s of BOAT_STOPS) {
     signPost(root, gy, s.post.x, s.post.z, s.landing, 'BOAT STOP · ' + s.sign, false);
     PHY.add({ type: 'cyl', x: s.post.x, z: s.post.z, r: 0.09, top: gy(s.post.x, s.post.z) + 2.2, noStand: true, seeThrough: true });
+    signCol((c) => PHY.add(c), s.post.x, s.post.z, 0.56, 0.06, Math.atan2(s.landing.x - s.post.x, s.landing.z - s.post.z), gy(s.post.x, s.post.z) + 1.92);   // (WORLD-SENSE P229: the 1.1 m plate at his head)
   }
   W.clearSmallUnder?.(root);   // (no grass tuft through the stage's piles or a post)
   mergeStatic(root, { cell: 48 });

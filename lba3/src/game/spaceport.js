@@ -30,6 +30,7 @@ import { Kit, rbox, cyl, lathe, plane, torus, sphere, pipe, canvasTex, MAT, pain
 import { esmerShuttle } from './shuttle.js';
 import { occOf } from '../engine/occlude.js';
 import { mergeStatic } from '../engine/merge.js';
+import { armCols } from './signcol.js';   // (WORLD-SENSE P229: the signpost's arms)
 
 // the platform: east of the town over the bay (the shore is at x ≈ −26 at ground level 2.3 m)
 const DECK = { x0: -14, x1: 14, z0: 26, z1: 54 };
@@ -104,6 +105,7 @@ export function buildSpaceport(root, physics, W) {
     if (!fp || !solid) return fp;
     if (fp.r != null) physics.add({ type: 'cyl', x, z, r: fp.r, top: y + fp.top, noStand: true, seeThrough: low });
     else physics.add({ type: 'box', x, z, hw: fp.hw, hd: fp.hd, rot: ry, top: y + fp.top, noStand: true, seeThrough: low });
+    if (fp.arms) armCols((c) => physics.add(c), x, z, y, fp.arms, ry);   // (WORLD-SENSE P229: a signpost's arrows at his head's height)
     return fp;
   };
 

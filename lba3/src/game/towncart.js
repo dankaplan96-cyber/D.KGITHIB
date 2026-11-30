@@ -39,6 +39,7 @@ import * as THREE from 'three';
 import { MAT, rbox, canvasTex } from './props.js';
 import { mergeStatic } from '../engine/merge.js';
 import { LANE } from './lanegate.js';
+import { signCol } from './signcol.js';   // (WORLD-SENSE P229: the stops' plates)
 
 const Q = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('cart191') || ''; } catch { return ''; } })();
 export const CART191 = Q !== 'old';
@@ -112,6 +113,7 @@ export function buildCartStops(game) {
       put(plate(i, 0.96, 0.24), signM, x - fx * 0.05, y + 1.84, z - fz * 0.05, ry + PI);
       put(new THREE.BoxGeometry(1.0, 0.04, 0.06), iron, x, y + 1.98, z, ry);   // (the plate's iron cap)
       PHY.add({ type: 'cyl', x, z, r: 0.08, top: y + 2.0, noStand: true, seeThrough: true });
+      signCol((c) => PHY.add(c), x, z, 0.5, 0.06, ry, y + 2.0);   // (WORLD-SENSE P229: the 1 m plate at his head)
       si++;
     }
   }

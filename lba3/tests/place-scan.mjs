@@ -43,7 +43,7 @@ const LEFT = [
   ['bl_gardens', 'float', 'sack', 'not measurable: the sack lies on the barrow\'s bed, which is not recorded as ground (look.js barrow)', [-50.8, -15.6]],
   ['house', 'float', 'custom', 'by design: the bathroom\'s towel rail on the wall (HOME-BATH, the desktop 14.11): towels hang', [-7.35, 8.79]],
   // by design: what the measure reads as wrong is meant
-  ['tavern', 'back', 'jukebox', 'by design: LBA2\'s Chez Luc has it at the stair\'s foot (tavern.js); Kip\'s stop is at its front', [3.4, -1.35]],
+  // (WORLD-SENSE P233: the jukebox's 'back' entry went: the user asked for it against a wall, tavern.js; it is now)
   ['otrbar', 'back', 'aquarium', 'by design: LBA2\'s Otringal bar has it in the middle, by the booths (otrbar.js)', [4.6, 1.6]],
   ['control', 'inside', 'console_', 'by design: three consoles joined into one curved bank (their side wings meet)'],
   ['tavern', 'inside', 'counter', 'by design: the L-shaped bar, two counters meeting at the corner', [-4, 0.68]],
