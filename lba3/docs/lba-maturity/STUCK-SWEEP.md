@@ -97,7 +97,9 @@ moved 0.00 m.
   - One block fills the west plinth's sliver to the wall.
   - Both are invisible, `seeThrough` and `noBall`, top 0.9 m like the plinth. Nothing changes on screen.
 
-**After.** The same probe, with 2 s per try: **11 of 74 held** (30 before). The 11 that remain:
+**After.** The same probe, with 2 s per try: **11 of 74 held**. Before, with 1 s per try, it was 30; the two runs are
+not like for like. The probe was a scratch file and is not committed: no test covers the tick fix beyond
+`tests/well-71.mjs`. The 11 that remain:
 - Five are at the recess's south-west corner. That corner is a pocket between two plinths and two walls, with the tick
   across its mouth. He presses on the tick, shoves it, and gets 0.6–0.9 m in 2 s, not over the 1.2 m bar.
 - The rest are on the far bank at the east wall, with the tick at 1.4 m.
@@ -127,45 +129,54 @@ Swept in the new-game state. "Judged" is through-gaps plus held corners under 60
 - **Three on the Zeelich isles' rims.** isle_platform (3886.21, 1809.04); isle_oldwatch (5186.79, 1806.3) and
   (5204.29, 1819.8). Each is a dip in the slope beside the brink blocks, steep all round, dropped into from above. No
   walk or jump gets out.
-- **One in the asylum.** (7003.76, -15.55) at y -6, reached on foot from the entrance (`src: entry`). It is a way under
-  the room's floor to the sea bed, below the game's -3 m fall line, where the fall respawn takes him with a life lost.
-  Open.
+- **One in the asylum, not real.** (7003.76, -15.55) at y -6 came from a seed: a step in from an exit landed on the
+  sea bed under the LBA1 floor. Exit seeds now keep to the spawn's level (within 3 m), and the asylum has 0 trapped.
 
 **The last net** (`src/game/actors.js` `Hero.update`, `boxedIn`). This is the cause-level guard for pockets like the
 isles' dips.
-- Trigger: 2 s of trying to move without getting 0.8 m from where he was.
+- Trigger: 2 s of trying to walk without getting 0.8 m from where he was. A turn on the spot does not count, and nothing
+  fires outside play or in a film.
 - He is then checked for a way out on foot: 8 ways, 1.2 m, the walk's own rules.
+- Water a step away counts as a way out (a stepping stone, a rock in the sea: the way off is his jump), except over the
+  isles' clouds.
+- A jump up out of a hollow is not counted: boxed in he has no run-up, and a standing jump goes straight up. The
+  sweep's own Athletic jumps failed at all three spots.
 - Boxed in, he hops out as SLIDE-RESCUE does: onto standable ground within 6 m, a scramble up to 2.6 m, no wall or rock
   across the hop.
 - With no such footing (a closed cell, a story's cage) nothing happens. Nothing happens against a wall, a person, or
   anything with a way out.
 - Cost: one 8-way probe per 2 s held, nothing in passing.
-- With it, the three isle spots pass the sweep's confirmation by keys: 0 trapped on isle_platform and isle_oldwatch.
+- With it, the three isle spots pass the sweep's confirmation by keys, each way held 2.6 s: 0 trapped on isle_platform
+  and isle_oldwatch.
 
 **After this pass**, the final runs with the known list written (`BASELINE=1`):
 
 | | trapped | sharp corners | judged, now in the known list as "open" |
 |---|---|---|---|
-| rooms | 1 (the asylum) | 594 | 288 |
+| rooms | 0 (the asylum's spot was the seed, above) | 594 | 288 |
 | outdoors | 0 | 338 | 155 |
 
-- The known list holds 1 trapped spot and 443 notches. The run after it passes only if nothing new appears.
+- The known list holds 0 trapped spots and 443 notches.
+- Repeat runs are not identical: under load the time cap per area (`MAXMS`) and the sampling shift. Outdoor judged
+  counts were 165, then 155. The guard run against the list is reported below.
 - In the well, judged notches went from 16 to 14 (all notches 34 to 33). The static sweep runs with the tick asleep, so
   the tick fix shows in section 2's probe, not here.
 
 **SLIDE-RESCUE regression** (`tests/slidekeys.mjs`, steep spots by keys): Citadel and the Hamalayi fail, the Desert
-passes. The same two fail with the last net switched off (an A/B run of the same build), so the failures are not from
-this pass. Citadel (13.17, -89.21): 2 life lost and a respawn. The Hamalayi (4226.7, 86.2): a 3 s slide.
+passes. The same two fail with the last net switched off (an A/B of the same build): the net does not cause them. The
+other changes of this pass (the Dino-Fly, the well) are elsewhere; this A/B does not clear them. Citadel (13.17, -89.21): 2 life lost and a respawn. The Hamalayi (4226.7, 86.2): a 3 s slide.
 
-**The garden.** In the fix's patch sweep, Citadel's garden has two held notches still open:
-- the house's west corner and the barrel by it: 72°;
-- the end of the project's copper pipe and a post, 0.68 m apart: 54°.
+**The garden** (the tester's first minutes).
+- The end of the project's copper pipe and the LIGHTHOUSE / SQUARE signpost were 0.68 m apart: a 54° notch. That
+  stretch is now solid at the pipe's height (`citydress.js`), so he jumps it or slides off it as at the pipe. Nothing
+  drawn changes.
+- In the patch sweep after the fix, only the house's west corner and the barrel by it (72°) remain, listed and not
+  judged.
 
 ## 4. Still open (the work list)
 
 - **Known findings.** `tests/fixtures/stuck-sweep-known.json` lists every judged finding not fixed in this pass, each
   marked "open". It is a guard against new ones, not an acceptance of these.
-- **The asylum's way under the floor** to y -6 (section 3).
 - **The LBA1 rooms.** bumaze's 0.74 m corridors and the asylum's cell seams are the bulk. They need a look in play: the
   corridors may be meant to be walked on top, as LBA1 does.
 - **The well's south-west corner.** It stays a pocket with the tick across it. Fill the corner, or let the tick give way

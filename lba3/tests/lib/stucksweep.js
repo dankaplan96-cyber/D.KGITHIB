@@ -149,7 +149,7 @@
       const seeds = [{ x: H.pos.x, z: H.pos.z, y: H.pos.y }];
       for (const e of exits) {
         const dx = C.x - e.x, dz = C.z - e.z, L = Math.hypot(dx, dz) || 1;
-        for (const k of [1.2, 1.8]) { const x = e.x + dx / L * k, z = e.z + dz / L * k, y = PH.groundAt(x, z, H.pos.y + 3); if (Number.isFinite(y) && !near(x, z, y, H.radius) && !inDoor(x, z)) { seeds.push({ x, z, y }); break; } }
+        for (const k of [1.2, 1.8]) { const x = e.x + dx / L * k, z = e.z + dz / L * k, y = PH.groundAt(x, z, H.pos.y + 3); if (Number.isFinite(y) && Math.abs(y - H.pos.y) < 3 && !near(x, z, y, H.radius) && !inDoor(x, z)) { seeds.push({ x, z, y }); break; } }
       }
       if (at) { const y = PH.groundAt(at.x, at.z, PH.terrain.heightAt(at.x, at.z) + 1.5); seeds.length = 0; seeds.push({ x: at.x, z: at.z, y }); }
       // outdoors also a step out of every house door the story offers here (a player comes out of each)
@@ -241,7 +241,7 @@
             place(s.x, s.y, s.z, H.angle);
             const a = k * Math.PI / 4; P.face(s.x + Math.sin(a) * 5, s.z + Math.cos(a) * 5, 2);
             G.input.keys.add('ArrowUp');
-            for (let t = 0; t < 0.9 && !free; t += DT) {
+            for (let t = 0; t < 2.6 && !free; t += DT) {   // (2.6 s: a player keeps at it; the game's last net acts after 2 s)
               if (run && t > 0.05 && t < 0.1) { G.input.keys.add('Space'); G.input.taps.add('Space'); }
               G.step(DT);
               G.input.keys.delete('Space');
