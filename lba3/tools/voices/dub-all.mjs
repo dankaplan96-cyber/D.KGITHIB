@@ -1,0 +1,188 @@
+// DUB-ALL (the user, 30.11: "Twinsen talked to the Dino-Fly at the start of the game and it is still gibberish. Make
+// sure the WHOLE game is really dubbed in English"): the static side of the audit. dub.mjs's CHAPTERS name the story
+// files; every other module that speaks (side quests, residents, shops, the Dino-Fly, keys and clover, the waves, the
+// hostel, the sewers ...) was never scanned. sideScan() reads every source file of the game and sorts every English
+// line it uses into
+//   - resolved: a speaker the game gives a voice (dub.mjs scan()'s pairs and say('n_id', t('key')) calls, and the
+//     calls through a file's own helpers: look(key), say1(npc, key), one('zoe', key), this.say(key, vars, done, who));
+//   - unvoiced: said with no speaker (say('', ...), the narrator, a note), or shown as interface text (a toast, a hint,
+//     a prompt, a label);
+//   - unresolved: used, but the speaker is decided at run time (an npc's own name, a key built from data): the runtime
+//     hook (voice.js window.__undubbed; tools/voices/dub-heard.mjs) finds what of these the game actually speaks.
+// docs/lba-maturity/DUB-ALL.md holds the counts.
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+const UI = /^(toast|hint|prompt|setPrompt|objective|setObjective|updateObjective|label|title|banner|notify|log|journal|tip|showCard|card|caption|sign|menu|button|opt|option|choice|choices|ask|confirm|question|warn|status|msg|message|flash|note|addNote|quest|setQuest|addQuest|tab|header|heading|text|setText|lbl|tag|pop|popup|help|helpLine|line2|place|placeName|area|region|banner2|announce|show|center|centre|big|bigText|subtitle|mapLabel|marker|star|board|read|paper|letter|page|pages)$/;
+const KEY = /^[a-z][a-zA-Z0-9]*_[a-zA-Z0-9_]+$/;
+
+// the index of the ')' that closes the '(' at i (strings skipped), or -1
+function closeOf(src, i) {
+  let d = 0;
+  for (let j = i; j < src.length; j++) {
+    const c = src[j];
+    if (c === '"' || c === "'" || c === '`') { for (j++; j < src.length && src[j] !== c; j++) if (src[j] === '\\') j++; continue; }
+    if (c === '(' || c === '[' || c === '{') d++;
+    else if (c === ')' || c === ']' || c === '}') { if (--d === 0) return j; }
+  }
+  return -1;
+}
+// the top-level arguments of the call whose '(' is at i: [text, ...]
+function argsOf(src, i) {
+  const e = closeOf(src, i);
+  if (e < 0) return [];
+  const out = []; let d = 0, a = i + 1;
+  for (let j = i + 1; j < e; j++) {
+    const c = src[j];
+    if (c === '"' || c === "'" || c === '`') { for (j++; j < e && src[j] !== c; j++) if (src[j] === '\\') j++; continue; }
+    if (c === '(' || c === '[' || c === '{') d++;
+    else if (c === ')' || c === ']' || c === '}') d--;
+    else if (c === ',' && d === 0) { out.push(src.slice(a, j).trim()); a = j + 1; }
+  }
+  out.push(src.slice(a, e).trim());
+  return out;
+}
+// the calls that enclose position p, innermost first: [{ name, open (index of '('), arg (which argument p is in) }]
+function enclosing(src, p, back = 1500) {
+  const out = [];
+  const lo = Math.max(0, p - back);
+  let d = 0;
+  for (let j = p - 1; j >= lo; j--) {
+    const c = src[j];
+    if (c === ')' || c === ']' || c === '}') d++;
+    else if (c === '(' || c === '[' || c === '{') {
+      if (d > 0) { d--; continue; }
+      if (c === '{') { // (a block: a function body ends the search when it is a function's)
+        const head = src.slice(Math.max(0, j - 120), j);
+        if (/=>\s*$|\)\s*$/.test(head)) { out.push({ name: '{fn', open: j }); break; }
+        continue;
+      }
+      if (c === '[') continue;
+      const m = /([A-Za-z_$][\w$]*)\s*$/.exec(src.slice(Math.max(0, j - 60), j));
+      const pre = m ? src.slice(Math.max(0, j - 60 - 1), j).replace(/\s+$/, '') : '';
+      out.push({ name: m ? m[1] : '', open: j, member: /\.\s*[A-Za-z_$][\w$]*$/.test(pre) });
+    }
+  }
+  return out;
+}
+// a file's helpers that speak a key they are given: name -> { key: index of the key argument, who: a speaker id |
+// { arg: i, def } (the speaker is that argument; def when it is missing) | 'npc' | '' (narration) }
+function helpers(src) {
+  const H = {};
+  const defs = [...src.matchAll(/(?:(?:\bconst|\blet|,)\s*([A-Za-z_$][\w$]*)\s*=\s*\(([^()]*)\)\s*=>\s*)|(?:^[ \t]+(?:async\s+)?([A-Za-z_$][\w$]*)\s*\(([^()]*)\)\s*\{)/gm)];
+  for (const m of defs) {
+    const name = m[1] || m[3], params = (m[2] ?? m[4]).split(',').map((s) => s.trim()).filter(Boolean);
+    if (!name || /^(if|for|while|switch|catch|function|return)$/.test(name)) continue;
+    const pn = params.map((s) => s.replace(/\s*=.*$/, '').replace(/[{}[\]]/g, ''));
+    const body = src.slice(m.index + m[0].length, m.index + m[0].length + 700);
+    const end = body.search(/\n\s{0,4}\}\s*\n|\n\s{2}[a-zA-Z_$][\w$]*\s*\([^()]*\)\s*\{/);
+    const b = end > 0 ? body.slice(0, end) : body.slice(0, 400);
+    const ki = pn.findIndex((p) => p && (new RegExp(`\\b${p}\\.map\\(\\((\\w+)\\)\\s*=>[^\\n]*\\[\\s*(?:id|who|spk|sp)\\s*,\\s*\\1\\s*\\]`).test(b) || new RegExp(`(?:\\bt|\\bpick|\\bpickLine)\\(\\s*${p}\\b`).test(b) || new RegExp(`\\[\\s*'[a-z][\\w]*'\\s*,\\s*${p}\\s*\\]`).test(b) || new RegExp(`\\.map\\(\\(\\w+\\)\\s*=>[^\\n]*\\['([a-z]\\w*)',\\s*\\w+\\]`).test(b) && p === pn[0]));
+    if (ki < 0) continue;
+    const kp = pn[ki];
+    let who = null, x;
+    // (the speaker a free variable of the enclosing talk, `c = (lines) => this.chain(lines.map((l) => (Array.isArray(l)
+    //  ? l : [id, l])))` inside `switch (id) { case 'arthur': ...`: the case the call stands in names them)
+    if ((x = /\.map\(\((\w+)\)\s*=>[^\n]*\[\s*(id|who|spk|sp)\s*,\s*\1\s*\]/.exec(b)) && !pn.includes(x[2])) who = { free: x[2] };
+    else if ((x = new RegExp(`\\[\\s*'([a-z][\\w]*)'\\s*,\\s*${kp}\\s*\\]`).exec(b))) who = x[1];
+    else if ((x = /\.map\(\(\w+\)\s*=>[^\n]*\['([a-z]\w*)',\s*\w+\]/.exec(b))) who = x[1];
+    else if ((x = /\bsay\(\s*'n_([a-z][\w]*)'\s*,/.exec(b))) who = x[1];
+    else if (/\bsay\(\s*(?:''|"")\s*,/.test(b)) who = '';
+    else if (/\bsay\(\s*(?:npc|n|it|p)\.def\.name|\bsay\(\s*NAME\[|\bsay\(\s*(?:npc|n)\.name/.test(b)) who = 'npc';
+    else {
+      // (the speaker is one of the helper's own arguments: say('n_' + spk, ...), say(who, ...), say(who ? 'n_' + who : '', ...))
+      const s = /\bsay\(\s*([^,]*),/.exec(b);
+      const wi = s ? pn.findIndex((p) => p && p !== kp && new RegExp(`\\b${p}\\b`).test(s[1])) : -1;
+      if (wi >= 0) { const dm = /=\s*'([^']*)'/.exec(params[wi]); who = { arg: wi, def: dm ? dm[1] : '' , pre: /'n_'\s*\+/.test(s[1]) }; }
+    }
+    if (who === null) continue;
+    (H[name] ||= []).push({ key: ki, who, at: m.index });
+  }
+  return H;
+}
+// (a key that begins with a speaker's own id: il_ulla_2, rs_... no: the id must start the key)
+const ownStart = (k, E) => { const p = k.split('_'); for (let j = p.length; j >= 2; j--) if (('n_' + p.slice(0, j).join('_')) in E) return true; return false; };
+const lit = (a) => { const m = /^'([^']*)'$/.exec(a || ''); return m ? m[1] : null; };
+const idOf = (s) => (s == null ? null : s.replace(/^n_/, ''));
+
+// every file's lines: { resolved: [{ file, id, key, at, how }], unvoiced: [{ file, key, why }], unresolved: [{ file, key, ctx }] }
+// (scan: dub.mjs scan(), the pairs and say('n_id', t('key')))
+export function sideScan(E, files, scan, LBA3) {
+  const keys = Object.keys(E).filter((k) => KEY.test(k) && !k.startsWith('n_') && [].concat(E[k]).some((s) => typeof s === 'string' && /[A-Za-z]/.test(s)));
+  const keySet = new Set(keys);
+  const resolved = [], unvoiced = [], unresolved = [];
+  for (const f of files) {
+    if (f.startsWith('src/game/text/') || /he-text|i18n\.js$/.test(f)) continue;
+    const src = readFileSync(join(LBA3, f), 'utf8');
+    if (!/'[a-z][a-zA-Z0-9]*_|`[a-z][a-zA-Z0-9]*_/.test(src)) continue;
+    const got = new Set();
+    for (const x of scan(f, E)) { resolved.push({ file: f, id: x.id, key: x.key, at: x.at, group: x.group, slot: x.slot, how: 'pair' }); got.add(x.key); }
+    const H = helpers(src);
+    const pre = {};   // key -> the results of the prefix uses that cover it
+    // the uses: a literal key, or a prefix a key is built from ('rs_' + id, `ro_${ph}_`)
+    const uses = [];
+    for (const m of src.matchAll(/'([a-z][a-zA-Z0-9]*_[a-zA-Z0-9_]*)'/g)) {
+      if (keySet.has(m[1])) uses.push({ at: m.index, keys: [m[1]] });
+      else if (m[1].endsWith('_') && /^\s*\+/.test(src.slice(m.index + m[0].length, m.index + m[0].length + 3))) uses.push({ at: m.index, keys: keys.filter((k) => k.startsWith(m[1])), prefix: m[1] });
+    }
+    for (const m of src.matchAll(/`([a-z][a-zA-Z0-9]*_[a-zA-Z0-9_]*)\$\{/g)) uses.push({ at: m.index, keys: keys.filter((k) => k.startsWith(m[1])), prefix: m[1] });
+    for (const u of uses) {
+      if (!u.keys.length) continue;
+      const lineAt = src.slice(0, u.at).split('\n').length;
+      const C = enclosing(src, u.at);
+      let res = null;
+      for (const c of C) {
+        if (c.name === '{fn') break;
+        if (c.name === 't' || c.name === 'pick' || c.name === 'pickLine' || c.name === 'concat' || c.name === 'push' || c.name === '') continue;
+        const A = argsOf(src, c.open);
+        if (c.name === 'say' && !H.say) {
+          const a0 = A[0] || '';
+          if (/^(''|""|null)$/.test(a0)) { res = { who: '', why: 'narration' }; break; }
+          const l = lit(a0); if (l && l.startsWith('n_')) { res = { who: idOf(l) }; break; }
+          const v = /^'n_'\s*\+\s*'?([a-z]\w*)'?$/.exec(a0);
+          res = { who: null, why: 'say(' + a0.slice(0, 40) + ')' }; break;
+        }
+        if (H[c.name]) {
+          // (the nearest definition of that name before the call: a file may define c() in several talks)
+          const h = H[c.name].filter((d) => d.at < c.open).pop() || H[c.name][0];
+          if (h.who === '') { res = { who: '', why: c.name + ': narration' }; break; }
+          if (h.who.free) {
+            // (only a case between the helper's own definition and the call: the same talk)
+            const back = src.slice(Math.max(h.at, c.open - 3000), c.open);
+            const cs = [...back.matchAll(/case '([a-z][\w]*)'\s*:/g)].pop();
+            // (and no method begins between that case and the call: orla(npc, c) is given c, its case is not Orla's)
+            const after = cs ? back.slice(cs.index) : '';
+            const id = cs && ('n_' + cs[1]) in E && !/\n\s{2}(?:async\s+)?[a-zA-Z_$][\w$]*\s*\([^()]*\)\s*\{/.test(after) ? cs[1] : null;
+            res = { who: id, why: id ? null : c.name + ': the npc' }; break;
+          }
+          if (typeof h.who === 'string') { res = { who: h.who === 'npc' ? null : h.who, why: h.who === 'npc' ? c.name + ': the npc' : null }; break; }
+          const a = A[h.who.arg];
+          const l = a == null ? h.who.def : lit(a);
+          if (l === '' || l === 'narrator') { res = { who: '', why: c.name + ': narration' }; break; }
+          res = { who: l ? idOf(l) : null, why: l ? null : c.name + '(' + (a || '').slice(0, 30) + ')' }; break;
+        }
+        if (UI.test(c.name)) { res = { who: '', why: 'ui:' + c.name }; break; }
+        if (c.name === 'chain') { res = { who: null, why: 'chain(expr)' }; break; }
+      }
+      // (a key built from a prefix: every use of that prefix must agree (isleslife.js: 'il_' + I.kind is said by
+      //  Twinsen in look() and read as a sign in read(): those keys stay unresolved); a one-word prefix ('il_') never
+      //  speaks for a key that begins with a speaker's own id (il_ulla: the resident's line, not Twinsen's))
+      if (u.prefix) { for (const k of u.keys) { if (got.has(k) || (u.prefix.split('_').length < 3 && ownStart(k, E))) continue; (pre[k] ||= []).push({ res, lineAt, at: u.at }); } continue; }
+      for (const k of u.keys) {
+        if (got.has(k)) continue;
+        if (res && res.who) { resolved.push({ file: f, id: res.who, key: k, at: u.at, group: f + ':' + lineAt, how: u.prefix ? 'prefix' : 'helper' }); continue; }
+        if (res && res.who === '') { unvoiced.push({ file: f, key: k, why: res.why }); continue; }
+        unresolved.push({ file: f, key: k, line: lineAt, ctx: res?.why || C.filter((c) => c.name && c.name !== '{fn').map((c) => c.name).slice(0, 3).join('<') || '-', prefix: u.prefix || null });
+      }
+    }
+    for (const [k, R] of Object.entries(pre)) {
+      if (got.has(k) || uses.some((u) => !u.prefix && u.keys[0] === k)) continue;
+      const w = new Set(R.map((r) => (r.res ? r.res.who : undefined)));
+      const one = w.size === 1 ? [...w][0] : undefined;
+      if (one) resolved.push({ file: f, id: one, key: k, at: R[0].at, group: f + ':' + R[0].lineAt + ':' + k, how: 'prefix' });
+      else if (one === '') unvoiced.push({ file: f, key: k, why: 'prefix: ' + R[0].res.why });
+      else unresolved.push({ file: f, key: k, line: R[0].lineAt, ctx: w.size > 1 ? 'prefix: uses disagree' : 'prefix: ' + (R[0].res?.why || '-'), prefix: true });
+    }
+  }
+  return { resolved, unvoiced, unresolved };
+}

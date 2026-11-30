@@ -77,9 +77,9 @@ Object.assign(STR.en, {
   set_h_hud_lba: 'Life, magic and kashes appear only when they change.', set_h_hud_modern: 'Life, magic, minimap, behaviours and weapon stay on screen.',
   set_h_wx_on: 'Outdoors, rain, wind and the light of the day change as you play.', set_h_wx_off: 'Clear skies and steady light.',
   set_h_music: 'Music volume.', set_h_sfx: 'Footsteps, blows, doors and other sounds.', set_h_voice: 'Character voices. Their words are always written on screen.',
-  voice_mode: 'Voice Style', vm_real: 'Real', set_h_vm_real: 'Real English voices in the dubbed scenes; the Expressive voice elsewhere.', vm_expressive: 'Expressive', vm_words: 'Words', vm_classic: 'Classic',
-  set_h_vm_expressive: 'Natural phrases in an invented language, shaped by each line\'s mood.',
-  set_h_vm_words: 'The babble follows the sounds of each line\'s words.', set_h_vm_classic: 'The babble as before: each character\'s own sounds.',
+  // (DUB-ALL, the user 30.11: two styles: the real English voices and Twinsunian, the babble; Classic left the menu)
+  voice_mode: 'Voice Style', vm_real: 'English', set_h_vm_real: 'Real English voices. A line without one speaks Twinsunian.', vm_expressive: 'Twinsunian',
+  set_h_vm_expressive: 'Twinsunian: the Twinsun people\'s own tongue, shaped by each line\'s mood. The words are on screen.',
   set_h_tabs: '{k}: change page.', set_h_fold: 'More: {list}.',
   // the controls screen's table (main.js buildKeyTable): the keys in use, rebound ones by their names
   ct_scheme: 'Movement: {s}', ct_fwd: 'Walk forward', ct_back: 'Walk back', ct_tleft: 'Turn left', ct_tright: 'Turn right',

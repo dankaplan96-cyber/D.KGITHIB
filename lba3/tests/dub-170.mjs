@@ -43,6 +43,10 @@ const C = D.cast(), M = D.readManifest();
 // (29.11 later: the user chose two shared-library voices for every child, Teddy for the boys and Paula for the girls:
 //  no child stays on the Expressive voice now; the set stays for a child a later pass may add before it is cast)
 const KEEP_EXPR = new Set([]);
+// (DUB-ALL, 30.11: dub-lines.json lines marked `pending`: found and cast, not rendered for lack of credits this month;
+//  listed, not failed, until the next `dub` renders them (DUB-ALL.md lists them))
+const PENDING = new Set(JSON.parse(fs.readFileSync(fileURLToPath(new URL('../tools/voices/dub-lines.json', import.meta.url)), 'utf8')).lines.filter((x) => x.pending).map((x) => x.id + '|' + x.key));
+const pending = [];
 const bad = [], kept = [], caseOnly = [];
 let bytes = 0;
 for (const e of L) {
@@ -50,6 +54,7 @@ for (const e of L) {
   const f = m && `${D.OUT}/${m.file}`;
   if (!V && KEEP_EXPR.has(e.speaker)) { kept.push(e.name); continue; }
   if (!V) { bad.push(`${e.name}: ${e.speaker} not cast`); continue; }
+  if (!m && PENDING.has(e.nameKey.slice(2) + '|' + e.key)) { pending.push(e.name); continue; }
   if (!m) { bad.push(`${e.name}: no file`); continue; }
   if (!fs.existsSync(f)) { bad.push(`${e.name}: ${m.file} missing`); continue; }
   if (m.voice !== V.voice_id) bad.push(`${e.name}: voice ${m.voice}, cast ${V.voice_id}`);
@@ -61,10 +66,10 @@ for (const e of L) {
 }
 const speakers = [...new Set(L.map((e) => e.speaker))];
 check(`0. every spoken line of every dubbed chapter (${Object.keys(D.CHAPTERS).join(', ')}: ${L.length} lines, ${speakers.length} speakers) has its file, from its exact English words in its speaker's voice`, L.length > 250 && !bad.length,
-  { lines: L.length, speakers, bad: bad.slice(0, 12), keptExpressive: kept, caseOnly: caseOnly.length, exemptPlaceholders: exempt.length, skipped: JSON.parse(fs.readFileSync(fileURLToPath(new URL('../tools/voices/dub-lines.json', import.meta.url)), 'utf8')).skip, MB: +(bytes / 1e6).toFixed(1) });
+  { lines: L.length, speakers: speakers.length, bad: bad.slice(0, 12), pendingCredits: pending, keptExpressive: kept, caseOnly: caseOnly.length, exemptPlaceholders: exempt.length, skipped: JSON.parse(fs.readFileSync(fileURLToPath(new URL('../tools/voices/dub-lines.json', import.meta.url)), 'utf8')).skip, MB: +(bytes / 1e6).toFixed(1) });
 // (the second pass's keys by name: the well's bottom, VESK-176, P182, P190, P192, Zoé's yard calls, NPCS-179, Pico and Dot)
 const SECOND = /^(w71_|vk_|p182_|p190_|p191_c5_|t2_(zoe_call|dino_woke|zoe_done|zoe_close|call_|hint_)|rs_(zed|felix|missbloop|oldtim|ferdi|zp_vrell|zp_tosk|pico|dot)_|am_|mb179_|tb179_|tim179_|gl_)/;
-const L2 = L.filter((e) => SECOND.test(e.key) && !KEEP_EXPR.has(e.speaker));
+const L2 = L.filter((e) => SECOND.test(e.key) && !KEEP_EXPR.has(e.speaker) && !PENDING.has(e.nameKey.slice(2) + '|' + e.key));
 const bad2 = L2.filter((e) => { const m = M.lines[e.name]; return !m || !fs.existsSync(`${D.OUT}/${m.file}`) || m.words !== e.words; }).map((e) => e.name);
 const need2 = ['w71_bucket', 'w71_lifted', 'w71_wheel', 'w71_lean', 'vk_vesk_wire', 'vk_tw_kell9', 'vk_hs_pic_tw', 'p182_ar_trim', 'p190_dark_buy', 'p191_c5_hatch_done', 't2_zoe_call', 't2_hint_dino', 't2_call_kettle', 'gl_0', 'rs_missbloop_0', 'rs_zp_tosk_g0'].filter((k) => !L2.some((e) => e.key === k));
 check(`0b. the second pass's ${L2.length} lines (new keys and new speakers) each have their file`, L2.length >= 70 && !bad2.length && !need2.length,
@@ -98,6 +103,17 @@ const kids4 = X4.filter((x) => vf4('n_' + x.id)?.kid && !D.voiceOf(C, x.id)).map
 check(`0e. the fourth pass: ${L4.length} idle and dub-lines.json pass-4 lines, each with its 64 kbps file; no child listed`, L4.length >= 150 && !need4.length && !kids4.length,
   { n: L4.length, byChapter: Object.fromEntries(Object.keys(D.CHAPTERS).map((c) => [c, L4.filter((e) => e.ch === c).length]).filter(([, n]) => n)), missing: need4, kidsListed: kids4, MB: +(L4.reduce((s, e) => s + (M.lines[e.name]?.bytes || 0), 0) / 1e6).toFixed(1) });
 
+// ---- 0f. DUB-ALL (30.11): the rest of the game's source (dub.mjs sideLines: the side quests, residents, shops, the
+// Dino-Fly ...): every side line collected, each with its file (check 0 holds them too); a few keys by name from each
+// area; the stage directions under someone else's name stay Twinsunian (staged: never a file)
+const LS = L.filter((e) => e.side);
+const needS = ['df_hi', 'df_rest', 'rs_luc_0', 'sw_ar1', 'kc_unlock', 'hs_crate1', 'e2_bram_l1', 'a_jet_b1', 'dp_bal_core', 'zo_orla_tab', 'dx_brosk_1', 'ih_post_cabin0_dry', 'qc_p2_ok_1', 'ow_wow_4', 'lf_first_ossel1', 'il_ulla', 'ip_kn_kid_1', 'tyl_ysel_1', 'zo_gant_glove', 'fr_mott_pay', 'w8q_1', 'dx_jaspa_done2', 'k_brosk_pay', 'w4b_ar_lampdone']
+  .filter((k) => !LS.some((e) => e.key === k && M.lines[e.name] && fs.existsSync(`${D.OUT}/${M.lines[e.name].file}`)));
+const { staged: ST } = await D.collect(Object.keys(D.CHAPTERS));
+const stagedFiled = ST.filter((x) => Object.values(M.lines).some((m) => m.speaker === x.speaker && m.words === x.words));
+check(`0f. DUB-ALL: ${LS.length} side lines (${[...new Set(LS.map((e) => e.side))].length} source files outside the chapters), each with its file; ${ST.length} stage directions left Twinsunian`, LS.length >= 1000 && !needS.length && !stagedFiled.length,
+  { n: LS.length, byTier: Object.fromEntries([0, 1, 2, 3].map((t) => [t, LS.filter((e) => e.tier === t).length])), missing: needS, staged: ST.map((x) => x.key), stagedWithFile: stagedFiled.map((x) => x.key), MB: +(LS.reduce((s0, e) => s0 + (M.lines[e.name]?.bytes || 0), 0) / 1e6).toFixed(1) });
+
 // ---- 0c. the packs (VOICE-PACKS)
 const P = await import('../tools/voices/pack.mjs');
 const PACKED = !!M.packs && process.env.DUB_FILES !== '1';
@@ -122,7 +138,7 @@ if (M.packs) {
 
 // one line per speaker (the longest under 90 characters: a few seconds), and a few more
 const pick = {};
-for (const e of L) if (D.voiceOf(C, e.speaker) && e.words.length < 90 && (!pick[e.speaker] || e.words.length > pick[e.speaker].words.length)) pick[e.speaker] = e;
+for (const e of L) if (D.voiceOf(C, e.speaker) && M.lines[e.name] && e.words.length < 90 && (!pick[e.speaker] || e.words.length > pick[e.speaker].words.length)) pick[e.speaker] = e;   // (DUB-ALL: a line pending for credits has no file yet)
 const sample = Object.values(pick).map((e) => ({ name: e.name, key: e.nameKey, words: e.words, speaker: e.speaker }));
 const BLOCK = sample.find((x) => x.speaker === 'gilbert')?.name;   // (its file answered 404: section 4)
 optional(new RegExp('assets/voice-el/' + BLOCK + '\\.mp3'), 'answered 404 on purpose: a dubbed file that is not there (section 4)');
@@ -158,7 +174,7 @@ for (let i = 0; i < 3; i++) { await page.evaluate(() => game.step(1 / 30)); awai
 const titleNet = { state: await page.evaluate(() => game.state), packs: [...new Set(NET.filter((f) => f.startsWith('pack-')))] };
 await menu(page, 'continue');
 const S1 = await page.evaluate(async () => { for (let i = 0; i < 30; i++) { game.step(1 / 30); await new Promise((r) => setTimeout(r, 20)); } return { chapter: game.story.cur.key, state: game.state, room: game.room?.id || null }; });
-check('1. old settings (Expressive, the old default, voiceV 3) move to Real; a v5 save from the well\'s chapter loads into its chapter', S1a.mode === 'real' && S1a.v === 4 && S1.chapter === 'well', { settings: S1a, save: S1 });
+check('1. old settings (Expressive, the old default, voiceV 3) move to Real; a v5 save from the well\'s chapter loads into its chapter', S1a.mode === 'real' && S1a.v === 5 && S1.chapter === 'well', { settings: S1a, save: S1 });   // (DUB-ALL: voiceV 5, Classic gone)
 
 // ---- 1b. lazy by chapter (VOICE-PACKS): in the well's chapter, no other chapter's pack has been asked for
 await page.evaluate(async () => { for (let i = 0; i < 70; i++) { game.step(1 / 30); await new Promise((r) => setTimeout(r, 15)); } });
