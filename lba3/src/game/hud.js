@@ -221,14 +221,14 @@ export class HUD {
     // back to the ball when that is not the next one anyway; in the key in use (LB on a pad, ⇄ on touch, a rebound key
     // by its name). While the pill shows (a change, a fight, the key held, a tool that reads out), never through a
     // whole walk. The strip: what he owns, in the cycle's order, the one in hand lit (a change, or the key held).
-    const held = this.swapHeld || 0, nx = c.nextOf(w), K = this.key('swap');
+    const held = this.swapHeld || 0, nx = c.nextOf(w), GL = new Glyphs(g.input), K = GL.k('swap');   // (ORDER-90: on a pad, the bumper's glyph, not the letters 'LB')
     const showing = (this.weaponShowT || 0) > 0 || held > 0;
     let altTxt = '';
     if (nx && (showing || c.busy || g.targeting?.lock)) {
       if (held > 0 && w !== 'ball') altTxt = t('ws_next', { k: K, w: t('wp_ball') });
       else { altTxt = t('ws_next', { k: K, w: this.wpName(h, nx) }); if (w !== 'ball' && nx !== 'ball' && c.has('ball')) altTxt += ' · ' + t('ws_hold', { k: K, w: t('wp_ball') }); }
     }
-    if (this._alt !== altTxt) { this._alt = altTxt; el.querySelector('.alt').textContent = altTxt; }
+    if (this._alt !== altTxt) { this._alt = altTxt; const A = el.querySelector('.alt'); if (GL.list.length) A.innerHTML = GL.fill(altTxt.replace(/[&<>]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[ch])); else A.textContent = altTxt; }
     this.weaponStrip(el, h, showing && !!nx);
     if (el.style.getPropertyValue('--hold') !== (held > 0 ? held.toFixed(2) : '')) el.style.setProperty('--hold', held > 0 ? held.toFixed(2) : '');
     const r = el.querySelector('.ready');
