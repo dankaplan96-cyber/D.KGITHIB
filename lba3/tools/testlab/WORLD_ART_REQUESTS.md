@@ -6615,3 +6615,42 @@ The user's words: "תעשה סבב שיפורים וחדות על הדמויות
   - Two things changed between the scans: the code (29.11 vs ccd082c1, which carries v183's controller changes) and the renderer (SwiftShader vs the GPU, so more frames are sampled per walk). This run can't tell which caused the rise. For a fair before|after, run the "after" on the same machine.
 **Frame times:** none of the four suites records them. The GPU was also shared during the whole run with the desktop's ORDER-97 scan (headed Chrome/Edge, High), so this run gives no frame time worth reporting. If you want numbers, say where (spot, quality) and I'll take them on a quiet GPU. The user set performance work aside on 29.11.
 Logs are kept locally (`lba3-bench/hw95/*.log`); nothing else is committed.
+
+## ORDER-98: why the work PC shows 100 fps and the home PC doesn't (the desktop, 30.11)
+**Answer: the screen.** The game never draws faster than the screen refreshes. The work PC's screen is 100 Hz; this PC's (the Acer Nitro 5's own panel, 1920×1080) is 60 Hz in Windows, and the browser paces it at **56–57 Hz** (the overlay's `refresh 56–57 Hz`, frame intervals p50 17.7 ms, in Chrome and in Edge alike). So ~56 fps is this screen's ceiling, not a slow game. The GTX 1050 has room to spare: its GPU time is 8.0 ms a frame in the garden and 11.6 ms at the square, so ~85–120 fps on a faster screen.
+**This PC's settings** (read from Windows, no change made):
+- **Refresh rate:** 60 Hz (the internal panel; no other screen connected).
+- **Scale:** **125 %** (120 dpi), so the game draws 1920×912 in a maximized Chrome (pixel ratio 1.25).
+- **Chrome's graphics preference:** already **High performance** (`GpuPreference=2`, read from the real registry). The overlay's GPU line in Chrome reads **NVIDIA GeForce GTX 1050**, so Chrome is on the NVIDIA card; nothing for the user to fix.
+- **The game's Auto:** a first start (no stored settings) picks **High** on the GTX in Chrome, and **Medium** on the UHD 630 in Edge (Edge has no High performance preference, so it runs on the Intel GPU).
+**The F9 overlay lines** (the branch build, cloud head bf013e21, served locally; headed browser, maximized, a fresh profile, 15 s at each spot; base-03's save, Twinsen's garden by his door, then Citadel's square):
+
+| | Chrome / GTX 1050 (High), garden | Chrome / GTX 1050 (High), square | Edge / UHD 630 (Medium), garden | Edge / UHD 630 (Medium), square |
+|---|---|---|---|---|
+| fps (frame p50 · p95 · max) | 56.4 (17.7 · 18.1 · 18.7) | 56.4 (17.7 · 18.1 · 18.2) | 47.4 (18 · 36.2 · 53.5) | 24.3 (35.7 · 71.7 · 108.2) |
+| refresh · on pace | 57 Hz · 100 % | 56 Hz · 100 % | 56 Hz · 83 % | 57 Hz · 29 % |
+| pixel ratio · quality | 1.25 · high | 1.25 · high | 1.25 · medium | 1.25 · medium |
+| GPU timer p50 · p95 | 7.98 · 14.46 ms | 11.57 · 16.62 ms | 18.85 · 44.39 ms | 23.88 · 37.67 ms |
+| sim · render (CPU) | 2.0 · 4.8 ms | 3.6 · 8.3 ms | 5.3 · 7.2 ms | 10.5 · 18.1 ms |
+| draw calls · triangles | 154 · 489k | 329 · 1096k | 129 · 343k | 270 · 704k |
+
+- **The square on the GTX:** a 15 s rAF trace there had 38 frames at about 36 ms (one refresh missed; p99 36.1 ms) while the overlay's last 120 frames were clean. These were the first seconds at the square.
+- **On the UHD 630 at 1.25:** Medium misses the refresh at the square, at 24 fps by the overlay. Auto's governor is meant to step it down in play. This run was too short to see it.
+- **Not opened: the published itch build.** Its page asks for the pilot's password, which the agent doesn't type. It is the same code bundled into one file, and the screen caps it the same way.
+- **No code change:** the numbers show no game bug.
+- **What the user can do:** nothing is needed. To see more than ~57 fps on this PC, the game needs a faster screen, for example an external 100/144 Hz monitor.
+
+## ORDER-99 and ORDER-92 (P147, P146): stopped part-way (the desktop, 30.11)
+The user asked for the machine back to play, so the runs were stopped, and the user said no more measuring after this batch. Done before the stop, GTX 1050, Chrome, High, 1366×768:
+- **99, the Dino-Fly's flight** (base-13-cit, Citadel's garden perch → Desert Island; `startFlight` as the list's pick; landed in the circle, in play):
+
+| moment | fps | p50 · p95 · p99 · max (ms) | draw calls · triangles |
+|---|---|---|---|
+| garden on the ground | 56.5 | 17.7 · 18.2 · 18.5 · 18.8 | 189 · 574k |
+| take-off | 55.1 | 17.7 · 18.2 · 18.7 · **89.2** (1 frame > 50 ms) | **344** · 901k |
+| in the sky (30 s) | 54.9 | 17.7 · 18.3 · 36.2 · 88.5 (8 frames > 50 ms) | 36 · 102k |
+| landing (arrival) | 55.9 | 17.7 · 18.2 · 18.6 · 36.1 | 171 · 450k |
+
+  The take-off draws 155 calls more than the garden: the sky is built while the garden's area is still drawn. The source of the cloud's +13 main / +10 shadow wasn't traced further.
+- **99, dry vs wet:** only the first quarter ran (the square, dry: 48 fps, p95 35.1 ms, 20 frames > 50 ms in 20 s while the camera turned). No wet reading, so no comparison.
+- **Not run:** 99's clothes/CHAR-SHARP comparison, the UHD 630 runs and the 2-minute recordings; 92's P147 (the ending film) and P146 (the depot fight). P155 is in the other local session's ORDER-97 scan.
