@@ -103,9 +103,9 @@
             // 0.00 m; every harmless stop 0.8-2 m)
             let esc = 0;
             for (const da of [0.52, -0.52]) { place(sx, sy, sz, a + da); for (let t2 = 0; t2 < 0.8; t2 += DT) H.update(DT, fake); esc = Math.max(esc, Math.hypot(H.pos.x - sx, H.pos.z - sz)); }
-            // a through-gap: a slot narrower than him (under 20°) with walkable floor reached beyond it
+            // a through-gap: a gap narrower than him (under 40°: between two round things the stop is at its mouth; v182 boulder gap 33°) with walkable floor reached beyond it
             let through = false;
-            if (f.free < 20 && reached) for (const d of [0.8, 1.2, 1.6]) { const bx = sx + Math.sin(a) * d, bz = sz + Math.cos(a) * d; if (reached(bx, bz, sy)) { through = true; break; } }
+            if (f.free < 40 && reached) for (const d of [0.8, 1.2, 1.6]) { const bx = sx + Math.sin(a) * d, bz = sz + Math.cos(a) * d; if (reached(bx, bz, sy)) { through = true; break; } }
             out.push({ x: +sx.toFixed(2), z: +sz.toFixed(2), y: +sy.toFixed(2), angle: Math.round(f.free), dir: k, esc: +esc.toFixed(2), held: esc < 0.3, through, pair: f.pair.map((c) => c.type === 'box' ? `box ${c.hw.toFixed(2)}x${c.hd.toFixed(2)} @${c.x.toFixed(2)},${c.z.toFixed(2)} top+${(c.top - H.pos.y).toFixed(2)}` : `cyl r${c.r.toFixed(2)} @${c.x.toFixed(2)},${c.z.toFixed(2)} top+${(c.top - H.pos.y).toFixed(2)}`) });
             break;
           }

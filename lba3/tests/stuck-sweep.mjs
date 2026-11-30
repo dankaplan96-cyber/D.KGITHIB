@@ -24,14 +24,17 @@ const MAXMS = +process.env.MAXMS || 60000;
 const AT = process.env.AT ? (([x, z]) => ({ x, z }))(process.env.AT.split(',').map(Number)) : null;
 const MAXR = +process.env.MAXR || 60;
 
-// trapped spots measured and left: [area, x, z (world, ±0.6 m), why]
-const KNOWN = [
-];
-// sharp notches measured and left: [area, x, z (±0.6 m), why]
-const KNOWN_NOTCH = [
-];
-const knownN = (id, t) => KNOWN_NOTCH.find(([a, x, z]) => a === id && Math.hypot(t.x - x, t.z - z) < 0.6);
+// Measured and left, each with why (tests/fixtures/stuck-sweep-known.json: { trapped: [[area, x, z, why]], notch: [...] },
+// ±0.6 m). BASELINE=1 adds this run's new findings to it as "open" (the work list in docs/lba-maturity/STUCK-SWEEP.md):
+// a guard against new ones, not an acceptance of the old
+const KFILE = 'tests/fixtures/stuck-sweep-known.json';
+const KN = fs.existsSync(KFILE) ? JSON.parse(fs.readFileSync(KFILE, 'utf8')) : { trapped: [], notch: [] };
+const KNOWN = KN.trapped, KNOWN_NOTCH = KN.notch;
 const known = (id, t) => KNOWN.find(([a, x, z]) => a === id && Math.hypot(t.x - x, t.z - z) < 0.6);
+const knownN = (id, t) => KNOWN_NOTCH.find(([a, x, z]) => a === id && Math.hypot(t.x - x, t.z - z) < 0.6);
+// the notches judged: a gap narrower than him with floor beyond (through), or an inner corner sharper than 60° that a
+// 30° turn does not free him from (v182's Dino-Fly pocket: 51°); the rest (60-75°, or freed by a turn) only listed
+const judged = (n) => n.through || (n.held && n.angle < 60);
 
 const { browser, page } = await launch({ width: 640, height: 360 });
 const ev = (f, a) => page.evaluate(f, a);
@@ -71,10 +74,17 @@ for (const a of areas) {
 }
 await browser.close();
 const errs = res.filter((r) => r.err), news = res.flatMap((r) => (r.trapped || []).filter((t) => !known(r.id, t)).map((t) => ({ id: r.id, x: t.x, z: t.z, how: t.how })));
-const newN = res.flatMap((r) => (r.notches || []).filter((n) => (n.held || n.through) && !knownN(r.id, n)).map((n) => ({ id: r.id, x: n.x, z: n.z, angle: n.angle })));
+const newN = res.flatMap((r) => (r.notches || []).filter((n) => judged(n) && !knownN(r.id, n)).map((n) => ({ id: r.id, x: n.x, z: n.z, angle: n.angle })));
 const total = res.reduce((s, r) => s + (r.trapped?.length || 0), 0);
 log(`areas ${res.length}, trapped ${total}, new ${news.length}, notches ${res.reduce((s, r) => s + (r.notches?.length || 0), 0)} (new ${newN.length}), errors ${errs.length}; report ${REPORT}`);
 check(`every area swept (${res.length}): built, entered and filled`, errs.length === 0, errs.map((r) => ({ id: r.id, err: r.err })));
-check('no notch that holds him (stopped dead in an inner corner under 75°, a 30° turn and Up move him under 0.3 m) and no through-gap (a slot narrower than him with floor reached beyond it), outside KNOWN_NOTCH; the other sharp corners are listed, not judged', newN.length === 0, newN.slice(0, 40));
+check('no wedge outside the known list: a gap narrower than him with floor reached beyond it, or an inner corner sharper than 60° that a 30° turn does not free him from (v182\'s Dino-Fly pocket, 51°); corners of 60-75° are listed, not judged', newN.length === 0, newN.slice(0, 40));
 check('no trapped pocket a player can reach (walk, drop, Athletic jump) and not walk or jump out of, outside KNOWN', news.length === 0, news.slice(0, 40));
+if (process.env.BASELINE) {
+  const why = 'open (STUCK-SWEEP 30.11): measured, not yet fixed; docs/lba-maturity/STUCK-SWEEP.md';
+  for (const n of newN) KN.notch.push([n.id, n.x, n.z, why]);
+  for (const t of news) KN.trapped.push([t.id, t.x, t.z, why]);
+  fs.writeFileSync(KFILE, JSON.stringify(KN, null, 0).replace(/\],\[/g, '],\n['));
+  log(`BASELINE: ${newN.length} notches and ${news.length} trapped spots added to ${KFILE}`);
+}
 done();

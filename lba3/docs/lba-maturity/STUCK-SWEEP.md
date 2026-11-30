@@ -1,0 +1,153 @@
+# STUCK-SWEEP: nobody gets stuck, the whole game
+
+**The report.** On 30.11 a second new player was wedged at the well's bottom. The photo shows a stone room with blue
+crystals, a dark post, a low block, and a blue creature in a nest. He "finally clipped through". The user: "make sure
+nobody gets stuck in places like this in the WHOLE game!!"
+
+The first case of the day was the Dino-Fly: [DINOFLY-STUCK.md](DINOFLY-STUCK.md).
+
+Evidence: **automated runtime only (SwiftShader)**, headless Chromium, `game.step`. No hands-on play.
+
+- Baseline: `a5cc6029`. Fixes: `9666c232` and after (branch of `ccr-c1c2c4b9-dep6ed`).
+- State swept: a new game's (chapter 1). Story states change some colliders (doors, gates, the well's bridge and arch).
+  Other states are not swept yet; see section 4.
+
+## 1. The method (`tests/stuck-sweep.mjs`, `tests/lib/stucksweep.js`)
+
+For each area the game builds (Citadel outdoors, every outdoor area and every room in `regions.js`: 147 rooms):
+
+1. **Reach.** A flood fill over a grid (0.35 m in rooms, 0.5 m outdoors) uses the moves a player has:
+   - a walk, using the hero's own `physics.move` in 0.1 m sub-steps (up a step, never up a slope too steep to stand);
+   - a drop of up to 3 m (one way);
+   - an Athletic jump onto something up to 1.1 m higher, 0.7–1.05 m on (one way).
+
+   The fill starts where a player comes in: the area's spawn, a step inside each exit, and, outdoors, a step out of each
+   house door. In rooms it also starts on open floor (1 m clear), so parts a story state opens are swept too. Door and
+   exit triggers are not crossed.
+2. **Samples.** Every reached cell within 0.85 m of a solid, or where a walk on to a neighbour failed.
+3. **Trapped.** Each sample runs the game's own `Hero.update` with a Classic stick held forward. The hero is turned to
+   each of 8 ways for 0.7 s, then tries an Athletic jump each way. He is free if any try takes him over 1 m.
+   - A control spot on open floor must pass first, or the area is reported as an error. A held hero state once made
+     every room after the School "trapped".
+   - Spots left over are tried again with real keys in the running game (`P.face`, Up; F2 and Space). Spots that still
+     fail are **trapped**.
+4. **Wedges.** From each free sample he walks each of 8 ways for 0.6 s. Where he stops dead against solids that push
+   him out more than 105° apart, the stop is a sharp inner corner (under 75°; a room's corner is 90°). Each stop is
+   then classified:
+   - **HELD**: a 30° turn either way and Up for 0.8 s move him under 0.3 m.
+   - **THROUGH-GAP**: the corner is under 40° (a gap narrower than him) and reached floor lies beyond it. This is the
+     Dino-Fly's boulder-gap class.
+5. **Judged.** These fail the test unless they are in `tests/fixtures/stuck-sweep-known.json`:
+   - trapped spots;
+   - through-gaps;
+   - held corners under 60° (v182's Dino-Fly pocket was 51°).
+
+   Corners of 60–75° are listed only.
+
+**Validation.** `V182=1 ONLY=citadel AT=-50.5,72.0 MAXR=9` puts v182's Dino-Fly shape and the boulder back into the
+running game:
+
+| | v182's shape | the fix |
+|---|---|---|
+| the Dino-Fly's pocket, -54.65, 68.91 | HELD at 51° | gone |
+| the garden's two other notches (below) | found | found |
+
+The v182 boulder gap itself was not sampled by the grid. `tests/dinofly-stuck.mjs` measures it.
+
+**Dynamic pushers.** Characters that push Twinsen through code are not colliders. The strainer tick is one; story
+people are handled by `Hero.keepApart`. The sweep's fast stage does not see them. The tick was measured by its own probe
+in the tester's state (section 2).
+
+Options:
+- `ONLY=a,b`, `KIND=rooms|outdoor`, `PART=i/n`: run in pieces.
+- `SAVE=<fixture>`: another story state.
+- `MAXMS` per area. A capped area is reported as `capped` (partial).
+- `REPORT=`, `TAG=`.
+- `BASELINE=1`: adds new findings to the known list as "open".
+
+## 2. The well's bottom (the tester's room)
+
+**The cause.** The room is the strainer pool and recess (`wellworks.js` WL: the crystal plinths `nodes`, the riser post,
+the low block, the tick's "rusty bowl" at `feed`). It was measured in the tester's state: bridge down, tick met, tick
+guarding.
+
+- The tick's body is solid through code (`story/well71.js`: Twinsen pushed out radially to 1.4 m). The tick parks on
+  him: guard, plant, recover.
+- Against a wall, a plinth or the riser, the push could not move him. The tick then held him pinned until it charged
+  somewhere else. That is the tester's "stuck, then clipped through".
+
+`tests/_well_pin.mjs`, a probe removed after use, put him at each of 74 spots in the recess and on the far bank. He
+stood 4 s with the tick, then tried 8 ways of 1 s each. **30 of 74 spots were held** (no way out over 1.2 m); many
+moved 0.00 m.
+
+**The static part.**
+- The east crystal plinth (r 0.6) stood 0.7 m from the vein's wall, a slot narrower than Twinsen (0.8 m). Behind it a
+  closed cranny ran to the riser's corner, and the tick's push could shove him in there.
+- The west plinth stood 0.1 m from the recess wall.
+
+**The fix.**
+- `story/well71.js`:
+  - What the push cannot do, the tick does: it gives way by the rest, through the room's physics, so it never parks on
+    him against a wall.
+  - Held by the current at the grate (swept, pinned), it cannot give way. Then he is not pushed into the wall at all.
+  - Pressing on it while hardly moving for 0.4 s, he shoves it aside at a walking pace for as long as he walks into it.
+  - Where it cannot go either, he squeezes past it until clear of its body.
+- `interiors.js` (the plinths): the slot and the cranny are solid.
+  - One block runs from the east plinth to the east wall, between the vein's wall and the riser box.
+  - One block fills the west plinth's sliver to the wall.
+  - Both are invisible, `seeThrough` and `noBall`, top 0.9 m like the plinth. Nothing changes on screen.
+
+**After.** The same probe, with 2 s per try: **11 of 74 held** (30 before). The 11 that remain:
+- Five are at the recess's south-west corner. That corner is a pocket between two plinths and two walls, with the tick
+  across its mouth. He presses on the tick, shoves it, and gets 0.6–0.9 m in 2 s, not over the 1.2 m bar.
+- The rest are on the far bank at the east wall, with the tick at 1.4 m.
+
+These were not fixed further in this pass; see section 4.
+
+`tests/well-71.mjs` on the fix: **29 / 29 PASS**. That covers the whole encounter: the charges, the pin at the grate,
+the clasp, the death and retry.
+
+## 3. Counts
+
+Rooms (147, new game, before any fix of this pass except the Dino-Fly):
+
+| | count |
+|---|---|
+| trapped | 1: `asylum` (7003.76, -15.55) at y -6, reached by walking down; not yet looked at |
+| sharp inner corners (< 75°) | 595 |
+| of them HELD (a 30° turn does not free him) | 360 |
+| of them THROUGH-GAP | 85 (80 in `bumaze`, LBA1's maze: corridors between its brick walls 0.74 m wide, narrower than Twinsen) |
+
+Rooms with the most notches: bumaze 184, asylum 53, well 34, otrhotel 15, condA 14, sewer 13, school 12, c3gallery 11,
+baggage 11, tralucave 11, otrbar 11, c3deep 10, butemple 10. Every other room has under 10.
+
+Outdoors: see the run's report, `captures/stuck-sweep/outdoor-before.json`. It is filled in below once the run ends.
+
+Citadel's garden, in the fix's patch sweep, has two held notches still open:
+- the house's west corner and the barrel by it: 72°;
+- the end of the project's copper pipe and a post, 0.68 m apart: 54°.
+
+## 4. Still open (the work list)
+
+- **Known findings.** `tests/fixtures/stuck-sweep-known.json` lists every judged finding not fixed in this pass, each
+  marked "open". It is a guard against new ones, not an acceptance of these.
+- **The LBA1 rooms.** bumaze's 0.74 m corridors and the asylum's cell seams are the bulk. They need a look in play: the
+  corridors may be meant to be walked on top, as LBA1 does.
+- **The well's south-west corner.** It stays a pocket with the tick across it. Fill the corner, or let the tick give way
+  sooner.
+- **Coverage.**
+  - Only the new-game state has been swept. Run `SAVE=` with chapter fixtures, for example base-05, base-09 and
+    base-13-cit.
+  - Pits wider than 1 m (reached cells that cannot get back to an entry) are not detected yet.
+  - Story people and other code pushers are only checked by their own probes.
+- **Not done.** No hands-on play. No change to character models.
+
+## 5. Retest
+
+```bash
+cd lba3
+SERVE=1 KIND=rooms node tests/stuck-sweep.mjs                    # ~6 min
+SERVE=1 KIND=outdoor MAXMS=90000 node tests/stuck-sweep.mjs     # long; PART=1/3 … to split
+SERVE=1 V182=1 ONLY=citadel AT=-50.5,72.0 MAXR=9 node tests/stuck-sweep.mjs   # the method's own check
+SERVE=1 node tests/well-71.mjs
+```

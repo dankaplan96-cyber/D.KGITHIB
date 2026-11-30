@@ -42,7 +42,7 @@ colliders as out of any solid (`camera.js` `_clearance`). Nothing there changed.
 Dino-Fly is not in `Hero.contacts` and has no body circle. It was not the flight's perch: the garden perch has no
 collider and its landing, -51.2, 69.0, is 2.1 m from his outline. A dialogue that opened in one probe run was the
 lane pipe's knock line (`hometap.js` `prh_lane0`), held until he walked 7 m from the copper pipe. It is a normal text
-box (auto-advanced with Auto Talk on, the default) and is not at the Dino-Fly.
+box (with Auto Talk on, the default outside tests, it advances by itself: source only, not measured) and is not at the Dino-Fly.
 
 ## 2. The fix
 
