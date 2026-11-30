@@ -647,8 +647,19 @@ Haskel).
 
 ## Tests
 
-See the report of this pass for the counts. Labels: Automated runtime only (SwiftShader). Nothing here says how a voice
-sounds. Nobody listened.
+Automated runtime only (SwiftShader, headless Chromium, `SERVE=1`). Nothing here says how a voice sounds: nobody
+listened. The machine was shared all session, and each result records its load.
+
+| Suite | Result |
+|---|---|
+| `tests/dub-all.mjs` (new) | **PASS 3/3** (load 10.2, after the dinofly206 merge): 0 the Dino-Fly's text collected, files and pack; 1 the Dino-Fly talk at the start plays `df_hi` and `df_rest` from `well-1` with every line file 404, the rumble Twinsunian; 2 Voice Style: English and Twinsunian, a saved `classic` loads as English |
+| `tests/dub-170.mjs` (extended) | **PASS 24/24** (load 17.4). 0: 3,907 lines, 276 speakers, the 17 pending listed. 0f (new): 1,494 side lines in 38 files, each with its file. 0c: 61 packs hold all 3,895 lines. 1: voiceV 5. 2a: 270 cast speakers each play their own file. Two earlier runs failed on test expectations only (a pending line in 0b's set and in 2a's sample; two keys in 0f that became text-only bubbles or `dub-lines.json` lines); fixed, then this run |
+| `tests/menus.mjs` | **PASS 40/40** (load 16.6). A first run at load 12.8 stopped on a 30 s click timeout (the settings' Back button) after 20 checks |
+| `tests/voice-161.mjs` | **Not conclusive**. Run 1, load 21-28: 14/15. Check 5 (the Classic engine path, no longer offered in Settings) had its first line `silent:late`: the bank was answered past the 2.5 s wait; the same line then played Classic. Run 2, load 24-28 with the kernel killing processes for memory: check 1 (the depot guard's cold bank) was `silent:late` too, and the run ended without a verdict. Both are the late-bank timing of the babble's bank loading. This pass did not change that code: in voice.js it added only the undubbed record, which is off unless `window.__undubbed` is set, and checks nothing in Classic mode. Rerun on a quiet machine |
+| `tests/module-parse.mjs` | **PASS** (465 modules) |
+| `tests/dialogue-check.mjs` | **PASS**: Hebrew 100 %, 234 warnings (as before this pass) |
+| `tools/voices/dub-sweep.mjs ALL=1` | every chapter's people talked to: see "Runtime check" |
+| `tests/opening-tutorial.mjs` with the hook | stopped after 34 checks of part A (all PASS), for machine time |
 
 ## Not checked
 
