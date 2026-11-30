@@ -28,6 +28,18 @@ const SPOTS = [
   ['gardens-night', { room: 'bl_gardens', phase: 0.93, draws: true }],
   ['oren-noon', { room: 'bl_oren', phase: 0.3 }],
   ['oren-night', { room: 'bl_oren', phase: 0.93 }],
+  // (the advisor's checks: the puzzles' mechanisms at night, and every Ballastra room at night; spot: [area, handle] —
+  //  BALLASTRA.<area>.spots.<handle>, he stands 3 m off it facing it)
+  ['crank-night', { room: 'ballastra', phase: 0.93, spot: ['harbor', 'crank'] }],
+  ['bell-night', { room: 'bl_arches', phase: 0.93, spot: ['arches', 'bellPull'] }],
+  ['gauge-night', { room: 'bl_gardens', phase: 0.93, spot: ['gardens', 'gaugeUpper'] }],
+  ['shed-night', { room: 'bl_shed', phase: 0.93 }],
+  ['mags-night', { room: 'bl_mags', phase: 0.93 }],
+  ['pump-night', { room: 'bl_pump', phase: 0.93 }],
+  ['cradles-night', { room: 'bl_cradles', phase: 0.93 }],
+  ['tunnel-night', { room: 'bl_tunnel', phase: 0.93 }],
+  ['kiln-night', { room: 'bl_kiln', phase: 0.93 }],
+  ['house-night', { room: 'bl_house', phase: 0.93 }],
   ['zeelich', { room: 'zeelich', zwx: 'clear', draws: true }],
   ['otringal', { room: 'isle_otringal', zwx: 'clear' }],
   ['knartas', { room: 'isle_knartas', zwx: 'overcast', draws: true }],
@@ -73,8 +85,9 @@ const measure = () => ev(async () => {
 for (const [name, s] of SPOTS) {
   if (ONLY && !ONLY.includes(name)) continue;
   const z = s.zwx ? (AFTER ? s.zwx : 'clear') : 'clear';
-  await ev(([s, z]) => {
+  await ev(async ([s, z]) => {
     const G = game, h = G.hero;
+    const { BALLASTRA } = s.spot ? await import('/src/game/ballastra/common.js') : {};
     if (G.weather?.enabled()) {
       G.weather.force('clear', 0, 'twinsun'); G.weather.setPhase(s.phase ?? 0.3, 'twinsun');
       G.weather.force(z, 0, 'zeelich'); G.weather.setPhase(s.zphase ?? 0.3, 'zeelich');
@@ -83,6 +96,11 @@ for (const [name, s] of SPOTS) {
     if (G.settings.camDist !== 'near') { G.settings.camDist = 'near'; G.applySettings(); }
     P.settle(); if (G.room?.id !== s.room) G.enterRoom(s.room, null, true, true);
     if (s.hero) { h.pos.set(s.hero[0], G.physics.groundAt(s.hero[0], s.hero[1]), s.hero[1]); h.angle = s.hero[2]; }
+    if (s.spot) {
+      const q = BALLASTRA[s.spot[0]]?.spots?.[s.spot[1]];
+      if (q) { const c = G.room.center, dx = c.x - q.x, dz = c.z - q.z, L = Math.hypot(dx, dz) || 1, x = q.x + (dx / L) * 3, zz = q.z + (dz / L) * 3;
+        h.pos.set(x, G.physics.groundAt(x, zz), zz); P.face(q.x, q.z); }
+    }
     G.bench?.setCamera?.('follow');
     if (G.camRig) { G.camRig.yaw = h.angle + Math.PI; G.camRig.lba && (G.camRig.lba.init = false); G.camRig.snap?.(); }
     for (let i = 0; i < 60; i++) G.step(1 / 30);

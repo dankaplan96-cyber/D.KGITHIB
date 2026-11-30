@@ -4,8 +4,9 @@
 //   isle draws nothing.
 // Part 2, `?nocine&weather=1&isles204=1`:
 //   - landing on Knartas / the Orchard (alternately, not pinned) draws the isle's own weather: always one of its mix's
-//     states, recorded as the place; tallied (logged); landing under a hold (a loading screen) draws when it lifts; a
-//     story hold still pins clear on an isle; force() still pins
+//     states, recorded as the place; tallied (logged); landing under a black hold (a loading screen) draws when it
+//     lifts, under a hold in view (a cutscene) not at all (clear stands); a story hold still pins clear on an isle;
+//     force() still pins
 //   - Ballastra at noon, clear: its light exactly its env's (sun, sky fill, fog, flat sky, sea colours as built), no lamp
 //     pools shown, no dome
 //   - Ballastra at night: the sky state 'night', lamp sites found (> 0) and their pools/halos shown, the lamps' gain up,
@@ -58,14 +59,22 @@ const isl = await ev(async () => {
     const h = W.info(); W.release('landing'); for (let i = 0; i < 2; i++) G.step(1 / 30);
     const I = W.info(); pend.push([id, h.held, h.state, I.state]); if (!(I.state in ISLE_MIX[id].arrive)) bad.push(['pending', id, I.state]);
   }
+  // a landing under a hold in view (a cutscene, a story beat): its released clear stands, no draw
+  const inView = [];
+  for (let n = 0; n < 4; n++) {
+    const id = n % 2 ? 'isle_orchard' : 'isle_knartas';
+    W.hold('beat', false); G.enterRoom(id, null, true, true); for (let i = 0; i < 4; i++) G.step(1 / 30);
+    W.release('beat'); for (let i = 0; i < 2; i++) G.step(1 / 30); inView.push(W.info().state);
+  }
   W.hold('test'); for (let i = 0; i < 200; i++) G.step(1 / 30);
   const held = W.info().state; W.release('test');
   W.force('overcast', 0, 'zeelich'); G.enterRoom('isle_knartas', null, true, true); G.enterRoom('isle_orchard', null, true, true); for (let i = 0; i < 4; i++) G.step(1 / 30);
   const forced = W.info().state; W.unforce('zeelich');
-  return { tally, bad, held, forced, pend, nonClear: pend.filter((x) => x[3] !== 'clear').length + Object.values(tally).reduce((a, t) => a + (Array.isArray(t) ? 0 : Object.entries(t).filter(([k]) => k !== 'clear').reduce((b, [, v]) => b + v, 0)), 0) };
+  return { tally, bad, held, forced, pend, inView, nonClear: pend.filter((x) => x[3] !== 'clear').length + Object.values(tally).reduce((a, t) => a + (Array.isArray(t) ? 0 : Object.entries(t).filter(([k]) => k !== 'clear').reduce((b, [, v]) => b + v, 0)), 0) };
 });
 console.log('isles:', JSON.stringify(isl));
 check('landing on an isle draws its own weather: always a state of its mix, the place recorded (Knartas and the Orchard, 12 landings and 6 more under a hold, drawn when it lifts); not all clear', isl.bad.length === 0 && isl.nonClear > 0, isl);
+check('a landing under a hold in view (a cutscene, a story beat): no draw, its released clear stands (4 landings)', isl.inView.every((x) => x === 'clear'), isl.inView);
 check('a story hold still pins clear on an isle; a forced state stays pinned across landings', isl.held === 'clear' && isl.forced === 'overcast', isl);
 
 const AT = () => {

@@ -35,6 +35,8 @@ BAL = [('bal-noon', 'before', 'before: Ballastra today (every hour)'), ('bal-mor
        ('bal-golden', 'after', 'after: golden hour'), ('bal-sunset', 'after', 'after: sunset'), ('bal-night', 'after', 'after: night')]
 BAL2 = [('bal-dusk', 'after', 'after: the blue hour'), ('arches-noon', 'before', 'Arch District, before'), ('arches-night', 'after', 'Arch District, night'),
         ('gardens-night', 'after', 'Water Gardens, night'), ('oren-noon', 'before', "Oren's room, before"), ('oren-night', 'after', "Oren's room, night (fade only)")]
+BAL3 = [('crank-night', 'before', 'harbour crank, before'), ('crank-night', 'after', 'harbour crank, night'), ('bell-night', 'after', 'bell tower, night'),
+        ('gauge-night', 'after', 'garden gauge, night'), ('pump-night', 'after', 'pump room, night (fade)'), ('kiln-night', 'after', 'kiln, night (fade)')]
 ISLES = [('zeelich', 'Street', 'clear'), ('otringal', 'Otringal', 'clear 72 %'), ('knartas', 'Knartas', 'overcast 49 %'),
          ('mosquibee', 'Mosquibee', 'mist 47 %'), ('celebration', 'Celebration', 'overcast 27 %'), ('undergas', 'Under Celebr.', 'mist 68 %'),
          ('platform', 'Platform', 'mist 38 %'), ('liftdock', 'Lift Dock', 'mist 32 %'), ('orchard', 'Orchard', 'petals 23 %'),
@@ -42,14 +44,14 @@ ISLES = [('zeelich', 'Street', 'clear'), ('otringal', 'Otringal', 'clear 72 %'),
 COLS = 6
 W = PAD + COLS * (TW + PAD)
 isle_rows = (len(ISLES) * 2 + COLS - 1) // COLS
-H = 86 + 2 * (TH + PAD) + 40 + isle_rows * (TH + PAD) + PAD
+H = 86 + 3 * (TH + PAD) + 40 + isle_rows * (TH + PAD) + PAD
 sheet = Image.new('RGB', (W, H), (24, 26, 32))
 d = ImageDraw.Draw(sheet)
 d.text((PAD, 8), "ISLES-204: each Zeelich isle its own weather mix; Ballastra's hours  (?isles204=1; off by default)", fill=(240, 240, 240), font=fb)
 d.text((PAD, 32), 'automated runtime only (SwiftShader), headless Chromium 1280x720, High, ?weather=1 with the weather pinned (state and hour), Near camera. draws = main+shadow, mean of 6 frames.', fill=(255, 210, 120), font=f)
 d.text((PAD, 52), "Ballastra: Twinsun's clock (phase 0.15 morning, 0.3 noon, 0.74 golden, 0.8 sunset, 0.865 blue hour, 0.93 night). Before, the hours did not reach it.", fill=(200, 220, 255), font=f)
 y = 86
-for row in (BAL, BAL2):
+for row in (BAL, BAL2, BAL3):
     for j, (name, tag, label) in enumerate(row): cell(sheet, d, PAD + j * (TW + PAD), y, name, tag, label)
     y += TH + PAD
 d.text((PAD, y + 8), "Zeelich's isles, noon: before = the street's shared mix (clear the commonest, 66 %); after = the isle's typical state under its own mix (time share). The states themselves are unchanged.", fill=(200, 220, 255), font=f)

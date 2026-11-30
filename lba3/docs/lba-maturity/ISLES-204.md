@@ -11,7 +11,7 @@ Evidence is **automated runtime only (SwiftShader)**: headless Chromium at 1280�
 `?weather=1` and the weather pinned to a state and an hour, as the lighting docs do. The pictures show the look. The
 counts are draw calls and resources, not GPU or frame times on the user's machines.
 
-Sheet: `captures/isles-204/sheet.jpg` (655 KB). Full-size shots are not committed. To rebuild them:
+Sheet: `captures/isles-204/sheet.jpg` (780 KB). Full-size shots are not committed. To rebuild them:
 `SERVE=1 TAG=before QUERY=weather=1 Q=high,low node tools/isles204-shots.mjs <dir>`, then the same with `TAG=after`
 and `QUERY='weather=1&isles204=1'`, then `python3 tools/isles204-sheet.py <dir> captures/isles-204/sheet.jpg`.
 
@@ -24,10 +24,16 @@ is added. Missing entries fall back to the planet's tables.
 
 When he lands on a different Zeelich place (an isle or the street), the weather is drawn at once from that place's
 `arrive` weights, behind the travel's fade. Without that, a 5–10 minute clear spell carried over from the last place
-would hide the isle's character on a short visit. If a hold is in force on landing (the loading screen while an isle is
-built, a cutscene), the draw waits for its first free frame. It snaps if he has been there less than 1.5 s of play,
-and otherwise blends over 4 s. A state pinned by the tests' `force()` is left alone. Interiors keep the last outdoor
-place's mix.
+would hide the isle's character on a short visit. Exceptions:
+- **A black hold on landing** (the loading screen while an isle is built, a film): the draw waits for its first free
+  frame.
+- **A hold in view** (a cutscene, a story beat) over the landing: no draw. The weather's existing rule stands: clear
+  for a while after the hold is released.
+- **The first Zeelich place** after a new game, a load or the weather being turned on: no draw, so a load starts clear
+  at noon, as before.
+- **A pinned state** (the tests' `force()`) is left alone.
+
+Interiors keep the last outdoor place's mix.
 
 The time shares below come from `node tools/isles204-mix.mjs 200`: the game's own `Weather` class, 200 hours of
 clock on each place.
@@ -75,8 +81,15 @@ later"). With the switch on, it follows the path Desert Island already uses:
 - **People**: outdoors at night they dim with the world and take the lamps' light, through the existing
   `LbaMaterial` ramp read by the lighting controller. Nothing new on the characters.
 - **Rooms** (`bl_*`): only the night's fade at the windows (Oren's room at night: sun 2.6 → 0.78, sky fill
-  1.42 → 0.82) and the lamps' gain of 1.3. There is no change by day, and no room pools are added. The rooms' painted
-  window views stay daylit at night, as Twinsun's rooms' windows do.
+  1.42 → 0.82), the lamps' gain of 1.3 and the glow of Twinsun's rooms at night. There is no change by day, and no room
+  pools are added. The service tunnel is underground (the lighting's `UNDER` rule) and has no window to fade, so it
+  stays exactly as before. Every room was captured at night: Tessa's shed, Oren's, Mags's, the pump room, the Cradle
+  Hall, the kiln, the House of Balances and the tunnel. All read clearly; the kiln's mouth and the cradles' lamps glow
+  a little brighter. The rooms' painted window views stay daylit at night, as Twinsun's rooms' windows do.
+- **Mechanisms at night** (captured standing at them): the harbour's crank and crane, the Arch District's bell tower,
+  and the Water Gardens' upper gauge. They are darker but readable, with the nearest lantern's pool on the ground.
+  `nightK` (on Ballastra's `SIG`) is the knob if the user wants more light. The canal's spill wheel shot was dropped:
+  the tool's placement there left him off the walkway in both runs.
 
 Phases on the sheet (Twinsun's day): 0.15 morning, 0.3 noon, 0.74 golden hour, 0.8 sunset, 0.865 the blue hour,
 0.93 night. The night lasts about 1.5 of the day's 20 minutes, as on Twinsun.
@@ -102,6 +115,10 @@ typical state after).
 | Water Gardens, noon, High / Low | 135+64 / 122+0 | 135+64 / 122+0 | 173 / 173 | 2 / 2 (both) | identical |
 | Water Gardens, night, High / Low | 135+64 / 122+0 | 138+64 / 125+0 | 175 / 175 | 0 / 0 | +3 |
 | Oren's room, noon / night, High | 47+25 / 47+25 | 47+25 / 47+25 | 175 / 175 | 0 / 0 | identical |
+| Harbour crank, night, High | 92+96 | 95+96 | 98 / 98 | 0 / 0 | +3 |
+| Bell tower, night, High | 52+46 | 55+46 | 98 / 98 | 0 / 0 | +3 |
+| Garden gauge, night, High | 56+42 | 59+42 | 99 / 99 | 0 / 0 | +3 |
+| Rooms at night: shed, Mags, pump, Cradle Hall, tunnel, kiln, House of Balances | 55+32, 47+25, 55+18, 55+24, 78+19, 71+18, 49+22 | the same | 100 / 100 | 0 / 0 | identical |
 | Zeelich street, High / Low | 717+454 / 705+0 | 717+454 / 705+0 | 184, 193 | the same | identical |
 | Knartas (overcast), High / Low | 72+76 / 59+0 | 72+76 / 59+0 | 198, 201 | the same | identical |
 | Mosquibee (mist), High | 97+51 | 97+50 | 201 | 0 | −1 (the mist's closer fog) |
@@ -125,8 +142,8 @@ typical state after).
 
 - Weather and hours are visual only: no collider, path, trigger, interaction range or puzzle reads them. On Ballastra
   at night he walks the harbour as by day (test below).
-- Saves: no flags added. The weather is not saved (a load starts clear at noon, as before), and old saves load as
-  before.
+- Saves: no flags added. The weather is not saved (a load starts clear at noon, as before, including on an isle: the
+  first Zeelich place draws nothing), and old saves load as before.
 - No player-visible text was added.
 
 ## Tests (each once; the switch on where the suite takes URL params)
@@ -138,23 +155,24 @@ Under an automated browser the weather is **off** unless `?weather=1`, so the re
 | Test | Query | Result |
 |---|---|---|
 | `node tests/module-parse.mjs` (`--experimental-vm-modules` parse of every module under src/) | – | PASS (459 files) |
-| `tests/isles204.mjs` (new) | `weather=1` (off), then `weather=1&isles204=1` | **12 passed, 0 failed**, PASS (the first run found two faults, both fixed: a landing during the loading screen never drew; the test reused part 1's profile) |
+| `tests/isles204.mjs` (new) | `weather=1` (off), then `weather=1&isles204=1` | **13 passed, 0 failed**, PASS (the first run found two faults, both fixed: a landing during the loading screen never drew; the test reused part 1's profile) |
 | `tests/exp-ballastra.mjs` | `isles204=1` | 36 passed, 0 failed, PASS |
 | `tests/worldfit.mjs` | `isles204=1` | 1 passed, 0 failed, PASS |
 | `tests/zeelich-life.mjs` | `isles204=1` | 44 passed, 0 failed, PASS (first run; the guards' stair held) |
-| `tests/weather.mjs` (the weather director, its own `weather=1`) | `isles204=1` | 20 passed, 3 failed. **The same 3 fail without the switch** (baseline run, 20/3): Citadel's default boot and the light floor checks predate this change (the lighting controller's default light); not touched here |
+| `tests/weather.mjs` (the weather director, its own `weather=1`) | `isles204=1` | 20 passed, 3 failed. **The same 3 fail without the switch** (20/3; the baseline was run on this tree with the switch off, not at 5ae77a4e). The causes are not in this change: Citadel's default boot reads fog 42.75 = 45 × 0.95 and sky fill 1.2496 = 1.42 × 0.88, the existing Citadel `SIG` and `twinsun:exterior` values of the lighting controller, which the test predates. Same for the two light-floor checks. Not touched here |
 
 `tests/isles204.mjs` checks the following. With the switch off, Ballastra has no weather region and no hours, and
 an isle draws nothing. With it on: landing on Knartas and the Orchard (12 landings, plus 6 under a hold that lifts
-after landing) always gives a state of that isle's mix, and not all clear (this run: Knartas 3 clear, 2 mist,
-1 overcast; the Orchard 3 clear, 3 gusts); a story hold still pins clear and a forced state stays pinned; noon is identical to the area's own env; at night
+after landing) always gives a state of that isle's mix, and not all clear (this run: Knartas 3 clear, 2 overcast,
+1 mist; the Orchard 2 clear, 4 gusts); a landing under a hold in view gives no draw (clear stands); a story hold still pins clear and a forced state stays pinned; noon is identical to the area's own env; at night
 the harbour, Arch District and Water Gardens show the night sky, the dome and their lamps (pools, halos, gain);
 the sea is darker; Oren's room gets the fade only, with no pools; re-entering twice adds no programs and no
 geometries; a High → Low → High quality switch keeps the night lamps; he walks at night.
 
-The `exp-ballastra`, `worldfit` and `zeelich-life` runs came before the last `weather.js` fix (the deferred landing
-draw). That code only runs with the weather on, which these suites do not turn on. `module-parse`, `isles204` and
-`weather` were run after it.
+The `exp-ballastra`, `worldfit` and `zeelich-life` runs came before the last fixes (the landing draw's hold rules, the
+tunnel left as before, the seas' list uncapped). The landing code only runs with the weather on, which these suites do
+not turn on; the tunnel is back to exactly the old path. `module-parse`, `isles204` and `weather` were run again after
+the fixes (results above). The "before" pictures and counts are this tree with the switch off.
 
 ## Open questions for the user
 
@@ -174,6 +192,10 @@ draw). That code only runs with the weather on, which these suites do not turn o
 `src/engine/lightsky.js` (BA, the evening dome, the seas' tint, rooms' night fade), `src/engine/lightspec.js` (Ballastra's
 profile), `src/game/ballastra/sea.js` (one call), `tools/isles204-shots.mjs`, `tools/isles204-sheet.py`,
 `tools/isles204-mix.mjs`, `tests/isles204.mjs`, `captures/isles-204/sheet.jpg`.
+
+Not seen at night, and so unchecked: the arch's painted picture mirrored in the harbour water (a fixed daytime
+picture in the sea shader, darkened only through the sea's colours) and the distant skyline scenery seen from the
+harbour. Changing the mirrored picture would take new shader text, so it was not made.
 
 Noticed, not changed: in `lightsky.js LSKY.apply`, the line `Wt[0] = …` ends in a comment that swallows
 `Wt[1] = …; Wt[2] = …; Wt[3] = …`. The wet ground's puddles, time and reflection uniforms are therefore never set.

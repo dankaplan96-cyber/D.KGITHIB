@@ -217,7 +217,7 @@ function profileFor(G, out) {
   if (/^ballastra|^bl_/i.test(id)) {   // (Ballastra: a light sea air only; its hours behind ?isles204=1)
     out.place = 'none';
     // (ISLES-204: the open air its hours; its rooms only the night's fade at their windows — no day-time change, no pools)
-    if (ISLES204) { out.world = 'ballastra'; if (R?.outdoor) { out.place = 'exterior'; lay(PLACES['ballastra:exterior']); } else out.place = 'interior'; }
+    if (ISLES204 && (R?.outdoor || !UNDER.test(id))) { out.world = 'ballastra'; if (R?.outdoor) { out.place = 'exterior'; lay(PLACES['ballastra:exterior']); } else out.place = 'interior'; }   // (a room underground — the service tunnel — as it was: no window to fade)
     for (const [k, sig] of SIG) if (k instanceof RegExp && k.test(id)) { lay(sig); break; }
     return id;
   }

@@ -89,7 +89,6 @@ PREP({ noon: BA.noon });
 // its seas (ballastra/sea.js: their own unlit water, fixed colours): darkened with the hour as the Citadel sea is
 const SEAS = [];   // ([uniforms, their colours as built]: an array, walked by index — nothing made a frame)
 export function seaTinted(U) {
-  if (LSKY.on && ISLES204 && SEAS.length >= 6) SEAS.shift();   // (a region built again after it was released: the old one's out)
   if (LSKY.on && ISLES204) SEAS.push([U, { deep: U.uDeep.value.clone(), shallow: U.uShallow.value.clone(), sky: U.uSky.value.clone() }]);
   return U;
 }
