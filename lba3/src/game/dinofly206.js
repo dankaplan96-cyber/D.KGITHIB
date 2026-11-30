@@ -61,9 +61,9 @@ const wrapA = (a) => a - 2 * PI * Math.floor((a + PI) / (2 * PI));
 //   hamalayi  beside the foothills' glider landing, east of the glider: he takes off south
 //   principal Principal Island, later (the user): a data slot only, off
 export const PERCHES = [
-  { id: 'citadel', region: 'citadel', name: 'df_citadel', spot: { x: -53.7, z: 70.6, a: -PI / 2 - 0.25 }, landing: { x: -50.4, z: 68.2, a: -2.2 }, post: null, garden: true },
-  { id: 'desert', region: 'desert', name: 'df_desert', spot: { x: 3351, z: -45, a: PI }, landing: { x: 3348.2, z: -41.4, a: 2.5 }, post: { x: 3353.6, z: -42.2 } },
-  { id: 'hamalayi', region: 'hamalayi', name: 'df_hamalayi', spot: { x: 4321, z: 77, a: PI }, landing: { x: 4317.6, z: 80.2, a: 2.5 }, post: { x: 4323.8, z: 79.6 } },
+  { id: 'citadel', region: 'citadel', name: 'df_citadel', spot: { x: -53.7, z: 70.6, a: -PI / 2 - 0.25 }, landing: { x: -51.2, z: 69.0, a: -1.0 }, post: null, garden: true, view: { side: 1, dist: 7.5, up: 3.9 } },
+  { id: 'desert', region: 'desert', name: 'df_desert', spot: { x: 3351, z: -45, a: PI }, landing: { x: 3348.2, z: -41.4, a: 2.5 }, post: { x: 3353.6, z: -42.2 }, view: { back: true, side: 1, dist: 11, up: 4.6 } },
+  { id: 'hamalayi', region: 'hamalayi', name: 'df_hamalayi', spot: { x: 4321, z: 77, a: PI }, landing: { x: 4317.6, z: 80.2, a: 2.5 }, post: { x: 4323.8, z: 79.6 }, view: { back: true, side: 1, dist: 11, up: 4.6 } },
   { id: 'principal', region: 'principal', name: 'df_principal', spot: null, landing: null, post: null, off: true },
 ];
 for (const p of PERCHES) if (p.landing) { p.at = { x: p.landing.x, z: p.landing.z }; p.r = 2.4; }
@@ -78,7 +78,7 @@ const WAYS = { 'citadel-desert': { L: 1700, mid: null }, 'desert-hamalayi': { L:
 const CRUISE = 18, V_MAX = 30, V_MIN = 13;
 const FLOOR = 7, CEIL = 75;             // (metres over the sea: never lower, never higher)
 const THERMAL_R = 12;                    // (the warm air's radius)
-const FLOWER_R = 3.0;                    // (a flower is caught through its middle, within this of its heart)
+const FLOWER_R = 3.6;                    // (a flower is caught through its middle, within this of its heart)
 const CIRCLE_R = 28;                     // (the landing circle: reached within this, he lands)
 const CORRIDOR = 150;                    // (off the way by more, the wind turns him back)
 const T_MAX = 170;                       // (a flight longer than this is flown home by the Dino-Fly)
@@ -126,6 +126,12 @@ function hill(r, h, seg = 14, rings = 5, wob = 0.18, rnd = Math.random) {
   for (let k = 0; k < P.count; k++) { const x = P.getX(k), z = P.getZ(k), y = P.getY(k); const a = Math.atan2(z, x), w = 1 + wob * Math.sin(a * 3 + rnd() * 0.3) * (1 - y / (h + 0.01) * 0.5); P.setX(k, x * w); P.setZ(k, z * w); }
   return g;
 }
+// a jagged peak: a cone of rings, its ridges pushed in and out
+function peak(r, h, rnd) {
+  const g = new THREE.ConeGeometry(r, h, 9, 4); g.translate(0, h / 2, 0); const P = g.attributes.position;
+  for (let k = 0; k < P.count; k++) { const x = P.getX(k), z = P.getZ(k), y = P.getY(k); if (y > h - 0.01) continue; const a = Math.atan2(z, x), w = 1 + 0.22 * Math.sin(a * 4 + y * 0.05) + (rnd() - 0.5) * 0.12; P.setX(k, x * w); P.setZ(k, z * w); }
+  return g;
+}
 // the islands far off: simple shapes in their own colours, read from a distance (not the regions themselves)
 function islandParts(kind, cx, cz, rnd, out) {
   const sea = 0;
@@ -141,7 +147,7 @@ function islandParts(kind, cx, cz, rnd, out) {
     out.push([new THREE.CylinderGeometry(170, 180, 4, 20), cx, sea + 1, cz, 0, 1, 1, 1, '#e8d2a6']);
     out.push([hill(160, 10, 18, 4, 0.22, rnd), cx, sea + 2, cz, 0.2, 1, 1, 1, ramp([[0, '#e3c99a'], [10, '#d8b585']])]);
     // Bald Mountain: the flat-topped mesa, its X lid on top (one quarter broken: ESMERBASE-202)
-    const mx = cx + 30, mz = cz - 50, top = 58;
+    const mx = cx - 110, mz = cz + 90, top = 46;   // (on the near shore, beside the landing circle's way in)
     out.push([new THREE.CylinderGeometry(34, 46, top, 14), mx, sea + top / 2, mz, 0.4, 1, 1, 1, ramp([[0, '#c99a72'], [top * 0.6, '#b98962'], [top, '#d6b28c']])]);
     out.push([new THREE.CylinderGeometry(25, 25, 0.6, 14), mx, sea + top + 0.2, mz, 0, 1, 1, 1, '#6d6f7c']);
     for (let i = 0; i < 4; i++) { if (i === 2) continue; const a = PI / 4 + i * PI / 2; out.push([new THREE.BoxGeometry(22, 0.9, 5), mx + Math.cos(a) * 11, sea + top + 0.7, mz - Math.sin(a) * 11, a, 1, 1, 1, '#2e3442']); }
@@ -151,7 +157,7 @@ function islandParts(kind, cx, cz, rnd, out) {
   } else if (kind === 'hamalayi') {
     out.push([new THREE.CylinderGeometry(150, 165, 6, 18), cx, sea + 2, cz, 0, 1, 1, 1, '#8f9a7a']);
     const snow = ramp([[0, '#7b8a6a'], [30, '#8a8f93'], [70, '#a7adb3'], [95, '#f2f6fa']]);
-    for (const [dx, dz, r, h] of [[10, 0, 85, 150], [-55, 40, 60, 110], [60, 50, 55, 95], [-30, -60, 50, 85], [70, -40, 45, 70]]) out.push([hill(r, h, 12, 6, 0.28, rnd), cx + dx, sea + 4, cz + dz, rnd() * PI, 1, 1, 1, snow]);
+    for (const [dx, dz, r, h] of [[10, 0, 80, 160], [-55, 40, 58, 120], [60, 50, 52, 105], [-30, -60, 48, 90], [70, -40, 44, 76]]) out.push([peak(r, h, rnd), cx + dx, sea + 4, cz + dz, rnd() * PI, 1, 1, 1, snow]);
   }
   return null;
 }
@@ -203,15 +209,17 @@ function buildSky(from, to) {
   let mesa = di?.mesa || null;
   if (W.mid) { const mi = islandParts(W.mid, L * 0.52, 210, rnd, parts); mesa = mi?.mesa || mesa; }
   if (from === 'desert' && !mesa) mesa = null;
-  // the landing circle on the destination's shore: a gold ring of stones
-  for (let i = 0; i < 18; i++) { const a = (i / 18) * PI * 2; parts.push([new THREE.BoxGeometry(2.4, 1.0, 1.6), dest.x + Math.cos(a) * 16, 4.5, dest.z + Math.sin(a) * 16, -a, 1, 1, 1, '#ffd24a']); }
+  // the landing circle on the destination's shore: a gold ring of stones on the island's ground there (read off the
+  // island's own shape, once)
+  const ground = (() => { const m = new THREE.Mesh(merge(parts), VC()), rc = new THREE.Raycaster(), out = []; for (let i = 0; i < 18; i++) { const a = (i / 18) * PI * 2; rc.set(_v.set(dest.x + Math.cos(a) * 16, 400, dest.z + Math.sin(a) * 16), _s.set(0, -1, 0)); out.push(rc.intersectObject(m, false)[0]?.point.y ?? 3); } m.geometry.dispose(); return out; })();
+  for (let i = 0; i < 18; i++) { const a = (i / 18) * PI * 2; parts.push([new THREE.BoxGeometry(2.6, 1.2, 1.8), dest.x + Math.cos(a) * 16, ground[i] + 0.3, dest.z + Math.sin(a) * 16, -a, 1, 1, 1, '#ffd24a']); }
   const islandGeo = merge(parts); own.push(islandGeo);
   const islands = new THREE.Mesh(islandGeo, VC()); islands.name = 'dfIslands'; islands.matrixAutoUpdate = false; islands.updateMatrix(); group.add(islands);
   // the warm air: every 170–220 m beside the way, one in the first 120 m (the take-off's), and the landing beam
   const warm = [];
   for (let x = 110; x < L - 160; x += 170 + rnd() * 50) warm.push({ x, z: lineZ(x) + (rnd() < 0.5 ? -1 : 1) * (14 + rnd() * 14), r: THERMAL_R, h: 90 });
   const wgeo = warmGeo(); own.push(wgeo);
-  const wmat = new THREE.MeshBasicMaterial({ map: streakTex(), color: '#ffe2a8', transparent: true, opacity: 0.32, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+  const wmat = new THREE.MeshBasicMaterial({ map: streakTex(), color: '#ffc66a', transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
   wmat.map = streakTex().clone(); wmat.map.needsUpdate = true; wmat.map.repeat.set(3, 1); own.push(wmat, wmat.map);
   const warmMesh = new THREE.InstancedMesh(wgeo, wmat, warm.length + 1); warmMesh.name = 'dfWarm'; warmMesh.frustumCulled = false; warmMesh.renderOrder = 4;
   warm.forEach((w, i) => { _m4.compose(_v.set(w.x, 0, w.z), _q.identity(), _s.set(w.r, w.h, w.r)); warmMesh.setMatrixAt(i, _m4); });
@@ -225,7 +233,7 @@ function buildSky(from, to) {
       const fx = x + j * 16, y = clamp(hi ? lineY(fx) + 14 + j * 3 : lineY(fx) - 8 - j * 2, FLOOR + 5, CEIL - 10), z = lineZ(fx), z2 = lineZ(fx + 1);
       flowers.push({ x: fx, y, z, yaw: Math.atan2(z2 - z, 1), caught: false, t: 0, s: 1 });
     }
-    if (hi) clouds.push({ x: x + 16, y: lineY(x + 16) + 18, z: lineZ(x + 16), s: 9 + rnd() * 4 });
+    if (hi) clouds.push({ x: x + 22, y: flowers[flowers.length - 2].y - 9, z: lineZ(x + 16) + (rnd() < 0.5 ? -1 : 1) * 13, s: 8 + rnd() * 3 });   // (the cloud they grow from: under and beside them, never over them)
   }
   for (let i = 0; i < 46; i++) { const x = -150 + rnd() * (L + 300), side = rnd() < 0.5 ? -1 : 1; clouds.push({ x, y: 34 + rnd() * 42, z: lineZ(x) + side * (30 + rnd() * 200), s: 8 + rnd() * 10 }); }
   const fgeo = flowerGeo(); own.push(fgeo);
@@ -236,7 +244,7 @@ function buildSky(from, to) {
   clouds.forEach((c, i) => { _m4.compose(_v.set(c.x, c.y, c.z), _q.setFromEuler(_e.set(0, c.x * 0.37, 0)), _s.set(c.s, c.s, c.s)); cloudMesh.setMatrixAt(i, _m4); });
   cloudMesh.instanceMatrix.needsUpdate = true;
   group.add(flowerMesh, cloudMesh);
-  const setFlower = (i) => { const f = flowers[i]; _m4.compose(_v.set(f.x, f.y, f.z), _q.setFromEuler(_e.set(f.t * 3, f.yaw, 0)), _s.setScalar(Math.max(0.001, f.s))); flowerMesh.setMatrixAt(i, _m4); };
+  const setFlower = (i) => { const f = flowers[i]; _m4.compose(_v.set(f.x, f.y, f.z), _q.setFromEuler(_e.set(f.t * 3, -f.yaw, 0)), _s.setScalar(Math.max(0.001, f.s * 1.2))); flowerMesh.setMatrixAt(i, _m4); };
   flowers.forEach((f, i) => setFlower(i)); flowerMesh.instanceMatrix.needsUpdate = true;
   return {
     group, L, key, dest, warm, flowers, clouds, mesa, ox: COURSE.x, oz: COURSE.z, lineZ, lineY, setFlower, flowerMesh, wmat,
@@ -444,12 +452,12 @@ export function startFlight(game, fromId, toId, opts = {}) {
     if (rec.inSkyT > T_MAX) auto = 1;
     // out of strength, low: toward the next warm air ahead (the player's own steering still counts, a little)
     let warmAt = null; for (const w of sky.warm) if (w.x > lx + 8) { warmAt = w; break; }
-    const tired = S.s <= 0.001 && S.pos.y < FLOOR + 6 && warmAt;
+    const tired = S.s <= 0.001 && warmAt;
     // off the way: the wind turns him back; never flown backwards
     const off = lz - sky.lineZ(clamp(lx, 0, sky.L));
     let assistYaw = null, assistK = 0;
     if (auto > 0) { assistYaw = toC; assistK = auto; }
-    else if (tired) { assistYaw = Math.atan2(warmAt.x - lx, warmAt.z - lz); assistK = 0.7; }
+    else if (tired) { assistYaw = Math.atan2(warmAt.x - lx, warmAt.z - lz); assistK = S.pos.y < FLOOR + 6 ? 0.75 : 0.4; }
     if (Math.abs(off) > CORRIDOR) { assistYaw = Math.atan2(80, -Math.sign(off) * 60); assistK = Math.max(assistK, clamp((Math.abs(off) - CORRIDOR) / 40, 0, 1)); }
     const back = wrapA(S.yaw - PI / 2);
     if (Math.abs(back) > 1.25) { assistYaw = PI / 2 + Math.sign(back) * 1.1; assistK = Math.max(assistK, clamp((Math.abs(back) - 1.25) / 0.4, 0, 1)); }
@@ -458,14 +466,15 @@ export function startFlight(game, fromId, toId, opts = {}) {
     S.bank = damp(S.bank, -steer * 0.55 + (assistK > 0 ? clamp(wrapA(assistYaw - S.yaw), -0.5, 0.5) * -0.6 * assistK : 0), 4, dt);
     // up and down: beat (climb, spending), glide, dive (faster); the warm air lifts and refills; the end brings him down
     let inWarm = false; for (const w of sky.warm) if (Math.hypot(w.x - lx, w.z - lz) < w.r) { inWarm = true; break; }
-    if (auto > 0.5) up = clamp((22 - S.pos.y) / 10, -1, 0.6);
+    if (auto > 0.6) up = clamp((22 - S.pos.y) / 10, -1, 0.6);
     let vyT, beatT;
     if (up > 0.15 && S.s > 0) { vyT = 5.2 * up; beatT = 0.4 + 0.6 * up; S.s -= S_CLIMB * up * dt; S.v = damp(S.v, CRUISE - 3 * up, 0.6, dt); }
     else if (up > 0.15) { vyT = -0.5; beatT = 0.25; S.v = damp(S.v, CRUISE - 2, 0.6, dt); }
     else if (up < -0.15) { vyT = -7.5 * -up; beatT = 0; S.s += S_DIVE * dt; S.v = Math.min(V_MAX, S.v + 4.5 * -up * dt); }
-    else { vyT = -1.1; beatT = 0.06; S.s += S_GLIDE * dt; S.v = damp(S.v, CRUISE, 0.35, dt); }
+    else { vyT = S.s <= 0.001 ? -2.0 : -1.1; beatT = 0.06; S.s += S_GLIDE * dt; S.v = damp(S.v, CRUISE, 0.35, dt); }   // (tired wings sink faster, toward the warm air below)
     if (inWarm) { vyT += 4.6; S.s += S_WARM * dt; rec.warmT += dt; }
     S.s = clamp(S.s, 0, 1); if (S.s <= 0.001) rec.emptyT += dt;
+    if (rec.emptyT > 0) { rec.lowAfter = Math.min(rec.lowAfter ?? 99, S.pos.y); if (inWarm) rec.warmAfter = (rec.warmAfter || 0) + dt; rec.refill = Math.max(rec.refill || 0, S.s); }
     S.vy = damp(S.vy, vyT, 2.6, dt);
     // never the water, never too high: a soft floor and ceiling
     if (S.pos.y < FLOOR + 3 && S.vy < 0) S.vy *= clamp((S.pos.y - FLOOR) / 3, 0, 1);
@@ -492,7 +501,7 @@ export function startFlight(game, fromId, toId, opts = {}) {
     // the X on Bald Mountain: seen from the air (near it, it ahead and below the camera)
     if (sky.mesa && !rec.seenX) {
       const mx = COURSE.x + sky.mesa.x, mz = COURSE.z + sky.mesa.z, d = Math.hypot(mx - S.pos.x, mz - S.pos.z);
-      if (d < 230 && S.pos.y > sky.mesa.y - 25) { const cf = g.camera.getWorldDirection(_v), dx = mx - g.camera.position.x, dy = sky.mesa.y - g.camera.position.y, dz = mz - g.camera.position.z, dl = Math.hypot(dx, dy, dz); if ((cf.x * dx + cf.y * dy + cf.z * dz) / dl > 0.7) { rec.seenX = true; S.capT = 4; if (hud) hud.cap.textContent = t('df_seen_x'); } }
+      if (d < 260 && g.camera.position.y > sky.mesa.y + 4) { const cf = g.camera.getWorldDirection(_v), dx = mx - g.camera.position.x, dy = sky.mesa.y - g.camera.position.y, dz = mz - g.camera.position.z, dl = Math.hypot(dx, dy, dz); if ((cf.x * dx + cf.y * dy + cf.z * dz) / dl > 0.7) { rec.seenX = true; S.capT = 4; if (hud) hud.cap.textContent = t('df_seen_x'); } }
     }
     sky.wmat.map.offset.y -= dt * 0.35;
     // landed: in the circle (or past it)
@@ -623,7 +632,7 @@ function arrival(g, to, flyer, rec, opts) {
   let ph = 0, cardEl = null;
   // (the camera to his side, a little back from the perch, on the perch's open side: PERCHES view.side)
   const vs = to.view?.side ?? 1, vd = to.view?.dist ?? 9.5;
-  const shot = { pos: new THREE.Vector3(sp.x + rt.x * vs * vd - fw.x * 2, gy + (to.view?.up ?? 3.0), sp.z + rt.z * vs * vd - fw.z * 2), look: new THREE.Vector3(sp.x, gy + 1.5, sp.z), fov: 52 };
+  const shot = { pos: to.view?.back ? new THREE.Vector3(sp.x + fw.x * vd + rt.x * vs * 3, gy + (to.view?.up ?? 3.0), sp.z + fw.z * vd + rt.z * vs * 3) : new THREE.Vector3(sp.x + rt.x * vs * vd - fw.x * 2, gy + (to.view?.up ?? 3.0), sp.z + rt.z * vs * vd - fw.z * 2), look: new THREE.Vector3(sp.x, gy + 1.5, sp.z), fov: 52 };
   const placeAt = (pos, yaw, pitch) => {
     flyer.position.copy(pos);
     flyer.quaternion.copy(q1.setFromAxisAngle(AY, yaw)).multiply(q2.setFromAxisAngle(AX, -pitch));

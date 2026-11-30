@@ -101,7 +101,7 @@ await open(page, '?nocine&dinofly206=1'); await menu(page, 'new'); await helpers
 const A = await ev((v) => {
   const G = game; VT.load(v);
   const out = { key: G.flags.chapterKey, open: G.story.df.open(), pending: G.story.df.pending() };
-  VT.out('citadel', -50.4, 68.2, -2.2);
+  VT.out('citadel', -51.2, 69.0, -1.0);
   out.prompt = VT.prompt();
   window._menuItems = null; P.tap('KeyE', 0.1); out.state = G.state; out.menu = window._menuItems ? VT.menu() : null; P.settle();
   VT.out('desert', 3348.2, -41.4, 2.5); out.desert = VT.prompt();
@@ -114,7 +114,7 @@ check('A1 before chapter 10 (base-12, chapter 9): no flight offered; the garden 
 const B0 = await ev((v) => {
   const G = game; VT.load(v);
   const n = G.npcs.find((q) => q.def.id === 'baldino'), BG = { x: -50.8, z: 72.6 };
-  const obj = document.querySelector('#objective')?.textContent || G.story.cur.objective?.() || '';
+  const obj = G.story.cur.objective?.() || '';
   const stars = G.story.markers().filter((m) => m.kind === 'star').map((m) => [+m.x.toFixed(1), +m.z.toFixed(1)]);
   return { key: G.flags.chapterKey, room: G.room?.id ?? 'citadel', pending: G.story.df.pending(), open: G.story.df.open(), bal: n?.present ? +Math.hypot(n.pos.x - BG.x, n.pos.z - BG.z).toFixed(2) : null, obj: /harness/i.test(obj), star: stars.some(([x, z]) => Math.hypot(x - BG.x, z - BG.z) < 0.5) };
 }, oldSave('base-13-cit'));
@@ -172,17 +172,30 @@ check('C2 in the garden after landing: the Dino-Fly offers the flights again (Fl
 
 // ---------------------------------------------------------------- D: the bar run empty (never a fall)
 const D0 = await atPerch('citadel');
-await flight('desert', { mode: 'climb' });
+await flight('desert', { mode: 'climb', until: 'return c.rec.emptyT > 0.5' });
+await ev(() => DFB.fly({ mode: 'none' }));
 await ev(() => VT.land());
-const D = await ev(() => VT.after('desert'));
-check('D1 the up key held the whole way: the bar runs empty, he never goes under the floor over the sea (7 m), the warm air lifts and refills him, and he still lands in the circle',
-  D0.items?.includes('desert') && D.rec.emptyT > 1 && D.rec.minAlt >= 6.99 && D.rec.warmT > 0.5 && landedOK(D, 'desert'), D);
+const D = await ev(() => { const r = VT.after('desert'), R = DF.FLIGHT.last; r.lowAfter = +(R.lowAfter ?? -1).toFixed(2); r.warmAfter = +(R.warmAfter || 0).toFixed(1); r.refill = +(R.refill || 0).toFixed(2); return r; });
+check('D1 the bar run empty (the up key held until it is), then hands off: he glides down to the floor over the sea (7 m) and no lower, is steered onto the next warm air, which lifts him and refills the bar; he still lands in the circle',
+  D0.items?.includes('desert') && D.rec.emptyT > 1 && D.rec.minAlt >= 6.99 && D.lowAfter < 8.5 && D.warmAfter > 0.5 && D.refill > 0.3 && landedOK(D, 'desert'), D);
 if (SHOTS) {
   // the bar low: a picture of it empty (from the desert perch toward the Hamalayi, the up key held until it is)
   await atPerch('desert'); await ev(() => VT.pick('hamalayi'));
   await ev(() => DFB.fly({ mode: 'climb', until: (c) => c.S.s <= 0.001 && c.rec.emptyT > 1.2 }));
   await shot('dinofly206-4-barlow');
   await ev(() => { DFB.fly({ mode: 'none' }); VT.land(); });
+}
+
+// the secret seen from the air (pictures only): Citadel → Desert Island, high over the way in, Bald Mountain's X lid
+if (SHOTS) {
+  await ev(() => { const G = game; if ((G.room?.id ?? 'citadel') !== 'desert') { const p = DF.perch('desert'); VT.out('desert', p.at.x + 3, p.at.z + 3); } });
+  await atPerch('desert'); await ev(() => VT.pick('citadel')); await ev(() => { DFB.fly({ mode: 'none' }); VT.land(); });
+  await atPerch('citadel'); await ev(() => VT.pick('desert'));
+  await ev(() => DFB.fly({ until: (c) => c.sky && c.S.pos.x - c.sky.ox > c.sky.dest.x - 560 }));
+  const sx = await ev(() => { DFB.fly({ mode: 'climb', until: (c) => c.rec.seenX || c.S.pos.x - c.sky.ox > c.sky.dest.x - 120 }); const c = game.cine; return { seenX: c?.rec?.seenX, y: c?.S?.pos?.y }; });
+  log('secret', sx);
+  await shot('dinofly206-9-secret');
+  await ev(() => { DFB.fly(); VT.land(); });
 }
 
 // ---------------------------------------------------------------- E: hold E to skip, in the sky and in the arrival film
@@ -205,7 +218,7 @@ for (const k of ['first', 'again']) {
   const coins0 = await ev(() => game.hero.coins);
   await atPerch('citadel');
   await ev(() => VT.pick('hamalayi'));
-  const bot = await ev(() => DFB.fly());
+  const bot = await ev(() => DFB.fly({ until: (c) => c.sky && c.S.pos.x - c.sky.ox > c.sky.dest.x - 300 }));
   // (ASSIST, logged: the flowers the bot missed are counted as caught, so the prize's own rule is what is tested)
   const assist = await ev(() => { const c = game.cine, n = c?.sky ? c.sky.flowers.filter((f) => !f.caught).length : 0; if (c?.sky) for (const f of c.sky.flowers) if (!f.caught) { f.caught = true; c.rec.caught++; } return n; });
   await ev(() => DFB.fly());
@@ -265,7 +278,7 @@ const offCheck = async (q) => {
     const G = game; VT.load(v);
     const n = G.npcs.find((x) => x.def.id === 'baldino'), out = { on: G.story.df.on, hook: !!G.world.dinoflyHook, pending: G.story.df.pending(), open: G.story.df.open(), bal: n?.present ? [+n.pos.x.toFixed(1), +n.pos.z.toFixed(1)] : null, lines: G.story.df.openLines().length };
     out.obj = /harness/i.test(G.story.cur.objective?.() || '');
-    VT.out('citadel', -50.4, 68.2, -2.2); out.prompt = VT.prompt();
+    VT.out('citadel', -51.2, 69.0, -1.0); out.prompt = VT.prompt();
     out.df = G.scene.children.filter((c) => /^df/.test(c.name)).length;
     G.save(false); const sv = JSON.parse(localStorage.getItem('lba3_save_v1')); out.keys = Object.keys(sv).sort().join(','); out.flags = Object.keys(sv.flags).filter((k) => /^df_/.test(k));
     return out;
