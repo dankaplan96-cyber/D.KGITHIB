@@ -9,8 +9,8 @@ Object.assign(STR.en, {
   // ---- chapter 3: the lighthouse, the old keeper's marks
   p207_radio_cut: 'Zoé, can you hear me? The dials go in order, first... the old keeper... (static)',
   p207_zoe_cut: "Baldino? He's gone. The old keeper... he must have marked the order somewhere in here.",
-  p207_zoe_glint: "Hang on. Something's painted under that window.",
-  p207_mark_1: "One stroke, painted under this window. It looks out where the sun comes up: the keeper's first look of the day.",
+  p207_zoe_glint: "Hang on. Something's painted on that window.",
+  p207_mark_1: "One stroke, painted on this window. It looks out where the sun comes up: the keeper's first look of the day.",
   p207_mark_2: 'Two strokes. Right below, the sea rolls in on the rocks, wave after wave.',
   p207_mark_3: "Three strokes. Nothing out this way but open sky. When the lamp is lit, that's where the stars come out.",
   p207_sub_marks: "The old keeper's marks ({n}/3)",

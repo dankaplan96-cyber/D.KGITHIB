@@ -490,7 +490,7 @@ export class Chapter2 extends ChapterBase {
   }
 
   // ---------------------------------------------------------------- PUZZLES-207: the old keeper's marks (?puzzles207=1)
-  // Baldino's call breaks up after "first... the old keeper". Under three of the windows the keeper painted one, two and
+  // Baldino's call breaks up after "first... the old keeper". On three of the windows the keeper painted one, two and
   // three strokes (interiors.js R.keeperMarks): the order; Zoé, reading one, says what that window looks out on (the
   // sunrise, the sea, the sky where the stars come out): the dial. The ladder, so nobody is stuck: (1) her own line on
   // the way in, "he must have marked it"; (2) the unread marks glint, and she points one out: after three dial turns

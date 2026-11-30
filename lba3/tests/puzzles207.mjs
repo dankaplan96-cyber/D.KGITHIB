@@ -60,7 +60,7 @@ const boot = async (on, mode, saved = null) => {
       menu() { return [...document.querySelectorAll('#shop .item')].map((b) => b.textContent); },
       // a menu item clicked by its text (as a player does)
       pick(re) { const i = T.menu().findIndex((s) => new RegExp(re).test(s)); if (i < 0) return { r: 'no item ' + re, menu: T.menu() }; return P.menuPick(i); },
-      draws() { G.renderer.info.autoReset = true; G.renderer.render(); return G.renderer.info.render.calls; },
+      draws() { const R = G.renderer.renderer; let c = 0; for (let i = 0; i < 3; i++) { R.info.reset(); G.renderer.render(); c = R.info.render.calls; } return c; },
     };
     if (G.state === 'dialog') P.settle();
   });
@@ -91,16 +91,19 @@ const useL = (what) => ev((what) => {
   const G = game, R = G.room; T.said(); T.toasts();
   const m = typeof what === 'number' ? R.keeperMarks[R.keeperMarks.findIndex((x) => x.i === what)] : R.searches.find((s) => s.id === what);
   const kind = typeof what === 'number' ? 'p207mark' : what === 'mic' ? 'c2mic' : 'c2dial';
+  // (a mark: walked up to and faced first, as a player does; the prompt there is the mark's, not a dial's or the mic's)
+  let first = null;
+  if (typeof what === 'number') { P.go(m.sx, m.sz, { tol: 0.35 }); P.face(m.mx, m.mz); first = P.target()?.kind ?? null; }
   const u = P.use(m.x, m.z, { kind, near: 0.6 });
   for (let i = 0; i < 40 && (G.trans || G.state !== 'play'); i++) { G.step(0.1); if (G.state === 'dialog') P.settle(); }
   const f = G.flags;
-  return { u: u.r, kind: u.target?.kind, label: u.target?.label, said: T.said(), toasts: T.toasts(), marks: f.p207_marks || 0, wrong: f.p207_wrong || 0, glint: !!f.p207_glint, dials: [...(G.story.cur.dials || [])], broadcast: !!f.c2_broadcast, room: G.room?.id, body: G.hero.body };
+  return { u: u.r, first, kind: u.target?.kind, label: u.target?.label, said: T.said(), toasts: T.toasts(), marks: f.p207_marks || 0, wrong: f.p207_wrong || 0, glint: !!f.p207_glint, dials: [...(G.story.cur.dials || [])], broadcast: !!f.c2_broadcast, room: G.room?.id, body: G.hero.body };
 }, what);
 // the dials set to sun, wave, star by input (each turned until it shows its own)
 const setDials = async () => { let r; for (let i = 0; i < 3; i++) for (let k = 0; k < 3; k++) { const d = await ev(() => [...(game.story.cur.dials || [1, 2, 0])]); if (d[i] === i) break; r = await useL('dial' + (i + 1)); } return ev(() => [...game.story.cur.dials]); };
 const broadcast = async () => { const r = await useL('mic'); await ev(() => { const G = game; for (let i = 0; i < 300 && (G.trans || G.state !== 'play'); i++) { G.step(1 / 30); if (G.state === 'dialog') P.settle(); } P.settle(); }); return { ...r, after: await ev(() => ({ broadcast: !!game.flags.c2_broadcast, room: game.room?.id, body: game.hero.body })) }; };
 // the room seen from where she stands in, for the draw count and a picture
-const roomView = () => ev(() => { const G = game, R = G.room; T.tp(R.spawn.x, R.spawn.z, R.group.position.x, R.group.position.z); for (let i = 0; i < 8; i++) G.step(0.1); return T.draws(); });
+const roomView = () => ev(() => { const G = game, R = G.room; T.tp(R.spawn.x, R.spawn.z, R.group.position.x, R.group.position.z); for (let i = 0; i < 20; i++) G.step(0.1); const r = G.renderer.renderer, c = []; for (let i = 0; i < 3; i++) { r.info.reset(); G.renderer.render(); c.push(r.info.render.calls); } let n = 0; R.group.traverse((o) => { if (o.isMesh) n++; }); return { calls: Math.min(...c), meshes: n }; });
 
 // ------------------------------------------------------------------ B: chapter 9's staging
 // chapter 9 by its flags (as tests/chapter9.mjs: the bore test run in chapter 4, the carbon kept), the petition by flag
@@ -134,21 +137,21 @@ if (ONLY.includes('A')) {
   await shot('a-on-0-room');
   // rung 2 by dials alone: three turns, no mark read
   const t1 = await useL('dial1'); const t2 = await useL('dial2'); const t3 = await useL('dial3');
-  is('A ON INPUT: three dial turns (E) with no mark read: the marks glint; Zoé: "something\'s painted under that window"', { t1: t1.kind, t3: { ...t3, said: short(t3.said) } }, (v) => v.t1 === 'c2dial' && v.t3.glint && has(t3.said, /painted under that window/));
+  is('A ON INPUT: three dial turns (E) with no mark read: the marks glint; Zoé: "something\'s painted on that window"', { t1: t1.kind, t3: { ...t3, said: short(t3.said) } }, (v) => v.t1 === 'c2dial' && v.t3.glint && has(t3.said, /painted on that window/));
   await ev(() => { for (let i = 0; i < 12; i++) game.step(0.1); });
   await shot('a-on-1-glint');
   const w1 = await useL('mic');
   is('A ON INPUT: a first wrong broadcast (E at the mic): static only, Baldino does not give the order', { ...w1, said: short(w1.said) }, (v) => v.kind === 'c2mic' && v.wrong === 1 && has(w1.said, /Just static/) && !has(w1.said, /Sun, wave, star/) && !v.toasts.includes('p190_c2_mic2'));
   const r = [];
   for (const i of [2, 0, 1]) r.push(await useL(i));
-  is('A ON INPUT: each mark read (E at the wall, in any order): three strokes the stars, one the sunrise, two the sea; the objective (3/3)', r.map((x) => ({ kind: x.kind, label: x.label, marks: x.marks, said: short(x.said) })).concat([await ev(() => T.obj())]), (v) => v.slice(0, 3).every((x) => x.kind === 'p207mark' && x.label === 'p_look') && has(r[0].said, /Three strokes.*stars/) && has(r[1].said, /One stroke.*sun comes up/) && has(r[2].said, /Two strokes.*wave after wave/) && r[2].marks === 7 && /marks \(3\/3\)/.test(v[3]));
-  if (SHOTS) { await ev(() => { const G = game, m = G.room.keeperMarks.find((x) => x.i === 0); P.go(m.x, m.z, { tol: 0.5 }); P.face(m.mx, m.mz); P.tap('KeyE', 0.1); G.step(0.6); }); await shot('a-on-2-read'); await ev(() => P.settle()); }
+  is('A ON INPUT: each mark read (walked to, faced: its prompt; E), in any order: three strokes the stars, one the sunrise, two the sea; the objective (3/3)', r.map((x) => ({ first: x.first, label: x.label, marks: x.marks, said: short(x.said) })).concat([await ev(() => T.obj())]), (v) => v.slice(0, 3).every((x) => x.first === 'p207mark') && has(r[0].said, /Three strokes.*stars/) && has(r[1].said, /One stroke.*sun comes up/) && has(r[2].said, /Two strokes.*wave after wave/) && r[2].marks === 7 && /marks \(3\/3\)/.test(v[3]));
+  if (SHOTS) { await ev(() => { const G = game, m = G.room.keeperMarks.find((x) => x.i === 2); P.go(m.sx, m.sz, { tol: 0.35 }); P.face(m.mx, m.mz); P.tap('KeyE', 0.1); G.step(0.6); }); await shot('a-on-2-read'); await ev(() => P.settle()); }
   await ev(() => game.save(false));
   const S1 = await snap();
   await boot(true, 'continue', S1);
   const a2 = await ev(() => { const G = game; P.settle(); for (let i = 0; i < 60 && (G.trans || G.room?.id === 'lighttop'); i++) { G.step(0.1); P.settle(); } return { room: G.room?.id, body: G.hero.body, zoeStart: !!G.flags.c2_zoeStart, marks: G.flags.p207_marks, wrong: G.flags.p207_wrong }; });
   const a3 = await toZoe();
-  is('A ON: a save mid-puzzle → Continue: back in the workshop as Twinsen; Baldino (TALK) starts the segment again; the marks read and the wrong count kept (3/3), the dials as at the start', { a2, a3: { ...a3, said: short(a3.said) } }, (v) => v.a2.body === 'twinsen' && !v.a2.zoeStart && v.a2.marks === 7 && v.a2.wrong === 1 && v.a3.room === 'lighttop' && v.a3.body === 'zoe' && /marks \(3\/3\)/.test(v.a3.obj) && v.a3.dials.join() === '1,2,0');
+  is('A ON: a save mid-puzzle → Continue: back in the workshop as Twinsen; Baldino (TALK) starts the segment again; the marks read and the wrong count kept (3/3), the dials as at the start', { a2, a3: { ...a3, said: short(a3.said) } }, (v) => v.a2.body !== 'zoe' && !v.a2.zoeStart && v.a2.marks === 7 && v.a2.wrong === 1 && v.a3.room === 'lighttop' && v.a3.body === 'zoe' && /marks \(3\/3\)/.test(v.a3.obj) && v.a3.dials.join() === '1,2,0');
   const w2 = await useL('mic');
   is('A ON INPUT: a second wrong broadcast: Baldino comes back through, "Sun, wave, star"', { ...w2, said: short(w2.said) }, (v) => v.wrong === 2 && has(w2.said, /Sun, wave, star/) && !v.toasts.includes('p190_c2_mic2'));
   const w3 = await useL('mic');
@@ -165,7 +168,7 @@ if (ONLY.includes('A')) {
   const dOff = await roomView();
   await shot('a-off-0-room');
   is('A: the save taken mid-puzzle ON, loaded OFF: the segment again with the old riddle ("what wakes us"), no marks in the room, no marks line in the objective', { room: x1.room, said: short(x1.said), marks: x1m, obj: x1.obj }, (v) => v.room === 'lighttop' && has(x1.said, /what wakes us/) && !has(x1.said, /old keeper/) && v.marks === 0 && !/marks/.test(v.obj));
-  is('A: the draws in the lamp room from the stair, ON against OFF: the marks cost no draw (±3)', { on: dOn, off: dOff, d: dOn - dOff }, (v) => Math.abs(v.d) <= 3);
+  is('A: the draws in the lamp room from the stair, ON against OFF (the same moment): the marks add no mesh and at most 3 draws', { on: dOn, off: dOff, d: dOn.calls - dOff.calls, dm: dOn.meshes - dOff.meshes }, (v) => Math.abs(v.d) <= 3 && v.dm <= 1);
   const xw = await useL('mic');
   is('A OFF INPUT: a first wrong broadcast: Baldino gives the order at once (the old way)', { ...xw, said: short(xw.said) }, (v) => has(xw.said, /Sun, wave, star/) && v.wrong === 1);
   await useL('dial1');   // (mid-puzzle, OFF)

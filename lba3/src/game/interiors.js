@@ -2035,22 +2035,26 @@ function buildLightTop(scene, physics) {
   { const [x, z] = pol((-15 * Math.PI) / 180, 2.5); B.put(x, z, 0.4, P.crate, 0.5);   // (PLACE-1: -15°, not -20°: it stood 9 cm into the second barrel)
     B.giver('crate', x, z, ['money', 'life', 'magic'], 3, { r: 1.0, top: 0.6 }); }
 
-  // --- PUZZLES-207 (?puzzles207=1): the old keeper's marks, white strokes painted on the dado under three windows: one,
-  //     two, three, his order of the dials; what each window looks out on says which dial (story/chapter2.js). Built only
-  //     with the switch on; one painted colour, merged with the room's own painted parts (no draw of its own).
-  //     R.keeperMarks [{i, x, z, r, mx, my, mz}]: i the order (0..2), x/z/r where Zoé reads it, mx/my/mz the mark itself.
+  // --- PUZZLES-207 (?puzzles207=1): the old keeper's marks, white strokes painted on the glass of three windows: one, two,
+  //     three, his order of the dials; what each window looks out on says which dial (story/chapter2.js). At eye height on
+  //     the panes the room camera sees face on (measured: 170-280 degrees, the transmitter covering 180-225); not in order
+  //     round the room: one right of the transmitter, three left of it, two over the keeper's desk, by the clock. Built
+  //     only with the switch on; one painted colour, merged with the room's own painted parts.
+  //     R.keeperMarks [{i, x, z, r, mx, my, mz, sx, sz}]: i the order (0..2); x/z/r the prompt's point, near the glass, so
+  //     the mark is nearer than the dials or the microphone where she stands to read it (the desk's: past its far end,
+  //     where nothing else is in reach); mx/my/mz the mark itself; sx/sz a place to stand to read it (the tests').
   R.keeperMarks = [];
   if (P207) {
-    const paintW = MAT.paint('#ece6d2', 0.75), stroke = new THREE.BoxGeometry(0.05, 0.34, 0.014), my = 0.6, rr = Rr - 0.009;
-    for (const [n, deg] of [[1, 168.75], [2, 303.75], [3, 236.25]]) {
+    const paintW = MAT.paint('#f4f0e2', 0.75), stroke = new THREE.BoxGeometry(0.065, 0.4, 0.012), my = 1.48, rr = Rr + 0.07;
+    for (const [n, deg, pDeg, pR, sDeg, sR] of [[1, 172, 172, 2.7, 172, 2.45], [2, 284, 288, 2.6, 305, 2.2], [3, 236.25, 236.25, 2.7, 236.25, 2.45]]) {
       const ph = (deg * Math.PI) / 180;
       for (let j = 0; j < n; j++) {
-        const off = (j - (n - 1) / 2) * 0.1;   // (along the wall: the tangent (cos, -sin))
-        k.add(stroke, paintW, Math.sin(ph) * rr + Math.cos(ph) * off, my, Math.cos(ph) * rr - Math.sin(ph) * off, ph, { rz: (j % 2 ? -0.05 : 0.04) });
+        const off = (j - (n - 1) / 2) * 0.13;   // (along the glass: the tangent (cos, -sin))
+        k.add(stroke, paintW, Math.sin(ph) * rr + Math.cos(ph) * off, my, Math.cos(ph) * rr - Math.sin(ph) * off, ph, { rz: (j % 2 ? -0.06 : 0.05) });
       }
-      const [sx, sz] = pol(ph, Rr - 0.45), [mx, mz] = pol(ph, rr);
-      const w = B.world(mx, mz);
-      R.keeperMarks.push({ i: n - 1, ...B.world(sx, sz), r: 0.95, mx: w.x, my, mz: w.z });
+      const [px, pz] = pol((pDeg * Math.PI) / 180, pR), [mx, mz] = pol(ph, rr), [sx, sz] = pol((sDeg * Math.PI) / 180, sR);
+      const w = B.world(mx, mz), st = B.world(sx, sz);
+      R.keeperMarks.push({ i: n - 1, ...B.world(px, pz), r: 1.0, mx: w.x, my, mz: w.z, sx: st.x, sz: st.z });
     }
   }
 
