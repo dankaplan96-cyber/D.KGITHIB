@@ -96,7 +96,7 @@ export class NetThread {
       case 'mira':
         if (!f.c10_miraAsk || !R.valves) return undefined;
         if (f.nw_mira === true) return this.miraWheel(f.nw_wheel ?? 0);
-        if (f.nw_gauge === true && !f.nw_mira) return this.miraBoard();
+        if (f.nw_gauge === true && !f.nw_mira) return this.ch.room() === 'valves' ? this.miraBoard() : undefined;   // (STUCK-237: out of the valve room she waits in the office)
         return undefined;
       case 'zoe':
         return f.nw_zoe === true ? this.zoeDial() : undefined;
