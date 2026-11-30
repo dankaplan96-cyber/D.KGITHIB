@@ -1351,7 +1351,9 @@ function buildGallery(scene, physics) {
   });
 
   // --- the stepping stones, three sets, raised from the chasm floor (colliders only when up)
-  const SP = [[-3.6, 2.6], [-1.9, 1.2], [0.0, 0.0], [1.6, -1.5], [3.85, -1.9]], SETS = [[0, 1], [2], [3, 4]], SR = 0.65;
+  // (STUCK-251, the main tester 30.11: "too small and too far away, almost impossible to jump on", 20 minutes: SR 0.65 left 0.9–1.0 m
+  //  gaps onto 1.3 m discs on a zigzag. SR 0.85: the gaps ~0.5–0.6 m, the same places, so the bank shot's plate and the mirror stay)
+  const SP = [[-3.6, 2.6], [-1.9, 1.2], [0.0, 0.0], [1.6, -1.5], [3.85, -1.9]], SETS = [[0, 1], [2], [3, 4]], SR = 0.85;
   const stoneGroup = new THREE.Group(); B.group.add(stoneGroup);
   const stones = SP.map(([x, z], j) => {
     const g = new THREE.Group(); g.position.set(x, 0, z); stoneGroup.add(g);
