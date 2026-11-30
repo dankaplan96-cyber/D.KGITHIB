@@ -295,6 +295,7 @@ const SIDE_CH = {
   'src/game/story/life.js': 'project', 'src/game/story/arsenal.js': 'project', 'src/game/story/kit2.js': 'project', 'src/game/story/oneplace.js': 'project', 'src/game/story/wave4.js': 'project', 'src/game/story/kit2b.js': 'project', 'src/game/story/vehicles2.js': 'zeelich',
   'src/game/story/zeelife.js': 'zeelich', 'src/game/story/ferry.js': 'zeelich', 'src/game/story/workshop.js': 'zeelich', 'src/game/story/yearslate.js': 'zeelich', 'src/game/story/wave8.js': 'zeelich', 'src/game/story/isleslife.js': 'zeelich', 'src/game/story/quietchannel.js': 'zeelich',
   'src/game/story/depth.js': 'dig', 'src/game/story/kesh.js': 'dig', 'src/game/story/liftbelow.js': 'dig', 'src/game/story/offwall.js': 'dig', 'src/game/story/purposes.js': 'dig', 'src/game/story/francos.js': 'dig', 'src/game/story/bu70.js': 'dig', 'src/game/story/ihomes.js': 'dig', 'src/game/story/wave5.js': 'dig',
+  'src/game/story/dinofly206.js': 'network', 'src/game/dinofly206.js': 'network',
   'src/game/story/desertlife.js': 'pass', 'src/game/story/hamlife.js': 'pass',
   'src/game/story/wave7.js': 'evacuation', 'src/game/story/p68.js': 'evacuation', 'src/game/story/islandpeople.js': 'council', 'src/game/story/deeplife.js': 'ballastra',
 };
@@ -319,7 +320,7 @@ const SIDE_RULES = [
   //  (ihk_<piece>) are Twinsen's, story/ihomes.js interact 'ihlook'; a shut door's line (ih_shut_, ex:) is narration)
   { file: 'src/game/ihomes.js', key: /^(ihk_[a-z0-9_]+|ih_(?!shut)[a-z0-9_]+)$/, id: () => 'hero' },
 ];
-const SWITCHED = /(^|\/)(p68|bu70)\.js$/;
+const SWITCHED = /(^|\/)(p68|bu70|dinofly206)\.js$/;   // (?principal68=1, ?bu70=new, ?dinofly206=1)
 let SIDE = null;
 export async function sideLines(E) {
   if (SIDE) return SIDE;
