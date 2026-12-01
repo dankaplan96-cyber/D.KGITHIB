@@ -15,6 +15,7 @@ import { Environment } from './engine/environment.js';
 import { W260 } from './engine/water260.js';   // (WATER-260, ?water260=1 only)
 import { Weather, weatherEnabled } from './game/weather.js';
 import { AudioEngine } from './engine/audio.js';
+import { WATER_FLOOR } from './engine/physics.js';   // (CRIT-263: heartSpot, a phase heart's landing off the sea)
 import { prefetchTitleMusic, MOODS } from './engine/music.js';
 import { driveMouth, setVoiceMode } from './engine/voice.js';
 import { Perf, gpuQuality, oldGpuQuality, integratedGpu, startupMark, startupReport } from './engine/perf.js';
@@ -3103,8 +3104,51 @@ class Game {
     const n = this.heartTune().phaseHearts | 0;
     if (n <= 0 || this.pickups.list.some((p) => p.loot && (p.loot === key || p.loot.startsWith(key + '#')))) return 0;
     // (a second one a little aside, so two straight up do not lie as one)
-    for (let i = 0; i < n; i++) this.giveBonus(['life'], 1, x + (i ? 0.35 * Math.sin(i * 2.4) : 0), y, z + (i ? 0.35 * Math.cos(i * 2.4) : 0), to, { loot: i ? key + '#' + (i + 1) : key });
+    const taken = [];
+    for (let i = 0; i < n; i++) {
+      const sx = x + (i ? 0.35 * Math.sin(i * 2.4) : 0), sz = z + (i ? 0.35 * Math.cos(i * 2.4) : 0);
+      const p = this.giveBonus(['life'], 1, sx, y, sz, to, { loot: i ? key + '#' + (i + 1) : key });
+      // CRIT-263: one flying toward him lands on a clear spot of the floor under it (heartSpot), not wherever its random
+      // heading took it: against the bleed valve's stand, or, with him standing at the valve, any way at all
+      const at = p?.fly && to ? this.heartSpot(sx, y, sz, to, p.vel.y, taken) : null;
+      if (at) { p.vel.x = at.vx; p.vel.z = at.vz; taken.push(at); }
+    }
     return n;
+  }
+  // CRIT-263: where a phase heart popped at (x, y, z) toward `to` comes down: about where LBA2's arc puts it (its 1.13 m/s
+  // out over the flight), toward him (with him on the spot it came from, behind his back: he faces what he just turned),
+  // else the nearest clear spot round that — floor level with the floor under where it popped out (not a step up or
+  // down, not steep, not the sea), nothing solid within 0.35 m at the height it lies at, the arc there clear, away from
+  // the hearts already placed. Returns { x, z, vx, vz } (the drift that lands it there), or null (none found: it flies
+  // as before)
+  heartSpot(x, y, z, to, vy, taken = []) {
+    const P = this.physics, G = 7.84, LIE = 0.3;
+    const g0 = P.groundAt(x, z, y);   // (the floor under where it pops out: the deck by the valve)
+    const dh = y - (g0 + LIE);
+    if (!(dh > -1)) return null;
+    const T = (vy + Math.sqrt(vy * vy + 2 * G * Math.max(0, dh))) / G;   // (its time in the air down to the floor it lies on)
+    const d0 = Math.hypot(to.x - x, to.z - z), a0 = d0 > 0.3 ? Math.atan2(to.x - x, to.z - z) : this.hero.angle + Math.PI;
+    const clear = (sx, sz) => {
+      const g = P.groundAt(sx, sz, g0 + 0.5);
+      if (Math.abs(g - g0) > 0.3 || g < WATER_FLOOR || P.steepAt(sx, sz, g)) return false;
+      if (P.blockedAt(sx, sz, g, 0.35) || P.solidAt(sx, sz, g + 0.45, 0.3)) return false;   // (g + 0.15 … 0.75: not the floor itself)
+      if (taken.some((o) => Math.hypot(o.x - sx, o.z - sz) < 0.5)) return false;
+      // (its arc: nothing in the way at the height it passes, as flyStep would stop its drift there)
+      for (let k = 1; k <= 8; k++) {
+        const t = (k / 8) * T, px = x + ((sx - x) * k) / 8, pz = z + ((sz - z) * k) / 8, py = y + vy * t - (G / 2) * t * t;
+        if (P.solidAt(px, pz, Math.max(py, g + LIE), 0.15)) return false;
+      }
+      return true;
+    };
+    const R0 = Math.min(1.13 * T, Math.max(0.6, d0));
+    for (const r of [R0, R0 - 0.25, R0 + 0.3, R0 - 0.45, R0 + 0.6, R0 + 0.9]) {
+      if (!(r > 0.4)) continue;
+      for (let k = 0; k <= 12; k++) {
+        const a = a0 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * (Math.PI / 12), sx = x + Math.sin(a) * r, sz = z + Math.cos(a) * r;
+        if (clear(sx, sz)) return { x: sx, z: sz, vx: (sx - x) / T, vz: (sz - z) / T };
+      }
+    }
+    return null;
   }
   // Gentle: out of a fight his life comes back slowly to a part of the bar (hearts243.js regenStep)
   heartRegen(dt) {

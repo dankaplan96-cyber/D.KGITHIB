@@ -17,6 +17,23 @@ export function standFor(clip, x, z, a) {
   const H = HAND[clip] || HAND.reach;
   return { x: x - Math.sin(a) * H.f + Math.cos(a) * H.r, z: z - Math.cos(a) * H.f - Math.sin(a) * H.r };
 }
+// CRIT-263: a stance his body cannot take — inside a brick that stops him (the core's branch cock: its stance 0.15 m into
+// the housing's box) — is backed off along his facing to the first clear spot (at most 0.6 m). Before, the walk pressed
+// into the brick until it gave up (0.9 s: actors.js steerStep's stuck rule) and the hand then worked from where he had
+// been pushed to anyway: the same spot, a second late (the hand met the cock 1.4 s after E, not 0.5 s). A stance that is
+// clear (nearly all of them) is kept as it is
+export function clearStance(h, s, a) {
+  const P = h.game?.physics;
+  if (!P?.overlapAt) return s;
+  const r = h.radius ?? 0.4, y = P.groundAt(s.x, s.z, h.pos.y + 0.5);
+  if (!(P.overlapAt(s.x, s.z, y, r) > 0.01)) return s;
+  const fx = Math.sin(a), fz = Math.cos(a);
+  for (let k = 1; k <= 12; k++) {
+    const x = s.x - fx * 0.05 * k, z = s.z - fz * 0.05 * k;
+    if (!(P.overlapAt(x, z, P.groundAt(x, z, h.pos.y + 0.5), r) > 0.01)) return { x, z };
+  }
+  return s;
+}
 // a touch point with the spot he stands on worked out (`front`, as the tests and the walk use it)
 export const touch = (x, z, a, clip, extra = {}) => ({ x, z, a, clip, front: standFor(clip, x, z, a), ...extra });
 // he steps to the spot (story/life.js leaves a marked walk alone), turns to face the thing, and the clip plays; fn runs
@@ -31,6 +48,6 @@ export function handTo(h, p, fn, dur = null, cancel = null) {
   const drop = () => { if (over) return; over = true; cancel?.(); };
   run.cancel = drop;
   const go = () => { h.angle = p.a; h.act(p.clip, d, run, Math.max(0, d - H.t)); };
-  h.walkTo([p.front || standFor(p.clip, p.x, p.z, p.a)], { a: p.a, speed: 1.6, then: go, fail: go, cancel: drop });
+  h.walkTo([clearStance(h, p.front || standFor(p.clip, p.x, p.z, p.a), p.a)], { a: p.a, speed: 1.6, then: go, fail: go, cancel: drop });
   if (h.steer) h.steer.indoor = true;
 }
