@@ -14,15 +14,15 @@ const TAG = process.env.TAG || 'before', ONLY = process.env.ONLY?.split(',');
 // at: [x, z, heading]; phase: the weather's day (0.02 dawn, 0.3 noon, 0.72 golden hour, 0.8 sunset, 0.865 blue hour,
 // 0.93 night); wx: the weather forced; near: Settings → Camera distance Near; room: a region (Zeelich)
 const VIEWS = [
-  ['dawn', { at: [-112, 30, 2.3], phase: 0.03, near: true }],          // the harbour at first light, towards the rising sun
-  ['noon', { at: [-118, 40, 0.22], phase: 0.3 }],                      // the harbour's quay by day (Far, as played)
-  ['golden', { at: [-121, 44, 0.9], phase: 0.72, near: true }],        // the pier in the golden hour
+  ['dawn', { at: [-121, 44, 0.1], phase: 0.03, near: true }],          // first light from the pier, south over the sea (the sun behind, in the north-east)
+  ['noon', { at: [-121, 44, 0.28], phase: 0.3, near: true }],          // the pier by day, towards the lighthouse
+  ['golden', { at: [-121, 44, 0.28], phase: 0.72, near: true }],       // the golden hour, the same view
   ['sunset', { at: [-121, 44, -0.25], phase: 0.8, near: true }],       // the pier's leg towards the low sun
-  ['blue', { at: [-118, 40, 0.2], phase: 0.865, near: true }],         // the blue hour, the quay towards the lighthouse
-  ['night', { at: [-118, 40, 0.2], phase: 0.93, near: true }],         // night, the quay towards the lighthouse
-  ['rain', { at: [-118, 40, 0.22], phase: 0.3, wx: 'rain', rain: true }],   // the harbour in the rain
-  ['zeelich', { room: 'zeelich', zphase: 0.8, near: true }],           // Zeelich's street at sunset
-  ['zeelich-night', { room: 'zeelich', zphase: 0.93, near: true }],    // Zeelich at night
+  ['blue', { at: [-121, 44, 0.28], phase: 0.865, near: true }],        // the blue hour, towards the lighthouse
+  ['night', { at: [-121, 44, 0.28], phase: 0.93, near: true }],        // night, towards the lighthouse
+  ['rain', { at: [-121, 44, 0.28], phase: 0.3, wx: 'rain', rain: true, near: true }],   // the pier in the rain
+  ['zeelich', { room: 'zeelich', zphase: 0.8, near: true, turn: 2.6 }],           // Zeelich's landing at sunset, out over the cloud sea
+  ['zeelich-night', { room: 'zeelich', zphase: 0.93, near: true, turn: 2.6 }],    // Zeelich at night, the same view
 ];
 const { browser, page, errs } = await launch({ width: 1280, height: 720 });
 const ev = (f, a) => page.evaluate(f, a);
@@ -40,7 +40,7 @@ const place = (s) => ev((s) => {
   G.weather.force('clear', 0, 'zeelich'); G.weather.setPhase(s.zphase ?? 0.3, 'zeelich');
   if (window.__ls?.sky) window.__ls.sky.wetPin = s.rain ? 1 : 0;
   if (G.settings.camDist !== (s.near ? 'near' : 'far')) { G.settings.camDist = s.near ? 'near' : 'far'; G.applySettings(); }
-  if (s.room) { P.settle(); if (G.room?.id !== s.room) G.enterRoom(s.room, null, true, true); }
+  if (s.room) { P.settle(); if (G.room?.id !== s.room) { G.enterRoom(s.room, null, true, true); window.__a0 = h.angle; } if (s.turn) h.angle = window.__a0 + s.turn; }
   else { if (G.room) G.exitRoom({ x: s.at[0], z: s.at[1], a: s.at[2] }, true, true); else h.pos.set(s.at[0], G.physics.groundAt(s.at[0], s.at[1]), s.at[1]); h.angle = s.at[2]; }
   G.bench?.setCamera?.('follow');
   if (G.camRig) { G.camRig.yaw = h.angle + Math.PI; G.camRig.lba && (G.camRig.lba.init = false); G.camRig.snap?.(); }
@@ -56,7 +56,7 @@ const measure = () => ev(() => {
   const t = []; for (let k = 0; k < 10; k++) { const t0 = performance.now(); G.renderer.render(); gl.finish(); t.push(performance.now() - t0); }
   t.sort((a, b) => a - b); out.renderMs = [+t[5].toFixed(1), +t[9].toFixed(1)];
   // (the light and the sky's frame update, LS.apply's own timer: the mean over 20 frames)
-  if (window.__ls?.stats) { let m = 0; for (let k = 0; k < 20; k++) { G.step(0); m += window.__ls.stats.ms; } out.lightMs = +(m / 20).toFixed(4); G.renderer.render(); }
+  if (window.__ls?.stats) { let m = 0; for (let k = 0; k < 20; k++) { G.step(1 / 60); m += window.__ls.stats.ms; } out.lightMs = +(m / 20).toFixed(4); G.renderer.render(); }
   return out;
 });
 for (const [name, s] of VIEWS) {

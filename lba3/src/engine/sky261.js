@@ -139,7 +139,7 @@ void main() {
     vec3 gn = normalize( vec3( 0.8, 0.45, -0.06 ) );
     float gd = dot( d, gn ), gb = exp( - gd * gd * 22.0 ) * C3.z;
     if ( gb > 0.01 ) {
-      float gt = texture2D( uTex, vec2( az * 3.0, gd * 1.5 + 0.37 ) ).r;
+      float gt = textureLod( uTex, vec2( az * 3.0, gd * 1.5 + 0.37 ), 0.0 ).r;   // (LOD 0: the angle wraps due west, no mip seam)
       col += vec3( 0.5, 0.52, 0.78 ) * gb * ( 0.04 + 0.08 * gt ) * sk;
       st *= 1.0 + gb * 0.8;
     }
@@ -162,10 +162,10 @@ void main() {
   // the clouds on the horizon: the same texture wrapped round it, their tops and the sun's side lit, their base in shade
   float bank = 0.0;
   if ( C3.w > 0.01 ) {
-    float b0 = texture2D( uTex, vec2( az * 5.0 + uOff.x * 0.25, h * 6.5 + 0.21 ) ).r;
+    float b0 = textureLod( uTex, vec2( az * 5.0 + uOff.x * 0.25, h * 6.5 + 0.21 ), 0.0 ).r;   // (LOD 0: as the galaxy's)
     bank = smoothstep( 0.5 - uCover * 0.3, 0.7 - uCover * 0.25, b0 - h * 4.5 ) * smoothstep( 0.0015, 0.012, h ) * C3.w;
     if ( bank > 0.004 ) {
-      float b1 = texture2D( uTex, vec2( az * 5.0 + uOff.x * 0.25, h * 6.5 + 0.21 + 0.06 ) ).r;
+      float b1 = textureLod( uTex, vec2( az * 5.0 + uOff.x * 0.25, h * 6.5 + 0.21 + 0.06 ), 0.0 ).r;
       float lit = clamp( 0.3 + ( b0 - b1 ) * 2.4 + 0.55 * pow( sa, 4.0 ) * gk, 0.0, 1.0 );
       vec3 bc = mix( C2.rgb, C1.rgb, lit );
       bc = mix( bc, uLsSky[ 3 ].rgb * 1.2 + 0.08, clamp( C1.w * pow( sa, 20.0 ) * ( 1.0 - bank ) * 1.5 * low, 0.0, 1.0 ) );   // (fiery rims by the low sun)
@@ -257,14 +257,19 @@ const BEAM_MAT = SKY261.on ? warmMaterial(new THREE.ShaderMaterial({
 // after LSKY.apply's uniforms (lightsky.js calls it last): T the state, wc the weather's cover, eve the evening dome's
 // weight (Ballastra), out: in the open air
 const _c = new THREE.Color();
-LSKY.hook261 = SKY261.on ? (G, env, world, place, dome, T, wc, eve, out) => {
-  const m = env.clouds?.material, s = G.settings || {};
-  const active = SKY261.active = !!m?.uniforms?.uLsSky && s.quality !== 'low' && s.visual !== '1997';
-  // (the dome's program for the preset: Low and the 1997 look keep today's; a change of preset remakes programs anyway)
+// the dome's program for the preset: Low and the 1997 look keep today's (a change of preset remakes programs anyway).
+// Also from LS.attach, before the early warm-up, so the first frame finds the right one compiled
+SKY261.sync = (G) => {
+  const m = G.env?.clouds?.material, s = G.settings || {};
+  const active = SKY261.active = SKY261.on && !!m?.uniforms?.uLsSky && s.quality !== 'low' && s.visual !== '1997';
   if (m?.uniforms?.uLsSky) {
     const fs = active ? SKY261_FS : SKY_FS;
     if (m.fragmentShader !== fs) { m.uniforms.uLsSkyC = SKYU.uLsSkyC; m.fragmentShader = fs; m.needsUpdate = true; }
   }
+  return active;
+};
+LSKY.hook261 = SKY261.on ? (G, env, world, place, dome, T, wc, eve, out) => {
+  const active = SKY261.sync(G);
   const LH = G.world?.lighthouse;
   if (!active) { if (LH) LH.night = 0; if (SKY261.beam) SKY261.beam.visible = false; SKY261.night = 0; return; }
   const X = blendX(world === 'zeelich' ? ZE : TW), SU = env.skyU, K = SKYU.uLsSkyC.value, B = SKYU.uLsSkyB.value;
@@ -280,7 +285,7 @@ LSKY.hook261 = SKY261.on ? (G, env, world, place, dome, T, wc, eve, out) => {
   const [md, mc] = MOON[world] || MOON.twinsun;
   B[4] = md.x; B[5] = md.y; B[6] = md.z; B[8] = mc.r; B[9] = mc.g; B[10] = mc.b;
   // Citadel's lighthouse at night
-  const n = SKY261.night = out && world === 'twinsun' && !env.region ? smooth((LSKY.F.stars - 0.12) / 0.6) : 0;
+  const n = SKY261.night = sh && world === 'twinsun' && !env.region ? smooth((LSKY.F.stars - 0.12) / 0.6) : 0;   // (not in the films: they light their own scenes)
   if (LH) {
     LH.night = n;
     if (!SKY261.beam && LH.beam?.parent) {

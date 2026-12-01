@@ -345,6 +345,7 @@ LS.attach = (G) => {
     m.uniforms.uLsSky = SKYU.uLsSky; m.uniforms.uLsSkyB = SKYU.uLsSkyB;
     m.fragmentShader = SKY_FS;
     m.needsUpdate = true;
+    SKY261.sync?.(G);   // (SKY-261: the new dome for the preset, before the early warm-up)
   } else console.warn('light: the sky shader not as expected; the old sky kept');
   if (!POOL_MAT.map) POOL_MAT.map = poolTex();
   NIGHT_POOL.map = POOL_MAT.map;
