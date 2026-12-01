@@ -24,7 +24,7 @@ def cell(d, name):
 
 
 rows = [('The play camera in front of the well (Twinsen 3 m out at the front, the follow camera behind him; zoomed)', 'front'),
-        ('From the side (a camera set by hand east of the well): the front, his side, is on the left', 'side')]
+        ('From the side (a camera set by hand east of the well): the front, his side, is on the right; the far rim on the left', 'side')]
 pad, lab, head = 6, 22, 26
 Wt = pad + 4 * (CW + pad)
 Ht = 34 + len(rows) * (head + 2 * (CH + lab + pad))
