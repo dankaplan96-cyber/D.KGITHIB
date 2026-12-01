@@ -19,7 +19,8 @@ const $ = (s) => document.querySelector(s);
 // DPAD-278 (P249, the user's photo of the pad HUD 30.11: "design it like the controller itself"): with a pad in use the
 // Always-on HUD's behaviour bar is the d-pad's cross, each behaviour on the arm that picks it (input.js PAD_CTRL b1–b4),
 // the d-pad drawn as on the controls page's pad drawing (ORDER-90), the arm of the one in use lit and its name under
-// the cross. The keyboard keeps the row with 1–4, touch its own. ?dpad278=old: the row on a pad too, as before.
+// the cross; the hold-LT behaviour menu's four boxes the same way (behmenu.js). The keyboard keeps the row with 1–4,
+// touch its own. ?dpad278=old: the rows on a pad too, as before.
 const DPAD_OLD = typeof location !== 'undefined' && new URLSearchParams(location.search).get('dpad278') === 'old';
 // WEAPON-SWITCH / POCKET-SET: the weapon pill's strip and the pocket set's dial (their own rules, added once)
 let hudStyled = false;
@@ -125,6 +126,7 @@ export class HUD {
     this._devHints = key;
     const cross = pad && !DPAD_OLD;   // (DPAD-278: the pad's cross; the keyboard's and touch's row)
     $('#behaviour')?.classList.toggle('cross', cross);
+    $('#behmenu')?.classList.toggle('cross', cross);   // (the hold-LT behaviour menu's four boxes too)
     document.body.classList.toggle('beh-cross', cross);
     const ARM = [1, 2, 3, 4].map((n) => PAD_CTRL['b' + n]);
     document.querySelectorAll('#behaviour .beh .k, #behmenu .bbox .bk').forEach((k) => {

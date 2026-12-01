@@ -218,6 +218,28 @@ check('DPAD-278: a pad in use: the behaviour bar is the d-pad cross, each behavi
 check('DPAD-278: in Hebrew the cross is the same way round (not mirrored), its name in Hebrew', dp.he.cross && dp.he.arms === ARMS && dp.he.lit === 'aggressive' && dp.he.lbl.join() === 'אגרסיבי', dp.he);
 check('DPAD-278: the cross is clear of the life bars, the minimap, the mode caption, the weapon and the menu button (en, he), no wider and no larger than the row', !dp.pad.hits.length && !dp.he.hits.length && !dp.row.hits.length && dp.pad.box.w <= dp.row.box.w && dp.pad.box.w * dp.pad.box.h <= dp.row.box.w * dp.row.box.h, { row: dp.row.box, cross: dp.pad.box, hits: [dp.row.hits, dp.pad.hits, dp.he.hits] });
 check('DPAD-278: the keyboard keeps the row (no cross); the pad again: the cross again', !dp.row.cross && !dp.back.cross && dp.again, { row: dp.row.cross, back: dp.back.cross, again: dp.again });
+// ---- DPAD-278: the hold-LT behaviour menu on a pad: its four boxes as the cross (the same arms), the d-pad in the
+// middle with the arm in use lit, the whole menu inside the window; Ctrl on the keyboard: the row
+const dm = await ev(() => {
+  const G = game, btn = (p) => ({ pressed: p, value: p ? 1 : 0 }), m = document.querySelector('#behmenu');
+  const grab = () => { const c = (e) => { const b = e.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; };
+    const hub = m.querySelector('.bhub'), [hx, hy] = c(hub.getBoundingClientRect().width ? hub : m.querySelector('.bboxes'));
+    const arms = [...m.querySelectorAll('.bbox')].map((b) => { const [x, y] = c(b), dx = x - hx, dy = y - hy; return Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'dr' : 'dl') : (dy > 0 ? 'dd' : 'du'); }).join();
+    const mb = m.getBoundingClientRect();
+    return { open: G.behMenu.open, cross: m.classList.contains('cross'), arms, on: [...m.querySelectorAll('.bbox')].findIndex((b) => b.classList.contains('on')), hub: hub.querySelector('kbd.pg')?.dataset.pg, label: m.querySelector('.blabel').textContent, inside: mb.top >= 0 && mb.bottom <= innerHeight && mb.left >= 0 && mb.right <= innerWidth }; };
+  const out = {};
+  G.hero.setBehaviour('normal');
+  __pad.axes = [0.5, 0, 0, 0]; G.step(1 / 60); __pad.axes = [0, 0, 0, 0]; G.step(0.05);
+  __pad.buttons[6] = btn(true); for (let i = 0; i < 8; i++) G.step(0.06); out.pad = grab();
+  __pad.buttons[15] = btn(true); G.step(0.05); __pad.buttons[15] = btn(false); G.step(0.05); out.right = grab();   // (the d-pad's → in the menu: Athletic)
+  __pad.buttons[6] = btn(false); G.step(0.1); out.closed = G.behMenu.open;
+  dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyO' })); dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyO' })); G.step(1 / 60);
+  G.behMenu.show(true); G.behMenu.refresh(); out.kbd = grab(); G.behMenu.show(false);
+  G.hero.setBehaviour('normal'); G.step(0.05);
+  return out;
+});
+check('DPAD-278: the hold-LT behaviour menu on a pad: the boxes as the cross (Normal ↑ Athletic → Aggressive ↓ Discreet ←), the d-pad in the middle with the arm in use lit, inside the window; the d-pad\'s → there lights Athletic', dm.pad.open && dm.pad.cross && dm.pad.arms === ARMS && dm.pad.on === 0 && dm.pad.hub === 'du' && dm.pad.inside && dm.right.on === 1 && dm.right.hub === 'dr' && dm.right.label === 'Athletic' && !dm.closed, dm);
+check('DPAD-278: the behaviour menu with the keyboard: the row as before', !dm.kbd.cross && dm.kbd.inside, dm.kbd);
 // ---- the confirmation of a new game: ← → between its answers, Esc back to the title
 await ev(() => { game.save(false); game.hideScreens(); game.setState('title'); game.showScreen('title'); });
 const t1 = await ev(() => ['btn-continue', 'btn-load'].map((id) => getComputedStyle(document.getElementById(id)).display));

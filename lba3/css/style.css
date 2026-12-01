@@ -885,6 +885,20 @@ kbd.pg[data-pg="dl"] { background-image: url("data:image/svg+xml,%3Csvg xmlns='h
 #behmenu .bbox { position: relative; }
 #behmenu .bk { position: absolute; top: 4px; left: 6px; font-size: 13px; font-weight: 800; color: #fff; text-shadow: 1px 1px 0 #000; line-height: 1; }
 #behmenu .bk kbd.pg { font-size: 19px; margin: 0; }
+/* DPAD-278: on a pad the hold-LT menu's four boxes as the d-pad's cross (each box on the arm that picks it, the one in
+   use lit as before), the d-pad drawn in the middle with that arm lit; the boxes a little smaller so the cross, the
+   name and the info panel fit a 540px-high window. Left to right in every language. ?dpad278=old: the row. */
+#behmenu .bhub { display: none; }
+#behmenu.cross .bboxes { --bw: clamp(56px, min(9vw, 15vh), 104px); display: grid; grid-template-columns: repeat(3, var(--bw)); grid-template-rows: repeat(3, calc(var(--bw) * 1.2)); gap: 6px; direction: ltr; }
+#behmenu.cross .bbox { width: auto; height: auto; }
+#behmenu.cross .bbox[data-arm="du"] { grid-area: 1 / 2; }
+#behmenu.cross .bbox[data-arm="dr"] { grid-area: 2 / 3; }
+#behmenu.cross .bbox[data-arm="dd"] { grid-area: 3 / 2; }
+#behmenu.cross .bbox[data-arm="dl"] { grid-area: 2 / 1; }
+#behmenu.cross .bk { display: none; }
+#behmenu.cross .bhub { display: flex; grid-area: 2 / 2; align-items: center; justify-content: center; }
+#behmenu.cross .bhub kbd.pg { width: calc(var(--bw) * 0.78); height: calc(var(--bw) * 0.78); font-size: 10px; margin: 0; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.7)); }
+#behmenu.cross .blabel, #behmenu.cross .binfo { min-width: 300px; }
 /* the toasts, the prompt and the inventory's lines: room for a face button's diamond */
 .toast kbd.pg, #prompt kbd.pg, #tip kbd.pg { margin-inline-end: 0.3em; }
 /* Settings → Controls → Advanced: a heading per device, "in use" beside the one in use (words, and a bar) */
