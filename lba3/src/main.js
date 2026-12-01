@@ -12,6 +12,7 @@ import { fitRoomDepth, restoreRoomDepth } from './engine/roomdepth.js';   // (FL
 import { loadBake } from './engine/sculpt.js';
 import { preloadCharacters } from './game/characters.js';
 import { Environment } from './engine/environment.js';
+import { W260 } from './engine/water260.js';   // (WATER-260, ?water260=1 only)
 import { Weather, weatherEnabled } from './game/weather.js';
 import { AudioEngine } from './engine/audio.js';
 import { prefetchTitleMusic, MOODS } from './engine/music.js';
@@ -500,7 +501,7 @@ class Game {
     this.lightPool.setFade(this.lampFade());   // (PERF-BATTERY-2: on battery, the nearest lamps, faded)
     if (this.settings.visual !== '1997' && !/[?&]noearly/.test(location.search)) { // (?noearly: for A/B timing)
       if (this.autoQ.on()) this.autoQ.applyAll();
-      else { this.renderer.setQuality(this.settings.quality); this.env.setShadowQuality(this.settings.quality); }
+      else { this.renderer.setQuality(this.settings.quality); this.env.setShadowQuality(this.settings.quality); W260.setQuality(this.settings.quality); }   // (WATER-260: the sea for the preset before the early warm-up; off, nothing)
       this.earlyCompile = this.renderer.precompile().catch(() => {});
     }
     // the areas (src/game/regions.js): this computer's pace on Citadel sets the loading card's estimates
@@ -621,6 +622,7 @@ class Game {
     //  area's part of them follows its build: regionBuilt)
     this.regionContainers = timed('regioncontainers', () => this.regions.peek(() => buildRegionContainers(this.rooms, P)));
     this.story = this.regions.peek(() => new Story(this));
+    W260.install(this);   // (WATER-260, ?water260=1: the fish and the wet line's materials, with the bay's rocks built; off, nothing)
 
     this.state = 'loading';
     this.time = 0;
@@ -2759,6 +2761,7 @@ class Game {
       this.camRig.cut = retro; // 1997: hard cuts between shots, remaster: glide
       this.env.setFogRange(...(retro ? [18, 72] : [45, 190]));
       this.env.waterU.uWaveAmp.value = retro ? 0.3 : 1;
+      W260.setQuality(s.quality, retro);   // (WATER-260: the 1997 look keeps today's sea)
     }
     if (changed('camera')) this.camRig.setMode(s.camera);
     if (changed('camDist')) this.camRig.setFollowDistance(s.camDist);   // (CAM-FOLLOW: Follow's distance and height)
@@ -2796,6 +2799,7 @@ class Game {
     this.renderer.setKnobs(null);
     if (!this.benching) this.renderer.timer = null;
     this.renderer.setQuality(s.quality); this.env?.setShadowQuality(s.quality); this.syncLamps();
+    W260.setQuality(s.quality);   // (WATER-260: Low today's sea; High and Medium the clear one)
     this.world?.setDetail?.(s.quality);
     if (this.shadowCull) this.shadowCull.quality = s.quality;
     // (P148: a preset picked after Auto runs as a preset: the far people's animation rate and the far small parts Auto's
@@ -3871,6 +3875,7 @@ class Game {
     const focus = this.cine?.focus || this.hero.pos;
     this.env.update(dt, this.camera, this.state === 'title' ? (this._origin ??= new THREE.Vector3()) : focus);
     LS.apply(this, dt);   // (LIGHTING-SPEC: the area's light profile over the palette; off, nothing)
+    W260.update(this, dt);   // (WATER-260: the sea's sky, rain and glitter, the fish; off, nothing)
     if (DL.contact) { DL.focus.copy(this.state === 'title' ? (this._origin ??= new THREE.Vector3()) : focus); DL.area = this.room?.id || 'citadel'; }   // (DEPTH-LOOK)
     // (TITLE-LOAD: the title's own fog end, a visible option: off unless TITLE_VIEW.far is set)
     if (TITLE_VIEW.far > 0 && (this.state === 'title' || this.state === 'loading') && !this.room) this.scene.fog.far = Math.min(this.scene.fog.far, TITLE_VIEW.far);
