@@ -2085,6 +2085,17 @@ class Game {
     const fsLeft = () => { if (!(document.fullscreenElement || document.webkitFullscreenElement)) this.leftFullscreen(); };
     document.addEventListener('fullscreenchange', fsLeft);
     document.addEventListener('webkitfullscreenchange', fsLeft);
+    // P264 (a report on v187: fullscreen, out, fullscreen again: black, and the game dead): the browser can drop the
+    // WebGL context when the drawing buffer is resized (re-entering fullscreen at a larger size), and nothing caught it.
+    // Now a lost context keeps the play (saved where saving is allowed) and comes back through Continue on a fresh page
+    { const cv = this.renderer?.renderer?.domElement;
+      cv?.addEventListener('webglcontextlost', (e) => {
+        e.preventDefault(); if (this._ctxLost) return; this._ctxLost = true;
+        console.warn('P264: WebGL context lost; saving and reloading');
+        const inPlay = !!this.hero && this.state !== 'title';
+        try { if (inPlay && !this.cine && !this.trans) this.save(false); } catch { /* the last autosave stands */ }
+        this.reloadInto(inPlay && store.get(SAVE_KEY) ? 'continue' : 'title');
+      }); }
     let framed = false; try { framed = window.top !== window; } catch { framed = true; }
     if (framed) {
       const full = () => typeof screen !== 'undefined' && innerWidth >= screen.width - 8 && innerHeight >= screen.height - 8;
