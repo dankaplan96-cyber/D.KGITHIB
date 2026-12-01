@@ -11,7 +11,7 @@ ROWS = [
         ('a-off-0-room', 'BEFORE: the lamp room; the radio gives the order'),
         ('a-on-0-room', 'AFTER: the keeper\'s marks on three windows'),
         ('a-on-0-room', 'AFTER (zoomed): two by the clock, one, three', (400, 140, 860, 399)),
-        ('a-on-1-glint', 'AFTER: the hint: the marks glint'),
+        ('a-on-1b-burst', 'AFTER (zoomed): the hint, the unread marks glint', (400, 140, 860, 399)),
         ('a-on-2-read', 'AFTER: Zoé reads a mark'),
     ]),
     ('B  Chapter 9, Nara\'s stamp', [

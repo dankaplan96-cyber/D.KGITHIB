@@ -211,17 +211,26 @@ Part B, Nara:
 - a person's play: whether a first-time player looks at the windows before the glint, and puts strokes and views together;
 - whether "Show Nara" reads as a choice to make, with only three entries;
 - 30/60 FPS (nothing here is timed); muted play (every answer is also a line or a toast);
+- the 40 s trigger of the glint (rung 2) was not run (the three-turns trigger was); the glint flag after Continue is
+  kept (checked: `p207_glint` saved), but its particles after a Continue were not pictured;
+- the glint's draw cost (particles, every 2.2 s while unread marks remain) was not measured;
+- the dial and mic prompts were checked only at their own points and at the marks' stances, not everywhere in the room.
 - the other suites named in §5.
 
 **Sheet**: `captures/puzzles-207/sheet.jpg` (`tools/puzzles207-sheet.py` from the test's `SHOTS=` pictures; the full-size
 shots are not committed). Row A: before (the lamp room, the radio gives the order); after: the marks, a zoomed cell of
-the glazing (two by the clock, one over the microphone's table, three left of the transmitter), the glint hint, Zoé
+the glazing (two by the clock, one over the microphone's table, three left of the transmitter), the glint hint (zoomed,
+just after a burst: a one-off capture, not a suite), Zoé
 reading a mark. Row B: before (Nara's first line, she stamps on asking); after: the "Show Nara" menu, the carbon shown.
 
 ## 5. Before making it the default
 
-- `tests/playthrough/06-zeelich.mjs` sets the dials from its own knowledge and needs no change; it never reads a mark, so
-  it would pass without testing them (`tests/chapter2.mjs` now does, with `QUERY=puzzles207=1`).
+- The switch line, and with it the `P207` test of `QUERY` in `tests/chapter2.mjs` and `tests/chapter9.mjs` (each has its
+  own regex; flip it as `chapter4.mjs`/`chapter5.mjs` did for 205), and `tests/puzzles207.mjs`'s boot (it asks for `=1`
+  and `=old` explicitly, so it needs no change).
+- `tests/playthrough/06-zeelich.mjs` sets the dials from its own knowledge and never reads a mark. Not run with the switch
+  on: its `P.use` has no `kind`, and a mark's prompt is ranked 0.35 m nearer, so check that E still lands on the dial
+  bank and the mic there.
 - Suites that talk to Nara in chapter 9 by input and expect one talk to stamp (grep `talk('nara')`), not run here:
   - `tests/playthrough/12-council.mjs` (the 'Nara' step: `P.talk('nara')` then `c9_nara`): it would need a pick of the
     carbon from the menu (`P.menuPick`) after the talk;
@@ -233,12 +242,19 @@ reading a mark. Row B: before (Nara's first line, she stamps on asking); after: 
 ## 6. Questions for the user
 
 1. **Turn it on?** One line in `src/game/puzzles207.js`.
-2. **The menu.** It lists everything he carries: in the test's chapter 9 that is three entries. Fewer (only papers) would
-   be easier; all of them is closer to "what would convince her". Which?
+2. **The menu.** It lists everything he carries. In the test's chapter 9, staged by flags, that is three entries
+   (*Carbon Copy of Test 14*, *Petition*, *Nothing yet*), so the carbon is close to forced; a played inventory may be
+   longer (not measured). Keep "everything he carries", or offer a fixed short list (the carbon, the petition, "tell her
+   about Zoé's broadcast") so the choice is between plausible things?
 3. **No carbon, no puzzle.** A save from before the bore-test thread keeps today's route. Acceptable, or should Nara ask
    for something else there (for example the evacuation plan she saw in chapter 3)?
 4. **The marks' views** are said by Zoé, not drawn: the lamp room's glazing is one daytime seascape all round. Should
    the art workers give the three windows distinct views later?
+5. **The three look-lines, before dubbing.** They were written for marks spread round the room; the camera and the floor
+   put them on neighbouring panes (236, 263, 284 degrees). Three outlooks a few metres apart (sunrise, the rocks below,
+   open sky) may read oddly. Keep them, or reword them as what the keeper watched from each window (first light, the
+   tide on the rocks, the first star) rather than what is there?
+6. **"(static)"** is inside Baldino's spoken line `p207_radio_cut`: the dub should play static there, not say the word.
 
 ## Resumable checkpoint
 
@@ -246,3 +262,5 @@ reading a mark. Row B: before (Nara's first line, she stamps on asking); after: 
   `chapter2.mjs`, `chapter9.mjs` and `chapter10.mjs` take `QUERY` (22/22, 24/24, 33/33 with the switch on).
 - **To make it the default**: the switch line, and `tests/playthrough/12-council.mjs` and `tests/zeelich-life.mjs` (§5).
 - **Next**: a person plays both; dub the 12 lines; the user answers §6.
+- **Merging**: `src/game/he-text.js` is generated; on a conflict take either side, then run `node tools/he-bundle.mjs` and
+  `node tests/dialogue-check.mjs`.
