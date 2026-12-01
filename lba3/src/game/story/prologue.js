@@ -60,7 +60,12 @@ const BAY = [{ x: -67.4, z: 96.2, r: 1.15 }, { x: -68.9, z: 97.36, r: 1.05 }, { 
 const BAY_RISE = [0.95, 1.95, 2.95];   // over the highest sand round the first rock
 // OPENING-TUT: Zoé in the yard, back from next door with their kettle, between the garden standpipe and the picket fence:
 // in view as he steps out of the door, off the way north and out of the barrels' throwing lane (west of the door)
-const ZOE_YARD = { x: -42.6, z: 73.7 };
+// (CRIT-263: by the fence, 0.55 m east and 0.65 m north of where she stood. There she closed the yard's south way — the
+//  strip between the garden pipe and the neighbours' fence — 0.34 m from the lamp post and 0.73 m from the fence, less than
+//  his body; STUCK-SWEEP's box in the pipe-to-post notch had shut the other way round. From the strip he could not get to
+//  the tap's step or the door, and walked up against her ("Talk" by the tap: ui-p92 B1). Now 1.84 m from the post, the
+//  tap 1.9 m off (1.6 m before))
+const ZOE_YARD = { x: -42.05, z: 74.35 };
 // the two barrels against the house's north wall (town.js: the 'home-barrels' giver): the yard's practice target for the
 // magic ball (a generous one: both barrels, from the lid to the ground)
 // (OPENING-TUT-2: 0.95 → 1.25. The two barrels' colliders reach 0.85 m from their middle, and the ball is tested for a

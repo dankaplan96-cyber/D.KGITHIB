@@ -210,9 +210,10 @@ is('the overloaded guardian dives: its ring follows him and locks where he is; s
 const dvWalk = await ev(() => DV.run('walk'));
 is('walking straight out once the ring stops (input): just clear, no harm', dvWalk, (v) => v.rose && v.lost === 0 && v.out >= 2.0);
 // HEARTS-243: the overload lets out a heart (Normal: one) from the bleed valve's spot; it lands on the deck, off any solid
-// (measured at its resting height, baseY: a lying bonus bobs ±0.12 m)
+// (measured at its resting height, baseY: a lying bonus bobs ±0.12 m. CRIT-263: "off any solid" too — read at the bob's
+//  low point, 0.18 m up, a 0.2 m probe reached the core's deck, itself a collider, and called the floor a solid)
 const h243 = (key) => ev((key) => { const G = game, C = G.room, B = C.bleed; for (let i = 0; i < 40 && G.pickups.list.some((p) => p.loot?.startsWith(key) && p.fly); i++) G.step(0.1);
-  return G.pickups.list.filter((p) => p.loot?.startsWith(key)).map((p) => ({ type: p.type, fly: !!p.fly, above: +(p.baseY - G.physics.groundAt(p.pos.x, p.pos.z, p.baseY + 0.3)).toFixed(2), deck: +(p.baseY - (C.floorY ?? 0)).toFixed(2), solid: !!G.physics.solidAt(p.pos.x, p.pos.z, p.pos.y, 0.2), fromValve: +Math.hypot(p.pos.x - B.x, p.pos.z - B.z).toFixed(2) })); }, key);
+  return G.pickups.list.filter((p) => p.loot?.startsWith(key)).map((p) => ({ type: p.type, fly: !!p.fly, above: +(p.baseY - G.physics.groundAt(p.pos.x, p.pos.z, p.baseY + 0.3)).toFixed(2), deck: +(p.baseY - (C.floorY ?? 0)).toFixed(2), solid: !!G.physics.solidAt(p.pos.x, p.pos.z, p.baseY, 0.2), fromValve: +Math.hypot(p.pos.x - B.x, p.pos.z - B.z).toFixed(2) })); }, key);
 is('HEARTS-243: the overload lets out a heart (Normal: one): landed on the deck by the bleed valve, off any solid, or already taken (he was hurt in the fight)', { lying: await h243('c12-heart-over'), given: await ev(() => window.__given.filter((g) => g.loot?.startsWith('c12-heart-over'))), taken: await ev(() => window.__taken.filter((g) => g.loot?.startsWith('c12-heart-over'))) },
   (v) => v.given.length === 1 && v.given[0].type === 'heart' && (v.lying.length === 1 ? v.lying.every((p) => p.type === 'heart' && !p.fly && Math.abs(p.above - 0.3) < 0.05 && Math.abs(p.deck - 0.3) < 0.6 && !p.solid && p.fromValve < 3) : v.taken.length === 1 && v.taken[0].hurt));
 const dvDodge = await ev(() => DV.run('dodge'));
@@ -221,6 +222,27 @@ const dvBall = await ev(() => DV.run('ball'));
 is('a ball at it while it climbs knocks it out of the dive (stunned)', dvBall, (v) => v.rose && v.after === 'stunned');
 is('the bleed valve turned (its prompt, E): Ilka takes the surge, Vesk raises the coil, an objective set', await ev(() => { const G = game, B = G.room.bleed, h = G.hero; T.tp(B.x, B.z); const g = G.story.cur.guardian; if (g) { g.state = 'stunned'; g.stateT = 0; } h.hp = h.maxHp; G.step(0.2); T.tap('KeyE'); G.step(1.6); T.talkAll(); G.step(0.5); T.talkAll(); const tg = G.room.ballTargets.find((x) => x.coil); return { bleed: G.flags.c3_bleed, open: B.open, coil: !!tg, obj: T.obj() }; }), (v) => v.bleed === true && v.open && v.coil && /coil/i.test(v.obj));
 is('HEARTS-243: after the valve another heart (Normal: one), landed on the deck, off any solid', await h243('c12-heart-bleed'), (v) => v.length === 1 && v.every((p) => p.type === 'heart' && !p.fly && Math.abs(p.above - 0.3) < 0.05 && !p.solid && p.fromValve < 3));
+// CRIT-263: the phase heart flies toward him and comes down on a clear spot of the deck wherever he stands: him round the
+// valve's spot 2.4 m off in eight ways, and beyond the valve's stand (0.9 m behind the spot) where the way to him runs
+// through it (before, it stopped against the stand). Each lands at rest 0.3 m over the deck, 0.5 m and more from the
+// stand's middle, nothing solid at its height (0.25 m), and is taken away again
+is('CRIT-263: a phase heart toward him lands on clear deck wherever he stands round the valve, the way through its stand too', await ev(() => {
+  const G = game, C = G.room, B = C.bleed, P = G.physics, h = G.hero, fy = C.floorY ?? 0, out = [];
+  const S = P.near(B.x, B.z).find((c) => c.type === 'cyl' && Math.abs(Math.hypot(c.x - B.x, c.z - B.z) - 0.9) < 0.15);
+  if (!S) return 'no stand';
+  const u = [(S.x - B.x) / 0.9, (S.z - B.z) / 0.9], spots = [[B.x + u[0] * 1.9, B.z + u[1] * 1.9]];
+  for (let k = 0; k < 8; k++) spots.push([B.x + Math.sin(k * Math.PI / 4) * 2.4, B.z + Math.cos(k * Math.PI / 4) * 2.4]);
+  const inv0 = h.invuln; h.invuln = 99;   // (the guardian is still about)
+  for (const [x, z] of spots) {
+    T.tp(x, z, Math.atan2(B.x - x, B.z - z));
+    G.phaseHearts('t263', B.x, fy + 1.2, B.z);
+    const p = G.pickups.list.find((q) => q.loot === 't263');
+    for (let i = 0; i < 30 && p?.fly; i++) G.step(0.1);
+    const r = p ? { to: [+(h.pos.x - B.x).toFixed(1), +(h.pos.z - B.z).toFixed(1)], fly: !!p.fly, above: +(p.baseY - P.groundAt(p.pos.x, p.pos.z, p.baseY + 0.3)).toFixed(2), deck: +(p.baseY - fy).toFixed(2), stand: +Math.hypot(p.pos.x - S.x, p.pos.z - S.z).toFixed(2), solid: !!P.solidAt(p.pos.x, p.pos.z, p.baseY, 0.25), fromValve: +Math.hypot(p.pos.x - B.x, p.pos.z - B.z).toFixed(2), taken: !G.pickups.list.includes(p) } : { none: true };
+    out.push(r);
+    if (p && G.pickups.list.includes(p)) { G.scene.remove(p.mesh); G.pickups.list.splice(G.pickups.list.indexOf(p), 1); }
+  }
+  h.invuln = inv0; T.tp(B.x, B.z); return out; }), (v) => Array.isArray(v) && v.length === 9 && v.every((r) => !r.none && !r.fly && (r.taken || (Math.abs(r.above - 0.3) < 0.05 && Math.abs(r.deck - 0.3) < 0.1 && r.stand >= 0.5 && !r.solid && r.fromValve < 2.5))) && v.filter((r) => !r.taken).length >= 8);
 // HEARTS-243: Gentle's regen does not run while the guardian's fight is on (he stands across the arena from the hearts)
 is('HEARTS-243: on Gentle at 2 life, 20 s in the core fight give no life back', await ev(() => { const G = game, C = G.room, h = G.hero, gd = G.story.cur.guardian, A = gd.arena, cx = (A.x0 + A.x1) / 2, cz = (A.z0 + A.z1) / 2;
   const d0 = G.settings.difficulty; G.settings.difficulty = 'gentle'; T.tp(cx - (C.bleed.x - cx) * 0.5, cz - (C.bleed.z - cz) * 0.5); h.invuln = 99; h.hp = 2; G._regen = null;
@@ -235,7 +257,15 @@ is('the last act begins: the objective names Mill Lane\'s branch, the guardian i
 //  the hand meets the handle about half a second after the press)
 const turnAt = async (kind, sel, lo, hi) => ev(([kind, sel, lo, hi]) => { const G = game, sh = G.story._sh, h = G.hero, p = new Function('return ' + sel)(); T.talkAll(); T.tp(p.x - Math.sin(p.a) * 0.55 + Math.cos(p.a) * 0.38, p.z - Math.cos(p.a) * 0.55 - Math.sin(p.a) * 0.38, p.a); G.step(0.3);
   for (let w = 0; w < 400 && !(sh.phase() > lo && sh.phase() < hi); w++) G.step(1 / 60); T.press('KeyE'); for (let w = 0; w < 60 && (h.steer || h.actT > 0); w++) G.step(0.05); for (let i = 0; i < 300 && (sh.busy || G.state === 'dialog'); i++) { G.step(0.1); if (G.state === 'dialog') T.talkAll(); } T.talkAll(); return G.flags; }, [kind, sel, lo, hi]);
-is('the cock turned in a knock kicks back', await turnAt('co_cock', 'game.room.branch', 3.4, 3.5).then((f) => f.co_branch ?? null), (v) => v === null);
+// (CRIT-263: judged by what the hand met, not only by the flag: turnCock's own kick — its "deny" at the branch and his
+//  line, said.cock — with the knocking's phase then, and no turn. E at 3.4–3.5 meets the handle ~0.5 s on, in the shell's
+//  three. Before, his stance was inside the housing's box: the walk to it stalled 0.9 s and the hand met it 1.4 s on,
+//  6 ms either side of the edge of her two, so the result hung on how the clock lined up with the test's steps)
+await ev(() => { const G = game, B = G.room.branch, sh = G.story._sh, a0 = G.audio.play, s0 = B.set; window.__cock = { log: [], undo() { G.audio.play = a0; B.set = s0; } };
+  G.audio.play = function (name, at) { if (name === 'deny' && at === B) window.__cock.log.push(['deny', +sh.phase().toFixed(3)]); return a0.apply(this, arguments); };
+  B.set = function (on, inst) { if (!inst) window.__cock.log.push(['set', !!on, +sh.phase().toFixed(3)]); return s0.apply(this, arguments); }; });
+is('the cock turned in a knock kicks back (the hand meets it in a knock: it kicks, his line, the branch stays shut)', await turnAt('co_cock', 'game.room.branch', 3.4, 3.5).then(async (f) => { const r = await ev(() => { const l = window.__cock.log; window.__cock.undo(); return { hand: l, said: !!game.story._sh.said.cock }; }); return { co_branch: f.co_branch ?? null, ...r }; }),
+  (v) => v.co_branch === null && v.said && v.hand.length === 1 && v.hand[0][0] === 'deny');
 is('the cock turned in the rest: Mill Lane on the mills, Irsa holding, Vesk walks to his lock and turns his own key', await turnAt('co_cock', 'game.room.branch', 1.7, 2.1).then(async (f) => { await ev(() => { for (let i = 0; i < 400 && !game.flags.co_vesk; i++) { game.step(0.1); if (game.state === 'dialog') T.talkAll(); } T.talkAll(); }); return ev(() => [game.flags.co_branch, game.flags.co_irsa, game.flags.co_vesk, game.room.lock.turned]); }), (v) => v[0] === true && v[1] === true && v[2] === true && v[3]);
 // LOCK-252: Vesk tending his key beside the bar does not take E from it: "Lift" at the hand's stance (where a slammed lift
 // leaves him: the retry), squarely in front, and from the bar's side away from him; Vesk still answers when faced from behind him
