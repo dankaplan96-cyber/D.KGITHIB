@@ -35,6 +35,7 @@ import { readdirSync, readFileSync, writeFileSync, existsSync, mkdirSync, statSy
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
+import { assignment } from './dub-all.mjs';
 import { execFileSync, spawnSync } from 'node:child_process';
 
 export const LBA3 = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -207,8 +208,21 @@ export function scan(entry, E) {
     const st = assignment(src, x[2], x.index, 2000);
     if (st) for (const e of st.matchAll(/(?:^|[{,]\s*)'?([a-z][a-zA-Z0-9_]*)'?\s*:\s*'([a-z][a-zA-Z0-9_]*)'/g)) if (('n_' + e[1]) in E) push(e[1], e[2], x.index, file + ':' + lineOf(x.index));
   }
+  // (4) a speaker and a key read from a table: `[tm.clerk, tm.grounded]`, `[tm.clerk, 'tm_pilot']` with
+  //     `zterminal: { ..., clerk: 'velo', grounded: 'zt_grounded' }` (islands.js: the spaceports' clerks): every object
+  //     literal of the file holding that speaker property (and that key property) gives a pair
+  const objs = [...src.matchAll(/\{[^{}]*\}/g)].map((o) => o[0]);
+  const prop = (o, p) => new RegExp('\\b' + p + ":\\s*'([a-z][a-zA-Z0-9_]*)'").exec(o)?.[1];
+  for (const x of src.matchAll(/\[\s*[a-zA-Z_$][\w$]*\.([a-zA-Z_$][\w$]*)\s*,\s*(?:[a-zA-Z_$][\w$]*\.([a-zA-Z_$][\w$]*)|'([a-z][a-zA-Z0-9_]*)')\s*\]/g)) {
+    for (const o of objs) {
+      const who = prop(o, x[1]);
+      if (!who || !(('n_' + who) in E)) continue;
+      const key = x[3] || prop(o, x[2]);
+      if (key) push(who, key, x.index, file + ':' + lineOf(x.index));
+    }
+  }
   // say('n_id', t('key')) / say('n_id', [t('key'), ...])
-  const S =/say\(\s*'n_([a-z0-9_]+)'\s*,\s*\[?\s*((?:t\('[a-z][a-zA-Z0-9_]*'\)\s*,?\s*)+)/g;
+  const S = /say\(\s*'n_([a-z0-9_]+)'\s*,\s*\[?\s*((?:t\('[a-z][a-zA-Z0-9_]*'\)\s*,?\s*)+)/g;
   while ((m = S.exec(src))) for (const k of m[2].matchAll(/t\('([a-z][a-zA-Z0-9_]*)'\)/g)) push(m[1], k[1], m.index, file + ':s' + m.index);
   // the films: say(at, 'id', 'key', d, ...), nb(at, 'key', d): one film is one group, in time order
   const film = [];
@@ -220,23 +234,6 @@ export function scan(entry, E) {
     grp.forEach((x, i) => { const nx = grp[i + 1]; push(x.id, x.key, x.t * 1000, file + (x.nb ? ':nb' : ':film'), { d: x.d, room: nx ? +(nx.t - x.t).toFixed(2) : x.d + 1.5 }); });
   }
   return out;
-}
-// DUBALL-271: the right-hand side of variable v's last assignment (`const v = …`, `let v = …`, `v = …`) within `back`
-// characters before position at, up to its ';' or line end at the outer level (brackets and strings skipped), or null
-function assignment(src, v, at, back) {
-  const lo = Math.max(0, at - back);
-  const m = [...src.slice(lo, at).matchAll(new RegExp('(?<![\\w$.])' + v.replace(/\$/g, '\\$') + '\\s*=(?![=>])', 'g'))].pop();
-  if (!m) return null;
-  let i = lo + m.index + m[0].length, d = 0;
-  const s = i;
-  for (; i < at; i++) {
-    const c = src[i];
-    if (c === '"' || c === "'" || c === '`') { for (i++; i < at && src[i] !== c; i++) if (src[i] === '\\') i++; continue; }
-    if (c === '(' || c === '[' || c === '{') d++;
-    else if (c === ')' || c === ']' || c === '}') { if (--d < 0) break; }
-    else if (d === 0 && (c === ';' || c === ',' || c === '\n')) break;
-  }
-  return src.slice(s, i);
 }
 // the chapter's people (npcDefs ids) for the idle lines of baseTalk
 function npcIds(file) {
@@ -289,8 +286,9 @@ export async function collect(chs, o = {}) {
   for (const [n, m] of Object.entries(M0.lines)) if (typeof m.words === 'string') had.set(m.key + '|' + lineKey(m.speaker, m.words), n);
   for (const x of found) (users[x.key] ||= new Set()).add(force[x.key] || x.id);
   for (const x of found) {
-    if (skip.has(x.key)) continue;
     const id0 = force[x.key] || x.id;
+    // (DUBALL-271: a skip may name one speaker's use of a key, 'tm_pilot@velo': the key stays for the others)
+    if (skip.has(x.key) || skip.has(x.key + '@' + id0)) continue;
     const sp = speakerOf('n_' + id0);
     if (!sp) continue;   // (no voice: signs, notes, machines)
     const v = E[x.key], list = Array.isArray(v) ? v : [v];

@@ -42,6 +42,23 @@ function argsOf(src, i) {
   out.push(src.slice(a, e).trim());
   return out;
 }
+// DUBALL-271: the right-hand side of variable v's last assignment (`const v = …`, `let v = …`, `v = …`) within `back`
+// characters before position at, up to its ';' or line end at the outer level (brackets and strings skipped), or null
+export function assignment(src, v, at, back) {
+  const lo = Math.max(0, at - back);
+  const m = [...src.slice(lo, at).matchAll(new RegExp('(?<![\\w$.])' + v.replace(/\$/g, '\\$') + '\\s*=(?![=>])', 'g'))].pop();
+  if (!m) return null;
+  let i = lo + m.index + m[0].length, d = 0;
+  const s = i;
+  for (; i < at; i++) {
+    const c = src[i];
+    if (c === '"' || c === "'" || c === '`') { for (i++; i < at && src[i] !== c; i++) if (src[i] === '\\') i++; continue; }
+    if (c === '(' || c === '[' || c === '{') d++;
+    else if (c === ')' || c === ']' || c === '}') { if (--d < 0) break; }
+    else if (d === 0 && (c === ';' || c === ',' || c === '\n')) break;
+  }
+  return src.slice(s, i);
+}
 // which top-level argument of the call whose '(' is at i holds position p (strings skipped)
 function argAt(src, i, p) {
   let d = 0, n = 0;
@@ -133,6 +150,45 @@ export function sideScan(E, files, scan, LBA3) {
     const got = new Set();
     for (const x of scan(f, E)) { resolved.push({ file: f, id: x.id, key: x.key, at: x.at, group: x.group, slot: x.slot, how: 'pair' }); got.add(x.key); }
     const H = helpers(src);
+    // DUBALL-271: a helper given its keys through a variable or a method, say([...first, inside, this.hint()]) with
+    // `const inside = f.k_sand ? 'k_door_sand' : 'k_door_dry'` and hint() { return 'k_door_hint' } (kesh.js), or
+    // c([cyc(['bu_od_steam', ...out])]) with `const out = ['bu_od_0']; out.push('bu_od_open')` (bu70.js): the keys
+    // quoted in that variable's assignment and pushes before the call, and in that method's return statements
+    for (const [name, defs] of Object.entries(H)) {
+      for (const m of src.matchAll(new RegExp('(?<![\\w$.])' + name.replace(/\$/g, '\\$') + '\\(', 'g'))) {
+        const open = m.index + m[0].length - 1;
+        const h = defs.filter((d) => d.at < open).pop();
+        if (!h || h.at === m.index || h.who == null) continue;
+        if (/^\s*\{/.test(src.slice(closeOf(src, open) + 1, closeOf(src, open) + 4)) || /=>\s*$/.test(src.slice(closeOf(src, open) + 1, closeOf(src, open) + 5))) continue;   // (its own definition)
+        const A = argsOf(src, open);
+        let who = typeof h.who === 'string' ? (h.who === 'npc' ? null : h.who) : null;
+        if (h.who && typeof h.who === 'object' && 'arg' in h.who) { const a = A[h.who.arg]; const l = a == null ? h.who.def : lit(a); who = l ? idOf(l) : null; }
+        if (h.who?.free) {
+          const back = src.slice(Math.max(h.at, open - 3000), open);
+          const cs = [...back.matchAll(/case '([a-z][\w]*)'\s*:/g)].pop();
+          const after = cs ? back.slice(cs.index) : '';
+          who = cs && ('n_' + cs[1]) in E && !/\n\s{2}(?:async\s+)?[a-zA-Z_$][\w$]*\s*\([^()]*\)\s*\{/.test(after) ? cs[1] : null;
+        }
+        if (!who || !('n_' + who in E)) continue;
+        const arg = (A[h.key] || '').replace(/'[^']*'/g, "''");
+        const keys = new Set();
+        for (const v of arg.matchAll(/(?<![\w$.'])([a-z_$][\w$]*)\b(?!\s*[(:])/g)) {
+          if (/^(t|f|g|h|this|true|false|null|undefined|first|done|after|id|npc|new|typeof)$/.test(v[1])) continue;
+          const st = assignment(src, v[1], open, 3000);
+          if (st) for (const k of st.matchAll(/'([a-z][a-zA-Z0-9_]*)'/g)) keys.add(k[1]);
+          const lo = Math.max(0, open - 3000);
+          for (const p of src.slice(lo, open).matchAll(new RegExp('(?<![\\w$.])' + v[1] + "\\.(?:push|unshift)\\(([^)]*)\\)", 'g'))) for (const k of p[1].matchAll(/'([a-z][a-zA-Z0-9_]*)'/g)) keys.add(k[1]);
+        }
+        for (const v of arg.matchAll(/this\.([a-zA-Z_$][\w$]*)\(/g)) {
+          const d = new RegExp('^ {2}' + v[1] + '\\([^)]*\\)\\s*\\{', 'm').exec(src);
+          if (!d) continue;
+          const body = src.slice(d.index, src.indexOf('\n  }', d.index) + 1 || d.index + 1500);
+          for (const r of body.matchAll(/return\s+([^;\n]*)/g)) for (const k of r[1].matchAll(/'([a-z][a-zA-Z0-9_]*)'/g)) keys.add(k[1]);
+        }
+        const lineAt = src.slice(0, open).split('\n').length;
+        for (const k of keys) if (keySet.has(k) && !got.has(k)) { resolved.push({ file: f, id: who, key: k, at: open, group: f + ':' + lineAt, how: 'indirect' }); got.add(k); }
+      }
+    }
     const pre = {};   // key -> the results of the prefix uses that cover it
     // the uses: a literal key, or a prefix a key is built from ('rs_' + id, `ro_${ph}_`)
     const uses = [];
