@@ -19,8 +19,7 @@
 // choices, as Settings' Back does. Keys: ↑ ↓ (d-pad, stick) move between rows, ← → change the row's choice, Enter / A
 // picks the next one; the mouse or a touch picks directly. The camera rows have a small drawing of where the camera sits
 // (an illustration, not the game's view: the house is a room, whose camera is its own whatever the choice).
-// HE-LTR: in Hebrew only the words turn; the rows, the choices' order and the buttons keep English's layout (dir="ltr" on
-// those boxes: css/style.css's plaintext rule, for elements without a dir, mirrored a flex or grid row in this Chromium).
+// HE-LTR: in Hebrew only the words turn (css/style.css's plaintext rule); rows, the choices' order and buttons as in English.
 import { t } from './i18n.js';
 import { keyFor, keyLabel, padName } from '../engine/input.js';
 import { padGlyph, Glyphs } from './padglyph.js';
@@ -34,15 +33,19 @@ const PAIR = { kbd: { controls: 'classic', camera: 'follow' }, pad: { controls: 
 const GRACE = 0.3;   // s after opening when menu presses are ignored (a key still down from skipping the film)
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const kbd = (s) => `<kbd>${esc(s)}</kbd>`;
+// key caps side by side as one left-to-right group (HE-LTR: inside a Hebrew sentence they keep English's order)
+const grp = (html) => `<span class="su-keys" dir="ltr">${html}</span>`;
+// the device a screen shows: a pad, the touch screen (on a touch device only), else the keyboard and mouse
+const devOf = (g, d) => (d === 'pad' ? 'pad' : d === 'touch' && g.touch ? 'touch' : 'kbd');
 
 const ROWS = `
-  <div class="su-row" dir="ltr" data-su="lang"><span class="su-label"></span><div class="su-body"><div class="seg" dir="ltr" data-setting="lang"><button data-v="en" lang="en" dir="ltr">English</button><button data-v="he" lang="he" dir="rtl">עברית</button></div><p class="su-x"></p></div></div>
-  <div class="su-row" dir="ltr" data-su="textSize"><span class="su-label"></span><div class="su-body"><div class="seg" dir="ltr" data-setting="textSize"><button data-v="normal"></button><button data-v="large"></button><button data-v="xl"></button></div><p class="su-x"></p></div></div>
-  <div class="su-row" dir="ltr" data-su="dev"><span class="su-label"></span><div class="su-body"><div class="su-dev cards" dir="ltr"><button data-dev="kbd"><b></b><small></small></button><button data-dev="pad"><b></b><small></small></button></div></div></div>
-  <div class="su-row" dir="ltr" data-su="padGlyphs"><span class="su-label"></span><div class="su-body"><div class="seg" dir="ltr" data-setting="padGlyphs"><button data-v="auto"></button><button data-v="xbox"></button><button data-v="ps"></button></div><p class="su-x"></p></div></div>
-  <div class="su-row" dir="ltr" data-su="controls"><span class="su-label"></span><div class="su-body"><div class="seg cards" dir="ltr" data-setting="controls"><button data-v="classic"><b></b><small></small></button><button data-v="modern"><b></b><small></small></button></div><p class="su-x"></p></div></div>
-  <div class="su-row" dir="ltr" data-su="camera"><span class="su-label"></span><div class="su-body"><div class="seg cards" dir="ltr" data-setting="camera"><button data-v="follow"><b></b><small></small></button><button data-v="lba"><b></b><small></small></button><button data-v="free"><b></b><small></small></button></div></div></div>
-  <div class="su-row" dir="ltr" data-su="camDist"><span class="su-label"></span><div class="su-body su-split" dir="ltr"><div class="su-col"><div class="seg" dir="ltr" data-setting="camDist"><button data-v="near"></button><button data-v="medium"></button><button data-v="far"></button></div><p class="su-x"></p></div><svg class="su-cam" viewBox="0 0 120 80" aria-hidden="true"></svg></div></div>`;
+  <div class="su-row" data-su="lang"><span class="su-label"></span><div class="su-body"><div class="seg" data-setting="lang"><button data-v="en" lang="en" dir="ltr">English</button><button data-v="he" lang="he" dir="rtl">עברית</button></div><p class="su-x"></p></div></div>
+  <div class="su-row" data-su="textSize"><span class="su-label"></span><div class="su-body"><div class="seg" data-setting="textSize"><button data-v="normal"></button><button data-v="large"></button><button data-v="xl"></button></div><p class="su-x"></p></div></div>
+  <div class="su-row" data-su="dev"><span class="su-label"></span><div class="su-body"><div class="su-dev cards"><button data-dev="kbd"><b></b><small></small></button><button data-dev="pad"><b></b><small></small></button><button data-dev="touch" class="hidden"><b></b><small></small></button></div></div></div>
+  <div class="su-row" data-su="padGlyphs"><span class="su-label"></span><div class="su-body"><div class="seg" data-setting="padGlyphs"><button data-v="auto"></button><button data-v="xbox"></button><button data-v="ps"></button></div><p class="su-x"></p></div></div>
+  <div class="su-row" data-su="controls"><span class="su-label"></span><div class="su-body"><div class="seg cards" data-setting="controls"><button data-v="classic"><b></b><small></small></button><button data-v="modern"><b></b><small></small></button></div><p class="su-x"></p></div></div>
+  <div class="su-row" data-su="camera"><span class="su-label"></span><div class="su-body"><div class="seg cards" data-setting="camera"><button data-v="follow"><b></b><small></small></button><button data-v="lba"><b></b><small></small></button><button data-v="free"><b></b><small></small></button></div></div></div>
+  <div class="su-row" data-su="camDist"><span class="su-label"></span><div class="su-body su-split"><div class="su-col"><div class="seg" data-setting="camDist"><button data-v="near"></button><button data-v="medium"></button><button data-v="far"></button></div><p class="su-x"></p></div><svg class="su-cam" viewBox="0 0 120 80" aria-hidden="true"></svg></div></div>`;
 
 const CSS = `
 #setup { gap: 10px; }
@@ -67,6 +70,8 @@ const CSS = `
 #setup p.su-x { margin: 0; max-width: none; font-size: 13px; line-height: 1.35; color: var(--ink); text-shadow: 1px 1px 0 #000, 0 0 4px #000; }
 #setup p.su-x:empty { display: none; }
 #setup kbd { font-size: 0.92em; }
+#setup .su-keys { display: inline-block; unicode-bidi: isolate; white-space: nowrap; }
+#setup .su-keys kbd { margin-inline-end: 4px; }
 #setup .su-cam { flex: none; width: 120px; height: 80px; }
 #setup .su-cam .g { fill: rgba(70, 110, 60, 0.35); stroke: rgba(255, 255, 255, 0.45); }
 #setup .su-cam .tw { fill: #7fc4ff; stroke: #fff; stroke-width: 1.2; }
@@ -87,7 +92,8 @@ body.xl-text #setup .su-label { font-size: 20px; }
 body.xl-text #setup .seg button, body.xl-text #setup .su-dev button, body.xl-text #setup .cards b { font-size: 18px; }
 body.xl-text #setup .cards small, body.xl-text #setup p.su-x { font-size: 16.5px; }
 body.xl-text #setup p.su-sub { font-size: 19px; }
-@media (max-height: 600px) { #setup { padding-top: 10px; padding-bottom: 10px; gap: 6px; } #setup h1 { font-size: 24px; } #setup p.su-sub { font-size: 13px; } #setup .su-row { padding: 4px 12px; } #setup .su-cam { width: 96px; height: 64px; } #setup .su-menu button { padding: 8px 18px; font-size: 16px; } }
+@media (max-height: 600px) { #setup { padding-top: 8px; padding-bottom: 8px; gap: 5px; } #setup h1 { font-size: 22px; } #setup p.su-sub { font-size: 13px; } #setup .su-row { padding: 3px 12px; } #setup .cards button { padding: 4px 9px; } #setup .su-cam { width: 78px; height: 52px; } #setup .su-menu button { padding: 7px 18px; font-size: 16px; } }
+@media (max-height: 600px) { #setup.su-tall .su-row[data-su="padGlyphs"] p.su-x { display: none; } #setup.su-tall .cards small { font-size: 11.5px; line-height: 1.25; } }
 @media (max-height: 440px) { #setup h1 { display: none; } #setup .seg button, #setup .su-dev button { min-height: 26px; padding: 3px 6px; font-size: 13px; } #setup .cards small, #setup p.su-x { font-size: 11.5px; } }
 @media (max-width: 600px) { #setup .su-row { grid-template-columns: 1fr; row-gap: 4px; } #setup .cards { flex-wrap: wrap; } #setup .cards button { flex-basis: 40%; } }
 @media (prefers-reduced-motion: reduce) { #setup .su-row.sel { animation: none; background-position: 0 50%; } }`;
@@ -115,7 +121,7 @@ export class Setup248 {
     const el = document.createElement('div');
     el.id = 'setup'; el.className = 'screen hidden'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-labelledby', 'su-h');
     el.innerHTML = `<h1 id="su-h"></h1><p class="su-sub"></p><div class="su-panel lba-frame">${ROWS}</div>
-      <div class="menu su-menu" dir="ltr"><button data-act="su_defaults"></button><button data-act="su_start"></button></div>`;
+      <div class="menu su-menu"><button data-act="su_defaults"></button><button data-act="su_start"></button></div>`;
     document.querySelector('#settings')?.after(el);
     this.el = el;
     // the device picked by hand (not a stored setting: main.js's click handler leaves it to here)
@@ -148,7 +154,7 @@ export class Setup248 {
     if (!this.el) return;
     s.setupSeen = 1; delete s.setupDue; g.saveSettings();   // (shown once: marked as it opens)
     this.first = first;
-    this.dev = g.input.lastDevice === 'pad' ? 'pad' : 'kbd'; this._ld = g.input.lastDevice;
+    this.dev = devOf(g, g.input.lastDevice); this._ld = g.input.lastDevice;
     if (first) {
       g.pausedFrom = g.state === 'pause' ? g.pausedFrom || 'play' : g.state;   // (what Start returns to, as Resume does)
       g.setState('pause');   // (the world waits; a story's change of state meanwhile is kept for Start: main.js setState)
@@ -187,10 +193,10 @@ export class Setup248 {
   // undo the pick on the next frame
   pickDev(d) {
     const g = this.g, s = g.settings, I = g.input;
-    this.dev = d === 'pad' ? 'pad' : 'kbd';
+    this.dev = devOf(g, d);
     this._ld = I.lastDevice;
     if (I.lastDevice === 'pad' || I.lastDevice === 'kbd') g._ctrlDev = I.lastDevice;
-    if (s.autoControls === 'on') { const p = PAIR[this.dev]; if (s.controls !== p.controls || s.camera !== p.camera) { Object.assign(s, p); g.applySettings(); } }
+    if (s.autoControls === 'on' && PAIR[this.dev]) { const p = PAIR[this.dev]; if (s.controls !== p.controls || s.camera !== p.camera) { Object.assign(s, p); g.applySettings(); } }
     g.syncSettingsUI();   // (it calls sync)
   }
 
@@ -199,7 +205,7 @@ export class Setup248 {
     const g = this.g, i = g.input;
     // the device really used changed (a pad's button, the keyboard): the keys named follow it, and Controls by Device's
     // pair (main.js controlsByDevice ran before this) shows in the rows
-    if (i.lastDevice !== this._ld) { this._ld = i.lastDevice; if (i.lastDevice === 'pad' || i.lastDevice === 'kbd') this.dev = i.lastDevice; this.sync(); }
+    if (i.lastDevice !== this._ld) { this._ld = i.lastDevice; this.dev = devOf(g, i.lastDevice); this.sync(); }
     if (g.time - this.openT < GRACE) { i.clearEdges?.(); return false; }
     if (i.menu('back')) { g.audio?.play?.('select'); this.close(); return true; }
     if (!btns.length) return false;
@@ -232,7 +238,7 @@ export class Setup248 {
   }
   sync() {
     const el = this.el; if (!el) return;
-    const g = this.g, s = g.settings, I = g.input, pad = this.dev === 'pad', style = I.style();
+    const g = this.g, s = g.settings, I = g.input, pad = this.dev === 'pad', touch = this.dev === 'touch', style = I.style();
     const q = (sel) => el.querySelector(sel), row = (k) => q(`.su-row[data-su="${k}"]`);
     const txt = (e, s2) => { if (e && e.textContent !== s2) e.textContent = s2; };
     const html = (e, h) => { if (e && e._h !== h) { e._h = h; e.innerHTML = h; } };
@@ -253,23 +259,25 @@ export class Setup248 {
     for (const b of row('dev').querySelectorAll('button')) {
       const d = b.dataset.dev, on = d === this.dev;
       b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
+      if (d === 'touch') b.classList.toggle('hidden', !g.touch);
       txt(b.querySelector('b'), t('su_dev_' + d));
       html(b.querySelector('small'), this.line('su_dev_' + d + '_h', { k: d === 'pad' ? pg('menu') : menuKey }));
     }
     row('padGlyphs').classList.toggle('hidden', !pad);
+    el.classList.toggle('su-tall', pad);   // (the pad's extra row: the rows a little tighter on a short screen)
     row('padGlyphs').querySelectorAll('button').forEach((b) => txt(b, t('pg_' + b.dataset.v)));
     html(row('padGlyphs').querySelector('.su-x'), esc(t('set_h_pg_' + (s.padGlyphs === 'xbox' || s.padGlyphs === 'ps' ? s.padGlyphs : 'auto'))));
     // movement: each card says what it means; under them, the keys that move him now (the scheme's, rebound ones included)
     for (const b of row('controls').querySelectorAll('button')) { txt(b.querySelector('b'), t('ctrl_' + b.dataset.v)); html(b.querySelector('small'), esc(t('su_mv_' + b.dataset.v + '_h'))); }
-    const mv = pad ? pg('ls') : ['up', 'left', 'down', 'right'].map((a) => kbd(keyLabel(keyFor(a)))).join(' ');
-    html(row('controls').querySelector('.su-x'), this.line('su_move_keys', { k: mv }));
+    const mv = pad ? pg('ls') : grp(['up', 'left', 'down', 'right'].map((a) => kbd(keyLabel(keyFor(a)))).join(' '));
+    html(row('controls').querySelector('.su-x'), touch ? esc(t('su_move_touch')) : this.line('su_move_keys', { k: mv }));
     // camera: Free is offered with a pad (or when it is the camera already)
     for (const b of row('camera').querySelectorAll('button')) {
       const v = b.dataset.v;
       txt(b.querySelector('b'), t('cam_' + v));
       if (v === 'free') {
-        b.classList.toggle('hidden', !pad && s.camera !== 'free');
-        html(b.querySelector('small'), pad ? this.line('su_cam_free_pad_h', { k: pg('rs') }) : this.line('su_cam_free_kbd_h', { l: kbd(keyLabel(keyFor('camL'))), r: kbd(keyLabel(keyFor('camR'))) }));
+        b.classList.toggle('hidden', !pad && !touch && s.camera !== 'free');
+        html(b.querySelector('small'), pad ? this.line('su_cam_free_pad_h', { k: pg('rs') }) : touch ? esc(t('su_cam_free_touch_h')) : this.line('su_cam_free_kbd_h', { k: grp(`${kbd(keyLabel(keyFor('camL')))} / ${kbd(keyLabel(keyFor('camR')))}`) }));
       } else html(b.querySelector('small'), esc(t('su_cam_' + v + '_h')));
     }
     row('camDist').querySelectorAll('button').forEach((b) => txt(b, t('cd_' + b.dataset.v)));

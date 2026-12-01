@@ -26,7 +26,7 @@ if (ONLY.includes('A')) {
   const st = () => ev(() => ({ state: game.state, screen: game.screen, sel: game.menuSel, selRow: document.querySelector('#setup .sel')?.dataset.su || document.querySelector('#setup .sel')?.dataset.act, s: { lang: game.settings.lang, textSize: game.settings.textSize, controls: game.settings.controls, camera: game.settings.camera, camDist: game.settings.camDist, autoControls: game.settings.autoControls, padGlyphs: game.settings.padGlyphs } }));
   // the value Settings' own chip shows for a setting (the one source of truth)
   const inSettings = (k) => ev((k) => document.querySelector(`#settings .seg[data-setting="${k}"] button.on`)?.dataset.v, k);
-  const shot = async (name) => { if (SHOTS) await page.screenshot({ path: `${SHOTS}/${name}.png` }); };
+  const shot = async (name) => { if (SHOTS) await page.screenshot({ path: `${SHOTS}/${name}.png`, timeout: 180000 }); };
   // the screen's own layout: no option's words cut, nothing outside the window
   const fits = () => ev(() => {
     const el = document.querySelector('#setup'), bad = [];
@@ -38,6 +38,8 @@ if (ONLY.includes('A')) {
     for (const b of el.querySelectorAll('.cards small')) if (b.offsetParent && b.scrollHeight > b.clientHeight + 1 && getComputedStyle(b).overflow === 'hidden') bad.push(['cut', b.textContent]);
     return bad;
   });
+  const lastInView = () => ev(() => { const k = game.setup248.items().findIndex((e) => e.dataset.su === 'camDist'); game.menuSel = k; game.focusMenu(true); const p = document.querySelector('#setup .su-panel').getBoundingClientRect(), r = document.querySelector('#setup [data-su="camDist"]').getBoundingClientRect(); const v = [Math.round(p.top), Math.round(p.bottom), Math.round(r.top), Math.round(r.bottom)]; game.menuSel = 0; game.focusMenu(true); return v; });
+  const inView = (v) => v[2] >= v[0] - 1 && v[3] <= v[1] + 1;
   await open(page, '?nocine&setup248=1');
   const boot = await ev(() => ({ due: game.settings.setupDue, btn: !!document.querySelector('#settings .menu [data-act="su_open"]'), screen: !!document.querySelector('#setup') }));
   check('A: a fresh profile with the switch is due the Quick Setup; Settings has its button; the screen is built hidden', boot.due === 1 && boot.btn && boot.screen && JSON.stringify(await shownList(ev)) === '["title"]', boot);
@@ -52,6 +54,8 @@ if (ONLY.includes('A')) {
   check('A: the defaults are lit: English, Normal, Keyboard + mouse, Classic, Follow, Far', await ev(() => ['lang', 'textSize', 'controls', 'camera', 'camDist'].map((k) => document.querySelector(`#setup .seg[data-setting="${k}"] button.on`)?.dataset.v).join() + ',' + document.querySelector('#setup .su-dev button.on')?.dataset.dev) === 'en,normal,classic,follow,far,kbd');
   await shot('en-kbd');
   check('A: 960×540, English: nothing cut or outside the window', (await fits()).length === 0, await fits());
+  const sc = await ev(() => { const p = document.querySelector('#setup .su-panel'); return [p.scrollHeight, p.clientHeight]; });
+  check('A: 960×540, keyboard, normal text: every row in view without scrolling', sc[0] <= sc[1] + 1, sc);
   // held keys do nothing to the world
   const p0 = await ev(() => [game.hero.pos.x, game.hero.pos.z]);
   await page.keyboard.down('KeyW'); await step(1.0); await page.keyboard.up('KeyW');
@@ -89,12 +93,19 @@ if (ONLY.includes('A')) {
   const same = {}; for (const k of ['camera', 'camDist', 'controls', 'textSize']) same[k] = await inSettings(k);
   check('A: Settings shows the same values (one source of truth)', same.camera === 'lba' && same.camDist === 'near' && same.controls === 'modern' && same.textSize === 'xl', same);
   check('A: Extra large text: nothing cut or outside the window', (await fits()).length === 0, await fits());
+  const sv = await lastInView();
+  check('A: Extra large text: the panel scrolls, and the selected last row is brought into view', inView(sv), sv);
   await shot('en-kbd-xl');
   await pickA('textSize', 'normal');
   // Hebrew: the screen's words in Hebrew, the page left to right
   await pickA('lang', 'he');
   const h1 = await ev(() => ({ lang: game.settings.lang, html: document.documentElement.lang, dir: document.documentElement.dir, h1: document.querySelector('#setup h1').textContent, start: document.querySelector('#setup [data-act="su_start"]').textContent, follow: document.querySelector('#setup [data-v="follow"] small').textContent, set: document.querySelector('#settings [data-act="su_open"]').textContent }));
   check('A: Hebrew: the language at once, the screen\'s and Settings\' words in Hebrew, the page stays dir=ltr', h1.lang === 'he' && h1.html === 'he' && h1.dir === 'ltr' && /[֐-׿]/.test(h1.h1 + h1.start + h1.follow + h1.set), h1);
+  const ltr = await ev(() => { const x = (e) => Math.round(e.getBoundingClientRect().left); const row = document.querySelector('#setup [data-su="textSize"]'); return { chips: [...row.querySelectorAll('.seg button')].map(x), label: x(row.querySelector('.su-label')), body: x(row.querySelector('.su-body')), menu: [...document.querySelectorAll('#setup .su-menu button')].map((b) => [b.dataset.act, x(b)]) }; });
+  check('A: Hebrew (HE-LTR): only the words turn: the label column left of the choices, Normal / Large / Extra large left to right, Use Defaults left of Start', ltr.chips[0] < ltr.chips[1] && ltr.chips[1] < ltr.chips[2] && ltr.label < ltr.body && ltr.menu[0][0] === 'su_defaults' && ltr.menu[0][1] < ltr.menu[1][1], ltr);
+  await pickA('controls', 'modern');
+  const hk = await ev(() => [...document.querySelectorAll('#setup [data-su="controls"] .su-x .su-keys kbd')].map((k) => [k.textContent, Math.round(k.getBoundingClientRect().left)]));
+  check('A: Hebrew (HE-LTR): Modern\'s keys read W A S D left to right inside the Hebrew line', hk.map((k) => k[0]).join('') === 'WASD' && hk.every((k, i) => i === 0 || k[1] > hk[i - 1][1]), hk);
   // back to the defaults' look for the pictures
   await pickA('camera', 'follow'); await pickA('camDist', 'far'); await pickA('controls', 'classic');
   check('A: Hebrew: nothing cut or outside the window', (await fits()).length === 0, await fits());
@@ -105,6 +116,8 @@ if (ONLY.includes('A')) {
   const d1 = await ev(() => ({ on: document.querySelector('#setup .su-dev button.on')?.dataset.dev, glyph: document.querySelector('#setup [data-dev="pad"] small kbd.pg')?.dataset.pg, free: !document.querySelector('#setup .seg[data-setting="camera"] [data-v="free"]').classList.contains('hidden'), names: !document.querySelector('#setup [data-su="padGlyphs"]').classList.contains('hidden'), move: document.querySelector('#setup [data-su="controls"] .su-x kbd.pg')?.dataset.pg, rows: game.setup248.items().map((e) => e.dataset.su || e.dataset.act), s: [game.settings.controls, game.settings.camera, game.settings.autoControls] }));
   check('A: Gamepad: the card lit, its Menu button as a glyph, the left stick named for moving, Button Names and the Free camera offered; Movement and Camera kept (picked by hand: Controls by Device off)', d1.on === 'pad' && d1.glyph === 'menu' && d1.move === 'ls' && d1.free && d1.names && d1.rows.includes('padGlyphs') && d1.s.join() === 'classic,follow,off', d1);
   await shot('he-pad');
+  const pv = await lastInView();
+  check('A: the pad\'s layout (one row more), Hebrew, 960×540: the selected last row is in view', inView(pv), pv);
   await pickA('padGlyphs', 'ps');
   const d2 = await ev(() => [game.settings.padGlyphs, document.querySelector('#setup [data-dev="pad"] small kbd.pg')?.textContent]);
   check('A: Button Names ✕ ○ □ △ (the setting, at once): the menu button reads Options', d2[0] === 'ps' && d2[1] === 'Options', d2);
@@ -113,6 +126,11 @@ if (ONLY.includes('A')) {
   check('A: English, gamepad: nothing cut or outside the window', (await fits()).length === 0, await fits());
   await pickA('padGlyphs', 'auto');
   await page.click('#setup .su-dev button[data-dev="kbd"]'); await step(0.05);
+  await page.setViewportSize({ width: 640, height: 360 }); await step(0.1);
+  const small = { fits: await fits(), last: await lastInView() };
+  await shot('en-640');
+  check('A: 640×360: nothing cut or outside the window, the panel scrolls and the selected last row is in view', small.fits.length === 0 && inView(small.last), small);
+  await page.setViewportSize({ width: 960, height: 540 }); await step(0.1);
   // Use Defaults: the defaults back, the screen gone, play; the key that closed it does nothing in play
   await pickA('camera', 'lba'); await pickA('textSize', 'large');
   await page.click('#setup [data-act="su_defaults"]'); await step(0.1);
@@ -204,12 +222,13 @@ if (ONLY.includes('C')) {
   let r = null;
   for (let i = 0; i < 120; i++) { r = await ev(() => { game.step(0.05); return { state: game.state, screen: game.screen, cine: !!game.cine, lang: game.settings.lang, textSize: game.settings.textSize }; }); if (r.screen === 'setup' && !r.cine) break; await page.waitForTimeout(100); }
   await ev(() => window.P.holdFor(['KeyE'], 0.5));
+  await page.waitForTimeout(400);   // (the skip's dip to black lifts on a 40 ms timer after the end state: cinematic.js complete)
   const r2 = await ev(() => ({ state: game.state, screen: game.screen, lang: game.settings.lang, textSize: game.settings.textSize, controls: game.settings.controls, fade: document.querySelector('#fade').classList.contains('on') }));
   check('C: after the film (skipped), the Quick Setup comes up as control comes back; E held does not change or close it', r?.screen === 'setup' && !r.cine && r2.state === 'pause' && r2.screen === 'setup' && r2.lang === 'en' && r2.textSize === 'normal' && r2.controls === 'classic' && !r2.fade, { r, r2 });
-  if (SHOTS) { await page.waitForTimeout(700); await page.screenshot({ path: `${SHOTS}/film.png` }); }
-  await page.keyboard.press('Escape'); await ev(() => game.step(0.1));
-  const r3 = await ev(() => [game.state, game.screen]);
-  check('C: Esc closes it keeping the choices: play', r3[0] === 'play' && r3[1] === null, r3);
+  if (SHOTS) { await page.waitForTimeout(700); await page.screenshot({ path: `${SHOTS}/film.png`, timeout: 180000 }); }
+  await page.click('#setup [data-act="su_start"]'); await ev(() => game.step(0.1));
+  const r3 = await ev(() => [game.state, game.screen, document.querySelector('#hud').classList.contains('busy')]);
+  check('C: Start closes it keeping the choices: play, the HUD back', r3[0] === 'play' && r3[1] === null && !r3[2], r3);
   await browser.close();
 }
 done();
