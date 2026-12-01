@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # PUZZLES-206: the before/after sheet for the user from tests/puzzles206.mjs's pictures (SHOTS=dir).
 #   python3 tools/puzzles206-sheet.py <shots dir> captures/puzzles-206/sheet-a.jpg
-# Three rows (A: the well's lid puzzle, the lid's two halves (the default), B: the Whispering Cliffs), the "before" (switch off) first, then the new puzzle's moments.
+# Four rows (A: the well's lid puzzle; the lid before and as two halves (the default); B: the Whispering Cliffs), the "before" (switch off) first, then the new puzzle's moments.
 import sys
 from PIL import Image, ImageDraw, ImageFont
 
@@ -13,10 +13,15 @@ ROWS = [
         ('a-on-2-miss', 'AFTER: a kick from the side only thuds'),
         ('a-on-3-open', 'AFTER: kicked at the weak hinge: open'),
     ]),
-    ('Lid  The well\'s lid in two halves (the default, both modes)', [
-        ('l-1-closed', 'closed (stuck), the hinges on the outer edges'),
-        ('l-2-mid', 'kicked: both halves swing up and out'),
-        ('l-3-open', 'open, each half leaning out'),
+    # (the "before" pair: the same views taken once with the base's story/prologue.js put back for one boot)
+    ('Lid  BEFORE: the one lid (the base\'s prologue.js)', [
+        ('l-0-closed', 'BEFORE: closed, one lid hinged at the back'),
+        ('l-0-open', 'BEFORE: open, swung up at the back'),
+    ]),
+    ('Lid  AFTER: two halves (the default, both modes)', [
+        ('l-1-closed', 'AFTER: closed, the seam down the middle'),
+        ('l-2-mid', 'AFTER: kicked, both halves swing up and out'),
+        ('l-3-open', 'AFTER: open, each half leaning out'),
     ]),
     ('B  Chapter 2, the Whispering Cliffs', [
         ('b-off-1-target', 'BEFORE: one glowing target, "hit it"'),

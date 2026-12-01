@@ -101,7 +101,9 @@ better". This is **not** behind the switch: the lid's look and its opening are t
   camera's view of it.
 - **Cost**:
   - each half is one merged mesh (`mergeStatic` with `retex`: wood, bands, ring and hinge with their roughness in the
-    vertices). Two halves make two draws, where the one lid was two (its wood and its bands). Source-reviewed only: not measured in a frame;
+    vertices). Counted in the game (stuck, padlock off): the one lid was 4 meshes, the two halves are 1 each, 2 in
+    all. The frame's draws at the spot, from the front, the same for both: 190 shown, 189 hidden, 191 shown again
+    (one boot each, the one lid from the base's `prologue.js` put back for that boot only);
   - the padlock is one draw while it is there (was two: its iron and its hasp).
 - **Files**: `story/prologue.js` (`LID_SWING`, `buildLid`, `lidOpenTo`, `setLid`, the swing in `update`).
 
@@ -145,8 +147,8 @@ glowing orange and its board rocking. One ball raises the stones.
   other lines say nothing of her.
 - **Completion**: the `target` flag, exactly as before.
 - **Flag** (new): `p206_postMiss`, the misses.
-- **Cost**: the two old targets and the three ropes are one merged group of three meshes (the plain parts, the
-  straw, and the painted faces sharing the live target's texture). Measured at the spot with the group shown against
+- **Cost**: the two old targets and the three ropes are one merged group, three meshes after merging (the painted
+  faces share the live target's texture). Measured at the spot with the group shown against
   hidden: +2 and +3 draws (two readings, 143 and 144 against 141), within ±3. The gust's dust uses the particle
   system already drawn.
 - **Once a session**: the arrival line and the gust line are said once a session; after a reload they come once more.
@@ -183,6 +185,18 @@ The bot knows the solution. That shows the puzzles work; it does not show that a
 | `SERVE=1 node tests/well-71.mjs` (default) | **30/30** | The well's room after the lid, the crystals, the strainer. |
 | `SERVE=1 QUERY=puzzles206=1 node tests/well-town.mjs` | **32/32** | The switch's journal line, toast, the kick spot, the old save. |
 | `SERVE=1 QUERY=puzzles206=1 node tests/chapter1.mjs` | **34/34** | The objective's line for the cliffs; the valves by their wheels. |
+
+**Not verified**:
+
+- a person's play, and muted play (every clue is also a line or a sight, by design);
+- the fists' or the glove's punch into the stuck lid (`meleeHit` → `kickLid206`); only the kick by E was driven;
+- Gilbert asked twice with no miss (the `p206_gilAsk` path);
+- the cliffs' 90 s floor (the live hoop lit with no miss);
+- a resident stopped inside the weak hinge's arc (`tibbo_well`'s stop is about 51 degrees off the hinge; the arc test
+  sampled ±0.5 rad);
+- `well-town.mjs` in the default mode (it ran with the switch on);
+- the geometry scanners (`overlaps`, `place-scan`, `inside-out`) on the new default lid;
+- the playthrough segments 01 and 04 (§ checkpoint).
 
 The first runs of `puzzles206.mjs` found two faults in the test itself, both fixed:
 
@@ -264,7 +278,9 @@ shots are not committed).
 - **Row A**:
   - before: the lid stuck, any kick opens it;
   - after: the pull, with one hinge's flakes (staged for the picture); a kick from the side that only thuds; the lid open.
-- **Row "Lid"** (the default, both modes): the two halves closed, mid-swing after the kick, and open.
+- **Rows "Lid"** (the default, both modes):
+  - before: the one lid, closed and open (one boot with the base's `story/prologue.js` put back, then restored);
+  - after: the two halves closed, mid-swing after the kick, and open.
 - **Row B**:
   - before: one glowing target;
   - after: three alike; a gust as the live board jerks; the right one hit, the stones up.

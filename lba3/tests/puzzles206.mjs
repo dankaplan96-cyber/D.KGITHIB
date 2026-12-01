@@ -1,14 +1,16 @@
 // PUZZLES-206 (docs/lba-maturity/PUZZLES-206A.md; ?puzzles206=1, src/game/puzzles206.js): two "told, then one press" beats
 // made into watch-then-act puzzles, each solved with the switch on and its old way confirmed with it off (?puzzles206=old),
 // and saves crossing the switch.
-//   A  chapter 1, the well's rusted lid (story/prologue.js). ON: pulled (E), the padlock gone, one hinge squeaks and flakes
-//      and Twinsen says so; the journal keeps it; pulled again it squeaks again; in Aggressive a kick from the front only
-//      thuds (and the weak hinge squeaks in answer), the first miss line; a save there and Continue; Gilbert now says "kick
-//      the one that complains"; a kick from the side away from the hinges: the second miss line; a kick from the weak
-//      hinge's side opens it (the old outcome, pr_lidOpen); staged back, a third miss anywhere shakes it loose (the floor).
-//      The kick prompt is a kick (not Gilbert's or Mira's talk) all along the weak hinge's arc. OFF: no squeak line, the
-//      kick from the front opens it. A save taken mid-puzzle ON loads OFF (any kick) and one taken OFF loads ON (the pull
-//      squeaks, the front kick thuds).
+//   A  chapter 1, the well's rusted lid (story/prologue.js), in two halves (LID-HALVES, the default): the weak hinge is
+//      the front half's (−z). ON: pulled (E), the padlock gone, one hinge squeaks and flakes and Twinsen says so; the
+//      journal keeps it; pulled again it squeaks again; in Aggressive a kick from the side (by the roof's post) only
+//      thuds (and the weak hinge squeaks in answer), the first miss line; a save there and Continue; Gilbert now says
+//      "kick the one that complains"; a kick from the back (the sound hinge's side): the second miss line; a kick from the
+//      front (the weak hinge's side) opens it (the old outcome, pr_lidOpen); staged back, a third miss from the side
+//      shakes it loose (the floor). The kick prompt is a kick (not a resident's talk) along the weak hinge's arc. OFF: no
+//      squeak line, a kick from the front opens it; both halves swing out together (closed, mid-swing, open) and are open
+//      after a load. A save taken mid-puzzle ON loads OFF (any kick) and one taken OFF loads ON (the pull squeaks, a kick
+//      from the side thuds).
 //   B  chapter 2, the Whispering Cliffs (cliffs206.js, world.js, chapter1.js). ON: Mira passes on only the saying; the
 //      objective asks for the right old target; three targets alike (dull hoops, the ball's curve offered to all three, no
 //      rocking); walking up, Twinsen asks which one; a gust: the whistle, the grind under the edge, the live board jerks,
@@ -131,11 +133,11 @@ if (ONLY.includes('A')) {
   const lk3 = await lid();
   is('A ON INPUT: a kick from the weak hinge\'s side: the lid swings open (pr_lidOpen), "years of rust, one kick"', { k3, lk3 }, (v) => v.lk3.open && v.lk3.rot > 1.5 && has(v.k3.said, /one kick/));
   if (SHOTS) { await ev(() => { const w = game.world.well; T.tp(w.x + 1.2, w.z - 2.7, w.x, w.z); }); await shot('a-on-3-open'); }
-  // the floor: staged back to two misses, a third kick from the front shakes it loose
+  // the floor: staged back to two misses, a third kick from the side (away from the weak hinge) shakes it loose
   await ev(() => { const C = game.story.chapters[0], f = game.flags; f.pr_lidOpen = false; f.pr_lidStuck = true; f.p206_lidMiss = 2; C.setLid('stuck'); game.step(0.2); });
   iso('staged back: the lid stuck, two misses');
   const k4 = await kickFrom(-Math.PI / 2);
-  is('A ON INPUT: the third miss (from the front) shakes the weak hinge loose: the lid opens, its own line', { k4, l: await lid() }, (v) => v.l.open && has(v.k4.said, /shook the weak hinge loose/));
+  is('A ON INPUT: the third miss (from the side) shakes the weak hinge loose: the lid opens, its own line', { k4, l: await lid() }, (v) => v.l.open && has(v.k4.said, /shook the weak hinge loose/));
 
   // ---------------------------------------------------------------- saves across the switch
   await boot(false, 'continue', S1);
