@@ -724,11 +724,17 @@ need one file per speaker: they stay text (`silent`). The children's play (`rp_`
 `eleven_multilingual_v2` (12,958). The account charged about 0.42 to 0.58 of the characters sent; it is shared with
 KIDVOICE-270. Every voiced speaker is cast: 4,550 spoken lines of 295 speakers.
 
-**Left** (credits ran out: 218,124 of 219,929 used on 1.12):
+After merging KIDVOICE-270, the 12 children's lines that still had no file (BUGS-267's pond and pier lines, the
+dinner's, the thanks, Tim's epilogue lines; 690 characters) were rendered in their new voices on `eleven_v4`.
+`tests/dub-all.mjs` 3 now: 4,532 spoken lines of 295 speakers, every speaker cast, **every line with its file**, every
+key placed; it fails only on the files not yet on `eleven_v4`.
+
+**Left** (credits ran out: 219,035 of 219,929 used on 1.12):
 - 1,989 lines (148,509 characters) still on `eleven_multilingual_v2`, children excluded, in the order of
   `dub.mjs dub --except arthur,tim,lulu` (the story chapters' residents first, then the side lines by tier). At the
   measured rate that is about 62,000 account characters.
-- Arthur, Tim and Lulu: 153 lines (9,521 characters), 8 of them with no file yet (476): KIDVOICE-270's.
+- Arthur, Tim and Lulu: KIDVOICE-270 rendered their 145 lines (9,045 characters) on `eleven_multilingual_v2`; under
+  the all-v4 rule they are to be made again too (`dub.mjs dub --only arthur,tim,lulu`, about 4,000 account characters).
 - New child lines rendered here, for the same pitch and formant shift: `ih_leya_*` (7), `ih_joss_*` (6), Tali's
   `ow_c1_hint`, `ow_c2_hint`, `ow_c3_hint`, `ow_c3b_hint`, `ow_ring_5`, `ow_ring_15`, `ow_ring_30`, `w8t_ow_tali`, and
   Pim's `w8t_pim`.
