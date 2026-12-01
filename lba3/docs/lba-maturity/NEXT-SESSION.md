@@ -1,3 +1,5 @@
+> **Vesk's harbour speech shot (the user's photo, 1.12: "look how cluttered this shot is"):** Vesk is tiny in the middle, behind a signpost pole, the ferry board, a lamp, a luggage cart, a bench, and a townsperson's head fills the right foreground. Reframe that talk's camera (closer on Vesk, a clear line of sight, the foreground listener out of frame or behind), and check the other speech/cutscene shots in crowded places the same way.
+
 > **The well lid (the user, photo, v188, not urgent):** the two halves standing up on both sides look odd and leave no side to climb in from. His idea: the two halves hinged together, folding like an accordion to ONE side (the far side, away from where Twinsen stands), leaving the near side open. Fold this into APPROVALS-1's lid work (its WIP 6aa21ceb has the back half lifting away, the front hanging under it).
 
 > **CRITICAL FIRST (P264):** fullscreen → exit → fullscreen again = black screen and crash (v187). Suspect MENU-BTN's fullscreen pause or the resize/context-lost path; reproduce, fix, release.
