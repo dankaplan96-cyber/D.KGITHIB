@@ -6,7 +6,8 @@
 // them at the walk's height; the outer parapet's collider stands 1.9 m (a jump cleared the drawn 0.87 m).
 //   A  he walks in by keys from the room's door to the east walk
 //   B  at every part of the edge (the east walk at seven places along it, between and at the old stumps; the south walk at
-//      three; the south-east corner; the south-west corner's columns; the north end by the office): walk, Athletic run,
+//      three; the south-east corner; the south-west corner's columns; the north end by the office; the upper walk's east end
+//      at the two old pits, x 36): walk, Athletic run,
 //      and Athletic run + jump at the edge by keys, in Classic and in Modern controls; never below the walk, never
 //      over the parapet, never a fall; then back the other way by keys, moving freely
 //   C  the photos' places: shots of the east walk and the corner by the office (SHOTS=dir, default
@@ -65,7 +66,7 @@ await ev(() => {
     return { keys: k, from: [s0.x, s0.z], to: [s1.x, s1.z], low: +low.toFixed(2), high: +high.toFixed(2), yc: s1.yc, fell: falls.length > f0, room: s1.room, moved: +Math.hypot(s1.x - s0.x, s1.z - s0.z).toFixed(2) };
   };
   // stand him at a cell (staged: the start of a probe), facing a, settled
-  const at = (x, z, a = 0) => { const w = C(x, z); h.pos.set(w.x, G.physics.groundAt(w.x, w.z, 5 * CH + 1.2), w.z); h.angle = a; h.vel?.set(0, 0); h.vy = 0; G.step(0.4); return st(); };
+  const at = (x, z, a = 0) => { const w = C(x, z); h.pos.set(w.x, G.physics.groundAt(w.x, w.z, (window.AT?.lv ?? 5) * CH + 1.2), w.z); h.angle = a; h.vel?.set(0, 0); h.vy = 0; G.step(0.4); return st(); };
   const beh = (b) => { const code = { normal: 'Digit1', athletic: 'Digit2' }[b]; P.tap(code, 0.2); return h.behaviour; };
   window.AT = { st, push, at, beh, C, falls, go: (x, z, maxT = 120) => { const w = C(x, z); const r = P.go(w.x, w.z, { tol: 0.4, maxT, fight: false }); P.release(); G.step(0.3); return { r: r?.r, ...st() }; } };
 });
@@ -87,21 +88,26 @@ if (ONLY.includes('B')) {
     [61.5, 60.5, 0.71, 0.71, 'south-east corner'],
     [49.0, 61.0, -0.8, 0.6, 'south-west corner'],
     [62.0, 31.5, 0.3, -0.95, 'north end (office)'],
+    // the upper walk's east end (level 14): the old pits by the coat stand and at the door portal's south post
+    [35.0, 5.0, 1, 0, 'upper walk by the coat stand', 14],
+    [35.0, 15.5, 1, 0.3, 'upper walk at the door\'s south post', 14],
   ];
   for (const scheme of ['classic', 'modern']) {
     await ev((s) => { game.settings.controls = s; game.applySettings?.(); }, scheme);
-    for (const [x, z, dx, dz, name] of PROBES) {
-      const r = await ev(([x, z, dx, dz]) => {
+    for (const [x, z, dx, dz, name, lv = 5] of PROBES) {
+      const r = await ev(([x, z, dx, dz, lv]) => {
         const out = {};
-        AT.beh('normal'); out.start = AT.at(x, z, Math.atan2(dx, dz)); out.walk = AT.push(dx, dz, 1.6); out.back1 = AT.push(-dx, -dz, 1.0);
+        AT.lv = lv; AT.beh('normal'); out.start = AT.at(x, z, Math.atan2(dx, dz)); out.walk = AT.push(dx, dz, 1.6); out.back1 = AT.push(-dx, -dz, 1.0);
         AT.beh('athletic'); AT.at(x, z, Math.atan2(dx, dz)); out.run = AT.push(dx, dz, 1.4); out.back2 = AT.push(-dx, -dz, 0.8);
         AT.at(x - dx * 0.8, z - dz * 0.8, Math.atan2(dx, dz)); out.jump = AT.push(dx, dz, 1.6, 0.35); out.back3 = AT.push(-dx, -dz, 0.8);
         AT.beh('normal');
         return out;
-      }, [x, z, dx, dz]);
+      }, [x, z, dx, dz, lv]);
       const moves = [r.walk, r.run, r.jump], backs = [r.back1, r.back2, r.back3];
       const low = Math.min(...moves.map((m) => m.low), ...backs.map((m) => m.low)), fell = [...moves, ...backs].some((m) => m.fell);
-      const ok = r.start.yc > 4.7 && low > 4.7 && !fell && backs.every((b) => b.moved > 0.4 && Math.abs(b.yc - 5) < 0.4 && b.room === 'asylum');
+      // (back: he moves, never below the walk; a rim two cells up beside the door's post can be walked onto, so the last
+      //  move back ends on the walk, not every one)
+      const ok = r.start.yc > lv - 0.3 && low > lv - 0.3 && !fell && backs.every((b) => b.moved > 0.4 && b.yc > lv - 0.3 && b.room === 'asylum') && Math.abs(backs[2].yc - lv) < 0.4;
       log(`B ${scheme} ${name}`, { start: r.start, walk: r.walk, run: r.run, jump: r.jump, backs: backs.map((b) => [b.moved, b.yc]) });
       check(`B ${scheme}: ${name} — walk, run and run-jump at the edge: never below the walk, no fall; back the other way freely`, ok, { low, fell, start: r.start.yc, walk: [r.walk.to, r.walk.low], run: [r.run.to, r.run.low], jump: [r.jump.to, r.jump.low, r.jump.high], backs: backs.map((b) => [b.moved, b.yc]) });
     }
@@ -112,12 +118,12 @@ if (ONLY.includes('B')) {
 // ---------------------------------------------------------------- C: the photos' places
 if (ONLY.includes('C') && SHOTS) {
   const tag = OLD ? 'before' : 'after';
-  for (const [x, z, a, name] of [[61.5, 45.5, Math.PI, 'east-walk'], [61.0, 33.5, Math.PI, 'office-corner']]) {
-    await ev(([x, z, a]) => { AT.at(x, z, a); game.camRig?.snap?.(); game.step(0.8); game.renderer.render(); }, [x, z, a]);
+  for (const [x, z, a, name, lv] of [[61.5, 45.5, Math.PI, 'east-walk', 5], [61.0, 33.5, Math.PI, 'office-corner', 5], [34.5, 12.5, Math.PI, 'upper-walk-door', 14]]) {
+    await ev(([x, z, a, lv]) => { AT.lv = lv; AT.at(x, z, a); game.camRig?.snap?.(); game.step(0.8); game.renderer.render(); }, [x, z, a, lv]);
     await page.screenshot({ path: path.join(SHOTS, `${tag}-${name}.jpg`), type: 'jpeg', quality: 80 });
   }
   // the ledge as it was: where a step east off the walk takes him (before: down onto the ledge, 4 cells; after: nowhere)
-  const r = await ev(() => { AT.beh('normal'); AT.at(61.5, 45.5, Math.PI / 2); const m = AT.push(1, 0, 2.0); const back = AT.push(-1, 0, 1.0); return { m, back }; });
+  const r = await ev(() => { AT.lv = 5; AT.beh('normal'); AT.at(61.5, 45.5, Math.PI / 2); const m = AT.push(1, 0, 2.0); const back = AT.push(-1, 0, 1.0); return { m, back }; });
   log(`C ${tag}: a walk east off the walk`, r);
 }
 done();

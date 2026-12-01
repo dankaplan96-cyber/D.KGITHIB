@@ -3,15 +3,16 @@
 import sys, os
 from PIL import Image, ImageDraw, ImageFont
 D = sys.argv[1] if len(sys.argv) > 1 else 'captures/hamalayi-239'
-ROWS = [('east-walk', 'The east walk (cells x 61-63)'), ('office-corner', 'Its north end, under the office (the statues, the rug)')]
-W, H = 760, 428
+ROWS = [('east-walk', 'The east walk (cells x 61-63)'), ('office-corner', 'North end, under the office (statues, rug)'),
+        ('upper-walk-door', 'Upper walk, front door: the x 36 pit closed')]
+W, H = 640, 360
 try:
     F = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', 17)
     FB = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 21)
 except OSError:
     F = FB = ImageFont.load_default()
 sheet = Image.new('RGB', (W * 2 + 30, len(ROWS) * (H + 36) + 120), (24, 26, 30)); d = ImageDraw.Draw(sheet)
-d.text((10, 8), 'P239, the asylum hostel: before (left, ?asylumedge=old) and after (right). Automated runtime only (SwiftShader).', fill=(240, 240, 240), font=FB)
+d.text((10, 8), 'P239, the asylum hostel: before (left, ?asylumedge=old), after (right). Automated runtime (SwiftShader).', fill=(240, 240, 240), font=FB)
 for r, (name, cap) in enumerate(ROWS):
     for c, tag in enumerate(['before', 'after']):
         p = os.path.join(D, f'{tag}-{name}.jpg')
