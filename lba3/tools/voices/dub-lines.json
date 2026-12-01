@@ -4101,6 +4101,25 @@
    "keys": "^b267_ar_pier$",
    "file": "src/game/story/wave4.js",
    "why": "lampTalk(npc, c): c(['b267_ar_pier']) where c speaks as Arthur (BUGS-267); rendered by KIDVOICE-270"
+  },
+  {
+   "id": "ztri1",
+   "keys": "^zl_pel_[a-z]+$",
+   "file": "src/game/story/zeelife.js",
+   "why": "case 'ztri1': one('ztri1', pk('zl_pel')): Mr Pelleck's line for the phase"
+  },
+  {
+   "id": "zmole1",
+   "keys": "^zl_grumm_[a-z]+$",
+   "file": "src/game/story/zeelife.js",
+   "why": "case 'zmole1': one('zmole1', pk('zl_grumm')): Old Grumm's"
+  },
+  {
+   "id": "bl_wenna",
+   "keys": "^fx_we_sea_[0-2]$",
+   "file": "src/game/story/ballastra.js",
+   "why": "c([['bl_wenna', first]]) with first = 'fx_we_sea_' + (0..2)",
+   "ch": "ballastra"
   }
  ],
  "variants": [
@@ -4195,6 +4214,22 @@
   {
    "keys": "^(bh_b_\\d|bh_band_\\d|w8j_[a-z_]+|ep_bl_1)$",
    "why": "basin and band words filled into a line (interface), the journal (w8j_), the epilogue scene card ep_bl_1 (narration)"
+  },
+  {
+   "keys": "^(new_game|overwrite_q|overwrite_yes|save_quit|paused|cine_skip|load_game|save_game|auto_controls|ac_on|ac_off|vis_2026|vis_1997|fps_auto|hud_lba|hud_modern|voice_vol|rebind_reset|auto_talk|at_on|at_off|text_speed|ts_[a-z]+|shake_set|weather_set|wx_on|wx_off|difficulty|df_(gentle|normal|hard)|aim_assist|aa_[a-z]+|lock_mode|lm_[a-z]+|logo_top|logo_tag|quit_game|disclaimer|voice_credit|keep_exploring|res_[a-z]+|set_[a-z_]+|voice_mode|vm_[a-z]+|ct_pad(_text)?|bench_[a-z]+|pad_[a-z_]+|inv_[a-z]+|ct_tab_[a-z]+|mm_[a-z]+|mp_[a-z]+|tips_[a-z]+|ending_text|fly_[a-z]+|c1_valve_[a-z]+)$",
+   "why": "the title screen, settings, menus, map and objective words (index.html, main.js, the HUD): interface"
+  },
+  {
+   "keys": "^(bl_(w|d|gn|gp|f)_\\d|fx_d_[a-zA-Z]+)$",
+   "why": "words filled into a line's placeholder (ballastra.js fx_flow {d}, the gauges): the line with a placeholder is not dubbed (exempt)"
+  },
+  {
+   "keys": "^(w_door_[a-zA-Z]+|w_sign_quay|port_board_evac|zt_board_council|zt_note)$",
+   "why": "doors, signs, boards and notes read as g.say('', ...) (narration)"
+  },
+  {
+   "keys": "^(pr_intro_[12]|pr_zoe_[123]|pr_tw_1|pr_ar_[12]|pr_mira_2|pr_doran_1|pr_zoe_next|prh_tw_cycle|t2_back_[a-z]+|c10_hesk_idle|c2_locker_empty|c2_shield_still|c4_guard_storm|c5_kesh_1|c6_bridge|c8_lever_1|cn_iso_again|cn_lane_kell2|lf_wheel_look|lf_drum|lf_tel_nobridge|lf_first_tw|lf_bell_ring|lf_tel_moving|lf_rescued|e2_tin_clover|e2b_dtin_clover|ev_kick_2|th_zoe_more|th_branch_look|th_gauge_look|w7m_lev_done)$",
+   "why": "not used by any source file (text left from earlier versions of the opening, the chapters and the side places; checked 1.12)"
   }
  ]
 }

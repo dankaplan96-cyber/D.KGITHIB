@@ -498,6 +498,16 @@ export async function unplaced() {
     const w = [].concat(E[x.key]).filter((s) => sayable(s) && !dubbed.has(norm(s)));
     if (w.length && speaksFile(x.file)) out.push({ file: x.file, key: x.key, words: w[0] });
   }
+  // (and every key with words that no source file names at all, not even as a prefix the scan saw: built at run time
+  //  in a way no rule reads, or not used. The weekly dinner's om_m0_* hid here before a `match` took them)
+  const used = new Set([...R.resolved, ...R.unvoiced, ...R.unresolved].map((x) => x.key));
+  const quoted = new Set();
+  for (const f of srcFiles()) { if (f.startsWith('src/game/text/') || /he-text/.test(f)) continue; for (const m of readFileSync(join(LBA3, f), 'utf8').matchAll(/'([a-z][a-zA-Z0-9_]*)'/g)) quoted.add(m[1]); }
+  for (const k of Object.keys(E)) {
+    if (got.has(k) || seen.has(k) || used.has(k) || quoted.has(k) || k.startsWith('n_') || UI_KEY.test(k)) continue;
+    const w = [].concat(E[k]).filter((s) => sayable(s) && !dubbed.has(norm(s)));
+    if (w.length) out.push({ file: 'src/game/text', key: k, words: w[0] });
+  }
   return out;
 }
 
