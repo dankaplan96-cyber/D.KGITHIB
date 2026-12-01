@@ -11,7 +11,9 @@ export const steps = [
   ['continue', () => { P.settle(); return { chapter: game.flags.chapterKey, room: game.room?.id, thread: !!game.flags.cn_v }; }],
   ['street folk', () => ['zbee1', 'zmole1', 'ztri1'].map((id) => P.talk(id, { run: true }).r)],
   ['Baldino: the petition', () => { const r = P.talk('baldino', { run: true }); P.enter('zeelich'); return { ...r, form: game.flags.c9_form, fail: game.flags.c9_form ? null : 'petition' }; }],
-  ['Nara', () => ({ ...P.talk('nara', { run: true }), nara: game.flags.c9_nara, fail: game.flags.c9_nara ? null : 'nara' })],
+  // (PUZZLES-207, the default since APPROVALS-1: Nara wants something off the drill itself; "Show Nara": the carbon of test
+  //  14 picked from the menu. A game without the carbon (no bore test, dt_v unset) and `?puzzles207=old`: she stamps on asking)
+  ['Nara', () => { const r = P.talk('nara', { run: true }), menu = game.state === 'shop'; if (game.state === 'shop') { const b = [...document.querySelectorAll('#shop .item')].find((x) => /Carbon Copy|בדיקה 14/.test(x.textContent)); if (b) { b.click(); game.step(0.2); } P.settle(); } return { ...r, menu, nara: game.flags.c9_nara, fail: game.flags.c9_nara ? null : 'nara' }; }],
   ['Oku', () => ({ ...P.talk('oku', { run: true }), ask: game.flags.c9_okuAsk })],
   ['free the mills (ball)', () => { const G = game, f = G.flags; for (const m of G.rooms.zeelich.mills) for (let k = 0; k < 6 && !f['c9_free_' + m.id]; k++) { const a = k * 1.05; P.go(m.brake.x + Math.sin(a) * 6, m.brake.z + Math.cos(a) * 6, { tol: 1, run: true, maxT: 90 }); P.settle(); P.tap('F1'); P.throwAt(m.brake.x, m.brake.z); P.settle(); } return { free: G.story.cur.millsFree(), fail: G.story.cur.millsFree() >= 3 ? null : 'mills' }; }],
   ['Oku: the stamp', () => ({ ...P.talk('oku', { run: true }), oku: game.flags.c9_oku, fail: game.flags.c9_oku ? null : 'oku' })],

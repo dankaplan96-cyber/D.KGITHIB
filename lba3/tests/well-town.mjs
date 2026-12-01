@@ -20,7 +20,7 @@ const ev = (f, a) => page.evaluate(f, a);
 const URL0 = (process.env.GAME_URL || 'http://localhost:8123/') + '?nocine' + (process.env.QUERY ? '&' + process.env.QUERY : '');   // (QUERY=puzzles206=1: the suite once with a URL switch on)
 // (PUZZLES-206, QUERY=puzzles206=1: the lid gives only at the hinge that squeaks: the kick from that side of the rim, the
 //  journal's line and the keys' toast are the switch's own)
-const P206 = /puzzles206=1/.test(process.env.QUERY || '');
+const P206 = !/puzzles206=old/.test(process.env.QUERY || '');   // (the default since APPROVALS-1, 1.12)
 const KICK = P206 ? [0.3, -1.65] : [-2.0, 0];   // (from the well's middle: P206 the weak hinge's side (the front half's), else the west)
 const JLID = P206 ? 'p206_j_lid' : 'pr_j_lid';
 const SHOTS = process.env.SHOTS;

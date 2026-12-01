@@ -57,7 +57,7 @@ is('the street folk (Mosquibees, moles, triangle heads) stand on the street and 
 is('Baldino: the petition, back out, an objective set', await ev(() => { const Z = game.rooms.zeelich; const r = T.door(Z.workshopDoor); T.talk('baldino'); const back = T.out(); return [r, game.flags.c9_form, back, T.obj()]; }), (v) => v[0] === 'workshop' && v[1] === true && v[2] === 'zeelich' && v[3].length > 0);
 // (PUZZLES-207, QUERY=puzzles207=1: Nara wants something off the drill itself; the carbon of test 14 picked from the
 //  "Show Nara" menu (clicked); the carbon still carried after, for the archive)
-const P207 = /puzzles207=(1|on|new)/.test(process.env.QUERY || '');
+const P207 = !/puzzles207=old/.test(process.env.QUERY || '');   // (the default since APPROVALS-1, 1.12)
 if (P207) is("PUZZLES-207: Nara's stamp for the carbon of test 14 (talk, the menu, the carbon clicked); the carbon kept", await ev(() => { const G = game, n = T.npc('nara'), h = G.hero;
   h.pos.set(n.pos.x + Math.sin(n.angle) * 1.4, n.pos.y, n.pos.z + Math.cos(n.angle) * 1.4); h.onGround = true; h.angle = Math.atan2(n.pos.x - h.pos.x, n.pos.z - h.pos.z); G.step(0.8); T.tap('KeyE'); G.step(0.05);
   for (let i = 0; i < 80 && G.state === 'dialog'; i++) { G.input.taps.add('KeyE'); G.step(0.05); }
