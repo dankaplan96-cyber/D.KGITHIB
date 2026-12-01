@@ -1710,10 +1710,10 @@ export function* buildWorldSteps(parentScene) {
     for (const S of LH_STEPS) physics.add({ type: 'box', x: L.x, z: L.z + (S.z0 + S.z1) / 2, hw: LH_STEP_W / 2, hd: (S.z1 - S.z0) / 2 + 0.12, rot: 0, top: g + S.top, stair: true });   // (the steps up to the door; +0.12: overlapping, no seam to drop through under groundAt's 5 cm shrink, as the rooms' stairs)
     W.lighthouse = { lampMat, beam, light, power: 0 };
     W.updaters.push((dt, t) => {
-      const p = W.lighthouse.power;
-      lampMat.emissiveIntensity = 0.05 + p * 6;
+      const p = W.lighthouse.power, n = W.lighthouse.night || 0;   // (SKY-261: `night`, the lantern lit at night by sky261.js; 0 without it)
+      lampMat.emissiveIntensity = 0.05 + Math.max(p, n * 0.8) * 6;
       beam.material.opacity = p * 0.22;
-      light.intensity = p * 60;
+      light.intensity = Math.max(p, n * 0.3) * 60;
       beam.rotation.y = t * 0.8;
     });
     // sage's hut barrels (hidden flask)

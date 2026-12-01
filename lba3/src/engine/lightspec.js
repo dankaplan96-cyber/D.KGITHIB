@@ -24,6 +24,7 @@
 import * as THREE from 'three';
 import { warmMaterial } from './warmup.js';
 import { LSKY, SKYU, SKY_FS, installSky } from './lightsky.js';
+import { SKY261 } from './sky261.js';   // (SKY-261: the new dome and the lighthouse's beam; `?sky261=old`: nothing)
 import { ISLES204 } from './isles204.js';
 import { lampsFor, warmLamps, AUDIT, LAMP252, LAMPU, LAMP_PARS, LAMP_TERM, lamp252On } from './lightlamps.js';
 
@@ -186,7 +187,7 @@ const SIG = [
   [/house|home|nbr|nell/, { hemiTo: C('#ffe0c0'), hemiMix: 0.14 }],                                                 // a home's warmth
 ];
 LS.SIG = SIG;
-LS.AREAS = AREAS; LS.PLACES = PLACES; LS.sky = LSKY; LS.audit = AUDIT;
+LS.AREAS = AREAS; LS.PLACES = PLACES; LS.sky = LSKY; LS.sky261 = SKY261; LS.audit = AUDIT;
 // story conditions: [when(game) → true, areas (null: every), patch]. Data slot for e.g. a power failure (electric lamps
 // out, the sun unchanged). None in stages 0–1.
 const STORY = [
