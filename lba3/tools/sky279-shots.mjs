@@ -21,7 +21,13 @@ const VIEWS = [
   ['zeelich-noon', { room: 'zeelich', zphase: 0.3, near: true, turn: 2.1 }],      // Zeelich by day, out over the cloud sea
   ['title-dawn', { title: 0.03 }],                                     // the title's fly-over (the most sky the game shows) at dawn
   ['title-noon', { title: 0.3 }],                                      // and at noon (its overhead clouds)
+  // (tip: the camera held and tipped up by that many radians, the same heading: the dome itself, more than any play view
+  //  shows of it; for judging the clouds, not a game view)
+  ['title-noon-up', { title: 0.3, tip: 0.3 }],                         // the title's sky at noon, tipped up
+  ['zeelich-dusk-up', { room: 'zeelich', zphase: 0.865, turn: 5.0, near: true, tip: 0.12 }],   // Zeelich's blue hour, tipped up
+  ['zeelich-night-up', { room: 'zeelich', zphase: 0.93, turn: 1.0, near: true, tip: 0.12 }],   // Zeelich's night, tipped up
 ];
+const TIP = (t) => { const G = game, c = G.camera, f = c.getWorldDirection(c.position.clone()); c.rotation.set(t, Math.atan2(-f.x, -f.z), 0, 'YXZ'); c.updateMatrixWorld(); G.renderer.render(); };
 const { browser, page, errs } = await launch({ width: 1280, height: 720 });
 const ev = (f, a) => page.evaluate(f, a);
 await page.addInitScript(() => { try { localStorage.setItem('sunshard_settings_v1', JSON.stringify({ quality: 'high', qPicked: true, qv: 4, v: 2, fps: 'auto' })); } catch {} });
@@ -32,7 +38,7 @@ for (const [name, s] of VIEWS) {
   if (s.title == null || (ONLY && !ONLY.includes(name))) continue;
   // (the title's camera and the clouds' drift run on the game's time: the loop held and the time pinned, so both runs
   //  show the same frame)
-  const r = await ev((ph) => { const G = game; G.benchIdle = () => {}; G.weather.force('clear', 0, 'twinsun'); G.weather.setPhase(ph, 'twinsun'); for (let i = 0; i < 90; i++) { G.time = 40; G.env.time = 40; G.env._cloud?.set(1.3, 0.4); G.step(1 / 30); } G.renderer.render(); return { state: window.__ls?.sky?.state, cam: G.camera.position.toArray().map((v) => +v.toFixed(1)) }; }, s.title);
+  const r = await ev(([ph, tip, TIP]) => { const G = game; G.benchIdle = () => {}; G.weather.force('clear', 0, 'twinsun'); G.weather.setPhase(ph, 'twinsun'); for (let i = 0; i < 90; i++) { G.time = 40; G.env.time = 40; G.env._cloud?.set(1.3, 0.4); G.step(1 / 30); } G.renderer.render(); if (tip) (0, eval)(`(${TIP})`)(tip); return { state: window.__ls?.sky?.state, cam: G.camera.position.toArray().map((v) => +v.toFixed(1)) }; }, [s.title, s.tip || 0, TIP.toString()]);
   res[`${name}-high-${TAG}`] = r;
   await page.screenshot({ path: path.join(OUT, `${name}-${TAG}.png`), timeout: 600000 });
 }
@@ -71,6 +77,12 @@ const measure = () => ev(() => {
 for (const [name, s] of VIEWS) {
   if (s.title != null || (ONLY && !ONLY.includes(name))) continue;
   await place(s);
+  if (s.tip) {
+    await ev(([tip, TIP]) => { game.benchIdle = () => {}; game.step(0); (0, eval)(`(${TIP})`)(tip); }, [s.tip, TIP.toString()]);
+    await page.screenshot({ path: path.join(OUT, `${name}-${TAG}.png`), timeout: 600000 });
+    await ev(() => { game.benchIdle = null; });
+    continue;
+  }
   const r = await measure();
   res[`${name}-high-${TAG}`] = r; console.log(name, 'high', JSON.stringify(r)); save();
   await page.screenshot({ path: path.join(OUT, `${name}-${TAG}.png`), timeout: 600000 });
