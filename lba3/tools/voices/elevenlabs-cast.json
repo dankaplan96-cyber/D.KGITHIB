@@ -618,7 +618,7 @@
   "hero": "twinsen"
  },
  "flags": {
-  "arthur": "a boy of 12: KIDVOICE-270 (1.12) re-cast on Tilly (shared library, multilingual v2): the user wanted a real child's voice (Valf, even at x1.14, did not sound 12); picked by automated proxy (median F0 285 Hz, no creak) from an audition of Tilly, Leela and Riley, captures/kidvoice-270/audition",
+  "arthur": "a boy of 12: KIDVOICE-270 (1.12) re-cast on Tilly (shared library, a young female performer; multilingual v2): the user wanted a real child's voice (Valf, heard at x1.14, did not sound 12) and the library had no English boy voice at a child's pitch (its 'boy' voices are 118-135 Hz). Chosen by automated proxy from an audition of Tilly, Leela and Riley (captures/kidvoice-270/audition): no creak, steady; over all his lines median F0 328 Hz (Valf 342 as recorded, about 390 as heard). Not listened: the user to confirm by ear",
   "tim": "a boy: KIDVOICE-270 (1.12) re-cast on Teddy Twinkle (shared library, the user's boys' voice; Jessica sounded adult); picked by automated proxy from an audition of Teddy, Valf and Leela, captures/kidvoice-270/audition",
   "lulu": "a girl: KIDVOICE-270 (1.12) re-cast on Emmaline (shared library, a young British girl; Sarah sounded adult); picked by automated proxy from an audition of Emmaline, Paula and Riley, captures/kidvoice-270/audition",
   "pico": "a child: the shared library voice the user chose 29.11 (Teddy)",
