@@ -109,7 +109,7 @@ Object.assign(STR.en, {
   it_holomap: 'Holomap', itd_holomap: 'Open it with the map key. A 3D map of the island: stars mark important places.',
   it_kashes: 'Kashes', itd_kashes: "Twinsun's currency. Pippa sells potions, magic flasks and clover leaves.",
   it_sword: 'Sword', it_pulse: 'Pulse Tool',
-  shop_need: 'You need {n} more kashes.', shop_buy_key: '{k}: buy',
+  shop_need: 'You need {n} more kashes.', shop_buy_key: '{k}: buy', show_key: '{k}: show it',
   it_clovers: 'Clover Leaves', itd_clovers: 'When your health runs out, a clover leaf puts you back on your feet.',
   it_lidkey: 'Lid Key', itd_lidkey: 'From the water office. Opens the well in the square.',
   it_stamp: 'Unloading Permit', itd_stamp: 'Signed by Doran, for Xil.',

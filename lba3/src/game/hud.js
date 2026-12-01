@@ -10,6 +10,7 @@ import { keyHtml, Glyphs, padGlyph } from './padglyph.js';   // (CONTROLS-157: t
 import { regionOf, planetOf, PLANETS } from './travel.js';
 import { mapBuilder, regionPlaces, roomName, palOf } from './mapdraw.js';
 import { stage, lookOf, TURN } from './itemlook.js';
+import { splitLead } from './inventory.js';   // (ANSWERS-269: openShow's line, the inventory's first sentence)
 import { TOOL_IDS } from './tools.js';
 import './text/wswitch.js';   // (WEAPON-SWITCH: the pill's key hint)
 import './text/modes.js';   // (BEHAVIOUR-MODES: the mode caption)
@@ -594,7 +595,7 @@ export class HUD {
   // selected one turns large beside the list with what it does and whether he can have it. The purse shows a Kash.
   openShop(items, onBuy, onClose, titleKey = 'shop_title') {
     const el = $('#shop');
-    el.classList.add('goods');
+    el.classList.add('goods'); el.classList.remove('show');
     this.shopForced = false;
     const coin = (cls = 'kc') => { const u = stage.thumb('coin', 64); return u ? `<img class="${cls}" src="${u}" alt="">` : '◆'; };
     const render = () => {
@@ -636,11 +637,50 @@ export class HUD {
   // SHOP-UI: the key of the line saying what a good does and how it is used (text/shops.js): the item's own `desc`, or
   // shd_<id>; '' when there is none (nothing is shown then)
   shopWhat(it) { const k = it?.desc || (it?.id ? 'shd_' + it.id : ''); return k && STR.en[k] ? k : ''; }
+  // ANSWERS-269 (the user 1.12: "like every shop's list"): a choice among the things he carries, to show someone
+  // (PUZZLES-207: Nara's "Show Nara"), in the shops' own panel: each row the thing's look and name, the selected one
+  // turning large beside the list with its name, what it is (the first sentence of the inventory's text) and the key that
+  // shows it. No purse, no prices. items [{key, id, icon?, desc?}]; the Leave row reads `leaveKey` (Back / Esc the same).
+  openShow(titleKey, items, onPick, onClose, leaveKey = 'menu_cancel') {
+    const el = $('#shop');
+    el.classList.add('goods', 'show');
+    this.shopForced = false;
+    const look = (it) => lookOf(it.id, it.icon || it.id);
+    const render = () => {
+      this.shopSel = Math.min(this.shopSel ?? 0, items.length);
+      const sel = items[this.shopSel], inp = this.game.input;
+      const k = inp?.lastDevice === 'pad' ? keyHtml(inp, 'interact') : this.key('interact');
+      const rows = items.map((it, i) => { const u = stage.thumb(look(it)); return `<button class="item" data-i="${i}">${u ? `<img class="pic" src="${u}" alt="">` : ''}<span>${t(it.key)}</span></button>`; }).join('');
+      const dk = sel && (sel.desc || 'itd_' + sel.id), what = dk && STR.en[dk] ? splitLead(t(dk, { k: this.key('ball'), e: k }))[0] : '';   // (as shopWhat: none, nothing shown)
+      el.innerHTML = `<div class="shop-head"><h2>${t(titleKey)}</h2></div>` +
+        `<div class="shop-body"><div class="shop-list">${rows}<button class="leave">${t(leaveKey)}</button></div>` +
+        `<div class="shop-look${sel ? '' : ' none'}"><div class="shop-big lba-frame"><canvas width="320" height="320"></canvas></div>` +
+        (sel ? `<div class="shop-info"><div class="shop-name">${t(sel.key)}</div>` + (what ? `<div class="shop-what">${what}</div>` : '') +
+          `<div class="shop-why">${t('show_key', { k })}</div></div>` : '<div class="shop-info"></div>') + '</div></div>';
+      el.querySelectorAll('.item').forEach((b) => {
+        b.addEventListener('click', () => { const it = items[+b.dataset.i]; done(); onPick(it); });
+        b.addEventListener('mousemove', (e) => hover(e, +b.dataset.i));
+      });
+      el.querySelector('.leave').addEventListener('click', close);
+      el.querySelector('.leave').addEventListener('mousemove', (e) => hover(e, items.length));
+      this._shopFocus();
+      stage.spin(sel ? [{ look: look(sel), rate: TURN.inventory, canvas: el.querySelector('.shop-big canvas') }] : null);
+    };
+    const done = () => { el.classList.add('hidden'); el.classList.remove('goods', 'show'); this.shopOpen = false; stage.spin(null); };
+    const close = () => { done(); onClose(); };
+    const hover = (e, i) => { if ((e.movementX || e.movementY) && this.shopSel !== i) { this.shopSel = i; render(); } };
+    this.shopRender = render;
+    this.shopClose = close;
+    this.shopSel = 0;
+    this.shopOpen = true;
+    el.classList.remove('hidden');
+    render();
+  }
   // a list of choices in the shop's panel (Hesk's glider): items [{key, note?, disabled?}]
   // opts.forced (UI-PASS): a choice that must be made — no Cancel button, and Back (Esc, B) does nothing
   openMenu(titleKey, items, onPick, onClose, opts = {}) {
     const el = $('#shop');
-    el.classList.remove('goods');
+    el.classList.remove('goods', 'show');
     this.shopForced = !!opts.forced;
     const close = () => { el.classList.add('hidden'); this.shopOpen = false; onClose(); };
     const render = () => {
