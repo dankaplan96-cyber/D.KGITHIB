@@ -26,6 +26,7 @@ import { HR, dressLharRoom } from '../hamrooms.js';
 import { LAST } from '../storylife.js';
 import { canvasTex, MAT, plane } from '../props.js';
 import '../text/hamlife.js';
+import { HamLift } from './hamlift.js';   // (HAMALAYI-238: the rope lift by hand after chapter 6)
 
 // (PLOT-CONSISTENCY: the expanded campaign's chapters 10-13 come between the council and the network: Lhar goes on mending,
 //  it does not move back into the camp)
@@ -166,8 +167,10 @@ export class HamalayiLife extends ChapterBase {
   // the observatory's door where no chapter opens it (chapter 6 before the dome's chapter; 8 and 9, Sefa at home)
   obsShut() { const k = this.key(); return this.open() && k !== 'observatory' && k !== 'network' && k !== 'home'; }
   // ---------------------------------------------------------------- what can be used
+  get lift() { return (this._lift ??= new HamLift(this.story)); }
   interactables(consider, dist) {
     const g = this.game, r = g.room?.id;
+    this.lift.interactables(consider, dist);
     if (r === 'ham_hall') {
       const H = this.hall; if (!H) return;
       consider(dist(H.altar.x, H.altar.z), 2.1, { kind: 'hl_look', key: 'hh_altar', label: 'p_look' });
@@ -207,6 +210,7 @@ export class HamalayiLife extends ChapterBase {
     return list;
   }
   interact(it) {
+    if (this.lift.interact(it)) return true;
     const g = this.game, h = g.hero, say = (key) => { g.say('n_hero', [t(key)], null, h); return true; };
     switch (it.kind) {
       case 'hl_look': return say(it.key === 'hl_pen' && this.phase() === 'home' ? 'hl_pen_home' : it.key === 'hl_goats' && this.f.rf_roof ? 'hl_goats_roof' : it.key);
@@ -233,6 +237,7 @@ export class HamalayiLife extends ChapterBase {
   regionBuilt(ids) { if (ids.some((id) => id === 'hamalayi' || id === 'ham_hall' || id.startsWith('ih_ham_'))) this.apply(true); }
   applyFlags() { this.apply(true); }
   update(dt) {
+    this.lift.update(dt);
     if ((this._t = (this._t || 0) + dt) < 0.5) return;
     this._t = 0;
     this.apply(false);
