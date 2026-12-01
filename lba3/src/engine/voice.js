@@ -687,7 +687,8 @@ const DUB_START = new Set(); // chapters whose film and first packs were fetched
 let PF_T = 0, TITLE_CH = undefined;
 const DUBS_KEPT = 24;
 const DUB_WAIT = 2.5;        // (a line whose file is still coming waits this long; then it is voiced as Expressive)
-const KID_RATE = (typeof location !== 'undefined' && /[?&]kidvoice=old\b/.test(location.search)) ? {} : { arthur: 1.14, tim: 1.14, lulu: 1.14 };   // (the children's dub, 1.12)
+// (KIDVOICE-270, 1.12: the children's x1.14 stopgap (KID_RATE) is gone: Arthur, Tim and Lulu were re-cast with young voices
+//  (tools/voices/elevenlabs-cast.json flags) and play at their own rate; the old renders are in git history, before it)
 const DUB_LEVEL = 0.16;      // the files' gain into the voice bus (each file brought to the manifest's LUFS first; 0.16: a scene about as loud as the Expressive voice through the bus, DUB-170 §5)
 // (case ignored, 28.11: "project" → "Project" sounds the same, so a case-only text change keeps its file)
 export const dubKey = (id, words) => id + '|' + String(words).replace(/\s+/g, ' ').trim().toLowerCase();
@@ -1320,15 +1321,11 @@ export class Babble {
     if (sp && Math.abs(sp.pan) > 0.04 && ctx.createStereoPanner) { const pn = ctx.createStereoPanner(); pn.pan.value = sp.pan; dest.connect(pn); dest = pn; nodes.push(pn); }
     dest.connect(this.audio.voiceBus);
     const s = ctx.createBufferSource(); s.buffer = buf;
-    // (1.12, the user: "the children sound 40": their dubbed lines a little higher and quicker until they are re-cast
-    //  with young voices; ?kidvoice=old as recorded)
-    const kr = KID_RATE[this.v?.id] || 1;
-    if (kr !== 1) s.playbackRate.value = kr;
     s.connect(out);
     s.start(T0, off);
     // (end: where its words end (the manifest's e) and a short tail, not the file's trailing silence: the box's
     //  auto-advance, a film's ring and a remark wait for the words only)
-    const utt = { gain: out, srcs: [s], released: false, end: T0 + (Math.min(buf.duration, (D.e ?? buf.duration) + 0.15) - off) / kr, nodes, dub: D.name };
+    const utt = { gain: out, srcs: [s], released: false, end: T0 + (Math.min(buf.duration, (D.e ?? buf.duration) + 0.15) - off), nodes, dub: D.name };
     this.clips.add(s);
     s.onended = () => {
       s.disconnect(); this.clips.delete(s); for (const n of utt.nodes) n.disconnect();
