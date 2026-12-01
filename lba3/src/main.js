@@ -539,6 +539,7 @@ class Game {
     this.showBuilt();
     this.bench = new Bench(this);
     this.audio = new AudioEngine();
+    this.reach274 = REACH274;   // (REACH-274: the wider band where nothing else answers; ?reach274=old false; tests flip it)
     // ACTION-SOUND: the clock an effect's gap is counted on (two calls for one event merge): the mean of real time and
     // the game's time, so it runs at 1× in play, still moves in a pause (the menus' ticks), and steps with the
     // simulation when it runs faster than real time (a catch-up, the tests' stepped loops)
@@ -2855,7 +2856,7 @@ class Game {
     C.n = 0;
     // (REACH-274: the things only the wider band takes in, kept aside — the pick below never sees them unless nothing
     //  else answers: then they are the candidates, C, and the same rules choose among them)
-    const Wd = (this._pickW ||= { o: [], s: [], x: [], z: [], n: 0 });
+    const Wd = (this._pickW ||= { o: [], s: [], x: [], z: [], n: 0 }), wideOK = this.reach274;
     Wd.n = 0;
     let bestW = null, bdW = 1e9;
     let px = NaN, pz = NaN;
@@ -2871,7 +2872,7 @@ class Game {
         const dx = x - h.pos.x, dz = z - h.pos.z, dd = Math.hypot(dx, dz), fc = dd > 1e-3 ? (dx * fx + dz * fz) / dd : 1;
         const e = dd + (1 - fc) * 0.2;
         if (!(fc >= REACH_FACE && e < max + REACH_MORE)) {
-          if (REACH274 && fc >= REACH_FACE_274 && e < max + REACH_MORE_274) {
+          if (wideOK && fc >= REACH_FACE_274 && e < max + REACH_MORE_274) {
             const j = Wd.n++;
             Wd.o[j] = o; Wd.s[j] = d; Wd.x[j] = x; Wd.z[j] = z;
             if (d < bdW) { bdW = d; bestW = o; }
@@ -3102,7 +3103,7 @@ class Game {
   // the unsearched giver a hop here would search (in reach, about level with him), or null
   // (REACH-274, wide: none in that reach, then one he faces within ~80° up to REACH_MORE_274 m past its own; the prompt and
   //  the hop ask with it on — they ask only where nothing else answered —, the pick's own container rule first without it)
-  giverInReach(wide = REACH274) {
+  giverInReach(wide = this.reach274) {
     const h = this.hero;
     // (P162: a container he faces within ~70° answers up to REACH_MORE m further: a barrel behind another, a crate stack's
     //  middle; the nearest of those in reach)

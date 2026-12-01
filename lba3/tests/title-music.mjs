@@ -10,7 +10,10 @@
 //   C  the first key (the frame has the focus at the title: no click into it first): the context runs at once and the title
 //      track is heard within half a second (its first start fades in over 0.25 s, not an area's 2.6 s)
 //   D  the track's file held back until after the title and the first key (a slow CDN): the title shows without it, and the
-//      music starts as soon as the bytes arrive, the key already pressed
+//      music starts as soon as the bytes arrive, the key already pressed. MUSIC-274: that first input is a finger's tap on a
+//      touch screen (by the HTML rule a touch's down does not count for sound, its lift does). Headless Chromium started the
+//      sound on the tap with ?music274=old too (2.12: PASS both ways): a coverage check, not a proof of the change;
+//      MUSIC274=old runs the page with ?music274=old
 // Env: SERVE=1 as the other suites. Automated runtime only (SwiftShader, headless Chromium): nothing here is listened to.
 //   MUSIC208=1 (or =old): the page opened with ?music208=1 (=old); with =1 the title's track is its "mysterious" variant
 //   (main_theme_m.mp3, docs/lba-maturity/MUSIC-208.md) and checks A-D hold for that file; E (every run): with the switch
@@ -28,11 +31,12 @@ const M208 = process.env.MUSIC208 || '';                              // (MUSIC-
 const ON208 = M208 !== 'old';   // (the variants the default since 30.11: no switch = on)
 const TITLE_FILE = ON208 ? 'main_theme_m.mp3' : 'main_theme.mp3';
 const TITLE_RE = ON208 ? /main_theme_m\.mp3/ : /main_theme\.mp3/;
-const GAME_Q = '?nocine' + (M208 ? '&music208=' + M208 : '');
+const M274 = process.env.MUSIC274 || '';                              // (MUSIC-274: '' or 'old')
+const GAME_Q = '?nocine' + (M208 ? '&music208=' + M208 : '') + (M274 ? '&music274=' + M274 : '');
 
-async function run({ holdMp3 = 0 } = {}) {
+async function run({ holdMp3 = 0, tap = false } = {}) {
   const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=user-gesture-required'] });
-  const context = await browser.newContext({ viewport: { width: 1000, height: 600 } });
+  const context = await browser.newContext({ viewport: { width: 1000, height: 600 }, hasTouch: tap });
   if (process.env.SERVE) await serveLocal(context);
   const reqs = [], t0 = Date.now();
   let mp3At = null, release = null;
@@ -54,9 +58,11 @@ async function run({ holdMp3 = 0 } = {}) {
     files: Object.fromEntries(['main_theme', 'village', 'island', 'desert_isle', 'zeelich'].map((k) => [k, M.manifest?.tracks?.[k]?.file || null])) }; });
   await page.waitForTimeout(600);
   const before = await frame.evaluate(() => game.audio.ctx?.state || 'none');
-  // the first key, at the keyboard (no click into the frame first)
+  // the first key, at the keyboard (no click into the frame first); or (tap) MUSIC-274: a finger's tap on the screen, in
+  // the frame's empty top corner (a touch's down does not count for sound in a browser: its lift does)
   const k0 = Date.now() - t0;
-  await page.keyboard.press('ArrowDown');
+  if (tap) { const b = await fh.boundingBox(); await page.touchscreen.tap(b.x + 12, b.y + 12); }
+  else await page.keyboard.press('ArrowDown');
   if (holdMp3) setTimeout(() => release(), holdMp3);   // (the track's bytes let through a while after the key)
   const after = await frame.evaluate(async (hold) => {
     const A = game.audio, M = A.music, t = performance.now(), out = { ctx: [], gain: [] };
@@ -93,7 +99,8 @@ check('C the first key (the frame focused at the title) starts the title music a
   N.atTitle.focus && firstOn >= 0 && firstOn <= 1 && firstLoud >= 0 && firstLoud <= 4, { focus: N.atTitle.focus, ctx: N.after.ctx.slice(0, 6), gain: g.slice(0, 8), voice: N.after.voice });
 
 // ---------------------------------------------------------------- D: the track's file slow to come
-const S = await run({ holdMp3: 2000 });
+// (MUSIC-274: the first input here a finger's tap, not a key)
+const S = await run({ holdMp3: 2000, tap: true });
 check('D the title does not wait for a slow track: it shows while the track\'s file is still held back',
   S.heldAtTitle === true && S.atTitle.ready === false, { normal: N.titleAt, slow: S.titleAt, mp3Released: S.mp3At, atTitle: S.atTitle });
 // (MUSIC-208: on the wall clock, the page's and the test's, as mp3At: k0 + heardAt counted from before the key's press, and
@@ -101,7 +108,7 @@ check('D the title does not wait for a slow track: it shows while the track\'s f
 const heardAbs = S.after.heardWall != null ? S.after.heardWall - S.t0 : null;
 // (the decode and the first frames after it share the main thread with SwiftShader's frames, ~0.5–1 s each here under load:
 //  5 s; the base took 3.8 s with nothing else to wait for but its own fetch, decode and a 2.6 s fade)
-check('D the key pressed before the track came: the music starts as the bytes arrive (within 5 s of them, at full level)',
+check('D a tap on the screen (MUSIC-274) before the track came: the music starts as the bytes arrive (within 5 s of them, at full level)',
   heardAbs != null && heardAbs >= S.mp3At - 200 && heardAbs - S.mp3At < 5000 && S.after.log.some((l) => /fade 0\.25s/.test(l)), { key: S.k0, mp3: S.mp3At, heard: heardAbs, log: S.after.log });
 
 // ---------------------------------------------------------------- E: the MUSIC-208 switch (the variants only with ?music208=1)
