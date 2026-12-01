@@ -35,13 +35,15 @@ import { readdirSync, readFileSync, writeFileSync, existsSync, mkdirSync, statSy
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
+import { assignment } from './dub-all.mjs';
 import { execFileSync, spawnSync } from 'node:child_process';
 
 export const LBA3 = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const CAST_FILE = join(LBA3, 'tools/voices/elevenlabs-cast.json');
 const LINES_FILE = join(LBA3, 'tools/voices/dub-lines.json');
 export const OUT = join(LBA3, 'assets/voice-el');
-const MODEL = 'eleven_multilingual_v2';
+const MODEL = 'eleven_multilingual_v2';   // (the first passes' model; a line's own `model` says what it was made with)
+export const V4_MODEL = 'eleven_v4';
 // (third pass, 29.11: new lines at 64 kbps, half the size, as section 8 of DUB-170.md advised for speech; the first two
 //  passes' files stay at 128 kbps: the hash leaves the format out, so they are not rendered again. Each line's own
 //  format is in its manifest entry, `fmt`)
@@ -180,10 +182,57 @@ export function scan(entry, E) {
     if (/^\s*[a-z][a-zA-Z0-9]*\s*$/.test(m[2])) {
       const v = m[2].trim(), back = src.slice(Math.max(0, m.index - 1500), m.index);
       for (const as of back.matchAll(new RegExp('(?<![=!<>.\\w])' + v + '\\s*=(?!=)\\s*([^;\\n]*)', 'g'))) for (const k of as[1].matchAll(/'([a-z][a-zA-Z0-9_]*)'/g)) push(id, k[1], m.index, file + ':' + lineOf(m.index));
+      // (DUBALL-271: `const line = AFTER[k]` (oneplace.js): the values of the table AFTER, wherever the file defines it)
+      const st = assignment(src, v, m.index, 1500), tb = st && /^\s*([A-Za-z_$][\w$]*)\[/.exec(st);
+      if (tb) for (const k of tableValues(src, tb[1])) push(id, k, m.index, file + ':' + lineOf(m.index));
     }
     // (a key built at run time, 'ct_feel_' + it.which: every key of that prefix and one more word; a prefix of two
     //  words at least, so 'c1_' + id is not every chapter line: those are listed in dub-lines.json)
-    for (const k of m[2].matchAll(/'([a-z][a-z0-9]*_[a-z0-9]+_)'\s*\+/g)) for (const key of Object.keys(E)) if (key.startsWith(k[1]) && /^[a-z0-9]+$/.test(key.slice(k[1].length))) push(id, key, m.index, file + ':' + lineOf(m.index) + ':' + key);
+    // (DUBALL-271: any prefix of two words or more, 'k_brosk_i_' + ph, 'dx_way_s' + s, and one with a suffix,
+    //  'dx_far_' + C.id + '_over': the keys of that prefix, one word between it and the suffix)
+    for (const k of m[2].matchAll(/'([a-z][a-z0-9]*_[a-z0-9_]*)'\s*\+(?:\s*[\w.$]+\s*\+\s*'([a-z0-9_]+)')?/g)) {
+      if (k[1].split('_').filter(Boolean).length < 2) continue;
+      const suf = k[2] || '';
+      for (const key of Object.keys(E)) if (key.startsWith(k[1]) && key.endsWith(suf) && key.length > k[1].length + suf.length && /^[a-z0-9]+$/.test(key.slice(k[1].length, key.length - suf.length))) push(id, key, m.index, file + ':' + lineOf(m.index) + ':' + key);
+    }
+  }
+  // DUBALL-271: a key read from a table in the pair itself, [['ow_tali', PRAISE[f.dx_ow_rings]]] (offwall.js)
+  for (const x of src.matchAll(/\[\s*'([a-z][a-zA-Z0-9_]*)'\s*,\s*([A-Za-z_$][\w$]*)\[/g)) for (const k of tableValues(src, x[2])) push(x[1], k, x.index, file + ':' + lineOf(x.index));
+  // DUBALL-271: three ways a file hands keys to a speaker that the pairs above miss.
+  // (1) a list of keys held in a variable and given to one speaker: `const lines = { desk: ['l_desk_0'], ... }[what];
+  //     this.chain(lines.map((k) => ['hero', k]))` (life.js home(): the house's inspect lines, Twinsen's): every key
+  //     quoted in that variable's last assignment within the 3,000 characters before
+  for (const x of src.matchAll(/\b([a-zA-Z_$][\w$]*)\.map\(\(?\s*(\w+)\s*\)?\s*=>\s*\[\s*'([a-z][a-zA-Z0-9_]*)'\s*,\s*\2\s*\]\s*\)/g)) {
+    const st = assignment(src, x[1], x.index, 3000);
+    if (st) for (const k of st.matchAll(/'([a-z][a-zA-Z0-9_]*)'/g)) push(x[3], k[1], x.index, file + ':' + lineOf(x.index));
+    // (and what is pushed onto it before: `lines.push('dx_mir_turn1')` (depth.js))
+    for (const p of src.slice(Math.max(0, x.index - 1500), x.index).matchAll(new RegExp('(?<![\\w$.])' + x[1] + "\\.(?:push|unshift)\\(([^)]*)\\)", 'g'))) for (const k of p[1].matchAll(/'([a-z][a-zA-Z0-9_]*)'/g)) push(x[3], k[1], x.index, file + ':' + lineOf(x.index));
+  }
+  // (2) a key built from the speaker's own id: `[id, 'w8t_' + id]`, `[id, `w8t_${id}`]` (wave8.js's thanks): each key of
+  //     that prefix whose rest is a speaker the game names is that speaker's
+  for (const x of src.matchAll(/\[\s*([a-zA-Z_$][\w$]*)\s*,\s*(?:'([a-z][a-zA-Z0-9_]*_)'\s*\+\s*\1|`([a-z][a-zA-Z0-9_]*_)\$\{\1\}`)\s*\]/g)) {
+    const pre = x[2] || x[3];
+    for (const key of Object.keys(E)) if (key.startsWith(pre) && ('n_' + key.slice(pre.length)) in E) push(key.slice(pre.length), key, x.index, file + ':' + lineOf(x.index) + ':' + key);
+  }
+  // (3) a table from a speaker's id to their key, `const k = { bl_fennick: 'bh_fe_later', tessa: 'wk_te_later' }[id];
+  //     this.chain([[id, k]])` (balances.js talkLater): each entry whose name is a speaker the game names
+  for (const x of src.matchAll(/\[\s*([a-zA-Z_$][\w$]*)\s*,\s*([a-zA-Z_$][\w$]*)\s*\]/g)) {
+    if (x[1].startsWith('n_') || ('n_' + x[1]) in E) continue;
+    const st = assignment(src, x[2], x.index, 2000);
+    if (st) for (const e of st.matchAll(/(?:^|[{,]\s*)'?([a-z][a-zA-Z0-9_]*)'?\s*:\s*'([a-z][a-zA-Z0-9_]*)'/g)) if (('n_' + e[1]) in E) push(e[1], e[2], x.index, file + ':' + lineOf(x.index));
+  }
+  // (4) a speaker and a key read from a table: `[tm.clerk, tm.grounded]`, `[tm.clerk, 'tm_pilot']` with
+  //     `zterminal: { ..., clerk: 'velo', grounded: 'zt_grounded' }` (islands.js: the spaceports' clerks): every object
+  //     literal of the file holding that speaker property (and that key property) gives a pair
+  const objs = [...src.matchAll(/\{[^{}]*\}/g)].map((o) => o[0]);
+  const prop = (o, p) => new RegExp('\\b' + p + ":\\s*'([a-z][a-zA-Z0-9_]*)'").exec(o)?.[1];
+  for (const x of src.matchAll(/\[\s*[a-zA-Z_$][\w$]*\.([a-zA-Z_$][\w$]*)\s*,\s*(?:[a-zA-Z_$][\w$]*\.([a-zA-Z_$][\w$]*)|'([a-z][a-zA-Z0-9_]*)')\s*\]/g)) {
+    for (const o of objs) {
+      const who = prop(o, x[1]);
+      if (!who || !(('n_' + who) in E)) continue;
+      const key = x[3] || prop(o, x[2]);
+      if (key) push(who, key, x.index, file + ':' + lineOf(x.index));
+    }
   }
   // say('n_id', t('key')) / say('n_id', [t('key'), ...])
   const S = /say\(\s*'n_([a-z0-9_]+)'\s*,\s*\[?\s*((?:t\('[a-z][a-zA-Z0-9_]*'\)\s*,?\s*)+)/g;
@@ -198,6 +247,13 @@ export function scan(entry, E) {
     grp.forEach((x, i) => { const nx = grp[i + 1]; push(x.id, x.key, x.t * 1000, file + (x.nb ? ':nb' : ':film'), { d: x.d, room: nx ? +(nx.t - x.t).toFixed(2) : x.d + 1.5 }); });
   }
   return out;
+}
+// DUBALL-271: the quoted values of the table `const NAME = { a: 'k1', b: 'k2' }` (anywhere in the file)
+function tableValues(src, name) {
+  const m = new RegExp('(?:const|let|var)\\s+' + name.replace(/\$/g, '\\$') + '\\s*=\\s*\\{').exec(src);
+  if (!m) return [];
+  const body = src.slice(m.index, src.indexOf('}', m.index) + 1);
+  return [...body.matchAll(/:\s*'([a-z][a-zA-Z0-9_]*)'/g)].map((x) => x[1]);
 }
 // the chapter's people (npcDefs ids) for the idle lines of baseTalk
 function npcIds(file) {
@@ -239,19 +295,33 @@ export async function collect(chs, o = {}) {
       if (Array.isArray(E[k]) && ('n_' + lid) in E && npcSrc.includes(`'${lid}'`) && !(('idle_' + lid + '_' + ch) in E)) found.push({ id: lid, key: k, at: 0, group: 'idle:' + lid + ':' + k, file: 'idle', ch });
     }
     for (const x of extra.lines || []) if (!x.ch || x.ch === ch) found.push({ id: x.id, key: x.key, at: 0, group: 'extra:' + x.id + ':' + x.key, file: 'extra', ch });
+    // (DUBALL-271: `match`: the keys a pattern names, said by one speaker, where the source decides at run time in a way
+    //  the scan cannot follow (ferry.js's sailing lines by the crew member's letter, isleslife.js's looks that share a
+    //  prefix with its signs); each rule names its file and why)
+    //  (a key whose ending names a story chapter, zr_fen_council, goes to that chapter's packs unless the rule names one)
+    const chOfMatch = (x, k) => { const end = /_([a-z]+)(?:[-_]?\d)?$/.exec(k)?.[1]; return x.ch || (['evac', 'home', 'council', 'network', 'steam'].includes(end) ? KEY_CH[end] : null) || SIDE_CH[x.file] || 'home'; };
+    for (const x of extra.match || []) for (const k of Object.keys(E)) if (new RegExp(x.keys).test(k) && chOfMatch(x, k) === ch) found.push({ id: x.id, key: k, at: 0, group: 'match:' + x.id + ':' + x.keys, file: x.file, ch, side: x.file, tier: 1 });
   }
   // DUB-ALL (30.11): with every chapter asked for, the rest of the game's source too (dub-all.mjs sideScan: the side
   // quests, residents, shops, the Dino-Fly ...); a line the chapters already hold keeps its chapter's entry (seen, below)
   const side = o.side ?? chs.length === Object.keys(CHAPTERS).length;
   if (side) found.push(...(await sideLines(E)).lines);
+  // (DUBALL-271: `variants`: a file that says each of its keys with a suffix in some chapter (wave7.js hk(): key + 'h'
+  //  in the epilogue): that key, by the same speaker, wherever the file's own key is found)
+  for (const v of extra.variants || []) for (const x of [...found]) if ((x.file === v.file || x.side === v.file || String(x.group).startsWith(v.file)) && (x.key + v.suffix) in E) found.push({ ...x, key: x.key + v.suffix, group: x.group + v.suffix });
   const staged = [];
   const lines = [], exempt = [], seen = new Map(), users = {};
   const M0 = readManifest(), had = new Map();
   for (const [n, m] of Object.entries(M0.lines)) if (typeof m.words === 'string') had.set(m.key + '|' + lineKey(m.speaker, m.words), n);
+  // (DUBALL-271: the same words of the same speaker under another key (zr_oma_late and zr_oma_network share a line)
+  //  keep the file they already have, whichever key is met first)
+  const hadWords = new Map();
+  for (const [n, m] of Object.entries(M0.lines)) if (typeof m.words === 'string' && !hadWords.has(lineKey(m.speaker, m.words))) hadWords.set(lineKey(m.speaker, m.words), n);
   for (const x of found) (users[x.key] ||= new Set()).add(force[x.key] || x.id);
   for (const x of found) {
-    if (skip.has(x.key)) continue;
     const id0 = force[x.key] || x.id;
+    // (DUBALL-271: a skip may name one speaker's use of a key, 'tm_pilot@velo': the key stays for the others)
+    if (skip.has(x.key) || skip.has(x.key + '@' + id0)) continue;
     const sp = speakerOf('n_' + id0);
     if (!sp) continue;   // (no voice: signs, notes, machines)
     const v = E[x.key], list = Array.isArray(v) ? v : [v];
@@ -268,8 +338,8 @@ export async function collect(chs, o = {}) {
       // (third pass: a line keeps the name its file already has (the same key, speaker and words), so that dubbing
       //  one chapter, or a later chapter's speaker taking up the same key, never renames a file or makes it again; a
       //  new name that another speaker's file already holds gets the '@speaker' ending, so nothing is overwritten)
-      let name = had.get(x.key + '|' + k) || x.key + (Array.isArray(v) ? '-' + (i + 1) : '') + (users[x.key].size > 1 ? '@' + sp.id : '');
-      if (!had.has(x.key + '|' + k) && M0.lines[name] && M0.lines[name].speaker !== sp.id) name += '@' + sp.id;
+      let name = had.get(x.key + '|' + k) || hadWords.get(k) || x.key + (Array.isArray(v) ? '-' + (i + 1) : '') + (users[x.key].size > 1 ? '@' + sp.id : '');
+      if (!had.has(x.key + '|' + k) && !hadWords.has(k) && M0.lines[name] && M0.lines[name].speaker !== sp.id) name += '@' + sp.id;
       const e = { name, key: x.key, i: Array.isArray(v) ? i : null, speaker: sp.id, nameKey: 'n_' + id0, radio: sp.radio, words, ch: x.ch, group: x.group + (Array.isArray(v) ? '' : ''), at: x.at + i * 0.001, slot: x.slot || null, ...(x.side ? { side: x.file, tier: x.tier } : {}) };
       seen.set(k, e); lines.push(e);
     });
@@ -303,6 +373,7 @@ const SIDE_CH = {
 const KEY_CH = { dry: 'well', hot: 'project', gone: 'project', evac: 'evacuation', home: 'home', steam: 'steam', council: 'council', network: 'network' };
 // (interface words a helper's argument can hold: a toast, an objective, a journal line, a marker, an item's name)
 const UI_KEY = /(^|_)(toast|obj|j|sub|mk|goal|where|it|room|ihn|lbl|label|title|hint|prompt|card|log|tip)(_|$)|^(p|it|n|t2_n)_/;
+const UI_HARD = /(^|_)(toast|obj|j|sub|mk|goal|it|itd|room|ihn|lbl|label|title)(_|$)|^(p|it|n|t2_n)_/;
 // (a resident's own lines, keys built from the speaker's id: rs_<id>_<state> (citizens.js), ip_<id>_<state>
 //  (islandpeople.js): their speaker is that id; the residents' chatter)
 const OWN_ID = /^(rs|ip)_/;
@@ -331,7 +402,11 @@ export async function sideLines(E) {
   const lines = [], ownId = [];
   const chOf = (file, key) => { const m = /_([a-z]+)$/.exec(key); return (m && KEY_CH[m[1]]) || (/^idle_.*_([a-z]+)$/.exec(key)?.[1]) || SIDE_CH[file] || 'home'; };
   for (const x of R.resolved) {
-    if (x.how !== 'pair' && UI_KEY.test(x.key)) continue;
+    // (DUBALL-271: a key a speaking helper says (look(key), say1(npc, key), T(key)) is a line whatever its name: Tali's
+    //  ow_c1_hint, Twinsen's w4r_card. Only interface words named so are left: a key built from a prefix, or one whose
+    //  name says toast, item, journal, marker. The helpers' toasts and items are no longer taken for lines at all:
+    //  dub-all.mjs reads only the helper's own key argument, and stops at an arrow function's body)
+    if (x.how !== 'pair' && (x.how === 'prefix' ? UI_KEY : UI_HARD).test(x.key)) continue;
     lines.push({ id: x.id, key: x.key, at: x.at, group: x.group, slot: x.slot, file: x.file, ch: STORY.includes(chOf(x.file, x.key)) ? chOf(x.file, x.key) : 'home', side: true });
   }
   const got = new Set(lines.map((x) => x.key));
@@ -343,6 +418,37 @@ export async function sideLines(E) {
     if (!id) continue;
     got.add(x.key);
     const e = { id, key: x.key, at: x.line * 100, group: 'own:' + id + ':' + x.key, file: x.file, ch: chOf(x.file, x.key), side: true };
+    lines.push(e); ownId.push(e);
+  }
+  // DUBALL-271: a resident's lines keyed from their own id by a template the scan cannot read, `hs_${k}_${ph}` (the
+  // hostel), `${id}_${st}` (isleslife.js), ih_<keeper>_<state> (ihomes.js), hl_monk_<phase>_2: a key with no literal
+  // use, or one whose use is unresolved, that begins with a speaker's id (the longest), where that id is a person the
+  // source defines (quoted somewhere outside the text files): that person's
+  const quoted = new Set(), home = {};   // (home: id -> the chapter of the file (and island home) that defines the person)
+  const IH_CH = (door) => (/^(kesh-|post-|hacienda|hall|house s|s\d)/.test(door) ? 'dig' : /^ham-/.test(door) ? 'pass' : 'zeelich');
+  for (const f of srcFiles()) {
+    if (f.startsWith('src/game/text/') || /he-text/.test(f)) continue;
+    const src = readFileSync(join(LBA3, f), 'utf8');
+    for (const m of src.matchAll(/'([a-z][a-zA-Z0-9_]*)'/g)) { quoted.add(m[1]); if (('n_' + m[1]) in E && SIDE_CH[f] && !home[m[1]]) home[m[1]] = SIDE_CH[f]; }
+    for (const m of src.matchAll(/^\s*([a-z][a-zA-Z0-9_]*):\s*\{/gm)) if (('n_' + m[1]) in E) { quoted.add(m[1]); if (SIDE_CH[f]) home[m[1]] ||= SIDE_CH[f]; }
+    // (ihomes.js: a keeper's island home, `'kesh-…': { …, keeper: 'ih_dela' }`: the Kesh homes are chapter 4's, the
+    //  Hamalayi's chapter 6's, the islands' from chapter 3 on)
+    if (f === 'src/game/ihomes.js') for (const m of src.matchAll(/^\s*'([^']+)':\s*\{[^\n]*keeper:\s*'([a-z_]+)'/gm)) home[m[2]] = IH_CH(m[1]);
+  }
+  const unres = new Set(R.unresolved.map((x) => x.key)), used = new Set([...R.resolved, ...R.unvoiced, ...R.unresolved].map((x) => x.key));
+  for (const k of Object.keys(E)) {
+    if (got.has(k) || k.startsWith('n_') || UI_KEY.test(k) || (used.has(k) && !unres.has(k)) || quoted.has(k)) continue;
+    if (![].concat(E[k]).some((s) => typeof s === 'string' && /[A-Za-z]/.test(s))) continue;
+    const p = k.split('_');
+    let id = null;
+    for (let j = p.length - 1; j >= 1 && !id; j--) { const c = p.slice(0, j).join('_'); if (('n_' + c) in E && quoted.has(c) && speakerOf('n_' + c)) id = c; }
+    if (!id) continue;
+    got.add(k);
+    const file = R.unresolved.find((x) => x.key === k)?.file || 'src/game/text';
+    // (its chapter: a key ending that names one where it is a story chapter's (evac, home, council, network, steam), else
+    //  where the person lives; not dry/hot/gone, Citadel's states, which for a Kesh keeper say nothing of the chapter)
+    const end = /_([a-z]+)$/.exec(k)?.[1], kc = ['evac', 'home', 'council', 'network', 'steam'].includes(end) ? KEY_CH[end] : null;
+    const e = { id, key: k, at: 0, group: 'own:' + id + ':' + k, file, ch: kc || home[id] || chOf(file, k), side: true };
     lines.push(e); ownId.push(e);
   }
   // (the speakers a file decides from its own data, read from the source: SIDE_RULES; an `of:` table, isleslife.js's
@@ -378,6 +484,33 @@ export async function sideLines(E) {
   return (SIDE = { lines, R, ownId });
 }
 
+// DUBALL-271: what the collection cannot place: the side scan's unresolved keys, in a file that gives lines to speakers,
+// with words no dubbed file speaks, that are no collected line and not interface (UI_KEY). tests/dub-all.mjs check 3
+// fails on any of these not named in dub-lines.json `silent`: a spoken line the scan misses shows up there
+const speaksFile = (f) => /say\(\s*'n_|\.chain\(|say\(\s*(?:npc|n|NAME|who|name)\b|'n_'\s*\+/.test(readFileSync(join(LBA3, f), 'utf8'));
+export async function unplaced() {
+  const E = (await text()).en, { lines: L } = await collect(Object.keys(CHAPTERS)), { R } = await sideLines(E), M = readManifest();
+  const norm = (s) => String(s).replace(/\s+/g, ' ').trim().toLowerCase();
+  const dubbed = new Set(Object.values(M.lines).map((m) => norm(m.words))), got = new Set(L.map((e) => e.key)), seen = new Set(), out = [];
+  for (const x of R.unresolved) {
+    if (got.has(x.key) || seen.has(x.key) || UI_KEY.test(x.key)) continue;
+    seen.add(x.key);
+    const w = [].concat(E[x.key]).filter((s) => sayable(s) && !dubbed.has(norm(s)));
+    if (w.length && speaksFile(x.file)) out.push({ file: x.file, key: x.key, words: w[0] });
+  }
+  // (and every key with words that no source file names at all, not even as a prefix the scan saw: built at run time
+  //  in a way no rule reads, or not used. The weekly dinner's om_m0_* hid here before a `match` took them)
+  const used = new Set([...R.resolved, ...R.unvoiced, ...R.unresolved].map((x) => x.key));
+  const quoted = new Set();
+  for (const f of srcFiles()) { if (f.startsWith('src/game/text/') || /he-text/.test(f)) continue; for (const m of readFileSync(join(LBA3, f), 'utf8').matchAll(/'([a-z][a-zA-Z0-9_]*)'/g)) quoted.add(m[1]); }
+  for (const k of Object.keys(E)) {
+    if (got.has(k) || seen.has(k) || used.has(k) || quoted.has(k) || k.startsWith('n_') || UI_KEY.test(k)) continue;
+    const w = [].concat(E[k]).filter((s) => sayable(s) && !dubbed.has(norm(s)));
+    if (w.length) out.push({ file: 'src/game/text', key: k, words: w[0] });
+  }
+  return out;
+}
+
 // ---------------------------------------------------------------- the cast
 export function cast() { return JSON.parse(readFileSync(CAST_FILE, 'utf8')); }
 const DEFAULT_SETTINGS = { stability: 0.5, similarity_boost: 0.8, style: 0.3, use_speaker_boost: true, speed: 1 };
@@ -389,7 +522,9 @@ export function voiceOf(C, id) {
   const ref = !own && C.cast?.[cid];
   const e = own || (ref && C.voices?.[ref]) || null;
   if (!e) return null;
-  return { voice_id: e.voice_id, settings: { ...DEFAULT_SETTINGS, ...(e.settings || {}) }, as: own ? cid : ref, ...(e.model ? { model: e.model } : {}) };
+  // (DUBALL-271, the user: every character on eleven_v4: a voice without a model of its own speaks on V4_MODEL, so a
+  //  line still on eleven_multilingual_v2 no longer matches its hash and is rendered again)
+  return { voice_id: e.voice_id, settings: { ...DEFAULT_SETTINGS, ...(e.settings || {}) }, as: own ? cid : ref, model: e.model || V4_MODEL };
 }
 
 // ---------------------------------------------------------------- the API (the key is read here and only sent as a header)
@@ -463,6 +598,16 @@ function todoOf(L, C, M) {
     return !m || (m.hash !== lineHash(e, V) && m.hash !== lineHash(e, V, m.speed)) || !existsSync(join(OUT, m.file)); });
 }
 
+// (DUBALL-271) a line with a file already (made by an older voice or model: rendered again, but after the missing ones)
+const hasFile = (M, e) => { const m = M.lines[e.name]; return !!m && existsSync(join(OUT, m.file)); };
+const MAIN_CAST = new Set(['hero', 'zoe', 'baldino', 'vesk', 'sendell', 'oren', 'arthur', 'gilbert', 'mira']);
+// the order lines are rendered in: missing before re-made; the main cast's story lines, the rest of the story's, the
+// side lines (tier 0 the first chapters, 1 the side quests, 2 the residents' chatter, 3 behind a switch); each in story order
+export function priority(e, M) {
+  const miss = M && !hasFile(M, e) ? 0 : 100;
+  const band = !e.side ? (MAIN_CAST.has(e.speaker) ? 0 : 1) : 2 + (e.tier ?? 1);
+  return miss + band * 20 + storyRank(e.ch) / 20;
+}
 async function dub(args, chs) {
   const { lines: L } = await collect(chs), C = cast(), M = readManifest();
   const budget = +(args.budget || 45000);
@@ -470,7 +615,12 @@ async function dub(args, chs) {
   // (DUB-ALL: --tier n renders the side lines up to that tier only: 0 the first two chapters' side lines, 1 the side
   //  quests and systems, 2 the residents' chatter; the chapters' own lines have no tier and always count)
   const tier = args.tier === undefined ? Infinity : +args.tier;
-  const todo = todoOf(L, C, M).filter((e) => (!only || only.has(e.key) || only.has(e.name) || only.has(e.speaker)) && !(e.tier > tier));
+  // (DUBALL-271: --except a,b leaves those speakers out (the children, re-cast by KIDVOICE-270); --missing renders only
+  //  lines with no file yet, not the ones made again for a new voice or model; the order: lines with no file first,
+  //  then by priority(): the main cast's story lines, the other story lines, the side lines by tier)
+  const except = args.except ? new Set(String(args.except).split(',')) : new Set();
+  const todo = todoOf(L, C, M).filter((e) => (!only || only.has(e.key) || only.has(e.name) || only.has(e.speaker)) && !(e.tier > tier) && !except.has(e.speaker) && !(args.missing && hasFile(M, e)))
+    .map((e, i) => ({ e, i, p: priority(e, M) })).sort((a, b) => a.p - b.p || a.i - b.i).map((x) => x.e);
   const est = todo.reduce((s, e) => s + ttsText(e.words).length, 0);
   console.log(`to render: ${todo.length} lines, about ${est} characters (budget ${budget})`);
   if (args.dry) return;
