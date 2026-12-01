@@ -246,6 +246,9 @@ export class Physics {
   smoothNotches(cols, { r = 0.4, keepGaps = false, avoid = [], maxAngle = 100 } = {}) {
     if (globalThis.__noFills) return [];
     const WHY = globalThis.__fillWhy;
+    // (a chamfer may leave a corner of its own with a solid, if it is no sharper than this: he slides out of it — the
+    //  sweep lists corners of 60-75° and judges sharper ones)
+    const EASED = 115;
     const ok = (c) => c.enabled && !c.stair && !c.tread && !c.fill && !(c.ri > 0) && (c.type === 'box' || c.type === 'cyl') && Number.isFinite(c.top);
     const S = cols.filter(ok); if (!S.length) return [];
     const tok = (this._fillTok = (this._fillTok || 0) + 1);
@@ -342,24 +345,32 @@ export class Physics {
       if (!ca || best <= 0.01 || best >= 2 * r - 0.02) return null;
       const gb = grad(b, ca[0], ca[1]), cbx = ca[0] - gb[0] * best, cbz = ca[1] - gb[1] * best;
       const vx = (cbx - ca[0]) / best, vz = (cbz - ca[1]) / best, wx = -vz, wz = vx, m0x = (ca[0] + cbx) / 2, m0z = (ca[1] + cbz) / 2;
+      const reach = (sg) => { let t = 0; for (; t <= 3; t += 0.04) { const px = m0x + wx * t * sg, pz = m0z + wz * t * sg, da = sd(a, px, pz), db = sd(b, px, pz); if (da < 0 || db < 0 || da + db >= 2 * r - 0.02) break; } return t; };
+      const TP = reach(1), TN = reach(-1);
+      if (TP > 2.9 || TN > 2.9) return null;
+      // (all of it where it can be kept; else its narrower middle: a slot that widens askew)
+      for (const k of [1, 0.7, 0.45]) {
+      const tp = TP * k, tn = TN * k;
       let gm = best;
-      const reach = (sg) => { let t = 0; for (; t <= 3; t += 0.04) { const px = m0x + wx * t * sg, pz = m0z + wz * t * sg, da = sd(a, px, pz), db = sd(b, px, pz); if (da < 0 || db < 0 || da + db >= 2 * r - 0.02) break; gm = Math.max(gm, da + db); } return t; };
-      const tp = reach(1), tn = reach(-1);
-      if (tp > 2.9 || tn > 2.9) return null;
+      for (let t = -tn; t <= tp; t += 0.04) { const px = m0x + wx * t, pz = m0z + wz * t; gm = Math.max(gm, sd(a, px, pz) + sd(b, px, pz)); }
       const mx = m0x + wx * (tp - tn) / 2, mz = m0z + wz * (tp - tn) / 2;
-      const f = { type: 'box', x: mx, z: mz, hw: (tp + tn) / 2, hd: gm / 2 + 0.04, rot: Math.atan2(-wz, wx), top: Math.min(a.top, b.top), bottom: Math.max(a.bottom, b.bottom), block: !!(a.top <= b.top ? a : b).block, noStand: true, seeThrough: true, noBall: true, camSkip: true, noCamOcc: true, fill: true, slot: true };
+      let f = { type: 'box', x: mx, z: mz, hw: (tp + tn) / 2, hd: gm / 2 + 0.04, rot: Math.atan2(-wz, wx), top: Math.min(a.top, b.top), bottom: Math.max(a.bottom, b.bottom), block: !!(a.top <= b.top ? a : b).block, noStand: true, seeThrough: true, noBall: true, camSkip: true, noCamOcc: true, fill: true, slot: true };
       f.cos = Math.cos(f.rot); f.sin = Math.sin(f.rot); f.bound = Math.hypot(f.hw, f.hd);
       const local = [...around(mx, mz, f.bound + 2 * r)].filter((c) => stopsAt(c, y));
       const far = 1.3 * r + 0.1;
-      for (let lx = -f.hw - r; lx <= f.hw + r; lx += 0.05) for (let lz = -f.hd - r; lz <= f.hd + r; lz += 0.05) {
+      let more = false;
+      for (let lx = -f.hw - r; lx <= f.hw + r && !more; lx += 0.05) for (let lz = -f.hd - r; lz <= f.hd + r; lz += 0.05) {
         const px = mx + lx * f.cos + lz * f.sin, pz = mz - lx * f.sin + lz * f.cos;
         if (sd(f, px, pz) >= r || all.some((t) => Math.hypot(px - t.x, pz - t.z) <= far)) continue;
         let fr = true; for (const c of local) if (sd(c, px, pz) < r - 1e-3) { fr = false; break; }
-        if (fr) { WHY?.push({ x: mx, z: mz, why: 'slot takes more' }); return null; }
+        if (fr) { more = true; break; }
       }
+      if (more) { WHY?.push({ x: mx, z: mz, k, why: 'slot takes more' }); continue; }
       this.add(f);
-      for (const c of around(f.x, f.z, f.bound + r + 0.1)) if (c !== f && ok(c) && tips(f, c).length) { WHY?.push({ x: mx, z: mz, why: 'slot sharp' }); this.remove(f); return null; }
-      return seal(f, a, b);
+      for (const c of around(f.x, f.z, f.bound + r + 0.1)) if (c !== f && ok(c) && tips(f, c).some((t) => t.ang > EASED)) { WHY?.push({ x: mx, z: mz, why: 'slot sharp' }); this.remove(f); f = null; break; }
+      if (f) return seal(f, a, b);
+      }
+      return null;
     };
     const tryFill = (a, b, T, all) => {
       const { x, z, y, na, nb } = T;
@@ -405,7 +416,7 @@ export class Physics {
         // no new sharp corner with any solid (with a and b, flat-faced, its corners are the bisector's: under 90°)
         this.add(f);
         let sharp = false;
-        for (const c of around(f.x, f.z, f.bound + r + 0.1)) if (c !== f && ok(c) && tips(f, c).length) { sharp = true; break; }
+        for (const c of around(f.x, f.z, f.bound + r + 0.1)) if (c !== f && ok(c) && tips(f, c).some((t) => t.ang > EASED)) { sharp = true; break; }
         if (sharp) { WHY?.push({ x, z, s, why: 'sharp with a third' }); this.remove(f); continue; }
         return seal(f, a, b);
       }
