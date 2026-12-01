@@ -6693,3 +6693,21 @@ The user, 1.12: "קח משימות מהענן הכל ותעשה ברצף מאש�
 - **0 NaN** everywhere, except **Ballastra at dusk on the GTX**: 5 frames in 180 s, each a single pixel at the horizon. That is about one every 36 s, matching the tester's "about once a minute, for a frame".
 - **Under the pixel:** `bl_sea` (Ballastra's sea `ShaderMaterial`, transparent) at about 100 m, and behind it an unnamed `ShaderMaterial` mesh at about 890 m (likely the sky).
 - **Next:** the same run with `?sky261=old`, then with `bl_sea` hidden, to tell which one writes it; then the fix on `local/order-97`.
+
+## ORDER-97: FIXED at the source (the desktop, 1.12). Branch `local/order-97`, commit 83e3b3bf
+**The source:** SKY-261's low-sun horizon glow (`src/engine/sky261.js`).
+- `sa` (two unit vectors' dot mapped to 0..1) came out a hair past 0 or 1 at the sun's exact bearing.
+- `pow(sa, n)` and `pow(1.0 - sa, 2.5)` then took a negative base, which is NaN on D3D.
+- The result is one pixel at the horizon, at dusk, about every 36 s on the GTX. The bloom guard turned it black.
+**The evidence (the scene target read before the bloom; GTX, Ballastra, dusk):**
+- as it is: 5 NaN frames in 3,552 reads;
+- `?sky261=old`: 0 in 6,359;
+- the sea hidden: 6, on the sky;
+- **after the fix: 0 in 7,409.**
+- **The other places:** Citadel's square, the lighthouse and Kesh, noon and dusk, on both GPUs: 0 everywhere. The UHD had 1 at Ballastra at dusk before the fix.
+**The fix:**
+- `sa` is clamped.
+- The beams' `pow(1.0 - vX, 1.7)` base gets `max(…, 0)`.
+- No visible change.
+**Doc:** `docs/lba-maturity/BLACKSQUARE-97.md`. **Please merge.**
+**Not scanned:** Zeelich's street (the probe's region entry timed out in the batch).
