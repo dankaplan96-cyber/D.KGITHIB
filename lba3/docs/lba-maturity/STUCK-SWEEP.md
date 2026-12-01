@@ -199,6 +199,64 @@ the lifts; the water rule and the lift's own hold (`heroHold` returns before it)
   - Story people and other code pushers are only checked by their own probes.
 - **Not done.** No hands-on play. No change to character models.
 
+## 4b. NOTCHES-275 (1.12): the sharp corners smoothed, every area
+
+Evidence: **automated runtime only** (SwiftShader, headless, a shared 4-core machine at load 5-13). No hands-on play.
+
+**The fix, at build time** (`physics.js smoothNotches`, beside `bridgeTreads`: Citadel in `main.js`, each area in
+`regions.js finish`, solids the story adds in play at the next frame: `smoothFresh`).
+- Where two solids meet so that Twinsen (r 0.4) touches both with their faces over 100° apart, an unseen **chamfer** goes
+  across the tip, square to the corner's bisector, through his two touch points, pushed out until he rests 7 cm clear of
+  both. Kept only if it takes nothing but the tip from where he can stand (sampled every 5 cm), and if, all round it, no
+  spot he can stand on is sharper than 115° by the sweep's own measure (5 cm slack). Otherwise the face is tried turned
+  15° and 30° either way, then dropped.
+- A gap narrower than him with sharp mouths is **filled along its length** (a drop into it from a crate's top wedged
+  him), whole or not at all.
+- Fills: the lower solid's top and `block`, never stood on, `seeThrough`, `noBall`, off the camera and the map. A fill is
+  switched off when either solid is switched off, moves, turns or changes height (doors, gates, lifts, rising stones).
+- None by a door the story offers or a room's exit (within its trigger + 0.4 m; `unfillNear`).
+- LBA1's maze keeps its 0.74 m corridors (the user): no gap fill there; the sweep lists its corridor stops (under 25°)
+  as designed and still judges its corners.
+- The rocks' toe cells (`cliffs.js rockFootColliders`): a gap narrower than him between two rock cells is rock as high
+  as the lower of the two (empty or lower cells on the line between).
+- `physics.js _ground`: a seam between two bricks is bridged from a step's depth (0.55 m), not 0.6: rock cells' 0.55-0.6 m
+  seams took him down between them.
+- Cost: Citadel's pass 144 ms (load 5) to ~500-900 ms (load 11-13), about 1,100 fills; every other area together
+  ~1.5 s, ~10 ms each. Nothing per frame but a length check.
+
+**The sweep's measure** (`tests/lib/stucksweep.js freeAngle`): a solid counts as touching by true distance (≤ r + 4 cm).
+`_inside` had widened a box square, so a box's corner up to 0.18 m away counted, and its radial normal read a square
+corner as 50°. New: `PROBE=1` (each known spot walked at from 16 places, fills off and on), `PROBEPTS`, `NOFILLS=1`.
+
+**Counts** (same measure both sides; "before" = the same build with `NOFILLS=1`):
+
+| | notches | judged | judged, not on the list |
+|---|---|---|---|
+| rooms (148), before → after | 529 → 255 | 182 → 46 | 15 → 18 (8 of them found before too) |
+| Citadel (uncapped), before → after | 100 → 30 | 58 → 19 | 24 → 11 |
+| Zeelich | 23 → 2 | 6 → 0 | 0 |
+| the Hamalayi | 21 → 3 | 10 → 2 | 4 → 2 |
+| outdoors, 17 areas (after) | 60 | 33 | 17 |
+
+Trapped: 0 everywhere. The fills take 0.01-0.2 % of the reached cells (Citadel 38,435 → 38,406).
+
+**The known list**: 443 → 144. An entry went when its area was swept in full, nothing at all was found within 0.6 m,
+the probe found nothing with the fills on, and a fill stands within 1.2 m of it or the probe did not find it with the
+fills off either (the measure's fix). Left: bumaze 89, Citadel 14, well 6, isle_knartas 5, asylum 4, the rest 1-3.
+
+**Still open** (the guard still FAILs on these; none trapped):
+- Citadel's rock toe fields (south-west of the plateau, y 12-15): stops between cells 0.55-0.9 m over him; and the depot
+  fence with a crate 0.48 m from it (-72.5, -77.7).
+- Drops into a pocket among low solids from a wall's or crate's top (well, condA, sewer, asylum): the fills are not stood
+  on, so a drop off a 1.4 m wall into such a pocket can still wedge him (the last net acts after 2 s). Four of these have
+  a fill in the pair.
+- The Hamalayi's frozen winch (a story prop) and the building behind it: a 0.52 m slot.
+- Sampling varies run to run: a spot found in one run and not the next is not counted as fixed unless the rules above
+  hold.
+
+**Retest**: `SERVE=1 KIND=rooms node tests/stuck-sweep.mjs`; `SERVE=1 KIND=outdoor MAXMS=150000 node
+tests/stuck-sweep.mjs`; `SERVE=1 PROBE=1 node tests/stuck-sweep.mjs` (2 min); add `NOFILLS=1` for the A/B.
+
 ## 5. Retest
 
 ```bash
