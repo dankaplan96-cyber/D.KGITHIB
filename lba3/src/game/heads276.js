@@ -12,12 +12,14 @@
 //             flat chevron laid in Blender, stood 5–11 mm in front of the faceted face, so from the side it slid toward and
 //             past the face's outline (parallax). Each of its points is set back onto the face (SEAT_247, 2 mm, off the skin), on
 //             the grid the rig keeps it on while it talks (characters.js mouthSurf, rig.js surfAt): depth only; seen from the
-//             front the same mouth. Nothing else of his (the hair, the head, the weights) is touched.
+//             front the same mouth; its lens split 16 → 256 triangles so the open mouth follows the face (+240 triangles,
+//             6,032 → 6,272). Nothing else of his (the hair, the head, the weights) is touched.
 //   hood276   the user's photo in Zeelich: the hooded Wannie (zmole1_h, zmole2_h; CHARS-175 P177) wore a closed near-black
 //             ball (#1e1a24) behind the head with the long snout poking out of its side. Now a cloth hood: a shell opened
 //             round the face (its opening framing the brow, the eyes and the snout's root), a rolled rim, soft folds running
 //             back to a slight point at the nape, the inside darker; a dark slate-violet cloth (HOOD_276), shaded by the
-//             folds; the cowl in the same cloth. The face sits in the opening. +~180 triangles a model (2,602 + the old hood).
+//             folds; the cowl in the same cloth. The face sits in the opening. The ball's 288 triangles out, 336 in:
+//             +48 a model (zmole1_h 2,986 → 3,034, zmole2_h 2,950 → 2,998 with eyes and mouth).
 // Without the switches (`?neck246=old`, `?mouth247=old`, `?hood276=old`) the models are exactly as loaded.
 const Q = typeof location !== 'undefined' ? location.search : '';
 export const H276 = {
