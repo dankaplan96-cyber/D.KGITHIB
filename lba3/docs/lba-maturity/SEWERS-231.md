@@ -85,7 +85,23 @@ locker), and the quest's beats.
 
 ## Tests
 
-See the report (commands and results are listed there with the commit).
+Automated runtime only (SwiftShader, headless Chromium, `SERVE=1`); the machine was shared and loaded.
+
+- `node --experimental-vm-modules <scratch>/modcheck.mjs src`: module parse, bad = 0.
+- `node tools/he-bundle.mjs`; `node tests/dialogue-check.mjs`: PASS (Hebrew 100 %; no new warnings for these keys).
+- `SERVE=1 node tests/sewers231.mjs`: **27/27 PASS**, no page errors (the final run, `SHOTS` on). Earlier runs found and fixed: the crank's fit
+  and the first turn were two actions (the turn waited behind the talk); the hot spurt's push was too weak to carry him
+  out of it; the locker took no blow while the ball was the weapon in hand (the attack key throws the ball then): the
+  ball thrown at it now opens it too. The bot's quest time was 262 s of played time (a bot that walks straight to
+  each thing; not a player's time).
+- Switch off, the existing suites: `tests/sewer-steps.mjs` 5/5 PASS; `tests/sewers.mjs` 32/32 PASS;
+  `tests/sewers-ways.mjs` 32/34, the same two failures CLOVER-BALANCE recorded on 25.11 before this work (Old Fenn's
+  tavern line, Luc's pointer to Raph's guitar): not in the sewers' code.
+
+**Draw cost with the switch off:** none by construction (every addition sits behind `if (S231)`; the off path keeps the
+same rings, meshes and colliders; checked at runtime: no `R.s231`, no ball target, no `R.meleeHit`, no quest object).
+With the switch on the hall gains the culvert, wheel, chain, stair, footing, locker, stub, spurt and bubble (static
+parts merged by the room's Kit; four small moving groups and three sprites/meshes); not measured on a real GPU.
 
 ## Questions for the user
 

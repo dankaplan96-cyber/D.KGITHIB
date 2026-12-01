@@ -58,7 +58,7 @@ await ev(() => { const s = game.room.searches[0]; P.use(s.x, s.z); const e = gam
 T0.t = await ev(() => game.played ?? 0);
 const HATCH = await ev(() => ({ x: game.story.sewers.H.x, z: game.story.sewers.H.z }));
 let r = await ev((H) => { let q = P.use(H.x, H.z, { near: 1.0, kind: 'swhatch' }); for (let i = 0; i < 2 && !game.flags.sw_hatch; i++) { P.settle(); q = P.use(H.x, H.z, { near: 1.0, kind: 'swhatch' }); } P.go(H.x + 0.12, H.z + 0.1, { tol: 0.15 }); P.wait(0.2); P.tap('KeyE', 0.02); let k = 0; while (game.state !== 'cutscene' && k++ < 240) game.step(1 / 60); P.settle(); return { room: game.room?.id, ball: game.hero.hasBall }; }, HATCH);
-check('down the street lift into the old hall, the switch on: the sluice is built (R.s231, the latch a ball target)', r.room === 'sewer' && (await ev(() => !!game.rooms.sewer.s231 && game.rooms.sewer.ballTargets.length === 1 && !!game.rooms.sewervault.s231)), r);
+check('down the street lift into the old hall, the switch on: the sluice is built (R.s231; the latch and the locker ball targets)', r.room === 'sewer' && (await ev(() => !!game.rooms.sewer.s231 && game.rooms.sewer.ballTargets.length === 2 && !!game.rooms.sewervault.s231)), r);
 await said();
 r = await ev(() => P.talk('fosse')); let s = await said();
 check('Fosse before the valve: his old lines, no job yet (INPUT)', has(s, /Forty years I kept these drains/) && !(await flags()).s231_job, { s });
@@ -140,8 +140,8 @@ r = await ev((G) => { const out = []; let a = P.go(G.foot.x0 + 0.65, G.jet.z - 1
 S = await st();
 check('back past the spurt and up the water stair to the walkway (INPUT)', Math.abs(S.y) < 0.1 && r.out[1] === 'arrived', { r, S, hp0 });
 // the spurt hurts if he stands in it (a step into it during the spurt)
-r = await ev((G) => { const h = game.hero, H = game.rooms.sewer.s231, hp = h.hp; P.go(G.foot.x0 + 0.65, G.jet.z + 0.9, { tol: 0.3, maxT: 20 }); P.settle(); let k = 0; while (H.jetPhase(game.time) !== 'warn' && k++ < 600) game.step(1 / 30); P.go(G.foot.x0 + 0.65, G.jet.z, { tol: 0.2, maxT: 3 }); for (let i = 0; i < 60 && h.hp === hp; i++) game.step(1 / 30); const out = { hurt: hp - h.hp, y: +h.pos.y.toFixed(2), dz: +(h.pos.z - G.jet.z).toFixed(2) }; P.settle(); P.wait(1.2); P.go(G.stairTop.x, G.stairTop.z, { tol: 0.4, maxT: 40 }); return out; }, HALL);
-check('the hot spurt: standing in it costs a life and pushes him back along the footing, not into the water', r.hurt >= 1 && r.y < -0.8 && Math.abs(r.dz) > 0.25, r);
+r = await ev((G) => { const h = game.hero, H = game.rooms.sewer.s231, hp = h.hp; P.go(G.foot.x0 + 0.65, G.jet.z + 0.9, { tol: 0.3, maxT: 20 }); P.settle(); let k = 0; while (H.jetPhase(game.time) !== 'warn' && k++ < 600) game.step(1 / 30); P.go(G.foot.x0 + 0.65, G.jet.z, { tol: 0.2, maxT: 3, stopWhen: () => h.hp < hp }); P.release(); for (let i = 0; i < 60 && h.hp === hp; i++) game.step(1 / 30); for (let i = 0; i < 12; i++) game.step(1 / 30); const out = { hurt: hp - h.hp, y: +h.pos.y.toFixed(2), dz: +(h.pos.z - G.jet.z).toFixed(2) }; P.settle(); P.wait(1.2); P.go(G.stairTop.x, G.stairTop.z, { tol: 0.4, maxT: 40 }); return out; }, HALL);
+check('the hot spurt: standing in it costs a life and pushes him back along the footing, not into the water', r.hurt >= 1 && r.y < -0.8 && Math.abs(r.dz) > 0.5, r);
 await said();
 
 // ---------------------------------------------------------------- 6. Fosse pays, hears of the locker; exactly once
