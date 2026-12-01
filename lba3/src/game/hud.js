@@ -575,7 +575,8 @@ export class HUD {
       const words = D.full.split(/\s+/).length, slow = (this.textRate ?? 50) < 40 ? 1.3 : 1;
       D.readT = (D.readT || 0) + dt;
       // (P170: a dubbed line is not cut by the reading time: the box moves on half a second after its words end)
-      if (this.game.audio.babble?.dubbing) D.readT = Math.min(D.readT, Math.min(7, 1.6 + words * 0.28) * slow - 0.5);
+      // (TALKDELAY-268: nor while its voice is still coming, DUB_WAIT at most)
+      if (this.game.audio.babble?.dubbing || this.game.audio.babble?.dubPending) D.readT = Math.min(D.readT, Math.min(7, 1.6 + words * 0.28) * slow - 0.5);
       if (D.readT >= Math.min(7, 1.6 + words * 0.28) * slow) { D.readT = 0; this.advance(true); }
       return;
     }
