@@ -16,6 +16,7 @@ import { gpuQuality } from './perf.js';
 import { cellFor } from './shadowcull.js';
 import { warmPassPrograms } from './warmup.js';
 import * as THREE from 'three';
+import { W260 } from './water260.js';
 
 // PERF-167 A (H1: no program compiled in view; the UHD 630's 1.34 s frame at an Auto step): the programs of the profile
 // Auto will apply next are made in idle play, a few objects a frame (PREP_MS at most, at most one new program a frame),
@@ -146,6 +147,7 @@ export class AutoApply {
     if (G.shadowCull) { G.shadowCull.quality = K.casters; G.shadowCull.setCell(cellFor('high')); }
     if (G.farCull) { G.farCull.anim.eco = K.anim === 'eco' || K.anim === 'deep'; G.farCull.anim.deep = K.anim === 'deep'; G.farCull.partPx = K.detail === 'near' ? 2.5 : 0.75; G.farCull.partNear = K.detail === 'near' ? 12 : 30; }
     G.settings.quality = describe(K).tier;
+    W260.setQuality(G.settings.quality);   // (WATER-260, ?water260=1: the sea for Auto's tier; off, nothing)
     if (G._applied) G._applied.quality = G.settings.quality;   // (the tier moved with the knobs: nothing for applySettings to redo)
   }
   // a governor decision: queued (nothing visible changes now); Settings' line names what waits

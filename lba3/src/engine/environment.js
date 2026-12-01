@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { lerp } from './math.js';
 import { textures } from './textures.js';
 import { DL } from './depthlook.js';
+import { W260 } from './water260.js';
 
 const WATER_VS = `
 uniform float uTime, uStorm, uWaveAmp;
@@ -235,6 +236,7 @@ export class Environment {
     this.water.renderOrder = 2;
     this.water.frustumCulled = false;
     scene.add(this.water);
+    if (W260.on) W260.build(this, WATER_VS);   // (WATER-260, ?water260=1: the clear sea's material on the same mesh and uniforms; off, nothing)
 
     // Rain streaks around the camera (LBA2 also draws rain as lines: 3DEXT/LINERAIN.ASM)
     const N = 2400;
