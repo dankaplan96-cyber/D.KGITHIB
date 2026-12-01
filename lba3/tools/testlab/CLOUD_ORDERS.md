@@ -1274,3 +1274,32 @@ Play by input (keyboard), Classic controls, Normal difficulty, a fresh profile: 
 lid's weak hinge, the well's three crystals), chapter 2 (the Whispering Cliffs, Lulu in the square, the sewers' long quest), chapter 3
 (the lighthouse marks), chapter 9 (Nara's Show menu). Note every stuck, confusing hint, wrong line, untranslated or Twinsunian line,
 and visual glitch, with screenshots; a report PLAY-101.md. No code changes.
+
+## 1.12.2026 night (the user: "give the local agent design tasks with Blender"): orders **102, 103, 104, 105, 106**, in this order
+Rules as always (CHARS-SOFT/93a budgets: no new draws or programs per character, at most +15 % triangles per look; never touch
+Twinsen's hair; no original LBA1/2 files; before/after turntables and in-game shots; each on its own `local/order-N` branch for the
+user's approval). The cloud's CHARS-276 is fixing the Franco neck, Twinsen's mouth and Zeelich's hooded character: don't overlap.
+
+### ORDER-102: the spaceship, outside and inside (P253, Peto: "the UFO is ugly"; the user: the inside looks very bad too)
+The Esmer shuttle / the Project's spaceship (P202's model; its interior room). Rebuild in Blender with a clear LBA-flavoured design
+(rounded hull, readable cockpit, landing gear, warm metal panels, lights), and a coherent interior (cockpit, seats, consoles, a hatch,
+lighting) that reads well from the play camera. Same placement, colliders and story spots; budgets per the room's draws.
+
+### ORDER-103: species proportions (P175, P183)
+Quetches and Rabbibunnies read too small, thin and narrow next to Twinsen and Zoé; Grobos could be prettier and definitely taller.
+Bring proportions closer to LBA2's feel: Quetch adults Twinsen's build; Rabbibunnies taller (the wizards already taller: keep), sturdier;
+Grobos taller and better shaped (heads, trunks, hands). Same rigs and animations (retarget/scale bones if needed), check every look.
+
+### ORDER-104: character designs (P176, P208, P210)
+Arthur (the hero's son, 12): a more interesting, recognisable design (clothes, hair silhouette, a personal prop). Doran vs Hesk: two
+Grobo pilots looked alike (Hesk became a Rabbibunny pilot, check they now read clearly different). The Wannies and the Francos
+(Knartas): more like LBA2's (faces, proportions, clothes), original work.
+
+### ORDER-105: Zeelich's floating isles and the Dino-Fly's folded wings
+The floating isles in Zeelich's sky read as smooth plates with one tree: give them rock undersides, layered strata, a few trees/houses,
+waterfalls where fitting (cheap, few draws). The garden Dino-Fly's folded wing panels stand off its flanks: fold them close to the body.
+
+### ORDER-106: wire the strider and the Dino-Fly harness (ORDER-94's models, merged: src/game/polyrig94.js, mount94.js, dinoflight94.js)
+Make the blue riding animal rideable where the design calls for it (with the cloud's mount code if present; else a minimal
+mount/dismount + walk/gallop on Citadel's meadows) and show the harness on the Dino-Fly during flights (DINOFLY-206), matching
+Baldino's line "spare wings from the glider, strapped on". Tests by input.

@@ -48,6 +48,24 @@ import * as THREE from 'three';
 const Q252 = typeof location !== 'undefined' ? location.search : '';
 export const LAMP252 = !/[?&]lamp252=old\b/.test(Q252);   // (APPROVALS-1: the default; before, /[?&]lamp252=1\b/)
 export const LAMP266 = LAMP252 && !/[?&]lamp266=old\b/.test(Q252);
+// LAMPS-272 (the user, in Zeelich: "the street lighting turns on only when I come near; street lights must ALL work as
+// soon as it gets dark"): the term above lights the ground for the K lamps nearest the hero (16 High, 8 Medium, 4 on
+// battery) that are in view and within DMAX m, faded out at the edge of that set, and the flat pools are hidden — so
+// every other lamp's bulb and halo glowed (they follow the hour, lightsky.js lsGlow and HALO_MAT) over unlit ground,
+// and the ground under each lamp lit up as he came near. With the switch (the default; `?lamps272=old` as before),
+// outdoors on High and Medium every lamp site also gets a FAR POOL: its share of light the term and its real light do
+// not give (1 − real − term: all of it far away, nothing once the term has it; the hand-over is a cross-fade over the
+// term's own band, never a pop). A far pool is the term's own light on the ground — the same colour, strength, fall,
+// reach and facing — summed per point of one lattice over the ground the area's lamps reach (1.5 m; the ground found
+// from the lamps' feet up, so no roof, post or awning catches it), and drawn as light ON the surface: the frame is
+// multiplied by 1 + E_far / (A + E_near), A the night's own light on open ground (the hemisphere, the moon and the
+// second sun, given each frame by lightspec.js), E_near what the real lights and the term already give there — a lit
+// surface's colour times the lamp's light, so grass stays grass and a path a path (not the old painted disc of one pale
+// colour), and overlapping pools add, never compound. Measured against the term drawing the same lamps: the same light on
+// the ground (median 1.0, one lamp and twelve); a far lamp's walls and posts get none. One mesh and one draw per outdoor
+// area from dusk, one program (made in the warm-up), nothing in the lit programs' text; hidden by day and on Low (the
+// old pools as before). Rooms keep VISUAL-266's term as it was.
+export const LAMPS272 = LAMP252 && !/[?&]lamps272=old\b/.test(Q252);
 export const LAMP_MAX = 16;
 const LAMP_K = { high: 16, medium: 8, low: 0 }, LAMP_KIN = { high: 6, medium: 4, low: 0 };
 export const LAMPU = { lsLamp: { value: new Float32Array(LAMP_MAX * 8) }, lsLampN: { value: new Float32Array(4) } };
@@ -106,6 +124,11 @@ export function warmLamps(scene) {
   g.setAttribute('position', new THREE.Float32BufferAttribute([0, -1000, 0], 3)); g.setAttribute('color', new THREE.Float32BufferAttribute([0, 0, 0], 3));
   const p = new THREE.Points(g, HALO_MAT); p.name = 'warm:lightspec-halos'; p.visible = false; p.frustumCulled = false; p.userData.keep = true; p.userData.lsSkip = true;
   scene.add(p);
+  if (LAMPS272) {   // (LAMPS-272: the far pools' program, made with the scene's: a hidden stand-in; three's compile walks hidden objects)
+    const fg = new THREE.BufferGeometry(); fg.setAttribute('position', new THREE.Float32BufferAttribute([0, -1000, 0, 0.01, -1000, 0, 0, -1000, 0.01], 3));
+    const f = new THREE.Mesh(fg, farMat()); f.name = 'warm:lamps272-far'; f.visible = false; f.frustumCulled = false; f.userData.keep = true; f.userData.lsSkip = true;
+    scene.add(f);
+  }
 }
 
 // a glowing material that is a lamp's bulb or glass (not a window pane: those only glow; not a dim trim)
@@ -197,7 +220,7 @@ export const AUDIT = new Map();   // (tests: per area — the sites, the lights,
 // at the rung's strength, small halos); otherwise the open air (pools and halos at the night's share).
 // sources: the light pool's lamp markers; a marker with no glowing bulb near it (a light from a fire, a window, a hidden
 // bulb) gets a pool too, never a halo
-export function lampsFor(G, root, poolMat, k, { inside = false, id = '' } = {}) {
+export function lampsFor(G, root, poolMat, k, { inside = false, id = '', amb = null } = {}) {
   if (!root) return 0;
   let A = DONE.get(root);
   if (!A) {
@@ -222,12 +245,14 @@ export function lampsFor(G, root, poolMat, k, { inside = false, id = '' } = {}) 
     A = sites.length ? build(root, sites, poolMat, inside) : { n: 0 };
     A.lights = lights; A.noBulb = noBulb; A.dim = sites.filter((s) => s.dim).length; A.inside = inside;
     if (LAMP252 && (!inside || LAMP266) && sites.length) markers252(G, root, A, sites, inside);
+    if (LAMPS272 && !inside && A.sites?.length) A.far = far272(G, root, A.sites);
     DONE.set(root, A);
     AUDIT.set(id || root.name || root.uuid, { inside, unfixed, sites: sites.length, bulbs: sites.length - (noBulb - unfixed), lights, noBulb, dim: A.dim, pools: A.pools ? sites.length : 0, halos: A.halos ? sites.filter((s) => !s.noHalo).length : 0 });
   }
   poolMat.opacity = k; HALO_MAT.opacity = inside ? k * 0.45 : k; HALO_MAT.size = inside ? 0.8 : 1.7;
   // (LAMP-252, High and Medium: the light term and the lamps' markers instead of the flat pools; Low: the pools as before)
   const on = !!A.sites && lamp252On(G);
+  if (A.far && amb) FAR_A.copy(amb);
   if (A.sites) term252(G, A, inside ? 1 : k, on, inside);   // (VISUAL-266: a room's lamps lit day and night at their own strength; its `k` is the old pools' opacity)
   if (A.pools) { A.pools.visible = k > 0.003 && !on; A.halos.visible = k > 0.003; }
   return A.n;
@@ -304,7 +329,8 @@ function term252(G, A, k, on, inside = false) {
   N[0] = 0;
   // (the battery profile — 2 real lights on High and Medium, for the GPU — takes at most 4 lamps in the term; a room 3)
   const K = on ? Math.min(LAMP_MAX, (inside ? LAMP_KIN : LAMP_K)[G.settings?.quality] ?? (inside ? 4 : 8), pool && pool.lights.length <= 2 ? (inside ? 3 : 4) : LAMP_MAX) : 0;
-  if (!K || !(k > 0.003) || !pool || !G.camera) return;
+  if (!K || !(k > 0.003) || !pool || !G.camera) { if (A.far) A.far.mesh.visible = false; return; }
+  for (const s of A.sites) s.tw = 0;
   const cam = G.camera, f = G.hero?.pos ?? cam.position;
   _pm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); _fr.setFromProjectionMatrix(_pm);
   ORDER.length = 0;
@@ -322,10 +348,155 @@ function term252(G, A, k, on, inside = false) {
     let w = sm01((D - s.d) / band);
     for (const x of pool.slots) if (x.s === L) { w *= 1 - sm01(x.w); break; }
     if (!(w > 0.002)) continue;
+    s.tw = w;
     const p = wpOf(s), o = n * 8, c = s.lc, I = L.intensity * (L.userData.lk ?? 1) * pool.gain * w;
     U[o] = p.x; U[o + 1] = p.y; U[o + 2] = p.z; U[o + 3] = L.distance > 0 ? L.distance : R252;
     U[o + 4] = c.r * I; U[o + 5] = c.g * I; U[o + 6] = c.b * I; U[o + 7] = L.userData.ld ?? L.decay;
     n++;
   }
   N[0] = n;
+  if (A.far) far272w(A, pool);
 }
+
+// ------------------------------------------------------------------------------------------------ LAMPS-272
+// (the far pools: see LAMPS272 above.) One lattice over the ground the area's lamps reach, FAR_C m a cell, each point
+// laid once (never a pool over a pool: a frame multiplied twice would compound). Each point keeps, for every lamp that
+// reaches it, the term's own light there at a lamp strength of 1 — three's point light falloff (getDistanceAttenuation:
+// the lamp's reach, its fall, from at least 0.5 m) and the ground's facing — so a frame's light is a sum: E_far, the
+// lamps' far shares, and E_near, what their real lights and the term give there. Drawn, the frame there (lit by the
+// night A and by E_near already) is multiplied by 1 + E_far / (A + E_near): the frame then holds A + E_near + E_far, the
+// same as if the term drew every lamp (on open ground facing up; under a wall's moon shadow a little less).
+const FAR_C = 1.5;
+const FAR_A = new THREE.Color(1, 1, 1);
+let FAR_MAT = null;
+function farMat() {
+  if (FAR_MAT) return FAR_MAT;
+  const u = THREE.UniformsUtils.merge([THREE.UniformsLib.fog]); u.lsFarA = { value: FAR_A };
+  FAR_MAT = new THREE.ShaderMaterial({
+    name: 'lamps272-far', uniforms: u, fog: true, transparent: true, depthWrite: false, depthTest: true,
+    // (light on the surface: the frame × (1 + E_far / (A + E_near)); the alpha kept)
+    blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.DstColorFactor, blendDst: THREE.OneFactor,
+    blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor,
+    polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4,
+    vertexShader: `
+attribute vec3 aFar; attribute vec3 aNear;
+varying vec3 vFar; varying vec3 vNear;
+#include <fog_pars_vertex>
+void main() {
+	vFar = aFar; vNear = aNear;
+	vec4 mvPosition = modelViewMatrix * vec4( position, 1.0 );
+	gl_Position = projectionMatrix * mvPosition;
+	#include <fog_vertex>
+}`,
+    fragmentShader: `
+uniform vec3 lsFarA;
+varying vec3 vFar; varying vec3 vNear;
+#include <fog_pars_fragment>
+void main() {
+	if ( max( vFar.r, max( vFar.g, vFar.b ) ) < 1e-4 ) discard;
+	vec3 c = min( vFar / max( lsFarA + vNear, vec3( 0.04 ) ), vec3( 6.0 ) );
+	#ifdef USE_FOG
+		#ifdef FOG_EXP2
+			c *= exp( - fogDensity * fogDensity * vFogDepth * vFogDepth );
+		#else
+			c *= 1.0 - smoothstep( fogNear, fogFar, vFogDepth );
+		#endif
+	#endif
+	gl_FragColor = vec4( c, 1.0 );
+}`,
+  });
+  FAR_MAT.userData.noShadow = true;
+  return FAR_MAT;
+}
+// an area's lattice, once (with its markers): each point on the ground found from just over the foot of the nearest lamp
+// that reaches it (terrain, or a floor brick up to 1.5 m over that foot: never a roof, an awning or a lamp's own post); a
+// point more than 2 m under a lamp's foot (water by a jetty, a drop) or within 0.3 m of its bulb's height takes none of
+// its light
+const atten = (d, R, dec) => { const dd = Math.max(d, 0.5), x = (dd / R) ** 4, f = Math.min(1, Math.max(0, 1 - x)); return (f * f) / Math.max(dd ** dec, 0.01); };
+function far272(G, root, sites) {
+  const ph = G.physics, gyAt = (x, z, y) => { try { const g = ph?.groundAt?.(x, z, y); return Number.isFinite(g) ? g : NaN; } catch { return NaN; } };
+  const L = sites.map((s) => {
+    const M = s.mk, p = wpOf(s), R = M.distance > 0 ? M.distance : R252, dec = s.own ? M.decay : DECAY252;
+    const gy = Number.isFinite(s.gy) ? s.gy : p.y - 3, h = Math.max(0.3, p.y - gy);
+    return { x: p.x, y: p.y, z: p.z, R, dec, gy, hr: Math.min(12, Math.sqrt(Math.max(1, R * R - h * h))) };
+  });
+  // the lattice's points: (i, j) → the nearest lamp reaching it
+  const pts = new Map(), key = (i, j) => (i + 32768) * 65536 + (j + 32768);
+  L.forEach((l, li) => {
+    for (let i = Math.floor((l.x - l.hr) / FAR_C); i <= Math.ceil((l.x + l.hr) / FAR_C); i++) for (let j = Math.floor((l.z - l.hr) / FAR_C); j <= Math.ceil((l.z + l.hr) / FAR_C); j++) {
+      const d = Math.hypot(i * FAR_C - l.x, j * FAR_C - l.z); if (d > l.hr + FAR_C) continue;
+      const k = key(i, j), q = pts.get(k);
+      if (!q) pts.set(k, { i, j, li, d }); else if (d < q.d) { q.li = li; q.d = d; }
+    }
+  });
+  const P = [...pts.values()], nv = P.length;
+  P.forEach((q, v) => { q.v = v; const l = L[q.li], y = gyAt(q.i * FAR_C, q.j * FAR_C, l.gy + 1.5); q.y = Number.isFinite(y) ? y : l.gy; });
+  const pos = new Float32Array(nv * 3), idx = [], inv = new THREE.Matrix4().copy(root.matrixWorld).invert();
+  const at = (i, j) => pts.get(key(i, j));
+  const lists = [];
+  for (const q of P) {
+    _v.set(q.i * FAR_C, q.y + 0.1, q.j * FAR_C).applyMatrix4(inv); pos[q.v * 3] = _v.x; pos[q.v * 3 + 1] = _v.y; pos[q.v * 3 + 2] = _v.z;
+    // (the ground's facing from its neighbours; a step between two floors — a kerb, a stair — read as level)
+    const e = at(q.i + 1, q.j), w = at(q.i - 1, q.j), n = at(q.i, q.j + 1), so = at(q.i, q.j - 1);
+    const hx = ((e ?? q).y - (w ?? q).y) / (FAR_C * ((e ? 1 : 0) + (w ? 1 : 0) || 1)), hz = ((n ?? q).y - (so ?? q).y) / (FAR_C * ((n ? 1 : 0) + (so ? 1 : 0) || 1));
+    if (Math.abs(hx) < 1 && Math.abs(hz) < 1) _v.set(-hx, 1, -hz).normalize(); else _v.set(0, 1, 0);
+    const nx = _v.x, ny = _v.y, nz = _v.z, x = q.i * FAR_C, y = q.y, z = q.j * FAR_C;
+    for (let li = 0; li < L.length; li++) {
+      const l = L[li], dx = l.x - x, dy = l.y - y, dz = l.z - z, d = Math.hypot(dx, dy, dz);
+      if (d >= l.R || y < l.gy - 2 || dy < 0.3) continue;
+      const f = atten(d, l.R, l.dec) * Math.max(0, (nx * dx + ny * dy + nz * dz) / Math.max(d, 1e-4));
+      if (f > 1e-5) lists.push(q.v, li, f);
+    }
+    // (two triangles to the cell east and north, where all four points are laid)
+    const ne = at(q.i + 1, q.j + 1);
+    if (e && n && ne) idx.push(q.v, n.v, e.v, e.v, n.v, ne.v);
+  }
+  const np = lists.length / 3, pv = new Int32Array(np), pl = new Int32Array(np), pg = new Float32Array(np);
+  for (let k = 0; k < np; k++) { pv[k] = lists[k * 3]; pl[k] = lists[k * 3 + 1]; pg[k] = lists[k * 3 + 2]; }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const fa = new THREE.BufferAttribute(new Float32Array(nv * 3), 3), na = new THREE.BufferAttribute(new Float32Array(nv * 3), 3);
+  fa.setUsage(THREE.DynamicDrawUsage); na.setUsage(THREE.DynamicDrawUsage);
+  geo.setAttribute('aFar', fa); geo.setAttribute('aNear', na);
+  geo.setIndex(idx); geo.computeBoundingSphere();
+  const mesh = new THREE.Mesh(geo, farMat()); mesh.name = 'lampFar272'; mesh.renderOrder = 2; mesh.castShadow = mesh.receiveShadow = false; mesh.visible = false;
+  Object.assign(mesh.userData, { keep: true, noShadow: true, lsSkip: true });
+  root.add(mesh);
+  sites.forEach((s, i) => { s.fi = i; });
+  return { mesh, fa, na, pv, pl, pg, n: sites.length, fI: new Float32Array(sites.length).fill(-1), aI: new Float32Array(sites.length).fill(-1), cols: sites.map((s) => s.lc) };
+}
+// each frame, after the term's lamps: each lamp's far share (1 − its real light's share − its share in the term) at
+// the strength the term gives it (its marker's intensity, the rule's gain, the night's lamp gain); the lattice's sums
+// made again only when a lamp's strength or share changed
+function far272w(A, pool) {
+  const F = A.far;
+  let ch = false, any = false;
+  for (const s of A.sites) {
+    const L = s.mk; let rw = 0;
+    for (const x of pool.slots) if (x.s === L) { rw = sm01(x.w); break; }
+    const fw = Math.max(0, 1 - rw - (s.tw || 0));
+    s.rw = rw; s.fw = fw;
+    const I = L.intensity > 0 ? L.intensity * (L.userData.lk ?? 1) * pool.gain : 0, fI = I * fw;
+    if (fI > 0) any = true;
+    if (F.fI[s.fi] !== fI || F.aI[s.fi] !== I) { F.fI[s.fi] = fI; F.aI[s.fi] = I; ch = true; }
+  }
+  F.mesh.visible = any;
+  if (ch && any) farSum(F);
+}
+function farSum(F) {
+  const fa = F.fa.array, na = F.na.array, { pv, pl, pg, fI, aI, cols } = F;
+  fa.fill(0); na.fill(0);
+  for (let k = 0; k < pv.length; k++) {
+    const li = pl[k], g = pg[k], o = pv[k] * 3, c = cols[li], f = fI[li] * g, a = (aI[li] - fI[li]) * g;
+    if (f > 0) { fa[o] += c.r * f; fa[o + 1] += c.g * f; fa[o + 2] += c.b * f; }
+    if (a > 0) { na[o] += c.r * a; na[o + 1] += c.g * a; na[o + 2] += c.b * a; }
+  }
+  F.fa.needsUpdate = true; F.na.needsUpdate = true;
+}
+// (tests: each lamp's shares this frame — far, real, term — and whether the far pools are drawn; with `?lamps272=old`
+//  the same with no far share, for the comparison)
+if (LAMP252 && typeof window !== 'undefined') window.__lamps272 = {
+  on: LAMPS272,
+  area: (G) => { const root = G.room ? G.room.group : G.world?.root; return root && DONE.get(root); }, sum: (F) => farSum(F),
+  shares: (G) => { const root = G.room ? G.room.group : G.world?.root, A = root && DONE.get(root); return A?.sites ? { far: !!A.far, shown: !!A.far?.mesh.visible, sites: A.sites.map((s) => [A.far ? +(s.fw ?? 0).toFixed(4) : 0, +(s.rw ?? 0).toFixed(4), +(s.tw ?? 0).toFixed(4)]) } : null; },
+};
