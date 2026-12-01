@@ -562,7 +562,15 @@ const Q175_WOMEN = ['councilB', 'lharWoman', 'kira', 'lharWoman_b', 'tarra', 'ne
 const B175 = ['mira', 'pippa', 'odile', 'farmerB', 'farmerB_b', 'weaver', 'ilka', 'lharElder', 'bersimon', 'magus', 'hesk'];
 const G175 = ['doran', 'bram', 'hesk_g', 'yorna', 'councilC', 'farmerC', 'farmerC_b', 'desertTrader'];
 const F175 = { nara: '#f28a3c', nara_c: '#f28a3c', nara_b: '#e8843a', oku: '#d97c38', oku_b: '#d97c38', xil: '#f4964a', keeper: '#f0903e', keeper_b: '#f0903e', clerk: '#ee9446', clerk_b: '#ee9446', councilChair: '#f2883a' };
-const W175 = { zmole1: 1.06, zmole1_b: 1.06, zmole2: 0.9, zmole2_b: 0.9 };
+// P210 (the user approved 1.12: the Wannies closer to LBA2): the original's adult Wannie stands 0.94 of Twinsen, not taller;
+// the models (cast_poly.py build_mole) a shorter round snout, a bigger skull set forward, round side ears, a real hood.
+// `?wannie210=old`: the 28.11 Wannies (their heights here and their models, assets/poly/<look>_w175.json)
+export const W210_OLD = typeof location !== 'undefined' && /[?&]wannie210=old\b/.test(location.search);
+export const W210 = ['zmole1', 'zmole1_b', 'zmole1_h', 'zmole2', 'zmole2_b', 'zmole2_h'];
+// P210, the Francos: the tube flat-topped as LBA2's (a can, not a dome); `?franco210=old`: the domed ones (<look>_f175.json)
+export const F210_OLD = typeof location !== 'undefined' && /[?&]franco210=old\b/.test(location.search);
+export const F210 = ['nara', 'nara_b', 'nara_c', 'oku', 'oku_b', 'xil', 'councilChair', 'clerk', 'clerk_b', 'keeper', 'keeper_b'];
+const W175 = W210_OLD ? { zmole1: 1.06, zmole1_b: 1.06, zmole2: 0.9, zmole2_b: 0.9 } : { zmole1: 0.94, zmole1_b: 0.94, zmole2: 0.84, zmole2_b: 0.84 };
 const HOOD175 = '#1e1a24';
 const C175_ROWS = {
   // 1 + 3: adult Quetches nearer Twinsen's and Zoé's build: a head 30 % bigger, fuller body and limbs, broader shoulders,
@@ -1963,7 +1971,7 @@ export async function preloadCharacters() {
   let names = ['twinsen'];
   try { const r = await fetch('assets/poly/index.json'); if (r.ok) names = await r.json(); } catch { /* twinsen only */ }
   await Promise.all(names.map(async (n) => {
-    try { const r = await fetch(`assets/poly/${n}.json`); if (r.ok) POLY[n] = await r.json(); } catch { /* falls back to the sculpt */ }
+    try { const r = await fetch(`assets/poly/${n}${W210_OLD && W210.includes(n) ? '_w175' : F210_OLD && F210.includes(n) ? '_f175' : ''}.json`); if (r.ok) POLY[n] = await r.json(); } catch { /* falls back to the sculpt */ }
   }));
   const sv = sleeveVariant();
   if (sv && POLY.twinsen) {
