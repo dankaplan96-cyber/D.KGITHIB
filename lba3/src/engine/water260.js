@@ -86,9 +86,9 @@ void main(){
   vec3 s2 = texture2D(uSea, suv * 1.6 + vec2(-uTime * 0.009, uTime * 0.013)).rgb;
   vec3 seaTex = (s1 + s2) * 0.5;
   float fres = pow(1.0 - max(dot(nrm, V), 0.0), 4.0);
-  vec3 tint = mix(uShallow, uDeep, smoothstep(0.3, 3.4, depth));
+  vec3 tint = mix(uShallow, uDeep, smoothstep(0.3, 6.0, depth));   // (1.12, the user: the deep part to match the shallows: a longer, smoother deepening)
   // the painted streaks fade in the shallows, where the seabed is the picture
-  float shade = uShade * smoothstep(0.4, 2.2, depth);
+  float shade = uShade * 0.3 * smoothstep(0.4, 2.2, depth);   // (1.12, the user: the old painted streaks were loud in the deep water: a third of them)
   vec3 clearCol = tint * mix(1.0, dot(seaTex, vec3(0.2126, 0.7152, 0.0722)) * 3.6, shade);
   vec3 col = mix(clearCol, tint * seaTex * 2.2, uStorm);
   // the sky in the water: today's horizon colour; at night the dark zenith and the stars
