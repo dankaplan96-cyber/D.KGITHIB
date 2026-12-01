@@ -1,0 +1,193 @@
+// SEWERS-231 (P231; docs/lba-maturity/SEWERS-231.md): Fosse's job, the sluice, behind ?sewers231=1. Played by INPUT
+// (the player harness, tests/lib/player.js: walks, E, the ball's F, the attack's K; no teleport in the quest's walks)
+// from a new game in chapter 1:
+//   0. down the street hatch's lift (as tests/sewers.mjs), Fosse before the valve: his old lines
+//   1. the valve eased; Fosse: the quiet day, then the job (the sluice, its wheel on the platform, the crank with "two
+//      little pirates" behind the gate); his padlock off the street lift as before
+//   2. the platform's wheel without its crank: bare spindle; the treasure room: the crank taken (an item)
+//   3. the wheel: crank fitted, turned: jammed, the latch named; one ball thrown wide (nothing), one at the latch: off
+//   4. Save → Continue mid-quest: the crank on the wheel, the latch off, the water still high; the wheel turns: the
+//      water goes down to the old mark, the footing's collider on
+//   5. down the water stair onto the footing, past the hot spurt, to the locker: looked at, a blow opens it (20 kashes)
+//   6. Fosse: paid (25 kashes) and the locker's note told; again: nothing more (each pay exactly once)
+//   7. Save → Continue: all of it kept (water low, locker open, no crank item); a save ON the footing, loaded with the
+//      switch OFF: the water and footing aren't there; he falls once and comes back at the hall's entry (no loop)
+//   8. the switch off from a new game: nothing of it in the hall (no R.s231, no ball target, no locker hit), Fosse's
+//      lines as before, no s231_ flag written
+// Automated runtime only (SwiftShader). SERVE=1 node tests/sewers231.mjs   (SHOTS=<dir>: the sheet's pictures)
+import { launch, checker } from './lib/boot.mjs';
+import { fileURLToPath } from 'node:url';
+const HARNESS = fileURLToPath(new URL('./lib/player.js', import.meta.url));
+const { check, done } = checker({ info: 'always' });
+const { browser, page } = await launch({ width: 960, height: 540 });
+const ev = (f, a) => page.evaluate(f, a);
+const BASE = (process.env.GAME_URL || 'http://localhost:8123/') + '?nocine';
+const SHOTS = process.env.SHOTS;
+const view = async (n) => { if (SHOTS) { await ev(() => game.renderer.render()); await page.screenshot({ path: `${SHOTS}/${n}.jpg`, type: 'jpeg', quality: 85, timeout: 300000 }); } };
+const boot = async (mode, on = true) => {
+  await page.goto(BASE + (on ? '&sewers231=1' : ''), { waitUntil: 'load', timeout: 300000 });
+  await page.waitForFunction(() => window.game && document.querySelector('#loading').classList.contains('hidden') && !window.game.preparing, null, { timeout: +process.env.BOOT_TIMEOUT || 600000 });
+  await ev(() => { game.testFreeze = true; });
+  if (mode) await page.click(`[data-act="${mode}"]`, { timeout: 300000 });
+  await page.addScriptTag({ path: HARNESS });
+  await ev(() => { game.testFreeze = true; game.step(0.2); P.settle(); window._said = null; });
+  await said();   // (the line recorder, from here on)
+};
+const said = () => ev(() => { if (!window._said) { window._said = []; const sv = game.say; game.say = function (n, lines, ...a) { window._said.push(...lines); return sv.call(this, n, lines, ...a); }; } const s = window._said.slice(); window._said.length = 0; return s; });
+const has = (lines, re) => lines.some((l) => re.test(l));
+const flags = () => ev(() => Object.fromEntries(Object.entries(game.flags).filter(([k]) => k.startsWith('s231_') || k === 'sw_valve' || k === 'sw_works')));
+const items = () => ev(() => game.story.items().map((i) => i.id));
+const st = () => ev(() => { const S = game.story.sewers, H = game.rooms.sewer?.s231; return { room: game.room?.id ?? 'citadel', state: game.state, y: +game.hero.pos.y.toFixed(2), coins: game.hero.coins, hp: game.hero.hp, water: H ? +game.rooms.sewer.group.children.find((m) => m.geometry?.type === 'PlaneGeometry' && m.position.y < 0)?.position.y.toFixed(2) : null, low: H?.low ?? null, latched: H?.latched ?? null }; });
+const T0 = { t: 0 };
+// the sheet's fixed views (SHOTS only; staged: he is put at each spot for the picture and back where he was after)
+const VIEWS = [['platform', 1.4, -1.7], ['west', -12.1, 3.4]];
+const views = async (prefix) => {
+  if (!SHOTS) return;
+  const back = await ev(() => { const h = game.hero; return { x: h.pos.x, y: h.pos.y, z: h.pos.z, a: h.angle }; });
+  for (const [n, x, z] of VIEWS) {
+    await ev(([x, z]) => { const G = game, h = G.hero, c = G.room.center; h.pos.set(c.x + x, G.physics.groundAt(c.x + x, c.z + z, 3), c.z + z); h.vy = 0; h.vel?.set(0, 0); h.angle = 2.4; for (let k = 0; k < 40; k++) G.step(1 / 30); }, [x, z]);
+    await view(`v-${prefix}-${n}`);
+  }
+  await ev((b) => { const G = game, h = G.hero; h.pos.set(b.x, b.y, b.z); h.angle = b.a; h.vy = 0; h.vel?.set(0, 0); G.step(0.1); }, back);
+};
+
+// ---------------------------------------------------------------- 0. a new game, down the street hatch
+await boot('new');
+await said();
+await ev(() => { const s = game.room.searches[0]; P.use(s.x, s.z); const e = game.room.exits.find((x) => !x.room); P.through(e.x, e.z); });
+T0.t = await ev(() => game.played ?? 0);
+const HATCH = await ev(() => ({ x: game.story.sewers.H.x, z: game.story.sewers.H.z }));
+let r = await ev((H) => { let q = P.use(H.x, H.z, { near: 1.0, kind: 'swhatch' }); for (let i = 0; i < 2 && !game.flags.sw_hatch; i++) { P.settle(); q = P.use(H.x, H.z, { near: 1.0, kind: 'swhatch' }); } P.go(H.x + 0.12, H.z + 0.1, { tol: 0.15 }); P.wait(0.2); P.tap('KeyE', 0.02); let k = 0; while (game.state !== 'cutscene' && k++ < 240) game.step(1 / 60); P.settle(); return { room: game.room?.id, ball: game.hero.hasBall }; }, HATCH);
+check('down the street lift into the old hall, the switch on: the sluice is built (R.s231, the latch a ball target)', r.room === 'sewer' && (await ev(() => !!game.rooms.sewer.s231 && game.rooms.sewer.ballTargets.length === 1 && !!game.rooms.sewervault.s231)), r);
+await said();
+r = await ev(() => P.talk('fosse')); let s = await said();
+check('Fosse before the valve: his old lines, no job yet (INPUT)', has(s, /Forty years I kept these drains/) && !(await flags()).s231_job, { s });
+await view('a1-hall-high');
+await views('high');
+
+// ---------------------------------------------------------------- 1. the valve, Fosse's job
+const HALL = await ev(() => { const H = game.rooms.sewer.hall, Q = game.rooms.sewer.s231; return { valve: H.valve, wheel: Q.wheel, latch: Q.latch, locker: Q.locker, stairTop: Q.stairTop, foot: Q.foot, jet: Q.jet }; });
+r = await ev((G) => P.use(G.valve.x, G.valve.z, { near: 0.9, kind: 'swvalve' }), HALL);
+r = await ev(() => P.talk('fosse')); s = await said();
+let f = await flags();
+check("the valve eased; Fosse: the quiet day, then the job: the sluice wheel on the platform, the crank with two little pirates behind the gate (INPUT)", f.sw_valve && f.sw_works && f.s231_job && has(s, /quiet day/) && has(s, /railed platform/) && has(s, /two little pirates/) && has(s, /A \+ L/), { f, s });
+r = await ev(() => game.story.journal?.() ?? null).catch(() => null);
+const jr = await ev(() => game.story.sewers.journal().map((l) => l.key));
+check('the journal: the job and the crank', jr.includes('s231_j_job') && jr.includes('s231_j_crank'), jr);
+
+// ---------------------------------------------------------------- 2. the bare wheel; the crank in the treasure room
+r = await ev((G) => P.use(G.wheel.x, G.wheel.z, { near: 0.8, kind: 's231wheel' }), HALL); s = await said();
+check('the platform\'s wheel, no crank yet: a bare spindle (INPUT)', has(s, /square spindle/) && r.target?.kind === 's231wheel', { r: r.r, t: r.target, s });
+await view('a2-wheel-bare');
+r = await ev(() => { const e = P.enter('sewervault'); return { e: e.r, room: game.room?.id }; });
+const CR = await ev(() => game.rooms.sewervault.s231.crank);
+r = await ev((C) => { const shown = game.foundObj.shown.length; const u = P.use(C.x, C.z, { near: 0.8, kind: 's231crank' }); return { u: u.r, found: game.foundObj.shown.slice(shown) }; }, CR); s = await said();
+check('the treasure room: the crank under Arthur\'s chalk, taken (the found ceremony; an item) (INPUT)', r.found.includes('s231_crank') && has(s, /PIRATE SWORD/) && (await items()).includes('s231_crank') && (await flags()).s231_crank, { r, s, items: await items() });
+await view('a3-crank');
+
+// ---------------------------------------------------------------- 3. fitted, jammed; the ball: a miss, then the latch
+r = await ev(() => { const e = P.enter('sewer'); return e.r; });
+r = await ev((G) => P.use(G.wheel.x, G.wheel.z, { near: 0.8, kind: 's231wheel' }), HALL); s = await said();
+f = await flags();
+check('the wheel: the crank fitted, turned: jammed; the latch on the culvert across the water named (INPUT)', f.s231_fit && f.s231_tried && !f.s231_latch && has(s, /It fits/) && has(s, /won't budge/) && has(s, /not too far to throw at/) && !(await items()).includes('s231_crank'), { f, s });
+const THROW = await ev(() => { const c = game.rooms.sewer.center; return { x: c.x + 4.2, z: c.z - 2.7 }; });
+r = await ev(({ T, G }) => { P.go(T.x, T.z, { tol: 0.3 }); P.settle(); P.throwAt(T.x + 6, T.z + 1); P.settle(); P.wait(1.5); return { latched: game.rooms.sewer.s231.latched, y: +game.hero.pos.y.toFixed(2) }; }, { T: THROW, G: HALL });
+check('a ball thrown wide (east, at the pier): the latch still holds (INPUT)', r.latched === true, r);
+r = await ev(({ T, G }) => { let n = 0; for (; n < 4 && game.rooms.sewer.s231.latched; n++) { P.go(T.x, T.z, { tol: 0.3 }); P.settle(); P.throwAt(G.latch.x, G.latch.z); P.wait(1.0); } return { n, latched: game.rooms.sewer.s231.latched, f: !!game.flags.s231_latch }; }, { T: THROW, G: HALL });
+s = await said(); await ev(() => P.settle()); s = s.concat(await said());
+check('the ball at the latch from the island: knocked off the gate (INPUT)', r.latched === false && r.f && has(s, /latch is off/), { r, s });
+await view('a4-latch-off');
+
+// ---------------------------------------------------------------- 4. Save → Continue mid-quest; the sluice
+const mid = await flags();
+await ev(() => { P.settle(); game.save(false); });
+await boot('continue');
+r = await ev(() => ({ room: game.room?.id, fit: game.rooms.sewer?.s231 && game.flags.s231_fit, latched: game.rooms.sewer?.s231?.latched, low: game.rooms.sewer?.s231?.low, items: game.story.items().map((i) => i.id) }));
+f = await flags();
+check('Save → Continue mid-quest: the crank on the wheel, the latch off, the water still high, no crank in the pockets', r.room === 'sewer' && JSON.stringify(f) === JSON.stringify(mid) && r.latched === false && r.low === false && !r.items.includes('s231_crank'), { r, f, mid });
+r = await ev((G) => { const u = P.use(G.wheel.x, G.wheel.z, { near: 0.8, kind: 's231wheel' }); P.wait(7); P.settle(); return { u: u.r }; }, HALL); s = await said();
+let S = await st();
+check('the wheel turns: the sluice opens, the water goes down to the old mark (INPUT)', (await flags()).s231_low && S.low === true && S.water !== null && S.water < -1.2 && has(s, /gate's going up/), { S, s });
+r = await ev((G) => ({ g: +game.physics.groundAt(G.foot.x, G.foot.z, 0).toFixed(2) }), HALL);
+check('the old footing under the west walkway stands clear of the water (its floor at −0.9)', Math.abs(r.g + 0.9) < 0.05, r);
+await view('a5-low');
+await views('low');
+
+// ---------------------------------------------------------------- 5. the footing, the spurt, the locker
+const hp0 = (await st()).hp, c0 = (await st()).coins;
+r = await ev((G) => { const a = P.go(G.stairTop.x, G.stairTop.z, { tol: 0.4, maxT: 120 }); return { a: a.r, y: +game.hero.pos.y.toFixed(2) }; }, HALL);
+check('across the hall to the top of the water stair on the west walkway (INPUT)', r.a === 'arrived' && Math.abs(r.y) < 0.1, r);
+// down the stair, then along the footing past the spurt: a player waits for its quiet beat, then goes
+r = await ev((G) => {
+  const out = [];
+  let a = P.go(G.stairTop.x + 0.9, G.stairTop.z - 0.8, { tol: 0.3, maxT: 20 }); out.push(['tread', a.r, +game.hero.pos.y.toFixed(2)]);
+  a = P.go(G.foot.x0 + 0.65, G.jet.z + 1.3, { tol: 0.3, maxT: 20 }); out.push(['before spurt', a.r, +game.hero.pos.y.toFixed(2)]);
+  P.settle();
+  const H = game.rooms.sewer.s231; let k = 0; while (!(H.jetPhase(game.time) === 'rest' && (game.time % 4.4) < 0.3) && k++ < 600) game.step(1 / 30);
+  a = P.go(G.locker.x, G.locker.z, { tol: 0.3, maxT: 20 }); out.push(['locker', a.r, +game.hero.pos.y.toFixed(2)]);
+  return out;
+}, HALL);
+S = await st();
+check('down the water stair onto the footing and along it to the locker (INPUT)', S.y < -0.8 && S.y > -1.0 && r.every((x) => x[1] === 'arrived' || x[1] === 'state:dialog'), { r, S });
+await view('a6-footing');
+r = await ev((G) => { const u = P.use(G.locker.x, G.locker.z, { near: 0.5, kind: 's231locker' }); return { u: u.r, t: u.target?.kind }; }, HALL); s = await said();
+check('the locker: rusted shut, it wants a blow (INPUT)', has(s, /rusted shut/) && !(await flags()).s231_cup, { r, s });
+r = await ev((G) => { const h = game.hero, lx = G.foot.x0 - 0.2; for (let q = 0; q < 14 && h.combat?.weapon !== 'fists'; q++) P.tap('KeyR', 0.1); let n = 0; for (; n < 4 && !game.flags.s231_cup; n++) { P.face(lx, G.locker.z); P.tap('KeyK', 0.05); P.wait(0.8); } const w = h.combat?.weapon; P.settle(); for (let q = 0; q < 14 && h.combat?.weapon !== 'ball'; q++) P.tap('KeyR', 0.1); return { n, w, cup: !!game.flags.s231_cup }; }, HALL); s = await said();
+S = await st();
+check('a blow (R to the fists, the attack key K) bursts it open: Ruddle\'s flood money, 20 kashes, the note "Don\'t tell Fosse" (INPUT)', r.cup && S.coins === c0 + 20 && has(s, /FLOOD MONEY/) && has(s, /Don't tell Fosse/), { r, S, c0, s });
+await view('a7-locker');
+r = await ev((G) => { const out = []; let a = P.go(G.foot.x0 + 0.65, G.jet.z - 1.0, { tol: 0.3, maxT: 20 }); out.push(a.r); P.settle(); const H = game.rooms.sewer.s231; let k = 0; while (!(H.jetPhase(game.time) === 'rest' && (game.time % 4.4) < 0.3) && k++ < 600) game.step(1 / 30); a = P.go(G.stairTop.x, G.stairTop.z, { tol: 0.4, maxT: 40 }); out.push(a.r); return { out, y: +game.hero.pos.y.toFixed(2) }; }, HALL);
+S = await st();
+check('back past the spurt and up the water stair to the walkway (INPUT)', Math.abs(S.y) < 0.1 && r.out[1] === 'arrived', { r, S, hp0 });
+// the spurt hurts if he stands in it (a step into it during the spurt)
+r = await ev((G) => { const h = game.hero, H = game.rooms.sewer.s231, hp = h.hp; P.go(G.foot.x0 + 0.65, G.jet.z + 0.9, { tol: 0.3, maxT: 20 }); P.settle(); let k = 0; while (H.jetPhase(game.time) !== 'warn' && k++ < 600) game.step(1 / 30); P.go(G.foot.x0 + 0.65, G.jet.z, { tol: 0.2, maxT: 3 }); for (let i = 0; i < 60 && h.hp === hp; i++) game.step(1 / 30); const out = { hurt: hp - h.hp, y: +h.pos.y.toFixed(2), dz: +(h.pos.z - G.jet.z).toFixed(2) }; P.settle(); P.wait(1.2); P.go(G.stairTop.x, G.stairTop.z, { tol: 0.4, maxT: 40 }); return out; }, HALL);
+check('the hot spurt: standing in it costs a life and pushes him back along the footing, not into the water', r.hurt >= 1 && r.y < -0.8 && Math.abs(r.dz) > 0.25, r);
+await said();
+
+// ---------------------------------------------------------------- 6. Fosse pays, hears of the locker; exactly once
+const c1 = (await st()).coins;
+r = await ev(() => P.talk('fosse')); s = await said();
+f = await flags(); S = await st();
+check('Fosse: the water down, his share of the back pay (25 kashes), the locker\'s note told (INPUT)', f.s231_paid && f.s231_told && S.coins === c1 + 25 && has(s, /bottom steps/) && has(s, /Old Ruddle/), { f, s, coins: S.coins, c1 });
+r = await ev(() => P.talk('fosse')); s = await said();
+S = await st();
+check('and again: his after line, no more kashes', has(s, /old mark/) && S.coins === c1 + 25, { s, coins: S.coins });
+r = await ev((G) => P.use(G.wheel.x, G.wheel.z, { near: 0.8, kind: 's231wheel' }), HALL); s = await said();
+check('the wheel afterwards: a look, nothing to undo', has(s, /Wound open/) && (await st()).low === true, s);
+const T1 = await ev(() => game.played ?? 0);
+console.log(`INFO bot time for the quest (from out of the house to Fosse's last line): ${(T1 - T0.t).toFixed(0)} s of played time (bot, not a player)`);
+
+// ---------------------------------------------------------------- 7. Save → Continue; a save on the footing loaded with the switch off
+const all = await flags(); const cAll = (await st()).coins;
+await ev(() => { P.settle(); game.save(false); });
+await boot('continue');
+r = await ev(() => ({ low: game.rooms.sewer?.s231?.low, items: game.story.items().map((i) => i.id), room: game.room?.id }));
+f = await flags();
+check('Save → Continue at the end: all of it kept (the water low, no crank item, flags equal)', JSON.stringify(f) === JSON.stringify(all) && r.low === true && !r.items.includes('s231_crank') && (await st()).coins === cAll, { r, f });
+await view('a8-after-load');
+// onto the footing and a save there (the pause menu's Save does the same: game.save)
+r = await ev((G) => { P.go(G.stairTop.x, G.stairTop.z, { tol: 0.4, maxT: 60 }); P.go(G.stairTop.x + 0.9, G.stairTop.z - 0.8, { tol: 0.3, maxT: 20 }); P.go(G.foot.x0 + 0.65, G.jet.z + 1.3, { tol: 0.3, maxT: 20 }); P.settle(); game.save(false); return { y: +game.hero.pos.y.toFixed(2) }; }, HALL);
+check('a save made standing on the footing', r.y < -0.8, r);
+await boot('continue');
+S = await st();
+check('loaded with the switch on: on the footing, standing', S.room === 'sewer' && S.y < -0.8 && S.y > -1.0 && S.state === 'play', S);
+await boot('continue', false);
+r = await ev(() => { const h = game.hero, hp0 = h.hp, ys = []; for (let i = 0; i < 150; i++) { game.step(1 / 30); if (i % 30 === 0) ys.push(+h.pos.y.toFixed(2)); } const R = game.room, sp = R?.spawn; return { room: R?.id, s231: !!R?.s231, ys, y: +h.pos.y.toFixed(2), lost: hp0 - h.hp, dead: h.dead, state: game.state, atSpawn: sp ? +Math.hypot(h.pos.x - sp.x, h.pos.z - sp.z).toFixed(2) : null }; });
+check('the same save loaded with the switch OFF: nothing of the sluice; he falls once and comes back at the hall\'s entry, on his feet (no fall loop)', r.room === 'sewer' && !r.s231 && r.y >= 0 && r.y < 0.2 && r.lost <= 1 && !r.dead && r.state === 'play' && r.atSpawn < 1, r);
+
+// ---------------------------------------------------------------- 8. the switch off: the hall as before
+await ev(() => { try { localStorage.clear(); } catch { /* none */ } });   // (a fresh profile for the new game, as section 0 had)
+await boot('new', false);
+await said();
+await ev(() => { const s = game.room.searches[0]; P.use(s.x, s.z); const e = game.room.exits.find((x) => !x.room); P.through(e.x, e.z); });
+r = await ev((H) => { let q = P.use(H.x, H.z, { near: 1.0, kind: 'swhatch' }); for (let i = 0; i < 2 && !game.flags.sw_hatch; i++) { P.settle(); q = P.use(H.x, H.z, { near: 1.0, kind: 'swhatch' }); } P.go(H.x + 0.12, H.z + 0.1, { tol: 0.15 }); P.wait(0.2); P.tap('KeyE', 0.02); let k = 0; while (game.state !== 'cutscene' && k++ < 240) game.step(1 / 60); P.settle(); const R = game.rooms.sewer, V = game.rooms.sewervault; return { room: game.room?.id, s231: !!R.s231 || !!V.s231, targets: R.ballTargets.length, melee: typeof R.meleeHit, q: !!game.story.sewers.q }; }, HATCH);
+check('switch off: the hall has nothing of it (no R.s231, no ball target, no locker hit, no quest object)', r.room === 'sewer' && !r.s231 && r.targets === 0 && r.melee === 'undefined' && !r.q, r);
+await said();
+r = await ev((G) => { P.use(G.valve.x, G.valve.z, { near: 0.9, kind: 'swvalve' }); P.talk('fosse'); return Object.keys(game.flags).filter((k) => k.startsWith('s231_')); }, HALL); s = await said();
+check('switch off: the valve, then Fosse\'s quiet day and padlock as before, no job, no s231_ flag', r.length === 0 && has(s, /quiet day/) && !has(s, /two little pirates/) && (await flags()).sw_works, { r, s });
+await view('b1-hall-off');
+await views('off');
+
+const fails = done();
+await browser.close();
+process.exit(fails ? 1 : 0);

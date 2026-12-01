@@ -39,6 +39,8 @@
 import * as THREE from 'three';
 import { ChapterBase } from './base.js';
 import { SEWER, LIFT } from '../sewers.js';
+import { S231 } from '../sewers231.js';
+import { Sewers231 } from './sewers231.js';   // (SEWERS-231, ?sewers231=1: Fosse's job, the sluice; never made without it)
 // the cave's cache (CLOVER-BALANCE option A, the user, 25.11: kashes in place of a clover leaf; its owed flag kept its name)
 export const CACHE_KASHES = 10;
 import '../text/sewers.js';
@@ -48,6 +50,7 @@ import '../text/sewers.js';
 const DOWN_T = 1.5, V_DOWN = 1.6, TAKE_UP = 0.15, RISE = 1.5, RISE_T = 1.0;
 
 export class SewerLife extends ChapterBase {
+  constructor(...a) { super(...a); this.q = S231 ? new Sewers231(this) : null; }
   // the hatch in use (DOORS-LBA2: the lower town's or the terrace's; the street's when none is)
   get H() { return this.hat || SEWER.hatch; }
   get hatches() { return Object.values(SEWER.hatches || {}); }
@@ -73,12 +76,14 @@ export class SewerLife extends ChapterBase {
     // (regions.built never builds: reading rooms.wtent built the wizard's tent on access, LAZY-REGIONS — lazyregions.mjs)
     const T = this.game.regions ? this.game.regions.built('wtent') : this.game.rooms?.wtent;
     T?.trap?.setOpen(!!f.sw_trap);
+    this.q?.applyRooms();
   }
   regionBuilt(ids) { if (['sewer', 'sewervault', 'sewerglobe', 'wtent'].some((id) => ids.includes(id))) this.applyRooms(); }
   items() {
     const f = this.f, out = [];
     if (f.sw_chest && !f.sw_arthur) out.push({ id: 'sw_map', icon: 'map' });
     if (f.sw_ber && !f.sw_gdoor) out.push({ id: 'sw_key', icon: 'key' });
+    if (this.q) out.push(...this.q.items());
     return out;
   }
   // the sky over Citadel as the weather has it (src/game/weather.js; off or held by the story: clear)
@@ -92,7 +97,7 @@ export class SewerLife extends ChapterBase {
       { key: 'sw_j_fosse', done: !!f.sw_works, show: f.sw_fosse },
       { key: 'sw_j_globe', done: !!f.sw_globe, show: f.sw_ber },
       { key: 'sw_j_ber', done: !!f.sw_berGlobe, show: f.sw_globe },
-    ].filter((l) => l.show).map(({ key, done }) => ({ key, done }));
+    ].filter((l) => l.show).map(({ key, done }) => ({ key, done })).concat(this.q ? this.q.journal() : []);
   }
 
   // ---------------------------------------------------------------- the knock
@@ -103,6 +108,10 @@ export class SewerLife extends ChapterBase {
       const D = g.room.drop, p = g.hero.pos;
       if (D && p.x > D.x0 && p.x < D.x1 && p.z > D.z0 && p.z < D.z1 && p.y < D.y - 0.6) { this.falling = true; g.audio.play('whoosh'); g.enterRoom('sewer', (R) => R.entries?.fall); }
     }
+    // SEWERS-231: a spot with no floor under it (a save on the sluice's footing loaded without ?sewers231=1): a fall
+    // from it comes back to the hall's entry, not to itself again (no fall loop)
+    if (here === 'sewer' && g.lastSafe && g.physics.groundAt(g.lastSafe.x, g.lastSafe.z) < -1.2 && g.room?.spawn) g.lastSafe = { x: g.room.spawn.x, z: g.room.spawn.z };
+    this.q?.update(dt);
     if (here !== 'sewer' || this.f.sw_valve || !SEWER.hall || g.state !== 'play') { this.beat = 0; return; }
     this.beat = (this.beat || 0) + dt;
     if (this.beat >= 2.8) { this.beat = 0; SEWER.hall.knock(); g.audio.play('clunk'); }
@@ -112,6 +121,7 @@ export class SewerLife extends ChapterBase {
   interactables(consider, dist) {
     const g = this.game, f = this.f, R = g.room;
     if (g.hero.body === 'zoe' || g.hero.body === 'worker') return;
+    this.q?.interactables(consider, dist);
     if (!R) {
       const hp = g.hero.pos;
       if (this.ride) return;
@@ -150,6 +160,7 @@ export class SewerLife extends ChapterBase {
   interact(it) {
     const g = this.game, f = this.f, h = g.hero;
     const say = (keys, done) => { this.chain(keys.map((k) => ['hero', k]), done); return true; };
+    if (this.q?.interact(it)) return true;
     switch (it.kind) {
       case 'swhatch': {
         // he kneels, lifts the lid on its hinge: then it's a way down (the street's first time: the knocking, the chalk)
@@ -346,7 +357,8 @@ export class SewerLife extends ChapterBase {
       this.chain([['bersimon', 'sw_ber_globe1'], ['bersimon', 'sw_ber_globe2']], () => { f.sw_berGlobe = true; g.save(false); });
       return true;
     }
-    // S-4: Fosse the sewer man
+    // S-4: Fosse the sewer man (SEWERS-231: once the valve is eased, his sluice job: story/sewers231.js)
+    if (id === 'fosse' && this.q?.talk(npc)) return true;
     if (id === 'fosse') {
       if (!f.sw_valve) {
         if (f.sw_fosse) { this.chain([['fosse', 'sw_fo_again']]); return true; }
