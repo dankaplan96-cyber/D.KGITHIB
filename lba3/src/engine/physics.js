@@ -304,7 +304,17 @@ export class Physics {
     // (inside a third solid that stands over both: no spot to stand, whatever the floor)
     const inThird = (a, b, x, z) => { const yl = Math.min(lim(a), lim(b)); for (const c of this.near(x, z)) if (c !== a && c !== b && c.enabled && !c.stair && c.top > yl + STEP_UP && c.bottom < yl - 2 && sd(c, x, z) < r - 0.02) return true; return false; };
     // the tips between a and b: where his circle touches both, clear of every other solid, their faces > maxAngle apart
-    const tips = (a, b) => {
+    // the sharpest corner he stands in at (x, z) as the sweep measures it: the solids within 5 cm of his circle, the two
+    // whose faces are most apart (degrees)
+    const worstAt = (x, z, y) => {
+      const n = [];
+      for (const c of this.near(x, z)) if (c.enabled && stopsAt(c, y) && sd(c, x, z) < r + 0.05) n.push(grad(c, x, z));
+      let w = 0;
+      for (let i = 0; i < n.length; i++) for (let j = i + 1; j < n.length; j++) w = Math.max(w, Math.acos(Math.max(-1, Math.min(1, n[i][0] * n[j][0] + n[i][1] * n[j][1]))) * 180 / Math.PI);
+      return w;
+    };
+    // (check: every spot where he touches both, as the sweep would judge it there: a chamfer's own corners)
+    const tips = (a, b, check = false) => {
       const out = [], pts = contour(a), reach = b.bound + r + 0.1;
       let prev = null;
       for (let i = 0; i <= pts.length; i++) {
@@ -316,12 +326,12 @@ export class Physics {
           for (let k = 0; k < 12; k++) { const m = [(p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2], fm = sd(b, m[0], m[1]) - r; if ((fm < 0) === (f0 < 0)) { p0 = m; f0 = fm; } else p1 = m; }
           const x = (p0[0] + p1[0]) / 2, z = (p0[1] + p1[1]) / 2;
           const na = grad(a, x, z), nb = grad(b, x, z), ang = Math.acos(Math.max(-1, Math.min(1, na[0] * nb[0] + na[1] * nb[1]))) * 180 / Math.PI;
-          const y = ang > maxAngle && !inThird(a, b, x, z) ? floorAt(x, z, a, b) : null;
+          const y = (check || ang > maxAngle) && !inThird(a, b, x, z) ? floorAt(x, z, a, b) : null;
           if (WHY && ang > maxAngle) WHY.push({ x: +x.toFixed(2), z: +z.toFixed(2), ang: Math.round(ang), third: inThird(a, b, x, z), y });
           if (y != null) {
             let free = true;
             for (const c of this.near(x, z)) if (c !== a && c !== b && c.enabled && stopsAt(c, y) && sd(c, x, z) < r - 0.02) { free = false; if (WHY) WHY.push({ x: +x.toFixed(2), z: +z.toFixed(2), notFree: [c.type, c.x, c.z, c.top] }); break; }   // (a cell lists every solid within 1 m: _insert)
-            if (free) out.push({ x, z, y, na, nb, ang });
+            if (free) out.push(check ? { x, z, y, ang: worstAt(x, z, y) } : { x, z, y, na, nb, ang });
           }
         }
         prev = { p, f };
@@ -331,6 +341,7 @@ export class Physics {
     const added = [];
     // (a chamfer is switched off with either solid, or when either moves, turns or changes height)
     const seal = (f, a, b) => {
+      f.par = [a, b];
       const snap = [a, b].map((c) => [c, c.x, c.z, c.rot || 0, c.top, c.r, c.hw]);
       f.off = false;
       Object.defineProperty(f, 'enabled', { configurable: true, get() { if (this.off) return false; for (const [c, x, z, rt, t, rr, hw] of snap) if (!c.enabled || c.x !== x || c.z !== z || (c.rot || 0) !== rt || c.top !== t || c.r !== rr || c.hw !== hw) return false; return true; } });
@@ -367,7 +378,7 @@ export class Physics {
       }
       if (more) { WHY?.push({ x: mx, z: mz, k, why: 'slot takes more' }); continue; }
       this.add(f);
-      for (const c of around(f.x, f.z, f.bound + r + 0.1)) if (c !== f && ok(c) && tips(f, c).some((t) => t.ang > EASED)) { WHY?.push({ x: mx, z: mz, why: 'slot sharp' }); this.remove(f); f = null; break; }
+      for (const c of around(f.x, f.z, f.bound + r + 0.1)) if (c !== f && ok(c) && tips(f, c, true).some((t) => t.ang > EASED)) { WHY?.push({ x: mx, z: mz, why: 'slot sharp' }); this.remove(f); f = null; break; }
       if (f) return seal(f, a, b);
       }
       return null;
@@ -416,7 +427,7 @@ export class Physics {
         // no new sharp corner with any solid (with a and b, flat-faced, its corners are the bisector's: under 90°)
         this.add(f);
         let sharp = false;
-        for (const c of around(f.x, f.z, f.bound + r + 0.1)) if (c !== f && ok(c) && tips(f, c).some((t) => t.ang > EASED)) { sharp = true; break; }
+        for (const c of around(f.x, f.z, f.bound + r + 0.1)) if (c !== f && ok(c) && tips(f, c, true).some((t) => t.ang > EASED)) { sharp = true; break; }
         if (sharp) { WHY?.push({ x, z, s, why: 'sharp with a third' }); this.remove(f); continue; }
         return seal(f, a, b);
       }
@@ -456,9 +467,18 @@ export class Physics {
   }
 
   // NOTCHES-275: the solids added since the last call that no area's pass has seen (the story's props, set in play)
+  // A chamfer that a new solid makes a sharp corner with (it was kept without it) is taken out, and its two solids are
+  // looked at again with the new one.
   smoothFresh(opts) {
     const f = this._fresh.filter((c) => c._nt === undefined); this._fresh.length = 0;
-    return f.length ? this.smoothNotches(f, opts) : NONE;
+    if (!f.length) return NONE;
+    const again = new Set();
+    for (const c of f) for (const k of c._cells || []) for (const q of this.grid.get(k) || NONE) {
+      if (!q.fill || !q.par || again.has(q) || Math.hypot(q.x - c.x, q.z - c.z) > q.bound + c.bound + 1) continue;
+      again.add(q);
+    }
+    for (const q of again) { this.remove(q); for (const p of q.par) { p._nt = undefined; if (!f.includes(p)) f.push(p); } }
+    return this.smoothNotches(f, opts);
   }
 
   // take a collider out (NOTCHES-275: a chamfer tried and not kept)

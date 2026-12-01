@@ -75,7 +75,9 @@
   };
   const freeAngle = (x, z, y) => {
     const n = [], e = 1e-3, cs = [];
-    for (const c of PH.near(x, z)) if (PH.stops(c, y) && PH._inside(c, x, z, H.radius + 0.04)) {
+    // (NOTCHES-275: within 4 cm of his circle by true distance — _inside widens a box square, so a box's corner up to
+    //  0.18 m off counted as touching him and its radial normal made a square corner read as 50°)
+    for (const c of PH.near(x, z)) if (PH.stops(c, y) && sdOf(c, x, z) < H.radius + 0.04) {
       const gx = sdOf(c, x + e, z) - sdOf(c, x - e, z), gz = sdOf(c, x, z + e) - sdOf(c, x, z - e), L = Math.hypot(gx, gz) || 1;
       n.push([gx / L, gz / L]); cs.push(c);
     }
@@ -106,7 +108,7 @@
             // a through-gap: a gap narrower than him (under 40°: between two round things the stop is at its mouth; v182 boulder gap 33°) with walkable floor reached beyond it
             let through = false;
             if (f.free < 40 && reached) for (const d of [0.8, 1.2, 1.6]) { const bx = sx + Math.sin(a) * d, bz = sz + Math.cos(a) * d; if (reached(bx, bz, sy)) { through = true; break; } }
-            out.push({ x: +sx.toFixed(2), z: +sz.toFixed(2), y: +sy.toFixed(2), angle: Math.round(f.free), dir: k, esc: +esc.toFixed(2), held: esc < 0.3, through, pair: f.pair.map((c) => c.type === 'box' ? `box ${c.hw.toFixed(2)}x${c.hd.toFixed(2)} @${c.x.toFixed(2)},${c.z.toFixed(2)} top+${(c.top - H.pos.y).toFixed(2)}` : `cyl r${c.r.toFixed(2)} @${c.x.toFixed(2)},${c.z.toFixed(2)} top+${(c.top - H.pos.y).toFixed(2)}`) });
+            out.push({ x: +sx.toFixed(2), z: +sz.toFixed(2), y: +sy.toFixed(2), angle: Math.round(f.free), dir: k, esc: +esc.toFixed(2), held: esc < 0.3, through, pair: f.pair.map((c) => (c.type === 'box' ? `box ${c.hw.toFixed(2)}x${c.hd.toFixed(2)}` : `cyl r${c.r.toFixed(2)}`) + ` @${c.x.toFixed(2)},${c.z.toFixed(2)} top+${(c.top - sy).toFixed(2)}${c.fill ? ' (chamfer)' : ''}`) });   // (NOTCHES-275: the tops from where he stopped; a chamfer named)
             break;
           }
         }
@@ -146,7 +148,7 @@
             for (const n of notchesFrom({ x: sx, y: sy, z: sz }, [k])) if (Math.hypot(n.x - x, n.z - z) < 0.6) hit.push(n);
           }
           const f = fills.filter((c) => Math.hypot(c.x - x, c.z - z) < 1.2).length;
-          out.push({ x, z, n: hit.length, angle: hit.length ? Math.min(...hit.map((h) => h.angle)) : null, held: hit.some((h) => h.held), fills: f, pair: hit[0]?.pair || null });
+          out.push({ x, z, n: hit.length, angle: hit.length ? Math.min(...hit.map((h) => h.angle)) : null, held: hit.some((h) => h.held), fills: f, pair: hit[0]?.pair || null, at: hit[0] ? [hit[0].x, hit[0].z, hit[0].y] : null });
         }
       } finally { for (const f of fills) f.off = false; }
       return { id, fills: fills.length, pts: out };
