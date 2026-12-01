@@ -182,11 +182,22 @@ export function scan(entry, E) {
     if (/^\s*[a-z][a-zA-Z0-9]*\s*$/.test(m[2])) {
       const v = m[2].trim(), back = src.slice(Math.max(0, m.index - 1500), m.index);
       for (const as of back.matchAll(new RegExp('(?<![=!<>.\\w])' + v + '\\s*=(?!=)\\s*([^;\\n]*)', 'g'))) for (const k of as[1].matchAll(/'([a-z][a-zA-Z0-9_]*)'/g)) push(id, k[1], m.index, file + ':' + lineOf(m.index));
+      // (DUBALL-271: `const line = AFTER[k]` (oneplace.js): the values of the table AFTER, wherever the file defines it)
+      const st = assignment(src, v, m.index, 1500), tb = st && /^\s*([A-Za-z_$][\w$]*)\[/.exec(st);
+      if (tb) for (const k of tableValues(src, tb[1])) push(id, k, m.index, file + ':' + lineOf(m.index));
     }
     // (a key built at run time, 'ct_feel_' + it.which: every key of that prefix and one more word; a prefix of two
     //  words at least, so 'c1_' + id is not every chapter line: those are listed in dub-lines.json)
-    for (const k of m[2].matchAll(/'([a-z][a-z0-9]*_[a-z0-9]+_)'\s*\+/g)) for (const key of Object.keys(E)) if (key.startsWith(k[1]) && /^[a-z0-9]+$/.test(key.slice(k[1].length))) push(id, key, m.index, file + ':' + lineOf(m.index) + ':' + key);
+    // (DUBALL-271: any prefix of two words or more, 'k_brosk_i_' + ph, 'dx_way_s' + s, and one with a suffix,
+    //  'dx_far_' + C.id + '_over': the keys of that prefix, one word between it and the suffix)
+    for (const k of m[2].matchAll(/'([a-z][a-z0-9]*_[a-z0-9_]*)'\s*\+(?:\s*[\w.$]+\s*\+\s*'([a-z0-9_]+)')?/g)) {
+      if (k[1].split('_').filter(Boolean).length < 2) continue;
+      const suf = k[2] || '';
+      for (const key of Object.keys(E)) if (key.startsWith(k[1]) && key.endsWith(suf) && key.length > k[1].length + suf.length && /^[a-z0-9]+$/.test(key.slice(k[1].length, key.length - suf.length))) push(id, key, m.index, file + ':' + lineOf(m.index) + ':' + key);
+    }
   }
+  // DUBALL-271: a key read from a table in the pair itself, [['ow_tali', PRAISE[f.dx_ow_rings]]] (offwall.js)
+  for (const x of src.matchAll(/\[\s*'([a-z][a-zA-Z0-9_]*)'\s*,\s*([A-Za-z_$][\w$]*)\[/g)) for (const k of tableValues(src, x[2])) push(x[1], k, x.index, file + ':' + lineOf(x.index));
   // DUBALL-271: three ways a file hands keys to a speaker that the pairs above miss.
   // (1) a list of keys held in a variable and given to one speaker: `const lines = { desk: ['l_desk_0'], ... }[what];
   //     this.chain(lines.map((k) => ['hero', k]))` (life.js home(): the house's inspect lines, Twinsen's): every key
@@ -234,6 +245,13 @@ export function scan(entry, E) {
     grp.forEach((x, i) => { const nx = grp[i + 1]; push(x.id, x.key, x.t * 1000, file + (x.nb ? ':nb' : ':film'), { d: x.d, room: nx ? +(nx.t - x.t).toFixed(2) : x.d + 1.5 }); });
   }
   return out;
+}
+// DUBALL-271: the quoted values of the table `const NAME = { a: 'k1', b: 'k2' }` (anywhere in the file)
+function tableValues(src, name) {
+  const m = new RegExp('(?:const|let|var)\\s+' + name.replace(/\$/g, '\\$') + '\\s*=\\s*\\{').exec(src);
+  if (!m) return [];
+  const body = src.slice(m.index, src.indexOf('}', m.index) + 1);
+  return [...body.matchAll(/:\s*'([a-z][a-zA-Z0-9_]*)'/g)].map((x) => x[1]);
 }
 // the chapter's people (npcDefs ids) for the idle lines of baseTalk
 function npcIds(file) {

@@ -55,7 +55,9 @@ export function assignment(src, v, at, back) {
     if (c === '"' || c === "'" || c === '`') { for (i++; i < at && src[i] !== c; i++) if (src[i] === '\\') i++; continue; }
     if (c === '(' || c === '[' || c === '{') d++;
     else if (c === ')' || c === ']' || c === '}') { if (--d < 0) break; }
-    else if (d === 0 && (c === ';' || c === ',' || c === '\n')) break;
+    else if (d === 0 && (c === ';' || c === ',')) break;
+    // (a statement goes on over a line that ends or starts with an operator: a ternary written over several lines)
+    else if (d === 0 && c === '\n' && !/[?:+|&(,=]\s*$/.test(src.slice(s, i)) && !/^\s*(\?|:|\+|\|\||&&|\.)/.test(src.slice(i + 1, i + 40))) break;
   }
   return src.slice(s, i);
 }
@@ -178,6 +180,20 @@ export function sideScan(E, files, scan, LBA3) {
           if (st) for (const k of st.matchAll(/'([a-z][a-zA-Z0-9_]*)'/g)) keys.add(k[1]);
           const lo = Math.max(0, open - 3000);
           for (const p of src.slice(lo, open).matchAll(new RegExp('(?<![\\w$.])' + v[1] + "\\.(?:push|unshift)\\(([^)]*)\\)", 'g'))) for (const k of p[1].matchAll(/'([a-z][a-zA-Z0-9_]*)'/g)) keys.add(k[1]);
+        }
+        // (a property of a table entry, say([C.def.after]), say(C.def.read) with `{ ..., read: ['dx_far_crate1', ...],
+        //  after: 'dx_far_crate_after' }` (depth.js); an interactable's key, `case 'cs_info': return say(it.key)` with
+        //  `{ kind: 'cs_info', key: 'cs_info_port' }` (stands.js): that kind's entries only)
+        for (const v of arg.matchAll(/(?<![\w$])(?!this\.)[a-zA-Z_$][\w$]*(?:\??\.[a-zA-Z_$][\w$]*)*\??\.([a-zA-Z_$][\w$]*)\b(?!\s*\()/g)) {
+          const p = v[1];
+          if (/^(length|x|y|z)$/.test(p)) continue;
+          const cs = [...src.slice(Math.max(0, open - 600), open).matchAll(/case '([a-z][\w]*)'\s*:/g)].pop();
+          const kindOk = (o) => !cs || !/^(key|id)$/.test(p) || new RegExp("\\bkind:\\s*'" + cs[1] + "'").test(o);
+          for (const o of src.matchAll(new RegExp('\\{(?:[^{}]|\\{[^{}]*\\})*?\\b' + p + ":\\s*(?:'([a-z][a-zA-Z0-9_]*)'|\\[([^\\]]*)\\])(?:[^{}]|\\{[^{}]*\\})*\\}", 'g'))) {
+            if (!kindOk(o[0])) continue;
+            if (o[1]) keys.add(o[1]);
+            if (o[2]) for (const k of o[2].matchAll(/'([a-z][a-zA-Z0-9_]*)'/g)) keys.add(k[1]);
+          }
         }
         for (const v of arg.matchAll(/this\.([a-zA-Z_$][\w$]*)\(/g)) {
           const d = new RegExp('^ {2}' + v[1] + '\\([^)]*\\)\\s*\\{', 'm').exec(src);
