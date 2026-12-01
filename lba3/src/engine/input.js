@@ -301,6 +301,8 @@ export class Input {
       for (const [a, idx] of Object.entries(PADMAP)) {
         if (idx.some((i) => this.pad.buttons[i]?.pressed || this.padTaps.has(i))) { this.now.add(a); this.lastDevice = 'pad'; }
       }
+      // (MUSIC-274: a button newly down — the game's audio asks the browser for sound on it, as on a key: main.js onPadPress)
+      if (this.onPadPress && (this.padTaps.size || this.pad.buttons.some((b, i) => b?.pressed && !this.padHeld.has(i)))) this.onPadPress();
       this.padHeld.clear(); for (let i = 0; i < this.pad.buttons.length; i++) if (this.pad.buttons[i]?.pressed) this.padHeld.add(i);
       if (this.now.has('action') && this.lastDevice === 'pad') this.padAction = true;
       // the map's button (LT unless rebound; 'padmap' while it is down: the holomap zooms out with it): let go within
