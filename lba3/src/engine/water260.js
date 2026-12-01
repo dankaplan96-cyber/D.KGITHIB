@@ -1,7 +1,7 @@
 // WATER-260 (the user, 1.12: clear shallow water where the seabed shows, stones and small fish, soft rings when it rains,
 // the sun's glitter at sunset, the shore line, piers standing in the water). Our own look pass on Citadel's sea, behind
-// `?water260=1` (off by default: without the switch nothing here is built, injected or run — the picture, the programs
-// and the draws are exactly as before).
+// `?water260=old` (on by default since v190: with the switch nothing here is built, injected or run — the picture, the
+// programs and the draws are exactly as before).
 //
 // What it does, on High and Medium (Low, the 1997 look and `?light=old`'s missing sky uniforms aside, see below):
 //   - THE SEA (environment.js's mesh and its uniforms, the same objects: lightsky.js, the opening and the 1997 switch
@@ -28,6 +28,20 @@
 // session), +3 draws near the shores (the fish), +1 texture (128 × 128 R8), +180 triangles. Low and the 1997 look:
 // exactly today's counts. No allocation a frame; the frame's update ~0.01 ms (SwiftShader's CPU). The wet line
 // (`&w260line=1` on top) adds 3 programs. No collider, no gameplay, no save.
+//
+// WATER-265 (the user, 1.12, on v190–v193 on his GPU: the deep water did not match the shallows; the shore line followed
+// the terrain's facets; the harbour showed no bottom; the water everywhere, each planet its own colour; keep the wet
+// line): one water, shallow to deep — the same drifting ripples (the caustics' texture's two other channels) and the same
+// caustic web over the deep water as on the shallows' seabed, a smooth deepening (no band), the old painted streaks only
+// in a storm; the shore from a half-float texture of the ground and the distance to the shore line, softened round the
+// terrain's corners (a soft line and a lapping band by that distance, the water thinning to nothing at the line); the
+// floor under the L pier raised (world.js, under the water only); the same water on Desert Island, Principal Island and
+// Knartas's harbour basin (W260.addSea; Zeelich's lilac); the wet line on by default (`&w260line=0` off).
+// Cost (WATER-265, tests/water260.mjs, High, against `?water260=old`): Citadel +4 programs (the fish, the wet line's 3),
+// +3 draws (the fish), +2 textures (the caustics 128² RGBA, the shore 281² RG half-float); Desert Island and Knartas: +0
+// programs (Citadel's water program), +0 draws, +1 texture each (their shore), Desert's sea 21.6k triangles (Citadel's
+// grid) for its 2. Texture reads a water pixel: 3 (the shore, two ripple reads) + 2 where the seabed shows (its
+// caustics); the painted texture's 2 only in a storm. Low, the 1997 look and ?water260=old: exactly as before.
 import * as THREE from 'three';
 import { LSKY, SKYU } from './lightsky.js';
 import { LS } from './lightspec.js';

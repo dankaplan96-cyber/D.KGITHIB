@@ -103,7 +103,7 @@ check('B: the same colliders as the old', B._colliders === A._colliders, { old: 
   const walk = await ev(() => {
     const G = game; G.weather.force('clear', 0, 'twinsun'); G.weather.setPhase(0.3, 'twinsun');
     G.exitRoom({ x: -114, z: 40.5, a: -1.57 }, true, true); for (let i = 0; i < 10; i++) G.step(1 / 30);
-    const W = G.world, legs = [[W.pierStart.x, W.pierStart.z], [W.pierElbow.x, W.pierElbow.z + 0.3], [W.pierEnd.x, W.pierEnd.z - 1.8], [W.pierElbow.x, W.pierElbow.z + 0.3], [W.pierStart.x, W.pierStart.z], [-114, 40.5]];
+    const W = G.world, legs = [[W.pierStart.x, W.pierStart.z], [W.pierElbow.x, W.pierElbow.z + 0.3], [W.pierEnd.x, W.pierEnd.z - 3.6], [W.pierElbow.x, W.pierElbow.z + 0.3], [W.pierStart.x, W.pierStart.z], [-114, 40.5]];
     let minY = 99, onPierMin = 99; const res = [];
     const watch = () => { const p = G.hero.pos; minY = Math.min(minY, p.y); if (p.x < -120.5) onPierMin = Math.min(onPierMin, p.y); };
     for (const [x, z] of legs) { const r = P.go(x, z, { tol: 0.7, maxT: 60, stopWhen: () => { watch(); return false; } }); res.push(r.r); }
