@@ -550,7 +550,7 @@ export function rockFootColliders(mesh, terrain, physics, { cell = 0.33, slope =
       //  only under 12 cm — and on a rocky slope the rows closed round him: no way out (the slope south of the hostel's
       //  side door, -13.3, -44.1). A plain brick now: a toe up to a step's height is walked onto (his feet on the rock,
       //  not in it, FEET-66B's aim), a taller one stops him as any brick over STEP_UP does)
-      physics.add({ type: 'box', x: (i0 + i1 + 1) / 2 * cell, z: (j + 0.5) * cell, hw: (i1 - i0 + 1) * cell / 2, hd: cell / 2, rot: 0, top: hi, seeThrough: true });
+      physics.add({ type: 'box', x: (i0 + i1 + 1) / 2 * cell, z: (j + 0.5) * cell, hw: (i1 - i0 + 1) * cell / 2, hd: cell / 2, rot: 0, top: hi, seeThrough: true, rockToe: true });   // (rockToe: NOTCHES-275, the cells among themselves are not chamfered)
       n++; s = e2 + 1;
     }
   }

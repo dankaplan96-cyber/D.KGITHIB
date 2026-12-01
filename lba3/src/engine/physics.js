@@ -246,7 +246,8 @@ export class Physics {
     if (globalThis.__noFills) return [];
     const ok = (c) => c.enabled && !c.stair && !c.tread && !c.fill && !(c.ri > 0) && (c.type === 'box' || c.type === 'cyl') && Number.isFinite(c.top);
     const S = cols.filter(ok); if (!S.length) return [];
-    const idx = new Map(S.map((c, i) => [c, i]));
+    const tok = (this._fillTok = (this._fillTok || 0) + 1);
+    S.forEach((c, i) => { c._ni = i; c._nt = tok; });   // (its place in S for this call; _ns: the last a it was paired with)
     const sd = (c, x, z) => {
       if (c.type === 'cyl') return Math.hypot(x - c.x, z - c.z) - c.r;
       const dx = x - c.x, dz = z - c.z, ex = Math.abs(dx * c.cos - dz * c.sin) - c.hw, ez = Math.abs(dx * c.sin + dz * c.cos) - c.hd;
@@ -269,11 +270,23 @@ export class Physics {
       if (!(y < yl) || (y < WATER_FLOOR && !this._brick) || !stopsAt(a, y) || !stopsAt(b, y)) return null;
       return y;
     };
-    // the points round c's outline at distance r (every ~4 cm; once per solid)
+    // how far apart two solids stand (two convex shapes: the nearest is at a corner of one of them); ≤ 0: touching
+    const corners = (c) => [[1, 1], [1, -1], [-1, -1], [-1, 1]].map(([i, j]) => [c.x + i * c.hw * c.cos + j * c.hd * c.sin, c.z - i * c.hw * c.sin + j * c.hd * c.cos]);
+    const gap = (a, b) => {
+      if (a.type === 'cyl' && b.type === 'cyl') return Math.hypot(a.x - b.x, a.z - b.z) - a.r - b.r;
+      if (a.type === 'cyl') return sd(b, a.x, a.z) - a.r;
+      if (b.type === 'cyl') return sd(a, b.x, b.z) - b.r;
+      let g = Infinity;
+      for (const [x, z] of corners(a)) g = Math.min(g, sd(b, x, z));
+      for (const [x, z] of corners(b)) g = Math.min(g, sd(a, x, z));
+      return g;
+    };
+    const perim = (c) => (c.type === 'cyl' ? 2 * Math.PI * c.r : 4 * (c.hw + c.hd));
+    // the points round c's outline at distance r (every ~7 cm, the crossings then halved down; once per solid)
     const cache = new Map();
     const contour = (c) => { let p = cache.get(c); if (!p) cache.set(c, p = outline(c, r)); return p; };
     const outline = (c, off) => {
-      const pts = [], st = 0.04;
+      const pts = [], st = 0.07;
       if (c.type === 'cyl') { const R = c.r + off, n = Math.max(16, Math.ceil(2 * Math.PI * R / st)); for (let i = 0; i < n; i++) { const t = (i / n) * 2 * Math.PI; pts.push([c.x + Math.sin(t) * R, c.z + Math.cos(t) * R]); } return pts; }
       const L = [], hw = c.hw, hd = c.hd;
       const seg = (x0, z0, x1, z1) => { const n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, z1 - z0) / st)); for (let i = 0; i < n; i++) L.push([x0 + (x1 - x0) * i / n, z0 + (z1 - z0) * i / n]); };
@@ -283,6 +296,8 @@ export class Physics {
       for (const [lx, lz] of L) pts.push([c.x + lx * c.cos + lz * c.sin, c.z - lx * c.sin + lz * c.cos]);
       return pts;
     };
+    // (inside a third solid that stands over both: no spot to stand, whatever the floor)
+    const inThird = (a, b, x, z) => { const yl = Math.min(lim(a), lim(b)); for (const c of this.near(x, z)) if (c !== a && c !== b && c.enabled && !c.stair && c.top > yl + STEP_UP && c.bottom < yl - 2 && sd(c, x, z) < r - 0.02) return true; return false; };
     // the tips between a and b: where his circle touches both, clear of every other solid, their faces > maxAngle apart
     const tips = (a, b) => {
       const out = [], pts = contour(a), reach = b.bound + r + 0.1;
@@ -296,10 +311,10 @@ export class Physics {
           for (let k = 0; k < 12; k++) { const m = [(p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2], fm = sd(b, m[0], m[1]) - r; if ((fm < 0) === (f0 < 0)) { p0 = m; f0 = fm; } else p1 = m; }
           const x = (p0[0] + p1[0]) / 2, z = (p0[1] + p1[1]) / 2;
           const na = grad(a, x, z), nb = grad(b, x, z), ang = Math.acos(Math.max(-1, Math.min(1, na[0] * nb[0] + na[1] * nb[1]))) * 180 / Math.PI;
-          const y = ang > maxAngle ? floorAt(x, z, a, b) : null;
+          const y = ang > maxAngle && !inThird(a, b, x, z) ? floorAt(x, z, a, b) : null;
           if (y != null) {
             let free = true;
-            for (const c of around(x, z, r + 0.1)) if (c !== a && c !== b && stopsAt(c, y) && sd(c, x, z) < r - 0.02) { free = false; break; }
+            for (const c of this.near(x, z)) if (c !== a && c !== b && c.enabled && stopsAt(c, y) && sd(c, x, z) < r - 0.02) { free = false; break; }   // (a cell lists every solid within 1 m: _insert)
             if (free) out.push({ x, z, y, na, nb, ang });
           }
         }
@@ -355,16 +370,29 @@ export class Physics {
       }
       return null;
     };
+    const T0 = this.terrain;
     for (const a of S) {
-      const seen = new Set();
+      const ia = a._ni, sk = tok * 1e6 + ia;
       for (const k of a._cells) for (const b of this.grid.get(k) || NONE) {
-        if (b === a || seen.has(b) || !ok(b)) continue; seen.add(b);
-        const ib = idx.get(b); if (ib !== undefined && ib < idx.get(a)) continue;
+        if (b === a || b._ns === sk) continue; b._ns = sk;
+        if (b._nt === tok && b._ni < ia) continue;
+        if (a.rockToe && b.rockToe) continue;   // (the rocks' toe cells among themselves: a grid of heights, cliffs.js rockFootColliders)
+        if (Math.abs(a.x - b.x) > a.bound + b.bound + 2 * r + 0.1 || Math.abs(a.z - b.z) > a.bound + b.bound + 2 * r + 0.1 || !ok(b)) continue;
         if (Math.hypot(a.x - b.x, a.z - b.z) > a.bound + b.bound + 2 * r + 0.1) continue;
-        if (Math.max(a.bottom, b.bottom) - 1.7 >= Math.min(lim(a), lim(b))) continue;   // (no floor both stop him on)
-        for (const T of tips(a, b)) {
+        const yl = Math.min(lim(a), lim(b));
+        if (Math.max(a.bottom, b.bottom) - 1.7 >= yl) continue;   // (no floor both stop him on)
+        // (small solids on ground as high as their tops less a step, slope allowed: a rock's toe, a kerb)
+        if (a.bound < 1 && b.bound < 1 && Math.min(T0.heightAt(a.x, a.z), T0.heightAt(b.x, b.z)) - 0.7 >= yl) continue;
+        const g = gap(a, b);
+        if (g > 2 * r + 0.1) continue;   // (wider apart than he is: he never touches both)
+        // (two boxes turned alike (or a quarter turn) that touch: their union's inner corners are square, never sharp —
+        //  the rocks' toe cells, a building's parts)
+        if (g <= 0.01 && a.type === 'box' && b.type === 'box') { const d = Math.abs(Math.sin(2 * ((a.rot || 0) - (b.rot || 0)))); if (d < 0.02) continue; }
+        // (round the shorter outline: the same tips)
+        const [p, q] = perim(a) <= perim(b) ? [a, b] : [b, a];
+        for (const T of tips(p, q)) {
           if (added.some((f) => sd(f, T.x, T.z) < r - 0.02)) continue;   // (another chamfer fills it already)
-          const f = tryFill(a, b, T); if (f) added.push(f);
+          const f = tryFill(p, q, T); if (f) added.push(f);
         }
       }
     }
