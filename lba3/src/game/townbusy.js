@@ -154,6 +154,7 @@ export class TownBusy {
       for (const f of this.flocks) f.update(g.state === 'play' ? dt : 0, ctx);
     }
     this.sound(dt, live);
+    this.callTick(live);
     if (!live) { this.dropLooks(); this.hide(); return; }
     this.heads(res, h);
     if (g.state === 'play') { this.bumps(res, dt); this.overhear(res, h); }
@@ -241,11 +242,27 @@ export class TownBusy {
     this.bub = { n, t: dur, prio, key };
     this.lastSaid = key;
     // (DUBALL-271, the user: every speaker in English: the bubble's dubbed line with it, from where the resident stands,
-    //  as Zoé's yard calls (openingsteps.js speak): Voice Style English only, only a line with its file, never over
-    //  other speech (voice.js Babble.call); no file: the bubble alone, as before)
-    this.game.audio?.babble?.call?.(n.def.name || 'n_' + n.def.id, t(key), { at: { x: n.pos.x, z: n.pos.z } });
+    //  as Zoé's yard calls (openingsteps.js speak/callTick): Voice Style English only, only a line with its file, never
+    //  over other speech (voice.js Babble.call); no file: the bubble alone, as before. Its voice is let go at its words'
+    //  end, or when the resident or the street is gone (callTick))
+    const B = this.game.audio?.babble;
+    if (this.callOpts && B?.opts === this.callOpts) B.stop();   // (a bubble's last call gives way to this one)
+    this.callOpts = null;
+    const mine = B?.call?.(n.def.name || 'n_' + n.def.id, t(key), { at: { x: n.pos.x, z: n.pos.z } });
+    if (mine) { this.callOpts = mine; this.callN = n; if (B.dubbing) B.stop({ ring: true }); }
   }
   hide() { if (this.el && this.el.style.display !== 'none') this.el.style.display = 'none'; this.bub = null; }
+  // (DUBALL-271) the bubble's dubbed call: on to its words' end, let go when the resident or the street is gone; only
+  // while the voice is still the call's (a box line, a remark or a film takes it over: theirs then)
+  callTick(live) {
+    const B = this.game.audio?.babble, o = this.callOpts;
+    if (!o) return;
+    if (!B || B.opts !== o) { this.callOpts = null; return; }
+    B.pump();
+    if (B.dubbing && !B.utt?.ring) B.stop({ ring: true });
+    const n = this.callN;
+    if (!live || !n?.present || n.inside || n.away || (!B.waiting && !B.dubbing && !B.speaking)) { if (B.opts === o) B.stop(); this.callOpts = null; }
+  }
   bubble(dt) {
     const B = this.bub;
     if (!B) return;
