@@ -753,13 +753,30 @@ function packBytes(pk, o = {}) {
   let k = PACKS.get(pk.id);
   if (k && k.failedAt && Date.now() - k.failedAt > RETRY_FAILED) { PACKS.delete(pk.id); k = null; }
   if (k) { if (o.line) k.bg = false; return k.p; }
-  k = { p: null, failedAt: 0, done: false, bg: !!o.bg };
-  k.p = fetch(DUB_URL + pk.file).then((r) => { if (!r.ok) throw new Error(r.status); noteRanges(r); return r.arrayBuffer(); })
-    .then((ab) => { if (ab.byteLength !== pk.bytes) throw new Error(`pack ${pk.id}: ${ab.byteLength} bytes, the index says ${pk.bytes}`); k.done = true; return ab; })
-    .catch((err) => { console.warn('voice pack failed', pk.id, err); k.failedAt = Date.now(); throw err; });
+  const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
+  k = { p: null, failedAt: 0, done: false, bg: !!o.bg, t0: now(), bytes: pk.bytes, ctl: o.bg && !TD_OLD && typeof AbortController === 'function' ? new AbortController() : null };
+  k.p = fetch(DUB_URL + pk.file, k.ctl ? { signal: k.ctl.signal } : undefined).then((r) => { if (!r.ok) throw new Error(r.status); noteRanges(r); return r.arrayBuffer(); })
+    .then((ab) => { if (ab.byteLength !== pk.bytes) throw new Error(`pack ${pk.id}: ${ab.byteLength} bytes, the index says ${pk.bytes}`); k.done = true; rate(ab.byteLength, now() - k.t0); return ab; })
+    .catch((err) => {
+      // (TALKDELAY-268: a background pack let go for a line that waits: not failed, fetched again later)
+      if (k.aborted) { if (PACKS.get(pk.id) === k) PACKS.delete(pk.id); throw err; }
+      console.warn('voice pack failed', pk.id, err); k.failedAt = Date.now(); throw err;
+    });
   k.p.catch(() => {});
   PACKS.set(pk.id, k);
   return k.p;
+}
+// TALKDELAY-268: the voice files' bandwidth (bytes a ms, from the packs fetched whole) and the background pack let go
+// when a line waits for another pack's bytes on a host that sends whole packs, if it would hold those back > 0.5 s
+// and more than half of it is still to come (measured at 2 MB/s with no ranges: the line's voice 1.6-2.2 s, not 2.5 s
+// of silence and then the Expressive voice; letting go of every one pushed the rest of the chapter late)
+let BW = 0;
+function rate(bytes, ms) { if (bytes > 200000 && ms > 0) BW = BW ? (BW + bytes / ms) / 2 : bytes / ms; }
+function bgYield(id) {
+  const k = BG.busy && BG.busy !== id && PACKS.get(BG.busy);
+  if (!k || !k.bg || k.done || !k.ctl || RANGES === true || !BW) return;
+  const left = k.bytes - BW * ((typeof performance !== 'undefined' ? performance.now() : Date.now()) - k.t0);
+  if (left / BW > 500 && left > k.bytes / 2) { k.aborted = true; k.ctl.abort(); }   // (more than half of it still to come: let go; else it ends first)
 }
 // TALKDELAY-268: a line's bytes from its pack: the pack's when it is in (or coming and the host's ranges are not known),
 // else the line's own range of it
@@ -803,6 +820,7 @@ function dubBytes(e) {
   if (TD_OLD) return packBytes(pk).then((ab) => ab.slice(pk.o, pk.o + pk.n), own);
   if (PACKS.get(pk.id)?.done) return packBytes(pk).then((ab) => ab.slice(pk.o, pk.o + pk.n), own);
   URGENT++;
+  bgYield(pk.id);
   const free = () => { URGENT = Math.max(0, URGENT - 1); bgNext(); };
   const p = lineFromPack(pk).catch(own);
   p.then(free, free);
