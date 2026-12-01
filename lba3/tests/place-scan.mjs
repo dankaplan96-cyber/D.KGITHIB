@@ -178,6 +178,10 @@ const LEFT = [
   ['wm_landing', 'inside', 'lampRack', "low (13 cm): the lamp rack against a wall's timber set", [2.6, -6.85]],
   ['wm_gallery', 'inside', 'custom', "low (17 cm): the tunnel mouth's post against a wall's timber set", [14.5, -6.17]],
   ['wm_gallery', 'door', 'custom', "by design: the exit's own timbered mouth (wanniemine.js tunnelMouth)", [-1.5, -6.17]],
+  ['isle_otringal', 'float', 'custom', "not a standing piece: the busker's guitar on his lap (wave4world.js)", [1855.6, 1806.18]],
+  ['isle_otringal', 'inside', 'buildIsland0', "low (14 cm): the kerb's end against a lamp's foot (zislands.js)", [1950.29, 1848.52]],
+  ['isle_platform', 'inside', 'buildIsland0', "low (8 cm): the kerb's end against a fence (zislands.js)", [3912.7, 1766.18]],
+  ['zeelich', 'stair', '*', "by design: the plaza's rim, a ring 0.23 m wide and 3 cm high (zeelich.js PLAZA, FEET-66B); its lamps, benches, planters and stall stand across it", [2376, 0], 11],
   ['kc_pump', 'wall', 'cloverBox', 'by design: the clover box on its wall shelf (keyrooms.js, a puzzle spot)', [1.05, -1.72]],
   ['lighttop', 'wall', 'transmitterCabinet', 'not measurable: a round wall\'s parts are arcs whose boxes reach into the room; looked at, it stands before the glazing', [-0.82, -2.24]],
 ];
