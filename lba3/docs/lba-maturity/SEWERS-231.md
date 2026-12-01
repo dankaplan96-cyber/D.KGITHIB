@@ -94,10 +94,12 @@ Automated runtime only (SwiftShader, headless Chromium, `SERVE=1`); the machine 
 
 - `node --experimental-vm-modules <scratch>/modcheck.mjs src`: module parse, bad = 0.
 - `node tools/he-bundle.mjs`; `node tests/dialogue-check.mjs`: PASS (Hebrew 100 %; no new warnings for these keys).
-- `SERVE=1 node tests/sewers231.mjs`: **27/27 PASS**, no page errors (the final run, `SHOTS` on). Earlier runs found and fixed: the crank's fit
+- `SERVE=1 node tests/sewers231.mjs`: **35/35 PASS**, no page errors (the final run, without `SHOTS`; the sheet's pictures
+  come from the run before it, 27/27 with `SHOTS`, before the staged and death checks were added). The switch-off load
+  of a footing save cost one life (10 → 9) and put him at the hall's entry, playing. Earlier runs found and fixed: the crank's fit
   and the first turn were two actions (the turn waited behind the talk); the hot spurt's push was too weak to carry him
   out of it; the locker took no blow while the ball was the weapon in hand (the attack key throws the ball then): the
-  ball thrown at it now opens it too. The bot's quest time was 262 s of played time (a bot that walks straight to
+  ball thrown at it now opens it too. The bot's quest time was 262–272 s of played time (a bot that walks straight to
   each thing; not a player's time).
 - Switch off, the existing suites: `tests/sewer-steps.mjs` 5/5 PASS; `tests/sewers.mjs` 32/32 PASS;
   `tests/sewers-ways.mjs` 32/34, the same two failures CLOVER-BALANCE recorded on 25.11 before this work (Old Fenn's
