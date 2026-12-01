@@ -245,7 +245,6 @@ export class Physics {
   // (globalThis.__noFills: none, for the tests' A/B; a chamfer's `off`: switched off by a test)
   smoothNotches(cols, { r = 0.4, keepGaps = false, avoid = [], maxAngle = 100 } = {}) {
     if (globalThis.__noFills) return [];
-    const WHY = globalThis.__fillWhy;
     // (a chamfer may leave a corner of its own with a solid, if it is no sharper than this: he slides out of it — the
     //  sweep lists corners of 60-75° and judges sharper ones)
     const EASED = 115;
@@ -327,10 +326,9 @@ export class Physics {
           const x = (p0[0] + p1[0]) / 2, z = (p0[1] + p1[1]) / 2;
           const na = grad(a, x, z), nb = grad(b, x, z), ang = Math.acos(Math.max(-1, Math.min(1, na[0] * nb[0] + na[1] * nb[1]))) * 180 / Math.PI;
           const y = (check || ang > maxAngle) && !inThird(a, b, x, z) ? floorAt(x, z, a, b) : null;
-          if (WHY && ang > maxAngle) WHY.push({ x: +x.toFixed(2), z: +z.toFixed(2), ang: Math.round(ang), third: inThird(a, b, x, z), y });
           if (y != null) {
             let free = true;
-            for (const c of this.near(x, z)) if (c !== a && c !== b && c.enabled && stopsAt(c, y) && sd(c, x, z) < r - 0.02) { free = false; if (WHY) WHY.push({ x: +x.toFixed(2), z: +z.toFixed(2), notFree: [c.type, c.x, c.z, c.top] }); break; }   // (a cell lists every solid within 1 m: _insert)
+            for (const c of this.near(x, z)) if (c !== a && c !== b && c.enabled && stopsAt(c, y) && sd(c, x, z) < r - 0.02) { free = false; break; }   // (a cell lists every solid within 1 m: _insert)
             if (free) out.push(check ? { x, z, y, ang: worstAt(x, z, y) } : { x, z, y, na, nb, ang });
           }
         }
@@ -376,16 +374,16 @@ export class Physics {
         let fr = true; for (const c of local) if (sd(c, px, pz) < r - 1e-3) { fr = false; break; }
         if (fr) { more = true; break; }
       }
-      if (more) { WHY?.push({ x: mx, z: mz, k, why: 'slot takes more' }); continue; }
+      if (more) continue;
       this.add(f);
-      for (const c of around(f.x, f.z, f.bound + r + 0.1)) if (c !== f && ok(c) && tips(f, c, true).some((t) => t.ang > EASED)) { WHY?.push({ x: mx, z: mz, why: 'slot sharp' }); this.remove(f); f = null; break; }
+      for (const c of around(f.x, f.z, f.bound + r + 0.1)) if (c !== f && ok(c) && tips(f, c, true).some((t) => t.ang > EASED)) { this.remove(f); f = null; break; }
       if (f) return seal(f, a, b);
       }
       return null;
     };
     const tryFill = (a, b, T, all) => {
       const { x, z, y, na, nb } = T;
-      if (avoid.some((d) => Math.hypot(x - d.x, z - d.z) < d.r + 0.8)) { WHY?.push({ x, z, why: 'by an exit' }); return null; }
+      if (avoid.some((d) => Math.hypot(x - d.x, z - d.z) < d.r + 0.8)) return null;
       let bmx = na[0] + nb[0], bmz = na[1] + nb[1]; const mL = Math.hypot(bmx, bmz);
       if (mL < 1e-3) return null; bmx /= mL; bmz /= mL;   // (the bisector, out of the tip)
       const local = [...around(x, z, 2.5 + r)].filter((c) => stopsAt(c, y));
@@ -409,7 +407,7 @@ export class Physics {
         const tmax = r + 2 * s + 0.2;
         const end = (sg) => { for (let t = 0; t <= tmax; t += 0.01) { const px = bx + ux * t * sg, pz = bz + uz * t * sg; if (sd(a, px, pz) <= -0.02 || sd(b, px, pz) <= -0.02 || sd(a, px + mx * 0.04, pz + mz * 0.04) <= -0.02 || sd(b, px + mx * 0.04, pz + mz * 0.04) <= -0.02) return t; } return null; };
         const t1 = end(1), t0 = end(-1);
-        if (t1 == null || t0 == null) { WHY?.push({ x, z, s, why: 'no end' }); continue; }
+        if (t1 == null || t0 == null) continue;
         const back = s + 0.12, cx = fx + ux * (t1 - t0) / 2 - mx * back / 2, cz = fz + uz * (t1 - t0) / 2 - mz * back / 2;
         const f = { type: 'box', x: cx, z: cz, hw: (t1 + t0) / 2, hd: back / 2, rot: Math.atan2(-uz, ux), top, bottom, block: !!lower.block, noStand: true, seeThrough: true, noBall: true, camSkip: true, noCamOcc: true, fill: true };
         f.cos = Math.cos(f.rot); f.sin = Math.sin(f.rot); f.bound = Math.hypot(f.hw, f.hd);
@@ -423,16 +421,15 @@ export class Physics {
           if (sd(f, px, pz) >= r || all.some((t) => Math.hypot(px - t.x, pz - t.z) <= far) || !free0(px, pz)) continue;
           bad = true; break;
         }
-        if (bad) { WHY?.push({ x, z, s, why: 'takes more than the tip' }); return null; }
+        if (bad) return null;
         // no new sharp corner with any solid (with a and b, flat-faced, its corners are the bisector's: under 90°)
         this.add(f);
         let sharp = false;
         for (const c of around(f.x, f.z, f.bound + r + 0.1)) if (c !== f && ok(c) && tips(f, c, true).some((t) => t.ang > EASED)) { sharp = true; break; }
-        if (sharp) { WHY?.push({ x, z, s, why: 'sharp with a third' }); this.remove(f); continue; }
+        if (sharp) { this.remove(f); continue; }
         return seal(f, a, b);
       }
       }
-      WHY?.push({ x, z, why: 'no s' });
       return null;
     };
     const T0 = this.terrain;
@@ -463,6 +460,7 @@ export class Physics {
         }
       }
     }
+    if (avoid.length && this.unfillNear(avoid)) return added.filter((f) => this.colliders.includes(f));   // (a slot's fill by an exit too)
     return added;
   }
 
@@ -479,6 +477,18 @@ export class Physics {
     }
     for (const q of again) { this.remove(q); for (const p of q.par) { p._nt = undefined; if (!f.includes(p)) f.push(p); } }
     return this.smoothNotches(f, opts);
+  }
+
+  // NOTCHES-275: no chamfer within reach of a door's trigger ([{ x, z, r }], r + pad): a door is walked up to as built
+  unfillNear(pts, pad = 0.4) {
+    let n = 0;
+    for (const p of pts) for (const c of this.near(p.x, p.z).slice()) {
+      if (!c.fill || !c.par) continue;
+      const dx = p.x - c.x, dz = p.z - c.z, ex = Math.abs(dx * c.cos - dz * c.sin) - c.hw, ez = Math.abs(dx * c.sin + dz * c.cos) - c.hd;
+      const d = ex > 0 || ez > 0 ? Math.hypot(Math.max(ex, 0), Math.max(ez, 0)) : Math.max(ex, ez);
+      if (d < (p.r || 0.9) + pad) { this.remove(c); n++; }
+    }
+    return n;
   }
 
   // take a collider out (NOTCHES-275: a chamfer tried and not kept)
