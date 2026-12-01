@@ -26,7 +26,7 @@ import { warmMaterial } from './warmup.js';
 import { LSKY, SKYU, SKY_FS, installSky } from './lightsky.js';
 import { SKY261 } from './sky261.js';   // (SKY-261: the new dome and the lighthouse's beam; `?sky261=old`: nothing)
 import { ISLES204 } from './isles204.js';
-import { lampsFor, warmLamps, AUDIT, LAMP252, LAMPU, LAMP_PARS, LAMP_TERM, lamp252On } from './lightlamps.js';
+import { lampsFor, warmLamps, AUDIT, LAMP252, LAMPS272, LAMPU, LAMP_PARS, LAMP_TERM, lamp252On } from './lightlamps.js';
 
 const Q = typeof location !== 'undefined' ? location.search : '';
 // (the user approved 29.11: the default; ?light=old for the previous light)
@@ -241,7 +241,7 @@ function profileFor(G, out) {
 // ------------------------------------------------------------------------------------------------ the frame's light
 // the live state (blended towards the profile; snapped at a scene change)
 const cur = { sunK: 1, hemiK: 1, hemiMix: 0, groundMix: 0, s2: 0, s2dir: new THREE.Vector3(0, 1, 0), s2col: new THREE.Color(0, 0, 0), wrap: 0, level: 1, lamp: 0, csun2: 0, discs: 0, pools: 1 };
-const hemiTo = new THREE.Color(), groundTo = new THREE.Color(), _c = new THREE.Color(), _v = new THREE.Vector3();
+const hemiTo = new THREE.Color(), groundTo = new THREE.Color(), _c = new THREE.Color(), _v = new THREE.Vector3(), _amb = new THREE.Color();
 const smooth = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
 const LUM = (c) => 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
 LS.apply = (G, dt) => {
@@ -308,7 +308,17 @@ LS.apply = (G, dt) => {
   // (the user, sheet-3: "make sure ALL the lamps work and give light": the rooms' lamps too — lit day and night, their pools
   //  fainter where the rung has more real lights to draw them)
   const nLights = G.lightPool?.lights.length ?? 8;
-  if (P.place === 'exterior') LS.lampSites = lampsFor(G, G.room ? G.room.group : G.world?.root, NIGHT_POOL, kLamp, { id });
+  if (P.place === 'exterior') {
+    // (LAMPS-272: the night's own light on open ground — the hemisphere's sky, the sun or moon, the second sun — that the
+    //  far lamps' pools are a share of: lightlamps.js)
+    if (LAMPS272) {
+      _amb.copy(env.hemi.color).multiplyScalar(env.hemi.intensity);
+      _v.copy(env.sun.position).sub(env.sun.target.position).normalize();
+      if (_v.y > 0) _amb.add(_c.copy(env.sun.color).multiplyScalar(env.sun.intensity * _v.y * 0.8));
+      if (S2[3] > 0 && S2[1] > 0) _amb.add(_c.setRGB(S2[4] * S2[1], S2[5] * S2[1], S2[6] * S2[1]));
+    }
+    LS.lampSites = lampsFor(G, G.room ? G.room.group : G.world?.root, NIGHT_POOL, kLamp, { id, amb: LAMPS272 ? _amb : null });
+  }
   else if ((P.place === 'interior' || P.place === 'underground') && id !== 'house' && id !== 'projoffice' && P.world !== 'ballastra') LS.lampSites = lampsFor(G, G.room?.group, NIGHT_POOL, nLights >= 8 ? 0.4 : nLights >= 4 ? 0.6 : 0.85, { inside: true, id });
   torch(G);
   LS.stats.ms = performance.now() - t0;
