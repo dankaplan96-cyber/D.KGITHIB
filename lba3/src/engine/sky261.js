@@ -115,7 +115,11 @@ void main() {
   col = mix( col, uZenith, smoothstep( 0.05, 0.62, pow( h, 0.85 ) ) );
   // the low sun's glow along the horizon: white-gold at the sun, orange, red further round, hugging the horizon
   vec3 s2 = normalize( uLsSky[ 2 ].xyz );
-  float sa = dot( normalize( d.xz + vec2( 1e-5 ) ), normalize( s2.xz + vec2( 1e-5 ) ) ) * 0.5 + 0.5;   // 1 at the sun's bearing
+  // (ORDER-97, the black square: two unit vectors' dot can come out a hair past ±1, so sa a hair under 0 or over 1, and
+  //  pow( sa, n ) / pow( 1.0 - sa, 2.5 ) then took a negative base: NaN on D3D (exp2( n * log2( x ) )), one pixel at the
+  //  sun's exact bearing or its opposite, at dusk on Ballastra's horizon about once in 36 s on the GTX; the bloom spread it
+  //  and its guard turned it black. Clamped: the same value everywhere else)
+  float sa = clamp( dot( normalize( d.xz + vec2( 1e-5 ) ), normalize( s2.xz + vec2( 1e-5 ) ) ) * 0.5 + 0.5, 0.0, 1.0 );   // 1 at the sun's bearing
   float low = exp( - h * 7.0 ), sd = max( dot( d, s2 ), 0.0 );
   float gk = uLsSkyB[ 0 ].w;
   vec3 gc = mix( uLsSkyB[ 0 ].rgb, mix( uLsSky[ 3 ].rgb, vec3( 1.0, 0.8, 0.48 ), 0.6 ), pow( sa, 14.0 ) * low * clamp( uLsSky[ 3 ].w * 1.5, 0.0, 1.0 ) );
@@ -242,7 +246,7 @@ uniform vec3 uCol; uniform float uK;
 varying float vX; varying vec3 vN, vV;
 void main() {
   float e = abs( dot( normalize( vN ), normalize( vV ) ) );
-  float a = uK * pow( 1.0 - vX, 1.7 ) * ( 0.25 + 0.75 * e * e ) * smoothstep( 0.0, 0.04, vX );
+  float a = uK * pow( max( 1.0 - vX, 0.0 ), 1.7 ) * ( 0.25 + 0.75 * e * e ) * smoothstep( 0.0, 0.04, vX );   // (ORDER-97: vX past the beam's tip gave a negative base)
   gl_FragColor = vec4( uCol * a, 1.0 );
   #include <colorspace_fragment>
 }`;
