@@ -326,6 +326,41 @@ export class Physics {
       return out;
     };
     const added = [];
+    // (a chamfer is switched off with either solid, or when either moves, turns or changes height)
+    const seal = (f, a, b) => {
+      const snap = [a, b].map((c) => [c, c.x, c.z, c.rot || 0, c.top, c.r, c.hw]);
+      f.off = false;
+      Object.defineProperty(f, 'enabled', { configurable: true, get() { if (this.off) return false; for (const [c, x, z, rt, t, rr, hw] of snap) if (!c.enabled || c.x !== x || c.z !== z || (c.rot || 0) !== rt || c.top !== t || c.r !== rr || c.hw !== hw) return false; return true; } });
+      return f;
+    };
+    // a slot between a and b narrower than him (the tips `all` at its mouths): filled along its length, so a drop into it
+    // from above (off a crate, a winch's drum) does not wedge him there either; kept on the same terms as a chamfer
+    const slotFill = (a, b, all) => {
+      const y = all[0].y, pts = outline(a, 0);
+      let ca = null, best = Infinity;
+      for (const [px, pz] of pts) { const d = sd(b, px, pz); if (d < best) { best = d; ca = [px, pz]; } }
+      if (!ca || best <= 0.01 || best >= 2 * r - 0.02) return null;
+      const gb = grad(b, ca[0], ca[1]), cbx = ca[0] - gb[0] * best, cbz = ca[1] - gb[1] * best;
+      const vx = (cbx - ca[0]) / best, vz = (cbz - ca[1]) / best, wx = -vz, wz = vx, m0x = (ca[0] + cbx) / 2, m0z = (ca[1] + cbz) / 2;
+      let gm = best;
+      const reach = (sg) => { let t = 0; for (; t <= 3; t += 0.04) { const px = m0x + wx * t * sg, pz = m0z + wz * t * sg, da = sd(a, px, pz), db = sd(b, px, pz); if (da < 0 || db < 0 || da + db >= 2 * r - 0.02) break; gm = Math.max(gm, da + db); } return t; };
+      const tp = reach(1), tn = reach(-1);
+      if (tp > 2.9 || tn > 2.9) return null;
+      const mx = m0x + wx * (tp - tn) / 2, mz = m0z + wz * (tp - tn) / 2;
+      const f = { type: 'box', x: mx, z: mz, hw: (tp + tn) / 2, hd: gm / 2 + 0.04, rot: Math.atan2(-wz, wx), top: Math.min(a.top, b.top), bottom: Math.max(a.bottom, b.bottom), block: !!(a.top <= b.top ? a : b).block, noStand: true, seeThrough: true, noBall: true, camSkip: true, noCamOcc: true, fill: true, slot: true };
+      f.cos = Math.cos(f.rot); f.sin = Math.sin(f.rot); f.bound = Math.hypot(f.hw, f.hd);
+      const local = [...around(mx, mz, f.bound + 2 * r)].filter((c) => stopsAt(c, y));
+      const far = 1.3 * r + 0.1;
+      for (let lx = -f.hw - r; lx <= f.hw + r; lx += 0.05) for (let lz = -f.hd - r; lz <= f.hd + r; lz += 0.05) {
+        const px = mx + lx * f.cos + lz * f.sin, pz = mz - lx * f.sin + lz * f.cos;
+        if (sd(f, px, pz) >= r || all.some((t) => Math.hypot(px - t.x, pz - t.z) <= far)) continue;
+        let fr = true; for (const c of local) if (sd(c, px, pz) < r - 1e-3) { fr = false; break; }
+        if (fr) { WHY?.push({ x: mx, z: mz, why: 'slot takes more' }); return null; }
+      }
+      this.add(f);
+      for (const c of around(f.x, f.z, f.bound + r + 0.1)) if (c !== f && ok(c) && tips(f, c).length) { WHY?.push({ x: mx, z: mz, why: 'slot sharp' }); this.remove(f); return null; }
+      return seal(f, a, b);
+    };
     const tryFill = (a, b, T, all) => {
       const { x, z, y, na, nb } = T;
       if (avoid.some((d) => Math.hypot(x - d.x, z - d.z) < d.r + 0.8)) { WHY?.push({ x, z, why: 'by an exit' }); return null; }
@@ -372,11 +407,7 @@ export class Physics {
         let sharp = false;
         for (const c of around(f.x, f.z, f.bound + r + 0.1)) if (c !== f && ok(c) && tips(f, c).length) { sharp = true; break; }
         if (sharp) { WHY?.push({ x, z, s, why: 'sharp with a third' }); this.remove(f); continue; }
-        // (switched off with either solid, or when either moves)
-        const snap = [a, b].map((c) => [c, c.x, c.z, c.rot || 0, c.top, c.r, c.hw]);
-        f.off = false;
-        Object.defineProperty(f, 'enabled', { configurable: true, get() { if (this.off) return false; for (const [c, x, z, rt, t, rr, hw] of snap) if (!c.enabled || c.x !== x || c.z !== z || (c.rot || 0) !== rt || c.top !== t || c.r !== rr || c.hw !== hw) return false; return true; } });
-        return f;
+        return seal(f, a, b);
       }
       }
       WHY?.push({ x, z, why: 'no s' });
@@ -403,6 +434,7 @@ export class Physics {
         // (round the shorter outline: the same tips)
         const [p, q] = perim(a) <= perim(b) ? [a, b] : [b, a];
         const all = tips(p, q);
+        if (all.length && !keepGaps && g > 0.01) { const f = slotFill(p, q, all); if (f) added.push(f); }
         for (const T of all) {
           if (added.some((f) => sd(f, T.x, T.z) < r - 0.02)) continue;   // (another chamfer fills it already)
           const f = tryFill(p, q, T, all); if (f) added.push(f);

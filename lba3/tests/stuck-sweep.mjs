@@ -38,6 +38,8 @@ const judged = (n) => n.through || (n.held && n.angle < 60);
 
 const { browser, page } = await launch({ width: 640, height: 360 });
 const ev = (f, a) => page.evaluate(f, a);
+// NOFILLS=1 (NOTCHES-275): the areas built without their chamfers (physics.js smoothNotches), for the A/B
+if (process.env.NOFILLS) await page.addInitScript(() => { globalThis.__noFills = true; });
 await open(page, '?nocine');
 if (process.env.SAVE) {
   const v = JSON.parse(fs.readFileSync(`tests/fixtures/campaign/${process.env.SAVE}.save.json`, 'utf8')).origins.flatMap((o) => o.localStorage).find((kv) => kv.name === 'lba3_save_v1').value;

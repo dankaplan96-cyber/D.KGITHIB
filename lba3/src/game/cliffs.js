@@ -537,6 +537,32 @@ export function rockFootColliders(mesh, terrain, physics, { cell = 0.33, slope =
     if (!rows.has(j)) rows.set(j, []);
     rows.get(j).push([i, y]);   // (STUCK-ROCKS: the rock's own height: he stands on it)
   }
+  // (NOTCHES-275: a gap in the rock narrower than him — one or two cells between two rock cells across, or one between two
+  //  diagonal ones — wedged him where the ground fell away inside it and the rock rose round him (STUCK-SWEEP). Such a
+  //  cell is rock too, as high as the lower of the two: he steps over it where they are low, it is solid where they are
+  //  tall. Walkable cells only, as above)
+  const cellY = new Map();
+  for (const [j, list] of rows) for (const [i, y] of list) cellY.set(i * K + j, y);
+  const fills = new Map();
+  for (const [k, y] of cellY) {
+    const i = Math.round(k / K), j = k - i * K;
+    for (const [di, dj, kmax] of [[1, 0, 2], [0, 1, 2], [1, 1, 1], [1, -1, 1]]) for (let g = 1; g <= kmax; g++) {
+      const y2 = cellY.get((i + di * (g + 1)) * K + j + dj * (g + 1));
+      if (y2 === undefined) continue;
+      let open = true;
+      for (let q = 1; q <= g; q++) if (cellY.has((i + di * q) * K + j + dj * q)) open = false;
+      if (!open) continue;
+      for (let q = 1; q <= g; q++) {
+        const ii = i + di * q, jj = j + dj * q, px = (ii + 0.5) * cell, pz = (jj + 0.5) * cell, kk = ii * K + jj;
+        if (Math.hypot(H(px + e, pz) - H(px - e, pz), H(px, pz + e) - H(px, pz - e)) / (2 * e) > slope) continue;
+        if (physics.groundAt(px, pz, H(px, pz) + 0.05) > H(px, pz) + 0.03) continue;   // (a brick's floor there: not the rock's ground)
+        const yy = Math.min(y, y2);
+        if (!(fills.get(kk) >= yy)) fills.set(kk, yy);
+      }
+      break;
+    }
+  }
+  for (const [kk, yy] of fills) { const i = Math.round(kk / K), j = kk - i * K; if (!rows.has(j)) rows.set(j, []); rows.get(j).push([i, yy]); }
   let n = 0;
   for (const [j, list] of rows) {
     list.sort((a, b) => a[0] - b[0]);
