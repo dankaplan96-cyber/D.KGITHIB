@@ -33,7 +33,7 @@ import { LSKY, SKYU } from './lightsky.js';
 import { LS } from './lightspec.js';
 
 const Q = typeof location !== 'undefined' ? location.search : '';
-export const W260 = { on: /[?&]water260=1\b/.test(Q), q: 'high', retro: false, active: false, fish: [], wetMats: [], stats: {} };
+export const W260 = { on: !/[?&]water260=old\b/.test(Q), q: 'high', retro: false, active: false, fish: [], wetMats: [], stats: {} };
 // (the wet line: its own switch on top, `&w260line=1`: it cost 3 programs (the cliff rocks' and two sea-wall variants)
 //  and was not shown to read from the play camera in the automated pictures, so it is left out of the default pass)
 W260.wetLine = W260.on && /[?&]w260line=1\b/.test(Q);
