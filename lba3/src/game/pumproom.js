@@ -269,7 +269,7 @@ export function buildPumpRoom(scene, physics) {
 
   // (P37: under the hanging lamp's shade, where its bulb is: above it, the shade threw a dark disc on the floor that the
   //  user took for something lying there)
-  B.light('#ffe8c0', 4.5, 11, -3.0, 2.25, -0.6);
+  const hang = B.light('#ffe8c0', 4.5, 11, -3.0, 2.25, -0.6);
   // P166 (the user, 28.11: "the room is too bright, it should be darker"): an old utility room under the lane, no window.
   // The island's daylight fill is cut (R.indoor, environment.js setInterior: about a quarter of the sun, 0.4 of the sky,
   // as the project office after hours), so the room is lit by its own lamps: the workshop's hanging lamp above, and a caged
@@ -284,7 +284,7 @@ export function buildPumpRoom(scene, physics) {
   // lightspec profile, R.lsArea). The clues stay readable from the play camera: the diagram, the SQUARE and HOUSES tags,
   // the plate and the gauge each sit in a lamp's light
   if (PUMP277) {
-    R.indoor = { sun: 0.07, hemi: 0.3 };
+    R.indoor = { sun: 0.03, hemi: 0.22 };
     R.lsArea = { hemiTo: new THREE.Color('#8592b4'), hemiMix: 0.5, groundTo: new THREE.Color('#1c1a18'), groundMix: 0.55, char: { level: 0.7, lamp: 0.34, sun2: 0 }, pools: 1 };
   }
   {
@@ -295,8 +295,24 @@ export function buildPumpRoom(scene, physics) {
     for (let i = 0; i < 4; i++) k.add(torus(0.095, 0.008, 4, 12), cage, BX, BY - 0.02, BZ + 0.2, (i * Math.PI) / 4);   // its cage
     k.add(cyl(0.11, 0.11, 0.03, 12), cage, BX, BY + 0.07, BZ + 0.2);                                     // and its hood
   }
-  B.light('#ffd8a0', 4.2, 7.5, 4.4, 2.25, BZ + 1.5);   // (in front of the lamp, clear of the upper pipe's run under it: a hot spot there)
-  B.light('#dfe8f2', 1.4, 3.2, LX + 0.6, 1.9, 2.3);   // (the stairs' daylight at the door)
+  const bulk = B.light('#ffd8a0', 4.2, 7.5, 4.4, 2.25, BZ + 1.5);   // (in front of the lamp, clear of the upper pipe's run under it: a hot spot there)
+  const stairs = B.light('#dfe8f2', 1.4, 3.2, LX + 0.6, 1.9, 2.3);   // (the stairs' daylight at the door)
+  if (PUMP277) {
+    // (the hanging lamp's light a pool, not the whole room: stronger at the bench, gone by the far wall; the stairs'
+    //  daylight a cool patch at the door)
+    hang.userData.base = 8; hang.distance = 6;
+    stairs.userData.base = 2.0; stairs.distance = 4.0; bulk.userData.base = 5.2;
+    // the fitters' work lamp on its stand at the pump's south-east corner, a caged bulb on a pole over three feet: the
+    // booster pump stands out in the room, away from the wall lamps, and its plate and gauge face this way
+    const WL = { x: 5.15, z: 2.55, h: 1.25 }, iron2 = MAT.iron();
+    k.add(cyl(0.018, 0.018, WL.h, 6), iron2, WL.x, WL.h / 2, WL.z);
+    for (let i = 0; i < 3; i++) { const a = i * 2.094 + 0.4; k.add(cyl(0.012, 0.012, 0.42, 5), iron2, WL.x + Math.sin(a) * 0.1, 0.19, WL.z + Math.cos(a) * 0.1, 0, { rx: -Math.cos(a) * 0.5, rz: Math.sin(a) * 0.5 }); }
+    k.add(sphere(0.075, 12, 8), MAT.glow('#fff0c8', '#ffd890', 1.8), WL.x, WL.h + 0.06, WL.z);
+    for (let i = 0; i < 3; i++) k.add(torus(0.085, 0.007, 4, 12), iron2, WL.x, WL.h + 0.06, WL.z, (i * Math.PI) / 3);
+    k.add(cyl(0.1, 0.1, 0.025, 12), iron2, WL.x, WL.h + 0.16, WL.z);
+    B.ccol(WL.x, WL.z, 0.22, WL.h + 0.2, { noStand: true });
+    B.light('#ffd49a', 3.4, 4.5, WL.x - 0.1, WL.h + 0.04, WL.z - 0.1);
+  }
 
   let kickT = null; const shakes = { copper: 0, lower: 0, upper: 0 }; const timers = [];
   R.pump = {
