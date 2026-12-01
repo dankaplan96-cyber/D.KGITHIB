@@ -1,0 +1,296 @@
+// SETUP-248 (P248, the user 30.11: "at the start of the game, as part of the tutorial, let the player choose the camera,
+// its distance, and clear customization of what controls the game — with an explanation of what each choice does").
+//
+// Quick Setup: one screen when control first comes back after the opening film of a NEW game (story/prologue.js
+// afterOpening; never over the film), skippable (Use Defaults), shown once, and reachable again from Settings (a button
+// beside Back). Off by default: ?setup248=1.
+//
+// One source of truth: every choice but Device is the very setting Settings edits (`.seg[data-setting]` chips, set by
+// main.js's one click handler and lit by syncSettingsUI). Device is not a stored setting: it is a preview of the keys or
+// the pad's buttons this screen names (it follows the device really used, and a pick by hand); with Controls by Device on,
+// picking it sets Movement and Camera to what that device gets in play (main.js controlsByDevice), as picking up that
+// device would. With a pad, the pad's Button Names setting (padGlyphs) is offered too.
+//
+// Who sees it: a profile with no stored settings when the game first starts with the switch on (settings.setupDue, set
+// in main.js before anything is stored), on its first New Game; it is marked seen (settings.setupSeen) as it opens.
+// A player with settings from before, an old save, Continue and Load never see it unless they open it from Settings.
+//
+// While it is up the game waits (state 'pause', the HUD hidden); Back / Esc / the pad's B or Menu close it keeping the
+// choices, as Settings' Back does. Keys: ↑ ↓ (d-pad, stick) move between rows, ← → change the row's choice, Enter / A
+// picks the next one; the mouse or a touch picks directly. The camera rows have a small drawing of where the camera sits
+// (an illustration, not the game's view: the house is a room, whose camera is its own whatever the choice).
+// HE-LTR: in Hebrew only the words turn; the rows, the choices' order and the buttons keep English's layout (dir="ltr" on
+// those boxes: css/style.css's plaintext rule, for elements without a dir, mirrored a flex or grid row in this Chromium).
+import { t } from './i18n.js';
+import { keyFor, keyLabel, padName } from '../engine/input.js';
+import { padGlyph, Glyphs } from './padglyph.js';
+import './text/setup248.js';
+
+export const SETUP248 = typeof location !== 'undefined' && /[?&]setup248=1\b/.test(location.search);
+// the defaults Use Defaults restores (main.js's own defaults for these settings; the language is left as chosen)
+export const SU_DEFAULTS = { camera: 'follow', camDist: 'far', controls: 'classic', autoControls: 'on', textSize: 'normal', padGlyphs: 'auto' };
+// what Controls by Device gives each device in play (main.js controlsByDevice)
+const PAIR = { kbd: { controls: 'classic', camera: 'follow' }, pad: { controls: 'modern', camera: 'free' } };
+const GRACE = 0.3;   // s after opening when menu presses are ignored (a key still down from skipping the film)
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const kbd = (s) => `<kbd>${esc(s)}</kbd>`;
+
+const ROWS = `
+  <div class="su-row" dir="ltr" data-su="lang"><span class="su-label"></span><div class="su-body"><div class="seg" dir="ltr" data-setting="lang"><button data-v="en" lang="en" dir="ltr">English</button><button data-v="he" lang="he" dir="rtl">עברית</button></div><p class="su-x"></p></div></div>
+  <div class="su-row" dir="ltr" data-su="textSize"><span class="su-label"></span><div class="su-body"><div class="seg" dir="ltr" data-setting="textSize"><button data-v="normal"></button><button data-v="large"></button><button data-v="xl"></button></div><p class="su-x"></p></div></div>
+  <div class="su-row" dir="ltr" data-su="dev"><span class="su-label"></span><div class="su-body"><div class="su-dev cards" dir="ltr"><button data-dev="kbd"><b></b><small></small></button><button data-dev="pad"><b></b><small></small></button></div></div></div>
+  <div class="su-row" dir="ltr" data-su="padGlyphs"><span class="su-label"></span><div class="su-body"><div class="seg" dir="ltr" data-setting="padGlyphs"><button data-v="auto"></button><button data-v="xbox"></button><button data-v="ps"></button></div><p class="su-x"></p></div></div>
+  <div class="su-row" dir="ltr" data-su="controls"><span class="su-label"></span><div class="su-body"><div class="seg cards" dir="ltr" data-setting="controls"><button data-v="classic"><b></b><small></small></button><button data-v="modern"><b></b><small></small></button></div><p class="su-x"></p></div></div>
+  <div class="su-row" dir="ltr" data-su="camera"><span class="su-label"></span><div class="su-body"><div class="seg cards" dir="ltr" data-setting="camera"><button data-v="follow"><b></b><small></small></button><button data-v="lba"><b></b><small></small></button><button data-v="free"><b></b><small></small></button></div></div></div>
+  <div class="su-row" dir="ltr" data-su="camDist"><span class="su-label"></span><div class="su-body su-split" dir="ltr"><div class="su-col"><div class="seg" dir="ltr" data-setting="camDist"><button data-v="near"></button><button data-v="medium"></button><button data-v="far"></button></div><p class="su-x"></p></div><svg class="su-cam" viewBox="0 0 120 80" aria-hidden="true"></svg></div></div>`;
+
+const CSS = `
+#setup { gap: 10px; }
+#setup h1 { font-size: clamp(24px, 3.6vw, 36px); }
+#setup p.su-sub { max-width: 760px; font-size: 15px; line-height: 1.4; text-shadow: 1px 1px 0 #000, 0 0 6px #000; }
+#setup .su-panel { display: flex; flex-direction: column; width: min(780px, 100%); flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.5) transparent; text-align: start; background: rgba(0, 0, 0, 0.6); }
+#setup .su-row { position: relative; display: grid; grid-template-columns: minmax(104px, 22%) 1fr; align-items: center; column-gap: 14px; padding: 7px 14px; border-top: 1px solid rgba(255, 255, 255, 0.1); }
+#setup .su-row:first-child { border-top: 0; }
+#setup .su-label { font-size: 16px; font-weight: 700; color: var(--ink); text-shadow: 1px 1px 0 #000; }
+#setup .su-body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+#setup .su-split { flex-direction: row; align-items: center; gap: 12px; }
+#setup .su-col { display: flex; flex-direction: column; gap: 4px; flex: 1 1 auto; min-width: 0; }
+#setup .seg, #setup .su-dev { display: flex; gap: 6px; flex-wrap: nowrap; min-width: 0; }
+#setup .seg button, #setup .su-dev button { flex: 1 1 0; min-width: 0; min-height: 32px; padding: 6px 8px; font: inherit; font-size: 14px; font-weight: 600; color: var(--ink); background: rgba(0, 0, 0, 0.45); border: 1px solid rgba(255, 255, 255, 0.32); border-radius: 0; cursor: pointer; text-shadow: 1px 1px 0 #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#setup .cards button { display: flex; flex-direction: column; align-items: stretch; gap: 2px; padding: 6px 10px; text-align: start; white-space: normal; }
+#setup .cards b { font-size: 14px; font-weight: 800; }
+#setup .cards small { font-size: 12.5px; font-weight: 500; line-height: 1.3; }
+#setup .seg button:hover, #setup .su-dev button:hover { border-color: #fff; }
+#setup .seg button.on, #setup .su-dev button.on { background: #fff3d1; color: #1d0e00; border-color: #fff; text-shadow: none; }
+#setup .seg button.on, #setup .su-dev button.on b { font-weight: 800; }
+#setup .cards button.on b::before { content: '\\2713\\00a0'; }
+#setup p.su-x { margin: 0; max-width: none; font-size: 13px; line-height: 1.35; color: var(--ink); text-shadow: 1px 1px 0 #000, 0 0 4px #000; }
+#setup p.su-x:empty { display: none; }
+#setup kbd { font-size: 0.92em; }
+#setup .su-cam { flex: none; width: 120px; height: 80px; }
+#setup .su-cam .g { fill: rgba(70, 110, 60, 0.35); stroke: rgba(255, 255, 255, 0.45); }
+#setup .su-cam .tw { fill: #7fc4ff; stroke: #fff; stroke-width: 1.2; }
+#setup .su-cam .cam { fill: #fff3d1; stroke: #1d0e00; stroke-width: 0.8; }
+#setup .su-cam .ln { fill: none; stroke: #fff3d1; stroke-width: 1.6; stroke-dasharray: 4 3; }
+#setup .su-row.sel { color: #fff; background: linear-gradient(0deg, #2a0300 0%, #8e1600 40%, #d85400 75%, #f39a20 100%); background-size: 100% 300%; animation: fire 0.9s linear infinite alternate; }
+#setup .su-row.sel::before, #setup .su-row.sel::after { content: ''; position: absolute; width: 10px; height: 10px; border: 0 solid #fff; pointer-events: none; }
+#setup .su-row.sel::before { top: 3px; left: 3px; border-width: 2px 0 0 2px; }
+#setup .su-row.sel::after { bottom: 3px; right: 3px; border-width: 0 2px 2px 0; }
+#setup .su-menu { flex: none; flex-direction: row; justify-content: center; flex-wrap: wrap; }
+#setup .su-menu button { min-width: 170px; }
+#settings .menu.su-two { flex-direction: row; justify-content: center; }
+body.big-text #setup .su-label { font-size: 18px; }
+body.big-text #setup .seg button, body.big-text #setup .su-dev button, body.big-text #setup .cards b { font-size: 16px; }
+body.big-text #setup .cards small, body.big-text #setup p.su-x { font-size: 14.5px; }
+body.big-text #setup p.su-sub { font-size: 17px; }
+body.xl-text #setup .su-label { font-size: 20px; }
+body.xl-text #setup .seg button, body.xl-text #setup .su-dev button, body.xl-text #setup .cards b { font-size: 18px; }
+body.xl-text #setup .cards small, body.xl-text #setup p.su-x { font-size: 16.5px; }
+body.xl-text #setup p.su-sub { font-size: 19px; }
+@media (max-height: 600px) { #setup { padding-top: 10px; padding-bottom: 10px; gap: 6px; } #setup h1 { font-size: 24px; } #setup p.su-sub { font-size: 13px; } #setup .su-row { padding: 4px 12px; } #setup .su-cam { width: 96px; height: 64px; } #setup .su-menu button { padding: 8px 18px; font-size: 16px; } }
+@media (max-height: 440px) { #setup h1 { display: none; } #setup .seg button, #setup .su-dev button { min-height: 26px; padding: 3px 6px; font-size: 13px; } #setup .cards small, #setup p.su-x { font-size: 11.5px; } }
+@media (max-width: 600px) { #setup .su-row { grid-template-columns: 1fr; row-gap: 4px; } #setup .cards { flex-wrap: wrap; } #setup .cards button { flex-basis: 40%; } }
+@media (prefers-reduced-motion: reduce) { #setup .su-row.sel { animation: none; background-position: 0 50%; } }`;
+
+export class Setup248 {
+  constructor(game) {
+    this.g = game;
+    this.el = null;
+    this.first = false;    // opened for the first run (closing returns to play), not from Settings
+    this.dev = 'kbd';      // the device this screen names keys for ('kbd' | 'pad')
+    this.openT = -1e9;
+    if (!SETUP248 || typeof document === 'undefined') return;
+    // Settings: the way back here, a button beside Back (the pages keep their rows: SETTINGS-FEW's five per page)
+    const m = document.querySelector('#settings .menu');
+    if (m && !m.querySelector('[data-act="su_open"]')) {
+      const b = document.createElement('button'); b.dataset.act = 'su_open'; b.dataset.hint = 'setup248'; b.dataset.i18n = 'su_set'; b.textContent = t('su_set');
+      m.prepend(b); m.classList.add('su-two');
+    }
+    this.build();
+  }
+  on() { return !!this.el; }
+  build() {
+    if (this.el) return;
+    const st = document.createElement('style'); st.id = 'setup248-css'; st.textContent = CSS; document.head.append(st);
+    const el = document.createElement('div');
+    el.id = 'setup'; el.className = 'screen hidden'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-labelledby', 'su-h');
+    el.innerHTML = `<h1 id="su-h"></h1><p class="su-sub"></p><div class="su-panel lba-frame">${ROWS}</div>
+      <div class="menu su-menu" dir="ltr"><button data-act="su_defaults"></button><button data-act="su_start"></button></div>`;
+    document.querySelector('#settings')?.after(el);
+    this.el = el;
+    // the device picked by hand (not a stored setting: main.js's click handler leaves it to here)
+    el.addEventListener('click', (e) => { const b = e.target.closest('.su-dev button[data-dev]'); if (b) {   // (not body[data-dev]: main.js deviceHints marks the page with the device in use)
+      this.pickDev(b.dataset.dev); this.g.audio?.play?.('blip'); } });
+    // the row (or the button) under the mouse, or touched, is the selected one: one highlight
+    const pick = (e) => {
+      const g = this.g;
+      if (g.screen !== 'setup' || (e.type === 'pointermove' && (e.pointerType !== 'mouse' || !g.mouseMoved(e)))) return;
+      const it = e.target.closest('.su-row, .menu button'); if (!it) return;
+      const k = this.items().indexOf(it);
+      if (k >= 0 && k !== g.menuSel) { g.menuSel = k; g.focusMenu(); }
+    };
+    el.addEventListener('pointermove', pick);
+    el.addEventListener('pointerdown', pick);
+  }
+  // what ↑ ↓ move between: the rows shown, then Use Defaults and Start / Done
+  items() { return this.el ? [...this.el.querySelectorAll('.su-row, .menu button')].filter((e) => !e.classList.contains('hidden')) : []; }
+
+  // ---- open / close
+  // the first run: called when control first comes back in a new game (story/prologue.js afterOpening)
+  firstRun() {
+    const s = this.g.settings;
+    if (!this.el || !s.setupDue || s.setupSeen) return false;
+    this.open(true);
+    return true;
+  }
+  open(first) {
+    const g = this.g, s = g.settings;
+    if (!this.el) return;
+    s.setupSeen = 1; delete s.setupDue; g.saveSettings();   // (shown once: marked as it opens)
+    this.first = first;
+    this.dev = g.input.lastDevice === 'pad' ? 'pad' : 'kbd'; this._ld = g.input.lastDevice;
+    if (first) {
+      g.pausedFrom = g.state === 'pause' ? g.pausedFrom || 'play' : g.state;   // (what Start returns to, as Resume does)
+      g.setState('pause');   // (the world waits; a story's change of state meanwhile is kept for Start: main.js setState)
+      g.menuStack = [];
+      g.showScreen('setup');
+    } else g.openChild('setup');
+    this.openT = g.time;
+    this.el.querySelector('.su-panel').scrollTop = 0;
+    g.input.clearEdges?.();
+    g.syncSettingsUI();   // (the chips lit from the settings in use; it calls sync)
+  }
+  close() {
+    const g = this.g;
+    g.input.clearEdges?.();
+    if (!this.first) { g.closeChild(); return; }   // (from Settings: back to it, its Quick Setup button selected)
+    this.first = false;
+    g.hideScreens();
+    const back = g.pausedFrom; g.pausedFrom = null;
+    g.setState(back && back !== 'pause' ? back : 'play');
+    g.input.clearEdges?.();   // (the key that closed it does nothing in play)
+  }
+  defaults() {
+    const g = this.g;
+    Object.assign(g.settings, SU_DEFAULTS);
+    g._ctrlDev = null;   // (Controls by Device on again: the device in use gets its pair, as Settings' Auto does)
+    g.applySettings(); g.syncSettingsUI();
+    this.close();
+  }
+  act(a) {
+    if (a === 'su_open') this.open(false);
+    else if (a === 'su_start') this.close();
+    else if (a === 'su_defaults') this.defaults();
+  }
+  // the device picked by hand: the keys named here follow it; with Controls by Device on, Movement and Camera become that
+  // device's (what picking it up in play gives); the device in use counts as handled, so the automatic switch does not
+  // undo the pick on the next frame
+  pickDev(d) {
+    const g = this.g, s = g.settings, I = g.input;
+    this.dev = d === 'pad' ? 'pad' : 'kbd';
+    this._ld = I.lastDevice;
+    if (I.lastDevice === 'pad' || I.lastDevice === 'kbd') g._ctrlDev = I.lastDevice;
+    if (s.autoControls === 'on') { const p = PAIR[this.dev]; if (s.controls !== p.controls || s.camera !== p.camera) { Object.assign(s, p); g.applySettings(); } }
+    g.syncSettingsUI();   // (it calls sync)
+  }
+
+  // ---- input (main.js menuNav, every frame while the screen is up); true when it used the Back press
+  nav(btns) {
+    const g = this.g, i = g.input;
+    // the device really used changed (a pad's button, the keyboard): the keys named follow it, and Controls by Device's
+    // pair (main.js controlsByDevice ran before this) shows in the rows
+    if (i.lastDevice !== this._ld) { this._ld = i.lastDevice; if (i.lastDevice === 'pad' || i.lastDevice === 'kbd') this.dev = i.lastDevice; this.sync(); }
+    if (g.time - this.openT < GRACE) { i.clearEdges?.(); return false; }
+    if (i.menu('back')) { g.audio?.play?.('select'); this.close(); return true; }
+    if (!btns.length) return false;
+    const it = btns[g.menuSel], ok = i.menu('ok');
+    const dir = i.menu('right') ? 1 : i.menu('left') ? -1 : 0;
+    const grp = it?.querySelector?.('.seg, .su-dev');
+    if (grp && (dir || ok)) {
+      const opts = [...grp.querySelectorAll('button')].filter((b) => !b.classList.contains('hidden'));
+      const cur = Math.max(0, opts.findIndex((b) => b.classList.contains('on')));
+      const k = ok ? (cur + 1) % opts.length : Math.max(0, Math.min(opts.length - 1, cur + dir));
+      if (k !== cur || ok) { opts[k].click(); g.audio?.play?.('blip'); }
+      return false;
+    }
+    if (dir && it?.closest('.menu')) {   // (Use Defaults and Start side by side: ← → between them)
+      const row = [...it.parentElement.children], k = btns.indexOf(row[row.indexOf(it) + dir]);
+      if (k >= 0) { g.menuSel = k; g.focusMenu(true); g.audio?.play?.('blip'); }
+    }
+    if (i.menu('down')) { g.menuSel = (g.menuSel + 1) % btns.length; g.focusMenu(true); g.audio?.play?.('blip'); }
+    if (i.menu('up')) { g.menuSel = (g.menuSel + btns.length - 1) % btns.length; g.focusMenu(true); g.audio?.play?.('blip'); }
+    if (ok && it && !grp) { g.audio?.init?.(); it.click(); }
+    return false;
+  }
+
+  // ---- the words, the keys and the drawing, from the settings in use (main.js syncSettingsUI calls this)
+  // a line with key caps or pad glyphs in it: the words escaped, the caps as HTML (padglyph.js Glyphs' tokens)
+  line(key, vars = {}) {
+    const G = new Glyphs(this.g.input), v = {};
+    for (const [k, html] of Object.entries(vars)) v[k] = G._tok(html);
+    return G.fill(esc(t(key, v)));
+  }
+  sync() {
+    const el = this.el; if (!el) return;
+    const g = this.g, s = g.settings, I = g.input, pad = this.dev === 'pad', style = I.style();
+    const q = (sel) => el.querySelector(sel), row = (k) => q(`.su-row[data-su="${k}"]`);
+    const txt = (e, s2) => { if (e && e.textContent !== s2) e.textContent = s2; };
+    const html = (e, h) => { if (e && e._h !== h) { e._h = h; e.innerHTML = h; } };
+    const pg = (ctrl) => padGlyph(ctrl, padName(ctrl, style), style);
+    txt(q('h1'), t('su_title'));
+    txt(q('.su-sub'), t(this.first ? 'su_sub_first' : 'su_sub'));
+    txt(q('[data-act="su_defaults"]'), t('su_defaults'));
+    txt(q('[data-act="su_start"]'), t(this.first ? 'su_start' : 'su_done'));
+    // labels: Settings' own names for the same settings
+    const LAB = { lang: 'language', textSize: 'text_size', dev: 'su_dev', padGlyphs: 'pad_glyphs', controls: 'control_scheme', camera: 'camera', camDist: 'cam_dist' };
+    for (const [k, key] of Object.entries(LAB)) txt(row(k)?.querySelector('.su-label'), t(key));
+    row('lang').classList.toggle('hidden', !!window.LBA_EN_ONLY);
+    html(row('lang').querySelector('.su-x'), esc(t('su_lang_h')));
+    row('textSize').querySelectorAll('button').forEach((b) => txt(b, t('tsz_' + b.dataset.v)));
+    html(row('textSize').querySelector('.su-x'), esc(t('su_tsz_h')));
+    // the device: its two cards, the menu key or button on each
+    const menuKey = kbd(g.hud?.menuKeyLabel?.() || keyLabel(keyFor('pause')));
+    for (const b of row('dev').querySelectorAll('button')) {
+      const d = b.dataset.dev, on = d === this.dev;
+      b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
+      txt(b.querySelector('b'), t('su_dev_' + d));
+      html(b.querySelector('small'), this.line('su_dev_' + d + '_h', { k: d === 'pad' ? pg('menu') : menuKey }));
+    }
+    row('padGlyphs').classList.toggle('hidden', !pad);
+    row('padGlyphs').querySelectorAll('button').forEach((b) => txt(b, t('pg_' + b.dataset.v)));
+    html(row('padGlyphs').querySelector('.su-x'), esc(t('set_h_pg_' + (s.padGlyphs === 'xbox' || s.padGlyphs === 'ps' ? s.padGlyphs : 'auto'))));
+    // movement: each card says what it means; under them, the keys that move him now (the scheme's, rebound ones included)
+    for (const b of row('controls').querySelectorAll('button')) { txt(b.querySelector('b'), t('ctrl_' + b.dataset.v)); html(b.querySelector('small'), esc(t('su_mv_' + b.dataset.v + '_h'))); }
+    const mv = pad ? pg('ls') : ['up', 'left', 'down', 'right'].map((a) => kbd(keyLabel(keyFor(a)))).join(' ');
+    html(row('controls').querySelector('.su-x'), this.line('su_move_keys', { k: mv }));
+    // camera: Free is offered with a pad (or when it is the camera already)
+    for (const b of row('camera').querySelectorAll('button')) {
+      const v = b.dataset.v;
+      txt(b.querySelector('b'), t('cam_' + v));
+      if (v === 'free') {
+        b.classList.toggle('hidden', !pad && s.camera !== 'free');
+        html(b.querySelector('small'), pad ? this.line('su_cam_free_pad_h', { k: pg('rs') }) : this.line('su_cam_free_kbd_h', { l: kbd(keyLabel(keyFor('camL'))), r: kbd(keyLabel(keyFor('camR'))) }));
+      } else html(b.querySelector('small'), esc(t('su_cam_' + v + '_h')));
+    }
+    row('camDist').querySelectorAll('button').forEach((b) => txt(b, t('cd_' + b.dataset.v)));
+    html(row('camDist').querySelector('.su-x'), esc(t('su_cd_h')));
+    html(q('.su-cam'), camDrawing(s.camera, s.camDist));
+  }
+}
+
+// a small drawing seen from above: Twinsen (facing up), where the camera sits and how it moves
+function camDrawing(mode, dist) {
+  const d = { near: 17, medium: 23, far: 29 }[dist] ?? 29, X = 60, Y = 38;
+  const cam = (x, y) => { const a = Math.atan2(Y - y, X - x) * 180 / Math.PI; return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${a.toFixed(1)})"><rect class="cam" x="-9" y="-6" width="11" height="12"/><path class="cam" d="M2 -3.5 L9 -7 L9 7 L2 3.5 Z"/></g>`; };
+  const tw = `<path class="tw" d="M${X - 5} ${Y - 4} L${X} ${Y - 15} L${X + 5} ${Y - 4} Z"/><circle class="tw" cx="${X}" cy="${Y}" r="7"/>`;
+  let body;
+  if (mode === 'lba') body = `<rect class="ln" x="34" y="16" width="52" height="46"/>${cam(14, 70)}`;
+  else if (mode === 'free') {
+    const a = 2.4, cx = X + Math.cos(a) * d, cy = Y + Math.sin(a) * d;
+    body = `<circle class="ln" cx="${X}" cy="${Y}" r="${d}"/><path class="cam" d="M${X + d - 3} ${Y - 2} L${X + d} ${Y + 3} L${X + d + 3} ${Y - 2} Z"/><path class="cam" d="M${X - d - 3} ${Y + 2} L${X - d} ${Y - 3} L${X - d + 3} ${Y + 2} Z"/>${cam(cx, cy)}`;
+  } else {
+    const y = Math.min(72, Y + d);
+    body = `<path class="ln" d="M${X} ${Y + 6} L${X} ${y - 5}"/><path class="ln" d="M${X - d * 0.7} ${Y + d * 0.7} A ${d} ${d} 0 0 0 ${X + d * 0.7} ${Y + d * 0.7}"/>${cam(X, y)}`;
+  }
+  return `<rect class="g" x="1" y="1" width="118" height="78" rx="4"/>${body}${tw}`;
+}

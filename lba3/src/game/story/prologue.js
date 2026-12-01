@@ -253,6 +253,7 @@ export class Prologue extends ChapterBase {
     g.updateObjective();
     g.audio.setMood('home');
     g.save(false);
+    g.setup248?.firstRun();   // (SETUP-248, ?setup248=1: a new profile's Quick Setup, once, as control first comes back)
   }
   // while the prologue runs after the opening: Zoé went next door (the neighbours' house), Arthur is at his boat
   // (for later chapters this is the family's default: at home; a chapter that wants them elsewhere says so)
