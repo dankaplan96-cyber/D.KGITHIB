@@ -92,7 +92,7 @@ body.xl-text #setup .su-label { font-size: 20px; }
 body.xl-text #setup .seg button, body.xl-text #setup .su-dev button, body.xl-text #setup .cards b { font-size: 18px; }
 body.xl-text #setup .cards small, body.xl-text #setup p.su-x { font-size: 16.5px; }
 body.xl-text #setup p.su-sub { font-size: 19px; }
-@media (max-height: 600px) { #setup { padding-top: 8px; padding-bottom: 8px; gap: 5px; } #setup h1 { font-size: 22px; } #setup p.su-sub { font-size: 13px; } #setup .su-row { padding: 2px 12px; } #setup .cards button { padding: 3px 9px; } #setup .su-cam { width: 78px; height: 52px; } #setup .su-menu button { padding: 7px 18px; font-size: 16px; } }
+@media (max-height: 600px) { #setup { padding-top: 8px; padding-bottom: 8px; gap: 5px; } #setup h1 { font-size: 22px; } #setup p.su-sub { font-size: 13px; } #setup .su-row { padding: 2px 12px; } #setup .cards button { padding: 3px 9px; } #setup .su-cam { width: 78px; height: 52px; } #setup p.su-x, #setup .cards small { line-height: 1.22; } #setup .su-menu button { padding: 6px 18px; font-size: 16px; } }
 @media (max-height: 600px) { #setup.su-tall .su-row[data-su="padGlyphs"] p.su-x { display: none; } #setup.su-tall .cards small { font-size: 11.5px; line-height: 1.25; } }
 @media (max-height: 440px) { #setup h1 { display: none; } #setup .seg button, #setup .su-dev button { min-height: 26px; padding: 3px 6px; font-size: 13px; } #setup .cards small, #setup p.su-x { font-size: 11.5px; } }
 @media (max-width: 600px) { #setup .su-row { grid-template-columns: 1fr; row-gap: 4px; } #setup .cards { flex-wrap: wrap; } #setup .cards button { flex-basis: 40%; } }
