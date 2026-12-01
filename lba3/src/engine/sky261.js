@@ -91,27 +91,32 @@ float lsH1( float x ) { return fract( sin( x * 127.1 + 3.7 ) * 43758.5453 ); }
 // periodic value noise round the horizon (n cells a turn: no seam where the angle wraps)
 float lsNP( float x, float n ) { float i = floor( x ), f = fract( x ); f = f * f * ( 3.0 - 2.0 * f ); return mix( lsH1( mod( i, n ) ), lsH1( mod( i + 1.0, n ) ), f ); }
 // a soft sun: the disc, its limb darker and deeper in colour, a halo and a wide glare
-vec3 lsSun( vec3 d, vec4 s, vec4 c ) {
+vec3 lsSun( vec3 d, vec4 s, vec4 c, out float disc ) {
+  disc = 0.0;
   if ( c.w <= 0.001 ) return vec3( 0.0 );
   float a = acos( clamp( dot( d, normalize( s.xyz ) ), -1.0, 1.0 ) ) * 57.29578, r = s.w, q = clamp( a / r, 0.0, 1.0 );
-  float disc = 1.0 - smoothstep( 0.86, 1.0, a / r );
-  vec3 dc = mix( c.rgb, vec3( 1.0, 0.97, 0.9 ), 0.72 * ( 1.0 - q * q ) );
-  float halo = exp( - a / ( r * 1.1 ) ) * 0.5 + exp( - a / ( r * 4.0 ) ) * 0.22 + exp( - a / ( r * 14.0 ) ) * 0.1;
-  return ( dc * disc * ( 1.12 - 0.3 * q * q ) + c.rgb * halo ) * c.w;
+  disc = ( 1.0 - smoothstep( 0.84, 1.0, a / r ) ) * c.w;
+  float halo = exp( - a / ( r * 1.1 ) ) * 0.55 + exp( - a / ( r * 4.0 ) ) * 0.22 + exp( - a / ( r * 14.0 ) ) * 0.1;
+  return c.rgb * halo * c.w;   // (the halo, added; the disc's cover in `disc`, laid over in its own colour)
+}
+// the disc's own colour: a white-gold core, the limb deeper in the sun's colour
+vec3 lsDiscCol( vec3 d, vec4 s, vec4 c ) {
+  float q = clamp( acos( clamp( dot( d, normalize( s.xyz ) ), -1.0, 1.0 ) ) * 57.29578 / s.w, 0.0, 1.0 );
+  return mix( mix( c.rgb, vec3( 1.0, 0.62, 0.3 ), 0.35 ), vec3( 1.0, 0.96, 0.82 ), 0.85 * ( 1.0 - q * q * q ) ) * 1.08;
 }
 void main() {
   vec3 d = normalize( vDir );
   float h = max( d.y, 0.0 ), az = atan( d.z, d.x ) * 0.15915 + 0.5;   // (az: 0..1 round the horizon)
   vec4 C0 = uLsSkyC[ 0 ], C1 = uLsSkyC[ 1 ], C2 = uLsSkyC[ 2 ], C3 = uLsSkyC[ 3 ];
   // the graded sky: the horizon → the hour's low band within a few degrees → the zenith
-  vec3 col = mix( uHorizon, C0.rgb, smoothstep( 0.0, 0.075, h ) );
+  vec3 col = mix( uHorizon, C0.rgb, smoothstep( 0.0, 0.05, h ) );
   col = mix( col, uZenith, smoothstep( 0.05, 0.62, pow( h, 0.85 ) ) );
   // the low sun's glow along the horizon: white-gold at the sun, orange, red further round, hugging the horizon
   vec3 s2 = normalize( uLsSky[ 2 ].xyz );
   float sa = dot( normalize( d.xz + vec2( 1e-5 ) ), normalize( s2.xz + vec2( 1e-5 ) ) ) * 0.5 + 0.5;   // 1 at the sun's bearing
   float low = exp( - h * 7.0 ), sd = max( dot( d, s2 ), 0.0 );
   float gk = uLsSkyB[ 0 ].w;
-  vec3 gc = mix( uLsSkyB[ 0 ].rgb, mix( uLsSky[ 3 ].rgb, vec3( 1.0, 0.9, 0.7 ), 0.45 ), pow( sa, 30.0 ) * low );
+  vec3 gc = mix( uLsSkyB[ 0 ].rgb, mix( uLsSky[ 3 ].rgb, vec3( 1.0, 0.8, 0.48 ), 0.6 ), pow( sa, 14.0 ) * low * clamp( uLsSky[ 3 ].w * 1.5, 0.0, 1.0 ) );
   col = mix( col, gc, clamp( gk * ( ( pow( sa, 3.0 ) * 0.7 + pow( sa, 16.0 ) * 0.45 ) * low + pow( sd, 10.0 ) * 0.3 ), 0.0, 1.0 ) );
   // the anti-twilight: a rose band opposite the low sun, over a darker blue (the world's shadow) at the horizon
   if ( C0.w > 0.01 ) {
@@ -126,14 +131,14 @@ void main() {
   if ( sk > 0.01 ) {
     float tm = uLsSkyB[ 3 ].x;
     for ( int l = 0; l < 2; l++ ) {
-      float sc = l == 0 ? 360.0 : 170.0, th = l == 0 ? 0.986 : 0.9935;
+      float sc = l == 0 ? 330.0 : 160.0, th = l == 0 ? 0.978 : 0.99;
       vec3 p = d * sc, c = floor( p ), f = fract( p ) - 0.5;
       float r = lsH3( c );
       if ( r > th ) {
         f -= ( vec3( lsH3( c + 1.3 ), lsH3( c + 2.7 ), lsH3( c + 4.1 ) ) - 0.5 ) * 0.5;
         float b = ( l == 0 ? 0.45 : 1.1 ) * ( 0.4 + 0.6 * fract( r * 97.0 ) );
         float tw = 0.62 + 0.38 * sin( tm * ( 1.1 + 3.0 * fract( r * 31.0 ) ) + r * 60.0 );
-        st += mix( vec3( 0.72, 0.84, 1.0 ), vec3( 1.0, 0.88, 0.72 ), fract( r * 13.0 ) ) * smoothstep( 0.26, 0.0, length( f ) ) * b * tw;
+        st += mix( vec3( 0.72, 0.84, 1.0 ), vec3( 1.0, 0.88, 0.72 ), fract( r * 13.0 ) ) * smoothstep( l == 0 ? 0.3 : 0.36, 0.0, length( f ) ) * b * tw;
       }
     }
     vec3 gn = normalize( vec3( 0.8, 0.45, -0.06 ) );
@@ -162,14 +167,14 @@ void main() {
   // the clouds on the horizon: the same texture wrapped round it, their tops and the sun's side lit, their base in shade
   float bank = 0.0;
   if ( C3.w > 0.01 ) {
-    float b0 = textureLod( uTex, vec2( az * 5.0 + uOff.x * 0.25, h * 6.5 + 0.21 ), 0.0 ).r;   // (LOD 0: as the galaxy's)
-    bank = smoothstep( 0.5 - uCover * 0.3, 0.7 - uCover * 0.25, b0 - h * 4.5 ) * smoothstep( 0.0015, 0.012, h ) * C3.w;
+    float b0 = textureLod( uTex, vec2( az * 13.0 + uOff.x * 0.25, h * 6.0 + 0.21 ), 0.0 ).r;   // (LOD 0: as the galaxy's)
+    bank = smoothstep( 0.4 - uCover * 0.3, 0.62 - uCover * 0.25, b0 - h * 3.0 ) * smoothstep( 0.0015, 0.012, h ) * C3.w;
     if ( bank > 0.004 ) {
-      float b1 = textureLod( uTex, vec2( az * 5.0 + uOff.x * 0.25, h * 6.5 + 0.21 + 0.06 ), 0.0 ).r;
+      float b1 = textureLod( uTex, vec2( az * 13.0 + uOff.x * 0.25, h * 6.0 + 0.21 + 0.05 ), 0.0 ).r;
       float lit = clamp( 0.3 + ( b0 - b1 ) * 2.4 + 0.55 * pow( sa, 4.0 ) * gk, 0.0, 1.0 );
       vec3 bc = mix( C2.rgb, C1.rgb, lit );
       bc = mix( bc, uLsSky[ 3 ].rgb * 1.2 + 0.08, clamp( C1.w * pow( sa, 20.0 ) * ( 1.0 - bank ) * 1.5 * low, 0.0, 1.0 ) );   // (fiery rims by the low sun)
-      bc = mix( bc, uHorizon, 0.3 );   // (far off: in the haze)
+      bc = mix( bc, uHorizon, 0.22 );   // (far off: in the haze)
       col = mix( col, bc, bank * 0.92 );
     }
   }
@@ -195,16 +200,20 @@ void main() {
     }
   }
   // the suns (behind the clouds a little, and the banks)
-  col += ( lsSun( d, uLsSky[ 0 ], uLsSky[ 1 ] ) + lsSun( d, uLsSky[ 2 ], uLsSky[ 3 ] ) ) * ( 1.0 - 0.55 * cl ) * ( 1.0 - 0.6 * bank );
+  float sv = ( 1.0 - 0.55 * cl ) * ( 1.0 - 0.6 * bank );
+  float k1, k2;
+  col += ( lsSun( d, uLsSky[ 0 ], uLsSky[ 1 ], k1 ) + lsSun( d, uLsSky[ 2 ], uLsSky[ 3 ], k2 ) ) * sv;
+  if ( k1 > 0.0 ) col = mix( col, lsDiscCol( d, uLsSky[ 0 ], uLsSky[ 1 ] ), clamp( k1 * sv, 0.0, 1.0 ) );
+  if ( k2 > 0.0 ) col = mix( col, lsDiscCol( d, uLsSky[ 2 ], uLsSky[ 3 ] ), clamp( k2 * sv, 0.0, 1.0 ) );
   // rain shafts under the banks
   float rs = clamp( ( uCover - 0.35 ) * 1.6, 0.0, 1.0 );
   if ( rs > 0.0 ) col = mix( col, C2.rgb * 0.92, rs * smoothstep( 0.45, 0.8, lsNP( ( az + h * 0.4 ) * 90.0, 90.0 ) ) * ( 1.0 - smoothstep( 0.0, 0.07, h ) ) * 0.4 );
   // distant islands on the horizon (Twinsun), in the haze; darker against a bright glow
   if ( C3.y > 0.01 ) {
     float n = lsNP( az * 14.0, 14.0 ) * 0.65 + lsNP( az * 41.0 + 0.5, 41.0 ) * 0.35;
-    float top = smoothstep( 0.52, 0.85, n ) * 0.017 + smoothstep( 0.7, 0.95, n ) * 0.008;
+    float top = smoothstep( 0.45, 0.82, n ) * 0.016 + smoothstep( 0.68, 0.95, n ) * 0.009;
     float isl = ( 1.0 - smoothstep( top - 0.0012, top, h ) ) * step( 0.001, top ) * C3.y;
-    col = mix( col, mix( uHorizon, uZenith, 0.5 ) * 0.78, isl * 0.32 );
+    col = mix( col, mix( uHorizon, uZenith, 0.5 ) * 0.72, isl * 0.42 );
   }
   // the haze where the sky meets the land and the sea (the fog's own colour); the dawn's mist higher
   col = mix( col, uHorizon, uLsSkyB[ 3 ].y * ( 1.0 - smoothstep( 0.0, 0.02 + 0.07 * C2.w, h ) ) * ( 0.8 + 0.4 * C2.w ) );

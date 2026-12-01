@@ -21,16 +21,25 @@ const VIEWS = [
   ['blue', { at: [-121, 44, 0.28], phase: 0.865, near: true }],        // the blue hour, towards the lighthouse
   ['night', { at: [-121, 44, 0.28], phase: 0.93, near: true }],        // night, towards the lighthouse
   ['rain', { at: [-121, 44, 0.28], phase: 0.3, wx: 'rain', rain: true, near: true }],   // the pier in the rain
-  ['zeelich', { room: 'zeelich', zphase: 0.8, near: true, turn: 2.6 }],           // Zeelich's landing at sunset, out over the cloud sea
-  ['zeelich-night', { room: 'zeelich', zphase: 0.93, near: true, turn: 2.6 }],    // Zeelich at night, the same view
+  ['zeelich', { room: 'zeelich', zphase: 0.8, near: true, turn: 2.1 }],           // Zeelich's landing at sunset, out over the cloud sea
+  ['zeelich-night', { room: 'zeelich', zphase: 0.93, near: true, turn: 2.1 }],    // Zeelich at night, the same view
+  ['title-sunset', { title: 0.8 }],                                    // the title's fly-over (the most sky the game shows) at sunset
+  ['title-night', { title: 0.93 }],                                    // and at night
 ];
 const { browser, page, errs } = await launch({ width: 1280, height: 720 });
 const ev = (f, a) => page.evaluate(f, a);
 await page.addInitScript(() => { try { localStorage.setItem('sunshard_settings_v1', JSON.stringify({ quality: 'high', qPicked: true, qv: 4, v: 2, fps: 'auto' })); } catch {} });
 await open(page, '?nocine&weather=1');
+const res = {};
+// (the title's views first, before New Game)
+for (const [name, s] of VIEWS) {
+  if (s.title == null || (ONLY && !ONLY.includes(name))) continue;
+  const r = await ev((ph) => { const G = game; G.weather.force('clear', 0, 'twinsun'); G.weather.setPhase(ph, 'twinsun'); for (let i = 0; i < 30; i++) G.step(1 / 30); G.renderer.render(); return { state: window.__ls?.sky?.state }; }, s.title);
+  res[`${name}-high-${TAG}`] = r;
+  await page.screenshot({ path: path.join(OUT, `${name}-${TAG}.png`), timeout: 600000 });
+}
 await menu(page, 'new');
 await ev(() => { window.__seen = new Set(game.renderer.renderer.info.programs.map((p) => p.id)); });
-const res = {};
 const IF = path.join(OUT, `info-${TAG}.json`), old = fs.existsSync(IF) ? JSON.parse(fs.readFileSync(IF, 'utf8')).res : {};
 const save = () => fs.writeFileSync(IF, JSON.stringify({ tag: TAG, query: process.env.QUERY || '', res: { ...old, ...res }, errs: errs.slice(0, 20) }, null, 1));
 const quality = (q) => ev((q) => { const G = game; if (G.settings.quality === q && !G.settings.qualityAuto) return; G.settings.qualityAuto = false; G.settings.quality = q; G.applySettings(); G.step(0.5); }, q);
@@ -60,7 +69,7 @@ const measure = () => ev(() => {
   return out;
 });
 for (const [name, s] of VIEWS) {
-  if (ONLY && !ONLY.includes(name)) continue;
+  if (s.title != null || (ONLY && !ONLY.includes(name))) continue;
   await place(s);
   const r = await measure();
   res[`${name}-high-${TAG}`] = r; console.log(name, 'high', JSON.stringify(r)); save();
