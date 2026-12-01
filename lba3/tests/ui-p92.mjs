@@ -331,6 +331,8 @@ if (ONLY.includes('C')) {
   await helpers();
   const into = await ev(() => {
     if (game.room) { const e = game.room.exits.find((x) => !x.room); P.through(e.x, e.z); P.settle(); }
+    // (PUMPROOM-277: the pump room opens once Zoé has told him the tap is dry — staged here, the room's prompts are the test)
+    if (!game.flags.ct_dry) { game.flags.ct_dry = true; game.story.refreshCast(); P.settle(); }
     P.talk('worker', { run: true }); P.settle();
     const K = game.world.pumpKiosk; P.through(K.door.x, K.door.z); P.settle();
     return { room: game.room?.id };
