@@ -75,5 +75,18 @@ for (const q of ['high', 'medium']) {
     + (OLD252 ? 'no program carries the lamps\' term, the old pools show' : 'the term lights lamps (a cool white from the blue globes, none lilac), no old pool shows'),
     r.lit > 0 && r.pops === 0 && r.maxStep <= 0.3 && (OLD252 ? r.withTerm === 0 && r.term === 0 && r.pools > 0 : r.withTerm > 0 && r.term > 0 && r.pools === 0 && r.cool > 0 && r.lilac === 0), r);
 }
+// VISUAL-266 (the user 1.12: the lamp light in rooms too; QUERY=lamp266=old the rooms' painted pools): in the tavern, its
+// cellar and the pharmacy, High and Medium light the room's lamps by the term with no flat pool shown; Low keeps the pools
+const OLD266 = OLD252 || /lamp266=old/.test(process.env.QUERY || '');
+for (const id of ['tavern', 'tavcellar', 'pharmacy']) for (const q of ['high', 'medium', 'low']) {
+  const r = await ev(([id, q]) => {
+    const G = game; G.settings.quality = q; G.applySettings();
+    G.enterRoom(id, null, true, true); for (let i = 0; i < 20; i++) G.step(1 / 30);
+    let pools = 0; G.room.group.traverse((o) => { if (o.name === 'lampPools' && o.visible) pools++; });
+    return { id, q, term: window.__lamp252 ? window.__lamp252.n() : 0, pools };
+  }, [id, q]);
+  const want = OLD266 || q === 'low' ? r.term === 0 && r.pools > 0 : r.term > 0 && r.pools === 0;
+  check(`${id}, ${q}: ${OLD266 || q === 'low' ? 'the room\'s painted pools, no lamp term' : 'the room\'s lamps lit by the term, no painted pool'}`, want, r);
+}
 await browser.close();
 done();

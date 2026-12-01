@@ -32,11 +32,24 @@ import * as THREE from 'three';
 //     most of the way to a lamp's warm white (#ffc890, 75 %); a blue globe's drawn 70 % to white instead, keeping a hint
 //     of its blue (APPROVALS-1, "with a bit of blue": a soft cool white, #dce4ff). Drawing a blue globe part of the way to
 //     the warm white does not give that: in linear light green is low at both ends, so half-way is lilac (G < R < B).
-// Low keeps the old pools (no markers lit, no term). Rooms keep their pools (only the open air changes).
+// Low keeps the old pools (no markers lit, no term).
+// VISUAL-266 (the user, 1.12: "the lamp light in rooms too"): the rooms that had lamp pools (homes, shops, the taverns,
+// the cellars and the other rooms underground; still not Twinsen's house, the project office or Ballastra) take the
+// same term instead of their flat pools, on High and Medium (Low: the pools as before; `?lamp266=old`: the rooms' pools
+// as before, the open air unchanged). Indoors the term is the only new thing: a builder's own room light keeps its
+// colour, strength and fall (no lamp colour rule, no night gain) and is drawn by the term only while it has no real
+// light of the pool's (Medium's four, a room with more lamps); a glowing bulb with no light of its own gets a marker that
+// only the term reads (never a source of the light pool: the rooms' real lights and their hand-overs stay as they
+// were), lit day and night, soft (a fall of 1, I266 at its height share, shared with its neighbours as outdoors); a light
+// with no bulb by it (a ceiling fill, a stove) had a pool its real light does not give: a term-only marker of its colour,
+// at most H266 m over the floor under it, gives that pool as light (I266_FILL). At
+// most LAMP_KIN lamps a room in the term (High 6, Medium 4; the battery profile 3). The same programs (the term's text is
+// in every lit program already); one draw fewer a room (its pools' mesh hidden).
 const Q252 = typeof location !== 'undefined' ? location.search : '';
 export const LAMP252 = !/[?&]lamp252=old\b/.test(Q252);   // (APPROVALS-1: the default; before, /[?&]lamp252=1\b/)
+export const LAMP266 = LAMP252 && !/[?&]lamp266=old\b/.test(Q252);
 export const LAMP_MAX = 16;
-const LAMP_K = { high: 16, medium: 8, low: 0 };
+const LAMP_K = { high: 16, medium: 8, low: 0 }, LAMP_KIN = { high: 6, medium: 4, low: 0 };
 export const LAMPU = { lsLamp: { value: new Float32Array(LAMP_MAX * 8) }, lsLampN: { value: new Float32Array(4) } };
 if (LAMP252 && typeof window !== 'undefined') window.__lamp252 = { n: () => LAMPU.lsLampN.value[0], U: LAMPU };   // (the shots tool and tests read it)
 export const LAMP_PARS = `\nuniform vec4 lsLamp[ ${LAMP_MAX * 2} ];\nuniform vec4 lsLampN;\n`;
@@ -198,7 +211,7 @@ export function lampsFor(G, root, poolMat, k, { inside = false, id = '' } = {}) 
       L.getWorldPosition(_v);
       if (sites.some((s) => Math.hypot(s.x - _v.x, s.z - _v.z) < 1.8 && Math.abs(s.y - _v.y) < 2)) {
         // (LAMP-252: the bulb's own light is its lamp marker — the nearest such bulb)
-        if (LAMP252 && !inside) { let b = null, bd = Infinity; for (const s of sites) { const d = Math.hypot(s.x - _v.x, s.z - _v.z); if (!s.mk && d < 1.8 && Math.abs(s.y - _v.y) < 2 && d < bd) { b = s; bd = d; } } if (b) b.mk = L; }
+        if (LAMP252 && (!inside || LAMP266)) { let b = null, bd = Infinity; for (const s of sites) { const d = Math.hypot(s.x - _v.x, s.z - _v.z); if (!s.mk && d < 1.8 && Math.abs(s.y - _v.y) < 2 && d < bd) { b = s; bd = d; } } if (b) b.mk = L; }
         continue;
       }
       noBulb++;
@@ -208,14 +221,14 @@ export function lampsFor(G, root, poolMat, k, { inside = false, id = '' } = {}) 
     }
     A = sites.length ? build(root, sites, poolMat, inside) : { n: 0 };
     A.lights = lights; A.noBulb = noBulb; A.dim = sites.filter((s) => s.dim).length; A.inside = inside;
-    if (LAMP252 && !inside && sites.length) markers252(G, root, A, sites);
+    if (LAMP252 && (!inside || LAMP266) && sites.length) markers252(G, root, A, sites, inside);
     DONE.set(root, A);
     AUDIT.set(id || root.name || root.uuid, { inside, unfixed, sites: sites.length, bulbs: sites.length - (noBulb - unfixed), lights, noBulb, dim: A.dim, pools: A.pools ? sites.length : 0, halos: A.halos ? sites.filter((s) => !s.noHalo).length : 0 });
   }
   poolMat.opacity = k; HALO_MAT.opacity = inside ? k * 0.45 : k; HALO_MAT.size = inside ? 0.8 : 1.7;
   // (LAMP-252, High and Medium: the light term and the lamps' markers instead of the flat pools; Low: the pools as before)
   const on = !!A.sites && lamp252On(G);
-  if (A.sites) term252(G, A, k, on);
+  if (A.sites) term252(G, A, inside ? 1 : k, on, inside);   // (VISUAL-266: a room's lamps lit day and night at their own strength; its `k` is the old pools' opacity)
   if (A.pools) { A.pools.visible = k > 0.003 && !on; A.halos.visible = k > 0.003; }
   return A.n;
 }
@@ -232,10 +245,31 @@ export const lamp252On = (G) => LAMP252 && (LAMP_K[G?.settings?.quality] ?? 8) >
 // with the night's lamp gain (2.4), ~2 6 m out, the window closing it by 10 m; a dim bulb 10.5; the builders' own lamp
 // lights (5–6) × LK252 (`lk`) with the same fall (`ld`). Lit only at the night's share (LightPool reads wp, lc, lk, ld)
 const I252 = 12, I252_DIM = 10.5, R252 = 10, LK252 = 2.4, DECAY252 = 1;
-function markers252(G, root, A, sites) {
+// (VISUAL-266, a room's bulb with no light of its own: a reading lamp's strength over a table a metre and a half under it,
+//  its fall soft, reaching R266 m)
+const I266 = 3, I266_DIM = 2, I266_FILL = 3.2, H266 = 2.4, R266 = 5;
+function markers252(G, root, A, sites, inside = false) {
   const pool = G.lightPool;
   const inv = new THREE.Matrix4().copy(root.matrixWorld).invert();
   for (const s of sites) {
+    if (inside) {
+      // (a room: a builder's light keeps all of its own; a bulb with none gets a marker for the term alone)
+      // (a light with no bulb by it — a ceiling fill 4 m up, a stove, a hidden bulb — had a pool on the floor under it that its
+      //  real light does not give: the tavern cellar's middle went dark without it. Its pool becomes light too: a marker of
+      //  its colour at most H266 m over the floor under it)
+      const fill = !!(s.mk && s.noHalo);
+      if (s.mk && !fill) { s.own = true; s.lc = s.mk.color.clone(); continue; }
+      s.lc = fill ? s.mk.color.clone() : lampCol(s.col, new THREE.Color());
+      s.hk = fill ? 1 : Math.max(0.5, Math.min(1, (s.y - s.gy) / 2));
+      let nb = 0; if (!fill) for (const o of sites) if (o !== s && !o.noHalo && Math.hypot(o.x - s.x, o.z - s.z) < 4) nb++;
+      s.hk *= Math.max(0.4, 1 / (1 + 0.35 * nb));
+      if (fill) s.y = s.gy + Math.min(s.y - s.gy, H266);
+      const L = new THREE.PointLight('#ffffff', 0, R266, DECAY252);
+      L.name = 'lamp266'; L.visible = false;
+      Object.assign(L.userData, { poolSource: true, lamp252: true, lc: s.lc, wp: new THREE.Vector3(s.x, s.y, s.z), i252: (fill ? I266_FILL : s.dim ? I266_DIM : I266) * s.hk });
+      s.mk = L;   // (not in the scene, not in the light pool: the term's alone)
+      continue;
+    }
     // (a builder's light with no bulb by it — a fire, a crystal, a cyan sign — is not a street lamp: the term draws it in
     //  its own colour, strength and fall; only a lamp's bulb takes the lamps' rule)
     if (s.mk && s.noHalo) { s.own = true; s.lc = s.mk.color.clone(); continue; }
@@ -264,12 +298,12 @@ const wpOf = (s) => s.mk.userData.wp ?? s.mk.getWorldPosition(s.p ??= new THREE.
 // each frame: the markers' strength (the night's share; 0 on Low and by day: they take no light) and the term's lamps —
 // the K nearest the hero whose light reaches into the view, faded out towards the first one left over (so a lamp joins
 // or leaves the list at nothing), each without the share its real light (a slot of the light pool) already gives
-function term252(G, A, k, on) {
+function term252(G, A, k, on, inside = false) {
   const U = LAMPU.lsLamp.value, N = LAMPU.lsLampN.value, pool = G.lightPool;
   for (const s of A.sites) { const u = s.mk.userData; if (u.lamp252) s.mk.intensity = on ? u.i252 * k : 0; else if (!s.own) { u.lc = on ? s.lc : null; u.lk = on ? LK252 * s.hk : null; u.ld = on ? DECAY252 : null; } }   // (a builder's lamp: its own colour and strength again on Low)
   N[0] = 0;
-  // (the battery profile — 2 real lights on High and Medium, for the GPU — takes at most 4 lamps in the term)
-  const K = on ? Math.min(LAMP_MAX, LAMP_K[G.settings?.quality] ?? 8, pool && pool.lights.length <= 2 ? 4 : LAMP_MAX) : 0;
+  // (the battery profile — 2 real lights on High and Medium, for the GPU — takes at most 4 lamps in the term; a room 3)
+  const K = on ? Math.min(LAMP_MAX, (inside ? LAMP_KIN : LAMP_K)[G.settings?.quality] ?? (inside ? 4 : 8), pool && pool.lights.length <= 2 ? (inside ? 3 : 4) : LAMP_MAX) : 0;
   if (!K || !(k > 0.003) || !pool || !G.camera) return;
   const cam = G.camera, f = G.hero?.pos ?? cam.position;
   _pm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); _fr.setFromProjectionMatrix(_pm);
