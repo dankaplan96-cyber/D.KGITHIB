@@ -39,7 +39,7 @@ for (const TAG of TAGS) {
         if (!inR || !(L.userData.lamp252 || L.userData.lc)) continue;
         const w = L.userData.wp ?? L.getWorldPosition(L.position.clone()); S.push({ x: w.x, y: w.y, z: w.z });
       }
-      const free = (x, z) => { const y = G.physics.groundAt(x, z); return Number.isFinite(y) && !G.physics.blockedAt(x, z, y, 0.5); };
+      const free = (x, z) => { const y = G.physics.groundAt(x, z); return Number.isFinite(y) && y > 0.05 && !G.physics.blockedAt(x, z, y, 0.5); };   // (on dry ground: over 5 cm, not the sea)
       let best = null;
       for (const a of S) for (const b of S) {
         const dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz); if (d < 10 || d > 45) continue;
@@ -47,7 +47,7 @@ for (const TAG of TAGS) {
         if (!free(hx, hz)) continue;
         // (the street open ahead: walkable every 1.5 m for 30 m, no step over 1 m — not a gate, a wall or a drop)
         let open = true, y0 = G.physics.groundAt(hx, hz);
-        for (let t = 1.5; t <= 30 && open; t += 1.5) { const x = hx + ux * t, z = hz + uz * t, y = G.physics.groundAt(x, z, y0 + 1.2); if (!Number.isFinite(y) || Math.abs(y - y0) > 1 || G.physics.blockedAt(x, z, y, 0.4)) open = false; else y0 = y; }
+        for (let t = 1.5; t <= 30 && open; t += 1.5) { const x = hx + ux * t, z = hz + uz * t, y = G.physics.groundAt(x, z, y0 + 1.2); if (!Number.isFinite(y) || y < 0.05 || Math.abs(y - y0) > 1 || G.physics.blockedAt(x, z, y, 0.4)) open = false; else y0 = y; }
         if (!open) continue;
         let n = 0, far = 0;
         for (const c of S) { const ax = (c.x - hx) * ux + (c.z - hz) * uz, lat = Math.abs(-(c.x - hx) * uz + (c.z - hz) * ux); if (ax > 10 && ax < 90 && lat < 3 + 0.22 * ax) { n++; if (ax > 35) far++; } }
@@ -75,6 +75,19 @@ for (const TAG of TAGS) {
       const nm = `${place}-${sky}-${q}-${TAG}`;
       await page.screenshot({ path: path.join(OUT, nm + '.png'), timeout: 600000 });
       info[nm] = r; console.log(nm, JSON.stringify(r)); save();
+      if (process.env.WIDE) {
+        // (WIDE=1: also a review camera down the street — 9 m behind him, 6 m up, looking 35 m ahead — the game's loop held
+        //  for the picture so the play camera does not take it back; the frame's lamps as the play camera left them: a lamp
+        //  the term did not take is drawn by its far pool)
+        await ev((spot) => {
+          const G = game, h = G.hero, c = G.camera, dx = Math.sin(spot.a), dz = Math.cos(spot.a);
+          G.benchIdle = () => {};
+          c.position.set(h.pos.x - dx * 9, h.pos.y + 6, h.pos.z - dz * 9); c.lookAt(h.pos.x + dx * 35, h.pos.y, h.pos.z + dz * 35); c.updateMatrixWorld(true);
+          G.renderer.render();
+        }, spot);
+        await page.screenshot({ path: path.join(OUT, nm + '-wide.png'), timeout: 600000 });
+        await ev(() => { game.benchIdle = null; });
+      }
     }
     if (process.env.PERF && TAG === 'after') for (const q of QS) {
       const pf = await ev((q) => {
