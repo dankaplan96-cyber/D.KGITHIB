@@ -56,12 +56,15 @@ export const LAMP266 = LAMP252 && !/[?&]lamp266=old\b/.test(Q252);
 // outdoors on High and Medium every lamp site also gets a FAR POOL: its share of light the term and its real light do
 // not give (1 − real − term: all of it far away, nothing once the term has it; the hand-over is a cross-fade over the
 // term's own band, never a pop). A far pool is the term's own light on the ground — the same colour, strength, fall,
-// reach and facing, evaluated per pixel on a coarse grid laid over the ground under the lamp (the ground found from the
-// lamp's foot up, so no roof, post or awning catches it) — drawn as light ON the surface: the frame is multiplied by
-// (1 + E / A), E the lamp's light there, A the night's own light on open ground (the hemisphere, the moon and the second
-// sun, given each frame by lightspec.js): a lit surface's colour times the lamp's light, so grass stays grass and a
-// path a path (not the old painted disc of one pale colour). One mesh and one draw per outdoor area from dusk, one
-// program (made in the warm-up), nothing in the lit programs' text; hidden by day and on Low (the old pools as before).
+// reach and facing — summed per point of one lattice over the ground the area's lamps reach (1.5 m; the ground found
+// from the lamps' feet up, so no roof, post or awning catches it), and drawn as light ON the surface: the frame is
+// multiplied by 1 + E_far / (A + E_near), A the night's own light on open ground (the hemisphere, the moon and the
+// second sun, given each frame by lightspec.js), E_near what the real lights and the term already give there — a lit
+// surface's colour times the lamp's light, so grass stays grass and a path a path (not the old painted disc of one pale
+// colour), and overlapping pools add, never compound. Measured against the term drawing the same lamps: the same light on
+// the ground (median 1.0, one lamp and twelve); a far lamp's walls and posts get none. One mesh and one draw per outdoor
+// area from dusk, one program (made in the warm-up), nothing in the lit programs' text; hidden by day and on Low (the
+// old pools as before). Rooms keep VISUAL-266's term as it was.
 export const LAMPS272 = LAMP252 && !/[?&]lamps272=old\b/.test(Q252);
 export const LAMP_MAX = 16;
 const LAMP_K = { high: 16, medium: 8, low: 0 }, LAMP_KIN = { high: 6, medium: 4, low: 0 };
