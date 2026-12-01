@@ -14,7 +14,7 @@
 // pays for each lamp that reaches it. Plugged in (and on Low, which has 2 already) nothing changes. The light count
 // is part of every lit shader's program: the battery profile's programs (made anyway on a switch, for its shadow filter)
 // are made with 2 lights instead of 4/8, so no program is added.
-// LAMP-252 (`?lamp252=1`, lightlamps.js): lamp markers may carry their place (userData.wp: fixed, not looked up each
+// LAMP-252 (the default; `?lamp252=old` off: lightlamps.js): lamp markers may carry their place (userData.wp: fixed, not looked up each
 // frame), their light's colour (userData.lc: the lamps' one colour rule), a gain (userData.lk) and a fall (userData.ld).
 // Without the switch no marker has any of them.
 import * as THREE from 'three';
