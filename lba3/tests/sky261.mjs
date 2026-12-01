@@ -6,6 +6,9 @@
 //      most (the beam's, warmed at load), textures and triangles as A (the beam's few aside); then a whole day in steps,
 //      clear, rain and storm: no error, no new program over the cycle, the uniforms finite, the beam lit at night and
 //      off by day; Zeelich's sky (no islands, its own moon); High → Low (today's dome, no beam) → High (the new one)
+//   SKY-279 (sky279.js, over B; `?sky279=old` SKY-261's sky): programs +2 at most (the beam's, the sea mist's: both warmed
+//      at load); the mist on at dawn and off at noon, Zeelich's own values finite, the mist off on Low; C (`?sky279=old`):
+//      SKY-261's dome (no SKY-279 uniform), no mist
 // Automated runtime only (SwiftShader): counts and uniforms, no GPU time.  SERVE=1 node tests/sky261.mjs
 import { launch, open, menu, checker } from './lib/boot.mjs';
 const { check, done } = checker();
@@ -50,10 +53,10 @@ console.log('B new', JSON.stringify(B));
 check('A and B: the same preset, chosen by hand', A._quality === 'high' && B._quality === 'high' && !A._auto && !B._auto, [A._quality, B._quality]);
 check('B day: the same draws as A, no beam', B.day.calls === A.day.calls && !B.day.beam && B.day.lhNight === 0, { A: A.day, B: B.day });
 check('B night: the beam drawn (+1 draw), the lantern lit, the Emerald Moon in the north-east, a little lower', B.night.beam && B.night.calls === A.night.calls + 1 && B.night.lhNight > 0.9 && B.night.moonDir[2] < -0.7 && B.night.moonDir[1] < A.night.moonDir[1], { A: A.night, B: B.night });
-for (const k of ['day', 'night']) check(`B ${k}: programs +1 at most (the beam's), the same textures`, B[k].programs - A[k].programs <= 1 && B[k].programs >= A[k].programs && B[k].textures === A[k].textures, { A: A[k], B: B[k] });
+for (const k of ['day', 'night']) check(`B ${k}: programs +2 at most (the beam's, SKY-279's sea mist), the same textures`, B[k].programs - A[k].programs <= 2 && B[k].programs >= A[k].programs && B[k].textures === A[k].textures, { A: A[k], B: B[k] });
 // a day, then the rain and the storm: no new program, finite uniforms, the beam by night only
 const cyc = await ev(() => {
-  const G = game, R = G.renderer.renderer, p0 = R.info.programs.length, bad = [], beam = [];
+  const G = game, R = G.renderer.renderer, p0 = R.info.programs.length, bad = [], beam = [], mist = [];
   const fin = (a) => Array.from(a).every((v) => Number.isFinite(v));
   for (const wx of ['clear', 'rain', 'storm']) {
     G.weather.force(wx, 0, 'twinsun');
@@ -62,14 +65,16 @@ const cyc = await ev(() => {
       for (let i = 0; i < 4; i++) G.step(1 / 30);
       G.renderer.render();
       const u = G.env.clouds.material.uniforms;
-      if (!fin(u.uLsSkyC.value) || !fin(u.uLsSkyB.value) || !fin(u.uLsSky.value)) bad.push(wx + ph.toFixed(2));
+      if (!fin(u.uLsSkyC.value) || !fin(u.uLsSkyB.value) || !fin(u.uLsSky.value) || !fin(u.uLsSkyD.value)) bad.push(wx + ph.toFixed(2));
       if (wx === 'clear') beam.push([+ph.toFixed(2), !!window.__ls.sky261.beam?.visible]);
+      if (wx === 'clear') mist.push([+ph.toFixed(2), !!window.__ls.sky261.s279.mist?.visible]);
     }
   }
-  return { added: R.info.programs.length - p0, bad, beam };
+  return { added: R.info.programs.length - p0, bad, beam, mist };
 });
 console.log('cycle', JSON.stringify(cyc));
 check('B a day in clear weather, rain and storm: no new program, the sky\'s uniforms finite', cyc.added === 0 && cyc.bad.length === 0, cyc);
+check('B SKY-279 the sea mist: on at dawn (0–0.05), off at noon (0.3–0.55)', cyc.mist.filter(([p]) => p <= 0.05).every(([, v]) => v) && cyc.mist.filter(([p]) => p >= 0.3 && p <= 0.55).every(([, v]) => !v), cyc.mist);
 check('B the beam: on at night (0.92–0.95), off at noon (0.3–0.55)', cyc.beam.filter(([p]) => p >= 0.92 && p <= 0.95).every(([, v]) => v) && cyc.beam.filter(([p]) => p >= 0.3 && p <= 0.55).every(([, v]) => !v), cyc.beam);
 // Zeelich: its own sky
 const z = await ev(() => {
@@ -77,22 +82,34 @@ const z = await ev(() => {
   G.weather.force('clear', 0, 'zeelich'); G.weather.setPhase(0.8, 'zeelich');
   G.enterRoom('zeelich', null, true, true);
   for (let i = 0; i < 30; i++) G.step(1 / 30); G.renderer.render();
-  const C = G.env.clouds.material.uniforms.uLsSkyC.value, B = G.env.clouds.material.uniforms.uLsSkyB.value;
-  return { room: G.room?.id, active: window.__ls.sky261.active, isl: C[13], moonZ: +B[6].toFixed(2), beam: !!window.__ls.sky261.beam?.visible, dome: game.env.clouds.visible };
+  const U = G.env.clouds.material.uniforms, C = U.uLsSkyC.value, B = U.uLsSkyB.value, D = U.uLsSkyD.value;
+  return { room: G.room?.id, active: window.__ls.sky261.active, isl: C[13], moonZ: +B[6].toFixed(2), beam: !!window.__ls.sky261.beam?.visible, dome: game.env.clouds.visible,
+    d279: /uLsSkyD/.test(G.env.clouds.material.fragmentShader) && Array.from(D).every((v) => Number.isFinite(v)), cover: +U.uCover.value.toFixed(3), mist: !!window.__ls.sky261.s279.mist?.visible };
 });
-check('B Zeelich: the new dome, no islands, its own moon, no beam', z.room === 'zeelich' && z.active && z.isl === 0 && z.moonZ < 0 && !z.beam && z.dome, z);
+check('B Zeelich: the new dome, no islands, its own moon, no beam; SKY-279: its values finite, a cloud cover overhead, no sea mist', z.room === 'zeelich' && z.active && z.isl === 0 && z.moonZ < 0 && !z.beam && z.dome && z.d279 && z.cover > 0 && !z.mist, z);
 // High → Low → High
 const q = await ev(() => {
   const G = game, out = [];
   if (G.room) G.exitRoom({ x: -118, z: 40, a: 0.2 }, true, true);
-  G.weather.force('clear', 0, 'twinsun'); G.weather.setPhase(0.93, 'twinsun');
   for (const v of ['low', 'high']) {
     G.settings.qualityAuto = false; G.settings.quality = v; G.applySettings();
-    for (let i = 0; i < 10; i++) G.step(1 / 30); G.renderer.render();
-    out.push({ q: v, c: /uLsSkyC/.test(G.env.clouds.material.fragmentShader), beam: !!window.__ls.sky261.beam?.visible, lh: G.world.lighthouse.night });
+    const o = { q: v };
+    for (const ph of [0.93, 0.02]) {
+      G.weather.force('clear', 0, 'twinsun'); G.weather.setPhase(ph, 'twinsun');
+      for (let i = 0; i < 10; i++) G.step(1 / 30); G.renderer.render();
+      if (ph > 0.5) Object.assign(o, { c: /uLsSkyC/.test(G.env.clouds.material.fragmentShader), beam: !!window.__ls.sky261.beam?.visible, lh: G.world.lighthouse.night });
+      else o.mist = !!window.__ls.sky261.s279.mist?.visible;
+    }
+    out.push(o);
   }
   return out;
 });
-check('B Low: today\'s dome, no beam, the lantern dark; High again: the new sky', !q[0].c && !q[0].beam && q[0].lh === 0 && q[1].c && q[1].beam, q);
+check('B Low: today\'s dome, no beam, the lantern dark, no sea mist at dawn; High again: the new sky, the mist', !q[0].c && !q[0].beam && q[0].lh === 0 && !q[0].mist && q[1].c && q[1].beam && q[1].mist, q);
+
+// ---------------------------------------------------------------- C: SKY-279 off (`?sky279=old`): SKY-261's sky
+await boot('&sky279=old');
+const dC = await ev(() => { const G = game; G.weather.force('clear', 0, 'twinsun'); G.weather.setPhase(0.02, 'twinsun'); for (let i = 0; i < 10; i++) G.step(1 / 30); G.renderer.render();
+  const m = G.env.clouds.material; return { c: /uLsSkyC/.test(m.fragmentShader), d: /uLsSkyD/.test(m.fragmentShader), mist: !!window.__ls.sky261.s279.mist, on: window.__ls.sky261.s279.on }; });
+check('C ?sky279=old: SKY-261\'s dome (no SKY-279 uniform), no mist', dC.c && !dC.d && !dC.mist && !dC.on, dC);
 done();
 process.exit();
