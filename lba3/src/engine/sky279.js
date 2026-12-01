@@ -34,9 +34,9 @@ if (SKY279.on) SKYU.uLsSkyD = { value: new Float32Array(20) };
 // deep: the zenith overhead (k: how far, above ~10°); cir: the cirrus's colour and amount; cum: the horizon's clouds as
 // cumulus (0: SKY-261's bank); ero: the erosion; warm: the band over the horizon; neb: the glow along the galaxy;
 // sea: the sea mist; cover: the cloud ceiling's cover on Zeelich (its dome had none); zen: Zeelich's zenith (also the
-// water's), over lightsky.js's
-const Y = (o = {}) => ({ deep: C('#000000'), deepK: 0, cir: C('#ffffff'), cirK: 0, cum: 0, ero: 1, warm: C('#ffffff'), warmK: 0, neb: C('#000000'), nebK: 0, sea: 0, cover: 0, zen: null, zenK: 0, ...o });
-const P = (o) => { for (const k of ['deep', 'cir', 'warm', 'neb', 'zen']) if (typeof o[k] === 'string') o[k] = C(o[k]); return Y(o); };
+// water's), over lightsky.js's; band, lit, shade: SKY-261's low band and the clouds' lit side and shade, retuned for the hour
+const Y = (o = {}) => ({ deep: C('#000000'), deepK: 0, cir: C('#ffffff'), cirK: 0, cum: 0, ero: 1, warm: C('#ffffff'), warmK: 0, neb: C('#000000'), nebK: 0, sea: 0, cover: 0, zen: null, zenK: 0, band: null, bandK: 1, lit: null, litK: 1, shade: null, shadeK: 1, ...o });
+const P = (o) => { for (const k of ['deep', 'cir', 'warm', 'neb', 'zen', 'band', 'lit', 'shade']) if (typeof o[k] === 'string') o[k] = C(o[k]); return Y(o); };
 export const TW279 = {
   noon: P({ deep: '#2f6fc8', deepK: 0.55, cir: '#ffffff', cirK: 0.18, cum: 1 }),
   morning: P({ deep: '#3d78c8', deepK: 0.4, cir: '#fff2e2', cirK: 0.3, cum: 0.6, warm: '#ffe6c4', warmK: 0.22, sea: 0.4 }),
@@ -44,30 +44,32 @@ export const TW279 = {
   sunset: P({ cir: '#ffa070', cirK: 0.4 }),
   dusk: P({ cir: '#f09aa0', cirK: 0.3, warm: '#f0a080', warmK: 0.18 }),
   night: P({ nebK: 0 }),
-  dawn: P({ deep: '#34407e', deepK: 0.3, cir: '#ffc89c', cirK: 0.5, warm: '#ffc890', warmK: 0.55, sea: 1 }),
+  dawn: P({ deep: '#4a5a9c', deepK: 0.3, cir: '#ffc89c', cirK: 0.5, warm: '#ffc68a', warmK: 0.85, sea: 1, band: '#c898b0', bandK: 0.7, lit: '#ffd2a8', litK: 0.6, shade: '#8a7a9e', shadeK: 0.5 }),
 };
 export const ZE279 = {
-  noon: P({ deep: '#8e84d4', deepK: 0.5, cir: '#fff4fa', cirK: 0.35, cover: 0.12, cum: 0.5, zen: '#9c90d6', zenK: 0.5 }),
-  morning: P({ deep: '#8a86d4', deepK: 0.4, cir: '#ffeef4', cirK: 0.4, cover: 0.14, cum: 0.5, warm: '#ffd8e4', warmK: 0.2, zen: '#9890d4', zenK: 0.4 }),
-  golden: P({ deep: '#7a68b8', deepK: 0.35, cir: '#ffd0dc', cirK: 0.45, cover: 0.16, cum: 0.5, warm: '#ffc8c8', warmK: 0.2 }),
-  sunset: P({ deep: '#3a2466', deepK: 0.4, cir: '#ff98b8', cirK: 0.6, cover: 0.2, cum: 0.45, warm: '#ff9ab0', warmK: 0.3, zen: '#3a2264', zenK: 0.4 }),
-  dusk: P({ deep: '#1c1450', deepK: 0.55, cir: '#f08ab8', cirK: 0.55, cover: 0.18, cum: 0.45, warm: '#e88aa8', warmK: 0.4, neb: '#a060b0', nebK: 0.25, zen: '#2a1c5e', zenK: 0.5 }),
-  night: P({ deep: '#0a0628', deepK: 0.5, cir: '#6a5c98', cirK: 0.2, cover: 0.12, cum: 0.4, neb: '#a868c0', nebK: 0.6, zen: '#120c38', zenK: 0.4 }),
-  dawn: P({ deep: '#2a2268', deepK: 0.4, cir: '#ffb0c8', cirK: 0.55, cover: 0.16, cum: 0.45, warm: '#ffb0b8', warmK: 0.45, neb: '#a060b0', nebK: 0.1 }),
+  noon: P({ deep: '#8e84d4', deepK: 0.5, cir: '#fff4fa', cirK: 0.35, cover: 0.04, cum: 0.5, zen: '#9c90d6', zenK: 0.5 }),
+  morning: P({ deep: '#8a86d4', deepK: 0.4, cir: '#ffeef4', cirK: 0.4, cover: 0.05, cum: 0.5, warm: '#ffd8e4', warmK: 0.2, zen: '#9890d4', zenK: 0.4 }),
+  golden: P({ deep: '#7a68b8', deepK: 0.35, cir: '#ffd0dc', cirK: 0.45, cover: 0.06, cum: 0.5, warm: '#ffc8c8', warmK: 0.2 }),
+  sunset: P({ deep: '#3a2466', deepK: 0.4, cir: '#ff98b8', cirK: 0.6, cover: 0.08, cum: 0.45, warm: '#ff9ab0', warmK: 0.3, zen: '#3a2264', zenK: 0.4, shade: '#6a3c7a', shadeK: 0.7 }),
+  dusk: P({ deep: '#1c1450', deepK: 0.55, cir: '#f08ab8', cirK: 0.55, cover: 0.06, cum: 0.45, warm: '#e88aa8', warmK: 0.4, neb: '#a060b0', nebK: 0.25, zen: '#2a1c5e', zenK: 0.5, lit: '#ffa8c4', litK: 0.6, shade: '#5a3a80', shadeK: 0.7 }),
+  night: P({ deep: '#0a0628', deepK: 0.5, cir: '#6a5c98', cirK: 0.2, cover: 0.04, cum: 0.4, neb: '#a868c0', nebK: 0.6, zen: '#120c38', zenK: 0.4 }),
+  dawn: P({ deep: '#3a3078', deepK: 0.4, cir: '#ffb0c8', cirK: 0.55, cover: 0.06, cum: 0.45, warm: '#ffb4b4', warmK: 0.6, neb: '#a060b0', nebK: 0.1, shade: '#86689e', shadeK: 0.5 }),
 };
-// Zeelich's lilac moon a little lower than SKY-261's (5°: at the play camera's top edge, cut in half): about 3.5°
-export const MOON279 = { zeelich: [new THREE.Vector3(0.55, 0.062, -0.82).normalize(), C('#ecdcff')] };
+// Zeelich's lilac moon a little lower than SKY-261's (5°: at the play camera's top edge, cut in half): about 3°
+export const MOON279 = { zeelich: [new THREE.Vector3(0.55, 0.05, -0.82).normalize(), C('#ecdcff')] };
 // the frame's blend of the two states lightsky.js blends (F.an, F.bn, F.t): no allocation
-const YF = { deep: new THREE.Color(), cir: new THREE.Color(), warm: new THREE.Color(), neb: new THREE.Color(), zen: new THREE.Color(), deepK: 0, cirK: 0, cum: 0, ero: 0, warmK: 0, nebK: 0, sea: 0, cover: 0, zenK: 0 };
-const COLS = ['deep', 'cir', 'warm', 'neb'], NUMS = ['deepK', 'cirK', 'cum', 'ero', 'warmK', 'nebK', 'sea', 'cover'];
+const YF = { deep: new THREE.Color(), cir: new THREE.Color(), warm: new THREE.Color(), neb: new THREE.Color(), zen: new THREE.Color(), band: new THREE.Color(), lit: new THREE.Color(), shade: new THREE.Color(), bandK: 0, litK: 0, shadeK: 0, deepK: 0, cirK: 0, cum: 0, ero: 0, warmK: 0, nebK: 0, sea: 0, cover: 0, zenK: 0 };
+const OPT = ['zen', 'band', 'lit', 'shade'], COLS = ['deep', 'cir', 'warm', 'neb'], NUMS = ['deepK', 'cirK', 'cum', 'ero', 'warmK', 'nebK', 'sea', 'cover'];
 function blendY(T) {
   const F = LSKY.F, a = T[F.an] || T.noon, b = T[F.bn] || T.noon, t = F.t || 0;
   for (const k of COLS) YF[k].copy(a[k]).lerp(b[k], t);
   for (const k of NUMS) YF[k] = a[k] + (b[k] - a[k]) * t;
-  // (a state without its own zenith counts as 0 for it)
-  const za = a.zen ? a.zenK : 0, zb = b.zen ? b.zenK : 0;
-  YF.zenK = za + (zb - za) * t;
-  if (a.zen || b.zen) { YF.zen.copy(a.zen || b.zen); if (a.zen && b.zen) YF.zen.lerp(b.zen, t); }
+  // (the optional slots: a state without its own counts as 0 for it)
+  for (const k of OPT) {
+    const ka = a[k] ? a[k + 'K'] : 0, kb = b[k] ? b[k + 'K'] : 0;
+    YF[k + 'K'] = ka + (kb - ka) * t;
+    if (a[k] || b[k]) { YF[k].copy(a[k] || b[k]); if (a[k] && b[k]) YF[k].lerp(b[k], t); }
+  }
   return YF;
 }
 
@@ -108,13 +110,13 @@ export function dome279(FS) {
   float t0 = texture2D( uTex, uv ).r;
   float tD = texture2D( uTex, uv * 2.9 + vec2( 0.37, 0.61 ) + vec2( tm2 * 0.0011, - tm2 * 0.0006 ) ).r;
   float th0 = 0.58 - uCover * 0.42, th1 = 0.95 - uCover * 0.3;
-  float dn = t0 + ( tD - 0.72 ) * 0.42 * D2.y;   // (the fine read eats into the edges: no round outlines)
-  float cl = smoothstep( th0 - 0.05, th1 + 0.04, dn ) * smoothstep( 0.03, 0.25, h );
+  float dn = t0 - ( 1.0 - tD ) * 0.38 * D2.y;   // (the fine read eats into the edges: no round outlines)
+  float cl = smoothstep( th0 - 0.04, th1, dn ) * smoothstep( 0.03, 0.25, h );
   float thick = smoothstep( th0 + 0.05, 1.0, dn );`);
   s = rep(s, `    vec3 cc = mix( mix( C2.rgb, C1.rgb, 0.45 ), C1.rgb, lit );`,
   `    vec3 cc = mix( mix( C2.rgb, C1.rgb, 0.45 ), C1.rgb, lit );
     cc = mix( cc, mix( C2.rgb, C1.rgb, 0.2 ), thick * 0.45 );   // (the thick middles in the shade, the thin rims bright)
-    cc = mix( cc, mix( C1.rgb, uLsSkyB[ 0 ].rgb, 0.55 ) * 1.05, clamp( gk * ( 0.25 + 0.75 * pow( sa, 3.0 ) ) * ( 0.35 + 0.65 * thick ) * 0.6, 0.0, 1.0 ) );   // (the undersides lit by the low sun)`);
+    cc = mix( cc, mix( C1.rgb, uLsSkyB[ 0 ].rgb, 0.55 ) * 1.05, clamp( gk * ( 0.25 + 0.75 * pow( sa, 3.0 ) ) * ( 0.45 + 0.55 * thick ) * 0.85, 0.0, 1.0 ) );   // (the undersides lit by the low sun)`);
   // the horizon's clouds as cumulus by day: wider cells, rounded tops lit, flat bases in the shade
   s = rep(s, `    float b0 = textureLod( uTex, vec2( az * 13.0 + uOff.x * 0.25, h * 6.0 + 0.21 ), 0.0 ).r;   // (LOD 0: as the galaxy's)
     bank = smoothstep( 0.4 - uCover * 0.3, 0.62 - uCover * 0.25, b0 - h * 3.0 ) * smoothstep( 0.0015, 0.012, h ) * C3.w;`,
@@ -136,7 +138,7 @@ export function dome279(FS) {
   s = rep(s, `    col = mix( col, mix( uHorizon, uZenith, 0.5 ) * 0.72, isl * 0.42 );`, `    col = mix( col, mix( uHorizon, uZenith, 0.5 ) * 0.72, isl * 0.42 * D2.z );`);
   // the warm band over the horizon (over the haze; the horizon line itself stays the fog's colour)
   s = rep(s, `  gl_FragColor = vec4( col, 1.0 );`, `  if ( D3.w > 0.001 ) {
-    float wb = exp( - h * 14.0 ) * smoothstep( 0.001, 0.014, h ) * ( 0.4 + 0.6 * sa * sa );
+    float wb = exp( - h * 7.0 ) * smoothstep( 0.001, 0.014, h ) * ( 0.4 + 0.6 * sa * sa );
     col = mix( col, mix( D3.rgb, mix( D3.rgb, vec3( 1.0, 0.86, 0.6 ), 0.55 ), pow( sa, 6.0 ) ), clamp( D3.w * wb, 0.0, 1.0 ) );
   }
   gl_FragColor = vec4( col, 1.0 );`);
@@ -157,7 +159,7 @@ void main() {
   vec3 v = vW - cameraPosition;
   float dist = length( v.xz ), graze = 1.0 - abs( v.y ) / max( length( v ), 1e-3 );
   float n = texture2D( uTex, vW.xz * 0.0045 + vec2( uT * 0.0018, uT * 0.0007 ) ).r * 0.6 + texture2D( uTex, vW.xz * 0.013 - vec2( uT * 0.003, 0.0 ) ).r * 0.4;
-  float a = uK * ( 0.3 + 0.7 * smoothstep( 0.6, 0.92, n ) ) * smoothstep( 22.0, 90.0, dist ) * ( 1.0 - smoothstep( ${(MIST_R * 0.7).toFixed(1)}, ${MIST_R.toFixed(1)}, dist ) ) * graze * graze;
+  float a = uK * ( 0.2 + 0.8 * smoothstep( 0.55, 0.9, n ) ) * smoothstep( 12.0, 50.0, dist ) * ( 1.0 - smoothstep( ${(MIST_R * 0.7).toFixed(1)}, ${MIST_R.toFixed(1)}, dist ) ) * graze * graze;
   gl_FragColor = vec4( uCol, clamp( a, 0.0, 0.85 ) );
   #include <colorspace_fragment>
 }`;
@@ -188,6 +190,11 @@ SKY279.frame = (G, env, world, keep, eve, wc, sh) => {
   D[8] = Y.cum * keep; D[9] = Y.ero; D[10] = 1 - smooth((camY - 16) / 14); D[11] = 0;
   D[12] = Y.warm.r; D[13] = Y.warm.g; D[14] = Y.warm.b; D[15] = Y.warmK * keep;
   D[16] = Y.neb.r; D[17] = Y.neb.g; D[18] = Y.neb.b; D[19] = Y.nebK * eve * (1 - wc);
+  const K = SKYU.uLsSkyC.value;
+  for (let i = 0; i < 3; i++) {
+    const c = i === 0 ? Y.band : i === 1 ? Y.lit : Y.shade, w = (i === 0 ? Y.bandK : i === 1 ? Y.litK : Y.shadeK) * keep, o = i * 4;
+    if (w > 0) { K[o] += (c.r - K[o]) * w; K[o + 1] += (c.g - K[o + 1]) * w; K[o + 2] += (c.b - K[o + 2]) * w; }
+  }
   if (world === 'zeelich' && env.region) {
     // Zeelich's own sky: layered clouds overhead, its violet zenith (the water's reflection reads it too)
     SU.uCover.value = Math.max(SU.uCover.value, Y.cover);
@@ -201,8 +208,8 @@ SKY279.frame = (G, env, world, keep, eve, wc, sh) => {
     if (M.visible) {
       const cp = G.camera.position, U = M.material.uniforms;
       M.position.set(cp.x, (env.water.position.y || 0) + 0.45, cp.z); M.updateMatrix();
-      U.uK.value = 0.55 * k; U.uT.value = env.time;
-      U.uCol.value.copy(env.fog.color).lerp(_c.setRGB(1, 0.9, 0.84), 0.35);
+      U.uK.value = 0.7 * k; U.uT.value = env.time;
+      U.uCol.value.copy(env.fog.color).lerp(_c.setRGB(1, 0.94, 0.88), 0.5);
     }
   }
 };
