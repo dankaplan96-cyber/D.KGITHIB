@@ -68,6 +68,17 @@ import { EYE } from './occlude.js';
 // round him from the ride's shot to it. ?liftcam244=old: the cut as before (camRig.easeBack false).
 const LC_Q = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('liftcam244') || ''; } catch { return ''; } })();
 export const LIFTCAM244 = LC_Q !== 'old';
+// VISUAL-266 (the user, 1.12: talk shots "where the camera sits right behind Twinsen's head, a third of the frame"; his
+// v193 photo in the garden, Baldino talking, the Dino-Fly's neck across the foreground): (1) in the favoured two-shot a
+// listener's head nearer the lens than the speaker's and bigger in the frame than FV_FG_HEAD (its radius, a share of the
+// frame's half-height: 0.2 is a head a fifth of the frame's height; the speaker's is FV_HEAD, 0.18) costs FV_K_BIG for
+// every tenth over it — before, any whole head in the frame cost nothing whatever its size, so the search's nearest
+// spot, FV_NEAR m behind him, won with his head a third of the frame; (2) the pets (the garden's Dino-Fly: no NPC, no
+// prop — his skinned mesh is never asked — and his neck 1.5 m up) stand in the talk's way as the crowd does
+// (main.js camRig.crowd: a pet's own points, Game.petCrowd). Also Vesk's harbour speech (chapter1.js) takes this
+// search's shot. ?talk266=old: as before.
+export const TALK266 = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('talk266') !== 'old'; } catch { return true; } })();
+const FV_FG_HEAD = 0.2, FV_K_BIG = 1;
 const HAND_BACK_S = [0.4, 0.6];   // (s: the shortest for a small change of view, the longest from 120° round him or 20 m away)
 const UNIT = 1 / 750; // LBA2 world units per metre (hero ≈ 1400 units tall)
 const A = (a) => (a / 4096) * Math.PI * 2;
@@ -2117,11 +2128,26 @@ export class CameraRig {
   // CAM-CROWD (PLAYTHROUGH PT-8: Vesk's task on the pier, Doran's hat and head over a third of the two-shot): how many of
   // the people round a dialogue but not in it (this.crowd) stand in its way from p — within CH_CROWD_NEAR m of the lens
   // and in the frame, or across the line from p to a face or a chest of those in it
+  // VISUAL-266: does the column of a bystander b (b.y + 0.8 … 2.4 m at its scale b.s, b.r round) reach into the frame of a
+  // camera at p looking at L?
+  _edgeIn(p, L, b) {
+    const tv = Math.tan(((this.cam.fov || CH_FOV) * Math.PI) / 360), A = this.cam.aspect || 1.78, k = b.s || 1;
+    for (const hy of [0.8, 1.35, 1.9, 2.4]) {
+      const [x, y, d] = this._ndc(p, L, b.x, b.y + hy * k, b.z);
+      if (d < 0.2) continue;
+      const rr = b.r / (d * tv);
+      if (Math.abs(x) - rr / A < 1 && Math.abs(y) - rr < 1) return true;
+    }
+    return false;
+  }
   _crowdIn(p, look, all, crowd) {
     let n = 0;
     for (const b of crowd) {
       const dh = Math.hypot(b.x - p.x, b.y + 1.6 - p.y, b.z - p.z);
       if (dh < 1.3 || (dh < CH_CROWD_NEAR && (this._fits(p, look, [[b.x, b.y + 1.6, b.z]], null, 1.15) || this._fits(p, look, [[b.x, b.y + 0.9, b.z]], null, 1.15)))) { n++; continue; }
+      // (VISUAL-266: and a bystander near the lens whose body reaches into the frame at all — a head or a shoulder at its
+      //  edge or corner, nearer than a metre: Vesk's speech had a townsperson's head filling the right foreground)
+      if (TALK266 && dh < CH_CROWD_NEAR && this._edgeIn(p, look, b)) { n++; continue; }
       cut: for (const o of all) for (const hy of [1.6, 1.1, 0.5]) {
         const tx = o.x - p.x, ty = o.y + hy - p.y, tz = o.z - p.z, L = Math.hypot(tx, ty, tz), m = Math.ceil(L / 0.3);
         for (let i = 1; i < m; i++) {
@@ -2369,6 +2395,24 @@ export class CameraRig {
     return Math.abs(u) <= B.span - FV_HATCH_EDGE;
   }
 
+  // VISUAL-266: the favoured two-shot for a story's own speech outside a dialogue (a cutscene's beat: Vesk's at the
+  // harbour, chapter1.js) — `spk` (an actor: pos, rig, angle) speaking to `hero`, seen at `fov`: the same search as a
+  // talk's (the speaker's head FV_HEAD of the frame, the colliders, the props and the signposts' boards, the crowd, a
+  // big head in front), from that moment's places. → { pos, look } or null (nowhere clear: the caller's own shot)
+  speechShot(hero, spk, fov = CH_FOV) {
+    if (!TALK266 || !hero?.pos || !spk?.pos) return null;
+    const face = (a) => {
+      const hd = a?.rig?.j?.head; if (!hd) return null;
+      const v = hd.getWorldPosition(new THREE.Vector3()), s = a.rig.root.scale.y || 1;
+      return { x: v.x, y: v.y + 0.05 * s, z: v.z, s, yaw: null, now: a.angle, home: null };
+    };
+    const I = this.faceOf, f0 = this.cam.fov, S = this.tk, props = S?.props;
+    this.faceOf = (p) => (p === hero.pos ? face(hero) : p === spk.pos ? face(spk) : null);
+    this.cam.fov = fov; if (S) S.props = null;
+    try { const r = this._favPose(hero.pos, [spk.pos], spk.pos, 0, true); return r ? { pos: r.pos, look: r.look } : null; }
+    finally { this.faceOf = I; this.cam.fov = f0; if (S) S.props = props; }
+  }
+
   // FACE-2: the two-shot favouring F's face (F: him or one of `who`): from the others' side of the line between them,
   // FV_ANG off it, the speaker's head FV_HEAD of the frame (see FV_*), on the side `want` of the line from him to them
   // (the side the talk started on) → { pos, look, fav: F } or null (this.faceOf missing, or nowhere clear)
@@ -2417,6 +2461,7 @@ export class CameraRig {
         const [ox, oy, od] = this._ndc(p, look, o.x, o.y, o.z), orr = (0.27 * o.s) / (Math.max(od, 0.05) * tv), ow = orr / A;
         if (od < 0.5 || Math.abs(ox) - ow > 1 || oy + orr < -0.45) { out += 0.35; continue; }   // (out of the frame: a clean single)
         inF.push(o);
+        if (TALK266 && od < fd && orr > FV_FG_HEAD) out += (FV_K_BIG * (orr - FV_FG_HEAD)) / 0.1;   // (VISUAL-266: a big head in front of the speaker's)
         if (Math.abs(ox) > 0.9 || oy < -0.45) out += 0.9;   // (a sliver of a head at the frame's edge)
         else if (Math.abs(ox) + ow > 0.97 || oy - orr > 0.95) out += 0.3;   // (over the shoulder: the head cut by the edge)
       }

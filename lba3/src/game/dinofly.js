@@ -287,6 +287,14 @@ export function buildDinoFly(scene, W, x, z, ry0, opts = {}) {
   W.dinofly = root;
   W.pets.push({
     id: 'dinofly', x, z, r: 3.6, state: S,
+    // (VISUAL-266: where he stands in a talk's way, as the crowd round a talk does — camera.js TALK266: his body, the
+    //  neck's middle and the head, each a column 2.1 m tall about the bone, main.js camRig.crowd)
+    crowd() {
+      if (!M || !root.visible) return [];
+      const out = [];
+      for (const [n, r] of [['body', 1.0], ['neck1', 0.55], ['head', 0.55]]) { const b = M.bones[n]; if (!b) continue; b.getWorldPosition(_v); out.push({ x: _v.x, y: _v.y - 1.05, z: _v.z, r }); }
+      return out;
+    },
     // (BEHAVIOUR-MODES: asleep he is stroked, not spoken to)
     label() { return W.dinoflyHook?.label?.(S) || (S.asleep() ? 'p_pet' : 'p_talk'); },
     talk(g) {

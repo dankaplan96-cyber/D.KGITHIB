@@ -641,6 +641,13 @@ export class Chapter1 extends ChapterBase {
           const sx = head.x - p.x, sz = head.z - p.z, L2 = sx * sx + sz * sz || 1, k = Math.max(0, Math.min(1, ((n.pos.x - p.x) * sx + (n.pos.z - p.z) * sz) / L2));
           return Math.hypot(n.pos.x - p.x, n.pos.z - p.z) > 1.0 && (k > 0.92 || Math.hypot(p.x + sx * k - n.pos.x, p.z + sz * k - n.pos.z) > 0.75);
         });
+        // (VISUAL-266, the user 1.12, a photo: "look how cluttered this shot is" — Vesk small in the middle behind a signpost's
+        //  pole, the ferry board, a lamp, a luggage cart and a bench, a townsperson's head filling the right foreground: the
+        //  spots here are placed from Twinsen, wherever he stands, and only the colliders and the people within 0.75 m of the
+        //  line were asked. Now the talks' own favoured shot (camera.js speechShot): close on Vesk, his head a fifth of the
+        //  frame, the props, the boards and the crowd kept out of it; these spots only where it finds none. ?talk266=old)
+        const fav = g.camRig.speechShot?.(h, vesk, 40);
+        if (fav) return () => ({ pos: fav.pos, look: fav.look, fov: 40 });
         const p = cands.find((c) => !solidAt(g, c.x, c.y, c.z, 0.35) && free(c) && g.physics.lineOfSight(c.x, c.y, c.z, head.x, head.y, head.z));
         if (p) return () => ({ pos: p, look: V3(head.x, head.y - 0.2, head.z), fov: 40 });
         return ({ t }) => twoShot({ x: h.pos.x, y: h.pos.y + 1.2, z: h.pos.z }, { x: vesk.pos.x, y: vesk.pos.y + 1.35, z: vesk.pos.z }, { memo, ok: (x, y, z) => !solidAt(g, x, y, z, 0.35), height: 1.3, drop: 0.45, fov: 40, dist: 5.6, t });

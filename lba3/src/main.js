@@ -32,7 +32,7 @@ import { TEXARRAY } from './engine/texarray.js';
 import { warmShadowPrograms, warmPassPrograms, syncWarm, warmMaterial } from './engine/warmup.js';
 import { Input, applyBindings, setKeyScheme, keyFor, keyLabel, REBINDABLE, applyPadBindings, padButtonOf, padDefaultOf, padInfo, padName, PAD_BTN, PAD_REBINDABLE } from './engine/input.js';
 import './game/text/controls90.js';   // (ORDER-90: connecting a pad, its rebinding, its test strip)
-import { CameraRig } from './engine/camera.js';
+import { CameraRig, TALK266 } from './engine/camera.js';
 import { lerp, angleDiff, dampAngle } from './engine/math.js';
 import { buildWorldSteps, POI, QUAY, rocksOutOfMasonry } from './game/world.js';
 import { streetDist } from './game/town.js';
@@ -599,7 +599,9 @@ class Game {
     // (CAM-CROWD, PLAYTHROUGH PT-8: the people standing round a dialogue, not in it — its two-shot keeps them out of the way)
     this.camRig.crowd = () => {
       const h = this.hero.pos, out = [];
-      for (const n of this.npcs) if (n.present && n.pos && !this.talkers?.has(n) && Math.hypot(n.pos.x - h.x, n.pos.z - h.z) < 16) out.push({ x: n.pos.x, y: n.pos.y, z: n.pos.z, r: Math.max(0.55, (n.bodyR || n.radius || 0.4) + 0.15) });
+      for (const n of this.npcs) if (n.present && n.pos && !this.talkers?.has(n) && Math.hypot(n.pos.x - h.x, n.pos.z - h.z) < 16) out.push({ x: n.pos.x, y: n.pos.y, z: n.pos.z, r: Math.max(0.55, (n.bodyR || n.radius || 0.4) + 0.15), s: n.rig?.root?.scale?.y || 1 });
+      // (VISUAL-266: the pets too — the garden's Dino-Fly lying by a talk with Baldino, his neck across the two-shot)
+      if (TALK266 && !this.room) for (const p of this.world?.pets || []) if (p.crowd && Math.hypot(p.x - h.x, p.z - h.z) < 16) out.push(...p.crowd());
       return out;
     };
     this.particles = new Particles(this.scene);
