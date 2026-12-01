@@ -5917,6 +5917,32 @@ Object.assign(STR.he, {
   fd_nudge_mills: 'לזרוק את הכדור על גלגל התנופה כשהסימן שלו עולה למעלה',
 });
 
+// ---- he/setup248.js
+// Hebrew for ../setup248.js (HE-TEXT, docs/lba-maturity/HE-TEXT.md): same keys, same placeholders.
+
+Object.assign(STR.he, {
+  su_title: 'הגדרה מהירה',
+  su_sub_first: 'בחרו איך לשחק. אפשר לשנות את כל זה אחר כך בהגדרות.',
+  su_sub: 'הבחירות העיקריות, ומה כל אחת מהן עושה.',
+  su_lang_h: 'רק הטקסט על המסך משתנה. הקולות נשארים כמו שהם.',
+  su_tsz_h: 'דיאלוגים, כתוביות, מטרות והודעות. המסך הזה מראה את הגודל.',
+  su_dev: 'התקן', su_dev_kbd: 'מקלדת + עכבר', su_dev_pad: 'גיימפד',
+  su_dev_kbd_h: 'הרמזים מראים את המקשים שלכם. תפריט: {k}, או ≡ למעלה מימין.',
+  su_dev_touch: 'מסך מגע', su_dev_touch_h: 'הסטיק והכפתורים שעל המסך. תפריט: ≡ למעלה מימין.',
+  su_dev_pad_h: 'הרמזים מראים את כפתורי הגיימפד. תפריט: {k}',
+  su_mv_classic_h: 'למעלה הולך לאן שטווינסן פונה. ימינה ושמאלה מסובבים אותו.',
+  su_mv_modern_h: 'הוא הולך לכיוון שדוחפים, כפי שהמצלמה רואה.',
+  su_move_keys: 'תנועה: {k}', su_move_touch: 'תנועה: הסטיק למטה משמאל.',
+  su_cam_follow_h: 'נשארת מאחורי טווינסן ומסתובבת איתו.',
+  su_cam_lba_h: 'מבטים קבועים לכל מקום, כמו ב־LBA2.',
+  su_cam_free_pad_h: 'מסובבים אותה ב־{k}.',
+  su_cam_free_kbd_h: 'מסובבים אותה: גרירה ימנית או {k}.',
+  su_cam_free_touch_h: 'מסובבים אותה בגרירה על המסך.',
+  su_cd_h: 'כמה קרוב נשארת המצלמה העוקבת, והמבט בחדרים גדולים.',
+  su_defaults: 'ברירות המחדל', su_start: 'התחלה', su_done: 'סיום',
+  su_set: 'הגדרה מהירה', su_set_h: 'מצלמה, תנועה והתקן במקום אחד, עם הסבר לכל בחירה.',
+});
+
 // ---- he/sewers.js
 // Hebrew for ../sewers.js (HE-TEXT, docs/lba-maturity/HE-TEXT.md): same keys, same placeholders, same number of
 // entries in a list. A key missing here shows the English.

@@ -65,6 +65,7 @@ import { padGlyph, ctrlHtml, Glyphs } from './game/padglyph.js';   // (CONTROLS-
 import './game/text/controls157.js';
 import { Inventory } from './game/inventory.js';
 import { Tutorial } from './game/tutorial.js';   // (OPENING-TUT: the control tips)
+import { Setup248, SETUP248 } from './game/setup248.js';   // (SETUP-248: the Quick Setup screen, ?setup248=1)
 import { FoundObject } from './game/found.js';
 import { stage as itemStage } from './game/itemlook.js';
 import { Story, ORDER, OLD_ORDER, EXP_KEYS, chapterNumber } from './game/story/index.js';
@@ -331,7 +332,10 @@ function checkCamTune(s) {
 
 class Game {
   constructor() {
+    // (SETUP-248: a profile with no stored settings yet sees the Quick Setup on its first New Game; read before anything is stored)
+    const freshSettings = !store.get(SET_KEY);
     this.settings = { lang: 'en', controls: 'classic', camera: 'follow', autoControls: 'on', camDist: 'far', hud: 'lba', visual: '2026', quality: 'high', res: 'auto', fps: 'auto', aa: 'msaa', music: 0.55, sfx: 0.8, voice: 0.8, voiceMode: 'real', textSpeed: 'normal', autoTalk: (typeof navigator !== 'undefined' && navigator.webdriver) ? 'off' : 'on', textSize: 'normal', shake: 'on', weather: 'on', difficulty: 'normal', aimAssist: 'normal', lockMode: 'toggle', minimap: 'north', tips: 'on', ...CAM_TUNE_DEFAULTS, ...store.get(SET_KEY) };
+    if (freshSettings && SETUP248) this.settings.setupDue = 1;
     checkCamTune(this.settings);   // (CONTROLS-157: each device's camera tuning, the pad's button names)
     if (!['lba', 'follow', 'free'].includes(this.settings.camera)) this.settings.camera = 'lba';
     // (the user, 4.11: the camera's default distance is Medium; a stored Far from before this default moves once)
@@ -610,6 +614,7 @@ class Game {
     this.hud = new HUD(this);
     this.inventory = new Inventory(this);
     this.tutorial = new Tutorial(this);
+    this.setup248 = new Setup248(this);   // (SETUP-248: nothing without ?setup248=1)
     this.foundObj = new FoundObject(this);   // I-24: the found-object ceremony (found.js)
     this.hud.buildMapImage(this.terrain);
     // (an area not built yet reads as missing while the story, the travel network and the cast are set up; each
@@ -1913,6 +1918,7 @@ class Game {
   menuButtons() {
     if (!this.screen) return [];
     if (this.screen === 'settings') return this.settingsItems();
+    if (this.screen === 'setup') return this.setup248.items();   // (SETUP-248)
     const keys = this.screen === 'controls' ? (this.ctab !== 'pad' ? '#rebind .keybtn, ' : '#padmap .padbtn, ') : '';   // (ORDER-90: the pad's buttons can be picked)
     // (a button not shown — the desktop's Quit Game in a browser, the developer tools without their flag — is not a stop)
     const list = [...document.querySelectorAll(`#${this.screen} :is(${keys}.menu button):not(:disabled)`)].filter((b) => (b.offsetParent !== null || !b.closest('.desktop-only, .dev-only')));
@@ -1945,7 +1951,7 @@ class Game {
   settingsItems() {
     const S = $('#settings'), page = S.querySelector(`.set-page[data-page="${this.setTab || 'game'}"]`);
     const rows = [...page.querySelectorAll('.set-row, .set-fold')].filter((e) => e.offsetParent !== null);
-    return [S.querySelector('.set-tabs'), ...rows, S.querySelector('.menu button')];
+    return [S.querySelector('.set-tabs'), ...rows, ...S.querySelectorAll('.menu button')];   // (SETUP-248: Quick Setup beside Back, with its switch)
   }
   setTabTo(tab) {
     if (this.setTab !== tab) $('#settings .set-page.on')?.scrollTo?.(0, 0);
@@ -2167,6 +2173,7 @@ class Game {
         if (this.dirty) this.reloadInto('new'); else this.startNew();
         break;
       case 'settings': case 'controls': this.openChild(a); break;
+      case 'su_open': case 'su_start': case 'su_defaults': this.setup248.act(a); break;   // (SETUP-248)
       // INVENTORY-CALM: the pause menu's Journal: the inventory window on its Journal tab; it shuts back to this menu
       case 'journal': if (this.state !== 'pause' || !this.hero) break; this.hideScreens(); this.setState('inventory'); this.inventory.show(true, { tab: 'journal', from: 'pause' }); this.input.clearEdges?.(); break;
       case 'resetkeys': if (this.ctab === 'pad') { this.settings.padKeys = {}; this._padNote = t('pr_reset'); } else this.settings.keys = {}; this.applySettings(); this.buildRebind(); break;   // (ORDER-90: each tab resets its own device)
@@ -2481,6 +2488,7 @@ class Game {
       autoTalk: () => t('set_h_at_' + (s.autoTalk === 'off' ? 'off' : 'on'), { k: this.hud.key('interact') }),
       tips: () => t('set_h_tips_' + (s.tips === 'off' ? 'off' : 'on')),
       textSize: () => t('set_h_tsz'),
+      setup248: () => t('su_set_h'),   // (SETUP-248: the Quick Setup button)
       shake: () => t('set_h_shake'),
       padRumble: () => t('set_h_rumble'),   // (ORDER-90)
       keys: () => t('set_h_keys'),
@@ -2503,6 +2511,7 @@ class Game {
     document.querySelectorAll('#settings .set-group').forEach((h) => { const on = h.dataset.dev === (this.input.lastDevice === 'pad' ? 'pad' : 'kbd'); h.classList.toggle('in-use', on); const u = h.querySelector('.set-use'); if (u) u.textContent = on ? t('set_grp_use') : ''; });
     document.querySelectorAll('#settings [data-hint]').forEach((row) => { const h = row.querySelector('.set-hint'); if (h) h.textContent = hint[row.dataset.hint]?.() ?? ''; });
     this.settingsDesc();
+    this.setup248?.sync();   // (SETUP-248: the same settings on the Quick Setup screen)
   }
   // UI-PASS: the line under the settings panel says what the selected row does (the tab bar: how to turn the page;
   // Advanced: what it holds; Back: nothing)
@@ -3903,6 +3912,7 @@ class Game {
     if (this._padWait) { this.padWaitStep(); return false; }   // (ORDER-90: a pad button awaited: the pad belongs to it)
     if (!btns.length) return false;
     if (this.screen === 'settings' && i.lastDevice !== this._descDev) { this._descDev = i.lastDevice; this.syncSettingsUI(); }   // (the keys or the pad's buttons, as in use)
+    if (this.screen === 'setup') return this.setup248.nav(btns);   // (SETUP-248: its rows, Back closes it keeping the choices)
     // (ORDER-90: on the pad's tab B is the test strip's; the user, 30.11: only Menu goes back from it, no hold of B)
     const padTab = this.screen === 'controls' && this.ctab === 'pad' && i.lastDevice === 'pad';
     if ((padTab ? i.pressed('p_menu') : i.menu('back'))   // (the physical Menu, as A and B are: Pause may be rebound on this page)
