@@ -17,23 +17,26 @@
 //   - FISH: a few small schools near the harbour's pier and the shores (one draw each, shown within 46 m, at most a
 //     handful drawn), animated in their vertex shader (nothing per fish on the CPU), drawn after the sea with the water's
 //     tint so they read as under the surface; they shy away from Twinsen. No collider, no gameplay.
-//   - THE WET LINE: the harbour's sea walls, its posts and the rocks standing in the water darker and glossier for a
-//     hand's breadth over the sea's level and under it (a define on those materials only: a block in the shared chunk,
-//     compiled only where the define is).
+//   - THE WET LINE (only with `&w260line=1` as well): the harbour's sea walls and the rocks standing in the water darker
+//     and glossier for a hand's breadth over the sea's level and under it (a define on those materials only: a block in
+//     the shared chunk, compiled only where the define is).
 // Every sky value it uses is read from the sky's own state each frame (lightsky.js LSKY.F: the second sun's direction,
 // colour and strength, the moon's, the stars'; the environment's zenith, fog, sun and sky fill), so whatever the sky's
 // states become, the water follows them.
-// Cost (measured at three fixed spots, tests/water260.mjs, High): +3 programs (the fish's, and the wet line's two
-// variants: the cliff rocks' and the sea walls' materials; the sea's program is replaced, not added — today's is made
-// too only after a switch between Low and High in one session), +3 draws near the shores (the fish), +1 texture
-// (128 × 128 R8), +180 triangles. Low and the 1997 look: exactly today's counts. No allocation a frame; the frame's
-// update ~0.01 ms (SwiftShader's CPU). No collider, no gameplay, no save.
+// Cost (measured at three fixed spots, tests/water260.mjs, High, hand-picked preset both sides): +1 program (the fish;
+// the sea's program is replaced, not added — today's is made too only after a switch between Low and High in one
+// session), +3 draws near the shores (the fish), +1 texture (128 × 128 R8), +180 triangles. Low and the 1997 look:
+// exactly today's counts. No allocation a frame; the frame's update ~0.01 ms (SwiftShader's CPU). The wet line
+// (`&w260line=1` on top) adds 3 programs. No collider, no gameplay, no save.
 import * as THREE from 'three';
 import { LSKY, SKYU } from './lightsky.js';
 import { LS } from './lightspec.js';
 
 const Q = typeof location !== 'undefined' ? location.search : '';
 export const W260 = { on: /[?&]water260=1\b/.test(Q), q: 'high', retro: false, active: false, fish: [], wetMats: [], stats: {} };
+// (the wet line: its own switch on top, `&w260line=1`: it cost 3 programs (the cliff rocks' and two sea-wall variants)
+//  and was not shown to read from the play camera in the automated pictures, so it is left out of the default pass)
+W260.wetLine = W260.on && /[?&]w260line=1\b/.test(Q);
 if (typeof window !== 'undefined' && W260.on) window.__w260 = W260;
 const LUM = (c) => 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
 const smooth = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
@@ -281,7 +284,7 @@ function installChunk() {
   if (chunkDone || !LS.on) return; chunkDone = true;   // (?light=old: no lsWet uniform in the programs: no wet line)
   THREE.ShaderChunk.normal_fragment_maps += WETLINE;
 }
-if (W260.on) installChunk();
+if (W260.wetLine) installChunk();
 
 // ------------------------------------------------------------------------------------------------ building
 // the sea's second material, on the environment's own uniforms (lightsky.js, the opening and main.js write them)
@@ -317,7 +320,7 @@ W260.install = (G) => {
   if (!W260.on || !G?.terrain || !G.physics) return;
   const t0 = performance.now();
   placeFish(G);
-  markWet(G);
+  if (W260.wetLine) markWet(G);
   // (the fish are hidden until shown near a shore: their program made with the scene's warm-up while the new water is on)
   const R = G.renderer, prev = R.warmExtra;
   if (R) R.warmExtra = () => { const a = prev?.() || null; return W260.active && W260.fish.length ? (a || []).concat(W260.fish.map((f) => f.mesh)) : a; };
@@ -432,7 +435,7 @@ W260.update = (G, dt) => {
   const env = W260.env, U = W260.U, out = env.water.visible && !env.interior && !env.region;
   const on = W260.active && out;
   const Wt = SKYU.lsWet.value;
-  Wt[7] = on ? 1 : 0; Wt[11] = 0;   // (the wet line: Citadel's sea, outdoors; the sea at 0)
+  if (W260.wetLine) { Wt[7] = on ? 1 : 0; Wt[11] = 0; }   // (the wet line: Citadel's sea, outdoors; the sea at 0)
   for (const f of W260.fish) f.mesh.visible = false;
   if (!on) return;
   const F = LSKY.F, night = LSKY.night || 0;
