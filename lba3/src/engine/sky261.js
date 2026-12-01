@@ -97,7 +97,7 @@ vec3 lsSun( vec3 d, vec4 s, vec4 c, out float disc ) {
   float a = acos( clamp( dot( d, normalize( s.xyz ) ), -1.0, 1.0 ) ) * 57.29578, r = s.w, q = clamp( a / r, 0.0, 1.0 );
   disc = ( 1.0 - smoothstep( 0.84, 1.0, a / r ) ) * c.w;
   float halo = exp( - a / ( r * 1.1 ) ) * 0.55 + exp( - a / ( r * 4.0 ) ) * 0.22 + exp( - a / ( r * 14.0 ) ) * 0.1;
-  return c.rgb * halo * c.w;   // (the halo, added; the disc's cover in `disc`, laid over in its own colour)
+  return c.rgb * halo * c.w;   // (the halo, added; the disc's cover in disc, laid over in its own colour)
 }
 // the disc's own colour: a white-gold core, the limb deeper in the sun's colour
 vec3 lsDiscCol( vec3 d, vec4 s, vec4 c ) {
