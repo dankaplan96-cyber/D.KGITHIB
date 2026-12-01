@@ -687,7 +687,7 @@ const DUB_START = new Set(); // chapters whose film and first packs were fetched
 let PF_T = 0, TITLE_CH = undefined;
 const DUBS_KEPT = 24;
 const DUB_WAIT = 2.5;        // (a line whose file is still coming waits this long; then it is voiced as Expressive)
-const KID_RATE = (typeof location !== 'undefined' && /[?&]kidvoice=old\b/.test(location.search)) ? {} : { arthur: 1.14, tim: 1.14, lulu: 1.14 };   // (the children's dub, 1.12)
+const KID_RATE = (typeof location !== 'undefined' && /[?&]kidvoice=old\b/.test(location.search)) ? {} : { tim: 1.14, lulu: 1.14 };   // (the children's dub, 1.12; KIDVOICE-270: Arthur re-cast with a young voice (Tilly), at his own rate)
 const DUB_LEVEL = 0.16;      // the files' gain into the voice bus (each file brought to the manifest's LUFS first; 0.16: a scene about as loud as the Expressive voice through the bus, DUB-170 §5)
 // (case ignored, 28.11: "project" → "Project" sounds the same, so a case-only text change keeps its file)
 export const dubKey = (id, words) => id + '|' + String(words).replace(/\s+/g, ' ').trim().toLowerCase();

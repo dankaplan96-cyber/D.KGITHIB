@@ -344,6 +344,16 @@
     "style": 0.3,
     "speed": 1
    }
+  },
+  "emmaline": {
+   "voice_id": "nDJIICjR9zfJExIFeSCN",
+   "library": "Emmaline - young British girl (shared library; KIDVOICE-270 candidate for Lulu)",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.3,
+    "speed": 1
+   }
   }
  },
  "cast": {
@@ -508,7 +518,7 @@
   "sc_in1": "paula",
   "sc_in3": "paula",
   "lh_kid2": "paula",
-  "arthur": "valf",
+  "arthur": "tilly",
   "w4_raph": "bill",
   "ce_dancer1": "jessica",
   "ce_dancer2": "charlie",
@@ -608,7 +618,7 @@
   "hero": "twinsen"
  },
  "flags": {
-  "arthur": "a child of 12: the user chose Valf (shared library) on multilingual v2, 29.11 (Laura sounded adult and creaky on v4)",
+  "arthur": "a boy of 12: KIDVOICE-270 (1.12) re-cast on Tilly (shared library, multilingual v2): the user wanted a real child's voice (Valf, even at x1.14, did not sound 12); picked by automated proxy (median F0 285 Hz, no creak) from an audition of Tilly, Leela and Riley, captures/kidvoice-270/audition",
   "tim": "a child: premade Jessica for the user's choice",
   "lulu": "a child: premade Sarah for the user's choice",
   "pico": "a child: the shared library voice the user chose 29.11 (Teddy)",

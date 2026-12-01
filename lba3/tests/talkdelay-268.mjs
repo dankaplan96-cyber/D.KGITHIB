@@ -166,8 +166,10 @@ check(`F. with Tavi within 15 m, the chapter's background asks first for the pac
 
 // ---- H. the children's rate
 const src = fs.readFileSync(ROOT + 'src/engine/voice.js', 'utf8');
-check('H. the children\'s dubbed rate is as it was (KID_RATE: Arthur, Tim, Lulu at x1.14; ?kidvoice=old as recorded)',
-  src.includes(String.raw`const KID_RATE = (typeof location !== 'undefined' && /[?&]kidvoice=old\b/.test(location.search)) ? {} : { arthur: 1.14, tim: 1.14, lulu: 1.14 };`));
+// (KIDVOICE-270: the re-cast children (young voices) play at their own rate; only those still on adult voices at x1.14)
+const KR = /const KID_RATE = [^\n]*\? \{\} : (\{[^}]*\});/.exec(src);
+check('H. the children\'s dubbed rate: none of the re-cast children (Arthur) sped up (KID_RATE; ?kidvoice=old as recorded)',
+  !!KR && !/arthur/.test(KR[1]), { KID_RATE: KR && KR[1] });
 
 // ---- G. ?talkdelay268=old
 R.mode = 'range'; R.full = 4000;
