@@ -26,6 +26,8 @@ export { hasLba1Room };
 import { MAT, rbox, plane, cyl, canvasTex } from './props.js';
 import { tube } from './kit.js';
 import { buildAsylumFront, dressAsylum, ASYLUM_FRONT } from './asylumhostel.js';
+// (P239: the asylum's outer walks at their walk's height; ?asylumedge=old gives the cut ledge as before, for the A/B)
+const EDGE_OLD = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('asylumedge') === 'old'; } catch { return false; } })();
 export { ASYLUM_FRONT };
 
 export const LBA1_AT = { asylum: { x: 7000, z: 0 }, bumaze: { x: 7200, z: 0 } };
@@ -777,7 +779,11 @@ export function buildLba1Asylum(scene, physics) {
       //  boiler a boiler, not a brick tower (BOILER: cells without a brick of their own, drawn by asylumNow))
       meetFloors: true, grate: true, grateGain: 1.35, capWalls: true, girders: true, lowLamps: true, pipeCol: '#a4c6c9', hidden: [BOILER, ...DRUMS.map(([x, z]) => [x, 5, z, x, 7, z])],
       grilles: [[13, 16, 5, 21, 6], [13, 16, 15, 21, 16]],
-      clear: [[44, 30, 63, 62, 17]],   // (order 8: the cell block's ceiling beams (cells 17–18), their pillars cut away on the camera's side: slabs hanging over the cells and the corridor)
+      clear: [[44, 30, 63, 62, 17]],
+      // (P239, Peto 30.11: "I cannot jump back". The outer walks east and south of the cell block (cells x 63, z 29–61;
+      //  z 62, x 48–63) are LBA1's slabs at the walk's height (5); the cut had left a ledge at 1 with the pillars' stumps
+      //  standing on it. The south-west corner's two columns stand at the strip beside them (7))
+      edgeFloors: EDGE_OLD ? [] : [[63, 29, 63, 61, 5], [48, 62, 63, 62, 5], [46, 62, 47, 62, 7]],   // (order 8: the cell block's ceiling beams (cells 17–18), their pillars cut away on the camera's side: slabs hanging over the cells and the corridor)
       lids: [{ box: ASYLUM_CELLS[0], cut: 6, name: 'cellA', sight: true }, { box: ASYLUM_CELLS[1], cut: 6, name: 'cellB', sight: true }, { box: VESK_ROOM, cut: 7, name: 'vesk', sight: true }],
       // (ASYLUM-2: the first cell's door opened like Twinsen's, at corridor level, a step inside it; Vesk's office, a
       //  room LBA1 kept behind a moving door, its door broken through the corridor wall at cells 41–42 of z 30)

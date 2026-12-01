@@ -122,9 +122,15 @@ export function buildLba1Room(scene, physics, id, name, cx, cz, opts = {}) {
   // (opts.clear: [x0, z0, x1, z1, y] — the cells of that box at height y and up taken out, drawn and solid: ceiling beams
   //  whose walls and pillars the cut-away took, left hanging over the rooms as slabs over nothing)
   const cleared = (x, y, z) => !!opts.clear && opts.clear.some(([x0, z0, x1, z1, yc]) => y >= yc && x >= x0 && x <= x1 && z >= z0 && z <= z1);
+  // (P239, opts.edgeFloors: [x0, z0, x1, z1, y] — columns on the camera's side whose top is a slab at a walk's height
+  //  (LBA1 lays a walk's last row over a hollow of its own): cut at y, the walk's height, not two cells over the column's
+  //  first cell. Read from that first cell the cut took the slab, and the asylum's outer walks ended in a ledge 1.7 m
+  //  down, the columns it left standing between its pockets like merlons, with no way back up (the tester, 30.11))
+  const edgeAt = (x, z) => { for (const [x0, z0, x1, z1, y] of opts.edgeFloors || []) if (x >= x0 && x <= x1 && z >= z0 && z <= z1) return y; return null; };
   const cut = (x, y, z) => {
     if (cleared(x, y, z)) return true;
     if (opts.noCut) return false;
+    { const e = edgeAt(x, z); if (e != null) return y >= e; }
     const k = `${x},${z}`, rim = opts.rim ?? 2;
     let f = colFloor.get(k) ?? 0;
     const near = outside(x + 1, z) || outside(x, z + 1) || outside(x + 1, z + 1) || x >= SX - 1 || z >= SZ - 1;
@@ -706,8 +712,8 @@ export function buildLba1Room(scene, physics, id, name, cx, cz, opts = {}) {
     const T = 0.25 / CELL, RH = 2;
     const quadP = (pts, n, c) => { for (const i of [0, 1, 2, 0, 2, 3]) { const [px, py, pz] = pts[i]; P.push(px, py, pz); N.push(n[0], n[1], n[2]); Co.push(c.r, c.g, c.b); U.push((n[1] ? px : n[0] ? pz : px) / 1.7, (n[1] ? pz : py) / 1.7); } };
     for (const [k, runs] of Object.entries(L.cols)) {
-      const [x, z] = k.split(',').map(Number), f = colFloor.get(k);
-      if (colTop.get(k) !== f) continue;   // (a wall stands there: cut to its rim already)
+      const [x, z] = k.split(',').map(Number), e = edgeAt(x, z), f = e ?? colFloor.get(k);
+      if (e == null && colTop.get(k) !== f) continue;   // (a wall stands there: cut to its rim already; an edge floor's slab is cut to its walk: P239)
       const col = pal[C.get(`${x},${f - 1},${z}`)?.[1] ?? runs[runs.length - 1][3]] || pal[0];
       for (const [dx, dz] of [[1, 0], [0, 1]]) {
         if (!outside(x + dx, z + dz)) continue;
@@ -716,7 +722,8 @@ export function buildLba1Room(scene, physics, id, name, cx, cz, opts = {}) {
         if (dx) quadP([w(X1, y0, Z1), w(X1, y0, Z0), w(X1, y1, Z0), w(X1, y1, Z1)], [1, 0, 0], col);   // (wound to face the camera)
         else quadP([w(X0, y0, Z1), w(X1, y0, Z1), w(X1, y1, Z1), w(X0, y1, Z1)], [0, 0, 1], col);
         quadP([w(X0, y1, Z0), w(X0, y1, Z1), w(X1, y1, Z1), w(X1, y1, Z0)], [0, 1, 0], col);
-        B.col(ox + (X0 + X1) / 2 * CELL, oz + (Z0 + Z1) / 2 * CELL, (X1 - X0) * CELL / 2 + 0.05, (Z1 - Z0) * CELL / 2 + 0.05, y1, { bottom: y0 - 0.2, seeThrough: true, noStand: true });
+        // (P239: the collider 1.9 m over the floor, as LIFTS-69's guards: a jump rises 1.19 m and cleared the drawn 0.87 m)
+        B.col(ox + (X0 + X1) / 2 * CELL, oz + (Z0 + Z1) / 2 * CELL, (X1 - X0) * CELL / 2 + 0.05, (Z1 - Z0) * CELL / 2 + 0.05, Math.max(y1, y0 + 1.9), { bottom: y0 - 0.2, seeThrough: true, noStand: true });
       }
     }
     if (P.length) {
