@@ -539,7 +539,7 @@ export function rockFootColliders(mesh, terrain, physics, { cell = 0.33, slope =
   }
   // (NOTCHES-275: a gap in the rock narrower than him (two rock cells under 0.8 m apart: across, diagonal or askew) wedged
   //  him where the ground fell away inside it and the rock rose round him (STUCK-SWEEP). The cells on the line between
-  //  the two are rock too, as high as the lower of the two: he steps over them where both are low, they are solid where
+  //  the two (empty, or lower rock) are rock as high as the lower of the two: he steps over them where both are low, they are solid where
   //  both are tall. Walkable cells only, as above)
   const cellY = new Map();
   for (const [j, list] of rows) for (const [i, y] of list) cellY.set(i * K + j, y);
@@ -554,10 +554,10 @@ export function rockFootColliders(mesh, terrain, physics, { cell = 0.33, slope =
       if (y2 === undefined) continue;
       const line = new Set();
       for (let t = 0.1; t < 0.95; t += 0.1) { const ii = Math.round(i + di * t), jj = Math.round(j + dj * t); if ((ii !== i || jj !== j) && (ii !== i + di || jj !== j + dj)) line.add(ii * K + jj); }
-      if ([...line].some((kk) => !cellY.has(kk)) === false) continue;
       const yy = Math.min(y, y2);
+      if ([...line].every((kk) => cellY.get(kk) >= yy - 0.04)) continue;   // (rock as high between them already)
       for (const kk of line) {
-        if (cellY.has(kk)) continue;
+        if (cellY.get(kk) >= yy - 0.04) continue;
         const ii = Math.round(kk / K), jj = kk - ii * K, px = (ii + 0.5) * cell, pz = (jj + 0.5) * cell;
         if (Math.hypot(H(px + e, pz) - H(px - e, pz), H(px, pz + e) - H(px, pz - e)) / (2 * e) > slope) continue;
         if (physics.groundAt(px, pz, H(px, pz) + 0.05) > H(px, pz) + 0.03) continue;   // (a brick's floor there: not the rock's ground)
@@ -565,7 +565,11 @@ export function rockFootColliders(mesh, terrain, physics, { cell = 0.33, slope =
       }
     }
   }
-  for (const [kk, yy] of fills) { const i = Math.round(kk / K), j = kk - i * K; if (!rows.has(j)) rows.set(j, []); rows.get(j).push([i, yy]); }
+  for (const [kk, yy] of fills) {
+    const i = Math.round(kk / K), j = kk - i * K; if (!rows.has(j)) rows.set(j, []);
+    const L = rows.get(j), o = L.find((q) => q[0] === i);
+    if (o) o[1] = Math.max(o[1], yy); else L.push([i, yy]);   // (a lower rock cell between them raised to it)
+  }
   let n = 0;
   for (const [j, list] of rows) {
     list.sort((a, b) => a[0] - b[0]);
