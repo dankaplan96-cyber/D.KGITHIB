@@ -49,6 +49,7 @@ import { buildTestStand, buildSteamDrive } from './teststand.js';
 import { D73, PORT_LUDO, BALDINO, pierSignTex, oldBoards } from './desert73.js';   // (DESERT-73, ?desert73=new: Port Ludo, the Hacienda)
 import { P205 } from './puzzles205.js';   // (PUZZLES-205, ?puzzles205=1: the pump's pipe pours into the pond, chapter 5's cool water)
 import { buildYachtStops } from './vehicles2.js';   // (VEHICLES-2, P191: Hesk's yacht line's posts at the hall and the stand; ?vehicles2=old: none)
+import { W260 } from '../engine/water260.js';
 import { BU70, bu70Ground, bu70Clear, buildBu70Places } from './bu70.js';   // (BU-70, ?bu70=new: the Temple of Bù's upper hall, the old landing pad)
 import { E202, esmerGround, esmerClear, esmerTrack, buildEsmerPlaces } from './esmer202.js';   // (ESMERBASE-202, the default, ?esmer202=old turns it off: the mesa's climb, the top, the base's two ways in)
 // (no scatter on BU-70's places, nor on ESMERBASE-202's: each filtered after the draws, so the rest keep their places)
@@ -603,6 +604,7 @@ export function* buildDesertSteps(scene, physics) {
     const sea = new THREE.Mesh(new THREE.PlaneGeometry(1000, 1000), skyTinted(new THREE.MeshStandardMaterial({ map: t, color: '#d0fff0', emissive: '#70b8b8', emissiveMap: t, roughness: 0.25, metalness: 0.05 }), { emissive: true }));   // (P201: its glow follows the sky's hour)
     sea.rotation.x = -Math.PI / 2; sea.position.y = SEA_Y; sea.receiveShadow = true; group.add(sea);
     updaters.push((dt, time) => { t.offset.set(time * 0.006, time * 0.004); });
+    W260.addSea({ R, terrain, ox, oz, level: SEA_Y, old: sea });   // (WATER-265: Citadel's clear water round the island on High/Medium; this plane on Low)
   }
 
   const B = new Batch(group);
