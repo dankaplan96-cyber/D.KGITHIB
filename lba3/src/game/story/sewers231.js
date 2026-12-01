@@ -37,6 +37,8 @@ export class Sewers231 {
       H.setFit(!!f.s231_fit); H.setLatch(!f.s231_latch, true); H.setLow(!!f.s231_low, true); H.setLocker(!!f.s231_cup, true);
       H.onLatch = () => this.latchHit();
       H.onLocker = () => this.lockerOpen();
+      // (the ball opens it too, but only thrown from the footing: never from across the hall)
+      H.lockerReach = () => { const h = this.game.hero; return Math.abs(h.pos.y - H.foot.y) < 0.5 && Math.hypot(h.pos.x - H.locker.x, h.pos.z - H.locker.z) < 2.6; };
     }
     V?.setCrank(!f.s231_crank && !f.s231_fit);
   }

@@ -16,8 +16,9 @@
 //
 // CONTRACT (story/sewers.js plays it; flags s231_*)
 //   S231                                   the switch (read once, at load)
-//   buildHall231(ctx) → R.s231 {wheel, crank? no: wheelSpot, latch target, setFit(b), setLatch(b, instant), setLow(b,
-//     instant), low, draining, setLocker(b, instant), locker, jet {x0,x1,z,r, on(t)}, stairTop, footY}
+//   buildHall231(ctx) → R.s231 {wheel, latch, locker, stairTop, foot, jet (spots, world metres), jetPhase(t), setFit(b),
+//     setLatch(on, instant), latched, setLow(b, instant), low, draining, jolt(), setLocker(open, instant); set by the
+//     story: onLatch(), onLocker(), lockerReach() (he stands on the footing by the locker)}
 //   buildVault231(ctx) → R.s231 {crank, setCrank(b)}
 import * as THREE from 'three';
 import { MAT, M, rbox, cyl, sphere, torus, plane, pipe } from './props.js';
@@ -169,7 +170,7 @@ export function buildHall231(ctx) {
   // the locker: a blow (fist, sword, kick, or the ball thrown at it: the attack key throws it while it is the weapon in
   // hand) opens it once the water is off it (the story's onLocker)
   const LX = W(lx, lz);
-  R.ballTargets.push({ x: LX.x + 0.1, y: LOCKER.y0 + lh / 2, z: LX.z, r: 0.7, material: 'machine', result: 'hit', get done() { return S.locker > 0 || S.low < 1 || !H.onLocker; }, onHit() { H.onLocker?.(); } });
+  R.ballTargets.push({ x: LX.x + 0.1, y: LOCKER.y0 + lh / 2, z: LX.z, r: 0.7, material: 'machine', result: 'hit', get done() { return S.locker > 0 || S.low < 1 || !H.onLocker || !H.lockerReach?.(); }, onHit() { if (H.lockerReach?.()) H.onLocker?.(); } });   // (only from the footing: lockerReach, the story's)
   R.meleeHit = ({ hero, inArc, hitSet }) => {
     if (!H.onLocker || S.locker > 0 || S.low < 1 || hitSet.has(H) || Math.abs(hero.pos.y - FOOT.top) > 0.5 || !inArc(LX.x, LX.z, 0.45)) return false;
     hitSet.add(H); H.onLocker(); return true;

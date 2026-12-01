@@ -28,7 +28,7 @@ it uncovers leads past the Project's hot spurt to a flood locker nobody has seen
 | 5 | (same) | the rusted latch on the culvert's guide, across the water; Fosse: "I used to knock it off with a thrown boot" | the magic ball (F) from the island | the latch swings down off the plate, clank (`s231_latch`) | the culvert in the north walkway's face |
 | 6 | (done) | — | E Turn | the sluice plate rises, the water drops 0.7 m over 6 s; the footing's floor comes on (`s231_low`) | the platform; the whole hall |
 | 7 | "The water is down. Tell Fosse." | — | TALK | 25 kashes, once (`s231_paid`) | Fosse |
-| 8 | (secret, no journal line) | at high water the top of an iron door shows just above the surface by the west walkway; low water shows steps down the walkway's face; Fosse: "I can see the bottom steps again" | down the water stair, along the footing; the Project's hot spurt across it (time it: 2.6 s quiet, a 0.6 s hiss, 1.2 s spurt); E Look on the locker ("a good kick might do it"); any blow (K, the sword) or Aggressive's kick | "FLOOD MONEY. For whoever gets the water down again. R." 20 kashes, once; "Don't tell Fosse." (`s231_cup`) | the footing under the west walkway, its locker |
+| 8 | (secret, no journal line) | at high water the top of an iron door shows just above the surface by the west walkway; low water shows steps down the walkway's face; Fosse: "I can see the bottom steps again" | down the water stair, along the footing; the Project's hot spurt across it (time it: 2.6 s quiet, a 0.6 s hiss, 1.2 s spurt); E Look on the locker ("a good kick might do it"); any blow from the footing: the fists or the sword (K), the ball thrown at it (K or F while the ball is in hand), or Aggressive's E kick; never from across the hall | "FLOOD MONEY. For whoever gets the water down again. R." 20 kashes, once; "Don't tell Fosse." (`s231_cup`) | the footing under the west walkway, its locker |
 | 9 | — | the note | TALK (tell Fosse) | "Old Ruddle. Forty years I worked beside that man." (`s231_told`) | Fosse |
 
 Mechanics used: a valve (existing), a key-like item (the crank), a wheel, the magic ball on a target across water, a
@@ -63,6 +63,11 @@ eligible (Fosse offers the job whenever `sw_valve` is set, so a save already pas
   while he stands on the footing; a save made there by hand loads there (the footing's floor is on). Loaded with the
   switch off, the footing is not there: he falls once and comes back at the hall's entry (SewerLife.update moves a
   floorless fall-back spot to the hall's spawn; no fall loop).
+- **Tested by input:** the chain in order, a ball thrown wide, the locker refusing the ball from the island, save and
+  Continue mid-quest and at the end, a save on the footing (switch on and off), death on the footing → Retry. **Staged**
+  (flags removed by the test, then played by input): an old save past the padlock, the latch before the crank, the crank
+  before the job, fit and turn at once, the Aggressive kick. **Code-only:** any chapter but 1, Zoé's body, a load during
+  the drain's 6 s (the flags are set when it starts; `applyRooms` sets the water at once).
 - **Chapters:** from chapter 1 (once he has the magic ball, which he has from the opening; without it Twinsen says "If I
   had something to throw…") through the epilogue and Keep Exploring, wherever the sewers are open (every chapter). It
   touches no chapter's flag. Zoé or the worker body: nothing offered (as the rest of the sewers).
@@ -75,7 +80,7 @@ eligible (Fosse offers the job whenever `sw_valve` is set, so a save already pas
 | `src/game/story/sewers231.js` (new) | the quest's play (interactions, the ball and blow hooks, Fosse's talk, the journal, the item, the spurt, the fall-back spot) |
 | `src/game/sewers.js` | the switch-on calls to build them (water mesh kept in a variable; no spiked rings where the water stair goes, with the switch on only); `SEWER.s231`, `SEWER.s231v` |
 | `src/game/story/sewers.js` | `this.q` (only with the switch on) asked first in its hooks; the hall's floorless fall-back guard |
-| `src/game/text/sewers231.js`, `text/he/sewers231.js`, `src/game/he-text.js` | 46 keys, English and Hebrew; the bundle rebuilt. Not dubbed (no credits): the new lines play in the voices' fallback |
+| `src/game/text/sewers231.js`, `text/he/sewers231.js`, `src/game/he-text.js` | 43 keys, English and Hebrew (32 spoken: Fosse 11 `s231_fo_*`, Twinsen 21; 3 prompts, the crank's name and card, 2 toasts, 4 journal lines); the bundle rebuilt (`he-text.js` is generated: rerun `node tools/he-bundle.mjs` after a merge). Not dubbed (no credits): the new lines play in the voices' fallback |
 | `tests/sewers231.mjs` (new) | the quest by input, mid-quest and final save/continue, the switch-off load of a footing save, the switch off |
 
 ## Pictures
@@ -98,10 +103,18 @@ Automated runtime only (SwiftShader, headless Chromium, `SERVE=1`); the machine 
   `tests/sewers-ways.mjs` 32/34, the same two failures CLOVER-BALANCE recorded on 25.11 before this work (Old Fenn's
   tavern line, Luc's pointer to Raph's guitar): not in the sewers' code.
 
-**Draw cost with the switch off:** none by construction (every addition sits behind `if (S231)`; the off path keeps the
+**Draw cost with the switch on is not measured** (no real GPU here). **Draw cost with the switch off:** none by construction (every addition sits behind `if (S231)`; the off path keeps the
 same rings, meshes and colliders; checked at runtime: no `R.s231`, no ball target, no `R.meleeHit`, no quest object).
 With the switch on the hall gains the culvert, wheel, chain, stair, footing, locker, stub, spurt and bubble (static
 parts merged by the room's Kit; four small moving groups and three sprites/meshes); not measured on a real GPU.
+
+## Length
+
+The brief asked for 20–30 minutes of play. That is **unverified and probably short**: the bot, which walks straight to each
+thing and never wonders, did the whole chain (from out of the house to Fosse's last line, including the street hatch's
+lift) in 262 s of played time. A first-time player reads, looks around, misses the latch and walks the hall several
+times, but no person has played it. If it should be longer, the natural places are a second latch or a timed bridge
+across the drained basin (both more of the same) or a real errand above ground (see question 4).
 
 ## Questions for the user
 
@@ -109,3 +122,5 @@ parts merged by the room's Kit; four small moving groups and three sprites/meshe
    the hall's terrace lift unlocked by Fosse as a thank-you)?
 2. The spurt: keep it (a small timed danger on the footing) or leave the footing quiet?
 3. Make it the default (`?sewers231=old` the game before)?
+4. It is short (see Length). Lengthen it, and how: for example Fosse sends Twinsen up to his office in the pink house
+   for the crank's spare first, or the drained basin shows one more place?
