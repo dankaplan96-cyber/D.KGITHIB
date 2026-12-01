@@ -59,6 +59,26 @@ if (process.env.ONLY) { const o = process.env.ONLY.split(','); areas = areas.fil
 if (process.env.KIND) areas = areas.filter((a) => (process.env.KIND === 'outdoor') === a.outdoor);
 if (process.env.PART) { const [i, n] = process.env.PART.split('/').map(Number); areas = areas.filter((_, k) => k % n === i - 1); }
 log(`${areas.length} areas`, areas.map((a) => a.id));
+// PROBE=1 (NOTCHES-275): the known list's notches only, each walked at from round it, with the chamfers off (as they
+// were) and on; seconds per area. A known entry 'gone' with the chamfers on and found with them off is fixed by them
+if (process.env.PROBE) {
+  const out = [];
+  for (const a of areas) {
+    const pts = KNOWN_NOTCH.filter(([id]) => id === a.id).map(([, x, z]) => [x, z]);
+    if (!pts.length) continue;
+    const off = await ev(([id, pts]) => SW.probe(id, pts, { off: true }), [a.id, pts]);
+    const on = await ev(([id, pts]) => SW.probe(id, pts), [a.id, pts]);
+    if (off.err || on.err) { log(`${a.id}: ERR ${off.err || on.err}`); out.push({ id: a.id, err: off.err || on.err }); continue; }
+    const rows = on.pts.map((p, i) => ({ ...p, before: off.pts[i].n, beforeAngle: off.pts[i].angle, beforePair: off.pts[i].pair }));
+    const gone = rows.filter((r) => r.before && !r.n).length, still = rows.filter((r) => r.n).length, unseen = rows.filter((r) => !r.before && !r.n).length;
+    log(`${a.id}: ${pts.length} known, fills ${on.fills}: found with them off ${pts.length - unseen}, still with them on ${still}, gone ${gone}, not reproduced ${unseen}`);
+    for (const r of rows) if (r.n || r.before) log(`  ${r.n ? 'STILL' : 'gone '} ${a.id} (${r.x}, ${r.z}) ${r.before ? r.beforeAngle + '°' : '-'} -> ${r.n ? r.angle + '°' + (r.held ? ' HELD' : '') : '-'} fills near ${r.fills}: ${(r.pair || r.beforePair || []).join(' | ')}`);
+    out.push({ id: a.id, rows });
+  }
+  fs.writeFileSync(REPORT, JSON.stringify({ tag: TAG, probe: true, areas: out }, null, 1));
+  await browser.close();
+  process.exit(0);
+}
 
 const res = [];
 for (const a of areas) {

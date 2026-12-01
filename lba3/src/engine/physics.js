@@ -231,6 +231,152 @@ export class Physics {
     return out;
   }
 
+  // NOTCHES-275 (STUCK-SWEEP's work list: docs/lba-maturity/STUCK-SWEEP.md). Two solids that meet at a sharp inner corner
+  // (their faces more than 100° apart where he touches both: a corner sharper than 80°), or stand closer than he is wide,
+  // hold him in the tip: walked in, he stops dead against both and a turn does not free him. Once, as an area is built
+  // (beside bridgeTreads), each such tip gets an unseen chamfer: a block across it, square to the corner's bisector,
+  // through the points his circle (radius r) touches, pushed out until he rests clear of both. It is kept only where it
+  // takes nothing but the tip from where he can stand (sampled), and where it makes no new sharp corner with any solid.
+  // Its top is the lower solid's, `block` as the lower is; never stood on; the eye, the ball and the map pass it. A solid
+  // that later moves, turns, changes height or is switched off (a door, a gate, a lift, a rising stone) switches its
+  // chamfers off. opts.keepGaps: a gap narrower than him with floor beyond it stays open (LBA1's maze). opts.avoid:
+  // [{ x, z, r }] (an exit's trigger): no chamfer within r + 0.8. Returns the chamfers added.
+  // (globalThis.__noFills: none, for the tests' A/B; a chamfer's `off`: switched off by a test)
+  smoothNotches(cols, { r = 0.4, keepGaps = false, avoid = [], maxAngle = 100 } = {}) {
+    if (globalThis.__noFills) return [];
+    const ok = (c) => c.enabled && !c.stair && !c.tread && !c.fill && !(c.ri > 0) && (c.type === 'box' || c.type === 'cyl') && Number.isFinite(c.top);
+    const S = cols.filter(ok); if (!S.length) return [];
+    const idx = new Map(S.map((c, i) => [c, i]));
+    const sd = (c, x, z) => {
+      if (c.type === 'cyl') return Math.hypot(x - c.x, z - c.z) - c.r;
+      const dx = x - c.x, dz = z - c.z, ex = Math.abs(dx * c.cos - dz * c.sin) - c.hw, ez = Math.abs(dx * c.sin + dz * c.cos) - c.hd;
+      return ex > 0 || ez > 0 ? Math.hypot(Math.max(ex, 0), Math.max(ez, 0)) : Math.max(ex, ez);
+    };
+    const grad = (c, x, z) => { const e = 1e-3, gx = sd(c, x + e, z) - sd(c, x - e, z), gz = sd(c, x, z + e) - sd(c, x, z - e), L = Math.hypot(gx, gz) || 1; return [gx / L, gz / L]; };
+    // (the solids that stop him with his feet at y: as stops(), switched-off ones too while they are tested)
+    const stopsAt = (c, y) => !c.stair && !((c.top <= y + STEP_UP && !(c.block && c.top > y + BLOCK_LOW)) || c.bottom > y + 1.7);
+    const live = (c) => c.enabled;
+    const lim = (c) => (c.block ? c.top - BLOCK_LOW : c.top - STEP_UP);
+    const around = (x, z, R) => {
+      const out = new Set();
+      for (let ix = Math.floor((x - R) / this.cell); ix <= Math.floor((x + R) / this.cell); ix++) for (let iz = Math.floor((z - R) / this.cell); iz <= Math.floor((z + R) / this.cell); iz++) for (const c of this.grid.get(this._key(ix, iz)) || NONE) if (live(c)) out.add(c);
+      return out;
+    };
+    // the floor he stands on at (x, z) where both a and b stop him (null: none, or the sea)
+    const floorAt = (x, z, a, b) => {
+      const yl = Math.min(lim(a), lim(b)) - 0.01;
+      const y = this._ground(x, z, yl - STEP_UP);
+      if (!(y < yl) || (y < WATER_FLOOR && !this._brick) || !stopsAt(a, y) || !stopsAt(b, y)) return null;
+      return y;
+    };
+    // the points round c's outline at distance r (every ~4 cm; once per solid)
+    const cache = new Map();
+    const contour = (c) => { let p = cache.get(c); if (!p) cache.set(c, p = outline(c, r)); return p; };
+    const outline = (c, off) => {
+      const pts = [], st = 0.04;
+      if (c.type === 'cyl') { const R = c.r + off, n = Math.max(16, Math.ceil(2 * Math.PI * R / st)); for (let i = 0; i < n; i++) { const t = (i / n) * 2 * Math.PI; pts.push([c.x + Math.sin(t) * R, c.z + Math.cos(t) * R]); } return pts; }
+      const L = [], hw = c.hw, hd = c.hd;
+      const seg = (x0, z0, x1, z1) => { const n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, z1 - z0) / st)); for (let i = 0; i < n; i++) L.push([x0 + (x1 - x0) * i / n, z0 + (z1 - z0) * i / n]); };
+      const arc = (cx, cz, a0) => { const n = Math.max(2, Math.ceil(off * Math.PI / 2 / st)); for (let i = 0; i < n; i++) { const t = a0 + (i / n) * Math.PI / 2; L.push([cx + Math.cos(t) * off, cz + Math.sin(t) * off]); } };
+      seg(hw + off, -hd, hw + off, hd); arc(hw, hd, 0); seg(hw, hd + off, -hw, hd + off); arc(-hw, hd, Math.PI / 2);
+      seg(-hw - off, hd, -hw - off, -hd); arc(-hw, -hd, Math.PI); seg(-hw, -hd - off, hw, -hd - off); arc(hw, -hd, 1.5 * Math.PI);
+      for (const [lx, lz] of L) pts.push([c.x + lx * c.cos + lz * c.sin, c.z - lx * c.sin + lz * c.cos]);
+      return pts;
+    };
+    // the tips between a and b: where his circle touches both, clear of every other solid, their faces > maxAngle apart
+    const tips = (a, b) => {
+      const out = [], pts = contour(a), reach = b.bound + r + 0.1;
+      let prev = null;
+      for (let i = 0; i <= pts.length; i++) {
+        const p = pts[i % pts.length];
+        if (Math.abs(p[0] - b.x) > reach || Math.abs(p[1] - b.z) > reach) { prev = null; continue; }
+        const f = sd(b, p[0], p[1]) - r;
+        if (prev && (prev.f < 0) !== (f < 0)) {
+          let p0 = prev.p, p1 = p, f0 = prev.f;
+          for (let k = 0; k < 12; k++) { const m = [(p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2], fm = sd(b, m[0], m[1]) - r; if ((fm < 0) === (f0 < 0)) { p0 = m; f0 = fm; } else p1 = m; }
+          const x = (p0[0] + p1[0]) / 2, z = (p0[1] + p1[1]) / 2;
+          const na = grad(a, x, z), nb = grad(b, x, z), ang = Math.acos(Math.max(-1, Math.min(1, na[0] * nb[0] + na[1] * nb[1]))) * 180 / Math.PI;
+          const y = ang > maxAngle ? floorAt(x, z, a, b) : null;
+          if (y != null) {
+            let free = true;
+            for (const c of around(x, z, r + 0.1)) if (c !== a && c !== b && stopsAt(c, y) && sd(c, x, z) < r - 0.02) { free = false; break; }
+            if (free) out.push({ x, z, y, na, nb, ang });
+          }
+        }
+        prev = { p, f };
+      }
+      return out;
+    };
+    const added = [];
+    const tryFill = (a, b, T) => {
+      const { x, z, y, na, nb } = T;
+      if (avoid.some((d) => Math.hypot(x - d.x, z - d.z) < d.r + 0.8)) return null;
+      let mx = na[0] + nb[0], mz = na[1] + nb[1]; const mL = Math.hypot(mx, mz);
+      if (mL < 1e-3) return null; mx /= mL; mz /= mL;   // (the bisector, out of the tip)
+      const ux = -mz, uz = mx;   // (along the chamfer)
+      const local = [...around(x, z, 2.5 + r)].filter((c) => stopsAt(c, y));
+      const free0 = (px, pz) => { for (const c of local) if (sd(c, px, pz) < r - 1e-3) return false; return true; };
+      // (LBA1's maze: a corridor narrower than him stays as it is)
+      if (keepGaps) for (let d = 0.6; d <= 1.6; d += 0.2) { const bx = x - mx * (r + d), bz = z - mz * (r + d); if (sd(a, bx, bz) > 0 && sd(b, bx, bz) > 0 && free0(bx, bz)) return null; }
+      const cm = na[0] * mx + na[1] * mz, qx = x - mx * r * cm, qz = z - mz * r * cm;   // (on the chord through his two touch points)
+      const top = Math.min(a.top, b.top), lower = a.top <= b.top ? a : b, bottom = Math.max(a.bottom, b.bottom);
+      for (let s = 0; s <= 0.5001; s += 0.05) {
+        // his rest square to the face: clear of both by 7 cm (the sweep counts what is within 4 cm)
+        const rx = qx + mx * (s + r), rz = qz + mz * (s + r);
+        if (sd(a, rx, rz) < r + 0.07 || sd(b, rx, rz) < r + 0.07) continue;
+        // the face's ends: 3 cm into a or b along it
+        const fx = qx + mx * s, fz = qz + mz * s;
+        const end = (sg) => { for (let t = 0; t <= 2.0; t += 0.01) { const px = fx + ux * t * sg, pz = fz + uz * t * sg; if (sd(a, px, pz) <= -0.03 || sd(b, px, pz) <= -0.03) return t; } return null; };
+        const t1 = end(1), t0 = end(-1);
+        if (t1 == null || t0 == null) return null;
+        const back = s + 0.12, cx = fx + ux * (t1 - t0) / 2 - mx * back / 2, cz = fz + uz * (t1 - t0) / 2 - mz * back / 2;
+        const f = { type: 'box', x: cx, z: cz, hw: (t1 + t0) / 2, hd: back / 2, rot: Math.atan2(-uz, ux), top, bottom, block: !!lower.block, noStand: true, seeThrough: true, noBall: true, camSkip: true, noCamOcc: true, fill: true };
+        f.cos = Math.cos(f.rot); f.sin = Math.sin(f.rot); f.bound = Math.hypot(f.hw, f.hd);
+        if (sd(f, x, z) > r - 0.02) continue;   // (it must cover the tip)
+        // it takes nothing but the tip: every spot he could stand on before and is kept from now lies in the tip
+        const far = 1.3 * (s + r) + 0.1;
+        let bad = f.bound > 2.5;
+        for (let lx = -f.hw - r; lx <= f.hw + r && !bad; lx += 0.05) for (let lz = -f.hd - r; lz <= f.hd + r; lz += 0.05) {
+          const px = cx + lx * f.cos + lz * f.sin, pz = cz - lx * f.sin + lz * f.cos;
+          if (sd(f, px, pz) >= r || Math.hypot(px - x, pz - z) <= far || !free0(px, pz)) continue;
+          bad = true; break;
+        }
+        if (bad) return null;
+        // no new sharp corner with any solid (with a and b, flat-faced, its corners are the bisector's: under 90°)
+        this.add(f);
+        let sharp = false;
+        for (const c of around(f.x, f.z, f.bound + r + 0.1)) if (c !== f && ok(c) && tips(f, c).length) { sharp = true; break; }
+        if (sharp) { this.remove(f); continue; }
+        // (switched off with either solid, or when either moves)
+        const snap = [a, b].map((c) => [c, c.x, c.z, c.rot || 0, c.top, c.r, c.hw]);
+        f.off = false;
+        Object.defineProperty(f, 'enabled', { configurable: true, get() { if (this.off) return false; for (const [c, x, z, rt, t, rr, hw] of snap) if (!c.enabled || c.x !== x || c.z !== z || (c.rot || 0) !== rt || c.top !== t || c.r !== rr || c.hw !== hw) return false; return true; } });
+        return f;
+      }
+      return null;
+    };
+    for (const a of S) {
+      const seen = new Set();
+      for (const k of a._cells) for (const b of this.grid.get(k) || NONE) {
+        if (b === a || seen.has(b) || !ok(b)) continue; seen.add(b);
+        const ib = idx.get(b); if (ib !== undefined && ib < idx.get(a)) continue;
+        if (Math.hypot(a.x - b.x, a.z - b.z) > a.bound + b.bound + 2 * r + 0.1) continue;
+        if (Math.max(a.bottom, b.bottom) - 1.7 >= Math.min(lim(a), lim(b))) continue;   // (no floor both stop him on)
+        for (const T of tips(a, b)) {
+          if (added.some((f) => sd(f, T.x, T.z) < r - 0.02)) continue;   // (another chamfer fills it already)
+          const f = tryFill(a, b, T); if (f) added.push(f);
+        }
+      }
+    }
+    return added;
+  }
+
+  // take a collider out (NOTCHES-275: a chamfer tried and not kept)
+  remove(c) {
+    for (const k of c._cells || []) { const arr = this.grid.get(k); const i = arr ? arr.indexOf(c) : -1; if (i >= 0) arr.splice(i, 1); }
+    const i = this.colliders.lastIndexOf(c); if (i >= 0) this.colliders.splice(i, 1);
+  }
+
   // Standing on bare terrain steeper than walkable? Returns the downhill direction (actors slide and can't
   // jump from there — otherwise a cliff can be climbed by hopping from one steep landing to the next).
   steepAt(x, z, y = Infinity, limit = MAX_SLOPE * 1.35) {

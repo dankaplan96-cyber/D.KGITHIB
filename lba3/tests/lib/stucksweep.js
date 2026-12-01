@@ -84,11 +84,11 @@
     return { free: 180 - a, pair };
   };
   let reached = null;
-  const notchesFrom = (s) => {
+  const notchesFrom = (s, dirs = [0, 1, 2, 3, 4, 5, 6, 7]) => {
     const out = [], beh = H.behaviour;
     H.behaviour = 'normal';
     try {
-      for (let k = 0; k < 8; k++) {
+      for (const k of dirs) {
         place(s.x, s.y, s.z, k * Math.PI / 4);
         let px = H.pos.x, pz = H.pos.z, still = 0;
         for (let t = 0; t < 0.6; t += DT) {
@@ -126,6 +126,31 @@
   };
   window.SW = {
     v182,
+    // NOTCHES-275: the known notches only, fast. For each [x, z] he is walked straight at it from 0.4 and 0.8 m off in
+    // each of the sweep's 8 ways (on the ground at its level); every stop within 0.6 m of it that the sweep would list
+    // is returned. off: the chamfers switched off (the A/B: the same spots as they were)
+    probe(id, pts, { off = false } = {}) {
+      const where = SW.enter(id);
+      if (where !== id) return { id, err: 'not entered: ' + where };
+      const fills = PH.colliders.filter((c) => c.fill);
+      for (const f of fills) f.off = !!off;
+      reached = null;
+      const y0 = H.pos.y, out = [];
+      try {
+        for (const [x, z] of pts) {
+          const ys = [...new Set([PH.groundAt(x, z, PH.terrain.heightAt(x, z) + 1.5), PH.groundAt(x, z, y0 + 2.5)].filter(Number.isFinite).map((v) => +v.toFixed(2)))];
+          const hit = [];
+          for (const y of ys) for (let k = 0; k < 8; k++) for (const d of [0.4, 0.8]) {
+            const a = k * Math.PI / 4, sx = x - Math.sin(a) * d, sz = z - Math.cos(a) * d, sy = PH.groundAt(sx, sz, y + 0.6);
+            if (!Number.isFinite(sy) || Math.abs(sy - y) > 0.6 || near(sx, sz, sy, H.radius)) continue;
+            for (const n of notchesFrom({ x: sx, y: sy, z: sz }, [k])) if (Math.hypot(n.x - x, n.z - z) < 0.6) hit.push(n);
+          }
+          const f = fills.filter((c) => Math.hypot(c.x - x, c.z - z) < 1.2).length;
+          out.push({ x, z, n: hit.length, angle: hit.length ? Math.min(...hit.map((h) => h.angle)) : null, held: hit.some((h) => h.held), fills: f, pair: hit[0]?.pair || null });
+        }
+      } finally { for (const f of fills) f.off = false; }
+      return { id, fills: fills.length, pts: out };
+    },
     // the areas the game builds: outdoor areas and rooms (regions.js), and Citadel
     areas() { return ['citadel', ...[...G.regions.of.keys()]].map((id) => { const c = id === 'citadel' ? { outdoor: true } : G.regions.centreOf(id); return { id, outdoor: !!c?.outdoor }; }); },
     enter(id) {
