@@ -18,8 +18,9 @@ const walk = (q, where, sky = null) => ev(([q, where, sky]) => {
   window.__ls?.sky?.pin(sky);
   let path;
   if (where === 'town') {
-    G.enterRoom(null, { x: -42, z: -4 }, true); P.settle(); G.step(0.5);
-    path = [[-42, -4], [-60, 8], [-80, 24], [-100, 38], [-113, 44], [-90, 30], [-60, 10], [-30, -10], [-42, -4]];
+    if (G.room) G.exitRoom({ x: -42, z: -4, a: 0 }, true, true); else G.enterRoom(null, { x: -42, z: -4 }, true);   // (out of the house for certain: enterRoom(null) from the house left him in it, walking the town's path in the house's space)
+    P.settle(); G.step(0.5);
+    path = sky ? [[-42, -4], [-60, 8], [-74, 19], [-60, 8], [-42, -4]] : [[-42, -4], [-60, 8], [-80, 24], [-100, 38], [-113, 44], [-90, 30], [-60, 10], [-30, -10], [-42, -4]];   // (at night a shorter walk, each frame drawn: the lamps' markers and their term are set as the frame is drawn)
   } else {
     G.enterRoom('house', null, true); P.settle(); G.step(0.5);
     const R = G.room, pts = [...(R.searches || []), ...(R.exits || [])].map((s) => [s.x, s.z]);
@@ -35,7 +36,7 @@ const walk = (q, where, sky = null) => ev(([q, where, sky]) => {
       h.pos.x = x0 + (x1 - x0) * j / n; h.pos.z = z0 + (z1 - z0) * j / n;
       if (where === 'town') h.pos.y = G.physics.groundAt(h.pos.x, h.pos.z); else h.pos.y = y;
       h.vel?.set?.(0, 0, 0);
-      G.step(1 / 30); frames++;
+      G.step(1 / 30); frames++; if (sky) G.renderer.render();
       if ((G.room?.id || null) !== (room || null)) G.enterRoom(room || null, { x: h.pos.x, z: h.pos.z }, true);   // (a door on the path)
       L.forEach((l, i) => {
         const a = prev[i], moved = a.p.distanceToSquared(l.position) > 1e-4;

@@ -32,7 +32,7 @@ code. **Automated runtime only (SwiftShader)** means a test bot drove it in head
     the stamps.
 - **The hint-ladder rule** (round 1): every puzzle ends in a rung that gives the answer plainly, so nobody is stuck.
 
-## 2. What was built (behind `?puzzles207=1`)
+## 2. What was built (behind `?puzzles207=1`; the default since APPROVALS-1, §7)
 
 The switch is `src/game/puzzles207.js`. With nothing in the URL, or `?puzzles207=old`, the game is exactly as before.
 To make it the default, change the one line the file names.
@@ -255,6 +255,19 @@ reading a mark. Row B: before (Nara's first line, she stamps on asking); after: 
    open sky) may read oddly. Keep them, or reword them as what the keeper watched from each window (first light, the
    tide on the rocks, the first star) rather than what is there?
 6. **"(static)"** is inside Baldino's spoken line `p207_radio_cut`: the dub should play static there, not say the word.
+
+## 7. APPROVALS-1 (the user, 1.12): on by default
+
+- **The switch**: `src/game/puzzles207.js` now reads `!/[?&]puzzles207=old\b/.test(Q)`. Nothing in the URL (or
+  `?puzzles207=1`) is the puzzle; `?puzzles207=old` is the game as it was. The `P207` copies in `tests/chapter2.mjs`
+  and `tests/chapter9.mjs` read `!/puzzles207=old/` the same way (as `chapter4.mjs` does for 205).
+- **The suites named in §5**:
+  - `tests/playthrough/06-zeelich.mjs` (Zoé at the dials): reads the three marks first (E at each, `kind: 'p207mark'`),
+    then the dials and the microphone with `kind: 'c2dial'` / `'c2mic'`, so a mark's nearer prompt cannot take the E;
+  - `tests/playthrough/12-council.mjs` (the 'Nara' step) and `tests/zeelich-life.mjs` (chapter 9's first talk): when
+    the Show Nara menu opens, the carbon of test 14 is picked (by its name, English or Hebrew); with no carbon in the
+    save (no bore test) or `=old` she stamps on asking, as before.
+- No line was changed; no new line (Hebrew unchanged, `dialogue-check` PASS).
 
 ## Resumable checkpoint
 

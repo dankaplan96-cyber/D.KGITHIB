@@ -30,7 +30,7 @@ Chromium. Nobody has played any of it.
   - the cliffs: `world.js` (the target and the stones), `main.js` (`ballHitTest`, `ballAimTargets`, `hitTarget`) and
     Mira's `c1_mira_map` in `story/chapter1.js`.
 
-## 2. What was built (behind `?puzzles206=1`)
+## 2. What was built (behind `?puzzles206=1`; the default since APPROVALS-1, §8)
 
 The switch is `src/game/puzzles206.js`. With nothing in the URL, or `?puzzles206=old`, the game is exactly as before.
 To make it the default, change the one line the file names.
@@ -92,6 +92,7 @@ better". This is **not** behind the switch: the lid's look and its opening are t
   - Each half has its planks, two iron bands, a ring to pull it by and one hinge mid-way along its outer edge
     (z = ±0.93 m from the middle).
   - The hinges are at the front and back, so the halves clear the roof's posts (at ±x) and the beam overhead.
+    (LID-AWAY, §8: the front half now hangs from the seam under the back half; nothing swings up toward the front.)
   - The padlock's hasp lies across the seam (0.55 m east of the middle, clear of the bucket's rope).
 - **The opening**: on the kick, both halves swing up and outward together. The swing takes 0.55 s with a small
   overshoot, as the one lid's did. They rest at 102 degrees, past upright, each leaning away from the shaft.
@@ -294,6 +295,44 @@ shots are not committed).
 4. **The cliffs' E-look** names the taut rope outright. It is the "observe" path for a player who walks up to each
    post. Is that too easy, or should the look only describe the post, leaving the rope to the eye and the gust?
 5. **The gust's rate** is every 9 to 13 s near the targets. Too often, or too rare?
+
+## 8. APPROVALS-1 (the user, 1.12): on by default; the lid opens away from Twinsen
+
+- **The switch**: `src/game/puzzles206.js` now reads `!/[?&]puzzles206=old\b/.test(Q)`. Nothing in the URL (or
+  `?puzzles206=1`) is the puzzle; `?puzzles206=old` is the game as it was. The suites' `P206` copies (prologue,
+  well-town, chapter1) read `!/puzzles206=old/` the same way.
+- **The playthrough segments** named in the checkpoint take the switch's route:
+  - `01-prologue-surface.mjs` "the lid: a kick" walks to the weak hinge's side (`w.x + 0.3, w.z − 1.65`) first;
+  - `04-project-valves.mjs` "cliffs: the target" already throws at `world.target` and tries six spots; unchanged.
+- **LID-AWAY** (the user: the lid opened "into Twinsen's face"; earlier versions opened away so he could stand in front).
+  Before, the front half was hinged on its own front edge and swung up toward the front, where he pulls, kicks and stands.
+  Now both halves end up on the far side (+z, where Gilbert and Mira stand):
+  - the back half is as before: hinged on its outer edge, it swings up and back to 102°, leaning away from the shaft;
+  - the front half is hinged to the back half along the seam, on the underside. As the back half rises, the front
+    half's front edge stays on the rim and slides back; then it hangs from the seam under the back half, 69° from level
+    (`FRONT_HANG`). Nothing rises over the front of the rim; the shaft is open from the front when it is done;
+  - `lidOpenTo(k)` (`story/prologue.js`): `pivots[0].rotation.x` is the back half's lift (`LID_OPEN · k`, the tests'
+    `lid.pivot`, as before); `pivots[1]` is a child of the back half and its `rotation.x` is its turn against it;
+  - the swing time (0.55 s), the overshoot, `setLid`, a load (set open directly) and the way down are unchanged.
+- **The weak hinge** is now the front half's strap hinge: a knuckle on the seam (0.2 m west of the middle, clear of the
+  bucket's rope), a long flaking strap across the front half to near the front rim, a short leaf on the back half. The
+  squeak and the flakes come from the strap's front end (0.6 m in front of the middle). The kick arc is unchanged:
+  within 55° of the front (−z) bearing, the front half's side. The back half's own hinge (dark iron) is the sound one.
+  The lines are unchanged; with `?puzzles206=old` both hinges are dark iron.
+- **Clearance** (a sampled sweep of both halves through the whole swing, the overshoot included, against
+  `town.js well()`: posts 0.14 m at ±1.0 m, the beam r 0.07 m at 1.75 m, the roof's slabs, the shaft's wall r 0.88 m):
+  - the beam: 0.17 m clear at worst; the roof: 0.33 m;
+  - the hanging half never below the rim's top over the stone;
+  - the posts: only the shut lid's own overlap (its rim, R 0.97, passes 4 cm into the posts' inner faces at 0.93 m: as
+    before this change) during the first ~14° of the lift; clear after.
+  - Not clear: the bucket's rope (1.2 cm, at the middle) passes through the front half for part of the swing, as it
+    passed through the old front half's seam edge.
+  - Rejected first: turning the lid's split 45° alone (the halves then swing through a post or the beam for most of
+    the swing), and folding the front half over the top of the back half (it passes 3–6 cm through the beam).
+- **Pictures**: `captures/puzzles-206/lid-away.jpg`: before and after, shut, a third, two thirds, open; from the play
+  camera in front of the well, from the kick spot, and from the side (the halves' profile).
+- **The test**: `tests/puzzles206.mjs` A OFF reads the lid's world box every frame of the swing: never further to the
+  front, nor higher over its front third, than shut; at rest both halves behind the middle.
 
 ## Resumable checkpoint
 
