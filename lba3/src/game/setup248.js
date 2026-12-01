@@ -1,9 +1,10 @@
 // SETUP-248 (P248, the user 30.11: "at the start of the game, as part of the tutorial, let the player choose the camera,
 // its distance, and clear customization of what controls the game — with an explanation of what each choice does").
 //
-// Quick Setup: one screen when control first comes back after the opening film of a NEW game (story/prologue.js
-// afterOpening; never over the film), skippable (Use Defaults), shown once, and reachable again from Settings (a button
-// beside Back). Off by default: ?setup248=1.
+// Quick Setup: one screen on the first New Game of a new profile, shown BEFORE the opening film (the user, 1.12:
+// "approved, before the film"), so the language and the text size it sets are the film's subtitles' too. Skippable (Use
+// Defaults), shown once, and reachable again from Settings (a button beside Back). On by default; ?setup248=old: the
+// game before it (never shown, no Settings button).
 //
 // One source of truth: every choice but Device is the very setting Settings edits (`.seg[data-setting]` chips, set by
 // main.js's one click handler and lit by syncSettingsUI). Device is not a stored setting: it is a preview of the keys or
@@ -11,21 +12,32 @@
 // picking it sets Movement and Camera to what that device gets in play (main.js controlsByDevice), as picking up that
 // device would. With a pad, the pad's Button Names setting (padGlyphs) is offered too.
 //
-// Who sees it: a profile with no stored settings when the game first starts with the switch on (settings.setupDue, set
-// in main.js before anything is stored), on its first New Game; it is marked seen (settings.setupSeen) as it opens.
-// A player with settings from before, an old save, Continue and Load never see it unless they open it from Settings.
+// Who sees it: a profile with no stored settings when the game first starts (settings.setupDue, set in main.js before
+// anything is stored), on its first New Game; it is marked seen (settings.setupSeen) as it opens. A player with settings
+// from before, an old save, Continue and Load never see it unless they open it from Settings.
 //
-// While it is up the game waits (state 'pause', the HUD hidden); Back / Esc / the pad's B or Menu close it keeping the
-// choices, as Settings' Back does. Keys: ↑ ↓ (d-pad, stick) move between rows, ← → change the row's choice, Enter / A
-// picks the next one; the mouse or a touch picks directly. The camera rows have a small drawing of where the camera sits
-// (an illustration, not the game's view: the house is a room, whose camera is its own whatever the choice).
-// HE-LTR: in Hebrew only the words turn (css/style.css's plaintext rule); rows, the choices' order and buttons as in English.
+// The first run (main.js startNew → firstRun): New Game on the title (or its confirmation, or a reload into a new game)
+// opens it over the title's backdrop, its music still playing; nothing of the new game has started (the autosave is
+// untouched). It opens on Start, so a quick Enter / A goes straight on with the defaults and never changes the language.
+// Start or Use Defaults: the screen goes and the new game starts (the opening film, or ?nocine's house). Back / Esc /
+// the pad's B or Menu: back to the title menu, the choices kept (New Game again starts the game; the screen is seen).
+// From Settings: Back / Done return to Settings, as Settings' own pages do.
+// Keys: ↑ ↓ (d-pad, stick) move between rows, ← → change the row's choice, Enter / A picks the next one; the mouse or a
+// touch picks directly. The camera rows have a small drawing of where the camera sits (an illustration, not the game's
+// view). HE-LTR: in Hebrew only the words turn (css/style.css's plaintext rule); rows, the choices' order and buttons as
+// in English.
+//
+// Tests: the harness (tests/lib/boot.mjs launch, tests/README.md) sets window.__setup248 = 'skip' before the page loads,
+// so a fresh test profile's New Game goes straight to the game as before; the Settings button stays. Only the Quick
+// Setup's own suites (and opening.mjs's one case) ask for it.
 import { t } from './i18n.js';
 import { keyFor, keyLabel, padName } from '../engine/input.js';
 import { padGlyph, Glyphs } from './padglyph.js';
 import './text/setup248.js';
 
-export const SETUP248 = typeof location !== 'undefined' && /[?&]setup248=1\b/.test(location.search);
+export const SETUP248 = typeof location === 'undefined' || !/[?&]setup248=old\b/.test(location.search);
+// (the test harness's request: no first run on a fresh profile; the screen and its Settings button are still there)
+export const SETUP248_FIRST = SETUP248 && !(typeof window !== 'undefined' && window.__setup248 === 'skip');
 // the defaults Use Defaults restores (main.js's own defaults for these settings; the language is left as chosen)
 export const SU_DEFAULTS = { camera: 'follow', camDist: 'far', controls: 'classic', autoControls: 'on', textSize: 'normal', padGlyphs: 'auto' };
 // what Controls by Device gives each device in play (main.js controlsByDevice)
@@ -144,10 +156,12 @@ export class Setup248 {
   items() { return this.el ? [...this.el.querySelectorAll('.su-row, .menu button')].filter((e) => !e.classList.contains('hidden')) : []; }
 
   // ---- open / close
-  // the first run: called when control first comes back in a new game (story/prologue.js afterOpening)
-  firstRun() {
+  // the first run: main.js startNew asks before anything of a new game starts; `go` starts it (once the screen closes
+  // with Start or Use Defaults). True: the screen is up, the new game waits for it
+  firstRun(go) {
     const s = this.g.settings;
     if (!this.el || !s.setupDue || s.setupSeen) return false;
+    this.go = go;
     this.open(true);
     return true;
   }
@@ -158,8 +172,8 @@ export class Setup248 {
     this.first = first;
     this.dev = devOf(g, g.input.lastDevice); this._ld = g.input.lastDevice;
     if (first) {
-      g.pausedFrom = g.state === 'pause' ? g.pausedFrom || 'play' : g.state;   // (what Start returns to, as Resume does)
-      g.setState('pause');   // (the world waits; a story's change of state meanwhile is kept for Start: main.js setState)
+      // (over the title's backdrop, before the film: the state stays the title's — its camera and music go on, menuNav
+      //  drives this screen — and the title's menu goes; selected: Start)
       g.menuStack = [];
       g.showScreen('setup');
     } else g.openChild('setup');
@@ -167,16 +181,25 @@ export class Setup248 {
     this.el.querySelector('.su-scroll').scrollTop = 0;
     g.input.clearEdges?.();
     g.syncSettingsUI();   // (the chips lit from the settings in use; it calls sync)
+    // (selected: Start, counted once sync has hidden the rows this device does not show)
+    if (first) { g.menuSel = Math.max(0, this.items().findIndex((e) => e.dataset.act === 'su_start')); g.focusMenu(true); }
   }
-  close() {
+  // Start / Done / Use Defaults (go: the first run's new game starts); `back`: Back / Esc / B (the first run: the title)
+  close(back = false) {
     const g = this.g;
     g.input.clearEdges?.();
     if (!this.first) { g.closeChild(); return; }   // (from Settings: back to it, its Quick Setup button selected)
     this.first = false;
+    const go = this.go; this.go = null;
+    if (back || !go) {
+      g.showScreen('title');
+      g.menuSel = Math.max(0, g.menuButtons().findIndex((b) => b.dataset.act === 'new'));
+      g.focusMenu();
+      return;
+    }
     g.hideScreens();
-    const back = g.pausedFrom; g.pausedFrom = null;
-    g.setState(back && back !== 'pause' ? back : 'play');
-    g.input.clearEdges?.();   // (the key that closed it does nothing in play)
+    go();
+    g.input.clearEdges?.();   // (the key that closed it does nothing in the film or in play)
   }
   defaults() {
     const g = this.g;
@@ -209,7 +232,7 @@ export class Setup248 {
     // pair (main.js controlsByDevice ran before this) shows in the rows
     if (i.lastDevice !== this._ld) { this._ld = i.lastDevice; this.dev = devOf(g, i.lastDevice); this.sync(); }
     if (g.time - this.openT < GRACE) { i.clearEdges?.(); return false; }
-    if (i.menu('back')) { g.audio?.play?.('select'); this.close(); return true; }
+    if (i.menu('back')) { g.audio?.play?.('select'); this.close(true); return true; }
     if (!btns.length) return false;
     const it = btns[g.menuSel], ok = i.menu('ok');
     const dir = i.menu('right') ? 1 : i.menu('left') ? -1 : 0;
