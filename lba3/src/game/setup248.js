@@ -51,7 +51,9 @@ const CSS = `
 #setup { gap: 10px; }
 #setup h1 { font-size: clamp(24px, 3.6vw, 36px); }
 #setup p.su-sub { max-width: 760px; font-size: 15px; line-height: 1.4; text-shadow: 1px 1px 0 #000, 0 0 6px #000; }
-#setup .su-panel { display: flex; flex-direction: column; width: min(780px, 100%); flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.5) transparent; text-align: start; background: rgba(0, 0, 0, 0.6); }
+#setup .su-panel { display: flex; flex-direction: column; width: min(780px, 100%); flex: 0 1 auto; min-height: 0; text-align: start; background: rgba(0, 0, 0, 0.6); }
+/* (the rows scroll inside the frame, as Settings' pages do: the frame's corner marks stay outside the scroller) */
+#setup .su-scroll { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.5) transparent; }
 #setup .su-row { position: relative; display: grid; grid-template-columns: minmax(104px, 22%) 1fr; align-items: center; column-gap: 14px; padding: 7px 14px; border-top: 1px solid rgba(255, 255, 255, 0.1); }
 #setup .su-row:first-child { border-top: 0; }
 #setup .su-label { font-size: 16px; font-weight: 700; color: var(--ink); text-shadow: 1px 1px 0 #000; }
@@ -120,7 +122,7 @@ export class Setup248 {
     const st = document.createElement('style'); st.id = 'setup248-css'; st.textContent = CSS; document.head.append(st);
     const el = document.createElement('div');
     el.id = 'setup'; el.className = 'screen hidden'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-labelledby', 'su-h');
-    el.innerHTML = `<h1 id="su-h"></h1><p class="su-sub"></p><div class="su-panel lba-frame">${ROWS}</div>
+    el.innerHTML = `<h1 id="su-h"></h1><p class="su-sub"></p><div class="su-panel lba-frame"><div class="su-scroll">${ROWS}</div></div>
       <div class="menu su-menu"><button data-act="su_defaults"></button><button data-act="su_start"></button></div>`;
     document.querySelector('#settings')?.after(el);
     this.el = el;
@@ -162,7 +164,7 @@ export class Setup248 {
       g.showScreen('setup');
     } else g.openChild('setup');
     this.openT = g.time;
-    this.el.querySelector('.su-panel').scrollTop = 0;
+    this.el.querySelector('.su-scroll').scrollTop = 0;
     g.input.clearEdges?.();
     g.syncSettingsUI();   // (the chips lit from the settings in use; it calls sync)
   }

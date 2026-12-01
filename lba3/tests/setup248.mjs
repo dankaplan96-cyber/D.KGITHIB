@@ -38,7 +38,7 @@ if (ONLY.includes('A')) {
     for (const b of el.querySelectorAll('.cards small')) if (b.offsetParent && b.scrollHeight > b.clientHeight + 1 && getComputedStyle(b).overflow === 'hidden') bad.push(['cut', b.textContent]);
     return bad;
   });
-  const lastInView = () => ev(() => { const k = game.setup248.items().findIndex((e) => e.dataset.su === 'camDist'); game.menuSel = k; game.focusMenu(true); const p = document.querySelector('#setup .su-panel').getBoundingClientRect(), r = document.querySelector('#setup [data-su="camDist"]').getBoundingClientRect(); const v = [Math.round(p.top), Math.round(p.bottom), Math.round(r.top), Math.round(r.bottom)]; game.menuSel = 0; game.focusMenu(true); return v; });
+  const lastInView = () => ev(() => { const k = game.setup248.items().findIndex((e) => e.dataset.su === 'camDist'); game.menuSel = k; game.focusMenu(true); const p = document.querySelector('#setup .su-scroll').getBoundingClientRect(), r = document.querySelector('#setup [data-su="camDist"]').getBoundingClientRect(); const v = [Math.round(p.top), Math.round(p.bottom), Math.round(r.top), Math.round(r.bottom)]; game.menuSel = 0; game.focusMenu(true); return v; });
   const inView = (v) => v[2] >= v[0] - 1 && v[3] <= v[1] + 1;
   await open(page, '?nocine&setup248=1');
   const boot = await ev(() => ({ due: game.settings.setupDue, btn: !!document.querySelector('#settings .menu [data-act="su_open"]'), screen: !!document.querySelector('#setup') }));
@@ -54,7 +54,7 @@ if (ONLY.includes('A')) {
   check('A: the defaults are lit: English, Normal, Keyboard + mouse, Classic, Follow, Far', await ev(() => ['lang', 'textSize', 'controls', 'camera', 'camDist'].map((k) => document.querySelector(`#setup .seg[data-setting="${k}"] button.on`)?.dataset.v).join() + ',' + document.querySelector('#setup .su-dev button.on')?.dataset.dev) === 'en,normal,classic,follow,far,kbd');
   await shot('en-kbd');
   check('A: 960×540, English: nothing cut or outside the window', (await fits()).length === 0, await fits());
-  const sc = await ev(() => { const p = document.querySelector('#setup .su-panel'); return [p.scrollHeight, p.clientHeight]; });
+  const sc = await ev(() => { const p = document.querySelector('#setup .su-scroll'); return [p.scrollHeight, p.clientHeight]; });
   check('A: 960×540, keyboard, normal text: every row in view without scrolling', sc[0] <= sc[1] + 1, sc);
   // held keys do nothing to the world
   const p0 = await ev(() => [game.hero.pos.x, game.hero.pos.z]);
