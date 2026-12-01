@@ -236,7 +236,7 @@ export class Environment {
     this.water.renderOrder = 2;
     this.water.frustumCulled = false;
     scene.add(this.water);
-    if (W260.on) W260.build(this, WATER_VS);   // (WATER-260, ?water260=1: the clear sea's material on the same mesh and uniforms; off, nothing)
+    if (W260.on) W260.build(this, WATER_VS, terrain, PAL);   // (WATER-260: the clear sea's material on the same mesh and uniforms; WATER-265: its own shore texture from the terrain; ?water260=old: nothing)
 
     // Rain streaks around the camera (LBA2 also draws rain as lines: 3DEXT/LINERAIN.ASM)
     const N = 2400;

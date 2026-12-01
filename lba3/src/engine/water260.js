@@ -34,10 +34,11 @@ import { LS } from './lightspec.js';
 
 const Q = typeof location !== 'undefined' ? location.search : '';
 export const W260 = { on: !/[?&]water260=old\b/.test(Q), q: 'high', retro: false, active: false, fish: [], wetMats: [], stats: {} };
-// (the wet line: its own switch on top, `&w260line=1`: it cost 3 programs (the cliff rocks' and two sea-wall variants)
-//  and was not shown to read from the play camera in the automated pictures, so it is left out of the default pass)
-W260.wetLine = W260.on && /[?&]w260line=1\b/.test(Q);
+// (the wet line: 3 programs (the cliff rocks' and two sea-wall variants). WATER-265: on by default (the user, 1.12:
+//  "keep it"); `&w260line=0` leaves it out)
+W260.wetLine = W260.on && !/[?&]w260line=0\b/.test(Q);
 if (typeof window !== 'undefined' && W260.on) window.__w260 = W260;
+const RIPPLE = 0.32;   // (WATER-265: the ripples' tilt)
 const LUM = (c) => 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
 const smooth = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
 
@@ -45,7 +46,8 @@ const smooth = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
 const WATER_FS = /* glsl */`
 uniform float uTime, uStorm, uFlash, uSize, uSegs, uShade, uRefl; uniform vec2 uOrigin; uniform vec3 uSunDir, uDeep, uShallow, uSky; uniform sampler2D uHeight, uSea, uCaus;
 uniform vec4 uW1;     // [seabed detail (High 1, Medium 0), rain, night, caustics]
-uniform vec4 uW2;     // [light level, -, -, -]
+uniform vec4 uW2;     // [light level, ripples, -, -]
+uniform vec4 uEdge;   // [a basin's open side: 0 none, 1 along x, 2 along z; where the water ends; where it is whole]
 uniform vec4 uGlit;   // [towards the low sun or the moon (world), strength]
 uniform vec3 uGlitC, uZen, uSunC;
 varying vec3 vWorld; varying vec3 vNormal;
@@ -73,25 +75,37 @@ vec3 rings(vec2 p, float t, float amt){
 void main(){
   vec2 uv = (vWorld.xz - uOrigin) / uSize;
   vec2 tuv = (uv * uSegs + 0.5) / (uSegs + 1.0);
-  float ground = texture2D(uHeight, tuv).r * 30.0 - 10.0;
-  if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) ground = -10.0;
+  // (WATER-265: the ground's height in metres and the distance to the shore line, both read smooth from one half-float
+  //  texture: the 8-bit heights' 12 cm steps made the stepped foam line; off the map, open sea)
+  vec2 gs = texture2D(uHeight, tuv).rg;
+  if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) gs = vec2(-10.0, 16.0);
+  float ground = gs.x, sd = gs.y;
   float depth = max(vWorld.y - ground, 0.0);
   vec3 V = normalize(cameraPosition - vWorld);
-  vec3 nrm = normalize(vNormal);
+  // WATER-265: one ripple family over all the water, shallow or deep: two drifting reads of the ripples' normal (the
+  // caustics' texture's other channels); the same reads' web gives the deep water its own drifting light
+  vec2 rp = vWorld.xz * 0.085;
+  vec4 r1 = texture2D(uCaus, rp + vec2(uTime * 0.016, uTime * 0.010));
+  vec4 r2 = texture2D(uCaus, rp * 1.71 + vec2(-uTime * 0.012, uTime * 0.019) + 0.41);
+  vec2 rip = ((r1.gb - 0.5) + (r2.gb - 0.5) * 0.75) * uW2.y;
+  vec3 nrm = normalize(normalize(vNormal) + vec3(rip.x, 0.0, rip.y));
   vec3 rr = vec3(0.0);
   if (uW1.y > 0.01) { rr = rings(vWorld.xz, uTime, uW1.y); nrm = normalize(nrm + vec3(rr.x, 0.0, rr.y)); }
-  // painted sea texture, two layers drifting against each other (as today's)
-  vec2 suv = vWorld.xz * 0.05;
-  vec3 s1 = texture2D(uSea, suv + vec2(uTime * 0.012, uTime * 0.007)).rgb;
-  vec3 s2 = texture2D(uSea, suv * 1.6 + vec2(-uTime * 0.009, uTime * 0.013)).rgb;
-  vec3 seaTex = (s1 + s2) * 0.5;
   float fres = pow(1.0 - max(dot(nrm, V), 0.0), 4.0);
-  vec3 tint = mix(uShallow, uDeep, smoothstep(0.3, 6.0, depth));   // (1.12, the user: the deep part to match the shallows: a longer, smoother deepening)
-  // the painted streaks fade in the shallows, where the seabed is the picture
-  float shade = uShade * 0.3 * smoothstep(0.4, 2.2, depth);   // (1.12, the user: the old painted streaks were loud in the deep water: a third of them)
-  vec3 clearCol = tint * mix(1.0, dot(seaTex, vec3(0.2126, 0.7152, 0.0722)) * 3.6, shade);
-  vec3 col = mix(clearCol, tint * seaTex * 2.2, uStorm);
-  // the sky in the water: today's horizon colour; at night the dark zenith and the stars
+  // the colour deepens smoothly with the depth (no band: no step anywhere in it)
+  vec3 tint = mix(uShallow, uDeep, 1.0 - exp(-depth * 0.34));
+  vec3 col = tint;
+  // (the old painted streaks: only a storm's sea keeps them; a clear sea reads no painted texture at all)
+  if (uStorm > 0.001) {
+    vec2 suv = vWorld.xz * 0.05;
+    vec3 s1 = texture2D(uSea, suv + vec2(uTime * 0.012, uTime * 0.007)).rgb;
+    vec3 s2 = texture2D(uSea, suv * 1.6 + vec2(-uTime * 0.009, uTime * 0.013)).rgb;
+    col = mix(tint, tint * (s1 + s2) * 1.1, uStorm);
+  }
+  // the deep water's light: the shallows' caustic web, drifting in the water where the seabed no longer shows
+  float web = smoothstep(0.2, 0.8, r1.r * r2.r) * 0.75 + 0.25 * r1.r;
+  col += uSunC * web * uW1.w * 0.5 * smoothstep(0.6, 3.2, depth);
+  // the sky in the water: the horizon's colour; at night the dark zenith and the stars
   vec3 R = reflect(-V, nrm);
   vec3 skyR = uSky;
   if (uW1.z > 0.01) {
@@ -100,11 +114,11 @@ void main(){
     float sr = h3(sc);
     if (sr > 0.992) skyR += vec3(0.9, 0.95, 1.0) * smoothstep(0.3, 0.0, length(sf)) * (0.5 + 0.5 * sin(uTime * (1.0 + 2.0 * sr) + sr * 40.0)) * uW1.z * smoothstep(0.03, 0.3, R.y) * 1.4;
   }
-  col = mix(col, skyR, clamp(fres * 0.5 + 0.12 * uW1.z, 0.0, uRefl));
-  // how much water the view crosses: the seabed shows near the shore, today's opaque sea by 3.6 m
+  col = mix(col, skyR, clamp(fres * 0.55 + 0.12 * uW1.z, 0.0, uRefl));
+  // how much water the view crosses: the seabed shows through the shallows, fading smoothly; opaque by 3.9 m
   float path = depth / max(V.y, 0.25);
-  float alpha = mix(0.14, 1.0, 1.0 - exp(-path * 0.42));
-  alpha = max(alpha, smoothstep(2.6, 3.6, depth));
+  float alpha = mix(0.12, 1.0, 1.0 - exp(-path * 0.42));
+  alpha = max(alpha, smoothstep(1.6, 3.9, depth));
   alpha = mix(alpha, max(alpha, mix(0.6, 0.97, smoothstep(0.0, 2.0, depth))), uStorm);   // (a storm's sea as murky as before)
   alpha = max(alpha, clamp(fres * 1.1, 0.0, 0.9));
   // the seabed under the water, where the view meets it (a little wobble for the surface's bending)
@@ -112,7 +126,7 @@ void main(){
   vec3 bedCol = vec3(0.0); float bedA = 0.0; vec3 add = vec3(0.0);
   float under = 1.0 - alpha;
   if (under > 0.01) {
-    if (uW1.x > 0.5 && depth > 0.08 && depth < 2.4) {
+    if (uW1.x > 0.5 && depth > 0.08 && depth < 2.6) {
       // weed in patches and loose pebbles on the sand (darker, never bright: nothing to take for a thing to pick up)
       float wd = smoothstep(0.6, 0.72, n(bed * 0.55 + 11.3) * 0.7 + n(bed * 2.1) * 0.3) * smoothstep(0.35, 0.8, depth);
       bedCol += vec3(0.05, 0.16, 0.12) * wd * 0.55; bedA += wd * 0.55;
@@ -126,29 +140,32 @@ void main(){
         bedCol += vec3(pg, pg * 0.97, pg * 0.92) * pb * 0.6 * (1.0 - bedA); bedA += pb * 0.6 * (1.0 - bedA);
       }
     }
-    // caustic light on the seabed: two drifting webs, bright where they cross
+    // caustic light on the seabed: two drifting webs, bright where they cross (fading out as the deep water's own comes in)
     if (uW1.w > 0.0 && depth > 0.03) {
       vec2 cp = bed * 0.32;
       float c1 = texture2D(uCaus, cp + vec2(uTime * 0.031, uTime * 0.017)).r;
       float c2 = texture2D(uCaus, cp * 1.37 + vec2(-uTime * 0.022, uTime * 0.027) + 0.37).r;
       float c = smoothstep(0.25, 0.95, c1 * c2) * 0.8 + 0.2 * c1;
-      add += uSunC * c * uW1.w * smoothstep(0.03, 0.3, depth) * (1.0 - smoothstep(1.2, 3.2, depth)) * (1.0 - bedA * 0.6);
+      add += uSunC * c * uW1.w * smoothstep(0.03, 0.3, depth) * (1.0 - smoothstep(1.4, 3.6, depth)) * (1.0 - bedA * 0.6);
     }
   }
-  // the shore: a thin bright line at the water's edge and a band lapping in and out
-  float fN = n(vWorld.xz * 1.3 + uTime * 0.6);
-  float edge = 1.0 - smoothstep(0.02, 0.13 + 0.12 * fN, depth);
-  float lapD = 0.32 + 0.16 * sin(uTime * 0.9 + fN * 2.5);
-  float lap = (1.0 - smoothstep(0.0, 0.07, abs(depth - lapD))) * smoothstep(0.35, 0.7, fN + 0.2) * 0.55;
-  float foam = clamp(edge * 0.85 + lap + 0.5 * smoothstep(1.1, 0.0, depth) * smoothstep(0.55, 0.85, fN + 0.35 * sin(uTime * 1.5 - depth * 6.0)) * uStorm, 0.0, 1.0);
+  // the shore (WATER-265: by the distance to the smooth shore line, not by the depth over the terrain's facets): the
+  // water thins to nothing at the line itself, a soft bright line just off it, a band lapping in and out further out
+  float fN = n(vWorld.xz * 0.8 + uTime * 0.35);
+  float thin = smoothstep(0.0, 0.35, sd);
+  float line = (1.0 - smoothstep(0.0, 0.2 + 0.12 * fN, abs(sd - 0.22))) * 0.8;
+  float lapD = 0.8 + 0.4 * sin(uTime * 0.8 + fN * 2.4);
+  float lap = (1.0 - smoothstep(0.0, 0.18, abs(sd - lapD))) * smoothstep(0.35, 0.75, fN + 0.2) * 0.45;
+  float foam = clamp(line + lap + 0.5 * smoothstep(1.1, 0.0, depth) * smoothstep(0.55, 0.85, fN + 0.35 * sin(uTime * 1.5 - depth * 6.0)) * uStorm, 0.0, 1.0) * smoothstep(-0.02, 0.08, sd);
   vec3 foamC = vec3(0.95) * uW2.x;
   col = mix(col, foamC, foam);
-  alpha = max(alpha, foam * 0.92);
-  // the high sun's glint (as today's), the rain's rings catching the sky
+  alpha = max(alpha * thin, foam * 0.9);
+  bedA *= thin; bedCol *= thin; add *= thin; under = 1.0 - alpha;
+  // the high sun's glint, broken by the ripples into sparkle; the rain's rings catching the sky
   vec3 L = normalize(uSunDir);
   float spec = pow(max(dot(reflect(-L, nrm), V), 0.0), 120.0) * (1.0 - uStorm) * (1.0 - 0.7 * uW1.y) * 2.5;
   col += vec3(1.0, 0.95, 0.8) * spec * uW2.x + skyR * rr.z * 0.35;
-  alpha = max(alpha, min(1.0, spec * 0.5 + rr.z * 0.25));
+  alpha = max(alpha, min(1.0, spec * 0.5 + rr.z * 0.25) * thin);
   col += uFlash * 0.4;
   // the low sun's (or the moon's) glitter path: sparkle cells round its reflection, over the haze
   vec3 glit = vec3(0.0);
@@ -161,11 +178,11 @@ void main(){
     vec2 go = vec2(h(gc + gt * 0.71 + 2.3), h(gc + gt * 0.53 + 5.9)) * 0.6 + 0.2;
     float dotS = 1.0 - smoothstep(0.08, 0.2, length(gf - go));
     vec3 gn = normalize(nrm + vec3(h(gc + gt + 1.3) - 0.5, 0.0, h(gc + gt + 7.1) - 0.5) * 0.4);
-    float path = max(dot(reflect(-Lg, nrm), V), 0.0);
-    float broad = pow(path, 16.0);
+    float gpath = max(dot(reflect(-Lg, nrm), V), 0.0);
+    float broad = pow(gpath, 16.0);
     // (the sparks only along the path: none scattered over the near water)
-    float g = pow(max(dot(reflect(-Lg, gn), V), 0.0), 90.0) * step(0.55, gr) * dotS * smoothstep(0.55, 0.9, path);
-    glit = mix(uGlitC, vec3(1.0, 0.95, 0.85), 0.35) * (g * 4.0 + broad * 0.45) * uGlit.w;
+    float g = pow(max(dot(reflect(-Lg, gn), V), 0.0), 90.0) * step(0.55, gr) * dotS * smoothstep(0.55, 0.9, gpath);
+    glit = mix(uGlitC, vec3(1.0, 0.95, 0.85), 0.35) * (g * 4.0 + broad * 0.45) * uGlit.w * thin;
   }
   // fog: the water's own colour into the haze; the seabed's layer and its light fade with it (the seabed fogs itself)
   float wf = 0.0;
@@ -178,17 +195,26 @@ void main(){
     col = mix(col, fogColor, wf);
   #endif
   vec3 outC = col * alpha + (bedCol + add * (1.0 - bedA)) * under * (1.0 - wf) + glit * (1.0 - 0.6 * wf);
-  float outA = alpha + under * bedA * (1.0 - wf);
-  gl_FragColor = vec4(outC, min(outA + dot(glit, vec3(0.3)) , 1.0));
+  float outA = min(alpha + under * bedA * (1.0 - wf) + dot(glit, vec3(0.3)), 1.0);
+  // (a basin open on one side, a Zeelich harbour's to its cloud sea: the water fades out towards its open edge)
+  if (uEdge.x > 0.5) { float e = clamp(((uEdge.x < 1.5 ? vWorld.x : vWorld.z) - uEdge.y) / (uEdge.z - uEdge.y), 0.0, 1.0); e = e * e * (3.0 - 2.0 * e); outC *= e; outA *= e; }
+  gl_FragColor = vec4(outC, outA);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }`;
 
-// a tileable web of cell edges (Voronoi F2 − F1), 128 × 128, one channel: the caustics' pattern
+// a tileable web of cell edges (Voronoi F2 − F1), 128 × 128: the caustics' pattern (red); WATER-265: in green and blue
+// the ripples' normal (x, z; 0.5 flat), the slope of a sum of waves whose whole numbers of crests across the tile keep
+// it tileable (one texture still: the deep water's ripples and light read the same two texels as nothing else)
 function causticTexture() {
-  const S = 128, G = 8, data = new Uint8Array(S * S);
+  const S = 128, G = 8, data = new Uint8Array(S * S * 4);
   let seed = 260; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
   const pts = []; for (let j = 0; j < G; j++) for (let i = 0; i < G; i++) pts.push([(i + 0.15 + 0.7 * rnd()) / G, (j + 0.15 + 0.7 * rnd()) / G]);
+  const waves = [];
+  for (let k = 0; k < 9; k++) {
+    let kx = 0, ky = 0; while (kx === 0 && ky === 0) { kx = Math.round((rnd() - 0.5) * 12); ky = Math.round((rnd() - 0.5) * 12); }
+    waves.push([kx, ky, 1 / Math.hypot(kx, ky), rnd() * 6.283]);
+  }
   for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
     const u = (x + 0.5) / S, v = (y + 0.5) / S, ci = Math.floor(u * G), cj = Math.floor(v * G);
     let f1 = 9, f2 = 9;
@@ -199,11 +225,48 @@ function causticTexture() {
       if (d < f1) { f2 = f1; f1 = d; } else if (d < f2) f2 = d;
     }
     const e = Math.max(0, 1 - (f2 - f1) / 0.42);
-    data[y * S + x] = Math.round(255 * e * e * (3 - 2 * e));   // (soft, wide edges: light bunched along them, not cracks)
+    const o = (y * S + x) * 4;
+    data[o] = Math.round(255 * e * e * (3 - 2 * e));   // (soft, wide edges: light bunched along them, not cracks)
+    // the waves' slope (each wave's amplitude ~ its length, so the slopes are alike: no one wave stands out)
+    let gx = 0, gy = 0;
+    for (const [kx, ky, a, ph] of waves) { const c = Math.cos(6.2832 * (kx * u + ky * v) + ph) * a; gx += kx * c; gy += ky * c; }
+    data[o + 1] = Math.round(128 + Math.max(-1, Math.min(1, gx / 3)) * 110);
+    data[o + 2] = Math.round(128 + Math.max(-1, Math.min(1, gy / 3)) * 110);
+    data[o + 3] = 255;
   }
-  const t = new THREE.DataTexture(data, S, S, THREE.RedFormat, THREE.UnsignedByteType);
+  const t = new THREE.DataTexture(data, S, S, THREE.RGBAFormat, THREE.UnsignedByteType);
   t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true;
   t.needsUpdate = true;
+  return t;
+}
+
+// WATER-265: a sea's ground and shore in one half-float texture over a terrain's grid: red the ground's height (m),
+// green the distance to the shore line (m: + over the water, − on land, ±16 at most). The shore line is where the grid's
+// heights cross the water's level, each crossing found along the grid's edges; every point takes the nearest crossing
+// (two sweeps each way, passing the nearest crossing on), so the bilinear read draws a smooth line, not the facets'.
+export function shoreTexture(T, level = 0, ox = 0, oz = 0) {
+  const n = T.segs + 1, st = T.step, H = T.heights, N = n * n;
+  const px = new Float32Array(N).fill(NaN), pz = new Float32Array(N), dd = new Float32Array(N).fill(1e9);
+  const offer = (k, x, z) => { const i = k % n, j = (k - i) / n, d = Math.hypot(i * st - x, j * st - z); if (d < dd[k]) { dd[k] = d; px[k] = x; pz[k] = z; } };
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+    const k = j * n + i, a = H[k] - level;
+    if (i + 1 < n) { const b = H[k + 1] - level; if ((a > 0) !== (b > 0)) { const t = a / (a - b), x = (i + t) * st, z = j * st; offer(k, x, z); offer(k + 1, x, z); } }
+    if (j + 1 < n) { const b = H[k + n] - level; if ((a > 0) !== (b > 0)) { const t = a / (a - b), x = i * st, z = (j + t) * st; offer(k, x, z); offer(k + n, x, z); } }
+  }
+  const from = (k, m) => { if (px[m] === px[m]) offer(k, px[m], pz[m]); };
+  for (let pass = 0; pass < 2; pass++) {
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const k = j * n + i; if (i > 0) from(k, k - 1); if (j > 0) { from(k, k - n); if (i > 0) from(k, k - n - 1); if (i + 1 < n) from(k, k - n + 1); } }
+    for (let j = n - 1; j >= 0; j--) for (let i = n - 1; i >= 0; i--) { const k = j * n + i; if (i + 1 < n) from(k, k + 1); if (j + 1 < n) { from(k, k + n); if (i + 1 < n) from(k, k + n + 1); if (i > 0) from(k, k + n - 1); } }
+  }
+  const data = new Uint16Array(N * 2), half = THREE.DataUtils.toHalfFloat;
+  for (let k = 0; k < N; k++) {
+    const d = Math.min(16, dd[k]);
+    data[k * 2] = half(Math.max(-10, H[k]));
+    data[k * 2 + 1] = half(H[k] > level ? -d : d);
+  }
+  const t = new THREE.DataTexture(data, n, n, THREE.RGFormat, THREE.HalfFloatType);
+  t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearFilter; t.needsUpdate = true;
+  t.userData.at = { x0: T.x0 + ox, z0: T.z0 + oz, size: T.size, segs: T.segs };
   return t;
 }
 
@@ -288,19 +351,25 @@ if (W260.wetLine) installChunk();
 
 // ------------------------------------------------------------------------------------------------ building
 // the sea's second material, on the environment's own uniforms (lightsky.js, the opening and main.js write them)
-W260.build = (env, WATER_VS) => {
+W260.build = (env, WATER_VS, terrain = null, PAL = null) => {
   if (!W260.on) return;
   // (its own uniforms object holding the sea's very uniform entries — what lightsky.js, the opening and main.js write
   //  reaches both materials — plus its own: today's material never sees the caustics' texture, so Low uploads nothing new)
   const U = W260.U = { ...env.waterU };
   Object.assign(U, {
-    uCaus: { value: causticTexture() }, uW1: { value: new THREE.Vector4(1, 0, 0, 0) }, uW2: { value: new THREE.Vector4(1, 0, 0, 0) },
+    uCaus: { value: causticTexture() }, uW1: { value: new THREE.Vector4(1, 0, 0, 0) }, uW2: { value: new THREE.Vector4(1, RIPPLE, 0, 0) },
     uGlit: { value: new THREE.Vector4(0, 1, 0, 0) }, uGlitC: { value: new THREE.Color(0, 0, 0) }, uZen: { value: new THREE.Color(0, 0, 0) }, uSunC: { value: new THREE.Color(0, 0, 0) },
+    uEdge: { value: new THREE.Vector4(0, 0, 1, 0) },
   });
+  // (WATER-265: its own ground and shore texture, half-float; today's sea keeps reading the terrain's 8-bit one)
+  if (terrain) U.uHeight = { value: shoreTexture(terrain, 0) };
   W260.oldMat = env.water.material;
   W260.mat = new THREE.ShaderMaterial({ uniforms: U, vertexShader: WATER_VS, fragmentShader: WATER_FS, transparent: true, fog: true, depthWrite: false, premultipliedAlpha: true });
   W260.mat.name = 'water260';
   W260.env = env;   // (today's sea until the preset is known: install() or applyGraphics() sets it, so a Low boot never makes the new one)
+  W260.VS = WATER_VS;
+  // (the Twinsun seas' colours: Citadel's clear palette, environment.js PAL.clear)
+  if (PAL?.clear) PALS.twinsun = { deep: PAL.clear.deep.clone(), shallow: PAL.clear.shallow.clone(), sky: PAL.clear.sky.clone() };
 };
 // the preset (and the 1997 look): High and Medium the new water, Low and 1997 today's (called from applyGraphics and
 // Auto's applyAll, before the warm-up makes the programs)
@@ -313,7 +382,46 @@ W260.setQuality = (q, retro = W260.retro) => {
   W260.U.uW1.value.x = q === 'high' ? 1 : 0;
   if (W260.fishRoot) { if (W260.active && !W260.fishRoot.parent) W260.scene.add(W260.fishRoot); else if (!W260.active && W260.fishRoot.parent) W260.fishRoot.parent.remove(W260.fishRoot); }
   for (const f of W260.fish) f.mesh.geometry.instanceCount = q === 'high' ? f.n : Math.ceil(f.n * 0.6);
+  for (const s of W260.surfaces) showSea(s);
 };
+
+// ------------------------------------------------------------------------------------------------ the other seas
+// WATER-265 (the user: the water everywhere, each planet its own colour): a region's sea in the same water — Desert
+// Island's and Principal Island's (Twinsun's turquoise), a Zeelich harbour's basin (Zeelich's own: a slate lilac deep, a
+// pale Esmer teal in the shallows, its overcast haze in the surface). The same shader and flags (one program for all:
+// the renderer shares it), its own uniforms for the region's ground and colours, the frame's sky values shared with
+// Citadel's. A sea of its own (old: the region's plane, shown on Low, in the 1997 look and with ?water260=old) is the
+// Citadel sea's grid under the camera at the region's level (no new geometry); a basin's (mesh) keeps its own plane and
+// swaps material. Built with the region; nothing at all with ?water260=old.
+const PALS = {
+  twinsun: { deep: new THREE.Color('#00aee4'), shallow: new THREE.Color('#28cce0'), sky: new THREE.Color('#a8e2f2') },
+  zeelich: { deep: new THREE.Color('#5c68ac'), shallow: new THREE.Color('#86ccc8'), sky: null },   // (sky null: the region's own haze)
+};
+W260.surfaces = [];
+W260.addSea = ({ R, terrain, ox = 0, oz = 0, level = 0, old = null, mesh = null, pal = 'twinsun', edge = null }) => {
+  if (!W260.on || !W260.U || !R || !terrain) return null;
+  const B = W260.U, sh = shoreTexture(terrain, level, ox, oz), at = sh.userData.at;
+  const U = { ...B,
+    uHeight: { value: sh }, uOrigin: { value: new THREE.Vector2(at.x0, at.z0) }, uSize: { value: at.size }, uSegs: { value: at.segs },
+    uStorm: { value: 0 }, uFlash: { value: 0 }, uRefl: { value: 0.3 },
+    uDeep: { value: new THREE.Color() }, uShallow: { value: new THREE.Color() }, uSky: { value: new THREE.Color() },
+    uEdge: { value: new THREE.Vector4(edge ? (edge.axis === 'z' ? 2 : 1) : 0, edge ? edge.from : 0, edge ? edge.to : 1, 0) },
+  };
+  const mat = new THREE.ShaderMaterial({ uniforms: U, vertexShader: W260.VS, fragmentShader: WATER_FS, transparent: true, fog: true, depthWrite: false, premultipliedAlpha: true });
+  mat.name = 'water260';
+  let m = mesh;
+  if (!m) { m = new THREE.Mesh(W260.env.water.geometry, mat); m.name = 'sea265'; m.frustumCulled = false; m.renderOrder = 2; m.castShadow = m.receiveShadow = false; R.group.add(m); }
+  const s = { R, mesh: m, own: !mesh, old, oldMat: mesh ? mesh.material : null, oldOrder: mesh ? mesh.renderOrder : 0, mat, U, level, pal: PALS[pal] || PALS.twinsun };
+  W260.surfaces.push(s);
+  showSea(s);
+  W260.stats.seas = W260.surfaces.map((x) => x.R.id + (x.own ? '' : ':basin'));
+  return s;
+};
+function showSea(s) {
+  const on = W260.active;
+  if (s.own) { s.mesh.visible = on; if (s.old) s.old.visible = !on; }
+  else { s.mesh.material = on ? s.mat : s.oldMat; s.mesh.renderOrder = on ? 2 : s.oldOrder; }
+}
 
 // the fish schools and the wet line's materials, once Citadel is built (main.js, after the town)
 W260.install = (G) => {
@@ -429,13 +537,16 @@ function wetDefines() {
 
 // ------------------------------------------------------------------------------------------------ the frame
 // after the light profile (LS.apply): the sky's state is final for the frame
-const _v = new THREE.Vector3(), _c = new THREE.Color();
+const _v = new THREE.Vector3(), _c = new THREE.Color(), _t = new THREE.Color();
 W260.update = (G, dt) => {
   if (!W260.on || !W260.env) return;
   const env = W260.env, U = W260.U, out = env.water.visible && !env.interior && !env.region;
-  const on = W260.active && out;
+  // (WATER-265: a region's sea, where he is: Desert Island's, a Zeelich harbour's)
+  let seas = 0;
+  if (W260.active && env.region && !env.interior) for (const s of W260.surfaces) if (s.R === G.room) seas++;
+  const on = W260.active && (out || seas > 0);
   const Wt = SKYU.lsWet.value;
-  if (W260.wetLine) { Wt[7] = on ? 1 : 0; Wt[11] = 0; }   // (the wet line: Citadel's sea, outdoors; the sea at 0)
+  if (W260.wetLine) { Wt[7] = on && out ? 1 : 0; Wt[11] = 0; }   // (the wet line: Citadel's sea, outdoors; the sea at 0)
   for (const f of W260.fish) f.mesh.visible = false;
   if (!on) return;
   const F = LSKY.F, night = LSKY.night || 0;
@@ -443,18 +554,20 @@ W260.update = (G, dt) => {
   const lv = env.sun.intensity * LUM(env.sun.color) + env.hemi.intensity * LUM(env.hemi.color);
   const lit = Math.max(0.22, Math.min(1.1, lv / 3.62));
   U.uW2.value.x = lit;
-  // rain: the weather's rain or the storm (Citadel's)
-  const rain = Math.max(env.storm > 0.04 ? env.storm : 0, env.wx?.on ? env.wx.rain || 0 : 0);
+  // rain: the weather's rain or the storm (Citadel's; a region has only its weather's)
+  const storm = out ? env.storm : 0;
+  const rain = Math.max(storm > 0.04 ? storm : 0, env.wx?.on ? env.wx.rain || 0 : 0);
   U.uW1.value.y = rain > 0.03 ? Math.min(0.85, 0.25 + rain * 0.7) : 0;
   U.uW1.value.z = night;
   // caustics: the island sun's light through the water, less under cloud and rain, none at night
   const cover = env.wx?.on ? Math.min(1, (env.wx.cover || 0) * 1.2 + (env.wx.grey || 0)) : 0;
-  const ck = Math.max(0, 1 - env.storm) * (1 - 0.7 * cover) * (1 - night) * (1 - 0.6 * rain);
+  const ck = Math.max(0, 1 - storm) * (1 - 0.7 * cover) * (1 - night) * (1 - 0.6 * rain);
   U.uW1.value.w = ck > 0.02 ? 0.3 * ck : 0;
+  U.uW2.value.y = RIPPLE * (1 - 0.5 * storm);
   U.uSunC.value.copy(env.sun.color).multiplyScalar(Math.min(1.2, env.sun.intensity / 2.6));
   U.uZen.value.copy(env.skyU.uZenith.value);
   // the glitter: the low sun (Twinsun's second; its strength as the sky has it) or, when stronger, the moon
-  const wc = Math.max(cover, env.storm || 0, rain);
+  const wc = Math.max(cover, storm, rain);
   let gk = 0;
   const sunK = F && F.k2 > 0 && F.d2.y > -0.02 ? F.k2 * smooth((0.6 - F.d2.y) / 0.5) * (1 - 0.9 * wc) : 0;
   const B = SKYU.uLsSkyB.value, moonK = (B[7] || 0) * night * (1 - 0.8 * wc) * 0.45;
@@ -462,8 +575,24 @@ W260.update = (G, dt) => {
   else if (moonK > 0.002) { _v.set(B[4], Math.max(B[5], 0.05), B[6]); _c.setRGB(B[8], B[9], B[10]); gk = moonK; }
   U.uGlit.value.set(_v.x, _v.y, _v.z, gk);
   U.uGlitC.value.copy(_c);
-  // the fish: the schools within 46 m of the camera, by day and night (dimmer)
-  if (W260.fish.length) {
+  // a region's sea: its grid under the camera at its level, its planet's colours under the hour's sea tint and the
+  // weather's (as lightsky.js tints Citadel's), the haze in its surface
+  if (seas) {
+    const m = LSKY.on && F ? F.m || 0 : 0, sea = F?.sea;
+    if (sea) _t.setRGB(1 + (sea.x - 1) * m, 1 + (sea.y - 1) * m, 1 + (sea.z - 1) * m); else _t.setRGB(1, 1, 1);
+    if (env.wx?.on) _t.multiply(env.wx.seaTint);
+    const wp = env.water.position;
+    for (const s of W260.surfaces) {
+      if (s.R !== G.room) continue;
+      if (s.own) { const gp = s.R.group.position; s.mesh.position.set(wp.x - gp.x, s.level, wp.z - gp.z); }
+      const SU = s.U, P = s.pal;
+      SU.uDeep.value.copy(P.deep).multiply(_t); SU.uShallow.value.copy(P.shallow).multiply(_t);
+      if (P.sky) SU.uSky.value.copy(P.sky).lerp(env.fog.color, 0.25 + m * 0.5); else SU.uSky.value.copy(env.fog.color);
+      SU.uRefl.value = 0.32 + 0.33 * m;
+    }
+  }
+  // the fish: the schools within 46 m of the camera, by day and night (dimmer); Citadel's only
+  if (W260.fish.length && out) {
     const cam = G.camera.position, FU = W260.fishMat.uniforms;
     FU.uTime.value = env.time;
     const h = G.hero?.pos; if (h) FU.uHero.value.set(h.x, h.y, h.z);

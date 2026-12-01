@@ -34,6 +34,7 @@ import { fitAdd } from './worldfit.js';
 import { buildCelPortal } from './celtemple.js';
 import { roomOcc, occCollider } from './roomocc.js';
 import { Occluders } from '../engine/occlude.js';
+import { W260 } from '../engine/water260.js';
 import { KNARTAS_NEW, KNARTAS_PAL, francoHut, zeppelinMast, HUT_WALLS, HUT_DOMES } from './franco.js';
 // (#17: a batch that keeps nothing: esmerBuilding asked where a house's door would be, nothing drawn)
 const NO_BATCH = { add() { return this; }, addM() { return this; } };
@@ -2647,6 +2648,11 @@ function buildIsland0(scene, physics, name, L, at) {
       const pl = new THREE.Mesh(new THREE.PlaneGeometry(HB.x1 - HB.x0, HB.z1 - HB.z0).rotateX(-Math.PI / 2), m);
       pl.position.set((HB.x0 + HB.x1) / 2, HB.water, (HB.z0 + HB.z1) / 2); pl.receiveShadow = true; group.add(pl);
       updaters.push((dt, t) => { map.offset.set(Math.sin(t * 0.05) * 0.08, t * 0.006); });
+      // (WATER-265: on High/Medium Citadel's water in Zeelich's colours over the cloud sea, fading out to its open side as
+      //  this plane's alpha map did; Low and ?water260=old keep this plane's own material)
+      const ax = HB.open === 'z0' || HB.open === 'z1' ? 'z' : 'x', o = ax === 'x' ? ox : oz, lo = ax === 'x' ? HB.x0 : HB.z0, hi = ax === 'x' ? HB.x1 : HB.z1;
+      const edge = HB.open ? (HB.open.endsWith('0') ? { axis: ax, from: o + lo, to: o + lo + 6 } : { axis: ax, from: o + hi, to: o + hi - 6 }) : null;
+      W260.addSea({ R, terrain, ox, oz, level: HB.water, mesh: pl, pal: 'zeelich', edge });
     }
     shuttleTraffic(group, updaters, { cx: 0, cz: 0, y: 30 + L.maxH, r: Math.max(w, d) * 0.7 + 30, n: 2, speed: 0.04 });
   }
