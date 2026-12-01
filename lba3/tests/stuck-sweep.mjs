@@ -34,7 +34,11 @@ const known = (id, t) => KNOWN.find(([a, x, z]) => a === id && Math.hypot(t.x - 
 const knownN = (id, t) => KNOWN_NOTCH.find(([a, x, z]) => a === id && Math.hypot(t.x - x, t.z - z) < 0.6);
 // the notches judged: a gap narrower than him with floor beyond (through), or an inner corner sharper than 60° that a
 // 30° turn does not free him from (v182's Dino-Fly pocket: 51°); the rest (60-75°, or freed by a turn) only listed
-const judged = (n) => n.through || (n.held && n.angle < 60);
+// (NOTCHES-275, the user: "leave the LBA1 maze's corridors as designed": bumaze's 0.74 m corridors, narrower than him, are
+//  walked on top as LBA1 does; a stop between two of its walls under 25° apart is the corridor, listed, not judged. Its
+//  corners stay judged)
+const designed = (id, n) => id === 'bumaze' && n.angle < 25;
+const judged = (n, id) => !designed(id, n) && (n.through || (n.held && n.angle < 60));
 
 const { browser, page } = await launch({ width: 640, height: 360 });
 const ev = (f, a) => page.evaluate(f, a);
@@ -96,7 +100,7 @@ for (const a of areas) {
 }
 await browser.close();
 const errs = res.filter((r) => r.err), news = res.flatMap((r) => (r.trapped || []).filter((t) => !known(r.id, t)).map((t) => ({ id: r.id, x: t.x, z: t.z, how: t.how })));
-const newN = res.flatMap((r) => (r.notches || []).filter((n) => judged(n) && !knownN(r.id, n)).map((n) => ({ id: r.id, x: n.x, z: n.z, angle: n.angle })));
+const newN = res.flatMap((r) => (r.notches || []).filter((n) => judged(n, r.id) && !knownN(r.id, n)).map((n) => ({ id: r.id, x: n.x, z: n.z, angle: n.angle })));
 const total = res.reduce((s, r) => s + (r.trapped?.length || 0), 0);
 log(`areas ${res.length}, trapped ${total}, new ${news.length}, notches ${res.reduce((s, r) => s + (r.notches?.length || 0), 0)} (new ${newN.length}), errors ${errs.length}; report ${REPORT}`);
 check(`every area swept (${res.length}): built, entered and filled`, errs.length === 0, errs.map((r) => ({ id: r.id, err: r.err })));

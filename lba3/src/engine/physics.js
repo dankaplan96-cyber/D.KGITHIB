@@ -312,6 +312,16 @@ export class Physics {
       for (let i = 0; i < n.length; i++) for (let j = i + 1; j < n.length; j++) w = Math.max(w, Math.acos(Math.max(-1, Math.min(1, n[i][0] * n[j][0] + n[i][1] * n[j][1]))) * 180 / Math.PI);
       return w;
     };
+    // a fill just added makes a corner sharper than EASED where he stands against it: every spot round it at his radius
+    // that he could stand on (no solid closer), judged as the sweep judges (worstAt), other fills included
+    const sharpBy = (f, y) => {
+      for (const [px, pz] of outline(f, r)) {
+        let fr = true;
+        for (const c of this.near(px, pz)) if (c !== f && c.enabled && stopsAt(c, y) && sd(c, px, pz) < r - 0.02) { fr = false; break; }
+        if (fr && worstAt(px, pz, y) > EASED) return true;
+      }
+      return false;
+    };
     // (check: every spot where he touches both, as the sweep would judge it there: a chamfer's own corners)
     const tips = (a, b, check = false) => {
       const out = [], pts = contour(a), reach = b.bound + r + 0.1;
@@ -376,7 +386,7 @@ export class Physics {
       }
       if (more) continue;
       this.add(f);
-      for (const c of around(f.x, f.z, f.bound + r + 0.1)) if (c !== f && ok(c) && tips(f, c, true).some((t) => t.ang > EASED)) { this.remove(f); f = null; break; }
+      if (sharpBy(f, y)) { this.remove(f); f = null; }
       if (f) return seal(f, a, b);
       }
       return null;
@@ -425,7 +435,7 @@ export class Physics {
         // no new sharp corner with any solid (with a and b, flat-faced, its corners are the bisector's: under 90°)
         this.add(f);
         let sharp = false;
-        for (const c of around(f.x, f.z, f.bound + r + 0.1)) if (c !== f && ok(c) && tips(f, c, true).some((t) => t.ang > EASED)) { sharp = true; break; }
+        sharp = sharpBy(f, y);
         if (sharp) { this.remove(f); continue; }
         return seal(f, a, b);
       }
