@@ -10,7 +10,7 @@
 //             the collar. Every Franco look (every look with face175). +160 triangles a model (2,120–2,536 before).
 //   mouth247  P247 (Twinsen close, three-quarter from his left: the mouth runs toward the face's edge): his talking mouth, a
 //             flat chevron laid in Blender, stood 5–11 mm in front of the faceted face, so from the side it slid toward and
-//             past the face's outline (parallax). Each of its points is set back onto the face (SEAT_247 off the skin), on
+//             past the face's outline (parallax). Each of its points is set back onto the face (SEAT_247, 2 mm, off the skin), on
 //             the grid the rig keeps it on while it talks (characters.js mouthSurf, rig.js surfAt): depth only; seen from the
 //             front the same mouth. Nothing else of his (the hair, the head, the weights) is touched.
 //   hood276   the user's photo in Zeelich: the hooded Wannie (zmole1_h, zmole2_h; CHARS-175 P177) wore a closed near-black
@@ -170,14 +170,31 @@ export function neck246(P0, name = '') {
 }
 
 // --------------------------------------------------------------------------------------------- P247: Twinsen's mouth seated
-const SEAT_247 = 0.0012;
-// m: the model's mouth; grid: its face's surface (characters.js mouthSurf); surfAt: rig.js's reader. Depth only.
+const SEAT_247 = 0.002;
+// m: the model's mouth; grid: its face's surface (characters.js mouthSurf); surfAt: rig.js's reader. Depth only. The lens is
+// two rows of points (its top and bottom edges): opened, it is 4.5 times as tall, and a flat triangle from edge to edge cut
+// through the rounded face between them (it floated clear of it before). So each triangle is first split in four, twice
+// (16 → 256 triangles, the same outline and colours): the rig then keeps every point of the open mouth on the face's curve.
+const SPLITS_247 = 2;
 export function seatMouth247(m, grid, surfAt) {
-  const pos = m.pos.slice();
-  let n = 0;
+  let pos = m.pos, col = m.col;
+  for (let s = 0; s < SPLITS_247; s++) {
+    const P2 = [], C2 = [];
+    const mid = (A, i, j) => [(A[i] + A[j]) / 2, (A[i + 1] + A[j + 1]) / 2, (A[i + 2] + A[j + 2]) / 2];
+    for (let t = 0; t < pos.length; t += 9) {
+      const p = [[pos[t], pos[t + 1], pos[t + 2]], [pos[t + 3], pos[t + 4], pos[t + 5]], [pos[t + 6], pos[t + 7], pos[t + 8]]];
+      const c = [[col[t], col[t + 1], col[t + 2]], [col[t + 3], col[t + 4], col[t + 5]], [col[t + 6], col[t + 7], col[t + 8]]];
+      const pab = mid(pos, t, t + 3), pbc = mid(pos, t + 3, t + 6), pca = mid(pos, t + 6, t);
+      const cm = (a, b) => a.map((x, k) => Math.round((x + b[k]) / 2));
+      const cab = cm(c[0], c[1]), cbc = cm(c[1], c[2]), cca = cm(c[2], c[0]);
+      for (const [q, k] of [[[p[0], pab, pca], [c[0], cab, cca]], [[pab, p[1], pbc], [cab, c[1], cbc]], [[pca, pbc, p[2]], [cca, cbc, c[2]]], [[pab, pbc, pca], [cab, cbc, cca]]]) { for (const v of q) P2.push(...v); for (const v of k) C2.push(...v); }
+    }
+    pos = P2; col = C2;
+  }
+  pos = pos.slice();
   for (let i = 0; i < pos.length; i += 3) {
     const s = surfAt(grid, pos[i], pos[i + 1] * m.rest);
-    if (s === s && pos[i + 2] - s > SEAT_247) { pos[i + 2] = s + SEAT_247; n++; }
+    if (s === s) pos[i + 2] = s + SEAT_247;
   }
-  return n ? { ...m, pos } : m;
+  return { ...m, pos, col };
 }
