@@ -298,7 +298,9 @@ export async function collect(chs, o = {}) {
     // (DUBALL-271: `match`: the keys a pattern names, said by one speaker, where the source decides at run time in a way
     //  the scan cannot follow (ferry.js's sailing lines by the crew member's letter, isleslife.js's looks that share a
     //  prefix with its signs); each rule names its file and why)
-    for (const x of extra.match || []) if ((x.ch || SIDE_CH[x.file] || 'home') === ch) for (const k of Object.keys(E)) if (new RegExp(x.keys).test(k)) found.push({ id: x.id, key: k, at: 0, group: 'match:' + x.id + ':' + x.keys, file: x.file, ch, side: x.file, tier: 1 });
+    //  (a key whose ending names a story chapter, zr_fen_council, goes to that chapter's packs unless the rule names one)
+    const chOfMatch = (x, k) => { const end = /_([a-z]+)(?:[-_]?\d)?$/.exec(k)?.[1]; return x.ch || (['evac', 'home', 'council', 'network', 'steam'].includes(end) ? KEY_CH[end] : null) || SIDE_CH[x.file] || 'home'; };
+    for (const x of extra.match || []) for (const k of Object.keys(E)) if (new RegExp(x.keys).test(k) && chOfMatch(x, k) === ch) found.push({ id: x.id, key: k, at: 0, group: 'match:' + x.id + ':' + x.keys, file: x.file, ch, side: x.file, tier: 1 });
   }
   // DUB-ALL (30.11): with every chapter asked for, the rest of the game's source too (dub-all.mjs sideScan: the side
   // quests, residents, shops, the Dino-Fly ...); a line the chapters already hold keeps its chapter's entry (seen, below)
@@ -311,6 +313,10 @@ export async function collect(chs, o = {}) {
   const lines = [], exempt = [], seen = new Map(), users = {};
   const M0 = readManifest(), had = new Map();
   for (const [n, m] of Object.entries(M0.lines)) if (typeof m.words === 'string') had.set(m.key + '|' + lineKey(m.speaker, m.words), n);
+  // (DUBALL-271: the same words of the same speaker under another key (zr_oma_late and zr_oma_network share a line)
+  //  keep the file they already have, whichever key is met first)
+  const hadWords = new Map();
+  for (const [n, m] of Object.entries(M0.lines)) if (typeof m.words === 'string' && !hadWords.has(lineKey(m.speaker, m.words))) hadWords.set(lineKey(m.speaker, m.words), n);
   for (const x of found) (users[x.key] ||= new Set()).add(force[x.key] || x.id);
   for (const x of found) {
     const id0 = force[x.key] || x.id;
@@ -332,8 +338,8 @@ export async function collect(chs, o = {}) {
       // (third pass: a line keeps the name its file already has (the same key, speaker and words), so that dubbing
       //  one chapter, or a later chapter's speaker taking up the same key, never renames a file or makes it again; a
       //  new name that another speaker's file already holds gets the '@speaker' ending, so nothing is overwritten)
-      let name = had.get(x.key + '|' + k) || x.key + (Array.isArray(v) ? '-' + (i + 1) : '') + (users[x.key].size > 1 ? '@' + sp.id : '');
-      if (!had.has(x.key + '|' + k) && M0.lines[name] && M0.lines[name].speaker !== sp.id) name += '@' + sp.id;
+      let name = had.get(x.key + '|' + k) || hadWords.get(k) || x.key + (Array.isArray(v) ? '-' + (i + 1) : '') + (users[x.key].size > 1 ? '@' + sp.id : '');
+      if (!had.has(x.key + '|' + k) && !hadWords.has(k) && M0.lines[name] && M0.lines[name].speaker !== sp.id) name += '@' + sp.id;
       const e = { name, key: x.key, i: Array.isArray(v) ? i : null, speaker: sp.id, nameKey: 'n_' + id0, radio: sp.radio, words, ch: x.ch, group: x.group + (Array.isArray(v) ? '' : ''), at: x.at + i * 0.001, slot: x.slot || null, ...(x.side ? { side: x.file, tier: x.tier } : {}) };
       seen.set(k, e); lines.push(e);
     });
@@ -418,8 +424,17 @@ export async function sideLines(E) {
   // hostel), `${id}_${st}` (isleslife.js), ih_<keeper>_<state> (ihomes.js), hl_monk_<phase>_2: a key with no literal
   // use, or one whose use is unresolved, that begins with a speaker's id (the longest), where that id is a person the
   // source defines (quoted somewhere outside the text files): that person's
-  const quoted = new Set();
-  for (const f of srcFiles()) { if (f.startsWith('src/game/text/') || /he-text/.test(f)) continue; const src = readFileSync(join(LBA3, f), 'utf8'); for (const m of src.matchAll(/'([a-z][a-zA-Z0-9_]*)'/g)) quoted.add(m[1]); for (const m of src.matchAll(/^\s*([a-z][a-zA-Z0-9_]*):\s*\{/gm)) if (('n_' + m[1]) in E) quoted.add(m[1]); }
+  const quoted = new Set(), home = {};   // (home: id -> the chapter of the file (and island home) that defines the person)
+  const IH_CH = (door) => (/^(kesh-|post-|hacienda|hall|house s|s\d)/.test(door) ? 'dig' : /^ham-/.test(door) ? 'pass' : 'zeelich');
+  for (const f of srcFiles()) {
+    if (f.startsWith('src/game/text/') || /he-text/.test(f)) continue;
+    const src = readFileSync(join(LBA3, f), 'utf8');
+    for (const m of src.matchAll(/'([a-z][a-zA-Z0-9_]*)'/g)) { quoted.add(m[1]); if (('n_' + m[1]) in E && SIDE_CH[f] && !home[m[1]]) home[m[1]] = SIDE_CH[f]; }
+    for (const m of src.matchAll(/^\s*([a-z][a-zA-Z0-9_]*):\s*\{/gm)) if (('n_' + m[1]) in E) { quoted.add(m[1]); if (SIDE_CH[f]) home[m[1]] ||= SIDE_CH[f]; }
+    // (ihomes.js: a keeper's island home, `'kesh-…': { …, keeper: 'ih_dela' }`: the Kesh homes are chapter 4's, the
+    //  Hamalayi's chapter 6's, the islands' from chapter 3 on)
+    if (f === 'src/game/ihomes.js') for (const m of src.matchAll(/^\s*'([^']+)':\s*\{[^\n]*keeper:\s*'([a-z_]+)'/gm)) home[m[2]] = IH_CH(m[1]);
+  }
   const unres = new Set(R.unresolved.map((x) => x.key)), used = new Set([...R.resolved, ...R.unvoiced, ...R.unresolved].map((x) => x.key));
   for (const k of Object.keys(E)) {
     if (got.has(k) || k.startsWith('n_') || UI_KEY.test(k) || (used.has(k) && !unres.has(k)) || quoted.has(k)) continue;
@@ -430,7 +445,10 @@ export async function sideLines(E) {
     if (!id) continue;
     got.add(k);
     const file = R.unresolved.find((x) => x.key === k)?.file || 'src/game/text';
-    const e = { id, key: k, at: 0, group: 'own:' + id + ':' + k, file, ch: chOf(file, k), side: true };
+    // (its chapter: a key ending that names one where it is a story chapter's (evac, home, council, network, steam), else
+    //  where the person lives; not dry/hot/gone, Citadel's states, which for a Kesh keeper say nothing of the chapter)
+    const end = /_([a-z]+)$/.exec(k)?.[1], kc = ['evac', 'home', 'council', 'network', 'steam'].includes(end) ? KEY_CH[end] : null;
+    const e = { id, key: k, at: 0, group: 'own:' + id + ':' + k, file, ch: kc || home[id] || chOf(file, k), side: true };
     lines.push(e); ownId.push(e);
   }
   // (the speakers a file decides from its own data, read from the source: SIDE_RULES; an `of:` table, isleslife.js's
