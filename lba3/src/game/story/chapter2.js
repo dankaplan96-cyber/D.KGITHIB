@@ -236,8 +236,9 @@ export class Chapter2 extends ChapterBase {
         if (m) consider(dist(s.x, s.z), s.r + 0.2, { kind: 'c2dial', i: +m[1] - 1, label: 'p_dial' });   // (STUCK-190: the same reach as chapter 14's dials, network.js c10dial: P181f was played here, in chapter 3)
         if (s.id === 'mic') consider(dist(s.x, s.z), s.r, { kind: 'c2mic', label: 'p_mic' });
       }
-      // (PUZZLES-207: the old keeper's three marks under the windows; a separate list, not room.searches)
-      if (P207) for (const m of g.room.keeperMarks || []) consider(dist(m.x, m.z), m.r, { kind: 'p207mark', i: m.i, label: 'p_look' });
+      // (PUZZLES-207: the old keeper's three marks on the windows; a separate list, not room.searches. Ranked 0.35 m nearer
+      //  than measured: at the glass the mark wins over the dial bank's end, at a dial's or the mic's own place they still win)
+      if (P207) for (const m of g.room.keeperMarks || []) consider(dist(m.x, m.z) - 0.35, m.r, { kind: 'p207mark', i: m.i, label: 'p_look' });
     }
   }
 

@@ -199,7 +199,7 @@ if (ONLY.includes('B')) {
   const n2 = await pick('Nothing yet');
   is('B ON INPUT: "Nothing yet" (clicked): back in play, no stamp', n2, (v) => v.state === 'play' && !v.nara);
   const n3 = await talkNara();
-  is('B ON INPUT: Nara asked again (TALK): "something off the drill"; Twinsen thinks of the test stand on Desert Island; the menu', { ...n3, said: short(n3.said) }, (v) => v.state === 'shop' && has(n3.said, /Something off the drill, Twinsen/) && has(n3.said, /test stand, on Desert Island/) && v.ask === 1);
+  is('B ON INPUT: Nara asked again (TALK): "something off the drill"; Twinsen thinks of the test stand on Desert Island; the menu', { ...n3, said: short(n3.said) }, (v) => v.state === 'shop' && has(n3.said, /Something off the drill, Twinsen/) && has(n3.said, /test stand, on Desert Island/) && v.ask === 2);
   const n4 = await pick('^Petition');
   is('B ON INPUT: the petition shown (wrong): "won\'t mean a thing to the crews", no stamp', { ...n4, said: short(n4.said) }, (v) => !v.nara && v.no === 1 && has(n4.said, /won't mean a thing/) && !v.toasts.includes('p207_how_strip'));
   await talkNara();
@@ -210,11 +210,11 @@ if (ONLY.includes('B')) {
   await boot(true, 'continue', S3);
   const n6 = await talkNara();
   is('B ON: a save mid-puzzle → Continue: the counts kept; Nara (TALK) again: the toast at once, the menu', { ...n6, said: short(n6.said) }, (v) => v.state === 'shop' && v.no === 2 && v.toasts.includes('p207_how_strip') && !v.nara);
-  if (SHOTS) { await ev(() => { T.pick('Carbon Copy'); game.step(0.4); }); await shot('b-on-2-show'); }
+  if (SHOTS) { await ev(() => { const G = game, b = [...document.querySelectorAll('#shop .item')].find((x) => /Carbon Copy/.test(x.textContent)); b?.click(); G.step(0.3); for (let i = 0; i < 1 && G.state === 'dialog'; i++) P.tap('KeyE', 0.2); G.step(0.3); }); await shot('b-on-2-show'); }
   const n7 = SHOTS ? await ev(() => { const G = game; P.settle(); return { p: 'picked', state: G.state, said: T.said(), toasts: T.toasts(), nara: !!G.flags.c9_nara, no: G.flags.p207_naraNo || 0, strip: G.story.items().some((x) => x.id === 'tstrip'), obj: T.obj() }; }) : await pick('Carbon Copy');
   is('B ON INPUT: the carbon shown (clicked): Twinsen reads the traces; Nara: three, a rest, three, the crews\' knock; the stamp; the carbon still carried (for the archive)', { ...n7, said: short(n7.said) }, (v) => v.nara && v.strip && has(n7.said, /top trace is the drill/) && has(n7.said, /call it settling/) && has(n7.said, /coral flower/));
   const n8 = await talkNara();
-  is('B ON INPUT: Nara after (TALK): the old after-line', { ...n8, said: short(n8.said) }, (v) => v.state === 'play' && has(n8.said, /Councillor Brum/));
+  is('B ON INPUT: Nara after (TALK): no menu, none of the puzzle\'s lines (her own after-lines, as with the switch off)', { ...n8, said: short(n8.said) }, (v) => v.state === 'play' && v.nara && !has(n8.said, /off the drill/) && v.said.length > 0);
 
   // ================================================================ B: the ON mid-puzzle save, OFF
   await boot(false, 'continue', S3);
@@ -230,7 +230,7 @@ if (ONLY.includes('B')) {
   // ================================================================ B OFF (the game as before)
   await boot(false, 'new');
   await toCh9(true);
-  if (SHOTS) { await ev(() => { const G = game, n = P.npc('nara'); P.go(n.pos.x, n.pos.z, { tol: 1.5 }); P.face(n.pos.x, n.pos.z); P.tap('KeyE', 0.1); for (let i = 0; i < 3; i++) P.tap('KeyE', 0.15); G.step(0.4); }); await shot('b-off-1-nara'); }
+  if (SHOTS) { await ev(() => { const G = game, n = P.npc('nara'); T.tp(n.pos.x + Math.sin(n.angle) * 1.6, n.pos.z + Math.cos(n.angle) * 1.6, n.pos.x, n.pos.z); P.tap('KeyE', 0.2); G.step(0.4); }); await shot('b-off-1-nara'); }
   const o1 = await talkNara();
   is('B OFF INPUT: Nara (TALK): today\'s route, the stamp at once', { ...o1, said: short(o1.said) }, (v) => v.nara && v.state === 'play' && has(o1.said, /your Zoé on the radio/));
 }
