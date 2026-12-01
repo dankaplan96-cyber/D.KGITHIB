@@ -16,9 +16,9 @@ const VIEWS = [
   ['dawn', { at: [-121, 44, 0.1], phase: 0.03, near: true }],          // first light from the pier, south over the sea
   ['dawn-sun', { at: [-121, 44, 2.3], phase: 0.03, near: true }],      // the same, towards the rising sun (north-east)
   ['noon', { at: [-121, 44, 0.28], phase: 0.3, near: true }],          // the pier by day, towards the lighthouse
-  ['zeelich-dusk', { room: 'zeelich', zphase: 0.865, near: true, turn: 2.1 }],    // Zeelich's landing in the blue hour, out over the cloud sea
-  ['zeelich-night', { room: 'zeelich', zphase: 0.93, near: true, turn: 2.1 }],    // Zeelich at night, the same view
-  ['zeelich-noon', { room: 'zeelich', zphase: 0.3, near: true, turn: 2.1 }],      // Zeelich by day, the same view
+  ['zeelich-dusk', { room: 'zeelich', zphase: 0.865, near: true, turn: 5.0 }],    // Zeelich's sky pier in the blue hour, towards the set sun's glow
+  ['zeelich-night', { room: 'zeelich', zphase: 0.93, near: true, turn: 1.0 }],     // Zeelich at night, towards its lilac moon (north-east)
+  ['zeelich-noon', { room: 'zeelich', zphase: 0.3, near: true, turn: 2.1 }],      // Zeelich by day, out over the cloud sea
   ['title-dawn', { title: 0.03 }],                                     // the title's fly-over (the most sky the game shows) at dawn
   ['title-noon', { title: 0.3 }],                                      // and at noon (its overhead clouds)
 ];
@@ -30,10 +30,13 @@ const res = {};
 // (the title's views first, before New Game)
 for (const [name, s] of VIEWS) {
   if (s.title == null || (ONLY && !ONLY.includes(name))) continue;
-  const r = await ev((ph) => { const G = game; G.weather.force('clear', 0, 'twinsun'); G.weather.setPhase(ph, 'twinsun'); for (let i = 0; i < 30; i++) G.step(1 / 30); G.renderer.render(); return { state: window.__ls?.sky?.state }; }, s.title);
+  // (the title's camera and the clouds' drift run on the game's time: the loop held and the time pinned, so both runs
+  //  show the same frame)
+  const r = await ev((ph) => { const G = game; G.benchIdle = () => {}; G.weather.force('clear', 0, 'twinsun'); G.weather.setPhase(ph, 'twinsun'); for (let i = 0; i < 90; i++) { G.time = 40; G.env.time = 40; G.env._cloud?.set(1.3, 0.4); G.step(1 / 30); } G.renderer.render(); return { state: window.__ls?.sky?.state, cam: G.camera.position.toArray().map((v) => +v.toFixed(1)) }; }, s.title);
   res[`${name}-high-${TAG}`] = r;
   await page.screenshot({ path: path.join(OUT, `${name}-${TAG}.png`), timeout: 600000 });
 }
+await ev(() => { game.benchIdle = null; });
 await menu(page, 'new');
 await ev(() => { window.__seen = new Set(game.renderer.renderer.info.programs.map((p) => p.id)); });
 const IF = path.join(OUT, `info-${TAG}.json`), old = fs.existsSync(IF) ? JSON.parse(fs.readFileSync(IF, 'utf8')).res : {};
@@ -57,7 +60,8 @@ const measure = () => ev(() => {
   G.step(0); G.renderer.render();
   Rr.info.autoReset = false; Rr.info.reset(); G.renderer.render(); const i = Rr.info; Rr.info.autoReset = true;
   const fresh = []; for (const p of i.programs) if (!window.__seen.has(p.id)) { window.__seen.add(p.id); fresh.push(p.name); }
-  const out = { room: G.room?.id || 'citadel', q: G.settings.quality, state: window.__ls?.sky?.state, calls: i.render.calls, tris: i.render.triangles, programs: i.programs.length, newHere: fresh, textures: i.memory.textures, geometries: i.memory.geometries };
+  const fw = new G.camera.position.constructor(); G.camera.getWorldDirection(fw);
+  const out = { fwd: fw.toArray().map((v) => +v.toFixed(2)), room: G.room?.id || 'citadel', q: G.settings.quality, state: window.__ls?.sky?.state, calls: i.render.calls, tris: i.render.triangles, programs: i.programs.length, newHere: fresh, textures: i.memory.textures, geometries: i.memory.geometries };
   const t = []; for (let k = 0; k < 10; k++) { const t0 = performance.now(); G.renderer.render(); gl.finish(); t.push(performance.now() - t0); }
   t.sort((a, b) => a - b); out.renderMs = [+t[5].toFixed(1), +t[9].toFixed(1)];
   // (the light and the sky's frame update, LS.apply's own timer: the mean over 20 frames)
