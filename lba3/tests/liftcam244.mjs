@@ -11,7 +11,10 @@
 //   C  the Hamalayi rope lift by hand (story/hamlift.js, chapter 7: base-10): down and up in each camera
 //   D  Citadel's street lift up out of the sewers (story/sewers.js, staged: the ride started as its exit starts it)
 //   E  ?liftcam244=old: the switch read from the URL (camRig.easeBack false), the harbour lift's arrival as before
-// ONLY=ABCDE. SERVE=1 answers this checkout. Evidence: automated runtime only (SwiftShader).
+//   F  eased, from eight start views per lift, stop and camera (Fixed, Follow: his facing; Free: the orbit's heading): the
+//      worst frame of the arrival, and how far the scenery's keep-out moved the eased view (it once jumped 4.5 m where the
+//      way round crossed the headland's edge)
+// ONLY=ABCDE (F on request: ONLY=F). SERVE=1 answers this checkout. Evidence: automated runtime only (SwiftShader).
 import { launch, open, menu, checker, URL0 } from './lib/boot.mjs';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -19,6 +22,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 const { check, done } = checker({ info: 'always' });
 const ONLY = (process.env.ONLY || 'ABCDE').toUpperCase();
+// (F: m, ° a frame at most. Fixed swings up to 110° round him at 16 m in 0.6 s; Follow up to 90°, its worst measured
+//  frame 6.3°, against 60–90° in one frame uneased)
+const BAR_F = { lba: [1.6, 8], follow: [0.8, 8], free: [0.2, 2] };
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const CAMWALK = path.join(HERE, 'lib/camwalk.js');
 const t0 = Date.now();
@@ -165,6 +171,36 @@ if (ONLY.includes('C')) {
   await browser.close();
 }
 
+// ---------------------------------------------------------------- F: eight start views each
+if (ONLY.includes('F')) {
+  const { browser, page } = await launch({ width: 960, height: 540 });
+  page.setDefaultTimeout(900000);
+  await open(page, '?nocine'); await menu(page, 'new'); await prep(page);
+  const r = await ev(page, () => {
+    const G = game, rig = G.camRig, ko = rig._keepOut.bind(rig); let kmax = 0;
+    rig._keepOut = (p, look, ...a) => { const x = p.x, y = p.y, z = p.z, out = ko(p, look, ...a); if (rig._hb) kmax = Math.max(kmax, Math.hypot(p.x - x, p.y - y, p.z - z)); return out; };
+    CW.place({ x: -73.6, z: 24.2, a: Math.PI }); G.step(0.5);
+    const res = [];
+    for (const id of ['harbour', 'headland']) for (const at of [0, 1]) for (const [camera, controls] of [['lba', 'classic'], ['follow', 'classic'], ['free', 'modern']]) for (let j = 0; j < 8; j++) {
+      const L = G.story.l69.lift(id), a = j * Math.PI / 4;
+      if (L.at !== at || L.move) { L.go(at); for (let i = 0; i < 600 && L.move; i++) G.step(1 / 60); }
+      CW.place({ x: L.pos.x, z: L.pos.z, y: L.pos.y, a: camera === 'free' ? Math.PI : a });
+      LC.mode(camera, controls); LC.ease(true);
+      if (camera === 'free') { LC.settle(0.2); rig.yaw = a; }
+      LC.settle(1.5); kmax = 0;
+      const o = LC.rec({ after: 46 });
+      res.push({ id, at, camera, j, step: o.at.step, turn: o.at.turn, keep: +kmax.toFixed(3), state: o.state });
+    }
+    rig._keepOut = ko;
+    return res;
+  });
+  for (const camera of ['lba', 'follow', 'free']) {
+    const L = r.filter((x) => x.camera === camera), w = L.reduce((m, x) => (x.step > m.step ? x : m), L[0]), t = Math.max(...L.map((x) => x.turn)), [bs, bt] = BAR_F[camera];
+    check(`F ${camera}: eased from ${L.length} start views (both lifts, both stops): the worst arrival frame ${w.step} m (${w.id} ${w.at ? 'down' : 'up'}, view ${w.j}), ${t}° (≤ ${bs} m, ≤ ${bt}°), the keep-out asked for at most ${Math.max(...L.map((x) => x.keep))} m (raw, its trials included: eased in, not drawn as is)`, w.step <= bs && t <= bt && L.every((x) => x.state === 'play'), L.map((x) => [x.id[0], x.at, x.j, x.step, x.turn, x.keep]));
+  }
+  await browser.close();
+}
+
 // ---------------------------------------------------------------- E: the switch from the URL
 if (ONLY.includes('E')) {
   const { browser, page } = await launch({ width: 960, height: 540 });
@@ -177,7 +213,7 @@ if (ONLY.includes('E')) {
     LC.mode('follow', 'classic'); LC.settle(1.5);
     return { off, ...LC.rec() };
   });
-  check(`E ?liftcam244=old: the hand-back off (easeBack ${r.off}), the harbour lift's arrival as before (${r.at.step} m / ${r.at.turn}° a frame)`, r.off === false && r.state === 'play', r.at);
+  check(`E ?liftcam244=old: the hand-back off (easeBack ${r.off}), the harbour lift's arrival cut as before (${r.at.step} m / ${r.at.turn}° a frame)`, r.off === false && r.state === 'play' && r.at.step > 3, r.at);
   await browser.close();
 }
 

@@ -431,7 +431,7 @@ const RIM5 = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]], GAP4 = [[-1, -1], [1, -
 
 const _f3 = new THREE.Vector3(), _v = new THREE.Vector3(), _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _cd = new THREE.Vector3(), _e = new THREE.Vector3(), _t = new THREE.Vector3(), _os = new THREE.Vector3();
 const _pb = new THREE.Vector3(), _ph = new THREE.Vector3();   // (PIPE-CAM: backArm's view and his place there)
-const _hbL = new THREE.Vector3(), _hbA = new THREE.Vector3();   // (LIFTCAM-244: the hand-back's aim points)
+const _hbL = new THREE.Vector3(), _hbA = new THREE.Vector3(), _hbP = new THREE.Vector3(), _hbQ = new THREE.Vector3();   // (LIFTCAM-244: the hand-back's aim points, its tried poses)
 // LBA2's forced camera: the look-ahead shrinks with the sine of the pitch above the view's own, to nothing at 90°
 const aheadK = (p, p0) => (p <= p0 + 1e-4 ? 1 : clamp(1 - (Math.sin(p) - Math.sin(p0)) / (1 - Math.sin(p0)), 0, 1));
 
@@ -642,30 +642,54 @@ export class CameraRig {
     return cam.getWorldDirection(out).multiplyScalar(d).add(cam.position);
   }
   // LIFTCAM-244: one frame of a hand-back. The mode's pose (as it would be drawn) is kept for the next frame; the drawn
-  // one goes from the ride's last shot to it round him (heading, reach and height about his feet eased apart: a straight
-  // line could cut close past him when the two stand on opposite sides), looking at a point eased between the two views'
-  // aim points, kept out of the scenery as any shot is outdoors
+  // one goes from the ride's last shot to it about his feet, looking at a point eased between the two views' aim points.
+  // Two ways there: round him (heading, reach and height eased apart) or straight across; the one that runs least into
+  // the scenery is chosen on the first frame (tried at nine points). What scenery is left in the way is kept out of as any
+  // shot is outdoors, but eased in (a keep-out jumps by metres where the way crosses a cliff's edge) and let go toward the
+  // end, where the mode's own pose is clear by itself
+  _hbAt(k, focus, out) {
+    const B = this._hb, fx = B.p.x - B.f.x, fz = B.p.z - B.f.z, tx = B.mp.x - focus.x, tz = B.mp.z - focus.z;
+    const y = focus.y + (B.p.y - B.f.y) + ((B.mp.y - focus.y) - (B.p.y - B.f.y)) * k;
+    if (B.arc) {
+      const a0 = Math.atan2(fx, fz), a1 = Math.atan2(tx, tz), da = Math.atan2(Math.sin(a1 - a0), Math.cos(a1 - a0)), a = a0 + da * k, r = Math.hypot(fx, fz) + (Math.hypot(tx, tz) - Math.hypot(fx, fz)) * k;
+      return out.set(focus.x + Math.sin(a) * r, y, focus.z + Math.cos(a) * r);
+    }
+    return out.set(focus.x + fx + (tx - fx) * k, y, focus.z + fz + (tz - fz) * k);
+  }
+  _hbAim(k, focus, l1, out) {
+    const B = this._hb;
+    return out.set(focus.x + (B.l.x - B.f.x) + (l1.x - focus.x - (B.l.x - B.f.x)) * k, focus.y + (B.l.y - B.f.y) + (l1.y - focus.y - (B.l.y - B.f.y)) * k, focus.z + (B.l.z - B.f.z) + (l1.z - focus.z - (B.l.z - B.f.z)) * k);
+  }
   _handBack(dt, focus, cam) {
     const B = this._hb;
     B.mp.copy(cam.position); B.mq.copy(cam.quaternion);
-    const fx = B.p.x - B.f.x, fz = B.p.z - B.f.z, tx = B.mp.x - focus.x, tz = B.mp.z - focus.z;
+    const l1 = this._hbLook(cam, focus, _hbL);
     if (!B.T) {
+      const fx = B.p.x - B.f.x, fz = B.p.z - B.f.z, tx = B.mp.x - focus.x, tz = B.mp.z - focus.z;
       const da = Math.abs(Math.atan2(Math.sin(Math.atan2(tx, tz) - Math.atan2(fx, fz)), Math.cos(Math.atan2(tx, tz) - Math.atan2(fx, fz))));
       const [t0, t1] = HAND_BACK_S;
       B.T = B.secs > 0 ? B.secs : t0 + (t1 - t0) * clamp(Math.max(da / (Math.PI * 2 / 3), B.p.distanceTo(B.mp) / 20), 0, 1);
+      B.kv = new THREE.Vector3();
+      // (round him only where both stand clear of him; then whichever way the scenery crosses least)
+      const cost = (arc) => {
+        B.arc = arc; let m = 0;
+        if (this.iso) return 0;
+        for (let i = 1; i <= 9; i++) { const k = i / 10; this._hbAt(k, focus, _hbP); _hbQ.copy(_hbP); this._keepOut(_hbQ, this._hbAim(k, focus, l1, _hbA)); m = Math.max(m, _hbQ.distanceTo(_hbP)); }
+        return m;
+      };
+      if (Math.hypot(fx, fz) > 0.5 && Math.hypot(tx, tz) > 0.5) { const ca = cost(true), cl = cost(false); B.arc = ca <= cl + 0.05; } else B.arc = false;
     }
     B.t += dt;
     const u = B.T > 0 ? B.t / B.T : 1;
     if (u >= 1) { this._hb = null; return; }
-    const k = u * u * (3 - 2 * u);
-    const l1 = this._hbLook(cam, focus, _hbL);
-    const r0 = Math.hypot(fx, fz), r1 = Math.hypot(tx, tz), p = cam.position;
-    if (r0 > 0.5 && r1 > 0.5) {
-      const a0 = Math.atan2(fx, fz), a1 = Math.atan2(tx, tz), da = Math.atan2(Math.sin(a1 - a0), Math.cos(a1 - a0)), a = a0 + da * k, r = r0 + (r1 - r0) * k;
-      p.set(focus.x + Math.sin(a) * r, focus.y + (B.p.y - B.f.y) + ((B.mp.y - focus.y) - (B.p.y - B.f.y)) * k, focus.z + Math.cos(a) * r);
-    } else p.set(focus.x + fx + (tx - fx) * k, focus.y + (B.p.y - B.f.y) + ((B.mp.y - focus.y) - (B.p.y - B.f.y)) * k, focus.z + fz + (tz - fz) * k);
-    _hbA.set(focus.x + (B.l.x - B.f.x) + (l1.x - focus.x - (B.l.x - B.f.x)) * k, focus.y + (B.l.y - B.f.y) + (l1.y - focus.y - (B.l.y - B.f.y)) * k, focus.z + (B.l.z - B.f.z) + (l1.z - focus.z - (B.l.z - B.f.z)) * k);
-    if (!this.iso) this._keepOut(p, _hbA);
+    const k = u * u * (3 - 2 * u), p = cam.position;
+    this._hbAt(k, focus, p);
+    this._hbAim(k, focus, l1, _hbA);
+    if (!this.iso) {
+      _hbQ.copy(p); this._keepOut(_hbQ, _hbA);
+      B.kv.lerp(_hbQ.sub(p), 1 - Math.exp(-dt * 14));
+      p.addScaledVector(B.kv, 1 - k);
+    }
     cam.lookAt(_hbA);
     this.base.copy(p);
   }
