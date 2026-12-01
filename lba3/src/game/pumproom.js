@@ -18,7 +18,8 @@
 //           faces, the clip for its height, `front`: where he stands for the hand to meet it)
 //   buildPumpKiosk(game) → W.pumpKiosk {x, z, door {x, z}, out {x, z, a}, pipe {x, y, z}, grp (the riser: it rattles)}
 //   pumpDoors(W, flags) / pumpExit(to, W): the door leads down once the project's worker has unlocked it (chapter 2 with
-//   the water back, and every later chapter); 'pump-out' leads back up before it
+//   the water back and Zoé's dry tap heard — pumpWaits(flags), PUMPROOM-277 —, and every later chapter); 'pump-out'
+//   leads back up before it
 import * as THREE from 'three';
 import { RoomBuilder } from './interiors.js';
 import * as P from './props.js';
@@ -27,6 +28,8 @@ import { mergeStatic } from '../engine/merge.js';
 import { touch } from './story/reach.js';
 
 export const PUMPROOM_AT = { x: 9700, z: 600 };
+// PUMPROOM-277: the room lit by its lamps (below, by the caged lamp over the bypass); `?pump277=old` the light as it was
+export const PUMP277 = !(typeof location !== 'undefined' && /[?&]pump277=old\b/.test(location.search));
 const KIOSK = { x: -48.9, z: 65.6, w: 2.3, d: 2.1, h: 2.25 };   // on the grass west of the lane, its door toward the lane (east)
 
 const signTex = (lines, { bg = '#e8dcc0', ink = '#2a1a10', w = 512, h = 128, size = 40 } = {}) => canvasTex(w, h, (x, W, H) => {
@@ -89,7 +92,13 @@ export function buildPumpKiosk(game) {
 }
 
 // the door: open from the moment the project's worker has unlocked it (chapter 2, the water back), and afterwards
-const pumpOpen = (f) => { const k = f.chapterKey; return k ? k !== 'well' && (k !== 'project' || !!f.c1_water) : (f.chapter || 0) >= 2 || ((f.chapter || 0) === 1 && !!f.c1_water); };
+// (PUMPROOM-277, a sequence break: with the water back the door stood open before Zoé had told him the tap was dry, so he
+//  could set the bypass right down here with no reason to be there and no knock code — "Two knocks. Water!" from a Zoé
+//  who had said nothing yet, and at home she then said the tap was dry with it running. In chapter 2's stretch, the
+//  thread on and nothing mended, the worker unlocks it once Zoé has sent him (story/pumpline.js puts him at the door then);
+//  `?pump277=old` as before)
+export const pumpWaits = (f) => PUMP277 && !!f.ct_v && !f.ct_dry && !f.ct_bypass && (f.chapterKey ? f.chapterKey === 'project' : (f.chapter || 0) === 1);
+const pumpOpen = (f) => { const k = f.chapterKey; return !pumpWaits(f) && (k ? k !== 'well' && (k !== 'project' || !!f.c1_water) : (f.chapter || 0) >= 2 || ((f.chapter || 0) === 1 && !!f.c1_water)); };
 export function pumpDoors(W, f) { const K = W?.pumpKiosk; return K && pumpOpen(f || {}) ? [{ x: K.door.x, z: K.door.z, r: 0.75, room: 'pumproom' }] : []; }
 export function pumpExit(to, W) { const K = W?.pumpKiosk; return to === 'pump-out' && K ? { ...K.out } : null; }
 
@@ -267,6 +276,17 @@ export function buildPumpRoom(scene, physics) {
   // bulkhead lamp on the back wall over the bypass (it was a light with no lamp: a pool of light from nothing) that keeps
   // the two handwheels, their tags, the pump's plate and its gauge readable; a little daylight down the stairs at the door
   R.indoor = { sun: 0.25, hemi: 0.4 };
+  // PUMPROOM-277 (P166 again, PLAN-NEXT stage 6: "the room is too bright"; `?pump277=old` as above): the island's sun still
+  // lit every wall and Twinsen evenly, as if the room had no roof, and VISUAL-266's lamp term drew its lamps' pools into
+  // that. Now the daylight is a trace, the sky fill a dim cool dusk (the stone's shade blue-grey, the floor's bounce dark),
+  // and the lamps are the light: the workshop's hanging lamp a warm pool on the bench and the diagram, the caged lamp over
+  // the bypass, a little daylight down the stairs. People take the dark and the lamps as in Zoé's office after hours (the
+  // lightspec profile, R.lsArea). The clues stay readable from the play camera: the diagram, the SQUARE and HOUSES tags,
+  // the plate and the gauge each sit in a lamp's light
+  if (PUMP277) {
+    R.indoor = { sun: 0.07, hemi: 0.3 };
+    R.lsArea = { hemiTo: new THREE.Color('#8592b4'), hemiMix: 0.5, groundTo: new THREE.Color('#1c1a18'), groundMix: 0.55, char: { level: 0.7, lamp: 0.34, sun2: 0 }, pools: 1 };
+  }
   {
     const BX = 4.62, BY = 2.55, cage = MAT.iron(), glass = MAT.glow('#fff0c8', '#ffd890', 1.8);
     k.add(rbox(0.22, 0.26, 0.05, 0.015), cage, BX, BY, BZ + 0.03);                                       // the wall plate

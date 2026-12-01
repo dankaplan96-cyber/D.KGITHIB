@@ -233,7 +233,7 @@ function profileFor(G, out) {
     }
   }
   if (!AREAS[id]) for (const [k, sig] of SIG) if (k === id || (k instanceof RegExp && k.test(id))) { lay(sig); break; }
-  lay(AREAS[id]);
+  lay(AREAS[id] || R?.lsArea);   // (PUMPROOM-277: a room may carry its own profile, R.lsArea, as the pump room does)
   for (const s of STORY) if ((!s.areas || s.areas.includes(id)) && s.when(G)) lay(s.patch);
   return id;
 }
