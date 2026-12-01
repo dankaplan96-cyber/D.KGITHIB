@@ -41,6 +41,7 @@ export class Physics {
     } else c.bound = c.r;
     this.colliders.push(c);
     this._insert(c);
+    if (this._fresh && !c.fill && !c.tread) this._fresh.push(c);   // (NOTCHES-275: added in play, chamfered at the next frame)
     return c;
   }
 
@@ -244,6 +245,7 @@ export class Physics {
   // (globalThis.__noFills: none, for the tests' A/B; a chamfer's `off`: switched off by a test)
   smoothNotches(cols, { r = 0.4, keepGaps = false, avoid = [], maxAngle = 100 } = {}) {
     if (globalThis.__noFills) return [];
+    const WHY = globalThis.__fillWhy;
     const ok = (c) => c.enabled && !c.stair && !c.tread && !c.fill && !(c.ri > 0) && (c.type === 'box' || c.type === 'cyl') && Number.isFinite(c.top);
     const S = cols.filter(ok); if (!S.length) return [];
     const tok = (this._fillTok = (this._fillTok || 0) + 1);
@@ -312,9 +314,10 @@ export class Physics {
           const x = (p0[0] + p1[0]) / 2, z = (p0[1] + p1[1]) / 2;
           const na = grad(a, x, z), nb = grad(b, x, z), ang = Math.acos(Math.max(-1, Math.min(1, na[0] * nb[0] + na[1] * nb[1]))) * 180 / Math.PI;
           const y = ang > maxAngle && !inThird(a, b, x, z) ? floorAt(x, z, a, b) : null;
+          if (WHY && ang > maxAngle) WHY.push({ x: +x.toFixed(2), z: +z.toFixed(2), ang: Math.round(ang), third: inThird(a, b, x, z), y });
           if (y != null) {
             let free = true;
-            for (const c of this.near(x, z)) if (c !== a && c !== b && c.enabled && stopsAt(c, y) && sd(c, x, z) < r - 0.02) { free = false; break; }   // (a cell lists every solid within 1 m: _insert)
+            for (const c of this.near(x, z)) if (c !== a && c !== b && c.enabled && stopsAt(c, y) && sd(c, x, z) < r - 0.02) { free = false; if (WHY) WHY.push({ x: +x.toFixed(2), z: +z.toFixed(2), notFree: [c.type, c.x, c.z, c.top] }); break; }   // (a cell lists every solid within 1 m: _insert)
             if (free) out.push({ x, z, y, na, nb, ang });
           }
         }
@@ -323,51 +326,60 @@ export class Physics {
       return out;
     };
     const added = [];
-    const tryFill = (a, b, T) => {
+    const tryFill = (a, b, T, all) => {
       const { x, z, y, na, nb } = T;
-      if (avoid.some((d) => Math.hypot(x - d.x, z - d.z) < d.r + 0.8)) return null;
-      let mx = na[0] + nb[0], mz = na[1] + nb[1]; const mL = Math.hypot(mx, mz);
-      if (mL < 1e-3) return null; mx /= mL; mz /= mL;   // (the bisector, out of the tip)
-      const ux = -mz, uz = mx;   // (along the chamfer)
+      if (avoid.some((d) => Math.hypot(x - d.x, z - d.z) < d.r + 0.8)) { WHY?.push({ x, z, why: 'by an exit' }); return null; }
+      let bmx = na[0] + nb[0], bmz = na[1] + nb[1]; const mL = Math.hypot(bmx, bmz);
+      if (mL < 1e-3) return null; bmx /= mL; bmz /= mL;   // (the bisector, out of the tip)
       const local = [...around(x, z, 2.5 + r)].filter((c) => stopsAt(c, y));
       const free0 = (px, pz) => { for (const c of local) if (sd(c, px, pz) < r - 1e-3) return false; return true; };
       // (LBA1's maze: a corridor narrower than him stays as it is)
-      if (keepGaps) for (let d = 0.6; d <= 1.6; d += 0.2) { const bx = x - mx * (r + d), bz = z - mz * (r + d); if (sd(a, bx, bz) > 0 && sd(b, bx, bz) > 0 && free0(bx, bz)) return null; }
-      const cm = na[0] * mx + na[1] * mz, qx = x - mx * r * cm, qz = z - mz * r * cm;   // (on the chord through his two touch points)
+      if (keepGaps) for (let d = 0.6; d <= 1.6; d += 0.2) { const bx = x - bmx * (r + d), bz = z - bmz * (r + d); if (sd(a, bx, bz) > 0 && sd(b, bx, bz) > 0 && free0(bx, bz)) return null; }
       const top = Math.min(a.top, b.top), lower = a.top <= b.top ? a : b, bottom = Math.max(a.bottom, b.bottom);
+      // (square to the bisector first; turned up to 30° either way where that face would meet a solid sharply: a crate
+      //  standing askew)
+      for (const da of [0, 0.26, -0.26, 0.52, -0.52]) {
+      const mx = bmx * Math.cos(da) - bmz * Math.sin(da), mz = bmx * Math.sin(da) + bmz * Math.cos(da), ux = -mz, uz = mx;   // (out of the tip; along the chamfer)
+      const cm = Math.min(na[0] * mx + na[1] * mz, nb[0] * mx + nb[1] * mz), qx = x - mx * r * cm, qz = z - mz * r * cm;   // (on the chord through his touch points)
+      if (cm <= 0.05) continue;
       for (let s = 0; s <= 0.5001; s += 0.05) {
         // his rest square to the face: clear of both by 7 cm (the sweep counts what is within 4 cm)
         const rx = qx + mx * (s + r), rz = qz + mz * (s + r);
         if (sd(a, rx, rz) < r + 0.07 || sd(b, rx, rz) < r + 0.07) continue;
-        // the face's ends: 3 cm into a or b along it
-        const fx = qx + mx * s, fz = qz + mz * s;
-        const end = (sg) => { for (let t = 0; t <= 2.0; t += 0.01) { const px = fx + ux * t * sg, pz = fz + uz * t * sg; if (sd(a, px, pz) <= -0.03 || sd(b, px, pz) <= -0.03) return t; } return null; };
+        // the face's ends: where a line 4 cm behind it is 2 cm into a or b (a chord along both ends' faces, a slot's mouth,
+        // never goes into them)
+        const fx = qx + mx * s, fz = qz + mz * s, bx = fx - mx * 0.04, bz = fz - mz * 0.04;
+        const tmax = r + 2 * s + 0.2;
+        const end = (sg) => { for (let t = 0; t <= tmax; t += 0.01) { const px = bx + ux * t * sg, pz = bz + uz * t * sg; if (sd(a, px, pz) <= -0.02 || sd(b, px, pz) <= -0.02 || sd(a, px + mx * 0.04, pz + mz * 0.04) <= -0.02 || sd(b, px + mx * 0.04, pz + mz * 0.04) <= -0.02) return t; } return null; };
         const t1 = end(1), t0 = end(-1);
-        if (t1 == null || t0 == null) return null;
+        if (t1 == null || t0 == null) { WHY?.push({ x, z, s, why: 'no end' }); continue; }
         const back = s + 0.12, cx = fx + ux * (t1 - t0) / 2 - mx * back / 2, cz = fz + uz * (t1 - t0) / 2 - mz * back / 2;
         const f = { type: 'box', x: cx, z: cz, hw: (t1 + t0) / 2, hd: back / 2, rot: Math.atan2(-uz, ux), top, bottom, block: !!lower.block, noStand: true, seeThrough: true, noBall: true, camSkip: true, noCamOcc: true, fill: true };
         f.cos = Math.cos(f.rot); f.sin = Math.sin(f.rot); f.bound = Math.hypot(f.hw, f.hd);
         if (sd(f, x, z) > r - 0.02) continue;   // (it must cover the tip)
-        // it takes nothing but the tip: every spot he could stand on before and is kept from now lies in the tip
+        // it takes nothing but the tip: every spot he could stand on before and is kept from now lies in the tip (or in
+        // another tip of the same two: the far mouth of a slot, chamfered too)
         const far = 1.3 * (s + r) + 0.1;
         let bad = f.bound > 2.5;
         for (let lx = -f.hw - r; lx <= f.hw + r && !bad; lx += 0.05) for (let lz = -f.hd - r; lz <= f.hd + r; lz += 0.05) {
           const px = cx + lx * f.cos + lz * f.sin, pz = cz - lx * f.sin + lz * f.cos;
-          if (sd(f, px, pz) >= r || Math.hypot(px - x, pz - z) <= far || !free0(px, pz)) continue;
+          if (sd(f, px, pz) >= r || all.some((t) => Math.hypot(px - t.x, pz - t.z) <= far) || !free0(px, pz)) continue;
           bad = true; break;
         }
-        if (bad) return null;
+        if (bad) { WHY?.push({ x, z, s, why: 'takes more than the tip' }); return null; }
         // no new sharp corner with any solid (with a and b, flat-faced, its corners are the bisector's: under 90°)
         this.add(f);
         let sharp = false;
         for (const c of around(f.x, f.z, f.bound + r + 0.1)) if (c !== f && ok(c) && tips(f, c).length) { sharp = true; break; }
-        if (sharp) { this.remove(f); continue; }
+        if (sharp) { WHY?.push({ x, z, s, why: 'sharp with a third' }); this.remove(f); continue; }
         // (switched off with either solid, or when either moves)
         const snap = [a, b].map((c) => [c, c.x, c.z, c.rot || 0, c.top, c.r, c.hw]);
         f.off = false;
         Object.defineProperty(f, 'enabled', { configurable: true, get() { if (this.off) return false; for (const [c, x, z, rt, t, rr, hw] of snap) if (!c.enabled || c.x !== x || c.z !== z || (c.rot || 0) !== rt || c.top !== t || c.r !== rr || c.hw !== hw) return false; return true; } });
         return f;
       }
+      }
+      WHY?.push({ x, z, why: 'no s' });
       return null;
     };
     const T0 = this.terrain;
@@ -390,13 +402,20 @@ export class Physics {
         if (g <= 0.01 && a.type === 'box' && b.type === 'box') { const d = Math.abs(Math.sin(2 * ((a.rot || 0) - (b.rot || 0)))); if (d < 0.02) continue; }
         // (round the shorter outline: the same tips)
         const [p, q] = perim(a) <= perim(b) ? [a, b] : [b, a];
-        for (const T of tips(p, q)) {
+        const all = tips(p, q);
+        for (const T of all) {
           if (added.some((f) => sd(f, T.x, T.z) < r - 0.02)) continue;   // (another chamfer fills it already)
-          const f = tryFill(p, q, T); if (f) added.push(f);
+          const f = tryFill(p, q, T, all); if (f) added.push(f);
         }
       }
     }
     return added;
+  }
+
+  // NOTCHES-275: the solids added since the last call that no area's pass has seen (the story's props, set in play)
+  smoothFresh(opts) {
+    const f = this._fresh.filter((c) => c._nt === undefined); this._fresh.length = 0;
+    return f.length ? this.smoothNotches(f, opts) : NONE;
   }
 
   // take a collider out (NOTCHES-275: a chamfer tried and not kept)
