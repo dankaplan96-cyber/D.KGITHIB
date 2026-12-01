@@ -199,7 +199,7 @@ PLACE.collectOut = async (ids) => {
     const near = (c) => { const b = c.bound ?? 1; return pieces.some((P) => Math.abs(P.mid[0] - c.x) < b + 6 && Math.abs(P.mid[1] - c.z) < b + 6); };
     const cols = PH.colliders.filter((c) => c.enabled !== false && near(c));
     const inA = (c) => { const a = (() => { for (const P of pieces) if (Math.hypot(P.mid[0] - c.x, P.mid[1] - c.z) < (c.bound ?? 1) + 8) return true; return false; })(); return a; };
-    const colJ = (c) => ({ t: c.type, x: r3(c.x), z: r3(c.z), hw: c.hw, hd: c.hd, r: c.r, rot: c.rot || 0, top: r3(c.top), bottom: r3(c.bottom ?? -50), st: !!c.seeThrough, ns: !!c.noStand, blk: !!c.block, stair: !!c.stair });
+    const colJ = (c) => ({ t: c.type, x: r3(c.x), z: r3(c.z), hw: c.hw, hd: c.hd, r: c.r, rot: c.rot || 0, top: r3(c.top), bottom: r3(c.bottom ?? -50), st: !!c.seeThrough, ns: !!c.noStand, blk: !!c.block, stair: !!c.stair, ri: c.ri || 0 });   // (ri: a ring's hole, NOTCHES-275)
     const stairs = cols.filter((c) => c.stair && inA(c)).map(colJ);
     // (a walkway: a long narrow brick with a drop at both long sides — a bridge, a pier, a gangway; not a strip of a
     //  brick floor laid among others)

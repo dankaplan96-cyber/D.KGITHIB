@@ -238,8 +238,8 @@ export class Physics {
   // (beside bridgeTreads), each such tip gets an unseen chamfer: a block across it, square to the corner's bisector,
   // through the points his circle (radius r) touches, pushed out until he rests clear of both. It is kept only where it
   // takes nothing but the tip from where he can stand (sampled), and where it makes no new sharp corner with any solid.
-  // Its top is the lower solid's, `block` as the lower is; stood on only where both are (dropped onto from above, he stays
-  // on it, not wedged between); the eye, the ball and the map pass it. A solid
+  // Its top is the lower solid's, `block` as the lower is; never stood on (what is set on the ground never stands on it);
+  // the eye, the ball and the map pass it. A solid
   // that later moves, turns, changes height or is switched off (a door, a gate, a lift, a rising stone) switches its
   // chamfers off. opts.keepGaps: a gap narrower than him with floor beyond it stays open (LBA1's maze). opts.avoid:
   // [{ x, z, r }] (an exit's trigger): no chamfer within r + 0.8. Returns the chamfers added.
@@ -374,7 +374,7 @@ export class Physics {
       let gm = best;
       for (let t = -tn; t <= tp; t += 0.04) { const px = m0x + wx * t, pz = m0z + wz * t; gm = Math.max(gm, sd(a, px, pz) + sd(b, px, pz)); }
       const mx = m0x + wx * (tp - tn) / 2, mz = m0z + wz * (tp - tn) / 2;
-      let f = { type: 'box', x: mx, z: mz, hw: (tp + tn) / 2, hd: gm / 2 + 0.04, rot: Math.atan2(-wz, wx), top: Math.min(a.top, b.top), bottom: Math.max(a.bottom, b.bottom), block: !!(a.top <= b.top ? a : b).block, noStand: !!(a.noStand || b.noStand), seeThrough: true, noBall: true, camSkip: true, noCamOcc: true, fill: true, slot: true };   // (stood on where both are: dropped onto from a crate's top, he stays on it, not wedged in it)
+      let f = { type: 'box', x: mx, z: mz, hw: (tp + tn) / 2, hd: gm / 2 + 0.04, rot: Math.atan2(-wz, wx), top: Math.min(a.top, b.top), bottom: Math.max(a.bottom, b.bottom), block: !!(a.top <= b.top ? a : b).block, noStand: true, seeThrough: true, noBall: true, camSkip: true, noCamOcc: true, fill: true, slot: true };   // (never stood on: what is placed by the ground (a sign, a person) must not stand on it)
       f.cos = Math.cos(f.rot); f.sin = Math.sin(f.rot); f.bound = Math.hypot(f.hw, f.hd);
       const local = [...around(mx, mz, f.bound + 2 * r)].filter((c) => stopsAt(c, y));
       const far = 1.3 * r + 0.1;
@@ -420,7 +420,7 @@ export class Physics {
         const t1 = end(1), t0 = end(-1);
         if (t1 == null || t0 == null) continue;
         const back = s + 0.12, cx = fx + ux * (t1 - t0) / 2 - mx * back / 2, cz = fz + uz * (t1 - t0) / 2 - mz * back / 2;
-        const f = { type: 'box', x: cx, z: cz, hw: (t1 + t0) / 2, hd: back / 2, rot: Math.atan2(-uz, ux), top, bottom, block: !!lower.block, noStand: !!(a.noStand || b.noStand), seeThrough: true, noBall: true, camSkip: true, noCamOcc: true, fill: true };
+        const f = { type: 'box', x: cx, z: cz, hw: (t1 + t0) / 2, hd: back / 2, rot: Math.atan2(-uz, ux), top, bottom, block: !!lower.block, noStand: true, seeThrough: true, noBall: true, camSkip: true, noCamOcc: true, fill: true };
         f.cos = Math.cos(f.rot); f.sin = Math.sin(f.rot); f.bound = Math.hypot(f.hw, f.hd);
         if (sd(f, x, z) > r - 0.02) continue;   // (it must cover the tip)
         // it takes nothing but the tip: every spot he could stand on before and is kept from now lies in the tip (or in

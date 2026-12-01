@@ -284,7 +284,7 @@ const drift = (B, mt, x, z, sx, sz, h = 0.14, y = 0) => B.k.add(sphere(1.0, 14, 
 function dropped(B, mt, x, z, ry = 0, y = 0) {
   const k = B.k;
   k.at(x, y, z, ry, () => {
-    k.add(new THREE.SphereGeometry(0.17, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), mt.steel, 0, 0, 0, 0, { rz: 0.4 });
+    k.add(new THREE.SphereGeometry(0.17, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), mt.steel, 0, 0.17 * Math.sin(0.4), 0, 0, { rz: 0.4 });   // (tipped on its rim, the rim on the floor: place-scan had it 7 cm in, NOTCHES-275)
     k.add(pcyl(0.04, 0.035, 0.09, 10), mt.ivory, 0.45, 0.045, 0.2);
     for (let i = 0; i < 3; i++) k.add(plane(0.21, 0.29), MAT.paper('#ece4cc', '#4a4a5a', 'lines'), -0.3 + i * 0.18, 0.006 + i * 0.002, 0.35 - i * 0.1, 0.3 * i, { rx: -Math.PI / 2 });
     k.add(rbox(0.12, 0.04, 0.2, 0.02), mt.cloth, 0.3, 0.02, -0.25, 0.7);

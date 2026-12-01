@@ -159,9 +159,29 @@ const LEFT = [
   ['isle_orchard', 'sunk', 'honeyJars', 'low (9–20 cm): as the crates beside them'],
   ['isle_orchard', 'sunk', 'bench', 'low (10 cm): a bench on a slope'],
   ['isle_orchard', 'float', 'crate', 'low: a stack\'s top crate over a slope\'s low side'],
+  // NOTCHES-275 (1.12): the 151 found then, looked at by their makers' code. Fixed: the ring of steps read as a disc (29,
+  // placejudge.mjs ringPen), the isles' goods set under the original's paving slabs (57, zislands.js), the Esmer rooms'
+  // dropped helmet (4), the deep landing's crate bridging two (1), the Blow's overturned cart (1). Left:
+  ['isle_knartas', 'sunk', 'custom', "by design: the Francos' dig (francosworld.js): open holes and old filled ones, low mounds of turned earth, lie in the ground", [2252, 1807.5], 9],
+  ['isle_knartas', 'inside', 'custom', "by design: the Francos' dig: the spades stand in their holes' spoil; the Founder's Seat over the hole where the Great Waker lay (a story spot)", [2252, 1807.5], 9],
+  ['isle_knartas', 'wall', 'jar', "low (17 cm): the original's jar against a house's wall", [2274.45, 1832.55]],
+  ['citadel', 'sunk', 'buildCartStops', "by design: the cart stops' sign posts planted 10 cm in the ground (towncart.js)"],
+  ['citadel', 'inside', 'kerbMesh', 'low (9-12 cm): a kerb stone against the base of a piece beside the path (town.js kerbMesh)'],
+  ['citadel', 'inside', 'tulipBed', "low (7 cm): the harbour's tulip bed against the piece beside it", [-110.3, 38]],
+  ['citadel', 'walk', 'signPost', "low (10 cm): the boat stage's sign post at the walkway's side (vehicles2.js)", [-126.5, 53.95]],
+  ['desert', 'wall', 'custom', "by design: the ledge out of the mask's cheek, the clover box on it (keysclover.js, a puzzle spot)", [3407.4, 0.65]],
+  ['hamalayi', 'wall', 'pv', "by design: a building's own door and window frames on its wall (hamalayi.js)", [4279, 27], 3],
+  ['hamalayi', 'sunk', 'pv', "by design: the door frame's foot set into the slope with its house", [4279, 25.14]],
+  ['hamalayi', 'sunk', 'goatHay', 'low (10 cm): the goats\' hay in the snow', [4280.19, 24.21]],
+  ['zcell', 'wall', 'bed', "low (12 cm): the holding room's bunk along its wall (zcell.js)", [1.26, -2.5]],
+  ['zcell', 'back', 'bed', "by design: a holding room's bunk lies along the wall", [1.26, -2.5]],
+  ['wm_landing', 'inside', 'lampRack', "low (13 cm): the lamp rack against a wall's timber set", [2.6, -6.85]],
+  ['wm_gallery', 'inside', 'custom', "low (17 cm): the tunnel mouth's post against a wall's timber set", [14.5, -6.17]],
+  ['wm_gallery', 'door', 'custom', "by design: the exit's own timbered mouth (wanniemine.js tunnelMouth)", [-1.5, -6.17]],
+  ['kc_pump', 'wall', 'cloverBox', 'by design: the clover box on its wall shelf (keyrooms.js, a puzzle spot)', [1.05, -1.72]],
   ['lighttop', 'wall', 'transmitterCabinet', 'not measurable: a round wall\'s parts are arcs whose boxes reach into the room; looked at, it stands before the glazing', [-0.82, -2.24]],
 ];
-const left = (f) => LEFT.find(([r, k, it, why, near]) => r === f.room && (k === '*' || k === f.kind) && (it === '*' || it === f.item) && (!near || Math.hypot(f.at[0] - near[0], f.at[1] - near[1]) < 0.6));
+const left = (f) => LEFT.find(([r, k, it, why, near, rad = 0.6]) => r === f.room && (k === '*' || k === f.kind) && (it === '*' || it === f.item) && (!near || Math.hypot(f.at[0] - near[0], f.at[1] - near[1]) < rad));
 
 const { browser, page } = await launch({ width: 960, height: 540 });
 page.setDefaultTimeout(1800000);

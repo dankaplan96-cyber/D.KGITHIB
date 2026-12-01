@@ -2359,7 +2359,11 @@ function buildIsland0(scene, physics, name, L, at) {
     // (PLACE-2: goods set down on a bank steeper than a metre's drop across their footprint — Otringal's crate stack on
     //  the slope below the quay: one crate 41 cm in the bank, another 33 cm over it — are left out)
     if (!A.floorAt && /^(crates|barrels|jars|honey|bench)$/.test(it.kind)) { const rr = Math.min(1.2, (fr.r ?? Math.max(fr.hw, fr.hd)) * 0.8); let lo = Infinity, hi = -Infinity; for (let q = 0; q < 8; q++) { const a = (q / 8) * Math.PI * 2, g = gy(it.x + Math.sin(a) * rr, it.z + Math.cos(a) * rr); lo = Math.min(lo, g); hi = Math.max(hi, g); } if (hi - lo > 1.0) { R.leftOut.push({ shape: it.kind, x: +(ox + it.x).toFixed(2), z: +(oz + it.z).toFixed(2), why: 'steep bank' }); continue; } }
-    const P = new EP.Place(B, it.x, groundUnder(it.x, it.z, Math.min(1.2, (fr.r ?? Math.max(fr.hw, fr.hd)) * 0.6)), it.z, it.ry);
+    let py = groundUnder(it.x, it.z, Math.min(1.2, (fr.r ?? Math.max(fr.hw, fr.hd)) * 0.6));
+    // (NOTCHES-275, place-scan: the original's paving slabs lie up to 25 cm over the ground; goods, lamps and benches set
+    //  on the ground under them stood 5-14 cm into the slab. Over a slab, on its top)
+    if (!A.floorAt) { const sg = physics.groundAt(ox + it.x, oz + it.z, py + 0.05); if (physics._brick && sg > py && sg - py <= 0.25) py = sg; }
+    const P = new EP.Place(B, it.x, py, it.z, it.ry);
     f(P, it.o || {});
     for (const c of P.cols) col(c);
     for (const e of P.extra) { group.add(e.obj); updaters.push(e.update); }
