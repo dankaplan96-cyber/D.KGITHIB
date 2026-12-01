@@ -2359,11 +2359,7 @@ function buildIsland0(scene, physics, name, L, at) {
     // (PLACE-2: goods set down on a bank steeper than a metre's drop across their footprint — Otringal's crate stack on
     //  the slope below the quay: one crate 41 cm in the bank, another 33 cm over it — are left out)
     if (!A.floorAt && /^(crates|barrels|jars|honey|bench)$/.test(it.kind)) { const rr = Math.min(1.2, (fr.r ?? Math.max(fr.hw, fr.hd)) * 0.8); let lo = Infinity, hi = -Infinity; for (let q = 0; q < 8; q++) { const a = (q / 8) * Math.PI * 2, g = gy(it.x + Math.sin(a) * rr, it.z + Math.cos(a) * rr); lo = Math.min(lo, g); hi = Math.max(hi, g); } if (hi - lo > 1.0) { R.leftOut.push({ shape: it.kind, x: +(ox + it.x).toFixed(2), z: +(oz + it.z).toFixed(2), why: 'steep bank' }); continue; } }
-    let py = groundUnder(it.x, it.z, Math.min(1.2, (fr.r ?? Math.max(fr.hw, fr.hd)) * 0.6));
-    // (NOTCHES-275, place-scan: the original's paving slabs lie up to 25 cm over the ground; goods, lamps and benches set
-    //  on the ground under them stood 5-14 cm into the slab. Over a slab, on its top)
-    if (!A.floorAt) { const sg = physics.groundAt(ox + it.x, oz + it.z, py + 0.05); if (physics._brick && sg > py && sg - py <= 0.25) py = sg; }
-    const P = new EP.Place(B, it.x, py, it.z, it.ry);
+    const P = new EP.Place(B, it.x, groundUnder(it.x, it.z, Math.min(1.2, (fr.r ?? Math.max(fr.hw, fr.hd)) * 0.6)), it.z, it.ry);
     f(P, it.o || {});
     for (const c of P.cols) col(c);
     for (const e of P.extra) { group.add(e.obj); updaters.push(e.update); }
@@ -2543,6 +2539,7 @@ function buildIsland0(scene, physics, name, L, at) {
     // (LEFTOVERS-29: a block counts here when it stands a fence's height (0.8 m) or more, as tests/lib/pathends.js isWall
     //  reads it: the feet pieces (e293f25e) made every collider not stood on a block — the Platform's houses and Knartas's
     //  fences too —, and the kerb ran on under a house's wall where the scan found no end: PATCH (3914.7, 1812.6))
+    const goodsOn = (x, z, y) => { for (const c of physics.near(ox + x, oz + z)) if (c.enabled !== false && !c.fill && !c.stair && !c.tread && c.top > y + 0.15 && (c.bottom ?? -1e9) < y + 1.2 && physics._inside(c, ox + x, oz + z, 0.12)) return true; return false; };
     const standing = (x, z, y) => { for (const c of physics.near(ox + x, oz + z)) if (c.enabled !== false && (!c.block || c.top > y + 0.8) && c.top > y + 0.5 && (c.bottom ?? -1e9) < y + 1.2 && (c.type === 'box' ? 2 * Math.max(c.hw, c.hd) >= 1.5 : (c.r ?? 0) >= 1.2) && physics._inside(c, ox + x, oz + z, 0.12)) return true; return false; };   // (a wall, a house, the brink: the edge ends there; a lamp or a bush stands on the kerb's line, as in Citadel)
     for (let j = 0; j < nJ - 1; j++) for (let i = 0; i < nI - 1; i++) {
       const a = S[j * nI + i], b = S[j * nI + i + 1], c = S[(j + 1) * nI + i + 1], d = S[(j + 1) * nI + i];
@@ -2560,6 +2557,7 @@ function buildIsland0(scene, physics, name, L, at) {
         const y = gy(mx, mz);
         if (!land(mx - nx * 0.45, mz - nz * 0.45) || DG.pave(mx - nx * 0.3, mz - nz * 0.3) > 0.5 || DG.dirt(mx - nx * 0.5, mz - nz * 0.5) > 0.5) { dbg?.('goes on'); continue; }   // (the paving goes on, or a path joins it)
         if (face(mx, mz, nx, nz) || standing(mx, mz, y)) { dbg?.(face(mx, mz, nx, nz) ? 'face' : 'standing'); continue; }   // (a drop, a bank: a clean end already; something stands there)
+        if ([[mx, mz], [ax, az], [bx, bz]].some(([px, pz]) => goodsOn(px - nx * 0.1, pz - nz * 0.1, y))) { dbg?.('goods'); continue; }   // (NOTCHES-275, place-scan: a jar, a crate, a lamp's foot on the line: the kerb ran 5-14 cm through its base; it ends under it)
         stones.push([mx - nx * 0.1, y, mz - nz * 0.1, Math.atan2(bx - ax, bz - az), len + 0.02]);
       }
     }
