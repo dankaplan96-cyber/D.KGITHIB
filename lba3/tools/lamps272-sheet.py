@@ -17,10 +17,11 @@ def font(n):
 F, FS, FT = font(14), font(12), font(19)
 info = json.load(open(os.path.join(D, 'info.json')))
 rows = [(p, s) for p in ('zeelich', 'citadel') for s in ('dusk', 'night') if f'{p}-{s}-{Q}-before' in info or f'{p}-{s}-{Q}-after' in info]
-NAMES = {'zeelich': 'Zeelich: the longest lamp-lined street', 'citadel': 'Citadel: the longest lamp-lined street'}
+NAMES = {'zeelich': 'Zeelich: the street with the most lamps ahead (27 within 90 m)', 'citadel': 'Citadel: the town-to-harbour walk (few lamps in view: at Medium the near set already holds most of them)'}
 COLS = [(t, v) for v in ('', '-wide') for t in ('before', 'after')]
 W = PAD + len(COLS) * (TW + PAD)
-FOOT = os.environ.get('FOOT', '')
+FOOT = os.environ.get('FOOT', '')   # (or <shots dir>/foot.txt)
+if not FOOT and os.path.exists(os.path.join(D, 'foot.txt')): FOOT = open(os.path.join(D, 'foot.txt')).read().strip()
 H = HEAD + len(rows) * (TH + LAB + 22 + PAD) + 10 + (18 * len(FOOT.split('|')) if FOOT else 0)
 S = Image.new('RGB', (W, H), (22, 22, 26))
 d = ImageDraw.Draw(S)
