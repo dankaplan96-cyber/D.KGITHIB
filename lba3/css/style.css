@@ -70,7 +70,7 @@ button { font-family: inherit; }
 #behaviour.cross .beh[data-arm="dd"] { grid-area: 3 / 2; }
 #behaviour.cross .beh[data-arm="dl"] { grid-area: 2 / 1; }
 #behaviour.cross .beh:hover { opacity: 0.9; }
-#behaviour.cross .beh.on { opacity: 1; background: #ffd23a; box-shadow: inset 0 0 0 1.5px #3a2a00, 0 0 10px rgba(255, 207, 74, 0.55); transform: none; }
+#behaviour.cross .beh.on { opacity: 1; background: rgba(255, 207, 74, 0.42); box-shadow: inset 0 0 0 2px #ffd23a, 0 0 12px rgba(255, 207, 74, 0.6); transform: none; }   /* (a ring and a warm fill: the icon keeps its colours — the fist's sparks are yellow) */
 #behaviour.cross .beh .ico { width: 26px; height: 26px; margin: 0; }
 #behaviour.cross .beh .k { display: none; }
 #behaviour.cross .beh .lbl { position: absolute; left: -12px; right: -12px; bottom: 0; text-align: center; font-size: 12px; font-weight: 600; line-height: 16px; color: var(--accent); text-shadow: 0 1px 2px #000, 0 0 3px #000; white-space: nowrap; pointer-events: none; }

@@ -188,6 +188,36 @@ check('P157: a key pressed: the keys again (toast, badges), at once', dv2.dev ==
 check('P157: the pad\'s camera speed and invert act on the right stick only (the mouse as before), and are stored', Math.abs(dv.cam[0] - (0.5 + 0.045)) < 1e-3 && Math.abs(dv.cam[1] + 0.03) < 1e-3 && dv.stored.join() === '2,y,1', dv);
 check('P157: the dead zone: 0.3 holds a 0.25 push (yet the push makes the pad the device); 0.05 lets 0.1 through without taking the device', dv.big[0] === 0 && dv.big[1] === 'pad' && dv.small[0] === 0.1 && dv.small[1] === 'kbd', { big: dv.big, small: dv.small });
 check('P157: the controls page opened with a pad shows its layout (19 rows of glyphs, no keys to pick, no Reset); RB the keys (Up selected); B back', dv.ct[0] === 'pad' && dv.ct[1] === 19 && dv.ct[2] >= 21 && dv.ct[3] === 'none' && !dv.ct[4] && !dv.ct[5] && dv.ct2[0] === 'kbd' && dv.ct2[1] === 'up' && dv.ct2[2] === 'none' && dv.ct3[0] === 'pause', { ct: dv.ct, ct2: dv.ct2, ct3: dv.ct3 });
+// ---- DPAD-278 (P249): on a pad the Always-on HUD's behaviour bar is the d-pad's cross (each behaviour on the arm that
+// picks it, the one in use lit and named), left to right in Hebrew too, clear of the HUD's other pieces, no wider and no
+// larger than the row; a key pressed: the row with 1–4 again. (?dpad278=old, the row on a pad: captures/dpad-278)
+const dp = await ev(() => {
+  const G = game, h = G.hud, hud0 = G.settings.hud, lang0 = G.settings.lang, vis0 = h.el.classList.contains('hidden');
+  const r = (s) => { const e = document.querySelector(s); if (!e) return null; const cs = getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity < 0.05) return null; const b = e.getBoundingClientRect(); return { l: b.left, t: b.top, r: b.right, b: b.bottom, w: b.width, h: b.height }; };
+  const hit = (a, b) => !!(a && b) && a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b;
+  const kbd = () => { dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyO' })); dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyO' })); G.step(1 / 60); };
+  const pad = () => { __pad.axes = [0.5, 0, 0, 0]; G.step(1 / 60); __pad.axes = [0, 0, 0, 0]; G.step(0.05); };
+  const grab = () => { const bar = document.querySelector('#behaviour'), hub = r('#behaviour .dpx');
+    const arms = {}; bar.querySelectorAll('.beh').forEach((d) => { const b = d.getBoundingClientRect(); const x = b.left + b.width / 2 - (hub ? hub.l + hub.w / 2 : 0), y = b.top + b.height / 2 - (hub ? hub.t + hub.h / 2 : 0); arms[d.dataset.b] = Math.abs(x) > Math.abs(y) ? (x > 0 ? 'dr' : 'dl') : (y > 0 ? 'dd' : 'du'); });
+    const lbl = [...bar.querySelectorAll('.lbl')].filter((l) => getComputedStyle(l).visibility !== 'hidden').map((l) => l.textContent);
+    const box = r('#behaviour'), others = {}; for (const s of ['#stats', '#minimap', '#modecap', '#weapon', '#pausebtn']) others[s] = hit(box, r(s));
+    return { cross: bar.classList.contains('cross'), arms: ['normal', 'athletic', 'aggressive', 'discreet'].map((b) => arms[b]).join(), lit: bar.querySelector('.beh.on')?.dataset.b, lbl, box, hits: Object.keys(others).filter((k) => others[k]) }; };
+  h.show(true); G.settings.hud = 'modern'; G.applySettings(); h.forceStats = true; h.stats(G.hero); h.objT = 60;
+  const out = {};
+  kbd(); G.hero.setBehaviour('athletic'); h.modeCap('athletic'); G.step(0.3); out.row = grab();
+  pad(); G.step(0.3); out.pad = grab();
+  G.hero.setBehaviour('discreet'); G.step(0.05); out.lit2 = grab().lit;
+  G.settings.lang = 'he'; G.applySettings(); G.hero.setBehaviour('aggressive'); h.modeCap('aggressive'); G.step(0.3); out.he = grab();
+  G.settings.lang = lang0; G.applySettings();
+  kbd(); out.back = grab(); pad(); out.again = grab().cross; kbd();
+  G.hero.setBehaviour('normal'); G.settings.hud = hud0; G.applySettings(); h.forceStats = false; h.objT = 0; if (vis0) h.show(false); G.step(0.05);
+  return out;
+});
+const ARMS = 'du,dr,dd,dl';
+check('DPAD-278: a pad in use: the behaviour bar is the d-pad cross, each behaviour on its arm (Normal ↑ Athletic → Aggressive ↓ Discreet ←), the lit one named; the lit arm follows a switch', dp.pad.cross && dp.pad.arms === ARMS && dp.pad.lit === 'athletic' && dp.pad.lbl.join() === 'Athletic' && dp.lit2 === 'discreet', dp.pad);
+check('DPAD-278: in Hebrew the cross is the same way round (not mirrored), its name in Hebrew', dp.he.cross && dp.he.arms === ARMS && dp.he.lit === 'aggressive' && dp.he.lbl.join() === 'אגרסיבי', dp.he);
+check('DPAD-278: the cross is clear of the life bars, the minimap, the mode caption, the weapon and the menu button (en, he), no wider and no larger than the row', !dp.pad.hits.length && !dp.he.hits.length && !dp.row.hits.length && dp.pad.box.w <= dp.row.box.w && dp.pad.box.w * dp.pad.box.h <= dp.row.box.w * dp.row.box.h, { row: dp.row.box, cross: dp.pad.box, hits: [dp.row.hits, dp.pad.hits, dp.he.hits] });
+check('DPAD-278: the keyboard keeps the row (no cross); the pad again: the cross again', !dp.row.cross && !dp.back.cross && dp.again, { row: dp.row.cross, back: dp.back.cross, again: dp.again });
 // ---- the confirmation of a new game: ← → between its answers, Esc back to the title
 await ev(() => { game.save(false); game.hideScreens(); game.setState('title'); game.showScreen('title'); });
 const t1 = await ev(() => ['btn-continue', 'btn-load'].map((id) => getComputedStyle(document.getElementById(id)).display));
