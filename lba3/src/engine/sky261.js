@@ -67,7 +67,7 @@ const ZE = {
 // the moons (in the play camera's view: a few degrees over the horizon). Twinsun's Emerald Moon low in the south-east
 // over the harbour's sea (the sunset's side, the lighthouse's); Zeelich's lilac moon where it was, lowered
 const MOON = {
-  twinsun: [new THREE.Vector3(Math.sin(0.42) * Math.cos(5 * D2R), Math.sin(5 * D2R), Math.cos(0.42) * Math.cos(5 * D2R)), C('#a6f0c4')],
+  twinsun: [new THREE.Vector3(Math.sin(0.42) * Math.cos(4.2 * D2R), Math.sin(4.2 * D2R), Math.cos(0.42) * Math.cos(4.2 * D2R)), C('#a6f0c4')],
   zeelich: [new THREE.Vector3(0.55, 0.09, -0.82).normalize(), C('#ecdcff')],
 };
 
@@ -102,7 +102,7 @@ vec3 lsSun( vec3 d, vec4 s, vec4 c, out float disc ) {
 // the disc's own colour: a white-gold core, the limb deeper in the sun's colour
 vec3 lsDiscCol( vec3 d, vec4 s, vec4 c ) {
   float q = clamp( acos( clamp( dot( d, normalize( s.xyz ) ), -1.0, 1.0 ) ) * 57.29578 / s.w, 0.0, 1.0 );
-  return mix( mix( c.rgb, vec3( 1.0, 0.62, 0.3 ), 0.35 ), vec3( 1.0, 0.96, 0.82 ), 0.85 * ( 1.0 - q * q * q ) ) * 1.08;
+  return mix( mix( c.rgb, vec3( 1.0, 0.6, 0.28 ), 0.5 ), mix( vec3( 1.0, 0.9, 0.62 ), vec3( 1.0, 0.97, 0.88 ), c.g ), 0.9 * ( 1.0 - q * q * q ) ) * 1.06;   // (a low red sun's core golden, a high white sun's white)
 }
 void main() {
   vec3 d = normalize( vDir );
@@ -159,9 +159,9 @@ void main() {
   vec3 ls = normalize( mix( uLsSky[ 0 ].xyz, s2, sun1 ) + vec3( 1e-4 ) );
   if ( cl > 0.004 ) {
     float t1 = texture2D( uTex, uv + normalize( ls.xz + vec2( 1e-4 ) ) * 0.04 ).r;
-    float lit = clamp( 0.55 + ( t0 - t1 ) * 3.2 - ( t0 - th0 ) * 0.5, 0.0, 1.0 );
-    vec3 cc = mix( C2.rgb, C1.rgb, lit );
-    cc = mix( cc, uLsSky[ 3 ].rgb * 1.15 + 0.1, clamp( C1.w * pow( sd, 5.0 ) * ( 1.2 - cl ), 0.0, 1.0 ) );   // (the silver lining by the low sun)
+    float lit = clamp( 0.6 + ( t0 - t1 ) * 1.6, 0.0, 1.0 );
+    vec3 cc = mix( mix( C2.rgb, C1.rgb, 0.3 ), C1.rgb, lit );
+    cc = mix( cc, uLsSky[ 3 ].rgb * 1.1 + 0.08, clamp( C1.w * pow( sd, 6.0 ) * ( 1.0 - cl ) * 0.7, 0.0, 1.0 ) );   // (the silver lining by the low sun)
     col = mix( col, cc, cl * 0.9 );
   }
   // the clouds on the horizon: the same texture wrapped round it, their tops and the sun's side lit, their base in shade
@@ -184,7 +184,7 @@ void main() {
   float mN = uLsSkyB[ 1 ].w, mD = C3.x;
   if ( mN + mD > 0.01 ) {
     vec3 m = normalize( uLsSkyB[ 1 ].xyz );
-    float cm = dot( d, m ), a = acos( clamp( cm, -1.0, 1.0 ) ) * 57.29578, R = 2.5;
+    float cm = dot( d, m ), a = acos( clamp( cm, -1.0, 1.0 ) ) * 57.29578, R = 2.0;
     if ( a < 30.0 ) {
       vec3 rt = normalize( cross( m, vec3( 0.0, 1.0, 0.0 ) ) ), up = cross( rt, m );
       vec2 q = vec2( dot( d, rt ), dot( d, up ) ) / ( R * 0.017453 );
