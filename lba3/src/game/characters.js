@@ -13,6 +13,7 @@ import { Rig, surfAt } from '../engine/rig.js';
 import { LS } from '../engine/lightspec.js';
 import { C168, classify, shader168, RAMP168, register } from './chars168.js';   // (CHARS-168: ?chars168=new; off, nothing)
 import { CS, shaderCS, eyeTone, formFor } from './charsharp.js';   // (CHAR-SHARP: ?charsharp=1; off, nothing)
+import { H276, neck246, seatMouth247 } from './heads276.js';   // (CHARS-276: the Francos' neck, Twinsen's mouth, the Wannies' hood; ?neck246=old, ?mouth247=old, ?hood276=old)
 import { POPIN } from './popin240.js';   // (POPIN-240: the fade-in's dissolve in the people's material; ?popin240=old, nothing)
 
 const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
@@ -1537,7 +1538,7 @@ function faceSkin(P) {
     if (k <= 0) continue;
     let wb = 0, other = false;
     for (let q = 0; q < 4; q++) { const bi = (si || P.si)[v * 4 + q], w = (sw || P.sw)[v * 4 + q]; if (bi === b) wb += w; else if (w > 0 && !up.has(bi)) other = true; }
-    if (wb > 0.999 || other) continue;
+    if (wb > 0.999 || other || P.fsKeep?.has(v)) continue;   // (CHARS-276: a Franco's collar stays the body's)
     if (!si) { si = P.si.slice(); sw = P.sw.slice(); }
     const W = new Map();
     for (let q = 0; q < 4; q++) { const w = sw[v * 4 + q]; if (w > 0) W.set(si[v * 4 + q], (W.get(si[v * 4 + q]) || 0) + w * (1 - k)); }
@@ -1801,7 +1802,9 @@ function polyCharacter(L, def, P) {
   register(mesh, pg, gk, P, rig);   // (CHARS-168: the close-up geometry in dialogues and cinematics; off, nothing)
   // FACES-HANDS: the talking mouth, drawn open and scaled down to a thin closed line (rest); the rig opens it with the voice
   // (rig.speakMouth). One more small mesh on the head with the eyes' shared material: no new program.
-  const m = trunkMouth(P, def) || P.mouths?.[0];
+  let m = trunkMouth(P, def) || P.mouths?.[0];
+  // (CHARS-276 P247: Twinsen's mouth set back onto his face, depth only: from the side it no longer slides past the face's edge)
+  if (m && H276.mouth && L.poly === 'twinsen') { const S0 = mouthSurf(P, m); if (S0) m = P._m247 ??= seatMouth247(m, S0.grid, surfAt); }
   if (m) {
     const g = new THREE.Group();
     const mb = def.bones[m.bone]?.pos || hp;   // (CAST-POLISH: the mouth's own bone: a Sphero's face is on its torso)
@@ -1973,6 +1976,8 @@ export async function preloadCharacters() {
   const ao = Object.fromEntries(names.map((n) => [n, aoMapOf(POLY[n])]));   // (CHARS-SOFT 3: from the files as loaded, before the looks' model steps)
   if (LOOK.size || ZOE_HAIR !== 'old') for (const n of names) if (POLY[n]) POLY[n] = lookModel(n, POLY[n], tw);
   for (const n of names) if (POLY[n] && ao[n]) POLY[n].aoMap = ao[n];
+  // (CHARS-276 P246: every Franco look's model, the neck joined to the collar)
+  if (H276.neck) for (const n of new Set(Object.entries(LOOKS).filter(([, L]) => L.face175).map(([k, L]) => ('poly' in L ? L.poly : k)))) if (POLY[n]) POLY[n] = neck246(POLY[n], n);
 }
 // TWINSEN-ZOE-LOOK (the user, 22.11: Twinsen and Zoé "more like the original … keep the current one and we'll compare";
 // then the focus: Twinsen from behind under the Follow camera, "the hair is a bit too pixelated, but I'm not sure"; then
