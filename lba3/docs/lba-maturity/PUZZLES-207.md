@@ -48,11 +48,13 @@ To make it the default, change the one line the file names.
   - On the way in, Zoé asks herself the order (`c2_zoe_in`, as before). Baldino's call breaks up: "The dials go in
     order, first... the old keeper... (static)". Zoé: "He must have marked the order somewhere in here."
   - The old keeper painted white strokes on the glass of three windows, at eye height: one, two and three. They are not
-    in order round the room: one right of the transmitter, three left of it, two over the keeper's desk, by the clock.
+    in order round the room: three left of the transmitter, one over the microphone's table, two over the keeper's
+    desk, by the clock.
   - Placement was measured, not guessed: a probe projected the glazing onto the room camera's picture every 5 degrees.
-    The panes it sees face on are 170 to 280 degrees, and the transmitter covers 180 to 225, so the marks are at 172, 236
-    and 284 degrees. A first try on the dado under the sill was hidden behind the furniture, and one at the side panes
-    was seen edge-on.
+    The panes it sees face on are 170 to 280 degrees, and the transmitter covers 180 to 225. A second probe mapped the
+    floor she can stand on: the panes right of the transmitter are behind it. So the marks are at 236, 263 and 284
+    degrees. A first try on the dado under the sill was hidden behind the furniture, and one at the side panes was seen
+    edge-on.
   - **E at a mark** (prompt "Inspect"): Zoé reads it and says what that window looks out on. Each prompt's point is near
     the glass, so where she stands to read a mark it is nearer than the dials or the microphone; the desk's mark is read
     from past the desk's far end, where nothing else is in reach.
@@ -156,9 +158,9 @@ are design judgments, waiting for a person to play.
 | `node tests/dialogue-check.mjs` | **PASS** | Hebrew 100 % (7254 of 7254). 234 warnings, the same as before this work. Run again after the last merge (`3c6b3d24`). |
 | `node tests/module-parse.mjs` | **PASS** | 487 modules. |
 | `SERVE=1 node tests/puzzles207.mjs` (new) | **26/26** | After the merge of the branch head (PUZZLES-206A and the night's work). A: 14 checks, B: 12 checks; 7 pictures. |
-| `SERVE=1 QUERY=puzzles207=1 node tests/chapter2.mjs` | see below | Chapter 3 end to end with the switch on: Zoé reads the three marks (E at each) before the dials. |
-| `SERVE=1 QUERY=puzzles207=1 node tests/chapter9.mjs` | see below | The council with the switch on: Nara's stamp by the menu (the carbon clicked); the carbon kept. |
-| `SERVE=1 QUERY=puzzles207=1 node tests/chapter10.mjs` | see below | Chapter 10 (the base campaign's network) with the switch on: its own lamp-room dial step. |
+| `SERVE=1 QUERY=puzzles207=1 node tests/chapter2.mjs` | **22/22** | Chapter 3 end to end with the switch on: Zoé reads the three marks (E at each) before the dials. |
+| `SERVE=1 QUERY=puzzles207=1 node tests/chapter9.mjs` | **24/24** | The council with the switch on: Nara's stamp by the menu (the carbon clicked); the carbon kept. |
+| `SERVE=1 QUERY=puzzles207=1 node tests/chapter10.mjs` | **33/33** | The network chapter with the switch on: its own lamp-room dial step (every dial by input, the relay, Zoé takes the bank), unchanged, with the marks in the room. |
 
 **What `tests/puzzles207.mjs` checks** (the chapters reached by their flags; each step then played by input through
 `tests/lib/player.js`: walking, E, talk, a menu item clicked).
@@ -211,6 +213,11 @@ Part B, Nara:
 - 30/60 FPS (nothing here is timed); muted play (every answer is also a line or a toast);
 - the other suites named in §5.
 
+**Sheet**: `captures/puzzles-207/sheet.jpg` (`tools/puzzles207-sheet.py` from the test's `SHOTS=` pictures; the full-size
+shots are not committed). Row A: before (the lamp room, the radio gives the order); after: the marks, a zoomed cell of
+the glazing (two by the clock, one over the microphone's table, three left of the transmitter), the glint hint, Zoé
+reading a mark. Row B: before (Nara's first line, she stamps on asking); after: the "Show Nara" menu, the carbon shown.
+
 ## 5. Before making it the default
 
 - `tests/playthrough/06-zeelich.mjs` sets the dials from its own knowledge and needs no change; it never reads a mark, so
@@ -221,7 +228,7 @@ Part B, Nara:
   - `tests/zeelich-life.mjs` line 241 (`stamp` read after one talk): the same.
   - `chapter9.mjs` has the switch branch now. `equip2b.mjs` sets `c9_nara` by flag first. The other suites that name
     `c9_nara` (`exp-*.mjs`, `no-air.mjs`, `second-shift.mjs`, `cast-rounds.mjs`) set it by flag.
-- `tests/chapter10.mjs` with the switch on: §4.
+- `tests/chapter10.mjs` with the switch on: 33/33 (§4).
 
 ## 6. Questions for the user
 
@@ -235,6 +242,7 @@ Part B, Nara:
 
 ## Resumable checkpoint
 
-- **Done**: A and B behind `?puzzles207=1`, committed on this worktree branch with `tests/puzzles207.mjs`; `chapter2.mjs`,
-  `chapter9.mjs` and `chapter10.mjs` take `QUERY`.
+- **Done**: A and B behind `?puzzles207=1`, committed on this worktree branch with `tests/puzzles207.mjs` (26/26);
+  `chapter2.mjs`, `chapter9.mjs` and `chapter10.mjs` take `QUERY` (22/22, 24/24, 33/33 with the switch on).
+- **To make it the default**: the switch line, and `tests/playthrough/12-council.mjs` and `tests/zeelich-life.mjs` (§5).
 - **Next**: a person plays both; dub the 12 lines; the user answers §6.
