@@ -122,6 +122,12 @@ const FS_ESC_MS = 400;   // (MENU-BTN: an Esc this soon after leaving fullscreen
 // P162: a thing he faces within ~70° (REACH_FACE) answers up to REACH_MORE m past its reach (findInteractable's consider);
 // a container (giverInReach) the same, faced
 const REACH_FACE = 0.34, REACH_MORE = 0.5;
+// REACH-274 (P162 again, PLAN-NEXT stage 6: "still needs an exact stance and angle"): where those rules offer nothing at
+// all — no thing, no person, no container — a thing he faces within ~80° (REACH_FACE_274) answers up to REACH_MORE_274 m
+// past its own reach, a container the same. Only then: wherever something answered before, the same thing answers now
+// (no new pick beside a person or another thing). ?reach274=old: as before.
+const REACH_FACE_274 = 0.17, REACH_MORE_274 = 0.9;
+const REACH274 = typeof location === 'undefined' || !/[?&]reach274=old\b/.test(location.search);
 // the states whose shot frames Twinsen on purpose: no see-through silhouette (setState)
 const SIL_OFF = new Set(['dialog', 'cutscene', 'shop']);
 // AIM-PLATE (aimPlate): on a throw plate = within PLATE_R m of its middle, facing its line within PLATE_A rad
@@ -533,6 +539,7 @@ class Game {
     this.showBuilt();
     this.bench = new Bench(this);
     this.audio = new AudioEngine();
+    this.reach274 = REACH274;   // (REACH-274: the wider band where nothing else answers; ?reach274=old false; tests flip it)
     // ACTION-SOUND: the clock an effect's gap is counted on (two calls for one event merge): the mean of real time and
     // the game's time, so it runs at 1× in play, still moves in a pause (the menus' ticks), and steps with the
     // simulation when it runs faster than real time (a catch-up, the tests' stepped loops)
@@ -540,6 +547,7 @@ class Game {
     this.audio.setMood('title');
     this.env.onThunder = () => this.audio.play('thunder');
     this.input = new Input(this.renderer.canvas);
+    this.input.onPadPress = () => this.audio.padPress();   // (MUSIC-274: a pad's first press starts the sound as a key does)
     // ORDER-90: a pad connected or lost. The browser shows a pad only after its first button press (a Bluetooth pad too):
     // the toast comes then, and the Controls page's line says so before. A pad lost while it was in use in play pauses
     // the game and the pause screen says why; reconnected while that pause is up, play resumes; a key goes on with the
@@ -2846,6 +2854,11 @@ class Game {
     //  before its consider(), every story file measures its thing that way — for the goal's rule at the end)
     const C = (this._pick ||= { o: [], s: [], x: [], z: [], n: 0 });
     C.n = 0;
+    // (REACH-274: the things only the wider band takes in, kept aside — the pick below never sees them unless nothing
+    //  else answers: then they are the candidates, C, and the same rules choose among them)
+    const Wd = (this._pickW ||= { o: [], s: [], x: [], z: [], n: 0 }), wideOK = this.reach274;
+    Wd.n = 0;
+    let bestW = null, bdW = 1e9;
     let px = NaN, pz = NaN;
     const consider = (d, max, o) => {
       const x = px, z = pz;
@@ -2857,7 +2870,15 @@ class Game {
       if (!(d < max)) {
         if (o.kind === 'npc' || !(x === x)) return;
         const dx = x - h.pos.x, dz = z - h.pos.z, dd = Math.hypot(dx, dz), fc = dd > 1e-3 ? (dx * fx + dz * fz) / dd : 1;
-        if (!(fc >= REACH_FACE && dd + (1 - fc) * 0.2 < max + REACH_MORE)) return;
+        const e = dd + (1 - fc) * 0.2;
+        if (!(fc >= REACH_FACE && e < max + REACH_MORE)) {
+          if (wideOK && fc >= REACH_FACE_274 && e < max + REACH_MORE_274) {
+            const j = Wd.n++;
+            Wd.o[j] = o; Wd.s[j] = d; Wd.x[j] = x; Wd.z[j] = z;
+            if (d < bdW) { bdW = d; bestW = o; }
+          }
+          return;
+        }
       }
       const s = d + (o.kind === 'npc' && !o.behind ? -0.35 : 0);
       const i = C.n++;
@@ -2901,9 +2922,22 @@ class Game {
     // (CONTAINERS-3: facing the house's dresser, Zoé at the sink 1.2 m to his side got "Talk" and the tap beside it
     //  "Tap" from every level place in front of it, so the dresser could not be searched while she stood there)
     // (a person he faces at least as squarely still wins)
+    const res0 = this.decidePick(C, best, bd, faced, fa, aim, dist, false);
+    // REACH-274: nothing at all answers here (no candidate, no container, no person he faces): the wider band's things
+    if (res0 || C.n || !Wd.n || faced || (h.onGround && this.giverInReach(false))) return res0;
+    for (let j = 0; j < Wd.n; j++) { C.o[j] = Wd.o[j]; C.s[j] = Wd.s[j]; C.x[j] = Wd.x[j]; C.z[j] = Wd.z[j]; }
+    C.n = Wd.n; C.wide = true;
+    return this.decidePick(C, bestW, bdW, null, 0, aim, dist, true);
+  }
+  // the pick among the candidates in reach (C, the best-ranked `best` at score `bd`; `faced`: the person he faces, at `fa`):
+  // the containers' rule, the people's, the objective's (INTERACT-PICK), then FACE-PICK. `wide`: REACH-274's second look
+  // (the containers then on the wider band too)
+  decidePick(C, best, bd, faced, fa, aim, dist, wide) {
+    const h = this.hero;
+    if (!wide) C.wide = false;
     let gva = 0;   // (how squarely he faces the container that takes the key, when one does)
     const pick = (() => {
-      const gv = best && h.onGround ? this.giverInReach() : null;
+      const gv = best && h.onGround ? this.giverInReach(wide) : null;
       if (gv) {
         const ga = aim(gv.x, gv.z);
         if (ga > 0.7 && !(faced && fa >= ga) && dist(gv.x, gv.z) < bd) { gva = ga; return null; }
@@ -3067,19 +3101,26 @@ class Game {
     });
   }
   // the unsearched giver a hop here would search (in reach, about level with him), or null
-  giverInReach() {
+  // (REACH-274, wide: none in that reach, then one he faces within ~80° up to REACH_MORE_274 m past its own; the prompt and
+  //  the hop ask with it on — they ask only where nothing else answered —, the pick's own container rule first without it)
+  giverInReach(wide = this.reach274) {
     const h = this.hero;
     // (P162: a container he faces within ~70° answers up to REACH_MORE m further: a barrel behind another, a crate stack's
     //  middle; the nearest of those in reach)
     const fx = Math.sin(h.angle), fz = Math.cos(h.angle);
-    let best = null, bd = Infinity;
+    let best = null, bd = Infinity, bestW = null, bdW = Infinity;
     for (const gv of this.givers()) {
       const dx = gv.x - h.pos.x, dz = gv.z - h.pos.z, d = Math.hypot(dx, dz), fc = d > 1e-3 ? (dx * fx + dz * fz) / d : 1;
-      if (d > gv.r + (fc >= REACH_FACE ? REACH_MORE : 0) || Math.abs(h.pos.y - (gv.y ?? h.pos.y)) > 1.5 || this.giverTaken(gv)) continue;
+      if (Math.abs(h.pos.y - (gv.y ?? h.pos.y)) > 1.5) continue;
+      if (d > gv.r + (fc >= REACH_FACE ? REACH_MORE : 0)) {
+        if (wide && !best && fc >= REACH_FACE_274 && d <= gv.r + REACH_MORE_274 && d < bdW && !this.giverTaken(gv)) { bdW = d; bestW = gv; }
+        continue;
+      }
+      if (this.giverTaken(gv)) continue;
       const s = d;   // (the nearest)
       if (s < bd) { bd = s; best = gv; }
     }
-    return best;
+    return best || bestW;
   }
   // CONTAINERS: the bonus pops out toward Twinsen, lands and stays until he takes it (no 20 s timeout: the user's
   // rule), in the save as `loot` under the giver's key, so nothing is lost between the search and the taking (a save,
