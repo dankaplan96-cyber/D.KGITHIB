@@ -19,7 +19,8 @@ import * as P from './props.js';
 import { Kit } from './props.js';
 import { streetDist } from './town.js';
 import { lifeClear } from './townlife.js';
-import { cut203 } from './clutter203.js';   // (P203 CLUTTER-203)
+import { cut203 } from './clutter203.js';
+import { armCols } from './signcol.js';   // (WORLD-SENSE P229: the signposts' arms)   // (P203 CLUTTER-203)
 
 const CUSTOMS = { x0: -114.5, x1: -104.5, z0: 30.5, z1: 38.6 };   // Odile's booth, the barrier, the held crate
 const CELL = 40;
@@ -106,6 +107,7 @@ export function buildCityDressing(root, physics, W) {
       //  stood on nor in the way, so he walked through it)
       if (got.r != null) physics.add({ type: 'cyl', x: cx, z: cz, r: got.r, top: y + got.top, noStand: true, block: true, seeThrough: !tall });
       else physics.add({ type: 'box', x: cx, z: cz, hw: got.hw, hd: got.hd, rot: ry, top: y + got.top, noStand: true, block: true, seeThrough: !tall });
+      if (got.arms) armCols((c) => physics.add(c), cx, cz, y, got.arms, ry);   // (WORLD-SENSE P229: a signpost's arrows at his head's height)
       count++; kinds[name] = (kinds[name] || 0) + 1;
       items.push({ name, x: cx, z: cz, ry, ...(got.r != null ? { r: got.r } : { hw: got.hw, hd: got.hd }) });
       return [cx, cz];
@@ -197,7 +199,12 @@ export function buildCityDressing(root, physics, W) {
   // the lighthouse junction (BENCHES-1: no street bin by Twinsen's own bench: it stood in his front garden, at the bench's end,
   // between it and his door)
   { const x = -43.3, z = 73.0;
-    post(x, z, [{ text: 'LIGHTHOUSE', a: heading(x, z, ...TO.lighthouse), color: '#c8452f' }, { text: 'SQUARE', a: heading(x, z, -45.6, 60), color: '#2a8a7a' }]); }
+    post(x, z, [{ text: 'LIGHTHOUSE', a: heading(x, z, ...TO.lighthouse), color: '#c8452f' }, { text: 'SQUARE', a: heading(x, z, -45.6, 60), color: '#2a8a7a' }]);
+    // (STUCK-SWEEP: 0.68 m between the project's copper pipe's north end (z 72.12, tutorial.js PIPE) and this post, narrower
+    //  than Twinsen, a 54° notch he stood wedged in on the yard's first minutes; that stretch is solid at the pipe's height,
+    //  so he slides off it or jumps it as he does the pipe. Nothing drawn changes)
+    const g = physics.groundAt(-43.5, 72.46);
+    physics.add({ type: 'box', x: -43.45, z: 72.46, hw: 0.16, hd: 0.36, top: g + 0.64, noStand: true, block: true, seeThrough: true, noBall: true }); }
   // ---------------------------------------------------------------- the harbour path and the quay
   binEnd(-94.4, 30.3, 1); binEnd(-67.9, 28.4, -1);   // (BENCHES-1: the first was against the bench's back: its old place)
   place('handcart', (k) => P.handCart(k, { load: 'sacks', seed: 7 }), -58.4, 30.2, 0.15, FP.cart);

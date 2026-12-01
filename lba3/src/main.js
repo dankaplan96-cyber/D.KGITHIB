@@ -76,6 +76,7 @@ import { metaFor } from './game/text/voicemeta.js';   // (FACE-1: a line's inten
 import { intentOf } from './engine/voiceplan.js';
 import { roomName } from './game/mapdraw.js';
 import { BUILT } from './build-stamp.js';
+import { heartTune, pickBonus, killHeart, regenStep } from './game/hearts243.js';   // (HEARTS-243: hearts per difficulty; ?hearts243=old)
 
 const SAVE_KEY = 'lba3_save_v1'; // (storage key kept stable; the format version lives inside the save)
 const SAVE_VERSION = 6;
@@ -114,6 +115,7 @@ const GOAL_FACE = 0.25, GOAL_R = 1.0, GOAL_R_NPC = 0.4;
 const FACE_THING = 0.5, FACE_NPC = 0.78, LINE_ALONG = 0.2, GOAL_KEEP = 0.85;
 // P172: the states the pause menu opens from (and returns to); a door's fade queues it (Game.pause)
 const PAUSE_FROM = new Set(['play', 'dialog', 'cutscene']);
+const FS_ESC_MS = 400;   // (MENU-BTN: an Esc this soon after leaving fullscreen opened the menu does not close it)
 // P162: a thing he faces within ~70° (REACH_FACE) answers up to REACH_MORE m past its reach (findInteractable's consider);
 // a container (giverInReach) the same, faced
 const REACH_FACE = 0.34, REACH_MORE = 0.5;
@@ -2063,7 +2065,24 @@ class Game {
       if (k >= 0 && k !== this.menuSel) { this.menuSel = k; this.focusMenu(); }
     };
     for (const el of document.querySelectorAll('.screen')) if (el.id !== 'settings' && el.id !== 'loading') { el.addEventListener('pointermove', pickSlot); el.addEventListener('pointerdown', pickSlot); }
-    $('#pausebtn').addEventListener('click', () => this.pause());
+    // MENU-BTN: the HUD's menu button opens the pause menu (play only: out of play #hud.busy hides it). It never takes
+    // the keyboard's focus (Enter, Recenter, would press it again under the game), and the click is the button's alone
+    // (the canvas under it never sees it: no attack)
+    { const pb = $('#pausebtn');
+      pb.addEventListener('mousedown', (e) => e.preventDefault());
+      pb.addEventListener('click', () => { pb.blur(); if (this.state === 'play') this.pause(); }); }
+    // MENU-BTN: leaving fullscreen in play pauses (on itch.io Esc leaves the embedded fullscreen and the game never sees
+    // the key). A page in a frame (itch.io's embed) may be made fullscreen by the page round it, and then it hears no
+    // fullscreenchange of its own: there the frame going from the screen's size to a smaller one counts the same
+    const fsLeft = () => { if (!(document.fullscreenElement || document.webkitFullscreenElement)) this.leftFullscreen(); };
+    document.addEventListener('fullscreenchange', fsLeft);
+    document.addEventListener('webkitfullscreenchange', fsLeft);
+    let framed = false; try { framed = window.top !== window; } catch { framed = true; }
+    if (framed) {
+      const full = () => typeof screen !== 'undefined' && innerWidth >= screen.width - 8 && innerHeight >= screen.height - 8;
+      let was = full();
+      addEventListener('resize', () => { const f = full(); if (was && !f) this.leftFullscreen(); was = f; });
+    }
     // a story scene stops when the window loses focus (its music would run on without the picture)
     document.addEventListener('visibilitychange', () => {
       if (document.hidden && this.state === 'cinematic') this.pause();
@@ -2223,6 +2242,12 @@ class Game {
       addEventListener('keydown', k, true);
     } else this.hud?.toast?.('pad_lost_toast');
   }
+  // MENU-BTN: out of fullscreen during play: the pause menu (not over a menu, a talk, a story scene or the title)
+  // (a browser that also hands the page the Esc that left fullscreen, before or after the event: that Esc must not
+  //  close the menu it opened again — the pause menu's Back waits FS_ESC_MS)
+  leftFullscreen() {
+    if (this.state === 'play' && !this.screen && this.hero && !this.cine) { this.pause(); if (this.state === 'pause') this._fsPauseAt = performance.now(); }
+  }
   setPadLostLine(on) { const el = typeof document !== 'undefined' && document.getElementById('pause-padlost'); if (!el) return; el.textContent = on ? t('pad_lost_pause') : ''; el.classList.toggle('hidden', !on); }
   pause() {
     if (this._padLostPause) { this._padLostPause = false; this.setPadLostLine(false); }
@@ -2231,6 +2256,7 @@ class Game {
     if (!PAUSE_FROM.has(this.state)) return;
     this._pauseWanted = false;
     this.pausedFrom = this.state;
+    if (this.state === 'play') this.tutorial?.finish?.('menu');   // (MENU-BTN: the menu tip is learned)
     this.pauseThumb = null; this._thumbTok = (this._thumbTok || 0) + 1;
     this.setState('pause');
     this.showScreen('pause');
@@ -2697,6 +2723,7 @@ class Game {
       Object.assign(this.input.tune.pad, { sens: s.padCamSens, dead: s.padDead }, inv(s.padInvert));
       this.input.padStyle = s.padGlyphs; this.input.rumbleOn = s.padRumble === 'on'; }
     if (changed('padKeys')) this.padSwaps = applyPadBindings(s.padKeys || {});   // (ORDER-90: the pad's rebound buttons)
+    this.hud?.menuBtn?.();   // (MENU-BTN: the button's key after a rebind; it writes only on a change)
     if (changed('lang') || changed('keys')) {
       setLang(s.lang);
       document.documentElement.lang = s.lang;
@@ -2902,6 +2929,10 @@ class Game {
     // (the objective's own thing — INTERACT-PICK's goal — faced squarely, within ~32°, keeps the key: the tap at his elbow
     //  on the tap's step, Zoé ahead on hers, the well's way down, whoever else stands nearer his line)
     if (gi >= 0 && C.o[gi] === res && aim(C.x[gi], C.z[gi]) >= GOAL_KEEP) return res;
+    // (LOCK-252: a thing that asks for it — `firm`: someone works at it, Vesk's hands on his lock beside its bar — keeps the
+    //  key once picked and faced within FACE_THING: from the stance the hand clip leaves him in, 35° off the bar, the
+    //  one after a slammed lift, Vesk 1.2 m on along his line took E and the bar could not be tried again)
+    if (res.firm) { const j = C.o.indexOf(res); if (j >= 0 && j < C.n && C.x[j] === C.x[j] && aim(C.x[j], C.z[j]) >= FACE_THING) return res; }
     const h = this.hero, L = this._line ||= { lat: [], al: [] };
     // (i's place against his facing line: how far off it, how far along it)
     // (a thing within arm's reach, under 0.5 m, where aim() reads 0 — "not looked at" —, counts as faced only squarely
@@ -3042,17 +3073,38 @@ class Game {
     this.giveBonus(gv.kinds, gv.n || 1, gv.x, y, gv.z, this.hero.pos, { loot: lk, from: { x: gv.x, z: gv.z, r: Math.max(0.3, gv.r - 1.0) } });
     return true;
   }
-  whichBonus(kinds) {
+  // (how much each is needed: what you have against what you should have, > 1: short of it; HEARTS-243: a heart first
+  //  while his life is under the difficulty's share of the bar: hearts243.js pickBonus)
+  whichBonus(kinds) { return pickBonus(kinds, this.hero, this.heartTune(), MONEY_NEED); }
+  // HEARTS-243: the hearts' rules for the difficulty in play (the old ones with ?hearts243=old)
+  heartTune() { return heartTune(this.settings.difficulty); }
+  // a beaten enemy's bonus (b) is out: while he is hurt, a heart as well, by the difficulty's chance
+  killHeart(b, x, y, z, to = null) {
     const h = this.hero;
-    const can = kinds.filter((k) => k !== 'magic' || h.magicLevel > 0);
-    if (!can.length) return kinds.includes('magic') ? 'life' : null; // (magic without the ball: a heart instead)
-    // how much each is needed: what you have against what you should have (> 1: short of it)
-    const need = (k) => k === 'money' ? MONEY_NEED / Math.max(1, h.coins)
-      : k === 'life' ? (h.hp > h.maxHp * 0.2 ? h.maxHp / h.hp : h.maxHp)
-      : k === 'magic' ? (h.mp > 0 ? h.mpMax / h.mp : h.mpMax) : 0;
-    let best = null, bv = 1;
-    for (const k of can) if (need(k) > bv) { bv = need(k); best = k; }
-    return best || can[Math.floor(Math.random() * can.length)];
+    if (!killHeart(this.heartTune(), h.hp, h.maxHp, b?.type)) return null;
+    return this.giveBonus(['life'], 1, x, y, z, to);
+  }
+  // a boss fight between two phases lets out its hearts (HEART_TUNE phaseHearts), kept until taken under `key`; none
+  // more while one of them still lies there (a retry or a reload does not pile them up)
+  phaseHearts(key, x, y, z, to = this.hero?.pos) {
+    const n = this.heartTune().phaseHearts | 0;
+    if (n <= 0 || this.pickups.list.some((p) => p.loot && (p.loot === key || p.loot.startsWith(key + '#')))) return 0;
+    // (a second one a little aside, so two straight up do not lie as one)
+    for (let i = 0; i < n; i++) this.giveBonus(['life'], 1, x + (i ? 0.35 * Math.sin(i * 2.4) : 0), y, z + (i ? 0.35 * Math.cos(i * 2.4) : 0), to, { loot: i ? key + '#' + (i + 1) : key });
+    return n;
+  }
+  // Gentle: out of a fight his life comes back slowly to a part of the bar (hearts243.js regenStep)
+  heartRegen(dt) {
+    const h = this.hero, st = (this._regen ??= { calm: 0, acc: 0, hp: h.hp });
+    const hurt = h.hp < st.hp; st.hp = h.hp;
+    const T = this.heartTune();
+    if (!(T.regenTo > 0)) return;
+    const low = !h.dead && h.hp > 0 && h.hp < Math.ceil(h.maxHp * T.regenTo - 1e-9);
+    // (inFight only asked while it could matter; the core's guardian counts all through its fight, its dive's climb and
+    //  its time stuck in the deck too; the well's strainer by its boss bar, which inFight reads)
+    const fighting = low && (this.inFight() || this.enemies.some((e) => e.alive && e.present && e.def?.kind === 'guardian' && !e.def.passive && this.flags.c3_fight && !this.flags.c3_turned));
+    const add = regenStep(T, st, dt, h.hp, h.maxHp, fighting, hurt || h.dead);
+    if (add > 0) { h.hp = Math.min(h.maxHp, h.hp + add); st.hp = h.hp; this.hud.float('♥', h.pos, '#ff5a6a'); this.hud.stats?.(h); }
   }
   // pop a bonus out of (x, y, z): toward `to` like a giver (70° up, ±13°), or straight up when there is no `to`
   // (a broken crate, a defeated enemy). LBA2: 40 units/tick at weight 15 → 3.15 m/s up, 1.13 m/s out, 7.8 m/s².
@@ -3263,6 +3315,7 @@ class Game {
     if (this.room) { for (const t2 of this.room.ballTargets) if (t2.onHit && !t2.done && Math.hypot(p.x - t2.x, p.y - t2.y, p.z - t2.z) < (t2.r || 0.7)) { t2.onHit(p); return { material: t2.material || 'machine', result: t2.result || 'switch' }; } return null; }
     for (const c of this.world.crates) if (c.alive && p.distanceTo(new THREE.Vector3(c.x, c.y, c.z)) < 0.9) { this.breakCrate(c); return { material: 'wood', result: 'break' }; }
     const T = this.world.target;
+    const old206 = this.story.cliffs206?.ballHit(p); if (old206) return old206;   // (PUZZLES-206: the two old targets beside it)
     if (!T.hit && Math.hypot(p.x - T.x, p.y - T.y, p.z - T.z) < 1.25) { this.hitTarget(); return { material: 'wood', result: 'switch' }; }
     return null;
   }
@@ -3272,7 +3325,7 @@ class Game {
     const out = [];
     for (const e of this.enemies) if (e.alive && e.present) out.push({ x: e.pos.x, y: e.pos.y + (e instanceof Drone ? e.hover : 0.45), z: e.pos.z, enemy: e });
     if (this.room) { for (const t2 of this.room.ballTargets) if (!t2.node?.lit && !t2.done) out.push(t2); }
-    else if (!this.world.target.hit) out.push(this.world.target);
+    else if (!this.world.target.hit) out.push(this.world.target, ...(this.story.cliffs206?.aimTargets() || []));
     return out.concat(this.story.ballTargets());
   }
 
@@ -3353,11 +3406,11 @@ class Game {
   onEnemyKilled(e) {
     this.killed.push(e.id);
     // (an enemy with a knock-out, src/game/death.js, lets its bonus out of the body when it hits the ground)
-    if (!e.ko) this.giveBonus(['money', 'life', 'magic'], 1, e.pos.x, e.pos.y + 0.8, e.pos.z);
+    if (!e.ko) { const b = this.giveBonus(['money', 'life', 'magic'], 1, e.pos.x, e.pos.y + 0.8, e.pos.z); this.killHeart(b, e.pos.x, e.pos.y + 0.8, e.pos.z, this.hero.pos); }
     this.save(false);
   }
   // LBA's GiveExtraBonus for a beaten enemy: one bonus out of its body, in an arc toward Twinsen, onto the ground
-  enemyBonus(e, x, y, z) { return this.giveBonus(['money', 'life', 'magic'], 1, x, y, z, this.hero.pos); }
+  enemyBonus(e, x, y, z) { const b = this.giveBonus(['money', 'life', 'magic'], 1, x, y, z, this.hero.pos), k = this.killHeart(b, x, y, z, this.hero.pos); if (k) k.koDrop = true; return b; }
 
   // A heart is not taken while his life is full, nor a flask while his magic is (LBA2 does the same: EXTRA.CPP leaves
   // it and it hops off); it stays on the ground for later. So is a clover leaf while he holds his cap (CLOVER-BALANCE:
@@ -3783,7 +3836,7 @@ class Game {
       case 'pause': case 'gameover': case 'ending':
         // a grace period, so a key still held from the last line of dialogue doesn't press a button
         if (this.state !== 'pause' && this.screenT < 1.2) { this.screenT += dt; break; }
-        if (!this.menuNav() && this.state === 'pause' && input.menu('back') && (this.screen === 'pause' || this.screen === 'benchres')) this.act('resume');
+        if (!this.menuNav() && this.state === 'pause' && input.menu('back') && (this.screen === 'pause' || this.screen === 'benchres') && !(performance.now() - (this._fsPauseAt || -1e9) < FS_ESC_MS && input.lastKey === 'Escape')) this.act('resume');
         break;
       case 'cinematic':
         if (input.pressed('pause')) { this.pause(); break; }
@@ -3962,6 +4015,7 @@ class Game {
     if (!this.room) this.world.zones.update(h.pos, { enter: (z) => this.onZoneEnter(z) });
     this.checkDoors();
     this.story.update(dt);
+    this.heartRegen(dt);   // (HEARTS-243: Gentle only)
     if (this._jumpHintT > 0 && (this._jumpHintT -= dt) <= 0) this.hud.toast('hint_jump', { b: this.hud.kref('b2'), k: this.hud.kref('action') });
     if (this.state !== 'play') return;
 

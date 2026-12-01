@@ -84,7 +84,7 @@ const fight = () => ev(() => { const G = game; for (let i = 0; i < 400 && !G.fla
   const tg = G.room.ballTargets.find((x) => x.coil); for (let n = 0; n < 3 && tg && !tg.done; n++) { G.story.cur.hitCoil(tg); for (let i = 0; i < 200 && G.state === 'dialog'; i++) { G.input.taps.add('KeyE'); G.step(0.05); } }
   T.run(() => G.state === 'shop', 600);
   return { over, coil: T.said().includes('vesk:c3_vesk_coil'), menu: G.state === 'shop' ? [...document.querySelectorAll('#shop .item')].map((b) => b.textContent.trim()) : G.state }; });
-const pick = (which) => ev((which) => { const G = game, from = window.SAID.length; const b = [...document.querySelectorAll('#shop .item')].find((x) => (which === 'help' ? /Pull/ : /Leave/).test(x.textContent)); b?.click(); G.step(0.1);
+const pick = (which) => ev((which) => { const G = game, from = window.SAID.length; const b = [...document.querySelectorAll('#shop .item')].find((x) => (which === 'help' ? /Drag|Pull/ : /Leave/).test(x.textContent)); b?.click(); G.step(0.1);
   T.run(() => G.state === 'play' && !!G.flags.co_go, 600); T.talkAll(); return { said: T.said(from), helped: G.flags.c3_veskHelped, go: G.flags.co_go, obj: T.obj(), j: T.journal() }; }, which);
 const lane = () => ev(() => { const G = game, from = window.SAID.length; T.turnAt(G.room.branch, 1.7, 2.1); T.run(() => !!G.flags.co_vesk && G.state === 'play' && !G.story._sh.busy, 800); T.talkAll();
   return { said: T.said(from), f: [G.flags.co_branch, G.flags.co_irsa, G.flags.co_vesk, G.room.lock.turned], obj: T.obj() }; });

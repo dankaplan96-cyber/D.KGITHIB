@@ -166,3 +166,17 @@ If a worker's branch exists without a report (the session ended), read its last 
 - Keep 2 workers on the queue in order (CHECKLIST.he.md "בתור"): after CHAR-SHARP and the opening frame → P203 clutter pass (Citadel's harbour first, before/after for the user), the per-isle weather mixes, P80 puzzles (more interesting, not only clearer). Things that need the user's eye are built OFF by default with pictures for the morning.
 - Merge only what is approved or invisible (fixes, tests). New text: Hebrew + dub (credits ~52k left).
 - Morning: a short Hebrew summary MORNING-30-11.he.md + the checklist artifact updated.
+
+
+## 30.11 evening: the order (the user: "we are near the end of the tokens; order the tasks from urgent to not")
+v183 is on itch (run 284). Running workers (worktrees under .claude/worktrees): MENU-BTN (the on-screen menu button,
+P shown, the menu on leaving fullscreen, "I'm stuck" in the pause menu), DINOFLY-STUCK + STUCK-SWEEP (the whole game's
+trapped pockets), PIPE-CAM. Start nothing new until they report; then a short round and **v184**.
+1. 🔴 MENU-BTN (P235, P241) · 2. 🔴 DINOFLY-STUCK + STUCK-SWEEP (P234-1, P242; with P239 the wall walk) · 3. 🔴 hearts
+   on Gentle (P243)
+4. 🟠 people popping in near the camera (P240) · 5. 🟠 PIPE-CAM (P228) · 6. 🟠 world sense: the jukebox, signs, overlaps,
+   edge-to-edge steps (P229, P233) · 7. 🟠 the Hamalayi lift from the bottom (P238)
+8. 🟢 puzzles round 2 + the well's two half-lids (PUZZLES-206A/207, P232; paused worktrees ac4f7406…, abe96776…) ·
+   9. 🟢 the Dome islet (P209, DOME-209; paused worktree aa6413fc…) · 10. 🟢 the sewers' quest (P231)
+Local agent (no cloud tokens): CLOUD_ORDERS 97, 96, 98, 99, 94, 95, 92 (the user pastes the line in the checklist).
+Disk: ~5 GB free with five worktrees; delete a worker's worktree once merged.

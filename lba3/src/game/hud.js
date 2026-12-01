@@ -5,7 +5,7 @@ import { BEHAVIOURS } from './actors.js';
 import { Color, Vector3 } from 'three';
 import { WEAPON_INFO } from './combat.js';
 import { ballIcon, SWORD_ICON } from './equiplook.js';
-import { keyFor, keyLabel } from '../engine/input.js';
+import { keyFor, keyLabel, keysFor } from '../engine/input.js';
 import { keyHtml, Glyphs, padGlyph } from './padglyph.js';   // (CONTROLS-157: the pad's buttons as glyphs)
 import { regionOf, planetOf, PLANETS } from './travel.js';
 import { mapBuilder, regionPlaces, roomName, palOf } from './mapdraw.js';
@@ -110,6 +110,7 @@ export class HUD {
   // bar's and the behaviour menu's badges (the keyboard's 1–4, the pad's d-pad arms), the toasts still up, the mode
   // caption; the prompt, the tip panel, the Holomap's line and the menus redraw from the labels on their next frame.
   deviceChanged() {
+    this.menuBtn();
     const I = this.game.input, pad = I?.lastDevice === 'pad', st = I?.style?.() || 'xbox', key = (pad ? 'pad:' + st : 'kbd');
     if (this._devHints === key) return;
     this._devHints = key;
@@ -132,6 +133,33 @@ export class HUD {
     const lg = $('#holomap .legend'); if (lg) lg.innerHTML = `<span class="lk star">★</span>${t('map_key_goal')} <span class="lk dia">◆</span>${t('map_key_travel')} <span class="lk door">▮</span>${t('map_key_door')}`;
     this._hintTxt = null;
     this._alt = null; this._mTxt = null; this._strip = null;   // (WEAPON-SWITCH: the pill's key hint and names, in the new language / keys)
+    this._mbKey = null; this.menuBtn();
+  }
+
+  // MENU-BTN (the user, 30.11: a new tester on itch.io "couldn't find the menu in play": there Esc leaves the embedded
+  // fullscreen, the browser keeps it). The play HUD's menu button (#pausebtn, top right, both HUD styles) names the menu
+  // key that works everywhere: the pause binding that is not Esc (P, or the key it was rebound to; Esc when no other is
+  // left), the pad's Menu button on a pad, nothing on touch. Its tooltip and accessible name say the same in the language
+  // in use. Called on a device change, a language change and every applySettings (a rebind); writes only on a change.
+  menuKeyLabel() {
+    const code = keysFor('pause').find((c) => c !== 'Escape') || keysFor('pause')[0] || 'KeyP';
+    return keyLabel(code);
+  }
+  menuBtn() {
+    const b = typeof document !== 'undefined' && document.getElementById('pausebtn');
+    if (!b) return;
+    const I = this.game.input, dev = I?.lastDevice || 'kbd', name = dev === 'pad' ? this.key('pause') : this.menuKeyLabel();
+    const key = dev + '|' + name + '|' + getLang();
+    if (key === this._mbKey) return;
+    this._mbKey = key;
+    const k = b.querySelector('.mb-key');
+    if (k) {
+      if (dev === 'pad') k.innerHTML = keyHtml(I, 'pause');
+      else { const kb = document.createElement('kbd'); kb.textContent = name; k.replaceChildren(kb); }
+      k.classList.toggle('hidden', dev === 'touch');
+    }
+    const tip = dev === 'touch' ? t('menu_btn_touch') : t('menu_btn', { k: name });
+    b.title = tip; b.setAttribute('aria-label', tip);
   }
 
   show(on) { this.el.classList.toggle('hidden', !on); }

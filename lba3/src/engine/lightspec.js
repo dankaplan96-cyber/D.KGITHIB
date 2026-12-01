@@ -25,7 +25,7 @@ import * as THREE from 'three';
 import { warmMaterial } from './warmup.js';
 import { LSKY, SKYU, SKY_FS, installSky } from './lightsky.js';
 import { ISLES204 } from './isles204.js';
-import { lampsFor, warmLamps, AUDIT } from './lightlamps.js';
+import { lampsFor, warmLamps, AUDIT, LAMP252, LAMPU, LAMP_PARS, LAMP_TERM, lamp252On } from './lightlamps.js';
 
 const Q = typeof location !== 'undefined' ? location.search : '';
 // (the user approved 29.11: the default; ?light=old for the previous light)
@@ -54,9 +54,9 @@ const SUN2 = `
 function install() {
   const C = THREE.ShaderChunk;
   if (!C.lights_pars_begin.includes('uniform vec3 ambientLightColor;') || !C.lights_fragment_begin.includes('geometryNormal')) { console.warn('light=new: three.js lights chunks not as expected; the second sun left out'); return; }
-  C.lights_pars_begin = C.lights_pars_begin.replace('uniform vec3 ambientLightColor;', 'uniform vec3 ambientLightColor;' + SUN2_PARS);
-  C.lights_fragment_begin += SUN2;
-  for (const S of Object.values(THREE.ShaderLib)) if (S?.uniforms) S.uniforms.lsSun2 = U.lsSun2;
+  C.lights_pars_begin = C.lights_pars_begin.replace('uniform vec3 ambientLightColor;', 'uniform vec3 ambientLightColor;' + SUN2_PARS + (LAMP252 ? LAMP_PARS : ''));
+  C.lights_fragment_begin += SUN2 + (LAMP252 ? LAMP_TERM : '');   // (LAMP-252, `?lamp252=1` only: the lamps' light term, lightlamps.js)
+  for (const S of Object.values(THREE.ShaderLib)) if (S?.uniforms) { S.uniforms.lsSun2 = U.lsSun2; if (LAMP252) Object.assign(S.uniforms, LAMPU); }
   installSky();   // (P201: wet ground, the glow gain)
 }
 if (LS.on) install();
@@ -279,7 +279,10 @@ LS.apply = (G, dt) => {
   cur.groundMix = to(cur.groundMix, P.groundTo ? P.groundMix : 0); if (P.groundTo) groundTo.copy(P.groundTo);
   // (P201: outdoors at night people dim with the world and take the lamps' light, so nobody looks pasted on the dark)
   const nOut = P.place === 'exterior' ? LSKY.night : 0;
-  cur.level = to(cur.level, P.char.level * (1 - 0.22 * nOut)); cur.lamp = to(cur.lamp, P.char.lamp + 0.26 * nOut); cur.csun2 = to(cur.csun2, P.char.sun2);
+  // (LAMP-252: the people take the lamps' light as soon as the lamps are lit — dusk too — not only at full night)
+  const kLamp = smooth((T.lamps - 1.15) / 1.0), nLamp = P.place === 'exterior' && lamp252On(G) ? Math.max(nOut, kLamp) : nOut;
+  if (LAMP252) LAMPU.lsLampN.value[0] = 0;   // (no lamp term unless the open air's lamps set it below this frame)
+  cur.level = to(cur.level, P.char.level * (1 - 0.22 * nOut)); cur.lamp = to(cur.lamp, P.char.lamp + 0.26 * nLamp); cur.csun2 = to(cur.csun2, P.char.sun2);
   cur.discs = to(cur.discs, P.discs && !env.interior ? 1 : 0); cur.pools = to(cur.pools, P.pools);
   // onto the scene's lights (multiplying what the palette, the weather and R.indoor set this frame)
   env.sun.intensity *= cur.sunK; env.hemi.intensity *= cur.hemiK;
@@ -304,7 +307,7 @@ LS.apply = (G, dt) => {
   // (the user, sheet-3: "make sure ALL the lamps work and give light": the rooms' lamps too — lit day and night, their pools
   //  fainter where the rung has more real lights to draw them)
   const nLights = G.lightPool?.lights.length ?? 8;
-  if (P.place === 'exterior') LS.lampSites = lampsFor(G, G.room ? G.room.group : G.world?.root, NIGHT_POOL, smooth((T.lamps - 1.15) / 1.0), { id });
+  if (P.place === 'exterior') LS.lampSites = lampsFor(G, G.room ? G.room.group : G.world?.root, NIGHT_POOL, kLamp, { id });
   else if ((P.place === 'interior' || P.place === 'underground') && id !== 'house' && id !== 'projoffice' && P.world !== 'ballastra') LS.lampSites = lampsFor(G, G.room?.group, NIGHT_POOL, nLights >= 8 ? 0.4 : nLights >= 4 ? 0.6 : 0.85, { inside: true, id });
   torch(G);
   LS.stats.ms = performance.now() - t0;

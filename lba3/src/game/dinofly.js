@@ -204,11 +204,11 @@ export function buildDinoFly(scene, W, x, z, ry0, opts = {}) {
   };
   if (DATA) attach(DATA);
   else root.userData.ready = LOAD.then(attach);
-  // the body lying (its centre a little behind the hips' pivot) and the tail curled round to its left
-  const at = (lx, lz) => ({ x: x + Math.cos(ry) * lx + Math.sin(ry) * lz, z: z - Math.sin(ry) * lx + Math.cos(ry) * lz });
-  const bc = at(0, -0.3), tc = at(0.75, -2.5);
-  W.physics.add({ type: 'box', x: bc.x, z: bc.z, hw: 0.9, hd: 1.25, rot: ry, top: y + 1.3, noStand: true });
-  W.physics.add({ type: 'cyl', x: tc.x, z: tc.z, r: 0.5, top: y + 0.6, noStand: true });
+  // the body lying and the tail curled round to its left, as drawn (DINOFLY-STUCK: SHAPE below)
+  // (the tail's low pieces are `block`: within a step's height, 0.55 m, a plain collider is walked over; the old tail
+  //  cylinder stood 0.6 m, 5 cm over it, on level ground)
+  // (dinofly: his own, for tests/dinofly-stuck.mjs)
+  for (const c of shapeAt(x, z, ry)) W.physics.add({ ...c, top: y + c.top, noStand: true, dinofly: true, ...(c.top < 1 ? { block: true } : null) });
 
   // state: breathing, looking at Twinsen when he's near, a wing stretch now and then, a nuzzle when talked to
   // (awakeT: s until he dozes off again; woke: how many times he has woken, for the yard's step; petT: stroked asleep)
@@ -287,6 +287,44 @@ export function buildDinoFly(scene, W, x, z, ry0, opts = {}) {
   return root;
 }
 const _v = new THREE.Vector3();
+// DINOFLY-STUCK (P234, docs/lba-maturity/DINOFLY-STUCK.md; a new tester on v182: "walking past the Dino-Fly Twinsen got
+// stuck for a minute or two, as if in a wall"): his solid shape, in his own frame (x to his left, z forward, metres from
+// the hips' pivot; top over the ground), fitted to the body as drawn lying down: 99% of the body and tail's footprint
+// inside it, 1.7 m² of it beyond the drawing (the old shape: 90%, 1.4 m²). Before: one box and a cylinder at the tail's
+// tip, 0.45 m apart where the drawn tail joins the body, a 52° V that Twinsen (0.8 m wide) walked into and stood wedged
+// in; and with a scattered boulder 0.69 m from that cylinder, a dead-end pocket on the yard's path west past him. Now
+// one outline with no gap and no sharp inner corner (none under 146°: walked into, he slides on round): the body a
+// capsule (a box, the chest and the rump half-circles), the tail four overlapping circles along its curl. The nearest
+// he can stand to the pivot is 1.30 m, as before (HEAR_SNEAK 1.2: crept up to in Discreet he sleeps on). The scatter
+// keeps its rocks and bushes a lane clear of it (dinoLane, world.js).
+const SHAPE = [
+  { type: 'box', x: 0, z: -0.425, hw: 0.9, hd: 0.675, top: 1.3 },   // the body, chest to rump
+  { type: 'cyl', x: 0, z: 0.25, r: 0.9, top: 1.2 },                  // the chest (the neck rises from it)
+  { type: 'cyl', x: 0, z: -1.1, r: 0.9, top: 1.1 },                  // the rump
+  { type: 'cyl', x: 0.3, z: -1.72, r: 0.7, top: 0.8 },               // the tail's root
+  { type: 'cyl', x: 0.6, z: -2.2, r: 0.52, top: 0.6 },               // the tail, curling to his left
+  { type: 'cyl', x: 0.98, z: -2.55, r: 0.32, top: 0.5 },             // its tip
+];
+// the pieces in the world for a Dino-Fly lying at (x, z) turned ry (his root's own turn)
+function shapeAt(x, z, ry) {
+  const c = Math.cos(ry), s = Math.sin(ry);
+  return SHAPE.map((p) => ({ ...p, x: x + c * p.x + s * p.z, z: z - s * p.x + c * p.z, ...(p.type === 'box' ? { rot: ry } : null) }));
+}
+// how far (x, z) is from his outline where he naps (DINO_AT; < 0 inside it)
+export function dinoGap(x, z, at = DINO_AT) {
+  let d = Infinity;
+  for (const p of shapeAt(at.x, at.z, at.ry + TURN)) {
+    if (p.type === 'cyl') { d = Math.min(d, Math.hypot(x - p.x, z - p.z) - p.r); continue; }
+    const dx = x - p.x, dz = z - p.z, c = Math.cos(p.rot), s = Math.sin(p.rot);
+    const ex = Math.abs(dx * c - dz * s) - p.hw, ez = Math.abs(dx * s + dz * c) - p.hd;
+    d = Math.min(d, ex > 0 || ez > 0 ? Math.hypot(Math.max(ex, 0), Math.max(ez, 0)) : Math.max(ex, ez));
+  }
+  return d;
+}
+// a scattered obstacle of radius r at (x, z) that would leave less than a lane (Twinsen's 0.8 m and room to turn) between
+// itself and him: left out (world.js, its rocks and bushes)
+export const DINO_LANE = 1.4;
+export const dinoLane = (x, z, r) => dinoGap(x, z) < r + DINO_LANE;
 // BEHAVIOUR-MODES (P125): where he naps. LBA2's own spot (DINOFLY-POS below, world.js) is on the rock shelf south of
 // the house, 21.6 m from the front door and reached only round by the beach (26 m): outside the yard's 15 m edge. For
 // the yard's sneak step he naps on the yard's west lawn instead, the nearest open, level grass inside the edge, seen

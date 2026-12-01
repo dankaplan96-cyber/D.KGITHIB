@@ -43,7 +43,7 @@ const LEFT = [
   ['bl_gardens', 'float', 'sack', 'not measurable: the sack lies on the barrow\'s bed, which is not recorded as ground (look.js barrow)', [-50.8, -15.6]],
   ['house', 'float', 'custom', 'by design: the bathroom\'s towel rail on the wall (HOME-BATH, the desktop 14.11): towels hang', [-7.35, 8.79]],
   // by design: what the measure reads as wrong is meant
-  ['tavern', 'back', 'jukebox', 'by design: LBA2\'s Chez Luc has it at the stair\'s foot (tavern.js); Kip\'s stop is at its front', [3.4, -1.35]],
+  // (WORLD-SENSE P233: the jukebox's 'back' entry went: the user asked for it against a wall, tavern.js; it is now)
   ['otrbar', 'back', 'aquarium', 'by design: LBA2\'s Otringal bar has it in the middle, by the booths (otrbar.js)', [4.6, 1.6]],
   ['control', 'inside', 'console_', 'by design: three consoles joined into one curved bank (their side wings meet)'],
   ['tavern', 'inside', 'counter', 'by design: the L-shaped bar, two counters meeting at the corner', [-4, 0.68]],
@@ -168,10 +168,10 @@ page.setDefaultTimeout(1800000);
 await page.addInitScript({ path: lib('placerec.js') });
 // (PLACE-2: three's module hands itself to the recorder as it loads, so the recorder knows where each mesh is added;
 //  the game's files are served as they are)
-await page.route('**/vendor/three/build/three.module.min.js', async (route) => {
-  const res = await route.fetch(), body = await res.text();
-  await route.fulfill({ response: res, body: body + "\nimport * as __PLACE_T from './three.module.min.js'; globalThis.__PLACE_REC?.three?.(__PLACE_T);\n" });
-});
+// (read from this checkout, not fetched: SERVE=1 has no server to fetch from — WORLD-SENSE)
+const THREE_SRC = fs.readFileSync(fileURLToPath(new URL('../vendor/three/build/three.module.min.js', import.meta.url)), 'utf8');
+await page.route('**/vendor/three/build/three.module.min.js', (route) => route.fulfill({ status: 200, headers: { 'content-type': 'text/javascript', 'cache-control': 'no-store' },
+  body: THREE_SRC + "\nimport * as __PLACE_T from './three.module.min.js'; globalThis.__PLACE_REC?.three?.(__PLACE_T);\n" }));
 await open(page, '?nocine');
 await menu(page, 'new');
 await page.addScriptTag({ path: lib('placecollect.js') });

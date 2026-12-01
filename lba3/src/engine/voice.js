@@ -423,7 +423,7 @@ export const VOICES = {
   brin: { race: 'quetch', seed: 1921, f0: 134, k: 0.97, rate: 0.94, contour: 'bounce', range: 4, swing: 0.2, sex: 'm' },   // a traveller behind her
 };
 // other spellings of the same speaker (n_balradio is Baldino on the radio)
-const ALIAS = { veskhorn: 'vesk', veskwire: 'vesk', bal: 'baldino', rollo_q: 'rollo', pell_q: 'pell', ev_hedda: 'hedda', qc_pipe: 'qc_matto' };   // (CAMPAIGN-6: Hedda in the lane is Hedda indoors)   // (U-5: the voice in the pipe is Matto's)   // (WC-4: Rollo and Mrs Pell in the evacuation's queue, roomlife.js)
+const ALIAS = { vc_guard: 'up_guard', veskhorn: 'vesk', veskwire: 'vesk', bal: 'baldino', rollo_q: 'rollo', pell_q: 'pell', ev_hedda: 'hedda', qc_pipe: 'qc_matto' };   // (CAMPAIGN-6: Hedda in the lane is Hedda indoors)   // (U-5: the voice in the pipe is Matto's)   // (WC-4: Rollo and Mrs Pell in the evacuation's queue, roomlife.js)
 // names that are not people (signs, notes, places): no voice
 // (cn_iso: chapter 9's isolator, a device's name on its prompt, not a speaker)
 const SILENT = new Set(['note', 'cn_iso', 'search_nothing', 'taken', 'sealed', 'idle', 'back', 'after', 'snore', 'village', 'town', 'harbour', 'quay',

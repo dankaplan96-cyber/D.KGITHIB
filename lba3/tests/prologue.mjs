@@ -1,7 +1,9 @@
 import { launch, checker } from './lib/boot.mjs';
 const { browser, page, errs } = await launch({ width: 1280, height: 720, locale: process.argv[2] || 'he-IL' });
 const { check, done } = checker({ info: 'always' });
-await page.goto((process.env.GAME_URL || 'http://localhost:8123/') + '?nocine', { waitUntil: 'load', timeout: 180000 });
+await page.goto((process.env.GAME_URL || 'http://localhost:8123/') + '?nocine' + (process.env.QUERY ? '&' + process.env.QUERY : ''), { waitUntil: 'load', timeout: 180000 });   // (QUERY=puzzles206=1: the suite once with a URL switch on)
+// (PUZZLES-206, QUERY=puzzles206=1: the lid gives only at the hinge that squeaks: the kick from that side of the rim)
+const P206 = /puzzles206=1/.test(process.env.QUERY || '');
 // (the title is up once the loading card is gone: a fixed wait was too short on a loaded machine)
 await page.waitForFunction(() => window.game && document.querySelector('#loading').classList.contains('hidden') && !window.game.preparing, null, { timeout: +process.env.BOOT_TIMEOUT || 300000 });
 await page.screenshot({ path: 'P0-title.png', timeout: 180000 });
@@ -70,7 +72,7 @@ is('Gilbert and Mira: with the crystals, Mira gives the lid key', await ev(() =>
 // the lid: rusted; the ball bounces off; a kick in Aggressive (E) opens it
 await ev(() => { T.atWell(); T.tap('KeyE'); game.step(0.05); T.talkAll(); });
 is('the lid: unlocked but rusted to the rim', await ev(() => [game.flags.pr_lidStuck, game.flags.pr_lidOpen, game.story.chapters[0].lid.lock.visible]), (v) => v[0] === true && !v[1] && v[2] === false);
-await ev(() => { T.tap('Digit3'); game.step(0.1); });
+await ev((P206) => { T.tap('Digit3'); game.step(0.1); if (P206) { const w = game.world.well; for (let i = 0; i < 30; i++) { T.tp(w.x + 0.3, w.z - 1.65, 0); T.face(w); if (game.findInteractable()?.kind === 'well') break; game.step(0.5); } } }, P206);
 is('Aggressive: the well\'s prompt is a kick', await ev(() => game.findInteractable()?.label), (v) => v === 'p_kick');
 await ev(() => { T.tap('KeyE'); game.step(1.2); T.talkAll(); T.tap('Digit1'); });
 is('the kick opens the lid (it swings up)', await ev(() => [game.flags.pr_lidOpen, +game.story.chapters[0].lid.pivot.rotation.x.toFixed(2)]), (v) => v[0] === true && v[1] > 1.5);
@@ -102,7 +104,7 @@ is('down the well', await ev(() => [game.state, game.room?.id, game.flags.inWell
 await shot('P7-cave.png');
 // WELL-71: the well's bottom is tests/well-71.mjs's (the bucket, the wash room, the strainer tick, played there); here its
 // flags (set), and from the recess the ball readied: it pulls to the wall, Sendell's scene
-await ev(() => { const G = game, R = G.rooms.well, W = G.story.chapters[0].well; Object.assign(G.flags, { w71_seen: true, w71_gate: true, w71_bucket: true, w71_bridge: true, w71_met: true, w71_boss: true, w71_recess: true, w71_lean: true }); W.applyFlags(); T.tp(R.center.x + 7.4, R.center.z - 4.4, Math.PI); T.tap('KeyF'); });
+await ev(() => { const G = game, R = G.rooms.well, W = G.story.chapters[0].well; Object.assign(G.flags, { w71_seen: true, w71_gate: true, w71_bucket: true, w71_bridge: true, w71_met: true, w71_boss: true, w71_recess: true, w71_lean: true }); W.applyFlags(); T.tp(R.center.x + 7.4, R.center.z - 4.4, Math.PI); [0, 1, 2].forEach((i) => W.wakeNode(i)); for (let i = 0; i < 30 && G.state !== 'cutscene'; i++) G.step(0.1); });
 log('cutscene', await ev(() => game.state));
 await ev(() => game.step(2.3));
 await shot('P9-pull.png');

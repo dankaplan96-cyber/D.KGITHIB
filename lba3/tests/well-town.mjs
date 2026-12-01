@@ -17,7 +17,12 @@ const HARNESS = fileURLToPath(new URL('./lib/player.js', import.meta.url));
 const { check, done } = checker({ info: 'always' });
 const { browser, page } = await launch({ width: 960, height: 540 });
 const ev = (f, a) => page.evaluate(f, a);
-const URL0 = (process.env.GAME_URL || 'http://localhost:8123/') + '?nocine';
+const URL0 = (process.env.GAME_URL || 'http://localhost:8123/') + '?nocine' + (process.env.QUERY ? '&' + process.env.QUERY : '');   // (QUERY=puzzles206=1: the suite once with a URL switch on)
+// (PUZZLES-206, QUERY=puzzles206=1: the lid gives only at the hinge that squeaks: the kick from that side of the rim, the
+//  journal's line and the keys' toast are the switch's own)
+const P206 = /puzzles206=1/.test(process.env.QUERY || '');
+const KICK = P206 ? [0.3, -1.65] : [-2.0, 0];   // (from the well's middle: P206 the weak hinge's side (the front half's), else the west)
+const JLID = P206 ? 'p206_j_lid' : 'pr_j_lid';
 const SHOTS = process.env.SHOTS;
 const view = async (n) => { if (SHOTS) { await ev(() => game.renderer.render()); await page.screenshot({ path: `${SHOTS}/${n}.jpg`, type: 'jpeg', quality: 80, timeout: 180000 }); } };
 const boot = async (mode) => {
@@ -65,7 +70,7 @@ r = await ev(() => { const w = game.world.well; return P.use(w.x, w.z, { near: 2
 let L = await lidState();
 check('the lid: the padlock off, rusted to the rim; Gilbert says kick it (INPUT)', has(s, /rusted to the rim/) && has(s, /good kick/) && !L.lock && L.rot === 0 && L.stuck && !L.open, { s, L });
 check('the objective: open the rusted lid', (await obj()).includes('Open the rusted lid'), await obj());
-{ const j = await journal(); check('the journal lists the rusted lid while it is a need', j.includes('pr_j_lid'), j); }
+{ const j = await journal(); check('the journal lists the rusted lid while it is a need', j.includes(JLID), j); }
 await view('w1-lid-stuck');
 await saveAndContinue();
 L = await lidState();
@@ -77,15 +82,15 @@ s = await said();
 check('the ball at the rusted lid: it bounces off, "it needs weight behind it" (INPUT)', !r.open && has(s, /weight behind it/), { r, s });
 // the nudge: about half a minute near the lid without opening it
 r = await ev(() => { for (let t = 0; t < 34; t += 0.5) game.step(0.5); return (game.hud.toastLog || []).slice(-3); });
-check('the nudge after ~30 s at the lid names Aggressive and the key', r.some((x) => /^Aggressive \(.+\), then .+ by the lid$/.test(x)), r);
-r = await ev(() => { P.tap('F3'); const w = game.world.well; P.go(w.x - 2.0, w.z, { tol: 0.4 }); P.face(w.x, w.z); const label = game.findInteractable()?.label; P.tap('KeyE', 0.1); game.step(1.0); P.settle(); P.tap('F1'); return { label }; });
+check('the nudge after ~30 s at the lid names Aggressive and the key', r.some((x) => (P206 ? /^Aggressive \(.+\), then .+ by the lid's weak spot$/ : /^Aggressive \(.+\), then .+ by the lid$/).test(x)), r);
+r = await ev((K) => { P.tap('F3'); const w = game.world.well; P.go(w.x + K[0], w.z + K[1], { tol: 0.4 }); P.face(w.x, w.z); const label = game.findInteractable()?.label; P.tap('KeyE', 0.1); game.step(1.0); P.settle(); P.tap('F1'); return { label }; }, KICK);
 s = await said(); L = await lidState();
 check('Aggressive: the prompt is a kick, the kick opens the lid (INPUT)', r.label === 'p_kick' && L.open && L.rot > 1.5 && has(s, /one kick/), { r, s, L });
 await view('w2-lid-open');
 await saveAndContinue();
 L = await lidState();
 check('Save → Continue: the lid open', L.open && L.rot > 1.5, L);
-{ const j = await journal(); check('the journal drops the rusted-lid line once the lid is open', !j.some((k) => k.startsWith('pr_j_lid')), j); }
+{ const j = await journal(); check('the journal drops the rusted-lid line once the lid is open', !j.some((k) => k.startsWith(JLID)), j); }
 
 // ---------------------------------------------------------------- 3. the harbour: Doran, the bell, Xil
 r = await ev(() => P.talk('doran', { run: true })); s = await said();
@@ -143,7 +148,7 @@ await ev(() => {
 await boot('continue'); await said();
 r = await ev(() => { const L = game.story.chapters[0].lid; return { lock: L.lock.visible, obj: document.querySelector('#pause-objective')?.textContent, doran: P.npc('doran').forceAnim, targets: game.story.ballTargets().length }; });
 check('an old save (key, stamp, rope; no new flags) continues: Doran awake, the bell no target, the lid still to open', r.doran == null && r.targets === 0 && /Open the rusted lid/.test(r.obj), r);
-r = await ev(() => { const w = game.world.well; P.use(w.x, w.z, { near: 2.0, run: true, kind: 'well' }); P.tap('F3'); P.go(w.x - 2.0, w.z, { tol: 0.4 }); P.face(w.x, w.z); P.tap('KeyE', 0.1); game.step(1.0); P.settle(); P.tap('F1'); P.use(w.x, w.z, { near: 2.0, kind: 'well' }); return { room: game.room?.id, open: !!game.flags.pr_lidOpen }; });
+r = await ev((K) => { const w = game.world.well; P.use(w.x, w.z, { near: 2.0, run: true, kind: 'well' }); P.tap('F3'); P.go(w.x + K[0], w.z + K[1], { tol: 0.4 }); P.face(w.x, w.z); P.tap('KeyE', 0.1); game.step(1.0); P.settle(); P.tap('F1'); P.use(w.x, w.z, { near: 2.0, kind: 'well' }); return { room: game.room?.id, open: !!game.flags.pr_lidOpen }; }, KICK);
 check('the old save goes on: the lid kicked open, down the well (INPUT)', r.open && r.room === 'well', r);
 
 const fails = done();

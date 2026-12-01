@@ -50,7 +50,7 @@ export class InteriorLife extends ChapterBase {
     const n = this.game.npcs.find((x) => x.def.id === id);
     if (!n?.ambient || !n.def.indoor) return undefined;
     if (!this.here(n.def)) { n.away = 'story'; return null; }
-    if (n.away === 'story') { n.away = null; return n.reset(); }
+    if (n.away === 'story') { n.away = null; return n.giveBack(); }
     return undefined;
   }
   // CITADEL-72 (?citadel72=new): the school's bell and slate outside the 'stone' house

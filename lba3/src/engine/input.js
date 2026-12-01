@@ -44,6 +44,9 @@ export function setKeyScheme(scheme) { DEFAULT_KEYS = scheme === 'classic' ? CLA
 const FOCUS_HOLD = 180;
 export const REBINDABLE = ['up', 'down', 'left', 'right', 'action', 'interact', 'attack', 'ball', 'dodge', 'focus', 'tswitch', 'swap', 'weapons', 'view', 'recenter', 'map', 'inventory', 'pause'];
 export function keyFor(action) { return KEYMAP[action]?.[0]; }
+// MENU-BTN: every key an action is bound to now (the menu button names the pause key that is not Esc: on itch.io in
+// fullscreen the browser takes Esc)
+export function keysFor(action) { return KEYMAP[action] ? [...KEYMAP[action]] : []; }
 export function applyBindings(over = {}) {
   for (const a of Object.keys(DEFAULT_KEYS)) KEYMAP[a] = [...DEFAULT_KEYS[a]];
   for (const [a, code] of Object.entries(over)) {
