@@ -23,9 +23,11 @@
 // Every sky value it uses is read from the sky's own state each frame (lightsky.js LSKY.F: the second sun's direction,
 // colour and strength, the moon's, the stars'; the environment's zenith, fog, sun and sky fill), so whatever the sky's
 // states become, the water follows them.
-// Cost (measured: docs in the report): +1 program (the fish; the sea's program is replaced, not added, unless the preset
-// is switched between Low and High in one session), +1..3 programs for the wet line's materials, +≤ 3 draws near the
-// shores. One 128 × 128 R8 texture. No allocation a frame.
+// Cost (measured at three fixed spots, tests/water260.mjs, High): +3 programs (the fish's, and the wet line's two
+// variants: the cliff rocks' and the sea walls' materials; the sea's program is replaced, not added — today's is made
+// too only after a switch between Low and High in one session), +3 draws near the shores (the fish), +1 texture
+// (128 × 128 R8), +180 triangles. Low and the 1997 look: exactly today's counts. No allocation a frame; the frame's
+// update ~0.01 ms (SwiftShader's CPU). No collider, no gameplay, no save.
 import * as THREE from 'three';
 import { LSKY, SKYU } from './lightsky.js';
 import { LS } from './lightspec.js';
@@ -285,7 +287,9 @@ if (W260.on) installChunk();
 // the sea's second material, on the environment's own uniforms (lightsky.js, the opening and main.js write them)
 W260.build = (env, WATER_VS) => {
   if (!W260.on) return;
-  const U = env.waterU;
+  // (its own uniforms object holding the sea's very uniform entries — what lightsky.js, the opening and main.js write
+  //  reaches both materials — plus its own: today's material never sees the caustics' texture, so Low uploads nothing new)
+  const U = W260.U = { ...env.waterU };
   Object.assign(U, {
     uCaus: { value: causticTexture() }, uW1: { value: new THREE.Vector4(1, 0, 0, 0) }, uW2: { value: new THREE.Vector4(1, 0, 0, 0) },
     uGlit: { value: new THREE.Vector4(0, 1, 0, 0) }, uGlitC: { value: new THREE.Color(0, 0, 0) }, uZen: { value: new THREE.Color(0, 0, 0) }, uSunC: { value: new THREE.Color(0, 0, 0) },
@@ -293,8 +297,7 @@ W260.build = (env, WATER_VS) => {
   W260.oldMat = env.water.material;
   W260.mat = new THREE.ShaderMaterial({ uniforms: U, vertexShader: WATER_VS, fragmentShader: WATER_FS, transparent: true, fog: true, depthWrite: false, premultipliedAlpha: true });
   W260.mat.name = 'water260';
-  W260.env = env;
-  W260.setQuality('high');
+  W260.env = env;   // (today's sea until the preset is known: install() or applyGraphics() sets it, so a Low boot never makes the new one)
 };
 // the preset (and the 1997 look): High and Medium the new water, Low and 1997 today's (called from applyGraphics and
 // Auto's applyAll, before the warm-up makes the programs)
@@ -304,8 +307,8 @@ W260.setQuality = (q, retro = W260.retro) => {
   W260.active = q !== 'low' && !retro;
   W260.env.water.material = W260.active ? W260.mat : W260.oldMat;
   wetDefines();
-  const U = W260.env.waterU;
-  U.uW1.value.x = q === 'high' ? 1 : 0;
+  W260.U.uW1.value.x = q === 'high' ? 1 : 0;
+  if (W260.fishRoot) { if (W260.active && !W260.fishRoot.parent) W260.scene.add(W260.fishRoot); else if (!W260.active && W260.fishRoot.parent) W260.fishRoot.parent.remove(W260.fishRoot); }
   for (const f of W260.fish) f.mesh.geometry.instanceCount = q === 'high' ? f.n : Math.ceil(f.n * 0.6);
 };
 
@@ -315,6 +318,10 @@ W260.install = (G) => {
   const t0 = performance.now();
   placeFish(G);
   markWet(G);
+  // (the fish are hidden until shown near a shore: their program made with the scene's warm-up while the new water is on)
+  const R = G.renderer, prev = R.warmExtra;
+  if (R) R.warmExtra = () => { const a = prev?.() || null; return W260.active && W260.fish.length ? (a || []).concat(W260.fish.map((f) => f.mesh)) : a; };
+  W260.setQuality(G.settings?.quality || 'high', G.settings?.visual === '1997');
   W260.stats.installMs = +(performance.now() - t0).toFixed(1);
 };
 
@@ -346,6 +353,9 @@ function placeFish(G) {
   cands.sort((a, b) => a.score - b.score);
   const pick = [];
   for (const c of cands) { if (pick.length >= 6) break; if (pick.every((p) => Math.hypot(p.x - c.x, p.z - c.z) > 16)) pick.push(c); }
+  // (their own group in the scene, there only while the new water is on: under Citadel's root the loading's geometry
+  //  upload (main.js uploadGeometry: hidden parts shown for one stubbed draw) made their program and buffers on Low too)
+  W260.fishRoot = new THREE.Group(); W260.fishRoot.name = 'fish260'; W260.scene = G.scene;
   const geo0 = fishGeometry();
   const U = W260.fishU = { uTime: { value: 0 }, uHero: { value: new THREE.Vector3(0, 99, 0) }, uTint: { value: new THREE.Color('#28cce0') }, uLit: { value: new THREE.Color(1, 1, 1) }, uAlpha: { value: 0.85 } };
   const mat = W260.fishMat = new THREE.ShaderMaterial({ uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, {}]), vertexShader: FISH_VS, fragmentShader: FISH_FS, transparent: true, fog: true, depthWrite: false, side: THREE.DoubleSide });
@@ -364,8 +374,8 @@ function placeFish(G) {
     g.instanceCount = N;
     g.boundingSphere = new THREE.Sphere(new THREE.Vector3(c.x, y, c.z), R + 3);
     const m = new THREE.Mesh(g, mat);
-    m.name = 'fish260'; m.renderOrder = 3; m.matrixAutoUpdate = false; m.castShadow = m.receiveShadow = false;
-    (G.world.root || G.scene).add(m);
+    m.name = 'fish260'; m.renderOrder = 3; m.matrixAutoUpdate = false; m.castShadow = m.receiveShadow = false; m.visible = false;
+    W260.fishRoot.add(m);
     W260.fish.push({ mesh: m, x: c.x, z: c.z, n: N });
   }
   geo0.dispose();
@@ -419,7 +429,7 @@ function wetDefines() {
 const _v = new THREE.Vector3(), _c = new THREE.Color();
 W260.update = (G, dt) => {
   if (!W260.on || !W260.env) return;
-  const env = W260.env, U = env.waterU, out = env.water.visible && !env.interior && !env.region;
+  const env = W260.env, U = W260.U, out = env.water.visible && !env.interior && !env.region;
   const on = W260.active && out;
   const Wt = SKYU.lsWet.value;
   Wt[7] = on ? 1 : 0; Wt[11] = 0;   // (the wet line: Citadel's sea, outdoors; the sea at 0)

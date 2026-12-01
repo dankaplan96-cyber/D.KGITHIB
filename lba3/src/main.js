@@ -501,7 +501,7 @@ class Game {
     this.lightPool.setFade(this.lampFade());   // (PERF-BATTERY-2: on battery, the nearest lamps, faded)
     if (this.settings.visual !== '1997' && !/[?&]noearly/.test(location.search)) { // (?noearly: for A/B timing)
       if (this.autoQ.on()) this.autoQ.applyAll();
-      else { this.renderer.setQuality(this.settings.quality); this.env.setShadowQuality(this.settings.quality); }
+      else { this.renderer.setQuality(this.settings.quality); this.env.setShadowQuality(this.settings.quality); W260.setQuality(this.settings.quality); }   // (WATER-260: the sea for the preset before the early warm-up; off, nothing)
       this.earlyCompile = this.renderer.precompile().catch(() => {});
     }
     // the areas (src/game/regions.js): this computer's pace on Citadel sets the loading card's estimates

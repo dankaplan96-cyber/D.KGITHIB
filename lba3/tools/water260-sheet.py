@@ -37,5 +37,6 @@ for r in ROWS:
         if k:
             d.text((x, y + TH + 23), f"draws {k.get('calls')}  ·  {round(k.get('tris', 0) / 1000)}k tris  ·  programs {k.get('programs')}  ·  textures {k.get('textures')}  ·  fish schools drawn {k.get('fish', 0)}", fill=(170, 170, 170), font=FS)
     y += TH + 44 + PAD
+if os.environ.get('NOTE'): d.text((PAD, 56), os.environ['NOTE'], fill=(200, 200, 200), font=FS)
 S.save(OUT, quality=86, optimize=True)
 print('wrote', OUT, S.size)

@@ -67,7 +67,7 @@ check('B: the same colliders as without the switch', B._colliders === A._collide
 
 // the day, the night, the rain: the values the sea reads, no new program, no error
 const cyc = await ev(() => {
-  const G = game, U = G.env.waterU, R = G.renderer.renderer, W = G.weather;
+  const G = game, U = window.__w260.U, R = G.renderer.renderer, W = G.weather;
   G.exitRoom({ x: -77, z: 95.5, a: 0 }, true, true);
   const snap = (tag) => ({ tag, rain: +U.uW1.value.y.toFixed(3), night: +U.uW1.value.z.toFixed(3), caus: +U.uW1.value.w.toFixed(3), glit: +U.uGlit.value.w.toFixed(3), glitY: +U.uGlit.value.y.toFixed(3), lit: +U.uW2.value.x.toFixed(3), wet: window.__ls?.sky?.wetU ? +window.__ls.sky.wetU[7] : null, fish: window.__w260.fish.filter((f) => f.mesh.visible).length });
   const at = (wx, ph) => { W.force(wx, 0, 'twinsun'); W.setPhase(ph, 'twinsun'); for (let i = 0; i < 20; i++) G.step(1 / 30); G.renderer.render(); };
