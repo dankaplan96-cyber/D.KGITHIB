@@ -10,7 +10,7 @@ ROWS = [
     ('A  Chapter 1, the well\'s rusted lid', [
         ('a-off-1-stuck', 'BEFORE: rusted; any kick in Aggressive opens it'),
         ('a-on-1-hinge', 'AFTER: pulled, one hinge squeaks and flakes'),
-        ('a-on-2-miss', 'AFTER: a kick from the front only thuds'),
+        ('a-on-2-miss', 'AFTER: a kick from the side only thuds'),
         ('a-on-3-open', 'AFTER: kicked at the weak hinge: open'),
     ]),
     ('Lid  The well\'s lid in two halves (the default, both modes)', [

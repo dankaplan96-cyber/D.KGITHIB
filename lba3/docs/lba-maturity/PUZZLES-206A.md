@@ -101,7 +101,7 @@ better". This is **not** behind the switch: the lid's look and its opening are t
   camera's view of it.
 - **Cost**:
   - each half is one merged mesh (`mergeStatic` with `retex`: wood, bands, ring and hinge with their roughness in the
-    vertices). Two halves make two draws, where the one lid was two (its wood and its bands);
+    vertices). Two halves make two draws, where the one lid was two (its wood and its bands). Source-reviewed only: not measured in a frame;
   - the padlock is one draw while it is there (was two: its iron and its hasp).
 - **Files**: `story/prologue.js` (`LID_SWING`, `buildLid`, `lidOpenTo`, `setLid`, the swing in `update`).
 
@@ -145,8 +145,11 @@ glowing orange and its board rocking. One ball raises the stones.
   other lines say nothing of her.
 - **Completion**: the `target` flag, exactly as before.
 - **Flag** (new): `p206_postMiss`, the misses.
-- **Cost**: the two old targets and the three ropes are one merged group: two draws (the plain parts; the painted
-  faces, sharing the live target's texture). Measured in §3. The gust's dust uses the particle system already drawn.
+- **Cost**: the two old targets and the three ropes are one merged group of three meshes (the plain parts, the
+  straw, and the painted faces sharing the live target's texture). Measured at the spot with the group shown against
+  hidden: +2 and +3 draws (two readings, 143 and 144 against 141), within ±3. The gust's dust uses the particle
+  system already drawn.
+- **Once a session**: the arrival line and the gust line are said once a session; after a reload they come once more.
 - **Placement**: on the same grass ledge, west of the stones' line (the nearest risen stone is 3 m off), clear of the
   pipeline's legs. The hit spheres do not overlap (1.0 m round an old board, 1.25 m round the live one). Each post is
   solid like the old target's (0.25 m).
@@ -165,18 +168,26 @@ glowing orange and its board rocking. One ball raises the stones.
 ## 3. Tests
 
 All results are **Automated runtime only (SwiftShader)**: headless Chromium, `SERVE=1`, one browser at a time on a
-shared machine. A release round was running on the same machine (load 10 to 17); browser runs waited for the load to
-fall under 10.
+shared machine. Other work ran on the same machine all along; each browser suite started only once the 1-minute load
+was under 8 (under 10 earlier in the day).
 
 The bot knows the solution. That shows the puzzles work; it does not show that a first-time player would find them.
 
 | Test | Result | Notes |
 |---|---|---|
-| `node tests/dialogue-check.mjs` | | |
-| `SERVE=1 node tests/puzzles206.mjs` (new) | | |
-| `SERVE=1 QUERY=puzzles206=1 node tests/prologue.mjs` | | |
-| `SERVE=1 QUERY=puzzles206=1 node tests/well-town.mjs` | | |
-| `SERVE=1 QUERY=puzzles206=1 node tests/chapter1.mjs` | | |
+| `node tests/dialogue-check.mjs` | **PASS** | Hebrew 100 %; 234 warnings, the same as before. After each merge. |
+| `SERVE=1 ONLY=A node tests/puzzles206.mjs` (new) | **15/15** | The lid puzzle (ON, OFF, saves both ways) and the two halves (closed, mid-swing, open, after a load). |
+| `SERVE=1 ONLY=B node tests/puzzles206.mjs` (new) | **18/18** | The cliffs (ON, OFF, saves both ways), the draws. |
+| `SERVE=1 node tests/prologue.mjs` (default: the two halves) | **25/26** | The one FAIL, "the well looked at", was there before this work (the coordinator's note). The kick opens the lid, both halves; down the well. |
+| `SERVE=1 QUERY=puzzles206=1 node tests/prologue.mjs` | **25/26** | The same pre-existing FAIL; the kick from the weak hinge's side opens it. |
+| `SERVE=1 node tests/well-71.mjs` (default) | **30/30** | The well's room after the lid, the crystals, the strainer. |
+| `SERVE=1 QUERY=puzzles206=1 node tests/well-town.mjs` | **32/32** | The switch's journal line, toast, the kick spot, the old save. |
+| `SERVE=1 QUERY=puzzles206=1 node tests/chapter1.mjs` | **34/34** | The objective's line for the cliffs; the valves by their wheels. |
+
+The first runs of `puzzles206.mjs` found two faults in the test itself, both fixed:
+
+- the mid-swing reading was taken after the swing had ended (the ease is quick);
+- the draw count was read without resetting the renderer's count each frame.
 
 Suite mapping:
 

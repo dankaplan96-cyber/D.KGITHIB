@@ -165,7 +165,7 @@ if (ONLY.includes('A')) {
     T.beh(3); P.go(w.x, w.z - 1.75, { tol: 0.3 }); P.face(w.x, w.z); G.step(0.1);
     const label = P.target()?.label; P.tap('KeyE', 0.05);
     for (let i = 0; i < 60 && L.t == null; i++) G.step(1 / 30);
-    for (let i = 0; i < 8; i++) G.step(1 / 30);
+    for (let i = 0; i < 2; i++) G.step(1 / 30);   // (the swing's ease is quick: two frames in, about half-way)
     return { label, k: L.pivots.map((p) => +p.rotation.x.toFixed(2)) };
   });
   if (SHOTS) await shot('l-2-mid');
@@ -267,7 +267,7 @@ if (ONLY.includes('B')) {
   is('B ON INPUT: a third miss: "that one jumped with the wind", the live hoop lights (the floor)', { t3, c3 }, (v) => v.c3.miss === 3 && v.c3.glow !== 0 && !v.c3.hit && has(v.t3.said, /jumped with the wind/));
   const dr = await ev(() => { const G = game, W = G.world, Tg = W.target; T.tp(Tg.x + 2, Tg.z + 9, Tg.x, Tg.z); for (let i = 0; i < 5; i++) G.step(0.1);
     // (each state settled first: a few steps and renders, the draw batches rebuilt; the last frame's count)
-    const calls = () => { let c = 0; for (let i = 0; i < 4; i++) { G.step(0.05); G.renderer.render(); c = G.renderer.info?.render?.calls ?? G.renderer.renderer?.info?.render?.calls; } return c; };
+    const R = G.renderer.renderer, calls = () => { let c = 0; for (let i = 0; i < 4; i++) { G.step(0.05); R.info.reset(); G.renderer.render(); c = R.info.render.calls; } return c; };   // (as tests/puzzles205.mjs: the count reset before each frame)
     const on1 = calls(); W.posts206.grp.visible = false; const off = calls(); W.posts206.grp.visible = true; const on = calls();
     return { on1, off, on, d: on - off, meshes: W.posts206.grp.children.length }; });
   is('B ON: the cost: the two old targets and the ropes draw at most 3 more at the spot (shown against hidden)', dr, (v) => v.d >= 0 && v.d <= 3 && v.meshes <= 3);
