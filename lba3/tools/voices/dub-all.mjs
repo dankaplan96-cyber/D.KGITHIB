@@ -42,6 +42,18 @@ function argsOf(src, i) {
   out.push(src.slice(a, e).trim());
   return out;
 }
+// which top-level argument of the call whose '(' is at i holds position p (strings skipped)
+function argAt(src, i, p) {
+  let d = 0, n = 0;
+  for (let j = i + 1; j < p; j++) {
+    const c = src[j];
+    if (c === '"' || c === "'" || c === '`') { for (j++; j < p && src[j] !== c; j++) if (src[j] === '\\') j++; continue; }
+    if (c === '(' || c === '[' || c === '{') d++;
+    else if (c === ')' || c === ']' || c === '}') d--;
+    else if (c === ',' && d === 0) n++;
+  }
+  return n;
+}
 // the calls that enclose position p, innermost first: [{ name, open (index of '('), arg (which argument p is in) }]
 function enclosing(src, p, back = 1500) {
   const out = [];
@@ -49,6 +61,9 @@ function enclosing(src, p, back = 1500) {
   let d = 0;
   for (let j = p - 1; j >= lo; j--) {
     const c = src[j];
+    // (DUBALL-271: a key inside an arrow function's body, say([...], () => g.found('hs_key', 'it_hs_key')): the calls
+    //  outside that function do not say it; before this, the toast's item name was taken for Twinsen's line)
+    if (d === 0 && c === '>' && src[j - 1] === '=') { out.push({ name: '{fn', open: j }); break; }
     if (c === ')' || c === ']' || c === '}') d++;
     else if (c === '(' || c === '[' || c === '{') {
       if (d > 0) { d--; continue; }
@@ -145,6 +160,9 @@ export function sideScan(E, files, scan, LBA3) {
         if (H[c.name]) {
           // (the nearest definition of that name before the call: a file may define c() in several talks)
           const h = H[c.name].filter((d) => d.at < c.open).pop() || H[c.name][0];
+          // (DUBALL-271: only the helper's key argument is said: once('sh_k3', 'sh_k3', 'sh_toast_k3') says its second
+          //  argument; the third, a toast, is not the speaker's line)
+          if (argAt(src, c.open, u.at) !== h.key) { res = { who: null, why: c.name + ': not its key argument' }; break; }
           if (h.who === '') { res = { who: '', why: c.name + ': narration' }; break; }
           if (h.who.free) {
             // (only a case between the helper's own definition and the call: the same talk)
