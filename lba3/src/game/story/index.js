@@ -82,6 +82,7 @@ import { TownCart } from './towncart.js';   // (TOWN-CART, P191: the Project's t
 import { Lines } from './vehicles2.js';   // (VEHICLES-2, P191: Hesk's yacht line, Doran's boat; ?vehicles2=old turns both off)
 import { DinoFlyService } from './dinofly206.js';   // (DINOFLY-206: the Dino-Fly's played flight; ?dinofly206=1 only)
 import { esmerDoors, esmerExit, esmerInteractables, esmerInteract } from './esmer202.js';   // (ESMERBASE-202, the default; ?esmer202=old: the ways into the Esmers' old base under the mesa, its lift and reads)
+import { POPIN, inSight, showing } from '../popin240.js';   // (POPIN-240: one rule for "can he see it"; a person shown in sight fades in; ?popin240=old as before)
 import '../text/common.js';
 
 // The story in order. Each chapter has a stable key; saves store the key (flags.chapterKey) as well as the
@@ -390,6 +391,8 @@ export class Story {
       const keep = !!p && this.interiors.keeps(n, p);
       n.placed = p;
       if (p && !keep && !(walk && this.walkOn(n, p, was))) n.placeAt(p);
+      // (POPIN-240: someone who was not there, put where the player sees them, in play: they fade in, not pop)
+      if (p && !was && !this.noWalk) showing(n);
     }
     for (const e of g.enemies) if (e.def?.when) e.setPresent(!!e.def.when(this.f));
   }
@@ -652,6 +655,7 @@ export class Story {
   seen(p) {
     const c = this.game.camera; if (!c) return false;
     const y = p.y ?? this.game.physics.groundAt(p.x, p.z);
+    if (POPIN.on) return inSight(this.game, p.x, y, p.z, 1.2, 70);   // (POPIN-240: the one rule, with the story walks' 70 m kept: behind cover is out of sight too)
     _sv.set(p.x, y + 0.9, p.z);
     if (c.position.distanceTo(_sv) > 70) return false;
     c.updateMatrixWorld(); _sm.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse); _sf.setFromProjectionMatrix(_sm);

@@ -13,6 +13,7 @@ import { Rig, surfAt } from '../engine/rig.js';
 import { LS } from '../engine/lightspec.js';
 import { C168, classify, shader168, RAMP168, register } from './chars168.js';   // (CHARS-168: ?chars168=new; off, nothing)
 import { CS, shaderCS, eyeTone, formFor } from './charsharp.js';   // (CHAR-SHARP: ?charsharp=1; off, nothing)
+import { POPIN } from './popin240.js';   // (POPIN-240: the fade-in's dissolve in the people's material; ?popin240=old, nothing)
 
 const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 const lerp3 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
@@ -1589,14 +1590,17 @@ export class LbaMaterial extends THREE.MeshStandardMaterial {
   constructor(params) {
     super({ vertexColors: true, roughness: 1, metalness: 0, ...params });
     this.csForm = { value: 1 };   // (CHAR-SHARP: this person's form term, 0 for Twinsen and Zoé; a uniform: the same program)
+    this.fade240 = { value: 1 };  // (POPIN-240: this person's fade-in level, popin240.js; 1 draws as before; a uniform: the same program)
     if (LS.on) this.defines = { ...this.defines, LS_NO_SUN2: '' };   // (CHARS-168 review: the ramp throws three's lighting away: no second sun, no wet ground in it)
     this.onBeforeCompile = (sh) => {
       sh.uniforms.uLbaLight = LBA_LIGHT;
       sh.uniforms.uLbaLevel = LBA_LEVEL;
+      if (POPIN.on) sh.uniforms.uFade240 = this.fade240;
       sh.fragmentShader = sh.fragmentShader
         .replace('#include <common>', `#include <common>
 uniform vec3 uLbaLight;
-uniform float uLbaLevel;` + (this.c168 ? RAMP168 : `
+uniform float uLbaLevel;` + (POPIN.on ? `
+uniform float uFade240;` : '') + (this.c168 ? RAMP168 : `
 vec3 lbaRamp(vec3 base, vec3 n) {
   float t = clamp(dot(n, uLbaLight), 0.1, 1.0);
   vec3 lo = base * 0.12;
@@ -1609,6 +1613,10 @@ vec3 lbaRamp(vec3 base, vec3 n) {
 lbaSun = getShadowHW( directionalShadowMap[ 0 ], directionalLightShadows[ 0 ].shadowMapSize, directionalLightShadows[ 0 ].shadowIntensity, directionalLightShadows[ 0 ].shadowBias, directionalLightShadows[ 0 ].shadowRadius, vDirectionalShadowCoord[ 0 ] );
 #endif
 vec3 outgoingLight = mix( 0.62, 1.0, lbaSun ) * lbaRamp(diffuseColor.rgb, inverseTransformDirection(normal, viewMatrix)) + totalEmissiveRadiance;` : 'vec3 outgoingLight = lbaRamp(diffuseColor.rgb, inverseTransformDirection(normal, viewMatrix)) + totalEmissiveRadiance;'));
+      // (POPIN-240: a person appearing in sight fades in: an ordered 4x4 dissolve by the level, 1 = every pixel, as before;
+      //  ?popin240=old: not in the shader at all)
+      if (POPIN.on) sh.fragmentShader = sh.fragmentShader.replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
+if (uFade240 < 1.0) { vec2 q240 = floor(gl_FragCoord.xy); vec2 h240 = floor(q240 * 0.5); float b240 = fract(h240.x * 0.5 + h240.y * h240.y * 0.75) * 0.25 + fract(q240.x * 0.5 + q240.y * q240.y * 0.75); if (b240 >= uFade240) discard; }`);
       if (this.c168) shader168(sh);   // (CHARS-168 ?chars168=new: a polygon model's materials and High's grain: chars168.js)
       LS.charShader(sh);   // (LIGHTING-SPEC ?light=new: the area's level, the lamps and the second sun on the ramp; off, nothing)
       if (this.c168 && CS.on) shaderCS(sh, this);   // (CHAR-SHARP ?charsharp=1: the contour and the form on a polygon person, last: charsharp.js)
@@ -1616,7 +1624,7 @@ vec3 outgoingLight = mix( 0.62, 1.0, lbaSun ) * lbaRamp(diffuseColor.rgb, invers
     this.customProgramCacheKey = () => (LBA_SUN_SHADOW ? 'lba-ramp-sun' : 'lba-ramp') + (LS.on ? '-ls' : '') + (this.c168 ? '-c168' : '') + (this.c168 && CS.on ? '-cs' : '');
   }
   // (CHARS-168: a clone — a hit flash's own material — keeps the model's materials)
-  copy(src) { super.copy(src); this.c168 = !!src.c168; this.csForm = { value: src.csForm ? src.csForm.value : 1 }; if (LS.on) this.defines = { ...this.defines, LS_NO_SUN2: '' }; return this; }   // (three's copy resets the defines: a clone keeps the switch's define, one program as before)
+  copy(src) { super.copy(src); this.c168 = !!src.c168; this.csForm = { value: src.csForm ? src.csForm.value : 1 }; this.fade240 = { value: 1 }; if (LS.on) this.defines = { ...this.defines, LS_NO_SUN2: '' }; return this; }   // (three's copy resets the defines: a clone keeps the switch's define, one program as before)
 }
 const polyEyeMat = new LbaMaterial();
 // FACE-1 (P67 phase 4, the user 18.11: "the characters lack even basic facial expressions"): the brows that are part of
