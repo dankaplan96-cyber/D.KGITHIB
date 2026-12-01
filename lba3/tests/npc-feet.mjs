@@ -18,9 +18,10 @@
 //     lower posing rates; the children and the hero at their full stride.
 // Prints MEASURE lines with the numbers. GAME_URL (default http://localhost:8123/).
 import { chromium } from '/opt/node-tools/node_modules/playwright/index.mjs';
-import { watch, checker } from './lib/boot.mjs';
+import { watch, checker, skipSetup248 } from './lib/boot.mjs';
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const page = await browser.newPage({ viewport: { width: 960, height: 540 } });
+await skipSetup248(page);   // (SETUP-248: no Quick Setup before a fresh profile's New Game: tests/lib/boot.mjs)
 watch(page);
 page.setDefaultTimeout(900000);
 const ev = (f, a) => page.evaluate(f, a);

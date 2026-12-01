@@ -65,7 +65,7 @@ import { padGlyph, ctrlHtml, Glyphs } from './game/padglyph.js';   // (CONTROLS-
 import './game/text/controls157.js';
 import { Inventory } from './game/inventory.js';
 import { Tutorial } from './game/tutorial.js';   // (OPENING-TUT: the control tips)
-import { Setup248, SETUP248 } from './game/setup248.js';   // (SETUP-248: the Quick Setup screen, ?setup248=1)
+import { Setup248, SETUP248_FIRST } from './game/setup248.js';   // (SETUP-248: the Quick Setup screen; ?setup248=old the game before it)
 import { FoundObject } from './game/found.js';
 import { stage as itemStage } from './game/itemlook.js';
 import { Story, ORDER, OLD_ORDER, EXP_KEYS, chapterNumber } from './game/story/index.js';
@@ -335,7 +335,7 @@ class Game {
     // (SETUP-248: a profile with no stored settings yet sees the Quick Setup on its first New Game; read before anything is stored)
     const freshSettings = !store.get(SET_KEY);
     this.settings = { lang: 'en', controls: 'classic', camera: 'follow', autoControls: 'on', camDist: 'far', hud: 'lba', visual: '2026', quality: 'high', res: 'auto', fps: 'auto', aa: 'msaa', music: 0.55, sfx: 0.8, voice: 0.8, voiceMode: 'real', textSpeed: 'normal', autoTalk: (typeof navigator !== 'undefined' && navigator.webdriver) ? 'off' : 'on', textSize: 'normal', shake: 'on', weather: 'on', difficulty: 'normal', aimAssist: 'normal', lockMode: 'toggle', minimap: 'north', tips: 'on', ...CAM_TUNE_DEFAULTS, ...store.get(SET_KEY) };
-    if (freshSettings && SETUP248) this.settings.setupDue = 1;
+    if (freshSettings && SETUP248_FIRST) this.settings.setupDue = 1;   // (not when the test harness asks: window.__setup248 = 'skip')
     checkCamTune(this.settings);   // (CONTROLS-157: each device's camera tuning, the pad's button names)
     if (!['lba', 'follow', 'free'].includes(this.settings.camera)) this.settings.camera = 'lba';
     // (the user, 4.11: the camera's default distance is Medium; a stored Far from before this default moves once)
@@ -614,7 +614,7 @@ class Game {
     this.hud = new HUD(this);
     this.inventory = new Inventory(this);
     this.tutorial = new Tutorial(this);
-    this.setup248 = new Setup248(this);   // (SETUP-248: nothing without ?setup248=1)
+    this.setup248 = new Setup248(this);   // (SETUP-248: nothing with ?setup248=old)
     this.foundObj = new FoundObject(this);   // I-24: the found-object ceremony (found.js)
     this.hud.buildMapImage(this.terrain);
     // (an area not built yet reads as missing while the story, the travel network and the cast are set up; each
@@ -1785,6 +1785,9 @@ class Game {
 
   // ------------------------------------------------ flow
   startNew() {
+    // (SETUP-248: a new profile's first New Game shows the Quick Setup first, before the opening film, so its language
+    //  and text size are the film's subtitles' too; Start or Use Defaults comes back here and the game starts)
+    if (this.setup248?.firstRun(() => this.startNew())) return;
     startupMark('new game');
     store.del(SAVE_KEY);   // (the autosave only: the manual slots are never touched by a new game)
     this.played = 0;

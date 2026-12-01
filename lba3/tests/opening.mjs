@@ -39,17 +39,21 @@
 //      notebook, shut, which opens by itself; three of its lines in Arthur's voice; the rebuilt film F0 s later (13's checks on
 //      its clock); after the title the last page turns and the book shuts under his last line, the film's last; nothing of
 //      Twinsen in the book's shots; the book is seen only in its two passages; the whole film at most 15 s longer than 13's
+//  15. SETUP-248 (the Quick Setup, on by default, before the film): every case above runs with the harness's skip
+//      (tests/lib/boot.mjs skipSetup248); a last page without it: New Game shows the Quick Setup and no film runs under
+//      it; Start: the film plays from its start (tests/setup248.mjs C checks its subtitles in the language picked there)
 //   (times below are the film's own "old" seconds where they name its beats, put on the scene's clock by N(): the notebook
 //   came first and the outside shot was cut, src/game/story/opening.js newOf)
 //   (R5: the scene's dips now come back up on its own clock, so 7 and 8 cover the whole scene: with wall-clock timers the
 //   stepped frames read as black from 28.6 s on and these checks only ever saw the harbour; a cut to another shot is
 //   not a vanishing)
 import { chromium } from '/opt/node-tools/node_modules/playwright/index.mjs';
-import { watch as watchPage, checker } from './lib/boot.mjs';
+import { watch as watchPage, checker, skipSetup248 } from './lib/boot.mjs';
 import { fileURLToPath } from 'node:url';
 import { serveLocal } from './lib/serve.mjs';
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
 const page = await browser.newPage({ viewport: { width: 960, height: 540 } });
+await skipSetup248(page);   // (SETUP-248: no Quick Setup before a fresh profile's New Game: tests/lib/boot.mjs)
 if (process.env.SERVE) await serveLocal(page);   // (SERVE=1: this checkout's files without an http.server)
 const errs = watchPage(page);
 const ev = (f, a) => page.evaluate(f, a);
@@ -535,6 +539,27 @@ const took = await ev(() => {
   return { ball: G.hero.hasBall, room: G.room?.id ?? 'outdoors', obj: document.querySelector('#pause-objective').textContent };
 });
 check('the cupboard gives the ball and the door lets him out', took.ball && took.room === 'outdoors' && !took.obj.includes('cupboard'), took);
+
+// ---------------------------------------------------------------- 15. SETUP-248: the Quick Setup before the film (no skip)
+{
+  await page.close();   // (one game page at a time: the memory of the machine)
+  const p2 = await browser.newPage({ viewport: { width: 960, height: 540 } });
+  if (process.env.SERVE) await serveLocal(p2);
+  watchPage(p2);
+  const e2 = (f, a) => p2.evaluate(f, a);
+  await p2.goto((process.env.GAME_URL || 'http://localhost:8123/') + (CUT === 'classic' ? '?opening=classic' : CUT === 'notebook' ? '?opening=old' : CUT === '188' ? '?opening=188' : ''), { waitUntil: 'load', timeout: +(process.env.GOTO_MS || 180000) });
+  await p2.waitForFunction(() => window.game && document.querySelector('#loading').classList.contains('hidden'), null, { timeout: +(process.env.BOOT_MS || 240000) });
+  await e2(() => { game.testFreeze = true; });
+  const due = await e2(() => game.settings.setupDue);
+  await p2.click('#title [data-act="new"]', { timeout: 180000 });
+  const pre = await e2(() => { for (let i = 0; i < 30; i++) game.step(0.1); return { screen: game.screen, state: game.state, cine: !!game.cine }; });
+  check('SETUP-248: a fresh profile without the harness\'s skip: New Game shows the Quick Setup first, no film under it (3 s)', due === 1 && pre.screen === 'setup' && (pre.state === 'title' || pre.state === 'loading') && !pre.cine, { due, pre });
+  await p2.click('#setup [data-act="su_start"]', { timeout: 60000 });
+  await p2.waitForFunction(() => game.cine && game.cine.state === 'run', null, { timeout: +(process.env.BOOT_MS || 240000) }).catch(() => {});
+  const post = await e2(() => ({ cine: !!game.cine, run: game.cine?.state, t: +(game.cine?.t ?? -1).toFixed(2), screen: game.screen, state: game.state }));
+  check('SETUP-248: Start: the film plays from its start, nothing over it', post.cine && post.run === 'run' && post.t < 2 && post.screen === null && post.state === 'cinematic', post);
+  await p2.close();
+}
 
 const fails = done();
 await browser.close();

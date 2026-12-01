@@ -6,9 +6,10 @@
 // camera — measured by input at 60 / 30 fps (MEASURE lines); CONTROL-FEEL: the jump's height and length (6b). ONLY=tank,jump,ball,camera
 // runs just those sections.
 import { chromium } from '/opt/node-tools/node_modules/playwright/index.mjs';
-import { watch, checker } from './lib/boot.mjs';
+import { watch, checker, skipSetup248 } from './lib/boot.mjs';
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const page = await browser.newPage({ viewport: { width: 960, height: 540 } });
+await skipSetup248(page);   // (SETUP-248: no Quick Setup before a fresh profile's New Game: tests/lib/boot.mjs)
 const errs = watch(page);
 const ev = (f, a) => page.evaluate(f, a);
 const { check, done } = checker({ info: 'always' });

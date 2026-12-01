@@ -15,7 +15,8 @@ node tests/campaign-thread.mjs # CAMPAIGN-1…3: the thread of chapters 1–3 ag
 node tests/save-migration.mjs  # v1 save upgrade + backup, missing room, corrupt save recovery
 node tests/saveslots.mjs       # SAVE-SLOTS: Save Game / Load Game / Continue = newest / Delete / New Game keeps slots / full storage
 node tests/uipass.mjs         # UI-PASS: Back / Esc the same on every screen (also with Pause or Up rebound), Controls: one list from the keys in use (first key in view, B gives up a wait), every settings row says what it does, the inventory's Close, a phone's touch buttons (aside in menus, an Inventory button), long messages wrap
-SERVE=1 node tests/setup248.mjs  # SETUP-248 (?setup248=1, off by default): the Quick Setup on a new profile's first New Game, after the opening film (A ?nocine: once, the world waiting, every row by keys / clicks / a pad = the setting Settings shows, Hebrew text in an LTR page, the device's keys and glyphs, Use Defaults, Settings → Quick Setup → Back ×5, kept after a reload; B without the switch nothing, a profile with settings from before never sees it; C the real film skipped by holding E, nothing over it); ONLY=A|B|C, SHOTS=dir
+SERVE=1 node tests/setup248.mjs  # SETUP-248 (on by default; ?setup248=old the game before it): the Quick Setup on a new profile's first New Game, BEFORE the opening film (A ?nocine: once, over the title's backdrop with nothing of the game started, Start selected, every row by keys / clicks / a pad = the setting Settings shows, Hebrew text in an LTR page, the device's keys and glyphs, Use Defaults starts the game, Settings → Quick Setup → Back ×5, kept after a reload; B ?setup248=old nothing, a profile with settings from before never sees it, the harness's skip; C the real film after it: Hebrew + Extra large picked, the film's subtitles Hebrew at Extra large, nothing over it, skipped by holding E: no screen after; D a quick Enter starts the game unchanged, Esc returns to the title with nothing started); ONLY=A|B|C|D, SHOTS=dir
+SERVE=1 node tests/sewers231.mjs # SEWERS-231 (on by default; ?sewers231=old the game before it): Fosse's sluice by input from a new game: the valve, the job and the box key, the chained wheel, up the street lift to the key box on his office (the sluice key, Ruddle's drawing), the crank, unlock + fit + turn, the latch by the ball, the water down, the footing past the spurt, the locker, the pay and the tea; staged old saves and out-of-order; Save → Continue mid-quest and at the end, a save on the footing (on and old), death → Retry; SHOTS=dir
 node tests/solidnpc.mjs       # SOLID-NPC: Twinsen never walks into people (Grobo, Sphero, story people, walking residents), pets or the small props; residents sit on a bench's seat; SHOTS=dir for the bench captures
 node tests/solidenemy.mjs     # SOLID-ENEMY: enemies are solid as in LBA2: every kind stops him (head on) and slides him (off centre), every attack still connects from there, a drone over his head is walked under, a beaten enemy is not solid, lunges never push him into a wall
 SERVE=1 node tests/camwalls.mjs      # CAM-30: the play camera against walls, every outdoor area at the defaults (Follow, Far, Classic): each resident's round, every door any chapter offers (out by input, a turn with his back to the house), round every building; per frame the lens and the near plane against the drawn solids (wall-like: inside or within 0.15 m), a wall-like piece covering him > 0.75 s; interiors: the room camera at every exit and landing. Seeds frozen in tests/fixtures/cam30-seeds.json (SEEDS=new). ONLY=, WALK=, PART=out|in, OUT=, SHOTS= (SHOTFROM=<OUT> TAG=before|after, SHOTKIND=); tools/cam30-sheet.py
@@ -67,6 +68,20 @@ node tests/path-ends.mjs       # P135 PATH-ENDS: the paving of every outdoor are
 SERVE=1 node tests/exp-survey.mjs # LEFTOVERS-29: chapter 13 "The Cradles" (key survey) from a save made at its start: the Cradle Hall by input, Save & quit mid-chapter, the bell, hand to hand at the lever, Tessa, chapter 14; Save & quit after; judged on flags, chapter numbers and rooms (exp-balances plays the same chapter through chapter 12)
 SERVE=1 node tests/lifts-69.mjs   # LIFTS-69 (#69): A ?lifts69 off builds nothing; B/C the harbour lift and the headland hoist (?lifts69=new) by keys (feet on the deck every frame, the camera's step, the sounds, the gates, a call); D Save & quit mid-ride → Continue on the landing (with and without the switch); E an old save; F the Hamalayi rope lift waits under the pause menu, a save mid-ride; ONLY=, SHOTS= (sheet: tools/lifts69-sheet.py)
 ```
+
+## The Quick Setup and the harness (SETUP-248)
+
+The Quick Setup screen (src/game/setup248.js) comes up before the opening film on a fresh profile's first New Game, and
+most suites start a New Game on a fresh profile. So the harness asks the game to skip that first run: `launch()` in
+`tests/lib/boot.mjs` adds an init script that sets `window.__setup248 = 'skip'` before the page loads, and the game
+then never marks a fresh profile as due it. Nothing else changes: the screen is built and Settings keeps its Quick
+Setup button (so `menus.mjs`, `uipass.mjs` and other key-navigation suites see the real Settings).
+
+- A suite about the Quick Setup itself launches with `launch({ setup248: true })` (tests/setup248.mjs).
+- `SETUP248=1 node tests/<suite>.mjs` runs any suite with the first run live (its New Game then stops on the screen).
+- A suite that makes its own browser or page (not through `launch()`) calls `skipSetup248(page or context)` right
+  after creating it, as `opening.mjs`, `house.mjs`, `controls.mjs` and the other nine such suites do.
+- `?setup248=old` is the game before SETUP-248: no screen, no Settings button.
 
 Playwright is imported from `/opt/node-tools/node_modules/playwright/index.mjs` (the environment's copy);
 adjust the import if yours lives elsewhere. Screenshots are written to the current directory.

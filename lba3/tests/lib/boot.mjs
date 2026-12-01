@@ -77,9 +77,16 @@ export function watch(page) {
   return errs;
 }
 
-export async function launch({ width = 960, height = 540, storageState, locale, scale } = {}) {
+// SETUP-248: the Quick Setup screen comes before the opening film on a fresh profile's first New Game (on by default).
+// The harness asks the game to skip that first run (window.__setup248 = 'skip', read once as the page loads), so every
+// suite's New Game goes straight into the game as before; the screen and its Settings button are still there. A suite
+// about the Quick Setup itself passes launch({ setup248: true }); SETUP248=1 runs any suite with it live. A suite that
+// makes its own browser context calls skipSetup248(context) (tests/README.md).
+export async function skipSetup248(context) { await context.addInitScript(() => { window.__setup248 = 'skip'; }); }
+export async function launch({ width = 960, height = 540, storageState, locale, scale, setup248 = !!process.env.SETUP248 } = {}) {
   const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   const context = await browser.newContext({ viewport: { width, height }, ...(storageState ? { storageState } : {}), ...(locale ? { locale } : {}), ...(scale ? { deviceScaleFactor: scale } : {}) });
+  if (!setup248) await skipSetup248(context);
   // (SERVE=1: every suite that boots through here is answered from this checkout by the browser's request routing,
   //  tests/lib/serve.mjs — no http.server needed; a suite that also routes itself serves the same files)
   if (process.env.SERVE) await serveLocal(context);

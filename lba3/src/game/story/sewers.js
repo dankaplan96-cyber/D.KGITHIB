@@ -40,7 +40,7 @@ import * as THREE from 'three';
 import { ChapterBase } from './base.js';
 import { SEWER, LIFT } from '../sewers.js';
 import { S231 } from '../sewers231.js';
-import { Sewers231 } from './sewers231.js';   // (SEWERS-231, ?sewers231=1: Fosse's job, the sluice; never made without it)
+import { Sewers231 } from './sewers231.js';   // (SEWERS-231: Fosse's job, the sluice; on by default, never made with ?sewers231=old)
 // the cave's cache (CLOVER-BALANCE option A, the user, 25.11: kashes in place of a clover leaf; its owed flag kept its name)
 export const CACHE_KASHES = 10;
 import '../text/sewers.js';
@@ -108,7 +108,7 @@ export class SewerLife extends ChapterBase {
       const D = g.room.drop, p = g.hero.pos;
       if (D && p.x > D.x0 && p.x < D.x1 && p.z > D.z0 && p.z < D.z1 && p.y < D.y - 0.6) { this.falling = true; g.audio.play('whoosh'); g.enterRoom('sewer', (R) => R.entries?.fall); }
     }
-    // SEWERS-231: a spot with no floor under it (a save on the sluice's footing loaded without ?sewers231=1): a fall
+    // SEWERS-231: a spot with no floor under it (a save on the sluice's footing loaded with ?sewers231=old): a fall
     // from it comes back to the hall's entry, not to itself again (no fall loop)
     if (here === 'sewer' && g.lastSafe && g.physics.groundAt(g.lastSafe.x, g.lastSafe.z) < -1.2 && g.room?.spawn) g.lastSafe = { x: g.room.spawn.x, z: g.room.spawn.z };
     this.q?.update(dt);

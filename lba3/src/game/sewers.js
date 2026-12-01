@@ -42,7 +42,7 @@ import { MAT, M, TEX, rbox, cyl, sphere, torus, lathe, plane, pipe, canvasTex, s
 import * as P from './props.js';
 import { textures, cloneTex, stepMat } from '../engine/textures.js';
 import { pumpDoors, pumpExit } from './pumproom.js';
-import { S231, buildHall231, buildVault231 } from './sewers231.js';   // (SEWERS-231, ?sewers231=1: Fosse's sluice; nothing built without it)
+import { S231, buildHall231, buildVault231, buildStreet231 } from './sewers231.js';   // (SEWERS-231: Fosse's sluice, on by default; ?sewers231=old: nothing of it built)
 
 export const SEWER_AT = { sewer: { x: 5800, z: 0 }, sewervault: { x: 5880, z: 0 }, sewerglobe: { x: 5960, z: 0 } };
 // DOORS-LBA2 #1-#5: LBA2's two lift hatches (its scenes 42 and 48 → 17), in our Citadel's metres. The lower town's
@@ -55,7 +55,7 @@ export const HATCHES = {
   terrace: { id: 'terrace', x: -25.1, z: -31.5, S: 0.7, rails: false, entry: 'terrace', exit: 'sewer-stoneup', hall: { x: -12.4, z: -10.75 } },
 };
 export const HATCH = HATCHES.street;
-export const SEWER = { hatch: null, hatches: {}, hall: null, vault: null, globe: null };
+export const SEWER = { hatch: null, hatches: {}, hall: null, vault: null, globe: null, s231: null, s231v: null, s231s: null };
 
 // ------------------------------------------------------------------ materials (dark, muted; colour only in the water and lamps)
 const std = (map, color, rough, tile, extra = {}) => { const m = new THREE.MeshStandardMaterial({ map, color, roughness: rough, ...extra }); m.userData.tile = tile; return m; };
@@ -717,7 +717,7 @@ function buildGlobeRoom(scene, physics) {
 export function buildSewerRooms(scene, physics) {
   const sewer = buildHall(scene, physics), sewervault = buildVault(scene, physics), sewerglobe = buildGlobeRoom(scene, physics);
   SEWER.hall = sewer.hall; SEWER.vault = sewervault.vault; SEWER.globe = sewerglobe.globe;
-  SEWER.s231 = sewer.s231 || null; SEWER.s231v = sewervault.s231 || null;   // (SEWERS-231; null with the switch off)
+  SEWER.s231 = sewer.s231 || null; SEWER.s231v = sewervault.s231 || null;   // (SEWERS-231; null with ?sewers231=old)
   return { sewer, sewervault, sewerglobe };
 }
 
@@ -774,6 +774,7 @@ function chain(k, m, x, y0, y1, z, ry = 0) {
 export function buildSewerHatch(scene, physics, world) {
   for (const def of Object.values(HATCHES)) SEWER.hatches[def.id] = buildHatch(scene, physics, world, def);
   SEWER.hatch = SEWER.hatches.street;
+  if (S231) SEWER.s231s = buildStreet231(physics, world);   // (SEWERS-231: the Water Works' key box on Fosse's office, by the street hatch)
   return SEWER.hatch;
 }
 function buildHatch(scene, physics, world, def) {

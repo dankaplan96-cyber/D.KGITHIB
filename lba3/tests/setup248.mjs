@@ -1,25 +1,32 @@
-// SETUP-248 (P248): the Quick Setup screen at the start of a new game, behind ?setup248=1 (off by default).
-//   A  a fresh profile with the switch (?nocine): New Game shows it once, over the house as control comes back (the
-//      world waits, held keys do nothing); every row by keys and by clicks applies the very setting Settings edits and
-//      Settings shows it; Hebrew text, the page left to right; the device's keys and glyphs and the menu key; Use
-//      Defaults; Settings → Quick Setup → Back (×5) with the selection restored; the pad (d-pad, A, B); a second New
-//      Game does not show it; the choices kept after a reload
-//   B  a fresh profile WITHOUT the switch: no screen, no Settings button, nothing stored for it; then the same profile
-//      (settings stored, as a player from before) WITH the switch: New Game never shows it
-//   C  a fresh profile with the switch and the real opening film: nothing over the film; skipped by holding E, the
-//      screen comes after it, and the E held does not press anything on it
-// ONLY=A|B|C (default ABC); SHOTS=dir: the screen in English and Hebrew, keyboard and pad (tools: the sheet is made from them)
+// SETUP-248 (P248): the Quick Setup screen at the start of a new game, on by default (?setup248=old: the game before
+// it), shown BEFORE the opening film (the user, 1.12). These parts launch with the harness's skip off
+// (launch({ setup248: true }): tests/lib/boot.mjs).
+//   A  a fresh profile (?nocine): New Game shows it once, over the title's backdrop before anything of the game starts
+//      (the title's state, music and camera; no room; the autosave untouched), Start selected; held keys do nothing;
+//      every row by keys and by clicks applies the very setting Settings edits and Settings shows it; Hebrew text in an
+//      LTR page; the device's keys and glyphs and the menu key; Use Defaults starts the game; Settings -> Quick Setup ->
+//      Back (x5) with the selection restored; the pad (d-pad, A, B); the choices kept after a reload and a second New
+//      Game does not show it
+//   B  ?setup248=old: no screen, no Settings button, nothing stored for it; the same profile (settings stored, as a
+//      player from before) on the default: New Game never shows it; the harness's skip: no screen, the button there
+//   C  the real opening film: the screen comes before it (no film running under it); Hebrew and Extra large picked,
+//      Start: the film's subtitles are Hebrew at Extra large; nothing over the film; skipped by holding E: play, no
+//      screen after it
+//   D  a quick Enter as it opens: nothing changed (the language English), the game starts; Esc on it: back to the
+//      title menu (New Game selected), nothing started, the autosave as it was; New Game again: straight into the game
+// ONLY=A|B|C|D (default ABCD); SHOTS=dir: the screen in English and Hebrew, keyboard and pad (tools: the sheet is made from them)
 import { launch, open, menu, checker } from './lib/boot.mjs';
 import { mkdirSync } from 'node:fs';
 const { check, done } = checker();
-const ONLY = process.env.ONLY || 'ABC', SHOTS = process.env.SHOTS || '';
+const ONLY = process.env.ONLY || 'ABCD', SHOTS = process.env.SHOTS || '';
 if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 
 const SET_KEY = 'sunshard_settings_v1';
+const TITLE = (st) => st === 'title' || st === 'loading';   // (the title's own state: main.js runs both alike)
 const shownList = (ev) => ev(() => [...document.querySelectorAll('.screen')].filter((e) => !e.classList.contains('hidden') && e.id !== 'loading').map((e) => e.id));
 
 if (ONLY.includes('A')) {
-  const { browser, page } = await launch();
+  const { browser, page } = await launch({ setup248: true });
   const ev = (f, a) => page.evaluate(f, a);
   const step = (s) => ev((s) => game.step(s), s);
   const key = async (k, s = 0.05) => { await page.keyboard.press(k); await step(s); };
@@ -40,28 +47,27 @@ if (ONLY.includes('A')) {
   });
   const lastInView = () => ev(() => { const k = game.setup248.items().findIndex((e) => e.dataset.su === 'camDist'); game.menuSel = k; game.focusMenu(true); const p = document.querySelector('#setup .su-scroll').getBoundingClientRect(), r = document.querySelector('#setup [data-su="camDist"]').getBoundingClientRect(); const v = [Math.round(p.top), Math.round(p.bottom), Math.round(r.top), Math.round(r.bottom)]; game.menuSel = 0; game.focusMenu(true); return v; });
   const inView = (v) => v[2] >= v[0] - 1 && v[3] <= v[1] + 1;
-  await open(page, '?nocine&setup248=1');
+  await open(page, '?nocine');
   const boot = await ev(() => ({ due: game.settings.setupDue, btn: !!document.querySelector('#settings .menu [data-act="su_open"]'), screen: !!document.querySelector('#setup') }));
-  check('A: a fresh profile with the switch is due the Quick Setup; Settings has its button; the screen is built hidden', boot.due === 1 && boot.btn && boot.screen && JSON.stringify(await shownList(ev)) === '["title"]', boot);
+  check('A: a fresh profile (the default: on) is due the Quick Setup; Settings has its button; the screen is built hidden', boot.due === 1 && boot.btn && boot.screen && JSON.stringify(await shownList(ev)) === '["title"]', boot);
 
-  // ---- New Game: the screen as control comes back, once
+  // ---- New Game: the screen before anything of the game starts, once
   await menu(page, 'new');
   await ev(() => { game.testFreeze = true; game.step(0.1); });
   const a0 = await st();
-  const a0b = await ev((K) => ({ hud: document.querySelector('#hud').classList.contains('busy'), room: game.room?.id, stored: JSON.parse(localStorage.getItem(K)), first: game.setup248.first, rows: game.setup248.items().map((e) => e.dataset.su || e.dataset.act) }), SET_KEY);
-  check('A: New Game → the Quick Setup over the house (the world waits, the HUD hidden), the first row selected, marked seen as it opened', a0.state === 'pause' && a0.screen === 'setup' && a0.sel === 0 && a0.selRow === 'lang' && a0b.hud && a0b.room === 'house' && a0b.stored.setupSeen === 1 && a0b.stored.setupDue === undefined && a0b.first, { a0, a0b });
+  const a0b = await ev((K) => ({ room: game.room?.id || null, intro: !!game.story?.f?.intro, mood: game.audio.mood, title: !document.querySelector('#title').classList.contains('hidden'), stored: JSON.parse(localStorage.getItem(K)), first: game.setup248.first, rows: game.setup248.items().map((e) => e.dataset.su || e.dataset.act) }), SET_KEY);
+  check('A: New Game -> the Quick Setup over the title\'s backdrop before the game (the title\'s state and music, no room, no story started, the title menu gone), Start selected, marked seen as it opened', TITLE(a0.state) && a0.screen === 'setup' && a0.selRow === 'su_start' && a0.sel === a0b.rows.indexOf('su_start') && a0b.room === null && !a0b.intro && a0b.mood === 'title' && !a0b.title && a0b.stored.setupSeen === 1 && a0b.stored.setupDue === undefined && a0b.first, { a0, a0b });
   check('A: the rows (keyboard): language, text size, device, movement, camera, distance, then Use Defaults and Start (no button names without a pad; no Free on the keyboard)', JSON.stringify(a0b.rows) === '["lang","textSize","dev","controls","camera","camDist","su_defaults","su_start"]' && await ev(() => document.querySelector('#setup .seg[data-setting="camera"] [data-v="free"]').classList.contains('hidden')), a0b.rows);
   check('A: the defaults are lit: English, Normal, Keyboard + mouse, Classic, Follow, Far', await ev(() => ['lang', 'textSize', 'controls', 'camera', 'camDist'].map((k) => document.querySelector(`#setup .seg[data-setting="${k}"] button.on`)?.dataset.v).join() + ',' + document.querySelector('#setup .su-dev button.on')?.dataset.dev) === 'en,normal,classic,follow,far,kbd');
   await shot('en-kbd');
-  check('A: 960×540, English: nothing cut or outside the window', (await fits()).length === 0, await fits());
+  check('A: 960x540, English: nothing cut or outside the window', (await fits()).length === 0, await fits());
   const sc = await ev(() => { const p = document.querySelector('#setup .su-scroll'); return [p.scrollHeight, p.clientHeight]; });
-  check('A: 960×540, keyboard, normal text: every row in view without scrolling', sc[0] <= sc[1] + 1, sc);
-  // held keys do nothing to the world
+  check('A: 960x540, keyboard, normal text: every row in view without scrolling', sc[0] <= sc[1] + 1, sc);
+  // held keys that are no menu key (the attack K, Shift) do nothing to the world; the game has not started
   const p0 = await ev(() => [game.hero.pos.x, game.hero.pos.z]);
-  await page.keyboard.down('KeyW'); await step(1.0); await page.keyboard.up('KeyW');
-  await page.keyboard.down('ArrowUp'); await step(0.6); await page.keyboard.up('ArrowUp'); await step(0.1);
-  const p1 = await ev(() => [game.hero.pos.x, game.hero.pos.z, game.state, game.screen]);
-  check('A: keys held while it is up do not move Twinsen; it stays up', Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) < 1e-6 && p1[2] === 'pause' && p1[3] === 'setup', { p0, p1 });
+  await page.keyboard.down('KeyK'); await page.keyboard.down('ShiftLeft'); await step(1.0); await page.keyboard.up('KeyK'); await page.keyboard.up('ShiftLeft'); await step(0.1);
+  const p1 = await ev(() => [game.hero.pos.x, game.hero.pos.z, game.state, game.screen, !!game.story?.f?.intro]);
+  check('A: keys held while it is up do not move Twinsen or start anything; it stays up', Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) < 1e-6 && TITLE(p1[2]) && p1[3] === 'setup' && !p1[4], { p0, p1 });
 
   // ---- by keys: ↓ / ↑ between rows, ← → change the row's choice (applied at once)
   await ev(() => { game.menuSel = 0; game.focusMenu(); });
@@ -136,7 +142,8 @@ if (ONLY.includes('A')) {
   await page.click('#setup [data-act="su_defaults"]'); await step(0.1);
   const u1 = await st();
   const u2 = await ev(() => [document.body.classList.contains('big-text'), game.camRig.mode, document.querySelector('#hud').classList.contains('busy')]);
-  check('A: Use Defaults: Follow, Far, Classic, Normal text, Controls by Device on, the language kept; back in play, the HUD back', u1.state === 'play' && u1.screen === null && u1.s.camera === 'follow' && u1.s.camDist === 'far' && u1.s.controls === 'classic' && u1.s.textSize === 'normal' && u1.s.autoControls === 'on' && u1.s.lang === 'en' && !u2[0] && u2[1] === 'follow' && !u2[2], { u1, u2 });
+  const u3 = await ev(() => [game.room?.id, !!game.story?.f?.intro]);
+  check('A: Use Defaults: Follow, Far, Classic, Normal text, Controls by Device on, the language kept; the game starts (?nocine: the house, play, the HUD there)', u3[0] === 'house' && u3[1] && u1.state === 'play' && u1.screen === null && u1.s.camera === 'follow' && u1.s.camDist === 'far' && u1.s.controls === 'classic' && u1.s.textSize === 'normal' && u1.s.autoControls === 'on' && u1.s.lang === 'en' && !u2[0] && u2[1] === 'follow' && !u2[2], { u1, u2, u3 });
   const w = await ev(() => { const h = game.hero, x = h.pos.x, z = h.pos.z; window.P.holdFor(['ArrowUp'], 0.6); return Math.hypot(h.pos.x - x, h.pos.z - z); });
   check('A: in play after it: the arrows walk him', w > 0.2, w);
 
@@ -154,12 +161,12 @@ if (ONLY.includes('A')) {
   await key('Escape', 0.1);
   const s3 = await ev(() => [game.screen, game.settings.camera, document.querySelector('#settings .sel')?.dataset.act, document.querySelector('#settings .seg[data-setting="camera"] button.on')?.dataset.v]);
   check('A: from Settings: ↓ to Camera, → Fixed; Esc keeps it and returns to Settings, Quick Setup still selected, Settings shows Fixed', s2.selRow === 'camera' && s3[0] === 'settings' && s3[1] === 'lba' && s3[2] === 'su_open' && s3[3] === 'lba', { s2, s3 });
-  for (let n = 0; n < 5; n++) { await page.click('#settings [data-act="su_open"]'); await step(0.4); await key('Escape', 0.1); }
+  for (let n = 0; n < 5; n++) { await page.click('#settings [data-act="su_open"]', { timeout: 180000 }); await step(0.4); await key('Escape', 0.1); }
   const s4 = await ev(() => [game.screen, game.state, [...document.querySelectorAll('#setup')].length, document.querySelectorAll('#settings .menu [data-act="su_open"]').length, (game.menuStack || []).map((m) => m.id).join()]);
   check('A: Settings → Quick Setup → Back ×5: in Settings, one screen and one button, the stack as it was', s4[0] === 'settings' && s4[1] === 'pause' && s4[2] === 1 && s4[3] === 1 && s4[4] === 'pause', s4);
 
   // ---- the pad: d-pad between rows, A picks the next choice, B closes (back to Settings)
-  await page.click('#settings [data-act="su_open"]'); await step(0.4);
+  await page.click('#settings [data-act="su_open"]', { timeout: 180000 }); await step(0.4);
   const pad = (i) => ev((i) => { const btn = (p) => ({ pressed: p, value: p ? 1 : 0 }); window.__pad ||= { connected: true, id: 'test pad', axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => btn(false)) }; window.__pad.connected = true; navigator.getGamepads = () => [window.__pad]; game.step(0.05); window.__pad.buttons[i] = btn(true); game.step(0.05); window.__pad.buttons[i] = btn(false); game.step(0.05); }, i);
   await pad(13);
   const g1 = await ev(() => [game.input.lastDevice, document.querySelector('#setup .su-dev button.on')?.dataset.dev, document.querySelector('#setup .sel')?.dataset.su, !document.querySelector('#setup [data-su="padGlyphs"]').classList.contains('hidden')]);
@@ -175,7 +182,7 @@ if (ONLY.includes('A')) {
   await key('Escape', 0.1); await key('Escape', 0.1);
 
   // ---- a second New Game: not again; the choices kept after a reload
-  await page.reload({ timeout: 180000 }); await open(page, '?nocine&setup248=1');
+  await page.reload({ timeout: 180000 }); await open(page, '?nocine');
   const r1 = await ev(() => [game.settings.camera, game.settings.setupSeen, game.settings.setupDue, document.querySelector('#title .menu button.sel') !== null]);
   await menu(page, 'new');
   if (await ev(() => game.screen === 'confirmnew')) { await page.click('#confirmnew [data-act="newyes"]'); await page.waitForFunction(() => window.game && !game.preparing && (game.state === 'play' || game.state === 'pause'), null, { timeout: 300000 }).catch(() => {}); }
@@ -186,49 +193,112 @@ if (ONLY.includes('A')) {
 }
 
 if (ONLY.includes('B')) {
-  const { browser, page } = await launch();
+  const { browser, page } = await launch({ setup248: true });
   const ev = (f, a) => page.evaluate(f, a);
-  await open(page, '?nocine');
+  await open(page, '?nocine&setup248=old');
   const b0 = await ev((K) => ({ due: game.settings.setupDue, screen: !!document.querySelector('#setup'), btn: !!document.querySelector('[data-act="su_open"]'), items: game.settingsItems?.().length }), SET_KEY);
   await menu(page, 'new');
   await ev(() => { game.testFreeze = true; game.step(0.2); });
   const b1 = await ev((K) => [game.state, game.screen, game.room?.id, JSON.parse(localStorage.getItem(K)).setupDue, JSON.parse(localStorage.getItem(K)).setupSeen], SET_KEY);
-  check('B: without the switch: no Quick Setup screen or Settings button, nothing stored for it, New Game goes straight to play', !b0.due && !b0.screen && !b0.btn && b1[0] === 'play' && b1[1] === null && b1[2] === 'house' && b1[3] === undefined && b1[4] === undefined, { b0, b1 });
-  // the same profile (its settings stored: a player from before) with the switch: never shown on New Game
-  await page.reload({ timeout: 180000 }); await open(page, '?nocine&setup248=1');
+  check('B: ?setup248=old: no Quick Setup screen or Settings button, nothing stored for it, New Game goes straight to play', !b0.due && !b0.screen && !b0.btn && b1[0] === 'play' && b1[1] === null && b1[2] === 'house' && b1[3] === undefined && b1[4] === undefined, { b0, b1 });
+  // the same profile (its settings stored: a player from before) on the default: never shown on New Game
+  await page.reload({ timeout: 180000 }); await open(page, '?nocine');
   const b2 = await ev(() => [game.settings.setupDue, !!document.querySelector('[data-act="su_open"]')]);
   await menu(page, 'new');
   if (await ev(() => game.screen === 'confirmnew')) await page.click('#confirmnew [data-act="newyes"]');
   await page.waitForFunction(() => window.game && !game.preparing && game.state === 'play', null, { timeout: 300000 }).catch(() => {});
   await ev(() => { game.testFreeze = true; game.step(0.2); });
   const b3 = await ev(() => [game.state, game.screen]);
-  check('B: a player with settings from before, with the switch: Settings offers it, New Game never shows it', b2[0] === undefined && b2[1] && b3[0] === 'play' && b3[1] === null, { b2, b3 });
+  check('B: a player with settings from before, on the default: Settings offers it, New Game never shows it', b2[0] === undefined && b2[1] && b3[0] === 'play' && b3[1] === null, { b2, b3 });
   await browser.close();
+  // the harness's skip (every other suite: launch() without setup248): a fresh profile, no screen, the button there
+  const H = await launch();
+  await open(H.page, '?nocine');
+  const h0 = await H.page.evaluate(() => [game.settings.setupDue, !!document.querySelector('#settings [data-act="su_open"]'), window.__setup248]);
+  await menu(H.page, 'new');
+  await H.page.evaluate(() => { game.testFreeze = true; game.step(0.2); });
+  const h1 = await H.page.evaluate(() => [game.state, game.screen, game.room?.id]);
+  check('B: the test harness\'s skip (window.__setup248 = \'skip\'): a fresh profile is not due it, the Settings button is there, New Game goes straight to the house', h0[0] === undefined && h0[1] && h0[2] === 'skip' && h1[0] === 'play' && h1[1] === null && h1[2] === 'house', { h0, h1 });
+  await H.browser.close();
 }
 
 if (ONLY.includes('C')) {
-  const { browser, page } = await launch();
+  const { browser, page } = await launch({ setup248: true });
   const ev = (f, a) => page.evaluate(f, a);
-  await open(page, '?setup248=1');
+  await open(page, '');
   await menu(page, 'new');
-  // the film: wait for it to run (its start loads its cue), then watch a few seconds of it
+  await ev(() => { game.testFreeze = true; game.step(0.1); });
+  // before the film: the screen, the title's state, no film loading or running under it
+  let pre = null;
+  for (let i = 0; i < 20; i++) { pre = await ev(() => { game.step(0.1); return { state: game.state, screen: game.screen, cine: !!game.cine, opening: !!game.story?.chapters?.[0]?.opening, mood: game.audio.mood }; }); if (pre.cine || !TITLE(pre.state)) break; }
+  check('C: New Game -> the Quick Setup comes BEFORE the opening film: the title\'s state and music, no film started under it (2 s)', TITLE(pre.state) && pre.screen === 'setup' && !pre.cine && !pre.opening && pre.mood === 'title', pre);
+  // Hebrew and Extra large, then Start (by the mouse); the film's subtitles take both
+  await page.click('#setup .seg[data-setting="lang"] button[data-v="he"]'); await ev(() => game.step(0.05));
+  await page.click('#setup .seg[data-setting="textSize"] button[data-v="xl"]'); await ev(() => game.step(0.05));
+  await page.waitForTimeout(400);   // (past the screen's grace, wall clock and game clock both)
+  await page.click('#setup [data-act="su_start"]'); await ev(() => game.step(0.1));
   let c = null;
-  for (let i = 0; i < 240; i++) { c = await ev(() => { game.step(0.1); return { state: game.state, cine: !!game.cine, setup: !document.querySelector('#setup').classList.contains('hidden') }; }); if (c.state === 'cinematic') break; await page.waitForTimeout(250); }
-  let over = false;
-  for (let i = 0; i < 20; i++) { const x = await ev(() => { game.step(0.1); return !document.querySelector('#setup').classList.contains('hidden') || game.screen === 'setup'; }); over ||= x; }
-  check('C: the opening film runs with nothing over it', c?.state === 'cinematic' && !over, { c, over });
-  // skipped by holding E (as a player does), the E still held a moment after
+  for (let i = 0; i < 240; i++) { c = await ev(() => { game.step(0.1); return { state: game.state, cine: !!game.cine, screen: game.screen }; }); if (c.state === 'cinematic') break; await page.waitForTimeout(250); }
+  // the film's first subtitle with words in it (the film's own clock: steps of 0.1 s)
+  let sub = null, over = false;
+  for (let i = 0; i < 900 && !sub; i++) {
+    const x = await ev(() => { game.step(0.1); const el = document.querySelector('#cine-sub'), t = el?.textContent?.trim() || ''; const shown = !!el && t && el.offsetParent !== null && getComputedStyle(el).opacity !== '0'; return { t, shown, setup: !document.querySelector('#setup').classList.contains('hidden') || game.screen === 'setup', xl: document.body.classList.contains('xl-text'), lang: game.settings.lang, fs: el ? parseFloat(getComputedStyle(el).fontSize) : 0, state: game.state }; });
+    over ||= x.setup;
+    if (x.shown && x.t.length > 3) sub = x;
+    if (x.state !== 'cinematic') break;
+  }
+  check('C: the film runs after Start, nothing over it', c?.state === 'cinematic' && !over, { c, over });
+  check('C: the film\'s subtitles take the choices made before it: Hebrew words, Extra large text', !!sub && /[֐-׿]/.test(sub.t) && sub.xl && sub.lang === 'he', sub);
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/film-he-xl.png`, timeout: 180000 });
+  // skipped by holding E (as a player does): play, and the screen does not come again after it
   await ev(() => window.P.holdFor(['KeyE'], 1.3));
   let r = null;
-  for (let i = 0; i < 120; i++) { r = await ev(() => { game.step(0.05); return { state: game.state, screen: game.screen, cine: !!game.cine, lang: game.settings.lang, textSize: game.settings.textSize }; }); if (r.screen === 'setup' && !r.cine) break; await page.waitForTimeout(100); }
-  await ev(() => window.P.holdFor(['KeyE'], 0.5));
-  await page.waitForTimeout(400);   // (the skip's dip to black lifts on a 40 ms timer after the end state: cinematic.js complete)
-  const r2 = await ev(() => ({ state: game.state, screen: game.screen, lang: game.settings.lang, textSize: game.settings.textSize, controls: game.settings.controls, fade: document.querySelector('#fade').classList.contains('on') }));
-  check('C: after the film (skipped), the Quick Setup comes up as control comes back; E held does not change or close it', r?.screen === 'setup' && !r.cine && r2.state === 'pause' && r2.screen === 'setup' && r2.lang === 'en' && r2.textSize === 'normal' && r2.controls === 'classic' && !r2.fade, { r, r2 });
-  if (SHOTS) { await page.waitForTimeout(700); await page.screenshot({ path: `${SHOTS}/film.png`, timeout: 180000 }); }
-  await page.click('#setup [data-act="su_start"]'); await ev(() => game.step(0.1));
-  const r3 = await ev(() => [game.state, game.screen, document.querySelector('#hud').classList.contains('busy')]);
-  check('C: Start closes it keeping the choices: play, the HUD back', r3[0] === 'play' && r3[1] === null && !r3[2], r3);
+  for (let i = 0; i < 160; i++) { r = await ev(() => { game.step(0.05); return { state: game.state, screen: game.screen, cine: !!game.cine }; }); if (r.state === 'play' && !r.cine) break; await page.waitForTimeout(100); }
+  for (let i = 0; i < 20; i++) await ev(() => game.step(0.1));
+  const r2 = await ev(() => ({ state: game.state, screen: game.screen, room: game.room?.id, lang: game.settings.lang, textSize: game.settings.textSize }));
+  check('C: the film skipped by holding E: play in the house, no Quick Setup after the film, the choices kept', r?.state === 'play' && r2.state === 'play' && r2.screen === null && r2.room === 'house' && r2.lang === 'he' && r2.textSize === 'xl', { r, r2 });
   await browser.close();
+}
+
+if (ONLY.includes('D')) {
+  // a quick Enter as it opens (the key that pressed New Game, or an impatient one): Start is selected, so the game
+  // starts with the settings untouched; never the language row's next choice
+  {
+    const { browser, page } = await launch({ setup248: true });
+    const ev = (f, a) => page.evaluate(f, a);
+    await open(page, '?nocine');
+    await ev(() => { game.menuSel = game.menuButtons().findIndex((b) => b.dataset.act === 'new'); game.focusMenu(); });
+    await page.keyboard.press('Enter'); await ev(() => { game.testFreeze = true; game.step(0.05); });
+    const d0 = await ev(() => [game.screen, game.state, document.querySelector('#setup .sel')?.dataset.act]);
+    await page.keyboard.press('Enter'); await ev(() => game.step(0.05));   // (inside the grace: ignored)
+    const d1 = await ev(() => [game.screen, game.settings.lang]);
+    await ev(() => game.step(0.4));
+    await page.keyboard.press('Enter'); await ev(() => game.step(0.2));
+    const d2 = await ev(() => [game.state, game.screen, game.room?.id, game.settings.lang, game.settings.textSize, document.documentElement.lang]);
+    check('D: Enter on New Game opens it on Start; an Enter at once is ignored (the grace); the next Enter starts the game, the language still English', d0[0] === 'setup' && TITLE(d0[1]) && d0[2] === 'su_start' && d1[0] === 'setup' && d1[1] === 'en' && d2[0] === 'play' && d2[1] === null && d2[2] === 'house' && d2[3] === 'en' && d2[4] === 'normal' && d2[5] === 'en', { d0, d1, d2 });
+    await browser.close();
+  }
+  // Esc on it: back to the title menu, nothing started, the autosave as it was; New Game: straight into the game
+  {
+    const { browser, page } = await launch({ setup248: true });
+    const ev = (f, a) => page.evaluate(f, a);
+    await open(page, '?nocine');
+    await ev(() => localStorage.setItem('lba3_save_v1', JSON.stringify({ v: 0, probe: 'kept' })));   // (a stand-in autosave: New Game asks first, and nothing may touch it before the game starts)
+    await menu(page, 'new');
+    const e0 = await ev(() => game.screen);
+    if (e0 === 'confirmnew') { await page.click('#confirmnew [data-act="newyes"]'); await ev(() => game.step(0.1)); }
+    const e1 = await ev(() => [game.screen, game.state]);
+    await ev(() => game.step(0.4));
+    await page.keyboard.press('Escape'); await ev(() => game.step(0.1));
+    const e2 = await ev(() => [game.screen, game.state, document.querySelector('#title .sel')?.dataset.act, !!game.story?.f?.intro, game.room?.id || null, JSON.parse(localStorage.getItem('lba3_save_v1') || 'null')?.probe]);
+    check('D: an autosave there: New Game asks first, yes -> the Quick Setup; Esc: back to the title menu (New Game selected), nothing started, the autosave untouched', e0 === 'confirmnew' && e1[0] === 'setup' && TITLE(e1[1]) && e2[0] === 'title' && TITLE(e2[1]) && e2[2] === 'new' && !e2[3] && e2[4] === null && e2[5] === 'kept', { e0, e1, e2 });
+    await menu(page, 'new');
+    if (await ev(() => game.screen === 'confirmnew')) { await page.click('#confirmnew [data-act="newyes"]'); }
+    await page.waitForFunction(() => window.game && !game.preparing && game.state === 'play', null, { timeout: 300000 }).catch(() => {});
+    await ev(() => { game.testFreeze = true; game.step(0.2); });
+    const e3 = await ev(() => [game.state, game.screen, game.room?.id, game.settings.setupSeen]);
+    check('D: New Game again: straight into the game (seen once), no second screen', e3[0] === 'play' && e3[1] === null && e3[2] === 'house' && e3[3] === 1, e3);
+    await browser.close();
+  }
 }
 done();

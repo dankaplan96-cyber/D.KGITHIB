@@ -1,4 +1,4 @@
-// SETUP-248 (P248, the user 30.11): the Quick Setup screen's words (src/game/setup248.js). Off by default: ?setup248=1.
+// SETUP-248 (P248, the user 30.11): the Quick Setup screen's words (src/game/setup248.js). On by default (?setup248=old: none of it); shown before the opening film.
 // {k}: a key cap, a group of them or a pad glyph, as the device chosen on the screen shows it.
 import { STR } from '../i18n.js';
 import '../he-text.js';   // (HE-TEXT: the Hebrew of these lines; a key missing there shows the English)
