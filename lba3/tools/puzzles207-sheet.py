@@ -9,7 +9,8 @@ src, out = sys.argv[1], sys.argv[2]
 ROWS = [
     ('A  Chapter 3, Zoé at the lighthouse', [
         ('a-off-0-room', 'BEFORE: the lamp room; the radio gives the order'),
-        ('a-on-0-room', 'AFTER: the keeper\'s marks under three windows'),
+        ('a-on-0-room', 'AFTER: the keeper\'s marks on three windows'),
+        ('a-on-0-room', 'AFTER (zoomed): two by the clock, one, three', (400, 140, 860, 399)),
         ('a-on-1-glint', 'AFTER: the hint: the marks glint'),
         ('a-on-2-read', 'AFTER: Zoé reads a mark'),
     ]),
@@ -32,10 +33,12 @@ y = PAD
 for title, cells in ROWS:
     d.text((PAD, y + 5), title, fill='#ffd75e', font=bold)
     y += HEAD
-    for i, (name, cap) in enumerate(cells):
+    for i, (name, cap, *box) in enumerate(cells):
         x = PAD + i * (W + PAD)
         try:
-            im = Image.open(f'{src}/{name}.jpg').convert('RGB').resize((W, H), Image.LANCZOS)
+            im = Image.open(f'{src}/{name}.jpg').convert('RGB')
+            if box: im = im.crop(box[0])
+            im = im.resize((W, H), Image.LANCZOS)
             sheet.paste(im, (x, y))
         except OSError:
             d.rectangle([x, y, x + W, y + H], outline='#555')

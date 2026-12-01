@@ -168,7 +168,7 @@ if (ONLY.includes('A')) {
   const dOff = await roomView();
   await shot('a-off-0-room');
   is('A: the save taken mid-puzzle ON, loaded OFF: the segment again with the old riddle ("what wakes us"), no marks in the room, no marks line in the objective', { room: x1.room, said: short(x1.said), marks: x1m, obj: x1.obj }, (v) => v.room === 'lighttop' && has(x1.said, /what wakes us/) && !has(x1.said, /old keeper/) && v.marks === 0 && !/marks/.test(v.obj));
-  is('A: the draws in the lamp room from the stair, ON against OFF (the same path: S1 continued, the segment again): the marks add no mesh and at most 3 draws', { on: dOn, off: dOff, d: dOn.calls - dOff.calls, dm: dOn.meshes - dOff.meshes }, (v) => Math.abs(v.d) <= 3 && v.dm <= 1);
+  is('A: the draws in the lamp room from the stair, ON against OFF (the same path: S1 continued, the segment again): the marks add at most one merged mesh and 3 draws', { on: dOn, off: dOff, d: dOn.calls - dOff.calls, dm: dOn.meshes - dOff.meshes }, (v) => Math.abs(v.d) <= 3 && v.dm <= 1);
   const xw = await useL('mic');
   is('A OFF INPUT: a first wrong broadcast: Baldino gives the order at once (the old way)', { ...xw, said: short(xw.said) }, (v) => has(xw.said, /Sun, wave, star/) && v.wrong === 1);
   await useL('dial1');   // (mid-puzzle, OFF)
