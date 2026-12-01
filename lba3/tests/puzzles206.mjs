@@ -158,15 +158,20 @@ if (ONLY.includes('A')) {
   // ---------------------------------------------------------------- A OFF
   await boot(false, 'continue', S2);
   // LID-HALVES (the user, 30.11: the default, both modes): the lid is two halves. LID-AWAY (APPROVALS-1, the user 1.12:
-  // "into Twinsen's face"): the back half swings up and back on its outer hinge, the front half hangs from the seam under it;
+  // "into Twinsen's face"): the back half swings up and back on its outer hinge; LID-ACCORDION (ANSWERS-269, the user 1.12):
+  // the front half, hinged to it along the seam, folds against it like an accordion, both ending folded on the far rim;
   // nothing rises toward the front, where he kicks. Closed, mid-swing and open, from the front (the kick by input from the
   // front, as before). away(): the lid's world box against the shut lid's, every frame of the swing: never further to the
   // front (−z) nor higher over the front half than shut; at rest both halves behind the middle
   const halves = () => ev(() => { const L = game.story.chapters[0].lid; return L.pivots.map((p) => +p.rotation.x.toFixed(2)); });
-  const boxOf = () => ev(() => { const L = game.story.chapters[0].lid, w = game.world.well, B = new L.pivot.position.constructor(), b = { zMin: 9, frontTop: -9, zMid: 0, n: 0 };
+  // (LID-ACCORDION, ANSWERS-269: and the well's top, well-local as town.js builds it: the posts' boxes (x ±0.93 … ±1.07,
+  //  z ±0.07), the beam (r 0.07 along x, 0.83 m over the lid), the roof's eaves (1.38 m over it): the nearest approach)
+  const boxOf = () => ev(() => { const L = game.story.chapters[0].lid, w = game.world.well, B = new L.pivot.position.constructor(), b = { zMin: 9, frontTop: -9, zMid: 0, n: 0, post: 9, beam: 9, roof: 9 };
     L.pivot.updateWorldMatrix(true, true);
-    L.pivot.traverse((o) => { if (!o.isMesh) return; const p = o.geometry.attributes.position; for (let i = 0; i < p.count; i += 3) { B.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld); const z = B.z - w.z; b.zMin = Math.min(b.zMin, z); if (z < -0.6) b.frontTop = Math.max(b.frontTop, B.y - L.y); b.zMid += z; b.n++; } });
-    return { zMin: +b.zMin.toFixed(3), frontTop: +b.frontTop.toFixed(3), zMid: +(b.zMid / b.n).toFixed(3) }; });
+    L.pivot.traverse((o) => { if (!o.isMesh) return; const p = o.geometry.attributes.position; for (let i = 0; i < p.count; i++) { B.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld); const x = B.x - w.x, y = B.y - L.y, z = B.z - w.z; b.zMin = Math.min(b.zMin, z); if (z < -0.6) b.frontTop = Math.max(b.frontTop, y); b.zMid += z; b.n++;
+      b.post = Math.min(b.post, Math.hypot(Math.max(0.93 - Math.abs(x), 0, Math.abs(x) - 1.07), Math.max(0, Math.abs(z) - 0.07), Math.max(0, y - 1.38)));
+      if (Math.abs(x) < 1.15) b.beam = Math.min(b.beam, Math.hypot(y - 0.83, z) - 0.07); b.roof = Math.min(b.roof, 1.38 - y); } });
+    return { zMin: +b.zMin.toFixed(3), frontTop: +b.frontTop.toFixed(3), zMid: +(b.zMid / b.n).toFixed(3), post: +b.post.toFixed(3), beam: +b.beam.toFixed(3), roof: +b.roof.toFixed(3) }; });
   const shut0 = await boxOf();
   const h0 = await halves();
   if (SHOTS) { await ev(() => { const w = game.world.well; T.tp(w.x - 0.5, w.z - 3.0, w.x, w.z); }); await shot('l-1-closed'); }
@@ -181,17 +186,19 @@ if (ONLY.includes('A')) {
   // (LID-AWAY: the rest of the swing frame by frame, the lid's box read each frame)
   const swing = [];
   for (let i = 0; i < 14; i++) { swing.push(await boxOf()); await ev(() => game.step(1 / 30)); }
-  const worst = { zMin: Math.min(...swing.map((b) => b.zMin)), frontTop: Math.max(...swing.map((b) => b.frontTop)) };
+  const worst = { zMin: Math.min(...swing.map((b) => b.zMin)), frontTop: Math.max(...swing.map((b) => b.frontTop)), post: Math.min(shut0.post, ...swing.map((b) => b.post)), beam: Math.min(...swing.map((b) => b.beam)), roof: Math.min(...swing.map((b) => b.roof)) };
   if (SHOTS) await shot('l-2-mid');
   const o2 = await ev(() => { const G = game; for (let i = 0; i < 20; i++) G.step(0.1); P.settle(); for (let i = 0; i < 6; i++) G.step(0.1); T.beh(1); return { said: T.said() }; });
   if (SHOTS) { await ev(() => { const w = game.world.well; T.tp(w.x - 0.5, w.z - 3.0, w.x, w.z); }); await shot('l-3-open'); }
   const h1 = await halves();
   const open1 = await boxOf();
-  is('A OFF INPUT: a kick from the front opens it at once (as before); LID-HALVES: both halves were shut; LID-AWAY: mid-swing the back half part-way up and back, the front half riding on the seam; at rest the back half past upright, the front one hanging under it',
+  is('A OFF INPUT: a kick from the front opens it at once (as before); LID-HALVES: both halves were shut; LID-ACCORDION: mid-swing the back half part-way up and back, the front half folding against it on the seam (a ^, the seam on top); at rest the back half past upright and the front one folded flat against it (an accordion closed)',
     { h0, mid, o2, h1, l: await lid() }, (v) => v.mid.label === 'p_kick' && v.l.open && has(v.o2.said, /one kick/) && v.h0.every((r) => r === 0)
-      && v.mid.k[0] > 0.2 && v.mid.k[0] < 1.7 && v.mid.k[1] <= 0 && v.h1[0] > 1.7 && v.h1[1] < -2.5);
-  is('LID-AWAY: nothing swings toward the front (his side): every frame of the swing (from the mid-swing reading, two frames in, to the rest) the lid reaches no further to the front and no higher over its front third than shut; at rest both halves are behind the middle',
-    { shut0, worst, open1 }, (v) => v.worst.zMin >= v.shut0.zMin - 0.01 && v.worst.frontTop <= v.shut0.frontTop + 0.06 && v.open1.zMid > 0.6 && v.open1.zMin > -0.1);
+      && v.mid.k[0] > 0.2 && v.mid.k[0] < 1.7 && v.mid.k[1] < -v.mid.k[0] && v.mid.k[1] > -Math.PI && v.h1[0] > 1.7 && Math.abs(v.h1[1] + Math.PI) < 0.01);
+  is('LID-AWAY: nothing swings toward the front (his side): every frame of the swing (from the mid-swing reading, two frames in, to the rest) the lid reaches no further to the front and no higher over its front third than shut; LID-ACCORDION: at rest the whole lid stands on the far rim (nothing nearer the front than 0.5 m behind the middle: the near side open to climb in)',
+    { shut0, worst, open1 }, (v) => v.worst.zMin >= v.shut0.zMin - 0.01 && v.worst.frontTop <= v.shut0.frontTop + 0.06 && v.open1.zMid > 0.6 && v.open1.zMin > 0.5);
+  is('LID-ACCORDION: the well\'s top clear, shut and every frame of the swing and at rest: the roof\'s posts (the lid\'s sides cut along their line), the beam, the roof',
+    { shut0, worst, open1 }, (v) => v.worst.post > 0.01 && v.open1.post > 0.01 && v.worst.beam > 0.05 && v.open1.beam > 0.05 && v.worst.roof > 0.2 && v.open1.roof > 0.2);
   await ev(() => game.save(false));
   const S5 = await snap();
   await boot(false, 'continue', S5);

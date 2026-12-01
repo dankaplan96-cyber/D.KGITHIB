@@ -266,17 +266,17 @@ export class Council extends ChapterBase {
   }
   p207Show() {
     const g = this.game, f = this.f, seen = new Set(), items = [];
-    for (const it of this.story.items()) { if (!it?.id || seen.has(it.id) || !(('it_' + it.id) in STR.en)) continue; seen.add(it.id); items.push({ key: 'it_' + it.id, id: it.id }); }
-    items.push({ key: 'p207_m_none', id: 'none' });
-    g.openMenu('p207_m_title', items, (o) => {
-      if (o.id === 'none') return;
+    for (const it of this.story.items()) { if (!it?.id || seen.has(it.id) || !(('it_' + it.id) in STR.en)) continue; seen.add(it.id); items.push({ key: 'it_' + it.id, id: it.id, icon: it.icon }); }
+    // (ANSWERS-269, the user 1.12: shown as every shop's list: each thing's look, name and what it is; "Nothing yet" is
+    //  the Leave row, as Back / Esc)
+    g.openShow('p207_m_title', items, (o) => {
       if (o.id === 'tstrip') {
         this.chain([['hero', 'p207_tw_show'], ['nara', 'p207_nara_yes'], ['narrator', 'c9_nara_stamp']], () => { f.c9_nara = true; g.audio.play('select'); g.updateObjective(); g.save(false); });
         return;
       }
       const n = (f.p207_naraNo = (f.p207_naraNo || 0) + 1);
       this.chain([['nara', 'p207_nara_no'], ...(n === 1 ? [['hero', 'p207_tw_think']] : [])], () => { if (n >= 2) g.hud.toast('p207_how_strip'); g.save(false); });
-    });
+    }, 'p207_m_none');
   }
 
   // the first hearing: the council wants proof

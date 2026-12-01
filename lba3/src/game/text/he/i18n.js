@@ -34,7 +34,7 @@ export const HE_I18N = {
   kb_attack: 'התקפה', kb_dodge: 'התחמקות', kb_focus: 'נעילה על מטרה', kb_tswitch: 'החלפת מטרה', kb_swap: 'הנשק הבא', kb_weapons: 'גלגל הנשקים',
   kb_view: 'מרחק מצלמה', kb_recenter: 'מרכוז המצלמה', kb_map: 'הולומפה', kb_inventory: 'חפצים', kb_pause: 'הפסקה',
   auto_talk: 'התקדמות הדיאלוג', at_on: 'אוטומטית', at_off: 'במקש', text_speed: 'מהירות הטקסט', ts_slow: 'איטית', ts_normal: 'רגילה', ts_fast: 'מהירה', ts_instant: 'מיידית',
-  text_size: 'גודל הכתוביות', tsz_normal: 'רגיל', tsz_large: 'גדול', tsz_xl: 'גדול מאוד',
+  text_size: 'גודל הטקסט', tsz_normal: 'רגיל', tsz_large: 'גדול', tsz_xl: 'גדול מאוד',
   shake_set: 'רעידות מצלמה', sh_on: 'מלאות', sh_reduced: 'מופחתות', sh_off: 'כבויות',
   weather_set: 'מזג אוויר ואור', wx_on: 'פעיל', wx_off: 'כבוי',
   controls_html: `
