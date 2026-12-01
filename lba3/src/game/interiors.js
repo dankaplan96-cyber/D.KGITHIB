@@ -14,6 +14,7 @@ import { crystalShell, crystalCore, growCrystal, crystalCluster } from './crysta
 import { WL, buildWellWorks } from './wellworks.js';
 import { dressWorkshop } from './workshoplife.js';
 import { windowViewMaterial, windowViewPlane, viewPlaneGeo, TILES as VIEW_TILES } from './windowviews.js';
+import { P207 } from './puzzles207.js';   // (PUZZLES-207, ?puzzles207=1: the old keeper's marks in the lamp room)
 
 export const texMat = (tex, rx, ry, extra = {}) => {
   const t = tex.clone(); t.needsUpdate = true; t.repeat.set(rx, ry);
@@ -2040,6 +2041,30 @@ function buildLightTop(scene, physics) {
   { const [x, z] = pol((50 * Math.PI) / 180, 2.55); k.at(x, 0, z, 0, () => { for (let i = 0; i < 4; i++) k.add(torus(0.22 - i * 0.03, 0.035, 5, 16), MAT.cloth('#c9a66b', '#7a5a30'), 0, 0.035 + i * 0.06, 0, 0, { rx: Math.PI / 2 }); }); B.ccol(x, z, 0.26, 0.3, { noStand: true, seeThrough: true }); }
   { const [x, z] = pol((-15 * Math.PI) / 180, 2.5); B.put(x, z, 0.4, P.crate, 0.5);   // (PLACE-1: -15°, not -20°: it stood 9 cm into the second barrel)
     B.giver('crate', x, z, ['money', 'life', 'magic'], 3, { r: 1.0, top: 0.6 }); }
+
+  // --- PUZZLES-207 (?puzzles207=1): the old keeper's marks, white strokes painted on the glass of three windows: one, two,
+  //     three, his order of the dials; what each window looks out on says which dial (story/chapter2.js). At eye height on
+  //     the panes the room camera sees face on (measured: 170-280 degrees, the transmitter covering 180-225); not in order
+  //     round the room: three left of the transmitter, one over the microphone's table, two over the keeper's desk, by the
+  //     clock (the panes right of the transmitter are behind it: nowhere to stand). Built
+  //     only with the switch on; one painted colour, merged with the room's own painted parts.
+  //     R.keeperMarks [{i, x, z, r, mx, my, mz, sx, sz}]: i the order (0..2); x/z/r the prompt's point, near the glass, so
+  //     the mark is nearer than the dials or the microphone where she stands to read it (the desk's: past its far end,
+  //     where nothing else is in reach); mx/my/mz the mark itself; sx/sz a place to stand to read it (the tests').
+  R.keeperMarks = [];
+  if (P207) {
+    const paintW = MAT.paint('#f4f0e2', 0.75), stroke = new THREE.BoxGeometry(0.085, 0.42, 0.012), my = 1.36, rr = Rr + 0.07;
+    for (const [n, deg, pDeg, pR, sDeg, sR] of [[1, 263, 263, 2.5, 267, 2.0], [2, 284, 288, 2.6, 305, 2.2], [3, 236.25, 236.25, 2.3, 236, 1.8]]) {
+      const ph = (deg * Math.PI) / 180;
+      for (let j = 0; j < n; j++) {
+        const off = (j - (n - 1) / 2) * 0.13;   // (along the glass: the tangent (cos, -sin))
+        k.add(stroke, paintW, Math.sin(ph) * rr + Math.cos(ph) * off, my, Math.cos(ph) * rr - Math.sin(ph) * off, ph, { rz: (j % 2 ? -0.06 : 0.05) });
+      }
+      const [px, pz] = pol((pDeg * Math.PI) / 180, pR), [mx, mz] = pol(ph, rr), [sx, sz] = pol((sDeg * Math.PI) / 180, sR);
+      const w = B.world(mx, mz), st = B.world(sx, sz);
+      R.keeperMarks.push({ i: n - 1, ...B.world(px, pz), r: 1.0, mx: w.x, my, mz: w.z, sx: st.x, sz: st.z });
+    }
+  }
 
   // --- light: cool daylight from the glazing, the lamp's warm glow
   B.light('#dceeff', 5, 8, -1.6, 2.3, -1.6);
