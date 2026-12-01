@@ -85,6 +85,26 @@ function colors(list) {
   return out;
 }
 
+// VISUAL-266 (the user's photo, v193, the garden in chapter 10: "loose flat pieces floating off its body near the head
+// and back"): the model carries LBA2's riding tack — a saddle on the back (240 points on `body`) and a bridle round the
+// snout and the head (228 on `head`), the only dark-brown parts of it (TACK). Both are rigid on their bones, as drawn
+// (the same gap posed as in the bind pose: not the rig), but the saddle is a single sheet whose pommel and cantle stand
+// up to 0.28 m off the back and whose flaps hang as boards past the flank's curve; seen from the side or from behind
+// they read as loose plates. The Dino-Fly in the garden is retired ("too old now to carry the family", above) and the
+// chapter-10 harness is Baldino's to make, so the garden's model is built without the tack; the played flight's copy
+// (dinoflyModel, DINOFLY-206: Twinsen on his back) keeps it. 156 triangles fewer in the garden; the same draw, the same
+// program. `?tack266=old`: the tack on him in the garden as before.
+const TACK = [106, 69, 41];
+const TACK266 = !(typeof location !== 'undefined' && /[?&]tack266=old\b/.test(location.search));
+function untacked(P) {
+  if (P._untacked) return P._untacked;
+  const keep = [], n = P.pos.length / 3;
+  const tack = (v) => P.col[v * 3] === TACK[0] && P.col[v * 3 + 1] === TACK[1] && P.col[v * 3 + 2] === TACK[2];
+  for (let v = 0; v + 2 < n; v += 3) if (!(tack(v) && tack(v + 1) && tack(v + 2))) keep.push(v, v + 1, v + 2);
+  const pick = (a, k) => { const o = new Array(keep.length * k); keep.forEach((v, i) => { for (let j = 0; j < k; j++) o[i * k + j] = a[v * k + j]; }); return o; };
+  return (P._untacked = { ...P, pos: pick(P.pos, 3), nrm: pick(P.nrm, 3), col: pick(P.col, 3), si: pick(P.si, 4), sw: pick(P.sw, 4) });
+}
+
 // the skinned mesh, its bones by name and the two eyes (lids scale along the eye's own vertical)
 function buildModel(P) {
   const bones = {}, list = [];
@@ -197,7 +217,7 @@ export function buildDinoFly(scene, W, x, z, ry0, opts = {}) {
   let M = null;
   const attach = (P) => {
     if (!P || M) return;
-    M = buildModel(P);
+    M = buildModel(TACK266 ? untacked(P) : P);   // (VISUAL-266: the garden's Dino-Fly without the saddle and bridle)
     root.add(M.mesh);
     root.userData.model = M;
     if (!opts.rest) pose(M, 0, 0, 0, 0, 0);
