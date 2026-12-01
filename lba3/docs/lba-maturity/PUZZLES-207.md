@@ -72,8 +72,9 @@ To make it the default, change the one line the file names.
   4. The third: STUCK-190's plain toast (`p190_c2_mic2`: which dial is which word).
 - **Failure**: a wrong broadcast is static and costs nothing (P2). The first is Zoé's "Just static" only, no answer.
 - **Flags** (new, saved): `p207_marks` (a bit per mark read), `p207_wrong` (wrong broadcasts), `p207_glint`.
-- **Cost**: the marks are 6 thin boxes in one painted colour, merged by the room's kit with its painted parts. They are
-  built only with the switch on. Measured: §4.
+- **Cost**: the marks are 6 thin boxes in one painted colour, merged by the room's kit into one mesh. They are built only
+  with the switch on. Measured from the stair, on the same path in both modes: 67 draws ON and 67 OFF; 94 meshes in the
+  room against 93 (the one merged mesh).
 - **Files**: `interiors.js` (`R.keeperMarks`, its own list, not `room.searches`, which `containers.js` reads),
   `story/chapter2.js` (`p207Read`, `p207Turned`, `p207Glint`, `p207Wrong`, `p207Tick`; the entry lines; the objective).
 
@@ -145,7 +146,70 @@ either puzzle, loads in the other. The `p207_*` counters are ignored with the sw
 
 ## 4. Tests
 
-(filled in below with the runs)
+All results are **Automated runtime only (SwiftShader)**: headless Chromium, `SERVE=1`, one browser at a time on a shared
+machine (the 1-minute load under 8 before each start). A bot that knows the solutions played the steps. That shows the
+puzzles work and the ladders fire; it does not show that a first-time player would find them. Discoverability and fun
+are design judgments, waiting for a person to play.
+
+| Test | Result | Notes |
+|---|---|---|
+| `node tests/dialogue-check.mjs` | **PASS** | Hebrew 100 % (7254 of 7254). 234 warnings, the same as before this work. Run again after the last merge (`3c6b3d24`). |
+| `node tests/module-parse.mjs` | **PASS** | 487 modules. |
+| `SERVE=1 node tests/puzzles207.mjs` (new) | **26/26** | After the merge of the branch head (PUZZLES-206A and the night's work). A: 14 checks, B: 12 checks; 7 pictures. |
+| `SERVE=1 QUERY=puzzles207=1 node tests/chapter2.mjs` | see below | Chapter 3 end to end with the switch on: Zoé reads the three marks (E at each) before the dials. |
+| `SERVE=1 QUERY=puzzles207=1 node tests/chapter9.mjs` | see below | The council with the switch on: Nara's stamp by the menu (the carbon clicked); the carbon kept. |
+| `SERVE=1 QUERY=puzzles207=1 node tests/chapter10.mjs` | see below | Chapter 10 (the base campaign's network) with the switch on: its own lamp-room dial step. |
+
+**What `tests/puzzles207.mjs` checks** (the chapters reached by their flags; each step then played by input through
+`tests/lib/player.js`: walking, E, talk, a menu item clicked).
+
+Part A, the lighthouse:
+- ON:
+  - Baldino (talk) builds the key; Zoé in the lamp room; the broken call and her line; the objective "marks (0/3)";
+  - three marks built;
+  - three dial turns with no mark read: the glint and Zoé's line;
+  - a first wrong broadcast: static only, no answer;
+  - each mark walked to and faced: the prompt there is the mark's (not a dial's or the mic's; where she stood is
+    logged); E: its line; any order; the objective (3/3);
+  - **save, Continue**: back in the workshop as Twinsen; the segment again; the marks, the wrong count and the glint
+    kept; the dials back at the start;
+  - a second wrong broadcast: Baldino's "Sun, wave, star"; a third: the STUCK-190 toast;
+  - the dials set by input; the broadcast; back to Twinsen.
+- Saves across the switch:
+  - the ON mid-puzzle save, loaded OFF: the old riddle, no marks, no marks line;
+  - an OFF mid-puzzle save, loaded ON: the broken call and the three marks; solved from there.
+- OFF: the first wrong broadcast gives the order at once (the old way); solved.
+- The draws (above): 67 against 67.
+
+Part B, Nara:
+- ON:
+  - the petition shown: her want; the menu "Show Nara" (in this chapter 9: *Carbon Copy of Test 14*, *Petition*,
+    *Nothing yet*);
+  - *Nothing yet*: no stamp;
+  - asked again: "Something off the drill"; Twinsen's test-stand line; the menu;
+  - the petition shown: her "won't mean a thing"; again: the toast naming the carbon;
+  - **save, Continue**: the counts kept; asked again: the toast at once;
+  - the carbon shown: his line, hers, the stamp; **the carbon still carried** (for the archive's comparison);
+  - asked after: no menu, none of the puzzle's lines.
+- Saves across the switch:
+  - the ON mid-puzzle save, loaded OFF: today's route, the stamp at once;
+  - a chapter-9 save with no carbon (the bore-test flags taken out), ON: today's route.
+- OFF: today's route.
+
+**Found and fixed by the runs:**
+- The first marks, on the dado under the sill, were hidden behind the furniture; on the side panes they were seen
+  edge-on. A probe measured the panes the room camera sees (§2 A).
+- The panes right of the transmitter are behind it: a floor probe (the walkable cells at 0.2 m) showed nowhere to stand
+  there, and the dial bank's end took the prompt. All three marks are now on the left, where she can stand, and a mark's
+  prompt is ranked 0.35 m nearer than measured (at a dial's or the microphone's own place those still win).
+- The draws were first compared across two different paths (a new game against a continued one: 147 against 67, not
+  comparable); they are now measured on the same path in both modes.
+
+**Not verified**:
+- a person's play: whether a first-time player looks at the windows before the glint, and puts strokes and views together;
+- whether "Show Nara" reads as a choice to make, with only three entries;
+- 30/60 FPS (nothing here is timed); muted play (every answer is also a line or a toast);
+- the other suites named in §5.
 
 ## 5. Before making it the default
 
@@ -162,7 +226,7 @@ either puzzle, loads in the other. The `p207_*` counters are ignored with the sw
 ## 6. Questions for the user
 
 1. **Turn it on?** One line in `src/game/puzzles207.js`.
-2. **The menu.** It lists everything he carries (§4 gives the count in the test's chapter 9). Fewer (only papers) would
+2. **The menu.** It lists everything he carries: in the test's chapter 9 that is three entries. Fewer (only papers) would
    be easier; all of them is closer to "what would convince her". Which?
 3. **No carbon, no puzzle.** A save from before the bore-test thread keeps today's route. Acceptable, or should Nara ask
    for something else there (for example the evacuation plan she saw in chapter 3)?
