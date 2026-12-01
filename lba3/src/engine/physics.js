@@ -367,13 +367,13 @@ export class Physics {
       const reach = (sg) => { let t = 0; for (; t <= 3; t += 0.04) { const px = m0x + wx * t * sg, pz = m0z + wz * t * sg, da = sd(a, px, pz), db = sd(b, px, pz); if (da < 0 || db < 0 || da + db >= 2 * r - 0.02) break; } return t; };
       const TP = reach(1), TN = reach(-1);
       if (TP > 2.9 || TN > 2.9) return null;
-      // (all of it where it can be kept; else its narrower middle: a slot that widens askew)
-      for (const k of [1, 0.7, 0.45]) {
+      // (all of it or none: a part would leave a pocket in the rest)
+      for (const k of [1]) {
       const tp = TP * k, tn = TN * k;
       let gm = best;
       for (let t = -tn; t <= tp; t += 0.04) { const px = m0x + wx * t, pz = m0z + wz * t; gm = Math.max(gm, sd(a, px, pz) + sd(b, px, pz)); }
       const mx = m0x + wx * (tp - tn) / 2, mz = m0z + wz * (tp - tn) / 2;
-      let f = { type: 'box', x: mx, z: mz, hw: (tp + tn) / 2, hd: gm / 2 + 0.04, rot: Math.atan2(-wz, wx), top: Math.min(a.top, b.top), bottom: Math.max(a.bottom, b.bottom), block: !!(a.top <= b.top ? a : b).block, noStand: true, seeThrough: true, noBall: true, camSkip: true, noCamOcc: true, fill: true, slot: true };
+      let f = { type: 'box', x: mx, z: mz, hw: (tp + tn) / 2, hd: gm / 2 + 0.04, rot: Math.atan2(-wz, wx), top: Math.min(a.top, b.top), bottom: Math.max(a.bottom, b.bottom), block: !!(a.top <= b.top ? a : b).block, noStand: !!(a.noStand || b.noStand), seeThrough: true, noBall: true, camSkip: true, noCamOcc: true, fill: true, slot: true };   // (stood on where both are: dropped onto from a crate's top, he stays on it, not wedged in it)
       f.cos = Math.cos(f.rot); f.sin = Math.sin(f.rot); f.bound = Math.hypot(f.hw, f.hd);
       const local = [...around(mx, mz, f.bound + 2 * r)].filter((c) => stopsAt(c, y));
       const far = 1.3 * r + 0.1;
