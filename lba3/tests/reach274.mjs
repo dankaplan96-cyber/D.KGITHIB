@@ -8,7 +8,7 @@
 //   S2 no new mis-pick: at every stance where anything was offered before, exactly the same is offered now; where nothing
 //      was, only the thing itself (or another thing nearer him) — never a person
 //   K  by keys (classic: forward the way he faces): from 3 m off, walked up beside the thing (his line 0.7 m past it), Up
-//      released where its old reach ended or his body stopped, E pressed: the thing is used (a talk, a scene, a search, a
+//      released 0.8 m past its own reach (or where his body stopped), E pressed: the thing is used (a talk, a scene, a search, a
 //      step up to it). Before and after.
 // Env: SERVE=1 as the other suites. Positions for S are set directly (a probe of the picker); K is by input.
 import { launch, open, menu, checker } from './lib/boot.mjs';
@@ -83,8 +83,13 @@ const T = await ev(() => {
             if (a && c !== a) res.changed.push(`${k * 45}°/${r.toFixed(2)}/${o}: ${a} → ${c}`);
             if (!a && c && c !== key) {
               // (another thing nearer him than this one may rightly answer; a person never)
-              const m = /@(-?[\d.]+),(-?[\d.]+)$/.exec(c), cd = m ? Math.hypot(+m[1] - x, +m[2] - z) : null;
-              if (/^npc:/.test(c) || cd == null || cd > r + 0.3) res.wrong.push(`${k * 45}°/${r.toFixed(2)}/${o}: ${c}`);
+              // (another thing or container nearer him than this one may rightly answer — it is the nearer one he faces —, and
+              //  past this one's own wide band anything in reach may; a person never)
+              const m = /@(-?[\d.]+),(-?[\d.]+)$/.exec(c), g = /^giver@/.test(c) ? G.givers().find((q) => 'giver@' + q.id === c) : null;
+              const cd = g ? Math.hypot(g.x - x, g.z - z) : m ? Math.hypot(+m[1] - x, +m[2] - z) : null;
+              // (or one he faces more squarely than this one: turned 80° off it, the barrel ahead of him is his)
+              const ox = g ? g.x : m ? +m[1] : x, oz = g ? g.z : m ? +m[2] : z, aimOf = (px, pz) => ((px - x) * Math.sin(h.angle) + (pz - z) * Math.cos(h.angle)) / (Math.hypot(px - x, pz - z) || 1);
+              if (/^npc:/.test(c) || cd == null || (cd > r + 0.3 && r <= t.max + 0.9 && !(aimOf(ox, oz) > aimOf(t.x, t.z)))) res.wrong.push(`${k * 45}°/${r.toFixed(2)}/${o}: ${c} (${cd?.toFixed(2)} m)`);
             }
           }
         }
@@ -117,6 +122,9 @@ for (const n of names) {
       const G = game, h = G.hero, I = G.input, key = R274.key(t);
       G.reach274 = on;
       P.settle();
+      // (the same thing for both runs: the container not yet searched, the chest shut)
+      if (t.kind === 'giver') G.searched = G.searched.filter((q) => !(typeof q === 'string' && q.endsWith(':' + t.id)));
+      if (t.kind === 'chest') G.world.chest.open = false;
       // a start 3 m off with room to walk, his line passing 0.7 m beside the thing
       for (let k = 0; k < 16; k++) {
         const b = (k * Math.PI) / 8, sx = t.x + Math.sin(b) * 3, sz = t.z + Math.cos(b) * 3;
@@ -124,13 +132,14 @@ for (const n of names) {
         const ux = (t.x - sx) / 3, uz = (t.z - sz) / 3, ax = t.x - uz * 0.7, az = t.z + ux * 0.7;
         h.angle = Math.atan2(ax - sx, az - sz); h.vel?.set?.(0, 0, 0); G.step(0.2);
         if (Math.hypot(h.pos.x - sx, h.pos.z - sz) > 0.3) continue;
-        // walk: Up held until he is at the thing's old reach (its own + 0.5 m), passes it, or stops
+        // walk: Up held until he is 0.8 m past the thing's own reach (between the old band, +0.5 m, and the new, +0.9 m),
+        // passes his nearest, or stops
         I.keys.add('ArrowUp');
         let tt = 0, still = 0, lx = h.pos.x, lz = h.pos.z, dPrev = 9;
         while (tt < 3 && G.state === 'play') {
           G.step(1 / 30); tt += 1 / 30;
           const d = Math.hypot(h.pos.x - t.x, h.pos.z - t.z);
-          if (d < t.max + 0.5 || d > dPrev + 0.01) break;
+          if (d < t.max + 0.8 || d > dPrev + 0.01) break;
           dPrev = d;
           const mv = Math.hypot(h.pos.x - lx, h.pos.z - lz); lx = h.pos.x; lz = h.pos.z; still = mv < 0.004 ? still + 1 : 0; if (still > 8) break;
         }
@@ -138,17 +147,19 @@ for (const n of names) {
         for (let i = 0; i < 10 && h.speed > 0.2; i++) G.step(1 / 30);
         G.step(0.3);
         const d = +Math.hypot(h.pos.x - t.x, h.pos.z - t.z).toFixed(2);
+        if (d > t.max + 1.0) continue;   // (blocked on the way — a wall, a stall —: not an approach; the next direction)
         const ta = Math.atan2(t.x - h.pos.x, t.z - h.pos.z); let off = ((h.angle - ta) * 180) / Math.PI; off = Math.round(((off + 540) % 360) - 180);
         const prompt = document.querySelector('#prompt.show')?.textContent.trim() || '', offered = R274.offered();
         const searched0 = G.searched.length;
         P.tap('KeyE', 0.1);
         let used = false;
-        for (let i = 0; i < 40 && !used; i++) { used = G.state !== 'play' || !!h.steer || h.actT > 0 || G.searched.length > searched0; if (!used) G.step(0.05); }
+        // (used: the container searched; another thing's talk, scene or found item, his steps to it or his hands on it — a hop is not)
+        for (let i = 0; i < 40 && !used; i++) { used = t.kind === 'giver' ? G.searched.length > searched0 : G.state !== 'play' || !!h.steer || (offered === key && h.actT > 0); if (!used) G.step(0.05); }
         const st = G.state;
         P.settle();
         return { from: k * 22.5, d, off, prompt, offered, mine: offered === key, used, state: st };
       }
-      return { none: 'no start with room' };
+      return { none: 'no approach with room' };
     }, { t: T[n], on });
   }
   console.log(`K ${n}: before ${JSON.stringify(K[n].old)} | now ${JSON.stringify(K[n].now)}`);
