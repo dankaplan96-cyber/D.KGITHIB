@@ -215,41 +215,58 @@ Evidence: **automated runtime only** (SwiftShader, headless, a shared 4-core mac
 - Fills: the lower solid's top and `block`, never stood on, `seeThrough`, `noBall`, off the camera and the map. A fill is
   switched off when either solid is switched off, moves, turns or changes height (doors, gates, lifts, rising stones).
 - None by a door the story offers or a room's exit (within its trigger + 0.4 m; `unfillNear`).
-- LBA1's maze keeps its 0.74 m corridors (the user): no gap fill there; the sweep lists its corridor stops (under 25°)
-  as designed and still judges its corners.
+- LBA1's maze keeps its 0.74 m corridors (the user): no gap fill there. The sweep lists its corridor stops (under 25°)
+  as designed and still judges its corners: in the final run 173 stops were exempted, 55 of them HELD (a player in one
+  is held there; how he gets in is not checked). Not fixed: the user asked to leave the corridors.
 - The rocks' toe cells (`cliffs.js rockFootColliders`): a gap narrower than him between two rock cells is rock as high
   as the lower of the two (empty or lower cells on the line between).
 - `physics.js _ground`: a seam between two bricks is bridged from a step's depth (0.55 m), not 0.6: rock cells' 0.55-0.6 m
   seams took him down between them.
-- Cost: Citadel's pass 144 ms (load 5) to ~500-900 ms (load 11-13), about 1,100 fills; every other area together
-  ~1.5 s, ~10 ms each. Nothing per frame but a length check.
+- Cost, final build, this shared machine at load 8-13: Citadel's pass 459-988 ms (its whole build's reference is 5,200
+  ms; an earlier, simpler version took 144 ms at load 5), every other area together 1.2-2.0 s (~10 ms each); ~1,240 fills
+  in all. Per frame: a length check, and every 5 s the story's door list (~275) against the fills near each door.
+  60 s of play from a new game called the in-play pass 0 times.
 
 **The sweep's measure** (`tests/lib/stucksweep.js freeAngle`): a solid counts as touching by true distance (≤ r + 4 cm).
 `_inside` had widened a box square, so a box's corner up to 0.18 m away counted, and its radial normal read a square
 corner as 50°. New: `PROBE=1` (each known spot walked at from 16 places, fills off and on), `PROBEPTS`, `NOFILLS=1`.
 
-**Counts** (same measure both sides; "before" = the same build with `NOFILLS=1`):
+**Counts.** The rooms row is like for like (`NOFILLS=1` on the build with the new measure, before the seam and rock
+changes). The Citadel, Zeelich and Hamalayi "before" are `NOFILLS=1` runs on earlier builds of this pass (old measure,
+Zeelich and the Hamalayi capped at 60 s): indicative only. Outdoors has no like-for-like "before"; the known list (443,
+from the 30.11 baseline) is the other reference.
 
 | | notches | judged | judged, not on the list |
 |---|---|---|---|
 | rooms (148), before → after | 529 → 255 | 182 → 46 | 15 → 18 (8 of them found before too) |
-| Citadel (uncapped), before → after | 100 → 30 | 58 → 19 | 24 → 11 |
-| Zeelich | 23 → 2 | 6 → 0 | 0 |
-| the Hamalayi | 21 → 3 | 10 → 2 | 4 → 2 |
-| outdoors, 17 areas (after) | 60 | 33 | 17 |
+| Citadel, before (old measure, uncapped) → after | 100 → 30 | 58 → 19 | 24 → 11 |
+| Zeelich, before (old measure) → after | 23 → 2 | 6 → 0 | 0 |
+| the Hamalayi, before (old measure) → after | 21 → 3 | 10 → 2 | 4 → 2 |
+| outdoors, 17 areas, after | 60 | 33 | 17 |
+| baseline doc (30.11), all | 933 | 443 listed | — |
 
 Trapped: 0 everywhere. The fills take 0.01-0.2 % of the reached cells (Citadel 38,435 → 38,406).
 
-**The known list**: 443 → 144. An entry went when its area was swept in full, nothing at all was found within 0.6 m,
-the probe found nothing with the fills on, and a fill stands within 1.2 m of it or the probe did not find it with the
-fills off either (the measure's fix). Left: bumaze 89, Citadel 14, well 6, isle_knartas 5, asylum 4, the rest 1-3.
+**The known list**: 443 → 166. An entry went when its area was swept in full, nothing at all was found within 0.6 m,
+the probe found nothing with the fills on, and a fill stands within 1.2 m of it (or, in a room, the probe did not find it
+with the fills off and the rooms' `NOFILLS` run did not either: the measure's fix). Left: bumaze 89, Citadel 34, well 6,
+isle_knartas 5, asylum 4, the rest 1-3.
+
+**Checks**: `tests/well-71.mjs` 30/30 PASS on the final build. No fill within a door's trigger + 0.4 m or a room's exit
+(275 doors and exits, new-game state). In the house (the only room whose interactables the story lists at a new game's
+start) the nearest spot Twinsen can stand to each of the six is the same with the fills on and off. Other states and
+other rooms' interactables: not checked.
 
 **Still open** (the guard still FAILs on these; none trapped):
 - Citadel's rock toe fields (south-west of the plateau, y 12-15): stops between cells 0.55-0.9 m over him; and the depot
   fence with a crate 0.48 m from it (-72.5, -77.7).
 - Drops into a pocket among low solids from a wall's or crate's top (well, condA, sewer, asylum): the fills are not stood
-  on, so a drop off a 1.4 m wall into such a pocket can still wedge him (the last net acts after 2 s). Four of these have
-  a fill in the pair.
+  on, so a drop off a 1.4 m wall into such a pocket can still wedge him (the last net acts after 2 s). Eight judged stops
+  name a fill in the pair (well ×2, condA, asylum, sewer ×2, Citadel's pier -125.9, 50.9, isle_knartas 2194.4, 1763.9);
+  walked at with `PROBEPTS` none is reproduced with the fills off or on (they are reached from above), so whether a fill
+  makes them worse is not shown either way.
+- Not run: `feet-on-surface` (the rock toe cells change where he stands on Citadel's rocky edges), `slidekeys`, the
+  lifts, door suites other than the check above.
 - The Hamalayi's frozen winch (a story prop) and the building behind it: a 0.52 m slot.
 - Sampling varies run to run: a spot found in one run and not the next is not counted as fixed unless the rules above
   hold.

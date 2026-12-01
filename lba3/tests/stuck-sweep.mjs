@@ -34,9 +34,10 @@ const known = (id, t) => KNOWN.find(([a, x, z]) => a === id && Math.hypot(t.x - 
 const knownN = (id, t) => KNOWN_NOTCH.find(([a, x, z]) => a === id && Math.hypot(t.x - x, t.z - z) < 0.6);
 // the notches judged: a gap narrower than him with floor beyond (through), or an inner corner sharper than 60° that a
 // 30° turn does not free him from (v182's Dino-Fly pocket: 51°); the rest (60-75°, or freed by a turn) only listed
-// (NOTCHES-275, the user: "leave the LBA1 maze's corridors as designed": bumaze's 0.74 m corridors, narrower than him, are
-//  walked on top as LBA1 does; a stop between two of its walls under 25° apart is the corridor, listed, not judged. Its
-//  corners stay judged)
+// (NOTCHES-275, the user: "leave the LBA1 maze's corridors as designed": bumaze's corridors are 0.74 m, narrower than him
+//  (0.8 m); a stop between two of its walls under 25° apart is in a corridor, listed, not judged — most are HELD, so a
+//  player who gets into one is held there (how he gets in is not checked; LBA1 may mean them walked on top). Its corners
+//  stay judged)
 const designed = (id, n) => id === 'bumaze' && n.angle < 25;
 const judged = (n, id) => !designed(id, n) && (n.through || (n.held && n.angle < 60));
 

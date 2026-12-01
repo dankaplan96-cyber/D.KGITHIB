@@ -179,12 +179,11 @@ const LEFT = [
   ['wm_gallery', 'inside', 'custom', "low (17 cm): the tunnel mouth's post against a wall's timber set", [14.5, -6.17]],
   ['wm_gallery', 'door', 'custom', "by design: the exit's own timbered mouth (wanniemine.js tunnelMouth)", [-1.5, -6.17]],
   ['isle_otringal', 'float', 'custom', "not a standing piece: the busker's guitar on his lap (wave4world.js)", [1855.6, 1806.18]],
-  // (the isles' kerbs end under goods now; a lamp's or a fence's foot on the kerb's line stays, as the builder means it)
-  ['isle_otringal', 'inside', 'buildIsland0', "by design: a lamp's foot on the kerb's line (zislands.js kerbs, as in Citadel)", [1950.1, 1848.1], 1],
-  ['isle_otringal', 'inside', 'buildIsland0', "by design: a lamp's foot on the kerb's line (zislands.js kerbs, as in Citadel)", [1824.4, 1814.3], 1],
-  ['isle_undergas', 'inside', 'buildIsland0', "by design: a lamp's foot on the kerb's line (zislands.js kerbs, as in Citadel)", [3258.05, 1803.87]],
-  ['isle_undergas', 'inside', 'buildIsland0', "by design: a cage lamp's foot on the kerb's line (zislands.js kerbs)", [3182.99, 1784.43]],
-  ['isle_platform', 'inside', 'buildIsland0', "by design: the kerb's end against a fence (zislands.js kerbs)", [3912.6, 1766.2]],
+  // (the isles' kerb stones run on under goods set on the paving's edge: tests/path-ends.mjs's P140/P149 want every patch
+  //  to end at a kerb and no kerb to stop short at a prop — ending them under the goods failed it, NOTCHES-275)
+  ['isle_otringal', 'inside', 'buildIsland0', "by design (5-14 cm): a kerb stone under the foot of goods, a lamp or a fence on the paving's edge (zislands.js kerbs; path-ends P140/P149)"],
+  ['isle_platform', 'inside', 'buildIsland0', "by design (5-14 cm): a kerb stone under the foot of goods, a bench or a fence on the paving's edge (zislands.js kerbs; path-ends P140/P149)"],
+  ['isle_undergas', 'inside', 'buildIsland0', "by design (5-14 cm): a kerb stone under the foot of a lamp or a bin on the paving's edge (zislands.js kerbs; path-ends P140/P149)"],
   ['zeelich', 'stair', '*', "by design: the plaza's rim, a ring 0.23 m wide and 3 cm high (zeelich.js PLAZA, FEET-66B); its lamps, benches, planters and stall stand across it", [2376, 0], 11],
   ['kc_pump', 'wall', 'cloverBox', 'by design: the clover box on its wall shelf (keyrooms.js, a puzzle spot)', [1.05, -1.72]],
   ['lighttop', 'wall', 'transmitterCabinet', 'not measurable: a round wall\'s parts are arcs whose boxes reach into the room; looked at, it stands before the glazing', [-0.82, -2.24]],
