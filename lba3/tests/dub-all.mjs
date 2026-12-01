@@ -11,6 +11,7 @@
 //      a saved 'expressive' (voiceV 5) stays Twinsunian
 // Automated runtime only (SwiftShader, headless Chromium): nothing here says how a voice sounds.
 import { launch, open, menu, checker, optional } from './lib/boot.mjs';
+import fs from 'node:fs';
 const { check, done } = checker({ info: 'always' });
 const D = await import('../tools/voices/dub.mjs');
 
@@ -19,9 +20,34 @@ const { lines: L, staged } = await D.collect(Object.keys(D.CHAPTERS));
 const M = D.readManifest();
 const df = ['df_hi', 'df_rest'].map((k) => L.find((e) => e.key === k && e.speaker === 'hero'));
 const ok0 = df.every((e) => e && M.lines[e.name] && M.lines[e.name].words === e.words && M.packs?.at?.[e.name]);
-check('0. the Dino-Fly\'s text is read: Twinsen\'s df_hi and df_rest are collected in his voice, each with its file and its pack; the stage directions stay Twinsunian',
-  ok0 && ['df_rumble', 'df_again', 'df_pet'].every((k) => staged.some((s) => s.key === k) && !L.some((e) => e.key === k)),
-  { lines: df.map((e) => e && { name: e.name, file: M.lines[e.name]?.file, pack: M.packs?.at?.[e.name]?.p }), staged: staged.map((s) => s.key) });
+// (DUBALL-271, the user: the Dino-Fly speaks: its old stage directions are its own short lines now, in its own cast
+//  voice (a Voice Design voice), each with its file and its pack; nothing of it is left as a stage direction)
+const C0 = D.cast();
+const dino = L.filter((e) => e.speaker === 'dinofly');
+const okDino = ['df_rumble', 'df_again', 'df_pet'].every((k) => dino.some((e) => e.key === k)) && dino.every((e) => M.lines[e.name] && M.lines[e.name].voice === D.voiceOf(C0, 'dinofly')?.voice_id && M.packs?.at?.[e.name]) && !staged.some((s) => s.key.startsWith('df_'));
+check('0. the Dino-Fly\'s text is read: Twinsen\'s df_hi and df_rest in his voice, and the Dino-Fly\'s own lines (df_rumble, df_again, df_pet, the flight\'s two) in its cast voice, each with its file and its pack',
+  ok0 && okDino,
+  { lines: df.map((e) => e && { name: e.name, file: M.lines[e.name]?.file, pack: M.packs?.at?.[e.name]?.p }), dinofly: dino.map((e) => ({ name: e.name, file: M.lines[e.name]?.file, model: M.lines[e.name]?.model, pack: M.packs?.at?.[e.name]?.p })), staged: staged.map((s) => s.key) });
+
+// ---- 3. DUBALL-271 (the user: no character without an English dub on eleven_v4): the guard, static
+//   a. every speaker of a collected line has a cast voice;
+//   b. every collected line has its file (made from its words, in its speaker's voice);
+//   c. every collected line's file was made on eleven_v4;
+//   d. nothing the collector cannot place: in a source file that gives lines to speakers, every key with words that no
+//      dubbed file speaks is a collected line, interface (dub.mjs UI_KEY), or named silent in dub-lines.json `silent`
+//      (narration, signs, menus, unused text): a new spoken key the scan misses fails here until a rule or a match takes it
+const LINES = JSON.parse(fs.readFileSync(new URL('../tools/voices/dub-lines.json', import.meta.url), 'utf8'));
+const uncast = [...new Set(L.filter((e) => !D.voiceOf(C0, e.speaker)).map((e) => e.speaker))];
+const noFile = L.filter((e) => { const m = M.lines[e.name]; return !m || !fs.existsSync(`${D.OUT}/${m.file}`) || m.words.toLowerCase() !== e.words.toLowerCase() || m.speaker !== e.speaker; });
+const notV4 = L.filter((e) => { const m = M.lines[e.name]; return m && m.model !== D.V4_MODEL; });
+const R = await D.unplaced();
+const silent = (LINES.silent || []).map((s) => ({ re: new RegExp(s.keys), file: s.file }));
+const unplaced = R.filter((x) => !silent.some((s) => (!s.file || s.file === x.file) && s.re.test(x.key)));
+const sum = (A) => A.reduce((s, e) => s + e.words.length, 0);
+check(`3. DUBALL-271: ${L.length} spoken lines of ${new Set(L.map((e) => e.speaker)).size} speakers; every speaker cast (${uncast.length} not), every line with its file (${noFile.length} without, ${sum(noFile)} characters), every file on eleven_v4 (${notV4.length} not, ${sum(notV4)} characters), every key in a speaking file placed (${unplaced.length} not)`,
+  !uncast.length && !noFile.length && !notV4.length && !unplaced.length,
+  { uncast, noFile: { n: noFile.length, chars: sum(noFile), bySpeaker: Object.fromEntries(Object.entries(noFile.reduce((o, e) => ((o[e.speaker] = (o[e.speaker] || 0) + 1), o), {})).sort((a, b) => b[1] - a[1]).slice(0, 20)), first: noFile.slice(0, 20).map((e) => e.name) },
+    notV4: { n: notV4.length, chars: sum(notV4), speakers: new Set(notV4.map((e) => e.speaker)).size }, unplaced: unplaced.slice(0, 40).map((x) => `${x.file}: ${x.key}`), silentRules: silent.length });
 
 // ---- 1. the yard, the start of a new game
 // (as published: only the packs ship, every line's own file answers 404, so the yard's lines must come from a pack)
@@ -59,9 +85,9 @@ const S1 = await page.evaluate(async () => {
 const tw = S1.heard?.filter((h) => h.key === 'n_hero') || [];
 S1.packsFetched = [...new Set(NET.filter((f) => f.startsWith('pack-')))];
 S1.dfPack = df.map((e) => e && M.packs?.at?.[e.name]?.p);
-check('1. at the start of the game Twinsen talks to the Dino-Fly: his two lines play their dubbed files (df_hi, df_rest) from the well\'s first pack (line files 404, as published), the Dino-Fly\'s rumble is Twinsunian; no line of Twinsen\'s is in the undubbed record',
+check('1. at the start of the game Twinsen talks to the Dino-Fly: his two lines play their dubbed files (df_hi, df_rest) from the well\'s first pack (line files 404, as published), and the Dino-Fly answers in its own English voice (df_rumble, DUBALL-271); no line of Twinsen\'s or the Dino-Fly\'s is in the undubbed record',
   S1.chapter === 'well' && S1.dfPack.every((p) => p === 'well-1') && tw.length === 2 && tw.every((h) => h.how === 'real') && tw[0].file === 'df_hi' && tw[1].file === 'df_rest'
-  && S1.heard.some((h) => h.key === 'n_dinofly' && h.how === 'expr') && !S1.undubbed.some((u) => u.speaker === 'hero'), S1);
+  && S1.heard.some((h) => h.key === 'n_dinofly' && h.how === 'real' && h.file === 'df_rumble') && !S1.undubbed.some((u) => u.speaker === 'hero' || u.speaker === 'dinofly'), S1);
 
 // ---- 2. Voice Style: English and Twinsunian; Classic gone, a saved 'classic' is English
 const S2 = await page.evaluate(() => {

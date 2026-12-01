@@ -240,6 +240,10 @@ export class TownBusy {
     this.el.style.borderColor = n.def.color || '#ffffff';
     this.bub = { n, t: dur, prio, key };
     this.lastSaid = key;
+    // (DUBALL-271, the user: every speaker in English: the bubble's dubbed line with it, from where the resident stands,
+    //  as Zoé's yard calls (openingsteps.js speak): Voice Style English only, only a line with its file, never over
+    //  other speech (voice.js Babble.call); no file: the bubble alone, as before)
+    this.game.audio?.babble?.call?.(n.def.name || 'n_' + n.def.id, t(key), { at: { x: n.pos.x, z: n.pos.z } });
   }
   hide() { if (this.el && this.el.style.display !== 'none') this.el.style.display = 'none'; this.bub = null; }
   bubble(dt) {

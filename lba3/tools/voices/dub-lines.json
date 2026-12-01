@@ -3806,6 +3806,389 @@
    "file": "src/game/story/sewers231.js",
    "ch": "well",
    "why": "this.say([..., why]) and this.turn([...]): sewers231.js say() is Twinsen's"
+  },
+  {
+   "id": "zr_fennick",
+   "keys": "^zr_fen_[a-z]+$",
+   "file": "src/game/story/zeelife.js",
+   "why": "case 'zr_fennick': { zr_fennick: 'zr_fen_', ... }[id] + phase"
+  },
+  {
+   "id": "zr_rezz",
+   "keys": "^zr_rez_[a-z]+$",
+   "file": "src/game/story/zeelife.js",
+   "why": "case 'zr_rezz': 'zr_rez_' + phase"
+  },
+  {
+   "id": "zr_oma",
+   "keys": "^zr_oma_[a-z]+$",
+   "file": "src/game/story/zeelife.js",
+   "why": "case 'zr_oma': 'zr_oma_' + phase"
+  },
+  {
+   "id": "zr_yarra",
+   "keys": "^zr_yar_(?!gleb)[a-z]+$",
+   "file": "src/game/story/zeelife.js",
+   "why": "case 'zr_yarra': pick('zr_yar_' + phase)"
+  },
+  {
+   "id": "zr_tuppa",
+   "keys": "^zr_tup_[a-z]+$",
+   "file": "src/game/story/zeelife.js",
+   "why": "case 'zr_tuppa': pick('zr_tup_' + phase)"
+  },
+  {
+   "id": "zr_brask",
+   "keys": "^zr_bra_[a-z]+$",
+   "file": "src/game/story/zeelife.js",
+   "why": "case 'zr_brask': pick('zr_bra_' + phase)"
+  },
+  {
+   "id": "zmole2",
+   "keys": "^zl_snuff_after_[a-z]+$",
+   "file": "src/game/story/zeelife.js",
+   "why": "one('zmole2', pk('zl_snuff_after'))"
+  },
+  {
+   "id": "zbee1",
+   "keys": "^zl_bz_after_[a-z]+$",
+   "file": "src/game/story/zeelife.js",
+   "why": "one('zbee1', pk('zl_bz_after'))"
+  },
+  {
+   "id": "hero",
+   "keys": "^zl_tag_[a-z]+$",
+   "file": "src/game/story/zeelife.js",
+   "why": "case 'zltag': say(['zl_tag_' + it.tag]), Twinsen's"
+  },
+  {
+   "id": "lh_bero",
+   "keys": "^hl_bero_[a-z]+(_2)?$",
+   "file": "src/game/story/hamlife.js",
+   "ch": "pass",
+   "why": "INDOOR hl_bero of: 'lh_bero'; key `${base}_${sub}`, said under the outdoor self's name"
+  },
+  {
+   "id": "lh_sana",
+   "keys": "^hl_sana(_[a-z]+)?(_2)?$",
+   "file": "src/game/story/hamlife.js",
+   "ch": "pass",
+   "why": "INDOOR hl_sana of: 'lh_sana'"
+  },
+  {
+   "id": "lh_mira",
+   "keys": "^hl_lhamo(_[a-z]+)?(_2)?$",
+   "file": "src/game/story/hamlife.js",
+   "ch": "pass",
+   "why": "INDOOR hl_lhamo of: 'lh_mira'"
+  },
+  {
+   "id": "lh_old",
+   "keys": "^hl_dorje(_[a-z]+)?(_2)?$",
+   "file": "src/game/story/hamlife.js",
+   "ch": "pass",
+   "why": "INDOOR hl_dorje of: 'lh_old'"
+  },
+  {
+   "id": "yorna",
+   "keys": "^hl_yorna_[a-z]+(_2)?$",
+   "file": "src/game/story/hamlife.js",
+   "ch": "pass",
+   "why": "base = id === 'yorna' ? 'hl_yorna'"
+  },
+  {
+   "id": "keeper",
+   "keys": "^hl_sefa_[a-z]+(_2)?$",
+   "file": "src/game/story/hamlife.js",
+   "ch": "pass",
+   "why": "base = id === 'keeper' ? 'hl_sefa'"
+  },
+  {
+   "id": "maro",
+   "keys": "^ro_[a-z]+_[024]$",
+   "file": "src/game/townbusy.js",
+   "why": "overhear(): `ro_${ph}_${k}`, even k Maro's (townbusy.js say: the bubble with its dubbed call, DUBALL-271)"
+  },
+  {
+   "id": "tilde",
+   "keys": "^ro_[a-z]+_[135]$",
+   "file": "src/game/townbusy.js",
+   "why": "overhear(): odd k Tilde's"
+  },
+  {
+   "id": "doran",
+   "keys": "^rf_(catch_[0-2]|miss)$",
+   "file": "src/game/harbourlife.js",
+   "why": "harbourlife.js bark(key): Doran's bubble at his rod"
+  },
+  {
+   "id": "brix",
+   "keys": "^(om_m0_1|om_m0_3|om_m0_5|om_m0_7)$",
+   "file": "src/game/story/oneplace.js",
+   "ch": "project",
+   "why": "the weekly dinner: WHO[set].map((who, i) => [who, KEYS[set] + (i + 1)]); om_brix speaks as n_brix (NAME)"
+  },
+  {
+   "id": "zoe",
+   "keys": "^(om_m0_2)$",
+   "file": "src/game/story/oneplace.js",
+   "ch": "project",
+   "why": "the weekly dinner: WHO[set].map((who, i) => [who, KEYS[set] + (i + 1)]); om_brix speaks as n_brix (NAME)"
+  },
+  {
+   "id": "arthur",
+   "keys": "^(om_m0_4)$",
+   "file": "src/game/story/oneplace.js",
+   "ch": "project",
+   "why": "the weekly dinner: WHO[set].map((who, i) => [who, KEYS[set] + (i + 1)]); om_brix speaks as n_brix (NAME)"
+  },
+  {
+   "id": "hero",
+   "keys": "^(om_m0_6)$",
+   "file": "src/game/story/oneplace.js",
+   "ch": "project",
+   "why": "the weekly dinner: WHO[set].map((who, i) => [who, KEYS[set] + (i + 1)]); om_brix speaks as n_brix (NAME)"
+  },
+  {
+   "id": "brix",
+   "keys": "^(om_m_dig_1|om_m_dig_4)$",
+   "file": "src/game/story/oneplace.js",
+   "ch": "dig",
+   "why": "the weekly dinner: WHO[set].map((who, i) => [who, KEYS[set] + (i + 1)]); om_brix speaks as n_brix (NAME)"
+  },
+  {
+   "id": "zoe",
+   "keys": "^(om_m_dig_2)$",
+   "file": "src/game/story/oneplace.js",
+   "ch": "dig",
+   "why": "the weekly dinner: WHO[set].map((who, i) => [who, KEYS[set] + (i + 1)]); om_brix speaks as n_brix (NAME)"
+  },
+  {
+   "id": "arthur",
+   "keys": "^(om_m_dig_3)$",
+   "file": "src/game/story/oneplace.js",
+   "ch": "dig",
+   "why": "the weekly dinner: WHO[set].map((who, i) => [who, KEYS[set] + (i + 1)]); om_brix speaks as n_brix (NAME)"
+  },
+  {
+   "id": "brix",
+   "keys": "^(om_m_steam_1|om_m_steam_3)$",
+   "file": "src/game/story/oneplace.js",
+   "ch": "steam",
+   "why": "the weekly dinner: WHO[set].map((who, i) => [who, KEYS[set] + (i + 1)]); om_brix speaks as n_brix (NAME)"
+  },
+  {
+   "id": "zoe",
+   "keys": "^(om_m_steam_2)$",
+   "file": "src/game/story/oneplace.js",
+   "ch": "steam",
+   "why": "the weekly dinner: WHO[set].map((who, i) => [who, KEYS[set] + (i + 1)]); om_brix speaks as n_brix (NAME)"
+  },
+  {
+   "id": "arthur",
+   "keys": "^(om_m_steam_4)$",
+   "file": "src/game/story/oneplace.js",
+   "ch": "steam",
+   "why": "the weekly dinner: WHO[set].map((who, i) => [who, KEYS[set] + (i + 1)]); om_brix speaks as n_brix (NAME)"
+  },
+  {
+   "id": "brix",
+   "keys": "^(om_m_pass_1|om_m_pass_3)$",
+   "file": "src/game/story/oneplace.js",
+   "ch": "pass",
+   "why": "the weekly dinner: WHO[set].map((who, i) => [who, KEYS[set] + (i + 1)]); om_brix speaks as n_brix (NAME)"
+  },
+  {
+   "id": "hero",
+   "keys": "^(om_m_pass_2)$",
+   "file": "src/game/story/oneplace.js",
+   "ch": "pass",
+   "why": "the weekly dinner: WHO[set].map((who, i) => [who, KEYS[set] + (i + 1)]); om_brix speaks as n_brix (NAME)"
+  },
+  {
+   "id": "brix",
+   "keys": "^(om_m_council_1|om_m_council_3)$",
+   "file": "src/game/story/oneplace.js",
+   "ch": "council",
+   "why": "the weekly dinner: WHO[set].map((who, i) => [who, KEYS[set] + (i + 1)]); om_brix speaks as n_brix (NAME)"
+  },
+  {
+   "id": "zoe",
+   "keys": "^(om_m_council_2)$",
+   "file": "src/game/story/oneplace.js",
+   "ch": "council",
+   "why": "the weekly dinner: WHO[set].map((who, i) => [who, KEYS[set] + (i + 1)]); om_brix speaks as n_brix (NAME)"
+  },
+  {
+   "id": "arthur",
+   "keys": "^(om_m_council_4)$",
+   "file": "src/game/story/oneplace.js",
+   "ch": "council",
+   "why": "the weekly dinner: WHO[set].map((who, i) => [who, KEYS[set] + (i + 1)]); om_brix speaks as n_brix (NAME)"
+  },
+  {
+   "id": "brix",
+   "keys": "^(om_m_home_1|om_m_home_3|om_m_home_5)$",
+   "file": "src/game/story/oneplace.js",
+   "ch": "home",
+   "why": "the weekly dinner: WHO[set].map((who, i) => [who, KEYS[set] + (i + 1)]); om_brix speaks as n_brix (NAME)"
+  },
+  {
+   "id": "arthur",
+   "keys": "^(om_m_home_2)$",
+   "file": "src/game/story/oneplace.js",
+   "ch": "home",
+   "why": "the weekly dinner: WHO[set].map((who, i) => [who, KEYS[set] + (i + 1)]); om_brix speaks as n_brix (NAME)"
+  },
+  {
+   "id": "zoe",
+   "keys": "^(om_m_home_4)$",
+   "file": "src/game/story/oneplace.js",
+   "ch": "home",
+   "why": "the weekly dinner: WHO[set].map((who, i) => [who, KEYS[set] + (i + 1)]); om_brix speaks as n_brix (NAME)"
+  },
+  {
+   "id": "brix",
+   "keys": "^(om_brix_here[1-4]|om_tuned_brix)$",
+   "file": "src/game/story/oneplace.js",
+   "why": "[['om_brix', 'om_brix_here1'], ...]: om_brix speaks as n_brix (NAME)"
+  },
+  {
+   "id": "hero",
+   "keys": "^dp_(bridge|bridge_home|callpost|console_cool|console_home|console_hot|diagram_home|hoist|hoist_home|pool_core|pool_home|pool_shell|relief|shutter|tea|tea_home|vconsole_home)$",
+   "file": "src/game/story/deeplife.js",
+   "ch": "shell",
+   "why": "lookKey() keys, said as g.say('n_hero', [t(it.key)]) in interact 'dp_look'"
+  },
+  {
+   "id": "hero",
+   "keys": "^cs_fount_(warm|cool)$",
+   "file": "src/game/story/stands.js",
+   "why": "g.say('n_hero', [t(st === 'hot' ? 'cs_fount_warm' : 'cs_fount_cool')])"
+  },
+  {
+   "id": "mrbazoo",
+   "keys": "^sh_bazoo_(hi|sale)$",
+   "file": "src/game/story/shops.js",
+   "why": "[id, 'sh_' + KEEPER[id] + '_hi'], sh_bazoo_sale; KEEPER mrbazoo: 'bazoo'"
+  },
+  {
+   "id": "pharmacist",
+   "keys": "^sh_pharmacy_hi$",
+   "file": "src/game/story/shops.js",
+   "why": "KEEPER pharmacist: 'pharmacy'"
+  },
+  {
+   "id": "ines",
+   "keys": "^sh_ticket_hi$",
+   "file": "src/game/story/shops.js",
+   "why": "KEEPER ines: 'ticket'"
+  },
+  {
+   "id": "sefa",
+   "keys": "^sh_esmer_hi$",
+   "file": "src/game/story/shops.js",
+   "why": "KEEPER sefa: 'esmer'"
+  },
+  {
+   "id": "tibbo",
+   "keys": "^sh_gadget_(hi|gift_full)$",
+   "file": "src/game/story/shops.js",
+   "why": "KEEPER tibbo: 'gadget'; [id, full ? 'sh_gadget_gift_full' : 'sh_gadget_gift']"
+  }
+ ],
+ "variants": [
+  {
+   "file": "src/game/story/wave7.js",
+   "suffix": "h",
+   "why": "wave7.js hk(key): in the epilogue every w7m_ line is said from its key + 'h', by the same speaker"
+  }
+ ],
+ "silent": [
+  {
+   "keys": ".*",
+   "why": "the title screen, menus, settings and HUD words (main.js)",
+   "file": "src/main.js"
+  },
+  {
+   "keys": "^(w8h|w8o|w8n)_",
+   "why": "wave8.js: the news sheet's headlines (narration, say('')) and the journal's open favours"
+  },
+  {
+   "keys": "^(bh|wk|nwb)_(nudge|sub|mk|t)_|^(bh_(book|book2|crates|crates_held|cabinet|knock|knock2|card|r1|brass|r2ok|r3ok)|wk_(card|ledger|bay2|board|board2|ring|bell_tied|bell_untie|bell_ring|solo_slip|wake)|nwb_(trim|fit|mid|push|at_[a-z]+))$",
+   "why": "balances.js: ['narrator', ...] lines, nudges, objectives and markers"
+  },
+  {
+   "keys": "^dl_",
+   "why": "desertlife.js: the signs and boards, read as g.say('', ...)"
+  },
+  {
+   "keys": "_m_|_menu$|^w4l_od_menu$|^w5n_k\\d+$|^w5n_list_|^w5t_low$",
+   "why": "menus' choices and Nell's chalk list (read), the tin's kind name"
+  },
+  {
+   "keys": "^(cs_(info|cart|shed|board)_|vk_poster$)",
+   "why": "stands.js: info stands, carts, sheds and notice boards, read as g.say('', ...)"
+  },
+  {
+   "keys": "^(sh_|shop_|a_sh_)(?!.*_hi$)",
+   "why": "shops: item names, descriptions, closed cards, counter states (interface)"
+  },
+  {
+   "keys": "^rb_",
+   "why": "townbusy.js bump barks: said by whichever resident is bumped, so a file per speaker would be needed; the bubble's call plays a file if one exists (not rendered: DUBALL-271 report)"
+  },
+  {
+   "keys": "^il_(board|gasHolder|boardSign|liftTower)(_[a-zA-Z]+)?$",
+   "why": "isleslife.js read(): boards and signs (narration)"
+  },
+  {
+   "keys": "^ml_(ball_\\d|itd_|c10_)",
+   "why": "magic.js: the ball's colour words, item descriptions; ml_c10_* are ['narrator', ...]"
+  },
+  {
+   "keys": "^zo_(sh_|shd_|m_|plate$)",
+   "why": "liftbelow.js: Orla's shop entries, Gant's menu, the lift's plate (narrator)"
+  },
+  {
+   "keys": "^a_(menu|sh)_",
+   "why": "arsenal.js: Ker'aooc's menu and the shop's items"
+  },
+  {
+   "keys": "^c3_(arrive|arrive_stop|vesk_fall|choice_[a-z]+|help_narr|nudge_[a-z]+)$",
+   "why": "chapter3.js: ['narrator', ...] lines, the choice menu and a nudge"
+  },
+  {
+   "keys": "^tyl_",
+   "why": "yearslate.js: the postcard viewer's captions and tags (interface)"
+  },
+  {
+   "keys": "^(rl|fd)_(nudge|sub)",
+   "why": "relays.js: nudges and objectives"
+  },
+  {
+   "keys": "^(ip_light_on|sh_honey|sh_why_carry|ip_sh_bzzra)$",
+   "why": "islandpeople.js: narration and a shop's words"
+  },
+  {
+   "keys": "^mb179_",
+   "why": "npcs179.js: the museum case, ['narrator', ...]"
+  },
+  {
+   "keys": "^(hs_sleeper|vk_hs_pic|hs_store_empty)$",
+   "why": "hostel.js: the sleeper's mumble and the picture are narration; hs_store_empty is not used"
+  },
+  {
+   "keys": "^(w_pair_ok|zt_board|df_ready|bu_stair_open|co_wheel)$",
+   "why": "narration: ['narrator', ...] or g.say('', ...)"
+  },
+  {
+   "keys": "^om_cap_",
+   "why": "oneplace.js: the radio's captions (interface)"
+  },
+  {
+   "keys": "^(bh_b_\\d|bh_band_\\d|w8j_[a-z_]+|ep_bl_1)$",
+   "why": "basin and band words filled into a line (interface), the journal (w8j_), the epilogue scene card ep_bl_1 (narration)"
   }
  ]
 }

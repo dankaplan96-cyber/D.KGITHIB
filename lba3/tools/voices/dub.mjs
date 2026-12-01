@@ -304,6 +304,9 @@ export async function collect(chs, o = {}) {
   // quests, residents, shops, the Dino-Fly ...); a line the chapters already hold keeps its chapter's entry (seen, below)
   const side = o.side ?? chs.length === Object.keys(CHAPTERS).length;
   if (side) found.push(...(await sideLines(E)).lines);
+  // (DUBALL-271: `variants`: a file that says each of its keys with a suffix in some chapter (wave7.js hk(): key + 'h'
+  //  in the epilogue): that key, by the same speaker, wherever the file's own key is found)
+  for (const v of extra.variants || []) for (const x of [...found]) if ((x.file === v.file || x.side === v.file || String(x.group).startsWith(v.file)) && (x.key + v.suffix) in E) found.push({ ...x, key: x.key + v.suffix, group: x.group + v.suffix });
   const staged = [];
   const lines = [], exempt = [], seen = new Map(), users = {};
   const M0 = readManifest(), had = new Map();
@@ -461,6 +464,23 @@ export async function sideLines(E) {
   // (story order: the opening and the first hours, the side quests and systems, the residents' chatter; each by chapter)
   lines.sort((a, b) => a.tier - b.tier || storyRank(a.ch) - storyRank(b.ch) || a.file.localeCompare(b.file) || a.at - b.at);
   return (SIDE = { lines, R, ownId });
+}
+
+// DUBALL-271: what the collection cannot place: the side scan's unresolved keys, in a file that gives lines to speakers,
+// with words no dubbed file speaks, that are no collected line and not interface (UI_KEY). tests/dub-all.mjs check 3
+// fails on any of these not named in dub-lines.json `silent`: a spoken line the scan misses shows up there
+const speaksFile = (f) => /say\(\s*'n_|\.chain\(|say\(\s*(?:npc|n|NAME|who|name)\b|'n_'\s*\+/.test(readFileSync(join(LBA3, f), 'utf8'));
+export async function unplaced() {
+  const E = (await text()).en, { lines: L } = await collect(Object.keys(CHAPTERS)), { R } = await sideLines(E), M = readManifest();
+  const norm = (s) => String(s).replace(/\s+/g, ' ').trim().toLowerCase();
+  const dubbed = new Set(Object.values(M.lines).map((m) => norm(m.words))), got = new Set(L.map((e) => e.key)), seen = new Set(), out = [];
+  for (const x of R.unresolved) {
+    if (got.has(x.key) || seen.has(x.key) || UI_KEY.test(x.key)) continue;
+    seen.add(x.key);
+    const w = [].concat(E[x.key]).filter((s) => sayable(s) && !dubbed.has(norm(s)));
+    if (w.length && speaksFile(x.file)) out.push({ file: x.file, key: x.key, words: w[0] });
+  }
+  return out;
 }
 
 // ---------------------------------------------------------------- the cast
