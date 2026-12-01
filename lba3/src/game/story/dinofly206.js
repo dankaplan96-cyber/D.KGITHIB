@@ -81,7 +81,7 @@ export class DinoFlyService {
   beat() {
     const g = this.game, ch = this.story.cur;
     if (g.inFight?.()) { g.hud.toast('df_busy'); return; }
-    ch.chain([['baldino', 'df_bal_1'], ['hero', 'df_tw_1'], ['baldino', 'df_bal_2'], ['baldino', 'df_bal_3'], ['narrator', 'df_ready']], () => this.menu(perch('citadel'), { first: true }));
+    ch.chain([['baldino', 'df_bal_1'], ['hero', 'df_tw_1'], ['baldino', 'df_bal_2'], ['baldino', 'df_bal_3'], ['narrator', 'df_ready'], ['dinofly', 'df_dino_ready']], () => this.menu(perch('citadel'), { first: true }));
   }
 
   // ---------------------------------------------------------------- the perches
@@ -138,6 +138,6 @@ export class DinoFlyService {
     if (!o.first || f.df_first) return;
     f.df_first = true;
     this.story.refreshCast(); g.updateObjective();
-    if (!o.self) this.story.cur.chain([['hero', 'df_tw_land']], () => g.save(false));
+    if (!o.self) this.story.cur.chain([['hero', 'df_tw_land'], ['dinofly', 'df_dino_land']], () => g.save(false));
   }
 }

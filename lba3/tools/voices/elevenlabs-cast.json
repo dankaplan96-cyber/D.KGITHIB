@@ -74,7 +74,8 @@
   "yorna": "A strong, practical woman in her forties who leads a cold mountain village through an emergency, warm but commanding, quick and decisive, a clear firm alto voice, a soft European accent in English, a classic 1990s adventure game dub voice, clear and expressive.",
   "keeper": "An old, kindly, slightly eccentric astronomer in his seventies who keeps a mountain observatory alone, unhurried and gently wry, speaks of the stars as if they were neighbours, a soft weathered tenor, a soft European accent in English, a classic 1990s adventure game dub voice, clear and expressive.",
   "oren": "A gentle, courteous, steady male voice of an ancient caretaker who keeps water still and speaks through pipes and stone, calm and polite, never raises his voice, measured and unhurried, quietly inflexible, a warm low voice, close and clear, never echoing, a classic 1990s adventure game dub voice.",
-  "tessa": "A brisk, dry, capable woman mechanic in her thirties who runs a float repair shed on a harbour, practical and blunt with a quick wit, no-nonsense but kind underneath, a clear mid voice, a soft European accent in English, a classic 1990s adventure game dub voice, clear and expressive."
+  "tessa": "A brisk, dry, capable woman mechanic in her thirties who runs a float repair shed on a harbour, practical and blunt with a quick wit, no-nonsense but kind underneath, a clear mid voice, a soft European accent in English, a classic 1990s adventure game dub voice, clear and expressive.",
+  "dinofly": "A very old, gentle creature, a family's pet winged dinosaur too old to fly far now: a deep, warm, slow voice with a soft rumble in the chest, unhurried and fond, a little sleepy, with gentle humour; clear words, no growling, no monster effects, a classic 1990s adventure game dub voice."
  },
  "voices": {
   "laura": {
@@ -753,5 +754,18 @@
    "style": 0.3,
    "speed": 1
   }
+ },
+ "dinofly": {
+  "voice_id": "2sT1O1Nlo3EBoPrhHpfj",
+  "option": 3,
+  "description": "A very old, gentle creature, a family's pet winged dinosaur too old to fly far now: a deep, warm, slow voice with a soft rumble in the chest, unhurried and fond, a little sleepy, with gentle humour; clear words, no growling, no monster effects, a classic 1990s adventure game dub voice.",
+  "settings": {
+   "stability": 0.55,
+   "similarity_boost": 0.8,
+   "style": 0.25,
+   "speed": 0.9
+  },
+  "model": "eleven_v4",
+  "note": "DUBALL-271: option 3 of three Voice Design previews (captures/dubfly-271), chosen by measurement (lowest median pitch, about 100 Hz, darkest spectrum, slow), not by listening"
  }
 }

@@ -125,7 +125,7 @@ Object.assign(STR.en, {
   t2_hint_pipe: 'The copper pipe along the lane. Athletic, then a running jump.',
   // BEHAVIOUR-MODES (P125): the sleeping Dino-Fly stroked (dinofly.js), its prompt; the hide tips (tutorial.js)
   p_pet: 'Pet',
-  df_pet: '(He sleeps on, rumbling softly, as Twinsen strokes his snout.)',
+  df_pet: 'Mmm... warm stones... a bit more on the snout...',   // (DUBALL-271: he talks in his sleep, in his own voice)
   tut_hide: 'Hold {k} to hide',
   tut_cover: "Hold {k} to hide. Crouched behind furniture, they can't see you.",
 
