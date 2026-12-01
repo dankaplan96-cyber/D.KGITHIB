@@ -3869,6 +3869,7 @@ class Game {
   frame(dt, render) {
     this.time += dt;
     if (this.physics?._fresh?.length && this.physics.smoothFresh({ avoid: Object.values(this.rooms || {}).flatMap((R) => R?.exits || []).map((e) => ({ x: e.x, z: e.z, r: e.r || 0.7 })) }).length && this.regionsLive) this.unfillDoors();   // (NOTCHES-275)
+    if (this.regionsLive && (this._unfillT = (this._unfillT || 0) + dt) > 5) { this._unfillT = 0; this.unfillDoors(); }   // (NOTCHES-275: a door a later chapter offers beside a chamfer: every 5 s, a list of ~275)
     PLANT_VIEW.tick++;   // (ANIM-POLISH-3: the frame a character's view mark (FarCull) belongs to)
     if (this.played != null && PLAYED.has(this.state)) this.played += dt;   // (SAVE-SLOTS: play time, shown in the save slots)
     const input = this.input;
