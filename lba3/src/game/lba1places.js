@@ -779,15 +779,15 @@ export function buildLba1Asylum(scene, physics) {
       //  boiler a boiler, not a brick tower (BOILER: cells without a brick of their own, drawn by asylumNow))
       meetFloors: true, grate: true, grateGain: 1.35, capWalls: true, girders: true, lowLamps: true, pipeCol: '#a4c6c9', hidden: [BOILER, ...DRUMS.map(([x, z]) => [x, 5, z, x, 7, z])],
       grilles: [[13, 16, 5, 21, 6], [13, 16, 15, 21, 16]],
-      clear: [[44, 30, 63, 62, 17]],
+      clear: [[44, 30, 63, 62, 17]],   // (order 8: the cell block's ceiling beams (cells 17–18), their pillars cut away on the camera's side: slabs hanging over the cells and the corridor)
       // (P239, Peto 30.11: "I cannot jump back". The outer walks east and south of the cell block (cells x 63, z 29–61;
       //  z 62, x 48–63) are LBA1's slabs at the walk's height (5); the cut had left a ledge at 1 with the pillars' stumps
       //  standing on it. The south-west corner's two columns stand at the strip beside them (7). The same cut left two pits
-      //  2.6 m deep at the upper walk's east end, x 36 (its outer wall cut to its own first cell): by the coat stand (z 4–6,
-      //  open to the drop) and a hole at the door portal's south post (z 15, into a pit z 16–18 open to the drop). Both are
+      //  2.6 m deep at the upper walk's east end, x 36 (its outer wall cut to its own first cell): by the coat stand (z 4–6)
+      //  and a hole at the door portal's south post (z 15, into a pit z 16–18): he dropped into them and on down. Both are
       //  now a rim two cells over the walk (16), as the cut rims beside them (at the walk's height with a parapet, the
       //  corners it made with the wall's stumps held him: stuck-sweep))
-      edgeFloors: EDGE_OLD ? [] : [[63, 29, 63, 61, 5], [48, 62, 63, 62, 5], [46, 62, 47, 62, 7], [36, 4, 36, 6, 16], [36, 15, 36, 18, 16]],   // (order 8: the cell block's ceiling beams (cells 17–18), their pillars cut away on the camera's side: slabs hanging over the cells and the corridor)
+      edgeFloors: EDGE_OLD ? [] : [[63, 29, 63, 61, 5], [48, 62, 63, 62, 5], [46, 62, 47, 62, 7], [36, 4, 36, 6, 16], [36, 15, 36, 18, 16]],
       lids: [{ box: ASYLUM_CELLS[0], cut: 6, name: 'cellA', sight: true }, { box: ASYLUM_CELLS[1], cut: 6, name: 'cellB', sight: true }, { box: VESK_ROOM, cut: 7, name: 'vesk', sight: true }],
       // (ASYLUM-2: the first cell's door opened like Twinsen's, at corridor level, a step inside it; Vesk's office, a
       //  room LBA1 kept behind a moving door, its door broken through the corridor wall at cells 41–42 of z 30)

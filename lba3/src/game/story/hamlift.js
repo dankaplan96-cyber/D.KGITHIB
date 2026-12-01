@@ -106,6 +106,8 @@ export class HamLift {
   }
   update(dt) {
     const g = this.game;
+    // (past chapter 6 the winch is thawed whatever the flags say: pass.js thaws it by c6_thawed only)
+    if (g.room?.id === 'hamalayi' && this.L?.frozen && this.open()) this.L.thaw();
     // (a save on the platform: the landing he boarded from, or the one it rests at; off it, no such landing)
     if (g.rideSafe?.by === 'ham238' && !this.ride && (!this.here() || !this.onDeck(g.hero.pos, 0))) g.rideSafe = null;
     if (!this.here() || this.ride) return;
