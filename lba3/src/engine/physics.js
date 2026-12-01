@@ -133,7 +133,7 @@ export class Physics {
     // built out over the sea, and the piers) that seam read as sea and stopped the hero dead at it (Twinsen
     // couldn't walk out of his own house): there, a brick within 6 cm still holds him. The same over a drop (the
     // Hamalayi lift's platform docked beside its ramp at the top of the cliff: the seam read as the cliff foot).
-    if (!brick && (g < WATER_FLOOR || (Number.isFinite(y) && g < y - 0.6))) {
+    if (!brick && (g < WATER_FLOOR || (Number.isFinite(y) && g < y - STEP_UP))) {   // (NOTCHES-275: from a step down, not 0.6: a seam 0.55-0.6 m deep between two rock cells took him down into it, and the cells, now over a step, held him from both sides)
       for (let ni = 0, NL = this.near(x, z); ni < NL.length; ni++) { const c = NL[ni];
         if (!c.enabled || c.noStand) continue;
         if (c.top <= y + STEP_UP && c.top > g && this._inside(c, x, z, 0.06)) { g = c.top; brick = true; }
