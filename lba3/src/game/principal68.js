@@ -27,6 +27,7 @@ import { skyTinted } from '../engine/lightsky.js';
 import { Batch, pm, cached, lathe, cyl, bbox } from './kit.js';
 import { RoomBuilder } from './interiors.js';
 import './text/principal68.js';
+import { W260 } from '../engine/water260.js';
 
 export const P68 = (() => { try { return ['1', 'any'].includes(new URLSearchParams(globalThis.location?.search || '').get('principal68')); } catch { return false; } })();
 // (ORDER-91: the ferry runs from chapter 8 on, the families' refuge; ?principal68=any opens it in any chapter, for a review)
@@ -93,10 +94,11 @@ export function buildP68(scene, physics) {
   const terrain = new Terrain({ size: SIZE, segs: SEGS, heightFn: heightAt, colorFn, splatFn, textures: { ...TX, rock: TX.cliff, ...quietRock(TX.cliff, 'citadel') } });
   group.add(terrain.mesh); physics.terrain.addPatch(terrain, ox, oz);
   const gy = (x, z) => terrain.heightAt(x, z);
+  let sea68 = null;
   { // the sea
     const t = cloneTex(TX.sea); t.repeat.set(70, 70); t.wrapS = t.wrapT = THREE.RepeatWrapping;
     const sea = new THREE.Mesh(new THREE.PlaneGeometry(1000, 1000), skyTinted(new THREE.MeshStandardMaterial({ map: t, color: '#d0fff0', emissive: '#70b8b8', emissiveMap: t, roughness: 0.25, metalness: 0.05 }), { emissive: true }));
-    sea.rotation.x = -Math.PI / 2; sea.position.y = SEA_Y; sea.receiveShadow = true; group.add(sea);
+    sea.rotation.x = -Math.PI / 2; sea.position.y = SEA_Y; sea.receiveShadow = true; group.add(sea); sea68 = sea;
     updaters.push((dt, time) => { t.offset.set(time * 0.006, time * 0.004); });
   }
   const B = new Batch(group);
@@ -236,6 +238,7 @@ export function buildP68(scene, physics) {
     safe: [P68_PIER.landing, ...[[-4, 40], [-20, 20], [-60, -10], [40, -26], [30, 0]].map(([x, z]) => Wd(x * K, z * K))],
     sample: [[-4, 44], [-4, 30], [-20, 6], [-38, -6], [-60, -12], [20, 12], [42, -20], [42, -28], [60, 30], [76, 18], [-60, 40], [-80, 30]].map(([x, z]) => Wd(x * K, z * K)),
   };
+  W260.addSea({ R, terrain, ox, oz, level: SEA_Y, old: sea68 });   // (WATER-265: the clear water on High/Medium; the plane on Low)
   R.env.fogColor = new THREE.Color(R.env.fog);
   R.p68 = { tavDoor: Wd(tavDoor.x, tavDoor.z), libDoor: Wd(libDoor.x, libDoor.z), lockDoor: Wd(lockDoor.x, lockDoor.z), hqGate: Wd(GATE, FZ1), pier: { ...P68_PIER }, setBoat: (on) => { boat.visible = !!on; } };
   R.ferry = { group: ferry, setVisible(b) { ferry.visible = !!b; } };   // (travelfilm.js vehicleOf: the craft at Port-Belooga's pier)
