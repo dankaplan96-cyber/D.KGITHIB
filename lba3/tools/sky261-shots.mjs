@@ -15,11 +15,12 @@ const TAG = process.env.TAG || 'before', ONLY = process.env.ONLY?.split(',');
 // 0.93 night); wx: the weather forced; near: Settings → Camera distance Near; room: a region (Zeelich)
 const VIEWS = [
   ['dawn', { at: [-121, 44, 0.1], phase: 0.03, near: true }],          // first light from the pier, south over the sea (the sun behind, in the north-east)
-  ['noon', { at: [-121, 44, 0.28], phase: 0.3, near: true }],          // the pier by day, towards the lighthouse
+  ['noon', { at: [-121, 44, 2.45], phase: 0.3, near: true }],          // the pier by day, north-east over the harbour (the moon by day)
   ['golden', { at: [-121, 44, 0.28], phase: 0.72, near: true }],       // the golden hour, the same view
   ['sunset', { at: [-121, 44, -0.25], phase: 0.8, near: true }],       // the pier's leg towards the low sun
   ['blue', { at: [-121, 44, 0.28], phase: 0.865, near: true }],        // the blue hour, towards the lighthouse
-  ['night', { at: [-121, 44, 0.28], phase: 0.93, near: true }],        // night, towards the lighthouse
+  ['night', { at: [-121, 44, 2.45], phase: 0.93, near: true }],        // night, north-east over the harbour (the Emerald Moon)
+  ['night-lh', { at: [-121, 44, 0.28], phase: 0.93, near: true }],     // night, towards the lighthouse
   ['rain', { at: [-121, 44, 0.28], phase: 0.3, wx: 'rain', rain: true, near: true }],   // the pier in the rain
   ['zeelich', { room: 'zeelich', zphase: 0.8, near: true, turn: 2.1 }],           // Zeelich's landing at sunset, out over the cloud sea
   ['zeelich-night', { room: 'zeelich', zphase: 0.93, near: true, turn: 2.1 }],    // Zeelich at night, the same view

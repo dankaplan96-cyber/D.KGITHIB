@@ -8,8 +8,8 @@ from PIL import Image, ImageDraw, ImageFont
 
 D, OUT = sys.argv[1], sys.argv[2]
 ROWS = (sys.argv[3] if len(sys.argv) > 3 else 'dawn,noon,sunset,night,rain,zeelich').split(',')
-NAMES = {'dawn': 'dawn from the pier, south over the sea', 'noon': 'noon, the pier towards the lighthouse', 'golden': 'the golden hour, the same view',
-         'sunset': 'sunset from the pier', 'blue': 'the blue hour, towards the lighthouse', 'night': 'night, towards the lighthouse',
+NAMES = {'dawn': 'dawn from the pier, south over the sea', 'noon': 'noon, the pier north-east over the harbour', 'golden': 'the golden hour, the same view',
+         'sunset': 'sunset from the pier', 'blue': 'the blue hour, towards the lighthouse', 'night': 'night, north-east over the harbour', 'night-lh': 'night, towards the lighthouse', 'title-sunset': 'the title fly-over at sunset', 'title-night': 'the title fly-over at night',
          'rain': 'the pier in the rain (noon)', 'zeelich': 'Zeelich: the landing at sunset', 'zeelich-night': 'Zeelich at night'}
 TW, TH, PAD, HEAD = int(os.environ.get('TW', 600)), int(os.environ.get('TH', 338)), 8, 74
 CROP = os.environ.get('CROP') == '1'

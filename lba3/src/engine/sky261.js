@@ -12,7 +12,7 @@
 //   - a distant CLOUD BANK along the horizon (the cloud ceiling's own texture wrapped round the horizon): its tops and
 //     its sun side lit by the sun's colour, its base in the hour's shade — at sunset dusky violet with fiery rims; the
 //     ceiling overhead (the title, flights, films) lit the same way, its undersides warm at sunset
-//   - Twinsun's EMERALD MOON low in the south-east over the sea: a pale green ghost by day, bright at night with its
+//   - Twinsun's EMERALD MOON low in the north-east (where P201 put it, a little lower): a pale green ghost by day, bright at night with its
 //     seas, a gibbous phase and a halo; Zeelich keeps its lilac moon, lowered into the view
 //   - a deep NIGHT: two layers of stars down to the horizon (many faint, a few bright, warm and cool, a gentle twinkle)
 //     and a faint band of the galaxy; distant ISLAND silhouettes on Twinsun's horizon (P245); a thin MIST over the
@@ -64,10 +64,10 @@ const ZE = {
   night: X('#1e1650', '#6a5c98', '#1a1436', { silver: 0.2, gal: 1, bank: 0.45 }),
   dawn: X('#8c6cb8', '#ffbcd0', '#7a6094', { silver: 0.75, belt: 0.45, mist: 0.9, day: 0.2, gal: 0.15, bank: 0.7 }),
 };
-// the moons (in the play camera's view: a few degrees over the horizon). Twinsun's Emerald Moon low in the south-east
-// over the harbour's sea (the sunset's side, the lighthouse's); Zeelich's lilac moon where it was, lowered
+// the moons (in the play camera's view: a few degrees over the horizon). Twinsun's Emerald Moon where P201 put it (in
+// the north-east, over the town from the harbour; the title's night sky), a little lower; Zeelich's lilac moon, lowered
 const MOON = {
-  twinsun: [new THREE.Vector3(Math.sin(0.42) * Math.cos(4.2 * D2R), Math.sin(4.2 * D2R), Math.cos(0.42) * Math.cos(4.2 * D2R)), C('#a6f0c4')],
+  twinsun: [new THREE.Vector3(0.6, 0.08, -0.79).normalize(), C('#a6f0c4')],
   zeelich: [new THREE.Vector3(0.55, 0.09, -0.82).normalize(), C('#ecdcff')],
 };
 
@@ -159,10 +159,10 @@ void main() {
   vec3 ls = normalize( mix( uLsSky[ 0 ].xyz, s2, sun1 ) + vec3( 1e-4 ) );
   if ( cl > 0.004 ) {
     float t1 = texture2D( uTex, uv + normalize( ls.xz + vec2( 1e-4 ) ) * 0.04 ).r;
-    float lit = clamp( 0.6 + ( t0 - t1 ) * 1.6, 0.0, 1.0 );
-    vec3 cc = mix( mix( C2.rgb, C1.rgb, 0.3 ), C1.rgb, lit );
-    cc = mix( cc, uLsSky[ 3 ].rgb * 1.1 + 0.08, clamp( C1.w * pow( sd, 6.0 ) * ( 1.0 - cl ) * 0.7, 0.0, 1.0 ) );   // (the silver lining by the low sun)
-    col = mix( col, cc, cl * 0.9 );
+    float lit = clamp( 0.6 + ( t0 - t1 ) * 1.2, 0.0, 1.0 );
+    vec3 cc = mix( mix( C2.rgb, C1.rgb, 0.45 ), C1.rgb, lit );
+    cc = mix( cc, mix( C1.rgb, uLsSky[ 3 ].rgb * 1.1 + 0.08, 0.5 ), clamp( C1.w * pow( sd, 6.0 ) * 0.45, 0.0, 1.0 ) );   // (the clouds by the low sun glow in its colour)
+    col = mix( col, cc, cl * 0.72 );   // (soft: the sky shows through their thin parts)
   }
   // the clouds on the horizon: the same texture wrapped round it, their tops and the sun's side lit, their base in shade
   float bank = 0.0;
@@ -303,6 +303,6 @@ LSKY.hook261 = SKY261.on ? (G, env, world, place, dome, T, wc, eve, out) => {
       LH.beam.parent.add(b);
     }
     const b = SKY261.beam;
-    if (b) { b.visible = n > 0.01; if (b.visible) { b.rotation.y = env.time * 0.5; BEAM_MAT.uniforms.uK.value = 0.34 * n; } }
+    if (b) { b.visible = n > 0.01; if (b.visible) { b.rotation.y = env.time * 0.5; BEAM_MAT.uniforms.uK.value = 0.45 * n; } }
   }
 } : null;

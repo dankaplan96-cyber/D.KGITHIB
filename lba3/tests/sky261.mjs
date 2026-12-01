@@ -49,7 +49,7 @@ const B = await counts();
 console.log('B new', JSON.stringify(B));
 check('A and B: the same preset, chosen by hand', A._quality === 'high' && B._quality === 'high' && !A._auto && !B._auto, [A._quality, B._quality]);
 check('B day: the same draws as A, no beam', B.day.calls === A.day.calls && !B.day.beam && B.day.lhNight === 0, { A: A.day, B: B.day });
-check('B night: the beam drawn (+1 draw), the lantern lit, the Emerald Moon south over the sea', B.night.beam && B.night.calls === A.night.calls + 1 && B.night.lhNight > 0.9 && B.night.moonDir[2] > 0.8, { A: A.night, B: B.night });
+check('B night: the beam drawn (+1 draw), the lantern lit, the Emerald Moon in the north-east, a little lower', B.night.beam && B.night.calls === A.night.calls + 1 && B.night.lhNight > 0.9 && B.night.moonDir[2] < -0.7 && B.night.moonDir[1] < A.night.moonDir[1], { A: A.night, B: B.night });
 for (const k of ['day', 'night']) check(`B ${k}: programs +1 at most (the beam's), the same textures`, B[k].programs - A[k].programs <= 1 && B[k].programs >= A[k].programs && B[k].textures === A[k].textures, { A: A[k], B: B[k] });
 // a day, then the rain and the storm: no new program, finite uniforms, the beam by night only
 const cyc = await ev(() => {
