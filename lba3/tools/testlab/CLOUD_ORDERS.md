@@ -1255,3 +1255,22 @@ Pull `ccr-c1c2c4b9-dep6ed` first (it carries v183's candidate: the full English 
     Reply with the numbers; branch only if you fix something (**`perf/v183-99`**).
 
 **Paste line for the user:** "בצע את הוראות 97, 96, 98, 99, 94, 95 ו־92 מ־CLOUD_ORDERS.md, לפי הסדר הזה"
+
+## 1.12.2026 evening (the user: "the local agent is free"): orders **97, 100, 101**, in this order
+
+### ORDER-97 (repeat, not returned): the black square at its source
+As written above (30.11). The new tester saw a black square in v182 at High; P155's bloom NaN guard (v178) did not cover it. Find
+the source on the real GPU (GTX 1050 and the UHD 630), fix it, a before/after capture, a commit on `local/order-97`.
+
+### ORDER-100: the real-GPU cost of the 1.12 look (v195+)
+The cloud measured the new look only in SwiftShader. On the GTX 1050 and the UHD 630 (Chrome, High and Medium, 1366×768 and the
+screen's native size), measure fps p50/p95/p99, draw calls and programs at: Citadel's square at dusk and at night (LAMP-252/266/272
+lamps), the harbour pier and a beach at noon and sunset (WATER-260/265), a Zeelich street at night, a room with lamps (the tavern).
+For each, compare with the old switches in the URL: `?lamp252=old&lamp266=old`, `?water260=old`, `?sky261=old`. A table in
+WORLD_ART_REQUESTS.md (or a new LOOK-COST-100.md) with a verdict per feature: keep / make cheaper / Medium-only. No code changes.
+
+### ORDER-101: a playthrough by input of the new content (v195+)
+Play by input (keyboard), Classic controls, Normal difficulty, a fresh profile: chapter 1 (the Quick Setup before the film, the well
+lid's weak hinge, the well's three crystals), chapter 2 (the Whispering Cliffs, Lulu in the square, the sewers' long quest), chapter 3
+(the lighthouse marks), chapter 9 (Nara's Show menu). Note every stuck, confusing hint, wrong line, untranslated or Twinsunian line,
+and visual glitch, with screenshots; a report PLAY-101.md. No code changes.

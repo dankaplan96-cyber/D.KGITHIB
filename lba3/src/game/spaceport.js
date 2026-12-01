@@ -294,7 +294,7 @@ export function buildSpaceport(root, physics, W) {
   put((kk) => P.infoStand(kk), -5.6, 44.2, Math.PI);
 
   // --- the ticket and information kiosk on the shore by the bridge's foot, its hatch toward the path (Corla's)
-  put((kk) => P.kiosk(kk, { w: 2.1, d: 1.4, h: 2.55, label: 'TICKETS · INFO', color: '#2f6a9a' }), PORT_KIOSK.x, PORT_KIOSK.z, PORT_KIOSK.ry, { y: physics.groundAt(PORT_KIOSK.x, PORT_KIOSK.z) - 0.04, low: false });
+  put((kk) => P.kiosk(kk, { w: 2.1, d: 1.4, h: 2.9, label: 'TICKETS · INFO', color: '#2f6a9a' }), PORT_KIOSK.x, PORT_KIOSK.z, PORT_KIOSK.ry, { y: physics.groundAt(PORT_KIOSK.x, PORT_KIOSK.z) - 0.04, low: false });
 
   // --- by the pad's far side: luggage trolleys, cargo for the next flight, a hand cart and a crate stack
   put((kk) => P.luggageTrolley(kk, { seed: 1 }), 1.2, 34.6, 0.35);

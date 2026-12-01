@@ -13,6 +13,12 @@ import * as THREE from 'three';
 import { RoomBuilder } from './interiors.js';
 import { TEX } from './props.js';
 import { cloneTex } from '../engine/textures.js';
+// BUGS-267 (the user's photo, v191: on the asylum's east walk, Twinsen by its low parapet, his robe's hem a see-through
+// cyan glow over the parapet, the feet gone). The parapet P239 added (0.87 m) stands between the fixed camera and his legs,
+// and the hero's silhouette pass (characters.js addSilhouette) drew his lower body through it. A rim that low never hides
+// him, so it marks the stencil as his body does: no silhouette over the footing mesh (the parapets and the walls' faces
+// carried down into the dark under the floor). `?rim267=old`: as before.
+const RIM267 = !(typeof location !== 'undefined' && /[?&]rim267=old\b/.test(location.search));
 
 export const CELL = 2.1 / 1240 * 512, CH = 2.1 / 1240 * 256;   // 0.867 m, 0.434 m
 const LAYOUTS = {};
@@ -732,7 +738,9 @@ export function buildLba1Room(scene, physics, id, name, cx, cz, opts = {}) {
       g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
       g.setAttribute('color', new THREE.Float32BufferAttribute(Co, 3));
       g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2));
-      const mesh = new THREE.Mesh(g, mats.side); mesh.name = 'footing'; mesh.castShadow = false; mesh.receiveShadow = true;
+      let fm = mats.side;
+      if (RIM267) { fm = mats.side.clone(); fm.stencilWrite = true; fm.stencilRef = 1; fm.stencilFunc = THREE.AlwaysStencilFunc; fm.stencilZPass = THREE.ReplaceStencilOp; }
+      const mesh = new THREE.Mesh(g, fm); mesh.name = 'footing'; mesh.castShadow = false; mesh.receiveShadow = true;
       B.group.add(mesh);
     }
   }

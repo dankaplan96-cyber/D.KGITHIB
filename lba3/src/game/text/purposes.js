@@ -71,7 +71,8 @@ Object.assign(STR.en, {
 
   // ---- Citadel's small pointers
   pp_plaque: "The plaque: 'Twinsen and Zoé, who ended FunFrock's rule. It began in his asylum.'",
-  pp_lh_dark: "(The lighthouse door. Locked. The lamp up top has been dark for years.)",
+  // (BUGS-267: the lamp turns at night (SKY-261) and runs by itself, as Raph says (w4r_raph_home): no keeper, not dark)
+  pp_lh_dark: "(The lighthouse door. Locked. Nobody keeps it any more: the lamp up top runs by itself.)",
   pp_lh_lit: "(The lighthouse door. Locked. The lamp turns overhead: whoever keeps it is up there now.)",
   pp_plaque_tw: "The asylum's past the fort's east wall. The Project has guards there now. I wonder why.",
 });

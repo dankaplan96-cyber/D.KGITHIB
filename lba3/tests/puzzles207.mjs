@@ -57,9 +57,13 @@ const boot = async (on, mode, saved = null) => {
       toasts() { return window.TOASTS.splice(0); },
       tp(x, z, fx, fz) { const h = G.hero; h.pos.set(x, G.physics.groundAt(x, z), z); h.angle = Math.atan2(fx - x, fz - z); h.onGround = true; h.vy = 0; h.vel?.set(0, 0); if (G.camRig.lba) G.camRig.lba.init = false; G.step(0.3); P.settle(); },
       obj() { G.updateObjective(); return document.querySelector('#pause-objective')?.textContent || ''; },
-      menu() { return [...document.querySelectorAll('#shop .item')].map((b) => b.textContent); },
+      // (the panel's rows, its Leave row too: ANSWERS-269's "Show Nara" has "Nothing yet" there, as a shop's Leave)
+      menu() { return G.state === 'shop' ? [...document.querySelectorAll('#shop .item, #shop .leave')].map((b) => b.textContent) : []; },
       // a menu item clicked by its text (as a player does)
-      pick(re) { const i = T.menu().findIndex((s) => new RegExp(re).test(s)); if (i < 0) return { r: 'no item ' + re, menu: T.menu() }; return P.menuPick(i); },
+      pick(re) { const b = [...document.querySelectorAll('#shop .item, #shop .leave')].find((x) => new RegExp(re).test(x.textContent)); if (!b || G.state !== 'shop') return { r: 'no item ' + re, menu: T.menu() }; b.click(); G.step(0.2); P.settle(); return { r: 'picked', state: G.state }; },
+      // ANSWERS-269: the panel as the shops' (hud.js openShop): each row a picture and a name, no prices; the selected
+      // thing large beside the list with its name, what it is and the key
+      panel() { const el = document.querySelector('#shop'); const rows = [...el.querySelectorAll('.item')]; return { goods: el.classList.contains('goods'), rows: rows.length, pics: rows.filter((b) => b.querySelector('img.pic')).length, prices: el.querySelectorAll('.item b, .coins, .shop-price').length, sel: el.querySelector('button.sel')?.textContent, name: el.querySelector('.shop-name')?.textContent || '', what: el.querySelector('.shop-what')?.textContent || '', why: el.querySelector('.shop-why')?.textContent || '', big: !!el.querySelector('.shop-big canvas'), leave: el.querySelector('.leave')?.textContent }; },
       draws() { const R = G.renderer.renderer; let c = 0; for (let i = 0; i < 3; i++) { R.info.reset(); G.renderer.render(); c = R.info.render.calls; } return c; },
     };
     if (G.state === 'dialog') P.settle();
@@ -195,6 +199,8 @@ if (ONLY.includes('B')) {
   iso('chapter 9 by its flags, the bore test run in chapter 4 (the carbon kept), the petition in hand: ' + JSON.stringify(await toCh9(true)));
   const n1 = await talkNara();
   is('B ON INPUT: Nara (TALK) with the petition: her customers\' families; Twinsen\'s case; she wants something off the drill itself; a menu "Show Nara" of what he carries, the carbon and the petition among them; no stamp', { ...n1, said: short(n1.said) }, (v) => v.state === 'shop' && has(n1.said, /half my customers/) && has(n1.said, /off the drill itself/) && has(v.menu, /Carbon Copy of Test 14/) && has(v.menu, /Petition/) && has(v.menu, /Nothing yet/) && !v.nara);
+  const pn = await ev(() => { const a = T.panel(); P.tap('ArrowDown', 0.1); const b = T.panel(); P.tap('ArrowUp', 0.1); return { a, b }; });
+  is('B ON (ANSWERS-269): "Show Nara" in the shops\' panel: a picture and a name on every row, no prices or purse; the selected thing large beside the list with its name, what it is and the key that shows it; ↓ moves to the next and its words follow; "Nothing yet" is the Leave row', pn, (v) => v.a.goods && v.a.rows >= 2 && v.a.pics === v.a.rows && v.a.prices === 0 && v.a.big && v.a.sel === v.a.name && v.a.what.length > 10 && /show/i.test(v.a.why) && v.a.leave === 'Nothing yet' && v.b.sel === v.b.name && v.b.name !== v.a.name && v.b.what !== v.a.what);
   await shot('b-on-1-menu');
   const n2 = await pick('Nothing yet');
   is('B ON INPUT: "Nothing yet" (clicked): back in play, no stamp', n2, (v) => v.state === 'play' && !v.nara);

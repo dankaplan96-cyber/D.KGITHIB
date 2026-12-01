@@ -98,6 +98,16 @@ if (ONLY.includes('A')) {
   check('A: clicks: Camera Fixed (the camera\'s mode at once), Distance Near, Movement Modern, Text Extra large: applied', c1[0] === 'lba' && c1[1] === 'lba' && c2[0] === 'near' && c2[2] > 100 && c3[0] === 'modern' && c3[1], { c1, c2, c3 });
   const same = {}; for (const k of ['camera', 'camDist', 'controls', 'textSize']) same[k] = await inSettings(k);
   check('A: Settings shows the same values (one source of truth)', same.camera === 'lba' && same.camDist === 'near' && same.controls === 'modern' && same.textSize === 'xl', same);
+  // ANSWERS-269 (the user 1.12): two distances here (Near, Far); a Medium chosen in Settings stays stored and is lit as
+  // Far; a key press from it stores one of the two. The text setting is named Text Size, here and in Settings
+  const cdA = await ev(() => { const lit = () => [...document.querySelectorAll('#setup .seg[data-setting="camDist"] button')].map((b) => b.dataset.v + (b.classList.contains('on') ? '*' : '')).join(); const two = lit(); game.settings.camDist = 'medium'; game.applySettings(); game.syncSettingsUI(); const med = [lit(), game.settings.camDist, document.querySelector('#settings .seg[data-setting="camDist"] button.on')?.dataset.v]; return { two, med }; });
+  const cdK = await ev(() => { const k = game.setup248.items().findIndex((e) => e.dataset.su === 'camDist'); game.menuSel = k; game.focusMenu(true); return k; });
+  await key('Enter');
+  const cdB = await ev(() => game.settings.camDist);
+  await pickA('camDist', 'near');
+  const tsz = await ev(() => [document.querySelector('#setup [data-su="textSize"] .su-label').textContent, document.querySelector('#settings .set-row[data-hint="textSize"] .set-label')?.textContent || '']);
+  check('A: Distance: two choices, Near and Far; a stored Medium (Settings\' third) lit as Far and kept, Settings still Medium; Enter from it: Near', cdA.two === 'near*,far' && cdA.med[0] === 'near,far*' && cdA.med[1] === 'medium' && cdA.med[2] === 'medium' && cdK >= 0 && cdB === 'near', { cdA, cdK, cdB });
+  check('A: the text row is "Text Size" (Quick Setup and Settings), no "Subtitle Size"', tsz[0] === 'Text Size' && tsz[1] === 'Text Size', tsz);
   check('A: Extra large text: nothing cut or outside the window', (await fits()).length === 0, await fits());
   const sv = await lastInView();
   check('A: Extra large text: the panel scrolls, and the selected last row is brought into view', inView(sv), sv);
@@ -107,6 +117,8 @@ if (ONLY.includes('A')) {
   await pickA('lang', 'he');
   const h1 = await ev(() => ({ lang: game.settings.lang, html: document.documentElement.lang, dir: document.documentElement.dir, h1: document.querySelector('#setup h1').textContent, start: document.querySelector('#setup [data-act="su_start"]').textContent, follow: document.querySelector('#setup [data-v="follow"] small').textContent, set: document.querySelector('#settings [data-act="su_open"]').textContent }));
   check('A: Hebrew: the language at once, the screen\'s and Settings\' words in Hebrew, the page stays dir=ltr', h1.lang === 'he' && h1.html === 'he' && h1.dir === 'ltr' && /[֐-׿]/.test(h1.h1 + h1.start + h1.follow + h1.set), h1);
+  const htsz = await ev(() => [document.querySelector('#setup [data-su="textSize"] .su-label').textContent, document.querySelector('#settings .set-row[data-hint="textSize"] .set-label').textContent]);
+  check('A: Hebrew: the text row is "גודל הטקסט" (Quick Setup and Settings)', htsz[0] === 'גודל הטקסט' && htsz[1] === 'גודל הטקסט', htsz);
   const ltr = await ev(() => { const x = (e) => Math.round(e.getBoundingClientRect().left); const row = document.querySelector('#setup [data-su="textSize"]'); return { chips: [...row.querySelectorAll('.seg button')].map(x), label: x(row.querySelector('.su-label')), body: x(row.querySelector('.su-body')), menu: [...document.querySelectorAll('#setup .su-menu button')].map((b) => [b.dataset.act, x(b)]) }; });
   check('A: Hebrew (HE-LTR): only the words turn: the label column left of the choices, Normal / Large / Extra large left to right, Use Defaults left of Start', ltr.chips[0] < ltr.chips[1] && ltr.chips[1] < ltr.chips[2] && ltr.label < ltr.body && ltr.menu[0][0] === 'su_defaults' && ltr.menu[0][1] < ltr.menu[1][1], ltr);
   await pickA('controls', 'modern');

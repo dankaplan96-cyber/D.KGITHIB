@@ -2621,7 +2621,7 @@ export function waitingBench(k, { w = 1.8, color = SFC.blue, pal = 'honey' } = {
 }
 
 // ---- kiosk: a little plastered booth with a counter, a striped awning and a lettered header; serves to +z
-export function kiosk(k, { w = 2.0, d = 1.4, h = 2.5, label = 'TICKETS · INFO', color = SFC.blue, stripes = [SFC.red, SFC.cream], wall = '#f4efe2', goods = 'tickets' } = {}) {
+export function kiosk(k, { w = 2.0, d = 1.4, h = 2.85, label = 'TICKETS · INFO', color = SFC.blue, stripes = [SFC.red, SFC.cream], wall = '#f4efe2', goods = 'tickets' } = {}) {
   const plaster = MAT.plaster(wall);
   k.add(rbox(w + 0.12, 0.14, d + 0.12, 0.03), MAT.stone('grey', 1), 0, 0.07, 0);
   // back and sides, the counter front below the hatch, posts each side of the hatch

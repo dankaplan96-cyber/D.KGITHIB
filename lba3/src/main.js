@@ -3348,6 +3348,11 @@ class Game {
     }, () => this.setState('play'), where === 'citadel' ? 'shop_title' : this.story.shops?.title(where) || 'a_shop_' + where);
   }
 
+  // ANSWERS-269: a thing he carries, picked to show someone, in the shops' panel (hud.js openShow); onPick back in play
+  openShow(titleKey, items, onPick, leaveKey) {
+    this.setState('shop');
+    this.hud.openShow(titleKey, items, (it) => { this.setState('play'); onPick(it); }, () => this.setState('play'), leaveKey);
+  }
   // a choice list (the story's travel menus); onPick(item) runs back in play
   openMenu(titleKey, items, onPick, opts) {
     this.setState('shop');
