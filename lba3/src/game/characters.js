@@ -562,15 +562,15 @@ const Q175_WOMEN = ['councilB', 'lharWoman', 'kira', 'lharWoman_b', 'tarra', 'ne
 const B175 = ['mira', 'pippa', 'odile', 'farmerB', 'farmerB_b', 'weaver', 'ilka', 'lharElder', 'bersimon', 'magus', 'hesk'];
 const G175 = ['doran', 'bram', 'hesk_g', 'yorna', 'councilC', 'farmerC', 'farmerC_b', 'desertTrader'];
 const F175 = { nara: '#f28a3c', nara_c: '#f28a3c', nara_b: '#e8843a', oku: '#d97c38', oku_b: '#d97c38', xil: '#f4964a', keeper: '#f0903e', keeper_b: '#f0903e', clerk: '#ee9446', clerk_b: '#ee9446', councilChair: '#f2883a' };
-// P210 (the user approved 1.12: the Wannies closer to LBA2): the original's adult Wannie stands 0.94 of Twinsen, not taller;
-// the models (cast_poly.py build_mole) a shorter round snout, a bigger skull set forward, round side ears, a real hood.
+// P210 (the user 1.12: "I want it like the original", the grey ones): LBA2's Wannie stands ~0.92 of Twinsen, not taller;
+// the models (cast_poly.py build_mole) its hooded body and long beak with buck teeth, grey-violet and pale taupe.
 // `?wannie210=old`: the 28.11 Wannies (their heights here and their models, assets/poly/<look>_w175.json)
 export const W210_OLD = typeof location !== 'undefined' && /[?&]wannie210=old\b/.test(location.search);
 export const W210 = ['zmole1', 'zmole1_b', 'zmole1_h', 'zmole2', 'zmole2_b', 'zmole2_h'];
 // P210, the Francos: the tube flat-topped as LBA2's (a can, not a dome); `?franco210=old`: the domed ones (<look>_f175.json)
 export const F210_OLD = typeof location !== 'undefined' && /[?&]franco210=old\b/.test(location.search);
 export const F210 = ['nara', 'nara_b', 'nara_c', 'oku', 'oku_b', 'xil', 'councilChair', 'clerk', 'clerk_b', 'keeper', 'keeper_b'];
-const W175 = W210_OLD ? { zmole1: 1.06, zmole1_b: 1.06, zmole2: 0.9, zmole2_b: 0.9 } : { zmole1: 0.94, zmole1_b: 0.94, zmole2: 0.84, zmole2_b: 0.84 };
+const W175 = W210_OLD ? { zmole1: 1.06, zmole1_b: 1.06, zmole2: 0.9, zmole2_b: 0.9 } : { zmole1: 0.92, zmole1_b: 0.92, zmole2: 0.84, zmole2_b: 0.84 };
 const HOOD175 = '#1e1a24';
 const C175_ROWS = {
   // 1 + 3: adult Quetches nearer Twinsen's and Zoé's build: a head 30 % bigger, fuller body and limbs, broader shoulders,
@@ -591,7 +591,8 @@ const C175_ROWS = {
   // 5: Joe the Elf a little smaller (his height only: the same model)
   joe: () => ({ joe: { height: 0.66 } }),
   // 7: Wannies taller, orange-brown fur; the hooded ones (below: *_h) for Zeelich's sunny surface
-  wannie: () => Object.fromEntries(Object.entries(W175).map(([n, h]) => [n, { height: h, skin: '#c4763c', lip: '#f2c46a' }])),
+  // (P210, the user 1.12: "like the original": LBA2's grey-violet body and a pale taupe face, hands and feet, an ochre mouth)
+  wannie: () => Object.fromEntries(Object.entries(W175).map(([n, h]) => [n, W210_OLD ? { height: h, skin: '#c4763c', lip: '#f2c46a' } : { height: h, skin: '#b3a7a3', lip: '#9b773f', tunic: '#675f6f' }])),
   // 8: Francos (our `esmer`) more orange, with big long eyes and a bigger mouth, the face rigid on the head (no sinking)
   franco: () => Object.fromEntries(Object.entries(F175).map(([n, c]) => [n, { skin: c, face175: true, neckAt: [1.36, 1.42] }])),
   // 9: Citadel's Rabbibunnies in LBA's everyday clothes: shirts and jackets to the hips over trousers, a knee dress, aprons,
@@ -617,7 +618,7 @@ const ARTHUR175 = { hem: 0.5, tunic: '#2a86ad', tunicTrim: '#1d5e7a', belt: '#d3
 const HEIGHT175 = { guard: 1.24, vguardG: 1.23, baldino: 1.2, vguard: 1.07 };
 for (const r of Object.values(C175_ROWS)) for (const [n, o] of Object.entries(r())) Object.assign(LOOKS[n], o, o.cp ? { cp: { ...(LOOKS[n].cp || {}), ...o.cp } } : {});
 for (const [n, h] of Object.entries(HEIGHT175)) LOOKS[n].height = h;
-for (const n of ['zmole1', 'zmole2']) LOOKS[n + '_h'] = { ...LOOKS[n], hood: HOOD175 };
+for (const n of ['zmole1', 'zmole2']) LOOKS[n + '_h'] = { ...LOOKS[n], hood: W210_OLD ? HOOD175 : '#3e3846' };   // (P210: the outdoor hood a darker grey-violet)
 LOOKS.arthur = { ...LOOKS.arthur, headS: 1.04, ...ARTHUR175, castAs: 'arthur' };
 LOOKS.blTrader = { ...LOOKS.desertTrader, poly: 'desertTrader' };
 // P177: a Wannie in the open on Zeelich's surface wears the dark hood: the placements ask for it by this (story/chapter2.js)

@@ -185,10 +185,7 @@ DET = {
     'bersimon': _edge(['torso'], 0.13, 1.41, 0.93, '#1f6a72', 4) + _edge(['skirt'], 0.15, 0.88, 0.36, '#1f6a72', 4),   # (off the middle: the beard hangs there)
     'magus': _edge(['torso'], 0.13, 1.41, 0.93, '#f2f2f2', 4) + _edge(['skirt'], 0.15, 0.88, 0.18, '#f2f2f2', 5),   # (off the middle: the beard hangs there)
     'lharElder': _edge(['torso'], 0.13, 1.41, 0.93, '#e8c060', 4) + _edge(['skirt'], 0.15, 0.88, 0.47, '#e8c060', 5),   # (off the middle: the beard hangs there)
-    # ---- Wannies
-    'zmole1': _btns(['robe0', 'robe1'], 0.0, (1.44, 1.31, 1.18), 0.018, '#d8c8a0'),
-    'zmole1_h': _btns(['robe0', 'robe1'], 0.0, (1.31, 1.18), 0.018, '#d8c8a0'),   # (zmole1 outdoors: the cowl covers the top one)
-    'zmole2_b': _btns(['robe0', 'robe1'], 0.0, (1.44, 1.31, 1.18), 0.018, '#c8b890'),
+    # ---- Wannies: none (P210, the user 1.12: "like the original": LBA2's Wannie wears nothing on its body)
     # ---- Francos (a tube robe between its bands: a wrapped front, a front edge, or buttons)
     'nara': _wrap(CAPS, 1.31, 0.74, '#b45838'),
     'nara_c': _wrap(CAPS, 1.31, 1.03, '#b45838'),
@@ -2713,10 +2710,11 @@ def build_bee(name):
 
 
 def build_mole(name):
-    # P210 (the pilot tester 29.11, the user approved 1.12: the Wannies closer to LBA2, our own model; the original's adult
-    # Wannie read for numbers only): a shorter, rounder snout (tip at 0.40 H, was 0.50), a bigger skull set a little forward
-    # and lower (the stoop), round ears at its sides, the robe a little fuller in front at the bottom, a real hood opening
-    # with a rim. W210_OLD=1 builds the 28.11 Wannie (the `?wannie210=old` models).
+    # P210 (the pilot tester 29.11; the user 1.12: "I want it like the original", the grey ones): LBA2's Wannie (the user's
+    # LBA2, bodies 194/323/342 read for numbers only), our own model: a tall rounded body, hood and hump in one; no neck: the
+    # head a long flat pale beak coming forward out of the hood's top (to 0.5 H), two cream buck teeth at its tip, two small
+    # bead eyes; no ears, no whiskers, no clothing on the base look; long arms, the hands at the knee; short legs, big feet.
+    # Grey-violet, a pale taupe face, hands and feet. W210_OLD=1 builds the 28.11 Wannie (the `?wannie210=old` models).
     old210 = bool(os.environ.get('W210_OLD'))
     # Zeelich's moles (bodies 194, 323, 327, 336: 0.94 of Twinsen's height): a robed pear of a body (±0.19 H, deep
     # ±0.16, from 0.24 H to the rounded top at 0.92 H), no neck: the head is a long pale snout reaching forward
@@ -2739,10 +2737,11 @@ def build_mole(name):
         k = smooth(hipsY - 0.1, hipsY + 0.25, y)
         return {kk: v for kk, v in (('hips', 1 - k), ('torso', k * (1 - hd)), ('head', k * hd)) if v > 0}
     secs = [(0.24, 0.17, 0.14), (0.26, 0.19, 0.16), (0.30, 0.19, 0.16), (0.4, 0.19, 0.16), (0.56, 0.185, 0.155), (0.65, 0.172, 0.15), (0.74, 0.15, 0.14), (0.82, 0.12, 0.12), (0.88, 0.08, 0.09), (0.92, 0.03, 0.04)]
-    fk = (lambda y: 1.0) if old210 else (lambda y: 1.0 + 0.22 * (1 - smooth(0.26, 0.62, y)))   # (P210: the pear fuller in front low down, LBA2's)
+    fk = lambda y: 1.0
     rings = [ring(y * H, hw * H, zf * fk(y) * H, -zf * H, BODY_N, 0.8) for y, hw, zf in secs]
     trimc = cp.get('trim') or (shade(apron, 0.78) if apron else shade(robe, 1.7))
-    bands = [(0.30 * H, trimc), (0.4 * H, apron), (9e9, robe)] if apron else [(0.30 * H, trimc), (9e9, robe)]
+    hemc_ = trimc if old210 else robe   # (P210: LBA2's Wannie has no hem band)
+    bands = [(0.30 * H, hemc_), (0.4 * H, apron), (9e9, robe)] if apron else [(0.30 * H, hemc_), (9e9, robe)]
     banded(b, 'robe', rings, bands, w_b, cap0=True, cap1=True)
     sec4 = [(y * H, hw * H, zf * fk(y) * H, -zf * H) for y, hw, zf in secs]
     rz = lambda x, y: ring_z(sec4, 0.8, x, y)
@@ -2756,10 +2755,12 @@ def build_mole(name):
                     break
             rr.append(ring(yy, hw * H * k, zf * fk(yy / H) * H * k, -zf * H * k, BODY_N, 0.8))
         loft(b.P(nm, col, w_b, 50), rr)
-    band('collar', trimc, 0.79 * H, 0.83 * H, 1.05)
-    if not apron:   # a belt with a brass buckle
-        band('belt', shade(robe, 0.62), 0.5 * H, 0.535 * H, 1.035)
-        box(b.P('buckle', '#c8a050', w_b, 30), -0.022 * H, 0.022 * H, 0.5 * H, 0.535 * H, 0.163 * H, 0.172 * H)
+    if old210:
+        band('collar', trimc, 0.79 * H, 0.83 * H, 1.05)
+    if not apron:   # a belt with a brass buckle (P210: none on LBA2's Wannie)
+        if old210:
+            band('belt', shade(robe, 0.62), 0.5 * H, 0.535 * H, 1.035)
+            box(b.P('buckle', '#c8a050', w_b, 30), -0.022 * H, 0.022 * H, 0.5 * H, 0.535 * H, 0.163 * H, 0.172 * H)
     else:   # the apron: a bib to the chest on straps, a pocket
         ys_b = [0.40 * H, 0.49 * H, 0.58 * H]
         xs_b = [[w * H * (i / 3 * 2 - 1) for i in range(4)] for w in (0.12, 0.10, 0.075)]
@@ -2767,18 +2768,27 @@ def build_mole(name):
         for sxx in (1, -1):
             surf_grid(b.P('strap', shade(apron, 0.85), w_b, 30), [[sxx * (0.055 - 0.014 * j * 0.0) * H + dx * H for dx in (-0.007, 0.007)] for j in range(4)], [0.58 * H, 0.64 * H, 0.70 * H, 0.77 * H], rz, 0.007 * H)
         surf_grid(b.P('pocket', shade(apron, 0.8), w_b, 30), [[-0.055 * H, 0.0, 0.055 * H]] * 3, [0.315 * H, 0.345 * H, 0.375 * H], rz, (0.006 if os.environ.get('CONNECT_OLD') else 0.002) * H)   # (CONNECT-1: on the apron, not 1.2 cm off it)
-    # the skull: a rounded cranium the snout grows from, ears on it
-    sk = b.P('skull', pale, 'head', 60)
     if old210:
-        skc, skr, skn = (0, 0.885 * H, 0.06 * H), 0.1 * H, (10, 7)
-        ears = [((sxx * 0.088 * H, 0.95 * H, 0.035 * H), (sxx * 0.095 * H, 0.95 * H, 0.04 * H), 0.034 * H) for sxx in (1, -1)]
-    else:   # (P210: LBA2's Wannie has a wide head, 0.25 H, set forward of the body, round ears out at its sides)
-        skc, skr, skn = (0, 0.872 * H, 0.09 * H), 0.116 * H, (12, 8)
-        ears = [((sxx * 0.112 * H, 0.915 * H, 0.075 * H), (sxx * 0.118 * H, 0.915 * H, 0.08 * H), 0.044 * H) for sxx in (1, -1)]
-    sphere(sk, skc, skr, *skn, (0.95, 0.93, 1.0))
-    for ec_, ei_, er_ in ears:
-        sphere(b.P('ear', pale, 'head', 60), ec_, er_, 7, 5, (0.45, 1.0, 0.9))
-        sphere(b.P('earIn', cp.get('earIn', '#e0a8a0'), 'head', 60), ei_, er_ * 0.65, 6, 4, (0.35, 0.95, 0.85))
+        # the skull: a rounded cranium the snout grows from, ears on it
+        sk = b.P('skull', pale, 'head', 60)
+        sphere(sk, (0, 0.885 * H, 0.06 * H), 0.1 * H, 10, 7, (0.95, 0.93, 1.0))
+        for sxx in (1, -1):
+            sphere(b.P('ear', pale, 'head', 60), (sxx * 0.088 * H, 0.95 * H, 0.035 * H), 0.034 * H, 7, 5, (0.45, 1.0, 0.9))
+            sphere(b.P('earIn', cp.get('earIn', '#e0a8a0'), 'head', 60), (sxx * 0.095 * H, 0.95 * H, 0.04 * H), 0.022 * H, 6, 4, (0.35, 0.95, 0.85))
+    else:
+        # the hood's top and the hump, in the body's cloth (or the outdoor hood's), over the beak's root: the body and the head
+        # read as one hooded mass, the beak coming out of it in front
+        hcol_ = L.get('hood') or robe
+        # (the user 1.12, on the first try: "the joint is a bit odd, soften it between the body and the snout"): the hood grows
+        # out of the body's top and runs forward over the beak's root as one soft sleeve, wider at the body and closing round
+        # the beak, its mouth a little flared; the beak comes out of it, no cap sitting on top
+        def w_hood(p):   # (the torso's at the body, the head's forward over the beak)
+            k = smooth(0.0, 0.12 * H, p[2])
+            return {kk: v for kk, v in (('torso', 1 - k), ('head', k)) if v > 0}
+        hs_ = b.P('hoodTop', hcol_, w_hood, 50)
+        tube(hs_, (0, 0.83 * H, -0.02 * H), (0, 0.885 * H, 0.08 * H), 0.135 * H, 0.112 * H, 16, squash=1.0)
+        tube(hs_, (0, 0.885 * H, 0.08 * H), (0, 0.9 * H, 0.165 * H), 0.112 * H, 0.1 * H, 16, squash=1.0, cap=False)
+        tube(hs_, (0, 0.9 * H, 0.165 * H), (0, 0.901 * H, 0.18 * H), 0.1 * H, 0.104 * H, 16, squash=1.0, cap=False)
     if cp.get('minerCap') and L.get('hat'):
         # CAST-POLISH-ISLES (zmole1_b): a miner's cap on the crown between the ears (they come out at its sides), a band, a
         # peak over the snout's root and a lamp on its front; the hat's hex, the band and the lamp's housing darker multiples
@@ -2798,40 +2808,32 @@ def build_mole(name):
             sphere(b.P('hood', hc_, 'head', 45), (0, 0.905 * H, 0.02 * H), 0.122 * H, 12, 8, (1.0, 1.0, 0.92))
             loft(b.P('cowl', hc_, w_b, 45), [ell(0.86 * H, 0.105 * H, 0.1 * H, 14, cz=0.0), ell(0.8 * H, 0.165 * H, 0.15 * H, 14, cz=0.0), ell(0.74 * H, 0.2 * H, 0.17 * H, 14, cz=0.0)])
         else:
-            # P210 (the user's photo 1.12: "the head and the hood look very bad close up": a flat black cap): a hood with an opening
-            # round the face (its front cut away, the ears inside it), a rolled rim in a lighter cloth round the opening, and the
-            # cowl falling over the shoulders in soft folds
-            hcen, hr = (0, 0.895 * H, 0.075 * H), 0.138 * H
-            hd = b.P('hood', hc_, 'head', 45)
-            sphere(hd, hcen, hr, 14, 9, (1.0, 1.0, 0.95), exact=True)
-            cutz = hcen[2] + hr * 0.95 * 0.42
-            hd.f = [f for f in hd.f if sum(hd.v[i][2] for i in f) / len(f) < cutz or sum(hd.v[i][1] for i in f) / len(f) > hcen[1] + hr * 0.72]
-            # the rim: a ring where the opening was cut (the sphere's section at z = cutz), rolled, from under the chin over the brow
-            rr_ = hr * math.sqrt(max(0.05, 1 - ((cutz - hcen[2]) / (hr * 0.95)) ** 2))
-            rim = [(rr_ * 1.02 * math.cos(t), hcen[1] + rr_ * 1.02 * math.sin(t), cutz + 0.004 * H) for t in [2 * math.pi * k / 16 for k in range(16)]]
-            rimo = [(x * 1.12, hcen[1] + (y - hcen[1]) * 1.12, z - 0.012 * H) for x, y, z in rim]
-            rimc = shade(hc_, 1.35)
-            loft(b.P('hoodRim', rimc, 'head', 60), [rimo, rim, [(x * 0.97, hcen[1] + (y - hcen[1]) * 0.97, z + 0.006 * H) for x, y, z in rim]])
+            # (P210, LBA2's: the hood is the body's own top; outdoors it is the darker cloth, the cap above, and a cowl over the
+            # shoulders in soft folds)
             def fold_(r_, amp):
                 return [(x * (1 + amp * math.sin(5 * 2 * math.pi * k / len(r_))), y, z * (1 + amp * math.sin(5 * 2 * math.pi * k / len(r_)))) for k, (x, y, z) in enumerate(r_)]
-            loft(b.P('cowl', hc_, w_b, 45), [ell(0.85 * H, 0.112 * H, 0.105 * H, 16, cz=0.02 * H), fold_(ell(0.8 * H, 0.172 * H, 0.156 * H, 16, cz=0.01 * H), 0.03), fold_(ell(0.735 * H, 0.208 * H, 0.18 * H, 16, cz=0.0), 0.05)])
+            loft(b.P('cowl', hc_, w_b, 45), [ell(0.9 * H, 0.13 * H, 0.12 * H, 16, cz=0.01 * H), fold_(ell(0.82 * H, 0.185 * H, 0.168 * H, 16, cz=0.0), 0.03), fold_(ell(0.74 * H, 0.205 * H, 0.178 * H, 16, cz=0.0), 0.05)])
     tf = b.P('tuft', shade(pale, 0.8), 'head', 40)
-    for k in range(cp.get('tufts', 3)):
+    for k in range(cp.get('tufts', 3) if old210 else 0):
         a = (k - (cp.get('tufts', 3) - 1) / 2) * 0.55
         tube(tf, (math.sin(a) * 0.02 * H, 0.962 * H, 0.04 * H), (math.sin(a) * 0.045 * H, 0.99 * H + 0.008 * H * (k % 2), 0.01 * H), 0.014 * H, 0.002 * H, 4, cap=False)
     # the snout: from the front of the skull, forward and a little down, pale; the lip under it, a dark nose at its tip
     if old210:
         sp = [(0, 0.86 * H, 0.08 * H), (0, 0.875 * H, 0.22 * H), (0, 0.87 * H, 0.38 * H), (0, 0.855 * H, 0.5 * H)]
         sr, sn_n, ztip, lipz = [0.085 * H, 0.06 * H, 0.04 * H, 0.014 * H], 9, 0.5, (0.12, 0.42)
-    else:   # (P210: shorter and rounder, LBA2's: the head and snout 0.32 H long, the tip at 0.40 H)
-        sp = [(0, 0.855 * H, 0.1 * H), (0, 0.865 * H, 0.21 * H), (0, 0.86 * H, 0.32 * H), (0, 0.85 * H, 0.4 * H)]
-        sr, sn_n, ztip, lipz = [0.092 * H, 0.072 * H, 0.05 * H, 0.02 * H], 11, 0.4, (0.13, 0.34)
+    else:   # (P210, LBA2's: the beak from the hood's top, level and long, to 0.5 H, deep at its root, flat toward the tip)
+        sp = [(0, 0.9 * H, 0.1 * H), (0, 0.905 * H, 0.23 * H), (0, 0.893 * H, 0.37 * H), (0, 0.872 * H, 0.5 * H)]
+        sr, sn_n, ztip, lipz = [0.092 * H, 0.078 * H, 0.055 * H, 0.024 * H], 12, 0.5, None
     sn = b.P('snout', pale, 'head', 50)
     for i in range(3):
         tube(sn, sp[i], sp[i + 1], sr[i], sr[i + 1], sn_n, squash=0.8)
-    tube(b.P('lip', lip, 'head', 50), (0, 0.83 * H, lipz[0] * H), (0, 0.835 * H, lipz[1] * H), 0.04 * H, 0.008 * H, 7, squash=0.5)
-    sphere(b.P('nose', '#3a2a30', 'head', 60), (0, sp[-1][1], (ztip + 0.005) * H), (0.019 if old210 else 0.024) * H, 7, 5, (1.0, 0.9, 1.0))
-    for sxx in (1, -1):   # whiskers
+    if old210:
+        tube(b.P('lip', lip, 'head', 50), (0, 0.83 * H, lipz[0] * H), (0, 0.835 * H, lipz[1] * H), 0.04 * H, 0.008 * H, 7, squash=0.5)
+        sphere(b.P('nose', '#3a2a30', 'head', 60), (0, sp[-1][1], (ztip + 0.005) * H), 0.019 * H, 7, 5, (1.0, 0.9, 1.0))
+    else:   # two cream buck teeth hanging from the beak's tip (LBA2's)
+        for sxx in (1, -1):
+            tube(b.P('tooth', '#e3cba3', 'head', 40), (sxx * 0.013 * H, 0.86 * H, 0.47 * H), (sxx * 0.015 * H, 0.818 * H, 0.478 * H), 0.012 * H, 0.005 * H, 6)
+    for sxx in ((1, -1) if old210 else ()):   # whiskers
         for k in (-1, 0, 1):
             wz_ = 0.33 if old210 else 0.28
             tube(b.P('whisker', shade(pale, 0.5), 'head', 20), (sxx * 0.034 * H, 0.858 * H + k * 0.008 * H, wz_ * H), (sxx * 0.13 * H, 0.858 * H + k * 0.03 * H, (wz_ + 0.015) * H), 0.0032 * H, 0.0008 * H, 3, cap=False)
@@ -2848,7 +2850,8 @@ def build_mole(name):
     # the eyes: a bead on each side of the snout, a heavy lid and a brow; mole1's are small, mole2's a little larger
     ew = cp.get('eyeW', 0.018) * H
     for sxx in (1, -1):
-        ec = Vector((sxx * snout_x(0.2 * H, 0.895 * H), 0.895 * H, 0.2 * H))
+        ez_, ey_ = (0.2 * H, 0.895 * H) if old210 else (0.29 * H, 0.915 * H)   # (P210: small beads on the beak, past the hood's edge)
+        ec = Vector((sxx * snout_x(ez_, ey_), ey_, ez_))
         nrm = Vector((sxx * 0.9, 0.35, 0.12)).normalized()
         a2 = (Vector((0, 1, 0)) - nrm * nrm.y).normalized()   # up along the snout's side
         a1 = a2.cross(nrm).normalized()                       # (a1 x a2 = nrm: the polygons face outward; a1 points back on the left side, forward on the right)
@@ -2870,12 +2873,12 @@ def build_mole(name):
         flat_poly(b.P('glint', '#f4f0ee', 'head', 30), glint, nrm)
         b.P('lid', shade(pale, cp.get('lidShade', 0.5)), 'head', 30).add(lid, [list(t) for t in strip_tris(len(lid))])
         bw = cp.get('browS', 1.0)
-        tube(b.P('brow', cp.get('browCol') or shade(pale, 0.78), 'head', 40), (sxx * 0.04 * H, 0.93 * H, 0.125 * H), (sxx * 0.056 * H, 0.918 * H, 0.268 * H), 0.012 * H * bw, 0.007 * H * bw, 5)
+        if old210: tube(b.P('brow', cp.get('browCol') or shade(pale, 0.78), 'head', 40), (sxx * 0.04 * H, 0.93 * H, 0.125 * H), (sxx * 0.056 * H, 0.918 * H, 0.268 * H), 0.012 * H * bw, 0.007 * H * bw, 5)
         if cp.get('lashes'):
             for j in range(3):
                 tube(b.P('lash', shade(pale, 0.4), 'head', 30), tuple(ec + nrm * 0.004 * H + a1 * (fw * ew * (0.7 + 0.35 * j)) + a2 * ew * 0.4), tuple(ec + nrm * 0.016 * H + a1 * (fw * ew * (1.0 + 0.5 * j)) + a2 * ew * 1.5), 0.003 * H, 0.001 * H, 3, cap=False)
     # the talking mouth: a long lens down each side of the snout (facing outward), shut to a dark line, opening as it speaks
-    zc_, hwz, cy, hhm = (0.275 * H, 0.125 * H, 0.855 * H, 0.016 * H) if old210 else (0.235 * H, 0.095 * H, 0.852 * H, 0.016 * H)
+    zc_, hwz, cy, hhm = (0.275 * H, 0.125 * H, 0.855 * H, 0.016 * H) if old210 else (0.37 * H, 0.1 * H, 0.868 * H, 0.016 * H)
     lens_ = []
     for sxx in (1, -1):
         lo, up = [], []
@@ -2891,9 +2894,10 @@ def build_mole(name):
         if sxx > 0:
             poly = list(reversed(lo)) + up
         lens_.append(poly)
-    b.mouth((0.0, cy, zc_), [(lens_[0], cp.get('lipIn', '#4a1a22')), (lens_[1], cp.get('lipIn', '#4a1a22'))], rest=0.3, drop=-0.4 * hhm, tilt=0.0)
+    mcol_ = cp.get('lipIn', '#4a1a22') if old210 else '#9b773f'   # (P210: LBA2's ochre mouth line)
+    b.mouth((0.0, cy, zc_), [(lens_[0], mcol_), (lens_[1], mcol_)], rest=0.3, drop=-0.4 * hhm, tilt=0.0)
     # arms: long and pale, hanging well out from the sides; a cuff, a spade of a hand with digging claws and a thumb
-    claw = shade(pale, 0.45)
+    claw = shade(pale, 0.45) if old210 else '#e3cba3'   # (P210: cream claws, LBA2's)
     for s, sx in (('L', 1), ('R', -1)):
         sh, el, hd = bp('sh' + s), bp('el' + s), bp('hand' + s)
         out = lambda p, k: (p[0] + sx * k * H, p[1], p[2] + 0.06 * H)
@@ -2902,7 +2906,7 @@ def build_mole(name):
         # 5 cm apart when he gestured)
         tube(b.P('upper' + s, robe, lambda p, s=s, e=el[1]: {'sh' + s: 1 - smooth(e + 0.09, e + 0.005, p[1]), 'el' + s: smooth(e + 0.09, e + 0.005, p[1])}, 50), a0, e2, 0.055, 0.045, 8)
         tube(b.P('fore' + s, pale, 'el' + s, 50), e2, h2, 0.045, 0.04, 8)
-        tube(b.P('cuff' + s, trimc, 'el' + s, 40), lerp(e2, h2, -0.02), lerp(e2, h2, 0.14), 0.05, 0.048, 8)
+        if old210: tube(b.P('cuff' + s, trimc, 'el' + s, 40), lerp(e2, h2, -0.02), lerp(e2, h2, 0.14), 0.05, 0.048, 8)
         pc = (h2[0], h2[1] - 0.03, h2[2])
         hnd = b.P('hand' + s, pale, 'hand' + s, 50)
         sphere(hnd, pc, 0.045, 7, 5, (0.8, 1.2, 1.0))
