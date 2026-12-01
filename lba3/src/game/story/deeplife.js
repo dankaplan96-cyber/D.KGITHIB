@@ -72,7 +72,9 @@ export class UndergroundLife extends ChapterBase {
     let key = null;
     if (CREW[id] && k === 'home') {
       const n = (npc._dpN = (npc._dpN ?? -1) + 1);
-      key = n % 2 ? `${id}_home_2` : id === 'dp_tolli' ? (f.c3_veskHelped ? 'dp_tolli_home_helped' : 'dp_tolli_home') : `${id}_home`;
+      // (VESK-CELL: left for the guards, Vesk writes the crew his note about the second loop once Twinsen has visited
+      //  his cell, epilogue.js talkFirst: ep_vcell)
+      key = n % 2 ? `${id}_home_2` : id === 'dp_tolli' ? (f.c3_veskHelped || f.ep_vcell ? 'dp_tolli_home_helped' : 'dp_tolli_home') : `${id}_home`;
     } else if (id === 'baldino' && (k === 'shell' || k === 'core') && !g.room) {
       key = k === 'core' ? 'dp_bal_core' : f.c3_sendell ? 'dp_bal_shell2' : f.c3_cooled ? 'dp_bal_shell1' : 'dp_bal_shell0';
     } else if (id === 'vesk' && k === 'core' && g.room?.id === 'c3core' && f.c3_fight && !f.c3_turned) {

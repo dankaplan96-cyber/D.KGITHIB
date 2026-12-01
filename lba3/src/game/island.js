@@ -24,6 +24,7 @@ import { PROPS, CLIFFS_TOP } from './citadel-layout.js';
 import { streetDist } from './town.js';
 import './text/world.js';
 import { HATCHES } from './sewers.js';
+import { signCol } from './signcol.js';   // (WORLD-SENSE P229: the board's own thin collider)
 import { f58, COVER58 } from './fight58.js';
 import { TOWN_FLAT, PROM, PROM_H, PROM_WALLS, PROM_STAIR, PLAZA, LAWN, PIPE_METER, PROM_EDGE } from './citadel-layout.js';
 
@@ -535,6 +536,11 @@ function signpost(W, parent, x, z, ry, key, draw) {
   const back = mesh(g, cached('signq', () => new THREE.PlaneGeometry(1.2, 0.58)), face, 0, 1.78, 0.05, Math.PI, { cast: false });
   void front; void back;
   W.physics.add({ type: 'cyl', x, z, r: 0.2, top: y + 2.2, seeThrough: true });
+  // (WORLD-SENSE P229: the 1.25 m board at his head's height reached 0.6 m past the post's collider: he walked into it)
+  // (release round 1.12, tests/dinofly-stuck.mjs A3: the box 0.09 off the post's middle, 0.07 deep, left the post's 0.2 m
+  //  cylinder 4 cm proud of its back face, a bump he caught on walking along the board by the Dino-Fly; centred on the post,
+  //  as deep as the post, the faces meet the cylinder flush)
+  signCol((c) => W.physics.add(c), x, z, 0.64, 0.2, ry, y + 2.1, { bottom: y + 1.42 });
   W.signs.push({ x, z, key });
   return g;
 }

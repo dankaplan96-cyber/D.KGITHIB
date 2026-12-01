@@ -42,6 +42,7 @@ import { MAT, M, TEX, rbox, cyl, sphere, torus, lathe, plane, pipe, canvasTex, s
 import * as P from './props.js';
 import { textures, cloneTex, stepMat } from '../engine/textures.js';
 import { pumpDoors, pumpExit } from './pumproom.js';
+import { S231, buildHall231, buildVault231, buildStreet231 } from './sewers231.js';   // (SEWERS-231: Fosse's sluice, on by default; ?sewers231=old: nothing of it built)
 
 export const SEWER_AT = { sewer: { x: 5800, z: 0 }, sewervault: { x: 5880, z: 0 }, sewerglobe: { x: 5960, z: 0 } };
 // DOORS-LBA2 #1-#5: LBA2's two lift hatches (its scenes 42 and 48 → 17), in our Citadel's metres. The lower town's
@@ -54,7 +55,7 @@ export const HATCHES = {
   terrace: { id: 'terrace', x: -25.1, z: -31.5, S: 0.7, rails: false, entry: 'terrace', exit: 'sewer-stoneup', hall: { x: -12.4, z: -10.75 } },
 };
 export const HATCH = HATCHES.street;
-export const SEWER = { hatch: null, hatches: {}, hall: null, vault: null, globe: null };
+export const SEWER = { hatch: null, hatches: {}, hall: null, vault: null, globe: null, s231: null, s231v: null, s231s: null };
 
 // ------------------------------------------------------------------ materials (dark, muted; colour only in the water and lamps)
 const std = (map, color, rough, tile, extra = {}) => { const m = new THREE.MeshStandardMaterial({ map, color, roughness: rough, ...extra }); m.userData.tile = tile; return m; };
@@ -205,7 +206,8 @@ function buildHall(scene, physics) {
 
   // ---- the water: one plane over the whole basin, drifting slowly
   const wm = waterM();
-  { const g = new THREE.PlaneGeometry(W, D); g.rotateX(-Math.PI / 2); const m = new THREE.Mesh(g, wm); m.position.set(0, WY, 0); m.receiveShadow = true; B.group.add(m); }
+  let waterMesh;
+  { const g = new THREE.PlaneGeometry(W, D); g.rotateX(-Math.PI / 2); const m = waterMesh = new THREE.Mesh(g, wm); m.position.set(0, WY, 0); m.receiveShadow = true; B.group.add(m); }
   wm.map.repeat.set(W / 6, D / 6);
   R.updaters.push((dt, t) => { wm.map.offset.set(t * 0.012, t * 0.007); });
 
@@ -504,7 +506,7 @@ function buildHall(scene, physics) {
     k.add(blueRocks(), softMat, x, y, z, x, { sx: s, sy: s, sz: s });
     B.ccol(x, z, 0.42 * s, y + 0.6 * s);
   }
-  for (let z = -2.9; z < 11; z += 1.15) if (z < 4.2 || z > 6.8) spikedRing(k, -11.45, 0, z, z);
+  for (let z = -2.9; z < 11; z += 1.15) if ((z < 4.2 || z > 6.8) && !(S231 && z > 1.6 && z < 4.1)) spikedRing(k, -11.45, 0, z, z);   // (SEWERS-231: none where its water stairs go down)
   for (const [a, b] of slabs) for (let x = a + 0.4; x < b - 0.2; x += 1.25) spikedRing(k, x, 0, 9.75, x);
   for (let z = -6.4; z < 9; z += 1.4) { spikedRing(k, 6.65, 0, z, z); if (z > -5 && z < 1 || z > 4) spikedRing(k, 8.35, 0, z, -z); }
   for (let x = -4.6; x < 4.8; x += 1.3) spikedRing(k, x, ISL, 7.8, x);
@@ -549,6 +551,7 @@ function buildHall(scene, physics) {
     splash() {},   // (DOORS-LBA2 #8: the drop lands on the platform now, no water)
   };
   for (const L of Object.values(doors)) L.apply(0);
+  if (S231) R.s231 = buildHall231({ B, k, R, mass, stairs, water: waterMesh, PLAT, U, ISL, capM });   // (SEWERS-231: the sluice, the footing, the locker)
   return B.finish();
 }
 
@@ -627,6 +630,7 @@ function buildVault(scene, physics) {
   for (let x = DOOR + 1.6; x < W / 2 - 0.3; x += 0.7) spikedRing(k, x, 0, D / 2 - 0.25, x);
   for (let z = -0.3; z < D / 2 - 0.4; z += 0.7) spikedRing(k, W / 2 - 0.25, 0, z, z);
   B.light('#9aa8b4', 1.8, 12, -1, 2.8, 0.5);
+  if (S231) R.s231 = buildVault231({ B, R, BZ });   // (SEWERS-231: the sluice crank under Arthur's chalk)
   R.vault = {
     chest: { ...B.world(CH.x, CH.z + CH.d / 2 + 0.75), y: DA.h, face: Math.PI, at: B.world(CH.x, CH.z) },
     setChest(open) { lid.rotation.x = open ? -1.75 : 0; inside.visible = !open; },
@@ -713,6 +717,7 @@ function buildGlobeRoom(scene, physics) {
 export function buildSewerRooms(scene, physics) {
   const sewer = buildHall(scene, physics), sewervault = buildVault(scene, physics), sewerglobe = buildGlobeRoom(scene, physics);
   SEWER.hall = sewer.hall; SEWER.vault = sewervault.vault; SEWER.globe = sewerglobe.globe;
+  SEWER.s231 = sewer.s231 || null; SEWER.s231v = sewervault.s231 || null;   // (SEWERS-231; null with ?sewers231=old)
   return { sewer, sewervault, sewerglobe };
 }
 
@@ -769,6 +774,7 @@ function chain(k, m, x, y0, y1, z, ry = 0) {
 export function buildSewerHatch(scene, physics, world) {
   for (const def of Object.values(HATCHES)) SEWER.hatches[def.id] = buildHatch(scene, physics, world, def);
   SEWER.hatch = SEWER.hatches.street;
+  if (S231) SEWER.s231s = buildStreet231(physics, world);   // (SEWERS-231: the Water Works' key box on Fosse's office, by the street hatch)
   return SEWER.hatch;
 }
 function buildHatch(scene, physics, world, def) {

@@ -10,7 +10,7 @@
 //   - the inventory has a Close button; a phone: the touch buttons step aside in menus and dialogue, the inventory
 //     has a button, long messages wrap inside the window, the pause button clears the life bar
 // Automated runtime only (SwiftShader, headless Chromium).
-import { launch, open, menu, checker, watch, URL0 } from './lib/boot.mjs';
+import { launch, open, menu, checker, watch, URL0, skipSetup248 } from './lib/boot.mjs';
 import { chromium } from '/opt/node-tools/node_modules/playwright/index.mjs';
 const { check, done } = checker();
 const { browser, page } = await launch({ width: 1280, height: 720 });
@@ -205,6 +205,7 @@ await browser.close();
 {
   const b2 = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   const ctx = await b2.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  await skipSetup248(ctx);   // (SETUP-248: tests/lib/boot.mjs)
   // (P157: settings stored before CONTROLS-157 — no camera tuning in them: they load with its defaults)
   await ctx.addInitScript(() => { if (!sessionStorage.getItem('p157')) { sessionStorage.setItem('p157', '1'); localStorage.setItem('sunshard_settings_v1', JSON.stringify({ lang: 'en', controls: 'classic', camera: 'follow', music: 0.3, sfx: 0.7, camDistV2: 1, camDistV3: 1 })); } });
   const ph = await ctx.newPage(); watch(ph);

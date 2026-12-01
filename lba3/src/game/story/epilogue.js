@@ -24,6 +24,8 @@ export class Epilogue extends ChapterBase {
   // mill, Pim holding the dome's mirror, Yorna's village in the monks' camp; and Doran, Baldino, Nara and Oku were not
   // in the world at all. (Each spot is read from its own area: an area not built yet makes him wait for it, refreshCast.)
   place(id) {
+    // (VESK-CELL: the council guard at the holding room's bars is the epilogue's own; nobody before it)
+    if (id === 'vc_guard') { if (!this.on()) return null; const s = this.game.rooms.zcell?.npcSpots?.guard; return s ? { ...s } : null; }
     if (!this.on()) return undefined;
     const g = this.game, R = g.rooms, W = g.world;
     const H = R.house?.npcSpots || {};
@@ -31,7 +33,10 @@ export class Epilogue extends ChapterBase {
     switch (id) {
       case 'zoe': return H.zoe || undefined;
       case 'arthur': return H.arthur || undefined;
-      case 'vesk': case 'guard': case 'worker': return null;
+      // VESK-CELL (P259): Vesk waits in the council house's holding room on Zeelich for the Twin Council's judgement (the
+      // end card); before, he was nowhere after the ending. (Read from the room: he waits hidden until it is built.)
+      case 'vesk': { const s = R.zcell?.npcSpots?.vesk; return s ? { ...s } : null; }
+      case 'guard': case 'worker': return null;
       // Citadel: the well, the water office, the harbour, the street
       case 'gilbert': return { x: W.well.x + 2.2, z: W.well.z + 1.4, a: Math.atan2(-1, 1.4), anim: 'wipe' };
       case 'mira': return R.office?.npcSpots?.mira;
@@ -116,6 +121,31 @@ export class Epilogue extends ChapterBase {
     this.game.updateObjective();
   }
 
+  // ---------------------------------------------------------------- VESK-CELL (status P259)
+  // After the ending Vesk can be visited in the council house's holding room on Zeelich (zcell.js; its door is the council
+  // house's street door, doors() below). One talk that follows VESK-CHOICE (c3_veskHelped): pulled clear, a grudging
+  // thanks, the shield's readings he asked for, a little respect; left for the guards, bitter, and the crack: he writes the
+  // crew a note about the second coolant loop (deeplife.js: Tolli has it). Then one short line each time after (ep_vcell,
+  // saved). A council guard at the bars has one line. The journal points there after the dinner until the visit.
+  npcDefs() {
+    const s = this.game.regions?.built?.('zcell')?.npcSpots?.guard;
+    // (dress 0: the council guard's own uniform, keeper_b's, set here so nobody else's numbered dress moves: DRESS-1)
+    return [{ id: 'vc_guard', name: 'n_vc_guard', char: 'keeper_b', dress: 0, color: '#9098e0', ...(s ? { x: s.x, z: s.z, angle: s.a } : { x: 0, z: 0, angle: 0, pending: true }) }];
+  }
+  cellProps() { this.game.regions?.built?.('zcell')?.setReadings?.(this.on() && !!this.f.c3_veskHelped); }
+  regionBuilt(ids) { if (ids.includes('zcell')) this.cellProps(); }
+  talkFirst(npc) {
+    if (!this.on() || this.game.room?.id !== 'zcell') return false;
+    const id = npc.def.id, f = this.f, helped = !!f.c3_veskHelped;
+    if (id === 'vc_guard') { this.chain([['vc_guard', 'ep_vc_guard']]); return true; }
+    if (id !== 'vesk') return false;
+    if (f.ep_vcell) { this.chain([['vesk', helped ? 'ep_vc_h_again' : 'ep_vc_l_again']]); return true; }
+    const done = () => { f.ep_vcell = true; this.game.save(false); };
+    if (helped) this.chain([['vesk', 'ep_vc_h1'], ['hero', 'ep_vc_tw_h'], ['vesk', 'ep_vc_h2'], ['vesk', 'ep_vc_h3'], ['vesk', 'ep_vc_h4']], done);
+    else this.chain([['vesk', 'ep_vc_l1'], ['hero', 'ep_vc_tw_l'], ['vesk', 'ep_vc_l2'], ['vesk', 'ep_vc_l3'], ['vesk', 'ep_vc_l4']], done);
+    return true;
+  }
+
   talk(npc) {
     if (!this.on()) return false;
     // (VESK-CHOICE: pulled clear at the core, Vesk sends Baldino corrections from his cell)
@@ -125,7 +155,7 @@ export class Epilogue extends ChapterBase {
     this.chain([[npc.def.id, key]]);
     return true;
   }
-  applyFlags() { this.game.world.bunting?.setVisible(this.on()); if (this.on()) this.game.world.station?.setActive?.(true); } // (the bore runs as a shield: the heat posts glow again)
+  applyFlags() { this.game.world.bunting?.setVisible(this.on()); if (this.on()) this.game.world.station?.setActive?.(true); this.cellProps(); } // (the bore runs as a shield: the heat posts glow again; VESK-CELL: his readings pinned up)
   // (Citadel's town doors, and the two rooms where someone waits with a word after the ending: Baldino's workshop on
   //  Zeelich and Sefa's dome in the Hamalayi; their doors belonged to their chapters only, so Baldino stood at his bench
   //  behind a door with no prompt. Their exits are the chapters' own: Story.exitTo looks back through them.)
@@ -135,6 +165,9 @@ export class Epilogue extends ChapterBase {
     if (M?.observatory && RG.has('obsv')) out.push({ region: 'hamalayi', x: M.observatory.door.x, z: M.observatory.door.z, r: 1.0, room: 'obsv' });
     // (LIGHTHOUSE-OPEN: the lamp room, where Zoé broadcast and Arthur read the needle; its way out: exitTo below)
     if (RG.has('lighttop')) out.push({ x: LIGHTHOUSE_DOOR.x, z: LIGHTHOUSE_DOOR.z, r: 1.0, room: 'lighttop' });
+    // (VESK-CELL: the council house's street door, in free roam: the holding room where Vesk waits. Chapter 9's cloud
+    //  lift behind the same door is that chapter's own, council.js doors)
+    if (Z && this.f.ep_dinner && RG.has('zcell')) out.push({ region: 'zeelich', x: Z.councilDoor.x, z: Z.councilDoor.z, r: 1.0, room: 'zcell' });
     return out;
   }
   // the lamp room after the ending: the microphone Zoé warned the island through, Arthur's chalk on the dial
@@ -145,12 +178,26 @@ export class Epilogue extends ChapterBase {
   }
   // (out of the lamp room onto the headland: chapter 10's exit answers only in chapter 10, and chapter 3's sends Zoé's
   //  broadcast back to the workshop)
-  exitTo(to) { return to === 'outdoor-lighthouse' ? { x: LIGHTHOUSE_DOOR.x, z: LIGHTHOUSE_DOOR.z + 2.2, a: 0 } : null; }
+  // (VESK-CELL: out of the holding room onto Zeelich's street, before the council house's door facing the street, as
+  //  council.js's 'up-down')
+  exitTo(to) {
+    if (to === 'zcell-out') {
+      const Z = this.game.rooms.zeelich; if (!Z) return null;
+      const d = Z.councilDoor, s = Z.street, l = Math.hypot(s.x - d.x, s.z - d.z) || 1;
+      return { room: 'zeelich', x: d.x + ((s.x - d.x) / l) * 1.8, z: d.z + ((s.z - d.z) / l) * 1.8, a: Math.atan2(s.x - d.x, s.z - d.z) };
+    }
+    return to === 'outdoor-lighthouse' ? { x: LIGHTHOUSE_DOOR.x, z: LIGHTHOUSE_DOOR.z + 2.2, a: 0 } : null;
+  }
   interact(it) {
     if (it.kind !== 'epMic') return false;
     this.chain([['hero', 'ep_lighthouse']]);
     return true;
   }
   objective() { return this.goal(this.f.ep_dinner ? 'ep_obj_free' : 'ep_obj_home'); }
-  journal() { return [{ key: 'ep_j_home', done: !!this.f.ep_dinner }]; }
+  journal() {
+    const f = this.f, out = [{ key: 'ep_j_home', done: !!f.ep_dinner }];
+    // (VESK-CELL: after the dinner, where he is held, until the visit; then what he said)
+    if (f.ep_dinner) out.push({ key: f.ep_vcell ? (f.c3_veskHelped ? 'ep_j_vcell_h' : 'ep_j_vcell_l') : 'ep_j_vcell', done: !!f.ep_vcell });
+    return out;
+  }
 }

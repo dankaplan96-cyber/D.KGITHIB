@@ -240,7 +240,10 @@ for (const C of CASES) {
       out.offAgain = +Math.hypot(n.pos.x - mark.x, n.pos.z - mark.z).toFixed(2);
       const h = G.hero, hp = h.pos.clone();
       if (C.household || (G.room && !G.room.outdoor)) { out.left = 'room'; const e = G.room.exits.find((x) => !x.room) || G.room.exits[0]; P.through(e.x, e.z); }
-      else { out.left = 'far'; const m2 = n.placed, dx = h.pos.x - m2.x, dz = h.pos.z - m2.z, l = Math.hypot(dx, dz) || 1; h.pos.x = m2.x + (dx / l) * 55; h.pos.z = m2.z + (dz / l) * 55; G.step(0.2); }
+      // (POPIN-240: 55 m off he may still see them — they go back on the mark once neither they nor it is in sight:
+      //  he turns his back on them, the camera with him; ?popin240=old: at once, as before)
+      else { out.left = 'far'; const m2 = n.placed, dx = h.pos.x - m2.x, dz = h.pos.z - m2.z, l = Math.hypot(dx, dz) || 1; h.pos.x = m2.x + (dx / l) * 55; h.pos.z = m2.z + (dz / l) * 55; G.step(0.2);
+        if (Math.hypot(n.pos.x - mark.x, n.pos.z - mark.z) >= 0.01) { out.waitedInSight = true; h.angle = Math.atan2(dx, dz); h.sync(); if (G.camRig.lba) G.camRig.lba.init = false; for (let i = 0; i < 30 && Math.hypot(n.pos.x - mark.x, n.pos.z - mark.z) >= 0.01; i++) G.step(0.1); } }
       out.goneOnMark = +Math.hypot(n.pos.x - mark.x, n.pos.z - mark.z).toFixed(3);
       out.household = !!C.household;
       return out;

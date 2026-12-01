@@ -47,6 +47,7 @@ import { ZHOMES, ZHOME_AT, buildZHome } from './zhomes.js';
 import { IHOME_IDS, IHOME_AT, buildIHome } from './ihomes.js';
 import { HAM_ROOMS, HAM_AT, buildHamRoom } from './hamrooms.js';
 import { buildZTerminalRoom } from './zterminal.js';
+import { ZCELL_AT, buildZCell } from './zcell.js';   // (VESK-CELL: the council house's holding room on Zeelich, after the ending)
 import { buildTerminalRoom } from './terminal.js';
 import { buildOtrBarRoom } from './otrbar.js';
 import { buildOtrHotelRoom } from './otrhotel.js';
@@ -89,6 +90,7 @@ AT.pumproom = [PUMPROOM_AT.x, PUMPROOM_AT.z];
 for (const [k, v] of Object.entries(P68_ROOMS)) AT[k] = [v.x, v.z];   // (#68: the tavern and the Library, Principal Island's blockout)
 AT.cschool = [CSCHOOL_AT.x, CSCHOOL_AT.z]; REF.cschool = 70;
 AT.esmerbase = [ESMER_EB.baseAt.x, ESMER_EB.baseAt.z]; AT.esmerdorm = [ESMER_EB.dormAt.x, ESMER_EB.dormAt.z]; AT.esmerlobby = [ESMER_EB.lobbyAt.x, ESMER_EB.lobbyAt.z]; AT.esmerhangar = [ESMER_EB.hangarAt.x, ESMER_EB.hangarAt.z]; REF.esmerbase = 200;   // (ESMERBASE-202: registered with or without ?esmer202=old, so a save inside loads; only the doors need the switch on)
+AT.zcell = [ZCELL_AT.x, ZCELL_AT.z]; REF.zcell = 60;   // (VESK-CELL)
 AT.buhall = [BUHALL_AT.x, BUHALL_AT.z]; REF.buhall = 60;   // (BU-70: registered with or without ?bu70=new, so a save inside loads; only its door needs the switch)   // (CITADEL-72)   // (CAMPAIGN-2: the lane's pump room)
 for (const [k, v] of Object.entries(WM_AT)) AT[k] = [v.x, v.z];   // (WAVE6 H-16: the deep seam's three rooms)
 for (const [k, v] of Object.entries(KR_AT)) AT[k] = [v.x, v.z];   // (KEYS-CLOVER: the four rooms behind the small-key doors)
@@ -153,6 +155,7 @@ function groupDefs() {
   add('baggage', ['baggage'], buildBaggageRoom);   // (LBA-CITADEL-8: the baggage claim, LBA2's scene 5, in the 'bug' house)
   add('tralucave', ['tralucave'], buildTraluCaveRoom);
   add('cschool', ['cschool'], buildCSchoolRoom);   // (CITADEL-72: Citadel's school, LBA2's scene 37, in the 'stone' house; its door opens with ?citadel72=new)   // (LBA-CITADEL-9: Tralu's cave, LBA2's scene 2, behind the plateau's door)
+  add('zcell', ['zcell'], buildZCell);   // (VESK-CELL: where Vesk waits for the Twin Council's judgement; its door is the council house's, after the ending)
   add('zterminal', ['zterminal'], buildZTerminalRoom);   // (SPACEPORT-1: the terminal at Zeelich Spaceport, after LBA2's departure and arrival halls (scenes 78, 82))
   add('terminal', ['terminal'], buildTerminalRoom);   // (SPACEPORT-1: the terminal at Citadel Spaceport, after LBA2's departure hall (scene 78))
   for (const id of ZHOMES) add(id, [id], buildZHome(id));   // (ZEELICH-DOORS: the street's houses inside, zhomes.js)

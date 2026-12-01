@@ -32,6 +32,7 @@ import { mat } from '../engine/rig.js';
 import { dampAngle, rng, clamp } from '../engine/math.js';
 import { spoken } from './i18n.js';
 import { workSpot, workStep, knockStep, storySig, standsAt, STEP_ACTS } from './workhands.js';
+import { POPIN, inSight, live, showing } from './popin240.js';   // (POPIN-240: one rule for "can he see it"; the fade-in)
 const DIRECT_ACTS = new Set(['tinker', 'kneelWork', 'kneelLook', 'reach', 'reachHigh', 'tapTurn', 'touchWater', 'setDown', 'potting', 'wipe']);
 
 const DAY = 360;                       // seconds in a resident's "day": stops may keep to part of it (when: [from, to] of 0..1)
@@ -244,7 +245,11 @@ export class Walkers {
   unseen(x, z, y) {
     const d = Math.hypot(x - this.hero.x, z - this.hero.z);
     if (this.indoor && this.hero.inside) return d > 40 || (d > 6 && !this.inView(x, y, z, 2.2));   // (another room: out of sight; outdoors, the street's rule below)
-    if (this.hero.inside || d > 70) return true;
+    if (this.hero.inside) return true;
+    // (POPIN-240: out of sight by the one rule — out of the view, behind cover, at the fog's edge — not "beyond 70 m",
+    //  where the far cull still draws a person: popin240.js inSight; ?popin240=old as before)
+    if (POPIN.on) return d > 6 && !inSight(this.game, x, y, z, 2.2);
+    if (d > 70) return true;
     return d > 6 && !this.inView(x, y, z, 2.2);
   }
   // the other bodies a walker keeps clear of: the hero and the story's people (statics), and the other residents
@@ -301,6 +306,27 @@ export class Resident extends NPC {
     const s = this.stops[this.ri];
     this.slotAt(s); this.arrived(s, true);
     return { x: s.x, z: s.z, a: s.a ?? this.angle };
+  }
+  // POPIN-240: the story gives it back (citizens.js after the evacuation or a queue let go, story/interiors.js): in play
+  // it is not put down in sight. One standing in view walks on from where it stands to its next stop; one coming back
+  // starts at the first stop of its round, from its own, that is out of sight (or at its own, fading in: Story.refreshCast).
+  // ?popin240=old, a scene change's black or a load: reset() as before
+  giveBack() {
+    if (POPIN.on && this.stops.length && live(this.game)) {
+      const g = this.game, W = this.W, stage = W.stageNow();
+      if (this.present && !this.away && !this.inside && !W.unseen(this.pos.x, this.pos.z, this.pos.y)) {
+        this.engaged = false; this.hold = 0; this.sit = null; this.path = null; this.job = null; this.insideT = 0; this.wk = null;
+        this.note('given back: walks on'); this.leave();   // (from here to its next stop, planned afresh)
+        return { x: this.pos.x, z: this.pos.z, a: this.angle };
+      }
+      const n = this.stops.length;
+      for (let k = 0; k < n; k++) {
+        const i = (this.ri + k) % n, q = this.stops[i];
+        if (!stageOk(q, stage) || q.door) continue;   // (not at a door: it would go straight in)
+        if (!inSight(g, q.x, g.physics.groundAt(q.x, q.z, this.groundHint(q.x, q.z)), q.z, 2.2)) { if (i !== this.ri) POPIN.deferred++; this.ri = i; break; }
+      }
+    }
+    return this.reset();
   }
   // the round is given once the world is ready (walkrounds.js); the resident starts part-way through its first stop
   setRound(stops, start = 0) {
@@ -812,6 +838,7 @@ export class Resident extends NPC {
     // it comes out where it went in (the front of its door), a moment's pause, and on
     this.inside = false; this.setPresent(true);
     this.placeAtSlot(s);
+    showing(this);   // (POPIN-240: on the doorstep in sight: it fades in)
     this.st = 'dwell'; this.tmr = 1.2; this.targetAngle = null;
     this.note('out');
   }

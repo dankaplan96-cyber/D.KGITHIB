@@ -2,27 +2,37 @@
 // hands its few real lights between the street lamps. Running through Citadel's town to the harbour and back, no light
 // may jump to another lamp while it is lit, and no light's strength may change by more than a fade step in one frame.
 // The same inside Twinsen's house (the user saw it there too), walking between its rooms' lamps.
+// LAMP-252 (the default since APPROVALS-1; QUERY=lamp252=old the painted pools): the town walked again at night (the sky
+// pinned), where the lamp markers are lit and hand the pool's real lights between them; the lamps' light term is in the
+// programs and lights lamps (the default), or is in none and the old pools show (=old).
+const OLD252 = /lamp252=old/.test(process.env.QUERY || '');
 import { launch, open, menu, checker } from './lib/boot.mjs';
 const { check, done } = checker();
 const { browser, page } = await launch();
 const ev = (f, a) => page.evaluate(f, a);
-await open(page, '?nocine'); await menu(page, 'new');
+await open(page, '?nocine' + (process.env.QUERY ? '&' + process.env.QUERY : '')); await menu(page, 'new');
 
-const walk = (q, where) => ev(([q, where]) => {
+const walk = (q, where, sky = null) => ev(([q, where, sky]) => {
   const G = game, h = G.hero;
   G.settings.quality = q; G.applySettings();
+  window.__ls?.sky?.pin(sky);
   let path;
   if (where === 'town') {
-    G.enterRoom(null, { x: -42, z: -4 }, true); P.settle(); G.step(0.5);
-    path = [[-42, -4], [-60, 8], [-80, 24], [-100, 38], [-113, 44], [-90, 30], [-60, 10], [-30, -10], [-42, -4]];
+    if (G.room) G.exitRoom({ x: -42, z: -4, a: 0 }, true, true); else G.enterRoom(null, { x: -42, z: -4 }, true);   // (out of the house for certain: enterRoom(null) from the house left him in it, walking the town's path in the house's space)
+    P.settle(); G.step(0.5);
+    path = sky ? [[-42, -4], [-60, 8], [-74, 19], [-60, 8], [-42, -4]] : [[-42, -4], [-60, 8], [-80, 24], [-100, 38], [-113, 44], [-90, 30], [-60, 10], [-30, -10], [-42, -4]];   // (at night a shorter walk)
   } else {
     G.enterRoom('house', null, true); P.settle(); G.step(0.5);
     const R = G.room, pts = [...(R.searches || []), ...(R.exits || [])].map((s) => [s.x, s.z]);
     path = [[h.pos.x, h.pos.z], ...pts, ...pts.slice().reverse(), [h.pos.x, h.pos.z]];
   }
+  // (at night: the pinned night reached first, 3 s on the spot, so the walk measures the hand-overs, not the dusk coming on;
+  //  a step is then a share of the strongest light seen on the walk: the night's lamp gain lifts the lights over their lamps' own)
+  if (sky) for (let i = 0; i < 90; i++) G.step(1 / 30);
   const L = G.lightPool.lights, srcMax = Math.max(1e-6, ...G.lightPool.sources.map((s) => s.intensity || 0));
+  let peak = 0, rawStep = 0;
   const prev = L.map((l) => ({ p: l.position.clone(), i: l.intensity }));
-  let pops = 0, maxStep = 0, lit = 0, frames = 0;
+  let pops = 0, maxStep = 0, lit = 0, frames = 0, term = 0, cool = 0, lilac = 0;
   const y = h.pos.y, room = G.room?.id;
   for (let k = 1; k < path.length; k++) {
     const [x0, z0] = path[k - 1], [x1, z1] = path[k], n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, z1 - z0) / 0.12));
@@ -35,18 +45,48 @@ const walk = (q, where) => ev(([q, where]) => {
       L.forEach((l, i) => {
         const a = prev[i], moved = a.p.distanceToSquared(l.position) > 1e-4;
         if (moved && a.i > 0.05 && l.intensity > 0.05) pops++;
-        if (!moved) maxStep = Math.max(maxStep, Math.abs(l.intensity - a.i) / srcMax);
+        if (!moved) { maxStep = Math.max(maxStep, Math.abs(l.intensity - a.i) / srcMax); rawStep = Math.max(rawStep, Math.abs(l.intensity - a.i)); }
+        peak = Math.max(peak, l.intensity);
         if (l.intensity > 0.05) lit++;
         a.p.copy(l.position); a.i = l.intensity;
       });
+      term = Math.max(term, window.__lamp252 ? window.__lamp252.n() : 0);
+      // (APPROVALS-1, "with a bit of blue": the term's lamps' colours — Citadel's globes are blue: a cool white, blue over
+      //  green over red; never lilac, blue over red over green, as a blue drawn half-way to the warm white comes out)
+      if (window.__lamp252) { const U = window.__lamp252.U.lsLamp.value; for (let i = 0; i < window.__lamp252.n(); i++) { const r = U[i * 8 + 4], g = U[i * 8 + 5], b = U[i * 8 + 6], m = Math.max(r, g, b) || 1; if (b >= g && g >= r) cool++; else if (b > r && r > g + 0.02 * m) lilac++; } }
     }
   }
-  return { q, where, size: L.length, sources: G.lightPool.sources.length, frames, lit, pops, maxStep: +maxStep.toFixed(3) };
-}, [q, where]);
+  // (the term's text in the programs drawn, and the old pools shown: LAMP-252's switch)
+  const R = G.renderer.renderer, gl = R.getContext(); let withTerm = 0;
+  for (const p of R.info.programs) for (const s of gl.getAttachedShaders(p.program)) if (gl.getShaderParameter(s, gl.SHADER_TYPE) === gl.FRAGMENT_SHADER && /lsLampN/.test(gl.getShaderSource(s))) withTerm++;
+  let pools = 0; (G.room ? G.room.group : G.world.root).traverse((o) => { if (o.name === 'lampPools' && o.visible) pools++; });
+  window.__ls?.sky?.pin(null);
+  if (sky) maxStep = rawStep / Math.max(1e-6, peak);
+  return { q, where, sky, size: L.length, sources: G.lightPool.sources.length, frames, lit, pops, maxStep: +maxStep.toFixed(3), term, withTerm, pools, cool, lilac };
+}, [q, where, sky]);
 
 for (const where of ['town', 'house']) for (const q of ['high', 'medium']) {
   const r = await walk(q, where);
   check(`${where}, ${q}: walking about, no lamp light jumps between lamps while lit, and none flips on or off in one frame`, (where === 'town' || r.lit > 0) && r.pops === 0 && r.maxStep <= 0.3, r);   // (the town's lamps are mostly dark by day: there the check is that none pops)
+}
+for (const q of ['high', 'medium']) {
+  const r = await walk(q, 'town', 'night');
+  check(`town at night, ${q} (${OLD252 ? 'lamp252=old: the painted pools' : 'LAMP-252, the default: the lamps\' light'}): the lamps lit, no light jumps between lamps while lit, none flips in one frame; `
+    + (OLD252 ? 'no program carries the lamps\' term, the old pools show' : 'the term lights lamps (a cool white from the blue globes, none lilac), no old pool shows'),
+    r.lit > 0 && r.pops === 0 && r.maxStep <= 0.3 && (OLD252 ? r.withTerm === 0 && r.term === 0 && r.pools > 0 : r.withTerm > 0 && r.term > 0 && r.pools === 0 && r.cool > 0 && r.lilac === 0), r);
+}
+// VISUAL-266 (the user 1.12: the lamp light in rooms too; QUERY=lamp266=old the rooms' painted pools): in the tavern, its
+// cellar and the pharmacy, High and Medium light the room's lamps by the term with no flat pool shown; Low keeps the pools
+const OLD266 = OLD252 || /lamp266=old/.test(process.env.QUERY || '');
+for (const id of ['tavern', 'tavcellar', 'pharmacy']) for (const q of ['high', 'medium', 'low']) {
+  const r = await ev(([id, q]) => {
+    const G = game; G.settings.quality = q; G.applySettings();
+    G.enterRoom(id, null, true, true); for (let i = 0; i < 20; i++) G.step(1 / 30);
+    let pools = 0; G.room.group.traverse((o) => { if (o.name === 'lampPools' && o.visible) pools++; });
+    return { id, q, term: window.__lamp252 ? window.__lamp252.n() : 0, pools };
+  }, [id, q]);
+  const want = OLD266 || q === 'low' ? r.term === 0 && r.pools > 0 : r.term > 0 && r.pools === 0;
+  check(`${id}, ${q}: ${OLD266 || q === 'low' ? 'the room\'s painted pools, no lamp term' : 'the room\'s lamps lit by the term, no painted pool'}`, want, r);
 }
 await browser.close();
 done();

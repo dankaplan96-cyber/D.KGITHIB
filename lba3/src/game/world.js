@@ -12,17 +12,20 @@ import { mat } from '../engine/rig.js';
 import { textures } from '../engine/textures.js';
 import { buildTown, townHeight, streetDist, bugFootDist, LAWN_FENCE, HOUSE_PADS, HOUSE_KEEP, HOUSE_FLATS, HOUSE_PADS_PRE, HOUSE_FLATS_PRE, OLD_BUG, OLD_PINK_DZ } from './town.js';
 import { treeGeometry, rockGeometry, grassClumpGeometry, flowerGeometry, tulipGeometry, palmGeometry } from './vegetation.js';
-import { buildIsland, keepClear, keepClearNew, STUMP, SHIFT, ISLET, QUAY_R, HARBOUR_PLAT, plateauStairAt, plateauStairGround, PLATEAU_STAIR_BOX } from './island.js';
-import { buildDinoFly, DINO_AT } from './dinofly.js';
+import { buildIsland, keepClear, keepClearNew, STUMP, SHIFT, ISLET, QUAY_R, HARBOUR_PLAT, PIER_L, plateauStairAt, plateauStairGround, PLATEAU_STAIR_BOX } from './island.js';
+import { buildDinoFly, DINO_AT, dinoLane } from './dinofly.js';
 import { buildLighthouse, LH_STEPS, LH_STEP_W, LH_ANNEX } from './lighthouse.js';
 import { buildStatue } from './statue.js';
 import { buildCliffRocks, stoneColumnGeometry, plateauStonesGeometry, ROCKS_OLD, rockFootColliders } from './cliffs.js';
 import { setLod, LOD_DETAIL, setLodDetail, BATCH, LodBatch } from './kit.js';
 import { culledToo } from '../engine/viewinst.js';
 import { mergeStatic } from '../engine/merge.js';
+import { P206 } from './puzzles206.js';   // (PUZZLES-206, ?puzzles206=1: three old targets under the cliffs)
+import { buildOldPosts206 } from './cliffs206.js';
 import { COAST, LEVELS, PROPS, SHELVES, CLIFFS_TOP } from './citadel-layout.js';
 import { lifeClear } from './townlife.js';
 import { buildHarbourZeelich, zhClear } from './harbourzeelich.js';
+import { W260 } from '../engine/water260.js';
 import { ASYLUM_DOOR, climbPaveDist, climbClear, climbDropRock, climbShelfRows, climbRampFill, CLIMB_RAMP, CLIMB_JOG, CLIMB_STRAIGHT, CLIMB_FOOT, CLIMB_FOOT_Y } from './lba1places.js';
 import { BRIDGE } from './spaceport.js';
 import { HATCHES } from './sewers.js';
@@ -85,6 +88,7 @@ export const QUAY = { x0: -74.5 + HS.x, x1: -61.5 + HS.x, z0: -13 + HS.z, z1: 7 
 // (HARBOUR-CUT: the basin is a rounded one, an ellipse 14 m × 9 m semi-axes centred 1 m off the quay face in front of
 // the quay's middle, so the cut no longer runs straight on to the map's edge; the quay's corners are rounded, QUAY_R)
 const BAY = { x: QUAY.x0 - 1, z: (QUAY.z0 + QUAY.z1) / 2, a: 14, b: 9 };
+const HARB_E = { x: PIER_L.elbow.x + HS.x, z: PIER_L.elbow.z + HS.z };   // (WATER-265: the L pier's elbow, world: -125.5, 43)
 
 export const PATHS = [
   [[-42, -4], [-37, -20], [-34, -36], [-42, -50], [-48, -56]],                          // from the square up to the plateau
@@ -473,6 +477,16 @@ function baseHeight(x, z) {
     }
     if (x >= P.x1 - 0.3 && x < P.x2 && z > P.zSE - 1 && z < P.zFar + 3) sea(z - P.zSE - (1 - smoothstep(P.x2, P.x2 - 1.5, x)) * 5, x >= P.x1 && x < P.x2 - 1.5, [[z - P.zSE, P.h]]);   // (before the trading house's ground)
     if (x > QUAY.x0 + QUAY_R && x < QUAY.x1 + 0.6 && z > QUAY.z1 - 1 && z < P.zFar + 3) sea(z - QUAY.z1, x < QUAY.x1, [[z - QUAY.z1, QUAY.h]]);   // (before the quay's south face)
+  }
+  // WATER-265 (the user, 1.12, approved: the harbour's water 3-10 m deep showed no bottom): the sea floor round the L pier
+  // raised so the pier stands in clear shallows, 1.5 m under the water at the pier's faces, deepening along the ferry's
+  // berth (her keel ~1 m down: 1.9 m there) and back to the island's own floor 16 m out. Under the water only: only
+  // ground already deeper than 1 m, never above -1.2 m (WATER_FLOOR -0.35: sea to every actor, as before), more than
+  // 1.5 m off the quay's face (its bank as it was), west of the quay (HARBOUR-BRINK's walls untouched). ?water260=old:
+  // the floor as it was.
+  if (W260.on && h < -1.0 && x < QUAY.x0 + 2 && x > QUAY.x0 - 40 && z > HARB_E.z - 20 && z < HARB_E.z + 30 && quayDist(x, z) > 1.5) {
+    const d = Math.max(0, Math.min(distToSegment(x, z, QUAY.x0, HARB_E.z, HARB_E.x, HARB_E.z), distToSegment(x, z, HARB_E.x, HARB_E.z, HARB_E.x, HARB_E.z + 9.5)) - 1.6);
+    h = Math.min(-1.2, Math.max(h, lerp(-1.5 - 0.14 * Math.min(d, 6), h, smoothstep(6, 16, d))));
   }
   // the Whispering Cliffs: a rock stack on the plateau's rim
   {
@@ -1473,6 +1487,8 @@ export function* buildWorldSteps(parentScene) {
   // (WA-15: none where the harbour front's Zeelich buildings stand)
   for (const t of trees) if (!t.gone && zhClear(t.x, t.z, 0.6 + 0.42 * t.s)) { t.s = 1e-4; t.gone = true; }
   for (const b of bushes) if (!b.gone && zhClear(b.x, b.z, 0.3 + 0.6 * b.s)) { b.s = 1e-4; b.gone = true; }
+  // (DINOFLY-STUCK: none that would leave less than a lane between itself and the napping Dino-Fly, dinofly.js dinoLane)
+  for (const b of bushes) if (!b.gone && dinoLane(b.x, b.z, 0.6 * b.s)) { b.s = 1e-4; b.gone = true; }
   // (CLIMB-1: none in the climb's masonry or on its paved terrace, lba1places.js)
   for (const t of trees) if (!t.gone && climbClear(t.x, t.z, 0.6 + 0.42 * t.s)) { t.s = 1e-4; t.gone = true; }
   for (const b of bushes) if (!b.gone && climbClear(b.x, b.z, 0.3 + 0.6 * b.s)) { b.s = 1e-4; b.gone = true; }
@@ -1665,7 +1681,9 @@ export function* buildWorldSteps(parentScene) {
   //  checks only the new houses, so a boulder stood half inside the stone house's west corner (−31.5, −25.0), stopping
   //  the lane round it dead and holding a slide off the terrace bank in the pocket behind it: SLIDE-RESCUE found no
   //  footing and put him back)
-  for (const r of rocks) if (blockDist(r.x, r.z, false) < r.s * 1.1 + 0.2 || gridPaveDist(r.x, r.z) < r.s * 1.1 || flatClear(r.x, r.z, r.s * 1.1) || fenceDist(r.x, r.z) < r.s * 1.1 + 0.3 || doorLane(r.x, r.z, r.s * 1.1) || isletClear(r.x, r.z) || newPathDist(r.x, r.z) < 2.5 || inNewHouse(r.x, r.z, r.s * 1.1 + 0.3) || keepClearNew(r.x, r.z, r.s * 1.1) || (r.h > 1.2 && isletSteep(r.x, r.z, 0.55)) || climbClear(r.x, r.z, r.s * 1.1) || benchRoom(r.x, r.z, r.s * 1.1)) r.s = 1e-4;
+  // (DINOFLY-STUCK: and a lane round the napping Dino-Fly, dinofly.js dinoLane: a boulder 0.69 m from his tail, too narrow
+  //  for Twinsen, closed the yard's path west past him into a dead-end pocket)
+  for (const r of rocks) if (blockDist(r.x, r.z, false) < r.s * 1.1 + 0.2 || gridPaveDist(r.x, r.z) < r.s * 1.1 || flatClear(r.x, r.z, r.s * 1.1) || fenceDist(r.x, r.z) < r.s * 1.1 + 0.3 || doorLane(r.x, r.z, r.s * 1.1) || isletClear(r.x, r.z) || newPathDist(r.x, r.z) < 2.5 || inNewHouse(r.x, r.z, r.s * 1.1 + 0.3) || keepClearNew(r.x, r.z, r.s * 1.1) || (r.h > 1.2 && isletSteep(r.x, r.z, 0.55)) || climbClear(r.x, r.z, r.s * 1.1) || benchRoom(r.x, r.z, r.s * 1.1) || dinoLane(r.x, r.z, r.s * 1.1)) r.s = 1e-4;
   const rockMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 });
   for (let v = 0; v < 3; v++) mkInst(rockGeometry(v + 1), rockMat, rocks.filter((r, i) => i % 3 === v), true, (c) => c.setRGB(1, 1, 1).multiplyScalar(0.9 + rand() * 0.15), rockGeometry(v + 1, 1));
   if (BATCH.on) batchFor(rockMat).build();
@@ -1704,10 +1722,10 @@ export function* buildWorldSteps(parentScene) {
     for (const S of LH_STEPS) physics.add({ type: 'box', x: L.x, z: L.z + (S.z0 + S.z1) / 2, hw: LH_STEP_W / 2, hd: (S.z1 - S.z0) / 2 + 0.12, rot: 0, top: g + S.top, stair: true });   // (the steps up to the door; +0.12: overlapping, no seam to drop through under groundAt's 5 cm shrink, as the rooms' stairs)
     W.lighthouse = { lampMat, beam, light, power: 0 };
     W.updaters.push((dt, t) => {
-      const p = W.lighthouse.power;
-      lampMat.emissiveIntensity = 0.05 + p * 6;
+      const p = W.lighthouse.power, n = W.lighthouse.night || 0;   // (SKY-261: `night`, the lantern lit at night by sky261.js; 0 without it)
+      lampMat.emissiveIntensity = 0.05 + Math.max(p, n * 0.8) * 6;
       beam.material.opacity = p * 0.22;
-      light.intensity = p * 60;
+      light.intensity = Math.max(p, n * 0.3) * 60;
       beam.rotation.y = t * 0.8;
     });
     // sage's hut barrels (hidden flask)
@@ -1812,6 +1830,8 @@ export function* buildWorldSteps(parentScene) {
     for (const s of [-1, 1]) add(stand, new THREE.CylinderGeometry(0.045, 0.055, 1.18, 6), wood, T.x, g + 0.55, T.z + s * 0.27, { rx: -s * Math.atan2(0.42, 1.1) });
     mergeStatic(stand);
     const ringMat = new THREE.MeshStandardMaterial({ color: '#ff8a2a', emissive: '#ff6a00', emissiveIntensity: 1.6 });
+    // (PUZZLES-206: with the switch the live target looks like the two old ones beside it: a dull hoop, no glow, until hit)
+    if (P206) { ringMat.color.set('#6e4e34'); ringMat.emissive.set('#000000'); }
     const faceTex = (() => {
       const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), S = 128;
       ['#b8302a', '#f2ead6', '#b8302a', '#f2ead6', '#e0a83a'].forEach((col, i) => { x.fillStyle = col; x.beginPath(); x.arc(S / 2, S / 2, S / 2 - i * 12.5, 0, 7); x.fill(); });
@@ -1829,7 +1849,8 @@ export function* buildWorldSteps(parentScene) {
     mergeStatic(disc, { recolor: true, retex: true });   // (the butt, the bracket and both faces: one draw; the hoop, whose glow changes, its own)
     physics.add({ type: 'cyl', x: T.x, z: T.z, r: 0.25, top: g + 2.4, seeThrough: true });
     W.target = { x: T.x, y: ty, z: T.z, ringMat, disc, hit: false };
-    W.updaters.push((dt, t) => { if (!W.target.hit) disc.rotation.z = Math.sin(t * 2) * 0.07; });
+    W.updaters.push((dt, t) => { if (!W.target.hit && !P206) disc.rotation.z = Math.sin(t * 2) * 0.07; });   // (PUZZLES-206: still on its pin until its rope pulls: cliffs206.js)
+    if (P206) buildOldPosts206(W, { scene, physics, H, T: W.target, face, wood });
 
     // shard pedestal on top of the plateau
     const pg = H(P.x, P.z);

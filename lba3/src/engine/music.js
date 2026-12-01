@@ -44,6 +44,9 @@ export const MOODS = {
   revelation: 'revelation',
   boss: 'finale', finale: 'finale',
   ending: 'homecoming', credits: 'homecoming', homecoming: 'homecoming',
+  // (WORLD-SENSE P233: Chez Luc's jukebox, story/jukebox.js: the picked piece from its first bar (top), and again when it
+  //  ends (a one-piece playlist indoors goes round once more), in the tavern until he leaves)
+  jukebox_village: { list: 'juke_village', top: true }, jukebox_market: { list: 'juke_market', top: true }, jukebox_seawind: { list: 'juke_seawind', top: true },
   silence: null,
 };
 // playlists: the pieces of a place, in rotation (a track missing from the manifest is skipped)
@@ -53,6 +56,7 @@ export const PLAYLISTS = {
   zeelich: ['zeelich', 'zeelich_b'],
   desert: ['desert_isle', 'island_b'],   // (MUSIC-BY-PLACE: its own piece first; it had Citadel's two)
   hamalayi: ['mountain', 'well'],         // (MUSIC-BY-PLACE: its own piece; it had the well's alone)
+  juke_village: ['village'], juke_market: ['village_b'], juke_seawind: ['island_b'],   // (WORLD-SENSE P233: the jukebox's)
 };
 const GAP = [20, 60]; // s of silence between two pieces outdoors (uniform)
 // what to prefetch once a track is playing (a playlist piece first prefetches the next piece of its list)
@@ -465,7 +469,7 @@ export class Music {
         if (now && info.group && now.info.group === info.group) offset = this._pos(now, this.ctx.currentTime); // stems of one piece: stay in sync
         else if (L && !L.started) {
           // after a silence, from the first bar; arriving from another place's music, from a phrase start, crossfading
-          const mode = now ? 'phrase' : L.mode;
+          const mode = want.top ? 'top' : now ? 'phrase' : L.mode;   // (top: a picked tune from its first bar, the jukebox)
           offset = this._entry(info, mode);
           if (mode === 'top') inFade = FADE.top;
         }

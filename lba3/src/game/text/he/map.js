@@ -83,6 +83,7 @@ Object.assign(STR.he, {
   room_upper: 'חדר ההמתנה של המועצה',
   room_council: 'אולם המועצה',
   room_archive: 'הארכיון של הפרויקט',
+  room_zcell: 'חדר המעצר של המועצה',
   room_valves: 'חדר הבקרה של השסתומים',
   room_arena: 'חצר האימונים',
   // (#45)

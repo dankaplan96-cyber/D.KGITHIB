@@ -6,6 +6,7 @@ export const HE_I18N = {
   continue: 'המשך', new_game: 'משחק חדש', overwrite_q: 'להתחיל משחק חדש?', overwrite_sub: 'השמירה האוטומטית תוחלף. משבצות השמירה נשארות.', overwrite_yes: 'משחק חדש',
   settings: 'הגדרות', controls: 'מקשים', back: 'חזרה',
   resume: 'חזרה למשחק', save_quit: 'שמירה ויציאה', paused: 'הפסקה',
+  menu_btn: 'תפריט ({k})', menu_btn_touch: 'תפריט',
   cine_skip: 'החזקה לדילוג',
   boot_fail_gfx: 'המשחק לא הצליח להפעיל גרפיקה תלת־ממדית בדפדפן הזה. נסו שוב, או הפעילו מחדש את הדפדפן.',
   boot_fail: 'המשחק לא הצליח לעלות. נסו שוב, או טענו את הדף מחדש.',
@@ -33,7 +34,7 @@ export const HE_I18N = {
   kb_attack: 'התקפה', kb_dodge: 'התחמקות', kb_focus: 'נעילה על מטרה', kb_tswitch: 'החלפת מטרה', kb_swap: 'הנשק הבא', kb_weapons: 'גלגל הנשקים',
   kb_view: 'מרחק מצלמה', kb_recenter: 'מרכוז המצלמה', kb_map: 'הולומפה', kb_inventory: 'חפצים', kb_pause: 'הפסקה',
   auto_talk: 'התקדמות הדיאלוג', at_on: 'אוטומטית', at_off: 'במקש', text_speed: 'מהירות הטקסט', ts_slow: 'איטית', ts_normal: 'רגילה', ts_fast: 'מהירה', ts_instant: 'מיידית',
-  text_size: 'גודל הכתוביות', tsz_normal: 'רגיל', tsz_large: 'גדול', tsz_xl: 'גדול מאוד',
+  text_size: 'גודל הטקסט', tsz_normal: 'רגיל', tsz_large: 'גדול', tsz_xl: 'גדול מאוד',
   shake_set: 'רעידות מצלמה', sh_on: 'מלאות', sh_reduced: 'מופחתות', sh_off: 'כבויות',
   weather_set: 'מזג אוויר ואור', wx_on: 'פעיל', wx_off: 'כבוי',
   controls_html: `

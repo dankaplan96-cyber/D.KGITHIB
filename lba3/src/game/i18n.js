@@ -18,6 +18,8 @@ export const STR = {
   en: {
     continue: 'Continue', new_game: 'New Game', overwrite_q: 'Start a new game?', overwrite_sub: 'The autosave will be replaced. Your save slots are kept.', overwrite_yes: 'New Game', settings: 'Settings', controls: 'Controls', back: 'Back',
     resume: 'Resume', save_quit: 'Save & Quit', paused: 'Paused',
+    // MENU-BTN (the user, 30.11): the play HUD's menu button (its tooltip: {k} the menu key)
+    menu_btn: 'Menu ({k})', menu_btn_touch: 'Menu',
     cine_skip: 'Hold to skip',   // (a story scene's corner, beside its key)
     load_game: 'Load Game', save_game: 'Save Game', slot_n: 'Slot {n}', slot_auto: 'Autosave', slot_empty: 'Empty', slot_latest: 'Latest', slot_delete: 'Delete', slot_bad: "Can't be read",
     slot_load_q: 'Load this save? Anything since your last save will be lost.', slot_load_yes: 'Load', slot_overwrite_q: 'Overwrite Slot {n}?', slot_overwrite_yes: 'Overwrite', slot_delete_q: 'Delete Slot {n}?', slot_delete_yes: 'Delete',
@@ -39,7 +41,7 @@ export const STR = {
     rebind_title: 'Key Bindings', rebind_hint: 'Click an action, then press a key. Esc cancels.', rebind_press: 'Press a key…', rebind_reset: 'Reset to Defaults',
     kb_up: 'Forward', kb_down: 'Back', kb_left: 'Left', kb_right: 'Right', kb_action: 'Action', kb_interact: 'Talk / Use', kb_ball: 'Throw Ball / Recall', kb_attack: 'Attack', kb_dodge: 'Dodge', kb_focus: 'Focus Target', kb_tswitch: 'Switch Target', kb_swap: 'Next Weapon', kb_weapons: 'Weapon Wheel', kb_view: 'Camera Distance', kb_recenter: 'Recenter Camera', kb_map: 'Holomap', kb_inventory: 'Inventory', kb_pause: 'Pause',
     auto_talk: 'Dialogue Advances', at_on: 'Automatically', at_off: 'On a Key', text_speed: 'Text Speed', ts_slow: 'Slow', ts_normal: 'Normal', ts_fast: 'Fast', ts_instant: 'Instant',
-    text_size: 'Subtitle Size', tsz_normal: 'Normal', tsz_large: 'Large', tsz_xl: 'Extra large',
+    text_size: 'Text Size', tsz_normal: 'Normal', tsz_large: 'Large', tsz_xl: 'Extra large',
     shake_set: 'Camera Shake', sh_on: 'Full', sh_reduced: 'Reduced', sh_off: 'Off',
     weather_set: 'Weather and Light', wx_on: 'On', wx_off: 'Off',   // (WEATHER-1; the Hebrew table falls back to these)
     controls_html: `

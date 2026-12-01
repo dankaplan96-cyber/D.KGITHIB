@@ -28,7 +28,7 @@ const ready = async () => {
   await page.waitForFunction(() => window.game && document.querySelector('#loading').classList.contains('hidden') && !window.game.preparing, null, { timeout: +process.env.BOOT_TIMEOUT || 480000 });
 };
 const boot = async (mode) => {
-  await page.goto(URL0, { waitUntil: 'load', timeout: 180000 });
+  await page.goto(URL0 + (process.env.QUERY ? (URL0.includes('?') ? '&' : '?') + process.env.QUERY : ''), { waitUntil: 'load', timeout: 180000 });   // (QUERY=sewers231=old: the run on the game before SEWERS-231)
   await ready();
   await ev(() => { game.testFreeze = true; });
   if (mode) await page.click(`[data-act="${mode}"]`, { timeout: 180000 });

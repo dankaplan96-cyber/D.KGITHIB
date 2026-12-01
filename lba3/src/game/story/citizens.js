@@ -43,9 +43,9 @@ export class Citizens extends ChapterBase {
     const n = this.game.npcs.find((x) => x.def.id === id);
     if (!n?.ambient || n.def.indoor) return undefined;   // (INTERIOR-LIFE: the rooms' and the ports' people are story/interiors.js's)
     if (n.def.story) return this.placeStory(n);
-    if (n.held) { n.held = false; if (!this.gone) return n.reset(); }   // (OREN-GUARDIAN OG-2: a chapter stood it somewhere and has let it go)
+    if (n.held) { n.held = false; if (!this.gone) return n.giveBack(); }   // (OREN-GUARDIAN OG-2: a chapter stood it somewhere and has let it go)
     if (this.gone && !EVAC_STAY.has(id) && !OFF_EVAC.has(id)) { n.away = 'story'; return null; }
-    if (n.away === 'story') { n.away = null; return n.reset(); }
+    if (n.away === 'story') { n.away = null; return n.giveBack(); }
     return undefined;
   }
   // ---------------------------------------------------------------- WC-3: the residents where the story goes (storylife.js)

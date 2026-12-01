@@ -69,6 +69,8 @@ Object.assign(STR.en, {
   tut_aggressive: '{k} Switch to Aggressive: kick and punch',
   tut_kick: '{k} Kick the lid',
   tut_dodge: '{k} Dodge',
+  tut_menu: '{k} or the ≡ button: Menu',   // (MENU-BTN: once, in town; {k} the menu key that is not Esc)
+  tut_menu_touch: '≡ (top right): Menu',
   tut_dlg_next: ' Next',
   tut_dlg_all: ' Show all',
 

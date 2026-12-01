@@ -57,7 +57,8 @@ const STEAM_DT = /^(c5_|dt_(w5_|divert|dallan_heat|dallan_sent|log|tw_gate|dalla
 const CORE_C3 = /^c3_(pylon_|tw_over|ilka_|pim_|vesk_|tw_down|tw_switch|bal_end|sendell_end|core_)/;
 export const CHAPTERS = {
   well: { files: ['src/game/story/prologue.js', 'src/game/story/opening.js', 'src/game/story/openingsteps.js', 'src/game/story/hometap.js', 'src/game/story/well71.js'], npcs: 'src/game/story/prologue.js' },
-  project: { files: ['src/game/story/chapter1.js', 'src/game/story/depotwatch.js', 'src/game/story/pumpline.js', ['src/game/story/wave4.js', /^p182_/]], npcs: 'src/game/story/chapter1.js' },
+  // (PUZZLES-206: the cliffs' old targets' lines are said from src/game/cliffs206.js)
+  project: { files: ['src/game/story/chapter1.js', 'src/game/story/depotwatch.js', 'src/game/story/pumpline.js', ['src/game/story/wave4.js', /^p182_/], ['src/game/cliffs206.js', /^p206_/]], npcs: 'src/game/story/chapter1.js' },
   // (third pass, 29.11: chapter 3 whole: the story (chapter2.js), its arrival on Mill Lane (zeelift.js's zt_ lines and
   //  Kell's vk_kell_lane; its cn_ and vk_ lines are chapter 9's) and the street's own puzzle (zeelife.js))
   zeelich: { files: ['src/game/story/chapter2.js', ['src/game/story/zeelift.js', /^(zt_|vk_kell_lane$)/], 'src/game/story/zeelife.js'], npcs: 'src/game/story/chapter2.js' },

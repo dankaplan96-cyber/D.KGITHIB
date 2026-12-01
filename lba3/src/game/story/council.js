@@ -22,6 +22,9 @@ import { Watcher } from '../enemies.js';
 import { CouncilThread } from './cnline.js';
 import { KellThread } from './zeelift.js';
 import '../text/ch9.js';
+import { STR } from '../i18n.js';
+import { P207 } from '../puzzles207.js';   // (PUZZLES-207, ?puzzles207=1: Nara stamps for something off the drill itself)
+import '../text/puzzles207.js';
 
 export class Council extends ChapterBase {
   get thread() { return (this.story._cn ||= new CouncilThread(this)); }
@@ -213,6 +216,7 @@ export class Council extends ChapterBase {
         if (f.c9_heard && !f.c9_plans) return c([['baldino', 'c9_bal_c1']]);
         return c([['baldino', 'c9_bal_after']]);
       case 'nara':
+        if (P207 && f.c9_form && !f.c9_nara && this.p207Strip()) { this.p207Nara(); return true; }
         if (f.c9_form && !f.c9_nara) return c([['nara', 'c9_nara_1'], ['hero', 'c9_tw_n1'], ['nara', 'c9_nara_2'], ['narrator', 'c9_nara_stamp']], () => { f.c9_nara = true; g.audio.play('select'); ok(); });
         return c([['nara', f.c9_nara ? 'c9_nara_after' : 'c9_nara_1']]);
       case 'oku':
@@ -237,6 +241,42 @@ export class Council extends ChapterBase {
       case 'archivist': return c([['archivist', f.c9_coat ? 'c9_arch_spot_coat' : 'c9_arch_spot']]);
     }
     return false;
+  }
+
+  // ---------------------------------------------------------------- PUZZLES-207: Nara's stamp (?puzzles207=1)
+  // Nara's customers have family on the drill crews; she won't put her flower on words, the project has nicer ones. She
+  // wants something off the drill itself, something the crews would know: the carbon of test 14, torn off the recorder at
+  // the bore's test stand in chapter 4 (digtest.js, item tstrip; the journal's dt_j_test ends "I kept the carbon"). A menu
+  // of what he carries ("Show Nara"); she reads the carbon, recognises the knock the crews talk about, and stamps. He keeps
+  // the carbon (the archive's comparison needs it later: cnline.js cn_compare). The ladder: (1) her want, said on the
+  // first ask; (2) Twinsen thinks of the test stand: on asking again, or after the first wrong thing shown; (3) after a
+  // second wrong thing, the toast naming the carbon. A game without the carbon (no bore test: a save from before the
+  // thread, dt_strip unset) has today's route. Flags (saved): p207_naraAsk (asks), p207_naraNo (wrong things shown);
+  // the outcome is c9_nara, as before.
+  p207Strip() { const f = this.f; return !!f.dt_strip && !f.cn_log; }
+  p207Nara() {
+    const f = this.f, again = !!f.p207_naraAsk;
+    const lines = again ? [['nara', 'p207_nara_wait'], ['hero', 'p207_tw_think']] : [['nara', 'c9_nara_1'], ['hero', 'c9_tw_n1'], ['nara', 'p207_nara_want']];
+    this.chain(lines, () => {
+      f.p207_naraAsk = (f.p207_naraAsk || 0) + 1;
+      if (again && (f.p207_naraNo || 0) >= 2) this.game.hud.toast('p207_how_strip');
+      this.game.save(false);
+      this.p207Show();
+    });
+  }
+  p207Show() {
+    const g = this.game, f = this.f, seen = new Set(), items = [];
+    for (const it of this.story.items()) { if (!it?.id || seen.has(it.id) || !(('it_' + it.id) in STR.en)) continue; seen.add(it.id); items.push({ key: 'it_' + it.id, id: it.id, icon: it.icon }); }
+    // (ANSWERS-269, the user 1.12: shown as every shop's list: each thing's look, name and what it is; "Nothing yet" is
+    //  the Leave row, as Back / Esc)
+    g.openShow('p207_m_title', items, (o) => {
+      if (o.id === 'tstrip') {
+        this.chain([['hero', 'p207_tw_show'], ['nara', 'p207_nara_yes'], ['narrator', 'c9_nara_stamp']], () => { f.c9_nara = true; g.audio.play('select'); g.updateObjective(); g.save(false); });
+        return;
+      }
+      const n = (f.p207_naraNo = (f.p207_naraNo || 0) + 1);
+      this.chain([['nara', 'p207_nara_no'], ...(n === 1 ? [['hero', 'p207_tw_think']] : [])], () => { if (n >= 2) g.hud.toast('p207_how_strip'); g.save(false); });
+    }, 'p207_m_none');
   }
 
   // the first hearing: the council wants proof

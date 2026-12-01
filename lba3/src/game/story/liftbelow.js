@@ -457,7 +457,7 @@ export class LiftBelow extends ChapterBase {
   endRide(silent = false) {
     const g = this.game;
     if (this._hold && g.heroHold === this._hold) g.heroHold = null;
-    if (this._cam && g.camRig?.override === this._cam) g.camRig.override = null;
+    if (this._cam) g.camRig?.handBack(this._cam);   // (LIFTCAM-244: eased back, as at a lift's stop; a scene change after it snaps)
     this._cam = null;
     const R = this.ride; this.ride = null;
     if (R?.L && !silent) { R.L.setLever(false); }

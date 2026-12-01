@@ -709,6 +709,9 @@ export class AudioEngine {
       case 'hitStone': this._burst({ dur: 0.13, vol: 0.24, f: 560, f1: 120 }); this._knock({ f: 120, drop: 0.6, dur: 0.08, vol: 0.06, cv: 0 }); break;
       case 'hitWood': this._knock({ f: 250, drop: 0.62, dur: 0.09, vol: 0.12, click: 1300, cv: 1.2 }); break;
       case 'whoosh': this._burst({ dur: 0.2, vol: 0.12, f: 380, f1: 1500, type: 'bandpass', q: 1.5 }); break;
+      // (PUZZLES-206: a gust whistling through the Whispering Cliffs' rock: overlapping soft rushes (the noise buffer is 2 s, so
+      //  each under 0.5 s) and a faint whistle rising and falling)
+      case 'gust': for (let i = 0; i < 4; i++) this._burst({ dur: 0.48, vol: 0.06 - i * 0.008, f: 520 + i * 160, f1: 900 + i * 120, type: 'bandpass', q: 1.2, at: i * 0.26, atk: 0.2 }); this._tone({ type: 'triangle', f0: 880, f1: 1260, dur: 0.6, vol: 0.012, atk: 0.25 }); this._tone({ type: 'triangle', f0: 1260, f1: 940, dur: 0.5, vol: 0.01, at: 0.55, atk: 0.1 }); break;
       case 'dodged': this._tone({ f0: 1100, f1: 1500, dur: 0.12, vol: 0.05 }); break;
       case 'lockOn': this._tone({ type: 'triangle', f0: 880, f1: 1320, dur: 0.07, vol: 0.05 }); break;
       case 'equip': this._knock({ f: 420, drop: 0.85, dur: 0.04, vol: 0.05, click: 2600, cv: 1.2 }); this._knock({ f: 620, drop: 0.85, dur: 0.05, vol: 0.05, click: 2400, cv: 0.9, at: 0.07 }); break;

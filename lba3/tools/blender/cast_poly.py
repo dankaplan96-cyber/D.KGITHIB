@@ -85,14 +85,14 @@ CAST = {
     'desertTrader': dict(hatStyle='straw', browS=1.5, mouthLift=1.2, earS=0.95),
     'weaver': dict(cheekS=1.2, earBend=(0.0, 0.5), mouthLift=1.0, browTilt=0.2, earInCol='#e8a8b8'),
     'councilB': dict(browS=1.0, browTilt=-0.1, lashes=True, mouthLift=0.5, lip='#a83a5a', hemH=0.07, glassesRim=True),   # (GLASSES-SELA)
-    'councilC': dict(browS=1.8, browTilt=-0.2, mouthLift=-0.3, earS=1.0, coatLong=0.3),   # (CAST-POLISH-NAMED: GROBO-COAT, his robe below the knee)
+    'councilC': dict(browS=1.8, browTilt=-0.2, mouthLift=-0.3, earS=1.0, coatLong=0.5),   # (ORDER-96: a frock coat to the knee, it was a robe below it)   # (CAST-POLISH-NAMED: GROBO-COAT, his robe below the knee)
     'archivist': dict(browS=1.2, browTilt=-0.2, mouthLift=-0.4, mouthW=0.9, pockets=True, pocketY=0.1, glassesRim=True),   # (GLASSES-ARCHIVIST)
     'archivist_b': dict(browS=1.1, browTilt=0.1, mouthLift=0.5, mouthW=1.0, pockets=True, pocketY=0.1, rolled=True, strap='#6a4a2a', noseS=1.05),   # (CAST-VARIANTS-3: the field archivist, a sun hat and a satchel strap)
     'worker': dict(browS=1.3, mouthLift=0.8, pockets=True, pocketY=0.1),
     'worker_b': dict(browS=1.6, browTilt=-0.15, mouthLift=0.5, mouthW=1.1, noseS=1.1, pockets=True, pocketY=0.1, rolled=True,
                      moustacheSwept=True, gogglesGlass=True, gogglesN=8, gogglesRimN=4),   # (CAST-POLISH-UNDERGROUND: bare-headed, goggles up, heavier)
     'guard': dict(trim='#c8a050', epaulette='#c8a050', glove='#16141a', mouthLift=-0.2, browS=1.6, visorCurved=True),
-    'yorna': dict(hatStyle='fur', browS=2.0, browTilt=-0.2, mouthLift=0.4, earS=0.95, coatLong=0.28),   # (CAST-POLISH-NAMED: GROBO-COAT, the felt coat below the knee)
+    'yorna': dict(hatStyle='fur', browS=2.0, browTilt=-0.2, mouthLift=0.4, earS=0.95, coatLong=0.5),   # (ORDER-96: the felt coat to the knee)   # (CAST-POLISH-NAMED: GROBO-COAT, the felt coat below the knee)
     'pim': dict(hatStyle='bobble', browS=0.9, browTilt=0.4, mouthLift=1.6, mouthW=1.1, earS=0.9),
     'lharMan': dict(browS=1.5, browTilt=-0.2, mouthLift=0.2, pockets=True, pocketY=0.1, moustacheSwept=True),   # (MOUSTACHE-LHAR)
     'lharMan_b': dict(browS=1.8, browTilt=-0.1, mouthLift=0.5, mouthW=1.1, pockets=True, pocketY=0.06, moustacheSwept=True, noseS=1.1),   # (CAST-POLISH-HAMALAYI)
@@ -162,8 +162,8 @@ DET = {
     'farmerC_b': _btns(['coat'], 0.16, (1.02, 1.16, 1.30), 0.016, '#d8a040'),
     'guard': _btns(['coat'], 0.16, (0.86, 0.99, 1.12), 0.015, '#c8a050') + _btns(['coat'], -0.16, (0.86, 0.99, 1.12), 0.015, '#c8a050'),
     'pim': _btns(['coat'], 0.15, (0.78, 0.9, 1.02), 0.014, '#e8c040'),
-    'councilC': _edge(['coat', 'coatSkirt'], 0.17, 1.5, 0.4, '#e8e0d0', 7),
-    'yorna': _edge(['coat', 'coatSkirt'], -0.17, 1.5, 0.4, '#e8b84a', 7),
+    'councilC': _edge(['coat', 'coatSkirt'], 0.17, 1.5, 0.6, '#e8e0d0', 7),
+    'yorna': _edge(['coat', 'coatSkirt'], -0.17, 1.5, 0.6, '#e8b84a', 7),
     # ---- Quetches (a tunic: its neck opening, buttons; a dress: buttons or a wrapped bodice)
     'lharMan': _slit(1.535, 1.405, '#4e2c14', '#e8c060'),
     'farmerA': _slit(1.535, 1.405, shade('#6a8a3a', 0.6), '#c8a050'),
@@ -184,7 +184,7 @@ DET = {
     'farmerB_b': [('pocket', ['torso'], (x, 1.22), 0.08, 0.07, shade('#d8503a', 0.85), '#8a2a1a') for x in (0.12, -0.12)],
     'bersimon': _edge(['torso'], 0.13, 1.41, 0.93, '#1f6a72', 4) + _edge(['skirt'], 0.15, 0.88, 0.36, '#1f6a72', 4),   # (off the middle: the beard hangs there)
     'magus': _edge(['torso'], 0.13, 1.41, 0.93, '#f2f2f2', 4) + _edge(['skirt'], 0.15, 0.88, 0.18, '#f2f2f2', 5),   # (off the middle: the beard hangs there)
-    'lharElder': _edge(['torso'], 0.13, 1.41, 0.93, '#e8c060', 4) + _edge(['skirt'], 0.15, 0.88, 0.16, '#e8c060', 5),   # (off the middle: the beard hangs there)
+    'lharElder': _edge(['torso'], 0.13, 1.41, 0.93, '#e8c060', 4) + _edge(['skirt'], 0.15, 0.88, 0.47, '#e8c060', 5),   # (off the middle: the beard hangs there)
     # ---- Wannies
     'zmole1': _btns(['robe0', 'robe1'], 0.0, (1.44, 1.31, 1.18), 0.018, '#d8c8a0'),
     'zmole1_h': _btns(['robe0', 'robe1'], 0.0, (1.31, 1.18), 0.018, '#d8c8a0'),   # (zmole1 outdoors: the cowl covers the top one)

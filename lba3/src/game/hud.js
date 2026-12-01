@@ -5,11 +5,12 @@ import { BEHAVIOURS } from './actors.js';
 import { Color, Vector3 } from 'three';
 import { WEAPON_INFO } from './combat.js';
 import { ballIcon, SWORD_ICON } from './equiplook.js';
-import { keyFor, keyLabel } from '../engine/input.js';
+import { keyFor, keyLabel, keysFor } from '../engine/input.js';
 import { keyHtml, Glyphs, padGlyph } from './padglyph.js';   // (CONTROLS-157: the pad's buttons as glyphs)
 import { regionOf, planetOf, PLANETS } from './travel.js';
 import { mapBuilder, regionPlaces, roomName, palOf } from './mapdraw.js';
 import { stage, lookOf, TURN } from './itemlook.js';
+import { splitLead } from './inventory.js';   // (ANSWERS-269: openShow's line, the inventory's first sentence)
 import { TOOL_IDS } from './tools.js';
 import './text/wswitch.js';   // (WEAPON-SWITCH: the pill's key hint)
 import './text/modes.js';   // (BEHAVIOUR-MODES: the mode caption)
@@ -110,6 +111,7 @@ export class HUD {
   // bar's and the behaviour menu's badges (the keyboard's 1–4, the pad's d-pad arms), the toasts still up, the mode
   // caption; the prompt, the tip panel, the Holomap's line and the menus redraw from the labels on their next frame.
   deviceChanged() {
+    this.menuBtn();
     const I = this.game.input, pad = I?.lastDevice === 'pad', st = I?.style?.() || 'xbox', key = (pad ? 'pad:' + st : 'kbd');
     if (this._devHints === key) return;
     this._devHints = key;
@@ -132,6 +134,33 @@ export class HUD {
     const lg = $('#holomap .legend'); if (lg) lg.innerHTML = `<span class="lk star">★</span>${t('map_key_goal')} <span class="lk dia">◆</span>${t('map_key_travel')} <span class="lk door">▮</span>${t('map_key_door')}`;
     this._hintTxt = null;
     this._alt = null; this._mTxt = null; this._strip = null;   // (WEAPON-SWITCH: the pill's key hint and names, in the new language / keys)
+    this._mbKey = null; this.menuBtn();
+  }
+
+  // MENU-BTN (the user, 30.11: a new tester on itch.io "couldn't find the menu in play": there Esc leaves the embedded
+  // fullscreen, the browser keeps it). The play HUD's menu button (#pausebtn, top right, both HUD styles) names the menu
+  // key that works everywhere: the pause binding that is not Esc (P, or the key it was rebound to; Esc when no other is
+  // left), the pad's Menu button on a pad, nothing on touch. Its tooltip and accessible name say the same in the language
+  // in use. Called on a device change, a language change and every applySettings (a rebind); writes only on a change.
+  menuKeyLabel() {
+    const code = keysFor('pause').find((c) => c !== 'Escape') || keysFor('pause')[0] || 'KeyP';
+    return keyLabel(code);
+  }
+  menuBtn() {
+    const b = typeof document !== 'undefined' && document.getElementById('pausebtn');
+    if (!b) return;
+    const I = this.game.input, dev = I?.lastDevice || 'kbd', name = dev === 'pad' ? this.key('pause') : this.menuKeyLabel();
+    const key = dev + '|' + name + '|' + getLang();
+    if (key === this._mbKey) return;
+    this._mbKey = key;
+    const k = b.querySelector('.mb-key');
+    if (k) {
+      if (dev === 'pad') k.innerHTML = keyHtml(I, 'pause');
+      else { const kb = document.createElement('kbd'); kb.textContent = name; k.replaceChildren(kb); }
+      k.classList.toggle('hidden', dev === 'touch');
+    }
+    const tip = dev === 'touch' ? t('menu_btn_touch') : t('menu_btn', { k: name });
+    b.title = tip; b.setAttribute('aria-label', tip);
   }
 
   show(on) { this.el.classList.toggle('hidden', !on); }
@@ -547,7 +576,8 @@ export class HUD {
       const words = D.full.split(/\s+/).length, slow = (this.textRate ?? 50) < 40 ? 1.3 : 1;
       D.readT = (D.readT || 0) + dt;
       // (P170: a dubbed line is not cut by the reading time: the box moves on half a second after its words end)
-      if (this.game.audio.babble?.dubbing) D.readT = Math.min(D.readT, Math.min(7, 1.6 + words * 0.28) * slow - 0.5);
+      // (TALKDELAY-268: nor while its voice is still coming, DUB_WAIT at most)
+      if (this.game.audio.babble?.dubbing || this.game.audio.babble?.dubPending) D.readT = Math.min(D.readT, Math.min(7, 1.6 + words * 0.28) * slow - 0.5);
       if (D.readT >= Math.min(7, 1.6 + words * 0.28) * slow) { D.readT = 0; this.advance(true); }
       return;
     }
@@ -566,7 +596,7 @@ export class HUD {
   // selected one turns large beside the list with what it does and whether he can have it. The purse shows a Kash.
   openShop(items, onBuy, onClose, titleKey = 'shop_title') {
     const el = $('#shop');
-    el.classList.add('goods');
+    el.classList.add('goods'); el.classList.remove('show');
     this.shopForced = false;
     const coin = (cls = 'kc') => { const u = stage.thumb('coin', 64); return u ? `<img class="${cls}" src="${u}" alt="">` : '◆'; };
     const render = () => {
@@ -608,11 +638,50 @@ export class HUD {
   // SHOP-UI: the key of the line saying what a good does and how it is used (text/shops.js): the item's own `desc`, or
   // shd_<id>; '' when there is none (nothing is shown then)
   shopWhat(it) { const k = it?.desc || (it?.id ? 'shd_' + it.id : ''); return k && STR.en[k] ? k : ''; }
+  // ANSWERS-269 (the user 1.12: "like every shop's list"): a choice among the things he carries, to show someone
+  // (PUZZLES-207: Nara's "Show Nara"), in the shops' own panel: each row the thing's look and name, the selected one
+  // turning large beside the list with its name, what it is (the first sentence of the inventory's text) and the key that
+  // shows it. No purse, no prices. items [{key, id, icon?, desc?}]; the Leave row reads `leaveKey` (Back / Esc the same).
+  openShow(titleKey, items, onPick, onClose, leaveKey = 'menu_cancel') {
+    const el = $('#shop');
+    el.classList.add('goods', 'show');
+    this.shopForced = false;
+    const look = (it) => lookOf(it.id, it.icon || it.id);
+    const render = () => {
+      this.shopSel = Math.min(this.shopSel ?? 0, items.length);
+      const sel = items[this.shopSel], inp = this.game.input;
+      const k = inp?.lastDevice === 'pad' ? keyHtml(inp, 'interact') : this.key('interact');
+      const rows = items.map((it, i) => { const u = stage.thumb(look(it)); return `<button class="item" data-i="${i}">${u ? `<img class="pic" src="${u}" alt="">` : ''}<span>${t(it.key)}</span></button>`; }).join('');
+      const dk = sel && (sel.desc || 'itd_' + sel.id), what = dk && STR.en[dk] ? splitLead(t(dk, { k: this.key('ball'), e: k }))[0] : '';   // (as shopWhat: none, nothing shown)
+      el.innerHTML = `<div class="shop-head"><h2>${t(titleKey)}</h2></div>` +
+        `<div class="shop-body"><div class="shop-list">${rows}<button class="leave">${t(leaveKey)}</button></div>` +
+        `<div class="shop-look${sel ? '' : ' none'}"><div class="shop-big lba-frame"><canvas width="320" height="320"></canvas></div>` +
+        (sel ? `<div class="shop-info"><div class="shop-name">${t(sel.key)}</div>` + (what ? `<div class="shop-what">${what}</div>` : '') +
+          `<div class="shop-why">${t('show_key', { k })}</div></div>` : '<div class="shop-info"></div>') + '</div></div>';
+      el.querySelectorAll('.item').forEach((b) => {
+        b.addEventListener('click', () => { const it = items[+b.dataset.i]; done(); onPick(it); });
+        b.addEventListener('mousemove', (e) => hover(e, +b.dataset.i));
+      });
+      el.querySelector('.leave').addEventListener('click', close);
+      el.querySelector('.leave').addEventListener('mousemove', (e) => hover(e, items.length));
+      this._shopFocus();
+      stage.spin(sel ? [{ look: look(sel), rate: TURN.inventory, canvas: el.querySelector('.shop-big canvas') }] : null);
+    };
+    const done = () => { el.classList.add('hidden'); el.classList.remove('goods', 'show'); this.shopOpen = false; stage.spin(null); };
+    const close = () => { done(); onClose(); };
+    const hover = (e, i) => { if ((e.movementX || e.movementY) && this.shopSel !== i) { this.shopSel = i; render(); } };
+    this.shopRender = render;
+    this.shopClose = close;
+    this.shopSel = 0;
+    this.shopOpen = true;
+    el.classList.remove('hidden');
+    render();
+  }
   // a list of choices in the shop's panel (Hesk's glider): items [{key, note?, disabled?}]
   // opts.forced (UI-PASS): a choice that must be made — no Cancel button, and Back (Esc, B) does nothing
   openMenu(titleKey, items, onPick, onClose, opts = {}) {
     const el = $('#shop');
-    el.classList.remove('goods');
+    el.classList.remove('goods', 'show');
     this.shopForced = !!opts.forced;
     const close = () => { el.classList.add('hidden'); this.shopOpen = false; onClose(); };
     const render = () => {

@@ -71,6 +71,13 @@ export const PIER = { x: -122.0, z: 43.1, a: Math.PI, boat: { x: -122.0, z: 37.2
 export const RAPH_OTR = { dx: -2.6, dz: 1.5, a: 0.75 };
 export const RAPH_HOME = { x: -105.2, z: 92.6, a: -2.4 };
 const COLORS = { w4_raph: '#e8c890' };
+// BUGS-267 (the user, v191, chapter 2: Lulu talked to in the square played the race: her "go" there, Arthur's answer and
+// Twinsen's line as if by the pond, the camera cut to it). Her hook line walks her to the pond (refreshCast walk), but a
+// walk halts while Twinsen stands by her (NPC.update) and the talk was picked by the flags alone. The race (and the
+// ending's signals at the pier) now asks where the two of them really stand: both on their spots, not still walking;
+// else her (or his) own line. `?lulu267=old`: as before.
+const Q267 = typeof location !== 'undefined' ? location.search : '';
+export const LULU267 = { on: !/[?&]lulu267=old\b/.test(Q267) };
 
 export class Wave4 extends ChapterBase {
   constructor(story) { super(story); this.race = null; this.lamp = null; this._room = undefined; }
@@ -111,6 +118,13 @@ export class Wave4 extends ChapterBase {
     const P = W4.pond, at = (dx, dz) => ({ x: P.x + dx, z: P.z + dz, a: Math.atan2(-dx, -dz) });
     return { arthur: at(0.75, -2.15), lulu: at(-1.05, -2.0) };
   }
+  // (BUGS-267: is he really there — present, within a step of the spot, not on a walk to it?)
+  standsAt(id, s, r = 1.5) {
+    const n = this.npc(id);
+    return !!(n?.present && s && !this.story.moving?.get(n) && Math.hypot(n.pos.x - s.x, n.pos.z - s.z) < r);
+  }
+  atPond(id) { return !!W4.pond && this.standsAt(id, this.spots()[id]); }
+  pondReady() { return !LULU267.on || (this.here() === 'citadel' && this.atPond('lulu') && this.atPond('arthur')); }
   place(id) {
     if (id !== 'w4_raph') return undefined;
     const f = this.f;
@@ -300,12 +314,15 @@ export class Wave4 extends ChapterBase {
         }
         if (f.w4b_won) { if (f.w4b_arAfter || out) return false; return c(['w4b_ar_after'], () => { f.w4b_arAfter = true; }); }
         if (!out) return c([f.w4b_seen ? 'w4b_ar_home' : 'w4b_ar_wait']);
+        if (!this.pondReady()) return c([this.atPond('arthur') ? 'b267_ar_nolu' : 'w4b_ar_wait']);   // (BUGS-267)
         return this.pondTalk(npc, c);
       }
       case 'lulu': {
         if (this.pending('lulu') || !this.boatOpen()) return false;
         if (!f.w4b_hook) return c(['w4b_lu_hook'], () => { f.w4b_hook = 1; g.save(false); this.story.refreshCast({ walk: true }); this.applyWorld(); });
         if (f.w4b_won) { if (f.w4b_luAfter) return false; return c(['w4b_lu_after'], () => { f.w4b_luAfter = true; }); }
+        // (BUGS-267: away from the pond — in the square, on her way — her own line; there without Arthur, another)
+        if (!this.pondReady()) return c([this.atPond('lulu') ? 'b267_lu_noar' : 'b267_lu_pond']);
         return this.pondTalk(npc, c);
       }
       // ---- H-10
@@ -510,6 +527,8 @@ export class Wave4 extends ChapterBase {
   // ================================================================ the ending: signals by lamp on the basin
   lampTalk(npc, c) {
     const f = this.f;
+    // (BUGS-267: the signals are played at the pier, with him there: on his way to it, he says where)
+    if (LULU267.on && !this.standsAt('arthur', PIER)) return c(['b267_ar_pier']);
     if (!f.w4b_lampHeard) return c(['w4b_ar_lamp0', 'w4b_ar_lamp1'], () => { f.w4b_lampHeard = true; this.startLamp(); });
     return c(['w4b_ar_lampwait'], () => this.startLamp());
   }

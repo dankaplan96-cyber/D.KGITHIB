@@ -41,6 +41,7 @@ import { Kit, MAT, M, rbox, plane, cyl, sphere, torus, lathe, pipe, slab, canvas
 import * as P from './props.js';
 import { rng, smoothstep, lerp } from '../engine/math.js';
 import { cloneTex } from '../engine/textures.js';
+import { signCol } from './signcol.js';   // (WORLD-SENSE P229)
 
 // ================================================================ shared kit
 const GC = new Map();
@@ -863,6 +864,7 @@ function buildDeep(scene, physics) {
   k.at(DR.x + 1.3, 0, DR.z + 0.2, Math.PI / 4, () => { k.add(cyl(0.04, 0.04, 1.3, 6), iron(), 0, 0.65, 0);   // (REVIEW-UNDER: turned to the room's camera; at −π/4 the plate stood edge-on, a bare black pole)
     k.at(0, 1.35, 0.02, 0, () => signPlate(k, 0.6, 0.36, signMat(['DRAIN', 'NOT UNDER LOAD'], { w: 256, h: 150, bg: '#6a2a24', emblem: false }))); });
   B.ccol(DR.x + 1.3, DR.z + 0.2, 0.12, 1.6, { noStand: true, seeThrough: true });
+  signCol((c) => { B.room.colliders.push(c); return B.physics.add(c); }, B.cx + DR.x + 1.3 + Math.sin(Math.PI / 4) * 0.02, B.cz + DR.z + 0.2 + Math.cos(Math.PI / 4) * 0.02, 0.36, 0.06, Math.PI / 4, 1.6, { bottom: 1.08 });   // (WORLD-SENSE P229: the plate)
   const drainGlow = glowSprite('#40e0ff', 1.6, 0); drainGlow.position.set(DR.x, 0.3, DR.z); B.group.add(drainGlow);
 
   R.valves = [];
@@ -1301,6 +1303,7 @@ function buildGallery(scene, physics) {
   for (let i = 1; i < tape.length; i++) if (i !== 2) k.add(pipe(sag([tape[i - 1][0], DY + 0.85, tape[i - 1][1]], [tape[i][0], DY + 0.85, tape[i][1]], 0.12, 6), 0.02, 0.05, 4), MAT.flat('#e8b830', 0.6), 0, 0, 0);
   k.at(-6.2, DY, 1.9, -0.4, () => { k.add(cyl(0.04, 0.04, 1.5, 6), iron(), 0, 0.75, 0); k.at(0, 1.6, 0.02, 0, () => signPlate(k, 0.9, 0.5, signMat(['DANGER', 'BRIDGE OUT'], { w: 320, h: 170, bg: '#6a2a24', emblem: false }))); });
   B.ccol(-6.2, 1.9, 0.12, DY + 2.0, { noStand: true, seeThrough: true });
+  signCol((c) => { B.room.colliders.push(c); return B.physics.add(c); }, B.cx - 6.2 + Math.sin(-0.4) * 0.02, B.cz + 1.9 + Math.cos(-0.4) * 0.02, 0.5, 0.06, -0.4, DY + 1.95, { bottom: DY + 1.26 });   // (WORLD-SENSE P229: the 1 m plate at his head)
   k.at(-7.8, DY, -6.6, 2.4, () => floodlight(k, { h: 1.5, tilt: 0.3 })); B.ccol(-7.8, -6.6, 0.35, DY + 2, { noStand: true });
   B.light('#fff0d0', 4, 8, -7.4, DY + 1.6, -5.9);
   crateStack(B, -11.6, -1.4, 0.2, [[0.9, 0.75, 0.9], [0.7, 0.55, 0.7, null, 0.3]], DY);
@@ -1346,14 +1349,20 @@ function buildGallery(scene, physics) {
       setLit(b) { this.lit = !!b; },
     };
     pl.body = body; pl.heart = heart; pl.glow = glow;
+    // (STUCK-251c, the tester: "the 3rd platform is even covered by the crystal": the play camera looks from +x+z, and this
+    //  pillar, north of the stones, stands right over the middle stone on screen. Its body turns to clear glass while
+    //  Twinsen is behind it from the camera; its heart and its collider stay as they are)
+    if (p.face) { body.transparent = true; pl.fade = 1; }
     R.pillars.push(pl);
     R.ballTargets.push({ ...B.world(hx, hz), y: hy, r: 1.0, pillar: i, ...(p.face ? { node: NO_AIM } : {}) });
   });
 
   // --- the stepping stones, three sets, raised from the chasm floor (colliders only when up)
-  const SP = [[-3.6, 2.6], [-1.9, 1.2], [0.0, 0.0], [1.6, -1.5], [3.85, -1.9]], SETS = [[0, 1], [2], [3, 4]], SR = 0.65;
+  // (STUCK-251, the main tester 30.11: "too small and too far away, almost impossible to jump on", 20 minutes: SR 0.65 left 0.9–1.0 m
+  //  gaps onto 1.3 m discs on a zigzag. SR 0.85: the gaps ~0.5–0.6 m, the same places, so the bank shot's plate and the mirror stay)
+  const SP = [[-3.6, 2.6], [-1.9, 1.2], [0.0, 0.0], [1.6, -1.5], [3.85, -1.9]], SETS = [[0, 1], [2], [3, 4]], SR = 0.85;
   const stoneGroup = new THREE.Group(); B.group.add(stoneGroup);
-  const stones = SP.map(([x, z], j) => {
+  const mkStone = ([x, z], j) => {
     const g = new THREE.Group(); g.position.set(x, 0, z); stoneGroup.add(g);
     const sk = new Kit(g);
     sk.add(lathe([[0.001, -4.2], [SR * 1.05, -4.2], [SR * 1.1, -1.2], [SR, -0.15], [SR - 0.08, 0], [0.001, 0]], 7), rock, 0, 0, 0, j);
@@ -1366,7 +1375,12 @@ function buildGallery(scene, physics) {
     g.position.y = low;
     const c = B.ccol(x, z, SR, low, { enabled: false });
     return { g, c, low, top: DY - 0.02, t: -1, delay: 0 };
-  });
+  };
+  const stones = SP.map(mkStone);
+  // (STUCK-251b, the main tester: still falling "hundreds of times", the 3rd stone hidden by a crystal: a stone between each
+  //  pair on the way, risen once both its neighbours' sets are up: short hops all the way; the puzzle (three pillars) is the same)
+  const FILL = [[0, 1, 0, 0], [1, 2, 0, 1], [2, 3, 1, 2], [3, 4, 2, 2]].map(([a, b, sa, sb], n) => ({ s: mkStone([(SP[a][0] + SP[b][0]) / 2, (SP[a][1] + SP[b][1]) / 2], 10 + n), need: [sa, sb] }));
+  const ALL = [...stones, ...FILL.map((F) => F.s)];
   const raised = [false, false, false];
   // CAMPAIGN-9: the crew's survey mirror, a tall brass panel on a post up from the chasm floor against the far cliff, turned so a
   // throw from the middle stone's plate comes off it onto the third heart
@@ -1392,6 +1406,7 @@ function buildGallery(scene, physics) {
     raise(i, instant = false) {
       if (raised[i]) return; raised[i] = true;
       SETS[i].forEach((j, n) => { const s = stones[j]; s.c.enabled = true; s.t = instant ? 99 : -n * 0.35; });
+      for (const F of FILL) if (F.need.every((k) => raised[k]) && F.s.t < 0 && !F.s.c.enabled) { F.s.c.enabled = true; F.s.t = instant ? 99 : -0.5; }
     },
   };
   R.stonePlate = { ...B.world(SP[2][0], SP[2][1]), a: Math.PI / 2, stone: stones[2], up: () => raised[1] && stones[2].t > 1.5, mat: plateM() };
@@ -1447,7 +1462,7 @@ function buildGallery(scene, physics) {
 
   flushNoShadow(kt);
   R.updaters.push((dt, tt) => {
-    for (const s of stones) {
+    for (const s of ALL) {
       if (s.t < -0.5 && !s.c.enabled) continue;
       s.t += dt;
       const kk = smoothstep(0, 1.5, s.t);
@@ -1462,6 +1477,11 @@ function buildGallery(scene, physics) {
       p.heart.emissive.setRGB(0.13 + 0.4 * e, 0.19 + 0.75 * e, 0.28 + 0.72 * e); p.heart.emissiveIntensity = 0.3 + 2.0 * e * pulse;
       p.heart.color.setRGB(0.6 + 0.3 * e, 0.64 + 0.34 * e, 0.72 + 0.28 * e);
       p.light.intensity = 9 * e * pulse; p.glow.material.opacity = 0.75 * e * pulse;
+      if (p.fade != null) {
+        const h = globalThis.game?.hero?.pos, inFront = h && (p.x + p.z) - (h.x + h.z) > 1.0 * Math.SQRT2 && h.y > DY - 1.5;
+        p.fade += ((inFront ? 0.3 : 1) - p.fade) * Math.min(1, dt * 4);
+        p.body.opacity = p.fade; p.body.depthWrite = p.fade > 0.95;
+      }
     }
     archGlow.material.opacity = 0.3 + Math.sin(tt * 0.8) * 0.06;
   });

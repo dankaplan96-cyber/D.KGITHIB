@@ -27,7 +27,10 @@ import { DepotWatch } from './depotwatch.js';
 import { PumpLine } from './pumpline.js';
 import { f58, DRONE_EARLY } from '../fight58.js';
 import { TERMINAL } from '../terminal.js';
+import { POPIN, inSight } from '../popin240.js';   // (POPIN-240: one rule for "can he see it")
 import '../text/ch1.js';
+import { P206 } from '../puzzles206.js';   // (PUZZLES-206, ?puzzles206=1: Mira passes on only the saying; three old targets)
+import '../text/puzzles206.js';
 const SHIP_HULL = 3.0;   // (the ship's hull radius on the spaceport's pad, spaceport.js hullAt)
 
 const V = POI.village;
@@ -241,7 +244,7 @@ export class Chapter1 extends ChapterBase {
         // (G1-QUEST #19: once the water is back the map is only a map: Mira no longer marks valves that are open)
         if (f.c1_water) { this.chain([['hero', 'c1_map_after']]); return true; }
         f.c1_map = true;
-        this.chain([['hero', 'c1_map_1'], ['mira', 'c1_mira_map']], () => { g.updateObjective(); g.found('pipemap', 'it_pipemap'); });   // (Mira says she marked them)
+        this.chain([['hero', 'c1_map_1'], ['mira', P206 ? 'p206_mira_map' : 'c1_mira_map']], () => { g.updateObjective(); g.found('pipemap', 'it_pipemap'); });   // (Mira says she marked them)
         return true;
       case 'locker':
         g.searched.push(it.spot.id);
@@ -638,6 +641,13 @@ export class Chapter1 extends ChapterBase {
           const sx = head.x - p.x, sz = head.z - p.z, L2 = sx * sx + sz * sz || 1, k = Math.max(0, Math.min(1, ((n.pos.x - p.x) * sx + (n.pos.z - p.z) * sz) / L2));
           return Math.hypot(n.pos.x - p.x, n.pos.z - p.z) > 1.0 && (k > 0.92 || Math.hypot(p.x + sx * k - n.pos.x, p.z + sz * k - n.pos.z) > 0.75);
         });
+        // (VISUAL-266, the user 1.12, a photo: "look how cluttered this shot is" — Vesk small in the middle behind a signpost's
+        //  pole, the ferry board, a lamp, a luggage cart and a bench, a townsperson's head filling the right foreground: the
+        //  spots here are placed from Twinsen, wherever he stands, and only the colliders and the people within 0.75 m of the
+        //  line were asked. Now the talks' own favoured shot (camera.js speechShot): close on Vesk, his head a fifth of the
+        //  frame, the props, the boards and the crowd kept out of it; these spots only where it finds none. ?talk266=old)
+        const fav = g.camRig.speechShot?.(h, vesk, 40);
+        if (fav) return () => ({ pos: fav.pos, look: fav.look, fov: 40 });
         const p = cands.find((c) => !solidAt(g, c.x, c.y, c.z, 0.35) && free(c) && g.physics.lineOfSight(c.x, c.y, c.z, head.x, head.y, head.z));
         if (p) return () => ({ pos: p, look: V3(head.x, head.y - 0.2, head.z), fov: 40 });
         return ({ t }) => twoShot({ x: h.pos.x, y: h.pos.y + 1.2, z: h.pos.z }, { x: vesk.pos.x, y: vesk.pos.y + 1.35, z: vesk.pos.z }, { memo, ok: (x, y, z) => !solidAt(g, x, y, z, 0.35), height: 1.3, drop: 0.45, fov: 40, dist: 5.6, t });
@@ -933,6 +943,7 @@ export class Chapter1 extends ChapterBase {
   unseen(p) {
     const g = this.game;
     if (g.room) return true;   // (he is in a room: the street is not on screen)
+    if (POPIN.on) return !inSight(g, p.x, p.y, p.z, 1.2, 70);   // (POPIN-240: the one rule, the 70 m kept for the story's walks: behind cover is out of sight too)
     const cam = g.camRig.cam;
     cam.updateMatrixWorld();
     if (cam.position.distanceTo(p) > 70) return true;
@@ -1026,7 +1037,7 @@ export class Chapter1 extends ChapterBase {
     if (f.c1_zoeStart) return f.c1_plan ? this.goal('c1_obj_zoe_out') : this.goal('c1_obj_zoe');
     if (f.c1_needZoe) return this.goal('c1_obj_meetzoe');
     if (f.c1_water) return this.line.objective() || this.goal('c1_obj_station');
-    if (f.c1_task) return this.goal('c1_obj_valves') + valves.map((v) => this.sub(v.open, 'c1_valve_' + v.id)).join('');
+    if (f.c1_task) return this.goal('c1_obj_valves') + valves.map((v) => this.sub(v.open, P206 && v.id === 'cliff' ? 'p206_valve_cliff' : 'c1_valve_' + v.id)).join('');
     if (!f.c1_home) return this.goal('c1_obj_home1');
     return this.goal('c1_obj_harbour');
   }

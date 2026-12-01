@@ -14,6 +14,9 @@
 // pays for each lamp that reaches it. Plugged in (and on Low, which has 2 already) nothing changes. The light count
 // is part of every lit shader's program: the battery profile's programs (made anyway on a switch, for its shadow filter)
 // are made with 2 lights instead of 4/8, so no program is added.
+// LAMP-252 (the default; `?lamp252=old` off: lightlamps.js): lamp markers may carry their place (userData.wp: fixed, not looked up each
+// frame), their light's colour (userData.lc: the lamps' one colour rule), a gain (userData.lk) and a fall (userData.ld).
+// Without the switch no marker has any of them.
 import * as THREE from 'three';
 
 // lights in the pool by graphics quality: every lit pixel pays for each one, so integrated GPUs get fewer
@@ -70,7 +73,7 @@ export class LightPool {
       let shown = true;
       for (let p = s.parent; p; p = p.parent) if (!p.visible) { shown = false; break; }
       if (!shown) continue;
-      s.getWorldPosition(_p);
+      if (s.userData.wp) _p.copy(s.userData.wp); else s.getWorldPosition(_p);   // (LAMP-252's lamp markers: a fixed place)
       const d = _p.distanceTo(focus), reach = s.distance > 0 ? s.distance : 40;
       const edge = d - reach; // how far the edge of its light is from the focus
       if (edge > 25) continue;
@@ -99,7 +102,7 @@ export class LightPool {
       if (!by.has(x.s)) {
         // (switched off or no longer shown: its own doing, at once; left behind by the hero: faded out where it is)
         if (!(x.s.intensity > 0) || !shownSrc(x.s) || dt === Infinity) { x.s = null; x.w = 0; continue; }
-        x.s.getWorldPosition(_p); by.set(x.s, { s: x.s, x: _p.x, y: _p.y, z: _p.z });
+        if (x.s.userData.wp) _p.copy(x.s.userData.wp); else x.s.getWorldPosition(_p); by.set(x.s, { s: x.s, x: _p.x, y: _p.y, z: _p.z });
       }
       x.w = want.has(x.s) ? Math.min(1, x.w + dt / FADE) : Math.max(0, x.w - dt / out);
       if (x.w <= 0) { x.s = null; x.rest = dt !== Infinity; }   // (a light that has just gone dark takes its next lamp a frame later: never a jump while lit)
@@ -114,7 +117,7 @@ export class LightPool {
       const L = this.lights[i], x = S[i], c = x.s && by.get(x.s);
       if (!c || !(x.w > 0)) { L.intensity = 0; continue; }
       L.position.set(c.x, c.y, c.z);
-      L.color.copy(c.s.color); L.intensity = c.s.intensity * smooth(x.w) * this.gain; L.distance = c.s.distance; L.decay = c.s.decay;
+      L.color.copy(c.s.userData.lc ?? c.s.color); L.intensity = c.s.intensity * (c.s.userData.lk ?? 1) * smooth(x.w) * this.gain; L.distance = c.s.distance; L.decay = c.s.userData.ld ?? c.s.decay;
     }
   }
 }

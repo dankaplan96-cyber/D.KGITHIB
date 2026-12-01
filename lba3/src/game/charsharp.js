@@ -32,10 +32,19 @@ export const CS = {
   // [pixels a metre where the line is full, where it is gone, pixels a metre at 1 m (set each frame), form: the brightness
   //  where the surface faces the camera (a touch over 1: the person's average brightness kept)]
   u1: { value: [70, 34, 600, LEVEL === 2 ? 1.07 : 1.05] },
+  // VISUAL-266 (the user, 1.12: stripes round Twinsen's head in a close talk shot, the camera right behind him): the line
+  // is drawn where the surface turns from the camera, from the pixel's change of N·V (fwidth) and a floor on N·V; on a
+  // head a metre or two from the lens the low-poly facets' N·V jumps at every edge and the floor's band is many pixels
+  // wide, so the line breaks into bands across the skull and the hair. It now fades out as a person grows on screen:
+  // full up to u2[0] frame heights a metre at their depth (the play camera: 0.1–0.25; a talk shot's speaker
+  // about 0.33), gone by u2[1] (a head a metre and a half from the lens, a third of the frame: about 0.6). In frame
+  // heights, not pixels, so the same at every resolution. [start, end, 1 / the scene pass's height (set each frame), 0];
+  // `?outline266=old`: never faded (the same program: uniforms only).
+  u2: { value: /[?&]outline266=old\b/.test(Q) ? [1e6, 2e6, 0, 0] : [0.32, 0.55, 1 / 540, 0] },
 };
 if (typeof window !== 'undefined') window.__charsharp = CS;
 
-const PARS = '\nuniform vec4 uCs0;\nuniform vec4 uCs1;\nuniform float uCsForm;\n';
+const PARS = '\nuniform vec4 uCs0;\nuniform vec4 uCs1;\nuniform vec4 uCs2;\nuniform float uCsForm;\n';
 // after the ramp and lightspec's lamps and second sun (their `lsAdd` is on the same colour: an edge stays dark at dusk);
 // the hurt flash (emissive) is left out. In uniform control flow (fwidth).
 const MAIN = `
@@ -43,7 +52,8 @@ const MAIN = `
 		float csC = dot( normal, normalize( vViewPosition ) );
 		float csA = saturate( csC );
 		float csW = clamp( fwidth( csC ), 1e-4, 0.15 );
-		float csNear = smoothstep( uCs1.y, uCs1.x, uCs1.z / max( vViewPosition.z, 0.05 ) );
+		float csPx = uCs1.z / max( vViewPosition.z, 0.05 );
+		float csNear = smoothstep( uCs1.y, uCs1.x, csPx ) * ( 1.0 - smoothstep( uCs2.x, uCs2.y, csPx * uCs2.z ) );
 		float csKeep = step( 0.5, vLbaMat );
 		float csLine = max( 1.0 - smoothstep( csW * uCs0.x * 0.45, csW * uCs0.x, csA ), 1.0 - smoothstep( uCs0.w * 0.5, uCs0.w + 1e-4, csA ) ) * csNear * csKeep;
 		float csForm = mix( 1.0, mix( uCs0.z, uCs1.w, smoothstep( 0.05, 0.8, csA ) ), csKeep * uCsForm );
@@ -54,7 +64,7 @@ const MAIN = `
 // material's own { value } (0: the contour only, Twinsen and Zoé: formFor)
 export function shaderCS(sh, mat) {
   if (!/#include <opaque_fragment>/.test(sh.fragmentShader) || !/vLbaMat/.test(sh.fragmentShader)) { console.warn('charsharp: the people\'s shader not as expected; the contour is off'); return; }
-  sh.uniforms.uCs0 = CS.u0; sh.uniforms.uCs1 = CS.u1; sh.uniforms.uCsForm = mat.csForm;
+  sh.uniforms.uCs0 = CS.u0; sh.uniforms.uCs1 = CS.u1; sh.uniforms.uCs2 = CS.u2; sh.uniforms.uCsForm = mat.csForm;
   sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>' + PARS).replace('#include <opaque_fragment>', MAIN + '#include <opaque_fragment>');
 }
 
@@ -83,8 +93,9 @@ export function frame(G) {
   if (!R?.renderer || !cam) return;
   const h = R.renderer.domElement.height * (R.effScale ? R.effScale() : 1);
   CS.u1.value[2] = (cam.projectionMatrix.elements[5] * h) / 2;
+  if (CS.u2.value[0] < 1e5) CS.u2.value[2] = 1 / Math.max(1, h);   // (VISUAL-266: pixels → frame heights)
 }
 CS.frame = frame;
 // (run after CHARS-168's own per-frame work, which main.js calls before each drawn frame; switch off: not wrapped)
 if (CS.on) { const f168 = C168.frame; C168.frame = (G, ...a) => { f168(G, ...a); frame(G); }; }
-CS.info = () => ({ on: CS.on, u0: [...CS.u0.value], u1: CS.u1.value.map((v) => +v.toFixed(1)) });
+CS.info = () => ({ on: CS.on, u0: [...CS.u0.value], u1: CS.u1.value.map((v) => +v.toFixed(1)), u2: CS.u2.value.map((v) => +v.toFixed(4)) });

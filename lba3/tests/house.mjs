@@ -1,9 +1,10 @@
 // Twinsen's house: walking (real key presses, classic controls) down the hall's stairs reaches the cellar, and
 // walking up the cellar stairs comes back to the hall; the stairs carry him up and down step by step.
 import { chromium } from '/opt/node-tools/node_modules/playwright/index.mjs';
-import { watch, checker } from './lib/boot.mjs';
+import { watch, checker, skipSetup248 } from './lib/boot.mjs';
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const page = await browser.newPage({ viewport: { width: 960, height: 540 } });
+await skipSetup248(page);   // (SETUP-248: no Quick Setup before a fresh profile's New Game: tests/lib/boot.mjs)
 const errs = watch(page);
 const { check, done } = checker({ info: 'always' });
 await page.goto((process.env.GAME_URL || 'http://localhost:8123/') + '?nocine', { waitUntil: 'load', timeout: 180000 });

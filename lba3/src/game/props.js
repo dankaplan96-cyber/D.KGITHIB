@@ -2493,7 +2493,8 @@ export function signPost(k, boards, { h = 2.5, post = '#7a5232', board = SFC.blu
       labelOn(k, b.text, 0.8, 0.19, 0.07 + 0.47, 0, -T / 2 - 0.004, Math.PI);
     });
   });
-  return { r: 0.2, top: h + 0.2 };
+  // (WORLD-SENSE P229: its arms, for the caller's thin colliders: signcol.js armCols)
+  return { r: 0.2, top: h + 0.2, arms: boards.map((b, i) => { const y = h - 0.22 - i * 0.33; return { a: b.a, from: 0.07, len: L, y0: y - H / 2, y1: y + H / 2 }; }) };
 }
 
 // ---- notice board / timetable / departures on two posts under a little clay roof; faces +z
@@ -2620,7 +2621,7 @@ export function waitingBench(k, { w = 1.8, color = SFC.blue, pal = 'honey' } = {
 }
 
 // ---- kiosk: a little plastered booth with a counter, a striped awning and a lettered header; serves to +z
-export function kiosk(k, { w = 2.0, d = 1.4, h = 2.5, label = 'TICKETS · INFO', color = SFC.blue, stripes = [SFC.red, SFC.cream], wall = '#f4efe2', goods = 'tickets' } = {}) {
+export function kiosk(k, { w = 2.0, d = 1.4, h = 2.85, label = 'TICKETS · INFO', color = SFC.blue, stripes = [SFC.red, SFC.cream], wall = '#f4efe2', goods = 'tickets' } = {}) {
   const plaster = MAT.plaster(wall);
   k.add(rbox(w + 0.12, 0.14, d + 0.12, 0.03), MAT.stone('grey', 1), 0, 0.07, 0);
   // back and sides, the counter front below the hatch, posts each side of the hatch

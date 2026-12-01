@@ -13,6 +13,7 @@ import { Rig, surfAt } from '../engine/rig.js';
 import { LS } from '../engine/lightspec.js';
 import { C168, classify, shader168, RAMP168, register } from './chars168.js';   // (CHARS-168: ?chars168=new; off, nothing)
 import { CS, shaderCS, eyeTone, formFor } from './charsharp.js';   // (CHAR-SHARP: ?charsharp=1; off, nothing)
+import { POPIN } from './popin240.js';   // (POPIN-240: the fade-in's dissolve in the people's material; ?popin240=old, nothing)
 
 const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 const lerp3 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
@@ -311,7 +312,8 @@ export const LOOKS = {
   },
   councilB: {
     // Councillor Sela: a brisk Quetch merchant-councillor in a rose dress with a gold sash
-    race: 'quetch', outfit: 'dress', hem: 0.1, slim: true, tunic: '#c84a7a', tunicTrim: '#f2d070', belt: '#f2d070', pants: '#c84a7a', shoes: '#4a2a2a',
+    // ORDER-96 (P177): a councillor's everyday dress to the knee over dark tights (it was to the floor)
+    race: 'quetch', outfit: 'dress', hem: 0.45, hemW: 0.85, slim: true, tunic: '#c84a7a', tunicTrim: '#f2d070', belt: '#f2d070', pants: '#3a2a32', shoes: '#4a2a2a',
     hair: '#2a1a2a', skin: '#e8b890', hairStyle: 'bun', nose: 'button', eyes: '#3a2a1a', glasses: true, height: 0.92, neck: 0.08,
   },
   councilC: {
@@ -402,24 +404,28 @@ export const LOOKS = {
     hair: '#2a1a10', skin: '#d8a880', hairStyle: 'bald', nose: 'long', eyes: '#2a1a10', moustache: true, height: 0.98, neck: 0.08,
   },
   lharWoman: {
-    race: 'quetch', outfit: 'dress', hem: 0.12, slim: true, tunic: '#2f6a5a', tunicTrim: '#f2d8a0', belt: '#d8302a', pants: '#2f6a5a', shoes: '#3a2a1a',
+    // ORDER-96 (P177: everyday clothes, not medieval): her dress to the knee over dark tights (it was to the floor)
+    race: 'quetch', outfit: 'dress', hem: 0.48, hemW: 0.85, slim: true, tunic: '#2f6a5a', tunicTrim: '#f2d8a0', belt: '#d8302a', pants: '#3e3438', shoes: '#3a2a1a',
     hair: '#1a1210', skin: '#e0b090', hairStyle: 'longtail', nose: 'button', eyes: '#2a1a10', lashes: true, height: 0.9, neck: 0.08,
   },
   kira: {
     // CAST-VARIANTS-2: Kira, Zeelich's plaza gardener, her own look (she shared lharWoman with Dawa, Sana and Oda): a wide straw
     // hat, sleeves rolled to the elbow, a gardener's apron and leather gloves, her dress in a warmer green (cast_poly.py CAST kira)
-    race: 'quetch', outfit: 'dress', hem: 0.12, slim: true, tunic: '#3a7a4a', tunicTrim: '#f2d8a0', belt: '#8a5a2a', pants: '#3a7a4a', shoes: '#3a2a1a',
+    // ORDER-96 (P177): her dress to the knee over brown work tights, the apron over it
+    race: 'quetch', outfit: 'dress', hem: 0.48, hemW: 0.85, slim: true, tunic: '#3a7a4a', tunicTrim: '#f2d8a0', belt: '#8a5a2a', pants: '#4a3a2e', shoes: '#3a2a1a',
     hair: '#5a3a1a', skin: '#e0b090', hairStyle: 'longtail', nose: 'button', eyes: '#2a1a10', lashes: true, hat: '#e8d090', apron: '#d8c8a0', height: 0.9, neck: 0.08,
   },
   lharWoman_b: {
     // CAST-POLISH-HAMALAYI (order 24, lharWoman's shape variant): an older Lhar woman, the hair up in a bun, a fuller figure
     // (cast_poly.py CAST lharWoman_b). Taken by Mrs Pell (pell, pell_q) and Mrs Ardo (zc_petit); Dawa (lhar2), Sana (lh_sana),
     // Oda and Kira keep lharWoman
-    race: 'quetch', outfit: 'dress', hem: 0.12, belly: 0.06, tunic: '#2f6a5a', tunicTrim: '#f2d8a0', belt: '#d8302a', pants: '#2f6a5a', shoes: '#3a2a1a',
+    // ORDER-96 (P177): her dress to mid-calf over dark tights (it was to the floor)
+    race: 'quetch', outfit: 'dress', hem: 0.4, hemW: 0.9, belly: 0.06, tunic: '#2f6a5a', tunicTrim: '#f2d8a0', belt: '#d8302a', pants: '#3a3236', shoes: '#3a2a1a',
     hair: '#1a1210', skin: '#e0b090', hairStyle: 'bun', nose: 'button', eyes: '#2a1a10', height: 0.9, neck: 0.08,
   },
   lharElder: {
-    race: 'bunny', outfit: 'robe', hem: 0.1, stoop: 0.14, fur: '#f0ece8', furDark: '#c8c0b8', tunic: '#5a3a7a', tunicTrim: '#e8c060', belt: '#e8c060', pants: '#3a2a4a', shoes: '#f0ece8',
+    // ORDER-96 (P177): his long coat to the knee over his trousers (it was a robe to the floor)
+    race: 'bunny', outfit: 'robe', hem: 0.42, stoop: 0.14, fur: '#f0ece8', furDark: '#c8c0b8', tunic: '#5a3a7a', tunicTrim: '#e8c060', belt: '#e8c060', pants: '#3a2a4a', shoes: '#f0ece8',
     eyes: '#2a2a3a', glasses: true, height: 0.82,
   },
   keeper: {
@@ -454,7 +460,8 @@ export const LOOKS = {
   },
   tarra: {
     // Mother Tarra: the village elder of Kesh; long plum robe, gold trim, white hair in a bun, a little stooped
-    race: 'quetch', outfit: 'dress', hem: 0.1, stoop: 0.12, slim: true, tunic: '#7a3a5a', tunicTrim: '#e8c060', belt: '#e8c060', pants: '#7a3a5a', shoes: '#4a2a1a',
+    // ORDER-96 (P177): an old woman's dress to mid-calf over dark stockings (it was a robe to the floor)
+    race: 'quetch', outfit: 'dress', hem: 0.3, hemW: 0.9, stoop: 0.12, slim: true, tunic: '#7a3a5a', tunicTrim: '#e8c060', belt: '#e8c060', pants: '#4a3a3a', shoes: '#4a2a1a',
     hair: '#ece8e0', skin: '#d8a880', hairStyle: 'bun', nose: 'long', eyes: '#3a2a1a', height: 0.9, neck: 0.08,
   },
   dallan: {
@@ -633,11 +640,11 @@ export const C177 = {
   lharMan: { tunic: '#c0402e', tunicTrim: '#f0e0b8', pants: '#4a5670' },
   lharMan_b: { tunic: '#3f7f4a', tunicTrim: '#f0e0b8', pants: '#4a4a58' },
   // the Lhar women: a jade dress, a lilac one (the shape is ORDER-96's); Kira the gardener a fresher leaf green
-  lharWoman: { tunic: '#2f9a82', pants: '#2f9a82' },
-  lharWoman_b: { tunic: '#8a6ab8', pants: '#8a6ab8' },
-  kira: { tunic: '#4a9a58', pants: '#4a9a58', apron: '#efe4c4' },
+  lharWoman: { tunic: '#2f9a82', pants: '#3e3438' },   // (ORDER-96: dark tights under the knee-length dress)
+  lharWoman_b: { tunic: '#8a6ab8', pants: '#3a3236' },   // (ORDER-96: dark tights under the shorter dress)
+  kira: { tunic: '#4a9a58', pants: '#4a3a2e', apron: '#efe4c4' },   // (ORDER-96: work tights under the knee-length dress)
   // Mother Tarra (Kesh): her plum a brighter berry, cream for the gold trim and belt
-  tarra: { tunic: '#a84a7a', pants: '#a84a7a', tunicTrim: '#f2e6cc', belt: '#f2e6cc' },
+  tarra: { tunic: '#a84a7a', pants: '#4a3a3a', tunicTrim: '#f2e6cc', belt: '#f2e6cc' },   // (ORDER-96: dark stockings under the shorter dress)
   // the Lhar elder: a softer violet, cream for the gold
   lharElder: { tunic: '#6e5aa8', tunicTrim: '#f0e6d0', belt: '#f0e6d0', pants: '#4a3e6a' },
   // Kesh's children: a sunny shirt, a mint one, over blue trousers (the cream smocks and brown trousers were the desert's dust)
@@ -1589,14 +1596,17 @@ export class LbaMaterial extends THREE.MeshStandardMaterial {
   constructor(params) {
     super({ vertexColors: true, roughness: 1, metalness: 0, ...params });
     this.csForm = { value: 1 };   // (CHAR-SHARP: this person's form term, 0 for Twinsen and Zoé; a uniform: the same program)
+    this.fade240 = { value: 1 };  // (POPIN-240: this person's fade-in level, popin240.js; 1 draws as before; a uniform: the same program)
     if (LS.on) this.defines = { ...this.defines, LS_NO_SUN2: '' };   // (CHARS-168 review: the ramp throws three's lighting away: no second sun, no wet ground in it)
     this.onBeforeCompile = (sh) => {
       sh.uniforms.uLbaLight = LBA_LIGHT;
       sh.uniforms.uLbaLevel = LBA_LEVEL;
+      if (POPIN.on) sh.uniforms.uFade240 = this.fade240;
       sh.fragmentShader = sh.fragmentShader
         .replace('#include <common>', `#include <common>
 uniform vec3 uLbaLight;
-uniform float uLbaLevel;` + (this.c168 ? RAMP168 : `
+uniform float uLbaLevel;` + (POPIN.on ? `
+uniform float uFade240;` : '') + (this.c168 ? RAMP168 : `
 vec3 lbaRamp(vec3 base, vec3 n) {
   float t = clamp(dot(n, uLbaLight), 0.1, 1.0);
   vec3 lo = base * 0.12;
@@ -1609,6 +1619,10 @@ vec3 lbaRamp(vec3 base, vec3 n) {
 lbaSun = getShadowHW( directionalShadowMap[ 0 ], directionalLightShadows[ 0 ].shadowMapSize, directionalLightShadows[ 0 ].shadowIntensity, directionalLightShadows[ 0 ].shadowBias, directionalLightShadows[ 0 ].shadowRadius, vDirectionalShadowCoord[ 0 ] );
 #endif
 vec3 outgoingLight = mix( 0.62, 1.0, lbaSun ) * lbaRamp(diffuseColor.rgb, inverseTransformDirection(normal, viewMatrix)) + totalEmissiveRadiance;` : 'vec3 outgoingLight = lbaRamp(diffuseColor.rgb, inverseTransformDirection(normal, viewMatrix)) + totalEmissiveRadiance;'));
+      // (POPIN-240: a person appearing in sight fades in: an ordered 4x4 dissolve by the level, 1 = every pixel, as before;
+      //  ?popin240=old: not in the shader at all)
+      if (POPIN.on) sh.fragmentShader = sh.fragmentShader.replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
+if (uFade240 < 1.0) { vec2 q240 = floor(gl_FragCoord.xy); vec2 h240 = floor(q240 * 0.5); float b240 = fract(h240.x * 0.5 + h240.y * h240.y * 0.75) * 0.25 + fract(q240.x * 0.5 + q240.y * q240.y * 0.75); if (b240 >= uFade240) discard; }`);
       if (this.c168) shader168(sh);   // (CHARS-168 ?chars168=new: a polygon model's materials and High's grain: chars168.js)
       LS.charShader(sh);   // (LIGHTING-SPEC ?light=new: the area's level, the lamps and the second sun on the ramp; off, nothing)
       if (this.c168 && CS.on) shaderCS(sh, this);   // (CHAR-SHARP ?charsharp=1: the contour and the form on a polygon person, last: charsharp.js)
@@ -1616,7 +1630,7 @@ vec3 outgoingLight = mix( 0.62, 1.0, lbaSun ) * lbaRamp(diffuseColor.rgb, invers
     this.customProgramCacheKey = () => (LBA_SUN_SHADOW ? 'lba-ramp-sun' : 'lba-ramp') + (LS.on ? '-ls' : '') + (this.c168 ? '-c168' : '') + (this.c168 && CS.on ? '-cs' : '');
   }
   // (CHARS-168: a clone — a hit flash's own material — keeps the model's materials)
-  copy(src) { super.copy(src); this.c168 = !!src.c168; this.csForm = { value: src.csForm ? src.csForm.value : 1 }; if (LS.on) this.defines = { ...this.defines, LS_NO_SUN2: '' }; return this; }   // (three's copy resets the defines: a clone keeps the switch's define, one program as before)
+  copy(src) { super.copy(src); this.c168 = !!src.c168; this.csForm = { value: src.csForm ? src.csForm.value : 1 }; this.fade240 = { value: 1 }; if (LS.on) this.defines = { ...this.defines, LS_NO_SUN2: '' }; return this; }   // (three's copy resets the defines: a clone keeps the switch's define, one program as before)
 }
 const polyEyeMat = new LbaMaterial();
 // FACE-1 (P67 phase 4, the user 18.11: "the characters lack even basic facial expressions"): the brows that are part of

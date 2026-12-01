@@ -14,6 +14,7 @@ import { crystalShell, crystalCore, growCrystal, crystalCluster } from './crysta
 import { WL, buildWellWorks } from './wellworks.js';
 import { dressWorkshop } from './workshoplife.js';
 import { windowViewMaterial, windowViewPlane, viewPlaneGeo, TILES as VIEW_TILES } from './windowviews.js';
+import { P207 } from './puzzles207.js';   // (PUZZLES-207, ?puzzles207=1: the old keeper's marks in the lamp room)
 
 export const texMat = (tex, rx, ry, extra = {}) => {
   const t = tex.clone(); t.needsUpdate = true; t.repeat.set(rx, ry);
@@ -1135,6 +1136,13 @@ function buildWell(scene, physics) {
     k.add(lathe([[0.001, 0], [0.66, 0], [0.68, 0.1], [0.56, 0.18], [0.44, 0.3], [0.4, 0.62], [0.5, 0.72], [0.58, 0.84], [0.56, 0.9], [0.001, 0.9]], 14), slate1, nx, 0, nz);
     k.add(torus(0.5, 0.03, 5, 20), iron, nx, 0.86, nz, 0, { rx: Math.PI / 2 });
     physics.add({ type: 'cyl', x: B.cx + nx, z: B.cz + nz, r: 0.6, top: 0.9 });
+    // (STUCK-SWEEP: a plinth 0.7 m from the vein's wall and one 0.1 m from the recess's west wall left slots narrower than
+    //  Twinsen (0.8 m) that he walked into and stood wedged in, the strainer tick across the way out; the rest of the gap
+    //  to the wall is solid too, as the eye reads it: nothing changes on screen)
+    // (the east plinth: its slot to the vein's wall and the cranny behind it to the riser's corner, which the tick's push
+    //  could shove him into, one block from the plinth to the east wall, the vein's wall to the riser box)
+    const toWall = nz < -3.8 && nz > -4.5 ? { x: (nx - 0.5 + 10.5) / 2, z: (-5.25 + -3.2) / 2, hw: (10.5 - (nx - 0.5)) / 2, hd: (-3.2 - -5.25) / 2 } : nx < 5.7 && nz > -4.5 ? { x: (4.9 + nx) / 2, z: nz, hw: (nx - 4.9) / 2 + 0.05, hd: 0.5 } : null;
+    if (toWall) physics.add({ type: 'box', x: B.cx + toWall.x, z: B.cz + toWall.z, hw: toWall.hw, hd: toWall.hd, top: 0.9, seeThrough: true, noBall: true });
     const m = crystalShell('#6f8696', '#0e3c52', 0.5, 0.82), core = crystalCore('#2f7f98');
     const grp = new THREE.Group(); grp.position.set(nx, 1.55, nz); B.group.add(grp);
     const nk = new Kit(grp);
@@ -2033,6 +2041,30 @@ function buildLightTop(scene, physics) {
   { const [x, z] = pol((50 * Math.PI) / 180, 2.55); k.at(x, 0, z, 0, () => { for (let i = 0; i < 4; i++) k.add(torus(0.22 - i * 0.03, 0.035, 5, 16), MAT.cloth('#c9a66b', '#7a5a30'), 0, 0.035 + i * 0.06, 0, 0, { rx: Math.PI / 2 }); }); B.ccol(x, z, 0.26, 0.3, { noStand: true, seeThrough: true }); }
   { const [x, z] = pol((-15 * Math.PI) / 180, 2.5); B.put(x, z, 0.4, P.crate, 0.5);   // (PLACE-1: -15°, not -20°: it stood 9 cm into the second barrel)
     B.giver('crate', x, z, ['money', 'life', 'magic'], 3, { r: 1.0, top: 0.6 }); }
+
+  // --- PUZZLES-207 (?puzzles207=1): the old keeper's marks, white strokes painted on the glass of three windows: one, two,
+  //     three, his order of the dials; what each window looks out on says which dial (story/chapter2.js). At eye height on
+  //     the panes the room camera sees face on (measured: 170-280 degrees, the transmitter covering 180-225); not in order
+  //     round the room: three left of the transmitter, one over the microphone's table, two over the keeper's desk, by the
+  //     clock (the panes right of the transmitter are behind it: nowhere to stand). Built
+  //     only with the switch on; one painted colour, merged with the room's own painted parts.
+  //     R.keeperMarks [{i, x, z, r, mx, my, mz, sx, sz}]: i the order (0..2); x/z/r the prompt's point, near the glass, so
+  //     the mark is nearer than the dials or the microphone where she stands to read it (the desk's: past its far end,
+  //     where nothing else is in reach); mx/my/mz the mark itself; sx/sz a place to stand to read it (the tests').
+  R.keeperMarks = [];
+  if (P207) {
+    const paintW = MAT.paint('#f4f0e2', 0.75), stroke = new THREE.BoxGeometry(0.085, 0.42, 0.012), my = 1.36, rr = Rr + 0.07;
+    for (const [n, deg, pDeg, pR, sDeg, sR] of [[1, 263, 263, 2.5, 267, 2.0], [2, 284, 288, 2.6, 305, 2.2], [3, 236.25, 236.25, 2.3, 236, 1.8]]) {
+      const ph = (deg * Math.PI) / 180;
+      for (let j = 0; j < n; j++) {
+        const off = (j - (n - 1) / 2) * 0.13;   // (along the glass: the tangent (cos, -sin))
+        k.add(stroke, paintW, Math.sin(ph) * rr + Math.cos(ph) * off, my, Math.cos(ph) * rr - Math.sin(ph) * off, ph, { rz: (j % 2 ? -0.06 : 0.05) });
+      }
+      const [px, pz] = pol((pDeg * Math.PI) / 180, pR), [mx, mz] = pol(ph, rr), [sx, sz] = pol((sDeg * Math.PI) / 180, sR);
+      const w = B.world(mx, mz), st = B.world(sx, sz);
+      R.keeperMarks.push({ i: n - 1, ...B.world(px, pz), r: 1.0, mx: w.x, my, mz: w.z, sx: st.x, sz: st.z });
+    }
+  }
 
   // --- light: cool daylight from the glazing, the lamp's warm glow
   B.light('#dceeff', 5, 8, -1.6, 2.3, -1.6);

@@ -65,8 +65,10 @@ import { Depth } from './depth.js';
 import { LastFerry } from './ferry.js';
 import { OnePlace } from './oneplace.js';
 import { OffTheWall } from './offwall.js';
+import { Cliffs206 } from '../cliffs206.js';   // (PUZZLES-206, ?puzzles206=1: the Whispering Cliffs' three old targets)
 import { TwelveYears } from './yearslate.js';
 import { QuietChannel } from './quietchannel.js';
+import { Jukebox } from './jukebox.js';   // (WORLD-SENSE P233: Chez Luc's jukebox plays)
 import { LiftBelow } from './liftbelow.js';
 import { Wave4 } from './wave4.js';
 import { Wave7 } from './wave7.js';
@@ -81,6 +83,7 @@ import { TownCart } from './towncart.js';   // (TOWN-CART, P191: the Project's t
 import { Lines } from './vehicles2.js';   // (VEHICLES-2, P191: Hesk's yacht line, Doran's boat; ?vehicles2=old turns both off)
 import { DinoFlyService } from './dinofly206.js';   // (DINOFLY-206: the Dino-Fly's played flight; ?dinofly206=1 only)
 import { esmerDoors, esmerExit, esmerInteractables, esmerInteract } from './esmer202.js';   // (ESMERBASE-202, the default; ?esmer202=old: the ways into the Esmers' old base under the mesa, its lift and reads)
+import { POPIN, inSight, showing } from '../popin240.js';   // (POPIN-240: one rule for "can he see it"; a person shown in sight fades in; ?popin240=old as before)
 import '../text/common.js';
 
 // The story in order. Each chapter has a stable key; saves store the key (flags.chapterKey) as well as the
@@ -167,9 +170,11 @@ export class Story {
     this.depth = new Depth(this);   // DEPTH first wave: the twelve singing crystals, Old Jaspa's gems, the pilgrims' waystone (depth.js)
     this.ferry = new LastFerry(this);   // U-1 The Last Ferry: Captain Ossel's sky-ferry on Zeelich, from chapter 3 (ferry.js)
     this.oneplace = new OnePlace(this);   // U-2 One More Place: Old Brix's chair at the family table, his radio, meals at home, from chapter 2 (oneplace.js)
+    this.cliffs206 = new Cliffs206(this);   // PUZZLES-206 B: the cliffs' old targets, a gust shows the live one (cliffs206.js; nothing without the switch)
     this.offwall = new OffTheWall(this);   // U-3 Off the Wall: Tali's ball game behind the School of Magic, Desert Island, from chapter 4 (offwall.js)
     this.tyl = new TwelveYears(this);   // U-4 Twelve Years Late: the postcard for Clinic Row, Ysel the photographer and her album, Zeelich, from chapter 3 (yearslate.js)
     this.qc = new QuietChannel(this);   // U-5 The Quiet Channel: the knocking riser at the shaft's bottom, Matto and Tolli, the control room's horn, chapter 11 on (quietchannel.js)
+    this.juke = new Jukebox(this);   // WORLD-SENSE P233: Chez Luc's jukebox, its three tunes (jukebox.js)
     this.kc = new KeysClover(this);   // KEYS-CLOVER: LBA's small keys and clover boxes, four doors and four boxes (keysclover.js)
     this.lb = new LiftBelow(this);   // WAVE6 H-16 The Lift Below: the reserved lift's key, the ride down, the Wannies' deep seam and the Blow, chapter 4 on (liftbelow.js)
     this.w7 = new Wave7(this);   // WAVE7 H-17 Missing Deliveries, H-18 Dallan's Debt (wave7.js)
@@ -388,6 +393,8 @@ export class Story {
       const keep = !!p && this.interiors.keeps(n, p);
       n.placed = p;
       if (p && !keep && !(walk && this.walkOn(n, p, was))) n.placeAt(p);
+      // (POPIN-240: someone who was not there, put where the player sees them, in play: they fade in, not pop)
+      if (p && !was && !this.noWalk) showing(n);
     }
     for (const e of g.enemies) if (e.def?.when) e.setPresent(!!e.def.when(this.f));
   }
@@ -503,8 +510,8 @@ export class Story {
     return out;
   }
   canExit(room, to) { return this.isles.canExit(room, to) && this.cur.canExit(room, to); }   // (SPACEPORT-2: Citadel's gate first)
-  interactables(consider, dist) { this.l69.interactables(consider, dist); this.cart.interactables(consider, dist); this.lines.interactables(consider, dist); this.df.interactables(consider, dist); this.cur.interactables(consider, dist); this.n179.interactables(consider, dist); this.purposes.interactables(consider, dist); this.ipeople.interactables(consider, dist); this.isles.interactables(consider, dist); this.life.interactables(consider, dist); this.workshop.interactables(consider, dist); this.kesh.interactables(consider, dist); this.zlife.interactables(consider, dist); this.arsenal.interactables(consider, dist); this.kit2.interactables(consider, dist); this.kit2b.interactables(consider, dist); this.sewers.interactables(consider, dist); this.hostel.interactables(consider, dist); this.shops.interactables(consider, dist); this.stands.interactables(consider, dist); this.ihomes.interactables(consider, dist); this.hlife.interactables(consider, dist); this.dlife.interactables(consider, dist); this.ulife.interactables(consider, dist); this.islife.interactables(consider, dist); this.depth.interactables(consider, dist); this.ferry.interactables(consider, dist); this.oneplace.interactables(consider, dist); this.offwall.interactables(consider, dist); this.tyl.interactables(consider, dist); this.qc.interactables(consider, dist); this.lb.interactables(consider, dist); this.kc.interactables(consider, dist); this.w4.interactables(consider, dist); this.w7.interactables(consider, dist); this.fr.interactables(consider, dist); this.w8.interactables(consider, dist); this.bu.interactables(consider, dist); esmerInteractables(this.game, consider, dist); }
-  interact(it) { return this.l69.interact(it) || this.cart.interact(it) || this.lines.interact(it) || this.df.interact(it) || this.n179.interact(it) || this.bu.interact(it) || esmerInteract(this.game, it) || this.kc.interact(it) || this.lb.interact(it) || this.w4.interact(it) || this.w7.interact(it) || this.fr.interact(it) || this.w8.interact(it) || this.ferry.interact(it) || this.oneplace.interact(it) || this.offwall.interact(it) || this.tyl.interact(it) || this.qc.interact(it) || this.depth.interact(it) || this.shops.interact(it) || this.cur.interact(it) || this.purposes.interact(it) || this.ipeople.interact(it) || this.isles.interact(it) || this.life.interact(it) || this.workshop.interact(it) || this.kesh.interact(it) || this.zlife.interact(it) || this.arsenal.interact(it) || this.kit2.interact(it) || this.kit2b.interact(it) || this.sewers.interact(it) || this.hostel.interact(it) || this.stands.interact(it) || this.hlife.interact(it) || this.dlife.interact(it) || this.ulife.interact(it) || this.islife.interact(it) || this.ihomes.interact(it) || this.chapters[0].baseInteract(it); }
+  interactables(consider, dist) { this.juke.interactables(consider, dist); this.cliffs206.interactables(consider, dist); this.l69.interactables(consider, dist); this.cart.interactables(consider, dist); this.lines.interactables(consider, dist); this.df.interactables(consider, dist); this.cur.interactables(consider, dist); this.n179.interactables(consider, dist); this.purposes.interactables(consider, dist); this.ipeople.interactables(consider, dist); this.isles.interactables(consider, dist); this.life.interactables(consider, dist); this.workshop.interactables(consider, dist); this.kesh.interactables(consider, dist); this.zlife.interactables(consider, dist); this.arsenal.interactables(consider, dist); this.kit2.interactables(consider, dist); this.kit2b.interactables(consider, dist); this.sewers.interactables(consider, dist); this.hostel.interactables(consider, dist); this.shops.interactables(consider, dist); this.stands.interactables(consider, dist); this.ihomes.interactables(consider, dist); this.hlife.interactables(consider, dist); this.dlife.interactables(consider, dist); this.ulife.interactables(consider, dist); this.islife.interactables(consider, dist); this.depth.interactables(consider, dist); this.ferry.interactables(consider, dist); this.oneplace.interactables(consider, dist); this.offwall.interactables(consider, dist); this.tyl.interactables(consider, dist); this.qc.interactables(consider, dist); this.lb.interactables(consider, dist); this.kc.interactables(consider, dist); this.w4.interactables(consider, dist); this.w7.interactables(consider, dist); this.fr.interactables(consider, dist); this.w8.interactables(consider, dist); this.bu.interactables(consider, dist); esmerInteractables(this.game, consider, dist); }
+  interact(it) { return this.juke.interact(it) || this.cliffs206.interact(it) || this.l69.interact(it) || this.cart.interact(it) || this.lines.interact(it) || this.df.interact(it) || this.n179.interact(it) || this.bu.interact(it) || esmerInteract(this.game, it) || this.kc.interact(it) || this.lb.interact(it) || this.w4.interact(it) || this.w7.interact(it) || this.fr.interact(it) || this.w8.interact(it) || this.ferry.interact(it) || this.oneplace.interact(it) || this.offwall.interact(it) || this.tyl.interact(it) || this.qc.interact(it) || this.depth.interact(it) || this.shops.interact(it) || this.cur.interact(it) || this.purposes.interact(it) || this.ipeople.interact(it) || this.isles.interact(it) || this.life.interact(it) || this.workshop.interact(it) || this.kesh.interact(it) || this.zlife.interact(it) || this.arsenal.interact(it) || this.kit2.interact(it) || this.kit2b.interact(it) || this.sewers.interact(it) || this.hostel.interact(it) || this.stands.interact(it) || this.hlife.interact(it) || this.dlife.interact(it) || this.ulife.interact(it) || this.islife.interact(it) || this.ihomes.interact(it) || this.chapters[0].baseInteract(it); }
   talk(npc) { if (!this.df.talkFirst(npc) && !this.n179.talkFirst(npc) && !this.ferry.talkFirst(npc) && !this.oneplace.talkFirst(npc) && !this.offwall.talkFirst(npc) && !this.tyl.talkFirst(npc) && !this.qc.talkFirst(npc) && !this.lb.talkFirst(npc) && !this.w7.talkFirst(npc) && !this.w4.talkFirst(npc) && !this.fr.talkFirst(npc) && !this.kc.talkFirst(npc) && !this.depth.talkFirst(npc) && !this.w8.talkFirst(npc) && !this.bu.talkFirst(npc) && !this.p68.talkFirst(npc)) this.talkRest(npc); }
   // (the talk chain without depth.js: depth.js's hooks add their lines after a person's own, Depth.after; a chapter's own
   //  talkFirst, where it has one, before the town's stories: CAMPAIGN-6's lane in chapter 8)
@@ -550,7 +557,7 @@ export class Story {
   update(dt) {
     // (END-RESUME, base.js: once, at the first frame of play after a load — Story.update runs only in play, never in a fade)
     if (this.endCheck) { this.endCheck = false; const c = this.cur; if (c?.endSaved() && !this.game.cine && !this.game.cutscene) { c.resumeEnd(); return; } }
-    this.citadelGlider(); this.isles.portLook(); this.stepMoves(dt); this.l69.update(dt); this.cur.update(dt); this._dt?.ambient(dt); this.depot?.update(dt); this.life.update(dt); this.interiors.update(dt); this.workshop.update(dt); this.kesh.update(dt); this.zlife.update(dt); this.arsenal.update(dt); this.kit2.update(dt); this.kit2b.update(dt); this.sewers.update(dt); this.shops.update(dt); this.ipeople.update(dt); this.citizens.update(dt); this.hlife.update(dt); this.ulife.update(dt); this.depth.update(dt); this.ferry.update(dt); this.oneplace.update(dt); this.offwall.update(dt); this.tyl.update(dt); this.qc.update(dt); this.lb.update(dt); this.kc.update(dt); this.w4.update(dt); this.w7.update(dt); this.fr.update(dt); this.w8.update(dt); this.n179.update(dt); this.bu.update(dt); this.p68.update(dt); }
+    this.citadelGlider(); this.isles.portLook(); this.stepMoves(dt); this.l69.update(dt); this.cur.update(dt); this._dt?.ambient(dt); this.depot?.update(dt); this.life.update(dt); this.interiors.update(dt); this.workshop.update(dt); this.kesh.update(dt); this.zlife.update(dt); this.arsenal.update(dt); this.kit2.update(dt); this.kit2b.update(dt); this.sewers.update(dt); this.shops.update(dt); this.ipeople.update(dt); this.citizens.update(dt); this.hlife.update(dt); this.ulife.update(dt); this.depth.update(dt); this.ferry.update(dt); this.oneplace.update(dt); this.offwall.update(dt); this.tyl.update(dt); this.qc.update(dt); this.lb.update(dt); this.kc.update(dt); this.w4.update(dt); this.w7.update(dt); this.fr.update(dt); this.w8.update(dt); this.n179.update(dt); this.bu.update(dt); this.p68.update(dt); this.cliffs206.update(dt); }
   onEnterRoom(id) { this.cur.onEnterRoom(id); this.sewers.onEnterRoom(id); this.hostel.onEnterRoom(id); this.oneplace.onEnterRoom(id); this.lb.onEnterRoom(id); this.w4.onEnterRoom(id); this.kc.onEnterRoom(id); }   // (SEWERS-1: arrivals by the other ways)
   onExitRoom(id) { this.cur.onExitRoom(id); this.sewers.onExitRoom(id); this.lb.onExitRoom(id); this.w4.onExitRoom(id); }   // (SEWER-LIFT: up the shaft onto the deck)
   applyFlags() {
@@ -650,6 +657,7 @@ export class Story {
   seen(p) {
     const c = this.game.camera; if (!c) return false;
     const y = p.y ?? this.game.physics.groundAt(p.x, p.z);
+    if (POPIN.on) return inSight(this.game, p.x, y, p.z, 1.2, 70);   // (POPIN-240: the one rule, with the story walks' 70 m kept: behind cover is out of sight too)
     _sv.set(p.x, y + 0.9, p.z);
     if (c.position.distanceTo(_sv) > 70) return false;
     c.updateMatrixWorld(); _sm.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse); _sf.setFromProjectionMatrix(_sm);
