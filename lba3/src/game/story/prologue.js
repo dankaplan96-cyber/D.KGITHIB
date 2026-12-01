@@ -35,22 +35,38 @@ import { angleDiff } from '../../engine/math.js';
 const V = POI.village;
 const _pullTmp = new THREE.Vector3(), _handTmp = new THREE.Vector3(); // (Sendell's pull, no per-frame allocation)
 // the well's lid: on the rim (local y), in two halves split down the middle along x (LID-HALVES, the user 30.11: "it
-// will look better"). LID-AWAY (APPROVALS-1, the user 1.12: the front half swung up "into Twinsen's face", toward where he
-// stands to open it; the lid used to open away from him): both halves now end up on the far side (+z, where Gilbert and
-// Mira stand), nothing rises toward the front (−z: the pull and the kick spot, and in front of the well).
-//   - the back half is hinged on its outer edge (z = LID_R − 0.04: clear of the roof's posts at ±x and of the beam
-//     overhead) and swings up and back by LID_OPEN, past upright, leaning away from the shaft, as before;
-//   - the front half is hinged to it along the seam, on the underside: as the back half rises its front edge stays on the
-//     rim and slides back, then it hangs from the seam under the back half, FRONT_HANG from level, folded up beneath it.
-//   Swept against the well's top (posts, beam, roof): the beam 0.17 m clear at worst, the roof 0.33 m, the hanging half
-//   never under the rim over the stone; the posts only as the shut lid already is (its rim 4 cm into their inner faces).
-const LID_Y = 0.92, LID_R = 0.97, LID_OPEN = 1.78, LID_SWING = 0.55, SEAM_Y = -0.036, FRONT_HANG = 1.2, SEAM_HX = -0.2;
+// will look better"). LID-AWAY (APPROVALS-1, the user 1.12: the front half swung up "into Twinsen's face"): both halves end
+// up on the far side (+z, where Gilbert and Mira stand), nothing rises toward the front (−z: the pull and the kick spot).
+// LID-ACCORDION (ANSWERS-269, the user 1.12: "the two halves hinged together, folding like an accordion to one side, the
+// far side, so the near side is open to climb in from"): the halves fold together like an accordion's two leaves:
+//   - the back half is hinged to the rim on its outer edge (z = LID_R − 0.04) and swings up and back by LID_OPEN, past
+//     upright, leaning away from the shaft;
+//   - the front half is hinged to it along the seam, on the underside (the inside of the fold): as the back half rises
+//     the seam rises with it, a ^, the front half's edge riding back over the rim toward the far side; by upright the two
+//     have closed together, and the front half lies folded flat against the back half's underside (FOLD_GAP off it),
+//     the pair standing on the far rim. The near side is open.
+//   The lid's straight sides by the roof's posts (LID_XC: the half discs' corners cut along x = ±LID_XC, over the rim's
+//   stone) keep it clear of the posts (inner faces at ±0.93) shut and through the whole fold; swept against the well's
+//   top (posts, beam, roof, the rope and bucket aside) in tools/lid-accordion-shots.mjs.
+const LID_Y = 0.92, LID_R = 0.97, LID_XC = 0.9, LID_OPEN = 1.78, LID_SWING = 0.55, SEAM_Y = -0.036, SEAM_HX = -0.2;
 // PUZZLES-206: the back half's hinge sits mid-way along its outer edge (sound). The front half's is a strap hinge (LID-AWAY;
 // it was a knuckle on the front half's outer edge): its knuckle on the seam, its long strap across the front half to near
 // the front rim, rusted nearly through: it squeaks and flakes at the strap's front end when the lid is pulled, and a kick
 // from the front half's side of the rim (WEAK_SIDE −z: within KICK_ARC of that bearing from the well's middle) breaks it.
-// KICK_FLOOR kicks anywhere shake it loose all the same.
+// KICK_FLOOR kicks anywhere shake it loose all the same. (LID-ACCORDION: the kick at the front half's edge is the push
+// that folds the lid back on itself, the seam rising.)
 const WEAK_SIDE = -1, KICK_ARC = 0.96, KICK_FLOOR = 3;
+// LID-ACCORDION: a half of the lid, 7 cm thick, centred on y: the half disc (s +1: z ≥ 0, −1: z ≤ 0) with its two corners
+// cut straight along x = ±LID_XC (the roof's posts' line)
+function halfDisc(s) {
+  const zc = Math.sqrt(LID_R * LID_R - LID_XC * LID_XC), a0 = Math.atan2(zc, LID_XC), sh = new THREE.Shape();
+  sh.moveTo(-LID_XC, 0); sh.lineTo(LID_XC, 0); sh.lineTo(LID_XC, s * zc);
+  for (let i = 1; i <= 12; i++) { const a = a0 + (Math.PI - 2 * a0) * i / 12; sh.lineTo(LID_R * Math.cos(a), s * LID_R * Math.sin(a)); }
+  const g = new THREE.ExtrudeGeometry(sh, { depth: 0.07, bevelEnabled: false });
+  g.rotateX(Math.PI / 2); g.translate(0, 0.035, 0);   // (the shape's y → z, its depth → down: centred on y = 0)
+  g.setIndex([...Array(g.attributes.position.count).keys()]);   // (indexed, as the half's other parts: one merged draw)
+  return g;
+}
 // the harbour bell: its post on the quay at the pier's mouth, the bell hanging over the way onto the pier (Doran naps by it)
 const BELL = { x: -119.2, z: 41.4, arm: 0.8, h: 2.95 };
 // the bay rocks (the bay south-west of Twinsen's house, by the path to the lighthouse): three boulders stepping out
@@ -142,8 +158,8 @@ export class Prologue extends ChapterBase {
   }
 
   // CH1-LONGER: the well's lid (padlocked, then rusted to the rim, then kicked open: it stays open in later chapters).
-  // LID-HALVES: two halves; the back one on its hinge at its outer edge, the front one on the seam's hinge under the back
-  // one (LID-AWAY); the padlock's hasp holds them over the seam.
+  // LID-HALVES: two halves; the back one on its hinge at its outer edge, the front one hinged to it along the seam
+  // (LID-ACCORDION: they fold together to the far side); the padlock's hasp holds them over the seam.
   buildLid() {
     const W = this.game.world, wx = W.well.x, wz = W.well.z, y = W.H(wx, wz) + LID_Y;
     const wood = new THREE.MeshStandardMaterial({ color: '#7a5634', roughness: 0.92 });
@@ -158,9 +174,10 @@ export class Prologue extends ChapterBase {
       if (s > 0) { pivot.position.set(wx, y, wz + (LID_R - 0.04)); W.root.add(pivot); half.position.z = -(LID_R - 0.04); }
       else { pivot.position.set(0, SEAM_Y, 0); pivots[0].children[0].add(pivot); half.position.y = -SEAM_Y; }   // (a child of the back half: it rides with it)
       pivot.add(half);
-      // the half disc (the seam along x through the middle), its cut face closed by a thin board
-      half.add(new THREE.Mesh(new THREE.CylinderGeometry(LID_R, LID_R, 0.07, 22, 1, false, s > 0 ? -Math.PI / 2 : Math.PI / 2, Math.PI), wood));
-      const seam = new THREE.Mesh(new THREE.BoxGeometry(LID_R * 2 - 0.02, 0.07, 0.012), wood); seam.position.z = s * 0.006; half.add(seam);
+      // the half disc (the seam along x through the middle; LID-ACCORDION: its two corners cut straight along the posts'
+      // line, x = ±LID_XC), its cut face closed by a thin board
+      half.add(new THREE.Mesh(halfDisc(s), wood));
+      const seam = new THREE.Mesh(new THREE.BoxGeometry(LID_XC * 2 - 0.02, 0.07, 0.012), wood); seam.position.z = s * 0.006; half.add(seam);
       for (const dx of [-0.42, 0.42]) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.085, LID_R * 0.92), rust); b.position.set(dx, 0.01, s * LID_R * 0.48); half.add(b); }
       const ring = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.02, 6, 12), rust); ring.position.set(s > 0 ? -0.2 : 0.2, 0.055, s * 0.2); ring.rotation.x = Math.PI / 2; half.add(ring);   // (the front half's east of its strap)
       // its hinge: the back half's a knuckle along its outer edge and a strap onto it; the front half's (LID-AWAY) a strap
@@ -187,14 +204,17 @@ export class Prologue extends ChapterBase {
     // (hinge: where the weak hinge squeaks and flakes: its strap's front end, on the front half near the rim, LID-AWAY)
     this.lid = { pivot: pivots[0], pivots, lock, x: wx, z: wz, y, t: null, shake: null, hinge: { x: wx + SEAM_HX, y: y + 0.05, z: wz + WEAK_SIDE * 0.6 } };
   }
-  // both halves at an opening of k (0 shut … 1 open; to 1.06 in the overshoot). LID-AWAY: the back half turns +x, up and
-  // back; the front half (on the seam, under it) keeps its front edge on the rim (its angle from level: the seam's height
-  // over the rim / its depth) until it hangs at FRONT_HANG. pivots[1].rotation.x is its turn against the back half's.
+  // both halves at an opening of k (0 shut … 1 open; to 1.06 in the overshoot). LID-ACCORDION: the back half turns +x, up
+  // and back by phi; the front half (on the seam's hinge, under it) folds by `fold` against it: until upright its front
+  // edge rides on the rim (its angle from level: the seam's height over the rim / its depth), then it closes the last of
+  // the way against the back half's underside (folded flat by LID_OPEN, and after). pivots[1].rotation.x = −fold.
   lidOpenTo(k) {
-    const L = this.lid, phi = LID_OPEN * k;
-    const seam = SEAM_Y * Math.cos(phi) + (LID_R - 0.04) * Math.sin(phi);   // (the seam's hinge over the rim)
-    const hang = Math.max(0, Math.min(FRONT_HANG, Math.asin(Math.max(-1, Math.min(1, seam / LID_R)))));
-    L.pivots[0].rotation.x = phi; L.pivots[1].rotation.x = -hang - phi;
+    const L = this.lid, phi = LID_OPEN * k, up = Math.PI / 2;
+    const ride = (p) => p + Math.asin(Math.max(0, Math.min(1, (SEAM_Y * Math.cos(p) + (LID_R - 0.04) * Math.sin(p)) / LID_R)));   // (≥ 0: shut, flat)
+    let fold;
+    if (phi <= up) fold = ride(phi);
+    else { const a = ride(up), u = Math.min(1, (phi - up) / (LID_OPEN - up)); fold = a + (Math.PI - a) * u * u * (3 - 2 * u); }
+    L.pivots[0].rotation.x = phi; L.pivots[1].rotation.x = -Math.min(Math.PI, fold);
   }
   // the lid's look for its state: 'locked' (padlock on), 'stuck' (padlock off, still down), 'open' (both halves up, leaning)
   setLid(state, animate = false) {
@@ -1080,7 +1100,7 @@ export class Prologue extends ChapterBase {
     // (PUZZLES-206: the stuck lid shivers on its weak hinge for a moment when it squeaks)
     // (PUZZLES-206: the weak half lifts a hair and shivers on its hinge when it squeaks)
     if (L && L.shake != null && L.t == null && !f.pr_lidOpen) { L.shake += dt; const k = L.shake, P = L.pivots[WEAK_SIDE > 0 ? 0 : 1]; P.rotation.x = -WEAK_SIDE * 0.035 * Math.abs(Math.sin(k * 38)) * Math.exp(-k * 6); P.rotation.z = 0.02 * Math.sin(k * 31) * Math.exp(-k * 6); if (k > 0.8) { L.shake = null; P.rotation.set(0, 0, 0); } }
-    // (LID-HALVES: both halves swing up and out together, a small overshoot, then rest leaning outward)
+    // (LID-HALVES / LID-ACCORDION: the halves fold together up to the far side, a small overshoot, then rest leaning outward)
     if (L && L.t != null) { L.t += dt; const k = Math.min(1, L.t / LID_SWING), e = 1 + 2.2 * Math.pow(k - 1, 3) + 1.2 * Math.pow(k - 1, 2); this.lidOpenTo(Math.min(1.06, e)); if (k >= 1) { L.t = null; this.lidOpenTo(1); } }
     if (B && B.t != null) {
       B.t += dt;
