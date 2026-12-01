@@ -28,12 +28,20 @@ import { HomeTap } from './hometap.js';
 import { OpeningSteps } from './openingsteps.js';
 import { Well71 } from './well71.js';
 import '../text/well.js';
+import { P206 } from '../puzzles206.js';   // (PUZZLES-206, ?puzzles206=1: the lid gives at the hinge that squeaks)
+import '../text/puzzles206.js';
+import { angleDiff } from '../../engine/math.js';
 
 const V = POI.village;
 const _pullTmp = new THREE.Vector3(), _handTmp = new THREE.Vector3(); // (Sendell's pull, no per-frame allocation)
-// the well's lid: on the rim (local y), how far it swings up when kicked open (about its far edge, on the +z side,
-// clear of the roof's posts at ±x)
-const LID_Y = 0.92, LID_R = 0.97, LID_OPEN = 1.78;
+// the well's lid: on the rim (local y), in two halves split down the middle along x (LID-HALVES, the user 30.11: "it
+// will look better"). Each half is hinged on its outer edge (z = ±(LID_R − 0.04): clear of the roof's posts at ±x and
+// of the beam overhead) and swings up and outward by LID_OPEN, past upright, leaning away from the shaft.
+const LID_Y = 0.92, LID_R = 0.97, LID_OPEN = 1.78, LID_SWING = 0.55;
+// PUZZLES-206: each half's hinge sits mid-way along its outer edge; the front half's (−z, WEAK_SIDE) has rusted nearly
+// through: it squeaks when the lid is pulled, and a kick from its side of the rim (within KICK_ARC of its bearing from
+// the well's middle) breaks it. KICK_FLOOR kicks anywhere shake it loose all the same.
+const WEAK_SIDE = -1, KICK_ARC = 0.96, KICK_FLOOR = 3;
 // the harbour bell: its post on the quay at the pier's mouth, the bell hanging over the way onto the pier (Doran naps by it)
 const BELL = { x: -119.2, z: 41.4, arm: 0.8, h: 2.95 };
 // the bay rocks (the bay south-west of Twinsen's house, by the path to the lighthouse): three boulders stepping out
@@ -119,35 +127,77 @@ export class Prologue extends ChapterBase {
     this.buildLid(); this.buildBell(); this.buildBay();
   }
 
-  // CH1-LONGER: the well's lid (padlocked, then rusted to the rim, then kicked open: it stays open in later chapters)
+  // CH1-LONGER: the well's lid (padlocked, then rusted to the rim, then kicked open: it stays open in later chapters).
+  // LID-HALVES: two halves, each on its own hinge at its outer edge; the padlock's hasp holds them over the seam.
   buildLid() {
     const W = this.game.world, wx = W.well.x, wz = W.well.z, y = W.H(wx, wz) + LID_Y;
     const wood = new THREE.MeshStandardMaterial({ color: '#7a5634', roughness: 0.92 });
     const rust = new THREE.MeshStandardMaterial({ color: '#8a4f2c', roughness: 0.75, metalness: 0.35 });
     const iron = new THREE.MeshStandardMaterial({ color: '#4a4c52', roughness: 0.45, metalness: 0.6 });
-    // a pivot on the lid's far edge (+z); the lid hangs off it toward −z
-    const pivot = new THREE.Group(); pivot.position.set(wx, y, wz + LID_R - 0.04); W.root.add(pivot);
-    const lid = new THREE.Group(); lid.position.z = -(LID_R - 0.04); pivot.add(lid);
-    const disc = new THREE.Mesh(new THREE.CylinderGeometry(LID_R, LID_R, 0.07, 22), wood); lid.add(disc);
-    for (const dx of [-0.42, 0.42]) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.085, LID_R * 1.95), rust); b.position.set(dx, 0.01, 0); lid.add(b); }
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.022, 6, 14), rust); ring.position.set(0, 0.06, 0); ring.rotation.x = Math.PI / 2; lid.add(ring);
-    // the hasp and padlock at the near edge (gone once the key has opened it)
-    const lock = new THREE.Group(); lock.position.set(0, -0.02, -LID_R + 0.02); lid.add(lock);
-    const body = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.14, 0.06), iron); body.position.set(0, -0.06, -0.05); lock.add(body);
-    const shackle = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.013, 5, 10, Math.PI), iron); shackle.position.set(0, 0.01, -0.05); lock.add(shackle);
-    const hasp = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.16, 0.025), rust); hasp.position.set(0, -0.02, -0.01); lock.add(hasp);
-    // (each part is one draw: the lid's planks and bands merged, the padlock apart since it goes; the pivot still turns them)
-    lock.userData.keep = true; mergeStatic(lid, { recolor: true }); mergeStatic(lock, { recolor: true });
-    this.lid = { pivot, lock, x: wx, z: wz, y, t: null };
+    // (PUZZLES-206: the front half's hinge flaking orange; without the switch both hinges are dark iron)
+    const sound = new THREE.MeshStandardMaterial({ color: '#4c4844', roughness: 0.75, metalness: 0.35 });
+    const weak = P206 ? new THREE.MeshStandardMaterial({ color: '#c8703a', roughness: 0.75, metalness: 0.35 }) : sound;
+    const pivots = [];
+    for (const s of [1, -1]) {   // (s: +1 the back half, hinged at +z; −1 the front half, hinged at −z)
+      const pivot = new THREE.Group(); pivot.position.set(wx, y, wz + s * (LID_R - 0.04)); W.root.add(pivot);
+      const half = new THREE.Group(); half.position.z = -s * (LID_R - 0.04); pivot.add(half);
+      // the half disc (the seam along x through the middle), its cut face closed by a thin board
+      half.add(new THREE.Mesh(new THREE.CylinderGeometry(LID_R, LID_R, 0.07, 22, 1, false, s > 0 ? -Math.PI / 2 : Math.PI / 2, Math.PI), wood));
+      const seam = new THREE.Mesh(new THREE.BoxGeometry(LID_R * 2 - 0.02, 0.07, 0.012), wood); seam.position.z = s * 0.006; half.add(seam);
+      for (const dx of [-0.42, 0.42]) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.085, LID_R * 0.92), rust); b.position.set(dx, 0.01, s * LID_R * 0.48); half.add(b); }
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.02, 6, 12), rust); ring.position.set(-0.2, 0.055, s * 0.2); ring.rotation.x = Math.PI / 2; half.add(ring);
+      // its hinge: a knuckle along the outer edge and a strap onto the half
+      const hm = s === WEAK_SIDE ? weak : sound;
+      const knuckle = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.34, 8), hm); knuckle.rotation.z = Math.PI / 2; knuckle.position.set(0, 0.03, s * (LID_R - 0.05)); half.add(knuckle);
+      const strap = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.03, 0.36), hm); strap.position.set(0, 0.05, s * (LID_R - 0.22)); half.add(strap);
+      // (each half is one draw: planks, bands, ring and hinge merged with their roughness in the vertices)
+      mergeStatic(half, { recolor: true, retex: true });
+      pivots.push(pivot);
+    }
+    // the hasp across the seam and the padlock on it (gone once the key has opened it)
+    const lock = new THREE.Group(); lock.position.set(wx + 0.55, y + 0.035, wz); W.root.add(lock);
+    const hasp = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.02, 0.3), rust); hasp.position.set(0, 0.01, 0); lock.add(hasp);
+    const body = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.12, 0.06), iron); body.position.set(0, 0.1, 0); lock.add(body);
+    const shackle = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.013, 5, 10, Math.PI), iron); shackle.position.set(0, 0.16, 0); lock.add(shackle);
+    lock.userData.keep = true; mergeStatic(lock, { recolor: true, retex: true });
+    // (pivot: the back half's, the one the tests read; its rotation.x is LID_OPEN once open, as the one lid's was)
+    this.lid = { pivot: pivots[0], pivots, lock, x: wx, z: wz, y, t: null, shake: null, hinge: { x: wx, y: y + 0.05, z: wz + WEAK_SIDE * (LID_R - 0.05) } };
   }
-  // the lid's look for its state: 'locked' (padlock on), 'stuck' (padlock off, still down), 'open' (swung up, leaning)
+  // both halves at an opening of k (0 shut … 1 open): the back half turns +x, the front −x, each up and outward
+  lidOpenTo(k) { const L = this.lid; L.pivots[0].rotation.x = LID_OPEN * k; L.pivots[1].rotation.x = -LID_OPEN * k; }
+  // the lid's look for its state: 'locked' (padlock on), 'stuck' (padlock off, still down), 'open' (both halves up, leaning)
   setLid(state, animate = false) {
     const L = this.lid; if (!L) return;
     L.lock.visible = state === 'locked';
-    if (state === 'open') { if (animate) L.t = 0; else { L.t = null; L.pivot.rotation.x = LID_OPEN; } }
-    else { L.t = null; L.pivot.rotation.x = 0; }
+    L.shake = null; for (const p of L.pivots) p.rotation.z = 0;   // (PUZZLES-206: a shiver cut short)
+    if (state === 'open') { if (animate) L.t = 0; else { L.t = null; this.lidOpenTo(1); } }
+    else { L.t = null; this.lidOpenTo(0); }
   }
   lidState(f = this.f) { return f.pr_lidOpen || f.inWell || f.prologueDone ? 'open' : f.pr_lidStuck ? 'stuck' : 'locked'; }
+  // PUZZLES-206: a kick from (x, z) lands on the weak hinge: his bearing from the well's middle within KICK_ARC of the
+  // weak hinge's (the front half's outer edge: about 1.7 m of the walk round the rim, away from Gilbert and Mira)
+  lidWeakSide(x, z) {
+    const L = this.lid, a = Math.atan2(x - L.x, z - L.z), aw = Math.atan2(0, WEAK_SIDE);
+    return Math.abs(angleDiff(a, aw)) < KICK_ARC;
+  }
+  // the weak hinge answers a pull or a kick elsewhere: a squeak at it, a puff of rust flakes, the lid shivers
+  lidSqueak(delay = 0) {
+    const g = this.game, L = this.lid; if (!L) return;
+    const go = () => { g.audio.play('tapSqueak', L.hinge); g.particles.burst(L.hinge.x, L.hinge.y + 0.05, L.hinge.z, '#b0602c', 9, 1.0); L.shake = 0; };
+    if (delay > 0) this._squeakT = { t: delay, fn: go }; else go();
+  }
+  // a kick or a punch at the stuck lid (with the switch): the weak side opens it; elsewhere it thuds, the weak hinge
+  // squeaks in answer, and the misses count toward the floor (the third kick anywhere shakes the weak hinge loose)
+  kickLid206() {
+    const g = this.game, f = this.f, h = g.hero, L = this.lid;
+    if (!L || f.pr_lidOpen) return;
+    if (this.lidWeakSide(h.pos.x, h.pos.z)) return this.kickLid();
+    f.p206_lidMiss = (f.p206_lidMiss || 0) + 1;
+    if (f.p206_lidMiss >= KICK_FLOOR) { this.kickLid(true); return; }
+    g.impact(L.x, L.y + 0.05, L.z, 'wood', 'blocked'); g.audio.play('thump', L);
+    this.lidSqueak(0.35);
+    this.pending = { t: 0.6, fn: () => this.chain([['hero', f.p206_lidMiss >= 2 ? 'p206_lid_miss2' : 'p206_lid_miss1']], () => g.save(false)) };
+  }
 
   // CH1-LONGER: the harbour bell on its post at the pier head. Its rope is long gone; the magic ball rings it.
   buildBell() {
@@ -290,7 +340,7 @@ export class Prologue extends ChapterBase {
       { key: 'pr_j_mira', done: !!f.key, show: f.pr_miraNo && !f.key },
       { key: 'pr_j_kettle', done: !!f.key, show: f.pr_kettle },
       { key: 'pr_j_key', done: true, show: f.key },
-      { key: 'pr_j_lid', done: !!f.pr_lidOpen, show: f.pr_lidStuck && !f.pr_lidOpen && !f.inWell },   // (an open line: gone once the lid is open)
+      { key: P206 ? 'p206_j_lid' : 'pr_j_lid', done: !!f.pr_lidOpen, show: f.pr_lidStuck && !f.pr_lidOpen && !f.inWell },   // (an open line: gone once the lid is open)
       { key: 'pr_j_deep', done: !!f.rope, show: (f.pr_deep || f.metXil) && !f.rope },
       { key: 'pr_j_doran', done: !!f.stamp, show: f.metXil && !f.stamp && !f.rope },   // (gone once Doran has stamped)
       { key: 'pr_j_rope', done: true, show: f.rope },
@@ -417,16 +467,19 @@ export class Prologue extends ChapterBase {
         if (!f.key) { g.say('n_hero', t('pr_well_locked'), () => g.updateObjective(), h); return true; }
         // the padlock opens; the lid is rusted to the rim (Gilbert, if he is by the well, has advice)
         if (!f.pr_lidOpen) {
-          if (it.kick) { h.angle = Math.atan2(g.world.well.x - h.pos.x, g.world.well.z - h.pos.z); h.act('kick', 0.55, () => this.kickLid(), 0.2); return true; }
+          if (it.kick) { h.angle = Math.atan2(g.world.well.x - h.pos.x, g.world.well.z - h.pos.z); h.act('kick', 0.55, () => (P206 ? this.kickLid206() : this.kickLid()), 0.2); return true; }
           if (!f.pr_lidStuck) {
             f.pr_lidStuck = true; this.setLid('stuck'); g.audio.play('clunk');
+            if (P206) this.lidSqueak(0.25);   // (PUZZLES-206: the pull: one hinge squeaks and flakes, the other holds)
             const near = (id) => { const n = this.speaker(id); return n?.present && n.distTo(h) < 9; };
-            const lines = [['hero', 'pr_well_stuck'], ...(near('gilbert') ? [['gilbert', 'pr_gil_kick']] : []), ...(near('gilbert') && near('mira') ? [['mira', 'pr_mira_kick']] : [])];
+            const lines = [['hero', 'pr_well_stuck'], ...(P206 ? [['hero', 'p206_lid_squeak']] : []), ...(near('gilbert') ? [['gilbert', 'pr_gil_kick']] : []), ...(near('gilbert') && near('mira') ? [['mira', 'pr_mira_kick']] : [])];
             // (INTERACT-PICK, P115 (6): the keys come with Gilbert's "Give it a good kick", not 10 s later after the talk)
-            const keys = (i, id, key) => { if (key === 'pr_gil_kick' && g.tutorial?.tips) g.hud.toast('pr_nudge_kick', { b: g.hud.kref('b3'), k: g.hud.kref('interact') }, 4200); };
+            const keys = (i, id, key) => { if (key === 'pr_gil_kick' && g.tutorial?.tips) g.hud.toast(P206 ? 'p206_nudge_kick' : 'pr_nudge_kick', { b: g.hud.kref('b3'), k: g.hud.kref('interact') }, 4200); };
             this.chain(lines, () => { g.updateObjective(); g.save(false); }, keys);
             return true;
           }
+          // (PUZZLES-206: pulled again, the same hinge squeaks: the clue can always be had again)
+          if (P206) { this.lidSqueak(0.2); this.chain([['hero', 'p206_lid_tug']]); return true; }
           this.chain([['hero', 'pr_well_stuck2']]);
           return true;
         }
@@ -563,7 +616,9 @@ export class Prologue extends ChapterBase {
           if (f.pr_kettle) return c(show, give);
           return c([['mira', 'pr_mira_wait0']]);
         }
-        if (f.pr_lidStuck && !f.pr_lidOpen) return c([['gilbert', 'pr_gil_kick'], ['mira', 'pr_mira_kick']]);
+        // (PUZZLES-206: asked again, or after a kick in the wrong place, Gilbert says where: the one that complains)
+        if (f.pr_lidStuck && !f.pr_lidOpen && P206 && (f.p206_gilAsk || f.p206_lidMiss)) return c([['gilbert', 'p206_gil_hinge']]);
+        if (f.pr_lidStuck && !f.pr_lidOpen) return c([['gilbert', 'pr_gil_kick'], ['mira', 'pr_mira_kick']], () => { if (P206) f.p206_gilAsk = true; });
         return c([[id, id === 'gilbert' ? 'pr_gil_wait' : 'pr_mira_wait']]);
       case 'xil':
         if (f.rope) return c([['xil', 'pr_xil_after']]);
@@ -658,18 +713,18 @@ export class Prologue extends ChapterBase {
       if (!this._padlockSaid) { this._padlockSaid = true; this.pending = { t: 0.3, fn: () => this.chain([['hero', 'pr_lid_padlock']]) }; }
       return true;
     }
-    this.kickLid();
+    if (P206) this.kickLid206(); else this.kickLid();
     return true;
   }
-  kickLid() {
+  kickLid(floor = false) {
     const g = this.game, f = this.f, L = this.lid, h = g.hero;
     if (!L || f.pr_lidOpen) return;
     f.pr_lidOpen = true; f.pr_lidStuck = true;
     this.setLid('open', true);
     g.audio.play('break'); g.audio.play('clang'); g.camRig.shake(0.3);
     g.particles.burst(L.x, L.y + 0.1, L.z, '#9a5a32', 22, 3);
-    const gil = this.speaker('gilbert');
-    this.pending = { t: 0.5, fn: () => this.chain([['hero', 'pr_lid_kicked'], ...(gil?.present && gil.distTo(h) < 9 ? [['gilbert', 'pr_gil_told']] : [])], () => { g.updateObjective(); g.save(false); }) };
+    const gil = this.speaker('gilbert'), line = floor ? 'p206_lid_floor' : 'pr_lid_kicked';   // (PUZZLES-206: the floor's own line)
+    this.pending = { t: 0.5, fn: () => this.chain([['hero', line], ...(gil?.present && gil.distTo(h) < 9 ? [['gilbert', 'pr_gil_told']] : [])], () => { g.updateObjective(); g.save(false); }) };
   }
 
   // FERRY-1 (the user, 4.11: the project's ship stood docked all through chapter 1, then "arrived" again in chapter 2):
@@ -690,6 +745,7 @@ export class Prologue extends ChapterBase {
     if (this.bell) { this.bell.t = null; this.bell.swing.rotation.set(0, 0, 0); }
     if (this.stones) this.stones.take.visible = !f.pr_stones;
     this.pending = null;
+    this._squeakT = null;
     // (WELL-71: the three dark crystals wake only with Sendell; an old save's node count no longer lights them, and the
     //  old barrier is gone: a save that finished the old well loads as before)
     const R = g.rooms.well;
@@ -989,7 +1045,12 @@ export class Prologue extends ChapterBase {
     if (this.barrierT > 0 && (this.barrierT -= dt) <= 0) this.openBarrier();
     // CH1-LONGER: the lid swinging up, the bell's swing and tolls, the stones' glow, a line held back a moment
     const L = this.lid, B = this.bell, S = this.stones;
-    if (L && L.t != null) { L.t += dt; const k = Math.min(1, L.t / 0.5), e = 1 + 2.2 * Math.pow(k - 1, 3) + 1.2 * Math.pow(k - 1, 2); L.pivot.rotation.x = LID_OPEN * Math.min(1.06, e); if (k >= 1) { L.t = null; L.pivot.rotation.x = LID_OPEN; } }
+    if (this._squeakT && (this._squeakT.t -= dt) <= 0) { const fn = this._squeakT.fn; this._squeakT = null; fn(); }
+    // (PUZZLES-206: the stuck lid shivers on its weak hinge for a moment when it squeaks)
+    // (PUZZLES-206: the weak half lifts a hair and shivers on its hinge when it squeaks)
+    if (L && L.shake != null && L.t == null && !f.pr_lidOpen) { L.shake += dt; const k = L.shake, P = L.pivots[WEAK_SIDE > 0 ? 0 : 1]; P.rotation.x = -WEAK_SIDE * 0.035 * Math.abs(Math.sin(k * 38)) * Math.exp(-k * 6); P.rotation.z = 0.02 * Math.sin(k * 31) * Math.exp(-k * 6); if (k > 0.8) { L.shake = null; P.rotation.set(0, 0, 0); } }
+    // (LID-HALVES: both halves swing up and out together, a small overshoot, then rest leaning outward)
+    if (L && L.t != null) { L.t += dt; const k = Math.min(1, L.t / LID_SWING), e = 1 + 2.2 * Math.pow(k - 1, 3) + 1.2 * Math.pow(k - 1, 2); this.lidOpenTo(Math.min(1.06, e)); if (k >= 1) { L.t = null; this.lidOpenTo(1); } }
     if (B && B.t != null) {
       B.t += dt;
       B.swing.rotation.x = 0.6 * Math.sin(B.t * 7.5) * Math.exp(-B.t * 0.8);
@@ -1000,7 +1061,7 @@ export class Prologue extends ChapterBase {
     if (this.pending && g.state === 'play' && (this.pending.t -= dt) <= 0) { const fn = this.pending.fn; this.pending = null; fn(); }
     // a nudge for a player stuck at the lid or at Doran's nap (HINTS-LESS: once, after a while, never for one who gets it)
     const W = g.world, near = (x, z, r) => !g.room && Math.hypot(h.pos.x - x, h.pos.z - z) < r;
-    this.nudge(dt, 'lid', f.pr_lidStuck && !f.pr_lidOpen && !f.inWell && near(W.well.x, W.well.z, 10), 30, 'pr_nudge_kick', { b: g.hud.kref('b3'), k: g.hud.kref('interact') });
+    this.nudge(dt, 'lid', f.pr_lidStuck && !f.pr_lidOpen && !f.inWell && near(W.well.x, W.well.z, 10), 30, P206 ? 'p206_nudge_kick' : 'pr_nudge_kick', { b: g.hud.kref('b3'), k: g.hud.kref('interact') });
     if (B) this.nudge(dt, 'bell', f.metXil && !f.pr_bell && !f.stamp && near(B.x, B.z, 14), 35, 'pr_nudge_bell', { ball: g.hud.kref('ball') });
     // overhearing the kids (Discreet mode, close and quiet)
     if (!g.room && !f.overheard && h.behaviour === 'discreet') {

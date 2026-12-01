@@ -3315,6 +3315,7 @@ class Game {
     if (this.room) { for (const t2 of this.room.ballTargets) if (t2.onHit && !t2.done && Math.hypot(p.x - t2.x, p.y - t2.y, p.z - t2.z) < (t2.r || 0.7)) { t2.onHit(p); return { material: t2.material || 'machine', result: t2.result || 'switch' }; } return null; }
     for (const c of this.world.crates) if (c.alive && p.distanceTo(new THREE.Vector3(c.x, c.y, c.z)) < 0.9) { this.breakCrate(c); return { material: 'wood', result: 'break' }; }
     const T = this.world.target;
+    const old206 = this.story.cliffs206?.ballHit(p); if (old206) return old206;   // (PUZZLES-206: the two old targets beside it)
     if (!T.hit && Math.hypot(p.x - T.x, p.y - T.y, p.z - T.z) < 1.25) { this.hitTarget(); return { material: 'wood', result: 'switch' }; }
     return null;
   }
@@ -3324,7 +3325,7 @@ class Game {
     const out = [];
     for (const e of this.enemies) if (e.alive && e.present) out.push({ x: e.pos.x, y: e.pos.y + (e instanceof Drone ? e.hover : 0.45), z: e.pos.z, enemy: e });
     if (this.room) { for (const t2 of this.room.ballTargets) if (!t2.node?.lit && !t2.done) out.push(t2); }
-    else if (!this.world.target.hit) out.push(this.world.target);
+    else if (!this.world.target.hit) out.push(this.world.target, ...(this.story.cliffs206?.aimTargets() || []));
     return out.concat(this.story.ballTargets());
   }
 

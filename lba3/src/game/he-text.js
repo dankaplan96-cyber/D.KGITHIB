@@ -5739,6 +5739,33 @@ Object.assign(STR.he, {
   p205_how_jar: 'הכד של ברוסק: ליד שפת מי הנווה לוחצים {e} כדי למלא אותו',
 });
 
+// ---- he/puzzles206.js
+// Hebrew for ../puzzles206.js (HE-TEXT, docs/lba-maturity/HE-TEXT.md): same keys, same placeholders, same number of
+// entries in a list. A key missing here shows the English.
+
+Object.assign(STR.he, {
+  // ---- chapter 1: the rusted lid
+  p206_lid_squeak: 'ציר אחד חרק כשמשכתי. השני לא זז בכלל.',
+  p206_lid_tug: 'עדיין תקוע. ואותו ציר חורק שוב.',
+  p206_lid_miss1: '(מוצק. הצד הזה לא זז שנים.)',
+  p206_lid_miss2: '(הציר החורק הוא החלש. שם צריך לבעוט.)',
+  p206_lid_floor: '(זה שחרר את הציר החלש.)',
+  p206_gil_hinge: 'לא סתם איפשהו! תבעט במה שמתלונן. עובד על צינורות.',
+  p206_j_lid: 'המכסה החליד אל השפה. ציר אחד חורק כשאני מושך. גילברט נשבע בבעיטה.',
+  p206_nudge_kick: 'אגרסיבי ({b}), ואז {k} ליד הנקודה החלשה של המכסה',
+
+  // ---- chapter 2: the Whispering Cliffs' old targets
+  p206_mira_map: ['סימנתי לך אותם בהולומפה. ותיזהר על הצוקים!', 'סבא של דורן אמר שהאבנים קמות אם פוגעים במטרה הישנה הנכונה. הוא אף פעם לא אמר באיזו.'],
+  p206_cl_arrive: '(שלוש מטרות ישנות. לאיזו התכוון סבא של דורן?)',
+  p206_cl_gust: '(הרוח לוחשת בסלע. ומשהו מתחת לשפה חורק.)',
+  p206_cl_dud1: '(חלול. זה סתם לוח ישן.)',
+  p206_cl_dud2: '(כלום. החבל שלה רקוב. איזו מהן נמשכת כשהרוח נושבת?)',
+  p206_cl_dud3: '(זאת קפצה עם הרוח. היא עדיין קשורה למשהו.)',
+  p206_cl_look_live: '(מטרה ישנה. החבל שלה מתוח, יורד אל תוך הסלע.)',
+  p206_cl_look_dead: '(מטרה ישנה. החבל שלה תלוי רפוי, רקוב.)',
+  p206_valve_cliff: 'צוקי הלחישה (המטרה הישנה הנכונה)',
+});
+
 // ---- he/quietchannel.js
 // Hebrew for ../quietchannel.js (HE-TEXT, docs/lba-maturity/HE-TEXT.md): same keys, same placeholders, same number of
 // entries in a list. A key missing here shows the English.

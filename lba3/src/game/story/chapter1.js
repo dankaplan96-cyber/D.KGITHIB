@@ -29,6 +29,8 @@ import { f58, DRONE_EARLY } from '../fight58.js';
 import { TERMINAL } from '../terminal.js';
 import { POPIN, inSight } from '../popin240.js';   // (POPIN-240: one rule for "can he see it")
 import '../text/ch1.js';
+import { P206 } from '../puzzles206.js';   // (PUZZLES-206, ?puzzles206=1: Mira passes on only the saying; three old targets)
+import '../text/puzzles206.js';
 const SHIP_HULL = 3.0;   // (the ship's hull radius on the spaceport's pad, spaceport.js hullAt)
 
 const V = POI.village;
@@ -242,7 +244,7 @@ export class Chapter1 extends ChapterBase {
         // (G1-QUEST #19: once the water is back the map is only a map: Mira no longer marks valves that are open)
         if (f.c1_water) { this.chain([['hero', 'c1_map_after']]); return true; }
         f.c1_map = true;
-        this.chain([['hero', 'c1_map_1'], ['mira', 'c1_mira_map']], () => { g.updateObjective(); g.found('pipemap', 'it_pipemap'); });   // (Mira says she marked them)
+        this.chain([['hero', 'c1_map_1'], ['mira', P206 ? 'p206_mira_map' : 'c1_mira_map']], () => { g.updateObjective(); g.found('pipemap', 'it_pipemap'); });   // (Mira says she marked them)
         return true;
       case 'locker':
         g.searched.push(it.spot.id);
@@ -1028,7 +1030,7 @@ export class Chapter1 extends ChapterBase {
     if (f.c1_zoeStart) return f.c1_plan ? this.goal('c1_obj_zoe_out') : this.goal('c1_obj_zoe');
     if (f.c1_needZoe) return this.goal('c1_obj_meetzoe');
     if (f.c1_water) return this.line.objective() || this.goal('c1_obj_station');
-    if (f.c1_task) return this.goal('c1_obj_valves') + valves.map((v) => this.sub(v.open, 'c1_valve_' + v.id)).join('');
+    if (f.c1_task) return this.goal('c1_obj_valves') + valves.map((v) => this.sub(v.open, P206 && v.id === 'cliff' ? 'p206_valve_cliff' : 'c1_valve_' + v.id)).join('');
     if (!f.c1_home) return this.goal('c1_obj_home1');
     return this.goal('c1_obj_harbour');
   }
