@@ -17,7 +17,7 @@
 //   - FISH: a few small schools near the harbour's pier and the shores (one draw each, shown within 46 m, at most a
 //     handful drawn), animated in their vertex shader (nothing per fish on the CPU), drawn after the sea with the water's
 //     tint so they read as under the surface; they shy away from Twinsen. No collider, no gameplay.
-//   - THE WET LINE (only with `&w260line=1` as well): the harbour's sea walls and the rocks standing in the water darker
+//   - THE WET LINE (WATER-265: on by default; `&w260line=0` leaves it out): the harbour's sea walls and the rocks standing in the water darker
 //     and glossier for a hand's breadth over the sea's level and under it (a define on those materials only: a block in
 //     the shared chunk, compiled only where the define is).
 // Every sky value it uses is read from the sky's own state each frame (lightsky.js LSKY.F: the second sun's direction,
@@ -38,7 +38,7 @@
 // floor under the L pier raised (world.js, under the water only); the same water on Desert Island, Principal Island and
 // Knartas's harbour basin (W260.addSea; Zeelich's lilac); the wet line on by default (`&w260line=0` off).
 // Cost (WATER-265, tests/water260.mjs, High, against `?water260=old`): Citadel +4 programs (the fish, the wet line's 3),
-// +3 draws (the fish), +2 textures (the caustics 128² RGBA, the shore 281² RG half-float); Desert Island and Knartas: +0
+// +3 draws (the fish), +1 texture measured at the three spots (499 → 500; the caustics 128² RGBA and the shore 281² RG half-float, the old R8 caustics gone); Desert Island and Knartas: +0
 // programs (Citadel's water program), +0 draws, +1 texture each (their shore), Desert's sea 21.6k triangles (Citadel's
 // grid) for its 2. Texture reads a water pixel: 3 (the shore, two ripple reads) + 2 where the seabed shows (its
 // caustics); the painted texture's 2 only in a storm. Low, the 1997 look and ?water260=old: exactly as before.
@@ -166,10 +166,10 @@ void main(){
   // the shore (WATER-265: by the distance to the smooth shore line, not by the depth over the terrain's facets): the
   // water thins to nothing at the line itself, a soft bright line just off it, a band lapping in and out further out
   float fN = n(vWorld.xz * 0.8 + uTime * 0.35);
-  float thin = smoothstep(0.0, 0.35, sd);
+  float thin = max(smoothstep(0.0, 0.35, sd), smoothstep(0.3, 0.9, depth));   // (only a gentle shore thins: none at a wall's deep foot)
   float line = (1.0 - smoothstep(0.0, 0.2 + 0.12 * fN, abs(sd - 0.22))) * 0.8;
   float lapD = 0.8 + 0.4 * sin(uTime * 0.8 + fN * 2.4);
-  float lap = (1.0 - smoothstep(0.0, 0.18, abs(sd - lapD))) * smoothstep(0.35, 0.75, fN + 0.2) * 0.45;
+  float lap = (1.0 - smoothstep(0.0, 0.18, abs(sd - lapD))) * smoothstep(0.35, 0.75, fN + 0.2) * 0.45 * smoothstep(0.1, 0.45, depth);   // (none over a puddle's film)
   float foam = clamp(line + lap + 0.5 * smoothstep(1.1, 0.0, depth) * smoothstep(0.55, 0.85, fN + 0.35 * sin(uTime * 1.5 - depth * 6.0)) * uStorm, 0.0, 1.0) * smoothstep(-0.02, 0.08, sd);
   vec3 foamC = vec3(0.95) * uW2.x;
   col = mix(col, foamC, foam);
@@ -422,7 +422,7 @@ W260.addSea = ({ R, terrain, ox = 0, oz = 0, level = 0, old = null, mesh = null,
   const B = W260.U, sh = shoreTexture(terrain, level, ox, oz), at = sh.userData.at;
   const U = { ...B,
     uHeight: { value: sh }, uOrigin: { value: new THREE.Vector2(at.x0, at.z0) }, uSize: { value: at.size }, uSegs: { value: at.segs },
-    uStorm: { value: 0 }, uFlash: { value: 0 }, uRefl: { value: 0.3 },
+    uStorm: { value: 0 }, uFlash: { value: 0 }, uRefl: { value: 0.3 }, uWaveAmp: { value: mesh ? 0 : 1 },   // (a basin's one quad: no swell against its moored boats)
     uDeep: { value: new THREE.Color() }, uShallow: { value: new THREE.Color() }, uSky: { value: new THREE.Color() },
     uEdge: { value: new THREE.Vector4(edge ? (edge.axis === 'z' ? 2 : 1) : 0, edge ? edge.from : 0, edge ? edge.to : 1, 0) },
   };
