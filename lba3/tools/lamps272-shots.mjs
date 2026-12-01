@@ -32,8 +32,7 @@ for (const TAG of TAGS) {
       else if (G.room) G.exitRoom({ x: -42, z: -4, a: 0 }, true, true);
       for (let i = 0; i < 8; i++) G.step(1 / 30);
       if (known) return known;
-      const root = G.room ? G.room.group : G.world.root, V = new THREE_V();
-      function THREE_V() { return { x: 0, y: 0, z: 0 }; }
+      const root = G.room ? G.room.group : G.world.root;
       const S = [];
       for (const L of G.lightPool.sources) {
         let p = L, inR = false; for (; p; p = p.parent) if (p === root) { inR = true; break; }
@@ -46,6 +45,10 @@ for (const TAG of TAGS) {
         const dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz); if (d < 10 || d > 45) continue;
         const ux = dx / d, uz = dz / d, hx = a.x - ux * 5, hz = a.z - uz * 5;
         if (!free(hx, hz)) continue;
+        // (the street open ahead: walkable every 1.5 m for 30 m, no step over 1 m — not a gate, a wall or a drop)
+        let open = true, y0 = G.physics.groundAt(hx, hz);
+        for (let t = 1.5; t <= 30 && open; t += 1.5) { const x = hx + ux * t, z = hz + uz * t, y = G.physics.groundAt(x, z, y0 + 1.2); if (!Number.isFinite(y) || Math.abs(y - y0) > 1 || G.physics.blockedAt(x, z, y, 0.4)) open = false; else y0 = y; }
+        if (!open) continue;
         let n = 0, far = 0;
         for (const c of S) { const ax = (c.x - hx) * ux + (c.z - hz) * uz, lat = Math.abs(-(c.x - hx) * uz + (c.z - hz) * ux); if (ax > 10 && ax < 90 && lat < 3 + 0.22 * ax) { n++; if (ax > 35) far++; } }
         const sc = n + far * 0.5;
