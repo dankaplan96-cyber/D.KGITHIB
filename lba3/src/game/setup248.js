@@ -57,7 +57,7 @@ const ROWS = `
   <div class="su-row" data-su="padGlyphs"><span class="su-label"></span><div class="su-body"><div class="seg" data-setting="padGlyphs"><button data-v="auto"></button><button data-v="xbox"></button><button data-v="ps"></button></div><p class="su-x"></p></div></div>
   <div class="su-row" data-su="controls"><span class="su-label"></span><div class="su-body"><div class="seg cards" data-setting="controls"><button data-v="classic"><b></b><small></small></button><button data-v="modern"><b></b><small></small></button></div><p class="su-x"></p></div></div>
   <div class="su-row" data-su="camera"><span class="su-label"></span><div class="su-body"><div class="seg cards" data-setting="camera"><button data-v="follow"><b></b><small></small></button><button data-v="lba"><b></b><small></small></button><button data-v="free"><b></b><small></small></button></div></div></div>
-  <div class="su-row" data-su="camDist"><span class="su-label"></span><div class="su-body su-split"><div class="su-col"><div class="seg" data-setting="camDist"><button data-v="near"></button><button data-v="medium"></button><button data-v="far"></button></div><p class="su-x"></p></div><svg class="su-cam" viewBox="0 0 120 80" aria-hidden="true"></svg></div></div>`;
+  <div class="su-row" data-su="camDist"><span class="su-label"></span><div class="su-body su-split"><div class="su-col"><div class="seg" data-setting="camDist"><button data-v="near"></button><button data-v="far"></button></div><p class="su-x"></p></div><svg class="su-cam" viewBox="0 0 120 80" aria-hidden="true"></svg></div></div>`;
 
 const CSS = `
 #setup { gap: 10px; }
@@ -305,7 +305,11 @@ export class Setup248 {
         html(b.querySelector('small'), pad ? this.line('su_cam_free_pad_h', { k: pg('rs') }) : touch ? esc(t('su_cam_free_touch_h')) : this.line('su_cam_free_kbd_h', { k: grp(`${kbd(keyLabel(keyFor('camL')))} / ${kbd(keyLabel(keyFor('camR')))}`) }));
       } else html(b.querySelector('small'), esc(t('su_cam_' + v + '_h')));
     }
-    row('camDist').querySelectorAll('button').forEach((b) => txt(b, t('cd_' + b.dataset.v)));
+    // (ANSWERS-269, the user 1.12: two distances here, Near and Far; Settings keeps Medium too. A Medium chosen there
+    //  stays stored as it is and is lit here as Far, the side of it this screen's two stand for; a pick here stores one of
+    //  the two)
+    const cdOn = s.camDist === 'near' ? 'near' : 'far';
+    row('camDist').querySelectorAll('button').forEach((b) => { txt(b, t('cd_' + b.dataset.v)); const on = b.dataset.v === cdOn; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
     html(row('camDist').querySelector('.su-x'), esc(t('su_cd_h')));
     html(q('.su-cam'), camDrawing(s.camera, s.camDist));
   }
