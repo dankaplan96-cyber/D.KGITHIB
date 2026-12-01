@@ -48,6 +48,11 @@ Object.assign(STR.en, {
   w4b_ar_win: 'I won! Did you see? By a whole nose!',
   w4b_lu_lose: "Fine, a bet's a bet: ten kashes. My secret? The weight goes right under the mast.",
   w4b_lu_after: "Best of five. Next week. I'm making a longer keel.",
+  // (BUGS-267: the race asked for away from the pond, or with one of them missing)
+  b267_lu_pond: "Not here. At the pond! Arthur likes losing with people watching.",
+  b267_lu_noar: "No Arthur, no race. He's probably hiding his boat.",
+  b267_ar_nolu: "Where's Lulu? She's never late for beating me.",
+  b267_ar_pier: "Not here. On the pier! I've got something to show you.",
   w4b_toast_kashes: '{n} kashes from Lulu',
   // the epilogue: lamp signals on the harbour basin
   w4b_ar_lamp0: 'I put a lamp on the mast. I blink, it blinks back. Except it never blinks back.',
