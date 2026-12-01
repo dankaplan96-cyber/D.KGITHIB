@@ -93,7 +93,7 @@ const useL = (what) => ev((what) => {
   const kind = typeof what === 'number' ? 'p207mark' : what === 'mic' ? 'c2mic' : 'c2dial';
   // (a mark: walked up to and faced first, as a player does; the prompt there is the mark's, not a dial's or the mic's)
   let first = null;
-  if (typeof what === 'number') { P.go(m.sx, m.sz, { tol: 0.35 }); P.face(m.mx, m.mz); first = P.target()?.kind ?? null; }
+  if (typeof what === 'number') { P.go(m.sx, m.sz, { tol: 0.35 }); P.face(m.mx, m.mz); first = P.target()?.kind ?? null; const c = R.group.position, h = G.hero.pos; first += ' @' + Math.round((Math.atan2(h.x - c.x, h.z - c.z) * 180 / Math.PI + 360) % 360) + 'deg r' + Math.hypot(h.x - c.x, h.z - c.z).toFixed(2); }
   const u = P.use(m.x, m.z, { kind, near: 0.6 });
   for (let i = 0; i < 40 && (G.trans || G.state !== 'play'); i++) { G.step(0.1); if (G.state === 'dialog') P.settle(); }
   const f = G.flags;
@@ -143,7 +143,7 @@ if (ONLY.includes('A')) {
   is('A ON INPUT: a first wrong broadcast (E at the mic): static only, Baldino does not give the order', { ...w1, said: short(w1.said) }, (v) => v.kind === 'c2mic' && v.wrong === 1 && has(w1.said, /Just static/) && !has(w1.said, /Sun, wave, star/) && !v.toasts.includes('p190_c2_mic2'));
   const r = [];
   for (const i of [2, 0, 1]) r.push(await useL(i));
-  is('A ON INPUT: each mark read (walked to, faced: its prompt; E), in any order: three strokes the stars, one the sunrise, two the sea; the objective (3/3)', r.map((x) => ({ first: x.first, label: x.label, marks: x.marks, said: short(x.said) })).concat([await ev(() => T.obj())]), (v) => v.slice(0, 3).every((x) => x.first === 'p207mark') && has(r[0].said, /Three strokes.*stars/) && has(r[1].said, /One stroke.*sun comes up/) && has(r[2].said, /Two strokes.*wave after wave/) && r[2].marks === 7 && /marks \(3\/3\)/.test(v[3]));
+  is('A ON INPUT: each mark read (walked to, faced: its prompt; E), in any order: three strokes the stars, one the sunrise, two the sea; the objective (3/3)', r.map((x) => ({ first: x.first, label: x.label, marks: x.marks, said: short(x.said) })).concat([await ev(() => T.obj())]), (v) => v.slice(0, 3).every((x) => /^p207mark /.test(x.first)) && has(r[0].said, /Three strokes.*stars/) && has(r[1].said, /One stroke.*sun comes up/) && has(r[2].said, /Two strokes.*wave after wave/) && r[2].marks === 7 && /marks \(3\/3\)/.test(v[3]));
   if (SHOTS) { await ev(() => { const G = game, m = G.room.keeperMarks.find((x) => x.i === 2); P.go(m.sx, m.sz, { tol: 0.35 }); P.face(m.mx, m.mz); P.tap('KeyE', 0.1); G.step(0.6); }); await shot('a-on-2-read'); await ev(() => P.settle()); }
   await ev(() => game.save(false));
   const S1 = await snap();

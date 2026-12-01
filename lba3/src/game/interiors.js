@@ -2045,7 +2045,8 @@ function buildLightTop(scene, physics) {
   // --- PUZZLES-207 (?puzzles207=1): the old keeper's marks, white strokes painted on the glass of three windows: one, two,
   //     three, his order of the dials; what each window looks out on says which dial (story/chapter2.js). At eye height on
   //     the panes the room camera sees face on (measured: 170-280 degrees, the transmitter covering 180-225); not in order
-  //     round the room: one right of the transmitter, three left of it, two over the keeper's desk, by the clock. Built
+  //     round the room: three left of the transmitter, one over the microphone's table, two over the keeper's desk, by the
+  //     clock (the panes right of the transmitter are behind it: nowhere to stand). Built
   //     only with the switch on; one painted colour, merged with the room's own painted parts.
   //     R.keeperMarks [{i, x, z, r, mx, my, mz, sx, sz}]: i the order (0..2); x/z/r the prompt's point, near the glass, so
   //     the mark is nearer than the dials or the microphone where she stands to read it (the desk's: past its far end,
@@ -2053,7 +2054,7 @@ function buildLightTop(scene, physics) {
   R.keeperMarks = [];
   if (P207) {
     const paintW = MAT.paint('#f4f0e2', 0.75), stroke = new THREE.BoxGeometry(0.085, 0.42, 0.012), my = 1.36, rr = Rr + 0.07;
-    for (const [n, deg, pDeg, pR, sDeg, sR] of [[1, 172, 172, 2.7, 172, 2.45], [2, 284, 288, 2.6, 305, 2.2], [3, 236.25, 236.25, 2.7, 236.25, 2.45]]) {
+    for (const [n, deg, pDeg, pR, sDeg, sR] of [[1, 263, 263, 2.5, 267, 2.0], [2, 284, 288, 2.6, 305, 2.2], [3, 236.25, 236.25, 2.3, 236, 1.8]]) {
       const ph = (deg * Math.PI) / 180;
       for (let j = 0; j < n; j++) {
         const off = (j - (n - 1) / 2) * 0.13;   // (along the glass: the tangent (cos, -sin))
