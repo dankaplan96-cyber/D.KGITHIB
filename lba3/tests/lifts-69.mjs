@@ -45,18 +45,24 @@ const helpers = () => {
       const before = G.findInteractable()?.label ?? null;
       I.taps.add('KeyE'); G.step(1 / 60);
       const h = G.hero, cam = G.camera.position, F = [];
-      let rode = false, cy = cam.clone();
+      let rode = false, cy = cam.clone(), dv = G.camera.getWorldDirection(cam.clone()), arrStep = 0, arrTurn = 0;
+      const turnOf = () => { const dn = G.camera.getWorldDirection(cam.clone()), a = Math.acos(Math.max(-1, Math.min(1, dn.dot(dv)))) * 180 / Math.PI; dv = dn; return a; };
       for (let i = 0; i < maxS * 60; i++) {
         G.frame(1 / 60, false);
         const d = L().debug().find((q) => q.id === id), on = G.state === 'cutscene';
         if (on) rode = true;
-        const step = cam.distanceTo(cy); cy.copy(cam);
+        const step = cam.distanceTo(cy), turn = turnOf(); cy.copy(cam);
         if (on) F.push([+(h.pos.y - d.pos.y).toFixed(4), h.onGround ? 1 : 0, +step.toFixed(4), +h.pos.y.toFixed(3)]);
-        if (rode && !on && G.state === 'play' && !d.moving) break;
+        if (rode && !on && G.state === 'play' && !d.moving) {
+          // (LIFTCAM-244: the arrival — the first frame of play and the 45 after it, the camera handed back to its own view)
+          arrStep = step; arrTurn = turn;
+          for (let k = 0; k < 45; k++) { G.frame(1 / 60, false); arrStep = Math.max(arrStep, cam.distanceTo(cy)); arrTurn = Math.max(arrTurn, turnOf()); cy.copy(cam); }
+          break;
+        }
       }
       const off = F.map((f) => Math.abs(f[0])), cst = F.slice(15).map((f) => f[2]), cam0 = Math.max(0, ...F.slice(0, 15).map((f) => f[2]));
       const dy = F.slice(1).map((f, i) => Math.abs(f[3] - F[i][3]));
-      const ci = cst.indexOf(Math.max(0, ...cst)); return { before, cam0: +cam0.toFixed(3), camAt: [ci, F.length], camTop: [...cst].sort((a, b) => b - a).slice(0, 4), frames: F.length, maxOff: Math.max(0, ...off), air: F.filter((f) => !f[1]).length, camMax: Math.max(0, ...cst), stepMax: Math.max(0, ...dy), heard: [...new Set(heard)], state: G.state, y: +h.pos.y.toFixed(3), x: +h.pos.x.toFixed(2), z: +h.pos.z.toFixed(2), lift: L().debug().find((q) => q.id === id) };
+      const ci = cst.indexOf(Math.max(0, ...cst)); return { arrStep: +arrStep.toFixed(3), arrTurn: +arrTurn.toFixed(2), before, cam0: +cam0.toFixed(3), camAt: [ci, F.length], camTop: [...cst].sort((a, b) => b - a).slice(0, 4), frames: F.length, maxOff: Math.max(0, ...off), air: F.filter((f) => !f[1]).length, camMax: Math.max(0, ...cst), stepMax: Math.max(0, ...dy), heard: [...new Set(heard)], state: G.state, y: +h.pos.y.toFixed(3), x: +h.pos.x.toFixed(2), z: +h.pos.z.toFixed(2), lift: L().debug().find((q) => q.id === id) };
     },
     tapE: (s = 0.8) => { I.taps.add('KeyE'); G.step(1 / 60); G.step(s); },
     wait: (s) => G.step(s),
@@ -96,6 +102,7 @@ if (ONLY.includes('B') || ONLY.includes('C')) {
     r = await ev(page, () => LT.ride('harbour'));
     log('ride up', { ...r, lift: undefined });
     check('B3 up: his feet on the deck every frame (≤ 2 cm), never in the air, the camera steady (≤ 0.12 m a frame), at the top', r.frames > 60 && r.maxOff <= 0.02 && r.air === 0 && r.camMax <= 0.12 && Math.abs(r.y - r.lift.stops[1].y) < 0.05 && r.state === 'play', r);
+    check('B3b LIFTCAM-244: the arrival eased, no jump (≤ 0.6 m and ≤ 4.5° a frame over the stop and the 45 frames after it; 10 m / 90° before, Follow)', r.arrStep <= 0.6 && r.arrTurn <= 4.5, { arrStep: r.arrStep, arrTurn: r.arrTurn });
     check('B4 the ride is heard: lever, winch, rattle, clunk, bell', ['lever', 'liftWinch', 'rattle', 'clunk', 'clang'].every((n) => r.heard.includes(n)), r.heard);
     r = await ev(page, () => LT.gates('harbour'));
     check('B5 at the top: the top landing open, the yard\'s gate shut, the deck\'s yard bar shut', !r.gates[1] && r.gates[0] && r.bars[0] && !r.bars[1], r);
@@ -141,6 +148,7 @@ if (ONLY.includes('B') || ONLY.includes('C')) {
     check('C1 from the beach onto the hoist\'s deck by keys; "Go Up"', r.walk.ok && r.pick?.label === 'p_l69_up', r);
     r = await ev(page, () => LT.ride('headland'));
     check('C2 up: feet on the deck, never in the air, the camera steady, at the headland\'s level', r.maxOff <= 0.02 && r.air === 0 && r.camMax <= 0.12 && Math.abs(r.y - r.lift.stops[1].y) < 0.05, { ...r, lift: r.lift.stops });
+    check('C2b LIFTCAM-244: the arrival eased, no jump (≤ 0.6 m and ≤ 4.5° a frame)', r.arrStep <= 0.6 && r.arrTurn <= 4.5, { arrStep: r.arrStep, arrTurn: r.arrTurn });
     await shot(page, 'headland-top', { pos: [-93.5, 10.6, 78.5], look: [-101.0, 6.3, 86.0] });
     r = await ev(page, () => ({ walk: LT.go(-104.6, 85.4), s: LT.state() }));
     check('C3 off by keys over the gangway onto the headland', r.walk.ok && r.s.y > 5.6, r);

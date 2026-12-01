@@ -59,6 +59,16 @@ import * as THREE from 'three';
 import { clamp, lerp, smoothstep, damp, dampAngle, angleDiff, noise2 } from './math.js';
 import { EYE } from './occlude.js';
 
+// LIFTCAM-244 (P244, the user on a pad at Citadel's cargo lift: "when the lift finishes, the screen jumps"). A ride's
+// held shot (an override) let go with handBack() is eased into the camera's own view over HAND_BACK_S instead of cut to it.
+// The cause of the jump: while an override holds, Fixed and Follow are re-armed every frame (lba.init, ch.init), so the
+// first frame after it they start a fresh shot (Fixed behind him, Follow its own), and Free picks up its orbit from
+// before the ride: a cut of up to several metres and tens of degrees in one frame. The mode still runs underneath from
+// that first frame exactly as before (its heading, so the controls' and the aim's, unchanged); only the drawn view goes
+// round him from the ride's shot to it. ?liftcam244=old: the cut as before (camRig.easeBack false).
+const LC_Q = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('liftcam244') || ''; } catch { return ''; } })();
+export const LIFTCAM244 = LC_Q !== 'old';
+const HAND_BACK_S = [0.4, 0.6];   // (s: the shortest for a small change of view, the longest from 120° round him or 20 m away)
 const UNIT = 1 / 750; // LBA2 world units per metre (hero ≈ 1400 units tall)
 const A = (a) => (a / 4096) * Math.PI * 2;
 const LBA_VIEWS = [
@@ -421,6 +431,7 @@ const RIM5 = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]], GAP4 = [[-1, -1], [1, -
 
 const _f3 = new THREE.Vector3(), _v = new THREE.Vector3(), _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _cd = new THREE.Vector3(), _e = new THREE.Vector3(), _t = new THREE.Vector3(), _os = new THREE.Vector3();
 const _pb = new THREE.Vector3(), _ph = new THREE.Vector3();   // (PIPE-CAM: backArm's view and his place there)
+const _hbL = new THREE.Vector3(), _hbA = new THREE.Vector3();   // (LIFTCAM-244: the hand-back's aim points)
 // LBA2's forced camera: the look-ahead shrinks with the sine of the pitch above the view's own, to nothing at 90°
 const aheadK = (p, p0) => (p <= p0 + 1e-4 ? 1 : clamp(1 - (Math.sin(p) - Math.sin(p0)) / (1 - Math.sin(p0)), 0, 1));
 
@@ -442,6 +453,8 @@ export class CameraRig {
     this.idleT = 0;
     this.hiddenT = 0;
     this.override = null; // {pos, look} for cutscenes
+    this.easeBack = LIFTCAM244;   // (LIFTCAM-244: handBack() eases; false: it cuts, as before)
+    this._hb = null;              // (LIFTCAM-244: the hand-back in progress)
     this.occ = null;      // () → the scenery volumes in force (Citadel outdoors), or null (main.js)
     this.relative = false; // () → true when the controls are camera-relative (Modern): the free orbit never turns by itself (main.js)
     this.lockOn = null;    // () → the locked target's position, or null: the Follow camera frames both (main.js)
@@ -466,7 +479,16 @@ export class CameraRig {
   // the house, the camera runs across the water": the rooms stand 1 km east of Citadel, out over the sea, and a
   // smoothed camera — the free orbit's target, a scripted shot's lerp — set off from there). update() also snaps by
   // itself when its focus jumps more than 4 m between two frames (a teleport no caller announced).
-  snap() { this.lba.init = false; this.isoFocus = null; this.isoY = null; this._snap = true; }
+  snap() { this.lba.init = false; this.isoFocus = null; this.isoY = null; this._snap = true; this._hb = null; }
+  // LIFTCAM-244: let the scripted shot `ov` go (only if it is still the one held), eased into the camera's own view over
+  // `secs` (by default HAND_BACK_S, longer the further the view has to go). A snap(), a new override or a cinematic
+  // before it ends drops the ease where it is.
+  handBack(ov, secs = 0) {
+    if (!ov || this.override !== ov) return false;
+    this.override = null;
+    this._hb = this.easeBack && !this.cine ? { req: true, secs } : null;
+    return true;
+  }
   toggleView() { this.view = 1 - this.view; }
   recenter() { this.lba.behind = true; }
   shake(s = 0.35) { this.shakeT = Math.max(this.shakeT, s * (this.shakeScale ?? 1)); }
@@ -575,9 +597,15 @@ export class CameraRig {
     // (CAM-2: a drag of the mouse or a finger with no free orbit to turn is let go, not kept for later: it used to pile
     // up through the LBA view, a room or a cutscene and swing the free orbit round all at once when it came back)
     if (input && !(this.mode === 'free' && !this.iso && !this.override && !this.cine)) input.camera(dt);
-    if (this.cine) return; // a cinematic places the camera itself (src/engine/cinematic.js)
+    if (this.cine) { this._hb = null; return; } // a cinematic places the camera itself (src/engine/cinematic.js)
     const snap = this._snap;
     this._snap = false;
+    // (LIFTCAM-244: a hand-back's first frame takes the view as drawn; after it, the mode's own last pose goes back
+    //  under the eased one before the mode runs, so the mode carries on exactly as it would have uneased)
+    const hb = this._hb;
+    if (hb && this.override) this._hb = null;
+    else if (hb?.req) Object.assign(hb, { T: 0, req: false, t: 0, p: cam.position.clone(), l: this._hbLook(cam, focus, new THREE.Vector3()), f: focus.clone(), mp: new THREE.Vector3(), mq: new THREE.Quaternion() });
+    else if (hb) { cam.position.copy(hb.mp); cam.quaternion.copy(hb.mq); }
     { const W = this.why; W.follow = W.box = W.swing = W.rise = W.lift = W.keep = W.dist = W.auto = W.user = W.occ = W.ground = W.off = W.chase = W.talk = W.kb = 0; W.swingBy = ''; W.keepBy = ''; W.snap = !!snap; W.mode = this.override ? 'override' : this.iso ? 'iso' : this.mode === 'lba' ? (this.cut ? 'cuts' : 'lba') : this.mode; }
     if (this.override) {
       if (snap) { cam.position.copy(this.override.pos); this.look.copy(this.override.look); }
@@ -604,6 +632,42 @@ export class CameraRig {
       cam.position.x += Math.cos(this.yaw) * ox; cam.position.z -= Math.sin(this.yaw) * ox; cam.position.y += oy;
       cam.lookAt(this.look);
     }
+    if (this._hb) this._handBack(dt, focus, cam);
+  }
+
+  // LIFTCAM-244: the point a pose looks at, as far along its view as he is from it (the Follow view leaves this.look
+  // stale, so the drawn direction is read, not this.look)
+  _hbLook(cam, focus, out) {
+    const d = Math.max(2, Math.hypot(cam.position.x - focus.x, cam.position.y - (focus.y + 1), cam.position.z - focus.z));
+    return cam.getWorldDirection(out).multiplyScalar(d).add(cam.position);
+  }
+  // LIFTCAM-244: one frame of a hand-back. The mode's pose (as it would be drawn) is kept for the next frame; the drawn
+  // one goes from the ride's last shot to it round him (heading, reach and height about his feet eased apart: a straight
+  // line could cut close past him when the two stand on opposite sides), looking at a point eased between the two views'
+  // aim points, kept out of the scenery as any shot is outdoors
+  _handBack(dt, focus, cam) {
+    const B = this._hb;
+    B.mp.copy(cam.position); B.mq.copy(cam.quaternion);
+    const fx = B.p.x - B.f.x, fz = B.p.z - B.f.z, tx = B.mp.x - focus.x, tz = B.mp.z - focus.z;
+    if (!B.T) {
+      const da = Math.abs(Math.atan2(Math.sin(Math.atan2(tx, tz) - Math.atan2(fx, fz)), Math.cos(Math.atan2(tx, tz) - Math.atan2(fx, fz))));
+      const [t0, t1] = HAND_BACK_S;
+      B.T = B.secs > 0 ? B.secs : t0 + (t1 - t0) * clamp(Math.max(da / (Math.PI * 2 / 3), B.p.distanceTo(B.mp) / 20), 0, 1);
+    }
+    B.t += dt;
+    const u = B.T > 0 ? B.t / B.T : 1;
+    if (u >= 1) { this._hb = null; return; }
+    const k = u * u * (3 - 2 * u);
+    const l1 = this._hbLook(cam, focus, _hbL);
+    const r0 = Math.hypot(fx, fz), r1 = Math.hypot(tx, tz), p = cam.position;
+    if (r0 > 0.5 && r1 > 0.5) {
+      const a0 = Math.atan2(fx, fz), a1 = Math.atan2(tx, tz), da = Math.atan2(Math.sin(a1 - a0), Math.cos(a1 - a0)), a = a0 + da * k, r = r0 + (r1 - r0) * k;
+      p.set(focus.x + Math.sin(a) * r, focus.y + (B.p.y - B.f.y) + ((B.mp.y - focus.y) - (B.p.y - B.f.y)) * k, focus.z + Math.cos(a) * r);
+    } else p.set(focus.x + fx + (tx - fx) * k, focus.y + (B.p.y - B.f.y) + ((B.mp.y - focus.y) - (B.p.y - B.f.y)) * k, focus.z + fz + (tz - fz) * k);
+    _hbA.set(focus.x + (B.l.x - B.f.x) + (l1.x - focus.x - (B.l.x - B.f.x)) * k, focus.y + (B.l.y - B.f.y) + (l1.y - focus.y - (B.l.y - B.f.y)) * k, focus.z + (B.l.z - B.f.z) + (l1.z - focus.z - (B.l.z - B.f.z)) * k);
+    if (!this.iso) this._keepOut(p, _hbA);
+    cam.lookAt(_hbA);
+    this.base.copy(p);
   }
 
   _lba(dt, hero, heroAngle) {

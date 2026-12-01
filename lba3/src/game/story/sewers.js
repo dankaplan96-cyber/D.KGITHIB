@@ -307,7 +307,7 @@ export class SewerLife extends ChapterBase {
     if (!R) return;
     this.ride = null;
     if (g.cutscene === R.fn) { g.cutscene = null; if (g.state === 'cutscene') g.setState('play'); }
-    if (R.cam && g.camRig.override === R.cam) g.camRig.override = null;
+    if (R.cam) g.camRig.handBack(R.cam);   // (LIFTCAM-244: eased back, as at a lift's stop; a scene change after it snaps)
     if (R.sil) R.sil.visible = true;
     R.H?.setDeck(0); R.H?.setLever(0);
   }

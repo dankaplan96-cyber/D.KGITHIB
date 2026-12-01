@@ -308,7 +308,8 @@ export class Lifts69 {
     g.setState('cutscene'); g.cutscene = R.fn;
     L.go(1 - from, [h], () => {
       L.deckHandle.rotation.x = 0;
-      if (g.camRig.override === R.cam) g.camRig.override = null;
+      // (LIFTCAM-244: the held view eased back to the camera's own over 0.4–0.6 s, not cut to it: camera.js handBack)
+      g.camRig.handBack(R.cam);
       if (g.cutscene === R.fn) { g.cutscene = null; g.setState('play'); }
       this.ride = null;
     });
