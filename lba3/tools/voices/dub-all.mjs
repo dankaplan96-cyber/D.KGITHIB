@@ -173,11 +173,13 @@ export function sideScan(E, files, scan, LBA3) {
         }
         if (!who || !('n_' + who in E)) continue;
         const arg = (A[h.key] || '').replace(/'[^']*'/g, "''");
-        const keys = new Set();
+        const keys = new Set(), keys0 = keySet;
         for (const v of arg.matchAll(/(?<![\w$.'])([a-z_$][\w$]*)\b(?!\s*[(:])/g)) {
           if (/^(t|f|g|h|this|true|false|null|undefined|first|done|after|id|npc|new|typeof)$/.test(v[1])) continue;
           const st = assignment(src, v[1], open, 3000);
           if (st) for (const k of st.matchAll(/'([a-z][a-zA-Z0-9_]*)'/g)) keys.add(k[1]);
+          // (a key built in it from a prefix, `: 'kc_mill_' + it.key` (keysclover.js): the keys of that prefix, one word more)
+          if (st) for (const k of st.matchAll(/'([a-z][a-z0-9]*_[a-zA-Z0-9_]*_)'\s*\+/g)) for (const key of keys0) if (key.startsWith(k[1]) && /^[a-zA-Z0-9]+$/.test(key.slice(k[1].length))) keys.add(key);
           const lo = Math.max(0, open - 3000);
           for (const p of src.slice(lo, open).matchAll(new RegExp('(?<![\\w$.])' + v[1] + "\\.(?:push|unshift)\\(([^)]*)\\)", 'g'))) for (const k of p[1].matchAll(/'([a-z][a-zA-Z0-9_]*)'/g)) keys.add(k[1]);
         }

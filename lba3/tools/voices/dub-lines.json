@@ -3709,6 +3709,103 @@
  ],
  "speaker": {},
  "skip": [
-  "pr_doran_snore"
+  "kc_mill_shut@hero",
+  "pr_doran_snore",
+  "tm_pilot@velo"
+ ],
+ "match": [
+  {
+   "id": "lf_wick",
+   "keys": "^lf_s_[a-z]+_w\\d$",
+   "file": "src/game/story/ferry.js",
+   "why": "sailLines(): `lf_s_${ph}_${who}${n}`, 'w' is Wick's"
+  },
+  {
+   "id": "oshra",
+   "keys": "^lf_s_[a-z]+_o\\d$",
+   "file": "src/game/story/ferry.js",
+   "why": "sailLines(): 'o' is Oshra's (the ferry's NAME table: lf_oshra speaks as n_oshra)"
+  },
+  {
+   "id": "lf_ossel",
+   "keys": "^lf_s_[a-z]+_c\\d$",
+   "file": "src/game/story/ferry.js",
+   "why": "sailLines(): 'c' is Captain Ossel's"
+  },
+  {
+   "id": "hero",
+   "keys": "^il_(fountain|stall|netRack|laundry|pump|mineMouth|crane|nectarPress|weighBeam|ruinedTower|fallenDome)(_crisis|_after)?$",
+   "file": "src/game/story/isleslife.js",
+   "why": "interact(): look(pick('il_' + I.kind)) is Twinsen's; board, boardSign, gasHolder and liftTower are read() (narration)"
+  },
+  {
+   "id": "hero",
+   "keys": "^hh_beds_(pack|camp|mend)$",
+   "file": "src/game/story/hamlife.js",
+   "ch": "pass",
+   "why": "consider { kind: 'hl_look', key: 'hh_beds_' + this.phase() }, said by interact's say (Twinsen)"
+  },
+  {
+   "id": "hero",
+   "keys": "^(zh_closed_(council|mill_old|mill|hut|depot)|zh_(pel_radiator|pel_tiles|pel_forms|nara_slate|nara_crates|nara_crates_gone|oku_stove|oku_quern|oku_sail|bak_oven|bak_oven_hot|bak_racks|bak_racks_full))$",
+   "file": "src/game/story/zeelife.js",
+   "why": "zeelife.js interact: 'zhshut' say([it.key]) and 'zhlook' say([this.lookKey(it.key)]), Twinsen's; the keys come from zeelich.js closedDoors and zhomes.js look()"
+  },
+  {
+   "id": "hero",
+   "keys": "^a_nook_(cellar|gal|ug|empty)$",
+   "file": "src/game/story/arsenal.js",
+   "why": "hero(['a_nook_' + n.id]): the nooks' finds"
+  },
+  {
+   "id": "hero",
+   "keys": "^p182_boards_glove$",
+   "file": "src/game/story/arsenal.js",
+   "why": "_boardHint.keys, said by boardHint() as Twinsen's"
+  },
+  {
+   "id": "hs_cook",
+   "keys": "^hs_cook_heal$",
+   "file": "src/game/story/hostel.js",
+   "ch": "zeelich",
+   "why": "say1(id, [L[0], t('hs_cook_heal')]) in case 'cook'"
+  },
+  {
+   "id": "il_ione",
+   "keys": "^il_ione_heal$",
+   "file": "src/game/story/isleslife.js",
+   "why": "lines.unshift(t('il_ione_heal')), said as the npc (Sister Ione heals)"
+  },
+  {
+   "id": "ot_sweep",
+   "keys": "^kc_sweep_jet$",
+   "file": "src/game/story/keysclover.js",
+   "why": "remark('kc_sweep', 'kc_sweep_jet') for id === 'ot_sweep'"
+  },
+  {
+   "id": "ot_ulla",
+   "keys": "^kc_ulla_jet$",
+   "file": "src/game/story/keysclover.js",
+   "why": "remark('kc_ulla', 'kc_ulla_jet') for id === 'ot_ulla'"
+  },
+  {
+   "id": "gleb",
+   "keys": "^gl_(kesh|kesh73|bloop|square|zee|zee2|crisis)$",
+   "file": "src/game/story/npcs179.js",
+   "why": "chain([['gleb', note]]) with note from glebNotes()"
+  },
+  {
+   "id": "hero",
+   "keys": "^(w4r_tw_card|w211_tw_card_have|w211_tw_wait)$",
+   "file": "src/game/story/wave4.js",
+   "why": "say(['w4r_card', ...tw]) with tw a list of Twinsen's own lines"
+  },
+  {
+   "id": "hero",
+   "keys": "^s231_(jam2|jam2b|jam2d|jam2bd|fit|unlock)$",
+   "file": "src/game/story/sewers231.js",
+   "ch": "well",
+   "why": "this.say([..., why]) and this.turn([...]): sewers231.js say() is Twinsen's"
+  }
  ]
 }

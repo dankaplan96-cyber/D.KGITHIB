@@ -205,6 +205,8 @@ export function scan(entry, E) {
   for (const x of src.matchAll(/\b([a-zA-Z_$][\w$]*)\.map\(\(?\s*(\w+)\s*\)?\s*=>\s*\[\s*'([a-z][a-zA-Z0-9_]*)'\s*,\s*\2\s*\]\s*\)/g)) {
     const st = assignment(src, x[1], x.index, 3000);
     if (st) for (const k of st.matchAll(/'([a-z][a-zA-Z0-9_]*)'/g)) push(x[3], k[1], x.index, file + ':' + lineOf(x.index));
+    // (and what is pushed onto it before: `lines.push('dx_mir_turn1')` (depth.js))
+    for (const p of src.slice(Math.max(0, x.index - 1500), x.index).matchAll(new RegExp('(?<![\\w$.])' + x[1] + "\\.(?:push|unshift)\\(([^)]*)\\)", 'g'))) for (const k of p[1].matchAll(/'([a-z][a-zA-Z0-9_]*)'/g)) push(x[3], k[1], x.index, file + ':' + lineOf(x.index));
   }
   // (2) a key built from the speaker's own id: `[id, 'w8t_' + id]`, `[id, `w8t_${id}`]` (wave8.js's thanks): each key of
   //     that prefix whose rest is a speaker the game names is that speaker's
@@ -293,6 +295,10 @@ export async function collect(chs, o = {}) {
       if (Array.isArray(E[k]) && ('n_' + lid) in E && npcSrc.includes(`'${lid}'`) && !(('idle_' + lid + '_' + ch) in E)) found.push({ id: lid, key: k, at: 0, group: 'idle:' + lid + ':' + k, file: 'idle', ch });
     }
     for (const x of extra.lines || []) if (!x.ch || x.ch === ch) found.push({ id: x.id, key: x.key, at: 0, group: 'extra:' + x.id + ':' + x.key, file: 'extra', ch });
+    // (DUBALL-271: `match`: the keys a pattern names, said by one speaker, where the source decides at run time in a way
+    //  the scan cannot follow (ferry.js's sailing lines by the crew member's letter, isleslife.js's looks that share a
+    //  prefix with its signs); each rule names its file and why)
+    for (const x of extra.match || []) if ((x.ch || SIDE_CH[x.file] || 'home') === ch) for (const k of Object.keys(E)) if (new RegExp(x.keys).test(k)) found.push({ id: x.id, key: k, at: 0, group: 'match:' + x.id + ':' + x.keys, file: x.file, ch, side: x.file, tier: 1 });
   }
   // DUB-ALL (30.11): with every chapter asked for, the rest of the game's source too (dub-all.mjs sideScan: the side
   // quests, residents, shops, the Dino-Fly ...); a line the chapters already hold keeps its chapter's entry (seen, below)
@@ -403,6 +409,25 @@ export async function sideLines(E) {
     if (!id) continue;
     got.add(x.key);
     const e = { id, key: x.key, at: x.line * 100, group: 'own:' + id + ':' + x.key, file: x.file, ch: chOf(x.file, x.key), side: true };
+    lines.push(e); ownId.push(e);
+  }
+  // DUBALL-271: a resident's lines keyed from their own id by a template the scan cannot read, `hs_${k}_${ph}` (the
+  // hostel), `${id}_${st}` (isleslife.js), ih_<keeper>_<state> (ihomes.js), hl_monk_<phase>_2: a key with no literal
+  // use, or one whose use is unresolved, that begins with a speaker's id (the longest), where that id is a person the
+  // source defines (quoted somewhere outside the text files): that person's
+  const quoted = new Set();
+  for (const f of srcFiles()) { if (f.startsWith('src/game/text/') || /he-text/.test(f)) continue; const src = readFileSync(join(LBA3, f), 'utf8'); for (const m of src.matchAll(/'([a-z][a-zA-Z0-9_]*)'/g)) quoted.add(m[1]); for (const m of src.matchAll(/^\s*([a-z][a-zA-Z0-9_]*):\s*\{/gm)) if (('n_' + m[1]) in E) quoted.add(m[1]); }
+  const unres = new Set(R.unresolved.map((x) => x.key)), used = new Set([...R.resolved, ...R.unvoiced, ...R.unresolved].map((x) => x.key));
+  for (const k of Object.keys(E)) {
+    if (got.has(k) || k.startsWith('n_') || UI_KEY.test(k) || (used.has(k) && !unres.has(k)) || quoted.has(k)) continue;
+    if (![].concat(E[k]).some((s) => typeof s === 'string' && /[A-Za-z]/.test(s))) continue;
+    const p = k.split('_');
+    let id = null;
+    for (let j = p.length - 1; j >= 1 && !id; j--) { const c = p.slice(0, j).join('_'); if (('n_' + c) in E && quoted.has(c) && speakerOf('n_' + c)) id = c; }
+    if (!id) continue;
+    got.add(k);
+    const file = R.unresolved.find((x) => x.key === k)?.file || 'src/game/text';
+    const e = { id, key: k, at: 0, group: 'own:' + id + ':' + k, file, ch: chOf(file, k), side: true };
     lines.push(e); ownId.push(e);
   }
   // (the speakers a file decides from its own data, read from the source: SIDE_RULES; an `of:` table, isleslife.js's
