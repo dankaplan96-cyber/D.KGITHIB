@@ -19,6 +19,8 @@ await open(page, '?nocine' + (process.env.QUERY ? '&' + process.env.QUERY : ''))
 const walk = (q, where, sky = null) => ev(([q, where, sky]) => {
   const G = game, h = G.hero;
   G.settings.quality = q; G.applySettings();
+  const progNames = () => G.renderer.renderer.info.programs.map((p) => p.name + ':' + p.id);
+  G.step(1 / 30); const prog0 = new Set(progNames());
   window.__ls?.sky?.pin(sky);
   let path;
   if (where === 'town') {
@@ -36,8 +38,8 @@ const walk = (q, where, sky = null) => ev(([q, where, sky]) => {
   const L = G.lightPool.lights, srcMax = Math.max(1e-6, ...G.lightPool.sources.map((s) => s.intensity || 0));
   let peak = 0, rawStep = 0;
   const prev = L.map((l) => ({ p: l.position.clone(), i: l.intensity }));
-  let pops = 0, maxStep = 0, lit = 0, frames = 0, term = 0, cool = 0, lilac = 0, farFrames = 0, farShown = 0, farOff = 0, farWhole = 0, farMax = 0, farJump = 0;
-  const fw0 = [];
+  let pops = 0, maxStep = 0, lit = 0, frames = 0, term = 0, cool = 0, lilac = 0, farFrames = 0, farShown = 0, farOff = 0, farWhole = 0, farMax = 0, farJump = 0, termJump = 0, lightJump = 0;
+  const fw0 = [], tw0 = [], lw0 = [];
   const y = h.pos.y, room = G.room?.id;
   for (let k = 1; k < path.length; k++) {
     const [x0, z0] = path[k - 1], [x1, z1] = path[k], n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, z1 - z0) / 0.12));
@@ -57,7 +59,10 @@ const walk = (q, where, sky = null) => ev(([q, where, sky]) => {
       });
       term = Math.max(term, window.__lamp252 ? window.__lamp252.n() : 0);
       const sh = sky && window.__lamps272?.shares(G);
-      if (sh) {
+      // (the steps per frame of each lamp's share in the term, and of its whole light — far + real + term: with the far
+      //  pools a lamp the term lets go of in one frame is taken by its far pool in that frame)
+      if (sh) sh.sites.forEach(([f, r, t], i) => { if (tw0[i] != null) { termJump = Math.max(termJump, Math.abs(t - tw0[i])); lightJump = Math.max(lightJump, Math.abs(f + r + t - lw0[i])); } tw0[i] = t; lw0[i] = f + r + t; });
+      if (sh?.far) {
         farFrames++; if (sh.shown) farShown++;
         let whole = true, far = 0;
         sh.sites.forEach(([f, r, t], i) => { if (Math.abs(f + r + t - 1) > 1e-3) whole = false; if (f > 0.99) far++; if (fw0[i] != null) farJump = Math.max(farJump, Math.abs(f - fw0[i])); fw0[i] = f; });
@@ -74,8 +79,9 @@ const walk = (q, where, sky = null) => ev(([q, where, sky]) => {
   let pools = 0; (G.room ? G.room.group : G.world.root).traverse((o) => { if (o.name === 'lampPools' && o.visible) pools++; });
   window.__ls?.sky?.pin(null);
   if (sky) maxStep = rawStep / Math.max(1e-6, peak);
+  const progNew = progNames().filter((n) => !prog0.has(n));
   let farMesh = 0; (G.room ? G.room.group : G.world.root).traverse((o) => { if (o.name === 'lampFar272') farMesh++; });
-  return { q, where, sky, size: L.length, sources: G.lightPool.sources.length, frames, lit, pops, maxStep: +maxStep.toFixed(3), term, withTerm, pools, cool, lilac, farMesh, farFrames, farShown, farWhole, farMax, farOff, farJump: +farJump.toFixed(3) };
+  return { q, where, sky, size: L.length, sources: G.lightPool.sources.length, frames, lit, pops, maxStep: +maxStep.toFixed(3), term, withTerm, pools, cool, lilac, farMesh, farFrames, farShown, farWhole, farMax, farOff, farJump: +farJump.toFixed(3), termJump: +termJump.toFixed(3), lightJump: +lightJump.toFixed(3), progNew };
 }, [q, where, sky]);
 
 for (const where of ['town', 'house']) for (const q of ['high', 'medium']) {
@@ -87,8 +93,10 @@ for (const q of ['high', 'medium']) {
   check(`town at night, ${q} (${OLD252 ? 'lamp252=old: the painted pools' : 'LAMP-252, the default: the lamps\' light'}): the lamps lit, no light jumps between lamps while lit, none flips in one frame; `
     + (OLD252 ? 'no program carries the lamps\' term, the old pools show' : 'the term lights lamps (a cool white from the blue globes, none lilac), no old pool shows'),
     r.lit > 0 && r.pops === 0 && r.maxStep <= 0.3 && (OLD252 ? r.withTerm === 0 && r.term === 0 && r.pools > 0 : r.withTerm > 0 && r.term > 0 && r.pools === 0 && r.cool > 0 && r.lilac === 0), r);
+  console.log(`  (town at night, ${q}: a lamp's share in the term steps by up to ${r.termJump} in one frame, its far share by ${r.farJump}, its whole light (far + real + term) by ${r.lightJump}; programs made during the night walk: ${r.progNew.length ? r.progNew.join(', ') : 'none'})`);
+  check(`town at night, ${q}: no program made in view when the lamps come on (${OLD272 ? 'lamps272=old' : 'the far pools\' made in the warm-up'})`, r.progNew.length === 0, r.progNew);
   check(`town at night, ${q}: ` + (OLD272 ? 'lamps272=old: no far pools' : 'LAMPS-272: every lamp\'s ground light whole each frame (far + real + term = 1), the far pools drawn, lamps beyond the term\'s set lit by them'),
-    OLD272 ? r.farMesh === 0 && r.farFrames === 0 : r.farMesh === 1 && r.farFrames === r.frames && r.farShown === r.frames && r.farWhole === r.frames && r.farMax > 0, r);
+    OLD272 ? r.farMesh === 0 && r.farFrames === 0 : r.farMesh === 1 && r.lightJump <= 1e-3 && r.farFrames === r.frames && r.farShown === r.frames && r.farWhole === r.frames && r.farMax > 0, r);
 }
 // (LAMPS-272: Low keeps the old pools and draws no far pool; back on Medium the far pools again — the quality switch both ways)
 if (!OLD272) {

@@ -493,8 +493,10 @@ function farSum(F) {
   }
   F.fa.needsUpdate = true; F.na.needsUpdate = true;
 }
-// (tests: each lamp's shares this frame — far, real, term — and whether the far pools are drawn)
-if (LAMPS272 && typeof window !== 'undefined') window.__lamps272 = {
+// (tests: each lamp's shares this frame — far, real, term — and whether the far pools are drawn; with `?lamps272=old`
+//  the same with no far share, for the comparison)
+if (LAMP252 && typeof window !== 'undefined') window.__lamps272 = {
+  on: LAMPS272,
   area: (G) => { const root = G.room ? G.room.group : G.world?.root; return root && DONE.get(root); }, sum: (F) => farSum(F),
-  shares: (G) => { const root = G.room ? G.room.group : G.world?.root, A = root && DONE.get(root); return A?.far ? { shown: A.far.mesh.visible, sites: A.sites.map((s) => [+(s.fw ?? 0).toFixed(4), +(s.rw ?? 0).toFixed(4), +(s.tw ?? 0).toFixed(4)]) } : null; },
+  shares: (G) => { const root = G.room ? G.room.group : G.world?.root, A = root && DONE.get(root); return A?.sites ? { far: !!A.far, shown: !!A.far?.mesh.visible, sites: A.sites.map((s) => [A.far ? +(s.fw ?? 0).toFixed(4) : 0, +(s.rw ?? 0).toFixed(4), +(s.tw ?? 0).toFixed(4)]) } : null; },
 };
