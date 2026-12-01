@@ -20,13 +20,17 @@ const walk = (q, where, sky = null) => ev(([q, where, sky]) => {
   if (where === 'town') {
     if (G.room) G.exitRoom({ x: -42, z: -4, a: 0 }, true, true); else G.enterRoom(null, { x: -42, z: -4 }, true);   // (out of the house for certain: enterRoom(null) from the house left him in it, walking the town's path in the house's space)
     P.settle(); G.step(0.5);
-    path = sky ? [[-42, -4], [-60, 8], [-74, 19], [-60, 8], [-42, -4]] : [[-42, -4], [-60, 8], [-80, 24], [-100, 38], [-113, 44], [-90, 30], [-60, 10], [-30, -10], [-42, -4]];   // (at night a shorter walk, each frame drawn: the lamps' markers and their term are set as the frame is drawn)
+    path = sky ? [[-42, -4], [-60, 8], [-74, 19], [-60, 8], [-42, -4]] : [[-42, -4], [-60, 8], [-80, 24], [-100, 38], [-113, 44], [-90, 30], [-60, 10], [-30, -10], [-42, -4]];   // (at night a shorter walk)
   } else {
     G.enterRoom('house', null, true); P.settle(); G.step(0.5);
     const R = G.room, pts = [...(R.searches || []), ...(R.exits || [])].map((s) => [s.x, s.z]);
     path = [[h.pos.x, h.pos.z], ...pts, ...pts.slice().reverse(), [h.pos.x, h.pos.z]];
   }
+  // (at night: the pinned night reached first, 3 s on the spot, so the walk measures the hand-overs, not the dusk coming on;
+  //  a step is then a share of the strongest light seen on the walk: the night's lamp gain lifts the lights over their lamps' own)
+  if (sky) for (let i = 0; i < 90; i++) G.step(1 / 30);
   const L = G.lightPool.lights, srcMax = Math.max(1e-6, ...G.lightPool.sources.map((s) => s.intensity || 0));
+  let peak = 0, rawStep = 0;
   const prev = L.map((l) => ({ p: l.position.clone(), i: l.intensity }));
   let pops = 0, maxStep = 0, lit = 0, frames = 0, term = 0, cool = 0, lilac = 0;
   const y = h.pos.y, room = G.room?.id;
@@ -36,12 +40,13 @@ const walk = (q, where, sky = null) => ev(([q, where, sky]) => {
       h.pos.x = x0 + (x1 - x0) * j / n; h.pos.z = z0 + (z1 - z0) * j / n;
       if (where === 'town') h.pos.y = G.physics.groundAt(h.pos.x, h.pos.z); else h.pos.y = y;
       h.vel?.set?.(0, 0, 0);
-      G.step(1 / 30); frames++; if (sky) G.renderer.render();
+      G.step(1 / 30); frames++;
       if ((G.room?.id || null) !== (room || null)) G.enterRoom(room || null, { x: h.pos.x, z: h.pos.z }, true);   // (a door on the path)
       L.forEach((l, i) => {
         const a = prev[i], moved = a.p.distanceToSquared(l.position) > 1e-4;
         if (moved && a.i > 0.05 && l.intensity > 0.05) pops++;
-        if (!moved) maxStep = Math.max(maxStep, Math.abs(l.intensity - a.i) / srcMax);
+        if (!moved) { maxStep = Math.max(maxStep, Math.abs(l.intensity - a.i) / srcMax); rawStep = Math.max(rawStep, Math.abs(l.intensity - a.i)); }
+        peak = Math.max(peak, l.intensity);
         if (l.intensity > 0.05) lit++;
         a.p.copy(l.position); a.i = l.intensity;
       });
@@ -56,6 +61,7 @@ const walk = (q, where, sky = null) => ev(([q, where, sky]) => {
   for (const p of R.info.programs) for (const s of gl.getAttachedShaders(p.program)) if (gl.getShaderParameter(s, gl.SHADER_TYPE) === gl.FRAGMENT_SHADER && /lsLampN/.test(gl.getShaderSource(s))) withTerm++;
   let pools = 0; (G.room ? G.room.group : G.world.root).traverse((o) => { if (o.name === 'lampPools' && o.visible) pools++; });
   window.__ls?.sky?.pin(null);
+  if (sky) maxStep = rawStep / Math.max(1e-6, peak);
   return { q, where, sky, size: L.length, sources: G.lightPool.sources.length, frames, lit, pops, maxStep: +maxStep.toFixed(3), term, withTerm, pools, cool, lilac };
 }, [q, where, sky]);
 

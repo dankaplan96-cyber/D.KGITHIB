@@ -190,7 +190,7 @@ if (ONLY.includes('A')) {
   is('A OFF INPUT: a kick from the front opens it at once (as before); LID-HALVES: both halves were shut; LID-AWAY: mid-swing the back half part-way up and back, the front half riding on the seam; at rest the back half past upright, the front one hanging under it',
     { h0, mid, o2, h1, l: await lid() }, (v) => v.mid.label === 'p_kick' && v.l.open && has(v.o2.said, /one kick/) && v.h0.every((r) => r === 0)
       && v.mid.k[0] > 0.2 && v.mid.k[0] < 1.7 && v.mid.k[1] <= 0 && v.h1[0] > 1.7 && v.h1[1] < -2.5);
-  is('LID-AWAY: nothing swings toward the front (his side): every frame of the swing the lid reaches no further to the front and no higher over its front third than shut; at rest both halves are behind the middle',
+  is('LID-AWAY: nothing swings toward the front (his side): every frame of the swing (from the mid-swing reading, two frames in, to the rest) the lid reaches no further to the front and no higher over its front third than shut; at rest both halves are behind the middle',
     { shut0, worst, open1 }, (v) => v.worst.zMin >= v.shut0.zMin - 0.01 && v.worst.frontTop <= v.shut0.frontTop + 0.06 && v.open1.zMid > 0.6 && v.open1.zMin > -0.1);
   await ev(() => game.save(false));
   const S5 = await snap();
