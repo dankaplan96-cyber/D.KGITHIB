@@ -6654,3 +6654,42 @@ The user asked for the machine back to play, so the runs were stopped, and the u
   The take-off draws 155 calls more than the garden: the sky is built while the garden's area is still drawn. The source of the cloud's +13 main / +10 shadow wasn't traced further.
 - **99, dry vs wet:** only the first quarter ran (the square, dry: 48 fps, p95 35.1 ms, 20 frames > 50 ms in 20 s while the camera turned). No wet reading, so no comparison.
 - **Not run:** 99's clothes/CHAR-SHARP comparison, the UHD 630 runs and the 2-minute recordings; 92's P147 (the ending film) and P146 (the depot fight). P155 is in the other local session's ORDER-97 scan.
+
+## P210: the Wannies and the Francos closer to LBA2. APPROVED by the user, please merge (the desktop, 1.12)
+**Branch `chars/lba2-210`** (from `ccr-c1c2c4b9-dep6ed` 8b8e0176), commits 4b77b23d and **abb8ceb8**. The docs are `docs/lba-maturity/LBA2-210.md` and `.he.md`.
+**The user's words, in order:**
+- "I approve everything" (1.12).
+- On the Wannie: "with the grey, not the elephants", then "I want it like the original".
+- On the first try: "the joint is a bit odd, soften it between the body and the snout".
+- On the softened one: **"מצויין תכניס למשחק"** ("excellent, put it in the game").
+**The Wannies (six looks), as LBA2's grey Wannie:**
+- LBA2's bodies 194, 323 and 342, read for numbers only.
+- A grey-violet hooded body. The head is a long pale beak out of the hood's top, with two cream buck teeth and bead eyes.
+- No ears, whiskers or clothing.
+- The hood wraps the beak's root as one sleeve.
+- 0.92 of Twinsen.
+- **27–41 % fewer triangles.**
+**The Francos (11 looks):** flat-topped like the original's tube, a can rather than a dome. +1.3–1.5 % triangles.
+**Switches:**
+- `?wannie210=old` and `?franco210=old`: the models before, in `assets/poly/<look>_w175/_f175.json`.
+- Checked in the game.
+**Tests:**
+- module-parse PASS;
+- face-attach PASS 5/0;
+- walkers PASS 38/0.
+**Pictures:** `captures/lba2-210/`.
+**Note:** 93's buttons on the Wannies are dropped (the original wears nothing).
+
+## ORDER-96: APPROVED by the user, please merge (1.12)
+The user, 1.12: "קח משימות מהענן הכל ותעשה ברצף מאשר הכל" ("take all the tasks from the cloud and do them in sequence, I approve everything").
+- **Branch:** `chars/clothes-96` at 38342ce6.
+- **The wizards:** they keep their robes (the open question in the reply above).
+
+## ORDER-97: the source is found (in progress, the desktop, 1.12)
+**Method:** a per-frame read of the scene target before the bloom, checking every half for NaN or Inf.
+- Every 2nd frame, the whole 1366×768.
+- Run at 5 places × day and dusk × rain, on the GTX 1050 and the UHD 630.
+**Findings:**
+- **0 NaN** everywhere, except **Ballastra at dusk on the GTX**: 5 frames in 180 s, each a single pixel at the horizon. That is about one every 36 s, matching the tester's "about once a minute, for a frame".
+- **Under the pixel:** `bl_sea` (Ballastra's sea `ShaderMaterial`, transparent) at about 100 m, and behind it an unnamed `ShaderMaterial` mesh at about 890 m (likely the sky).
+- **Next:** the same run with `?sky261=old`, then with `bl_sea` hidden, to tell which one writes it; then the fix on `local/order-97`.
