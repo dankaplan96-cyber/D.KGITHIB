@@ -859,7 +859,7 @@ function bgNext() {
     if (BG.busy !== 'idle' || BG.ch !== ch) return;
     BG.busy = null;
     if (URGENT > 0) return;   // (called again when the line is in)
-    const left = BG.q.filter((pk) => !PACKS.has(pk.id));
+    const left = BG.q.filter((pk) => !PACKS.has(pk.id) && !PROBE.has(pk.id));   // (a pack a line's range is asking for on a host not known yet: it may come whole)
     if (!left.length) { BG.q = []; return; }
     const R = BG.rank, pk = R ? left.reduce((a, b) => ((R.get(b.id) || 0) > (R.get(a.id) || 0) ? b : a)) : left[0];
     BG.busy = pk.id;
