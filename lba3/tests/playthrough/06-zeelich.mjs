@@ -140,13 +140,17 @@ export const steps = [
   }],
   ['Zoé: the dials (sun, wave, star) and the microphone', () => {
     const G = game, R = G.room, out = [];
+    // (PUZZLES-207, the default since APPROVALS-1: Baldino's call breaks up; Zoé reads the old keeper's three marks on the
+    //  windows (E at each, as a player would) before the dials. `?puzzles207=old`: no marks, the radio gives the order)
+    for (const m of R.keeperMarks || []) P.use(m.x, m.z, { near: 0.9, kind: 'p207mark' });
+    const marks = G.flags.p207_marks ?? null;
     for (let i = 0; i < 3; i++) {
       const s = R.searches.find((x) => x.id === 'dial' + (i + 1));
-      for (let k = 0; k < 3 && (G.story.cur.dials || [1, 2, 0])[i] !== i; k++) P.use(s.x, s.z, { near: 0.8 });
+      for (let k = 0; k < 3 && (G.story.cur.dials || [1, 2, 0])[i] !== i; k++) P.use(s.x, s.z, { near: 0.8, kind: 'c2dial' });
       out.push((G.story.cur.dials || [])[i]);
     }
-    const mic = R.searches.find((x) => x.id === 'mic'); P.use(mic.x, mic.z, { near: 0.8 }); P.wait(1); P.settle();
-    return { dials: out, broadcast: G.flags.c2_broadcast, body: G.hero.body, room: G.room?.id, fail: G.flags.c2_broadcast ? null : 'broadcast' };
+    const mic = R.searches.find((x) => x.id === 'mic'); P.use(mic.x, mic.z, { near: 0.8, kind: 'c2mic' }); P.wait(1); P.settle();
+    return { marks, dials: out, broadcast: G.flags.c2_broadcast, body: G.hero.body, room: G.room?.id, fail: G.flags.c2_broadcast ? null : 'broadcast' };
   }],
   ['the platform shield', () => {
     const G = game; if (G.room?.id === 'workshop') { const e = G.room.exits.find((x) => !x.room); P.through(e.x, e.z); }

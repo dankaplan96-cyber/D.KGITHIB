@@ -1,4 +1,4 @@
-// PUZZLES-206 (docs/lba-maturity/PUZZLES-206A.md; ?puzzles206=1, src/game/puzzles206.js): two "told, then one press" beats
+// PUZZLES-206 (docs/lba-maturity/PUZZLES-206A.md; the default since APPROVALS-1, ?puzzles206=1 too, src/game/puzzles206.js): two "told, then one press" beats
 // made into watch-then-act puzzles, each solved with the switch on and its old way confirmed with it off (?puzzles206=old),
 // and saves crossing the switch.
 //   A  chapter 1, the well's rusted lid (story/prologue.js), in two halves (LID-HALVES, the default): the weak hinge is
@@ -157,9 +157,17 @@ if (ONLY.includes('A')) {
   is('A saves: an OFF save (lid stuck) loaded ON: the pull squeaks, a kick from the side only thuds', { x2, x3, l: await lid() }, (v) => has(v.x2.said, /same hinge squeaks/) && !v.l.open && v.l.miss === 1);
   // ---------------------------------------------------------------- A OFF
   await boot(false, 'continue', S2);
-  // LID-HALVES (the user, 30.11: the default, both modes): the lid is two halves, each swinging up and out on its own
-  // hinge. Closed, mid-swing and open, from the front (the kick by input from the front, as before)
+  // LID-HALVES (the user, 30.11: the default, both modes): the lid is two halves. LID-AWAY (APPROVALS-1, the user 1.12:
+  // "into Twinsen's face"): the back half swings up and back on its outer hinge, the front half hangs from the seam under it;
+  // nothing rises toward the front, where he kicks. Closed, mid-swing and open, from the front (the kick by input from the
+  // front, as before). away(): the lid's world box against the shut lid's, every frame of the swing: never further to the
+  // front (−z) nor higher over the front half than shut; at rest both halves behind the middle
   const halves = () => ev(() => { const L = game.story.chapters[0].lid; return L.pivots.map((p) => +p.rotation.x.toFixed(2)); });
+  const boxOf = () => ev(() => { const L = game.story.chapters[0].lid, w = game.world.well, B = new L.pivot.position.constructor(), b = { zMin: 9, frontTop: -9, zMid: 0, n: 0 };
+    L.pivot.updateWorldMatrix(true, true);
+    L.pivot.traverse((o) => { if (!o.isMesh) return; const p = o.geometry.attributes.position; for (let i = 0; i < p.count; i += 3) { B.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld); const z = B.z - w.z; b.zMin = Math.min(b.zMin, z); if (z < -0.6) b.frontTop = Math.max(b.frontTop, B.y - L.y); b.zMid += z; b.n++; } });
+    return { zMin: +b.zMin.toFixed(3), frontTop: +b.frontTop.toFixed(3), zMid: +(b.zMid / b.n).toFixed(3) }; });
+  const shut0 = await boxOf();
   const h0 = await halves();
   if (SHOTS) { await ev(() => { const w = game.world.well; T.tp(w.x - 0.5, w.z - 3.0, w.x, w.z); }); await shot('l-1-closed'); }
   const mid = await ev(() => {
@@ -170,17 +178,24 @@ if (ONLY.includes('A')) {
     for (let i = 0; i < 2; i++) G.step(1 / 30);   // (the swing's ease is quick: two frames in, about half-way)
     return { label, k: L.pivots.map((p) => +p.rotation.x.toFixed(2)) };
   });
+  // (LID-AWAY: the rest of the swing frame by frame, the lid's box read each frame)
+  const swing = [];
+  for (let i = 0; i < 14; i++) { swing.push(await boxOf()); await ev(() => game.step(1 / 30)); }
+  const worst = { zMin: Math.min(...swing.map((b) => b.zMin)), frontTop: Math.max(...swing.map((b) => b.frontTop)) };
   if (SHOTS) await shot('l-2-mid');
   const o2 = await ev(() => { const G = game; for (let i = 0; i < 20; i++) G.step(0.1); P.settle(); for (let i = 0; i < 6; i++) G.step(0.1); T.beh(1); return { said: T.said() }; });
   if (SHOTS) { await ev(() => { const w = game.world.well; T.tp(w.x - 0.5, w.z - 3.0, w.x, w.z); }); await shot('l-3-open'); }
   const h1 = await halves();
-  is('A OFF INPUT: a kick from the front opens it at once (as before); LID-HALVES: both halves were shut, swing out together (mid-swing both part-way), rest open leaning out (back +, front −)',
+  const open1 = await boxOf();
+  is('A OFF INPUT: a kick from the front opens it at once (as before); LID-HALVES: both halves were shut; LID-AWAY: mid-swing the back half part-way up and back, the front half riding on the seam; at rest the back half past upright, the front one hanging under it',
     { h0, mid, o2, h1, l: await lid() }, (v) => v.mid.label === 'p_kick' && v.l.open && has(v.o2.said, /one kick/) && v.h0.every((r) => r === 0)
-      && v.mid.k[0] > 0.2 && v.mid.k[0] < 1.7 && Math.abs(v.mid.k[0] + v.mid.k[1]) < 0.01 && v.h1[0] > 1.7 && v.h1[1] < -1.7);
+      && v.mid.k[0] > 0.2 && v.mid.k[0] < 1.7 && v.mid.k[1] <= 0 && v.h1[0] > 1.7 && v.h1[1] < -2.5);
+  is('LID-AWAY: nothing swings toward the front (his side): every frame of the swing the lid reaches no further to the front and no higher over its front third than shut; at rest both halves are behind the middle',
+    { shut0, worst, open1 }, (v) => v.worst.zMin >= v.shut0.zMin - 0.01 && v.worst.frontTop <= v.shut0.frontTop + 0.06 && v.open1.zMid > 0.6 && v.open1.zMin > -0.1);
   await ev(() => game.save(false));
   const S5 = await snap();
   await boot(false, 'continue', S5);
-  is('A OFF: Save, Continue: both halves open, the way down offered (the well\'s prompt leads in with the rope)', { h: await halves(), open: (await lid()).open }, (v) => v.open && v.h[0] > 1.7 && v.h[1] < -1.7);
+  is('A OFF: Save, Continue: both halves open, the way down offered (the well\'s prompt leads in with the rope)', { h: await halves(), open: (await lid()).open }, (v) => v.open && v.h[0] > 1.7 && v.h[1] < -2.5);
 }
 
 // ================================================================== B: the cliffs

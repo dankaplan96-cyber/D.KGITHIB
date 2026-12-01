@@ -32,6 +32,9 @@ export const steps = [
   ['the lid: a kick (Aggressive)', () => {
     // (Aggressive: the well's prompt is a kick)
     const w = game.world.well, h = game.hero; P.tap('F3');
+    // (PUZZLES-206, the default since APPROVALS-1: the lid gives only to a kick from the weak hinge's side, the front of the
+    //  rim (−z); walk round there first, as tests/prologue.mjs does. `?puzzles206=old`: any side, as before)
+    P.go(w.x + 0.3, w.z - 1.65, { tol: 0.3 }); P.face(w.x, w.z); game.step(0.1);
     const label = P.target()?.label;
     const r = P.use(w.x, w.z, { near: 2.0, kind: 'well' }); game.step(1.0); P.settle(); P.tap('F1');
     return { ...r, label, open: !!game.flags.pr_lidOpen, fail: game.flags.pr_lidOpen ? null : 'lid not open' };

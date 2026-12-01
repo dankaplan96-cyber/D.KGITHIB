@@ -12,7 +12,8 @@
 import * as THREE from 'three';
 
 // LAMP-252 (P252, the user 30.11, a photo of a Citadel street lamp at dusk on grass: "make a lighting simulation, not like
-// now"): behind `?lamp252=1` (off by default: without it nothing below runs and no shader text changes). The outdoor
+// now"): ON by default since APPROVALS-1 (the user 1.12: "approved, with a bit of blue"); `?lamp252=old` the old painted
+// pools (then nothing below runs and no shader text changes; `?lamp252=1` is the default). The outdoor
 // lamps' night pools above were an unlit additive quad laid flat at the height of the lamp's foot: one pale colour
 // added on top of whatever was under it (a blue globe's hue drawn to the warm white came out a neutral pale grey-white),
 // cut by the grass wherever the ground rose through the quad and hanging in the air where it fell away (a bank, the
@@ -27,10 +28,13 @@ import * as THREE from 'three';
 //     pool, so the nearest lamps hold the pool's real lights as the builders' lamps do: Twinsen and the people walking
 //     through a pool are lit by it (the people's ramp reads the pool's lights; they get no new code). The term leaves
 //     out exactly what a lamp's real light gives (the complement of its slot's fade), so the hand-over is seamless.
-//   - one colour rule for the term and the real light: the bulb's hue drawn most of the way to a lamp's warm white.
+//   - one colour rule for the term and the real light, from the bulb's own glass (lampCol): a warm or white bulb's hue drawn
+//     most of the way to a lamp's warm white (#ffc890, 75 %); a blue globe's drawn 70 % to white instead, keeping a hint
+//     of its blue (APPROVALS-1, "with a bit of blue": a soft cool white, #dde5ff). Drawing a blue globe part of the way to
+//     the warm white does not give that: in linear light green is low at both ends, so half-way is lilac (G < R < B).
 // Low keeps the old pools (no markers lit, no term). Rooms keep their pools (only the open air changes).
 const Q252 = typeof location !== 'undefined' ? location.search : '';
-export const LAMP252 = /[?&]lamp252=1\b/.test(Q252);
+export const LAMP252 = !/[?&]lamp252=old\b/.test(Q252);   // (APPROVALS-1: the default; before, /[?&]lamp252=1\b/)
 export const LAMP_MAX = 16;
 const LAMP_K = { high: 16, medium: 8, low: 0 };
 export const LAMPU = { lsLamp: { value: new Float32Array(LAMP_MAX * 8) }, lsLampN: { value: new Float32Array(4) } };
@@ -55,8 +59,17 @@ export const LAMP_TERM = `
 	}
 #endif
 `;
-// the light's colour of a lamp site (term and real light alike): the bulb's hue, most of the way to a lamp's warm white
-const lampCol = (src, out) => { out.copy(src); const mx = Math.max(out.r, out.g, out.b, 1e-3); out.multiplyScalar(1 / mx).lerp(WARM252, 0.75); return out.multiplyScalar(1 / Math.max(out.r, out.g, out.b, 1e-3)); };
+// the light's colour of a lamp site (term and real light alike), from its bulb's hue: a warm or white bulb most of the way
+// to a lamp's warm white (as approved on 30.11); a blue globe (its blue well over its red) drawn to white instead, keeping
+// a hint of its blue (APPROVALS-1). Between the two (a cyan-ish or violet glass) a blend by how blue the glass is.
+const COOL252 = 0.7, WHITE252 = new THREE.Color(1, 1, 1), _lc = new THREE.Color();
+const lampCol = (src, out) => {
+  out.copy(src); out.multiplyScalar(1 / Math.max(out.r, out.g, out.b, 1e-3));
+  const blue = Math.min(1, Math.max(0, (out.b - out.r - 0.15) / 0.45));
+  _lc.copy(out).lerp(WHITE252, COOL252);
+  out.lerp(WARM252, 0.75).lerp(_lc, blue * blue * (3 - 2 * blue));
+  return out.multiplyScalar(1 / Math.max(out.r, out.g, out.b, 1e-3));
+};
 
 const SITE_MAX = 220, CELL = 1.0;
 const WARM = new THREE.Color('#ffd49a'), WARM252 = new THREE.Color('#ffc890');
@@ -226,7 +239,9 @@ function markers252(G, root, A, sites) {
     // (a builder's light with no bulb by it — a fire, a crystal, a cyan sign — is not a street lamp: the term draws it in
     //  its own colour, strength and fall; only a lamp's bulb takes the lamps' rule)
     if (s.mk && s.noHalo) { s.own = true; s.lc = s.mk.color.clone(); continue; }
-    s.lc = lampCol(s.mk ? s.mk.color : s.col, new THREE.Color());
+    // (from the bulb's glass, not its builder's light: two of the square's blue globes carry a warm light, '#ffd9a0',
+    //  and the rule must not light them warm among blue neighbours; a light with no bulb found keeps its own, above)
+    s.lc = lampCol(s.col, new THREE.Color());
     // (a low lantern is nearer what it lights: its strength by its height, so its foot gets what a 3 m street lamp's does)
     s.hk = Math.max(0.4, Math.min(1, (s.y - s.gy) / 3));
     // (and a lamp among others — Zeelich's lanterns a few metres apart on pale stone — shares the street's light with

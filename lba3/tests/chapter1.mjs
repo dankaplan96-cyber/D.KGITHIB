@@ -53,7 +53,7 @@ if (hasOffice) {
 } else check('the Water Office room exists (the pipe map)', false, 'no office room');
 // (PUZZLES-206, QUERY=puzzles206=1: three old targets under the cliffs; the objective asks for the right one. The valves
 //  below are opened by their wheels here: the cliffs' own puzzle is tests/puzzles206.mjs's)
-const P206 = /puzzles206=1/.test(process.env.QUERY || '');
+const P206 = !/puzzles206=old/.test(process.env.QUERY || '');   // (the default since APPROVALS-1, 1.12)
 is(P206 ? 'the objective names the right old target at the cliffs (PUZZLES-206)' : 'the objective names the old target at the cliffs',
   await ev(async (P206) => { const { t } = await import('/src/game/i18n.js'); const o = T.obj(); return { ok: o.includes(t(P206 ? 'p206_valve_cliff' : 'c1_valve_cliff')), o }; }, P206), (v) => v.ok);
 // valves

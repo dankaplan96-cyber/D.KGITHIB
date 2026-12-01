@@ -55,7 +55,7 @@ function install() {
   const C = THREE.ShaderChunk;
   if (!C.lights_pars_begin.includes('uniform vec3 ambientLightColor;') || !C.lights_fragment_begin.includes('geometryNormal')) { console.warn('light=new: three.js lights chunks not as expected; the second sun left out'); return; }
   C.lights_pars_begin = C.lights_pars_begin.replace('uniform vec3 ambientLightColor;', 'uniform vec3 ambientLightColor;' + SUN2_PARS + (LAMP252 ? LAMP_PARS : ''));
-  C.lights_fragment_begin += SUN2 + (LAMP252 ? LAMP_TERM : '');   // (LAMP-252, `?lamp252=1` only: the lamps' light term, lightlamps.js)
+  C.lights_fragment_begin += SUN2 + (LAMP252 ? LAMP_TERM : '');   // (LAMP-252, the default; not with `?lamp252=old`: the lamps' light term, lightlamps.js)
   for (const S of Object.values(THREE.ShaderLib)) if (S?.uniforms) { S.uniforms.lsSun2 = U.lsSun2; if (LAMP252) Object.assign(S.uniforms, LAMPU); }
   installSky();   // (P201: wet ground, the glow gain)
 }

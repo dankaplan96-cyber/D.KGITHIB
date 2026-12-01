@@ -75,7 +75,7 @@ is("the override key made; Zoé's segment in the lighthouse top", await ev(() =>
 await shot('C2-02-zoe.png');
 // (PUZZLES-207, QUERY=puzzles207=1: Baldino's call breaks up; Zoé reads the old keeper's three marks under the windows,
 //  E at each, before the dials are set; with the switch off there are none)
-const P207 = /puzzles207=(1|on|new)/.test(process.env.QUERY || '');
+const P207 = !/puzzles207=old/.test(process.env.QUERY || '');   // (the default since APPROVALS-1, 1.12)
 if (P207) is("PUZZLES-207: the call breaks up; Zoé reads the old keeper's three marks (E at each): one, two, three strokes", await ev(() => { const G = game, R = G.room, out = [];
   for (const m of R.keeperMarks || []) { T.tp(m.x, m.z, Math.atan2(m.mx - m.x, m.mz - m.z)); T.tap('KeyE'); G.step(0.1); out.push((document.querySelector('#dialog')?.textContent || '').slice(0, 40)); T.talkAll(); }
   return [G.flags.p207_marks, out]; }), (v) => v[0] === 7 && v[1].length === 3 && v[1].every((s) => s.length > 0));

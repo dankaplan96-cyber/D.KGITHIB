@@ -3,7 +3,7 @@ const { browser, page, errs } = await launch({ width: 1280, height: 720, locale:
 const { check, done } = checker({ info: 'always' });
 await page.goto((process.env.GAME_URL || 'http://localhost:8123/') + '?nocine' + (process.env.QUERY ? '&' + process.env.QUERY : ''), { waitUntil: 'load', timeout: 180000 });   // (QUERY=puzzles206=1: the suite once with a URL switch on)
 // (PUZZLES-206, QUERY=puzzles206=1: the lid gives only at the hinge that squeaks: the kick from that side of the rim)
-const P206 = /puzzles206=1/.test(process.env.QUERY || '');
+const P206 = !/puzzles206=old/.test(process.env.QUERY || '');   // (the default since APPROVALS-1, 1.12)
 // (the title is up once the loading card is gone: a fixed wait was too short on a loaded machine)
 await page.waitForFunction(() => window.game && document.querySelector('#loading').classList.contains('hidden') && !window.game.preparing, null, { timeout: +process.env.BOOT_TIMEOUT || 300000 });
 await page.screenshot({ path: 'P0-title.png', timeout: 180000 });

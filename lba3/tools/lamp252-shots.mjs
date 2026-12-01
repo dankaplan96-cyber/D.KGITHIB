@@ -1,6 +1,7 @@
 // LAMP-252 (P252; the user, 30.11, a photo of a Citadel street lamp's pool on grass at dusk: "make a lighting
 // simulation, not like now"): matched before/after pictures from the play camera and the counts, for the sheet
-// (tools/lamp252-sheet.py). One browser, the page loaded twice: before (the game as it is) and after (?lamp252=1),
+// (tools/lamp252-sheet.py). One browser, the page loaded twice: before (?lamp252=old, the painted pools) and after (the
+// default since APPROVALS-1),
 // each spot set the same way in both (a new game, the sky pinned in-page at dusk and at night, Twinsen placed in and out
 // of a lamp's pool and facing it, the play camera behind him).
 //   SERVE=1 node tools/lamp252-shots.mjs <out dir>             TAGS=before,after (default both)  ONLY=grass,square
@@ -32,7 +33,7 @@ const save = () => fs.writeFileSync(IF, JSON.stringify(info, null, 1));
 for (const TAG of TAGS) {
   // (the second load starts as the first: no autosave from it, so New Game asks nothing)
   if (TAG !== TAGS[0]) await ev(() => { try { localStorage.clear(); } catch {} });
-  await open(page, '?nocine' + (TAG === 'after' ? '&lamp252=1' : ''));
+  await open(page, '?nocine' + (TAG === 'after' ? '' : '&lamp252=old'));
   await menu(page, 'new');
   const route = [];
   for (const [name, s] of SPOTS) {

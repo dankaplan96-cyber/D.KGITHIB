@@ -35,12 +35,21 @@ import { angleDiff } from '../../engine/math.js';
 const V = POI.village;
 const _pullTmp = new THREE.Vector3(), _handTmp = new THREE.Vector3(); // (Sendell's pull, no per-frame allocation)
 // the well's lid: on the rim (local y), in two halves split down the middle along x (LID-HALVES, the user 30.11: "it
-// will look better"). Each half is hinged on its outer edge (z = ±(LID_R − 0.04): clear of the roof's posts at ±x and
-// of the beam overhead) and swings up and outward by LID_OPEN, past upright, leaning away from the shaft.
-const LID_Y = 0.92, LID_R = 0.97, LID_OPEN = 1.78, LID_SWING = 0.55;
-// PUZZLES-206: each half's hinge sits mid-way along its outer edge; the front half's (−z, WEAK_SIDE) has rusted nearly
-// through: it squeaks when the lid is pulled, and a kick from its side of the rim (within KICK_ARC of its bearing from
-// the well's middle) breaks it. KICK_FLOOR kicks anywhere shake it loose all the same.
+// will look better"). LID-AWAY (APPROVALS-1, the user 1.12: the front half swung up "into Twinsen's face", toward where he
+// stands to open it; the lid used to open away from him): both halves now end up on the far side (+z, where Gilbert and
+// Mira stand), nothing rises toward the front (−z: the pull and the kick spot, and in front of the well).
+//   - the back half is hinged on its outer edge (z = LID_R − 0.04: clear of the roof's posts at ±x and of the beam
+//     overhead) and swings up and back by LID_OPEN, past upright, leaning away from the shaft, as before;
+//   - the front half is hinged to it along the seam, on the underside: as the back half rises its front edge stays on the
+//     rim and slides back, then it hangs from the seam under the back half, FRONT_HANG from level, folded up beneath it.
+//   Swept against the well's top (posts, beam, roof): the beam 0.17 m clear at worst, the roof 0.33 m, the hanging half
+//   never under the rim over the stone; the posts only as the shut lid already is (its rim 4 cm into their inner faces).
+const LID_Y = 0.92, LID_R = 0.97, LID_OPEN = 1.78, LID_SWING = 0.55, SEAM_Y = -0.036, FRONT_HANG = 1.2, SEAM_HX = -0.2;
+// PUZZLES-206: the back half's hinge sits mid-way along its outer edge (sound). The front half's is a strap hinge (LID-AWAY;
+// it was a knuckle on the front half's outer edge): its knuckle on the seam, its long strap across the front half to near
+// the front rim, rusted nearly through: it squeaks and flakes at the strap's front end when the lid is pulled, and a kick
+// from the front half's side of the rim (WEAK_SIDE −z: within KICK_ARC of that bearing from the well's middle) breaks it.
+// KICK_FLOOR kicks anywhere shake it loose all the same.
 const WEAK_SIDE = -1, KICK_ARC = 0.96, KICK_FLOOR = 3;
 // the harbour bell: its post on the quay at the pier's mouth, the bell hanging over the way onto the pier (Doran naps by it)
 const BELL = { x: -119.2, z: 41.4, arm: 0.8, h: 2.95 };
@@ -128,28 +137,37 @@ export class Prologue extends ChapterBase {
   }
 
   // CH1-LONGER: the well's lid (padlocked, then rusted to the rim, then kicked open: it stays open in later chapters).
-  // LID-HALVES: two halves, each on its own hinge at its outer edge; the padlock's hasp holds them over the seam.
+  // LID-HALVES: two halves; the back one on its hinge at its outer edge, the front one on the seam's hinge under the back
+  // one (LID-AWAY); the padlock's hasp holds them over the seam.
   buildLid() {
     const W = this.game.world, wx = W.well.x, wz = W.well.z, y = W.H(wx, wz) + LID_Y;
     const wood = new THREE.MeshStandardMaterial({ color: '#7a5634', roughness: 0.92 });
     const rust = new THREE.MeshStandardMaterial({ color: '#8a4f2c', roughness: 0.75, metalness: 0.35 });
     const iron = new THREE.MeshStandardMaterial({ color: '#4a4c52', roughness: 0.45, metalness: 0.6 });
-    // (PUZZLES-206: the front half's hinge flaking orange; without the switch both hinges are dark iron)
+    // (PUZZLES-206: the seam's hinge flaking orange; with `?puzzles206=old` both hinges are dark iron)
     const sound = new THREE.MeshStandardMaterial({ color: '#4c4844', roughness: 0.75, metalness: 0.35 });
     const weak = P206 ? new THREE.MeshStandardMaterial({ color: '#c8703a', roughness: 0.75, metalness: 0.35 }) : sound;
     const pivots = [];
-    for (const s of [1, -1]) {   // (s: +1 the back half, hinged at +z; −1 the front half, hinged at −z)
-      const pivot = new THREE.Group(); pivot.position.set(wx, y, wz + s * (LID_R - 0.04)); W.root.add(pivot);
-      const half = new THREE.Group(); half.position.z = -s * (LID_R - 0.04); pivot.add(half);
+    for (const s of [1, -1]) {   // (s: +1 the back half, hinged at +z; −1 the front half, hinged on the seam under the back one)
+      const pivot = new THREE.Group(), half = new THREE.Group();
+      if (s > 0) { pivot.position.set(wx, y, wz + (LID_R - 0.04)); W.root.add(pivot); half.position.z = -(LID_R - 0.04); }
+      else { pivot.position.set(0, SEAM_Y, 0); pivots[0].children[0].add(pivot); half.position.y = -SEAM_Y; }   // (a child of the back half: it rides with it)
+      pivot.add(half);
       // the half disc (the seam along x through the middle), its cut face closed by a thin board
       half.add(new THREE.Mesh(new THREE.CylinderGeometry(LID_R, LID_R, 0.07, 22, 1, false, s > 0 ? -Math.PI / 2 : Math.PI / 2, Math.PI), wood));
       const seam = new THREE.Mesh(new THREE.BoxGeometry(LID_R * 2 - 0.02, 0.07, 0.012), wood); seam.position.z = s * 0.006; half.add(seam);
       for (const dx of [-0.42, 0.42]) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.085, LID_R * 0.92), rust); b.position.set(dx, 0.01, s * LID_R * 0.48); half.add(b); }
-      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.02, 6, 12), rust); ring.position.set(-0.2, 0.055, s * 0.2); ring.rotation.x = Math.PI / 2; half.add(ring);
-      // its hinge: a knuckle along the outer edge and a strap onto the half
-      const hm = s === WEAK_SIDE ? weak : sound;
-      const knuckle = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.34, 8), hm); knuckle.rotation.z = Math.PI / 2; knuckle.position.set(0, 0.03, s * (LID_R - 0.05)); half.add(knuckle);
-      const strap = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.03, 0.36), hm); strap.position.set(0, 0.05, s * (LID_R - 0.22)); half.add(strap);
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.02, 6, 12), rust); ring.position.set(s > 0 ? -0.2 : 0.2, 0.055, s * 0.2); ring.rotation.x = Math.PI / 2; half.add(ring);   // (the front half's east of its strap)
+      // its hinge: the back half's a knuckle along its outer edge and a strap onto it; the front half's (LID-AWAY) a strap
+      // hinge: the knuckle along the seam, a long strap across the front half, a short leaf onto the back half
+      if (s > 0) {
+        const knuckle = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.34, 8), sound); knuckle.rotation.z = Math.PI / 2; knuckle.position.set(0, 0.03, LID_R - 0.05); half.add(knuckle);
+        const strap = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.03, 0.36), sound); strap.position.set(0, 0.05, LID_R - 0.22); half.add(strap);
+        const strapB = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.03, 0.24), weak); strapB.position.set(SEAM_HX, 0.05, 0.14); half.add(strapB);
+      } else {
+        const knuckle = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.3, 8), weak); knuckle.rotation.z = Math.PI / 2; knuckle.position.set(SEAM_HX, 0.005, -0.03); half.add(knuckle);
+        const strap = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.03, 0.62), weak); strap.position.set(SEAM_HX, 0.05, -0.33); half.add(strap);
+      }
       // (each half is one draw: planks, bands, ring and hinge merged with their roughness in the vertices)
       mergeStatic(half, { recolor: true, retex: true });
       pivots.push(pivot);
@@ -161,10 +179,18 @@ export class Prologue extends ChapterBase {
     const shackle = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.013, 5, 10, Math.PI), iron); shackle.position.set(0, 0.16, 0); lock.add(shackle);
     lock.userData.keep = true; mergeStatic(lock, { recolor: true, retex: true });
     // (pivot: the back half's, the one the tests read; its rotation.x is LID_OPEN once open, as the one lid's was)
-    this.lid = { pivot: pivots[0], pivots, lock, x: wx, z: wz, y, t: null, shake: null, hinge: { x: wx, y: y + 0.05, z: wz + WEAK_SIDE * (LID_R - 0.05) } };
+    // (hinge: where the weak hinge squeaks and flakes: its strap's front end, on the front half near the rim, LID-AWAY)
+    this.lid = { pivot: pivots[0], pivots, lock, x: wx, z: wz, y, t: null, shake: null, hinge: { x: wx + SEAM_HX, y: y + 0.05, z: wz + WEAK_SIDE * 0.6 } };
   }
-  // both halves at an opening of k (0 shut … 1 open): the back half turns +x, the front −x, each up and outward
-  lidOpenTo(k) { const L = this.lid; L.pivots[0].rotation.x = LID_OPEN * k; L.pivots[1].rotation.x = -LID_OPEN * k; }
+  // both halves at an opening of k (0 shut … 1 open; to 1.06 in the overshoot). LID-AWAY: the back half turns +x, up and
+  // back; the front half (on the seam, under it) keeps its front edge on the rim (its angle from level: the seam's height
+  // over the rim / its depth) until it hangs at FRONT_HANG. pivots[1].rotation.x is its turn against the back half's.
+  lidOpenTo(k) {
+    const L = this.lid, phi = LID_OPEN * k;
+    const seam = SEAM_Y * Math.cos(phi) + (LID_R - 0.04) * Math.sin(phi);   // (the seam's hinge over the rim)
+    const hang = Math.max(0, Math.min(FRONT_HANG, Math.asin(Math.max(-1, Math.min(1, seam / LID_R)))));
+    L.pivots[0].rotation.x = phi; L.pivots[1].rotation.x = -hang - phi;
+  }
   // the lid's look for its state: 'locked' (padlock on), 'stuck' (padlock off, still down), 'open' (both halves up, leaning)
   setLid(state, animate = false) {
     const L = this.lid; if (!L) return;
