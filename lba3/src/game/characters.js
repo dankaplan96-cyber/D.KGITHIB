@@ -13,7 +13,7 @@ import { Rig, surfAt } from '../engine/rig.js';
 import { LS } from '../engine/lightspec.js';
 import { C168, classify, shader168, RAMP168, register } from './chars168.js';   // (CHARS-168: ?chars168=new; off, nothing)
 import { CS, shaderCS, eyeTone, formFor } from './charsharp.js';   // (CHAR-SHARP: ?charsharp=1; off, nothing)
-import { H276, neck246, seatMouth247 } from './heads276.js';   // (CHARS-276: the Francos' neck, Twinsen's mouth, the Wannies' hood; ?neck246=old, ?mouth247=old, ?hood276=old)
+import { H276, neck246, seatMouth247, hood276 } from './heads276.js';   // (CHARS-276: the Francos' neck, Twinsen's mouth, the Wannies' hood; ?neck246=old, ?mouth247=old, ?hood276=old)
 import { POPIN } from './popin240.js';   // (POPIN-240: the fade-in's dissolve in the people's material; ?popin240=old, nothing)
 
 const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
@@ -1977,6 +1977,8 @@ export async function preloadCharacters() {
   if (LOOK.size || ZOE_HAIR !== 'old') for (const n of names) if (POLY[n]) POLY[n] = lookModel(n, POLY[n], tw);
   for (const n of names) if (POLY[n] && ao[n]) POLY[n].aoMap = ao[n];
   // (CHARS-276 P246: every Franco look's model, the neck joined to the collar)
+  // (CHARS-276: the hooded Wannies' hood, a cloth hood opened round the face instead of the black ball)
+  if (H276.hood) for (const n of ['zmole1_h', 'zmole2_h']) if (POLY[n]) POLY[n] = hood276(POLY[n], n, hex3(HOOD175));
   if (H276.neck) for (const n of new Set(Object.entries(LOOKS).filter(([, L]) => L.face175).map(([k, L]) => ('poly' in L ? L.poly : k)))) if (POLY[n]) POLY[n] = neck246(POLY[n], n);
 }
 // TWINSEN-ZOE-LOOK (the user, 22.11: Twinsen and Zoé "more like the original … keep the current one and we'll compare";

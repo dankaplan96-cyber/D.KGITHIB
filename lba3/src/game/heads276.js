@@ -198,3 +198,82 @@ export function seatMouth247(m, grid, surfAt) {
   }
   return { ...m, pos, col };
 }
+
+// ------------------------------------------------------------------------------------------- the hooded Wannie's hood
+// (tools/blender/cast_poly.py build_mole: the hood a 12 × 8 sphere about (0, 0.905 H, 0.02 H), radius 0.122 H, 0.92 deep,
+// on the head; the cowl a loft on the body's weights. H from the hood's top: 1.027 H.)
+export const HOOD_276 = [64, 54, 78];   // (a dark slate-violet cloth, a step under the Wannies' grey-violet robe #5a5068)
+const HN = 16;                           // (points round the opening)
+export function hood276(P0, name, hoodRGB) {
+  const hi = P0.bones.indexOf('head');
+  const isHood = (v) => P0.col[v * 3] === hoodRGB[0] && P0.col[v * 3 + 1] === hoodRGB[1] && P0.col[v * 3 + 2] === hoodRGB[2];
+  const nv0 = P0.pos.length / 3;
+  let top = -Infinity;
+  for (let v = 0; v < nv0; v++) if (isHood(v)) top = Math.max(top, P0.pos[v * 3 + 1]);
+  if (hi < 0 || !Number.isFinite(top)) return P0;
+  const H = top / 1.027, sc = [0, 0.905 * H, 0.02 * H], sr = 0.122 * H;
+  const onSphere = (v) => { const x = P0.pos[v * 3] - sc[0], y = P0.pos[v * 3 + 1] - sc[1], z = (P0.pos[v * 3 + 2] - sc[2]) / 0.92; return Math.abs(Math.hypot(x, y, z) - sr) < 0.004 * H; };
+  // the old ball out (its triangles: the hood's colour, every corner on the sphere); the cowl in the new cloth
+  const keepT = [];
+  for (let t = 0; t < nv0; t += 3) if (!(isHood(t) && isHood(t + 1) && isHood(t + 2) && onSphere(t) && onSphere(t + 1) && onSphere(t + 2))) keepT.push(t);
+  const Q = { ...P0, pos: [], nrm: [], col: [], si: [], sw: [] };
+  for (const t of keepT) for (let v = t; v < t + 3; v++) {
+    Q.pos.push(P0.pos[v * 3], P0.pos[v * 3 + 1], P0.pos[v * 3 + 2]); Q.nrm.push(P0.nrm[v * 3], P0.nrm[v * 3 + 1], P0.nrm[v * 3 + 2]);
+    if (isHood(v)) { const k = 0.92 + 0.08 * Math.max(0, P0.nrm[v * 3 + 1]); Q.col.push(...HOOD_276.map((c) => Math.round(c * k))); }   // (the cowl: the cloth, its top a touch lighter)
+    else Q.col.push(P0.col[v * 3], P0.col[v * 3 + 1], P0.col[v * 3 + 2]);
+    for (let q = 0; q < 4; q++) { Q.si.push(P0.si[v * 4 + q]); Q.sw.push(P0.sw[v * 4 + q]); }
+  }
+  // the new hood: a shell about the skull whose pole faces forward, opened round the face (θ < TH0), folds along it to a
+  // soft point at the nape; a rolled rim; a dark lining just inside the opening. All on the head, as the ball was.
+  const C = [0, 0.904 * H, 0.026 * H], R = [0.127 * H, 0.132 * H, 0.14 * H], TH0 = (46 * Math.PI) / 180;
+  const shell = (th, ps, inset = 0) => {
+    const u = Math.min(1, Math.max(0, (th - TH0) / (Math.PI - TH0)));
+    const fold = 1 + 0.05 * Math.sin(5 * ps + 0.6) * Math.sin(Math.PI * u);   // (folds, none at the rim)
+    const peak = smooth((u - 0.45) / 0.55);                                    // (the nape's point)
+    const k = fold * (1 - inset);
+    return [C[0] + R[0] * k * Math.sin(th) * Math.cos(ps), C[1] + R[1] * k * Math.sin(th) * Math.sin(ps) + 0.035 * H * peak * peak, C[2] + R[2] * k * Math.cos(th) - 0.04 * H * peak * peak];
+  };
+  const ring = (f) => Array.from({ length: HN }, (_, i) => f((2 * Math.PI * i) / HN).map(f32));
+  const nrmOf = (f, th, ps, sign) => {   // (the surface's normal by small steps; out of the shell for sign 1)
+    const e = 1e-3, a = f(th + e, ps), b = f(th - e, ps), c = f(th, ps + e), d = f(th, ps - e);
+    const t1 = a.map((x, k) => x - b[k]), t2 = c.map((x, k) => x - d[k]);
+    let n = norm([t1[1] * t2[2] - t1[2] * t2[1], t1[2] * t2[0] - t1[0] * t2[2], t1[0] * t2[1] - t1[1] * t2[0]]);
+    const p = f(th, ps), out = [p[0] - C[0], p[1] - C[1], p[2] - C[2]];
+    if ((n[0] * out[0] + n[1] * out[1] + n[2] * out[2]) * sign < 0) n = n.map((x) => -x);
+    return n;
+  };
+  const W = [[hi, 1]], O = out3(Q);
+  const strip = (r0, r1, n0, n1, c0, c1) => {
+    for (let i = 0; i < HN; i++) {
+      const j = (i + 1) % HN;
+      for (const [r, k] of [[0, i], [1, i], [1, j], [0, i], [1, j], [0, j]]) O.push(r ? r1[k] : r0[k], r ? n1[k] : n0[k], r ? c1[k] : c0[k], W);
+    }
+  };
+  const tone = (k) => HOOD_276.map((c) => Math.max(0, Math.min(255, Math.round(c * k))));
+  const foldTone = (ps, u) => 1 + 0.2 * Math.sin(5 * ps + 0.6) * Math.sin(Math.PI * u);   // (ridges lighter, the folds between darker)
+  // the outer shell, rim to nape
+  const THS = [0, 0.14, 0.3, 0.48, 0.66, 0.82].map((u) => TH0 + (Math.PI - TH0) * u);
+  const rings = THS.map((th) => ring((ps) => shell(th, ps)));
+  const nrms = THS.map((th) => Array.from({ length: HN }, (_, i) => nrmOf(shell, th, (2 * Math.PI * i) / HN, 1)));
+  const cols = THS.map((th) => Array.from({ length: HN }, (_, i) => tone(foldTone((2 * Math.PI * i) / HN, (th - TH0) / (Math.PI - TH0)))));
+  for (let r = 0; r + 1 < THS.length; r++) strip(rings[r], rings[r + 1], nrms[r], nrms[r + 1], cols[r], cols[r + 1]);
+  // the nape's point closes it
+  const L = rings.length - 1, tip = shell(Math.PI, 0).map(f32), tipN = norm([0, 0.45, -1]), tipC = tone(0.9);
+  for (let i = 0; i < HN; i++) { const j = (i + 1) % HN; O.push(rings[L][i], nrms[L][i], cols[L][i], W); O.push(tip, tipN, tipC, W); O.push(rings[L][j], nrms[L][j], cols[L][j], W); }
+  // the rim: rolled forward and out, then back in to the lining
+  const about = (ps, k, dz) => { const p = shell(TH0, ps); return [C[0] + (p[0] - C[0]) * k, C[1] + (p[1] - C[1]) * k, p[2] + dz]; };
+  const ringF = ring((ps) => about(ps, 1.055, 0.009 * H)), ringI = ring((ps) => about(ps, 0.965, -0.008 * H));
+  const radial = (rg, s, fz) => rg.map((p) => norm([(p[0] - C[0]) * s, (p[1] - C[1]) * s, fz * 0.12 * H]));
+  const lip = ringF.map(() => tone(1.2)), lipIn = ringI.map(() => tone(0.7));
+  strip(rings[0], ringF, radial(rings[0], 1, 0.3), radial(ringF, 1, 1), rings[0].map(() => tone(1.05)), lip);
+  strip(ringF, ringI, radial(ringF, 1, 1), radial(ringI, -1, 0.5), lip, lipIn);
+  // the lining: inside the shell from the rim's inner edge back past the ears, facing in, dark
+  const inner = (th, ps) => shell(th, ps, 0.035);
+  const LTH = [TH0 + 0.3, TH0 + 0.62, TH0 + 0.95];
+  const lr = [ringI, ...LTH.map((th) => ring((ps) => inner(th, ps)))];
+  const ln = [radial(ringI, -1, 0.5), ...LTH.map((th) => Array.from({ length: HN }, (_, i) => nrmOf(inner, th, (2 * Math.PI * i) / HN, -1)))];
+  const lc = lr.map((_, r) => lr[0].map(() => tone(r ? 0.42 : 0.6)));
+  for (let r = 0; r + 1 < lr.length; r++) strip(lr[r], lr[r + 1], ln[r], ln[r + 1], lc[r], lc[r + 1]);
+  H276.stats['hood:' + name] = { before: nv0 / 3, after: Q.pos.length / 9, removed: (nv0 - keepT.length * 3) / 3 };
+  return Q;
+}
