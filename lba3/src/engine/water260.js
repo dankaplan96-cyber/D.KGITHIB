@@ -104,7 +104,7 @@ void main(){
   }
   // the deep water's light: the shallows' caustic web, drifting in the water where the seabed no longer shows
   float web = smoothstep(0.2, 0.8, r1.r * r2.r) * 0.75 + 0.25 * r1.r;
-  col += uSunC * web * uW1.w * 0.5 * smoothstep(0.6, 3.2, depth);
+  col += uSunC * web * uW1.w * 0.32 * smoothstep(0.6, 3.2, depth);
   // the sky in the water: the horizon's colour; at night the dark zenith and the stars
   vec3 R = reflect(-V, nrm);
   vec3 skyR = uSky;
@@ -258,12 +258,17 @@ export function shoreTexture(T, level = 0, ox = 0, oz = 0) {
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const k = j * n + i; if (i > 0) from(k, k - 1); if (j > 0) { from(k, k - n); if (i > 0) from(k, k - n - 1); if (i + 1 < n) from(k, k - n + 1); } }
     for (let j = n - 1; j >= 0; j--) for (let i = n - 1; i >= 0; i--) { const k = j * n + i; if (i + 1 < n) from(k, k + 1); if (j + 1 < n) { from(k, k + n); if (i + 1 < n) from(k, k + n + 1); if (i > 0) from(k, k + n - 1); } }
   }
-  const data = new Uint16Array(N * 2), half = THREE.DataUtils.toHalfFloat;
-  for (let k = 0; k < N; k++) {
-    const d = Math.min(16, dd[k]);
-    data[k * 2] = half(Math.max(-10, H[k]));
-    data[k * 2 + 1] = half(H[k] > level ? -d : d);
+  // (the signed distance, then softened: two box passes over ~1.6 m each way round the corners the terrain's own outline
+  //  has — the beaches' straight runs and their elbows — so the foam's line and band bend round them)
+  const sdf = new Float32Array(N), tmp = new Float32Array(N);
+  for (let k = 0; k < N; k++) { const d = Math.min(16, dd[k]); sdf[k] = H[k] > level ? -d : d; }
+  const r = Math.max(1, Math.round(1.6 / st));
+  for (let pass = 0; pass < 2; pass++) {
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { let a = 0, c = 0; for (let q = Math.max(0, i - r); q <= Math.min(n - 1, i + r); q++) { a += sdf[j * n + q]; c++; } tmp[j * n + i] = a / c; }
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { let a = 0, c = 0; for (let q = Math.max(0, j - r); q <= Math.min(n - 1, j + r); q++) { a += tmp[q * n + i]; c++; } sdf[j * n + i] = a / c; }
   }
+  const data = new Uint16Array(N * 2), half = THREE.DataUtils.toHalfFloat;
+  for (let k = 0; k < N; k++) { data[k * 2] = half(Math.max(-10, H[k])); data[k * 2 + 1] = half(sdf[k]); }
   const t = new THREE.DataTexture(data, n, n, THREE.RGFormat, THREE.HalfFloatType);
   t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearFilter; t.needsUpdate = true;
   t.userData.at = { x0: T.x0 + ox, z0: T.z0 + oz, size: T.size, segs: T.segs };
@@ -395,7 +400,7 @@ W260.setQuality = (q, retro = W260.retro) => {
 // swaps material. Built with the region; nothing at all with ?water260=old.
 const PALS = {
   twinsun: { deep: new THREE.Color('#00aee4'), shallow: new THREE.Color('#28cce0'), sky: new THREE.Color('#a8e2f2') },
-  zeelich: { deep: new THREE.Color('#5c68ac'), shallow: new THREE.Color('#86ccc8'), sky: null },   // (sky null: the region's own haze)
+  zeelich: { deep: new THREE.Color('#7468b4'), shallow: new THREE.Color('#98d2d0'), sky: null },   // (sky null: the region's own haze)
 };
 W260.surfaces = [];
 W260.addSea = ({ R, terrain, ox = 0, oz = 0, level = 0, old = null, mesh = null, pal = 'twinsun', edge = null }) => {
