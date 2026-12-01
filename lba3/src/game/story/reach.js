@@ -18,21 +18,21 @@ export function standFor(clip, x, z, a) {
   return { x: x - Math.sin(a) * H.f + Math.cos(a) * H.r, z: z - Math.cos(a) * H.f - Math.sin(a) * H.r };
 }
 // CRIT-263: a stance his body cannot take — inside a brick that stops him (the core's branch cock: its stance 0.15 m into
-// the housing's box) — is backed off along his facing to the first clear spot (at most 0.6 m). Before, the walk pressed
-// into the brick until it gave up (0.9 s: actors.js steerStep's stuck rule) and the hand then worked from where he had
-// been pushed to anyway: the same spot, a second late (the hand met the cock 1.4 s after E, not 0.5 s). A stance that is
-// clear (nearly all of them) is kept as it is
-export function clearStance(h, s, a) {
+// the housing's box) — is moved to where the walk's own push-out puts him (physics.move, as actors.js boxedIn probes
+// it), when that is near (≤ 0.5 m) and clear. Before, the walk pressed into the brick until it gave up (0.9 s: actors.js
+// steerStep's stuck rule) and the hand then worked from where he had been pushed to anyway: the same spot, a second
+// late (the hand met the cock 1.4 s after E, not 0.5 s). A clear stance (nearly all of them) is kept as it is
+const _st = { pos: { x: 0, y: 0, z: 0 }, radius: 0.4, onGround: true, vy: 0 };
+export function clearStance(h, s) {
   const P = h.game?.physics;
-  if (!P?.overlapAt) return s;
+  if (!P?.overlapAt || !P.move) return s;
   const r = h.radius ?? 0.4, y = P.groundAt(s.x, s.z, h.pos.y + 0.5);
   if (!(P.overlapAt(s.x, s.z, y, r) > 0.01)) return s;
-  const fx = Math.sin(a), fz = Math.cos(a);
-  for (let k = 1; k <= 12; k++) {
-    const x = s.x - fx * 0.05 * k, z = s.z - fz * 0.05 * k;
-    if (!(P.overlapAt(x, z, P.groundAt(x, z, h.pos.y + 0.5), r) > 0.01)) return { x, z };
-  }
-  return s;
+  _st.pos.x = s.x; _st.pos.y = y; _st.pos.z = s.z; _st.radius = r; _st.onGround = true;
+  for (let i = 0; i < 3; i++) P.move(_st, 0, 0);
+  const x = _st.pos.x, z = _st.pos.z;
+  if (Math.hypot(x - s.x, z - s.z) > 0.5 || P.overlapAt(x, z, P.groundAt(x, z, y + 0.5), r) > 0.01) return s;
+  return { x, z };
 }
 // a touch point with the spot he stands on worked out (`front`, as the tests and the walk use it)
 export const touch = (x, z, a, clip, extra = {}) => ({ x, z, a, clip, front: standFor(clip, x, z, a), ...extra });
@@ -48,6 +48,6 @@ export function handTo(h, p, fn, dur = null, cancel = null) {
   const drop = () => { if (over) return; over = true; cancel?.(); };
   run.cancel = drop;
   const go = () => { h.angle = p.a; h.act(p.clip, d, run, Math.max(0, d - H.t)); };
-  h.walkTo([clearStance(h, p.front || standFor(p.clip, p.x, p.z, p.a), p.a)], { a: p.a, speed: 1.6, then: go, fail: go, cancel: drop });
+  h.walkTo([clearStance(h, p.front || standFor(p.clip, p.x, p.z, p.a))], { a: p.a, speed: 1.6, then: go, fail: go, cancel: drop });
   if (h.steer) h.steer.indoor = true;
 }
