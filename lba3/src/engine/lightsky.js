@@ -97,7 +97,7 @@ export function seaTinted(U) {
 }
 
 // the frame's blended state (no allocation a frame)
-const F = { shadow: 1, tint: new THREE.Color(1, 1, 1), m: 0, k1: 1, c1: new THREE.Color(), has1: false, d2: new THREE.Vector3(0, 1, 0), c2: new THREE.Color(), k2: 0, r2: 1.4, d1: 1.6, zen: new THREE.Color(), hasZen: false, hor: new THREE.Color(), hasHor: false, scat: new THREE.Color(), scatK: 0, cloud: new THREE.Color(), hasCloud: false, hemi: new THREE.Color(), hasHemi: false, ground: new THREE.Color(), hasGround: false, hemiK: 1, sea: new THREE.Vector3(1, 1, 1), fogK: 1, stars: 0, moon: 0, lamps: 1, glow: 0, el2: 0 };
+const F = { an: 'noon', bn: 'noon', t: 0, shadow: 1, tint: new THREE.Color(1, 1, 1), m: 0, k1: 1, c1: new THREE.Color(), has1: false, d2: new THREE.Vector3(0, 1, 0), c2: new THREE.Color(), k2: 0, r2: 1.4, d1: 1.6, zen: new THREE.Color(), hasZen: false, hor: new THREE.Color(), hasHor: false, scat: new THREE.Color(), scatK: 0, cloud: new THREE.Color(), hasCloud: false, hemi: new THREE.Color(), hasHemi: false, ground: new THREE.Color(), hasGround: false, hemiK: 1, sea: new THREE.Vector3(1, 1, 1), fogK: 1, stars: 0, moon: 0, lamps: 1, glow: 0, el2: 0 };
 LSKY.F = F;
 const _t = new THREE.Color(), _u = new THREE.Color();
 // a colour slot: a state without it takes what the environment set (blended in with the weight of the states that have it)
@@ -109,12 +109,14 @@ const mixCol = (out, A, B, t, f) => {
 };
 function blend(T, phase) {
   let name = LSKY.pinned && T[LSKY.pinned] ? LSKY.pinned : null, A, B, t = 0;
-  if (name) { A = B = T[name]; }
+  if (name) { A = B = T[name]; F.an = F.bn = name; }
   else {
     let i = 0; while (i < DAY.length - 2 && phase >= DAY[i + 1][0]) i++;
     A = T[DAY[i][1]]; B = T[DAY[i + 1][1]]; t = A === B ? 0 : smooth((phase - DAY[i][0]) / (DAY[i + 1][0] - DAY[i][0]));
     name = t < 0.5 ? DAY[i][1] : DAY[i + 1][1];
+    F.an = DAY[i][1]; F.bn = DAY[i + 1][1];   // (SKY-261 blends its own extras between the same two states)
   }
+  F.t = t;
   LSKY.state = name;
   const L = (f) => A[f] + (B[f] - A[f]) * t;
   // (m and each colour: a state without the slot counts as m 0 for it)
@@ -354,6 +356,8 @@ LSKY.apply = (G, env, world, place, dome, dt) => {
   if (LSKY.wet205) { Wt[1] = n >= 4 ? 1 : 0; Wt[2] = env.time; Wt[3] = n >= 4 ? 1 : 0.6; }
   Wt[4] = env.fog.color.r; Wt[5] = env.fog.color.g; Wt[6] = env.fog.color.b;
   Wt[8] = env.skyU.uZenith.value.r; Wt[9] = env.skyU.uZenith.value.g; Wt[10] = env.skyU.uZenith.value.b;
+  // SKY-261 (sky261.js; `?sky261=old`: not set): the new dome's own values, the moons, the lighthouse's beam
+  if (LSKY.hook261) LSKY.hook261(G, env, world, place, dome, T, wc, eve, out);
   return T;
 };
 const WHITE = new THREE.Color(1, 1, 1);
