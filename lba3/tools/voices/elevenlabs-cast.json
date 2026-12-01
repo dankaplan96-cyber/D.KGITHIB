@@ -314,6 +314,36 @@
     "style": 0.25,
     "speed": 1
    }
+  },
+  "leela": {
+   "voice_id": "dD7THXG4BVkLBK6CMxrw",
+   "library": "Leela - Friendly, Preppy Nerd (shared library; KIDVOICE-270 candidate for Arthur)",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.3,
+    "speed": 1
+   }
+  },
+  "tilly": {
+   "voice_id": "MkTSSXNgnBULS6ek4pon",
+   "library": "Tilly - Bright, Spirited, Naive, Scrappy (shared library; KIDVOICE-270 candidate for Arthur)",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.3,
+    "speed": 1
+   }
+  },
+  "riley": {
+   "voice_id": "Cq8gMra8w0trADKyB4Hi",
+   "library": "Riley - Soft-Spoken and Curious (shared library; KIDVOICE-270 candidate)",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.3,
+    "speed": 1
+   }
   }
  },
  "cast": {
