@@ -701,7 +701,9 @@ The user: "dub everything"; no character left on the Twinsunian voice; every fil
 
 **The guard**, `tests/dub-all.mjs` check 3 (static): every speaker of a collected line is cast; every line has its
 file; every file is on `eleven_v4`; every key with words in a file that gives lines to speakers, that no file speaks,
-is a collected line, interface or `silent`. A spoken key the scan misses fails here until a rule or `match` takes it.
+is a collected line, interface or `silent`; and so is every key with words that no source file names at all (the
+weekly dinner's lines had hidden there). A spoken key the scan misses fails here until a rule or `match` takes it.
+`dub --missing` goes by file name: a reworded line keeps its name and is re-made by a plain `dub` (its hash).
 
 **The Dino-Fly speaks.** Its stage directions became its own short lines, English and Hebrew: `df_rumble`,
 `df_again` (three), `df_pet` (talking in its sleep), and two in the DINOFLY-206 flight (`df_dino_ready`,
@@ -711,23 +713,25 @@ previews in `captures/dubfly-271/`. Option 3 was chosen **by measurement, not by
 `well-1` (`pack.mjs --relayout well`).
 
 **Bubbles.** `townbusy.js say()` now plays the line's dubbed file with the bubble (voice.js `Babble.call`, as Zoé's
-yard calls: English only, only a line with a file, never over other speech). Maro and Tilde (`ro_`) and Doran at his
-rod (`rf_`) are collected and rendered. The bump barks (`rb_`) are said by whichever resident is bumped, so they would
-need one file per speaker: they stay text (`silent`). The children's play (`rp_`) is left to KIDVOICE-270.
+yard calls: English only, only a line with a file, never over other speech; let go at its words' end or when the
+resident or the street is gone, `callTick`). Maro and Tilde (`ro_`) and Doran at his rod (`rf_`) are collected and
+rendered; `tests/duball-271.mjs` plays Maro's line through it. **Not dubbed, and owned by no one now:** the bump barks
+(`rb_`, said by whichever resident is bumped, so one file per speaker would be needed) and the children's play
+(`rp_`, townplay.js). Both stay text (`silent` for `rb_`).
 
 **Cast.** The Dino-Fly (designed), and 18 interior keepers and islanders on library voices (the `cast` map):
 `ih_hacowner` george, `ih_leya` paula (child), `ih_dela` bella, `ih_jorr` liam, `ih_nima` sarah, `ih_hanna` matilda,
 `ih_brann` brian, `ih_joss` teddy (child), `ih_ossa` lily, `ih_liwa` jessica, `ih_dobb` daniel, `ih_brem` eric,
 `ih_gorrin` bill, `ih_tesk` chris, `il_avra` sarah, `il_ione` alice, `il_zuzz` bella, `il_zett` lily.
 
-**Rendered** (all `eleven_v4`, 64 kbps): 617 new lines (45,065 characters) and 180 lines re-made from
+**Rendered** (all `eleven_v4`, 64 kbps): 635 new lines (46,109 characters) and 180 lines re-made from
 `eleven_multilingual_v2` (12,958). The account charged about 0.42 to 0.58 of the characters sent; it is shared with
-KIDVOICE-270. Every voiced speaker is cast: 4,550 spoken lines of 295 speakers.
-
-After merging KIDVOICE-270, the 12 children's lines that still had no file (BUGS-267's pond and pier lines, the
-dinner's, the thanks, Tim's epilogue lines; 690 characters) were rendered in their new voices on `eleven_v4`.
-`tests/dub-all.mjs` 3 now: 4,532 spoken lines of 295 speakers, every speaker cast, **every line with its file**, every
-key placed; it fails only on the files not yet on `eleven_v4`.
+KIDVOICE-270. The new lines include, after merging KIDVOICE-270, the 12 lines of Arthur, Tim and Lulu that still had
+no file (BUGS-267's pond and pier lines, the dinner's, the thanks, Tim's epilogue lines; 690 characters), rendered in
+their new voices but on `eleven_v4` where KIDVOICE-270's are on v2 (commit `37f89be7`, separately revertable).
+The 180 re-made lines include six existing child files, Pico's and Dot's `rs_pico_0-2` and `rs_dot_0-2`
+(commit `2af580ec`). `tests/dub-all.mjs` 3 now: 4,538 spoken lines, every speaker cast, **every line with its file**,
+every key placed; it fails only on the files not yet on `eleven_v4`.
 
 **Left** (credits ran out: 219,035 of 219,929 used on 1.12):
 - 1,989 lines (148,509 characters) still on `eleven_multilingual_v2`, children excluded, in the order of
@@ -735,11 +739,13 @@ key placed; it fails only on the files not yet on `eleven_v4`.
   measured rate that is about 62,000 account characters.
 - Arthur, Tim and Lulu: KIDVOICE-270 rendered their 145 lines (9,045 characters) on `eleven_multilingual_v2`; under
   the all-v4 rule they are to be made again too (`dub.mjs dub --only arthur,tim,lulu`, about 4,000 account characters).
-- New child lines rendered here, for the same pitch and formant shift: `ih_leya_*` (7), `ih_joss_*` (6), Tali's
+- New child lines rendered here (KIDVOICE-270 re-cast its children with young voices and no shift; listed for the
+  coordinator): `ih_leya_*` (7), `ih_joss_*` (6), Tali's
   `ow_c1_hint`, `ow_c2_hint`, `ow_c3_hint`, `ow_c3b_hint`, `ow_ring_5`, `ow_ring_15`, `ow_ring_30`, `w8t_ow_tali`, and
   Pim's `w8t_pim`.
 - `tests/dub-170.mjs` check 0 compares each file's hash with its voice and model, so it fails on every line still on
-  v2 until they are re-made.
+  v2 until they are re-made (its run here was before the KIDVOICE-270 merge: 22 of 24, checks 0 and 9 failing, on the
+  children's lines without a file then).
 
 **Not checked:** how any new line or the Dino-Fly's voice sounds (nothing was listened to here), and whether the 18
 new assignments fit.
