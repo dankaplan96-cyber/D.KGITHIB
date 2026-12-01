@@ -317,7 +317,7 @@
   },
   "leela": {
    "voice_id": "dD7THXG4BVkLBK6CMxrw",
-   "library": "Leela - Friendly, Preppy Nerd (shared library; KIDVOICE-270 candidate for Arthur)",
+   "library": "Leela - Friendly, Preppy Nerd (shared library; KIDVOICE-270 audition only: unsteady, creaky on some lines)",
    "settings": {
     "stability": 0.5,
     "similarity_boost": 0.8,
@@ -327,7 +327,7 @@
   },
   "tilly": {
    "voice_id": "MkTSSXNgnBULS6ek4pon",
-   "library": "Tilly - Bright, Spirited, Naive, Scrappy (shared library; KIDVOICE-270 candidate for Arthur)",
+   "library": "Tilly - Bright, Spirited, Naive, Scrappy (shared library; KIDVOICE-270: Arthur, 12)",
    "settings": {
     "stability": 0.5,
     "similarity_boost": 0.8,
@@ -337,7 +337,7 @@
   },
   "riley": {
    "voice_id": "Cq8gMra8w0trADKyB4Hi",
-   "library": "Riley - Soft-Spoken and Curious (shared library; KIDVOICE-270 candidate)",
+   "library": "Riley - Soft-Spoken and Curious (shared library; KIDVOICE-270 audition only: quiet and slow)",
    "settings": {
     "stability": 0.5,
     "similarity_boost": 0.8,
@@ -347,7 +347,7 @@
   },
   "emmaline": {
    "voice_id": "nDJIICjR9zfJExIFeSCN",
-   "library": "Emmaline - young British girl (shared library; KIDVOICE-270 candidate for Lulu)",
+   "library": "Emmaline - young British girl (shared library; KIDVOICE-270: Lulu)",
    "settings": {
     "stability": 0.5,
     "similarity_boost": 0.8,
@@ -357,8 +357,8 @@
   }
  },
  "cast": {
-  "tim": "jessica",
-  "lulu": "sarah",
+  "tim": "teddy",
+  "lulu": "emmaline",
   "worker": "roger",
   "resident": "chris",
   "guard": "adam",
@@ -619,8 +619,8 @@
  },
  "flags": {
   "arthur": "a boy of 12: KIDVOICE-270 (1.12) re-cast on Tilly (shared library, multilingual v2): the user wanted a real child's voice (Valf, even at x1.14, did not sound 12); picked by automated proxy (median F0 285 Hz, no creak) from an audition of Tilly, Leela and Riley, captures/kidvoice-270/audition",
-  "tim": "a child: premade Jessica for the user's choice",
-  "lulu": "a child: premade Sarah for the user's choice",
+  "tim": "a boy: KIDVOICE-270 (1.12) re-cast on Teddy Twinkle (shared library, the user's boys' voice; Jessica sounded adult); picked by automated proxy from an audition of Teddy, Valf and Leela, captures/kidvoice-270/audition",
+  "lulu": "a girl: KIDVOICE-270 (1.12) re-cast on Emmaline (shared library, a young British girl; Sarah sounded adult); picked by automated proxy from an audition of Emmaline, Paula and Riley, captures/kidvoice-270/audition",
   "pico": "a child: the shared library voice the user chose 29.11 (Teddy)",
   "dot": "a child: the shared library voice the user chose 29.11 (Paula)"
  },

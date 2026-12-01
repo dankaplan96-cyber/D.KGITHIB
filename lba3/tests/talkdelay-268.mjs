@@ -9,7 +9,7 @@
 //   E. the box's auto-advance waits for a voice still coming (a one-word line, its bytes 2 s late): heard before it moves on
 //   F. the background: with Tavi near (dubNear), the pack with his lines is the first the chapter's background asks for
 //   G. ?talkdelay268=old: as before: no range, the cold line waits DUB_WAIT and is the Expressive voice
-//   H. the children's dubbed rate (KID_RATE, 1.12) is as it was
+//   H. the children's dubbed rate: none sped up (KIDVOICE-270 re-cast them with young voices; KID_RATE gone)
 // Automated runtime only (SwiftShader, headless Chromium, routed responses; not itch's servers): nothing here says how
 // a voice sounds.
 import { launch, open, menu, checker, optional } from './lib/boot.mjs';
@@ -166,10 +166,9 @@ check(`F. with Tavi within 15 m, the chapter's background asks first for the pac
 
 // ---- H. the children's rate
 const src = fs.readFileSync(ROOT + 'src/engine/voice.js', 'utf8');
-// (KIDVOICE-270: the re-cast children (young voices) play at their own rate; only those still on adult voices at x1.14)
-const KR = /const KID_RATE = [^\n]*\? \{\} : (\{[^}]*\});/.exec(src);
-check('H. the children\'s dubbed rate: none of the re-cast children (Arthur) sped up (KID_RATE; ?kidvoice=old as recorded)',
-  !!KR && !/arthur/.test(KR[1]), { KID_RATE: KR && KR[1] });
+// (KIDVOICE-270: the children were re-cast with young voices; none is sped up any more)
+check('H. the children\'s dubbed lines play at their own rate (KIDVOICE-270: no KID_RATE, no playbackRate on a dubbed line)',
+  !/KID_RATE/.test(src.replace(/\/\/[^\n]*/g, '')) && !/playbackRate/.test(src.slice(src.indexOf('const s = ctx.createBufferSource(); s.buffer = buf;'), src.indexOf('this.clips.add(s);', src.indexOf('const s = ctx.createBufferSource(); s.buffer = buf;')))));
 
 // ---- G. ?talkdelay268=old
 R.mode = 'range'; R.full = 4000;
