@@ -30,7 +30,7 @@ import * as THREE from 'three';
 //     out exactly what a lamp's real light gives (the complement of its slot's fade), so the hand-over is seamless.
 //   - one colour rule for the term and the real light, from the bulb's own glass (lampCol): a warm or white bulb's hue drawn
 //     most of the way to a lamp's warm white (#ffc890, 75 %); a blue globe's drawn 70 % to white instead, keeping a hint
-//     of its blue (APPROVALS-1, "with a bit of blue": a soft cool white, #dde5ff). Drawing a blue globe part of the way to
+//     of its blue (APPROVALS-1, "with a bit of blue": a soft cool white, #dce4ff). Drawing a blue globe part of the way to
 //     the warm white does not give that: in linear light green is low at both ends, so half-way is lilac (G < R < B).
 // Low keeps the old pools (no markers lit, no term). Rooms keep their pools (only the open air changes).
 const Q252 = typeof location !== 'undefined' ? location.search : '';

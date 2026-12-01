@@ -331,8 +331,18 @@ shots are not committed).
     the swing), and folding the front half over the top of the back half (it passes 3–6 cm through the beam).
 - **Pictures**: `captures/puzzles-206/lid-away.jpg`: before and after, shut, a third, two thirds, open; from the play
   camera in front of the well, from the kick spot, and from the side (the halves' profile).
-- **The test**: `tests/puzzles206.mjs` A OFF reads the lid's world box every frame of the swing: never further to the
-  front, nor higher over its front third, than shut; at rest both halves behind the middle.
+- **The test**: `tests/puzzles206.mjs` A OFF reads the lid's world box each frame from the mid-swing reading to the
+  rest: never further to the front, nor higher over its front third, than shut; at rest both halves behind the middle.
+- **Results** (automated runtime only, SwiftShader, `SERVE=1`, on a shared machine; two earlier runs lost their page to
+  the machine's memory and were run again):
+  - `ONLY=A puzzles206.mjs` 16/16 (the lid puzzle ON and OFF, saves both ways, LID-AWAY's halves and the swing's box:
+    shut zMin −0.96, swing zMin −0.35 at worst, open mean z +1.00);
+  - `ONLY=B puzzles206.mjs` 18/18;
+  - `prologue.mjs` 25/26 (default) and 25/26 (`QUERY=puzzles206=old`): the one FAIL both times is "the well looked at",
+    there before this work;
+  - `well-town.mjs` 32/32, `chapter1.mjs` 34/34, `well-71.mjs` 30/30 (a first run 29/30: the walk to the recess stopped
+    on a remark; passed when run again);
+  - playthrough `01-prologue-surface` PASS (the kick from the weak hinge's side by input, the lid open).
 
 ## Resumable checkpoint
 

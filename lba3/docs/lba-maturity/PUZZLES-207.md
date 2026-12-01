@@ -268,6 +268,12 @@ reading a mark. Row B: before (Nara's first line, she stamps on asking); after: 
     the Show Nara menu opens, the carbon of test 14 is picked (by its name, English or Hebrew); with no carbon in the
     save (no bore test) or `=old` she stamps on asking, as before.
 - No line was changed; no new line (Hebrew unchanged, `dialogue-check` PASS).
+- **Results** (automated runtime only, SwiftShader, `SERVE=1`, the defaults):
+  - `puzzles207.mjs` 26/26; `chapter2.mjs` 22/22 (the marks read); `chapter9.mjs` 24/24 (the carbon shown from the menu);
+  - playthrough `06-zeelich` from `base-05` PASS: the three marks read by E (`p207_marks` 7), the dials, the broadcast;
+  - playthrough `12-council` from `base-12` PASS; that save has no bore test (no carbon), so Nara stamped on asking, the
+    old route, by design (the menu path is `chapter9.mjs`'s and `puzzles207.mjs`'s);
+  - `zeelich-life.mjs`: see the APPROVALS-1 report (its first run's one FAIL was Tuppa's talk, not Nara's).
 
 ## Resumable checkpoint
 
