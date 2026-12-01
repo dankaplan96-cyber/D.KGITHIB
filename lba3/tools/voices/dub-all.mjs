@@ -220,7 +220,10 @@ export function sideScan(E, files, scan, LBA3) {
       const lineAt = src.slice(0, u.at).split('\n').length;
       const C = enclosing(src, u.at);
       let res = null;
-      for (const c of C) {
+      // (DUBALL-271: a key in a pair whose speaker is the narrator, say([['narrator', 'pp_lh_dark']]) (purposes.js), is
+      //  narration, whatever helper it is given to: before, the helper's default speaker (Twinsen) was taken)
+      if (/\[\s*'(?:narrator|note)'\s*,\s*(?:[^,[\]]*\?\s*)?(?:'[^']*'\s*:\s*)?$/.test(src.slice(Math.max(0, u.at - 160), u.at))) res = { who: '', why: 'narrator pair' };
+      for (const c of res ? [] : C) {
         if (c.name === '{fn') break;
         if (c.name === 't' || c.name === 'pick' || c.name === 'pickLine' || c.name === 'concat' || c.name === 'push' || c.name === '') continue;
         const A = argsOf(src, c.open);

@@ -4095,6 +4095,12 @@
    "keys": "^sh_gadget_(hi|gift_full)$",
    "file": "src/game/story/shops.js",
    "why": "KEEPER tibbo: 'gadget'; [id, full ? 'sh_gadget_gift_full' : 'sh_gadget_gift']"
+  },
+  {
+   "id": "arthur",
+   "keys": "^b267_ar_pier$",
+   "file": "src/game/story/wave4.js",
+   "why": "lampTalk(npc, c): c(['b267_ar_pier']) where c speaks as Arthur (BUGS-267); rendered by KIDVOICE-270"
   }
  ],
  "variants": [
