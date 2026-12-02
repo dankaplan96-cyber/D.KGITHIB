@@ -160,14 +160,14 @@ export class Prologue extends ChapterBase {
     // stood on (physics.js smoothNotches), so he fell through it and stood in it, 0.3-0.7 m into the crates, held each way
     // until a jump or the last net (Citadel -125.91, 50.91; -126.02, 50). Now, unseen: the gaps and seams between the
     // three are a top at the lowest crate's height, 15 cm into each (off one he lands on it, never between); the corner
-    // is closed, and the rail beside them stands as high over their tops as over the deck (walked off a top over it, he
-    // came down outside it on the coping's 0.4 m lip, held there by a bollard). In the leg's frame: dx along it from its
+    // is closed, and the rail beside them and that corner stand over his jump off their tops (walked off a top over the
+    // rail, he came down outside it on the coping's 0.4 m lip, held there by a bollard). In the leg's frame: dx along it from its
     // end, dz across (pierOff turns them). ?stuck287=old: as before
     if (!STUCK287_OLD) {
       const fill = (dx0, dx1, dz0, dz1, top, more) => { const o = pierOff((dx0 + dx1) / 2, (dz0 + dz1) / 2);
         W.physics.add({ type: 'box', x: e.x + o.x, z: e.z + o.z, hw: (dx1 - dx0) / 2, hd: (dz1 - dz0) / 2, rot: pierAng(0), top, seeThrough: true, noBall: true, camSkip: true, noCamOcc: true, tread: 'crates', ...more }); };
       fill(0.5, 1.6, -0.3, 0.7, e.y + 0.8);   // (between the two in front and the third, under their edges)
-      const wall = { noStand: true }, high = e.y + 0.8 + 1.05;
+      const wall = { noStand: true }, high = e.y + 1 + 1.9;   // (over his jump's reach off the tallest top: actors.js JUMP 1.19 m and a step)
       fill(0.5, 2.35, -1.27, -1.03, high, wall);   // (the rail)
       fill(1.2, 2.35, -1.03, -0.15, high, wall);   // (the corner behind the small one, from the rail to the third)
     }
