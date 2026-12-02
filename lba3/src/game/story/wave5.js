@@ -49,6 +49,16 @@ import { signCol, WS_OLD } from '../signcol.js';   // (WORLD-SENSE: the chalk li
 import '../text/wave5.js';
 import '../text/puzzles182.js';
 
+// EASEL-304 (a tester, 2.12: "the easel by the harbour stalls shows its back to the walkway"): Nell's chalk list faced
+// south-east (π/4), toward the path from town; from the quay's west and south-west (the pier, the customs booth, the
+// Grobos' end of the quay) the play camera saw its bare back. Turned to face LIST_FACE (south): the open quay before
+// Nell's stall, where the play camera (south of him) looks from; its face reads from the south, the south-west and the
+// pier's end (tools/easel304-probe.mjs ANGS: 0, −π/8, −π/4 read there; a half turn, 5π/4, would face the lean-to and
+// Nell's door). From the path from town (east) it is now seen edge on. Its read (w5n_list, by distance from its middle)
+// and its thin collider (signcol.js, 0.1 m out along its face) turn with it. ?easel304=old: as it stood.
+const EASEL304_OLD = typeof location !== 'undefined' && /[?&]easel304=old\b/.test(location.search);
+const LIST_FACE = 0;
+const LIST_RY = EASEL304_OLD ? Math.PI / 4 : LIST_FACE;
 // the tune-ups: the tools' numbers before and after, Nell's price
 export const TUNE = {
   lance: { flag: 'w5n_lance', part: 'w5n_bulb', price: 15, from: 8, to: 12 },
@@ -125,8 +135,8 @@ export class Wave5 extends ChapterBase {
       // (WORLD-SENSE P233: it stood 71 cm over the ground (place-scan: a brick there as it was built, gone after): the
       //  ground within a step over the terrain (the brick 0.7 m up is not its ground); and it gets a sign's thin collider, he walked through its board)
       const B = Wd.life.shop.bench, x = B.x + 2.15, z = B.z + 0.4, y = WS_OLD ? P.groundAt(x, z, (B.y ?? 3) + 1.5) : P.groundAt(x, z, P.terrain.heightAt(x, z));
-      buildChalkList(Wd.root, x, y, z, Math.PI / 4);
-      if (W5.list) W5.list.col = signCol((c) => P.add(c), x + Math.sin(Math.PI / 4) * 0.1, z + Math.cos(Math.PI / 4) * 0.1, 0.5, 0.2, Math.PI / 4, y + 1.45);
+      buildChalkList(Wd.root, x, y, z, LIST_RY);
+      if (W5.list) W5.list.col = signCol((c) => P.add(c), x + Math.sin(LIST_RY) * 0.1, z + Math.cos(LIST_RY) * 0.1, 0.5, 0.2, LIST_RY, y + 1.45);
     }
     // (WORLD-SENSE: set down again on each pass (a decoration, an area built): built early, the ground under it read 3.0 m,
     //  the finished town's is 2.3)

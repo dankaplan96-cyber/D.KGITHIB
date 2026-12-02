@@ -15,6 +15,7 @@ import { PROPS } from './citadel-layout.js';
 import { fitAdd } from './worldfit.js';
 import { STUCK282_OLD } from '../engine/physics.js';
 import { signCol } from './signcol.js';   // (WORLD-SENSE P229)
+const AWNING304_OLD = typeof location !== 'undefined' && /[?&]awning304=old\b/.test(location.search);   // (AWNING-304: the awnings' corner poles, below)
 
 export const V = { x: -42, z: -4 }; // the town square (well)
 
@@ -700,6 +701,28 @@ export function buildTown(scene, W) {
   stoneWall(dress, H, physics, at('water', -3.4, 3.0), at('water', -3.4, 6.6));
   stoneWall(dress, H, physics, at('stone', 3.4, 0.6), at('stone', 3.4, 4.2));
   for (const [id, lx, lz] of [['pink', -2.2, 3.4], ['south', 2.6, 3.3], ['stone', -2.4, 3.2]]) { const p = at(id, lx, lz); solid({ type: 'cyl', x: p[0], z: p[1], r: 0.2, top: gy(p) + 0.7 }); pot(dress, p[0], gy(p), p[1], ['#ff8a3d', '#d06aff', '#ffffff'][Math.floor(r() * 3)], r); }   // (pots r 0.2: the south house's stands by its door)
+  // AWNING-304 (a tester, 2.12: the striped awnings' "poles" stood back from their front edge and the canopy floated):
+  // what stood under them was the house's heat post (heatPosts above: 0.45 m out from the wall, its crystal under the
+  // canvas), and the canvas's own arms are two thin dark rods from the wall. Each awning (architecture.js: its front edge
+  // 0.87 m out from the wall at awningY − 0.68) now stands on a slim iron pole at each front corner, from the ground (the
+  // terrace's top before the shop) up into the valance, each a thin solid. The heat posts stay where they are (the
+  // residents' warm stops are set by them). ?awning304=old: no poles.
+  if (!AWNING304_OLD) {
+    const iron = mat('#3a3a3a', 0.5, { metalness: 0.3 }), poleGeo = new THREE.CylinderGeometry(0.03, 0.035, 1, 8), footGeo = new THREE.CylinderGeometry(0.065, 0.075, 0.05, 10);
+    W.awningPoles = [];
+    for (const hd of HOUSES) {
+      if (!hd.awning) continue;
+      const h = houseInfo[hd.id], w = hd.awningW ?? 2.6, ax = hd.awningX ?? 0, top = h.g - 0.05 + (hd.awningY ?? 2.55) - 0.62, lz = hd.d / 2 + 0.02 + 0.86;
+      for (const s of [-1, 1]) {
+        const p = at(hd.id, ax + s * (w / 2 - 0.035), lz), y0 = gy(p), len = top - y0;
+        if (len < 0.5) continue;
+        put(dress, poleGeo, iron, p[0], y0 + len / 2, p[1]).scale.y = len;
+        put(dress, footGeo, iron, p[0], y0 + 0.025, p[1]);
+        solid({ type: 'cyl', x: p[0], z: p[1], r: 0.06, top });
+        W.awningPoles.push({ house: hd.id, x: p[0], y0, z: p[1], top });
+      }
+    }
+  }
   { const kp = curbs(dress, H, W.gridPaveDist); W.kerbStones = kp; W.buildKerbs = (more = []) => { W.buildKerbs = null; W.kerbs = kerbMesh(dress, [...kp, ...more]); return W.kerbs; }; }   // (LAWN-EDGES: built after the dressing)
   // all of the above is static: one mesh per material (lights stay as they are)
   mergeStatic(dress);
