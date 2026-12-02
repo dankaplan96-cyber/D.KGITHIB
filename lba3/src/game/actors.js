@@ -900,8 +900,8 @@ export class Hero extends Actor {
         const gi = P.groundInfo(x, z, p.y + up), g = gi.h;
         if ((g < WATER_FLOOR && !gi.brick) || g > p.y + up || g < p.y - 3) continue;
         // the hop's way: no rock, post or wall across it, no terrain rising over it (STUCK-288: the harbour's unseen lip
-        // guards reach 0.35 m past a rail's end over the bank by the quay's corners: not across a hop up it; they still keep
-        // him off the lip, footingAt)
+        // guards, island.js lipGuards, are not counted on the way, so a hop up the bank by the quay's corners may pass
+        // where one stands; its landing still counts them, footingAt: never on a lip)
         const top = Math.max(p.y, g), m = Math.ceil(R / 0.25);
         let clear = true;
         for (let k = 1; k < m && clear; k++) {

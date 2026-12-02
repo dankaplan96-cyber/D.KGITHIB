@@ -530,7 +530,7 @@ The after report re-classified against the new list: no new stop.
 
 Evidence: **automated runtime only (SwiftShader)**, headless, one browser at a time on a shared machine. No hands-on
 play, no visual review. Escape: `?stuck288=old` (also `?stuck287=old` and the older ones) puts every change below back.
-It takes up 4e's first three items left.
+It takes up three of 4e's items left: the pier-wide lip, the cargo lift's crate, and the other areas not swept.
 
 ### Item 1: STUCK-287's push out of a solid (`physics.js _outOfSolid`) in the other areas
 
@@ -607,7 +607,7 @@ Three follow-ups the guards needed:
 - **Guard ends at the corners.** A guard stops at its rail's end where that end meets a rail without a guard (2 of the
   19: an arc chord at each of the quay's corners), instead of 0.35 m past it. Before, the south chord's guard stood
   over the bank beside the corner: walking west down the bank from the beach top, he was turned south past the beach
-  and his slide ended where no hop was found (put back on his last safe spot, no life lost), and walking north-west
+  and his slide ended where no hop was found (put back on his last safe spot; hp unchanged in the probe), and walking north-west
   he stood pressed against nothing seen.
 
 **Counts** (this build):
@@ -618,12 +618,13 @@ Three follow-ups the guards needed:
   at 1.64 and walked out 6 of 8 ways, 0 falls (escape: 7 of 8; the eighth here was still moving at 6 s); at the north
   corner he landed in the sea and was put back where he jumped from, then walked out 6 of 8 (the same with the escape);
 - the three rails without a guard (both modes, the same): the north arc chord (-119.06, 53.06) has the bank, not the
-  sea, beyond it (0.93 m, over `WATER_FLOOR`). From its lip, 1 of 8 ways out on foot within 6 s, 4 more by a fall into
-  the sea (put back on the deck, no life lost), 3 ways go down onto the bank (0.9-1.06) and stop there; escape: 1 of
-  8 and 5 falls. From those bank spots, 8 ways each: 1-3 out on foot, 4 into the sea and put back, the rest stand
-  against the wall; no hop is found there (`findFooting(2.6, 4)`); identical in both modes. No jump from the deck came
-  down beyond that chord (6). The two short corner rails: 5 and 8 of 8 out from their lips, the
-  jumps beyond them walked out (3-6 of 8);
+  sea, beyond it (0.93 m, over `WATER_FLOOR`). From its lip, 8 ways for 6 s: 1 ended on the pier's deck, 5 by a fall
+  into the sea (put back on the deck; hp unchanged in the probe), 2 went down onto the bank (0.9-1.06) and stopped
+  there; the same row for row with the escape. From two of those bank spots, 8 ways each: 1-3 ended on a deck (the
+  pier's, or the bank's top to the east), 4 in the sea and put back, the rest stood against the wall; no hop is found
+  there (`findFooting(2.6, 4)`); identical in both modes. Of 6 jumps from the deck at that chord, 5 came back down on
+  the deck and 1 in the sea. The two short corner rails: 5 and 8 of 8 out from their lips, the jumps beyond them walked
+  out (3-6 of 8);
 - 72 jumps and walks off the three pier crates' tops: 0 on the lip, 0 in the sea, 15 still on a top, 57 on the deck,
   none held;
 - seven lip spots, placed by hand: walked out 5-8 of 8 each, jumped out 6-8 of 8;
