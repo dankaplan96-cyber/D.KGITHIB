@@ -26,7 +26,7 @@ import { RefreshMeter, limitRefreshes, EvenPace, paceBudgetMs } from './engine/p
 import { FarCull, BlobBatch, BoxCull, MW, FOGCULL, setFogCull, CASTER_ONLY } from './engine/drawcull.js';
 import { BLOBS, PLANT_VIEW, armClearWarm, armClearWarmed } from './engine/rig.js';
 import { LightPool, poolSize, BATTERY_LAMPS } from './engine/lightpool.js';
-import { Q294, MENU_QUALITIES } from './engine/quality294.js';   // (QUALITY-294: the Balanced preset; `?quality294=old` without it)
+import { Q294, MENU_QUALITIES, chipFor } from './engine/quality294.js';   // (QUALITY-294: the Balanced preset; `?quality294=old` without it)
 import { ShadowCull, cellFor, MIN_PX } from './engine/shadowcull.js';
 import { DrawBatch, warmLayers, runFor } from './engine/drawbatch.js';
 import { TEXARRAY } from './engine/texarray.js';
@@ -2070,8 +2070,8 @@ class Game {
 
   wireUI() {
     if (window.desktop) document.body.classList.add('desktop');
-    // (QUALITY-294: the Graphics chips are Auto, then quality294.js MENU_QUALITIES in its order; the others (Balanced under
-    //  `?quality294=old`) are removed, not hidden, so the keys and the pad step over them)
+    // (QUALITY-294: the Graphics chips are Auto, then quality294.js MENU_QUALITIES in its order; the others (Medium; Balanced
+    //  under `?quality294=old`) are removed, not hidden, so the keys and the pad step over them)
     { const seg = document.querySelector('#settings .seg[data-setting="quality"]'), B = seg ? [...seg.querySelectorAll('button')] : [];
       for (const v of ['auto', ...MENU_QUALITIES]) { const b = B.find((x) => x.dataset.v === v); if (b) seg.appendChild(b); }
       for (const b of B) if (b.dataset.v !== 'auto' && !MENU_QUALITIES.includes(b.dataset.v)) b.remove(); }
@@ -2538,7 +2538,7 @@ class Game {
 
   syncSettingsUI() {
     const s = this.settings, L = (a) => keyLabel(keyFor(a));
-    const segVal = (k) => (k === 'quality' && s.qualityAuto ? 'auto' : String(s[k]));
+    const segVal = (k) => (k === 'quality' ? (s.qualityAuto ? 'auto' : chipFor(s.quality)) : String(s[k]));   // (QUALITY-294: a preset off the menu lights the chip above it)
     document.querySelectorAll('.seg').forEach((g) => g.querySelectorAll('button').forEach((b) => { const on = segVal(g.dataset.setting) === b.dataset.v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }));
     document.querySelectorAll('[data-range]').forEach((r) => { r.value = s[r.dataset.range]; this.syncRange(r); });
     // one line under a few rows, only where the choice isn't obvious (or depends on another setting)

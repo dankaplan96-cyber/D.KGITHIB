@@ -1,8 +1,9 @@
 # QUALITY-294: Balanced, a preset between Medium and High
 
 The user (2.12): "Make a mode between Medium and High; maybe it will be more balanced." (Earlier the same day: Medium
-stays as it is.) Settings → Display → Graphics now offers **Auto · Low · Medium · Balanced · High**. Hebrew: **מאוזנת**.
-`?quality294=old` is the game before it: no Balanced chip, a saved Balanced runs as High.
+stays as it is.) Settings → Display → Graphics now offers **Auto · Low · Balanced · High** (MENU-295, the user's decision: Balanced in
+Medium's place on the menu; Medium stays a preset in the code, §5). Hebrew: **מאוזנת**.
+`?quality294=old` is the game before it: chips Low / Medium / High, a saved Balanced runs as High.
 
 **Evidence: automated runtime only (SwiftShader).** Counts (draw calls, triangles, programs, shadow map, render target,
 lights) are exact. No GPU time is claimed. SwiftShader runs on this shared CPU and its timings are too noisy to compare.
@@ -94,30 +95,25 @@ no lamps −1.45, MSAA 4×→2× −0.81, shadow map 4096→2048 −0.38 (on bat
 - An older build that loads a saved Balanced does not know it (most of its tables fall back to High's values, but its
   pixel ratio falls to Low's 0.85). This is only a downgrade concern.
 
-## 5. If the menu shows only three
+## 5. The menu shows three: Low · Balanced · High (MENU-295)
 
-(The user, 2.12: "I don't want too many choices, it's confusing and inefficient." A settings and menu study follows.)
-Which chips Settings shows is one list, `MENU_QUALITIES` in `src/engine/quality294.js` (after Auto, in that order).
-`main.js wireUI` removes every other chip from the page, so keyboard and pad navigation see only the chips listed.
-Changing the list changes no branch: every preset keeps its values, and a stored preset that is no longer listed
-still runs as stored (no chip is lit for it until the player picks one).
+The user (2.12, after the MENU-295 research): the Graphics row shows **Auto + Low / Balanced / High**, with Balanced in
+Medium's place. The list is one array, `MENU_QUALITIES` in `src/engine/quality294.js`. `main.js wireUI` puts the
+page's chips in that order after Auto and removes the rest, so keyboard and pad navigation see only those chips. No
+branch reads that list. `?quality294=old` restores Low / Medium / High.
 
-**Recommendation: Low · Balanced · High** (with Auto in front), with Medium kept as a preset Auto uses but no longer
-offered as a chip. Earlier today the user chose to keep Medium. This leaves Medium's values as they are and only hides
-its chip, but that is still the user's decision to make.
-- The four presets are not evenly spaced in cost. Medium → Balanced adds only cheap knobs and halves (no bloom, a cached
-  2048 map, 6 lights, MSAA 2×). Balanced → High adds the three dearest knobs on the one measured GPU: bloom (~3.4 ms),
-  the live 4096 map with its CPU-bound shadow pass, and 8 lights / 16 term lamps (together ~1.45 ms). Balanced
-  therefore sits nearer Medium in cost and nearer High in look: seabed, fish, motes, grain, soft shadows to 48 m.
-  That is the point of the preset, and it makes Medium the chip with the least reason to be picked by hand.
-- Low stays. It is the only preset without shadows or MSAA, and the integrated laptops (UHD 620/630) need it.
-- Auto already covers the in-between rungs (Medium, Medium-lean and the rest) on its own, so Medium loses nothing by
-  leaving the chip row.
-- The cost of this choice: a player who picked Medium by hand keeps it (stored), but sees no lit chip. Check that on
-  the menu study's screenshots. A one-time move of a stored Medium to Balanced would need a `qv` step, which the user
-  ruled out today ("Medium stays").
-- If Medium must stay visible instead, **Low · Medium · Balanced** (dropping High) is the other three-chip option. It
-  makes the picture with bloom and the live 4096 map reachable only through Auto.
+- **Medium stays a preset** with all its values. Auto still runs it (its ladder's second rung), a saved Medium still
+  runs as Medium, and the benchmark's fixed runs still use it.
+- **A saved Medium lights the Balanced chip; Medium keeps running.** The coordinator's condition holds: Balanced costs
+  as much as Medium or more in every knob (§2: pixel ratio ≥, MSAA ≥ (Medium has none at pixel ratio > 1.05),
+  map 2048 ≥ 1024, lights 6 ≥ 4, term 12 ≥ 8, grass/trees farther, distance detail finer, the same bloom (off) and the
+  same filter cost). So the lit chip never claims a cheaper picture than the one running. The stored value stays
+  `medium` until the player picks a chip. Then → goes to High and ← to Low, and picking Balanced itself switches to
+  Balanced. `quality294.js chipFor` maps a preset that has no chip to the next listed preset above it.
+- This was the recommendation before the decision too. The four presets are not evenly spaced in cost: Medium →
+  Balanced adds only cheap knobs and halves, while Balanced → High adds the three dearest knobs on the one measured GPU
+  (bloom ~3.4 ms, the live 4096 map, 8 lights / 16 lamps ~1.45 ms). Medium was the chip with the least reason to be
+  picked by hand, and Auto still covers it.
 
 ## 6. Tests
 
