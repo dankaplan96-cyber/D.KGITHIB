@@ -179,5 +179,8 @@ Evidence: automated runtime only (`tests/place-scan.mjs`, SwiftShader). No pictu
   - Four pieces on the outer ring of Citadel's square's steps, 20-52 cm into the step's brick: a crate (-52, -2), a bench
     (-35.7, 2.8), the heat posts (-33.3, 0.4) and a barrel (-33.4, -2.6). Not looked at in the game camera. Whether
     each stands on the step or is sunk in it is not checked.
+- **STUCK-282 (2.12): the 6 closed.** The chalk list was a measuring fault (the face read alone; it stands on the
+  ground; one piece now). The crate and the east bench were sunk in the ring's steps (moved off them). The heat post and
+  the barrel stand on the shop's terrace (left with why). `place-scan ONLY=citadel`: PASS, 0 open. STUCK-SWEEP.md 4c.
 - The unseen chamfers of STUCK-SWEEP 4b are left out of the scan (`placeout.js`) and of `path-ends` (`pathends.js`).
   `path-ends` had read two of them as props. It now PASSES 5/5.
