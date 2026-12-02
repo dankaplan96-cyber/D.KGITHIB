@@ -70,7 +70,7 @@ import './game/text/controls157.js';
 import { Inventory } from './game/inventory.js';
 import { Tutorial } from './game/tutorial.js';   // (OPENING-TUT: the control tips)
 import { Setup248, SETUP248_FIRST } from './game/setup248.js';   // (SETUP-248: the Quick Setup screen; ?setup248=old the game before it)
-import { MENU296, buildSettings296, quickSetup296, migrateSettings, autoControlsOf, syncAutoFlags, AUTO_OF, DEVICE_PAIR, qualityAutoLine } from './game/menu296.js';   // (MENU-296: one Settings page; ?menu296=old the game before it)
+import { MENU296, buildSettings296, quickSetup296, migrateSettings, syncAutoFlags, AUTO_OF, DEVICE_PAIR, qualityAutoLine } from './game/menu296.js';   // (MENU-296: one Settings page; ?menu296=old the game before it)
 import { FoundObject } from './game/found.js';
 import { stage as itemStage } from './game/itemlook.js';
 import { Story, ORDER, OLD_ORDER, EXP_KEYS, chapterNumber } from './game/story/index.js';
@@ -2128,7 +2128,7 @@ class Game {
           //  kept. Quick Setup's cards have no Auto chip: a card picked there is a choice by hand too)
           const s = this.settings, k = AUTO_OF[seg.dataset.setting];
           if (b.dataset.v === 'auto') { s[k] = 'on'; this._ctrlDev = null; } else { s[seg.dataset.setting] = b.dataset.v; s[k] = 'off'; }
-          s.autoControls = autoControlsOf(s);   // (the escape's one switch, in step)
+          syncAutoFlags(s);   // (the escape's one switch follows the flags)
         } else {
           this.settings[seg.dataset.setting] = b.dataset.v;
           // (CONTROLS-BY-DEVICE: a movement or camera picked by hand is kept: the automatic choice turns off)

@@ -46,9 +46,15 @@ export function migrateSettings(s) {
 }
 // the escape's single switch, from the two flags (both Auto: on), and back (the old page's switch sets both)
 export const autoControlsOf = (s) => (s.moveAuto === 'on' && s.camAuto === 'on' ? 'on' : 'off');
-// the old switch set directly (not through the page): both flags follow it, as the old page's switch did
+// Keeps the old switch and the two flags in step. Whichever was written since the last call wins: the old switch set
+// directly (by code or a test, not through the page) moves both flags, as the old page's switch did; a flag set
+// directly makes the switch follow the flags. At the first call (the settings as loaded) the flags win.
+const seenAC = new WeakMap();
 export function syncAutoFlags(s) {
-  if ((s.autoControls === 'on' || s.autoControls === 'off') && s.autoControls !== autoControlsOf(s)) s.moveAuto = s.camAuto = s.autoControls;
+  const ac = s.autoControls, seen = seenAC.get(s);
+  if (seen !== undefined && ac !== seen && (ac === 'on' || ac === 'off')) s.moveAuto = s.camAuto = ac;
+  s.autoControls = autoControlsOf(s);
+  seenAC.set(s, s.autoControls);
 }
 
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };

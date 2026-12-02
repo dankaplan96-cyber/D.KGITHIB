@@ -527,7 +527,7 @@ check('MENU-BTN tip: in town after the yard the panel says "P or the ≡ button:
   await page.keyboard.press('Escape'); await step(0.1);
   await page.click('#pause [data-act="settings"]'); await step(0.05);
   await ev(() => { game.settings.camDist = 'near'; game.settings.moveAuto = 'off'; game.settings.camAuto = 'off'; game.settings.camera = 'lba'; game.applySettings(); });
-  await page.click('#settings [data-act="su_open"]'); await step(0.1);
+  await page.click('#settings [data-act="su_open"]'); await step(0.4);   // (Quick Setup ignores presses for 0.3 s after opening)
   const su = await ev(() => { const E = document.querySelector('#setup'), r = (e) => e.getBoundingClientRect(), c = r(E.querySelector('.su-corner')), p = r(E.querySelector('.su-panel'));
     return { rows: game.setup248.items().map((e) => e.dataset.su || e.dataset.act), corner: { right: Math.round(innerWidth - c.right), top: Math.round(c.top), clear: c.bottom <= p.top + 1 || c.left >= p.right - 1 }, sel: E.querySelector('.sel')?.dataset.su, draw: !!E.querySelector('[data-su="camera"] .su-cam'), line: E.querySelector('[data-su="textSize"] .su-x').textContent }; });
   await page.keyboard.press('ArrowDown'); await step(0.05);
@@ -544,7 +544,7 @@ check('MENU-BTN tip: in town after the yard the panel says "P or the ≡ button:
 // ---- MENU-296: stored settings keep their meaning (a fresh page per case); the escape shows today's page exactly
 {
   const KEY = 'sunshard_settings_v1';
-  const load = async (set, q = '?nocine') => { await ev(([k, v]) => { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); }, [KEY, set]); await open(page, q); return ev(() => ({ c: game.settings.controls, cam: game.settings.camera, mv: game.settings.moveAuto, ca: game.settings.camAuto, ac: game.settings.autoControls, vol: game.settings.volume, mvChip: document.querySelector('#settings .seg[data-setting="controls"] .on')?.dataset.v, camChip: document.querySelector('#settings .seg[data-setting="camera"] .on')?.dataset.v })); };
+  const load = async (set, q = '?nocine') => { await ev(([k, v]) => { if (v === 'keep') return; if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); }, [KEY, set]); await open(page, q); return ev(() => (game.syncSettingsUI(), { c: game.settings.controls, cam: game.settings.camera, mv: game.settings.moveAuto, ca: game.settings.camAuto, ac: game.settings.autoControls, vol: game.settings.volume, mvChip: document.querySelector('#settings .seg[data-setting="controls"] .on')?.dataset.v, camChip: document.querySelector('#settings .seg[data-setting="camera"] .on')?.dataset.v })); };
   const base = { v: 2, langV: 1, voiceV: 5, rumbleV: 1, camDistV2: 1, camDistV3: 1, qv: 4 };
   const on = await load({ ...base, controls: 'classic', camera: 'follow', autoControls: 'on' });
   const off = await load({ ...base, controls: 'modern', camera: 'lba', autoControls: 'off' });
@@ -552,7 +552,7 @@ check('MENU-BTN tip: in town after the yard the panel says "P or the ≡ button:
   check('MENU-296 migration: Controls by Device on → both Auto; off → Modern and Fixed by hand, kept; missing → Auto (the old default); Volume full in each',
     on.mv === 'on' && on.ca === 'on' && on.mvChip === 'auto' && on.camChip === 'auto' && off.mv === 'off' && off.ca === 'off' && off.c === 'modern' && off.cam === 'lba' && off.mvChip === 'modern' && off.camChip === 'lba' && none.mv === 'on' && none.ca === 'on' && [on, off, none].every((x) => x.vol === 1), { on, off, none });
   // a pad with Movement Auto and Camera by hand (Follow): Modern movement, the Follow camera kept; the keyboard again: Classic
-  const mix = await ev(() => { const s = game.settings; s.moveAuto = 'on'; s.camAuto = 'off'; s.camera = 'follow'; s.autoControls = 'off'; game.applySettings(); game._ctrlDev = null;
+  const mix = await ev(() => { const s = game.settings; s.moveAuto = 'on'; s.camAuto = 'off'; s.camera = 'follow'; game.applySettings(); game._ctrlDev = null;
     game.input.lastDevice = 'pad'; game.controlsByDevice(); const a = [s.controls, s.camera]; game.input.lastDevice = 'kbd'; game.controlsByDevice(); return { pad: a, kbd: [s.controls, s.camera] }; });
   check('MENU-296 a device change with Movement Auto and Camera by hand: a pad gives Modern and keeps Follow; the keyboard Classic and Follow', mix.pad.join() === 'modern,follow' && mix.kbd.join() === 'classic,follow', mix);
   // Performance Overlay stored On: the overlay is up from the start (as its line says), F9 hides it, the switch stays On
@@ -575,7 +575,7 @@ check('MENU-BTN tip: in town after the yard the panel says "P or the ≡ button:
     && oldUI.ac === 'off' && !oldUI.auto && oldUI.tune === 0 && oldUI.setup === 'lang,textSize,dev,padGlyphs,controls,camera,camDist' && oldF9 && old.c === 'modern' && old.cam === 'lba' && Math.abs(oldUI.master - 0.8) < 1e-9, { old, oldUI, oldF9 });
   // Controls by Device turned on under the escape: back on the new page, both rows on Auto
   await ev(() => document.querySelector('#settings .seg[data-setting="autoControls"] button[data-v="on"]').click());
-  const back = await load(undefined);
+  const back = await load('keep');   // (the settings as the escape left them)
   check('MENU-296: Controls by Device turned on under the escape reads as both Auto on the new page', back.mv === 'on' && back.ca === 'on' && back.mvChip === 'auto' && back.camChip === 'auto' && back.vol === 0.5, back);
 }
 

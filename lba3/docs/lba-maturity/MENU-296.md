@@ -73,7 +73,9 @@ A feature flag `menuV: 1` marks the migration, like `camDistV3` and `rumbleV`. S
 `moveAuto` and `camAuto` from `autoControls` (on → both Auto; off → the stored Movement and Camera, by hand; missing →
 Auto, the old default). `volume` starts at 1 (the sound as before) and `perf` at Off. `autoControls` is kept in step
 (on only when both rows are Auto), and a change on the old page sets both flags, so a profile that moves between the
-new page and `?menu296=old` keeps one meaning. Under the escape the master Volume is not applied.
+new page and `?menu296=old` keeps one meaning. Code that writes `autoControls` itself (older tests, tools) still moves
+both rows, as the old switch did; whichever of the switch and the two flags was written last wins
+(`syncAutoFlags` in `src/game/menu296.js`). Under the escape the master Volume is not applied.
 
 ## Navigation
 
