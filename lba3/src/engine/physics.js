@@ -5,6 +5,8 @@
 
 export const GRAVITY = 26;
 export const STEP_UP = 0.55;     // max height you can walk onto
+// NOTCHES-275 escape: ?notches275=old leaves corners and gaps as they were (no chamfers, seams bridged from 0.6 m)
+const NOTCH_OLD = typeof location !== 'undefined' && /[?&]notches275=old\b/.test(location.search);
 export const WATER_FLOOR = -0.35; // deeper than this counts as sea (blocked)
 export const MAX_SLOPE = 1.1;     // steepest walkable terrain (rise / run)
 export const BLOCK_LOW = 0.12;   // a `block` collider lower than this over the feet is stepped over (it is under them)
@@ -133,7 +135,7 @@ export class Physics {
     // built out over the sea, and the piers) that seam read as sea and stopped the hero dead at it (Twinsen
     // couldn't walk out of his own house): there, a brick within 6 cm still holds him. The same over a drop (the
     // Hamalayi lift's platform docked beside its ramp at the top of the cliff: the seam read as the cliff foot).
-    if (!brick && (g < WATER_FLOOR || (Number.isFinite(y) && g < y - STEP_UP))) {   // (NOTCHES-275: from a step down, not 0.6: a seam 0.55-0.6 m deep between two rock cells took him down into it, and the cells, now over a step, held him from both sides)
+    if (!brick && (g < WATER_FLOOR || (Number.isFinite(y) && g < y - (NOTCH_OLD ? 0.6 : STEP_UP)))) {   // (NOTCHES-275: from a step down, not 0.6: a seam 0.55-0.6 m deep between two rock cells took him down into it, and the cells, now over a step, held him from both sides)
       for (let ni = 0, NL = this.near(x, z); ni < NL.length; ni++) { const c = NL[ni];
         if (!c.enabled || c.noStand) continue;
         if (c.top <= y + STEP_UP && c.top > g && this._inside(c, x, z, 0.06)) { g = c.top; brick = true; }
@@ -245,7 +247,7 @@ export class Physics {
   // [{ x, z, r }] (an exit's trigger): no chamfer within r + 0.8. Returns the chamfers added.
   // (globalThis.__noFills: none, for the tests' A/B; a chamfer's `off`: switched off by a test)
   smoothNotches(cols, { r = 0.4, keepGaps = false, avoid = [], maxAngle = 100 } = {}) {
-    if (globalThis.__noFills) return [];
+    if (globalThis.__noFills || NOTCH_OLD) return [];
     // (a chamfer may leave a corner of its own with a solid, if it is no sharper than this: he slides out of it — the
     //  sweep lists corners of 60-75° and judges sharper ones)
     const EASED = 115;
