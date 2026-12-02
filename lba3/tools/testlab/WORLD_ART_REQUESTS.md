@@ -6907,3 +6907,21 @@ unchanged.
     - it has no step for WELL-NODES (throwing the ball at the three crystals);
     - after the third crystal, `P.settle` returns at once in play, so Sendell's 1.3 s never runs.
 - **Next:** chapter 9 (Nara's Show menu) is run, being read; then PLAY-101.md.
+
+## ORDER-114: Zeelich on Medium on the real GPUs (the desktop, 2.12)
+**Branch `local/order-114`.** The doc is `docs/lba-maturity/ZEELICH-PERF-114.md`; the overlay shots are in
+`captures/order-114/`.
+**The run:** the head ef979e7f, a chapter-3 save at Zeelich's arrival, 1920 × 1080, the Follow camera at far. Walked by keys
+at each spot. Nothing else ran on the machine.
+- **GTX 1050, Medium:** 60 fps at every spot.
+  - Frame p95 16.8–16.9 ms. Sim 3.2–4.4 ms, render 3.0–5.4 ms.
+  - Draw calls up to 359, triangles up to 524k (the bore's platform).
+  - No real stall: the 330–770 ms intervals at a walk's start are the profiler starting and the set-down.
+- **The A/B, each alone** (`visual286`, `lampday289`, `contour293`, `sky279` `=old`): no change. High and Low: 60 fps too.
+- **UHD 630, Medium:** 48–57 fps, p95 33 ms (two refreshes every few frames). Heaviest at the bore: render 6.7 / 13 ms.
+- **The user's stall on this machine (the market's wheel, sim 7.8 + render 12.5 ms):** the agent's own benchmark was running
+  beside the game. At the same spot, alone, it is sim 4.4 + render 3.8 ms.
+  - My mistake. From now on, nothing runs in the background while the user plays.
+  - The user's gaming PC was not measured here.
+- **Not done:** the 25.11 build A/B (it cannot load today's save), the cistern lift (no position found), the GPU timer
+  (null), a Performance-panel trace (CDP profiles kept locally).
