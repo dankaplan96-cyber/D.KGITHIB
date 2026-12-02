@@ -46,8 +46,8 @@ for (const [w, h] of [[1280, 720], [800, 600]]) {
   for (const key of ['ArrowRight', 'ArrowRight', 'ArrowLeft', 'ArrowLeft', 'ArrowLeft', 'ArrowRight']) { await page.keyboard.press(key); await page.evaluate(() => game.step(0.05)); seen.push(await chips(page)); }
   const st = await page.evaluate(() => ({ q: game.settings.quality, auto: !!game.settings.qualityAuto, stored: JSON.parse(localStorage.getItem('sunshard_settings_v1')).quality }));
   const lit = seen.map((x) => (x.match(/(\w+)\*/) || [])[1]);
-  say(row >= 0 && lit.join() === 'balanced,high,high,balanced,low,low,balanced' && st.q === 'balanced' && st.stored === 'balanced',
-    'keys: → High (and stays), ← Balanced, ← Low (and stays), → Balanced; stored', { row, seen, st });
+  say(row >= 0 && lit.join() === 'balanced,high,high,balanced,low,auto,low' && st.q === 'low' && !st.auto && st.stored === 'low',
+    'keys: → High (and stays), ← Balanced, ← Low, ← Auto (the row\'s first chip), → Low; stored', { row, seen, st });
   await page.evaluate(() => { const B = document.querySelector('#settings .seg[data-setting="quality"] button[data-v="balanced"]'); B.click(); });
   await open(page, '?nocine');
   const back = await page.evaluate(() => ({ q: game.settings.quality, auto: !!game.settings.qualityAuto, map: game.env.sun.shadow.mapSize.x, pool: game.lightPool.lights.length, bloom: game.renderer.bloom.enabled }));
