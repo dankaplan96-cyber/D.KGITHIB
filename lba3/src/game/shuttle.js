@@ -9,8 +9,56 @@ import { MAT, lathe, cyl, sphere, rbox } from './props.js';
 
 const H = 3.2, R = 3.4;   // (hull above the legs; legs add 0.24 of the full height)   // height and half-width (the original's 1.94 H tall, 1.67 H wide, H = Twinsen's 2.1 m)
 
+// ORDER-102 (P253, the new player: "man, the UFO is ugly"; the user: rebuild it): the shuttle rebuilt in Blender
+// (tools/blender/shuttle_poly.py → assets/poly/esmershuttle.json, landed, and esmershuttle_fly.json, the legs up): a round
+// smooth hull with panel seams, the canopy's collar and frame, real landing gear, a hatch with its ladder, the fin. Drawn
+// as ONE static mesh in one material (vertex colours), its geometry shared by every shuttle; the canopy's glass, the
+// running lights (one instanced draw) and the glow under a flying one stay here, as they glow. Fetched once at load; a
+// shuttle built before it arrives is the old one and turns into the new one when it does. `?shuttle102=old`: the old.
+const Q102 = typeof location !== 'undefined' ? location.search : '';
+export const SHIP102 = { on: !/[?&]shuttle102=old\b/.test(Q102), M: { landed: null, flying: null }, waiting: [] };
+let mat102 = null, glass102 = null, lamp102 = null, lampGeo102 = null;
+function geo102(P) {
+  const geo = new THREE.BufferGeometry(), c = new THREE.Color(), col = new Float32Array(P.col.length);
+  for (let i = 0; i < P.col.length; i += 3) { c.setRGB(P.col[i] / 255, P.col[i + 1] / 255, P.col[i + 2] / 255, THREE.SRGBColorSpace); col[i] = c.r; col[i + 1] = c.g; col[i + 2] = c.b; }
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(P.pos, 3));
+  geo.setAttribute('normal', new THREE.Float32BufferAttribute(P.nrm, 3));
+  geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  geo.computeBoundingSphere();
+  return geo;
+}
+if (SHIP102.on && typeof fetch !== 'undefined') {
+  for (const k of ['landed', 'flying']) {
+    fetch(`assets/poly/esmershuttle${k === 'flying' ? '_fly' : ''}.json`).then((r) => (r.ok ? r.json() : null)).then((P) => {
+      if (!P) return;
+      const dome = [];   // (the canopy's glass: its base at P.canopy.y, radius r, height h, as the frame's ribs run over it)
+      for (let i = 0; i <= 8; i++) { const t = (i / 8) * (Math.PI / 2); dome.push([Math.max(0.001, P.canopy.r * Math.cos(t) ** 0.9), P.canopy.h * Math.sin(t)]); }
+      SHIP102.M[k] = { P, geo: geo102(P), dome: lathe(dome, 24) };
+      if (SHIP102.M.landed && SHIP102.M.flying) for (const w of SHIP102.waiting.splice(0)) w();
+    }).catch(() => { /* the old shuttle stays */ });
+  }
+}
+function build102(g, landed) {
+  const M = SHIP102.M[landed ? 'landed' : 'flying'], P = M.P;
+  mat102 ||= new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, metalness: 0.25 });
+  glass102 ||= MAT.glow('#5ab0e0', '#1a5a8a', 0.5);
+  lamp102 ||= MAT.glow('#fff2c0', '#ffb040', 1.8);
+  lampGeo102 ||= sphere(0.12, 8, 6);
+  const hull = new THREE.Mesh(M.geo, mat102); hull.castShadow = hull.receiveShadow = true; hull.name = 'shuttleHull'; g.add(hull);
+  const glass = new THREE.Mesh(M.dome, glass102); glass.position.y = P.canopy.y; g.add(glass);
+  const lamps = new THREE.InstancedMesh(lampGeo102, lamp102, 8), m4 = new THREE.Matrix4();
+  for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2 + Math.PI / 8; m4.makeTranslation(Math.sin(a) * P.rim.r, P.rim.y, Math.cos(a) * P.rim.r); lamps.setMatrixAt(i, m4); }
+  g.add(lamps);
+  if (!landed) {
+    const glow = new THREE.Mesh(new THREE.CircleGeometry(P.belly.r * 0.62, 20), new THREE.MeshBasicMaterial({ color: '#9fd8ff', transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false }));
+    glow.rotation.x = Math.PI / 2; glow.position.y = P.belly.y - 0.05; g.add(glow);
+  }
+}
+
 export function esmerShuttle({ landed = true, scale = 1 } = {}) {
   const g = new THREE.Group(); g.name = 'esmerShuttle';
+  if (SHIP102.on && SHIP102.M.landed && SHIP102.M.flying) { build102(g, landed); g.scale.setScalar(scale); return g; }
+  if (SHIP102.on) SHIP102.waiting.push(() => { for (const c of [...g.children]) g.remove(c); build102(g, landed); });   // (built before the model came: the old one until then)
   const red = MAT.paint('#b82a24', 0.45), gold = MAT.paint('#e8b04a', 0.4), band = MAT.paint('#f2dcae', 0.5), grey = MAT.paint('#8a8a90', 0.5), glass = MAT.glow('#5ab0e0', '#1a5a8a', 0.5);
   const add = (geo, m, x, y, z, rx = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.rotation.x = rx; o.castShadow = o.receiveShadow = true; g.add(o); return o; };
   const y0 = landed ? H * 0.24 : H * 0.12;
