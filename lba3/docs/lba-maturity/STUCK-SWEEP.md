@@ -420,6 +420,96 @@ a trough fill everywhere (above); skipping cells under higher drawn rock (the 0�
 `QS='&stuck285=old'` for the A/B); `SERVE=1 PROBE=1 ONLY=citadel PROBEPTS='[["citadel",-52.25,-79.5],["citadel",-55.21,
 -84.82],["citadel",-120.09,-58.46]]' node tests/stuck-sweep.mjs`; `SERVE=1 ONLY=citadel node tests/feet-on-surface.mjs`.
 
+## 4e. STUCK-287 (2.12): the three spots STUCK-285 left
+
+Evidence: **automated runtime only (SwiftShader)**, headless, one browser at a time on a shared 4-core machine (load
+2-7). No hands-on play, no visual review. Escape: `?stuck287=old` (also `?stuck285=old` and the older ones) puts every
+change below back.
+
+**Method.** Each spot was reached the way the sweep reaches it: an `SW.area` patch seeded on the full sweep's lattice
+(`AT`, radius 8 m; the pier's from the deck, 9 m), run in this build and with the escape. Stops were traced frame by
+frame. Jumps and walks out were driven by keys (Athletic + Space, Up held or not, 8 ways).
+
+**Causes.**
+- (-124.5, -75.5), toe wall near the cliff's edge: he came down off a toe top 0.07 m from its face, 0.33 m into it, on
+  ground of slope 1.2 (walkable across, not up; not steep enough to slide). Every push out went up that slope and
+  `move()` refused it, so he stood in the rock and no key moved him.
+- (-125.91, 50.91) and (-126.02, 50), the pier's crates: the three stand across the leg 0.05-0.5 m apart. Off their tops
+  he dropped into the gaps (a seam between two tops let him down too, `_ground` reads a box 5 cm in), and pushed out of
+  both he ended inside one. The corner behind the small crate by the rail had a never-stood-on fill, so he fell
+  through it and stood in it. Not the cargo lift: its moving crate has no collider (below).
+- (-61.39, -83.39), (-60.79, -83.34), (-59.83, -83.43), the trough: three rows of ground too steep to stand on run from
+  the plateau's rim (15.8) down 1-2.5 m under a rock drawn as a shelf at 15.6 that falls to the lower rock (14.4). He
+  stepped off the rim, slid under the shelf to the lower rock's foot and stopped there at 22-50°.
+- (-41.5, -85.5), a known spot not asked for: the same push-out refusal as -124.5 (gone with that fix alone).
+
+**Fixes.**
+- `physics.js move()`: when the push is refused and he stands more than 5 cm inside a solid that stops him, the push
+  out is taken if it ends on ground he can stand on (no sea, at most a step up, not too steep). On the ground only;
+  asked only on a refusal, so nothing per frame otherwise.
+- `prologue.js decorate()`: unseen colliders at the crates. A standable top at the lowest crate's height over the gaps
+  and seams, 15 cm into each crate. The rail beside them and the corner behind the small one are walls 1.9 m over the
+  tallest top, so a jump off a top cannot clear them.
+- `cliffs.js rockFootColliders`: in that one rect, each steep cell without rock is an invisible wall 1.9 m over the
+  highest ground round it (rim 15.92, top 17.82): three boxes, 3.30, 2.97 and 2.64 m by 0.33 m. Never stood on.
+- All fills are invisible colliders (`seeThrough`, `noBall`, `camSkip`, `noCamOcc`); no rock or prop moved.
+
+**Counts** (full Citadel, `SAMPLESMAX=20000`, all 12,617-12,619 samples):
+
+| | notches | judged | judged, not on the new list | trapped | reached cells |
+|---|---|---|---|---|---|
+| before (`?stuck287=old`) | 16 | 9 | 7 | 0 | 38,549 |
+| after | 9 | 2 | 0 | 0 | 38,545 |
+
+The 7 judged stops gone are the six above and (-41.5, -85.5). The 2 left are known: (-82.8, -81.34) and (-46.81, 12.66).
+Four cells fewer: the trough patch's steep bank (588 → 581), the pier patch +3 (162 → 165).
+
+**Patch A/B** (escape → this build): toe wall `AT=-122.5,-73.5` 1 judged → 0 (493 cells each); trough `AT=-60.5,-82`
+3 → 0; pier deck 2 → 0; `AT=-41.5,-84` 1 → 0 (479 cells each).
+
+**PROBE** on the 10 touched known spots: none found in this build. With the escape: (-60.79, -83.5) 1 and (-59.83,
+-83.43) 2 (and the pier pair with the chamfers off). `PROBE` does not reproduce -124.5 or -61.39 in either mode (it walks
+in from 0.4-0.8 m); the full sweep and the patches do.
+
+**Jumps.** Trough: 258 Athletic jumps from the rim and the lower rock; none came down in the trough. 24 ended touching a
+wall's corner (contact only); the 7 tried walked out on the first key. Pier: 96 jumps off the three tops (8 ways, Up held
+or not, two run-ups); 34 distinct ends, all walked out by keys. None crossed the rail guard or entered the corner.
+
+**Tried and dropped** (the trough):
+- the steep cells filled to the rock's highest drawn point: `feet-on-surface` FAILed, a 1.32 × 0.33 m top floating
+  0.54 m over the sloping face (-60.735, -83.34);
+- the flat shelf as a floor, only the face walled: he stood 0.2 m under the rim's steep lip and could not walk back up
+  it (0.00-0.06 m moved north, x -61.95 to -60.5);
+- walls 0.7 m over the shelf: Athletic jumps cleared them (landings 2 m beyond, at 12.75); now 1.9 m over the rim.
+
+**Cost and trade-off.** The trough wall is an invisible obstacle at the rim, 3.3 m wide: he can no longer step onto the
+drawn shelf there (before, its steep ground slid him into the trough) or jump off the rim to the south there. The
+lower rock stays reachable from the east. `rockFootColliders` adds three boxes; nothing per frame.
+
+**Left** (reported, not fixed):
+- Pier-wide: from a deck post's top, a walk off the outer side lands on the coping's 0.4 m lip outside the rail, held
+  by a bollard; out only by an Athletic jump. The plain rail (2.80) is within a jump's reach from the deck (from the
+  numbers; not tried). `boxedIn` counts the water as a way out. For the building owner.
+- The cargo lift's crate has no collider (about -125.10, 46.19; source and measured mast). For the mechanics owner.
+- Xil stands by the crates and pushes him (`keepApart`); her dialog interrupted some key tries.
+- Other areas were not swept: the push-out change is in `move()` for every area, but no other area was run.
+
+**Known list** (Citadel 27 → 19), by 4b/4d's rule (full sweep: nothing within 0.6 m; `PROBE`: nothing with the change;
+the escape sweep or patch finds it): dropped (-61.39, -83.39), (-60.79, -83.5), (-59.83, -83.43), (-124.5, -75.5),
+(-125.91, 50.91), (-126.11, 49.95) (the -126.02 stop), (-41.5, -85.5), and (-59.27, -83.77) (0.66 m from the -59.83 stop;
+neither full sweep nor `PROBE` finds it). None added. The after report re-classified against the new list: no new stop.
+
+**Tests** (automated runtime only, SwiftShader):
+- the two full Citadel sweeps, above: PASS (the escape run against the new list shows exactly the 7 dropped);
+- `PROBE` both modes, the patches and key tries, above;
+- `feet-on-surface ONLY=citadel`: FAIL on the first trough fill (above), PASS on the final build;
+- `chapter1.mjs`: 36/36 PASS (6 captures written, not reviewed);
+- module parse: bad = 0.
+
+**Retest**: `SERVE=1 ONLY=citadel SAMPLESMAX=20000 MAXMS=1500000 node tests/stuck-sweep.mjs` (add
+`QS='&stuck287=old'` for the A/B); `SERVE=1 ONLY=citadel AT=-60.5,-82 MAXR=8 SAMPLESMAX=20000 node tests/stuck-sweep.mjs`
+(also `AT=-122.5,-73.5`, `AT=-41.5,-84`); `SERVE=1 ONLY=citadel node tests/feet-on-surface.mjs`.
+
 ## 5. Retest
 
 ```bash
