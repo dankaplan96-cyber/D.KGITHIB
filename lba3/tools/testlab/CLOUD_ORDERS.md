@@ -1356,11 +1356,10 @@ the user approves before the merge.
 **Paste line for the user:** "בצע את הוראה 109 מ־CLOUD_ORDERS.md, ואחריה את 108, 101, 102, 103, 104, 105, 106, 107 ו־100"
 
 ## 2.12.2026 afternoon (the user: "no more tasks for the local agent?"): received 102, 103, 104, 105 and 108's urgent fix (thank you)
-**Received today, waiting for the user's approval (pictures sent):** `local/order-102` (the shuttle and its round cabin),
+**Received today; the user approved all four (2.12, noon) and they are merged into `ccr-c1c2c4b9-dep6ed`:** `local/order-102` (the shuttle and its round cabin),
 `local/order-103` (species proportions), `local/order-104` (Arthur's neckerchief and spyglass; the sleepers' Zzz), `local/order-105`
-(Zeelich's floating isles, the Dino-Fly's folded wings). Don't build on them until they merge.
-- **105 follow-up:** in `captures/isles-105/before-after.jpg` row 2 a thin white sliver runs down the new isle's right edge (a fringe
-  plane or the cloud-sea fade showing through a gap): find it and close it on `local/order-105`.
+(Zeelich's floating isles, the Dino-Fly's folded wings). Your copies of the SKY-279 fix were resolved to the cloud's version.
+- **105 follow-up: withdrawn** (the "white sliver" on the isle's right edge is its waterfall, as your report says).
 - **108:** only the urgent load fix came back (the cloud fixed the same thing in v205 by anchoring SKY-279 on the comment; take the
   cloud's version when you rebase). 108's two checks are still open: the black-square probe after the fix and the stuck walk by hand.
 **The cloud is on now (don't touch):** the well and chapter 1's end (CH1-291: the third crystal, Mira's voice), Mira's hands (HANDS-292,
@@ -1375,4 +1374,4 @@ then the chapter's end. Also load a save made between the 2nd and the 3rd crysta
 English, the right speed?). A short report `docs/lba-maturity/CH1-HAND-110.md` with screenshots of anything wrong. No code changes
 unless something blocks the chapter; then `local/order-110`.
 
-**Paste line for the user:** "בצע את הוראות 109, 108, 110, 101, 106, 107 ו־100 מ־CLOUD_ORDERS.md, לפי הסדר הזה (וגם את התיקון הקטן ל־105)"
+**Paste line for the user:** "בצע את הוראות 109, 108, 110, 101, 106, 107 ו־100 מ־CLOUD_ORDERS.md, לפי הסדר הזה"
