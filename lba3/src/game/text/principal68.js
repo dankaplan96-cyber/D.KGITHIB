@@ -11,7 +11,7 @@ Object.assign(STR.en, {
   // ORDER-91: the people (story/p68.js), their lines, the journal, the shop
   room_p68_lock: 'The locksmith, Port-Belooga',
   n_p68_guard: 'Corporal Tull', n_p68_lock: 'Brannoc', n_p68_merrow: 'Merrow', n_p68_hessa: 'Hessa', n_p68_lio: 'Lio',
-  p68_hs_1: "Doran's boats brought us across. 'The ships take the list,' he said. 'My boats take the rest.'",
+  p68_hs_1: 'Doran\'s boats brought us across. "The ships take the list," he said. "My boats take the rest."',
   p68_hs_2: "Twelve families, Twinsen. The children are cold. Is there a roof on this island that isn't FunFrock's?",
   p68_hs_wait: 'Doran went back for the last boat. Find us a roof, please. Anywhere with walls.',
   p68_hs_wait2: 'The quay is no place for little ones. The wind comes straight off the sea.',
@@ -39,7 +39,7 @@ Object.assign(STR.en, {
   p68_lk_2: "A key is a promise, my father said. You don't make promises to a fortress.",
   p68_lk_evac: "The Library's back door sticks. I've oiled it. Twelve families, one door: it had better open.",
   // (chapter 8 on Citadel, with the switch only: Zoé sends him over once he is home; story/p68.js sendOver)
-  p68_zoe_send: "One more thing. Doran didn't wait for anyone's list: his boats took twelve families over to Principal Island. Take the ferry and look in on them when you can.",
+  p68_zoe_send: "One more thing. Doran didn't wait for anyone's list: he took twelve families over to Principal Island in his old boats. Take the ferry and look in on them when you can.",
   p68_toast_shelter: 'The Library takes the families in',
   p68_j_title: 'Principal Island: a roof',
   p68_j_zoe: "Zoé said Doran's boats took twelve families left off the list to Principal Island.",

@@ -122,18 +122,20 @@ boats moored under the lighthouse cliffs, "the list", Vesk's three days). A line
 the others are byte-for-byte as they were, so their dubbed clips still play. Each change has its Hebrew.
 
 **The hand-off (new).** On Citadel, once Twinsen is home and Zoé has given her plan (`c8_home`), Zoé adds one line:
-*"One more thing. Doran didn't wait for anyone's list: his boats took twelve families over to Principal Island. Take the
-ferry and look in on them when you can."*
+*"One more thing. Doran didn't wait for anyone's list: he took twelve families over to Principal Island in his old
+boats. Take the ferry and look in on them when you can."* ("his old boats": the ones Zoé has just said are moored under
+the lighthouse cliffs; Hessa says he went back for the last one.)
 - It is in `story/p68.js` (`sendOver`, called from `update`), which does nothing without the switch. `evacuation.js`,
   `ch8.js` and `index.js` are untouched, so the main story without the switch is unchanged.
 - It plays once, when he stands by Zoé with nothing else going on: right after her first talk, or the next time he passes
   her. Not after Vesk's broadcast (`c8_vesk`: the ship is the errand then, the three days have begun), and not if he has
-  already met the families.
+  already met the families, and never inside the lane thread's scenes (`laneline.js`). Zoé is held on her mark for it.
 - "When you can" keeps it optional beside the shelters; it names no time of day and adds no deadline.
 - New flag `p68_sent` (default off; an old save has none and gets the line the next time he is by Zoé in chapter 8).
 
 **The journal.** It appeared at the start of chapter 8 with an open line that was a fact, not a task. Now it appears from
-Zoé's word or from meeting Hessa. Its first line is what he knows, true either way ("Zoé said…" or "Doran's boats
+Zoé's word or from meeting Hessa, or, on a save past her chance to say it (after Vesk's broadcast, or a later chapter),
+from then on, so such a save still has its pointer to the island. Its first line is what he knows, true either way ("Zoé said…" or "Doran's boats
 took…"); then the steps: *Take the ferry over and find them*, *Find the families a roof*, *Look in on Hessa in the
 Library* (it said *Tell Hessa*, but by then she has moved into the hall).
 
@@ -142,7 +144,7 @@ chapter's own (`index.js objective()` → `evacuation.js objective()`); adding o
 
 | Who | Before | After | Why |
 |---|---|---|---|
-| Hessa | Doran's boats brought us across. The ships take only the list, he said. The sea takes the rest. | Doran's boats brought us across. 'The ships take the list,' he said. 'My boats take the rest.' | "The sea takes the rest" read as people drowning |
+| Hessa | Doran's boats brought us across. The ships take only the list, he said. The sea takes the rest. | Doran's boats brought us across. "The ships take the list," he said. "My boats take the rest." | "The sea takes the rest" read as people drowning |
 | Twinsen (new) | (Merrow answered a question nobody asked) | Twelve families are waiting on the quay, and they need a roof. | the ask before Merrow's "Families? In the reading hall?" |
 | Tull (new) | — | You're Twinsen. I had orders about you, once. They're in a drawer somewhere. | the old trooper meets the man who beat FunFrock: gruff, then softer |
 | Tull | Whose orders? The orders. They came twelve years ago. They haven't changed since. | Orders are orders. They came twelve years ago, and nobody has sent new ones. | answered a question Twinsen never asks |
@@ -164,4 +166,7 @@ they are dubbed again): `p68_hs_1`, `p68_gd_1`, `p68_lk_0`. New lines with no cl
 `node --experimental-vm-modules tests/module-parse.mjs` PASS. A staged check (debug jump to chapter 8, not normal play):
 with `?principal68=1`, Zoé's first talk at home is followed by the hand-off, `p68_sent` is set, the journal shows the
 two lines, and talking to her again gives her chapter line only; without the switch, the same conversation has the same
-14 lines, no hand-off and no journal section.
+14 lines, no hand-off and no journal section. On the island (the same run, rooms entered by debug jumps): Hessa's two
+lines (`p68_met`), Tull's five-line cycle, Twinsen's ask and Merrow's three lines (`p68_shelter`), Hessa's roof line in
+the hall (`p68_told`), Brannoc's three; the journal ends with all four lines done. A save past Vesk's broadcast with
+neither flag shows "Doran's boats took…" and the open *Take the ferry over*.

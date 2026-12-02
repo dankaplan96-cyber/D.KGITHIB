@@ -83,15 +83,18 @@ export class P68Story extends ChapterBase {
   }
   // The hand-off (chapter 8, on Citadel): Zoé's one line, said once, when he stands by her with nothing else going on —
   // right after her first conversation at home, or the next time he passes her (a save from before it). Not once he has
-  // met the families anyway, and not after Vesk's three days have begun (c8_vesk: the ship is the errand then).
+  // met the families anyway, and not after Vesk's three days have begun (c8_vesk: the ship is the errand then). Never
+  // inside the lane thread's scenes (laneline.js: the cart, the handover, the pump room's kicks).
   sendOver(dt) {
-    const g = this.game, f = this.f;
-    const due = this.story.cur?.key === 'evacuation' && f.c8_home && !f.c8_vesk && !f.p68_sent && !f.p68_met && this.able();
+    const g = this.game, f = this.f, lane = this.story._ev;
+    const due = this.story.cur?.key === 'evacuation' && f.c8_home && !f.c8_vesk && !f.p68_sent && !f.p68_met && this.able()
+      && !(lane?.scene || lane?.handing || lane?.busy);
     const z = due && g.state === 'play' && !g.trans ? this.npc('zoe') : null, h = g.hero?.pos;
-    if (!z?.present || !h || Math.hypot(z.pos.x - h.x, z.pos.z - h.z) > 4) { this._sendT = 0; return; }
-    if ((this._sendT = (this._sendT || 0) + (dt || 0)) < 0.8) return;
+    if (!z?.present || !h || Math.hypot(z.pos.x - h.x, z.pos.z - h.z) > 4.5) { this._sendT = 0; return; }
+    if ((this._sendT = (this._sendT || 0) + (dt || 0)) < 0.25) return;   // (a beat after her own last line)
     this._sendT = 0; f.p68_sent = true;
-    this.chain([['zoe', 'p68_zoe_send']], () => g.save(false));
+    z.engage?.();   // (held on her mark for it, as the island's people are: she is on her round in the house)
+    this.chain([['zoe', 'p68_zoe_send']], () => { z.release?.(); g.save(false); });
   }
 
   // ================================================================ the people
@@ -120,11 +123,14 @@ export class P68Story extends ChapterBase {
   }
 
   // ================================================================ the journal (chapter 8 and after)
-  // (from Zoé's word or from meeting Hessa, whichever came first: the first line is what he knows, true either way; the
-  //  open lines are the steps ahead, as the chapter's objective panel is not this module's)
+  // (from Zoé's word or from meeting Hessa, whichever came first — or, on a save past her chance to say it (Vesk's
+  //  broadcast, a later chapter), from then on: the first line is what he knows, true either way; the open lines are the
+  //  steps ahead, as the chapter's objective panel is not this module's)
   journal() {
     const f = this.f;
-    if (!P68 || !this.evac || !(f.p68_sent || f.p68_met)) return [];
-    return [{ title: t('p68_j_title'), lines: [{ key: f.p68_sent ? 'p68_j_zoe' : 'p68_j_0', done: true }, ...(f.p68_sent ? [{ key: 'p68_j_go', done: !!f.p68_met }] : []), ...(f.p68_met ? [{ key: 'p68_j_1', done: !!f.p68_shelter }] : []), ...(f.p68_shelter ? [{ key: 'p68_j_2', done: !!f.p68_told }] : [])] }];
+    if (!P68 || !this.evac) return [];
+    const late = this.story.cur?.key !== 'evacuation' || !!f.c8_vesk;
+    if (!(f.p68_sent || f.p68_met || late)) return [];
+    return [{ title: t('p68_j_title'), lines: [{ key: f.p68_sent ? 'p68_j_zoe' : 'p68_j_0', done: true }, ...(f.p68_sent || late ? [{ key: 'p68_j_go', done: !!f.p68_met }] : []), ...(f.p68_met ? [{ key: 'p68_j_1', done: !!f.p68_shelter }] : []), ...(f.p68_shelter ? [{ key: 'p68_j_2', done: !!f.p68_told }] : [])] }];
   }
 }
