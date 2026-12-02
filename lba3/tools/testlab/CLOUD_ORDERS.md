@@ -1423,6 +1423,11 @@ of `ccr-c1c2c4b9-dep6ed` (v207 or later), in Chrome with the hardware GPU (check
 3. **A/B, one at a time**, at the worst spot: `?visual286=old`, `?lampday289=old`, `?contour293=old`, `?sky279=old`, and
    the build from 25.11 (before v204) if you still have it. Which one changes the stalls or the frame time?
 4. **High and Low** at the same spot, for scale.
+5. **A lead from the cloud (SwiftShader, relative only):** standing in Zeelich's market, `game.shadowCache.stats.full` went up
+   every few seconds with `game.shadowCache.dropWhy === 'casters changed'`: a shadow batch rebuilt (a piece moved and left
+   it), then every static caster drawn into the cache in that one frame. Log `stats.full`, `stats.drops`, `dropWhy` and the
+   frame time together on the GTX 1050: do the 100–200 ms frames line up with them? Which piece leaves (tools/zee-hitch-probe.mjs
+   is a start)? Also time the cell rebuild itself (shadowcull.js) on that frame.
 Report in `docs/lba-maturity/ZEELICH-PERF-114.md` (each figure labelled with the machine and GPU), the overlay shots in
 `captures/order-114/`. On `local/order-114`. No code changes in this order; if you find the cause, name the file and line.
 
