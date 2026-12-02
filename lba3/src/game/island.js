@@ -897,22 +897,31 @@ function buildHarbour(W0, root, r) {
 // Now each rail with that lip (floor 0.4 m out, none at its level 0.8 and 1.0 m out, the sea bed under it) has an
 // unseen guard over it, from the rail's inner face to 0.3 m past the wall's face (short of the ferry's side), from 0.3
 // to 4.2 m over the deck (over a jump off the pier's crates and the hop-pack's 2.4 m; nothing at the wall's foot, 1.4 m
-// or more below, is in it), never stood on, along the rail and over the posts at its ends. Its one way out is landward
+// or more below, is in it), never stood on, along the rail and over the posts at its ends (not past an end that meets a
+// rail without a guard). Its one way out is landward
 // (physics.js pushX), so a hero found inside it goes back over the rail. The posts' tops go with it: he cannot stand on
 // them any more. A rail with land beyond it (the quay's corner ends by the shore) keeps its lip. A save's spot inside a
 // guard loads on the deck (W.lipSpot, main.js applySave: read from the top, a spot at the coping's very edge is the sea
 // bed at the wall's foot). ?stuck288=old: open, as before
 function lipGuards(W, P) {
-  for (const c of P.colliders.filter((q) => q.harbourRail)) {
+  const rails = P.colliders.filter((q) => q.harbourRail), guarded = [];
+  for (const c of rails) {
     const y0 = c.top - 1.05, ux = c.cos, uz = -c.sin;   // (the rail's floor; its local x, across it)
     const at = (s, u) => P.groundInfo(c.x + ux * s * u, c.z + uz * s * u, y0 + 0.6);
     const floor = (s, u) => { const gi = at(s, u); return gi.brick && Math.abs(gi.h - y0) < 0.15; };
     const drop = (s, u) => at(s, u).h < y0 - 0.6;   // (past the lip: no floor at its level; the ferry at her berth lies 0.65 m off the leg's face, 1.1 m from the rail)
     const sea = (s, u) => P.terrain.heightAt(c.x + ux * s * u, c.z + uz * s * u) < WATER_FLOOR;   // (the sea bed, not the shore: the deck stands over the sea too)
     const out = [1, -1].filter((s) => floor(s, 0.4) && drop(s, 0.8) && drop(s, 1.0) && sea(s, 1.0));
-    if (out.length !== 1) continue;
-    const s = out[0], x0 = -0.12, x1 = 0.75, m = (x0 + x1) / 2;   // (across, seaward: the rail's inner face to 0.3 m past the wall's face)
-    P.add({ type: 'box', x: c.x + ux * s * m, z: c.z + uz * s * m, hw: (x1 - x0) / 2, hd: c.hd + 0.35, rot: c.rot, top: y0 + 4.2, bottom: y0 + 0.3, noStand: true, seeThrough: true, noBall: true, camSkip: true, noCamOcc: true, pushX: -s, lipGuard: true });
+    if (out.length === 1) guarded.push([c, out[0], y0]);
+  }
+  // (an end meeting a rail without a guard, by the quay's corners: no further than the rail's end, so the guard does
+  //  not stand over the bank beside the corner, where he walks down to the beach)
+  const end = (c, t) => [c.x + c.sin * c.hd * t, c.z + c.cos * c.hd * t];
+  const open = (c, t) => { const [x, z] = end(c, t); return rails.some((q) => q !== c && !guarded.some((g) => g[0] === q) && [1, -1].some((u) => { const [qx, qz] = end(q, u); return Math.hypot(qx - x, qz - z) < 0.6; })); };
+  for (const [c, s, y0] of guarded) {
+    const ux = c.cos, uz = -c.sin, ea = open(c, 1) ? 0 : 0.35, eb = open(c, -1) ? 0 : 0.35, k = (ea - eb) / 2;
+    const x0 = -0.12, x1 = 0.75, m = (x0 + x1) / 2;   // (across, seaward: the rail's inner face to 0.3 m past the wall's face)
+    P.add({ type: 'box', x: c.x + ux * s * m + c.sin * k, z: c.z + uz * s * m + c.cos * k, hw: (x1 - x0) / 2, hd: c.hd + (ea + eb) / 2, rot: c.rot, top: y0 + 4.2, bottom: y0 + 0.3, noStand: true, seeThrough: true, noBall: true, camSkip: true, noCamOcc: true, pushX: -s, lipGuard: true });
   }
   W.lipSpot = (at) => {
     if (!at) return at;

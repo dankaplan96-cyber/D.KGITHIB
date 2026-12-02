@@ -592,25 +592,38 @@ seen, not hit by the ball, skipped by the camera (`seeThrough`, `noBall`, `camSk
 get one; the quay's three short corner rails with the beach beyond (ground 1.3-1.8 m) keep their lip. The guard's only
 way out is landward (`physics.js _push` `pushX`): someone found inside it goes back over the rail, never onto the lip.
 
-Two follow-ups the guards needed:
+Three follow-ups the guards needed:
 - **Load path.** A save's spot inside a guard's footprint (height ignored) is moved landward onto the deck before he is
   grounded (`W.lipSpot`, called in `main.js applySave` as `promSpot` and `shoreSpot` are). Without it, a spot at the
   coping's very edge reads the sea bed at the wall's foot as its top ground (the floor is read 5 cm in): he loaded
   there, his last safe spot was set there, and each fall into the sea put him back on it. `main.js unwedge` also takes
   the guard's push first for a hero found inside one.
-- **The last net's hop.** At the quay's south corner the beach below the arc's chord can be walked into from the land
-  beside it (sea on one side, the steep bank on the other). Before, the last net's scramble hopped him up the bank
-  (`actors.js findFooting`, to -118.36, 1.35, 33.37). The chord's guard reaches 0.35 m past the rail's end over that
-  bank and blocked the hop's way, so he went into the sea and lost a life. The hop's way no longer counts the guards
-  (`physics.js blockedAt`, `noGuard`); its landing still does (`footingAt`), so it never lands on a lip.
+- **The rescue hop.** At the quay's south corner the beach below the arc's chord can be walked into from the land
+  beside it (sea on one side, the steep bank on the other). He slides down the bank into it, and the slide rescue's
+  scramble hops him back up (`actors.js findFooting(2.6, 4)`, to -118.36, 1.35, 33.37; the last net does not fire
+  there: `boxedIn` is false). The chord's guard reached over that bank and blocked the hop's way, so he went on into
+  the sea. The hop's way no longer counts the guards (`physics.js blockedAt`, `noGuard`); its landing still does
+  (`footingAt`), so it never lands on a lip.
+- **Guard ends at the corners.** A guard stops at its rail's end where that end meets a rail without a guard (2 of the
+  19: an arc chord at each of the quay's corners), instead of 0.35 m past it. Before, the south chord's guard stood
+  over the bank beside the corner: walking west down the bank from the beach top, he was turned south past the beach
+  and his slide ended where no hop was found (put back on his last safe spot, no life lost), and walking north-west
+  he stood pressed against nothing seen.
 
 **Counts** (this build):
 - posts walked off (placed on the tops by hand): lip landings from 3 posts (before: 22), every one walked out
-  (3-7 of 8 ways; below);
-- the same 186 Athletic jumps: 0 on the lip, 180 back on the deck, 6 at the quay's corner ends down to the water's
-  edge beside it (-0.35 to -0.24). Repeated with keys and stepped on: at the south corner he came to rest on the beach
-  at 1.64 and walked out 5 of 8 ways (one more by a fall into the sea); at the north corner he landed in the sea and was
-  put back where he jumped from (1 fall). The same in both modes;
+  (3-7 of 8 ways; below); one walk off the south corner post's top ends in the sea;
+- the same 186 Athletic jumps: 0 on the lip, 179 back on the deck, 7 at the quay's corner ends down to the water's
+  edge beside it (-0.35 to -0.23). Repeated with keys and stepped on: at the south corner he came to rest on the bank
+  at 1.64 and walked out 6 of 8 ways, 0 falls (escape: 7 of 8; the eighth here was still moving at 6 s); at the north
+  corner he landed in the sea and was put back where he jumped from, then walked out 6 of 8 (the same with the escape);
+- the three rails without a guard (both modes, the same): the north arc chord (-119.06, 53.06) has the bank, not the
+  sea, beyond it (0.93 m, over `WATER_FLOOR`). From its lip, 1 of 8 ways out on foot within 6 s, 4 more by a fall into
+  the sea (put back on the deck, no life lost), 3 ways go down onto the bank (0.9-1.06) and stop there; escape: 1 of
+  8 and 5 falls. From those bank spots, 8 ways each: 1-3 out on foot, 4 into the sea and put back, the rest stand
+  against the wall; no hop is found there (`findFooting(2.6, 4)`); identical in both modes. No jump from the deck came
+  down beyond that chord (6). The two short corner rails: 5 and 8 of 8 out from their lips, the
+  jumps beyond them walked out (3-6 of 8);
 - 72 jumps and walks off the three pier crates' tops: 0 on the lip, 0 in the sea, 15 still on a top, 57 on the deck,
   none held;
 - seven lip spots, placed by hand: walked out 5-8 of 8 each, jumped out 6-8 of 8;
@@ -621,8 +634,8 @@ Two follow-ups the guards needed:
   - the quay's face at the coping's edge (-119.97, 39.95) and (-119.97, 51.5): with the escape, and in this build
     before the load-path change, on the sea bed at the wall's foot, 0 of 8, 7 falls in 6 s each way, every one back to
     the same spot; now on the deck 1-1.9 m in, 5 of 8 out, 0 falls (the other 3 ways face the rail);
-  - the arc chord (-119.36, 34.64): with the escape, on the beach below, 6 of 8 out by the last net's hop; in this build
-    before the two follow-ups, 0 of 8 and 5-7 falls each way; now on the deck, 6 of 8, 0 falls;
+  - the arc chord (-119.36, 34.64): with the escape, on the beach below, 6 of 8 out by the rescue hop; in this build
+    before the follow-ups, 0 of 8 and 5-7 falls each way; now on the deck, 6 of 8, 0 falls;
   - the quay's lip further in (-119.85, 39.95) and (-119.85, 50): on the deck, 5 of 8, 0 falls (with the escape: 0 of 8
     each, one on the lip, one moved by `unwedge` onto the pier arm's lip 2.6 m off).
 
@@ -648,8 +661,10 @@ keeps a spot with ground all round). Not fixed.
 modes (8.8-9.7 m off). The guards are skipped by the camera.
 
 **The beach below the quay's south corner.** Walked into from the land beside it (two starts, Up held 4 s): he reaches
-it, the last net's hop takes him back up the bank, 0 falls (both modes; in this build before the hop's change, 1 fall
-each). Placed there: the hop is found in both modes (`findFooting(2.6, 4)`).
+it, the rescue hop takes him back up the bank, 0 falls (both modes; in this build before the hop's change, 1 fall
+each). Placed there: the hop is found in both modes (`findFooting(2.6, 4)`). Walked west and north-west down the bank
+from a jump's rest spot (-117.97, 33.72), frame by frame: slide into the beach, hop out, on along the shore, 0 falls,
+as with the escape (before the guard ends were trimmed: one put back on the last safe spot, one pressed on the guard).
 
 ### Item 3: the cargo lift's crate
 
@@ -669,6 +684,7 @@ clear): none on its top, none inside it, none held. Hidden: the collider is off;
 - The guards are invisible walls over railed sea walls: the plain rail cannot be jumped over there any more, and the
   posts' tops along them cannot be stood on (his middle stays 0.4 m from the guard, short of a post). Near the ferry's
   gangway the guard stops 0.3 m past the wall's face, short of her side.
+- The rescue hop may now pass where a guard stands (never land in one): it can cross the air over a lip's edge.
 - The crate is now solid but never a floor.
 - No per-frame cost from the guards; the crate's collider is re-indexed only when the crate moves.
 
@@ -676,6 +692,8 @@ clear): none on its top, none inside it, none held. Hidden: the collider is off;
 
 - Pre-existing judged stops not on the known list, the same in both modes (rooms and outdoor, above).
 - The two post tops above (unreachable in play).
+- The north arc chord's lip and the bank below it: not held, but most ways off end in the sea (put back); the same in
+  both modes (above), not changed here.
 - Elsewhere, a saved spot at a floor's very edge over the sea may still load on the sea bed below (the load grounds him
   on the top ground read 5 cm in); only the harbour's guarded lips are handled.
 
@@ -684,10 +702,13 @@ between two sunk crates, the same in both modes). None dropped.
 
 **Tests** (automated runtime only, SwiftShader):
 - rooms and outdoor sweeps, both modes, above;
-- full Citadel sweep, both modes: PASS (this build run again after the guard's foot, the load path and the hop:
-  the same counts);
+- full Citadel sweep, both modes: PASS (this build run again after each later change: the guard's foot, the load
+  path and the hop, the guard ends; the same counts each time);
 - the harbour and crate probes, both modes, above;
-- `chapter1.mjs`: 36/36 PASS, run after the last change (6 captures written, not reviewed);
+- `chapter1.mjs`: 36/36 PASS, run twice, the second after the last `physics.js` change (before the guard ends,
+  `island.js` only) (6 captures written, not reviewed);
+- not rerun after the load path, the hop and the guard ends: the rooms and outdoor sweeps and the escape mode (by
+  source they act only where a lip guard exists, the Citadel harbour).
 - module parse: bad = 0.
 
 **Retest**: `SERVE=1 ONLY=citadel SAMPLESMAX=20000 MAXMS=1500000 node tests/stuck-sweep.mjs` (add
