@@ -7,7 +7,8 @@
 //   ONLY=id,id  those areas; KIND=rooms|outdoor; PART=i/n  the i-th of n slices of the list (run in pieces)
 //   SAVE=<fixture>  a campaign fixture's state (tests/fixtures/campaign/<fixture>.save.json) instead of a new game's
 //   REPORT=<file.json>  every area's numbers and spots (default captures/stuck-sweep/<tag>.json); TAG=before|after
-//   MAXMS=<ms per area> (default 60000)
+//   MAXMS=<ms per area> (default 60000); SAMPLESMAX=<n> samples tried per area (default 6000, the rest skipped evenly;
+//   STUCK-285: Citadel has ~12,700, so a full Citadel sweep needs SAMPLESMAX=20000)
 // Evidence: automated runtime only (SwiftShader).
 import { launch, open, checker } from './lib/boot.mjs';
 import fs from 'node:fs';
@@ -45,11 +46,13 @@ const { browser, page } = await launch({ width: 640, height: 360 });
 const ev = (f, a) => page.evaluate(f, a);
 // NOFILLS=1 (NOTCHES-275): the areas built without their chamfers (physics.js smoothNotches), for the A/B
 if (process.env.NOFILLS) await page.addInitScript(() => { globalThis.__noFills = true; });
-await open(page, '?nocine');
+// QS=<query> (STUCK-285): appended to the page's address, e.g. QS='&stuck285=old' for the A/B of an escape
+const QS = process.env.QS || '';
+await open(page, '?nocine' + QS);
 if (process.env.SAVE) {
   const v = JSON.parse(fs.readFileSync(`tests/fixtures/campaign/${process.env.SAVE}.save.json`, 'utf8')).origins.flatMap((o) => o.localStorage).find((kv) => kv.name === 'lba3_save_v1').value;
   await ev((v) => localStorage.setItem('lba3_save_v1', v), v);
-  await open(page, '?nocine');
+  await open(page, '?nocine' + QS);
   await page.click('[data-act="continue"]', { timeout: 60000 });
   await page.waitForFunction(() => game.state === 'play' && !game.trans, null, { timeout: 600000 });
 } else {
@@ -90,11 +93,11 @@ if (process.env.PROBE) {
 const res = [];
 for (const a of areas) {
   let r;
-  try { r = await ev(({ id, maxMs, at, maxR }) => SW.area(id, { maxMs, at, maxR }), { id: a.id, maxMs: MAXMS, at: a.id === 'citadel' ? AT : null, maxR: MAXR }); }
+  try { r = await ev(({ id, maxMs, at, maxR, samplesMax }) => SW.area(id, { maxMs, at, maxR, samplesMax }), { id: a.id, maxMs: MAXMS, at: a.id === 'citadel' ? AT : null, maxR: MAXR, samplesMax: +process.env.SAMPLESMAX || 6000 }); }
   catch (e) { r = { id: a.id, err: e.message.slice(0, 200) }; await ev(() => { try { P.settle(); } catch { /* */ } }).catch(() => {}); }
   res.push(r);
   const tr = r.trapped || [];
-  log(`${r.id}: ${r.err ? 'ERR ' + r.err : `${r.cells} cells, ${r.samples} samples, ${r.candidates} not out fast, ${tr.length} trapped, ${(r.notches || []).length} notches${r.capped ? ' (capped)' : ''} ${r.ms?.all} ms`}`);
+  log(`${r.id}: ${r.err ? 'ERR ' + r.err : `${r.cells} cells, ${r.samples} samples (${r.tried} tried), ${r.candidates} not out fast, ${tr.length} trapped, ${(r.notches || []).length} notches${r.capped ? ' (capped)' : ''} ${r.ms?.all} ms`}`);
   for (const n of r.notches || []) log(`  NOTCH ${r.id} (${n.x}, ${n.z}) y ${n.y} local ${JSON.stringify(n.local)} ${n.angle}° x${n.hits}${n.held ? ' HELD' : ''}${n.through ? ' THROUGH-GAP' : ''} esc ${n.esc}${knownN(r.id, n) ? ' [known]' : ''}: ${n.pair.join(' | ')}`);
   for (const t of tr) log(`  TRAPPED ${r.id} (${t.x}, ${t.z}) y ${t.y} local ${JSON.stringify(t.local)} by ${t.how}${known(r.id, t) ? ' [known]' : ''}: ${t.touch.join(' | ')}`);
   fs.writeFileSync(REPORT, JSON.stringify({ tag: TAG, save: process.env.SAVE || 'new game', when: new Date().toISOString(), areas: res }, null, 1));

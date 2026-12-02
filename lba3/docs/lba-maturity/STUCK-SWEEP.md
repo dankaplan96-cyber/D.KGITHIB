@@ -336,6 +336,90 @@ none is trapped (the sweep's walk-out frees each).
 `SERVE=1 ONLY=citadel node tests/place-scan.mjs`; the drop test is an in-page script (not in the repo): walk off each
 top round the stop with Up held, then 8 ways out by keys for 3.5 s.
 
+## 4d. STUCK-285 (2.12): Citadel's rock stops
+
+Evidence: **automated runtime only (SwiftShader)**, headless, one browser at a time on a shared 4-core machine (load
+1-12). No hands-on play, no visual review. Escape: `?stuck285=old` (also `?stuck282=old`, `?notches275=old`) puts every
+change below back.
+
+**Method.** A full Citadel sweep needs `SAMPLESMAX=20000`: the default (6,000) walks about half of Citadel's ~12,600
+samples, and the first baseline missed a target that way. `QS='&stuck285=old'` appends a query to the page, for the
+A/B. Like for like: "before" is this build's base (`?stuck285=old` gives the same rock and crate geometry).
+
+**Causes** (traced frame by frame):
+- 51-58° stops: walking over the rock's top, he crossed a meeting point of toe cells; `_ground` shrinks a brick by 5 cm,
+  so there it read the terrain 0.5 m down, he dropped into that "crack" and the cells round him became walls.
+- 0° stops: a steep trough between two toe rows; the gap fill skipped steep cells.
+- Troughs at a rock row's foot: he slid off the rock's edge beside a wall and the push-out uphill was refused (too steep).
+- Depot (-76.55, -62.27; -78.56, -62.51) and harbour (-116.96, 38.76): crates askew round a slot narrower than him.
+
+**Fixes.**
+- `physics.js _ground`: a toe cell is ground to its very edge (no 5 cm shrink): the cells are seamless underfoot.
+- `cliffs.js rockFootColliders`: steep cells on the line between a pair are filled to the pair's height (walls); a
+  second pass runs from those cells only; the trough beyond one of them (a bank within a step, under 0.8 m) is filled
+  once. A steep or trough fill is never under the rock drawn over its cell: it takes the highest drawn point (centre,
+  corners, vertices), else feet-on-surface found his feet 0.1-0.3 m in the rock (-62.17, -52.67).
+- `island.js`: the depot's two teal crates square against the north fence, 8 cm off it, emblem to the yard; the harbour's
+  Esmer cargo square, side by side 8 cm apart (the gull perch stays on the stack). The random draws are still made.
+- Fills are invisible colliders; no drawn rock moved.
+
+**Counts** (full Citadel, all samples):
+
+| | notches | judged | judged, not on the list | trapped | reached cells |
+|---|---|---|---|---|---|
+| before (base) | 43 | 30 | 17 | 0 | 38,504 |
+| after | 16 | 9 | 3 → 0 with the list below | 0 | 38,549 |
+
+21 judged stops of the base run have nothing within 0.6 m after. The reach change is a net figure (no cell-level diff).
+
+**The three targets:** (-52.25, -79.5) 58°, (-55.21, -84.82) 55°, (-120.09, -58.46) 0°: **fixed** (the full sweep and
+`PROBE` find none; `PROBE` with the escape finds all three: 7, 2 and 5 stops).
+
+**PROBE** over the 52 touched spots: 4 found after, 17 with the escape. The 4 are all on the known list:
+(-66.55, 43.99) 65°, (-46.81, 12.66), and the rock trough (-60.79, -83.5), (-59.83, -83.43) (below).
+
+**Left** (trapped 0 by the sweep's pocket test; a jump out was not tried by hand):
+- (-61.39, -83.39), with the known -60.79 and -59.83: from the cell grid (not replayed), a steep trough 1 m wide (three
+  cells) at the foot of a continuous toe wall. The trough fill reaches only troughs beside cells filled over steep ground. A trough fill everywhere was tried:
+  more reach (+208 cells), more tall fills (cells over 0.55 m above the rock or ground 354 → 843) and new stops; dropped.
+- (-124.5, -75.5), HELD: by a toe wall (0.7-1.2 m) near the cliff's edge. Not reproduced by level walks (they stop at
+  the wall's face, 0.33 m off); cause not measured. Open against "players must never get stuck".
+- (-125.91, 50.91): the pier's cargo-lift crates beside the known (-126.02, 50), a fill in the pair, reached from above.
+  For the mechanics owner (a moving prop).
+- (-119.06, -62.99), a 0.66 m slot between toe cells found in two interim runs: on the final build one of its two empty
+  cells is filled (cell grid), so it is 0.33 m wide, under his radius; not found by the final sweep; `PROBE` reproduces
+  it in neither mode. Not listed.
+
+**Known list** (Citadel 33 → 27). Dropped by 4b's rule adapted (full sweep, nothing within 0.6 m, `PROBE` finds nothing
+with the change, and a toe cell in the pair in place of "a fill within 1.2 m"): (-69.61, -83.3), (-120.5, -61.81), (-55.21, -84.82), (-52.25, -79.5) (`PROBE` found
+them with the escape), and (-21.93, -41.32), (-99.07, -90.77), (-86.84, -50.67), (-121, -57.5), (-121.48, -55) (found by
+the base sweep, not after; `PROBE` does not reproduce them either way; -21.93 and -121 came back in an interim run that
+skipped the cells under higher drawn rock and are gone again in the final one). Kept: (-59.27, -83.77), 0.66 m from the -59.83
+stop still found. Added with reasons: the three above.
+
+**Cost.** Toe cells 4,401 → 5,144. Cells over 0.55 m above the drawn rock (centre) or ground: 354 → 572; against the
+highest point drawn over the cell, 89 after (30 over 1 m; the base not measured that way). `rockFootColliders`, once at
+build, three calls each: base 164/102/48 ms, after 124/121/51 and 139/171/102 ms (noisy, shared machine; not shown
+faster or slower). Nothing per frame.
+
+**Scope.** Toe cells exist only on Citadel (the cliff rocks, `world.js rocksOutOfMasonry`), so other areas are unchanged;
+they were not swept.
+
+**Tried and dropped:** three passes over every fill (reach about +180 cells, new stops); a second pass from every fill
+(reach +206, new stops);
+a trough fill everywhere (above); skipping cells under higher drawn rock (the 0° target came back).
+
+**Tests** (automated runtime only, SwiftShader):
+- the full Citadel sweep, above; guard verdict PASS on that report with the new list (re-classified, not re-run);
+- `PROBE`, above;
+- `feet-on-surface ONLY=citadel`: PASS (it FAILed at -62.17, -52.67 before the drawn-height rule; PASS with the escape);
+- `chapter1.mjs`: 36/36 PASS (6 captures written, not reviewed);
+- module parse: bad = 0.
+
+**Retest**: `SERVE=1 ONLY=citadel SAMPLESMAX=20000 MAXMS=1500000 node tests/stuck-sweep.mjs` (~3 min; add
+`QS='&stuck285=old'` for the A/B); `SERVE=1 PROBE=1 ONLY=citadel PROBEPTS='[["citadel",-52.25,-79.5],["citadel",-55.21,
+-84.82],["citadel",-120.09,-58.46]]' node tests/stuck-sweep.mjs`; `SERVE=1 ONLY=citadel node tests/feet-on-surface.mjs`.
+
 ## 5. Retest
 
 ```bash

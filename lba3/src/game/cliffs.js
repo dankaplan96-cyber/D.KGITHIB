@@ -16,7 +16,7 @@
 // face (the old U ran along the cliff on every quad: thin stripes on the side faces). tests/rocks.mjs.
 import * as THREE from 'three';
 import { rng } from '../engine/math.js';
-import { STUCK282_OLD, STEP_UP } from '../engine/physics.js';
+import { STUCK282_OLD, STUCK285_OLD, STEP_UP } from '../engine/physics.js';
 
 const TEX = 0.32;   // texture repeats per metre (as before)
 const STACK2 = 6, STACK3 = 10;   // rock heights (m) over which a rock is a stack of two, of three chunks
@@ -515,6 +515,10 @@ export function stoneColumnGeometry(seed, depth, groundY = () => -1e9) {
 // mesh, once, after the masonry's rocks have gone (world.js rocksOutOfMasonry). Returns the boxes added.
 export function rockFootColliders(mesh, terrain, physics, { cell = 0.33, slope = 1.1 * 1.35 } = {}) {
   const pos = mesh.geometry.attributes.position.array, top = new Map(), K = 100003;
+  // (STUCK-285: also the rock's highest point anywhere over a cell, its corners and the vertices in it: a cell filled
+  //  across steep ground stands under a rock's sloping flank, and its centre alone put his feet 0.1-0.3 m in the rock
+  //  (tests/feet-on-surface.mjs, -62.17, -52.67))
+  const corner = new Map(), cellMax = new Map(), up = (m, k, y) => { const o = m.get(k); if (o === undefined || y > o) m.set(k, y); };
   for (let t = 0; t + 8 < pos.length; t += 9) {
     const ax = pos[t], ay = pos[t + 1], az = pos[t + 2], bx = pos[t + 3], by = pos[t + 4], bz = pos[t + 5], cx = pos[t + 6], cy = pos[t + 7], cz = pos[t + 8];
     const d = (bx - ax) * (cz - az) - (cx - ax) * (bz - az);
@@ -527,7 +531,20 @@ export function rockFootColliders(mesh, terrain, physics, { cell = 0.33, slope =
       const y = ay + (by - ay) * u + (cy - ay) * v, k = i * K + j, o = top.get(k);
       if (o === undefined || y > o) top.set(k, y);
     }
+    if (STUCK285_OLD) continue;
+    for (let i = i0; i <= i1 + 1; i++) for (let j = j0; j <= j1 + 1; j++) {
+      const px = i * cell, pz = j * cell;
+      const u = ((px - ax) * (cz - az) - (cx - ax) * (pz - az)) / d, v = ((bx - ax) * (pz - az) - (px - ax) * (bz - az)) / d;
+      if (u < -1e-6 || v < -1e-6 || u + v > 1 + 1e-6) continue;
+      up(corner, i * K + j, ay + (by - ay) * u + (cy - ay) * v);
+    }
+    up(cellMax, Math.floor(ax / cell) * K + Math.floor(az / cell), ay);
+    up(cellMax, Math.floor(bx / cell) * K + Math.floor(bz / cell), by);
+    up(cellMax, Math.floor(cx / cell) * K + Math.floor(cz / cell), cy);
   }
+  const drawnMax = (k) => {   // (k + K: the next corner east, k + 1: south)
+    return Math.max(top.get(k) ?? -Infinity, cellMax.get(k) ?? -Infinity, corner.get(k) ?? -Infinity, corner.get(k + K) ?? -Infinity, corner.get(k + 1) ?? -Infinity, corner.get(k + K + 1) ?? -Infinity);
+  };
   const H = (x, z) => terrain.heightAt(x, z), e = 0.25, rows = new Map();
   for (const [k, y] of top) {
     const i = Math.round(k / K), j = k - i * K, px = (i + 0.5) * cell, pz = (j + 0.5) * cell;
@@ -544,39 +561,90 @@ export function rockFootColliders(mesh, terrain, physics, { cell = 0.33, slope =
   //  both are tall. Walkable cells only, as above)
   const cellY = new Map();
   for (const [j, list] of rows) for (const [i, y] of list) cellY.set(i * K + j, y);
-  const fills = new Map(), walls = new Map();
-  for (const [k, y] of cellY) {
-    const i = Math.round(k / K), j = k - i * K;
-    for (let di = -3; di <= 3; di++) for (let dj = 0; dj <= 3; dj++) {
-      if (dj === 0 && di <= 0) continue;   // (each pair once)
-      const gx = Math.max(0, Math.abs(di) - 1) * cell, gz = Math.max(0, dj - 1) * cell;
-      if (Math.max(Math.abs(di), dj) < 2 || Math.hypot(gx, gz) >= 0.8) continue;   // (touching, or he passes between)
-      const y2 = cellY.get((i + di) * K + j + dj);
-      if (y2 === undefined) continue;
-      const line = new Set();
-      for (let t = 0.1; t < 0.95; t += 0.1) { const ii = Math.round(i + di * t), jj = Math.round(j + dj * t); if ((ii !== i || jj !== j) && (ii !== i + di || jj !== j + dj)) line.add(ii * K + jj); }
-      const yy = Math.min(y, y2);
-      if ([...line].every((kk) => cellY.get(kk) >= yy - 0.04)) continue;   // (rock as high between them already)
-      for (const kk of line) {
-        if (cellY.get(kk) >= yy - 0.04) continue;
-        const ii = Math.round(kk / K), jj = kk - ii * K, px = (ii + 0.5) * cell, pz = (jj + 0.5) * cell;
-        if (Math.hypot(H(px + e, pz) - H(px - e, pz), H(px, pz + e) - H(px, pz - e)) / (2 * e) > slope) continue;
-        if (physics.groundAt(px, pz, H(px, pz) + 0.05) > H(px, pz) + 0.03) continue;   // (a brick's floor there: not the rock's ground)
-        if (!(fills.get(kk) <= yy)) fills.set(kk, yy);   // (the lowest asked: a way over low rock stays a way)
-        // (STUCK-282: two cells that both stand over a step above the gap's own floor are walls: he never stands in a gap
-        //  narrower than him between them, so it is rock as high as the lower — the highest such ask. A lower pair across
-        //  it (a cell at the floor's own level) had kept the gap low, and he stopped at its mouth: Citadel's rocky edges,
-        //  stops between cells 0.55-0.9 m over him. ?stuck282=old: the lowest ask only, as before)
-        if (!STUCK282_OLD && yy - Math.max(H(px, pz), cellY.get(kk) ?? -Infinity) > STEP_UP && !(walls.get(kk) >= yy)) walls.set(kk, yy);
+  // (STUCK-285: once more with the cells filled across steep ground as rock: one left a new gap under 0.8 m with the next
+  //  cell (Citadel -119.06, -62.99, 0°). The second pass starts from those cells only and adds walls only, each judged
+  //  over the ground as it was (cellY0): a low fill is no floor. ?stuck285=old: once)
+  const cellY0 = new Map(cellY);
+  let steepMade = null;
+  const steepAll = new Set();
+  for (let pass = 0; pass < (STUCK285_OLD ? 1 : 2); pass++) {
+    const fills = new Map(), walls = new Map(), steepNow = new Set();
+    for (const [k, y] of cellY) {
+      if (pass && !steepMade.has(k)) continue;
+      const i = Math.round(k / K), j = k - i * K;
+      for (let di = -3; di <= 3; di++) for (let dj = pass ? -3 : 0; dj <= 3; dj++) {
+        if (!pass && dj === 0 && di <= 0) continue;   // (each pair once; from a cell made over steep ground, every way)
+        const gx = Math.max(0, Math.abs(di) - 1) * cell, gz = Math.max(0, Math.abs(dj) - 1) * cell;
+        if (Math.max(Math.abs(di), Math.abs(dj)) < 2 || Math.hypot(gx, gz) >= 0.8) continue;   // (touching, or he passes between)
+        const y2 = cellY.get((i + di) * K + j + dj);
+        if (y2 === undefined) continue;
+        const line = new Set();
+        for (let t = 0.1; t < 0.95; t += 0.1) { const ii = Math.round(i + di * t), jj = Math.round(j + dj * t); if ((ii !== i || jj !== j) && (ii !== i + di || jj !== j + dj)) line.add(ii * K + jj); }
+        const yy = Math.min(y, y2);
+        if ([...line].every((kk) => cellY.get(kk) >= yy - 0.04)) continue;   // (rock as high between them already)
+        for (const kk of line) {
+          if (cellY.get(kk) >= yy - 0.04) continue;
+          const ii = Math.round(kk / K), jj = kk - ii * K, px = (ii + 0.5) * cell, pz = (jj + 0.5) * cell;
+          const steep = Math.hypot(H(px + e, pz) - H(px - e, pz), H(px, pz + e) - H(px, pz - e)) / (2 * e) > slope;
+          if (steep && STUCK285_OLD) continue;
+          if (physics.groundAt(px, pz, H(px, pz) + 0.05) > H(px, pz) + 0.03) continue;   // (a brick's floor there: not the rock's ground)
+          // (STUCK-285: ground too steep to stand on between two cells is rock as high as the lower, the highest such ask,
+          //  as between two walls (below): a trough at a rock row's foot, steep and narrower than him, slid him in and held
+          //  him at 0° (Citadel -120.09, -58.46). Its centre's own height is no floor to judge a wall by: he never stands
+          //  there. ?stuck285=old: steep ground left open)
+          //  (At least the rock's highest point drawn over the cell, drawnMax: never under the rock)
+          if (steep) { const yw = Math.max(yy, drawnMax(kk)); if (!(walls.get(kk) >= yw)) { walls.set(kk, yw); steepNow.add(kk); } continue; }
+          if (!pass && !(fills.get(kk) <= yy)) fills.set(kk, yy);   // (the lowest asked: a way over low rock stays a way)
+          // (STUCK-282: two cells that both stand over a step above the gap's own floor are walls: he never stands in a gap
+          //  narrower than him between them, so it is rock as high as the lower — the highest such ask. A lower pair across
+          //  it (a cell at the floor's own level) had kept the gap low, and he stopped at its mouth: Citadel's rocky edges,
+          //  stops between cells 0.55-0.9 m over him. ?stuck282=old: the lowest ask only, as before)
+          if (!STUCK282_OLD && yy - Math.max(H(px, pz), cellY0.get(kk) ?? -Infinity) > STEP_UP && !(walls.get(kk) >= yy)) walls.set(kk, yy);
+        }
+      }
+    }
+    for (const [kk, w] of walls) fills.set(kk, w);
+    let changed = 0;
+    for (const [kk, yy] of fills) {
+      const o = cellY.get(kk);
+      if (o >= yy) continue;
+      cellY.set(kk, yy);   // (a lower rock cell between them raised to it)
+      if (!(o >= yy - 0.005)) changed++;
+    }
+    steepMade = new Set([...steepNow].filter((kk) => cellY.get(kk) > (cellY0.get(kk) ?? -Infinity)));
+    for (const kk of steepMade) steepAll.add(kk);
+    if (!changed || !steepMade.size) break;
+  }
+  // (STUCK-285: a cell filled across steep ground moves the rock's edge onto the slope: where the slope beyond it still
+  //  runs down to it from a bank within a step of its top, under 0.8 m off (two cells across, one askew), that trough is
+  //  the next to hold him (Citadel -121.1, -53.69): rock as high as the cell too, once. Only from those cells: the rest of
+  //  the rock's foot is as it was)
+  const steepCell = (ii, jj) => { const px = (ii + 0.5) * cell, pz = (jj + 0.5) * cell; return Math.hypot(H(px + e, pz) - H(px - e, pz), H(px, pz + e) - H(px, pz - e)) / (2 * e) > slope; };
+  const trough = new Map();
+  for (const k of steepAll) {
+    const y = cellY.get(k), i = Math.round(k / K), j = k - i * K;
+    for (const [di, dj, kmax] of [[1, 0, 2], [-1, 0, 2], [0, 1, 2], [0, -1, 2], [1, 1, 1], [1, -1, 1], [-1, 1, 1], [-1, -1, 1]]) {
+      const run = [];
+      let bank = null;
+      for (let s = 1; s <= kmax + 1; s++) {
+        const ii = i + di * s, jj = j + dj * s, kk = ii * K + jj;
+        if (cellY.has(kk) || !steepCell(ii, jj)) { if (s > 1) bank = { kk, ii, jj }; break; }
+        run.push({ kk, ii, jj });
+      }
+      if (!bank) continue;
+      const bx = (bank.ii + 0.5) * cell, bz = (bank.jj + 0.5) * cell;
+      if ((cellY.get(bank.kk) ?? physics.groundAt(bx, bz, H(bx, bz) + 0.05)) < y - STEP_UP) continue;   // (the far side lower: he slides off it, away)
+      for (const c of run) {
+        const px = (c.ii + 0.5) * cell, pz = (c.jj + 0.5) * cell;
+        if (H(px, pz) >= y - 0.04 || physics.groundAt(px, pz, H(px, pz) + 0.05) > H(px, pz) + 0.03) continue;
+        const yw = Math.max(y, drawnMax(c.kk));   // (as above: never under the rock drawn there)
+        if (!(trough.get(c.kk) >= yw)) trough.set(c.kk, yw);
       }
     }
   }
-  for (const [kk, w] of walls) fills.set(kk, w);
-  for (const [kk, yy] of fills) {
-    const i = Math.round(kk / K), j = kk - i * K; if (!rows.has(j)) rows.set(j, []);
-    const L = rows.get(j), o = L.find((q) => q[0] === i);
-    if (o) o[1] = Math.max(o[1], yy); else L.push([i, yy]);   // (a lower rock cell between them raised to it)
-  }
+  for (const [kk, y] of trough) cellY.set(kk, y);
+  rows.clear();
+  for (const [kk, y] of cellY) { const i = Math.round(kk / K), j = kk - i * K; if (!rows.has(j)) rows.set(j, []); rows.get(j).push([i, y]); }
   let n = 0;
   for (const [j, list] of rows) {
     list.sort((a, b) => a[0] - b[0]);
