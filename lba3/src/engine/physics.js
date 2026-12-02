@@ -578,10 +578,11 @@ export class Physics {
     return s > limit ? { slope: s, dx: -gx / s, dz: -gz / s } : null;
   }
 
-  // Is there a solid brick at this point above height y?
-  blockedAt(x, z, y, r = 0) {
+  // Is there a solid brick at this point above height y? (noGuard: not counting the harbour's unseen lip guards,
+  // island.js lipGuards: the way of a rescue's hop, actors.js findFooting)
+  blockedAt(x, z, y, r = 0, noGuard = false) {
     for (let ni = 0, NL = this.near(x, z); ni < NL.length; ni++) { const c = NL[ni];
-      if (!c.enabled) continue;
+      if (!c.enabled || (noGuard && c.lipGuard)) continue;
       if ((c.top > y + STEP_UP || (c.block && c.top > y + BLOCK_LOW)) && c.bottom < y + 1.6 && this._inside(c, x, z, r)) return true;
     }
     return false;

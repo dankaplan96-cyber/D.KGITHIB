@@ -7,7 +7,7 @@ import { createCharacter, addSilhouette, writeBodyStencil, LOOKS, dressVariant }
 import { TrackRunner } from '../engine/scripts.js';
 import { angleDiff, dampAngle, clamp } from '../engine/math.js';
 import { HeroCombat, COMBAT } from './combat.js';
-import { WATER_FLOOR, GRAVITY, STUCK282_OLD } from '../engine/physics.js';
+import { WATER_FLOOR, GRAVITY, STUCK282_OLD, STUCK288_OLD } from '../engine/physics.js';
 import { SoftParticles } from '../engine/softfx.js';
 import { offScene } from './offscene.js';
 import { SlashTrail } from './slashtrail.js';
@@ -899,12 +899,14 @@ export class Hero extends Actor {
         const a = (i / n) * Math.PI * 2, x = p.x + Math.sin(a) * R, z = p.z + Math.cos(a) * R;
         const gi = P.groundInfo(x, z, p.y + up), g = gi.h;
         if ((g < WATER_FLOOR && !gi.brick) || g > p.y + up || g < p.y - 3) continue;
-        // the hop's way: no rock, post or wall across it, no terrain rising over it
+        // the hop's way: no rock, post or wall across it, no terrain rising over it (STUCK-288: the harbour's unseen lip
+        // guards reach 0.35 m past a rail's end over the bank by the quay's corners: not across a hop up it; they still keep
+        // him off the lip, footingAt)
         const top = Math.max(p.y, g), m = Math.ceil(R / 0.25);
         let clear = true;
         for (let k = 1; k < m && clear; k++) {
           const t = k / m, sx = p.x + (x - p.x) * t, sz = p.z + (z - p.z) * t;
-          if (T.heightAt(sx, sz) > top + 0.4 || P.blockedAt(sx, sz, top + over, r * 0.7)) clear = false;
+          if (T.heightAt(sx, sz) > top + 0.4 || P.blockedAt(sx, sz, top + over, r * 0.7, !STUCK288_OLD)) clear = false;
         }
         if (!clear || !this.footingAt(x, z, g)) continue;
         const s = Math.abs(g - p.y) * 0.3 + (g > p.y ? 0.2 : 0);

@@ -885,7 +885,7 @@ function buildHarbour(W0, root, r) {
   movePtL(W.pierEnd, W.ferry, W.ferry.gangway);   // (CITADEL-ORIG-2: the leg's turned frame)
   W.ferry.heading = PIER_L.a;   // (her heading at the berth: north; the arrival turns her group in the leg's frame)
   const L = W.cargoLift; g.updateMatrixWorld(true); L.cratePierW = pc.localToWorld(L.cratePier.clone());
-  if (!STUCK288_OLD) lipGuards(W0.physics);
+  if (!STUCK288_OLD) lipGuards(W0, W0.physics);
 }
 
 // STUCK-288: every railed sea wall of the harbour (the pier's arm and leg, the quay's face and corners, the platform's
@@ -894,14 +894,15 @@ function buildHarbour(W0, root, r) {
 // Athletic jump's 1.19 m), he came down on it: the rail on one side, the sea on the other, a post at each end. A push
 // off a post ends over the sea and is refused, so he could not walk along it past one, and the last net counts the sea
 // a step away as his way off (actors.js boxedIn): out only by an Athletic jump back over the rail, or into the sea.
-// Now each rail with that lip (floor 0.4 m out, none at its level 0.8 and 1.0 m out, the sea bed under it) has an unseen guard over it, from the rail's
-// inner face to 0.3 m past the wall's face (short of the ferry's side), from 0.3 to 4.2 m over the deck (over a jump off the
-// pier's crates and the hop-pack's 2.4 m; nothing at the wall's foot, 1.4 m or more below, is in it), never stood on,
-// along the rail and over the posts at its ends. Its one way
-// out is landward (physics.js pushX), so a hero found inside it (a save made out there) goes back over the rail. The
-// posts' tops go with it: he cannot stand on them any more. A rail with land beyond it (the quay's corner ends by the
-// shore) keeps its lip. ?stuck288=old: open, as before
-function lipGuards(P) {
+// Now each rail with that lip (floor 0.4 m out, none at its level 0.8 and 1.0 m out, the sea bed under it) has an
+// unseen guard over it, from the rail's inner face to 0.3 m past the wall's face (short of the ferry's side), from 0.3
+// to 4.2 m over the deck (over a jump off the pier's crates and the hop-pack's 2.4 m; nothing at the wall's foot, 1.4 m
+// or more below, is in it), never stood on, along the rail and over the posts at its ends. Its one way out is landward
+// (physics.js pushX), so a hero found inside it goes back over the rail. The posts' tops go with it: he cannot stand on
+// them any more. A rail with land beyond it (the quay's corner ends by the shore) keeps its lip. A save's spot inside a
+// guard loads on the deck (W.lipSpot, main.js applySave: read from the top, a spot at the coping's very edge is the sea
+// bed at the wall's foot). ?stuck288=old: open, as before
+function lipGuards(W, P) {
   for (const c of P.colliders.filter((q) => q.harbourRail)) {
     const y0 = c.top - 1.05, ux = c.cos, uz = -c.sin;   // (the rail's floor; its local x, across it)
     const at = (s, u) => P.groundInfo(c.x + ux * s * u, c.z + uz * s * u, y0 + 0.6);
@@ -913,6 +914,16 @@ function lipGuards(P) {
     const s = out[0], x0 = -0.12, x1 = 0.75, m = (x0 + x1) / 2;   // (across, seaward: the rail's inner face to 0.3 m past the wall's face)
     P.add({ type: 'box', x: c.x + ux * s * m, z: c.z + uz * s * m, hw: (x1 - x0) / 2, hd: c.hd + 0.35, rot: c.rot, top: y0 + 4.2, bottom: y0 + 0.3, noStand: true, seeThrough: true, noBall: true, camSkip: true, noCamOcc: true, pushX: -s, lipGuard: true });
   }
+  W.lipSpot = (at) => {
+    if (!at) return at;
+    let x = at.x, z = at.z;
+    for (let i = 0; i < 2; i++) {
+      const c = P.near(x, z).find((q) => q.lipGuard && P._inside(q, x, z, 0));
+      if (!c) break;
+      const q = P._push(c, x, z, 0.45); x += q.x; z += q.z;
+    }
+    return x === at.x && z === at.z ? at : { ...at, x, z };
+  };
 }
 
 // ------------------------------------------------------------------ the Joint Project's cargo lift
