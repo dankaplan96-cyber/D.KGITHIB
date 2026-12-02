@@ -353,13 +353,14 @@ export async function collect(chs, o = {}) {
   // DUBMAP-283: the lines any of several residents may say (dub-lines.json `shared`: the bump barks, the children's
   // play): one file per cast VOICE and words, spoken as '@<voice>' (voice.js dubOf: a speaker with no file of their own
   // for the words plays their cast voice's, manifest.json `sharedVoice`). A voice whose every speaker of the line already
-  // has their own line with these words needs none
+  // has their own line with these words needs none. (Each key and voice its own group: a bark is said alone, with no
+  // previous_text / next_text; one group per key gave each voice's copy the same words as its neighbours)
   const SH = sharedLines(E, extra.shared || []);
   for (const x of SH.lines) {
     const k = lineKey(x.speaker, x.words);
     if (!chs.includes(x.ch) || seen.has(k) || x.ids.every((id) => seen.has(lineKey(speakerOf('n_' + id).id, x.words)))) continue;
     const name = had.get(x.key + '|' + k) || hadWords.get(k) || x.name;
-    const e = { name, key: x.key, i: x.i, speaker: x.speaker, nameKey: 'n_' + x.speaker, radio: false, words: x.words, ch: x.ch, group: 'shared:' + x.key, at: 0, slot: null, side: x.file, tier: 2, shared: x.ids };
+    const e = { name, key: x.key, i: x.i, speaker: x.speaker, nameKey: 'n_' + x.speaker, radio: false, words: x.words, ch: x.ch, group: 'shared:' + x.key + ':' + x.speaker, at: 0, slot: null, side: x.file, tier: 2, shared: x.ids };
     seen.set(k, e); lines.push(e);
   }
   // previous_text / next_text: only within one conversation (one bracketed list on one source line, one film, the

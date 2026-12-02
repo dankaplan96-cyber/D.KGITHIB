@@ -138,7 +138,7 @@ if (M.packs) {
 
 // one line per speaker (the longest under 90 characters: a few seconds), and a few more
 const pick = {};
-for (const e of L) if (D.voiceOf(C, e.speaker) && M.lines[e.name] && e.words.length < 90 && (!pick[e.speaker] || e.words.length > pick[e.speaker].words.length)) pick[e.speaker] = e;   // (DUB-ALL: a line pending for credits has no file yet)
+for (const e of L) if (!e.shared && D.voiceOf(C, e.speaker) && M.lines[e.name] && e.words.length < 90 && (!pick[e.speaker] || e.words.length > pick[e.speaker].words.length)) pick[e.speaker] = e;   // (DUB-ALL: a line pending for credits has no file yet; DUBMAP-283: a shared line's '@<voice>' is no speaker of the game)
 const sample = Object.values(pick).map((e) => ({ name: e.name, key: e.nameKey, words: e.words, speaker: e.speaker }));
 const BLOCK = sample.find((x) => x.speaker === 'gilbert')?.name;   // (its file answered 404: section 4)
 optional(new RegExp('assets/voice-el/' + BLOCK + '\\.mp3'), 'answered 404 on purpose: a dubbed file that is not there (section 4)');
