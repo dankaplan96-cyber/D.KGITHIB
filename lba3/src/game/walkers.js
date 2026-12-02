@@ -33,6 +33,7 @@ import { dampAngle, rng, clamp } from '../engine/math.js';
 import { spoken } from './i18n.js';
 import { workSpot, workStep, knockStep, storySig, standsAt, STEP_ACTS } from './workhands.js';
 import { POPIN, inSight, live, showing } from './popin240.js';   // (POPIN-240: one rule for "can he see it"; the fade-in)
+import { W298 } from './walk298.js';   // (WALK-298: a calm reaction to the others round it; ?walk298=old as before)
 const DIRECT_ACTS = new Set(['tinker', 'kneelWork', 'kneelLook', 'reach', 'reachHigh', 'tapTurn', 'touchWater', 'setDown', 'potting', 'wipe']);
 
 const DAY = 360;                       // seconds in a resident's "day": stops may keep to part of it (when: [from, to] of 0..1)
@@ -381,7 +382,9 @@ export class Resident extends NPC {
     return (from + 1) % n;
   }
   // it has reached stop s (arrive at its slot): do what the stop says
-  arrived(s, instant = false) {
+  // (far: WALK-298, it stands short of its slot — someone is by it — and the stop is had from there: a free bench is not
+  //  sat on from there, the sit's slide onto the seat would go through whoever stands in front of it)
+  arrived(s, instant = false, far = false) {
     this.path = null; this.job = null; this.stuckT = 0; this.replans = 0; this.vel = 0;
     this.wk = undefined;   // (NO-AIR: the last step up to the stop's thing is still to take: stepTick)
     // (dwellTick: the stop settles before it turns. A hop of under 1.5 m along the same work — Velo from his till to the
@@ -393,7 +396,7 @@ export class Resident extends NPC {
     this.gestT = 1 + this.rnd() * 2;
     if (!stageOk(s, this.W.stage)) this.tmr = Math.min(this.tmr, 0.5 + this.rnd() * 3);   // (it walked here before the town changed: no point staying)
     if (s.pair) { this.st = 'pairwait'; this.waitT = 0; this.W.pair(s.pair).ready.add(this.def.id); this.note('wait for ' + s.pair); return; }
-    if (s.seat && this.canSit() && !this.benchTaken(s.seat)) { this.sitDown(s, instant); return; }
+    if (s.seat && this.canSit() && !this.benchTaken(s.seat) && !far) { this.sitDown(s, instant); return; }
     if (s.door) { this.st = 'knock'; this.tmr = instant ? 0.2 : 0.9; this.angle = this.targetAngle = s.a; this.kGo = instant ? 0 : undefined; this.kIn = 1.1; return; }
     this.st = 'dwell';
     if (s.seat) this.targetAngle = s.seat.a;   // (one who cannot sit stands by the bench, looking where a sitter would)
@@ -529,6 +532,7 @@ export class Resident extends NPC {
     let yx = -uz * side * 0.85 + (dx / d) * 0.35, yz = ux * side * 0.85 + (dz / d) * 0.35;
     const l = Math.hypot(yx, yz) || 1; yx /= l; yz /= l;
     this.yieldV = { x: yx, z: yz }; this.yieldT = 0.8;
+    if (W298.on) this.sAv = this.sV = null;
     this.note('gives way');
   }
   yieldTick(dt) {
@@ -539,7 +543,14 @@ export class Resident extends NPC {
     this.angle = dampAngle(this.angle, Math.atan2(this.yieldV.x, this.yieldV.z), 6, dt);
     const v = dt > 0 ? Math.hypot(this.pos.x - x0, this.pos.z - z0) / dt : 0;
     this.gait += (v - this.gait) * Math.min(1, dt * 8);
-    this.animate(this.gait > 0.12 ? 'walk' : 'idle', dt, this.gait > 0.12 ? this.gait : 0);
+    const walkA = this.walkClip(W298.on);
+    this.animate(walkA ? 'walk' : 'idle', dt, walkA ? this.gait : 0);
+  }
+  // walking or standing, by its pace (WALK-298: with a margin — walk above WALK_ON, stand below WALK_OFF — not at one
+  // threshold, where a pace about it changed the clip every few frames)
+  walkClip(N) {
+    if (!N) return this.gait > 0.12;
+    return (this.walkAn = this.walkAn ? this.gait > W298.WALK_OFF : this.gait > W298.WALK_ON);
   }
 
   // ---------------------------------------------------------------- the frame
@@ -702,7 +713,7 @@ export class Resident extends NPC {
       K = this.wk = null; this.wkTry = false;
       // (first onto the slot itself: a walk ends within a step of it, and the hands are placed from where the stop was set)
       const d0 = Math.hypot(s.x - this.pos.x, s.z - this.pos.z), works = STEP_ACTS.has(this.actAnim(s)) && !(s.seat || s.pair || s.door || s.play || s._gave || s.act === 'warm' || s.slotless);
-      if (works && d0 > 0.04 && d0 < 0.4 && !this._onSlot) { this._onSlot = true; this.wk = { x: s.x, z: s.z, in: 0, go: true, back: false, slot: true }; return this.stepTick(dt, s); }
+      if (works && d0 > 0.04 && d0 < 0.4 && !this._onSlot && (!W298.on || this.bodyFree(s.x, s.z))) { this._onSlot = true; this.wk = { x: s.x, z: s.z, in: 0, go: true, back: false, slot: true }; return this.stepTick(dt, s); }
       this._onSlot = false;
       // (where to, is looked for only once it is seen stood down at the slot — dwellTick: what is drawn there is read, and
       //  a place nobody looks at is not drawn. Known from an earlier visit: at once)
@@ -745,7 +756,12 @@ export class Resident extends NPC {
     //  and turns 1.2 s later, a turn of its own (the rig's stepping turn). A small turn (< 0.3 rad) goes on at once)
     const dh = this.distTo(h), want = dh < 3.0 && !s.act?.match(/tend|water|draw|warm/) ? this.angleTo(h) : this.targetAngle;
     const settling = this.game.time - (this.arrivedAt ?? -9) < 1.2 && want != null && Math.abs(Math.atan2(Math.sin(want - this.angle), Math.cos(want - this.angle))) > 0.3;
-    if (want != null && !settling) this.angle = dampAngle(this.angle, want, 4, dt);
+    if (want != null && !settling) {
+      // (WALK-298 follow-up, the tester: "more natural movement": a stop's big turn — 170° to face the bench's way — began at
+      //  12 rad/s, a spin on the spot; now at most STAND_TURN rad/s, about half a turn a second; a small one as before)
+      const a0 = this.angle; this.angle = dampAngle(this.angle, want, 4, dt);
+      if (W298.on) { const d = Math.atan2(Math.sin(this.angle - a0), Math.cos(this.angle - a0)), m = W298.STAND_TURN * dt; if (Math.abs(d) > m) this.angle = a0 + Math.sign(d) * m; }
+    }
     // in the way of a door or of someone the story put here: move on soon
     this.tmr -= dt;
     this.keepClear(dt, s);
@@ -912,16 +928,20 @@ export class Resident extends NPC {
     // (the first point is the cell it started in: skip it when it is behind)
     if (pts.length > 1 && Math.hypot(pts[0].x - this.pos.x, pts[0].z - this.pos.z) < 0.9) this.wi = 1;
     this.st = 'walk'; this.stuckT = 0; this.noPath = 0; this.lastPos = { x: this.pos.x, z: this.pos.z, t: this.game.time }; this.waitT = 0;
+    this.sAv = null; this.sV = null; this.heldT = 0; this.heldTaken = false; this.walkAn = this.gait > W298.WALK_ON;   // (WALK-298: its steering round others starts afresh)
   }
   // along the path to the stop's slot, round whoever is in the way
   walkTick(dt, tier) {
-    const g = this.game, P = g.physics, W = this.W, s = this.stop, path = this.path;
+    const g = this.game, P = g.physics, W = this.W, s = this.stop, path = this.path, N = W298.on;
     if (!path) { this.st = 'dwell'; return; }
     while (this.wi < path.length - 1 && Math.hypot(path[this.wi].x - this.pos.x, path[this.wi].z - this.pos.z) < 0.55) this.wi++;
     const last = this.wi >= path.length - 1;
     const bx = last ? s.x : path[this.wi].x, bz = last ? s.z : path[this.wi].z;
     const gx = bx - this.pos.x, gz = bz - this.pos.z, d = Math.hypot(gx, gz);
     if (last && (d < 0.35 || (d < 0.6 && this.stuckT > 0.7))) { this.arrived(s); return; }   // (held up a step short of its slot by a bench's edge or a bin: that is the stop)
+    // (WALK-298: its stop is right by someone — the bench it walks to is taken, the sitter in front of it; another stands on
+    //  its slot — and it can come no nearer: it stands where it is, as at its stop. Not at a door: it waits for the doorway)
+    if (N && last && this.heldT > (s.door ? 6 : W298.HOLD) && (d < W298.STOP_R || (this.heldTaken && d < W298.TAKEN_R))) { this.arrived(s, false, true); return; }
     // it steers for a point a little way ahead on the route's own line (not for the corner itself): after a sidestep round
     // someone it comes back to the line the route was checked along, instead of cutting across whatever lies between
     const ax0 = this.wi > 0 ? path[this.wi - 1].x : this.walkFrom.x, az0 = this.wi > 0 ? path[this.wi - 1].z : this.walkFrom.z;
@@ -934,7 +954,7 @@ export class Resident extends NPC {
     const ux = dx / dl, uz = dz / dl;
     // ------------------------------------------------ avoidance: the right-hand rule (everyone sidesteps the same way, so
     // two who meet head on pass), room round everyone, slow or wait when someone stands in the way
-    let ax = 0, az = 0, slow = 1, blocked = false;
+    let ax = 0, az = 0, slow = 1, blocked = false, mx = 0, mz = 0;   // (WALK-298: m: round the other residents, eased below)
     for (const b of W.others(this, _others)) {
       const rx = this.pos.x - b.pos.x, rz = this.pos.z - b.pos.z, dd = Math.hypot(rx, rz);
       const rr = (this.bodyR || 0.45) + (b.bodyR ?? b.radius ?? 0.45) + (b.isHero ? 0.75 : b.ambient ? 0.35 : 0.8), reachD = rr + 1.1;
@@ -949,45 +969,87 @@ export class Resident extends NPC {
         //  bench and stuck); two walking residents keep the one rule, so two who meet head on pass. The side is chosen once,
         //  as it comes up to them along its route, and kept while they stay in its way: chosen again from where it has stepped
         //  to, it turned back and forth, wedged between Twinsen and Gilbert by the well)
+        // (WALK-298: round another resident, walking ones too, the side is kept while it passes; with the same room both
+        //  ways, the side away from them — the right-hand rule's side could be the one they stand on, and the step
+        //  aside then went straight at them. Two who meet head on see each other on the same side, so they still pass)
         let side = 1;
-        if (!b.ambient || b.st !== 'walk') {
+        if (!b.ambient || b.st !== 'walk' || N) {
           const ms = (this.passSides ||= new Map());
           let mem = ms.get(b);
+          const away = () => ((b.pos.x - this.pos.x) * -uz + (b.pos.z - this.pos.z) * ux > 0.15 ? -1 : 1);
           if (mem && g.time - mem.t < 1.0) side = mem.side;
+          else if (N && b.ambient && b.st === 'walk') side = away();
           else {
             const me = this.bodyR || 0.45, o = (b.bodyR ?? b.radius ?? 0.45) + me + 0.1, y = this.pos.y + 0.05;
             const crowd = (sd) => { let n = 0; for (let k = 1; k <= 2; k++) { const px = b.pos.x - uz * o * k * sd, pz = b.pos.z + ux * o * k * sd;
               if (P.blockedAt(px, pz, y, me)) n += 2;
               for (const c of _others) if (c !== b && !c.ambient && Math.hypot(c.pos.x - px, c.pos.z - pz) < me + (c.bodyR ?? c.radius ?? 0.45) + 1.3) n += 2; } return n; };   // (a person by it as much as a wall: it keeps a berth of 0.8 m from them, and half a metre more to pass between)
-            if (crowd(1) > crowd(-1)) side = -1;
+            const c1 = crowd(1), c2 = crowd(-1);
+            if (c1 > c2) side = -1;
+            else if (N && b.ambient && c1 === c2) side = away();
           }
           if (mem) { mem.side = side; mem.t = g.time; } else ms.set(b, { side, t: g.time });   // (WC-4: kept, not made anew each frame)
         }
-        ax += -uz * w * 1.7 * side; az += ux * w * 1.7 * side;
+        if (N && b.ambient) { mx += -uz * w * 1.7 * side; mz += ux * w * 1.7 * side; } else { ax += -uz * w * 1.7 * side; az += ux * w * 1.7 * side; }
         const gap = dd - rr;
         // (the hero and the story's people it waits for; another resident standing about it just steps round, slowly)
         if (ahead > 0.55 && gap < 1.0) { slow = Math.min(slow, Math.max(b.ambient ? 0.45 : 0, clamp(gap / 1.0, 0.0, 1))); if (gap < 0.3 && !b.ambient) blocked = true; }
       }
-      ax += (rx / dd) * w * 0.9; az += (rz / dd) * w * 0.9;
+      if (N && b.ambient) { mx += (rx / dd) * w * 0.9; mz += (rz / dd) * w * 0.9; } else { ax += (rx / dd) * w * 0.9; az += (rz / dd) * w * 0.9; }
     }
+    // (WALK-298: the reaction to the other residents is eased over TAU s; the route's own way, and the way round the hero
+    //  and the story's people — BENCHES-1's, as before — are not)
+    if (N) { const S = this.sAv || (this.sAv = { x: mx, z: mz }), k = 1 - Math.exp(-dt / W298.TAU); S.x += (mx - S.x) * k; S.z += (mz - S.z) * k; ax += S.x; az += S.z; }
     let vx = ux + ax, vz = uz + az;
     const vl = Math.hypot(vx, vz) || 1; vx /= vl; vz /= vl;
     // never into someone's reach: the hero's and the story's people (they stand where they are put), and never into another resident (SOLID-NPC); no component of the
     // move goes toward them inside 1.15 m, and inside 0.95 m it steps back
+    // (WALK-298: the rule comes in over a band of BAND m outside that line, not at it: switched on and off as it walked
+    //  along someone's rim, the way it wanted to go jumped from frame to frame. The bodies themselves are kept apart by
+    //  moveClear, at the girths, as before)
+    let nearD = 1e9, nbx = 0, nbz = 0, nb = null, nbHard = 0;   // (WALK-298: the nearest body that holds it, and the way from it to this one)
+    const BAND = N ? W298.BAND : 0;
     for (const b of _others) {
       const rx = this.pos.x - b.pos.x, rz = this.pos.z - b.pos.z, dd = Math.hypot(rx, rz), hard = (this.bodyR || 0.45) + (b.bodyR ?? b.radius ?? 0.45) + (b.ambient ? 0.05 : 0.3);
-      if (dd >= hard || dd < 1e-3) continue;
-      const nx = rx / dd, nz = rz / dd, into = -(vx * nx + vz * nz);
-      if (into > 0) { vx += nx * into; vz += nz * into; }
+      if (dd >= hard + BAND || dd < 1e-3) continue;
+      if (dd >= hard && !b.ambient) continue;   // (the band: round another resident only)
+      const nx = rx / dd, nz = rz / dd, into = -(vx * nx + vz * nz), f = N && b.ambient ? Math.min(1, (hard + BAND - dd) / BAND) : 1;
+      if (into > 0) { vx += nx * into * f; vz += nz * into * f; }
       if (dd < hard - 0.15) { vx += nx * 0.7; vz += nz * 0.7; }
+      if (N && dd < hard && dd < nearD) { nearD = dd; nbx = nx; nbz = nz; nb = b; nbHard = hard; }
     }
-    let sp = this.speed * slow * (last ? clamp(d / 1.2, 0.35, 1) : 1);
+    // (WALK-298: the rule above can leave next to nothing of the way it wants to go — it was heading straight at someone. Its
+    //  heading is not turned to what is left over (that direction is noise: it flipped back and forth ~10 times a second).
+    //  At its stop it stands (held); on the way it slides round them on its side)
+    let held = false;
+    if (N) {
+      if (Math.hypot(vx, vz) < W298.COLLAPSE && nb) {
+        // (its slot itself is in their way — the bench's slot, its sitter in front of it: no way round leads there)
+        const taken = last && Math.hypot(s.x - nb.pos.x, s.z - nb.pos.z) < nbHard + 0.1;
+        if (last && (d < W298.STOP_R || (taken && d < W298.TAKEN_R))) { held = true; this.heldTaken = taken; }
+        else {
+          // (along their rim: the way that goes on toward its route; straight at them, the side it chose to step to)
+          const sd = this.passSides?.get(nb)?.side ?? 1, qx = -uz * sd, qz = ux * sd;
+          let t1x = -nbz, t1z = nbx; const du = t1x * ux + t1z * uz;
+          if (du < -0.1 || (Math.abs(du) <= 0.1 && t1x * qx + t1z * qz < 0)) { t1x = -t1x; t1z = -t1z; }
+          vx = t1x; vz = t1z;
+        }
+      }
+      this.heldT = held ? (this.heldT || 0) + dt : Math.max(0, (this.heldT || 0) - dt * 0.5);
+      // (and the way it heads is eased over TAU_V s: what it answers is where it means to go, not each frame's sum)
+      const V = this.sV || (this.sV = { x: vx, z: vz }), k = 1 - Math.exp(-dt / W298.TAU_V);
+      V.x += (vx - V.x) * k; V.z += (vz - V.z) * k;
+    }
+    let sp = held ? 0 : this.speed * slow * (last ? clamp(d / 1.2, 0.35, 1) : 1);
     if (blocked) { this.waitT += dt; if (this.waitT > 3) sp = Math.max(sp, this.speed * 0.45); }   // (it eases round after a while)
     else this.waitT = Math.max(0, this.waitT - dt);
     this.vel += (sp - this.vel) * Math.min(1, dt * 4);
     // ------------------------------------------------ move by the game's own collision rules
-    const x0 = this.pos.x, z0 = this.pos.z, want = Math.atan2(vx, vz);
-    this.angle = dampAngle(this.angle, want, 7, dt);
+    const x0 = this.pos.x, z0 = this.pos.z, want = !N ? Math.atan2(vx, vz) : held || Math.hypot(this.sV.x, this.sV.z) < 0.25 ? this.angle : Math.atan2(this.sV.x, this.sV.z);
+    if (N) {   // (WALK-298: and turns no faster than MAX_TURN rad/s — a walking person's turn, not a snap round)
+      const a1 = dampAngle(this.angle, want, 7, dt), da = Math.atan2(Math.sin(a1 - this.angle), Math.cos(a1 - this.angle)), m = W298.MAX_TURN * dt;
+      this.angle += clamp(da, -m, m);
+    } else this.angle = dampAngle(this.angle, want, 7, dt);
     const dAng = Math.abs(Math.atan2(Math.sin(want - this.angle), Math.cos(want - this.angle)));
     const align = Math.max(0.15, Math.cos(Math.min(1.4, dAng)));
     const step = this.vel * dt * align;
@@ -995,10 +1057,13 @@ export class Resident extends NPC {
     P.fall(this, dt);
     const v = dt > 0 ? Math.hypot(this.pos.x - x0, this.pos.z - z0) / dt : 0;
     this.gait += (v - this.gait) * Math.min(1, dt * 8);
-    this.animate(this.gait > 0.12 ? 'walk' : 'idle', dt, this.gait > 0.12 ? this.gait : 0);
-    if (this.W.debug) this.dbg = { slow: +slow.toFixed(2), blocked, sp: +sp.toFixed(2), v: +v.toFixed(2), d: +d.toFixed(2), wi: this.wi, n: path.length, stuck: +this.stuckT.toFixed(1), vel: +this.vel.toFixed(2) };   // (tests: what it was doing)
+    const walkA = this.walkClip(N);
+    this.animate(walkA ? 'walk' : 'idle', dt, walkA ? this.gait : 0);
+    if (this.W.debug) this.dbg = { slow: +slow.toFixed(2), blocked, sp: +sp.toFixed(2), v: +v.toFixed(2), d: +d.toFixed(2), wi: this.wi, n: path.length, stuck: +this.stuckT.toFixed(1), vel: +this.vel.toFixed(2), held, want: +want.toFixed(3) };   // (tests: what it was doing)
     // ------------------------------------------------ stuck: it wants to go and does not get anywhere
-    if (sp > 0.3 * this.speed && v < 0.25 * sp && !blocked) this.stuckT += dt; else this.stuckT = Math.max(0, this.stuckT - dt * 0.5);
+    // (WALK-298: wanting to go is any pace it asks for, not only above 0.3 of its own: slowed for someone in its way and on
+    //  the last metre to its stop it asked for less, and never counted as stuck — it stayed there for good)
+    if (sp > (N ? 0.12 : 0.3) * this.speed && v < 0.25 * sp && !blocked) this.stuckT += dt; else this.stuckT = Math.max(0, this.stuckT - dt * 0.5);
     if (this.stuckT > 1.4) this.unstick();
   }
   // SOLID-NPC: a step by the physics that never takes it into anyone's body (the hero's, the story's people's, another
@@ -1044,6 +1109,14 @@ export class Resident extends NPC {
     }
     return d;
   }
+  // WALK-298: is (x, z) clear of everyone's body (the hero's, the story's people's, the other residents': SOLID-NPC's girths)?
+  bodyFree(x, z) {
+    const me = this.bodyR || 0.45, W = this.W, h = this.game.hero, hit = (b, R) => Math.hypot(b.pos.x - x, b.pos.z - z) < me + R - 0.01;
+    if (hit(h, h.radius)) return false;
+    for (const n of W.statics) if (hit(n, n.bodyR ?? n.radius ?? 0.45)) return false;
+    for (const r of W.res) if (r !== this && r.present && !r.away && !r.inside && hit(r, r.bodyR ?? 0.45)) return false;
+    return true;
+  }
   // standing about (not seated, not walking: a stop, a chat, a wait), it steps out of another resident it overlaps, at a
   // shuffle (two whose stops lie close stand side by side, not inside each other); through the physics
   separate(dt) {
@@ -1081,8 +1154,10 @@ export class Resident extends NPC {
       // (POLISH: only to a point the camera can't see either — the first such point along the way, or the stop. Before,
       //  after five replans it was put on the next point even in view: a child seen sliding 30 m across the plaza)
       let q = null;
-      if (path) for (let i = this.wi; i < path.length; i++) { const p = path[i]; if (Math.hypot(p.x - this.pos.x, p.z - this.pos.z) > 2.5 && W.unseen(p.x, p.z, this.pos.y)) { q = p; break; } }
-      if (!q && W.unseen(s.x, s.z, this.pos.y)) q = s;
+      // (WALK-298: and nobody's body there — a bench's slot with its sitter in front of it was one)
+      const free = (x, z) => !W298.on || this.bodyFree(x, z);
+      if (path) for (let i = this.wi; i < path.length; i++) { const p = path[i]; if (Math.hypot(p.x - this.pos.x, p.z - this.pos.z) > 2.5 && W.unseen(p.x, p.z, this.pos.y) && free(p.x, p.z)) { q = p; break; } }
+      if (!q && W.unseen(s.x, s.z, this.pos.y) && free(s.x, s.z)) q = s;
       if (q) {
         this.pos.set(q.x, g.physics.groundAt(q.x, q.z, this.groundHint(q.x, q.z)), q.z);
         this.sync();

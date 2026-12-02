@@ -9,8 +9,11 @@
 //   game.fit.frame(real)   every displayed frame (real: seconds since the last one)
 //   game.fit.state()       for tests and the benchmark: { settle, windows, slow, last, told }
 import { t } from '../game/i18n.js';
+import { Q294 } from './quality294.js';
 export const SETTLE = 15, WINDOW = 10;
-const NEXT = { high: 'medium', medium: 'low' };
+// (QUALITY-294 with MENU-295's menu, Low / Balanced / High: the next chip down — High → Balanced, Balanced → Low, a stored
+//  Medium (no chip) → Low; never a preset the menu doesn't show. `?quality294=old`: High → Medium → Low, as before)
+const NEXT = Q294 ? { high: 'balanced', balanced: 'low', medium: 'low' } : { high: 'medium', medium: 'low' };
 
 export class FitWatch {
   constructor(game) { this.g = game; this.settle = 0; this.t = 0; this.n = 0; this.slow = 0; this.windows = 0; this.last = null; }

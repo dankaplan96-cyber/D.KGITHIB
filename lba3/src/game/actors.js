@@ -7,7 +7,7 @@ import { createCharacter, addSilhouette, writeBodyStencil, LOOKS, dressVariant }
 import { TrackRunner } from '../engine/scripts.js';
 import { angleDiff, dampAngle, clamp } from '../engine/math.js';
 import { HeroCombat, COMBAT } from './combat.js';
-import { WATER_FLOOR, GRAVITY, STUCK282_OLD, STUCK288_OLD } from '../engine/physics.js';
+import { WATER_FLOOR, GRAVITY, STUCK282_OLD, STUCK288_OLD, STUCK301_OLD } from '../engine/physics.js';
 import { SoftParticles } from '../engine/softfx.js';
 import { offScene } from './offscene.js';
 import { SlashTrail } from './slashtrail.js';
@@ -459,7 +459,10 @@ export class Hero extends Actor {
       // (STUCK-282: wedged — he stands in what stops him, dropped into a slot narrower than him off a wall's or a crate's
       //  top, STUCK-SWEEP 4b — and no footing with a clear way: the hop may go over what is across its way up to 0.6 m
       //  higher than a step, onto ground within 3 m; never for a pocket he stands clear in, a cell or a cage)
-      else if ((H.t += dt) > 2) { H.t = 0; if (this.boxedIn()) { const f = this.findFooting() || this.findFooting(2.6, 4) || (!STUCK282_OLD && g.physics.overlapAt(this.pos.x, this.pos.z, this.pos.y, this.radius) > 0.05 ? this.findFooting(1.2, 3, 0.6) : null); if (f) this.hopTo(f); } }
+      // (PIER-301, ORDER-111's pier pocket: inside a harbour lip guard — outside the pier's rail, only ever put there, as a
+      //  probe does — the sea a step off reads as a way out, so boxedIn says no; game.unwedge takes him over the rail
+      //  onto the deck, as a save loaded there does)
+      else if ((H.t += dt) > 2) { H.t = 0; const P2 = g.physics, inLip = !STUCK301_OLD && P2.near(this.pos.x, this.pos.z).some((c) => c.lipGuard && P2.stops(c, this.pos.y) && P2._inside(c, this.pos.x, this.pos.z, 0)); if (inLip && g.unwedge?.()) { /* on the deck */ } else if (this.boxedIn()) { const f = this.findFooting() || this.findFooting(2.6, 4) || (!STUCK282_OLD && g.physics.overlapAt(this.pos.x, this.pos.z, this.pos.y, this.radius) > 0.05 ? this.findFooting(1.2, 3, 0.6) : null); if (f) this.hopTo(f); } }
     } else if (this.stuckAt) { this.stuckAt.x = this.pos.x; this.stuckAt.z = this.pos.z; this.stuckAt.t = 0; }
     this.speed = Math.hypot(this.pos.x - this.prevPos.x, this.pos.z - this.prevPos.z) / Math.max(dt, 1e-4);
     {

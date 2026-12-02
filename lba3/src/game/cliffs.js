@@ -16,7 +16,7 @@
 // face (the old U ran along the cliff on every quad: thin stripes on the side faces). tests/rocks.mjs.
 import * as THREE from 'three';
 import { rng } from '../engine/math.js';
-import { STUCK282_OLD, STUCK285_OLD, STUCK287_OLD, STEP_UP } from '../engine/physics.js';
+import { STUCK282_OLD, STUCK285_OLD, STUCK287_OLD, STUCK111_OLD, STEP_UP } from '../engine/physics.js';
 
 const TEX = 0.32;   // texture repeats per metre (as before)
 const STACK2 = 6, STACK3 = 10;   // rock heights (m) over which a rock is a stack of two, of three chunks
@@ -510,6 +510,15 @@ export function stoneColumnGeometry(seed, depth, groundY = () => -1e9) {
 // STUCK-287: the trough at the rock's foot walled off (rockFootColliders): [x0, x1, z0, z1], world metres; the wall's
 // top over the highest ground round it: over his jump's reach (actors.js JUMP, 1.19 m, and a step, 0.55)
 const TROUGH287 = [[-62.7, -59.4, -83.5, -82.5]], WALL287 = 1.9;
+// ORDER-111 (the desktop's stuck walk by keys, STUCK-HAND-108): a ravine north of the toe wall, under the plateau's rim
+// (Citadel x -122.8..-119.85, z -64.95..-62.7). Off the rim (11.1-11.4) the ground drops 3-4 m in slopes too steep to
+// stand on, into a pocket of three flat cells at 7.5-7.9 (-122.6..-122.3, -63.9..-63.2) ringed by those slopes and the
+// toe rock (9.7-11.9) to the west, its only other side a steep fall to the sea. He slid in from the rim and no key took
+// him out in Normal (16 tries, under 0.2 m each); in Athletic only a jump into the sea. The camera looked down into the
+// rock. As TROUGH287: the steep cells are invisible walls over his jump's reach above the highest ground round them, and
+// here the pocket's floor too (a cell more than PIT111 under that ground: no floor walled in), so he walks along the rim
+// and never drops in. A save made in it loads him onto the floor round it (outAnyFloor). ?stuck111=old: open
+const RAVINE111 = [[-122.8, -119.85, -64.95, -62.7]], PIT111 = 3.0;
 // FEET-66B: the cliff rocks stand out onto walkable ground at a cliff's foot and its rim (a toe, a crag proud of the
 // rim); with no collider he walked into them, up to 0.6 m of rock over his feet. Every 0.33 m cell of walkable ground
 // (terrain not steeper than the walk allows, physics.js steepAt's limit; no floor of a brick over the rock there) with
@@ -657,13 +666,17 @@ export function rockFootColliders(mesh, terrain, physics, { cell = 0.33, slope =
   //  in STUCK-285 and dropped. A save made in the trough loads him out onto any floor round it (outAnyFloor: main.js
   //  unwedge). ?stuck287=old: open)
   const walls287 = [];
-  if (!STUCK287_OLD) for (const [x0, x1, z0, z1] of TROUGH287) {
+  if (!STUCK287_OLD) for (const [x0, x1, z0, z1, pit] of [...TROUGH287, ...(STUCK111_OLD ? [] : RAVINE111.map((r) => [...r, PIT111]))]) {
     const wall = new Map();
     let hi = -Infinity, lo = Infinity;
     for (let ii = Math.floor(x0 / cell) - 1; ii <= Math.floor(x1 / cell) + 1; ii++) for (let jj = Math.floor(z0 / cell) - 1; jj <= Math.floor(z1 / cell) + 1; jj++) {
       const kk = ii * K + jj, px = (ii + 0.5) * cell, pz = (jj + 0.5) * cell;
       hi = Math.max(hi, cellY.get(kk) ?? H(px, pz));   // (the highest ground in and round it: the rim)
-      if (px < x0 || px > x1 || pz < z0 || pz > z1 || cellY.has(kk) || !steepCell(ii, jj)) continue;
+    }
+    for (let ii = Math.floor(x0 / cell) - 1; ii <= Math.floor(x1 / cell) + 1; ii++) for (let jj = Math.floor(z0 / cell) - 1; jj <= Math.floor(z1 / cell) + 1; jj++) {
+      const kk = ii * K + jj, px = (ii + 0.5) * cell, pz = (jj + 0.5) * cell;
+      // (ORDER-111: with `pit`, a flat cell far under the rim is walled as well: the pocket's floor)
+      if (px < x0 || px > x1 || pz < z0 || pz > z1 || cellY.has(kk) || !(steepCell(ii, jj) || (pit && H(px, pz) < hi - pit))) continue;
       lo = Math.min(lo, H(px, pz));
       if (!wall.has(jj)) wall.set(jj, []);
       wall.get(jj).push(ii);

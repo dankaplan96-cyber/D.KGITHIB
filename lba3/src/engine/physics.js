@@ -21,6 +21,11 @@ export const STUCK287_OLD = STUCK285_OLD || (typeof location !== 'undefined' && 
 // STUCK-288 escape: ?stuck288=old (or any above) leaves the harbour's sea-wall lips outside the rails open and the cargo
 // lift's crate without a collider, as they were
 export const STUCK288_OLD = STUCK287_OLD || (typeof location !== 'undefined' && /[?&]stuck288=old\b/.test(location.search));
+// STUCK-111 escape: ?stuck111=old (or any above) leaves the ravine pocket under the toe wall (Citadel -122.3, -63.9) open
+// and the depot's breakable crate askew by the fence, as they were
+export const STUCK111_OLD = STUCK288_OLD || (typeof location !== 'undefined' && /[?&]stuck111=old\b/.test(location.search));
+// PIER-301 escape: ?stuck301=old (or any above): the last net (actors.js) does not lift him out of a harbour lip guard
+export const STUCK301_OLD = STUCK111_OLD || (typeof location !== 'undefined' && /[?&]stuck301=old\b/.test(location.search));
 export const WATER_FLOOR = -0.35; // deeper than this counts as sea (blocked)
 export const MAX_SLOPE = 1.1;     // steepest walkable terrain (rise / run)
 export const BLOCK_LOW = 0.12;   // a `block` collider lower than this over the feet is stepped over (it is under them)

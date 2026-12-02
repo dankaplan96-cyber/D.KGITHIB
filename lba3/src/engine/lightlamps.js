@@ -100,7 +100,8 @@ function dayBulbs(A, k) {
   for (const m of A.bulbs) { m.emissiveIntensity = m.userData.e289 * f; DIM289.add(m); }
 }
 export const LAMP_MAX = 16;
-const LAMP_K = { high: 16, medium: 8, low: 0 }, LAMP_KIN = { high: 6, medium: 4, low: 0 };
+// (QUALITY-294: Balanced half way, 12 outdoors and 5 in a room: each lamp in the term is a loop step for every lit pixel)
+const LAMP_K = { high: 16, balanced: 12, medium: 8, low: 0 }, LAMP_KIN = { high: 6, balanced: 5, medium: 4, low: 0 };
 export const LAMPU = { lsLamp: { value: new Float32Array(LAMP_MAX * 8) }, lsLampN: { value: new Float32Array(4) } };
 if (LAMP252 && typeof window !== 'undefined') window.__lamp252 = { n: () => LAMPU.lsLampN.value[0], U: LAMPU };   // (the shots tool and tests read it)
 export const LAMP_PARS = `\nuniform vec4 lsLamp[ ${LAMP_MAX * 2} ];\nuniform vec4 lsLampN;\n`;

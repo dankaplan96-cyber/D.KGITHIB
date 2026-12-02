@@ -33,7 +33,7 @@ export const STR = {
     sound_hint: '♪ Click or press any key for sound',
     language: 'Language', auto_controls: 'Controls by Device', ac_on: 'Auto', ac_off: 'Off', control_scheme: 'Movement', ctrl_modern: 'Modern', ctrl_classic: 'Classic (LBA2)',
     visual: 'Look', vis_2026: 'LBA3', vis_1997: 'Retro 1997',
-    quality: 'Graphics', q_auto: 'Auto', q_high: 'High', q_medium: 'Medium', q_low: 'Low',
+    quality: 'Graphics', q_auto: 'Auto', q_high: 'High', q_balanced: 'Balanced', q_medium: 'Medium', q_low: 'Low',
     fps_label: 'Frame Rate', fps_auto: 'Unlimited', fps_60: '60', fps_30: '30',
     camera: 'Camera', cam_lba: 'Fixed (LBA2)', cam_follow: 'Follow', cam_free: 'Free', cam_dist: 'Camera Distance', cd_near: 'Near', cd_medium: 'Medium', cd_far: 'Far',
     hud: 'HUD', hud_lba: 'Minimal (LBA2)', hud_modern: 'Always on',

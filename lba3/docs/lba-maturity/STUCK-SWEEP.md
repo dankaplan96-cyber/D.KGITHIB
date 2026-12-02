@@ -716,6 +716,93 @@ between two sunk crates, the same in both modes). None dropped.
 `QS='&stuck288=old'` for the A/B); `SERVE=1 KIND=rooms node tests/stuck-sweep.mjs`; `SERVE=1 KIND=outdoor node
 tests/stuck-sweep.mjs` (add `QS='&stuck287=old'` for item 1's A/B).
 
+## 4g. ORDER-111 (2.12): the two spots the desktop's walk by keys found (STUCK-HAND-108)
+
+**Evidence:** real GPU (GTX 1050, Chrome), on the desktop; the 8-heading probe (`lba3-bench/hw82/pier108.mjs`: put there,
+then Up held 2 s per heading, walking and jumping, Athletic and Normal); the Citadel patches and the full sweep below.
+**Escape:** `?stuck111=old` (chained after STUCK288's: any older escape sets it too) puts both changes back.
+
+### 1. The ravine under the plateau's rim, north of the toe wall (Citadel -122.33, 7.6, -63.87)
+
+**Cause** (a 0.33 m map of the ground and colliders, `grid111.mjs`):
+- Off the rim (11.1–11.4), the ground drops 3–4 m in slopes too steep to stand on.
+- They end in a pocket of three flat cells at 7.5–7.9 (-122.6..-122.3, -63.9..-63.2).
+- Round the pocket: those slopes on two sides, the toe rock to the west (9.7–11.9), and on the last side a steep fall to
+  the sea.
+- He slid in from the rim. In Normal no key moved him (16 tries, under 0.2 m each). In Athletic only a jump took him out,
+  into the sea. The camera looked down into the rock.
+- The sweep never reached the pocket (0 trapped in both modes): it walks in from the rim and stops at the slope.
+
+**Fix** (`cliffs.js rockFootColliders`, `RAVINE111`):
+- As STUCK-287's trough: every steep cell in x -122.8..-119.85, z -64.95..-62.7 is an invisible wall 1.9 m over the
+  highest ground round it (top 15.2).
+- With `pit` (PIT111 = 3 m), so are the pocket's flat cells, the ones more than 3 m under that ground. The plateau's
+  edge cells at 11.1 stay walkable.
+- The walls are `noStand`, `seeThrough`, `noBall`, `camSkip`, `noCamOcc`, `outAnyFloor`. He walks along the rim now.
+
+**Counts and probes:**
+- **Patch** (`AT=-121.5,-65.5 MAXR=8`):
+  - before: 458 cells, 1 notch, 0 trapped;
+  - after: 441 cells, 2 notches, 0 trapped;
+  - PASS both.
+- **The new notch, (-120.45, 12.61, -62.48), 68°:** a toe top between the new wall and a 0.67 m higher toe cell, listed
+  and not judged. The 8-heading probe walks out of it at 0°, 45° and 90°, both behaviours.
+- **The old pocket, probed after:** put inside the new wall he stays (a probe only: no walk, drop or jump reaches it now).
+- **A save made there:** it loads him in the square, in both modes alike: the game's own safe spot.
+
+### 2. The depot's lane along the south fence (Citadel -71.2, -77.43)
+
+**Cause:**
+- The fifth breakable crate (`island.js CRATES`, at -70, -76) stood askew 1.3 m off the fence, east of the two stacks
+  STUCK-282 squared.
+- It made a lane along the fence, a dead end whose corners held him: 10 of 16 tries, out only by heading back.
+
+**Fix:**
+- That crate is square against the fence now (-71.1, -77.3, 8 cm off its collider), against the east stack. The lane's
+  mouth is shut, and the fence beyond it is open yard.
+- Its place in the list is kept (saves store broken crates by index). The stacks' walkable tops are unchanged.
+
+**Counts and probes:**
+- **Patch** (`AT=-71,-76 MAXR=6`): after, 226 cells, 0 notches, 0 trapped, PASS. The patch's "before" run seeded no cell
+  (0 reached), so it is not a comparison.
+- **Probe after,** at the old corner (-74.54, -72.86): out in 10 of 16 tries, as before (a corner of the yard, not the
+  lane). At (-71.2, -77.43), the new crate stands where he was put; the probe pushed him out past the fence (a teleport
+  only, not a path).
+
+### 3. The pier pocket (-127.14, 1.82, 49.44), re-checked on this head (with STUCK-288's guards): it still holds him
+
+- **Normal:** 0 m in 16 of 16 tries.
+- **Athletic:** out by a jump in 7 of 8 headings, and by walking to the south-east (1.6–3.6 m).
+- **What holds him:** the 0.4 m strip of the pier's edge (top 1.82) outside the rail, between the crate stack's thin side
+  box (x -126.65, top 2.8), the posts at z 48.35 and 50.57 (top 2.85) and the edge, where the rail's collider is off
+  (`gap`).
+- **Also seen:** Xil stands right by it during her talk.
+- Not fixed here (STUCK-288's area).
+
+### The full sweep after (`SAMPLESMAX=20000`)
+- Citadel: 38,515 cells, 12,594 samples, 0 trapped, 9 notches (0 new).
+- PASS on all three checks.
+- The known list is unchanged. Neither spot was on it: the sweep found neither.
+
+**Retest:**
+- `SERVE=1 ONLY=citadel AT=-121.5,-65.5 MAXR=8 SAMPLESMAX=20000 node tests/stuck-sweep.mjs` (add `QS='&stuck111=old'`).
+- The full one: `SERVE=1 ONLY=citadel SAMPLESMAX=20000 MAXMS=1500000 node tests/stuck-sweep.mjs`.
+- On Windows, `stuck-sweep.mjs` line 64 needs `fileURLToPath` in place of `.pathname`: run-only here, not committed.
+
+### 4h. PIER-301: the pier pocket (-127.14, 1.82, 49.44), closed (v213)
+
+- **Where it is:** inside STUCK-288's lip guard over the leg's west lip (x -127.40..-126.54, z 48.0..50.92, 2.05–5.95 m).
+  Nothing reaches it in play: the sweep's flood fill (walks, drops, Athletic jumps) never gets there (0 trapped). Only a
+  probe that puts him there does, and a save made there already loads on the deck (`W.lipSpot`, `game.unwedge`).
+- **Why it held him when put there:** move() pushes him landward out of the guard, into the rail; the last net
+  (actors.js) did not fire because the sea a step west reads as a way off (`boxedIn` is false).
+- **Fix:** in the last net, after 2 s of trying to walk without moving 0.8 m, a hero inside a lip guard gets
+  `game.unwedge()`: over the rail onto the deck (-126.13, 1.75, 49.44). Nothing else changes; no per-frame cost (the
+  check runs once per 2 s held, as the net does).
+- **Counts** (`tools/pier-pocket-probe.mjs`, 8 headings, 3.2 s each): Normal before 5 of 8 held (0.17 m), after 0 of 8
+  (1.0–4.2 m); Athletic unchanged (out every way). Patch sweep `AT=-126.5,49.5 MAXR=8`: PASS.
+- Escape `?stuck301=old` (chained to `STUCK111_OLD`). Evidence: automated runtime only (SwiftShader).
+
 ## 5. Retest
 
 ```bash

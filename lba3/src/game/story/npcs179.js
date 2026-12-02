@@ -31,6 +31,9 @@ import { islePhase } from '../islandlife.js';
 import { OTRHOTEL_AT } from '../otrhotel.js';
 import { buildCitadelBits, buildBazooBits, buildKeshBits, AMOS_ROCK, PITCH, BLOOP, GLEB_SPOTS, LEONE_AT, KROPT } from '../npcs179world.js';
 import '../text/npcs179.js';
+import { STR } from '../i18n.js';
+import { dubLead } from '../../engine/voice.js';
+dubLead(/^my notes say you're after this: /i, STR.en.gl_nudge_lead);   // (GLEB-299: the nudge plays its fixed words' file)
 import { D73 } from '../desert73.js';   // (DESERT-73, ?desert73=new: the old wise man on the Hacienda's roof)
 
 export const BLOOP_PAY = 15;

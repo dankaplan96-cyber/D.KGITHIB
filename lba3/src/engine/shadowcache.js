@@ -25,6 +25,7 @@
 import * as THREE from 'three';
 import { MW } from './drawcull.js';
 
+const SOFT300 = !(typeof location !== 'undefined' && /[?&]shadow300=old\b/.test(location.search));   // (ZEE-300)
 const MARGIN = 64, SLICES = 3, SLICES_MAX = 8, LAYER = 31, MAX_MAP = 2048, MAX_DEPTH_SHIFT = 20;
 
 // PERF-SUBMIT: what three's shadow pass walks. It visits every object under shown parents (~1 300 on Citadel's street:
@@ -120,11 +121,21 @@ export class ShadowCache {
     const key = [A.root.uuid, d.x.toFixed(5), d.y.toFixed(5), d.z.toFixed(5), size, cam.left, cam.right, cam.top, cam.bottom, cam.near, cam.far, sm.type, sh.map.texture.uuid].join('|');
     // (ROTATE-STALL: a drop of a built cache counted with its cause — the static casters' list, or the key: area, sun,
     //  box, map — for the benchmark's hitch notes)
-    if (!same || key !== this.key) { if (this.cache || this.next) { this.stats.drops = (this.stats.drops || 0) + 1; this.dropWhy = !same ? 'casters changed' : key.split('|')[0] !== this.key.split('|')[0] ? 'area' : 'sun / box / map'; } this.key = key; this.drop(); }
+    // ZEE-300 (the user's GTX 1050 stalls in Zeelich, 2.12): a shadow batch rebuilt (a piece moved and left it) changed the
+    // casters' list and dropped the cache, so every static caster was drawn again in that one frame, in view, every few
+    // seconds in Zeelich's market. Now, same area, sun, box and map: the cache is kept and the new one is drawn in SLICES
+    // over the next frames, then swapped in (for those few frames the moved piece's old shadow stays in the old cache,
+    // and its live shadow is drawn too). `?shadow300=old`: dropped and drawn whole, as before
+    if (!same && key === this.key && this.cache && SOFT300) {
+      this.stats.soft = (this.stats.soft || 0) + 1; this.dropWhy = 'casters changed (sliced)';
+      if (this.next) { const t = this.next.target; this.next = null; if (t && t !== this.spare && t !== this.spare2) this.keep(t); }
+      this._resl = true;
+    } else if (!same || key !== this.key) { if (this.cache || this.next) { this.stats.drops = (this.stats.drops || 0) + 1; this.dropWhy = !same ? 'casters changed' : key.split('|')[0] !== this.key.split('|')[0] ? 'area' : 'sun / box / map'; } this.key = key; this.drop(); }
     // the live box's place on the texel lattice: u, v across the light, w along it
     const right = this._r.set(0, 1, 0).cross(d).normalize(), up = this._u.copy(d).cross(right).normalize();
     const T = sun.target.position, u = Math.round(T.dot(right) / texel), v = Math.round(T.dot(up) / texel), w = T.dot(d);
     const fits = (c) => c && Math.abs(u - c.u) <= MARGIN && Math.abs(v - c.v) <= MARGIN && Math.abs(w - c.w) < MAX_DEPTH_SHIFT;
+    if (this._resl) { this._resl = false; if (fits(this.cache)) { this.next = this.make(u, v, w, size, texel, this.spare); this.spare = null; this.next.K = SLICES; } }   // (ZEE-300)
     // the next cache: started once the window is half way to the edge, a slice a frame, swapped in when complete
     // (PERF-SUBMIT, smoothness: the next cache in as many slices as the window's speed allows — up to SLICES_MAX, each
     //  frame's share of the static casters smaller: at walking pace a slice frame drew a third of them, a regular bump

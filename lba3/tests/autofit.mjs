@@ -18,7 +18,7 @@ await menu(page, 'new');
 // ---------------------------------------------------------------- pixel ratio caps
 const caps = await ev(() => {
   const R = game.renderer, out = {};
-  for (const ig of [true, false]) for (const q of ['low', 'medium', 'high']) {
+  for (const ig of [true, false]) for (const q of ['low', 'medium', 'balanced', 'high']) {
     R.setIntegrated(ig); game.settings.quality = q; game.applySettings(); R.applyResize();
     out[(ig ? 'integrated ' : 'discrete ') + q] = { pr: +R.basePixelRatio().toFixed(3), msaa: R.composer.renderTarget1.samples };
   }
@@ -28,6 +28,8 @@ const caps = await ev(() => {
 const C = caps.out;
 check('integrated GPU, devicePixelRatio 1.475: Low 0.85, Medium 1.0, High 1.25 (High with MSAA 2×)', C['integrated low'].pr === 0.85 && C['integrated medium'].pr === 1 && C['integrated high'].pr === 1.25 && C['integrated high'].msaa === 2, caps);
 check('a discrete GPU keeps the old ratios (Medium 1.25, High the screen\'s 1.475)', C['discrete medium'].pr === 1.25 && C['discrete high'].pr === 1.475, caps);
+// (QUALITY-294: Balanced up to 1.5 on a discrete GPU — here the screen's 1.475 —, Medium's 1.0 on an integrated one; MSAA 2× on both)
+check('Balanced: a discrete GPU the screen\'s 1.475 (its cap 1.5), an integrated one 1.0; MSAA 2× on both', C['discrete balanced'].pr === 1.475 && C['integrated balanced'].pr === 1 && C['discrete balanced'].msaa === 2 && C['integrated balanced'].msaa === 2, caps);
 check('automatic resolution is on by default (a new player)', await ev(() => game.settings.res === 'auto' && game.renderer.autoRes), {});
 
 // ---------------------------------------------------------------- the suggestion (engine/autofit.js), fed frame times
@@ -44,9 +46,14 @@ check('58 fps on High for a minute: no suggestion', fast.toasts.length === 0, fa
 const notFloor = await feed({ fps: 35, secs: 60, q: 'high', res: 'auto', floor: false });
 check('35 fps while the automatic resolution can still lower the resolution: no suggestion yet', notFloor.toasts.length === 0, notFloor);
 const slow = await feed({ fps: 35, secs: 60, q: 'high', res: 'auto', floor: true });
-check('35 fps on High with the automatic resolution at its lowest: one suggestion to try Medium (the preset is not changed)', slow.toasts.length === 1 && /below 50 fps.*Medium/.test(slow.toasts[0]) && slow.told.high && await ev(() => game.settings.quality === 'high'), slow);
+check('35 fps on High with the automatic resolution at its lowest: one suggestion to try Balanced, the next chip down (the preset is not changed)', slow.toasts.length === 1 && /below 50 fps.*Balanced/.test(slow.toasts[0]) && slow.told.high && await ev(() => game.settings.quality === 'high'), slow);
 const again = await feed({ fps: 35, secs: 90, q: 'high', res: 'auto', floor: true });
 check('... and only once for High (remembered in the settings)', again.toasts.length === 0 && await ev(() => !!JSON.parse(localStorage.getItem('sunshard_settings_v1')).fitTold?.high), again);
+// (QUALITY-294 with MENU-295's menu: Balanced's suggestion is Low, the next chip down, once; High's toast with the same words is cleared first — the HUD does not
+//  repeat words still on screen, and the tests' clock does not take a toast down)
+await ev(() => game.hud.toastEl.replaceChildren());
+const bal = await feed({ fps: 35, secs: 60, q: 'balanced', res: 'auto', floor: true });
+check('35 fps on Balanced at the lowest resolution: one suggestion to try Low (Medium has no chip)', bal.toasts.length === 1 && /below 50 fps.*Low/.test(bal.toasts[0]) && bal.told.balanced && await ev(() => game.settings.quality === 'balanced'), bal);
 const low = await feed({ fps: 30, secs: 60, q: 'low', res: 'full', floor: false });
 check('slow on Low with Resolution: Full: one suggestion to try Resolution: Auto', low.toasts.length === 1 && /Resolution: Auto/.test(low.toasts[0]), low);
 const menuState = await ev(() => { const G = game, F = G.fit, w0 = F.state().windows; G.settings.quality = 'medium'; G.settings.res = 'auto'; G.applySettings(); G.setState('pause'); G.testFreeze = false; try { for (let i = 0; i < 3000; i++) F.frame(1 / 20); } finally { G.testFreeze = true; } return { ...F.state(), w0, told: { ...(G.settings.fitTold || {}) } }; });

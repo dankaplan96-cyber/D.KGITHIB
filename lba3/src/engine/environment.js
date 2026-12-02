@@ -320,8 +320,11 @@ export class Environment {
 
   setStorm(s) { this.storm = s; }
   // High: a 4096 map over ±48 m (2.3 cm texels); Medium/Low: 2048 over ±40 m
+  // QUALITY-294: Balanced 2048 over High's ±48 m (4.7 cm texels; the benchmark's "shadow map 2048" on High, measured on
+  // the user's Vega 8): a map of 2048 or less goes into the static shadow cache (shadowcache.js), as Medium's does
   setShadowQuality(q) {
     const big = q === 'high';
+    if (q === 'balanced') { this.setShadowMap(2048, 48); return; }
     this.setShadowMap(big ? 4096 : 1024, big ? 48 : 36); // (Medium: a quarter of the texels to fill and filter)
   }
   // AUTO-QUALITY: the map's size on its own (4096 and 2048 over High's ±48 m box, 1024 over Medium's ±36 m)

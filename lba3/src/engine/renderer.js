@@ -591,10 +591,13 @@ export class Renderer {
     const K = this.knobs, on = this.shadowsOn();
     this.renderer.shadowMap.enabled = on;
     // soft (PCFSoft) shadow edges on High; plain PCF elsewhere (fewer samples per pixel)
-    const soft = K ? K.filter === 'soft' : this.quality === 'high';
+    // (QUALITY-294: Balanced soft too — with the hardware filter (GFX-LOOK below) both are 9 reads, soft 1 texel apart,
+    //  PCF 1.2: the same cost; the narrower spacing suits Balanced's 2048 map, finer than Medium's 1024)
+    const soft = K ? K.filter === 'soft' : this.quality === 'high' || this.quality === 'balanced';
     const type = this.battery && this.batteryCuts && on ? THREE.BasicShadowMap : soft ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
     if (this.renderer.shadowMap.type !== type) { this.renderer.shadowMap.type = type; this.renderer.shadowMap.needsUpdate = true; }
     // (bloom: High only — or the knob; off in the 1997 look; with knobs it does not depend on the shadows)
+    // (QUALITY-294: not on Balanced — High's dearest single knob on the user's Vega 8, ~3.4–3.9 ms GPU)
     if (this.bloom) this.bloom.enabled = (K ? !this.retro && !!K.bloom : on && this.quality === 'high') && this.bloomOn !== false;
     // (GFX-LOOK: without MSAA the edges are smoothed inside the output pass (applyScale: edgeAA), not by the FXAA pass,
     //  which stays for the benchmark's comparison only: fxaaPass)
@@ -626,7 +629,10 @@ export class Renderer {
   basePixelRatio() {
     const dpr = Math.min(devicePixelRatio, 2), igpu = this.integrated && dpr > 1;
     if (this.retro) return Math.min(1, 560 / innerWidth); // ~640x480-era internal resolution
-    return this.knobs || this.quality === 'high' ? Math.min(dpr, igpu ? 1.25 : 2) : this.quality === 'medium' ? Math.min(dpr, igpu ? 1 : 1.25) : Math.min(dpr, 0.85);
+    // (QUALITY-294: Balanced up to 1.5 — half way in pixel ratio between Medium's 1.25 and High's 2, 1.44× Medium's pixels
+    //  on a dPR-2 screen, 0.56× High's; with an integrated GPU Medium's 1.0. On a dPR-1 screen every preset but Low draws 1.0)
+    const q = this.quality;
+    return this.knobs || q === 'high' ? Math.min(dpr, igpu ? 1.25 : 2) : q === 'balanced' ? Math.min(dpr, igpu ? 1 : 1.5) : q === 'medium' ? Math.min(dpr, igpu ? 1 : 1.25) : Math.min(dpr, 0.85);
   }
   setIntegrated(on) { this.integrated = !!on; this.resize(); }
   // PERF-200: bloom's 11 render targets (1 bright + 5 × 2 blur levels) are given GPU memory on their first draw; the first
@@ -657,7 +663,8 @@ export class Renderer {
     // (Medium on a high-density screen: none, the pixel ratio smooths the edges and the GPU is spared the resolve)
     // (AUTO-FIT: High on an integrated GPU on a high-density screen: 2×, its pixel ratio smooths the rest)
     const hiMs = pr >= 1.5 || (this.integrated && devicePixelRatio > 1 && pr > 1.05) ? 2 : 4;
-    const ms = this.retro || (!this.knobs && this.quality === 'low') || this.aa === 'fxaa' || (this.battery && this.batteryCuts) ? 0 : this.knobs ? Math.min(this.knobs.msaa, hiMs) : this.quality === 'medium' ? (pr > 1.05 ? 0 : 2) : hiMs;
+    // (QUALITY-294: Balanced 2× at any pixel ratio: Medium's at 1.0, High's at 1.5 and up)
+    const ms = this.retro || (!this.knobs && this.quality === 'low') || this.aa === 'fxaa' || (this.battery && this.batteryCuts) ? 0 : this.knobs ? Math.min(this.knobs.msaa, hiMs) : this.quality === 'medium' ? (pr > 1.05 ? 0 : 2) : this.quality === 'balanced' ? 2 : hiMs;
     // nothing to rebuild when the canvas, pixel ratio and sample count are what they were
     const key = `${w}x${h}@${pr}/${ms}/${this.retro}/${this.quality}/${this.aa}/${this.battery}/${!!this.composer}`;
     if (key !== this._size) { this._size = key; this._want = { w, h, pr, ms }; }

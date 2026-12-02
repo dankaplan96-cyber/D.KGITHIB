@@ -2316,11 +2316,20 @@ def build_esmer(name):
     F175 = bool(L.get('face175'))
     faceY = 0.82 * H
     mouthY175 = faceY - R * 0.85
+    # ORDER-112 (P246, "his head looks a bit detached" in a talk close-up): the bend from the body to the head was 8 cm at the
+    # collar (the head's weight 0 → 1 between 1.32 and 1.40 m on Nara): a nod or a turn broke the capsule in one crease right at
+    # the collar's top and the head read as a ball sitting in a cup. Now the bend runs from the robe's top, a third of the way
+    # down the chest, up to the face (F112_LO … the rigid face), so the collar rides on it, tilting with half the nod, and
+    # the collar is a taller soft roll (F112: its top 2 cm higher, its roll fuller) that wraps the neck instead of a lip
+    # under the chin. ESMER112_OLD=1 builds the Francos as before.
+    F112 = F175 and not os.environ.get('ESMER112_OLD')
     def w_cap(p):
         y = p[1]
         hd = smooth(neckY - 0.02, headY + 0.06, y)
         if F175:   # (the face rigid on the head from 2 cm under the mouth up; the capsule bends below it, over the collar)
             hd = max(hd, smooth(mouthY175 - 0.15, mouthY175 - 0.07, y))
+        if F112:
+            hd = max(hd, 0.55 * smooth(0.6 * H, 0.705 * H, y), smooth(0.69 * H, mouthY175 - 0.07, y))
         hp = 1 - smooth(hipsY - 0.05, hipsY + 0.15, y)
         return {k: v for k, v in (('hips', hp), ('torso', (1 - hp) * (1 - hd)), ('head', hd)) if v > 0}
     zc = lambda y: st * 0.5 * smooth(hipsY, headY, y)
@@ -2342,6 +2351,11 @@ def build_esmer(name):
         dr = [0, 0, 0, 0, 0, tH * 0.6, tH, tR, tR, tR, tR, tC, tC * 0.6, 0, 0, 0, 0, 0, 0, 0]
         # (the hem's flat underside, at 0.33 H, is trim; the collar's flat top, at 0.685 H, too)
         bands = [(0.33 * H - 1e-4, pants), (0.36 * H - 1e-4, trim), (0.66 * H - 1e-4, cloth), (0.685 * H + 1e-4, trim), (9e9, skin)]
+        if F175 and not os.environ.get('ESMER112_OLD'):   # (ORDER-112: the collar a taller, fuller roll: 0.655-0.705 H)
+            ys = [0.19, 0.205, 0.24, 0.3, 0.33, 0.33, 0.338, 0.36, 0.45, 0.55, 0.64, 0.655, 0.672, 0.69, 0.705, 0.705, 0.75, 0.82, 0.88, 0.95, 0.985, 1.0]
+            ks = [0.55, 0.85, 0.97, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.985, 1.0, 1.0, 1.0, 0.9, 0.6, 0.15]
+            dr = [0, 0, 0, 0, 0, tH * 0.6, tH, tR, tR, tR, tR, tC * 1.3, tC * 1.9, tC * 1.7, tC * 0.9, 0, 0, 0, 0, 0, 0, 0]
+            bands = [(0.33 * H - 1e-4, pants), (0.36 * H - 1e-4, trim), (0.64 * H + 1e-4, cloth), (0.705 * H + 1e-4, trim), (9e9, skin)]
         if cp.get('robeLong'):
             # (CAST-POLISH-ZEELICH-2, oku_b: the robe long, flared out over the trousers to just above the boots, the same rolled
             # hem lower down; the trousers only under it, between the legs. The 1.06 bulge below 0.3 H is in the k's here)
@@ -2352,6 +2366,12 @@ def build_esmer(name):
     bulge = 1.0 if cp.get('robeLong') and not OLD else 1.06
     rings = [ell(y * H, R * k * (bulge if y <= 0.3 else 1.0) + d, R * k * (bulge if y <= 0.3 else 1.0) + d, 16, cz=zc(y * H)) for y, k, d in zip(ys, ks, dr)]
     banded(b, 'capsule', rings, bands, w_cap)
+    if F112:
+        # (ORDER-112, the user's crop 2.12: turned and nodded, a hole opened inside the collar under the chin, the robe's inside
+        #  seen through it. A sleeve of skin inside the collar, a little narrower than the capsule, from under the collar's
+        #  foot up past its top, bending with the capsule: whatever the head does, the collar's opening shows skin)
+        sl = [ell(y * H, R * k, R * k, 16, cz=zc(y * H)) for y, k in ((0.6, 0.9), (0.64, 0.93), (0.68, 0.955), (0.715, 0.97))]
+        loft(b.P('neckSleeve', skin, w_cap, 60), sl)
     if F175:
         # (the capsule's own radius at y, as its rings draw it: the face's parts lie on the skin where the top narrows)
         def front(x, y):
