@@ -105,7 +105,7 @@ measured positions are English's).
   checked in `tests/menus.mjs`. `tools/controls157-shots.mjs` also runs under the escape (it documents the tabbed
   page). Small fixes for the missing tab bar in `tests/crosssystem.mjs`, `opening-tutorial.mjs`, `display.mjs`,
   `uipass.mjs`, `hebrew.mjs` and `weather.mjs` (Weather is under More settings), and `audit.mjs` opens with `?perf`
-  for its F9 check (not run for this task; see the report).
+  for its F9 check (results under Checks).
 - Volume writes the master bus only when it changes (and at the first apply), so a test or tool that sets the master
   level itself is not undone by a later apply.
 
@@ -115,15 +115,21 @@ Run one at a time with `SERVE=1` (automated runtime only, SwiftShader):
 
 - `tests/menus.mjs`: VERDICT: PASS (67 checks, including the new page by keys, mouse and a pad, More settings, the
   Controls screen's device rows, F9 and the overlay's switch, Quick Setup, the stored-settings migration and the escape).
-  An earlier run once timed out clicking the pause menu's Settings after the 20-Esc check under load; it passed in the
-  next two runs.
+  One earlier run timed out clicking the pause menu's Settings after the 20-Esc check (cause not found); it passed in
+  the next two runs.
 - `tests/autoquality-game.mjs`: VERDICT: PASS. `tools/quality294-chips.mjs`: VERDICT: PASS (0 failed).
 - `tests/setup248.mjs` (under the escape): VERDICT: PASS.
 - `node tests/dialogue-check.mjs`: PASS. Scratch probes: no text cut and the closed page fits at 1280×720 and 800×600
   (English, Hebrew; Normal, Large, Extra large); each device row on Controls in view with its line (both sizes, both
   languages).
-- Edited for the missing tab bar but not run here: `tests/crosssystem.mjs`, `opening-tutorial.mjs`, `display.mjs`,
-  `uipass.mjs`, `hebrew.mjs`, `weather.mjs`, `audit.mjs`, `tools/controls157-shots.mjs`.
+- The other suites edited for the missing tab bar: `tests/display.mjs` PASS and `crosssystem.mjs` PASS.
+  `opening-tutorial.mjs` passes its Settings check (B0) but fails two tutorial checks (A8, A13c). `weather.mjs` passes
+  its Settings check but fails four lighting checks. `uipass.mjs` fails two Controls-screen checks (Up wraps to the
+  device tabs, not Back; the pad's page keeps Reset), and `hebrew.mjs` fails one (the title read after Settings' first
+  menu button, now Quick Setup). Copies of `uipass.mjs` and `hebrew.mjs` run under `?menu296=old` fail the same checks,
+  so those failures came before this task. None of the failing checks is about the new page.
+- Not run: `tests/audit.mjs` (it needs a server on port 8123 and does not take `SERVE=1`) and
+  `tools/controls157-shots.mjs`.
 
 See the task report for the runs. Pictures (automated runtime only, SwiftShader): `captures/menu-296/`, combined in
 `captures/menu-296/sheet.jpg`.
