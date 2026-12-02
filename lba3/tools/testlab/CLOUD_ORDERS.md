@@ -1444,3 +1444,74 @@ Report in `docs/lba-maturity/ZEELICH-PERF-114.md` (each figure labelled with the
   4h. No need to re-check it; if your pier probe still shows a hold on v213 or later, say so in your next report.
 
 **ORDER-107 addendum (QUALITY-294, 2.12):** also measure **Balanced** as a preset (Settings → Graphics, between Medium and High) at the same places, with the frame GPU ms and the longest frame when switching to and from it.
+
+## 2.12.2026 evening, the clean queue (the user: "give the local agent orderly tasks"): **110 → 101 → 115 → 106**, in this order
+This list replaces every earlier queue. **ORDER-100 and ORDER-107 are folded into ORDER-115** (one real-GPU cost pass); 102–105,
+108, 109 and 111–114 are done and merged (thank you). Start each from the current head of `ccr-c1c2c4b9-dep6ed` (v213 or later:
+`git pull` first). Each order gets its own `local/order-N` branch, pushed there only. Nothing is merged until the user approves.
+**Never run a benchmark, a probe or a second Chrome while the user is playing on that computer** (ORDER-114: that was the
+chapter 3 stall). Ask first, or run when they are away.
+**The cloud is working on these now (don't touch):**
+- the Settings page, the quick setup and the F9 overlay (MENU-296: `src/main.js` settings and menu code, `index.html`'s
+  #settings and #setup, `src/game/i18n.js`, `src/game/text/he/i18n.js`);
+- `src/engine/quality294.js`.
+
+### 1. ORDER-110: chapter 1's end by hand (short; as written above)
+Play the well from a fresh profile by input:
+- the lid, the cave, and the three crystals in two different orders;
+- the Strainer Tick fight: is Twinsen's line heard at its start?
+- the chapter's end;
+- load a save made between the 2nd and the 3rd crystal;
+- listen to every Mira line: heard, English, the right speed.
+Also look at Mira's hands in her talk (HANDS-292, v214: bigger, on the wrist; compare `?hands292=old`). One screenshot each.
+Report `docs/lba-maturity/CH1-HAND-110.md`. No code changes unless the chapter is blocked; then use `local/order-110`.
+
+### 2. ORDER-101: a playthrough by input (as written above, now on v213+)
+- **Setup:** keyboard, Classic controls, Normal, a fresh profile.
+- **Chapter 1:** the Quick Setup and the well.
+- **Chapter 2:** the Whispering Cliffs, Lulu in the square, the sewers' long quest. On the harbour pier, jump on and off the
+  crates toward the rail (PIER-301: any hold now ends on the deck after 2 s).
+- **Chapter 3:** Zeelich, including the lighthouse marks.
+- **Chapter 9:** Nara's Show menu.
+
+Note every stuck spot, confusing hint, wrong line, untranslated or Twinsunian line and visual glitch, with a screenshot and
+coordinates (F9). Report `docs/lba-maturity/PLAY-101.md`. No code changes.
+
+### 3. ORDER-115: what the look costs on the real GPU, per preset (replaces 100 and 107)
+**Setup:** every GPU you have (the GTX 1050 and the UHD 630; the Vega 8 if that PC is there). Chrome, 1366×768 and the screen's
+native size, the Follow camera, the in-game GPU timer (F9).
+
+**Places:** Citadel's square at dusk and at night, the harbour pier at sunset, a Zeelich street at dusk, the tavern (a room with
+lamps), and 60 s of the Dino-Fly flight.
+
+**Per place and preset (Low, Medium, Balanced, High):**
+- fps p50/p95/p99;
+- GPU ms per frame;
+- draw calls and programs;
+- the longest frame when switching to the preset and away from it.
+
+Balanced is the new preset between Medium and High (QUALITY-294). The menu now shows Auto / Low / Balanced / High. Medium is not
+on the menu any more: to measure it, start with `?quality=medium` if that works, or pick it in the console
+(`game.settings.quality='medium'; game.applySettings()`).
+
+**High only, each switch alone:** `?water260=old`, `?sky261=old`, `?sky279=old`, `?lamps272=old`, `?perf281=old`.
+
+**Also:** the time from opening the page to the title (cold cache), and the Citadel build's longest frame.
+
+**The verdict:**
+- per feature: keep, make cheaper, or High only;
+- per preset: is Balanced worth its place between Medium and High on each GPU?
+
+Write it all to `docs/lba-maturity/LOOK-COST-115.md`. No code changes.
+
+### 4. ORDER-106: the blue strider rideable, and the Dino-Fly's harness (last; as written above)
+Rideable on Citadel's meadows: mount and dismount, walk and gallop, with the cloud's mount code if it is there (`mount94.js`).
+Show the harness on the Dino-Fly during flights ("spare wings from the glider, strapped on").
+Rules:
+- before/after pictures and a short video, captured by input;
+- on by default with an escape `?ride106=old`;
+- no new draws or programs on characters.
+
+On `local/order-106` for the user's approval.
+
+**Paste line for the user:** "בצע את הוראות 110, 101, 115 ו־106 מ־CLOUD_ORDERS.md, לפי הסדר הזה. אל תריץ בדיקות כשאני משחק במחשב."
