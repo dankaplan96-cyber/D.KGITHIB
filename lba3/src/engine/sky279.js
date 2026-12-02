@@ -13,7 +13,7 @@
 //     gone when the camera is high (the title: they floated over the haze)
 //   - ZEELICH's own sky: one sun and its lilac moon (as lightsky.js has them; no new bodies), its violet zenith (the
 //     water reads it: WATER-265's harbour sea under the hour), rose and violet dusks with lit cirrus, layered clouds
-//     overhead (its dome had a bare ceiling), a warm rose band at dawn and dusk, stars at night tinted lilac with a
+//     overhead (its ceiling lit rose at dusk), a warm rose band at dawn and dusk, stars at night tinted lilac with a
 //     faint rose-violet glow along the galaxy
 // Cost (the report, tests/sky261.mjs): the dome's texture reads a sky pixel: SKY-261 2 (ceiling) + 2 (banks) + 1
 // (galaxy, at night); now + 1 (the ceiling's detail) + 1 (cirrus, where an hour has it), a few dozen ALU more. One more
@@ -190,9 +190,10 @@ SKY279.frame = (G, env, world, keep, eve, wc, sh) => {
   const Y = blendY(world === 'zeelich' ? ZE279 : TW279), D = SKYU.uLsSkyD.value, SU = env.skyU;
   D[0] = Y.deep.r; D[1] = Y.deep.g; D[2] = Y.deep.b; D[3] = Y.deepK * keep;
   D[4] = Y.cir.r; D[5] = Y.cir.g; D[6] = Y.cir.b; D[7] = Y.cirK * keep;
-  // the islands go when the camera is high over the sea (the title's 42 m: they floated over the haze)
+  // the islands go when the camera is higher than play takes it (34 m and up; the title flies at 42 m: they floated over
+  // the haze); the erosion eased off under cloud and rain, so the overcast stays whole
   const camY = G.camera?.position?.y ?? 0;
-  D[8] = Y.cum * keep; D[9] = Y.ero; D[10] = 1 - smooth((camY - 16) / 14); D[11] = Y.sil * keep;
+  D[8] = Y.cum * keep; D[9] = Y.ero * (1 - wc); D[10] = 1 - smooth((camY - 34) / 7); D[11] = Y.sil * keep;
   D[12] = Y.warm.r; D[13] = Y.warm.g; D[14] = Y.warm.b; D[15] = Y.warmK * keep;
   D[16] = Y.neb.r; D[17] = Y.neb.g; D[18] = Y.neb.b; D[19] = Y.nebK * eve * (1 - wc);
   const K = SKYU.uLsSkyC.value;
