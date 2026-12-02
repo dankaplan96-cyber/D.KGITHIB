@@ -321,7 +321,8 @@ not compared. The pass's longest block goes from all of it (0.36–0.97 s in PER
 - Module parse (`modcheck.mjs src`): bad = 0.
 - `tests/lamp-fade.mjs` (SERVE=1, the changes on): VERDICT PASS, 20 / 20, among them LAMPS-272's "far + real + term
   = 1 each frame, the far pools drawn" and "no program made in view" on High and Medium, and Low / Medium / noon.
-- `tests/chapter1.mjs` (SERVE=1, the changes on): CHAPTER1_RESULT
+- `tests/chapter1.mjs` (SERVE=1, the changes on): VERDICT PASS, 36 / 36, through to the landing on Zeelich (chapter 2 in
+  play); no errors.
 - The fingerprints above. Old saves: nothing stored changed.
 
 ### PERF-284.4 Left
