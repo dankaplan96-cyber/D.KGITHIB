@@ -3,7 +3,8 @@
 //   1. Maro's overheard line (ro_dry_0) in the street: the bubble, and his file heard once (real), then let go at its
 //      words' end: no call held, no voice, the music not ducked, nothing live
 //   2. a line being said in the dialogue box keeps the floor: the bubble is only read (no call, no second voice)
-//   3. a bubble with no file (a bump bark, rb_adult_0): the bubble alone, nothing heard, nothing held
+//   3. a bubble with no file (a child's bump bark said by Maro, rb_kid_0: DUBMAP-283 files the bump barks per cast voice,
+//      and the children's only in the children's voices, so Maro's Sarah voice has none): the bubble alone, nothing heard, nothing held
 // The static side (every speaker cast, every line with its file, eleven_v4, every key placed) is tests/dub-all.mjs 3.
 // Automated runtime only (SwiftShader, headless Chromium): nothing here says how a voice sounds.
 import { launch, open, menu, checker } from './lib/boot.mjs';
@@ -37,7 +38,7 @@ const R = await page.evaluate(async () => {
   busy.overhear = () => {};   // (the pair's own talk held still: only the bubbles the test asks for)
   const real = await run('ro_dry_0');
   const busyBox = await run('ro_dry_2', { box: true, frames: 20 });
-  const nofile = await run('rb_adult_0', { frames: 40 });
+  const nofile = await run('rb_kid_0', { frames: 40 });
   return { real, busyBox, nofile };
 });
 const r = R.real;

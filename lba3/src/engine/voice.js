@@ -678,6 +678,8 @@ export const realVoice = () => REAL;
 let DUB_URL = (typeof window !== 'undefined' && window.LBA_VOICE_EL_URL) || 'assets/voice-el/';
 let DUB = null, DUB_P = null, DUB_DONE = false;
 const DUB_IDX = new Map();   // 'speaker|words' -> the manifest's entry (with its name)
+let DUB_VOICE = {};          // DUBMAP-283: speaker id -> '@<cast voice>', the shared lines' speaker (manifest `sharedVoice`)
+const DM283_OLD = typeof location !== 'undefined' && /[?&]dubmap283=old\b/.test(location.search);
 const DUBS = new Map();      // name -> { state: 'loading' | 'ready' | 'failed', buf, used, p, failedAt }
 const DUB_BYTES = new Map(); // name -> Promise<ArrayBuffer | null> (a line's own file, kept once fetched)
 const PACKS = new Map();     // pack id -> { p: Promise<ArrayBuffer>, failedAt } (kept once fetched; lines are sliced from it)
@@ -693,7 +695,7 @@ const DUB_LEVEL = 0.16;      // the files' gain into the voice bus (each file br
 // (case ignored, 28.11: "project" → "Project" sounds the same, so a case-only text change keeps its file)
 export const dubKey = (id, words) => id + '|' + String(words).replace(/\s+/g, ' ').trim().toLowerCase();
 // (tests and tools: where the dubbed files are; null: none, every line Expressive)
-export function dubFiles(url) { DUB_URL = url; DUB = null; DUB_P = null; DUB_DONE = false; DUB_IDX.clear(); SPK_PACKS = null; RANGES = null; forgetDubs(); }
+export function dubFiles(url) { DUB_URL = url; DUB = null; DUB_P = null; DUB_DONE = false; DUB_IDX.clear(); DUB_VOICE = {}; SPK_PACKS = null; RANGES = null; forgetDubs(); }
 export function forgetDubs() { DUBS.clear(); DUB_BYTES.clear(); DUB_AHEAD.clear(); PACKS.clear(); DUB_CH = null; DUB_START.clear(); PROBE.clear(); BG.q = []; BG.busy = null; BG.ch = null; BG.rank = null; }
 // (tests and dev: false, every line from its own file; true, from the packs where the manifest has them)
 export function dubPacks(on) { PACKS_ON = !!on; forgetDubs(); return PACKS_ON; }
@@ -702,14 +704,19 @@ function dubManifest() {
   DUB_P = fetch(DUB_URL + 'manifest.json').then((r) => (r.ok ? r.json() : null)).catch(() => null).then((m) => {
     DUB_DONE = true;
     if (m?.lines) for (const [name, e] of Object.entries(m.lines)) DUB_IDX.set(dubKey(e.speaker, e.words), { ...e, name });
+    DUB_VOICE = (!DM283_OLD && m?.sharedVoice) || {};
     return (DUB = m);
   });
   return DUB_P;
 }
 // the dubbed file of a voice's line (its English words), or null (none, the manifest not in yet, or Voice Style isn't Real)
+// DUBMAP-283: a line any of several residents may say (a bump bark, the children's play) is made once per cast voice,
+// filed under '@<voice>' (tools/voices/dub.mjs sharedLines); the manifest's `sharedVoice` gives each such speaker's
+// voice. The speaker's own file comes first; with neither, null, as before (the bubble alone). ?dubmap283=old: own only
 export function dubOf(v, text) {
   if (!REAL || !v || !DUB) return null;
-  return DUB_IDX.get(dubKey(v.id, spoken(text))) || null;
+  const w = spoken(text), sv = DUB_VOICE[v.id];
+  return DUB_IDX.get(dubKey(v.id, w)) || (sv && DUB_IDX.get(dubKey(sv, w))) || null;
 }
 // (the manifest asked for and answered: nothing more to wait for)
 const dubSettled = () => !REAL || !DUB_URL || DUB_DONE || typeof fetch !== 'function';
@@ -881,7 +888,8 @@ export function dubNear(near, around = []) {
     }
   }
   const R = new Map();
-  for (const [ids, w] of [[near, 10], [around, 1]]) for (const id of ids) for (const [p, n] of SPK_PACKS.get(id) || []) R.set(p, (R.get(p) || 0) + n * w);
+  // (DUBMAP-283: and their cast voice's shared lines, one count each: a few short barks)
+  for (const [ids, w] of [[near, 10], [around, 1]]) for (const id of ids) for (const sp of DUB_VOICE[id] ? [id, DUB_VOICE[id]] : [id]) for (const [p, n] of SPK_PACKS.get(sp) || []) R.set(p, (R.get(p) || 0) + n * w);
   BG.rank = R.size ? R : null;
 }
 // (the saved game's chapter, read once from the save's text: the title screen's Continue)
@@ -926,6 +934,7 @@ let DUB_CHAIN = Promise.resolve();
 export function dubAhead(chapter, keys) {
   if (!REAL || !DUB) return;
   const ids = new Set(keys.map((k) => voiceFor(k)?.id).filter(Boolean));
+  for (const id of [...ids]) if (DUB_VOICE[id]) ids.add(DUB_VOICE[id]);   // (DUBMAP-283: their shared lines too)
   for (const [, e] of DUB_IDX) {
     if (!ids.has(e.speaker) || (chapter && e.ch && e.ch !== chapter) || DUB_AHEAD.has(e.name) || DUB_BYTES.has(e.name)) continue;
     // (VOICE-PACKS: a packed line comes with its chapter's packs, dubPrefetch: in play, not from the title screen)

@@ -10,7 +10,10 @@
 //   node tools/voices/dub.mjs save   --name <id> --pick <1-3> [--key <file>] [--out <dir>]   save that preview to the
 //                                    account as 'LBA3 <Name>' and its voice id into the cast file
 //   node tools/voices/dub.mjs say    --batch <json> [--key <file>]    lines outside the game's text (samplers, auditions)
-//   node tools/voices/dub.mjs usage  [--key <file>]                   the account's characters used this month
+//   node tools/voices/dub.mjs usage  [--offline] [--rate r] [--json] [--key <file>]   what is left to render, priced
+//                                    offline (DUBMAP-283: lines and characters, missing or on an older model, the
+//                                    shared lines included, and the command that renders it); then, with a key and
+//                                    without --offline, the account's characters used this month
 //   node tools/voices/dub.mjs pack   [--check]                        rebuild the voice packs (tools/voices/pack.mjs;
 //                                    `dub` does it itself after rendering)
 //
@@ -30,7 +33,9 @@
 //     with their time on screen (a film's line must fit before the next one);
 //   - the residents' idle lines the chapter's baseTalk picks: idle_<id>_<chapter>, else idle_<id> (a list), else
 //     idle_generic;
-//   - tools/voices/dub-lines.json: `lines` the scan cannot see (keys built at run time), `speaker` overrides, `skip`.
+//   - tools/voices/dub-lines.json: `lines` the scan cannot see (keys built at run time), `speaker` overrides, `skip`;
+//   - DUBMAP-283: dub-lines.json `shared`: lines any of several residents may say (the bump barks rb_, the children's
+//     play rp_), one file per cast voice and words, speaker '@<voice>' (sharedLines; voice.js dubOf falls back to it).
 // A line with a placeholder ({name}) or markup is not dubbed (its words change at run time): counted as `exempt`.
 import { readdirSync, readFileSync, writeFileSync, existsSync, mkdirSync, statSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -345,6 +350,18 @@ export async function collect(chs, o = {}) {
       seen.set(k, e); lines.push(e);
     });
   }
+  // DUBMAP-283: the lines any of several residents may say (dub-lines.json `shared`: the bump barks, the children's
+  // play): one file per cast VOICE and words, spoken as '@<voice>' (voice.js dubOf: a speaker with no file of their own
+  // for the words plays their cast voice's, manifest.json `sharedVoice`). A voice whose every speaker of the line already
+  // has their own line with these words needs none
+  const SH = sharedLines(E, extra.shared || []);
+  for (const x of SH.lines) {
+    const k = lineKey(x.speaker, x.words);
+    if (!chs.includes(x.ch) || seen.has(k) || x.ids.every((id) => seen.has(lineKey(speakerOf('n_' + id).id, x.words)))) continue;
+    const name = had.get(x.key + '|' + k) || hadWords.get(k) || x.name;
+    const e = { name, key: x.key, i: x.i, speaker: x.speaker, nameKey: 'n_' + x.speaker, radio: false, words: x.words, ch: x.ch, group: 'shared:' + x.key, at: 0, slot: null, side: x.file, tier: 2, shared: x.ids };
+    seen.set(k, e); lines.push(e);
+  }
   // previous_text / next_text: only within one conversation (one bracketed list on one source line, one film, the
   // lines of one list-valued key); idle lines and extra lines have no neighbours but their own list's
   const groups = {};
@@ -353,7 +370,75 @@ export async function collect(chs, o = {}) {
     G.sort((a, b) => a.at - b.at);
     for (let j = 0; j < G.length; j++) { if (G[j - 1]) G[j].prev = G[j - 1].words; if (G[j + 1]) G[j].next = G[j + 1].words; }
   }
-  return { lines, exempt, staged };
+  return { lines, exempt, staged, voices: SH.voices };
+}
+
+// ---------------------------------------------------------------- DUBMAP-283: lines several speakers share
+// The street's residents (walkrounds.js: Citadel's, Zeelich's and Kesh's rosters) and who among them is a child or old
+// (townbusy.js KIDS, OLD), read from the source: { id: { area, carry: Set of what their round has them carry } }, and
+// the groups a `shared` rule names: 'all', an area ('citadel', 'zeelich', 'desert'), 'kids', 'old', 'adults' (the rest),
+// 'carry' (the kind the key ends with: rb_crate, whoever carries a crate), or a list of ids
+const ROSTER_FILE = 'src/game/walkrounds.js', BUSY_FILE = 'src/game/townbusy.js';
+const AREA_CH = { citadel: 'well', zeelich: 'zeelich', desert: 'dig' };   // (the chapter each street is first walked in)
+export function residents() {
+  const src = readFileSync(join(LBA3, ROSTER_FILE), 'utf8');
+  const cut = (a, b) => { const i = src.indexOf(a), j = src.indexOf(b, i + 1); if (i < 0 || j < 0) throw new Error(`DUBMAP-283: ${ROSTER_FILE} has no ${i < 0 ? a : b}: the residents cannot be read`); return src.slice(i, j); };
+  const parts = { citadel: cut('export function citadelRoster', 'export const ZEELICH_ROSTER_IDS'), zeelich: cut('export function zeelichRoster', 'export const DESERT_ROSTER_IDS'), desert: cut('export function desertRoster', 'export function ambientDefs') };
+  const R = {};
+  for (const [area, s] of Object.entries(parts)) {
+    const at = [...s.matchAll(/\{\s*id:\s*'([a-z0-9_]+)',\s*char:/g)];
+    if (!at.length) throw new Error(`DUBMAP-283: no residents read from ${ROSTER_FILE}'s ${area} roster`);
+    at.forEach((m, i) => { const body = s.slice(m.index, at[i + 1]?.index ?? s.length); R[m[1]] = { area, carry: new Set([...body.matchAll(/carry:\s*'([a-z]+)'/g)].map((x) => x[1])) }; });
+  }
+  const busy = readFileSync(join(LBA3, BUSY_FILE), 'utf8');
+  const set = (n) => { const m = new RegExp('\\b' + n + "\\s*=\\s*new Set\\(\\[([^\\]]*)\\]\\)").exec(busy); if (!m) throw new Error(`DUBMAP-283: ${BUSY_FILE} has no ${n} set`); return new Set([...m[1].matchAll(/'([a-z0-9_]+)'/g)].map((x) => x[1])); };
+  const kids = set('KIDS'), old = set('OLD');
+  for (const [id, r] of Object.entries(R)) r.kind = kids.has(id) ? 'kid' : old.has(id) ? 'old' : 'adult';
+  return R;
+}
+function groupOf(R, who, key) {
+  const all = Object.keys(R);
+  if (Array.isArray(who)) return who.filter((id) => R[id]);
+  if (who === 'all') return all;
+  if (who === 'kids') return all.filter((id) => R[id].kind === 'kid');
+  if (who === 'old') return all.filter((id) => R[id].kind === 'old');
+  if (who === 'adults') return all.filter((id) => R[id].kind === 'adult');
+  if (who === 'carry') { const k = /_([a-z]+)$/.exec(key)?.[1]; return all.filter((id) => R[id].carry.has(k)); }
+  if (AREA_CH[who]) return all.filter((id) => R[id].area === who);
+  throw new Error('DUBMAP-283: unknown `who` in dub-lines.json shared: ' + JSON.stringify(who));
+}
+// the shared lines, one per key (and list item) and cast voice: { name, key, i, speaker: '@<voice>', words, ch, file,
+// ids (the residents of that voice who may say it) }, and voices: { speaker id: '@<voice>' } (the manifest's
+// `sharedVoice`, what voice.js looks the words up under when the speaker has no file of their own)
+export function sharedLines(E, rules) {
+  const out = [], voices = {};
+  if (!rules.length) return { lines: out, voices };
+  const R = residents(), C = cast();
+  for (const rule of rules) {
+    const re = new RegExp(rule.keys), keys = Object.keys(E).filter((k) => re.test(k)).sort();
+    if (!keys.length) throw new Error(`DUBMAP-283: the shared rule ${rule.keys} names no key`);
+    for (const key of keys) {
+      const ids = groupOf(R, rule.who, key);
+      if (!ids.length) throw new Error(`DUBMAP-283: nobody may say ${key} (shared rule ${rule.keys}, who ${JSON.stringify(rule.who)})`);
+      const byVoice = new Map();
+      for (const id of ids) {
+        const sp = speakerOf('n_' + id), V = sp && voiceOf(C, sp.id);
+        if (!V) throw new Error(`DUBMAP-283: ${id} (a speaker of ${key}) has no cast voice`);
+        voices[sp.id] = '@' + V.as;
+        const b = byVoice.get(V.as) || { ids: [], ch: null };
+        b.ids.push(id);
+        const ch = AREA_CH[R[id].area];
+        if (!b.ch || storyRank(ch) < storyRank(b.ch)) b.ch = ch;
+        byVoice.set(V.as, b);
+      }
+      const v = E[key], list = Array.isArray(v) ? v : [v];
+      list.forEach((words, i) => {
+        if (!sayable(words)) return;
+        for (const [as, b] of [...byVoice].sort(([a], [c]) => a.localeCompare(c))) out.push({ name: key + (Array.isArray(v) ? '-' + (i + 1) : '') + '@voice-' + as, key, i: Array.isArray(v) ? i : null, speaker: '@' + as, words, ch: b.ch, file: rule.file, ids: b.ids });
+      });
+    }
+  }
+  return { lines: out, voices: Object.fromEntries(Object.entries(voices).sort(([a], [b]) => a.localeCompare(b))) };
 }
 
 // DUB-ALL: the lines of the source files outside CHAPTERS (dub-all.mjs sideScan), each with the chapter it is first
@@ -379,9 +464,9 @@ const UI_HARD = /(^|_)(toast|obj|j|sub|mk|goal|it|itd|room|ihn|lbl|label|title)(
 //  (islandpeople.js): their speaker is that id; the residents' chatter)
 const OWN_ID = /^(rs|ip)_/;
 const CHATTER = /^(rs|ip|idle|ro|rm|hb)_|_(after|later|idle|again)(_|\d|$)/;
-// (speakers a file picks by its own logic. Not here: townbusy.js's bubbles (Maro and Tilde overheard, ro_; the bumps,
-//  rb_; Doran at his rod, harbourlife.js rf_; the children's play, townplay.js rp_): townbusy.js say() only shows the
-//  words over the head, no voice speaks them, so they are not dubbed)
+// (speakers a file picks by its own logic. Not here: townbusy.js's bubbles (Maro and Tilde overheard, ro_, and Doran at
+//  his rod, harbourlife.js rf_: dub-lines.json `match`; the bumps, rb_, and the children's play, townplay.js rp_, said
+//  by whichever resident it is: dub-lines.json `shared`, one file per cast voice, sharedLines() below)
 const SIDE_RULES = [
   // (ferry.js: its crew speak by NAME (Oshra as n_oshra); deeplife.js talkFirst: the crew's `${id}_home`, Baldino's
   //  dp_bal_ in chapters 15-16, Vesk's dp_vesk_ at the core)
@@ -488,11 +573,18 @@ export async function sideLines(E) {
 // DUBALL-271: what the collection cannot place: the side scan's unresolved keys, in a file that gives lines to speakers,
 // with words no dubbed file speaks, that are no collected line and not interface (UI_KEY). tests/dub-all.mjs check 3
 // fails on any of these not named in dub-lines.json `silent`: a spoken line the scan misses shows up there
-const speaksFile = (f) => /say\(\s*'n_|\.chain\(|say\(\s*(?:npc|n|NAME|who|name)\b|'n_'\s*\+/.test(readFileSync(join(LBA3, f), 'utf8'));
+// (DUBMAP-283: and a file that puts a resident's line in a bubble over the head, townbusy.js say(n, key) and its callers
+//  B.say(r, key) (townplay.js, harbourlife.js): their keys were not checked before, and the children's play hid there)
+const SPEAKS = /say\(\s*'n_|\.chain\(|say\(\s*(?:npc|n|NAME|who|name)\b|'n_'\s*\+|\.say\(\s*(?:r|n)\s*,/;
+const speaksFile = (f) => SPEAKS.test(readFileSync(join(LBA3, f), 'utf8'));
 export async function unplaced() {
   const E = (await text()).en, { lines: L } = await collect(Object.keys(CHAPTERS)), { R } = await sideLines(E), M = readManifest();
   const norm = (s) => String(s).replace(/\s+/g, ' ').trim().toLowerCase();
   const dubbed = new Set(Object.values(M.lines).map((m) => norm(m.words))), got = new Set(L.map((e) => e.key)), seen = new Set(), out = [];
+  // (DUBMAP-283: a key a `shared` rule names is placed, also when its words are another shared key's in the same voice
+  //  (rp_tag_0 is rb_kid_1's "Tag! You're it!": one file serves both))
+  const extra = existsSync(LINES_FILE) ? JSON.parse(readFileSync(LINES_FILE, 'utf8')) : {};
+  for (const r of extra.shared || []) { const re = new RegExp(r.keys); for (const k of Object.keys(E)) if (re.test(k)) got.add(k); }
   for (const x of R.unresolved) {
     if (got.has(x.key) || seen.has(x.key) || UI_KEY.test(x.key)) continue;
     seen.add(x.key);
@@ -518,6 +610,11 @@ const DEFAULT_SETTINGS = { stability: 0.5, similarity_boost: 0.8, style: 0.3, us
 // the voice and its settings for a speaker id: the cast's own entry (aliases: hero -> twinsen), else the `cast` map (a
 // resident -> a library voice of `voices`); null: not cast yet (the line keeps the Expressive voice)
 export function voiceOf(C, id) {
+  // (DUBMAP-283: '@<voice>', a shared line's speaker: that cast voice itself, a character's own entry or a library voice)
+  if (typeof id === 'string' && id.startsWith('@')) {
+    const as = id.slice(1), own = C[as] && C[as].voice_id ? C[as] : null, e = own || C.voices?.[as];
+    return e ? { voice_id: e.voice_id, settings: { ...DEFAULT_SETTINGS, ...(e.settings || {}) }, as, model: e.model || V4_MODEL } : null;
+  }
   const cid = C.aliases?.[id] || id;
   const own = C[cid] && C[cid].voice_id ? C[cid] : null;
   const ref = !own && C.cast?.[cid];
@@ -610,7 +707,10 @@ export function priority(e, M) {
   return miss + band * 20 + storyRank(e.ch) / 20;
 }
 async function dub(args, chs) {
-  const { lines: L } = await collect(chs), C = cast(), M = readManifest();
+  const { lines: L, voices } = await collect(chs), C = cast(), M = readManifest();
+  // (DUBMAP-283: the speaker -> cast voice map voice.js finds the shared lines by, written with them; with --ch, the
+  //  whole game's map is kept and this collection's entries put over it)
+  if (!args.dry) M.sharedVoice = Object.fromEntries(Object.entries({ ...(M.sharedVoice || {}), ...voices }).sort(([a], [b]) => a.localeCompare(b)));
   const budget = +(args.budget || 45000);
   const only = args.only ? new Set(String(args.only).split(',')) : null;
   // (DUB-ALL: --tier n renders the side lines up to that tier only: 0 the first two chapters' side lines, 1 the side
@@ -675,6 +775,45 @@ async function dub(args, chs) {
   console.log(`done: ${n} lines rendered, ${sent} characters sent; the account's counter moved ${u1.used - u0.used} (now ${u1.used} of ${u1.limit})`);
 }
 
+// DUBMAP-283: what is left to render, priced offline (no key read, nothing sent): the lines `dub` would send now
+// (todoOf: no file yet, or a file made from other words, voice, settings or model, eleven_multilingual_v2 among them),
+// split into the shared lines (bump barks, the children's play: one per cast voice), Arthur, Tim and Lulu, and the
+// rest; each as missing (no file) or remade (a file on an older voice or model); the characters are those sent
+// (ttsText), the account's estimate at --rate (default 0.44, REDUB-V4-280's measured share). tests/dub-all.mjs check 3's
+// own counts (no file, not on eleven_v4) beside it.
+const CHILD_IDS = new Set(['arthur', 'tim', 'lulu']);
+export async function gapOf() {
+  const { lines: L } = await collect(Object.keys(CHAPTERS)), C = cast(), M = readManifest();
+  const todo = todoOf(L, C, M);
+  const part = (e) => (e.shared ? 'shared (rb_, rp_: one per cast voice)' : CHILD_IDS.has(e.speaker) ? 'Arthur, Tim, Lulu' : 'everyone else');
+  const rows = {}, z = () => ({ missing: 0, missingChars: 0, remake: 0, remakeChars: 0 });
+  for (const e of todo) { const r = (rows[part(e)] ||= z()), n = ttsText(e.words).length; if (hasFile(M, e)) { r.remake++; r.remakeChars += n; } else { r.missing++; r.missingChars += n; } }
+  const total = Object.values(rows).reduce((t, r) => { for (const k in r) t[k] += r[k]; return t; }, z());
+  const noFile = L.filter((e) => { const m = M.lines[e.name]; return !m || !existsSync(join(OUT, m.file)) || m.words.toLowerCase() !== e.words.toLowerCase() || m.speaker !== e.speaker; });
+  const notV4 = L.filter((e) => { const m = M.lines[e.name]; return m && m.model !== V4_MODEL; });
+  const sum = (A) => A.reduce((s, e) => s + e.words.length, 0);
+  return { lines: L.length, todo: todo.length, todoChars: todo.reduce((s, e) => s + ttsText(e.words).length, 0), rows, total, check3: { noFile: noFile.length, noFileChars: sum(noFile), notV4: notV4.length, notV4Chars: sum(notV4) } };
+}
+async function usage(args) {
+  const G = await gapOf(), rate = +args.rate || 0.44;
+  if (args.json) { console.log(JSON.stringify({ ...G, rate, account: Math.round(G.todoChars * rate) }, null, 1)); }
+  else {
+    console.log(`${G.lines} spoken lines collected; to render now (dub): ${G.todo} lines, ${G.todoChars} characters sent, about ${Math.round(G.todoChars * rate)} account characters at ${rate}`);
+    console.log('| Part | No file yet | On an older voice or model | Together |\n|---|---|---|---|');
+    for (const [n, r] of [...Object.entries(G.rows), ['**all**', G.total]]) console.log(`| ${n} | ${r.missing} (${r.missingChars}) | ${r.remake} (${r.remakeChars}) | ${r.missing + r.remake} (${r.missingChars + r.remakeChars}) |`);
+    console.log(`tests/dub-all.mjs check 3: ${G.check3.noFile} lines without their file (${G.check3.noFileChars} characters), ${G.check3.notV4} not on ${V4_MODEL} (${G.check3.notV4Chars})`);
+    const budget = Math.max(45000, Math.ceil((G.todoChars + 500) / 1000) * 1000);
+    console.log(`render it all: node tools/voices/dub.mjs dub --rate ${rate}${budget > 45000 ? ' --budget ' + budget : ''}`);
+  }
+  // (the account's counter only when a key is there and not --offline; without one, nothing more and exit 0)
+  if (args.offline) return;
+  let k = process.env.ELEVENLABS_API_KEY || '';
+  if (!k && typeof args.key === 'string' && existsSync(args.key)) k = readFileSync(args.key, 'utf8');
+  if (!k.trim()) { console.log('(no key: the account\'s counter was not read)'); return; }
+  const u = await used(k.trim());
+  console.log(`${u.used} of ${u.limit} characters used this month`);
+}
+
 // DUB-ALL: the audit (docs/lba-maturity/DUB-ALL.md): every voiced line the collection finds, by source file and by
 // speaker, dubbed or not, against an earlier manifest (--before <manifest.json>: what was dubbed then); the lines the
 // side scan could not give a speaker, and those it found unvoiced (narration, interface). --json <file> writes it all.
@@ -709,7 +848,7 @@ async function audit(args) {
   const tab = (t, by) => { console.log(`\n| ${t} | Keys | Characters |\n|---|---|---|`); for (const [f, b] of Object.entries(by).sort((a, b) => b[1].chars - a[1].chars)) console.log(`| \`${f.replace(/^src\/game\//, '')}\` | ${b.keys} | ${b.chars} |`); };
   // (a file that never gives a line to a speaker (no say('n_…'), chain(), say(npc…), a speaker's name key) only shows
   //  its words: the inventory, the HUD, the map, the tutorial panel ...)
-  const speaks = (f) => /say\(\s*'n_|\.chain\(|say\(\s*(?:npc|n|NAME|who|name)\b|'n_'\s*\+/.test(readFileSync(join(LBA3, f), 'utf8'));
+  const speaks = speaksFile;
   const split = (by, yes) => Object.fromEntries(Object.entries(by).filter(([f]) => speaks(f) === yes));
   tab('Unresolved, in files that give lines to speakers (the runtime hook covers what is heard)', split(out.unresolved, true));
   tab('Unresolved, in files that only show words (interface: never voiced)', split(out.unresolved, false));
@@ -789,7 +928,7 @@ async function main() {
   if (cmd === 'design') { for (const name of String(args.name).split(',')) await design({ ...args, name }); return; }
   if (cmd === 'save') return save(args);
   if (cmd === 'say') return say(args);
-  if (cmd === 'usage') { const u = await used(apiKey(args)); console.log(`${u.used} of ${u.limit} characters used this month`); return; }
+  if (cmd === 'usage') return usage(args);
   throw new Error('unknown command ' + cmd);
 }
 // (third pass: not a top-level await: pack.mjs imports this module, and `dub` imports pack.mjs at its end; with the

@@ -18,6 +18,10 @@ const M = readManifest();
 const dubbed = new Set(Object.values(M.lines).map((e) => lineKey(e.speaker, e.words)));
 const { lines, staged } = await collect(Object.keys(CHAPTERS));
 const known = new Set(lines.map((e) => lineKey(e.speaker, e.words)));
+// (DUBMAP-283: a shared line is filed under its cast voice, '@<voice>', and heard from a resident of that voice: known
+//  and dubbed under the resident's own id too)
+for (const e of lines) for (const id of e.shared || []) known.add(lineKey(speakerOf('n_' + id)?.id || id, e.words));
+for (const [id, sv] of Object.entries(M.sharedVoice || {})) for (const e of Object.values(M.lines)) if (e.speaker === sv) dubbed.add(lineKey(id, e.words));
 const stagedK = new Set(staged.map((e) => lineKey(e.speaker, e.words)));
 const rev = new Map();
 for (const [k, v] of Object.entries(E)) for (const s of [].concat(v)) if (typeof s === 'string' && !rev.has(s.replace(/\s+/g, ' ').trim().toLowerCase())) rev.set(s.replace(/\s+/g, ' ').trim().toLowerCase(), k);
