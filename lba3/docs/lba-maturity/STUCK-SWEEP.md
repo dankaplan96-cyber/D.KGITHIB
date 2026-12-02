@@ -378,25 +378,29 @@ A/B. Like for like: "before" is this build's base (`?stuck285=old` gives the sam
 **PROBE** over the 52 touched spots: 4 found after, 17 with the escape. The 4 are all on the known list:
 (-66.55, 43.99) 65°, (-46.81, 12.66), and the rock trough (-60.79, -83.5), (-59.83, -83.43) (below).
 
-**Left** (none trapped; the sweep's walk-out or a jump frees each):
-- (-61.39, -83.39), with the known -60.79 and -59.83: a steep trough 1 m wide (three cells) at the foot of a continuous
-  toe wall. The trough fill reaches only troughs beside cells filled over steep ground. A trough fill everywhere was tried:
+**Left** (trapped 0 by the sweep's pocket test; a jump out was not tried by hand):
+- (-61.39, -83.39), with the known -60.79 and -59.83: from the cell grid (not replayed), a steep trough 1 m wide (three
+  cells) at the foot of a continuous toe wall. The trough fill reaches only troughs beside cells filled over steep ground. A trough fill everywhere was tried:
   more reach (+208 cells), more tall fills (cells over 0.55 m above the rock or ground 354 → 843) and new stops; dropped.
-- (-124.5, -75.5): the corner of a toe wall (0.7-1.2 m) and the cliff's edge, segmented cell corners; walks at it stop
-  facing the wall only.
+- (-124.5, -75.5), HELD: by a toe wall (0.7-1.2 m) near the cliff's edge. Not reproduced by level walks (they stop at
+  the wall's face, 0.33 m off); cause not measured. Open against "players must never get stuck".
 - (-125.91, 50.91): the pier's cargo-lift crates beside the known (-126.02, 50), a fill in the pair, reached from above.
   For the mechanics owner (a moving prop).
-- (-119.06, -62.99), a slot between cells found in one interim run, is not found after.
+- (-119.06, -62.99), a 0.66 m slot between toe cells found in two interim runs: on the final build one of its two empty
+  cells is filled (cell grid), so it is 0.33 m wide, under his radius; not found by the final sweep; `PROBE` reproduces
+  it in neither mode. Not listed.
 
-**Known list** (Citadel 33 → 27). Dropped by 4b's rule (full sweep, nothing within 0.6 m, `PROBE` finds nothing with the
-change, toe cells in the pair): (-69.61, -83.3), (-120.5, -61.81), (-55.21, -84.82), (-52.25, -79.5) (`PROBE` found
+**Known list** (Citadel 33 → 27). Dropped by 4b's rule adapted (full sweep, nothing within 0.6 m, `PROBE` finds nothing
+with the change, and a toe cell in the pair in place of "a fill within 1.2 m"): (-69.61, -83.3), (-120.5, -61.81), (-55.21, -84.82), (-52.25, -79.5) (`PROBE` found
 them with the escape), and (-21.93, -41.32), (-99.07, -90.77), (-86.84, -50.67), (-121, -57.5), (-121.48, -55) (found by
-the base sweep, not after; `PROBE` does not reproduce them either way). Kept: (-59.27, -83.77), 0.66 m from the -59.83
+the base sweep, not after; `PROBE` does not reproduce them either way; -21.93 and -121 came back in an interim run that
+skipped the cells under higher drawn rock and are gone again in the final one). Kept: (-59.27, -83.77), 0.66 m from the -59.83
 stop still found. Added with reasons: the three above.
 
 **Cost.** Toe cells 4,401 → 5,144. Cells over 0.55 m above the drawn rock (centre) or ground: 354 → 572; against the
 highest point drawn over the cell, 89 after (30 over 1 m; the base not measured that way). `rockFootColliders`, once at
-build: ~50 → ~100 ms warm (noisy, shared machine). Nothing per frame.
+build, three calls each: base 164/102/48 ms, after 124/121/51 and 139/171/102 ms (noisy, shared machine; not shown
+faster or slower). Nothing per frame.
 
 **Scope.** Toe cells exist only on Citadel (the cliff rocks, `world.js rocksOutOfMasonry`), so other areas are unchanged;
 they were not swept.
