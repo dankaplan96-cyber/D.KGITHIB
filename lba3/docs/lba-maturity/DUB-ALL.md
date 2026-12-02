@@ -753,16 +753,17 @@ new assignments fit.
 ## REDUB-V4-280 (2.12): the v2 lines re-rendered on eleven_v4, until the credits ran out
 
 **Rendered** (`dub.mjs dub --except arthur,tim,lulu --rate 0.45 --nopack`, in five parts of 2,000 to 54,000 characters
-sent, packs rebuilt once at the end): 1,849 of the 1,989 non-child lines (137,847 characters sent; the account's
-counter moved about 52,000, about 0.42 of what was sent; the account is shared, and others used about 9,000 in the
-same hours). The month's credits are spent: 279,860 of 279,929.
+sent, packs rebuilt once at the end): 1,849 of the 1,989 non-child lines (137,847 characters sent; the account was
+charged 60,669, from 219,191 to 279,860: 0.44 of what was sent, the same in every part). The month's credits are spent
+(69 left). The account's counter trails by seconds to minutes: a reading right after a run under-reports it.
 
 **The tool** (`dub.mjs dub`): the manifest is now written after every line, and an API error (such as the credits
 running out) ends the run cleanly with what was rendered kept. Before, a stop could leave up to nine new files under
 their old lines' entries (length, mouth envelope, gain and hash all of the old file). `--nopack` leaves the packs for
 a later `dub.mjs pack`.
 
-**Left on `eleven_multilingual_v2`** (285 lines, 19,707 characters; `tests/dub-all.mjs` check 3 fails on these only):
+**Left on `eleven_multilingual_v2`** (285 lines, 19,707 characters, about 8,700 account characters at 0.44;
+`tests/dub-all.mjs` check 3 fails on these only):
 - 140 non-child lines (10,662 characters), the side lines' last tiers: the islands' people `ip_mb_*`, `ip_or_*`,
   `ip_ce_*`, `ip_ug_*`, `ip_pf_*`, `ip_ow_*`, `ip_kn_kid`, `ip_ld_*`, `ip_ot_ulla`; one `rs_*` line each of Citadel's
   Bero, Sana, Tam, Mira, Grum, Luc, Mr Bazoo, Ines, Zed, Miss Bloop, Old Tim, Oda, Brix, Garrick, Pico, Dot and the
