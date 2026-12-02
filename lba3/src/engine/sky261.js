@@ -29,10 +29,12 @@
 import * as THREE from 'three';
 import { LSKY, SKYU, SKY_FS } from './lightsky.js';
 import { warmMaterial } from './warmup.js';
+import { SKY279, dome279, MOON279 } from './sky279.js';   // (SKY-279: Zeelich's own sky, the dawn and the noon, softer clouds, the sea mist; `?sky279=old`: this file's sky exactly)
 
 const Q = typeof location !== 'undefined' ? location.search : '';
 export const SKY261 = { on: LSKY.on && !/[?&]sky261=old\b/.test(Q), active: false, beam: null, night: 0 };
 LSKY.s261 = SKY261;
+SKY261.s279 = SKY279;
 const C = (h) => new THREE.Color(h);
 const D2R = Math.PI / 180;
 const smooth = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
@@ -220,6 +222,8 @@ void main() {
   gl_FragColor = vec4( col, 1.0 );
   #include <colorspace_fragment>
 }`;
+// (SKY-279: the dome's program in its place, built from this one; `?sky279=old`: this one)
+const DOME_FS = SKY261.on && SKY279.on ? dome279(SKY261_FS) : SKY261_FS;
 
 // ------------------------------------------------------------------------------------------------ the beam
 // two soft cones from the lantern (one draw): brightest at the lamp, fading along their length and towards their
@@ -272,15 +276,16 @@ SKY261.sync = (G) => {
   const m = G.env?.clouds?.material, s = G.settings || {};
   const active = SKY261.active = SKY261.on && !!m?.uniforms?.uLsSky && s.quality !== 'low' && s.visual !== '1997';
   if (m?.uniforms?.uLsSky) {
-    const fs = active ? SKY261_FS : SKY_FS;
-    if (m.fragmentShader !== fs) { m.uniforms.uLsSkyC = SKYU.uLsSkyC; m.fragmentShader = fs; m.needsUpdate = true; }
+    const fs = active ? DOME_FS : SKY_FS;
+    if (m.fragmentShader !== fs) { m.uniforms.uLsSkyC = SKYU.uLsSkyC; if (SKY279.on) m.uniforms.uLsSkyD = SKYU.uLsSkyD; m.fragmentShader = fs; m.needsUpdate = true; }
   }
+  if (SKY279.on) { if (active) SKY279.prepare(G.env); else SKY279.off(); }
   return active;
 };
 LSKY.hook261 = SKY261.on ? (G, env, world, place, dome, T, wc, eve, out) => {
   const active = SKY261.sync(G);
   const LH = G.world?.lighthouse;
-  if (!active) { if (LH) LH.night = 0; if (SKY261.beam) SKY261.beam.visible = false; SKY261.night = 0; return; }
+  if (!active) { if (SKY279.on) SKY279.off(); if (LH) LH.night = 0; if (SKY261.beam) SKY261.beam.visible = false; SKY261.night = 0; return; }
   const X = blendX(world === 'zeelich' ? ZE : TW), SU = env.skyU, K = SKYU.uLsSkyC.value, B = SKYU.uLsSkyB.value;
   const keep = (1 - wc) * eve, sh = out && !G.cine ? 1 : 0;
   // the band: between the horizon and the zenith as the environment and the weather set them, drawn to the hour's
@@ -290,8 +295,9 @@ LSKY.hook261 = SKY261.on ? (G, env, world, place, dome, T, wc, eve, out) => {
   _c.copy(SU.uCloud.value).lerp(X.lit, keep); K[4] = _c.r; K[5] = _c.g; K[6] = _c.b; K[7] = X.silver * keep;
   _c.copy(SU.uCloud.value).multiplyScalar(0.74).lerp(SU.uZenith.value, 0.2).lerp(X.shade, keep); K[8] = _c.r; K[9] = _c.g; K[10] = _c.b; K[11] = X.mist * eve;
   K[12] = X.day * keep * sh; K[13] = world === 'zeelich' ? 0 : X.isl * eve; K[14] = X.gal * eve * (1 - wc); K[15] = Math.min(1, X.bank * eve + 0.35 * wc);
+  if (SKY279.on) SKY279.frame(G, env, world, keep, eve, wc, sh);   // (SKY-279: its own values over these; Zeelich's zenith and clouds; the sea mist)
   // the moons (the water's glitter reads them too)
-  const [md, mc] = MOON[world] || MOON.twinsun;
+  const [md, mc] = (SKY279.on && MOON279[world]) || MOON[world] || MOON.twinsun;
   B[4] = md.x; B[5] = md.y; B[6] = md.z; B[8] = mc.r; B[9] = mc.g; B[10] = mc.b;
   // Citadel's lighthouse at night
   const n = SKY261.night = sh && world === 'twinsun' && !env.region ? smooth((LSKY.F.stars - 0.12) / 0.6) : 0;   // (not in the films: they light their own scenes)
