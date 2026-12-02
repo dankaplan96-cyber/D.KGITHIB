@@ -475,8 +475,8 @@ function far272(G, root, sites) {
   if (PERF281) farIndex(F, nv);
   return F;
 }
-// (PERF-281) the lattice's pairs are laid point by point (pv never decreases): each point's run of pairs (vs), and each
-// lamp's points (lp, from lv) with the span of them (lo, hi)
+// (PERF-281) the lattice's pairs are laid point by point (pv never decreases): each point's run of pairs (vs), each
+// lamp's points (lp, from lv; their span lo..hi) and the runs of them to send (rr, from ro)
 function farIndex(F, nv) {
   const { pv, pl, n } = F, np = pv.length, vs = new Int32Array(nv + 1), lv = new Int32Array(n + 1), lp = new Int32Array(np);
   const lo = new Int32Array(n).fill(nv), hi = new Int32Array(n).fill(-1);
@@ -485,11 +485,21 @@ function farIndex(F, nv) {
   for (let l = 0; l < n; l++) lv[l + 1] += lv[l];
   const at = lv.slice(0, n);
   for (let k = 0; k < np; k++) { const l = pl[k], v = pv[k]; lp[at[l]++] = v; if (v < lo[l]) lo[l] = v; if (v > hi[l]) hi[l] = v; }
-  Object.assign(F, { vs, lv, lp, lo, hi, stamp: new Int32Array(nv), tick: 0, changed: [], stale: true });
+  // (each lamp's points as runs to send: its points ascend; a gap of up to 24 points is sent with them — a lamp's points
+  //  are laid among its neighbours', so one span from its first to its last was most of the lattice)
+  const ro = new Int32Array(n + 1), rr = [];
+  for (let l = 0; l < n; l++) {
+    ro[l] = rr.length / 2;
+    let a = -1, b = -1;
+    for (let j = lv[l]; j < lv[l + 1]; j++) { const v = lp[j]; if (a < 0) { a = b = v; } else if (v - b <= 25) b = v; else { rr.push(a, b - a + 1); a = b = v; } }
+    if (a >= 0) rr.push(a, b - a + 1);
+  }
+  ro[n] = rr.length / 2;
+  Object.assign(F, { vs, lv, lp, lo, hi, ro, rr: Int32Array.from(rr), stamp: new Int32Array(nv), tick: 0, changed: [], stale: true });
 }
 // (PERF-281) the points of the lamps in F.changed summed again, each from all of its pairs in their order; their spans sent
 function farPart(F) {
-  const fa = F.fa.array, na = F.na.array, { pv, pl, pg, fI, aI, cols, vs, lv, lp, lo, hi, stamp } = F, t = ++F.tick;
+  const fa = F.fa.array, na = F.na.array, { pl, pg, fI, aI, cols, vs, lv, lp, stamp } = F, t = ++F.tick;
   for (const l of F.changed) {
     for (let j = lv[l]; j < lv[l + 1]; j++) {
       const v = lp[j]; if (stamp[v] === t) continue; stamp[v] = t;
@@ -501,7 +511,7 @@ function farPart(F) {
         if (a > 0) { na[o] += c.r * a; na[o + 1] += c.g * a; na[o + 2] += c.b * a; }
       }
     }
-    F.fa.addUpdateRange(lo[l] * 3, (hi[l] - lo[l] + 1) * 3); F.na.addUpdateRange(lo[l] * 3, (hi[l] - lo[l] + 1) * 3);
+    for (let q = F.ro[l]; q < F.ro[l + 1]; q++) { const st = F.rr[2 * q] * 3, ct = F.rr[2 * q + 1] * 3; F.fa.addUpdateRange(st, ct); F.na.addUpdateRange(st, ct); }
   }
   F.fa.needsUpdate = true; F.na.needsUpdate = true;
 }

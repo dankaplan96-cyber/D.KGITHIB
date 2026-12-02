@@ -3,10 +3,10 @@
 //  1. The far pools (lightlamps.js): Citadel's square at dusk, Medium, the benchmark's street walk (follow camera), then
 //     the same spot standing still: lattice sums a frame, buffer bytes sent a frame, and (pass 2) every frame's lattice
 //     against a whole sum of it, float for float. Booted twice: the default, then `?perf281far=old`.
-//  2. The fills' `enabled` (physics.js): the same square, the game's own queries (ground, blocked, solid, a step's move)
+//  2. (FILLS=1; a rejected candidate, physics.js unchanged) the fills' `enabled`: the same square, the game's own queries (ground, blocked, solid, a step's move)
 //     at every person's and Twinsen's spot, in alternating blocks with each fill's test written as before (the snapshot
 //     list) and as now (unrolled); the answers compared.
-//   SERVE=1 [FRAMES=240] [BLOCKS=24] node tools/perf281-ab.mjs
+//   SERVE=1 [FRAMES=240] [OLD=1] [FILLS=1 BLOCKS=24] node tools/perf281-ab.mjs
 import { launch, open } from '../tests/lib/boot.mjs';
 const E = process.env, FRAMES = +(E.FRAMES || 240), BLOCKS = +(E.BLOCKS || 24);
 const { browser, page } = await launch({ width: 320, height: 180 });
@@ -18,37 +18,41 @@ const boot = async (q) => {
   await ev(() => { document.querySelector('[data-act="new"]').click(); game.testFreeze = true; game.step(0.3); game.setState('play'); });
   await ev(() => {
     const G = game, gl = G.renderer.renderer.getContext();
-    window.__up = { n: 0, b: 0 };
-    for (const fn of ['bufferData', 'bufferSubData']) { const g = gl[fn]; gl[fn] = function (...a) { window.__up.n++; for (const x of a) if (x && typeof x === 'object' && 'byteLength' in x) { window.__up.b += fn === 'bufferSubData' && a.length >= 5 ? a[4] * x.BYTES_PER_ELEMENT : x.byteLength; break; } return g.apply(this, a); }; }
+    window.__up = { n: 0, b: 0, fn: 0, fb: 0 };
+    for (const fn of ['bufferData', 'bufferSubData']) { const g = gl[fn]; gl[fn] = function (...a) { const U = window.__up, F = window.__farF; U.n++; for (const x of a) if (x && typeof x === 'object' && 'byteLength' in x) { const b = fn === 'bufferSubData' && a.length >= 5 ? a[4] * x.BYTES_PER_ELEMENT : x.byteLength; U.b += b; if (F && (x === F.fa.array || x === F.na.array)) { U.fn++; U.fb += b; } break; } return g.apply(this, a); }; }
     window.__ls.sky.pin('dusk');
     const r = G.bench.routes().find((x) => x.id === 'street'); G.bench.setCamera('follow'); r.setup(); G.bench.camera(); window.__route = r; window.__t = 0;
     for (let i = 0; i < 120; i++) { window.__t += 1 / 60; r.drive(window.__t, 1 / 60); G.frame(1 / 60, true); }
   });
 };
 const farRun = (verify) => ev(({ FRAMES, verify }) => {
-  const G = game, F = window.__lamps272.area(G).far, U = window.__up, ver = () => F.fa.version;
+  const G = game, F = (window.__farF = window.__lamps272.area(G).far), U = window.__up, ver = () => F.fa.version;
   const out = {};
   for (const [what, move] of [['walking', true], ['standing', false]]) {
-    const v0 = ver(); U.n = 0; U.b = 0; let bad = 0, frames = 0, shown = 0;
+    const v0 = ver(); U.n = 0; U.b = 0; U.fn = 0; U.fb = 0; let bad = 0, frames = 0, shown = 0;
     for (let i = 0; i < FRAMES; i++) {
       if (move) { window.__t += 1 / 60; window.__route.drive(window.__t, 1 / 60); }
       G.frame(1 / 60, true); frames++; if (F.mesh.visible) shown++;
       if (verify) { const a = F.fa.array.slice(), b = F.na.array.slice(); window.__lamps272.sum(F); for (let j = 0; j < a.length; j++) { if (a[j] !== F.fa.array[j]) bad++; if (b[j] !== F.na.array[j]) bad++; } }
     }
-    out[what] = verify ? { frames, shown, mismatchedFloats: bad } : { frames, shown, sums: ver() - v0, upKBperFrame: +(U.b / 1024 / frames).toFixed(1), upCalls: U.n };
+    out[what] = verify ? { frames, shown, mismatchedFloats: bad } : { frames, shown, sums: ver() - v0, upKBperFrame: +(U.b / 1024 / frames).toFixed(1), farKBperFrame: +(U.fb / 1024 / frames).toFixed(2), farCallsPerFrame: +(U.fn / frames).toFixed(2), upCalls: U.n };
   }
   out.lattice = { verts: F.mesh.geometry.attributes.position.count, pairs: F.pv.length, lamps: F.n, attrKB: +(F.fa.array.byteLength * 2 / 1024).toFixed(1) };
   return out;
 }, { FRAMES, verify });
 
 // ------------------------------------------------------------------ 1. the far pools
+// (one page load a process: a second load in the same page did not finish here; OLD=1 runs the `?perf281far=old` side)
+if (E.OLD !== '1') {
 await boot('');
 const NEW = await farRun(false);
 console.log('FAR default', JSON.stringify(NEW));
 const CHK = await farRun(true);
 console.log('FAR default, each frame against a whole sum', JSON.stringify(CHK));
 // ------------------------------------------------------------------ 2. the fills' test (this boot: the default)
-const PH = await ev(({ BLOCKS }) => {
+// (FILLS=1 only: a candidate measured and REJECTED — the unrolled test was slower, 1.05 against 0.77 ms a mix — so
+//  physics.js keeps its own; this compares the game's test with that candidate)
+const PH = E.FILLS !== '1' ? 'skipped (FILLS=1 runs it)' : await ev(({ BLOCKS }) => {
   const G = game, P = G.physics, fills = P.colliders.filter((c) => c.fill && c.par);
   const snapOf = (f) => f.par.map((c) => [c, c.x, c.z, c.rot || 0, c.top, c.r, c.hw]);
   const SN = new Map(fills.map((f) => [f, snapOf(f)]));
@@ -77,8 +81,11 @@ const PH = await ev(({ BLOCKS }) => {
   return { fills: fills.length, spots: spots.length, sameAnswers: sOld === sNew, sameEnabled: enOld.every((v, i) => v === enNew[i]), offFills: enNew.filter((v) => !v).length, msOld: +med(T.old).toFixed(3), msNew: +med(T.new).toFixed(3), fillsInCellsPerMix: reads };
 }, { BLOCKS });
 console.log('FILLS getter A/B (ms per query mix, median of blocks)', JSON.stringify(PH));
+}
 // ------------------------------------------------------------------ 1b. the far pools as before
+else {
 await boot('&perf281far=old');
 const OLD = await farRun(false);
 console.log('FAR ?perf281far=old', JSON.stringify(OLD));
+}
 await browser.close();
