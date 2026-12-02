@@ -331,6 +331,9 @@ not compared. `game.fillsMs` now includes the paints between slices; `game.fills
 - `tests/chapter1.mjs` (SERVE=1, the changes on): VERDICT PASS, 36 / 36, through to the landing on Zeelich (chapter 2 in
   play); no errors.
 - The fingerprints above. Old saves: nothing stored changed.
+- PERF-281's escape with PERF-284 on (`QUERY=perf281far=old`, the square at dusk and from 0.895, 30 frames): no page
+  error, the far pools shown, the cull drawing 4,358 of 6,336 triangles, 0 differing pixels against the old path in 6
+  comparisons (that escape still sends the lattice whole every frame, as it did before PERF-281).
 
 ### PERF-284.4 Left
 - Every GPU effect of both far-pool parts (bytes no longer uploaded, the discarded half-screen no longer rasterised), on
