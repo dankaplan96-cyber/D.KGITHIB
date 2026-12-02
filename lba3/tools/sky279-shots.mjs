@@ -19,6 +19,8 @@ const VIEWS = [
   ['zeelich-dusk', { room: 'zeelich', zphase: 0.865, near: true, turn: 5.0 }],    // Zeelich's sky pier in the blue hour, towards the set sun's glow
   ['zeelich-night', { room: 'zeelich', zphase: 0.93, near: true, turn: 1.0 }],     // Zeelich at night, towards its lilac moon (north-east)
   ['zeelich-noon', { room: 'zeelich', zphase: 0.3, near: true, turn: 2.1 }],      // Zeelich by day, out over the cloud sea
+  ['zeelich-harbour-noon', { room: 'isle_knartas', zphase: 0.3, near: true, isle: [-14, -27, -Math.PI / 2] }],   // Knartas' harbour (WATER-265's sea in Zeelich's colours) by day
+  ['zeelich-harbour-night', { room: 'isle_knartas', zphase: 0.93, near: true, isle: [-14, -27, -Math.PI / 2] }],  // and at night
   ['title-dawn', { title: 0.03 }],                                     // the title's fly-over (the most sky the game shows) at dawn
   ['title-noon', { title: 0.3 }],                                      // and at noon (its overhead clouds)
   // (tip: the camera held and tipped up by that many radians, the same heading: the dome itself, more than any play view
@@ -54,7 +56,7 @@ const place = (s) => ev((s) => {
   G.weather.force('clear', 0, 'zeelich'); G.weather.setPhase(s.zphase ?? 0.3, 'zeelich');
   if (window.__ls?.sky) window.__ls.sky.wetPin = s.rain ? 1 : 0;
   if (G.settings.camDist !== (s.near ? 'near' : 'far')) { G.settings.camDist = s.near ? 'near' : 'far'; G.applySettings(); }
-  if (s.room) { P.settle(); if (G.room?.id !== s.room) { G.enterRoom(s.room, null, true, true); window.__a0 = h.angle; } if (s.turn) h.angle = window.__a0 + s.turn; }
+  if (s.room) { P.settle(); if (G.room?.id !== s.room) { G.enterRoom(s.room, null, true, true); window.__a0 = h.angle; } if (s.turn) h.angle = window.__a0 + s.turn; if (s.isle) { const g = G.room.group.position, x = g.x + s.isle[0], z = g.z + s.isle[1]; h.pos.set(x, G.physics.groundAt(x, z), z); h.angle = s.isle[2]; } }
   else { if (G.room) G.exitRoom({ x: s.at[0], z: s.at[1], a: s.at[2] }, true, true); else h.pos.set(s.at[0], G.physics.groundAt(s.at[0], s.at[1]), s.at[1]); h.angle = s.at[2]; }
   G.bench?.setCamera?.('follow');
   if (G.camRig) { G.camRig.yaw = h.angle + Math.PI; G.camRig.lba && (G.camRig.lba.init = false); G.camRig.snap?.(); }

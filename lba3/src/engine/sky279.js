@@ -104,7 +104,7 @@ export function dome279(FS) {
   if ( D1.w > 0.004 ) {
     vec2 cu = d.xz / ( h + 0.3 ) * vec2( 0.09, 0.7 ) + vec2( uOff.x * 0.5 + 0.13, uOff.y * 0.3 );
     float ci = texture2D( uTex, cu ).r;
-    ci = smoothstep( 0.66, 0.97, ci ) * smoothstep( 0.03, 0.2, h ) * D1.w;
+    ci = smoothstep( 0.66, 0.97, ci ) * smoothstep( 0.012, 0.09, h ) * D1.w;   // (low enough to show in the play camera's strip)
     col = mix( col, D1.rgb * ( 0.9 + 0.25 * pow( sd, 4.0 ) ), ci * 0.55 );
   }
   vec2 uv = d.xz / ( h + 0.12 ) * 0.32 + uOff;
@@ -118,10 +118,11 @@ export function dome279(FS) {
   `    vec3 cc = mix( mix( C2.rgb, C1.rgb, 0.45 ), C1.rgb, lit );
     cc = mix( cc, mix( C2.rgb, C1.rgb, 0.2 ), thick * 0.45 );   // (the thick middles in the shade, the thin rims bright)
     cc = mix( cc, mix( C1.rgb, uLsSkyB[ 0 ].rgb, 0.55 ) * 1.05, clamp( gk * ( 0.25 + 0.75 * pow( sa, 3.0 ) ) * ( 0.45 + 0.55 * thick ) * 0.85, 0.0, 1.0 ) );   // (the undersides lit by the low sun)`);
-  // the horizon's clouds as cumulus by day: wider cells, rounded tops lit, flat bases in the shade
+  // the horizon's clouds as cumulus by day: rounded tops lit, flat bases in the shade (the same texture round the horizon
+  // as SKY-261's, 13 whole repeats: no seam where the angle wraps, nothing sliding as the hour changes)
   s = rep(s, `    float b0 = textureLod( uTex, vec2( az * 13.0 + uOff.x * 0.25, h * 6.0 + 0.21 ), 0.0 ).r;   // (LOD 0: as the galaxy's)
     bank = smoothstep( 0.4 - uCover * 0.3, 0.62 - uCover * 0.25, b0 - h * 3.0 ) * smoothstep( 0.0015, 0.012, h ) * C3.w;`,
-  `    float az2 = az * mix( 13.0, 21.0, D2.x ), hs = mix( 6.0, 9.0, D2.x );
+  `    float az2 = az * 13.0, hs = 6.0;
     float b0 = textureLod( uTex, vec2( az2 + uOff.x * 0.25, h * hs + 0.21 ), 0.0 ).r;   // (LOD 0: as the galaxy's)
     bank = smoothstep( 0.4 - uCover * 0.3, mix( 0.62, 0.5, D2.x ) - uCover * 0.25, b0 - h * mix( 3.0, 5.5, D2.x ) ) * smoothstep( 0.0015, mix( 0.012, 0.006, D2.x ), h ) * C3.w;`);
   s = rep(s, `      float b1 = textureLod( uTex, vec2( az * 13.0 + uOff.x * 0.25, h * 6.0 + 0.21 + 0.05 ), 0.0 ).r;
@@ -130,6 +131,8 @@ export function dome279(FS) {
       float lit = clamp( 0.3 + ( b0 - b1 ) * 2.4 + 0.55 * pow( sa, 4.0 ) * gk, 0.0, 1.0 );
       lit = mix( lit, clamp( 0.25 + h * 40.0 + ( b0 - b1 ) * 1.5, 0.0, 1.0 ), D2.x * 0.7 );   // (cumulus: their tops in the sun, the bases flat and blue-grey)
       lit *= 1.0 - D2.w * ( 1.0 - pow( sa, 3.0 ) ) * 0.75;   // (the evening: away from the sun, silhouettes)`);
+  // the stars: tinted by the galaxy's glow's colour where it has one (Zeelich's lilac)
+  s = rep(s, `  col += st * hide;`, `  col += st * hide * mix( vec3( 1.0 ), 0.55 + D4.rgb * 1.4, min( D4.w, 1.0 ) * 0.6 );`);
   // the islands: hills (rounded), not flat-topped; gone when the camera is high over the sea (the title)
   s = rep(s, `  if ( C3.y > 0.01 ) {
     float n = lsNP( az * 14.0, 14.0 ) * 0.65 + lsNP( az * 41.0 + 0.5, 41.0 ) * 0.35;
@@ -175,7 +178,7 @@ SKY279.prepare = (env) => {
   if (!SKY279.on || SKY279.mist || !env?.clouds?.parent || !env.cloudTex) return;
   MIST_MAT.uniforms.uTex.value = env.cloudTex;
   const m = SKY279.mist = new THREE.Mesh(new THREE.CircleGeometry(MIST_R, 40).rotateX(-Math.PI / 2), MIST_MAT);
-  m.name = 'mist279'; m.frustumCulled = false; m.renderOrder = 3; m.castShadow = m.receiveShadow = false; m.visible = false; m.matrixAutoUpdate = false;
+  m.name = 'mist279'; m.userData.keep = true; m.userData.noShadow = true; m.userData.lsSkip = true; m.frustumCulled = false; m.renderOrder = 3; m.castShadow = m.receiveShadow = false; m.visible = false; m.matrixAutoUpdate = false;
   env.clouds.parent.add(m);
 };
 

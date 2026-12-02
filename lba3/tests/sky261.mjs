@@ -67,7 +67,7 @@ const cyc = await ev(() => {
       const u = G.env.clouds.material.uniforms;
       if (!fin(u.uLsSkyC.value) || !fin(u.uLsSkyB.value) || !fin(u.uLsSky.value) || !fin(u.uLsSkyD.value)) bad.push(wx + ph.toFixed(2));
       if (wx === 'clear') beam.push([+ph.toFixed(2), !!window.__ls.sky261.beam?.visible]);
-      if (wx === 'clear') mist.push([+ph.toFixed(2), !!window.__ls.sky261.s279.mist?.visible]);
+      if (wx === 'clear') mist.push([+ph.toFixed(2), !!window.__ls.sky261.s279.mist?.visible && !!window.__ls.sky261.s279.mist.parent]);
     }
   }
   return { added: R.info.programs.length - p0, bad, beam, mist };
