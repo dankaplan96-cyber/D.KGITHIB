@@ -9,6 +9,10 @@ export const STEP_UP = 0.55;     // max height you can walk onto
 const NOTCH_OLD = typeof location !== 'undefined' && /[?&]notches275=old\b/.test(location.search);
 // STUCK-282 escape: ?stuck282=old (or ?notches275=old) leaves STUCK-282's moved props and closed slots as they were
 export const STUCK282_OLD = NOTCH_OLD || (typeof location !== 'undefined' && /[?&]stuck282=old\b/.test(location.search));
+// PERF-284 (on by default; `?perf284notch=old` as before): NOTCHES-275's pass as a generator (notchesGen), so main.js runs
+// Citadel's in slices with a paint between them (it ran 0.6-1 s in one block); smoothNotches runs it through at once.
+// The fills are the same, number for number (tools/perf281-notches.mjs, tools/perf284-notch.mjs)
+export const NOTCH284 = !(typeof location !== 'undefined' && /[?&]perf284notch=old\b/.test(location.search));
 export const WATER_FLOOR = -0.35; // deeper than this counts as sea (blocked)
 export const MAX_SLOPE = 1.1;     // steepest walkable terrain (rise / run)
 export const BLOCK_LOW = 0.12;   // a `block` collider lower than this over the feet is stepped over (it is under them)
@@ -248,7 +252,13 @@ export class Physics {
   // chamfers off. opts.keepGaps: a gap narrower than him with floor beyond it stays open (LBA1's maze). opts.avoid:
   // [{ x, z, r }] (an exit's trigger): no chamfer within r + 0.8. Returns the chamfers added.
   // (globalThis.__noFills: none, for the tests' A/B; a chamfer's `off`: switched off by a test)
-  smoothNotches(cols, { r = 0.4, keepGaps = false, avoid = [], maxAngle = 100 } = {}) {
+  smoothNotches(cols, opts) {
+    const g = this.notchesGen(cols, opts);
+    for (;;) { const s = g.next(); if (s.done) return s.value; }
+  }
+  // (PERF-284) the same pass as a generator: it yields after each solid's pairs (where a slice may end: nothing may change
+  // the solids before it is resumed), its value the chamfers added
+  *notchesGen(cols, { r = 0.4, keepGaps = false, avoid = [], maxAngle = 100 } = {}) {
     if (globalThis.__noFills || NOTCH_OLD) return [];
     // (a chamfer may leave a corner of its own with a solid, if it is no sharper than this: he slides out of it — the
     //  sweep lists corners of 60-75° and judges sharper ones)
@@ -474,6 +484,7 @@ export class Physics {
           const f = tryFill(p, q, T, all); if (f) added.push(f);
         }
       }
+      yield;   // (PERF-284: a slice may end here)
     }
     if (avoid.length && this.unfillNear(avoid)) return added.filter((f) => this.colliders.includes(f));   // (a slot's fill by an exit too)
     return added;
