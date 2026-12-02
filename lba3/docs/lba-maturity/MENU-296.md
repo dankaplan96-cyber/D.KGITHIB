@@ -111,5 +111,19 @@ measured positions are English's).
 
 ## Checks
 
+Run one at a time with `SERVE=1` (automated runtime only, SwiftShader):
+
+- `tests/menus.mjs`: VERDICT: PASS (67 checks, including the new page by keys, mouse and a pad, More settings, the
+  Controls screen's device rows, F9 and the overlay's switch, Quick Setup, the stored-settings migration and the escape).
+  An earlier run once timed out clicking the pause menu's Settings after the 20-Esc check under load; it passed in the
+  next two runs.
+- `tests/autoquality-game.mjs`: VERDICT: PASS. `tools/quality294-chips.mjs`: VERDICT: PASS (0 failed).
+- `tests/setup248.mjs` (under the escape): VERDICT: PASS.
+- `node tests/dialogue-check.mjs`: PASS. Scratch probes: no text cut and the closed page fits at 1280×720 and 800×600
+  (English, Hebrew; Normal, Large, Extra large); each device row on Controls in view with its line (both sizes, both
+  languages).
+- Edited for the missing tab bar but not run here: `tests/crosssystem.mjs`, `opening-tutorial.mjs`, `display.mjs`,
+  `uipass.mjs`, `hebrew.mjs`, `weather.mjs`, `audit.mjs`, `tools/controls157-shots.mjs`.
+
 See the task report for the runs. Pictures (automated runtime only, SwiftShader): `captures/menu-296/`, combined in
 `captures/menu-296/sheet.jpg`.
