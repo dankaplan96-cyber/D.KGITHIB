@@ -15,7 +15,7 @@ import { Environment } from './engine/environment.js';
 import { W260 } from './engine/water260.js';   // (WATER-260, ?water260=1 only)
 import { Weather, weatherEnabled } from './game/weather.js';
 import { AudioEngine } from './engine/audio.js';
-import { WATER_FLOOR } from './engine/physics.js';   // (CRIT-263: heartSpot, a phase heart's landing off the sea)
+import { WATER_FLOOR, NOTCH284 } from './engine/physics.js';   // (CRIT-263: heartSpot, a phase heart's landing off the sea)
 import { prefetchTitleMusic, MOODS } from './engine/music.js';
 import { driveMouth, setVoiceMode } from './engine/voice.js';
 import { Perf, gpuQuality, oldGpuQuality, integratedGpu, startupMark, startupReport } from './engine/perf.js';
@@ -513,7 +513,17 @@ class Game {
     }
     // the areas (src/game/regions.js): this computer's pace on Citadel sets the loading card's estimates
     P.bridgeTreads(P.colliders);   // (BRIDGES: Citadel's plank decks walked as one floor; each area's as it is built: regions.js)
-    { const t = performance.now(); this.fills = P.smoothNotches(P.colliders).length; this.fillsMs = Math.round(performance.now() - t); this._fillC0 = P.colliders.length; }   // (NOTCHES-275: Citadel's sharp inner corners chamfered, unseen; each area's as it is built)
+    { const t = performance.now();   // (NOTCHES-275: Citadel's sharp inner corners chamfered, unseen; each area's as it is built)
+      // (PERF-284: in slices of FILL_SLICE_MS with a paint between them — it ran 0.6-1 s in one block — the same fills;
+      //  `?perf284notch=old` in one block as before. fillsMs: from its start to its end, paints included; fillsBusy: its
+      //  own time; loadTimes.slices.fills: each slice's ms)
+      if (NOTCH284) {
+        const g = P.notchesGen(P.colliders), rec = ((this.loadTimes.slices ??= {}).fills = []);
+        for (let s; ;) { const t1 = performance.now(); while (!(s = g.next()).done && performance.now() - t1 < FILL_SLICE_MS); rec.push(Math.round(performance.now() - t1)); if (s.done) { this.fills = s.value.length; break; } await nextPaint(); }
+        this.fillsBusy = rec.reduce((x, y) => x + y, 0);
+      }
+      else this.fills = P.smoothNotches(P.colliders).length;
+      this.fillsMs = Math.round(performance.now() - t); this._fillC0 = P.colliders.length; }
     this.regions = new Regions(S, P, (gid, rooms, why) => this.regionBuilt(gid, rooms, why));
     this.regions.afterBuilt = (gid, rooms) => this.regionReady(gid, rooms);
     this.regions.paint = nextPaint;   // (TITLE-LOAD: an area built in steps paints between them: regions.js buildAsync)
@@ -4216,6 +4226,9 @@ const TITLE_VIEW = (() => {
 // picture and animation keep moving (the last item of a slice may run past it: one texture, one piece). `list` null:
 // fn() is called until it returns false. Each slice's ms goes to game.loadTimes.slices[name]
 const SLICE_MS = 30, SHADOW_KINDS = 3, GEO_PARTS = 4, FIRST_DRAW_PARTS = 4;
+// (PERF-284: Citadel's chamfer pass at startup, longer slices than SLICE_MS: a paint there waited up to ~80 ms on this
+//  test machine while the early shaders compiled, so 30 ms slices made the pass take 2.5 s from start to end, not 0.4)
+const FILL_SLICE_MS = 100;
 async function sliced(list, fn, name) {
   const S = (window.game?.loadTimes?.slices ?? (sliced.out ??= {})), rec = (S[name] ??= []);
   let i = 0, more = true;

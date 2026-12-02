@@ -195,3 +195,142 @@ In order of expected value for the player, each needing the measurement named be
 - The far pools during the sky's blends (unchanged, §3.1).
 - The voice packs' download timing and the session memory trend (no packs in this checkout, no audio in headless runs).
 - The opening film, combat and transitions were not part of this pass's four places.
+
+## PERF-284: plan items 4 (the far pools in the sky's blends) and 5 (the chamfer pass at startup)
+
+**Evidence: automated runtime only (SwiftShader).** Headless Chromium on SwiftShader, this shared 4-core / 16 GB
+container, one browser at a time, SERVE=1, Medium picked by hand, 320×180, DPR 1, Follow camera; load 1.6–8.8 (noted
+per run by the tools). Bytes, sums, calls, triangles, pixel counts, fills and fingerprints are exact; every millisecond
+is this machine's CPU, relative only. No GPU time is claimed. Base: `ccr-c1c2c4b9-dep6ed` at eabec644.
+
+New tools: `tools/perf284-pool.mjs` (item 1; `QUERY=perf284pool=old` the escape's side) and `tools/perf284-notch.mjs`
+(item 2; `QUERY=perf284notch=old`). `tools/perf281-notches.mjs` is unchanged.
+
+### PERF-284.1 The far pools: the frame's lamp factor as a uniform, and only the triangles with far light (`src/engine/lightlamps.js`)
+
+**Found.** While the sky blends (sunset → dusk → night → dawn) every lamp's strength in the lattice changed each frame,
+because it held the night's lamp gain (`LightPool.gain`) and, for the LAMP-252 markers, the night's share `k`; PERF-281's
+partial sums then fell back to a whole sum, and both attributes were sent whole every frame, standing still included.
+Re-measured here with the weather on (`perf281-ab`'s `PHASE` run boots without `weather=1`, so its sky stays at noon in
+an automated browser): 60 of 60 frames summed whole in every blend, at both places.
+Lamps by kind: the square 49 markers, 2 builders' street lamps, 4 builders' own lights (fires, crystals); Zeelich 69
+markers and nothing else.
+
+**Changed** (on by default):
+- the lattice holds each lamp's light without the frame's common factor g = gain × k, and the far pools' vertex shader
+  multiplies by it (uniform `lsFarG`). A marker's stored strength is its own (`i252`); a builder's light is stored as its
+  strength over k, so it is summed again only while k moves (sunset ↔ dusk, night → dawn; on the square its 6 lamps'
+  points, partially), and the flickering fire as before. One shader text in both modes: the escape sets g = 1, and
+  `x * 1.0` is exact, so the escape draws the old picture;
+- the index holds only the triangles with far light at one of their three points, in their order (the same blend
+  order). A triangle whose three points have none (every channel 0: each lamp reaching them is in the term or has its
+  real light) was drawn and every pixel of it discarded by the shader, so dropping it is exact. The index is written
+  again only when the set of lamps with a far share changes, and sent from the first triangle that changed to the last
+  kept (not at all when the list comes out the same); a range not yet sent (frames stepped, not drawn) is merged into
+  the next.
+
+**Escape:** `?perf284pool=old` (both parts). The tools' runtime switch: `__lamps272.mode284(G, on)`.
+
+**Measured** (`tools/perf284-pool.mjs`, 60 drawn frames walking, then 60 standing; far-pool bytes = the two attributes
+plus the index; "before" is the boot with `?perf284pool=old`):
+
+| place, sky | far-pool KB a frame walking, before → after | standing, before → after | whole sums in 120 frames | all buffer KB a frame standing |
+|---|---|---|---|---|
+| square, dusk pinned | 10.71 → 10.47 | 7.08 → 6.96 | 0 → 0 | 13.3 → 14.5 |
+| square, sunset → dusk (from 0.82) | 83.72 → **29.19** (index 1.0) | 83.72 → **23.74** | 120 → 0 | 93.8 → 33.6 |
+| square, dusk → night (from 0.895) | 83.72 → **6.84** | 83.72 → **6.96** | 120 → 0 | 90.4 → 11.8 |
+| square, night → dawn (from 0.955) | 83.72 → **7.06** (index 0.18) | 83.72 → **9.22** | 120 → 0 | 105.4 → 29.6 |
+| Zeelich, dusk pinned | 5.86 → 5.86 | 0 → 0 | 0 → 0 | 65.0 → 65.3 |
+| Zeelich, sunset → dusk | 59.04 → **5.86** | 59.04 → **0** | 120 → 0 | 123.8 → 64.7 |
+| Zeelich, dusk → night | 59.04 → **9.97** | 59.04 → **0** | 120 → 0 | 125.0 → 64.7 |
+| Zeelich, night → dawn | 59.04 → **8.34** | 59.04 → **0** | 120 → 0 | 126.1 → 68.3 |
+
+The pinned-dusk rows (PERF-281's own case) did not regress. Where the square's blends still send 7–30 KB, it is the
+builders' lights while k moves and the fire; the markers no longer count.
+
+**The same picture.** 24 comparisons (3 per run, walking): one simulated frame drawn with the change, then with the old
+path (both lattices made again from the same shares), read back whole. The square: 0 differing pixels in 12. Zeelich:
+1 pixel of 57,600, by one step of 255, in 4 of 12; 0 in the rest. The floats the shader gets (lattice × lsFarG, float32)
+against the old lattice: at most 4.1e-6 relative (values over the shader's discard level 1e-4; the largest ~11) and
+2.9e-6 absolute. Drawn with the change again: 0 pixels differ from the first.
+
+**The drawn area.** Pixels the far pools' triangles cover (depth-passing) against pixels they change, at the end of each
+run: the square at dusk **51.5 % → 2.1 %** of the screen covered (1.9 % changed before and after; 4,358 of 6,336
+triangles drawn). The square's blend runs ended on a view the pools do not reach (0 % either way). Zeelich at dusk:
+67.4 % covered before and after, 59 % changed (3,938 of 4,762 triangles drawn). A one-off probe at 640×360 split
+Zeelich's cover by view depth: 24 % of the screen 5–10 m out, 16 % 10–15 m, 12 % 15–20 m, 6 % 20–30 m, 4 % beyond 30 m,
+none past the fog's end (fog 69–249 m). So §2's "45 %" is not a far band. It is lit ground 5–20 m from the camera, lit by
+lamps outside the term's set, and no same-picture cut lowers it. Cutting it (fewer lamps in the far pools, a threshold,
+folding them into the term) changes the picture and needs §4 item 1's GPU numbers first. A light threshold was not
+tried: it would depend on the night's ambient light and on g, both moving during a blend, so the cull would be redone
+every blend frame and undo the first part.
+
+Cost: the triangle list kept (38 KB on the square, 29 KB in Zeelich, Uint16); a pass over the triangles when the set of
+lamps with a far share changes (5 times in 60 walking frames in the square's sunset blend, 0–2 elsewhere); the index then
+sent from its first change only. Benefit: in a blend, ~77–84 KB a frame no longer copied to the GPU process and uploaded
+again; at dusk on the square, ~50 % of the screen no longer rasterised and discarded by a blended pass. What either is
+worth in frame time on the user's GPUs is **not measured** here.
+
+**Gameplay:** none touched (a drawn overlay only: no physics, input, simulation or save data).
+
+### PERF-284.2 The chamfer pass at startup, in slices (`src/engine/physics.js`; `src/main.js`, the startup block only)
+
+**Changed** (on by default): the pass is a generator, `notchesGen`, yielding after each solid's pairs; `smoothNotches`
+steps it through at once, so its other callers (the areas' builds, `smoothFresh`, the tools) are unchanged. At startup
+`main.js` steps Citadel's pass in slices of 100 ms (`FILL_SLICE_MS`) with a paint (`nextPaint`) between them;
+`game.loadTimes.slices.fills` lists the slices, `game.fillsBusy` is their sum, `game.fillsMs` the pass from start to end,
+paints included. The game loop has not started there, and nothing else changes the solids between slices (checked below).
+
+**Escape:** `?perf284notch=old`: one block, as before.
+
+**Rejected: bound pre-tests before the pass's distances.** A box round each solid's centre (from the fields `sd` reads)
+gave a lower bound on its distance, so 11 of the pass's tests could skip `sd` where it could not pass. The fills were the
+same (equal fingerprints on all solids and with keepGaps + an exit list), but it was no faster: medians over 8
+alternating runs 175 against 188 ms (all solids) and 116 against 113 ms (keepGaps + exits); the fastest runs 158 against
+135 ms. The skips fall where `sd` is cheap. The costly calls (the chamfer's `end` walk and its lattice, close to both
+solids) cannot be skipped. Taken out: physics.js keeps only the generator.
+
+**Slice length.** 30 ms slices (the loading screen's `SLICE_MS`) were tried first. Where the machine was loaded, each
+paint waited ~80 ms (the early shaders compiling in the GPU process), so the pass took 2.5 s from start to end for
+up to 0.8 s of its own work (two boots of four). 100 ms slices keep a paint at least every ~0.1 s, with 4–8 paints.
+
+**Measured** (`tools/perf284-notch.mjs`; Citadel's pass at startup, 167 fills):
+
+| boot | load | slices (longest ms) | its own ms | start to end ms | page start to title |
+|---|---|---|---|---|---|
+| `?perf284notch=old` #1 | 3.9 | one block | 374 | 374 | 31.4 s |
+| `?perf284notch=old` #2 | 1.6 | one block | 356 | 356 | 32.1 s |
+| 30 ms slices (with the rejected pre-tests) | 5–7 | 22 (51) | 772 | 2,555 | 42.2 s |
+| 30 ms slices (with the rejected pre-tests) | 2.6 | 11 (39) | 335 | 357 | 30.0 s |
+| 30 ms slices (`perf281-notches`' boot) | 3.9 | — | — | 2,525 | — |
+| 30 ms slices | 6.9 | 13 (89) | 493 | 549 | 42.6 s |
+| **100 ms slices (kept)** | 3.7 | **4 (108)** | 344 | **371** | 33.1 s |
+
+Page start to title follows the machine's load (the build's other steps include blocks of 4–14 s here). It is listed,
+not compared. The pass's longest block goes from all of it (0.36–0.97 s in PERF-281's boots and here) to ~0.1 s.
+
+**The same fills.**
+- `tools/perf281-notches.mjs`, unchanged: `3faa9952:26309` (222 fills), as before the change.
+- The fills at the title, in every boot above, default and escape: `6d85ea9:26088` (220 fills).
+- In the page on the same solids, the pass stepped in slices (a timer's turn after every 25 solids' pairs) against run
+  through: equal fingerprints, all solids `3faa9952:26309` and keepGaps + 12 exits `7a9ee92c:14480` (123 fills).
+- The solids that are not fills, at the title: 4,956 in every boot. Between boots exactly one differs, a box at
+  (−43.2, −10.4) whose top moves with time (6.661 / 6.668 m); it differs between two default boots as well.
+
+### PERF-284.3 Regression checks
+- Module parse (`modcheck.mjs src`): bad = 0.
+- `tests/lamp-fade.mjs` (SERVE=1, the changes on): VERDICT PASS, 20 / 20, among them LAMPS-272's "far + real + term
+  = 1 each frame, the far pools drawn" and "no program made in view" on High and Medium, and Low / Medium / noon.
+- `tests/chapter1.mjs` (SERVE=1, the changes on): CHAPTER1_RESULT
+- The fingerprints above. Old saves: nothing stored changed.
+
+### PERF-284.4 Left
+- Every GPU effect of both far-pool parts (bytes no longer uploaded, the discarded half-screen no longer rasterised), on
+  the user's GPUs (§4 item 1).
+- Zeelich's far pools are real light over ~60 % of its view. Lowering that is a picture change (§4 items 2 and 4), and
+  needs the GPU numbers first.
+- The square's sunset ↔ dusk and night → dawn blends still sum its 6 builders' lights again each frame (7–30 KB). Giving
+  those lights their own factor would need a second pair of attributes.
+- The pass's slices on a real machine: how long a paint waits there while the early shaders compile.
+- Not done here, waiting for the GPU numbers: fewer lamps in the term on Medium; the sea's seabed and glitter on High
+  only.
