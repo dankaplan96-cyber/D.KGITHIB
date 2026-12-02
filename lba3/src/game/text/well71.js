@@ -8,6 +8,7 @@ Object.assign(STR.en, {
   w71_lifted: "(The water came back and set me on the ledge. Next time I go while it's low.)",
   w71_wheel: '(There is the bucket. Jammed in a little waterwheel.)',
   w71_lean: '(Every crystal down here leans toward that pipe when the pump runs. Someone up there is drawing the water.)',
+  w71_tick: "(It won't let me by. I'll lure it into the current, then try the ball while it's stuck.)",
   w71_nudge_ball: 'Ready the magic ball ({ball})',
   w71_boss_name: 'Strainer Tick',
 });

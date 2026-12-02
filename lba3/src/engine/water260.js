@@ -42,12 +42,18 @@
 // programs (Citadel's water program), +0 draws, +1 texture each (their shore), Desert's sea 21.6k triangles (Citadel's
 // grid) for its 2. Texture reads a water pixel: 3 (the shore, two ripple reads) + 2 where the seabed shows (its
 // caustics); the painted texture's 2 only in a storm. Low, the 1997 look and ?water260=old: exactly as before.
+//
+// VISUAL-286 (`?visual286=old`: Citadel's schools only): the other seas' fish — Desert Island's, Principal Island's and
+// Knartas' harbour basin's schools, placed the first time he is there (placeSeaFish), Citadel's fish shape and material
+// (no new program), one draw each, at most 3 drawn within 46 m, tinted by that sea's shallows. Each school's geometry
+// carries a box where it swims (drawcull.js hideFar culls the fish's scene-level group by its meshes' boxes).
 import * as THREE from 'three';
 import { LSKY, SKYU } from './lightsky.js';
 import { LS } from './lightspec.js';
+import { V286 } from './visual286.js';   // (VISUAL-286: fish schools in the other seas too; `?visual286=old`: Citadel's only)
 
 const Q = typeof location !== 'undefined' ? location.search : '';
-export const W260 = { on: !/[?&]water260=old\b/.test(Q), q: 'high', retro: false, active: false, fish: [], wetMats: [], stats: {} };
+export const W260 = { on: !/[?&]water260=old\b/.test(Q), q: 'high', retro: false, active: false, fish: [], fishR: [], wetMats: [], stats: {} };
 // (the wet line: 3 programs (the cliff rocks' and two sea-wall variants). WATER-265: on by default (the user, 1.12:
 //  "keep it"); `&w260line=0` leaves it out)
 W260.wetLine = W260.on && !/[?&]w260line=0\b/.test(Q);
@@ -401,6 +407,7 @@ W260.setQuality = (q, retro = W260.retro) => {
   W260.U.uW1.value.x = q === 'high' ? 1 : 0;
   if (W260.fishRoot) { if (W260.active && !W260.fishRoot.parent) W260.scene.add(W260.fishRoot); else if (!W260.active && W260.fishRoot.parent) W260.fishRoot.parent.remove(W260.fishRoot); }
   for (const f of W260.fish) f.mesh.geometry.instanceCount = q === 'high' ? f.n : Math.ceil(f.n * 0.6);
+  for (const f of W260.fishR) f.mesh.geometry.instanceCount = q === 'high' ? f.n : Math.ceil(f.n * 0.6);
   for (const s of W260.surfaces) showSea(s);
 };
 
@@ -430,7 +437,7 @@ W260.addSea = ({ R, terrain, ox = 0, oz = 0, level = 0, old = null, mesh = null,
   mat.name = 'water260';
   let m = mesh;
   if (!m) { m = new THREE.Mesh(W260.env.water.geometry, mat); m.name = 'sea265'; m.frustumCulled = false; m.renderOrder = 2; m.castShadow = m.receiveShadow = false; R.group.add(m); }
-  const s = { R, mesh: m, own: !mesh, old, oldMat: mesh ? mesh.material : null, oldOrder: mesh ? mesh.renderOrder : 0, mat, U, level, pal: PALS[pal] || PALS.twinsun };
+  const s = { R, mesh: m, own: !mesh, old, oldMat: mesh ? mesh.material : null, oldOrder: mesh ? mesh.renderOrder : 0, mat, U, level, pal: PALS[pal] || PALS.twinsun, T: terrain, ox, oz, fish: null };
   W260.surfaces.push(s);
   showSea(s);
   W260.stats.seas = W260.surfaces.map((x) => x.R.id + (x.own ? '' : ':basin'));
@@ -503,13 +510,107 @@ function placeFish(G) {
     g.setAttribute('aSchool', new THREE.InstancedBufferAttribute(sa, 4));
     g.instanceCount = N;
     g.boundingSphere = new THREE.Sphere(new THREE.Vector3(c.x, y, c.z), R + 3);
+    // (VISUAL-286: Citadel's schools too carry a box where they swim; from the fish's own shape it sat at the world's origin,
+    //  and drawcull.js hideFar could hide the whole fish group in rain fog from the pier, ~127 m out against 110 m)
+    if (V286.on) g.boundingBox = new THREE.Box3(new THREE.Vector3(c.x - R - 3, y - 0.5, c.z - R - 3), new THREE.Vector3(c.x + R + 3, y + 0.5, c.z + R + 3));
     const m = new THREE.Mesh(g, mat);
     m.name = 'fish260'; m.renderOrder = 3; m.matrixAutoUpdate = false; m.castShadow = m.receiveShadow = false; m.visible = false;
     W260.fishRoot.add(m);
     W260.fish.push({ mesh: m, x: c.x, z: c.z, n: N });
   }
-  geo0.dispose();
+  if (V286.on) W260.fishGeo = geo0; else geo0.dispose();   // (VISUAL-286: the other seas' schools share its shape)
   W260.stats.schools = pick.map((c) => [+c.x.toFixed(1), +c.z.toFixed(1), +c.ground.toFixed(2)]);
+}
+
+// VISUAL-286: a region's sea's schools (Desert Island, Principal Island, Knartas' harbour basin), placed the first time
+// he is there (the region's piers, boats and rocks are in the physics by then): in its clear shallows (the seabed 0.95 to
+// 2.8 m under the surface, land within 8 m, nothing standing in the water round them), the ones nearest where he lands
+// first, a few per sea. A basin (Knartas': its floor is the cloud sea's, no seabed) up to two smaller schools in its open
+// water nearest its middle, clear of its moored boats and its open side (one fits there today). Citadel's school
+// geometry and its material (no new program), one draw each; at most 3 drawn, within 46 m, as Citadel's.
+function placeSeaFish(s, G) {
+  s.fish = [];
+  const t0 = performance.now();
+  const T = s.T, P = G.physics, M = W260.fishMat;
+  if (!T?.heights || !P || !M) return;
+  const n = T.segs + 1, st = T.step, lv = s.level, x0 = T.x0 + s.ox, z0 = T.z0 + s.oz;
+  const hAt = (x, z) => { const i = Math.round((x - x0) / st), j = Math.round((z - z0) / st); return i < 0 || j < 0 || i >= n || j >= n ? lv - 10 : T.heights[j * n + i]; };
+  // (a basin: inside its plane, kept off its open side's fade)
+  let bx0 = -1e9, bx1 = 1e9, bz0 = -1e9, bz1 = 1e9;
+  if (!s.own) {
+    const g = s.mesh.geometry; if (!g.boundingBox) g.computeBoundingBox();
+    const b = g.boundingBox, p = s.mesh.position, gp = s.R.group.position;
+    bx0 = b.min.x + p.x + gp.x; bx1 = b.max.x + p.x + gp.x; bz0 = b.min.z + p.z + gp.z; bz1 = b.max.z + p.z + gp.z;
+    const E = s.U.uEdge.value;
+    if (E.x === 1) { if (E.z > E.y) bx0 = Math.max(bx0, E.z + 2); else bx1 = Math.min(bx1, E.z - 2); }
+    else if (E.x === 2) { if (E.z > E.y) bz0 = Math.max(bz0, E.z + 2); else bz1 = Math.min(bz1, E.z - 2); }
+  }
+  const R = s.own ? 2.6 : 1.8, many = s.own ? 4 : 2, apart = s.own ? 16 : 7, ring = s.own ? 1.4 : 0.6;
+  const inB = (x, z) => x > bx0 + 0.6 && x < bx1 - 0.6 && z > bz0 + 0.6 && z < bz1 - 0.6;
+  // (a moored craft — the ferry along Desert Island's and Principal Island's piers — has no ground collider: its box kept clear)
+  const boats = [];
+  for (const o of [s.R.ferry?.group]) if (o) { o.updateWorldMatrix(true, true); const b = new THREE.Box3().setFromObject(o); if (!b.isEmpty()) boats.push(b.expandByScalar(R + 1.5)); }
+  if (!s.own) {
+    // (a basin's moored boats and its quays' feet: whatever stands in its water — a piece no wider than 24 m crossing the
+    //  water's level over the basin — kept clear, so the schools swim in its open water, seen over the quay's edge)
+    const near = new THREE.Box3(new THREE.Vector3(bx0 - 4, lv - 2, bz0 - 4), new THREE.Vector3(bx1 + 4, lv + 2, bz1 + 4)), bb = new THREE.Box3();
+    s.R.group.updateWorldMatrix(true, true);
+    s.R.group.traverse((o) => {
+      if (!o.isMesh || o.isInstancedMesh || o === s.mesh || !o.geometry?.attributes?.position) return;
+      const g = o.geometry; if (!g.boundingBox) g.computeBoundingBox();
+      bb.copy(g.boundingBox).applyMatrix4(o.matrixWorld);
+      if (bb.min.y > lv + 0.3 || bb.max.y < lv - 0.2 || Math.max(bb.max.x - bb.min.x, bb.max.z - bb.min.z) > 24 || !bb.intersectsBox(near)) return;
+      boats.push(bb.clone().expandByScalar(0.4));
+    });
+  }
+  const wet = (x, z) => inB(x, z) && hAt(x, z) < lv - 0.95 && P.groundAt(x, z, lv + 4) < lv - 0.75 && boats.every((b) => x < b.min.x || x > b.max.x || z < b.min.z || z > b.max.z);   // (no pier, wall, rock or boat there)
+  const home = !s.own ? { x: (bx0 + bx1) / 2, z: (bz0 + bz1) / 2 } : s.R.spawn || s.R.dock || (s.R.safe && s.R.safe[0]) || { x: s.R.group.position.x, z: s.R.group.position.z };   // (a basin: its middle)
+  const cands = [], sp = s.own ? 2 : 1;
+  for (let j = 2; j < n - 2; j += sp) for (let i = 2; i < n - 2; i += sp) {
+    const x = x0 + i * st, z = z0 + j * st, d = lv - T.heights[j * n + i];
+    if (d < 0.95 || (s.own && d > 2.8) || !inB(x, z)) continue;   // (a basin — Knartas' — has no seabed to show: any depth)
+    // land within 8 m (the terrain's), then the colliders
+    let land = !s.own;
+    for (let a = 0; a < 8 && !land; a++) for (let r = 3; r <= 8 && !land; r += 2.5) if (hAt(x + Math.cos(a * Math.PI / 4) * r, z + Math.sin(a * Math.PI / 4) * r) > lv + 0.2) land = true;
+    if (!land) continue;
+    let ok = wet(x, z);
+    for (let a = 0; a < 12 && ok; a++) for (const r of [R * 0.55, R + ring]) if (!wet(x + Math.cos(a * Math.PI / 6) * r, z + Math.sin(a * Math.PI / 6) * r * 0.75)) { ok = false; break; }
+    if (!ok) continue;
+    // clear shallows: the seabed mostly under 2.8 m round it too (the school's ring)
+    let deep = 0; for (let a = 0; a < 8 && s.own; a++) if (lv - hAt(x + Math.cos(a * Math.PI / 4) * R, z + Math.sin(a * Math.PI / 4) * R) > 3.2) deep++;
+    if (deep > 2) continue;
+    cands.push({ x, z, ground: T.heights[j * n + i], score: Math.min(Math.hypot(x - home.x, z - home.z), 90) + deep * 4 });
+  }
+  cands.sort((a, b) => a.score - b.score);
+  const pick = [];
+  for (const c of cands) { if (pick.length >= many) break; if (pick.every((p) => Math.hypot(p.x - c.x, p.z - c.z) > apart)) pick.push(c); }
+  const base = W260.fishGeo;
+  let seed = 11 + W260.fishR.length * 31; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  for (const c of pick) {
+    const N = s.own ? 12 : 9, g = new THREE.InstancedBufferGeometry();
+    for (const k of ['position', 'aAlong']) g.setAttribute(k, base.attributes[k]);   // (Citadel's fish shape, shared)
+    g.setIndex(base.index);
+    const fa = new Float32Array(N * 4), sa = new Float32Array(N * 4);
+    const y = lv - 0.32 - 0.22 * rnd();
+    for (let k = 0; k < N; k++) {
+      fa[k * 4] = (rnd() - 0.5) * 1.9; fa[k * 4 + 1] = (rnd() - 0.5) * 2.4; fa[k * 4 + 2] = rnd() * 6.28; fa[k * 4 + 3] = 1.35 + rnd() * 0.6;
+      sa[k * 4] = c.x; sa[k * 4 + 1] = c.z; sa[k * 4 + 2] = R * (0.7 + 0.3 * rnd()); sa[k * 4 + 3] = y;
+    }
+    g.setAttribute('aFish', new THREE.InstancedBufferAttribute(fa, 4));
+    g.setAttribute('aSchool', new THREE.InstancedBufferAttribute(sa, 4));
+    g.instanceCount = W260.q === 'high' ? N : Math.ceil(N * 0.6);
+    g.boundingSphere = new THREE.Sphere(new THREE.Vector3(c.x, y, c.z), R + 3);
+    // (and its box where it swims: drawcull.js BoxCull.hideFar hides a scene-level group whose shown meshes' boxes lie
+    //  beyond the fog — from the fish's own shape the box sat at the world's origin, kilometres from the regions)
+    g.boundingBox = new THREE.Box3(new THREE.Vector3(c.x - R - 3, y - 0.5, c.z - R - 3), new THREE.Vector3(c.x + R + 3, y + 0.5, c.z + R + 3));
+    const m = new THREE.Mesh(g, M);
+    m.name = 'fish260'; m.renderOrder = 3; m.matrixAutoUpdate = false; m.castShadow = m.receiveShadow = false; m.visible = false;
+    W260.fishRoot.add(m);
+    const f = { mesh: m, x: c.x, z: c.z, n: N, s };
+    s.fish.push(f); W260.fishR.push(f);
+  }
+  W260.stats.seaSchools = W260.surfaces.filter((x) => x.fish).map((x) => [x.R.id, ...(x.fish || []).map((f) => [+f.x.toFixed(1), +f.z.toFixed(1)])]);
+  (W260.stats.seaFishMs ||= {})[s.R.id] = +(performance.now() - t0).toFixed(1);   // (once a sea, on his first frame there)
 }
 
 // the materials of what stands in the sea round Citadel (a world box crossing the sea's level, over water): the line's define
@@ -567,6 +668,7 @@ W260.update = (G, dt) => {
   const Wt = SKYU.lsWet.value;
   if (W260.wetLine) { Wt[7] = on && out ? 1 : 0; Wt[11] = 0; }   // (the wet line: Citadel's sea, outdoors; the sea at 0)
   for (const f of W260.fish) f.mesh.visible = false;
+  for (const f of W260.fishR) f.mesh.visible = false;
   if (!on) return;
   const F = LSKY.F, night = LSKY.night || 0;
   // the light on the water: the sun and the sky fill as the frame has them, against the clear noon's
@@ -620,5 +722,23 @@ W260.update = (G, dt) => {
     FU.uAlpha.value = 0.85 * (1 - 0.5 * rain);
     let shown = 0;
     for (const f of W260.fish) { f.mesh.visible = Math.hypot(f.x - cam.x, f.z - cam.z) < 46 && shown < 3; if (f.mesh.visible) shown++; }
+  }
+  // VISUAL-286: the schools of the region's sea he is at (placed the first time), tinted by its own shallows
+  if (V286.on && seas && W260.fishMat && W260.fishRoot?.parent) {
+    const cam = G.camera.position, FU = W260.fishMat.uniforms;
+    let shown = 0;
+    for (const s of W260.surfaces) {
+      if (s.R !== G.room) continue;
+      if (!s.fish) placeSeaFish(s, G);
+      for (const f of s.fish) {
+        f.mesh.visible = shown < 3 && Math.hypot(f.x - cam.x, f.z - cam.z) < 46;
+        if (!f.mesh.visible) continue;
+        if (!shown) {
+          FU.uTime.value = env.time; FU.uTint.value.copy(s.U.uShallow.value); FU.uLit.value.setScalar(lit); FU.uAlpha.value = 0.85 * (1 - 0.5 * rain);
+          const h = G.hero?.pos; if (h) FU.uHero.value.set(h.x, h.y, h.z);
+        }
+        shown++;
+      }
+    }
   }
 };

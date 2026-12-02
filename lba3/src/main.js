@@ -15,7 +15,7 @@ import { Environment } from './engine/environment.js';
 import { W260 } from './engine/water260.js';   // (WATER-260, ?water260=1 only)
 import { Weather, weatherEnabled } from './game/weather.js';
 import { AudioEngine } from './engine/audio.js';
-import { WATER_FLOOR, NOTCH284, STUCK287_OLD } from './engine/physics.js';   // (CRIT-263: heartSpot, a phase heart's landing off the sea)
+import { WATER_FLOOR, NOTCH284, STUCK287_OLD, STUCK288_OLD } from './engine/physics.js';   // (CRIT-263: heartSpot, a phase heart's landing off the sea)
 import { prefetchTitleMusic, MOODS } from './engine/music.js';
 import { driveMouth, setVoiceMode } from './engine/voice.js';
 import { Perf, gpuQuality, oldGpuQuality, integratedGpu, startupMark, startupReport } from './engine/perf.js';
@@ -1777,7 +1777,7 @@ class Game {
     // (P83: on Zeelich, a spot inside the spaceport terminal's walls, the old deck by the bridge's end: before its door or gate)
     if (s.room && this.regions.has(s.room)) this.enterRoom(s.room, (R) => { const p = R.spaceport?.saneSpot?.(at) ?? at; return !s.respawn && this.onRoomFloor(R, p) ? p : { ...(R.spawn || p) }; }, true);
     else if (s.room) this.exitRoom(this.lastSafe || at, true); // (a room this build doesn't have: back outdoors)
-    else { const sp = this.world.spaceport?.saneSpot?.(at) ?? at; this.exitRoom(this.world.shoreSpot?.(sp) ?? sp, true); }   // (SPACEPORT-2: not inside the terminal's walls; a v143 spot on FLAT-TOWN-2's reverted east shore wall: on the town's ground)
+    else { const sp0 = this.world.spaceport?.saneSpot?.(at) ?? at, sp = this.world.lipSpot?.(sp0) ?? sp0; this.exitRoom(this.world.shoreSpot?.(sp) ?? sp, true); }   // (SPACEPORT-2: not inside the terminal's walls; a v143 spot on FLAT-TOWN-2's reverted east shore wall: on the town's ground; STUCK-288: in a harbour lip guard, on the deck: island.js lipGuards)
     this.unwedge();
     this.gadgets.jet?.afterLoad();   // (never in the air, the sea or inside something: jetpack.js)
   }
@@ -1790,9 +1790,22 @@ class Game {
   // (STUCK-287: a save made where he stood held in the rock trough at Citadel (-60.8, -83.4) loaded him inside the unseen
   //  wall that fills it now (cliffs.js rockFootColliders, `outAnyFloor`), with no floor within 0.3 m of his height round
   //  it and nothing else to take him out: in such a wall any floor will do. ?stuck287=old: the same floor only)
+  // (STUCK-288: a save made on the harbour's lip outside a rail loads him inside the guard over it now (island.js
+  //  lipGuards), the rail between him and any floor: he goes out the guard's one way, landward over the rail, as move()'s
+  //  push would take him; then the search below if a post is there too. ?stuck288=old: as before)
   unwedge() {
-    const P = this.physics, h = this.hero, p = h.pos, r = h.radius || 0.4, y = p.y;
-    if (!Number.isFinite(p.x + p.y + p.z) || P.overlapAt(p.x, p.z, y, r) < 0.03) return false;
+    const P = this.physics, h = this.hero, p = h.pos, r = h.radius || 0.4;
+    if (!Number.isFinite(p.x + p.y + p.z) || P.overlapAt(p.x, p.z, p.y, r) < 0.03) return false;
+    const guard = !STUCK288_OLD && P.near(p.x, p.z).find((c) => c.pushX && P.stops(c, p.y) && P._inside(c, p.x, p.z, 0));
+    if (guard) {
+      const q = P._push(guard, p.x, p.z, r), x = p.x + q.x, z = p.z + q.z, gi = P.groundInfo(x, z, p.y + 0.3);
+      if (!(gi.h < WATER_FLOOR && !gi.brick) && Math.abs(gi.h - p.y) < 0.6) {
+        p.set(x, gi.h, z); h.vy = 0; h.onGround = true;
+        if (!this.room || this.room.outdoor) this.lastSafe = { x, z };
+        if (P.overlapAt(x, z, gi.h, r) < 0.03) return true;
+      }
+    }
+    const y = p.y;
     const start = P.near(p.x, p.z).filter((c) => P.stops(c, y) && P._inside(c, p.x, p.z, 0));
     const anyFloor = !STUCK287_OLD && start.some((c) => c.outAnyFloor);
     const through = (x, z) => {

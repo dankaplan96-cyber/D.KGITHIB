@@ -86,6 +86,19 @@ const PERF281 = !/[?&]perf281(far)?=old\b/.test(Q252);
 // triangles kept stay in their order (the same blend order), and the index is sent again only when the set of lamps
 // with a far share changes. (P284: the tests' runtime switch, `__lamps272.mode284`.)
 let P284 = !/[?&]perf284pool=old\b/.test(Q252);
+// LAMPDAY-289 (the user, 2.12, a photo of Citadel's square at noon: "some of the lamps seem to work in the daytime too"): an
+// outdoor lamp's bulb kept its glow all day (the blue globes: emissive 0.25–0.35, flat bright blue in the sun). With the
+// switch (the default; `?lampday289=old` as before) the glowing materials of the open air's lamp sites follow the hour with
+// the lamps' own night share (lightspec.js kLamp: 0 by day, ~0.7 at sunset, 1 by night): DAY289 of their glow by day,
+// all of it by night (the same value as before at night). A room's lamps stay lit day and night (restored on entering).
+export const LAMPDAY289 = !/[?&]lampday289=old\b/.test(Q252);
+const DAY289 = 0.12, DIM289 = new Set();
+export function restoreBulbs() { for (const m of DIM289) m.emissiveIntensity = m.userData.e289; DIM289.clear(); }
+function dayBulbs(A, k) {
+  if (!A.bulbs) return;
+  const f = DAY289 + (1 - DAY289) * Math.min(1, Math.max(0, k));
+  for (const m of A.bulbs) { m.emissiveIntensity = m.userData.e289 * f; DIM289.add(m); }
+}
 export const LAMP_MAX = 16;
 const LAMP_K = { high: 16, medium: 8, low: 0 }, LAMP_KIN = { high: 6, medium: 4, low: 0 };
 export const LAMPU = { lsLamp: { value: new Float32Array(LAMP_MAX * 8) }, lsLampN: { value: new Float32Array(4) } };
@@ -163,10 +176,11 @@ const _v = new THREE.Vector3(), _m = new THREE.Matrix4(), _c = new THREE.Color()
 // the lamp sites of an area: [{ x, y, z, col }] in world space
 function scan(root, groundAt, [lo, hi] = [1.2, 9]) {
   const cells = new Map();
-  let strength = 0;
+  let strength = 0, curMat = null;
   const add = (x, y, z, col) => {
     const k = Math.round(x / CELL) + ',' + Math.round(y / CELL) + ',' + Math.round(z / CELL);
-    let c = cells.get(k); if (!c) cells.set(k, (c = { x: 0, y: 0, z: 0, n: 0, lo: [x, y, z], hi: [x, y, z], col: col.clone(), str: strength }));
+    let c = cells.get(k); if (!c) cells.set(k, (c = { x: 0, y: 0, z: 0, n: 0, lo: [x, y, z], hi: [x, y, z], col: col.clone(), str: strength, mats: new Set() }));
+    if (curMat) c.mats.add(curMat);
     c.str = Math.max(c.str, strength);
     c.x += x; c.y += y; c.z += z; c.n++;
     c.lo[0] = Math.min(c.lo[0], x); c.lo[1] = Math.min(c.lo[1], y); c.lo[2] = Math.min(c.lo[2], z);
@@ -181,7 +195,7 @@ function scan(root, groundAt, [lo, hi] = [1.2, 9]) {
     const each = (M) => {
       for (const g of groups) {
         const m = mats[g.materialIndex ?? 0]; if (!glowing(m)) continue;
-        _c.copy(m.emissive); strength = (m.emissive.r + m.emissive.g + m.emissive.b) * (m.emissiveIntensity ?? 1);
+        _c.copy(m.emissive); strength = (m.emissive.r + m.emissive.g + m.emissive.b) * (m.emissiveIntensity ?? 1); curMat = m;
         const step = Math.max(1, Math.floor(g.count / 600));   // (a sample of the vertices: a site needs a few)
         for (let i = g.start; i < g.start + g.count; i += step) {
           const vi = idx ? idx.getX(i) : i;
@@ -195,14 +209,24 @@ function scan(root, groundAt, [lo, hi] = [1.2, 9]) {
   });
   // cells → sites: bulb-sized, up a post or a wall (not a glowing crystal on the ground), merged when close
   const sites = [];
+  sites.mats = new Set();   // (LAMPDAY-289: the bulbs' glowing materials)
   for (const c of cells.values()) {
     const w = Math.max(c.hi[0] - c.lo[0], c.hi[2] - c.lo[2]);
     if (w > 1.4) continue;
     const x = c.x / c.n, y = c.y / c.n, z = c.z / c.n, gy = groundAt(x, z);
-    if (!(y - gy > lo && y - gy < hi)) continue;
+    if (!(y - gy > lo && y - gy < hi)) {
+      // (LAMPDAY-289: a globe whose own post is its "ground" — the square's four: the post's top 12 cm under the bulb — is
+      //  still a lamp's bulb when the ground round the post lies a lamp's height under it; its glow follows the hour too)
+      if (LAMPDAY289 && Math.abs(y - gy) < 0.6 && c.mats.size) {
+        const g2 = Math.min(groundAt(x + 1.2, z), groundAt(x - 1.2, z), groundAt(x, z + 1.2), groundAt(x, z - 1.2));
+        if (y - g2 > lo && y - g2 < hi) for (const m of c.mats) sites.mats.add(m);
+      }
+      continue;
+    }
+    for (const m of c.mats) sites.mats.add(m);
+    if (sites.length >= SITE_MAX) continue;   // (LAMPDAY-289: past the cap no more sites, but every bulb's material still collected)
     if (sites.some((s) => Math.hypot(s.x - x, s.z - z) < 1.6 && Math.abs(s.y - y) < 1.5)) continue;
     sites.push({ x, y, z, gy, col: c.col.clone(), dim: c.str < 0.5 });
-    if (sites.length >= SITE_MAX) break;
   }
   return sites;
 }
@@ -262,7 +286,9 @@ export function lampsFor(G, root, poolMat, k, { inside = false, id = '', amb = n
       if (!(_v.y - g > 0.3 && _v.y - g < 9)) g = _v.y - 1.6;   // (no floor found under it — water, a ledge: the pool 1.6 m under the light)
       if (Number.isFinite(g)) sites.push({ x: _v.x, y: _v.y, z: _v.z, gy: g, col: L.color.clone(), noHalo: true, k: 0.5, mk: L }); else unfixed++;
     }
+    const mats = sites.mats;
     A = sites.length ? build(root, sites, poolMat, inside) : { n: 0 };
+    if (LAMPDAY289 && !inside && mats.size) { A.bulbs = [...mats].filter((m) => !m.userData.lsNoDay); for (const m of A.bulbs) m.userData.e289 ??= m.emissiveIntensity; }
     A.lights = lights; A.noBulb = noBulb; A.dim = sites.filter((s) => s.dim).length; A.inside = inside;
     if (LAMP252 && (!inside || LAMP266) && sites.length) markers252(G, root, A, sites, inside);
     if (LAMPS272 && !inside && A.sites?.length) A.far = far272(G, root, A.sites);
@@ -270,6 +296,7 @@ export function lampsFor(G, root, poolMat, k, { inside = false, id = '', amb = n
     AUDIT.set(id || root.name || root.uuid, { inside, unfixed, sites: sites.length, bulbs: sites.length - (noBulb - unfixed), lights, noBulb, dim: A.dim, pools: A.pools ? sites.length : 0, halos: A.halos ? sites.filter((s) => !s.noHalo).length : 0 });
   }
   poolMat.opacity = k; HALO_MAT.opacity = inside ? k * 0.45 : k; HALO_MAT.size = inside ? 0.8 : 1.7;
+  if (inside) { if (DIM289.size) restoreBulbs(); } else dayBulbs(A, k);   // (LAMPDAY-289)
   // (LAMP-252, High and Medium: the light term and the lamps' markers instead of the flat pools; Low: the pools as before)
   const on = !!A.sites && lamp252On(G);
   if (A.far && amb) FAR_A.copy(amb);

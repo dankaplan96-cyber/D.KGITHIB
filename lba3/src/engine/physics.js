@@ -18,6 +18,9 @@ export const STUCK285_OLD = STUCK282_OLD || (typeof location !== 'undefined' && 
 // STUCK-287 escape: ?stuck287=old (or any above) leaves the push out of a solid he stands in, the trough under the rock at
 // Citadel (-60.8, -83.4) and the pier's crates as they were
 export const STUCK287_OLD = STUCK285_OLD || (typeof location !== 'undefined' && /[?&]stuck287=old\b/.test(location.search));
+// STUCK-288 escape: ?stuck288=old (or any above) leaves the harbour's sea-wall lips outside the rails open and the cargo
+// lift's crate without a collider, as they were
+export const STUCK288_OLD = STUCK287_OLD || (typeof location !== 'undefined' && /[?&]stuck288=old\b/.test(location.search));
 export const WATER_FLOOR = -0.35; // deeper than this counts as sea (blocked)
 export const MAX_SLOPE = 1.1;     // steepest walkable terrain (rise / run)
 export const BLOCK_LOW = 0.12;   // a `block` collider lower than this over the feet is stepped over (it is under them)
@@ -113,9 +116,12 @@ export class Physics {
       if (d >= r) return null;
       ox = (px / d) * (r - d); oz = (pz / d) * (r - d);
     } else {
-      // center inside box: push along the smallest axis
+      // center inside box: push along the smallest axis (STUCK-288: a box with pushX has one way out, through its face at
+      // local x = pushX·hw: the harbour's lip guards, island.js, which stand over a sea-wall lip and must never push him
+      // out over the sea)
       const ex = c.hw - Math.abs(lx), ez = c.hd - Math.abs(lz);
-      if (ex < ez) { ox = Math.sign(lx || 1) * (ex + r); oz = 0; }
+      if (c.pushX) { ox = c.pushX * (c.hw + r) - lx; oz = 0; }
+      else if (ex < ez) { ox = Math.sign(lx || 1) * (ex + r); oz = 0; }
       else { ox = 0; oz = Math.sign(lz || 1) * (ez + r); }
     }
     // back to world
@@ -572,10 +578,11 @@ export class Physics {
     return s > limit ? { slope: s, dx: -gx / s, dz: -gz / s } : null;
   }
 
-  // Is there a solid brick at this point above height y?
-  blockedAt(x, z, y, r = 0) {
+  // Is there a solid brick at this point above height y? (noGuard: not counting the harbour's unseen lip guards,
+  // island.js lipGuards: the way of a rescue's hop, actors.js findFooting)
+  blockedAt(x, z, y, r = 0, noGuard = false) {
     for (let ni = 0, NL = this.near(x, z); ni < NL.length; ni++) { const c = NL[ni];
-      if (!c.enabled) continue;
+      if (!c.enabled || (noGuard && c.lipGuard)) continue;
       if ((c.top > y + STEP_UP || (c.block && c.top > y + BLOCK_LOW)) && c.bottom < y + 1.6 && this._inside(c, x, z, r)) return true;
     }
     return false;
