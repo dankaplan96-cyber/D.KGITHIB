@@ -72,7 +72,8 @@ export const LAMPS272 = LAMP252 && !/[?&]lamps272=old\b/.test(Q252);
 // matched its own copy. Now a share is compared as it is stored (Math.fround), so the lattice is summed only when a lamp's
 // share really changed; and then only the points of the lamps that changed are summed again — each such point from all of
 // its lamps, in the whole sum's own order (its pairs are one run, laid point by point), so every value is the very float
-// the whole sum gives — and only their span of each attribute is sent up. The picture is bit for bit the same.
+// the whole sum gives — and only those points of each attribute are sent up (each lamp's points as runs). The picture is
+// bit for bit the same.
 const PERF281 = !/[?&]perf281(far)?=old\b/.test(Q252);
 export const LAMP_MAX = 16;
 const LAMP_K = { high: 16, medium: 8, low: 0 }, LAMP_KIN = { high: 6, medium: 4, low: 0 };
@@ -476,15 +477,14 @@ function far272(G, root, sites) {
   return F;
 }
 // (PERF-281) the lattice's pairs are laid point by point (pv never decreases): each point's run of pairs (vs), each
-// lamp's points (lp, from lv; their span lo..hi) and the runs of them to send (rr, from ro)
+// lamp's points (lp, from lv) and the runs of them to send (rr, from ro)
 function farIndex(F, nv) {
   const { pv, pl, n } = F, np = pv.length, vs = new Int32Array(nv + 1), lv = new Int32Array(n + 1), lp = new Int32Array(np);
-  const lo = new Int32Array(n).fill(nv), hi = new Int32Array(n).fill(-1);
   for (let k = 0; k < np; k++) { vs[pv[k] + 1]++; lv[pl[k] + 1]++; }
   for (let v = 0; v < nv; v++) vs[v + 1] += vs[v];
   for (let l = 0; l < n; l++) lv[l + 1] += lv[l];
   const at = lv.slice(0, n);
-  for (let k = 0; k < np; k++) { const l = pl[k], v = pv[k]; lp[at[l]++] = v; if (v < lo[l]) lo[l] = v; if (v > hi[l]) hi[l] = v; }
+  for (let k = 0; k < np; k++) lp[at[pl[k]]++] = pv[k];
   // (each lamp's points as runs to send: its points ascend; a gap of up to 24 points is sent with them — a lamp's points
   //  are laid among its neighbours', so one span from its first to its last was most of the lattice)
   const ro = new Int32Array(n + 1), rr = [];
@@ -495,7 +495,7 @@ function farIndex(F, nv) {
     if (a >= 0) rr.push(a, b - a + 1);
   }
   ro[n] = rr.length / 2;
-  Object.assign(F, { vs, lv, lp, lo, hi, ro, rr: Int32Array.from(rr), stamp: new Int32Array(nv), tick: 0, changed: [], stale: true });
+  Object.assign(F, { vs, lv, lp, ro, rr: Int32Array.from(rr), stamp: new Int32Array(nv), tick: 0, changed: [], stale: true });
 }
 // (PERF-281) the points of the lamps in F.changed summed again, each from all of its pairs in their order; their spans sent
 function farPart(F) {
@@ -513,6 +513,9 @@ function farPart(F) {
     }
     for (let q = F.ro[l]; q < F.ro[l + 1]; q++) { const st = F.rr[2 * q] * 3, ct = F.rr[2 * q + 1] * 3; F.fa.addUpdateRange(st, ct); F.na.addUpdateRange(st, ct); }
   }
+  // (ranges are let go only when three sends the attribute: frames stepped and not drawn — a film, a hidden area — would
+  //  pile them up; past 256 the next send is whole)
+  if (F.fa.updateRanges.length > 256) { F.fa.clearUpdateRanges(); F.na.clearUpdateRanges(); }
   F.fa.needsUpdate = true; F.na.needsUpdate = true;
 }
 // each frame, after the term's lamps: each lamp's far share (1 − its real light's share − its share in the term) at
@@ -537,7 +540,7 @@ function far272w(A, pool) {
   // (PERF-281: a change while nothing is drawn is summed whole at the next drawn one; a sum of more than a third of the
   //  lamps, whole)
   if (ch && !any) F.stale = true;
-  if (ch && any) { if (F.stale || F.changed.length * 3 > F.n) { farSum(F); F.stale = false; } else farPart(F); }
+  if (ch && any) { if (F.stale || F.changed.length * 3 > F.n) { farSum(F); F.stale = false; F.whole = (F.whole || 0) + 1; } else farPart(F); }
   F.sums = (F.sums || 0) + (ch && any ? 1 : 0);
 }
 function farSum(F) {
