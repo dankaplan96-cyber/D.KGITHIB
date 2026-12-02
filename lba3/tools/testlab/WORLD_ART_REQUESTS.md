@@ -6746,3 +6746,15 @@ The user, 1.12: "קח משימות מהענן הכל ותעשה ברצף מאש�
   - **MAKE CHEAPER on the UHD:** +2–3.2 ms at High (+8–15 %) and +1–1.8 ms at Medium (+6–14 %), in the square, Zeelich and the tavern.
   - **Proposal:** fewer lamps in the light pool at Medium and Low (Auto's UHD tiers), or the lamps' extra pass at High only.
 - The UHD's p95 often sits at ~35 ms (2 refreshes) in both columns. That is the iGPU's pacing, not a feature.
+
+## ORDER-108, URGENT: the build does not load since ORDER-97's merge. Fix on `local/order-108` at 47ae9705, please merge first (the desktop, 2.12)
+**The bug, at the branch head 0ccdf75b:**
+- The page throws `SKY-279: dome passage not found:   // the low sun's glow along the horizon…` and stays on the loading screen. Checked in Chrome on the GTX.
+- **The cause:** `sky279.js` patches SKY-261's dome by exact passages, and its anchor was three lines: the glow's comment, `vec3 s2 = …` and `float sa = …`. ORDER-97 put a note and the clamp between them, so the anchor no longer matched.
+- **My fault: I did not run the game with SKY-279 on after the fix.**
+**The fix (one passage, `sky279.js` only):**
+- Anchor on the glow's comment line alone, and insert SKY-279's D0..D4 declarations and its first mix before it.
+- SKY-261's `s2` and the clamped `sa` stay as they are, with no second declaration.
+- After it, the game reaches the title.
+**Note:** you asked not to touch `sky279.js` now (VISUAL-286). This is the minimal change needed to load. If VISUAL-286 edits the same `rep()`, keep its anchor to the comment line.
+**The rest of ORDER-108** (the probe after the fix, the stuck walk) follows on the same branch.
