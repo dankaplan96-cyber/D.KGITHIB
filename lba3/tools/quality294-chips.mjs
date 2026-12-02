@@ -61,10 +61,11 @@ for (const [w, h] of [[1280, 720], [800, 600]]) {
   await open(page, '?nocine');
   const lines = await page.evaluate(() => {
     const G = game, A = G.autoQ, out = [];
-    G.settings.qualityAuto = true; G.applySettings();
+    // (applySettings turns Auto off when the stored preset is not Auto's tier: on Auto, the preset is always the tier)
+    G.settings.qualityAuto = true; G.settings.quality = A.tier(); G.applySettings();
     for (const lang of ['en', 'he']) {
       G.settings.lang = lang; G.applySettings();
-      for (let p = 0; p < 7; p++) { A.gov.setProfile(p, 'test', { phase: 'hold', commitNow: true }); G.settings.quality = A.tier(); G.applySettings(); G.syncSettingsUI(); out.push([lang, p, A.label(), document.querySelector('#settings [data-hint="quality"] .set-hint').textContent]); }
+      for (let p = 0; p < 7; p++) { A.gov.setProfile(p, 'test', { phase: 'hold', commitNow: true }); G.settings.qualityAuto = true; G.settings.quality = A.tier(); G.applySettings(); G.syncSettingsUI(); out.push([lang, p, A.label(), document.querySelector('#settings [data-hint="quality"] .set-hint').textContent]); }
     }
     G.settings.lang = 'en'; G.applySettings();
     return out;

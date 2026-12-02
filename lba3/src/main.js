@@ -1997,7 +1997,12 @@ class Game {
     btns.forEach((b, i) => b.classList.toggle('sel', i === this.menuSel));
     if (scroll) btns[this.menuSel]?.scrollIntoView?.({ block: 'nearest' });
     if (this.screen === 'settings') this.settingsDesc();
-    if (this.screen === 'controls' && MENU296) this.tuneDesc(btns[this.menuSel]);
+    if (this.screen === 'controls' && MENU296) {
+      const it = btns[this.menuSel];
+      this.tuneDesc(it);
+      // (a device row: its line under the rows comes into view with it, the row kept in view)
+      if (scroll && it?.closest('.ct-tune')) { $('#controls .ct-desc')?.scrollIntoView?.({ block: 'nearest' }); it.scrollIntoView?.({ block: 'nearest' }); }
+    }
   }
   // MENU-296: on the Controls screen, the selected device row's line under the rows (nothing on a key or a button)
   tuneDesc(it) {
@@ -2212,7 +2217,7 @@ class Game {
     //  ?bench in the address, or the desktop app's developer mode, so a stray key never opens it; ?menu296=old: always)
     { const q = new URLSearchParams(location.search), tester = q.has('perf') || q.has('dev') || q.has('bench') || !!window.desktop?.dev;
       addEventListener('keydown', (e) => { if (e.code !== 'F9' || (MENU296 && !tester && this.settings.perf !== 'on')) return; e.preventDefault(); if (!e.repeat) this.perf.overlay(); });
-      if (q.has('perf')) this.perf.overlay(true); }
+      if (q.has('perf') || (MENU296 && this.settings.perf === 'on')) this.perf.overlay(true); }   // (MENU-296: a stored On shows it from the start)
     addEventListener('blur', () => { if (this.state === 'cinematic') this.pause(); this._blurred = true; this.setBackground(); });
     // (BG-STUCK: a window that takes a key, a click or a moved mouse is the one in use, whatever the last report said: a
     //  "blur" whose "focus" never came (the user, 3.11: Esc in the desktop app, then 8 fps, BG_FPS, until the window
@@ -2905,8 +2910,9 @@ class Game {
     this.audio.vol.sfx = s.sfx;
     this.audio.vol.voice = s.voice;
     // (MENU-296: one Volume for music, voices and effects together: the master bus, at its own level times the setting)
+    //  written when the setting changes (and at the first apply), so a master level set elsewhere is left alone otherwise
     this._masterBase ??= this.audio.vol.master;
-    this.audio.vol.master = this._masterBase * (MENU296 ? s.volume ?? 1 : 1);
+    if (changed('volume')) this.audio.vol.master = this._masterBase * (MENU296 ? s.volume ?? 1 : 1);
     if (changed('voiceMode')) setVoiceMode(s.voiceMode);
     this.audio.applyVolumes();
     this._applied = { ...now, quality: s.quality, qualityAuto: s.qualityAuto };   // (Auto names its tier in applyGraphics)

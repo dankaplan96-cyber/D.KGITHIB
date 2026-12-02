@@ -39,7 +39,7 @@ const layout = await ev(() => {
   const keys = [...S.querySelectorAll('[data-setting]'), ...C.querySelectorAll('[data-setting]')].map((e) => e.dataset.setting).concat([...S.querySelectorAll('[data-range]'), ...C.querySelectorAll('[data-range]')].map((e) => e.dataset.range));
   const page = S.querySelector('.set-page');
   return { keys: keys.sort(), pages: S.querySelectorAll('.set-page').length, tabs: S.querySelectorAll('.set-tabs').length,
-    main: [...page.querySelectorAll(':scope > .set-row')].map((r) => r.dataset.hint), groups: [...page.querySelectorAll('.set-adv .set-group')].map((h) => h.textContent),
+    main: [...page.querySelectorAll(':scope > .set-row:not(.set-link)')].map((r) => r.dataset.hint), groups: [...page.querySelectorAll('.set-adv .set-group')].map((h) => h.textContent),
     more: [...page.querySelectorAll('.set-adv .set-row')].map((r) => r.dataset.hint), kbd: [...C.querySelectorAll('.ct-tune.ct-kbd .set-row')].map((r) => r.dataset.hint), pad: [...C.querySelectorAll('.ct-tune.ct-pad .set-row')].map((r) => r.dataset.hint),
     links: [...page.querySelectorAll(':scope > .set-link, :scope > .set-fold')].map((e) => e.textContent.trim()), moreShown: page.querySelector('.set-adv').offsetParent !== null,
     chips: ['controls', 'camera', 'quality'].map((k) => [...S.querySelectorAll(`.seg[data-setting="${k}"] button`)].map((b) => b.dataset.v + (b.classList.contains('on') ? '*' : '')).join()),
@@ -555,6 +555,12 @@ check('MENU-BTN tip: in town after the yard the panel says "P or the ≡ button:
   const mix = await ev(() => { const s = game.settings; s.moveAuto = 'on'; s.camAuto = 'off'; s.camera = 'follow'; s.autoControls = 'off'; game.applySettings(); game._ctrlDev = null;
     game.input.lastDevice = 'pad'; game.controlsByDevice(); const a = [s.controls, s.camera]; game.input.lastDevice = 'kbd'; game.controlsByDevice(); return { pad: a, kbd: [s.controls, s.camera] }; });
   check('MENU-296 a device change with Movement Auto and Camera by hand: a pad gives Modern and keeps Follow; the keyboard Classic and Follow', mix.pad.join() === 'modern,follow' && mix.kbd.join() === 'classic,follow', mix);
+  // Performance Overlay stored On: the overlay is up from the start (as its line says), F9 hides it, the switch stays On
+  await load({ ...base, menuV: 1, perf: 'on' });
+  const pOn = [await ev(() => !!document.querySelector('#perf'))];
+  await page.keyboard.press('F9'); await step(0.05);
+  pOn.push(await ev(() => [!!document.querySelector('#perf'), game.settings.perf]));
+  check('MENU-296 Performance Overlay stored On: shown from the start; F9 hides it, the switch stays On', pOn[0] && !pOn[1][0] && pOn[1][1] === 'on', pOn);
   // the escape: today's four tabs, Controls by Device with the stored meaning, the seven-row Quick Setup, F9 for everyone
   const old = await load({ ...base, controls: 'modern', camera: 'lba', autoControls: 'off', menuV: 1, moveAuto: 'off', camAuto: 'off', volume: 0.5 }, '?nocine&menu296=old');
   const oldUI = await ev(() => { const S = document.querySelector('#settings'); game.setup248.open(true); game.step(0.05);

@@ -220,12 +220,12 @@ check('the chapter-4 sandstorm holds the ambient weather off (its dust gone) and
 // ---------------------------------------------------------------- 6. Settings' toggle (by the player's click), quality caps
 const ui = await ev(() => { const G = game; G.exitRoom({ x: -42, z: -2, a: 0.6 }, true, true); G.step(0.3); G.weather.force('wind', 0); G.weather.setPhase(0.79); G.step(0.5);
   const was = { wx: G.env.wx.on, motes: G.env.motes.visible };
-  G.pause(); G.showScreen('settings'); G.setTabTo('display');
+  G.pause(); G.showScreen('settings'); if (document.querySelector('#settings .set-tabs')) G.setTabTo('display'); else { G.setAdv = { all: true }; G.setTabTo('all'); }   // (MENU-296: Weather under More settings)
   return { was, state: G.state, label: [...document.querySelectorAll('#settings .set-label')].map((e) => e.textContent).find((t) => /Weather/.test(t)) }; });
 await page.click('#settings .seg[data-setting="weather"] button[data-v="off"]');
 const off = await ev((LOOK) => { const G = game, L = new Function('return (' + LOOK + ')()'); G.act('back'); G.act('resume'); G.step(0.5);
   return { set: G.settings.weather, stored: JSON.parse(localStorage.getItem('sunshard_settings_v1')).weather, on: G.weather.enabled(), look: L() }; }, LOOK.toString());
-await ev(() => { game.pause(); game.showScreen('settings'); game.setTabTo('display'); });
+await ev(() => { game.pause(); game.showScreen('settings'); if (document.querySelector('#settings .set-tabs')) game.setTabTo('display'); else { game.setAdv = { all: true }; game.setTabTo('all'); } });
 await page.click('#settings .seg[data-setting="weather"] button[data-v="on"]');
 const on = await ev(() => { const G = game; G.act('back'); G.act('resume'); G.step(0.5); return { set: G.settings.weather, on: G.weather.enabled(), info: G.weather.info() }; });
 check('Settings → Display: "Weather and Light" On/Off; Off is today\'s look at once (stored), On starts fresh (clear, noon)',

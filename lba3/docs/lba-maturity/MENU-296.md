@@ -29,7 +29,8 @@ at startup by `src/game/menu296.js`).
 - **F9 performance overlay**: chosen option, a switch. F9 now answers only when More settings → Picture →
   **Performance Overlay** is On (turning it On also shows the overlay at once; Off hides it), or with `?perf`, `?dev` or
   `?bench` in the address, or in the desktop app's developer mode. itch.io testers cannot add `?perf` to the embedded
-  page, so the switch is their way in.
+  page, so the switch is their way in. Stored On, the overlay is up from the start; F9 hides or shows it and the switch
+  stays On (the switch means "F9 works, shown now", not "always shown").
 
 ## Old row → new place
 
@@ -101,7 +102,10 @@ measured positions are English's).
 - `tests/setup248.mjs` checks the old seven-row Quick Setup, so it now runs under `?menu296=old`; the new screen is
   checked in `tests/menus.mjs`. `tools/controls157-shots.mjs` also runs under the escape (it documents the tabbed
   page). Small fixes for the missing tab bar in `tests/crosssystem.mjs`, `opening-tutorial.mjs`, `display.mjs`,
-  `uipass.mjs` and `hebrew.mjs` (not run for this task; see the report).
+  `uipass.mjs`, `hebrew.mjs` and `weather.mjs` (Weather is under More settings), and `audit.mjs` opens with `?perf`
+  for its F9 check (not run for this task; see the report).
+- Volume writes the master bus only when it changes (and at the first apply), so a test or tool that sets the master
+  level itself is not undone by a later apply.
 
 ## Checks
 
