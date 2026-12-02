@@ -515,6 +515,10 @@ export function stoneColumnGeometry(seed, depth, groundY = () => -1e9) {
 // mesh, once, after the masonry's rocks have gone (world.js rocksOutOfMasonry). Returns the boxes added.
 export function rockFootColliders(mesh, terrain, physics, { cell = 0.33, slope = 1.1 * 1.35 } = {}) {
   const pos = mesh.geometry.attributes.position.array, top = new Map(), K = 100003;
+  // (STUCK-285: also the rock's highest point anywhere over a cell, its corners and the vertices in it: a cell filled
+  //  across steep ground stands under a rock's sloping flank, and its centre alone put his feet 0.1-0.3 m in the rock
+  //  (tests/feet-on-surface.mjs, -62.17, -52.67))
+  const corner = new Map(), cellMax = new Map(), up = (m, k, y) => { const o = m.get(k); if (o === undefined || y > o) m.set(k, y); };
   for (let t = 0; t + 8 < pos.length; t += 9) {
     const ax = pos[t], ay = pos[t + 1], az = pos[t + 2], bx = pos[t + 3], by = pos[t + 4], bz = pos[t + 5], cx = pos[t + 6], cy = pos[t + 7], cz = pos[t + 8];
     const d = (bx - ax) * (cz - az) - (cx - ax) * (bz - az);
@@ -527,7 +531,20 @@ export function rockFootColliders(mesh, terrain, physics, { cell = 0.33, slope =
       const y = ay + (by - ay) * u + (cy - ay) * v, k = i * K + j, o = top.get(k);
       if (o === undefined || y > o) top.set(k, y);
     }
+    if (STUCK285_OLD) continue;
+    for (let i = i0; i <= i1 + 1; i++) for (let j = j0; j <= j1 + 1; j++) {
+      const px = i * cell, pz = j * cell;
+      const u = ((px - ax) * (cz - az) - (cx - ax) * (pz - az)) / d, v = ((bx - ax) * (pz - az) - (px - ax) * (bz - az)) / d;
+      if (u < -1e-6 || v < -1e-6 || u + v > 1 + 1e-6) continue;
+      up(corner, i * K + j, ay + (by - ay) * u + (cy - ay) * v);
+    }
+    up(cellMax, Math.floor(ax / cell) * K + Math.floor(az / cell), ay);
+    up(cellMax, Math.floor(bx / cell) * K + Math.floor(bz / cell), by);
+    up(cellMax, Math.floor(cx / cell) * K + Math.floor(cz / cell), cy);
   }
+  const drawnMax = (k) => {   // (k + K: the next corner east, k + 1: south)
+    return Math.max(top.get(k) ?? -Infinity, cellMax.get(k) ?? -Infinity, corner.get(k) ?? -Infinity, corner.get(k + K) ?? -Infinity, corner.get(k + 1) ?? -Infinity, corner.get(k + K + 1) ?? -Infinity);
+  };
   const H = (x, z) => terrain.heightAt(x, z), e = 0.25, rows = new Map();
   for (const [k, y] of top) {
     const i = Math.round(k / K), j = k - i * K, px = (i + 0.5) * cell, pz = (j + 0.5) * cell;
@@ -575,7 +592,8 @@ export function rockFootColliders(mesh, terrain, physics, { cell = 0.33, slope =
           //  as between two walls (below): a trough at a rock row's foot, steep and narrower than him, slid him in and held
           //  him at 0° (Citadel -120.09, -58.46). Its centre's own height is no floor to judge a wall by: he never stands
           //  there. ?stuck285=old: steep ground left open)
-          if (steep) { if (!(walls.get(kk) >= yy)) { walls.set(kk, yy); steepNow.add(kk); } continue; }
+          //  (At least the rock's highest point drawn over the cell, drawnMax: never under the rock)
+          if (steep) { const yw = Math.max(yy, drawnMax(kk)); if (!(walls.get(kk) >= yw)) { walls.set(kk, yw); steepNow.add(kk); } continue; }
           if (!pass && !(fills.get(kk) <= yy)) fills.set(kk, yy);   // (the lowest asked: a way over low rock stays a way)
           // (STUCK-282: two cells that both stand over a step above the gap's own floor are walls: he never stands in a gap
           //  narrower than him between them, so it is rock as high as the lower — the highest such ask. A lower pair across
@@ -619,7 +637,8 @@ export function rockFootColliders(mesh, terrain, physics, { cell = 0.33, slope =
       for (const c of run) {
         const px = (c.ii + 0.5) * cell, pz = (c.jj + 0.5) * cell;
         if (H(px, pz) >= y - 0.04 || physics.groundAt(px, pz, H(px, pz) + 0.05) > H(px, pz) + 0.03) continue;
-        if (!(trough.get(c.kk) >= y)) trough.set(c.kk, y);
+        const yw = Math.max(y, drawnMax(c.kk));   // (as above: never under the rock drawn there)
+        if (!(trough.get(c.kk) >= yw)) trough.set(c.kk, yw);
       }
     }
   }

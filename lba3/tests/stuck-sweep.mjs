@@ -46,11 +46,13 @@ const { browser, page } = await launch({ width: 640, height: 360 });
 const ev = (f, a) => page.evaluate(f, a);
 // NOFILLS=1 (NOTCHES-275): the areas built without their chamfers (physics.js smoothNotches), for the A/B
 if (process.env.NOFILLS) await page.addInitScript(() => { globalThis.__noFills = true; });
-await open(page, '?nocine');
+// QS=<query> (STUCK-285): appended to the page's address, e.g. QS='&stuck285=old' for the A/B of an escape
+const QS = process.env.QS || '';
+await open(page, '?nocine' + QS);
 if (process.env.SAVE) {
   const v = JSON.parse(fs.readFileSync(`tests/fixtures/campaign/${process.env.SAVE}.save.json`, 'utf8')).origins.flatMap((o) => o.localStorage).find((kv) => kv.name === 'lba3_save_v1').value;
   await ev((v) => localStorage.setItem('lba3_save_v1', v), v);
-  await open(page, '?nocine');
+  await open(page, '?nocine' + QS);
   await page.click('[data-act="continue"]', { timeout: 60000 });
   await page.waitForFunction(() => game.state === 'play' && !game.trans, null, { timeout: 600000 });
 } else {
