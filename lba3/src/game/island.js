@@ -759,6 +759,25 @@ function buildHarbour(W0, root, r) {
       //  two overlap 0.1 m: physics reads a box 5 cm in from its edges, and a seam would read the land under them)
       const lip = (ax, az, bx, bz, top) => {
         const len = Math.hypot(bx - ax, bz - az), ry = Math.atan2(bx - ax, bz - az);
+        // HARBOUR-304 (a tester, 2.12: "an invisible wall in the harbour: moving forward I'm stuck; a jump gets me over"):
+        // where the land behind the wall top lies higher than it (the trading house's south face: land 1.78-1.80, the
+        // wall top 1.64), he stepped down into that 0.38 m trough and not out: the land's edge, 0.16 m up from a brick, read
+        // as a cliff. There the wall top is a floor at the land's lowest level along the run (never over the coping).
+        // `?harbour304=old`: 0.18 m under the coping everywhere, as before
+        if (!HARBOUR304_OLD) {
+          // (in pieces of about a metre, each at its own land: 5 cm of overlap between pieces, as the coping's)
+          const n = Math.max(1, Math.round(len / 1.0)), o = 0.76, hw = 0.24, cx = Math.cos(ry), sz = Math.sin(ry);
+          for (let k = 0; k < n; k++) {
+            const a = (k / n) * len, b = ((k + 1) / n) * len, m = (a + b) / 2;
+            let land = Infinity;
+            for (const u of [a + 0.1, m, b - 0.1]) { const f = u / len; land = Math.min(land, H(ax + (bx - ax) * f + cx * 1.2, az + (bz - az) * f - sz * 1.2)); }   // (H: this frame's heights, siteW)
+            const y = land > top - 0.13 && land < top + 0.3 ? Math.min(top, land) : top - 0.18;
+            const e0 = k === 0 ? 0.1 : 0.05, e1 = k === n - 1 ? 0.1 : 0.05, mid = ((a - e0) + (b + e1)) / 2 - len / 2;
+            const px = (ax + bx) / 2 + cx * o + ((bx - ax) / len) * mid, pz = (az + bz) / 2 - sz * o + ((bz - az) / len) * mid;
+            physics.add({ type: 'box', x: px, z: pz, hw, hd: (b - a + e0 + e1) / 2, rot: ry, top: y, seeThrough: true });
+          }
+          return;
+        }
         for (const [u0, u1, y] of [[0.52, 1.0, top - 0.18]]) { const o = (u0 + u1) / 2;   // (the coping's: wallRun)
           physics.add({ type: 'box', x: (ax + bx) / 2 + Math.cos(ry) * o, z: (az + bz) / 2 - Math.sin(ry) * o, hw: (u1 - u0) / 2, hd: len / 2 + 0.1, rot: ry, top: y, seeThrough: true }); }
       };
@@ -903,6 +922,7 @@ function buildHarbour(W0, root, r) {
 // them any more. A rail with land beyond it (the quay's corner ends by the shore) keeps its lip. A save's spot inside a
 // guard loads on the deck (W.lipSpot, main.js applySave: read from the top, a spot at the coping's very edge is the sea
 // bed at the wall's foot). ?stuck288=old: open, as before
+const HARBOUR304_OLD = typeof location !== 'undefined' && /[?&]harbour304=old\b/.test(location.search);
 function lipGuards(W, P) {
   const rails = P.colliders.filter((q) => q.harbourRail), guarded = [];
   for (const c of rails) {

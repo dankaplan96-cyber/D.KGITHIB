@@ -1966,7 +1966,7 @@ class Game {
     // (UI-PASS: with no save at all, Continue and Load Game are left out rather than shown dimmed)
     if (id === 'title') { const any = this.anySave(); for (const b of [$('#btn-continue'), $('#btn-load')]) { b.disabled = !any; b.classList.toggle('hidden', !any); } }
     this.screen = id;
-    if (id === 'settings') { if (MENU296) $('#settings .set-page')?.scrollTo?.(0, 0); this.syncSettingsUI(); this.setTabTo(this.setTab || 'game'); }   // (MENU-296: opens at its top, Language selected, More settings as left)
+    if (id === 'settings') { if (MENU296) $('#settings .set-page')?.scrollTo?.(0, 0); try { this.syncSettingsUI(); } catch (e) { console.error('[settings] sync', e); } this.setTabTo(this.setTab || 'game'); }   // (SETTINGS-303, a tester 2.12: Settings once opened as its tabs over an empty panel and took no keys; a reload fixed it. Whatever fails while the rows' words are filled in, the page still opens)   // (MENU-296: opens at its top, Language selected, More settings as left)
     if (id === 'controls' && MENU296) this.syncSettingsUI();   // (MENU-296: the device rows' chips and sliders)
     if (id === 'savegame' || id === 'loadgame' || id === 'expslot') this.buildSlots(id);
     if (id === 'slotconfirm') this.buildSlotConfirm();
@@ -2638,7 +2638,7 @@ class Game {
     this._setHint = hint;
     // (CONTROLS-157: the device in use is marked beside its heading — by words, not a colour)
     document.querySelectorAll('#settings .set-group').forEach((h) => { const on = h.dataset.dev === (this.input.lastDevice === 'pad' ? 'pad' : 'kbd'); h.classList.toggle('in-use', on); const u = h.querySelector('.set-use'); if (u) u.textContent = on ? t('set_grp_use') : ''; });
-    document.querySelectorAll('#settings [data-hint], #controls [data-hint]').forEach((row) => { const h = row.querySelector('.set-hint'); if (h) h.textContent = hint[row.dataset.hint]?.() ?? ''; });
+    document.querySelectorAll('#settings [data-hint], #controls [data-hint]').forEach((row) => { const h = row.querySelector('.set-hint'); if (!h) return; try { h.textContent = hint[row.dataset.hint]?.() ?? ''; } catch (e) { h.textContent = ''; console.error('[settings] hint ' + row.dataset.hint, e); } });   // (SETTINGS-303: one row's line failing leaves the rest)
     this.settingsDesc();
     if (this.screen === 'controls' && MENU296) this.tuneDesc(this.menuButtons()[this.menuSel]);
     this.setup248?.sync();   // (SETUP-248: the same settings on the Quick Setup screen)
@@ -2652,7 +2652,7 @@ class Game {
     const G = new Glyphs(this.input);   // (CONTROLS-157: a pad's LB / RB as glyphs, in the style in use)
     if (it?.classList.contains('set-tabs')) txt = t('set_h_tabs', { k: this.input.lastDevice === 'pad' ? `${G.c('lb')} / ${G.c('rb')}` : `${keyLabel(keyFor('cycle'))} / ← →` });
     else if (it?.classList.contains('set-fold')) txt = t('set_h_fold', { list: [...it.nextElementSibling.querySelectorAll(MENU296 ? '.set-group' : '.set-label')].map((l) => l.textContent).join(', ') });   // (MENU-296: its three groups)
-    else if (it?.dataset.hint) txt = H[it.dataset.hint]?.() ?? '';
+    else if (it?.dataset.hint) { try { txt = H[it.dataset.hint]?.() ?? ''; } catch (e) { txt = ''; console.error('[settings] desc ' + it.dataset.hint, e); } }   // (SETTINGS-303)
     // (HE-LTR: the tab bar's line is a key hint, "{keys}: turn the page": its keys before its words as in English)
     const plain = G.plain(txt);
     if (el.textContent !== plain || el.dataset.k !== txt) { el.dataset.k = txt; if (it?.classList.contains('set-tabs')) el.innerHTML = G.fill(hintLine(txt)); else el.textContent = txt; }
