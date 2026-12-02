@@ -7,6 +7,8 @@ export const GRAVITY = 26;
 export const STEP_UP = 0.55;     // max height you can walk onto
 // NOTCHES-275 escape: ?notches275=old leaves corners and gaps as they were (no chamfers, seams bridged from 0.6 m)
 const NOTCH_OLD = typeof location !== 'undefined' && /[?&]notches275=old\b/.test(location.search);
+// STUCK-282 escape: ?stuck282=old (or ?notches275=old) leaves STUCK-282's moved props and closed slots as they were
+export const STUCK282_OLD = NOTCH_OLD || (typeof location !== 'undefined' && /[?&]stuck282=old\b/.test(location.search));
 export const WATER_FLOOR = -0.35; // deeper than this counts as sea (blocked)
 export const MAX_SLOPE = 1.1;     // steepest walkable terrain (rise / run)
 export const BLOCK_LOW = 0.12;   // a `block` collider lower than this over the feet is stepped over (it is under them)
@@ -502,6 +504,37 @@ export class Physics {
       if (d < (p.r || 0.9) + pad) { this.remove(c); n++; }
     }
     return n;
+  }
+
+  // STUCK-282: an unseen fill across a slot narrower than him (gap 1 cm – maxGap) between a round solid `a` and a solid
+  // `b`, for a builder that knows its slot (smoothNotches finds most; where a third solid crowds the mouth it keeps none).
+  // To a round `b`: a box from centre to centre as wide as the smaller (with the two a capsule, no corner). To a box `b`:
+  // 0.9 as wide as a, from where a is that wide to 4 cm into b's nearest face. From the lower bottom to the lower top;
+  // only where both stop him on the slot's floor; never stood on, seen through, off the camera; off when either solid
+  // is. Returns it, or null.
+  closeSlot(a, b, { maxGap = 0.85 } = {}) {
+    if (STUCK282_OLD || a.type !== 'cyl') return null;
+    let ux, uz, s0 = 0, s1, w, g;
+    if (b.type === 'cyl') {
+      const d = Math.hypot(b.x - a.x, b.z - a.z); g = d - a.r - b.r;
+      if (!(g > 0.01 && g < maxGap)) return null;
+      ux = (b.x - a.x) / d; uz = (b.z - a.z) / d; s1 = d; w = Math.min(a.r, b.r);
+    } else {
+      const dx = a.x - b.x, dz = a.z - b.z, lx = Math.max(-b.hw, Math.min(b.hw, dx * b.cos - dz * b.sin)), lz = Math.max(-b.hd, Math.min(b.hd, dx * b.sin + dz * b.cos));
+      const qx = b.x + lx * b.cos + lz * b.sin, qz = b.z - lx * b.sin + lz * b.cos, d = Math.hypot(qx - a.x, qz - a.z); g = d - a.r;
+      if (!(g > 0.01 && g < maxGap)) return null;
+      // (0.9 of a's width, from where a is that wide: its corners on a's round, the solids beside a not crowded)
+      ux = (qx - a.x) / d; uz = (qz - a.z) / d; s1 = d + 0.04; w = a.r * 0.9; s0 = Math.sqrt(a.r * a.r - w * w);
+    }
+    // (only where both stop him on the slot's floor: its middle, from under the lower top)
+    const mx = a.x + ux * (a.r + g / 2), mz = a.z + uz * (a.r + g / 2);
+    const fy = this.groundAt(mx, mz, Math.min(a.top, b.top) - STEP_UP - 0.01);
+    if (!Number.isFinite(fy) || !this.stops(a, fy) || !this.stops(b, fy)) return null;
+    const f = this.add({ type: 'box', x: a.x + ux * (s0 + s1) / 2, z: a.z + uz * (s0 + s1) / 2, hw: (s1 - s0) / 2, hd: w, rot: Math.atan2(-uz, ux), top: Math.min(a.top, b.top), bottom: Math.min(a.bottom ?? -50, b.bottom ?? -50),
+      noStand: true, seeThrough: true, noBall: true, camSkip: true, noCamOcc: true, fill: true, slot: true });
+    f.pair = [a, b]; f.off = false;   // (not `par`: smoothFresh takes out the chamfers by a new solid, never this)
+    Object.defineProperty(f, 'enabled', { configurable: true, get() { return !this.off && a.enabled && b.enabled; } });
+    return f;
   }
 
   // take a collider out (NOTCHES-275: a chamfer tried and not kept)
