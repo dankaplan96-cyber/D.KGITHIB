@@ -6925,3 +6925,49 @@ at each spot. Nothing else ran on the machine.
   - The user's gaming PC was not measured here.
 - **Not done:** the 25.11 build A/B (it cannot load today's save), the cistern lift (no position found), the GPU timer
   (null), a Performance-panel trace (CDP profiles kept locally).
+
+## ORDER-110: chapter 1's end by input (the desktop, 2.12)
+**Branch `local/order-110`** (5d46a1f1). The doc is `docs/lba-maturity/CH1-HAND-110.md`; the pictures are in
+`captures/ch1-110/`. Built on 78e8738e (v213+), the GTX 1050, from a fresh profile. No code changes.
+- **The lid:** opened on the first kick from the weak hinge's side.
+- **The Strainer Tick:** Twinsen's line (TICK-290) came at its start in all 7 runs. The fight was won in all 7.
+- **The crystals, order 0 → 1 → 2:** all lit, then Sendell, then chapter 2.
+- **The crystals, order 2 → 0 → 1:** 4 of 5 runs lit all three.
+  - In 1 run, one throw at the middle crystal (from the recess, 7.4, -4.6 from the room's middle) did not light it, and the
+    objective read 2/3.
+  - That run did not throw again, so I can't say whether a second throw would have worked.
+  - Worth a look: `well71.js` `tNodes` (r 0.85), for a throw past the left crystal's pedestal.
+- **A save between the 2nd and the 3rd crystal:** it loads with 2 lit, and the third ends the chapter.
+- **Mira:** every line is voiced (clips of 4.3, 5.2 and 6.6 s) at rate 1.0.
+  - Whether it is English and natural to the ear is for a listener.
+  - HANDS-292: her hands are seen in the talk (before/after in `mira-hands-before-after.jpg`, sent to the user).
+
+## ORDER-101: a playthrough by input on v213+ (the desktop, 2.12) — done
+**Branch `local/order-101`** (d65060b4, on ee570793a). The doc is `docs/lba-maturity/PLAY-101.md`; the pictures are in
+`captures/play-101/`. Built on 78e8738e, the GTX 1050. No code changes.
+- **All PASS:**
+  - the chain 01–06 (chapters 1–3 → chapter 4) and `12-council` (chapter 9 → chapter 10): 0 deaths, 1 ISO assist (Zeelich's
+    depot, at 2 HP);
+  - puzzles207 (the lighthouse marks and "Show Nara"): 27 PASS;
+  - sewers231: 43 PASS;
+  - no errors.
+- **The pier crates (PIER-301): no hold on v213.** From the crates and from the old pocket he always gets out onto the deck.
+  One Normal jump at 90° went into the sea and came back at the water's return point (-87.4, 0.55, 86.0).
+- **Noted:**
+  - **The cliffs:** the way down from the Whispering Cliffs' valve to the house cost 4 HP (9 → 5), with no fight. It was
+    probably a fall from a ledge.
+  - **The ship's hull** covers half the view at the spaceport gate and on arrival at Zeelich (2396, 6, 37.7).
+  - **The depot fight** took HP 11 → 2 in 54 s.
+  - **The objective box** fades very faint in dark rooms.
+  - **The Quick Setup:** after Hebrew, Start loses its orange highlight. This was seen on c3fb2cae, before MENU-296.
+- **The chain's drift, for `tests/playthrough/01` and `02`:**
+  - **01:** the lid step kicks from the wrong side.
+  - **02:** its helpers never reach the page, and it has no WELL-NODES step. After the third crystal, `P.settle` returns
+    at once, so Sendell never runs.
+  - The fixed run-only copies are in `lba3-bench/play101/`.
+- **Not covered:**
+  - reading and hearing every line by eye and ear;
+  - chapters 4–8;
+  - v214.
+
+**Next in your queue:** ORDER-115 (the look cost per preset), when the user says the computer is free; then 106.
