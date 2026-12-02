@@ -8,7 +8,8 @@
 // (never a second clock) to just before the knocks on arrival, after a lift, after a missed clasp and after a retry.
 // Flags (saved; an old save has none of them, so the bridge is up and the tick is there): w71_v (this well),
 // w71_seen (the bucket's first ride), w71_gate, w71_bucket (knocked free), w71_bridge, w71_met (the tick has stood up),
-// w71_boss (it has gone), w71_recess, w71_lean, w71_lifted. Text: text/well71.js.
+// w71_boss (it has gone), w71_recess, w71_lean, w71_lifted, w71_tick (his line as it first stands up to him).
+// Text: text/well71.js.
 import * as THREE from 'three';
 import { WL, strainerMesh } from '../wellworks.js';
 import { createMiteRig, createEnemy } from '../enemies.js';
@@ -549,6 +550,14 @@ export class Well71 {
     // across the bridge: the far ledge is the encounter's checkpoint (saved there, once)
     if (f.w71_bridge && !f.w71_boss && !f.w71_far && H.x > WL.cleft.x1 + 0.3) { f.w71_far = true; g.save(false); }
     this.bossStep(dt); this.littleStep(dt); this.mitesStep(dt);
+    // (TICK-290, the user: the fight began with no reason given. As the tick first stands guard, once (its own flag, so a
+    //  save already past its rise still hears it): why he must get by, and how — the current, then the ball. The tick
+    //  waits a moment after the box)
+    { const B = this.boss;
+      if (B && B.state === 'guard' && f.w71_bridge && !f.w71_boss && !f.w71_tick && H.x > WL.cleft.x1 - 0.2 && !h.dead && g.state === 'play' && !g.trans) {
+        f.w71_tick = true; B.cool = Math.max(B.cool, 0.6);
+        this.ch.chain([['hero', 'w71_tick']], () => g.save(false));
+      } }
     // after it has gone: the recess, the crystals leaning to the pipe while the pump draws, the ball
     for (const t2 of this.tNodes || []) t2.done = WELL_NODES_OLD || !f.w71_boss || !!f.sendellHeard || t2.node.lit;
     if (f.w71_boss && !f.sendellHeard) {

@@ -168,6 +168,11 @@ const far = await ev(() => {
   W71.until(() => W.boss.state === 'guard', 8);
   return { r1: r1.r, r2: r2.r, at: W71.L(), far: !!G.flags.w71_far, boss: W.boss.state, little: W.little.state, met: !!G.flags.w71_met, lifts: W.lifts }; });
 is('over the bridge to the far ledge (played): the checkpoint saved there; the little tick scurried past and the lump stood up', far, (v) => v.r2 === 'arrived' && v.far && v.at.x > -1.6 && v.boss === 'guard' && (v.little === 'wait' || v.little === 'scurry') && v.met);
+// TICK-290: as it first stands guard, Twinsen says why he must get by and how (once; its own flag), before any charge
+const tickLine = await ev(() => { const G = game, W = W71.W(), want = window.__T('w71_tick'); W71.until(() => !!G.flags.w71_tick && G.state === 'play', 4);
+  const said = window.__lines.filter((l) => l.text === want);
+  return { said: said.length, room: said[0]?.room, flag: !!G.flags.w71_tick, state: W.boss.state, len: want.length, seq: (window.__bs || []).slice() }; });
+is('TICK-290: as the tick first stands guard, Twinsen\'s line (why he must get by, and how) is said once, in the well, before it charges', tickLine, (v) => v.said === 1 && v.room === 'well' && v.flag && v.len <= 90 && ['guard', 'plant'].includes(v.state));
 // ---------------------------------------------------------------- 3. the encounter: three phases, the boss bar, a death and its retry
 // (every state the tick goes through, as it happens: its own update wrapped; and the boss bar as the HUD shows it)
 await ev(() => {
