@@ -8,7 +8,7 @@ fs.mkdirSync(OUT, { recursive: true });
 const { browser, page, context } = await launch({ width: 1280, height: 720 });
 if (process.env.CAM) await context.addInitScript((c) => { window.__cam = c; }, process.env.CAM);
 const ev = (f, a) => page.evaluate(f, a);
-await open(page, '?nocine');
+await open(page, '?nocine' + (process.env.QS || ''));
 await page.click('[data-act="new"]');
 if (await ev(() => game.screen === 'confirmnew')) await page.click('#confirmnew [data-act="newyes"]');
 await page.waitForFunction(() => game.state === 'play' && game.room?.id === 'house', null, { timeout: 600000 });
