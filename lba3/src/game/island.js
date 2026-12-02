@@ -689,12 +689,14 @@ function buildHarbour(W0, root, r) {
     // stands 0.45 m in, where the next run's first would (each stood on the other run's face line, half over the water).
     // A gap's ends make posts only inside the run (the [-1, 99] of an unrailed run put a post a metre before its start
     // and another 99 m along: the lone stone posts in the water by the leg's tip and the quay's south face, A-11)
-    const wallRun = (B2, ax, az, bx, bz, top, gaps, posts, j = 0) => {
+    // (vo: the wall and its coping drawn that far out toward the sea, ve: the wall, not its coping, that much longer past its
+    //  end, WALL-306; its colliders, posts and rails stay on the line)
+    const wallRun = (B2, ax, az, bx, bz, top, gaps, posts, j = 0, vo = 0, ve = 0) => {
       const len = Math.hypot(bx - ax, bz - az), ry = Math.atan2(bx - ax, bz - az);
       const sh = new THREE.Shape(), wt = top - 0.18 - (j & 1 ? 0.006 : 0), c0 = j & 1 ? 0.62 : 0;
       sh.moveTo(-0.2, -3.6); sh.lineTo(1.0, -3.6); sh.lineTo(1.0, wt); sh.lineTo(0.18, wt); sh.lineTo(-0.2, -3.6);
-      B2.add(WALL_LOOK ? boxUV(extrude(sh, len, 1), WALL_TILE) : extrude(sh, len, TILE.rubble), rub, ax, 0, az, 0, ry, 0);
-      B2.add(bbox(0.62, 0.22, len - c0, 0.03, TILE.stone), cope, (ax + bx) / 2 + Math.cos(ry) * 0.3 + Math.sin(ry) * c0 / 2, top - 0.09, (az + bz) / 2 - Math.sin(ry) * 0.3 + Math.cos(ry) * c0 / 2, 0, ry, 0);   // (bbox is cached: placed by its middle, never translated)
+      B2.add(WALL_LOOK ? boxUV(extrude(sh, len + ve, 1), WALL_TILE) : extrude(sh, len + ve, TILE.rubble), rub, ax - Math.cos(ry) * vo, 0, az + Math.sin(ry) * vo, 0, ry, 0);
+      B2.add(bbox(0.62, 0.22, len - c0, 0.03, TILE.stone), cope, (ax + bx) / 2 + Math.cos(ry) * (0.3 - vo) + Math.sin(ry) * c0 / 2, top - 0.09, (az + bz) / 2 - Math.sin(ry) * (0.3 - vo) + Math.cos(ry) * c0 / 2, 0, ry, 0);   // (bbox is cached: placed by its middle, never translated)
       // (FEET-66B: the coping's top a floor, 0.1 m out past the face as HARBOUR-BRINK's lip: on the pier the deck's floor
       //  held him 7 cm under it)
       (B2 === BL ? Wl.physics : physics).add({ type: 'box', x: (ax + bx) / 2 + Math.cos(ry) * 0.26, z: (az + bz) / 2 - Math.sin(ry) * 0.26, hw: 0.36, hd: len / 2 + 0.1, rot: ry, top: top + 0.02, seeThrough: true });
@@ -786,13 +788,35 @@ function buildHarbour(W0, root, r) {
         for (const [u0, u1, y] of [[0.52, 1.0, top - 0.18]]) { const o = (u0 + u1) / 2;   // (the coping's: wallRun)
           physics.add({ type: 'box', x: (ax + bx) / 2 + Math.cos(ry) * o, z: (az + bz) / 2 - Math.sin(ry) * o, hw: (u1 - u0) / 2, hd: len / 2 + 0.1, rot: ry, top: y, seeThrough: true }); }
       };
-      for (const [ax, az, bx, bz, top, gaps, j] of [
+      // WALL-306 (found 2.12: the platform's south face, z 44, a solid black band from the coping to the water): the
+      // terrain grid's last row inside that face lies only 0.14 m in (rows at z −114 + k × 260/280: 43.857, 44.786), so
+      // world.js HARBOUR-BRINK's bank from it (the paving's 2.3 m) to the sunk first row out (−8.0 m) is near vertical and
+      // stands 0.05-0.11 m out in front of the wall's battered face (0.18 m back at its top) from the water to the coping:
+      // the camera saw that bank, not the wall. That face's wall and coping are drawn 0.15 m out (0.115 m needed, as
+      // measured; tools/harbour306-probe.js), over the bank; its colliders, the lip and FENCE-305 stay on the line. Its
+      // wall runs on 0.25 m into the east face's (the moved end left a dark slit at that inner corner); at the west inner
+      // corner, against the quay's east face, the grid's cell lays a triangle of the quay's ground (1.8 m) across the
+      // corner, 0.3-0.45 m out past both faces: a corner piece of the same masonry fills it (below). The other faces'
+      // last rows lie 0.44-0.86 m in: their banks pass behind the face but for a thin rock line at the water (not
+      // changed). `?wall306=old`: as before
+      const vo306 = WALL306_OLD ? 0 : 0.15, ve306 = WALL306_OLD ? 0 : 0.25;
+      for (const [ax, az, bx, bz, top, gaps, j, vo = 0, ve = 0] of [
         [QX + QUAY_R, z1, qx1, z1, QH, [[-1, 99]], 0],
         [qx1, z1, qx1, P.zS - d.z, QH, [[-1, 99]], 1],
-        [qx1, P.zS - d.z, P.x1 - d.x, P.zS - d.z, P.h, [[-1, 99]], 0],
+        [qx1, P.zS - d.z, P.x1 - d.x, P.zS - d.z, P.h, [[-1, 99]], 0, vo306, ve306],
         [P.x1 - d.x, P.zS - d.z, P.x1 - d.x, P.zSE - d.z, P.h, [], 2],
         [P.x1 - d.x, P.zSE - d.z, P.x2 - d.x, P.zSE - d.z, P.h, [], 1],
-      ]) { wallRun(B, ax, az, bx, bz, top, gaps, platPosts, j); lip(ax, az, bx, bz, top); }
+      ]) { wallRun(B, ax, az, bx, bz, top, gaps, platPosts, j, vo, ve); lip(ax, az, bx, bz, top); }
+      // (WALL-306: the west corner's piece, drawn only: a vertical prism from the walls' foot to 5 mm under the quay's
+      //  coping top, its face across the corner 0.55 m out along both faces (x + z = −62.45 in the world: the ground's
+      //  triangle reaches −62.57 at the water, −62.79 at its top), its other sides inside the two walls and under the
+      //  quay's coping, never in the open ground behind them (u east, w south of the corner))
+      if (!WALL306_OLD) {
+        const cs = new THREE.Shape(), Y0 = -3.6, YT = QH + 0.035;
+        [[-0.3, 0.85], [0.85, -0.3], [0.02, -0.3], [0.02, 0.02], [-0.3, 0.02]].forEach(([u, w], i) => (i ? cs.lineTo(u, -w) : cs.moveTo(u, -w)));
+        const cg = new THREE.ExtrudeGeometry(cs, { depth: YT - Y0, bevelEnabled: false }).rotateX(-Math.PI / 2);   // (shape (u, −w), its depth up: (u, y, w))
+        B.add(boxUV(cg, WALL_TILE), rub, qx1, Y0, P.zS - d.z);
+      }
       // FENCE-305 (the user, 2.12, after HARBOUR-304: "a small, thin fence that goes on round this whole area"): the
       // platform's three unrailed faces (the trading house's front, the quay's east face, the platform's south face) get
       // a low thin fence on the coping, 0.3 m in from the face: posts every ~1.5 m, two rails, the harbour rails' teal;
@@ -944,6 +968,7 @@ function buildHarbour(W0, root, r) {
 // guard loads on the deck (W.lipSpot, main.js applySave: read from the top, a spot at the coping's very edge is the sea
 // bed at the wall's foot). ?stuck288=old: open, as before
 const FENCE305_OLD = typeof location !== 'undefined' && /[?&]fence305=old\b/.test(location.search);
+const WALL306_OLD = typeof location !== 'undefined' && /[?&]wall306=old\b/.test(location.search);
 const HARBOUR304_OLD = typeof location !== 'undefined' && /[?&]harbour304=old\b/.test(location.search);
 function lipGuards(W, P) {
   const rails = P.colliders.filter((q) => q.harbourRail), guarded = [];
