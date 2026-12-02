@@ -6711,3 +6711,38 @@ The user, 1.12: "קח משימות מהענן הכל ותעשה ברצף מאש�
 - No visible change.
 **Doc:** `docs/lba-maturity/BLACKSQUARE-97.md`. **Please merge.**
 **Not scanned:** Zeelich's street (the probe's region entry timed out in the batch).
+
+## ORDER-100: the real-GPU cost of the 1.12 look (the desktop, 2.12; no code changes)
+**How the runs were made:**
+- **GPUs and browsers:** GTX 1050 in Chrome; UHD 630 in Edge (the iGPU here).
+- **Settings:** High and Medium, 1366×768. Also full screen 1920×1080 at High on the GTX, for the default look only.
+- **Uncapped:** `--disable-gpu-vsync --disable-frame-rate-limit`, so the cost shows (capped, every run sits at the screen's 60 Hz).
+- **Each run:** 20 s while the camera turns slowly round; one run each.
+- **Base:** `ccr-c1c2c4b9-dep6ed` a9e4ad66 + ORDER-97's clamp.
+- The tool is `lba3-bench/hw82/perf100.mjs`; the log is `out100/perf100.log` (local).
+**Frame time p50 in ms, the look as it is → with the feature's old switch (p95 where it tells):**
+
+| Place | Feature compared | GTX High | GTX Medium | UHD High | UHD Medium |
+|---|---|---|---|---|---|
+| Citadel's square, dusk | lamps (`lamp252/266=old`) | 9.0 → 8.8 | 8.3 → 8.2 | **28.6 → 25.4** | **18.6 → 17.1** |
+| Citadel's square, night | lamps | 9.8 → 9.1 (p95 19.6 → 11.1) | 8.3 → 8.3 | **28.1 → 26.1** | **18.3 → 17.3** |
+| Zeelich's street, night | lamps | 7.0 → 6.6 | 6.1 → 6.2 | **23.4 → 20.4** | **15.2 → 13.4** |
+| The tavern, night | lamps | 2.9 → 2.7 | 3.1 → 3.1 | 22.1 → 20.7 | **14.7 → 12.9** |
+| The harbour, noon | water (`water260=old`) | 7.6 → 8.2 | 7.5 → 7.4 | 20.9 → 20.7 | 14.6 → 14.2 |
+| The harbour, sunset | water | 8.3 → 7.9 | 7.5 → 7.5 | 23.1 → 22.8 | 16.7 → 16.4 |
+| The beach, sunset | water | 6.1 → 6.1 | 5.7 → 5.9 | 20.8 → 20.8 | 14.1 → 14.1 |
+| Square dusk / night | sky (`sky261=old`) | 9.0 → 8.9 / 9.8 → 8.9 | 8.3 → 8.1 / 8.3 → 8.3 | 28.6 → 28.4 / 28.1 → 28.1 | 18.6 → 18.6 / 18.3 → 18.2 |
+| Harbour sunset / Zeelich night | sky | 8.3 → 7.9 / 7.0 → 7.0 | 7.5 → 7.6 / 6.1 → 6.3 | 23.1 → 23.0 / 23.4 → 23.4 | 16.7 → 16.8 / 15.2 → 15.2 |
+
+**Full screen, GTX High (the look as it is):** square dusk 8.6, night 8.9, harbour 7.7–7.9, beach 6.3, Zeelich night 7.4, tavern 3.0.
+**Draw calls:** the same within ±5 everywhere; e.g. the square at High is 313 as it is against 316 with the old lamps.
+**Programs:** the water +4 at High, +8 at Medium; the sky +1–2; the lamps 0.
+
+**Verdict per feature:**
+- **Sky (SKY-261): KEEP.** Within noise everywhere, and its NaN is fixed (ORDER-97).
+- **Water (WATER-260): KEEP.** ≤ 0.4 ms anywhere, the same on the UHD, +4–8 programs.
+- **Lamps (LAMP-252/266):**
+  - **KEEP on the GTX:** ≤ 0.7 ms. The square at night has a worse p95 (19.6 ms), which wants one rerun to rule out a hitch.
+  - **MAKE CHEAPER on the UHD:** +2–3.2 ms at High (+8–15 %) and +1–1.8 ms at Medium (+6–14 %), in the square, Zeelich and the tavern.
+  - **Proposal:** fewer lamps in the light pool at Medium and Low (Auto's UHD tiers), or the lamps' extra pass at High only.
+- The UHD's p95 often sits at ~35 ms (2 refreshes) in both columns. That is the iGPU's pacing, not a feature.
