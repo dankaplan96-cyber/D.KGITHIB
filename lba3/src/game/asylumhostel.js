@@ -129,6 +129,8 @@ export function buildAsylumFront(scene, physics) {
 //  cell, the register or the giver.)
 const CH = 2.1 / 1240 * 256;   // (lba1room.js CH: a cell's height)
 const HALF = Math.PI / 2;
+// PROPS-300: the linen loft's cloths on the laundry barrel (on by default; ?props300=old: as before)
+const PROPS300 = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('props300') !== 'old'; } catch { return true; } })();
 const warmGlow = () => MAT.glow('#fff0d0', '#ffb860', 1.4);   // (one material for every small lamp and flame of ours)
 const rngOf = (seed) => { let r = seed * 7 + 1; return () => ((r = (r * 16807) % 2147483647) / 2147483647); };
 
@@ -484,7 +486,16 @@ export function dressAsylum(R, physics) {
     washAt(A, 5.4, 13.5, 15, HALF, { w: 3.0, cols: ['#f4eee0', '#efe6d2', '#2f7f86', '#f4eee0', '#e8b84a'] });
     put(A, 7.0, 5.6, 15, -HALF, chest, { w: 0.9, d: 0.5, h: 0.48, pal: 'honey' });
     put(A, 7.2, 8.6, 15, 0, barrel, { r: 0.28, h: 0.5, pal: 'pale' });   // (the laundry basket)
-    at(A, 7.2, 8.6, Y(7.2, 8.6, 15) + 0.46, 0.5, () => { for (const [dx, c] of [[-0.06, '#f4eee0'], [0.07, '#d8608a']]) A.k.add(rbox(0.36, 0.08, 0.3, 0.03), MAT.flat(c, 0.9), dx, 0, dx); });
+    // (PROPS-300, the tester: "something on the barrel is clipping": the two cloths were one height, their lower half
+    //  sunk in the lid, their tops in its rim's plane, overlapping each other (one top face: z-fighting) and out through the
+    //  staves (32 cm from the middle, the lid 23.5). Now folded linen stacked on the lid: the white on it, the pink on the
+    //  white, both inside the lid's rim; ?props300=old: as before)
+    //  (the lid is a shallow cone, 0.5 m at the rim, 0.49 in the middle: 0.499 under the cloth's farthest corner, 0.21 out)
+    if (PROPS300) at(A, 7.2, 8.6, Y(7.2, 8.6, 15) + 0.501, 0.5, () => {
+      A.k.add(rbox(0.3, 0.06, 0.24, 0.012), MAT.flat('#f4eee0', 0.9), -0.015, 0.03, -0.01);
+      A.k.add(rbox(0.24, 0.045, 0.19, 0.01), MAT.flat('#d8608a', 0.9), 0.02, 0.0855, 0.015, 0.25);
+    });
+    else at(A, 7.2, 8.6, Y(7.2, 8.6, 15) + 0.46, 0.5, () => { for (const [dx, c] of [[-0.06, '#f4eee0'], [0.07, '#d8608a']]) A.k.add(rbox(0.36, 0.08, 0.3, 0.03), MAT.flat(c, 0.9), dx, 0, dx); });
     // the landing at the top of the stair from the long hall
     put(A, 1.3, 33.5, 9, HALF, bench, { w: 1.4 });
     put(A, 1.6, 35.4, 9, 0, pottedPlant, { kind: 'leafy', potColor: '#3a8a9a' });
