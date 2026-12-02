@@ -197,7 +197,7 @@ PLACE.collectOut = async (ids) => {
     const dl = doors.filter((d) => (d.region || undefined) === reg).map((d) => { const h = hdoor(d); return { x: r3(d.x), z: r3(d.z), r: d.r ?? 0.9, to: d.room || d.to || '', ...(h ? { ry: h.ry ?? Math.atan2(h.door.x - h.x, h.door.z - h.z) } : {}) }; });
     if (id === 'citadel') for (const h of W.houses || []) if (h.door) dl.push({ x: r3(h.door.x), z: r3(h.door.z), r: 0.9, to: 'house:' + h.id, ry: h.ry ?? Math.atan2(h.door.x - h.x, h.door.z - h.z) });
     const near = (c) => { const b = c.bound ?? 1; return pieces.some((P) => Math.abs(P.mid[0] - c.x) < b + 6 && Math.abs(P.mid[1] - c.z) < b + 6); };
-    const cols = PH.colliders.filter((c) => c.enabled !== false && near(c));
+    const cols = PH.colliders.filter((c) => c.enabled !== false && !c.fill && near(c));   // (NOTCHES-275: chamfers are unseen)
     const inA = (c) => { const a = (() => { for (const P of pieces) if (Math.hypot(P.mid[0] - c.x, P.mid[1] - c.z) < (c.bound ?? 1) + 8) return true; return false; })(); return a; };
     const colJ = (c) => ({ t: c.type, x: r3(c.x), z: r3(c.z), hw: c.hw, hd: c.hd, r: c.r, rot: c.rot || 0, top: r3(c.top), bottom: r3(c.bottom ?? -50), st: !!c.seeThrough, ns: !!c.noStand, blk: !!c.block, stair: !!c.stair, ri: c.ri || 0 });   // (ri: a ring's hole, NOTCHES-275)
     const stairs = cols.filter((c) => c.stair && inA(c)).map(colJ);
