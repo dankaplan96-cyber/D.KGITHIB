@@ -14,7 +14,7 @@ const ev = (f, a) => page.evaluate(f, a);
 const shots = [];
 const shot = async (id, label, clip) => { const file = OUT + id + '.png'; await page.waitForTimeout(600); await ev(() => { try { game.renderer.render(); } catch { /* (a menu over the game) */ } }); await page.screenshot({ path: file, timeout: 180000, ...(clip ? { clip } : {}) }); shots.push({ id, label, file: id + '.png' }); console.log('shot', id); };
 
-await open(page, '?nocine');
+await open(page, '?nocine&menu296=old');   // (MENU-296: these shots document CONTROLS-157's tabbed Settings)
 await menu(page, 'new');
 await ev(() => {
   const G = window.game; G.testFreeze = true; P.settle();

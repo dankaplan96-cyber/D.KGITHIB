@@ -39,18 +39,18 @@ check('title: then the arrow keys go on from it', hv2 === 'settings', hv2);
 await page.click('#title [data-act="settings"]'); await step();
 const desc = await ev(() => {
   const out = [];
-  for (const tab of ['game', 'controls', 'display', 'sound']) {
+  for (const tab of [...document.querySelectorAll('#settings .set-page')].map((p) => p.dataset.page)) {   // (MENU-296: one page, 'all')
     game.setAdv = { [tab]: true }; game.setTabTo(tab);
     const items = game.settingsItems();
     items.forEach((it, k) => { game.menuSel = k; game.focusMenu(); out.push([tab, it.dataset.hint || it.className.split(' ')[0], document.querySelector('#settings .set-desc').textContent]); });
   }
-  game.setAdv = {}; game.setTabTo('game'); game.menuSel = 0; game.focusMenu();
+  game.setAdv = {}; game.setTabTo(document.querySelector('#settings .set-tabs') ? 'game' : 'all'); game.menuSel = 0; game.focusMenu();
   return out;
 });
 const empty = desc.filter(([, what, d]) => !d && what !== 'sel');   // (Back: its class is 'sel' alone)
 check('Settings: every row, the tab bar and Advanced have a line saying what they do (Back has none)', !empty.length && desc.filter(([, , d]) => d).length >= 22, { empty, n: desc.filter(([, , d]) => d).length });
-const lm = desc.find(([, w]) => w === 'lockMode')?.[2], tabs = desc.find(([, w]) => w === 'set-tabs')?.[2];
-check('Settings: the lines name the keys in use (Focus: L / right-click; the tab bar: Tab)', /L \/ right-click/.test(lm) && /Tab/.test(tabs), { lm, tabs });
+const lm = desc.find(([, w]) => w === 'lockMode')?.[2], oneP = !(await page.evaluate(() => !!document.querySelector('#settings .set-tabs'))), tabs = desc.find(([, w]) => w === 'set-tabs')?.[2];   // (MENU-296: no tab bar)
+check('Settings: the lines name the keys in use (Focus: L / right-click; the tab bar: Tab)', /L \/ right-click/.test(lm) && (oneP || /Tab/.test(tabs)), { lm, tabs });
 await key('Escape');
 // ---- Controls: one list from the keys in use, the first key selected and in view
 await page.click('#title [data-act="controls"]'); await step();

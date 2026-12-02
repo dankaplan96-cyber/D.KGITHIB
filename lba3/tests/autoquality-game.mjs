@@ -45,9 +45,9 @@ for (const [name, set, want] of [
 //  minutes, so the clicks wait long — PERF-CPU)
 await reopen('?nocine', null);
 await page.click('#title [data-act="settings"]', { timeout: 600000 }); await ev(() => game.step(0.05));
-await page.click('#settings [data-tab="display"]', { timeout: 600000 });
+// (MENU-296: one Settings page; Graphics is on it, no tab to turn)
 const ui0 = await ev(() => ({ chips: [...document.querySelectorAll('#settings .seg[data-setting="quality"] button')].map((b) => b.textContent + (b.classList.contains('on') ? '*' : '')), hint: document.querySelector('#settings [data-hint="quality"] .set-hint').textContent }));
-check('Settings → Display → Graphics offers Auto / Low / Balanced / High (QUALITY-294, MENU-295: Balanced in Medium\'s place), Auto on, and says what it runs now', ui0.chips.join() === 'Auto*,Low,Balanced,High' && /^Auto \(High\)/.test(ui0.hint) && /to hold \d+ fps/.test(ui0.hint), ui0);
+check('Settings → Graphics offers Auto / Low / Balanced / High (QUALITY-294, MENU-295: Balanced in Medium\'s place), Auto on, and says what it runs now in plain words (MENU-296: a detail level, no profile name)', ui0.chips.join() === 'Auto*,Low,Balanced,High' && /^Auto: chosen for this computer/.test(ui0.hint) && /to hold \d+ fps/.test(ui0.hint) && /Now: high detail\./.test(ui0.hint) && !/\(High\)|lean|eco|%/.test(ui0.hint), ui0);
 await page.click('#settings .seg[data-setting="quality"] button[data-v="balanced"]', { timeout: 600000 });
 const ui1 = await ev(() => ({ q: game.settings.quality, auto: game.settings.qualityAuto, hand: game.settings.qualityChosenByHand, knobs: game.renderer.knobs, on: document.querySelector('#settings .seg[data-setting="quality"] button.on')?.dataset.v, map: game.env.sun.shadow.mapSize.x, bloom: game.renderer.bloom.enabled, hint: document.querySelector('#settings [data-hint="quality"] .set-hint').textContent }));
 check('Balanced by hand: the preset (no knobs, 2048 map, no bloom), recorded as chosen by hand, no Auto line', ui1.q === 'balanced' && ui1.auto === false && ui1.hand === true && ui1.knobs === null && ui1.on === 'balanced' && ui1.map === 2048 && !ui1.bloom && !/Auto/.test(ui1.hint), ui1);

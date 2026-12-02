@@ -13,7 +13,7 @@ await open(page, '?nocine');
 check('first launch: the title menu is up, nothing else', JSON.stringify(await shown()) === '["title"]', await shown());
 const cont = await ev(() => { const b = document.querySelector('#btn-continue'); return { disabled: b.disabled, hidden: b.classList.contains('hidden') || getComputedStyle(b).display === 'none' }; });
 check('first launch: Continue is unavailable without a save', cont.disabled || cont.hidden, cont);
-check('first launch: settings are the defaults (Classic controls, the Follow camera behind Twinsen, controls by device on: the user 31.10)', await ev(() => game.settings.controls === 'classic' && game.settings.camera === 'follow' && game.settings.autoControls === 'on'), await ev(() => game.settings));
+check('first launch: settings are the defaults (Classic controls, the Follow camera behind Twinsen, both following the device: the user 31.10; MENU-296: Movement and Camera on Auto, Volume full, the overlay\'s switch off)', await ev(() => game.settings.controls === 'classic' && game.settings.camera === 'follow' && game.settings.autoControls === 'on' && game.settings.moveAuto === 'on' && game.settings.camAuto === 'on' && game.settings.volume === 1 && game.settings.perf === 'off' && game.settings.menuV === 1), await ev(() => game.settings));
 
 // ---- settings and controls screens: open and close repeatedly
 for (let i = 0; i < 5; i++) {
@@ -30,53 +30,83 @@ await page.keyboard.press('ArrowDown'); await step(0.05); await page.keyboard.pr
 const sel = await ev(() => [...document.querySelectorAll('#title .menu button')].findIndex((b) => b.classList.contains('sel')));
 check('title: the arrow keys move the selection', sel >= 1, sel);
 
-// ---- the settings screen (SETTINGS-UI): four pages, every stored setting still there, a few rows per page
+// ---- the settings screen (MENU-296, the user 2.12): one page of seven rows, the Keys and buttons link, the More settings
+//      fold with every other row in three groups; the mouse's and the stick's rows on the Controls screen. Every stored
+//      setting still has its control (Controls by Device's row is replaced by the Auto chips; Volume and the overlay's switch new)
 await page.click('#title [data-act="settings"]'); await step(0.05);
 const layout = await ev(() => {
-  const S = document.querySelector('#settings');
-  const keys = [...S.querySelectorAll('[data-setting]')].map((e) => e.dataset.setting).concat([...S.querySelectorAll('[data-range]')].map((e) => e.dataset.range));
-  const pages = {};
-  for (const p of S.querySelectorAll('.set-page')) pages[p.dataset.page] = { shown: p.querySelectorAll(':scope > .set-row').length, advanced: p.querySelectorAll('.set-adv .set-row').length };
-  return { keys: keys.sort(), pages, tabs: [...S.querySelectorAll('.set-tabs [data-tab]')].map((b) => b.textContent), open: game.setTab, sel: S.querySelector('.sel')?.className };
+  const S = document.querySelector('#settings'), C = document.querySelector('#controls');
+  const keys = [...S.querySelectorAll('[data-setting]'), ...C.querySelectorAll('[data-setting]')].map((e) => e.dataset.setting).concat([...S.querySelectorAll('[data-range]'), ...C.querySelectorAll('[data-range]')].map((e) => e.dataset.range));
+  const page = S.querySelector('.set-page');
+  return { keys: keys.sort(), pages: S.querySelectorAll('.set-page').length, tabs: S.querySelectorAll('.set-tabs').length,
+    main: [...page.querySelectorAll(':scope > .set-row')].map((r) => r.dataset.hint), groups: [...page.querySelectorAll('.set-adv .set-group')].map((h) => h.textContent),
+    more: [...page.querySelectorAll('.set-adv .set-row')].map((r) => r.dataset.hint), kbd: [...C.querySelectorAll('.ct-tune.ct-kbd .set-row')].map((r) => r.dataset.hint), pad: [...C.querySelectorAll('.ct-tune.ct-pad .set-row')].map((r) => r.dataset.hint),
+    links: [...page.querySelectorAll(':scope > .set-link, :scope > .set-fold')].map((e) => e.textContent.trim()), moreShown: page.querySelector('.set-adv').offsetParent !== null,
+    chips: ['controls', 'camera', 'quality'].map((k) => [...S.querySelectorAll(`.seg[data-setting="${k}"] button`)].map((b) => b.dataset.v + (b.classList.contains('on') ? '*' : '')).join()),
+    sel: S.querySelector('.sel')?.dataset.hint };
 });
-const KEYS = ['aimAssist', 'autoControls', 'autoTalk', 'camDist', 'camera', 'controls', 'difficulty', 'fps', 'hud', 'kbCamSens', 'kbInvert', 'lang', 'lockMode', 'minimap', 'music', 'padCamSens', 'padDead', 'padGlyphs', 'padInvert', 'padRumble', 'quality', 'sfx', 'shake', 'textSize', 'textSpeed', 'tips', 'visual', 'voice', 'voiceMode', 'weather'];   // (OPENING-TUT: Show control tips, on the Controls page; HE-TEXT: Language, first on the Game page)
-check('settings: every stored setting has its control (SETTINGS-FEW: Edges, Resolution and the frame-rate limit removed)', JSON.stringify(layout.keys) === JSON.stringify(KEYS), layout.keys);
-check('settings: four pages (Game, Controls, Display, Sound), at most 5 rows each before Advanced (Game: 5 since Dialogue Advances); opens on Game with the tabs selected', layout.tabs.join() === 'Game,Controls,Display,Sound' && Object.values(layout.pages).every((p) => p.shown <= 5) && layout.open === 'game' && /set-tabs/.test(layout.sel), layout);
-// keyboard: → on the tabs turns the page, ↓ to Movement, → picks Modern (applied: Modern's keys), ← Classic again
+const KEYS = ['aimAssist', 'autoTalk', 'camDist', 'camera', 'controls', 'difficulty', 'fps', 'hud', 'kbCamSens', 'kbInvert', 'lang', 'lockMode', 'minimap', 'music', 'padCamSens', 'padDead', 'padGlyphs', 'padInvert', 'padRumble', 'perf', 'quality', 'sfx', 'shake', 'textSize', 'textSpeed', 'tips', 'visual', 'voice', 'voiceMode', 'volume', 'weather'];
+check('settings: every stored setting has its control in Settings or on the Controls screen (MENU-296: Controls by Device replaced by the Auto chips; Volume and the overlay\'s switch added)', JSON.stringify(layout.keys) === JSON.stringify(KEYS), layout.keys);
+check('settings: one page, no tabs; seven rows (Language, Text Size, Difficulty, Movement, Camera, Graphics, Volume), then Keys and buttons and More settings (closed); opens on Language',
+  layout.pages === 1 && layout.tabs === 0 && layout.main.join() === 'lang,textSize,difficulty,controls,camera,quality,volume' && layout.links.join('|') === 'Keys and buttonsChange|More settings' && !layout.moreShown && layout.sel === 'lang', layout);
+check('settings: More settings holds the rest in three groups; the mouse\'s rows under Controls → Keyboard + mouse, the stick\'s under Gamepad',
+  layout.groups.join() === 'Dialogue and sound,Comfort,Picture' && layout.more.join() === 'autoTalk,textSpeed,voiceMode,music,sfx,voice,shake,camDist,aimAssist,lockMode,tips,fps,hud,weather,visual,minimap,perf'
+  && layout.kbd.join() === 'kbCamSens,kbInvert' && layout.pad.join() === 'padCamSens,padInvert,padDead,padRumble,padGlyphs', layout);
+check('settings: Movement Auto / Classic / Modern and Camera Auto / Fixed / Follow / Free, Auto lit (the defaults); Graphics Auto / Low / Balanced / High',
+  layout.chips[0] === 'auto*,classic,modern' && layout.chips[1] === 'auto*,lba,follow,free' && layout.chips[2] === 'auto*,low,balanced,high', layout.chips);
+// keyboard: ↓ ↓ ↓ to Movement; → Classic by hand, → Modern (applied: Modern's keys, its hint), ← Classic, ← Auto (the keyboard's Classic, the line says so)
+for (let n = 0; n < 3; n++) { await page.keyboard.press('ArrowDown'); await step(0.05); }
+const k0 = await ev(() => [document.querySelector('#settings .sel')?.dataset.hint, game.settings.moveAuto]);
 await page.keyboard.press('ArrowRight'); await step(0.05);
-await page.keyboard.press('ArrowDown'); await step(0.05);
-const k0 = await ev(() => [game.setTab, document.querySelector('#settings .sel')?.querySelector('.seg')?.dataset.setting]);
+const k1a = await ev(() => [game.settings.controls, game.settings.moveAuto, game.settings.autoControls]);
 await page.keyboard.press('ArrowRight'); await step(0.05);
-const k1 = await ev(() => [game.settings.controls, game.keyName('up'), document.querySelector('#settings [data-hint="controls"] .set-hint').textContent]);
+const k1 = await ev(() => [game.settings.controls, game.keyName('up'), document.querySelector('#settings .set-desc').textContent, game.settings.moveAuto]);
 await page.keyboard.press('ArrowLeft'); await step(0.05);
-const k2 = await ev(() => [game.settings.controls, game.keyName('up')]);
-check('settings by keys: → turns to Controls, ↓ selects Movement, → Modern (WASD, its hint), ← Classic (arrows)', k0[0] === 'controls' && k0[1] === 'controls' && k1[0] === 'modern' && k1[1] === 'W' && /push/.test(k1[2]) && k2[0] === 'classic' && k2[1] === '↑', { k0, k1, k2 });
-// Advanced by Enter on the fold; the free camera's hint names the keys in use
+await page.keyboard.press('ArrowLeft'); await step(0.05);
+const k2 = await ev(() => [game.settings.controls, game.keyName('up'), game.settings.moveAuto, game.settings.autoControls, document.querySelector('#settings .set-desc').textContent, document.querySelector('#settings .seg[data-setting="controls"] .on')?.dataset.v]);
+check('settings by keys: ↓ ×3 selects Movement; → Classic by hand (Auto off, the old switch off too), → Modern (WASD, its line), ← ← Auto again (the keyboard\'s Classic, arrows; the line names it)',
+  k0[0] === 'controls' && k0[1] === 'on' && k1a[0] === 'classic' && k1a[1] === 'off' && k1a[2] === 'off' && k1[0] === 'modern' && k1[1] === 'W' && /push/.test(k1[2]) && k2[0] === 'classic' && k2[1] === '↑' && k2[2] === 'on' && k2[3] === 'on' && /Now: Classic/.test(k2[4]) && k2[5] === 'auto', { k0, k1a, k1, k2 });
+// Graphics' line on Auto: plain words, no profile name
+const gq = await ev(() => { const k = game.settingsItems().findIndex((e) => e.dataset.hint === 'quality'); game.menuSel = k; game.focusMenu(); return document.querySelector('#settings .set-desc').textContent; });
+check('settings: Graphics on Auto says it in plain words (a detail level), never a profile\'s own name', /^Auto: chosen for this computer/.test(gq) && /Now: (high|medium|low) detail\./.test(gq) && !/lean|eco|%|Medium-|CPU/.test(gq), gq);
+// the master Volume by keys: ← steps it by 5 %, the master bus follows; the music's own level stays
+await page.keyboard.press('ArrowDown'); await step(0.05);
+const m0 = await ev(() => [game.settings.volume, game.audio.vol.master, game.settings.music, document.querySelector('#settings .sel')?.dataset.hint]);
+await page.keyboard.press('ArrowLeft'); await step(0.05);
+const m1 = await ev(() => [game.settings.volume, game.audio.vol.master, game.settings.music, game.audio.vol.music, document.querySelector('#settings [data-range="volume"] + output').textContent]);
+await page.keyboard.press('ArrowRight'); await step(0.05);
+check('settings: ← / → step the Volume by 5 % (the master bus scaled; Music\'s own level untouched; the level shown)', m0[3] === 'volume' && Math.abs(m1[0] - (m0[0] - 0.05)) < 1e-9 && Math.abs(m1[1] - m0[1] * m1[0] / m0[0]) < 1e-9 && m1[2] === m0[2] && m1[3] === m1[2] && m1[4] === `${Math.round(m1[0] * 100)}%` && Math.abs(await ev(() => game.settings.volume) - m0[0]) < 1e-9, { m0, m1 });
+// More settings by Enter on the fold; the fold stays selected; ↓ reaches its rows; Enter on it again closes it
 const foldAt = await ev(() => game.settingsItems().findIndex((e) => e.classList.contains('set-fold')));
-for (let n = 1; n < foldAt; n++) { await page.keyboard.press('ArrowDown'); await step(0.05); }
+for (let n = await ev(() => game.menuSel); n < foldAt; n++) { await page.keyboard.press('ArrowDown'); await step(0.05); }
+const fd = await ev(() => document.querySelector('#settings .set-desc').textContent);
 await page.keyboard.press('Enter'); await step(0.05);
-const adv = await ev(() => [game.setAdv?.controls, [...document.querySelectorAll('#settings .set-page.on .set-adv .set-row')].every((r) => r.offsetParent !== null), document.querySelector('#settings .sel')?.classList.contains('set-fold')]);
-await page.keyboard.press('Enter'); await step(0.05);
-const adv2 = await ev(() => [game.setAdv?.controls, document.querySelector('#settings .set-page.on .set-adv').offsetParent === null]);
-check('settings: Enter on Advanced opens it (its rows shown, the fold still selected) and closes it', adv[0] === true && adv[1] && adv[2] && adv2[0] === false && adv2[1], { foldAt, adv, adv2 });
-// a slider by keys (Sound page), held → repeats
-await page.click('#settings [data-tab="sound"]'); await step(0.05);
+const adv = await ev(() => [game.setAdv?.all, [...document.querySelectorAll('#settings .set-adv .set-row')].every((r) => r.offsetParent !== null), document.querySelector('#settings .sel')?.classList.contains('set-fold'), document.querySelector('#settings .set-fold').getAttribute('aria-expanded')]);
 await page.keyboard.press('ArrowDown'); await step(0.05);
-const m0 = await ev(() => game.settings.music);
+const adv1 = await ev(() => document.querySelector('#settings .sel')?.dataset.hint);
+// a slider in More by keys: the music volume
+for (let n = 0; n < 3; n++) { await page.keyboard.press('ArrowDown'); await step(0.05); }
+const mu0 = await ev(() => [document.querySelector('#settings .sel')?.dataset.hint, game.settings.music]);
 await page.keyboard.press('ArrowLeft'); await step(0.05);
-const m1 = await ev(() => [game.settings.music, game.audio.vol.music, document.querySelector('#settings [data-range="music"] + output').textContent]);
+const mu1 = await ev(() => [game.settings.music, game.audio.vol.music]);
 await page.keyboard.press('ArrowRight'); await step(0.05);
-check('settings: ← / → step the music volume by 5 % (applied, the level shown)', Math.abs(m1[0] - (m0 - 0.05)) < 1e-9 && m1[1] === m1[0] && m1[2] === `${Math.round(m1[0] * 100)}%` && Math.abs(await ev(() => game.settings.music) - m0) < 1e-9, { m0, m1 });
+await page.keyboard.press('ArrowUp'); await step(0.05); await page.keyboard.press('ArrowUp'); await step(0.05); await page.keyboard.press('ArrowUp'); await step(0.05); await page.keyboard.press('ArrowUp'); await step(0.05);
+await page.keyboard.press('Enter'); await step(0.05);
+const adv2 = await ev(() => [game.setAdv?.all, document.querySelector('#settings .set-adv').offsetParent === null, document.querySelector('#settings .sel')?.classList.contains('set-fold')]);
+check('settings: More settings\' line names its groups; Enter opens it (its rows shown, the fold still selected), ↓ reaches Dialogue Advances, a slider in it steps (Music −5 %), and Enter on the fold closes it',
+  /Dialogue and sound, Comfort, Picture/.test(fd) && adv[0] === true && adv[1] && adv[2] && adv[3] === 'true' && adv1 === 'autoTalk' && mu0[0] === 'music' && Math.abs(mu1[0] - (mu0[1] - 0.05)) < 1e-9 && mu1[1] === mu1[0] && adv2[0] === false && adv2[1] && adv2[2], { foldAt, fd, adv, adv1, mu0, mu1, adv2 });
 // the mouse: hovering a row selects it (one highlight), a click on a chip sets the value
-await page.click('#settings [data-tab="game"]'); await step(0.05);
-await page.hover('#settings .seg[data-setting="textSize"] button[data-v="large"]'); await step(0.05);   // (HE-TEXT: Camera Shake went under the Game page's Advanced)
+await page.hover('#settings .seg[data-setting="textSize"] button[data-v="large"]'); await step(0.05);
 const hv = await ev(() => [document.querySelectorAll('#settings .sel').length, document.querySelector('#settings .sel .seg')?.dataset.setting]);
 check('settings: the row under the mouse is the selected one (one highlight)', hv[0] === 1 && hv[1] === 'textSize', hv);
+// Tab, Shift+Tab and a pad's LB / RB turn nothing (no pages); the selection stays where it was
+const tb0 = await ev(() => game.menuSel);
+await page.keyboard.press('Tab'); await step(0.05);
+check('settings: Tab turns no page and keeps the selection', await ev(() => game.menuSel) === tb0 && await ev(() => game.screen) === 'settings', tb0);
 
 // ---- a setting changed in the menu is applied and kept after a reload
-await page.click('#settings [data-tab="display"]');
 await page.click('#settings .seg[data-setting="quality"] button[data-v="balanced"]');   // (MENU-295: Low / Balanced / High; no Medium chip)
-await page.click('#settings [data-tab="game"]');
+await page.click('#settings .set-fold'); await step(0.05);   // (MENU-296: Text Speed is under More settings)
 await page.click('#settings .seg[data-setting="textSpeed"] button[data-v="fast"]');
 // (SETTINGS-FEW: the frame-rate limit, Edges and Resolution are no longer in Settings; FRAME-1's limit is set as code would)
 await ev(() => { game.settings.fps = '30'; game.applySettings(); game.saveSettings?.(); });
@@ -118,16 +148,15 @@ const back1 = await ev(() => document.querySelector('#pause .menu button.sel')?.
 check('back in the pause menu, Settings is still the selected entry', back1 === 'settings', back1);
 // settings → Keys → the controls screen → Back (Keys still selected) → Back (pause, Settings selected), by keys
 await page.click('#pause [data-act="settings"]'); await step(0.05);
-await page.click('#settings [data-tab="controls"]'); await step(0.05);
 await page.click('#settings .set-link'); await step(0.05);
 const ck1 = JSON.stringify(await shown());
 await page.click('#controls [data-act="back"]'); await step(0.05);
-const ck2 = await ev(() => [game.screen, game.setTab, document.querySelector('#settings .sel')?.classList.contains('set-link')]);
+const ck2 = await ev(() => [game.screen, game.setTab, document.querySelector('#settings .sel')?.classList.contains('set-link')]);   // (MENU-296: the one page, 'all')
 const backAt = await ev(() => game.settingsItems().length - 1);
 for (let n = 0; n < 10 && (await ev(() => game.menuSel)) !== backAt; n++) { await page.keyboard.press('ArrowDown'); await step(0.05); }
 await page.keyboard.press('Enter'); await step(0.05);
 const ck3 = await ev(() => [game.screen, game.state, document.querySelector('#pause .menu button.sel')?.dataset.act]);
-check('settings → Keys opens the controls screen; its Back returns to Settings with Keys selected; Back by Enter returns to the pause menu', ck1 === '["controls"]' && ck2[0] === 'settings' && ck2[1] === 'controls' && ck2[2] && ck3[0] === 'pause' && ck3[1] === 'pause' && ck3[2] === 'settings', { ck1, ck2, ck3 });
+check('settings → Keys opens the controls screen; its Back returns to Settings with Keys selected; Back by Enter returns to the pause menu', ck1 === '["controls"]' && ck2[0] === 'settings' && ck2[1] === 'all' && ck2[2] && ck3[0] === 'pause' && ck3[1] === 'pause' && ck3[2] === 'settings', { ck1, ck2, ck3 });
 // a pad: B backs out of the settings; Esc does the same (UI-PASS: Back is the same everywhere), Esc on the pause menu resumes
 await page.click('#pause [data-act="settings"]'); await step(0.05);
 await ev(() => { const btn = (p) => ({ pressed: p, value: p ? 1 : 0 }); window.__pad = { connected: true, axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => btn(false)) }; navigator.getGamepads = () => [window.__pad]; game.step(0.05); window.__pad.buttons[1] = btn(true); game.step(0.05); window.__pad.buttons[1] = btn(false); game.step(0.05); window.__pad.connected = false; game.step(0.05); });
@@ -343,7 +372,6 @@ for (let i = 0; i < 12; i++) { if (i % 2) await page.keyboard.press('Escape'); e
 const rp1 = await pst();
 await page.keyboard.press('Escape'); await step(0.1);
 await page.click('#pause [data-act="settings"]'); await step(0.05);
-await page.click('#settings [data-tab="controls"]'); await step(0.05);
 await page.click('#settings .set-link'); await step(0.05);
 const rp0 = await ev(() => [game.screen, (game.menuStack || []).length]);
 for (let i = 0; i < 3; i++) { await page.keyboard.press('Escape'); await step(0.1); }
@@ -434,6 +462,116 @@ const tip = await ev(() => {
   return { where: T.where(), seen, st, done: T.done.has('menu'), back: G.state };
 });
 check('MENU-BTN tip: in town after the yard the panel says "P or the ≡ button: Menu"; opening the menu completes it', tip.where === 'town' && tip.seen === 'P or the ≡ button: Menu' && tip.st === 'pause' && tip.done && tip.back === 'play', tip);
+
+// ---- MENU-296: the Controls screen's device rows, by keys and by a pad; focus kept; the F9 switch
+{
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.keyboard.press('Escape'); await step(0.1);
+  await page.click('#pause [data-act="controls"]'); await step(0.05);
+  await ev(() => { game.ctTab('kbd'); game.menuSel = 0; game.focusMenu(); });
+  const it = () => ev(() => { const b = game.menuButtons(), e = b[game.menuSel]; return { hint: e?.dataset.hint || e?.dataset.action || e?.dataset.act, desc: document.querySelector('#controls .ct-desc').textContent, n: b.length }; });
+  // ↓ from the last key reaches Mouse Camera Speed; → steps it; ↓ Mouse Invert; Enter its next chip; the line under them says what each does
+  const lastKey = await ev(() => game.menuButtons().filter((b) => b.classList.contains('keybtn')).length - 1);
+  await ev((k) => { game.menuSel = k; game.focusMenu(true); }, lastKey);
+  await page.keyboard.press('ArrowDown'); await step(0.05);
+  const c0 = await it(), s0 = await ev(() => game.settings.kbCamSens);
+  await page.keyboard.press('ArrowRight'); await step(0.05);
+  const s1 = await ev(() => [game.settings.kbCamSens, game.input.tune.kbd.sens, document.querySelector('#controls [data-range="kbCamSens"] + output').textContent]);
+  await page.keyboard.press('ArrowLeft'); await step(0.05);
+  await page.keyboard.press('ArrowDown'); await step(0.05);
+  const c1 = await it();
+  await page.keyboard.press('Enter'); await step(0.05);
+  const inv = await ev(() => [game.settings.kbInvert, game.input.tune.kbd.invY, document.querySelector('#controls .seg[data-setting="kbInvert"] .on')?.dataset.v]);
+  await page.keyboard.press('ArrowLeft'); await step(0.05);
+  const inv2 = await ev(() => game.settings.kbInvert);
+  check('MENU-296 Controls (keyboard + mouse): ↓ from the last key selects Mouse Camera Speed (its line shown), → steps it (applied, shown), ↓ Mouse Invert, Enter its next chip (applied), ← back to Off',
+    c0.hint === 'kbCamSens' && /Free camera/.test(c0.desc) && Math.abs(s1[0] - (s0 + 0.05)) < 1e-9 && s1[1] === s1[0] && s1[2] === `${Math.round(s1[0] * 100)}%` && c1.hint === 'kbInvert' && inv[0] === 'y' && inv[1] === true && inv[2] === 'y' && inv2 === 'off', { c0, s0, s1, c1, inv, inv2 });
+  // a pad on the pad's tab: the d-pad walks to Stick Dead Zone, right steps it; A on Vibration turns it off; B is the test strip's (nothing goes back); Menu goes back to the pause menu, Controls selected
+  await ev(() => { const btn = (p) => ({ pressed: p, value: p ? 1 : 0 }); window.__pad = { connected: true, id: 'Xbox 360 Controller (XInput STANDARD GAMEPAD)', mapping: 'standard', axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => btn(false)) }; navigator.getGamepads = () => [window.__pad]; window.__tap = (i) => { window.__pad.buttons[i] = btn(true); game.step(0.05); window.__pad.buttons[i] = btn(false); game.step(0.05); }; window.__tap(13); window.__tap(12); game.ctTab('pad'); game.menuSel = 0; game.focusMenu(); });
+  const padRows = await ev(() => game.menuButtons().map((b) => b.dataset.hint || b.dataset.pact || b.dataset.act || b.dataset.ctab));
+  const dz = await ev(() => { const B = game.menuButtons(), k = B.findIndex((b) => b.dataset.hint === 'padDead'); let n = 0; while (game.menuSel !== k && n++ < 40) window.__tap(13); return { at: game.menuSel === k, d0: game.settings.padDead }; });
+  await ev(() => window.__tap(15));
+  const dz1 = await ev(() => [game.settings.padDead, game.input.tune.pad.dead, document.querySelector('#controls .ct-desc').textContent]);
+  await ev(() => { window.__tap(14); window.__tap(13); window.__tap(0); });
+  const rum = await ev(() => [game.menuButtons()[game.menuSel]?.dataset.hint, game.settings.padRumble, game.input.rumbleOn]);
+  await ev(() => { window.__tap(0); window.__tap(1); });
+  const stay = await ev(() => game.screen);
+  await ev(() => window.__tap(9));
+  const back = await ev(() => [game.screen, document.querySelector('#pause .menu button.sel')?.dataset.act]);
+  await ev(() => { window.__pad.connected = false; navigator.getGamepads = () => []; game.input.lastDevice = 'kbd'; game.step(0.05); });
+  check('MENU-296 Controls (gamepad tab, a pad): its rows after the twelve buttons; the d-pad reaches Stick Dead Zone, right steps it (applied, its line shown); A on Vibration turns it off; B stays (the test strip\'s); Menu returns to the pause menu with Controls selected',
+    padRows.slice(12, 17).join() === 'padCamSens,padInvert,padDead,padRumble,padGlyphs' && dz.at && Math.abs(dz1[0] - (dz.d0 + 0.01)) < 1e-9 && dz1[1] === dz1[0] && /stick/.test(dz1[2]) && rum[0] === 'padRumble' && rum[1] === 'off' && rum[2] === false && stay === 'controls' && back[0] === 'pause' && back[1] === 'controls', { padRows, dz, dz1, rum, stay, back });
+  await ev(() => { game.settings.padDead = 0.18; game.settings.padRumble = 'on'; game.settings.kbCamSens = 1; game.applySettings(); });
+  // F9: nothing for a player; with Performance Overlay On it shows at once and F9 hides / shows it; Off hides it
+  await page.keyboard.press('Escape'); await step(0.1);
+  await page.keyboard.press('F9'); await step(0.05);
+  const f0 = await ev(() => !!document.querySelector('#perf'));
+  await page.keyboard.press('Escape'); await step(0.1);
+  await page.click('#pause [data-act="settings"]'); await step(0.05);
+  await page.click('#settings .set-fold'); await step(0.05);
+  await page.click('#settings .seg[data-setting="perf"] button[data-v="on"]'); await step(0.05);
+  const f1 = await ev(() => [!!document.querySelector('#perf'), JSON.parse(localStorage.getItem('sunshard_settings_v1')).perf]);
+  await page.keyboard.press('F9'); await step(0.05);
+  const f2 = await ev(() => !!document.querySelector('#perf'));
+  await page.keyboard.press('F9'); await step(0.05);
+  const f3 = await ev(() => !!document.querySelector('#perf'));
+  await page.click('#settings .seg[data-setting="perf"] button[data-v="off"]'); await step(0.05);
+  await page.keyboard.press('F9'); await step(0.05);
+  const f4 = await ev(() => !!document.querySelector('#perf'));
+  await page.keyboard.press('Escape'); await step(0.1); await page.keyboard.press('Escape'); await step(0.1);
+  check('MENU-296 F9: a player\'s F9 opens nothing; Performance Overlay On shows it (stored), F9 then hides and shows it; Off hides it and F9 opens nothing again', !f0 && f1[0] && f1[1] === 'on' && !f2 && f3 && !f4 && await ev(() => game.state) === 'play', { f0, f1, f2, f3, f4 });
+}
+// ---- MENU-296: Quick Setup asks three things (camera, movement, text size); the language a switch in its corner, first for
+//      the keys; no device, button names or distance rows; Use Defaults resets only those; Back returns to Settings
+{
+  await page.keyboard.press('Escape'); await step(0.1);
+  await page.click('#pause [data-act="settings"]'); await step(0.05);
+  await ev(() => { game.settings.camDist = 'near'; game.settings.moveAuto = 'off'; game.settings.camAuto = 'off'; game.settings.camera = 'lba'; game.applySettings(); });
+  await page.click('#settings [data-act="su_open"]'); await step(0.1);
+  const su = await ev(() => { const E = document.querySelector('#setup'), r = (e) => e.getBoundingClientRect(), c = r(E.querySelector('.su-corner')), p = r(E.querySelector('.su-panel'));
+    return { rows: game.setup248.items().map((e) => e.dataset.su || e.dataset.act), corner: { right: Math.round(innerWidth - c.right), top: Math.round(c.top), clear: c.bottom <= p.top + 1 || c.left >= p.right - 1 }, sel: E.querySelector('.sel')?.dataset.su, draw: !!E.querySelector('[data-su="camera"] .su-cam'), line: E.querySelector('[data-su="textSize"] .su-x').textContent }; });
+  await page.keyboard.press('ArrowDown'); await step(0.05);
+  const su1 = await ev(() => document.querySelector('#setup .sel')?.dataset.su);
+  await ev(() => { const k = game.setup248.items().findIndex((e) => e.dataset.act === 'su_defaults'); game.menuSel = k; game.focusMenu(); });
+  await page.keyboard.press('Enter'); await step(0.1);
+  const su2 = await ev(() => ({ screen: game.screen, sel: document.querySelector('#settings .sel')?.dataset.act, s: [game.settings.camera, game.settings.controls, game.settings.moveAuto, game.settings.camAuto, game.settings.textSize, game.settings.camDist] }));
+  await page.keyboard.press('Escape'); await step(0.1); await page.keyboard.press('Escape'); await step(0.1);
+  await ev(() => { game.settings.camDist = 'far'; game.applySettings(); });
+  check('MENU-296 Quick Setup: the language switch (in the top-right corner, clear of the panel), then Camera (with its drawing), Movement, Text size, Use Defaults, Done; opened from Settings on the switch; ↓ Camera; Use Defaults: Follow, Classic, both Auto, Normal text, the distance untouched; back to Settings on Quick Setup',
+    su.rows.join() === 'lang,camera,controls,textSize,su_defaults,su_start' && su.corner.right < 40 && su.corner.top < 40 && su.corner.clear && su.sel === 'lang' && su.draw && /Settings, More settings/.test(su.line) && su1 === 'camera'
+    && su2.screen === 'settings' && su2.sel === 'su_open' && su2.s.join() === 'follow,classic,on,on,normal,near', { su, su1, su2 });
+}
+// ---- MENU-296: stored settings keep their meaning (a fresh page per case); the escape shows today's page exactly
+{
+  const KEY = 'sunshard_settings_v1';
+  const load = async (set, q = '?nocine') => { await ev(([k, v]) => { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); }, [KEY, set]); await open(page, q); return ev(() => ({ c: game.settings.controls, cam: game.settings.camera, mv: game.settings.moveAuto, ca: game.settings.camAuto, ac: game.settings.autoControls, vol: game.settings.volume, mvChip: document.querySelector('#settings .seg[data-setting="controls"] .on')?.dataset.v, camChip: document.querySelector('#settings .seg[data-setting="camera"] .on')?.dataset.v })); };
+  const base = { v: 2, langV: 1, voiceV: 5, rumbleV: 1, camDistV2: 1, camDistV3: 1, qv: 4 };
+  const on = await load({ ...base, controls: 'classic', camera: 'follow', autoControls: 'on' });
+  const off = await load({ ...base, controls: 'modern', camera: 'lba', autoControls: 'off' });
+  const none = await load({ ...base, controls: 'classic', camera: 'follow' });
+  check('MENU-296 migration: Controls by Device on → both Auto; off → Modern and Fixed by hand, kept; missing → Auto (the old default); Volume full in each',
+    on.mv === 'on' && on.ca === 'on' && on.mvChip === 'auto' && on.camChip === 'auto' && off.mv === 'off' && off.ca === 'off' && off.c === 'modern' && off.cam === 'lba' && off.mvChip === 'modern' && off.camChip === 'lba' && none.mv === 'on' && none.ca === 'on' && [on, off, none].every((x) => x.vol === 1), { on, off, none });
+  // a pad with Movement Auto and Camera by hand (Follow): Modern movement, the Follow camera kept; the keyboard again: Classic
+  const mix = await ev(() => { const s = game.settings; s.moveAuto = 'on'; s.camAuto = 'off'; s.camera = 'follow'; s.autoControls = 'off'; game.applySettings(); game._ctrlDev = null;
+    game.input.lastDevice = 'pad'; game.controlsByDevice(); const a = [s.controls, s.camera]; game.input.lastDevice = 'kbd'; game.controlsByDevice(); return { pad: a, kbd: [s.controls, s.camera] }; });
+  check('MENU-296 a device change with Movement Auto and Camera by hand: a pad gives Modern and keeps Follow; the keyboard Classic and Follow', mix.pad.join() === 'modern,follow' && mix.kbd.join() === 'classic,follow', mix);
+  // the escape: today's four tabs, Controls by Device with the stored meaning, the seven-row Quick Setup, F9 for everyone
+  const old = await load({ ...base, controls: 'modern', camera: 'lba', autoControls: 'off', menuV: 1, moveAuto: 'off', camAuto: 'off', volume: 0.5 }, '?nocine&menu296=old');
+  const oldUI = await ev(() => { const S = document.querySelector('#settings'); game.setup248.open(true); game.step(0.05);
+    const r = { tabs: [...S.querySelectorAll('.set-tabs [data-tab]')].map((b) => b.dataset.tab).join(), keys: [...S.querySelectorAll('[data-setting], [data-range]')].map((e) => e.dataset.setting || e.dataset.range).sort().join(), ac: S.querySelector('.seg[data-setting="autoControls"] .on')?.dataset.v,
+      auto: !!S.querySelector('.seg[data-setting="controls"] [data-v="auto"]'), tune: document.querySelectorAll('#controls .ct-tune').length, setup: [...document.querySelectorAll('#setup .su-row')].map((e) => e.dataset.su).join(), master: game.audio.vol.master };
+    game.setup248.close(true); game.step(0.05); return r; });
+  await page.keyboard.press('F9'); await step(0.05);
+  const oldF9 = await ev(() => !!document.querySelector('#perf'));
+  await page.keyboard.press('F9'); await step(0.05);
+  check('MENU-296 escape ?menu296=old: four tabs, every old row (Controls by Device off, as stored), no Auto chip, no device rows on Controls, no master Volume applied; Quick Setup\'s seven rows; F9 opens the overlay for anyone',
+    oldUI.tabs === 'game,controls,display,sound' && oldUI.keys === 'aimAssist,autoControls,autoTalk,camDist,camera,controls,difficulty,fps,hud,kbCamSens,kbInvert,lang,lockMode,minimap,music,padCamSens,padDead,padGlyphs,padInvert,padRumble,quality,sfx,shake,textSize,textSpeed,tips,visual,voice,voiceMode,weather'
+    && oldUI.ac === 'off' && !oldUI.auto && oldUI.tune === 0 && oldUI.setup === 'lang,textSize,dev,padGlyphs,controls,camera,camDist' && oldF9 && old.c === 'modern' && old.cam === 'lba' && Math.abs(oldUI.master - 0.8) < 1e-9, { old, oldUI, oldF9 });
+  // Controls by Device turned on under the escape: back on the new page, both rows on Auto
+  await ev(() => document.querySelector('#settings .seg[data-setting="autoControls"] button[data-v="on"]').click());
+  const back = await load(undefined);
+  check('MENU-296: Controls by Device turned on under the escape reads as both Auto on the new page', back.mv === 'on' && back.ca === 'on' && back.mvChip === 'auto' && back.camChip === 'auto' && back.vol === 0.5, back);
+}
 
 const fails = done(errs);
 await browser.close();

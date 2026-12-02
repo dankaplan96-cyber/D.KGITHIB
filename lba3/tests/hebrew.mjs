@@ -194,7 +194,8 @@ const setLook = () => ev(() => {
   const S = document.querySelector('#settings'), xs = (q) => [...S.querySelectorAll(q)].filter((e) => e.getClientRects().length).map((e) => HE.x(e));
   const inc = (a) => a.length > 1 && a.every((x, i) => !i || x > a[i - 1]);
   const panel = S.querySelector('.set-panel');
-  return { tabs: inc(xs('.set-tabs button')), lang: inc(xs('.seg[data-setting="lang"] button')), diff: inc(xs('.seg[data-setting="difficulty"] button')), label: HE.reads(S.querySelector('.set-page:not([hidden]) .set-label')),
+  return { tabs: !S.querySelector('.set-tabs') || inc(xs('.set-tabs button')),   // (MENU-296: one page, no tab bar)
+    lang: inc(xs('.seg[data-setting="lang"] button')), diff: inc(xs('.seg[data-setting="difficulty"] button')), label: HE.reads(S.querySelector('.set-page:not([hidden]) .set-label')),
     labelLeft: HE.x(S.querySelector('.set-row[data-hint="difficulty"] .set-label')) < HE.x(S.querySelector('.set-row[data-hint="difficulty"] .seg')),
     fit: HE.fit('#settings .set-panel'), screen: HE.fit('#settings'), panelInside: panel.getBoundingClientRect().right <= innerWidth && panel.getBoundingClientRect().left >= 0, audit: HE.audit('#settings') };
 });
@@ -204,18 +205,18 @@ const sBig = await big(async () => { const r = await setLook(); if (SHOTS) await
 check('settings in Hebrew: the tabs, the language and difficulty choices in English\'s order (left to right), each label left of its choices, labels read right to left; no spill at 1280×720 and 1920×1080', [s0, sBig].every((s) => s.tabs && s.lang && s.diff && s.labelLeft && s.label === 'rtl' && s.fit.ok && s.panelInside && !s.audit.bad.length), { s0, sBig });
 const arrows = async () => {
   const sel = (hint) => ev((hint) => { const B = game.menuButtons(); game.menuSel = B.findIndex((b) => b.dataset?.hint === hint); game.focusMenu?.(); game.step(0.05); return game.menuSel; }, hint);
-  await ev(() => { game.settings.difficulty = 'normal'; game.applySettings(); game.syncSettingsUI(); game.setTabTo('game'); game.step(0.05); });
+  await ev(() => { game.settings.difficulty = 'normal'; game.applySettings(); game.syncSettingsUI(); game.setTabTo(document.querySelector('#settings .set-tabs') ? 'game' : 'all'); game.step(0.05); });
   await sel('difficulty');
   const x0 = await ev(() => HE.x('#settings .seg[data-setting="difficulty"] button.on'));
   await page.keyboard.press('ArrowRight'); await step(0.05);
   const r = await ev(() => ({ v: game.settings.difficulty, x: HE.x('#settings .seg[data-setting="difficulty"] button.on') }));
   await page.keyboard.press('ArrowLeft'); await step(0.05);
   const back = await ev(() => game.settings.difficulty);
-  await ev(() => { game.setTabTo('sound'); game.settings.music = 0.5; game.applySettings(); game.syncSettingsUI(); game.step(0.05); });
+  await ev(() => { if (!document.querySelector('#settings .set-tabs')) { game.setAdv = { all: true }; game.setTabTo('all'); } else game.setTabTo('sound'); game.settings.music = 0.5; game.applySettings(); game.syncSettingsUI(); game.step(0.05); });
   await sel('music');
   await page.keyboard.press('ArrowRight'); await step(0.05);
   const m = await ev(() => game.settings.music);
-  await ev(() => { game.settings.music = 0.5; game.applySettings(); game.syncSettingsUI(); game.setTabTo('game'); game.step(0.05); });
+  await ev(() => { game.settings.music = 0.5; game.applySettings(); game.syncSettingsUI(); game.setAdv = {}; game.setTabTo(document.querySelector('#settings .set-tabs') ? 'game' : 'all'); game.step(0.05); });
   return { right: r.v, moved: r.x > x0, back, music: m };
 };
 const sArrows = await arrows();
