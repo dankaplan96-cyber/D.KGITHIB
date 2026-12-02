@@ -861,8 +861,8 @@ function buildHarbour(W0, root, r) {
   {
     const cargoCols = [];
     // (STUCK-285: the three stood askew 0.3-0.4 m apart round a pocket narrower than him, held him at its mouth (-116.96,
-    //  38.76): square now, side by side 4 cm apart, the stack in the middle. ?stuck285=old: as before)
-    const CARGO = STUCK285_OLD ? [[-71.4, -7.6, 2, 0.9], [-72.4, -8.4, 1, 0.9], [-70.4, -8.3, 1, 0.8]] : [[-71.4, -7.6, 2, 0.9, null, 0], [-72.34, -7.75, 1, 0.9, null, 0], [-70.51, -7.9, 1, 0.8, null, 0]];
+    //  38.76): square now, side by side 8 cm apart (more than the draw's own turn swings a corner), the stack in the middle. ?stuck285=old: as before)
+    const CARGO = STUCK285_OLD ? [[-71.4, -7.6, 2, 0.9], [-72.4, -8.4, 1, 0.9], [-70.4, -8.3, 1, 0.8]] : [[-71.4, -7.6, 2, 0.9, null, 0], [-72.38, -7.75, 1, 0.9, null, 0], [-70.47, -7.9, 1, 0.8, null, 0]];
     PIECES--; const cargo = techCrates(W, g, CARGO, r, cargoCols); PIECES++;   // (keep: instanced, as before)
     W.harbour = { cargo, setCargo(on) { cargo.visible = on; cargoCols.forEach((c) => (c.enabled = on)); } };
     cargo.userData.keep = true;
