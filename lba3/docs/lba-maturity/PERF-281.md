@@ -130,7 +130,7 @@ unchanged (the sum was already cheap); what goes is ~75 KB a frame copied throug
 GPU at dusk and night outdoors (in Chrome every buffer upload is copied to the GPU process; PERF-CPU measured uploads as
 part of the user's late frames). How much frame time that is on the user's laptops is **not measured** here.
 
-**Gameplay:** none touched (a drawn overlay only). The picture is bit-identical (above). `tests/lamp-fade.mjs`: see §5.
+**Gameplay:** none touched (a drawn overlay only). The picture is bit-identical (above). `tests/lamp-fade.mjs`: PASS (§5).
 
 ### 3.2 REJECTED: the fills' `enabled` test unrolled (`physics.js`, reverted)
 Every physics query reads `enabled` of each chamfer fill in its 8 m cell, and a fill's `enabled` is a getter walking its
@@ -170,7 +170,7 @@ In order of expected value for the player, each needing the measurement named be
 ## 5. Regression checks
 - Module parse (`modcheck.mjs src`): bad = 0.
 - `tools/perf281-ab.mjs`: 0 differing floats, walking and standing.
-- `tests/lamp-fade.mjs` (SERVE=1): see the final line below.
+- `tests/lamp-fade.mjs` (SERVE=1, with the change on): VERDICT PASS, every check including LAMPS-272's "far + real + term = 1" and "no program made in view" on High and Medium.
 - `tests/chapter1.mjs`: not run (no gameplay code changed).
 - Old saves: nothing stored changed.
 
