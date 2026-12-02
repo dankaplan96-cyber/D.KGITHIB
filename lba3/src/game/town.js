@@ -13,6 +13,7 @@ import { sculptRigid } from '../engine/sculpt.js';
 import { rng, distToSegment, smoothstep } from '../engine/math.js';
 import { PROPS } from './citadel-layout.js';
 import { fitAdd } from './worldfit.js';
+import { STUCK282_OLD } from '../engine/physics.js';
 import { signCol } from './signcol.js';   // (WORLD-SENSE P229)
 
 export const V = { x: -42, z: -4 }; // the town square (well)
@@ -641,7 +642,9 @@ export function buildTown(scene, W) {
     physics.add({ type: 'cyl', x, z, r: 0.2, top: H(x, z) + 3, seeThrough: true });
   }
   // benches facing the well
-  for (const [x, z] of [[-49, -7.4], [-35.8, 2.6]]) {
+  // (STUCK-282: the east one stood across the two rings of steps round the square, its feet 22 cm into the upper step's
+  //  brick; 0.62 m in toward the well now, on the square's paving. The walkers and its bin find it as the nearest seat)
+  for (const [x, z] of [[-49, -7.4], STUCK282_OLD ? [-35.8, 2.6] : [-36.22, 2.15]]) {
     const ry = Math.atan2(V.x - x, V.z - z);
     bench(dress, x, H(x, z), z, ry);
     physics.add({ type: 'box', x, z, hw: 0.85, hd: 0.3, rot: ry, top: H(x, z) + 0.5, noStand: true, block: true, seeThrough: true });   // (block: SOLID-NPC, not walked through)
