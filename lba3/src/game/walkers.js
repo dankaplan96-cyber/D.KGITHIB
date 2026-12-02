@@ -756,7 +756,12 @@ export class Resident extends NPC {
     //  and turns 1.2 s later, a turn of its own (the rig's stepping turn). A small turn (< 0.3 rad) goes on at once)
     const dh = this.distTo(h), want = dh < 3.0 && !s.act?.match(/tend|water|draw|warm/) ? this.angleTo(h) : this.targetAngle;
     const settling = this.game.time - (this.arrivedAt ?? -9) < 1.2 && want != null && Math.abs(Math.atan2(Math.sin(want - this.angle), Math.cos(want - this.angle))) > 0.3;
-    if (want != null && !settling) this.angle = dampAngle(this.angle, want, 4, dt);
+    if (want != null && !settling) {
+      // (WALK-298 follow-up, the tester: "more natural movement": a stop's big turn — 170° to face the bench's way — began at
+      //  12 rad/s, a spin on the spot; now at most STAND_TURN rad/s, about half a turn a second; a small one as before)
+      const a0 = this.angle; this.angle = dampAngle(this.angle, want, 4, dt);
+      if (W298.on) { const d = Math.atan2(Math.sin(this.angle - a0), Math.cos(this.angle - a0)), m = W298.STAND_TURN * dt; if (Math.abs(d) > m) this.angle = a0 + Math.sign(d) * m; }
+    }
     // in the way of a door or of someone the story put here: move on soon
     this.tmr -= dt;
     this.keepClear(dt, s);

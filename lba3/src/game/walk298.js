@@ -19,5 +19,5 @@
 //   - it is never put down on a slot, or stepped onto one, inside somebody's body.
 // `?walk298=old`: everything as before.
 const Q = typeof location !== 'undefined' ? location.search : '';
-export const W298 = { on: !/[?&]walk298=old\b/.test(Q), TAU: 0.3, TAU_V: 0.15, BAND: 0.2, HOLD: 0.6, COLLAPSE: 0.3, WALK_ON: 0.16, WALK_OFF: 0.08, STOP_R: 1.4, TAKEN_R: 2.6, MAX_TURN: 4.5 };
+export const W298 = { on: !/[?&]walk298=old\b/.test(Q), TAU: 0.3, TAU_V: 0.15, BAND: 0.2, HOLD: 0.6, COLLAPSE: 0.3, WALK_ON: 0.16, WALK_OFF: 0.08, STOP_R: 1.4, TAKEN_R: 2.6, MAX_TURN: 4.5, STAND_TURN: 3.2 };
 if (typeof window !== 'undefined') window.__walk298 = W298;
