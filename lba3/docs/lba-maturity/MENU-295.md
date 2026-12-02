@@ -36,7 +36,7 @@ days: a quality preset between Medium and High (2.12, being built as QUALITY-294
 a line per choice (P248, 30.11; built as SETUP-248), and the behaviour modes laid out like the pad's d-pad (P249,
 30.11; a HUD change, not part of this proposal and not affected by it).
 
-Pictures of today's screens: `captures/menu-295/` (see section 7).
+Pictures of today's screens: not taken this pass because the machine was too loaded (section 7).
 
 ## 1. Inventory of today's menus
 
@@ -532,9 +532,13 @@ added.
 
 ## 7. Pictures of today's menus
 
-Headless Chromium on the shared cloud machine (SwiftShader software rendering, a fresh profile, 960×540,
-`?nocine`), one pass, in `captures/menu-295/`. Caveats: under automation `autoTalk` defaults to "On a Key" (a test
-rule in `main.js`), so the Game page shows that instead of the real default Automatically; the Graphics line under
-Auto describes the software renderer, not a real GPU.
+**Not taken this pass.** The brief allowed a headless run only while the shared 4-core machine's 1-minute load was
+under 4. It was 12.7 at the start (10:30) and still 7.8 after a 45-minute wait (11:28; checked every 2 minutes), with
+other agents' browsers running, so the pictures were skipped rather than adding a fifth browser.
 
-(See the capture list at the end of this file.)
+A ready one-pass script (not committed: a scratch tool) opens a fresh profile at 960×540 with `?nocine` and
+`SERVE=1`, and takes: the title, each Settings tab, Controls with Advanced open (top and bottom), Quick Setup from its
+Settings button, and the Controls screen's two tabs, into `captures/menu-295/`. Caveats for when it runs: under
+automation `autoTalk` defaults to "On a Key" (a test rule in `main.js`), so the Game page will show that instead of
+the real default Automatically; the Graphics line under Auto will describe the software renderer, not a real GPU.
+Earlier pictures of the same Settings layout exist from SETTINGS-UI (`docs/lba3-production/reviews/SETTINGS-UI/`).
