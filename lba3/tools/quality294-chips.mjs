@@ -1,0 +1,58 @@
+// QUALITY-294: the Graphics row's chips (Auto + quality294.js MENU_QUALITIES) fit: English and Hebrew, normal / large /
+// extra-large text, a wide and a narrow window; the arrow keys walk every chip and step over none that is removed; a
+// chip picked is stored and comes back after a restart; `?quality294=old` shows no Balanced chip and runs a stored
+// Balanced as High, keeping it stored. Automated runtime only (SwiftShader). Screenshots to SHOTS=dir.
+//   SERVE=1 [SHOTS=dir] node tools/quality294-chips.mjs
+import { launch, open } from '../tests/lib/boot.mjs';
+import fs from 'node:fs';
+const E = process.env;
+let bad = 0;
+const say = (ok, what, data) => { if (!ok) bad++; console.log(`${ok ? 'PASS' : 'FAIL'} ${what}`, data === undefined ? '' : JSON.stringify(data)); };
+const chips = (page) => page.evaluate(() => [...document.querySelectorAll('#settings .seg[data-setting="quality"] button')].map((b) => b.dataset.v + (b.classList.contains('on') ? '*' : '')).join());
+const toDisplay = async (page) => {
+  await page.evaluate(() => { document.querySelector('#title [data-act="settings"]').click(); game.step(0.05); game.setTabTo('display'); game.step(0.05); });
+};
+
+// 1. fit, per language / text size / window
+for (const [w, h] of [[1280, 720], [800, 600]]) {
+  const { browser, page } = await launch({ width: w, height: h });
+  await page.addInitScript(() => { try { localStorage.setItem('sunshard_settings_v1', JSON.stringify({ quality: 'balanced', qPicked: true, qualityAuto: false, qualityChosenByHand: true, qv: 4, v: 2 })); } catch {} });
+  await open(page, '?nocine');
+  await toDisplay(page);
+  for (const lang of ['en', 'he']) for (const size of ['normal', 'large', 'xl']) {
+    const r = await page.evaluate(({ lang, size }) => {
+      game.settings.lang = lang; game.settings.textSize = size; game.applySettings(); game.syncSettingsUI(); game.step(0.05);
+      const B = [...document.querySelectorAll('#settings .seg[data-setting="quality"] button')];
+      return { chips: B.map((b) => b.textContent).join(' | '), clipped: B.filter((b) => b.scrollWidth > b.clientWidth + 1).map((b) => b.textContent), on: B.find((b) => b.classList.contains('on'))?.dataset.v };
+    }, { lang, size });
+    say(!r.clipped.length && r.on === 'balanced', `${w}x${h} ${lang} ${size}: no chip's text cut, Balanced lit`, r);
+    if (E.SHOTS) { fs.mkdirSync(E.SHOTS, { recursive: true }); await page.locator('#settings [data-hint="quality"]').screenshot({ path: `${E.SHOTS}/q294-chips-${w}-${lang}-${size}.png` }).catch(() => {}); }
+  }
+  await browser.close();
+}
+
+// 2. keys: the row walked with → / ←, every chip reached; the last one stored and back after a restart
+{
+  const { browser, page } = await launch({ width: 1280, height: 720 });
+  await page.addInitScript(() => { try { if (!localStorage.getItem('sunshard_settings_v1')) localStorage.setItem('sunshard_settings_v1', JSON.stringify({ quality: 'low', qPicked: true, qualityAuto: false, qualityChosenByHand: true, qv: 4, v: 2 })); } catch {} });
+  await open(page, '?nocine');
+  await toDisplay(page);
+  const row = await page.evaluate(() => { const k = game.settingsItems().findIndex((e) => e.dataset?.hint === 'quality'); game.menuSel = k; game.focusMenu(); return k; });
+  const seen = [await chips(page)];
+  for (let i = 0; i < 4; i++) { await page.keyboard.press('ArrowRight'); await page.evaluate(() => game.step(0.05)); seen.push(await chips(page)); }
+  for (let i = 0; i < 2; i++) { await page.keyboard.press('ArrowLeft'); await page.evaluate(() => game.step(0.05)); seen.push(await chips(page)); }
+  const st = await page.evaluate(() => ({ q: game.settings.quality, auto: !!game.settings.qualityAuto, stored: JSON.parse(localStorage.getItem('sunshard_settings_v1')).quality }));
+  say(row >= 0 && seen[1].includes('medium*') && seen[2].includes('balanced*') && seen[3].includes('high*') && seen[4].includes('high*') && seen[5].includes('balanced*') && seen[6].includes('medium*') && st.q === 'medium' && st.stored === 'medium',
+    'keys: → from Low lights Medium, Balanced, High; ← back through Balanced to Medium; stored', { row, seen, st });
+  await page.evaluate(() => { const B = document.querySelector('#settings .seg[data-setting="quality"] button[data-v="balanced"]'); B.click(); });
+  await open(page, '?nocine');
+  const back = await page.evaluate(() => ({ q: game.settings.quality, auto: !!game.settings.qualityAuto, map: game.env.sun.shadow.mapSize.x, pool: game.lightPool.lights.length, bloom: game.renderer.bloom.enabled }));
+  say(back.q === 'balanced' && !back.auto && back.map === 2048 && back.pool === 6 && !back.bloom, 'Balanced picked by click comes back after a restart (2048 map, 6 lights, no bloom)', back);
+  // 3. the escape on the same profile: no chip, runs High, Balanced still stored; navigating the row never lands on it
+  await open(page, '?nocine&quality294=old');
+  const old = await page.evaluate(() => ({ q: game.settings.quality, map: game.env.sun.shadow.mapSize.x, bloom: game.renderer.bloom.enabled, chips: [...document.querySelectorAll('#settings .seg[data-setting="quality"] button')].map((b) => b.dataset.v).join(), stored: JSON.parse(localStorage.getItem('sunshard_settings_v1')).quality }));
+  say(old.q === 'high' && old.map === 4096 && old.bloom && old.chips === 'auto,low,medium,high' && old.stored === 'balanced', '?quality294=old: no Balanced chip, a stored Balanced runs as High and stays stored', old);
+  await browser.close();
+}
+console.log(`VERDICT: ${bad ? 'FAIL' : 'PASS'} (${bad} failed)`);
+process.exit(bad ? 1 : 0);

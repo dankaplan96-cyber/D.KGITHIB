@@ -365,7 +365,7 @@ export class Weather {
     X.rain = c[W.rain]; X.rainN = c[W.rainN];
     X.motes = c[W.motes]; X.moteCol.setRGB(c[W.moteR], c[W.moteG], c[W.moteB]); X.moteSize = c[W.moteSize];
     X.moteFall = c[W.moteFall]; X.moteDrift = c[W.moteDrift]; X.moteFlutter = c[W.moteFlutter]; X.moteAlpha = c[W.moteAlpha];
-    // the quality presets: Medium half the motes, Low none and at most 60 % of the rain lines
+    // the quality presets: Medium half the motes, Low none and at most 60 % of the rain lines (QUALITY-294: Balanced all, as High)
     const q = G.settings?.quality;
     env.moteCap = q === 'low' ? 0 : q === 'medium' ? 0.5 : 1;
     env.rainCap = q === 'low' ? 0.6 : 1;

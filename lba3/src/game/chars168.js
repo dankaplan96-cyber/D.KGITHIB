@@ -18,6 +18,7 @@
 // person's model is drawn with smoothed shading normals (lodGeometry below): the facets of cheeks, jaws and hands shade
 // round. The same triangles and buffers, the same program and draw calls; the play camera never shows it.
 import * as THREE from 'three';
+import { fullExtras } from '../engine/quality294.js';   // (QUALITY-294: Balanced keeps High's grain: a few operations on the characters' pixels)
 
 const Q = typeof location !== 'undefined' ? location.search : '';
 export const C168 = {
@@ -230,7 +231,7 @@ const CLOSE_IN = 0.34, CLOSE_OUT = 0.27;
 export function frame(G, forceTalk = false, now = false) {
   if (!C168.on || !G) return;
   const R = G.renderer;
-  C168.grain.value = R && !R.retro && (R.knobs ? !!R.knobs.bloom : R.quality === 'high') ? 1 : 0;
+  C168.grain.value = R && !R.retro && (R.knobs ? !!R.knobs.bloom : fullExtras(R.quality)) ? 1 : 0;
   const talk = forceTalk || G.state === 'dialog' || G.state === 'cinematic' || !!G.cutscene || (G.camRig?.why?.talk ?? 0) > 0;
   const cam = G.camera, P11 = cam?.projectionMatrix?.elements[5] || 2;
   let inUse = 0;

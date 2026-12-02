@@ -1375,3 +1375,5 @@ English, the right speed?). A short report `docs/lba-maturity/CH1-HAND-110.md` w
 unless something blocks the chapter; then `local/order-110`.
 
 **Paste line for the user:** "בצע את הוראות 109, 108, 110, 101, 106, 107 ו־100 מ־CLOUD_ORDERS.md, לפי הסדר הזה"
+
+**ORDER-107 addendum (QUALITY-294, 2.12):** also measure **Balanced** as a preset (Settings → Graphics, between Medium and High) at the same places, with the frame GPU ms and the longest frame when switching to and from it.

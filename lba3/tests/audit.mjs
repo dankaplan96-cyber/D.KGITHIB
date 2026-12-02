@@ -45,7 +45,9 @@ r = await page.evaluate(() => {
   const G = window.game, R = G.renderer, out = [];
   const set = (k, v) => { G.settings[k] = v; G.applySettings(); out.push([k + '=' + v, R.renderer.shadowMap.enabled, R.bloom.enabled]); };
   set('quality', 'high'); set('quality', 'low'); set('quality', 'high'); set('quality', 'low'); set('quality', 'medium');
-  for (const q of ['low', 'medium', 'high']) { set('quality', q); set('visual', '1997'); set('visual', '2026'); }
+  // (QUALITY-294: Balanced between Medium and High, both ways: shadows, no bloom)
+  set('quality', 'balanced'); set('quality', 'high'); set('quality', 'balanced'); set('quality', 'medium'); set('quality', 'balanced'); set('quality', 'low');
+  for (const q of ['low', 'medium', 'balanced', 'high']) { set('quality', q); set('visual', '1997'); set('visual', '2026'); }
   return out;
 });
 const want = (row) => { const [kv] = row; return kv; };
@@ -60,7 +62,7 @@ let ok = true; const bad = [];
   }
 }
 void want;
-check('graphics: shadows (not Low) and bloom (High) match quality and visual mode after every change', ok, { bad, steps: r.length });
+check('graphics: shadows (not Low) and bloom (High only, not Balanced) match quality and visual mode after every change', ok, { bad, steps: r.length });
 await page.close();
 
 // 3. a start with saved Low settings: no shadows, no bloom
