@@ -1080,7 +1080,10 @@ export class NPC extends Actor {
     //  line and the work was stood down for good, workhands.js. No more work than the turn itself: done once faced)
     const back = !!this.backTo && this.busy() && this.targetAngle != null && !this.talking && !(this.listenTo && this.listenTo !== this);
     if (!back) this.backTo = false;
-    if (this.listenTo && this.listenTo !== this) {
+    if (this.forceAnim === 'doze' && !ZZZ_OLD) {
+      // (the user, 2.12: "a sleeping person shouldn't turn to me": asleep, he keeps his facing even when spoken to; he
+      //  snores, he doesn't listen. `?zzz=old`: as before, turned to a speaker)
+    } else if (this.listenTo && this.listenTo !== this) {
       this.angle = dampAngle(this.angle, this.angleTo(this.listenTo), 6, dt);
       if (this.busy()) this.backTo = true;
     } else if (this.pinY != null || this.forceAnim === 'doze') {
@@ -1110,7 +1113,50 @@ export class NPC extends Actor {
     this.placeRig();
     this.rig.update(dt, moving ? this.gait : 0);
     this.sync();
+    if (!ZZZ_OLD && (this.forceAnim === 'doze' || this.forceAnim === 'sleep') && this.rig.root.visible !== false) (this.zzz ||= new Zzz(this.game.scene)).update(dt, this);
+    else if (this.zzz) { this.zzz.dispose(); this.zzz = null; }
   }
+}
+
+// ------------------------------------------------------------------ asleep: the Zs (the user 2.12: "like the first game, a
+// drawing of Zzz rising from his head to show he sleeps"). LBA1's sleepers breathe out a "Z" now and then that rises and
+// fades. Three letters in turn, each a sprite: up from over the head, drifting a little aside, growing, fading in and out.
+// One shared texture and material; three sprites per sleeper while he sleeps, removed when he wakes. `?zzz=old`: none.
+const ZZZ_OLD = typeof location !== 'undefined' && /[?&]zzz=old\b/.test(location.search);
+let zTex = null, zMat = null;
+function zTexture() {
+  if (zTex) return zTex;
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const x = c.getContext('2d');
+  x.font = 'bold 54px Georgia, serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.lineWidth = 7; x.strokeStyle = 'rgba(30, 40, 90, 0.9)'; x.strokeText('Z', 32, 34);
+  x.fillStyle = '#ffffff'; x.fillText('Z', 32, 34);
+  zTex = new THREE.CanvasTexture(c); zTex.colorSpace = THREE.SRGBColorSpace;
+  return zTex;
+}
+const _zh = new THREE.Vector3();
+class Zzz {
+  constructor(scene) {
+    zMat ||= new THREE.SpriteMaterial({ map: zTexture(), transparent: true, depthWrite: false, fog: false });
+    this.scene = scene; this.t = 0;
+    this.s = [0, 1, 2].map(() => { const m = new THREE.Sprite(zMat.clone()); m.renderOrder = 5; m.visible = false; scene.add(m); return m; });
+  }
+  update(dt, a) {
+    this.t += dt;
+    const head = a.rig.j?.head || a.rig.bones?.head;
+    if (head) head.getWorldPosition(_zh); else _zh.set(a.pos.x, a.pos.y + 1.6, a.pos.z);
+    const P = 2.7;   // (a letter's life, s; a new one every P / 3)
+    this.s.forEach((m, i) => {
+      const k = ((this.t + i * P / 3) % P) / P;
+      m.visible = true;
+      const side = Math.sin(k * Math.PI * 1.5 + i) * 0.12;
+      m.position.set(_zh.x + 0.14 + side + k * 0.25, _zh.y + 0.38 + k * 1.0, _zh.z);
+      const sz = 0.26 + k * 0.36; m.scale.set(sz, sz, 1);   // (read from the play camera: LBA1's are plain to see)
+      m.material.opacity = Math.min(1, k * 6) * Math.min(1, (1 - k) * 2.5);
+      m.material.rotation = -0.25 + Math.sin(k * 5 + i) * 0.12;
+    });
+  }
+  dispose() { for (const m of this.s) { this.scene.remove(m); m.material.dispose(); } this.s = []; }
 }
 
 // ------------------------------------------------------------------ enemies

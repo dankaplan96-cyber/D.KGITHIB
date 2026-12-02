@@ -623,6 +623,12 @@ if (S103) {
 }
 for (const n of ['zmole1', 'zmole2']) LOOKS[n + '_h'] = { ...LOOKS[n], hood: HOOD175 };
 LOOKS.arthur = { ...LOOKS.arthur, headS: 1.04, ...ARTHUR175, castAs: 'arthur' };
+// ORDER-104 (P176, the pilot tester: "Arthur could have a more interesting design, the hero's son"): his own things, read
+// from the play camera: a sailor's knotted neckerchief in place of the collar (the boat-builder's boy), and a brass
+// spyglass in a loop at his left hip (cast_poly.py `neckerchief`, `spyglass`). `?arthur104=old`: as before
+// (assets/poly/arthur_a175.json).
+export const A104_OLD = typeof location !== 'undefined' && /[?&]arthur104=old\b/.test(location.search);
+if (!A104_OLD) LOOKS.arthur = { ...LOOKS.arthur, collar: false, cp: { ...(LOOKS.arthur.cp || {}), neckerchief: '#b32b27', spyglass: true } };
 LOOKS.blTrader = { ...LOOKS.desertTrader, poly: 'desertTrader' };
 // P177: a Wannie in the open on Zeelich's surface wears the dark hood: the placements ask for it by this (story/chapter2.js)
 export const outdoorWannie = (look) => (look === 'zmole1' || look === 'zmole2' ? look + '_h' : look);
@@ -1978,7 +1984,7 @@ export async function preloadCharacters() {
   let names = ['twinsen'];
   try { const r = await fetch('assets/poly/index.json'); if (r.ok) names = await r.json(); } catch { /* twinsen only */ }
   await Promise.all(names.map(async (n) => {
-    try { const r = await fetch(`assets/poly/${n}.json`); if (r.ok) POLY[n] = await r.json(); } catch { /* falls back to the sculpt */ }
+    try { const r = await fetch(`assets/poly/${n}${A104_OLD && n === 'arthur' ? '_a175' : ''}.json`); if (r.ok) POLY[n] = await r.json(); } catch { /* falls back to the sculpt */ }
   }));
   const sv = sleeveVariant();
   if (sv && POLY.twinsen) {
