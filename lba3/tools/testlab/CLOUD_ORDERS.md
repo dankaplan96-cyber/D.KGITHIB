@@ -1378,7 +1378,7 @@ unless something blocks the chapter; then `local/order-110`.
 
 ## 2.12.2026 noon, later (the user: "tasks for the local agent?"): 108 and 109 received (thank you)
 - **108:** the report and pictures are merged (STUCK-HAND-108.md, BLACKSQUARE-97.md: 0 black squares on both GPUs).
-- **109:** the five pictures sent to the user for approval; merged when approved.
+- **109:** the user approved the five pictures (2.12); merged.
 - Your 108 run was on the head before v205. STUCK-288 (v205) put invisible guards over the harbour's sea-wall lips, which is
   probably your pier pocket (2); re-check it in 111.
 **The cloud is on now (don't touch):** CH1-291 (well71.js, wellworks.js, prologue.js, interiors.js), HANDS-292 (characters.js,
