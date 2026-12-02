@@ -20,7 +20,8 @@
 import * as THREE from 'three';
 
 // lights in the pool by graphics quality: every lit pixel pays for each one, so integrated GPUs get fewer
-export const POOL_SIZE = { high: 8, medium: 4, low: 2 };
+// (QUALITY-294: Balanced 6, half way: each one is paid by every lit pixel)
+export const POOL_SIZE = { high: 8, balanced: 6, medium: 4, low: 2 };
 export const BATTERY_LAMPS = 2, FADE = 0.45;
 // the pool's size for a preset, with the battery profile on or off (Low: unchanged)
 export const poolSize = (q, battery = false) => {

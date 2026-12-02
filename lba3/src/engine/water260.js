@@ -51,6 +51,7 @@ import * as THREE from 'three';
 import { LSKY, SKYU } from './lightsky.js';
 import { LS } from './lightspec.js';
 import { V286 } from './visual286.js';   // (VISUAL-286: fish schools in the other seas too; `?visual286=old`: Citadel's only)
+import { fullExtras } from './quality294.js';   // (QUALITY-294: Balanced keeps High's seabed detail and every fish)
 
 const Q = typeof location !== 'undefined' ? location.search : '';
 export const W260 = { on: !/[?&]water260=old\b/.test(Q), q: 'high', retro: false, active: false, fish: [], fishR: [], wetMats: [], stats: {} };
@@ -404,10 +405,10 @@ W260.setQuality = (q, retro = W260.retro) => {
   W260.active = q !== 'low' && !retro;
   W260.env.water.material = W260.active ? W260.mat : W260.oldMat;
   wetDefines();
-  W260.U.uW1.value.x = q === 'high' ? 1 : 0;
+  W260.U.uW1.value.x = fullExtras(q) ? 1 : 0;
   if (W260.fishRoot) { if (W260.active && !W260.fishRoot.parent) W260.scene.add(W260.fishRoot); else if (!W260.active && W260.fishRoot.parent) W260.fishRoot.parent.remove(W260.fishRoot); }
-  for (const f of W260.fish) f.mesh.geometry.instanceCount = q === 'high' ? f.n : Math.ceil(f.n * 0.6);
-  for (const f of W260.fishR) f.mesh.geometry.instanceCount = q === 'high' ? f.n : Math.ceil(f.n * 0.6);
+  for (const f of W260.fish) f.mesh.geometry.instanceCount = fullExtras(q) ? f.n : Math.ceil(f.n * 0.6);
+  for (const f of W260.fishR) f.mesh.geometry.instanceCount = fullExtras(q) ? f.n : Math.ceil(f.n * 0.6);
   for (const s of W260.surfaces) showSea(s);
 };
 
@@ -598,7 +599,7 @@ function placeSeaFish(s, G) {
     }
     g.setAttribute('aFish', new THREE.InstancedBufferAttribute(fa, 4));
     g.setAttribute('aSchool', new THREE.InstancedBufferAttribute(sa, 4));
-    g.instanceCount = W260.q === 'high' ? N : Math.ceil(N * 0.6);
+    g.instanceCount = fullExtras(W260.q) ? N : Math.ceil(N * 0.6);
     g.boundingSphere = new THREE.Sphere(new THREE.Vector3(c.x, y, c.z), R + 3);
     // (and its box where it swims: drawcull.js BoxCull.hideFar hides a scene-level group whose shown meshes' boxes lie
     //  beyond the fog — from the fish's own shape the box sat at the world's origin, kilometres from the regions)

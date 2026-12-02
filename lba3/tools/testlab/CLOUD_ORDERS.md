@@ -1442,3 +1442,5 @@ Report in `docs/lba-maturity/ZEELICH-PERF-114.md` (each figure labelled with the
 - ORDER-111 item 3 (the pier pocket, -127.14, 49.44) is done: it lies inside STUCK-288's lip guard, unreachable in play;
   put there, the last net now lifts him over the rail onto the deck after 2 s (`?stuck301=old` for the A/B). STUCK-SWEEP
   4h. No need to re-check it; if your pier probe still shows a hold on v213 or later, say so in your next report.
+
+**ORDER-107 addendum (QUALITY-294, 2.12):** also measure **Balanced** as a preset (Settings → Graphics, between Medium and High) at the same places, with the frame GPU ms and the longest frame when switching to and from it.

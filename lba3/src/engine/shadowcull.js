@@ -30,8 +30,10 @@ import { runFor, UNIT } from './drawbatch.js';
 // (FIX-PASS 3: the unit runFor is running has passed UNIT.ms — never outside a staged build: UNIT.t0 is Infinity there)
 const long = () => performance.now() - UNIT.t0 > UNIT.ms;
 
-export const SMALL_FAR = { high: 24, medium: 18, low: 18 };
-export const MIN_PX = { high: 0, medium: 4, low: 7 };
+// (QUALITY-294: Balanced — small props' shadows to 21 m, half way; distance detail at 2 px, half of Medium's 4: a non-zero
+//  MIN_PX also means no far batches, as on Medium (main.js drawBatch.farOk). Its cells are 16 m: cellFor below)
+export const SMALL_FAR = { high: 24, balanced: 21, medium: 18, low: 18 };
+export const MIN_PX = { high: 0, balanced: 2, medium: 4, low: 7 };
 const SMALL_R = 2, CELL = 16, KEEP_NEAR = 16, FRESH = 60;
 // PERF-HIGH: High draws its 4096 map live every frame (shadowcache.js leaves maps over 2048 out), and on the user's
 // Vega 8 plugged in that preset is bound by the processor on the street (laptop-build228-plugged.txt: submit 14.9 ms,

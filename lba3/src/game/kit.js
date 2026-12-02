@@ -266,6 +266,9 @@ export function setLod(T, near, proxy = LOD_DETAIL.proxy) {
 // Citadel's vegetation tiles): near = detailed-sculpt radius, smallFar = grass/flower radius, proxy = shadow stand-ins
 export const LOD_PRESETS = {
   high: { near: 40, smallFar: 58, proxy: true, small: 1 },
+  // (QUALITY-294: Balanced half way, 37 / 52 m — +28 % grass area over Medium's, High's is +59 % — and Medium's casting
+  //  without stand-ins: one draw call fewer per near tile, more shadow triangles, which the integrated GPUs took better)
+  balanced: { near: 37, smallFar: 52, proxy: false, small: 1 },
   medium: { near: 34, smallFar: 46, proxy: false, small: 1 },
   // (PERF-BATTERY-2: Low, the weak GPUs' first preset, 26 / 36 m and 60 % before: the detailed trees to 18 m, grass and
   //  flowers to 26 m and half of them)

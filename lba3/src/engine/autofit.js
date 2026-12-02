@@ -10,7 +10,8 @@
 //   game.fit.state()       for tests and the benchmark: { settle, windows, slow, last, told }
 import { t } from '../game/i18n.js';
 export const SETTLE = 15, WINDOW = 10;
-const NEXT = { high: 'medium', medium: 'low' };
+// (QUALITY-294: from Balanced, Medium; High's suggestion stays Medium, as before)
+const NEXT = { high: 'medium', balanced: 'medium', medium: 'low' };
 
 export class FitWatch {
   constructor(game) { this.g = game; this.settle = 0; this.t = 0; this.n = 0; this.slow = 0; this.windows = 0; this.last = null; }

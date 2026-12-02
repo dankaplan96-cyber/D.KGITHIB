@@ -27,6 +27,7 @@ import { RefreshMeter, limitRefreshes, EvenPace, paceBudgetMs } from './engine/p
 import { FarCull, BlobBatch, BoxCull, MW, FOGCULL, setFogCull, CASTER_ONLY } from './engine/drawcull.js';
 import { BLOBS, PLANT_VIEW, armClearWarm, armClearWarmed } from './engine/rig.js';
 import { LightPool, poolSize, BATTERY_LAMPS } from './engine/lightpool.js';
+import { Q294, MENU_QUALITIES, chipFor } from './engine/quality294.js';   // (QUALITY-294: the Balanced preset; `?quality294=old` without it)
 import { ShadowCull, cellFor, MIN_PX } from './engine/shadowcull.js';
 import { DrawBatch, warmLayers, runFor } from './engine/drawbatch.js';
 import { TEXARRAY } from './engine/texarray.js';
@@ -352,6 +353,9 @@ class Game {
     // (the user, 22.11: "I want Far as the default" — the default is Far now; a stored Medium, which was the default, moves once)
     if (!this.settings.camDistV3) { if (this.settings.camDist === 'medium') this.settings.camDist = 'far'; this.settings.camDistV3 = 1; store.set(SET_KEY, this.settings); }
     if (!['near', 'medium', 'far'].includes(this.settings.camDist)) this.settings.camDist = 'far';
+    // (QUALITY-294: `?quality294=old` runs a saved Balanced as High; storage keeps Balanced unless another preset is picked
+    //  meanwhile: settingsToStore. Before the early warm-up below, which reads the preset)
+    if (!Q294 && this.settings.quality === 'balanced') { this.settings.quality = 'high'; this.q294Kept = true; }
     // settings v2: Classic (LBA2's own keys and tank controls) becomes the default, also for settings saved before
     // (R1-MIGRATE: an update keeps the player's choices; only a missing or unknown scheme falls back to Classic,
     //  and only key bindings that aren't valid key codes are dropped)
@@ -2068,6 +2072,11 @@ class Game {
 
   wireUI() {
     if (window.desktop) document.body.classList.add('desktop');
+    // (QUALITY-294: the Graphics chips are Auto, then quality294.js MENU_QUALITIES in its order; the others (Medium; Balanced
+    //  under `?quality294=old`) are removed, not hidden, so the keys and the pad step over them)
+    { const seg = document.querySelector('#settings .seg[data-setting="quality"]'), B = seg ? [...seg.querySelectorAll('button')] : [];
+      for (const v of ['auto', ...MENU_QUALITIES]) { const b = B.find((x) => x.dataset.v === v); if (b) seg.appendChild(b); }
+      for (const b of B) if (b.dataset.v !== 'auto' && !MENU_QUALITIES.includes(b.dataset.v)) b.remove(); }
     // (TESTER-FIXES: the Benchmark tools are for us, not the testers: shown with ?bench or ?dev in the address, or in the
     //  desktop app run from source / with LBA3_DEVTOOLS — desktop/preload.js `dev`; the tools themselves are unchanged)
     { const q = new URLSearchParams(location.search); if (q.has('bench') || q.has('dev') || window.desktop?.dev) document.body.classList.add('dev'); }
@@ -2082,6 +2091,7 @@ class Game {
       if (seg && b.dataset.v) {
         // (AUTO-QUALITY: the Auto chip turns the governor on; Low / Medium / High are a choice by hand, kept as such)
         if (seg.dataset.setting === 'quality') {
+          this.q294Kept = false;   // (QUALITY-294: a preset picked under the escape is the one stored)
           if (b.dataset.v === 'auto') this.settings.qualityAuto = true;
           else { this.settings.quality = b.dataset.v; this.settings.qualityAuto = false; this.settings.qualityChosenByHand = true; this.settings.qPicked = true; }
           if (this.settings.qualityAuto) this.settings.quality = this.autoQ.tier();
@@ -2530,7 +2540,7 @@ class Game {
 
   syncSettingsUI() {
     const s = this.settings, L = (a) => keyLabel(keyFor(a));
-    const segVal = (k) => (k === 'quality' && s.qualityAuto ? 'auto' : String(s[k]));
+    const segVal = (k) => (k === 'quality' ? (s.qualityAuto ? 'auto' : chipFor(s.quality)) : String(s[k]));   // (QUALITY-294: a preset off the menu lights the chip above it)
     document.querySelectorAll('.seg').forEach((g) => g.querySelectorAll('button').forEach((b) => { const on = segVal(g.dataset.setting) === b.dataset.v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }));
     document.querySelectorAll('[data-range]').forEach((r) => { r.value = s[r.dataset.range]; this.syncRange(r); });
     // one line under a few rows, only where the choice isn't obvious (or depends on another setting)
@@ -2842,10 +2852,12 @@ class Game {
     if (changed('voiceMode')) setVoiceMode(s.voiceMode);
     this.audio.applyVolumes();
     this._applied = { ...now, quality: s.quality, qualityAuto: s.qualityAuto };   // (Auto names its tier in applyGraphics)
-    store.set(SET_KEY, s);
+    store.set(SET_KEY, this.settingsToStore());
   }
 
-  saveSettings() { store.set(SET_KEY, this.settings); }
+  saveSettings() { store.set(SET_KEY, this.settingsToStore()); }
+  // (QUALITY-294: under `?quality294=old` a saved Balanced runs as High but is stored as Balanced, until a preset is picked)
+  settingsToStore() { const s = this.settings; return this.q294Kept && s.quality === 'high' && !s.qualityAuto ? { ...s, quality: 'balanced' } : s; }
   // the graphics of the preset chosen by hand, or Auto's knobs (engine/autoapply.js)
   applyGraphics() {
     const s = this.settings;
