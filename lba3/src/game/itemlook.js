@@ -22,6 +22,8 @@ import { pocketSetModel, lanceModel, forkModel, lineModel, flaskModel } from './
 import { clockModel } from './francosworld.js';
 import { paintIcon } from './inventory.js';
 
+// PROPS-300: the pliers made one tool (on by default; ?props300=old: the old model)
+const PROPS300 = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('props300') !== 'old'; } catch { return true; } })();
 export const TURN = { inventory: (Math.PI * 2) / 4.096, found: (Math.PI * 2) / 2.048 };   // rad/s
 const PITCH = (240 / 4096) * Math.PI * 2;   // 21.1°
 const SIZE = 320;   // the offscreen canvas (px): the largest picture drawn (the found box at 27 % of a 1080p screen is ~290 px)
@@ -147,9 +149,28 @@ const LOOKS = {
   },
   // a warm stone from the bay (prologue.js: a pale crystal glowing cyan)
   warmstone: () => { const g = new THREE.Group(); crystal(g, M('#d8fbff', { emissive: '#56d8ff', emissiveIntensity: 0.8, roughness: 0.25, flatShading: true }), 0, 0, 0, 0.1, 0.1, 0.15); return g; },
-  // Twinsen's pliers (from Arthur's boat box)
+  // Twinsen's pliers (from Arthur's boat box; Fen's spanner borrows the look: icon 'pliers')
+  // (PROPS-300, the tester: "the pliers seem to miss some connecting element": the handles leaned out at the top, 4 cm
+  //  off the jaws, and the jaws parted at the tip. Now each half is one piece crossing at the rivet: a jaw on one side,
+  //  a steel shank through the joint to the grip on the other; the two jaws meet at the tip; ?props300=old: as before)
   pliers: () => {
     const g = new THREE.Group(), steel = M('#9aa4ae', { metalness: 0.75, roughness: 0.35 }), grip = M('#c03a2a', { roughness: 0.6 });
+    if (PROPS300) {
+      const rivet = M('#dde2e6', { metalness: 0.6, roughness: 0.28 });
+      for (const s of [-1, 1]) {
+        // the jaw (on the -s side): 1 mm off the middle line, narrowing to its tip (the outer top edge drawn in)
+        const jaw = new THREE.BoxGeometry(0.022, 0.12, 0.016), p = jaw.attributes.position;
+        for (let i = 0; i < p.count; i++) if (p.getY(i) > 0 && p.getX(i) * s < 0) p.setX(i, s * 0.002);   // (inner face: local x = s·0.011)
+        jaw.computeVertexNormals();
+        put(g, jaw, steel, -s * 0.012, 0.09, 0);
+        // the shank: from the jaw's foot through the joint to the grip on the +s side (the two cross in two layers)
+        put(g, new THREE.BoxGeometry(0.024, 0.0969, 0.009), steel, s * 0.008, 0, s * 0.005, 0, 0, s * 0.3805);
+        // the grip, over the shank's end
+        put(g, new THREE.CylinderGeometry(0.015, 0.018, 0.1428, 8), grip, s * 0.038, -0.105, 0, 0, 0, s * 0.1974);
+      }
+      put(g, new THREE.CylinderGeometry(0.017, 0.017, 0.026, 10), rivet, 0, 0.04, 0, Math.PI / 2);   // (the rivet, both faces)
+      return g;
+    }
     for (const s of [-1, 1]) {
       put(g, new THREE.BoxGeometry(0.022, 0.12, 0.016), steel, s * 0.011, 0.1, 0, 0, 0, -s * 0.06);
       put(g, new THREE.CylinderGeometry(0.016, 0.013, 0.2, 8), grip, s * 0.04, -0.06, 0, 0, 0, -s * 0.22);
