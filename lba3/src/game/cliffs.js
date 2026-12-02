@@ -16,7 +16,7 @@
 // face (the old U ran along the cliff on every quad: thin stripes on the side faces). tests/rocks.mjs.
 import * as THREE from 'three';
 import { rng } from '../engine/math.js';
-import { STUCK282_OLD, STUCK285_OLD, STEP_UP } from '../engine/physics.js';
+import { STUCK282_OLD, STUCK285_OLD, STUCK287_OLD, STEP_UP } from '../engine/physics.js';
 
 const TEX = 0.32;   // texture repeats per metre (as before)
 const STACK2 = 6, STACK3 = 10;   // rock heights (m) over which a rock is a stack of two, of three chunks
@@ -507,6 +507,8 @@ export function stoneColumnGeometry(seed, depth, groundY = () => -1e9) {
 //     corners a little off true, paler than the stones (dressed stone), moss in the angle of the foot.
 // spec: { stones: [{ x, z, ry, h, seed }], pedestal: { x, z, y, h }, ground(x, z) } in world coordinates; every
 // stone's foot reaches 0.4 m under the lowest ground round it.
+// STUCK-287: the trough under the rock filled to the rock's drawn top (rockFootColliders): [x0, x1, z0, z1], world metres
+const TROUGH287 = [[-62.7, -59.4, -83.5, -82.5]];
 // FEET-66B: the cliff rocks stand out onto walkable ground at a cliff's foot and its rim (a toe, a crag proud of the
 // rim); with no collider he walked into them, up to 0.6 m of rock over his feet. Every 0.33 m cell of walkable ground
 // (terrain not steeper than the walk allows, physics.js steepAt's limit; no floor of a brick over the rock there) with
@@ -643,6 +645,20 @@ export function rockFootColliders(mesh, terrain, physics, { cell = 0.33, slope =
     }
   }
   for (const [kk, y] of trough) cellY.set(kk, y);
+  // (STUCK-287: one trough, at the foot of the toe wall south of the depot (Citadel -62.7..-59.4, -83.5..-82.5): three
+  //  cells of ground too steep to stand on (1 m) between the wall and the plateau's bank, under a rock drawn 0.3-2.2 m
+  //  over it. He slid down the bank into the wall's foot, inside that rock, and stopped there at 21-36° (-60.82, -83.43;
+  //  -59.70, -83.38) until the slide's rescue hopped him out. Each steep cell there with rock drawn over it is rock as high
+  //  as the highest point drawn over it: the rock's top is ground now, as the toe cells beside it are. Only in this rect:
+  //  a trough fill everywhere was tried in STUCK-285 and dropped. ?stuck287=old: open)
+  if (!STUCK287_OLD) for (const [x0, x1, z0, z1] of TROUGH287) {
+    for (let ii = Math.floor(x0 / cell); ii <= Math.floor(x1 / cell); ii++) for (let jj = Math.floor(z0 / cell); jj <= Math.floor(z1 / cell); jj++) {
+      const kk = ii * K + jj, px = (ii + 0.5) * cell, pz = (jj + 0.5) * cell;
+      if (cellY.has(kk) || px < x0 || px > x1 || pz < z0 || pz > z1 || !steepCell(ii, jj)) continue;
+      const yw = drawnMax(kk);
+      if (yw > H(px, pz) + 0.03) cellY.set(kk, yw);
+    }
+  }
   rows.clear();
   for (const [kk, y] of cellY) { const i = Math.round(kk / K), j = kk - i * K; if (!rows.has(j)) rows.set(j, []); rows.get(j).push([i, y]); }
   let n = 0;

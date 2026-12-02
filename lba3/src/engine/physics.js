@@ -15,6 +15,9 @@ export const STUCK282_OLD = NOTCH_OLD || (typeof location !== 'undefined' && /[?
 export const NOTCH284 = !(typeof location !== 'undefined' && /[?&]perf284notch=old\b/.test(location.search));
 // STUCK-285 escape: ?stuck285=old (or either above) leaves the rock toe cells' seams and steep troughs as they were
 export const STUCK285_OLD = STUCK282_OLD || (typeof location !== 'undefined' && /[?&]stuck285=old\b/.test(location.search));
+// STUCK-287 escape: ?stuck287=old (or any above) leaves the push out of a solid he stands in, the trough under the rock at
+// Citadel (-60.8, -83.4) and the pier's crates as they were
+export const STUCK287_OLD = STUCK285_OLD || (typeof location !== 'undefined' && /[?&]stuck287=old\b/.test(location.search));
 export const WATER_FLOOR = -0.35; // deeper than this counts as sea (blocked)
 export const MAX_SLOPE = 1.1;     // steepest walkable terrain (rise / run)
 export const BLOCK_LOW = 0.12;   // a `block` collider lower than this over the feet is stepped over (it is under them)
@@ -649,8 +652,27 @@ export class Physics {
       }
     }
     // the push may have shoved us into the sea or up a cliff — refuse in that case
-    if (!this._tryMove(actor, p, nx, nz)) { nx = p.x; nz = p.z; }
+    if (!this._tryMove(actor, p, nx, nz) && !this._outOfSolid(actor, p, nx, nz)) { nx = p.x; nz = p.z; }
     p.x = nx; p.z = nz;
+  }
+
+  // STUCK-287: the refusal above kept him where he stood even when that is inside a solid. He came down off a rock toe's
+  // top 0.07 m from its face (0.33 m into it), on ground of slope 1.2: walkable across, not up (MAX_SLOPE 1.1), not steep
+  // enough to slide (1.485). Every push out went up that slope and was refused, so he stood in the rock and no key moved
+  // him (Citadel -124.5, -75.5). Standing in a solid that stops him (over 5 cm in), the push out is taken when it ends on
+  // ground he can stand on: no sea, at most a step up, not too steep to stand. Asked only when the push was refused.
+  _outOfSolid(actor, p, nx, nz) {
+    if (STUCK287_OLD || !actor.onGround) return false;
+    let deep = 0;
+    for (let ni = 0, NL = this.near(p.x, p.z); ni < NL.length && deep <= 0.05; ni++) { const c = NL[ni];
+      if (!this.stops(c, p.y)) continue;
+      const push = this._push(c, p.x, p.z, actor.radius);
+      if (push) deep = Math.max(deep, Math.hypot(push.x, push.z));
+    }
+    if (deep <= 0.05) return false;
+    const g = this._ground(nx, nz, p.y), brick = this._brick;
+    if ((g < WATER_FLOOR && !brick && !actor.canSwim) || g - p.y > STEP_UP) return false;
+    return !this.steepAt(nx, nz, p.y);
   }
 
   // Does this brick stop an actor whose feet are at y? (the bricks move() pushes him out of)

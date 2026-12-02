@@ -16,6 +16,7 @@ import { crystalGem, linkedCore, asShell } from '../crystallook.js';
 import { POI } from '../world.js';
 import { pierOff, pierAng } from '../island.js';
 import { t, STR } from '../i18n.js';
+import { STUCK287_OLD } from '../../engine/physics.js';
 const hasStr = (k) => STR.en[k] !== undefined;
 import { ChapterBase } from './base.js';
 // the asylum register's find (CLOVER-BALANCE option A, the user, 25.11: kashes in place of a clover leaf)
@@ -152,6 +153,23 @@ export class Prologue extends ChapterBase {
       const em = new THREE.Mesh(new THREE.CircleGeometry(s * 0.25, 6), emblem);
       em.position.set(x + f.x, e.y + s / 2, z + f.z); em.rotation.y = pierAng(0); scene.add(em);
       W.physics.add({ type: 'box', x, z, hw: s / 2, hd: s / 2, rot: pierAng(0), top: e.y + s, seeThrough: true });
+    }
+    // STUCK-287: the three stand across the leg's whole width, 0.05-0.5 m apart, the west rail 0.08 m off. Off their tops
+    // he dropped into the gaps: a seam between two tops (physics reads a box 5 cm in from its edges) took him down too,
+    // and pushed out of both he ended up inside one; the corner behind the small one by the rail had a fill that is never
+    // stood on (physics.js smoothNotches), so he fell through it and stood in it, 0.3-0.7 m into the crates, held each way
+    // until a jump or the last net (Citadel -125.91, 50.91; -126.02, 50). Now, unseen: the gaps and seams between the
+    // three are a top at the lowest crate's height, 15 cm into each (off one he lands on it, never between); the corner
+    // is closed, and the rail beside them stands as high over their tops as over the deck (walked off a top over it, he
+    // came down outside it on the coping's 0.4 m lip, held there by a bollard). In the leg's frame: dx along it from its
+    // end, dz across (pierOff turns them). ?stuck287=old: as before
+    if (!STUCK287_OLD) {
+      const fill = (dx0, dx1, dz0, dz1, top, more) => { const o = pierOff((dx0 + dx1) / 2, (dz0 + dz1) / 2);
+        W.physics.add({ type: 'box', x: e.x + o.x, z: e.z + o.z, hw: (dx1 - dx0) / 2, hd: (dz1 - dz0) / 2, rot: pierAng(0), top, seeThrough: true, noBall: true, camSkip: true, noCamOcc: true, tread: 'crates', ...more }); };
+      fill(0.5, 1.6, -0.3, 0.7, e.y + 0.8);   // (between the two in front and the third, under their edges)
+      const wall = { noStand: true }, high = e.y + 0.8 + 1.05;
+      fill(0.5, 2.35, -1.27, -1.03, high, wall);   // (the rail)
+      fill(1.2, 2.35, -1.03, -0.15, high, wall);   // (the corner behind the small one, from the rail to the third)
     }
     // (the harbour master's shed that stood here, a box and a slab, is built with the harbour: island.js, I-3)
     this.buildLid(); this.buildBell(); this.buildBay();
