@@ -64,3 +64,17 @@ little; the GTX run is the evidence. The scan itself is in the reply.
 - **The bloom's NaN guard stays** (renderer.js): a safety net.
 - **Zeelich's street was not scanned:** the probe's region entry there did not finish within its timeout, in the batch.
   The other four places were scanned on both GPUs.
+
+## ORDER-108: after (the fix merged; probe as above, 600 s each, sunset, rain pinned, High)
+| Place | GTX 1050 (Chrome) | UHD 630 (Edge) |
+|---|---|---|
+| Ballastra's horizon at dusk | **0** NaN frames in 12,603 reads | **0** in 4,546 reads |
+| Citadel's square at dusk (SKY-279's clouds) | **0** in 9,667 reads | **0** in 3,806 reads |
+| Zeelich at dusk | not run (see below) | not run |
+
+- **Near-black squares:** none flagged in any run. The darkest frames had 4–29 of 5,184 samples near black: the dusk sky's
+  dark edges, not a square.
+- **Zeelich:** the order's "with rain" does not exist there. Zeelich's weather is clear, mist, gusts or overcast, and
+  forcing rain stops the probe ("no weather state rain on zeelich").
+  - **The rerun:** with mist, `batch108z.sh` in `lba3-bench/hw82`.
+  - **When:** it waits at the end of the queue, after the user's other tasks, by the user's order (2.12: measurements last).
