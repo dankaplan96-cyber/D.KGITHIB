@@ -28,7 +28,10 @@ export const CS = {
   on: LEVEL > 0 && !/[?&]charsharp=old\b/.test(Q) && C168.on,
   level: LEVEL,
   // [contour width (× the pixel's change of N·V), the line's brightness, form: the edge's brightness, the line's floor (N·V)]
-  u0: { value: LEVEL === 2 ? [4.2, 0.14, 0.68, 0.26] : [3.0, 0.25, 0.76, 0.18] },
+  // CONTOUR-293 (the user, 2.12, asked about the black stripes round the people: "thinner, 2" — keep it, thinner and lighter):
+  // level 1's line about 0.6 as wide (3.0 → 1.9, its N·V floor 0.18 → 0.11) and half as dark (the surface's colour × 0.5, was
+  // × 0.25); the form term as it was. `?contour293=old` the line before; `?charsharp=2` and `=old` as they were.
+  u0: { value: LEVEL === 2 ? [4.2, 0.14, 0.68, 0.26] : /[?&]contour293=old\b/.test(Q) ? [3.0, 0.25, 0.76, 0.18] : [1.9, 0.5, 0.76, 0.11] },
   // [pixels a metre where the line is full, where it is gone, pixels a metre at 1 m (set each frame), form: the brightness
   //  where the surface faces the camera (a touch over 1: the person's average brightness kept)]
   u1: { value: [70, 34, 600, LEVEL === 2 ? 1.07 : 1.05] },
