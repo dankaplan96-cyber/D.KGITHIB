@@ -17,6 +17,10 @@ import { touch, handTo } from './reach.js';
 import '../text/well71.js';
 
 const WELL_NODES_OLD = typeof location !== 'undefined' && new URLSearchParams(location.search).get('wellnodes') === 'old';
+// TICK-302 (a tester, 2.12: "how do I defeat the spider thing down the well?"): the fight's way told again while she
+// struggles: the current, when no charge has ended in the water for a while (sooner after each fall); the clasp and the
+// ball, when it is pinned and the clasp still unstruck. `?tick302=old`: only the first line, as before
+const TICK302_OLD = typeof location !== 'undefined' && /[?&]tick302=old\b/.test(location.search);
 // the pump clock (s): three knocks, the pull, low water, the return, rest
 export const PUMP = { knock: 1.5, pull: 1.4, low: 7.0, ret: 1.6, rest: 4.5 };
 const T_PULL = PUMP.knock, T_LOW = T_PULL + PUMP.pull, T_RET = T_LOW + PUMP.low, T_REST = T_RET + PUMP.ret, PERIOD = T_REST + PUMP.rest;
@@ -504,6 +508,22 @@ export class Well71 {
     return true;
   }
 
+  // ---------------------------------------------------------------- TICK-302: the way, told again while she struggles
+  tickHints(dt) {
+    const g = this.game, f = this.f, B = this.boss, h = g.hero;
+    const T = (this._tk ||= { t: 0, falls: 0, dead: false, pinTold: false });
+    const fight = !!B && !!f.w71_bridge && !!f.w71_met && !f.w71_boss && !['lump', 'stir', 'gone', 'leave', 'freed'].includes(B.state);
+    if (h.dead && !T.dead && fight) { T.falls++; T.t = 0; }
+    T.dead = !!h.dead;
+    if (!fight || !this.here() || g.state !== 'play' || g.trans || h.dead || this.ch.busy) return;
+    // the current: no charge ended in the water for 30 s (12 s after a fall); then again a minute later if still none
+    if (B.state === 'swept' || B.state === 'pinned') T.t = 0;
+    else if ((T.t += dt) > (T.falls ? 12 : 30)) { T.t = -60; g.hud.toast('w71_hint_current', null, 7000); }
+    // the clasp: pinned for 1.2 s and not struck (each time it is pinned, while she has not yet struck it twice)
+    if (B.state !== 'pinned') T.pinTold = false;
+    else if (!T.pinTold && B.pinT > 1.2 && (this.hits || 0) < 2) { T.pinTold = true; g.hud.toast('w71_hint_clasp', { ball: g.hud.kref('ball') }, 5000); }
+  }
+
   // ---------------------------------------------------------------- melee at the tick: the metal turns it
   meleeHit(o) {
     const B = this.boss;
@@ -564,6 +584,7 @@ export class Well71 {
         f.w71_tick = true; B.cool = Math.max(B.cool, 0.6);
         this.ch.chain([['hero', 'w71_tick']], () => g.save(false));
       } }
+    if (!TICK302_OLD) this.tickHints(dt);
     // after it has gone: the recess, the crystals leaning to the pipe while the pump draws, the ball
     for (const t2 of this.tNodes || []) t2.done = WELL_NODES_OLD || !f.w71_boss || !!f.sendellHeard || t2.node.lit;
     if (f.w71_boss && !f.sendellHeard) {

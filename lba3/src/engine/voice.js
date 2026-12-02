@@ -761,6 +761,12 @@ const packDown = (id) => { const k = PACKS.get(id); return !!(k && k.failedAt &&
 //     it (DUB_WAIT at most: the line then falls back as before).
 // ?talkdelay268=old: as before (the whole pack for a line, the background chain in play order, no Range).
 const TD_OLD = typeof location !== 'undefined' && /[?&]talkdelay268=old\b/.test(location.search);
+// VOICE-302 (a tester, 2.12: "some characters randomly talk in another language, Chinese maybe"): in Voice Style Real a
+// line with no dubbed file of its own (a resident's bump bark, the children's play, a file that failed or came late) is
+// silent, its words on screen, never the Twinsunian babble in the middle of English voices. `?voice302=old`: the
+// Expressive voice, as before
+const V302_OLD = typeof location !== 'undefined' && /[?&]voice302=old\b/.test(location.search);
+const quietUndubbed = () => !V302_OLD && REAL && !!DUB_URL;
 export const talkDelayOld = () => TD_OLD;
 let RANGES = null;            // does the host answer a byte range with 206: null (not known yet), true, false (it sent the whole pack)
 const PROBE = new Map();      // pack id -> the first ranged ask of it while the host's answer is not known (the others wait)
@@ -1201,7 +1207,7 @@ export class Babble {
         else if (d.state === 'ready') { this.waiting = null; this._speakDub(W.text, D, d.buf, now - W.t); return; }
       }
       this.waiting = null;
-      if (this.opts.dubOnly || W.revealed) { this._note(W.text, 'silent', 'late'); return; }   // (a call: never the Expressive voice; TALKDELAY-268: nor a line already revealed)
+      if (this.opts.dubOnly || W.revealed || quietUndubbed()) { this._note(W.text, 'silent', D ? 'late' : 'undubbed'); return; }   // (a call: never the Expressive voice; TALKDELAY-268: nor a line already revealed)
       this._expr(W.text, now); return;
     }
     if (!modeReady()) { if (now - W.t >= BANK_WAIT || modeGone() || !modeManifest()) { this.waiting = null; this._note(W.text, 'silent', 'no manifest'); } return; }
@@ -1276,6 +1282,7 @@ export class Babble {
         // (its file failed lately: the Expressive voice, below; a call is only read)
         if (this.opts.dubOnly) { this._note(text, 'silent', 'failed'); return; }
       }
+      if (quietUndubbed()) { this._note(text, 'silent', D ? 'failed' : 'undubbed'); return; }
     }
     this._expr(text, t);
   }
