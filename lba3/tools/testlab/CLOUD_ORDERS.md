@@ -1303,3 +1303,12 @@ waterfalls where fitting (cheap, few draws). The garden Dino-Fly's folded wing p
 Make the blue riding animal rideable where the design calls for it (with the cloud's mount code if present; else a minimal
 mount/dismount + walk/gallop on Citadel's meadows) and show the harness on the Dino-Fly during flights (DINOFLY-206), matching
 Baldino's line "spare wings from the glider, strapped on". Tests by input.
+
+## 2.12.2026 night: order **107** (after 102–106, or first if the GPU is free)
+
+### ORDER-107: real-GPU cost of the new look (PERF-281's plan item 1)
+On the home PC (Vega 8), with the in-game GPU timer, Medium and High, Follow camera: Citadel's square at dusk, Zeelich at dusk,
+a room interior, the Dino-Fly flight. For each place, the frame's GPU ms on the default build and with each of
+`?water260=old`, `?sky261=old`, `?sky279=old`, `?lamps272=old`, `?perf281=old` (one at a time). Also the time from the page to the title
+(cold) and the Citadel build's longest frame. Write the table into docs/lba-maturity/PERF-281.md under "ORDER-107: real GPU".
+Nothing to change in the game; this decides which cuts (Medium's lamp count, the sea's extras on High only) are worth making.
