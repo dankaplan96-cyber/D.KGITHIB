@@ -770,6 +770,20 @@ def build(name):
             ])
         if L.get('collar') or cp.get('collar'):
             tube(b.P('collar', L.get('collarColor') or trim, 'neck', 40), (0, neckY - 0.03, neckZ), (0, neckY + 0.07, neckZ + 0.005), 0.07, 0.065, 10, cap=False)
+        if cp.get('neckerchief'):
+            # ORDER-104 (P176: Arthur's design): a sailor's neckerchief, knotted at the front a little to his left, its point
+            # hanging over the chest: the boat-builder's boy, read from the play camera
+            nc = cp['neckerchief']
+            hs_k = L.get('headS') or 1.0
+            loft(b.P('kerchief', nc, w_torso, 45), [ring(neckY - 0.085, 0.135 * wide, 0.118 * wide, -0.1 * wide, 16, 0.85, cz=neckZ),
+                                                    ring(neckY - 0.045, 0.118 * wide, 0.104 * wide, -0.088 * wide, 16, 0.85, cz=neckZ),
+                                                    ring(neckY - 0.005, 0.095 * wide * hs_k, 0.086 * wide * hs_k, -0.074 * wide * hs_k, 16, 0.9, cz=neckZ)], cap_bottom=False, cap_top=False)
+            fz_ = 0.135 * wide + belly * 0.5 + zc(chestY) + 0.016
+            kx, ky, kz = 0.03, neckY - 0.075, neckZ + 0.118 * wide
+            sphere(b.P('kerchief', shade(nc, 0.85), w_torso, 60), (kx, ky, kz), 0.032, 8, 6, (1.15, 0.9, 0.8))
+            tri_ = [(kx - 0.075, ky + 0.01, kz - 0.01), (kx + 0.07, ky + 0.01, kz - 0.008), (kx - 0.01, chestY - 0.035, fz_)]
+            b.P('kerchief', nc, w_torso, 40).add(tri_, [[0, 2, 1]])
+            b.P('kerchief', shade(nc, 0.8), w_torso, 40).add([(x, y, z - 0.006) for x, y, z in tri_], [[0, 1, 2]])
         if cp.get('neckBand', True) and not L.get('collar') and not cp.get('collar') and not L.get('collarFlat') and not gown and trim != tunic:
             # CAST-POLISH: the neck's binding: a round band of the trim colour where the tunic meets the neck
             loft(b.P('neckBand', trim, w_torso, 40), [ring(neckY - 0.045, 0.108 * wide, 0.088 * wide, -0.075 * wide, N, 0.8, cz=neckZ),
@@ -953,6 +967,15 @@ def build(name):
             pc = b.P('pouch', L['pouch'], w_waist, 30)
             box(pc, px0 - 0.034, px0, waistY - 0.13, waistY - 0.005, -0.045, 0.045)
             box(b.P('pouchFlap', L.get('belt', '#5a3a1a'), w_waist, 30), px0 - 0.04, px0 - 0.026, waistY - 0.06, waistY + 0.004, -0.05, 0.05)
+        if cp.get('spyglass'):
+            # ORDER-104 (P176): Arthur's own thing: a brass spyglass in a leather loop at his left hip, the eyepiece up
+            gx = max(tw * 1.12, legX + 0.1 * wide) + 0.02
+            gt, gm, gb = (gx, waistY + 0.03, 0.035), (gx + 0.006, waistY - 0.09, 0.05), (gx + 0.012, waistY - 0.2, 0.064)
+            tube(b.P('spyglass', '#c8a050', w_waist, 45), gt, gm, 0.019, 0.019, 10)
+            tube(b.P('spyglass', '#b08838', w_waist, 45), gm, gb, 0.024, 0.024, 10)
+            for pnt, r_ in ((gt, 0.021), (gm, 0.026), (gb, 0.027)):
+                tube(b.P('spyglassRim', '#5a4028', w_waist, 40), (pnt[0], pnt[1] - 0.006, pnt[2]), (pnt[0], pnt[1] + 0.006, pnt[2]), r_, r_, 10, cap=False)
+            tube(b.P('spyglassLoop', L.get('belt', '#5a3a1a'), w_waist, 40), (gx - 0.002, waistY - 0.035, 0.044), (gx + 0.004, waistY - 0.005, 0.044), 0.03, 0.03, 10, cap=False)
         if (L.get('buckle') or cp.get('buckle')) and not (L.get('bow') or cp.get('bow')) and not gown:
             fz = 0.118 * wide + belly * 0.72 + zc(waistY)
             box(b.P('buckle', L.get('buckle') or cp.get('buckle') or '#d8b04a', w_waist, 20), -0.03, 0.03, waistY - 0.025, waistY + 0.04, fz - 0.01, fz + 0.012)
