@@ -895,8 +895,9 @@ function buildHarbour(W0, root, r) {
 // off a post ends over the sea and is refused, so he could not walk along it past one, and the last net counts the sea
 // a step away as his way off (actors.js boxedIn): out only by an Athletic jump back over the rail, or into the sea.
 // Now each rail with that lip (floor 0.4 m out, none at its level 0.8 and 1.0 m out, the sea bed under it) has an unseen guard over it, from the rail's
-// inner face to 0.3 m past the wall's face (short of the ferry's side), 4.2 m over the deck (over a jump off the
-// pier's crates and the hop-pack's 2.4 m), never stood on, along the rail and over the posts at its ends. Its one way
+// inner face to 0.3 m past the wall's face (short of the ferry's side), from 0.3 to 4.2 m over the deck (over a jump off the
+// pier's crates and the hop-pack's 2.4 m; nothing at the wall's foot, 1.4 m or more below, is in it), never stood on,
+// along the rail and over the posts at its ends. Its one way
 // out is landward (physics.js pushX), so a hero found inside it (a save made out there) goes back over the rail. The
 // posts' tops go with it: he cannot stand on them any more. A rail with land beyond it (the quay's corner ends by the
 // shore) keeps its lip. ?stuck288=old: open, as before
@@ -910,7 +911,7 @@ function lipGuards(P) {
     const out = [1, -1].filter((s) => floor(s, 0.4) && drop(s, 0.8) && drop(s, 1.0) && sea(s, 1.0));
     if (out.length !== 1) continue;
     const s = out[0], x0 = -0.12, x1 = 0.75, m = (x0 + x1) / 2;   // (across, seaward: the rail's inner face to 0.3 m past the wall's face)
-    P.add({ type: 'box', x: c.x + ux * s * m, z: c.z + uz * s * m, hw: (x1 - x0) / 2, hd: c.hd + 0.35, rot: c.rot, top: y0 + 4.2, noStand: true, seeThrough: true, noBall: true, camSkip: true, noCamOcc: true, pushX: -s, lipGuard: true });
+    P.add({ type: 'box', x: c.x + ux * s * m, z: c.z + uz * s * m, hw: (x1 - x0) / 2, hd: c.hd + 0.35, rot: c.rot, top: y0 + 4.2, bottom: y0 + 0.3, noStand: true, seeThrough: true, noBall: true, camSkip: true, noCamOcc: true, pushX: -s, lipGuard: true });
   }
 }
 
