@@ -5,7 +5,7 @@ h1{font-size:26px;margin:0 0 4px}h2{font-size:18px;margin:20px 0 6px;color:#2f7f
 .b{flex:none;width:20px;height:20px;border:2px solid #4f6475;border-radius:5px;display:grid;place-items:center;font-size:13px;color:#fff;margin-top:2px}
 .done .b{background:#2e8a57;border-color:#2e8a57}.done{opacity:.75}.plain{padding-inline-start:30px}.sub{padding-inline-start:30px;font-size:14px;border-bottom:none;padding:2px 0 2px 0;margin-inline-start:30px}</style></head><body>
 <h1>צ&#x27;ק ליסט LBA3</h1>
-<p>עודכן: 2.12.2026, לילה. גרסה אחרונה שפורסמה: <b>v202</b> ב־itch.io. יציאה מלאה: 31.5.2027 · הקפאת תוכן: 15.3.2027.</p>
+<p>עודכן: 2.12.2026, לילה. גרסה אחרונה שפורסמה: <b>v203</b> ב־itch.io. יציאה מלאה: 31.5.2027 · הקפאת תוכן: 15.3.2027.</p>
 <p>מפרסמים אחרי כל מיזוג של עבודה מאושרת <b>ב־itch.io בלבד</b> (ביקשת 29.11; הדף של המשחק נשאר על v180). כללים: <b>תמיד 2 עובדים</b> · בדיקה אחת לכל שינוי · בדיקה מלאה רק לפני פרסום · הערות חדשות לסוף התור, מה שרץ מסתיים קודם · הצ&#x27;ק ליסט מתעדכן גם בארטיפקט.</p>
 <h2>👂 מחכה לך</h2>
 <div class="i"><span class="b"></span>להדביק לסוכן המקומי: <b>&quot;בצע את הוראה 97 מ־CLOUD_ORDERS.md&quot;</b> (הריבוע השחור במקור: הוא לא החזיר תוצאה)</div>
@@ -18,7 +18,12 @@ h1{font-size:26px;margin:0 0 4px}h2{font-size:18px;margin:20px 0 6px;color:#2f7f
 <div class="i sub">• <b>המקומות האחרונים שבהם אפשר להיתקע</b> (<code>?stuck282=old</code>): החריץ ליד המדף של העיזים בהמלאיה, הארגזים במחסן, ספסל וארגז על מדרגות הכיכר. מי שנופל לכיס מקיר או מארגז יוצא עכשיו לבד (8 מתוך 8 מקומות כאלה)</div>
 <div class="i sub">• בדיקות: פרק 1 36/36, סריקת החפצים במצודה בלי ממצאים פתוחים, החבילה 2/2 (בדיקה אוטומטית בלבד, SwiftShader)</div>
 <div class="i"><span class="b"></span><b>שאלה</b>: להגדיל את החלק של השמיים במצלמת המשחק? (להרים קצת את הזווית, או השתקפות של השמיים במים)</div>
-<div class="i"><span class="b"></span><b>PERF-281</b> (P167): ניתוח ביצועים מלא, טבלה מדורגת ותוכנית פעולה</div>
+<div class="i done"><span class="b">✓</span><b>v203 ב־itch</b> (2.12, לפנות בוקר):</div>
+<div class="i sub">• <b>ביצועים</b> (<code>?perf281=old</code>, <code>?perf284pool=old</code>, <code>?perf284notch=old</code>): המנורות הרחוקות שולחות רק מה שהשתנה, גם בזמן המעבר בין ערב ללילה (פי 3 עד 12 פחות נתונים). חישוב הפינות בטעינה מתחלק לחתיכות של עשירית שנייה, ולא נתקע עד שנייה</div>
+<div class="i sub">• <b>הסלעים במצודה</b> (<code>?stuck285=old</code>): 3 העצירות שנשארו תוקנו. בסריקה מלאה של המצודה העצירות ירדו מ־30 ל־9, ואף אחת מהן לא לוכדת. ארגזים במחסן ובנמל עומדים ישר</div>
+<div class="i sub">• <b>דיבוב לפי קול</b> (<code>?dubmap283=old</code>): קריאות ההתנגשות והמשחקים של הילדים מוכנים לדיבוב בחודש הבא (404 שורות, בערך 10,000 קרדיטים)</div>
+<div class="i sub">• בדיקות: פרק 1 36/36, רגליים על הקרקע במצודה, החבילה 2/2 (בדיקה אוטומטית בלבד, SwiftShader)</div>
+<div class="i"><span class="b"></span><b>הוראה 107 לסוכן המקומי</b>: למדוד על כרטיס המסך שלך כמה עולים המים, השמיים והמנורות (תדביק לו &quot;בצע את הוראה 107 מ־CLOUD_ORDERS.md&quot;)</div>
 <div class="i done"><span class="b">✓</span><b>v201 ב־itch</b> (2.12, לילה):</div>
 <div class="i sub">• <b>חדר המשאבה של זואי</b> (<code>?pump277=old</code>): חשוך יותר ומואר במנורות. בפרק 2 הדלת נעולה עד השיחה עם זואי</div>
 <div class="i sub">• <b>הפינות החדות</b> (<code>?notches275=old</code>): שיפועים בלתי נראים בפינות ובחריצים שבהם טווינסן נתקע. ברשימה נשארו 166 מתוך 443, ואין אף מקום שבו הוא לכוד. 6 מקומות שבהם חפצים חדרו לרצפה תוקנו</div>
