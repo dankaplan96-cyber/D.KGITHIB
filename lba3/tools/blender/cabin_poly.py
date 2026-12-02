@@ -60,10 +60,7 @@ for (ya, ca), (yb, cb) in zip(rows, rows[1:]):
 cz = [(R, WH), (R - 0.5, WH + 0.28), (R - 1.2, WH + 0.48), (1.6, WH + 0.58), (0.95, WH + CR)]
 loft(b.P('ceil', COL['ceil'], 'root', 40), inward([circ(r, y) for r, y in cz]))
 loft(b.P('crown', COL['crown'], 'root', 40), inward([circ(0.95, WH + CR), circ(0.85, WH + CR + 0.02), circ(0.01, WH + CR + 0.04)]))
-for i in range(8):
-    p = D(22.5 + i * 45)
-    for (ra, ya), (rb, yb) in zip(cz, cz[1:]):
-        tube(b.P('rib', COL['rib'], 'root', 40), at(ra - 0.04, p, ya - 0.03), at(rb - 0.04, p, yb - 0.03), 0.045, 0.045, 5)
+# (no ribs under the ceiling: from the film's camera they read as loose sticks)
 # ---- the windows: oval brass rims on the wall (the view in them is code's: shipcabin.js draws the sky there)
 WY, RX, RY = 1.5, 0.5, 0.3
 WIN = [D(-120), D(-60), D(120), D(60), D(-22), D(22)]   # 0 left back, 1 left front, 2 right back, 3 right front, 4/5 the nose
@@ -72,7 +69,7 @@ for p in WIN:
     tx, tz = -nz, nx
     ringo = [(c[0] + tx * math.cos(t) * (RX + 0.07), WY + math.sin(t) * (RY + 0.07), c[2] + tz * math.cos(t) * (RX + 0.07)) for t in [2 * math.pi * k / 20 for k in range(20)]]
     ringi = [(c[0] + tx * math.cos(t) * RX + nx * 0.05, WY + math.sin(t) * RY, c[2] + tz * math.cos(t) * RX + nz * 0.05) for t in [2 * math.pi * k / 20 for k in range(20)]]
-    loft(b.P('winRim', COL['brass'], 'root', 30), [ringo, ringi])
+    loft(b.P('winRim', COL['brass'], 'root', 30), [ringi, ringo])   # (turned to face the room)
 # ---- the cockpit: a curved console across the nose (its top sloping toward the pilots, screens on it), two seats
 def console_ring(r, y, a0, a1, n=14):
     return [at(r, a0 + (a1 - a0) * k / n, y) for k in range(n + 1)]
@@ -161,12 +158,12 @@ d = json.load(open(OUT))
 # through the windows; each by distance and by the surface's facing (no shadows: soft, even, an interior's light)
 if not NOBAKE:
     P, Nn, C = d['pos'], d['nrm'], d['col']
-    LIGHTS = [((0.0, WH + CR - 0.2, 0.0), (1.0, 0.86, 0.66), 1.3)]
+    LIGHTS = [((0.0, WH + CR - 0.2, 0.0), (1.0, 0.86, 0.66), 0.9)]
     for p in (D(-90), D(90), D(180)):
         x, _, z = at(R - 0.35, p)
         LIGHTS.append(((x, WH - 0.15, z), (1.0, 0.8, 0.55), 0.55))
     LIGHTS += [((0.0, 1.05, 2.1), (0.55, 0.85, 1.0), 0.6), ((0.0, 1.2, 0.0), (0.6, 0.9, 1.0), 0.6)]
-    AMB = (0.5, 0.47, 0.5)
+    AMB = (0.36, 0.33, 0.37)
     out = []
     for k in range(len(P) // 3):
         px, py, pz = P[3 * k:3 * k + 3]
@@ -176,8 +173,11 @@ if not NOBAKE:
             dx, dy, dz = lx - px, ly - py, lz - pz
             dd = math.sqrt(dx * dx + dy * dy + dz * dz) or 1e-6
             lam = max(0.0, (nx * dx + ny * dy + nz * dz) / dd) * 0.75 + 0.25   # (wrapped: soft)
-            f = e * lam / (1.0 + 0.35 * dd * dd)
+            f = e * lam / (1.0 + 0.6 * dd * dd)
             for i in range(3): lit[i] += lc[i] * f
+        hk = 0.82 + 0.3 * min(1.0, py / (WH + CR))   # (the floor's shade darker, the ceiling's light toward it)
+        for i in range(3):
+            lit[i] *= hk
         for i in range(3):
             base = (C[3 * k + i] / 255.0) ** 2.2
             v = min(1.0, base * lit[i])
