@@ -1335,3 +1335,22 @@ Each order on its own `local/order-N` branch, pushed there only; nothing merged 
    screenshot and the coordinates (F9). Write `docs/lba-maturity/STUCK-HAND-108.md`. No code changes.
 
 **Paste line for the user:** "בצע את הוראות 108, 101, 102, 103, 104, 105, 106, 107 ו־100 מ־CLOUD_ORDERS.md, לפי הסדר הזה"
+
+## 2.12.2026 noon (the user: "the opening screen's pictures are from before all the texture work; new pictures needed; the local agent can do it"): order **109 FIRST**, then the queue above (108, 101–107, 100)
+
+### ORDER-109: new loading-screen pictures from the current game (first: short)
+The five pictures behind the loading bar (`assets/ui-loading.jpg`, `-2`…`-5`, 1600×900 JPEG, shown in turn by `index.html` #load-art)
+date from 4.11 and show the game before the textures, the new skies, water, lamps and characters. Replace them with five new
+shots of the current build (`ccr-c1c2c4b9-dep6ed`, v205 or later), on the real GPU, High, 1600×900 (or larger, downscaled), no HUD
+(hide the UI; the game's own photo/bench camera if handy), JPEG about 150–250 KB each:
+1. Citadel's square at dusk: the blue lamps lit, the new sky, people about, Twinsen in it.
+2. Citadel's harbour or a beach at golden hour/sunset: the new water (WATER-260/265), the lighthouse if it fits.
+3. Desert Island (Kesh or the shore with the fish) at noon.
+4. Zeelich: a street at dusk or night with its lit lamps and violet sky.
+5. An interior with the new lamp light (the tavern or a shop), people in it.
+Composition: readable at a glance behind a title and a progress bar (keep the lower-middle quarter calm: the title sits there);
+no spoilers past chapter 2 (no Vesk reveal, no late-game places); characters' faces clear. Before/after side by side in
+`captures/loading-109/sheet.jpg`. Commit on `local/order-109` only (replace the five files; same names, so nothing else changes);
+the user approves before the merge.
+
+**Paste line for the user:** "בצע את הוראה 109 מ־CLOUD_ORDERS.md, ואחריה את 108, 101, 102, 103, 104, 105, 106, 107 ו־100"
