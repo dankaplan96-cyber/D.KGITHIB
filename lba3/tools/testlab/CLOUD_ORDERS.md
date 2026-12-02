@@ -1408,3 +1408,22 @@ angle (the mouth's mesh or its placement on the head). **Never touch his hair or
 before/after at 0°, 30°, 60°, 90°. On `local/order-113`.
 
 **Paste line for the user:** "בצע את הוראות 111, 112, 113, 101, 106, 107 ו־100 מ־CLOUD_ORDERS.md, לפי הסדר הזה, ואת 110 כש־v207 יעלה"
+
+## 2.12.2026 evening (the user: "I'm in chapter 3 on a gaming PC, on Medium, and everything stalls"): order **114 FIRST**, then the queue above
+
+### ORDER-114: Zeelich on Medium, the real GPUs: where the frames go and the stalls (first)
+Chapter 3 is Zeelich (`G.enterRoom('zeelich')`). The user's gaming PC stalls there on Medium. On both machines, on the current head
+of `ccr-c1c2c4b9-dep6ed` (v207 or later), in Chrome with the hardware GPU (check `chrome://gpu`: not SwiftShader, not the iGPU):
+1. **Play it like a player:** a save in chapter 3, Medium, 1080p. Walk Zeelich for 3 minutes: the arrival, the market, the cistern
+   lift, the bore's mouth, and one full camera turn in each. F9 overlay on. Screenshot the overlay at each spot, and note every
+   stall you feel (the spot, how long, how often).
+2. **Numbers:** `perf.stats()` per spot: fps, frame p50/p95/max, sim/render CPU, GPU timer p50/p95 with its passes, draw calls,
+   triangles, `lost`. And `performance` long tasks (> 50 ms) over the walk, with what ran in them if the profiler shows it
+   (a Performance-panel recording of the worst 20 s; save the trace).
+3. **A/B, one at a time**, at the worst spot: `?visual286=old`, `?lampday289=old`, `?contour293=old`, `?sky279=old`, and
+   the build from 25.11 (before v204) if you still have it. Which one changes the stalls or the frame time?
+4. **High and Low** at the same spot, for scale.
+Report in `docs/lba-maturity/ZEELICH-PERF-114.md` (each figure labelled with the machine and GPU), the overlay shots in
+`captures/order-114/`. On `local/order-114`. No code changes in this order; if you find the cause, name the file and line.
+
+**Paste line for the user:** "בצע קודם את הוראה 114 מ־CLOUD_ORDERS.md (זיליך במדיום על הכרטיסים האמיתיים), ואחריה 111, 112, 113, 101, 106, 107 ו־100"
