@@ -1430,6 +1430,9 @@ of `ccr-c1c2c4b9-dep6ed` (v207 or later), in Chrome with the hardware GPU (check
    is a start)? Also time the cell rebuild itself (shadowcull.js) on that frame.
    **v210 (ZEE-300) changes this:** the cache is now kept and the new one drawn over 3 frames (`stats.soft`); A/B it with
    `?shadow300=old` at the worst spot.
+   **Cloud CPU profile (2.12, SwiftShader, relative):** in the market no single JavaScript hotspot: drawcull shownTreeF, physics
+   _inside/_ground, rig update, drawcull poll, shadowcull update each ~1–2 %; the rest is GL submission. So the trace from the
+   real GPU decides: CPU-bound submission (draw calls) vs the GPU, and what the long frames hold.
 Report in `docs/lba-maturity/ZEELICH-PERF-114.md` (each figure labelled with the machine and GPU), the overlay shots in
 `captures/order-114/`. On `local/order-114`. No code changes in this order; if you find the cause, name the file and line.
 
