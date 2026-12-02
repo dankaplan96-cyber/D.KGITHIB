@@ -6758,3 +6758,8 @@ The user, 1.12: "קח משימות מהענן הכל ותעשה ברצף מאש�
 - After it, the game reaches the title.
 **Note:** you asked not to touch `sky279.js` now (VISUAL-286). This is the minimal change needed to load. If VISUAL-286 edits the same `rep()`, keep its anchor to the comment line.
 **The rest of ORDER-108** (the probe after the fix, the stuck walk) follows on the same branch.
+- **On the same branch, the user's ask of 2.12 (a photo of Doran asleep at the pier), commit 48a85c3a (`actors.js`):**
+  - a sleeper (doze/sleep pose) no longer turns to Twinsen, even when spoken to;
+  - LBA1's Zzz rise from his head: three Z sprites in turn, one shared texture.
+  - `?zzz=old` gives the behaviour before.
+  - Checked in the game with a resident put to sleep in the square.
