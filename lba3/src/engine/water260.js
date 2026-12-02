@@ -510,6 +510,9 @@ function placeFish(G) {
     g.setAttribute('aSchool', new THREE.InstancedBufferAttribute(sa, 4));
     g.instanceCount = N;
     g.boundingSphere = new THREE.Sphere(new THREE.Vector3(c.x, y, c.z), R + 3);
+    // (VISUAL-286: Citadel's schools too carry a box where they swim; from the fish's own shape it sat at the world's origin,
+    //  and drawcull.js hideFar could hide the whole fish group in rain fog from the pier, ~127 m out against 110 m)
+    if (V286.on) g.boundingBox = new THREE.Box3(new THREE.Vector3(c.x - R - 3, y - 0.5, c.z - R - 3), new THREE.Vector3(c.x + R + 3, y + 0.5, c.z + R + 3));
     const m = new THREE.Mesh(g, mat);
     m.name = 'fish260'; m.renderOrder = 3; m.matrixAutoUpdate = false; m.castShadow = m.receiveShadow = false; m.visible = false;
     W260.fishRoot.add(m);

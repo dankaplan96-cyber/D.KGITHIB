@@ -26,7 +26,7 @@ import { warmMaterial } from './warmup.js';
 import { LSKY, SKYU, SKY_FS, installSky } from './lightsky.js';
 import { SKY261 } from './sky261.js';   // (SKY-261: the new dome and the lighthouse's beam; `?sky261=old`: nothing)
 import { ISLES204 } from './isles204.js';
-import { lampsFor, warmLamps, AUDIT, LAMP252, LAMPS272, LAMPU, LAMP_PARS, LAMP_TERM, lamp252On } from './lightlamps.js';
+import { lampsFor, warmLamps, AUDIT, LAMP252, LAMPS272, LAMPU, LAMP_PARS, LAMP_TERM, lamp252On, restoreBulbs } from './lightlamps.js';
 
 const Q = typeof location !== 'undefined' ? location.search : '';
 // (the user approved 29.11: the default; ?light=old for the previous light)
@@ -319,7 +319,8 @@ LS.apply = (G, dt) => {
     }
     LS.lampSites = lampsFor(G, G.room ? G.room.group : G.world?.root, NIGHT_POOL, kLamp, { id, amb: LAMPS272 ? _amb : null });
   }
-  else if ((P.place === 'interior' || P.place === 'underground') && id !== 'house' && id !== 'projoffice' && P.world !== 'ballastra') LS.lampSites = lampsFor(G, G.room?.group, NIGHT_POOL, nLights >= 8 ? 0.4 : nLights >= 4 ? 0.6 : 0.85, { inside: true, id });
+  else restoreBulbs();   // (LAMPDAY-289: indoors every bulb at its own glow, day and night)
+  if (P.place !== 'exterior' && (P.place === 'interior' || P.place === 'underground') && id !== 'house' && id !== 'projoffice' && P.world !== 'ballastra') LS.lampSites = lampsFor(G, G.room?.group, NIGHT_POOL, nLights >= 8 ? 0.4 : nLights >= 4 ? 0.6 : 0.85, { inside: true, id });
   torch(G);
   LS.stats.ms = performance.now() - t0;
 };

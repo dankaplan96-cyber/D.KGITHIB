@@ -81,14 +81,12 @@ export function dome279(FS) {
   let s = FS;
   s = rep(s, 'uniform vec4 uLsSkyC[ 4 ];', 'uniform vec4 uLsSkyC[ 4 ]; uniform vec4 uLsSkyD[ 5 ];');
   // the deep zenith overhead, the warm band over the horizon (gold by the sun, rose round it; above the haze line)
+  // (anchored on the comment only: SKY-261's sa line below it stays as it is, clamped since ORDER-97, the black square)
   s = rep(s, `  // the low sun's glow along the horizon: white-gold at the sun, orange, red further round, hugging the horizon
-  vec3 s2 = normalize( uLsSky[ 2 ].xyz );
-  float sa = dot( normalize( d.xz + vec2( 1e-5 ) ), normalize( s2.xz + vec2( 1e-5 ) ) ) * 0.5 + 0.5;   // 1 at the sun's bearing`,
+`,
   `  vec4 D0 = uLsSkyD[ 0 ], D1 = uLsSkyD[ 1 ], D2 = uLsSkyD[ 2 ], D3 = uLsSkyD[ 3 ], D4 = uLsSkyD[ 4 ];
   col = mix( col, D0.rgb, D0.w * smoothstep( 0.12, 0.9, h ) );
   // the low sun's glow along the horizon: white-gold at the sun, orange, red further round, hugging the horizon
-  vec3 s2 = normalize( uLsSky[ 2 ].xyz );
-  float sa = dot( normalize( d.xz + vec2( 1e-5 ) ), normalize( s2.xz + vec2( 1e-5 ) ) ) * 0.5 + 0.5;   // 1 at the sun's bearing
 `);
   // the galaxy's glow (Zeelich's rose-violet) and its stars tinted
   s = rep(s, `      col += vec3( 0.5, 0.52, 0.78 ) * gb * ( 0.04 + 0.08 * gt ) * sk;`,
