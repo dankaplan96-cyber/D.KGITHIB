@@ -1375,3 +1375,36 @@ English, the right speed?). A short report `docs/lba-maturity/CH1-HAND-110.md` w
 unless something blocks the chapter; then `local/order-110`.
 
 **Paste line for the user:** "בצע את הוראות 109, 108, 110, 101, 106, 107 ו־100 מ־CLOUD_ORDERS.md, לפי הסדר הזה"
+
+## 2.12.2026 noon, later (the user: "tasks for the local agent?"): 108 and 109 received (thank you)
+- **108:** the report and pictures are merged (STUCK-HAND-108.md, BLACKSQUARE-97.md: 0 black squares on both GPUs).
+- **109:** the five pictures sent to the user for approval; merged when approved.
+- Your 108 run was on the head before v205. STUCK-288 (v205) put invisible guards over the harbour's sea-wall lips, which is
+  probably your pier pocket (2); re-check it in 111.
+**The cloud is on now (don't touch):** CH1-291 (well71.js, wellworks.js, prologue.js, interiors.js), HANDS-292 (characters.js,
+hands292.js), QUALITY-294 (the quality presets: settings, every `quality ===` branch), MENU-295 (a settings/menu proposal, docs only).
+
+### ORDER-111: fix the stuck spots 108 found (first)
+On `local/order-111`, from the current `ccr-c1c2c4b9-dep6ed`:
+1. **The crevice under the toe wall (-122.33, 7.6, -63.87):** Twinsen can't leave it in Normal. Fill the slot in `src/game/cliffs.js`
+   `rockFootColliders` (a collider top level with its rim, as STUCK-285/287 did for the toe cells; read STUCK-SWEEP.md 4b–4f first),
+   or give it a walkable way out. Make sure the camera no longer looks down into the rock there.
+2. **The depot lane between the crate stack and the cliff fence (-71.2, -77.43) to (-74.5, -72.9):** a sticky dead end. Close its
+   mouth with a crate or widen it (STUCK-282 squared those crates; keep their walkable tops).
+3. **Re-check the pier pocket (-127.14, 49.44)** on v206 (with STUCK-288's guards). If it still holds him, report the details; don't
+   fix it (STUCK-288's area).
+Escape `?stuck111=old` (chain it to STUCK288's escape constants in physics.js). Evidence: your 8-heading probe before/after, plus the
+full Citadel sweep (`SAMPLESMAX=20000`, see STUCK-SWEEP.md) once after. Add section 4g to STUCK-SWEEP.md, and update the known list.
+
+### ORDER-112: the Francos' neck in close shots (P246; Blender; after 111)
+In a talk close-up, a Franco's head looks detached: the neck doesn't join the body. Fix it for every Franco look in
+`assets/poly/` (the neck and collar shapes, or a short neck piece joined to the head), the same rig and animations, no new draws,
+≤ +15 % triangles. Before/after close-ups from the talk camera and the play camera. On `local/order-112`. Don't edit `characters.js`
+until HANDS-292 merges (edit only the poly assets and your Blender scripts; if code is needed, say so in the report).
+
+### ORDER-113: Twinsen's mouth seen from the side (P247; Blender; after 112)
+From a three-quarter side view the painted mouth slides toward the face's edge and chin. Keep it on the front of the face at every
+angle (the mouth's mesh or its placement on the head). **Never touch his hair or ponytail.** The same budgets; turntable shots
+before/after at 0°, 30°, 60°, 90°. On `local/order-113`.
+
+**Paste line for the user:** "בצע את הוראות 111, 112, 113, 101, 106, 107 ו־100 מ־CLOUD_ORDERS.md, לפי הסדר הזה, ואת 110 כש־v207 יעלה"
