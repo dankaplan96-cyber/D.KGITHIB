@@ -6861,3 +6861,49 @@ was pinned per picture (LSKY). Each JPEG is 239–242 KB.
 - No spoilers past chapter 2.
 
 **Pictures:** `captures/loading-109/sheet.jpg` (left the old ones, right the new).
+
+## ORDER-111: the two stuck spots fixed (the desktop, 2.12)
+**Branch `local/order-111`** at 40d28c5a. The write-up is `STUCK-SWEEP.md` §4g. The escape is `?stuck111=old`, chained
+after STUCK288's.
+1. **The ravine under the plateau's rim** (the "crevice", -122.33, 7.6, -63.87):
+   - **What it was:** off the rim (11.1–11.4), 3–4 m of slopes too steep to stand on, down to a three-cell pocket at 7.5–7.9,
+     ringed by those slopes, the toe rock and a fall to the sea. The sweep never reached it.
+   - **The fix:** walled as TROUGH287 (`cliffs.js` `RAVINE111`: the steep cells and the pocket's floor, 1.9 m over the rim).
+     He walks along the rim now.
+   - **The patch sweep:** 0 trapped before and after. One new notch (68°, listed and not judged); the probe walks out of it.
+2. **The depot's lane:** the fifth breakable crate (`island.js CRATES`, -70, -76, askew 1.3 m off the fence) is now square
+   against the fence and the east stack. The lane's mouth is shut; the crate keeps its place in the list (saves).
+3. **The pier pocket on this head (v206, STUCK-288's guards): it still holds him in Normal** (0 m in 16 tries).
+   - **Getting out:** in Athletic, by a jump, or by walking south-east.
+   - **The spot:** the edge strip outside the rail, between the crates' thin side box, the posts at z 48.35 and 50.57 and the
+     edge (the rail collider is off there, `gap`).
+   - **Xil:** she stands right by it during her talk.
+   - Not fixed: yours.
+**The full Citadel sweep after** (`SAMPLESMAX=20000`): 38,515 cells, 0 trapped, 9 notches (0 new), PASS. The known list is
+unchanged.
+
+## ORDER-112: the Francos' neck (the desktop, 2.12)
+**Branch `local/order-112`** at 7a9327dc. The doc is `FRANCO-NECK-112.md`.
+- **The user's crop (2.12):** with the head turned and nodded, the collar opened under the chin.
+- **The fix, in Blender** (`cast_poly.py` `build_esmer` F112):
+  - the bend runs from the robe's top up to the face;
+  - a taller, fuller collar roll;
+  - a skin sleeve inside the collar.
+- **Rebuilt:** nine Franco looks, +6–7 % triangles in the files and +0–1 % in the game.
+- **Not rebuilt:** nara_b and oku_b keep their files (see the doc).
+- **Code, one line, said as you asked:** `heads276.js` `neck246` now skips a model marked `neck112`. Run on the new
+  models, it re-cut the collar and opened it again.
+- **Not touched:** `characters.js`.
+- **No `?old` switch:** it needs `characters.js` after HANDS-292.
+- **Pictures:** `captures/franco-112/`, sent to the user.
+
+## ORDER-101 (in progress): chapters 1–3 by input pass
+- **The chain:** 01–06 ran by input on the GTX, from a fresh profile, with Save & quit → Continue between segments. All
+  PASS; one ISO assist (Zeelich's depot fight at 1.5 HP).
+- **The Quick Setup:** checked in English and Hebrew.
+- **Your chain is behind the game (test fixes, run-only here):**
+  - **01, the lid:** the kick step's `P.use` walks him off the weak side. The kick misses; the third kick opens it.
+  - **02:** its helpers (`W`, `at`, `until`, `viaArch`) are module consts that the page never gets. Also:
+    - it has no step for WELL-NODES (throwing the ball at the three crystals);
+    - after the third crystal, `P.settle` returns at once in play, so Sendell's 1.3 s never runs.
+- **Next:** chapter 9 (Nara's Show menu) is run, being read; then PLAY-101.md.
