@@ -12,6 +12,9 @@ import * as THREE from 'three';
 import { Kit, MAT, M, rbox, cyl, sphere, torus, lathe, canvasTex } from './props.js';
 import { crystalShell, crystalCore, growCrystal } from './crystallook.js';
 
+// CH1-291 (the user on v205: "the third crystal doesn't work properly at the end of chapter 1"): the fixes at the well's
+// end (interiors.js the vein's block, story/well71.js, story/prologue.js); ?ch1291=old: as before
+export const CH1291_OLD = typeof location !== 'undefined' && /[?&]ch1291=old\b/.test(location.search);
 export const WL = {
   shell: { ox: -6, W: 33, D: 14, H: 4 },          // x −22.5..10.5, z −7..7
   rope: { x: -20.0, z: 2.2 },                      // the ladder's foot (in the water, by the ledge)

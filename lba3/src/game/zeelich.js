@@ -57,6 +57,24 @@ export const ZEELICH = { x: 2400, z: 0 };
 const Y0 = 6.0;              // walking level of the island
 const DECK = Y0 + 0.42;      // drill platform deck (one step up from the neck)
 const CLOUD_Y = Y0 - 9;      // the sea of clouds
+// ORDER-105 (the cloud: "the floating isles in Zeelich's sky read as smooth plates with one tree"): the eight small isles
+// are three shapes built in Blender (tools/blender/islet_poly.py → assets/poly/zeelich_isles.json): rock undersides in
+// layered strata with ledges and hanging points, a ragged rim, a granite top with golden grass; an Esmer house on the
+// two mesas, trees on the others, a stream falling off the long isles in a waterfall. Still one batch (the same draws),
+// 5,022 triangles for the three shapes (the lathes before: 8 × 288). Fetched with the module; if it has not arrived
+// when the island is built, the old lathes. `?isles105=old`: the isles as before.
+const ISLES105 = !(typeof location !== 'undefined' && /[?&]isles105=old\b/.test(location.search));
+let ISLE_DATA = null;
+if (ISLES105 && typeof fetch !== 'undefined') fetch('assets/poly/zeelich_isles.json').then((r) => (r.ok ? r.json() : null)).then((j) => (ISLE_DATA = j)).catch(() => null);
+function isleGeo(v) {
+  const g = new THREE.BufferGeometry(), C = new Float32Array(v.col.length), c = new THREE.Color();
+  for (let i = 0; i < C.length; i += 3) { c.setRGB(v.col[i] / 255, v.col[i + 1] / 255, v.col[i + 2] / 255, THREE.SRGBColorSpace); C[i] = c.r; C[i + 1] = c.g; C[i + 2] = c.b; }
+  g.setAttribute('position', new THREE.Float32BufferAttribute(v.pos, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(v.nrm, 3));
+  g.setAttribute('color', new THREE.BufferAttribute(C, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(v.pos.length / 3 * 2), 2));
+  return g;
+}
 
 // ================================================================== layout (local coordinates)
 // island outline (clockwise from the dock), smoothed before use
@@ -2398,6 +2416,26 @@ export function* buildZeelichSteps(scene, physics) {
   function buildIslets() {
     const list = [[-110, -60, 9, 3], [-95, 70, 13, 6], [30, -95, 16, 5], [120, -50, 11, 2], [115, 60, 18, 7], [-40, 100, 10, 1], [70, 105, 8, 4], [-150, 10, 20, 8]];
     const IB = new Batch(group, { cast: false });
+    if (ISLES105 && ISLE_DATA) {
+      const shape = [2, 0, 1, 2, 0, 1, 2, 1];   // (per isle in the list: 0 the mesa with a house, 1 the long isle and its fall, 2 the spire)
+      const _v = new THREE.Vector3(), _e = new THREE.Euler();
+      list.forEach(([x, z, s, seed], i) => {
+        const rr = rng(seed * 17 + 1), V = ISLE_DATA.variants[shape[i]];
+        const g = cached('isle105-' + shape[i], () => isleGeo(V));
+        const y = CLOUD_Y + 3 + rr() * 5 + s * 1.2 * 0.62, ry = rr() * 6;   // (lifted: most of the strata above the cloud sea, where they show)
+        IB.add(g, VC(), x, y, z, 0, ry, 0, s, s * 1.2, s);
+        const at = (p) => _v.set(p[0] * s, p[1] * s * 1.2, p[2] * s).applyEuler(_e.set(0, ry, 0)).add({ x, y, z });
+        for (const [k, t] of V.top.trees.entries()) { const w = at(t); IB.add(puffTreeGeo((seed + k) % 2), VC(), w.x, w.y - 0.1, w.z, 0, rr() * 6, 0, Math.min(1.5, Math.max(1.0, s / 11))); }
+        if (V.top.house) {
+          const w = at(V.top.house);
+          setLook(true);   // (ZEELICH-2: in LBA2's look, as the street)
+          esmerBuilding(new Place(IB, w.x, w.y - 0.05, w.z, Math.atan2(-x, -z)), { w: 3.4, d: 3.4, h: 5.2, wallH: 2.95, wall: tm('plasterWall', { color: '#e2d6cc' }), domeM: capM(['#78a8ae', '#b4d8d8']), trim: '#3a7a8a', seed });
+          setLook(null);
+        }
+      });
+      IB.build();
+      return;
+    }
     for (const [x, z, s, seed] of list) {
       const rr = rng(seed * 17 + 1);
       const g = cached('islet' + seed, () => {

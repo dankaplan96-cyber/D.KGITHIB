@@ -24,6 +24,7 @@ import { smoothstep } from '../engine/math.js';
 import { RoomBuilder, glowSprite } from './interiors.js';
 import { LS, lightPools } from '../engine/lightspec.js';
 import { MAT, rbox, plane, cyl as pcyl, sphere, torus, canvasTex } from './props.js';
+import { esmerShuttle, SHIP102 } from './shuttle.js';
 
 export const E202 = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('esmer202') !== 'old'; } catch { return true; } })();   // (approved 29.11: the default; ?esmer202=old)
 
@@ -284,7 +285,7 @@ const drift = (B, mt, x, z, sx, sz, h = 0.14, y = 0) => B.k.add(sphere(1.0, 14, 
 function dropped(B, mt, x, z, ry = 0, y = 0) {
   const k = B.k;
   k.at(x, y, z, ry, () => {
-    k.add(new THREE.SphereGeometry(0.17, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), mt.steel, 0, 0.17 * Math.sin(0.4), 0, 0, { rz: 0.4 });   // (tipped on its rim, the rim on the floor: place-scan had it 7 cm in, NOTCHES-275)
+    k.add(new THREE.SphereGeometry(0.17, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), mt.steel, 0, 0, 0, 0, { rz: 0.4 });
     k.add(pcyl(0.04, 0.035, 0.09, 10), mt.ivory, 0.45, 0.045, 0.2);
     for (let i = 0; i < 3; i++) k.add(plane(0.21, 0.29), MAT.paper('#ece4cc', '#4a4a5a', 'lines'), -0.3 + i * 0.18, 0.006 + i * 0.002, 0.35 - i * 0.1, 0.3 * i, { rx: -Math.PI / 2 });
     k.add(rbox(0.12, 0.04, 0.2, 0.02), mt.cloth, 0.3, 0.02, -0.25, 0.7);
@@ -508,21 +509,32 @@ function buildHangar(scene, physics) {
   const s = S.ship;
   k.add(pcyl(4.3, 4.4, 0.45, 40), mt.rough, s.x, 0.225, s.z); B.ccol(s.x, s.z, 4.3, 0.45);
   k.add(torus(4.3, 0.06, 6, 48), mt.teal, s.x, 0.45, s.z, 0, { rx: -Math.PI / 2 });
-  k.at(s.x, 0.45, s.z, 0.4, () => {
-    k.add(new THREE.LatheGeometry([[0.01, 0.9], [1.6, 0.95], [2.7, 1.3], [3.1, 1.75], [2.8, 2.15], [1.8, 2.45], [0.01, 2.55]].map(([a, b]) => new THREE.Vector2(a, b)), 36), mt.ivory, 0, 0, 0);
-    k.add(torus(3.07, 0.12, 8, 44), mt.teal, 0, 1.75, 0, 0, { rx: Math.PI / 2 });
-    for (const [r, y] of [[2.6, 2.08], [1.9, 2.36], [2.45, 1.22]]) k.add(torus(r, 0.025, 4, 40), mt.seam, 0, y, 0, 0, { rx: Math.PI / 2 });   // (the plates' seams)
-    for (let i = 0; i < 8; i++) { const a = (i * Math.PI) / 4; k.add(rbox(1.4, 0.03, 0.04, 0.01), mt.seam, Math.cos(a) * 2.35, 2.2, Math.sin(a) * 2.35, -a, { rz: -0.32 }); }
-    k.add(new THREE.SphereGeometry(1.0, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), MAT.flat('#5a7078', 0.35, { metalness: 0.3 }), 0.9, 2.35, 0.3);
-    k.add(rbox(0.9, 0.05, 0.7, 0.02), mt.dark, -1.9, 2.24, 1.2, 0.6, { rz: 0.3 });   // (where a hull panel was taken off)
-    for (let i = 0; i < 3; i++) {
-      const a = i * Math.PI * 2 / 3 + 0.3, bent = i === 1, lx = Math.cos(a) * 2.0, lz = Math.sin(a) * 2.0;
-      k.add(pcyl(0.1, 0.12, 1.2, 8), mt.steel, lx * (bent ? 1.05 : 1), bent ? 0.45 : 0.6, lz * (bent ? 1.05 : 1), 0, { rx: bent ? 0.7 : 0, rz: bent ? -0.5 : 0 });
-      k.add(pcyl(0.32, 0.36, 0.1, 12), mt.steel, lx * 1.1, 0.05, lz * 1.1);
-    }
-    k.add(rbox(1.2, 0.06, 2.0, 0.02), mt.gold, -2.4, 0.5, -0.6, 0.5, { rx: 0.45 });
-    k.add(sphere(0.09, 10, 8), MAT.glow('#ffb860', '#ff9a30', 1.4), 0, 0.88, 0);   // (a dim light under it, still on)
-  });
+  if (SHIP102.on) {
+    // ORDER-102: the shuttle rebuilt in Blender (shuttle.js), grounded here on its dais, leaning a little where a leg gave
+    const ship = esmerShuttle({ landed: true });
+    ship.position.set(B.cx + s.x, 0.45, B.cz + s.z); ship.rotation.set(0, 0.4, 0.035);
+    B.group.add(ship);
+    k.at(s.x, 0.45, s.z, 0.4, () => {
+      k.add(rbox(1.2, 0.06, 2.0, 0.02), mt.gold, -2.4, 0.5, -0.6, 0.5, { rx: 0.45 });   // (the hull panel scavengers took off, by the crates)
+      k.add(sphere(0.09, 10, 8), MAT.glow('#ffb860', '#ff9a30', 1.4), 0, 0.88, 0);   // (a dim light under it, still on)
+    });
+  } else {
+    k.at(s.x, 0.45, s.z, 0.4, () => {
+      k.add(new THREE.LatheGeometry([[0.01, 0.9], [1.6, 0.95], [2.7, 1.3], [3.1, 1.75], [2.8, 2.15], [1.8, 2.45], [0.01, 2.55]].map(([a, b]) => new THREE.Vector2(a, b)), 36), mt.ivory, 0, 0, 0);
+      k.add(torus(3.07, 0.12, 8, 44), mt.teal, 0, 1.75, 0, 0, { rx: Math.PI / 2 });
+      for (const [r, y] of [[2.6, 2.08], [1.9, 2.36], [2.45, 1.22]]) k.add(torus(r, 0.025, 4, 40), mt.seam, 0, y, 0, 0, { rx: Math.PI / 2 });   // (the plates' seams)
+      for (let i = 0; i < 8; i++) { const a = (i * Math.PI) / 4; k.add(rbox(1.4, 0.03, 0.04, 0.01), mt.seam, Math.cos(a) * 2.35, 2.2, Math.sin(a) * 2.35, -a, { rz: -0.32 }); }
+      k.add(new THREE.SphereGeometry(1.0, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), MAT.flat('#5a7078', 0.35, { metalness: 0.3 }), 0.9, 2.35, 0.3);
+      k.add(rbox(0.9, 0.05, 0.7, 0.02), mt.dark, -1.9, 2.24, 1.2, 0.6, { rz: 0.3 });   // (where a hull panel was taken off)
+      for (let i = 0; i < 3; i++) {
+        const a = i * Math.PI * 2 / 3 + 0.3, bent = i === 1, lx = Math.cos(a) * 2.0, lz = Math.sin(a) * 2.0;
+        k.add(pcyl(0.1, 0.12, 1.2, 8), mt.steel, lx * (bent ? 1.05 : 1), bent ? 0.45 : 0.6, lz * (bent ? 1.05 : 1), 0, { rx: bent ? 0.7 : 0, rz: bent ? -0.5 : 0 });
+        k.add(pcyl(0.32, 0.36, 0.1, 12), mt.steel, lx * 1.1, 0.05, lz * 1.1);
+      }
+      k.add(rbox(1.2, 0.06, 2.0, 0.02), mt.gold, -2.4, 0.5, -0.6, 0.5, { rx: 0.45 });
+      k.add(sphere(0.09, 10, 8), MAT.glow('#ffb860', '#ff9a30', 1.4), 0, 0.88, 0);   // (a dim light under it, still on)
+    });
+  }
   const dim = glowSprite('#ffb070', 1.4, 0.5); dim.position.set(B.cx + s.x, 1.25, B.cz + s.z); B.group.add(dim);
   B.ccol(s.x, s.z, 3.1, 3.0, { noStand: true });
   readAt(B, R, 'e202_shuttle', s.x - 2.6, s.z + 3.8, 1.2);

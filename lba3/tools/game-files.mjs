@@ -44,7 +44,7 @@ export function gameFiles() {
   }
   for (const p of [...list('css', /\.css$/), ...list('assets/fonts', /\.(css|woff2|txt)$/), ...list('assets/poly', /\.json$/), ...list('assets/lba1', /\.json$/), ...list('assets/lba2/islands', /\.json$/), ...list('assets/music', /\.mp3$/), 'assets/music/manifest.json', ...list('assets/voice', /\.(ogg|json)$/), ...list('assets/voice2', /\.(ogg|json)$/), ...voiceEl(),   // (P170: the real English voices, tools/voices/dub.mjs; VOICE-PACKS: as packs)
    // (RELEASE-AUDIT-v96 A-2: the Expressive banks; without them every desktop build fell back to Classic)
- 'assets/ui-loading.jpg', 'assets/ui-loading-2.jpg', 'assets/ui-loading-3.jpg', 'assets/ui-loading-4.jpg', 'assets/ui-loading-5.jpg']) files[p] = p;
+ 'assets/ui-load109-1.jpg', 'assets/ui-load109-2.jpg', 'assets/ui-load109-3.jpg', 'assets/ui-load109-4.jpg', 'assets/ui-load109-5.jpg']) files[p] = p;
   files['assets/bake.wasm'] = 'assets/bake.bin';
   return Object.fromEntries(Object.entries(files).sort());
 }

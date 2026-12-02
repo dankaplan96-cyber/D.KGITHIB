@@ -610,8 +610,25 @@ const ARTHUR175 = { hem: 0.5, tunic: '#2a86ad', tunicTrim: '#1d5e7a', belt: '#d3
 const HEIGHT175 = { guard: 1.24, vguardG: 1.23, baldino: 1.2, vguard: 1.07 };
 for (const r of Object.values(C175_ROWS)) for (const [n, o] of Object.entries(r())) Object.assign(LOOKS[n], o, o.cp ? { cp: { ...(LOOKS[n].cp || {}), ...o.cp } } : {});
 for (const [n, h] of Object.entries(HEIGHT175)) LOOKS[n].height = h;
+// ORDER-103 (P175, P183: "Quetches and Rabbibunnies read too small, thin and narrow next to Twinsen and Zoé; Grobos could be
+// definitely taller"): on top of CHARS-175's rows (the adult Quetches already have Twinsen's build and are left as they are),
+// a gentle step by scale on the same models, rigs and animations: the Rabbibunnies 6 % taller and 10 % fuller across (the
+// wizards, already taller, only 5 % fuller; the old Lhar elder, stooped, fuller only), the Grobos 10 % taller and 4 % fuller
+// across, the guards and Baldino with them. `girth` scales the model across (x, z) on top of its height (finishRig).
+// `?species103=old`: as before.
+const S103 = !(typeof location !== 'undefined' && /[?&]species103=old\b/.test(location.search));
+if (S103) {
+  for (const n of B175) { const wiz = n === 'bersimon' || n === 'magus', elder = n === 'lharElder'; LOOKS[n].height = r3(LOOKS[n].height * (wiz || elder ? 1 : 1.06)); LOOKS[n].girth = wiz ? 1.05 : 1.1; }
+  for (const n of [...G175, 'guard', 'vguardG', 'baldino']) { LOOKS[n].height = r3(LOOKS[n].height * 1.1); LOOKS[n].girth = 1.04; }
+}
 for (const n of ['zmole1', 'zmole2']) LOOKS[n + '_h'] = { ...LOOKS[n], hood: HOOD175 };
 LOOKS.arthur = { ...LOOKS.arthur, headS: 1.04, ...ARTHUR175, castAs: 'arthur' };
+// ORDER-104 (P176, the pilot tester: "Arthur could have a more interesting design, the hero's son"): his own things, read
+// from the play camera: a sailor's knotted neckerchief in place of the collar (the boat-builder's boy), and a brass
+// spyglass in a loop at his left hip (cast_poly.py `neckerchief`, `spyglass`). `?arthur104=old`: as before
+// (assets/poly/arthur_a175.json).
+export const A104_OLD = typeof location !== 'undefined' && /[?&]arthur104=old\b/.test(location.search);
+if (!A104_OLD) LOOKS.arthur = { ...LOOKS.arthur, collar: false, cp: { ...(LOOKS.arthur.cp || {}), neckerchief: '#b32b27', spyglass: true } };
 LOOKS.blTrader = { ...LOOKS.desertTrader, poly: 'desertTrader' };
 // P177: a Wannie in the open on Zeelich's surface wears the dark hood: the placements ask for it by this (story/chapter2.js)
 export const outdoorWannie = (look) => (look === 'zmole1' || look === 'zmole2' ? look + '_h' : look);
@@ -1415,6 +1432,7 @@ function finishRig(L, def, root, mesh, bones, eyes) {
   if (L.outfit === 'lba' || L.race === 'esmer' || L.longCoat) rig.robeLegs = true; // (one robe, or an Esmer's capsule, over both legs: a shorter stride)
   rig.bell = L.outfit === 'bell';
   root.scale.setScalar(L.height ? (L.kid ? L.height / 0.78 : L.height) : 1);   // (a teen look is drawn at full scale: height 1)
+  if (L.girth) { root.scale.x *= L.girth; root.scale.z *= L.girth; }   // (ORDER-103: fuller across)
   return rig;
 }
 
@@ -1966,7 +1984,7 @@ export async function preloadCharacters() {
   let names = ['twinsen'];
   try { const r = await fetch('assets/poly/index.json'); if (r.ok) names = await r.json(); } catch { /* twinsen only */ }
   await Promise.all(names.map(async (n) => {
-    try { const r = await fetch(`assets/poly/${n}.json`); if (r.ok) POLY[n] = await r.json(); } catch { /* falls back to the sculpt */ }
+    try { const r = await fetch(`assets/poly/${n}${A104_OLD && n === 'arthur' ? '_a175' : ''}.json`); if (r.ok) POLY[n] = await r.json(); } catch { /* falls back to the sculpt */ }
   }));
   const sv = sleeveVariant();
   if (sv && POLY.twinsen) {

@@ -28,6 +28,7 @@ import { revealBeat, solidAt } from './revealcam.js';
 import { HomeTap } from './hometap.js';
 import { OpeningSteps } from './openingsteps.js';
 import { Well71 } from './well71.js';
+import { CH1291_OLD } from '../wellworks.js';
 import '../text/well.js';
 import { P206 } from '../puzzles206.js';   // (PUZZLES-206, ?puzzles206=1: the lid gives at the hinge that squeaks)
 import '../text/puzzles206.js';
@@ -819,7 +820,9 @@ export class Prologue extends ChapterBase {
     //  old barrier is gone: a save that finished the old well loads as before)
     const R = g.rooms.well;
     if (R?.nodes) R.nodes.forEach((n, i) => { n.lit = false; if (f.sendellHeard || f.prologueDone || (f.w71_nodes & (1 << i))) this.lightNode(n, true); });
-    if (!f.sendellHeard && f.w71_nodes) f.nodes = [0, 1, 2].filter((i) => f.w71_nodes & (1 << i)).length;   // (WELL-NODES: the ones he woke)
+    // (WELL-NODES: the ones he woke. CH1-291: also when he has woken none: a save from inside the old well kept the old
+    //  count (nodes: 2), so the first crystal he woke read 3/3, the next 4/3)
+    if (!f.sendellHeard && (CH1291_OLD ? f.w71_nodes : !f.prologueDone)) f.nodes = [0, 1, 2].filter((i) => (f.w71_nodes || 0) & (1 << i)).length;
     this.well.applyFlags();
   }
 
@@ -1155,6 +1158,16 @@ export class Prologue extends ChapterBase {
     }
     // WELL-71: the well's bottom (the pump clock, the works, the strainer tick; in the recess the ball pulls to the wall)
     this.well.update(dt);
+  }
+  // (END-RESUME, base.js; CH1-291) a save made during Sendell's call (Save & Quit over the scene or her line): her flag is
+  // set as the call begins and the chapter's end only after her line, so the load stood in the well with the crystals
+  // lit, nothing to strike and no call: no way on. After such a load the call plays again where he stands (out of the
+  // well: the chapter's end as it would have come). ?ch1291=old: as before
+  endSaved() { return !CH1291_OLD && !!this.f.sendellHeard && !this.f.prologueDone; }
+  resumeEnd() {
+    const g = this.game;
+    if (g.room && g.room === g.rooms.well && this.well.parts) { this.f.sendellHeard = false; this.startSendell(); }
+    else this.endPrologue();
   }
   // (WELL-71) readying the ball in the recess: it pulls toward the wall on its own (combat.js startThrow asks first)
   throwHook() { return this.well.throwHook(); }

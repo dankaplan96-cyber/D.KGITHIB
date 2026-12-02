@@ -11,7 +11,7 @@ import { dressHomeLife } from './homelife.js';
 import { mergeStatic } from '../engine/merge.js';
 import { LS, lightPools } from '../engine/lightspec.js';
 import { crystalShell, crystalCore, growCrystal, crystalCluster } from './crystallook.js';
-import { WL, buildWellWorks } from './wellworks.js';
+import { WL, buildWellWorks, CH1291_OLD } from './wellworks.js';
 import { dressWorkshop } from './workshoplife.js';
 import { windowViewMaterial, windowViewPlane, viewPlaneGeo, TILES as VIEW_TILES } from './windowviews.js';
 import { P207 } from './puzzles207.js';   // (PUZZLES-207, ?puzzles207=1: the old keeper's marks in the lamp room)
@@ -1188,7 +1188,13 @@ function buildWell(scene, physics) {
     growCrystal(k, v ? violetS : veinS, v ? violetC : veinC, 5.9 + (i / 15) * 4.2 + (hh(1) - 0.5) * 0.4, (i % 4) * 0.55 * (0.5 + hh(2)), -D / 2 + 0.25, (hh(3) - 0.5) * 0.7, 0.18 + hh(4) * 0.4, 1.7 + hh(5) * 2.3, 0.3 + hh(6) * 0.2, i, tips);
   }
   for (const [x, s, sd] of [[5.9, 1.0, 1], [10.0, 1.1, 3]]) k.add(slateRock(sd), rockMat, x, 0, -D / 2 + 0.55, x, { sx: s, sy: s * 1.6, sz: s * 0.8 });
-  B.col(8, -D / 2 + 0.9, 2.3, 0.9, H);
+  // (CH1-291: the block that keeps him off the vein (z -7 to -5.2) reached 0.5 m in front of the west crystal's middle
+  //  (5.4, -5.7): a ball thrown at that crystal from inside the recess met the block's front and bounced back short of
+  //  it, so the third crystal could not be woken from where he stands to throw (0 of 12 throws from the recess's middle).
+  //  The block's front half-metre, the crystals' tips, now stops only him (the ball and the eye pass); the ball meets
+  //  stone from z -5.7 back; he is held where he was. ?ch1291=old: one block, as before)
+  if (CH1291_OLD) B.col(8, -D / 2 + 0.9, 2.3, 0.9, H);
+  else { B.col(8, -D / 2 + 0.65, 2.3, 0.65, H); B.col(8, -5.45, 2.3, 0.25, H, { seeThrough: true, noBall: true }); }
   const veinLight = B.light('#40d8ff', 22, 16, 8, 2.2, -D / 2 + 3);
   R.vein = { ...B.world(WL.vein.x, WL.vein.z), y: 1.7, mat: veinS, core: veinC, light: veinLight, power: 0 };
   R.updaters.push((dt, t) => {

@@ -1356,11 +1356,10 @@ the user approves before the merge.
 **Paste line for the user:** "בצע את הוראה 109 מ־CLOUD_ORDERS.md, ואחריה את 108, 101, 102, 103, 104, 105, 106, 107 ו־100"
 
 ## 2.12.2026 afternoon (the user: "no more tasks for the local agent?"): received 102, 103, 104, 105 and 108's urgent fix (thank you)
-**Received today, waiting for the user's approval (pictures sent):** `local/order-102` (the shuttle and its round cabin),
+**Received today; the user approved all four (2.12, noon) and they are merged into `ccr-c1c2c4b9-dep6ed`:** `local/order-102` (the shuttle and its round cabin),
 `local/order-103` (species proportions), `local/order-104` (Arthur's neckerchief and spyglass; the sleepers' Zzz), `local/order-105`
-(Zeelich's floating isles, the Dino-Fly's folded wings). Don't build on them until they merge.
-- **105 follow-up:** in `captures/isles-105/before-after.jpg` row 2 a thin white sliver runs down the new isle's right edge (a fringe
-  plane or the cloud-sea fade showing through a gap): find it and close it on `local/order-105`.
+(Zeelich's floating isles, the Dino-Fly's folded wings). Your copies of the SKY-279 fix were resolved to the cloud's version.
+- **105 follow-up: withdrawn** (the "white sliver" on the isle's right edge is its waterfall, as your report says).
 - **108:** only the urgent load fix came back (the cloud fixed the same thing in v205 by anchoring SKY-279 on the comment; take the
   cloud's version when you rebase). 108's two checks are still open: the black-square probe after the fix and the stuck walk by hand.
 **The cloud is on now (don't touch):** the well and chapter 1's end (CH1-291: the third crystal, Mira's voice), Mira's hands (HANDS-292,
@@ -1375,4 +1374,37 @@ then the chapter's end. Also load a save made between the 2nd and the 3rd crysta
 English, the right speed?). A short report `docs/lba-maturity/CH1-HAND-110.md` with screenshots of anything wrong. No code changes
 unless something blocks the chapter; then `local/order-110`.
 
-**Paste line for the user:** "בצע את הוראות 109, 108, 110, 101, 106, 107 ו־100 מ־CLOUD_ORDERS.md, לפי הסדר הזה (וגם את התיקון הקטן ל־105)"
+**Paste line for the user:** "בצע את הוראות 109, 108, 110, 101, 106, 107 ו־100 מ־CLOUD_ORDERS.md, לפי הסדר הזה"
+
+## 2.12.2026 noon, later (the user: "tasks for the local agent?"): 108 and 109 received (thank you)
+- **108:** the report and pictures are merged (STUCK-HAND-108.md, BLACKSQUARE-97.md: 0 black squares on both GPUs).
+- **109:** the user approved the five pictures (2.12); merged.
+- Your 108 run was on the head before v205. STUCK-288 (v205) put invisible guards over the harbour's sea-wall lips, which is
+  probably your pier pocket (2); re-check it in 111.
+**The cloud is on now (don't touch):** CH1-291 (well71.js, wellworks.js, prologue.js, interiors.js), HANDS-292 (characters.js,
+hands292.js), QUALITY-294 (the quality presets: settings, every `quality ===` branch), MENU-295 (a settings/menu proposal, docs only).
+
+### ORDER-111: fix the stuck spots 108 found (first)
+On `local/order-111`, from the current `ccr-c1c2c4b9-dep6ed`:
+1. **The crevice under the toe wall (-122.33, 7.6, -63.87):** Twinsen can't leave it in Normal. Fill the slot in `src/game/cliffs.js`
+   `rockFootColliders` (a collider top level with its rim, as STUCK-285/287 did for the toe cells; read STUCK-SWEEP.md 4b–4f first),
+   or give it a walkable way out. Make sure the camera no longer looks down into the rock there.
+2. **The depot lane between the crate stack and the cliff fence (-71.2, -77.43) to (-74.5, -72.9):** a sticky dead end. Close its
+   mouth with a crate or widen it (STUCK-282 squared those crates; keep their walkable tops).
+3. **Re-check the pier pocket (-127.14, 49.44)** on v206 (with STUCK-288's guards). If it still holds him, report the details; don't
+   fix it (STUCK-288's area).
+Escape `?stuck111=old` (chain it to STUCK288's escape constants in physics.js). Evidence: your 8-heading probe before/after, plus the
+full Citadel sweep (`SAMPLESMAX=20000`, see STUCK-SWEEP.md) once after. Add section 4g to STUCK-SWEEP.md, and update the known list.
+
+### ORDER-112: the Francos' neck in close shots (P246; Blender; after 111)
+In a talk close-up, a Franco's head looks detached: the neck doesn't join the body. Fix it for every Franco look in
+`assets/poly/` (the neck and collar shapes, or a short neck piece joined to the head), the same rig and animations, no new draws,
+≤ +15 % triangles. Before/after close-ups from the talk camera and the play camera. On `local/order-112`. Don't edit `characters.js`
+until HANDS-292 merges (edit only the poly assets and your Blender scripts; if code is needed, say so in the report).
+
+### ORDER-113: Twinsen's mouth seen from the side (P247; Blender; after 112)
+From a three-quarter side view the painted mouth slides toward the face's edge and chin. Keep it on the front of the face at every
+angle (the mouth's mesh or its placement on the head). **Never touch his hair or ponytail.** The same budgets; turntable shots
+before/after at 0°, 30°, 60°, 90°. On `local/order-113`.
+
+**Paste line for the user:** "בצע את הוראות 111, 112, 113, 101, 106, 107 ו־100 מ־CLOUD_ORDERS.md, לפי הסדר הזה, ואת 110 כש־v207 יעלה"

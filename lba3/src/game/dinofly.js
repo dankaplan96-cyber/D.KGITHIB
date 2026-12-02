@@ -59,6 +59,18 @@ const DOZE = {   // lying on the belly, the tail and the neck curled round to hi
   wing0L: [-165.8, -33.9, 74.6], wing1L: [172.9, -149.1, -4.4], wing2L: [-177.9, 109.0, 7.4],
   mem0L: [64.8, 4.3, 6.8], mem1L: [-64.4, 7.3, -11.6], mem2L: [50.9, -23.9, -47.9],
 };
+// ORDER-105 (the cloud: "the garden Dino-Fly's folded wing panels stand off its flanks: fold them close to the body"): the
+// three bones laid closer along the flank (the hand no longer swept out: in the model's units its tip's x 524 → 411, the
+// wrist's 448 → 426, the elbow's 412 → 402; dinofly-fold.py --back=0.08,-0.15,-1 --fwd=0.04,0.03,1 --hand=-0.02,-0.12,-1 --slope=0.99,0.12,0 --droop 65
+// --tuck --spread 2), and the membrane's back bands folded up tight under them (MEM_FOLD: the mem bones scaled toward
+// their fold lines while he dozes, back to full as the wings open), so the folded wing reads as a teal ridge with a
+// narrow tan band along the flank instead of a board hanging off it. `?df105=old`: the fold as before.
+const DF105 = !(typeof location !== 'undefined' && /[?&]df105=old\b/.test(location.search));
+const MEM_FOLD = DF105 ? 0.3 : 1;
+if (DF105) Object.assign(DOZE, {
+  wing0L: [-155.2, -22.1, 81.8], wing1L: [174.9, -147.3, -3.4], wing2L: [-178.2, 109.0, -0.3],
+  mem0L: [64.8, 4.3, 6.8], mem1L: [-64.4, 7.3, -11.6], mem2L: [50.9, -23.9, -47.9],
+});
 // the neck raised in an S (the gaze adds its turn on top): the base steep, the middle upright with a slight lean to
 // his left, the top arched forward and back to his right, the head bowed a little like a horse looking down at
 // someone close, so from the play camera (above and behind Twinsen, whom he looks at) the neck reads upright and
@@ -170,6 +182,7 @@ function pose(M, alert, open, yaw, pitch, br, eye = 0) {
       const k = OPEN[n] ? ok(n) : 0;
       if (k > 0) _qa.slerp(quat(_qb, OPEN[n], mirror), k);
       b.quaternion.copy(_qa);
+      if (MEM_FOLD !== 1 && n.startsWith('mem')) b.scale.setScalar(MEM_FOLD + (1 - MEM_FOLD) * k);
     }
   }
   // the gaze: the turn shared along the neck (GAZE), the pitch at the head and the top of the neck
