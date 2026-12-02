@@ -66,7 +66,7 @@ check('graphics: shadows (not Low) and bloom (High only, not Balanced) match qua
 await page.close();
 
 // 3. a start with saved Low settings: no shadows, no bloom
-page = await open('', () => localStorage.setItem('sunshard_settings_v1', JSON.stringify({ quality: 'low' })));
+page = await open('?perf', () => localStorage.setItem('sunshard_settings_v1', JSON.stringify({ quality: 'low' })));   // (MENU-296: F9 answers with ?perf, ?dev, ?bench or the Performance Overlay switch on)
 r = await page.evaluate(() => { const G = window.game; return { q: G.settings.quality, sh: G.renderer.renderer.shadowMap.enabled, bl: G.renderer.bloom.enabled }; });
 check('graphics: a start with saved Low has no shadows or bloom', r.q !== 'low' || (!r.sh && !r.bl), r);
 

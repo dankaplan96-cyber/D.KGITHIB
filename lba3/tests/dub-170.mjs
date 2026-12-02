@@ -282,7 +282,7 @@ if (PACKED) {
 const gil = sample.find((x) => x.name === BLOCK);
 const later = await page.evaluate(async () => { const { t } = await import('/src/game/i18n.js'); return t('rs_pico_0'); });   // (a child's line: no file in any voice (P206: every later chapter is dubbed now))
 const S4 = await page.evaluate(async ([k, w, l]) => ({ missing: await T.say(k, w), later: await T.say(k, l) }), [gil.key, gil.words, later]);
-check(`4. a dubbed line whose sound is not there (${BLOCK}: ${PACKED ? 'not in the packs\' index and ' : ''}its file answered 404): that line is the Expressive voice, not silent; a later chapter's line (no file) is Expressive`, S4.missing.how.join() === 'expr' && S4.missing.plays === 0 && S4.missing.peak > 0.005 && S4.later.how.join() === 'expr', S4);
+check(`4. a dubbed line whose sound is not there (${BLOCK}: ${PACKED ? 'not in the packs\' index and ' : ''}its file answered 404): that line is silent, its words on screen (VOICE-302: never the Twinsunian babble among English voices); a line with no file is silent too`, /^silent:[a-z]+$/.test(S4.missing.how.join()) && S4.missing.plays === 0 && /^silent:[a-z]+$/.test(S4.later.how.join()), S4);
 
 // ---- 4b. a pack that fails; a pack that comes late (VOICE-PACKS)
 if (PACKED) {
@@ -298,8 +298,8 @@ if (PACKED) {
   packRule = { file, ms: 5000 }; await forget();
   const tooLate = await say();
   packRule = null; await page.waitForTimeout(3000); await forget();
-  check(`4b. a pack that fails (${file}, 404): its line plays from its own file; the pack 1.2 s late: still the dubbed file; 5 s late (past DUB_WAIT): the Expressive voice, not silent`,
-    failed.how.join() === 'real' && failed.file === x.name && viaFile && late.how.join() === 'real' && late.file === x.name && tooLate.how.join() === 'expr' && tooLate.peak > 0.005,
+  check(`4b. a pack that fails (${file}, 404): its line plays from its own file; the pack 1.2 s late: still the dubbed file; 5 s late (past DUB_WAIT): silent (VOICE-302), never the babble`,
+    failed.how.join() === 'real' && failed.file === x.name && viaFile && late.how.join() === 'real' && late.file === x.name && /^silent:[a-z]+$/.test(tooLate.how.join()),
     { line: x.name, failed: { how: failed.how, file: failed.file, viaFile }, late: { how: late.how, file: late.file }, tooLate: { how: tooLate.how, peak: tooLate.peak } });
 }
 

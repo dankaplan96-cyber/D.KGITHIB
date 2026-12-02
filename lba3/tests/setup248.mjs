@@ -14,6 +14,8 @@
 //      screen after it
 //   D  a quick Enter as it opens: nothing changed (the language English), the game starts; Esc on it: back to the
 //      title menu (New Game selected), nothing started, the autosave as it was; New Game again: straight into the game
+// MENU-296 (the user, 2.12): the default Quick Setup asks three things (tests/menus.mjs checks it); this suite checks the
+// seven-row screen it replaced, kept under ?menu296=old, so every open() here adds that switch.
 // ONLY=A|B|C|D (default ABCD); SHOTS=dir: the screen in English and Hebrew, keyboard and pad (tools: the sheet is made from them)
 import { launch, open, menu, checker } from './lib/boot.mjs';
 import { mkdirSync } from 'node:fs';
@@ -47,7 +49,7 @@ if (ONLY.includes('A')) {
   });
   const lastInView = () => ev(() => { const k = game.setup248.items().findIndex((e) => e.dataset.su === 'camDist'); game.menuSel = k; game.focusMenu(true); const p = document.querySelector('#setup .su-scroll').getBoundingClientRect(), r = document.querySelector('#setup [data-su="camDist"]').getBoundingClientRect(); const v = [Math.round(p.top), Math.round(p.bottom), Math.round(r.top), Math.round(r.bottom)]; game.menuSel = 0; game.focusMenu(true); return v; });
   const inView = (v) => v[2] >= v[0] - 1 && v[3] <= v[1] + 1;
-  await open(page, '?nocine');
+  await open(page, '?nocine&menu296=old');
   const boot = await ev(() => ({ due: game.settings.setupDue, btn: !!document.querySelector('#settings .menu [data-act="su_open"]'), screen: !!document.querySelector('#setup') }));
   check('A: a fresh profile (the default: on) is due the Quick Setup; Settings has its button; the screen is built hidden', boot.due === 1 && boot.btn && boot.screen && JSON.stringify(await shownList(ev)) === '["title"]', boot);
 
@@ -194,7 +196,7 @@ if (ONLY.includes('A')) {
   await key('Escape', 0.1); await key('Escape', 0.1);
 
   // ---- a second New Game: not again; the choices kept after a reload
-  await page.reload({ timeout: 180000 }); await open(page, '?nocine');
+  await page.reload({ timeout: 180000 }); await open(page, '?nocine&menu296=old');
   const r1 = await ev(() => [game.settings.camera, game.settings.setupSeen, game.settings.setupDue, document.querySelector('#title .menu button.sel') !== null]);
   await menu(page, 'new');
   if (await ev(() => game.screen === 'confirmnew')) { await page.click('#confirmnew [data-act="newyes"]'); await page.waitForFunction(() => window.game && !game.preparing && (game.state === 'play' || game.state === 'pause'), null, { timeout: 300000 }).catch(() => {}); }
@@ -207,14 +209,14 @@ if (ONLY.includes('A')) {
 if (ONLY.includes('B')) {
   const { browser, page } = await launch({ setup248: true });
   const ev = (f, a) => page.evaluate(f, a);
-  await open(page, '?nocine&setup248=old');
+  await open(page, '?nocine&setup248=old&menu296=old');
   const b0 = await ev((K) => ({ due: game.settings.setupDue, screen: !!document.querySelector('#setup'), btn: !!document.querySelector('[data-act="su_open"]'), items: game.settingsItems?.().length }), SET_KEY);
   await menu(page, 'new');
   await ev(() => { game.testFreeze = true; game.step(0.2); });
   const b1 = await ev((K) => [game.state, game.screen, game.room?.id, JSON.parse(localStorage.getItem(K)).setupDue, JSON.parse(localStorage.getItem(K)).setupSeen], SET_KEY);
   check('B: ?setup248=old: no Quick Setup screen or Settings button, nothing stored for it, New Game goes straight to play', !b0.due && !b0.screen && !b0.btn && b1[0] === 'play' && b1[1] === null && b1[2] === 'house' && b1[3] === undefined && b1[4] === undefined, { b0, b1 });
   // the same profile (its settings stored: a player from before) on the default: never shown on New Game
-  await page.reload({ timeout: 180000 }); await open(page, '?nocine');
+  await page.reload({ timeout: 180000 }); await open(page, '?nocine&menu296=old');
   const b2 = await ev(() => [game.settings.setupDue, !!document.querySelector('[data-act="su_open"]')]);
   await menu(page, 'new');
   if (await ev(() => game.screen === 'confirmnew')) await page.click('#confirmnew [data-act="newyes"]');
@@ -237,7 +239,7 @@ if (ONLY.includes('B')) {
 if (ONLY.includes('C')) {
   const { browser, page } = await launch({ setup248: true });
   const ev = (f, a) => page.evaluate(f, a);
-  await open(page, '');
+  await open(page, '?menu296=old');
   await menu(page, 'new');
   await ev(() => { game.testFreeze = true; game.step(0.1); });
   // before the film: the screen, the title's state, no film loading or running under it
@@ -278,7 +280,7 @@ if (ONLY.includes('D')) {
   {
     const { browser, page } = await launch({ setup248: true });
     const ev = (f, a) => page.evaluate(f, a);
-    await open(page, '?nocine');
+    await open(page, '?nocine&menu296=old');
     await ev(() => { game.menuSel = game.menuButtons().findIndex((b) => b.dataset.act === 'new'); game.focusMenu(); });
     await page.keyboard.press('Enter'); await ev(() => { game.testFreeze = true; game.step(0.05); });
     const d0 = await ev(() => [game.screen, game.state, document.querySelector('#setup .sel')?.dataset.act]);
@@ -294,7 +296,7 @@ if (ONLY.includes('D')) {
   {
     const { browser, page } = await launch({ setup248: true });
     const ev = (f, a) => page.evaluate(f, a);
-    await open(page, '?nocine');
+    await open(page, '?nocine&menu296=old');
     await ev(() => localStorage.setItem('lba3_save_v1', JSON.stringify({ v: 0, probe: 'kept' })));   // (a stand-in autosave: New Game asks first, and nothing may touch it before the game starts)
     await menu(page, 'new');
     const e0 = await ev(() => game.screen);

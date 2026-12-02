@@ -49,9 +49,9 @@ Object.assign(STR.en, {
   // the settings screen (SETTINGS-UI): pages, the fold, and the one-line hints under a few rows
   set_game: 'Game', set_controls: 'Controls', set_display: 'Display', set_sound: 'Sound', set_advanced: 'Advanced',
   set_keys: 'Keys', set_keys_go: 'Change', voice_vol: 'Voices', rebind_hint: 'Pick an action, then press its new key. Esc cancels.',
-  set_h_classic: 'Left and right turn Twinsen, as in LBA2.', set_h_modern: 'Twinsen walks the way you push.',
+  set_h_classic: 'Tank controls: Up walks forward, Left and Right turn him, as in LBA2.', set_h_modern: 'Twinsen walks the way you push.',
   set_h_autoctrl_on: 'Gamepad: Modern movement and the Free camera. Keyboard: Classic movement and the Follow camera.', set_h_autoctrl_off: 'The movement and camera you chose stay.',
-  set_h_cam_lba: 'Set shots follow Twinsen, as in LBA2.', set_h_cam_follow: 'Behind Twinsen\'s back; it turns with him.', set_h_cd: 'How close the camera is: the Follow camera behind him, and the view in the big rooms.', set_h_cam_free: 'Turn it with a right-drag, the right stick or {l} / {r}.',
+  set_h_cam_lba: 'A fixed camera angle for each place, as in LBA2.', set_h_cam_follow: 'The camera stays behind Twinsen.', set_h_cd: 'How close the camera is: the Follow camera behind him, and the view in the big rooms.', set_h_cam_free: 'Turn it with a right-drag, the right stick or {l} / {r}.',
   set_h_q_battery: 'On battery: power-saving rendering.',
   set_h_q_auto: 'Auto ({s}): chosen for this computer and power source in the first minute or so of play to hold {f} fps, then kept.',
   // (P137: Auto's profiles by name in Settings' line, engine/autoapply.js labelText; ', settling' while it evaluates)
