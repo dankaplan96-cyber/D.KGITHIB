@@ -11,7 +11,7 @@
 // w71_boss (it has gone), w71_recess, w71_lean, w71_lifted, w71_tick (his line as it first stands up to him).
 // Text: text/well71.js.
 import * as THREE from 'three';
-import { WL, strainerMesh } from '../wellworks.js';
+import { WL, strainerMesh, CH1291_OLD } from '../wellworks.js';
 import { createMiteRig, createEnemy } from '../enemies.js';
 import { touch, handTo } from './reach.js';
 import '../text/well71.js';
@@ -486,8 +486,14 @@ export class Well71 {
     if (!n || n.lit || f.sendellHeard) return;
     f.w71_nodes = (f.w71_nodes || 0) | (1 << i);
     this.ch.lightNode(n);
-    if (R.nodes.every((m) => m.lit)) { f.pr_growth = true; f.pr_pool = true; this.ch.pending = { t: 1.3, fn: () => { if (!f.sendellHeard) this.ch.startSendell(); } }; }
+    if (R.nodes.every((m) => m.lit)) { f.pr_growth = true; f.pr_pool = true; this.callSendell(); }
     else this.game.save(false);
+  }
+  // the third awake: Sendell's call 1.3 s on (in play). CH1-291: only while he is still down here (out of the well, the
+  // call waits for him: update arms it again)
+  callSendell() {
+    const f = this.f;
+    this.ch.pending = { t: 1.3, fn: () => { if (!f.sendellHeard && (CH1291_OLD || this.here())) this.ch.startSendell(); } };
   }
   throwHook() {
     const f = this.f;
@@ -564,6 +570,9 @@ export class Well71 {
       if (this.inRecess() && !f.w71_recess && g.state === 'play') { f.w71_recess = true; this.ch.chain([['hero', 'pr_cave_2']], () => { if (pm.ph === 'rest' || pm.ph === 'knock') return; this.rephase(1.5); }); }
       if (!f.w71_lean && H.x > 2.5 && pm.ph === 'low' && pm.u > T_LOW + 0.8 && g.state === 'play') { f.w71_lean = true; f.pr_growth = true; this.ch.chain([['hero', 'w71_lean']], () => { g.updateObjective(); g.save(false); }); }
       this.ch.nudge(dt, 'w71ball', this.inRecess(), 22, 'w71_nudge_ball', { ball: g.hud.kref('ball') });
+      // CH1-291: the three awake and no call on its way (a save made in the second before it, loaded; a load clears the
+      // chapter's pending call): it is made again, or the woken crystals stood with nothing left to strike
+      if (!CH1291_OLD && !this.ch.pending && g.state === 'play' && this.R.nodes?.length && this.R.nodes.every((n) => n.lit)) this.callSendell();
     }
     if (pm.ph === 'low') { f.pr_pool = true; }
   }
