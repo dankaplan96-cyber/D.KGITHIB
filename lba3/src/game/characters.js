@@ -1775,6 +1775,45 @@ function irisOf(cols) {
   }
   return out;
 }
+// EYES-304 (a tester, 2.12: Twinsen's pupils showed over his eyelids as he talked with the harbour's Grobo): the gaze
+// (rig.js _gazeStep) slides the iris and pupil straight up the eye by up to 5 % of its width, with no change in depth;
+// on an eye whose upper lid is part of its own mesh (Twinsen's: a skin cap over the top half), the iris met the lid's
+// curve past a third of that and stood in front of it, which a tall speaker's head (a Grobo's, ~0.5 m over his) asks
+// for. The largest upward slide (m) at which no iris vertex that the lid hides, or that lies clear of it, at rest comes
+// out in front of it; Infinity where nothing does (every other model's eyes: their pupils on their iris, nothing over
+// them). Read from the eye's own triangles once per model: the "lid" is any triangle neither iris nor the eye's white.
+// ?eyes304=old: the full slide, as before.
+const EYES304_OLD = typeof location !== 'undefined' && /[?&]eyes304=old\b/.test(location.search);
+function irisUpOf(pos, col, idx, w) {
+  const n = pos.length / 3, iris = new Uint8Array(n);
+  for (const i of idx) iris[i] = 1;
+  const lum = (i) => (col[i * 3] + col[i * 3 + 1] + col[i * 3 + 2]) / 3;
+  let white = 0;
+  for (let i = 0; i < n; i++) if (!iris[i]) white = Math.max(white, lum(i));
+  const lid = [];
+  for (let t = 0; t + 2 < n; t += 3) if (!iris[t] && !iris[t + 1] && !iris[t + 2] && lum(t) < white - 20) lid.push(t);
+  if (!lid.length) return Infinity;
+  const zAt = (x, y) => {   // the lid's front-most depth over (x, y); -Infinity where no lid triangle covers it
+    let best = -Infinity;
+    for (const t of lid) {
+      const ax = pos[t * 3], ay = pos[t * 3 + 1], bx = pos[t * 3 + 3], by = pos[t * 3 + 4], cx = pos[t * 3 + 6], cy = pos[t * 3 + 7];
+      const d = (by - cy) * (ax - cx) + (cx - bx) * (ay - cy);
+      if (Math.abs(d) < 1e-12) continue;
+      const l1 = ((by - cy) * (x - cx) + (cx - bx) * (y - cy)) / d, l2 = ((cy - ay) * (x - cx) + (ax - cx) * (y - cy)) / d, l3 = 1 - l1 - l2;
+      if (l1 < -1e-6 || l2 < -1e-6 || l3 < -1e-6) continue;
+      const z = l1 * pos[t * 3 + 2] + l2 * pos[t * 3 + 5] + l3 * pos[t * 3 + 8];
+      if (z > best) best = z;
+    }
+    return best;
+  };
+  const watch = idx.filter((i) => { const z0 = zAt(pos[i * 3], pos[i * 3 + 1]); return z0 === -Infinity || pos[i * 3 + 2] - z0 < -1e-4; });
+  const full = w * 0.05, STEPS = 20;
+  for (let s = 1; s <= STEPS; s++) {
+    const dy = full * s / STEPS;
+    if (watch.some((i) => { const z = zAt(pos[i * 3], pos[i * 3 + 1] + dy); return z > -Infinity && pos[i * 3 + 2] > z + 1e-4; })) return full * (s - 1) / STEPS;
+  }
+  return Infinity;
+}
 function polyCharacter(L, def, P) {
   const gk = L.recolor ? L.poly + L.recolor.key : L.poly;
   const pg = (polyGeo[gk] ??= polyGeometry(def, P, L.recolor, L));
@@ -1802,7 +1841,10 @@ function polyCharacter(L, def, P) {
     geo.computeVertexNormals();
     g.add(new THREE.Mesh(geo, polyEyeMat));
     bones[E2[0].bone].add(g);
-    if (irisIdx.length && irisIdx.length < pos.length / 3) g.userData.iris = { idx: irisIdx, base: Float32Array.from(pos), w: eyeW };
+    if (irisIdx.length && irisIdx.length < pos.length / 3) {
+      g.userData.iris = { idx: irisIdx, base: Float32Array.from(pos), w: eyeW };
+      if (!EYES304_OLD) g.userData.iris.up = P._irisUp304 ??= irisUpOf(pos, col, irisIdx, eyeW);   // (EYES-304: once per model)
+    }
     var eyes = [g];
   } else var eyes = P.eyes.map((e) => {
     const g = new THREE.Group();
@@ -1814,7 +1856,10 @@ function polyCharacter(L, def, P) {
     g.add(new THREE.Mesh(geo, polyEyeMat));
     bones[e.bone].add(g);
     const ii = irisOf(e.col), xs = e.pos.filter((_, i) => i % 3 === 0);
-    if (ii.length && ii.length < e.pos.length / 3) g.userData.iris = { idx: ii, base: Float32Array.from(e.pos), w: Math.max(...xs) - Math.min(...xs) };
+    if (ii.length && ii.length < e.pos.length / 3) {
+      g.userData.iris = { idx: ii, base: Float32Array.from(e.pos), w: Math.max(...xs) - Math.min(...xs) };
+      if (!EYES304_OLD) g.userData.iris.up = ((P._irisUp304e ||= {})[P.eyes.indexOf(e)] ??= irisUpOf(e.pos, e.col, ii, g.userData.iris.w));   // (EYES-304)
+    }
     return g;
   });
   const rig = finishRig(L, def, root, mesh, bones, eyes);
