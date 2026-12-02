@@ -93,7 +93,7 @@ export class P68Story extends ChapterBase {
     if (!z?.present || !h || Math.hypot(z.pos.x - h.x, z.pos.z - h.z) > 4.5) { this._sendT = 0; return; }
     if ((this._sendT = (this._sendT || 0) + (dt || 0)) < 0.25) return;   // (a beat after her own last line)
     this._sendT = 0; f.p68_sent = true;
-    z.engage?.();   // (held on her mark for it, as the island's people are: she is on her round in the house)
+    z.engage?.();   // (a walker's hold, as for the island's people; a no-op for Zoé: her house round pauses anyway while she talks, roomlife.js)
     this.chain([['zoe', 'p68_zoe_send']], () => { z.release?.(); g.save(false); });
   }
 

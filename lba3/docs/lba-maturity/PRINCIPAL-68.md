@@ -129,7 +129,8 @@ the lighthouse cliffs; Hessa says he went back for the last one.)
   `ch8.js` and `index.js` are untouched, so the main story without the switch is unchanged.
 - It plays once, when he stands by Zoé with nothing else going on: right after her first talk, or the next time he passes
   her. Not after Vesk's broadcast (`c8_vesk`: the ship is the errand then, the three days have begun), and not if he has
-  already met the families, and never inside the lane thread's scenes (`laneline.js`). Zoé is held on her mark for it.
+  already met the families, and never inside the lane thread's scenes (`laneline.js`). She stops and faces him while she says it, as in the
+  chapter's own conversations (her house round pauses while she talks, `roomlife.js`).
 - "When you can" keeps it optional beside the shelters; it names no time of day and adds no deadline.
 - New flag `p68_sent` (default off; an old save has none and gets the line the next time he is by Zoé in chapter 8).
 
