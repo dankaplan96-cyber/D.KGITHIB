@@ -1437,3 +1437,8 @@ Report in `docs/lba-maturity/ZEELICH-PERF-114.md` (each figure labelled with the
 `captures/order-114/`. On `local/order-114`. No code changes in this order; if you find the cause, name the file and line.
 
 **Paste line for the user:** "בצע קודם את הוראה 114 מ־CLOUD_ORDERS.md (זיליך במדיום על הכרטיסים האמיתיים), ואחריה 111, 112, 113, 101, 106, 107 ו־100"
+
+## 2.12.2026, later: v213, the pier pocket closed in the cloud (PIER-301)
+- ORDER-111 item 3 (the pier pocket, -127.14, 49.44) is done: it lies inside STUCK-288's lip guard, unreachable in play;
+  put there, the last net now lifts him over the rail onto the deck after 2 s (`?stuck301=old` for the A/B). STUCK-SWEEP
+  4h. No need to re-check it; if your pier probe still shows a hold on v213 or later, say so in your next report.
