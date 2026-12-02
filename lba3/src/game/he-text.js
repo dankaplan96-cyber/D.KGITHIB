@@ -3166,6 +3166,14 @@ Object.assign(STR.he, {
   fr_j_give: 'להראות את המעורר הגדול למנהל העבודה מוט.',
 });
 
+// ---- he/gpuhint297.js
+// Hebrew for ../gpuhint297.js (HE-TEXT, docs/lba-maturity/HE-TEXT.md): same keys, same placeholders. A key missing here
+// shows the English.
+
+Object.assign(STR.he, {
+  gh297_igpu: 'הדפדפן משתמש בגרפיקה המובנית ({gpu}). אם יש במחשב גם כרטיס NVIDIA או AMD: הגדרות Windows ← תצוגה ← גרפיקה ← הדפדפן ← ביצועים גבוהים, ואז להפעיל מחדש את הדפדפן.',
+});
+
 // ---- he/hamlife.js
 // Hebrew for ../hamlife.js (HE-TEXT, docs/lba-maturity/HE-TEXT.md): same keys, same placeholders, same number of
 // entries in a list. A key missing here shows the English.

@@ -22,6 +22,7 @@ import { Perf, gpuQuality, oldGpuQuality, integratedGpu, startupMark, startupRep
 import { Bench } from './engine/bench.js';
 import { FitWatch } from './engine/autofit.js';
 import { AutoApply } from './engine/autoapply.js';
+import { gpuHint297 } from './game/gpuhint297.js';   // (GPUHINT-297: the once-per-GPU note on built-in graphics)
 import { RefreshMeter, limitRefreshes, EvenPace, paceBudgetMs } from './engine/pace.js';
 import { FarCull, BlobBatch, BoxCull, MW, FOGCULL, setFogCull, CASTER_ONLY } from './engine/drawcull.js';
 import { BLOBS, PLANT_VIEW, armClearWarm, armClearWarmed } from './engine/rig.js';
@@ -1904,7 +1905,8 @@ class Game {
     if (this.state === 'pause' && s !== 'pause' && !this._inAct && this.screen) { this.pausedFrom = s; return; }
     const was = this.state;
     this.state = s;
-    if (s !== was) startupMark(s === 'play' ? 'play' : 'state ' + s);   // (STABILIZATION: the start trace's phases: perf.js)
+    if (s !== was) startupMark(s === 'play' ? 'play' : 'state ' + s);
+    if (s === 'play' && was !== 'play' && !this._gh297) gpuHint297(this);   // (GPUHINT-297)   // (STABILIZATION: the start trace's phases: perf.js)
     // back in control: forget presses made during dialogue / menus, and give a beat before enemies attack
     if (s === 'play' && was !== 'play' && this.hero) { this.hero.combat?.reset(); this.input?.clearEdges(); if (was === 'dialog' || was === 'cutscene' || was === 'found') this.combatDir?.calm(0.6); this.endAct(); }
     if (s !== 'play') { this.targeting?.hide(); this._swapT = -1; }   // (a swap key held into a dialogue never acts after it)
