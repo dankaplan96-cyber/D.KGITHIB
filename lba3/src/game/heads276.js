@@ -57,6 +57,8 @@ const f32 = (x) => Math.fround(x);   // (positions as the GPU buffer holds them:
 const NECK_ROWS = [1 / 3, 2 / 3];   // (the strip cut at these fractions of its height)
 const LIP_UP = 0.010, LIP_OUT = 1.045, LIP_SHADE = 0.8;
 export function neck246(P0, name = '') {
+  if (P0.neck112) return P0;   // (ORDER-112: a model rebuilt with its own neck (cast_poly.py F112: the soft bend, the taller collar, the skin
+  //  sleeve inside it) is joined already; this pass on it reopened the collar's top under the chin)
   const ti = P0.bones.indexOf('torso'), hi = P0.bones.indexOf('head');
   if (ti < 0 || hi < 0) return P0;
   const nv0 = P0.pos.length / 3;
