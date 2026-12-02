@@ -15,7 +15,7 @@ import { Environment } from './engine/environment.js';
 import { W260 } from './engine/water260.js';   // (WATER-260, ?water260=1 only)
 import { Weather, weatherEnabled } from './game/weather.js';
 import { AudioEngine } from './engine/audio.js';
-import { WATER_FLOOR, NOTCH284 } from './engine/physics.js';   // (CRIT-263: heartSpot, a phase heart's landing off the sea)
+import { WATER_FLOOR, NOTCH284, STUCK287_OLD } from './engine/physics.js';   // (CRIT-263: heartSpot, a phase heart's landing off the sea)
 import { prefetchTitleMusic, MOODS } from './engine/music.js';
 import { driveMouth, setVoiceMode } from './engine/voice.js';
 import { Perf, gpuQuality, oldGpuQuality, integratedGpu, startupMark, startupReport } from './engine/perf.js';
@@ -1787,10 +1787,14 @@ class Game {
   // stops him, he is put on the nearest spot within 3 m that is clear of it all, on the same floor, reached in a
   // straight line through nothing but what he already stood in; none: he stays (jetpack.js afterLoad still rescues a
   // centre inside something). Returns true when he was moved.
+  // (STUCK-287: a save made where he stood held in the rock trough at Citadel (-60.8, -83.4) loaded him inside the unseen
+  //  wall that fills it now (cliffs.js rockFootColliders, `outAnyFloor`), with no floor within 0.3 m of his height round
+  //  it and nothing else to take him out: in such a wall any floor will do. ?stuck287=old: the same floor only)
   unwedge() {
     const P = this.physics, h = this.hero, p = h.pos, r = h.radius || 0.4, y = p.y;
     if (!Number.isFinite(p.x + p.y + p.z) || P.overlapAt(p.x, p.z, y, r) < 0.03) return false;
     const start = P.near(p.x, p.z).filter((c) => P.stops(c, y) && P._inside(c, p.x, p.z, 0));
+    const anyFloor = !STUCK287_OLD && start.some((c) => c.outAnyFloor);
     const through = (x, z) => {
       const d = Math.hypot(x - p.x, z - p.z), n = Math.ceil(d / 0.1);
       for (let i = 1; i < n; i++) {
@@ -1802,7 +1806,7 @@ class Game {
     for (let d = 0.2; d <= 3.01; d += 0.2) for (let k = 0; k < 24; k++) {
       const a = (k * Math.PI) / 12, x = p.x + Math.sin(a) * d, z = p.z + Math.cos(a) * d;
       const gi = P.groundInfo(x, z, y + 0.3);
-      if (Math.abs(gi.h - y) > 0.3 || (gi.h < -0.35 && !gi.brick)) continue;
+      if ((!anyFloor && Math.abs(gi.h - y) > 0.3) || (gi.h < -0.35 && !gi.brick)) continue;
       if (this.room && !this.room.outdoor && !this.onRoomFloor(this.room, { x, z })) continue;
       if (this.room?.bounds?.length && !this.room.bounds.some((b) => x > b.x0 + 0.3 && x < b.x1 - 0.3 && z > b.z0 + 0.3 && z < b.z1 - 0.3)) continue;
       if (P.overlapAt(x, z, gi.h, r + 0.05) > 0 || !through(x, z)) continue;

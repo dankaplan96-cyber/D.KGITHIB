@@ -654,7 +654,8 @@ export function rockFootColliders(mesh, terrain, physics, { cell = 0.33, slope =
   //  stood on, he walks along the rim. Tried and dropped: the cells filled to the rock's drawn top floated him up to
   //  0.54 m over its sloping face (tests/feet-on-surface); the flat shelf as a floor with only the face walled left him
   //  under the rim's steep lip, which he could not walk back up. Only in this rect: a trough fill everywhere was tried
-  //  in STUCK-285 and dropped. ?stuck287=old: open)
+  //  in STUCK-285 and dropped. A save made in the trough loads him out onto any floor round it (outAnyFloor: main.js
+  //  unwedge). ?stuck287=old: open)
   const walls287 = [];
   if (!STUCK287_OLD) for (const [x0, x1, z0, z1] of TROUGH287) {
     const wall = new Map();
@@ -672,7 +673,7 @@ export function rockFootColliders(mesh, terrain, physics, { cell = 0.33, slope =
       for (let s = 0; s < list.length;) {
         let e2 = s;
         while (e2 + 1 < list.length && list[e2 + 1] === list[e2] + 1) e2++;
-        walls287.push({ type: 'box', x: (list[s] + list[e2] + 1) / 2 * cell, z: (jj + 0.5) * cell, hw: (list[e2] - list[s] + 1) * cell / 2, hd: cell / 2, rot: 0, top: hi + WALL287, bottom: lo - 1, noStand: true, seeThrough: true, noBall: true, camSkip: true, noCamOcc: true, fill: true });
+        walls287.push({ type: 'box', x: (list[s] + list[e2] + 1) / 2 * cell, z: (jj + 0.5) * cell, hw: (list[e2] - list[s] + 1) * cell / 2, hd: cell / 2, rot: 0, top: hi + WALL287, bottom: lo - 1, noStand: true, seeThrough: true, noBall: true, camSkip: true, noCamOcc: true, fill: true, outAnyFloor: true });
         s = e2 + 1;
       }
     }

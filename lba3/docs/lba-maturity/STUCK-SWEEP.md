@@ -441,7 +441,8 @@ frame. Jumps and walks out were driven by keys (Athletic + Space, Up held or not
 - (-61.39, -83.39), (-60.79, -83.34), (-59.83, -83.43), the trough: three rows of ground too steep to stand on run from
   the plateau's rim (15.8) down 1-2.5 m under a rock drawn as a shelf at 15.6 that falls to the lower rock (14.4). He
   stepped off the rim, slid under the shelf to the lower rock's foot and stopped there at 22-50°.
-- (-41.5, -85.5), a known spot not asked for: the same push-out refusal as -124.5 (gone with that fix alone).
+- (-41.5, -85.5), a known spot not asked for (HELD at 27° between two toe cells): cause not traced. Only the `move()`
+  change below acts there (source), and the patch A/B goes 1 → 0.
 
 **Fixes.**
 - `physics.js move()`: when the push is refused and he stands more than 5 cm inside a solid that stops him, the push
@@ -452,6 +453,7 @@ frame. Jumps and walks out were driven by keys (Athletic + Space, Up held or not
   tallest top, so a jump off a top cannot clear them.
 - `cliffs.js rockFootColliders`: in that one rect, each steep cell without rock is an invisible wall 1.9 m over the
   highest ground round it (rim 15.92, top 17.82): three boxes, 3.30, 2.97 and 2.64 m by 0.33 m. Never stood on.
+- `main.js unwedge`: a save inside that wall loads him onto any floor round it (above).
 - All fills are invisible colliders (`seeThrough`, `noBall`, `camSkip`, `noCamOcc`); no rock or prop moved.
 
 **Counts** (full Citadel, `SAMPLESMAX=20000`, all 12,617-12,619 samples):
@@ -475,6 +477,16 @@ in from 0.4-0.8 m); the full sweep and the patches do.
 wall's corner (contact only); the 7 tried walked out on the first key. Pier: 96 jumps off the three tops (8 ways, Up held
 or not, two run-ups); 34 distinct ends, all walked out by keys. None crossed the rail guard or entered the corner.
 
+**Old saves and drops from above.** A save is the last safe spot: one made at each old stop (the spot set as that, then
+the load path, `snapshot` and `applySave`) loaded him at the pier, the toe wall and -41.5 clear, and walked out. In the
+trough it first loaded him inside the new wall (no floor within 0.3 m of his height round it, `unwedge` kept him, and
+`jetpack.js afterLoad` skips see-through solids): held, or out only by a jump. Now `main.js unwedge` takes any floor
+round a wall marked `outAnyFloor` (the trough's only): the five trough stops load 1-2 m east or west on the rock and
+walk out on the first key. Dropped from just over the walls' tops (a hop-pack's way in, `JET.cap` 2.4 m), at 25 points
+over the trough walls and their seams and 7 over the pier's rail and corner: he always came down outside them, and
+every end walked out (one at the pier, outside the rail on the coping's lip, only by an Athletic jump: the pier-wide
+lip below).
+
 **Tried and dropped** (the trough):
 - the steep cells filled to the rock's highest drawn point: `feet-on-surface` FAILed, a 1.32 × 0.33 m top floating
   0.54 m over the sloping face (-60.735, -83.34);
@@ -495,15 +507,19 @@ lower rock stays reachable from the east. `rockFootColliders` adds three boxes; 
 - Other areas were not swept: the push-out change is in `move()` for every area, but no other area was run.
 
 **Known list** (Citadel 27 → 19), by 4b/4d's rule (full sweep: nothing within 0.6 m; `PROBE`: nothing with the change;
-the escape sweep or patch finds it): dropped (-61.39, -83.39), (-60.79, -83.5), (-59.83, -83.43), (-124.5, -75.5),
+a fill within 1.2 m, or a toe cell in the pair as in 4d; here also the escape sweep or patch finds it): dropped
+(-61.39, -83.39), (-60.79, -83.5), (-59.83, -83.43), (-124.5, -75.5),
 (-125.91, 50.91), (-126.11, 49.95) (the -126.02 stop), (-41.5, -85.5), and (-59.27, -83.77) (0.66 m from the -59.83 stop;
-neither full sweep nor `PROBE` finds it). None added. The after report re-classified against the new list: no new stop.
+neither full sweep nor `PROBE` finds it, in either mode; the new wall stands 0.31 m off: 4b's own clause). None added.
+The after report re-classified against the new list: no new stop.
 
 **Tests** (automated runtime only, SwiftShader):
 - the two full Citadel sweeps, above: PASS (the escape run against the new list shows exactly the 7 dropped);
 - `PROBE` both modes, the patches and key tries, above;
-- `feet-on-surface ONLY=citadel`: FAIL on the first trough fill (above), PASS on the final build;
-- `chapter1.mjs`: 36/36 PASS (6 captures written, not reviewed);
+- `feet-on-surface ONLY=citadel`: run twice: FAIL on the first trough fill (above), PASS on the wall (the `outAnyFloor`
+  flag added after it changes no geometry);
+- `chapter1.mjs`: 36/36 PASS (6 captures written, not reviewed), run before the `unwedge` change (load path only, and
+  only inside the trough wall);
 - module parse: bad = 0.
 
 **Retest**: `SERVE=1 ONLY=citadel SAMPLESMAX=20000 MAXMS=1500000 node tests/stuck-sweep.mjs` (add
