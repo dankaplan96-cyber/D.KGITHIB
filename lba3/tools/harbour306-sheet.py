@@ -13,6 +13,9 @@ ROWS = [
     (4, 'the east inner corner, the dome platform\'s face (x -91.3) on the right, camera (-95, 2.5, 47.5)'),
     (5, 'from the land: the coping and the FENCE-305 fence on it, camera (-101, 7, 40)'),
     (6, 'the west corner from above, camera (-104.5, 9, 46.5)'),
+    (7, 'from the land, the west end over the quay (its wall top stands over the quay paving, as before), camera (-104, 4.5, 40.5)'),
+    (8, 'not changed: the trading house ground\'s south face (z 51), a thin rock line at the water, camera (-85, 3, 58)'),
+    (9, 'not changed: the quay\'s south face (z 54), camera (-112, 3, 61)'),
 ]
 W, H, CAP, GAP = 560, 315, 22, 6
 try:
