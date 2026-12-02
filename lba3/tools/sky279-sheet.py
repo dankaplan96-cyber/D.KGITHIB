@@ -7,9 +7,10 @@ import json, os, sys
 from PIL import Image, ImageDraw, ImageFont
 
 D, OUT = sys.argv[1], sys.argv[2]
-ROWS = (sys.argv[3] if len(sys.argv) > 3 else 'zeelich-dusk,zeelich-dusk-up,zeelich-night,zeelich-night-up,zeelich-noon,dawn,dawn-sun,noon,title-dawn,title-noon,title-noon-up').split(',')
+ROWS = (sys.argv[3] if len(sys.argv) > 3 else 'zeelich-dusk,zeelich-dusk-up,zeelich-night,zeelich-night-up,zeelich-noon,zeelich-harbour-noon,zeelich-harbour-night,dawn,dawn-sun,noon,title-dawn,title-noon,title-noon-up').split(',')
 NAMES = {'dawn-sun': 'dawn from the pier, towards the rising sun', 'zeelich-dusk': 'Zeelich: the sky pier in the blue hour', 'zeelich-night': 'Zeelich at night, towards its moon',
          'zeelich-noon': 'Zeelich by day', 'zeelich-dusk-up': 'Zeelich, blue hour: camera tipped up (the dome)', 'zeelich-night-up': 'Zeelich, night: camera tipped up (the dome)',
+         'zeelich-harbour-noon': 'Zeelich: Knartas harbour (its sea) by day', 'zeelich-harbour-night': 'Zeelich: Knartas harbour at night',
          'title-dawn': 'the title fly-over at dawn', 'title-noon': 'the title fly-over at noon', 'title-noon-up': 'the title at noon: camera tipped up (its clouds)','dawn': 'dawn from the pier, south over the sea', 'noon': 'noon, the pier towards the lighthouse', 'golden': 'the golden hour, the same view',
          'sunset': 'sunset from the pier', 'blue': 'the blue hour, towards the lighthouse', 'night': 'night, towards the lighthouse', 'night-lh': 'night, towards the lighthouse', 'title-sunset': 'the title fly-over at sunset', 'title-night': 'the title fly-over at night',
          'rain': 'the pier in the rain (noon)', 'zeelich': 'Zeelich: the landing at sunset', 'zeelich-night': 'Zeelich at night'}
