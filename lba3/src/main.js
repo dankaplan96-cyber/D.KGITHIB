@@ -4226,8 +4226,8 @@ const TITLE_VIEW = (() => {
 // picture and animation keep moving (the last item of a slice may run past it: one texture, one piece). `list` null:
 // fn() is called until it returns false. Each slice's ms goes to game.loadTimes.slices[name]
 const SLICE_MS = 30, SHADOW_KINDS = 3, GEO_PARTS = 4, FIRST_DRAW_PARTS = 4;
-// (PERF-284: Citadel's chamfer pass at startup, longer slices than SLICE_MS: a paint there waited up to ~80 ms on this
-//  test machine while the early shaders compiled, so 30 ms slices made the pass take 2.5 s from start to end, not 0.4)
+// (PERF-284: Citadel's chamfer pass at startup, longer slices than SLICE_MS: in two of four test boots a paint there
+//  waited ~80 ms (cause not identified), so 30 ms slices made the pass take 2.5 s from start to end for under 0.8 s of work)
 const FILL_SLICE_MS = 100;
 async function sliced(list, fn, name) {
   const S = (window.game?.loadTimes?.slices ?? (sliced.out ??= {})), rec = (S[name] ??= []);

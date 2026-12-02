@@ -132,6 +132,9 @@ same with the sky running at the game's own rate from 0.86 (inside dusk) gave th
 | Zeelich at dusk, all buffer bytes a frame (walking a 3 m square; probe's FARSUM) | 124.6 KB | 69.1 KB (updates in 81 of 120 frames) |
 | **the sky blending dusk → night** (running from 0.895): far-pool bytes a frame | 83.7 KB | **83.7 KB** (every lamp's strength changes each frame: whole sums, 360 in 240 frames) |
 
+(PERF-284: the blends are cut since, see the PERF-284 section; this run of PERF-281 had no `weather=1`, which an
+automated browser needs for the sky to run, so its blend row is to be read with that caveat.)
+
 So the saving holds while the sky holds a state (dusk 0.845–0.88, night 0.91–0.95 of the day), not while it blends from
 one to the next (sunset → dusk → night → dawn), when every lamp's strength follows the night's gain each frame. Making
 the blends cheap too needs the common gain as a uniform of the far pools' shader (the lattice then changes only with the
@@ -165,13 +168,13 @@ In order of expected value for the player, each needing the measurement named be
    engineer's presets.
 3. **The sea in the flight and on Low-end Medium** (if 1 shows it): the seabed, caustics and glitter on High only, Medium
    keeping the shore and ripples (WATER-260 already has a quality switch, `W260.q`).
-4. **The far pools in Zeelich** cover 45 % of the screen in a blended pass: draw only the lattice cells within the
+4. **The far pools in Zeelich** (PERF-284: the blends' uniform done; the band does not exist, that 45 % is real light) cover 45 % of the screen in a blended pass: draw only the lattice cells within the
    view's distance band where they add light (a cheap index range, the lattice is already per lamp), or fold them into
    the term's band further out. And the sky's blends: the night's common lamp gain as a uniform of the far pools' shader,
    so the lattice is not re-sent whole each frame while dusk turns to night (§3.1).
    Also for hardware: §3.1 trades 2 whole `bufferSubData` calls for 4–8.5 partial ones a frame; whether several small
    updates beat one whole one on ANGLE/D3D11 is for the user's GPUs to show.
-5. **NOTCHES-275 at startup** (0.6–1.0 s in one block for Citadel): candidates in order of safety: (a) run Citadel's pass
+5. **NOTCHES-275 at startup** (0.6–1.0 s in one block for Citadel; PERF-284: (a) done, (b) tried and rejected): candidates in order of safety: (a) run Citadel's pass
    in slices across the startup's steps like the batches (ARRIVAL-STEPS' generator pattern), so it never blocks a paint;
    (b) bounding-circle pre-tests before `sd` in `free0`/`sharpBy`/`tips` (exactly safe, ~10–15 % by the profile); (c)
    bake the fills with the area (they depend only on the built solids). Any of these needs the fingerprint of
@@ -192,7 +195,7 @@ In order of expected value for the player, each needing the measurement named be
 
 ## 6. What remains unverified
 - Every GPU time (items 3–6 and the upload saving's frame-time effect) on real hardware.
-- The far pools during the sky's blends (unchanged, §3.1).
+- The far pools during the sky's blends (unchanged, §3.1; cut by PERF-284).
 - The voice packs' download timing and the session memory trend (no packs in this checkout, no audio in headless runs).
 - The opening film, combat and transitions were not part of this pass's four places.
 
@@ -290,9 +293,12 @@ alternating runs 175 against 188 ms (all solids) and 116 against 113 ms (keepGap
 135 ms. The skips fall where `sd` is cheap. The costly calls (the chamfer's `end` walk and its lattice, close to both
 solids) cannot be skipped. Taken out: physics.js keeps only the generator.
 
-**Slice length.** 30 ms slices (the loading screen's `SLICE_MS`) were tried first. Where the machine was loaded, each
-paint waited ~80 ms (the early shaders compiling in the GPU process), so the pass took 2.5 s from start to end for
-up to 0.8 s of its own work (two boots of four). 100 ms slices keep a paint at least every ~0.1 s, with 4–8 paints.
+**Slice length.** 30 ms slices (the loading screen's `SLICE_MS`) were tried first. In two boots of four each paint
+waited ~80 ms, so the pass took 2.5 s from start to end for up to 0.8 s of its own work. The cause was not identified:
+it did not follow the machine's load (2,555 ms at load 5–7 and 2,525 at 3.9, but 549 at 6.9 and 357 at 2.6); the early
+shaders compiling in the GPU process at that point is a guess, not measured. 100 ms slices keep a paint at least every
+~0.1 s with 4–8 paints, so such waits cost at most ~8 × 80 ms; measured in one boot (n = 1, load 3.7), where no slow
+paint happened. Start to end under the slow condition is not measured with 100 ms slices.
 
 **Measured** (`tools/perf284-notch.mjs`; Citadel's pass at startup, 167 fills):
 
@@ -307,7 +313,8 @@ up to 0.8 s of its own work (two boots of four). 100 ms slices keep a paint at l
 | **100 ms slices (kept)** | 3.7 | **4 (108)** | 344 | **371** | 33.1 s |
 
 Page start to title follows the machine's load (the build's other steps include blocks of 4–14 s here). It is listed,
-not compared. The pass's longest block goes from all of it (0.36–0.97 s in PERF-281's boots and here) to ~0.1 s.
+not compared. `game.fillsMs` now includes the paints between slices; `game.fillsBusy` is the figure to compare with
+§1 L3's (the tools `perf281-probe` and `perf281-notches` print `fillsMs`). No test or estimate reads either. The pass's longest block goes from all of it (0.36–0.97 s in PERF-281's boots and here) to ~0.1 s.
 
 **The same fills.**
 - `tools/perf281-notches.mjs`, unchanged: `3faa9952:26309` (222 fills), as before the change.
