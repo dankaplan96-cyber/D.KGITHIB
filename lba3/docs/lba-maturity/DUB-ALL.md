@@ -773,3 +773,98 @@ a later `dub.mjs pack`.
 - Not started: the bump barks (`rb_`) and the children's play (`rp_`).
 
 **Not checked:** how any re-rendered line sounds (nothing was listened to).
+
+## DUBMAP-283 / next month (2.12): the shared lines, and the whole gap priced
+
+No ElevenLabs call was made and no key was read. This section covers code and data only. No new English or Hebrew
+text was added.
+
+**The mapping.** A bump bark (`rb_`) or a children's play line (`rp_`) can be said by any of several residents. Rendering
+one file per speaker would cost a render for every resident who might say it. Instead there is one file per **cast
+voice** and words:
+- `dub-lines.json` `shared` names each such line and who may say it. A group is read from the source:
+  - the street rosters in `walkrounds.js`: Citadel, Zeelich and Kesh;
+  - `townbusy.js` `KIDS` and `OLD`;
+  - what each resident's round has them carry.
+- The rules:
+
+  | Lines | Who may say them |
+  |---|---|
+  | `rb_kid_*` | children |
+  | `rb_old_*` | the old |
+  | `rb_adult_*` | everyone else |
+  | `rb_crate`, `rb_basket`, `rb_can`, `rb_sack` | whoever carries that thing |
+  | `rp_tag_*`, `rp_gulls` | children |
+  | `rp_well_*` | any Citadel resident |
+
+  `townplay.js` `wellJoy` has whoever stands near the well cheer, adults included. So the well lines are in every
+  Citadel voice, not only the children's.
+- `dub.mjs` `sharedLines()` makes each entry `<key>@voice-<voice>` with speaker `@<voice>`, for example
+  `rb_adult_0@voice-sarah`. Residents who share a voice share the file: Maro and Sefa are both `@sarah`. Lines with the
+  same words in the same voice make one file: `rp_tag_0` is `rb_kid_1`'s "Tag! You're it!".
+- An empty group, an unreadable roster or an uncast speaker stops the collection with an error. It never silently
+  drops lines.
+- `voiceOf(C, '@<voice>')` resolves the voice itself: a library voice, or a character's own voice.
+- The manifest's new top-level `sharedVoice` (`{ speaker id: '@<voice>' }`, 20 residents) says which voice each
+  resident's shared lines are filed under. `pack` writes it, and `pack --check` reports it when it is out of date.
+  `dub` writes it too.
+
+**In the game** (`voice.js` `dubOf`): the speaker's own file for the words comes first. Without one, the game tries
+the file of the speaker's cast voice, through `sharedVoice`. With neither, the result is `null` as before: the bubble
+alone, nothing heard. `dubAhead` and `dubNear` count the near residents' shared lines with theirs. `?dubmap283=old`
+ignores `sharedVoice` (the lookup by speaker and words only).
+
+**The guard.** A file that puts a resident's line in a bubble (`say(r|n, key)`: townbusy, townplay, harbourlife) now
+counts as a file that speaks. `rp_` had been invisible to `tests/dub-all.mjs` check 3, because `townplay.js` was not
+treated as a speaking file. The `rb_` `silent` rule is gone. A key named by a `shared` rule counts as placed.
+`dub-heard.mjs` matches a shared line heard from a resident.
+
+**Other undubbed spoken lines (c).** This was a static scan only. It covered every unresolved or unvoiced key of the
+side scan, in every file, with words no file speaks.
+- The only spoken lines it found were the children's play, `rp_tag_0-2`, `rp_gulls` and `rp_well_0-3` (8 keys), now in
+  `shared`.
+- Everything else is one of these:
+  - interface: menus, setup, the map, items, shop entries, travel and chapter names, toasts;
+  - narration: signs and boards read as `g.say('', …)` or `['narrator', …]`, for example `stands.js` `say()`;
+  - a placeholder line.
+
+**Totals for next month** (`node tools/voices/dub.mjs usage --offline`; the same 404 lines as `dub --dry`):
+
+| Part | No file yet | On eleven_multilingual_v2 | Together (characters sent) |
+|---|---|---|---|
+| Shared (`rb_`, `rp_`): one per cast voice | 119 (3,022) | 0 | 119 (3,022) |
+| Arthur, Tim, Lulu | 0 | 145 (9,045) | 145 (9,045) |
+| Everyone else | 0 | 140 (10,662) | 140 (10,662) |
+| **All** | 119 (3,022) | 285 (19,707) | **404 lines (22,729 characters)** |
+
+That is about 10,000 account characters at REDUB-V4-280's measured 0.44. The 119 shared lines are:
+- 69 bump barks: 6 children's, 9 old, 44 adults', 10 for carried things;
+- 50 play lines: 6 tag and gulls, 44 at the well.
+
+`tests/dub-all.mjs` check 3 now counts 4,657 lines (was 4,538): 119 without their file and 285 not on `eleven_v4`. Every
+speaker is cast, and every key is placed.
+
+**The commands** (from `lba3/`, with `ELEVENLABS_API_KEY` set):
+
+```
+node tools/voices/dub.mjs usage                 # the gap above, then the account's counter (no key: the gap only)
+node tools/voices/dub.mjs dub --rate 0.44       # renders all 404 lines: the missing ones first, then the v2 ones; packs and sharedVoice rebuilt
+```
+
+The default budget (45,000 characters) covers the whole run. `usage` prints a `--budget` when the total is larger.
+After the run, `usage --offline` should show 0, and `tests/dub-all.mjs` check 3 should pass.
+
+**Evidence.**
+- *Source only:* the mapping, the totals and the scan.
+- *Automated runtime only* (SwiftShader, headless Chromium, local server), with a scratch probe that routes in a
+  manifest holding one made-up shared entry: `rb_adult_0@voice-sarah`, pointing at Maro's existing `rs_maro_work.mp3`.
+  - Maro's bump bark plays that file through the fallback (`n_maro:real:rb_adult_0@voice-sarah`) and is let go at its
+    end.
+  - With `?dubmap283=old`, and with the real manifest, the bubble shows alone and nothing is heard.
+- *Same probe:* two barks a frame apart briefly show two live sources (the first fading out). That happens the same
+  way with Maro's existing `ro_dry_0`, so it comes from `Babble.call`'s hand-over, not from this change. It is left to
+  the voice owner.
+- `tests/duball-271.mjs` check 3 now uses `rb_kid_0` said by Maro. A child's bark is only in the children's voices, so
+  Sarah has no file for it after next month's render either.
+
+**Not checked:** how any shared line sounds (none rendered; nothing listened to).

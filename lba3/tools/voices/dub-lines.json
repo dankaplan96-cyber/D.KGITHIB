@@ -4160,10 +4160,6 @@
    "why": "shops: item names, descriptions, closed cards, counter states (interface)"
   },
   {
-   "keys": "^rb_",
-   "why": "townbusy.js bump barks: said by whichever resident is bumped, so a file per speaker would be needed; the bubble's call plays a file if one exists (not rendered: DUBALL-271 report)"
-  },
-  {
    "keys": "^il_(board|gasHolder|boardSign|liftTower)(_[a-zA-Z]+)?$",
    "why": "isleslife.js read(): boards and signs (narration)"
   },
@@ -4230,6 +4226,44 @@
   {
    "keys": "^(pr_intro_[12]|pr_zoe_[123]|pr_tw_1|pr_ar_[12]|pr_mira_2|pr_doran_1|pr_zoe_next|prh_tw_cycle|t2_back_[a-z]+|c10_hesk_idle|c2_locker_empty|c2_shield_still|c4_guard_storm|c5_kesh_1|c6_bridge|c8_lever_1|cn_iso_again|cn_lane_kell2|lf_wheel_look|lf_drum|lf_tel_nobridge|lf_first_tw|lf_bell_ring|lf_tel_moving|lf_rescued|e2_tin_clover|e2b_dtin_clover|ev_kick_2|th_zoe_more|th_branch_look|th_gauge_look|w7m_lev_done)$",
    "why": "not used by any source file (text left from earlier versions of the opening, the chapters and the side places; checked 1.12)"
+  }
+ ],
+ "shared": [
+  {
+   "keys": "^rb_kid_\\d+$",
+   "who": "kids",
+   "file": "src/game/townbusy.js",
+   "why": "bumps(): a child walked into (townbusy.js KIDS) says one of these, whoever it is"
+  },
+  {
+   "keys": "^rb_old_\\d+$",
+   "who": "old",
+   "file": "src/game/townbusy.js",
+   "why": "bumps(): an old resident walked into (townbusy.js OLD)"
+  },
+  {
+   "keys": "^rb_adult_\\d+$",
+   "who": "adults",
+   "file": "src/game/townbusy.js",
+   "why": "bumps(): any other resident walked into"
+  },
+  {
+   "keys": "^rb_(crate|basket|can|sack)$",
+   "who": "carry",
+   "file": "src/game/townbusy.js",
+   "why": "bumps(): a resident carrying that thing (its round's carry: walkrounds.js), child or not"
+  },
+  {
+   "keys": "^rp_(tag_\\d+|gulls)$",
+   "who": "kids",
+   "file": "src/game/townplay.js",
+   "why": "the children's play: tag (Pico and Dot) and the gulls (Pico); every child's voice, so a change of who plays still finds its file"
+  },
+  {
+   "keys": "^rp_well_\\d+$",
+   "who": "citadel",
+   "file": "src/game/townplay.js",
+   "why": "wellJoy(): any free Citadel resident near the well when the water comes back, children or not"
   }
  ]
 }
