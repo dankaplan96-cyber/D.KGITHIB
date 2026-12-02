@@ -6763,3 +6763,13 @@ The user, 1.12: "קח משימות מהענן הכל ותעשה ברצף מאש�
   - LBA1's Zzz rise from his head: three Z sprites in turn, one shared texture.
   - `?zzz=old` gives the behaviour before.
   - Checked in the game with a resident put to sleep in the square.
+
+## ORDER-102: the spaceship outside and inside, rebuilt in Blender (the desktop, 2.12)
+**Branch `local/order-102`** at 70ebd388; it also carries ORDER-108's load fix. The doc is `docs/lba-maturity/SHIP-102.md`. Waiting for the user's look.
+**Outside:**
+- **What it is:** a round, smooth hull with panel seams, a framed canopy, real landing gear, a hatch with a ladder and a swept fin.
+- **How it is drawn:** one shared static mesh in one material, 4,792 triangles. It is used everywhere `esmerShuttle` is: the spaceport, travel, the films, the traffic, the hangar.
+- **Lights:** one instanced draw instead of 8 meshes.
+**Inside:** a round cabin (3,647 triangles, its light in the colours, one unlit mesh), with the film's contract kept.
+**Switch:** `?shuttle102=old`.
+**Pictures:** `captures/ship-102/before-after.jpg`.
