@@ -64,11 +64,11 @@ if (!ONLY) console.log('notch', TAG, JSON.stringify(await ev(() => {
   return out;
 })));
 // ---- the awnings, a camera set by hand (Twinsen out of the way, on the quay; the people within 7 m of the camera's aim
-// left out of the picture: they stand before the shop's awning)
-for (const [name, v] of [['awning-south', [-48, 4.2, 33, -48, 1.6, 25]], ['awning-south-side', [-41, 3.5, 30, -48, 1.8, 26.5]], ['awning-shop', [-39.5, 5.2, -3.0, -33.4, 3.9, 1.1]]]) {
+// or 4 m of the camera left out of the picture: they stand before the shop's awning)
+for (const [name, v] of [['awning-south', [-48, 4.2, 33, -48, 1.6, 25]], ['awning-south-side', [-41, 3.5, 30, -48, 1.8, 26.5]], ['awning-shop', [-38.6, 4.6, 1.1, -33.4, 3.7, 1.1]]]) {
   await ev((v) => {
     const c = game.camera; c.position.set(v[0], v[1], v[2]); c.lookAt(v[3], v[4], v[5]); c.updateMatrixWorld();
-    const hid = game.npcs.filter((n) => n.rig?.root?.visible && Math.hypot(n.pos.x - v[3], n.pos.z - v[5]) < 7);
+    const hid = game.npcs.filter((n) => n.rig?.root?.visible && (Math.hypot(n.pos.x - v[3], n.pos.z - v[5]) < 7 || Math.hypot(n.pos.x - v[0], n.pos.z - v[2]) < 4));
     for (const n of hid) n.rig.root.visible = false;
     game.renderer.render();
     for (const n of hid) n.rig.root.visible = true;

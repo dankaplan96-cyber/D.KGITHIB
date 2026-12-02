@@ -13,7 +13,7 @@ ROWS = [
     ('eyes-doran', 'EYES-304  Twinsen on his line in the talk with Doran (the harbour Grobo): his face, close', (240, 105, 720, 375)),
     ('awning-south', "AWNING-304  the south house's awning (pink and white), from the lane", None),
     ('awning-south-side', 'AWNING-304  the same, from the side (the teal post is the heat post, 0.45 m out)', None),
-    ('awning-shop', "AWNING-304  the shop's awning (red and white), from the square (the people before it left out of the picture)", None),
+    ('awning-shop', "AWNING-304  the shop's awning (red and white), from the square (the people near it left out of the picture; the teal post is its heat post)", None),
 ]
 W, H, CAP, GAP = 560, 315, 22, 6
 try:
