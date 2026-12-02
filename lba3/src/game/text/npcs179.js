@@ -163,6 +163,7 @@ Object.assign(STR.en, {
   gl_zee2: "Noted: a Wannie lives up in the sun now, by the washing line. Hood on. She waves.",
   gl_crisis: "Everyone's packing, so I'm writing faster. Somebody should remember how it looked.",
   gl_nudge: "My notes say you're after this: {obj}",
+  gl_nudge_lead: "My notes say you're after this:",   // (GLEB-299: the dubbed part of gl_nudge; never shown on its own)
   gl_nudge_none: "My notes say nothing pressing. Take a walk. I'll write it down.",
   ep_credit_gleb: 'Gleb the Chronicler — with thanks to Gleb, pilot tester',
 });
