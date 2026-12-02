@@ -789,6 +789,20 @@ then Up held 2 s per heading, walking and jumping, Athletic and Normal); the Cit
 - The full one: `SERVE=1 ONLY=citadel SAMPLESMAX=20000 MAXMS=1500000 node tests/stuck-sweep.mjs`.
 - On Windows, `stuck-sweep.mjs` line 64 needs `fileURLToPath` in place of `.pathname`: run-only here, not committed.
 
+### 4h. PIER-301: the pier pocket (-127.14, 1.82, 49.44), closed (v213)
+
+- **Where it is:** inside STUCK-288's lip guard over the leg's west lip (x -127.40..-126.54, z 48.0..50.92, 2.05–5.95 m).
+  Nothing reaches it in play: the sweep's flood fill (walks, drops, Athletic jumps) never gets there (0 trapped). Only a
+  probe that puts him there does, and a save made there already loads on the deck (`W.lipSpot`, `game.unwedge`).
+- **Why it held him when put there:** move() pushes him landward out of the guard, into the rail; the last net
+  (actors.js) did not fire because the sea a step west reads as a way off (`boxedIn` is false).
+- **Fix:** in the last net, after 2 s of trying to walk without moving 0.8 m, a hero inside a lip guard gets
+  `game.unwedge()`: over the rail onto the deck (-126.13, 1.75, 49.44). Nothing else changes; no per-frame cost (the
+  check runs once per 2 s held, as the net does).
+- **Counts** (`tools/pier-pocket-probe.mjs`, 8 headings, 3.2 s each): Normal before 5 of 8 held (0.17 m), after 0 of 8
+  (1.0–4.2 m); Athletic unchanged (out every way). Patch sweep `AT=-126.5,49.5 MAXR=8`: PASS.
+- Escape `?stuck301=old` (chained to `STUCK111_OLD`). Evidence: automated runtime only (SwiftShader).
+
 ## 5. Retest
 
 ```bash
