@@ -267,7 +267,7 @@ function buildLanding(scene, physics) {
   B.ccol(LX, LZ, 0.2, 1.1);
   // ---- the project's crates stacked by the cage, stencilled
   const stM = MAT.map(stencilTex(['PROJECT', 'GEMS · DEEP']), 0.85, { transparent: true });
-  for (const [x, z, y, ry] of [[-2.6, -5.9, 0, 0.1], [-1.5, -5.95, 0, -0.05], [-2.05, -5.9, 0.62, 0.2], [-3.7, -6.0, 0, 0]]) {
+  for (const [x, z, y, ry] of [[-2.6, -5.9, 0, 0.1], [-1.5, -5.95, 0, -0.05], [-2.6, -5.92, 0.62, 0.2], [-3.7, -6.0, 0, 0]]) {   // (the top one on the left one: it bridged the two, 7 cm on each, its middle over the gap — place-scan, NOTCHES-275)
     B.put(x, z, ry, (kk) => { const r = crate(kk, 0.62, { pal: 'pale' }); kk.add(plane(0.5, 0.25), stM, 0, 0.36, 0.315); return r; }, { y });
   }
   // ---- the camp: the stove against the back wall, bedrolls, a crate table, the lamp rack, Marl's oil jar
@@ -485,7 +485,7 @@ function buildBlow(scene, physics) {
   for (const [x, y, s, sd] of [[1.4, 1.6, 0.7, 41], [2.6, 2.8, 0.5, 43], [0.2, 3.0, 0.42, 47], [3.6, 1.2, 0.45, 53]]) gemVein(k, warm, x, y, -D / 2 + 0.6, 0, s, sd);
   gemVein(k, vio, -8.4, 2.4, -3.0, Math.PI / 2, 0.45, 59);
   // what the gas took: an overturned cart, a dropped lamp, broken sets, the deep shift's strongbox in the far corner
-  B.put(-5.6, -6.0, 2.4, (kk) => { kk.add(rbox(1.0, 0.6, 1.4, 0.05), rust(), 0, 0.3, 0, 0, { rz: 1.3 }); return { hw: 0.75, hd: 0.75, top: 0.9 }; });
+  B.put(-5.6, -6.0, 2.4, (kk) => { kk.add(rbox(1.0, 0.6, 1.4, 0.05), rust(), 0, 0.56, 0, 0, { rz: 1.3 }); return { hw: 0.75, hd: 0.75, top: 1.1 }; });   // (on its edge, not 26 cm into the floor: place-scan, NOTCHES-275)
   k.add(cyl(0.12, 0.12, 0.26, 10), MAT.glass('#a8a090', 0.6), -3.8, 0.12, 5.4, 0, { rz: 1.5 });
   for (const [x, z, r] of [[6.6, 2.0, 0.7], [-7.0, -1.0, 2.2]]) k.add(rbox(0.26, 3.0, 0.26, 0.03), timber(), x, 0.15, z, r, { rz: Math.PI / 2 - 0.1 });
   for (const x of [-4.6, 0.0, 4.6]) if (Math.abs(x - 1.4) > 1.5) k.at(x, 0, -D / 2 + 0.25, 0, () => timberSet(k, 2.0, 3.6));

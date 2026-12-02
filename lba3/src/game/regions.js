@@ -287,7 +287,11 @@ export class Regions {
     //  for every area: rocksettle.js rocksOutOfBuilt)
     { const cols = this.P.colliders.slice(G.c0 ?? 0); for (const [id, R] of Object.entries(rooms)) if (R?.group) R.rocksMasonry = rocksOutOfBuilt(R.group, { colliders: cols, area: id });
       // (BRIDGES: a deck of separate planks is walked as one floor, in every area: physics.js bridgeTreads)
-      G.treads = this.P.bridgeTreads(cols).length; }
+      G.treads = this.P.bridgeTreads(cols).length;
+      // (NOTCHES-275: sharp inner corners and slots narrower than him chamfered, unseen; LBA1's maze keeps its corridors;
+      //  no chamfer by an exit: physics.js smoothNotches)
+      const avoid = Object.values(rooms).flatMap((R) => R?.exits || []).map((e) => ({ x: e.x, z: e.z, r: e.r || 0.7 }));
+      const t = performance.now(); G.fills = this.P.smoothNotches(cols, { keepGaps: gid === 'bumaze', avoid }).length; G.fillsMs = Math.round(performance.now() - t); }
     for (const [id, R] of Object.entries(rooms)) { const c = this.centreOf(id), r = R.center || R.group?.position; if (c && r && Math.hypot(c.x - r.x, c.z - r.z) > 0.5) console.warn('regions.js AT is out of date for', id, [r.x, r.z]); }
     G.ms = Math.round(busy); G.state = 'ready'; G.why = why; G.phase = this.phase;
     if (why === 'access' && this.phase === 'play') {

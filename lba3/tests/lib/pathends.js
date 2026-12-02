@@ -120,7 +120,7 @@
   const isWall = (c, gy) => (!c.block || c.top - gy >= BLOCK_WALL) && (c.type === 'box' ? 2 * Math.max(c.hw, c.hd) >= 1.5 && c.top - gy >= 0.5 : (c.r ?? 0) >= 1.2);
   function solidsAt(P, x, z, gy, seen, a, hits) {
     for (const c of P.near(x, z)) {
-      if (seen.has(c) || c.enabled === false) continue;
+      if (seen.has(c) || c.enabled === false || c.fill) continue;   // (NOTCHES-275: chamfers are unseen)
       if (c.top < gy + 0.3 || c.bottom > gy + 1.8) continue;
       let inside;
       if (c.type === 'box') { const lx = x - c.x, lz = z - c.z, u = lx * c.cos - lz * c.sin, v = lx * c.sin + lz * c.cos; inside = Math.abs(u) < c.hw + 0.15 && Math.abs(v) < c.hd + 0.15; }
@@ -287,6 +287,7 @@
       const gy = s[5];
       let prop = null;
       for (const c of P.near(ex, ez)) {
+        if (c.fill) continue;   // (NOTCHES-275: a chamfer in a corner is unseen, not a prop: physics.js smoothNotches)
         const r = c.type === 'box' ? Math.max(c.hw, c.hd) : (c.r ?? 0);
         // (a prop: up to 1 m across; not masonry — a wall's pier or end: a box at least 0.5 m deep standing 0.75 m or more
         //  over the ground at its foot, as no crate does)

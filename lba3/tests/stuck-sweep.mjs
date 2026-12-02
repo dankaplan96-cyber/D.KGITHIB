@@ -34,10 +34,17 @@ const known = (id, t) => KNOWN.find(([a, x, z]) => a === id && Math.hypot(t.x - 
 const knownN = (id, t) => KNOWN_NOTCH.find(([a, x, z]) => a === id && Math.hypot(t.x - x, t.z - z) < 0.6);
 // the notches judged: a gap narrower than him with floor beyond (through), or an inner corner sharper than 60° that a
 // 30° turn does not free him from (v182's Dino-Fly pocket: 51°); the rest (60-75°, or freed by a turn) only listed
-const judged = (n) => n.through || (n.held && n.angle < 60);
+// (NOTCHES-275, the user: "leave the LBA1 maze's corridors as designed": bumaze's corridors are 0.74 m, narrower than him
+//  (0.8 m); a stop between two of its walls under 25° apart is in a corridor, listed, not judged — most are HELD, so a
+//  player who gets into one is held there (how he gets in is not checked; LBA1 may mean them walked on top). Its corners
+//  stay judged)
+const designed = (id, n) => id === 'bumaze' && n.angle < 25;
+const judged = (n, id) => !designed(id, n) && (n.through || (n.held && n.angle < 60));
 
 const { browser, page } = await launch({ width: 640, height: 360 });
 const ev = (f, a) => page.evaluate(f, a);
+// NOFILLS=1 (NOTCHES-275): the areas built without their chamfers (physics.js smoothNotches), for the A/B
+if (process.env.NOFILLS) await page.addInitScript(() => { globalThis.__noFills = true; });
 await open(page, '?nocine');
 if (process.env.SAVE) {
   const v = JSON.parse(fs.readFileSync(`tests/fixtures/campaign/${process.env.SAVE}.save.json`, 'utf8')).origins.flatMap((o) => o.localStorage).find((kv) => kv.name === 'lba3_save_v1').value;
@@ -59,6 +66,26 @@ if (process.env.ONLY) { const o = process.env.ONLY.split(','); areas = areas.fil
 if (process.env.KIND) areas = areas.filter((a) => (process.env.KIND === 'outdoor') === a.outdoor);
 if (process.env.PART) { const [i, n] = process.env.PART.split('/').map(Number); areas = areas.filter((_, k) => k % n === i - 1); }
 log(`${areas.length} areas`, areas.map((a) => a.id));
+// PROBE=1 (NOTCHES-275): the known list's notches only, each walked at from round it, with the chamfers off (as they
+// were) and on; seconds per area. A known entry 'gone' with the chamfers on and found with them off is fixed by them
+if (process.env.PROBE) {
+  const out = [];
+  for (const a of areas) {
+    const pts = (process.env.PROBEPTS ? JSON.parse(process.env.PROBEPTS) : KNOWN_NOTCH).filter(([id]) => id === a.id).map(([, x, z]) => [x, z]);   // (PROBEPTS='[[area, x, z], …]': these spots instead)
+    if (!pts.length) continue;
+    const off = await ev(([id, pts]) => SW.probe(id, pts, { off: true }), [a.id, pts]);
+    const on = await ev(([id, pts]) => SW.probe(id, pts), [a.id, pts]);
+    if (off.err || on.err) { log(`${a.id}: ERR ${off.err || on.err}`); out.push({ id: a.id, err: off.err || on.err }); continue; }
+    const rows = on.pts.map((p, i) => ({ ...p, before: off.pts[i].n, beforeAngle: off.pts[i].angle, beforePair: off.pts[i].pair }));
+    const gone = rows.filter((r) => r.before && !r.n).length, still = rows.filter((r) => r.n).length, unseen = rows.filter((r) => !r.before && !r.n).length;
+    log(`${a.id}: ${pts.length} known, fills ${on.fills}: found with them off ${pts.length - unseen}, still with them on ${still}, gone ${gone}, not reproduced ${unseen}`);
+    for (const r of rows) if (r.n || r.before) log(`  ${r.n ? 'STILL' : 'gone '} ${a.id} (${r.x}, ${r.z}) ${r.before ? r.beforeAngle + '°' : '-'} -> ${r.n ? r.angle + '°' + (r.held ? ' HELD' : '') : '-'} fills near ${r.fills}${r.at ? ' at ' + r.at.join(', ') : ''}: ${(r.pair || r.beforePair || []).join(' | ')}`);
+    out.push({ id: a.id, rows });
+  }
+  fs.writeFileSync(REPORT, JSON.stringify({ tag: TAG, probe: true, areas: out }, null, 1));
+  await browser.close();
+  process.exit(0);
+}
 
 const res = [];
 for (const a of areas) {
@@ -74,7 +101,7 @@ for (const a of areas) {
 }
 await browser.close();
 const errs = res.filter((r) => r.err), news = res.flatMap((r) => (r.trapped || []).filter((t) => !known(r.id, t)).map((t) => ({ id: r.id, x: t.x, z: t.z, how: t.how })));
-const newN = res.flatMap((r) => (r.notches || []).filter((n) => judged(n) && !knownN(r.id, n)).map((n) => ({ id: r.id, x: n.x, z: n.z, angle: n.angle })));
+const newN = res.flatMap((r) => (r.notches || []).filter((n) => judged(n, r.id) && !knownN(r.id, n)).map((n) => ({ id: r.id, x: n.x, z: n.z, angle: n.angle })));
 const total = res.reduce((s, r) => s + (r.trapped?.length || 0), 0);
 log(`areas ${res.length}, trapped ${total}, new ${news.length}, notches ${res.reduce((s, r) => s + (r.notches?.length || 0), 0)} (new ${newN.length}), errors ${errs.length}; report ${REPORT}`);
 check(`every area swept (${res.length}): built, entered and filled`, errs.length === 0, errs.map((r) => ({ id: r.id, err: r.err })));

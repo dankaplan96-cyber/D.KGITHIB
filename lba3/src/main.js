@@ -513,6 +513,7 @@ class Game {
     }
     // the areas (src/game/regions.js): this computer's pace on Citadel sets the loading card's estimates
     P.bridgeTreads(P.colliders);   // (BRIDGES: Citadel's plank decks walked as one floor; each area's as it is built: regions.js)
+    { const t = performance.now(); this.fills = P.smoothNotches(P.colliders).length; this.fillsMs = Math.round(performance.now() - t); this._fillC0 = P.colliders.length; }   // (NOTCHES-275: Citadel's sharp inner corners chamfered, unseen; each area's as it is built)
     this.regions = new Regions(S, P, (gid, rooms, why) => this.regionBuilt(gid, rooms, why));
     this.regions.afterBuilt = (gid, rooms) => this.regionReady(gid, rooms);
     this.regions.paint = nextPaint;   // (TITLE-LOAD: an area built in steps paints between them: regions.js buildAsync)
@@ -685,6 +686,8 @@ class Game {
     // (PERF-SUBMIT: the frame's caster list serves this render only: a later render in the frame (a warm-up) walks the scene)
     this.renderer.post = () => { restoreRoomDepth(this.renderer.camera); MW.castersF = -1; FOGCULL.cam = null; FOGCULL.far = Infinity; this.boxCull.restore(); this.blobBatch.restore(); this.farCull.restore(); };
     this.lightPool.collect(); // (after every builder has placed its lamps)
+    this.physics._fresh = this.physics.colliders.slice(this._fillC0 ?? this.physics.colliders.length);   // (NOTCHES-275: what the story set on Citadel since its pass, and from here a solid the story adds is chamfered too, at the next frame: physics.js smoothFresh)
+    this.unfillDoors();
     this.regionsLive = true;  // (from here on an area's build brings its part of the story, the cast and travel: regionBuilt)
     L.story = Math.round(performance.now() - ts);
     bar.measured(BUILD_REF.story, L.story);
@@ -953,7 +956,11 @@ class Game {
     if (!this.regionsLive) return;
     this.story.regionBuilt?.(Object.keys(rooms));
     this.story.refreshCast();
+    this.unfillDoors();
   }
+  // NOTCHES-275: no chamfer by a door the story offers (physics.js unfillNear: within its trigger and 0.4 m); after each
+  // area's build and once the story is up
+  unfillDoors() { try { this.physics.unfillNear(this.story.doors()); } catch (e) { console.warn('unfillDoors', e); } }
   // the cast of an area just built: NPCs that waited for its spots go there, its enemies are made
   addActors() {
     this._acWarm = true;   // (ARM-COST: their body profiles, ahead of their first poses)
@@ -3902,6 +3909,8 @@ class Game {
 
   frame(dt, render) {
     this.time += dt;
+    if (this.physics?._fresh?.length && this.physics.smoothFresh({ avoid: Object.values(this.rooms || {}).flatMap((R) => R?.exits || []).map((e) => ({ x: e.x, z: e.z, r: e.r || 0.7 })) }).length && this.regionsLive) this.unfillDoors();   // (NOTCHES-275)
+    if (this.regionsLive && (this._unfillT = (this._unfillT || 0) + dt) > 5) { this._unfillT = 0; this.unfillDoors(); }   // (NOTCHES-275: a door a later chapter offers beside a chamfer: every 5 s, a list of ~275)
     PLANT_VIEW.tick++;   // (ANIM-POLISH-3: the frame a character's view mark (FarCull) belongs to)
     if (this.played != null && PLAYED.has(this.state)) this.played += dt;   // (SAVE-SLOTS: play time, shown in the save slots)
     const input = this.input;
