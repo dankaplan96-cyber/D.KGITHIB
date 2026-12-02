@@ -6971,3 +6971,39 @@ at each spot. Nothing else ran on the machine.
   - v214.
 
 **Next in your queue:** ORDER-115 (the look cost per preset), when the user says the computer is free; then 106.
+
+## ORDER-115: what the look costs per preset on the real GPUs (the desktop, 2.12) — done
+**Branch `local/order-115`** (f84fff6b, on ee570793a, v214). The doc is `docs/lba-maturity/LOOK-COST-115.md`, with three
+preset sheets in `captures/look-115/`.
+- **What was measured:**
+  - **GPUs:** the GTX 1050 (Chrome) and the UHD 630 (Edge).
+  - **Resolutions:** 1366 × 768 and 1920 × 1080.
+  - **Places:** six, the flight included.
+  - **Presets:** Low, Medium, Balanced and High.
+  - **Then:** High at 1920 once with each of `water260`, `sky261`, `sky279`, `lamps272` and `perf281` set to `=old`.
+  - **The data:** 156 rows, every run exit 0. The GPU timer ran with `G.benching`.
+- **The GTX:**
+  - every preset holds the screen's rate everywhere;
+  - the heaviest is High at 1920, 12.3 ms in the square, which leaves about 4 ms of room.
+- **The UHD:**
+  - **only Low holds 56–60 fps** (11–16 ms);
+  - **at 1366:** Medium 53–60 fps, Balanced 47–57, High 32–40 (27 ms);
+  - **at 1920:** Medium and Balanced 30–40 fps, High 21–25 (up to 44.5 ms).
+  - The cost is in the scene pass and the pixel ratio. Shadows add 1.7–2.4 ms.
+- **The features:** keep all five.
+  - `water260`, both skies and `perf281` are within ±0.9 ms on the ground.
+  - `lamps272` is 1.1–1.5 ms cheaper than the old lamps on the GTX.
+  - On the UHD in flight: the water may cost +2.8 ms, `sky261` +4.5 ms and `sky279` +1.6 ms. Each comes from one flight run,
+    so repeat it before acting on it.
+- **The presets:**
+  - Balanced is not needed on the GTX: it costs 0.3–1 ms less than High.
+  - Balanced does not fit the UHD as it is: at 1366 it costs 7 ms over Low.
+  - **Proposed, not tested:** Balanced with Low's pixel ratio (0.85) for the UHD.
+- **The switches:**
+  - The first switch to Medium or Balanced froze for 2.0–2.7 s, probably while their programs compile.
+  - Later switches took at most 0.4 s.
+  - **Proposed, not tested:** warm the preset programs during the load or when the menu opens.
+- **The cold start:** page → title in 20.5–23.7 s. The longest frame was 2.0–3.0 s, at the Citadel's last build step.
+- **Also:** two unexplained 404s at every start (their paths were not caught).
+
+No code changes. **Next:** ORDER-106, then the trailer.
