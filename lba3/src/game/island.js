@@ -26,7 +26,7 @@ import './text/world.js';
 import { HATCHES } from './sewers.js';
 import { signCol } from './signcol.js';   // (WORLD-SENSE P229: the board's own thin collider)
 import { f58, COVER58 } from './fight58.js';
-import { STUCK282_OLD, STUCK285_OLD, STUCK288_OLD, WATER_FLOOR } from '../engine/physics.js';
+import { STUCK282_OLD, STUCK285_OLD, STUCK288_OLD, STUCK111_OLD, WATER_FLOOR } from '../engine/physics.js';
 import { TOWN_FLAT, PROM, PROM_H, PROM_WALLS, PROM_STAIR, PLAZA, LAWN, PIPE_METER, PROM_EDGE } from './citadel-layout.js';
 
 // ================================================================== layout
@@ -3051,11 +3051,15 @@ function buildPipeline(W, root, r) {
 // (PLACE-2: the first two stood inside the square's shop (its walls round them, out of reach): by its north wall now,
 //  outside; their places in the list kept)
 // (STUCK-282: the third stood 20 cm into the outer ring of the square's steps, sunk in its brick: out on the ground by it)
-const CRATES = [[-30.4, 4.9], [-28.8, 4.9], STUCK282_OLD ? [-52, -2] : [-52.5, -1.9], [-81, -76], [-70, -76], [-68, -75.6], [-86, -64], [-38, -71], [-27, -27], [-46, -26]];
+// (ORDER-111: the fifth stood askew 1.3 m off the depot's south fence, east of the two squared stacks: a lane along the fence
+//  between them, a dead end that held him in its corners (STUCK-HAND-108, -71.2, -77.43). Square against the fence now,
+//  8 cm off its collider and against the east stack, so the lane's mouth is shut and the fence beyond it is open yard; its
+//  place in the list kept (saves store broken crates by index). ?stuck111=old: as before)
+const CRATES = [[-30.4, 4.9], [-28.8, 4.9], STUCK282_OLD ? [-52, -2] : [-52.5, -1.9], [-81, -76], STUCK111_OLD ? [-70, -76] : [-71.1, -77.3, 0], [-68, -75.6], [-86, -64], [-38, -71], [-27, -27], [-46, -26]];
 function buildDressing(W, root, r) {
   const grp = new THREE.Group(); grp.name = 'dressing'; root.add(grp);
-  for (const [x, z] of CRATES) {
-    const g = W.H(x, z), ry = x * 0.3;
+  for (const [x, z, ry0] of CRATES) {
+    const g = W.H(x, z), ry = ry0 ?? x * 0.3;
     const m = crateMesh(1); m.position.set(x, g - 0.02, z); m.rotation.y = ry; grp.add(m);
     const c = W.physics.add({ type: 'box', x, z, hw: 0.5, hd: 0.5, rot: ry, top: g - 0.02 + 0.95, seeThrough: true });   // (FEET-66B: at its lid, the crate set 2 cm into the ground: he stood 7 cm over it)
     W.crates.push({ mesh: m, c, x, z, y: g + 0.5, alive: true });
