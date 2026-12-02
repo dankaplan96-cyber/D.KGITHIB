@@ -34,6 +34,10 @@ import { t } from './i18n.js';
 import { keyFor, keyLabel, padName } from '../engine/input.js';
 import { padGlyph, Glyphs } from './padglyph.js';
 import './text/setup248.js';
+// MENU-296 (the user, 2.12): three questions — camera, movement, text size — and the language as a small switch in the
+// corner; the device, the button names and the distance rows go (menu296.js quickSetup296 re-parents the rows once).
+// `?menu296=old`: the seven rows above.
+import { MENU296, SU_DEFAULTS_296 } from './menu296.js';
 
 export const SETUP248 = typeof location === 'undefined' || !/[?&]setup248=old\b/.test(location.search);
 // (the test harness's request: no first run on a fresh profile; the screen and its Settings button are still there)
@@ -203,7 +207,7 @@ export class Setup248 {
   }
   defaults() {
     const g = this.g;
-    Object.assign(g.settings, SU_DEFAULTS);
+    Object.assign(g.settings, MENU296 ? SU_DEFAULTS_296 : SU_DEFAULTS);   // (MENU-296: only what this screen asks)
     g._ctrlDev = null;   // (Controls by Device on again: the device in use gets its pair, as Settings' Auto does)
     g.applySettings(); g.syncSettingsUI();
     this.close();
@@ -278,20 +282,20 @@ export class Setup248 {
     row('lang').classList.toggle('hidden', !!window.LBA_EN_ONLY);
     html(row('lang').querySelector('.su-x'), esc(t('su_lang_h')));
     row('textSize').querySelectorAll('button').forEach((b) => txt(b, t('tsz_' + b.dataset.v)));
-    html(row('textSize').querySelector('.su-x'), esc(t('su_tsz_h')));
+    html(row('textSize').querySelector('.su-x'), esc(t(MENU296 ? 'm296_su_tsz_h' : 'su_tsz_h')));   // (MENU-296: where the dialogue's pace is set)
     // the device: its two cards, the menu key or button on each
     const menuKey = kbd(g.hud?.menuKeyLabel?.() || keyLabel(keyFor('pause')));
-    for (const b of row('dev').querySelectorAll('button')) {
+    for (const b of row('dev')?.querySelectorAll('button') || []) {   // (MENU-296: no device row; the device in use)
       const d = b.dataset.dev, on = d === this.dev;
       b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
       if (d === 'touch') b.classList.toggle('hidden', !g.touch);
       txt(b.querySelector('b'), t('su_dev_' + d));
       html(b.querySelector('small'), this.line('su_dev_' + d + '_h', { k: d === 'pad' ? pg('menu') : menuKey }));
     }
-    row('padGlyphs').classList.toggle('hidden', !pad);
-    el.classList.toggle('su-tall', pad);   // (the pad's extra row: the rows a little tighter on a short screen)
-    row('padGlyphs').querySelectorAll('button').forEach((b) => txt(b, t('pg_' + b.dataset.v)));
-    html(row('padGlyphs').querySelector('.su-x'), esc(t('set_h_pg_' + (s.padGlyphs === 'xbox' || s.padGlyphs === 'ps' ? s.padGlyphs : 'auto'))));
+    row('padGlyphs')?.classList.toggle('hidden', !pad);
+    el.classList.toggle('su-tall', pad && !MENU296);   // (the pad's extra row: the rows a little tighter on a short screen)
+    row('padGlyphs')?.querySelectorAll('button').forEach((b) => txt(b, t('pg_' + b.dataset.v)));
+    html(row('padGlyphs')?.querySelector('.su-x'), esc(t('set_h_pg_' + (s.padGlyphs === 'xbox' || s.padGlyphs === 'ps' ? s.padGlyphs : 'auto'))));
     // movement: each card says what it means; under them, the keys that move him now (the scheme's, rebound ones included)
     for (const b of row('controls').querySelectorAll('button')) { txt(b.querySelector('b'), t('ctrl_' + b.dataset.v)); html(b.querySelector('small'), esc(t('su_mv_' + b.dataset.v + '_h'))); }
     const mv = pad ? pg('ls') : grp(['up', 'left', 'down', 'right'].map((a) => kbd(keyLabel(keyFor(a)))).join(' '));
@@ -309,8 +313,8 @@ export class Setup248 {
     //  stays stored as it is and is lit here as Far, the side of it this screen's two stand for; a pick here stores one of
     //  the two)
     const cdOn = s.camDist === 'near' ? 'near' : 'far';
-    row('camDist').querySelectorAll('button').forEach((b) => { txt(b, t('cd_' + b.dataset.v)); const on = b.dataset.v === cdOn; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
-    html(row('camDist').querySelector('.su-x'), esc(t('su_cd_h')));
+    row('camDist')?.querySelectorAll('button').forEach((b) => { txt(b, t('cd_' + b.dataset.v)); const on = b.dataset.v === cdOn; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+    html(row('camDist')?.querySelector('.su-x'), esc(t('su_cd_h')));   // (MENU-296: no distance row: Far, the default; the drawing sits by the camera's cards)
     html(q('.su-cam'), camDrawing(s.camera, s.camDist));
   }
 }

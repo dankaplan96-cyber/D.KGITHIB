@@ -70,6 +70,7 @@ import './game/text/controls157.js';
 import { Inventory } from './game/inventory.js';
 import { Tutorial } from './game/tutorial.js';   // (OPENING-TUT: the control tips)
 import { Setup248, SETUP248_FIRST } from './game/setup248.js';   // (SETUP-248: the Quick Setup screen; ?setup248=old the game before it)
+import { MENU296, buildSettings296, quickSetup296, migrateSettings, syncAutoFlags, AUTO_OF, DEVICE_PAIR, qualityAutoLine } from './game/menu296.js';   // (MENU-296: one Settings page; ?menu296=old the game before it)
 import { FoundObject } from './game/found.js';
 import { stage as itemStage } from './game/itemlook.js';
 import { Story, ORDER, OLD_ORDER, EXP_KEYS, chapterNumber } from './game/story/index.js';
@@ -369,6 +370,10 @@ class Game {
     // device in use: a pad gets Modern movement and the Free camera, the keyboard Classic (tank) controls and the
     // Follow camera behind Twinsen, as in the original. Choosing Movement or Camera in Settings turns it off
     if (!['on', 'off'].includes(this.settings.autoControls)) this.settings.autoControls = 'on';
+    // MENU-296: Movement and Camera each have an Auto chip; settings saved before (menuV < 1) take both from Controls by
+    // Device (on: both Auto; off: the stored Movement and Camera, by hand). The master Volume starts full, the overlay's
+    // switch off. Also under ?menu296=old, so a profile moving between the two keeps one meaning (menu296.js)
+    migrateSettings(this.settings);
     // Voice Style (Settings → Sound): 'expressive' (VOICE-2, the default) or 'classic' (the voices before P18).
     // (The user, 14.11, after the A/B: Expressive and Classic "the best"; both Words versions "terrible, not pleasant to
     //  the ear at all". Words left the menu; a saved 'words' — the old default or a choice — loads as Expressive.
@@ -642,7 +647,9 @@ class Game {
     this.hud = new HUD(this);
     this.inventory = new Inventory(this);
     this.tutorial = new Tutorial(this);
+    buildSettings296();   // (MENU-296: Settings' rows re-parented into one page, the device rows to Controls; nothing with ?menu296=old)
     this.setup248 = new Setup248(this);   // (SETUP-248: nothing with ?setup248=old)
+    quickSetup296(this.setup248);   // (MENU-296: Quick Setup's three questions)
     this.foundObj = new FoundObject(this);   // I-24: the found-object ceremony (found.js)
     this.hud.buildMapImage(this.terrain);
     // (an area not built yet reads as missing while the story, the travel network and the cast are set up; each
@@ -1959,7 +1966,8 @@ class Game {
     // (UI-PASS: with no save at all, Continue and Load Game are left out rather than shown dimmed)
     if (id === 'title') { const any = this.anySave(); for (const b of [$('#btn-continue'), $('#btn-load')]) { b.disabled = !any; b.classList.toggle('hidden', !any); } }
     this.screen = id;
-    if (id === 'settings') { this.syncSettingsUI(); this.setTabTo(this.setTab || 'game'); }
+    if (id === 'settings') { if (MENU296) $('#settings .set-page')?.scrollTo?.(0, 0); this.syncSettingsUI(); this.setTabTo(this.setTab || 'game'); }   // (MENU-296: opens at its top, Language selected, More settings as left)
+    if (id === 'controls' && MENU296) this.syncSettingsUI();   // (MENU-296: the device rows' chips and sliders)
     if (id === 'savegame' || id === 'loadgame' || id === 'expslot') this.buildSlots(id);
     if (id === 'slotconfirm') this.buildSlotConfirm();
     if (id === 'controls') { this.ctab = this.input.lastDevice === 'pad' ? 'pad' : 'kbd'; this.buildRebind(); }   // (UI-PASS: before the selection is drawn: on a first opening it fell on Reset; CONTROLS-157: the device in use's list)
@@ -1975,7 +1983,7 @@ class Game {
     if (!this.screen) return [];
     if (this.screen === 'settings') return this.settingsItems();
     if (this.screen === 'setup') return this.setup248.items();   // (SETUP-248)
-    const keys = this.screen === 'controls' ? (this.ctab !== 'pad' ? '#rebind .keybtn, ' : '#padmap .padbtn, ') : '';   // (ORDER-90: the pad's buttons can be picked)
+    const keys = this.screen === 'controls' ? (this.ctab !== 'pad' ? '#rebind .keybtn, ' : '#padmap .padbtn, ') + (MENU296 ? `.ct-tune.ct-${this.ctab === 'pad' ? 'pad' : 'kbd'} .set-row, ` : '') : '';   // (MENU-296: the device rows)   // (ORDER-90: the pad's buttons can be picked)
     // (a button not shown — the desktop's Quit Game in a browser, the developer tools without their flag — is not a stop)
     const list = [...document.querySelectorAll(`#${this.screen} :is(${keys}.menu button):not(:disabled)`)].filter((b) => (b.offsetParent !== null || !b.closest('.desktop-only, .dev-only')));
     // (ORDER-90: the controls page's tab bar in the arrows' reach, last: the selection opens on the first row, and Up from it wraps to the tabs)
@@ -1989,6 +1997,18 @@ class Game {
     btns.forEach((b, i) => b.classList.toggle('sel', i === this.menuSel));
     if (scroll) btns[this.menuSel]?.scrollIntoView?.({ block: 'nearest' });
     if (this.screen === 'settings') this.settingsDesc();
+    if (this.screen === 'controls' && MENU296) {
+      const it = btns[this.menuSel];
+      this.tuneDesc(it);
+      // (a device row: its line under the rows comes into view with it, the row kept in view)
+      if (scroll && it?.closest('.ct-tune')) { $('#controls .ct-desc')?.scrollIntoView?.({ block: 'nearest' }); it.scrollIntoView?.({ block: 'nearest' }); }
+    }
+  }
+  // MENU-296: on the Controls screen, the selected device row's line under the rows (nothing on a key or a button)
+  tuneDesc(it) {
+    const el = $('#controls .ct-desc'); if (!el) return;
+    const txt = it?.classList.contains('set-row') ? this._setHint?.[it.dataset.hint]?.() ?? '' : '';
+    if (el.textContent !== txt) el.textContent = txt;
   }
   // a child menu (Settings, Controls) remembers where its parent's selection was; Back returns to it
   openChild(id) {
@@ -2005,11 +2025,13 @@ class Game {
 
   // ---- settings screen (SETTINGS-UI): four pages, an Advanced fold on two of them
   settingsItems() {
-    const S = $('#settings'), page = S.querySelector(`.set-page[data-page="${this.setTab || 'game'}"]`);
+    const S = $('#settings'), page = S.querySelector(`.set-page[data-page="${MENU296 ? 'all' : this.setTab || 'game'}"]`);
     const rows = [...page.querySelectorAll('.set-row, .set-fold')].filter((e) => e.offsetParent !== null);
+    if (MENU296) return [...rows, ...S.querySelectorAll('.menu button')];   // (MENU-296: one page, no tab bar)
     return [S.querySelector('.set-tabs'), ...rows, ...S.querySelectorAll('.menu button')];   // (SETUP-248: Quick Setup beside Back, with its switch)
   }
   setTabTo(tab) {
+    if (MENU296) tab = 'all';   // (MENU-296: one page; a caller naming an old page gets it)
     if (this.setTab !== tab) $('#settings .set-page.on')?.scrollTo?.(0, 0);
     this.setTab = tab;
     this.setAdv ??= {};
@@ -2037,6 +2059,7 @@ class Game {
     if (i.pressed('cycle')) tab = i.keys.has('ShiftLeft') || i.keys.has('ShiftRight') ? -1 : 1;
     if (pad && i.pressed('swap')) tab = -1;
     if (pad && i.pressed('focus')) tab = 1;
+    if (MENU296) tab = 0;   // (MENU-296: one page: Tab, LB and RB turn nothing)
     let dir = i.menu('right') ? 1 : i.menu('left') ? -1 : 0;
     if (dir) this._setHeld = now;
     const slider = it?.querySelector?.('input[type=range]');
@@ -2049,6 +2072,11 @@ class Game {
       this.setTabTo(T[k]); this.audio.play('blip');
       return confirm;
     }
+    return this.rowValueNav(it, dir, confirm, slider);
+  }
+  // a row's value by ← → (a slider steps) and Enter / A (the next chip); true when it used the confirm press. Settings' rows
+  // and (MENU-296) the Controls screen's device rows
+  rowValueNav(it, dir, confirm, slider = it?.querySelector?.('input[type=range]')) {
     const seg = it?.querySelector?.('.seg');
     if (seg && (dir || confirm)) {
       const opts = [...seg.querySelectorAll('button')], cur = opts.findIndex((b) => b.classList.contains('on'));
@@ -2095,13 +2123,24 @@ class Game {
           if (b.dataset.v === 'auto') this.settings.qualityAuto = true;
           else { this.settings.quality = b.dataset.v; this.settings.qualityAuto = false; this.settings.qualityChosenByHand = true; this.settings.qPicked = true; }
           if (this.settings.qualityAuto) this.settings.quality = this.autoQ.tier();
+        } else if (MENU296 && AUTO_OF[seg.dataset.setting]) {
+          // (MENU-296: Movement's and Camera's Auto chip follows the device in use, each row on its own; a chip by hand is
+          //  kept. Quick Setup's cards have no Auto chip: a card picked there is a choice by hand too)
+          const s = this.settings, k = AUTO_OF[seg.dataset.setting];
+          if (b.dataset.v === 'auto') { s[k] = 'on'; this._ctrlDev = null; } else { s[seg.dataset.setting] = b.dataset.v; s[k] = 'off'; }
+          syncAutoFlags(s);   // (the escape's one switch follows the flags)
         } else {
           this.settings[seg.dataset.setting] = b.dataset.v;
           // (CONTROLS-BY-DEVICE: a movement or camera picked by hand is kept: the automatic choice turns off)
           if (seg.dataset.setting === 'controls' || seg.dataset.setting === 'camera') this.settings.autoControls = 'off';
           if (seg.dataset.setting === 'autoControls' && b.dataset.v === 'on') this._ctrlDev = null;
+          // (MENU-296's two Auto flags follow the old page's one switch, so the new page reads it the same way)
+          if (!MENU296 && (seg.dataset.setting === 'controls' || seg.dataset.setting === 'camera' || seg.dataset.setting === 'autoControls')) this.settings.moveAuto = this.settings.camAuto = this.settings.autoControls;
+          if (seg.dataset.setting === 'perf') this.perf.overlay(b.dataset.v === 'on');   // (MENU-296: On shows it now; F9 then shows or hides it)
         }
-        this.applySettings(); this.syncSettingsUI();
+        this.applySettings();
+        if (MENU296 && this._ctrlDev === null) this.controlsByDevice();   // (an Auto chip: the device in use's pair at once)
+        this.syncSettingsUI();
       }
       if (b.dataset.tab) { this.setTabTo(b.dataset.tab); this.audio.play('blip'); }
       if (b.dataset.ctab && this.screen === 'controls') { this.ctTab(b.dataset.ctab); this.audio.play('blip'); this.menuSel = 0; this.focusMenu(); }
@@ -2128,7 +2167,7 @@ class Game {
     //  UI-PASS: on every other menu screen too — the title, pause, Controls, the confirmations, game over, the ending)
     const pickSlot = (e) => {
       if (!this.screen || this.screen === 'settings' || (e.type === 'pointermove' && (e.pointerType !== 'mouse' || !this.mouseMoved(e)))) return;
-      const b = e.target.closest('.menu button, #rebind .keybtn'); if (!b) return;
+      const b = e.target.closest('.menu button, #rebind .keybtn, .ct-tune .set-row'); if (!b) return;   // (MENU-296: the device rows)
       const k = this.menuButtons().indexOf(b);
       if (k >= 0 && k !== this.menuSel) { this.menuSel = k; this.focusMenu(); }
     };
@@ -2174,8 +2213,11 @@ class Game {
     addEventListener('focus', () => { this._blurred = false; this.setBackground(); });
     window.desktop?.onWindow?.((st) => { this._win = st; this.setBackground(); });
     // F9 / ?perf: frame-time overlay (its own key: F1–F4 pick behaviours; a held key toggles once)
-    addEventListener('keydown', (e) => { if (e.code === 'F9') { e.preventDefault(); if (!e.repeat) this.perf.overlay(); } });
-    if (new URLSearchParams(location.search).has('perf')) this.perf.overlay(true);
+    // (MENU-296: F9 answers only with Settings → More settings → Picture → Performance Overlay on, or ?perf / ?dev /
+    //  ?bench in the address, or the desktop app's developer mode, so a stray key never opens it; ?menu296=old: always)
+    { const q = new URLSearchParams(location.search), tester = q.has('perf') || q.has('dev') || q.has('bench') || !!window.desktop?.dev;
+      addEventListener('keydown', (e) => { if (e.code !== 'F9' || (MENU296 && !tester && this.settings.perf !== 'on')) return; e.preventDefault(); if (!e.repeat) this.perf.overlay(); });
+      if (q.has('perf') || (MENU296 && this.settings.perf === 'on')) this.perf.overlay(true); }   // (MENU-296: a stored On shows it from the start)
     addEventListener('blur', () => { if (this.state === 'cinematic') this.pause(); this._blurred = true; this.setBackground(); });
     // (BG-STUCK: a window that takes a key, a click or a moved mouse is the one in use, whatever the last report said: a
     //  "blur" whose "focus" never came (the user, 3.11: Esc in the desktop app, then 8 fps, BG_FPS, until the window
@@ -2541,7 +2583,9 @@ class Game {
   syncSettingsUI() {
     const s = this.settings, L = (a) => keyLabel(keyFor(a));
     const segVal = (k) => (k === 'quality' ? (s.qualityAuto ? 'auto' : chipFor(s.quality)) : String(s[k]));   // (QUALITY-294: a preset off the menu lights the chip above it)
-    document.querySelectorAll('.seg').forEach((g) => g.querySelectorAll('button').forEach((b) => { const on = segVal(g.dataset.setting) === b.dataset.v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }));
+    // (MENU-296: Movement and Camera light Auto where the row has the chip; Quick Setup's cards, without one, the value in use)
+    const val = (g) => (MENU296 && AUTO_OF[g.dataset.setting] && s[AUTO_OF[g.dataset.setting]] === 'on' && g.querySelector('[data-v="auto"]') ? 'auto' : segVal(g.dataset.setting));
+    document.querySelectorAll('.seg').forEach((g) => { const v = val(g); g.querySelectorAll('button').forEach((b) => { const on = v === b.dataset.v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); });
     document.querySelectorAll('[data-range]').forEach((r) => { r.value = s[r.dataset.range]; this.syncRange(r); });
     // one line under a few rows, only where the choice isn't obvious (or depends on another setting)
     const hint = {
@@ -2576,14 +2620,27 @@ class Game {
       weather: () => t('set_h_wx_' + (s.weather === 'off' ? 'off' : 'on')),
       music: () => t('set_h_music'), sfx: () => t('set_h_sfx'), voice: () => t('set_h_voice'),
       voiceMode: () => t('set_h_vm_' + (s.voiceMode === 'real' ? 'real' : 'expressive')),
+      // (MENU-296: the master Volume, the overlay's switch)
+      volume: () => t('m296_h_volume'), perf: () => t('m296_h_perf_' + (s.perf === 'on' ? 'on' : 'off')),
     };
+    if (MENU296) {
+      // (MENU-296: Auto on Movement / Camera says what each device gets and what runs now; Graphics' Auto in plain words; the
+      //  Keys link names what the Controls screen holds now; Quick Setup's button its three questions)
+      const mv = hint.controls, cam = hint.camera;
+      hint.controls = () => (s.moveAuto === 'on' ? t('m296_h_mv_auto', { now: t(s.controls === 'modern' ? 'ctrl_modern' : 'ctrl_classic') }) : mv());
+      hint.camera = () => (s.camAuto === 'on' ? t('m296_h_cam_auto', { now: t('cam_' + s.camera) }) : cam());
+      hint.quality = () => [s.qualityAuto && this.autoQ ? qualityAutoLine(t, this.autoQ.tier(), this.autoQ.gov.phase === 'evaluate' && !this.autoQ.test, s.fps === '30' ? '30' : '60') : '', this.renderer.batteryProfile() ? t('set_h_q_battery') : ''].filter(Boolean).join(' ');
+      hint.keys = () => t('m296_h_keys');
+      hint.setup248 = () => t('m296_su_set_h');
+    }
     hint.fps = () => { const base = t('set_h_fps_' + (s.fps === '30' ? '30' : s.fps === '60' ? '60' : 'auto')), on = this.frameRateOnScreen(); return on ? base + ' ' + t(on.even ? 'set_h_fps_even' : 'set_h_fps_screen', on) : base; };   // (PACE-ALL: Unlimited's even pace)   // (the user, 18.11: a steady 30 FPS option)
     const q = hint.quality; hint.quality = () => q() || t('set_h_q_hand');
     this._setHint = hint;
     // (CONTROLS-157: the device in use is marked beside its heading — by words, not a colour)
     document.querySelectorAll('#settings .set-group').forEach((h) => { const on = h.dataset.dev === (this.input.lastDevice === 'pad' ? 'pad' : 'kbd'); h.classList.toggle('in-use', on); const u = h.querySelector('.set-use'); if (u) u.textContent = on ? t('set_grp_use') : ''; });
-    document.querySelectorAll('#settings [data-hint]').forEach((row) => { const h = row.querySelector('.set-hint'); if (h) h.textContent = hint[row.dataset.hint]?.() ?? ''; });
+    document.querySelectorAll('#settings [data-hint], #controls [data-hint]').forEach((row) => { const h = row.querySelector('.set-hint'); if (h) h.textContent = hint[row.dataset.hint]?.() ?? ''; });
     this.settingsDesc();
+    if (this.screen === 'controls' && MENU296) this.tuneDesc(this.menuButtons()[this.menuSel]);
     this.setup248?.sync();   // (SETUP-248: the same settings on the Quick Setup screen)
   }
   // UI-PASS: the line under the settings panel says what the selected row does (the tab bar: how to turn the page;
@@ -2594,7 +2651,7 @@ class Game {
     let txt = '';
     const G = new Glyphs(this.input);   // (CONTROLS-157: a pad's LB / RB as glyphs, in the style in use)
     if (it?.classList.contains('set-tabs')) txt = t('set_h_tabs', { k: this.input.lastDevice === 'pad' ? `${G.c('lb')} / ${G.c('rb')}` : `${keyLabel(keyFor('cycle'))} / ← →` });
-    else if (it?.classList.contains('set-fold')) txt = t('set_h_fold', { list: [...it.nextElementSibling.querySelectorAll('.set-label')].map((l) => l.textContent).join(', ') });
+    else if (it?.classList.contains('set-fold')) txt = t('set_h_fold', { list: [...it.nextElementSibling.querySelectorAll(MENU296 ? '.set-group' : '.set-label')].map((l) => l.textContent).join(', ') });   // (MENU-296: its three groups)
     else if (it?.dataset.hint) txt = H[it.dataset.hint]?.() ?? '';
     // (HE-LTR: the tab bar's line is a key hint, "{keys}: turn the page": its keys before its words as in English)
     const plain = G.plain(txt);
@@ -2795,6 +2852,9 @@ class Game {
     // hand from then on; Settings' Auto chip sets qualityAuto and the governor's tier
     if (this.settings.qualityAuto && this.autoQ && this.settings.quality !== this.autoQ.tier()) this.settings.qualityAuto = false;
     { const f = String(this.settings.fps); this.settings.fps = f === '30' || f === '60' ? f : 'auto'; }   // (FPS30: 'auto' is Unlimited — the old "As the screen" / "Off"; anything else unknown too)
+    // (MENU-296: Controls by Device's one switch written directly — by code or a test, never by the new page, which keeps
+    //  it in step — still means both rows: off keeps the Movement and Camera as set, on puts both back on Auto)
+    if (MENU296) syncAutoFlags(this.settings);
     const s = this.settings, was = this._applied || {}, now = { ...s, keys: JSON.stringify(s.keys || {}), padKeys: JSON.stringify(s.padKeys || {}) };
     const changed = (k) => now[k] !== was[k];
     if (changed('keys') || changed('controls')) { setKeyScheme(s.controls); applyBindings(s.keys || {}); }
@@ -2849,6 +2909,10 @@ class Game {
     this.audio.vol.music = s.music;
     this.audio.vol.sfx = s.sfx;
     this.audio.vol.voice = s.voice;
+    // (MENU-296: one Volume for music, voices and effects together: the master bus, at its own level times the setting)
+    //  written when the setting changes (and at the first apply), so a master level set elsewhere is left alone otherwise
+    this._masterBase ??= this.audio.vol.master;
+    if (changed('volume')) this.audio.vol.master = this._masterBase * (MENU296 ? s.volume ?? 1 : 1);
     if (changed('voiceMode')) setVoiceMode(s.voiceMode);
     this.audio.applyVolumes();
     this._applied = { ...now, quality: s.quality, qualityAuto: s.qualityAuto };   // (Auto names its tier in applyGraphics)
@@ -3921,9 +3985,12 @@ class Game {
   // the camera follow it (touch keeps whatever was set)
   controlsByDevice() {
     const s = this.settings, d = this.input.lastDevice;
-    if (s.autoControls !== 'on' || (d !== 'pad' && d !== 'kbd') || d === this._ctrlDev) return;
+    // (MENU-296: Movement's and Camera's Auto chips, each on its own; ?menu296=old: the one switch for both)
+    if (MENU296) syncAutoFlags(s);
+    const mv = MENU296 ? s.moveAuto === 'on' : s.autoControls === 'on', cam = MENU296 ? s.camAuto === 'on' : s.autoControls === 'on';
+    if (!(mv || cam) || (d !== 'pad' && d !== 'kbd') || d === this._ctrlDev) return;
     this._ctrlDev = d;
-    const want = d === 'pad' ? { controls: 'modern', camera: 'free' } : { controls: 'classic', camera: 'follow' };
+    const P = DEVICE_PAIR[d], want = { controls: mv ? P.controls : s.controls, camera: cam ? P.camera : s.camera };
     if (s.controls === want.controls && s.camera === want.camera) return;
     Object.assign(s, want);
     this.applySettings();
@@ -4082,6 +4149,17 @@ class Game {
     if (this.screen === 'loadgame' && this.slotNav(btns)) return false;
     if (this.screen === 'controls' && this.controlsTabNav()) return false;
     if (this.screen === 'controls' && this.keysNav(btns)) return false;
+    if (this.screen === 'controls' && MENU296 && btns[this.menuSel]?.classList.contains('set-row')) {   // (MENU-296: a device row: ← → and Enter / A change it)
+      const dir = i.menu('right') ? 1 : i.menu('left') ? -1 : 0, cur = btns[this.menuSel], slider = cur.querySelector('input[type=range]'), now = performance.now();
+      let d = dir; if (dir) this._setHeld = now;
+      const held = (i.menuHeld('right') ? 1 : 0) - (i.menuHeld('left') ? 1 : 0);
+      if (!d && slider && held && now - (this._setHeld || 0) > 380 && now - (this._setRep || 0) > 70) { d = held; this._setRep = now; }
+      const ok = i.menu('ok');
+      if (d || ok) this.rowValueNav(cur, d, ok, slider);
+      if (i.menu('down')) { this.menuSel = (this.menuSel + 1) % btns.length; this.focusMenu(true); this.audio.play('blip'); }
+      if (i.menu('up')) { this.menuSel = (this.menuSel + btns.length - 1) % btns.length; this.focusMenu(true); this.audio.play('blip'); }
+      return false;
+    }
     // (UI-PASS: answers side by side — the confirmations, the controls' Reset and Back — take left / right too)
     const lr = i.menu('right') ? 1 : i.menu('left') ? -1 : 0, cur = btns[this.menuSel], row = cur?.parentElement;
     const across = lr && row && this.screen !== 'settings' && this.screen !== 'loadgame' && /flex/.test(getComputedStyle(row).display) && getComputedStyle(row).flexDirection === 'row';

@@ -193,7 +193,9 @@ check('A19 the well inspected (the story goes on)', magic.seen, magic);
 
 // ============================================================ B: tips off, out of order, close enough, remap, gamepad
 await page.reload(); await open(page, '?nocine');
-await page.click('[data-act="settings"]'); await page.click('#settings [data-tab="controls"]'); await page.click('.seg[data-setting="tips"] button[data-v="off"]'); await page.click('#settings [data-act="back"]');
+await page.click('[data-act="settings"]'); await page.evaluate(() => { if (!document.querySelector('#settings .set-tabs')) { game.setAdv = { all: true }; game.setTabTo('all'); } });   // (MENU-296: one page, Tips under More settings)
+if (await page.$('#settings [data-tab="controls"]')) await page.click('#settings [data-tab="controls"]');
+await page.click('.seg[data-setting="tips"] button[data-v="off"]'); await page.click('#settings [data-act="back"]');
 check('B0 Settings has "Show control tips"; Off is kept', await ev(() => game.settings.tips === 'off' && !!document.querySelector('.seg[data-setting="tips"]')), await ev(() => game.settings.tips));
 await newGame(); await helpers();
 const off = await ev(() => {

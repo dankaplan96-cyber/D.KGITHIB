@@ -56,6 +56,21 @@ for (const [w, h] of [[1280, 720], [800, 600]]) {
   await open(page, '?nocine&quality294=old');
   const old = await page.evaluate(() => ({ q: game.settings.quality, map: game.env.sun.shadow.mapSize.x, bloom: game.renderer.bloom.enabled, chips: [...document.querySelectorAll('#settings .seg[data-setting="quality"] button')].map((b) => b.dataset.v).join(), stored: JSON.parse(localStorage.getItem('sunshard_settings_v1')).quality }));
   say(old.q === 'high' && old.map === 4096 && old.bloom && old.chips === 'auto,low,medium,high' && old.stored === 'balanced', '?quality294=old: no Balanced chip, a stored Balanced runs as High and stays stored', old);
+  // 4. MENU-296: on Auto, Graphics' line names a detail level in plain words for each of Auto's seven profiles, in English
+  //    and Hebrew, never a profile's own name (Medium-lean, CPU-eco, "65 % resolution")
+  await open(page, '?nocine');
+  const lines = await page.evaluate(() => {
+    const G = game, A = G.autoQ, out = [];
+    // (applySettings turns Auto off when the stored preset is not Auto's tier: on Auto, the preset is always the tier)
+    G.settings.qualityAuto = true; G.settings.quality = A.tier(); G.applySettings();
+    for (const lang of ['en', 'he']) {
+      G.settings.lang = lang; G.applySettings();
+      for (let p = 0; p < 7; p++) { A.gov.setProfile(p, 'test', { phase: 'hold', commitNow: true }); G.settings.qualityAuto = true; G.settings.quality = A.tier(); G.applySettings(); G.syncSettingsUI(); out.push([lang, p, A.label(), document.querySelector('#settings [data-hint="quality"] .set-hint').textContent]); }
+    }
+    G.settings.lang = 'en'; G.applySettings();
+    return out;
+  });
+  say(lines.length === 14 && lines.every(([, , , l]) => !/lean|eco|%|Medium-|CPU|Low 7|Low 6/i.test(l) && /(high|medium|low) detail|פירוט (גבוה|בינוני|נמוך)/.test(l)), 'MENU-296: Auto\'s line in plain words for all seven profiles, English and Hebrew', lines.map((x) => `${x[0]} ${x[2]}: ${x[3]}`));
   await browser.close();
 }
 console.log(`VERDICT: ${bad ? 'FAIL' : 'PASS'} (${bad} failed)`);

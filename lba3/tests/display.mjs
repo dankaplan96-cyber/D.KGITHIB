@@ -38,14 +38,15 @@ for (const [w, h] of [[1920, 1080], [1366, 768], [1280, 720], [1024, 768], [800,
   // open Advanced: only the page's own list may scroll (the selected row is kept in view)
   await page.click('#pause [data-act="settings"]'); await ev(() => game.step(0.05));
   const sets = [];
-  for (const tab of ['game', 'controls', 'display', 'sound']) {
+  const pages = await ev(() => [...document.querySelectorAll('#settings .set-page')].map((p) => p.dataset.page));   // (MENU-296: one page, 'all')
+  for (const tab of pages) {
     for (const adv of [false, true]) {
       const m = await ev(([tab, adv]) => {
         game.setAdv = { [tab]: adv }; game.setTabTo(tab); game.step(0.05);
-        const S = document.querySelector('#settings'), pg = S.querySelector('.set-page.on'), back = S.querySelector('.menu button').getBoundingClientRect(), tabs = S.querySelector('.set-tabs').getBoundingClientRect();
+        const S = document.querySelector('#settings'), pg = S.querySelector('.set-page.on'), back = S.querySelector('.menu button').getBoundingClientRect(), tabs = (S.querySelector('.set-tabs') || pg).getBoundingClientRect();
         const cut = [...S.querySelectorAll('.set-page.on button, .set-page.on .set-label, .set-page.on .set-hint, .set-tabs button, .menu button')].filter((e) => e.offsetParent && e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent);
         const hasAdv = !!pg.querySelector('.set-adv');
-        return { tab, adv, hasAdv, screenScroll: S.scrollHeight - S.clientHeight, pageScroll: pg.scrollHeight - pg.clientHeight, inside: tabs.top >= 0 && back.bottom <= innerHeight && back.top >= 0, cut };
+        return { tab, adv, hasAdv, one: !S.querySelector('.set-tabs'), screenScroll: S.scrollHeight - S.clientHeight, pageScroll: pg.scrollHeight - pg.clientHeight, inside: tabs.top >= 0 && back.bottom <= innerHeight && back.top >= 0, cut };
       }, [tab, adv]);
       if (!adv || m.hasAdv) sets.push(m);
     }
@@ -54,7 +55,7 @@ for (const [w, h] of [[1920, 1080], [1366, 768], [1280, 720], [1024, 768], [800,
   await page.keyboard.press('Escape'); await ev(() => { game.setAdv = {}; game.step(0.1); });
   const escBack = await ev(() => [game.screen, game.state]);
   await page.keyboard.press('Escape'); await ev(() => game.step(0.1));
-  const bad = sets.filter((m) => !m.inside || m.cut.length || m.screenScroll > 1 || (!m.adv && m.pageScroll > 1));
+  const bad = sets.filter((m) => !m.inside || m.cut.length || m.screenScroll > 1 || (!m.adv && m.pageScroll > 1 && !(m.one && h < 440)));   // (MENU-296: the one page's own list may scroll in a window under 440 px high)
   check(`${w}×${h}: settings pages fit with Back, no text cut, no scrolling unless Advanced is open`, !bad.length, bad);
   check(`${w}×${h}: Esc from the settings returns to the pause menu, Esc again resumes play`, escBack[0] === 'pause' && await ev(() => game.state === 'play'), { escBack, now: await ev(() => game.state) });
   check(`${w}×${h}: the canvas fills the window`, Math.abs(play.canvas[0] - w) <= 2 && Math.abs(play.canvas[1] - h) <= 2, play.canvas);
@@ -65,7 +66,7 @@ for (const [w, h] of [[1920, 1080], [1366, 768], [1280, 720], [1024, 768], [800,
 await page.emulateMedia({ reducedMotion: 'reduce' });
 await page.keyboard.press('Escape'); await ev(() => game.step(0.1));
 const rmPause = await ev(() => getComputedStyle(document.querySelector('#pause .menu button.sel')).animationName);
-await page.click('#pause [data-act="settings"]'); await ev(() => { game.setTabTo('game'); game.menuSel = 1; game.focusMenu(); game.step(0.05); });
+await page.click('#pause [data-act="settings"]'); await ev(() => { game.setTabTo(document.querySelector('#settings .set-tabs') ? 'game' : 'all'); game.menuSel = 1; game.focusMenu(); game.step(0.05); });
 const rmRow = await ev(() => getComputedStyle(document.querySelector('#settings .set-row.sel')).animationName);
 await page.emulateMedia({ reducedMotion: 'no-preference' });
 const rmOff = await ev(() => getComputedStyle(document.querySelector('#settings .set-row.sel')).animationName);
