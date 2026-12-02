@@ -1428,6 +1428,8 @@ of `ccr-c1c2c4b9-dep6ed` (v207 or later), in Chrome with the hardware GPU (check
    it), then every static caster drawn into the cache in that one frame. Log `stats.full`, `stats.drops`, `dropWhy` and the
    frame time together on the GTX 1050: do the 100–200 ms frames line up with them? Which piece leaves (tools/zee-hitch-probe.mjs
    is a start)? Also time the cell rebuild itself (shadowcull.js) on that frame.
+   **v210 (ZEE-300) changes this:** the cache is now kept and the new one drawn over 3 frames (`stats.soft`); A/B it with
+   `?shadow300=old` at the worst spot.
 Report in `docs/lba-maturity/ZEELICH-PERF-114.md` (each figure labelled with the machine and GPU), the overlay shots in
 `captures/order-114/`. On `local/order-114`. No code changes in this order; if you find the cause, name the file and line.
 
