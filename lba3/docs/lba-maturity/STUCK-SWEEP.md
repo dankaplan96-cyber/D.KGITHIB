@@ -274,6 +274,68 @@ other rooms' interactables: not checked.
 **Retest**: `SERVE=1 KIND=rooms node tests/stuck-sweep.mjs`; `SERVE=1 KIND=outdoor MAXMS=150000 node
 tests/stuck-sweep.mjs`; `SERVE=1 PROBE=1 node tests/stuck-sweep.mjs` (2 min); add `NOFILLS=1` for the A/B.
 
+## 4c. STUCK-282 (2.12): what NOTCHES-275 left open
+
+Evidence: **automated runtime only (SwiftShader)**, headless, one browser at a time on a shared 4-core machine (load 3-12).
+No hands-on play. Base `30ddacd7`. Escape: `?stuck282=old` (also `?notches275=old`) puts every change below back.
+
+| item | state | what |
+|---|---|---|
+| Drops into pockets (well, condA, sewer, asylum) | **fixed** (the last net) | see below |
+| The Hamalayi "frozen winch" slot | **fixed** | it is the goats' way, not the winch (below) |
+| The depot crate by the fence (-72.5, -77.7) | **fixed** | both crates square against the fence, 8 cm off it |
+| Nell's chalk list "71 cm up" | **fixed** (a measuring fault) | it stands on the ground (holder y 2.308 = ground) |
+| The four pieces on the square's outer ring | **2 fixed, 2 left** | below |
+| Citadel's rocky edges | **partial** | below |
+
+**Drops into pockets.** Reproduced: Twinsen walked off every solid top 0.7-2.2 m round each of the eight stops that name
+a fill (real keys, the running game), then tried the 8 ways out by keys. Before: from the well's back wall or its
+crates, condA's crate and the sewer's wall he landed in a slot narrower than him, 0.2-0.35 m into the solids, and no
+key moved him, ever: well (1087.06, 6.28), (1078.05, 4.45), (1108.75, 6.8), condA (3697.94, 4.93), sewer (5813.93,
+-11.07). The cause: `actors.js boxedIn()` counted the sea under a room's back wall, 0.9 m off, as a way off (a room
+stands over the sea), so the last net's hop never came; and at two of them no footing had a clear way. Now water
+counts only with no solid between him and it, and when he is wedged (overlap over 5 cm) a third search lets the hop
+go up to 0.6 m over what is across its way, within 3 m. After: out of all eight in 2.5-2.7 s by the last net (the
+asylum's two and the sewer's first were out before). No route changes: nothing moves unless he is boxed in.
+
+**The "frozen winch".** The lift's winch has no solid within 2.5 m. The 0.52 m slot is the goats' way's first ledge
+(`depth.js buildGoat`, a story prop: cylinder r 0.68 at 4286.4, -22.61) and the house east of it. `Physics.closeSlot`
+puts an unseen fill (0.9 of the ledge's width, under its top, only where both stop him on the slot's floor) across it.
+The stop at (4287.2, -23.15) is gone; the Hamalayi's reached cells are unchanged (80,389). Filling the ledges' own
+waists too was tried and taken back: a run at ledge 1 from the west missed it. By keys after: onto ledge 1 from three
+sides, then on to ledge 2. Left: the waist stop between ledges 1 and 2 (4286, -23.25, 49°, known).
+
+**Depot.** Before (patch, `?stuck282=old`): HELD through-gap 15° at (-72.48, -77.7); after: none; reached cells 309 → 316.
+
+**The ring pieces** (`town.js`, `island.js`; place-scan's measure is the footprint's overlap with the ring's band):
+- the crate (-52, -2) was sunk 20 cm in the outer step's brick: out on the ground at (-52.5, -1.9);
+- the east bench's feet were 22 cm in the upper step's brick: 0.62 m in, on the paving (its walkers and bin follow it);
+- the heat post and the barrel stand on the shop's terrace (ground 2.745 at their middle and all round their foot):
+  left in place-scan with why.
+
+**Nell's list.** The scan read the chalk face plane alone (hung 72 cm up the board) as the piece. Legs, board and face
+are one Kit piece now; the scan measures it whole (Citadel's Kit pieces 89 → 90) and finds nothing.
+
+**Citadel's rocky edges (partial).** The gap fill between toe cells kept the lowest ask, so a cell at the floor's level
+across a gap left it low between two walls 0.55-0.9 m over him. Now, where both cells of a pair stand over a step above
+the gap's floor, the highest such ask wins (`cliffs.js`). Five 14 m patches (`SW.area` at -87,-50.5; -60.5,-83;
+-120.5,-61.5; -13.3,-43; -69.6,-82.8): judged stops 22 → 20, reached cells +0.1-2 %; the hostel slope's stop (-13.24,
+-42.85) is gone (taken off the known list). Tried and dropped: a grey closing of the cell heights at his radius (more
+notches: raised cells make new corners), and the game's own chamfers between toe cells (42 kept, no change). Left: the
+grid's stepped corners (cells 0.33 m) and the steep troughs at a rock row's foot, where the slope slides him into it;
+none is trapped (the sweep's walk-out frees each).
+
+**Tests** (automated runtime only, SwiftShader):
+- `PROBE=1 PROBEPTS=<the 22 touched spots>`: Citadel 3 of 12 still found (two rock corners 55-58°, one 0°), the depot
+  and the hostel slope not; the Hamalayi slot gone with the fills on; the room stops are reached from above (not by
+  the probe's walks).
+- `place-scan ONLY=citadel`: 52 → 48 findings, 6 open → 0, PASS.
+- `chapter1.mjs`: 36/36 PASS.
+
+**Retest**: `SERVE=1 PROBE=1 ONLY=citadel,hamalayi,well,condA,sewer,asylum PROBEPTS='[...]' node tests/stuck-sweep.mjs`;
+`SERVE=1 ONLY=citadel node tests/place-scan.mjs`; the drop test is an in-page script (not in the repo): walk off each
+top round the stop with Up held, then 8 ways out by keys for 3.5 s.
+
 ## 5. Retest
 
 ```bash

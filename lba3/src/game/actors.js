@@ -7,7 +7,7 @@ import { createCharacter, addSilhouette, writeBodyStencil, LOOKS, dressVariant }
 import { TrackRunner } from '../engine/scripts.js';
 import { angleDiff, dampAngle, clamp } from '../engine/math.js';
 import { HeroCombat, COMBAT } from './combat.js';
-import { WATER_FLOOR, GRAVITY } from '../engine/physics.js';
+import { WATER_FLOOR, GRAVITY, STUCK282_OLD } from '../engine/physics.js';
 import { SoftParticles } from '../engine/softfx.js';
 import { offScene } from './offscene.js';
 import { SlashTrail } from './slashtrail.js';
@@ -456,7 +456,10 @@ export class Hero extends Actor {
     if (wanted > 0.3 && this.onGround && !this.rescue && !this.steer && this.actT <= 0 && g.state === 'play' && !g.cine) {
       const H = (this.stuckAt ??= { x: this.pos.x, z: this.pos.z, t: 0 });
       if (Math.hypot(this.pos.x - H.x, this.pos.z - H.z) > 0.8) { H.x = this.pos.x; H.z = this.pos.z; H.t = 0; }
-      else if ((H.t += dt) > 2) { H.t = 0; if (this.boxedIn()) { const f = this.findFooting() || this.findFooting(2.6, 4); if (f) this.hopTo(f); } }
+      // (STUCK-282: wedged — he stands in what stops him, dropped into a slot narrower than him off a wall's or a crate's
+      //  top, STUCK-SWEEP 4b — and no footing with a clear way: the hop may go over what is across its way up to 0.6 m
+      //  higher than a step, onto ground within 3 m; never for a pocket he stands clear in, a cell or a cage)
+      else if ((H.t += dt) > 2) { H.t = 0; if (this.boxedIn()) { const f = this.findFooting() || this.findFooting(2.6, 4) || (!STUCK282_OLD && g.physics.overlapAt(this.pos.x, this.pos.z, this.pos.y, this.radius) > 0.05 ? this.findFooting(1.2, 3, 0.6) : null); if (f) this.hopTo(f); } }
     } else if (this.stuckAt) { this.stuckAt.x = this.pos.x; this.stuckAt.z = this.pos.z; this.stuckAt.t = 0; }
     this.speed = Math.hypot(this.pos.x - this.prevPos.x, this.pos.z - this.prevPos.z) / Math.max(dt, 1e-4);
     {
@@ -862,7 +865,15 @@ export class Hero extends Actor {
       if (ok && !P.steepAt(pr.pos.x, pr.pos.z, pr.pos.y)) return false;
       // (water a step away — a stepping stone, a rock in the sea, a raft: the way off is his jump, his to make. A jump up
       //  out of a hollow is not an exit: boxed in he has no run-up, and a standing jump goes straight up)
-      if (!this.game.room?.sky) for (const d of [0.5, 0.9]) { const wg = P.groundInfo(p.x + sx * d, p.z + sz * d, p.y + 0.6); if (wg.h < WATER_FLOOR && !wg.brick) return false; }   // (not over the clouds: there it is the isle's edge)
+      // (STUCK-282: water beyond a wall is no way off: a room stands over the sea, and the well's back wall with the sea
+      //  under it 0.9 m off read as one, so a slot by that wall was never boxed in and the hop never came)
+      if (!this.game.room?.sky) for (const d of [0.5, 0.9]) {   // (not over the clouds: there it is the isle's edge)
+        const wg = P.groundInfo(p.x + sx * d, p.z + sz * d, p.y + 0.6);
+        if (!(wg.h < WATER_FLOOR && !wg.brick)) continue;
+        let wall = false;
+        if (!STUCK282_OLD) for (let t = 0.1; t < d && !wall; t += 0.1) wall = P.blockedAt(p.x + sx * t, p.z + sz * t, p.y);
+        if (!wall) return false;
+      }
     }
     return true;
   }
@@ -879,7 +890,7 @@ export class Hero extends Actor {
     return true;
   }
 
-  findFooting(up = 1.2, maxR = 6) {
+  findFooting(up = 1.2, maxR = 6, over = 0) {   // (over, STUCK-282: the hop goes this much higher over what is across its way)
     const P = this.game.physics, T = P.terrain, p = this.pos, r = this.radius;
     for (let R = 0.5; R <= maxR + 0.01; R += 0.5) {
       let best = null, bs = Infinity;
@@ -893,11 +904,11 @@ export class Hero extends Actor {
         let clear = true;
         for (let k = 1; k < m && clear; k++) {
           const t = k / m, sx = p.x + (x - p.x) * t, sz = p.z + (z - p.z) * t;
-          if (T.heightAt(sx, sz) > top + 0.4 || P.blockedAt(sx, sz, top, r * 0.7)) clear = false;
+          if (T.heightAt(sx, sz) > top + 0.4 || P.blockedAt(sx, sz, top + over, r * 0.7)) clear = false;
         }
         if (!clear || !this.footingAt(x, z, g)) continue;
         const s = Math.abs(g - p.y) * 0.3 + (g > p.y ? 0.2 : 0);
-        if (s < bs) { bs = s; best = { x, z, g }; }
+        if (s < bs) { bs = s; best = { x, z, g, over }; }
       }
       if (best) return best;
     }
@@ -907,7 +918,7 @@ export class Hero extends Actor {
   // a short hop from the face onto that footing (the jump's arc under the ordinary gravity; Hero.rescueStep carries him)
   hopTo(f) {
     const p = this.pos, dh = f.g - p.y, d = Math.hypot(f.x - p.x, f.z - p.z);
-    const vy = Math.max(3.2, Math.sqrt(2 * GRAVITY * (Math.max(0, dh) + 0.35)));
+    const vy = Math.max(3.2, Math.sqrt(2 * GRAVITY * (Math.max(0, dh) + 0.35 + (f.over ? f.over + 0.2 : 0))));   // (f.over: higher, over what is across, STUCK-282)
     const T = (vy + Math.sqrt(Math.max(0, vy * vy - 2 * GRAVITY * dh))) / GRAVITY;
     this.rescue = { x: f.x, z: f.z, speed: clamp(d / Math.max(T, 0.1), 1.5, 7), t: 0 };
     this.hopFall = true;   // (its landing: no hard-landing damage, above)

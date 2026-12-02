@@ -26,6 +26,7 @@ import './text/world.js';
 import { HATCHES } from './sewers.js';
 import { signCol } from './signcol.js';   // (WORLD-SENSE P229: the board's own thin collider)
 import { f58, COVER58 } from './fight58.js';
+import { STUCK282_OLD } from '../engine/physics.js';
 import { TOWN_FLAT, PROM, PROM_H, PROM_WALLS, PROM_STAIR, PLAZA, LAWN, PIPE_METER, PROM_EDGE } from './citadel-layout.js';
 
 // ================================================================== layout
@@ -473,8 +474,8 @@ function crateMesh(scale = 1) {
 function crateStack(W, parent, list, r, cut = null) {
   const C = crateGeo(), [a, b] = crateMats();
   const items = [];
-  for (const [x, z, n = 1, s = 1] of list) {
-    const y = W.H(x, z), ry = r() * 0.6;
+  for (const [x, z, n = 1, s = 1, ry0] of list) {
+    const ry1 = r() * 0.6, ry = ry0 ?? ry1, y = W.H(x, z);   // (ry0: a stack set square to a fence, STUCK-282; the draw is made either way)
     // (CLUTTER-203: a stack left out still takes its draws, so nothing after it moves)
     const mine = []; for (let k = 0; k < n; k++) mine.push({ x: x + (r() - 0.5) * 0.06, y: y + k * s, z: z + (r() - 0.5) * 0.06, ry: ry + (r() - 0.5) * 0.25, s });
     if (cut?.(x, z)) continue;
@@ -2463,7 +2464,10 @@ function buildDepot(W0, root, r) {
   // containers, crates, cart, masts
   container(W, grp, B, 14.6, 58.2, 0, '#c8503a');
   container(W, grp, B, 1.8, 55.4, Math.PI / 2, '#3a8a86');
-  crateStack(W, grp, [[17.6, 53.6, 2], [17.5, 54.8, 1], [17.9, 52.6, 1, 0.8], [11.0, 45.2, 1, 0.9], [12.0, 45.0, 2, 0.8]], r);
+  // (STUCK-282: the two by the south fence stood askew 0.46-0.48 m from it, a slot narrower than him that held him at its
+  //  mouths (STUCK-SWEEP 4b, -72.5, -77.7): set square against it now, 8 cm off its collider)
+  const fz = D.z0 + 0.12 + 0.08;
+  crateStack(W, grp, [[17.6, 53.6, 2], [17.5, 54.8, 1], [17.9, 52.6, 1, 0.8], ...(STUCK282_OLD ? [[11.0, 45.2, 1, 0.9], [12.0, 45.0, 2, 0.8]] : [[11.0, fz + 0.45, 1, 0.9, 0], [12.0, fz + 0.4, 2, 0.8, 0]])], r);
   techCrates(W, grp, [[6.0, 58.6, 2, 0.95], [7.2, 58.9, 1, 0.95], [17.6, 56.0, 1, 0.9]], r);
   barrels(W, grp, [[8.4, 44.8], [9.2, 44.7], [8.7, 45.8, true]], r);
   // (#58 ?fight58=b: a cover stack in the yard, and the barrels on the public path give a heart when searched: fight58.js)
@@ -2971,7 +2975,8 @@ function buildPipeline(W, root, r) {
 // Breakable crates keep their order in W.crates (saves store broken ones by index).
 // (PLACE-2: the first two stood inside the square's shop (its walls round them, out of reach): by its north wall now,
 //  outside; their places in the list kept)
-const CRATES = [[-30.4, 4.9], [-28.8, 4.9], [-52, -2], [-81, -76], [-70, -76], [-68, -75.6], [-86, -64], [-38, -71], [-27, -27], [-46, -26]];
+// (STUCK-282: the third stood 20 cm into the outer ring of the square's steps, sunk in its brick: out on the ground by it)
+const CRATES = [[-30.4, 4.9], [-28.8, 4.9], STUCK282_OLD ? [-52, -2] : [-52.5, -1.9], [-81, -76], [-70, -76], [-68, -75.6], [-86, -64], [-38, -71], [-27, -27], [-46, -26]];
 function buildDressing(W, root, r) {
   const grp = new THREE.Group(); grp.name = 'dressing'; root.add(grp);
   for (const [x, z] of CRATES) {

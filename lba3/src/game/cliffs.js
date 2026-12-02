@@ -16,6 +16,7 @@
 // face (the old U ran along the cliff on every quad: thin stripes on the side faces). tests/rocks.mjs.
 import * as THREE from 'three';
 import { rng } from '../engine/math.js';
+import { STUCK282_OLD, STEP_UP } from '../engine/physics.js';
 
 const TEX = 0.32;   // texture repeats per metre (as before)
 const STACK2 = 6, STACK3 = 10;   // rock heights (m) over which a rock is a stack of two, of three chunks
@@ -543,7 +544,7 @@ export function rockFootColliders(mesh, terrain, physics, { cell = 0.33, slope =
   //  both are tall. Walkable cells only, as above)
   const cellY = new Map();
   for (const [j, list] of rows) for (const [i, y] of list) cellY.set(i * K + j, y);
-  const fills = new Map();
+  const fills = new Map(), walls = new Map();
   for (const [k, y] of cellY) {
     const i = Math.round(k / K), j = k - i * K;
     for (let di = -3; di <= 3; di++) for (let dj = 0; dj <= 3; dj++) {
@@ -562,9 +563,15 @@ export function rockFootColliders(mesh, terrain, physics, { cell = 0.33, slope =
         if (Math.hypot(H(px + e, pz) - H(px - e, pz), H(px, pz + e) - H(px, pz - e)) / (2 * e) > slope) continue;
         if (physics.groundAt(px, pz, H(px, pz) + 0.05) > H(px, pz) + 0.03) continue;   // (a brick's floor there: not the rock's ground)
         if (!(fills.get(kk) <= yy)) fills.set(kk, yy);   // (the lowest asked: a way over low rock stays a way)
+        // (STUCK-282: two cells that both stand over a step above the gap's own floor are walls: he never stands in a gap
+        //  narrower than him between them, so it is rock as high as the lower — the highest such ask. A lower pair across
+        //  it (a cell at the floor's own level) had kept the gap low, and he stopped at its mouth: Citadel's rocky edges,
+        //  stops between cells 0.55-0.9 m over him. ?stuck282=old: the lowest ask only, as before)
+        if (!STUCK282_OLD && yy - Math.max(H(px, pz), cellY.get(kk) ?? -Infinity) > STEP_UP && !(walls.get(kk) >= yy)) walls.set(kk, yy);
       }
     }
   }
+  for (const [kk, w] of walls) fills.set(kk, w);
   for (const [kk, yy] of fills) {
     const i = Math.round(kk / K), j = kk - i * K; if (!rows.has(j)) rows.set(j, []);
     const L = rows.get(j), o = L.find((q) => q[0] === i);

@@ -186,6 +186,11 @@ const LEFT = [
   ['isle_undergas', 'inside', 'buildIsland0', "by design (5-14 cm): a kerb stone under the foot of a lamp or a bin on the paving's edge (zislands.js kerbs; path-ends P140/P149)"],
   ['zeelich', 'stair', '*', "by design: the plaza's rim, a ring 0.23 m wide and 3 cm high (zeelich.js PLAZA, FEET-66B); its lamps, benches, planters and stall stand across it", [2376, 0], 11],
   ['kc_pump', 'wall', 'cloverBox', 'by design: the clover box on its wall shelf (keyrooms.js, a puzzle spot)', [1.05, -1.72]],
+  // STUCK-282 (2.12): the outer ring of the square's steps. The crate and the east bench were sunk in its brick (moved off
+  //  it). These two stand on the shop's terrace (top 2.75, town.js buildTerrace), whose west edge covers the rings there:
+  //  the ground at their middle and round their foot is the terrace's top, so they are seated on it, not in a step
+  ['citadel', 'stair', 'heatPosts', "by design: the shop's heat post on the shop's terrace (top 2.75), which covers the square's ring of steps there (town.js)", [-33.25, 0.35]],
+  ['citadel', 'stair', 'barrel', "by design: the shop's barrel on the shop's terrace (top 2.75), which covers the square's ring of steps there (town.js)", [-33.41, -2.63]],
   ['lighttop', 'wall', 'transmitterCabinet', 'not measurable: a round wall\'s parts are arcs whose boxes reach into the room; looked at, it stands before the glazing', [-0.82, -2.24]],
 ];
 const left = (f) => LEFT.find(([r, k, it, why, near, rad = 0.6]) => r === f.room && (k === '*' || k === f.kind) && (it === '*' || it === f.item) && (!near || Math.hypot(f.at[0] - near[0], f.at[1] - near[1]) < rad));
