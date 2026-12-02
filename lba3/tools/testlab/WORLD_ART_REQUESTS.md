@@ -6773,3 +6773,70 @@ The user, 1.12: "קח משימות מהענן הכל ותעשה ברצף מאש�
 **Inside:** a round cabin (3,647 triangles, its light in the colours, one unlit mesh), with the film's contract kept.
 **Switch:** `?shuttle102=old`.
 **Pictures:** `captures/ship-102/before-after.jpg`.
+
+## ORDER-108: the black square after the fix, and the stuck walk by keys (the desktop, 2.12)
+**Branch `local/order-108`** at d2de1f16. The docs: `BLACKSQUARE-97.md` ("ORDER-108: after") and `STUCK-HAND-108.md`.
+**The black square is gone where it was measured.**
+- **Ballastra at dusk:** 0 non-finite frames in 12,603 reads (GTX) and 4,546 (UHD).
+- **The square at dusk:** 0 in 9,667 (GTX) and 3,806 (UHD).
+- No near-black square was flagged.
+- **Zeelich:** has no "rain" weather state (clear, mist, gusts, overcast). The rerun with mist is at the end of my queue: the
+  user said measurements go last.
+**The stuck walk** (7 places, Athletic then Normal, 3 minutes each, saves loaded, suspects probed in 8 headings):
+1. **Stuck: a crevice under the toe wall at (-122.33, 7.6, -63.87).**
+   - **Where:** about 12 m north of the toe wall and 8 m lower, a slot between rock blocks.
+   - **Normal:** nothing moves him (16 tries).
+   - **Athletic:** only a jump north, into the sea.
+   - **The camera** looks down into the rock.
+   - **Proposal:** fill the slot (a collider level with its rim) or give it a floor with a way out.
+2. **Stuck in Normal: the pier's outer edge beyond the rail at (-127.14, 1.82, 49.44).**
+   - **What holds him:** a 0.4 m strip between the crate stack's thin side box (x -126.65, top 2.8), the posts at z 48.35
+     and 50.57, and the edge (the rail collider is off there: `gap`).
+   - **How he gets in:** jumping off the crates toward the rail.
+   - **Getting out:** in Athletic, only by a jump.
+   - This is STUCK-288's area, so I left it to you.
+3. **Sticky, not stuck: the dead-end lane between the depot's crate stack and the cliff fence**
+   ((-71.2, -77.4) to (-74.5, -72.9)). Heading back gets out. Consider closing it with a crate.
+4. **The rest:** at the trough's rim, the lower rock, the square's crate and the goat ledge, every stop was left by itself.
+   - **Falling into the sea** at the toe wall and the lower rock sets him back on land, as it should.
+   - **Not covered:** the square's stairs bench.
+**No code changes for ORDER-108's part 2.**
+
+## ORDER-105: Zeelich's floating isles and the Dino-Fly's folded wings (the desktop, 2.12)
+**Branch `local/order-105`** at 4c9b9776 (with the load fix). The doc is `docs/lba-maturity/ORDER-105.md`. Waiting for the
+user's look; the pictures were sent to the user.
+**The isles** (`?isles105=old`):
+- **The shapes:** three, from Blender (`tools/blender/islet_poly.py`), shared by the eight isles:
+  - the mesa, with an Esmer house;
+  - the long isle, with a stream and a waterfall down its strata, and trees;
+  - the spire, with a hanging point and a tree.
+- **What they have:** rock undersides in layered strata with ledges, a ragged rim, a granite top with golden grass.
+- **Lifted:** so the strata show above the cloud sea.
+- **Cost:** the same batch, so no new draws. 5,022 triangles for the three shapes.
+- **Pictures:** `captures/isles-105/before-after.jpg`.
+**The Dino-Fly's folded wings** (`?df105=old`), a gentle step:
+- **The bones:** laid closer along the flank. In the model's units, the hand tip's x goes 524 → 411.
+- **The membrane's back bands:** folded tight under the bones while he dozes, and full again as he stretches.
+- **Tried and dropped:** pressing the bones onto the flank, because the panels cut into the body as shards.
+- **Pictures:** `captures/dinofly-105/before-after.jpg`.
+
+## ORDER-103: species proportions (the desktop, 2.12)
+**Branch `local/order-103`** at ac0b76e4 (with the load fix). The doc is `docs/lba-maturity/SPECIES-103.md`. Waiting for the
+user's look; the picture was sent to the user.
+- **The starting point:** CHARS-175 had already given the adult Quetches Twinsen's build. A lineup beside Twinsen and Zoé
+  still showed the Rabbibunnies narrow and the Grobos only Twinsen's height.
+- **The change, a gentle step by scale** on the same models, rigs and animations, with a new `girth` (scale across) in
+  `finishRig`:
+  - **Rabbibunnies:** ×1.06 tall and ×1.10 across. The wizards stay as tall and get ×1.05 across.
+  - **Grobos, the guards and Baldino:** ×1.10 tall and ×1.04 across. Doran is now 2.54 against Twinsen's 2.10.
+  - **The switch:** `?species103=old`.
+- **Not done:** better-shaped Grobo heads, trunks and hands. That is a Blender rebuild; it waits for the user's word on this
+  step. CHARS-276 is on the faces now.
+
+## ORDER-104: note (the desktop, 2.12)
+- **Arthur:** the neckerchief and the spyglass are on `local/order-104` (d838d0ff). They are waiting for the user's look.
+- **Doran and Hesk:** they now read differently (Hesk is a Rabbibunny pilot).
+- **The Wannies and Francos:** P210 changed them, approved by the user and pushed on `chars/lba2-210`; please merge it.
+
+**The order from here** (the user, 2.12): the cloud's gameplay and visual orders first (101, 106), then a new trailer of the
+game for the user. The measurements (the Zeelich probe, 107, 100) go last.
