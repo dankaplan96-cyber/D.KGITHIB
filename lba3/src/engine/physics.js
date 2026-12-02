@@ -9,6 +9,8 @@ export const STEP_UP = 0.55;     // max height you can walk onto
 const NOTCH_OLD = typeof location !== 'undefined' && /[?&]notches275=old\b/.test(location.search);
 // STUCK-282 escape: ?stuck282=old (or ?notches275=old) leaves STUCK-282's moved props and closed slots as they were
 export const STUCK282_OLD = NOTCH_OLD || (typeof location !== 'undefined' && /[?&]stuck282=old\b/.test(location.search));
+// STUCK-285 escape: ?stuck285=old (or either above) leaves the rock toe cells' seams and steep troughs as they were
+export const STUCK285_OLD = STUCK282_OLD || (typeof location !== 'undefined' && /[?&]stuck285=old\b/.test(location.search));
 export const WATER_FLOOR = -0.35; // deeper than this counts as sea (blocked)
 export const MAX_SLOPE = 1.1;     // steepest walkable terrain (rise / run)
 export const BLOCK_LOW = 0.12;   // a `block` collider lower than this over the feet is stepped over (it is under them)
@@ -131,7 +133,10 @@ export class Physics {
     let g = this.terrain.heightAt(x, z), brick = false;
     for (let ni = 0, NL = this.near(x, z); ni < NL.length; ni++) { const c = NL[ni];
       if (!c.enabled || c.noStand) continue;
-      if (c.top <= y + STEP_UP && c.top > g && this._inside(c, x, z, -0.05)) { g = c.top; brick = true; }
+      // (STUCK-285: the rocks' toe cells are one height field laid edge to edge: under him to their very edge, not 5 cm
+      //  short of it. Shrunk, the meeting point of four cells read as the ground under them, up to 0.55 m down, and he
+      //  dropped into that crack on the rock's top and the cells round it held him: Citadel's rock stops at 51-58°)
+      if (c.top <= y + STEP_UP && c.top > g && this._inside(c, x, z, c.rockToe && !STUCK285_OLD ? 0.001 : -0.05)) { g = c.top; brick = true; }
     }
     // Two floor bricks laid edge to edge leave a 0.1 m seam under the shrink above. Over water (every room is
     // built out over the sea, and the piers) that seam read as sea and stopped the hero dead at it (Twinsen

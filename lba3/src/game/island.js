@@ -26,7 +26,7 @@ import './text/world.js';
 import { HATCHES } from './sewers.js';
 import { signCol } from './signcol.js';   // (WORLD-SENSE P229: the board's own thin collider)
 import { f58, COVER58 } from './fight58.js';
-import { STUCK282_OLD } from '../engine/physics.js';
+import { STUCK282_OLD, STUCK285_OLD } from '../engine/physics.js';
 import { TOWN_FLAT, PROM, PROM_H, PROM_WALLS, PROM_STAIR, PLAZA, LAWN, PIPE_METER, PROM_EDGE } from './citadel-layout.js';
 
 // ================================================================== layout
@@ -502,8 +502,8 @@ function techCrates(W, parent, list, r, out = []) {
   const C = techCrateGeo();
   const items = [];
   const em = [];
-  for (const [x, z, n = 1, s = 1, base = null] of list) {
-    const y = base ?? W.H(x, z), ry = r() * 0.5;
+  for (const [x, z, n = 1, s = 1, base = null, ry0] of list) {
+    const ry1 = r() * 0.5, y = base ?? W.H(x, z), ry = ry0 ?? ry1;   // (ry0: set square to a fence, STUCK-285; the draw is made either way)
     for (let k = 0; k < n; k++) items.push({ x, y: y + k * s, z, ry: ry + (r() - 0.5) * 0.15, s });
     em.push({ x: x + Math.sin(ry) * (s / 2 + 0.012), y: y + s * 0.55, z: z + Math.cos(ry) * (s / 2 + 0.012), ry, s: s * 0.62 });
     out.push(W.physics.add({ type: 'box', x, z, hw: s / 2, hd: s / 2, rot: ry, top: y + n * s, seeThrough: n * s < 1.6 }));
@@ -860,7 +860,10 @@ function buildHarbour(W0, root, r) {
   // Esmer cargo stack waiting for the ferry (toggled by the story)
   {
     const cargoCols = [];
-    PIECES--; const cargo = techCrates(W, g, [[-71.4, -7.6, 2, 0.9], [-72.4, -8.4, 1, 0.9], [-70.4, -8.3, 1, 0.8]], r, cargoCols); PIECES++;   // (keep: instanced, as before)
+    // (STUCK-285: the three stood askew 0.3-0.4 m apart round a pocket narrower than him, held him at its mouth (-116.96,
+    //  38.76): square now, side by side 4 cm apart, the stack in the middle. ?stuck285=old: as before)
+    const CARGO = STUCK285_OLD ? [[-71.4, -7.6, 2, 0.9], [-72.4, -8.4, 1, 0.9], [-70.4, -8.3, 1, 0.8]] : [[-71.4, -7.6, 2, 0.9, null, 0], [-72.34, -7.75, 1, 0.9, null, 0], [-70.51, -7.9, 1, 0.8, null, 0]];
+    PIECES--; const cargo = techCrates(W, g, CARGO, r, cargoCols); PIECES++;   // (keep: instanced, as before)
     W.harbour = { cargo, setCargo(on) { cargo.visible = on; cargoCols.forEach((c) => (c.enabled = on)); } };
     cargo.userData.keep = true;
   }
@@ -2468,7 +2471,11 @@ function buildDepot(W0, root, r) {
   //  mouths (STUCK-SWEEP 4b, -72.5, -77.7): set square against it now, 8 cm off its collider)
   const fz = D.z0 + 0.12 + 0.08;
   crateStack(W, grp, [[17.6, 53.6, 2], [17.5, 54.8, 1], [17.9, 52.6, 1, 0.8], ...(STUCK282_OLD ? [[11.0, 45.2, 1, 0.9], [12.0, 45.0, 2, 0.8]] : [[11.0, fz + 0.45, 1, 0.9, 0], [12.0, fz + 0.4, 2, 0.8, 0]])], r);
-  techCrates(W, grp, [[6.0, 58.6, 2, 0.95], [7.2, 58.9, 1, 0.95], [17.6, 56.0, 1, 0.9]], r);
+  // (STUCK-285: the two teal ones by the north fence stood askew 0.5-0.9 m off it, a slot narrower than him with the yard
+  //  beyond, held him at its mouths (-76.55, -62.27; -78.56, -62.51): square against it now, 8 cm off its collider, the
+  //  emblem to the yard. ?stuck285=old: as before)
+  const nz = D.z1 - 0.12 - 0.08 - 0.475;
+  techCrates(W, grp, [...(STUCK285_OLD ? [[6.0, 58.6, 2, 0.95], [7.2, 58.9, 1, 0.95]] : [[6.0, nz, 2, 0.95, null, Math.PI], [7.2, nz, 1, 0.95, null, Math.PI]]), [17.6, 56.0, 1, 0.9]], r);
   barrels(W, grp, [[8.4, 44.8], [9.2, 44.7], [8.7, 45.8, true]], r);
   // (#58 ?fight58=b: a cover stack in the yard, and the barrels on the public path give a heart when searched: fight58.js)
   if (f58('b')) {
