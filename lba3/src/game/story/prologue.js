@@ -33,6 +33,9 @@ import '../text/well.js';
 import { P206 } from '../puzzles206.js';   // (PUZZLES-206, ?puzzles206=1: the lid gives at the hinge that squeaks)
 import '../text/puzzles206.js';
 import { angleDiff } from '../../engine/math.js';
+// GLEB-299 (the user, 2.12: no character falls back to Twinsunian): Doran's snore has no English file (not words), so it was
+// voiced as Twinsunian; now it is read in the box, unvoiced, as narration. `?gleb299=old`: as before
+const SNORE299 = !(typeof location !== 'undefined' && /[?&]gleb299=old\b/.test(location.search));
 
 const V = POI.village;
 const _pullTmp = new THREE.Vector3(), _handTmp = new THREE.Vector3(); // (Sendell's pull, no per-frame allocation)
@@ -706,7 +709,7 @@ export class Prologue extends ChapterBase {
       case 'doran':
         if (f.stamp) return c([['doran', 'pr_doran_after']]);
         // asleep: nothing but the harbour bell wakes him (CH1-LONGER)
-        if (!f.pr_bell) return c([['doran', 'pr_doran_snore'], ['hero', f.metXil ? 'pr_tw_snore2' : 'pr_tw_snore']]);
+        if (!f.pr_bell) return c([[SNORE299 ? 'narrator' : 'doran', 'pr_doran_snore'], ['hero', f.metXil ? 'pr_tw_snore2' : 'pr_tw_snore']]);
         if (!f.metXil) return c([['doran', 'pr_doran_awake']]);
         return c([['hero', 'pr_tw_doran'], ['doran', 'pr_doran_2'], ['doran', 'pr_doran_3']], () => this.giveStamp());
       case 'tim': case 'lulu':
