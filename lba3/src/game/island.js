@@ -26,7 +26,7 @@ import './text/world.js';
 import { HATCHES } from './sewers.js';
 import { signCol } from './signcol.js';   // (WORLD-SENSE P229: the board's own thin collider)
 import { f58, COVER58 } from './fight58.js';
-import { STUCK282_OLD, STUCK285_OLD } from '../engine/physics.js';
+import { STUCK282_OLD, STUCK285_OLD, STUCK288_OLD, WATER_FLOOR } from '../engine/physics.js';
 import { TOWN_FLAT, PROM, PROM_H, PROM_WALLS, PROM_STAIR, PLAZA, LAWN, PIPE_METER, PROM_EDGE } from './citadel-layout.js';
 
 // ================================================================== layout
@@ -662,7 +662,7 @@ function buildHarbour(W0, root, r) {
     for (const [a, b] of runs) B.add(cyl(0.045, 0.045, Math.hypot(b.x - a.x, b.z - a.z), 8), teal, (a.x + b.x) / 2, QH + 0.55, (a.z + b.z) / 2, Math.PI / 2, Math.atan2(b.x - a.x, b.z - a.z), 0);
     for (const p of posts) physics.add({ type: 'box', x: p.x, z: p.z, hw: 0.3, hd: 0.3, rot: 0, top: QH + 1.1, seeThrough: true });
     // the rail itself blocks (you cannot step off the quay into the basin except over the pier)
-    for (const [a, b] of runs) physics.add({ type: 'box', x: (a.x + b.x) / 2, z: (a.z + b.z) / 2, hw: 0.12, hd: Math.hypot(b.x - a.x, b.z - a.z) / 2, rot: Math.atan2(b.x - a.x, b.z - a.z), top: QH + 1.05, seeThrough: true, noStand: true });
+    for (const [a, b] of runs) physics.add({ type: 'box', x: (a.x + b.x) / 2, z: (a.z + b.z) / 2, hw: 0.12, hd: Math.hypot(b.x - a.x, b.z - a.z) / 2, rot: Math.atan2(b.x - a.x, b.z - a.z), top: QH + 1.05, seeThrough: true, noStand: true, harbourRail: true });
   }
 
   // --- CITADEL-ORIG-2: LBA2's L-shaped stone pier (PIER_L): the arm west from the quay's face to the elbow, the leg
@@ -731,9 +731,9 @@ function buildHarbour(W0, root, r) {
     instances(pc, bollard, post, legPosts);
     for (const p of armPosts) physics.add({ type: 'box', x: p.x, z: p.z, hw: 0.3, hd: 0.3, rot: 0, top: deck + 1.1, seeThrough: true });
     for (const p of legPosts) Wl.physics.add({ type: 'box', x: p.x, z: p.z, hw: 0.3, hd: 0.3, rot: 0, top: deck + 1.1, seeThrough: true });
-    for (const [a, b] of B._rails || []) physics.add({ type: 'box', x: (a.x + b.x) / 2, z: (a.z + b.z) / 2, hw: 0.12, hd: Math.hypot(b.x - a.x, b.z - a.z) / 2, rot: Math.atan2(b.x - a.x, b.z - a.z), top: deck + 1.05, seeThrough: true, noStand: true });
+    for (const [a, b] of B._rails || []) physics.add({ type: 'box', x: (a.x + b.x) / 2, z: (a.z + b.z) / 2, hw: 0.12, hd: Math.hypot(b.x - a.x, b.z - a.z) / 2, rot: Math.atan2(b.x - a.x, b.z - a.z), top: deck + 1.05, seeThrough: true, noStand: true, harbourRail: true });
     B._rails = [];
-    for (const [a, b] of BL._rails || []) Wl.physics.add({ type: 'box', x: (a.x + b.x) / 2, z: (a.z + b.z) / 2, hw: 0.12, hd: Math.hypot(b.x - a.x, b.z - a.z) / 2, rot: Math.atan2(b.x - a.x, b.z - a.z), top: deck + 1.05, seeThrough: true, noStand: true });
+    for (const [a, b] of BL._rails || []) Wl.physics.add({ type: 'box', x: (a.x + b.x) / 2, z: (a.z + b.z) / 2, hw: 0.12, hd: Math.hypot(b.x - a.x, b.z - a.z) / 2, rot: Math.atan2(b.x - a.x, b.z - a.z), top: deck + 1.05, seeThrough: true, noStand: true, harbourRail: true });
     // mooring posts at the tip, a ladder down to the water (as the plank pier's end had)
     const wood = tm('wood', { color: '#8a6a4a' });
     for (const s of [-1, 1]) {
@@ -771,7 +771,7 @@ function buildHarbour(W0, root, r) {
       ]) { wallRun(B, ax, az, bx, bz, top, gaps, platPosts, j); lip(ax, az, bx, bz, top); }
       instances(g, bollard, post, [...armPosts, ...platPosts]);   // (the arm's and the platform's posts: one draw)
       for (const p of platPosts) physics.add({ type: 'box', x: p.x, z: p.z, hw: 0.3, hd: 0.3, rot: 0, top: P.h + 1.1, seeThrough: true });
-      for (const [a, b] of B._rails || []) physics.add({ type: 'box', x: (a.x + b.x) / 2, z: (a.z + b.z) / 2, hw: 0.12, hd: Math.hypot(b.x - a.x, b.z - a.z) / 2, rot: Math.atan2(b.x - a.x, b.z - a.z), top: P.h + 1.05, seeThrough: true, noStand: true });
+      for (const [a, b] of B._rails || []) physics.add({ type: 'box', x: (a.x + b.x) / 2, z: (a.z + b.z) / 2, hw: 0.12, hd: Math.hypot(b.x - a.x, b.z - a.z) / 2, rot: Math.atan2(b.x - a.x, b.z - a.z), top: P.h + 1.05, seeThrough: true, noStand: true, harbourRail: true });
     }
     W.pierEnd = { x: x1 + 1.8, z: pz, y: deck };
     W.pierStart = { x: QX + 2.0, z: pz };
@@ -885,6 +885,33 @@ function buildHarbour(W0, root, r) {
   movePtL(W.pierEnd, W.ferry, W.ferry.gangway);   // (CITADEL-ORIG-2: the leg's turned frame)
   W.ferry.heading = PIER_L.a;   // (her heading at the berth: north; the arrival turns her group in the leg's frame)
   const L = W.cargoLift; g.updateMatrixWorld(true); L.cratePierW = pc.localToWorld(L.cratePier.clone());
+  if (!STUCK288_OLD) lipGuards(W0.physics);
+}
+
+// STUCK-288: every railed sea wall of the harbour (the pier's arm and leg, the quay's face and corners, the platform's
+// faces) keeps the coping's lip outside its rail: 0.4-0.5 m of floor between the rail and the sea, the posts standing
+// across it 0.15 m from the face. Walked off a post's top, or jumped over the rail (1.05 m over the deck, under the
+// Athletic jump's 1.19 m), he came down on it: the rail on one side, the sea on the other, a post at each end. A push
+// off a post ends over the sea and is refused, so he could not walk along it past one, and the last net counts the sea
+// a step away as his way off (actors.js boxedIn): out only by an Athletic jump back over the rail, or into the sea.
+// Now each rail with that lip (floor 0.4 m out, none at its level 0.8 and 1.0 m out, the sea bed under it) has an unseen guard over it, from the rail's
+// inner face to 0.3 m past the wall's face (short of the ferry's side), 4.2 m over the deck (over a jump off the
+// pier's crates and the hop-pack's 2.4 m), never stood on, along the rail and over the posts at its ends. Its one way
+// out is landward (physics.js pushX), so a hero found inside it (a save made out there) goes back over the rail. The
+// posts' tops go with it: he cannot stand on them any more. A rail with land beyond it (the quay's corner ends by the
+// shore) keeps its lip. ?stuck288=old: open, as before
+function lipGuards(P) {
+  for (const c of P.colliders.filter((q) => q.harbourRail)) {
+    const y0 = c.top - 1.05, ux = c.cos, uz = -c.sin;   // (the rail's floor; its local x, across it)
+    const at = (s, u) => P.groundInfo(c.x + ux * s * u, c.z + uz * s * u, y0 + 0.6);
+    const floor = (s, u) => { const gi = at(s, u); return gi.brick && Math.abs(gi.h - y0) < 0.15; };
+    const drop = (s, u) => at(s, u).h < y0 - 0.6;   // (past the lip: no floor at its level; the ferry at her berth lies 0.65 m off the leg's face, 1.1 m from the rail)
+    const sea = (s, u) => P.terrain.heightAt(c.x + ux * s * u, c.z + uz * s * u) < WATER_FLOOR;   // (the sea bed, not the shore: the deck stands over the sea too)
+    const out = [1, -1].filter((s) => floor(s, 0.4) && drop(s, 0.8) && drop(s, 1.0) && sea(s, 1.0));
+    if (out.length !== 1) continue;
+    const s = out[0], x0 = -0.12, x1 = 0.75, m = (x0 + x1) / 2;   // (across, seaward: the rail's inner face to 0.3 m past the wall's face)
+    P.add({ type: 'box', x: c.x + ux * s * m, z: c.z + uz * s * m, hw: (x1 - x0) / 2, hd: c.hd + 0.35, rot: c.rot, top: y0 + 4.2, noStand: true, seeThrough: true, noBall: true, camSkip: true, noCamOcc: true, pushX: -s, lipGuard: true });
+  }
 }
 
 // ------------------------------------------------------------------ the Joint Project's cargo lift
@@ -1017,6 +1044,26 @@ function cargoLift(W, parent, r) {
   for (const o of [lantern, turret, barge, crate, pud, hook, cable, lever]) o.userData.keep = true;
   mergeStatic(g); for (const o of [turret, barge, crate, lever]) mergeStatic(o, { recolor: true, retex: true });   // (HEADING-LOAD: folded by texture)
   L.pose(1);
+  // STUCK-288: the crate it unloads had no collider: he walked through it where it stands on the pier. Now one follows it
+  // wherever pose() or the story puts it (the opening's unload, Missing Deliveries' hoist and swing, hidden while the
+  // shelters hold it: wave7.js), from its foot to its lid, so it stops him only where it is: hanging over his head it
+  // does not, set down by him it pushes him off its spot (move()'s push, as any solid). Never stood on: on its top he
+  // would ride the hook out over the sea. Synced only when it moved or was shown or hidden. ?stuck288=old: none
+  if (!STUCK288_OLD) {
+    const P = W.physics, col = P.add({ type: 'box', x: 0, z: 0, hw: 0.4, hd: 0.4, rot: 0, top: 0, bottom: 0, enabled: false, noStand: true, seeThrough: true, liftCrate: true });
+    const v = new THREE.Vector3(), q = new THREE.Quaternion(), e = new THREE.Euler(), was = { x: NaN, y: NaN, z: NaN, r: NaN, on: null };
+    const sync = () => {
+      const p = crate.position, on = crate.visible;
+      if (on === was.on && p.x === was.x && p.y === was.y && p.z === was.z && crate.rotation.y === was.r) return;
+      was.on = on; was.x = p.x; was.y = p.y; was.z = p.z; was.r = crate.rotation.y;
+      col.enabled = on;
+      if (!on) return;
+      crate.getWorldPosition(v); crate.getWorldQuaternion(q); e.setFromQuaternion(q, 'YXZ');
+      col.x = v.x; col.z = v.z; col.rot = e.y; col.top = v.y + 0.4; col.bottom = v.y - 0.4;
+      P.update(col);
+    };
+    sync(); W.updaters.push(sync); L.crateCol = col;
+  }
   let ripT = 0;
   W.updaters.push((dt, tt) => {
     barge.position.y = Math.sin(tt * 1.1 + 0.7) * 0.03 * (0.6 + W.storm);
