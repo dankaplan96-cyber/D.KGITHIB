@@ -84,7 +84,7 @@ identical to the base tree (§4).
 | case | fps | before: quick reversals (swings) | before: other | after: quick reversals (swings) | after: other |
 |---|---|---|---|---|---|
 | slot: someone 1.3 m from it | 60 | **382** (all ≥ 10°) | never arrives, max turn 20.6 | 0 | arrives at 41 s, gap 0.02 |
-| slot: someone 1.3 m from it | 30 | **136** (all ≥ 10°) | never arrives, max turn 19.4 | 0 | arrives at 47 s |
+| slot: someone 1.3 m from it | 30 | **136** (all ≥ 10°) | never arrives, max turn 19.4 | 0 | arrives at 42–47 s (§4) |
 | bench taken (its stop is a bench a Grobo sits on) | 60 | **44** (14 of them ≥ 10°, 7 at 5–10°) | arrives at 30 s by teleport, **gap −0.722** | 0 | arrives at 12.7 s, gap 0.02 |
 | bench taken | 30 | 6 (2 ≥ 10°) | same teleport, **gap −0.722** | 0 | arrives at 12.7 s, gap 0.02 |
 | standing L=0 (a Grobo standing on its line) | 60 / 30 | 2 / 5 (all < 10°) | | 0 / 0 | |
@@ -101,7 +101,8 @@ except lane 12 s at −0.010 (§5).
     its line after the pass);
   - real stops: 1 (swing 5.3°).
 
-The old mode had none in those two cases (at 30 fps it passed 0.68 m clear and arrived 4 s later).
+The old mode had no quick reversals in those two cases. In the lane case at 30 fps it passed 0.68 m clear and arrived
+4 s later.
 
 **The whole town** (every Citadel resident on its own round, 120 s, quick reversals per minute spent near another
 resident, summed over all residents):
@@ -133,6 +134,9 @@ repro swung 10° or more. The old `bench taken` case had 14 of 10° or more and 
 - Base tree vs `?walk298=old` on the final tree: four cases (slot 1.3 m, bench taken, standing L=0, headon L=0) at
   60 and 30 fps. Every number is identical to the last digit (`rev`, `shake`, `t`, `near`, `gap`, `maxTurn`;
   summed: 642 reversals, 575 quick).
+- The scripted cases are exact only for a fixed sequence of cases: the stop ids and the town's state carry from one case
+  to the next. Slot 1.3 m at 30 fps arrived at 46.6 s in the full run and at 41.7 s run with four other cases. Compare
+  `t` only within one run's set (§3 gives arrival as measured in the full run).
 - The town run is not reproducible between two runs of the *same* code: boot timing moves the first residents. So it is
   compared by rate, not digit for digit.
 
@@ -149,8 +153,14 @@ repro swung 10° or more. The old `bench taken` case had 14 of 10° or more and 
 - Measured at full tier only (`W.force = 0`). Tiers 1 and 2 (every third frame, abstract) were not measured on their
   own. The filters use the frame's own `dt`, so they should hold there too.
 - Lane, head on, Brix leaves 12 s later: the two Grobos now touch as they pass (least gap 0.0 m at 60 and 30 fps,
-  −0.001 m with long frames, −0.010 m at 144 fps — on SOLID-NPC's bar of −0.01; the old mode kept 0.68–0.70 m). Tobb stands for about 0.8 s and then goes on. His stuck
+  −0.001 m with long frames, and −0.010 m at 144 fps: a 1 cm rim overlap, which is `moveClear`'s own tolerance
+  (`R − 0.01`) and this suite's bar; `solidnpc.mjs`'s resident-to-resident check still passes. The old mode kept
+  0.68–0.70 m. Its usual floor is +0.02 m). Tobb stands for about 0.8 s and then goes on. His stuck
   timer peaks at 0.8 s, below the 1.4 s that would replan, and he arrives 4 s sooner than before.
 - After arriving, a resident turns to its stop's facing with the dwell's own turn (`dampAngle`, rate 4). That turn
   is unchanged. When standing short of a taken bench it turns about 170° to the sitter's facing, peaking at 12 rad/s.
   It is one turn, not a shake.
+- Bench taken, the tester's scene, end pose (30 and 144 fps alike): Tobb stands right against the sitter's rim (centres
+  1.58 m, gap 0.02 m), facing the bench's way like the sitter. The sitter is beside him and a little behind, about 115°
+  off his facing. It reads as waiting by the bench, but closer than a person would stand. The sheet shows the
+  slot-1.3 m case, not this one.

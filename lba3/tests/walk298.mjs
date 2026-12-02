@@ -38,7 +38,7 @@ const cases = await ev(async ({ FPS, TOWN, ONLY, TRACE, SWING }) => {
   const G = game, W = G.walkers, Pk = G.physics;
   const CIT = () => W.res.filter((r) => r.stops.length && Math.abs(r.stops[0].x) < 300);
   const R = (id) => CIT().find((r) => r.def.id === id);
-  const A = R('tobb'), B = R('brix');   // (both Grobos: Tobb in his plum smock, Brix)
+  const A = R('tobb'), B = R('brix');   // (both Grobos: Tobb, Brix)
   const benchStop = B.stops.find((s) => s.id === 'brix_lane');
   let uid = 0;   // (a leg from a stop's slot is planned once a session, by the stops' ids: each case's stops are its own)
   const stand = (id, x, z, a, dur = [300, 300]) => ({ id: id + '_' + (++uid), x, z, a, act: 'stand', dur });
