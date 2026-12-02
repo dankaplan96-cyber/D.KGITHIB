@@ -49,7 +49,7 @@ def inward(rings):   # (a loft seen from inside: its faces turned to face the mi
 
 
 # ---- the deck: the dark rim, the grille ring round the engine's well, the well's dark floor
-loft(b.P('deck', COL['deck'], 'root', 30), [circ(R, 0.0), circ(1.25, 0.0)])
+loft(b.P('deck', COL['deck'], 'root', 30), [circ(R, 0.0), circ(2.6, 0.0), circ(2.0, 0.0), circ(1.6, 0.0), circ(1.25, 0.0)])   # (rings: the light can vary across it)
 loft(b.P('grille', COL['grille'], 'root', 30), [circ(1.25, 0.004), circ(0.82, 0.004)])
 loft(b.P('rim', COL['rim'], 'root', 30), [circ(0.82, 0.004), circ(0.01, 0.004)])
 # ---- the wall (seen from inside), rows so the baked light can vary up it: a red skirting, cream above, a brass rail
@@ -156,51 +156,32 @@ os.makedirs(os.path.dirname(os.path.abspath(OUT)), exist_ok=True)
 tris = b.export(OUT)
 d = json.load(open(OUT))
 
-# ---- the light, baked into the colours: a mesh from the triangles (per corner), lights, Cycles' diffuse bake
+# ---- the light, worked out per corner and written into the colours (no lamp in the game): a soft warm light from the
+# ceiling's ring and three sconces, the screens' cool glow at the nose, the engine's blue in the middle, a little sky
+# through the windows; each by distance and by the surface's facing (no shadows: soft, even, an interior's light)
 if not NOBAKE:
-    P, C = d['pos'], d['col']
-    nT = len(P) // 9
-    me = bpy.data.meshes.new('cabin')
-    verts = [tuple(P[3 * i:3 * i + 3]) for i in range(nT * 3)]
-    # (Blender is z-up: game (x, y, z) → Blender (x, -z, y))
-    me.from_pydata([(v[0], -v[2], v[1]) for v in verts], [], [(3 * t, 3 * t + 1, 3 * t + 2) for t in range(nT)])
-    me.update()
-    base = me.color_attributes.new('base', 'FLOAT_COLOR', 'CORNER')
-    for t in range(nT):
-        for j in range(3):
-            k = 3 * t + j
-            cc = [(c / 255.0) ** 2.2 for c in C[3 * k:3 * k + 3]]
-            base.data[k].color = (cc[0], cc[1], cc[2], 1.0)
-    lit = me.color_attributes.new('lit', 'FLOAT_COLOR', 'CORNER')
-    me.color_attributes.active_color = lit
-    ob = bpy.data.objects.new('cabin', me); bpy.context.scene.collection.objects.link(ob)
-    mat = bpy.data.materials.new('m'); mat.use_nodes = True
-    nt = mat.node_tree; bsdf = nt.nodes['Principled BSDF']; attr = nt.nodes.new('ShaderNodeAttribute'); attr.attribute_name = 'base'
-    nt.links.new(attr.outputs['Color'], bsdf.inputs['Base Color']); bsdf.inputs['Roughness'].default_value = 0.8
-    me.materials.append(mat)
-    def light(name, kind, loc, energy, color, size=0.5):
-        L = bpy.data.lights.new(name, kind); L.energy = energy; L.color = color
-        if kind == 'AREA': L.size = size
-        if kind == 'POINT': L.shadow_soft_size = size
-        o = bpy.data.objects.new(name, L); o.location = (loc[0], -loc[2], loc[1]); bpy.context.scene.collection.objects.link(o)
-        return o
-    light('crown', 'POINT', (0, WH + CR - 0.15, 0), 260, (1.0, 0.86, 0.62), 0.6)           # the ceiling's ring: warm, over all
+    P, Nn, C = d['pos'], d['nrm'], d['col']
+    LIGHTS = [((0.0, WH + CR - 0.2, 0.0), (1.0, 0.86, 0.66), 1.3)]
     for p in (D(-90), D(90), D(180)):
-        x, _, z = at(R - 0.5, p, WH - 0.1)
-        light('sconce', 'POINT', (x, WH - 0.1, z), 45, (1.0, 0.8, 0.55), 0.25)              # warm sconces high on the wall
-    light('console', 'POINT', (0, 1.15, 2.1), 70, (0.5, 0.85, 1.0), 0.5)                    # the screens' cool glow on the pilots
-    light('engine', 'POINT', (0, 1.2, 0), 90, (0.55, 0.9, 1.0), 0.3)                        # the engine column's blue
-    sc = bpy.context.scene; sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = 48
-    if sc.world is None: sc.world = bpy.data.worlds.new('w')
-    sc.world.use_nodes = True; sc.world.node_tree.nodes['Background'].inputs['Strength'].default_value = 0.15
-    for o in sc.objects: o.select_set(False)
-    ob.select_set(True); bpy.context.view_layer.objects.active = ob
-    bpy.ops.object.bake(type='DIFFUSE', pass_filter={'DIRECT', 'INDIRECT', 'COLOR'}, target='VERTEX_COLORS')
+        x, _, z = at(R - 0.35, p)
+        LIGHTS.append(((x, WH - 0.15, z), (1.0, 0.8, 0.55), 0.55))
+    LIGHTS += [((0.0, 1.05, 2.1), (0.55, 0.85, 1.0), 0.6), ((0.0, 1.2, 0.0), (0.6, 0.9, 1.0), 0.6)]
+    AMB = (0.5, 0.47, 0.5)
     out = []
-    for k in range(nT * 3):
-        c = lit.data[k].color
-        # (linear → the file's sRGB; a gentle lift so the shade never goes to black: an interior reads by its colours)
-        out += [max(0, min(255, int(round(255 * (min(1.0, c[i] * 1.15 + 0.02) ** (1 / 2.2)))))) for i in range(3)]
+    for k in range(len(P) // 3):
+        px, py, pz = P[3 * k:3 * k + 3]
+        nx, ny, nz = Nn[3 * k:3 * k + 3]
+        lit = list(AMB)
+        for (lx, ly, lz), lc, e in LIGHTS:
+            dx, dy, dz = lx - px, ly - py, lz - pz
+            dd = math.sqrt(dx * dx + dy * dy + dz * dz) or 1e-6
+            lam = max(0.0, (nx * dx + ny * dy + nz * dz) / dd) * 0.75 + 0.25   # (wrapped: soft)
+            f = e * lam / (1.0 + 0.35 * dd * dd)
+            for i in range(3): lit[i] += lc[i] * f
+        for i in range(3):
+            base = (C[3 * k + i] / 255.0) ** 2.2
+            v = min(1.0, base * lit[i])
+            out.append(int(round(255 * v ** (1 / 2.2))))
     d['col'] = out
     d['baked'] = True
 

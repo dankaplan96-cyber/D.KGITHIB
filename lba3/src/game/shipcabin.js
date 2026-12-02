@@ -50,7 +50,67 @@ function viewTexture(planet) {
   return t;
 }
 
+// ORDER-102 (the user: "the inside looks very bad too"): the cabin rebuilt in Blender to fit the saucer it is inside:
+// ROUND (tools/blender/cabin_poly.py → assets/poly/shipcabin.json): a curved wall with oval windows in brass rims, a domed
+// ceiling on ribs to a ring of light, the cockpit's curved console and two pilots' seats at the nose, a curved bench of red
+// seats round the back, the engine's well and railing in the middle, the hatch on the right as outside. Its light is
+// worked into the colours (warm from the ceiling, cool off the screens): ONE unlit mesh. The window views, the engine's
+// glass column and its glow stay here (they move). Fetched at load; `?shuttle102=old`: the square cabin before.
+const CAB102 = { on: !/[?&]shuttle102=old\b/.test(typeof location !== 'undefined' ? location.search : ''), P: null };
+if (CAB102.on && typeof fetch !== 'undefined') fetch('assets/poly/shipcabin.json').then((r) => (r.ok ? r.json() : null)).then((P) => { CAB102.P = P; }).catch(() => {});
+function buildCabin102(view) {
+  const P = CAB102.P, S = P.spots, group = new THREE.Group(); group.name = 'shipCabin';
+  const own = [];
+  const geo = new THREE.BufferGeometry(), c = new THREE.Color(), col = new Float32Array(P.col.length);
+  for (let i = 0; i < P.col.length; i += 3) { c.setRGB(P.col[i] / 255, P.col[i + 1] / 255, P.col[i + 2] / 255, THREE.SRGBColorSpace); col[i] = c.r; col[i + 1] = c.g; col[i + 2] = c.b; }
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(P.pos, 3)); geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); geo.computeBoundingSphere();
+  const mat = new THREE.MeshBasicMaterial({ vertexColors: true, fog: false });
+  const shell = new THREE.Mesh(geo, mat); shell.name = 'cabinShell'; group.add(shell); own.push(geo, mat);
+  // the window views: an oval per window on the wall, in one geometry, each another part of the drifting sky
+  const RX = S.win.rx, RY = S.win.ry, SEG = 24, vt = viewTexture(view.planet); own.push(vt);
+  const vm = new THREE.MeshBasicMaterial({ map: vt, fog: false, toneMapped: false, side: THREE.DoubleSide }); own.push(vm);
+  const Pv = [], UV = [], I = [], windows = [];
+  S.windows.forEach(([x, y, z, phi], i) => {
+    const nx = -Math.sin(phi), nz = -Math.cos(phi), tx = -nz, tz = nx, base = Pv.length / 3, u0 = i * 0.16;
+    const cx = x - nx * 0.03, cz = z - nz * 0.03;   // (just inside the brass rim, on the wall)
+    Pv.push(cx, y, cz); UV.push(u0 + 0.16, 0.5);
+    for (let j = 0; j <= SEG; j++) { const a = (j / SEG) * Math.PI * 2, cc = Math.cos(a), s2 = Math.sin(a); Pv.push(cx + tx * cc * RX, y + s2 * RY, cz + tz * cc * RX); UV.push(u0 + 0.16 + cc * 0.16, 0.5 + s2 * 0.42); if (j) I.push(base, base + j, base + j + 1); }
+    windows.push({ x: x + nx * 0.05, y, z: z + nz * 0.05, a: Math.atan2(-nx, -nz), r: RY });
+  });
+  const vg = new THREE.BufferGeometry(); vg.setAttribute('position', new THREE.Float32BufferAttribute(Pv, 3)); vg.setAttribute('uv', new THREE.Float32BufferAttribute(UV, 2)); vg.setIndex(I); vg.computeBoundingSphere(); own.push(vg);
+  const views = new THREE.Mesh(vg, vm); views.name = 'cabinViews'; group.add(views);
+  // the engine's glass column in its well, glowing
+  const H2 = P.spots.height;
+  const core = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, H2 - 0.2, 20, 1, true), new THREE.MeshBasicMaterial({ color: '#7fd8ff', transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false }));
+  core.position.set(0, H2 / 2, 0); group.add(core); own.push(core.geometry, core.material);
+  const glowCol = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, H2 - 0.3, 12), new THREE.MeshBasicMaterial({ color: '#bff4ff' }));
+  glowCol.position.copy(core.position); group.add(glowCol); own.push(glowCol.geometry, glowCol.material);
+  group.traverse((o) => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; } });
+  const seats = S.seats.map(([x, z, a]) => ({ x, y: 0, z, a }));
+  // Twinsen at the left front window (1), looking out; a dozing traveller in the back's middle seat (1), a woman on the
+  // right side (seat 6) looking out of the right front window (3), the Mosquibee steward between the pilots' seats
+  const w1 = windows[1], phi1 = S.windows[1][3], hr = S.win.r - 0.75;
+  const stand = [{ x: Math.sin(phi1) * hr, z: Math.cos(phi1) * hr, a: w1.a, window: 1 }];
+  const hero = { x: stand[0].x, z: stand[0].z, a: stand[0].a, lookAt: { x: w1.x + Math.sin(phi1) * 3, y: w1.y - 0.3, z: w1.z + Math.cos(phi1) * 3 } };
+  const passengers = [
+    { role: 'traveller', look: 'farmerA', seat: 1, anim: 'sit' },
+    { role: 'traveller', look: 'lharWoman', seat: 6, anim: 'sit', lookAt: { x: windows[3].x + 1, y: windows[3].y, z: windows[3].z } },
+    { role: 'crew', look: 'zbee1', stand: { x: 0.0, z: 1.0, a: Math.PI - 0.5 }, anim: 'idle', lookAt: 'hero' },
+  ];
+  const shots = [
+    { pos: [1.9, 1.85, -1.9], look: [stand[0].x, 1.3, stand[0].z], fov: 54 },                          // from the back right, past the engine to Twinsen at the window
+    { pos: [stand[0].x + 1.4, 1.75, stand[0].z - 1.2], look: [w1.x, 1.5, w1.z], fov: 46 },              // beside him: Twinsen at the window, looking out
+  ];
+  let scroll = 0, tt = 0;
+  return {
+    group, size: { w: 2 * S.win.r, l: 2 * S.win.r, h: H2 }, seats, windows, stand, passengers, hero, shots,
+    update(dt) { scroll += dt * 0.035; vt.offset.x = scroll; tt += dt; glowCol.material.color.setHSL(0.53, 0.8, 0.78 + Math.sin(tt * 3) * 0.06); },
+    dispose() { group.parent?.remove(group); for (const o of own) o.dispose?.(); own.length = 0; },
+  };
+}
+
 export function buildShipCabin({ view = { planet: '#4f8fd6' } } = {}) {
+  if (CAB102.on && CAB102.P) return buildCabin102(view);
   const group = new THREE.Group(); group.name = 'shipCabin';
   const k = new Kit(group), own = [];
   // (lit by its own materials: a warm glow of their own, no lamp object — a new light would recompile every material)
