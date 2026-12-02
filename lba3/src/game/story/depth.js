@@ -1272,9 +1272,20 @@ export class Depth extends ChapterBase {
       const foot = T.heightAt(p.x, p.z), hgt = top - 1.2 - foot;
       if (hgt > 0.2) { const sk = new THREE.Mesh(geo, rockM); sk.scale.set(r * 0.9, hgt * 0.9, r * 0.85); sk.position.set(lx + 0.05, foot + hgt * 0.45, lz - 0.1); sk.rotation.y = i * 2.1; grp.add(sk); }
       const cap = new THREE.Mesh(new THREE.CircleGeometry(r * 0.78, 12), snowM); cap.rotation.x = -Math.PI / 2; cap.position.set(lx, top + 0.012, lz); grp.add(cap);
-      P.add({ type: 'cyl', x: p.x, z: p.z, r: r * 0.9, top, bottom: top - 0.9 });
-      ledges.push({ ...p, y: top, r });
+      const col = P.add({ type: 'cyl', x: p.x, z: p.z, r: r * 0.9, top, bottom: top - 0.9 });
+      ledges.push({ ...p, y: top, r, col });
     });
+    // (STUCK-282: the first ledge stood 0.52 m from the house east of it, a slot narrower than him that held him at its
+    //  mouth (STUCK-SWEEP 4b, 4287.2, -23.15). A slot between a ledge and a solid other than a ledge, both stopping him on
+    //  its floor, is closed by an unseen fill under the ledge's top. The ledges' own waists are the climb's shape and are
+    //  left (filled, a run at the first ledge from the west missed it). ?stuck282=old: as before)
+    for (const L of ledges) {
+      const a = L.col;
+      for (const b of new Set([...P.near(a.x, a.z), ...P.near(a.x + 1.5, a.z), ...P.near(a.x - 1.5, a.z), ...P.near(a.x, a.z + 1.5), ...P.near(a.x, a.z - 1.5)])) {
+        if (b === a || b.fill || b.stair || b.tread || b.ri > 0 || !b.enabled || (b.type !== 'box' && b.type !== 'cyl') || ledges.some((q) => q.col === b)) continue;
+        P.closeSlot(a, b);   // (null unless a slot narrower than him with both stopping him on its floor)
+      }
+    }
     const B = ledges[ledges.length - 1];
     // the iron ring in the top ledge, by the face
     const RG = [B.x - o.x + 0.15, B.z - o.z - B.r * 0.5], ringAt = W(RG[0], RG[1]);

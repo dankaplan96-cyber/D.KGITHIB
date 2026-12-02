@@ -64,7 +64,7 @@ function roomFrame(g, R) {
 function brickBox(g, cx, cz, r) {
   const b = [1e9, 1e9, -1e9, -1e9];
   for (const c of g.physics.colliders) {
-    if (Math.abs(c.x - cx) > r || Math.abs(c.z - cz) > r || (c.noStand && c.seeThrough)) continue;
+    if (Math.abs(c.x - cx) > r || Math.abs(c.z - cz) > r || (c.noStand && c.seeThrough) || c.fill) continue;
     const e = Math.min(c.bound, 30);
     b[0] = Math.min(b[0], c.x - e); b[1] = Math.min(b[1], c.z - e); b[2] = Math.max(b[2], c.x + e); b[3] = Math.max(b[3], c.z + e);
   }
@@ -184,7 +184,7 @@ function* build(g, F, pal, B, room) {
   const k = 1 / px, bricks = [], trees = [], lines = [];
   const inside = (x, z) => x > X0 - 2 && z > Z0 - 2 && x < X0 + s + 2 && z < Z0 + s + 2;
   for (const c of P.colliders) {
-    if (!c.enabled || (c.noStand && c.seeThrough) || !inside(c.x, c.z)) continue;
+    if (!c.enabled || (c.noStand && c.seeThrough) || c.fill || !inside(c.x, c.z)) continue;
     if (c.bound > s) continue;
     const g0 = T ? T.heightAt(c.x - F.ox, c.z - F.oz) : P.terrain.heightAt(c.x, c.z);
     if (c.type === 'cyl' && c.r < 0.35) continue;                                       // posts, lamps

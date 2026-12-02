@@ -15,7 +15,7 @@ import { Environment } from './engine/environment.js';
 import { W260 } from './engine/water260.js';   // (WATER-260, ?water260=1 only)
 import { Weather, weatherEnabled } from './game/weather.js';
 import { AudioEngine } from './engine/audio.js';
-import { WATER_FLOOR } from './engine/physics.js';   // (CRIT-263: heartSpot, a phase heart's landing off the sea)
+import { WATER_FLOOR, NOTCH284, STUCK287_OLD } from './engine/physics.js';   // (CRIT-263: heartSpot, a phase heart's landing off the sea)
 import { prefetchTitleMusic, MOODS } from './engine/music.js';
 import { driveMouth, setVoiceMode } from './engine/voice.js';
 import { Perf, gpuQuality, oldGpuQuality, integratedGpu, startupMark, startupReport } from './engine/perf.js';
@@ -122,6 +122,12 @@ const FS_ESC_MS = 400;   // (MENU-BTN: an Esc this soon after leaving fullscreen
 // P162: a thing he faces within ~70° (REACH_FACE) answers up to REACH_MORE m past its reach (findInteractable's consider);
 // a container (giverInReach) the same, faced
 const REACH_FACE = 0.34, REACH_MORE = 0.5;
+// REACH-274 (P162 again, PLAN-NEXT stage 6: "still needs an exact stance and angle"): where those rules offer nothing at
+// all — no thing, no person, no container — a thing he faces within ~80° (REACH_FACE_274) answers up to REACH_MORE_274 m
+// past its own reach, a container the same. Only then: wherever something answered before, the same thing answers now
+// (no new pick beside a person or another thing). ?reach274=old: as before.
+const REACH_FACE_274 = 0.17, REACH_MORE_274 = 0.9;
+const REACH274 = typeof location === 'undefined' || !/[?&]reach274=old\b/.test(location.search);
 // the states whose shot frames Twinsen on purpose: no see-through silhouette (setState)
 const SIL_OFF = new Set(['dialog', 'cutscene', 'shop']);
 // AIM-PLATE (aimPlate): on a throw plate = within PLATE_R m of its middle, facing its line within PLATE_A rad
@@ -507,6 +513,17 @@ class Game {
     }
     // the areas (src/game/regions.js): this computer's pace on Citadel sets the loading card's estimates
     P.bridgeTreads(P.colliders);   // (BRIDGES: Citadel's plank decks walked as one floor; each area's as it is built: regions.js)
+    { const t = performance.now();   // (NOTCHES-275: Citadel's sharp inner corners chamfered, unseen; each area's as it is built)
+      // (PERF-284: in slices of FILL_SLICE_MS with a paint between them — it ran 0.6-1 s in one block — the same fills;
+      //  `?perf284notch=old` in one block as before. fillsMs: from its start to its end, paints included; fillsBusy: its
+      //  own time; loadTimes.slices.fills: each slice's ms)
+      if (NOTCH284) {
+        const g = P.notchesGen(P.colliders), rec = ((this.loadTimes.slices ??= {}).fills = []);
+        for (let s; ;) { const t1 = performance.now(); while (!(s = g.next()).done && performance.now() - t1 < FILL_SLICE_MS); rec.push(Math.round(performance.now() - t1)); if (s.done) { this.fills = s.value.length; break; } await nextPaint(); }
+        this.fillsBusy = rec.reduce((x, y) => x + y, 0);
+      }
+      else this.fills = P.smoothNotches(P.colliders).length;
+      this.fillsMs = Math.round(performance.now() - t); this._fillC0 = P.colliders.length; }
     this.regions = new Regions(S, P, (gid, rooms, why) => this.regionBuilt(gid, rooms, why));
     this.regions.afterBuilt = (gid, rooms) => this.regionReady(gid, rooms);
     this.regions.paint = nextPaint;   // (TITLE-LOAD: an area built in steps paints between them: regions.js buildAsync)
@@ -533,6 +550,7 @@ class Game {
     this.showBuilt();
     this.bench = new Bench(this);
     this.audio = new AudioEngine();
+    this.reach274 = REACH274;   // (REACH-274: the wider band where nothing else answers; ?reach274=old false; tests flip it)
     // ACTION-SOUND: the clock an effect's gap is counted on (two calls for one event merge): the mean of real time and
     // the game's time, so it runs at 1× in play, still moves in a pause (the menus' ticks), and steps with the
     // simulation when it runs faster than real time (a catch-up, the tests' stepped loops)
@@ -540,6 +558,7 @@ class Game {
     this.audio.setMood('title');
     this.env.onThunder = () => this.audio.play('thunder');
     this.input = new Input(this.renderer.canvas);
+    this.input.onPadPress = () => this.audio.padPress();   // (MUSIC-274: a pad's first press starts the sound as a key does)
     // ORDER-90: a pad connected or lost. The browser shows a pad only after its first button press (a Bluetooth pad too):
     // the toast comes then, and the Controls page's line says so before. A pad lost while it was in use in play pauses
     // the game and the pause screen says why; reconnected while that pause is up, play resumes; a key goes on with the
@@ -677,6 +696,8 @@ class Game {
     // (PERF-SUBMIT: the frame's caster list serves this render only: a later render in the frame (a warm-up) walks the scene)
     this.renderer.post = () => { restoreRoomDepth(this.renderer.camera); MW.castersF = -1; FOGCULL.cam = null; FOGCULL.far = Infinity; this.boxCull.restore(); this.blobBatch.restore(); this.farCull.restore(); };
     this.lightPool.collect(); // (after every builder has placed its lamps)
+    this.physics._fresh = this.physics.colliders.slice(this._fillC0 ?? this.physics.colliders.length);   // (NOTCHES-275: what the story set on Citadel since its pass, and from here a solid the story adds is chamfered too, at the next frame: physics.js smoothFresh)
+    this.unfillDoors();
     this.regionsLive = true;  // (from here on an area's build brings its part of the story, the cast and travel: regionBuilt)
     L.story = Math.round(performance.now() - ts);
     bar.measured(BUILD_REF.story, L.story);
@@ -945,7 +966,11 @@ class Game {
     if (!this.regionsLive) return;
     this.story.regionBuilt?.(Object.keys(rooms));
     this.story.refreshCast();
+    this.unfillDoors();
   }
+  // NOTCHES-275: no chamfer by a door the story offers (physics.js unfillNear: within its trigger and 0.4 m); after each
+  // area's build and once the story is up
+  unfillDoors() { try { this.physics.unfillNear(this.story.doors()); } catch (e) { console.warn('unfillDoors', e); } }
   // the cast of an area just built: NPCs that waited for its spots go there, its enemies are made
   addActors() {
     this._acWarm = true;   // (ARM-COST: their body profiles, ahead of their first poses)
@@ -1762,10 +1787,14 @@ class Game {
   // stops him, he is put on the nearest spot within 3 m that is clear of it all, on the same floor, reached in a
   // straight line through nothing but what he already stood in; none: he stays (jetpack.js afterLoad still rescues a
   // centre inside something). Returns true when he was moved.
+  // (STUCK-287: a save made where he stood held in the rock trough at Citadel (-60.8, -83.4) loaded him inside the unseen
+  //  wall that fills it now (cliffs.js rockFootColliders, `outAnyFloor`), with no floor within 0.3 m of his height round
+  //  it and nothing else to take him out: in such a wall any floor will do. ?stuck287=old: the same floor only)
   unwedge() {
     const P = this.physics, h = this.hero, p = h.pos, r = h.radius || 0.4, y = p.y;
     if (!Number.isFinite(p.x + p.y + p.z) || P.overlapAt(p.x, p.z, y, r) < 0.03) return false;
     const start = P.near(p.x, p.z).filter((c) => P.stops(c, y) && P._inside(c, p.x, p.z, 0));
+    const anyFloor = !STUCK287_OLD && start.some((c) => c.outAnyFloor);
     const through = (x, z) => {
       const d = Math.hypot(x - p.x, z - p.z), n = Math.ceil(d / 0.1);
       for (let i = 1; i < n; i++) {
@@ -1777,7 +1806,7 @@ class Game {
     for (let d = 0.2; d <= 3.01; d += 0.2) for (let k = 0; k < 24; k++) {
       const a = (k * Math.PI) / 12, x = p.x + Math.sin(a) * d, z = p.z + Math.cos(a) * d;
       const gi = P.groundInfo(x, z, y + 0.3);
-      if (Math.abs(gi.h - y) > 0.3 || (gi.h < -0.35 && !gi.brick)) continue;
+      if ((!anyFloor && Math.abs(gi.h - y) > 0.3) || (gi.h < -0.35 && !gi.brick)) continue;
       if (this.room && !this.room.outdoor && !this.onRoomFloor(this.room, { x, z })) continue;
       if (this.room?.bounds?.length && !this.room.bounds.some((b) => x > b.x0 + 0.3 && x < b.x1 - 0.3 && z > b.z0 + 0.3 && z < b.z1 - 0.3)) continue;
       if (P.overlapAt(x, z, gi.h, r + 0.05) > 0 || !through(x, z)) continue;
@@ -2846,6 +2875,11 @@ class Game {
     //  before its consider(), every story file measures its thing that way — for the goal's rule at the end)
     const C = (this._pick ||= { o: [], s: [], x: [], z: [], n: 0 });
     C.n = 0;
+    // (REACH-274: the things only the wider band takes in, kept aside — the pick below never sees them unless nothing
+    //  else answers: then they are the candidates, C, and the same rules choose among them)
+    const Wd = (this._pickW ||= { o: [], s: [], x: [], z: [], n: 0 }), wideOK = this.reach274;
+    Wd.n = 0;
+    let bestW = null, bdW = 1e9;
     let px = NaN, pz = NaN;
     const consider = (d, max, o) => {
       const x = px, z = pz;
@@ -2857,7 +2891,15 @@ class Game {
       if (!(d < max)) {
         if (o.kind === 'npc' || !(x === x)) return;
         const dx = x - h.pos.x, dz = z - h.pos.z, dd = Math.hypot(dx, dz), fc = dd > 1e-3 ? (dx * fx + dz * fz) / dd : 1;
-        if (!(fc >= REACH_FACE && dd + (1 - fc) * 0.2 < max + REACH_MORE)) return;
+        const e = dd + (1 - fc) * 0.2;
+        if (!(fc >= REACH_FACE && e < max + REACH_MORE)) {
+          if (wideOK && fc >= REACH_FACE_274 && e < max + REACH_MORE_274) {
+            const j = Wd.n++;
+            Wd.o[j] = o; Wd.s[j] = d; Wd.x[j] = x; Wd.z[j] = z;
+            if (d < bdW) { bdW = d; bestW = o; }
+          }
+          return;
+        }
       }
       const s = d + (o.kind === 'npc' && !o.behind ? -0.35 : 0);
       const i = C.n++;
@@ -2901,9 +2943,22 @@ class Game {
     // (CONTAINERS-3: facing the house's dresser, Zoé at the sink 1.2 m to his side got "Talk" and the tap beside it
     //  "Tap" from every level place in front of it, so the dresser could not be searched while she stood there)
     // (a person he faces at least as squarely still wins)
+    const res0 = this.decidePick(C, best, bd, faced, fa, aim, dist, false);
+    // REACH-274: nothing at all answers here (no candidate, no container, no person he faces): the wider band's things
+    if (res0 || C.n || !Wd.n || faced || (h.onGround && this.giverInReach(false))) return res0;
+    for (let j = 0; j < Wd.n; j++) { C.o[j] = Wd.o[j]; C.s[j] = Wd.s[j]; C.x[j] = Wd.x[j]; C.z[j] = Wd.z[j]; }
+    C.n = Wd.n; C.wide = true;
+    return this.decidePick(C, bestW, bdW, null, 0, aim, dist, true);
+  }
+  // the pick among the candidates in reach (C, the best-ranked `best` at score `bd`; `faced`: the person he faces, at `fa`):
+  // the containers' rule, the people's, the objective's (INTERACT-PICK), then FACE-PICK. `wide`: REACH-274's second look
+  // (the containers then on the wider band too)
+  decidePick(C, best, bd, faced, fa, aim, dist, wide) {
+    const h = this.hero;
+    if (!wide) C.wide = false;
     let gva = 0;   // (how squarely he faces the container that takes the key, when one does)
     const pick = (() => {
-      const gv = best && h.onGround ? this.giverInReach() : null;
+      const gv = best && h.onGround ? this.giverInReach(wide) : null;
       if (gv) {
         const ga = aim(gv.x, gv.z);
         if (ga > 0.7 && !(faced && fa >= ga) && dist(gv.x, gv.z) < bd) { gva = ga; return null; }
@@ -3067,19 +3122,26 @@ class Game {
     });
   }
   // the unsearched giver a hop here would search (in reach, about level with him), or null
-  giverInReach() {
+  // (REACH-274, wide: none in that reach, then one he faces within ~80° up to REACH_MORE_274 m past its own; the prompt and
+  //  the hop ask with it on — they ask only where nothing else answered —, the pick's own container rule first without it)
+  giverInReach(wide = this.reach274) {
     const h = this.hero;
     // (P162: a container he faces within ~70° answers up to REACH_MORE m further: a barrel behind another, a crate stack's
     //  middle; the nearest of those in reach)
     const fx = Math.sin(h.angle), fz = Math.cos(h.angle);
-    let best = null, bd = Infinity;
+    let best = null, bd = Infinity, bestW = null, bdW = Infinity;
     for (const gv of this.givers()) {
       const dx = gv.x - h.pos.x, dz = gv.z - h.pos.z, d = Math.hypot(dx, dz), fc = d > 1e-3 ? (dx * fx + dz * fz) / d : 1;
-      if (d > gv.r + (fc >= REACH_FACE ? REACH_MORE : 0) || Math.abs(h.pos.y - (gv.y ?? h.pos.y)) > 1.5 || this.giverTaken(gv)) continue;
+      if (Math.abs(h.pos.y - (gv.y ?? h.pos.y)) > 1.5) continue;
+      if (d > gv.r + (fc >= REACH_FACE ? REACH_MORE : 0)) {
+        if (wide && !best && fc >= REACH_FACE_274 && d <= gv.r + REACH_MORE_274 && d < bdW && !this.giverTaken(gv)) { bdW = d; bestW = gv; }
+        continue;
+      }
+      if (this.giverTaken(gv)) continue;
       const s = d;   // (the nearest)
       if (s < bd) { bd = s; best = gv; }
     }
-    return best;
+    return best || bestW;
   }
   // CONTAINERS: the bonus pops out toward Twinsen, lands and stays until he takes it (no 20 s timeout: the user's
   // rule), in the save as `loot` under the giver's key, so nothing is lost between the search and the taking (a save,
@@ -3861,6 +3923,8 @@ class Game {
 
   frame(dt, render) {
     this.time += dt;
+    if (this.physics?._fresh?.length && this.physics.smoothFresh({ avoid: Object.values(this.rooms || {}).flatMap((R) => R?.exits || []).map((e) => ({ x: e.x, z: e.z, r: e.r || 0.7 })) }).length && this.regionsLive) this.unfillDoors();   // (NOTCHES-275)
+    if (this.regionsLive && (this._unfillT = (this._unfillT || 0) + dt) > 5) { this._unfillT = 0; this.unfillDoors(); }   // (NOTCHES-275: a door a later chapter offers beside a chamfer: every 5 s, a list of ~275)
     PLANT_VIEW.tick++;   // (ANIM-POLISH-3: the frame a character's view mark (FarCull) belongs to)
     if (this.played != null && PLAYED.has(this.state)) this.played += dt;   // (SAVE-SLOTS: play time, shown in the save slots)
     const input = this.input;
@@ -4166,6 +4230,9 @@ const TITLE_VIEW = (() => {
 // picture and animation keep moving (the last item of a slice may run past it: one texture, one piece). `list` null:
 // fn() is called until it returns false. Each slice's ms goes to game.loadTimes.slices[name]
 const SLICE_MS = 30, SHADOW_KINDS = 3, GEO_PARTS = 4, FIRST_DRAW_PARTS = 4;
+// (PERF-284: Citadel's chamfer pass at startup, longer slices than SLICE_MS: in two of four test boots a paint there
+//  waited ~80 ms (cause not identified), so 30 ms slices made the pass take 2.5 s from start to end for under 0.8 s of work)
+const FILL_SLICE_MS = 100;
 async function sliced(list, fn, name) {
   const S = (window.game?.loadTimes?.slices ?? (sliced.out ??= {})), rec = (S[name] ??= []);
   let i = 0, more = true;

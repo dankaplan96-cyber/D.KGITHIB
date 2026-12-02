@@ -154,3 +154,33 @@ container fixes (Otringal, High Platform) have no pictures: the measure is the e
 - Paths for Zeelich and the isles (their walkways from the walk planner) so the path rule runs there.
 - Sweep the Desert and the Hamalayi after the campaign waves; the Hamalayi's Kit dressing against the new outdoor rules.
 - Wall tops and pavings drawn without a brick (the isles' fitted pieces) as ground for the measure.
+
+## NOTCHES-275 (1.12): the 151 open findings triaged
+
+Evidence: automated runtime only (`tests/place-scan.mjs`, SwiftShader). No pictures were taken in this pass.
+
+**Open: 151 → 6.**
+- **The scanner was wrong (29).** The rings of steps (Citadel's square round its well, Zeelich's plaza rim) are ring
+  colliders (`ri`, a hole in the middle). The scan read them as full discs, so the well and the lamps and benches inside
+  the ring were "on a step". `placeout.js` now records `ri` and `placejudge.mjs` measures the ring band only (`ringPen`).
+  Zeelich's rim is a lip 3 cm high and 0.23 m wide; its lamps, benches, planters and stall stand across it (left as designed).
+- **Fixed in the game (6).** The Esmer rooms' dropped helmet rests on its rim (it was 7 cm into the floor; 4 rooms,
+  `esmer202.js`). The deep landing's top crate sits on one crate, not across a gap between two (`wanniemine.js`). The
+  Blow's overturned cart rests on its edge, not 26 cm in the floor; its collider top 0.9 → 1.1 m.
+- **Left, each with why in the LEFT list (110).**
+  - The isles' kerb stones run under the foot of goods, lamps and fences on the paving's edge (57).
+    - Ending them there was tried. `tests/path-ends.mjs` P140/P149 failed: a patch must end at a kerb, and no kerb may
+      stop short at a prop. It was taken back.
+  - Other entries: the Francos' dig on Knartas (holes and mounds in the ground; the seat by the story's hole), the cart
+    stops' planted posts, the Hamalayi's own door and window frames, the clover boxes (puzzle spots), the busker's guitar
+    on his lap, and a few low overlaps of 7-17 cm.
+- **Still open (6).**
+  - Nell's chalk list at the harbour stands 71 cm over the ground (`wave5.js`; it was fixed once, P233). Not triaged here.
+  - Four pieces on the outer ring of Citadel's square's steps, 20-52 cm into the step's brick: a crate (-52, -2), a bench
+    (-35.7, 2.8), the heat posts (-33.3, 0.4) and a barrel (-33.4, -2.6). Not looked at in the game camera. Whether
+    each stands on the step or is sunk in it is not checked.
+- **STUCK-282 (2.12): the 6 closed.** The chalk list was a measuring fault (the face read alone; it stands on the
+  ground; one piece now). The crate and the east bench were sunk in the ring's steps (moved off them). The heat post and
+  the barrel stand on the shop's terrace (left with why). `place-scan ONLY=citadel`: PASS, 0 open. STUCK-SWEEP.md 4c.
+- The unseen chamfers of STUCK-SWEEP 4b are left out of the scan (`placeout.js`) and of `path-ends` (`pathends.js`).
+  `path-ends` had read two of them as props. It now PASSES 5/5.

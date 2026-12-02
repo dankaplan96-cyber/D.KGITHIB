@@ -66,6 +66,26 @@ export const LAMP266 = LAMP252 && !/[?&]lamp266=old\b/.test(Q252);
 // area from dusk, one program (made in the warm-up), nothing in the lit programs' text; hidden by day and on Low (the
 // old pools as before). Rooms keep VISUAL-266's term as it was.
 export const LAMPS272 = LAMP252 && !/[?&]lamps272=old\b/.test(Q252);
+// PERF-281 (on by default; `?perf281=old` or `?perf281far=old` as before): the far pools' lattice was summed again and
+// sent up whole (both attributes, 86 KB on Citadel's square) every frame from dusk, standing still included: a lamp's
+// share was compared, as a double, with the Float32Array copy it was stored in, and a strength that is not a float32 never
+// matched its own copy. Now a share is compared as it is stored (Math.fround), so the lattice is summed only when a lamp's
+// share really changed; and then only the points of the lamps that changed are summed again — each such point from all of
+// its lamps, in the whole sum's own order (its pairs are one run, laid point by point), so every value is the very float
+// the whole sum gives — and only those points of each attribute are sent up (each lamp's points as runs). The picture is
+// bit for bit the same.
+const PERF281 = !/[?&]perf281(far)?=old\b/.test(Q252);
+// PERF-284 (on by default; `?perf284pool=old` as before). (1) The far pools' lattice holds each lamp's light without the
+// frame's common lamp factor — the night's lamp gain (LightPool.gain) times the night's share (`k`, the markers'
+// strength) — and the shader multiplies by it (lsFarG): while the sky blends (sunset → dusk → night → dawn) that factor
+// changes every frame, and with it in the lattice every lamp counted as changed and the lattice was sent up whole every
+// frame (83.7 KB on Citadel's square); now only a lamp whose own strength changes is summed again (a builder's light,
+// whose strength is not the night's share, while the share moves; a flickering fire). (2) Only the lattice's triangles
+// that have far light are drawn: a triangle whose three points have none (every lamp reaching them is in the term or
+// has its real light) was drawn and every one of its pixels discarded — 54 % of the screen on the square at dusk. The
+// triangles kept stay in their order (the same blend order), and the index is sent again only when the set of lamps
+// with a far share changes. (P284: the tests' runtime switch, `__lamps272.mode284`.)
+let P284 = !/[?&]perf284pool=old\b/.test(Q252);
 export const LAMP_MAX = 16;
 const LAMP_K = { high: 16, medium: 8, low: 0 }, LAMP_KIN = { high: 6, medium: 4, low: 0 };
 export const LAMPU = { lsLamp: { value: new Float32Array(LAMP_MAX * 8) }, lsLampN: { value: new Float32Array(4) } };
@@ -355,7 +375,7 @@ function term252(G, A, k, on, inside = false) {
     n++;
   }
   N[0] = n;
-  if (A.far) far272w(A, pool);
+  if (A.far) far272w(A, pool, k);
 }
 
 // ------------------------------------------------------------------------------------------------ LAMPS-272
@@ -367,11 +387,11 @@ function term252(G, A, k, on, inside = false) {
 // night A and by E_near already) is multiplied by 1 + E_far / (A + E_near): the frame then holds A + E_near + E_far, the
 // same as if the term drew every lamp (on open ground facing up; under a wall's moon shadow a little less).
 const FAR_C = 1.5;
-const FAR_A = new THREE.Color(1, 1, 1);
+const FAR_A = new THREE.Color(1, 1, 1), FAR_G = { value: 1 };   // (FAR_G: PERF-284's common factor; 1 with the escape)
 let FAR_MAT = null;
 function farMat() {
   if (FAR_MAT) return FAR_MAT;
-  const u = THREE.UniformsUtils.merge([THREE.UniformsLib.fog]); u.lsFarA = { value: FAR_A };
+  const u = THREE.UniformsUtils.merge([THREE.UniformsLib.fog]); u.lsFarA = { value: FAR_A }; u.lsFarG = FAR_G;
   FAR_MAT = new THREE.ShaderMaterial({
     name: 'lamps272-far', uniforms: u, fog: true, transparent: true, depthWrite: false, depthTest: true,
     // (light on the surface: the frame × (1 + E_far / (A + E_near)); the alpha kept)
@@ -380,10 +400,11 @@ function farMat() {
     polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4,
     vertexShader: `
 attribute vec3 aFar; attribute vec3 aNear;
+uniform float lsFarG;
 varying vec3 vFar; varying vec3 vNear;
 #include <fog_pars_vertex>
 void main() {
-	vFar = aFar; vNear = aNear;
+	vFar = aFar * lsFarG; vNear = aNear * lsFarG;
 	vec4 mvPosition = modelViewMatrix * vec4( position, 1.0 );
 	gl_Position = projectionMatrix * mvPosition;
 	#include <fog_vertex>
@@ -459,31 +480,118 @@ function far272(G, root, sites) {
   fa.setUsage(THREE.DynamicDrawUsage); na.setUsage(THREE.DynamicDrawUsage);
   geo.setAttribute('aFar', fa); geo.setAttribute('aNear', na);
   geo.setIndex(idx); geo.computeBoundingSphere();
+  geo.index.setUsage(THREE.DynamicDrawUsage);   // (PERF-284: the triangles with far light, rewritten in place)
   const mesh = new THREE.Mesh(geo, farMat()); mesh.name = 'lampFar272'; mesh.renderOrder = 2; mesh.castShadow = mesh.receiveShadow = false; mesh.visible = false;
   Object.assign(mesh.userData, { keep: true, noShadow: true, lsSkip: true });
   root.add(mesh);
   sites.forEach((s, i) => { s.fi = i; });
-  return { mesh, fa, na, pv, pl, pg, n: sites.length, fI: new Float32Array(sites.length).fill(-1), aI: new Float32Array(sites.length).fill(-1), cols: sites.map((s) => s.lc) };
+  const F = { mesh, fa, na, pv, pl, pg, n: sites.length, fI: new Float32Array(sites.length).fill(-1), aI: new Float32Array(sites.length).fill(-1), cols: sites.map((s) => s.lc),
+    tri: geo.index.array.slice(), on: new Uint8Array(sites.length), cullDirty: true, g: 1, k: 1 };   // (PERF-284: every triangle in its order; each lamp's far share > 0)
+  if (PERF281) farIndex(F, nv);
+  return F;
+}
+// (PERF-281) the lattice's pairs are laid point by point (pv never decreases): each point's run of pairs (vs), each
+// lamp's points (lp, from lv) and the runs of them to send (rr, from ro)
+function farIndex(F, nv) {
+  const { pv, pl, n } = F, np = pv.length, vs = new Int32Array(nv + 1), lv = new Int32Array(n + 1), lp = new Int32Array(np);
+  for (let k = 0; k < np; k++) { vs[pv[k] + 1]++; lv[pl[k] + 1]++; }
+  for (let v = 0; v < nv; v++) vs[v + 1] += vs[v];
+  for (let l = 0; l < n; l++) lv[l + 1] += lv[l];
+  const at = lv.slice(0, n);
+  for (let k = 0; k < np; k++) lp[at[pl[k]]++] = pv[k];
+  // (each lamp's points as runs to send: its points ascend; a gap of up to 24 points is sent with them — a lamp's points
+  //  are laid among its neighbours', so one span from its first to its last was most of the lattice)
+  const ro = new Int32Array(n + 1), rr = [];
+  for (let l = 0; l < n; l++) {
+    ro[l] = rr.length / 2;
+    let a = -1, b = -1;
+    for (let j = lv[l]; j < lv[l + 1]; j++) { const v = lp[j]; if (a < 0) { a = b = v; } else if (v - b <= 25) b = v; else { rr.push(a, b - a + 1); a = b = v; } }
+    if (a >= 0) rr.push(a, b - a + 1);
+  }
+  ro[n] = rr.length / 2;
+  Object.assign(F, { vs, lv, lp, ro, rr: Int32Array.from(rr), stamp: new Int32Array(nv), tick: 0, changed: [], stale: true });
+}
+// (PERF-281) the points of the lamps in F.changed summed again, each from all of its pairs in their order; their spans sent
+function farPart(F) {
+  const fa = F.fa.array, na = F.na.array, { pl, pg, fI, aI, cols, vs, lv, lp, stamp } = F, t = ++F.tick;
+  for (const l of F.changed) {
+    for (let j = lv[l]; j < lv[l + 1]; j++) {
+      const v = lp[j]; if (stamp[v] === t) continue; stamp[v] = t;
+      const o = v * 3;
+      fa[o] = fa[o + 1] = fa[o + 2] = 0; na[o] = na[o + 1] = na[o + 2] = 0;
+      for (let k = vs[v]; k < vs[v + 1]; k++) {
+        const li = pl[k], g = pg[k], c = cols[li], f = fI[li] * g, a = (aI[li] - fI[li]) * g;
+        if (f > 0) { fa[o] += c.r * f; fa[o + 1] += c.g * f; fa[o + 2] += c.b * f; }
+        if (a > 0) { na[o] += c.r * a; na[o + 1] += c.g * a; na[o + 2] += c.b * a; }
+      }
+    }
+    for (let q = F.ro[l]; q < F.ro[l + 1]; q++) { const st = F.rr[2 * q] * 3, ct = F.rr[2 * q + 1] * 3; F.fa.addUpdateRange(st, ct); F.na.addUpdateRange(st, ct); }
+  }
+  // (ranges are let go only when three sends the attribute: frames stepped and not drawn — a film, a hidden area — would
+  //  pile them up; past 256 the next send is whole)
+  if (F.fa.updateRanges.length > 256) { F.fa.clearUpdateRanges(); F.na.clearUpdateRanges(); }
+  F.fa.needsUpdate = true; F.na.needsUpdate = true;
 }
 // each frame, after the term's lamps: each lamp's far share (1 − its real light's share − its share in the term) at
 // the strength the term gives it (its marker's intensity, the rule's gain, the night's lamp gain); the lattice's sums
 // made again only when a lamp's strength or share changed
-function far272w(A, pool) {
-  const F = A.far;
+// (PERF-284: each lamp's strength without the frame's common factor g = the night's lamp gain × the night's share k, the
+//  shader's lsFarG — a marker's strength is its own (i252) as the term set it, a builder's light its own over k; the
+//  escape: g = 1 and the strength as before)
+function far272w(A, pool, k = 1) {
+  const F = A.far, P = P284 && k > 0 && pool.gain > 0, g = P ? pool.gain * k : 1;
   let ch = false, any = false;
+  F.k = k; F.g = g; FAR_G.value = g;
+  if (F.vs) F.changed.length = 0;
   for (const s of A.sites) {
-    const L = s.mk; let rw = 0;
+    const L = s.mk, u = L.userData; let rw = 0;
     for (const x of pool.slots) if (x.s === L) { rw = sm01(x.w); break; }
     const fw = Math.max(0, 1 - rw - (s.tw || 0));
     s.rw = rw; s.fw = fw;
-    const I = L.intensity > 0 ? L.intensity * (L.userData.lk ?? 1) * pool.gain : 0, fI = I * fw;
+    const I = !(L.intensity > 0) ? 0 : !P ? L.intensity * (u.lk ?? 1) * pool.gain : u.lamp252 && L.intensity === u.i252 * k ? u.i252 * (u.lk ?? 1) : L.intensity * (u.lk ?? 1) / k, fI = I * fw;
     if (fI > 0) any = true;
-    if (F.fI[s.fi] !== fI || F.aI[s.fi] !== I) { F.fI[s.fi] = fI; F.aI[s.fi] = I; ch = true; }
+    if (F.vs) { if (F.fI[s.fi] !== Math.fround(fI) || F.aI[s.fi] !== Math.fround(I)) { F.fI[s.fi] = fI; F.aI[s.fi] = I; ch = true; F.changed.push(s.fi); } }   // (PERF-281: as stored)
+    else if (F.fI[s.fi] !== fI || F.aI[s.fi] !== I) { F.fI[s.fi] = fI; F.aI[s.fi] = I; ch = true; }
+    const on = F.fI[s.fi] > 0 ? 1 : 0; if (on !== F.on[s.fi]) { F.on[s.fi] = on; F.cullDirty = true; }   // (PERF-284: a lamp's far share came or went)
   }
   F.mesh.visible = any;
-  if (ch && any) farSum(F);
+  if (!F.vs) { if (ch && any) farSum(F); }
+  else {
+    // (PERF-281: a change while nothing is drawn is summed whole at the next drawn one; a sum of more than a third of the
+    //  lamps, whole)
+    if (ch && !any) F.stale = true;
+    if (ch && any) { if (F.stale || F.changed.length * 3 > F.n) { farSum(F); F.stale = false; F.whole = (F.whole || 0) + 1; } else farPart(F); }
+    F.sums = (F.sums || 0) + (ch && any ? 1 : 0);
+  }
+  if (any && P284 && F.cullDirty) farCull(F);
+}
+// (PERF-284) the index: the triangles with far light at any of their three points, in their order. A triangle whose
+// three points have none (every channel 0: no lamp reaching them has a far share) had every pixel discarded by the
+// shader (its far light, interpolated, is 0). Sent from the first triangle that changed to the last kept.
+function farCull(F) {
+  F.cullDirty = false;
+  const fa = F.fa.array, T = F.tri, ix = F.mesh.geometry.index, a = ix.array;
+  let n = 0, d0 = -1;
+  for (let t = 0; t < T.length; t += 3) {
+    const p = T[t] * 3, q = T[t + 1] * 3, r = T[t + 2] * 3;
+    if (fa[p] > 0 || fa[p + 1] > 0 || fa[p + 2] > 0 || fa[q] > 0 || fa[q + 1] > 0 || fa[q + 2] > 0 || fa[r] > 0 || fa[r + 1] > 0 || fa[r + 2] > 0) {
+      if (d0 < 0 && (a[n] !== T[t] || a[n + 1] !== T[t + 1] || a[n + 2] !== T[t + 2])) d0 = n;
+      a[n] = T[t]; a[n + 1] = T[t + 1]; a[n + 2] = T[t + 2]; n += 3;
+    }
+  }
+  F.mesh.geometry.setDrawRange(0, n);
+  F.cull = (F.cull || 0) + 1;
+  // (a range not sent yet — frames stepped and not drawn — is sent with this one)
+  const R = ix.updateRanges; if (R.length) { d0 = d0 < 0 ? R[0].start : Math.min(d0, R[0].start); ix.clearUpdateRanges(); }
+  if (d0 >= 0 && d0 < n) { ix.addUpdateRange(d0, n - d0); ix.needsUpdate = true; }
+}
+// (PERF-284, the escape at run time: every triangle again)
+function farFull(F) {
+  const ix = F.mesh.geometry.index; ix.array.set(F.tri); ix.clearUpdateRanges(); ix.needsUpdate = true;
+  F.mesh.geometry.setDrawRange(0, Infinity); F.cullDirty = true;
 }
 function farSum(F) {
+  F.fa.clearUpdateRanges?.(); F.na.clearUpdateRanges?.();   // (PERF-281: a whole sum is sent whole)
   const fa = F.fa.array, na = F.na.array, { pv, pl, pg, fI, aI, cols } = F;
   fa.fill(0); na.fill(0);
   for (let k = 0; k < pv.length; k++) {
@@ -498,5 +606,11 @@ function farSum(F) {
 if (LAMP252 && typeof window !== 'undefined') window.__lamps272 = {
   on: LAMPS272,
   area: (G) => { const root = G.room ? G.room.group : G.world?.root; return root && DONE.get(root); }, sum: (F) => farSum(F),
+  // (PERF-284, tools/perf284-pool.mjs: the change on or off at run time — the escape's path — this frame's lattice made again)
+  mode284: (G, on) => {
+    P284 = !!on; const root = G.room ? G.room.group : G.world?.root, A = root && DONE.get(root), F = A?.far; if (!F) return;
+    F.fI.fill(-1); F.aI.fill(-1); F.stale = true; if (!P284) farFull(F);
+    far272w(A, G.lightPool, F.k);
+  },
   shares: (G) => { const root = G.room ? G.room.group : G.world?.root, A = root && DONE.get(root); return A?.sites ? { far: !!A.far, shown: !!A.far?.mesh.visible, sites: A.sites.map((s) => [A.far ? +(s.fw ?? 0).toFixed(4) : 0, +(s.rw ?? 0).toFixed(4), +(s.tw ?? 0).toFixed(4)]) } : null; },
 };

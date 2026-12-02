@@ -15,17 +15,18 @@ import './text/opening.js';   // (BEHAVIOUR-MODES: df_pet, p_pet)
 Object.assign(STR.en, {
   n_dinofly: 'Dino-Fly',
   df_hi: 'Hey, old friend. Napping in the sun again?',
-  df_rumble: '(A deep, happy rumble. He nudges Twinsen\'s hand with his snout.)',
+  // DUBALL-271 (the user: the Dino-Fly speaks, in its own English voice): an old family pet, too old to carry them now
+  df_rumble: 'Hrrrm. Only resting my eyes, little one. Both of them. It takes longer than it used to.',
   df_rest: 'I know. The sea is too wide for your wings now. Rest. The ferry can carry us.',
-  df_again: ['(The Dino-Fly opens one eye, rumbles, and goes back to sleep.)', '(He sniffs Twinsen\'s pockets for treats.)', '(He stretches one wing over Twinsen like an umbrella.)'],
+  df_again: ['Mmm. Wake me when the sea gets narrower.', "Is that a biscuit I smell? It is. Don't tell Zoé.", 'Come here, under the wing. There. Shade, like when you were small.'],
 });
 // HE-TEXT: the Hebrew of these lines (the rest of the game's Hebrew is in text/he/; these few live with their English)
 Object.assign(STR.he, {
   n_dinofly: 'הדינו־זבוב',
   df_hi: 'היי, ידיד ותיק. שוב מנמנם בשמש?',
-  df_rumble: '(נהמה עמוקה ומאושרת. הוא דוחף את היד של טווינסן עם החוטם.)',
+  df_rumble: 'הררם. רק נותן מנוחה לעיניים, קטן שלי. לשתיהן. זה לוקח יותר זמן משפעם.',
   df_rest: 'אני יודע. הים רחב מדי בשביל הכנפיים שלך עכשיו. תנוח. המעבורת יכולה לשאת אותנו.',
-  df_again: ['(הדינו־זבוב פוקח עין אחת, נוהם, וחוזר לישון.)', '(הוא מרחרח את הכיסים של טווינסן בחיפוש אחרי פינוקים.)', '(הוא פורש כנף אחת מעל טווינסן כמו מטרייה.)'],
+  df_again: ['ממם. תעיר אותי כשהים יהיה צר יותר.', 'אני מריח עוגייה? כן. אל תספר לזואי.', 'בוא, מתחת לכנף. הנה. צל, כמו כשהיית קטן.'],
 });
 
 // the model loads once, when this module is first imported (long before the island is built)

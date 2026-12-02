@@ -9,6 +9,8 @@
 // The index is manifest.json's top-level `packs`, owned by this tool alone:
 //   packs.files[id] = { file, g, bytes, n }            (g: the group, n: lines in it)
 //   packs.at[line]  = { p: id, o: offset, n: length, h: the line file's sha256 (16 hex) }
+// and (DUBMAP-283) `sharedVoice`, { speaker id: '@<cast voice>' }: the voice a resident's shared lines are filed under
+// (dub.mjs sharedLines; `dub` writes it too); --check reports it out of date like the index
 // The groups: one per chapter (the line's `ch`), the film subtitles (lines with a `slot`) apart in a small pack of
 // their own (a film does not wait for its lines: its pack must come in fast). A new group's lines are put in PLAY
 // ORDER (dub.mjs collect(): the chapter's story files in the order they are played, PLAY_FILES, each in source order;
@@ -37,8 +39,11 @@ export const MAX = 4e6;             // a pack grows by appended lines up to this
 //  so it belongs in the well's first packs, not after the residents' chatter)
 const PLAY_FILES = { well: ['src/game/story/opening.js', 'src/game/story/openingsteps.js', 'src/game/dinofly.js', 'src/game/story/hometap.js', 'src/game/story/prologue.js', 'src/game/story/well71.js'] };
 // every line's place in play order (lines the collection no longer finds go last, by name)
+// (DUBMAP-283: and the collection's speaker -> cast voice map for the shared lines, the manifest's `sharedVoice`)
+let VOICES = null;
 async function playOrder() {
-  const { lines } = await collect(Object.keys(CHAPTERS));
+  const { lines, voices } = await collect(Object.keys(CHAPTERS));
+  VOICES = voices || {};
   // (DUB-ALL: a dub-lines.json line ranks with the play file that names its key, or the key's prefix ('t2_call_' + x):
   //  Zoé's yard calls with openingsteps.js, not after every other line of the chapter)
   const SRC = new Map();
@@ -144,8 +149,10 @@ export async function plan(M = readManifest(), { relayout = [] } = {}) {
   // (a pack whose content came out the same as the file already there is not written again)
   for (const [f, b] of [...write]) if (existsSync(join(OUT, f)) && readFileSync(join(OUT, f)).equals(b)) write.delete(f);
   const index = { layout: LAYOUT, files, at: sortedAt };
-  const changed = write.size > 0 || stale.length > 0 || JSON.stringify(index) !== JSON.stringify(M.packs || null);
-  return { M, index, write, stale, changed, lines: cur.size };
+  // (DUBMAP-283: voice.js finds a shared line (a bump bark, the children's play) through `sharedVoice`; kept with the index)
+  const voicesOff = JSON.stringify(VOICES || {}) !== JSON.stringify(M.sharedVoice || {});
+  const changed = write.size > 0 || stale.length > 0 || voicesOff || JSON.stringify(index) !== JSON.stringify(M.packs || null);
+  return { M, index, write, stale, changed, voicesOff, voices: VOICES || {}, lines: cur.size };
 }
 function byId(a, b) {
   const [ga, na] = [a.replace(/-\d+$/, ''), +a.split('-').pop()], [gb, nb] = [b.replace(/-\d+$/, ''), +b.split('-').pop()];
@@ -156,12 +163,12 @@ export async function repack({ check = false, quiet = false, relayout = [] } = {
   const r = await plan(undefined, { relayout });
   const say = (s) => { if (!quiet) console.log(s); };
   const sum = Object.entries(r.index.files).map(([id, f]) => `${id} ${f.n} lines ${(f.bytes / 1e6).toFixed(1)} MB`).join('; ');
-  if (check) { say(r.changed ? `packs out of date: ${r.write.size} to write, ${r.stale.length} to remove` : `packs up to date (${r.lines} lines): ${sum}`); return r; }
+  if (check) { say(r.changed ? `packs out of date: ${r.write.size} to write, ${r.stale.length} to remove${r.voicesOff ? ', the shared lines\' voice map to write' : ''}` : `packs up to date (${r.lines} lines): ${sum}`); return r; }
   if (!r.changed) { say(`packs up to date (${r.lines} lines): ${sum}`); return r; }
   for (const [f, b] of r.write) writeFileSync(join(OUT, f), b);
   for (const f of r.stale) unlinkSync(join(OUT, f));
-  writeManifest({ ...r.M, packs: r.index });
-  say(`packs: ${r.write.size} written, ${r.stale.length} removed (${r.lines} lines): ${sum}`);
+  writeManifest({ ...r.M, packs: r.index, sharedVoice: r.voices });
+  say(`packs: ${r.write.size} written, ${r.stale.length} removed (${r.lines} lines)${r.voicesOff ? ', the shared lines\' voice map written' : ''}: ${sum}`);
   return r;
 }
 

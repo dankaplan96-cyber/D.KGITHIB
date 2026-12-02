@@ -1303,3 +1303,35 @@ waterfalls where fitting (cheap, few draws). The garden Dino-Fly's folded wing p
 Make the blue riding animal rideable where the design calls for it (with the cloud's mount code if present; else a minimal
 mount/dismount + walk/gallop on Citadel's meadows) and show the harness on the Dino-Fly during flights (DINOFLY-206), matching
 Baldino's line "spare wings from the glider, strapped on". Tests by input.
+
+## 2.12.2026 night: order **107** (after 102–106, or first if the GPU is free)
+
+### ORDER-107: real-GPU cost of the new look (PERF-281's plan item 1)
+On the home PC (Vega 8), with the in-game GPU timer, Medium and High, Follow camera: Citadel's square at dusk, Zeelich at dusk,
+a room interior, the Dino-Fly flight. For each place, the frame's GPU ms on the default build and with each of
+`?water260=old`, `?sky261=old`, `?sky279=old`, `?lamps272=old`, `?perf281=old` (one at a time). Also the time from the page to the title
+(cold) and the Citadel build's longest frame. Write the table into docs/lba-maturity/PERF-281.md under "ORDER-107: real GPU".
+Nothing to change in the game; this decides which cuts (Medium's lamp count, the sea's extras on High only) are worth making.
+
+## 2.12.2026 morning (the user: "give the local agent tasks"): orders **108, 101, 102, 103, 104, 105, 106, 107, 100**, in this order
+**ORDER-97 received and merged into `ccr-c1c2c4b9-dep6ed` (thank you: the sky's horizon glow, clamped).** It goes out in the next
+itch build. Pull `ccr-c1c2c4b9-dep6ed` first (v204 + the ORDER-97 fix). 100–107 as written above, none returned yet.
+Each order on its own `local/order-N` branch, pushed there only; nothing merged before the user approves.
+**Don't touch now** (the cloud is on them): `src/engine/water260.js`, `sky261.js`, `sky279.js` (VISUAL-286: rain shafts, fish),
+`src/engine/physics.js`, `src/game/story/prologue.js`, `src/game/cliffs.js` (STUCK-288: the pier's outer edge, the cargo-lift crate).
+
+### ORDER-108: confirm the black square is gone, and walk the new stuck fixes by hand (short, first)
+1. **The black square, after the fix:** the same probe as ORDER-97 (scene target before the bloom, every 2nd frame) on the
+   branch build, GTX 1050 then UHD 630, Chrome, High: 10 minutes each at Ballastra's horizon at dusk, Citadel's square at dusk
+   (SKY-279's clouds are the default now), Zeelich at dusk with rain. Count non-finite pixels and frames with a near-black
+   square. Append the table to `docs/lba-maturity/BLACKSQUARE-97.md` ("ORDER-108: after"). If any remains, find its source the
+   same way and fix it on `local/order-108`.
+2. **Stuck fixes, by hand (keyboard, Classic controls, Normal, Athletic and Normal behaviour):** for 3 minutes each, try hard to
+   get Twinsen stuck at the Citadel places fixed in v202–v204: the toe wall by the cliff edge (-124.5, -75.5); the pier crates
+   (-125.9, 50.9): jump onto and off every crate, into the gaps, toward the rail; the plateau's rim over the trough (-61, -83.3)
+   and the lower rock east of it; the square's stairs bench and crate; the warehouse crates; Hamalayi's goat ledge. Also load a
+   save made in each place and walk out. Get there the way `docs/lba-maturity/STUCK-SWEEP.md` describes (or walk).
+   Note every stop longer than 2 s, every invisible wall that feels wrong, and every place where the camera fights you, with a
+   screenshot and the coordinates (F9). Write `docs/lba-maturity/STUCK-HAND-108.md`. No code changes.
+
+**Paste line for the user:** "בצע את הוראות 108, 101, 102, 103, 104, 105, 106, 107 ו־100 מ־CLOUD_ORDERS.md, לפי הסדר הזה"

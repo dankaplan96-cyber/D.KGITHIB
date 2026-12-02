@@ -7,6 +7,8 @@ import * as THREE from 'three';
 import { createCharacter } from './characters.js';
 import { BEHAVIOURS, CLOVER_BASE } from './actors.js';
 import { t } from './i18n.js';
+import { PAD_CTRL } from '../engine/input.js';
+import { padGlyph } from './padglyph.js';
 
 const POSE = { normal: ['idle', 0], athletic: ['run', 6.5], aggressive: ['punch', 0], discreet: ['sneak', 0.67] };
 
@@ -15,6 +17,11 @@ export class BehaviourMenu {
     this.game = game;
     this.el = document.getElementById('behmenu');
     this.boxes = [...this.el.querySelectorAll('.bbox')];
+    // DPAD-278: each box's d-pad arm (its place in the pad's cross, hud.js deviceChanged turns #behmenu.cross on) and
+    // the d-pad drawn in the cross's middle, the arm of the behaviour in use lit (refresh)
+    this.boxes.forEach((b, i) => { b.dataset.arm = PAD_CTRL['b' + (i + 1)]; });
+    this.hub = document.createElement('div'); this.hub.className = 'bhub'; this.hub.setAttribute('aria-hidden', 'true');
+    this.el.querySelector('.bboxes')?.appendChild(this.hub);
     this.label = this.el.querySelector('.blabel');
     this.scene = new THREE.Scene();
     this.scene.add(new THREE.HemisphereLight('#ffffff', '#445566', 1.6));
@@ -46,6 +53,8 @@ export class BehaviourMenu {
     const sel = BEHAVIOURS.indexOf(h.behaviour);
     this.boxes.forEach((b, i) => b.classList.toggle('on', i === sel));
     this.label.textContent = t('beh_' + h.behaviour);
+    const arm = PAD_CTRL['b' + (sel + 1)], I = this.game.input, hk = arm + '|' + (I?.style?.() || 'xbox');
+    if (this.hub && arm && this._hubKey !== hk) { this._hubKey = hk; this.hub.innerHTML = padGlyph(arm, I?.padLabel ? I.padLabel(arm) : arm, I?.style?.()); }
     const q = (s) => this.el.querySelector(s);
     q('.life i').style.width = (100 * h.hp) / h.maxHp + '%';
     // magic bar frame length grows with the magic level, like the original

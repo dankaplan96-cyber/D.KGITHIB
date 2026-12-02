@@ -18,6 +18,7 @@
 // ct_felt, ct_seen, ct_wrong, ct_bypass, ct_strip, ct_plate, ct_home, ct_tapShut, ct_wback. A save from before has no
 // ct_v: the thread counts as done (the bypass set right, the strip gone) and the chapter plays as it did.
 import { handTo, touch } from './reach.js';
+import { pumpWaits } from '../pumproom.js';
 import '../text/thread.js';
 const FEEL = { upper: 'p_feel_up', lower: 'p_feel_lo', copper: 'p_feel_cu' };   // (UI-P92: the three pipes' prompts)
 
@@ -58,7 +59,8 @@ export class PumpLine {
     // Zoé beside the sink (the tap is his to try), until the station's tour takes the story on
     const HZ = this.home?.parts?.house?.zoe;
     if (id === 'zoe' && HZ && !f.c1_tour) return { x: HZ.x, z: HZ.z, a: HZ.a, anim: null };
-    if (id === 'worker' && K && !f.ct_wback) return { x: K.out.x - 0.2, z: K.out.z + 1.3, a: Math.PI / 2 + 0.9, anim: null };
+    // (PUMPROOM-277: he comes down to open it once Zoé has sent Twinsen; till then at the station, as before the water)
+    if (id === 'worker' && K && !f.ct_wback && !pumpWaits(f)) return { x: K.out.x - 0.2, z: K.out.z + 1.3, a: Math.PI / 2 + 0.9, anim: null };
     // the shopkeeper washes her counter down with the first hot water
     if (id === 'pippa' && f.ct_bypass && !f.c1_veskGone && W.stall) return { x: W.stall.x, z: W.stall.z, a: W.stall.a, anim: 'wipe' };
     return undefined;
@@ -92,7 +94,7 @@ export class PumpLine {
   // ---------------------------------------------------------------- interaction
   interactables(consider, dist) {
     const g = this.game, f = this.f, K = this.kiosk, H = this.home?.parts?.house;
-    if (!g.room && K && !f.c1_water) consider(dist(K.door.x, K.door.z), 1.5, { kind: 'ct_kiosk', label: 'p_door' });
+    if (!g.room && K && (!f.c1_water || pumpWaits(f))) consider(dist(K.door.x, K.door.z), 1.5, { kind: 'ct_kiosk', label: 'p_door' });   // (PUMPROOM-277: and shut till Zoé has sent him)
     if (!this.on || !f.c1_water) return;
     if (g.room?.id === 'house' && H && !f.c1_veskGone) {
       // (CHAIN-V95, the desktop 16.11: Zoé stands at the sink beside the tap, and "a person ahead wins" gave her the prompt:
@@ -188,7 +190,7 @@ export class PumpLine {
     switch (id) {
       case 'zoe':
         if (g.room?.id !== 'house') return false;
-        if (!f.ct_dry) return c([['zoe', 'ct_zoe_dry1'], ['hero', 'ct_tw_dry'], ['zoe', 'ct_zoe_dry2'], ['arthur', 'ct_ar_dry']], () => { f.ct_dry = true; g.updateObjective(); g.save(false); });
+        if (!f.ct_dry) return c([['zoe', 'ct_zoe_dry1'], ['hero', 'ct_tw_dry'], ['zoe', 'ct_zoe_dry2'], ['arthur', 'ct_ar_dry']], () => { f.ct_dry = true; this.story.refreshCast(); g.updateObjective(); g.save(false); });   // (PUMPROOM-277: the worker to the pump room's door)
         if (!f.ct_bypass) return c([['zoe', 'ct_zoe_wait']]);
         if (!f.ct_home) return c([['zoe', 'ct_zoe_runs'], ['arthur', 'ct_ar_runs']], () => { f.ct_home = true; g.updateObjective(); g.save(false); });
         return false;
@@ -196,7 +198,7 @@ export class PumpLine {
         if (g.room?.id !== 'house' || !f.ct_dry || f.ct_home) return false;
         return c([['arthur', f.ct_bypass ? 'ct_ar_runs' : 'ct_ar_dry']]);
       case 'worker':
-        if (f.ct_wback) return false;
+        if (f.ct_wback || pumpWaits(f)) return false;   // (PUMPROOM-277: not yet at the door: his station line, chapter1.js)
         if (f.ct_bypass) return c([['worker', 'ct_worker_done']]);
         if (!f.ct_worker) return c([['worker', 'ct_worker_1'], ['hero', 'ct_tw_worker'], ['worker', 'ct_worker_2']], () => { f.ct_worker = true; g.save(false); });
         return c([['worker', 'ct_worker_3']]);

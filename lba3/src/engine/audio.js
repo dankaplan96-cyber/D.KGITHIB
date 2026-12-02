@@ -101,6 +101,16 @@ const COIN_RUN = [0, 2, 4, 5, 7];   // semitones: kashes taken in a run (play: _
 const SFX_MAKEUP = 1.5;   // (the user, 16.11, after listening: "the sounds are good, a little too quiet": +3.5 dB on the effects bus, a limiter after it)
 const FX_DUCK = 0.63;   // the effects and ambience under a voice line (-4 dB), as the music steps back (duck)
 
+// MUSIC-274 (P156 again, PLAN-NEXT stage 6: on itch.io the title's music still starts late): a browser lets a page start
+// sound only on an input that counts as the user's own — a key (not Esc), a mouse button down, and for a touch or a pen
+// its lift (pointerup / touchend), not its touch-down. Only pointerdown / keydown / touchstart were listened to, so on a
+// touch screen no tap ever started the sound (pointerdown and touchstart of a finger do not count), and a key released or a
+// click that only reached the page as its up got nothing. Now every such input, its down and its up, resumes the context
+// at once (the title's track is decoded and waiting on it: it sounds within a frame); a pad's button asks too
+// (AudioEngine.padPress). ?music274=old: the three events as before, no pad.
+const MUSIC274 = typeof location === 'undefined' || !/[?&]music274=old\b/.test(location.search);
+const UNLOCK = MUSIC274 ? ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'click', 'keydown', 'keyup', 'touchstart', 'touchend'] : ['pointerdown', 'keydown', 'touchstart'];
+
 export class AudioEngine {
   constructor() {
     this._targets = new Map();   // (AUDIO-CRACKLE-2: _glide's last target per parameter)
@@ -113,9 +123,15 @@ export class AudioEngine {
     this.music = new Music(this);
     // browsers only start audio after a user gesture: the first click / key / touch anywhere starts it
     if (typeof addEventListener === 'function') {
-      const unlock = () => { this.init(); if (this.ctx?.state === 'running') for (const e of ['pointerdown', 'keydown', 'touchstart']) removeEventListener(e, unlock, true); };
-      for (const e of ['pointerdown', 'keydown', 'touchstart']) addEventListener(e, unlock, true);
+      const unlock = () => { this.init(); if (this.ctx?.state === 'running') for (const e of UNLOCK) removeEventListener(e, unlock, true); };
+      for (const e of UNLOCK) addEventListener(e, unlock, true);
     }
+  }
+  // MUSIC-274: a pad's button pressed (input.js poll / update) while the sound is still held: the same as a key. (Whether a
+  // browser lets a pad's press start sound is its own rule: asked, never assumed)
+  padPress() {
+    if (!MUSIC274 || this.ctx?.state === 'running') return;
+    this.init();
   }
 
   // FIRST-BUILD: the AudioContext itself, made ahead (the loading screen) and left alone until init(). Making one took
@@ -139,7 +155,7 @@ export class AudioEngine {
   }
 
   init() {
-    if (this.ctx) { if (this.ctx.state !== 'running') this.ctx.resume(); return; }
+    if (this.ctx) { if (this.ctx.state !== 'running') this.ctx.resume().catch?.(() => {}); return; }
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
     let ctx = this._pre; this._pre = null;

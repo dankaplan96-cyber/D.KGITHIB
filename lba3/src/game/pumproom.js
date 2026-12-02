@@ -18,7 +18,8 @@
 //           faces, the clip for its height, `front`: where he stands for the hand to meet it)
 //   buildPumpKiosk(game) → W.pumpKiosk {x, z, door {x, z}, out {x, z, a}, pipe {x, y, z}, grp (the riser: it rattles)}
 //   pumpDoors(W, flags) / pumpExit(to, W): the door leads down once the project's worker has unlocked it (chapter 2 with
-//   the water back, and every later chapter); 'pump-out' leads back up before it
+//   the water back and Zoé's dry tap heard — pumpWaits(flags), PUMPROOM-277 —, and every later chapter); 'pump-out'
+//   leads back up before it
 import * as THREE from 'three';
 import { RoomBuilder } from './interiors.js';
 import * as P from './props.js';
@@ -27,6 +28,8 @@ import { mergeStatic } from '../engine/merge.js';
 import { touch } from './story/reach.js';
 
 export const PUMPROOM_AT = { x: 9700, z: 600 };
+// PUMPROOM-277: the room lit by its lamps (below, by the caged lamp over the bypass); `?pump277=old` the light as it was
+export const PUMP277 = !(typeof location !== 'undefined' && /[?&]pump277=old\b/.test(location.search));
 const KIOSK = { x: -48.9, z: 65.6, w: 2.3, d: 2.1, h: 2.25 };   // on the grass west of the lane, its door toward the lane (east)
 
 const signTex = (lines, { bg = '#e8dcc0', ink = '#2a1a10', w = 512, h = 128, size = 40 } = {}) => canvasTex(w, h, (x, W, H) => {
@@ -89,7 +92,13 @@ export function buildPumpKiosk(game) {
 }
 
 // the door: open from the moment the project's worker has unlocked it (chapter 2, the water back), and afterwards
-const pumpOpen = (f) => { const k = f.chapterKey; return k ? k !== 'well' && (k !== 'project' || !!f.c1_water) : (f.chapter || 0) >= 2 || ((f.chapter || 0) === 1 && !!f.c1_water); };
+// (PUMPROOM-277, a sequence break: with the water back the door stood open before Zoé had told him the tap was dry, so he
+//  could set the bypass right down here with no reason to be there and no knock code — "Two knocks. Water!" from a Zoé
+//  who had said nothing yet, and at home she then said the tap was dry with it running. In chapter 2's stretch, the
+//  thread on and nothing mended, the worker unlocks it once Zoé has sent him (story/pumpline.js puts him at the door then);
+//  `?pump277=old` as before)
+export const pumpWaits = (f) => PUMP277 && !!f.ct_v && !f.ct_dry && !f.ct_bypass && (f.chapterKey ? f.chapterKey === 'project' : (f.chapter || 0) === 1);
+const pumpOpen = (f) => { const k = f.chapterKey; return !pumpWaits(f) && (k ? k !== 'well' && (k !== 'project' || !!f.c1_water) : (f.chapter || 0) >= 2 || ((f.chapter || 0) === 1 && !!f.c1_water)); };
 export function pumpDoors(W, f) { const K = W?.pumpKiosk; return K && pumpOpen(f || {}) ? [{ x: K.door.x, z: K.door.z, r: 0.75, room: 'pumproom' }] : []; }
 export function pumpExit(to, W) { const K = W?.pumpKiosk; return to === 'pump-out' && K ? { ...K.out } : null; }
 
@@ -260,13 +269,24 @@ export function buildPumpRoom(scene, physics) {
 
   // (P37: under the hanging lamp's shade, where its bulb is: above it, the shade threw a dark disc on the floor that the
   //  user took for something lying there)
-  B.light('#ffe8c0', 4.5, 11, -3.0, 2.25, -0.6);
+  const hang = B.light('#ffe8c0', 4.5, 11, -3.0, 2.25, -0.6);
   // P166 (the user, 28.11: "the room is too bright, it should be darker"): an old utility room under the lane, no window.
   // The island's daylight fill is cut (R.indoor, environment.js setInterior: about a quarter of the sun, 0.4 of the sky,
   // as the project office after hours), so the room is lit by its own lamps: the workshop's hanging lamp above, and a caged
   // bulkhead lamp on the back wall over the bypass (it was a light with no lamp: a pool of light from nothing) that keeps
   // the two handwheels, their tags, the pump's plate and its gauge readable; a little daylight down the stairs at the door
   R.indoor = { sun: 0.25, hemi: 0.4 };
+  // PUMPROOM-277 (P166 again, PLAN-NEXT stage 6: "the room is too bright"; `?pump277=old` as above): the island's sun still
+  // lit every wall and Twinsen evenly, as if the room had no roof, and VISUAL-266's lamp term drew its lamps' pools into
+  // that. Now the daylight is a trace, the sky fill a dim cool dusk (the stone's shade blue-grey, the floor's bounce dark),
+  // and the lamps are the light: the workshop's hanging lamp a warm pool on the bench and the diagram, the caged lamp over
+  // the bypass, a little daylight down the stairs. People take the dark and the lamps as in Zoé's office after hours (the
+  // lightspec profile, R.lsArea). The clues stay readable from the play camera: the diagram, the SQUARE and HOUSES tags,
+  // the plate and the gauge each sit in a lamp's light
+  if (PUMP277) {
+    R.indoor = { sun: 0.03, hemi: 0.22 };
+    R.lsArea = { hemiTo: new THREE.Color('#8592b4'), hemiMix: 0.5, groundTo: new THREE.Color('#1c1a18'), groundMix: 0.55, char: { level: 0.7, lamp: 0.34, sun2: 0 }, pools: 1 };
+  }
   {
     const BX = 4.62, BY = 2.55, cage = MAT.iron(), glass = MAT.glow('#fff0c8', '#ffd890', 1.8);
     k.add(rbox(0.22, 0.26, 0.05, 0.015), cage, BX, BY, BZ + 0.03);                                       // the wall plate
@@ -275,8 +295,25 @@ export function buildPumpRoom(scene, physics) {
     for (let i = 0; i < 4; i++) k.add(torus(0.095, 0.008, 4, 12), cage, BX, BY - 0.02, BZ + 0.2, (i * Math.PI) / 4);   // its cage
     k.add(cyl(0.11, 0.11, 0.03, 12), cage, BX, BY + 0.07, BZ + 0.2);                                     // and its hood
   }
-  B.light('#ffd8a0', 4.2, 7.5, 4.4, 2.25, BZ + 1.5);   // (in front of the lamp, clear of the upper pipe's run under it: a hot spot there)
-  B.light('#dfe8f2', 1.4, 3.2, LX + 0.6, 1.9, 2.3);   // (the stairs' daylight at the door)
+  const bulk = B.light('#ffd8a0', 4.2, 7.5, 4.4, 2.25, BZ + 1.5);   // (in front of the lamp, clear of the upper pipe's run under it: a hot spot there)
+  const stairs = B.light('#dfe8f2', 1.4, 3.2, LX + 0.6, 1.9, 2.3);   // (the stairs' daylight at the door)
+  if (PUMP277) {
+    // (the hanging lamp's light a pool, not the whole room: stronger at the bench, gone by the far wall; the stairs'
+    //  daylight a cool patch at the door)
+    hang.userData.base = 8; hang.distance = 6;
+    stairs.userData.base = 2.0; stairs.distance = 4.0; bulk.userData.base = 5.2;
+    // the fitters' work lamp on its stand by the pump, a caged bulb on a pole over three feet: the
+    // booster pump stands out in the room, away from the wall lamps, and its plate and gauge face this way
+    // (at its south-west corner: on Low the lamp's flat pool, 1.5 m round, stays on the floor; the plate and the gauge face it)
+    const WL = { x: 3.15, z: 2.05, h: 1.25 }, iron2 = MAT.iron();
+    k.add(cyl(0.018, 0.018, WL.h, 6), iron2, WL.x, WL.h / 2, WL.z);
+    for (let i = 0; i < 3; i++) { const a = i * 2.094 + 0.4; k.add(cyl(0.012, 0.012, 0.42, 5), iron2, WL.x + Math.sin(a) * 0.1, 0.19, WL.z + Math.cos(a) * 0.1, 0, { rx: -Math.cos(a) * 0.5, rz: Math.sin(a) * 0.5 }); }
+    k.add(sphere(0.075, 12, 8), MAT.glow('#fff0c8', '#ffd890', 1.8), WL.x, WL.h + 0.06, WL.z);
+    for (let i = 0; i < 3; i++) k.add(torus(0.085, 0.007, 4, 12), iron2, WL.x, WL.h + 0.06, WL.z, (i * Math.PI) / 3);
+    k.add(cyl(0.1, 0.1, 0.025, 12), iron2, WL.x, WL.h + 0.16, WL.z);
+    B.ccol(WL.x, WL.z, 0.22, WL.h + 0.2, { noStand: true });
+    B.light('#ffd49a', 3.4, 4.5, WL.x + 0.1, WL.h + 0.04, WL.z - 0.1);
+  }
 
   let kickT = null; const shakes = { copper: 0, lower: 0, upper: 0 }; const timers = [];
   R.pump = {

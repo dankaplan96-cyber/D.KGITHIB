@@ -199,6 +199,333 @@ the lifts; the water rule and the lift's own hold (`heroHold` returns before it)
   - Story people and other code pushers are only checked by their own probes.
 - **Not done.** No hands-on play. No change to character models.
 
+## 4b. NOTCHES-275 (1.12): the sharp corners smoothed, every area
+
+Evidence: **automated runtime only** (SwiftShader, headless, a shared 4-core machine at load 5-13). No hands-on play.
+
+**The fix, at build time** (`physics.js smoothNotches`, beside `bridgeTreads`: Citadel in `main.js`, each area in
+`regions.js finish`, solids the story adds in play at the next frame: `smoothFresh`).
+- Where two solids meet so that Twinsen (r 0.4) touches both with their faces over 100° apart, an unseen **chamfer** goes
+  across the tip, square to the corner's bisector, through his two touch points, pushed out until he rests 7 cm clear of
+  both. Kept only if it takes nothing but the tip from where he can stand (sampled every 5 cm), and if, all round it, no
+  spot he can stand on is sharper than 115° by the sweep's own measure (5 cm slack). Otherwise the face is tried turned
+  15° and 30° either way, then dropped.
+- A gap narrower than him with sharp mouths is **filled along its length** (a drop into it from a crate's top wedged
+  him), whole or not at all.
+- Fills: the lower solid's top and `block`, never stood on, `seeThrough`, `noBall`, off the camera and the map. A fill is
+  switched off when either solid is switched off, moves, turns or changes height (doors, gates, lifts, rising stones).
+- None by a door the story offers or a room's exit (within its trigger + 0.4 m; `unfillNear`).
+- LBA1's maze keeps its 0.74 m corridors (the user): no gap fill there. The sweep lists its corridor stops (under 25°)
+  as designed and still judges its corners: in the final run 173 stops were exempted, 55 of them HELD (a player in one
+  is held there; how he gets in is not checked). Not fixed: the user asked to leave the corridors.
+- The rocks' toe cells (`cliffs.js rockFootColliders`): a gap narrower than him between two rock cells is rock as high
+  as the lower of the two (empty or lower cells on the line between).
+- `physics.js _ground`: a seam between two bricks is bridged from a step's depth (0.55 m), not 0.6: rock cells' 0.55-0.6 m
+  seams took him down between them.
+- Cost, final build, this shared machine at load 8-13: Citadel's pass 459-988 ms (its whole build's reference is 5,200
+  ms; an earlier, simpler version took 144 ms at load 5), every other area together 1.2-2.0 s (~10 ms each); ~1,240 fills
+  in all. Per frame: a length check, and every 5 s the story's door list (~275) against the fills near each door.
+  60 s of play from a new game called the in-play pass 0 times.
+
+**The sweep's measure** (`tests/lib/stucksweep.js freeAngle`): a solid counts as touching by true distance (≤ r + 4 cm).
+`_inside` had widened a box square, so a box's corner up to 0.18 m away counted, and its radial normal read a square
+corner as 50°. New: `PROBE=1` (each known spot walked at from 16 places, fills off and on), `PROBEPTS`, `NOFILLS=1`.
+
+**Counts.** The rooms row is like for like (`NOFILLS=1` on the build with the new measure, before the seam and rock
+changes). The Citadel, Zeelich and Hamalayi "before" are `NOFILLS=1` runs on earlier builds of this pass (old measure,
+Zeelich and the Hamalayi capped at 60 s): indicative only. Outdoors has no like-for-like "before"; the known list (443,
+from the 30.11 baseline) is the other reference.
+
+| | notches | judged | judged, not on the list |
+|---|---|---|---|
+| rooms (148), before → after | 529 → 255 | 182 → 46 | 15 → 18 (8 of them found before too) |
+| Citadel, before (old measure, uncapped) → after | 100 → 30 | 58 → 19 | 24 → 11 |
+| Zeelich, before (old measure) → after | 23 → 2 | 6 → 0 | 0 |
+| the Hamalayi, before (old measure) → after | 21 → 3 | 10 → 2 | 4 → 2 |
+| outdoors, 17 areas, after | 60 | 33 | 17 |
+| baseline doc (30.11), all | 933 | 443 listed | — |
+
+Trapped: 0 everywhere. The fills take 0.01-0.2 % of the reached cells (Citadel 38,435 → 38,406).
+
+**The known list**: 443 → 166. An entry went when its area was swept in full, nothing at all was found within 0.6 m,
+the probe found nothing with the fills on, and a fill stands within 1.2 m of it (or, in a room, the probe did not find it
+with the fills off and the rooms' `NOFILLS` run did not either: the measure's fix). Left: bumaze 89, Citadel 34, well 6,
+isle_knartas 5, asylum 4, the rest 1-3.
+
+**Checks**: `tests/well-71.mjs` 30/30 PASS on the final build. No fill within a door's trigger + 0.4 m or a room's exit
+(275 doors and exits, new-game state). In the house (the only room whose interactables the story lists at a new game's
+start) the nearest spot Twinsen can stand to each of the six is the same with the fills on and off. Other states and
+other rooms' interactables: not checked.
+
+**Still open** (the guard still FAILs on these; none trapped):
+- Citadel's rock toe fields (south-west of the plateau, y 12-15): stops between cells 0.55-0.9 m over him; and the depot
+  fence with a crate 0.48 m from it (-72.5, -77.7).
+- Drops into a pocket among low solids from a wall's or crate's top (well, condA, sewer, asylum): the fills are not stood
+  on, so a drop off a 1.4 m wall into such a pocket can still wedge him (the last net acts after 2 s). Eight judged stops
+  name a fill in the pair (well ×2, condA, asylum, sewer ×2, Citadel's pier -125.9, 50.9, isle_knartas 2194.4, 1763.9);
+  walked at with `PROBEPTS` none is reproduced with the fills off or on (they are reached from above), so whether a fill
+  makes them worse is not shown either way.
+- Not run: `feet-on-surface` (the rock toe cells change where he stands on Citadel's rocky edges), `slidekeys`, the
+  lifts, door suites other than the check above.
+- The Hamalayi's frozen winch (a story prop) and the building behind it: a 0.52 m slot.
+- Sampling varies run to run: a spot found in one run and not the next is not counted as fixed unless the rules above
+  hold.
+
+**Retest**: `SERVE=1 KIND=rooms node tests/stuck-sweep.mjs`; `SERVE=1 KIND=outdoor MAXMS=150000 node
+tests/stuck-sweep.mjs`; `SERVE=1 PROBE=1 node tests/stuck-sweep.mjs` (2 min); add `NOFILLS=1` for the A/B.
+
+## 4c. STUCK-282 (2.12): what NOTCHES-275 left open
+
+Evidence: **automated runtime only (SwiftShader)**, headless, one browser at a time on a shared 4-core machine (load 3-12).
+No hands-on play. Base `30ddacd7`. Escape: `?stuck282=old` (also `?notches275=old`) puts every change below back.
+
+| item | state | what |
+|---|---|---|
+| Drops into pockets (well, condA, sewer, asylum) | **fixed** (the last net) | see below |
+| The Hamalayi "frozen winch" slot | **fixed** | it is the goats' way, not the winch (below) |
+| The depot crate by the fence (-72.5, -77.7) | **fixed** | both crates square against the fence, 8 cm off it |
+| Nell's chalk list "71 cm up" | **fixed** (a measuring fault) | it stands on the ground (holder y 2.308 = ground) |
+| The four pieces on the square's outer ring | **2 fixed, 2 left** | below |
+| Citadel's rocky edges | **partial** | below |
+
+**Drops into pockets.** Reproduced: Twinsen walked off every solid top 0.7-2.2 m round each of the eight stops that name
+a fill (real keys, the running game), then tried the 8 ways out by keys. Before: from the well's back wall or its
+crates, condA's crate and the sewer's wall he landed in a slot narrower than him, 0.2-0.35 m into the solids, and no
+key moved him, ever: well (1087.06, 6.28), (1078.05, 4.45), (1108.75, 6.8), condA (3697.94, 4.93), sewer (5813.93,
+-11.07). The cause: `actors.js boxedIn()` counted the sea under a room's back wall, 0.9 m off, as a way off (a room
+stands over the sea), so the last net's hop never came; and at two of them no footing had a clear way. Now water
+counts only with no solid between him and it, and when he is wedged (overlap over 5 cm) a third search lets the hop
+go up to 0.6 m over what is across its way, within 3 m. After: out of all eight in 2.5-2.7 s by the last net (the
+asylum's two and the sewer's first were out before). No route changes: nothing moves unless he is boxed in.
+
+**The "frozen winch".** The lift's winch has no solid within 2.5 m. The 0.52 m slot is the goats' way's first ledge
+(`depth.js buildGoat`, a story prop: cylinder r 0.68 at 4286.4, -22.61) and the house east of it. `Physics.closeSlot`
+puts an unseen fill (0.9 of the ledge's width, under its top, only where both stop him on the slot's floor) across it.
+The stop at (4287.2, -23.15) is gone; the Hamalayi's reached cells are unchanged (80,389). Filling the ledges' own
+waists too was tried and taken back: a run at ledge 1 from the west missed it. By keys after: onto ledge 1 from three
+sides, then on to ledge 2. Left: the waist stop between ledges 1 and 2 (4286, -23.25, 49°, known).
+
+**Depot.** Before (patch, `?stuck282=old`): HELD through-gap 15° at (-72.48, -77.7); after: none; reached cells 309 → 316.
+
+**The ring pieces** (`town.js`, `island.js`; place-scan's measure is the footprint's overlap with the ring's band):
+- the crate (-52, -2) was sunk 20 cm in the outer step's brick: out on the ground at (-52.5, -1.9);
+- the east bench's feet were 22 cm in the upper step's brick: 0.62 m in, on the paving (its walkers and bin follow it);
+- the heat post and the barrel stand on the shop's terrace (ground 2.745 at their middle and all round their foot):
+  left in place-scan with why.
+
+**Nell's list.** The scan read the chalk face plane alone (hung 72 cm up the board) as the piece. Legs, board and face
+are one Kit piece now; the scan measures it whole (Citadel's Kit pieces 89 → 90) and finds nothing.
+
+**Citadel's rocky edges (partial).** The gap fill between toe cells kept the lowest ask, so a cell at the floor's level
+across a gap left it low between two walls 0.55-0.9 m over him. Now, where both cells of a pair stand over a step above
+the gap's floor, the highest such ask wins (`cliffs.js`). Five 14 m patches (`SW.area` at -87,-50.5; -60.5,-83;
+-120.5,-61.5; -13.3,-43; -69.6,-82.8): judged stops 22 → 20, reached cells +0.1-2 %; the hostel slope's stop (-13.24,
+-42.85) is gone (taken off the known list). Tried and dropped: a grey closing of the cell heights at his radius (more
+notches: raised cells make new corners), and the game's own chamfers between toe cells (42 kept, no change). Left: the
+grid's stepped corners (cells 0.33 m) and the steep troughs at a rock row's foot, where the slope slides him into it;
+none is trapped (the sweep's walk-out frees each).
+
+**Tests** (automated runtime only, SwiftShader):
+- `PROBE=1 PROBEPTS=<the 22 touched spots>`: Citadel 3 of 12 still found (two rock corners 55-58°, one 0°), the depot
+  and the hostel slope not; the Hamalayi slot gone with the fills on; the room stops are reached from above (not by
+  the probe's walks).
+- `place-scan ONLY=citadel`: 52 → 48 findings, 6 open → 0, PASS.
+- `chapter1.mjs`: 36/36 PASS.
+
+**Retest**: `SERVE=1 PROBE=1 ONLY=citadel,hamalayi,well,condA,sewer,asylum PROBEPTS='[...]' node tests/stuck-sweep.mjs`;
+`SERVE=1 ONLY=citadel node tests/place-scan.mjs`; the drop test is an in-page script (not in the repo): walk off each
+top round the stop with Up held, then 8 ways out by keys for 3.5 s.
+
+## 4d. STUCK-285 (2.12): Citadel's rock stops
+
+Evidence: **automated runtime only (SwiftShader)**, headless, one browser at a time on a shared 4-core machine (load
+1-12). No hands-on play, no visual review. Escape: `?stuck285=old` (also `?stuck282=old`, `?notches275=old`) puts every
+change below back.
+
+**Method.** A full Citadel sweep needs `SAMPLESMAX=20000`: the default (6,000) walks about half of Citadel's ~12,600
+samples, and the first baseline missed a target that way. `QS='&stuck285=old'` appends a query to the page, for the
+A/B. Like for like: "before" is this build's base (`?stuck285=old` gives the same rock and crate geometry).
+
+**Causes** (traced frame by frame):
+- 51-58° stops: walking over the rock's top, he crossed a meeting point of toe cells; `_ground` shrinks a brick by 5 cm,
+  so there it read the terrain 0.5 m down, he dropped into that "crack" and the cells round him became walls.
+- 0° stops: a steep trough between two toe rows; the gap fill skipped steep cells.
+- Troughs at a rock row's foot: he slid off the rock's edge beside a wall and the push-out uphill was refused (too steep).
+- Depot (-76.55, -62.27; -78.56, -62.51) and harbour (-116.96, 38.76): crates askew round a slot narrower than him.
+
+**Fixes.**
+- `physics.js _ground`: a toe cell is ground to its very edge (no 5 cm shrink): the cells are seamless underfoot.
+- `cliffs.js rockFootColliders`: steep cells on the line between a pair are filled to the pair's height (walls); a
+  second pass runs from those cells only; the trough beyond one of them (a bank within a step, under 0.8 m) is filled
+  once. A steep or trough fill is never under the rock drawn over its cell: it takes the highest drawn point (centre,
+  corners, vertices), else feet-on-surface found his feet 0.1-0.3 m in the rock (-62.17, -52.67).
+- `island.js`: the depot's two teal crates square against the north fence, 8 cm off it, emblem to the yard; the harbour's
+  Esmer cargo square, side by side 8 cm apart (the gull perch stays on the stack). The random draws are still made.
+- Fills are invisible colliders; no drawn rock moved.
+
+**Counts** (full Citadel, all samples):
+
+| | notches | judged | judged, not on the list | trapped | reached cells |
+|---|---|---|---|---|---|
+| before (base) | 43 | 30 | 17 | 0 | 38,504 |
+| after | 16 | 9 | 3 → 0 with the list below | 0 | 38,549 |
+
+21 judged stops of the base run have nothing within 0.6 m after. The reach change is a net figure (no cell-level diff).
+
+**The three targets:** (-52.25, -79.5) 58°, (-55.21, -84.82) 55°, (-120.09, -58.46) 0°: **fixed** (the full sweep and
+`PROBE` find none; `PROBE` with the escape finds all three: 7, 2 and 5 stops).
+
+**PROBE** over the 52 touched spots: 4 found after, 17 with the escape. The 4 are all on the known list:
+(-66.55, 43.99) 65°, (-46.81, 12.66), and the rock trough (-60.79, -83.5), (-59.83, -83.43) (below).
+
+**Left** (trapped 0 by the sweep's pocket test; a jump out was not tried by hand):
+- (-61.39, -83.39), with the known -60.79 and -59.83: from the cell grid (not replayed), a steep trough 1 m wide (three
+  cells) at the foot of a continuous toe wall. The trough fill reaches only troughs beside cells filled over steep ground. A trough fill everywhere was tried:
+  more reach (+208 cells), more tall fills (cells over 0.55 m above the rock or ground 354 → 843) and new stops; dropped.
+- (-124.5, -75.5), HELD: by a toe wall (0.7-1.2 m) near the cliff's edge. Not reproduced by level walks (they stop at
+  the wall's face, 0.33 m off); cause not measured. Open against "players must never get stuck".
+- (-125.91, 50.91): the pier's cargo-lift crates beside the known (-126.02, 50), a fill in the pair, reached from above.
+  For the mechanics owner (a moving prop).
+- (-119.06, -62.99), a 0.66 m slot between toe cells found in two interim runs: on the final build one of its two empty
+  cells is filled (cell grid), so it is 0.33 m wide, under his radius; not found by the final sweep; `PROBE` reproduces
+  it in neither mode. Not listed.
+
+**Known list** (Citadel 33 → 27). Dropped by 4b's rule adapted (full sweep, nothing within 0.6 m, `PROBE` finds nothing
+with the change, and a toe cell in the pair in place of "a fill within 1.2 m"): (-69.61, -83.3), (-120.5, -61.81), (-55.21, -84.82), (-52.25, -79.5) (`PROBE` found
+them with the escape), and (-21.93, -41.32), (-99.07, -90.77), (-86.84, -50.67), (-121, -57.5), (-121.48, -55) (found by
+the base sweep, not after; `PROBE` does not reproduce them either way; -21.93 and -121 came back in an interim run that
+skipped the cells under higher drawn rock and are gone again in the final one). Kept: (-59.27, -83.77), 0.66 m from the -59.83
+stop still found. Added with reasons: the three above.
+
+**Cost.** Toe cells 4,401 → 5,144. Cells over 0.55 m above the drawn rock (centre) or ground: 354 → 572; against the
+highest point drawn over the cell, 89 after (30 over 1 m; the base not measured that way). `rockFootColliders`, once at
+build, three calls each: base 164/102/48 ms, after 124/121/51 and 139/171/102 ms (noisy, shared machine; not shown
+faster or slower). Nothing per frame.
+
+**Scope.** Toe cells exist only on Citadel (the cliff rocks, `world.js rocksOutOfMasonry`), so other areas are unchanged;
+they were not swept.
+
+**Tried and dropped:** three passes over every fill (reach about +180 cells, new stops); a second pass from every fill
+(reach +206, new stops);
+a trough fill everywhere (above); skipping cells under higher drawn rock (the 0° target came back).
+
+**Tests** (automated runtime only, SwiftShader):
+- the full Citadel sweep, above; guard verdict PASS on that report with the new list (re-classified, not re-run);
+- `PROBE`, above;
+- `feet-on-surface ONLY=citadel`: PASS (it FAILed at -62.17, -52.67 before the drawn-height rule; PASS with the escape);
+- `chapter1.mjs`: 36/36 PASS (6 captures written, not reviewed);
+- module parse: bad = 0.
+
+**Retest**: `SERVE=1 ONLY=citadel SAMPLESMAX=20000 MAXMS=1500000 node tests/stuck-sweep.mjs` (~3 min; add
+`QS='&stuck285=old'` for the A/B); `SERVE=1 PROBE=1 ONLY=citadel PROBEPTS='[["citadel",-52.25,-79.5],["citadel",-55.21,
+-84.82],["citadel",-120.09,-58.46]]' node tests/stuck-sweep.mjs`; `SERVE=1 ONLY=citadel node tests/feet-on-surface.mjs`.
+
+## 4e. STUCK-287 (2.12): the three spots STUCK-285 left
+
+Evidence: **automated runtime only (SwiftShader)**, headless, one browser at a time on a shared 4-core machine (load
+2-7). No hands-on play, no visual review. Escape: `?stuck287=old` (also `?stuck285=old` and the older ones) puts every
+change below back.
+
+**Method.** Each spot was reached the way the sweep reaches it: an `SW.area` patch seeded on the full sweep's lattice
+(`AT`, radius 8 m; the pier's from the deck, 9 m), run in this build and with the escape. Stops were traced frame by
+frame. Jumps and walks out were driven by keys (Athletic + Space, Up held or not, 8 ways).
+
+**Causes.**
+- (-124.5, -75.5), toe wall near the cliff's edge: he came down off a toe top 0.07 m from its face, 0.33 m into it, on
+  ground of slope 1.2 (walkable across, not up; not steep enough to slide). Every push out went up that slope and
+  `move()` refused it, so he stood in the rock and no key moved him.
+- (-125.91, 50.91) and (-126.02, 50), the pier's crates: the three stand across the leg 0.05-0.5 m apart. Off their tops
+  he dropped into the gaps (a seam between two tops let him down too, `_ground` reads a box 5 cm in), and pushed out of
+  both he ended inside one. The corner behind the small crate by the rail had a never-stood-on fill, so he fell
+  through it and stood in it. Not the cargo lift: its moving crate has no collider (below).
+- (-61.39, -83.39), (-60.79, -83.34), (-59.83, -83.43), the trough: three rows of ground too steep to stand on run from
+  the plateau's rim (15.8) down 1-2.5 m under a rock drawn as a shelf at 15.6 that falls to the lower rock (14.4). He
+  stepped off the rim, slid under the shelf to the lower rock's foot and stopped there at 22-50°.
+- (-41.5, -85.5), a known spot not asked for (HELD at 27° between two toe cells): cause not traced. Only the `move()`
+  change below acts there (source), and the patch A/B goes 1 → 0.
+
+**Fixes.**
+- `physics.js move()`: when the push is refused and he stands more than 5 cm inside a solid that stops him, the push
+  out is taken if it ends on ground he can stand on (no sea, at most a step up, not too steep). On the ground only;
+  asked only on a refusal, so nothing per frame otherwise.
+- `prologue.js decorate()`: unseen colliders at the crates. A standable top at the lowest crate's height over the gaps
+  and seams, 15 cm into each crate. The rail beside them and the corner behind the small one are walls 1.9 m over the
+  tallest top, so a jump off a top cannot clear them.
+- `cliffs.js rockFootColliders`: in that one rect, each steep cell without rock is an invisible wall 1.9 m over the
+  highest ground round it (rim 15.92, top 17.82): three boxes, 3.30, 2.97 and 2.64 m by 0.33 m. Never stood on.
+- `main.js unwedge`: a save inside that wall loads him onto any floor round it (above).
+- All fills are invisible colliders (`seeThrough`, `noBall`, `camSkip`, `noCamOcc`); no rock or prop moved.
+
+**Counts** (full Citadel, `SAMPLESMAX=20000`, all 12,617-12,619 samples):
+
+| | notches | judged | judged, not on the new list | trapped | reached cells |
+|---|---|---|---|---|---|
+| before (`?stuck287=old`) | 16 | 9 | 7 | 0 | 38,549 |
+| after | 9 | 2 | 0 | 0 | 38,545 |
+
+The 7 judged stops gone are the six above and (-41.5, -85.5). The 2 left are known: (-82.8, -81.34) and (-46.81, 12.66).
+Four cells fewer: the trough patch's steep bank (588 → 581), the pier patch +3 (162 → 165).
+
+**Patch A/B** (escape → this build): toe wall `AT=-122.5,-73.5` 1 judged → 0 (493 cells each); trough `AT=-60.5,-82`
+3 → 0; pier deck 2 → 0; `AT=-41.5,-84` 1 → 0 (479 cells each).
+
+**PROBE** on the 10 touched known spots: none found in this build. With the escape: (-60.79, -83.5) 1 and (-59.83,
+-83.43) 2 (and the pier pair with the chamfers off). `PROBE` does not reproduce -124.5 or -61.39 in either mode (it walks
+in from 0.4-0.8 m); the full sweep and the patches do.
+
+**Jumps.** Trough: 258 Athletic jumps from the rim and the lower rock; none came down in the trough. 24 ended touching a
+wall's corner (contact only); the 7 tried walked out on the first key. Pier: 96 jumps off the three tops (8 ways, Up held
+or not, two run-ups); 34 distinct ends, all walked out by keys. None crossed the rail guard or entered the corner.
+
+**Old saves and drops from above.** A save is the last safe spot: one made at each old stop (the spot set as that, then
+the load path, `snapshot` and `applySave`) loaded him at the pier, the toe wall and -41.5 clear, and walked out. In the
+trough it first loaded him inside the new wall (no floor within 0.3 m of his height round it, `unwedge` kept him, and
+`jetpack.js afterLoad` skips see-through solids): held, or out only by a jump. Now `main.js unwedge` takes any floor
+round a wall marked `outAnyFloor` (the trough's only): the five trough stops load 1-2 m east or west on the rock and
+walk out on the first key. Dropped from just over the walls' tops (a hop-pack's way in, `JET.cap` 2.4 m), at 25 points
+over the trough walls and their seams and 7 over the pier's rail and corner: he always came down outside them, and
+every end walked out (one at the pier, outside the rail on the coping's lip, only by an Athletic jump: the pier-wide
+lip below).
+
+**Tried and dropped** (the trough):
+- the steep cells filled to the rock's highest drawn point: `feet-on-surface` FAILed, a 1.32 × 0.33 m top floating
+  0.54 m over the sloping face (-60.735, -83.34);
+- the flat shelf as a floor, only the face walled: he stood 0.2 m under the rim's steep lip and could not walk back up
+  it (0.00-0.06 m moved north, x -61.95 to -60.5);
+- walls 0.7 m over the shelf: Athletic jumps cleared them (landings 2 m beyond, at 12.75); now 1.9 m over the rim.
+
+**Cost and trade-off.** The trough wall is an invisible obstacle at the rim, 3.3 m wide: he can no longer step onto the
+drawn shelf there (before, its steep ground slid him into the trough) or jump off the rim to the south there. The
+lower rock stays reachable from the east. `rockFootColliders` adds three boxes; nothing per frame.
+
+**Left** (reported, not fixed):
+- Pier-wide: from a deck post's top, a walk off the outer side lands on the coping's 0.4 m lip outside the rail, held
+  by a bollard; out only by an Athletic jump. The plain rail (2.80) is within a jump's reach from the deck (from the
+  numbers; not tried). `boxedIn` counts the water as a way out. For the building owner.
+- The cargo lift's crate has no collider (about -125.10, 46.19; source and measured mast). For the mechanics owner.
+- Xil stands by the crates and pushes him (`keepApart`); her dialog interrupted some key tries.
+- Other areas were not swept: the push-out change is in `move()` for every area, but no other area was run.
+
+**Known list** (Citadel 27 → 19), by 4b/4d's rule (full sweep: nothing within 0.6 m; `PROBE`: nothing with the change;
+a fill within 1.2 m, or a toe cell in the pair as in 4d; here also the escape sweep or patch finds it): dropped
+(-61.39, -83.39), (-60.79, -83.5), (-59.83, -83.43), (-124.5, -75.5),
+(-125.91, 50.91), (-126.11, 49.95) (the -126.02 stop), (-41.5, -85.5), and (-59.27, -83.77) (0.66 m from the -59.83 stop;
+neither full sweep nor `PROBE` finds it, in either mode; the new wall stands 0.31 m off: 4b's own clause). None added.
+The after report re-classified against the new list: no new stop.
+
+**Tests** (automated runtime only, SwiftShader):
+- the two full Citadel sweeps, above: PASS (the escape run against the new list shows exactly the 7 dropped);
+- `PROBE` both modes, the patches and key tries, above;
+- `feet-on-surface ONLY=citadel`: run twice: FAIL on the first trough fill (above), PASS on the wall (the `outAnyFloor`
+  flag added after it changes no geometry);
+- `chapter1.mjs`: 36/36 PASS (6 captures written, not reviewed), run before the `unwedge` change (load path only, and
+  only inside the trough wall);
+- module parse: bad = 0.
+
+**Retest**: `SERVE=1 ONLY=citadel SAMPLESMAX=20000 MAXMS=1500000 node tests/stuck-sweep.mjs` (add
+`QS='&stuck287=old'` for the A/B); `SERVE=1 ONLY=citadel AT=-60.5,-82 MAXR=8 SAMPLESMAX=20000 node tests/stuck-sweep.mjs`
+(also `AT=-122.5,-73.5`, `AT=-41.5,-84`); `SERVE=1 ONLY=citadel node tests/feet-on-surface.mjs`.
+
 ## 5. Retest
 
 ```bash

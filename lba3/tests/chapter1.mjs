@@ -104,6 +104,9 @@ is('after Continue: the water flows, the station gate opens, an objective set', 
 // found in the pump room on the lane (the steps by the E key at each thing; the walk between them by T.tp)
 // (DIALOGUE-2, 19.11: the objective sends him home to Zoé, who tells him the tap is dry — ct_obj_home; it named the tap before)
 is("the lane is still dry: the station's door waits, the objective sends him home to Zoé", await ev(() => { const L = game.story.cur.line; return [L.on, L.open, game.story.doors().some((d) => d.room === 'control'), T.obj()]; }), (v) => v[0] === true && v[1] === true && v[2] === false && /home/i.test(v[3]) && /Zoé/.test(v[3]));
+// PUMPROOM-277 (a sequence break): the pump room waits for Zoé — no door, the worker not yet at it (`?pump277=old`: open)
+const pumpAt = () => ev(() => { const K = game.world.pumpKiosk, w = T.npc('worker'); return [/pump277=old/.test(location.search), game.story.doors().some((d) => d.room === 'pumproom'), w && K ? +Math.hypot(w.pos.x - K.x, w.pos.z - K.z).toFixed(1) : null]; });
+is('PUMPROOM-277: before Zoé, the pump room is shut and the worker not at its door', await pumpAt(), (v) => (v[0] ? v[1] === true : v[1] === false && !(v[2] < 5)));
 await ev(() => {
   const G = game, h = G.hero;
   // (a remark that starts as he arrives — the bypass seen behind the pier, an object's box — is heard out first)
@@ -112,6 +115,7 @@ await ev(() => {
   T.door(G.world.houses[0].door); T.talk('zoe');
 });
 is('home: the tap is dry, Zoé will knock on the pipe when it runs', await ev(() => [game.room?.id, game.flags.ct_dry, T.obj()]), (v) => v[0] === 'house' && v[1] === true && /pump room/i.test(v[2]));
+is('PUMPROOM-277: after Zoé, the door is open and the worker at it', await pumpAt(), (v) => v[1] === true && v[2] < 5);
 await ev(() => { const G = game, K = G.world.pumpKiosk; G.exitRoom(G.story.exitTo('outdoor'), true); G.step(0.3); T.talk('worker'); T.door(K.door); });
 is('the worker has opened "two pipes"; down in the pump room', await ev(() => [game.flags.ct_worker, game.room?.id, game.flags.ct_roomIn]), (v) => v[0] === true && v[1] === 'pumproom' && v[2] === true);
 await ev(() => { const U = game.room.pump; T.use(U.diagram); T.use(U.feel.upper); T.use(U.feel.lower); T.use(U.feel.copper); });

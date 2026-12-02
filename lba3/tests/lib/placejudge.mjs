@@ -363,11 +363,17 @@ export function judgeOut(id, A) {
       if (pe >= 0.06) add('door', P, `${P.name} stands in the way to the door ${d.to || ''}`.trim(), `drawn parts ${Math.round(pe * 100)} cm into ${d.ry != null ? 'the 0.9 m lane 1.6 m out from the door' : `the door trigger's ring (${d.r} m + 0.1 m)`}`, { d: r2(pe), door: d.to });
     }
   }
+  // (NOTCHES-275: a ring of steps — the square's round its well in Citadel, Zeelich's plaza — has a hole (ri): the well, the
+  //  lamps and benches on the plaza inside it stand on the ground, not on a step. It was read as a full disc: 29 findings)
+  const ringPen = (q, s) => {
+    const dmin = distToHull(q, [s.x, s.z]), dmax = Math.max(...q.map((p) => Math.hypot(p[0] - s.x, p[1] - s.z)));
+    return Math.max(0, Math.min(dmax, s.r) - Math.max(dmin, s.ri));
+  };
   for (const s of O.stairs || []) {
     const h = colH(s);
     for (const P of nearby({ mid: [s.x, s.z] }, (s.hw ?? s.r ?? 1) + (s.hd ?? 0) + 2)) {
       if (!stood(P) || P.y0 > s.top + 0.3 || P.y0 < s.top - 2) continue;
-      const pe = Math.max(0, ...P.parts.filter((q) => q[0].length >= 3).map((q) => pen2(q[0], h)));
+      const pe = Math.max(0, ...P.parts.filter((q) => q[0].length >= 3).map((q) => (s.t === 'cyl' && s.ri > 0 ? ringPen(q[0], s) : pen2(q[0], h))));
       if (pe >= 0.06) add('stair', P, `${P.name} stands on a stair's step`, `drawn parts ${Math.round(pe * 100)} cm into the stair's brick at ${r2(s.x)}, ${r2(s.z)} (top ${r2(s.top)})`, { d: r2(pe) });
     }
   }
