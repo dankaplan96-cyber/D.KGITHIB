@@ -6840,3 +6840,24 @@ user's look; the picture was sent to the user.
 
 **The order from here** (the user, 2.12): the cloud's gameplay and visual orders first (101, 106), then a new trailer of the
 game for the user. The measurements (the Zeelich probe, 107, 100) go last.
+
+## ORDER-109: new loading-screen pictures (the desktop, 2.12)
+**Branch `local/order-109`** at 3fc672b3: the five files replaced, with the same names, so nothing else changes. Waiting for
+the user's look; the sheet was sent to the user.
+
+**How they were made:** from `ccr-c1c2c4b9-dep6ed` at c3fb2cae, on the GTX 1050, High, 1600 × 900, the HUD hidden. The sky
+was pinned per picture (LSKY). Each JPEG is 239–242 KB.
+
+**The pictures:**
+1. **`ui-loading.jpg`:** Citadel's square at dusk, the blue lamps lit, people about, Twinsen on the left.
+2. **`-2`:** the harbour at sunset, the lighthouse, the ferry, Grobos and Quetches on the pier.
+3. **`-3`:** Desert Island's pier at noon, with Kesh and the rocks behind.
+4. **`-4`:** Zeelich's street at dusk: the violet sky, the lit lamps, the fountain, the mills.
+5. **`-5`:** the tavern: its lamps, the barman and patrons, Twinsen at the bar.
+
+**Checks:**
+- Each picture was checked behind the real title and progress bar. The lower middle stays calm; Twinsen sits beside the
+  title or above it.
+- No spoilers past chapter 2.
+
+**Pictures:** `captures/loading-109/sheet.jpg` (left the old ones, right the new).
