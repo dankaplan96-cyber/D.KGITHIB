@@ -4,6 +4,7 @@
 //
 //   node tools/voices/dub.mjs list   [--ch well,project] [--v]        the lines, speakers, the character estimate (default: every CHAPTERS key)
 //   node tools/voices/dub.mjs dub    [--ch well,project] [--budget 45000] [--key <file>] [--only k1,k2] [--dry]
+//                                    [--except s1,s2] [--missing] [--tier n] [--rate r] [--nopack]   (dub(): what each does)
 //   node tools/voices/dub.mjs design --name <id> [--key <file>] [--out <dir>]   Voice Design: three previews of the
 //                                    cast file's design.<id> description, written as mp3s to --out (for listening)
 //   node tools/voices/dub.mjs save   --name <id> --pick <1-3> [--key <file>] [--out <dir>]   save that preview to the
@@ -633,33 +634,43 @@ async function dub(args, chs) {
   const rate = Math.min(1, Math.max(0.1, +args.rate || 1));
   if (u0.used + Math.min(est, budget) * rate > u0.limit) { console.error('Not enough characters left this month; nothing sent.'); process.exit(3); }
   mkdirSync(OUT, { recursive: true });
-  let sent = 0, n = 0;
+  let sent = 0, n = 0, stop = null;
+  // (REDUB-V4-280: the file is overwritten as soon as the API answers, so the manifest is written after every line: a
+  //  stop between the two (an API error such as the month's credits running out, or a killed run) can no longer leave a
+  //  new file under the entry of the old one; an API error ends the run cleanly, with what was rendered kept)
   for (const e of todo) {
     const V = voiceOf(C, e.speaker);
     const words = ttsText(e.words);
     if (sent + words.length > budget) { console.log(`budget reached (${sent} sent); stopping. Re-run to continue.`); break; }
     // (a film's line must end before the next one starts: rendered again a little faster if it does not, at most 1.15)
-    let speed = V.settings.speed, buf = null, meas = null;
+    let speed = V.settings.speed, buf = null, meas = null, made = speed;
     for (let pass = 0; pass < 2; pass++) {
       const body = { text: words, model_id: V.model || MODEL, voice_settings: { ...V.settings, speed }, seed: parseInt(hash(e.name).slice(0, 7), 16) };
       if (e.prev) body.previous_text = ttsText(e.prev);
       if (e.next) body.next_text = ttsText(e.next);
-      buf = await api(key, `/v1/text-to-speech/${V.voice_id}?output_format=${FORMAT}`, body, { binary: true });
+      try { buf = await api(key, `/v1/text-to-speech/${V.voice_id}?output_format=${FORMAT}`, body, { binary: true }); } catch (err) { stop = err; break; }
       sent += words.length;
       const f = join(OUT, e.name + '.mp3');
       writeFileSync(f, buf);
       meas = measure(f);
+      made = speed;
       const room = e.slot ? e.slot.room - 0.1 : Infinity;
       if (pass === 0 && meas.e > room && speed < 1.15 && sent + words.length <= budget) { speed = Math.min(1.15, +(speed * Math.min(1.15, (meas.e / room) * 1.02)).toFixed(3)); continue; }
       break;
     }
-    M.lines[e.name] = { file: e.name + '.mp3', key: e.key, i: e.i, speaker: e.speaker, voice: V.voice_id, as: V.as, ch: e.ch, words: e.words, hash: lineHash(e, V, speed), speed, fmt: FORMAT, ...(V.model ? { model: V.model } : {}), bytes: buf.length, ...meas, ...(e.slot ? { slot: e.slot } : {}) };
+    if (stop && !meas) break;   // (the first request failed: the old file and its entry are untouched)
+    // (a retry at a faster speed failed: the file on disk is the first pass's, measured; keep that)
+    M.lines[e.name] = { file: e.name + '.mp3', key: e.key, i: e.i, speaker: e.speaker, voice: V.voice_id, as: V.as, ch: e.ch, words: e.words, hash: lineHash(e, V, made), speed: made, fmt: FORMAT, ...(V.model ? { model: V.model } : {}), bytes: buf.length, ...meas, ...(e.slot ? { slot: e.slot } : {}) };
     n++;
-    if (n % 10 === 0) { writeManifest(M); console.log(`${n}/${todo.length} lines, ${sent} characters sent`); }
+    writeManifest(M);
+    if (n % 10 === 0) console.log(`${n}/${todo.length} lines, ${sent} characters sent`);
+    if (stop) break;
   }
   writeManifest(M);
-  // (VOICE-PACKS: the packs the artifact and itch ship, rebuilt for what changed; tools/voices/pack.mjs)
-  await (await import('./pack.mjs')).repack();
+  if (stop) console.log(`stopped by the API after ${n} lines (${sent} characters sent): ${String(stop.message || stop).slice(0, 300)}`);
+  // (VOICE-PACKS: the packs the artifact and itch ship, rebuilt for what changed; tools/voices/pack.mjs. --nopack leaves
+  //  them for a later `dub.mjs pack`, when a long render runs in several parts)
+  if (!args.nopack) await (await import('./pack.mjs')).repack();
   const u1 = await used(key);
   console.log(`done: ${n} lines rendered, ${sent} characters sent; the account's counter moved ${u1.used - u0.used} (now ${u1.used} of ${u1.limit})`);
 }
