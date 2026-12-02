@@ -19,10 +19,12 @@
 3. **הגדרות העכבר והשלט עוברות למסך המקשים**, כל אחת ללשונית של ההתקן שלה.
 4. **"אוטומטי" בתנועה ובמצלמה**, כמו שכבר יש בגרפיקה. הוא מחליף את השורה "שליטה לפי ההתקן".
 5. **גרפיקה:** אוטומטי, ועוד 4 רמות: נמוכה, בינונית, מאוזנת, גבוהה. "מאוזנת" היא מה שביקשת, בין בינונית לגבוהה. השמות הפנימיים של מצב אוטומטי לא יוצגו יותר.
-6. **הגדרה מהירה עם 3 שאלות בלבד:** מצלמה, תנועה וגודל טקסט. השפה תהיה מתג קטן בפינה, שכבר מסומן לפי שפת הדפדפן. מקלדת או שלט יזוהו לבד.
+6. **הגדרה מהירה עם 3 שאלות בלבד:** מצלמה, תנועה וגודל טקסט. השפה תהיה מתג קטן בפינה, ואנגלית נשארת ברירת המחדל. מקלדת או שלט יזוהו לבד. כך יוצאות השורות של ההתקן ושל המרחק (קרוב/רחוק) שאישרת, ולכן זו אחת השאלות אליך.
 7. **מה שעלול לפגוע בנגישות** (למשל קצב הדיאלוג, רעידות מצלמה, סיוע בכיוון ושטח מת) **לא יימחק.** כל אלה עוברים ל"עוד הגדרות" או למסך המקשים, וסימנתי כל אחד מהם במסמך.
 
-**במספרים:** בכניסה למסך ההגדרות יופיעו 7 שורות במקום 18. בכל המשחק יהיו 29 הגדרות במקום 30. רוב השינוי הוא סידור מחדש ולא מחיקה: 2 הגדרות יוצאות, ועוצמה כללית אחת חדשה נכנסת.
+**במספרים:** היום יש 18 שורות גלויות, מפוזרות על 4 לשוניות. בהצעה יהיו 7 שורות בעמוד אחד. בכל המשחק יהיו 29 הגדרות במקום 30. רוב השינוי הוא סידור מחדש ולא מחיקה: שתי הגדרות יוצאות, "שליטה לפי ההתקן" וכיוון המפה הקטנה, ונכנסת עוצמה כללית אחת חדשה.
+
+**תמונות:** לא צולמו הפעם. המחשב המשותף היה עמוס מדי (עומס 8 עד 12, והגבול 4) גם אחרי 45 דקות המתנה.
 
 **ארבע החלטות שלך:** הן בסוף המסמך, בסעיף 6.
 
@@ -102,6 +104,9 @@ Choices = the chips on the row; sliders give their step count. A date marks a us
 | Sound | Sound Effects (`sfx`) | slider (21 steps) | shown | |
 | Sound | Voices (`voice`) | slider (21 steps) | shown | |
 | Sound | Voice Style (`voiceMode`) | English / Twinsunian (2) | shown | two styles, the user 30.11 (DUB-ALL) |
+
+There is no Accessibility page today: the accessibility rows (Text Size, Dialogue Advances, Camera Shake, Aim
+Assist, Focus Button, dead zone, invert, vibration) are spread over Game and Controls → Advanced.
 
 **Totals today:** 30 settings on 4 tabs; 18 shown before any Advanced fold, 12 under Advanced; 65 discrete choices
 and 6 sliders (171 slider positions); plus the Keys link and the Quick Setup button. Stored but not shown: `res`,
@@ -211,10 +216,10 @@ settings screen. It also asks for consistent navigation (same confirm/back every
 keyboard-only and controller-only navigation, and that "Text/UI scaling shouldn't result in having to scroll in two
 directions". Our Quick Setup already meets the first-screen idea; the proposal keeps it and makes it shorter.
 
-[Nielsen Norman Group, progressive disclosure](https://www.nngroup.com/videos/progressive-disclosure/) and
-[Nielsen's article](https://www.nngroup.com/alertbox/progressive-disclosure.html): defer secondary options to a
-second level; being on the first screen tells people an option matters; the split must be right and the way to the
-second level obvious. That is the case for a single "More settings" fold with a label saying what it holds.
+[Nielsen Norman Group, "Progressive Disclosure"](https://www.nngroup.com/articles/progressive-disclosure/): it
+"defers advanced or rarely used features to a secondary screen"; "the very fact that something appears on the
+initial display tells users that it's important"; "You must get the right split between initial and secondary
+features" and "It must be obvious how users progress from the primary to the secondary disclosure levels." That is the case for a single "More settings" fold with a label saying what it holds.
 
 [Game Developer, "Create better game settings options (handy checklist)"](https://www.gamedeveloper.com/design/create-better-game-settings-options-handy-checklist-)
 (Giguere, 2018): one overall quality option with "at least 4 tiers"; "being able to see the results immediately
@@ -223,7 +228,8 @@ when toggling can save a lot of hassle"; the pause menu should include settings;
 ### 2.3 Presets and automatic choices
 
 - Presets for a whole group, not many toggles: The Last of Us Part II offers three accessibility presets (vision,
-  hearing, motor) that set many options at once, which can still be tweaked one by one
+  hearing, motor) that each "configure all the recommended settings" for that need, and players "can always go
+  through and tweak individual options, even after selecting a preset"
   ([Naughty Dog](https://www.naughtydog.com/blog/THE_LAST_OF_US_PART_II_ACCESSIBILITY_FEATURES_DETAILED)).
 - Auto-detect once, keep a hand pick: World of Tanks detects graphics on first launch or when the player presses
   "Recommended" ([Wargaming support](https://wargaming.net/support/en/products/wot/article/16379/)). Our Auto already
@@ -244,7 +250,9 @@ when toggling can save a lot of hassle"; the pause menu should include settings;
 - Pattern across both: the everyday screen stays short; rarely used but important help lives on one clearly named
   second screen, never removed.
 
-(PCGamingWiki pages for these games refused automated access, so I did not use them.)
+(PCGamingWiki pages for these games refused automated access, so I did not use them. I found no browser game with a
+documented settings list worth citing; the browser-specific lessons here come from our own platform: no window or
+resolution settings, fullscreen left to the browser or the app, Auto quality instead of technical rows.)
 
 ## 3. The proposal
 
@@ -323,14 +331,14 @@ Removed:
 
 | Row | Instead | Risk |
 |---|---|---|
-| Controls by Device | the Auto chip on Movement and on Camera (Auto = keyboard: Classic + Follow; pad: Modern + Free, exactly today's rule). Picking another chip is visibly a hand pick, with no hidden switch | none: same behaviour, one row less |
+| Controls by Device | the Auto chip on Movement and on Camera (Auto = keyboard: Classic + Follow; pad: Modern + Free, today's rule). Picking another chip is visibly a hand pick, with no hidden switch | small, and it re-presents the user's 31.10 decision (on by default stays). Today one switch covers both rows and a hand pick on either turns it off for both; with two chips each row follows the device on its own. Mixed case: Movement Auto + Camera Follow on a pad gives Modern movement with the Follow camera. Stored settings map as: `autoControls` on → both chips Auto; off → both show the stored Movement and Camera. Needs a test of the device switch with each mix |
 | Minimap orientation | always north up, like the Holomap | small: some players prefer camera-up maps; keep it under Picture if the user wants |
 | The "Controls" tab name | gone with the tabs; the keys screen keeps the name "Controls" | none |
 | `fit_res` copy | deleted | none (cannot fire) |
 
 New automatic behaviour (each is small code, for a later task):
-- **Language** pre-selected from the browser's language on a profile's first start (Hebrew browser → עברית);
-  still a visible choice in Settings and Quick Setup.
+- (Not proposed without asking: pre-selecting the language from the browser. English as the default is the user's
+  decision of 16.11; a Hebrew browser could be offered עברית only if the user wants that.)
 - **Camera Shake** starts at Reduced when the system asks for reduced motion (`prefers-reduced-motion`); a hand pick
   wins.
 - **Graphics Auto names only public levels.** The line under Graphics says "Auto: Medium on this computer" (the
@@ -351,8 +359,9 @@ Setup, resolution and edge smoothing (30.10).
 - Medium stays: it is the level most measured on the user's laptops (GTX 1050, UHD 630 notes in CLOUD_ORDERS), and
   removing a level someone picked by hand would move their setting.
 - Low stays: weak integrated GPUs need it, and it is the way out when Auto guesses wrong.
-- Four tiers plus Auto is the common shape (the Game Developer checklist asks for at least four) and fits one row
-  of short chips at 960 px.
+- Four tiers plus Auto is the common shape (the Game Developer checklist asks for at least four). Five chips on one
+  row is not yet checked: it needs a look at 960×540 and 640×360, in Hebrew, and at Extra large text (today's row
+  holds four).
 - "Balanced" reads correctly to players: DLSS uses it for "a middle ground between image quality and a higher frame
   rate" (Engadget, above). Its hint should still say what it is here: "Most of High's look, lighter on the graphics
   card."
@@ -386,14 +395,15 @@ Nothing on this list is deleted; each is at most one press further away than tod
 1. Camera     Follow | Fixed (LBA2) | Free        a drawing + one line each
 2. Movement   Classic | Modern                    one line each + the keys that move him now
 3. Text size  Normal | Large | Extra large        the sample is this screen's own text
-   (Language: a small English | עברית switch in the corner, pre-selected from the browser)
+   (Language: a small English | עברית switch in the corner; English by default, as decided 16.11)
 ```
 
 Automatic instead of asked: the device (detected from the last input, as today; the keys shown follow it), Button
 Names (Auto), Camera Distance (Far, the user's default from 22.11; Near/Medium/Far in More, Q in play). Use
 Defaults and Start stay, and Start is selected on opening, as now.
 
-This shortens what the user listed in P248 (distance, device, language as rows), so it is question 3 in section 6.
+This shortens what the user listed in P248 (30.11: distance, device, language as rows) and drops the Near/Far
+distance row the user settled on 1.12 (ANSWERS-269), so it is question 3 in section 6.
 
 ### 3.7 Behaviour on every screen (unchanged rules, kept)
 
@@ -514,7 +524,9 @@ added.
 1. **Graphics presets.**
    (a) Auto + Low · Medium · Balanced · High (recommended);
    (b) Auto + Low · Medium · High, with Balanced used by Auto only (no new chip);
-   (c) Auto + Low · Balanced · High (Medium leaves the menu; Auto still uses it).
+   (c) Auto + Low · Balanced · High (Medium leaves the menu; Auto still uses it). Caveat: on 2.12 the user answered
+   "Medium stays" to "remove Medium from Settings too?". I read that as the camera distance (the Quick Setup had just
+   dropped it), but it is not confirmed; if it meant the graphics preset, (c) is already answered no.
 2. **Settings layout.**
    (a) one page of 7 rows + a "More settings" fold (recommended);
    (b) keep the 4 tabs, each cut to 2–3 rows, with device tuning moved to Controls;
@@ -525,6 +537,7 @@ added.
    (recommended);
    (b) keep today's 7 rows;
    (c) 3 questions: Camera, Movement, Difficulty (text size and language as corner switches).
+   (a) and (c) drop the device and distance rows from P248 (30.11) and the Near/Far choice settled on 1.12.
 4. **Sound on the first screen.**
    (a) one new Volume slider; Music / Effects / Voices in More (recommended);
    (b) the three sliders on the first screen (no new code; 9 rows there);
@@ -541,4 +554,6 @@ A ready one-pass script (not committed: a scratch tool) opens a fresh profile at
 Settings button, and the Controls screen's two tabs, into `captures/menu-295/`. Caveats for when it runs: under
 automation `autoTalk` defaults to "On a Key" (a test rule in `main.js`), so the Game page will show that instead of
 the real default Automatically; the Graphics line under Auto will describe the software renderer, not a real GPU.
-Earlier pictures of the same Settings layout exist from SETTINGS-UI (`docs/lba3-production/reviews/SETTINGS-UI/`).
+Older pictures of the Settings screen's look exist from SETTINGS-UI (`docs/lba3-production/reviews/SETTINGS-UI/`),
+but they show the 25.10 row set, before about ten rows were added (Language, Dialogue Advances, Text Size, Controls
+by Device, tips, Frame Rate's return, Weather, the device tuning, Voice Style); they are not today's screen.
