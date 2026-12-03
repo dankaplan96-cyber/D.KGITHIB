@@ -5957,6 +5957,17 @@ Object.assign(STR.he, {
   fd_nudge_mills: 'לזרוק את הכדור על גלגל התנופה כשהסימן שלו עולה למעלה',
 });
 
+// ---- he/ride106.js
+// Hebrew for ../ride106.js (HE-TEXT): same keys. A key missing here shows the English.
+
+Object.assign(STR.he, {
+  p_ride: 'לרכוב',
+  p_rideoff: 'לרדת',
+  rd_how: '{up} ללכת · {lr} לפנות · להחזיק {run} כדי לדהור · {off} לרדת',
+  rd_no: 'החיה לא תלך לשם.',
+  rd_busy: 'לא עכשיו: יש קרב.',
+});
+
 // ---- he/setup248.js
 // Hebrew for ../setup248.js (HE-TEXT, docs/lba-maturity/HE-TEXT.md): same keys, same placeholders.
 
