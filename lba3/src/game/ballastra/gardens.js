@@ -69,7 +69,7 @@ import { BALLASTRA, BALLASTRA_AT } from './common.js';
 import { Gulls } from '../gulls.js';
 import { WATER_FLOOR } from '../../engine/physics.js';
 import { fbm, rng } from '../../engine/math.js';
-import { SWEEP318, alt } from '../../engine/sweep318.js';
+import { SWEEP318, alt, LILY } from '../../engine/sweep318.js';
 
 export { BALLASTRA };
 export const GARDENS_AT = BALLASTRA_AT.bl_gardens;
@@ -529,7 +529,13 @@ export function* buildGardensSteps(scene, physics) {
     }
     // lily pads on the open water at the basin's sides (they float too)
     const pads = [], r = rng(61 + bi);
-    for (let k = 0; k < 18; k++) { const sx = r() < 0.5 ? -1 : 1, x = b.cx + sx * (8.1 + r() * ((b.x1 - b.x0) / 2 - 8.6)), z = BZ0 + 1 + r() * (BZ1 - BZ0 - 2); pads.push([tint(new THREE.CircleGeometry(0.28 + r() * 0.2, 7, 0.3, Math.PI * 1.8).rotateX(-Math.PI / 2), r() < 0.5 ? '#5e9a52' : '#6eaa5a'), x, SWEEP318 ? 0.02 + k * 0.0004 : 0.02, z]); }   // (SWEEP-318: overlapping pads were in one plane; each 0.4 mm over the one before)
+    // (SWEEP-318: overlapping pads lay in one plane; a pad over another floats LILY m higher than the highest it overlaps)
+    const lv = [];
+    for (let k = 0; k < 18; k++) {
+      const sx = r() < 0.5 ? -1 : 1, x = b.cx + sx * (8.1 + r() * ((b.x1 - b.x0) / 2 - 8.6)), z = BZ0 + 1 + r() * (BZ1 - BZ0 - 2), rad = 0.28 + r() * 0.2;
+      let y = 0.02; if (SWEEP318) { for (const q of lv) if (Math.hypot(q.x - x, q.z - z) < q.rad + rad) y = Math.max(y, q.y + LILY); lv.push({ x, z, rad, y }); }
+      pads.push([tint(new THREE.CircleGeometry(rad, 7, 0.3, Math.PI * 1.8).rotateX(-Math.PI / 2), r() < 0.5 ? '#5e9a52' : '#6eaa5a'), x, y, z]);
+    }
     fB.add(compose(pads, true), BM.vc());
     fB.build(); pB.forEach((q) => q.build());
     floatGs.push(fg);

@@ -477,7 +477,8 @@ SW.scan = async (area, opt = {}) => {
   // big one: at most 6000 points); at each point the nearest drawn, depth-writing surface facing up within 5 cm (the
   // terrain too) gives the signed gap. Within opt.ovTol (2 mm) the layer is depth-tested against the surface in its own
   // plane: a tie (it flickers); under it by more, the surface hides the layer there (a cut edge). A point under an
-  // opaque surface within 2.2 m over it (a table, a shelf, a roof) is not counted as seen.
+  // opaque surface within 2.2 m over it (a table, a shelf, a roof) is not counted as seen. Only the layer's faces drawn
+  // seen from above count (its material's side, the winding of its matrix).
   const ovl = [];
   if (opt.overlays !== false) {
     const ovTol = opt.ovTol ?? 0.002, v3 = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()], M4 = new THREE.Matrix4(), I4 = new THREE.Matrix4();
@@ -490,10 +491,15 @@ SW.scan = async (area, opt = {}) => {
       for (let ins = 0; ins < nI; ins++) {
         M4.copy(o.matrixWorld); if (o.isInstancedMesh) { o.getMatrixAt(ins, I4); M4.multiply(I4); if (M4.elements[0] ** 2 + M4.elements[1] ** 2 + M4.elements[2] ** 2 < 1e-4) continue; }
         const tris = []; let area = 0, bx0 = 1e9, bz0 = 1e9, bx1 = -1e9, bz1 = -1e9;
+        // (only the faces that are drawn seen from above: a one-sided layer's down-facing face, the floor of a glass
+        //  case standing on its plinth, is culled there; a mirrored matrix turns the winding over, as three.js does)
+        const e4 = M4.elements, flip = e4[0] * (e4[5] * e4[10] - e4[6] * e4[9]) - e4[4] * (e4[1] * e4[10] - e4[2] * e4[9]) + e4[8] * (e4[1] * e4[6] - e4[2] * e4[5]) < 0 ? -1 : 1;
+        const sideSign = m?.side === THREE.DoubleSide ? 0 : (m?.side === THREE.BackSide ? -1 : 1) * flip;
         for (let t = g.drawRange.start; t + 2 < total; t += 3) {
           for (let k = 0; k < 3; k++) v3[k].fromBufferAttribute(pos, idx ? idx.getX(t + k) : t + k).applyMatrix4(M4);
           const ux = v3[1].x - v3[0].x, uy = v3[1].y - v3[0].y, uz = v3[1].z - v3[0].z, wx = v3[2].x - v3[0].x, wy = v3[2].y - v3[0].y, wz = v3[2].z - v3[0].z;
           const nx = uy * wz - uz * wy, ny = uz * wx - ux * wz, nz = ux * wy - uy * wx, L = Math.hypot(nx, ny, nz); if (L < 1e-9 || Math.abs(ny / L) < 0.3) continue;
+          if (sideSign && ny * sideSign < 0) continue;
           const p = v3.map((v) => [v.x, v.y, v.z]); tris.push(p); area += Math.abs(ny) / 2;
           for (const q of p) { bx0 = Math.min(bx0, q[0]); bx1 = Math.max(bx1, q[0]); bz0 = Math.min(bz0, q[2]); bz1 = Math.max(bz1, q[2]); }
         }

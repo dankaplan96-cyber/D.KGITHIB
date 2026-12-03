@@ -30,7 +30,7 @@ import { TEX } from '../props.js';
 import { BM } from './look.js';
 import { AWNING317, blockGeo, site } from '../fittings.js';   // (AWNING-317: the stalls' post heads)
 import { cutPanel } from './build.js';
-import { SWEEP318 } from '../../engine/sweep318.js';
+import { SWEEP318, FACE } from '../../engine/sweep318.js';
 
 export const AM = {
   stoneStain: () => tm('stone', { color: '#aeb096', rough: 0.95 }),        // stone below the high-water line
@@ -146,7 +146,7 @@ export function tallHouse(P, o, X = {}) {
     if (st.frame) for (const a of [-1, 1]) for (const b of [-1, 1]) P.add(cached('blw2post' + h, () => bbox(0.18, h + 0.02, 0.18, 0.025, 1)), BM.post(), a * (w / 2 - 0.02), y + h / 2, zc + b * (dd / 2 - 0.02));
     if (si > 0) {
       // (SWEEP-318: the band's sides were in the corner posts' outer faces; 3 mm proud of them)
-      { const e = SWEEP318 ? 0.006 : 0; P.add(bbox(w + 0.14 + e, 0.22, dd + 0.14 + e, 0.02, 1), trim, 0, y + 0.02, zc); }
+      { const e = SWEEP318 ? 2 * FACE : 0; P.add(bbox(w + 0.14 + e, 0.22, dd + 0.14 + e, 0.02, 1), trim, 0, y + 0.02, zc); }
       if (jet > 0.05) for (const a of [-1, 0, 1]) P.add(cached('blw2brk' + jet.toFixed(2), () => compose([[bbox(0.12, 0.12, jet + 0.3, 0.015), 0, -0.14, 0], [bbox(0.1, 0.1, Math.hypot(jet + 0.2, 0.7), 0.015), 0, -0.48, -0.08, Math.atan2(0.7, jet + 0.2)]])), BM.post(), a * (w / 2 - 0.25), y, d / 2 + jet / 2 - 0.1);
     }
     y += h;

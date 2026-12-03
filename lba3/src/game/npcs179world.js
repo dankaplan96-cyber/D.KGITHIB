@@ -81,7 +81,10 @@ export function buildBazooBits(game) {
     k.add(rbox(0.78, 0.5, 0.4, 0.01), glass, x, SWEEP318 ? 1.077 : 1.08, z);   // (SWEEP-318: the glass's floor lay in the brass's top, seen through the glass; 3 mm into it)
     k.add(rbox(0.3, 0.12, 0.01, 0.004), MAT.flat('#f4ecd0', 0.8), x, 0.6, z - 0.215);
     k.add(rbox(0.5, 0.7, 0.03, 0.02), MAT.flat('#3b78c8', 0.8), x, 1.95, z + 0.36);
-    k.add(rbox(0.52, 0.08, 0.035, 0.01), MAT.flat('#e8a030', 0.8), x, 1.78, z + 0.355);
+    // (SWEEP-318: the belt's wall-side face stood 2.5 mm inside the tunic's, the two fighting; its outer face is kept and
+    // it is 1 cm thinner, its wall-side face 1.25 cm in)
+    if (SWEEP318) k.add(rbox(0.52, 0.08, 0.025, 0.01), MAT.flat('#e8a030', 0.8), x, 1.78, z + 0.35);
+    else k.add(rbox(0.52, 0.08, 0.035, 0.01), MAT.flat('#e8a030', 0.8), x, 1.78, z + 0.355);
     for (const sx of [-1, 1]) k.add(rbox(0.22, 0.14, 0.03, 0.02), MAT.flat('#3b78c8', 0.8), x + sx * 0.33, 2.22, z + 0.36, 0, { rz: sx * 0.5 });
     P.add({ type: 'box', x: o.x + x, z: o.z + z, hw: 0.42, hd: 0.23, rot: 0, top: o.y + 1.35, noStand: true, block: true }); }
   // the bust: a plaster head on a plinth, which looks like nobody

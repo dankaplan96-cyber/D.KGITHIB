@@ -21,7 +21,7 @@
 import * as THREE from 'three';
 import { tm, pm, bbox, cyl, lathe, rod } from './kit.js';
 import { smoothstep } from '../engine/math.js';
-import { SWEEP318 } from '../engine/sweep318.js';
+import { SWEEP318, FACE } from '../engine/sweep318.js';
 import { RoomBuilder, glowSprite } from './interiors.js';
 import { LS, lightPools } from '../engine/lightspec.js';
 import { MAT, rbox, plane, cyl as pcyl, sphere, torus, canvasTex } from './props.js';
@@ -188,7 +188,7 @@ export function buildEsmerPlaces(C) {
     // the lid's steel rim round its 1 m drop, open where the ramp comes down
     // (SWEEP-318: the rim lay inside the concrete's edge, its top and inner face in the concrete's planes (seen
     //  flickering from the path); it now stands 6 mm over the concrete and 3 mm proud of its inner edge)
-    const rh = SWEEP318 ? 1.046 : 1.04, ry0 = SWEEP318 ? ly + 0.503 : ly + 0.5, ri = SWEEP318 ? 0.003 : 0;
+    const rh = SWEEP318 ? 1.046 : 1.04, ry0 = SWEEP318 ? ly + 0.503 : ly + 0.5, ri = SWEEP318 ? FACE : 0;
     for (const [ex, ez, w, d] of [[0, -l - 0.06 + ri, 2 * l + 0.24, 0.12], [-l - 0.06 + ri, 0, 0.12, 2 * l], [l + 0.06 - ri, 0, 0.12, 2 * l]]) B.add(bbox(w, rh, d, 0.02, 1), M.iron, cx + ex, ry0, cz + ez);
     for (const s of [-1, 1]) B.add(bbox(l - L.rampW - 0.2, rh, 0.12, 0.02, 1), M.iron, cx + s * (l + L.rampW + 0.2) / 2, ry0, cz + l + 0.06 - ri);
     // the ramp's concrete (drawn: the ground holds him)

@@ -9,7 +9,7 @@
 // language on the quay, and one material fewer)
 import * as THREE from 'three';
 import { Batch, tm, pm, bbox, boxUV, tint, cached, cyl } from './kit.js';
-import { SWEEP318 } from '../engine/sweep318.js';
+import { SWEEP318, FACE } from '../engine/sweep318.js';
 
 const bx = (w, h, d, tile = 1) => cached(`shb${w},${h},${d},${tile}`, () => boxUV(new THREE.BoxGeometry(w, h, d), tile));   // a plain box with world-scaled UVs (the kit's bevelled bbox costs ~10x the triangles; the trims are small)
 export const SHED = { w: 2.0, d: 2.6, h: 2.15, pitch: 0.5, overhang: 0.3, T: 0.12 };
@@ -66,7 +66,7 @@ export function buildHarbourShed(parent, ry = 0) {
   const fz = d / 2 + 0.01;
   // (SWEEP-318: a frame's inner faces were the wall hole's reveals, fighting where they overlap; every frame piece
   //  stands e = 3 mm into its opening)
-  const e = SWEEP318 ? 0.003 : 0;
+  const e = SWEEP318 ? FACE : 0;
   for (const [x, y, ww, hh] of [[0, door.y + y0 + door.h + 0.06 - e, door.w + 0.28, 0.12], [-door.w / 2 - 0.07 + e, y0 + door.y + door.h / 2, 0.14, door.h], [door.w / 2 + 0.07 - e, y0 + door.y + door.h / 2, 0.14, door.h]]) BN.add(tint(bx(ww, hh, 0.08, 1), TRIM), planks, x, y, fz);
   BN.add(tint(bx(door.w, door.h, 0.05, 1), DOORC), planks, 0, y0 + door.y + door.h / 2, d / 2 - 0.05);
   for (const y of [0.4, 1.4]) BN.add(tint(bx(door.w - 0.1, 0.1, 0.03, 1), '#a67c4a'), planks, 0, y0 + door.y + y, d / 2 - 0.02);
