@@ -9,6 +9,7 @@ import { rng } from '../engine/math.js';
 import { textures } from '../engine/textures.js';
 import { MAT, M, TEX, rbox, cyl, lathe, sphere, torus, plane, pipe, slab, tinted, paintVC, canvasTex, Kit } from './props.js';
 import { panelGeo, frameGeo, cyl as kitCyl } from './kit.js';
+import { AWNING317 } from './fittings.js';   // (AWNING-317: the observatory canopy's brackets)
 
 const GC = new Map();
 const cached = (key, make) => { let g = GC.get(key); if (!g) { g = make(); GC.set(key, g); } return g; };
@@ -687,7 +688,11 @@ export function observatory(k, { R = 5.2, H = 5.5, skip: away = [] } = {}) {
     k.add(fillGeoArch(o), MAT.wood('dark'), 0, 0, -0.13);
     for (const y of [0.5, 1.7]) k.add(box(1.4, 0.07, 0.04), MAT.iron(), 0, y, -0.03);
     k.add(torus(0.09, 0.015, 4, 12), MAT.brass(), 0.45, 1.1, 0.0);
-    for (const sx of [-1, 1]) k.add(box(0.06, 0.06, 0.9), MAT.iron(), sx * 0.95, 2.95, 0.35, 0, { rx: 0.5 });
+    // (AWNING-317: the two brackets ran from the wall down and out, under the canopy and touching neither it nor much of
+    //  the wall: the canopy (3.2 m, tipped 0.25 toward the front) hung on nothing. Each is now a knee brace from the wall
+    //  0.55 m under the canopy up to its underside 0.8 m out, 3 mm under it)
+    if (AWNING317) for (const sx of [-1, 1]) k.add(box(0.06, 0.06, 1.02), MAT.iron(), sx * 0.95, 2.79, 0.35, 0, { rx: -0.489 });
+    else for (const sx of [-1, 1]) k.add(box(0.06, 0.06, 0.9), MAT.iron(), sx * 0.95, 2.95, 0.35, 0, { rx: 0.5 });
     k.add(rbox(2.4, 0.1, 1.2, 0.03), cop, 0, 3.2, 0.45, 0, { rx: 0.25 });
     k.add(rbox(2.2, 0.1, 1.0, 0.05), MM.snow(), 0, 3.3, 0.42, 0, { rx: 0.25 });
     k.add(box(0.05, 0.05, 0.35), MAT.iron(), -1.25, 2.3, 0.2);

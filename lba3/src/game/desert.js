@@ -42,6 +42,7 @@ import { buildKesh, keshFlat, keshBank, keshDrift, keshClear, DRIFT_H, YACHT_ROU
 import { CELL as OC, NX as ONX, NZ as ONZ, W as OW, D as OD, UNIT as OU, HEIGHTS as OHEIGHTS } from './desert-layout.js';
 import { fitAdd, FIT } from './worldfit.js';
 import { roomOcc } from './roomocc.js';
+import { AWNING317, KNOB_IN, knobGeo, capGeo, capH, site } from './fittings.js';   // (AWNING-317: the poles' and posts' fittings)
 import { Plume } from '../engine/softfx.js';
 import { dressCamp, dressPost, tinted, tintedBatch, Wd } from './desertdress.js';
 import { buildOldPlaces, pavedAt, rillAt, coveAt, OLD_ROCKS, COURT, COURT_ROCKS, courtAt, courtClear, schoolDoorwayAt, SCHOOL_DOOR } from './desertold.js';
@@ -717,7 +718,15 @@ export function* buildDesertSteps(scene, physics) {
     if (hd.awning) {
       const aw = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 1.4), new THREE.MeshStandardMaterial({ map: awningTex(hd.awning, '#f4e8d0'), side: THREE.DoubleSide, roughness: 0.9 }));
       aw.position.set(0.6, 2.75, hd.d / 2 + 0.65); aw.rotation.x = -Math.PI / 2 + 0.35; aw.castShadow = true; g.add(aw);
-      for (const s of [-1, 1]) rod(HB, [0.6 + s * 1.15, 0, hd.d / 2 + 1.3], [0.6 + s * 1.15, 2.55, hd.d / 2 + 1.3], 0.04, wood);
+      // (AWNING-317: the rods ran 4 cm up through the cloth's front edge (2.513 there): each now ends in a turned knob whose
+      //  collar takes the edge, the ball over it)
+      if (AWNING317) for (const s of [-1, 1]) {
+        const kx = 0.6 + s * 1.15, kz = hd.d / 2 + 1.3, ky = 2.505;
+        rod(HB, [kx, 0, kz], [kx, ky + KNOB_IN * 0.06, kz], 0.04, wood);
+        HB.add(knobGeo(0.04, 0.06), wood, kx, ky, kz);
+        site('desert', 'Kesh house awning ' + i, [kx, ky, kz], g);
+      }
+      else for (const s of [-1, 1]) rod(HB, [0.6 + s * 1.15, 0, hd.d / 2 + 1.3], [0.6 + s * 1.15, 2.55, hd.d / 2 + 1.3], 0.04, wood);
     }
     HB.build();
     // colliders (body, stair)
@@ -744,7 +753,15 @@ export function* buildDesertSteps(scene, physics) {
     const sx = STALL.x, sz = STALL.z, gy = H(sx, sz);
     const SB = new Batch(group);
     SB.add(bbox(2.8, 0.9, 1.0, 0.04, 1), wood, sx, gy + 0.45, sz);
-    for (const [dx, dz] of [[-1.3, -0.45], [1.3, -0.45], [-1.3, 0.45], [1.3, 0.45]]) SB.add(cyl(0.05, 0.05, 2.4, 6, 0), darkWood, sx + dx, gy + 1.2, sz + dz);
+    // (AWNING-317: the canvas below runs 2.45 − 0.121 z over the posts: the back ones stopped 10 cm under it. Each post
+    //  now ends in a turned capital set to the canvas's slope, its top 8 mm under the cloth)
+    if (AWNING317) for (const [dx, dz] of [[-1.3, -0.45], [1.3, -0.45], [-1.3, 0.45], [1.3, 0.45]]) {
+      const yt = 2.45 - 0.1206 * dz - 0.008, ch = capH(0.05), a = 0.12, ph = yt - 0.03;
+      SB.add(cyl(0.05, 0.05, ph, 6, 0), darkWood, sx + dx, gy + ph / 2, sz + dz);
+      SB.add(capGeo(0.05), darkWood, sx + dx, gy + yt - ch * Math.cos(a), sz + dz - ch * Math.sin(a), a, 0, 0);
+      site('desert', 'Kesh market stall post', [sx + dx, gy + yt, sz + dz], group);
+    }
+    else for (const [dx, dz] of [[-1.3, -0.45], [1.3, -0.45], [-1.3, 0.45], [1.3, 0.45]]) SB.add(cyl(0.05, 0.05, 2.4, 6, 0), darkWood, sx + dx, gy + 1.2, sz + dz);
     for (let k = 0; k < 7; k++) SB.add(lathe([[0.01, 0], [0.12, 0.02], [0.16, 0.18], [0.08, 0.3], [0.09, 0.34]], 10, 0), pm(['#c86a3a', '#3a7a9a', '#d8a050'][k % 3], 0.7), sx - 1.1 + k * 0.36, gy + 0.9, sz - 0.15);
     SB.build();
     const aw = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 1.6), new THREE.MeshStandardMaterial({ map: awningTex('#2f7a9a', '#f4e8d0'), side: THREE.DoubleSide }));

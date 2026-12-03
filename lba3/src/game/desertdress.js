@@ -18,6 +18,7 @@ import * as THREE from 'three';
 import { crystalMats, gemGeo } from './crystallook.js';
 import { Plume } from '../engine/softfx.js';
 import { ctex, cached, bbox, cyl, lathe, Batch, rod, frame, tint } from './kit.js';
+import { AWNING317, KNOB_IN, knobGeo, capGeo, capH, site } from './fittings.js';   // (AWNING-317: the poles' and posts' fittings)
 
 // ---------------------------------------------------------------- shared vertex-coloured materials
 export const PAINT = () => cached('dpPaint', () => new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.8, vertexColors: true }));
@@ -261,7 +262,14 @@ function kit({ group, H, col, ox, oz, updaters, y0 }) {
       K.add(tarpGeo(w, d, hb, hf), mat, x, y, z);
       for (const [sx, sz, h] of [[-1, -1, hb], [1, -1, hb], [-1, 1, hf], [1, 1, hf]]) {
         const px = x + sx * (w / 2 - 0.08), pz = z + sz * (d / 2 - 0.08), py = gy(px, pz);
-        rod(K, [px, py, pz], [px, y + h + 0.05, pz], 0.035, darkWood, 6);
+        // (AWNING-317: the pole ran 3–7 cm up through the tarp's corner; it ends now in a turned knob whose collar takes
+        //  the corner, at the tarp's own height there, its ball over it)
+        if (AWNING317) {
+          const v = sz < 0 ? 0.08 / d : 1 - 0.08 / d, ky = y + hb + (hf - hb) * v - 0.01;
+          rod(K, [px, py, pz], [px, ky + KNOB_IN * 0.05, pz], 0.035, darkWood, 6);
+          K.add(knobGeo(0.035, 0.05), darkWood, px, ky, pz);
+          site('desert', 'camp tarp pole', [px, ky, pz], group);
+        } else rod(K, [px, py, pz], [px, y + h + 0.05, pz], 0.035, darkWood, 6);
         const qx = px + sx * 0.9, qz = pz + sz * 0.9;
         rod(K, [px, y + h, pz], [qx, gy(qx, qz) + 0.05, qz], 0.01, ropeM, 4);
         K.add(cyl(0.02, 0.02, 0.28, 5, 0), darkWood, qx, gy(qx, qz) + 0.1, qz, 0.5, 0, 0);
@@ -373,7 +381,16 @@ export function dressPost(ctx, POST) {
     // (CAM-ROOFEDGE: and its shape for the play camera — out of the office's door the camera over the cabin looked down
     //  through the awning at his legs; passed through while he stands under it, as a porch)
     if (ctx.occ) { const [cx, cz] = f(0, 0.75); ctx.occ().add({ kind: 'box', x: ctx.ox + cx, z: ctx.oz + cz, hw: 1.3, hd: 0.78, rot: ry, y0: y + 1.95, y1: y + 2.6, walkUnder: true, name: 'post awning' }); }
-    for (const s of [-1, 1]) { const [px, pz] = f(s * 1.15, 1.35); rod(K, [px, y, pz], [px, y + 2.1, pz], 0.04, D.iron, 6); }
+    // (AWNING-317: the canvas is 2.131 m over the posts (2.55 at the wall, 2.1 at 1.45 m out): they stopped 3 cm under
+    //  it. Each now ends in a capital set to the canvas's slope, its top 8 mm under the cloth)
+    if (AWNING317) for (const s of [-1, 1]) {
+      const a = Math.atan2(0.45, 1.45), yt = 2.55 - 0.45 * 1.35 / 1.45 - 0.008, ch = capH(0.04);
+      const [px, pz] = f(s * 1.15, 1.35), [cx, cz] = f(s * 1.15, 1.35 - ch * Math.sin(a));
+      rod(K, [px, y, pz], [px, y + yt - 0.03, pz], 0.04, D.iron, 6);
+      K.add(capGeo(0.04), D.iron, cx, y + yt - ch * Math.cos(a), cz, a, ry, 0);
+      site('desert', 'research post awning', [px, y + yt, pz], group);
+    }
+    else for (const s of [-1, 1]) { const [px, pz] = f(s * 1.15, 1.35); rod(K, [px, y, pz], [px, y + 2.1, pz], 0.04, D.iron, 6); }
   };
   const red = striped('#c84a3a', '#f0eadc'), blue = striped('#2f7a9a', '#f0eadc');
   awn(36.6, -28.3, 0, red); awn(52.1, -28.4, 0, blue); awn(50.4, -14.6, Math.PI, red);

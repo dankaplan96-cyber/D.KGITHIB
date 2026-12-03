@@ -25,6 +25,7 @@ import { streetDist } from './town.js';
 import './text/world.js';
 import { HATCHES } from './sewers.js';
 import { signCol } from './signcol.js';   // (WORLD-SENSE P229: the board's own thin collider)
+import { AWNING317, KNOB_IN, knobGeo, site } from './fittings.js';   // (AWNING-317: the gate banners' rod ends)
 import { f58, COVER58 } from './fight58.js';
 import { STUCK282_OLD, STUCK285_OLD, STUCK288_OLD, STUCK111_OLD, WATER_FLOOR } from '../engine/physics.js';
 import { TOWN_FLAT, PROM, PROM_H, PROM_WALLS, PROM_STAIR, PLAZA, LAWN, PIPE_METER, PROM_EDGE } from './citadel-layout.js';
@@ -1810,6 +1811,9 @@ function buildFortress(W, root, g) {
       const b = mesh(gh, bannerGeo(), bm, GATE.x0 - 0.12, g + top - 0.35, GATE.z + sz * (hw + 1.35), -Math.PI / 2, { cast: false });
       void b;
       B.add(cyl(0.035, 0.035, 1.3, 6).rotateX(Math.PI / 2), tm('brass', { rough: 0.4, metal: 0.7 }), GATE.x0 - 0.14, g + top - 0.3, GATE.z + sz * (hw + 1.35));
+      // (AWNING-317: the banner's rod ended bare 10 cm past the cloth each side; a brass knob on each end now)
+      if (AWNING317) for (const e of [-1, 1]) B.add(knobGeo(0.035, 0.055), tm('brass', { rough: 0.4, metal: 0.7 }), GATE.x0 - 0.14, g + top - 0.3, GATE.z + sz * (hw + 1.35) + e * (0.65 - KNOB_IN * 0.055), e * Math.PI / 2, 0, 0);
+      if (AWNING317) site('citadel', 'gate banner rod', [GATE.x0 - 0.14, g + top - 0.3, GATE.z + sz * (hw + 1.35)], gh);
     }
     B.build();
   }
