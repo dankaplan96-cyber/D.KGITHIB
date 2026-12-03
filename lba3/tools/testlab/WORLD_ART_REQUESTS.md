@@ -7007,3 +7007,33 @@ preset sheets in `captures/look-115/`.
 - **Also:** two unexplained 404s at every start (their paths were not caught).
 
 No code changes. **Next:** ORDER-106, then the trailer.
+
+## ORDER-106: the blue strider ridden, and the Dino-Fly's harness (the desktop, 3.12) — done, for the user's approval
+**Branch `local/order-106`** (87bc912f, on 81bb420b4). The doc is `docs/lba-maturity/RIDE-106.md`; the pictures and a 41 s
+video are in `captures/ride-106/`. On by default; `?ride106=old` gives the game before.
+- **Where:** Desert Island's low plain, not Citadel.
+  - The order said "Citadel's meadows", but VEHICLES-191 §3.4 says "not Citadel".
+  - I photographed Citadel and found no open meadow there.
+  - The user chose Desert Island (3.12).
+  - His spot is on the beach below Kesh, (3318, 30). He is there from the end of chapter 5 on.
+- **The ride** (`src/game/ride106.js`, through `Game.heroHold` as the rope climb uses it):
+  - E to get on and off;
+  - Up walks (1.5 m/s); Up with Space (pad: A) held gallops (6.2 m/s); Left/Right turn; Down steps back.
+  - He stays on the low plain, out of the post, the dig, the camp, the hall, the oasis, the perch and the like, and
+    stops short of people.
+  - Parked, he is solid. A save made while riding loads Twinsen on foot.
+  - A scene change while riding lets go where Twinsen is.
+- **The harness:** the flight's Dino-Fly wears ORDER-94's harness in place of LBA2's tack.
+  - It is merged into his one mesh: the same draws, the same programs, +252 triangles.
+  - The garden's Dino-Fly is unchanged.
+- **Cost:**
+  - the strider adds 2 draws on Desert Island (his body and his shadow) and no program (double-sided, as the Dino-Fly's);
+  - nothing on Twinsen changes (the rig's own `sit` pose).
+- **Tested by input** (GTX, Chrome, Classic controls).
+- **Not covered:** the pad, Modern controls by hand, touch, the UHD, a death while riding, and the suites.
+- **For you:**
+  - whose animal he is, and a line for the first ride;
+  - "walks back to its post" is done here unseen, once Twinsen is far;
+  - he reads pony-sized under Twinsen (ORDER-94's scale).
+
+**The queue 110 → 101 → 115 → 106 is done.** Next for me: the user's new trailer.
