@@ -308,7 +308,9 @@ export function lampsFor(G, root, poolMat, k, { inside = false, id = '', amb = n
 
 // ------------------------------------------------------------------------------------------------ LAMP-252
 // (the term is on with the switch, outdoors, on High and Medium; on Low the old pools)
-export const lamp252On = (G) => LAMP252 && (LAMP_K[G?.settings?.quality] ?? 8) > 0;
+// (WARM-309: the preset on show — main.js gfxQ — not one picked and still waiting for its programs)
+const shownQ = (G) => G?.gfxQ?.() ?? G?.settings?.quality;
+export const lamp252On = (G) => LAMP252 && (LAMP_K[shownQ(G)] ?? 8) > 0;
 // the area's lamp markers, once (behind the scene change's black): a bulb with a real light keeps it (its colour by the
 // one rule, `lc`, read by the light pool); every other bulb gets an invisible marker at the bulb, as strong as the
 // builders' street lamps once they are raised: Twinsun's night is a bright one (the moon's sun and the sky fill ~1.3 each,
@@ -376,7 +378,7 @@ function term252(G, A, k, on, inside = false) {
   for (const s of A.sites) { const u = s.mk.userData; if (u.lamp252) s.mk.intensity = on ? u.i252 * k : 0; else if (!s.own) { u.lc = on ? s.lc : null; u.lk = on ? LK252 * s.hk : null; u.ld = on ? DECAY252 : null; } }   // (a builder's lamp: its own colour and strength again on Low)
   N[0] = 0;
   // (the battery profile — 2 real lights on High and Medium, for the GPU — takes at most 4 lamps in the term; a room 3)
-  const K = on ? Math.min(LAMP_MAX, (inside ? LAMP_KIN : LAMP_K)[G.settings?.quality] ?? (inside ? 4 : 8), pool && pool.lights.length <= 2 ? (inside ? 3 : 4) : LAMP_MAX) : 0;
+  const K = on ? Math.min(LAMP_MAX, (inside ? LAMP_KIN : LAMP_K)[shownQ(G)] ?? (inside ? 4 : 8), pool && pool.lights.length <= 2 ? (inside ? 3 : 4) : LAMP_MAX) : 0;
   if (!K || !(k > 0.003) || !pool || !G.camera) { if (A.far) A.far.mesh.visible = false; return; }
   for (const s of A.sites) s.tw = 0;
   const cam = G.camera, f = G.hero?.pos ?? cam.position;

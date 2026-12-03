@@ -105,6 +105,23 @@ export function warmShadowPrograms(R, target, scene, camera, at, mayCast = () =>
   }
   return range ? idx + 1 : kinds.size;
 }
+// stand-ins of the scene's shown lights with the light pool's (`pool`) replaced by n lamps, for the depth programs' warm-up
+// of another light state (warmShadowPrograms' `lights`): what a program reads from the lights is their kinds and counts,
+// and which cast shadows (a small map of their own; the caller disposes them). (PERF-167 A: autoapply.js prepare; WARM-309:
+// warm309.js, a preset's programs before it is applied)
+export function standInLights(scene, pool, n) {
+  const own = new Set(pool), out = [];
+  scene.traverseVisible((l) => {
+    if (!l.isLight || own.has(l)) return;
+    const c = l.isDirectionalLight ? new THREE.DirectionalLight() : l.isHemisphereLight ? new THREE.HemisphereLight() : l.isAmbientLight ? new THREE.AmbientLight() : l.isSpotLight ? new THREE.SpotLight() : l.isPointLight ? new THREE.PointLight() : l.isRectAreaLight ? new THREE.RectAreaLight() : l.isLightProbe ? new THREE.LightProbe() : null;
+    if (!c) return;
+    c.castShadow = !!l.castShadow; if (l.isSpotLight) c.map = l.map;
+    if (c.castShadow && c.shadow) c.shadow.mapSize.set(16, 16);
+    out.push(c);
+  });
+  for (let i = 0; i < n; i++) out.push(new THREE.PointLight('#ffffff', 0, 1, 2));
+  return out;
+}
 // three draws every caster with ONE shared depth material, setting its side and map per caster without marking it
 // changed, and only picks a program again when the caster's kind changes (instanced / batched / skinned …). Which
 // side × map programs get made therefore depends on the order the shadow pass meets the casters: the street at
