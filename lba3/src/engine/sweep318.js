@@ -29,3 +29,25 @@ export function sharedPost(list, x, y, z) {
 // neighbours' faces are then ALT apart, never one plane. alt(i, size) is the scale for length i across size m.
 export const ALT = FACE;
 export function alt(i, size) { return SWEEP318 && (i & 1) ? (size + 2 * ALT) / size : 1; }
+
+// A parapet round a flat roof, four walls of thickness t: the front and back ran the full width, the sides the full
+// depth, so at each corner a wall's end lay in the other's outer face and their rounded corners were one surface. The
+// front and back now stop 5 mm short at each end, the sides 2 cm (unequal, so no facet of the two rounded corners
+// meets in one plane): every end is inside the other wall. [x, z, width, depth] for each wall.
+export function parapetWalls(w, d, t = 0.24) {
+  const a = SWEEP318 ? 0.01 : 0, b = SWEEP318 ? 0.04 : 0;
+  return [[0, d / 2 - t / 2, w - a, t], [0, -d / 2 + t / 2, w - a, t], [w / 2 - t / 2, 0, t, d - b], [-w / 2 + t / 2, 0, t, d - b]];
+}
+
+// Masses laid side by side, each a box a little bigger than its plot (so no seam shows): where two meet, their side faces
+// along the same line were one plane over the overlap (Ballastra's quay and plaza masses, their copings). Each box
+// grows by 2 FACE (FACE a side) more than the most-grown box it overlaps that was laid before it: no two side faces
+// in one plane. grown(list, x0, z0, x1, z1, y0, y1, pad) is that growth in m (0 with ?sweep318=old); pad is how far
+// the box stands out of its plot. Drawn only: the collider is the plot's.
+export function grown(list, x0, z0, x1, z1, y0, y1, pad = 0.01) {
+  if (!SWEEP318 || !list) return 0;
+  let k = 0;
+  for (const b of list) if (x0 - pad < b[2] + b[6] && x1 + pad > b[0] - b[6] && z0 - pad < b[3] + b[6] && z1 + pad > b[1] - b[6] && y0 < b[5] && y1 > b[4]) k = Math.max(k, b[7] + 1);
+  list.push([x0, z0, x1, z1, y0, y1, pad + 0.01, k]);
+  return k * 2 * FACE;
+}

@@ -30,7 +30,7 @@ import { fitAdd } from './worldfit.js';
 import { roomOcc, occCollider } from './roomocc.js';
 import { D73, HACIENDA } from './desert73.js';   // (DESERT-73, ?desert73=new: the Hacienda)
 import { rng, smoothstep } from '../engine/math.js';
-import { SWEEP318, alt, FACE } from '../engine/sweep318.js';
+import { SWEEP318, alt, FACE, parapetWalls } from '../engine/sweep318.js';
 
 // ------------------------------------------------------------------ the places (local metres, desert.js's frame)
 // the School's mask (body 43): its centre, and the way it faces (east, +x: the hall and the plaza lie south and east of it)
@@ -151,7 +151,7 @@ export function buildOldPlaces(C) {
     const add = (geo, mat, lx, y, lz, yaw = 0) => { const [x, z] = at(lx, lz); B.add(geo, mat, x, y, z, 0, o.ry + yaw, 0); };
     const piece = (side, u, v, geo, mat, y) => { const S = SIDE[side], [lx, lz] = S.at(b, u, v); add(geo, mat, lx, y, lz, S.yaw); };
     add(bbox(o.w, gy + o.h - low, o.d, 0.22, 2.2), wall, 0, (gy + o.h + low) / 2, 0);
-    for (const [px, pz, pw, pd] of [[0, o.d / 2 - 0.12, o.w, 0.24], [0, -o.d / 2 + 0.12, o.w, 0.24], [o.w / 2 - 0.12, 0, 0.24, o.d], [-o.w / 2 + 0.12, 0, 0.24, o.d]]) add(bbox(pw, 0.55, pd, 0.1, 2.2), wall, px, gy + o.h + 0.25, pz);
+    for (const [px, pz, pw, pd] of parapetWalls(o.w, o.d)) add(bbox(pw, 0.55, pd, 0.1, 2.2), wall, px, gy + o.h + 0.25, pz);
     add(bbox(o.w - 0.4, 0.1, o.d - 0.4, 0, 2), M.roof, 0, gy + o.h + 0.02, 0);
     // (DESERT-ART 1, CURATOR-27a: no Pueblo roof beams; S40 (body 24) carries two small five-sided domes on its front
     //  parapet, as the original's; in the wall's plaster, so no draw call is added)

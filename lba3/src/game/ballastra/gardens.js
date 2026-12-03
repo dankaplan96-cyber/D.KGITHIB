@@ -69,7 +69,7 @@ import { BALLASTRA, BALLASTRA_AT } from './common.js';
 import { Gulls } from '../gulls.js';
 import { WATER_FLOOR } from '../../engine/physics.js';
 import { fbm, rng } from '../../engine/math.js';
-import { SWEEP318, alt, LILY } from '../../engine/sweep318.js';
+import { SWEEP318, alt, LILY, grown, FACE } from '../../engine/sweep318.js';
 
 export { BALLASTRA };
 export const GARDENS_AT = BALLASTRA_AT.bl_gardens;
@@ -200,11 +200,15 @@ export function* buildGardensSteps(scene, physics) {
   // (OVERLAP-3: the caps of masses side by side, and of parapets at a corner, overlapped with their tops in one plane:
   //  each is raised 5 mm over those it overlaps at its height — look.js capLift)
   const lift = capLift();
+  const bodies = [], capes = [];
   const mass = (x0, z0, x1, z1, top, { paveM = pave, bottom = -2.4, wetTop = 0.9, cap = true, colTop = true, stone = BM.stone() } = {}) => {
     const w = x1 - x0, d = z1 - z0, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
     if (wetTop > bottom) B.add(sb(w, wetTop - bottom, d, 1.7), BM.wet(), cx, (bottom + wetTop) / 2, cz);
-    B.add(sb(w + 0.02, top - 0.14 - wetTop, d + 0.02, 1.8), stone, cx, wetTop + (top - 0.14 - wetTop) / 2, cz);
-    if (cap) B.add(sb(w + 0.16, 0.18, d + 0.16, 1.2), BM.cap(), cx, top - 0.09 + lift(x0 - 0.08, z0 - 0.08, x1 + 0.08, z1 + 0.08, top), cz);
+    // (SWEEP-318: side by side, two masses' bodies and copings had their side faces in one plane: each grows 2 FACE
+    // over the most-grown one it overlaps, sweep318.js grown(); drawn only)
+    const gb = grown(bodies, x0, z0, x1, z1, wetTop, top - 0.14, 0.01), gc = cap ? grown(capes, x0, z0, x1, z1, top - 0.18, top, 0.08) : 0;
+    B.add(sb(w + 0.02, top - 0.14 - wetTop, d + 0.02, 1.8), stone, cx, wetTop + (top - 0.14 - wetTop) / 2, cz, 0, 0, 0, (w + 0.02 + gb) / (w + 0.02), 1, (d + 0.02 + gb) / (d + 0.02));
+    if (cap) B.add(sb(w + 0.16, 0.18, d + 0.16, 1.2), BM.cap(), cx, top - 0.09 + lift(x0 - 0.08, z0 - 0.08, x1 + 0.08, z1 + 0.08, top), cz, 0, 0, 0, (w + 0.16 + gc) / (w + 0.16), 1, (d + 0.16 + gc) / (d + 0.16));
     if (paveM) B.add(sb(w - 0.12, 0.04, d - 0.12, 1.9), paveM, cx, top + 0.005, cz);
     if (colTop) box(x0, z0, x1, z1, top);
   };
@@ -319,7 +323,7 @@ export function* buildGardensSteps(scene, physics) {
     const g = new THREE.ExtrudeGeometry(s, { depth: AQ.w, bevelEnabled: false, curveSegments: 8 }); g.translate(0, 0, -AQ.w / 2); g.rotateY(Math.PI / 2);
     boxUV(g, 2.2);
     const m = new THREE.Mesh(g, AM.ashlar()); m.position.set(AQ.x, 0, (AQ.z0 + AQ.z1) / 2); m.castShadow = true; m.receiveShadow = true; m.name = 'bl_aqueduct'; group.add(m);
-    for (const sd of [-1, 1]) B.add(sb(0.32, 0.6, L, 1.2), BM.celadonDeep(), AQ.x + sd * (AQ.w / 2 - 0.14), AQ.bed + 0.1, (AQ.z0 + AQ.z1) / 2);   // (OVERLAP-3: 2 cm proud of the arches' sides, not in their planes; the inner face where the full channel's water meets it)
+    for (const sd of [-1, 1]) B.add(sb(0.32, 0.6, L, 1.2), BM.celadonDeep(), AQ.x + sd * (AQ.w / 2 - 0.14), AQ.bed + 0.1, (AQ.z0 + AQ.z1) / 2, 0, 0, 0, 1, 1, SWEEP318 ? (L - 2 * FACE) / L : 1);   // (SWEEP-318: its ends were in the aqueduct's end faces: FACE short of them) (OVERLAP-3: 2 cm proud of the arches' sides, not in their planes; the inner face where the full channel's water meets it)
     B.add(sb(AQ.w - 0.6, 0.12, L, 1.4), BM.wet(), AQ.x, AQ.bed - 0.06, (AQ.z0 + AQ.z1) / 2);
     box(AQ.x - AQ.w / 2, PLAZA.z0 - 0.4, AQ.x + AQ.w / 2, HOUSE.z - HOUSE.d / 2, AQ.bed + 0.6, { block: true });
     // where it comes from: a rocky islet to the north, the channel's head cut into it

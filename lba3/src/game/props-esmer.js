@@ -12,7 +12,7 @@
 import * as THREE from 'three';
 import { tm, pm, cached, bbox, boxUV, cyl, lathe, tube, compose, tint, ctex, brassM, VC, panelGeo, frameGeo, fillGeo } from './kit.js';
 import { rng } from '../engine/math.js';
-import { sharedPost } from '../engine/sweep318.js';
+import { SWEEP318, sharedPost } from '../engine/sweep318.js';
 import { keyJSON, cloneTex } from '../engine/textures.js';
 import { tulipGeometry } from './vegetation.js';
 import { fitAdd } from './worldfit.js';
@@ -1174,7 +1174,9 @@ export const finialGeo = () => cached('efinial', () => compose([[lathe([[0, 0], 
 export const FINIAL_H = 1.31;
 // the scalloped parapet stone (0.44 wide, 0.5 tall, 0.2 deep)
 const merlonGeo = () => cached('emerlon', () => { const s = new THREE.Shape(); s.moveTo(-0.22, 0); s.lineTo(0.22, 0); s.lineTo(0.22, 0.18); s.quadraticCurveTo(0.22, 0.42, 0, 0.5); s.quadraticCurveTo(-0.22, 0.42, -0.22, 0.18); s.lineTo(-0.22, 0); const g = new THREE.ExtrudeGeometry(s, { depth: 0.2, bevelEnabled: false, curveSegments: 3 }); g.translate(0, 0, -0.1); return boxUV(g, 1); });
-const pierGeo = (rp, H) => cached('epier' + rp.toFixed(2) + '|' + H.toFixed(1), () => lathe([[rp * 1.15, 0], [rp * 1.15, 0.32], [rp * 0.92, 0.44], [rp * 0.86, H - 0.34], [rp * 1.1, H - 0.24], [rp * 1.1, H - 0.08], [rp * 0.72, H], [0, H]], 10, 2.2));
+// (SWEEP-318: the cache key held the height to 10 cm, so a pier took the first one built in its bucket, up to 5 cm off its
+// own: its top met the roof coping's top in one plane (Otringal) and its brass knob floated or sank; keyed to 1 cm)
+const pierGeo = (rp, H) => cached('epier' + rp.toFixed(2) + '|' + H.toFixed(SWEEP318 ? 2 : 1), () => lathe([[rp * 1.15, 0], [rp * 1.15, 0.32], [rp * 0.92, 0.44], [rp * 0.86, H - 0.34], [rp * 1.1, H - 0.24], [rp * 1.1, H - 0.08], [rp * 0.72, H], [0, H]], 10, 2.2));
 const knobGeo = () => cached('eknob', () => lathe([[0, 0], [0.16, 0.05], [0.19, 0.18], [0.1, 0.32], [0.03, 0.42], [0.02, 0.6], [0, 0.62]], 10));
 const awningGeo = (w) => cached('eawning' + w.toFixed(2), () => {
   // a sloped canvas with a scalloped valance; stripes run down the slope (u along its width)

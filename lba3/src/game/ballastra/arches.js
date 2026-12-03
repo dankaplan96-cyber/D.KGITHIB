@@ -67,7 +67,7 @@ import { BALLASTRA, BALLASTRA_AT } from './common.js';
 import { Gulls } from '../gulls.js';
 import { WATER_FLOOR } from '../../engine/physics.js';
 import { fbm, rng, smoothstep } from '../../engine/math.js';
-import { SWEEP318 } from '../../engine/sweep318.js';
+import { SWEEP318, grown, FACE } from '../../engine/sweep318.js';
 
 export { BALLASTRA };
 export const ARCHES_AT = BALLASTRA_AT.bl_arches;
@@ -163,11 +163,15 @@ export function* buildArchesSteps(scene, physics) {
   // (OVERLAP-3: a cap overhangs its mass by 8 cm, so two masses side by side had their caps' tops in one plane along the
   //  joint, and so had a parapet's at a corner: each cap now sits 5 mm over every cap it overlaps at its height — look.js capLift)
   const lift = capLift([[STEPS.x - STEPS.r, STEPS.z - STEPS.r, STEPS.x + STEPS.r, STEPS.z + STEPS.r, QY]]);   // (the Speaking Steps' platform, at the quay's height)
+  const bodies = [], capes = [];
   const mass = (x0, z0, x1, z1, top, { paveM = pave, bottom = -2.4, wetTop = 1.0, cap = true, colTop = true, stone = BM.stone() } = {}) => {
     const w = x1 - x0, d = z1 - z0, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
     B.add(sb(w, wetTop - bottom, d, 1.7), BM.wet(), cx, (bottom + wetTop) / 2, cz);
-    B.add(sb(w + 0.02, top - 0.14 - wetTop, d + 0.02, 1.8), stone, cx, wetTop + (top - 0.14 - wetTop) / 2, cz);
-    if (cap) B.add(sb(w + 0.16, 0.18, d + 0.16, 1.2), BM.cap(), cx, top - 0.09 + lift(x0 - 0.08, z0 - 0.08, x1 + 0.08, z1 + 0.08, top), cz);
+    // (SWEEP-318: side by side, two masses' bodies and copings had their side faces in one plane: each grows 2 FACE
+    // over the most-grown one it overlaps, sweep318.js grown(); drawn only)
+    const gb = grown(bodies, x0, z0, x1, z1, wetTop, top - 0.14, 0.01), gc = cap ? grown(capes, x0, z0, x1, z1, top - 0.18, top, 0.08) : 0;
+    B.add(sb(w + 0.02, top - 0.14 - wetTop, d + 0.02, 1.8), stone, cx, wetTop + (top - 0.14 - wetTop) / 2, cz, 0, 0, 0, (w + 0.02 + gb) / (w + 0.02), 1, (d + 0.02 + gb) / (d + 0.02));
+    if (cap) B.add(sb(w + 0.16, 0.18, d + 0.16, 1.2), BM.cap(), cx, top - 0.09 + lift(x0 - 0.08, z0 - 0.08, x1 + 0.08, z1 + 0.08, top), cz, 0, 0, 0, (w + 0.16 + gc) / (w + 0.16), 1, (d + 0.16 + gc) / (d + 0.16));
     if (paveM) B.add(sb(w - 0.12, 0.04, d - 0.12, 1.9), paveM, cx, top + 0.005, cz);
     if (colTop) box(x0, z0, x1, z1, top);
   };
@@ -397,7 +401,7 @@ export function* buildArchesSteps(scene, physics) {
     for (const s of [-1, 1]) B.add(cached('blw2aframe', () => compose([[bbox(0.8, 6.0, 0.9, 0.06, 1.6), 0, 3.0, 0, 0, 0, 0.12], [bbox(0.8, 6.0, 0.86, 0.06, 1.6), 0, 3.0, 0, 0, 0, -0.12]])), AM.ashlar(), bx + 0.5, py, bz + s * 1.0);
     B.add(cached('blw2pivot', () => cyl(0.35, 0.35, 2.6, 16).rotateX(Math.PI / 2)), BM.bronze(), bx + 0.5, py + 6.0, bz);
     B.add(cached('blw2beam', () => compose([[bbox(15.5, 0.7, 0.5, 0.06, 1.2), 0, 0, 0.35], [bbox(15.5, 0.7, 0.5, 0.06, 1.2), 0, 0, -0.35], [bbox(15.2, 0.16, 1.1, 0.03, 1), 0, 0.4, 0]])), BM.bronze(), bx + 3.3, py + 6.1, bz, 0, 0, -0.06);
-    for (const [ex, ey] of [[bx - 4.5, py + 6.55], [bx + 10.8, py + 5.6]]) B.add(cached('blw2beamhead', () => cyl(0.9, 0.9, 1.1, 18, 0, false).rotateX(Math.PI / 2)), BM.celadonDeep(), ex, ey, bz);
+    for (const [ex, ey] of [[bx - 4.5, py + 6.55], [bx + 10.8, py + 5.6]]) B.add(cached('blw2beamhead', () => cyl(0.9, 0.9, 1.1, 18, 0, false).rotateX(Math.PI / 2)), BM.celadonDeep(), ex, ey, bz, 0, 0, 0, 1, 1, SWEEP318 ? (1.1 + 2 * FACE) / 1.1 : 1);   // (SWEEP-318: its ends were in the beam's plate's sides: FACE proud)
     // the rods: down into the barrel, and down the pier's face into the basin (green below the high-water line)
     B.add(tube([[bx - 4.5, py + 6.0, bz], [bx - 4.5, py + 3.4, bz]], 0.13, 8, 1), BM.iron());
     B.add(tube([[bx + 10.8, py + 5.1, bz], [bx + 10.8, 0.4, bz]], 0.13, 8, 1), BM.iron());
