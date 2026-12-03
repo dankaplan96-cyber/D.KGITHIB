@@ -59,6 +59,7 @@ import { Gulls } from '../gulls.js';
 import { WATER_FLOOR } from '../../engine/physics.js';
 import { mergeStatic } from '../../engine/merge.js';
 import { cut203 } from '../clutter203.js';   // (P203 CLUTTER-203)
+import { PLACE325_OLD } from '../place325.js';   // (PLACE-325: the pad's crate of jars with the luggage)
 import { cloneTex } from '../../engine/textures.js';
 import { SWEEP318 } from '../../engine/sweep318.js';
 
@@ -506,7 +507,9 @@ export function* buildBallastraSteps(scene, physics) {
   { const p = P(18.8, QY, 7.2); sack(p, { lx: 0, lz: 0, lry: 0.2 }); sack(p, { lx: 0.55, lz: 0.1, lry: -0.4, color: '#cbb488' }); sack(p, { lx: 0.25, lz: 0.55, lry: 1.0 }); p.box(0.3, 0.25, 0.65, 0.6, 0.65, { block: true }); props(p); }
   for (const [x, z, s] of [[6.6, -6.4, 1], [7.6, -5.6, 0.8], [6.8, -4.6, 0.9]]) props(ballastPot(P(x, QY, z), { s, mat: s < 1 ? BM.terracotta() : BM.celadon() }));
   // the pad: luggage, a windsock
-  props(crateStack(P(-20.6, PD, 23.6, 0.3), { seed: 7, n: 2 })); props(jarCrate(P(-31.4, PD, 12.4, -0.4), { seed: 3 }));
+  // (PLACE-325, PLACE-324 #18: the crate of jars stood alone in the pad's open south-west quarter; with the luggage now,
+  //  beside its stack, square to it, 8 cm off. ?place325=old)
+  props(crateStack(P(-20.6, PD, 23.6, 0.3), { seed: 7, n: 2 })); props(jarCrate(PLACE325_OLD ? P(-31.4, PD, 12.4, -0.4) : P(-21.99, PD, 24.03, 0.3), { seed: 3 }));
   { const p = P(-32.6, PD, 24.6); p.add(cached('blsockpole', () => cyl(0.06, 0.08, 5, 8)), BM.post(), 0, 2.5, 0); p.add(cached('blsock', () => tint(cyl(0.28, 0.1, 1.6, 10, 0, true).rotateZ(Math.PI / 2).translate(0.8, 0, 0), '#e6b866')), BM.vcCloth(), 0.06, 4.7, 0, 0, 0.6, 0); p.cyl(0, 0, 0.15, 5); props(p); }
   // the shed's float: herbs, the washing line, a bench by the door, a rain barrel, float parts on a trestle, rope
   for (const [x, z, k] of [[-6.0, 3.2, 1], [-5.7, 2.4, 0], [-6.2, 1.6, 3], [-14.2, 7.6, 1], [-13.6, 8.6, 2], [-12.6, 1.9, 0], [-7.1, 1.7, 1]]) herbPot(P(x, FL, z), { kind: k, s: 1.1 });

@@ -14,6 +14,7 @@ import { rng, smoothstep, lerp, fbm, noise2, distToSegment } from '../engine/mat
 import { rockGeometry, treeGeometry } from './vegetation.js';
 import { buildHouse } from './architecture.js';
 import { cut203 } from './clutter203.js';   // (P203 CLUTTER-203, ?clutter203=1)
+import { PLACE325_OLD } from './place325.js';   // (PLACE-325: the depot's barrels and crates off its path; ?place325=old)
 import { P117, geo117 } from './props117.js';   // (ORDER-117: the harbour's net heap, benches and signposts rebuilt in Blender; ?props117=old: before)
 import { buildHarbourShed } from './harbourshed.js';
 import { mergeStatic } from '../engine/merge.js';
@@ -2634,13 +2635,17 @@ function buildDepot(W0, root, r) {
   //  emblem to the yard. ?stuck285=old: as before)
   const nz = D.z1 - 0.12 - 0.08 - 0.475;
   techCrates(W, grp, [...(STUCK285_OLD ? [[6.0, 58.6, 2, 0.95], [7.2, 58.9, 1, 0.95]] : [[6.0, nz, 2, 0.95, null, Math.PI], [7.2, nz, 1, 0.95, null, Math.PI]]), [17.6, 56.0, 1, 0.9]], r);
-  barrels(W, grp, [[8.4, 44.8], [9.2, 44.7], [8.7, 45.8, true]], r);
+  // (PLACE-325, PLACE-324 #6: the third lay on its side across the public path's middle, the other two 0.16-0.26 m off
+  //  the south fence, a gap narrower than him. All three upright in a row now, square against the fence, 8 cm off its
+  //  collider, the east one 9 cm from the ORDER-111 stack: as many draws, so nothing after them moves. ?place325=old)
+  const bz = D.z0 + 0.12 + 0.08 + 0.42;
+  barrels(W, grp, PLACE325_OLD ? [[8.4, 44.8], [9.2, 44.7], [8.7, 45.8, true]] : [[8.4, bz], [9.22, bz], [10.04, bz]], r);
   // (#58 ?fight58=b: a cover stack in the yard, and the barrels on the public path give a heart when searched: fight58.js)
   if (f58('b')) {
     crateStack(W, grp, COVER58.citadel.map(([x, z, n]) => [x, z, n, 1]), r);
     W0.depotCover = COVER58.citadel.map(([x, z]) => sh('depot', x, z));
   }
-  if (f58('b') || f58('h')) W0.givers.push({ id: 'depot-barrels', ...sh('depot', 8.8, 45.1), r: 1.9, top: 1.0, kinds: ['life'], n: 1 });
+  if (f58('b') || f58('h')) W0.givers.push({ id: 'depot-barrels', ...(PLACE325_OLD ? sh('depot', 8.8, 45.1) : sh('depot', 9.22, bz + 0.3)), r: 1.9, top: 1.0, kinds: ['life'], n: 1 });
   handcart(W, grp, B, 6.4, 45.7, 0.2, r);
   floodMast(W, B, -0.4, 59.4, 9, 52);
   floodMast(W, B, 18.4, 44.6, 9, 52);
@@ -3148,10 +3153,15 @@ function buildPipeline(W, root, r) {
 // (STUCK-320: the ninth stood askew 0.35 m off the stone house's south wall, a 17° wedge he was held in (-27.3, -26.1):
 //  the full Citadel sweep reached it once the street pieces were refitted (it had not reached it before). Square against
 //  the wall now, 3 cm off. ?stuck320=old: as before)
-const CRATES = [[-30.4, 4.9], [-28.8, 4.9], STUCK282_OLD ? [-52, -2] : [-52.5, -1.9], [-81, -76], STUCK111_OLD ? [-70, -76] : [-71.1, -77.3, 0], [-68, -75.6], [-86, -64], [-38, -71], STUCK320_OLD ? [-27, -27] : [-27, -26.56, 0.05], [-46, -26]];
+// (PLACE-325, PLACE-324 #7, #8: the fourth and sixth stood on the depot path's middle: square against the depot's south
+//  fence now, 8 cm off its collider, as the fifth. #13: the tenth stood alone on the open grass west of the plateau path,
+//  no wall within 7 m: not built now (no wall near, no goods to join), its place in the list kept — `gone`, never alive,
+//  so a save's broken-crate index still names the same crates. ?place325=old: as before)
+const CRATES = [[-30.4, 4.9], [-28.8, 4.9], STUCK282_OLD ? [-52, -2] : [-52.5, -1.9], PLACE325_OLD ? [-81, -76] : [-81, -77.3, 0], STUCK111_OLD ? [-70, -76] : [-71.1, -77.3, 0], PLACE325_OLD ? [-68, -75.6] : [-68, -77.3, 0], [-86, -64], [-38, -71], STUCK320_OLD ? [-27, -27] : [-27, -26.56, 0.05], PLACE325_OLD ? [-46, -26] : [-46, -26, null, 'gone']];
 function buildDressing(W, root, r) {
   const grp = new THREE.Group(); grp.name = 'dressing'; root.add(grp);
-  for (const [x, z, ry0] of CRATES) {
+  for (const [x, z, ry0, gone] of CRATES) {
+    if (gone) { W.crates.push({ mesh: new THREE.Group(), c: { enabled: false }, x, z, y: W.H(x, z) + 0.5, alive: false, gone: true }); continue; }
     const g = W.H(x, z), ry = ry0 ?? x * 0.3;
     const m = crateMesh(1); m.position.set(x, g - 0.02, z); m.rotation.y = ry; grp.add(m);
     const c = W.physics.add({ type: 'box', x, z, hw: 0.5, hd: 0.5, rot: ry, top: g - 0.02 + 0.95, seeThrough: true });   // (FEET-66B: at its lid, the crate set 2 cm into the ground: he stood 7 cm over it)
