@@ -269,6 +269,29 @@ export const LOOKS = {
     race: 'fclone', old: true, tunic: '#7d8668', tunicTrim: '#5e6a4c', belt: '#7a3a2a', skin: '#f0b060', helmet: '#6c745a', pack: '#7a3a2a', roll: '#4f9bbf',
     shoes: '#6a3424', hands: '#e3a34f', armLen: 1.7, neck: 0.08, patch: '#a89c74', medal: '#d8b048', scarf: '#b84a3a',
   },
+  // ORDER-119 (#68, docs/lba-maturity/P68-PEOPLE-119.md): Principal Island's people, each a look of their own (they wore
+  // recoloured Citadel and Desert looks): built by cast_poly.py (CAST p68*: a bundle on the back, a key ring), fetched only
+  // for the island (story/p68.js loadPolys). `?people119=old`: the looks they wore before.
+  // Hessa: a Quetch mother off Doran's boats, travel-worn: a long faded dress, a shawl knotted at the neck, a blanket roll on her back
+  p68Hessa: {
+    race: 'quetch', outfit: 'dress', hem: 0.4, hemW: 0.9, slim: true, tunic: '#8a5a4a', tunicTrim: '#d8c8a0', belt: '#6a4a2a', pants: '#5a4a3a', shoes: '#4a3424',
+    hair: '#5a3a2a', skin: '#e0b088', hairStyle: 'bun', nose: 'button', eyes: '#3a2a1a', height: 0.9, neck: 0.08,
+  },
+  // Lio: her son, a Quetch boy: a patched short tunic, his own small roll on his back
+  p68Lio: {
+    race: 'quetch', kid: true, outfit: 'tunic', hem: 0.66, tunic: '#5a7ab0', tunicTrim: '#e2d2a0', belt: '#6a4a2a', pants: '#6a5a4a', shoes: '#4a3424',
+    hair: '#3a2a1a', skin: '#f0c098', hairStyle: 'tuft', nose: 'button', eyes: '#3a2a1a', height: 0.62, neck: 0.08,
+  },
+  // Brannoc: the island's locksmith, a stout older Quetch with a moustache, a leather apron, sleeves rolled, his keys on a ring
+  p68Brannoc: {
+    race: 'quetch', outfit: 'tunic', hem: 0.55, stout: true, belly: 0.06, tunic: '#6a5a8a', tunicTrim: '#d8c080', belt: '#3a2a1a', buckle: '#b8a060', pants: '#4a4038', shoes: '#2a1e16',
+    hair: '#8a8a88', skin: '#d8a478', hairStyle: 'tuft', nose: 'ball', eyes: '#2a2a2a', moustache: '#8a8a88', apron: '#7a4a2a', height: 0.96, neck: 0.08,
+  },
+  // Merrow: the Library's keeper, an old Rabbibunny in a buttoned cardigan with patch pockets, spectacles, a little stooped
+  p68Merrow: {
+    race: 'bunny', outfit: 'tunic', hem: 0.45, stoop: 0.12, fur: '#d8d0c8', furDark: '#a89c90', tunic: '#4a6a6a', tunicTrim: '#e8d8a8', belt: '#3a4a4a', pants: '#2a3a42', shoes: '#4a3a2a',
+    eyes: '#2a2a3a', glasses: true, buttons: true, height: 0.84,
+  },
   // ---- LBA1's Spheros, back on Citadel (tools/blender/cast_poly.py build_sphero, after bodies 69 and 70)
   sphero1: {
     race: 'sphero', tunic: '#5b9f63', tunicTrim: '#4f8f57', skin: '#d3af87', hair: '#ef7b53', eyes: '#2787a7', brows: '#732717', shoes: '#1f4a27', armLen: 0.92,
