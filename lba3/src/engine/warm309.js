@@ -11,6 +11,7 @@
 //   1. the scene's programs for the new preset's lamps and shadows, made a few a frame without applying it (the same
 //      way Auto prepares its next rung: renderer.js precompileParts' opts, autoapply.js prepare), the driver compiling
 //      them off the main thread;
+//   1b. the behaviour menu's portrait programs (keyed on the shadow filter too);
 //   2. a wait until the driver reports them all finished (COMPLETION_STATUS: never a blocking query);
 //   3. the sun's depth programs for stand-ins of the new lights (main.js warmShadowsFor), a few caster kinds a frame;
 //   4. the preset applied (main.js commit309: applyGraphics + the old warm-up, which then finds its programs made).
@@ -94,7 +95,17 @@ export class PresetWarm {
       const t0 = performance.now(); let r, n = 0;
       do { const n0 = list.length; r = J.gen.next(); for (let i = n0; i < list.length; i++) { J.progs.push(list[i]); J.made++; n++; } }
       while (!r.done && n < PER_FRAME && performance.now() - t0 < ms);
-      if (r.done) { J.gen = null; J.phase = 'ready'; }
+      if (r.done) { J.gen = null; J.phase = 'menus'; }
+      return;
+    }
+    if (J.phase === 'menus') {
+      // (1b) the behaviour menu's portraits (their own scene, drawn to the screen: main.js warmMenus): their programs are
+      // keyed on the shadow filter too — the two a commit made on the first change to PCF, in tests/warm309.mjs
+      const sm = GL.shadowMap, e = sm.enabled, t = sm.type, n0 = list.length;
+      sm.enabled = B.on; sm.type = B.type;
+      try { G.warmMenus?.(); } finally { sm.enabled = e; sm.type = t; }
+      for (let i = n0; i < list.length; i++) { J.progs.push(list[i]); J.made++; }
+      J.phase = 'ready';
       return;
     }
     if (J.phase === 'ready') {
