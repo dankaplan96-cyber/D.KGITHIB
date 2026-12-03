@@ -9,12 +9,12 @@ Code: `src/game/fittings.js` holds the shared, cached parts: knob (collar, neck,
 | Item | Status |
 |---|---|
 | Code, all sites below | Implemented; `node tests/module-parse.mjs` PASS |
-| Citadel awnings, Pippa's stall | Automated runtime only (SwiftShader): close-up and play-camera pictures of the new state, 3.12 (`raw/a1-*`, `a2-*`, `a3-*`, not kept) |
-| Hamalayi observatory brace | Automated runtime only: one close-up of the new state |
-| Every other site | Source only: the arithmetic below. No picture has been checked yet. |
-| Sheet `captures/awning-317/sheet.jpg` | Not made yet. The coordinator paused this work because the machine was loaded. |
-| Draw and triangle comparison of base, `=old` and new | Not run yet |
-| Placement and camera suites | Not run yet |
+| Every site on the sheet (19 views, 6 regions) | Automated runtime only (SwiftShader): before (`=old`) and after pictures, 3.12, checked by eye on `captures/awning-317/sheet.jpg` |
+| Sites not on the sheet (globe sign, Esmer door awning struts, Zeelich street #29 stall, Bù lean-to, other Ballastra stalls) | Source only: the arithmetic below |
+| Draws and triangles, `=old` against new | Automated runtime (table below): same calls and meshes in every close-up |
+| `tests/camcover.mjs` | PASS, 12 of 12 |
+| `tests/place-scan.mjs` (placejudge) | FAIL on 4 findings that are not this work (see Tests) |
+| `tools/awning304-walk.mjs` | No start boxed in by any of the 4 poles |
 
 ## The Citadel awning corner (the photo's spot)
 
@@ -51,12 +51,12 @@ Code: `src/game/fittings.js` holds the shared, cached parts: knob (collar, neck,
 | Desert camp tarp (4 poles) | desertdress.js:263–274 | poles 3–7 cm up through the corners | Fixed: knob at the tarp's corner height |
 | Bù family lean-to on the old pad (2 front posts) | bu70.js:196–207 | posts 4 cm through the roof board | Fixed: posts to the underside, bolster at the 0.2 slope |
 | Zeelich plaza stall (4 posts) | zeelich.js:1715–1727 | front posts 13 cm into the canopy; back ones bare under it | Fixed: all to the underside; bolster laid to the tooth's flank and the 0.24 tilt |
-| Esmer market stall (`stall()`, Otringal and Zeelich street #29) | props-esmer.js:292–302 | flat canopy: back posts 9 cm through, front 5 cm short | Fixed: all to the tooth's flank (2.25 m), bolster at its slope |
+| Esmer market stall (`stall()`, Otringal and Zeelich street #29) | props-esmer.js:292–305 | canopy tipped 0.24: back posts 5 cm up through it, front posts 15 cm into it | Fixed: all to the underside, bolster laid to the tooth's flank and the tilt, 6 mm under it |
 | Esmer building door awnings (`esmerBuilding`) | props-esmer.js:1398–1403 | two brass struts ran up out of the canvas, 34 cm over it | Fixed: struts from the wall to the canvas's underside, under it; same rng, same draw |
 | Esmer banner pole crossbar | props-esmer.js:374–381 | crossbar ends bare | Fixed: brass knob on each end (geometry key changed under the switch) |
 | Ballastra arches, 4 stalls | ballastra/archhouses.js:241–250 | 2.3 m posts 23 cm through the back of the sloped cloth and 23 cm short at the front | Fixed: posts to the cloth, bolster at its 0.32 slope |
 | Hamalayi observatory door canopy | props-mountain.js:690–696 | two brackets hung down and out, touching neither the canopy nor much of the wall | Fixed: knee braces from the wall up to the underside 0.8 m out |
-| Hamalayi woodsheds (lean-to) | props-mountain.js:275–286 | roof on plank walls and posts | No change: one close-up reads as built. The arithmetic suggests the roof's front underside is about 10 cm over the posts, so it should be measured. |
+| Hamalayi woodsheds (lean-to) | props-mountain.js:275–300 | roof slab tipped q: its underside 6–8 cm over the posts and the side wall (a floating roof), and the back wall ran 0.66 m up through it at the outer end | Fixed: back wall's top follows the underside, side wall meets it, posts end in a bolster at the slope, 4 mm under it |
 | Hamalayi prayer wheels | props-mountain.js:527–546 | posts, beam, roof (2 cm over the beam) | No change: designed joint |
 | Hamalayi hall porch | props-mountain.js:604–612 | pillars with painted capitals and a beam | No change: designed joint |
 | Signposts (props.js signPost, props-esmer signpost) | props.js:2482, props-esmer.js:199 | already have turned finials | No change |
@@ -68,7 +68,7 @@ Code: `src/game/fittings.js` holds the shared, cached parts: knob (collar, neck,
 | Ballastra gardens pergola | ballastra/gardens.js:704 | posts and beams in one compose | Not measured |
 | Lighthouse annex lean-to | lighthouse.js:194–220 | its walls follow the roof | No change: designed joint |
 
-**Floating covers (the opposite fault):** the gaps found were Pippa's front posts, the Kesh plaza stall's back posts, the research post awnings, the Esmer stall's front posts, the Ballastra stalls' front posts and the observatory canopy. All are fixed above. No cover was found with no support at all.
+**Floating covers (the opposite fault):** the gaps found were Pippa's front posts, the Kesh plaza stall's back posts, the research post awnings, the Ballastra stalls' front posts, the Hamalayi woodsheds' roofs (6–8 cm) and the observatory canopy. All are fixed above. No cover was found with no support at all.
 
 ## Cost
 
@@ -84,17 +84,33 @@ Triangles per fitting (6 sides):
 
 Per Citadel awning corner (knob, ring, brace, open pole) this is about 132 triangles plus the pole. The four corners total about 530. The old pole's caps and the two arms per awning (24 triangles each) are gone.
 
-All of it goes into existing batches with existing materials: the Citadel's `dress` and the stall's group through `mergeStatic`, and each region's `Batch`. That means no new draw calls. This is by construction and has not been measured yet; see the next steps.
+All of it goes into existing batches with existing materials: the Citadel's `dress` and the stall's group through `mergeStatic`, and each region's `Batch`.
 
-## Next steps
+**Measured** (automated runtime, SwiftShader, 3.12; `tools/awning317-shots.mjs` with `FACTS=1`, one frame per view, `renderer.info` reset before it):
 
-- Wait until `uptime` load is under 12 and no other browser is running.
-- Write the "before" pictures (old look):
-  `SERVE=1 TAG=before QS='&awning317=old' FACTS=1 node tools/awning317-shots.mjs`
-- Write the "after" pictures:
-  `SERVE=1 TAG=after FACTS=1 node tools/awning317-shots.mjs`
-  Each view's log line gives calls, triangles, meshes and scene triangles. `=old` should equal a run of the base commit (f7390489), and the new run should have the same calls.
-- Build the sheet: `python3 tools/awning317-sheet.py`, which writes `captures/awning-317/sheet.jpg`. Then look at every row. The view positions for Kesh, Zeelich, Otringal and Ballastra were chosen from the source and site list without checking them, so some may need moving.
-- Tests, one at a time: `node tests/module-parse.mjs` (PASS), and `tests/camcover.mjs` and the suite that uses `tests/lib/placejudge.mjs`, for the touched regions.
-- `SERVE=1 node tools/awning304-walk.mjs` checks that the poles' movement is unchanged.
-- Delete `captures/awning-317/raw` and the facts JSON once the sheet is made.
+| Region (view) | Draws old / new | Frame triangles old / new | Meshes old / new | Scene triangles old / new |
+|---|---|---|---|---|
+| Citadel (south-close) | 223 / 223 | 643,787 / 644,251 | 1215 / 1215 | 1,883,735 / 1,885,503 (+1768) |
+| Citadel (shop-close) | 123 / 123 | 347,266 / 347,730 | 1208 / 1208 | |
+| Citadel (pippa-close) | 407 / 407 | 989,082 / 989,630 | 1204 / 1204 | |
+| Kesh (kesh-close) | 268 / 268 | 303,254 / 304,022 | 664 / 664 | 723,685 / 725,125 (+1440) |
+| Kesh (kstall-close) | 348 / 348 | 424,198 / 425,350 | 667 / 667 | |
+| Zeelich (zstall-close) | 464 / 464 | 406,393 / 407,161 | 971 / 971 | 672,884 / 673,316 (+432) |
+| Otringal (ostall-close) | 191 / 191 | 861,654 / 864,262 | 546 / 546 | 829,463 / 830,639 (+1176) |
+| Ballastra arches (bstall-close) | 126 / 126 | 543,827 / 544,211 | 407 / 407 | 559,632 / 559,824 (+192) |
+| Hamalayi (shed-back) | 254 / 254 | 635,911 / 635,335 | 708 / 708 | 737,026 / 736,738 (−288) |
+
+Every close-up has the same draws and meshes. The play-camera views differ by a few draws between runs because people walk (photo-play 296 / 288; south-play, shop-play and kesh-play are equal). The Hamalayi has fewer triangles because the woodshed's back wall is now a trapezoid in place of a box. `=old` was not compared with a run of the base commit.
+
+## Tests (3.12, one at a time, load under 9)
+
+- `node tests/module-parse.mjs`: PASS.
+- `SERVE=1 node tests/camcover.mjs`: PASS, 12 of 12 (Zeelich by Oku's stall, Desert by the trader's stall, the 16 Citadel spots).
+- `SERVE=1 node tests/place-scan.mjs`: FAIL, 1 check. The 4 findings are `custom` pieces 7 cm under the floor in esmerbase, esmerdorm, esmerlobby and esmerhangar (esmer202.js, which this work does not touch). They fail the same way with `?awning317=old`. No finding names a fitting; 301 findings, 297 on the LEFT list.
+- `SERVE=1 node tools/awning304-walk.mjs`: every pole has 97–127 starts and none is boxed in. The "hurt" starts are on roofs, as the tool expects.
+
+## Not verified
+
+- No play by hand; nothing was seen on a GPU.
+- The sites not on the sheet (listed in Status).
+- The Zeelich covered market and the Ballastra gardens pergola were not measured.
