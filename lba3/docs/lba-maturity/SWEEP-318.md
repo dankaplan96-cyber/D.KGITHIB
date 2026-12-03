@@ -37,7 +37,13 @@ Every change is on by default. `?sweep318=old` restores the old placement (`src/
 |---|---|---|---|---|---|
 | interior-flicker, rooms | 148 / 148 | 17 / **0** | 4 / **0** | 603 / 0 | 6.6 / 0 |
 | interior-flicker, `OUTDOOR=1` | 20 / 20 (Citadel in quarters) | 482 / **105** | 41 / **0** | 1272 / 0 | 31.75 / 4.79 |
-OVL_ROWS
+| overlap-sweep (b) two surfaces in one plane | 152 / 152 | 4 open, 10 known / **0 open**, 8 known | (ray check, no render) | | |
+| overlap-sweep (h) see-through layer in its surface | 152 / 152 | 5 open / 5 open (left, below) | (ray check, no render) | | |
+
+overlap-sweep verdict: FAIL old (7 visual) and new (6 visual). The other categories are (a) through, (c) floating or
+sunk, (d) into the ground, (e) paint on paving and (g) rock through masonry. They are the same old and new (open
+counts 2, 12, 1, 2, 3); this task does not cover them. Nothing new appeared. (h) at the base, with the old rule, had
+9 open: 4 were glass floors facing down (see Reverted).
 
 Rooms verdict: old FAIL (1 visual), new **PASS**. Outdoor verdict: FAIL old and new. The new run's 105 clusters are
 listed below; none changed a pixel in the render check.
@@ -59,6 +65,15 @@ Per area, old → new: failing clusters, seen, px.
     after.
 
 
+## Before/after sheet
+
+`captures/sweep-318/sheet.jpg` (automated runtime only, SwiftShader). Each row is one view, old and new from the
+same spot. Its columns: the frame, then the pixels the depth-only nudge changed (red).
+- Rows: Esmer dorm stair, Well, Esmer 202 lid, desert and Citadel travel boards, Port-Belooga pier, Citadel harbour
+  shed, Ballastra gardens retaining wall.
+- Esmer dorm, new: 8 px remain on a small rail (left, below).
+- Well, new: the red specks are silhouette edges moved by the 2 cm lens shift; none lie in a cluster.
+
 ## Fingerprint (static geometry, draw calls, programs)
 
 `fp.mjs` (scratch) records, for Citadel and all 164 regions:
@@ -72,7 +87,7 @@ Base (pristine 19521330) vs `?sweep318=old`, run back to back:
   - c3gallery drew 168 vs 167 calls in one frame.
 - So old restores the old placement.
 
-Old vs new:
+Old vs new (new printed at 72f405c3; the only later change scales the retaining walls):
 - Draw calls and shader programs are equal in every area.
 - Triangles drop where duplicate posts and a buried tread are no longer drawn: Otringal 813388 to 806956, Esmer dorm
   30769 to 30489, desert -2.
