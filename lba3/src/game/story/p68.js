@@ -7,12 +7,15 @@
 //     cast_poly.py build_fclone `old`, fetched only here); Brannoc the locksmith in his shop (he made the gate's lock
 //     and will not make its key); Merrow the librarian in the reading hall.
 // Chapter 8 (Evacuation) and after — the island is the refuge of the families left off the list (Doran's boats):
+//   0. On Citadel, once he is home (c8_home) and before Vesk's broadcast: Zoé, beside him, adds that Doran's boats took
+//      twelve families to Principal Island (p68_sent; sendOver). Only here, only with the switch: the chapter's own
+//      conversations and objective are untouched.
 //   1. Hessa and her son Lio on the quay by Doran's boat: twelve families, the children cold, no roof (p68_met).
 //   2. Merrow: books do not like children… then the hall is theirs (p68_shelter: the bedrolls in the hall, the boat
 //      gone back, the two in the hall).
 //   3. Hessa in the hall: a roof (p68_told). Tull and Brannoc have their chapter-8 lines once the families are in.
 // FunFrock's headquarters stays shut (who holds the key is left open).
-// State (new flags only; an old save has none): p68_met, p68_shelter, p68_told.
+// State (new flags only; an old save has none): p68_sent, p68_met, p68_shelter, p68_told.
 import { t } from '../i18n.js';
 import { ChapterBase } from './base.js';
 import { P68 } from '../principal68.js';
@@ -73,7 +76,26 @@ export class P68Story extends ChapterBase {
     this.R?.p68?.setBoat?.(this.evac && !f.p68_shelter);   // (Doran's boat at the quay until the families are in)
     this.built('p68_library')?.p68lib?.setBeds?.(!!f.p68_shelter);
   }
-  update() { if (P68 && this.evac !== this._evac) { this._evac = this.evac; this.apply(); } }
+  update(dt) {
+    if (!P68) return;
+    if (this.evac !== this._evac) { this._evac = this.evac; this.apply(); }
+    this.sendOver(dt);
+  }
+  // The hand-off (chapter 8, on Citadel): Zoé's one line, said once, when he stands by her with nothing else going on —
+  // right after her first conversation at home, or the next time he passes her (a save from before it). Not once he has
+  // met the families anyway, and not after Vesk's three days have begun (c8_vesk: the ship is the errand then). Never
+  // inside the lane thread's scenes (laneline.js: the cart, the handover, the pump room's kicks).
+  sendOver(dt) {
+    const g = this.game, f = this.f, lane = this.story._ev;
+    const due = this.story.cur?.key === 'evacuation' && f.c8_home && !f.c8_vesk && !f.p68_sent && !f.p68_met && this.able()
+      && !(lane?.scene || lane?.handing || lane?.busy);
+    const z = due && g.state === 'play' && !g.trans ? this.npc('zoe') : null, h = g.hero?.pos;
+    if (!z?.present || !h || Math.hypot(z.pos.x - h.x, z.pos.z - h.z) > 4.5) { this._sendT = 0; return; }
+    if ((this._sendT = (this._sendT || 0) + (dt || 0)) < 0.25) return;   // (a beat after her own last line)
+    this._sendT = 0; f.p68_sent = true;
+    z.engage?.();   // (a walker's hold, as for the island's people; a no-op for Zoé: her house round pauses anyway while she talks, roomlife.js)
+    this.chain([['zoe', 'p68_zoe_send']], () => { z.release?.(); g.save(false); });
+  }
 
   // ================================================================ the people
   talkFirst(npc) {
@@ -89,21 +111,26 @@ export class P68Story extends ChapterBase {
         return c([cyc(['p68_hs_after', 'p68_hs_after2'])]);
       case 'p68_lio': return c([f.p68_shelter ? 'p68_li_1' : 'p68_li_0']);
       case 'p68_merrow':
-        if (this.evac && f.p68_met && !f.p68_shelter) return c(['p68_mw_ask1', 'p68_mw_ask2', 'p68_mw_ask3'], () => {
+        if (this.evac && f.p68_met && !f.p68_shelter) return c([['hero', 'p68_tw_ask'], 'p68_mw_ask1', 'p68_mw_ask2', 'p68_mw_ask3'], () => {
           f.p68_shelter = true; this.apply(); this.story.refreshCast?.(); g.audio.play('heal'); g.hud.toast('p68_toast_shelter'); g.save(false);
         });
         if (f.p68_shelter) return c([cyc(['p68_mw_after', 'p68_mw_0'])]);
         return c([cyc(['p68_mw_0', 'p68_mw_1', 'p68_mw_2'])]);
-      case 'p68_guard': return c([f.p68_shelter ? cyc(['p68_gd_night', 'p68_gd_0']) : cyc(['p68_gd_0', 'p68_gd_1', 'p68_gd_2', 'p68_gd_3'])]);
+      case 'p68_guard': return c([f.p68_shelter ? cyc(['p68_gd_night', 'p68_gd_0']) : cyc(['p68_gd_0', 'p68_gd_tw', 'p68_gd_1', 'p68_gd_2', 'p68_gd_3'])]);
       case 'p68_lock': return c([cyc(f.p68_shelter ? ['p68_lk_evac', 'p68_lk_0', 'p68_lk_1'] : ['p68_lk_0', 'p68_lk_1', 'p68_lk_2'])]);
     }
     return false;
   }
 
   // ================================================================ the journal (chapter 8 and after)
+  // (from Zoé's word or from meeting Hessa, whichever came first — or, on a save past her chance to say it (Vesk's
+  //  broadcast, a later chapter), from then on: the first line is what he knows, true either way; the open lines are the
+  //  steps ahead, as the chapter's objective panel is not this module's)
   journal() {
     const f = this.f;
     if (!P68 || !this.evac) return [];
-    return [{ title: t('p68_j_title'), lines: [{ key: 'p68_j_0', done: !!f.p68_met }, ...(f.p68_met ? [{ key: 'p68_j_1', done: !!f.p68_shelter }] : []), ...(f.p68_shelter ? [{ key: 'p68_j_2', done: !!f.p68_told }] : [])] }];
+    const late = this.story.cur?.key !== 'evacuation' || !!f.c8_vesk;
+    if (!(f.p68_sent || f.p68_met || late)) return [];
+    return [{ title: t('p68_j_title'), lines: [{ key: f.p68_sent ? 'p68_j_zoe' : 'p68_j_0', done: true }, ...(f.p68_sent || late ? [{ key: 'p68_j_go', done: !!f.p68_met }] : []), ...(f.p68_met ? [{ key: 'p68_j_1', done: !!f.p68_shelter }] : []), ...(f.p68_shelter ? [{ key: 'p68_j_2', done: !!f.p68_told }] : [])] }];
   }
 }
