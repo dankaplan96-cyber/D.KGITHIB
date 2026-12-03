@@ -28,8 +28,8 @@ import { FarCull, BlobBatch, BoxCull, MW, FOGCULL, setFogCull, CASTER_ONLY } fro
 import { BLOBS, PLANT_VIEW, armClearWarm, armClearWarmed } from './engine/rig.js';
 import { LightPool, poolSize, BATTERY_LAMPS } from './engine/lightpool.js';
 import { Q294, MENU_QUALITIES, chipFor } from './engine/quality294.js';   // (QUALITY-294: the Balanced preset; `?quality294=old` without it)
-// AUTO-316 (the user, 3.12: "cancel Auto; I want the default to be Low"): Graphics has no Auto chip, a new player starts on Low,
-// and one time everyone still on Auto moves to Low (a preset picked by hand stays). `?auto316=old`: Auto as before.
+// AUTO-316 (the user, 3.12: "cancel Auto; I want the default to be Balanced"): Graphics has no Auto chip, a new player starts on
+// Balanced, and one time everyone still on Auto moves to Balanced (a preset picked by hand stays). `?auto316=old`: Auto as before.
 const AUTO316 = typeof location === 'undefined' || !/[?&]auto316=old\b/.test(location.search);
 import { ShadowCull, cellFor, MIN_PX } from './engine/shadowcull.js';
 import { DrawBatch, warmLayers, runFor } from './engine/drawbatch.js';
@@ -514,7 +514,7 @@ class Game {
       // (SETTINGS-FEW, the user 30.10: "too many settings, and that can cause problems": Edges, Resolution and the frame-rate
       //  limit left Settings; one time, everyone's go back to the tested values, and they stay there)
       if (!(this.settings.qv >= 4)) { Object.assign(this.settings, { res: 'auto', aa: 'msaa', fps: 'auto' }); this.settings.qv = 4; }
-      if (AUTO316 && !(this.settings.qv >= 5)) { if (this.settings.qualityAuto) { this.settings.quality = 'low'; this.settings.qualityAuto = false; this.settings.qualityChosenByHand = false; } this.settings.qv = 5; }   // (AUTO-316)
+      if (AUTO316 && !(this.settings.qv >= 5)) { if (this.settings.qualityAuto) { this.settings.quality = Q294 ? 'balanced' : 'medium'; this.settings.qualityAuto = false; this.settings.qualityChosenByHand = false; } this.settings.qv = 5; }   // (AUTO-316)
       this.autoQ = new AutoApply(this);
       if (this.settings.qualityAuto) this.settings.quality = this.autoQ.tier();
     }
