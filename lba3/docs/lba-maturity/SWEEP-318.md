@@ -39,6 +39,7 @@ repository's first commit).
 
 ## Next actions (if this session stops)
 
-1. Outdoor attribution (`OUTDOOR=1 ATTR=1 ATTR_DEPTH=7`, pristine copy, `out-attr.log`): name the remaining makers.
-2. Probe the open (h) layers (zeelich, wm_landing, citadel, c3core).
-3. Old (`QUERY=&sweep318=old`) vs new, rooms, outdoors, overlap-sweep; fingerprint old vs base.
+Scratch: `$SCRATCH/s318/` (chain.sh a|rooms|out|ovl serves 8318 itself; fpcmp.py, cmp.py compare reports).
+1. Fingerprint: old (`&sweep318=old`) differs from base in 27 areas, also untouched ones: run a second old print
+   to separate animation noise from real differences.
+2. chain.sh rooms, out, ovl (old then new); then the sheet and this document's final tables.

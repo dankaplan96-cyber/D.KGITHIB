@@ -372,7 +372,9 @@ export function* buildGardensSteps(scene, physics) {
     const tops = [bank(-24, STAIRS[0].x1, UP), bank(STAIRS[0].x1, STAIRS[1].x1, MID), bank(STAIRS[1].x1, EAST.x0, LOW)];
     // where the paths step down, the bank steps with them behind a dressed retaining wall (and at the east terrace)
     for (const [x, hi] of [[STAIRS[0].x1, tops[0]], [STAIRS[1].x1, tops[1]], [EAST.x0, tops[2]]]) {
-      B.add(sb(0.6, hi + 2.4 + 0.3, bankD - 0.02, 1.8), AM.ashlar(), x, (hi + 0.3 - 2.4) / 2, (LEAT.z1 + 0.02 + NP.z0) / 2);   // (OVERLAP-3: its back 2 cm in from the bank's)
+      // (OVERLAP-3: its back 2 cm in from the bank's) (SWEEP-318: its front was in the bank's front face, the path side:
+      // FACE out of it; drawn only)
+      { const e = SWEEP318 ? FACE : 0; B.add(sb(0.6, hi + 2.4 + 0.3, bankD - 0.02, 1.8), AM.ashlar(), x, (hi + 0.3 - 2.4) / 2, (LEAT.z1 + 0.02 + NP.z0 + e) / 2, 0, 0, 0, 1, 1, (bankD - 0.02 + e) / (bankD - 0.02)); }
       B.add(sb(0.76, 0.14, bankD + 0.1, 1.2), BM.cap(), x, hi + 0.37, (LEAT.z1 + NP.z0) / 2);
     }
     const clumps = [], r = rng(41);
