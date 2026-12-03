@@ -20,9 +20,9 @@ const TAG = process.env.TAG || 'run';
 const REPORT = process.env.REPORT || `captures/stuck-sweep/${TAG}.json`;
 fs.mkdirSync(path.dirname(REPORT), { recursive: true });
 const MAXMS = +process.env.MAXMS || 60000;
-// AT=x,z MAXR=m: Citadel from one spot only (a patch); V182=1: v182's Dino-Fly shape and boulder put back (the A/B that
+// AT=x,z[,y] MAXR=m: Citadel (or the one area ONLY names) from one spot only (a patch); V182=1: v182's Dino-Fly shape and boulder put back (the A/B that
 // shows the sweep catches the tester's case: SERVE=1 V182=1 ONLY=citadel AT=-53.7,70.6 MAXR=9)
-const AT = process.env.AT ? (([x, z]) => ({ x, z }))(process.env.AT.split(',').map(Number)) : null;
+const AT = process.env.AT ? (([x, z, y]) => ({ x, z, ...(Number.isFinite(y) ? { y } : {}) }))(process.env.AT.split(',').map(Number)) : null;   // (AT=x,z[,y]: y the ground's height to start from, for a raised floor or an isle)
 const MAXR = +process.env.MAXR || 60;
 
 // Measured and left, each with why (tests/fixtures/stuck-sweep-known.json: { trapped: [[area, x, z, why]], notch: [...] },
@@ -93,7 +93,7 @@ if (process.env.PROBE) {
 const res = [];
 for (const a of areas) {
   let r;
-  try { r = await ev(({ id, maxMs, at, maxR, samplesMax }) => SW.area(id, { maxMs, at, maxR, samplesMax }), { id: a.id, maxMs: MAXMS, at: a.id === 'citadel' ? AT : null, maxR: MAXR, samplesMax: +process.env.SAMPLESMAX || 6000 }); }
+  try { r = await ev(({ id, maxMs, at, maxR, samplesMax }) => SW.area(id, { maxMs, at, maxR, samplesMax }), { id: a.id, maxMs: MAXMS, at: a.id === 'citadel' || process.env.ONLY === a.id ? AT : null, maxR: MAXR, samplesMax: +process.env.SAMPLESMAX || 6000 }); }
   catch (e) { r = { id: a.id, err: e.message.slice(0, 200) }; await ev(() => { try { P.settle(); } catch { /* */ } }).catch(() => {}); }
   res.push(r);
   const tr = r.trapped || [];

@@ -127,8 +127,22 @@ const hourly315 = (e, str) => {
 };
 const lampCell315 = (c) => hourly315(c.col, c.str) && [...c.mats].some((m) => !m.userData.keep315);
 const lampMat315 = (m) => { const u = m.userData; return !u.keep315 && (u.lamp315 || u.g315 || hourly315(u.ec315, (u.ec315.r + u.ec315.g + u.ec315.b) * u.e289)); };
+// GUARD-319 (the user, 3.12: every fix holds for the whole game): a builder that writes its glass's strength every frame
+// (the Hamalayi winch line's three lamps, flickering as they swing: winchline.js) wrote over the hour's dimming after the
+// rule had run, so they glowed at noon (tests/feedback-guard.mjs LAMPS, chapters 6-7). Once a builder's write is seen,
+// that glass's strength goes through the hour as it is written: the value written is its strength (e289), shown × the
+// hour's share (f319). Any builder, any area. `?guard319=old` as before.
+export const GUARD319 = !/[?&]guard319=old\b/.test(Q252);
+const HOURLY319 = new WeakSet();
+function hourly319(m) {
+  if (HOURLY319.has(m)) return;
+  HOURLY319.add(m);
+  let v = m.emissiveIntensity;
+  Object.defineProperty(m, 'emissiveIntensity', { configurable: true, enumerable: true, get: () => v,
+    set: (x) => { const u = m.userData; if (u.in319) { v = x; return; } u.e289 = x; v = x * (u.f319 ?? 1); } });
+}
 export function restoreBulbs() {
-  for (const m of DIM289) { const u = m.userData; m.emissiveIntensity = u.e289; if (u.g315) { m.color.copy(u.c315); m.emissive.copy(u.ec315); } }
+  for (const m of DIM289) { const u = m.userData; u.f319 = 1; m.emissiveIntensity = u.e289; if (u.g315) { m.color.copy(u.c315); m.emissive.copy(u.ec315); } }
   DIM289.clear();
 }
 function dayBulbs(A, k) {
@@ -145,8 +159,8 @@ function dayBulbs(A, k) {
     else {
       // (a builder's own write since the rule's last — a window lit again, a lamp switched — is the glass's new strength:
       //  the hour scales that, not the strength found at the scan)
-      if (u.w315 != null && m.emissiveIntensity !== u.w315) u.e289 = m.emissiveIntensity;
-      m.emissiveIntensity = u.w315 = u.e289 * f;
+      if (u.w315 != null && m.emissiveIntensity !== u.w315 && !HOURLY319.has(m)) { u.e289 = m.emissiveIntensity; if (GUARD319) hourly319(m); }
+      u.f319 = f; u.in319 = true; m.emissiveIntensity = u.w315 = u.e289 * f; u.in319 = false;
     }
     DIM289.add(m);
   }
