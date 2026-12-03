@@ -29,11 +29,12 @@ twice, plus 0.1): a placed piece leaves a wall either no gap or room for him.
   moved the shorter way: shut against the wall (at most 0.6 m) or out to 0.92 m, square to the wall or with a step of
   up to 0.3 m along it, if the new spot passes every other rule of the dresser. Else the dresser's next try, else the
   piece is skipped. `W.cityDress.wallMoved` and `wallLog` say what the rule did.
-  - **0 street pieces dropped; 15 of 30 moved.** 11 by 0.03-0.05 m (nine door tubs and two more: invisible),
-    4 visibly: the lane's bench 0.27 m back to the south house's wall, the quay's bench 0.37 m back to the harbour
-    master's shed, a door tub 0.35 m to its house's corner (-57.7, -10.8), the lighthouse junction's signpost 0.24 m
-    north (0.9 m off the copper pipe), plus the info stand 0.12 m and a door tub 0.30 m (-24.4, -19.8), which now takes
-    its designed spot against the terrace edge (the 0.1 m pad had pushed it off). Bins stay where BENCHES-1 put them
+  - **0 street pieces dropped; 15 of 30 moved** (14 by the gap rule, `wallMoved` 14 at HEAD, and 1 by the smaller
+    pad). 9 door tubs by 0.03-0.05 m out (invisible); the info stand 0.12 m out (barely); 5 visibly: the lane's bench
+    0.27 m back to the south house's wall, the quay's bench 0.37 m back to the harbour master's shed, a door tub 0.34 m
+    to its house's corner (-57.7, -10.8), the lighthouse junction's signpost 0.24 m north (0.9 m off the copper pipe),
+    and a door tub 0.30 m (-24.4, -19.8), which now takes its designed spot against the terrace edge (the 0.1 m pad had
+    pushed it off; the pad change, not the gap rule). Bins stay where BENCHES-1 put them
     relative to their benches (they follow the bench). `W.seats` follow the benches (walkrounds' `seatAt` finds them).
   - The signpost's STUCK-SWEEP stretch collider (it closed the 0.68 m to the pipe) is not added when the post stands
     0.9 m off; it would have left a 0.2 m gap to the post.
@@ -87,7 +88,7 @@ another resident at 15.4 s). Brix's round includes the lane's bench, which moved
 The check is flaky in chapter 10 with or without this change; nothing here points at the moved bench.
 
 **Not counted as moved:** the Hamalayi lanterns (2), the well's rocks (3) and the crate (1) are hand-placed and listed
-above. Citadel total: **3 boulders left out, 15 street pieces moved (4-6 visibly), 0 street pieces dropped, 1 crate
+above. Citadel total: **3 boulders left out, 15 street pieces moved (5 visibly), 0 street pieces dropped, 1 crate
 moved, 1 stretch collider no longer added.**
 
 ## 5. Cost
@@ -111,6 +112,12 @@ the same or a few hundred fewer where a boulder is left out. Placement runs once
   Hamalayi gate and the well's far wall changed.
 - Narrow gaps between two small props (a tub and a door's lamp post, 0.28-0.33 m) are left: the rule is about walls,
   and no sweep found them holding him.
+- The boulders' rule measures against the scatter's own blocks (`blockDist`: the houses, the asylum's block and the
+  sewer hatches), not against sheds, stalls, terrace edges or other props; the full Citadel sweep found no boulder
+  wedge against those.
+- "`?stuck320=old` puts back the old placement exactly" is **source only** (each change is a ternary on the switch),
+  backed by the old runs failing at exactly the old wedges and the old full sweep matching. No collider dump of the
+  switch was diffed against 0e94d468.
 
 ## 8. Retest
 
