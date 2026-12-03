@@ -230,6 +230,9 @@ void main() {
 }`;
 // (SKY-279: the dome's program in its place, built from this one; `?sky279=old`: this one)
 const DOME_FS = dome286(SKY261.on && SKY279.on ? dome279(SKY261_FS) : SKY261_FS);   // (VISUAL-286 over either: its rain shafts)
+// (WARM-309: the dome's fragment shader for preset q and the look, as SKY261.sync picks it — warm309.js makes its program
+//  before a preset picked by hand is applied)
+SKY261.fsFor = (q, visual) => (SKY261.on && q !== 'low' && visual !== '1997' ? DOME_FS : SKY_FS);
 
 // ------------------------------------------------------------------------------------------------ the beam
 // two soft cones from the lantern (one draw): brightest at the lamp, fading along their length and towards their

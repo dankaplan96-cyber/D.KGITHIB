@@ -17,11 +17,12 @@ import { cellFor } from './shadowcull.js';
 import { warmPassPrograms, standInLights } from './warmup.js';
 import * as THREE from 'three';
 import { W260 } from './water260.js';
+import { WARM309 } from './warm309.js';   // (`?warm309=old`: the menus' programs left to the commit, as before)
 
 // PERF-167 A (H1: no program compiled in view; the UHD 630's 1.34 s frame at an Auto step): the programs of the profile
 // Auto will apply next are made in idle play, a few objects a frame (PREP_MS at most, at most one new program a frame),
 // for that profile's lamps and shadows, without applying it (renderer.js precompileParts' opts), and a menu commits it
-// only once they are ready. A scene change commits it whenever it comes (its black hold makes what is left).
+// only once they are ready. (WARM-309: the behaviour menu's two portrait programs are made together, in one frame.) A scene change commits it whenever it comes (its black hold makes what is left).
 const PREP_MS = 2, PREP_KINDS = 3;
 const MENUS = new Set(['pause', 'inventory', 'map']);
 
@@ -213,7 +214,20 @@ export class AutoApply {
       let r;
       do { const n0 = list.length; r = P.gen.next(); took(n0); }
       while (!r.done && r.value !== 'program' && performance.now() - t0 < ms);
-      if (r.done) { P.gen = null; P.done = true; P.k = 0; P.n = 1; }
+      if (r.done) { P.gen = null; P.done = true; P.menus = true; P.k = 0; P.n = 1; }
+      return;
+    }
+    // (WARM-309) then the behaviour menu's portraits (their own scene, drawn to the screen: main.js warmMenus), in one
+    // frame (2 new programs on a first change of filter): three keys every program on the shadow filter, so theirs are new
+    // on its first change too. A scene change's commit never made them (its warm-up has no warmMenus): the next pause
+    // commit made them under the pause screen (tests/programs-in-view.mjs, Medium → Medium-lean), or else the menu's
+    // first draw would
+    if (P.menus && WARM309) {
+      P.menus = false;
+      const S = R.shadowStateFor(K), sm = GL.shadowMap, e = sm.enabled, t = sm.type, n0 = list.length;
+      sm.enabled = S.on; sm.type = S.type;
+      try { G.warmMenus?.(); } finally { sm.enabled = e; sm.type = t; }
+      took(n0);
       return;
     }
     // then the sun's depth programs (one per kind of caster: warmup.js), a few kinds a frame, for stand-ins of the scene's

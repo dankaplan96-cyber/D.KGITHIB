@@ -80,11 +80,9 @@ for (const q of ['medium', 'balanced', 'low', 'high']) {
   check(`→ ${q}: picked: stored at once, the picture still ${r.before.rq}'s (renderer, lamps, shadows), no hold`, r.stored === q && r.waiting && !r.held0 && r.after.rq === r.before.rq && r.after.lamps === r.before.lamps && r.after.type === r.before.type && r.after.shadows === r.before.shadows && r.after.gfxQ === r.before.rq, { stored: r.stored, waiting: r.waiting, held: r.held0, before: r.before, after: r.after });
   check(`→ ${q}: every frame drawn while its programs were made (none held), the old preset on show until then`, r.frames > 0 && r.drawn === r.frames && r.held === 0 && r.shownOld && r.frames < 3000, { frames: r.frames, drawn: r.drawn, held: r.held, shownOld: r.shownOld });
   check(`→ ${q}: applied (renderer, ${POOL[q]} lamps, shadows ${q === 'low' ? 'off' : SOFT[q] ? 'PCF soft' : 'PCF'})`, r.end.rq === q && r.end.gfxQ === q && r.end.lamps === POOL[q] && r.end.shadows === (q !== 'low') && (q === 'low' || r.end.type === (SOFT[q] ? 2 : 1)) && r.log?.why === 'ready', { end: r.end, why: r.log?.why });
-  // KNOWN (docs/lba-maturity/WARM-309.md): Low's first switch makes 2 unnamed programs at its commit (keys 244 and 239 long),
-  // not yet identified (likely the sky dome, which Low switches back to today's: sky261.js SKY261.sync) — listed, not failed
-  const known = q === 'low' ? ['(unnamed) [244]', '(unnamed) [239]'] : [], rest = r.atCommit.filter((x) => !known.includes(x));
-  if (r.atCommit.length > rest.length) console.log(`KNOWN → ${q}: made at its commit: ${r.atCommit.filter((x) => known.includes(x)).join('; ')}`);
-  check(`→ ${q}: no program made at its commit, its own step and hold included (all made while it waited; KNOWN listed)`, rest.length === 0, r.atCommit);
+  // (WARM-309 gap 2: Low's first commit made 2 programs — today's sea and sky dome, switched only at the commit; they are
+  //  made while it waits now, warm309.js looks — so no program at any commit is allowed)
+  check(`→ ${q}: no program made at its commit, its own step and hold included (all made while it waited)`, r.atCommit.length === 0, r.atCommit);
   check(`→ ${q}: no program made in view after it`, r.inView.length === 0, r.inView);
 }
 // D: the preset on show picked again while another waits

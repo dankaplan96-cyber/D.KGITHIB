@@ -32,7 +32,7 @@ import { ShadowCull, cellFor, MIN_PX } from './engine/shadowcull.js';
 import { DrawBatch, warmLayers, runFor } from './engine/drawbatch.js';
 import { TEXARRAY } from './engine/texarray.js';
 import { warmShadowPrograms, warmPassPrograms, syncWarm, warmMaterial } from './engine/warmup.js';
-import { PresetWarm } from './engine/warm309.js';   // (WARM-309: a preset's programs made before it is applied; `?warm309=old` as before)
+import { PresetWarm, WARM309 } from './engine/warm309.js';   // (WARM-309: a preset's programs made before it is applied; `?warm309=old` as before)
 import { SKY261 } from './engine/sky261.js';
 import { Input, applyBindings, setKeyScheme, keyFor, keyLabel, REBINDABLE, applyPadBindings, padButtonOf, padDefaultOf, padInfo, padName, PAD_BTN, PAD_REBINDABLE } from './engine/input.js';
 import './game/text/controls90.js';   // (ORDER-90: connecting a pad, its rebinding, its test strip)
@@ -1150,7 +1150,9 @@ class Game {
     const R = this.renderer.renderer;
     // AUTO-QUALITY: the governor's commit knobs (shadow filter, lamps, shadows on/off) take effect here, behind the black:
     // their programs are made by the precompile below (its key changes with them), the depth and pass programs now
-    if (this.state === 'play' && this.autoQ?.commit('scene change')) { this._shadowWarm = true; warmPassPrograms(R, this.renderer.composer); }
+    // (WARM-309: and the behaviour menu's portraits, keyed on the shadow filter too — before, the next pause commit or the
+    //  menu's first draw made them, when Auto's preparation had not: autoapply.js prepare; `?warm309=old`: as before)
+    if (this.state === 'play' && this.autoQ?.commit('scene change')) { this._shadowWarm = true; warmPassPrograms(R, this.renderer.composer); if (WARM309) this.warmMenus(); }
     if (this.testFreeze || !R.compileAsync || this.state !== 'play') return;
     // TITLE-LOAD: the new area's preparation in steps, one per black frame (a hold: nothing is drawn meanwhile; the fade
     // and the loading card stay up and keep moving), each step timed (prepLog): its shadow batches, the texture layers
