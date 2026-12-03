@@ -28,10 +28,15 @@ import { FarCull, BlobBatch, BoxCull, MW, FOGCULL, setFogCull, CASTER_ONLY } fro
 import { BLOBS, PLANT_VIEW, armClearWarm, armClearWarmed } from './engine/rig.js';
 import { LightPool, poolSize, BATTERY_LAMPS } from './engine/lightpool.js';
 import { Q294, MENU_QUALITIES, chipFor } from './engine/quality294.js';   // (QUALITY-294: the Balanced preset; `?quality294=old` without it)
+// AUTO-316 (the user, 3.12: "cancel Auto; I want the default to be Balanced"): Graphics has no Auto chip, a new player starts on
+// Balanced, and one time everyone still on Auto moves to Balanced (a preset picked by hand stays). `?auto316=old`: Auto as before.
+const AUTO316 = typeof location === 'undefined' || !/[?&]auto316=old\b/.test(location.search);
 import { ShadowCull, cellFor, MIN_PX } from './engine/shadowcull.js';
 import { DrawBatch, warmLayers, runFor } from './engine/drawbatch.js';
 import { TEXARRAY } from './engine/texarray.js';
 import { warmShadowPrograms, warmPassPrograms, syncWarm, warmMaterial } from './engine/warmup.js';
+import { PresetWarm, WARM309 } from './engine/warm309.js';   // (WARM-309: a preset's programs made before it is applied; `?warm309=old` as before)
+import { SKY261 } from './engine/sky261.js';
 import { Input, applyBindings, setKeyScheme, keyFor, keyLabel, REBINDABLE, applyPadBindings, padButtonOf, padDefaultOf, padInfo, padName, PAD_BTN, PAD_REBINDABLE } from './engine/input.js';
 import './game/text/controls90.js';   // (ORDER-90: connecting a pad, its rebinding, its test strip)
 import { CameraRig, TALK266 } from './engine/camera.js';
@@ -83,6 +88,7 @@ import { intentOf } from './engine/voiceplan.js';
 import { roomName } from './game/mapdraw.js';
 import { BUILT } from './build-stamp.js';
 import { heartTune, pickBonus, killHeart, regenStep } from './game/hearts243.js';   // (HEARTS-243: hearts per difficulty; ?hearts243=old)
+import { spawnFlask313 } from './game/flask313.js';   // (FLASK-313: one heart on the way to Zeelich's depot; ?flask313=old)
 
 const SAVE_KEY = 'lba3_save_v1'; // (storage key kept stable; the format version lives inside the save)
 const SAVE_VERSION = 6;
@@ -508,6 +514,7 @@ class Game {
       // (SETTINGS-FEW, the user 30.10: "too many settings, and that can cause problems": Edges, Resolution and the frame-rate
       //  limit left Settings; one time, everyone's go back to the tested values, and they stay there)
       if (!(this.settings.qv >= 4)) { Object.assign(this.settings, { res: 'auto', aa: 'msaa', fps: 'auto' }); this.settings.qv = 4; }
+      if (AUTO316 && !(this.settings.qv >= 5)) { if (this.settings.qualityAuto) { this.settings.quality = Q294 ? 'balanced' : 'medium'; this.settings.qualityAuto = false; this.settings.qualityChosenByHand = false; } this.settings.qv = 5; }   // (AUTO-316)
       this.autoQ = new AutoApply(this);
       if (this.settings.qualityAuto) this.settings.quality = this.autoQ.tier();
     }
@@ -922,6 +929,7 @@ class Game {
       if (c.pending || this.pickups.list.some((p) => p.id === c.id) || (this.regionsLive && this.collected.includes(c.id))) continue;
       this.pickups.spawn('crystal', c.x, c.y, c.z, { id: c.id });
     }
+    spawnFlask313(this);   // (FLASK-313: the heart before the depot, once Zeelich is built; once per save)
   }
   crystalSpots() {
     const W = this.world, G = (x, z) => this.physics.groundAt(x, z) + 0.75, mt = this.regions.built('zeelich')?.millTop;
@@ -1148,7 +1156,9 @@ class Game {
     const R = this.renderer.renderer;
     // AUTO-QUALITY: the governor's commit knobs (shadow filter, lamps, shadows on/off) take effect here, behind the black:
     // their programs are made by the precompile below (its key changes with them), the depth and pass programs now
-    if (this.state === 'play' && this.autoQ?.commit('scene change')) { this._shadowWarm = true; warmPassPrograms(R, this.renderer.composer); }
+    // (WARM-309: and the behaviour menu's portraits, keyed on the shadow filter too — before, the next pause commit or the
+    //  menu's first draw made them, when Auto's preparation had not: autoapply.js prepare; `?warm309=old`: as before)
+    if (this.state === 'play' && this.autoQ?.commit('scene change')) { this._shadowWarm = true; warmPassPrograms(R, this.renderer.composer); if (WARM309) this.warmMenus(); }
     if (this.testFreeze || !R.compileAsync || this.state !== 'play') return;
     // TITLE-LOAD: the new area's preparation in steps, one per black frame (a hold: nothing is drawn meanwhile; the fade
     // and the loading card stay up and keep moving), each step timed (prepLog): its shadow batches, the texture layers
@@ -1244,7 +1254,7 @@ class Game {
         this.lightPool.update(this.hero.pos);
         const lights = {};
         this.scene.traverseVisible((o) => { if (o.isLight) { const k = o.type + (o.castShadow ? '+s' : ''); lights[k] = (lights[k] || 0) + 1; } });
-        wkey = [this.room?.id || 'citadel', this.settings.quality, this.settings.visual, R.shadowMap.enabled, R.shadowMap.type, JSON.stringify(lights)].join('|');
+        wkey = [this.room?.id || 'citadel', this.gfxQ(), this.settings.visual, R.shadowMap.enabled, R.shadowMap.type, JSON.stringify(lights)].join('|');
         if (warmed.get(wkey) === R.info.programs.length) return false;
         if (!staged) { T.prepWait = this.renderer.precompile().catch(() => {}).finally(() => { warmed.set(wkey, R.info.programs.length); this.uploadExtras(root, true); }); return false; }
         W = this.renderer.precompileParts([root]);
@@ -1468,11 +1478,11 @@ class Game {
   lampCount() {
     const bat = this.renderer.battery && this.renderer.batteryCuts && !this.renderer.retro;   // (LOOK-FIRST: no battery cut)
     if (this.autoQ?.on()) return this.lampCountFor(this.autoQ.gov.knobs());
-    return poolSize(this.settings.quality, bat);
+    return poolSize(this.gfxQ(), bat);   // (WARM-309: the preset on show)
   }
   // (PERF-167 A: the same for any profile's knobs — Auto's next rung prepared before it is applied: autoapply.js prepare)
   lampCountFor(K) { const bat = this.renderer.battery && this.renderer.batteryCuts && !this.renderer.retro, n = K.lamps; return bat && K.shadows ? Math.min(n, BATTERY_LAMPS) : n; }
-  lampFade() { return this.renderer.battery && this.renderer.batteryCuts && !this.renderer.retro && (this.autoQ?.on() ? !!this.autoQ.gov.knobs().shadows : this.settings.quality !== 'low'); }
+  lampFade() { return this.renderer.battery && this.renderer.batteryCuts && !this.renderer.retro && (this.autoQ?.on() ? !!this.autoQ.gov.knobs().shadows : this.gfxQ() !== 'low'); }
   // what the current preset does, for the benchmark's report
   graphicsConfig() {
     const R = this.renderer, W = this.world;
@@ -1966,7 +1976,7 @@ class Game {
     // (UI-PASS: with no save at all, Continue and Load Game are left out rather than shown dimmed)
     if (id === 'title') { const any = this.anySave(); for (const b of [$('#btn-continue'), $('#btn-load')]) { b.disabled = !any; b.classList.toggle('hidden', !any); } }
     this.screen = id;
-    if (id === 'settings') { if (MENU296) $('#settings .set-page')?.scrollTo?.(0, 0); this.syncSettingsUI(); this.setTabTo(this.setTab || 'game'); }   // (MENU-296: opens at its top, Language selected, More settings as left)
+    if (id === 'settings') { if (MENU296) $('#settings .set-page')?.scrollTo?.(0, 0); try { this.syncSettingsUI(); } catch (e) { console.error('[settings] sync', e); } this.setTabTo(this.setTab || 'game'); }   // (SETTINGS-303, a tester 2.12: Settings once opened as its tabs over an empty panel and took no keys; a reload fixed it. Whatever fails while the rows' words are filled in, the page still opens)   // (MENU-296: opens at its top, Language selected, More settings as left)
     if (id === 'controls' && MENU296) this.syncSettingsUI();   // (MENU-296: the device rows' chips and sliders)
     if (id === 'savegame' || id === 'loadgame' || id === 'expslot') this.buildSlots(id);
     if (id === 'slotconfirm') this.buildSlotConfirm();
@@ -2108,6 +2118,7 @@ class Game {
     // (TESTER-FIXES: the Benchmark tools are for us, not the testers: shown with ?bench or ?dev in the address, or in the
     //  desktop app run from source / with LBA3_DEVTOOLS — desktop/preload.js `dev`; the tools themselves are unchanged)
     { const q = new URLSearchParams(location.search); if (q.has('bench') || q.has('dev') || window.desktop?.dev) document.body.classList.add('dev'); }
+    if (AUTO316) document.querySelector('#settings .seg[data-setting="quality"] [data-v="auto"]')?.remove();   // (AUTO-316: no Auto chip on Graphics)
     document.addEventListener('click', (e) => {
       const b = e.target.closest('button');
       if (!b) return;
@@ -2638,7 +2649,7 @@ class Game {
     this._setHint = hint;
     // (CONTROLS-157: the device in use is marked beside its heading — by words, not a colour)
     document.querySelectorAll('#settings .set-group').forEach((h) => { const on = h.dataset.dev === (this.input.lastDevice === 'pad' ? 'pad' : 'kbd'); h.classList.toggle('in-use', on); const u = h.querySelector('.set-use'); if (u) u.textContent = on ? t('set_grp_use') : ''; });
-    document.querySelectorAll('#settings [data-hint], #controls [data-hint]').forEach((row) => { const h = row.querySelector('.set-hint'); if (h) h.textContent = hint[row.dataset.hint]?.() ?? ''; });
+    document.querySelectorAll('#settings [data-hint], #controls [data-hint]').forEach((row) => { const h = row.querySelector('.set-hint'); if (!h) return; try { h.textContent = hint[row.dataset.hint]?.() ?? ''; } catch (e) { h.textContent = ''; console.error('[settings] hint ' + row.dataset.hint, e); } });   // (SETTINGS-303: one row's line failing leaves the rest)
     this.settingsDesc();
     if (this.screen === 'controls' && MENU296) this.tuneDesc(this.menuButtons()[this.menuSel]);
     this.setup248?.sync();   // (SETUP-248: the same settings on the Quick Setup screen)
@@ -2652,7 +2663,7 @@ class Game {
     const G = new Glyphs(this.input);   // (CONTROLS-157: a pad's LB / RB as glyphs, in the style in use)
     if (it?.classList.contains('set-tabs')) txt = t('set_h_tabs', { k: this.input.lastDevice === 'pad' ? `${G.c('lb')} / ${G.c('rb')}` : `${keyLabel(keyFor('cycle'))} / ← →` });
     else if (it?.classList.contains('set-fold')) txt = t('set_h_fold', { list: [...it.nextElementSibling.querySelectorAll(MENU296 ? '.set-group' : '.set-label')].map((l) => l.textContent).join(', ') });   // (MENU-296: its three groups)
-    else if (it?.dataset.hint) txt = H[it.dataset.hint]?.() ?? '';
+    else if (it?.dataset.hint) { try { txt = H[it.dataset.hint]?.() ?? ''; } catch (e) { txt = ''; console.error('[settings] desc ' + it.dataset.hint, e); } }   // (SETTINGS-303)
     // (HE-LTR: the tab bar's line is a key hint, "{keys}: turn the page": its keys before its words as in English)
     const plain = G.plain(txt);
     if (el.textContent !== plain || el.dataset.k !== txt) { el.dataset.k = txt; if (it?.classList.contains('set-tabs')) el.innerHTML = G.fill(hintLine(txt)); else el.textContent = txt; }
@@ -2878,8 +2889,16 @@ class Game {
       if (this.hero) this.updateObjective();
     }
     if (changed('quality') || changed('qualityAuto')) {
-      this.applyGraphics();
-      if (was.quality) this.warmGraphics();
+      // WARM-309: a preset picked by hand over another picked by hand is applied once its programs are made (warm309.js),
+      // the preset on show drawn meanwhile; otherwise (Auto, loading, the tests' fixed stepping, no parallel compiling,
+      // `?warm309=old`) at once, the frame held for its programs, as before
+      const W = (this.w309 ??= new PresetWarm(this));
+      const shown = W.job ? W.job.from : was.quality;
+      if (!(was.quality && !s.qualityAuto && !was.qualityAuto && !this.testFreeze && !this.preparing && W.begin(shown, s.quality))) {
+        const pend = !!W.job; W.cancel();
+        this.applyGraphics();
+        if (was.quality || pend) this.warmGraphics();
+      }
     }
     if (changed('res')) this.renderer.setAutoRes(s.res !== 'full');
     if (changed('aa')) this.renderer.setAA(s.aa);   // (RENDER-INV: Settings → Edges; Low always uses FXAA)
@@ -2892,7 +2911,7 @@ class Game {
       this.camRig.cut = retro; // 1997: hard cuts between shots, remaster: glide
       this.env.setFogRange(...(retro ? [18, 72] : [45, 190]));
       this.env.waterU.uWaveAmp.value = retro ? 0.3 : 1;
-      W260.setQuality(s.quality, retro);   // (WATER-260: the 1997 look keeps today's sea)
+      W260.setQuality(this.gfxQ(), retro);   // (WATER-260: the 1997 look keeps today's sea; WARM-309: the preset on show)
     }
     if (changed('camera')) this.camRig.setMode(s.camera);
     if (changed('camDist')) this.camRig.setFollowDistance(s.camDist);   // (CAM-FOLLOW: Follow's distance and height)
@@ -2922,6 +2941,12 @@ class Game {
   saveSettings() { store.set(SET_KEY, this.settingsToStore()); }
   // (QUALITY-294: under `?quality294=old` a saved Balanced runs as High but is stored as Balanced, until a preset is picked)
   settingsToStore() { const s = this.settings; return this.q294Kept && s.quality === 'high' && !s.qualityAuto ? { ...s, quality: 'balanced' } : s; }
+  // WARM-309: the preset whose graphics are on show — while a preset picked by hand waits for its programs (warm309.js), the
+  // one before it — for what reads the preset each frame (the lamps' term, the weather's caps, the sky's dome)
+  gfxQ() { return this.w309?.job?.from ?? this.settings.quality; }
+  // (WARM-309: the waiting preset's programs are made: applied, with the warm-up as before — its hold finds them ready)
+  // (the sky dome's program follows the preset — SKY261.sync, each frame — so it is switched before the warm-up, not after)
+  commit309() { this.applyGraphics(); SKY261.sync?.(this); this.warmGraphics(); }
   // the graphics of the preset chosen by hand, or Auto's knobs (engine/autoapply.js)
   applyGraphics() {
     const s = this.settings;
@@ -3948,6 +3973,8 @@ class Game {
     this.autoQ?.frame(real, this._workMs);
     // (PERF-167 A: the programs of the profile Auto applies next, a little each idle play frame: autoapply.js prepare)
     if (this.autoQ && this.state === 'play' && !this.trans && !this.gfxHold && !this.preparing && !this.background && !this.benching && !this.cutscene) this.autoQ.prepare(this.spareMs(2));
+    // (WARM-309: a preset picked by hand, its programs a few a frame until it is applied: warm309.js)
+    if (this.w309?.job) this.w309.step(this.spareMs(4));
   }
 
   // PERF-HIGH: the CPU time a background job (the map built after an arrival) may take in this frame: what the last

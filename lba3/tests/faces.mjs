@@ -50,7 +50,9 @@ for (const n of names) {
 check('F2 each expression sets its brows, lids and mouth (pleased: smile up, eyes narrower; concerned: inner brows up, corners down; annoyed: brows down and in)',
   vals.pleased[0].sm > 0.9 && vals.pleased[0].lid < 0.9 && vals.concerned[0].inf[2] > 0.9 && vals.concerned[0].sm < -0.6 && vals.annoyed[0].inf[1] > 0.9 && vals.curious[0].inf[0] > 0.8 && vals.neutral[0].inf.every((x) => x === 0), vals);
 // the gaze: Zoé looks at Twinsen standing to her side
-const gz = await ev(() => { const z = P.npc('zoe'), h = game.hero; z.rig.setFace('neutral'); z.rig.gazeAt = h.pos.clone().setY(h.pos.y + 1.8); z.rig.gazeT = 5; game.step(0.6); return { gx: +z.rig.gx.toFixed(2), gy: +z.rig.gy.toFixed(2) }; });
+const gz = await ev(() => { const z = P.npc('zoe'), h = game.hero; z.rig.setFace('neutral');
+  // (he stood straight before her, so her eyes had nowhere to go: now 1.6 m to her side and 1.2 m ahead of her, off her axis)
+  { const a = z.angle ?? 0, sx = Math.sin(a + Math.PI / 2), sz = Math.cos(a + Math.PI / 2); h.pos.set(z.pos.x + Math.sin(a) * 1.2 + sx * 1.6, h.pos.y, z.pos.z + Math.cos(a) * 1.2 + sz * 1.6); } z.rig.gazeAt = h.pos.clone().setY(h.pos.y + 1.8); z.rig.gazeT = 5; game.step(0.6); return { gx: +z.rig.gx.toFixed(2), gy: +z.rig.gy.toFixed(2) }; });
 check('F3 the gaze follows a point (Zoé at Twinsen): the iris moves', Math.abs(gz.gx) > 0.05 || Math.abs(gz.gy) > 0.05, gz);
 // a real conversation: Zoé's first line in the yard, then his
 const talk = await ev(() => {

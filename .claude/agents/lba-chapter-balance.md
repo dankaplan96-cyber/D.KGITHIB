@@ -19,3 +19,6 @@ Acceptance: every core chapter has a substantial playable arc, no unresolved ext
 ## Shared contract — mandatory
 Read `docs/lba-maturity/PROJECT_CONTRACT.md` and the current repository instructions before work. This is a task definition, not a claim that the game has been inspected. Inspect the actual current build. Implement fixes and validate them; reports alone do not complete the task.
 Preserve saves, working systems, other agents' edits, English-only concise writing, LBA identity, and performance. Coordinate file ownership with the coordinator. Do not overwrite another active agent's files. Label evidence Played / Automated runtime / Source only / Blocked / Not implemented. Never claim listening, visual review, performance gains or end-to-end completion without evidence. Persist progress and next actions before a context limit. Report concrete blockers and continue independent work. Do not publish or release automatically.
+
+## Standing rule: players' notes stay fixed (GUARD-319)
+New or moved content must leave `SERVE=1 node tests/feedback-guard.mjs` (lba3/) with no FAIL beyond the OPEN rows of the registry, in every chapter it touches. Fix a note at its cause for the whole game, not at the one spot reported, and add its row to `lba3/docs/lba-maturity/FEEDBACK-REGISTRY.md`.

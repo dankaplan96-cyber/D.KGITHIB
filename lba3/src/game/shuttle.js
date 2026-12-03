@@ -42,7 +42,7 @@ function build102(g, landed) {
   const M = SHIP102.M[landed ? 'landed' : 'flying'], P = M.P;
   mat102 ||= new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, metalness: 0.25 });
   glass102 ||= MAT.glow('#5ab0e0', '#1a5a8a', 0.5);
-  lamp102 ||= MAT.glow('#fff2c0', '#ffb040', 1.8);
+  lamp102 ||= MAT.glow('#fff2c0', '#ffb040', 1.8); lamp102.userData.keep315 = true;   // (LAMPS-315: running lights, not a street lamp: lit by day too)
   lampGeo102 ||= sphere(0.12, 8, 6);
   const hull = new THREE.Mesh(M.geo, mat102); hull.castShadow = hull.receiveShadow = true; hull.name = 'shuttleHull'; g.add(hull);
   const glass = new THREE.Mesh(M.dome, glass102); glass.position.y = P.canopy.y; g.add(glass);
@@ -72,7 +72,7 @@ export function esmerShuttle({ landed = true, scale = 1 } = {}) {
   const fin = add(rbox(0.12, H * 0.3, R * 0.5, 0.02), grey, 0, y0 + H * 0.7, -R * 0.55);
   fin.rotation.x = -0.35;
   // running lights round the rim
-  const lamp = MAT.glow('#fff2c0', '#ffb040', 1.8);
+  const lamp = MAT.glow('#fff2c0', '#ffb040', 1.8); lamp.userData.keep315 = true;   // (LAMPS-315: as above)
   for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2 + Math.PI / 8; add(sphere(0.12, 8, 6), lamp, Math.sin(a) * R * 1.0, y0 + H * 0.285, Math.cos(a) * R * 1.0); }
   // legs: four struts with wide pads (landed), or tucked under the hull and a glow beneath (flying)
   for (let i = 0; i < 4; i++) {

@@ -47,6 +47,7 @@ import { cullInstances } from './kit.js';
 import { viewCull } from '../engine/viewinst.js';
 import { buildZeelichLife, zlClear } from './zeelife.js';
 import { roomOcc } from './roomocc.js';
+import { AWNING317, blockGeo, site } from './fittings.js';   // (AWNING-317: the plaza stall's post heads)
 import { buildCisternRise, liftClear } from './zlift.js';
 import { touch } from './story/reach.js';
 import { f58, COVER58 } from './fight58.js';
@@ -1712,7 +1713,19 @@ export function* buildZeelichSteps(scene, physics) {
     const sx = x, sz = z + 9.2, G = new THREE.Group(); G.position.set(sx, Y0, sz); G.rotation.y = Math.PI; group.add(G);
     const SB = new Batch(G);
     const wood = tm('wood', { color: '#c89868' });
-    for (const [px, pz] of [[-1.6, -0.9], [1.6, -0.9], [-1.6, 0.9], [1.6, 0.9]]) SB.add(boxUV(bbox(0.14, pz < 0 ? 2.5 : 2.2, 0.14, 0.03, 1), 1), wood, px, (pz < 0 ? 2.5 : 2.2) / 2, pz);
+    // (AWNING-317: the canopy below: a row of teeth along x (18 cm deep every 0.49 m) tipped 0.24 rad toward +z, at 2.42 m.
+    //  Over the back posts its underside is at 2.507 m (they stopped 7 mm under it, bare), over the front ones at 2.067 m:
+    //  they ran 13 cm up into it. All four now end 3 cm into a bolster laid to the underside there (the tooth's flank and
+    //  the tip), 6 mm under it)
+    if (AWNING317) for (const [px, pz] of [[-1.6, -0.9], [1.6, -0.9], [-1.6, 0.9], [1.6, 0.9]]) {
+      const ta = 0.24, ys = -0.18 * (1.95 - Math.abs(px)) / 0.4875, zs = (pz - ys * Math.sin(ta)) / Math.cos(ta);
+      const yt = 2.42 + ys * Math.cos(ta) - zs * Math.sin(ta) - 0.006, rz = Math.sign(px) * Math.atan(0.18 / 0.4875), bh = 0.06;
+      SB.add(boxUV(bbox(0.14, yt - 0.03, 0.14, 0.03, 1), 1), wood, px, (yt - 0.03) / 2, pz);
+      // (its top: Rx(ta) Rz(rz) applied to its own up, as the batch's YXZ order composes them)
+      SB.add(blockGeo(0.22, bh), wood, px + bh * Math.sin(rz), yt - bh * Math.cos(rz) * Math.cos(ta), pz - bh * Math.cos(rz) * Math.sin(ta), ta, 0, rz);
+      site('zeelich', 'plaza stall post', [px, yt, pz], G);
+    }
+    else for (const [px, pz] of [[-1.6, -0.9], [1.6, -0.9], [-1.6, 0.9], [1.6, 0.9]]) SB.add(boxUV(bbox(0.14, pz < 0 ? 2.5 : 2.2, 0.14, 0.03, 1), 1), wood, px, (pz < 0 ? 2.5 : 2.2) / 2, pz);
     SB.add(boxUV(bbox(3.5, 0.9, 0.7, 0.04, 1), 1), tm('planks', { color: '#d8b090' }), 0, 0.45, 0.7);
     SB.add(boxUV(bbox(3.6, 0.08, 0.85, 0.02, 1), 1), wood, 0, 0.93, 0.7);
     SB.add(boxUV(bbox(3.5, 0.24, 0.05, 0.01, 1), TILE.tiles), glassM(), 0, 0.7, 1.06);

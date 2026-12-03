@@ -1,0 +1,281 @@
+# FEEDBACK-REGISTRY (GUARD-319): every note received, its fix, its reach and its guard
+
+Asked by the user, 3.12: "make sure every note we received was fixed, that the fixes apply in all 16 chapters, and that
+they keep applying". Built on `ccr-c1c2c4b9-dep6ed` at a651d0bd (v217), branch `worktree-agent-aa49caaf9be3d9d0e`.
+The guard suite is `tests/feedback-guard.mjs`; its per-chapter verdicts are at the end of this file.
+Evidence: automated runtime only (SwiftShader). Nobody played these checks; no real GPU; nothing was listened to.
+
+## What is in here, and what is not
+
+- **Cut-off: 23.11 onward.** That is the private tester's round (`TESTER-FIXES.md`, 24.11, and its P115 the day
+  before), every report in the playtest inbox from P115 to P264 (`status.md`), and the notes after P264, which exist
+  only in `CHECKLIST.he.md`, `NEXT-SESSION.md`, the per-task docs and the commit log (1.12-3.12).
+- **Not read for this registry:** P1-P114 (before the cut-off), `docs/lba3-production/BACKLOG.md` and `QA.md`
+  (their items predate the cut-off, except QA's STRIPES-314 entry, which is row 86 here).
+- **Kept out:** inbox rows that are decisions, approvals, questions, releases or orders rather than notes about the
+  game (for example P118, P124, P129, P206, P219-P221, P262, P263).
+- **Names**, as the sources give them. "The tester" or "the pilot tester" is Gleb, the main tester (P193 names him).
+  Peto is the new player of 30.11. Marek and Melanie are the itch beta players of 2.12; their names are only in
+  `CHECKLIST.he.md`, the commits say "a tester". **David:** no note under that name exists anywhere in the repository
+  or the commit log of any branch. If David's notes reached the user directly, they are not recorded and are not here.
+- **file:line** is from today's source (grep of a651d0bd), not from the reports.
+- **Flicker and overlap** notes (z-fighting, surfaces in one plane, a cloth into a barrel) are listed as "in SWEEP-318".
+  Another agent is sweeping that area, and nothing in it was touched here.
+
+## Statuses and scope
+
+- **Scope.** GAME-WIDE means the fix sits in a system every chapter goes through: the picker, physics, the menus, the
+  lamp rule, the voice. SPOT means one place.
+- **FIXED+GUARDED:** fixed, and an automated check fails if it comes back. "Proof" says how we know the check catches it:
+  - *re-proved*: re-run here under the fix's own `=old` switch, and it failed;
+  - *by its suite*: the suite's own report shows it failing without the fix, not re-run here.
+- **FIXED-NOT-GUARDED:** fixed, but no automated check would catch a return. Probe tools under `tools/` are not guards.
+  Many of these are looks: they need eyes or ears, not a script.
+- **SPOT-NEEDS-GENERALISING:** fixed at one place, while the same pattern can recur elsewhere. A plan is given.
+- **OPEN:** not fixed, or no fix found.
+- **USER-DECIDED-KEEP:** the user chose to keep it as it is.
+- **in SWEEP-318:** the flicker and overlap area, handled by SWEEP-318.
+
+## Counts (3.12, after GUARD-319)
+
+**The players' and the user's notes (rows 1-109):**
+
+| Status | Rows |
+|---|---|
+| FIXED+GUARDED | 51 |
+| FIXED-NOT-GUARDED | 43 |
+| USER-DECIDED-KEEP | 7 |
+| in SWEEP-318 | 5 |
+| SPOT-NEEDS-GENERALISING | 2, plus 4 rows that are fixed and carry it as a second status (46, 56, 64, 77) |
+| OPEN | 1 (row 75, the robe's blue glow) |
+
+Many of the FIXED-NOT-GUARDED rows are looks or sounds, which need eyes or ears rather than a script.
+
+**Found by the guard (rows 110-113):**
+- 4 FIXED+GUARDED: the winch lamps lit at noon (game-wide); the wedges in chapter 1's well, chapter 2's (and 10's)
+  Citadel and chapter 7's observatory (STUCK-320, `docs/lba-maturity/STUCK-320.md`).
+
+## The private tester's round (TESTER-FIXES.md, 24.11; the 0.50.0 build)
+
+| # | When · who | What they saw | Fix (file:line · switch) | Scope | Guard | Status |
+|---|---|---|---|---|---|---|
+| 1 | 23-24.11 · the tester (with P115) | E took the person beside a thing (Zoé before the tap, Mira or Gilbert at the well); a tapped key dropped the walk to a use | FACE-PICK `src/main.js:3128` (`facingPick`, from `findInteractable` :3116); STEER-HOLD `src/game/actors.js:149` · no switch | GAME-WIDE | `interact-pick.mjs` A-F and its sweep E1 (every fixture's stars). Proof by its suite: the sweep counts what the ranking alone gave ("before"). **feedback-guard EPICK** reaches a star's thing in chapters 2, 4, 5 and 11 only; in the other chapters it is N/A (no star's thing in reach from the rings) | FIXED+GUARDED |
+| 2 | 24.11 · the tester | Three Benchmark buttons in the pause menu | `index.html:127` (`dev-only`), `css/style.css:621`, `src/main.js:1998` (`?bench` / `?dev`) | GAME-WIDE | `tester-fixes.mjs` A1-A2; **feedback-guard MENU** (no Benchmark row, every chapter) | FIXED+GUARDED |
+| 3 | 24.11 · the tester | Quit Game ignored a click the moment the title appeared | `index.html` (title hidden until ready; `desktop` class set before first paint) | GAME-WIDE (title) | `tester-fixes.mjs` B1-B2 (a stand-in for Electron) | FIXED+GUARDED |
+| 4 | 24.11 · the tester | Modern controls: a throw from a plate never banked | `src/game/combat.js` `aimDir`, `src/main.js:3606` `aimPlate()` | GAME-WIDE (all 5 plates: ch. 15-16) | `tester-fixes.mjs` C1-C4. Proof by its suite: before 0.91 rad off the line, after 0.00 | FIXED+GUARDED |
+| 5 | 24.11 · the tester | Brix, Garrick and Dot opened the talk box for one-liners | `src/game/walkers.js` remark rule (3 sentences, about 90 characters) | GAME-WIDE (every minor resident) | `overhead-remarks.mjs` A13, A15 | FIXED+GUARDED (their longer story-state lines still open the box, by the rule) |
+| 6 | 24.11 · the tester | In the talk with Zoé his arm drew see-through over the fence | `src/main.js:141` `SIL_OFF`, `:1941` (`setState`) | GAME-WIDE | `tester-fixes.mjs` D1; **feedback-guard TALKSIL** on each chapter's body | FIXED+GUARDED |
+| 7 | 24.11 · the tester | The shop's door sill under the ground | P113 `town.js` `doorLift` / `terraceOf` | SPOT; worldfit checks every Citadel door | `worldfit.mjs` | FIXED+GUARDED (worldfit lists, does not judge, the desert School's mask door 0.25 m under the sand) |
+| 8 | 24.11 · the tester | The merged wall relief: overlaps | overlap-sweep, citadel-structures, worldfit | — | — | in SWEEP-318 |
+| 9 | 24.11 · the user's pick | The Zeelich depot's Grobo guard too hard | `src/game/guards.js:41` `GUARD_TUNE`, `src/game/story/chapter2.js:60` `ZGUARD_TUNE` (only `zguard1`) | SPOT (one guard, by design) | `depot.mjs`, `combat.mjs` pass; neither pins the softer values | FIXED-NOT-GUARDED. Plan: one check in `depot.mjs` that `zguard1`'s tune is `ZGUARD_TUNE` |
+
+## The playtest inbox (P115-P264, 23.11-1.12): the user's reports, the pilot tester (Gleb), the new player (Peto)
+
+| # | When · who | What they saw | Fix (file:line · switch) | Scope | Guard | Status |
+|---|---|---|---|---|---|---|
+| 10 | P119 24.11 · user | The opening film: the hands and Arthur's rocking | OPEN-HANDS (a still `lean` pose), P122 notebook without hands | SPOT (film) | none (a look) | FIXED-NOT-GUARDED |
+| 11 | P120/126/131/134 24-25.11 · user | Zoé's hair and head shape | ZOE-HAIR, ZOE-HEAD-2..4 (`characters.js` `zoehead`) | SPOT (one model) | `zoe-hair-look.mjs`, `twinsen-zoe-look.mjs` (pictures) | FIXED-NOT-GUARDED (a look; the user's picks) |
+| 12 | P121 24.11 · user | Rock outcrops pushed into each other and into the wall | ROCKS (`rocks.mjs` rules), overlap sweep rock-vs-masonry | GAME-WIDE | `rocks.mjs`, `overlap-sweep.mjs` | in SWEEP-318 (overlap) |
+| 13 | P122/P123 24.11 · user | Twinsen's hand too small; a sleeve inside the tunic | hands back to v154; one sleeve (`?sleeve=old`) | SPOT (his model; hair untouched) | `char-form.mjs` (pictures) | USER-DECIDED-KEEP (v154 hands, sleeve A) |
+| 14 | P130 25.11 · user | Twinsen on the pier in the opening film | `story/opening.js` `twSpot` at that cut | SPOT | `opening.mjs` | FIXED-NOT-GUARDED (no check of where he stands in that shot) |
+| 15 | P132 25.11 · user | Walls look flat | DEPTH-LOOK painted relief, on by default | GAME-WIDE | `depth-1.mjs` (pictures) | FIXED-NOT-GUARDED (a look) |
+| 16 | P135/136/140/149 26-27.11 · user | Paths cut off mid-way, a kerb stops by a lamp | PATHS-135/136/140/140B and the lamp corner (FIXES-28-11) | GAME-WIDE (every outdoor area) | `path-ends.mjs` (fails on any END/GAP outside its known list) | FIXED+GUARDED (by its suite; the world is the same in every chapter) |
+| 17 | P137 26.11 · user | 30 fps looks bad | FPS60-AUTO; then AUTO-316 (`src/main.js:32` `?auto316=old`: Balanced default, no Auto) | GAME-WIDE | `fps60-auto.mjs`, `auto316.mjs` | FIXED+GUARDED |
+| 18 | P142 26.11 · user | Flicker on the kitchen wall behind Zoé; "in the whole game" | FLICKER-142 | GAME-WIDE | `interior-flicker.mjs` | in SWEEP-318 |
+| 19 | P150 27.11 · user | The square's statue: an obscene shape from the square | the arm at his side (`statue.js`) | SPOT | `statue-150.mjs` | FIXED+GUARDED |
+| 20 | P151 27.11 · user | A face sank into the head for a moment | CHARS-175's face pass ("the faces do not sink: 0%") | GAME-WIDE (every look) | `face-attach.mjs` | FIXED-NOT-GUARDED (not confirmed here that the suite measures the sink under talk expressions) |
+| 21 | P152 27.11 · user | Chapter 2: talking with Gilbert, who is not there | P152: Gilbert and Mira stay for the lines; an absent speaker plays off-screen and logs `[talk]` (`story/base.js:69`) | GAME-WIDE (every `say`) | `chapter2.mjs`; **feedback-guard TALKS** (no `[talk]` line in any chapter) | FIXED+GUARDED |
+| 22 | P153/P161/P163 27-28.11 · user | Robotic voices; the same line sounding different | VOICES-161, then real dubbing (DUB-ALL) | GAME-WIDE | `voice-161.mjs`, `dub-all.mjs` | FIXED+GUARDED |
+| 23 | P154/P164 28.11 · user | Arthur both in the house and by the pond; his radio call never came | `src/game/story/wave4.js:87` `boatOpen` waits for the call | SPOT | `chapter1.mjs` 33/33 | FIXED+GUARDED (by its suite). Generalising plan: the unmerged game-wide one-place guard (branch `worktree-agent-a807fdb648c0770b7`) |
+| 24 | P155 28.11 · user | A black square flickering on the left | `src/engine/renderer.js:446` (the bloom's input made finite) | GAME-WIDE | none here (real GPU only; the local agent's 120 s scan) | FIXED-NOT-GUARDED (hardware) |
+| 25 | P156 28.11 · user | Title music late on itch | `src/engine/music.js:83` `prefetchTitleMusic` | GAME-WIDE (title) | `title-music.mjs` | FIXED+GUARDED |
+| 26 | P162 28.11 · user | Crates and doors need an exact stance | REACH-274 (`src/main.js:134`), P190's along-the-object reach | GAME-WIDE | `reach-approach.mjs`, `reach274.mjs`; **feedback-guard EPICK** rings 1.0-2.2 m round every star | FIXED+GUARDED |
+| 27 | P165 28.11 · user | FPS drops on the gaming PC | PERF-200, CPU-RELIEF, ZEE-300; ORDER-114: 60 fps on the GTX 1050 | GAME-WIDE | real GPU only (the local agent) | FIXED-NOT-GUARDED (hardware) |
+| 28 | P166 28.11 · user | Zoé's room too bright | the pump room darker (`src/game/pumproom.js:31` `?pump277=old`) | SPOT | none | FIXED-NOT-GUARDED (a look) |
+| 29 | P168/P169 28.11 · Peto | Characters look plastic; low-poly in close shots | CHARS-168, CHARS-SOFT (gentle) | GAME-WIDE | pictures | USER-DECIDED-KEEP (the gentle form, approved 29.11) |
+| 30 | P172 28.11 · the pilot tester | The pause menu soft-locked in the cellar | `src/main.js:128`, `:1924` (a state change waits for Resume), `css/style.css:11` | GAME-WIDE | `pause-anywhere.mjs`; **feedback-guard MENU** (Esc, Settings, back, Resume in each chapter) | FIXED+GUARDED |
+| 31 | P175/176/177/183 28.11 · the pilot tester | Quetch, Rabbibunny, Grobo, Wannie proportions; Arthur's design | CHARS-175 (all rows approved), ORDER-96 clothes | GAME-WIDE (the cast) | pictures | FIXED-NOT-GUARDED (a look, approved) |
+| 32 | P178 28.11 · the pilot tester | Too many NPCs | the middle way: a quarter fewer generic walkers | GAME-WIDE | `world-consistency.mjs` guards a minimum, not this cut | FIXED-NOT-GUARDED |
+| 33 | P179/P180 28.11 · the pilot tester | More of LBA2's named NPCs and interiors | NPCS-179 (12 + Old Tim, Gleb), #72 shops and homes | content | `wave4.mjs` and others | FIXED-NOT-GUARDED (content added; nothing to regress) |
+| 34 | P181/P185 28.11 · the pilot tester | Script: introduce the Project; "twelve years" in the LBA1 cell | DIALOGUE-181; `src/game/text/common.js:17` "All these years" | GAME-WIDE (text) | `dialogue-check.mjs` (keys, Hebrew), no check of the chronology | FIXED-NOT-GUARDED |
+| 35 | P182/P189/P190 28.11 · the pilot tester | Four puzzles he could not solve; Brosk's jar filled from one spot only | PUZZLES-182 hints; `src/game/story/steam.js:114` `c5fill` along the rim; STUCK-190: 8 actions along their object, second and third hints | GAME-WIDE (the pattern) | `puzzles-182.mjs` 20/20, `chapter5.mjs`, `reach-approach.mjs` | FIXED+GUARDED |
+| 36 | P186/P212 28-29.11 · tester, then user | Make the run like LBA's; then "too bouncy, back to the old one" | the previous run is the default (`?run186=new`) | GAME-WIDE | — | USER-DECIDED-KEEP |
+| 37 | P188 28.11 · the pilot tester | The first cutscene should be special | the cold open, the notebook frame | SPOT (film) | `opening.mjs` | FIXED-NOT-GUARDED (a look) |
+| 38 | P191 28.11 · the pilot tester | Let Twinsen run faster | vehicles instead (the user) | — | `vehicles2-191.mjs`, `cart-191.mjs` | USER-DECIDED-KEEP (no faster run) |
+| 39 | P192/P196/P207 28-29.11 · the pilot tester | The hangar's hatch unclear; the glider's cover from one tiny spot; Hesk "meet me in the hangar" | `steam.js:213` objective; `desertlife.js:20` `alongPoint` (reach along wing and fuselage); P207 Hesk's step-in-hand lines | GAME-WIDE (edge reach) / SPOT (lines) | `chapter5.mjs` | FIXED+GUARDED (reach) / FIXED-NOT-GUARDED (Hesk's lines) |
+| 40 | P195 29.11 · the pilot tester | Stuck over an hour in the Water Gardens | FIX-195 (teach, readable board, glints, three hints) | SPOT + patterns G-I | `exp-ballastra.mjs`, `gardens-flow.mjs` | FIXED+GUARDED |
+| 41 | P197/P238 29-30.11 · the pilot tester | The Hamalayi winch showed no prompt until a reload; the lift up from the bottom | `actors.js` walkTo/act cancel; `hamlift.js:1` HAMALAYI-238 | GAME-WIDE (26 places, the cancel) | `guard-lint.mjs` (source check of every story `busy` + `handTo`), `hamalayi-238.mjs` | FIXED+GUARDED |
+| 42 | P198 29.11 · the pilot tester | The snow jumps with Twinsen | `src/engine/environment.js:463` (world-anchored flakes, rain, dust) | GAME-WIDE | none found | FIXED-NOT-GUARDED. Plan: in `weather.mjs`, a jump with snow on; the flakes' world positions do not move with him |
+| 43 | P204 29.11 · user | Crystals in near-black surroundings | the brighter night and cave pass (sheet-4) | GAME-WIDE | pictures | FIXED-NOT-GUARDED (a look) |
+| 44 | P211 29.11 · the pilot tester | Tralu's cave feels empty | TRALU-211 side quest | SPOT | `tralu-211.mjs` | FIXED+GUARDED |
+| 45 | P213 29.11 · user | No Load Game in the pause menu | Load Game with a confirm | GAME-WIDE | `saveslots.mjs`; **feedback-guard MENU** (the button in every chapter) | FIXED+GUARDED |
+| 46 | P218 30.11 · the tester | Chapter 14: Baldino's plan never replayed after a cut-short load; the mill door from the stair-stones | `src/game/story/network.js:206`, `keysclover.js:237` | SPOT | `stuck218.mjs` (passes with the fix, fails without, by its suite) | FIXED+GUARDED · SPOT-NEEDS-GENERALISING: plan below (P-A) |
+| 47 | P223/P256 30.11 · user, Peto | Twinsunian at the start and in Baldino's house; "the WHOLE game dubbed" | DUB-ALL (every line in `src/` scanned); the last 404 lines dubbed 3.12 | GAME-WIDE | `dub-all.mjs`, `duball-271.mjs` | FIXED+GUARDED |
+| 48 | P224 30.11 · user | "Still can't climb the step" under the tavern | `src/game/sewers.js:232` STUCK-230 (treads overlap their neighbour); WORLD-SENSE swept every step meeting edge to edge | GAME-WIDE | `sewer-steps.mjs`, `world-sense.mjs` | FIXED+GUARDED |
+| 49 | P228 30.11 · user | Under the Project's pipe only his outline shows | `src/engine/camera.js:238` (`?pipecam=0`) | GAME-WIDE (every marked pipe) | `pipecam.mjs` | FIXED+GUARDED |
+| 50 | P229 30.11 · user | Signs he walks through | `signcol` (`citydress.js:23`, `hamalayi.js:47`, `island.js:27`) | GAME-WIDE (every sign census) | `world-sense.mjs` (signs) 15/15 | FIXED+GUARDED |
+| 51 | P232 30.11-1.12 · user | The well lid: two halves, then folding to the far side | `src/game/story/prologue.js:42` (LID-HALVES) | SPOT | `well-71.mjs`, `puzzles206.mjs` | FIXED+GUARDED |
+| 52 | P233 30.11 · user | Things standing on each other; the jukebox | WORLD-SENSE; the jukebox (`story/jukebox.js`) | GAME-WIDE | `world-sense.mjs`; `place-scan.mjs` fails on 4 Esmer base findings, the same under `=old` | FIXED+GUARDED (world-sense) · the 4 place-scan findings: in SWEEP-318 (overlap) |
+| 53 | P234(1) 30.11 · Peto | Stuck by the Dino-Fly, the camera spinning | `src/game/dinofly.js:241` (DINOFLY-STUCK); NOTCHES-275 chamfers game-wide | GAME-WIDE (wedges) | `dinofly-stuck.mjs` (BEFORE=1 the A/B), `stuck-sweep.mjs`; **feedback-guard STUCK** | FIXED+GUARDED |
+| 54 | P234(2)/P235 30.11 · Peto, user | No way to the menu: Esc only leaves fullscreen | `src/main.js:2194` (leaving fullscreen opens the menu), the ≡ button (MENU-BTN) | GAME-WIDE | `menus.mjs`; **feedback-guard MENU** | FIXED+GUARDED |
+| 55 | P234(3) 30.11 · Peto | A black square once a minute | ORDER-97: the sun's glow at the horizon (`sky261.js`) | GAME-WIDE (sky) | real GPU only | FIXED-NOT-GUARDED (hardware) |
+| 56 | P237 30.11 · the tester | Chapter 14: no Mira, no way to the valves | `src/game/story/network.js:181`, `netline.js:99` | SPOT | `stuck237.mjs` 3/3 | FIXED+GUARDED · SPOT-NEEDS-GENERALISING: plan P-A |
+| 57 | P239 30.11 · Peto | The asylum's wall walk: "I cannot jump back" | `src/game/lba1places.js:29` (a way back) | SPOT; the pattern (a drop with no way back) is in the stuck sweep's reach | `asylum-239.mjs`, `stuck-sweep.mjs` | FIXED+GUARDED |
+| 58 | P240 30.11 · the tester | People pop in close by | `src/game/popin240.js:29` (`?popin240=old`) | GAME-WIDE | `popin240.mjs` | FIXED+GUARDED |
+| 59 | P241/P242 30.11 · Peto, user | Stuck in a crystal room; "nobody gets stuck anywhere in the whole game" | STUCK-SWEEP; NOTCHES-275 and STUCK-282/285/287/288/111/301 (`src/engine/physics.js:8-28`, each with its `=old`); the I'm-stuck button removed (the user) | GAME-WIDE | `stuck-sweep.mjs` (every area, known list); **feedback-guard STUCK** (patches round him and the stars, every chapter) | FIXED+GUARDED (the known list's open wedges stay listed in `STUCK-SWEEP.md`). The guard found 3 more that the new-game sweep never sampled: rows 110-112, fixed by STUCK-320 |
+| 60 | P243 30.11 · Peto | Too few hearts, nearly dying on Gentle | `src/game/hearts243.js:4` (`?hearts243=old`) | GAME-WIDE | `hearts243.mjs` A/B | FIXED+GUARDED |
+| 61 | P244 30.11 · user | The screen jumps at the lift's end | `src/engine/camera.js:68` (`?liftcam244=old`), every lift | GAME-WIDE | `liftcam244.mjs` | FIXED+GUARDED |
+| 62 | P245/P261 30.11-1.12 · user | Richer skies | SKY-261/279 | GAME-WIDE | `sky261.mjs` | USER-DECIDED-KEEP (2.12: "the sky stays as it is") |
+| 63 | P246/P247 30.11 · user | A Franco's head looks detached; Twinsen's mouth from the side | ORDER-112, ORDER-113 (the local agent, approved) | GAME-WIDE (every Franco) / SPOT | pictures | FIXED-NOT-GUARDED (a look) |
+| 64 | P250/P251/P254 30.11 · the tester | Crystal galleries: stones too small, the 3rd covered by a pillar | `src/game/underground.js:1352` (stones 0.65 → 0.85 m, filler stones, the pillar turns to glass) | SPOT | `chapter3.mjs` (the galleries) | FIXED+GUARDED · SPOT-NEEDS-GENERALISING (a pillar hiding a jump target): plan P-B |
+| 65 | P252 30.11 · user | Lamp light like a painted disc | LAMP-252 real lamp light | GAME-WIDE | `lamp-fade.mjs` | FIXED+GUARDED |
+| 66 | P253 30.11 · Peto | The UFO is ugly | the new shuttle (ORDER-102) | SPOT | pictures | FIXED-NOT-GUARDED (a look) |
+| 67 | P255 30.11 · user | The well: Sendell's talk came without waking the crystals | `src/game/story/well71.js:89` (`?wellnodes=old`) | SPOT | `well-71.mjs` | FIXED+GUARDED |
+| 68 | P257 30.11 · test round | Chapter 16's lock: E went to Vesk, no retry | `src/main.js:3133` LOCK-252 (a `firm` prompt keeps the key) | GAME-WIDE (the rule) | `chapter3.mjs` 56/56 (by its suite). feedback-guard EPICK is N/A in chapter 16 (no star in the fixture's room), so it does not guard this | FIXED+GUARDED |
+| 69 | P258 30.11 · the tester | Is the drone boss immortal; Vesk's choice unclear | the bleed hint at 10 s, the objective names the valve, the choice reworded | SPOT | `chapter3.mjs` | FIXED-NOT-GUARDED (no check of the hint's timing) |
+| 70 | P259 30.11 · the tester | Talk to Vesk after the ending | VESK-CELL | SPOT | `vesk-cell.mjs` | FIXED+GUARDED |
+| 71 | P264 1.12 · a report | Fullscreen, out, in again: black screen | `src/main.js:2202` (a lost WebGL context recovers through Continue) | GAME-WIDE | none found | FIXED-NOT-GUARDED. Plan: `display.mjs` loses the context (`WEBGL_lose_context`) and checks Continue |
+
+## After P264 (1.12-3.12): the user's photos, the itch beta players (Marek, Melanie), Peto, the local agent's playthroughs
+
+| # | When · who | What they saw | Fix (file:line · switch) | Scope | Guard | Status |
+|---|---|---|---|---|---|---|
+| 72 | 1.12 · user | Talking to Lulu in the square played the boats scene | v196 "Lulu's race only at the pond" | SPOT | `wave4.mjs` (not confirmed to check this) | FIXED-NOT-GUARDED |
+| 73 | 1.12 · user | The children sound adult | KIDVOICE-270 re-cast; DUB 3.12 | GAME-WIDE (child speakers) | none (listening) | FIXED-NOT-GUARDED |
+| 74 | 1.12 · user | Stripes round Twinsen's head in close talk shots | v195: no outline stripes in close shots (CHAR-SHARP's outline faded near the lens) | GAME-WIDE | none | FIXED-NOT-GUARDED |
+| 75 | 1.12 · user | A floor-length robe fading into blue glow, feet gone | no fix found in the log | — | — | OPEN (unconfirmed; suspects in NEXT-SESSION.md: POPIN-240's dissolve, ORDER-96's clothes) |
+| 76 | 1.12 · user | Talks start with a delay | `src/engine/voice.js:762` (`?talkdelay268=old`) | GAME-WIDE | `talkdelay-268.mjs` | FIXED+GUARDED |
+| 77 | 1.12 · user | Vesk's harbour speech shot cluttered | v195 clearer talk shots | SPOT | none | FIXED-NOT-GUARDED · SPOT-NEEDS-GENERALISING: plan P-C |
+| 78 | 1.12 · user | The deep water's painted streaks | WATER-265 | GAME-WIDE | `water260.mjs` | FIXED-NOT-GUARDED (a look) |
+| 79 | 1.12 · user | The Dino-Fly's loose harness pieces | `src/game/dinofly.js:109` (`?tack266=old`) | SPOT | none | FIXED-NOT-GUARDED |
+| 80 | 1.12 · user | The ticket kiosk's awning meets his head | kiosks 35 cm taller (`citydress.js:124`), every kiosk | GAME-WIDE (kiosks) | none | FIXED-NOT-GUARDED |
+| 81 | 1.12 · user | A Zeelich hooded head; the floating isle | CHARS-276 cloth hood; ORDER-105 | SPOT | pictures | FIXED-NOT-GUARDED (a look) |
+| 82 | 2.12 · user | Doran asleep at the pier turns to Twinsen | sleepers keep still, LBA1's Zzz | GAME-WIDE (sleepers) | none | FIXED-NOT-GUARDED |
+| 83 | 2.12, 3.12 · user (photos) | Street lamps lit by day ("again a lamp lit in the morning") | LAMPDAY-289 `src/engine/lightlamps.js:94`; LAMPS-315 `:109`, `off315` `:473` (`?lamps315=old`, `?lampday289=old`) | GAME-WIDE (every open-air lamp, builders' lights adopted); generalised here, row 113 | **feedback-guard LAMPS**: an open census at noon in every chapter's open air (chapters 2-13). Re-proved: with `QUERY=lamps315=old` chapter 2 FAILS (the square's builder lights at 6 and 14.4, the harbour's and the spaceport's warm glass); with the defaults it passes | FIXED+GUARDED |
+| 84 | 2.12 · user | Chapter 1's third crystal not hit; a save before Sendell's call lost the chapter | `src/game/interiors.js:1195`, `story/prologue.js:1168`, `wellworks.js:16` (`?ch1291=old`) | SPOT | `well-71.mjs` 31/31, `chapter1.mjs` 36/36 | FIXED+GUARDED · the save-mid-scene part: plan P-A |
+| 85 | 2.12 · user | Mira's hands small; the people's outline | HANDS-292 (`?hands292=old`), CONTOUR-293 (`?contour293=old`) | GAME-WIDE (that family; every outline) | pictures | FIXED-NOT-GUARDED (a look, the user's picks) |
+| 86 | 2.12, 3.12 · user | Striped flicker in the house; window light on the rug | STRIPES-314 (`src/engine/lightspec.js:394`, `?stripes314=old`) | GAME-WIDE | — | in SWEEP-318 |
+| 87 | 2.12 · user | The Strainer Tick: why fight and how to win | `src/game/story/well71.js:606` TICK-290 | SPOT | none | FIXED-NOT-GUARDED |
+| 88 | 2.12 · user | Freezes in chapter 3 on Zeelich | ZEE-300 (`src/engine/shadowcache.js:28`, `?shadow300=old`); ORDER-114: the freezes were a benchmark run beside the game | GAME-WIDE | real GPU only | FIXED-NOT-GUARDED (hardware) |
+| 89 | 2.12 · user | Simpler settings and menus | MENU-296 (`src/game/menu296.js:16`, `?menu296=old`) | GAME-WIDE | `menus.mjs` 67/67 | FIXED+GUARDED |
+| 90 | 2.12 · Peto (via the user) | Gleb's nudge in Twinsunian; Doran's snore | `src/engine/voice.js:724` (`?gleb299=old`); the snore read unvoiced | GAME-WIDE (lines built at run time) | `dub-all.mjs` covers fixed lines only | FIXED-NOT-GUARDED |
+| 91 | 2.12 · Peto | The pliers in the inventory in pieces | `src/game/itemlook.js:25`, `asylumhostel.js:132` (`?props300=old`) | SPOT | none | FIXED-NOT-GUARDED |
+| 92 | 2.12 · Peto | The loft barrel's linen clipping and flickering | the linen moved | SPOT | — | in SWEEP-318 |
+| 93 | 2.12 · Peto | A two-GPU laptop on built-in graphics | `src/game/gpuhint297.js:6` (`?gpuhint297=old`) | GAME-WIDE | none | FIXED-NOT-GUARDED |
+| 94 | 2.12 · Peto | "The elephant started shaking fast"; spinning at a stop | `src/game/walk298.js:20` (`?walk298=old`), the calm turn (v211) | GAME-WIDE (every resident) | `walk298.mjs` (A/B with `WALK298=old`, by its suite). feedback-guard WALK (20 s near residents, every chapter that has them) is a cheap repeat; it did **not** fail under `QUERY=walk298=old` in chapter 2, so it alone proves nothing | FIXED+GUARDED (by `walk298.mjs`) |
+| 95 | 2.12 · Marek | "Classic: tank controls": the movement and camera lines unclear | plain lines in Settings and Quick Setup (68b1b21f) | GAME-WIDE (text) | `dialogue-check.mjs` (Hebrew present) | FIXED-NOT-GUARDED (wording) |
+| 96 | 2.12 · Melanie | "Some characters talk in another language, Chinese maybe" | VOICE-302 `src/engine/voice.js:766` (an undubbed line is silent, never the babble; `?voice302=old`) | GAME-WIDE | none | FIXED-NOT-GUARDED. Plan: a check that plays an undubbed line under Real English and asserts silence, in `voice-2.mjs` |
+| 97 | 2.12 · Melanie | The Strainer Tick fight: what to do | `src/game/story/well71.js:22` (`?tick302=old`) | SPOT | none | FIXED-NOT-GUARDED |
+| 98 | 2.12 · Marek | An invisible wall in the harbour: "moving forward I'm stuck; a jump gets me over" | `src/game/island.js:769` (`?harbour304=old`): the wall top as a floor at the land's level | SPOT; **generalised as a detector here** (feedback-guard TROUGH: every standable brick's edge where the land is a step up and his move refuses it) | **feedback-guard TROUGH**, in every outdoor chapter's area within 260 m. Re-proved: with `QUERY=harbour304=old` chapter 2 FAILS at the trading house's south face, (-116.57, 52.55) and (-115.55, 52.55), wall top 1.62 against land 1.80; with the defaults it passes in chapters 2-13 | FIXED+GUARDED (the detector is the generalisation; nothing else found) |
+| 99 | 2.12 · user | A thin fence round the whole area | `src/game/island.js:826` (`?fence305=old`) | SPOT | none | FIXED-NOT-GUARDED (a look, nothing to regress) |
+| 100 | 2.12 · found by the harbour worker | A black band under the platform | `src/game/island.js:803` (`?wall306=old`): the face moved out over the bank | SPOT | none | SPOT-NEEDS-GENERALISING: plan P-D |
+| 101 | 2.12 · Marek | Nell's chalk board shows its back to the quay | `src/game/story/wave5.js:58` (`?easel304=old`) | SPOT | none | SPOT-NEEDS-GENERALISING: plan P-E |
+| 102 | 2.12 · Marek | Twinsen's pupils over the eyelid when facing a tall person | `src/engine/rig.js:477`, `src/game/characters.js:1785` (`?eyes304=old`) | GAME-WIDE (every rigged eye) | `tools/eyes304-probe.mjs` (a probe, not a guard) | FIXED-NOT-GUARDED |
+| 103 | 2.12-3.12 · Marek, then the user | "The storefront awnings do not match the poles"; poles through the cloth; "for ALL elements of this kind" | AWNING-304 `src/game/town.js:19`; AWNING-317 `src/game/fittings.js:6` (`?awning317=old`) at every pole-meets-cover joint found | GAME-WIDE (the joints found) | `camcover.mjs` 12/12, `world-sense.mjs` 15/15: neither checks a pole through cloth | FIXED-NOT-GUARDED. Plan P-F |
+| 104 | 2.12 · Marek | The settings panel empty after a manual save | not reproduced; a safety net for an empty Settings | GAME-WIDE | **feedback-guard MENU** (Settings has its rows in every chapter) | FIXED+GUARDED (not reproduced) |
+| 105 | 2.12 · the local agent (PIER-301) | The pier pocket still holds him in Normal | `src/engine/physics.js:27` (`?stuck301=old`) | SPOT (the last net) | `tools/pier-pocket-probe.mjs` only; the stuck sweep's known list | FIXED-NOT-GUARDED (feedback-guard STUCK patches do not reach that pocket) |
+| 106 | 2.12-3.12 · the local agent's playthrough (PLAY-101, ORDER-110) | The spaceport ship covers half the view; the goal panel faint in dark rooms; the third crystal swallowed a press; a freeze on the first preset switch | PORT-312 (`src/game/travel.js:69`), HUD-310 (`src/game/hud310.js:8`), NODE-308 (`src/game/combat.js:25`), WARM-309 (`src/engine/warm309.js:23`) | SPOT / GAME-WIDE / SPOT / GAME-WIDE | `port312.mjs`, `node-308.mjs`, `warm309.mjs`; HUD-310 only `tools/hud310-shots.mjs` | FIXED+GUARDED (312, 308, 309) · FIXED-NOT-GUARDED (310) |
+| 107 | 3.12 · user's pick | A heal before Zeelich's depot fight | `src/game/flask313.js:8` (`?flask313=old`) | SPOT (by design) | `flask313.mjs` | FIXED+GUARDED |
+| 108 | 3.12 · user | Keep the awnings as they are; keep the fall at the Whispering Cliffs | — | — | — | USER-DECIDED-KEEP |
+| 109 | 3.12 · user | Keep the reading corner's wood grain and the shop's dark globe sign | — | — | — | USER-DECIDED-KEEP |
+
+## Found by the guard itself (GUARD-319, 3.12)
+
+| # | Where | What the guard found | Confirmed by | Scope | Status |
+|---|---|---|---|---|---|
+| 110 | Chapter 2 start, Citadel, by the house at (-68.7, 11) | A wedge: an inner corner of 20° between a house wall (box 3.15 × 2.45) and a cylinder of r 0.82, 0.63 m high, at (-66.31, 14.11). He is held there, and a 30° turn does not free him. **Traced (STUCK-320): the cylinder is a boulder of the island's scatter (`world.js`, the rock filter), not a street tub**; the scatter kept boulders only 0.2 m off a house | `SERVE=1 ONLY=citadel AT=-62.6,11.0 MAXR=7 SAMPLESMAX=20000 node tests/stuck-sweep.mjs`: FAIL with `QS='&stuck320=old'`, PASS by default. Automated runtime only (SwiftShader) | **GAME-WIDE for Citadel's placers** (STUCK-320, `?stuck320=old`): one rule, `physics.js` `WALL_SHUT`/`WALL_OPEN`: a placed piece leaves a wall no gap or room for him (0.9 m). Boulders: `world.js` rock filter (3 of 65 left out). Street pieces: `citydress.js` `place()` (plan P-G; 15 of 30 moved, 5 visibly, 0 dropped). A crate the refit let the sweep reach (`island.js` CRATES, the ninth) square against its wall. `docs/lba-maturity/STUCK-320.md` | FIXED+GUARDED, re-proved: feedback-guard STUCK ch2 and ch10 FAIL with `QUERY=stuck320=old`, PASS by default; the full Citadel sweep PASSES old and new with the same 10 listed notches |
+| 111 | Chapter 7 start (`base-10`), the Hamalayi observatory, (4336.73, -34.83) | A gap narrower than him with floor beyond (34°, "through", not held) between a gate pillar (box 0.45 × 0.45) and a lantern post (cyl r 0.20), and its mirror twin at (4331.24, -34.8) on the known list | `SERVE=1 SAVE=base-10 ONLY=hamalayi AT=4334,-38,21.84 MAXR=7 SAMPLESMAX=20000 node tests/stuck-sweep.mjs`: 0 notches by default. Automated runtime only (SwiftShader) | SPOT, both twins (STUCK-320, `?stuck320=old`): `hamalayi.js` `gateLantern` 0.25 m further into the yard (0.94 m off the pillar, 1.0 m off the wall, 0.95 m off the gate leaf). The twin's entry is removed from `tests/fixtures/stuck-sweep-known.json` | FIXED+GUARDED, re-proved: feedback-guard STUCK ch7 FAILS with `QUERY=stuck320=old` (both twins), PASSES by default |
+| 112 | Chapter 1 (`base-01`), the well's far wall | Three notches in the state chapter 1's save holds: (1087.06, 6.28), (1108.75, 6.8), (1098.66, 6.01). **Traced (STUCK-320): not a terrain bank (the floor is flat)**: the far wall's dressing rocks (`interiors.js`): two rocks 0.44 m apart with the railing behind; two rocks 0.77 m apart against the back wall; a slate rock 0.03 m off the cleft's edge, where every push out of the rock ended over the cleft and was refused | `SERVE=1 SAVE=base-01 ONLY=well SAMPLESMAX=20000 node tests/stuck-sweep.mjs`: PASS, 0 new (also as a new game). Automated runtime only (SwiftShader) | SPOT (STUCK-320, `?stuck320=old`): three rocks moved (0.7, 0.9 and 0.15 m) so each meets its neighbour or wall, or clears it by 0.9 m. The near bank's known notches are left | FIXED+GUARDED, re-proved: feedback-guard STUCK ch1 FAILS with `QUERY=stuck320=old` (the 3 wedges), PASSES by default |
+| 113 | Chapters 6-7 (`base-09`, `base-10`), the Hamalayi rope lift | The winch line's three lamps glowed at noon (emissive 1.25, amber): `winchline.js:169` writes the glass's strength every frame for its swing flicker, after the lamp rule has dimmed it for the hour. This is the user's "a lamp lit in the morning" again, in another region | Found by feedback-guard LAMPS (chapters 6 and 7 FAIL) | **GAME-WIDE fix at the cause**, `src/engine/lightlamps.js:137` `hourly319` (`?guard319=old`): once the rule sees a builder write a lamp glass's strength, every later write goes through the hour, for any builder in any area | FIXED+GUARDED, re-proved: chapter 6 LAMPS FAILS with `QUERY=guard319=old`, PASSES with the defaults (chapters 6 and 7). A picture of the lamps at dusk and night is not checked |
+
+## Plans for the SPOT fixes whose pattern can recur
+
+- **P-A: a chapter saved mid-scene that never replays** (rows 46, 56, 84). Each time, a fix went into that one chapter:
+  P218 replays Baldino's plan, CH1-291 brings Sendell's call back after a load, and STUCK-237 makes Mira wait.
+  - The cause is the same each time: a required talk or call is kept only in memory, while the save keeps the step
+    after it.
+  - The general fix is in the story base. Every `say` / scene that a chapter marks `required` sets a flag on its start
+    and clears it on its end. `applyFlags` replays any required scene whose start flag is set and whose end is not.
+  - Guard: for each chapter fixture, save in the middle of each required scene, load, and check that the scene comes
+    back.
+  - Not done here. It touches every story file, and the chapter 15-16 story files are owned elsewhere.
+- **P-B: a jump target hidden from the play camera** (row 64). STUCK-251's glass pillar is one place.
+  - Detector: for every stepping-stone run (the bridges' and platforms' list), render the play camera at the stone
+    before it. Fail when the next stone's top is covered by more than half. `camcover.mjs` has the cover measure.
+- **P-C: a talk shot cluttered by props in front of the speaker** (row 77).
+  - Detector: for every scripted talk's camera, read the id buffer (`tests/lib/camscan.js`). Fail when the speaker's
+    head covers less than X px or a prop covers more than Y % of the speaker.
+- **P-D: a terrain bank standing in front of a wall face** (row 100).
+  - Detector: for every wall run built over the terrain, sample the terrain grid's last row inside its face. Fail
+    where the bank stands out in front of the battered face.
+  - It is a seen-surface question next to the overlap area, so it is left for after SWEEP-318.
+- **P-E: a board or sign showing its back to the way players come** (row 101).
+  - Detector: for every sign and notice board (WORLD-SENSE's `signcol` census), take the normal of its face and the
+    nearest path or door. Fail when the face points away from it.
+- **P-F: a pole or brace through a cover** (row 103). AWNING-317 swept every joint it could find by hand.
+  - Detector: in every builder that adds a pole under a canvas, tag the pair, then check that the pole's top lies within
+    the canvas's under-surface and its fittings' collar, not above it.
+
+- **P-G: street dressing leaving a gap narrower than Twinsen against a wall** (row 110). **Done in STUCK-320**
+  (`?stuck320=old`): `citydress.js` `place()` and the boulder scatter (`world.js`) keep the rule `physics.js`
+  `WALL_SHUT`/`WALL_OPEN`. Row 110's cylinder turned out to be a boulder, so the scatter got the rule too. Counted:
+  3 boulders left out, 15 street pieces moved (5 visibly), 0 dropped; the full Citadel sweep PASSES old and new.
+  Other towns' and rooms' placers do not have the rule yet.
+
+## The guard's verdict per chapter
+
+`SERVE=1 node tests/feedback-guard.mjs`, all 16 chapters in one page, 433 s on 4 shared cores (SwiftShader), at
+the commit that adds this table, with the defaults. The STUCK column of chapters 1, 2, 7 and 10 is STUCK-320's run
+(`CHAPTERS=1,2,7,10`); the rest of the table is GUARD-319's. Automated runtime only (SwiftShader). N/A is not a pass. The reason is printed with each N/A.
+
+| ch | key | MENU | EN | TALKSIL | EPICK | LAMPS | WALK | TALKS | TROUGH | STUCK |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | well | PASS | PASS | PASS | N/A | N/A (a room) | N/A | PASS | N/A | PASS (FAIL before STUCK-320, row 112) |
+| 2 | project | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS (FAIL before STUCK-320, row 110) |
+| 3 | zeelich | PASS | PASS | PASS | N/A | PASS | PASS | PASS | N/A | PASS |
+| 4 | dig | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| 5 | steam | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| 6 | pass | PASS | PASS | PASS | N/A | PASS (FAIL before row 113) | PASS | PASS | PASS | PASS |
+| 7 | observatory | PASS | PASS | PASS | N/A | PASS (FAIL before row 113) | PASS | PASS | PASS | PASS (FAIL before STUCK-320, row 111) |
+| 8 | evacuation | PASS | PASS | PASS | N/A | PASS | N/A | PASS | PASS | PASS |
+| 9 | council | PASS | PASS | PASS | N/A | PASS | PASS | PASS | N/A | PASS |
+| 10 | throttle (staged) | PASS | PASS | PASS | N/A | PASS | PASS | PASS | PASS | PASS (FAIL before STUCK-320, row 110) |
+| 11 | ballastra (staged) | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| 12 | balances (staged) | PASS | PASS | PASS | N/A | PASS | N/A | PASS | N/A | PASS |
+| 13 | survey (staged) | PASS | PASS | PASS | N/A | PASS | N/A | PASS | N/A | PASS |
+| 14 | network | PASS | PASS | PASS | N/A | N/A (a room) | N/A | PASS | N/A | PASS |
+| 15 | shell | PASS | PASS | PASS | N/A | N/A (a room) | N/A | PASS | N/A | PASS |
+| 16 | core | PASS | PASS | PASS | N/A | N/A (a room) | N/A | PASS | N/A | PASS |
+
+109 passed, 4 failed in GUARD-319's run. The 4 FAILs were the three wedges the guard found (rows 110-112), fixed since
+by STUCK-320. None is a regression of a fixed note. No check disturbed the game, and no click had to be forced. LAMPS also asks that lamps are lit at night;
+in chapters 6 and 7 the night's lamp glass is the same with and without `guard319=old`.
+
+**Old against new, where behaviour changed** (each run narrowly, one browser at a time):
+
+| Switch | Run | Old | New (the defaults) |
+|---|---|---|---|
+| `lamps315=old` | `CHAPTERS=2 ONLY=LAMPS` | FAIL: the square's two builder lights lit at noon (6 and 14.4) and two more, at (-116, 37.4) and (-44, 52.2); warm and globe glass glowing | PASS |
+| `guard319=old` | `CHAPTERS=6 ONLY=LAMPS` | FAIL: the winch line's lamp glass at 0.45-0.54 at noon | PASS (chapters 6 and 7) |
+| `harbour304=old` | `CHAPTERS=2 ONLY=TROUGH` | FAIL: 2 one-way edges at the trading house's south face | PASS |
+| `stuck320=old` | `CHAPTERS=1,2,7,10 ONLY=STUCK` | FAIL x4: ch1 the 3 well wedges, ch2 and ch10 (-66.31, 14.11), ch7 (4336.73, -34.83) and (4331.24, -34.8) | PASS x4 |
+| `walk298=old` | `CHAPTERS=2 ONLY=WALK` | PASS (20 s did not show the shake) | PASS. The guard here is `walk298.mjs`, not this check |
+
+**What the checks reach, and what they do not:**
+- **EPICK** finds an objective star's thing in reach only in chapters 2, 4, 5 and 11. In chapter 11, the ranking alone
+  would have picked wrong at 3 spots, and the facing pick took the right one at all of them.
+  - Elsewhere the fixture's one star marks a way out of the area (the marker's `edge`), with nothing to press E on, or
+    there is no star in the room.
+  - The rows 1, 26 and 68 rest on their own suites.
+- **LAMPS** and **TROUGH** run only in the open air (chapters 2-13). TROUGH is N/A where no brick has land a step up
+  beyond it (chapters 3, 9, 12, 13). WALK needs at least 2 residents near him.
+- **Chapters 10-13** have no campaign fixture. They are staged by the exp-* suites' flags:
+  - chapter 11 at its start in Citadel, before the trip out;
+  - chapter 12 after Tessa's opening lines.
+- **The fixtures `base-13`, `base-14` and `base-15`** have no `exp` flag, so the game numbers them 10, 11 and 12 (the
+  campaign without the expansion). The guard calls them chapters 14-16 by the expanded campaign's order. Chapters
+  10-13 are the expansion.
+- **STUCK** sweeps a 7 m patch round him and round up to 3 objective stars in the open air, and a room whole. It is not
+  the full sweep of every area: `tests/stuck-sweep.mjs` stays the full one.
+
+**Resume:** `cd lba3 && SERVE=1 node tests/feedback-guard.mjs` (one browser; check `uptime` first).

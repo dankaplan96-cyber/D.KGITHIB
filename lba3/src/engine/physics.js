@@ -26,6 +26,13 @@ export const STUCK288_OLD = STUCK287_OLD || (typeof location !== 'undefined' && 
 export const STUCK111_OLD = STUCK288_OLD || (typeof location !== 'undefined' && /[?&]stuck111=old\b/.test(location.search));
 // PIER-301 escape: ?stuck301=old (or any above): the last net (actors.js) does not lift him out of a harbour lip guard
 export const STUCK301_OLD = STUCK111_OLD || (typeof location !== 'undefined' && /[?&]stuck301=old\b/.test(location.search));
+// STUCK-320 escape: ?stuck320=old (or any above) places Citadel's boulders and street pieces, the Hamalayi gate's lanterns
+// and the well's far-wall rocks as they were (gaps narrower than Twinsen against a wall: world.js, citydress.js,
+// hamalayi.js, interiors.js)
+export const STUCK320_OLD = STUCK301_OLD || (typeof location !== 'undefined' && /[?&]stuck320=old\b/.test(location.search));
+// STUCK-320: the gap a placed piece leaves to a wall is either closed (under WALL_SHUT) or wide enough for Twinsen (his
+// 0.4 m radius twice, plus 0.1 m): between the two he is squeezed in and held (Citadel's boulder by a house corner)
+export const WALL_SHUT = 0.1, WALL_OPEN = 0.9;
 export const WATER_FLOOR = -0.35; // deeper than this counts as sea (blocked)
 export const MAX_SLOPE = 1.1;     // steepest walkable terrain (rise / run)
 export const BLOCK_LOW = 0.12;   // a `block` collider lower than this over the feet is stepped over (it is under them)

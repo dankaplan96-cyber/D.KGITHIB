@@ -12,7 +12,7 @@
 // stood on. Static parts merge per material into one Kit per 40 m cell of the town.
 //
 // CONTRACT: buildCityDressing(root, physics, W) → W.cityDress = { placed, kinds {name: n}, skipped: ['name (x, z): why'],
-//           items: [{ name, x, z, ry, r | hw, hd }] (each piece placed, BENCHES-1) }
+//           items: [{ name, x, z, ry, r | hw, hd }] (each piece placed, BENCHES-1), wallMoved: n (STUCK-320's wall rule) }
 import * as THREE from 'three';
 import { mergeStatic } from '../engine/merge.js';
 import * as P from './props.js';
@@ -20,6 +20,7 @@ import { Kit } from './props.js';
 import { streetDist } from './town.js';
 import { lifeClear } from './townlife.js';
 import { cut203 } from './clutter203.js';
+import { STUCK320_OLD, WALL_SHUT, WALL_OPEN } from '../engine/physics.js';
 import { armCols } from './signcol.js';   // (WORLD-SENSE P229: the signposts' arms)   // (P203 CLUTTER-203)
 
 const CUSTOMS = { x0: -114.5, x1: -104.5, z0: 30.5, z1: 38.6 };   // Odile's booth, the barrier, the held crate
@@ -49,14 +50,47 @@ export function buildCityDressing(root, physics, W) {
   ];
   const spots = [];   // NPCs' places (filled in by addNpcSpots once the cast exists: see below)
   const placed = [];
-  const clearOfColliders = (x, z, rad) => {
+  // (STUCK-320: against a wall a piece may stand closer than its pad, 0.01 m off: a gap shut to him; wallRule below)
+  const clearOfColliders = (x, z, rad, pad = 0) => {
     const h = H(x, z);
     for (const c of physics.near(x, z)) {
       if (!c.enabled || c.top < h + 0.05) continue;
-      if (physics._inside(c, x, z, rad)) return false;
+      if (physics._inside(c, x, z, wallRule && isWall(c, h) ? rad - pad + 0.01 : rad)) return false;
     }
     return true;
   };
+  // STUCK-320 (P-G): a piece leaves a wall either no gap (under WALL_SHUT) or room for Twinsen (WALL_OPEN). The rule above
+  // kept 0.1 m off, so a gap narrower than him could stay between a piece and a wall. A wall: a solid that stops him on
+  // the ground there (physics.stops), a metre or more along a side (a house, a shed, a terrace's edge, a stall), not a
+  // NOTCHES-275 chamfer. The footprint is the piece's true outline (a disc, or the turned box's edges)
+  const sdOf = (c, x, z) => {
+    if (c.type === 'cyl') return Math.hypot(x - c.x, z - c.z) - c.r;
+    const dx = x - c.x, dz = z - c.z, ex = Math.abs(dx * c.cos - dz * c.sin) - c.hw, ez = Math.abs(dx * c.sin + dz * c.cos) - c.hd;
+    return ex > 0 || ez > 0 ? Math.hypot(Math.max(ex, 0), Math.max(ez, 0)) : Math.max(ex, ez);
+  };
+  const outline = (x, z, ry, fp) => {
+    const out = [];
+    if (fp.r != null) { for (let i = 0; i < 32; i++) { const a = i / 32 * Math.PI * 2; out.push([x + Math.cos(a) * fp.r, z + Math.sin(a) * fp.r]); } return out; }
+    const co = Math.cos(ry), si = Math.sin(ry), n = 8;
+    for (let i = 0; i <= n; i++) for (const [u, v] of [[-1 + 2 * i / n, -1], [-1 + 2 * i / n, 1], [-1, -1 + 2 * i / n], [1, -1 + 2 * i / n]]) { const lx = u * fp.hw, lz = v * fp.hd; out.push([x + lx * co + lz * si, z - lx * si + lz * co]); }
+    return out;
+  };
+  const isWall = (c, y) => !c.fill && physics.stops(c, y) && (c.type === 'cyl' ? c.r >= 1 : Math.max(c.hw, c.hd) >= 1);
+  // the nearest wall whose gap to the piece is neither shut nor open: { c, g, nx, nz } (n: the way out of the wall), or null
+  const wallGap = (x, z, ry, fp) => {
+    const y = H(x, z), O = outline(x, z, ry, fp), R = (fp.r ?? Math.hypot(fp.hw, fp.hd)) + WALL_OPEN;
+    let best = null;
+    for (const c of physics.near(x, z)) {
+      if (!isWall(c, y) || sdOf(c, x, z) > R) continue;
+      let g = Infinity, at = null; for (const p of O) { const d = sdOf(c, p[0], p[1]); if (d < g) { g = d; at = p; } }
+      if (g < WALL_SHUT || g >= WALL_OPEN || (best && best.g <= g)) continue;
+      const e = 1e-3, gx = sdOf(c, at[0] + e, at[1]) - sdOf(c, at[0] - e, at[1]), gz = sdOf(c, at[0], at[1] + e) - sdOf(c, at[0], at[1] - e), L = Math.hypot(gx, gz) || 1;
+      best = { c, g, nx: gx / L, nz: gz / L };
+    }
+    return best;
+  };
+  const wallRule = !STUCK320_OLD;
+  let wallMoved = 0; const wallLog = [];   // (each spot the rule met: what it did)
   // why (x, z) can't hold a piece of radius rad (null: it can)
   const whyNot = (x, z, rad, o) => {
     const h = H(x, z);
@@ -70,7 +104,7 @@ export function buildCityDressing(root, physics, W) {
     for (const [kx, kz, r] of spots) if (Math.hypot(x - kx, z - kz) < r + rad) return 'npc';
     for (const d of W.dogs || []) { const A = d.area; if (A && x > A.x0 - rad && x < A.x1 + rad && z > A.z0 - rad && z < A.z1 + rad) return 'dog'; }
     for (const p of placed) if (Math.hypot(x - p.x, z - p.z) < p.r + rad) return 'placed';
-    return clearOfColliders(x, z, rad) ? null : 'collider';
+    return clearOfColliders(x, z, rad, o.pad ?? 0.1) ? null : 'collider';
   };
   // a footprint (hw × hd turned ry, or a disc) sampled at its corners, edges and centre
   const samples = (x, z, ry, fp) => {
@@ -91,9 +125,30 @@ export function buildCityDressing(root, physics, W) {
     let first = '';
     if (o.shift !== 0) for (const d of [0.4, 0.8, 1.1]) for (let k = 0; k < 8; k++) tries.push([Math.cos(k * Math.PI / 4) * d, Math.sin(k * Math.PI / 4) * d]);
     for (const [ox, oz] of tries) {
-      const cx = x + ox, cz = z + oz, pts = samples(cx, cz, ry, fp);
+      let cx = x + ox, cz = z + oz, pts = samples(cx, cz, ry, fp);
       const why = pts.map(([px, pz, r]) => whyNot(px, pz, r + (o.pad ?? 0.1), o)).find(Boolean);
       if (why) { if (!ox && !oz) first = why; continue; }
+      // (STUCK-320: a gap to a wall that is neither shut nor open: the piece goes the shorter way, against the wall or out
+      //  to room for him, if the spot it then takes passes every rule above and leaves no such gap to any wall; else the
+      //  next try. Also for a piece fitted where it is put (shift 0): a bench's back to a wall)
+      const wg = wallRule && wallGap(cx, cz, ry, fp);
+      if (wg) {
+        //  (the move square to the wall, or with a step of up to 0.3 m along it; shut only within 0.6 m: a piece does not
+        //  slide across to a wall further off; the smallest move first)
+        const moves = [];
+        for (const d of [-(wg.g - 0.04), WALL_OPEN + 0.02 - wg.g]) if (d > -0.6) for (const t of [0, 0.1, -0.1, 0.2, -0.2, 0.3, -0.3]) moves.push([d, t]);
+        moves.sort((a, b) => Math.hypot(...a) - Math.hypot(...b));
+        let got = null; const no = new Set();
+        for (const [d, t] of moves) {
+          const qx = cx + wg.nx * d - wg.nz * t, qz = cz + wg.nz * d + wg.nx * t, qp = samples(qx, qz, ry, fp);
+          const w = qp.map(([px, pz, r]) => whyNot(px, pz, r + (o.pad ?? 0.1), o)).find(Boolean) || (outline(qx, qz, ry, fp).some(([px, pz]) => sdOf(wg.c, px, pz) < 0.01) ? 'into the wall' : wallGap(qx, qz, ry, fp) ? 'another wall' : null);
+          if (w) { no.add((d < 0 ? 'shut ' : 'open ') + w); continue; }
+          got = [qx, qz, qp, d, t]; break;
+        }
+        wallLog.push(`${name} (${cx.toFixed(2)}, ${cz.toFixed(2)}) gap ${wg.g.toFixed(2)}: ${got ? (got[3] < 0 ? 'shut' : 'open') + ' ' + Math.hypot(got[3], got[4]).toFixed(2) + ' m' : 'next try'}${no.size ? ' (not: ' + [...no].join(', ') + ')' : ''}`);
+        if (!got) { if (!ox && !oz) first = 'wall gap ' + wg.g.toFixed(2); continue; }
+        [cx, cz, pts] = got; wallMoved++;
+      }
       // (CLUTTER-203, ?clutter203=1: a piece the pass leaves out keeps its ground reserved, so every later piece is fitted
       //  exactly as without the switch, and is not built: no mesh, no collider, not in the items)
       if (cut203(name, cx, cz)) { for (const [px, pz, r] of pts) placed.push({ x: px, z: pz, r: r + 0.05 }); (W.clutter203 ||= []).push({ name, x: +cx.toFixed(2), z: +cz.toFixed(2) }); return [cx, cz]; }
@@ -199,12 +254,14 @@ export function buildCityDressing(root, physics, W) {
   // the lighthouse junction (BENCHES-1: no street bin by Twinsen's own bench: it stood in his front garden, at the bench's end,
   // between it and his door)
   { const x = -43.3, z = 73.0;
-    post(x, z, [{ text: 'LIGHTHOUSE', a: heading(x, z, ...TO.lighthouse), color: '#c8452f' }, { text: 'SQUARE', a: heading(x, z, -45.6, 60), color: '#2a8a7a' }]);
+    const at = post(x, z, [{ text: 'LIGHTHOUSE', a: heading(x, z, ...TO.lighthouse), color: '#c8452f' }, { text: 'SQUARE', a: heading(x, z, -45.6, 60), color: '#2a8a7a' }]);
     // (STUCK-SWEEP: 0.68 m between the project's copper pipe's north end (z 72.12, tutorial.js PIPE) and this post, narrower
     //  than Twinsen, a 54° notch he stood wedged in on the yard's first minutes; that stretch is solid at the pipe's height,
     //  so he slides off it or jumps it as he does the pipe. Nothing drawn changes)
+    // (STUCK-320: the wall rule above stands the post 0.9 m off the pipe now, room for him: the stretch is not needed, and
+    //  it would leave a gap of 0.2 m to the post)
     const g = physics.groundAt(-43.5, 72.46);
-    physics.add({ type: 'box', x: -43.45, z: 72.46, hw: 0.16, hd: 0.36, top: g + 0.64, noStand: true, block: true, seeThrough: true, noBall: true }); }
+    if (!wallRule || !at || at[1] - FP.post.r - 72.12 < WALL_OPEN) physics.add({ type: 'box', x: -43.45, z: 72.46, hw: 0.16, hd: 0.36, top: g + 0.64, noStand: true, block: true, seeThrough: true, noBall: true }); }
   // ---------------------------------------------------------------- the harbour path and the quay
   binEnd(-94.4, 30.3, 1); binEnd(-67.9, 28.4, -1);   // (BENCHES-1: the first was against the bench's back: its old place)
   place('handcart', (k) => P.handCart(k, { load: 'sacks', seed: 7 }), -58.4, 30.2, 0.15, FP.cart);
@@ -228,7 +285,7 @@ export function buildCityDressing(root, physics, W) {
   // (PERF-2: then across the kits' cells, the colours, roughness and textures of one kind folded together — merge.js
   // recolor/retex; every piece here is static and no material of the dressing changes at runtime)
   mergeStatic(g, { recolor: true, retex: true, cell: 64 });
-  W.cityDress = { placed: count, kinds, skipped, items };
+  W.cityDress = { placed: count, kinds, skipped, items, wallMoved, wallLog };
   // LAWN-EDGES: the town's kerb stones, now that everything on the ground stands (world.js gridKerbs, town.js kerbMesh)
   W.buildKerbs?.(W.gridKerbs?.() || []);
   return W.cityDress;

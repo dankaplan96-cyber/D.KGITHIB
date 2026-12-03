@@ -17,6 +17,7 @@
 import * as THREE from 'three';
 import { tm, pm, ctex, bbox, cyl, lathe, cached } from './kit.js';
 import { roomOcc, occCollider } from './roomocc.js';
+import { AWNING317, blockGeo, site } from './fittings.js';   // (AWNING-317: the lean-to's post heads)
 import { smoothstep } from '../engine/math.js';
 import { RoomBuilder, glowSprite } from './interiors.js';
 import { MAT, rbox, plane, cyl as pcyl, sphere, canvasTex } from './props.js';
@@ -180,7 +181,7 @@ export function buildBu70Places(C) {
     B.add(cyl(0.09, 0.13, 3.6, 8, 0), M.iron, mx, y + 1.8, mz);
     B.add(bbox(0.04, 0.34, 1.16, 0.01, 1), M.plank, mx - 0.09, y + 1.6, mz);
     B.add(bbox(0.5, 0.1, 0.5, 0.02, 1), M.iron, mx, mTop + 0.05, mz);
-    const lampM = new THREE.MeshStandardMaterial({ color: '#6a5a48', roughness: 0.4, emissive: '#000000' });
+    const lampM = new THREE.MeshStandardMaterial({ color: '#6a5a48', roughness: 0.4, emissive: '#000000' }); lampM.userData.keep315 = true;   // (LAMPS-315: a state shown by its glow, not a lamp: not put out by day)
     const lamp = new THREE.Mesh(cached('bu70-lamp', () => new THREE.SphereGeometry(0.26, 12, 8)), lampM); lamp.position.set(mx, mTop + 0.35, mz); lamp.castShadow = false; group.add(lamp);
     const halo = glowSprite('#ffd890', 2.2, 0.7); halo.position.set(mx, mTop + 0.35, mz); halo.visible = false; group.add(halo);
     col({ type: 'cyl', x: mx, z: mz, r: 0.2, top: mTop, noStand: true, seeThrough: true });
@@ -195,7 +196,15 @@ export function buildBu70Places(C) {
     const [bwx, bwz] = FAM ? FAM.leanto : [x - 4.2, z + 1.0];   // (the billboard, facing east onto the pad)
     for (const s of [-1, 1]) B.add(cyl(0.08, 0.09, 3.4, 6, 0), M.darkWood, bwx - 0.3, y + 1.7, bwz + s * 1.6);
     B.add(bbox(0.12, 1.7, 3.4, 0.02, 1), M.plank, bwx - 0.3, y + 2.15, bwz);
-    for (const s of [-1, 1]) B.add(cyl(0.06, 0.06, 1.9, 6, 0), M.darkWood, bwx + 1.6, y + 0.95, bwz + s * 1.4);
+    // (AWNING-317: the canvas roof (tipped 0.2 toward the front) is 1.852 m over the front posts at its underside: they ran
+    //  4 cm up through it. Each now ends 2 cm into a bolster set to the roof's slope, its top 6 mm under it)
+    if (AWNING317) for (const s of [-1, 1]) {
+      const yt = 2.05 - 0.9 * Math.sin(0.2) - 0.02 / Math.cos(0.2) - 0.006, bh = 0.06, ph = yt - 0.02;
+      B.add(cyl(0.06, 0.06, ph, 6, 0), M.darkWood, bwx + 1.6, y + ph / 2, bwz + s * 1.4);
+      B.add(blockGeo(0.18, bh), M.darkWood, bwx + 1.6 - bh * Math.sin(0.2), y + yt - bh * Math.cos(0.2), bwz + s * 1.4, 0, 0, -0.2);
+      site('desert', 'family lean-to post', [bwx + 1.6, y + yt, bwz + s * 1.4], group);
+    }
+    else for (const s of [-1, 1]) B.add(cyl(0.06, 0.06, 1.9, 6, 0), M.darkWood, bwx + 1.6, y + 0.95, bwz + s * 1.4);
     B.add(bbox(2.0, 0.04, 3.2, 0.01, 1), M.roof, bwx + 0.7, y + 2.05, bwz, 0, 0, -0.2);
     B.add(bbox(1.2, 0.03, 1.9, 0.01, 1), M.red, bwx + 0.6, y + 0.02, bwz + 0.2);
     B.add(cyl(0.22, 0.18, 0.3, 10, 0), M.iron, bwx + 0.4, y + 0.15, bwz - 1.1);

@@ -473,6 +473,7 @@ function buildBlow(scene, physics) {
   R.exits.push({ ...B.world(-W / 2 + 0.35, DOOR), r: 0.65, room: 'wm_gallery' });
   // the vents: rings of scorched rock round an iron grate, the gas glowing under it (their glow: WM.blow.setCalm)
   const VENTS = [[-3.0, -3.6], [4.6, -3.2], [1.6, 3.0]], ventGlow = M('wm_vent', () => new THREE.MeshStandardMaterial({ color: '#2a1408', emissive: '#ff7a1a', emissiveIntensity: 1.2, roughness: 0.6 }));
+  ventGlow.userData.keep315 = true;   // (LAMPS-315: the vents' state shown by their glow, not a lamp: not put out by day)
   for (const [x, z] of VENTS) {
     for (let i = 0; i < 9; i++) { const a = (i / 9) * Math.PI * 2; k.add(rockGeo((i + 3) % 12, { detail: 0 }), rock(), x + Math.sin(a) * 1.05, 0, z + Math.cos(a) * 1.05, a, { sx: 0.42, sy: 0.26, sz: 0.36 }); }
     k.add(cyl(0.85, 0.85, 0.05, 16), ventGlow, x, 0.025, z);   // (FLICKER-142: 1 cm over the floor's scorch, which its top lay in)

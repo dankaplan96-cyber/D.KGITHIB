@@ -178,7 +178,7 @@
         const dx = C.x - e.x, dz = C.z - e.z, L = Math.hypot(dx, dz) || 1;
         for (const k of [1.2, 1.8]) { const x = e.x + dx / L * k, z = e.z + dz / L * k, y = PH.groundAt(x, z, H.pos.y + 3); if (Number.isFinite(y) && Math.abs(y - H.pos.y) < 3 && !near(x, z, y, H.radius) && !inDoor(x, z)) { seeds.push({ x, z, y }); break; } }
       }
-      if (at) { const y = PH.groundAt(at.x, at.z, PH.terrain.heightAt(at.x, at.z) + 1.5); seeds.length = 0; seeds.push({ x: at.x, z: at.z, y }); }
+      if (at) { const y = PH.groundAt(at.x, at.z, (at.y ?? PH.terrain.heightAt(at.x, at.z)) + 1.5); seeds.length = 0; seeds.push({ x: at.x, z: at.z, y }); }
       // outdoors also a step out of every house door the story offers here (a player comes out of each)
       if (outdoor && !at) for (const d of doors) {
         for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4, x = d.x + Math.sin(a) * (d.r + 0.9), z = d.z + Math.cos(a) * (d.r + 0.9), y = PH.groundAt(x, z, (d.y ?? PH.terrain.heightAt(x, z)) + 1.5); if (Number.isFinite(y) && y > 0.2 && !near(x, z, y, H.radius) && !inDoor(x, z) && !PH.steepAt(x, z, y)) { seeds.push({ x, z, y }); break; } }

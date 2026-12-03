@@ -14,4 +14,6 @@ Object.assign(STR.en, {
   // TICK-302: the way, told again while the fight is hard (story/well71.js tickHints)
   w71_hint_current: 'Tip: wait for the water to run, and stand so the channel is between you. When it charges through the water, the current pins it to the grate.',
   w71_hint_clasp: "It's stuck! Throw the magic ball ({ball}) at the glowing clasp on its back.",
+  // NODE-308: after two throws in the recess that woke no crystal (story/well71.js aimStep)
+  w71_aim_hint: 'Face a dark crystal straight on, then throw the magic ball ({ball}).',
 });

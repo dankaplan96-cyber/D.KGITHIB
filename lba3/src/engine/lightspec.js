@@ -26,7 +26,7 @@ import { warmMaterial } from './warmup.js';
 import { LSKY, SKYU, SKY_FS, installSky } from './lightsky.js';
 import { SKY261 } from './sky261.js';   // (SKY-261: the new dome and the lighthouse's beam; `?sky261=old`: nothing)
 import { ISLES204 } from './isles204.js';
-import { lampsFor, warmLamps, AUDIT, LAMP252, LAMPS272, LAMPU, LAMP_PARS, LAMP_TERM, lamp252On, restoreBulbs } from './lightlamps.js';
+import { lampsFor, warmLamps, AUDIT, LAMP252, LAMPS272, LAMPS315, LAMPU, LAMP_PARS, LAMP_TERM, lamp252On, restoreBulbs } from './lightlamps.js';
 
 const Q = typeof location !== 'undefined' ? location.search : '';
 // (the user approved 29.11: the default; ?light=old for the previous light)
@@ -281,7 +281,8 @@ LS.apply = (G, dt) => {
   // (P201: outdoors at night people dim with the world and take the lamps' light, so nobody looks pasted on the dark)
   const nOut = P.place === 'exterior' ? LSKY.night : 0;
   // (LAMP-252: the people take the lamps' light as soon as the lamps are lit — dusk too — not only at full night)
-  const kLamp = smooth((T.lamps - 1.15) / 1.0), nLamp = P.place === 'exterior' && lamp252On(G) ? Math.max(nOut, kLamp) : nOut;
+  // (LAMPS-315: dawn counts as day for the lamps' share: lightsky.js F.lamps315)
+  const kLamp = smooth(((LAMPS315 ? T.lamps315 : T.lamps) - 1.15) / 1.0), nLamp = P.place === 'exterior' && lamp252On(G) ? Math.max(nOut, kLamp) : nOut;
   if (LAMP252) LAMPU.lsLampN.value[0] = 0;   // (no lamp term unless the open air's lamps set it below this frame)
   cur.level = to(cur.level, P.char.level * (1 - 0.22 * nOut)); cur.lamp = to(cur.lamp, P.char.lamp + 0.26 * nLamp); cur.csun2 = to(cur.csun2, P.char.sun2);
   cur.discs = to(cur.discs, P.discs && !env.interior ? 1 : 0); cur.pools = to(cur.pools, P.pools);
@@ -366,7 +367,7 @@ LS.attach = (G) => {
 // ------------------------------------------------------------------------------------------------ authored light pools
 // pools: [{ x, z, y, w, d, rot, col, k, rect }] in the parent's space: a soft pool w × d m on the floor (rect: a window's
 // soft-edged square of light; otherwise a round lamp pool). One merged mesh, additive, never casting or receiving shadow,
-// 1.2 cm over the floor (over a rug too, with y) with the depth test on and no depth write: no z-fighting, no sorting.
+// 9 mm over the floor, under a rug (over one with y; STRIPES-314), depth test on, no depth write: no z-fighting, no sorting.
 let POOL_TEX = null;
 function poolTex() {
   if (POOL_TEX) return POOL_TEX;
@@ -385,13 +386,20 @@ function poolTex() {
 const POOL_MAT = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: true, toneMapped: true });
 POOL_MAT.name = 'lightspec-pools';
 POOL_MAT.userData.noShadow = true;
+// STRIPES-314: a floor pool over a rug lay in the rug's own plane (both 1.2 cm over the floor: Twinsen's bedroom, the
+// north-west window's pool on the reading corner's rug; the project office's overhead glow on the hologram's rug's edge;
+// tests/interior-flicker.mjs "seen flickering"), and the depth test let it through on some pixels and not on others,
+// changing as the camera moved. In a still frame the rug won almost everywhere, so the pool now lies 9 mm over the floor,
+// 3 mm under the rug: the rug always wins, the look of a still frame kept (a pool meant to lie over a rug says so with y,
+// as the hologram's does: 2 cm, still over). Same draws, same cost. `?stripes314=old`: 1.2 cm, as before
+const POOL_LIFT = typeof location !== 'undefined' && /[?&]stripes314=old\b/.test(location.search) ? 0.012 : 0.009;
 export function lightPools(parent, pools) {
   if (!LS.on || !pools.length) return null;
   if (!POOL_MAT.map) POOL_MAT.map = poolTex();
   const pos = [], uv = [], col = [], idx = [];
   for (const p of pools) {
     const c = (p.col?.isColor ? p.col : C(p.col || '#ffe2b0')).clone().convertSRGBToLinear().multiplyScalar(p.k ?? 0.5);
-    const cs = Math.cos(p.rot || 0), sn = Math.sin(p.rot || 0), hw = p.w / 2, hd = (p.d ?? p.w) / 2, y = (p.y ?? 0) + 0.012, u0 = p.rect ? 0.5 : 0, v = pos.length / 3;
+    const cs = Math.cos(p.rot || 0), sn = Math.sin(p.rot || 0), hw = p.w / 2, hd = (p.d ?? p.w) / 2, y = (p.y ?? 0) + POOL_LIFT, u0 = p.rect ? 0.5 : 0, v = pos.length / 3;
     for (const [a, b, s, t] of [[-hw, -hd, 0, 0], [hw, -hd, 1, 0], [hw, hd, 1, 1], [-hw, hd, 0, 1]]) {
       pos.push(p.x + a * cs + b * sn, y, p.z - a * sn + b * cs); uv.push(u0 + s * 0.5, t); col.push(c.r, c.g, c.b);
     }

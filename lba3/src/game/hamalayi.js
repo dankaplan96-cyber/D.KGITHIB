@@ -28,6 +28,7 @@
 import * as THREE from 'three';
 import { gemGeo, coreOfGem, linkedCore, asShell } from './crystallook.js';
 import { Terrain } from '../engine/terrain.js';
+import { STUCK320_OLD } from '../engine/physics.js';
 import { quietRock } from './quietrock.js';
 import { textures } from '../engine/textures.js';
 import { rng, smoothstep, distToSegment } from '../engine/math.js';
@@ -804,7 +805,10 @@ export function* buildHamalayiSteps(scene, physics) {
     // the east side by the hall: the trough, a bench by the wall; lanterns inside the gate
     put('monastery', 'yardTrough', mx + 7.6, mz + 1.6, -Math.PI / 2, (k) => trough(k, { len: 1.8 }));
     put('monastery', 'yardBench', mx + 8.1, mz + 5.0, -Math.PI / 2, (k) => { const wd = MAT.wood('honey'); k.add(bbox(1.8, 0.08, 0.4, 0.02, 1), wd, 0, 0.45, 0); for (const sx of [-1, 1]) k.add(bbox(0.1, 0.45, 0.36, 0.02, 1), MAT.wood('dark'), sx * 0.75, 0.22, 0); k.add(bbox(1.6, 0.06, 0.3, 0.03, 1), MM.snow(), 0.1, 0.52, 0); return { hw: 0.9, hd: 0.22, top: 0.5 }; }, { stand: true });
-    for (const sx of [-1, 1]) put('monastery', 'gateLantern', mx + sx * 3.1, mz + 8.7, sx < 0 ? 0 : Math.PI, (k) => lanternPost(k, { h: 2.3 }));
+    // (STUCK-320: 0.25 m further into the yard. At mz + 8.7 each post stood 0.70 m off its gate pillar's inner corner and
+    //  0.75 m off the front wall, both narrower than Twinsen: a gap he was wedged in, at both posts (4331.2 and 4336.7,
+    //  -34.8). Now 0.94 m off the pillar, 1.0 m off the wall and 0.95 m off the open gate leaf; ?stuck320=old: as it was)
+    for (const sx of [-1, 1]) put('monastery', 'gateLantern', mx + sx * 3.1, mz + (STUCK320_OLD ? 8.7 : 8.45), sx < 0 ? 0 : Math.PI, (k) => lanternPost(k, { h: 2.3 }));
     put('monastery', 'signGate', mx + 4.5, mz + 12.5, 0, (k) => mountainSign(k, [{ text: 'OBSERVATORY', a: -1.96 }, { text: 'LIFT', a: -1.43 }]));
     // snow drifts in the yard's corners and against the walls outside
     for (const [x, z, l, h, d, ry, sd] of [[mx - 8.0, mz - 0.4, 2.2, 0.55, 1.4, 0, 1], [mx + 8.0, mz - 0.3, 2.0, 0.5, 1.3, 0, 2], [mx + 8.2, mz + 9.2, 2.0, 0.5, 1.2, 0.7, 3], [mx - 10.1, mz + 4, 4.0, 0.7, 1.4, Math.PI / 2, 0], [mx + 10.1, mz + 2, 4.5, 0.75, 1.5, Math.PI / 2, 1], [mx + 6.5, mz + 10.9, 3.2, 0.5, 1.2, 0, 3]]) put('monastery', 'drift', x, z, ry, (k) => { drift(k, 0, -0.08, 0, l, h, d, 0, sd); }, { col: false, nocheck: true });

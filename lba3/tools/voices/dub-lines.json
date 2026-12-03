@@ -4231,6 +4231,11 @@
   {
    "keys": "^(pr_intro_[12]|pr_zoe_[123]|pr_tw_1|pr_ar_[12]|pr_mira_2|pr_doran_1|pr_zoe_next|prh_tw_cycle|t2_back_[a-z]+|c10_hesk_idle|c2_locker_empty|c2_shield_still|c4_guard_storm|c5_kesh_1|c6_bridge|c8_lever_1|cn_iso_again|cn_lane_kell2|lf_wheel_look|lf_drum|lf_tel_nobridge|lf_first_tw|lf_bell_ring|lf_tel_moving|lf_rescued|e2_tin_clover|e2b_dtin_clover|ev_kick_2|th_zoe_more|th_branch_look|th_gauge_look|w7m_lev_done)$",
    "why": "not used by any source file (text left from earlier versions of the opening, the chapters and the side places; checked 1.12)"
+  },
+  {
+   "keys": "^m296_[a-z_]+$",
+   "file": "src/game/text",
+   "why": "MENU-296's settings menu labels (menu296.js data-i18n): interface text, never spoken"
   }
  ],
  "shared": [

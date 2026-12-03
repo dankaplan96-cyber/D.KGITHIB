@@ -22,6 +22,12 @@ import { withCulledShown } from './viewinst.js';
 import { DL, dlBake } from './depthlook.js';
 // LOOK-FIRST-2: on battery the automatic resolution stops here (was 0.5: pixelated)
 export const BATTERY_MIN_SCALE = 0.85;
+// SHARP-321 (the user, 3.12: "the game feels less sharp, lower quality"; picked "limit the blur"): on Balanced and High the
+// automatic resolution stops at 85 % (was 60 %: soft when the frame rate dips, most of all on Balanced, the default since
+// AUTO-316). Medium and Low keep their floors. A frame rate the floor can't hold still brings AUTO-FIT's suggestion of the
+// next preset down (autofit.js reads minDyn()). `?sharp321=old`: 60 % as before
+export const SHARP321 = typeof location === 'undefined' || !/[?&]sharp321=old\b/.test(location.search);
+export const SHARP321_MIN = 0.85;
 
 // RENDER-INV: lamps cost nothing where they don't reach. three evaluates the whole lighting model (RE_Direct: the
 // standard material's GGX specular + diffuse) for every point light on every lit pixel, also where the lamp's light
@@ -649,7 +655,7 @@ export class Renderer {
   }
   // the lowest automatic-resolution factor per preset (Low never below a 0.7 pixel ratio: text and faces blur)
   // (AUTO-QUALITY: with knobs, the governor's factor; never under a 0.6 pixel ratio)
-  minDyn() { return this.knobs ? Math.min(this.knobs.scale, Math.max(0.3, 0.6 / this.basePixelRatio())) : this.quality === 'low' ? Math.min(1, 0.7 / this.basePixelRatio()) : this.battery && this.batteryCuts ? BATTERY_MIN_SCALE : 0.6; }
+  minDyn() { return this.knobs ? Math.min(this.knobs.scale, Math.max(0.3, 0.6 / this.basePixelRatio())) : this.quality === 'low' ? Math.min(1, 0.7 / this.basePixelRatio()) : this.battery && this.batteryCuts ? BATTERY_MIN_SCALE : SHARP321 && (this.quality === 'high' || this.quality === 'balanced') ? SHARP321_MIN : 0.6; }
   // the factor the scene is drawn at now, and the pixel ratio that makes
   effScale() { return this.retro ? 1 : this.knobs ? (this.autoRes ? this.knobs.scale : 1) : this.autoRes ? this.dyn : 1; }
   pixelRatio() { return +(this.renderer.getPixelRatio() * this.effScale()).toFixed(3); }

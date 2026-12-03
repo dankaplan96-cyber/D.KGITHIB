@@ -28,6 +28,7 @@ import { tm, pm, cached, bbox, cyl, lathe, tube, compose, tint, frameGeo, fillGe
 import { rng } from '../../engine/math.js';
 import { TEX } from '../props.js';
 import { BM } from './look.js';
+import { AWNING317, blockGeo, site } from '../fittings.js';   // (AWNING-317: the stalls' post heads)
 import { cutPanel } from './build.js';
 
 export const AM = {
@@ -237,7 +238,16 @@ export const skiffGeo = (color = '#c6684c', seat = '#7a5c40') => cached('blw2ski
 // goods in one geometry (the stall frame and the awning are the caller's materials: BM.post, BM.vcCloth)
 export function stall(P, kind, { w = 2.6, d = 1.5, awn = ['#5f9a86', '#f2ead6'], seed = 1 } = {}) {
   const r = rng(seed * 41 + 5);
-  for (const a of [-1, 1]) for (const b of [-1, 1]) P.add(cached('blw2stp', () => bbox(0.1, 2.3, 0.1, 0.015, 1)), BM.post(), a * (w / 2 - 0.05), 1.15, b * (d / 2 - 0.05));
+  // (AWNING-317: the awning below rises toward the counter's side, 2.32 + 0.331 (z − 0.05) over the posts: the four 2.3 m
+  //  posts ran 23 cm up through it at the back and stopped 23 cm under it at the front. Each now ends 2 cm into a bolster
+  //  set to the cloth's slope, its top 6 mm under it)
+  if (AWNING317) for (const a of [-1, 1]) for (const b of [-1, 1]) {
+    const pz = b * (d / 2 - 0.05), yt = 2.32 + Math.tan(0.32) * (pz - 0.05) - 0.006, bh = 0.05, q = -0.32, ph = yt - 0.02;
+    P.add(cached('blw2stp317' + ph.toFixed(3), () => bbox(0.1, ph, 0.1, 0.015, 1)), BM.post(), a * (w / 2 - 0.05), ph / 2, pz);
+    P.add(blockGeo(0.16, bh), BM.post(), a * (w / 2 - 0.05), yt - bh * Math.cos(q), pz - bh * Math.sin(q), q);
+  }
+  else for (const a of [-1, 1]) for (const b of [-1, 1]) P.add(cached('blw2stp', () => bbox(0.1, 2.3, 0.1, 0.015, 1)), BM.post(), a * (w / 2 - 0.05), 1.15, b * (d / 2 - 0.05));
+  if (AWNING317) site('bl_arches', 'stall ' + kind, [P.x, P.y + 2.3, P.z], P.B?.parent);
   P.add(cached('blw2stc' + w + d, () => compose([[bbox(w, 0.08, d * 0.62, 0.02), 0, 0.88, d * 0.19], [bbox(w - 0.1, 0.8, 0.06, 0.01), 0, 0.44, d / 2 - 0.05], [bbox(w - 0.1, 0.06, d - 0.2, 0.01), 0, 0.2, 0]])), BM.timber());
   // the awning: striped cloth sloping to the front, scalloped
   P.add(cached('blw2awn' + w + d + awn.join(), () => {

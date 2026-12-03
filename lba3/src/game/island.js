@@ -25,8 +25,9 @@ import { streetDist } from './town.js';
 import './text/world.js';
 import { HATCHES } from './sewers.js';
 import { signCol } from './signcol.js';   // (WORLD-SENSE P229: the board's own thin collider)
+import { AWNING317, KNOB_IN, knobGeo, site } from './fittings.js';   // (AWNING-317: the gate banners' rod ends)
 import { f58, COVER58 } from './fight58.js';
-import { STUCK282_OLD, STUCK285_OLD, STUCK288_OLD, STUCK111_OLD, WATER_FLOOR } from '../engine/physics.js';
+import { STUCK282_OLD, STUCK285_OLD, STUCK288_OLD, STUCK111_OLD, STUCK320_OLD, WATER_FLOOR } from '../engine/physics.js';
 import { TOWN_FLAT, PROM, PROM_H, PROM_WALLS, PROM_STAIR, PLAZA, LAWN, PIPE_METER, PROM_EDGE } from './citadel-layout.js';
 
 // ================================================================== layout
@@ -689,12 +690,14 @@ function buildHarbour(W0, root, r) {
     // stands 0.45 m in, where the next run's first would (each stood on the other run's face line, half over the water).
     // A gap's ends make posts only inside the run (the [-1, 99] of an unrailed run put a post a metre before its start
     // and another 99 m along: the lone stone posts in the water by the leg's tip and the quay's south face, A-11)
-    const wallRun = (B2, ax, az, bx, bz, top, gaps, posts, j = 0) => {
+    // (vo: the wall's face and its coping's outer edge drawn that far out toward the sea (their land sides where they were),
+    //  ve: the wall, not its coping, that much longer past its end, WALL-306; its colliders, posts and rails stay on the line)
+    const wallRun = (B2, ax, az, bx, bz, top, gaps, posts, j = 0, vo = 0, ve = 0) => {
       const len = Math.hypot(bx - ax, bz - az), ry = Math.atan2(bx - ax, bz - az);
       const sh = new THREE.Shape(), wt = top - 0.18 - (j & 1 ? 0.006 : 0), c0 = j & 1 ? 0.62 : 0;
-      sh.moveTo(-0.2, -3.6); sh.lineTo(1.0, -3.6); sh.lineTo(1.0, wt); sh.lineTo(0.18, wt); sh.lineTo(-0.2, -3.6);
-      B2.add(WALL_LOOK ? boxUV(extrude(sh, len, 1), WALL_TILE) : extrude(sh, len, TILE.rubble), rub, ax, 0, az, 0, ry, 0);
-      B2.add(bbox(0.62, 0.22, len - c0, 0.03, TILE.stone), cope, (ax + bx) / 2 + Math.cos(ry) * 0.3 + Math.sin(ry) * c0 / 2, top - 0.09, (az + bz) / 2 - Math.sin(ry) * 0.3 + Math.cos(ry) * c0 / 2, 0, ry, 0);   // (bbox is cached: placed by its middle, never translated)
+      sh.moveTo(-0.2 - vo, -3.6); sh.lineTo(1.0, -3.6); sh.lineTo(1.0, wt); sh.lineTo(0.18 - vo, wt); sh.lineTo(-0.2 - vo, -3.6);
+      B2.add(WALL_LOOK ? boxUV(extrude(sh, len + ve, 1), WALL_TILE) : extrude(sh, len + ve, TILE.rubble), rub, ax, 0, az, 0, ry, 0);
+      B2.add(bbox(0.62 + vo, 0.22, len - c0, 0.03, TILE.stone), cope, (ax + bx) / 2 + Math.cos(ry) * (0.3 - vo / 2) + Math.sin(ry) * c0 / 2, top - 0.09, (az + bz) / 2 - Math.sin(ry) * (0.3 - vo / 2) + Math.cos(ry) * c0 / 2, 0, ry, 0);   // (bbox is cached: placed by its middle, never translated)
       // (FEET-66B: the coping's top a floor, 0.1 m out past the face as HARBOUR-BRINK's lip: on the pier the deck's floor
       //  held him 7 cm under it)
       (B2 === BL ? Wl.physics : physics).add({ type: 'box', x: (ax + bx) / 2 + Math.cos(ry) * 0.26, z: (az + bz) / 2 - Math.sin(ry) * 0.26, hw: 0.36, hd: len / 2 + 0.1, rot: ry, top: top + 0.02, seeThrough: true });
@@ -759,16 +762,79 @@ function buildHarbour(W0, root, r) {
       //  two overlap 0.1 m: physics reads a box 5 cm in from its edges, and a seam would read the land under them)
       const lip = (ax, az, bx, bz, top) => {
         const len = Math.hypot(bx - ax, bz - az), ry = Math.atan2(bx - ax, bz - az);
+        // HARBOUR-304 (a tester, 2.12: "an invisible wall in the harbour: moving forward I'm stuck; a jump gets me over"):
+        // where the land behind the wall top lies higher than it (the trading house's south face: land 1.78-1.80, the
+        // wall top 1.64), he stepped down into that 0.38 m trough and not out: the land's edge, 0.16 m up from a brick, read
+        // as a cliff. There the wall top is a floor at the land's lowest level along the run (never over the coping).
+        // `?harbour304=old`: 0.18 m under the coping everywhere, as before
+        if (!HARBOUR304_OLD) {
+          // (in pieces of about a metre, each at its own land; neighbours at the same height are one box, and the boxes
+          //  overlap 0.15 m: physics reads a box 5 cm in from its edges, so a joint of 0.1 m read the land under it)
+          const n = Math.max(1, Math.round(len / 1.0)), o = 0.76, hw = 0.24, cx = Math.cos(ry), sz = Math.sin(ry), ys = [];
+          for (let k = 0; k < n; k++) {
+            const a = (k / n) * len, b = ((k + 1) / n) * len, m = (a + b) / 2;
+            let land = Infinity;
+            for (const u of [a + 0.1, m, b - 0.1]) { const f = u / len; land = Math.min(land, H(ax + (bx - ax) * f + cx * 1.2, az + (bz - az) * f - sz * 1.2)); }   // (H: this frame's heights, siteW)
+            ys.push(+(land > top - 0.13 && land < top + 0.3 ? Math.min(top, land) : top - 0.18).toFixed(3));
+          }
+          for (let k = 0; k < n;) {
+            let k2 = k; while (k2 + 1 < n && ys[k2 + 1] === ys[k]) k2++;
+            const a = (k / n) * len, b = ((k2 + 1) / n) * len, e0 = k === 0 ? 0.1 : 0.15, e1 = k2 === n - 1 ? 0.1 : 0.15, mid = ((a - e0) + (b + e1)) / 2 - len / 2;
+            const px = (ax + bx) / 2 + cx * o + ((bx - ax) / len) * mid, pz = (az + bz) / 2 - sz * o + ((bz - az) / len) * mid;
+            physics.add({ type: 'box', x: px, z: pz, hw, hd: (b - a + e0 + e1) / 2, rot: ry, top: ys[k], seeThrough: true });
+            k = k2 + 1;
+          }
+          return;
+        }
         for (const [u0, u1, y] of [[0.52, 1.0, top - 0.18]]) { const o = (u0 + u1) / 2;   // (the coping's: wallRun)
           physics.add({ type: 'box', x: (ax + bx) / 2 + Math.cos(ry) * o, z: (az + bz) / 2 - Math.sin(ry) * o, hw: (u1 - u0) / 2, hd: len / 2 + 0.1, rot: ry, top: y, seeThrough: true }); }
       };
-      for (const [ax, az, bx, bz, top, gaps, j] of [
+      // WALL-306 (found 2.12: the platform's south face, z 44, a solid black band from the coping to the water): the
+      // terrain grid's last row inside that face lies only 0.14 m in (rows at z −114 + k × 260/280: 43.857, 44.786), so
+      // world.js HARBOUR-BRINK's bank from it (the paving's 2.3 m) to the sunk first row out (−8.0 m) is near vertical and
+      // stands 0.05-0.11 m out in front of the wall's battered face (0.18 m back at its top) from the water to the coping:
+      // the camera saw that bank, not the wall. That face's wall face and coping reach 0.15 m further out (0.115 m needed,
+      // as measured; tools/harbour306-probe.js), over the bank, their land sides as they were; its colliders, the lip and
+      // FENCE-305 stay on the line. Its wall runs on 0.25 m into the east face's (the face out alone left a dark slit at
+      // that inner corner); at the west inner
+      // corner, against the quay's east face, the grid's cell lays a triangle of the quay's ground (1.8 m) across the
+      // corner, 0.3-0.45 m out past both faces: a corner piece of the same masonry fills it (below). The other faces'
+      // last rows lie 0.44-0.86 m in: their banks pass behind the face but for a thin rock line at the water (not
+      // changed). `?wall306=old`: as before
+      const vo306 = WALL306_OLD ? 0 : 0.15, ve306 = WALL306_OLD ? 0 : 0.25;
+      for (const [ax, az, bx, bz, top, gaps, j, vo = 0, ve = 0] of [
         [QX + QUAY_R, z1, qx1, z1, QH, [[-1, 99]], 0],
         [qx1, z1, qx1, P.zS - d.z, QH, [[-1, 99]], 1],
-        [qx1, P.zS - d.z, P.x1 - d.x, P.zS - d.z, P.h, [[-1, 99]], 0],
+        [qx1, P.zS - d.z, P.x1 - d.x, P.zS - d.z, P.h, [[-1, 99]], 0, vo306, ve306],
         [P.x1 - d.x, P.zS - d.z, P.x1 - d.x, P.zSE - d.z, P.h, [], 2],
         [P.x1 - d.x, P.zSE - d.z, P.x2 - d.x, P.zSE - d.z, P.h, [], 1],
-      ]) { wallRun(B, ax, az, bx, bz, top, gaps, platPosts, j); lip(ax, az, bx, bz, top); }
+      ]) { wallRun(B, ax, az, bx, bz, top, gaps, platPosts, j, vo, ve); lip(ax, az, bx, bz, top); }
+      // (WALL-306: the west corner's piece, drawn only: a vertical prism from the walls' foot to 1 cm under the quay's
+      //  coping top, its face across the corner 0.55 m out along both faces (x + z = −62.45 in the world: the ground's
+      //  triangle reaches −62.57 at the water, −62.79 at its top), its other sides inside the two walls and under the
+      //  quay's coping, never in the open ground behind them (u east, w south of the corner))
+      if (!WALL306_OLD) {
+        const cs = new THREE.Shape(), Y0 = -3.6, YT = QH + 0.01;   // (the quay's coping: QH − 0.2 to QH + 0.02)
+        [[-0.3, 0.85], [0.85, -0.3], [0.02, -0.3], [0.02, 0.02], [-0.3, 0.02]].forEach(([u, w], i) => (i ? cs.lineTo(u, -w) : cs.moveTo(u, -w)));
+        const cg = new THREE.ExtrudeGeometry(cs, { depth: YT - Y0, bevelEnabled: false }).rotateX(-Math.PI / 2);   // (shape (u, −w), its depth up: (u, y, w))
+        B.add(boxUV(cg, WALL_TILE), rub, qx1, Y0, P.zS - d.z);
+      }
+      // FENCE-305 (the user, 2.12, after HARBOUR-304: "a small, thin fence that goes on round this whole area"): the
+      // platform's three unrailed faces (the trading house's front, the quay's east face, the platform's south face) get
+      // a low thin fence on the coping, 0.3 m in from the face: posts every ~1.5 m, two rails, the harbour rails' teal;
+      // it blocks as it looks (a thin box, see-through for the camera, never stood on; not a harbourRail, so no lip guard
+      // is laid behind it). `?fence305=old`: the open coping, as before
+      if (!FENCE305_OLD) {
+        const fm = pm('#2a9a8a', 0.45, { metalness: 0.5 }), FH = 0.78, U = 0.3;
+        for (const [ax, az, bx, bz, top] of [[QX + QUAY_R, z1, qx1, z1, QH], [qx1, z1, qx1, P.zS - d.z, QH], [qx1, P.zS - d.z, P.x1 - d.x, P.zS - d.z, P.h]]) {
+          const len = Math.hypot(bx - ax, bz - az), ry = Math.atan2(bx - ax, bz - az), ix = Math.cos(ry) * U, iz = -Math.sin(ry) * U, y0 = top + 0.02;
+          const n = Math.max(1, Math.round(len / 1.5)), pt = (u) => ({ x: ax + (bx - ax) * u / len + ix, z: az + (bz - az) * u / len + iz });
+          for (let i = 0; i <= n; i++) { const p0 = pt(Math.min(len - 0.15, Math.max(0.15, (len * i) / n))); B.add(cyl(0.032, 0.036, FH, 6), fm, p0.x, y0 + FH / 2, p0.z); }
+          const a0 = pt(0.15), b0 = pt(len - 0.15), L = Math.hypot(b0.x - a0.x, b0.z - a0.z);
+          for (const yy of [0.38, FH - 0.04]) B.add(cyl(0.022, 0.022, L, 6), fm, (a0.x + b0.x) / 2, y0 + yy, (a0.z + b0.z) / 2, Math.PI / 2, ry, 0);
+          physics.add({ type: 'box', x: (a0.x + b0.x) / 2, z: (a0.z + b0.z) / 2, hw: 0.06, hd: L / 2, rot: ry, top: y0 + FH, seeThrough: true, noStand: true, fence305: true });
+        }
+      }
       instances(g, bollard, post, [...armPosts, ...platPosts]);   // (the arm's and the platform's posts: one draw)
       for (const p of platPosts) physics.add({ type: 'box', x: p.x, z: p.z, hw: 0.3, hd: 0.3, rot: 0, top: P.h + 1.1, seeThrough: true });
       for (const [a, b] of B._rails || []) physics.add({ type: 'box', x: (a.x + b.x) / 2, z: (a.z + b.z) / 2, hw: 0.12, hd: Math.hypot(b.x - a.x, b.z - a.z) / 2, rot: Math.atan2(b.x - a.x, b.z - a.z), top: P.h + 1.05, seeThrough: true, noStand: true, harbourRail: true });
@@ -903,6 +969,9 @@ function buildHarbour(W0, root, r) {
 // them any more. A rail with land beyond it (the quay's corner ends by the shore) keeps its lip. A save's spot inside a
 // guard loads on the deck (W.lipSpot, main.js applySave: read from the top, a spot at the coping's very edge is the sea
 // bed at the wall's foot). ?stuck288=old: open, as before
+const FENCE305_OLD = typeof location !== 'undefined' && /[?&]fence305=old\b/.test(location.search);
+const WALL306_OLD = typeof location !== 'undefined' && /[?&]wall306=old\b/.test(location.search);
+const HARBOUR304_OLD = typeof location !== 'undefined' && /[?&]harbour304=old\b/.test(location.search);
 function lipGuards(W, P) {
   const rails = P.colliders.filter((q) => q.harbourRail), guarded = [];
   for (const c of rails) {
@@ -1742,6 +1811,9 @@ function buildFortress(W, root, g) {
       const b = mesh(gh, bannerGeo(), bm, GATE.x0 - 0.12, g + top - 0.35, GATE.z + sz * (hw + 1.35), -Math.PI / 2, { cast: false });
       void b;
       B.add(cyl(0.035, 0.035, 1.3, 6).rotateX(Math.PI / 2), tm('brass', { rough: 0.4, metal: 0.7 }), GATE.x0 - 0.14, g + top - 0.3, GATE.z + sz * (hw + 1.35));
+      // (AWNING-317: the banner's rod ended bare 10 cm past the cloth each side; a brass knob on each end now)
+      if (AWNING317) for (const e of [-1, 1]) B.add(knobGeo(0.035, 0.055), tm('brass', { rough: 0.4, metal: 0.7 }), GATE.x0 - 0.14, g + top - 0.3, GATE.z + sz * (hw + 1.35) + e * (0.65 - KNOB_IN * 0.055), e * Math.PI / 2, 0, 0);
+      if (AWNING317) site('citadel', 'gate banner rod', [GATE.x0 - 0.14, g + top - 0.3, GATE.z + sz * (hw + 1.35)], gh);
     }
     B.build();
   }
@@ -3055,7 +3127,10 @@ function buildPipeline(W, root, r) {
 //  between them, a dead end that held him in its corners (STUCK-HAND-108, -71.2, -77.43). Square against the fence now,
 //  8 cm off its collider and against the east stack, so the lane's mouth is shut and the fence beyond it is open yard; its
 //  place in the list kept (saves store broken crates by index). ?stuck111=old: as before)
-const CRATES = [[-30.4, 4.9], [-28.8, 4.9], STUCK282_OLD ? [-52, -2] : [-52.5, -1.9], [-81, -76], STUCK111_OLD ? [-70, -76] : [-71.1, -77.3, 0], [-68, -75.6], [-86, -64], [-38, -71], [-27, -27], [-46, -26]];
+// (STUCK-320: the ninth stood askew 0.35 m off the stone house's south wall, a 17° wedge he was held in (-27.3, -26.1):
+//  the full Citadel sweep reached it once the street pieces were refitted (it had not reached it before). Square against
+//  the wall now, 3 cm off. ?stuck320=old: as before)
+const CRATES = [[-30.4, 4.9], [-28.8, 4.9], STUCK282_OLD ? [-52, -2] : [-52.5, -1.9], [-81, -76], STUCK111_OLD ? [-70, -76] : [-71.1, -77.3, 0], [-68, -75.6], [-86, -64], [-38, -71], STUCK320_OLD ? [-27, -27] : [-27, -26.56, 0.05], [-46, -26]];
 function buildDressing(W, root, r) {
   const grp = new THREE.Group(); grp.name = 'dressing'; root.add(grp);
   for (const [x, z, ry0] of CRATES) {
@@ -3478,7 +3553,9 @@ function buildOriginalProps(W, root, r) {
     for (const [x, z, y0] of PROPS.lanterns) { const at = fit(x, z, 0, 0, 0.35, y0, true); if (at) list.push({ x: at[0], y: W.H(at[0], at[1]) - 0.02, z: at[1], ry: 0 }); }
     instances(grp, L.stone, tm('stone', { color: '#e6e0d4' }), list);
     instances(grp, L.iron, pm('#2e3238', 0.45, { metalness: 0.6 }), list);
-    instances(grp, L.glass, pm('#fff1c8', 0.3, { emissive: '#ffd890', emissiveIntensity: 0.9 }), list, { cast: false });
+    const glass = pm('#fff1c8', 0.3, { emissive: '#ffd890', emissiveIntensity: 0.9 });
+    glass.userData.lamp315 = true;   // (LAMPS-315: a lamp's glass under the lamp sites' 1.2 m: lit by the hour as the street lamps, lightlamps.js)
+    instances(grp, L.glass, glass, list, { cast: false });
     for (const p of list) P.add({ type: 'cyl', x: p.x, z: p.z, r: 0.3, top: p.y + 1.05, seeThrough: true, noStand: true });
     n += list.length;
   }

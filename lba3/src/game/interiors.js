@@ -9,6 +9,7 @@ import { Kit, MAT, M, rbox, plane, cyl, sphere, torus, lathe, pipe, slab, soft, 
 import * as P from './props.js';
 import { dressHomeLife } from './homelife.js';
 import { mergeStatic } from '../engine/merge.js';
+import { STUCK320_OLD } from '../engine/physics.js';
 import { LS, lightPools } from '../engine/lightspec.js';
 import { crystalShell, crystalCore, growCrystal, crystalCluster } from './crystallook.js';
 import { WL, buildWellWorks, CH1291_OLD } from './wellworks.js';
@@ -1045,7 +1046,12 @@ function buildWell(scene, physics) {
   };
   [[-19.4, -6.5, 1.4, 1.0, 1.0], [-13.4, -6.5, 1.6, 1.0, 1.9], [-11.9, -6.55, 1.2, 0.9, 1.0], [0.0, -6.5, 1.4, 1.0, 0.85]].forEach(([x, z, w, d, h]) => block(x, z, w, d, h));
   [[-21.9, -5.6, 1.1, 1.5, 1.4], [-21.95, 5.4, 1.0, 1.3, 0.9]].forEach(([x, z, w, d, h]) => block(x, z, w, d, h, 0, WL.ledge.top));
-  for (const [x, z, s, ry, sd] of [[-22.0, 0.4, 1.0, 0.4, 1], [-13.8, 6.1, 1.1, 1.2, 2], [10.0, 6.2, 1.0, 2.6, 2], [-0.9, 6.2, 0.9, 0.3, 3], [-7.0, -6.6, 0.9, 2.0, 3]]) {
+  // (STUCK-320: the far wall's rocks (z > 0, open in chapter 1's save: the bridge and the arch) each leave a wall or the
+  //  rock beside it either no gap or room for Twinsen. The rock by the cleft stood 0.03 m off its east edge: he was pushed
+  //  into the rock there, every push out over the cleft refused (1098.7, 6.0); it stands 0.9 m clear of the edge now,
+  //  against the back wall. ?stuck320=old: as they were)
+  const S320 = !STUCK320_OLD;
+  for (const [x, z, s, ry, sd] of [[-22.0, 0.4, 1.0, 0.4, 1], [-13.8, 6.1, 1.1, 1.2, 2], [10.0, 6.2, 1.0, 2.6, 2], S320 ? [0.0, 6.3, 0.9, 0.3, 3] : [-0.9, 6.2, 0.9, 0.3, 3], [-7.0, -6.6, 0.9, 2.0, 3]]) {
     k.add(slateRock(sd), rockMat, x, 0, z, ry, { sx: s, sy: s * 1.3, sz: s });
     B.ccol(x, z, 0.75 * s, 1.1 * s * 1.3);
   }
@@ -1062,7 +1068,12 @@ function buildWell(scene, physics) {
     k.at(x, y, z, 0, () => stalagmites(k, n + 2, s * 1.45, sd, stalMat));
     B.ccol(x, z, 0.35 + s * 0.45, y + s * 1.6);
   }
-  for (const [x, z, s, ry] of [[-12.0, 6.2, 1.2, 0], [7.9, 6.3, 1.3, 1], [-0.6, -6.3, 1.0, 2], [-20.2, 6.3, 1.1, 0.5]]) { k.add(blueRocks(), softMat, x, 0, z, ry, { sx: s, sy: s, sz: s }); B.ccol(x, z, 0.45 * s, 0.6 * s); }
+  // (STUCK-320: the first into the slate rock west of it, its centre 1.1 m from the rock's: they were 0.44 m apart with
+  //  the railing behind, a pocket he was held in (1087.1, 6.3). Merely touching (1.37 m) still left a sliver between the
+  //  two and the railing that he was squeezed into; at 1.1 m the two meet behind the railing's face. The second 0.92 m
+  //  off the slate rock east of it and against the back wall: they were 0.77 m apart, a slot he was squeezed into and
+  //  held against the wall (1108.8, 6.8))
+  for (const [x, z, s, ry] of [S320 ? [-12.7, 6.2, 1.2, 0] : [-12.0, 6.2, 1.2, 0], S320 ? [7.75, 6.38, 1.3, 1] : [7.9, 6.3, 1.3, 1], [-0.6, -6.3, 1.0, 2], [-20.2, 6.3, 1.1, 0.5]]) { k.add(blueRocks(), softMat, x, 0, z, ry, { sx: s, sy: s, sz: s }); B.ccol(x, z, 0.45 * s, 0.6 * s); }
   // iron railing between stone posts along the wash room's near edge
   const rz = D / 2 - 0.35, posts = [-13.4, -10.8, -8.2, -5.6];
   for (const x of posts) {

@@ -5,7 +5,7 @@ import { shuttleTraffic } from './shuttle.js';
 import { Dog, addDogs } from './dogs.js';
 import { Terrain } from '../engine/terrain.js';
 import { quietRock } from './quietrock.js';
-import { Physics } from '../engine/physics.js';
+import { Physics, STUCK320_OLD, WALL_OPEN } from '../engine/physics.js';
 import { ZoneSystem } from '../engine/scripts.js';
 import { fbm, noise2, smoothstep, lerp, rng, distToSegment } from '../engine/math.js';
 import { mat } from '../engine/rig.js';
@@ -1683,7 +1683,9 @@ export function* buildWorldSteps(parentScene) {
   //  footing and put him back)
   // (DINOFLY-STUCK: and a lane round the napping Dino-Fly, dinofly.js dinoLane: a boulder 0.69 m from his tail, too narrow
   //  for Twinsen, closed the yard's path west past him into a dead-end pocket)
-  for (const r of rocks) if (blockDist(r.x, r.z, false) < r.s * 1.1 + 0.2 || gridPaveDist(r.x, r.z) < r.s * 1.1 || flatClear(r.x, r.z, r.s * 1.1) || fenceDist(r.x, r.z) < r.s * 1.1 + 0.3 || doorLane(r.x, r.z, r.s * 1.1) || isletClear(r.x, r.z) || newPathDist(r.x, r.z) < 2.5 || inNewHouse(r.x, r.z, r.s * 1.1 + 0.3) || keepClearNew(r.x, r.z, r.s * 1.1) || (r.h > 1.2 && isletSteep(r.x, r.z, 0.55)) || climbClear(r.x, r.z, r.s * 1.1) || benchRoom(r.x, r.z, r.s * 1.1) || dinoLane(r.x, r.z, r.s * 1.1)) r.s = 1e-4;
+  // (STUCK-320: and a house wall by Twinsen's width and a margin, WALL_OPEN: a boulder 0.36 m off a house's corner at
+  //  (-65.9, 15.3) left a 20° wedge he was held in, by the chapter 2 start; ?stuck320=old: 0.2 m, as it was)
+  for (const r of rocks) if (blockDist(r.x, r.z, false) < r.s * 1.1 + (STUCK320_OLD ? 0.2 : WALL_OPEN) || gridPaveDist(r.x, r.z) < r.s * 1.1 || flatClear(r.x, r.z, r.s * 1.1) || fenceDist(r.x, r.z) < r.s * 1.1 + 0.3 || doorLane(r.x, r.z, r.s * 1.1) || isletClear(r.x, r.z) || newPathDist(r.x, r.z) < 2.5 || inNewHouse(r.x, r.z, r.s * 1.1 + 0.3) || keepClearNew(r.x, r.z, r.s * 1.1) || (r.h > 1.2 && isletSteep(r.x, r.z, 0.55)) || climbClear(r.x, r.z, r.s * 1.1) || benchRoom(r.x, r.z, r.s * 1.1) || dinoLane(r.x, r.z, r.s * 1.1)) r.s = 1e-4;
   const rockMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 });
   for (let v = 0; v < 3; v++) mkInst(rockGeometry(v + 1), rockMat, rocks.filter((r, i) => i % 3 === v), true, (c) => c.setRGB(1, 1, 1).multiplyScalar(0.9 + rand() * 0.15), rockGeometry(v + 1, 1));
   if (BATCH.on) batchFor(rockMat).build();

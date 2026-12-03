@@ -474,7 +474,8 @@ export class Rig {
     for (let ei = 0; ei < eyes.length; ei++) {   // (GC-STREET: indexed loops)
       const e = eyes[ei], I = e.userData.iris, mesh = e.children[0];
       if (!I || !mesh) continue;
-      const P = mesh.geometry.attributes.position, a = P.array, dx = this.gx * I.w * 0.1, dy = this.gy * I.w * 0.05, idx = I.idx;
+      // (EYES-304: no higher than the eye's own lid allows, characters.js irisUpOf; I.up is unset with ?eyes304=old)
+      const P = mesh.geometry.attributes.position, a = P.array, dx = this.gx * I.w * 0.1, dy = Math.min(this.gy * I.w * 0.05, I.up ?? Infinity), idx = I.idx;
       for (let ii = 0; ii < idx.length; ii++) { const i = idx[ii]; a[i * 3] = I.base[i * 3] + dx; a[i * 3 + 1] = I.base[i * 3 + 1] + dy; }
       P.needsUpdate = true;
     }

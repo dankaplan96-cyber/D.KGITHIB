@@ -74,6 +74,11 @@ export const ZTERMINAL_PLAN = (() => {
 // north rail runs from its corners to the block's walls, the bridge's rails into its north face: the deck is airside.
 // (It was a 4.6 m pavilion on the deck's north-east corner, its door on the deck beside the bridge's end.)
 export const ZPORT_TERMINAL = { x0: -10, x1: 2, z0: 31, z1: 36, h: 5.4, wallH: 3.6 };
+// PORT-312 (PLAY-101 item 2, docs/lba-maturity/PORT-312.md): the ship parks further out, so the strip of deck between
+// the terminal's gate and the hull is wide enough for the camera (travel.js ZPORT). `?port312=old`: the old staging.
+const Q312 = typeof location !== 'undefined' ? location.search : '';
+export const PORT312 = !/[?&]port312=old\b/.test(Q312);
+export const PORT312_DZ = 4;   // (m: the pad and the deck's south end, further out; 2–5 m were tried, PORT-312.md)
 const TB = ZPORT_TERMINAL, TCX = (TB.x0 + TB.x1) / 2;
 const DOOR = { x: -4, z: TB.z0 }, GATE = { x: -4, z: TB.z1 };   // (the middles of its two faces, on the bridge's line)
 

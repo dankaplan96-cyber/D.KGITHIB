@@ -397,6 +397,9 @@ W260.build = (env, WATER_VS, terrain = null, PAL = null) => {
   // (the Twinsun seas' colours: Citadel's clear palette, environment.js PAL.clear)
   if (PAL?.clear) PALS.twinsun = { deep: PAL.clear.deep.clone(), shallow: PAL.clear.shallow.clone(), sky: PAL.clear.sky.clone() };
 };
+// (WARM-309: the sea's material for preset q, as setQuality picks it; null without the new water — warm309.js makes its
+//  program before a preset picked by hand is applied)
+W260.matFor = (q, retro = W260.retro) => (!W260.on || !W260.env ? null : q !== 'low' && !retro ? W260.mat : W260.oldMat);
 // the preset (and the 1997 look): High and Medium the new water, Low and 1997 today's (called from applyGraphics and
 // Auto's applyAll, before the warm-up makes the programs)
 W260.setQuality = (q, retro = W260.retro) => {

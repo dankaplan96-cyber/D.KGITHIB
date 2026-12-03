@@ -14,14 +14,15 @@
 import { START_FLOOR, Governor, Calibration, describe, knobsAt, profileOf, spell, machineKey, CACHE_KEY, CACHE_KEY_V4, migrateCache, N_PROFILES, nextProfile, UP_TRY_BLOCK } from './autoquality.js';
 import { gpuQuality } from './perf.js';
 import { cellFor } from './shadowcull.js';
-import { warmPassPrograms } from './warmup.js';
+import { warmPassPrograms, standInLights } from './warmup.js';
 import * as THREE from 'three';
 import { W260 } from './water260.js';
+import { WARM309 } from './warm309.js';   // (`?warm309=old`: the menus' programs left to the commit, as before)
 
 // PERF-167 A (H1: no program compiled in view; the UHD 630's 1.34 s frame at an Auto step): the programs of the profile
 // Auto will apply next are made in idle play, a few objects a frame (PREP_MS at most, at most one new program a frame),
 // for that profile's lamps and shadows, without applying it (renderer.js precompileParts' opts), and a menu commits it
-// only once they are ready. A scene change commits it whenever it comes (its black hold makes what is left).
+// only once they are ready. (WARM-309: the behaviour menu's two portrait programs are made together, in one frame.) A scene change commits it whenever it comes (its black hold makes what is left).
 const PREP_MS = 2, PREP_KINDS = 3;
 const MENUS = new Set(['pause', 'inventory', 'map']);
 
@@ -213,7 +214,20 @@ export class AutoApply {
       let r;
       do { const n0 = list.length; r = P.gen.next(); took(n0); }
       while (!r.done && r.value !== 'program' && performance.now() - t0 < ms);
-      if (r.done) { P.gen = null; P.done = true; P.k = 0; P.n = 1; }
+      if (r.done) { P.gen = null; P.done = true; P.menus = true; P.k = 0; P.n = 1; }
+      return;
+    }
+    // (WARM-309) then the behaviour menu's portraits (their own scene, drawn to the screen: main.js warmMenus), in one
+    // frame (2 new programs on a first change of filter): three keys every program on the shadow filter, so theirs are new
+    // on its first change too. A scene change's commit never made them (its warm-up has no warmMenus): the next pause
+    // commit made them under the pause screen (tests/programs-in-view.mjs, Medium → Medium-lean), or else the menu's
+    // first draw would
+    if (P.menus && WARM309) {
+      P.menus = false;
+      const S = R.shadowStateFor(K), sm = GL.shadowMap, e = sm.enabled, t = sm.type, n0 = list.length;
+      sm.enabled = S.on; sm.type = S.type;
+      try { G.warmMenus?.(); } finally { sm.enabled = e; sm.type = t; }
+      took(n0);
       return;
     }
     // then the sun's depth programs (one per kind of caster: warmup.js), a few kinds a frame, for stand-ins of the scene's
@@ -233,19 +247,7 @@ export class AutoApply {
   }
   // stand-ins of the scene's shown lights (the light pool's replaced by n lamps), for the depth programs' warm-up: what a
   // program reads from the lights is their kinds and counts, and which cast shadows (a small map of their own)
-  standIns(n) {
-    const G = this.G, pool = new Set(G.lightPool.lights), out = [];
-    G.scene.traverseVisible((l) => {
-      if (!l.isLight || pool.has(l)) return;
-      const c = l.isDirectionalLight ? new THREE.DirectionalLight() : l.isHemisphereLight ? new THREE.HemisphereLight() : l.isAmbientLight ? new THREE.AmbientLight() : l.isSpotLight ? new THREE.SpotLight() : l.isPointLight ? new THREE.PointLight() : l.isRectAreaLight ? new THREE.RectAreaLight() : l.isLightProbe ? new THREE.LightProbe() : null;
-      if (!c) return;
-      c.castShadow = !!l.castShadow; if (l.isSpotLight) c.map = l.map;
-      if (c.castShadow && c.shadow) c.shadow.mapSize.set(16, 16);
-      out.push(c);
-    });
-    for (let i = 0; i < n; i++) out.push(new THREE.PointLight('#ffffff', 0, 1, 2));
-    return out;   // (their small shadow maps are freed when the preparation is done: prepare)
-  }
+  standIns(n) { return standInLights(this.G.scene, this.G.lightPool.lights, n); }   // (warmup.js; their small shadow maps are freed when the preparation is done: prepare)
   // the post-processing passes' programs for bloom and FXAA on and off, made once (startup, under the loading screen)
   prewarm() {
     const R = this.G.renderer, b = R.bloom, f = R.fxaa;

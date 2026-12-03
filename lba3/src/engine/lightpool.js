@@ -70,7 +70,7 @@ export class LightPool {
   update(focus, time = null) {
     const cand = [];
     for (const s of this.sources) {
-      if (!(s.intensity > 0)) continue;
+      if (!(s.intensity > 0) || s.userData.off315) continue;   // (LAMPS-315: a builder's lamp light by day: lightlamps.js)
       let shown = true;
       for (let p = s.parent; p; p = p.parent) if (!p.visible) { shown = false; break; }
       if (!shown) continue;
