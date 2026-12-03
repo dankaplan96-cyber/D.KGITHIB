@@ -1,0 +1,21 @@
+__pycache__/
+*.blend1
+art/music/masters/
+tests/*.png
+# story tests write their step screenshots to the working directory
+/C[0-9]*-*.png
+/P[0-9]*-*.png
+# offline single-file builds (tools/offline-build.py)
+/dist/
+tests/out/
+
+# path-ends.mjs default scan output (test byproduct, regenerated each run)
+captures/paths-136/scan/
+captures/fixes28/faces-vesk-side.png
+captures/fixes28/faces-vesk-34.png
+captures/dinofly-206/raw/
+# (the well test's raw shots: tests/well-71.mjs writes them each run; the sheet is tracked)
+captures/well-71/*.png
+!captures/well-71/sheet.png
+captures/well-71/shots.json
+captures/lamp-252/raw/

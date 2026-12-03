@@ -1,0 +1,4274 @@
+{
+ "about": "P170 dub.mjs: lines the static scan cannot see (keys built at run time), speaker overrides and skips. chapter1.js talk: case 'tim' / 'lulu' say 'c1_' + id (+ '_heat' once the water is back). prologue.js baseTalk: Pippa says pippaKey() (pr_pippa, pr_pippa_again in chapter 1; pr_pippa_shop later). Skipped: Doran's snore (not words; the Expressive voice keeps it). The rest of lines[]: heard in the running game by tools/voices/dub-sweep.mjs (every person present at the start of each chapter, talked to through the story). Then, so that a later visit in these chapters is dubbed too: the four prologue lines said with a speaker variable ([id, id === 'gilbert' ? ... ]), and the chapter-1-2 lines of the residents met (rs_<id>_dry/0/1/2/work/hot/g0/g1; Bram, Odile and Nell's side stories; Sefa's shop; the ticket counter's well/project lines). Second pass (28.11 night, DUB-170.md): Zoé's yard calls (openingsteps.js speak, tutorial.js t2_hint_*: bubbles, now voiced); the chapter 1-2 lines of PUZZLES-182 and STUCK-190 said in hero(...) lists; VESK-176's office-picture line (chapter 3); the chapter 1-2 lines of NPCS-179's new people (rs_<id>_dry/0/1/2/work/hot/g0/g1, Miss Bloop's case, Tibbo's bulb, Old Tim's namesake, Gleb's notes); Pico and Dot (premade voices now). Third pass (29.11, DUB-170.md 'Third pass'): each later chapter's lines said with a key built at run time or a speaker held in a variable, read from the source: chapter 3's lighthouse dials (zoe 'c2_dial_' + dial), the Mill Lane bench dial (hero 'zt_dial_' + dial), Brel's 'up a touch' calls (zeelift.js k), Mother Snuff's and Bzizz's chapter-3 street word ('zl_snuff_i_' + ph, 'zl_bz_i_' + ph: pre and post). Chapter 6's lamps on the lift (['hero', key]); chapter 7's Sefa on his fourth setting (keeperLine()). Chapter 8's three farmers ([id, 'c8_' + farm + '_1']). Chapter 12's three basin calls ([WHO[i], 'bh_rw_' + i + hi/lo]: Wenna, Corvin, Mags); chapter 13's lower row waiting ([id, 'wk_row_wait'], ROW). Chapter 14's lines swapped in by netline.js line(key): Ilka's second, Yorna's send-off, Sefa's first, Baldino's send, Zoé's lighthouse call. The ending film's lines (ending.js say(B(n) + t, ...): beats the film regex does not read) are listed under home. Chapters 15-16 and the epilogue: lines named in tables (relays.js HALLS and FEEDS, answer.js's knocks and wrong-count radio calls, epilogue.js LINES, each person's idle_<id>_home), and the ending film's lines on beats. Fourth pass (29.11, DUB-170.md 'Fourth pass'): the lines tools/voices/dub-sweep.mjs heard without a file in its first run over every chapter (ALL=1: each chapter from its start, each person talked to three times), each listed under the first chapter it was heard in; Zeelich street's phase lines (zeelife.js: Snuff, Bzizz, Pelleck, Grumm, Tavo, Nara, Oku, Lissa, Vanna, and the east street's Garn, Rezz, Oma, Yarra, Tuppa and Brask; pre/braked under zeelich, mid under dig, council, network, late under home); NPCS-179's LBA2 cast by the story's state (npcs179.js: Anatole and Carlo, Leone, Johnny Rocket, Kroptman, the wise man) and Gleb's later notes (glebNotes). Children are not listed: they keep the Expressive voice.",
+ "lines": [
+  {
+   "ch": "project",
+   "id": "tim",
+   "key": "c1_tim"
+  },
+  {
+   "ch": "project",
+   "id": "tim",
+   "key": "c1_tim_heat"
+  },
+  {
+   "ch": "project",
+   "id": "lulu",
+   "key": "c1_lulu"
+  },
+  {
+   "ch": "project",
+   "id": "lulu",
+   "key": "c1_lulu_heat"
+  },
+  {
+   "ch": "well",
+   "id": "pippa",
+   "key": "pr_pippa"
+  },
+  {
+   "ch": "well",
+   "id": "pippa",
+   "key": "pr_pippa_again"
+  },
+  {
+   "ch": "project",
+   "id": "pippa",
+   "key": "pr_pippa_shop"
+  },
+  {
+   "ch": "well",
+   "id": "bram",
+   "key": "l_bram_dry"
+  },
+  {
+   "ch": "well",
+   "id": "odile",
+   "key": "l_odile_0"
+  },
+  {
+   "ch": "well",
+   "id": "nell",
+   "key": "l_nell_0"
+  },
+  {
+   "ch": "well",
+   "id": "nell",
+   "key": "l_nell_1"
+  },
+  {
+   "ch": "well",
+   "id": "oda",
+   "key": "rs_oda_work"
+  },
+  {
+   "ch": "well",
+   "id": "brix",
+   "key": "rs_brix_work"
+  },
+  {
+   "ch": "well",
+   "id": "maro",
+   "key": "rs_maro_work"
+  },
+  {
+   "ch": "well",
+   "id": "tilde",
+   "key": "rs_tilde_work"
+  },
+  {
+   "ch": "well",
+   "id": "garrick",
+   "key": "rs_garrick_work"
+  },
+  {
+   "ch": "well",
+   "id": "marda",
+   "key": "rs_marda_dry"
+  },
+  {
+   "ch": "well",
+   "id": "tobb",
+   "key": "rs_tobb_work"
+  },
+  {
+   "ch": "well",
+   "id": "sefa",
+   "key": "sh_esmer_hi"
+  },
+  {
+   "ch": "well",
+   "id": "sefa",
+   "key": "sh_sefa_ask"
+  },
+  {
+   "ch": "well",
+   "id": "tibbo",
+   "key": "sh_gadget_early"
+  },
+  {
+   "ch": "well",
+   "id": "ume",
+   "key": "rs_ume_dry"
+  },
+  {
+   "ch": "well",
+   "id": "gurt",
+   "key": "rs_gurt_work"
+  },
+  {
+   "ch": "well",
+   "id": "rhun",
+   "key": "rs_rhun_g0"
+  },
+  {
+   "ch": "well",
+   "id": "dov",
+   "key": "rs_dov_g0"
+  },
+  {
+   "ch": "well",
+   "id": "cs_corla",
+   "key": "cs_corla_well"
+  },
+  {
+   "ch": "project",
+   "id": "arthur",
+   "key": "w4b_ar_hook1"
+  },
+  {
+   "ch": "project",
+   "id": "arthur",
+   "key": "w4b_ar_hook2"
+  },
+  {
+   "ch": "project",
+   "id": "lulu",
+   "key": "w4b_lu_go"
+  },
+  {
+   "ch": "project",
+   "id": "bram",
+   "key": "l_bram_1"
+  },
+  {
+   "ch": "project",
+   "id": "bram",
+   "key": "l_bram_2"
+  },
+  {
+   "ch": "project",
+   "id": "hero",
+   "key": "l_tw_bram"
+  },
+  {
+   "ch": "project",
+   "id": "bram",
+   "key": "l_bram_3"
+  },
+  {
+   "ch": "project",
+   "id": "odile",
+   "key": "l_odile_1"
+  },
+  {
+   "ch": "project",
+   "id": "hero",
+   "key": "l_tw_odile"
+  },
+  {
+   "ch": "project",
+   "id": "odile",
+   "key": "l_odile_2"
+  },
+  {
+   "ch": "project",
+   "id": "odile",
+   "key": "l_odile_3"
+  },
+  {
+   "ch": "project",
+   "id": "oda",
+   "key": "rs_oda_dry"
+  },
+  {
+   "ch": "project",
+   "id": "brix",
+   "key": "rs_brix_dry"
+  },
+  {
+   "ch": "project",
+   "id": "maro",
+   "key": "rs_maro_dry"
+  },
+  {
+   "ch": "project",
+   "id": "tilde",
+   "key": "rs_tilde_dry"
+  },
+  {
+   "ch": "project",
+   "id": "garrick",
+   "key": "rs_garrick_dry"
+  },
+  {
+   "ch": "project",
+   "id": "marda",
+   "key": "rs_marda_0"
+  },
+  {
+   "ch": "project",
+   "id": "tobb",
+   "key": "rs_tobb_0"
+  },
+  {
+   "ch": "project",
+   "id": "sefa",
+   "key": "rs_sefa_0"
+  },
+  {
+   "ch": "project",
+   "id": "tibbo",
+   "key": "sh_gadget_hi"
+  },
+  {
+   "ch": "project",
+   "id": "tibbo",
+   "key": "sh_gadget_gift"
+  },
+  {
+   "ch": "project",
+   "id": "ume",
+   "key": "rs_ume_0"
+  },
+  {
+   "ch": "project",
+   "id": "gurt",
+   "key": "rs_gurt_g0"
+  },
+  {
+   "ch": "project",
+   "id": "rhun",
+   "key": "rs_rhun_g1"
+  },
+  {
+   "ch": "project",
+   "id": "dov",
+   "key": "rs_dov_g1"
+  },
+  {
+   "ch": "project",
+   "id": "cs_corla",
+   "key": "cs_corla_project"
+  },
+  {
+   "ch": "project",
+   "id": "cs_corla",
+   "key": "cs_corla_grounded"
+  },
+  {
+   "ch": "well",
+   "id": "gilbert",
+   "key": "pr_gil_wait"
+  },
+  {
+   "ch": "well",
+   "id": "mira",
+   "key": "pr_mira_wait"
+  },
+  {
+   "ch": "well",
+   "id": "tim",
+   "key": "pr_tim_after"
+  },
+  {
+   "ch": "well",
+   "id": "lulu",
+   "key": "pr_lulu_after"
+  },
+  {
+   "ch": "well",
+   "id": "oda",
+   "key": "rs_oda_0"
+  },
+  {
+   "ch": "well",
+   "id": "oda",
+   "key": "rs_oda_1"
+  },
+  {
+   "ch": "project",
+   "id": "oda",
+   "key": "rs_oda_hot"
+  },
+  {
+   "ch": "well",
+   "id": "brix",
+   "key": "rs_brix_0"
+  },
+  {
+   "ch": "well",
+   "id": "brix",
+   "key": "rs_brix_1"
+  },
+  {
+   "ch": "project",
+   "id": "brix",
+   "key": "rs_brix_hot"
+  },
+  {
+   "ch": "well",
+   "id": "maro",
+   "key": "rs_maro_0"
+  },
+  {
+   "ch": "well",
+   "id": "maro",
+   "key": "rs_maro_1"
+  },
+  {
+   "ch": "project",
+   "id": "maro",
+   "key": "rs_maro_hot"
+  },
+  {
+   "ch": "well",
+   "id": "tilde",
+   "key": "rs_tilde_0"
+  },
+  {
+   "ch": "well",
+   "id": "tilde",
+   "key": "rs_tilde_1"
+  },
+  {
+   "ch": "project",
+   "id": "tilde",
+   "key": "rs_tilde_hot"
+  },
+  {
+   "ch": "well",
+   "id": "garrick",
+   "key": "rs_garrick_0"
+  },
+  {
+   "ch": "well",
+   "id": "garrick",
+   "key": "rs_garrick_1"
+  },
+  {
+   "ch": "project",
+   "id": "garrick",
+   "key": "rs_garrick_hot"
+  },
+  {
+   "ch": "well",
+   "id": "marda",
+   "key": "rs_marda_1"
+  },
+  {
+   "ch": "well",
+   "id": "marda",
+   "key": "rs_marda_work"
+  },
+  {
+   "ch": "project",
+   "id": "marda",
+   "key": "rs_marda_hot"
+  },
+  {
+   "ch": "well",
+   "id": "tobb",
+   "key": "rs_tobb_1"
+  },
+  {
+   "ch": "well",
+   "id": "tobb",
+   "key": "rs_tobb_2"
+  },
+  {
+   "ch": "project",
+   "id": "tobb",
+   "key": "rs_tobb_hot"
+  },
+  {
+   "ch": "well",
+   "id": "ume",
+   "key": "rs_ume_1"
+  },
+  {
+   "ch": "well",
+   "id": "ume",
+   "key": "rs_ume_work"
+  },
+  {
+   "ch": "project",
+   "id": "ume",
+   "key": "rs_ume_hot"
+  },
+  {
+   "ch": "project",
+   "id": "gurt",
+   "key": "rs_gurt_g1"
+  },
+  {
+   "ch": "well",
+   "id": "rhun",
+   "key": "rs_rhun_work"
+  },
+  {
+   "ch": "well",
+   "id": "tibbo",
+   "key": "rs_tibbo_0"
+  },
+  {
+   "ch": "well",
+   "id": "tibbo",
+   "key": "rs_tibbo_1"
+  },
+  {
+   "ch": "well",
+   "id": "tibbo",
+   "key": "rs_tibbo_2"
+  },
+  {
+   "ch": "well",
+   "id": "sefa",
+   "key": "rs_sefa_1"
+  },
+  {
+   "ch": "well",
+   "id": "sefa",
+   "key": "rs_sefa_2"
+  },
+  {
+   "ch": "project",
+   "id": "bram",
+   "key": "l_bram_wait"
+  },
+  {
+   "ch": "project",
+   "id": "bram",
+   "key": "l_bram_pin"
+  },
+  {
+   "ch": "project",
+   "id": "bram",
+   "key": "l_bram_done1"
+  },
+  {
+   "ch": "project",
+   "id": "bram",
+   "key": "l_bram_done2"
+  },
+  {
+   "ch": "project",
+   "id": "odile",
+   "key": "l_odile_wait"
+  },
+  {
+   "ch": "project",
+   "id": "odile",
+   "key": "l_odile_clear1"
+  },
+  {
+   "ch": "project",
+   "id": "odile",
+   "key": "l_odile_clear2"
+  },
+  {
+   "ch": "project",
+   "id": "nell",
+   "key": "l_nell_posts"
+  },
+  {
+   "ch": "project",
+   "id": "nell",
+   "key": "l_nell_c1"
+  },
+  {
+   "ch": "project",
+   "id": "nell",
+   "key": "l_nell_c2"
+  },
+  {
+   "ch": "project",
+   "id": "nell",
+   "key": "l_nell_hot"
+  },
+  {
+   "ch": "project",
+   "id": "nell",
+   "key": "l_nell_cooled"
+  },
+  {
+   "ch": "project",
+   "id": "nell",
+   "key": "l_nell_runs"
+  },
+  {
+   "ch": "project",
+   "id": "nell",
+   "key": "l_nell_pay"
+  },
+  {
+   "ch": "well",
+   "id": "sefa",
+   "key": "sh_sefa_thanks"
+  },
+  {
+   "ch": "project",
+   "id": "cs_corla",
+   "key": "cs_corla_project_ship"
+  },
+  {
+   "ch": "well",
+   "id": "zoe",
+   "key": "t2_zoe_call"
+  },
+  {
+   "ch": "well",
+   "id": "zoe",
+   "key": "t2_dino_woke"
+  },
+  {
+   "ch": "well",
+   "id": "zoe",
+   "key": "t2_zoe_done"
+  },
+  {
+   "ch": "well",
+   "id": "zoe",
+   "key": "t2_zoe_close"
+  },
+  {
+   "ch": "well",
+   "id": "zoe",
+   "key": "t2_call_kettle"
+  },
+  {
+   "ch": "well",
+   "id": "zoe",
+   "key": "t2_call_go"
+  },
+  {
+   "ch": "well",
+   "id": "zoe",
+   "key": "t2_hint_inv"
+  },
+  {
+   "ch": "well",
+   "id": "zoe",
+   "key": "t2_hint_tap"
+  },
+  {
+   "ch": "well",
+   "id": "zoe",
+   "key": "t2_hint_barrels"
+  },
+  {
+   "ch": "well",
+   "id": "zoe",
+   "key": "t2_hint_dino"
+  },
+  {
+   "ch": "well",
+   "id": "zoe",
+   "key": "t2_hint_pipe"
+  },
+  {
+   "ch": "project",
+   "id": "hero",
+   "key": "p182_boards_fist"
+  },
+  {
+   "ch": "project",
+   "id": "hero",
+   "key": "p182_tin_low"
+  },
+  {
+   "ch": "project",
+   "id": "hero",
+   "key": "p190_dark_buy"
+  },
+  {
+   "ch": "project",
+   "id": "hero",
+   "key": "p190_dark_lit"
+  },
+  {
+   "ch": "zeelich",
+   "id": "hero",
+   "key": "vk_hs_pic_tw"
+  },
+  {
+   "ch": "well",
+   "id": "zed",
+   "key": "rs_zed_dry"
+  },
+  {
+   "ch": "well",
+   "id": "zed",
+   "key": "rs_zed_0"
+  },
+  {
+   "ch": "well",
+   "id": "zed",
+   "key": "rs_zed_1"
+  },
+  {
+   "ch": "well",
+   "id": "zed",
+   "key": "rs_zed_work"
+  },
+  {
+   "ch": "project",
+   "id": "zed",
+   "key": "rs_zed_hot"
+  },
+  {
+   "ch": "well",
+   "id": "felix",
+   "key": "rs_felix_dry"
+  },
+  {
+   "ch": "well",
+   "id": "felix",
+   "key": "rs_felix_0"
+  },
+  {
+   "ch": "well",
+   "id": "felix",
+   "key": "rs_felix_1"
+  },
+  {
+   "ch": "well",
+   "id": "felix",
+   "key": "rs_felix_2"
+  },
+  {
+   "ch": "well",
+   "id": "felix",
+   "key": "rs_felix_work"
+  },
+  {
+   "ch": "project",
+   "id": "felix",
+   "key": "rs_felix_hot"
+  },
+  {
+   "ch": "well",
+   "id": "amos",
+   "key": "am_0"
+  },
+  {
+   "ch": "well",
+   "id": "amos",
+   "key": "am_1"
+  },
+  {
+   "ch": "well",
+   "id": "missbloop",
+   "key": "rs_missbloop_0"
+  },
+  {
+   "ch": "well",
+   "id": "missbloop",
+   "key": "rs_missbloop_1"
+  },
+  {
+   "ch": "well",
+   "id": "missbloop",
+   "key": "rs_missbloop_2"
+  },
+  {
+   "ch": "project",
+   "id": "missbloop",
+   "key": "mb179_ask1"
+  },
+  {
+   "ch": "project",
+   "id": "missbloop",
+   "key": "mb179_ask2"
+  },
+  {
+   "ch": "project",
+   "id": "missbloop",
+   "key": "mb179_wait"
+  },
+  {
+   "ch": "project",
+   "id": "missbloop",
+   "key": "mb179_hint"
+  },
+  {
+   "ch": "project",
+   "id": "missbloop",
+   "key": "mb179_give1"
+  },
+  {
+   "ch": "project",
+   "id": "missbloop",
+   "key": "mb179_give2"
+  },
+  {
+   "ch": "project",
+   "id": "missbloop",
+   "key": "mb179_after"
+  },
+  {
+   "ch": "project",
+   "id": "tibbo",
+   "key": "tb179_bulb1"
+  },
+  {
+   "ch": "project",
+   "id": "tibbo",
+   "key": "tb179_bulb2"
+  },
+  {
+   "ch": "well",
+   "id": "oldtim",
+   "key": "rs_oldtim_dry"
+  },
+  {
+   "ch": "well",
+   "id": "oldtim",
+   "key": "rs_oldtim_0"
+  },
+  {
+   "ch": "well",
+   "id": "oldtim",
+   "key": "rs_oldtim_1"
+  },
+  {
+   "ch": "well",
+   "id": "oldtim",
+   "key": "rs_oldtim_2"
+  },
+  {
+   "ch": "well",
+   "id": "oldtim",
+   "key": "rs_oldtim_work"
+  },
+  {
+   "ch": "well",
+   "id": "tim",
+   "key": "tim179_name"
+  },
+  {
+   "ch": "well",
+   "id": "ferdi",
+   "key": "rs_ferdi_g0"
+  },
+  {
+   "ch": "well",
+   "id": "ferdi",
+   "key": "rs_ferdi_g1"
+  },
+  {
+   "ch": "well",
+   "id": "zp_vrell",
+   "key": "rs_zp_vrell_g0"
+  },
+  {
+   "ch": "well",
+   "id": "zp_vrell",
+   "key": "rs_zp_vrell_g1"
+  },
+  {
+   "ch": "well",
+   "id": "zp_tosk",
+   "key": "rs_zp_tosk_g0"
+  },
+  {
+   "ch": "well",
+   "id": "zp_tosk",
+   "key": "rs_zp_tosk_g1"
+  },
+  {
+   "ch": "well",
+   "id": "gleb",
+   "key": "gl_0"
+  },
+  {
+   "ch": "well",
+   "id": "gleb",
+   "key": "gl_1"
+  },
+  {
+   "ch": "well",
+   "id": "gleb",
+   "key": "gl_2"
+  },
+  {
+   "ch": "well",
+   "id": "gleb",
+   "key": "gl_bloop"
+  },
+  {
+   "ch": "well",
+   "id": "gleb",
+   "key": "gl_square"
+  },
+  {
+   "ch": "well",
+   "id": "gleb",
+   "key": "gl_nudge_none"
+  },
+  {
+   "ch": "well",
+   "id": "pico",
+   "key": "rs_pico_0"
+  },
+  {
+   "ch": "well",
+   "id": "pico",
+   "key": "rs_pico_1"
+  },
+  {
+   "ch": "well",
+   "id": "pico",
+   "key": "rs_pico_2"
+  },
+  {
+   "ch": "project",
+   "id": "pico",
+   "key": "rs_pico_hot"
+  },
+  {
+   "ch": "project",
+   "id": "pico",
+   "key": "rs_pico_gone"
+  },
+  {
+   "ch": "well",
+   "id": "dot",
+   "key": "rs_dot_0"
+  },
+  {
+   "ch": "well",
+   "id": "dot",
+   "key": "rs_dot_1"
+  },
+  {
+   "ch": "well",
+   "id": "dot",
+   "key": "rs_dot_2"
+  },
+  {
+   "ch": "project",
+   "id": "dot",
+   "key": "rs_dot_hot"
+  },
+  {
+   "ch": "project",
+   "id": "dot",
+   "key": "rs_dot_gone"
+  },
+  {
+   "ch": "zeelich",
+   "id": "zoe",
+   "key": "c2_dial_sun"
+  },
+  {
+   "ch": "zeelich",
+   "id": "zoe",
+   "key": "c2_dial_wave"
+  },
+  {
+   "ch": "zeelich",
+   "id": "zoe",
+   "key": "c2_dial_star"
+  },
+  {
+   "ch": "zeelich",
+   "id": "hero",
+   "key": "zt_dial_steady"
+  },
+  {
+   "ch": "zeelich",
+   "id": "hero",
+   "key": "zt_dial_double"
+  },
+  {
+   "ch": "zeelich",
+   "id": "hero",
+   "key": "zt_dial_triple"
+  },
+  {
+   "ch": "zeelich",
+   "id": "zl_brel",
+   "key": "zt_lunch_up"
+  },
+  {
+   "ch": "zeelich",
+   "id": "zl_brel",
+   "key": "zt_lunch_down"
+  },
+  {
+   "ch": "zeelich",
+   "id": "zl_brel",
+   "key": "zt_lunch_up2"
+  },
+  {
+   "ch": "zeelich",
+   "id": "zl_brel",
+   "key": "zt_lunch_down2"
+  },
+  {
+   "ch": "zeelich",
+   "id": "zmole2",
+   "key": "zl_snuff_i_pre"
+  },
+  {
+   "ch": "zeelich",
+   "id": "zmole2",
+   "key": "zl_snuff_i_post"
+  },
+  {
+   "ch": "zeelich",
+   "id": "zbee1",
+   "key": "zl_bz_i_pre"
+  },
+  {
+   "ch": "pass",
+   "id": "hero",
+   "key": "ps_lamps"
+  },
+  {
+   "ch": "observatory",
+   "id": "keeper",
+   "key": "ob_keeper_4"
+  },
+  {
+   "ch": "evacuation",
+   "id": "farmer1",
+   "key": "c8_f1_1"
+  },
+  {
+   "ch": "evacuation",
+   "id": "farmer2",
+   "key": "c8_f2_1"
+  },
+  {
+   "ch": "evacuation",
+   "id": "farmer3",
+   "key": "c8_f3_1"
+  },
+  {
+   "ch": "balances",
+   "id": "bl_wenna",
+   "key": "bh_rw_0_lo"
+  },
+  {
+   "ch": "balances",
+   "id": "bl_wenna",
+   "key": "bh_rw_0_hi"
+  },
+  {
+   "ch": "balances",
+   "id": "bl_corvin",
+   "key": "bh_rw_1_lo"
+  },
+  {
+   "ch": "balances",
+   "id": "bl_corvin",
+   "key": "bh_rw_1_hi"
+  },
+  {
+   "ch": "balances",
+   "id": "bl_mags",
+   "key": "bh_rw_2_lo"
+  },
+  {
+   "ch": "balances",
+   "id": "bl_mags",
+   "key": "bh_rw_2_hi"
+  },
+  {
+   "ch": "survey",
+   "id": "bl_mags",
+   "key": "wk_row_wait"
+  },
+  {
+   "ch": "survey",
+   "id": "bl_dunn",
+   "key": "wk_row_wait"
+  },
+  {
+   "ch": "survey",
+   "id": "bl_brin",
+   "key": "wk_row_wait"
+  },
+  {
+   "ch": "survey",
+   "id": "bl_ottie",
+   "key": "wk_row_wait"
+  },
+  {
+   "ch": "survey",
+   "id": "bl_nuna",
+   "key": "wk_row_wait"
+  },
+  {
+   "ch": "network",
+   "id": "ilka",
+   "key": "nw_ilka_2"
+  },
+  {
+   "ch": "network",
+   "id": "yorna",
+   "key": "nw_yorna_2"
+  },
+  {
+   "ch": "network",
+   "id": "keeper",
+   "key": "nw_keeper_1"
+  },
+  {
+   "ch": "network",
+   "id": "baldino",
+   "key": "nw_bal_p2"
+  },
+  {
+   "ch": "network",
+   "id": "zoe",
+   "key": "nw_radio_zoe"
+  },
+  {
+   "ch": "shell",
+   "id": "hero",
+   "key": "sh_k3"
+  },
+  {
+   "ch": "shell",
+   "id": "hero",
+   "key": "sh_k4"
+  },
+  {
+   "ch": "shell",
+   "id": "hero",
+   "key": "sh_knone"
+  },
+  {
+   "ch": "shell",
+   "id": "baldino",
+   "key": "rl_bal_deep"
+  },
+  {
+   "ch": "shell",
+   "id": "baldino",
+   "key": "rl_bal_gal"
+  },
+  {
+   "ch": "shell",
+   "id": "hero",
+   "key": "rl_red_on_deep"
+  },
+  {
+   "ch": "shell",
+   "id": "hero",
+   "key": "rl_red_in_deep"
+  },
+  {
+   "ch": "shell",
+   "id": "hero",
+   "key": "rl_red_on_gal"
+  },
+  {
+   "ch": "shell",
+   "id": "hero",
+   "key": "rl_red_in_gal"
+  },
+  {
+   "ch": "shell",
+   "id": "hero",
+   "key": "rl_block_deep"
+  },
+  {
+   "ch": "shell",
+   "id": "hero",
+   "key": "rl_block_gal"
+  },
+  {
+   "ch": "core",
+   "id": "zoe",
+   "key": "fd_zoe_ask"
+  },
+  {
+   "ch": "core",
+   "id": "mira",
+   "key": "fd_mira_ask"
+  },
+  {
+   "ch": "core",
+   "id": "oku",
+   "key": "fd_oku_ask"
+  },
+  {
+   "ch": "core",
+   "id": "arthur",
+   "key": "co_ar_wrong"
+  },
+  {
+   "ch": "core",
+   "id": "zoe",
+   "key": "co_zoe_wrong"
+  },
+  {
+   "ch": "home",
+   "id": "gilbert",
+   "key": "ep_gilbert"
+  },
+  {
+   "ch": "home",
+   "id": "mira",
+   "key": "ep_mira"
+  },
+  {
+   "ch": "home",
+   "id": "doran",
+   "key": "ep_doran"
+  },
+  {
+   "ch": "home",
+   "id": "pippa",
+   "key": "ep_pippa"
+  },
+  {
+   "ch": "home",
+   "id": "tim",
+   "key": "ep_tim"
+  },
+  {
+   "ch": "home",
+   "id": "lulu",
+   "key": "ep_lulu"
+  },
+  {
+   "ch": "home",
+   "id": "xil",
+   "key": "ep_xil"
+  },
+  {
+   "ch": "home",
+   "id": "arthur",
+   "key": "ep_arthur"
+  },
+  {
+   "ch": "home",
+   "id": "zoe",
+   "key": "ep_zoe_idle"
+  },
+  {
+   "ch": "home",
+   "id": "gilbert",
+   "key": "en_gilbert"
+  },
+  {
+   "ch": "home",
+   "id": "doran",
+   "key": "en_doran"
+  },
+  {
+   "ch": "home",
+   "id": "arthur",
+   "key": "en_ar_2"
+  },
+  {
+   "ch": "home",
+   "id": "zoe",
+   "key": "en_zoe_2"
+  },
+  {
+   "ch": "home",
+   "id": "hero",
+   "key": "en_tw_2"
+  },
+  {
+   "ch": "home",
+   "id": "zoe",
+   "key": "en_zoe_3"
+  },
+  {
+   "ch": "home",
+   "id": "baldino",
+   "key": "idle_baldino_home"
+  },
+  {
+   "ch": "home",
+   "id": "nara",
+   "key": "idle_nara_home"
+  },
+  {
+   "ch": "home",
+   "id": "oku",
+   "key": "idle_oku_home"
+  },
+  {
+   "ch": "home",
+   "id": "ilka",
+   "key": "idle_ilka_home"
+  },
+  {
+   "ch": "home",
+   "id": "dallan",
+   "key": "idle_dallan_home"
+  },
+  {
+   "ch": "home",
+   "id": "tarra",
+   "key": "idle_tarra_home"
+  },
+  {
+   "ch": "home",
+   "id": "hesk",
+   "key": "idle_hesk_home"
+  },
+  {
+   "ch": "home",
+   "id": "yorna",
+   "key": "idle_yorna_home"
+  },
+  {
+   "ch": "home",
+   "id": "lhar1",
+   "key": "idle_lhar1_home"
+  },
+  {
+   "ch": "home",
+   "id": "lhar2",
+   "key": "idle_lhar2_home"
+  },
+  {
+   "ch": "home",
+   "id": "lhar3",
+   "key": "idle_lhar3_home"
+  },
+  {
+   "ch": "home",
+   "id": "keeper",
+   "key": "idle_keeper_home"
+  },
+  {
+   "ch": "home",
+   "id": "farmer1",
+   "key": "idle_farmer1_home"
+  },
+  {
+   "ch": "home",
+   "id": "farmer2",
+   "key": "idle_farmer2_home"
+  },
+  {
+   "ch": "home",
+   "id": "farmer3",
+   "key": "idle_farmer3_home"
+  },
+  {
+   "ch": "zeelich",
+   "id": "zbee2",
+   "key": "idle_zbee2",
+   "pass": 4
+  },
+  {
+   "ch": "zeelich",
+   "id": "zmole1",
+   "key": "zl_grumm_pre",
+   "pass": 4
+  },
+  {
+   "ch": "zeelich",
+   "id": "zmole1",
+   "key": "dx_heat_grumm_1",
+   "pass": 4
+  },
+  {
+   "ch": "zeelich",
+   "id": "zmole1",
+   "key": "dx_heat_grumm_2",
+   "pass": 4
+  },
+  {
+   "ch": "zeelich",
+   "id": "ztri1",
+   "key": "zl_pel_pre",
+   "pass": 4
+  },
+  {
+   "ch": "zeelich",
+   "id": "ztri2",
+   "key": "idle_ztri2",
+   "pass": 4
+  },
+  {
+   "ch": "zeelich",
+   "id": "ilo",
+   "key": "rs_ilo_work",
+   "pass": 4
+  },
+  {
+   "ch": "zeelich",
+   "id": "ilo",
+   "key": "rs_ilo_0",
+   "pass": 4
+  },
+  {
+   "ch": "zeelich",
+   "id": "ilo",
+   "key": "rs_ilo_1",
+   "pass": 4
+  },
+  {
+   "ch": "zeelich",
+   "id": "aven",
+   "key": "rs_aven_0",
+   "pass": 4
+  },
+  {
+   "ch": "zeelich",
+   "id": "aven",
+   "key": "rs_aven_1",
+   "pass": 4
+  },
+  {
+   "ch": "zeelich",
+   "id": "kira",
+   "key": "rs_kira_work",
+   "pass": 4
+  },
+  {
+   "ch": "zeelich",
+   "id": "kira",
+   "key": "rs_kira_0",
+   "pass": 4
+  },
+  {
+   "ch": "zeelich",
+   "id": "kira",
+   "key": "rs_kira_1",
+   "pass": 4
+  },
+  {
+   "ch": "zeelich",
+   "id": "marl",
+   "key": "pp_marl_1",
+   "pass": 4
+  },
+  {
+   "ch": "zeelich",
+   "id": "marl",
+   "key": "pp_marl_2",
+   "pass": 4
+  },
+  {
+   "ch": "zeelich",
+   "id": "marl",
+   "key": "pp_marl_noconch",
+   "pass": 4
+  },
+  {
+   "ch": "zeelich",
+   "id": "ennu",
+   "key": "rs_ennu_work",
+   "pass": 4
+  },
+  {
+   "ch": "zeelich",
+   "id": "ennu",
+   "key": "rs_ennu_g0",
+   "pass": 4
+  },
+  {
+   "ch": "zeelich",
+   "id": "oshra",
+   "key": "rs_oshra_g0",
+   "pass": 4
+  },
+  {
+   "ch": "zeelich",
+   "id": "oshra",
+   "key": "rs_oshra_g1",
+   "pass": 4
+  },
+  {
+   "ch": "zeelich",
+   "id": "zr_fennick",
+   "key": "zr_fen_pre",
+   "pass": 4
+  },
+  {
+   "ch": "zeelich",
+   "id": "zr_fennick",
+   "key": "dx_heat_fen_show",
+   "pass": 4
+  },
+  {
+   "ch": "zeelich",
+   "id": "zr_rezz",
+   "key": "zr_rez_pre",
+   "pass": 4
+  },
+  {
+   "ch": "zeelich",
+   "id": "zr_oma",
+   "key": "tyl_oma_1",
+   "pass": 4
+  },
+  {
+   "ch": "zeelich",
+   "id": "zr_oma",
+   "key": "tyl_oma_2",
+   "pass": 4
+  },
+  {
+   "ch": "zeelich",
+   "id": "zr_oma",
+   "key": "zr_oma_pre",
+   "pass": 4
+  },
+  {
+   "ch": "zeelich",
+   "id": "zr_yarra",
+   "key": "zr_yar_pre",
+   "pass": 4
+  },
+  {
+   "ch": "zeelich",
+   "id": "zr_tuppa",
+   "key": "zr_tup_pre",
+   "pass": 4
+  },
+  {
+   "ch": "zeelich",
+   "id": "zr_brask",
+   "key": "zr_bra_pre",
+   "pass": 4
+  },
+  {
+   "ch": "zeelich",
+   "id": "cs_corla",
+   "key": "cs_corla_zeelich",
+   "pass": 4
+  },
+  {
+   "ch": "zeelich",
+   "id": "lf_ossel",
+   "key": "lf_ossel_1",
+   "pass": 4
+  },
+  {
+   "ch": "zeelich",
+   "id": "lf_ossel",
+   "key": "lf_ossel_2",
+   "pass": 4
+  },
+  {
+   "ch": "zeelich",
+   "id": "lf_ossel",
+   "key": "lf_ossel_grounded",
+   "pass": 4
+  },
+  {
+   "ch": "zeelich",
+   "id": "lf_ossel",
+   "key": "lf_ossel_3",
+   "pass": 4
+  },
+  {
+   "ch": "zeelich",
+   "id": "lf_ossel",
+   "key": "lf_ossel_4",
+   "pass": 4
+  },
+  {
+   "ch": "zeelich",
+   "id": "lf_ossel",
+   "key": "lf_ossel_wait",
+   "pass": 4
+  },
+  {
+   "ch": "zeelich",
+   "id": "zmole2",
+   "key": "zl_snuff_after_pre",
+   "pass": 4
+  },
+  {
+   "ch": "zeelich",
+   "id": "zbee1",
+   "key": "zl_bz_after_pre",
+   "pass": 4
+  },
+  {
+   "ch": "zeelich",
+   "id": "ztri2",
+   "key": "zl_tavo_done",
+   "pass": 4
+  },
+  {
+   "ch": "zeelich",
+   "id": "zh_lissa",
+   "key": "zh_lissa_pre",
+   "pass": 4
+  },
+  {
+   "ch": "zeelich",
+   "id": "zh_wenna",
+   "key": "zh_wenna_pre",
+   "pass": 4
+  },
+  {
+   "ch": "zeelich",
+   "id": "zh_wenna",
+   "key": "zh_wenna_braked",
+   "pass": 4
+  },
+  {
+   "ch": "dig",
+   "id": "ztri1",
+   "key": "zl_pel_council",
+   "pass": 4
+  },
+  {
+   "ch": "dig",
+   "id": "dtrader",
+   "key": "k_brosk_i_dry",
+   "pass": 4
+  },
+  {
+   "ch": "dig",
+   "id": "dtrader",
+   "key": "k_brosk_2",
+   "pass": 4
+  },
+  {
+   "ch": "dig",
+   "id": "dtrader",
+   "key": "k_brosk_wait",
+   "pass": 4
+  },
+  {
+   "ch": "dig",
+   "id": "bashir",
+   "key": "rs_bashir_kdry",
+   "pass": 4
+  },
+  {
+   "ch": "dig",
+   "id": "bashir",
+   "key": "rs_bashir_0",
+   "pass": 4
+  },
+  {
+   "ch": "dig",
+   "id": "bashir",
+   "key": "rs_bashir_1",
+   "pass": 4
+  },
+  {
+   "ch": "dig",
+   "id": "dg_surv",
+   "key": "rs_dg_surv_crew",
+   "pass": 4
+  },
+  {
+   "ch": "dig",
+   "id": "dg_surv",
+   "key": "rs_dg_surv_0",
+   "pass": 4
+  },
+  {
+   "ch": "dig",
+   "id": "dg_surv",
+   "key": "rs_dg_surv_1",
+   "pass": 4
+  },
+  {
+   "ch": "dig",
+   "id": "dg_rod",
+   "key": "rs_dg_rod_crew",
+   "pass": 4
+  },
+  {
+   "ch": "dig",
+   "id": "dg_rod",
+   "key": "rs_dg_rod_0",
+   "pass": 4
+  },
+  {
+   "ch": "dig",
+   "id": "dg_rod",
+   "key": "rs_dg_rod_1",
+   "pass": 4
+  },
+  {
+   "ch": "dig",
+   "id": "dg_cook",
+   "key": "rs_dg_cook_crew",
+   "pass": 4
+  },
+  {
+   "ch": "dig",
+   "id": "dg_cook",
+   "key": "rs_dg_cook_0",
+   "pass": 4
+  },
+  {
+   "ch": "dig",
+   "id": "dg_cook",
+   "key": "rs_dg_cook_1",
+   "pass": 4
+  },
+  {
+   "ch": "dig",
+   "id": "dg_haul",
+   "key": "rs_dg_haul_crew",
+   "pass": 4
+  },
+  {
+   "ch": "dig",
+   "id": "dg_haul",
+   "key": "rs_dg_haul_work",
+   "pass": 4
+  },
+  {
+   "ch": "dig",
+   "id": "dg_haul",
+   "key": "rs_dg_haul_0",
+   "pass": 4
+  },
+  {
+   "ch": "dig",
+   "id": "dg_porter",
+   "key": "rs_dg_porter_crew",
+   "pass": 4
+  },
+  {
+   "ch": "dig",
+   "id": "dg_porter",
+   "key": "rs_dg_porter_work",
+   "pass": 4
+  },
+  {
+   "ch": "dig",
+   "id": "dg_porter",
+   "key": "rs_dg_porter_0",
+   "pass": 4
+  },
+  {
+   "ch": "dig",
+   "id": "dg_mech",
+   "key": "rs_dg_mech_crew",
+   "pass": 4
+  },
+  {
+   "ch": "dig",
+   "id": "dg_mech",
+   "key": "rs_dg_mech_0",
+   "pass": 4
+  },
+  {
+   "ch": "dig",
+   "id": "dg_mech",
+   "key": "rs_dg_mech_1",
+   "pass": 4
+  },
+  {
+   "ch": "dig",
+   "id": "dg_dig",
+   "key": "rs_dg_dig_crew",
+   "pass": 4
+  },
+  {
+   "ch": "dig",
+   "id": "dg_dig",
+   "key": "rs_dg_dig_0",
+   "pass": 4
+  },
+  {
+   "ch": "dig",
+   "id": "dg_dig",
+   "key": "rs_dg_dig_1",
+   "pass": 4
+  },
+  {
+   "ch": "dig",
+   "id": "dg_clerk",
+   "key": "rs_dg_clerk_crew",
+   "pass": 4
+  },
+  {
+   "ch": "dig",
+   "id": "dg_clerk",
+   "key": "rs_dg_clerk_0",
+   "pass": 4
+  },
+  {
+   "ch": "dig",
+   "id": "dg_clerk",
+   "key": "rs_dg_clerk_1",
+   "pass": 4
+  },
+  {
+   "ch": "dig",
+   "id": "sc_master",
+   "key": "rs_sc_master_0",
+   "pass": 4
+  },
+  {
+   "ch": "dig",
+   "id": "sc_master",
+   "key": "rs_sc_master_1",
+   "pass": 4
+  },
+  {
+   "ch": "dig",
+   "id": "gurt",
+   "key": "rs_gurt_f0",
+   "pass": 4
+  },
+  {
+   "ch": "dig",
+   "id": "gurt",
+   "key": "rs_gurt_f1",
+   "pass": 4
+  },
+  {
+   "ch": "dig",
+   "id": "zp_tosk",
+   "key": "rs_zp_tosk_f0",
+   "pass": 4
+  },
+  {
+   "ch": "dig",
+   "id": "rhun",
+   "key": "rs_rhun_f1",
+   "pass": 4
+  },
+  {
+   "ch": "dig",
+   "id": "rhun",
+   "key": "rs_rhun_f0",
+   "pass": 4
+  },
+  {
+   "ch": "dig",
+   "id": "pema",
+   "key": "rs_pema_f0",
+   "pass": 4
+  },
+  {
+   "ch": "dig",
+   "id": "pema",
+   "key": "rs_pema_f1",
+   "pass": 4
+  },
+  {
+   "ch": "dig",
+   "id": "kesa",
+   "key": "rs_kesa_f0",
+   "pass": 4
+  },
+  {
+   "ch": "dig",
+   "id": "kesa",
+   "key": "rs_kesa_f1",
+   "pass": 4
+  },
+  {
+   "ch": "zeelich",
+   "id": "zoe",
+   "key": "idle_generic"
+  },
+  {
+   "ch": "zeelich",
+   "id": "arthur",
+   "key": "idle_generic"
+  },
+  {
+   "ch": "zeelich",
+   "id": "vesk",
+   "key": "idle_generic"
+  },
+  {
+   "ch": "dig",
+   "id": "dkid",
+   "key": "c4_kid_1"
+  },
+  {
+   "ch": "dig",
+   "id": "dkid",
+   "key": "c4_kid_pump"
+  },
+  {
+   "ch": "dig",
+   "id": "dkid",
+   "key": "k_sani_wind"
+  },
+  {
+   "ch": "dig",
+   "id": "safi",
+   "key": "rs_safi_kdry"
+  },
+  {
+   "ch": "dig",
+   "id": "safi",
+   "key": "rs_safi_work"
+  },
+  {
+   "ch": "dig",
+   "id": "safi",
+   "key": "rs_safi_0"
+  },
+  {
+   "ch": "dig",
+   "id": "tamu",
+   "key": "rs_tamu_kdry"
+  },
+  {
+   "ch": "dig",
+   "id": "tamu",
+   "key": "rs_tamu_0"
+  },
+  {
+   "ch": "dig",
+   "id": "tamu",
+   "key": "rs_tamu_1"
+  },
+  {
+   "ch": "dig",
+   "id": "sc_pupa",
+   "key": "rs_sc_pupa_work"
+  },
+  {
+   "ch": "dig",
+   "id": "sc_pupa",
+   "key": "rs_sc_pupa_0"
+  },
+  {
+   "ch": "dig",
+   "id": "sc_pupa",
+   "key": "rs_sc_pupa_1"
+  },
+  {
+   "ch": "dig",
+   "id": "sc_pupb",
+   "key": "rs_sc_pupb_work"
+  },
+  {
+   "ch": "dig",
+   "id": "sc_pupb",
+   "key": "rs_sc_pupb_0"
+  },
+  {
+   "ch": "dig",
+   "id": "sc_pupb",
+   "key": "rs_sc_pupb_1"
+  },
+  {
+   "ch": "dig",
+   "id": "sc_pupc",
+   "key": "rs_sc_pupc_0"
+  },
+  {
+   "ch": "dig",
+   "id": "sc_pupc",
+   "key": "rs_sc_pupc_1"
+  },
+  {
+   "ch": "dig",
+   "id": "oni",
+   "key": "pp_oni_1"
+  },
+  {
+   "ch": "dig",
+   "id": "oni",
+   "key": "pp_oni_2"
+  },
+  {
+   "ch": "dig",
+   "id": "oni",
+   "key": "pp_oni_nofork"
+  },
+  {
+   "ch": "dig",
+   "id": "oni",
+   "key": "pp_oni_wait"
+  },
+  {
+   "ch": "dig",
+   "id": "brin",
+   "key": "rs_brin_f0"
+  },
+  {
+   "ch": "dig",
+   "id": "brin",
+   "key": "rs_brin_f1"
+  },
+  {
+   "ch": "dig",
+   "id": "esren",
+   "key": "rs_esren_f0"
+  },
+  {
+   "ch": "dig",
+   "id": "esren",
+   "key": "rs_esren_f1"
+  },
+  {
+   "ch": "dig",
+   "id": "gunda",
+   "key": "rs_gunda_work"
+  },
+  {
+   "ch": "dig",
+   "id": "gunda",
+   "key": "rs_gunda_f0"
+  },
+  {
+   "ch": "dig",
+   "id": "gunda",
+   "key": "rs_gunda_f1"
+  },
+  {
+   "ch": "dig",
+   "id": "bibi",
+   "key": "rs_bibi_f0"
+  },
+  {
+   "ch": "dig",
+   "id": "bibi",
+   "key": "rs_bibi_f1"
+  },
+  {
+   "ch": "dig",
+   "id": "ennu",
+   "key": "rs_ennu_f0"
+  },
+  {
+   "ch": "dig",
+   "id": "ennu",
+   "key": "rs_ennu_f1"
+  },
+  {
+   "ch": "dig",
+   "id": "oshra",
+   "key": "rs_oshra_f1"
+  },
+  {
+   "ch": "dig",
+   "id": "oshra",
+   "key": "rs_oshra_f0"
+  },
+  {
+   "ch": "dig",
+   "id": "zr_fennick",
+   "key": "idle_generic"
+  },
+  {
+   "ch": "dig",
+   "id": "zr_oma",
+   "key": "idle_generic"
+  },
+  {
+   "ch": "dig",
+   "id": "zr_yarra",
+   "key": "idle_generic"
+  },
+  {
+   "ch": "dig",
+   "id": "zr_tuppa",
+   "key": "idle_generic"
+  },
+  {
+   "ch": "dig",
+   "id": "zr_brask",
+   "key": "idle_generic"
+  },
+  {
+   "ch": "dig",
+   "id": "cs_corla",
+   "key": "cs_corla_fly"
+  },
+  {
+   "ch": "dig",
+   "id": "cs_corla",
+   "key": "cs_corla_islands"
+  },
+  {
+   "ch": "dig",
+   "id": "lf_ossel",
+   "key": "idle_generic"
+  },
+  {
+   "ch": "dig",
+   "id": "ow_tali",
+   "key": "ow_hi_1"
+  },
+  {
+   "ch": "dig",
+   "id": "ow_tali",
+   "key": "ow_hi_2"
+  },
+  {
+   "ch": "dig",
+   "id": "ow_tali",
+   "key": "ow_busy"
+  },
+  {
+   "ch": "dig",
+   "id": "anatole",
+   "key": "an_0"
+  },
+  {
+   "ch": "dig",
+   "id": "anatole",
+   "key": "an_1"
+  },
+  {
+   "ch": "dig",
+   "id": "carlo",
+   "key": "ca_1"
+  },
+  {
+   "ch": "dig",
+   "id": "carlo",
+   "key": "ca_0"
+  },
+  {
+   "ch": "dig",
+   "id": "gleb",
+   "key": "gl_kesh73"
+  },
+  {
+   "ch": "dig",
+   "id": "wiseman",
+   "key": "wm_0"
+  },
+  {
+   "ch": "dig",
+   "id": "wiseman",
+   "key": "wm_1"
+  },
+  {
+   "ch": "dig",
+   "id": "wiseman",
+   "key": "wm_2"
+  },
+  {
+   "ch": "dig",
+   "id": "bu_dunya",
+   "key": "bu_du_0"
+  },
+  {
+   "ch": "dig",
+   "id": "bu_dunya",
+   "key": "bu_du_1"
+  },
+  {
+   "ch": "dig",
+   "id": "bu_dunya",
+   "key": "bu_du_2"
+  },
+  {
+   "ch": "dig",
+   "id": "bu_tobi",
+   "key": "bu_tb_ask1"
+  },
+  {
+   "ch": "dig",
+   "id": "bu_tobi",
+   "key": "bu_tb_ask2"
+  },
+  {
+   "ch": "dig",
+   "id": "bu_tobi",
+   "key": "bu_tb_wait"
+  },
+  {
+   "ch": "dig",
+   "id": "bu_tobi",
+   "key": "bu_tb_hint"
+  },
+  {
+   "ch": "steam",
+   "id": "ilka",
+   "key": "w5b_ilka1"
+  },
+  {
+   "ch": "steam",
+   "id": "ilka",
+   "key": "w5b_ilka2"
+  },
+  {
+   "ch": "steam",
+   "id": "ilka",
+   "key": "w5b_ilka3"
+  },
+  {
+   "ch": "steam",
+   "id": "weaver",
+   "key": "k_lumi_1"
+  },
+  {
+   "ch": "steam",
+   "id": "weaver",
+   "key": "k_lumi_2"
+  },
+  {
+   "ch": "steam",
+   "id": "weaver",
+   "key": "k_lumi_wait"
+  },
+  {
+   "ch": "steam",
+   "id": "safi",
+   "key": "rs_safi_1"
+  },
+  {
+   "ch": "steam",
+   "id": "safi",
+   "key": "rs_safi_ksteam"
+  },
+  {
+   "ch": "steam",
+   "id": "tamu",
+   "key": "rs_tamu_2"
+  },
+  {
+   "ch": "steam",
+   "id": "tamu",
+   "key": "rs_tamu_ksteam"
+  },
+  {
+   "ch": "steam",
+   "id": "bashir",
+   "key": "rs_bashir_2"
+  },
+  {
+   "ch": "steam",
+   "id": "bashir",
+   "key": "rs_bashir_3"
+  },
+  {
+   "ch": "steam",
+   "id": "bashir",
+   "key": "rs_bashir_ksteam"
+  },
+  {
+   "ch": "steam",
+   "id": "dg_surv",
+   "key": "rs_dg_surv_pack"
+  },
+  {
+   "ch": "steam",
+   "id": "dg_cook",
+   "key": "rs_dg_cook_pack"
+  },
+  {
+   "ch": "steam",
+   "id": "dg_haul",
+   "key": "rs_dg_haul_1"
+  },
+  {
+   "ch": "steam",
+   "id": "dg_haul",
+   "key": "rs_dg_haul_pack"
+  },
+  {
+   "ch": "steam",
+   "id": "dg_porter",
+   "key": "rs_dg_porter_1"
+  },
+  {
+   "ch": "steam",
+   "id": "dg_porter",
+   "key": "rs_dg_porter_pack"
+  },
+  {
+   "ch": "steam",
+   "id": "dg_clerk",
+   "key": "rs_dg_clerk_pack"
+  },
+  {
+   "ch": "steam",
+   "id": "cs_corla",
+   "key": "cs_corla_steam"
+  },
+  {
+   "ch": "steam",
+   "id": "anatole",
+   "key": "an_ferry"
+  },
+  {
+   "ch": "steam",
+   "id": "carlo",
+   "key": "ca_ferry"
+  },
+  {
+   "ch": "steam",
+   "id": "bu_dunya",
+   "key": "bu_du_steam"
+  },
+  {
+   "ch": "pass",
+   "id": "dkid",
+   "key": "idle_generic"
+  },
+  {
+   "ch": "pass",
+   "id": "dtrader",
+   "key": "idle_generic"
+  },
+  {
+   "ch": "pass",
+   "id": "weaver",
+   "key": "idle_generic"
+  },
+  {
+   "ch": "pass",
+   "id": "pim",
+   "key": "c6_pim_1"
+  },
+  {
+   "ch": "pass",
+   "id": "lhar1",
+   "key": "e2b_tashi_1"
+  },
+  {
+   "ch": "pass",
+   "id": "lhar1",
+   "key": "e2b_tashi_2"
+  },
+  {
+   "ch": "pass",
+   "id": "lhar1",
+   "key": "e2b_tashi_3"
+  },
+  {
+   "ch": "pass",
+   "id": "hero",
+   "key": "e2b_tw_tashi"
+  },
+  {
+   "ch": "pass",
+   "id": "lhar1",
+   "key": "e2b_tashi_4"
+  },
+  {
+   "ch": "pass",
+   "id": "safi",
+   "key": "rs_safi_kafter"
+  },
+  {
+   "ch": "pass",
+   "id": "tamu",
+   "key": "rs_tamu_kafter"
+  },
+  {
+   "ch": "pass",
+   "id": "lh_old",
+   "key": "rs_lh_old_lhar"
+  },
+  {
+   "ch": "pass",
+   "id": "lh_old",
+   "key": "rs_lh_old_0"
+  },
+  {
+   "ch": "pass",
+   "id": "lh_old",
+   "key": "rs_lh_old_1"
+  },
+  {
+   "ch": "pass",
+   "id": "lh_tam",
+   "key": "rs_lh_tam_lhar"
+  },
+  {
+   "ch": "pass",
+   "id": "lh_tam",
+   "key": "rs_lh_tam_work"
+  },
+  {
+   "ch": "pass",
+   "id": "lh_tam",
+   "key": "rs_lh_tam_0"
+  },
+  {
+   "ch": "pass",
+   "id": "lh_kid1",
+   "key": "rs_lh_kid1_lhar"
+  },
+  {
+   "ch": "pass",
+   "id": "lh_kid1",
+   "key": "rs_lh_kid1_0"
+  },
+  {
+   "ch": "pass",
+   "id": "lh_kid1",
+   "key": "rs_lh_kid1_1"
+  },
+  {
+   "ch": "pass",
+   "id": "lh_kid2",
+   "key": "rs_lh_kid2_lhar"
+  },
+  {
+   "ch": "pass",
+   "id": "lh_kid2",
+   "key": "rs_lh_kid2_0"
+  },
+  {
+   "ch": "pass",
+   "id": "lh_kid2",
+   "key": "rs_lh_kid2_1"
+  },
+  {
+   "ch": "pass",
+   "id": "lh_mira",
+   "key": "rs_lh_mira_lhar"
+  },
+  {
+   "ch": "pass",
+   "id": "lh_mira",
+   "key": "rs_lh_mira_0"
+  },
+  {
+   "ch": "pass",
+   "id": "lh_mira",
+   "key": "rs_lh_mira_1"
+  },
+  {
+   "ch": "pass",
+   "id": "lh_grum",
+   "key": "rs_lh_grum_lhar"
+  },
+  {
+   "ch": "pass",
+   "id": "lh_grum",
+   "key": "rs_lh_grum_0"
+  },
+  {
+   "ch": "pass",
+   "id": "lh_grum",
+   "key": "rs_lh_grum_1"
+  },
+  {
+   "ch": "pass",
+   "id": "cs_corla",
+   "key": "cs_corla_pass"
+  },
+  {
+   "ch": "pass",
+   "id": "ow_tali",
+   "key": "idle_generic"
+  },
+  {
+   "ch": "pass",
+   "id": "kroptman",
+   "key": "kr_0"
+  },
+  {
+   "ch": "pass",
+   "id": "kroptman",
+   "key": "kr_1"
+  },
+  {
+   "ch": "pass",
+   "id": "gleb",
+   "key": "gl_zee"
+  },
+  {
+   "ch": "pass",
+   "id": "gleb",
+   "key": "gl_zee2"
+  },
+  {
+   "ch": "pass",
+   "id": "wiseman",
+   "key": "wm_dig"
+  },
+  {
+   "ch": "observatory",
+   "id": "pim",
+   "key": "rf_pim_kite"
+  },
+  {
+   "ch": "observatory",
+   "id": "pim",
+   "key": "dx_kite_pim1"
+  },
+  {
+   "ch": "observatory",
+   "id": "pim",
+   "key": "dx_kite_pim2"
+  },
+  {
+   "ch": "observatory",
+   "id": "pim",
+   "key": "dx_kite_pim3"
+  },
+  {
+   "ch": "observatory",
+   "id": "pim",
+   "key": "dx_kite_pim_wait"
+  },
+  {
+   "ch": "observatory",
+   "id": "lhar2",
+   "key": "idle_generic"
+  },
+  {
+   "ch": "observatory",
+   "id": "lhar3",
+   "key": "idle_generic"
+  },
+  {
+   "ch": "observatory",
+   "id": "bashir",
+   "key": "rs_bashir_kafter"
+  },
+  {
+   "ch": "observatory",
+   "id": "lh_bero",
+   "key": "rs_lh_bero_mon"
+  },
+  {
+   "ch": "observatory",
+   "id": "lh_bero",
+   "key": "rs_lh_bero_work"
+  },
+  {
+   "ch": "observatory",
+   "id": "lh_bero",
+   "key": "rs_lh_bero_0"
+  },
+  {
+   "ch": "observatory",
+   "id": "lh_sana",
+   "key": "rs_lh_sana_mon"
+  },
+  {
+   "ch": "observatory",
+   "id": "lh_sana",
+   "key": "rs_lh_sana_0"
+  },
+  {
+   "ch": "observatory",
+   "id": "lh_sana",
+   "key": "rs_lh_sana_1"
+  },
+  {
+   "ch": "observatory",
+   "id": "lh_old",
+   "key": "rs_lh_old_mon"
+  },
+  {
+   "ch": "observatory",
+   "id": "lh_tam",
+   "key": "rs_lh_tam_1"
+  },
+  {
+   "ch": "observatory",
+   "id": "lh_tam",
+   "key": "rs_lh_tam_mon"
+  },
+  {
+   "ch": "observatory",
+   "id": "lh_kid1",
+   "key": "rs_lh_kid1_mon"
+  },
+  {
+   "ch": "observatory",
+   "id": "lh_kid2",
+   "key": "rs_lh_kid2_mon"
+  },
+  {
+   "ch": "observatory",
+   "id": "lh_mira",
+   "key": "rs_lh_mira_mon"
+  },
+  {
+   "ch": "observatory",
+   "id": "lh_grum",
+   "key": "rs_lh_grum_mon"
+  },
+  {
+   "ch": "observatory",
+   "id": "kroptman",
+   "key": "kr_mon"
+  },
+  {
+   "ch": "evacuation",
+   "id": "pippa",
+   "key": "w7m_pi_hook1"
+  },
+  {
+   "ch": "evacuation",
+   "id": "pippa",
+   "key": "w7m_pi_hook2"
+  },
+  {
+   "ch": "evacuation",
+   "id": "hero",
+   "key": "w7m_tw_hook"
+  },
+  {
+   "ch": "evacuation",
+   "id": "guard",
+   "key": "idle_generic"
+  },
+  {
+   "ch": "evacuation",
+   "id": "pim",
+   "key": "idle_generic"
+  },
+  {
+   "ch": "evacuation",
+   "id": "lhar1",
+   "key": "idle_generic"
+  },
+  {
+   "ch": "evacuation",
+   "id": "ilo",
+   "key": "rs_ilo_evac"
+  },
+  {
+   "ch": "evacuation",
+   "id": "aven",
+   "key": "rs_aven_evac"
+  },
+  {
+   "ch": "evacuation",
+   "id": "kira",
+   "key": "rs_kira_evac"
+  },
+  {
+   "ch": "evacuation",
+   "id": "safi",
+   "key": "rs_safi_kevac"
+  },
+  {
+   "ch": "evacuation",
+   "id": "tamu",
+   "key": "rs_tamu_kevac"
+  },
+  {
+   "ch": "evacuation",
+   "id": "lh_old",
+   "key": "rs_lh_old_mend"
+  },
+  {
+   "ch": "evacuation",
+   "id": "lh_tam",
+   "key": "rs_lh_tam_mend"
+  },
+  {
+   "ch": "evacuation",
+   "id": "lh_kid1",
+   "key": "rs_lh_kid1_mend"
+  },
+  {
+   "ch": "evacuation",
+   "id": "lh_kid2",
+   "key": "rs_lh_kid2_mend"
+  },
+  {
+   "ch": "evacuation",
+   "id": "gurt",
+   "key": "rs_gurt_e1"
+  },
+  {
+   "ch": "evacuation",
+   "id": "gurt",
+   "key": "rs_gurt_e0"
+  },
+  {
+   "ch": "evacuation",
+   "id": "zp_tosk",
+   "key": "rs_zp_tosk_e0"
+  },
+  {
+   "ch": "evacuation",
+   "id": "rhun",
+   "key": "rs_rhun_e0"
+  },
+  {
+   "ch": "evacuation",
+   "id": "pema",
+   "key": "rs_pema_e0"
+  },
+  {
+   "ch": "evacuation",
+   "id": "dov",
+   "key": "rs_dov_e1"
+  },
+  {
+   "ch": "evacuation",
+   "id": "dov",
+   "key": "rs_dov_e0"
+  },
+  {
+   "ch": "evacuation",
+   "id": "gunda",
+   "key": "rs_gunda_e0"
+  },
+  {
+   "ch": "evacuation",
+   "id": "bibi",
+   "key": "rs_bibi_e0"
+  },
+  {
+   "ch": "evacuation",
+   "id": "cs_corla",
+   "key": "cs_corla_evac"
+  },
+  {
+   "ch": "evacuation",
+   "id": "amos",
+   "key": "am_evac"
+  },
+  {
+   "ch": "evacuation",
+   "id": "anatole",
+   "key": "an_evac"
+  },
+  {
+   "ch": "evacuation",
+   "id": "carlo",
+   "key": "ca_evac"
+  },
+  {
+   "ch": "evacuation",
+   "id": "kroptman",
+   "key": "kr_mend"
+  },
+  {
+   "ch": "evacuation",
+   "id": "wiseman",
+   "key": "wm_crisis"
+  },
+  {
+   "ch": "evacuation",
+   "id": "bu_dunya",
+   "key": "bu_du_evac"
+  },
+  {
+   "ch": "council",
+   "id": "nara",
+   "key": "e2b_nara_g1"
+  },
+  {
+   "ch": "council",
+   "id": "nara",
+   "key": "e2b_nara_g2"
+  },
+  {
+   "ch": "council",
+   "id": "zbee1",
+   "key": "zl_bz_i_council"
+  },
+  {
+   "ch": "council",
+   "id": "zmole1",
+   "key": "zl_grumm_council"
+  },
+  {
+   "ch": "council",
+   "id": "zmole2",
+   "key": "zl_snuff_i_council"
+  },
+  {
+   "ch": "council",
+   "id": "farmer1",
+   "key": "idle_generic"
+  },
+  {
+   "ch": "council",
+   "id": "farmer2",
+   "key": "idle_generic"
+  },
+  {
+   "ch": "council",
+   "id": "farmer3",
+   "key": "idle_generic"
+  },
+  {
+   "ch": "council",
+   "id": "zc_guard",
+   "key": "rs_zc_guard_0"
+  },
+  {
+   "ch": "council",
+   "id": "zc_guard",
+   "key": "rs_zc_guard_1"
+  },
+  {
+   "ch": "council",
+   "id": "zc_clerk",
+   "key": "rs_zc_clerk_0"
+  },
+  {
+   "ch": "council",
+   "id": "zc_clerk",
+   "key": "rs_zc_clerk_1"
+  },
+  {
+   "ch": "council",
+   "id": "zc_courier",
+   "key": "rs_zc_courier_work"
+  },
+  {
+   "ch": "council",
+   "id": "zc_courier",
+   "key": "rs_zc_courier_0"
+  },
+  {
+   "ch": "council",
+   "id": "zc_courier",
+   "key": "rs_zc_courier_1"
+  },
+  {
+   "ch": "council",
+   "id": "zc_petit",
+   "key": "rs_zc_petit_0"
+  },
+  {
+   "ch": "council",
+   "id": "zc_petit",
+   "key": "rs_zc_petit_1"
+  },
+  {
+   "ch": "council",
+   "id": "up_clerk",
+   "key": "rs_up_clerk_0"
+  },
+  {
+   "ch": "council",
+   "id": "up_courier",
+   "key": "rs_up_courier_0"
+  },
+  {
+   "ch": "council",
+   "id": "up_wait",
+   "key": "rs_up_wait_work"
+  },
+  {
+   "ch": "council",
+   "id": "up_wait",
+   "key": "rs_up_wait_0"
+  },
+  {
+   "ch": "council",
+   "id": "up_esmer",
+   "key": "rs_up_esmer_0"
+  },
+  {
+   "ch": "council",
+   "id": "up_guard",
+   "key": "rs_up_guard_0"
+  },
+  {
+   "ch": "council",
+   "id": "zr_fennick",
+   "key": "zr_fen_council"
+  },
+  {
+   "ch": "council",
+   "id": "zr_rezz",
+   "key": "zr_rez_council"
+  },
+  {
+   "ch": "council",
+   "id": "zr_oma",
+   "key": "zr_oma_council"
+  },
+  {
+   "ch": "council",
+   "id": "zr_yarra",
+   "key": "zr_yar_gleb"
+  },
+  {
+   "ch": "council",
+   "id": "zr_yarra",
+   "key": "zr_yar_council"
+  },
+  {
+   "ch": "council",
+   "id": "zr_tuppa",
+   "key": "zr_tup_council"
+  },
+  {
+   "ch": "council",
+   "id": "zr_brask",
+   "key": "zr_bra_council"
+  },
+  {
+   "ch": "council",
+   "id": "cs_corla",
+   "key": "cs_corla_council"
+  },
+  {
+   "ch": "council",
+   "id": "gleb",
+   "key": "gl_crisis"
+  },
+  {
+   "ch": "throttle",
+   "id": "nara",
+   "key": "zl_nara"
+  },
+  {
+   "ch": "throttle",
+   "id": "oku",
+   "key": "zl_oku"
+  },
+  {
+   "ch": "throttle",
+   "id": "zbee1",
+   "key": "zl_bz_i_mid"
+  },
+  {
+   "ch": "throttle",
+   "id": "zmole1",
+   "key": "zl_grumm_mid"
+  },
+  {
+   "ch": "throttle",
+   "id": "zmole2",
+   "key": "zl_snuff_i_mid"
+  },
+  {
+   "ch": "throttle",
+   "id": "ztri1",
+   "key": "zl_pel_mid"
+  },
+  {
+   "ch": "throttle",
+   "id": "tarra",
+   "key": "idle_generic"
+  },
+  {
+   "ch": "throttle",
+   "id": "ilka",
+   "key": "idle_generic"
+  },
+  {
+   "ch": "throttle",
+   "id": "yorna",
+   "key": "idle_generic"
+  },
+  {
+   "ch": "throttle",
+   "id": "yorna",
+   "key": "dx_pack_y1"
+  },
+  {
+   "ch": "throttle",
+   "id": "yorna",
+   "key": "dx_pack_y2"
+  },
+  {
+   "ch": "throttle",
+   "id": "clerk",
+   "key": "idle_generic"
+  },
+  {
+   "ch": "throttle",
+   "id": "chair",
+   "key": "idle_generic"
+  },
+  {
+   "ch": "throttle",
+   "id": "councilB",
+   "key": "idle_generic"
+  },
+  {
+   "ch": "throttle",
+   "id": "archivist",
+   "key": "idle_generic"
+  },
+  {
+   "ch": "throttle",
+   "id": "zr_fennick",
+   "key": "zr_fen_mid"
+  },
+  {
+   "ch": "throttle",
+   "id": "zr_oma",
+   "key": "zr_oma_mid"
+  },
+  {
+   "ch": "throttle",
+   "id": "zr_yarra",
+   "key": "zr_yar_mid"
+  },
+  {
+   "ch": "throttle",
+   "id": "zr_tuppa",
+   "key": "zr_tup_mid"
+  },
+  {
+   "ch": "throttle",
+   "id": "zr_brask",
+   "key": "zr_bra_mid"
+  },
+  {
+   "ch": "balances",
+   "id": "bersimon",
+   "key": "a_ber_ask"
+  },
+  {
+   "ch": "balances",
+   "id": "bersimon",
+   "key": "sw_ber1"
+  },
+  {
+   "ch": "balances",
+   "id": "bersimon",
+   "key": "sw_ber2"
+  },
+  {
+   "ch": "balances",
+   "id": "hero",
+   "key": "sw_tw_ber"
+  },
+  {
+   "ch": "balances",
+   "id": "bersimon",
+   "key": "sw_ber3"
+  },
+  {
+   "ch": "balances",
+   "id": "magus",
+   "key": "a_hougo_pearl_asked"
+  },
+  {
+   "ch": "balances",
+   "id": "magus",
+   "key": "ml_hougo_1"
+  },
+  {
+   "ch": "balances",
+   "id": "hero",
+   "key": "ml_tw_hougo"
+  },
+  {
+   "ch": "balances",
+   "id": "magus",
+   "key": "ml_hougo_2"
+  },
+  {
+   "ch": "balances",
+   "id": "fosse",
+   "key": "sw_fo1"
+  },
+  {
+   "ch": "balances",
+   "id": "fosse",
+   "key": "sw_fo2"
+  },
+  {
+   "ch": "balances",
+   "id": "hero",
+   "key": "sw_tw_fo"
+  },
+  {
+   "ch": "balances",
+   "id": "fosse",
+   "key": "sw_fo3"
+  },
+  {
+   "ch": "balances",
+   "id": "fosse",
+   "key": "sw_fo_again"
+  },
+  {
+   "ch": "balances",
+   "id": "keraooc",
+   "key": "a_ker_offer"
+  },
+  {
+   "ch": "balances",
+   "id": "sc_in1",
+   "key": "rs_sc_in1_work"
+  },
+  {
+   "ch": "balances",
+   "id": "sc_in1",
+   "key": "rs_sc_in1_0"
+  },
+  {
+   "ch": "balances",
+   "id": "sc_in2",
+   "key": "rs_sc_in2_0"
+  },
+  {
+   "ch": "balances",
+   "id": "sc_in2",
+   "key": "rs_sc_in2_1"
+  },
+  {
+   "ch": "balances",
+   "id": "sc_in3",
+   "key": "rs_sc_in3_work"
+  },
+  {
+   "ch": "balances",
+   "id": "sc_in3",
+   "key": "rs_sc_in3_0"
+  },
+  {
+   "ch": "balances",
+   "id": "tabata",
+   "key": "rs_tabata_0"
+  },
+  {
+   "ch": "balances",
+   "id": "tabata",
+   "key": "rs_tabata_1"
+  },
+  {
+   "ch": "balances",
+   "id": "tabata",
+   "key": "rs_tabata_2"
+  },
+  {
+   "ch": "balances",
+   "id": "hs_foreman",
+   "key": "hs_foreman_l"
+  },
+  {
+   "ch": "balances",
+   "id": "hs_cook",
+   "key": "hs_cook_l"
+  },
+  {
+   "ch": "balances",
+   "id": "hs_worker1",
+   "key": "hs_worker1_l"
+  },
+  {
+   "ch": "balances",
+   "id": "hs_worker2",
+   "key": "hs_worker2_l"
+  },
+  {
+   "ch": "balances",
+   "id": "hs_worker3",
+   "key": "hs_worker3_l"
+  },
+  {
+   "ch": "balances",
+   "id": "hs_worker4",
+   "key": "hs_worker4_l"
+  },
+  {
+   "ch": "balances",
+   "id": "leone",
+   "key": "le_0"
+  },
+  {
+   "ch": "balances",
+   "id": "leone",
+   "key": "le_1"
+  },
+  {
+   "ch": "balances",
+   "id": "leone",
+   "key": "le_2"
+  },
+  {
+   "ch": "survey",
+   "id": "bersimon",
+   "key": "a_ber_pearl1"
+  },
+  {
+   "ch": "survey",
+   "id": "bersimon",
+   "key": "a_ber_pearl2"
+  },
+  {
+   "ch": "survey",
+   "id": "bersimon",
+   "key": "a_ber_pearl3"
+  },
+  {
+   "ch": "survey",
+   "id": "lh_grum",
+   "key": "rs_lh_grum_mend"
+  },
+  {
+   "ch": "survey",
+   "id": "tabata",
+   "key": "rs_tabata_3"
+  },
+  {
+   "ch": "survey",
+   "id": "bl_wenna",
+   "key": "idle_generic"
+  },
+  {
+   "ch": "network",
+   "id": "pim",
+   "key": "c10_pim_1"
+  },
+  {
+   "ch": "network",
+   "id": "pim",
+   "key": "c10_pim_2"
+  },
+  {
+   "ch": "network",
+   "id": "safi",
+   "key": "rs_safi_knet"
+  },
+  {
+   "ch": "network",
+   "id": "tamu",
+   "key": "rs_tamu_knet"
+  },
+  {
+   "ch": "network",
+   "id": "bashir",
+   "key": "rs_bashir_knet"
+  },
+  {
+   "ch": "network",
+   "id": "zp_tosk",
+   "key": "rs_zp_tosk_a0"
+  },
+  {
+   "ch": "network",
+   "id": "cs_corla",
+   "key": "cs_corla_network"
+  },
+  {
+   "ch": "network",
+   "id": "leone",
+   "key": "le_after"
+  },
+  {
+   "ch": "network",
+   "id": "wiseman",
+   "key": "wm_after"
+  },
+  {
+   "ch": "network",
+   "id": "tessa",
+   "key": "idle_generic"
+  },
+  {
+   "ch": "network",
+   "id": "bl_hobb",
+   "key": "idle_generic"
+  },
+  {
+   "ch": "network",
+   "id": "bl_ferro",
+   "key": "idle_generic"
+  },
+  {
+   "ch": "network",
+   "id": "bl_halden",
+   "key": "idle_generic"
+  },
+  {
+   "ch": "network",
+   "id": "bl_quill",
+   "key": "idle_generic"
+  },
+  {
+   "ch": "network",
+   "id": "bl_corvin",
+   "key": "idle_generic"
+  },
+  {
+   "ch": "network",
+   "id": "bl_mags",
+   "key": "idle_generic"
+  },
+  {
+   "ch": "network",
+   "id": "bl_dunn",
+   "key": "idle_generic"
+  },
+  {
+   "ch": "network",
+   "id": "bl_sorrel",
+   "key": "idle_generic"
+  },
+  {
+   "ch": "network",
+   "id": "bl_brin",
+   "key": "idle_generic"
+  },
+  {
+   "ch": "network",
+   "id": "bl_ottie",
+   "key": "idle_generic"
+  },
+  {
+   "ch": "network",
+   "id": "bl_nuna",
+   "key": "idle_generic"
+  },
+  {
+   "ch": "network",
+   "id": "bl_fennick",
+   "key": "idle_generic"
+  },
+  {
+   "ch": "network",
+   "id": "bl_garrow",
+   "key": "idle_generic"
+  },
+  {
+   "ch": "network",
+   "id": "bl_odra",
+   "key": "idle_generic"
+  },
+  {
+   "ch": "network",
+   "id": "bl_jory",
+   "key": "idle_generic"
+  },
+  {
+   "ch": "shell",
+   "id": "hesk",
+   "key": "idle_generic"
+  },
+  {
+   "ch": "shell",
+   "id": "cs_corla",
+   "key": "cs_corla_shell"
+  },
+  {
+   "ch": "core",
+   "id": "vesk",
+   "key": "dp_vesk_fight"
+  },
+  {
+   "ch": "core",
+   "id": "dallan",
+   "key": "idle_generic"
+  },
+  {
+   "ch": "home",
+   "id": "zoe",
+   "key": "om_zoe_1b"
+  },
+  {
+   "ch": "home",
+   "id": "hero",
+   "key": "om_tw_1"
+  },
+  {
+   "ch": "home",
+   "id": "zoe",
+   "key": "om_zoe_2"
+  },
+  {
+   "ch": "home",
+   "id": "zoe",
+   "key": "om_zoe_3"
+  },
+  {
+   "ch": "home",
+   "id": "arthur",
+   "key": "om_ar_1"
+  },
+  {
+   "ch": "home",
+   "id": "arthur",
+   "key": "e2_ar_set1"
+  },
+  {
+   "ch": "home",
+   "id": "arthur",
+   "key": "e2_ar_set2b"
+  },
+  {
+   "ch": "home",
+   "id": "hero",
+   "key": "e2_tw_set"
+  },
+  {
+   "ch": "home",
+   "id": "arthur",
+   "key": "e2_ar_hide"
+  },
+  {
+   "ch": "home",
+   "id": "pim",
+   "key": "idle_pim_home"
+  },
+  {
+   "ch": "home",
+   "id": "felix",
+   "key": "rs_felix_home"
+  },
+  {
+   "ch": "home",
+   "id": "hero",
+   "key": "om_tw_inv"
+  },
+  {
+   "ch": "home",
+   "id": "brix",
+   "key": "om_brix_inv1"
+  },
+  {
+   "ch": "home",
+   "id": "brix",
+   "key": "om_brix_inv2"
+  },
+  {
+   "ch": "home",
+   "id": "brix",
+   "key": "om_brix_inv3"
+  },
+  {
+   "ch": "home",
+   "id": "brix",
+   "key": "om_brix_go"
+  },
+  {
+   "ch": "home",
+   "id": "maro",
+   "key": "rs_maro_home"
+  },
+  {
+   "ch": "home",
+   "id": "tilde",
+   "key": "rs_tilde_home"
+  },
+  {
+   "ch": "home",
+   "id": "marda",
+   "key": "rs_marda_home"
+  },
+  {
+   "ch": "home",
+   "id": "tobb",
+   "key": "rs_tobb_home"
+  },
+  {
+   "ch": "home",
+   "id": "safi",
+   "key": "rs_safi_khome"
+  },
+  {
+   "ch": "home",
+   "id": "tamu",
+   "key": "rs_tamu_khome"
+  },
+  {
+   "ch": "home",
+   "id": "bashir",
+   "key": "rs_bashir_khome"
+  },
+  {
+   "ch": "home",
+   "id": "lh_kid1",
+   "key": "rs_lh_kid1_home"
+  },
+  {
+   "ch": "home",
+   "id": "lh_kid2",
+   "key": "rs_lh_kid2_home"
+  },
+  {
+   "ch": "home",
+   "id": "cs_corla",
+   "key": "cs_corla_home"
+  },
+  {
+   "ch": "home",
+   "id": "dp_guard",
+   "key": "dp_guard_home"
+  },
+  {
+   "ch": "home",
+   "id": "dp_guard",
+   "key": "dp_guard_home_2"
+  },
+  {
+   "ch": "home",
+   "id": "dp_tolli",
+   "key": "dp_tolli_home"
+  },
+  {
+   "ch": "home",
+   "id": "dp_tolli",
+   "key": "dp_tolli_home_2"
+  },
+  {
+   "ch": "home",
+   "id": "dp_sala",
+   "key": "dp_sala_home"
+  },
+  {
+   "ch": "home",
+   "id": "dp_sala",
+   "key": "dp_sala_home_2"
+  },
+  {
+   "ch": "home",
+   "id": "amos",
+   "key": "am_home"
+  },
+  {
+   "ch": "home",
+   "id": "anatole",
+   "key": "an_home"
+  },
+  {
+   "ch": "home",
+   "id": "carlo",
+   "key": "ca_home"
+  },
+  {
+   "ch": "home",
+   "id": "kroptman",
+   "key": "kr_home"
+  },
+  {
+   "ch": "home",
+   "id": "bu_dunya",
+   "key": "bu_du_home"
+  },
+  {
+   "ch": "home",
+   "id": "ume",
+   "key": "rs_ume_home"
+  },
+  {
+   "ch": "well",
+   "id": "hero",
+   "key": "w211_take_new"
+  },
+  {
+   "ch": "well",
+   "id": "hero",
+   "key": "w211_tw_wait"
+  },
+  {
+   "ch": "well",
+   "id": "hero",
+   "key": "w211_tw_card_have"
+  },
+  {
+   "ch": "well",
+   "id": "hero",
+   "key": "w211_egg_1"
+  },
+  {
+   "ch": "well",
+   "id": "hero",
+   "key": "w211_egg_2"
+  },
+  {
+   "ch": "well",
+   "id": "hero",
+   "key": "w211_egg_again"
+  },
+  {
+   "ch": "zeelich",
+   "id": "w4_raph",
+   "key": "w211_raph_want"
+  },
+  {
+   "ch": "zeelich",
+   "id": "w4_raph",
+   "key": "w211_raph_want2"
+  },
+  {
+   "ch": "zeelich",
+   "id": "w4_raph",
+   "key": "w211_raph_tune"
+  },
+  {
+   "ch": "zeelich",
+   "id": "w4_raph",
+   "key": "w211_song_1"
+  },
+  {
+   "ch": "zeelich",
+   "id": "w4_raph",
+   "key": "w211_song_2"
+  },
+  {
+   "ch": "zeelich",
+   "id": "w4_raph",
+   "key": "w211_song_3"
+  },
+  {
+   "ch": "zeelich",
+   "id": "w4_raph",
+   "key": "w211_song_4"
+  },
+  {
+   "ch": "steam",
+   "id": "hesk",
+   "key": "yl_hesk_first"
+  },
+  {
+   "ch": "project",
+   "id": "doran",
+   "key": "bt_doran_first"
+  },
+  {
+   "ch": "pass",
+   "id": "hl_monk",
+   "key": "dx_way_tenpa_hint"
+  },
+  {
+   "ch": "dig",
+   "id": "hl_monk",
+   "key": "w5c_tenpa1"
+  },
+  {
+   "ch": "dig",
+   "id": "hl_monk",
+   "key": "w5c_tenpa2"
+  },
+  {
+   "ch": "dig",
+   "id": "hl_monk",
+   "key": "w5c_tenpa_after1"
+  },
+  {
+   "ch": "dig",
+   "id": "hl_monk",
+   "key": "w5c_tenpa_after2"
+  },
+  {
+   "ch": "zeelich",
+   "id": "oshra",
+   "key": "lf_first_oshra"
+  },
+  {
+   "ch": "dig",
+   "id": "fr_tuffo",
+   "key": "fr_x_tomott"
+  },
+  {
+   "ch": "dig",
+   "id": "fr_gubb",
+   "key": "fr_x_tomott"
+  },
+  {
+   "ch": "dig",
+   "id": "fr_pella",
+   "key": "fr_x_tomott"
+  },
+  {
+   "ch": "project",
+   "id": "bern",
+   "key": "tm_pilot"
+  },
+  {
+   "ch": "project",
+   "id": "brix",
+   "key": "om_brix_sit"
+  },
+  {
+   "ch": "project",
+   "id": "brix",
+   "key": "om_brix_hint"
+  },
+  {
+   "ch": "project",
+   "id": "brix",
+   "key": "om_brix_sitdown"
+  },
+  {
+   "ch": "project",
+   "id": "brix",
+   "key": "om_brix_news"
+  },
+  {
+   "ch": "project",
+   "id": "brix",
+   "key": "om_brix_news_b"
+  },
+  {
+   "ch": "project",
+   "id": "brix",
+   "key": "om_brix_zee"
+  },
+  {
+   "ch": "project",
+   "id": "kn_mother",
+   "key": "w4l_mila_give"
+  },
+  {
+   "ch": "project",
+   "id": "kn_mother",
+   "key": "w4l_mila_give2"
+  },
+  {
+   "ch": "project",
+   "id": "kn_mother",
+   "key": "w4l_mila_gift"
+  },
+  {
+   "ch": "project",
+   "id": "kn_mother",
+   "key": "w4l_mila_after"
+  },
+  {
+   "ch": "project",
+   "id": "kn_mother",
+   "key": "w4l_mila_crisis"
+  },
+  {
+   "ch": "project",
+   "id": "kn_mother",
+   "key": "w4l_mila_home"
+  },
+  {
+   "ch": "project",
+   "id": "arthur",
+   "key": "w4b_ar_lamp0"
+  },
+  {
+   "ch": "project",
+   "id": "arthur",
+   "key": "w4b_ar_lamp1"
+  },
+  {
+   "ch": "project",
+   "id": "arthur",
+   "key": "w4b_ar_lampwait"
+  },
+  {
+   "ch": "project",
+   "id": "hero",
+   "key": "w4b_tw_set_tight"
+  },
+  {
+   "ch": "project",
+   "id": "hero",
+   "key": "w4b_tw_set_half"
+  },
+  {
+   "ch": "project",
+   "id": "hero",
+   "key": "w4b_tw_set_free"
+  },
+  {
+   "ch": "dig",
+   "id": "nell",
+   "key": "w5n_hook1"
+  },
+  {
+   "ch": "dig",
+   "id": "nell",
+   "key": "w5n_hook2"
+  },
+  {
+   "ch": "dig",
+   "id": "baldino",
+   "key": "p182_bal_tin"
+  },
+  {
+   "ch": "dig",
+   "id": "baldino",
+   "key": "w5t_bal1"
+  },
+  {
+   "ch": "dig",
+   "id": "baldino",
+   "key": "w5t_bal2"
+  },
+  {
+   "ch": "dig",
+   "id": "il_jaspa",
+   "key": "w5s_jaspa"
+  },
+  {
+   "ch": "dig",
+   "id": "ilka",
+   "key": "w5b_after"
+  },
+  {
+   "ch": "dig",
+   "id": "ilka",
+   "key": "w5b_give1"
+  },
+  {
+   "ch": "dig",
+   "id": "ilka",
+   "key": "w5b_give2"
+  },
+  {
+   "ch": "well",
+   "id": "gleb",
+   "key": "gl_nudge_lead"
+  }
+ ],
+ "speaker": {},
+ "skip": [
+  "kc_mill_shut@hero",
+  "pr_doran_snore",
+  "tm_pilot@velo"
+ ],
+ "match": [
+  {
+   "id": "lf_wick",
+   "keys": "^lf_s_[a-z]+_w\\d$",
+   "file": "src/game/story/ferry.js",
+   "why": "sailLines(): `lf_s_${ph}_${who}${n}`, 'w' is Wick's"
+  },
+  {
+   "id": "oshra",
+   "keys": "^lf_s_[a-z]+_o\\d$",
+   "file": "src/game/story/ferry.js",
+   "why": "sailLines(): 'o' is Oshra's (the ferry's NAME table: lf_oshra speaks as n_oshra)"
+  },
+  {
+   "id": "lf_ossel",
+   "keys": "^lf_s_[a-z]+_c\\d$",
+   "file": "src/game/story/ferry.js",
+   "why": "sailLines(): 'c' is Captain Ossel's"
+  },
+  {
+   "id": "hero",
+   "keys": "^il_(fountain|stall|netRack|laundry|pump|mineMouth|crane|nectarPress|weighBeam|ruinedTower|fallenDome)(_crisis|_after)?$",
+   "file": "src/game/story/isleslife.js",
+   "why": "interact(): look(pick('il_' + I.kind)) is Twinsen's; board, boardSign, gasHolder and liftTower are read() (narration)"
+  },
+  {
+   "id": "hero",
+   "keys": "^hh_beds_(pack|camp|mend)$",
+   "file": "src/game/story/hamlife.js",
+   "ch": "pass",
+   "why": "consider { kind: 'hl_look', key: 'hh_beds_' + this.phase() }, said by interact's say (Twinsen)"
+  },
+  {
+   "id": "hero",
+   "keys": "^(zh_closed_(council|mill_old|mill|hut|depot)|zh_(pel_radiator|pel_tiles|pel_forms|nara_slate|nara_crates|nara_crates_gone|oku_stove|oku_quern|oku_sail|bak_oven|bak_oven_hot|bak_racks|bak_racks_full))$",
+   "file": "src/game/story/zeelife.js",
+   "why": "zeelife.js interact: 'zhshut' say([it.key]) and 'zhlook' say([this.lookKey(it.key)]), Twinsen's; the keys come from zeelich.js closedDoors and zhomes.js look()"
+  },
+  {
+   "id": "hero",
+   "keys": "^a_nook_(cellar|gal|ug|empty)$",
+   "file": "src/game/story/arsenal.js",
+   "why": "hero(['a_nook_' + n.id]): the nooks' finds"
+  },
+  {
+   "id": "hero",
+   "keys": "^p182_boards_glove$",
+   "file": "src/game/story/arsenal.js",
+   "why": "_boardHint.keys, said by boardHint() as Twinsen's"
+  },
+  {
+   "id": "hs_cook",
+   "keys": "^hs_cook_heal$",
+   "file": "src/game/story/hostel.js",
+   "ch": "zeelich",
+   "why": "say1(id, [L[0], t('hs_cook_heal')]) in case 'cook'"
+  },
+  {
+   "id": "il_ione",
+   "keys": "^il_ione_heal$",
+   "file": "src/game/story/isleslife.js",
+   "why": "lines.unshift(t('il_ione_heal')), said as the npc (Sister Ione heals)"
+  },
+  {
+   "id": "ot_sweep",
+   "keys": "^kc_sweep_jet$",
+   "file": "src/game/story/keysclover.js",
+   "why": "remark('kc_sweep', 'kc_sweep_jet') for id === 'ot_sweep'"
+  },
+  {
+   "id": "ot_ulla",
+   "keys": "^kc_ulla_jet$",
+   "file": "src/game/story/keysclover.js",
+   "why": "remark('kc_ulla', 'kc_ulla_jet') for id === 'ot_ulla'"
+  },
+  {
+   "id": "gleb",
+   "keys": "^gl_(kesh|kesh73|bloop|square|zee|zee2|crisis)$",
+   "file": "src/game/story/npcs179.js",
+   "why": "chain([['gleb', note]]) with note from glebNotes()"
+  },
+  {
+   "id": "hero",
+   "keys": "^(w4r_tw_card|w211_tw_card_have|w211_tw_wait)$",
+   "file": "src/game/story/wave4.js",
+   "why": "say(['w4r_card', ...tw]) with tw a list of Twinsen's own lines"
+  },
+  {
+   "id": "hero",
+   "keys": "^s231_(jam2|jam2b|jam2d|jam2bd|fit|unlock)$",
+   "file": "src/game/story/sewers231.js",
+   "ch": "well",
+   "why": "this.say([..., why]) and this.turn([...]): sewers231.js say() is Twinsen's"
+  },
+  {
+   "id": "zr_fennick",
+   "keys": "^zr_fen_[a-z]+$",
+   "file": "src/game/story/zeelife.js",
+   "why": "case 'zr_fennick': { zr_fennick: 'zr_fen_', ... }[id] + phase"
+  },
+  {
+   "id": "zr_rezz",
+   "keys": "^zr_rez_[a-z]+$",
+   "file": "src/game/story/zeelife.js",
+   "why": "case 'zr_rezz': 'zr_rez_' + phase"
+  },
+  {
+   "id": "zr_oma",
+   "keys": "^zr_oma_[a-z]+$",
+   "file": "src/game/story/zeelife.js",
+   "why": "case 'zr_oma': 'zr_oma_' + phase"
+  },
+  {
+   "id": "zr_yarra",
+   "keys": "^zr_yar_(?!gleb)[a-z]+$",
+   "file": "src/game/story/zeelife.js",
+   "why": "case 'zr_yarra': pick('zr_yar_' + phase)"
+  },
+  {
+   "id": "zr_tuppa",
+   "keys": "^zr_tup_[a-z]+$",
+   "file": "src/game/story/zeelife.js",
+   "why": "case 'zr_tuppa': pick('zr_tup_' + phase)"
+  },
+  {
+   "id": "zr_brask",
+   "keys": "^zr_bra_[a-z]+$",
+   "file": "src/game/story/zeelife.js",
+   "why": "case 'zr_brask': pick('zr_bra_' + phase)"
+  },
+  {
+   "id": "zmole2",
+   "keys": "^zl_snuff_after_[a-z]+$",
+   "file": "src/game/story/zeelife.js",
+   "why": "one('zmole2', pk('zl_snuff_after'))"
+  },
+  {
+   "id": "zbee1",
+   "keys": "^zl_bz_after_[a-z]+$",
+   "file": "src/game/story/zeelife.js",
+   "why": "one('zbee1', pk('zl_bz_after'))"
+  },
+  {
+   "id": "hero",
+   "keys": "^zl_tag_[a-z]+$",
+   "file": "src/game/story/zeelife.js",
+   "why": "case 'zltag': say(['zl_tag_' + it.tag]), Twinsen's"
+  },
+  {
+   "id": "lh_bero",
+   "keys": "^hl_bero_[a-z]+(_2)?$",
+   "file": "src/game/story/hamlife.js",
+   "ch": "pass",
+   "why": "INDOOR hl_bero of: 'lh_bero'; key `${base}_${sub}`, said under the outdoor self's name"
+  },
+  {
+   "id": "lh_sana",
+   "keys": "^hl_sana(_[a-z]+)?(_2)?$",
+   "file": "src/game/story/hamlife.js",
+   "ch": "pass",
+   "why": "INDOOR hl_sana of: 'lh_sana'"
+  },
+  {
+   "id": "lh_mira",
+   "keys": "^hl_lhamo(_[a-z]+)?(_2)?$",
+   "file": "src/game/story/hamlife.js",
+   "ch": "pass",
+   "why": "INDOOR hl_lhamo of: 'lh_mira'"
+  },
+  {
+   "id": "lh_old",
+   "keys": "^hl_dorje(_[a-z]+)?(_2)?$",
+   "file": "src/game/story/hamlife.js",
+   "ch": "pass",
+   "why": "INDOOR hl_dorje of: 'lh_old'"
+  },
+  {
+   "id": "yorna",
+   "keys": "^hl_yorna_[a-z]+(_2)?$",
+   "file": "src/game/story/hamlife.js",
+   "ch": "pass",
+   "why": "base = id === 'yorna' ? 'hl_yorna'"
+  },
+  {
+   "id": "keeper",
+   "keys": "^hl_sefa_[a-z]+(_2)?$",
+   "file": "src/game/story/hamlife.js",
+   "ch": "pass",
+   "why": "base = id === 'keeper' ? 'hl_sefa'"
+  },
+  {
+   "id": "maro",
+   "keys": "^ro_[a-z]+_[024]$",
+   "file": "src/game/townbusy.js",
+   "why": "overhear(): `ro_${ph}_${k}`, even k Maro's (townbusy.js say: the bubble with its dubbed call, DUBALL-271)"
+  },
+  {
+   "id": "tilde",
+   "keys": "^ro_[a-z]+_[135]$",
+   "file": "src/game/townbusy.js",
+   "why": "overhear(): odd k Tilde's"
+  },
+  {
+   "id": "doran",
+   "keys": "^rf_(catch_[0-2]|miss)$",
+   "file": "src/game/harbourlife.js",
+   "why": "harbourlife.js bark(key): Doran's bubble at his rod"
+  },
+  {
+   "id": "brix",
+   "keys": "^(om_m0_1|om_m0_3|om_m0_5|om_m0_7)$",
+   "file": "src/game/story/oneplace.js",
+   "ch": "project",
+   "why": "the weekly dinner: WHO[set].map((who, i) => [who, KEYS[set] + (i + 1)]); om_brix speaks as n_brix (NAME)"
+  },
+  {
+   "id": "zoe",
+   "keys": "^(om_m0_2)$",
+   "file": "src/game/story/oneplace.js",
+   "ch": "project",
+   "why": "the weekly dinner: WHO[set].map((who, i) => [who, KEYS[set] + (i + 1)]); om_brix speaks as n_brix (NAME)"
+  },
+  {
+   "id": "arthur",
+   "keys": "^(om_m0_4)$",
+   "file": "src/game/story/oneplace.js",
+   "ch": "project",
+   "why": "the weekly dinner: WHO[set].map((who, i) => [who, KEYS[set] + (i + 1)]); om_brix speaks as n_brix (NAME)"
+  },
+  {
+   "id": "hero",
+   "keys": "^(om_m0_6)$",
+   "file": "src/game/story/oneplace.js",
+   "ch": "project",
+   "why": "the weekly dinner: WHO[set].map((who, i) => [who, KEYS[set] + (i + 1)]); om_brix speaks as n_brix (NAME)"
+  },
+  {
+   "id": "brix",
+   "keys": "^(om_m_dig_1|om_m_dig_4)$",
+   "file": "src/game/story/oneplace.js",
+   "ch": "dig",
+   "why": "the weekly dinner: WHO[set].map((who, i) => [who, KEYS[set] + (i + 1)]); om_brix speaks as n_brix (NAME)"
+  },
+  {
+   "id": "zoe",
+   "keys": "^(om_m_dig_2)$",
+   "file": "src/game/story/oneplace.js",
+   "ch": "dig",
+   "why": "the weekly dinner: WHO[set].map((who, i) => [who, KEYS[set] + (i + 1)]); om_brix speaks as n_brix (NAME)"
+  },
+  {
+   "id": "arthur",
+   "keys": "^(om_m_dig_3)$",
+   "file": "src/game/story/oneplace.js",
+   "ch": "dig",
+   "why": "the weekly dinner: WHO[set].map((who, i) => [who, KEYS[set] + (i + 1)]); om_brix speaks as n_brix (NAME)"
+  },
+  {
+   "id": "brix",
+   "keys": "^(om_m_steam_1|om_m_steam_3)$",
+   "file": "src/game/story/oneplace.js",
+   "ch": "steam",
+   "why": "the weekly dinner: WHO[set].map((who, i) => [who, KEYS[set] + (i + 1)]); om_brix speaks as n_brix (NAME)"
+  },
+  {
+   "id": "zoe",
+   "keys": "^(om_m_steam_2)$",
+   "file": "src/game/story/oneplace.js",
+   "ch": "steam",
+   "why": "the weekly dinner: WHO[set].map((who, i) => [who, KEYS[set] + (i + 1)]); om_brix speaks as n_brix (NAME)"
+  },
+  {
+   "id": "arthur",
+   "keys": "^(om_m_steam_4)$",
+   "file": "src/game/story/oneplace.js",
+   "ch": "steam",
+   "why": "the weekly dinner: WHO[set].map((who, i) => [who, KEYS[set] + (i + 1)]); om_brix speaks as n_brix (NAME)"
+  },
+  {
+   "id": "brix",
+   "keys": "^(om_m_pass_1|om_m_pass_3)$",
+   "file": "src/game/story/oneplace.js",
+   "ch": "pass",
+   "why": "the weekly dinner: WHO[set].map((who, i) => [who, KEYS[set] + (i + 1)]); om_brix speaks as n_brix (NAME)"
+  },
+  {
+   "id": "hero",
+   "keys": "^(om_m_pass_2)$",
+   "file": "src/game/story/oneplace.js",
+   "ch": "pass",
+   "why": "the weekly dinner: WHO[set].map((who, i) => [who, KEYS[set] + (i + 1)]); om_brix speaks as n_brix (NAME)"
+  },
+  {
+   "id": "brix",
+   "keys": "^(om_m_council_1|om_m_council_3)$",
+   "file": "src/game/story/oneplace.js",
+   "ch": "council",
+   "why": "the weekly dinner: WHO[set].map((who, i) => [who, KEYS[set] + (i + 1)]); om_brix speaks as n_brix (NAME)"
+  },
+  {
+   "id": "zoe",
+   "keys": "^(om_m_council_2)$",
+   "file": "src/game/story/oneplace.js",
+   "ch": "council",
+   "why": "the weekly dinner: WHO[set].map((who, i) => [who, KEYS[set] + (i + 1)]); om_brix speaks as n_brix (NAME)"
+  },
+  {
+   "id": "arthur",
+   "keys": "^(om_m_council_4)$",
+   "file": "src/game/story/oneplace.js",
+   "ch": "council",
+   "why": "the weekly dinner: WHO[set].map((who, i) => [who, KEYS[set] + (i + 1)]); om_brix speaks as n_brix (NAME)"
+  },
+  {
+   "id": "brix",
+   "keys": "^(om_m_home_1|om_m_home_3|om_m_home_5)$",
+   "file": "src/game/story/oneplace.js",
+   "ch": "home",
+   "why": "the weekly dinner: WHO[set].map((who, i) => [who, KEYS[set] + (i + 1)]); om_brix speaks as n_brix (NAME)"
+  },
+  {
+   "id": "arthur",
+   "keys": "^(om_m_home_2)$",
+   "file": "src/game/story/oneplace.js",
+   "ch": "home",
+   "why": "the weekly dinner: WHO[set].map((who, i) => [who, KEYS[set] + (i + 1)]); om_brix speaks as n_brix (NAME)"
+  },
+  {
+   "id": "zoe",
+   "keys": "^(om_m_home_4)$",
+   "file": "src/game/story/oneplace.js",
+   "ch": "home",
+   "why": "the weekly dinner: WHO[set].map((who, i) => [who, KEYS[set] + (i + 1)]); om_brix speaks as n_brix (NAME)"
+  },
+  {
+   "id": "brix",
+   "keys": "^(om_brix_here[1-4]|om_tuned_brix)$",
+   "file": "src/game/story/oneplace.js",
+   "why": "[['om_brix', 'om_brix_here1'], ...]: om_brix speaks as n_brix (NAME)"
+  },
+  {
+   "id": "hero",
+   "keys": "^dp_(bridge|bridge_home|callpost|console_cool|console_home|console_hot|diagram_home|hoist|hoist_home|pool_core|pool_home|pool_shell|relief|shutter|tea|tea_home|vconsole_home)$",
+   "file": "src/game/story/deeplife.js",
+   "ch": "shell",
+   "why": "lookKey() keys, said as g.say('n_hero', [t(it.key)]) in interact 'dp_look'"
+  },
+  {
+   "id": "hero",
+   "keys": "^cs_fount_(warm|cool)$",
+   "file": "src/game/story/stands.js",
+   "why": "g.say('n_hero', [t(st === 'hot' ? 'cs_fount_warm' : 'cs_fount_cool')])"
+  },
+  {
+   "id": "mrbazoo",
+   "keys": "^sh_bazoo_(hi|sale)$",
+   "file": "src/game/story/shops.js",
+   "why": "[id, 'sh_' + KEEPER[id] + '_hi'], sh_bazoo_sale; KEEPER mrbazoo: 'bazoo'"
+  },
+  {
+   "id": "pharmacist",
+   "keys": "^sh_pharmacy_hi$",
+   "file": "src/game/story/shops.js",
+   "why": "KEEPER pharmacist: 'pharmacy'"
+  },
+  {
+   "id": "ines",
+   "keys": "^sh_ticket_hi$",
+   "file": "src/game/story/shops.js",
+   "why": "KEEPER ines: 'ticket'"
+  },
+  {
+   "id": "sefa",
+   "keys": "^sh_esmer_hi$",
+   "file": "src/game/story/shops.js",
+   "why": "KEEPER sefa: 'esmer'"
+  },
+  {
+   "id": "tibbo",
+   "keys": "^sh_gadget_(hi|gift_full)$",
+   "file": "src/game/story/shops.js",
+   "why": "KEEPER tibbo: 'gadget'; [id, full ? 'sh_gadget_gift_full' : 'sh_gadget_gift']"
+  },
+  {
+   "id": "arthur",
+   "keys": "^b267_ar_pier$",
+   "file": "src/game/story/wave4.js",
+   "why": "lampTalk(npc, c): c(['b267_ar_pier']) where c speaks as Arthur (BUGS-267); rendered by KIDVOICE-270"
+  },
+  {
+   "id": "ztri1",
+   "keys": "^zl_pel_[a-z]+$",
+   "file": "src/game/story/zeelife.js",
+   "why": "case 'ztri1': one('ztri1', pk('zl_pel')): Mr Pelleck's line for the phase"
+  },
+  {
+   "id": "zmole1",
+   "keys": "^zl_grumm_[a-z]+$",
+   "file": "src/game/story/zeelife.js",
+   "why": "case 'zmole1': one('zmole1', pk('zl_grumm')): Old Grumm's"
+  },
+  {
+   "id": "bl_wenna",
+   "keys": "^fx_we_sea_[0-2]$",
+   "file": "src/game/story/ballastra.js",
+   "why": "c([['bl_wenna', first]]) with first = 'fx_we_sea_' + (0..2)",
+   "ch": "ballastra"
+  }
+ ],
+ "variants": [
+  {
+   "file": "src/game/story/wave7.js",
+   "suffix": "h",
+   "why": "wave7.js hk(key): in the epilogue every w7m_ line is said from its key + 'h', by the same speaker"
+  }
+ ],
+ "silent": [
+  {
+   "keys": ".*",
+   "why": "the title screen, menus, settings and HUD words (main.js)",
+   "file": "src/main.js"
+  },
+  {
+   "keys": "^(w8h|w8o|w8n)_",
+   "why": "wave8.js: the news sheet's headlines (narration, say('')) and the journal's open favours"
+  },
+  {
+   "keys": "^(bh|wk|nwb)_(nudge|sub|mk|t)_|^(bh_(book|book2|crates|crates_held|cabinet|knock|knock2|card|r1|brass|r2ok|r3ok)|wk_(card|ledger|bay2|board|board2|ring|bell_tied|bell_untie|bell_ring|solo_slip|wake)|nwb_(trim|fit|mid|push|at_[a-z]+))$",
+   "why": "balances.js: ['narrator', ...] lines, nudges, objectives and markers"
+  },
+  {
+   "keys": "^dl_",
+   "why": "desertlife.js: the signs and boards, read as g.say('', ...)"
+  },
+  {
+   "keys": "_m_|_menu$|^w4l_od_menu$|^w5n_k\\d+$|^w5n_list_|^w5t_low$",
+   "why": "menus' choices and Nell's chalk list (read), the tin's kind name"
+  },
+  {
+   "keys": "^(cs_(info|cart|shed|board)_|vk_poster$)",
+   "why": "stands.js: info stands, carts, sheds and notice boards, read as g.say('', ...)"
+  },
+  {
+   "keys": "^(sh_|shop_|a_sh_)(?!.*_hi$)",
+   "why": "shops: item names, descriptions, closed cards, counter states (interface)"
+  },
+  {
+   "keys": "^il_(board|gasHolder|boardSign|liftTower)(_[a-zA-Z]+)?$",
+   "why": "isleslife.js read(): boards and signs (narration)"
+  },
+  {
+   "keys": "^ml_(ball_\\d|itd_|c10_)",
+   "why": "magic.js: the ball's colour words, item descriptions; ml_c10_* are ['narrator', ...]"
+  },
+  {
+   "keys": "^zo_(sh_|shd_|m_|plate$)",
+   "why": "liftbelow.js: Orla's shop entries, Gant's menu, the lift's plate (narrator)"
+  },
+  {
+   "keys": "^a_(menu|sh)_",
+   "why": "arsenal.js: Ker'aooc's menu and the shop's items"
+  },
+  {
+   "keys": "^c3_(arrive|arrive_stop|vesk_fall|choice_[a-z]+|help_narr|nudge_[a-z]+)$",
+   "why": "chapter3.js: ['narrator', ...] lines, the choice menu and a nudge"
+  },
+  {
+   "keys": "^tyl_",
+   "why": "yearslate.js: the postcard viewer's captions and tags (interface)"
+  },
+  {
+   "keys": "^(rl|fd)_(nudge|sub)",
+   "why": "relays.js: nudges and objectives"
+  },
+  {
+   "keys": "^(ip_light_on|sh_honey|sh_why_carry|ip_sh_bzzra)$",
+   "why": "islandpeople.js: narration and a shop's words"
+  },
+  {
+   "keys": "^mb179_",
+   "why": "npcs179.js: the museum case, ['narrator', ...]"
+  },
+  {
+   "keys": "^(hs_sleeper|vk_hs_pic|hs_store_empty)$",
+   "why": "hostel.js: the sleeper's mumble and the picture are narration; hs_store_empty is not used"
+  },
+  {
+   "keys": "^(w_pair_ok|zt_board|df_ready|bu_stair_open|co_wheel)$",
+   "why": "narration: ['narrator', ...] or g.say('', ...)"
+  },
+  {
+   "keys": "^om_cap_",
+   "why": "oneplace.js: the radio's captions (interface)"
+  },
+  {
+   "keys": "^(bh_b_\\d|bh_band_\\d|w8j_[a-z_]+|ep_bl_1)$",
+   "why": "basin and band words filled into a line (interface), the journal (w8j_), the epilogue scene card ep_bl_1 (narration)"
+  },
+  {
+   "keys": "^(new_game|overwrite_q|overwrite_yes|save_quit|paused|cine_skip|load_game|save_game|auto_controls|ac_on|ac_off|vis_2026|vis_1997|fps_auto|hud_lba|hud_modern|voice_vol|rebind_reset|auto_talk|at_on|at_off|text_speed|ts_[a-z]+|shake_set|weather_set|wx_on|wx_off|difficulty|df_(gentle|normal|hard)|aim_assist|aa_[a-z]+|lock_mode|lm_[a-z]+|logo_top|logo_tag|quit_game|disclaimer|voice_credit|keep_exploring|res_[a-z]+|set_[a-z_]+|voice_mode|vm_[a-z]+|ct_pad(_text)?|bench_[a-z]+|pad_[a-z_]+|inv_[a-z]+|ct_tab_[a-z]+|mm_[a-z]+|mp_[a-z]+|tips_[a-z]+|ending_text|fly_[a-z]+|c1_valve_[a-z]+)$",
+   "why": "the title screen, settings, menus, map and objective words (index.html, main.js, the HUD): interface"
+  },
+  {
+   "keys": "^(bl_(w|d|gn|gp|f)_\\d|fx_d_[a-zA-Z]+)$",
+   "why": "words filled into a line's placeholder (ballastra.js fx_flow {d}, the gauges): the line with a placeholder is not dubbed (exempt)"
+  },
+  {
+   "keys": "^(w_door_[a-zA-Z]+|w_sign_quay|port_board_evac|zt_board_council|zt_note)$",
+   "why": "doors, signs, boards and notes read as g.say('', ...) (narration)"
+  },
+  {
+   "keys": "^(pr_intro_[12]|pr_zoe_[123]|pr_tw_1|pr_ar_[12]|pr_mira_2|pr_doran_1|pr_zoe_next|prh_tw_cycle|t2_back_[a-z]+|c10_hesk_idle|c2_locker_empty|c2_shield_still|c4_guard_storm|c5_kesh_1|c6_bridge|c8_lever_1|cn_iso_again|cn_lane_kell2|lf_wheel_look|lf_drum|lf_tel_nobridge|lf_first_tw|lf_bell_ring|lf_tel_moving|lf_rescued|e2_tin_clover|e2b_dtin_clover|ev_kick_2|th_zoe_more|th_branch_look|th_gauge_look|w7m_lev_done)$",
+   "why": "not used by any source file (text left from earlier versions of the opening, the chapters and the side places; checked 1.12)"
+  }
+ ],
+ "shared": [
+  {
+   "keys": "^rb_kid_\\d+$",
+   "who": "kids",
+   "file": "src/game/townbusy.js",
+   "why": "bumps(): a child walked into (townbusy.js KIDS) says one of these, whoever it is"
+  },
+  {
+   "keys": "^rb_old_\\d+$",
+   "who": "old",
+   "file": "src/game/townbusy.js",
+   "why": "bumps(): an old resident walked into (townbusy.js OLD)"
+  },
+  {
+   "keys": "^rb_adult_\\d+$",
+   "who": "adults",
+   "file": "src/game/townbusy.js",
+   "why": "bumps(): any other resident walked into"
+  },
+  {
+   "keys": "^rb_(crate|basket|can|sack)$",
+   "who": "carry",
+   "file": "src/game/townbusy.js",
+   "why": "bumps(): a resident carrying that thing (its round's carry: walkrounds.js), child or not"
+  },
+  {
+   "keys": "^rp_(tag_\\d+|gulls)$",
+   "who": "kids",
+   "file": "src/game/townplay.js",
+   "why": "the children's play: tag (Pico and Dot) and the gulls (Pico); every child's voice, so a change of who plays still finds its file"
+  },
+  {
+   "keys": "^rp_well_\\d+$",
+   "who": "citadel",
+   "file": "src/game/townplay.js",
+   "why": "wellJoy(): any free Citadel resident near the well when the water comes back, children or not"
+  }
+ ]
+}
