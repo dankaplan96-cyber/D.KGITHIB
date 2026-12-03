@@ -1155,5 +1155,182 @@
    "textures": 494,
    "geometries": 1517
   }
+ },
+ "Bblur0.45/bed-east": {
+  "variant": "Bblur0.45",
+  "url": "?crawl322=sharp",
+  "view": "bed-east",
+  "size": [
+   960,
+   540
+  ],
+  "s": 0.85,
+  "sharpen": 0.16,
+  "pr": 1,
+  "samples": 2,
+  "q": "balanced",
+  "parts": [
+   "sharp"
+  ],
+  "farTextures": 0,
+  "post": 0.45,
+  "ssaa": null,
+  "noise": 0,
+  "frames": 24,
+  "pxPerFrame": 0.35,
+  "crawlLF": 1.071,
+  "crawl": 2.381,
+  "sharp": 6.645,
+  "lfAll": 1.293,
+  "crawlAll": 2.825,
+  "draw": {
+   "calls": 127,
+   "tris": 539422,
+   "programs": 94,
+   "textures": 493,
+   "geometries": 1517
+  }
+ },
+ "Bblur0.6/bed-east": {
+  "variant": "Bblur0.6",
+  "url": "?crawl322=sharp",
+  "view": "bed-east",
+  "size": [
+   960,
+   540
+  ],
+  "s": 0.85,
+  "sharpen": 0.16,
+  "pr": 1,
+  "samples": 2,
+  "q": "balanced",
+  "parts": [
+   "sharp"
+  ],
+  "farTextures": 0,
+  "post": 0.6,
+  "ssaa": null,
+  "noise": 0,
+  "frames": 24,
+  "pxPerFrame": 0.35,
+  "crawlLF": 0.999,
+  "crawl": 1.761,
+  "sharp": 6.053,
+  "lfAll": 1.204,
+  "crawlAll": 2.127,
+  "draw": {
+   "calls": 127,
+   "tris": 539422,
+   "programs": 94,
+   "textures": 493,
+   "geometries": 1517
+  }
+ },
+ "best-s1/bed-east": {
+  "variant": "best-s1",
+  "url": "(default)",
+  "view": "bed-east",
+  "size": [
+   960,
+   540
+  ],
+  "s": 1,
+  "sharpen": 0,
+  "pr": 1,
+  "samples": 2,
+  "q": "balanced",
+  "parts": [
+   "hold",
+   "sharp",
+   "bias"
+  ],
+  "farTextures": 2,
+  "post": null,
+  "ssaa": null,
+  "noise": 0,
+  "frames": 24,
+  "pxPerFrame": 0.35,
+  "crawlLF": 0.885,
+  "crawl": 2.984,
+  "sharp": 7.267,
+  "lfAll": 1.263,
+  "crawlAll": 4.643,
+  "draw": {
+   "calls": 127,
+   "tris": 539422,
+   "programs": 94,
+   "textures": 494,
+   "geometries": 1517
+  }
+ },
+ "Bblur0.45/bed-north": {
+  "variant": "Bblur0.45",
+  "url": "?crawl322=sharp",
+  "view": "bed-north",
+  "size": [
+   960,
+   540
+  ],
+  "s": 0.85,
+  "sharpen": 0.16,
+  "pr": 1,
+  "samples": 2,
+  "q": "balanced",
+  "parts": [
+   "sharp"
+  ],
+  "farTextures": 0,
+  "post": 0.45,
+  "ssaa": null,
+  "noise": 0,
+  "frames": 24,
+  "pxPerFrame": 0.35,
+  "crawlLF": 1.299,
+  "crawl": 2.91,
+  "sharp": 5.606,
+  "lfAll": 1.514,
+  "crawlAll": 3.105,
+  "draw": {
+   "calls": 191,
+   "tris": 573649,
+   "programs": 94,
+   "textures": 493,
+   "geometries": 1514
+  }
+ },
+ "Bblur0.6/bed-north": {
+  "variant": "Bblur0.6",
+  "url": "?crawl322=sharp",
+  "view": "bed-north",
+  "size": [
+   960,
+   540
+  ],
+  "s": 0.85,
+  "sharpen": 0.16,
+  "pr": 1,
+  "samples": 2,
+  "q": "balanced",
+  "parts": [
+   "sharp"
+  ],
+  "farTextures": 0,
+  "post": 0.6,
+  "ssaa": null,
+  "noise": 0,
+  "frames": 24,
+  "pxPerFrame": 0.35,
+  "crawlLF": 1.209,
+  "crawl": 2.166,
+  "sharp": 5.029,
+  "lfAll": 1.417,
+  "crawlAll": 2.391,
+  "draw": {
+   "calls": 191,
+   "tris": 573649,
+   "programs": 94,
+   "textures": 493,
+   "geometries": 1514
+  }
  }
 }
