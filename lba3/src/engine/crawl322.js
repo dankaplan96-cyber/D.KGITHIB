@@ -14,7 +14,7 @@
 //   bias   the same far levels made a little softer (a 1-2-1 filter after each halving: about half a mip level), the
 //          effect of a small mip bias without any shader change (textures.js farTex)
 // The chosen combination (hold, sharp, bias) is the default; `?crawl322=old` is v218 exactly; `?crawl322=hold,sharp` only those parts;
-// `?crawl322=-calm` the default without that part. No new shader, program, draw, pass or render target: the parts
+// `?crawl322=-bias` the default without that part. No new shader, program, draw, pass or render target: the parts
 // change a uniform's value, the time a step is taken, and the content of the far mip levels (held in one extra copy of
 // the paving texture and one of the dressed stone's, made once at load: +1 texture at the user's spot).
 const Q = typeof location !== 'undefined' ? location.search : '';
