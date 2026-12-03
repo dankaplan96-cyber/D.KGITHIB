@@ -10,6 +10,7 @@
 import * as THREE from 'three';
 import { Kit, MAT, rbox, cyl, sphere } from './props.js';
 import { D73, PITCH73, GLEB73 } from './desert73.js';   // (DESERT-73, ?desert73=new: the bowls on Port Ludo's square)
+import { SWEEP318 } from '../engine/sweep318.js';
 
 // ------------------------------------------------------------------ the people's colours (characters.js DRESS_ROLES only)
 export const ZED_COLORS = { tunic: '#c8783a', tunicTrim: '#8a4a20', pants: '#5a6a3a', belt: '#4a3a2a', shoes: '#3a2a1a' };   // (a rust work shirt, olive trousers)
@@ -77,7 +78,7 @@ export function buildBazooBits(game) {
   { const { x, z } = BLOOP.case;
     k.add(rbox(0.8, 0.8, 0.42, 0.02), wood, x, 0.4, z);
     k.add(rbox(0.82, 0.04, 0.44, 0.01), MAT.brass(), x, 0.81, z);
-    k.add(rbox(0.78, 0.5, 0.4, 0.01), glass, x, 1.08, z);
+    k.add(rbox(0.78, 0.5, 0.4, 0.01), glass, x, SWEEP318 ? 1.077 : 1.08, z);   // (SWEEP-318: the glass's floor lay in the brass's top, seen through the glass; 3 mm into it)
     k.add(rbox(0.3, 0.12, 0.01, 0.004), MAT.flat('#f4ecd0', 0.8), x, 0.6, z - 0.215);
     k.add(rbox(0.5, 0.7, 0.03, 0.02), MAT.flat('#3b78c8', 0.8), x, 1.95, z + 0.36);
     k.add(rbox(0.52, 0.08, 0.035, 0.01), MAT.flat('#e8a030', 0.8), x, 1.78, z + 0.355);

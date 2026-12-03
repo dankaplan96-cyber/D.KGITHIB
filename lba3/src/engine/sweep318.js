@@ -14,3 +14,10 @@ export function sharedPost(list, x, y, z) {
   list.push([x, y, z]);
   return false;
 }
+
+// Runs laid as overlapping lengths. A wall, coping or kerb built length by length, each a little longer than its step so
+// no seam shows, puts two lengths' side faces in one plane over the overlap. Every other length stands ALT m proud on
+// each side (scaled about its own centre, so the box geometry, its cache key and the collider are unchanged): the
+// neighbours' faces are then ALT apart, never one plane. alt(i, size) is the scale for length i across size m.
+export const ALT = 0.003;
+export function alt(i, size) { return SWEEP318 && (i & 1) ? (size + 2 * ALT) / size : 1; }

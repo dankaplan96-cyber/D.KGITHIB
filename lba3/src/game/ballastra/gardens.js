@@ -69,6 +69,7 @@ import { BALLASTRA, BALLASTRA_AT } from './common.js';
 import { Gulls } from '../gulls.js';
 import { WATER_FLOOR } from '../../engine/physics.js';
 import { fbm, rng } from '../../engine/math.js';
+import { SWEEP318, alt } from '../../engine/sweep318.js';
 
 export { BALLASTRA };
 export const GARDENS_AT = BALLASTRA_AT.bl_gardens;
@@ -346,8 +347,9 @@ export function* buildGardensSteps(scene, physics) {
     const n = 16, seg = L / n;
     for (let i = 0; i < n; i++) {
       const x0 = LEAT.x0 + seg * i, xm = x0 + seg / 2, bed = lerp(LEAT.y0, LEAT.y1, (xm - LEAT.x0) / L), ground = xm < -24 ? UP : xm < STAIRS[0].x1 ? UP + 0.6 : xm < STAIRS[1].x1 ? MID + 0.6 : xm < EAST.x0 ? LOW + 0.6 : LOW;
-      B.add(sb(seg + 0.02, bed - 0.1 - ground + 2.5, d, 1.8), AM.ashlar(), xm, (bed - 0.1 + ground - 2.5) / 2, cz);
-      for (const sd of [-1, 1]) B.add(sb(seg + 0.04, 0.6, 0.26, 1.2), BM.cap(), xm, bed + 0.2, cz + sd * (d / 2 - 0.13));
+      // (SWEEP-318: the lengths overlap 2-4 cm; every other one stands 3 mm proud each side, alt(): no shared plane)
+      B.add(sb(seg + 0.02, bed - 0.1 - ground + 2.5, d, 1.8), AM.ashlar(), xm, (bed - 0.1 + ground - 2.5) / 2, cz, 0, 0, 0, 1, 1, alt(i, d));
+      for (const sd of [-1, 1]) B.add(sb(seg + 0.04, 0.6, 0.26, 1.2), BM.cap(), xm, bed + 0.2, cz + sd * (d / 2 - 0.13), 0, 0, 0, 1, alt(i, 0.6), alt(i, 0.26));
       B.add(sb(seg, 0.1, d - 0.5, 1.4), BM.wet(), xm, bed - 0.05, cz);
     }
     box(LEAT.x0, LEAT.z0, LEAT.x1, LEAT.z1, LEAT.y0 + 1.2, { block: true });
@@ -451,7 +453,8 @@ export function* buildGardensSteps(scene, physics) {
     const b = BAS[bi], L = GANG.run, w = GANG.w;
     const g = keep(new THREE.Group()); g.name = `bl_gangway${bi}${dir > 0 ? 'N' : 'S'}`; g.position.set(b.cx, b.path, zFix); group.add(g);
     const gB = new Batch(g);
-    gB.add(bbox(w, 0.12, L, 0.02, 2.2), BM.deckOld(), 0, -0.06, dir * L / 2);
+    // (SWEEP-318: the deck's sides and ends were in its stringers' outer planes; 4 mm in at the sides, 3 mm at the ends)
+    gB.add(SWEEP318 ? bbox(w - 0.008, 0.12, L - 0.006, 0.02, 2.2) : bbox(w, 0.12, L, 0.02, 2.2), BM.deckOld(), 0, -0.06, dir * L / 2);
     for (const s of [-1, 1]) {
       gB.add(bbox(0.12, 0.3, L, 0.02, 1), BM.post(), s * (w / 2 - 0.06), -0.2, dir * L / 2);
       for (let i = 0; i <= 3; i++) gB.add(cached('blw2gwp', () => bbox(0.08, 1.0, 0.08, 0.01, 1)), BM.post(), s * (w / 2 - 0.06), 0.5, dir * (0.2 + i * (L - 0.4) / 3));

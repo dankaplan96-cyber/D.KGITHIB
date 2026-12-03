@@ -186,8 +186,11 @@ export function buildEsmerPlaces(C) {
     for (const s of [-1, 1]) rod(B, [hx + s * 0.25, ly - 0.2, hz + 0.4], [hx + s * 0.25, ly + 0.55, hz + 0.4], 0.035, M.iron, 6);
     col({ type: 'box', x: hx + 0.2, z: hz - q + 0.05, hw: q, hd: 0.12, top: ly + 1.95, noStand: true });
     // the lid's steel rim round its 1 m drop, open where the ramp comes down
-    for (const [ex, ez, w, d] of [[0, -l - 0.06, 2 * l + 0.24, 0.12], [-l - 0.06, 0, 0.12, 2 * l], [l + 0.06, 0, 0.12, 2 * l]]) B.add(bbox(w, 1.04, d, 0.02, 1), M.iron, cx + ex, ly + 0.5, cz + ez);
-    for (const s of [-1, 1]) B.add(bbox(l - L.rampW - 0.2, 1.04, 0.12, 0.02, 1), M.iron, cx + s * (l + L.rampW + 0.2) / 2, ly + 0.5, cz + l + 0.06);
+    // (SWEEP-318: the rim lay inside the concrete's edge, its top and inner face in the concrete's planes (seen
+    //  flickering from the path); it now stands 6 mm over the concrete and 3 mm proud of its inner edge)
+    const rh = SWEEP318 ? 1.046 : 1.04, ry0 = SWEEP318 ? ly + 0.503 : ly + 0.5, ri = SWEEP318 ? 0.003 : 0;
+    for (const [ex, ez, w, d] of [[0, -l - 0.06 + ri, 2 * l + 0.24, 0.12], [-l - 0.06 + ri, 0, 0.12, 2 * l], [l + 0.06 - ri, 0, 0.12, 2 * l]]) B.add(bbox(w, rh, d, 0.02, 1), M.iron, cx + ex, ry0, cz + ez);
+    for (const s of [-1, 1]) B.add(bbox(l - L.rampW - 0.2, rh, 0.12, 0.02, 1), M.iron, cx + s * (l + L.rampW + 0.2) / 2, ry0, cz + l + 0.06 - ri);
     // the ramp's concrete (drawn: the ground holds him)
     B.add(bbox(L.rampW * 2, 0.08, Math.hypot(L.rampL, T.y - ly) + 0.1, 0.02, 1), M.concrete, cx, (ly + T.y) / 2 + 0.03, cz + l + L.rampL / 2, -Math.atan2(T.y - ly, L.rampL), 0, 0);
     out.hatch = { ...W(hx, hz), r: EB.hatch.r };

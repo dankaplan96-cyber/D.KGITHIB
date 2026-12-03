@@ -25,6 +25,7 @@ import { MAT, rbox, plane, cyl, sphere, lathe, torus, canvasTex, Kit } from './p
 import * as P from './props.js';
 import { occOf } from '../engine/occlude.js';
 import { cut203 } from './clutter203.js';   // (P203 CLUTTER-203)
+import { SWEEP318 } from '../engine/sweep318.js';
 
 const PUMP = { x: -42.0, z: 65.0 };
 const GARDEN = { x: -60.0, z: 83.5 };   // (west of the house, where the ground is flat)
@@ -221,7 +222,7 @@ export function buildTownLife(root, physics, W) {
     // +z out of the wall, origin on the wall's surface)
     const windowAt = (cx, cy, cz, ry, w, h, bars = 1, sill = true) => k.at(cx, cy, cz, ry, () => {
       k.add(rbox(w, h, 0.02, 0.005), navy, 0, 0, 0.005);
-      k.add(rbox(w, h, 0.03, 0.005), glassM, 0, 0, 0.03);
+      k.add(rbox(w, h, 0.03, 0.005), glassM, 0, 0, SWEEP318 ? 0.028 : 0.03);   // (SWEEP-318: the glass's back lay in the dark board's face, seen through it; 2 mm into the board)
       for (const s of [-1, 1]) { k.add(rbox(w + 0.14, 0.07, 0.07, 0.015), dark, 0, s * (h / 2 + 0.035), 0.035); k.add(rbox(0.07, h, 0.07, 0.015), dark, s * (w / 2 + 0.035), 0, 0.035); }
       for (let i = 1; i <= bars; i++) k.add(rbox(0.035, h, 0.05, 0.008), dark, -w / 2 + (w * i) / (bars + 1), 0, 0.035);
       if (sill) k.add(rbox(w + 0.22, 0.05, 0.14, 0.012), honey, 0, -h / 2 - 0.09, 0.07);

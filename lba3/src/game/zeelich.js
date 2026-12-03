@@ -53,6 +53,7 @@ import { touch } from './story/reach.js';
 import { f58, COVER58 } from './fight58.js';
 import { Z29, buildZeelich29, z29Clear } from './zeelich29.js';
 import { cut203 } from './clutter203.js';   // (CLUTTER-203's second pass, the user 30.11: one plaza lamp)   // (#29: on by default since the user's pick 27.11; ?zeelich29=old the street before)
+import { SWEEP318 } from '../engine/sweep318.js';
 
 export const ZEELICH = { x: 2400, z: 0 };
 const Y0 = 6.0;              // walking level of the island
@@ -1537,7 +1538,8 @@ export function* buildZeelichSteps(scene, physics) {
         col({ ...wpos(f, px, az - 0.19), type: 'box', hw: pierW / 2 + 0.02, hd: 0.22, rot: o.ry, top: Y0 + ph, camSkip: true });
         HB.add(cached('pcap', () => bbox(0.7, 0.16, 0.5, 0.03, 1)), stoneM, px, ph - 0.85, az - 0.19);
       }
-      HB.add(boxUV(bbox(len + 0.1, 0.12, arcadeDepth, 0.02, 1), TILE.cobble), tm(paveTex(), { color: '#f4f2f8' }), 0, 0.03, d / 2 + arcadeDepth / 2);
+      // (SWEEP-318: the paving's front edge was in the arcade wall's face; 3 mm behind it)
+      { const e = SWEEP318 ? 0.003 : 0; HB.add(boxUV(bbox(len + 0.1, 0.12, arcadeDepth - e, 0.02, 1), TILE.cobble), tm(paveTex(), { color: '#f4f2f8' }), 0, 0.03, d / 2 + (arcadeDepth - e) / 2); }
       // a rug drying over the arcade parapet
       HB.add(cached('rugq', () => new THREE.PlaneGeometry(1.5, 1.1)), pm('#ffffff', 0.95, { map: rugTex(['#a8304a', '#2a4a8a', '#e8b84a', '#f4e6c8', '#3a2030'], 4), side: THREE.DoubleSide, transparent: true, alphaTest: 0.5 }), len / 2 - 1.3, ph - 0.62, az + 0.06, 0, 0, Math.PI / 2);
       HB.build();

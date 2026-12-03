@@ -28,6 +28,7 @@ import { stepMat } from '../engine/textures.js';   // (P139a: ?fortstairs=calm)
 import { RoomBuilder } from './interiors.js';
 import { MAT, M, TEX, rbox, plane, cyl, sphere, lathe, canvasTex, table, counter, jar, pottedPlant, railing } from './props.js';
 import { FIT } from './worldfit.js';
+import { SWEEP318 } from '../engine/sweep318.js';
 
 export const OTRBAR_AT = { x: 9000, z: 0 };
 export const BAR = {};
@@ -78,7 +79,7 @@ function leafPlant(k) {
 // the aquarium: a dark-red base, a glass tank with greenish water, a sullen creature in it
 function aquarium(k) {
   k.add(rbox(2.0, 0.5, 1.3, 0.12), MAT.paint('#6a1a14', 0.45), 0, 0.25, 0);
-  k.add(rbox(1.9, 0.9, 1.2, 0.06), MAT.glass('#5ab89a', 0.35), 0, 0.95, 0);
+  k.add(rbox(1.9, 0.9, 1.2, 0.06), MAT.glass('#5ab89a', 0.35), 0, SWEEP318 ? 0.947 : 0.95, 0);   // (SWEEP-318: the tank's floor lay in the base's top, seen through the glass; 3 mm into it)
   for (const sz of [-1, 1]) k.add(rbox(1.96, 0.06, 0.08, 0.02), MAT.paint('#6a1a14', 0.45), 0, 1.42, sz * 0.6);   // (an open rim, not a lid)
   for (const sx of [-1, 1]) k.add(rbox(0.08, 0.06, 1.26, 0.02), MAT.paint('#6a1a14', 0.45), sx * 0.96, 1.42, 0);
   const cr = MAT.paint('#4a5a3a', 0.6);

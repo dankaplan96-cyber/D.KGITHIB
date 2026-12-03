@@ -22,6 +22,7 @@
 import * as THREE from 'three';
 import { tm, pm, cached, bbox, cyl, lathe, tube, compose, tint, ctex, VC, mergeGeos } from '../kit.js';
 import { rng } from '../../engine/math.js';
+import { SWEEP318 } from '../../engine/sweep318.js';
 import { TEX } from '../props.js';
 
 // ------------------------------------------------------------------ materials
@@ -223,7 +224,8 @@ export function stepsGeo(P, w, z0, z1, hi, lo, n, { mat = BM.cap(), riser = BM.s
   for (let i = 0; i < n; i++) {
     const top = hi - ((hi - lo) * (i + 1)) / (n + 1), z = z0 + run * (i + 0.5);
     const h = top - lo + 0.3;
-    if (wood) { P.add(bbox(w, 0.08, run + 0.02, 0.015, 2.2), BM.deck(), 0, top - 0.04, z); for (const s of [-1, 1]) P.add(bbox(0.1, h, run + 0.04, 0.02, 1), BM.post(), s * (w / 2 - 0.05), top - h / 2, z); }
+    // (SWEEP-318: a wooden tread's ends were flush with the stringers' outer faces; it now stops 4 mm inside them)
+    if (wood) { P.add(bbox(SWEEP318 ? w - 0.008 : w, 0.08, run + 0.02, 0.015, 2.2), BM.deck(), 0, top - 0.04, z); for (const s of [-1, 1]) P.add(bbox(0.1, h, run + 0.04, 0.02, 1), BM.post(), s * (w / 2 - 0.05), top - h / 2, z); }
     else { P.add(bbox(w, 0.1, run + 0.04, 0.02, 1.2), mat, 0, top - 0.05, z); P.add(bbox(w - 0.04, h - 0.1, run, 0.01, 1.8), riser, 0, top - 0.1 - (h - 0.1) / 2, z); }
     const [x, zz] = P.pt(0, z);
     out.push({ type: 'box', x, z: zz, hw: w / 2, hd: run / 2 + 0.07, rot: P.ry, top: P.y + top, stair: true });   // (treads overlap: a seam under 0.1 m reads as no floor, physics.js groundInfo)

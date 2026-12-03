@@ -67,6 +67,7 @@ import { BALLASTRA, BALLASTRA_AT } from './common.js';
 import { Gulls } from '../gulls.js';
 import { WATER_FLOOR } from '../../engine/physics.js';
 import { fbm, rng, smoothstep } from '../../engine/math.js';
+import { SWEEP318 } from '../../engine/sweep318.js';
 
 export { BALLASTRA };
 export const ARCHES_AT = BALLASTRA_AT.bl_arches;
@@ -547,7 +548,8 @@ export function* buildArchesSteps(scene, physics) {
     const L = Math.abs(G.zB - G.zA), w = G.x1 - G.x0;
     const g = keep(new THREE.Group()); g.name = name; g.position.set((G.x0 + G.x1) / 2, 0, G.zA); group.add(g);
     const gB = new Batch(g);
-    gB.add(bbox(w, 0.12, L, 0.02, 2.2), BM.deckOld(), 0, -0.06, dir * L / 2);
+    // (SWEEP-318: the deck's sides and ends were in its stringers' outer planes; 4 mm in at the sides, 3 mm at the ends)
+    gB.add(SWEEP318 ? bbox(w - 0.008, 0.12, L - 0.006, 0.02, 2.2) : bbox(w, 0.12, L, 0.02, 2.2), BM.deckOld(), 0, -0.06, dir * L / 2);
     for (const s of [-1, 1]) {
       gB.add(bbox(0.12, 0.3, L, 0.02, 1), BM.post(), s * (w / 2 - 0.06), -0.2, dir * L / 2);
       for (let i = 0; i <= 4; i++) gB.add(cached('blw2gwp', () => bbox(0.08, 1.0, 0.08, 0.01, 1)), BM.post(), s * (w / 2 - 0.06), 0.5, dir * (0.2 + i * (L - 0.4) / 4));
