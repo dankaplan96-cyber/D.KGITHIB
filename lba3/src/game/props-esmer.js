@@ -12,6 +12,7 @@
 import * as THREE from 'three';
 import { tm, pm, cached, bbox, boxUV, cyl, lathe, tube, compose, tint, ctex, brassM, VC, panelGeo, frameGeo, fillGeo } from './kit.js';
 import { rng } from '../engine/math.js';
+import { sharedPost } from '../engine/sweep318.js';
 import { keyJSON, cloneTex } from '../engine/textures.js';
 import { tulipGeometry } from './vegetation.js';
 import { fitAdd } from './worldfit.js';
@@ -928,10 +929,14 @@ export function goldPlant(P, { h = 3.8, w = 2.8, seed = 0 } = {}) {
 }
 // Otringal's railings (the original's body 5, 90 of them): grey stone posts with a teal band, two teal metal rails;
 // a hazard-striped bar on teal legs where the original's is striped (body 50). Along +x, len long, h high.
-export function railing(P, { len = 1.7, h = 1.3, hazard = false } = {}) {
+// (SWEEP-318: `posts`, the island's list of posts drawn so far: where the original lays two lengths end to end, the
+//  second length's end post stands within a few mm of the first one's and is not drawn again — two posts in one spot
+//  fought face to face. engine/sweep318.js sharedPost; ?sweep318=old: every post drawn)
+export function railing(P, { len = 1.7, h = 1.3, hazard = false, posts = null } = {}) {
   const n = Math.max(2, Math.round(len / 1.7) + 1);
   for (let q = 0; q < n; q++) {
     const u = -len / 2 + (q / (n - 1)) * len;
+    if (posts) { const [wx, wz] = P.pt(u, 0); if (sharedPost(posts, wx, P.y, wz)) continue; }
     if (hazard) { P.add(cached('erailleg', () => cyl(0.06, 0.07, 1, 6)), EM.teal(), u, h / 2, 0, 0, 0, 0, 1, h, 1); continue; }
     P.add(cached('erailpost', () => lathe([[0.11, 0], [0.11, 0.86], [0.06, 1.0], [0, 1.04]], 8, 0, Math.PI / 8)), EM.stone(), u, 0, 0, 0, 0, 0, 1, h, 1);
     P.add(cached('erailband', () => cyl(0.118, 0.118, 0.1, 8, 0, true)), EM.teal(), u, h * 0.72, 0);

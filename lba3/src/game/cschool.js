@@ -25,6 +25,7 @@ import { RoomBuilder } from './interiors.js';
 import { Kit, MAT, M, rbox, plane, cyl, sphere, lathe, table, bench, chair, chalkboard, bookcase, pottedPlant, hangingLamp, ledger, deskBell, coatStand, canvasTex } from './props.js';
 import { basket } from './roomdress.js';
 import { C72, paleStone, archDoor } from './citadel72.js';
+import { SWEEP318 } from '../engine/sweep318.js';
 
 export const CSCHOOL_AT = { x: 7400, z: 0 };
 export const CSCHOOL_PLAN = (() => {
@@ -92,7 +93,7 @@ export function buildCSchoolRoom(scene, physics) {
     for (const dz of [-0.4, 0.4]) { k.add(rbox(0.2, 0.012, 0.15, 0.004), MAT.paint('#3a3a40', 0.6), P.cols[c] + 0.05, 0.635, z + dz); k.add(cyl(0.01, 0.01, 0.14, 5), MAT.flat('#e8b830', 0.8), P.cols[c] + 0.12, 0.64, z + dz + 0.1, 0.4, { rz: Math.PI / 2 }); }
   }
   // --- the back wall: the drawings and the two class pictures between the windows; the left corner's plant
-  k.at(P.drawings.x, 2.0, BZ + 0.02, 0, () => { k.add(rbox(2.3, 1.18, 0.03, 0.01), cap, 0, 0, 0.015); k.add(plane(2.2, 1.1), pinBoard(), 0, 0, 0.035); });
+  k.at(P.drawings.x, 2.0, BZ + 0.02, 0, () => { k.add(rbox(2.3, 1.18, 0.03, 0.01), cap, 0, 0, 0.015); k.add(plane(2.2, 1.1), pinBoard(), 0, 0, SWEEP318 ? 0.04 : 0.035); });   // (SWEEP-318: the drawings 1 cm off the frame, as FLICKER-142's boards; was 5 mm)
   k.at(LX + 0.5, 0, BZ + 0.5, 0, () => pottedPlant(k, { kind: 'leafy', s: 1.3, potColor: '#3f9a94' }));
   B.ccol(LX + 0.5, BZ + 0.5, 0.42, 1.1);
   // --- the back right corner: a low bookcase, the globe on its stand (Twinsun, its two suns on wires)

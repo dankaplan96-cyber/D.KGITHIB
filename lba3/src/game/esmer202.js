@@ -21,6 +21,7 @@
 import * as THREE from 'three';
 import { tm, pm, bbox, cyl, lathe, rod } from './kit.js';
 import { smoothstep } from '../engine/math.js';
+import { SWEEP318 } from '../engine/sweep318.js';
 import { RoomBuilder, glowSprite } from './interiors.js';
 import { LS, lightPools } from '../engine/lightspec.js';
 import { MAT, rbox, plane, cyl as pcyl, sphere, torus, canvasTex } from './props.js';
@@ -262,12 +263,15 @@ const stdMats = () => ({
 });
 // a raised floor (drawn and stood on), steps up to it, a rail on an open edge
 const plat = (B, mat, x0, x1, z0, z1, top) => { B.k.add(rbox(x1 - x0, top, z1 - z0, 0.04), mat, (x0 + x1) / 2, top / 2, (z0 + z1) / 2); B.col((x0 + x1) / 2, (z0 + z1) / 2, (x1 - x0) / 2, (z1 - z0) / 2, top); };
-function steps(B, mat, x, z, dx, dz, w, y0, y1, { rise = 0.28, run = 0.42, rubble = false } = {}) {
+// (SWEEP-318: `inside`, how many of the top treads stand inside the platform they climb to — the dorm's flight starts
+//  two runs out with three risers, so its top tread was a box inside the dais, sharing its top and its front face:
+//  they fought. Those treads are not drawn (their colliders stay); ?sweep318=old: drawn)
+function steps(B, mat, x, z, dx, dz, w, y0, y1, { rise = 0.28, run = 0.42, rubble = false, inside = 0 } = {}) {
   const n = Math.ceil((y1 - y0) / rise - 1e-6);
   for (let i = 0; i < n; i++) {
     const top = y0 + ((i + 1) * (y1 - y0)) / n, cx = x + dx * run * (i + 0.5), cz = z + dz * run * (i + 0.5);
     const sx = dx ? run : w, sz = dx ? w : run, j = rubble ? ((i * 37) % 7) / 7 - 0.5 : 0;
-    B.k.add(rbox(sx + (rubble ? 0.15 : 0), top, sz + (rubble ? 0.2 * j : 0), rubble ? 0.12 : 0.03), mat, cx, top / 2, cz + (rubble ? 0.1 * j : 0), rubble ? 0.12 * j : 0);
+    if (!(SWEEP318 && i >= n - inside)) B.k.add(rbox(sx + (rubble ? 0.15 : 0), top, sz + (rubble ? 0.2 * j : 0), rubble ? 0.12 : 0.03), mat, cx, top / 2, cz + (rubble ? 0.1 * j : 0), rubble ? 0.12 * j : 0);
     B.col(cx, cz, sx / 2 + (dx ? 0.12 : 0), sz / 2 + (dz ? 0.12 : 0), top, { stair: true });   // (overlapping treads: no seam under groundAt's 5 cm shrink, as baggage.js)
   }
   return { x: x + dx * run * n, z: z + dz * run * n };
@@ -401,7 +405,7 @@ function buildDorm(scene, physics) {
   // the bunks' dais (+0.9) along the back wall, two steps up across its front
   const dz1 = BZ + 3.4;
   plat(B, mt.rough, LX, 2.0, BZ, dz1, 0.9);
-  steps(B, mt.steel, -1.6, dz1 + 0.84, 0, -1, 3.0, 0, 0.9, { rise: 0.3, run: 0.42 });
+  steps(B, mt.steel, -1.6, dz1 + 0.84, 0, -1, 3.0, 0, 0.9, { rise: 0.3, run: 0.42, inside: 1 });
   rail(B, mt.teal, LX, dz1, -3.1, dz1, 0.9); rail(B, mt.teal, -0.1, dz1, 2.0, dz1, 0.9); rail(B, mt.teal, 2.0, BZ, 2.0, dz1, 0.9);
   for (const bx of [LX + 1.1, LX + 3.2]) {
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) k.add(rbox(0.06, 2.0, 0.06, 0.01), mt.steel, bx + sx * 0.42, 0.9 + 1.0, BZ + 1.4 + sz * 0.95);

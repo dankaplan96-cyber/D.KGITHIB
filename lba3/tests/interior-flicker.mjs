@@ -37,7 +37,8 @@
 //   that does is a depth fight like any other (it is depth-tested against it). Two layers that both write no depth
 //   cannot fight: additive ones are skipped (their sum is the same in any order); two normal-blended ones are listed as
 //   "sort" (their order can swap as the camera moves; never a FAIL). A pair with a polygon offset of 1 or more is
-//   listed as "offset" (it was skipped unlisted before; never a FAIL). Only "depth" clusters FAIL.
+//   listed as "offset" (it was skipped unlisted before; never a FAIL), unless both sides carry the same offset (it
+//   cancels: a depth pair). Only "depth" clusters FAIL.
 //   STATE=night|ch<N>: the sky pinned at night (lightspec.js __ls.sky.pin: the lamps' and windows' night layers) or
 //   chapter N set by its flags before the scan (a later state's objects).
 // Automated runtime only (SwiftShader, headless Chromium).
@@ -49,8 +50,8 @@ const { browser, context, page, errs } = await launch({ width: 960, height: 540 
 // ATTR=1 (report only): each drawn part named by where it was drawn — a small recorder in props.js's / kit.js's hooks
 // (globalThis.__PLACE_REC, as tests/place-scan.mjs uses them) keeps each part's box in its group and the call sites
 // above the Kit; a finding's part is matched to it by its box. Nothing in the game changes with it but the cost.
-if (process.env.ATTR) await context.addInitScript(() => {
-  const L = new Map();
+if (process.env.ATTR) await context.addInitScript((AD) => {   // (SWEEP-318: ATTR_DEPTH=n call sites kept, 4 by default)
+  const L = new Map(); Error.stackTraceLimit = Math.max(Error.stackTraceLimit, 8 + AD);
   const R = (globalThis.__PLACE_REC = { open: () => null, close() {}, merged() {}, tagN: 0, parts: L });
   const rec = (group, geo, m) => {
     if (!group) return;
@@ -60,12 +61,12 @@ if (process.env.ATTR) await context.addInitScript(() => {
     for (let c = 0; c < 8; c++) { const x = c & 1 ? b.max.x : b.min.x, y = c & 2 ? b.max.y : b.min.y, z = c & 4 ? b.max.z : b.min.z;
       const w = [e[0] * x + e[4] * y + e[8] * z + e[12], e[1] * x + e[5] * y + e[9] * z + e[13], e[2] * x + e[6] * y + e[10] * z + e[14]];
       for (let i = 0; i < 3; i++) { lo[i] = Math.min(lo[i], w[i]); hi[i] = Math.max(hi[i], w[i]); } }
-    const st = String(new Error().stack).split('\n').slice(3, 9).map((l) => { const q = /at (?:([\w$.<>]+) \()?.*?\/([\w.-]+\.m?js):(\d+)/.exec(l); return q ? `${q[1] || '?'}@${q[2]}:${q[3]}` : null; }).filter(Boolean).slice(0, 4).join(' < ');
+    const st = String(new Error().stack).split('\n').slice(3, 5 + AD).map((l) => { const q = /at (?:([\w$.<>]+) \()?.*?\/([\w.-]+\.m?js):(\d+)/.exec(l); return q ? `${q[1] || '?'}@${q[2]}:${q[3]}` : null; }).filter(Boolean).slice(0, AD).join(' < ');
     let l = L.get(group); if (!l) L.set(group, (l = [])); l.push({ lo, hi, st });
   };
   R.add = (kit, geo, m) => rec(kit.group, geo, m);
   R.bpart = (batch, geo, m) => rec(batch.parent, geo, m);
-});
+}, +(process.env.ATTR_DEPTH || 4));
 const ev = (f, a) => page.evaluate(f, a);
 const SHOTS = process.env.SHOTS || null; if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
 const ONLY = process.env.ROOMS ? process.env.ROOMS.split(',') : null;
@@ -219,7 +220,8 @@ await ev(async () => {
         // (SWEEP-318: the pair's kind — see the header)
         let kind = 'depth';
         if (nodw(MT[s]) && nodw(MT[t])) { if (MT[s].blending === T.AdditiveBlending || MT[t].blending === T.AdditiveBlending) continue; kind = 'sort'; }
-        else if (off(MT[s]) || off(MT[t])) kind = 'offset';
+        // (an equal offset on both sides cancels: they still fight each other)
+        else if ((off(MT[s]) || off(MT[t])) && !(MT[s].depthTest !== false && MT[t].depthTest !== false && !!MT[s].polygonOffset === !!MT[t].polygonOffset && (MT[s].polygonOffsetFactor || 0) === (MT[t].polygonOffsetFactor || 0) && (MT[s].polygonOffsetUnits || 0) === (MT[t].polygonOffsetUnits || 0))) kind = 'offset';
         let gap = 0, gmin = Infinity; for (let v = 0; v < 3; v++) { const g = N[s * 4] * (P[t * 9 + v * 3] - P[s * 9]) + N[s * 4 + 1] * (P[t * 9 + v * 3 + 1] - P[s * 9 + 1]) + N[s * 4 + 2] * (P[t * 9 + v * 3 + 2] - P[s * 9 + 2]); gap = Math.max(gap, Math.abs(g)); gmin = Math.min(gmin, g); }
         if (gap > QMAX || gap > Math.max(thr(s), thr(t))) continue;
         let poly = proj(s); const pb = projWith(s, t);
