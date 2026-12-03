@@ -37,6 +37,7 @@ export const A_KASHES = { chute: 22, jetTin: 20 };
 import '../text/arsenal.js';
 import '../text/puzzles182.js';   // (P182: the hints at the cellar's boards, the tins, the line's tip)
 import '../text/stuck190.js';     // (STUCK-190: how to use what he gains here)
+import { SWEEP318 } from '../../engine/sweep318.js';
 
 export const PRICE = { blowgun: 15, darts: 4, penguin: 4, lantern: 10, laser: 30, cell: 5, blowtron: 35, ward: 20 };
 // the places, in each room's own coordinates (relative to its group) or, for Zeelich and the island, world ones
@@ -102,7 +103,7 @@ export class Arsenal extends ChapterBase {
       k.add(sphere(0.06, 10, 8), MAT.flat('#22262e', 0.4), 0.28, 0.97, 0.05, 0, { sy: 1.3 });
       k.add(sphere(0.045, 10, 8), MAT.flat('#f2f0e8', 0.5), 0.28, 0.96, 0.09, 0, { sy: 1.2 });
       for (let i = 0; i < 2; i++) k.add(rbox(0.04, 0.07, 0.04, 0.01), MAT.glow('#bff4ff', '#2a9aff', 1.0), -0.02 - i * 0.06, 0.95, -0.12);
-      k.add(rbox(0.94, 0.12, 0.5, 0.01), MAT.glass('#e8f6ff', 0.25), 0, 0.97, 0);
+      k.add(rbox(0.94, 0.12, 0.5, 0.01), MAT.glass('#e8f6ff', 0.25), 0, SWEEP318 ? 0.967 : 0.97, 0);   // (SWEEP-318: the glass's floor lay in the cloth's top, seen through it; 3 mm into it)
       k.add(cyl(0.07, 0.06, 0.14, 10), MAT.glass('#c8e8d8', 0.55), 0.38, 0.97, -0.15);   // the jar
       k.flush();
       g.physics.add({ type: 'box', x, z, hw: 0.5, hd: 0.28, rot: SPOT.case.a, top: y + 1.0, noStand: true, seeThrough: true });

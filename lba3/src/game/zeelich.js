@@ -1470,7 +1470,7 @@ export function* buildZeelichSteps(scene, physics) {
       HB.add(vaultGeo(span, rise, L, 0, 0.14), capM(o.dome), 0, y, 0);
       HB.add(vaultGeo(span, rise, 0.9, 0.12, 0.19), tiles, 0, y, 0);
       for (const s of [-1, 1]) {
-        HB.add(gableGeo(span, rise, d / 2, t), wallM, s < 0 ? -w / 2 : w / 2 - t, y, 0);
+        HB.add(gableGeo(span, rise, d / 2, t), wallM, s < 0 ? -w / 2 + (SWEEP318 ? 0.003 : 0) : w / 2 - t - (SWEEP318 ? 0.003 : 0), y, 0);   // (SWEEP-318: its foot overlaps the wall's top 3 cm, faces in one plane; 3 mm in)
         HB.add(vaultGeo(span, rise, 0.14, 0.12, 0.2), brassM(), s * (L / 2 - 0.07), y, 0);
         HB.add(capSpike(), brassM(), s * (L / 2 - 0.07), y + rise + 0.18, 0, 0, 0, 0, 0.6);
       }
@@ -2279,7 +2279,7 @@ export function* buildZeelichSteps(scene, physics) {
       const z0 = s * (GATE.half + 0.5), z1 = s * GATE.wall, len = Math.abs(z1 - z0);
       PB.add(panelGeo(len, 2.9, 0.4, [{ x: 0, y: 1.2, w: 0.7, h: 0.7, round: true }], TILE.teal), tm('teal', { rough: 0.6, metal: 0.25, color: '#d8ece8' }), gx - 0.2, Y0, (z0 + z1) / 2, 0, Math.PI / 2, 0);
       PB.add(cached('wport', () => new THREE.TorusGeometry(0.38, 0.06, 8, 20)), brassM(), gx - 0.24, Y0 + 1.55, (z0 + z1) / 2, 0, -Math.PI / 2, 0);
-      PB.add(boxUV(bbox(0.6, 0.2, len + 0.2, 0.05, 1), TILE.brass), brassM(), gx, Y0 + 3.0, (z0 + z1) / 2);
+      PB.add(boxUV(bbox(SWEEP318 ? 0.606 : 0.6, 0.2, len + 0.2, 0.05, 1), TILE.brass), brassM(), gx, Y0 + 3.0, (z0 + z1) / 2);   // (SWEEP-318: its sides were the end post's; 3 mm proud)
       PB.add(boxUV(bbox(0.5, 0.3, len, 0.03, 1), TILE.hazard), tm('hazard', { rough: 0.6 }), gx, Y0 + 0.15, (z0 + z1) / 2);
       PB.add(boxUV(bbox(0.6, 3.2, 0.6, 0.06, 1), TILE.teal), tealM(), gx, Y0 + 1.6, z1);
       col({ type: 'box', x: gx, z: (z0 + z1) / 2, hw: 0.3, hd: len / 2 + 0.1, rot: 0, top: Y0 + 3.1 });

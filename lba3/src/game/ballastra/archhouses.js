@@ -30,6 +30,7 @@ import { TEX } from '../props.js';
 import { BM } from './look.js';
 import { AWNING317, blockGeo, site } from '../fittings.js';   // (AWNING-317: the stalls' post heads)
 import { cutPanel } from './build.js';
+import { SWEEP318 } from '../../engine/sweep318.js';
 
 export const AM = {
   stoneStain: () => tm('stone', { color: '#aeb096', rough: 0.95 }),        // stone below the high-water line
@@ -144,7 +145,8 @@ export function tallHouse(P, o, X = {}) {
     // the timber frame: corner posts on a board storey, the floor band; brackets under a jetty
     if (st.frame) for (const a of [-1, 1]) for (const b of [-1, 1]) P.add(cached('blw2post' + h, () => bbox(0.18, h + 0.02, 0.18, 0.025, 1)), BM.post(), a * (w / 2 - 0.02), y + h / 2, zc + b * (dd / 2 - 0.02));
     if (si > 0) {
-      P.add(bbox(w + 0.14, 0.22, dd + 0.14, 0.02, 1), trim, 0, y + 0.02, zc);
+      // (SWEEP-318: the band's sides were in the corner posts' outer faces; 3 mm proud of them)
+      { const e = SWEEP318 ? 0.006 : 0; P.add(bbox(w + 0.14 + e, 0.22, dd + 0.14 + e, 0.02, 1), trim, 0, y + 0.02, zc); }
       if (jet > 0.05) for (const a of [-1, 0, 1]) P.add(cached('blw2brk' + jet.toFixed(2), () => compose([[bbox(0.12, 0.12, jet + 0.3, 0.015), 0, -0.14, 0], [bbox(0.1, 0.1, Math.hypot(jet + 0.2, 0.7), 0.015), 0, -0.48, -0.08, Math.atan2(0.7, jet + 0.2)]])), BM.post(), a * (w / 2 - 0.25), y, d / 2 + jet / 2 - 0.1);
     }
     y += h;
@@ -184,7 +186,7 @@ export function tallHouse(P, o, X = {}) {
     if (o.finial) P.add(cached('blw2finial', () => compose([[cyl(0.05, 0.08, 0.3, 8), 0, 0.15, 0], [new THREE.SphereGeometry(0.2, 12, 9), 0, 0.42, 0], [new THREE.TorusGeometry(0.2, 0.025, 4, 14).rotateX(Math.PI / 2), 0, 0.42, 0]])), o.finial, 0, top + rise + 0.12, zc + gd / 2 - 0.12);
     // a small round vent in the front gable (glazed ring)
     P.add(cached('blw2vent', () => new THREE.TorusGeometry(0.2, 0.05, 6, 14)), BM.celadonDeep(), 0, y + rise * 0.42, zc + D / 2 + 0.02);
-    P.add(cached('blw2ventd', () => cyl(0.17, 0.17, 0.04, 12).rotateX(Math.PI / 2)), GLASS(), 0, y + rise * 0.42, zc + D / 2 - 0.02);
+    P.add(cached('blw2ventd', () => cyl(0.17, 0.17, 0.04, 12).rotateX(Math.PI / 2)), GLASS(), 0, y + rise * 0.42, zc + D / 2 - (SWEEP318 ? 0.017 : 0.02));   // (SWEEP-318: its face was in the gable's; 3 mm out, inside the ring)
     // the hoist beam out of the gable's apex: goods go up to the living floor, not in at the water
     if (o.hoist) {
       const hy = y + rise * 0.72, hz = zc + D / 2;

@@ -357,7 +357,8 @@ export function* buildBallastraSteps(scene, physics) {
     wB.add(bbox(CWB.s, CWB.h, CWB.s, 0.08, 1), tm('stone', { color: '#8c8478', rough: 0.9 }), 0, CWB.h / 2, 0);
     for (const y of [0.25, CWB.h - 0.25]) wB.add(bbox(CWB.s + 0.06, 0.12, CWB.s + 0.06, 0.02, 1), BM.bronze(), 0, y, 0);
     wB.add(bbox(0.8, 0.8, 0.04, 0.04, 1), BM.celadon(), 0, CWB.h / 2, CWB.s / 2 + 0.03);
-    wB.add(cached('blcwcradle', () => compose([[bbox(1.4, 0.12, 1.4, 0.02), 0, 0, 0], ...[-1, 1].flatMap((a) => [[bbox(0.1, 0.4, 1.4, 0.01), a * 0.65, 0.2, 0], [bbox(1.4, 0.4, 0.1, 0.01), 0, 0.2, a * 0.65]])])), BM.post(), 0, CWB.h + 0.06, 0);
+    // (SWEEP-318: the cradle's four sides crossed at the corners, faces in one plane; the end boards now fit between the sides)
+    { const L = SWEEP318 ? 1.2 : 1.4; wB.add(cached('blcwcradle' + L, () => compose([[bbox(1.4, 0.12, 1.4, 0.02), 0, 0, 0], ...[-1, 1].flatMap((a) => [[bbox(0.1, 0.4, 1.4, 0.01), a * 0.65, 0.2, 0], [bbox(L, 0.4, 0.1, 0.01), 0, 0.2, a * 0.65]])])), BM.post(), 0, CWB.h + 0.06, 0); }
     wB.add(cached('blcwlug', () => new THREE.TorusGeometry(0.16, 0.05, 4, 10)), BM.iron(), 0, CWB.h + 0.5, 0);
     wB.build();
   }

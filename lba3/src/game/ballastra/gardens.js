@@ -383,7 +383,7 @@ export function* buildGardensSteps(scene, physics) {
   // the overflow's stepped spillway down to the sea (west of the plaza), and the stone pier with G3's gate and latch
   {
     const z = (G3C.z0 + G3C.z1) / 2;
-    for (let i = 0; i < 6; i++) { const top = G3C.bed - i * 0.95; B.add(sb(1.0, top + 2.4, 1.6, 1.4), BM.wet(), PLAZA.x0 - 0.5 - i * 1.0, (top - 2.4) / 2, z); for (const sd of [-1, 1]) B.add(sb(1.0, top + 2.4 + 0.6, 0.3, 1.4), AM.ashlar(), PLAZA.x0 - 0.5 - i * 1.0, (top + 0.6 - 2.4) / 2, z + sd * 0.95); }
+    for (let i = 0; i < 6; i++) { const top = G3C.bed - i * 0.95; B.add(sb(1.0, top + 2.4, 1.6, 1.4), BM.wet(), PLAZA.x0 - 0.5 - i * 1.0, (top - 2.4) / 2, z); const e = SWEEP318 && i === 0 ? 0.003 : 0; for (const sd of [-1, 1]) B.add(sb(1.0, top + 2.4 + 0.6, 0.3, 1.4), AM.ashlar(), PLAZA.x0 - 0.5 - i * 1.0 - e / 2, (top + 0.6 - 2.4) / 2, z + sd * 0.95, 0, 0, 0, 1 - e, 1, 1); }   // (SWEEP-318: the top step's walls ended in the plaza parapet's face; 3 mm short of it)
     B.add(sb(1.8, 4.4, 1.8, 1.6), AM.ashlar(), GATE3.x, 0.9, GATE3.z); col({ type: 'box', x: GATE3.x, z: GATE3.z, hw: 0.9, hd: 0.9, top: 3.1, block: true });
     B.add(cached('blw3g3post', () => compose([[bbox(0.22, 2.6, 0.22, 0.02), 0, 1.3, 0], [bbox(0.5, 0.2, 0.3, 0.02), 0, 2.6, 0]])), BM.post(), GATE3.x, 3.1, GATE3.z);
   }
@@ -529,7 +529,7 @@ export function* buildGardensSteps(scene, physics) {
     }
     // lily pads on the open water at the basin's sides (they float too)
     const pads = [], r = rng(61 + bi);
-    for (let k = 0; k < 18; k++) { const sx = r() < 0.5 ? -1 : 1, x = b.cx + sx * (8.1 + r() * ((b.x1 - b.x0) / 2 - 8.6)), z = BZ0 + 1 + r() * (BZ1 - BZ0 - 2); pads.push([tint(new THREE.CircleGeometry(0.28 + r() * 0.2, 7, 0.3, Math.PI * 1.8).rotateX(-Math.PI / 2), r() < 0.5 ? '#5e9a52' : '#6eaa5a'), x, 0.02, z]); }
+    for (let k = 0; k < 18; k++) { const sx = r() < 0.5 ? -1 : 1, x = b.cx + sx * (8.1 + r() * ((b.x1 - b.x0) / 2 - 8.6)), z = BZ0 + 1 + r() * (BZ1 - BZ0 - 2); pads.push([tint(new THREE.CircleGeometry(0.28 + r() * 0.2, 7, 0.3, Math.PI * 1.8).rotateX(-Math.PI / 2), r() < 0.5 ? '#5e9a52' : '#6eaa5a'), x, SWEEP318 ? 0.02 + k * 0.0004 : 0.02, z]); }   // (SWEEP-318: overlapping pads were in one plane; each 0.4 mm over the one before)
     fB.add(compose(pads, true), BM.vc());
     fB.build(); pB.forEach((q) => q.build());
     floatGs.push(fg);

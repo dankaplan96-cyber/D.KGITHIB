@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import { rng } from '../engine/math.js';
 import { settleRockRanges } from './rocksettle.js';
 import { sculptRigid } from '../engine/sculpt.js';
+import { SWEEP318 } from '../engine/sweep318.js';
 
 // ================================================================ geometry
 const GC = new Map();
@@ -2629,7 +2630,8 @@ export function kiosk(k, { w = 2.0, d = 1.4, h = 2.85, label = 'TICKETS · INFO'
   for (const sx of [-1, 1]) k.add(rbox(0.12, h, d - 0.12, 0.03), plaster, sx * (w / 2 - 0.06), h / 2 + 0.14, 0.06);
   k.add(rbox(w, 0.95, 0.12, 0.03), plaster, 0, 0.14 + 0.475, d / 2 - 0.06);
   pv(k, rbox(w + 0.06, 0.07, 0.32, 0.02), color, 0, 1.12, d / 2);
-  for (const sx of [-1, 1]) pv(k, rbox(0.14, h - 0.95, 0.14, 0.03), color, sx * (w / 2 - 0.05), 0.14 + 0.95 + (h - 0.95) / 2, d / 2 - 0.06);
+  // (SWEEP-318: a post's inner face was the side wall's; 3 mm further in)
+  for (const sx of [-1, 1]) pv(k, rbox(0.14, h - 0.95, 0.14, 0.03), color, sx * (w / 2 - (SWEEP318 ? 0.053 : 0.05)), 0.14 + 0.95 + (h - 0.95) / 2, d / 2 - 0.06);
   pv(k, rbox(w - 0.2, 0.3, 0.1, 0.03), color, 0, h - 0.02, d / 2 - 0.06);
   labelOn(k, label, w - 0.36, 0.22, 0, h - 0.02, d / 2 - 0.005);
   // flat roof with a lip, and the striped awning over the hatch with a scalloped edge

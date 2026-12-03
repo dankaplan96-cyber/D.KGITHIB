@@ -295,9 +295,9 @@ export function buildTownLife(root, physics, W) {
     }
     if (!cut203('esmerSpares', -108.15, 31.9)) box(-108.15, 31.9, 0.75, 0.32, gy(-108.15, 31.9) + 1.1);
     {
-      const hx = -105.8, hz = 32.3, hy = gy(hx, hz);
+      const hx = -105.8, hz = 32.3, hy = gy(hx, hz);   // (SWEEP-318: the honey jars' glass bottoms lay in the board's top, seen through them; 3 mm into it)
       k.add(rbox(1.2, 0.12, 0.8, 0.02), MAT.wood('pale'), hx, hy + 0.06, hz);
-      for (let i = 0; i < 6; i++) { const jx = hx - 0.4 + (i % 3) * 0.4, jz = hz - 0.18 + Math.floor(i / 3) * 0.36; k.add(lathe([[0.001, 0], [0.13, 0], [0.15, 0.12], [0.11, 0.26], [0.07, 0.3], [0.001, 0.3]], 12), MAT.glass('#e8b030', 0.75), jx, hy + 0.12, jz); k.add(cyl(0.075, 0.075, 0.04, 10), MAT.paint('#3a2a1a', 0.6), jx, hy + 0.44, jz); }
+      for (let i = 0; i < 6; i++) { const jx = hx - 0.4 + (i % 3) * 0.4, jz = hz - 0.18 + Math.floor(i / 3) * 0.36; k.add(lathe([[0.001, 0], [0.13, 0], [0.15, 0.12], [0.11, 0.26], [0.07, 0.3], [0.001, 0.3]], 12), MAT.glass('#e8b030', 0.75), jx, SWEEP318 ? hy + 0.117 : hy + 0.12, jz); k.add(cyl(0.075, 0.075, 0.04, 10), MAT.paint('#3a2a1a', 0.6), jx, SWEEP318 ? hy + 0.437 : hy + 0.44, jz); }
       box(hx, hz, 0.6, 0.4, hy + 0.62, { noStand: true });   // (nobody stands on the honey)
     }
 
