@@ -94,8 +94,9 @@ moved, 1 stretch collider no longer added.**
 
 No mesh is added. The boulders keep their instances (scaled to nothing, as the filter already does); the street pieces
 stay in the same 40 m kit cells; the hand-placed rocks, lanterns and crate move within their own kits. Colliders at
-Citadel: 5,722 old, 5,711 new (3 boulders, the stretch, and the chamfers that went with them). Draw calls per view: in
-the picture runs below.
+Citadel: 5,722 old, 5,711 new (3 boulders, the stretch, and the chamfers that went with them). Draw calls: the same
+old and new in all 14 picture views (e.g. 153, 158, 99 at the tub, the quay's bench and the crate); triangles in view
+the same or a few hundred fewer where a boulder is left out. Placement runs once at load; nothing runs per frame.
 
 ## 6. Pictures
 
