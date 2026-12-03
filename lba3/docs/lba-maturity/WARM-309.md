@@ -77,20 +77,20 @@ It runs where the driver compiles in parallel (`KHR_parallel_shader_compile`; AN
 | Low → High | 3 | 0 | 0 | 0 |
 
 - **No frame was held while a preset waited.** The one held frame is the commit's own warm-up, as before.
-- **Low's first switch no longer makes 2 programs at its commit.** A probe named their owners: key 244 was the sky dome with today's shader (`SKY_FS`, switched by `sky261.js SKY261.sync`), and key 239 was today's sea (`W260.oldMat`, switched by `water260.js W260.setQuality`). Both switches happen only at the commit, so their programs were made under its hold. The old way also made them under its hold, with everything else. They are now made while the preset waits (78 programs instead of 76), and the test no longer lists them as KNOWN: any program at a commit fails it.
+- **Low's first switch no longer makes 2 programs at its commit.** A probe named their owners: key 244 was the sky dome with today's shader (`SKY_FS`, switched by `sky261.js SKY261.sync`), and key 239 was today's sea (`W260.oldMat`, switched by `water260.js W260.setQuality`). Both switches happen only at the commit, so their programs were made under its hold. The old way makes every program of the switch under its hold, so it made these there too (read from the code; the base was not run for this). They are now made while the preset waits (78 programs instead of 76), and the test no longer lists them as KNOWN: any program at a commit fails it.
 - **The applied state matches the escape.** What each preset draws (`graphicsConfig`) is the same as with `?warm309=old`. The pixel ratio and the sharpening are the exceptions: both follow the automatic resolution.
 - **The depth draws now make 14 programs, not 26.** The other 12 that `warmShadows` made in the old way were main-pass programs, made off the frame in step 1.
 - **Two programs were first made at the commit, and are now made while it waits.** The first version of the test missed them, because it counted the commit's own step as waiting. They were the behaviour menu's portrait programs (`warmMenus`), unnamed, with cache keys 275 and 267 long. They appeared on the session's first change to the PCF filter (High → Medium, and Balanced → Low), and the job now makes them too.
-- **The waits took 2.5–48 s of wall time** on SwiftShader. That is meaningless for a GPU.
+- **The waits took 2.5–33 s of wall time** in the last run on SwiftShader (2.5–48 s in earlier runs). That is meaningless for a GPU.
 
 ## Auto's preparation: the same menu programs (an old gap)
 `tests/programs-in-view.mjs` section 3 steps Auto from High to Medium at a scene change, then from Medium to Medium-lean at the pause screen. The pause commit made 2 programs, with keys 275 and 267 long.
 
 - **It is old.** The base 9ca28660, run in a temporary worktree (sections 1–3 only), made the same 2 at the same commit. Their keys are the behaviour menu's portraits: `MeshStandardMaterial` with `lba-ramp-sun-ls`, shadow filter PCF.
-- **The cause:** three keys every program on the shadow filter, even where nothing casts a shadow. High → Medium changes the filter, but a scene change's commit never ran `warmMenus`. So the next pause commit made them under the pause screen. Without that commit, the menu's first draw would have made them in view. Medium-lean keeps Medium's filter, so it only inherited them.
+- **The cause:** three keys every program on the shadow filter, even where nothing casts a shadow. High → Medium changes the filter, but a scene change's commit never ran `warmMenus`. So the next pause commit made them under the pause screen. Without that commit, the menu's first draw would presumably have made them in view (inferred from the key, not observed). Medium-lean keeps Medium's filter, so it only inherited them.
 - **The fix:**
   - `autoapply.js prepare` makes the menu's programs for the next rung's shadow state, after the scene's programs and before the depth programs. They are 2 programs in one frame.
-  - `main.js warmScene`: Auto's commit at a scene change runs `warmMenus` behind the black. That covers a commit before the preparation finished, and a browser where nothing is prepared.
+  - `main.js warmScene`: Auto's commit at a scene change runs `warmMenus` behind the black. It is meant for a commit before the preparation finished, and for a browser where nothing is prepared. Neither case has been run (below).
   - Both are off under `?warm309=old`.
 
 ## programs-in-view, run to the end (this build, automated runtime only (SwiftShader), counts only)
@@ -107,9 +107,10 @@ The run took 64 minutes on the shared machine, without a time limit.
 | 5. High picked by hand while Auto has a step queued | the governor off, the step dropped. Slow frames, a scene change and the pause apply nothing of Auto's. Auto picked again: back on, nothing pending |
 
 - **Verdict: 17 passed, 1 failed.** The failure is section 2's check that the fight happened: it wants at least one drone bolt fired at him, and none was.
-- **That failure is not WARM-309's.** The base's run of the same fight printed the same line (11 throws, 0 bolts, 63 frames with a "!", 4 of 10 knocked out). It was not looked into here.
+- **That failure is not WARM-309's.** The base's run of the same fight, and this branch's earlier partial run, printed the same line (11 throws, 0 bolts, 63 frames with a "!", 4 of 10 knocked out). It was not looked into here.
 
 ## Not verified
+- **The `warmScene` line in its own case:** an Auto commit at a scene change with the menu's programs still missing (preparation unfinished, or none). In the run above the preparation had made them first, so it made 0.
 - **`?warm309=old` under Auto:** `programs-in-view.mjs` was not run with the escape. Its Auto commits should make the menu's 2 programs as on the base.
 - **A session started on Low that picks Medium or High:** the stand-ins cover that direction too (the new sea, its fish and the dome), but no test runs it. `tests/warm309.mjs` reaches Low only after High has already made those programs.
 - **Auto stepping to a Low rung:** Auto's preparation does not make the sea's and the dome's programs. Its commit behind the black or under the pause screen makes them, as before.
