@@ -27,7 +27,7 @@ import { HATCHES } from './sewers.js';
 import { signCol } from './signcol.js';   // (WORLD-SENSE P229: the board's own thin collider)
 import { AWNING317, KNOB_IN, knobGeo, site } from './fittings.js';   // (AWNING-317: the gate banners' rod ends)
 import { f58, COVER58 } from './fight58.js';
-import { STUCK282_OLD, STUCK285_OLD, STUCK288_OLD, STUCK111_OLD, WATER_FLOOR } from '../engine/physics.js';
+import { STUCK282_OLD, STUCK285_OLD, STUCK288_OLD, STUCK111_OLD, STUCK320_OLD, WATER_FLOOR } from '../engine/physics.js';
 import { TOWN_FLAT, PROM, PROM_H, PROM_WALLS, PROM_STAIR, PLAZA, LAWN, PIPE_METER, PROM_EDGE } from './citadel-layout.js';
 
 // ================================================================== layout
@@ -3127,7 +3127,10 @@ function buildPipeline(W, root, r) {
 //  between them, a dead end that held him in its corners (STUCK-HAND-108, -71.2, -77.43). Square against the fence now,
 //  8 cm off its collider and against the east stack, so the lane's mouth is shut and the fence beyond it is open yard; its
 //  place in the list kept (saves store broken crates by index). ?stuck111=old: as before)
-const CRATES = [[-30.4, 4.9], [-28.8, 4.9], STUCK282_OLD ? [-52, -2] : [-52.5, -1.9], [-81, -76], STUCK111_OLD ? [-70, -76] : [-71.1, -77.3, 0], [-68, -75.6], [-86, -64], [-38, -71], [-27, -27], [-46, -26]];
+// (STUCK-320: the ninth stood askew 0.35 m off the stone house's south wall, a 17° wedge he was held in (-27.3, -26.1):
+//  the full Citadel sweep reached it once the street pieces were refitted (it had not reached it before). Square against
+//  the wall now, 3 cm off. ?stuck320=old: as before)
+const CRATES = [[-30.4, 4.9], [-28.8, 4.9], STUCK282_OLD ? [-52, -2] : [-52.5, -1.9], [-81, -76], STUCK111_OLD ? [-70, -76] : [-71.1, -77.3, 0], [-68, -75.6], [-86, -64], [-38, -71], STUCK320_OLD ? [-27, -27] : [-27, -26.56, 0.05], [-46, -26]];
 function buildDressing(W, root, r) {
   const grp = new THREE.Group(); grp.name = 'dressing'; root.add(grp);
   for (const [x, z, ry0] of CRATES) {
