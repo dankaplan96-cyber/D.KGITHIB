@@ -35,7 +35,8 @@ The coordinates below are Zeelich's local frame (the island's origin, x 2400).
 Notes:
 - **The strip.** From the gate to the hull is now about 7 m.
 - **Geometry.** The longer deck keeps its count of stilts and rail posts; they are spaced out, so the built scene has
-  the same meshes and triangles (§3). The drawn frame is not cheaper or equal, though: see "Draw calls" in §4.
+  the same meshes and triangles (§3). Per frame at the same camera, B draws up to 5 more calls (§3); the gate view
+  draws more because its camera now sees more (§4).
 - **The flankers.** Doran and the guard now stand between him and the gate, so the camera behind him sees all three
   faces.
 
@@ -94,10 +95,21 @@ Checks: 15 PASS, 1 FAIL.
 - **The judged spots.** The gate, the arrival after the talks and boarding pass their rules.
 - **Geometry as built is identical: 757 meshes and 448,484 triangles in both.**
   - The first run counted the Zeelich group late in the flow instead and failed by 1 mesh and 422 triangles. The
-    extra mesh is a draw-batch split there, not the port: the far batch and the shadow and draw batches for what the
-    story added at run time.
+    run-time batches differ there (a far batch exists only in the new run, the lamp batch is split differently); why
+    was not traced.
   - I moved the check to the built scene. That is a change to the check after a failure; the late count is still
     printed as a REPORT.
+- **Draw calls per frame, same camera** (staged; `renderer.info` reset before one drawn frame, after the arrival talks):
+
+  | View | Old: calls / triangles | B: calls / triangles |
+  |---|---|---|
+  | Facing the ship at the landing | 125 / 601,724 | 130 / 604,562 |
+  | Boarding | 79 / 328,930 | 80 / 327,592 |
+  | Facing the gate (the camera differs: 1.7 m vs 5.57 m arm) | 97 / 581,532 | 174 / 730,456 |
+
+  - The Zeelich group draws 2 more meshes with the same triangles (284 → 286).
+  - At the gate the cost follows the camera: it now stands back and sees the deck and the bay, instead of
+    looking down from over his head.
 - **Motion at 60 fps, worst frame (old → new):**
   - walking the strip: 0° → 0°;
   - turning on the spot at the landing: 3.69° → 2.37°, but the step got bigger, 0.60 → 0.93 m;
@@ -128,13 +140,11 @@ Checks: 15 PASS, 1 FAIL.
   landing, not the end of this replay.
 
 ## 4. Not fixed, not verified
-- **Draw calls rose at the same camera.** A staged probe read `renderer.info` after drawn frames, with the camera at
-  the same place in both stagings:
-  - facing the ship at the landing: 1212 → 1447 calls, 5.37 M → 5.82 M triangles;
-  - boarding: 1449 → 1687 calls, 6.36 M → 6.80 M triangles;
-  - facing the gate: 844 → 1067 calls (the camera differs there, so not a like-for-like pair).
-  - The cause is not found. The built scene is the same; the run-time batches differ (the far batch and the lamp batch
-    split differently, §3). This is a cost the task said not to add, and it needs review before this goes in.
+- **The gate view costs more to draw.** 97 → 174 calls, 0.58 M → 0.73 M triangles per frame (SwiftShader counts, not
+  a frame time). That is the wider view, not added geometry. It was not timed on a real GPU.
+- **A withdrawn number.** An earlier probe reported about +240 calls at the same camera. Its counts had piled up
+  over several frames (`renderer.info` is reset only by the game's own frame loop, not the harness's steps). Per frame
+  the difference is +5 calls (table in §3).
 - **Boarding is still steep (65.5°).** His back is 1.2 m from the terminal's wall, as before. Only the hull share
   dropped (34% → 6%). Citadel's own gate frame is 52.7°.
   - Moving the gate exit further out would run into `zport-2`'s rule (less than 3 m from the gate).
