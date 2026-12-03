@@ -79,6 +79,7 @@ It runs where the driver compiles in parallel (`KHR_parallel_shader_compile`; AN
 - **The waits took 2.5–48 s of wall time** on SwiftShader. That is meaningless for a GPU.
 
 ## Not verified
+- **`tests/programs-in-view.mjs` was only partly run** (stopped by a 40-minute limit on the shared machine). Its sections 1–3 ran: no program was made in view in the places or the fight, and Auto prepared its rungs (this exercises the `standIns` helper moved to `warmup.js`). Section 3's Auto step from Medium to Medium-lean at the pause screen made 2 unnamed programs at the commit, and the test counts any as a failure. WARM-309 does not run under Auto: there `gfxQ()` is `settings.quality` and the helper's code is unchanged. Nobody has checked whether the base build does the same. Sections 4–5 did not run. **Next step:** run that test on the base and on this build, with no time limit.
 - **Any real GPU:** the freeze's length, the wait's length, and whether `can()` is true in Chrome and Edge on the user's machines. All of this is ORDER-116.
 - **A switch during a scene change or a cinematic** (the wait pauses meanwhile).
 - **A switch on battery:** the job restarts when the light state changes, but this has not been run.
