@@ -8,7 +8,7 @@
 // instancing/merging for repeated parts, a collider for every solid thing.
 import * as THREE from 'three';
 import { mendNormals } from '../engine/degenerate.js';
-import { textures, keyJSON, wallTexture, withWallNormal, stepMat } from '../engine/textures.js';
+import { textures, keyJSON, wallTexture, withWallNormal, stepMat, farMat } from '../engine/textures.js';
 import { sculptRigid } from '../engine/sculpt.js';
 import { rng, smoothstep, lerp, fbm, noise2, distToSegment } from '../engine/math.js';
 import { rockGeometry, treeGeometry } from './vegetation.js';
@@ -138,8 +138,12 @@ function tm(name, opts = {}) {
   const map = textures()[name];
   const m = new THREE.MeshStandardMaterial({ map, color: opts.color || '#ffffff', roughness: opts.rough ?? 0.88, metalness: opts.metal ?? 0, vertexColors: !!opts.vc, emissive: opts.emissive || '#000000', emissiveIntensity: opts.ei ?? 1, side: opts.side ?? THREE.FrontSide, flatShading: !!opts.flat });
   withWallNormal(m);   // (WALL-NORMALS: ?wallnormals)
-  MC.set(key, m);
-  return m;
+  // CRAWL-322: the dressed stone (the copings, the quay's paving) with its far mip levels calmer (engine/textures.js farMat;
+  // ?crawl322=old: as before). Only a material with its normal map, which never folds into the texture arrays anyway: the
+  // same pieces, batches and draws, one material for another
+  const f = name === 'stone' && m.normalMap ? farMat(m) : m;
+  MC.set(key, f);
+  return f;
 }
 function pm(color, rough = 0.8, extra = {}) {
   const key = '_' + color + rough + keyJSON(extra);
