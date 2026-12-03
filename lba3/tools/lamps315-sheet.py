@@ -16,7 +16,7 @@ def font(n):
 F, FS, FT = font(14), font(12), font(19)
 info = json.load(open(os.path.join(D, 'info.json')))
 SPOTS = [s for s in (os.environ.get('SPOTS') or 'square,zeelich,quay').split(',')]
-SKIES = ('morning', 'noon', 'dusk', 'night')
+SKIES = ('dawn', 'morning', 'noon', 'dusk', 'night')
 rows = [(D, info, s, k, '') for s in SPOTS for k in SKIES if f'{s}-{k}-old' in info and f'{s}-{k}-new' in info]
 LOW = os.environ.get('LOW')
 if LOW:

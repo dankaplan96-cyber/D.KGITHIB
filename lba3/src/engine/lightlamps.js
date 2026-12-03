@@ -103,15 +103,30 @@ export const LAMPDAY289 = !/[?&]lampday289=old\b/.test(Q252);
 //     lamp's glass under the 1.2 m sites' floor that a builder names (userData.lamp315: the island's low lanterns) too;
 //   - lit (dusk and night), the blue globes of Citadel's street lamps (town.js, island.js, props.js globeLamp) glow warm
 //     yellow-white: their emissive a warm colour at E315 × the night's share (the night's glow gain lifts it again), their
-//     glass drawn to a pale warm white; by day the blue glass as before, unlit. Their halos warm too. The light they
+//     glass drawn to a warm yellow; by day the blue glass as before, unlit. Their halos warm too. The light they
 //     throw (the term, the pool's real lights, the far pools) is as before.
 // A room's lamps as before, lit day and night (the colours restored on entering one, as the glow).
 export const LAMPS315 = LAMPDAY289 && !/[?&]lamps315=old\b/.test(Q252);
 const DAY289 = 0.12, DIM289 = new Set();
-const WARM315 = new THREE.Color('#ffc04e'), GLASS315 = new THREE.Color('#fff2cc'), E315 = 1.1;
+const WARM315 = new THREE.Color('#ffd23c'), GLASS315 = new THREE.Color('#ffe080'), E315 = 0.5;   // (warm yellow: an amber read salmon under the tone curve, a paler one cream)
 // (a street lamp's blue globe: its glow's blue well over its green and red — '#3a8cff' — and faint, 0.25–0.35 of it
 //  (`str`: its colour's sum × its intensity, under 1); not the cyan glows, the red ones, nor a bright blue beacon's 2.4)
 const globe315 = (e, str) => e.b > 0.8 && e.b - e.g > 0.3 && e.b - e.r > 0.5 && str < 1;
+// (which glows are a lamp's, put out by day: a lamp's colour — warm white, amber, yellow, a paper lantern's pink — or a
+//  blue street globe. Not a state or a machine's glow that a scan happened to find up a post or a wall: a screen, the
+//  cyan tech glows, a green or red indicator, a beacon's red, a knob's dull tint (dark); those keep the glow their
+//  builder gives them, by day too. A builder names one more as no lamp with `userData.keep315` — a craft's running lights)
+const _h315 = new THREE.Color();
+const hourly315 = (e, str) => {
+  if (globe315(e, str)) return true;
+  const c = _h315.copy(e).convertLinearToSRGB(), mx = Math.max(c.r, c.g, c.b), mn = Math.min(c.r, c.g, c.b), l = (mx + mn) / 2;
+  if (!(l > 0.4)) return false;
+  if (mx - mn < 0.15) return true;   // (white)
+  const d = mx - mn, h = (mx === c.r ? ((c.g - c.b) / d + 6) % 6 : mx === c.g ? (c.b - c.r) / d + 2 : (c.r - c.g) / d + 4) / 6;
+  return (h >= 0.05 && h <= 0.2) || h >= 0.8;   // (amber to yellow; pink)
+};
+const lampCell315 = (c) => hourly315(c.col, c.str) && [...c.mats].some((m) => !m.userData.keep315);
+const lampMat315 = (m) => { const u = m.userData; return !u.keep315 && (u.lamp315 || u.g315 || hourly315(u.ec315, (u.ec315.r + u.ec315.g + u.ec315.b) * u.e289)); };
 export function restoreBulbs() {
   for (const m of DIM289) { const u = m.userData; m.emissiveIntensity = u.e289; if (u.g315) { m.color.copy(u.c315); m.emissive.copy(u.ec315); } }
   DIM289.clear();
@@ -126,7 +141,7 @@ function dayBulbs(A, k) {
   const f = Math.min(1, Math.max(0, k));
   for (const m of A.bulbs) {
     const u = m.userData;
-    if (u.g315) { m.emissive.copy(WARM315); m.color.copy(u.c315).lerp(GLASS315, 0.8 * f); m.emissiveIntensity = Math.max(E315, u.e289) * f; }
+    if (u.g315) { m.emissive.copy(WARM315); m.color.copy(u.c315).lerp(GLASS315, 0.9 * f); m.emissiveIntensity = Math.max(E315, u.e289) * f; }
     else m.emissiveIntensity = u.e289 * f;
     DIM289.add(m);
   }
@@ -261,15 +276,15 @@ function scan(root, groundAt, [lo, hi] = [1.2, 9]) {
       //  still a lamp's bulb when the ground round the post lies a lamp's height under it; its glow follows the hour too)
       if (LAMPDAY289 && Math.abs(y - gy) < 0.6 && c.mats.size) {
         const g2 = Math.min(groundAt(x + 1.2, z), groundAt(x - 1.2, z), groundAt(x, z + 1.2), groundAt(x, z - 1.2));
-        if (y - g2 > lo && y - g2 < hi) { for (const m of c.mats) sites.mats.add(m); if (LAMPS315) sites.bulbAt.push([x, y, z]); }
+        if (y - g2 > lo && y - g2 < hi) { for (const m of c.mats) sites.mats.add(m); if (LAMPS315 && lampCell315(c)) sites.bulbAt.push([x, y, z]); }
       }
       continue;
     }
     for (const m of c.mats) sites.mats.add(m);
-    if (LAMPS315) sites.bulbAt.push([x, y, z]);
+    if (LAMPS315 && lampCell315(c)) sites.bulbAt.push([x, y, z]);
     if (sites.length >= SITE_MAX) continue;   // (LAMPDAY-289: past the cap no more sites, but every bulb's material still collected)
     if (sites.some((s) => Math.hypot(s.x - x, s.z - z) < 1.6 && Math.abs(s.y - y) < 1.5)) continue;
-    sites.push({ x, y, z, gy, col: c.col.clone(), dim: c.str < 0.5, str: c.str });
+    sites.push({ x, y, z, gy, col: c.col.clone(), dim: c.str < 0.5, str: c.str, lamp315: LAMPS315 && lampCell315(c) });
   }
   return sites;
 }
@@ -342,6 +357,7 @@ export function lampsFor(G, root, poolMat, k, { inside = false, id = '', amb = n
         const u = m.userData; u.e289 ??= m.emissiveIntensity;
         if (LAMPS315 && !u.ec315) { u.ec315 = m.emissive.clone(); u.c315 = m.color.clone(); u.g315 = globe315(u.ec315, (u.ec315.r + u.ec315.g + u.ec315.b) * u.e289); }   // (as made: the scans and the restore read these)
       }
+      if (LAMPS315) A.bulbs = A.bulbs.filter(lampMat315);   // (a state's or a machine's glow keeps its own, by day too)
     }
     A.lights = lights; A.noBulb = noBulb; A.dim = sites.filter((s) => s.dim).length; A.inside = inside;
     if (LAMP252 && (!inside || LAMP266) && sites.length) markers252(G, root, A, sites, inside);
@@ -435,7 +451,7 @@ function term252(G, A, k, on, inside = false) {
       u.lc = on ? s.lc : null; u.lk = on ? LK252 * s.hk : null; u.ld = on ? DECAY252 : null;
       // (LAMPS-315: a builder's light in an outdoor lamp's bulb lit by the night's share, as the markers, on every preset;
       //  dark by day — the pool leaves it, `off315`)
-      if (LAMPS315 && !inside) { u.lk = (u.lk ?? 1) * k; u.off315 = !(k > 0.003); }
+      if (LAMPS315 && !inside && s.lamp315) { u.lk = (u.lk ?? 1) * k; u.off315 = !(k > 0.003); }
     } else if (s.day315) { u.lk = k; u.off315 = !(k > 0.003); }   // (LAMPS-315: its own colour and strength, by the hour)
   }
   N[0] = 0;

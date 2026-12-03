@@ -36,12 +36,17 @@ builder's light then counted as "no bulb by it", like a fire, and kept its full 
 - The island's low lanterns (glass 0.67 m up, `src/game/island.js:3549`) sit below the lamp sites' 1.2 m floor. No rule
   saw them, so they glowed at full strength day and night.
 
-**The hour curve is not the cause.** It is LAMPDAY-289's own, `kLamp = smooth((lamps − 1.15) / 1)` in
-`src/engine/lightspec.js:284`. It is 0 from morning through golden hour. Pinned dawn gives 0.28: dawn is twilight, so the
-lamps are still going out. In the running day the dawn-to-morning blend brings it to 0 by phase ≈ 0.077, about 1.5
-minutes into the 20-minute day.
+**The hour curve, at dawn.** The lamps' share is LAMPDAY-289's `kLamp = smooth((lamps − 1.15) / 1)`
+(`src/engine/lightspec.js:285`). It is 0 from morning through golden hour, but dawn's `lamps` is 1.5, so at dawn the
+share was 0.28: the lamps were still a quarter lit while dawn's light already lies on the square (the sheet's dawn
+row). In the running day it reached 0 only at phase ≈ 0.077, about 1.5 minutes into the 20-minute day.
 
-## The fix (`src/engine/lightlamps.js`, `src/engine/lightpool.js`, `src/game/island.js`)
+## The fix (`src/engine/lightlamps.js`, `src/engine/lightpool.js`, `src/engine/lightsky.js`, `src/engine/lightspec.js`, builders' tags)
+
+**0. Dawn counts as day for the lamps.** `lightsky.js` `blend` gives `F.lamps315`: the sky's `lamps` with dawn's value
+held at 1 (day). `lightspec.js` reads it for `kLamp` under the switch. So the lamps fade out over the night-to-dawn
+blend and are out once dawn is reached. The evening side (sunset 1.9, dusk 2.1, night 2.4) is unchanged. `F.lamps`
+itself (the pool's gain, the glow gain) is untouched.
 
 **1. Builder lights follow the hour.**
 - A builder's light at an outdoor lamp's bulb takes the lamps' night share `k`, on every preset: its pool gain becomes
@@ -58,11 +63,25 @@ minutes into the 20-minute day.
 - The glowing glass of the open air's lamps is now `e289 × k`, so it is 0 by day (it was 12 %).
 - A lamp's glass that a builder names (`material.userData.lamp315`) is included at any height: the island's low lanterns
   (`island.js`).
+- Only a lamp's colour follows the hour (`hourly315` in `lightlamps.js`): warm white, amber, yellow, a paper lantern's
+  pink, and the blue street globes. The scan also finds, up a post or a wall, glows that are a state or a machine, not a
+  lamp. Those keep the glow their builder gives them, day and night, and a builder's light by them keeps its old rule:
+  - by colour: console screens and the cyan tech glows, green and red indicators (the depot's motor lamp, the lock
+    LEDs, the oven lamp), red beacons, the desert's red tell-tale flags, the mine's blue shell, a knob's dull tint
+    (lightness under 0.4), the ferry emblem;
+  - by tag (`material.userData.keep315`): the shuttle's running lights (`shuttle.js`), the relay stations' state lamp
+    (`story/relays.js`), the desert dig's seal glow (`desert.js`).
+  Under LAMPDAY-289 these were dimmed to 12 % by day, and its per-frame write also overrode a builder's state changes
+  (for example the relay lamp's 2.6). With the switch off that stays as it was.
 
 **3. Warm globes when lit.**
 - The blue street-lamp globes (`town.js:275`, `island.js:405`, `props.js:2710` `sf-globe`) glow warm when lit:
-  - emissive `#ffc04e` × `max(1.1, own) × k`;
-  - the glass blends to `#fff2cc` by `0.8 k`.
+  - emissive `#ffd23c` × `max(0.5, own) × k`;
+  - the glass blends to `#ffe080` by `0.9 k`.
+- Chosen from six candidates rendered on the square at night:
+  - a warm white (`#ffc04e`, glass `#fff2cc`) read cream, at about (246, 221, 193);
+  - an amber (`#ffb440`) read salmon under the tone curve;
+  - this yellow reads yellow, at about (243, 219, 162), with the globe's shading kept and no channel clipped.
 - The night's glow gain (`lsGlow`, ×3.2 at night) lifts the emissive again, so the globe reads lit on Low, where there is
   no bloom. On High the bloom (threshold 0.92) adds a little halo.
 - By day the glass is its own blue, unlit.
@@ -86,7 +105,7 @@ minutes into the 20-minute day.
 | Blue-globe lyre lamp | Citadel square (`town.js:262`) | glass 12 %; two real lights 14.4 and 6 | off |
 | Blue-globe lyre lamp | island streets and harbour (`island.js:406`) | glass 12 %; real lights 12 and 5 | off |
 | Blue-globe kit lamp | spaceport (`props.js:2711`) | glass 12 % | off |
-| Warm-globe lamp | Principal Island (`principal68.js:204`) | glass 12 %; 12 real lights 3.3 | off |
+| Warm-globe lamp | Principal Island (`principal68.js:203`, light `:209`) | glass 12 %; 12 real lights 3.3 | off |
 | Low lantern | island (`island.js:3537`) | glass 100 % (never dimmed) | off |
 | Zeelich lanterns and lamps; the isles' lamps; Hamalayi lantern posts; Ballastra lanterns | their regions | glass 12 % | off |
 
@@ -104,30 +123,40 @@ The hamalayi lantern posts and Ballastra's lanterns go through the same glass ru
 - a boat's cyan deck glow (`island.js:1414`).
 
 **The shop's globe sign** by the square (`town.js:474`: iron post and ring, blue ball, gold band) is a shop sign. It
-has no glow, then or now.
+has no glow, then or now. It is left for a decision: it could be made to light at night like the lamps.
+
+**The winch line's hanging lamps** in Hamalayi (`winchline.js:169`, 12 m down a shaft) set their own glow every frame
+(they flicker as the cable swings), so they stay lit by day, as before. They hang in a shaft, not a street.
 
 ## Tests and evidence (automated runtime only, SwiftShader)
 
 - **`node tests/module-parse.mjs`:** PASS (514 files).
-- **`tests/lamp-fade.mjs`** (the existing lamp test: the hand-overs, the term, the far pools at night): see the report.
-- **`tools/lamps315-probe.mjs`**: every outdoor area at noon, and Citadel and Principal Island at dawn, morning, noon,
-  golden, sunset, dusk and night.
+- **`tests/lamp-fade.mjs`** (the existing lamp test: the hand-overs, the term, the far pools at night): PASS, 20 of 20
+  functional checks, no errors.
+- **`tools/lamps315-probe.mjs`**: every outdoor area (17) at noon and at night, with the final code. Citadel and Principal
+  Island were also probed at dawn, morning, noon, golden, sunset, dusk and night (before the dawn change and the
+  exemptions).
   - **Noon:** real lights lit in the pool are 0 everywhere except the boat's deck glow and the lighthouse.
   - **Before:** Citadel 6, Principal Island 12.
   - **Halos, term and far pools by day:** none.
   - **Night:** every light's strength equals the old values. Citadel's pool reads 34.56 / 14.4 / 25.2, Principal
-    Island's 7.9 × 3.
+    Island's 7.9 × 3. Every area's count of lit sources at night equals the previous run's.
+  - **Glass at noon:** every lamp-coloured glass reads 0. What still glows is the exempt list above, at its own value,
+    and the winch line's lamps.
 - **The sheet:** `captures/lamps-315/sheet.jpg`.
-  - Citadel's square (the photo's lamps) and Principal Island, at morning, noon, dusk and night, old against new, each
-    with a close-up of a globe.
+  - Citadel's square (the photo's lamps) and Principal Island, at dawn, morning, noon, dusk and night, old against new,
+    each with a close-up of a globe.
   - Two rows of the square on Low (no bloom), at noon and night.
   - Made with `tools/lamps315-shots.mjs` and `tools/lamps315-sheet.py`.
 - **Draw calls in the same frames:** old and new equal within the people about (213–220 on the square, 54–56 on
-  Principal Island). There are no extra draws or programs.
+  Principal Island; on Low 140–142). Triangles are within 1.5 %. There are no extra draws, lights or programs. These are
+  SwiftShader counts: no frame time is claimed.
 
 ## Not verified
 - A real GPU: no frame times here, and the bloom's exact look on a real screen.
 - The user's own device and exact time of day.
 - Unpinned dawn phases: by the formula only.
-- Every isle and Ballastra by night: the probe ran them by day only.
+- Every area between noon and night (dawn, golden, sunset, dusk): by the shared hour curve, probed on Citadel and
+  Principal Island only.
 - Rooms: unchanged by design, restored on entering. The room probe was not re-run.
+- Collision and interaction: nothing in them changed (only materials, light gains and the hour's share); not re-walked.

@@ -1497,6 +1497,7 @@ export function* buildDesertSteps(scene, physics) {
       const disc = mesh(group, cached('seal', () => cyl(0.55, 0.55, 0.2, 18, 0)), sealM, sx, bottomY + 1.6, sz, 0);
       disc.lookAt(DIG.x, bottomY + 1.6, DIG.z); disc.rotateX(Math.PI / 2);
       const glow = mesh(group, cached('sealGlow', () => new THREE.CircleGeometry(0.32, 16)), pm('#ffd890', 0.4, { emissive: '#ffb040', emissiveIntensity: 0 }).clone(), sx, bottomY + 1.6, sz, 0, { cast: false });
+      glow.material.userData.keep315 = true;   // (LAMPS-315: the seal's state, not a lamp: not put out by day)
       glow.lookAt(DIG.x, bottomY + 1.6, DIG.z); glow.translateZ(0.12);
       const px = sx + Math.cos(a) * 0.55, pz = sz + Math.sin(a) * 0.55;
       DB.add(bbox(0.9, 3.0, 0.9, 0.08, 1.5), tm('fortStone', { color: kind === 'seal' ? '#b88a68' : '#9a8676' }), px, bottomY + 1.1, pz);
