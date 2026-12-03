@@ -33,6 +33,7 @@ import '../text/well.js';
 import { P206 } from '../puzzles206.js';   // (PUZZLES-206, ?puzzles206=1: the lid gives at the hinge that squeaks)
 import '../text/puzzles206.js';
 import { angleDiff } from '../../engine/math.js';
+import { P117, geo117 } from '../props117.js';   // (ORDER-117: the bell's post and the bell rebuilt in Blender; ?props117=old: before)
 // GLEB-299 (the user, 2.12: no character falls back to Twinsunian): Doran's snore has no English file (not words), so it was
 // voiced as Twinsunian; now it is read in the box, unvoiced, as narration. `?gleb299=old`: as before
 const SNORE299 = !(typeof location !== 'undefined' && /[?&]gleb299=old\b/.test(location.search));
@@ -278,14 +279,23 @@ export class Prologue extends ChapterBase {
     const wood = new THREE.MeshStandardMaterial({ color: '#6b4a2e', roughness: 0.9 });
     const brass = new THREE.MeshStandardMaterial({ color: '#c9a040', roughness: 0.3, metalness: 0.8, emissive: '#6a4a10', emissiveIntensity: 0.45 });
     const post = new THREE.Group(); post.position.set(BELL.x, gy, BELL.z); W.root.add(post);
+    // (ORDER-117: a squared post on a collar under a pyramid cap, the arm on a curved brace, an iron hanger; built for
+    //  BELL's arm of 0.8 m, mirrored for a negative one)
+    const B117 = P117 && geo117('bellpost', 0, null, true);
+    if (B117) {
+      const m = new THREE.Mesh(B117, wood); m.castShadow = true; post.add(m);
+      const h = new THREE.Mesh(geo117('bellpost', 1, null, true), new THREE.MeshStandardMaterial({ color: '#3a3a3a', roughness: 0.9 })); h.castShadow = true; post.add(h);   // (a plain colour: merged with the wood into one draw, recolor)
+      if (BELL.arm < 0) post.scale.z = -1;
+    } else {
     const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.1, BELL.h + 0.1, 8), wood); pole.position.y = (BELL.h + 0.1) / 2; pole.castShadow = true; post.add(pole);
     const arm = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, Math.abs(BELL.arm) + 0.2), wood); arm.position.set(0, BELL.h, BELL.arm / 2); post.add(arm);
     const brace = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, 0.6), wood); brace.position.set(0, BELL.h - 0.25, BELL.arm * 0.32); brace.rotation.x = BELL.arm < 0 ? -0.75 : 0.75; post.add(brace);
+    }
     mergeStatic(post, { recolor: true });
     // the bell swings from the arm's end (kept apart from the merge: it moves)
     const swing = new THREE.Group(); swing.position.set(BELL.x, gy + BELL.h - 0.05, BELL.z + BELL.arm); swing.scale.setScalar(1.5); W.root.add(swing);
     const prof = [[0.001, -0.345], [0.2, -0.345], [0.21, -0.33], [0.17, -0.28], [0.11, -0.16], [0.085, -0.03], [0.05, 0.02], [0.001, 0.02]].map(([a, b]) => new THREE.Vector2(a, b));
-    const bell = new THREE.Mesh(new THREE.LatheGeometry(prof, 16), brass); swing.add(bell);
+    const bell = new THREE.Mesh((P117 && geo117('bellpost', 2, null, true)) || new THREE.LatheGeometry(prof, 16), brass); swing.add(bell);   // (ORDER-117: the crown's loop, a band at the sound bow)
     const clap = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 6), brass); clap.position.y = -0.33; swing.add(clap);
     // what is left of the rope: a short frayed stub
     const stub = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.02, 0.2, 5), new THREE.MeshStandardMaterial({ color: '#b89a68', roughness: 1 })); stub.position.y = -0.46; swing.add(stub);

@@ -1,0 +1,60 @@
+[
+ {
+  "op": "script",
+  "name": "props117 build",
+  "script": "tools/blender/props117_poly.py",
+  "args": [
+   "art/blender/props117/export/props117.json",
+   "art/blender/props117/work"
+  ],
+  "timeout": 900
+ },
+ {
+  "op": "preview",
+  "name": "props117 barrel",
+  "input": "art/blender/props117/work/barrel.blend",
+  "output": "art/blender/props117/previews/barrel"
+ },
+ {
+  "op": "preview",
+  "name": "props117 bench",
+  "input": "art/blender/props117/work/bench.blend",
+  "output": "art/blender/props117/previews/bench"
+ },
+ {
+  "op": "preview",
+  "name": "props117 tools",
+  "input": "art/blender/props117/work/tools.blend",
+  "output": "art/blender/props117/previews/tools"
+ },
+ {
+  "op": "preview",
+  "name": "props117 laundry",
+  "input": "art/blender/props117/work/laundry.blend",
+  "output": "art/blender/props117/previews/laundry"
+ },
+ {
+  "op": "preview",
+  "name": "props117 netheap",
+  "input": "art/blender/props117/work/netheap.blend",
+  "output": "art/blender/props117/previews/netheap"
+ },
+ {
+  "op": "preview",
+  "name": "props117 bellpost",
+  "input": "art/blender/props117/work/bellpost.blend",
+  "output": "art/blender/props117/previews/bellpost"
+ },
+ {
+  "op": "preview",
+  "name": "props117 signpost",
+  "input": "art/blender/props117/work/signpost.blend",
+  "output": "art/blender/props117/previews/signpost"
+ },
+ {
+  "op": "preview",
+  "name": "props117 sign",
+  "input": "art/blender/props117/work/sign.blend",
+  "output": "art/blender/props117/previews/sign"
+ }
+]

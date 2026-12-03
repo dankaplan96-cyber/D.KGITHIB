@@ -38,6 +38,16 @@ const LOAD = fetch('assets/poly/dinofly.json')
 export const dinoflyLoaded = LOAD;
 export function dinoflyModel() { return DATA ? buildModel(DATA) : null; }
 export function dinoflyPose(M, alert, open, yaw, pitch, br) { pose(M, alert, open, yaw, pitch, br); }
+// ORDER-106 (ride106.js; the model: ORDER-94, assets/poly/dinofly_harness.json): the played flight's copy in Baldino's
+// harness ("spare wings from the glider, strapped on") instead of LBA2's tack: the harness's triangles, skinned to these
+// bones, merged into the one mesh — the same draw, the same program as the copy before. null until the model has loaded
+export function dinoflyHarnessed(H) { return DATA && H ? buildModel(withPoly(untacked(DATA), H)) : null; }
+function withPoly(P, X) {
+  const out = { ...P, bones: [...P.bones], pos: P.pos.concat(X.pos), nrm: P.nrm.concat(X.nrm), col: P.col.concat(X.col), sw: P.sw.concat(X.sw), si: P.si.slice() };
+  const map = X.bones.map((n) => { let i = out.bones.indexOf(n); if (i < 0) { i = out.bones.length; out.bones.push(n); } return i; });
+  for (const i of X.si) out.si.push(map[i] ?? 0);
+  return out;
+}
 
 const D = Math.PI / 180;
 // poses: degrees per bone [x, y, z] (Euler order XZY, the original's rotation order). +x tips a forward-pointing

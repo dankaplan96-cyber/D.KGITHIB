@@ -46,7 +46,7 @@ function poseGait(M, g, cyc, w, out) {
 export function buildStrider(parent, { x = 0, y = 0, z = 0, ry = 0 } = {}) {
   const root = new THREE.Group(); root.name = 'strider'; root.position.set(x, y, z); root.rotation.y = ry; parent.add(root);
   const S = { root, M: null, gait: 'idle', prev: null, blend: 1, cyc: 0, prevCyc: 0, t: 0, turn: 0, turnNow: 0, kneel: 0, sniff: 0 };
-  const attach = (P) => { if (!P || S.M) return; S.M = buildSkinned(P, { name: 'strider-mesh' }); root.add(S.M.mesh); S.seatLocal = new THREE.Vector3(...(P.seat || [0, 1.9, 0])); };
+  const attach = (P) => { if (!P || S.M) return; S.M = buildSkinned(P, { name: 'strider-mesh', doubleSide: true }); /* (ORDER-106: double-sided as the Dino-Fly's: the program it has already made, none new) */ root.add(S.M.mesh); S.seatLocal = new THREE.Vector3(...(P.seat || [0, 1.9, 0])); };
   if (DATA) attach(DATA); else loadStrider().then(attach);
   S.set = (gait, { turn = 0 } = {}) => {
     if (!STRIDER_GAITS[gait]) return;
