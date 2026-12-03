@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { rng } from './math.js';
 import { registerStatic } from './texarray.js';
 import { DL, nameWorldTextures, nameWorldTexture } from './depthlook.js';
+import { CRAWL322 } from './crawl322.js';
 
 function canvas(size) {
   const c = document.createElement('canvas');
@@ -941,6 +942,62 @@ export function stepMat(m) {
   c.name = (m.name || '') + ' (calm step)';
   FORTSTAIRS.made++;
   STEP_MAT.set(m, c);
+  return c;
+}
+// CRAWL-322 (`calm`, `bias`; crawl322.js): the paving's and the dressed stone's far mip levels. A joint 2–3 texels wide is
+// drawn from level 0 near the camera; once it is about a pixel wide or less (at a distance, at grazing angles: the levels
+// from 1 on) it crawls as the camera moves. A copy of the texture (the same canvas, its own mip levels: `generateMipmaps`
+// false keeps it a GPU texture of its own, apart from the shared one and from the texture arrays) whose level 0 is the
+// texture as it is and whose levels from 1 on are made here, in linear light (as the driver's are):
+//   calm  from the stairs' calm copy (FORTSTAIRS: the painted relief at 0.3 of its weight) instead of the painted texture
+//   bias  each level softened by a wrapped 1-2-1 filter after its halving (about half a mip level softer: what a mip bias
+//         would do, without touching a shader)
+// The same size and the same number of levels as the driver's own chain; made once per texture at load.
+// farTex(t): that copy (t itself when neither part is on); farMat(m): a copy of the material with it as its map.
+const FAR = new Map(), FAR_MAT = new Map();
+const S2L = new Float32Array(256); for (let i = 0; i < 256; i++) { const c = i / 255; S2L[i] = c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; }
+const l2s = (v) => { v = v <= 0 ? 0 : v >= 1 ? 1 : v; return Math.round(255 * (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055)); };
+export function farTex(t) {
+  if (!t || !(CRAWL322.calm || CRAWL322.bias)) return t;
+  const c0 = t.source?.data; if (!c0?.getContext) return t;
+  let f = FAR.get(t.source);
+  if (!f) {
+    const calm = CRAWL322.calm ? CALM.get(t.source)?.source?.data : null, src = calm || c0;
+    const N = src.width, M = src.height, d = src.getContext('2d').getImageData(0, 0, N, M).data;
+    let w = N, h = M, L = new Float32Array(N * M * 3);
+    for (let i = 0; i < N * M; i++) { L[i * 3] = S2L[d[i * 4]]; L[i * 3 + 1] = S2L[d[i * 4 + 1]]; L[i * 3 + 2] = S2L[d[i * 4 + 2]]; }
+    const mips = [c0];
+    while (w > 1 || h > 1) {
+      const w2 = Math.max(1, w >> 1), h2 = Math.max(1, h >> 1), H = new Float32Array(w2 * h2 * 3), sx = w > 1 ? 2 : 1, sy = h > 1 ? 2 : 1;
+      for (let y = 0; y < h2; y++) for (let x = 0; x < w2; x++) for (let k = 0; k < 3; k++) {
+        let a = 0; for (let j = 0; j < sy; j++) for (let i = 0; i < sx; i++) a += L[((y * sy + j) * w + x * sx + i) * 3 + k];
+        H[(y * w2 + x) * 3 + k] = a / (sx * sy);
+      }
+      w = w2; h = h2; L = H;
+      let O = L;
+      if (CRAWL322.bias && w > 2 && h > 2) {   // (wrapped 1-2-1, across then down)
+        const A = new Float32Array(L.length); O = new Float32Array(L.length);
+        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) for (let k = 0; k < 3; k++) A[(y * w + x) * 3 + k] = 0.25 * L[(y * w + (x + w - 1) % w) * 3 + k] + 0.5 * L[(y * w + x) * 3 + k] + 0.25 * L[(y * w + (x + 1) % w) * 3 + k];
+        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) for (let k = 0; k < 3; k++) O[(y * w + x) * 3 + k] = 0.25 * A[(((y + h - 1) % h) * w + x) * 3 + k] + 0.5 * A[(y * w + x) * 3 + k] + 0.25 * A[(((y + 1) % h) * w + x) * 3 + k];
+      }
+      const im = new ImageData(w, h);
+      for (let i = 0; i < w * h; i++) { im.data[i * 4] = l2s(O[i * 3]); im.data[i * 4 + 1] = l2s(O[i * 3 + 1]); im.data[i * 4 + 2] = l2s(O[i * 3 + 2]); im.data[i * 4 + 3] = 255; }
+      mips.push(im);
+    }
+    f = cloneTex(t); f.mipmaps = mips; f.generateMipmaps = false; f.name = (t.name || 'tex') + '-far';
+    nameWorldTexture(f, Object.entries(textures()).find(([, x]) => x?.source === t.source)?.[0] || 'far');
+    FAR.set(t.source, f); CRAWL322.made++;
+  }
+  if (f.repeat.equals(t.repeat) && f.offset.equals(t.offset) && !t.rotation && f.wrapS === t.wrapS && f.wrapT === t.wrapT) return f;
+  const g = cloneTex(f); g.repeat.copy(t.repeat); g.offset.copy(t.offset); g.rotation = t.rotation; g.center.copy(t.center); g.wrapS = t.wrapS; g.wrapT = t.wrapT;
+  return g;
+}
+export function farMat(m) {
+  if (!m?.map || !(CRAWL322.calm || CRAWL322.bias)) return m;
+  if (FAR_MAT.has(m)) return FAR_MAT.get(m);
+  const t = farTex(m.map); if (t === m.map) { FAR_MAT.set(m, m); return m; }
+  const c = m.clone(); c.map = t; c.name = (m.name || '') + ' (far mips)';
+  FAR_MAT.set(m, c);
   return c;
 }
 export function paintDepthCanvas(c, hc, k) {

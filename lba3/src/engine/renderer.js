@@ -20,6 +20,7 @@ import { updateShownWorld, MW } from './drawcull.js';
 import { warmPassPrograms } from './warmup.js';
 import { withCulledShown } from './viewinst.js';
 import { DL, dlBake } from './depthlook.js';
+import { CRAWL322 } from './crawl322.js';
 // LOOK-FIRST-2: on battery the automatic resolution stops here (was 0.5: pixelated)
 export const BATTERY_MIN_SCALE = 0.85;
 // SHARP-321 (the user, 3.12: "the game feels less sharp, lower quality"; picked "limit the blur"): on Balanced and High the
@@ -365,6 +366,16 @@ const GRADE = 0.72;   // WA-13 (proto)
 export const MOTION = { shutter: 0.35, maxLen: 0.012, minPx: 1.5, cut: 0.35 };
 const MOTION_PTS = [[0, 0], [-0.9, -0.9], [0.9, -0.9], [-0.9, 0.9], [0.9, 0.9]];
 const _mR = new THREE.Matrix4(), _mT = new THREE.Matrix4(), _mD = new THREE.Matrix4(), _v4 = new THREE.Vector4();
+// the output pass's sharpening of a scene drawn at `s` of the resolution (below 1)
+// CRAWL-322 (`sharp`): SHARP_K of it (the joints of the paving and the coping, thinner than a pixel at a distance, were
+// pushed away from their neighbours' mean: each popped in and out as it crossed the pixels while the camera moved);
+// `?crawl322=old`: as before (90 %: 0.35, 85 %: 0.4)
+export const SHARP_K = 0.4;
+export function sharpenFor(s) { const k = Math.min(0.6, 0.25 + (1 - s)); return CRAWL322.sharp ? k * SHARP_K : k; }
+// CRAWL-322 (`hold`): the automatic resolution's step waits while the camera turns faster than HOLD.turn (rad/s) or moves
+// faster than HOLD.move (m/s), until it has been under both for HOLD.settle ms; at most HOLD.max ms (a frame rate that
+// needs the step down still gets it while the camera keeps moving, at most this much later)
+export const HOLD = { turn: 0.12, move: 1.2, settle: 300, max: 2500 };
 export class Renderer {
   constructor(container) {
     this.container = container;
@@ -422,7 +433,7 @@ export class Renderer {
   setKnobs(K) {
     const k = K ? { scale: K.scale, bloom: K.bloom, filter: K.filter, msaa: K.msaa, shadows: K.shadows } : null;
     if (JSON.stringify(k) === JSON.stringify(this.knobs)) return false;
-    this.knobs = k;
+    this.knobs = k; this._pend = null;
     if (k) this.dyn = k.scale;
     this.applyDerived(); this.resize();
     return true;
@@ -675,6 +686,7 @@ export class Renderer {
     const key = `${w}x${h}@${pr}/${ms}/${this.retro}/${this.quality}/${this.aa}/${this.battery}/${!!this.composer}`;
     if (key !== this._size) { this._size = key; this._want = { w, h, pr, ms }; }
     if (this.knobs) this.dyn = this.knobs.scale; else if (this.dyn < this.minDyn()) this.dyn = this.minDyn();
+    this._pend = null;   // (CRAWL-322: a step held for the camera was decided for the picture before this change)
     this.applyScale();
   }
   applyResize() {
@@ -713,7 +725,7 @@ export class Renderer {
     U.texel.value.set(1 / tw, 1 / th);
     U.exact.value = s >= 0.999 ? 1 : 0;   // (the scene fills the target 1:1: the output reads its pixels by index)
     U.edgeAA.value = on && ms === 0 && !this.fxaa?.enabled && this.edgeAA !== false ? EDGE_REL : 0;
-    U.sharpen.value = on && s < 0.999 && this.sharpenOn !== false ? Math.min(0.6, 0.25 + (1 - s)) : 0;
+    U.sharpen.value = on && s < 0.999 && this.sharpenOn !== false ? sharpenFor(s) : 0;
   }
 
   // (PERF-2, engine/drawcull.js: `pre` runs first (actors of other areas left out), then the world matrices of the
@@ -840,26 +852,53 @@ export class Renderer {
   // at the highest level that holds instead of see-sawing. No allocation and no canvas resize: see applyScale.
   adapt(ms, now = performance.now()) {
     if (!this.autoRes || this.retro || this.knobs) return;   // (AUTO-QUALITY: the governor sets the factor)
+    // CRAWL-322 (`hold`): a step decided while the camera moves waits for it to settle (the frames meanwhile are not
+    // counted: they measure the level still shown; the next window starts after the step)
+    if (CRAWL322.hold) {
+      const moving = this.camMoving(now);
+      if (this._pend) { if (moving && now - this._pend.at < HOLD.max) return; this._take(this._pend.dyn, this._pend.up, now); return; }
+    }
     const b = this._fb; b.push(ms);
     if (b.length < 90) return;
     const p90 = b.slice().sort((x, y) => x - y)[Math.floor(b.length * 0.9)]; b.length = 0;
     const lo = this.minDyn(), B = this.budgetMs || 1000 / 60;
     this._good = p90 < B * 1.05 ? (this._good || 0) + 1 : 0;
     if (p90 > B * 1.2 && this.dyn > lo + 1e-3) {
-      this.dyn = Math.max(lo, +(this.dyn - 0.1).toFixed(2));
       // a level just reached by stepping up that could not be held: back off before trying it again
-      if (this._upAt && now - this._upAt < 6000) { this._back = Math.min(6, (this._back || 0) + 1); this._blockUntil = now + 15000 * 2 ** this._back; this._blockAbove = this.dyn; }
+      if (this._upAt && now - this._upAt < 6000) { this._back = Math.min(6, (this._back || 0) + 1); this._blockUntil = now + 15000 * 2 ** this._back; this._blockAbove = Math.max(lo, +(this.dyn - 0.1).toFixed(2)); }
       this._upAt = 0; this._good = 0;
-      this.applyScale();
+      this._step(Math.max(lo, +(this.dyn - 0.1).toFixed(2)), false, now);
       return;
     }
     if (this._good >= 3 && this.dyn < 1 && !(this._blockUntil > now && this.dyn >= this._blockAbove - 1e-3)) {
-      this.dyn = Math.min(1, +(this.dyn + 0.1).toFixed(2));
-      this._upAt = now; this._good = 0;
-      this.applyScale();
+      this._good = 0;
+      this._step(Math.min(1, +(this.dyn + 0.1).toFixed(2)), true, now);
     }
   }
-  setAutoRes(on) { this.autoRes = on; this.dyn = this.knobs ? this.knobs.scale : 1; this._fb.length = 0; this._good = 0; this._back = 0; this._blockUntil = 0; this.applyScale(); }
+  // a decided step: taken now, or (CRAWL-322 `hold`) once the camera settles
+  _step(dyn, up, now) {
+    if (CRAWL322.hold && this.camMoving(now)) { this._pend = { dyn, up, at: now }; return; }
+    this._take(dyn, up, now);
+  }
+  _take(dyn, up, now) {
+    this._pend = null; this.dyn = Math.min(1, Math.max(this.minDyn(), dyn)); this._fb.length = 0;   // (within the preset's range as it is now)
+    if (up) this._upAt = now;
+    this.applyScale();
+  }
+  // CRAWL-322: is the camera turning or moving (or did it within HOLD.settle ms)? From its world matrix as drawn, once
+  // per adapt() (a frame); `now` in ms
+  camMoving(now) {
+    const c = this.camera; if (!c) return false;
+    const e = c.matrixWorld.elements, M = (this._cm ??= { t: -1, f: [0, 0, -1], p: [0, 0, 0], at: -1e9 });
+    const f = [-e[8], -e[9], -e[10]], p = [e[12], e[13], e[14]], dt = (now - M.t) / 1000;
+    if (M.t >= 0 && dt > 0 && dt < 0.5) {
+      const d = Math.min(1, Math.max(-1, f[0] * M.f[0] + f[1] * M.f[1] + f[2] * M.f[2])), w = Math.acos(d) / dt, v = Math.hypot(p[0] - M.p[0], p[1] - M.p[1], p[2] - M.p[2]) / dt;
+      if (w > HOLD.turn || v > HOLD.move) M.at = now;
+    }
+    if (M.t !== now) { M.t = now; M.f = f; M.p = p; }
+    return now - M.at < HOLD.settle;
+  }
+  setAutoRes(on) { this.autoRes = on; this.dyn = this.knobs ? this.knobs.scale : 1; this._fb.length = 0; this._good = 0; this._back = 0; this._blockUntil = 0; this._pend = null; this.applyScale(); }
   // a fixed factor (the benchmark's "res x0.6"; tests)
-  setDyn(s) { this.dyn = s; if (this.knobs) this.knobs.scale = s; this.applyScale(); }
+  setDyn(s) { this.dyn = s; this._pend = null; if (this.knobs) this.knobs.scale = s; this.applyScale(); }
 }
