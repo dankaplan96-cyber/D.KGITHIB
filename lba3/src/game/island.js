@@ -2636,16 +2636,18 @@ function buildDepot(W0, root, r) {
   const nz = D.z1 - 0.12 - 0.08 - 0.475;
   techCrates(W, grp, [...(STUCK285_OLD ? [[6.0, 58.6, 2, 0.95], [7.2, 58.9, 1, 0.95]] : [[6.0, nz, 2, 0.95, null, Math.PI], [7.2, nz, 1, 0.95, null, Math.PI]]), [17.6, 56.0, 1, 0.9]], r);
   // (PLACE-325, PLACE-324 #6: the third lay on its side across the public path's middle, the other two 0.16-0.26 m off
-  //  the south fence, a gap narrower than him. All three upright in a row now, square against the fence, 8 cm off its
-  //  collider, the east one 9 cm from the ORDER-111 stack: as many draws, so nothing after them moves. ?place325=old)
+  //  the south fence, a gap narrower than him. All three upright now: two side by side square against the fence, 8 cm
+  //  off its collider, the west one 4 cm from the piece west of them; the third touching both, in front. A metre to the ORDER-111
+  //  stack (a row of three ran up to it, 9 cm off, and the sweep found a slot between that stack and the fence). As many
+  //  draws, so nothing after them moves. ?place325=old)
   const bz = D.z0 + 0.12 + 0.08 + 0.42;
-  barrels(W, grp, PLACE325_OLD ? [[8.4, 44.8], [9.2, 44.7], [8.7, 45.8, true]] : [[8.4, bz], [9.22, bz], [10.04, bz]], r);
+  barrels(W, grp, PLACE325_OLD ? [[8.4, 44.8], [9.2, 44.7], [8.7, 45.8, true]] : [[8.29, bz], [9.13, bz], [8.71, bz + 0.74]], r);
   // (#58 ?fight58=b: a cover stack in the yard, and the barrels on the public path give a heart when searched: fight58.js)
   if (f58('b')) {
     crateStack(W, grp, COVER58.citadel.map(([x, z, n]) => [x, z, n, 1]), r);
     W0.depotCover = COVER58.citadel.map(([x, z]) => sh('depot', x, z));
   }
-  if (f58('b') || f58('h')) W0.givers.push({ id: 'depot-barrels', ...(PLACE325_OLD ? sh('depot', 8.8, 45.1) : sh('depot', 9.22, bz + 0.3)), r: 1.9, top: 1.0, kinds: ['life'], n: 1 });
+  if (f58('b') || f58('h')) W0.givers.push({ id: 'depot-barrels', ...(PLACE325_OLD ? sh('depot', 8.8, 45.1) : sh('depot', 8.71, bz + 0.35)), r: 1.9, top: 1.0, kinds: ['life'], n: 1 });
   handcart(W, grp, B, 6.4, 45.7, 0.2, r);
   floodMast(W, B, -0.4, 59.4, 9, 52);
   floodMast(W, B, 18.4, 44.6, 9, 52);

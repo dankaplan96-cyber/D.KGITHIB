@@ -2387,7 +2387,9 @@ function buildIsland0(scene, physics, name, L, at) {
       if (!plan.p325(x, z, R0 * 0.8)) continue;
       const yy = gy(x, z), w = wallNear(physics, ox + x, oz + z, 0, { r: R0 }, yy, 1.2, isFace);
       if (!w) continue;
-      const ry = it.kind === 'barrels' ? it.ry : Math.atan2(w.nx, w.nz), g = gapTo(ptsOf(colsAt(it, x, z, ry)), w.c);
+      //  (squared to it: a barrel group's two side by side on the wall, the third out in front, so no barrel stands a
+      //   hand off the wall beside a sharp corner — the first pass's undergas barrels, turned at random, left a wedge)
+      const ry = Math.atan2(w.nx, w.nz), g = gapTo(ptsOf(colsAt(it, x, z, ry)), w.c);
       if (!(g > GOODS_GAP)) continue;
       const sx = x - w.nx * (g - GOODS_GAP), sz = z - w.nz * (g - GOODS_GAP), y2 = gy(sx, sz), c2 = colsAt(it, sx, sz, ry);
       if (!plan.p325(sx, sz, R0 * 0.6) || !free(sx, sz) || !solidsClear(c2, y2, w.c) || !noNotch(ptsOf(c2), ox + sx, oz + sz, y2, w.c)) continue;
