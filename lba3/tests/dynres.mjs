@@ -113,11 +113,14 @@ const r3 = await ev(() => {
   for (let i = 0; i < 30; i++) feed(16.7);                                 // after the back-off: may try again
   const later = R.dyn;
   R.setAutoRes(true);
-  return { log, floor, up1, back, held, later };
+  return { log, floor, up1, back, held, later, lo: R.minDyn(), q: game.settings.quality };
 });
-check('a 30 fps frame time steps the resolution down to the floor (0.6) and no further', Math.abs(r3.floor - 0.6) < 1e-6, r3);
-check('holding 60 for three windows steps it back up one step', Math.abs(r3.up1 - 0.7) < 1e-6, r3);
-check('a step up that fails at once is undone and not retried for a while (no see-saw)', Math.abs(r3.back - 0.6) < 1e-6 && Math.abs(r3.held - 0.6) < 1e-6 && r3.later > 0.6, r3);
+// (SHARP-321: the floor is the preset's: 0.85 on Balanced and High, 0.6 on Medium and under ?sharp321=old)
+const SHARP321 = !/sharp321=old/.test(process.env.QUERY || '');
+check('SHARP-321: on Balanced (the default) the floor is 85 %, not 60 % (?sharp321=old: 60 %)', r3.q === 'balanced' && Math.abs(r3.lo - (SHARP321 ? 0.85 : 0.6)) < 1e-6, r3);
+check('a 30 fps frame time steps the resolution down to the floor and no further', Math.abs(r3.floor - r3.lo) < 1e-6, r3);
+check('holding 60 for three windows steps it back up one step', Math.abs(r3.up1 - Math.min(1, +(r3.lo + 0.1).toFixed(2))) < 1e-6, r3);
+check('a step up that fails at once is undone and not retried for a while (no see-saw)', Math.abs(r3.back - r3.lo) < 1e-6 && Math.abs(r3.held - r3.lo) < 1e-6 && r3.later > r3.lo, r3);
 
 // ---------------------------------------------------------------- 4. quality change and window resize
 const r4 = await ev(() => {
