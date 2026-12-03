@@ -25,6 +25,12 @@ Update before a handoff or a session limit. Do not mark a task done twice after 
   60 % of the walk's submitted triangles never seen, ~20 % never visible from anywhere; ≲ 1 ms on the laptop (INFERRED);
   no game change. Next only with the laptop's interior GPU ms: the house shell per room, furniture inside furniture.
 
+- STRIPES-314 (3.12): the user's striped flicker in Twinsen's house (reading corner, Balanced). A real z-fight found and
+  fixed game-wide: authored light pools lay in the rugs' plane (house, project office); now 9 mm over the floor, under
+  rugs (`?stripes314=old` as before; no other visible change, no cost). The photo's stripes most likely the wood grain
+  running across the boards (INFERRED, unchanged: a look decision for the user). Real GPU NOT VERIFIED.
+  docs/lba-maturity/STRIPES-314.md.
+
 ## Unfinished
 - Playthrough chapters 4–12 + epilogue (07–14): running/next (see QA.md "Story and progression").
 - Final run of the whole automated suite on the final state; QA.md results table refresh.
