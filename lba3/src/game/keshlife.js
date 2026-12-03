@@ -30,6 +30,7 @@ import * as THREE from 'three';
 import { stepMat } from '../engine/textures.js';   // (P139a: ?fortstairs=calm)
 import { smoothstep, distToSegment } from '../engine/math.js';
 import { tm, pm, ctex, bbox, cyl, lathe, Batch, mesh, rod } from './kit.js';
+import { AWNING317, capGeo, capH, site } from './fittings.js';   // (AWNING-317: the porch poles' capitals)
 
 // ---- layout (desert-local coordinates)
 export const COOL = { x: -70, z: -6, w: 6.0, d: 4.6, h: 3.0 };
@@ -254,7 +255,14 @@ export function buildKesh({ group, col, H, W, updaters, ox, oz }) {
     const aw = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 1.5), cloth('kawn', ['#2f7a9a', '#f4e8d0'], 4, true));
     aw.position.set(COOL.x + 0.3, ay + 0.05, Z1 + 0.72); aw.rotation.x = -Math.PI / 2 + 0.28; aw.castShadow = true; group.add(aw);
     for (const px of [COOL.x - 1.85, COOL.x + 2.45]) {
-      rod(B, [px, gy, Z1 + 1.38], [px, ay - 0.15, Z1 + 1.38], 0.045, wood);
+      // (AWNING-317: the cloth is at ay − 0.14 over the poles; they stopped 1 cm under it, plain. Each now ends in a
+      //  turned capital set to the cloth's slope, its top 8 mm under it)
+      if (AWNING317) {
+        const a = 0.28, yt = ay - 0.14 - 0.008, ch = capH(0.045);
+        rod(B, [px, gy, Z1 + 1.38], [px, yt - 0.03, Z1 + 1.38], 0.045, wood);
+        B.add(capGeo(0.045), wood, px, yt - ch * Math.cos(a), Z1 + 1.38 - ch * Math.sin(a), a, 0, 0);
+        site('desert', 'Kesh cool room porch pole', [px, yt, Z1 + 1.38], group);
+      } else rod(B, [px, gy, Z1 + 1.38], [px, ay - 0.15, Z1 + 1.38], 0.045, wood);
       col({ type: 'cyl', x: px, z: Z1 + 1.38, r: 0.07, top: ay, noStand: true, seeThrough: true, camR: -0.3 });
     }
     ragAt.push([COOL.x + 2.45, ay - 0.42, Z1 + 1.38]);   // (a rag tied to the east pole: the wind, read from the door)

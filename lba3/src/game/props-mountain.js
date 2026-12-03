@@ -9,6 +9,7 @@ import { rng } from '../engine/math.js';
 import { textures } from '../engine/textures.js';
 import { MAT, M, TEX, rbox, cyl, lathe, sphere, torus, plane, pipe, slab, tinted, paintVC, canvasTex, Kit } from './props.js';
 import { panelGeo, frameGeo, cyl as kitCyl } from './kit.js';
+import { AWNING317, site, blockGeo } from './fittings.js';   // (AWNING-317: the observatory canopy's brackets, the woodsheds' heads)
 
 const GC = new Map();
 const cached = (key, make) => { let g = GC.get(key); if (!g) { g = make(); GC.set(key, g); } return g; };
@@ -276,13 +277,31 @@ export function mountainHouse(k, o = {}) {
   let leanBox = null;
   if (lean) {
     const s = lean, lw = 2.0, ld = d - 0.4, hb = f + h - 0.15, hf = f + h * 0.62, x0 = s * (w / 2), x1 = s * (w / 2 + lw), zc = -0.2;
-    for (const zz of [zc - ld / 2 + 0.06, zc + ld / 2 - 0.06]) k.add(rbox(0.14, hf, 0.14, 0.02), woodD, x1 - s * 0.07, hf / 2, zz);
-    k.add(rbox(lw, hb, 0.08, 0.02), MAT.planks('dark'), (x0 + x1) / 2, hb / 2, zc - ld / 2 + 0.04);
-    k.add(rbox(0.08, hf, ld - 0.2, 0.02), MAT.planks('dark'), x1 - s * 0.04, hf / 2, zc);
     const q = Math.atan2(hb - hf, lw), rl = Math.hypot(lw + 0.35, (hb - hf) * (lw + 0.35) / lw);
+    if (AWNING317) {
+      // (AWNING-317: the roof below is a slab 0.12 thick tipped q down and out, its middle 0.17 m out past the shed's
+      //  middle: its underside stood 6–8 cm over the posts and the side wall (both hf high), and the back wall (hb high
+      //  all along) ran up through it toward the outer end, 0.66 m over the roof there. The back wall's top now follows the
+      //  underside, the side wall meets it, and each post ends 2.5 cm into a bolster laid to its slope; all 4 mm under it)
+      const cxr = (x0 + x1) / 2 + s * 0.17, cyr = (hb + hf) / 2 + 0.04, tq = Math.tan(q), cq = Math.cos(q), rz = -s * q, bh = 0.05;
+      const under = (x) => cyr - s * (x - cxr) * tq - 0.06 / cq - 0.004;
+      const xp = x1 - s * 0.07, yp = under(xp);
+      for (const zz of [zc - ld / 2 + 0.06, zc + ld / 2 - 0.06]) {
+        k.add(rbox(0.14, yp - 0.025, 0.14, 0.02), woodD, xp, (yp - 0.025) / 2, zz);
+        k.add(blockGeo(0.2, bh), woodD, xp + bh * Math.sin(rz), yp - bh * Math.cos(rz), zz, 0, { rz });
+      }
+      k.add(slab(`lean317,${s},${r2(w)},${r2(hb)},${r2(hf)}`, (sh) => { sh.moveTo(x0, 0); sh.lineTo(x1, 0); sh.lineTo(x1, under(x1)); sh.lineTo(x0, under(x0)); sh.lineTo(x0, 0); }, 0.08, 0.01), MAT.planks('dark'), 0, 0, zc - ld / 2 + 0.04);
+      k.add(rbox(0.08, under(x1), ld - 0.2, 0.02), MAT.planks('dark'), x1 - s * 0.04, under(x1) / 2, zc);
+    } else {
+      for (const zz of [zc - ld / 2 + 0.06, zc + ld / 2 - 0.06]) k.add(rbox(0.14, hf, 0.14, 0.02), woodD, x1 - s * 0.07, hf / 2, zz);
+      k.add(rbox(lw, hb, 0.08, 0.02), MAT.planks('dark'), (x0 + x1) / 2, hb / 2, zc - ld / 2 + 0.04);
+      k.add(rbox(0.08, hf, ld - 0.2, 0.02), MAT.planks('dark'), x1 - s * 0.04, hf / 2, zc);
+    }
     k.add(rbox(rl, 0.12, ld + 0.5, 0.03), MAT.planks('honey'), (x0 + x1) / 2 + s * 0.17, (hb + hf) / 2 + 0.04, zc, 0, { rz: -s * q });
     k.add(rbox(rl - 0.2, 0.12, ld + 0.3, 0.05), MM.snow(), (x0 + x1) / 2 + s * 0.17, (hb + hf) / 2 + 0.15, zc, 0, { rz: -s * q });
     for (let y = 0.1, row = 0; y < hf - 0.35; y += 0.2, row++) for (let x = 0.15 + (row % 2) * 0.1; x < lw - 0.15; x += 0.22) k.add(logGeo(0.1, 0.7), MM.logs(), s * (w / 2 + x), y, zc + ld / 2 - 0.45 - (row % 3) * 0.03);
+    site('hamalayi', 'woodshed front post', new THREE.Vector3(x1 - s * 0.07, hf, zc + ld / 2 - 0.06).applyMatrix4(k.top).toArray(), k.group);
+    site('hamalayi', 'woodshed back wall outer top', new THREE.Vector3(x1, hb, zc - ld / 2 + 0.04).applyMatrix4(k.top).toArray(), k.group);
     leanBox = { lx: s * (w / 2 + lw / 2), lz: zc, hw: lw / 2 + 0.05, hd: ld / 2 + 0.05, top: hb };
   }
   // the balcony over the door: plank deck on brackets, railing, a cloth over the rail
@@ -687,7 +706,11 @@ export function observatory(k, { R = 5.2, H = 5.5, skip: away = [] } = {}) {
     k.add(fillGeoArch(o), MAT.wood('dark'), 0, 0, -0.13);
     for (const y of [0.5, 1.7]) k.add(box(1.4, 0.07, 0.04), MAT.iron(), 0, y, -0.03);
     k.add(torus(0.09, 0.015, 4, 12), MAT.brass(), 0.45, 1.1, 0.0);
-    for (const sx of [-1, 1]) k.add(box(0.06, 0.06, 0.9), MAT.iron(), sx * 0.95, 2.95, 0.35, 0, { rx: 0.5 });
+    // (AWNING-317: the two brackets ran from the wall down and out, under the canopy and touching neither it nor much of
+    //  the wall: the canopy (3.2 m, tipped 0.25 toward the front) hung on nothing. Each is now a knee brace from the wall
+    //  0.55 m under the canopy up to its underside 0.8 m out, 3 mm under it)
+    if (AWNING317) for (const sx of [-1, 1]) k.add(box(0.06, 0.06, 1.02), MAT.iron(), sx * 0.95, 2.79, 0.35, 0, { rx: -0.489 });
+    else for (const sx of [-1, 1]) k.add(box(0.06, 0.06, 0.9), MAT.iron(), sx * 0.95, 2.95, 0.35, 0, { rx: 0.5 });
     k.add(rbox(2.4, 0.1, 1.2, 0.03), cop, 0, 3.2, 0.45, 0, { rx: 0.25 });
     k.add(rbox(2.2, 0.1, 1.0, 0.05), MM.snow(), 0, 3.3, 0.42, 0, { rx: 0.25 });
     k.add(box(0.05, 0.05, 0.35), MAT.iron(), -1.25, 2.3, 0.2);

@@ -16,6 +16,7 @@ import { keyJSON, cloneTex } from '../engine/textures.js';
 import { tulipGeometry } from './vegetation.js';
 import { fitAdd } from './worldfit.js';
 import { armCols, signCol } from './signcol.js';   // (WORLD-SENSE P229: a signpost's arms)
+import { AWNING317, KNOB_IN, knobGeo as knob317, blockGeo, rodGeo, site } from './fittings.js';   // (AWNING-317: the stalls', struts' and banners' fittings)
 
 // ================================================================== materials (shared with zislands.js)
 export const EM = {
@@ -289,7 +290,19 @@ export function honeyJars(P, { n = 4, lx = 0, ly = 0, lz = 0, seed = 2, collide 
 // market stall: timber posts, a counter with a tiled front, a striped canopy, goods on it
 export function stall(P, { a = '#e8608a', b = '#f8eee4', goods = 'fruit', seed = 1 } = {}) {
   const r = rng(seed * 7 + 11);
-  for (const [px, pz] of [[-1.5, -0.8], [1.5, -0.8], [-1.5, 0.8], [1.5, 0.8]]) P.add(bbox(0.12, pz < 0 ? 2.5 : 2.2, 0.12, 0.03, 1), EM.wood(), px, (pz < 0 ? 2.5 : 2.2) / 2, pz);
+  // (AWNING-317: the canopy below: a row of teeth along x (16 cm deep every 0.45 m) tipped 0.24 rad toward +z, at 2.36 m.
+  //  Over the back posts its underside is at 2.446 m (they ran 5 cm up through it), over the front ones at 2.054 m (they
+  //  ran 15 cm up into it). All four now end 3 cm into a bolster laid to the underside there (the tooth's flank and the
+  //  tip), 6 mm under it)
+  if (AWNING317) for (const [px, pz] of [[-1.5, -0.8], [1.5, -0.8], [-1.5, 0.8], [1.5, 0.8]]) {
+    const ta = 0.24, ys = -0.16 * (1.8 - Math.abs(px)) / 0.45, zs = (pz - ys * Math.sin(ta)) / Math.cos(ta);
+    const yt = 2.36 + ys * Math.cos(ta) - zs * Math.sin(ta) - 0.006, rz = Math.sign(px) * Math.atan(0.16 / 0.45), bh = 0.06;
+    P.add(cached('estallpost317' + pz, () => bbox(0.12, yt - 0.03, 0.12, 0.03, 1)), EM.wood(), px, (yt - 0.03) / 2, pz);
+    // (its top: Rx(ta) Rz(rz) applied to its own up, as the batch's YXZ order composes them)
+    P.add(blockGeo(0.2, bh), EM.wood(), px + bh * Math.sin(rz), yt - bh * Math.cos(rz) * Math.cos(ta), pz - bh * Math.cos(rz) * Math.sin(ta), ta, 0, rz);
+  }
+  else for (const [px, pz] of [[-1.5, -0.8], [1.5, -0.8], [-1.5, 0.8], [1.5, 0.8]]) P.add(bbox(0.12, pz < 0 ? 2.5 : 2.2, 0.12, 0.03, 1), EM.wood(), px, (pz < 0 ? 2.5 : 2.2) / 2, pz);
+  if (AWNING317) site('esmer', 'market stall', [P.x, P.y + 2.3, P.z], P.B?.parent);
   P.add(bbox(3.2, 0.86, 0.66, 0.04, 1), EM.wood(), 0, 0.43, 0.55);
   P.add(bbox(3.3, 0.07, 0.8, 0.02, 1), EM.wood(), 0, 0.9, 0.55);
   P.add(bbox(3.2, 0.24, 0.05, 0.01, 0.5), EM.tiles(), 0, 0.66, 0.9);
@@ -362,9 +375,12 @@ export function bannerPole(P, { h = 5.2, colors = ['#7a3a8a', '#f0c040', '#f4eee
   //  By Otringal's fountain the cloth crossed him for about a second on some walks)
   const pc = P.cols[P.cols.length - 1];
   if (pc) pc.sight = { r: 0.38, y0: P.y + h - 0.35 - 2.3, y1: P.y + h - 0.35 };
-  const key = 'ebanner' + h + colors.join();
+  const key = 'ebanner' + h + colors.join() + (AWNING317 ? '317' : '');
+  if (AWNING317) site('esmer', 'banner pole', [P.x, P.y + h - 0.33, P.z], P.B?.parent);
   P.add(cached(key, () => {
     const w = 0.7, top = h - 0.35, len = 2.3, parts = [[tint(cyl(0.025, 0.025, w + 0.25, 6).rotateZ(Math.PI / 2), '#c8a050'), 0.0, top + 0.02, 0.07]];
+    // (AWNING-317: the crossbar's two ends were cut off bare; a brass knob on each now, the bar's ends in their collars)
+    if (AWNING317) for (const s of [-1, 1]) parts.push([tint(knob317(0.025, 0.045).clone().rotateZ(-s * Math.PI / 2), '#c8a050'), s * ((w + 0.25) / 2 - KNOB_IN * 0.045), top + 0.02, 0.07]);
     const bands = [[0, 0.18, colors[1]], [0.18, 1.7, colors[0]], [1.7, 1.82, colors[1]], [1.82, len, colors[0]]];
     for (const [y0, y1, c] of bands) {
       const s = new THREE.Shape();
@@ -1381,7 +1397,12 @@ export function esmerBuilding(P, o) {
     } else if (o.awning && dh + 0.7 < ph && r() < (o.awningP ?? 0.6)) {
       const aw = dw + 0.9;
       add(awningGeo(aw), EM.canvas(o.awning[0], o.awning[1]), T(m, doorX, dh + 0.62, 0.02));
-      for (const s of [-1, 1]) add(cached('eawstrut', () => cyl(0.015, 0.015, 1.0, 4).rotateX(0.95)), EM.brass(), T(m, doorX + s * aw / 2 * 0.9, dh + 0.25, 0.36));
+      // (AWNING-317: the two struts ran from inside the wall up and out through the canvas, 34 cm over it at their ends;
+      //  now each runs from the wall 17 cm under the canvas's top down to its underside 6 cm short of the valance, under
+      //  the cloth all the way. Same draw, same rng)
+      if (AWNING317) site('esmer', 'building awning', [P.x, P.y + dh, P.z], P.B?.parent);
+      if (AWNING317) for (const s of [-1, 1]) add(cached('eawstrut317', () => rodGeo([0, 0.2, -0.335], [0, -0.065, 0.42], 0.015, 4)), EM.brass(), T(m, doorX + s * aw / 2 * 0.9, dh + 0.25, 0.36));
+      else for (const s of [-1, 1]) add(cached('eawstrut', () => cyl(0.015, 0.015, 1.0, 4).rotateX(0.95)), EM.brass(), T(m, doorX + s * aw / 2 * 0.9, dh + 0.25, 0.36));
     }
   }
   if (o.fit) {
