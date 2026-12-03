@@ -122,6 +122,7 @@ async function loadChapter(c) {
     // a staged chapter: from the save in hand (any chapter), its flags as the exp-* suites set them, saved, loaded
     await ev(({ key, flags, room }) => {
       const G = game; P.settle();
+      G.scene323?.reset();   // (GEN-323: flags set by hand are no scene: the save below is the staged state)
       const i = G.story.chapters.findIndex((x) => x.key === key);
       for (const k of Object.keys(G.flags)) delete G.flags[k];
       Object.assign(G.flags, flags, { exp: 1, chapter: i, chapterKey: key });
@@ -376,7 +377,7 @@ const cOpen = () => ev(async () => {
     while ((G._loadingAreas || G.state !== 'play') && performance.now() - t0 < 300000) await new Promise((r) => setTimeout(r, 200));
     G.testFreeze = true; G.step(0.3);
     for (let k = 0; k < 1500 && (G.state !== 'play' || G.trans || G.cutscene || G.cine || G.scene323?.live); k++) { if (G.state === 'dialog') { G.input.taps.add('KeyE'); G.step(0.05); } else G.step(0.1); if (k % 20 === 0) await new Promise((r) => setTimeout(r, 0)); }
-    return { opening, prev: S.chapters[j].key, saved, said: said.length, first: String(said[0] || '').slice(0, 50), key: G.flags.chapterKey, state: G.state, live: !!G.scene323?.live };
+    return { opening, prev: S.chapters[j].key, saved, said: said.length, first: String(said[0] || '').slice(0, 50), key: G.flags.chapterKey, state: G.state, live: !!G.scene323?.live, ...(G.scene323?.live ? { held: { trans: !!G.trans, cine: !!G.cine, cutscene: !!G.cutscene, why: G.scene323.why } } : {}) };
   } finally { if (own) G.say = own; else delete G.say; }
 });
 // GEN-323 (b): a trigger in play: its flag and its talk in one frame, its end setting the consequence

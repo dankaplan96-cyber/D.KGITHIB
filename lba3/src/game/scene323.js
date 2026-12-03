@@ -8,7 +8,7 @@
 //
 // The one rule, for every chapter, scene and save:
 //   - a scene begins when the game leaves play for a talk, a cutscene or a film (Game.setState), and ends at the first
-//     frame back in plain play (no fade, film or cutscene);
+//     frame back in play with no fade under way (a menu, shop or found box opened from it keeps it on);
 //   - while a scene is under way, every save (the autosave, Save & Quit, a slot) holds the game as it stood when the
 //     scene began: its flags as at the start of that frame (a trigger's own flag, set the moment before its scene, is
 //     not kept), the people beaten, things taken and searched as then, and the place he stood in then. The load is
@@ -25,7 +25,7 @@ export const GEN323_OLD = typeof location !== 'undefined' && /[?&]gen323=old\b/.
 const SCENE = new Set(['dialog', 'cutscene', 'cinematic']);
 // states a scene goes on through (a menu or a shop opened from it); any other state with no fade, film or cutscene
 // under way ends it (play, the ending, game over)
-const HOLD = new Set(['dialog', 'cutscene', 'cinematic', 'pause', 'shop', 'inventory', 'map', 'found']);
+const HOLD = new Set(['dialog', 'cutscene', 'cinematic', 'cinematicEnd', 'pause', 'shop', 'inventory', 'map', 'found']);
 const LISTS = ['killed', 'collected', 'searched', 'brokenCrates'];
 const copy = (o) => JSON.parse(JSON.stringify(o));
 
@@ -56,10 +56,11 @@ export class SceneSave {
     A.room = g.room?.id ?? null; A.x = h?.pos.x; A.z = h?.pos.z;
   }
   rebuild(f) { this.src = f; this.sh = Object.assign({}, f); this.n = Object.keys(f).length; }
+  // (by the state alone, and a fade: a story's per-frame function left on in play (g.cutscene: a race, a guide walking
+  //  beside him) is play, not a scene; a film has its own states)
   over() {
     const g = this.g;
-    if (g.trans || g.cine || g.cutscene) return false;
-    return !HOLD.has(g.state);
+    return !g.trans && !HOLD.has(g.state);
   }
   // Game.setState: a scene begins
   enter(state) {
