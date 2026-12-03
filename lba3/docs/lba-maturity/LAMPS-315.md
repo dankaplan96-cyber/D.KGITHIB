@@ -69,10 +69,26 @@ itself (the pool's gain, the glow gain) is untouched.
   - by colour: console screens and the cyan tech glows, green and red indicators (the depot's motor lamp, the lock
     LEDs, the oven lamp), red beacons, the desert's red tell-tale flags, the mine's blue shell, a knob's dull tint
     (lightness under 0.4), the ferry emblem;
-  - by tag (`material.userData.keep315`): the shuttle's running lights (`shuttle.js`), the relay stations' state lamp
-    (`story/relays.js`), the desert dig's seal glow (`desert.js`).
+  - by tag (`material.userData.keep315`), for the outdoor glows a builder switches with a state in a lamp's colour:
+    - the shuttle's running lights (`shuttle.js`);
+    - the relay stations' state lamp (`story/relays.js`);
+    - the desert dig's seal glows, and the buried hall's trim, inner glow and warm vents (`desert.js`);
+    - the shelter door lamp (`story/shelters.js`);
+    - the depot store's motor lamp (`story/depth.js`);
+    - the island's signal lenses and beacon (`islandlife.js`);
+    - the building's beacon (`bu70.js`);
+    - the masthead lamp (`wave4world.js`);
+    - the quiet channel's call and count lamps (`quietchannel.js`);
+    - the mine's vent glow (`wanniemine.js`).
   Under LAMPDAY-289 these were dimmed to 12 % by day, and its per-frame write also overrode a builder's state changes
   (for example the relay lamp's 2.6). With the switch off that stays as it was.
+- A lamp's glass that its builder switches (Lhar's house windows, dimmed while the village is away; the mine's lamps)
+  still follows the hour. Under the switch the rule now takes the builder's latest value as the glass's strength:
+  `dayBulbs` notes what it wrote (`w315`), and a different value found next frame becomes the new `e289`. Before, the
+  value found at the scan was written back every frame. One limit: a builder writing exactly the value the rule last
+  wrote (0 by day) is not seen as a change.
+- Hamalayi's lantern glow `mm-glow` is shared with house windows, so those windows also go to 0 by day (12 % before).
+  The paper lanterns' pink `glowVC` material is shared with the Esmer plant orbs, which also go out by day.
 
 **3. Warm globes when lit.**
 - The blue street-lamp globes (`town.js:275`, `island.js:405`, `props.js:2710` `sf-globe`) glow warm when lit:
@@ -130,12 +146,22 @@ has no glow, then or now. It is left for a decision: it could be made to light a
 
 ## Tests and evidence (automated runtime only, SwiftShader)
 
-- **`node tests/module-parse.mjs`:** PASS (514 files).
+- **`node tests/module-parse.mjs`:** PASS (514 files), with the final code.
+- **`?lamps315=old`:** Citadel and Principal Island at noon and night reproduce the old run: the same real lights
+  (14.4 and 6 at noon on the square, 3 × 3.3 on Principal Island), and the globe glass at 12 % by day.
 - **`tests/lamp-fade.mjs`** (the existing lamp test: the hand-overs, the term, the far pools at night): PASS, 20 of 20
-  functional checks, no errors.
-- **`tools/lamps315-probe.mjs`**: every outdoor area (17) at noon and at night, with the final code. Citadel and Principal
-  Island were also probed at dawn, morning, noon, golden, sunset, dusk and night (before the dawn change and the
-  exemptions).
+  functional checks, no errors, with the final code.
+- **`tools/lamps315-probe.mjs`**:
+  - Every outdoor area (17) at noon and at night, after the colour exemptions (before the tags and the adoption of
+    builder writes).
+  - Citadel, Principal Island, Zeelich and Ballastra at dawn, morning, noon, golden, sunset, dusk and night, with the
+    final code except the last tags and the adoption of builder writes.
+  - Dawn, morning, noon and golden: no lamp glass lit, no lamp light in the pool, no halos, no term, no far pools, in all
+    four.
+  - Sunset, dusk and night: the same lights lit as before (sunset's strengths are the hour's share; Citadel 23.1 / 9.6 /
+    16.8, against 34.56 / 14.4 / 25.2 at night).
+  - Citadel at dawn has one more source than at noon: the lighthouse at (-107.5, 90.5), lit by its own night logic
+    (`sky261.js`), not by the lamp rule.
   - **Noon:** real lights lit in the pool are 0 everywhere except the boat's deck glow and the lighthouse.
   - **Before:** Citadel 6, Principal Island 12.
   - **Halos, term and far pools by day:** none.
@@ -148,15 +174,24 @@ has no glow, then or now. It is left for a decision: it could be made to light a
     each with a close-up of a globe.
   - Two rows of the square on Low (no bloom), at noon and night.
   - Made with `tools/lamps315-shots.mjs` and `tools/lamps315-sheet.py`.
-- **Draw calls in the same frames:** old and new equal within the people about (213–220 on the square, 54–56 on
-  Principal Island; on Low 140–142). Triangles are within 1.5 %. There are no extra draws, lights or programs. These are
-  SwiftShader counts: no frame time is claimed.
+- **Draw calls in the same frames:** old 214–220 and new 213–219 on the square, 54–56 on Principal Island, 140–142 on
+  Low. There are no extra lights or programs. These are SwiftShader counts: no frame time is claimed.
+- **Triangles:** on the square the new frames draw 11,297 fewer in the main pass, with one draw fewer. A per-draw record
+  at noon (`renderBufferDirect`, old against new) traces it to one draw batch:
+  - `drawbatch.js` takes a piece out of its batch when its glow changes;
+  - under the old path the exempt glows (for example the ferry emblem at (-124.9, 50.8)) were rewritten to 12 %, so they
+    left their batches;
+  - under the new path they keep their own value and stay batched, so the town's cells are batched differently;
+  - one batch of the old frame (11,297 triangles) is culled in the new one because its bounds now fall outside the view.
+  No mesh is missing from the main pass. The shadow pass draws the same pieces in a different order.
 
 ## Not verified
 - A real GPU: no frame times here, and the bloom's exact look on a real screen.
 - The user's own device and exact time of day.
 - Unpinned dawn phases: by the formula only.
-- Every area between noon and night (dawn, golden, sunset, dusk): by the shared hour curve, probed on Citadel and
-  Principal Island only.
+- The isles, the desert, Hamalayi and the Ballastra gardens between noon and night (dawn, golden, sunset, dusk): by the
+  shared hour curve only.
+- The Medium preset was not shot (High and Low were).
+- Old saves: `tests/save-migration.mjs` was started but had not finished after 25 minutes on SwiftShader, so there is no verdict. Nothing is saved or read from a save by this change.
 - Rooms: unchanged by design, restored on entering. The room probe was not re-run.
 - Collision and interaction: nothing in them changed (only materials, light gains and the hour's share); not re-walked.

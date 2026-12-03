@@ -66,7 +66,7 @@ function makeBoat(parent, { hull, deck = 'pale', sail = '#f2ecdc', stripe = null
   kk.flush();
   keel.visible = keelSeen;
   // the masthead lamp (the ending): a brass cup with a glass bead, its own glow
-  const lampMat = new THREE.MeshStandardMaterial({ color: '#fff4d8', emissive: '#ffc860', emissiveIntensity: 0, roughness: 0.3 });
+  const lampMat = new THREE.MeshStandardMaterial({ color: '#fff4d8', emissive: '#ffc860', emissiveIntensity: 0, roughness: 0.3 }); lampMat.userData.keep315 = true;   // (LAMPS-315: a state shown by its glow, not a lamp: not put out by day)
   const lamp = new THREE.Group(); lamp.position.set(0.04, 0.085 + mast + 0.02, 0); heel.add(lamp);
   const cup = new THREE.Mesh(cyl(0.02, 0.014, 0.025, 8), MAT.brass()); lamp.add(cup);
   const bead = new THREE.Mesh(sphere(0.022, 10, 8), lampMat); bead.position.y = 0.03; lamp.add(bead);

@@ -1379,6 +1379,7 @@ export function* buildDesertSteps(scene, physics) {
     const glowMat = (c, e, i) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.5, emissive: e, emissiveIntensity: i });
     const trimM = glowMat('#ffe2b0', '#ff9a3a', 0.55), lampM = glowMat('#ffd9a0', '#ff9a30', 1.15), innerM = new THREE.MeshStandardMaterial({ color: '#000000', roughness: 1, emissive: '#ffffff', emissiveMap: passageTex(), emissiveIntensity: 0 });
     const ventM = [0, 1, 2].map(() => glowMat('#ffe2b0', '#ff9a3a', 0.12));
+    for (const m of [trimM, innerM, ...ventM]) m.userData.keep315 = true;   // (LAMPS-315: a state shown by its glow, not a lamp: not put out by day)
     const FB = buBatch(face);
     const HP = Math.PI / 2;
     // the body: plinth, wall, terracotta band, cornice and a stepped crest with a small sun on both faces

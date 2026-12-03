@@ -142,7 +142,12 @@ function dayBulbs(A, k) {
   for (const m of A.bulbs) {
     const u = m.userData;
     if (u.g315) { m.emissive.copy(WARM315); m.color.copy(u.c315).lerp(GLASS315, 0.9 * f); m.emissiveIntensity = Math.max(E315, u.e289) * f; }
-    else m.emissiveIntensity = u.e289 * f;
+    else {
+      // (a builder's own write since the rule's last — a window lit again, a lamp switched — is the glass's new strength:
+      //  the hour scales that, not the strength found at the scan)
+      if (u.w315 != null && m.emissiveIntensity !== u.w315) u.e289 = m.emissiveIntensity;
+      m.emissiveIntensity = u.w315 = u.e289 * f;
+    }
     DIM289.add(m);
   }
 }

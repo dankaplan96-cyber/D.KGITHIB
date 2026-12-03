@@ -1170,7 +1170,7 @@ export class Depth extends ChapterBase {
     const motor = new THREE.Group(); motor.position.set(-0.98, 1.55, 0.14); grp.add(motor);
     const mb = new THREE.Mesh(rbox(0.34, 0.42, 0.26, 0.03), MAT.flat('#3a8a86', 0.5, { metalness: 0.45 })); motor.add(mb);
     const fins = new THREE.Mesh(rbox(0.3, 0.06, 0.27, 0.01), dark); fins.position.y = 0.14; motor.add(fins);
-    const lampM = new THREE.MeshStandardMaterial({ color: '#203020', emissive: '#40ff60', emissiveIntensity: 1.4, roughness: 0.4 });
+    const lampM = new THREE.MeshStandardMaterial({ color: '#203020', emissive: '#40ff60', emissiveIntensity: 1.4, roughness: 0.4 }); lampM.userData.keep315 = true;   // (LAMPS-315: a state shown by its glow, not a lamp: not put out by day)
     const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.035, 10, 8), lampM); lamp.position.set(0, -0.08, 0.14); motor.add(lamp);
     const cable = new THREE.Mesh(cyl(0.02, 0.02, 0.9, 6), dark); cable.position.set(-0.98, 2.2, 0.1); grp.add(cable);
     const v = new THREE.Vector3(); Z.group.updateMatrixWorld(true); motor.getWorldPosition(v);

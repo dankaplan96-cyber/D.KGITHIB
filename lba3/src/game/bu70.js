@@ -180,7 +180,7 @@ export function buildBu70Places(C) {
     B.add(cyl(0.09, 0.13, 3.6, 8, 0), M.iron, mx, y + 1.8, mz);
     B.add(bbox(0.04, 0.34, 1.16, 0.01, 1), M.plank, mx - 0.09, y + 1.6, mz);
     B.add(bbox(0.5, 0.1, 0.5, 0.02, 1), M.iron, mx, mTop + 0.05, mz);
-    const lampM = new THREE.MeshStandardMaterial({ color: '#6a5a48', roughness: 0.4, emissive: '#000000' });
+    const lampM = new THREE.MeshStandardMaterial({ color: '#6a5a48', roughness: 0.4, emissive: '#000000' }); lampM.userData.keep315 = true;   // (LAMPS-315: a state shown by its glow, not a lamp: not put out by day)
     const lamp = new THREE.Mesh(cached('bu70-lamp', () => new THREE.SphereGeometry(0.26, 12, 8)), lampM); lamp.position.set(mx, mTop + 0.35, mz); lamp.castShadow = false; group.add(lamp);
     const halo = glowSprite('#ffd890', 2.2, 0.7); halo.position.set(mx, mTop + 0.35, mz); halo.visible = false; group.add(halo);
     col({ type: 'cyl', x: mx, z: mz, r: 0.2, top: mTop, noStand: true, seeThrough: true });

@@ -185,7 +185,7 @@ export function buildShelter(o) {
     const g = new THREE.Mesh(mergeList(list), mat); g.castShadow = true; g.receiveShadow = true; door.add(g);
   }
   // the lamp over the door (its own material: amber shut, green open)
-  const lampM = pm('#ffb23a', 0.4, { emissive: '#ff8a1a', emissiveIntensity: 1.7 }).clone();
+  const lampM = pm('#ffb23a', 0.4, { emissive: '#ff8a1a', emissiveIntensity: 1.7 }).clone(); lampM.userData.keep315 = true;   // (LAMPS-315: a state shown by its glow, not a lamp: not put out by day)
   const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.1, 12, 8), lampM); lamp.position.set(1.35, 2.62, 1.62); k.add(lamp);
 
   // ---- collider as before: the whole block, the footprint's size unchanged
