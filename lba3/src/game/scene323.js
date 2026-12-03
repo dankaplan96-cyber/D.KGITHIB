@@ -23,7 +23,7 @@
 export const GEN323_OLD = typeof location !== 'undefined' && /[?&]gen323=old\b/.test(location.search);
 
 const SCENE = new Set(['dialog', 'cutscene', 'cinematic']);
-// states a scene goes on through (a menu or a shop opened from it); any other state with no fade, film or cutscene
+// states a scene goes on through (a menu or a shop opened from it); any other state with no fade
 // under way ends it (play, the ending, game over)
 const HOLD = new Set(['dialog', 'cutscene', 'cinematic', 'cinematicEnd', 'pause', 'shop', 'inventory', 'map', 'found']);
 const LISTS = ['killed', 'collected', 'searched', 'brokenCrates'];
