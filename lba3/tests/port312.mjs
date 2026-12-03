@@ -1,7 +1,7 @@
 // PORT-312 (PLAY-101 item 2, docs/lba-maturity/PORT-312.md): "the ship at the spaceport covers half the view" at
 // Zeelich Spaceport's gate (GATE · PAD 1), boarding and on arrival. The fix moves the staging, not the camera: the
-// ship's pad and the deck's south end go 5 m further out (travel.js ZPORT), so the strip between the terminal's gate and
-// the hull is about 8 m wide instead of 3 (Citadel's gate has about 8 m to its smaller ship). `?port312=old`: the old
+// ship's pad and the deck's south end go 4 m further out (travel.js ZPORT), so the strip between the terminal's gate and
+// the hull is about 7 m wide instead of 3 (Citadel's gate has about 8 m to its smaller ship). `?port312=old`: the old
 // staging. This suite runs one fixed flow twice, in a page as shipped and in a page opened with ?port312=old:
 //   1. ?port312=old is the old camera to the centimetre: the camera positions this flow had on the base build
 //      (9ca28660, the table HULL-311 recorded with the same flow: BASE below).
@@ -22,7 +22,8 @@
 //   6. Motion (per drawn frame, 60 fps; Classic): walking the strip, turning on the spot: the worst frame, new against
 //      old (under 6°/frame, or within 1.5 × old's worst + 1°).
 //   7. The arrival film (Zeelich → Citadel → Zeelich by the pads' menus, films on): frames every 0.25 s of the arrival
-//      film to play (pictured; where he is first seen stepping off is logged against the hull).
+//      film to play (pictured; tools/port312-film-strip.py). Judged (second pass): he is first seen at the ship's rim
+//      (<= 5.6 m from the pad's middle) and the film ends with him on the landing.
 //   8. Old saves (a page reload, Continue) on the old deck's south end where the ship stands now: in play, on the
 //      floor, airside, out of the ship's collider.
 // Raw pictures in captures/port-312/raw/ (OUT=...), new-* and old-*; tools/port312-sheet.py makes the sheet.

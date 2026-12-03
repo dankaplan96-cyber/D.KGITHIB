@@ -278,9 +278,10 @@ export function travelRegion(game, id) {
       // (PORT-312: chapter 2's arrival, story/chapter2.js place: Doran and the guard who meets the ship stand a step
       //  before him either side, between him and the gate, facing him: the play and talk views from the deck behind him
       //  see all three faces, none of them in front of him; beside him on the strip they hid him from the talk shots
-      //  and stood in the way of the camera. 2.1 m either side, not 1.7: at 1.7 the view held after the talks was the
-      //  guard's face over his shoulder, 4.2 m from him; at 2.1 it is the two-shot from behind him, about 6 m (staged
-      //  sweep, PORT-312.md). null: their old places beside him)
+      //  and stood in the way of the camera. 2.1 m either side, not 1.7: at 1.7 the view held after the talks stood 2.9
+      //  to 4.2 m from him (which shot it held depends on how the lines are stepped); at 2.1 it is a two-shot from
+      //  behind him, 5.6 to 6.2 m at 16:9 and 4:3, 4.8 m at 21:9 (staged sweep and the suite, PORT-312.md §5). null: their
+      //  old places beside him)
       flank: p === ZPORT_OLD ? null : { doran: { dx: -2.1, dz: -0.6 }, guard: { dx: 2.1, dz: -0.6 } },
       airside: (x, z) => x > o.x + p.x0 && x < o.x + p.x1 && z > o.z + p.z0 - 0.5 && z < o.z + p.z1 + 0.5 && !inBlock(x - o.x, z - o.z),
       saneSpot: (at) => {

@@ -153,8 +153,8 @@ Checks: 17 PASS, 0 FAIL. That is the first pass's 16 checks plus one new film ch
     cause it.
 
 **Re-run in the second pass.**
-- `zport-2`, `spaceport-3` and `module-parse`: §5.
-- `camera-doors` and `story-journeys` are the first pass's results.
+- `zport-2`, `spaceport-3`, `module-parse` and `story-journeys`' Zeelich crossings: see §5.
+- `camera-doors` and the rest of `story-journeys` are the first pass's results.
 
 ## 4. Not fixed, not verified
 - **The gate view costs more to draw.** 97 → 174 calls, 0.58 M → 0.73 M triangles per frame (SwiftShader counts, not
@@ -173,7 +173,8 @@ Checks: 17 PASS, 0 FAIL. That is the first pass's 16 checks plus one new film ch
 - **The turn at the landing.** The camera's worst one-frame step there is still 0.93 m (old 0.60 m); see §5. It is
   reported and not judged, and seen only in per-frame numbers, not in motion.
 - **Untested settings:**
-  - only Far at 960 × 540; not Near or Medium, other window sizes or aspect ratios;
+  - the judged spots only at Far, 960 × 540. The after-talk hold was also probed at 4:3, 21:9 and Near (§5). Medium
+    and other window sizes were not tried;
   - not a controller's or the mouse's aim, which this change does not touch (code only);
   - not real frame rates.
 - **Not seen by a person.** No moving picture of the handoffs was watched; the motion numbers are per frame in the
@@ -192,7 +193,9 @@ probes are not in the repository.
   - Without it, the code is as before: 1.5 m in 0.9 s.
   - `travel.js` gives Zeelich Spaceport's point `stepOff` 5.5 m, only under `PORT312`. That is 5.1 m from the pad's
     middle, where the old film started him relative to the old pad.
-  - Every arrival there uses it: the menu's flight and the story's (chapters 3 and 9, Ballastra, Throttle).
+  - Every arrival film there uses it.
+    - Measured: the menu's flight (this suite), and chapters 3 and 9's arrivals (`story-journeys`, below).
+    - Code only: the Ballastra and Throttle flights to this pad.
 - Result (`ONLY=film`, both stagings): he is first seen at film time 3.25 s, 5.52 m from the pad's middle, at the
   hull's rim (old: 5.52 m from its own pad). He walks to the landing at about 1.66 m/s (0.44 m per 0.27 s sample) and
   stops there at about 6.3 s; the film ends in play.
@@ -203,9 +206,14 @@ probes are not in the repository.
   11.5 m; the straight walk from the rim on the gate's side was chosen instead.
 
 **2. The held view after the talks: fixed.**
-- Cause: after the last line, FACE-2's after-talk hold kept the guard's face shot over his shoulder, 4.18 m from him.
-  With the flankers 1.7 m either side, that shot still framed him, so the hold did not hand back to the two-shot.
+- Cause: after the last line, the after-talk hold (CAM-AFTERTALK) keeps the last talk shot while he stands still.
+  Where it stands follows where the flankers are.
+  - At 1.7 m either side, the held shot was 2.9 to 4.2 m from him.
+  - Which shot is held depends on how the lines are stepped. With the lines run through, as the suite's replay does,
+    it was a two-shot at 4.18 m. With the lines stepped as in the flow, it was the guard's face at 2.92 m.
 - Change: Doran and the guard 2.1 m either side, not 1.7 m, still 0.6 m before him (`travel.js` `Z.spaceport.flank`).
+- The outcome is not monotonic in the width: at 1.9 m the hold kept Doran's face at 3.16 m. Widths of 2.1 m and more
+  held a two-shot from behind him in every run below.
 - Staged sweep, the arrival talks replayed per placement (arm 1.5 s after the talks):
 
   | Either side / forward | Lines stepped as in the flow | Lines run through (the suite's replay) |
@@ -220,10 +228,25 @@ probes are not in the repository.
   | 2.1 m / 0.8 m | — | 6.1 m |
   | 2.3 m / 0.6 m | — | 6.56 m |
 
-  - At 2.1 m the held shot is the two-shot from behind him.
+  - At 2.1 m the held shot is a two-shot from behind him in both modes.
   - In the stepped sweep, no person's body was over his head, chest or hips at any of the 12 lines.
 - Result (full run): replayed 1.5 s and 3 s on, 20.8° / 6.15 m / 0% (rule ≥ 5 m, unchanged). As played after the
   first arrival, 20.9° / 6.06 m. The first and second talk shots: nobody over him.
+- Other views, staged, the suite's replay, 1.5 s on, at 2.1 m:
+
+  | View | Arm |
+  |---|---|
+  | 4:3 (800 × 600), Far | 6.19 m |
+  | Near, 960 × 540 | 6.15 m |
+  | 21:9 (1280 × 540), Far | **4.83 m**, under 5 m |
+
+  - At 21:9, 2.3 m either side gave 5.16 m and 2.5 m gave 5.49 m. These were not adopted: they spread the two away
+    from him for a marginal gain.
+  - So the fix holds at 16:9 and 4:3, and not at 21:9. There, the held two-shot is a little closer, with nobody over
+    him.
+  - A fix that holds at every aspect would be a minimum distance for a held talk shot, in `camera.js`. Partner review
+    needed.
+- Under load the replay's arm for B was the same in two runs (6.15 m). Its stability on other machines is not known.
 
 **3. The turn on the spot: cause found, not fixed.**
 - The worst one-frame move is still 0.93 m (old 0.60 m).
@@ -234,8 +257,11 @@ probes are not in the repository.
 - At that frame nothing solid is within 1.2 m of the lens: no ship, only the deck. The camera is not in a solid by the
   camera's own test.
 - The probe had nobody on the deck and still gave the suite's 0.927 m, so the flankers are not the cause either.
-- So the ship's collider is not the cause. The jump is the chase camera letting go of a high view beside the terminal
-  wall. B's camera rides higher there because its swing started from the 5.4 m view, not old's 1.7 m.
+- Measured: the ship's collider is not near the lens at the worst frame.
+- Measured: with the ship's collider switched off in the probe, the worst frame is the same, 0.927 m at frame 172.
+- Inferred, not traced to a line of code: the chase camera lets go of a high view beside the terminal wall. B's camera
+  rides higher there, probably because its swing started from the 5.4 m view instead of old's 1.7 m.
+- Which camera rule lets go was not found. `camRig.why` names none at that frame (`keepBy` is empty).
 - A fix would be in `src/engine/camera.js`, the shared camera, so it was not done here. Partner review needed.
 
 **4. Boarding is still steep: left.**
@@ -251,5 +277,15 @@ probes are not in the repository.
 - `tools/port312-film-strip.py`: new;
 - `captures/port-312/`: the sheet, the strip and the raw frames.
 
-**Other suites, this pass:** see the report for `zport-2`, `spaceport-3` and `module-parse`.
+**Other suites, this pass** (one at a time, each PASS):
+- `zport-2`: 19/19;
+- `spaceport-3` PHASE=b: 5/5;
+- `module-parse`: 514 files;
+- `story-journeys` `ONLY=ch2,ch8,ch3`, the Zeelich crossings: 17/17. The ship's arrival film on this pad is now
+  7.2 s and plays out in chapters 3 and 9; Doran steps off with him in chapter 3.
+- The rest of `story-journeys` was not re-run. Its Hamalayi Save → Continue failure was already on the base build.
+
+**Skip during the longer walk** (staged, the menu's flight): the film's skip called directly (what holding E ends in) at film time 4.52 s, mid-walk. After the
+skip's 0.42 s dip to black he is in play, his body on his place at the landing, the HUD shown, and the camera at its
+5.37 m view. `story-journeys`' own arrival skip fires at 1.0 s, before he steps off, so it does not cover this.
 
