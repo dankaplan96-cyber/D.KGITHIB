@@ -290,16 +290,19 @@ export function honeyJars(P, { n = 4, lx = 0, ly = 0, lz = 0, seed = 2, collide 
 // market stall: timber posts, a counter with a tiled front, a striped canopy, goods on it
 export function stall(P, { a = '#e8608a', b = '#f8eee4', goods = 'fruit', seed = 1 } = {}) {
   const r = rng(seed * 7 + 11);
-  // (AWNING-317: the canopy below is flat, its underside a row of teeth (2.36 m, 16 cm deep every 0.45 m): over the
-  //  posts, on a tooth's flank, 2.253 m. The back posts (2.5 m) ran 9 cm up through it, the front ones (2.2 m) stopped
-  //  5 cm under it. All four now end 3 cm into a bolster whose top lies on the flank's slope, 6 mm under the cloth)
+  // (AWNING-317: the canopy below: a row of teeth along x (16 cm deep every 0.45 m) tipped 0.24 rad toward +z, at 2.36 m.
+  //  Over the back posts its underside is at 2.446 m (they ran 5 cm up through it), over the front ones at 2.054 m (they
+  //  ran 15 cm up into it). All four now end 3 cm into a bolster laid to the underside there (the tooth's flank and the
+  //  tip), 6 mm under it)
   if (AWNING317) for (const [px, pz] of [[-1.5, -0.8], [1.5, -0.8], [-1.5, 0.8], [1.5, 0.8]]) {
-    const yt = 2.36 - 0.16 * (1.8 - Math.abs(px)) / 0.45 - 0.006, rz = Math.sign(px) * Math.atan(0.16 / 0.45), bh = 0.06;
-    P.add(cached('estallpost317', () => bbox(0.12, yt - 0.03, 0.12, 0.03, 1)), EM.wood(), px, (yt - 0.03) / 2, pz);
-    P.add(blockGeo(0.2, bh), EM.wood(), px + bh * Math.sin(rz), yt - bh * Math.cos(rz), pz, 0, 0, rz);
+    const ta = 0.24, ys = -0.16 * (1.8 - Math.abs(px)) / 0.45, zs = (pz - ys * Math.sin(ta)) / Math.cos(ta);
+    const yt = 2.36 + ys * Math.cos(ta) - zs * Math.sin(ta) - 0.006, rz = Math.sign(px) * Math.atan(0.16 / 0.45), bh = 0.06;
+    P.add(cached('estallpost317' + pz, () => bbox(0.12, yt - 0.03, 0.12, 0.03, 1)), EM.wood(), px, (yt - 0.03) / 2, pz);
+    // (its top: Rx(ta) Rz(rz) applied to its own up, as the batch's YXZ order composes them)
+    P.add(blockGeo(0.2, bh), EM.wood(), px + bh * Math.sin(rz), yt - bh * Math.cos(rz) * Math.cos(ta), pz - bh * Math.cos(rz) * Math.sin(ta), ta, 0, rz);
   }
-  if (AWNING317) site('esmer', 'market stall', [P.x, P.y + 2.3, P.z], P.B?.parent);
   else for (const [px, pz] of [[-1.5, -0.8], [1.5, -0.8], [-1.5, 0.8], [1.5, 0.8]]) P.add(bbox(0.12, pz < 0 ? 2.5 : 2.2, 0.12, 0.03, 1), EM.wood(), px, (pz < 0 ? 2.5 : 2.2) / 2, pz);
+  if (AWNING317) site('esmer', 'market stall', [P.x, P.y + 2.3, P.z], P.B?.parent);
   P.add(bbox(3.2, 0.86, 0.66, 0.04, 1), EM.wood(), 0, 0.43, 0.55);
   P.add(bbox(3.3, 0.07, 0.8, 0.02, 1), EM.wood(), 0, 0.9, 0.55);
   P.add(bbox(3.2, 0.24, 0.05, 0.01, 0.5), EM.tiles(), 0, 0.66, 0.9);

@@ -246,8 +246,8 @@ export function stall(P, kind, { w = 2.6, d = 1.5, awn = ['#5f9a86', '#f2ead6'],
     P.add(cached('blw2stp317' + ph.toFixed(3), () => bbox(0.1, ph, 0.1, 0.015, 1)), BM.post(), a * (w / 2 - 0.05), ph / 2, pz);
     P.add(blockGeo(0.16, bh), BM.post(), a * (w / 2 - 0.05), yt - bh * Math.cos(q), pz - bh * Math.sin(q), q);
   }
-  if (AWNING317) site('bl_arches', 'stall ' + kind, [P.x, P.y + 2.3, P.z], P.B?.parent);
   else for (const a of [-1, 1]) for (const b of [-1, 1]) P.add(cached('blw2stp', () => bbox(0.1, 2.3, 0.1, 0.015, 1)), BM.post(), a * (w / 2 - 0.05), 1.15, b * (d / 2 - 0.05));
+  if (AWNING317) site('bl_arches', 'stall ' + kind, [P.x, P.y + 2.3, P.z], P.B?.parent);
   P.add(cached('blw2stc' + w + d, () => compose([[bbox(w, 0.08, d * 0.62, 0.02), 0, 0.88, d * 0.19], [bbox(w - 0.1, 0.8, 0.06, 0.01), 0, 0.44, d / 2 - 0.05], [bbox(w - 0.1, 0.06, d - 0.2, 0.01), 0, 0.2, 0]])), BM.timber());
   // the awning: striped cloth sloping to the front, scalloped
   P.add(cached('blw2awn' + w + d + awn.join(), () => {

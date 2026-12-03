@@ -21,8 +21,8 @@ const VIEWS = JSON.parse(process.env.VIEWS || 'null') || [
   ['sign-close', 'citadel', 'cam', [-42.6, 1.8, 77.6, -44.6, 1.9, 75.2, 45]],
   // Kesh (desert): a house's awning, the market stall, the cool room's porch, the research post, the camp's tarp
   ['kesh-play', 'desert', 'play', [3341.85, 0.15, -2.99]],
-  ['kesh-close', 'desert', 'cam', [3344.1, 2.0, -1.8, 3342.31, 2.3, -4.41, 45]],
-  ['kstall-close', 'desert', 'cam', [3360.0, 1.9, 1.3, 3358.2, 2.3, -1.0, 50]],
+  ['kesh-close', 'desert', 'cam', [3344.4, 2.1, -2.5, 3342.31, 2.35, -4.41, 45]],
+  ['kstall-close', 'desert', 'cam', [3354.0, 1.8, 1.5, 3355.6, 2.3, -1.0, 55]],
   ['porch-close', 'desert', 'cam', [3334.3, 1.9, 0.3, 3332.45, 2.2, -2.32, 50]],
   ['post-close', 'desert', 'cam', [3439.8, 1.9, -24.0, 3437.75, 2.0, -26.95, 50]],
   ['tarp-close', 'desert', 'cam', [3396.3, 1.8, -41.8, 3394.47, 1.9, -44.18, 50]],
