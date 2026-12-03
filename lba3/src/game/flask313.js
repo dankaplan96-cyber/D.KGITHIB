@@ -8,9 +8,9 @@
 // again, an old save without the id finds it there. On by default; `?flask313=old`: nothing here (the game before).
 export const FLASK313 = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('flask313') !== 'old'; } catch { return true; } })();
 export const FLASK313_ID = 'zl-depot-heart';
-// world metres (Zeelich's local (1.5, 4.6): world x = local + 2400, zeelich.js): on the street's north row of lamps,
-// benches and planters, 1.5 m west of the lamp at local x 3
-export const FLASK313_SPOT = { x: 2401.5, z: 4.6 };
+// world metres (Zeelich's local (1.5, 3.3): world x = local + 2400, zeelich.js): on the street's bare paving, 0.8 m
+// in from its north row of lamps, benches and planters (clear of the grass tufts there), 1.5 m west of the lamp at x 3
+export const FLASK313_SPOT = { x: 2401.5, z: 3.3 };
 
 // the pickup, once Zeelich is built (main.js spawnCrystals: at startup and after each area's build); idempotent
 export function spawnFlask313(game, on = FLASK313) {

@@ -13,20 +13,22 @@ hardest moment of chapters 1–3 for the harness (HP 11 → 2 in 54 s). Nothing 
 
 ## What changed
 - **`src/game/flask313.js` (new):** `spawnFlask313(game)` places one heart, id `zl-depot-heart`, `where: 'zeelich'`, at
-  **(2401.5, ground + 0.5, 4.6)**. The ground there is y 6.
+  **(2401.5, ground + 0.5, 3.3)**. The ground there is y 6.
 - **`src/main.js` (2 lines):** the import, and one call at the end of `spawnCrystals`. That method runs at startup and
   after each area is built (`regionBuilt`), so the heart appears whenever Zeelich is built. The call does nothing if the
   heart is already there or already taken.
 - **No enemy, damage or fight change.** No new player text.
 
 ## Where it is
-- **The spot:** Zeelich's street, local (1.5, 4.6). It lies on the north row of lamps, benches and planters, 1.5 m west
-  of the lamp at local x 3.
+- **The spot:** Zeelich's street, local (1.5, 3.3). It lies on bare paving, 0.8 m in from the north row of lamps,
+  benches and planters, 1.5 m west of the lamp at local x 3.
+- **The move:** it was first at z 4.6, on that row among grass tufts, where the picture showed it hard to pick out. It
+  was moved 1.3 m onto the paving. `depot-corner` and `depot` ran with it at z 4.6 and were not rerun after the move.
 - **The route:** Irsa's bench (the crank at 2381, 24) → Baldino's workshop door → the street → the depot's spur (x
   2410–2414) → the gate (z 9).
-- **Distances:** 11.4 m from the gate's middle, and 13 m from the guard's nearest beat point (2412.6, 11.4). The watch
+- **Distances:** 11.9 m from the gate's middle, and 13.7 m from the guard's nearest beat point (2412.6, 11.4). The watch
   sees 9 m (`enemies.js` `sees`). The heart is outside the fence and the spur.
-- **Use:** at full life he walks past it and it waits. During the fight he can fall back 11 m to it.
+- **Use:** at full life he walks past it and it waits. During the fight he can fall back 12 m to it.
 - **About "the bench":** the street also has a seat at local (11, 4.6), right by the spur. Under that reading, "between
   the bench and the depot" is the spur itself, which is the fight. The spot follows PLAY-101's own order instead: Irsa's
   bench → Kell → Baldino → the depot.
@@ -38,17 +40,19 @@ This uses the mechanism the crystals and the cliff's clover use:
 - **The spawn:** `spawnFlask313` also skips an id that is already in `collected`.
 - **Old saves:** a save without the id finds the heart there, before or after the depot fight. That includes a save made
   standing at the gate.
-- **`?flask313=old`:** no heart is placed. A save that holds the id still loads, because the id simply matches nothing.
+- **`?flask313=old`:** no heart is placed.
+- **A save that holds the id, loaded under `?flask313=old`:** it should load, because the id then matches
+  nothing. **Source only:** check 6 used a save without the id.
 
 ## Evidence (automated runtime only, SwiftShader; nobody has played it)
 `tests/flask313.mjs` (`SERVE=1 SHOTS=captures/flask-313 node tests/flask313.mjs`), from a new game with chapter 3 set
 by flags, as `tests/depot-corner.mjs` does:
 
-**Result: VERDICT PASS, 7 of 7, no errors** (run 3.12, base 9ca28660 plus this change).
+**Result: VERDICT PASS, 7 of 7, no errors** (run 3.12 on 9ca28660 plus this change, the heart at z 3.3).
 
 | # | What | Result |
 |---|---|---|
-| 1 | **Placement:** one heart, `where` zeelich, at (2401.5, 6.39, 4.6) on ground y 6. Nothing overlaps it, it is outside the depot yard, and it is 11.4 m from the gate. | PASS |
+| 1 | **Placement:** one heart, `where` zeelich, at (2401.5, 6.39, 3.3) on ground y 6. Nothing overlaps it, it is outside the depot yard, and it is 11.9 m from the gate. | PASS |
 | 2 | **The watch stays calm:** Twinsen stood by it for 25 s in Normal. The two drones, the guard and the dog stayed in patrol/guard/home/search the whole time. | PASS |
 | 3a | **Walked to by input at full life:** from the workshop door's step (2389.5, 5.8), by input. He arrived, and the heart was not taken and stayed. | PASS |
 | 3b | **Walked onto while hurt:** life 5 of 10 went to 8. The heart was gone and its id was in `collected`. | PASS |
@@ -64,10 +68,12 @@ Existing suites run on this change:
 
 **The picture:** `captures/flask-313/flask.jpg`, the heart on the street with the depot behind it. It is labelled on the
 image "automated runtime only (SwiftShader)".
-- **What it shows:** Twinsen on the street, the heart ahead and to the right of him by the lamp, and the depot's gate and
-  red container behind.
-- **What I noticed:** the heart is small at the Follow camera's distance, the size of every heart. It sits among grass
-  tufts, near a planter of red and pink flowers. Whether it stands out in motion (it bobs and spins) has not been judged.
+- **What it shows:** the heart on the grey paving in the foreground, by the lamp. Twinsen is 2.4 m past it, and the
+  depot's gate and red container are behind him.
+- **Where it is on screen:** the heart at NDC (0.15, -0.43) and Twinsen at (0, -0.08), so he does not hide it. The
+  nearest grass tufts are about 1 m to the right.
+- **Size:** it is small at the Follow camera's distance, as every heart is. Whether it catches the eye in motion (it bobs
+  and spins) has not been judged by a person.
 
 ## Not verified
 - **A person's play:** whether one heart makes this fight fair for a player. The harness fights worse than a person.
@@ -75,3 +81,5 @@ image "automated runtime only (SwiftShader)".
   most it adds 3 to the lowest point.
 - **Gentle and Hard:** the heart gives +3 on every difficulty.
 - **Real hardware:** a display, a GPU, or the look by night.
+- **Not run:** `tests/depot-watch.mjs`, `tests/chapter3.mjs` and the playthrough chain (`tests/playthrough/06-zeelich.mjs`).
+- **`tests/dialogue-check.mjs`:** not needed, because there is no new player text.

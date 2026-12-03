@@ -86,7 +86,7 @@ const hpSaved = await ev(() => { game.save(false); return game.hero.hp; });
 
 // ---- 4. Save & quit → Continue
 await quitContinue();
-const s4 = await ev(() => { P.settle(); return { ...FQ.st(), near: FQ.near(2401.5, 4.6) }; });
+const s4 = await ev(() => { P.settle(); return { ...FQ.st(), near: FQ.near(2401.5, 3.3) }; });
 check('4. Save & quit → Continue: on Zeelich, the heart not there again, its id kept, life as saved', s4.room === 'zeelich' && s4.taken && !s4.heart && s4.near === 0 && s4.hp === hpSaved, { hpSaved, ...s4 });
 
 // ---- 5. an old save without the id, past the depot fight
@@ -104,15 +104,15 @@ check('5. an old save without the id, past the depot fight: Continue on Zeelich 
 // ---- SHOTS: the heart in place (before the old switch's run)
 if (SHOTS) {
   fs.mkdirSync(SHOTS, { recursive: true });
-  // (Twinsen to the heart's south-west, off the camera's line to it, facing the depot's spur)
+  // (Twinsen 2.4 m past the heart toward the spur, facing it: the heart nearer the camera than he is and to one side)
   const sv = await ev(() => {
-    const G = game, h = G.hero, p = FQ.heart(), sx = p.pos.x - 1.4, sz = p.pos.z - 3.6;
+    const G = game, h = G.hero, p = FQ.heart(), sx = p.pos.x + 2.4, sz = p.pos.z;
     h.pos.set(sx, G.physics.groundAt(sx, sz, 8), sz); h.angle = Math.PI / 3; h.vy = 0; G.step(0.2);
     G.camRig.snap?.(); G.step(1.5);
     const ndc = (v) => { const q = v.clone().project(G.camera); return [+q.x.toFixed(2), +q.y.toFixed(2)]; };
     const a = ndc(p.pos), b = ndc(h.pos.clone().setY(h.pos.y + 1));
     const el = document.createElement('div'); el.id = 'flask313-label';
-    el.textContent = 'FLASK-313: the heart on the way to the depot (2401.5, 4.6) - automated runtime only (SwiftShader)';
+    el.textContent = 'FLASK-313: the heart on the way to the depot (2401.5, 3.3) - automated runtime only (SwiftShader)';
     Object.assign(el.style, { position: 'fixed', left: '8px', bottom: '8px', zIndex: 99999, font: '14px sans-serif', color: '#fff', background: 'rgba(0,0,0,0.6)', padding: '4px 8px' });
     document.body.appendChild(el); G.renderer.render?.();
     return { heart: a, hero: b, apart: +Math.hypot(a[0] - b[0], a[1] - b[1]).toFixed(2) };
@@ -131,7 +131,7 @@ await ev(({ ID, SAVE }) => {
   localStorage.setItem(SAVE, JSON.stringify(s));
 }, { ID, SAVE });
 await open(page, '?nocine&flask313=old'); await menu(page, 'continue'); await setup();
-const s6 = await ev(() => { P.settle(); const G = game; G.step(2); return { ...FQ.st(), near: FQ.near(2401.5, 4.6, 3), watch: G.enemies.filter((e) => e.def?.group === 'zdepot' && e.alive && e.present).length }; });
+const s6 = await ev(() => { P.settle(); const G = game; G.step(2); return { ...FQ.st(), near: FQ.near(2401.5, 3.3, 3), watch: G.enemies.filter((e) => e.def?.group === 'zdepot' && e.alive && e.present).length }; });
 check('6. ?flask313=old: an old save at the depot\'s gate before the fight loads on Zeelich with the watch there, and no heart lies on the way', s6.room === 'zeelich' && !s6.heart && s6.near === 0 && s6.watch >= 3, s6);
 
 done();
