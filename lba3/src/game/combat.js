@@ -17,6 +17,13 @@ import { angleDiff, clamp } from '../engine/math.js';
 // AIM-KEEP: the score margin (3 × rad + distance share) the marked target keeps over a new one (~2.3° of aim);
 // AIM-AHEAD: how much more squarely (rad, ~10°) a switch or target must be aimed at than an enemy in the cone to take the ball
 const KEEP_AIM = 0.12, AIM_AHEAD = 0.17;
+// NODE-308 (found while looking into a report from the well's crystals, docs/lba-maturity/NODE-308.md): a ball-key press
+// during a throw's follow-through (from the ball leaving the hand until the arm comes back, 0.2 s) was dropped without a
+// sound: no throw at all. A throw at something close (a crystal 1.6 m off) comes home before the arm does, so a quick
+// next press with the aim already on the next thing (the mouse, a stick, a lock) fell there; turning by the arrows
+// usually outlasts it. The press is now kept, as the attack button's always has been (COMBAT.buffer), and throws once
+// the arm is back and the ball is in hand; it never recalls. `?node308=old`: dropped, as before
+const NODE308_OLD = typeof location !== 'undefined' && /[?&]node308=old\b/.test(location.search);
 export const COMBAT = {
   buffer: 0.22,              // s an attack/dodge press is remembered
   comboWindow: 0.38,         // s after a move's recovery in which the next press continues the combo
@@ -351,7 +358,7 @@ export class HeroCombat {
   iframes() { const D = COMBAT.dodge; const t = D.dur - this.dodgeT; return this.dodgeT > 0 && t >= D.iStart && t <= D.iEnd; }
   // drop everything: dialogue, pause, scene change, load
   reset() {
-    this.buf.clear(); this.move = null; this.dodgeT = 0; this.dodgeCool = 0; this.throwing = null; this.holding = null; this.holdT = 0; this.pulseT = 0; this.combo = 0; this.comboT = 0;
+    this.buf.clear(); this.ballAgain = null; this.move = null; this.dodgeT = 0; this.dodgeCool = 0; this.throwing = null; this.holding = null; this.holdT = 0; this.pulseT = 0; this.combo = 0; this.comboT = 0;
     const h = this.hero; if (h.rig.atk) h.rig.atk = null;
     // (a throw cut short never plays on: no whip or follow-through of a ball that was not thrown)
     h.rig.over = null; h.rig.chargeFull = false;
@@ -432,7 +439,9 @@ export class HeroCombat {
     if (!blocked) {
       if (input.pressed('attack') || opts.actionAttack) this.buf.press('attack', this.now);
       if (input.pressed('dodge')) this.buf.press('dodge', this.now);
-    } else this.buf.clear();
+      // (NODE-308: the ball key in the follow-through: kept apart from the one-press buffer, which it must not overwrite)
+      if (!NODE308_OLD && this.throwing?.released && input.pressed('ball')) this.ballAgain = this.now;
+    } else { this.buf.clear(); this.ballAgain = null; }
 
     // the held attack button: charging the ball, or a heavy sword strike
     const attackDown = !blocked && (input.down('attack') || (opts.actionAttack && input.down('action')));
@@ -468,7 +477,13 @@ export class HeroCombat {
     // ---- start something new
     if (blocked) { this.holding = null; this.holdT = 0; return out; }
     // the ball key: throw (tap) / charge (hold) whatever is equipped; while the ball is out: recall
-    if (input.pressed('ball')) {
+    // (NODE-308: a press kept from the last throw's follow-through throws as soon as the ball is in hand, within
+    //  COMBAT.buffer of the press; held, it charges as any press does)
+    if (this.ballAgain != null && !input.pressed('ball')) {
+      if (this.now - this.ballAgain > COMBAT.buffer || !h.hasBall) this.ballAgain = null;
+      else if (g.ball.state === 'idle') { this.ballAgain = null; this.startThrow(aim, 'ball'); }
+    } else if (input.pressed('ball')) {
+      this.ballAgain = null;
       if (!h.hasBall) { /* nothing */ }
       else if (g.ball.state === 'idle') this.startThrow(aim, 'ball');
       else if (g.ball.canRecall()) { g.ball.recall(); }

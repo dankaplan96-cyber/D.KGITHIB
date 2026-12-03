@@ -21,6 +21,12 @@ const WELL_NODES_OLD = typeof location !== 'undefined' && new URLSearchParams(lo
 // struggles: the current, when no charge has ended in the water for a while (sooner after each fall); the clasp and the
 // ball, when it is pinned and the clasp still unstruck. `?tick302=old`: only the first line, as before
 const TICK302_OLD = typeof location !== 'undefined' && /[?&]tick302=old\b/.test(location.search);
+// NODE-308 (a tester, 2.12: crystals 2 and 0 woke, the third press woke nothing, with no sign why). (1) His line on the
+// lean (w71_lean) opens at the first low water's middle wherever he is east of the stones; if he was throwing at the
+// crystals then, the line took the next press (no throw: 2/3). It now waits while he throws (the ball out, a throw on,
+// or one less than 1.5 s ago), then is said as before. (2) A throw from the recess that comes home with no crystal woken
+// makes the dark ones glint; after two such throws in a row, a short line on how. Not saved. `?node308=old`: as before
+const NODE308_OLD = typeof location !== 'undefined' && /[?&]node308=old\b/.test(location.search);
 // the pump clock (s): three knocks, the pull, low water, the return, rest
 export const PUMP = { knock: 1.5, pull: 1.4, low: 7.0, ret: 1.6, rest: 4.5 };
 const T_PULL = PUMP.knock, T_LOW = T_PULL + PUMP.pull, T_RET = T_LOW + PUMP.low, T_REST = T_RET + PUMP.ret, PERIOD = T_REST + PUMP.rest;
@@ -90,6 +96,7 @@ export class Well71 {
   applyFlags() {
     const W = this.parts, f = this.f;
     if (!W) return;
+    this._aim = null;
     this.lift = null; this.bucketRide = null; this.gateT = null; this.lowerT = null; this.bucketFall = null; this.leaving = null; this.pressT = 0; this.squeeze = false; this.shoving = false;
     if (this.game.heroHold === this._hold) this.game.heroHold = null;
     this.setBucket(f.w71_bucket ? 'floor' : f.w71_seen ? 'jam' : 'ladder');
@@ -508,6 +515,25 @@ export class Well71 {
     return true;
   }
 
+  // ---------------------------------------------------------------- NODE-308: a throw in the recess that woke nothing
+  aimStep() {
+    const g = this.game, f = this.f, B = g.ball, R = this.R;
+    const A = (this._aim ||= { was: B.state, on: false, lit: 0, misses: 0, told: -1e9 });
+    const dark = R.nodes?.filter((n) => !n.lit) || [], lit = (R.nodes?.length || 0) - dark.length;
+    if (!f.w71_boss || f.sendellHeard || !dark.length || !this.inRecess()) { A.on = false; A.misses = 0; A.was = B.state; return; }
+    if (A.was !== 'fly' && B.state === 'fly') { A.on = true; A.lit = lit; }   // (a throw from here: what was awake as it left)
+    if (lit > A.lit) { A.misses = 0; A.lit = lit; }
+    if (A.on && B.state === 'idle') {
+      A.on = false;
+      if (lit === A.lit) {
+        A.misses++;
+        for (const n of dark) g.particles.burst(n.x, n.y + 0.25, n.z, '#7fefff', 5, 0.7);
+        if (A.misses >= 2 && g.state === 'play' && g.time - A.told > 25) { A.told = g.time; A.misses = 0; g.hud.toast('w71_aim_hint', { ball: g.hud.kref('ball') }); }
+      }
+    }
+    A.was = B.state;
+  }
+
   // ---------------------------------------------------------------- TICK-302: the way, told again while she struggles
   tickHints(dt) {
     const g = this.game, f = this.f, B = this.boss, h = g.hero;
@@ -585,11 +611,14 @@ export class Well71 {
         this.ch.chain([['hero', 'w71_tick']], () => g.save(false));
       } }
     if (!TICK302_OLD) this.tickHints(dt);
+    if (!NODE308_OLD && !WELL_NODES_OLD) this.aimStep();
     // after it has gone: the recess, the crystals leaning to the pipe while the pump draws, the ball
     for (const t2 of this.tNodes || []) t2.done = WELL_NODES_OLD || !f.w71_boss || !!f.sendellHeard || t2.node.lit;
     if (f.w71_boss && !f.sendellHeard) {
       if (this.inRecess() && !f.w71_recess && g.state === 'play') { f.w71_recess = true; this.ch.chain([['hero', 'pr_cave_2']], () => { if (pm.ph === 'rest' || pm.ph === 'knock') return; this.rephase(1.5); }); }
-      if (!f.w71_lean && H.x > 2.5 && pm.ph === 'low' && pm.u > T_LOW + 0.8 && g.state === 'play') { f.w71_lean = true; f.pr_growth = true; this.ch.chain([['hero', 'w71_lean']], () => { g.updateObjective(); g.save(false); }); }
+      if (g.ball.state !== 'idle' || h.combat?.throwing) this._ballT = g.time;
+      const throwing = !NODE308_OLD && g.time - (this._ballT ?? -1e9) < 1.5;
+      if (!f.w71_lean && H.x > 2.5 && pm.ph === 'low' && pm.u > T_LOW + 0.8 && g.state === 'play' && !throwing) { f.w71_lean = true; f.pr_growth = true; this.ch.chain([['hero', 'w71_lean']], () => { g.updateObjective(); g.save(false); }); }
       this.ch.nudge(dt, 'w71ball', this.inRecess(), 22, 'w71_nudge_ball', { ball: g.hud.kref('ball') });
       // CH1-291: the three awake and no call on its way (a save made in the second before it, loaded; a load clears the
       // chapter's pending call): it is made again, or the woken crystals stood with nothing left to strike
