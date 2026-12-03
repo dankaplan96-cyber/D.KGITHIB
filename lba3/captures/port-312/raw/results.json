@@ -45,11 +45,11 @@
      0.5
     ],
     "cam": [
-     -5.41,
+     -5.42,
      5.83,
-     42.28
+     42.31
     ],
-    "tilt": 41.4,
+    "tilt": 41.3,
     "arm": 2.84,
     "seen": "on on",
     "people": 0,
@@ -74,12 +74,12 @@
      3.14
     ],
     "cam": [
-     2395.76,
+     2395.75,
      10.4,
-     42.15
+     42.12
     ],
-    "tilt": 37.4,
-    "arm": 4.44,
+    "tilt": 37.6,
+    "arm": 4.41,
     "seen": "on on",
     "people": 0,
     "hidden": "- - -",
@@ -88,12 +88,12 @@
     "near": [
      [
       "doran",
-      2394.3,
+      2393.9,
       36.8
      ],
      [
       "guard",
-      2397.7,
+      2398.1,
       36.8
      ]
     ]
@@ -108,12 +108,12 @@
      3.14
     ],
     "cam": [
-     2395.34,
-     8.95,
-     40.54
+     2395.32,
+     8.96,
+     40.46
     ],
-    "tilt": 34,
-    "arm": 2.89,
+    "tilt": 34.7,
+    "arm": 2.82,
     "seen": "on on",
     "people": 0,
     "hidden": "- - -",
@@ -122,12 +122,12 @@
     "near": [
      [
       "doran",
-      2394.3,
+      2393.9,
       36.8
      ],
      [
       "guard",
-      2397.7,
+      2398.1,
       36.8
      ]
     ]
@@ -139,15 +139,15 @@
      2396,
      6,
      37.72,
-     2.17
+     2.1
     ],
     "cam": [
-     2397.58,
-     8.68,
-     41.59
+     2398.09,
+     9.31,
+     43.41
     ],
-    "tilt": 21.9,
-    "arm": 4.18,
+    "tilt": 20.9,
+    "arm": 6.06,
     "seen": "on on",
     "people": 0,
     "hidden": "- - -",
@@ -156,12 +156,12 @@
     "near": [
      [
       "doran",
-      2394.3,
+      2393.9,
       36.8
      ],
      [
       "guard",
-      2397.7,
+      2398.1,
       36.8
      ]
     ]
@@ -190,12 +190,12 @@
     "near": [
      [
       "doran",
-      2394.3,
+      2393.9,
       36.8
      ],
      [
       "guard",
-      2397.7,
+      2398.1,
       36.8
      ]
     ]
@@ -224,12 +224,12 @@
     "near": [
      [
       "doran",
-      2394.3,
+      2393.9,
       36.8
      ],
      [
       "guard",
-      2397.7,
+      2398.1,
       36.8
      ]
     ]
@@ -252,18 +252,18 @@
     "arm": 9.43,
     "seen": "on on",
     "people": 0,
-    "hidden": "- doran -",
+    "hidden": "- - doran",
     "solid": false,
     "share": 0.069,
     "near": [
      [
       "doran",
-      2394.3,
+      2393.9,
       36.8
      ],
      [
       "guard",
-      2397.7,
+      2398.1,
       36.8
      ]
     ]
@@ -275,46 +275,12 @@
      2395.66,
      6,
      37.44,
-     2.02
+     1.97
     ],
     "cam": [
-     2387.44,
+     2387.3,
      12.51,
-     41.97
-    ],
-    "tilt": 30.4,
-    "arm": 9.39,
-    "seen": "on on",
-    "people": 0,
-    "hidden": "- - -",
-    "solid": false,
-    "share": 0.033,
-    "near": [
-     [
-      "doran",
-      2394.3,
-      36.8
-     ],
-     [
-      "guard",
-      2400.71,
-      36.4
-     ]
-    ]
-   },
-   "z-walk-east": {
-    "st": "play",
-    "room": "zeelich",
-    "hero": [
-     2399.66,
-     6,
-     37.73,
-     1.42
-    ],
-    "cam": [
-     2390.32,
-     12.51,
-     36.81
+     41.7
     ],
     "tilt": 30.4,
     "arm": 9.39,
@@ -326,7 +292,41 @@
     "near": [
      [
       "doran",
-      2394.3,
+      2393.9,
+      36.8
+     ],
+     [
+      "guard",
+      2401.09,
+      36.4
+     ]
+    ]
+   },
+   "z-walk-east": {
+    "st": "play",
+    "room": "zeelich",
+    "hero": [
+     2399.66,
+     6,
+     37.73,
+     1.37
+    ],
+    "cam": [
+     2390.32,
+     12.51,
+     36.73
+    ],
+    "tilt": 30.4,
+    "arm": 9.39,
+    "seen": "on on",
+    "people": 0,
+    "hidden": "- - -",
+    "solid": false,
+    "share": 0.038,
+    "near": [
+     [
+      "doran",
+      2393.9,
       36.8
      ]
     ]
@@ -355,7 +355,7 @@
     "near": [
      [
       "doran",
-      2394.3,
+      2393.9,
       36.8
      ]
     ]
@@ -384,13 +384,13 @@
     "near": [
      [
       "doran",
-      2394.3,
+      2393.9,
       36.8
      ],
      [
       "oshra",
-      2395.43,
-      40.45
+      2395.37,
+      39.97
      ]
     ]
    },
@@ -401,15 +401,15 @@
      2396,
      6,
      37.72,
-     2.16
+     2.09
     ],
     "cam": [
-     2395.38,
-     8.89,
-     40.7
+     2395.22,
+     9.01,
+     41.07
     ],
-    "tilt": 31.8,
-    "arm": 3.05,
+    "tilt": 30.3,
+    "arm": 3.44,
     "seen": "on on",
     "people": 0,
     "hidden": "- - -",
@@ -418,12 +418,12 @@
     "near": [
      [
       "doran",
-      2394.3,
+      2393.9,
       36.8
      ],
      [
       "guard",
-      2397.7,
+      2398.1,
       36.8
      ]
     ]
@@ -435,15 +435,15 @@
      2396,
      6,
      37.72,
-     2.16
+     2.09
     ],
     "cam": [
-     2394.42,
-     8.68,
-     41.59
+     2393.74,
+     9.33,
+     43.44
     ],
-    "tilt": 21.9,
-    "arm": 4.18,
+    "tilt": 20.8,
+    "arm": 6.15,
     "seen": "on on",
     "people": 0,
     "hidden": "- - -",
@@ -452,12 +452,12 @@
     "near": [
      [
       "doran",
-      2394.3,
+      2393.9,
       36.8
      ],
      [
       "guard",
-      2397.7,
+      2398.1,
       36.8
      ]
     ]
@@ -469,15 +469,15 @@
      2396,
      6,
      37.72,
-     2.16
+     2.09
     ],
     "cam": [
-     2394.42,
-     8.68,
-     41.59
+     2393.74,
+     9.33,
+     43.44
     ],
-    "tilt": 21.9,
-    "arm": 4.18,
+    "tilt": 20.8,
+    "arm": 6.15,
     "seen": "on on",
     "people": 0,
     "hidden": "- - -",
@@ -486,12 +486,12 @@
     "near": [
      [
       "doran",
-      2394.3,
+      2393.9,
       36.8
      ],
      [
       "guard",
-      2397.7,
+      2398.1,
       36.8
      ]
     ]
@@ -512,7 +512,7 @@
    }
   },
   "geo": {
-   "meshes": 869,
+   "meshes": 892,
    "tris": 1095889,
    "list": [
     "Group/Group/Group/Group/Mesh 100",
@@ -1278,24 +1278,47 @@
     "lodBatch 5776",
     "lodBatch 6136",
     "lodBatch 6372",
+    "shadowBatch 1008",
+    "shadowBatch 10895",
     "shadowBatch 12",
     "shadowBatch 12",
-    "shadowBatch 12474",
-    "shadowBatch 16316",
-    "shadowBatch 168",
-    "shadowBatch 24879",
-    "shadowBatch 26725",
-    "shadowBatch 26941",
-    "shadowBatch 280",
-    "shadowBatch 322",
-    "shadowBatch 46189",
-    "shadowBatch 50227",
-    "shadowBatch 53193",
+    "shadowBatch 12568",
+    "shadowBatch 13333",
+    "shadowBatch 13523",
+    "shadowBatch 140",
+    "shadowBatch 140",
+    "shadowBatch 140",
+    "shadowBatch 142",
+    "shadowBatch 15201",
+    "shadowBatch 16828",
+    "shadowBatch 16988",
+    "shadowBatch 180",
+    "shadowBatch 18903",
+    "shadowBatch 21066",
+    "shadowBatch 21930",
+    "shadowBatch 22070",
+    "shadowBatch 2485",
+    "shadowBatch 26093",
+    "shadowBatch 28",
+    "shadowBatch 300",
+    "shadowBatch 3492",
+    "shadowBatch 35266",
+    "shadowBatch 40",
+    "shadowBatch 40",
+    "shadowBatch 439",
+    "shadowBatch 4529",
+    "shadowBatch 5009",
     "shadowBatch 54",
     "shadowBatch 54",
-    "shadowBatch 54803",
-    "shadowBatch 712",
-    "shadowBatch 80",
+    "shadowBatch 619",
+    "shadowBatch 64",
+    "shadowBatch 705",
+    "shadowBatch 7096",
+    "shadowBatch 7097",
+    "shadowBatch 7395",
+    "shadowBatch 8494",
+    "shadowBatch 9156",
+    "shadowBatch 9907",
     "skyferry/Group/Mesh 120",
     "skyferry/Group/Mesh 120",
     "skyferry/Group/Mesh 140",
@@ -1433,12 +1456,12 @@
      0.5
     ],
     "cam": [
-     -5.42,
-     5.83,
-     42.28
+     -5.43,
+     5.84,
+     42.29
     ],
     "tilt": 41.4,
-    "arm": 2.84,
+    "arm": 2.85,
     "seen": "on on",
     "people": 0,
     "hidden": "- - -",
@@ -1462,17 +1485,17 @@
      3.14
     ],
     "cam": [
-     2401.3,
+     2401.28,
      11.21,
-     42.06
+     42.08
     ],
     "tilt": 31.6,
-    "arm": 6.85,
+    "arm": 6.84,
     "seen": "on on",
     "people": 0,
-    "hidden": "- - -",
+    "hidden": "- guard -",
     "solid": false,
-    "share": 0.37,
+    "share": 0.372,
     "near": [
      [
       "doran",
@@ -1496,17 +1519,17 @@
      3.14
     ],
     "cam": [
-     2398.03,
+     2397.97,
      8.96,
-     39.15
+     39.18
     ],
-    "tilt": 38.3,
-    "arm": 2.48,
+    "tilt": 38.5,
+    "arm": 2.46,
     "seen": "on on",
     "people": 0,
-    "hidden": "- guard guard",
+    "hidden": "- - guard",
     "solid": false,
-    "share": 0.224,
+    "share": 0.241,
     "near": [
      [
       "doran",
@@ -1782,17 +1805,17 @@
      1.73
     ],
     "cam": [
-     2398.5,
-     8.96,
-     39.62
+     2399.81,
+     9.33,
+     39.88
     ],
-    "tilt": 32,
-    "arm": 3.14,
+    "tilt": 28,
+    "arm": 4.38,
     "seen": "on on",
     "people": 0,
-    "hidden": "- guard -",
+    "hidden": "guard guard guard",
     "solid": false,
-    "share": 0.394,
+    "share": 0.332,
     "near": [
      [
       "doran",
@@ -1816,17 +1839,17 @@
      1.73
     ],
     "cam": [
-     2400.9,
-     9.08,
-     40.91
+     2399.84,
+     9.34,
+     39.89
     ],
-    "tilt": 19.6,
-    "arm": 5.84,
+    "tilt": 27.9,
+    "arm": 4.42,
     "seen": "on on",
     "people": 0,
-    "hidden": "guard - -",
+    "hidden": "guard guard guard",
     "solid": false,
-    "share": 0.307,
+    "share": 0.332,
     "near": [
      [
       "doran",
@@ -1850,17 +1873,17 @@
      1.73
     ],
     "cam": [
-     2400.9,
-     9.08,
-     40.91
+     2399.84,
+     9.34,
+     39.89
     ],
-    "tilt": 19.6,
-    "arm": 5.84,
+    "tilt": 27.9,
+    "arm": 4.42,
     "seen": "on on",
     "people": 0,
-    "hidden": "guard - guard",
+    "hidden": "guard guard guard",
     "solid": false,
-    "share": 0.307,
+    "share": 0.332,
     "near": [
      [
       "doran",
@@ -1890,7 +1913,7 @@
    }
   },
   "geo": {
-   "meshes": 868,
+   "meshes": 891,
    "tris": 1095467,
    "list": [
     "Group/Group/Group/Group/Mesh 100",
@@ -2655,24 +2678,47 @@
     "lodBatch 5776",
     "lodBatch 6136",
     "lodBatch 6372",
+    "shadowBatch 1008",
+    "shadowBatch 10895",
     "shadowBatch 12",
     "shadowBatch 12",
-    "shadowBatch 12474",
-    "shadowBatch 168",
-    "shadowBatch 17184",
-    "shadowBatch 24879",
-    "shadowBatch 26725",
-    "shadowBatch 26941",
-    "shadowBatch 280",
-    "shadowBatch 322",
-    "shadowBatch 46189",
-    "shadowBatch 49987",
-    "shadowBatch 53193",
+    "shadowBatch 12568",
+    "shadowBatch 13333",
+    "shadowBatch 13523",
+    "shadowBatch 140",
+    "shadowBatch 140",
+    "shadowBatch 140",
+    "shadowBatch 142",
+    "shadowBatch 15249",
+    "shadowBatch 16828",
+    "shadowBatch 16988",
+    "shadowBatch 180",
+    "shadowBatch 18903",
+    "shadowBatch 21066",
+    "shadowBatch 21930",
+    "shadowBatch 22070",
+    "shadowBatch 2485",
+    "shadowBatch 26093",
+    "shadowBatch 28",
+    "shadowBatch 300",
+    "shadowBatch 3492",
+    "shadowBatch 35266",
+    "shadowBatch 391",
+    "shadowBatch 40",
+    "shadowBatch 40",
+    "shadowBatch 4529",
+    "shadowBatch 5009",
     "shadowBatch 54",
     "shadowBatch 54",
-    "shadowBatch 54803",
-    "shadowBatch 80",
-    "shadowBatch 84",
+    "shadowBatch 571",
+    "shadowBatch 64",
+    "shadowBatch 7096",
+    "shadowBatch 7097",
+    "shadowBatch 7395",
+    "shadowBatch 753",
+    "shadowBatch 8494",
+    "shadowBatch 9156",
+    "shadowBatch 9907",
     "skyferry/Group/Mesh 120",
     "skyferry/Group/Mesh 120",
     "skyferry/Group/Mesh 140",
@@ -2778,7 +2824,7 @@
     ],
     "picked": true
    },
-   "n": 19,
+   "n": 28,
    "firstSeen": {
     "st": "cinematic",
     "arrive": true,
@@ -2787,7 +2833,7 @@
     "vis": true,
     "rig": [
      2396,
-     38.48
+     42.48
     ],
     "cam": [
      2391.02,
@@ -2799,7 +2845,7 @@
      20.1,
      31.4
     ],
-    "toPad": 9.52
+    "toPad": 5.52
    },
    "last": {
     "st": "play",
@@ -2827,6 +2873,176 @@
     2391,
     20.1,
     31.4
+   ],
+   "samples": [
+    [
+     0.05,
+     0,
+     2397.2,
+     "cinematic"
+    ],
+    [
+     0.32,
+     0,
+     2397.2,
+     "cinematic"
+    ],
+    [
+     0.58,
+     0,
+     2397.2,
+     "cinematic"
+    ],
+    [
+     0.85,
+     0,
+     2397.2,
+     "cinematic"
+    ],
+    [
+     1.12,
+     0,
+     2397.2,
+     "cinematic"
+    ],
+    [
+     1.38,
+     0,
+     2397.2,
+     "cinematic"
+    ],
+    [
+     1.65,
+     0,
+     2397.2,
+     "cinematic"
+    ],
+    [
+     1.92,
+     0,
+     2397.2,
+     "cinematic"
+    ],
+    [
+     2.18,
+     0,
+     2397.2,
+     "cinematic"
+    ],
+    [
+     2.45,
+     0,
+     2397.2,
+     "cinematic"
+    ],
+    [
+     2.72,
+     0,
+     2397.2,
+     "cinematic"
+    ],
+    [
+     2.98,
+     0,
+     2397.2,
+     "cinematic"
+    ],
+    [
+     3.25,
+     1,
+     5.52,
+     "cinematic"
+    ],
+    [
+     3.52,
+     1,
+     5.96,
+     "cinematic"
+    ],
+    [
+     3.78,
+     1,
+     6.41,
+     "cinematic"
+    ],
+    [
+     4.05,
+     1,
+     6.85,
+     "cinematic"
+    ],
+    [
+     4.32,
+     1,
+     7.29,
+     "cinematic"
+    ],
+    [
+     4.58,
+     1,
+     7.74,
+     "cinematic"
+    ],
+    [
+     4.85,
+     1,
+     8.18,
+     "cinematic"
+    ],
+    [
+     5.12,
+     1,
+     8.63,
+     "cinematic"
+    ],
+    [
+     5.38,
+     1,
+     9.07,
+     "cinematic"
+    ],
+    [
+     5.65,
+     1,
+     9.52,
+     "cinematic"
+    ],
+    [
+     5.92,
+     1,
+     9.96,
+     "cinematic"
+    ],
+    [
+     6.18,
+     1,
+     10.41,
+     "cinematic"
+    ],
+    [
+     6.45,
+     1,
+     10.6,
+     "cinematic"
+    ],
+    [
+     6.72,
+     1,
+     10.6,
+     "cinematic"
+    ],
+    [
+     6.98,
+     1,
+     10.6,
+     "cinematic"
+    ],
+    [
+     -1,
+     1,
+     10.28,
+     "play"
+    ]
    ]
   },
   "old": {
@@ -2891,6 +3107,122 @@
     2392.2,
     20.1,
     31.4
+   ],
+   "samples": [
+    [
+     0.05,
+     0,
+     2397.19,
+     "cinematic"
+    ],
+    [
+     0.32,
+     0,
+     2397.19,
+     "cinematic"
+    ],
+    [
+     0.58,
+     0,
+     2397.19,
+     "cinematic"
+    ],
+    [
+     0.85,
+     0,
+     2397.19,
+     "cinematic"
+    ],
+    [
+     1.12,
+     0,
+     2397.19,
+     "cinematic"
+    ],
+    [
+     1.38,
+     0,
+     2397.19,
+     "cinematic"
+    ],
+    [
+     1.65,
+     0,
+     2397.19,
+     "cinematic"
+    ],
+    [
+     1.92,
+     0,
+     2397.19,
+     "cinematic"
+    ],
+    [
+     2.18,
+     0,
+     2397.19,
+     "cinematic"
+    ],
+    [
+     2.45,
+     0,
+     2397.19,
+     "cinematic"
+    ],
+    [
+     2.72,
+     0,
+     2397.19,
+     "cinematic"
+    ],
+    [
+     2.98,
+     0,
+     2397.19,
+     "cinematic"
+    ],
+    [
+     3.25,
+     1,
+     5.52,
+     "cinematic"
+    ],
+    [
+     3.52,
+     1,
+     5.96,
+     "cinematic"
+    ],
+    [
+     3.78,
+     1,
+     6.41,
+     "cinematic"
+    ],
+    [
+     4.05,
+     1,
+     6.6,
+     "cinematic"
+    ],
+    [
+     4.32,
+     1,
+     6.6,
+     "cinematic"
+    ],
+    [
+     4.58,
+     1,
+     6.6,
+     "cinematic"
+    ],
+    [
+     -1,
+     1,
+     6.28,
+     "play"
+    ]
    ]
   }
  },

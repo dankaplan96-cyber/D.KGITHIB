@@ -9,6 +9,14 @@ touch `src/engine/camera.js`.
 
 The fix is on by default. `?port312=old` gives the old staging exactly.
 
+**Follow-up (second pass).** The first pass left four open problems; §5 says what became of each:
+- the arrival film's step-off: fixed;
+- the held view after the talks: fixed;
+- the turn on the spot: cause found, not fixed;
+- boarding's tilt: measured, left.
+
+The tables in §2 and §3 are this pass's numbers.
+
 ## 1. Cause (from HULL-311, measured again here)
 - **The strip is narrow.** The gate faces the ship across a strip about 3 m wide: the terminal's gate face is at
   z 36 and the drawn hull starts at about z 39.
@@ -25,8 +33,9 @@ The coordinates below are Zeelich's local frame (the island's origin, x 2400).
 | The deck's south edge, rail and corner lamps | `src/game/travel.js` `ZPORT` | z 51 | z 55 |
 | The arrival spot | — | (−4, 37.4), 1.4 m before the gate, facing it | unchanged |
 | Boarding stand (the terminal's gate exit) | — | gate + 1.2 m, facing the ship | unchanged |
-| Doran at the arrival | `src/game/story/chapter2.js` `place('doran')`, data in `travel.js` `Z.spaceport.flank` | landing + (−1.8, +0.8), facing east | landing + (−1.7, −0.6), facing him |
-| The gate guard at the arrival | same place, `place('guard')` | landing + (+1.6, +0.3), facing west | landing + (+1.7, −0.6), facing him |
+| Doran at the arrival | `src/game/story/chapter2.js` `place('doran')`, data in `travel.js` `Z.spaceport.flank` | landing + (−1.8, +0.8), facing east | landing + (−2.1, −0.6), facing him |
+| The gate guard at the arrival | same place, `place('guard')` | landing + (+1.6, +0.3), facing west | landing + (+2.1, −0.6), facing him |
+| The arrival film's step-off | `src/game/travelfilm.js` `arriveFilm`, the point's `stepOff` set in `travel.js` | from 1.5 m behind the landing, 0.9 s | from 5.5 m behind it (5.1 m from the pad's middle, the hull's rim), 3.3 s at the same pace |
 | Ennu looks at the ship | `src/game/roomlife.js` `ZEELICH_PORT` | (−4, 44) | (−4, 48) |
 | Oshra at the rail | `src/game/roomlife.js` `ZEELICH_PORT` | (1.5, 49.5) | (1.5, 53.5) |
 | A save inside the moved ship's collider | `src/game/travel.js` `saneSpot` | — | loads on the pad's ring, facing the ship |
@@ -37,8 +46,8 @@ Notes:
 - **Geometry.** The longer deck keeps its count of stilts and rail posts; they are spaced out, so the built scene has
   the same meshes and triangles (§3). Per frame at the same camera, B draws up to 5 more calls (§3); the gate view
   draws more because its camera now sees more (§4).
-- **The flankers.** Doran and the guard now stand between him and the gate, so the camera behind him sees all three
-  faces.
+- **The flankers.** Doran and the guard now stand between him and the gate, 2.1 m either side, so the camera behind
+  him sees all three faces.
 
 **Where the numbers came from.**
 - The pad offset came from a staged sweep of 2, 3, 4 and 5 m. Arrival arm: 4.1, 4.65, 5.57 and 6.69 m. Boarding ship
@@ -48,6 +57,7 @@ Notes:
   - A step behind his shoulders: the second talk shot looked over the guard's head, and the play view after the
     talks was behind Doran.
   - Before him: nothing hid him.
+  - The second pass moved them from 1.7 m to 2.1 m either side; see §5.
 
 **Not changed: the ship's collider (r 4.4).** The drawn hull is about 5.0 m wide only 2.1–2.8 m above the deck. Below
 that it is 4.0–4.4 m; at the camera's height, the hull is narrower than the collider.
@@ -78,12 +88,22 @@ Sheet: `captures/port-312/sheet.jpg` (`python3 tools/port312-sheet.py`).
 | At the gate, facing it | 37° / 5.88 m / 35% | 43° / 5.31 m / 27% (behind the guard) | **38.3° / 5.37 m / 0%** |
 | Boarding (out of the gate) | 65° / 2.83 m / 34% | 42.2° / 5.31 m / 35% | **65.5° / 2.83 m / 6%** |
 | Arrival, standing after the talks | 66.5° / 1.7 m / 0% | 43° / 5.31 m / 24% | **37.6° / 5.57 m / 0%** |
-| Arrival, first line (talk shot) | 31.6° / 6.85 m / 37% | 54.6° / 2.74 m / 24% | 37.4° / 4.44 m / 0% |
-| Arrival, second line (talk shot) | 38.3° / 2.48 m / 22% | — | 34° / 2.89 m / 0% |
-| Arrival replayed, 1.5 s and 3 s on | 19.6° / 5.84 m / 31%, the guard over his head | 42.9° / 5.27 m / 27% | 21.9° / **4.18 m** / 0% |
+| Arrival, first line (talk shot) | 31.6° / 6.84 m / 37% | 54.6° / 2.74 m / 24% | 37.6° / 4.41 m / 0% |
+| Arrival, second line (talk shot) | 38.5° / 2.46 m / 24% | — | 34.7° / 2.82 m / 0% |
+| Arrival, after the talks, as played (reported) | 19.6° / 5.84 m / 28%, the guard over his head | — | 20.9° / 6.06 m / 0% |
+| Arrival replayed, 1.5 s and 3 s on | 27.9° / 4.42 m / 33%, the guard over him | 42.9° / 5.27 m / 27% | **20.8° / 6.15 m / 0%** |
 | Citadel's gate (unchanged) | 52.7° / 4.14 m / 6% | 52.7° / — / 6% | 52.7° / 4.14 m / 6% |
 
-Checks: 15 PASS, 1 FAIL.
+- Old's talk-shot and replay values change a little from run to run: the talk glide follows the wall clock. The
+  first pass measured old's replay at 19.6° / 5.84 m. B's values were the same in this run and a staged probe.
+- B's replay row was 21.9° / 4.18 m in the first pass (FAIL); §5 has the fix.
+
+Checks: 17 PASS, 0 FAIL. That is the first pass's 16 checks plus one new film check (§5).
+- `new`, `film`, `geo` and `saves` come from one full run.
+- `old` comes from an `ONLY=old` re-run. In the full run, `old`'s one talk shot (`z-arrive-line1`) was 15 cm off the
+  base record against a 15 cm rule.
+  - That page runs code this pass did not change: `?port312=old` has no flankers' data and no step-off.
+  - The re-run matched. The rule was not changed.
 
 **Passed:**
 - **`?port312=old` matches the base build.** The camera at all 10 frames of HULL-311's base record (9ca28660) agrees
@@ -112,9 +132,12 @@ Checks: 15 PASS, 1 FAIL.
     looking down from over his head.
 - **Motion at 60 fps, worst frame (old → new):**
   - walking the strip: 0° → 0°;
-  - turning on the spot at the landing: 3.69° → 2.37°, but the step got bigger, 0.60 → 0.93 m;
+  - turning on the spot at the landing: 3.69° → 2.37°, but the step got bigger, 0.60 → 0.93 m (cause in §5, not
+    fixed);
   - walking toward the ship: 2.15° → 1.35°.
 - **The arrival film plays and ends in play on the deck.**
+- **The arrival film's step-off** (new check): he is first seen 5.52 m from the pad's middle, at the hull's rim (old:
+  5.52 m from its own pad).
 - **Old saves load in play, on the floor and airside.** The five saves were on the old deck's south end and old pad.
   One at (−4, 50), under the moved ship, loads at (−4, 53.3) on the pad's ring.
 - **Other suites, one at a time, each PASS:**
@@ -129,15 +152,9 @@ Checks: 15 PASS, 1 FAIL.
   - The base code (9ca28660's four game files in a scratch copy) fails with the same values, so this change did not
     cause it.
 
-**Failed: the arrival replayed, 1.5 s on, arm 4.18 m (rule ≥ 5 m).**
-- The value is the same at 3 s. It is the after-talk hold keeping the last talk shot (FACE-2, `camRig.why.talk` = 1).
-  That shot is now a two-shot of Twinsen and the guard, closer than old's, at 21.9° with no hull and nobody in front.
-- A staged replay sampled the hold in both stagings: held through 3 s, easing at 6 s (`talk` 0.34), free by 9 s.
-- The hold's distance follows where the flankers stand. With the old flanker places and the ship 4 m out, the
-  1.5 s arm was 5.94 m (passes); with the front places it is 4.18 m. The front places were kept because they leave
-  him unhidden in every talk shot (§2). That is a trade: a closer held view for no one standing over him.
-- The rule was not loosened. The "arrival after the talks" row (5.57 m) is the stand re-placed and snapped at the
-  landing, not the end of this replay.
+**Re-run in the second pass.**
+- `zport-2`, `spaceport-3` and `module-parse`: §5.
+- `camera-doors` and `story-journeys` are the first pass's results.
 
 ## 4. Not fixed, not verified
 - **The gate view costs more to draw.** 97 → 174 calls, 0.58 M → 0.73 M triangles per frame (SwiftShader counts, not
@@ -147,22 +164,92 @@ Checks: 15 PASS, 1 FAIL.
   the difference is +5 calls (table in §3).
 - **Boarding is still steep (65.5°).** His back is 1.2 m from the terminal's wall, as before. Only the hull share
   dropped (34% → 6%). Citadel's own gate frame is 52.7°.
-  - Moving the gate exit further out would run into `zport-2`'s rule (less than 3 m from the gate).
+  - Moving the gate exit further out would run into `zport-2`'s rule (less than 3 m from the gate). A staged probe
+    at 2.8 m still gave 59.1° (§5).
   - Lowering the tilt is a camera matter.
-- **The arrival film's step-off.** The film walks him in from 1.5 m behind the landing spot. With the ship 4 m
-  further away, he first appears about 4.5 m from the hull instead of at its rim (`captures/port-312/film-stepoff.jpg`;
-  that strip was put together by a one-off script from `ONLY=film` frames that were then deleted, so re-running
-  `ONLY=film` gives the frames but not the strip).
-  - The fix belongs in `travelfilm.js` (not this task's file): a step-off from the ship's side, or a longer walk.
-  - Partner review needed.
-- **Views along the strip.** Turning east or west at the landing spot, the camera looks along the strip. With the new
-  places, Doran still covers his chest in that view (old: chest and hips). The guard leaves after the talks; Doran
-  stays all chapter.
-- **The turn at the landing.** The camera's worst one-frame step there went from 0.60 to 0.93 m. It is reported and
-  not judged, and seen only in per-frame numbers, not in motion.
+- **Views along the strip.** Turning east or west at the landing spot, the camera looks along the strip. With Doran
+  2.1 m out, he covers only his hips in that view (old: chest and hips; first pass: chest). The guard leaves after
+  the talks; Doran stays all chapter.
+- **The turn at the landing.** The camera's worst one-frame step there is still 0.93 m (old 0.60 m); see §5. It is
+  reported and not judged, and seen only in per-frame numbers, not in motion.
 - **Untested settings:**
   - only Far at 960 × 540; not Near or Medium, other window sizes or aspect ratios;
   - not a controller's or the mouse's aim, which this change does not touch (code only);
   - not real frame rates.
 - **Not seen by a person.** No moving picture of the handoffs was watched; the motion numbers are per frame in the
   harness.
+
+## 5. Second pass: the four open problems
+Evidence: automated runtime only (SwiftShader). "Staged" means a scratch probe that sets positions directly; those
+probes are not in the repository.
+
+**1. The arrival film's step-off: fixed.**
+- Cause: `travelfilm.js` `arriveFilm` walked him in from 1.5 m behind the landing spot. The landing stayed 1.4 m from
+  the gate while the pad moved 4 m out, so he first appeared on open deck, about 9.5 m from the pad's middle.
+- Change:
+  - A travel point may now carry `stepOff`: how many metres behind the landing he starts. His walk is lengthened at
+    the same pace, 1.5 m per `LEN.step`.
+  - Without it, the code is as before: 1.5 m in 0.9 s.
+  - `travel.js` gives Zeelich Spaceport's point `stepOff` 5.5 m, only under `PORT312`. That is 5.1 m from the pad's
+    middle, where the old film started him relative to the old pad.
+  - Every arrival there uses it: the menu's flight and the story's (chapters 3 and 9, Ballastra, Throttle).
+- Result (`ONLY=film`, both stagings): he is first seen at film time 3.25 s, 5.52 m from the pad's middle, at the
+  hull's rim (old: 5.52 m from its own pad). He walks to the landing at about 1.66 m/s (0.44 m per 0.27 s sample) and
+  stops there at about 6.3 s; the film ends in play.
+- Strip: `captures/port-312/film-stepoff.jpg`, made by `python3 tools/port312-film-strip.py` from `ONLY=film`'s
+  frames. The frames are deleted after; re-run `ONLY=film` to remake the strip.
+- The strip is stills 0.25 s apart: they show where he is, not how smoothly he moves.
+- The film is 2.4 s longer at this pad. The ship's door is on its west side, so a walk from the hatch would be about
+  11.5 m; the straight walk from the rim on the gate's side was chosen instead.
+
+**2. The held view after the talks: fixed.**
+- Cause: after the last line, FACE-2's after-talk hold kept the guard's face shot over his shoulder, 4.18 m from him.
+  With the flankers 1.7 m either side, that shot still framed him, so the hold did not hand back to the two-shot.
+- Change: Doran and the guard 2.1 m either side, not 1.7 m, still 0.6 m before him (`travel.js` `Z.spaceport.flank`).
+- Staged sweep, the arrival talks replayed per placement (arm 1.5 s after the talks):
+
+  | Either side / forward | Lines stepped as in the flow | Lines run through (the suite's replay) |
+  |---|---|---|
+  | 1.4 m / 0.6 m | 2.97 m | — |
+  | 1.7 m / 0.2 m | 3.61 m | — |
+  | 1.7 m / 0.6 m (first pass) | 2.92 m | 4.18 m |
+  | 1.7 m / 0.9 m | 4.12 m | — |
+  | 1.9 m / 0.6 m | — | 3.16 m |
+  | 2.1 m / 0.4 m | — | 6.2 m |
+  | **2.1 m / 0.6 m** | **5.64 m** | **6.15 m** |
+  | 2.1 m / 0.8 m | — | 6.1 m |
+  | 2.3 m / 0.6 m | — | 6.56 m |
+
+  - At 2.1 m the held shot is the two-shot from behind him.
+  - In the stepped sweep, no person's body was over his head, chest or hips at any of the 12 lines.
+- Result (full run): replayed 1.5 s and 3 s on, 20.8° / 6.15 m / 0% (rule ≥ 5 m, unchanged). As played after the
+  first arrival, 20.9° / 6.06 m. The first and second talk shots: nobody over him.
+
+**3. The turn on the spot: cause found, not fixed.**
+- The worst one-frame move is still 0.93 m (old 0.60 m).
+- A staged per-frame trace (Classic, Left held 3 s from facing the gate) puts the worst frame at frame 172 in both
+  stagings, at the same heading.
+  - The camera is 1.3 m off the terminal's gate face, west of the gate.
+  - Its tilt drops in one frame: B 67° → 55°, from 5.07 m to 4.62 m over the deck. Old: 59° → 51°.
+- At that frame nothing solid is within 1.2 m of the lens: no ship, only the deck. The camera is not in a solid by the
+  camera's own test.
+- The probe had nobody on the deck and still gave the suite's 0.927 m, so the flankers are not the cause either.
+- So the ship's collider is not the cause. The jump is the chase camera letting go of a high view beside the terminal
+  wall. B's camera rides higher there because its swing started from the 5.4 m view, not old's 1.7 m.
+- A fix would be in `src/engine/camera.js`, the shared camera, so it was not done here. Partner review needed.
+
+**4. Boarding is still steep: left.**
+- A staged probe stood him out of the gate facing the ship:
+  - 2.0 m out: 65.6°, 2.83 m arm;
+  - 2.8 m out, just under `zport-2`'s 3 m rule: 59.1°, 3.51 m arm.
+- Citadel's gate is 52.7°. Moving the exit gains too little, so it stays at 1.2 m.
+
+**Files changed in this pass:**
+- `src/game/travelfilm.js`: `arriveFilm`'s `stepOff`;
+- `src/game/travel.js`: `ZPORT_STEPOFF` on both of the point's definitions, and the flank;
+- `tests/port312.mjs`: the film's samples, and the new check;
+- `tools/port312-film-strip.py`: new;
+- `captures/port-312/`: the sheet, the strip and the raw frames.
+
+**Other suites, this pass:** see the report for `zport-2`, `spaceport-3` and `module-parse`.
+

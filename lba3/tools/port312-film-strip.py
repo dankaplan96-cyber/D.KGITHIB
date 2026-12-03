@@ -48,7 +48,8 @@ for tag, head, S, first, idx in rows:
         im = Image.open(f'{src}/{tag}-film-{i:02d}.jpg').convert('RGB').resize((W, H))
         sheet.paste(im, (x, y + CAP))
         s = S[i]
-        t = f't {s[0]} s, ' + (f'{s[2]} m from the pad' if s[1] else 'not off the ship yet') + (' (play)' if s[3] == 'play' else '')
+        t = (f'in play after the film, {s[2]} m from the pad' if s[3] == 'play'
+             else f't {s[0]} s, ' + (f'{s[2]} m from the pad' if s[1] else 'not off the ship yet'))
         d.rectangle([x, y + CAP + H - 20, x + 8 + d.textlength(t, font=font), y + CAP + H], fill=(0, 0, 0))
         d.text((x + 4, y + CAP + H - 18), t, fill=(240, 240, 240), font=font)
     y += CAP + H
