@@ -32,6 +32,7 @@ const VIEWS = JSON.parse(process.env.VIEWS || 'null') || [
   ['banner-close', 'isle_otringal', 'cam', [1902.5, 4.0, 1784.0, 1900.7, 4.85, 1781.1, 50]],
   ['bstall-close', 'bl_arches', 'cam', [2993.5, 1.9, -3811.0, 2990.4, 2.2, -3813.2, 55]],
   ['obs-close', 'hamalayi', 'cam', [4288.5, 2.0, -62.5, 4286, 3.0, -66.2, 55]],
+  ['shed-back', 'hamalayi', 'cam', [4269.5, 15.5, 0.5, 4272.82, 14.4, 3.34, 55, 'abs']],   // (a woodshed in Lhar: its back wall and roof)
 ];
 const { browser, page } = await launch({ width: 960, height: 540 });
 await page.addInitScript(() => { globalThis.__AWNING317 = []; });
@@ -56,15 +57,17 @@ for (const [name, region, kind, v] of VIEWS) {
       const [x, z, a] = v; H.pos.set(x, G.physics.groundAt(x, z, 60), z); H.prevPos.copy(H.pos); H.angle = a; H.resetMotion?.();
       G.camRig?.snap?.();
       for (let t = 0; t < 3; t += 0.05) G.step(0.05);
-      hideUi(); G.renderer.render();
+      hideUi(); G.renderer.renderer?.info?.reset(); G.renderer.render();
       return { room: G.room?.id, hero: [+H.pos.x.toFixed(2), +H.pos.y.toFixed(2), +H.pos.z.toFixed(2)], ...st() };
     }
     const c = G.camera, fov0 = c.fov, near0 = c.near; c.fov = v[6] || fov0; c.near = 0.05; c.updateProjectionMatrix();
     // (heights over the ground under the camera and under its aim)
-    c.position.set(v[0], G.physics.groundAt(v[0], v[2], 60) + v[1], v[2]); c.lookAt(v[3], G.physics.groundAt(v[3], v[5], 60) + v[4], v[5]); c.updateMatrixWorld();
+    // (v[7] 'abs': the heights are world heights)
+    const gA = v[7] === 'abs' ? 0 : G.physics.groundAt(v[0], v[2], 60), gB = v[7] === 'abs' ? 0 : G.physics.groundAt(v[3], v[5], 60);
+    c.position.set(v[0], gA + v[1], v[2]); c.lookAt(v[3], gB + v[4], v[5]); c.updateMatrixWorld();
     const hid = [...G.npcs.filter((n) => n.rig?.root?.visible && (Math.hypot(n.pos.x - v[3], n.pos.z - v[5]) < 7 || Math.hypot(n.pos.x - v[0], n.pos.z - v[2]) < 4)).map((n) => n.rig.root), H.rig?.root].filter(Boolean);
     const was = hid.map((o) => o.visible); for (const o of hid) o.visible = false;
-    G.renderer.render();
+    G.renderer.renderer?.info?.reset(); G.renderer.render();
     const S = st();
     hid.forEach((o, i) => { o.visible = was[i]; }); c.fov = fov0; c.near = near0; c.updateProjectionMatrix();
     return { room: G.room?.id, ...S };

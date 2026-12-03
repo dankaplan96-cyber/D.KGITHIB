@@ -27,6 +27,7 @@ ROWS = [
     ('banner-close', "Otringal, a banner pole's crossbar: close"),
     ('bstall-close', "Ballastra's arches, a stall: close"),
     ('obs-close', "Hamalayi, the observatory's door canopy: close"),
+    ('shed-back', "Hamalayi, a woodshed in Lhar: its back wall under the roof, close"),
 ]
 W, H, CAP, GAP, HEAD = 480, 270, 22, 6, 34
 try:
