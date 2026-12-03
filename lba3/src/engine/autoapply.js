@@ -14,7 +14,7 @@
 import { START_FLOOR, Governor, Calibration, describe, knobsAt, profileOf, spell, machineKey, CACHE_KEY, CACHE_KEY_V4, migrateCache, N_PROFILES, nextProfile, UP_TRY_BLOCK } from './autoquality.js';
 import { gpuQuality } from './perf.js';
 import { cellFor } from './shadowcull.js';
-import { warmPassPrograms } from './warmup.js';
+import { warmPassPrograms, standInLights } from './warmup.js';
 import * as THREE from 'three';
 import { W260 } from './water260.js';
 
@@ -233,19 +233,7 @@ export class AutoApply {
   }
   // stand-ins of the scene's shown lights (the light pool's replaced by n lamps), for the depth programs' warm-up: what a
   // program reads from the lights is their kinds and counts, and which cast shadows (a small map of their own)
-  standIns(n) {
-    const G = this.G, pool = new Set(G.lightPool.lights), out = [];
-    G.scene.traverseVisible((l) => {
-      if (!l.isLight || pool.has(l)) return;
-      const c = l.isDirectionalLight ? new THREE.DirectionalLight() : l.isHemisphereLight ? new THREE.HemisphereLight() : l.isAmbientLight ? new THREE.AmbientLight() : l.isSpotLight ? new THREE.SpotLight() : l.isPointLight ? new THREE.PointLight() : l.isRectAreaLight ? new THREE.RectAreaLight() : l.isLightProbe ? new THREE.LightProbe() : null;
-      if (!c) return;
-      c.castShadow = !!l.castShadow; if (l.isSpotLight) c.map = l.map;
-      if (c.castShadow && c.shadow) c.shadow.mapSize.set(16, 16);
-      out.push(c);
-    });
-    for (let i = 0; i < n; i++) out.push(new THREE.PointLight('#ffffff', 0, 1, 2));
-    return out;   // (their small shadow maps are freed when the preparation is done: prepare)
-  }
+  standIns(n) { return standInLights(this.G.scene, this.G.lightPool.lights, n); }   // (warmup.js; their small shadow maps are freed when the preparation is done: prepare)
   // the post-processing passes' programs for bloom and FXAA on and off, made once (startup, under the loading screen)
   prewarm() {
     const R = this.G.renderer, b = R.bloom, f = R.fxaa;

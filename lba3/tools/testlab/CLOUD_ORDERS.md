@@ -1515,3 +1515,35 @@ Rules:
 On `local/order-106` for the user's approval.
 
 **Paste line for the user:** "בצע את הוראות 110, 101, 115 ו־106 מ־CLOUD_ORDERS.md, לפי הסדר הזה. אל תריץ בדיקות כשאני משחק במחשב."
+
+## 3.12.2026: ORDER-116, the first preset switch again (WARM-309)
+ORDER-115 found the session's FIRST switch to Medium or Balanced freezing for 2.0–2.7 s (GTX 1050 at 1920, UHD 630 Balanced).
+WARM-309 (`docs/lba-maturity/WARM-309.md`, on by default, `?warm309=old` the game before it) now makes a hand-picked preset's
+programs a few a frame while the old preset keeps drawing, and applies the preset only when they are ready. Start from the
+head of `ccr-c1c2c4b9-dep6ed` with WARM-309 merged (`git pull` first). **Not while the user is playing on that computer.**
+
+### ORDER-116: the first switch on the real GPUs, with and without WARM-309
+**Setup:** as in ORDER-115 — the GTX 1050 (Chrome) and the UHD 630 (Edge), the chapter-3 save, Citadel's square at dusk, Follow
+at far, Resolution Full, Auto off, 1366 × 768 and 1920 × 1080. **A fresh browser profile (empty cache) for every run:**
+ORDER-115's 17–37 ms "first" switches may have come from the browser's own shader cache of an earlier run; say whether they did.
+
+**Each run:** start on High; switch High → Medium → Balanced → Low → High with `game.settings.quality = q; game.applySettings()`,
+standing still. WARM-309 applies a preset later than that call, so a fixed 4 s window can end before it is applied: for each
+switch wait until `!game.w309?.job && !game.gfxHold`, then 3 s more, and report:
+- the longest rAF interval and the next two, from the call to the end of that wait, and the frames over 34 ms;
+- the time from the call until the preset was applied, and `game.w309.log.at(-1)` (`ms`, `frames`, `made`, `depth`, `why`;
+  `why` should be `ready`, never `gave up waiting`);
+- `game.w309.state().can` (true where the browser compiles in parallel; false means the old way ran);
+- the programs (`game.renderer.renderer.info.programs.length`) before and after.
+
+**Twice per GPU and resolution:** the default, then `?warm309=old`. In the `?warm309=old` runs also time the old warm-up's two
+parts on their own (wrap `game.warmShadows` and `game.renderer.precompile` with `performance.now()`), so we learn which one froze
+on the real GPU. The cloud's guess, not proven: `warmShadows`, which draws, so its ~26 programs were compiled on the spot.
+
+**Pass:** with WARM-309 on, every first switch's longest frame no longer than ORDER-115's later switches (≤ 0.4 s), on both GPUs.
+Give the result either way. Also say how long the old preset stays on screen after the click, and whether that feels wrong.
+
+Report `docs/lba-maturity/WARM-116.md`, each figure with its GPU, browser, resolution and the profile's cache state. On
+`local/order-116`. No code changes.
+
+**Paste line for the user:** "בצע את הוראה 116 מ־CLOUD_ORDERS.md (המעבר הראשון בין הגדרות הגרפיקה, על הכרטיסים האמיתיים). אל תריץ בדיקות כשאני משחק במחשב."

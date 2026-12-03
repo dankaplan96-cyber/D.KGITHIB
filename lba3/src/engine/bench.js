@@ -318,7 +318,7 @@ export class Bench {
         const prev = cur;
         cur = plan[i];
         if (G.settings.quality !== cur.q) {
-          G.settings.quality = cur.q; G.applySettings();
+          G.settings.quality = cur.q; G.applySettings(); G.w309?.flush();   // (WARM-309: applied now, under the hold, as before)
           // (PERF-HIGH: a change to or from High rebuilds the shadow batches (shadowcull.js cellFor): the routes' areas now,
           //  under the preset change's hold, not on each one's next arrival)
           for (const r of [G.world?.root, ...BENCH_AREAS.map((id) => G.rooms?.[id]?.group)]) G.shadowCull?.prepare?.(r);
@@ -386,7 +386,7 @@ export class Bench {
         G.benchTick = null; G.benchIdle = null; cur = null; G.benchAuto = false; this.untag();
         // (AUTO-QUALITY: the fixed runs set presets by hand; Auto, if it was on, comes back with its own state)
         if (qAuto0) { G.settings.qualityAuto = true; G.settings.quality = G.autoQ.tier(); G.applySettings(); }
-        else if (G.settings.quality !== quality0) { G.settings.quality = quality0; G.applySettings(); }
+        else if (G.settings.quality !== quality0) { G.settings.quality = quality0; G.applySettings(); G.w309?.flush(); }
         G.resetCombat('drop');
         G.applySave(snap);
         G.benching = false; G.renderer.setAutoRes(auto0); G.renderer.timer = G.autoQ?.timer?.() ?? null;
@@ -631,7 +631,7 @@ export class Bench {
         G.benchTick = null; cur = null; G.benchAutoQ = false; A.gov.enabled = gov0; this.untag();
         G.resetCombat('drop'); G.applySave(snap);
         G.benching = false; G.renderer.timer = A.timer() ?? null;
-        if (!set0.auto) { G.settings.quality = set0.q; G.settings.qualityAuto = false; G.applySettings(); }
+        if (!set0.auto) { G.settings.quality = set0.q; G.settings.qualityAuto = false; G.applySettings(); G.w309?.flush(); }
         this.secOff(); const camMode = this.camMode; this.restoreCamera(cam0);
         G.setState(state0 === 'title' ? 'play' : state0 === 'pause' ? 'play' : state0);
         this.running = false;

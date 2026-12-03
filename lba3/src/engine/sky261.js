@@ -280,7 +280,7 @@ const _c = new THREE.Color();
 // Also from LS.attach, before the early warm-up, so the first frame finds the right one compiled
 SKY261.sync = (G) => {
   const m = G.env?.clouds?.material, s = G.settings || {};
-  const active = SKY261.active = SKY261.on && !!m?.uniforms?.uLsSky && s.quality !== 'low' && s.visual !== '1997';
+  const active = SKY261.active = SKY261.on && !!m?.uniforms?.uLsSky && (G.gfxQ?.() ?? s.quality) !== 'low' && s.visual !== '1997';   // (WARM-309: the preset on show)
   if (m?.uniforms?.uLsSky) {
     const fs = active ? DOME_FS : SKY_FS;
     if (m.fragmentShader !== fs) { m.uniforms.uLsSkyC = SKYU.uLsSkyC; if (SKY279.on) m.uniforms.uLsSkyD = SKYU.uLsSkyD; if (V286.on) m.uniforms.uLsSkyE = SKYU.uLsSkyE; m.fragmentShader = fs; m.needsUpdate = true; }

@@ -32,6 +32,8 @@ import { ShadowCull, cellFor, MIN_PX } from './engine/shadowcull.js';
 import { DrawBatch, warmLayers, runFor } from './engine/drawbatch.js';
 import { TEXARRAY } from './engine/texarray.js';
 import { warmShadowPrograms, warmPassPrograms, syncWarm, warmMaterial } from './engine/warmup.js';
+import { PresetWarm } from './engine/warm309.js';   // (WARM-309: a preset's programs made before it is applied; `?warm309=old` as before)
+import { SKY261 } from './engine/sky261.js';
 import { Input, applyBindings, setKeyScheme, keyFor, keyLabel, REBINDABLE, applyPadBindings, padButtonOf, padDefaultOf, padInfo, padName, PAD_BTN, PAD_REBINDABLE } from './engine/input.js';
 import './game/text/controls90.js';   // (ORDER-90: connecting a pad, its rebinding, its test strip)
 import { CameraRig, TALK266 } from './engine/camera.js';
@@ -1244,7 +1246,7 @@ class Game {
         this.lightPool.update(this.hero.pos);
         const lights = {};
         this.scene.traverseVisible((o) => { if (o.isLight) { const k = o.type + (o.castShadow ? '+s' : ''); lights[k] = (lights[k] || 0) + 1; } });
-        wkey = [this.room?.id || 'citadel', this.settings.quality, this.settings.visual, R.shadowMap.enabled, R.shadowMap.type, JSON.stringify(lights)].join('|');
+        wkey = [this.room?.id || 'citadel', this.gfxQ(), this.settings.visual, R.shadowMap.enabled, R.shadowMap.type, JSON.stringify(lights)].join('|');
         if (warmed.get(wkey) === R.info.programs.length) return false;
         if (!staged) { T.prepWait = this.renderer.precompile().catch(() => {}).finally(() => { warmed.set(wkey, R.info.programs.length); this.uploadExtras(root, true); }); return false; }
         W = this.renderer.precompileParts([root]);
@@ -1468,11 +1470,11 @@ class Game {
   lampCount() {
     const bat = this.renderer.battery && this.renderer.batteryCuts && !this.renderer.retro;   // (LOOK-FIRST: no battery cut)
     if (this.autoQ?.on()) return this.lampCountFor(this.autoQ.gov.knobs());
-    return poolSize(this.settings.quality, bat);
+    return poolSize(this.gfxQ(), bat);   // (WARM-309: the preset on show)
   }
   // (PERF-167 A: the same for any profile's knobs — Auto's next rung prepared before it is applied: autoapply.js prepare)
   lampCountFor(K) { const bat = this.renderer.battery && this.renderer.batteryCuts && !this.renderer.retro, n = K.lamps; return bat && K.shadows ? Math.min(n, BATTERY_LAMPS) : n; }
-  lampFade() { return this.renderer.battery && this.renderer.batteryCuts && !this.renderer.retro && (this.autoQ?.on() ? !!this.autoQ.gov.knobs().shadows : this.settings.quality !== 'low'); }
+  lampFade() { return this.renderer.battery && this.renderer.batteryCuts && !this.renderer.retro && (this.autoQ?.on() ? !!this.autoQ.gov.knobs().shadows : this.gfxQ() !== 'low'); }
   // what the current preset does, for the benchmark's report
   graphicsConfig() {
     const R = this.renderer, W = this.world;
@@ -2878,8 +2880,16 @@ class Game {
       if (this.hero) this.updateObjective();
     }
     if (changed('quality') || changed('qualityAuto')) {
-      this.applyGraphics();
-      if (was.quality) this.warmGraphics();
+      // WARM-309: a preset picked by hand over another picked by hand is applied once its programs are made (warm309.js),
+      // the preset on show drawn meanwhile; otherwise (Auto, loading, the tests' fixed stepping, no parallel compiling,
+      // `?warm309=old`) at once, the frame held for its programs, as before
+      const W = (this.w309 ??= new PresetWarm(this));
+      const shown = W.job ? W.job.from : was.quality;
+      if (!(was.quality && !s.qualityAuto && !was.qualityAuto && !this.testFreeze && !this.preparing && W.begin(shown, s.quality))) {
+        const pend = !!W.job; W.cancel();
+        this.applyGraphics();
+        if (was.quality || pend) this.warmGraphics();
+      }
     }
     if (changed('res')) this.renderer.setAutoRes(s.res !== 'full');
     if (changed('aa')) this.renderer.setAA(s.aa);   // (RENDER-INV: Settings → Edges; Low always uses FXAA)
@@ -2892,7 +2902,7 @@ class Game {
       this.camRig.cut = retro; // 1997: hard cuts between shots, remaster: glide
       this.env.setFogRange(...(retro ? [18, 72] : [45, 190]));
       this.env.waterU.uWaveAmp.value = retro ? 0.3 : 1;
-      W260.setQuality(s.quality, retro);   // (WATER-260: the 1997 look keeps today's sea)
+      W260.setQuality(this.gfxQ(), retro);   // (WATER-260: the 1997 look keeps today's sea; WARM-309: the preset on show)
     }
     if (changed('camera')) this.camRig.setMode(s.camera);
     if (changed('camDist')) this.camRig.setFollowDistance(s.camDist);   // (CAM-FOLLOW: Follow's distance and height)
@@ -2922,6 +2932,12 @@ class Game {
   saveSettings() { store.set(SET_KEY, this.settingsToStore()); }
   // (QUALITY-294: under `?quality294=old` a saved Balanced runs as High but is stored as Balanced, until a preset is picked)
   settingsToStore() { const s = this.settings; return this.q294Kept && s.quality === 'high' && !s.qualityAuto ? { ...s, quality: 'balanced' } : s; }
+  // WARM-309: the preset whose graphics are on show — while a preset picked by hand waits for its programs (warm309.js), the
+  // one before it — for what reads the preset each frame (the lamps' term, the weather's caps, the sky's dome)
+  gfxQ() { return this.w309?.job?.from ?? this.settings.quality; }
+  // (WARM-309: the waiting preset's programs are made: applied, with the warm-up as before — its hold finds them ready)
+  // (the sky dome's program follows the preset — SKY261.sync, each frame — so it is switched before the warm-up, not after)
+  commit309() { this.applyGraphics(); SKY261.sync?.(this); this.warmGraphics(); }
   // the graphics of the preset chosen by hand, or Auto's knobs (engine/autoapply.js)
   applyGraphics() {
     const s = this.settings;
@@ -3948,6 +3964,8 @@ class Game {
     this.autoQ?.frame(real, this._workMs);
     // (PERF-167 A: the programs of the profile Auto applies next, a little each idle play frame: autoapply.js prepare)
     if (this.autoQ && this.state === 'play' && !this.trans && !this.gfxHold && !this.preparing && !this.background && !this.benching && !this.cutscene) this.autoQ.prepare(this.spareMs(2));
+    // (WARM-309: a preset picked by hand, its programs a few a frame until it is applied: warm309.js)
+    if (this.w309?.job) this.w309.step(this.spareMs(4));
   }
 
   // PERF-HIGH: the CPU time a background job (the map built after an arrival) may take in this frame: what the last
