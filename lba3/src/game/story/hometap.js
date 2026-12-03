@@ -27,7 +27,15 @@ import { touch, handTo } from './reach.js';
 import '../text/thread.js';
 
 
-const YARD = { x: -43.9, z: 74.7 };      // the garden standpipe: across the path from the door, where the lane's pipe ends
+// HOME-TAP (the user, 3.12: "clutter by Twinsen's house: the tap stands in the middle; maybe move it somewhere more
+// sensible"): the garden standpipe stood in the path to the door, 0.9 m from the street sign "Bug St.". Now it stands
+// against the house's front wall by its south corner, below the door (the yellow pot between them), its supply pipe into
+// the wall: the house's water, beside the joint behind the near barrel. Reached from the path as before (facing the wall).
+// (North of the door is the house's heat post and the garden's fence.) Once tried, it gives way to the near barrel when
+// he is about as near the barrel (the barrels step: a shove by hand is the barrel's, tests/tutor-targets.mjs R1.13).
+// `?hometap=old`: where it stood, and no giving way.
+const TAP_OLD = typeof location !== 'undefined' && /[?&]hometap=old\b/.test(location.search);
+const YARD = TAP_OLD ? { x: -43.9, z: 74.7 } : { x: -46.6, z: 75.45 };   // the garden standpipe (the front wall: x -46.9; the door z 76.35–78.05)
 const POOL = { x: -8.0, z: 1.9, r: 0.6, h: 0.44 };   // the catch basin at the foot of the shaft, the cave's frame (interiors.js buildWell): knee high, so a hand reaches its water
 const GROW = { x: -3.0, z: 1.5, r: 0.7 };    // the slate pillar nearest the shaft: the growth is on its west side
 
@@ -54,6 +62,7 @@ export class HomeTap {
       add(new THREE.CylinderGeometry(0.02, 0.026, 0.08, 8), brass, 0.2, 0.88, 0);
       add(new THREE.CylinderGeometry(0.055, 0.055, 0.03, 10), brass, 0, 1.045, 0);   // (the handle: its top at 1.06 m, where the set-down hand comes down on it)
       add(new THREE.CylinderGeometry(0.13, 0.1, 0.22, 10, 1, true), tin, 0.2, 0.11, 0).material.side = THREE.DoubleSide;
+      if (!TAP_OLD) { add(new THREE.CylinderGeometry(0.026, 0.026, 0.36, 8), brass, -0.16, 0.22, 0, 0, Math.PI / 2); add(new THREE.CylinderGeometry(0.04, 0.04, 0.05, 8), brass, -0.02, 0.22, 0, 0, Math.PI / 2); }   // (HOME-TAP: its supply, from the wall into the riser's foot, a collar)
       mergeStatic(grp, { recolor: false });
       g.physics.add({ type: 'cyl', x: YARD.x, z: YARD.z, r: 0.2, top: gy + 1.05, noStand: true, seeThrough: true });
       // (its water, once the houses' line is open again: chapter 2, story/pumpline.js)
@@ -125,9 +134,10 @@ export class HomeTap {
     const g = this.game, P = this.parts.house, Y = this.parts.yard;
     if (this.on && g.room?.id === 'house' && P) consider(dist(P.tap.x, P.tap.z), 1.45, { kind: 'h_tap', label: 'p_tap' });
     // the garden standpipe: his hand on it (from the path; not from the other side of the lane's pipe)
-    if (this.on && !g.room && Y && Math.abs(g.hero.pos.y - Y.y) < 0.6) consider(dist(Y.x, Y.z), 1.5, { kind: 'h_yard', label: 'p_tap' });
-    // (TUT-MYSTERY: the near barrel, until the ball has knocked it aside: a shove by hand is a reasonable try)
     const Rb = this.parts.barrel;
+    const yieldTap = !TAP_OLD && this.f.pr_yard && Rb && !Rb.aside && Y && dist(Rb.x0, Rb.z0) < dist(Y.x, Y.z) + 0.6;   // (HOME-TAP: tried already, the barrel beside it is his)
+    if (this.on && !g.room && Y && !yieldTap && Math.abs(g.hero.pos.y - Y.y) < 0.6) consider(dist(Y.x, Y.z), 1.5, { kind: 'h_yard', label: 'p_tap' });
+    // (TUT-MYSTERY: the near barrel, until the ball has knocked it aside: a shove by hand is a reasonable try)
     if (this.on && !g.room && Rb && !Rb.aside) consider(dist(Rb.x0, Rb.z0), 1.35, { kind: 'h_barrel', label: 'p_look' });
     const C = this.parts.cave;
     if (this.on && C && g.room === C.R) {
