@@ -19,6 +19,7 @@ import { crystalMats, gemGeo } from './crystallook.js';
 import { Plume } from '../engine/softfx.js';
 import { ctex, cached, bbox, cyl, lathe, Batch, rod, frame, tint } from './kit.js';
 import { AWNING317, KNOB_IN, knobGeo, capGeo, capH, site } from './fittings.js';   // (AWNING-317: the poles' and posts' fittings)
+import { SWEEP318 } from '../engine/sweep318.js';
 
 // ---------------------------------------------------------------- shared vertex-coloured materials
 export const PAINT = () => cached('dpPaint', () => new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.8, vertexColors: true }));
@@ -428,11 +429,13 @@ export function dressPost(ctx, POST) {
   // one mesh, vertex-coloured
   const off = { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 };
   const ringM = cached('boreRingM', () => new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.8, vertexColors: true, ...off }));
-  const ringG = cached('boreRingG', () => {
+  const ringG = cached('boreRingG' + (SWEEP318 ? '' : '-old'), () => {
     const a = new THREE.RingGeometry(3.1, 3.4, 40).rotateX(-Math.PI / 2), b = new THREE.RingGeometry(2.7, 2.8, 40).rotateX(-Math.PI / 2);
     const lane = new THREE.PlaneGeometry(1.0, 0.16).rotateX(-Math.PI / 2);
     const parts = [[tint(a, '#f2c230'), 42, -18], [tint(b, '#2a2a2a'), 42, -18]];
-    for (let k = 0; k < 9; k++) parts.push([tint(lane, '#f4f0e4'), 28.6 + k * 1.5, -21]);
+    // (SWEEP-318: the ninth dash lay across the yellow ring, in its plane with the same offset: they fought; the lane now
+    //  ends at the ring. ?sweep318=old: nine)
+    for (let k = 0; k < (SWEEP318 ? 8 : 9); k++) parts.push([tint(lane, '#f4f0e4'), 28.6 + k * 1.5, -21]);
     const pos = [], nor = [], colr = [], uv = [], idx = []; let vo = 0;
     for (const [g, gx, gz] of parts) {
       const P = g.attributes.position, N = g.attributes.normal, C = g.attributes.color, U = g.attributes.uv;

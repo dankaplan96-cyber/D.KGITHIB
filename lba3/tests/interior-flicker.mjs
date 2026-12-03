@@ -26,6 +26,21 @@
 // finding with its coordinates. SPOTS=room@x,z;...: extra render views from those room-local floor spots, with pictures.
 // NOFIT=1: the render check without the depth fit (src/engine/roomdepth.js off).
 // The game is set to chapter 1 by its flags: Zoé home at the kitchen sink (her spot), as the user saw her.
+// SWEEP-318 (docs/lba-maturity/SWEEP-318.md): the same scan outdoors and the depth rule for see-through layers.
+//   OUTDOOR=1   Citadel and every outdoor region instead of the rooms (ROOMS=citadel,zeelich,... picks some). Sight:
+//               from the play camera's directions (8 headings at the Follow and the LBA view's tilts, 25 m), not a
+//               room camera. Threshold: the depth step at 40 m with the camera's own near plane (0.1 m: the LBA view,
+//               films) over how squarely the face is seen, 0.5 … 3 mm. The render check stands him on the ground by
+//               each cluster and draws with the 0.1 m near plane, its jitter the near plane alone 5 % on (a lens
+//               move shifts far edges outdoors). (4) is for rooms only.
+//   The pair rule (both modes): a layer that writes no depth (a decal, a pool, a glow, a blob, water) against a surface
+//   that does is a depth fight like any other (it is depth-tested against it). Two layers that both write no depth
+//   cannot fight: additive ones are skipped (their sum is the same in any order); two normal-blended ones are listed as
+//   "sort" (their order can swap as the camera moves; never a FAIL). A pair with a polygon offset of 1 or more is
+//   listed as "offset" (it was skipped unlisted before; never a FAIL), unless both sides carry the same offset (it
+//   cancels: a depth pair). Only "depth" clusters FAIL.
+//   STATE=night|ch<N>: the sky pinned at night (lightspec.js __ls.sky.pin: the lamps' and windows' night layers) or
+//   chapter N set by its flags before the scan (a later state's objects).
 // Automated runtime only (SwiftShader, headless Chromium).
 import { launch, open, menu, checker } from './lib/boot.mjs';
 import fs from 'node:fs';
@@ -35,8 +50,8 @@ const { browser, context, page, errs } = await launch({ width: 960, height: 540 
 // ATTR=1 (report only): each drawn part named by where it was drawn — a small recorder in props.js's / kit.js's hooks
 // (globalThis.__PLACE_REC, as tests/place-scan.mjs uses them) keeps each part's box in its group and the call sites
 // above the Kit; a finding's part is matched to it by its box. Nothing in the game changes with it but the cost.
-if (process.env.ATTR) await context.addInitScript(() => {
-  const L = new Map();
+if (process.env.ATTR) await context.addInitScript((AD) => {   // (SWEEP-318: ATTR_DEPTH=n call sites kept, 4 by default)
+  const L = new Map(); Error.stackTraceLimit = Math.max(Error.stackTraceLimit, 8 + AD);
   const R = (globalThis.__PLACE_REC = { open: () => null, close() {}, merged() {}, tagN: 0, parts: L });
   const rec = (group, geo, m) => {
     if (!group) return;
@@ -46,12 +61,12 @@ if (process.env.ATTR) await context.addInitScript(() => {
     for (let c = 0; c < 8; c++) { const x = c & 1 ? b.max.x : b.min.x, y = c & 2 ? b.max.y : b.min.y, z = c & 4 ? b.max.z : b.min.z;
       const w = [e[0] * x + e[4] * y + e[8] * z + e[12], e[1] * x + e[5] * y + e[9] * z + e[13], e[2] * x + e[6] * y + e[10] * z + e[14]];
       for (let i = 0; i < 3; i++) { lo[i] = Math.min(lo[i], w[i]); hi[i] = Math.max(hi[i], w[i]); } }
-    const st = String(new Error().stack).split('\n').slice(3, 9).map((l) => { const q = /at (?:([\w$.<>]+) \()?.*?\/([\w.-]+\.m?js):(\d+)/.exec(l); return q ? `${q[1] || '?'}@${q[2]}:${q[3]}` : null; }).filter(Boolean).slice(0, 4).join(' < ');
+    const st = String(new Error().stack).split('\n').slice(3, 5 + AD).map((l) => { const q = /at (?:([\w$.<>]+) \()?.*?\/([\w.-]+\.m?js):(\d+)/.exec(l); return q ? `${q[1] || '?'}@${q[2]}:${q[3]}` : null; }).filter(Boolean).slice(0, AD).join(' < ');
     let l = L.get(group); if (!l) L.set(group, (l = [])); l.push({ lo, hi, st });
   };
   R.add = (kit, geo, m) => rec(kit.group, geo, m);
   R.bpart = (batch, geo, m) => rec(batch.parent, geo, m);
-});
+}, +(process.env.ATTR_DEPTH || 4));
 const ev = (f, a) => page.evaluate(f, a);
 const SHOTS = process.env.SHOTS || null; if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
 const ONLY = process.env.ROOMS ? process.env.ROOMS.split(',') : null;
@@ -60,7 +75,7 @@ const FAIL_M2 = 0.02;
 const SPOTS = {};
 for (const e of (process.env.SPOTS || '').split(';').filter(Boolean)) { const [id, xz] = e.split('@'); (SPOTS[id] ??= []).push(xz.split(',').map(Number)); }
 
-await open(page, '?nocine'); await menu(page, 'new');
+await open(page, '?nocine' + (process.env.QUERY || '')); await menu(page, 'new');   // (SWEEP-318: QUERY=&sweep318=old)
 // chapter 1 (the project) by its flags: Zoé home at the sink (chapter1.js: R.house.npcSpots.zoe), the opening's
 // steps done (no tutorial panel over the picture)
 await ev(async () => {
@@ -73,15 +88,24 @@ await ev(async () => {
   const FL = (window.FL = {});
 
   // ---------------------------------------------------------------- the room's triangles
-  FL.collect = (root) => {
+  // (SWEEP-318: opt.skip, groups left out (Citadel: the rooms); opt.outdoor: foliage cards (alpha-tested instances), the
+  //  sky's and the sea's planes wider than 400 m, and meshes wholly outside opt.bounds left out)
+  FL.collect = (root, opt = {}) => {
     root.updateMatrixWorld(true);
-    const shown = (o) => { for (let p = o; p; p = p.parent) { if (!p.visible) return false; if (p === root) break; } return true; };
+    const shown = (o) => { for (let p = o; p; p = p.parent) { if (!p.visible || opt.skip?.has(p)) return false; if (p === root) break; } return true; };
     const items = [];   // { o, inst, e (16), mats, nTri }
     let n = 0, instSkipped = 0;
-    const _m = new T.Matrix4(), _w = new T.Matrix4();
+    const _m = new T.Matrix4(), _w = new T.Matrix4(), _bb = new T.Box3();
     root.traverse((o) => {
       if (!o.isMesh || o.isSkinnedMesh || o.isBatchedMesh || o.userData.drawBatch || o.userData.shadowProxy || !shown(o)) return;
       const g = o.geometry; if (!g?.attributes?.position) return;
+      if (opt.outdoor) {
+        const m0 = Array.isArray(o.material) ? o.material[0] : o.material;
+        if (o.isSprite || o.name === 'drawBatch' || o.name === 'shadowBatch' || o.name === 'blobBatch' || /spriteBatch|softParticles/.test(o.name)) return;
+        if (o.isInstancedMesh && m0?.alphaTest > 0) return;
+        if (!o.isInstancedMesh) { _bb.setFromObject(o); if (_bb.max.x - _bb.min.x > 400 || _bb.max.z - _bb.min.z > 400) return;
+          const B = opt.bounds; if (B && (_bb.max.x < B.x0 || _bb.min.x > B.x1 || _bb.max.z < B.z0 || _bb.min.z > B.z1)) return; }
+      }
       const nt = (g.index ? g.index.count : g.attributes.position.count) / 3 | 0;
       if (o.isInstancedMesh) {
         if (nt * o.count > 400000) { instSkipped++; return; }
@@ -121,23 +145,32 @@ await ev(async () => {
   };
 
   // ---------------------------------------------------------------- (1) the scan
-  FL.scan = (id, cams, near) => {
-    const R = game.rooms[id], D = FL.collect(R.group), { items, n, P, N, M, V, MT, F } = D;
+  FL.scan = (id, cams, near, opt = {}) => {
+    const R = opt.R || game.rooms[id], D = FL.collect(R.group, opt), { items, n, P, N, M, V, MT, F } = D;
+    const OUT = !!opt.outdoor;
     // the camera's direction (from the room toward the lens) and distance: the room camera is 90 m off, nearly parallel
     const c0 = cams[0];
     let bx0 = Infinity, by0 = Infinity, bz0 = Infinity, bx1 = -Infinity, by1 = -Infinity, bz1 = -Infinity;
     for (let t = 0; t < n; t++) { if (F[t] & 1) continue; for (let v = 0; v < 3; v++) { const x = P[t * 9 + v * 3], y = P[t * 9 + v * 3 + 1], z = P[t * 9 + v * 3 + 2]; if (x < bx0) bx0 = x; if (x > bx1) bx1 = x; if (y < by0) by0 = y; if (y > by1) by1 = y; if (z < bz0) bz0 = z; if (z > bz1) bz1 = z; } }
     const mid = [(bx0 + bx1) / 2, (by0 + by1) / 2, (bz0 + bz1) / 2];
     let vx = c0.x - R.center.x, vy = c0.y - (R.center.y ?? 0), vz = c0.z - R.center.z; const vl = Math.hypot(vx, vy, vz); vx /= vl; vy /= vl; vz /= vl;
-    const camD = vl, dz = (camD * camD) / (near * 16777216);   // (the depth buffer's step there: 24 bits, the near plane's own value)
-    const thr = (t) => { const ny = N[t * 4 + 1]; if (Math.abs(ny) > 0.3) return 0.003; const c = Math.abs(N[t * 4] * vx + ny * vy + N[t * 4 + 2] * vz); return Math.min(0.008, Math.max(0.003, dz / Math.max(c, 0.05))); };
+    // (SWEEP-318 outdoors: the step at D_VIEW m, the far side of the play view, with the camera's own near plane)
+    const D_VIEW = 40, camD = OUT ? D_VIEW : vl, dz = (camD * camD) / (near * 16777216);   // (the depth buffer's step there: 24 bits, the near plane's own value)
+    const thr = OUT ? (t) => Math.min(0.003, Math.max(0.0005, dz / (Math.abs(N[t * 4 + 1]) > 0.3 ? 0.57 : 0.6)))
+      : (t) => { const ny = N[t * 4 + 1]; if (Math.abs(ny) > 0.3) return 0.003; const c = Math.abs(N[t * 4] * vx + ny * vy + N[t * 4 + 2] * vz); return Math.min(0.008, Math.max(0.003, dz / Math.max(c, 0.05))); };
     const QMAX = 0.008;
     const off = (m) => m.depthTest === false || (m.polygonOffset && Math.abs(m.polygonOffsetFactor ?? 0) + Math.abs(m.polygonOffsetUnits ?? 0) >= 1);
+    const nodw = (m) => m.depthWrite === false;   // (SWEEP-318: a layer that writes no depth)
+    // (SWEEP-318 outdoors: the directions the play camera looks from — 8 headings at the Follow view's and the LBA
+    //  view's tilts; a face is a candidate if any of them sees its front)
+    const DIRS = OUT ? [0.61, 0.42].flatMap((p) => [0, 1, 2, 3, 4, 5, 6, 7].map((k) => [Math.cos(p) * Math.sin(k * Math.PI / 4), Math.sin(p), Math.cos(p) * Math.cos(k * Math.PI / 4)])) : null;
+    const facing = (t) => OUT ? DIRS.some((d) => N[t * 4] * d[0] + N[t * 4 + 1] * d[1] + N[t * 4 + 2] * d[2] >= 0.03) : N[t * 4] * vx + N[t * 4 + 1] * vy + N[t * 4 + 2] * vz >= 0.03;
     // planes facing the camera only
     const buckets = new Map();
     for (let t = 0; t < n; t++) {
       if (F[t] & 1) continue;
-      if (N[t * 4] * vx + N[t * 4 + 1] * vy + N[t * 4 + 2] * vz < 0.03) continue;
+      if (!facing(t)) continue;
+      if (OUT && opt.bounds) { const o = t * 9, cx = (P[o] + P[o + 3] + P[o + 6]) / 3, cz = (P[o + 2] + P[o + 5] + P[o + 8]) / 3, B = opt.bounds; if (cx < B.x0 - 1 || cx > B.x1 + 1 || cz < B.z0 - 1 || cz > B.z1 + 1) continue; }
       const key = Math.round(N[t * 4] * 300) + ',' + Math.round(N[t * 4 + 1] * 300) + ',' + Math.round(N[t * 4 + 2] * 300) + ',' + Math.round(N[t * 4 + 3] / 0.02);
       let l = buckets.get(key); if (!l) buckets.set(key, (l = [])); l.push(t);
     }
@@ -184,7 +217,11 @@ await ev(async () => {
       for (const cl of cells.values()) for (let i = 0; i < cl.length; i++) for (let j = i + 1; j < cl.length; j++) {
         const s = cl[i], t = cl[j], pk = s < t ? s * 4194304 + t : t * 4194304 + s; if (seen.has(pk)) continue; seen.add(pk);
         if (N[s * 4] * N[t * 4] + N[s * 4 + 1] * N[t * 4 + 1] + N[s * 4 + 2] * N[t * 4 + 2] < 0.99995) continue;
-        if (off(MT[s]) || off(MT[t])) continue;
+        // (SWEEP-318: the pair's kind — see the header)
+        let kind = 'depth';
+        if (nodw(MT[s]) && nodw(MT[t])) { if (MT[s].blending === T.AdditiveBlending || MT[t].blending === T.AdditiveBlending) continue; kind = 'sort'; }
+        // (an equal offset on both sides cancels: they still fight each other)
+        else if ((off(MT[s]) || off(MT[t])) && !(MT[s].depthTest !== false && MT[t].depthTest !== false && !!MT[s].polygonOffset === !!MT[t].polygonOffset && (MT[s].polygonOffsetFactor || 0) === (MT[t].polygonOffsetFactor || 0) && (MT[s].polygonOffsetUnits || 0) === (MT[t].polygonOffsetUnits || 0))) kind = 'offset';
         let gap = 0, gmin = Infinity; for (let v = 0; v < 3; v++) { const g = N[s * 4] * (P[t * 9 + v * 3] - P[s * 9]) + N[s * 4 + 1] * (P[t * 9 + v * 3 + 1] - P[s * 9 + 1]) + N[s * 4 + 2] * (P[t * 9 + v * 3 + 2] - P[s * 9 + 2]); gap = Math.max(gap, Math.abs(g)); gmin = Math.min(gmin, g); }
         if (gap > QMAX || gap > Math.max(thr(s), thr(t))) continue;
         let poly = proj(s); const pb = projWith(s, t);
@@ -195,7 +232,7 @@ await ev(async () => {
         let cx = 0, cy = 0; for (const q of poly) { cx += q[0]; cy += q[1]; }
         const c2 = [cx / poly.length, cy / poly.length];
         if (same(s, t, c2)) continue;
-        pairs.push({ s, t, ar, gap, q: c2, c: unproj(s, c2), poly: poly.map((q) => unproj(s, q)) });
+        pairs.push({ s, t, ar, gap, q: c2, c: unproj(s, c2), poly: poly.map((q) => unproj(s, q)), kind });
       }
     }
     // the sight rays: every triangle of the room on a grid
@@ -233,6 +270,7 @@ await ev(async () => {
       let seenN = 0;
       for (const q of pts) {
         const ox = q[0] + nx * lift, oy = q[1] + ny * lift, oz = q[2] + nz * lift;
+        if (OUT) { if (DIRS.some((d) => nx * d[0] + ny * d[1] + nz * d[2] >= 0.03 && !hits(ox, oy, oz, d[0], d[1], d[2], Math.min(25, exitLen(ox, oy, oz, d[0], d[1], d[2])), skip))) seenN++; continue; }
         if (cams.some((c) => { let dx = c.x - ox, dy = c.y - oy, dz2 = c.z - oz; const L = Math.hypot(dx, dy, dz2); dx /= L; dy /= L; dz2 /= L; return !hits(ox, oy, oz, dx, dy, dz2, exitLen(ox, oy, oz, dx, dy, dz2), skip); })) seenN++;
       }
       return seenN / pts.length;
@@ -258,7 +296,7 @@ await ev(async () => {
     };
     const cl = new Map();
     for (const p of pairs) {
-      const k2 = Math.round(p.c[0] / 0.6) + ',' + Math.round(p.c[1] / 0.6) + ',' + Math.round(p.c[2] / 0.6) + ',' + Math.round(N[p.s * 4] * 4) + ',' + Math.round(N[p.s * 4 + 1] * 4) + ',' + Math.round(N[p.s * 4 + 2] * 4);
+      const k2 = p.kind + ',' + Math.round(p.c[0] / 0.6) + ',' + Math.round(p.c[1] / 0.6) + ',' + Math.round(p.c[2] / 0.6) + ',' + Math.round(N[p.s * 4] * 4) + ',' + Math.round(N[p.s * 4 + 1] * 4) + ',' + Math.round(N[p.s * 4 + 2] * 4);
       let q = cl.get(k2); if (!q) cl.set(k2, (q = { list: [] })); q.list.push(p);
     }
     const out = [];
@@ -269,7 +307,10 @@ await ev(async () => {
       for (const p of q.list.slice(16)) raw += p.ar;
       if (!shownList.length) continue;
       const p = shownList[0], lc = (v) => v.map((x, i) => r3(x - [R.center.x, 0, R.center.z][i]));
-      out.push({ room: id, m2: r3(m2), raw: r3(raw), at: p.c.map(r3), local: lc(p.c), n: [N[p.s * 4], N[p.s * 4 + 1], N[p.s * 4 + 2]].map((v) => Math.round(v * 100) / 100), gapMm: Math.round(p.gap * 10000) / 10,
+      // (SWEEP-318: the distance from the lens past which this gap is under one depth step at the 0.1 m near plane,
+      //  seen squarely: nearer, the depth buffer still tells the two apart)
+      const fightM = p.gap > 0 ? Math.round(Math.sqrt(p.gap * near * 16777216)) : 0;
+      out.push({ room: id, kind: p.kind, fightM, m2: r3(m2), raw: r3(raw), at: p.c.map(r3), local: lc(p.c), n: [N[p.s * 4], N[p.s * 4 + 1], N[p.s * 4 + 2]].map((v) => Math.round(v * 100) / 100), gapMm: Math.round(p.gap * 10000) / 10,
         a: desc(p.s, p.q), b: desc(p.t, p.q), polys: shownList.slice(0, 16).map((x) => x.poly.map((v) => v.map(r3))) });
     }
     out.sort((a, b) => b.m2 - a.m2);
@@ -299,15 +340,18 @@ await ev(async () => {
   const W = () => gl.drawingBufferWidth, H = () => gl.drawingBufferHeight;
   const grab = () => { G.renderer.render(); const w = W(), h = H(), b = new Uint8Array(w * h * 4); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, b); return b; };
   const DIFF = 12;
-  FL.renderDiff = (polys, wantShot) => {
+  // (SWEEP-318 nearOnly, outdoors: the near plane alone 5 % on — the depth mapping changes, no pixel moves; the lens
+  //  move above shifts far edges by up to a pixel when the view spans 10 … 200 m)
+  FL.renderDiff = (polys, wantShot, nearOnly = false) => {
     const cam = G.camera, n0 = cam.near, f0 = cam.fov, p0 = cam.position.clone();
     const A = grab(), A2 = grab();
     // the jitter: the lens 2 cm in along its axis with the view angle opened to match at the focus (the picture moves
     // by a few hundred-thousandths of a pixel: no edge changes), the near plane 2 % on — only the depths change
     const fwd = new T.Vector3(); cam.getWorldDirection(fwd);
     const d = G.camRig.look ? cam.position.distanceTo(G.camRig.look) : 90;
-    cam.position.addScaledVector(fwd, 0.02); cam.near = n0 * 1.02;
-    cam.fov = (2 * Math.atan(Math.tan((f0 * Math.PI) / 360) * d / (d - 0.02)) * 180) / Math.PI;
+    if (nearOnly) cam.near = n0 * 1.05;
+    else { cam.position.addScaledVector(fwd, 0.02); cam.near = n0 * 1.02;
+      cam.fov = (2 * Math.atan(Math.tan((f0 * Math.PI) / 360) * d / (d - 0.02)) * 180) / Math.PI; }
     cam.updateProjectionMatrix(); cam.updateMatrixWorld();
     const B = grab();
     cam.position.copy(p0); cam.near = n0; cam.fov = f0; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
@@ -364,12 +408,88 @@ await ev(async () => {
 // NOFIT=1: the render check with the camera's own near plane in rooms (engine/roomdepth.js off): what the geometry
 // fixes alone do, as before FLICKER-142's depth fit (the (4) check still measures the fit itself)
 if (process.env.NOFIT) await ev(async () => { (await import(location.origin + '/src/engine/roomdepth.js')).ROOM_DEPTH.on = false; });
-const all = await ev(() => [...game.regions.of.keys()].filter((id) => { const c = game.regions.centreOf(id); return c && !c.outdoor; }));
-const rooms = ONLY ? ONLY.filter((r) => all.includes(r)) : all;
-if (ONLY) for (const r of ONLY) if (!all.includes(r)) console.log('NOT A ROOM ' + r);
-console.log(`rooms registered (not outdoor): ${all.length}; scanned here: ${rooms.length}`);
+const OUTDOOR = !!process.env.OUTDOOR;
+// (SWEEP-318: STATE=night — the clock at 22:00, the street lamps' and windows' night layers on; STATE=chN — the
+//  chapter N by its flags, as the opening sets chapter 1)
+if (process.env.STATE) await ev((st) => {
+  const G = game;
+  if (st === 'night') { window.__ls.sky.pin('night'); for (let i = 0; i < 6; i++) G.step(0.1); return; }
+  const m = /^ch(\d+)$/.exec(st); if (!m) return;
+  const ci = +m[1]; Object.assign(G.flags, { chapter: ci, chapterKey: G.story.chapters[ci]?.key }); G.story.refreshCast?.(); P.settle();
+}, process.env.STATE);
+// (SWEEP-318: Citadel in four quarters — the whole town is ~1.9 M triangles — then every outdoor region)
+const CIT = { x0: -206, x1: 54, z0: -114, z1: 146 }, CQ = [];
+for (const [i, j] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const w = (CIT.x1 - CIT.x0) / 2, d = (CIT.z1 - CIT.z0) / 2; CQ.push({ id: `citadel${i}${j}`, tile: { x0: CIT.x0 + i * w, x1: CIT.x0 + (i + 1) * w, z0: CIT.z0 + j * d, z1: CIT.z0 + (j + 1) * d } }); }
+const all = OUTDOOR ? [...CQ.map((q) => q.id), ...await ev(() => [...game.regions.of.keys()].filter((id) => game.regions.centreOf(id)?.outdoor))]
+  : await ev(() => [...game.regions.of.keys()].filter((id) => { const c = game.regions.centreOf(id); return c && !c.outdoor; }));
+const rooms = ONLY ? ONLY.flatMap((r) => r === 'citadel' && OUTDOOR ? CQ.map((q) => q.id) : [r]).filter((r) => all.includes(r)) : all;
+if (ONLY) for (const r of ONLY) if (!all.includes(r) && !(OUTDOOR && r === 'citadel')) console.log('NOT A ' + (OUTDOOR ? 'PLACE ' : 'ROOM ') + r);
+console.log(`${OUTDOOR ? 'outdoor areas (Citadel in quarters)' : 'rooms registered (not outdoor)'}: ${all.length}; scanned here: ${rooms.length}`);
 const res = [], failedRooms = [], depthBad = [];
+// (SWEEP-318) one outdoor area: the scan, then the render check from the ground by its largest clusters
+async function outdoorArea(id) {
+  const tile = CQ.find((q) => q.id === id)?.tile || null;
+  const r = await ev(async ({ id, tile }) => {
+    const G = game;
+    let R, opt;
+    const hasBone = (o) => { for (let p = o.parent; p; p = p.parent) if (p.isBone || p.isSkinnedMesh) return true; return false; };
+    if (tile) {
+      if (G.room) G.exitRoom({ x: (tile.x0 + tile.x1) / 2, z: (tile.z0 + tile.z1) / 2, a: 0 }, true, true);
+      for (let i = 0; i < 6; i++) G.step(0.05);
+      if (G.room) return { id, err: 'not outdoors' };
+      const skip = new Set(Object.values(G.rooms).map((q) => q.group).filter(Boolean));
+      G.scene.traverse((o) => { if (o.isMesh && hasBone(o)) skip.add(o); });
+      R = { group: G.scene, center: { x: (tile.x0 + tile.x1) / 2, y: 0, z: (tile.z0 + tile.z1) / 2 } };
+      opt = { outdoor: true, skip, bounds: tile, R };
+    } else {
+      const Q = G.regions.ensure(id, 'flicker'); if (!Q) return { id, err: 'not built' };
+      G.enterRoom(id, null, true, true); G.step(0.1); G.step(0.1);
+      if (G.room !== Q) return { id, err: 'not entered' };
+      const skip = new Set(); Q.group.traverse((o) => { if (o.isMesh && hasBone(o)) skip.add(o); });
+      R = { group: Q.group, center: Q.center ?? { x: G.hero.pos.x, y: 0, z: G.hero.pos.z } }; opt = { outdoor: true, R, skip };
+    }
+    const h = G.hero, cams = [{ x: h.pos.x + 6, y: h.pos.y + 8, z: h.pos.z + 6 }];
+    const t0 = performance.now();
+    const S = FL.scan(id, cams, 0.1, opt);
+    return { id, sp0: { x: h.pos.x, z: h.pos.z }, ms: Math.round(performance.now() - t0), ...S };
+  }, { id, tile }).catch((e) => ({ id, err: e.message.slice(0, 300) }));
+  if (r.err) { failedRooms.push(r); console.log('PLACE ' + JSON.stringify({ id, err: r.err })); res.push(r); return; }
+  const want = !!SHOTS && r.findings.some((f) => f.kind === 'depth' && f.m2 >= FAIL_M2);
+  const views = await ev(({ findings, want, extra }) => {
+    const G = game, h = G.hero, PH = G.physics, out = [], left = findings.map((f, i) => i).filter((i) => findings[i].kind === 'depth');
+    const cam = G.camera, inView = (p) => { const v = new (cam.position.constructor)(p[0], p[1], p[2]).project(cam); return Math.abs(v.x) < 0.85 && Math.abs(v.y) < 0.85 && v.z < 1; };
+    const shoot = (f, why) => {
+      // he stands 2.5 m from the cluster, on the ground there, facing it; the play camera settles; the 0.1 m near plane
+      const ang = [0, 1.57, 3.14, -1.57].find((a) => { const x = f.at[0] + Math.sin(a) * 2.5, z = f.at[2] + Math.cos(a) * 2.5, y = PH.groundAt(x, z, f.at[1] + 4); return Number.isFinite(y) && Math.abs(y - f.at[1]) < 4; }) ?? 0;
+      const x = f.at[0] + Math.sin(ang) * 2.5, z = f.at[2] + Math.cos(ang) * 2.5, y = PH.groundAt(x, z, f.at[1] + 4);
+      h.pos.set(x, Number.isFinite(y) ? y : f.at[1], z); h.vy = 0; h.onGround = true; h.angle = ang + Math.PI;
+      G.camRig.snap(); for (let i = 0; i < 4; i++) G.camRig.update(1 / 60, h.pos, h.angle, false, null);
+      cam.near = 0.1; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+      const idx = findings.map((f, i) => i).filter((i) => findings[i].kind === 'depth' && inView(findings[i].at));
+      const d = FL.renderDiff(idx.map((i) => findings[i].polys), want, true);
+      out.push({ why, at: [Math.round(x * 100) / 100, Math.round(z * 100) / 100], idx, ...d });
+      for (const i of idx) { const k = left.indexOf(i); if (k >= 0) left.splice(k, 1); }
+    };
+    for (const [x, z, y] of extra) shoot({ at: [x, y ?? PH.groundAt(x, z, 400), z] }, 'spot');
+    let k = 0;
+    while (left.length && k++ < 6) { const i = left[0]; shoot(findings[i], 'cluster ' + i); if (left[0] === i) left.shift(); }
+    return out;
+  }, { findings: r.findings, want: want || !!SPOTS[id], extra: SPOTS[id] || [] }).catch((e) => [{ err: e.message.slice(0, 300) }]);
+  r.views = views.map((v) => ({ ...v, shot: undefined }));
+  for (const [vi, v] of views.entries()) {
+    if (v.err) { console.log('  render error', v.err); continue; }
+    v.idx.forEach((fi, j) => { const f = r.findings[fi]; f.seenPx = Math.max(f.seenPx || 0, v.per[j].px); f.screenPx = Math.max(f.screenPx || 0, v.per[j].inside); });
+    if (v.shot) for (const k of ['plain', 'diff']) fs.writeFileSync(path.join(SHOTS, `${id}-${vi}-${k}.png`), Buffer.from(v.shot[k].split(',')[1], 'base64'));
+  }
+  const fail = r.findings.filter((f) => f.kind === 'depth' && f.m2 >= FAIL_M2);
+  console.log('PLACE ' + JSON.stringify({ id, ms: r.ms, tris: r.tris, meshes: r.meshes, pairs: r.pairs, clusters: r.findings.length, fail: fail.length,
+    render: r.views.map((v) => v.err ? { err: v.err } : { why: v.why, at: v.at, changed: v.changed, noise: v.noise }), instSkipped: r.instSkipped || undefined }));
+  for (const f of r.findings) console.log(`  ${f.kind !== 'depth' ? f.kind.padEnd(7) : f.m2 >= FAIL_M2 ? 'FLICKER' : 'small  '} ${id} ${f.m2} m² (raw ${f.raw}) gap ${f.gapMm} mm (fights past ${f.fightM} m) at ${f.at.join(', ')} n ${f.n.join(',')} | ${f.a} | ${f.b}${f.seenPx != null ? ` | render: ${f.seenPx} of ${f.screenPx} px changed` : ''}`);
+  for (const f of r.findings) delete f.polys;
+  res.push(r);
+}
 for (const id of rooms) {
+  if (OUTDOOR) { await outdoorArea(id); continue; }
   const r = await ev(async ({ id }) => {
     const G = game, R = G.regions.ensure(id, 'flicker');
     if (!R) return { id, err: 'not built' };
@@ -438,31 +558,33 @@ for (const id of rooms) {
     v.idx.forEach((fi, j) => { const f = r.findings[fi]; f.seenPx = Math.max(f.seenPx || 0, v.per[j].px); f.screenPx = Math.max(f.screenPx || 0, v.per[j].inside); });
     if (v.shot) for (const k of ['plain', 'diff']) fs.writeFileSync(path.join(SHOTS, `${id}-${vi}-${k}.png`), Buffer.from(v.shot[k].split(',')[1], 'base64'));
   }
-  const fail = r.findings.filter((f) => f.m2 >= FAIL_M2);
+  const fail = r.findings.filter((f) => f.kind === 'depth' && f.m2 >= FAIL_M2);
   const dOk = r.depth.box && !r.depth.outside.length && r.depth.headD > r.depth.nearClose * 1.5 && r.depth.nearIso > 10 && r.depth.nearFar <= r.depth.base + 1e-6;
   if (!dOk) depthBad.push({ id, ...r.depth });
   console.log('ROOM ' + JSON.stringify({ id, depthFit: r.depth, tris: r.tris, meshes: r.meshes, camD: r.camD, near: r.near, depthStepMm: r.dzMm, pairs: r.pairs, clusters: r.findings.length, fail: fail.length,
     render: r.views.map((v) => v.err ? { err: v.err } : { why: v.why, at: v.at, changed: v.changed, noise: v.noise, unowned: v.others.map((o) => o.px + 'px@' + o.box.join(',')) }), instSkipped: r.instSkipped || undefined }));
-  for (const f of r.findings) console.log(`  ${f.m2 >= FAIL_M2 ? 'FLICKER' : 'small  '} ${id} ${f.m2} m² (raw ${f.raw}) gap ${f.gapMm} mm at local ${f.local.join(', ')} n ${f.n.join(',')} | ${f.a} | ${f.b}${f.seenPx != null ? ` | render: ${f.seenPx} of ${f.screenPx} px changed` : ''}`);
+  for (const f of r.findings) console.log(`  ${f.kind !== 'depth' ? f.kind.padEnd(7) : f.m2 >= FAIL_M2 ? 'FLICKER' : 'small  '} ${id} ${f.m2} m² (raw ${f.raw}) gap ${f.gapMm} mm at local ${f.local.join(', ')} n ${f.n.join(',')} | ${f.a} | ${f.b}${f.seenPx != null ? ` | render: ${f.seenPx} of ${f.screenPx} px changed` : ''}`);
   for (const f of r.findings) delete f.polys;
   res.push(r);
 }
 if (process.env.REPORT) fs.writeFileSync(process.env.REPORT, JSON.stringify(res, null, 1));
-const fails = res.flatMap((r) => (r.findings || []).filter((f) => f.m2 >= FAIL_M2));
-const small = res.flatMap((r) => (r.findings || []).filter((f) => f.m2 < FAIL_M2));
+const fails = res.flatMap((r) => (r.findings || []).filter((f) => f.kind === 'depth' && f.m2 >= FAIL_M2));
+const small = res.flatMap((r) => (r.findings || []).filter((f) => f.kind === 'depth' && f.m2 < FAIL_M2));
+// (SWEEP-318: the pairs that cannot fight in depth, listed: two normal-blended layers (their order), a polygon offset)
+const sorts = res.flatMap((r) => (r.findings || []).filter((f) => f.kind === 'sort')), offs = res.flatMap((r) => (r.findings || []).filter((f) => f.kind === 'offset'));
 const confirmed = fails.filter((f) => f.seenPx > 0).length;
 // (a long thin seam is cut into many small 0.6 m clusters: the same two pieces' clusters in a room, summed, listed when
 //  they come to 0.02 m² or more — not judged; FLICKER-142.md)
 const strip = (d) => d.replace(/ \{.*\}/, '').replace(/ part \d+/, '');
 const seams = new Map();
-for (const r of res) for (const f of r.findings || []) { if (f.m2 >= FAIL_M2) continue; const k = r.id + ' | ' + [strip(f.a), strip(f.b)].sort().join(' | '); const q = seams.get(k) || { m2: 0, n: 0 }; q.m2 += f.m2; q.n++; seams.set(k, q); }
+for (const r of res) for (const f of r.findings || []) { if (f.kind !== 'depth' || f.m2 >= FAIL_M2) continue; const k = r.id + ' | ' + [strip(f.a), strip(f.b)].sort().join(' | '); const q = seams.get(k) || { m2: 0, n: 0 }; q.m2 += f.m2; q.n++; seams.set(k, q); }
 const longSeams = [...seams].filter(([, q]) => q.m2 >= FAIL_M2).sort((a, b) => b[1].m2 - a[1].m2);
 for (const [k, q] of longSeams) console.log(`  seam    ${(Math.round(q.m2 * 1000) / 1000)} m² in ${q.n} small clusters: ${k}`);
 console.log(`small clusters of one pair of pieces summing to ${FAIL_M2} m² or more (listed, not judged): ${longSeams.length}`);
-console.log(`clusters: ${fails.length} of ${FAIL_M2} m² or more (${confirmed} seen flickering in the render check), ${small.length} smaller (listed)`);
-check(`(3) every interior room built, entered and scanned (${res.length - failedRooms.length} of ${rooms.length}${ONLY ? '' : `; registered ${all.length}`})`, failedRooms.length === 0 && (ONLY || rooms.length === all.length), failedRooms.map((r) => ({ id: r.id, err: r.err })));
-check(`(4) the depth range fitted to each room: his floor (and 2.5 m over it) well beyond the near plane from every room camera position, the near plane far out from the room camera (> 10 m), a lens 2 m from his head (a close-up) clear of its near plane, a lens over Citadel with its own (${res.length - failedRooms.length - depthBad.length} of ${res.length - failedRooms.length})`, depthBad.length === 0, depthBad.slice(0, 8));
-checkVisual(`(1) no visible z-fighting in any room (same-facing faces within the depth step, ${FAIL_M2} m² or more, seen from the room camera): ${fails.length}; smaller, listed: ${small.length}`, fails.length === 0,
+console.log(`clusters: ${fails.length} of ${FAIL_M2} m² or more (${confirmed} seen flickering in the render check), ${small.length} smaller (listed); not depth fights (listed): ${sorts.length} sort, ${offs.length} offset`);
+check(`(3) every ${OUTDOOR ? 'outdoor area' : 'interior room'} built, entered and scanned (${res.length - failedRooms.length} of ${rooms.length}${ONLY ? '' : `; registered ${all.length}`})`, failedRooms.length === 0 && (ONLY || rooms.length === all.length), failedRooms.map((r) => ({ id: r.id, err: r.err })));
+if (!OUTDOOR) check(`(4) the depth range fitted to each room: his floor (and 2.5 m over it) well beyond the near plane from every room camera position, the near plane far out from the room camera (> 10 m), a lens 2 m from his head (a close-up) clear of its near plane, a lens over Citadel with its own (${res.length - failedRooms.length - depthBad.length} of ${res.length - failedRooms.length})`, depthBad.length === 0, depthBad.slice(0, 8));
+checkVisual(`(1) no visible z-fighting in any ${OUTDOOR ? 'outdoor area' : 'room'} (same-facing faces within the depth step, ${FAIL_M2} m² or more, seen from the ${OUTDOOR ? 'play' : 'room'} camera): ${fails.length}; smaller, listed: ${small.length}`, fails.length === 0,
   fails.slice(0, 12).map((f) => ({ room: f.room, m2: f.m2, gapMm: f.gapMm, local: f.local, a: f.a, b: f.b, renderPx: f.seenPx })));
 await browser.close();
 process.exit(done(errs) ? 1 : 0);

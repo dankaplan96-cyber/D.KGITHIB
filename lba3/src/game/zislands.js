@@ -1847,6 +1847,7 @@ function buildIsland0(scene, physics, name, L, at) {
   // boxes their faces shared planes and z-fought. Each is lifted 0–16 mm by its own fixed amount, a wall also a hair
   // thinner, so no two share a plane; what they collide with is unchanged)
   const jy = (o) => (((o.body * 7 + Math.round(o.x * 13 + o.z * 17 + o.y * 29)) % 8 + 8) % 8) * 0.003;
+  const railPosts = [];   // (SWEEP-318: the island's railing posts drawn so far — one post where two lengths meet)
   const landFrac = (o) => { let n = 0, t = 0; for (const a of [-0.4, 0, 0.4]) for (const b of [-0.4, 0, 0.4]) { t++; if (raw(o.x + a * o.sx, o.z + b * o.sz) != null) n++; } return n / t; };
   // (OTR-VARIETY: the ends of Otringal's yard-wall lengths; where one ends with no other meeting it, a gate pier)
   // KNARTAS-LEDGE (island-doors: Quill's office on Knartas stands on a ledge 2.5 m over the quay's middle arm; the ground
@@ -2261,7 +2262,7 @@ function buildIsland0(scene, physics, name, L, at) {
       case 'fence': {
         if (S.fence === 'rail') {   // (ZEELICH-2: Otringal's railings, props-esmer.js railing; the same collider)
           const al = ex > ez, h = Math.min(o.sy, 1.3), P = new EP.Place(B, o.x + (al ? 0 : jy(o)), y0, o.z + (al ? jy(o) : 0), al ? 0 : Math.PI / 2);
-          EP.railing(P, { len: al ? ex : ez, h, hazard: o.body === 50 });
+          EP.railing(P, { len: al ? ex : ez, h, hazard: o.body === 50, posts: railPosts });
           small({ type: 'box', x: o.x, z: o.z, hw: Math.max(0.12, ex / 2), hd: Math.max(0.12, ez / 2), top: y0 + h, noStand: true });
           break;
         }

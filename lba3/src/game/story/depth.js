@@ -42,6 +42,7 @@ import { tm } from '../kit.js';
 import { revealBeat } from './revealcam.js';
 import '../text/depth.js';
 import { Wave5 } from './wave5.js';   // (WAVE5 H-12, H-13, H-14: story/wave5.js, asked through this module)
+import { SWEEP318 } from '../../engine/sweep318.js';
 
 // ---------------------------------------------------------------- ISL-1's layout (the room's frame: ihomes.js IH.frame)
 const GEM_ROOM = roomOf('knartas-28-29');
@@ -444,7 +445,7 @@ export class Depth extends ChapterBase {
     const turn = new THREE.Group(); turnBase.add(turn);
     const stone = MM.stone('#d8d0c4'), dark = MM.stone('#5a524a');
     const block = new THREE.Mesh(rbox(B * 2, y1 - y0, B * 2, 0.05), stone); block.position.y = (y0 + y1) / 2; block.castShadow = true; turn.add(block);
-    const band = new THREE.Mesh(rbox(B * 2 + 0.06, 0.08, B * 2 + 0.06, 0.02), stone); band.position.y = y1 - 0.04; turn.add(band);
+    const band = new THREE.Mesh(rbox(B * 2 + 0.06, 0.08, B * 2 + 0.06, 0.02), stone); band.position.y = SWEEP318 ? y1 - 0.043 : y1 - 0.04; turn.add(band);   // (SWEEP-318: the band's top was the block's top; 3 mm under it)
     const panels = [];
     WAY_CARVE.forEach((c, k) => {
       const face = new THREE.Group(); face.rotation.y = k * Math.PI / 2; turn.add(face);

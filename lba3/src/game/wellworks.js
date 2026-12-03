@@ -11,6 +11,9 @@
 import * as THREE from 'three';
 import { Kit, MAT, M, rbox, cyl, sphere, torus, lathe, canvasTex } from './props.js';
 import { crystalShell, crystalCore, growCrystal } from './crystallook.js';
+import { SWEEP318 } from '../engine/sweep318.js';
+// (SWEEP-318: pieces that shared a face with a neighbour are set back 1 cm (S1) or stand 1 cm proud of it; ?sweep318=old)
+const S1 = SWEEP318 ? 0.01 : 0;
 
 // CH1-291 (the user on v205: "the third crystal doesn't work properly at the end of chapter 1"): the fixes at the well's
 // end (interiors.js the vein's block, story/well71.js, story/prologue.js); ?ch1291=old: as before
@@ -101,11 +104,11 @@ export function buildWellWorks(B, R, { slate1, iron, rockTip }) {
   k.add(rbox(1.0, 1.1, 7 - A.z1, 0.06), slate1, wx, 0.55, (A.z1 + 7) / 2, 0, { jit: true });
   k.add(rbox(1.1, 0.12, 7 - A.z1, 0.04), MAT.rubble('slate'), wx, 1.15, (A.z1 + 7) / 2);
   const aw = (A.z1 - A.z0) / 2;
-  k.add(rbox(1.0, 1.4, 0.45, 0.06), slate1, wx, 0.7, A.z1 + 0.22);
+  k.add(rbox(1.0 + 2 * S1, 1.4, 0.45, 0.06), slate1, wx, 0.7, A.z1 + 0.22);   // (SWEEP-318: the pier 1 cm proud of the low wall's faces)
   // the low arch: a ring of dressed stone springing from the two piers, a keystone at its crown
   k.add(torus(aw + 0.08, 0.26, 8, 18, Math.PI), MAT.stone('slate', 1.4), wx, 1.1, A.z, Math.PI / 2, { sz: 1.9 });
   k.add(rbox(1.05, 0.5, 0.36, 0.05), MAT.stone('slate', 1.4), wx, 1.1 + aw + 0.12, A.z);
-  k.add(rbox(1.0, 1.1, 0.4, 0.05), slate1, wx, 0.55, A.z0 - 0.05);
+  k.add(rbox(1.0 + 2 * S1, 1.1, 0.4, 0.05), slate1, wx, 0.55, A.z0 - 0.05);   // (SWEEP-318: 1 cm proud of the tall wall's faces)
   col(WL.wallA.x0, WL.wallA.x1, -7, A.z0, H);
   col(WL.wallA.x0, WL.wallA.x1, A.z1, 7, H);
   // the water in the arch: deep while the pump rests (it stops him), shallow while it draws
@@ -174,8 +177,9 @@ export function buildWellWorks(B, R, { slate1, iron, rockTip }) {
   W.pawl = pawl;
   // the sump: a deep cleft across the cave, too wide to jump, the stream falling into it
   const CL = WL.cleft;
-  for (const x of [CL.x0 - 0.15, CL.x1 + 0.15]) k.add(rbox(0.3, 2.0, 14, 0.02), MAT.stone('slate', 2), x, -1.95, 0);
-  for (const z of [-7.15, 7.15]) k.add(rbox(CL.x1 - CL.x0 + 0.6, 2.7, 0.3, 0.02), MAT.stone('slate', 2), (CL.x0 + CL.x1) / 2, -1.35, z);
+  // (SWEEP-318: the cleft's lining 1 cm back from the floor slabs' cut faces and the dark floor's ends, whose planes it shared)
+  for (const x of [CL.x0 - 0.15 - S1, CL.x1 + 0.15 + S1]) k.add(rbox(0.3, 2.0, 14, 0.02), MAT.stone('slate', 2), x, -1.95, 0);
+  for (const z of [-7.15 - S1, 7.15 + S1]) k.add(rbox(CL.x1 - CL.x0 + 0.6, 2.7, 0.3, 0.02), MAT.stone('slate', 2), (CL.x0 + CL.x1) / 2, -1.35, z);
   k.add(rbox(CL.x1 - CL.x0 + 0.6, 0.1, 14, 0.01), MAT.flat('#071014', 0.9), (CL.x0 + CL.x1) / 2, -2.6, 0);
   W.water.sump = waterStrip(G, CL.x0, CL.x1, -7, 7, -1.7, { tone: '#1c5a68', emissive: '#0a3a46', op: 0.9, dir: 'z' });
   // the channel's water falling into it
@@ -250,7 +254,7 @@ export function buildWellWorks(B, R, { slate1, iron, rockTip }) {
   col(GR.x - 0.1, 10.5, GR.z0 - 0.3, GR.z1 + 0.3, 1.7);
   // the intake pipe from behind the grate, along the east rim, to the riser in the recess (the pump draws up it)
   const RS = WL.riser;
-  k.add(cyl(0.2, 0.2, GR.z0 - RS.z, 12), iron, 10.25, 0.26, (GR.z0 + RS.z) / 2, 0, { rx: Math.PI / 2 });
+  k.add(cyl(0.2, 0.2, GR.z0 - RS.z - S1, 12), iron, 10.25, 0.26, (GR.z0 + RS.z - S1) / 2, 0, { rx: Math.PI / 2 });   // (SWEEP-318: its end 1 cm inside the grate's pier, not in its face)
   k.add(cyl(0.2, 0.2, H, 12), iron, RS.x, H / 2, RS.z);
   k.add(sphere(0.24, 12, 8), iron, RS.x, 0.26, RS.z);
   for (const y of [0.9, 1.9, 2.9]) k.add(torus(0.22, 0.035, 5, 14), rust, RS.x, y, RS.z, 0, { rx: Math.PI / 2 });

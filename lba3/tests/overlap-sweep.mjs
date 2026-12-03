@@ -19,6 +19,10 @@
 //                                   shards out of the other's faces (the user's v150 photo of the knoll by the water office)
 //   (g) rock cut by masonry (P121) sweep.js: a rock part through a built part (a wall, a house, paving, steps) by more
 //                                   than 5 cm on 3 rays or more
+//   (h) SWEEP-318: a see-through layer that writes no depth (a decal, a light pool, a glow, water, a ground mark) in
+//                                   the plane of the depth-writing surface under it (within 2 mm, ≥ 0.04 m² where nothing
+//                                   opaque is over it): it is depth-tested against that surface and flickers. Where the
+//                                   surface stands over the layer (a cut edge) it is listed (OVERLAY-CUT lines), not judged
 //   (c) also counts a rock floating over the ground (only a sunk rock is by design: its foot is buried)
 // Every finding that is not on KNOWN (below: by design, each with its reason) FAILS. The counts per area and category
 // are printed (COUNTS lines) and kept in REPORT=<file.json>.
@@ -193,6 +197,8 @@ function findingsOf(r) {
   // (nor a part marked as the rock's company, material.userData.rockSet: crystals out of rubble, a mouth's dark inside, a
   //  niche's sill, Tralu's rims — ROCKS-MASONRY, the same mark rocksettle.js rocksOutOfBuilt keeps clear of)
   for (const s of r.rockCut || []) if (!D[s.B]?.rockSet && !((D[s.A]?.tex ? D[s.A].tex === D[s.B]?.tex : D[s.A]?.color === D[s.B]?.color && !D[s.B]?.tex) || s.y + s.d / 2 - s.ba[1] <= 0.35 * (s.ba[4] - s.ba[1]))) F.push({ area: a, cat: 'g', kind: 'rock through masonry', x: s.x, z: s.z, y: s.y, size: `${s.d} m deep, ${s.m2} m²`, text: `${nm(D, s.A)} through ${nm(D, s.B)} (${s.n} rays, rock box ${s.ba.join(',')})`, raw: s });
+  // (h) SWEEP-318: a see-through layer in its surface's plane
+  for (const s of r.ovl || []) if (s.m2Tie >= 0.04) F.push({ area: a, cat: 'h', kind: 'layer in its surface\'s plane', x: s.at[0], z: s.at[2], y: s.at[1], size: `${s.m2Tie} m² (${s.seenTie} of ${s.n} points within 2 mm)`, text: `${s.path}${s.mat ? ' (' + s.mat + ')' : ''} [${s.tex}]${s.add ? ' additive' : ''}${s.po ? ' offset' : ''} on ${s.on >= 0 ? nm(D, s.on) : '?'}, lowest gap ${s.gmin} m`, raw: s });
   for (const f of F) { const k = knownOf(f.area, f.cat, f); f.known = k ? k[5] : null; }
   return F;
 }
@@ -203,7 +209,7 @@ async function runBatch(list) {
   if (process.env.SERVE) await serveLocal(context);
   page.setDefaultTimeout(3600000);
   try {
-    await open(page, '?nocine');
+    await open(page, '?nocine' + (process.env.QUERY || ''));   // (SWEEP-318: QUERY=&sweep318=old, the old placement)
     await menu(page, 'new');
     await page.evaluate(() => { const G = game; for (let i = 0; i < 200 && G.state !== 'play'; i++) { G.input.taps.add('KeyE'); G.step(0.05); } });
     await page.addScriptTag({ path: LIB });
@@ -297,17 +303,19 @@ if (WF) {
 for (const f of F) if (f.known === undefined) { const k = knownOf(f.area, f.cat, f) || (f.left ? [0, 0, 0, 0, 0, 'place-scan LEFT: ' + f.left] : null); f.known = k ? k[5] : null; }
 
 // counts per area and category
-const CATS = ['a', 'b', 'c', 'd', 'e', 'f', 'g'], counts = {};
+const CATS = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'], counts = {};
 for (const f of F) { const c = (counts[f.area] ??= Object.fromEntries(CATS.map((k) => [k, [0, 0]]))); c[f.cat][f.known ? 1 : 0]++; }
-console.log('COUNTS area: a through | b coplanar | c sunk/floating | d into ground | e paint/plants on paving | f rock in rock | g rock through masonry   (open/known)');
+console.log('COUNTS area: a through | b coplanar | c sunk/floating | d into ground | e paint/plants on paving | f rock in rock | g rock through masonry | h see-through layer in its surface\'s plane   (open/known)');
 const tot = Object.fromEntries(CATS.map((k) => [k, [0, 0]]));
 for (const [a, c] of Object.entries(counts).sort()) { console.log(`COUNTS ${a.padEnd(16)} ` + CATS.map((k) => `${k} ${c[k][0]}/${c[k][1]}`).join('  ')); for (const k of CATS) { tot[k][0] += c[k][0]; tot[k][1] += c[k][1]; } }
 console.log('COUNTS TOTAL            ' + CATS.map((k) => `${k} ${tot[k][0]}/${tot[k][1]}`).join('  '));
 const open_ = F.filter((f) => !f.known);
 for (const f of open_) console.log(`  FOUND ${f.area} (${f.cat}) ${f.kind} at ${f.x}, ${f.z}${f.y != null ? ' y ' + f.y : ''} [${f.size}]: ${f.text}`);
+// (SWEEP-318: layers that a surface hides in part, listed: a cut edge, not a tie)
+for (const fl of fs.readdirSync(OUT).filter((f) => f.endsWith('.json') && !f.includes('-report'))) { const r = JSON.parse(fs.readFileSync(path.join(OUT, fl), 'utf8')); if (ONLY && !ONLY.includes(r.id)) continue; for (const s of r.ovl || []) if (s.m2Under >= 0.04) console.log(`  OVERLAY-CUT ${r.id} ${s.path} [${s.tex}] ${s.m2Under} m² under a surface (${s.under} of ${s.n} points), lowest ${s.gmin} m, at ${s.at.join(', ')}`); }
 for (const f of F.filter((f) => f.known)) console.log(`  known ${f.area} (${f.cat}) ${f.kind} at ${f.x}, ${f.z} [${f.size}]: ${f.text} — ${f.known}`);
 if (process.env.REPORT) fs.writeFileSync(process.env.REPORT, JSON.stringify({ counts, total: tot, findings: F.map(({ raw, ...f }) => ({ ...f, raw })) }, null, 1));
 const scanned = fs.readdirSync(OUT).filter((f) => f.endsWith('.json') && !f.includes('-report')).length;
 check(`every area scanned (${scanned})`, ONLY ? scanned >= ONLY.length : scanned >= 100);
-for (const k of CATS) checkVisual(`(${k}) ${{ a: 'no piece through another', b: 'no two surfaces fighting in one plane', c: 'nothing floating or sunk', d: 'no deck, step or path running into the ground', e: 'no ground paint, grass or flowers on paving', f: 'no rock mostly inside another (slivers, shards)', g: 'no rock cut by a wall, a house, paving or steps' }[k]} but the known (${tot[k][0]} open)`, tot[k][0] === 0, open_.filter((f) => f.cat === k).slice(0, 8).map((f) => `${f.area} ${f.kind} ${f.x},${f.z} ${f.size}: ${f.text}`));
+for (const k of CATS) checkVisual(`(${k}) ${{ a: 'no piece through another', b: 'no two surfaces fighting in one plane', c: 'nothing floating or sunk', d: 'no deck, step or path running into the ground', e: 'no ground paint, grass or flowers on paving', f: 'no rock mostly inside another (slivers, shards)', g: 'no rock cut by a wall, a house, paving or steps', h: 'no see-through layer (decal, pool, glow, water) in its surface\'s plane' }[k]} but the known (${tot[k][0]} open)`, tot[k][0] === 0, open_.filter((f) => f.cat === k).slice(0, 8).map((f) => `${f.area} ${f.kind} ${f.x},${f.z} ${f.size}: ${f.text}`));
 done();

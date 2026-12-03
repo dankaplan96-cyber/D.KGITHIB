@@ -12,6 +12,7 @@
 import * as THREE from 'three';
 import { tm, pm, cached, bbox, boxUV, cyl, lathe, tube, compose, tint, ctex, brassM, VC, panelGeo, frameGeo, fillGeo } from './kit.js';
 import { rng } from '../engine/math.js';
+import { SWEEP318, sharedPost } from '../engine/sweep318.js';
 import { keyJSON, cloneTex } from '../engine/textures.js';
 import { tulipGeometry } from './vegetation.js';
 import { fitAdd } from './worldfit.js';
@@ -928,10 +929,14 @@ export function goldPlant(P, { h = 3.8, w = 2.8, seed = 0 } = {}) {
 }
 // Otringal's railings (the original's body 5, 90 of them): grey stone posts with a teal band, two teal metal rails;
 // a hazard-striped bar on teal legs where the original's is striped (body 50). Along +x, len long, h high.
-export function railing(P, { len = 1.7, h = 1.3, hazard = false } = {}) {
+// (SWEEP-318: `posts`, the island's list of posts drawn so far: where the original lays two lengths end to end, the
+//  second length's end post stands within a few mm of the first one's and is not drawn again — two posts in one spot
+//  fought face to face. engine/sweep318.js sharedPost; ?sweep318=old: every post drawn)
+export function railing(P, { len = 1.7, h = 1.3, hazard = false, posts = null } = {}) {
   const n = Math.max(2, Math.round(len / 1.7) + 1);
   for (let q = 0; q < n; q++) {
     const u = -len / 2 + (q / (n - 1)) * len;
+    if (posts) { const [wx, wz] = P.pt(u, 0); if (sharedPost(posts, wx, P.y, wz)) continue; }
     if (hazard) { P.add(cached('erailleg', () => cyl(0.06, 0.07, 1, 6)), EM.teal(), u, h / 2, 0, 0, 0, 0, 1, h, 1); continue; }
     P.add(cached('erailpost', () => lathe([[0.11, 0], [0.11, 0.86], [0.06, 1.0], [0, 1.04]], 8, 0, Math.PI / 8)), EM.stone(), u, 0, 0, 0, 0, 0, 1, h, 1);
     P.add(cached('erailband', () => cyl(0.118, 0.118, 0.1, 8, 0, true)), EM.teal(), u, h * 0.72, 0);
@@ -1169,7 +1174,9 @@ export const finialGeo = () => cached('efinial', () => compose([[lathe([[0, 0], 
 export const FINIAL_H = 1.31;
 // the scalloped parapet stone (0.44 wide, 0.5 tall, 0.2 deep)
 const merlonGeo = () => cached('emerlon', () => { const s = new THREE.Shape(); s.moveTo(-0.22, 0); s.lineTo(0.22, 0); s.lineTo(0.22, 0.18); s.quadraticCurveTo(0.22, 0.42, 0, 0.5); s.quadraticCurveTo(-0.22, 0.42, -0.22, 0.18); s.lineTo(-0.22, 0); const g = new THREE.ExtrudeGeometry(s, { depth: 0.2, bevelEnabled: false, curveSegments: 3 }); g.translate(0, 0, -0.1); return boxUV(g, 1); });
-const pierGeo = (rp, H) => cached('epier' + rp.toFixed(2) + '|' + H.toFixed(1), () => lathe([[rp * 1.15, 0], [rp * 1.15, 0.32], [rp * 0.92, 0.44], [rp * 0.86, H - 0.34], [rp * 1.1, H - 0.24], [rp * 1.1, H - 0.08], [rp * 0.72, H], [0, H]], 10, 2.2));
+// (SWEEP-318: the cache key held the height to 10 cm, so a pier took the first one built in its bucket, up to 5 cm off its
+// own: its top met the roof coping's top in one plane (Otringal) and its brass knob floated or sank; keyed to 1 cm)
+const pierGeo = (rp, H) => cached('epier' + rp.toFixed(2) + '|' + H.toFixed(SWEEP318 ? 2 : 1), () => lathe([[rp * 1.15, 0], [rp * 1.15, 0.32], [rp * 0.92, 0.44], [rp * 0.86, H - 0.34], [rp * 1.1, H - 0.24], [rp * 1.1, H - 0.08], [rp * 0.72, H], [0, H]], 10, 2.2));
 const knobGeo = () => cached('eknob', () => lathe([[0, 0], [0.16, 0.05], [0.19, 0.18], [0.1, 0.32], [0.03, 0.42], [0.02, 0.6], [0, 0.62]], 10));
 const awningGeo = (w) => cached('eawning' + w.toFixed(2), () => {
   // a sloped canvas with a scalloped valance; stripes run down the slope (u along its width)

@@ -21,6 +21,7 @@
 import * as THREE from 'three';
 import { tm, pm, bbox, cyl, lathe, rod } from './kit.js';
 import { smoothstep } from '../engine/math.js';
+import { SWEEP318, FACE, ROOM_FACE } from '../engine/sweep318.js';
 import { RoomBuilder, glowSprite } from './interiors.js';
 import { LS, lightPools } from '../engine/lightspec.js';
 import { MAT, rbox, plane, cyl as pcyl, sphere, torus, canvasTex } from './props.js';
@@ -185,8 +186,11 @@ export function buildEsmerPlaces(C) {
     for (const s of [-1, 1]) rod(B, [hx + s * 0.25, ly - 0.2, hz + 0.4], [hx + s * 0.25, ly + 0.55, hz + 0.4], 0.035, M.iron, 6);
     col({ type: 'box', x: hx + 0.2, z: hz - q + 0.05, hw: q, hd: 0.12, top: ly + 1.95, noStand: true });
     // the lid's steel rim round its 1 m drop, open where the ramp comes down
-    for (const [ex, ez, w, d] of [[0, -l - 0.06, 2 * l + 0.24, 0.12], [-l - 0.06, 0, 0.12, 2 * l], [l + 0.06, 0, 0.12, 2 * l]]) B.add(bbox(w, 1.04, d, 0.02, 1), M.iron, cx + ex, ly + 0.5, cz + ez);
-    for (const s of [-1, 1]) B.add(bbox(l - L.rampW - 0.2, 1.04, 0.12, 0.02, 1), M.iron, cx + s * (l + L.rampW + 0.2) / 2, ly + 0.5, cz + l + 0.06);
+    // (SWEEP-318: the rim lay inside the concrete's edge, its top and inner face in the concrete's planes (seen
+    //  flickering from the path); it now stands 6 mm over the concrete and 3 mm proud of its inner edge)
+    const rh = SWEEP318 ? 1.046 : 1.04, ry0 = SWEEP318 ? ly + 0.503 : ly + 0.5, ri = SWEEP318 ? FACE : 0;
+    for (const [ex, ez, w, d] of [[0, -l - 0.06 + ri, 2 * l + 0.24, 0.12], [-l - 0.06 + ri, 0, 0.12, 2 * l], [l + 0.06 - ri, 0, 0.12, 2 * l]]) B.add(bbox(w, rh, d, 0.02, 1), M.iron, cx + ex, ry0, cz + ez);
+    for (const s of [-1, 1]) B.add(bbox(l - L.rampW - 0.2, rh, 0.12, 0.02, 1), M.iron, cx + s * (l + L.rampW + 0.2) / 2, ry0, cz + l + 0.06 - ri);
     // the ramp's concrete (drawn: the ground holds him)
     B.add(bbox(L.rampW * 2, 0.08, Math.hypot(L.rampL, T.y - ly) + 0.1, 0.02, 1), M.concrete, cx, (ly + T.y) / 2 + 0.03, cz + l + L.rampL / 2, -Math.atan2(T.y - ly, L.rampL), 0, 0);
     out.hatch = { ...W(hx, hz), r: EB.hatch.r };
@@ -262,12 +266,15 @@ const stdMats = () => ({
 });
 // a raised floor (drawn and stood on), steps up to it, a rail on an open edge
 const plat = (B, mat, x0, x1, z0, z1, top) => { B.k.add(rbox(x1 - x0, top, z1 - z0, 0.04), mat, (x0 + x1) / 2, top / 2, (z0 + z1) / 2); B.col((x0 + x1) / 2, (z0 + z1) / 2, (x1 - x0) / 2, (z1 - z0) / 2, top); };
-function steps(B, mat, x, z, dx, dz, w, y0, y1, { rise = 0.28, run = 0.42, rubble = false } = {}) {
+// (SWEEP-318: `inside`, how many of the top treads stand inside the platform they climb to — the dorm's flight starts
+//  two runs out with three risers, so its top tread was a box inside the dais, sharing its top and its front face:
+//  they fought. Those treads are not drawn (their colliders stay); ?sweep318=old: drawn)
+function steps(B, mat, x, z, dx, dz, w, y0, y1, { rise = 0.28, run = 0.42, rubble = false, inside = 0 } = {}) {
   const n = Math.ceil((y1 - y0) / rise - 1e-6);
   for (let i = 0; i < n; i++) {
     const top = y0 + ((i + 1) * (y1 - y0)) / n, cx = x + dx * run * (i + 0.5), cz = z + dz * run * (i + 0.5);
     const sx = dx ? run : w, sz = dx ? w : run, j = rubble ? ((i * 37) % 7) / 7 - 0.5 : 0;
-    B.k.add(rbox(sx + (rubble ? 0.15 : 0), top, sz + (rubble ? 0.2 * j : 0), rubble ? 0.12 : 0.03), mat, cx, top / 2, cz + (rubble ? 0.1 * j : 0), rubble ? 0.12 * j : 0);
+    if (!(SWEEP318 && i >= n - inside)) B.k.add(rbox(sx + (rubble ? 0.15 : 0), top, sz + (rubble ? 0.2 * j : 0), rubble ? 0.12 : 0.03), mat, cx, top / 2, cz + (rubble ? 0.1 * j : 0), rubble ? 0.12 * j : 0);
     B.col(cx, cz, sx / 2 + (dx ? 0.12 : 0), sz / 2 + (dz ? 0.12 : 0), top, { stair: true });   // (overlapping treads: no seam under groundAt's 5 cm shrink, as baggage.js)
   }
   return { x: x + dx * run * n, z: z + dz * run * n };
@@ -276,7 +283,10 @@ const rail = (B, mat, x0, z0, x1, z1, y) => {
   const L = Math.hypot(x1 - x0, z1 - z0); if (L < 0.1) return;
   const ax = Math.abs(x1 - x0) > Math.abs(z1 - z0);
   B.k.add(rbox(ax ? L : 0.06, 0.06, ax ? 0.06 : L, 0.01), mat, (x0 + x1) / 2, y + 0.95, (z0 + z1) / 2);
-  for (let i = 0; i <= Math.ceil(L / 1.4); i++) { const u = i / Math.ceil(L / 1.4); B.k.add(rbox(0.06, 0.95, 0.06, 0.01), mat, x0 + (x1 - x0) * u, y + 0.47, z0 + (z1 - z0) * u); }
+  // (SWEEP-318: a rail run from a wall put its end post's face in the wall lining's face (Esmer dorm); the end posts
+  // stand ROOM_FACE in along the rail; drawn only)
+  const n = Math.ceil(L / 1.4), e = SWEEP318 ? ROOM_FACE / L : 0;
+  for (let i = 0; i <= n; i++) { const u = i === 0 ? e : i === n ? 1 - e : i / n; B.k.add(rbox(0.06, 0.95, 0.06, 0.01), mat, x0 + (x1 - x0) * u, y + 0.47, z0 + (z1 - z0) * u); }
   B.col((x0 + x1) / 2, (z0 + z1) / 2, ax ? L / 2 : 0.06, ax ? 0.06 : L / 2, y + 1.0, { noStand: true, seeThrough: true });
 };
 // sand drifted in (a low flattened mound: walked over), dust in a corner
@@ -401,7 +411,7 @@ function buildDorm(scene, physics) {
   // the bunks' dais (+0.9) along the back wall, two steps up across its front
   const dz1 = BZ + 3.4;
   plat(B, mt.rough, LX, 2.0, BZ, dz1, 0.9);
-  steps(B, mt.steel, -1.6, dz1 + 0.84, 0, -1, 3.0, 0, 0.9, { rise: 0.3, run: 0.42 });
+  steps(B, mt.steel, -1.6, dz1 + 0.84, 0, -1, 3.0, 0, 0.9, { rise: 0.3, run: 0.42, inside: 1 });
   rail(B, mt.teal, LX, dz1, -3.1, dz1, 0.9); rail(B, mt.teal, -0.1, dz1, 2.0, dz1, 0.9); rail(B, mt.teal, 2.0, BZ, 2.0, dz1, 0.9);
   for (const bx of [LX + 1.1, LX + 3.2]) {
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) k.add(rbox(0.06, 2.0, 0.06, 0.01), mt.steel, bx + sx * 0.42, 0.9 + 1.0, BZ + 1.4 + sz * 0.95);
