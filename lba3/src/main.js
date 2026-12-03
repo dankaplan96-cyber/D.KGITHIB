@@ -89,6 +89,7 @@ import { roomName } from './game/mapdraw.js';
 import { BUILT } from './build-stamp.js';
 import { heartTune, pickBonus, killHeart, regenStep } from './game/hearts243.js';   // (HEARTS-243: hearts per difficulty; ?hearts243=old)
 import { spawnFlask313 } from './game/flask313.js';   // (FLASK-313: one heart on the way to Zeelich's depot; ?flask313=old)
+import { SceneSave } from './game/scene323.js';   // (GEN-323: a save never holds half a scene; ?gen323=old)
 
 const SAVE_KEY = 'lba3_save_v1'; // (storage key kept stable; the format version lives inside the save)
 const SAVE_VERSION = 6;
@@ -654,6 +655,7 @@ class Game {
     this.hud = new HUD(this);
     this.inventory = new Inventory(this);
     this.tutorial = new Tutorial(this);
+    this.scene323 = new SceneSave(this);   // (GEN-323)
     buildSettings296();   // (MENU-296: Settings' rows re-parented into one page, the device rows to Controls; nothing with ?menu296=old)
     this.setup248 = new Setup248(this);   // (SETUP-248: nothing with ?setup248=old)
     quickSetup296(this.setup248);   // (MENU-296: Quick Setup's three questions)
@@ -1754,7 +1756,8 @@ class Game {
   // storage is told once per session (a toast), and Save & Quit asks before quitting without the save
   save(toast = true) {
     if (this.benching || this.hero.dead || this.state === 'title' || this.room?.id === 'arena') return 'skip';
-    const r = store.put(SAVE_KEY, this.stamp(this.snapshot()));
+    // (GEN-323: during a story scene, the game as the scene began; the autosave itself is made again at its end)
+    const r = store.put(SAVE_KEY, this.stamp(this.scene323?.held(true) ?? this.snapshot()));
     if (r !== 'ok') { if (!this._saveWarned) { this._saveWarned = true; this.hud.toast(r === 'quota' ? 'toast_save_full' : 'toast_save_fail'); } return r; }
     if (toast) this.hud.toast('toast_saved');
     return r;
@@ -1767,6 +1770,7 @@ class Game {
   }
   applySave(s) {
     const h = this.hero;
+    this.scene323?.reset();   // (GEN-323: a load: no scene from before it goes on)
     this.regions.clearWaits();   // (a load in the same page: the last load's waiting area states go)
     this.rideSafe = null;   // (LIFTS-69: nor a lift's landing from before it)
     this.foundObj?.reset();   // (nor an object box from before it)
@@ -1925,6 +1929,7 @@ class Game {
     //  scene or a door — is kept for Resume, not made under the menu)
     if (this.state === 'pause' && s !== 'pause' && !this._inAct && this.screen) { this.pausedFrom = s; return; }
     const was = this.state;
+    this.scene323?.enter(s);   // (GEN-323: a talk, a cutscene or a film begins: what a save holds meanwhile)
     this.state = s;
     if (s !== was) startupMark(s === 'play' ? 'play' : 'state ' + s);
     if (s === 'play' && was !== 'play' && !this._gh297) gpuHint297(this);   // (GPUHINT-297)   // (STABILIZATION: the start trace's phases: perf.js)
@@ -2457,7 +2462,7 @@ class Game {
   // a manual save into slot n: the autosave's snapshot, its time, the picture. A full storage keeps the slot's old
   // save and says so (first tried again without the picture).
   writeSlot(n) {
-    const key = slotKey(n), data = this.stamp(this.snapshot());
+    const key = slotKey(n), data = this.stamp(this.scene323?.held(false) ?? this.snapshot());   // (GEN-323: over a talk, the game as it began)
     let r = this.pauseThumb ? store.put(key, { ...data, thumb: this.pauseThumb }) : 'quota';
     if (r === 'quota') r = store.put(key, data);
     this.slotMsg = r === 'ok' ? t('slot_saved', { n }) : t(r === 'quota' ? 'slot_full' : 'slot_fail');
@@ -4043,6 +4048,7 @@ class Game {
   }
 
   frame(dt, render) {
+    this.scene323?.tick();   // (GEN-323: the frame's start, before anything of it runs)
     this.time += dt;
     if (this.physics?._fresh?.length && this.physics.smoothFresh({ avoid: Object.values(this.rooms || {}).flatMap((R) => R?.exits || []).map((e) => ({ x: e.x, z: e.z, r: e.r || 0.7 })) }).length && this.regionsLive) this.unfillDoors();   // (NOTCHES-275)
     if (this.regionsLive && (this._unfillT = (this._unfillT || 0) + dt) > 5) { this._unfillT = 0; this.unfillDoors(); }   // (NOTCHES-275: a door a later chapter offers beside a chamfer: every 5 s, a list of ~275)
