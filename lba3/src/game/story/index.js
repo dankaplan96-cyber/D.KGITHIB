@@ -274,6 +274,10 @@ export class Story {
     //  moved on by hand behind it did: chapter 10 began in Baldino's workshop with him lying there, its exit "stuck",
     //  the game-over screen still up. Up with full life, the screen gone, before the chapter's scene and its save)
     this.liveHero();
+    // (GEN-323, scene323.js: the chapter's opening is a scene from here, before the chapter changes: a save made during
+    //  it holds the game as it stood now, marked, and a load of it starts the chapter again; no opening, no scene)
+    const S = g.scene323, own323 = !!S?.begin('open:' + ORDER[this.nextIndex()], { exact: true, mark: { gen323_open: 1 } });
+    delete this.f.gen323_open;
     const i = this.nextIndex();
     this.f.chapter = i; this.f.chapterKey = ORDER[i];
     this.stampChapter(ORDER[i]);
@@ -293,6 +297,7 @@ export class Story {
     try { c.begin(); } finally { if (own) g.say = own; else delete g.say; }
     try { this.refreshCast(); } finally { this.noWalk = false; }
     g.updateObjective();
+    if (own323 && !held.length && !g.cine && !g.cutscene && !['dialog', 'cutscene', 'cinematic'].includes(g.state)) S.cancel();
     g.save(false);
     if (held.length) this.holdForCard(held);
   }
@@ -556,6 +561,9 @@ export class Story {
   }
   update(dt) {
     // (END-RESUME, base.js: once, at the first frame of play after a load — Story.update runs only in play, never in a fade)
+    // (GEN-323, scene323.js: a save made during a chapter's opening: the chapter starts again, as its way in did; one
+    //  hook with END-RESUME, so only one of them leads on)
+    if (this.endCheck && this.f.gen323_open) { this.endCheck = false; delete this.f.gen323_open; if (!this.game.trans) { this.game.startTransition(() => this.nextChapter(), this.nextAreas()); return; } }
     if (this.endCheck) { this.endCheck = false; const c = this.cur; if (c?.endSaved() && !this.game.cine && !this.game.cutscene) { c.resumeEnd(); return; } }
     this.citadelGlider(); this.isles.portLook(); this.stepMoves(dt); this.l69.update(dt); this.cur.update(dt); this._dt?.ambient(dt); this.depot?.update(dt); this.life.update(dt); this.interiors.update(dt); this.workshop.update(dt); this.kesh.update(dt); this.zlife.update(dt); this.arsenal.update(dt); this.kit2.update(dt); this.kit2b.update(dt); this.sewers.update(dt); this.shops.update(dt); this.ipeople.update(dt); this.citizens.update(dt); this.hlife.update(dt); this.ulife.update(dt); this.depth.update(dt); this.ferry.update(dt); this.oneplace.update(dt); this.offwall.update(dt); this.tyl.update(dt); this.qc.update(dt); this.lb.update(dt); this.kc.update(dt); this.w4.update(dt); this.w7.update(dt); this.fr.update(dt); this.w8.update(dt); this.n179.update(dt); this.bu.update(dt); this.p68.update(dt); this.cliffs206.update(dt); }
   onEnterRoom(id) { this.cur.onEnterRoom(id); this.sewers.onEnterRoom(id); this.hostel.onEnterRoom(id); this.oneplace.onEnterRoom(id); this.lb.onEnterRoom(id); this.w4.onEnterRoom(id); this.kc.onEnterRoom(id); }   // (SEWERS-1: arrivals by the other ways)
