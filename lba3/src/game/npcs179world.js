@@ -78,7 +78,7 @@ export function buildBazooBits(game) {
   { const { x, z } = BLOOP.case;
     k.add(rbox(0.8, 0.8, 0.42, 0.02), wood, x, 0.4, z);
     k.add(rbox(0.82, 0.04, 0.44, 0.01), MAT.brass(), x, 0.81, z);
-    k.add(rbox(0.78, 0.5, 0.4, 0.01), glass, x, SWEEP318 ? 1.077 : 1.08, z);   // (SWEEP-318: the glass's floor lay in the brass's top, seen through the glass; 3 mm into it)
+    k.add(rbox(0.78, 0.5, 0.4, 0.01), glass, x, 1.08, z);
     k.add(rbox(0.3, 0.12, 0.01, 0.004), MAT.flat('#f4ecd0', 0.8), x, 0.6, z - 0.215);
     k.add(rbox(0.5, 0.7, 0.03, 0.02), MAT.flat('#3b78c8', 0.8), x, 1.95, z + 0.36);
     // (SWEEP-318: the belt's wall-side face stood 2.5 mm inside the tunic's, the two fighting; its outer face is kept and
