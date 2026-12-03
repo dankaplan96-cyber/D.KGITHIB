@@ -13,7 +13,8 @@ Code: `src/game/fittings.js` holds the shared, cached parts: knob (collar, neck,
 | Sites not on the sheet (globe sign, Esmer door awning struts, Zeelich street #29 stall, Bù lean-to, other Ballastra stalls) | Source only: the arithmetic below |
 | Draws and triangles, `=old` against new | Automated runtime (table below): same calls and meshes in every close-up |
 | `tests/camcover.mjs` | PASS, 12 of 12 |
-| `tests/place-scan.mjs` (placejudge) | FAIL on 4 findings that are not this work (see Tests) |
+| `tests/place-scan.mjs` (placejudge) | FAIL on 4 Esmer base findings, the same under `=old` (see Tests) |
+| `tests/world-sense.mjs` (placejudge, signs) | PASS, 15 of 15 |
 | `tools/awning304-walk.mjs` | No start boxed in by any of the 4 poles |
 
 ## The Citadel awning corner (the photo's spot)
@@ -52,8 +53,8 @@ Code: `src/game/fittings.js` holds the shared, cached parts: knob (collar, neck,
 | Bù family lean-to on the old pad (2 front posts) | bu70.js:196–207 | posts 4 cm through the roof board | Fixed: posts to the underside, bolster at the 0.2 slope |
 | Zeelich plaza stall (4 posts) | zeelich.js:1715–1727 | front posts 13 cm into the canopy; back ones bare under it | Fixed: all to the underside; bolster laid to the tooth's flank and the 0.24 tilt |
 | Esmer market stall (`stall()`, Otringal and Zeelich street #29) | props-esmer.js:292–305 | canopy tipped 0.24: back posts 5 cm up through it, front posts 15 cm into it | Fixed: all to the underside, bolster laid to the tooth's flank and the tilt, 6 mm under it |
-| Esmer building door awnings (`esmerBuilding`) | props-esmer.js:1398–1403 | two brass struts ran up out of the canvas, 34 cm over it | Fixed: struts from the wall to the canvas's underside, under it; same rng, same draw |
-| Esmer banner pole crossbar | props-esmer.js:374–381 | crossbar ends bare | Fixed: brass knob on each end (geometry key changed under the switch) |
+| Esmer building door awnings (`esmerBuilding`) | props-esmer.js:1400–1405 | two brass struts ran up out of the canvas, 34 cm over it | Fixed: struts from the wall to the canvas's underside, under it; same rng, same draw |
+| Esmer banner pole crossbar | props-esmer.js:378–383 | crossbar ends bare | Fixed: brass knob on each end (geometry key changed under the switch) |
 | Ballastra arches, 4 stalls | ballastra/archhouses.js:241–250 | 2.3 m posts 23 cm through the back of the sloped cloth and 23 cm short at the front | Fixed: posts to the cloth, bolster at its 0.32 slope |
 | Hamalayi observatory door canopy | props-mountain.js:690–696 | two brackets hung down and out, touching neither the canopy nor much of the wall | Fixed: knee braces from the wall up to the underside 0.8 m out |
 | Hamalayi woodsheds (lean-to) | props-mountain.js:275–300 | roof slab tipped q: its underside 6–8 cm over the posts and the side wall (a floating roof), and the back wall ran 0.66 m up through it at the outer end | Fixed: back wall's top follows the underside, side wall meets it, posts end in a bolster at the slope, 4 mm under it |
@@ -106,11 +107,13 @@ Every close-up has the same draws and meshes. The play-camera views differ by a 
 
 - `node tests/module-parse.mjs`: PASS.
 - `SERVE=1 node tests/camcover.mjs`: PASS, 12 of 12 (Zeelich by Oku's stall, Desert by the trader's stall, the 16 Citadel spots).
-- `SERVE=1 node tests/place-scan.mjs`: FAIL, 1 check. The 4 findings are `custom` pieces 7 cm under the floor in esmerbase, esmerdorm, esmerlobby and esmerhangar (esmer202.js, which this work does not touch). They fail the same way with `?awning317=old`. No finding names a fitting; 301 findings, 297 on the LEFT list.
+- `SERVE=1 node tests/place-scan.mjs`: FAIL, 1 check of 3. 301 findings, 297 on the LEFT list. The 4 others are `custom` pieces 7 cm under the floor in esmerbase, esmerdorm, esmerlobby and esmerhangar. They fail the same way with `?awning317=old` (ONLY= those rooms), and esmer202.js and its imports are outside this diff. The base commit was not run, so this is not a base comparison.
+- `SERVE=1 node tests/world-sense.mjs`: PASS, 15 of 15. Every sign from ankle to head is blocked by a collider (0 open), including the Bug St. board moved onto its post's face.
 - `SERVE=1 node tools/awning304-walk.mjs`: every pole has 97–127 starts and none is boxed in. The "hurt" starts are on roofs, as the tool expects.
 
 ## Not verified
 
 - No play by hand; nothing was seen on a GPU.
+- No run of the base commit: `=old` is taken as the old look.
 - The sites not on the sheet (listed in Status).
 - The Zeelich covered market and the Ballastra gardens pergola were not measured.
