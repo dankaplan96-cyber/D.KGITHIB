@@ -330,7 +330,9 @@ export function buildHouse(opts) {
       const v = mesh(new THREE.CircleGeometry(0.15, 10, Math.PI, Math.PI), shared('valance' + (i % 2 ? '#ffffff' : o.awning), () => new THREE.MeshStandardMaterial({ color: i % 2 ? '#ffffff' : o.awning, side: THREE.DoubleSide })), aw, -w / 2 + 0.15 + i * 0.3, -0.62, 0.87);
       v.castShadow = false;
     }
-    for (const sx of [-1, 1]) mesh(new THREE.CylinderGeometry(0.025, 0.025, 1.0, 6), plain('#3a3a3a', 0.5), aw, sx * (w / 2 - 0.05), -0.35, 0.45).rotation.x = 1.1;
+    // (AWNING-317: noAwningArms, the town's awnings on corner poles: their braces stand in for these two arms, which ran
+    //  from the wall up and out through the canvas)
+    if (!o.noAwningArms) for (const sx of [-1, 1]) mesh(new THREE.CylinderGeometry(0.025, 0.025, 1.0, 6), plain('#3a3a3a', 0.5), aw, sx * (w / 2 - 0.05), -0.35, 0.45).rotation.x = 1.1;
   }
 
   const colliders = [{ x: 0, z: 0, hw: o.w / 2 + 0.05, hd: o.d / 2 + 0.05, top: 6 }];

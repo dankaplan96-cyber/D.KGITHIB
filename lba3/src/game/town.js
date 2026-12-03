@@ -15,6 +15,7 @@ import { PROPS } from './citadel-layout.js';
 import { fitAdd } from './worldfit.js';
 import { STUCK282_OLD } from '../engine/physics.js';
 import { signCol } from './signcol.js';   // (WORLD-SENSE P229)
+import { AWNING317, KNOB_IN, knobGeo, ringGeo, rodGeo, capH, capGeo, blockGeo, site } from './fittings.js';   // (AWNING-317: the poles' and posts' fittings)
 const AWNING304_OLD = typeof location !== 'undefined' && /[?&]awning304=old\b/.test(location.search);   // (AWNING-304: the awnings' corner poles, below)
 
 export const V = { x: -42, z: -4 }; // the town square (well)
@@ -468,7 +469,9 @@ function sign(parent, x, y, z, ry, text) {
   x2.strokeStyle = '#7a5232'; x2.lineWidth = 6; x2.strokeRect(3, 3, 250, 58);
   x2.fillStyle = '#3a2410'; x2.font = 'bold 30px Rubik, sans-serif'; x2.textAlign = 'center'; x2.textBaseline = 'middle'; x2.fillText(text, 128, 34);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
-  const board = put(g, new THREE.BoxGeometry(1.1, 0.3, 0.05), [mat('#a8794a'), mat('#a8794a'), mat('#a8794a'), mat('#a8794a'), new THREE.MeshStandardMaterial({ map: t, roughness: 0.9 }), new THREE.MeshStandardMaterial({ map: t, roughness: 0.9 })], 0.45, 1.75, 0.05);
+  const board = put(g, new THREE.BoxGeometry(1.1, 0.3, 0.05), [mat('#a8794a'), mat('#a8794a'), mat('#a8794a'), mat('#a8794a'), new THREE.MeshStandardMaterial({ map: t, roughness: 0.9 }), new THREE.MeshStandardMaterial({ map: t, roughness: 0.9 })], 0.45, 1.75, AWNING317 ? 0.095 : 0.05);
+  // (AWNING-317: the board's end stood half inside the post; now on its face, and the post's top ends in a turned knob)
+  if (AWNING317) { put(g, knobGeo(0.06, 0.075), mat('#7a5232', 0.9), 0, 2.1 - KNOB_IN * 0.075, 0); site('citadel', 'street sign ' + text, [x, y + 2.1, z]); }
   board.rotation.z = -0.1;
 }
 function globeSign(parent, x, y, z) {
@@ -476,6 +479,8 @@ function globeSign(parent, x, y, z) {
   const iron = mat('#2a2c30', 0.45, { metalness: 0.5 });
   put(g, new THREE.CylinderGeometry(0.05, 0.07, 2.6, 8), iron, 0, 1.3, 0);
   put(g, new THREE.TorusGeometry(0.34, 0.02, 6, 24), iron, 0, 2.95, 0);
+  // (AWNING-317: the pole's top met the ring's foot end to end; a cup on it now takes the ring)
+  if (AWNING317) { put(g, capGeo(0.05), iron, 0, 2.615 - capH(0.05), 0); site('citadel', 'globe sign', [x, y + 2.6, z]); }   // (its top 1.5 cm over the pole's, into the ring)
   put(g, new THREE.SphereGeometry(0.28, 20, 14), mat('#2f7fd0', 0.35), 0, 2.95, 0);
   const band = put(g, new THREE.TorusGeometry(0.285, 0.015, 6, 24), mat('#e0b030', 0.4, { metalness: 0.6 }), 0, 2.95, 0); band.rotation.x = Math.PI / 2;
 }
@@ -564,7 +569,7 @@ export function buildTown(scene, W) {
   const built = [];
   const raised = [];   // (P113: the houses on a terrace at a raised level before their door, below)
   for (const [i, hd] of HOUSES.entries()) {
-    built[i] = buildHouse({ ...hd, seed: i + 3 });
+    built[i] = buildHouse({ ...hd, seed: i + 3, noAwningArms: AWNING317 && !AWNING304_OLD });   // (AWNING-317: its corner braces, below)
     const g0 = H(hd.x, hd.z), lift = doorLift(H, hd), g = g0 + lift;
     built[i].group.position.set(hd.x, g - 0.05, hd.z);
     built[i].group.rotation.y = hd.ry;
@@ -594,7 +599,16 @@ export function buildTown(scene, W) {
     const wood = texMat('wood', 1, 1, '#b07848');
     put(st, new THREE.BoxGeometry(3, 0.95, 1.1), wood, 0, 0.47, 0);
     put(st, new THREE.BoxGeometry(3.2, 0.06, 1.3), wood, 0, 0.97, 0);
-    for (const px of [-1.5, 1.5]) for (const pz of [-0.5, 0.5]) put(st, new THREE.BoxGeometry(0.1, pz < 0 ? 2.5 : 2.1, 0.1), wood, px, pz < 0 ? 1.25 : 1.05, pz);
+    // (AWNING-317: the canvas below is flat, 2.3 − 0.309 (z − 0.05) over the posts (its waves fall between its vertices):
+    //  the back posts ran 3 cm up through it, the front ones stopped 6 cm under it. Each post now ends 2 cm into a small
+    //  wooden bolster set to the canvas's slope, its top 8 mm under the cloth)
+    if (AWNING317) for (const px of [-1.5, 1.5]) for (const pz of [-0.5, 0.5]) {
+      const yt = 2.3 + 0.3093 * (0.05 - pz) - 0.008, bh = 0.05, ph = yt - 0.02;
+      put(st, new THREE.BoxGeometry(0.1, ph, 0.1), wood, px, ph / 2, pz);
+      put(st, blockGeo(0.16, bh), wood, px, yt - bh * Math.cos(0.3), pz - bh * Math.sin(0.3)).rotation.x = 0.3;
+      site('citadel', 'Pippa stall post', [sx, g + yt, sz]);
+    }
+    else for (const px of [-1.5, 1.5]) for (const pz of [-0.5, 0.5]) put(st, new THREE.BoxGeometry(0.1, pz < 0 ? 2.5 : 2.1, 0.1), wood, px, pz < 0 ? 1.25 : 1.05, pz);
     // canvas roof sloping toward the customer, striped like the shop awning
     const cloth = new THREE.PlaneGeometry(3.4, 1.5, 6, 3);
     const cp = cloth.attributes.position;
@@ -707,6 +721,26 @@ export function buildTown(scene, W) {
   // 0.87 m out from the wall at awningY − 0.68) now stands on a slim iron pole at each front corner, from the ground (the
   // terrace's top before the shop) up into the valance, each a thin solid. The heat posts stay where they are (the
   // residents' warm stops are set by them). ?awning304=old: no poles.
+  // AWNING-317 (the user, 3.12: "add a small element at the end of the pole that feels intentional"): each corner is
+  // made as one piece of ironwork (awning frame, architecture.js: the canvas a quarter round of r 0.9 from the wall, its
+  // lip at awningY − 0.676, 0.872 m out; the scallops hang from −0.62 to −0.77 at 0.87 m). The pole stands 6 cm in front
+  // of the lip (it stood in it, half through the cloth) and ends just over the lip in a collar and a ball finial; under
+  // the scallops a ring on it takes a brace that runs back under the canvas to the wall (in place of the canvas's two
+  // arms, which ran up out of the cloth: architecture.js noAwningArms). The pole's solid and W.awningPoles as before.
+  const awningCorner = (hd, h, lx, y0, iron) => {
+    const yA = h.g - 0.05 + (hd.awningY ?? 2.55), zA = hd.d / 2 + 0.02, zp = zA + 0.93, rP = 0.03;
+    const W3 = (x, y, z) => { const [wx, wz] = at(hd.id, x, z); return [wx, y, wz]; };
+    const [px, , pz] = W3(lx, 0, zp), yK = yA - 0.66, yR = yA - 0.8, top = yK + KNOB_IN * 0.06;
+    put(dress, poleGeo317, iron, px, (y0 + top) / 2, pz).scale.y = top - y0;
+    put(dress, footGeo317, iron, px, y0 + 0.025, pz);
+    put(dress, knobGeo(rP, 0.06), iron, px, yK, pz);   // (a 12 cm ball: it reads from the play camera)
+    put(dress, ringGeo(rP), iron, px, yR, pz);
+    // the brace: from the ring's back (4 cm behind the pole) up to the wall 0.1 m under the canvas's top, under the cloth
+    // all the way (it leaves the canvas below its lip, behind the scallops)
+    put(dress, rodGeo(W3(lx, yR + 0.01, zp - 0.04), W3(lx, yA - 0.1, zA + 0.02), 0.02, 6), iron, 0, 0, 0);
+    site('citadel', 'awning corner ' + hd.id, [px, yK, pz]);
+  };
+  const poleGeo317 = new THREE.CylinderGeometry(0.03, 0.035, 1, 8, 1, true), footGeo317 = new THREE.CylinderGeometry(0.065, 0.075, 0.05, 10);
   if (!AWNING304_OLD) {
     const iron = mat('#3a3a3a', 0.5, { metalness: 0.3 }), poleGeo = new THREE.CylinderGeometry(0.03, 0.035, 1, 8), footGeo = new THREE.CylinderGeometry(0.065, 0.075, 0.05, 10);
     W.awningPoles = [];
@@ -716,8 +750,11 @@ export function buildTown(scene, W) {
       for (const s of [-1, 1]) {
         const p = at(hd.id, ax + s * (w / 2 - 0.035), lz), y0 = gy(p), len = top - y0;
         if (len < 0.5) continue;
-        put(dress, poleGeo, iron, p[0], y0 + len / 2, p[1]).scale.y = len;
-        put(dress, footGeo, iron, p[0], y0 + 0.025, p[1]);
+        if (AWNING317) awningCorner(hd, h, ax + s * (w / 2 - 0.035), y0, iron);
+        else {
+          put(dress, poleGeo, iron, p[0], y0 + len / 2, p[1]).scale.y = len;
+          put(dress, footGeo, iron, p[0], y0 + 0.025, p[1]);
+        }
         solid({ type: 'cyl', x: p[0], z: p[1], r: 0.06, top });
         W.awningPoles.push({ house: hd.id, x: p[0], y0, z: p[1], top });
       }
