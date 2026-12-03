@@ -7071,3 +7071,21 @@ default; `?props117=old` gives the code-built props.
 
 **Next:** ORDER-118. That order asks for "an old dome" on the islet; the user has said no LBA2 dome, so I am asking the user
 first.
+
+## HOME-TAP: the garden standpipe out of the path (the user, 3.12) — for the user's approval
+**The user:** clutter by Twinsen's house; the tap stands in the middle, move it somewhere more sensible.
+**Branch `local/home-tap`** (e7a1e90f, on 9d12dce30). The doc is `docs/lba-maturity/HOME-TAP.md`; the picture is
+`captures/home-tap/before-after.jpg`. On by default; `?hometap=old` gives where it stood.
+- **Before:** the standpipe (`story/hometap.js` YARD) stood in the path to the door, 0.9 m from "Bug St." and 1.9 m from
+  Zoé. Walking up, Zoé's "Talk" came first.
+- **Now:** against the house's front wall by its south corner, beside the door (-46.6, 75.45), with a supply pipe into the
+  wall beside the joint behind the barrel.
+  - The prompt and the hand are as before.
+  - North of the door there is no room: the heat post and the fence.
+- **Once tried, it gives way to the near barrel** (1.9 m away) when he is about as near the barrel, so the barrels step
+  stays the barrel's.
+- **Checked:**
+  - by input (a new game): "Try Tap" from the path, the hand on the handle, then `pr_yard`;
+  - `tests/tutor-targets.mjs`: 27 PASS and 1 FAIL, the same on this branch and on the unchanged head.
+- **For you: `tests/tutor-targets.mjs` R1.13 has drifted.** Its "shove by hand" gets the lane pipe's line
+  (`prh_lane`, near the pump room's pipe), not the barrel's.
