@@ -28,3 +28,6 @@ Inspect before changing; record a reproducible issue and baseline. Implement a b
 Use real captures/traces when available. Label code-only conclusions, staged/debug tests and normal player-input tests separately. No fabricated playtime, FPS, full-game readiness, external playtesting, or zero-bug claims. No publishing or production deployment. If tools are missing, complete unaffected work and identify what remains unverified.
 
 For each task report: ID, region/character/system, baseline commit, exact changed files, issue and cause, change, evidence path and command, relevant visual/performance/save results, unresolved risks, and partner review needed. Finish with a resumable checkpoint, not a promise to keep working outside the session.
+
+## Standing rule: players' notes stay fixed (GUARD-319)
+New or moved content must pass `SERVE=1 node tests/feedback-guard.mjs` (lba3/) in every chapter it touches. Fix a note at its cause for the whole game, not at the one spot reported, and add its row to `lba3/docs/lba-maturity/FEEDBACK-REGISTRY.md`.

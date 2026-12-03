@@ -23,9 +23,10 @@
 //   EPICK    TESTER-FIXES 1, P115, P257 (FACE-PICK, INTERACT-PICK): at every objective star near him, a ring of spots
 //            facing it (1.0/1.6/2.2 m, 16 ways): where the star's thing is in reach and faced, E goes to it (not to a
 //            person or another thing beside it); "before" counts what the ranking alone gave (interact-pick E)
-//   LAMPS    P252/LAMPDAY-289/LAMPS-315 (the user's "a lamp lit in the morning"): outdoors, the sky pinned at noon:
-//            no lamp light in the light pool, no lamp glass glowing, no halos / pools / far pools; at night: lit
-//            (outdoor areas only; N/A in a room)
+//   LAMPS    P252/LAMPDAY-289/LAMPS-315 (the user's "a lamp lit in the morning"): outdoors, the sky pinned at noon,
+//            an open census (not the rule's own tags): no light of the light pool lit except DAYLIT's (each with why);
+//            no glow the lamp scan found (e289) whose colour as made is a lamp's (warm, amber, pink, a globe's blue)
+//            still glowing; no halos / pools / far pools. Cyan, red and green glows are listed, not judged. N/A in a room
 //   WALK     WALK-298 (Peto, "the elephant started shaking fast"): 20 s of free play; residents near another
 //            resident never swing back and forth quickly (the walk298 town rule: no quick back-and-forth of 8° or more)
 //   TALKS    P152 (a talk with an absent speaker): no "[talk]" absent-speaker line logged while the chapter is checked
@@ -36,6 +37,10 @@
 //            the stuck sweep's flood fill and walk-out (tests/lib/stucksweep.js) on a patch round him and each
 //            objective star (outdoors 7 m round each; a room whole): no trapped spot outside
 //            tests/fixtures/stuck-sweep-known.json; wedges listed, judged as tests/stuck-sweep.mjs judges them
+//
+// Isolation: EPICK and STUCK put him about with the story kept still; after every check the game must be in play, in
+// the same room and chapter, with no fade under way, and he is put back where he stood; otherwise the check is noted
+// as having disturbed the game and the chapter is loaded again in a fresh page. A load that does not finish is LOAD FAIL.
 //
 // Env: CHAPTERS=1,3,16 (default all), ONLY=MENU,EPICK,... (default all), FRESH=1, QUERY=guard319=old (or any fix's
 //      own =old: the boot's QUERY), STUCKMS (per patch, default 12000), WALKS (seconds, default 20), JSON=<file> (the
@@ -122,10 +127,13 @@ async function loadChapter(c) {
     if (G.state !== 'title' && G.screen !== 'title') { /* in play: the save is loaded over it, as Continue does at the title */ }
     G.testFreeze = false; G.startContinue();
     const t0 = performance.now();
-    while ((G._loadingAreas || G.state !== 'play' || G.trans) && performance.now() - t0 < 400000) await new Promise((r) => setTimeout(r, 200));
+    let areasMs = null;
+    while ((G._loadingAreas || G.state !== 'play' || G.trans) && performance.now() - t0 < 400000) { await new Promise((r) => setTimeout(r, 200)); if (areasMs == null && !G._loadingAreas) areasMs = Math.round(performance.now() - t0); }
+    const held = [G._loadingAreas && 'areas', G.state !== 'play' && 'state:' + G.state, G.trans && 'trans'].filter(Boolean).join(',');
     G.testFreeze = true; G.step(0.2); P.settle(); G.step(0.3); P.settle();
     window.__fgLoaded = true;
-    return { key: G.flags.chapterKey, n: G.story.number(G.flags.chapterKey) ?? null, room: G.room?.id ?? 'citadel', outdoor: !G.room || !!G.room.outdoor, state: G.state, ms: Math.round(performance.now() - t0) };
+    window.__fgSnap = { room: G.room?.id ?? 'citadel', key: G.flags.chapterKey, x: G.hero.pos.x, y: G.hero.pos.y, z: G.hero.pos.z, a: G.hero.angle, flags: Object.keys(G.flags).length };
+    return { key: G.flags.chapterKey, n: G.story.number(G.flags.chapterKey) ?? null, room: G.room?.id ?? 'citadel', outdoor: !G.room || !!G.room.outdoor, state: G.state, ms: Math.round(performance.now() - t0), areasMs, held };
   });
 }
 
@@ -140,7 +148,7 @@ async function cMenu() {
     await page.click('#pause [data-act="settings"]', { timeout: 20000 }); await ev(() => game.step(0.1));
     rows = await vis('#settings .set-row');
     await ev(() => { P.tap('Escape', 0.1); game.step(0.1); });
-    back = await ev(() => (game.state === 'pause' && document.querySelector('#settings')?.offsetParent === null && document.querySelector('#pause')?.offsetParent !== null ? 'pause' : 'settings still up / ' + game.state));
+    back = await ev(() => (game.state === 'pause' && game.screen === 'pause' && document.querySelector('#settings')?.classList.contains('hidden') ? 'pause' : `settings still up / ${game.state} / ${game.screen}`));
   }
   const en = on('EN') ? await ev(() => { const txt = [...document.querySelectorAll('#hud, #pause, #objective, #pause-objective, #prompt, #tip, .set-row')].filter((e) => e.offsetParent).map((e) => e.innerText).join(' '); return { he: (txt.match(/[֐-׿]+/g) || []).slice(0, 5), lang: game.settings.lang, n: txt.length }; }) : null;
   if (btns.includes('resume')) await page.click('#pause [data-act="resume"]', { timeout: 20000 }); else await ev(() => { P.tap('Escape', 0.1); });
@@ -159,6 +167,8 @@ const cTalkSil = () => ev(() => {
 });
 const cEPick = () => ev(() => {
   const G = game, h = G.hero, C = () => G._pick;
+  G.__fgSU ??= G.story.update; G.story.update = () => {};   // (the story kept still while he is put round the stars)
+  try {
   const here = { x: h.pos.x, z: h.pos.z, y: h.pos.y, a: h.angle };
   const stars = G.story.markers().filter((m) => m.kind === 'star' && Math.hypot(m.x - here.x, m.z - here.z) < 260);
   const res = { stars: stars.length, spots: 0, before: 0, after: 0, cases: [] };
@@ -181,37 +191,64 @@ const cEPick = () => ev(() => {
   }
   h.pos.set(here.x, here.y, here.z); h.angle = here.a; h.onGround = true; G.step(0.1);
   return res;
+  } finally { G.story.update = G.__fgSU; }
 });
-const cLamps = () => ev(() => {
+// lights the open air keeps lit by day on purpose, by where they stand (as the stuck sweep's known list): each with why
+const DAYLIT = [
+  [-107.5, 90.5, 'the lighthouse: its own night logic (LAMPS-315 leaves it)'],
+  [-127.1, 51.0, "the harbour boat's deck glow (island.js, '#5ae0ff' 2.5; LAMPS-315 leaves it)"],
+  [-24.5, -70.0, "the station's crystal core light (island.js, '#5ae8ff' 6): a machine's glow, not a lamp"],
+];
+const cLamps = () => ev((DAYLIT) => {
   const G = game, root = G.room ? G.room.group : G.world.root, LS = window.__ls;
   if (G.room && !G.room.outdoor) return { na: 'a room (the lamp-by-day rule is the open air\'s)' };
   if (!LS?.sky?.pin) return { na: 'no sky control (window.__ls)' };
   const inRoot = (o) => { for (let p = o; p; p = p.parent) if (p === root) return true; return false; };
   const v = new root.position.constructor();
-  // (the two lights that stay on by day by design, LAMPS-315: the lighthouse, by its own night logic, and the boat's deck glow)
-  const exempt = (s) => /lighthouse|deck|beacon/i.test(s.name || '') || Math.hypot(v.x + 107.5, v.z - 90.5) < 3;
+  // sRGB of a linear colour, as three.js converts it
+  const s8 = (x) => (x < 0.0031308 ? x * 12.92 : 1.055 * Math.pow(x, 0.41666) - 0.055);
+  // a lamp's colour, judged here on its own (not by the rule's tags): warm white, amber to yellow, a paper lantern's
+  // pink, or a street globe's faint blue; the cyan tech glows, red and green indicators and beacons are listed, not judged
+  const lampish = (e, k) => {
+    if (e.b > 0.8 && e.b - e.g > 0.3 && e.b - e.r > 0.5 && (e.r + e.g + e.b) * k < 1) return true;
+    const c = { r: s8(e.r), g: s8(e.g), b: s8(e.b) }, mx = Math.max(c.r, c.g, c.b), mn = Math.min(c.r, c.g, c.b);
+    if (!((mx + mn) / 2 > 0.4)) return false;
+    if (mx - mn < 0.15) return true;
+    const d = mx - mn, h = (mx === c.r ? ((c.g - c.b) / d + 6) % 6 : mx === c.g ? (c.b - c.r) / d + 2 : (c.r - c.g) / d + 4) / 6;
+    return (h >= 0.05 && h <= 0.2) || h >= 0.8;
+  };
   const read = (sky) => {
     LS.sky.pin(sky); for (let i = 0; i < 40; i++) G.step(1 / 30);
-    const lit = [];
-    for (const s of G.lightPool.sources) { if (!inRoot(s) || !(s.intensity > 0) || !((s.userData.lk ?? 1) > 0) || s.userData.off315) continue; s.getWorldPosition(v); if (!exempt(s)) lit.push(`${s.name || (s.userData.lamp252 ? 'marker' : 'light')}:${+(s.intensity * (s.userData.lk ?? 1)).toFixed(2)}@${v.x.toFixed(1)},${v.z.toFixed(1)}`); }
-    const glass = new Set(), seen = new Set();
+    const lit = [], kept = [];
+    // every light of the light pool in this area that gives light now (a lamp's marker, a builder's light, a fire's)
+    for (const s of G.lightPool.sources) {
+      if (!inRoot(s) || !(s.intensity > 0) || !((s.userData.lk ?? 1) > 0) || s.userData.off315) continue;
+      s.getWorldPosition(v);
+      const tag = `${s.name || (s.userData.lamp252 ? 'marker' : 'light')}:${+(s.intensity * (s.userData.lk ?? 1)).toFixed(2)}@${v.x.toFixed(1)},${v.z.toFixed(1)}`;
+      (DAYLIT.some(([x, z]) => Math.hypot(v.x - x, v.z - z) < 3) ? kept : lit).push(tag);
+    }
+    // every glow the lamp scan found at a lamp's height (e289: the scan's census, whatever the hour rule then did with
+    // it), except what a builder marks as no lamp (keep315, lsNoDay); judged when its colour as made is a lamp's
+    const glass = new Set(), other = new Set(), seen = new Set();
     let halos = null, pools = null, far = null;
     root.traverse((o) => {
       if (o.name === 'lampHalos') halos = o; if (o.name === 'lampPools') pools = o; if (o.material?.name === 'lamps272-far') far = o;
       if (!o.isMesh) return; for (let p = o; p; p = p.parent) if (!p.visible) return;
       for (const m of [o.material].flat()) {
         if (!m?.emissive || seen.has(m)) continue; seen.add(m);
-        if (m.userData.e289 == null && !m.userData.g315) continue;   // (a lamp's glass: the lamp rule's own tag)
+        const u = m.userData; if (u.e289 == null || u.keep315 || u.lsNoDay) continue;
         const e = (m.emissive.r + m.emissive.g + m.emissive.b) / 3 * (m.emissiveIntensity ?? 1);
-        if (e > 0.004) glass.add(`${m.name || o.name || '?'}:${e.toFixed(3)}`);
+        if (!(e > 0.004)) continue;
+        const made = u.ec315 || m.emissive, tag = `${m.name || o.name || o.parent?.name || '?'}#${made.getHexString?.() || ''}:${e.toFixed(3)}`;
+        (lampish(made, u.e289 ?? 1) ? glass : other).add(tag);
       }
     });
-    return { lit, glass: [...glass], shown: [halos?.visible && 'halos', pools?.visible && 'pools', far?.visible && 'far'].filter(Boolean), lampGlass: seen.size };
+    return { lit, kept, glass: [...glass], other: [...other], shown: [halos?.visible && 'halos', pools?.visible && 'pools', far?.visible && 'far'].filter(Boolean), lampGlass: seen.size };
   };
   const noon = read('noon'), night = read('night');
   LS.sky.pin(null); for (let i = 0; i < 10; i++) G.step(1 / 30);
-  return { area: G.room?.id ?? 'citadel', noon, night: { lit: night.lit.length, glass: night.glass.length } };
-});
+  return { area: G.room?.id ?? 'citadel', noon, night: { lit: night.lit.length + night.kept.length, glass: night.glass.length } };
+}, DAYLIT);
 const cWalk = (secs) => ev((secs) => {
   const G = game, W = G.walkers, H = G.hero;
   if (!W?.res?.length) return { na: 'no residents' };
@@ -272,11 +309,19 @@ const cTrough = () => ev(() => {
 });
 const cStuck = (maxMs) => ev(({ maxMs }) => {
   const G = game, H = G.hero, id = G.room?.id ?? 'citadel', outdoor = !G.room || !!G.room.outdoor;
-  const seeds = [{ x: H.pos.x, z: H.pos.z }];
-  for (const m of G.story.markers().filter((m) => m.kind === 'star' && Math.hypot(m.x - H.pos.x, m.z - H.pos.z) < 200).slice(0, 3)) seeds.push({ x: m.x, z: m.z });
+  const seeds = [{ x: H.pos.x, z: H.pos.z, y: H.pos.y }];   // (his own height: an isle's ground is not the terrain's)
+  // (a star stands on its object, so the patch starts on free ground beside it: the first free spot of rings 1.2-2.4 m)
+  const PH = G.physics, freeBy = (m) => { for (const r of [1.2, 1.8, 2.4]) for (let k = 0; k < 8; k++) { const x = m.x + Math.sin(k * Math.PI / 4) * r, z = m.z + Math.cos(k * Math.PI / 4) * r, y = PH.groundAt(x, z, (Number.isFinite(m.y) ? m.y : H.pos.y) + 1.5); if (Number.isFinite(y) && !PH.blockedAt(x, z, y, H.radius) && !PH.steepAt(x, z, y)) return { x, z, y: y - 0.05 }; } return null; };
+  for (const m of G.story.markers().filter((m) => m.kind === 'star' && Math.hypot(m.x - H.pos.x, m.z - H.pos.z) < 200).slice(0, 3)) { const f = freeBy(m); if (f) seeds.push(f); }
   const runs = [];
+  // (the story kept still while the sweep puts him about and steps the game: a watch's warning, a zone's scene, are not
+  //  the question here, and must not carry into the next check)
+  G.__fgSU ??= G.story.update; G.story.update = () => {};
+  const ctl0 = G.settings.controls; G.settings.controls = 'classic';   // (the sweep's walk-out is the Classic stick, as tests/stuck-sweep.mjs sets)
+  try {
   if (!outdoor) runs.push(SW.area(id, { maxMs: maxMs * 2, confirm: 6, samplesMax: 1500 }));
   else for (const s of seeds) runs.push(SW.area(id, { at: s, maxR: 7, maxMs, confirm: 6, samplesMax: 800 }));
+  } finally { G.story.update = G.__fgSU; G.settings.controls = ctl0; }
   return { id, runs: runs.map((r) => ({ err: r.err, cells: r.cells, tried: r.tried, trapped: r.trapped || [], notches: (r.notches || []).map((n) => ({ x: n.x, z: n.z, angle: n.angle, held: n.held, through: n.through })), capped: r.capped, ms: r.ms?.all })) };
 }, { maxMs });
 
@@ -289,9 +334,26 @@ const row = (c, note, verdict, info) => {
   const tag = `ch${String(c.n).padStart(2, '0')} ${note}`;
   table.push({ ch: c.n, key: c.key, note, verdict, info });
   if (verdict === 'N/A') console.log(`N/A  ${tag}: ${typeof info === 'string' ? info : JSON.stringify(info)}`);
-  else check(tag, verdict === 'PASS', info);
+  else { check(tag, verdict === 'PASS', info); if (verdict === 'PASS' && info && typeof info === 'object') console.log(`      ${JSON.stringify(info).slice(0, 260)}`); }
 };
-const guard = async (c, note, fn) => { if (!on(note)) return; try { await fn(); } catch (e) { row(c, note, 'FAIL', 'error: ' + String(e.message || e).slice(0, 300)); } };
+// after each check: the chapter as it was loaded (in play, no fade, the same room and chapter), and him back where he
+// stood; otherwise the check disturbed it (noted) and the chapter is loaded again in a fresh page, so nothing carries over
+const disturbs = [];
+const settleBack = () => ev(() => {
+  const G = game, S = window.__fgSnap, why = [];
+  if (G.state !== 'play') why.push('state ' + G.state);
+  if (G.trans) why.push('a transition under way');
+  if ((G.room?.id ?? 'citadel') !== S.room) why.push('room ' + (G.room?.id ?? 'citadel'));
+  if (G.flags.chapterKey !== S.key) why.push('chapter ' + G.flags.chapterKey);
+  if (!why.length) { P.release(); G.hero.pos.set(S.x, S.y, S.z); G.hero.angle = S.a; G.hero.onGround = true; G.hero.vy = 0; G.step(0.05); }
+  return why.join(', ');
+});
+const guard = async (c, note, fn) => {
+  if (!on(note)) return;
+  try { await fn(); } catch (e) { row(c, note, 'FAIL', 'error: ' + String(e.message || e).slice(0, 300)); }
+  let why = ''; try { why = await settleBack(); } catch (e) { why = 'page: ' + String(e.message || e).slice(0, 120); }
+  if (why) { disturbs.push({ ch: c.n, note, why }); console.log(`NOTE ch${String(c.n).padStart(2, '0')} ${note} left the game disturbed (${why}): the chapter is loaded again in a fresh page`); await boot(); loadedAny = false; await loadChapter(c); }
+};
 
 for (const c of CH.filter((c) => WANT.includes(c.n))) {
   console.log(`\n=== chapter ${c.n} (${c.key}) ${c.fx ? 'fixture ' + c.fx : 'STAGED by flags (no fixture)'} — t+${secs()} s`);
@@ -299,7 +361,7 @@ for (const c of CH.filter((c) => WANT.includes(c.n))) {
   let L;
   try { L = await loadChapter(c); } catch (e) { row(c, 'LOAD', 'FAIL', 'error: ' + String(e.message || e).slice(0, 300)); continue; }
   console.log(`loaded: ${JSON.stringify(L)}`);
-  if (L.key !== c.key || L.state !== 'play') { row(c, 'LOAD', 'FAIL', L); continue; }
+  if (L.key !== c.key || L.state !== 'play' || L.held) { row(c, 'LOAD', 'FAIL', L); await boot(); loadedAny = false; continue; }
   await guard(c, 'MENU', async () => {
     const m = await cMenu();
     row(c, 'MENU', m.st === 'pause' && !m.missing.length && !m.bench.length && m.rows >= 7 && m.back === 'pause' && m.after === 'play' ? 'PASS' : 'FAIL', { st: m.st, missing: m.missing, bench: m.bench, rows: m.rows, back: m.back, after: m.after });
@@ -310,7 +372,7 @@ for (const c of CH.filter((c) => WANT.includes(c.n))) {
   await guard(c, 'LAMPS', async () => {
     const r = await cLamps();
     if (r.na) row(c, 'LAMPS', 'N/A', r.na);
-    else row(c, 'LAMPS', !r.noon.lit.length && !r.noon.glass.length && !r.noon.shown.length ? 'PASS' : 'FAIL', { area: r.area, noonLit: r.noon.lit.slice(0, 6), noonGlass: r.noon.glass.slice(0, 6), noonShown: r.noon.shown, lampGlass: r.noon.lampGlass, night: r.night });
+    else row(c, 'LAMPS', !r.noon.lit.length && !r.noon.glass.length && !r.noon.shown.length ? 'PASS' : 'FAIL', { area: r.area, noonLit: r.noon.lit.slice(0, 6), noonGlass: r.noon.glass.slice(0, 6), noonShown: r.noon.shown, keptByDay: r.noon.kept, otherGlows: r.noon.other.slice(0, 4), lampGlass: r.noon.lampGlass, night: r.night });
   });
   await guard(c, 'WALK', async () => { const r = await cWalk(WALKS); if (r.na) row(c, 'WALK', 'N/A', r.na); else row(c, 'WALK', r.big === 0 ? 'PASS' : 'FAIL', r); });
   await guard(c, 'TROUGH', async () => { const r = await cTrough(); if (r.na) row(c, 'TROUGH', 'N/A', r.na); else row(c, 'TROUGH', r.found === 0 ? 'PASS' : 'FAIL', r); });
@@ -334,5 +396,6 @@ for (const c of CH.filter((c) => WANT.includes(c.n))) {
   const load = v('LOAD');
   console.log(`${String(c.n).padStart(2)}  ${c.key.padEnd(12)} ` + (load === 'FAIL' ? 'LOAD FAIL' : ONLY.map((n) => (v(n) || '-').padEnd(8)).join('')));
 }
-if (process.env.JSON) fs.writeFileSync(process.env.JSON, JSON.stringify({ query: process.env.QUERY || '', secs: secs(), notes, table }, null, 1));
+if (disturbs.length) console.log('checks that left the game disturbed (the chapter reloaded after each): ' + JSON.stringify(disturbs));
+if (process.env.JSON) fs.writeFileSync(process.env.JSON, JSON.stringify({ query: process.env.QUERY || '', secs: secs(), notes, table, disturbs }, null, 1));
 done();

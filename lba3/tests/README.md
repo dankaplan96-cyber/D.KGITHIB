@@ -69,7 +69,15 @@ node tests/char-form.mjs      # CHAR-FORM: Twinsen and Zoé in the yard (new gam
 node tests/path-ends.mjs       # P135 PATH-ENDS: the paving of every outdoor area (terrain splat/edge and paving meshes) on a 0.25 m raster: END a paved strip whose end reaches nothing (no door, wall, stair, bench, face in the ground or paving again), GAP a paving edge facing other paving across 0.75–5 m of level bare ground; FAIL on any not in KNOWN (tests/fixtures/paths-135-known.json: beds, forks, the isles' patches are not paths); TAG=before|after, OUT=dir, SHOTS=0, ONLY=area; plans: python3 tools/path-ends-plan.py <OUT>
 SERVE=1 node tests/exp-survey.mjs # LEFTOVERS-29: chapter 13 "The Cradles" (key survey) from a save made at its start: the Cradle Hall by input, Save & quit mid-chapter, the bell, hand to hand at the lever, Tessa, chapter 14; Save & quit after; judged on flags, chapter numbers and rooms (exp-balances plays the same chapter through chapter 12)
 SERVE=1 node tests/lifts-69.mjs   # LIFTS-69 (#69): A ?lifts69 off builds nothing; B/C the harbour lift and the headland hoist (?lifts69=new) by keys (feet on the deck every frame, the camera's step, the sounds, the gates, a call); D Save & quit mid-ride → Continue on the landing (with and without the switch); E an old save; F the Hamalayi rope lift waits under the pause menu, a save mid-ride; ONLY=, SHOTS= (sheet: tools/lifts69-sheet.py)
+SERVE=1 node tests/feedback-guard.mjs # GUARD-319: every chapter 1-16 from its campaign fixture (10-13 staged by flags), the players' notes' cheap checks: menu, EN-only, talk silhouette, E target, lamps by day, residents' shake, harbour-type trough, stuck patches, absent speakers (docs/lba-maturity/FEEDBACK-REGISTRY.md)
 ```
+
+## Before a release: the feedback guard (GUARD-319)
+
+Before a build goes to players, run `SERVE=1 node tests/feedback-guard.mjs` on the release commit (about 30 min on
+4 cores) and keep its per-chapter table with the release notes. A FAIL blocks the release until it is fixed at its
+cause or written into `docs/lba-maturity/FEEDBACK-REGISTRY.md` with the user's decision. A new note from a player
+gets a registry row, and a guard check where a script can see it.
 
 ## The Quick Setup and the harness (SETUP-248)
 
