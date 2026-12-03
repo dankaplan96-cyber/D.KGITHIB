@@ -21,9 +21,10 @@ const WELL_NODES_OLD = typeof location !== 'undefined' && new URLSearchParams(lo
 // struggles: the current, when no charge has ended in the water for a while (sooner after each fall); the clasp and the
 // ball, when it is pinned and the clasp still unstruck. `?tick302=old`: only the first line, as before
 const TICK302_OLD = typeof location !== 'undefined' && /[?&]tick302=old\b/.test(location.search);
-// NODE-308 (a tester, 2.12: crystals 2 and 0 woke, the third press woke nothing, with no sign why). (1) His line on the
-// lean (w71_lean) opens at the first low water's middle wherever he is east of the stones; if he was throwing at the
-// crystals then, the line took the next press (no throw: 2/3). It now waits while he throws (the ball out, a throw on,
+// NODE-308 (a tester, 2.12: crystals 2 and 0 woke, the third did not, with no sign why; that run is not explained, this
+// is one way to get it). (1) His line on the lean (w71_lean) opens at the first low water's middle wherever he is east
+// of the stones; if he was throwing at the crystals then, the line took the next press (no throw). It now waits while he
+// throws (the ball out, a throw on,
 // or one less than 1.5 s ago), then is said as before. (2) A throw from the recess that comes home with no crystal woken
 // makes the dark ones glint; after two such throws in a row, a short line on how. Not saved. `?node308=old`: as before
 const NODE308_OLD = typeof location !== 'undefined' && /[?&]node308=old\b/.test(location.search);

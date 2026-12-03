@@ -3,7 +3,7 @@
 // press as soon as the ball is back in his hand (the crystal loop of tests/well-71.mjs: P.face by the arrow keys, F tapped).
 //   L. his line on the lean (w71_lean, not yet said) falls due at the first low water's middle. Started so that it falls
 //      due between the second and the third press: before the fix it opened then and the third press threw nothing (2/3,
-//      as in the report); now it waits while he throws and is said once he stops (once, as before).
+//      the report's result, though not shown to be the report's cause); now it waits while he throws and is said once he stops (once, as before).
 //   B. a ball-key press in the last throw's follow-through (here: tapped again as the ball comes home, before the arm is
 //      back): before the fix it was dropped; now it throws once the ball is in hand. One tap is still one throw; a press
 //      held from the follow-through still charges.
@@ -173,7 +173,7 @@ async function leanRun(ev, order) {
   const { browser, page } = await launch({ width: 960, height: 540, locale: 'en-US' });
   const { ev } = await recess(page, '?nocine&node308=old');
   const L0 = await leanRun(ev, [2, 0, 1]);
-  is('?node308=old, L: the same start: the line opens at the third press, which throws nothing; crystals 2 and 0 awake, 1 dark (the report\'s 2/3)', L0,
+  is('?node308=old, L: the same start: the line opens at the third press, which throws nothing; crystals 2 and 0 awake, 1 dark (2/3, the report\'s result)', L0,
     (v) => v.throws[0].at[0] === 'play' && v.throws[1].at[0] === 'play' && v.throws[2].at[0] === 'dialog' && v.throws.map((t) => t.lit + '/' + t.launched).join(' ') === '001/1 101/1 101/0');
   await fresh(ev);
   const B0 = await ev(() => {

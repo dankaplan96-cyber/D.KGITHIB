@@ -9,10 +9,11 @@ that anything had gone wrong.
 
 ## Findings
 
-The ball did not miss: the third press threw nothing. Two separate causes can swallow a press. A is the likely cause of
-the report; B was found along the way.
+**The report's own run is not explained.** On the base build two defects swallow an F press, and each gives a result like
+the report's: the ball never leaves the hand, so a crystal stays dark with no sign. Both are fixed. Neither has been shown
+to be what happened on the test machine (see "Which one, if either" below).
 
-### A. His line on the lean took the press (the likely cause of the report)
+### A. His line on the lean takes the press
 - **The code:** `story/well71.js`. His line "(Every crystal down here leans toward that pipe…)" (`w71_lean`) opens on its
   own in the middle of the first low water, 0.8 s into it, wherever he is east of the stepping stones. It does not wait for
   anything he is doing.
@@ -25,22 +26,24 @@ the report; B was found along the way.
   - With a wait of 4 s, the line opened at the second press.
   - With longer waits, the line was already open before the first throw. The probe never read the line, so those rows say
     nothing about the bug.
-- **Why it matches the report:** the report's run threw at the crystals the moment the fight ended. That puts it in the
-  pump's first cycle after the recess, as in this probe.
-- **Inferred, not confirmed:** the report's picture (`captures/ch1-110/orderB-two-lit.jpg`) shows only the two toasts and
-  no dialogue box. Its script is not in the repository. The 1-in-5 rate fits a race against the pump clock.
-
-### B. A ball-key press in a throw's follow-through was dropped (a separate finding, a global change)
+### B. A ball-key press in a throw's follow-through is dropped (a global change)
 - **The code:** `combat.js`, `HeroCombat.update`. While a throw is still in its animation, the method returns before it
   reads the ball key. That covers the 0.20 s follow-through after the ball leaves the hand.
 - **The effect:** an F press in that window threw nothing, with no "not ready" sound. A throw at something close (a
   crystal 1.6 m off) comes home before the arm is back, so a quick second press with the aim already on target was lost.
   The attack button (K) already had a 0.22 s buffer for this.
-- **Not shown to be the report's cause:** with key turning, turning to the next crystal by the arrows usually outlasts
-  the window. The base woke 37/37 staged cells with key turning: 25 spots within 0.6 m of (7.4, -4.6), plus Aggressive and
-  1/60 s cases.
-- **Where it did show:** the earlier 50/75 sweep, which set his facing by hand (staged, not keys).
-- **Separate commit:** B can be dropped alone if action-feel review rejects it.
+- **Where it shows:** the 50/75 sweep that set his facing by hand (staged, not keys), and a second tap with no turn.
+  Turning to the next crystal by the arrow keys usually outlasts the window: the base woke 37/37 staged cells that way
+  (25 spots within 0.6 m of (7.4, -4.6), plus Aggressive and 1/60 s cases).
+- **Can be dropped alone** if action-feel review rejects it (the recipe is in the report to the coordinator).
+
+### Which one, if either
+- **Against A:** the chain's own script, `tests/playthrough/02-prologue-cave.mjs`, waits for `w71_lean` before it throws.
+  If ORDER-110's run-only copy kept that wait, the line had already been said and A could not happen there. The report's
+  picture (`captures/ch1-110/orderB-two-lit.jpg`) shows the two toasts and no dialogue box.
+- **Against B:** with arrow-key turning, B did not show in 37 staged cells on the base.
+- **To settle it:** get ORDER-110's scripts (`lba3-bench/ch110/`), or re-run on the test machine logging `G.state` and the
+  ball's launch count at each press.
 
 ### Not the cause
 The crystals' hit spheres (`tNodes`, r 0.85), the pedestals and the aim assist are unchanged. In every probe, every throw
