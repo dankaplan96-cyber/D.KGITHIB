@@ -755,10 +755,13 @@ function arriveFilm(g, ride) {
   const L = LEN[mode], land = landingOf(g, p), h = g.hero;
   const W = watchShot(g, C, land, mode, p.region, (out) => arriveMotion(g, C, mode, L.arrive, out), L.arrive), move = W.move;
   // (TOWN-CART: the cart drives on after he is off, a moment longer, so it is away up its street when play resumes)
-  const tStep = L.arrive, tBlend = tStep + LEN.step, length = tBlend + LEN.blend + (C.cart || (C.line && !C.line.home) ? 0.4 : 0);
+  // (PORT-312: a point may say how far behind its landing he steps off, p.stepOff m — Zeelich's pad, parked further out:
+  //  from the ship's rim, not 4.5 m out on the open deck; the walk takes as long at the same pace, 1.5 m in LEN.step s)
+  const stepBack = p.stepOff || 1.5, stepLen = p.stepOff ? LEN.step * p.stepOff / 1.5 : LEN.step;
+  const tStep = L.arrive, tBlend = tStep + stepLen, length = tBlend + LEN.blend + (C.cart || (C.line && !C.line.home) ? 0.4 : 0);
   const log = logPart(ride, 'arrive', length); Object.assign(log, { craft: C.pos.toArray().map((v) => +v.toFixed(1)), cam: W.cam.toArray().map((v) => +v.toFixed(1)), parked: !!C.parked, camTried: W.tried, camMs: W.ms });
   // he steps off: from a little behind his landing spot, walking forward onto it
-  const back = V(-Math.sin(land.a), 0, -Math.cos(land.a)), from = V(land.x, 0, land.z).addScaledVector(back, 1.5);
+  const back = V(-Math.sin(land.a), 0, -Math.cos(land.a)), from = V(land.x, 0, land.z).addScaledVector(back, stepBack);
   const gy = (x, z) => g.physics.groundAt(x, z, h.pos.y + 1.0);
   const shots = [{ t0: 0, t1: tBlend, from: W.shot }, { t0: tBlend, t1: length, to: 'game' }];
   const events = [
