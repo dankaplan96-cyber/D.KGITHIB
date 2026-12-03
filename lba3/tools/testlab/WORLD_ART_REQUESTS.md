@@ -7110,3 +7110,20 @@ first.
 - **Yours:** the story (a perch in PERCHES, the secret, the prize, the door, the statue's words).
 
 **Next:** ORDER-119 (Principal Island's people).
+
+## ORDER-119: Principal Island's people, each a look of their own (the desktop, 3.12) — done, for the user's approval
+**Branch `local/order-119`** (8c431c67, on d5deba5c1). The doc is `docs/lba-maturity/P68-PEOPLE-119.md`; the pictures are in
+`captures/people-119/` (turntables at 0/90/180 against the borrowed look, and before/after at their spots with
+`?principal68=1`). On by default; `?people119=old` gives the borrowed looks.
+- **Hessa:** a Quetch mother, travel-worn: a long faded dress, a shawl knotted at the neck, a blanket roll on her back.
+- **Lio:** a Quetch boy with his own small roll.
+- **Brannoc:** a stout older Quetch locksmith: a moustache, rolled sleeves, a leather apron, a ring of keys at his hip.
+  - I tried a Grobo first, but the Grobo builder takes neither the apron nor the keys.
+- **Merrow:** an old Rabbibunny librarian in a buttoned cardigan with spectacles.
+- **Tull:** as he was.
+- **Names:** the order's Liu/Brannok/Maro are the game's Lio/Brannoc/Merrow.
+- **How they are built:** new looks `characters.js` p68* (fetched by `story/p68.js` loadPolys, not in the index), CAST p68*
+  and two new touches in `cast_poly.py` (`bundle`, `keyring`). The skeletons are dumped into `skeletons.json`.
+  `lookdev.html` takes `&load=`.
+- **Weight:** 13 830 triangles for the four against 13 942 for the borrowed looks. Hessa +476 (within the Quetch women's
+  3016–3722), Brannoc +62. One draw fewer each for Brannoc and Merrow (no kit spectacles now).
