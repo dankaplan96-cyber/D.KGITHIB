@@ -36,6 +36,25 @@ Evidence: automated runtime only (SwiftShader). Nobody played these checks; no r
 - **USER-DECIDED-KEEP:** the user chose to keep it as it is.
 - **in SWEEP-318:** the flicker and overlap area, handled by SWEEP-318.
 
+## Counts (3.12, after GUARD-319)
+
+**The players' and the user's notes (rows 1-109):**
+
+| Status | Rows |
+|---|---|
+| FIXED+GUARDED | 51 |
+| FIXED-NOT-GUARDED | 43 |
+| USER-DECIDED-KEEP | 7 |
+| in SWEEP-318 | 5 |
+| SPOT-NEEDS-GENERALISING | 2, plus 4 rows that are fixed and carry it as a second status (46, 56, 64, 77) |
+| OPEN | 1 (row 75, the robe's blue glow) |
+
+Many of the FIXED-NOT-GUARDED rows are looks or sounds, which need eyes or ears rather than a script.
+
+**Found by the guard (rows 110-113):**
+- 3 OPEN: a wedge each in chapter 1's well, chapter 2's Citadel and chapter 7's observatory.
+- 1 FIXED+GUARDED, game-wide: the winch lamps lit at noon.
+
 ## The private tester's round (TESTER-FIXES.md, 24.11; the 0.50.0 build)
 
 | # | When · who | What they saw | Fix (file:line · switch) | Scope | Guard | Status |
@@ -103,7 +122,7 @@ Evidence: automated runtime only (SwiftShader). Nobody played these checks; no r
 | 56 | P237 30.11 · the tester | Chapter 14: no Mira, no way to the valves | `src/game/story/network.js:181`, `netline.js:99` | SPOT | `stuck237.mjs` 3/3 | FIXED+GUARDED · SPOT-NEEDS-GENERALISING: plan P-A |
 | 57 | P239 30.11 · Peto | The asylum's wall walk: "I cannot jump back" | `src/game/lba1places.js:29` (a way back) | SPOT; the pattern (a drop with no way back) is in the stuck sweep's reach | `asylum-239.mjs`, `stuck-sweep.mjs` | FIXED+GUARDED |
 | 58 | P240 30.11 · the tester | People pop in close by | `src/game/popin240.js:29` (`?popin240=old`) | GAME-WIDE | `popin240.mjs` | FIXED+GUARDED |
-| 59 | P241/P242 30.11 · Peto, user | Stuck in a crystal room; "nobody gets stuck anywhere in the whole game" | STUCK-SWEEP; NOTCHES-275 and STUCK-282/285/287/288/111/301 (`src/engine/physics.js:8-28`, each with its `=old`); the I'm-stuck button removed (the user) | GAME-WIDE | `stuck-sweep.mjs` (every area, known list); **feedback-guard STUCK** (patches round him and the stars, every chapter) | FIXED+GUARDED (the known list's open wedges stay listed in `STUCK-SWEEP.md`) |
+| 59 | P241/P242 30.11 · Peto, user | Stuck in a crystal room; "nobody gets stuck anywhere in the whole game" | STUCK-SWEEP; NOTCHES-275 and STUCK-282/285/287/288/111/301 (`src/engine/physics.js:8-28`, each with its `=old`); the I'm-stuck button removed (the user) | GAME-WIDE | `stuck-sweep.mjs` (every area, known list); **feedback-guard STUCK** (patches round him and the stars, every chapter) | FIXED+GUARDED (the known list's open wedges stay listed in `STUCK-SWEEP.md`). The guard found 3 more that the new-game sweep never sampled: rows 110-112, OPEN |
 | 60 | P243 30.11 · Peto | Too few hearts, nearly dying on Gentle | `src/game/hearts243.js:4` (`?hearts243=old`) | GAME-WIDE | `hearts243.mjs` A/B | FIXED+GUARDED |
 | 61 | P244 30.11 · user | The screen jumps at the lift's end | `src/engine/camera.js:68` (`?liftcam244=old`), every lift | GAME-WIDE | `liftcam244.mjs` | FIXED+GUARDED |
 | 62 | P245/P261 30.11-1.12 · user | Richer skies | SKY-261/279 | GAME-WIDE | `sky261.mjs` | USER-DECIDED-KEEP (2.12: "the sky stays as it is") |
@@ -147,7 +166,7 @@ Evidence: automated runtime only (SwiftShader). Nobody played these checks; no r
 | 95 | 2.12 · Marek | "Classic: tank controls": the movement and camera lines unclear | plain lines in Settings and Quick Setup (68b1b21f) | GAME-WIDE (text) | `dialogue-check.mjs` (Hebrew present) | FIXED-NOT-GUARDED (wording) |
 | 96 | 2.12 · Melanie | "Some characters talk in another language, Chinese maybe" | VOICE-302 `src/engine/voice.js:766` (an undubbed line is silent, never the babble; `?voice302=old`) | GAME-WIDE | none | FIXED-NOT-GUARDED. Plan: a check that plays an undubbed line under Real English and asserts silence, in `voice-2.mjs` |
 | 97 | 2.12 · Melanie | The Strainer Tick fight: what to do | `src/game/story/well71.js:22` (`?tick302=old`) | SPOT | none | FIXED-NOT-GUARDED |
-| 98 | 2.12 · Marek | An invisible wall in the harbour: "moving forward I'm stuck; a jump gets me over" | `src/game/island.js:769` (`?harbour304=old`): the wall top as a floor at the land's level | SPOT; **generalised as a detector here** (feedback-guard TROUGH: every standable brick's edge where the land is a step up and his move refuses it) | **feedback-guard TROUGH** | see the verdict table |
+| 98 | 2.12 · Marek | An invisible wall in the harbour: "moving forward I'm stuck; a jump gets me over" | `src/game/island.js:769` (`?harbour304=old`): the wall top as a floor at the land's level | SPOT; **generalised as a detector here** (feedback-guard TROUGH: every standable brick's edge where the land is a step up and his move refuses it) | **feedback-guard TROUGH**, in every outdoor chapter's area within 260 m. Re-proved: with `QUERY=harbour304=old` chapter 2 FAILS at the trading house's south face, (-116.57, 52.55) and (-115.55, 52.55), wall top 1.62 against land 1.80; with the defaults it passes in chapters 2-13 | FIXED+GUARDED (the detector is the generalisation; nothing else found) |
 | 99 | 2.12 · user | A thin fence round the whole area | `src/game/island.js:826` (`?fence305=old`) | SPOT | none | FIXED-NOT-GUARDED (a look, nothing to regress) |
 | 100 | 2.12 · found by the harbour worker | A black band under the platform | `src/game/island.js:803` (`?wall306=old`): the face moved out over the bank | SPOT | none | SPOT-NEEDS-GENERALISING: plan P-D |
 | 101 | 2.12 · Marek | Nell's chalk board shows its back to the quay | `src/game/story/wave5.js:58` (`?easel304=old`) | SPOT | none | SPOT-NEEDS-GENERALISING: plan P-E |
@@ -208,4 +227,51 @@ Evidence: automated runtime only (SwiftShader). Nobody played these checks; no r
 
 ## The guard's verdict per chapter
 
-See the section at the end, written after the runs.
+`SERVE=1 node tests/feedback-guard.mjs`, all 16 chapters in one page, 448 s on 4 shared cores (SwiftShader), at
+7397037d with the defaults. Automated runtime only (SwiftShader). N/A is not a pass. The reason is printed with each N/A.
+
+| ch | key | MENU | EN | TALKSIL | EPICK | LAMPS | WALK | TALKS | TROUGH | STUCK |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | well | PASS | PASS | PASS | N/A | N/A (a room) | N/A | PASS | N/A | **FAIL** (row 112) |
+| 2 | project | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | **FAIL** (row 110) |
+| 3 | zeelich | PASS | PASS | PASS | N/A | PASS | PASS | PASS | PASS | PASS |
+| 4 | dig | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| 5 | steam | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| 6 | pass | PASS | PASS | PASS | N/A | PASS (FAIL before row 113) | PASS | PASS | PASS | PASS |
+| 7 | observatory | PASS | PASS | PASS | N/A | PASS (FAIL before row 113) | PASS | PASS | PASS | **FAIL** (row 111) |
+| 8 | evacuation | PASS | PASS | PASS | N/A | PASS | N/A | PASS | PASS | PASS |
+| 9 | council | PASS | PASS | PASS | N/A | PASS | PASS | PASS | PASS | PASS |
+| 10 | throttle (staged) | PASS | PASS | PASS | N/A | PASS | PASS | PASS | PASS | **FAIL** (row 110, the same corner) |
+| 11 | ballastra (staged) | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| 12 | balances (staged) | PASS | PASS | PASS | N/A | PASS | N/A | PASS | PASS | PASS |
+| 13 | survey (staged) | PASS | PASS | PASS | N/A | PASS | N/A | PASS | PASS | PASS |
+| 14 | network | PASS | PASS | PASS | N/A | N/A (a room) | N/A | PASS | N/A | PASS |
+| 15 | shell | PASS | PASS | PASS | N/A | N/A (a room) | N/A | PASS | N/A | PASS |
+| 16 | core | PASS | PASS | PASS | N/A | N/A (a room) | N/A | PASS | N/A | PASS |
+
+113 passed, 4 failed. The 4 FAILs are the three OPEN wedges the guard found (rows 110-112). None is a regression of a
+fixed note. No check disturbed the game, and no click had to be forced.
+
+**Old against new, where behaviour changed** (each run narrowly, one browser at a time):
+
+| Switch | Run | Old | New (the defaults) |
+|---|---|---|---|
+| `lamps315=old` | `CHAPTERS=2 ONLY=LAMPS` | FAIL: the square's two builder lights lit at noon (6 and 14.4) and two more, at (-116, 37.4) and (-44, 52.2); warm and globe glass glowing | PASS |
+| `guard319=old` | `CHAPTERS=6 ONLY=LAMPS` | FAIL: the winch line's lamp glass at 0.45-0.54 at noon | PASS (chapters 6 and 7) |
+| `harbour304=old` | `CHAPTERS=2 ONLY=TROUGH` | FAIL: 2 one-way edges at the trading house's south face | PASS |
+| `walk298=old` | `CHAPTERS=2 ONLY=WALK` | PASS (20 s did not show the shake) | PASS. The guard here is `walk298.mjs`, not this check |
+
+**What the checks reach, and what they do not:**
+- **EPICK** finds an objective star's thing in reach only in chapters 2, 4, 5 and 11. In chapter 11, the ranking alone
+  would have picked wrong at 3 spots, and the facing pick took the right one at all of them.
+- **LAMPS** and **TROUGH** run only in the open air (chapters 2-13). WALK needs at least 2 residents near him.
+- **Chapters 10-13** have no campaign fixture. They are staged by the exp-* suites' flags:
+  - chapter 11 at its start in Citadel, before the trip out;
+  - chapter 12 after Tessa's opening lines.
+- **The fixtures `base-13`, `base-14` and `base-15`** have no `exp` flag, so the game numbers them 10, 11 and 12 (the
+  campaign without the expansion). The guard calls them chapters 14-16 by the expanded campaign's order. Chapters
+  10-13 are the expansion.
+- **STUCK** sweeps a 7 m patch round him and round up to 3 objective stars in the open air, and a room whole. It is not
+  the full sweep of every area: `tests/stuck-sweep.mjs` stays the full one.
+
+**Resume:** `cd lba3 && SERVE=1 node tests/feedback-guard.mjs` (one browser; check `uptime` first).
