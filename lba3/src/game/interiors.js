@@ -1068,10 +1068,12 @@ function buildWell(scene, physics) {
     k.at(x, y, z, 0, () => stalagmites(k, n + 2, s * 1.45, sd, stalMat));
     B.ccol(x, z, 0.35 + s * 0.45, y + s * 1.6);
   }
-  // (STUCK-320: the first against the slate rock west of it, they were 0.44 m apart with the railing behind, a pocket he
-  //  was held in (1087.1, 6.3); the second 0.92 m off the slate rock east of it and against the back wall, they were
-  //  0.77 m apart, a slot he was squeezed into and held against the wall (1108.8, 6.8))
-  for (const [x, z, s, ry] of [S320 ? [-12.45, 6.2, 1.2, 0] : [-12.0, 6.2, 1.2, 0], S320 ? [7.75, 6.38, 1.3, 1] : [7.9, 6.3, 1.3, 1], [-0.6, -6.3, 1.0, 2], [-20.2, 6.3, 1.1, 0.5]]) { k.add(blueRocks(), softMat, x, 0, z, ry, { sx: s, sy: s, sz: s }); B.ccol(x, z, 0.45 * s, 0.6 * s); }
+  // (STUCK-320: the first into the slate rock west of it, its centre 1.1 m from the rock's: they were 0.44 m apart with
+  //  the railing behind, a pocket he was held in (1087.1, 6.3). Merely touching (1.37 m) still left a sliver between the
+  //  two and the railing that he was squeezed into; at 1.1 m the two meet behind the railing's face. The second 0.92 m
+  //  off the slate rock east of it and against the back wall: they were 0.77 m apart, a slot he was squeezed into and
+  //  held against the wall (1108.8, 6.8))
+  for (const [x, z, s, ry] of [S320 ? [-12.7, 6.2, 1.2, 0] : [-12.0, 6.2, 1.2, 0], S320 ? [7.75, 6.38, 1.3, 1] : [7.9, 6.3, 1.3, 1], [-0.6, -6.3, 1.0, 2], [-20.2, 6.3, 1.1, 0.5]]) { k.add(blueRocks(), softMat, x, 0, z, ry, { sx: s, sy: s, sz: s }); B.ccol(x, z, 0.45 * s, 0.6 * s); }
   // iron railing between stone posts along the wash room's near edge
   const rz = D / 2 - 0.35, posts = [-13.4, -10.8, -8.2, -5.6];
   for (const x of posts) {
