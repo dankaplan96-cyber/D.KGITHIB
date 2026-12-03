@@ -52,8 +52,8 @@ Evidence: automated runtime only (SwiftShader). Nobody played these checks; no r
 Many of the FIXED-NOT-GUARDED rows are looks or sounds, which need eyes or ears rather than a script.
 
 **Found by the guard (rows 110-113):**
-- 3 OPEN: a wedge each in chapter 1's well, chapter 2's Citadel and chapter 7's observatory.
-- 1 FIXED+GUARDED, game-wide: the winch lamps lit at noon.
+- 4 FIXED+GUARDED: the winch lamps lit at noon (game-wide); the wedges in chapter 1's well, chapter 2's (and 10's)
+  Citadel and chapter 7's observatory (STUCK-320, `docs/lba-maturity/STUCK-320.md`).
 
 ## The private tester's round (TESTER-FIXES.md, 24.11; the 0.50.0 build)
 
@@ -122,7 +122,7 @@ Many of the FIXED-NOT-GUARDED rows are looks or sounds, which need eyes or ears 
 | 56 | P237 30.11 · the tester | Chapter 14: no Mira, no way to the valves | `src/game/story/network.js:181`, `netline.js:99` | SPOT | `stuck237.mjs` 3/3 | FIXED+GUARDED · SPOT-NEEDS-GENERALISING: plan P-A |
 | 57 | P239 30.11 · Peto | The asylum's wall walk: "I cannot jump back" | `src/game/lba1places.js:29` (a way back) | SPOT; the pattern (a drop with no way back) is in the stuck sweep's reach | `asylum-239.mjs`, `stuck-sweep.mjs` | FIXED+GUARDED |
 | 58 | P240 30.11 · the tester | People pop in close by | `src/game/popin240.js:29` (`?popin240=old`) | GAME-WIDE | `popin240.mjs` | FIXED+GUARDED |
-| 59 | P241/P242 30.11 · Peto, user | Stuck in a crystal room; "nobody gets stuck anywhere in the whole game" | STUCK-SWEEP; NOTCHES-275 and STUCK-282/285/287/288/111/301 (`src/engine/physics.js:8-28`, each with its `=old`); the I'm-stuck button removed (the user) | GAME-WIDE | `stuck-sweep.mjs` (every area, known list); **feedback-guard STUCK** (patches round him and the stars, every chapter) | FIXED+GUARDED (the known list's open wedges stay listed in `STUCK-SWEEP.md`). The guard found 3 more that the new-game sweep never sampled: rows 110-112, OPEN |
+| 59 | P241/P242 30.11 · Peto, user | Stuck in a crystal room; "nobody gets stuck anywhere in the whole game" | STUCK-SWEEP; NOTCHES-275 and STUCK-282/285/287/288/111/301 (`src/engine/physics.js:8-28`, each with its `=old`); the I'm-stuck button removed (the user) | GAME-WIDE | `stuck-sweep.mjs` (every area, known list); **feedback-guard STUCK** (patches round him and the stars, every chapter) | FIXED+GUARDED (the known list's open wedges stay listed in `STUCK-SWEEP.md`). The guard found 3 more that the new-game sweep never sampled: rows 110-112, fixed by STUCK-320 |
 | 60 | P243 30.11 · Peto | Too few hearts, nearly dying on Gentle | `src/game/hearts243.js:4` (`?hearts243=old`) | GAME-WIDE | `hearts243.mjs` A/B | FIXED+GUARDED |
 | 61 | P244 30.11 · user | The screen jumps at the lift's end | `src/engine/camera.js:68` (`?liftcam244=old`), every lift | GAME-WIDE | `liftcam244.mjs` | FIXED+GUARDED |
 | 62 | P245/P261 30.11-1.12 · user | Richer skies | SKY-261/279 | GAME-WIDE | `sky261.mjs` | USER-DECIDED-KEEP (2.12: "the sky stays as it is") |
@@ -183,9 +183,9 @@ Many of the FIXED-NOT-GUARDED rows are looks or sounds, which need eyes or ears 
 
 | # | Where | What the guard found | Confirmed by | Scope | Status |
 |---|---|---|---|---|---|
-| 110 | Chapter 2 start, Citadel, by the house at (-68.7, 11) | A wedge: an inner corner of 20° between a house wall (box 3.15 × 2.45) and a street tub (`citydress.js:108`, a `block` cylinder of r 0.82 standing 0.63 m high) at (-66.31, 14.11). He is held there, and a 30° turn does not free him. Two NOTCHES-275 `fill` boxes already stand in it, so the chamfers tried this corner and did not clear it. The full Citadel sweep never sampled this spot: its grid starts from the spawn, and this patch's grid starts from the chapter's start | `SERVE=1 ONLY=citadel AT=-62.6,11.0 MAXR=7 SAMPLESMAX=20000 node tests/stuck-sweep.mjs`: FAIL, 1 new notch (held, 20°, 0 trapped). Automated runtime only (SwiftShader) | the pattern is GAME-WIDE: citydress places a piece with a clearance of only 0.1 m (`citydress.js:73` `clearOfColliders(x, z, rad)`, the radius padded by 0.1 at `:95`), so a gap narrower than Twinsen can remain against any wall | OPEN. It is not added to the known list here; that is the coordinator's call. Plan P-G |
-| 111 | Chapter 7 start (`base-10`), the Hamalayi observatory, (4336.73, -34.83) | A gap narrower than him with floor beyond (34°, "through", not held) between a pillar (box 0.45 × 0.45) and a post (cyl r 0.20). It is the mirror twin of a known open notch at (4331.24, -34.8), which is listed as "measured, not yet fixed". The new-game sweep never reached this side | `SERVE=1 SAVE=base-10 ONLY=hamalayi AT=4334,-38,21.84 MAXR=7 SAMPLESMAX=20000 node tests/stuck-sweep.mjs`: FAIL, 1 new notch. Automated runtime only (SwiftShader) | SPOT (the same class as the listed twin) | OPEN: fix both at the observatory's posts, or list it with its twin (the coordinator's call) |
-| 112 | Chapter 1 (`base-01`), the well's far bank | Three new notches in the state chapter 1's save holds (the bridge and arch open): (1087.06, 6.28) 8° held and through, between a 4.1 m wall box and a NOTCHES-275 chamfer; (1108.75, 6.8) 2° held, between the 17 m side wall and a chamfer; (1098.66, 6.01) 24° held and through, between a plinth cyl r 0.68 and a 1.2 × 4.97 box. They mirror known open notches on the near bank (z -5.6 to -6.8). The full sweep runs a new game's well, where the far bank is shut | `SERVE=1 SAVE=base-01 ONLY=well SAMPLESMAX=20000 node tests/stuck-sweep.mjs`: FAIL, 3 new notches, 0 trapped | SPOT (the well); the gap is in the sweep: it covers a new game's states only | OPEN. Plan: the stuck sweep is run once per campaign fixture as well (`SAVE=base-NN`); then fix or list these three with their twins |
+| 110 | Chapter 2 start, Citadel, by the house at (-68.7, 11) | A wedge: an inner corner of 20° between a house wall (box 3.15 × 2.45) and a cylinder of r 0.82, 0.63 m high, at (-66.31, 14.11). He is held there, and a 30° turn does not free him. **Traced (STUCK-320): the cylinder is a boulder of the island's scatter (`world.js`, the rock filter), not a street tub**; the scatter kept boulders only 0.2 m off a house | `SERVE=1 ONLY=citadel AT=-62.6,11.0 MAXR=7 SAMPLESMAX=20000 node tests/stuck-sweep.mjs`: FAIL with `QS='&stuck320=old'`, PASS by default. Automated runtime only (SwiftShader) | **GAME-WIDE for Citadel's placers** (STUCK-320, `?stuck320=old`): one rule, `physics.js` `WALL_SHUT`/`WALL_OPEN`: a placed piece leaves a wall no gap or room for him (0.9 m). Boulders: `world.js` rock filter (3 of 65 left out). Street pieces: `citydress.js` `place()` (plan P-G; 15 of 30 moved, 4-6 visibly, 0 dropped). A crate the refit let the sweep reach (`island.js` CRATES, the ninth) square against its wall. `docs/lba-maturity/STUCK-320.md` | FIXED+GUARDED, re-proved: feedback-guard STUCK ch2 and ch10 FAIL with `QUERY=stuck320=old`, PASS by default; the full Citadel sweep PASSES old and new with the same 10 listed notches |
+| 111 | Chapter 7 start (`base-10`), the Hamalayi observatory, (4336.73, -34.83) | A gap narrower than him with floor beyond (34°, "through", not held) between a gate pillar (box 0.45 × 0.45) and a lantern post (cyl r 0.20), and its mirror twin at (4331.24, -34.8) on the known list | `SERVE=1 SAVE=base-10 ONLY=hamalayi AT=4334,-38,21.84 MAXR=7 SAMPLESMAX=20000 node tests/stuck-sweep.mjs`: 0 notches by default. Automated runtime only (SwiftShader) | SPOT, both twins (STUCK-320, `?stuck320=old`): `hamalayi.js` `gateLantern` 0.25 m further into the yard (0.94 m off the pillar, 1.0 m off the wall, 0.95 m off the gate leaf). The twin's entry is removed from `tests/fixtures/stuck-sweep-known.json` | FIXED+GUARDED, re-proved: feedback-guard STUCK ch7 FAILS with `QUERY=stuck320=old` (both twins), PASSES by default |
+| 112 | Chapter 1 (`base-01`), the well's far wall | Three notches in the state chapter 1's save holds: (1087.06, 6.28), (1108.75, 6.8), (1098.66, 6.01). **Traced (STUCK-320): not a terrain bank (the floor is flat)**: the far wall's dressing rocks (`interiors.js`): two rocks 0.44 m apart with the railing behind; two rocks 0.77 m apart against the back wall; a slate rock 0.03 m off the cleft's edge, where every push out of the rock ended over the cleft and was refused | `SERVE=1 SAVE=base-01 ONLY=well SAMPLESMAX=20000 node tests/stuck-sweep.mjs`: PASS, 0 new (also as a new game). Automated runtime only (SwiftShader) | SPOT (STUCK-320, `?stuck320=old`): three rocks moved (0.7, 0.9 and 0.15 m) so each meets its neighbour or wall, or clears it by 0.9 m. The near bank's known notches are left | FIXED+GUARDED, re-proved: feedback-guard STUCK ch1 FAILS with `QUERY=stuck320=old` (the 3 wedges), PASSES by default |
 | 113 | Chapters 6-7 (`base-09`, `base-10`), the Hamalayi rope lift | The winch line's three lamps glowed at noon (emissive 1.25, amber): `winchline.js:169` writes the glass's strength every frame for its swing flicker, after the lamp rule has dimmed it for the hour. This is the user's "a lamp lit in the morning" again, in another region | Found by feedback-guard LAMPS (chapters 6 and 7 FAIL) | **GAME-WIDE fix at the cause**, `src/engine/lightlamps.js:137` `hourly319` (`?guard319=old`): once the rule sees a builder write a lamp glass's strength, every later write goes through the hour, for any builder in any area | FIXED+GUARDED, re-proved: chapter 6 LAMPS FAILS with `QUERY=guard319=old`, PASSES with the defaults (chapters 6 and 7). A picture of the lamps at dusk and night is not checked |
 
 ## Plans for the SPOT fixes whose pattern can recur
@@ -216,32 +216,30 @@ Many of the FIXED-NOT-GUARDED rows are looks or sounds, which need eyes or ears 
   - Detector: in every builder that adds a pole under a canvas, tag the pair, then check that the pole's top lies within
     the canvas's under-surface and its fittings' collar, not above it.
 
-- **P-G: street dressing leaving a gap narrower than Twinsen against a wall** (row 110).
-  - The cause: `citydress.js` `place()` takes a spot when the piece clears every collider by 0.1 m.
-  - The general fix: a spot is refused when the gap to a collider is neither closed (under 0.1 m) nor wide enough
-    for him (2 × his radius + 0.1 m). The existing tries of 0.4-1.1 m then move the piece, or it is skipped.
-  - Behind `?guard319=old`.
-  - Not done here, because it would move or drop street pieces across Citadel without a measure of how many. It
-    first needs a count of the pieces that would move, a picture of the square before and after, and a full Citadel
-    stuck sweep.
+- **P-G: street dressing leaving a gap narrower than Twinsen against a wall** (row 110). **Done in STUCK-320**
+  (`?stuck320=old`): `citydress.js` `place()` and the boulder scatter (`world.js`) keep the rule `physics.js`
+  `WALL_SHUT`/`WALL_OPEN`. Row 110's cylinder turned out to be a boulder, so the scatter got the rule too. Counted:
+  3 boulders left out, 15 street pieces moved (4-6 visibly), 0 dropped; the full Citadel sweep PASSES old and new.
+  Other towns' and rooms' placers do not have the rule yet.
 
 ## The guard's verdict per chapter
 
 `SERVE=1 node tests/feedback-guard.mjs`, all 16 chapters in one page, 433 s on 4 shared cores (SwiftShader), at
-the commit that adds this table, with the defaults. Automated runtime only (SwiftShader). N/A is not a pass. The reason is printed with each N/A.
+the commit that adds this table, with the defaults. The STUCK column of chapters 1, 2, 7 and 10 is STUCK-320's run
+(`CHAPTERS=1,2,7,10`); the rest of the table is GUARD-319's. Automated runtime only (SwiftShader). N/A is not a pass. The reason is printed with each N/A.
 
 | ch | key | MENU | EN | TALKSIL | EPICK | LAMPS | WALK | TALKS | TROUGH | STUCK |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1 | well | PASS | PASS | PASS | N/A | N/A (a room) | N/A | PASS | N/A | **FAIL** (row 112) |
-| 2 | project | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | **FAIL** (row 110) |
+| 1 | well | PASS | PASS | PASS | N/A | N/A (a room) | N/A | PASS | N/A | PASS (FAIL before STUCK-320, row 112) |
+| 2 | project | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS (FAIL before STUCK-320, row 110) |
 | 3 | zeelich | PASS | PASS | PASS | N/A | PASS | PASS | PASS | N/A | PASS |
 | 4 | dig | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | 5 | steam | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | 6 | pass | PASS | PASS | PASS | N/A | PASS (FAIL before row 113) | PASS | PASS | PASS | PASS |
-| 7 | observatory | PASS | PASS | PASS | N/A | PASS (FAIL before row 113) | PASS | PASS | PASS | **FAIL** (row 111) |
+| 7 | observatory | PASS | PASS | PASS | N/A | PASS (FAIL before row 113) | PASS | PASS | PASS | PASS (FAIL before STUCK-320, row 111) |
 | 8 | evacuation | PASS | PASS | PASS | N/A | PASS | N/A | PASS | PASS | PASS |
 | 9 | council | PASS | PASS | PASS | N/A | PASS | PASS | PASS | N/A | PASS |
-| 10 | throttle (staged) | PASS | PASS | PASS | N/A | PASS | PASS | PASS | PASS | **FAIL** (row 110, the same corner) |
+| 10 | throttle (staged) | PASS | PASS | PASS | N/A | PASS | PASS | PASS | PASS | PASS (FAIL before STUCK-320, row 110) |
 | 11 | ballastra (staged) | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | 12 | balances (staged) | PASS | PASS | PASS | N/A | PASS | N/A | PASS | N/A | PASS |
 | 13 | survey (staged) | PASS | PASS | PASS | N/A | PASS | N/A | PASS | N/A | PASS |
@@ -249,8 +247,8 @@ the commit that adds this table, with the defaults. Automated runtime only (Swif
 | 15 | shell | PASS | PASS | PASS | N/A | N/A (a room) | N/A | PASS | N/A | PASS |
 | 16 | core | PASS | PASS | PASS | N/A | N/A (a room) | N/A | PASS | N/A | PASS |
 
-109 passed, 4 failed. The 4 FAILs are the three OPEN wedges the guard found (rows 110-112). None is a regression of a
-fixed note. No check disturbed the game, and no click had to be forced. LAMPS also asks that lamps are lit at night;
+109 passed, 4 failed in GUARD-319's run. The 4 FAILs were the three wedges the guard found (rows 110-112), fixed since
+by STUCK-320. None is a regression of a fixed note. No check disturbed the game, and no click had to be forced. LAMPS also asks that lamps are lit at night;
 in chapters 6 and 7 the night's lamp glass is the same with and without `guard319=old`.
 
 **Old against new, where behaviour changed** (each run narrowly, one browser at a time):
@@ -260,6 +258,7 @@ in chapters 6 and 7 the night's lamp glass is the same with and without `guard31
 | `lamps315=old` | `CHAPTERS=2 ONLY=LAMPS` | FAIL: the square's two builder lights lit at noon (6 and 14.4) and two more, at (-116, 37.4) and (-44, 52.2); warm and globe glass glowing | PASS |
 | `guard319=old` | `CHAPTERS=6 ONLY=LAMPS` | FAIL: the winch line's lamp glass at 0.45-0.54 at noon | PASS (chapters 6 and 7) |
 | `harbour304=old` | `CHAPTERS=2 ONLY=TROUGH` | FAIL: 2 one-way edges at the trading house's south face | PASS |
+| `stuck320=old` | `CHAPTERS=1,2,7,10 ONLY=STUCK` | FAIL x4: ch1 the 3 well wedges, ch2 and ch10 (-66.31, 14.11), ch7 (4336.73, -34.83) and (4331.24, -34.8) | PASS x4 |
 | `walk298=old` | `CHAPTERS=2 ONLY=WALK` | PASS (20 s did not show the shake) | PASS. The guard here is `walk298.mjs`, not this check |
 
 **What the checks reach, and what they do not:**
