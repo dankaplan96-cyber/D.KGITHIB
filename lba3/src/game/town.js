@@ -15,6 +15,7 @@ import { PROPS } from './citadel-layout.js';
 import { fitAdd } from './worldfit.js';
 import { STUCK282_OLD } from '../engine/physics.js';
 import { signCol } from './signcol.js';   // (WORLD-SENSE P229)
+import { P117, geo117, tint117 } from './props117.js';   // (ORDER-117: the yard's props rebuilt in Blender; ?props117=old: before)
 import { AWNING317, KNOB_IN, knobGeo, ringGeo, rodGeo, capH, capGeo, blockGeo, site } from './fittings.js';   // (AWNING-317: the poles' and posts' fittings)
 const AWNING304_OLD = typeof location !== 'undefined' && /[?&]awning304=old\b/.test(location.search);   // (AWNING-304: the awnings' corner poles, below)
 
@@ -238,6 +239,8 @@ function barrelGeo() {
 function barrel(parent, x, y, z, r) {
   const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = r() * 6; g.rotation.z = (r() - 0.5) * 0.04;
   parent.add(g);
+  // (ORDER-117: staves with grooves, a chime, a plank lid, four hoops; the same three materials)
+  if (P117) { put(g, geo117('barrel', 0, [0.5, 1]), texMat('wood', 2, 1, '#c89060'), 0, 0, 0); put(g, geo117('barrel', 1, [1.4, 1.4]), texMat('wood', 1, 1, '#a87040'), 0, 0, 0); put(g, geo117('barrel', 2), mat('#3a3a3a', 0.5, { metalness: 0.5 }), 0, 0, 0); return g; }
   put(g, barrelGeo(), texMat('wood', 2, 1, '#c89060'), 0, 0, 0);
   put(g, new THREE.CircleGeometry(0.35, 16), texMat('wood', 1, 1, '#a87040'), 0, 0.95, 0).rotation.x = -Math.PI / 2;
   for (const hy of [0.12, 0.83]) put(g, new THREE.TorusGeometry(0.37 + (hy > 0.5 ? 0 : 0), 0.018, 6, 20), mat('#3a3a3a', 0.5, { metalness: 0.5 }), 0, hy, 0).rotation.x = Math.PI / 2;
@@ -246,6 +249,8 @@ function barrel(parent, x, y, z, r) {
 function bench(parent, x, y, z, ry) {
   const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry; parent.add(g);
   const wood = texMat('wood', 0.4, 2, '#d8443a');
+  // (ORDER-117: bevelled slats on cast-iron sides with scrolled arms; the same two materials)
+  if (P117) { put(g, geo117('bench', 0, [0.235, 15]), wood, 0, 0, 0); put(g, geo117('bench', 1), mat('#2f3236', 0.5, { metalness: 0.5 }), 0, 0, 0); return g; }
   for (let i = 0; i < 3; i++) put(g, new THREE.BoxGeometry(1.7, 0.05, 0.13), wood, 0, 0.46, -0.16 + i * 0.16);
   for (let i = 0; i < 2; i++) { const b = put(g, new THREE.BoxGeometry(1.7, 0.05, 0.12), wood, 0, 0.72 + i * 0.16, -0.31); b.rotation.x = -0.18; }
   const iron = mat('#2f3236', 0.5, { metalness: 0.5 });
@@ -413,13 +418,28 @@ function stoneWall(parent, H, physics, a, b, h = 0.7) {
 function laundry(parent, H, a, b, r) {
   const post = mat('#7a5232', 0.9);
   const ya = H(a[0], a[1]), yb = H(b[0], b[1]);
+  const L117 = P117 && geo117('laundry', 0), lineA = Math.atan2(b[0] - a[0], b[1] - a[1]);
+  if (L117) { put(parent, L117, post, a[0], ya, a[1], lineA); put(parent, L117, post, b[0], yb, b[1], lineA); }   // (ORDER-117: T posts, capped, on a foot)
+  else {
   put(parent, new THREE.CylinderGeometry(0.05, 0.06, 2.2, 6), post, a[0], ya + 1.1, a[1]);
   put(parent, new THREE.CylinderGeometry(0.05, 0.06, 2.2, 6), post, b[0], yb + 1.1, b[1]);
+  }
   const pts = [];
   for (let i = 0; i <= 10; i++) { const t = i / 10; pts.push(new THREE.Vector3(a[0] + (b[0] - a[0]) * t, ya + (yb - ya) * t + 2.1 - Math.sin(t * Math.PI) * 0.18, a[1] + (b[1] - a[1]) * t)); }
   put(parent, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 20, 0.008, 4), mat('#e8e0d0', 0.9), 0, 0, 0, 0, false);
   const cols = ['#7fb2ec', '#ffffff', '#e05a5a', '#f4d27a', '#7fb2ec', '#d0e8c0'];
   const cloths = [];
+  // (ORDER-117: a shirt, a towel and trousers in turn, hanging in folds from two pegs each, in one double-sided vertex-coloured
+  //  material: 5 materials before, one now; each cloth still its own mesh, to sway)
+  if (L117) {
+    const cm = mat('#ffffff', 0.9, { vertexColors: true, side: THREE.DoubleSide });
+    for (let i = 1; i < 6; i++) {
+      const t = i / 6, p = pts[Math.round(t * 10)];
+      r(); r();   // (the cloth's size draws, as before: everything placed after keeps its random draws)
+      cloths.push(put(parent, tint117(geo117('laundry', 1 + (i - 1) % 3), cols[i]), cm, p.x, p.y, p.z, lineA + Math.PI / 2));
+    }
+    return cloths;
+  }
   for (let i = 1; i < 6; i++) {
     const t = i / 6, p = pts[Math.round(t * 10)];
     const w = 0.35 + r() * 0.25, h = 0.45 + r() * 0.35;
@@ -432,6 +452,8 @@ function laundry(parent, H, a, b, r) {
 function tools(parent, x, y, z, ry) {
   const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry; parent.add(g);
   const wood = mat('#a8794a', 0.8), iron = mat('#6a6e74', 0.4, { metalness: 0.6 });
+  // (ORDER-117: a rake with bent tines, a spade with a D grip, a watering can where the open bucket stood; the same three materials)
+  if (P117) { put(g, geo117('tools', 0), wood, 0, 0, 0); put(g, geo117('tools', 1), iron, 0, 0, 0); put(g, geo117('tools', 2), mat('#7a7f86', 0.4, { metalness: 0.5, side: THREE.DoubleSide }), 0, 0, 0); return; }
   const rake = new THREE.Group(); rake.rotation.z = 0.22; g.add(rake);
   put(rake, new THREE.CylinderGeometry(0.025, 0.025, 1.5, 6), wood, 0, 0.75, 0);
   put(rake, new THREE.BoxGeometry(0.4, 0.04, 0.04), iron, 0, 1.5, 0);
@@ -462,7 +484,9 @@ function pot(parent, x, y, z, flower, r) {
 function sign(parent, x, y, z, ry, text) {
   // crooked wooden street sign
   const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.set(0, ry, 0.07); parent.add(g);
-  put(g, new THREE.CylinderGeometry(0.06, 0.07, 2.1, 6), mat('#7a5232', 0.9), 0, 1.05, 0);
+  // (ORDER-117: a post on a foot block, a frame round the painted board (the post's wood: its draw) and two iron straps to the post)
+  if (P117) { put(g, geo117('sign', 0), mat('#7a5232', 0.9), 0, 0, 0); put(g, geo117('sign', 1), mat('#7a5232', 0.9), 0.45, 0, AWNING317 ? -0.005 : -0.05); put(g, geo117('sign', 2), mat('#3a3a3a', 0.5, { metalness: 0.5 }), 0, 0, AWNING317 ? 0 : -0.045); }
+  else put(g, new THREE.CylinderGeometry(0.06, 0.07, 2.1, 6), mat('#7a5232', 0.9), 0, 1.05, 0);
   const c = document.createElement('canvas'); c.width = 256; c.height = 64;
   const x2 = c.getContext('2d');
   x2.fillStyle = '#c9a66b'; x2.fillRect(0, 0, 256, 64);

@@ -14,6 +14,7 @@ import { rng, smoothstep, lerp, fbm, noise2, distToSegment } from '../engine/mat
 import { rockGeometry, treeGeometry } from './vegetation.js';
 import { buildHouse } from './architecture.js';
 import { cut203 } from './clutter203.js';   // (P203 CLUTTER-203, ?clutter203=1)
+import { P117, geo117 } from './props117.js';   // (ORDER-117: the harbour's net heap, benches and signposts rebuilt in Blender; ?props117=old: before)
 import { buildHarbourShed } from './harbourshed.js';
 import { mergeStatic } from '../engine/merge.js';
 import { viewCull } from '../engine/viewinst.js';
@@ -522,8 +523,13 @@ function signpost(W, parent, x, z, ry, key, draw) {
   const y = W.H(x, z);
   const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.set(0, ry, 0.05); parent.add(g);
   const wood = tm('wood', { color: '#b88a5a' });
+  // (ORDER-117: a chamfered post with a capped top and its foot brace, the board in a moulded frame under a drip cap)
+  const S117 = P117 && geo117('signpost', 0, [1, 1]);
+  if (S117) mesh(g, S117, wood);
+  else {
   mesh(g, bbox(0.13, 2.2, 0.13, 0.03, 1), wood, 0, 1.1, 0);
   mesh(g, bbox(0.1, 0.1, 0.5, 0.02, 1), wood, 0, 0.12, 0, 0, { rz: 0.5 });
+  }
   const tex = canvasTex(256, 128, (c, w, h) => {
     c.fillStyle = '#d2ae74'; c.fillRect(0, 0, w, h);
     for (let i = 0; i < 4; i++) { c.fillStyle = i % 2 ? 'rgba(120,80,40,0.12)' : 'rgba(255,240,210,0.1)'; c.fillRect(0, i * 32, w, 32); c.fillStyle = 'rgba(80,50,20,0.5)'; c.fillRect(0, i * 32 + 31, w, 1.5); }
@@ -533,7 +539,7 @@ function signpost(W, parent, x, z, ry, key, draw) {
   });
   const face = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9 });
   const edge = tm('wood', { color: '#8a5a32' });
-  const board = mesh(g, bbox(1.25, 0.62, 0.07, 0.02, 1), [edge], 0.0, 1.78, 0.09);
+  const board = S117 ? mesh(g, geo117('signpost', 1, [1, 1]), edge) : mesh(g, bbox(1.25, 0.62, 0.07, 0.02, 1), [edge], 0.0, 1.78, 0.09);
   board.material = edge;
   const front = mesh(g, cached('signq', () => new THREE.PlaneGeometry(1.2, 0.58)), face, 0, 1.78, 0.13, 0, { cast: false });
   const back = mesh(g, cached('signq', () => new THREE.PlaneGeometry(1.2, 0.58)), face, 0, 1.78, 0.05, Math.PI, { cast: false });
@@ -1463,7 +1469,8 @@ function netHeapGeo(s = 1) {
   bounds: { min: [-0.8 * s, -0.12, -0.7 * s], max: [0.8 * s, 0.5 * s, 0.7 * s] }, cell: 0.035 }));
 }
 function netHeap(W, parent, x, z, r) {
-  mesh(parent, netHeapGeo(1), VC(), x, W.H(x, z), z, r() * 6);
+  // (ORDER-117: a folded net with its knotted lines, cork floats, a rope coil; the same vertex-coloured material)
+  mesh(parent, (P117 && geo117('netheap', 0)) || netHeapGeo(1), VC(), x, W.H(x, z), z, r() * 6);
   W.physics.add({ type: 'cyl', x, z, r: 0.6, top: W.H(x, z) + 0.45, seeThrough: true, noStand: true, block: true });
 }
 
@@ -1523,6 +1530,9 @@ function bench(W, parent, x, z, ry) {
   const y = W.H(x, z);
   const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry; parent.add(g);
   const wood = tm('wood', { color: '#e0503e' });
+  // (ORDER-117: bevelled slats on cast-iron sides with scrolled arms; the same two materials)
+  if (P117 && geo117('bench', 0)) { mesh(g, geo117('bench', 0, [1, 1]), wood); mesh(g, geo117('bench', 1), pm('#2f3236', 0.5, { metalness: 0.5 })); }
+  else {
   for (let i = 0; i < 3; i++) mesh(g, bbox(1.7, 0.05, 0.13, 0.015, 1), wood, 0, 0.46, -0.16 + i * 0.16);
   for (let i = 0; i < 2; i++) mesh(g, bbox(1.7, 0.05, 0.12, 0.015, 1), wood, 0, 0.72 + i * 0.16, -0.31, 0, { rx: -0.18 });
   const iron = pm('#2f3236', 0.5, { metalness: 0.5 });
@@ -1530,6 +1540,7 @@ function bench(W, parent, x, z, ry) {
     mesh(g, bbox(0.06, 0.46, 0.06, 0.01, 1), iron, sx, 0.23, 0.12);
     mesh(g, bbox(0.06, 0.95, 0.06, 0.01, 1), iron, sx, 0.47, -0.27, 0, { rx: -0.18 });
     mesh(g, bbox(0.06, 0.06, 0.5, 0.01, 1), iron, sx, 0.44, -0.06);
+  }
   }
   W.physics.add({ type: 'box', x, z, hw: 0.85, hd: 0.3, rot: ry, top: y + 0.5, noStand: true, block: true, seeThrough: true });   // (block: SOLID-NPC, not walked through)
   // WORLD-LIFE: a resident may sit here. (BENCHES-1: in world coordinates — a site's W shifts the collider and the
