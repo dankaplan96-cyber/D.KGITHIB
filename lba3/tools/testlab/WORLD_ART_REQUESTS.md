@@ -7089,3 +7089,24 @@ first.
   - `tests/tutor-targets.mjs`: 27 PASS and 1 FAIL, the same on this branch and on the unchanged head.
 - **For you: `tests/tutor-targets.mjs` R1.13 has drifted.** Its "shove by hand" gets the lane pipe's line
   (`prh_lane`, near the pump room's pipe), not the barrel's.
+
+## ORDER-118: the Dino-Fly's secret islet, the art (the desktop, 3.12) — done, for the user's approval
+**Branch `local/order-118`** (6b06c73c, on d5deba5c1). The doc is `docs/lba-maturity/DOME-118.md`; the pictures are in
+`captures/dome-118/`. Off unless `?dome209=1`.
+- **The user (3.12), on the dome:** "build according to what the cloud agent says". So this is your shrine, not LBA2's dome.
+- **Built in Blender** (`tools/blender/dome118_poly.py`, the job `jobs/dome118.json`): the islet's top at 13.2 m, in a frame
+  with its origin at (-160, 13.2, -7).
+  - **The dome:** an old slate shrine (a ribbed dome with a lantern, a crack, a fallen rib) with a sealed door toward the
+    town (a round slab, iron bands, a crystal sign).
+  - **The perch:** on the east rim, flagstones with the landing marked by a ring of pale stones, and a perch post with its
+    bar and ring.
+  - **The prize nook:** south-west, three slate stacks under a capstone with a shelf inside.
+  - **The rest:** seven slate outcrops and shrubs.
+  - **The figure stays.**
+- **The asset:** `assets/poly/dome118.json`, one vertex-coloured mesh (5136 triangles, one draw on the VC material), with:
+  - `spots` (landing, perchPost, door, prize, nookMouth);
+  - 12 simple cylinder colliders.
+- **The loader:** `src/game/dome118.js` (from `island.js`). It loads only with `?dome209=1`.
+- **Yours:** the story (a perch in PERCHES, the secret, the prize, the door, the statue's words).
+
+**Next:** ORDER-119 (Principal Island's people).
