@@ -3546,7 +3546,9 @@ function buildOriginalProps(W, root, r) {
     for (const [x, z, y0] of PROPS.lanterns) { const at = fit(x, z, 0, 0, 0.35, y0, true); if (at) list.push({ x: at[0], y: W.H(at[0], at[1]) - 0.02, z: at[1], ry: 0 }); }
     instances(grp, L.stone, tm('stone', { color: '#e6e0d4' }), list);
     instances(grp, L.iron, pm('#2e3238', 0.45, { metalness: 0.6 }), list);
-    instances(grp, L.glass, pm('#fff1c8', 0.3, { emissive: '#ffd890', emissiveIntensity: 0.9 }), list, { cast: false });
+    const glass = pm('#fff1c8', 0.3, { emissive: '#ffd890', emissiveIntensity: 0.9 });
+    glass.userData.lamp315 = true;   // (LAMPS-315: a lamp's glass under the lamp sites' 1.2 m: lit by the hour as the street lamps, lightlamps.js)
+    instances(grp, L.glass, glass, list, { cast: false });
     for (const p of list) P.add({ type: 'cyl', x: p.x, z: p.z, r: 0.3, top: p.y + 1.05, seeThrough: true, noStand: true });
     n += list.length;
   }

@@ -26,7 +26,7 @@ import { warmMaterial } from './warmup.js';
 import { LSKY, SKYU, SKY_FS, installSky } from './lightsky.js';
 import { SKY261 } from './sky261.js';   // (SKY-261: the new dome and the lighthouse's beam; `?sky261=old`: nothing)
 import { ISLES204 } from './isles204.js';
-import { lampsFor, warmLamps, AUDIT, LAMP252, LAMPS272, LAMPU, LAMP_PARS, LAMP_TERM, lamp252On, restoreBulbs } from './lightlamps.js';
+import { lampsFor, warmLamps, AUDIT, LAMP252, LAMPS272, LAMPS315, LAMPU, LAMP_PARS, LAMP_TERM, lamp252On, restoreBulbs } from './lightlamps.js';
 
 const Q = typeof location !== 'undefined' ? location.search : '';
 // (the user approved 29.11: the default; ?light=old for the previous light)
@@ -281,7 +281,8 @@ LS.apply = (G, dt) => {
   // (P201: outdoors at night people dim with the world and take the lamps' light, so nobody looks pasted on the dark)
   const nOut = P.place === 'exterior' ? LSKY.night : 0;
   // (LAMP-252: the people take the lamps' light as soon as the lamps are lit — dusk too — not only at full night)
-  const kLamp = smooth((T.lamps - 1.15) / 1.0), nLamp = P.place === 'exterior' && lamp252On(G) ? Math.max(nOut, kLamp) : nOut;
+  // (LAMPS-315: dawn counts as day for the lamps' share: lightsky.js F.lamps315)
+  const kLamp = smooth(((LAMPS315 ? T.lamps315 : T.lamps) - 1.15) / 1.0), nLamp = P.place === 'exterior' && lamp252On(G) ? Math.max(nOut, kLamp) : nOut;
   if (LAMP252) LAMPU.lsLampN.value[0] = 0;   // (no lamp term unless the open air's lamps set it below this frame)
   cur.level = to(cur.level, P.char.level * (1 - 0.22 * nOut)); cur.lamp = to(cur.lamp, P.char.lamp + 0.26 * nLamp); cur.csun2 = to(cur.csun2, P.char.sun2);
   cur.discs = to(cur.discs, P.discs && !env.interior ? 1 : 0); cur.pools = to(cur.pools, P.pools);

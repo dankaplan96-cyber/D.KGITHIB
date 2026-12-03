@@ -324,7 +324,7 @@ export class FeedThread {
       k.add(cyl(0.025, 0.025, 0.2, 6), iron, w / 2 - 0.1, 1.38, -0.1);
       const B = { F, grp, x: gp.x + lx, z: gp.z + lz, y: y0, face };
       // the station lamp on top: dark, amber while its pylon is open, green once fed
-      B.lampM = new THREE.MeshStandardMaterial({ color: '#40362a', emissive: '#ffb040', emissiveIntensity: 0, roughness: 0.35 }); B.lampM.userData.noShadow = true;
+      B.lampM = new THREE.MeshStandardMaterial({ color: '#40362a', emissive: '#ffb040', emissiveIntensity: 0, roughness: 0.35 }); B.lampM.userData.noShadow = true; B.lampM.userData.keep315 = true;   // (LAMPS-315: a state lamp, not put out by day)
       const lamp = new THREE.Mesh(sphere(0.07, 10, 8), B.lampM); lamp.position.set(w / 2 - 0.1, 1.52, -0.1); grp.add(lamp);
       B.glow = glowSprite('#ffb040', 0.7, 0); B.glow.position.copy(lamp.position); grp.add(B.glow);
       const fz = 0.215;

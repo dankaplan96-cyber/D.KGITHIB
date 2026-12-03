@@ -377,7 +377,7 @@ function lampHouse(group, x, y, z, { post = 3.2, color = '#fff0b0' } = {}) {
   const iron = mat('#4a4c54', { metalness: 0.5, roughness: 0.5 });
   const p = new THREE.Mesh(G('lpost', () => new THREE.CylinderGeometry(0.07, 0.1, post, 8)), iron); p.position.y = post / 2; g.add(p);
   const cap = new THREE.Mesh(G('lcap', () => new THREE.ConeGeometry(0.34, 0.3, 8)), mat('#2f6a72')); cap.position.y = post + 0.62; g.add(cap);
-  const lensM = mat('#5a5a60', { emissive: '#000000', emissiveIntensity: 1.4, transparent: true, opacity: 0.85 });
+  const lensM = mat('#5a5a60', { emissive: '#000000', emissiveIntensity: 1.4, transparent: true, opacity: 0.85 }); lensM.userData.keep315 = true;   // (LAMPS-315: a state shown by its glow, not a lamp: not put out by day)
   const lens = new THREE.Mesh(G('llens', () => new THREE.CylinderGeometry(0.24, 0.24, 0.42, 10)), lensM); lens.position.y = post + 0.26; g.add(lens);
   const base = new THREE.Mesh(G('lbase', () => new THREE.CylinderGeometry(0.28, 0.28, 0.08, 10)), iron); base.position.y = post + 0.02; g.add(base);
   return { g, set(on) { lensM.color.set(on ? color : '#5a5a60'); lensM.emissive.set(on ? color : '#000000'); }, top: y + post + 0.26 };
@@ -429,7 +429,7 @@ export function dressIsle(game, name) {
     // the beacon on the cloud catcher's pole toward the pad (a ball target, 3.4 m up)
     const a = (5 / 6) * PI * 2, r = 4.5, x = o.x + Math.sin(a) * r, z = o.z + Math.cos(a) * r, y = gy(o.x, o.z) + 3.0;
     const g = new THREE.Group(); g.position.set(x, y, z); grp.add(g);
-    const bm = mat('#6a5040', { emissive: '#000000', emissiveIntensity: 1.6 });
+    const bm = mat('#6a5040', { emissive: '#000000', emissiveIntensity: 1.6 }); bm.userData.keep315 = true;   // (LAMPS-315: a state shown by its glow, not a lamp: not put out by day)
     const box = new THREE.Mesh(G('bbox', () => new THREE.BoxGeometry(0.36, 0.42, 0.36)), mat('#c89a40', { metalness: 0.5 })); g.add(box);
     const glass = new THREE.Mesh(G('bglass', () => new THREE.SphereGeometry(0.2, 10, 8)), bm); glass.position.y = 0.32; g.add(glass);
     T.beacon = { x, y: y + 0.3, z, set(on) { bm.color.set(on ? '#ffd860' : '#6a5040'); bm.emissive.set(on ? '#ffb020' : '#000000'); } };

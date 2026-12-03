@@ -139,6 +139,11 @@ function blend(T, phase) {
   F.scat.copy(A._scat).lerp(B._scat, t); F.scatK = A.scat[1] + (B.scat[1] - A.scat[1]) * t;
   F.shadow = L('shadow');
   F.hemiK = L('hemiK'); F.fogK = L('fogK'); F.stars = L('stars'); F.moon = L('moon'); F.lamps = L('lamps'); F.glow = L('glow');
+  // (LAMPS-315, the user 3.12: "again a lamp lit in the morning": the lamps' own share of the hour (lightspec.js kLamp)
+  //  takes dawn as day — the lamps go out as the night turns to dawn, out by the time dawn's light is on the square; the
+  //  evening's side as before. Read only with the switch; F.lamps itself — the pool's gain, the glow — unchanged)
+  const dl = (X) => (X === T.dawn ? Math.min(1, X.lamps) : X.lamps);
+  F.lamps315 = dl(A) + (dl(B) - dl(A)) * t;
   F.sea.set(A.sea[0] + (B.sea[0] - A.sea[0]) * t, A.sea[1] + (B.sea[1] - A.sea[1]) * t, A.sea[2] + (B.sea[2] - A.sea[2]) * t);
   LSKY.night = smooth((F.stars - 0.3) / 0.7); LSKY.m = F.m;
   return F;

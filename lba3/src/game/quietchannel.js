@@ -104,6 +104,7 @@ export function buildRiser(game, R) {
   k.add(torus(0.065, 0.014, 5, 14), brass, RX, GAUGE.y + GAUGE.r + 0.1, RZ + 0.1);
   k.add(rbox(0.3, 0.09, 0.03, 0.01), brass, RX, GAUGE.y - GAUGE.r - 0.17, RZ + 0.1);
   const countM = [0, 1, 2].map(() => own({ color: '#5a3a10', emissive: '#ffa020', emissiveIntensity: 0 }));
+  for (const m of [callM, ...countM]) m.userData.keep315 = true;   // (LAMPS-315: a state shown by its glow, not a lamp: not put out by day)
   countM.forEach((m, i) => { const l = new THREE.Mesh(sphere(0.026, 8, 6), m); l.position.set(RX - 0.08 + i * 0.08, GAUGE.y - GAUGE.r - 0.17, RZ + 0.125); l.castShadow = false; g.add(l); });
   // the riser cock: a red T on a stub, across the pipe (shut) or along it (open); Vesk's paper tag on it
   k.add(cyl(0.05, 0.05, 0.14, 10), brass, RX, COCK_Y, RZ + 0.13, 0, { rx: Math.PI / 2 });
