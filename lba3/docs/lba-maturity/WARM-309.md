@@ -1,8 +1,8 @@
 # WARM-309: the first switch to a preset, without the freeze
 
 **The build:** `ccr-c1c2c4b9-dep6ed` from 9ca28660. On by default; `?warm309=old` gives the game before it.
-**Code:** `src/engine/warm309.js`, wired in `src/main.js` (`applySettings`, `gfxQ`, `commit309`, `advance`).
-**Test:** `tests/warm309.mjs`. **Real-GPU check:** ORDER-116 (`tools/testlab/CLOUD_ORDERS.md`).
+**Code:** `src/engine/warm309.js`, wired in `src/main.js` (`applySettings`, `gfxQ`, `commit309`, `advance`, `warmScene`). Also `autoapply.js prepare`, `sky261.js SKY261.fsFor`, `water260.js W260.matFor`.
+**Tests:** `tests/warm309.mjs`, `tests/programs-in-view.mjs`. **Real-GPU check:** ORDER-116 (`tools/testlab/CLOUD_ORDERS.md`).
 
 ## What ORDER-115 measured
 On the real GPUs, the **first** switch in a session to Medium or Balanced froze the game:
@@ -49,6 +49,7 @@ It runs where the driver compiles in parallel (`KHR_parallel_shader_compile`; AN
 **Then, a little each frame:**
 1. The scene's programs for the new preset's lamps and shadows are made without applying it. This is the same machinery Auto uses to prepare its next rung (`precompileParts` with stand-in lights): at most 6 new programs and about 4 ms a frame.
    Then the behaviour menu's portrait programs are made for the new shadow filter: their programs are keyed on it too.
+   With step 1, the sea, its fish and the sky dome as the new preset has them. Low swaps these by material, not by program key, so nothing else would make them before the commit. Hidden stand-ins in the scene carry them while the preset waits (`warm309.js looks`), and step 1's compile walk makes them with the rest.
 2. It waits until the driver reports every one of them finished. That check (`isReady`) is a status query that does not wait.
 3. It draws the sun's depth programs for stand-ins of the new lights, 3 caster kinds a frame.
 4. It applies the preset with the old warm-up, which by then finds every program made. The sky dome's program is switched before that warm-up.
@@ -72,18 +73,46 @@ It runs where the driver compiles in parallel (`KHR_parallel_shader_compile`; AN
 |---|---|---|---|---|
 | High → Medium | 92 | 14 | 0 | 0 |
 | Medium → Balanced | 90 | 14 | 0 | 0 |
-| Balanced → Low | 76 | 0 | 2 (KNOWN, below) | 0 |
+| Balanced → Low | 78 | 0 | 0 | 0 |
 | Low → High | 3 | 0 | 0 | 0 |
 
 - **No frame was held while a preset waited.** The one held frame is the commit's own warm-up, as before.
-- **Low's first switch still makes 2 programs at its commit,** under the hold, as before WARM-309. They are unnamed, with keys 244 and 239 long, and not yet identified. The likely source is the sky dome: Low switches it back to today's program (`sky261.js SKY261.sync`), and that switch happens only at the commit. The test lists them as KNOWN. ORDER-115 measured Low's first switch at 263–786 ms; it was not one of the 2 s freezes.
+- **Low's first switch no longer makes 2 programs at its commit.** A probe named their owners: key 244 was the sky dome with today's shader (`SKY_FS`, switched by `sky261.js SKY261.sync`), and key 239 was today's sea (`W260.oldMat`, switched by `water260.js W260.setQuality`). Both switches happen only at the commit, so their programs were made under its hold. The old way also made them under its hold, with everything else. They are now made while the preset waits (78 programs instead of 76), and the test no longer lists them as KNOWN: any program at a commit fails it.
 - **The applied state matches the escape.** What each preset draws (`graphicsConfig`) is the same as with `?warm309=old`. The pixel ratio and the sharpening are the exceptions: both follow the automatic resolution.
 - **The depth draws now make 14 programs, not 26.** The other 12 that `warmShadows` made in the old way were main-pass programs, made off the frame in step 1.
 - **Two programs were first made at the commit, and are now made while it waits.** The first version of the test missed them, because it counted the commit's own step as waiting. They were the behaviour menu's portrait programs (`warmMenus`), unnamed, with cache keys 275 and 267 long. They appeared on the session's first change to the PCF filter (High → Medium, and Balanced → Low), and the job now makes them too.
 - **The waits took 2.5–48 s of wall time** on SwiftShader. That is meaningless for a GPU.
 
+## Auto's preparation: the same menu programs (an old gap)
+`tests/programs-in-view.mjs` section 3 steps Auto from High to Medium at a scene change, then from Medium to Medium-lean at the pause screen. The pause commit made 2 programs, with keys 275 and 267 long.
+
+- **It is old.** The base 9ca28660, run in a temporary worktree (sections 1–3 only), made the same 2 at the same commit. Their keys are the behaviour menu's portraits: `MeshStandardMaterial` with `lba-ramp-sun-ls`, shadow filter PCF.
+- **The cause:** three keys every program on the shadow filter, even where nothing casts a shadow. High → Medium changes the filter, but a scene change's commit never ran `warmMenus`. So the next pause commit made them under the pause screen. Without that commit, the menu's first draw would have made them in view. Medium-lean keeps Medium's filter, so it only inherited them.
+- **The fix:**
+  - `autoapply.js prepare` makes the menu's programs for the next rung's shadow state, after the scene's programs and before the depth programs. They are 2 programs in one frame.
+  - `main.js warmScene`: Auto's commit at a scene change runs `warmMenus` behind the black. That covers a commit before the preparation finished, and a browser where nothing is prepared.
+  - Both are off under `?warm309=old`.
+
+## programs-in-view, run to the end (this build, automated runtime only (SwiftShader), counts only)
+The run took 64 minutes on the shared machine, without a time limit.
+
+| Section | Result |
+|---|---|
+| Out of the house | 1 program behind the black, 0 in view |
+| 1. Lane, plateau (two spots), depot yard, station yard, 8 headings each | 0 in view at each |
+| 2. Depot fight | 0 in view. 11 throws, 63 drawn frames with a "!", 4 of 10 enemies knocked out, **0 bolts fired at him** |
+| 3. Auto High → Medium at a scene change | prepared (142 frames, 92 programs: the 90 before plus the menu's 2), 0 at the commit, 0 in view |
+| 3. Auto Medium → Medium-lean at the pause screen | prepared (134 frames, 90 programs), **0 at the commit (2 before)**, 0 in view |
+| 4. No parallel compiling | nothing prepared. The inventory and the map do not commit; the pause screen does (Medium-lean → Medium). 0 under the pause screen, 0 in view |
+| 5. High picked by hand while Auto has a step queued | the governor off, the step dropped. Slow frames, a scene change and the pause apply nothing of Auto's. Auto picked again: back on, nothing pending |
+
+- **Verdict: 17 passed, 1 failed.** The failure is section 2's check that the fight happened: it wants at least one drone bolt fired at him, and none was.
+- **That failure is not WARM-309's.** The base's run of the same fight printed the same line (11 throws, 0 bolts, 63 frames with a "!", 4 of 10 knocked out). It was not looked into here.
+
 ## Not verified
-- **`tests/programs-in-view.mjs` was only partly run** (stopped by a 40-minute limit on the shared machine). Its sections 1–3 ran: no program was made in view in the places or the fight, and Auto prepared its rungs (this exercises the `standIns` helper moved to `warmup.js`). Section 3's Auto step from Medium to Medium-lean at the pause screen made 2 unnamed programs at the commit, and the test counts any as a failure. Their keys are 275 and 267 long, the same as the behaviour-menu programs above: the same gap in Auto's own preparation (`autoapply.js prepare`), which WARM-309 does not change. Not fixed here. Sections 4–5 did not run. **Next step:** run that test on the base and on this build, with no time limit.
+- **`?warm309=old` under Auto:** `programs-in-view.mjs` was not run with the escape. Its Auto commits should make the menu's 2 programs as on the base.
+- **A session started on Low that picks Medium or High:** the stand-ins cover that direction too (the new sea, its fish and the dome), but no test runs it. `tests/warm309.mjs` reaches Low only after High has already made those programs.
+- **Auto stepping to a Low rung:** Auto's preparation does not make the sea's and the dome's programs. Its commit behind the black or under the pause screen makes them, as before.
 - **Any real GPU:** the freeze's length, the wait's length, and whether `can()` is true in Chrome and Edge on the user's machines. All of this is ORDER-116.
 - **A switch during a scene change or a cinematic** (the wait pauses meanwhile).
 - **A switch on battery:** the job restarts when the light state changes, but this has not been run.
