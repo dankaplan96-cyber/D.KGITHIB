@@ -38,13 +38,18 @@
 //   FLIGHT                     { last, n } for tests: the last flight's record
 import * as THREE from 'three';
 import { Cinematic } from '../engine/cinematic.js';
-import { dinoflyModel, dinoflyPose } from './dinofly.js';
+import { dinoflyModel, dinoflyPose, dinoflyHarnessed } from './dinofly.js';
 import { VC, pm } from './kit.js';
 import { t } from './i18n.js';
 import './text/dinofly206.js';
 
 const Q = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('dinofly206') || ''; } catch { return ''; } })();
 export const DF206 = Q !== 'old' && Q !== '0';   // (the user approved 30.11: the default; ?dinofly206=old the game before)
+// ORDER-106: the flight's Dino-Fly in Baldino's harness (dinofly.js dinoflyHarnessed); ?ride106=old: in LBA2's tack as before.
+// (the harness's model, 96 KB, fetched with this module when the flights are on)
+const RIDE106 = (() => { try { const v = new URLSearchParams(globalThis.location?.search || '').get('ride106') || ''; return v !== 'old' && v !== '0'; } catch { return true; } })();
+let HARNESS = null;
+if (DF206 && RIDE106 && typeof fetch === 'function') fetch('assets/poly/dinofly_harness.json').then((r) => (r.ok ? r.json() : null)).then((j) => { HARNESS = j; }).catch(() => {});
 
 const PI = Math.PI;
 const $ = (s) => document.querySelector(s);
@@ -269,7 +274,8 @@ function rigOf(M) {
 }
 export const FLYER = {
   build() {
-    const M = dinoflyModel(); if (!M) return null;
+    const H = RIDE106 ? dinoflyHarnessed(HARNESS) : null, M = H || dinoflyModel(); if (!M) return null;
+    M.harness = !!H;   // (for tests: the flight's copy wears the harness)
     const root = new THREE.Group(); root.name = 'dfFlyer'; root.add(M.mesh);
     M.mesh.frustumCulled = false;
     root.userData.M = M;
