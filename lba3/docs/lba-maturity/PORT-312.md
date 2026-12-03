@@ -34,7 +34,8 @@ The coordinates below are Zeelich's local frame (the island's origin, x 2400).
 
 Notes:
 - **The strip.** From the gate to the hull is now about 7 m.
-- **Geometry.** The longer deck keeps its count of stilts and rail posts; they are spaced out, so no geometry is added.
+- **Geometry.** The longer deck keeps its count of stilts and rail posts; they are spaced out, so the built scene has
+  the same meshes and triangles (§3). The drawn frame is not cheaper or equal, though: see "Draw calls" in §4.
 - **The flankers.** Doran and the guard now stand between him and the gate, so the camera behind him sees all three
   faces.
 
@@ -51,7 +52,8 @@ Notes:
 that it is 4.0–4.4 m; at the camera's height, the hull is narrower than the collider.
 - Widening the collider would wall off ground he can stand on.
 - It would also change how the travel film picks its camera (`clearView` lets only 5 m round the craft through).
-- With 7 m of deck, the camera no longer comes near the hull at the judged spots.
+- At the judged spots the hull's share is 0–6% (§3). That the camera never needs the wider collider is reasoning from
+  the code, not measured.
 
 ## 3. Results
 Run: `SERVE=1 node tests/port312.mjs`.
@@ -108,20 +110,39 @@ Checks: 15 PASS, 1 FAIL.
   - `spaceport-3` PHASE=b 5/5;
   - `camera-doors` 4/4;
   - `module-parse` (511 files).
+- **`story-journeys`** (the films on, including the ship's arrival on the moved pad in chapters 3 and 9, and the
+  departure from it at the end of chapter 3): 29 passed, 1 failed. All the Zeelich crossings pass.
+  - The failure is Save → Continue after the glider's films on the Hamalayi: chapter key `observatory`, 127.58 m from
+    the landing.
+  - The base code (9ca28660's four game files in a scratch copy) fails with the same values, so this change did not
+    cause it.
 
 **Failed: the arrival replayed, 1.5 s on, arm 4.18 m (rule ≥ 5 m).**
-- The value is the same at 3 s. It is the after-talk hold keeping the last talk shot. That shot is now a two-shot of
-  Twinsen and the guard, closer than old's, at 21.9° with no hull and nobody in front.
-- When the hold runs out (the 9 s spot), the arm is 5.57 m.
-- Staging cannot change this; it is the talk-shot camera (FACE-2). The rule was not loosened.
+- The value is the same at 3 s. It is the after-talk hold keeping the last talk shot (FACE-2, `camRig.why.talk` = 1).
+  That shot is now a two-shot of Twinsen and the guard, closer than old's, at 21.9° with no hull and nobody in front.
+- A staged replay sampled the hold in both stagings: held through 3 s, easing at 6 s (`talk` 0.34), free by 9 s.
+- The hold's distance follows where the flankers stand. With the old flanker places and the ship 4 m out, the
+  1.5 s arm was 5.94 m (passes); with the front places it is 4.18 m. The front places were kept because they leave
+  him unhidden in every talk shot (§2). That is a trade: a closer held view for no one standing over him.
+- The rule was not loosened. The "arrival after the talks" row (5.57 m) is the stand re-placed and snapped at the
+  landing, not the end of this replay.
 
 ## 4. Not fixed, not verified
+- **Draw calls rose at the same camera.** A staged probe read `renderer.info` after drawn frames, with the camera at
+  the same place in both stagings:
+  - facing the ship at the landing: 1212 → 1447 calls, 5.37 M → 5.82 M triangles;
+  - boarding: 1449 → 1687 calls, 6.36 M → 6.80 M triangles;
+  - facing the gate: 844 → 1067 calls (the camera differs there, so not a like-for-like pair).
+  - The cause is not found. The built scene is the same; the run-time batches differ (the far batch and the lamp batch
+    split differently, §3). This is a cost the task said not to add, and it needs review before this goes in.
 - **Boarding is still steep (65.5°).** His back is 1.2 m from the terminal's wall, as before. Only the hull share
   dropped (34% → 6%). Citadel's own gate frame is 52.7°.
   - Moving the gate exit further out would run into `zport-2`'s rule (less than 3 m from the gate).
   - Lowering the tilt is a camera matter.
 - **The arrival film's step-off.** The film walks him in from 1.5 m behind the landing spot. With the ship 4 m
-  further away, he first appears about 4.5 m from the hull instead of at its rim (`captures/port-312/film-stepoff.jpg`).
+  further away, he first appears about 4.5 m from the hull instead of at its rim (`captures/port-312/film-stepoff.jpg`;
+  that strip was put together by a one-off script from `ONLY=film` frames that were then deleted, so re-running
+  `ONLY=film` gives the frames but not the strip).
   - The fix belongs in `travelfilm.js` (not this task's file): a step-off from the ship's side, or a longer walk.
   - Partner review needed.
 - **Views along the strip.** Turning east or west at the landing spot, the camera looks along the strip. With the new
