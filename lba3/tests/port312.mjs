@@ -9,14 +9,16 @@
 //   3. Zeelich, Follow at Far (the default), Classic (the pass rules were set before the measured run):
 //      - standing on the strip facing the gate (z-stand-face-gate), the arrival with the after-talk hold run out
 //        (z-after-9s), the arrival replayed 1.5 s on (z-replay-1.5s): tilt <= 45°, arm >= 5 m, the ship's share of the
-//        frame <= 0.10; his head and chest in the frame, not behind a solid, not behind a person (each person's own
-//        radius, at least 0.55 m);
+//        frame <= 0.10; his head and chest in the frame, not behind a solid, and no person's drawn body over his head
+//        or chest (rays to his head, chest and hips against the people's meshes; added after the first full run, where
+//        a 0.55 m cylinder missed what the pictures showed: stricter, not looser);
 //      - boarding, out of the terminal's gate facing the ship (z-board): the ship's share <= 0.10 and at most half the
 //        old share; he is in the frame. The tilt is reported, not judged: his back is 1.2 m from the terminal's wall
 //        in both stagings (Citadel's gate, the model, is 52.7° with 6 % ship);
 //      - the arrival's talk shots (z-arrive-line0/1) are pictured and reported, not judged.
 //   4. The ship's share is rays from the lens through a 32 × 18 grid that hit the ship's meshes (as HULL-311).
-//   5. Geometry: the Zeelich group's meshes and triangles, the same count in both pages.
+//   5. Geometry: the Zeelich group's meshes as built (a fresh page per flag): the same list and triangles in both. (It
+//      was first counted late in the flow, where what the story adds at run time differs: that count is reported.)
 //   6. Motion (per drawn frame, 60 fps; Classic): walking the strip, turning on the spot: the worst frame, new against
 //      old (under 6°/frame, or within 1.5 × old's worst + 1°).
 //   7. The arrival film (Zeelich → Citadel → Zeelich by the pads' menus, films on): frames every 0.25 s of the arrival
@@ -41,8 +43,11 @@ const BASE = {
 const STANDS = ['z-stand-face-gate', 'z-after-9s', 'z-replay-1.5s'];
 const SHOTS = !process.env.NOSHOTS;
 
+// the meshes under a group: their paths (names) and triangles, sorted
+const GEO_FN = `window.GEO = (root) => { const L = []; let tris = 0; root.traverse((o) => { if (!o.isMesh) return; const g = o.geometry, t = (g.index ? g.index.count / 3 : (g.attributes.position?.count ?? 0) / 3) * (o.isInstancedMesh ? o.count : 1); tris += t; let p = o; const path = []; while (p && p !== root) { path.push(p.name || p.type); p = p.parent; } L.push(path.reverse().join('/') + ' ' + t); }); return { meshes: L.length, tris, list: L.sort() }; };`;
 async function flow(tag, query) {
   const { browser, page } = await launch({ width: 960, height: 540 });
+  await page.addInitScript(GEO_FN);
   page.setDefaultTimeout(600000);
   const ev = (f, a) => page.evaluate(f, a);
   await open(page, '?nocine' + query); await menu(page, 'new');
@@ -92,31 +97,31 @@ async function flow(tag, query) {
   // ---- (HULL-311's flow to its last base frame, unchanged) Citadel: out of the terminal's gate, Doran's talk by E
   await ev(async () => { const G = game; G.exitRoom({ x: -22, z: 40, a: Math.PI / 2 }, true, true); P.settle(); P.enter('terminal'); P.settle();
     const TT = (await import('/src/game/terminal.js')).TERMINAL; P.through(TT.gate.x, TT.gate.z); for (let i = 0; i < 20; i++) G.step(0.1); });
-  await shot('c-gate', false);
+  await shot('c-gate');
   await ev(() => { const G = game, d = P.npc('doran'); P.go(d.pos.x, d.pos.z, { tol: 1.3, maxT: 30, stopWhen: () => P.target()?.id === 'doran' }); P.face(d.pos.x, d.pos.z); for (let i = 0; i < 20; i++) G.step(0.1); P.tap('KeyE', 0.1); for (let i = 0; i < 40; i++) game.frame(1 / 60, false); });
-  await shot('c-board-talk', false);
+  await shot('c-board-talk');
   let n = 0;
   for (let k = 0; k < 400 && n < 4; k++) {
     const s = await ev(() => { const G = game; if (G.state === 'dialog') P.tap('KeyE', 0.05); else G.step(0.1); for (let i = 0; i < 30; i++) G.frame(1 / 60, false); return { st: G.state, room: G.room?.id }; });
     if (s.room === 'zeelich' && s.st === 'dialog') { if (n < 2) await shot('z-arrive-line' + n); else await ev(() => { for (let i = 0; i < 2; i++) game.frame(1 / 60, true); }); n++; }
   }
   await ev(() => P.settle());
-  await shot('z-after', false);
+  await shot('z-after');
   for (const [nm, a] of [['face-gate', Math.PI], ['face-ship', 0], ['face-east', Math.PI / 2]]) {
     await ev((a) => { const G = game, h = G.hero; h.angle = a; h.resetMotion(); G.camRig.snap?.(); for (let i = 0; i < 180; i++) G.frame(1 / 60, false); }, a);
-    await shot('z-stand-' + nm, nm === 'face-gate');
+    await shot('z-stand-' + nm);
   }
   await ev(() => { const G = game, h = G.hero, S = G.room.spaceport; h.pos.x = S.gate.x - 3; h.pos.z = S.gate.z + 3.0; h.angle = Math.PI; G.camRig.snap?.(); for (let i = 0; i < 60; i++) G.frame(1 / 60, false); P.go(S.gate.x, S.gate.z + 1.4, { tol: 0.4, maxT: 10 }); for (let i = 0; i < 6; i++) G.frame(1 / 60, false); });
-  await shot('z-walk-to-gate', false);
+  await shot('z-walk-to-gate');
   await ev(() => { const G = game, S = G.room.spaceport; P.go(S.gate.x + 4, S.gate.z + 1.8, { tol: 0.4, maxT: 10 }); });
-  await shot('z-walk-east', false);
+  await shot('z-walk-east');
   // ---- (HULL-311's further frames) the landing spot facing the gate, the after-talk hold run out; boarding
   await ev(() => { const G = game, h = G.hero, L = G.room.spaceport.landing; h.pos.x = L.x; h.pos.z = L.z; h.angle = L.a; h.resetMotion(); G.camRig.snap?.(); for (let i = 0; i < 540; i++) G.frame(1 / 60, false); });
   await shot('z-after-9s');
   await ev(() => { const G = game; G.enterRoom('zterminal', null, true, true); P.settle(); P.exitTo('zterminal-gate'); for (let i = 0; i < 90; i++) G.frame(1 / 60, false); });
   await shot('z-board');
   // geometry: the Zeelich group's meshes and triangles
-  const geo = await ev(() => { const Z = game.regions.built('zeelich'); let meshes = 0, tris = 0; Z.group.traverse((o) => { if (!o.isMesh) return; meshes++; const g = o.geometry, t = g.index ? g.index.count / 3 : (g.attributes.position?.count ?? 0) / 3; tris += t * (o.isInstancedMesh ? o.count : 1); }); return { meshes, tris }; });
+  const geo = await ev(() => GEO(game.regions.built('zeelich').group));
   console.log(tag, 'geometry', JSON.stringify(geo));
   // motion, Classic: Up held along the strip from west of the gate; a turn on the spot at the landing
   const S = await ev(() => { const S = game.room.spaceport; return { gx: S.gate.x, gz: S.gate.z, lx: S.landing.x, lz: S.landing.z }; });
@@ -130,6 +135,8 @@ async function flow(tag, query) {
   await shot('z-replay-after', false);
   await ev(() => { for (let i = 0; i < 90; i++) game.frame(1 / 60, false); });
   await shot('z-replay-1.5s');
+  await ev(() => { for (let i = 0; i < 90; i++) game.frame(1 / 60, false); });
+  await shot('z-replay-3s', false);
   await browser.close();
   return { R, motion, geo };
 }
@@ -170,6 +177,22 @@ async function filmRun(tag, query) {
   return out;
 }
 
+// geometry as built: a fresh page per flag, Zeelich built, its group's meshes (path and triangles) listed
+async function geoRun() {
+  const { browser, page } = await launch({ width: 640, height: 360 });
+  await page.addInitScript(GEO_FN);
+  page.setDefaultTimeout(600000);
+  const ev = (f, a) => page.evaluate(f, a);
+  const out = {};
+  for (const [tag, q] of [['old', '&port312=old'], ['new', '']]) {
+    await open(page, '?nocine' + q); await menu(page, 'new');
+    out[tag] = await ev(() => { const G = game; P.settle(); G.regions.ensure('zeelich', 'test'); return GEO(G.regions.built('zeelich').group); });
+  }
+  await browser.close();
+  console.log('geometry as built', JSON.stringify({ old: [out.old.meshes, out.old.tris], new: [out.new.meshes, out.new.tris] }));
+  return out;
+}
+
 // old saves on the old deck's south end (the page reloaded, Continue)
 async function saves() {
   const { browser, page } = await launch({ width: 960, height: 540 });
@@ -192,16 +215,17 @@ async function saves() {
   return out;
 }
 
-// ONLY=new,old,film,saves (all by default); a part not run is read from OUT/results.json if there. FROM=<results.json>:
+// ONLY=new,old,film,geo,saves (all by default); a part not run is read from OUT/results.json if there. FROM=<results.json>:
 // judge a saved run again without a browser.
-const ONLY = (process.env.ONLY || 'new,old,film,saves').split(','), FROM = process.env.FROM ? JSON.parse(fs.readFileSync(process.env.FROM, 'utf8')) : null;
+const ONLY = (process.env.ONLY || 'new,old,film,geo,saves').split(','), FROM = process.env.FROM ? JSON.parse(fs.readFileSync(process.env.FROM, 'utf8')) : null;
 const PREV = FROM || (fs.existsSync(`${OUT}/results.json`) ? JSON.parse(fs.readFileSync(`${OUT}/results.json`, 'utf8')) : {});
 const run = (k, f) => (!FROM && ONLY.includes(k) ? f() : PREV[k] ?? null);
 const NEW = await run('new', () => flow('new', ''));
 const OLD = await run('old', () => flow('old', '&port312=old'));
 const FILM = await run('film', async () => ({ new: await filmRun('new', ''), old: await filmRun('old', '&port312=old') }));
+const GEO = await run('geo', () => geoRun());
 const SAVES = await run('saves', () => saves());
-if (!FROM) fs.writeFileSync(`${OUT}/results.json`, JSON.stringify({ new: NEW, old: OLD, film: FILM, saves: SAVES }, null, 1));
+if (!FROM) fs.writeFileSync(`${OUT}/results.json`, JSON.stringify({ new: NEW, old: OLD, film: FILM, geo: GEO, saves: SAVES }, null, 1));
 const eq = (a, b, tol = 0.021) => a && b && a.every((u, i) => Math.abs(u - b[i]) < tol);
 const TALKS = new Set(['c-board-talk', 'z-arrive-line0', 'z-arrive-line1']);
 if (OLD) {
@@ -217,13 +241,15 @@ if (NEW && OLD) {
   }
   { const n = NEW.R['z-board'], o = OLD.R['z-board'];
     check(`Zeelich boarding (z-board): ship's share ${o?.share} → ${n?.share} (<= 0.10 and <= old / 2); he is in the frame (${n?.seen}); tilt ${o?.tilt}° → ${n?.tilt}° (reported)`, !!n && n.share != null && n.share <= 0.10 && n.share <= o.share / 2 && !n.seen.includes('OFF'), { old: o, new: n }); }
-  for (const k of ['z-arrive-line0', 'z-arrive-line1']) console.log(`REPORT ${k}: tilt ${OLD.R[k]?.tilt}° → ${NEW.R[k]?.tilt}°, arm ${OLD.R[k]?.arm} → ${NEW.R[k]?.arm} m, ship's share ${OLD.R[k]?.share} → ${NEW.R[k]?.share}, seen ${OLD.R[k]?.seen} → ${NEW.R[k]?.seen}`);
-  check('geometry: the Zeelich group has the same meshes and triangles as ?port312=old', NEW.geo.meshes === OLD.geo.meshes && NEW.geo.tris === OLD.geo.tris, { new: NEW.geo, old: OLD.geo });
+  for (const k of ['z-arrive-line0', 'z-arrive-line1', 'z-replay-3s']) console.log(`REPORT ${k}: tilt ${OLD.R[k]?.tilt}° → ${NEW.R[k]?.tilt}°, arm ${OLD.R[k]?.arm} → ${NEW.R[k]?.arm} m, ship's share ${OLD.R[k]?.share} → ${NEW.R[k]?.share}, seen ${OLD.R[k]?.seen} → ${NEW.R[k]?.seen}`);
+  { const d = (a, b) => (a.list || []).filter((x) => !(b.list || []).includes(x));
+    console.log(`REPORT the Zeelich group late in the flow (after the talks and boarding; what the story added at run time included): old ${OLD.geo.meshes} meshes/${OLD.geo.tris} triangles, new ${NEW.geo.meshes}/${NEW.geo.tris}; only old: ${JSON.stringify(d(OLD.geo, NEW.geo))}; only new: ${JSON.stringify(d(NEW.geo, OLD.geo))}`); }
   for (const k of ['walk', 'turn', 'toShip']) { const n = NEW.motion[k], o = OLD.motion[k]; check(`motion, Classic, ${k}: the worst frame ${o.turn}°/${o.step} m before, ${n.turn}°/${n.step} m now (60 fps)`, n.turn <= Math.max(6, o.turn * 1.5 + 1), { old: o, new: n }); }
 }
 if (FILM) {
   console.log('REPORT arrival film: where he is first seen stepping off, from the pad\'s middle (the drawn hull ~5.0 m):', JSON.stringify({ old: FILM.old?.firstSeen, new: FILM.new?.firstSeen }));
   check('the arrival film (Citadel → Zeelich by the pad\'s menu, films on) plays and ends in play on Zeelich\'s deck', FILM.new?.n > 4 && FILM.new.last?.st === 'play' && FILM.new.last?.room === 'zeelich', FILM.new);
 }
+if (GEO) check('geometry as built (a fresh page per flag): the Zeelich group has the same meshes (each one\'s path and triangles) and triangles as ?port312=old', GEO.new.meshes === GEO.old.meshes && GEO.new.tris === GEO.old.tris && JSON.stringify(GEO.new.list) === JSON.stringify(GEO.old.list), { old: [GEO.old.meshes, GEO.old.tris], new: [GEO.new.meshes, GEO.new.tris] });
 if (SAVES) for (const r of SAVES) check(`old save on the old deck at (${r.save}) → Continue: in play on Zeelich, on the floor, airside, out of the ship's collider (${r.dPad} m from the pad's middle, collider ${r.shipR})`, r.state === 'play' && r.room === 'zeelich' && r.onFloor && r.airside && r.dPad > r.shipR + 0.2, r);
 done();
