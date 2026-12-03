@@ -282,4 +282,12 @@ in chapters 6 and 7 the night's lamp glass is the same with and without `guard31
 - **STUCK** sweeps a 7 m patch round him and round up to 3 objective stars in the open air, and a room whole. It is not
   the full sweep of every area: `tests/stuck-sweep.mjs` stays the full one.
 
+**SCENE (GEN-323, P-A), 3.12, on 0d4d613b + GEN-323:**
+- SCENE PASSES in all 16 chapters. Part (a) is asked in every chapter. Part (b), the opening, is asked in chapters
+  2-15; chapter 1 has no chapter before it, and chapter 16's fixture has no opening scene.
+- It was re-proved on the first form of the check: chapters 2 and 14 FAIL with `QUERY=gen323=old`.
+- In the same runs, chapter 7's **WALK FAILED** (`lh_mira`, a 28° swing at 18.7 s). It fails the same way under
+  `gen323=old`, so it is on this head, not from GEN-323. By this table's own note, WALK alone proves nothing.
+- Details: `docs/lba-maturity/GEN-323.md`.
+
 **Resume:** `cd lba3 && SERVE=1 node tests/feedback-guard.mjs` (one browser; check `uptime` first).

@@ -365,8 +365,11 @@ const cOpen = () => ev(async () => {
     P.settle();
     G.flags.chapter = j; G.flags.chapterKey = S.chapters[j].key;
     G.step(0.05);
-    S.nextChapter(); G.step(0.3);
-    const opening = G.state !== 'play' || !!G.cutscene || !!G.cine || said.length > 0;
+    // (an opening: what nextChapter leaves under way as it returns: its lines held for the card, a cutscene or a film
+    //  begin() started; a scene a later frame starts (chapter 16's fixture resumes its fight there) is (a)'s case)
+    S.nextChapter();
+    const opening = G.state !== 'play' || !!G.cutscene || !!G.cine;
+    G.step(0.3);
     if (!opening) return { opening, prev: S.chapters[j].key };
     G.save(false);
     const raw = JSON.parse(localStorage.getItem('lba3_save_v1'));
