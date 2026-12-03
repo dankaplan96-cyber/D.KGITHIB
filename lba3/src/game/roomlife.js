@@ -79,7 +79,7 @@ import { NELLHOUSE_PLAN } from './nellhouse.js';
 import { BAGGAGE_PLAN } from './baggage.js';
 import { TERMINAL_PLAN } from './terminal.js';
 import { BLOOP } from './npcs179world.js';
-import { ZTERMINAL_PLAN } from './zterminal.js';
+import { ZTERMINAL_PLAN, PORT312, PORT312_DZ } from './zterminal.js';
 import { APRON } from './spaceport.js';
 import { SCHOOL_ROOM, UPPER_ROOM, BENCH_SEAT } from './storylife.js';
 import { CSCHOOL_PLAN } from './cschool.js';   // (CITADEL-72)
@@ -521,18 +521,20 @@ const CITADEL_PORT = [
 ];
 // Zeelich's: in the frame of travel.js ZPORT (the island's origin; the deck x −14…6, z 33…51 at 6 m; the bridge comes in
 // at x −4 from z 26 to the terminal's door; P83: the terminal (zterminal.js ZPORT_TERMINAL) stands across the bridge's
-// end, x −10…2, z 31…36, its gate at (−4, 36); the landing (−4, 37.4); the pad (−4, 44), its ring 5.8 m). Esmers do not
+// end, x −10…2, z 31…36, its gate at (−4, 36); the landing (−4, 37.4); the pad (−4, 44), its ring 5.8 m; PORT-312: the pad
+// (−4, 48), the deck to z 55). Esmers do not
 // sit (walkers.js canSit): they stand.
+const ZPD = PORT312 ? PORT312_DZ : 0;   // (PORT-312: the pad and the deck's south rail moved this far south)
 const ZEELICH_PORT = [
   // (SPACEPORT-1: Velo, the port agent, went inside to the terminal's counter: zterminal above)
   { id: 'ennu', char: 'oku_b', tint: '#eef8ff', color: '#a8d8f0', speed: 0.75, start: 0, stops: [
     D('ennu_wait', -11.5, 40.0, Math.PI / 2, 'stand', [20, 30], { carry: 'case', gest: ['sigh'] }),
-    L('ennu_ship', -11.5, 47.0, -4, 44, 'stand', [14, 20]),
+    L('ennu_ship', -11.5, 47.0, -4, 44 + ZPD, 'stand', [14, 20]),
     L('ennu_board', -11.6, 36.6, -4, 36, 'stand', [8, 12]),   // (P83: a look at the gate; the board went landside)
   ] },
   { id: 'oshra', char: 'xil', tint: '#fff0f6', color: '#e0a8c8', speed: 0.85, start: 1, stops: [
     D('oshra_rail', -12.5, 44.0, Math.PI / 2, 'stand', [20, 30]),
-    D('oshra_clouds', 1.5, 49.5, 0, 'stand', [14, 20], { gest: ['sigh'] }),
+    D('oshra_clouds', 1.5, 49.5 + ZPD, 0, 'stand', [14, 20], { gest: ['sigh'] }),
     D('oshra_bridge', -12.8, 37.0, Math.PI / 2, 'stand', [10, 14]),
   ] },
 ];
