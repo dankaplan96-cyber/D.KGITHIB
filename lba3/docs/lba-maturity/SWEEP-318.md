@@ -45,8 +45,16 @@ sunk, (d) into the ground, (e) paint on paving and (g) rock through masonry. The
 counts 2, 12, 1, 2, 3); this task does not cover them. Nothing new appeared. (h) at the base, with the old rule, had
 9 open: 4 were glass floors facing down (see Reverted).
 
-Rooms verdict: old FAIL (1 visual), new **PASS**. Outdoor verdict: FAIL old and new. The new run's 105 clusters are
-listed below; none changed a pixel in the render check.
+Verdicts at the end:
+- interior-flicker rooms: old FAIL (1 visual), new **PASS**. A re-run at HEAD (d6b74e6a), after the last fixes, also
+  passed: 0 failing clusters.
+- interior-flicker outdoors: **FAIL**, old and new.
+- overlap-sweep: **FAIL**, old and new (above).
+
+Last fixes, after the full outdoor run: Kesh roof parapet, frozen troughs, desert old-town steps, lintel and door
+star. Desert and Hamalayi were re-run at HEAD: their 21 + 20 failing clusters dropped to 4. One is a desert step pair
+whose tops are 1 mm apart; it never came into a view. Three are Hamalayi slab pairs, in view, at 0 px. So the
+outdoor count at HEAD is about 105 - 41 + 4 = 68; a full outdoor run at HEAD was not repeated.
 
 Per area, old → new: failing clusters, seen, px.
 - Rooms: well 10, 2, 110 → 0. Esmer dorm 4, 2, 493 → 0. School 2 → 0. Bazoo 1 → 0. Every other room had none.
@@ -85,9 +93,9 @@ Base (pristine 19521330) vs `?sweep318=old`, run back to back:
 - The other 4 differ the same way between two runs of the same build:
   - Citadel, Zeelich and Ballastra cradles have animated meshes;
   - c3gallery drew 168 vs 167 calls in one frame.
-- So old restores the old placement.
+- So old restores the old placement. At HEAD, old vs base: 162 identical, and only the 3 animated areas differ.
 
-Old vs new (new printed at 72f405c3; the only later change scales the retaining walls):
+Old vs new, both printed at HEAD (d6b74e6a):
 - Draw calls and shader programs are equal in every area.
 - Triangles drop where duplicate posts and a buried tread are no longer drawn: Otringal 813388 to 806956, Esmer dorm
   30769 to 30489, desert -2.
@@ -132,13 +140,19 @@ Lift constants per kind (`src/engine/sweep318.js`):
 | Esmer-style piers (Otringal) | the geometry was cached by height to 10 cm, so a pier could take a height up to 5 cm off its own: its top met the coping's top | cached to 1 cm. This is more than a lift: every Esmer-style building's corner piers (Otringal, Knartas, Orchard, Platform, Undergas, ...) now stand at their own height, up to 5 cm different from before. The knob on a pier no longer floats or sinks (Source only: read from the code, not measured). | `src/game/props-esmer.js:1177-1179` |
 | Bazoo's museum tunic | the belt's wall-side face sat 2.5 mm inside the tunic's | belt 1 cm thinner on the wall side; outer face kept | `src/game/npcs179world.js:84-86` |
 | Esmer base rails (every `rail()`) | a rail run from a wall put its end post's face in the wall lining's face (Esmer dorm, 0.007 m², 8 px) | end posts `ROOM_FACE` in along the rail; collider kept | `src/game/esmer202.js:286-289` |
+| Frozen troughs, Hamalayi (every `trough()`; 10 + 4 + 3 clusters) | the floor slab's sides and ends in the walls' outer faces | slab `FACE` inside them | `src/game/props-mountain.js:425-426` |
+| Kesh roof parapet (a fourth parapet maker; 6 clusters) | as the parapets above | same shortening; collider kept | `src/game/keshlife.js:237-241` |
+| Desert old-town plaza steps (9 clusters) | overlapping steps, side faces in one plane | `alt()` (tops left, 1 mm) | `src/game/desertold.js:303` |
+| Desert old-town tower door (2 clusters, not rendered) | lintel faces in the jambs' faces | lintel `FACE` proud | `src/game/desertold.js:388` |
+| Desert chin door star (4 clusters, not rendered) | the star on the dark reveal's face | `FACE` out | `src/game/desertold.js:434` |
 
 Evidence per row: the rows with px measured them in the render check. They are automated runtime: the cluster is
 gone in the new run. The rows without px were found by the scan as failing clusters (0 px in its views), and their
 cluster is gone in the new run. These rows are Source only:
 - the lily pads, the wooden stair stringer tops, the cradle boards, the vent disc and the aqueduct lining ends: no
   cluster of their own was measured before the change;
-- the Esmer rail end posts: found at 8 px; see the rooms row after the last run.
+- the Esmer rail end posts: found at 8 px, and gone from the rooms run at HEAD (automated runtime);
+- the desert lintel and door star: their clusters never came into a view (Source only for the visual effect).
 
 Reverted because nothing was behind them: the glass moves at Bazoo's case, Otringal bar's aquarium, the Zeelich
 arsenal case, the Citadel honey jars and the Citadel customs booth windows. Their glass floor (or back) faces away
@@ -146,44 +160,42 @@ from every view and is culled. (h) counted them until it learned the material si
 
 ## Left, and why
 
-Every failing cluster left outdoors (105) and the small ones seen in the render check. None changed a pixel in the
-render check. Order: most area first.
+Outdoors, the full new run left 105 failing clusters, and none of them changed a pixel. The render check counts a
+pixel only where a cluster is in a view:
+- 88 clusters were in a view (`screenPx` > 0) and showed 0 px.
+- 17 clusters never came into a view. They were re-shot from their own spots (`SPOTS`), and 16 still could not be
+  brought into view. These are **not rendered**: their 0 px is untested, not measured.
+- Since that run, the last fixes removed 37 of the 105, all in the desert and Hamalayi (see Result).
 
-| area | clusters | what | why left |
-|---|---|---|---|
-| Ballastra arches | 12 | gangway planks against planks (same material) | same texture and colour on both faces; 0 px |
-| Ballastra arches | 4 | canal edge against rubble; quay stone against a deck; a roof hip; door wood | 0 px; the canal water is cut by the rubble (cut edge, not a tie) |
-| Hamalayi | 19 | stone against stone in the kits `lhar`, `monastery`, `landing` (`hamalayi.js` `kitOf`): a 0.12 m slab against 0.62 m pieces | same material; 0 px; maker not traced in time |
-| Hamalayi | 1 | a fence post against its snow cap | 0 px |
-| Desert | 9 | stone against stone (#ab9572) | same material; 0 px; maker not traced in time |
-| Desert | 6 | plaster walls at another maker's corners (0.5 m high, not the parapets fixed) | same material; 0 px; not traced to its maker in time |
-| Desert | 4 | a dark slot behind a pale-blue panel | 0 px; not traced |
-| Desert | 2 | stone blocks | same material; 0 px |
-| Citadel 10 | 7 | textured meshes inside one merged batch | unattributable after `mergeStatic`; 0 px |
-| Citadel 10 | 5 + 2 + 2 | merged against itself; the fort's stone against itself; a plaque on brass | merged or same material; 0 px |
-| Zeelich | 10 + 1 | one merged mesh against itself | unattributable; 0 px |
-| Zeelich | 4 | planks against planks | same material; 0 px |
-| Citadel 11 | 5 | one merged mesh against itself | unattributable; 0 px |
-| Citadel 01 | 3 + 1 | `quayPile` instances: two materials of one instance (gap 1 mm); a textured pair | inside one instance; 0 px |
-| Ballastra harbour | 2 + 1 | quay stone against deck planks; two crates | 0 px |
-| Ballastra gardens | 2 | stone against stone (the bank's stair) | same material; 0 px |
-| Knartas | 2 | stone against stone | same material; 0 px |
-| Otringal | 1 | stone against stone | same material; 0 px |
+| area | clusters | what | in a view? | why left |
+|---|---|---|---|---|
+| Ballastra arches | 12 | gangway planks against planks (one material) | yes, 0 px | same texture and colour on both faces |
+| Ballastra arches | 4 | canal edge against rubble; quay stone against the 40 m deck; a roof hip (two colours); door wood | yes, 0 px | the canal water is cut by the rubble (a cut edge, not a tie); the rest are not traced |
+| Citadel 10 | 16 | 7 textured pairs, 4 of them a 0.4 m fort wall against its 0.72 m pilasters; 5 + 1 inside merged meshes; 2 the fort's stone against itself; 1 a 0.28 m plaque on brass | the 4 wall pairs and the plaque **not rendered**; the rest yes, 0 px | merged: no attribution after `mergeStatic`; the wall and the plaque not traced |
+| Citadel 11 | 5 | one merged mesh against itself | 4 yes, 0 px; 1 not rendered | unattributable |
+| Zeelich | 11 + 4 | a merged mesh against itself; planks against planks | yes, 0 px | unattributable; one material |
+| Citadel 01 | 3 + 1 | `quayPile`: two materials of one instance, 1 mm apart; a textured pair | yes, 0 px | inside one instance |
+| Ballastra harbour | 2 + 1 | quay stone against deck planks; two crates | yes, 0 px | not traced |
+| Ballastra gardens | 2 | a 1 m pier against a 0.3 m post (part 43/65) | **not rendered** | not traced |
+| Knartas, Otringal | 2 + 1 | stone against stone | yes, 0 px | one material |
+| Desert (at HEAD) | 1 | old-town plaza steps: tops 1 mm apart where they overlap | **not rendered** | the side faces are fixed (`alt()`); the tops are left |
+| Hamalayi (at HEAD) | 3 | 0.2 m slabs in the kits `lhar` and `landing` | yes, 0 px | not traced |
 
-Smaller clusters (under 0.02 m²) seen in the render check:
-- Rooms, 19 clusters at 1-8 px each, the same before and after:
+Smaller clusters (under 0.02 m²) seen in the render check at HEAD:
+- Rooms: 18 clusters at 1-3 px each, all present before the change too:
   - control-room posters (polygon offset, 2 + 1 px);
   - workshop and pump-room bench slats (2 px);
-  - tavern, pharmacy, zcell, asylum and lighttop at 1-2 px.
-- Outdoors, 6 at 1-2 px: a Hamalayi post, Ballastra gardens deck boards, Celebration roof slab.
+  - Knartas house 44_37 (3 px);
+  - tavern, pharmacy, zcell, asylum, lighttop, Nara, Kesh house 3, Ballastra cradles and tunnel, goats (1-2 px).
+- Outdoors: 3 at 1-2 px: a Hamalayi post, Ballastra gardens deck boards (a pair inside one part).
 
-These are next in line if the work continues.
+These are real, small, and the next in line.
 
-overlap-sweep (h), what is left: Kesh pump and tunnel (kc_pump, kc_tunnel). A plane with polygon offset lies 2 mm
-over a box. interior-flicker counts this as offset and sees 0 px; it is left. The cut edges are left too: a layer
-under its surface by more than 2 mm, hidden there, not a tie. These are the Wanniemine landing pool, the c3core
-shell and the Ballastra canal.
-
+overlap-sweep (h), what is left:
+- Kesh pump and tunnel: a plane with polygon offset lies 2 mm over a box. interior-flicker counts it as offset and
+  sees 0 px.
+- Three cut edges, each a layer under its surface by more than 2 mm, hidden there, not a tie: the Wanniemine landing
+  pool, the c3core shell and the Ballastra canal.
 
 ## Saves, colliders, text
 
