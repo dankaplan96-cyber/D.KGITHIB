@@ -385,6 +385,12 @@ function poolTex() {
 const POOL_MAT = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: true, toneMapped: true });
 POOL_MAT.name = 'lightspec-pools';
 POOL_MAT.userData.noShadow = true;
+// STRIPES-314: a pool over a rug lay in the rug's own plane (both 1.2 cm over the floor: Twinsen's bedroom, the north-west
+// window's pool on the reading corner's rug, tests/interior-flicker.mjs "seen flickering"), and the depth test let it
+// through on some pixels and not on others, changing as the camera moved. Pulled towards the camera in depth as a decal
+// is (the far lamps' light, lightlamps.js lamps272-far, has the same offset): drawn over whatever it lies on, its place
+// unchanged. The lamps' night pools (NIGHT_POOL, a clone below) take it too. `?stripes314=old`: as before
+if (typeof location === 'undefined' || !/[?&]stripes314=old\b/.test(location.search)) Object.assign(POOL_MAT, { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 });
 export function lightPools(parent, pools) {
   if (!LS.on || !pools.length) return null;
   if (!POOL_MAT.map) POOL_MAT.map = poolTex();
