@@ -38,6 +38,7 @@ import './text/setup248.js';
 // corner; the device, the button names and the distance rows go (menu296.js quickSetup296 re-parents the rows once).
 // `?menu296=old`: the seven rows above.
 import { MENU296, SU_DEFAULTS_296 } from './menu296.js';
+import { HUD310 } from './hud310.js';
 
 export const SETUP248 = typeof location === 'undefined' || !/[?&]setup248=old\b/.test(location.search);
 // (the test harness's request: no first run on a fresh profile; the screen and its Settings button are still there)
@@ -150,6 +151,9 @@ export class Setup248 {
       const g = this.g;
       if (g.screen !== 'setup' || (e.type === 'pointermove' && (e.pointerType !== 'mouse' || !g.mouseMoved(e)))) return;
       const it = e.target.closest('.su-row, .menu button'); if (!it) return;
+      // (HUD-310: the language switch in the corner is a toggle, not a question: the pointer on it leaves the selection
+      //  where it was, so Start / Done stays lit after a switch of language. The keys and the pad still reach it)
+      if (HUD310 && it.classList.contains('su-corner')) return;
       const k = this.items().indexOf(it);
       if (k >= 0 && k !== g.menuSel) { g.menuSel = k; g.focusMenu(); }
     };

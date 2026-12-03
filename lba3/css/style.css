@@ -50,6 +50,13 @@ button { font-family: inherit; }
 #objective.show > * { opacity: 1; transition: opacity 0.5s; }
 #objective .s.ok { display: none; }
 #hud.busy #objective { opacity: 0; transition: none; }
+/* HUD-310 (PLAY-101 item 6: faint in the pump room, the Project office, the archive): the words carry the LBA black
+   edge, so they hold against a dark room as against the box; on the way in they are whole at once and the box alone
+   fades in, quicker (their own fade inside the box's multiplied the two: a quarter strength half way). The way out is as
+   above (PT-5: the words first, then the box). Over bright ground the edge sits on the dark box: no louder. ?hud310=old */
+body.hud310 #objective > * { text-shadow: 1px 1px 0 #000, 0 0 4px rgba(0, 0, 0, 0.9); }
+body.hud310 #objective.show { transition: opacity 0.25s ease-out, transform 0.25s ease-out; }
+body.hud310 #objective.show > * { transition: none; }
 
 #behaviour { position: absolute; bottom: 16px; inset-inline-start: 16px; display: flex; gap: 8px; pointer-events: auto; transition: transform 0.2s; }
 #behaviour.wheel { transform: scale(1.18) translateY(-12px); }

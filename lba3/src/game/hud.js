@@ -14,6 +14,7 @@ import { splitLead } from './inventory.js';   // (ANSWERS-269: openShow's line, 
 import { TOOL_IDS } from './tools.js';
 import './text/wswitch.js';   // (WEAPON-SWITCH: the pill's key hint)
 import './text/modes.js';   // (BEHAVIOUR-MODES: the mode caption)
+import { HUD310 } from './hud310.js';   // (HUD-310: the goal panel over dark rooms: css/style.css body.hud310)
 
 const $ = (s) => document.querySelector(s);
 // DPAD-278 (P249, the user's photo of the pad HUD 30.11: "design it like the controller itself"): with a pad in use the
@@ -86,6 +87,7 @@ export class HUD {
   constructor(game) {
     this.game = game;
     this.el = $('#hud');
+    document.body.classList.toggle('hud310', HUD310);
     this.toastEl = $('#toast');
     this.promptEl = $('#prompt');
     this.toasts = [];
