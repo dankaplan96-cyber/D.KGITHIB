@@ -71,7 +71,7 @@ Per area, old → new: failing clusters, seen, px.
 same spot. Its columns: the frame, then the pixels the depth-only nudge changed (red).
 - Rows: Esmer dorm stair, Well, Esmer 202 lid, desert and Citadel travel boards, Port-Belooga pier, Citadel harbour
   shed, Ballastra gardens retaining wall.
-- Esmer dorm, new: 8 px remain on a small rail (left, below).
+- Esmer dorm, new: 8 px remained on a rail end post; fixed after the sheet (`rail()`), see the rooms re-run.
 - Well, new: the red specks are silhouette edges moved by the 2 cm lens shift; none lie in a cluster.
 
 ## Fingerprint (static geometry, draw calls, programs)
@@ -110,7 +110,7 @@ Lift constants per kind (`src/engine/sweep318.js`):
 | School pin board | drawings 5 mm off the frame | 1 cm | `src/game/cschool.js:96` |
 | Port-Belooga p68 (553 px) | quay top and pier deck in one plane | quay 4 mm and deck 8 mm up, drawn only | `src/game/principal68.js:122-124` |
 | Desert bore lane | last dash on the ring | that dash not drawn | `src/game/desertdress.js:432-438` |
-| Esmer 202 lid rim on the desert (413 + 72 px) | rim top and inner face in the concrete's planes | 3 mm over, `FACE` into the opening | `src/game/esmer202.js:189-191` |
+| Esmer 202 lid rim on the desert (413 + 72 px) | rim top and inner face in the concrete's planes | 6 mm taller and 3 mm up (top 6 mm over, foot kept), `FACE` into the opening | `src/game/esmer202.js:189-191` |
 | Travel boards: Citadel, Kesh, Zeelich (91 px) | frame's back in the posts' back plane | 4 mm forward | `src/game/travel.js:94-96` |
 | Ballastra leat (35 px); desert hall merlons | overlapping lengths, side faces in one plane | every other length `ALT` proud on each side (`alt()`) | `src/game/ballastra/gardens.js:354-356`, `src/game/desertold.js:317` |
 | Ballastra quay, plaza and terrace masses and their copings | side by side, side faces in one plane over the overlap | each grows 2 `FACE` over the one it overlaps (`grown()`); drawn only | `src/game/ballastra/gardens.js:207-209`, `src/game/ballastra/arches.js:170-172` |
@@ -129,8 +129,16 @@ Lift constants per kind (`src/engine/sweep318.js`):
 | Island quay corners (6 px) | corner coping in the plane of the run's copings | 3 mm / 6 mm up | `src/game/island.js:629-633` |
 | Kiosk hatch (citadel11) | hatch posts in the side walls | 3 mm in | `src/game/props.js:2633-2634` |
 | Zeelich vault gables, arcades, gate cap | gable foot, arcade paving's front and brass cap in the walls' planes | `FACE` in / short / 6 mm wider | `src/game/zeelich.js:1473,1541-1542,2282` |
-| Esmer-style piers (Otringal) | the geometry was cached by height to 10 cm, so a pier could take a height up to 5 cm off its own: its top met the coping's top, and its knob floated or sank | cached to 1 cm | `src/game/props-esmer.js:1177-1179` |
+| Esmer-style piers (Otringal) | the geometry was cached by height to 10 cm, so a pier could take a height up to 5 cm off its own: its top met the coping's top | cached to 1 cm. This is more than a lift: every Esmer-style building's corner piers (Otringal, Knartas, Orchard, Platform, Undergas, ...) now stand at their own height, up to 5 cm different from before. The knob on a pier no longer floats or sinks (Source only: read from the code, not measured). | `src/game/props-esmer.js:1177-1179` |
 | Bazoo's museum tunic | the belt's wall-side face sat 2.5 mm inside the tunic's | belt 1 cm thinner on the wall side; outer face kept | `src/game/npcs179world.js:84-86` |
+| Esmer base rails (every `rail()`) | a rail run from a wall put its end post's face in the wall lining's face (Esmer dorm, 0.007 m², 8 px) | end posts `ROOM_FACE` in along the rail; collider kept | `src/game/esmer202.js:286-289` |
+
+Evidence per row: the rows with px measured them in the render check. They are automated runtime: the cluster is
+gone in the new run. The rows without px were found by the scan as failing clusters (0 px in its views), and their
+cluster is gone in the new run. These rows are Source only:
+- the lily pads, the wooden stair stringer tops, the cradle boards, the vent disc and the aqueduct lining ends: no
+  cluster of their own was measured before the change;
+- the Esmer rail end posts: found at 8 px; see the rooms row after the last run.
 
 Reverted because nothing was behind them: the glass moves at Bazoo's case, Otringal bar's aquarium, the Zeelich
 arsenal case, the Citadel honey jars and the Citadel customs booth windows. Their glass floor (or back) faces away
@@ -166,7 +174,6 @@ Smaller clusters (under 0.02 m²) seen in the render check:
 - Rooms, 19 clusters at 1-8 px each, the same before and after:
   - control-room posters (polygon offset, 2 + 1 px);
   - workshop and pump-room bench slats (2 px);
-  - Esmer dorm rail and post (8 px);
   - tavern, pharmacy, zcell, asylum and lighttop at 1-2 px.
 - Outdoors, 6 at 1-2 px: a Hamalayi post, Ballastra gardens deck boards, Celebration roof slab.
 

@@ -21,7 +21,7 @@
 import * as THREE from 'three';
 import { tm, pm, bbox, cyl, lathe, rod } from './kit.js';
 import { smoothstep } from '../engine/math.js';
-import { SWEEP318, FACE } from '../engine/sweep318.js';
+import { SWEEP318, FACE, ROOM_FACE } from '../engine/sweep318.js';
 import { RoomBuilder, glowSprite } from './interiors.js';
 import { LS, lightPools } from '../engine/lightspec.js';
 import { MAT, rbox, plane, cyl as pcyl, sphere, torus, canvasTex } from './props.js';
@@ -283,7 +283,10 @@ const rail = (B, mat, x0, z0, x1, z1, y) => {
   const L = Math.hypot(x1 - x0, z1 - z0); if (L < 0.1) return;
   const ax = Math.abs(x1 - x0) > Math.abs(z1 - z0);
   B.k.add(rbox(ax ? L : 0.06, 0.06, ax ? 0.06 : L, 0.01), mat, (x0 + x1) / 2, y + 0.95, (z0 + z1) / 2);
-  for (let i = 0; i <= Math.ceil(L / 1.4); i++) { const u = i / Math.ceil(L / 1.4); B.k.add(rbox(0.06, 0.95, 0.06, 0.01), mat, x0 + (x1 - x0) * u, y + 0.47, z0 + (z1 - z0) * u); }
+  // (SWEEP-318: a rail run from a wall put its end post's face in the wall lining's face (Esmer dorm); the end posts
+  // stand ROOM_FACE in along the rail; drawn only)
+  const n = Math.ceil(L / 1.4), e = SWEEP318 ? ROOM_FACE / L : 0;
+  for (let i = 0; i <= n; i++) { const u = i === 0 ? e : i === n ? 1 - e : i / n; B.k.add(rbox(0.06, 0.95, 0.06, 0.01), mat, x0 + (x1 - x0) * u, y + 0.47, z0 + (z1 - z0) * u); }
   B.col((x0 + x1) / 2, (z0 + z1) / 2, ax ? L / 2 : 0.06, ax ? 0.06 : L / 2, y + 1.0, { noStand: true, seeThrough: true });
 };
 // sand drifted in (a low flattened mound: walked over), dust in a corner

@@ -300,7 +300,7 @@ export function buildOldPlaces(C) {
     // a stone stair from the plaza (0.3) up to the rim walk (2.3) at the plaza's south-east corner
     // (OVERLAP-SWEEP: each step at least 2 cm over the highest sand under its tread, never lower than the one before: on the
     //  slope's bulge the even rise left three treads up to 24 cm under the sand)
-    { const sx = -56.2, z0 = PLAZA.z1, top0 = H(sx, z0 + 2.6), bot = H(sx, z0 - 1.2), n = 5; let prev = bot; for (let k = 0; k < n; k++) { const zz = z0 - 0.3 + k * 0.5; let gm = -Infinity; for (const dx of [-1.15, 0, 1.15]) for (const dz of [-0.25, 0.25]) gm = Math.max(gm, H(sx + dx, zz + dz)); const y = prev = Math.max(prev, bot + (top0 - bot) * (k + 1) / n, gm + 0.02); B.add(bbox(2.4, y - bot + 0.4, 0.52, 0, 1), M.stone, sx, (y + bot - 0.4) / 2, zz); col({ type: 'box', x: sx, z: zz, hw: 1.2, hd: 0.26, top: y }); } }
+    { const sx = -56.2, z0 = PLAZA.z1, top0 = H(sx, z0 + 2.6), bot = H(sx, z0 - 1.2), n = 5; let prev = bot; for (let k = 0; k < n; k++) { const zz = z0 - 0.3 + k * 0.5; let gm = -Infinity; for (const dx of [-1.15, 0, 1.15]) for (const dz of [-0.25, 0.25]) gm = Math.max(gm, H(sx + dx, zz + dz)); const y = prev = Math.max(prev, bot + (top0 - bot) * (k + 1) / n, gm + 0.02); B.add(bbox(2.4, y - bot + 0.4, 0.52, 0, 1), M.stone, sx, (y + bot - 0.4) / 2, zz, 0, 0, 0, alt(k, 2.4), 1, 1); col({ type: 'box', x: sx, z: zz, hw: 1.2, hd: 0.26, top: y }); } }
 
     // ---- the great hall in the pool: a stepped plinth rising out of the water, stone walls, a crenellated roof, the
     //      Moorish arched doorway on the north side opening onto the rim walk (shut), slit windows, a corner stair turret
@@ -385,7 +385,7 @@ export function buildOldPlaces(C) {
     for (const zz of [-2.2, 0, 2.2]) B.add(bbox(0.08, 1.1, 0.3, 0, 1), M.dark, T.x - T.w / 2 - 0.01, gy + T.h * 0.55 + 1.9, T.z + zz);
     B.add(bbox(0.3, 2.1, 1.2, 0, 1), M.dark, T.x - T.w / 2 + 0.1, gy + 1.05, T.z - 1.5);
     B.add(bbox(0.08, 2.0, 1.1, 0, TILE.planks), M.darkWood, T.x - T.w / 2 - 0.02, gy + 1.0, T.z - 1.5);
-    B.add(bbox(0.3, 0.26, 1.6, 0, 1), M.grey, T.x - T.w / 2 - 0.05, gy + 2.22, T.z - 1.5);
+    B.add(bbox(0.3, 0.26, 1.6, 0, 1), M.grey, T.x - T.w / 2 - 0.05, gy + 2.22, T.z - 1.5, 0, 0, 0, SWEEP318 ? (0.3 + 2 * FACE) / 0.3 : 1, 1, 1);   // (SWEEP-318: the lintel's faces were in the jambs' faces: FACE proud)
     for (const s of [-1, 1]) B.add(bbox(0.3, 2.3, 0.26, 0, 1), M.grey, T.x - T.w / 2 - 0.05, gy + 1.1, T.z - 1.5 + s * 0.72);
     B.add(bbox(0.9, 0.5, 1.9, 0, 1), M.stone, T.x - T.w / 2 - 0.4, gy - 0.23, T.z - 1.5);   // (P113 sweep: its top at the door's foot, 2 cm up — it stood 11 cm over the leaf's foot — and its own foot 0.48 m down, the sand falls away before it)
     col({ type: 'box', x: T.x - T.w / 2 - 0.4, z: T.z - 1.5, hw: 0.45, hd: 0.95, top: gy + 0.02, seeThrough: true });   // (and walked on: the sand under it up to 0.3 m lower)
@@ -431,7 +431,7 @@ export function buildOldPlaces(C) {
     B.add(bbox(2.0, 0.26, 0.5, 0, 1), M.stone, dx, g + 2.42, dz, 0, S.ry, 0);
     for (const s2 of [-1, 1]) { const [jx, jz] = f(s2 * 0.92, 1.4); B.add(bbox(0.26, 2.4, 0.46, 0, 1), M.stone, jx, g + 1.2, jz, 0, S.ry, 0); }
     { const [lx, lz] = f(0, 1.5); B.add(bbox(1.5, 2.2, 0.08, 0, TILE.planks), M.darkWood, lx, g + 1.1, lz, 0, S.ry, 0); }
-    { const [sx, sz] = f(0, 1.56); B.add(cached('w80d-star', () => new THREE.CircleGeometry(0.22, 5)), pm('#bff4ff', 0.4, { emissive: '#40a0d0', emissiveIntensity: 1.0 }), sx, g + 1.75, sz, 0, S.ry, 0); }
+    { const [sx, sz] = f(0, SWEEP318 ? 1.56 + FACE : 1.56); B.add(cached('w80d-star', () => new THREE.CircleGeometry(0.22, 5)), pm('#bff4ff', 0.4, { emissive: '#40a0d0', emissiveIntensity: 1.0 }), sx, g + 1.75, sz, 0, S.ry, 0); }
     // (P113's door sweep, tests/door-levels.mjs: the step's top stood 0.17 m over the door's foot, the leaf's lowest 17 cm
     //  inside it; its top now 2 cm over the door's foot and the ground before it)
     { const [px, pz] = f(0, 2.1); B.add(bbox(2.6, 0.3, 1.4, 0.06, 1.5), M.stone, px, g - 0.13, pz, 0, S.ry, 0); col({ type: 'box', x: px, z: pz, hw: 1.3, hd: 0.7, rot: S.ry, top: g + 0.02 }); }
