@@ -1688,10 +1688,10 @@ SwiftShader, 1280×720, Balanced unless named, the reading corner of the parents
 | Check | Result |
 |---|---|
 | The photo | Fine stripes: the screen's pixel grid (phone moiré, MEASURED). Regular bars on the rail and the arm: the wood grain running across the boards, period matched (INFERRED). The rug is clean in the photo |
-| Shadow acne (shadow off vs on) | Balanced 0.16 % of pixels, Medium and High 0.02 %, none striped; Low has no shadow map: ruled out |
+| Shadow acne (sun shadow off vs on, set after the frame's update) | Balanced and Medium: the shadow changes 23 % of pixels, but the bars on the rail and the arms stay with it off: not acne. High: the sun's shadow does not show in this room (0.02 %). Low: no shadow map |
 | Coplanar faces, geometry (overlap-sweep `ONLY=house,projoffice`) | 0 found, PASS |
 | Coplanar faces, drawn (interior-flicker, the four rooms with light pools) | Old 7 clusters, 1 seen flickering (a window's pool on the reading corner's rug); new 3, 0 seen flickering. The 3 left (old too) are two pools of one additive, no-depth-write mesh: cannot flicker, 0 px changed; the test still FAILS on them |
-| Still frames, old vs new | Reading corner: 127 px, all on the rug, all darker (the leaked pool light gone); 8 room views: differences only on animated characters |
+| Still frames, old vs new | Reading corner: 127 px, all on the rug, all darker (the leaked pool light gone); 10 room views: 0–801 px each, the two inspected only on animated characters |
 | Depth jitter (camera 2 cm along its axis), rug box | 8 px change old, 4 new |
 | module-parse | PASS |
 | Verdict | The pool-on-rug z-fight is fixed everywhere (pools 9 mm over the floor, under rugs). Not shown to be what the user saw: the wood grain is the likelier match and is unchanged (a look decision). Real GPU NOT VERIFIED |

@@ -25,18 +25,18 @@ photo is there, in the same arrangement.
 
 | Stripe | Period | What it is | Status |
 |---|---|---|---|
-| Fine, on every in-focus surface (cushion, arm, rug, floor) | 5.0 photo px | The panel's pixel grid beating with the phone's sensor (moiré) | MEASURED (same period everywhere, whatever the material) |
+| Fine, on every in-focus surface (cushion, arm, rug) | 5.0 photo px | The panel's pixel grid beating with the phone's sensor (moiré) | MEASURED (same period everywhere, whatever the material) |
 | Along the rail and the arm | 61–67 photo px, about 12–13 screen px | The wood texture's grain (`props.js` `TEX.wood`). Its UVs come from the piece's local position by face (`Kit` `mergeEntries`), so on a board that is long in x the grain runs across the board, not along it: a row of regular bars. The render's grain period across the rail is 13.1 px | INFERRED (period match only) |
 
 ## The causes tested (A/B, Balanced)
 
 | Suspect | Test | Result |
 |---|---|---|
-| Shadow acne | Sun shadow off vs on, same frame | Balanced (2048, PCF soft): 0.16 % of pixels change, none striped; a larger bias changes nothing there. Medium (1024, PCF), High (4096), the house's wide view: 0.02 %. Low has no shadow map. **Ruled out** in SwiftShader |
+| Shadow acne | Sun shadow on / off and a 6× bias, set after the frame's update (the light model resets the shadow's strength every step: an earlier off switch set before it did nothing, so its numbers are dropped), the reading corner close up | Balanced (2048, PCF soft) and Medium (1024, PCF): the shadow changes 23 % of pixels (floor shading, contact shadows), the bias 5–6 % (contact shadows under furniture). The bars on the rail and the arms are the same with the shadow off (sheet, 4th row): **not acne**. High (4096): the sun's shadow does not show in this room (off changes 0.02 %), so no acne from it. Low: no shadow map |
 | Coplanar z-fighting, geometry | `tests/overlap-sweep.mjs`, `ONLY=house` then `ONLY=house,projoffice` on the final code (category b) | 0 coplanar findings, PASS. The sweep has no per-category switch (all seven categories ran) and does not see the light pools |
 | Coplanar z-fighting, drawn | `tests/interior-flicker.mjs` on the four rooms with authored light pools | **Found**: in the house, the north-west window's pool on the reading corner's rug (0.435 + 0.119 + 0.118 m², "9 of 772 px changed" between two frames); in the project office, 4 clusters (pools on the hologram's rug, pools on pools). Esmer's base and hangar: none |
 | The same, at the render | Camera moved 2 cm along its axis (depths only), pixels that change in the rug's box | 8 px before, 4 after (whole frame 52 / 49) |
-| Texture aliasing at a lower internal resolution | Automatic resolution forced to 0.6–0.85 | The grain turns into screen-aligned bars in still frames. The upscale filter is not the main factor (a sharper filter, tried and removed, changed ~5 %) |
+| Texture aliasing at a lower internal resolution | Automatic resolution forced to 0.6–0.85 | The grain gets coarser and softer (sheet, last row); a frame-to-frame shimmer measure rose with it, but that measure is not reliable enough to cite as proof (INFERRED). The upscale filter is not the main factor (a sharper filter, tried and removed, changed ~5 %) |
 
 ## The fix
 
@@ -70,7 +70,7 @@ All in SwiftShader, Balanced unless named; "old" is `?stripes314=old` in the sam
 | The house: pool on rug | 3 clusters | 0 |
 | The project office: pool on the hologram's rug | 1 cluster (0.03 m²) | 0 |
 | Still frame, the reading corner, old vs new | | 127 px differ away from Twinsen (his idle pose differs between runs), all on the rug, all darker: the pool's light that leaked through the rug |
-| Still frames of the four rooms (8 views), old vs new | | Differences only on the animated characters |
+| Still frames of the four rooms (10 views), old vs new | | 0–801 px per view; the two inspected (the house's wide view, the office) differ only on animated characters |
 | Depth jitter, the rug's box | 8 px change | 4 px change |
 | Draws, triangles, shaders | | Unchanged (one vertex height) |
 | `node tests/module-parse.mjs` | | PASS (514 files) |
@@ -85,8 +85,9 @@ version does not hide them.
 ## Not verified
 
 - The user's GPU and eyes, on Balanced or any preset. Whether these stripes are what the user saw.
-- The grain on Medium, High and Low; the reading corner's close view on those presets (shadow acne was checked there on
-  the house's wide view only).
+- The grain on Medium, High and Low at a lowered resolution; the shadow checks are still frames, not motion.
+- Why the sun's shadow does not show in this room on High while it does on Balanced and Medium (seen here, not looked
+  into: outside this task).
 - Whether the user's Balanced ran the automatic resolution below 1 when the photo was taken. Settings has no switch
   for it, so the user cannot rule it out by hand; a slow-motion phone video of the corner would tell grain from
   flicker.
