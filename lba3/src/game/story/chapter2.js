@@ -150,13 +150,13 @@ export class Chapter2 extends ChapterBase {
         return R.workshop?.npcSpots?.baldino ?? S.baldinoOut;
       case 'nara': return S.esmer1;
       case 'oku': return S.esmer2;
-      case 'doran': { const L = this.arrival(); return { x: L.x - 1.8, z: L.z + 0.8, a: Math.PI / 2 }; }   // (by the ship he flew)
+      case 'doran': { const L = this.arrival(), F = Z.spaceport?.flank?.doran; return F ? { x: L.x + F.dx, z: L.z + F.dz, a: Math.atan2(-F.dx, -F.dz) } : { x: L.x - 1.8, z: L.z + 0.8, a: Math.PI / 2 }; }   // (by the ship he flew; PORT-312: travel.js flank)
       case 'vesk': return f.c2_veskDown ? null : S.vesk;
       case 'guard':
         // (meets the ship: there from the landing on, while he has the plan to take. It was put there only once Doran's
         //  first lines were done, so he appeared out of nowhere beside Twinsen on the open deck)
         // (P83: beside him, facing him: 1.8 m before him is the spaceport terminal's gate now)
-        if (!f.c2_planTaken && f.c1_plan) { const L = this.arrival(); return { x: L.x + 1.6, z: L.z + 0.3, a: -Math.PI / 2 }; }
+        if (!f.c2_planTaken && f.c1_plan) { const L = this.arrival(), F = Z.spaceport?.flank?.guard; return F ? { x: L.x + F.dx, z: L.z + F.dz, a: Math.atan2(-F.dx, -F.dz) } : { x: L.x + 1.6, z: L.z + 0.3, a: -Math.PI / 2 }; }
         return f.c2_shield ? { x: plat.gate.x + 0.5, z: plat.gate.z + 3.2, a: -Math.PI / 2 } : S.guard;
       case 'zoe': return f.c2_zoeStart && !f.c2_broadcast ? null : undefined;
       case 'worker': return null;

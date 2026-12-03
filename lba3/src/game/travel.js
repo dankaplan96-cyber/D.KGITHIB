@@ -24,7 +24,7 @@ import { ISLES, BOARD_NAME, hasIsland } from './zislands.js';
 import { DESERT_DOCK } from './desert.js';
 import { HAMALAYI_FIELD } from './hamalayi.js';
 import { ZEELICH } from './zeelich.js';
-import { buildZTerminalOutside, ZPORT_TERMINAL, zportSaneSpot } from './zterminal.js';
+import { buildZTerminalOutside, ZPORT_TERMINAL, zportSaneSpot, PORT312, PORT312_DZ } from './zterminal.js';
 import { ORDER } from './story/index.js';
 import { ctex, cached, bbox, cyl, lathe, pm, tm, brassM, Batch } from './kit.js';
 import { t } from './i18n.js';
@@ -64,7 +64,10 @@ export const lastOutdoorPos = () => lastPos;
 // (world coordinates; Zeelich's spaceport is ours: a deck over the clouds off the terminal island's south shore)
 // (P83: the terminal stands across the bridge's end, zterminal.js ZPORT_TERMINAL: the bridge runs into its north face at
 //  z 31, its gate opens on the deck at z 36; he steps off a ship 1.4 m before the gate, facing it: `land`)
-const ZPORT = { x0: -14, x1: 6, z0: 33, z1: 51, bridge: { x: -4, z0: 26.0, z1: 33, hw: 1.8 }, pad: { x: -4, z: 44 }, land: 37.4 };
+const ZPORT_OLD = { x0: -14, x1: 6, z0: 33, z1: 51, bridge: { x: -4, z0: 26.0, z1: 33, hw: 1.8 }, pad: { x: -4, z: 44 }, land: 37.4, shipR: 4.4 };
+// (PORT-312: the pad and the deck's south end 4 m further out, so the strip from the gate to the hull is about 7 m wide,
+//  Citadel's; he still lands 1.4 m before the gate, facing it. ?port312=old: ZPORT_OLD)
+const ZPORT = PORT312 ? { ...ZPORT_OLD, z1: ZPORT_OLD.z1 + PORT312_DZ, pad: { x: -4, z: ZPORT_OLD.pad.z + PORT312_DZ } } : ZPORT_OLD;
 // (HARBOUR-ONE: the Citadel ferry board faces east, toward the quay and the way from town, where the play camera looks
 // from: facing the pier, only its blank back was ever seen; same place, same collider (an unturned box))
 const CIT = { ferry: { x: -115.5, z: 43, board: [-112.2, 40.6, Math.PI / 2], land: { x: -113.6, z: 44.2, a: -Math.PI / 2 } },
@@ -226,18 +229,20 @@ export function travelRegion(game, id) {
     B.add(bbox(TB.x1 - TB.x0 + 0.3, 0.45, p.z0 - TB.z0 + 0.3, 0.06, 2), deck, (TB.x0 + TB.x1) / 2, Y - 0.23, (TB.z0 - 0.3 + p.z0) / 2);
     B.add(bbox(br.hw * 2, 0.35, TB.z0 - br.z0 + 0.4, 0.05, 2), deck, br.x, Y - 0.165, (br.z0 + TB.z0) / 2);   // (WORLD-FIX: 1 cm proud of the turf and the deck, whose planes it shared)
     wbox(br.x - br.hw, br.x + br.hw, br.z0, TB.z0 + 0.3, Y, { bottom: Y - 0.6 });
-    for (let x = p.x0 + 1; x <= p.x1 - 1; x += 6) for (let z = p.z0 + 1; z <= p.z1 - 1; z += 5.6) B.add(cyl(0.25, 0.32, 14, 8), stone, x, Y - 7.4, z);
+    // (PORT-312: the longer deck keeps the old deck's count of stilts and rail posts, spaced out: no added geometry)
+    const sz = p === ZPORT_OLD ? 5.6 : 5.6 * (p.z1 - p.z0) / (ZPORT_OLD.z1 - ZPORT_OLD.z0), nSide = Math.round((ZPORT_OLD.z1 - ZPORT_OLD.z0) / 1.6);
+    for (let x = p.x0 + 1; x <= p.x1 - 1; x += 6) for (let z = p.z0 + 1; z <= p.z1 - 1; z += sz) B.add(cyl(0.25, 0.32, 14, 8), stone, x, Y - 7.4, z);
     for (const x of [TB.x0 + 0.6, TB.x1 - 0.6]) B.add(cyl(0.25, 0.32, 14, 8), stone, x, Y - 7.4, TB.z0 + 0.6);
     // rails all round; along the north edge from the deck's corners to the terminal's walls (P83: the deck is airside, shut
     // from the bridge: SPACEPORT-2's rule), along the bridge into the terminal's north face. Each rail's collider runs
     // 0.1 m past its ends: into the wall it meets
-    const rail = (ax, az, bx2, bz2) => {
-      const len = Math.hypot(bx2 - ax, bz2 - az), n = Math.max(1, Math.round(len / 1.6)), ry = Math.atan2(-(bz2 - az), bx2 - ax);
+    const rail = (ax, az, bx2, bz2, n0) => {
+      const len = Math.hypot(bx2 - ax, bz2 - az), n = n0 ?? Math.max(1, Math.round(len / 1.6)), ry = Math.atan2(-(bz2 - az), bx2 - ax);
       for (let i = 0; i <= n; i++) B.add(cached('zprail', () => cyl(0.05, 0.06, 1.1, 6)), brass, ax + (bx2 - ax) * i / n, Y + 0.55, az + (bz2 - az) * i / n);
       for (const h of [0.55, 1.1]) B.add(cyl(0.035, 0.035, len, 6).rotateZ(Math.PI / 2), brass, (ax + bx2) / 2, Y + h, (az + bz2) / 2, 0, ry);
       P.add({ type: 'box', x: o.x + (ax + bx2) / 2, z: o.z + (az + bz2) / 2, hw: len / 2 + 0.1, hd: 0.12, rot: ry, top: Y + 1.1, bottom: Y - 1.5, noStand: true, seeThrough: true });
     };
-    rail(p.x0, p.z1, p.x1, p.z1); rail(p.x0, p.z0, p.x0, p.z1); rail(p.x1, p.z0, p.x1, p.z1);
+    rail(p.x0, p.z1, p.x1, p.z1); rail(p.x0, p.z0, p.x0, p.z1, nSide); rail(p.x1, p.z0, p.x1, p.z1, nSide);
     rail(p.x0, p.z0, TB.x0 - 0.06, p.z0); rail(TB.x1 + 0.06, p.z0, p.x1, p.z0);
     rail(br.x - br.hw, br.z0 + 1.2, br.x - br.hw, TB.z0 - 0.06); rail(br.x + br.hw, br.z0 + 1.2, br.x + br.hw, TB.z0 - 0.06);
     // (the terminal's floor out over the clouds: its rims either side of the block, where the deck's edge was)
@@ -248,7 +253,7 @@ export function travelRegion(game, id) {
     const ring = new THREE.Mesh(cached('zpring', () => new THREE.TorusGeometry(5.1, 0.08, 6, 40)), pm('#e8c040', 0.5)); ring.rotation.x = Math.PI / 2; ring.position.set(p.pad.x, Y + 0.075, p.pad.z); Z.group.add(ring);
     P.add({ type: 'cyl', x: o.x + p.pad.x, z: o.z + p.pad.z, r: 5.68, top: Y + 0.14, seeThrough: true });   // (to 5.63 under him: the cap's edge 5.6, its side 2 cm under there)
     const ship = esmerShuttle({ landed: true, scale: 1.4 }); ship.position.set(p.pad.x, Y + 0.14, p.pad.z); ship.rotation.y = Math.PI; Z.group.add(ship); T.vehicles.zeelich_port = ship;
-    P.add({ type: 'cyl', x: o.x + p.pad.x, z: o.z + p.pad.z, r: 4.4, top: Y + 6, noStand: true });
+    P.add({ type: 'cyl', x: o.x + p.pad.x, z: o.z + p.pad.z, r: p.shipR, top: Y + 6, noStand: true });
     for (const [lx, lz] of [[p.x0 + 0.6, p.z0 + 0.6], [p.x1 - 0.6, p.z0 + 0.6], [p.x0 + 0.6, p.z1 - 0.6], [p.x1 - 0.6, p.z1 - 0.6]]) {
       B.add(cached('zplamp', () => cyl(0.06, 0.08, 3.2, 8)), brass, lx, Y + 1.6, lz);
       B.add(cached('zplampglobe', () => new THREE.SphereGeometry(0.22, 12, 8)), pm('#fff4d8', 0.3, { emissive: '#ffd890', emissiveIntensity: 1.2 }), lx, Y + 3.3, lz);
@@ -267,8 +272,20 @@ export function travelRegion(game, id) {
       // before the door on the bridge or before the gate on the deck (world coordinates)
       terminal: { x0: o.x + TB.x0, x1: o.x + TB.x1, z0: o.z + TB.z0, z1: o.z + TB.z1 }, door: { x: o.x + br.x, z: o.z + TB.z0 }, gate: { x: o.x + br.x, z: o.z + TB.z1 },
       bridge: { x: o.x + br.x, z0: o.z + br.z0, z1: o.z + TB.z0, hw: br.hw },
+      // (PORT-312: chapter 2's arrival, story/chapter2.js place: Doran and the guard who meets the ship stand a step
+      //  before him either side, between him and the gate, facing him: the play and talk views from the deck behind him
+      //  see all three faces, none of them in front of him; beside him on the strip they hid him from the talk shots
+      //  and stood in the way of the camera. null: their old places beside him)
+      flank: p === ZPORT_OLD ? null : { doran: { dx: -1.7, dz: -0.6 }, guard: { dx: 1.7, dz: -0.6 } },
       airside: (x, z) => x > o.x + p.x0 && x < o.x + p.x1 && z > o.z + p.z0 - 0.5 && z < o.z + p.z1 + 0.5 && !inBlock(x - o.x, z - o.z),
-      saneSpot: (at) => { if (!at || !Number.isFinite(at.x) || !Number.isFinite(at.z) || !inBlock(at.x - o.x, at.z - o.z, 0.5)) return at; const q = zportSaneSpot({ x: at.x - o.x, z: at.z - o.z }); return { x: q.x + o.x, z: q.z + o.z, a: q.a }; } };
+      saneSpot: (at) => {
+        if (!at || !Number.isFinite(at.x) || !Number.isFinite(at.z)) return at;
+        // (PORT-312: a save of the old deck's south end where the ship stands now: out of its hull, on the pad's ring)
+        const qx = at.x - o.x - p.pad.x, qz = at.z - o.z - p.pad.z, qd = Math.hypot(qx, qz);
+        if (p !== ZPORT_OLD && qd < p.shipR + 0.5) { const k = qd > 0.01 ? (p.shipR + 0.9) / qd : 0; return { x: o.x + p.pad.x + (k ? qx * k : 0), z: o.z + p.pad.z + (k ? qz * k : -(p.shipR + 0.9)), a: k ? Math.atan2(-qx, -qz) : 0 }; }
+        if (!inBlock(at.x - o.x, at.z - o.z, 0.5)) return at;
+        const q = zportSaneSpot({ x: at.x - o.x, z: at.z - o.z }); return { x: q.x + o.x, z: q.z + o.z, a: q.a };
+      } };
     pt('zeelich_port', { region: 'zeelich', mode: 'ship', x: Z.spaceport.pad.x, z: Z.spaceport.pad.z, r: 6.4, landing: Z.spaceport.landing, name: 'tr_zeelich_port' });
     if (!Z.shuttlePad) drop('zeelich_shuttle');
     if (Z.shuttlePad) {
