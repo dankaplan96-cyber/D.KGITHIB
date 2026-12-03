@@ -24,7 +24,8 @@ const r = await ev(async () => {
   const cam = G.camera;
   let now = 500000;
   const feed = (ms, n, turn = 0) => { for (let i = 0; i < n; i++) { now += ms; if (turn) { cam.rotation.y += turn * ms / 1000; cam.updateMatrixWorld(true); } R.adapt(ms, now); } return R.dyn; };
-  const out = { parts: C.parts, hold: HOLD };
+  const out = { parts: C.parts, hold: HOLD, budgetWas: R.budgetMs };
+  R.budgetMs = 1000 / 60;   // (the 60 Hz budget: the game's pace may have settled on 30 on a slow software renderer; no frame is run here to reset it)
   // (a) turning at 0.4 rad/s while the frames run at 30: the window's step is decided at frame 90
   R.setAutoRes(true); feed(33.3, 2);
   out.a90 = feed(33.3, 90, 0.4);               // the step decided while turning
@@ -53,7 +54,9 @@ const r = await ev(async () => {
   const props = R.renderer.properties; let tc = null;
   G.scene.traverse((o) => { if (tc) return; const m = o.material; if (!m || Array.isArray(m)) return; const u = props.get(m)?.uniforms; if (u?.tCobble) tc = u.tCobble.value; });
   out.cobble = tc ? { shared: tc === T.cobble, sameCanvas: tc.source === T.cobble.source, mips: tc.mipmaps?.length ?? 0, gen: tc.generateMipmaps, sharedGen: T.cobble.generateMipmaps, sharedMips: T.cobble.mipmaps?.length ?? 0, w: tc.image?.width } : null;
-  let st = null; G.scene.traverse((o) => { if (st) return; const m = o.material; if (m && !Array.isArray(m) && m.map && m.map.source === T.stone.source && m.normalMap) st = m.map; });
+  // (the copings of Citadel's flat town: island.js tm('stone') — its mesh 'flat-town'; other builders' stone, with their
+  //  own materials, keep the shared texture)
+  let st = null; G.scene.traverse((o) => { if (st || (o.name || o.parent?.name) !== 'flat-town') return; const ms = Array.isArray(o.material) ? o.material : [o.material]; for (const m of ms) if (m?.map && m.map.source === T.stone.source && m.normalMap) st = m.map; });
   out.stone = st ? { shared: st === T.stone, mips: st.mipmaps?.length ?? 0, gen: st.generateMipmaps } : null;
   out.made = C.made;
   // (4) the frame's cost at the user's spot
@@ -79,7 +82,7 @@ const k = on('sharp') ? 0.4 : 1;
 check(`sharpening at 90 % / 85 %: ${on('sharp') ? 'SHARP_K (0.4) of v218\'s' : 'v218\'s'} (${(0.35 * k).toFixed(2)} / ${(0.4 * k).toFixed(2)}), none at 100 %`, Math.abs(r.sharp90 - 0.35 * k) < 1e-3 && Math.abs(r.sharp85 - 0.4 * k) < 1e-3 && r.sharp100 === 0, r);
 if (on('calm') || on('bias')) {
   check('the terrain\'s paving: its own texture over the same canvas, a full mip chain (10 levels for 512 px), the shared texture untouched', r.cobble && !r.cobble.shared && r.cobble.sameCanvas && r.cobble.mips === Math.log2(r.cobble.w) + 1 && r.cobble.gen === false && r.cobble.sharedGen === true && r.cobble.sharedMips === 0, r.cobble);
-  check('Citadel\'s dressed stone (normal-mapped: the copings): its own far-mip texture', r.stone && !r.stone.shared && r.stone.mips > 1 && r.stone.gen === false, r.stone);
+  check('Citadel\'s flat-town copings (island.js dressed stone, normal-mapped): their own far-mip texture', r.stone && !r.stone.shared && r.stone.mips > 1 && r.stone.gen === false, r.stone);
 } else {
   check('old: the paving and the dressed stone sample the shared textures', r.cobble?.shared && r.stone?.shared && r.made === 0, { cobble: r.cobble, stone: r.stone, made: r.made });
 }
