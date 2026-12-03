@@ -88,8 +88,8 @@
   "crawlLF": 1.267,
   "crawl": 3.492,
   "sharp": 7.394,
-  "lfAll": 1.453,
-  "crawlAll": 3.835,
+  "lfAll": 1.452,
+  "crawlAll": 3.832,
   "draw": {
    "calls": 127,
    "tris": 539422,
@@ -1039,8 +1039,8 @@
   "crawlLF": 0.999,
   "crawl": 2.225,
   "sharp": 6.141,
-  "lfAll": 1.343,
-  "crawlAll": 3.35,
+  "lfAll": 1.342,
+  "crawlAll": 3.348,
   "draw": {
    "calls": 127,
    "tris": 539422,
@@ -1081,6 +1081,76 @@
   "draw": {
    "calls": 208,
    "tris": 573409,
+   "programs": 94,
+   "textures": 494,
+   "geometries": 1517
+  }
+ },
+ "old@1366x768/bed-east": {
+  "variant": "old",
+  "url": "?crawl322=old",
+  "view": "bed-east",
+  "size": [
+   1366,
+   768
+  ],
+  "s": 0.85,
+  "sharpen": 0.4,
+  "pr": 1,
+  "samples": 2,
+  "q": "balanced",
+  "parts": [],
+  "farTextures": 0,
+  "post": null,
+  "ssaa": null,
+  "noise": 0,
+  "frames": 24,
+  "pxPerFrame": 0.35,
+  "crawlLF": 1.102,
+  "crawl": 3.119,
+  "sharp": 6.904,
+  "lfAll": 1.304,
+  "crawlAll": 3.402,
+  "draw": {
+   "calls": 127,
+   "tris": 539422,
+   "programs": 94,
+   "textures": 493,
+   "geometries": 1517
+  }
+ },
+ "best@1366x768/bed-east": {
+  "variant": "best",
+  "url": "(default)",
+  "view": "bed-east",
+  "size": [
+   1366,
+   768
+  ],
+  "s": 0.85,
+  "sharpen": 0.16,
+  "pr": 1,
+  "samples": 2,
+  "q": "balanced",
+  "parts": [
+   "hold",
+   "sharp",
+   "bias"
+  ],
+  "farTextures": 2,
+  "post": null,
+  "ssaa": null,
+  "noise": 0,
+  "frames": 24,
+  "pxPerFrame": 0.35,
+  "crawlLF": 0.818,
+  "crawl": 1.929,
+  "sharp": 5.772,
+  "lfAll": 1.192,
+  "crawlAll": 2.936,
+  "draw": {
+   "calls": 127,
+   "tris": 539422,
    "programs": 94,
    "textures": 494,
    "geometries": 1517

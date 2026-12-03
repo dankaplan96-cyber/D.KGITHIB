@@ -15,7 +15,7 @@ from PIL import Image, ImageDraw, ImageFont
 OUT = sys.argv[1] if len(sys.argv) > 1 else 'captures/crawl-322'
 VARIANTS = (os.environ.get('VARIANTS') or 'old,best').split(',')
 VIEWS = (os.environ.get('VIEWS') or 'bed-east,bed-north').split(',')
-LABEL = {'old': 'old (v218, ?crawl322=old)', 'best': 'new (default: hold + sharp + calm + bias)', 'B': 'B only (less sharpening)',
+LABEL = {'old': 'old (v218, ?crawl322=old)', 'best': 'new (default: hold + sharp + bias)', 'all4': 'all four parts (calm too)', 'B': 'B only (less sharpening)',
          'C': 'C only (calm far mips)', 'D': 'D only (softer far mips)', 'full-res': 'full resolution (context)'}
 CROP = {'bed-east': (0, 236, 640, 476), 'bed-north': (0, 180, 960, 360)}
 SCALE = {'bed-east': 2, 'bed-north': 1}
@@ -62,8 +62,8 @@ for view in VIEWS:
         fr.save(f'{tmp}/f{i:04d}.png')
     tag = '-vs-'.join(VARIANTS)
     mp4, gif = f'{OUT}/clip-{view}-{tag}.mp4', f'{OUT}/clip-{view}-{tag}.gif'
-    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-framerate', '30', '-i', f'{tmp}/f%04d.png', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '20', '-movflags', '+faststart', mp4], check=True)
-    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-framerate', '30', '-i', f'{tmp}/f%04d.png', '-vf', 'fps=15,scale=iw/2:-1:flags=neighbor,split[a][b];[a]palettegen=max_colors=128[p];[b][p]paletteuse=dither=none', gif], check=True)
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-framerate', '30', '-i', f'{tmp}/f%04d.png', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '24', '-movflags', '+faststart', mp4], check=True)
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-framerate', '30', '-i', f'{tmp}/f%04d.png', '-vf', 'fps=10,crop=iw*3/4:ih:0:0,scale=iw/2:-1:flags=neighbor,split[a][b];[a]palettegen=max_colors=64[p];[b][p]paletteuse=dither=none', gif], check=True)
     shutil.rmtree(tmp)
     print('clip', mp4, os.path.getsize(mp4) // 1024, 'KB;', gif, os.path.getsize(gif) // 1024, 'KB')
 
