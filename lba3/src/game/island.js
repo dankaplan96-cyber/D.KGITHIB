@@ -138,7 +138,7 @@ function tm(name, opts = {}) {
   const map = textures()[name];
   const m = new THREE.MeshStandardMaterial({ map, color: opts.color || '#ffffff', roughness: opts.rough ?? 0.88, metalness: opts.metal ?? 0, vertexColors: !!opts.vc, emissive: opts.emissive || '#000000', emissiveIntensity: opts.ei ?? 1, side: opts.side ?? THREE.FrontSide, flatShading: !!opts.flat });
   withWallNormal(m);   // (WALL-NORMALS: ?wallnormals)
-  // CRAWL-322: the dressed stone (the copings, the quay's paving) with its far mip levels calmer (engine/textures.js farMat;
+  // CRAWL-322: the dressed stone (the copings, the quay's paving) with its far mip levels softer (engine/textures.js farMat;
   // ?crawl322=old: as before). Only a material with its normal map, which never folds into the texture arrays anyway: the
   // same pieces, batches and draws, one material for another
   const f = name === 'stone' && m.normalMap ? farMat(m) : m;
