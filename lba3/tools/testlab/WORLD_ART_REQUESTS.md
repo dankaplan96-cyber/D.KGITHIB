@@ -7037,3 +7037,37 @@ video are in `captures/ride-106/`. On by default; `?ride106=old` gives the game 
   - he reads pony-sized under Twinsen (ORDER-94's scale).
 
 **The queue 110 → 101 → 115 → 106 is done.** Next for me: the user's new trailer.
+
+## ORDER-117: the first hour's props, rebuilt in Blender (the desktop, 3.12) — done, for the user's approval
+**Branch `local/order-117`** (9a9edeaa, on 3f2ae16be). The doc is `docs/lba-maturity/PROPS-117.md`; the pictures are in
+`captures/props-117/` (before/after close up and from the play camera, the survey, and the Blender previews). On by
+default; `?props117=old` gives the code-built props.
+- **The survey:** every kind at the harbour and round the house (from the place-scan dump), seen from the play camera and
+  close up.
+  - The harbour's crates, barrels and tech crates are already good and were left.
+  - There is no mailbox in the first hour.
+- **Rebuilt (eight kinds),** in Blender through the bridge (`tools/blender/props117_poly.py`, the job
+  `jobs/props117.json`, previews; packed by `props117_pack.mjs` into `src/game/props117data.js`):
+  - the washing line: T posts, and a shirt, a towel and trousers in folds with pegs;
+  - the yard tools: a rake, a spade with a D grip, a watering can;
+  - the house's barrel: staves, a chime, a plank lid, four hoops;
+  - the benches at the house and on the harbour: one model, bevelled slats on scrolled cast-iron sides;
+  - the net heap: a folded net, floats, a rope coil (5546 → 1374 triangles);
+  - the harbour bell's post: a squared post, a curved brace, a cap, and the bell's crown;
+  - the nine pictogram signposts: a framed board with a drip cap and a capped post;
+  - the street sign "Bug St.": a frame and iron straps.
+- **The same materials as before:**
+  - no new texture;
+  - textured parts get box UVs in metres at the old density;
+  - the parts are non-indexed with UVs, as the code-built parts, so `mergeStatic` folds them into the same merged
+    meshes. The scene has 2779 meshes before and 2778 after.
+- **The scene's triangles:** 4,162,580 → 4,155,154.
+- **Over +15 % triangles,** with the reason in the doc: the washing line, the tools, the bench, the bell, the signs. The
+  old ones were flat planes and boxes.
+- **No collider changed.**
+- **`tests/place-scan.mjs` on Citadel: PASS.** Three finds along the way were fixed: the heap's and the bench's overlaps, and
+  the random draws the washing line skipped, which had moved a pot into a wall.
+- **Not covered:** the UHD, and timing (no measurements now, as asked).
+
+**Next:** ORDER-118. That order asks for "an old dome" on the islet; the user has said no LBA2 dome, so I am asking the user
+first.
