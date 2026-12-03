@@ -2378,7 +2378,7 @@ function buildIsland0(scene, physics, name, L, at) {
     if (!cs.length) return null;
     const pts = ptsOf(cs), others = othersOf(it);
     for (const b of bricks(ox + it.x, oz + it.z, R0 + ALONE + 1)) if (standing(b, y)) { const g = gapTo(pts, b); if (g < (tallB(b, y) ? ALONE : NEAR)) return kept(it, "brick", g); }
-    if ((R.smallThings || []).some((t) => t.top > y + 0.3 && Math.hypot(t.x - ox - it.x, t.z - oz - it.z) < t.r + R0 + NEAR)) return kept(it, "small thing");
+    if ((R.smallThings || []).some((t) => t.top > Math.max(y, gy(t.x - ox, t.z - oz)) + 0.3 && gapTo(pts, { type: "cyl", x: t.x, z: t.z, r: t.r }) < NEAR)) return kept(it, "small thing");
     if (others.some((q) => Math.hypot(q.x - it.x, q.z - it.z) < rOf(q) + R0 + NEAR)) return kept(it, "planned piece");
     const free = (x, z) => others.every((q) => Math.hypot(q.x - x, q.z - z) >= rOf(q) + R0 + 0.04);
     // against a wall
