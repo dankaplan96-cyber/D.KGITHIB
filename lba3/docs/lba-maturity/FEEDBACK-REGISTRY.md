@@ -46,7 +46,7 @@ Evidence: automated runtime only (SwiftShader). Nobody played these checks; no r
 | FIXED-NOT-GUARDED | 43 |
 | USER-DECIDED-KEEP | 7 |
 | in SWEEP-318 | 5 |
-| SPOT-NEEDS-GENERALISING | 2, plus 4 rows that are fixed and carry it as a second status (46, 56, 64, 77) |
+| SPOT-NEEDS-GENERALISING | 2 (rows 100, 101), plus 2 rows that are fixed and carry it as a second status (64, 77); rows 46, 56 and 84 generalised by GEN-323 (P-A) |
 | OPEN | 1 (row 75, the robe's blue glow) |
 
 Many of the FIXED-NOT-GUARDED rows are looks or sounds, which need eyes or ears rather than a script.
@@ -109,7 +109,7 @@ Many of the FIXED-NOT-GUARDED rows are looks or sounds, which need eyes or ears 
 | 43 | P204 29.11 · user | Crystals in near-black surroundings | the brighter night and cave pass (sheet-4) | GAME-WIDE | pictures | FIXED-NOT-GUARDED (a look) |
 | 44 | P211 29.11 · the pilot tester | Tralu's cave feels empty | TRALU-211 side quest | SPOT | `tralu-211.mjs` | FIXED+GUARDED |
 | 45 | P213 29.11 · user | No Load Game in the pause menu | Load Game with a confirm | GAME-WIDE | `saveslots.mjs`; **feedback-guard MENU** (the button in every chapter) | FIXED+GUARDED |
-| 46 | P218 30.11 · the tester | Chapter 14: Baldino's plan never replayed after a cut-short load; the mill door from the stair-stones | `src/game/story/network.js:206`, `keysclover.js:237` | SPOT | `stuck218.mjs` (passes with the fix, fails without, by its suite) | FIXED+GUARDED · SPOT-NEEDS-GENERALISING: plan below (P-A) |
+| 46 | P218 30.11 · the tester | Chapter 14: Baldino's plan never replayed after a cut-short load; the mill door from the stair-stones | `src/game/story/network.js:206`, `keysclover.js:237` | SPOT; **GAME-WIDE since GEN-323** (`src/game/scene323.js`, `?gen323=old`: a save during a scene holds the game as the scene began; a chapter's opening is marked and starts again after a load) | `stuck218.mjs` 7/7 after a real page reload (the opening replays by itself); **feedback-guard SCENE** in every chapter. Re-proved: chapters 2 and 14 FAIL with `QUERY=gen323=old` | FIXED+GUARDED (P-A done, GEN-323) |
 | 47 | P223/P256 30.11 · user, Peto | Twinsunian at the start and in Baldino's house; "the WHOLE game dubbed" | DUB-ALL (every line in `src/` scanned); the last 404 lines dubbed 3.12 | GAME-WIDE | `dub-all.mjs`, `duball-271.mjs` | FIXED+GUARDED |
 | 48 | P224 30.11 · user | "Still can't climb the step" under the tavern | `src/game/sewers.js:232` STUCK-230 (treads overlap their neighbour); WORLD-SENSE swept every step meeting edge to edge | GAME-WIDE | `sewer-steps.mjs`, `world-sense.mjs` | FIXED+GUARDED |
 | 49 | P228 30.11 · user | Under the Project's pipe only his outline shows | `src/engine/camera.js:238` (`?pipecam=0`) | GAME-WIDE (every marked pipe) | `pipecam.mjs` | FIXED+GUARDED |
@@ -119,7 +119,7 @@ Many of the FIXED-NOT-GUARDED rows are looks or sounds, which need eyes or ears 
 | 53 | P234(1) 30.11 · Peto | Stuck by the Dino-Fly, the camera spinning | `src/game/dinofly.js:241` (DINOFLY-STUCK); NOTCHES-275 chamfers game-wide | GAME-WIDE (wedges) | `dinofly-stuck.mjs` (BEFORE=1 the A/B), `stuck-sweep.mjs`; **feedback-guard STUCK** | FIXED+GUARDED |
 | 54 | P234(2)/P235 30.11 · Peto, user | No way to the menu: Esc only leaves fullscreen | `src/main.js:2194` (leaving fullscreen opens the menu), the ≡ button (MENU-BTN) | GAME-WIDE | `menus.mjs`; **feedback-guard MENU** | FIXED+GUARDED |
 | 55 | P234(3) 30.11 · Peto | A black square once a minute | ORDER-97: the sun's glow at the horizon (`sky261.js`) | GAME-WIDE (sky) | real GPU only | FIXED-NOT-GUARDED (hardware) |
-| 56 | P237 30.11 · the tester | Chapter 14: no Mira, no way to the valves | `src/game/story/network.js:181`, `netline.js:99` | SPOT | `stuck237.mjs` 3/3 | FIXED+GUARDED · SPOT-NEEDS-GENERALISING: plan P-A |
+| 56 | P237 30.11 · the tester | Chapter 14: no Mira, no way to the valves | `src/game/story/network.js:181`, `netline.js:99` | SPOT; the save part GAME-WIDE since GEN-323 (`scene323.js`: a save over her talk holds the office before it) | `stuck237.mjs` 3/3 (not re-run in GEN-323); **feedback-guard SCENE** (a) in every chapter | FIXED+GUARDED (P-A done, GEN-323) |
 | 57 | P239 30.11 · Peto | The asylum's wall walk: "I cannot jump back" | `src/game/lba1places.js:29` (a way back) | SPOT; the pattern (a drop with no way back) is in the stuck sweep's reach | `asylum-239.mjs`, `stuck-sweep.mjs` | FIXED+GUARDED |
 | 58 | P240 30.11 · the tester | People pop in close by | `src/game/popin240.js:29` (`?popin240=old`) | GAME-WIDE | `popin240.mjs` | FIXED+GUARDED |
 | 59 | P241/P242 30.11 · Peto, user | Stuck in a crystal room; "nobody gets stuck anywhere in the whole game" | STUCK-SWEEP; NOTCHES-275 and STUCK-282/285/287/288/111/301 (`src/engine/physics.js:8-28`, each with its `=old`); the I'm-stuck button removed (the user) | GAME-WIDE | `stuck-sweep.mjs` (every area, known list); **feedback-guard STUCK** (patches round him and the stars, every chapter) | FIXED+GUARDED (the known list's open wedges stay listed in `STUCK-SWEEP.md`). The guard found 3 more that the new-game sweep never sampled: rows 110-112, fixed by STUCK-320 |
@@ -152,7 +152,7 @@ Many of the FIXED-NOT-GUARDED rows are looks or sounds, which need eyes or ears 
 | 81 | 1.12 · user | A Zeelich hooded head; the floating isle | CHARS-276 cloth hood; ORDER-105 | SPOT | pictures | FIXED-NOT-GUARDED (a look) |
 | 82 | 2.12 · user | Doran asleep at the pier turns to Twinsen | sleepers keep still, LBA1's Zzz | GAME-WIDE (sleepers) | none | FIXED-NOT-GUARDED |
 | 83 | 2.12, 3.12 · user (photos) | Street lamps lit by day ("again a lamp lit in the morning") | LAMPDAY-289 `src/engine/lightlamps.js:94`; LAMPS-315 `:109`, `off315` `:473` (`?lamps315=old`, `?lampday289=old`) | GAME-WIDE (every open-air lamp, builders' lights adopted); generalised here, row 113 | **feedback-guard LAMPS**: an open census at noon in every chapter's open air (chapters 2-13). Re-proved: with `QUERY=lamps315=old` chapter 2 FAILS (the square's builder lights at 6 and 14.4, the harbour's and the spaceport's warm glass); with the defaults it passes | FIXED+GUARDED |
-| 84 | 2.12 · user | Chapter 1's third crystal not hit; a save before Sendell's call lost the chapter | `src/game/interiors.js:1195`, `story/prologue.js:1168`, `wellworks.js:16` (`?ch1291=old`) | SPOT | `well-71.mjs` 31/31, `chapter1.mjs` 36/36 | FIXED+GUARDED · the save-mid-scene part: plan P-A |
+| 84 | 2.12 · user | Chapter 1's third crystal not hit; a save before Sendell's call lost the chapter | `src/game/interiors.js:1195`, `story/prologue.js:1168`, `wellworks.js:16` (`?ch1291=old`) | SPOT; the save-mid-scene part GAME-WIDE since GEN-323 (`scene323.js`: a flag set the moment a scene begins, as `sendellHeard`, is not kept by a save during it) | `well-71.mjs` 31/31, `chapter1.mjs` 36/36 (neither re-run in GEN-323); **feedback-guard SCENE** (a) in every chapter, chapter 1 included | FIXED+GUARDED (P-A done, GEN-323) |
 | 85 | 2.12 · user | Mira's hands small; the people's outline | HANDS-292 (`?hands292=old`), CONTOUR-293 (`?contour293=old`) | GAME-WIDE (that family; every outline) | pictures | FIXED-NOT-GUARDED (a look, the user's picks) |
 | 86 | 2.12, 3.12 · user | Striped flicker in the house; window light on the rug | STRIPES-314 (`src/engine/lightspec.js:394`, `?stripes314=old`) | GAME-WIDE | — | in SWEEP-318 |
 | 87 | 2.12 · user | The Strainer Tick: why fight and how to win | `src/game/story/well71.js:606` TICK-290 | SPOT | none | FIXED-NOT-GUARDED |
@@ -190,7 +190,11 @@ Many of the FIXED-NOT-GUARDED rows are looks or sounds, which need eyes or ears 
 
 ## Plans for the SPOT fixes whose pattern can recur
 
-- **P-A: a chapter saved mid-scene that never replays** (rows 46, 56, 84). Each time, a fix went into that one chapter:
+- **P-A: DONE in GEN-323** (`docs/lba-maturity/GEN-323.md`, `src/game/scene323.js`, `?gen323=old`; guard: feedback-guard
+  SCENE in every chapter). Not by marking scenes in each story file, as planned below, but at the save: a save made
+  during any scene holds the game as that scene began, an autosave asked for during it is made at its end, and a
+  chapter's opening is marked so a load starts the chapter again. The plan as it was written:
+- **P-A (the plan): a chapter saved mid-scene that never replays** (rows 46, 56, 84). Each time, a fix went into that one chapter:
   P218 replays Baldino's plan, CH1-291 brings Sendell's call back after a load, and STUCK-237 makes Mira wait.
   - The cause is the same each time: a required talk or call is kept only in memory, while the save keeps the step
     after it.
