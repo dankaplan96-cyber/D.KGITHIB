@@ -92,12 +92,44 @@ let P284 = !/[?&]perf284pool=old\b/.test(Q252);
 // the lamps' own night share (lightspec.js kLamp: 0 by day, ~0.7 at sunset, 1 by night): DAY289 of their glow by day,
 // all of it by night (the same value as before at night). A room's lamps stay lit day and night (restored on entering).
 export const LAMPDAY289 = !/[?&]lampday289=old\b/.test(Q252);
+// LAMPS-315 (the user, 3.12, a photo of Citadel's square in the morning sun: "again a lamp lit in the morning. And I want
+// the lamps' globes to really light up — yellow is fine too"; on by default, `?lamps315=old` exactly as before):
+//   - what was lit: the square's two street lamps carry a builder's real light in the globe (town.js, '#ffd9a0' 6; the
+//     quay's first lamp one too, island.js) and nothing tied a builder's light to the hour: the light pool lit them at
+//     noon as at night (14.4 and 6 on the square), 0.3 m from the lamps' lyre arms, which burnt pale — the pale ring
+//     round each globe in the photo. Now a builder's light at an outdoor lamp's bulb follows the lamps' night share as
+//     the markers do (its pool gain `lk` × k; at k 0 the pool leaves it dark and takes another), on every preset.
+//   - the glowing glass of the open air's lamps goes all the way out by day (LAMPDAY-289 kept 12 % of its glow), and a
+//     lamp's glass under the 1.2 m sites' floor that a builder names (userData.lamp315: the island's low lanterns) too;
+//   - lit (dusk and night), the blue globes of Citadel's street lamps (town.js, island.js, props.js globeLamp) glow warm
+//     yellow-white: their emissive a warm colour at E315 × the night's share (the night's glow gain lifts it again), their
+//     glass drawn to a pale warm white; by day the blue glass as before, unlit. Their halos warm too. The light they
+//     throw (the term, the pool's real lights, the far pools) is as before.
+// A room's lamps as before, lit day and night (the colours restored on entering one, as the glow).
+export const LAMPS315 = LAMPDAY289 && !/[?&]lamps315=old\b/.test(Q252);
 const DAY289 = 0.12, DIM289 = new Set();
-export function restoreBulbs() { for (const m of DIM289) m.emissiveIntensity = m.userData.e289; DIM289.clear(); }
+const WARM315 = new THREE.Color('#ffc04e'), GLASS315 = new THREE.Color('#fff2cc'), E315 = 1.1;
+// (a street lamp's blue globe: its glow's blue well over its green and red — '#3a8cff' — and faint, 0.25–0.35 of it
+//  (`str`: its colour's sum × its intensity, under 1); not the cyan glows, the red ones, nor a bright blue beacon's 2.4)
+const globe315 = (e, str) => e.b > 0.8 && e.b - e.g > 0.3 && e.b - e.r > 0.5 && str < 1;
+export function restoreBulbs() {
+  for (const m of DIM289) { const u = m.userData; m.emissiveIntensity = u.e289; if (u.g315) { m.color.copy(u.c315); m.emissive.copy(u.ec315); } }
+  DIM289.clear();
+}
 function dayBulbs(A, k) {
   if (!A.bulbs) return;
-  const f = DAY289 + (1 - DAY289) * Math.min(1, Math.max(0, k));
-  for (const m of A.bulbs) { m.emissiveIntensity = m.userData.e289 * f; DIM289.add(m); }
+  if (!LAMPS315) {
+    const f = DAY289 + (1 - DAY289) * Math.min(1, Math.max(0, k));
+    for (const m of A.bulbs) { m.emissiveIntensity = m.userData.e289 * f; DIM289.add(m); }
+    return;
+  }
+  const f = Math.min(1, Math.max(0, k));
+  for (const m of A.bulbs) {
+    const u = m.userData;
+    if (u.g315) { m.emissive.copy(WARM315); m.color.copy(u.c315).lerp(GLASS315, 0.8 * f); m.emissiveIntensity = Math.max(E315, u.e289) * f; }
+    else m.emissiveIntensity = u.e289 * f;
+    DIM289.add(m);
+  }
 }
 export const LAMP_MAX = 16;
 // (QUALITY-294: Balanced half way, 12 outdoors and 5 in a room: each lamp in the term is a loop step for every lit pixel)
@@ -168,10 +200,13 @@ export function warmLamps(scene) {
 // a glowing material that is a lamp's bulb or glass (not a window pane: those only glow; not a dim trim)
 const isWindow = (m) => { const e = m.emissive; return e.r > 0.5 && e.g > 0.35 && e.b < e.r && (m.roughness ?? 1) <= 0.3 && (m.emissiveIntensity ?? 1) <= 0.4 && !(e.b > 0.6); };
 function glowing(m) {
-  if (!m || !m.emissive || m.emissiveMap || m.userData?.lsNoLamp || isWindow(m)) return false;   // (emissiveMap: a screen, a sign, a sea)
-  const e = m.emissive, k = m.emissiveIntensity ?? 1;
+  if (!m || !m.emissive || m.emissiveMap || m.userData?.lsNoLamp) return false;   // (emissiveMap: a screen, a sign, a sea)
+  // (LAMPS-315: a bulb another area's day put out, or a globe lit warm, read as it was made: its own colour and glow)
+  const u = m.userData, e = LAMPS315 && u.ec315 ? u.ec315 : m.emissive, k = LAMPS315 && u.e289 != null ? u.e289 : m.emissiveIntensity ?? 1;
+  if (e === m.emissive ? isWindow(m) : isWindow({ emissive: e, roughness: m.roughness, emissiveIntensity: k })) return false;
   return (e.r + e.g + e.b) * k > 0.15 && !(m.transparent && m.opacity < 0.3);
 }
+const emi = (m) => (LAMPS315 && m.userData.ec315) || m.emissive, emiK = (m) => (LAMPS315 && m.userData.e289 != null ? m.userData.e289 : m.emissiveIntensity ?? 1);
 const _v = new THREE.Vector3(), _m = new THREE.Matrix4(), _c = new THREE.Color();
 
 // the lamp sites of an area: [{ x, y, z, col }] in world space
@@ -196,7 +231,7 @@ function scan(root, groundAt, [lo, hi] = [1.2, 9]) {
     const each = (M) => {
       for (const g of groups) {
         const m = mats[g.materialIndex ?? 0]; if (!glowing(m)) continue;
-        _c.copy(m.emissive); strength = (m.emissive.r + m.emissive.g + m.emissive.b) * (m.emissiveIntensity ?? 1); curMat = m;
+        const e = emi(m); _c.copy(e); strength = (e.r + e.g + e.b) * emiK(m); curMat = m;
         const step = Math.max(1, Math.floor(g.count / 600));   // (a sample of the vertices: a site needs a few)
         for (let i = g.start; i < g.start + g.count; i += step) {
           const vi = idx ? idx.getX(i) : i;
@@ -211,7 +246,13 @@ function scan(root, groundAt, [lo, hi] = [1.2, 9]) {
   // cells → sites: bulb-sized, up a post or a wall (not a glowing crystal on the ground), merged when close
   const sites = [];
   sites.mats = new Set();   // (LAMPDAY-289: the bulbs' glowing materials)
+  sites.bulbAt = [];   // (LAMPS-315: where each bulb is — a site or not: a builder's light by one is a lamp's, lit by the hour)
   for (const c of cells.values()) {
+    if (LAMPS315) {
+      const n = sites.mats.size;
+      for (const m of c.mats) if (m.userData.lamp315) sites.mats.add(m);   // (a lamp's glass its builder names: at any height)
+      if (sites.mats.size > n) sites.bulbAt.push([c.x / c.n, c.y / c.n, c.z / c.n]);
+    }
     const w = Math.max(c.hi[0] - c.lo[0], c.hi[2] - c.lo[2]);
     if (w > 1.4) continue;
     const x = c.x / c.n, y = c.y / c.n, z = c.z / c.n, gy = groundAt(x, z);
@@ -220,14 +261,15 @@ function scan(root, groundAt, [lo, hi] = [1.2, 9]) {
       //  still a lamp's bulb when the ground round the post lies a lamp's height under it; its glow follows the hour too)
       if (LAMPDAY289 && Math.abs(y - gy) < 0.6 && c.mats.size) {
         const g2 = Math.min(groundAt(x + 1.2, z), groundAt(x - 1.2, z), groundAt(x, z + 1.2), groundAt(x, z - 1.2));
-        if (y - g2 > lo && y - g2 < hi) for (const m of c.mats) sites.mats.add(m);
+        if (y - g2 > lo && y - g2 < hi) { for (const m of c.mats) sites.mats.add(m); if (LAMPS315) sites.bulbAt.push([x, y, z]); }
       }
       continue;
     }
     for (const m of c.mats) sites.mats.add(m);
+    if (LAMPS315) sites.bulbAt.push([x, y, z]);
     if (sites.length >= SITE_MAX) continue;   // (LAMPDAY-289: past the cap no more sites, but every bulb's material still collected)
     if (sites.some((s) => Math.hypot(s.x - x, s.z - z) < 1.6 && Math.abs(s.y - y) < 1.5)) continue;
-    sites.push({ x, y, z, gy, col: c.col.clone(), dim: c.str < 0.5 });
+    sites.push({ x, y, z, gy, col: c.col.clone(), dim: c.str < 0.5, str: c.str });
   }
   return sites;
 }
@@ -247,7 +289,9 @@ function build(root, sites, poolMat, inside = false) {
     idx.push(v, v + 2, v + 1, v, v + 3, v + 2);
     if (s.noHalo) continue;
     _v.set(s.x, s.y, s.z).applyMatrix4(inv); hp.push(_v.x, _v.y, _v.z);
-    _c.copy(s.col); _c.multiplyScalar(1 / Math.max(_c.r, _c.g, _c.b, 1e-3)).lerp(WARM, 0.35); hc.push(_c.r * 0.8, _c.g * 0.8, _c.b * 0.8);
+    if (LAMPS315 && !inside && globe315(s.col, s.str)) _c.copy(WARM315);   // (LAMPS-315: a blue globe lit glows warm)
+    else { _c.copy(s.col); _c.multiplyScalar(1 / Math.max(_c.r, _c.g, _c.b, 1e-3)).lerp(WARM, 0.35); }
+    hc.push(_c.r * 0.8, _c.g * 0.8, _c.b * 0.8);
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
@@ -285,11 +329,20 @@ export function lampsFor(G, root, poolMat, k, { inside = false, id = '', amb = n
       noBulb++;
       let g = gy(_v.x, _v.z);
       if (!(_v.y - g > 0.3 && _v.y - g < 9)) g = _v.y - 1.6;   // (no floor found under it — water, a ledge: the pool 1.6 m under the light)
-      if (Number.isFinite(g)) sites.push({ x: _v.x, y: _v.y, z: _v.z, gy: g, col: L.color.clone(), noHalo: true, k: 0.5, mk: L }); else unfixed++;
+      // (LAMPS-315: a light by a bulb that made no site — a globe on its post, whose collider's top the ground lookup
+      //  finds 12 cm under it; a low lantern — is a street lamp's all the same: lit by the hour, `day315`)
+      const day315 = LAMPS315 && !inside && sites.bulbAt.some(([bx, by, bz]) => Math.hypot(bx - _v.x, bz - _v.z) < 1.8 && Math.abs(by - _v.y) < 2);
+      if (Number.isFinite(g)) sites.push({ x: _v.x, y: _v.y, z: _v.z, gy: g, col: L.color.clone(), noHalo: true, k: 0.5, mk: L, day315 }); else unfixed++;
     }
     const mats = sites.mats;
     A = sites.length ? build(root, sites, poolMat, inside) : { n: 0 };
-    if (LAMPDAY289 && !inside && mats.size) { A.bulbs = [...mats].filter((m) => !m.userData.lsNoDay); for (const m of A.bulbs) m.userData.e289 ??= m.emissiveIntensity; }
+    if (LAMPDAY289 && !inside && mats.size) {
+      A.bulbs = [...mats].filter((m) => !m.userData.lsNoDay);
+      for (const m of A.bulbs) {
+        const u = m.userData; u.e289 ??= m.emissiveIntensity;
+        if (LAMPS315 && !u.ec315) { u.ec315 = m.emissive.clone(); u.c315 = m.color.clone(); u.g315 = globe315(u.ec315, (u.ec315.r + u.ec315.g + u.ec315.b) * u.e289); }   // (as made: the scans and the restore read these)
+      }
+    }
     A.lights = lights; A.noBulb = noBulb; A.dim = sites.filter((s) => s.dim).length; A.inside = inside;
     if (LAMP252 && (!inside || LAMP266) && sites.length) markers252(G, root, A, sites, inside);
     if (LAMPS272 && !inside && A.sites?.length) A.far = far272(G, root, A.sites);
@@ -375,7 +428,16 @@ const wpOf = (s) => s.mk.userData.wp ?? s.mk.getWorldPosition(s.p ??= new THREE.
 // or leaves the list at nothing), each without the share its real light (a slot of the light pool) already gives
 function term252(G, A, k, on, inside = false) {
   const U = LAMPU.lsLamp.value, N = LAMPU.lsLampN.value, pool = G.lightPool;
-  for (const s of A.sites) { const u = s.mk.userData; if (u.lamp252) s.mk.intensity = on ? u.i252 * k : 0; else if (!s.own) { u.lc = on ? s.lc : null; u.lk = on ? LK252 * s.hk : null; u.ld = on ? DECAY252 : null; } }   // (a builder's lamp: its own colour and strength again on Low)
+  for (const s of A.sites) {
+    const u = s.mk.userData;
+    if (u.lamp252) s.mk.intensity = on ? u.i252 * k : 0;
+    else if (!s.own) {   // (a builder's lamp: its own colour and strength again on Low)
+      u.lc = on ? s.lc : null; u.lk = on ? LK252 * s.hk : null; u.ld = on ? DECAY252 : null;
+      // (LAMPS-315: a builder's light in an outdoor lamp's bulb lit by the night's share, as the markers, on every preset;
+      //  dark by day — the pool leaves it, `off315`)
+      if (LAMPS315 && !inside) { u.lk = (u.lk ?? 1) * k; u.off315 = !(k > 0.003); }
+    } else if (s.day315) { u.lk = k; u.off315 = !(k > 0.003); }   // (LAMPS-315: its own colour and strength, by the hour)
+  }
   N[0] = 0;
   // (the battery profile — 2 real lights on High and Medium, for the GPU — takes at most 4 lamps in the term; a room 3)
   const K = on ? Math.min(LAMP_MAX, (inside ? LAMP_KIN : LAMP_K)[shownQ(G)] ?? (inside ? 4 : 8), pool && pool.lights.length <= 2 ? (inside ? 3 : 4) : LAMP_MAX) : 0;

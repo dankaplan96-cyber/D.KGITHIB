@@ -1,0 +1,133 @@
+# LAMPS-315: street lamps off by day, warm globes at dusk and night
+
+**The report (3.12):** a phone photo of Citadel's square in daylight. Two street lamps with blue globes, each with a
+pale ring round the globe. The user: "again a lamp lit in the morning. And I want the lamps' globes to really light
+up — yellow is fine too."
+
+**The switch:** on by default. **`?lamps315=old`** restores the exact old behaviour. `?lampday289=old` turns this off
+too, because this work builds on LAMPDAY-289. Saves are not touched.
+
+## Why a lamp was lit by day
+
+LAMPDAY-289 dimmed the lamps' glowing glass by the hour. Real lights were not covered.
+
+**The pale ring was a real light.** Two of the square's four lamps carry a builder's point light inside the globe
+(`src/game/town.js:642`, `'#ffd9a0'`, intensity 6). Nothing tied a builder's light to the hour:
+- `term252` (`src/engine/lightlamps.js`) scales only the lamp markers it makes itself by the night's share `k`.
+- A builder's light got its pool gain `lk = 2.4 × hk` on High and Medium, or none on Low.
+- The light pool (`src/engine/lightpool.js` `update`) lights any source with intensity above 0.
+
+At noon on the square the pool lit both lights, at 14.4 and 6, in the globes at (-37, 5.8, -0.7) and (-37, 5.8, -8.4).
+Each sits 0.2 to 0.35 m from its lamp's lyre arms, which burnt pale. That is the ring under and round each globe in the
+photo.
+
+**Not every globe made a lamp site.** The lamp's own collider top (post, 3 m) is where the ground lookup lands, 12 cm
+under the globe. So some globes (the square's lamp at -8.4, the harbour's lamp at (-116, 37.4)) made no lamp site. Their
+builder's light then counted as "no bulb by it", like a fire, and kept its full strength at all hours.
+
+**The same fault elsewhere:**
+- **Principal Island:** all twelve lamps carry a builder's light (`src/game/principal68.js:209`, base 1.4). At noon the
+  pool lit them at 3.3 each.
+- **The island's street lamps:** the first one (`src/game/island.js:410`, at (-44, 52.2)) and the harbour's carry a
+  builder's light; both were lit at noon (12 and 5).
+
+**The glass:**
+- LAMPDAY-289 kept 12 % of the glass's glow by day.
+- The island's low lanterns (glass 0.67 m up, `src/game/island.js:3549`) sit below the lamp sites' 1.2 m floor. No rule
+  saw them, so they glowed at full strength day and night.
+
+**The hour curve is not the cause.** It is LAMPDAY-289's own, `kLamp = smooth((lamps − 1.15) / 1)` in
+`src/engine/lightspec.js:284`. It is 0 from morning through golden hour. Pinned dawn gives 0.28: dawn is twilight, so the
+lamps are still going out. In the running day the dawn-to-morning blend brings it to 0 by phase ≈ 0.077, about 1.5
+minutes into the 20-minute day.
+
+## The fix (`src/engine/lightlamps.js`, `src/engine/lightpool.js`, `src/game/island.js`)
+
+**1. Builder lights follow the hour.**
+- A builder's light at an outdoor lamp's bulb takes the lamps' night share `k`, on every preset: its pool gain becomes
+  `lk × k`.
+- This includes a light by a bulb that made no site (`day315`: a bulb position within 1.8 m of the light, from the scan's
+  new `bulbAt` list).
+- At `k ≤ 0.003` the light is marked `off315` and the light pool skips it (`lightpool.js update`), so by day it takes no
+  slot.
+- At night `k` is 1, so every value is as before.
+- Builders' animations are untouched: only the pool's gain changes, never `intensity`.
+- A light with no bulb near it (a fire, a sign, a boat's deck glow, the lighthouse) is left as it was.
+
+**2. The glass goes out by day.**
+- The glowing glass of the open air's lamps is now `e289 × k`, so it is 0 by day (it was 12 %).
+- A lamp's glass that a builder names (`material.userData.lamp315`) is included at any height: the island's low lanterns
+  (`island.js`).
+
+**3. Warm globes when lit.**
+- The blue street-lamp globes (`town.js:275`, `island.js:405`, `props.js:2710` `sf-globe`) glow warm when lit:
+  - emissive `#ffc04e` × `max(1.1, own) × k`;
+  - the glass blends to `#fff2cc` by `0.8 k`.
+- The night's glow gain (`lsGlow`, ×3.2 at night) lifts the emissive again, so the globe reads lit on Low, where there is
+  no bloom. On High the bloom (threshold 0.92) adds a little halo.
+- By day the glass is its own blue, unlit.
+- Which globes count is decided by colour: emissive blue well over green and red, and faint (colour sum × intensity under
+  1). So the cyan tech glows, the red lamps and the bright blue beacons (2.4) keep their own colour.
+- Their halo points (the existing glow sprite, on every preset) are warm too.
+- The light they throw is as approved before: the term, the pool's real lights and the far pools keep their colour
+  (APPROVALS-1).
+
+**4. Safety.**
+- The original glass colour and glow are kept on each material (`ec315`, `c315`, `e289`). A later scan reads those, not
+  the dimmed or warmed values, so an area scanned by day finds every bulb.
+- Entering a room restores colour and glow (`restoreBulbs`), as LAMPDAY-289 did for the glow.
+
+**No new lights, no new programs, no new draws.** Only per-frame material uniforms and pool gains change.
+
+## Lamp kinds covered (probe over every outdoor area)
+
+| Kind | Where | By day before | By day now |
+|---|---|---|---|
+| Blue-globe lyre lamp | Citadel square (`town.js:262`) | glass 12 %; two real lights 14.4 and 6 | off |
+| Blue-globe lyre lamp | island streets and harbour (`island.js:406`) | glass 12 %; real lights 12 and 5 | off |
+| Blue-globe kit lamp | spaceport (`props.js:2711`) | glass 12 % | off |
+| Warm-globe lamp | Principal Island (`principal68.js:204`) | glass 12 %; 12 real lights 3.3 | off |
+| Low lantern | island (`island.js:3537`) | glass 100 % (never dimmed) | off |
+| Zeelich lanterns and lamps; the isles' lamps; Hamalayi lantern posts; Ballastra lanterns | their regions | glass 12 % | off |
+
+The hamalayi lantern posts and Ballastra's lanterns go through the same glass rule.
+
+**What the noon probe still lists as glowing, and why each stays:**
+- windows, signs and screens (emissive maps);
+- the sea's glow;
+- valve and keypad indicator lamps (state lamps);
+- red aviation beacons on towers;
+- crystals and pick-ups on the ground;
+- fires and braziers;
+- Zeelich's shaft core and beacon;
+- the lighthouse (story-driven);
+- a boat's cyan deck glow (`island.js:1414`).
+
+**The shop's globe sign** by the square (`town.js:474`: iron post and ring, blue ball, gold band) is a shop sign. It
+has no glow, then or now.
+
+## Tests and evidence (automated runtime only, SwiftShader)
+
+- **`node tests/module-parse.mjs`:** PASS (514 files).
+- **`tests/lamp-fade.mjs`** (the existing lamp test: the hand-overs, the term, the far pools at night): see the report.
+- **`tools/lamps315-probe.mjs`**: every outdoor area at noon, and Citadel and Principal Island at dawn, morning, noon,
+  golden, sunset, dusk and night.
+  - **Noon:** real lights lit in the pool are 0 everywhere except the boat's deck glow and the lighthouse.
+  - **Before:** Citadel 6, Principal Island 12.
+  - **Halos, term and far pools by day:** none.
+  - **Night:** every light's strength equals the old values. Citadel's pool reads 34.56 / 14.4 / 25.2, Principal
+    Island's 7.9 × 3.
+- **The sheet:** `captures/lamps-315/sheet.jpg`.
+  - Citadel's square (the photo's lamps) and Principal Island, at morning, noon, dusk and night, old against new, each
+    with a close-up of a globe.
+  - Two rows of the square on Low (no bloom), at noon and night.
+  - Made with `tools/lamps315-shots.mjs` and `tools/lamps315-sheet.py`.
+- **Draw calls in the same frames:** old and new equal within the people about (213–220 on the square, 54–56 on
+  Principal Island). There are no extra draws or programs.
+
+## Not verified
+- A real GPU: no frame times here, and the bloom's exact look on a real screen.
+- The user's own device and exact time of day.
+- Unpinned dawn phases: by the formula only.
+- Every isle and Ballastra by night: the probe ran them by day only.
+- Rooms: unchanged by design, restored on entering. The room probe was not re-run.
