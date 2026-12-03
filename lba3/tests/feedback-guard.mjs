@@ -32,7 +32,7 @@
 //   TALKS    P152 (a talk with an absent speaker): no "[talk]" absent-speaker line logged while the chapter is checked
 //   TROUGH   HARBOUR-304 (Marek, "an invisible wall in the harbour; a jump gets me over"), generalised as a detector:
 //            the edges of every standable brick in the area where the land just outside stands 0.05-0.55 m higher (a
-//            step he should take) and his own move refuses it, while the way in is open: a one-way trough edge
+//            step he should take, level beyond) and his own move refuses it, while the way in is open: a one-way edge
 //   STUCK    P224/P234/P241/P242/P254, STUCK-282..288, PIER-301, STUCK-111 ("make sure nobody gets stuck anywhere"):
 //            the stuck sweep's flood fill and walk-out (tests/lib/stucksweep.js) on a patch round him and each
 //            objective star (outdoors 7 m round each; a room whole): no trapped spot outside
@@ -77,8 +77,10 @@ const CH = [
   { n: 4, key: 'dig', fx: 'base-06' }, { n: 5, key: 'steam', fx: 'base-07' }, { n: 6, key: 'pass', fx: 'base-09' },
   { n: 7, key: 'observatory', fx: 'base-10' }, { n: 8, key: 'evacuation', fx: 'base-11' }, { n: 9, key: 'council', fx: 'base-12' },
   { n: 10, key: 'throttle', stage: { flags: { ...BASE }, room: null } },
-  { n: 11, key: 'ballastra', stage: { flags: { ...BASE, ...TH }, room: 'ballastra' } },
-  { n: 12, key: 'balances', stage: { flags: { ...BASE, ...TH, ...BL }, room: 'bl_arches' } },
+  // (11: its start, at Citadel before the trip out, as a save there loads; 12: a save after Tessa's opening lines, as
+  //  exp-balances' Continue at chapter 12's start: bh_started/bh_go, else her lines replay with her not yet placed)
+  { n: 11, key: 'ballastra', stage: { flags: { ...BASE, ...TH }, room: null } },
+  { n: 12, key: 'balances', stage: { flags: { ...BASE, ...TH, ...BL, bh_started: true, bh_go: true }, room: 'bl_arches' } },
   { n: 13, key: 'survey', stage: { flags: { ...BASE, ...TH, ...BL, ...BH, wk_started: true }, room: 'bl_gardens' } },
   { n: 14, key: 'network', fx: 'base-13' }, { n: 15, key: 'shell', fx: 'base-14' }, { n: 16, key: 'core', fx: 'base-15' },
 ];
@@ -297,6 +299,10 @@ const cTrough = () => ev(() => {
         if (gi?.brick) continue;   // (another brick: not the land)
         const dy = yb - c.top; if (!(dy > 0.05 && dy < STEP - 0.05)) continue;
         if (PH.blockedAt(b.x, b.z, yb, H.radius) || PH.steepAt(b.x, b.z, yb)) continue;   // (a wall or a slope too steep there: not a step)
+        // (and level land beyond, as the harbour's paving: a bank rising on within the next half metre is a slope he
+        //  is held by, not a step refused)
+        const b2 = toW(lx + nx * 0.9, lz + nz * 0.9), yb2 = PH.groundAt(b2.x, b2.z, yb + STEP);
+        if (!(Math.abs(yb2 - yb) < 0.15) || PH.steepAt(b2.x, b2.z, yb2)) continue;
         edges++;
         const outW = walk(a.x, ya, a.z, b.x, b.z), inW = walk(b.x, yb, b.z, a.x, a.z);
         if (outW == null && inW != null) out.push({ at: [+b.x.toFixed(2), +b.z.toFixed(2)], top: +c.top.toFixed(2), land: +yb.toFixed(2) });

@@ -160,6 +160,12 @@ Evidence: automated runtime only (SwiftShader). Nobody played these checks; no r
 | 108 | 3.12 · user | Keep the awnings as they are; keep the fall at the Whispering Cliffs | — | — | — | USER-DECIDED-KEEP |
 | 109 | 3.12 · user | Keep the reading corner's wood grain and the shop's dark globe sign | — | — | — | USER-DECIDED-KEEP |
 
+## Found by the guard itself (GUARD-319, 3.12)
+
+| # | Where | What the guard found | Confirmed by | Scope | Status |
+|---|---|---|---|---|---|
+| 110 | Chapter 2 start, Citadel, by the house at (-68.7, 11) | A wedge: an inner corner of 20° between a house wall (box 3.15 × 2.45) and a street tub (`citydress.js:108`, a `block` cylinder of r 0.82 standing 0.63 m high) at (-66.31, 14.11). He is held there, and a 30° turn does not free him. Two NOTCHES-275 `fill` boxes already stand in it, so the chamfers tried this corner and did not clear it. The full Citadel sweep never sampled this spot: its grid starts from the spawn, and this patch's grid starts from the chapter's start | `SERVE=1 ONLY=citadel AT=-62.6,11.0 MAXR=7 SAMPLESMAX=20000 node tests/stuck-sweep.mjs`: FAIL, 1 new notch (held, 20°, 0 trapped). Automated runtime only (SwiftShader) | the pattern is GAME-WIDE: citydress places a piece with a clearance of only 0.1 m (`citydress.js:73` `clearOfColliders(x, z, rad)`, the radius padded by 0.1 at `:95`), so a gap narrower than Twinsen can remain against any wall | OPEN. It is not added to the known list here; that is the coordinator's call. Plan P-G |
+
 ## Plans for the SPOT fixes whose pattern can recur
 
 - **P-A: a chapter saved mid-scene that never replays** (rows 46, 56, 84). Each time, a fix went into that one chapter:
@@ -187,6 +193,15 @@ Evidence: automated runtime only (SwiftShader). Nobody played these checks; no r
 - **P-F: a pole or brace through a cover** (row 103). AWNING-317 swept every joint it could find by hand.
   - Detector: in every builder that adds a pole under a canvas, tag the pair, then check that the pole's top lies within
     the canvas's under-surface and its fittings' collar, not above it.
+
+- **P-G: street dressing leaving a gap narrower than Twinsen against a wall** (row 110).
+  - The cause: `citydress.js` `place()` takes a spot when the piece clears every collider by 0.1 m.
+  - The general fix: a spot is refused when the gap to a collider is neither closed (under 0.1 m) nor wide enough
+    for him (2 × his radius + 0.1 m). The existing tries of 0.4-1.1 m then move the piece, or it is skipped.
+  - Behind `?guard319=old`.
+  - Not done here, because it would move or drop street pieces across Citadel without a measure of how many. It
+    first needs a count of the pieces that would move, a picture of the square before and after, and a full Citadel
+    stuck sweep.
 
 ## The guard's verdict per chapter
 
