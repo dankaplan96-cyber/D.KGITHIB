@@ -22,7 +22,16 @@ import { P68 } from '../principal68.js';
 import { loadPolys } from '../characters.js';
 import '../text/principal68.js';
 
-const CAST = [
+// ORDER-119 (docs/lba-maturity/P68-PEOPLE-119.md): Brannoc, Merrow, Hessa and Lio in looks of their own (characters.js
+// p68*, built by cast_poly.py); `?people119=old`: the recoloured Citadel and Desert looks they wore before
+const PEOPLE119 = !(typeof location !== 'undefined' && /[?&]people119=old\b/.test(location.search));
+const CAST = PEOPLE119 ? [
+  { id: 'p68_guard', char: 'fcloneOld', color: '#c8d0a8', guard: true },
+  { id: 'p68_lock', char: 'p68Brannoc', kit: [], color: '#e8c070' },
+  { id: 'p68_merrow', char: 'p68Merrow', kit: ['notebook'], color: '#a8c8e8' },
+  { id: 'p68_hessa', char: 'p68Hessa', kit: [], color: '#f0b0a0' },
+  { id: 'p68_lio', char: 'p68Lio', kit: [], color: '#b8e0ff' },
+] : [
   { id: 'p68_guard', char: 'fcloneOld', color: '#c8d0a8', guard: true },
   { id: 'p68_lock', char: 'farmerC', colors: { tunic: '#6a5a8a', tunicTrim: '#d8c080', pants: '#4a4038', belt: '#3a2a1a' }, kit: ['roundSpecs'], color: '#e8c070' },
   { id: 'p68_merrow', char: 'archivist_b', colors: { tunic: '#3a5a6a', tunicTrim: '#e8d8a8', pants: '#2a3a42' }, kit: ['roundSpecs', 'notebook'], color: '#a8c8e8' },
@@ -66,7 +75,7 @@ export class P68Story extends ChapterBase {
     if (!P68) return;
     if ((ids || []).some((id) => String(id).startsWith('p68')) && !READY) {
       const g = this.game;
-      READY_P ??= loadPolys(['fcloneOld']).catch(() => {}).then(() => { READY = true; g.addActors?.(); this.story.refreshCast?.(); });
+      READY_P ??= loadPolys(['fcloneOld', ...(PEOPLE119 ? ['p68Brannoc', 'p68Merrow', 'p68Hessa', 'p68Lio'] : [])]).catch(() => {}).then(() => { READY = true; g.addActors?.(); this.story.refreshCast?.(); });
     }
     this.apply();
   }
