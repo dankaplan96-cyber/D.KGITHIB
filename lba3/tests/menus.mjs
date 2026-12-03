@@ -52,8 +52,10 @@ check('settings: one page, no tabs; seven rows (Language, Text Size, Difficulty,
 check('settings: More settings holds the rest in three groups; the mouse\'s rows under Controls → Keyboard + mouse, the stick\'s under Gamepad',
   layout.groups.join() === 'Dialogue and sound,Comfort,Picture' && layout.more.join() === 'autoTalk,textSpeed,voiceMode,music,sfx,voice,shake,camDist,aimAssist,lockMode,tips,fps,hud,weather,visual,minimap,perf'
   && layout.kbd.join() === 'kbCamSens,kbInvert' && layout.pad.join() === 'padCamSens,padInvert,padDead,padRumble,padGlyphs', layout);
-check('settings: Movement Auto / Classic / Modern and Camera Auto / Fixed / Follow / Free, Auto lit (the defaults); Graphics Auto / Low / Balanced / High',
-  layout.chips[0] === 'auto*,classic,modern' && layout.chips[1] === 'auto*,lba,follow,free' && layout.chips[2] === 'auto*,low,balanced,high', layout.chips);
+// (AUTO-316, the user 3.12: Graphics has no Auto; a new player starts on Balanced; `?auto316=old` Auto as before)
+const AUTO316 = !/auto316=old/.test(process.env.QUERY || '');
+check(`settings: Movement Auto / Classic / Modern and Camera Auto / Fixed / Follow / Free, Auto lit (the defaults); Graphics ${AUTO316 ? 'Low / Balanced / High, Balanced lit (AUTO-316)' : 'Auto / Low / Balanced / High'}`,
+  layout.chips[0] === 'auto*,classic,modern' && layout.chips[1] === 'auto*,lba,follow,free' && layout.chips[2] === (AUTO316 ? 'low,balanced*,high' : 'auto*,low,balanced,high'), layout.chips);
 // keyboard: ↓ ↓ ↓ to Movement; → Classic by hand, → Modern (applied: Modern's keys, its hint), ← Classic, ← Auto (the keyboard's Classic, the line says so)
 for (let n = 0; n < 3; n++) { await page.keyboard.press('ArrowDown'); await step(0.05); }
 const k0 = await ev(() => [document.querySelector('#settings .sel')?.dataset.hint, game.settings.moveAuto]);
@@ -68,7 +70,8 @@ check('settings by keys: ↓ ×3 selects Movement; → Classic by hand (Auto off
   k0[0] === 'controls' && k0[1] === 'on' && k1a[0] === 'classic' && k1a[1] === 'off' && k1a[2] === 'off' && k1[0] === 'modern' && k1[1] === 'W' && /push/.test(k1[2]) && k2[0] === 'classic' && k2[1] === '↑' && k2[2] === 'on' && k2[3] === 'on' && /Now: Classic/.test(k2[4]) && k2[5] === 'auto', { k0, k1a, k1, k2 });
 // Graphics' line on Auto: plain words, no profile name
 const gq = await ev(() => { const k = game.settingsItems().findIndex((e) => e.dataset.hint === 'quality'); game.menuSel = k; game.focusMenu(); return document.querySelector('#settings .set-desc').textContent; });
-check('settings: Graphics on Auto says it in plain words (a detail level), never a profile\'s own name', /^Auto: chosen for this computer/.test(gq) && /Now: (high|medium|low) detail\./.test(gq) && !/lean|eco|%|Medium-|CPU/.test(gq), gq);
+if (AUTO316) check('settings: Graphics on a preset says it plainly, never a profile\'s own name (AUTO-316: no Auto line)', !/^Auto:/.test(gq) && !/lean|eco|%|Medium-|CPU/.test(gq), gq);
+else check('settings: Graphics on Auto says it in plain words (a detail level), never a profile\'s own name', /^Auto: chosen for this computer/.test(gq) && /Now: (high|medium|low) detail\./.test(gq) && !/lean|eco|%|Medium-|CPU/.test(gq), gq);
 // the master Volume by keys: ← steps it by 5 %, the master bus follows; the music's own level stays
 await page.keyboard.press('ArrowDown'); await step(0.05);
 const m0 = await ev(() => [game.settings.volume, game.audio.vol.master, game.settings.music, document.querySelector('#settings .sel')?.dataset.hint]);
