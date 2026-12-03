@@ -83,6 +83,7 @@ import { intentOf } from './engine/voiceplan.js';
 import { roomName } from './game/mapdraw.js';
 import { BUILT } from './build-stamp.js';
 import { heartTune, pickBonus, killHeart, regenStep } from './game/hearts243.js';   // (HEARTS-243: hearts per difficulty; ?hearts243=old)
+import { spawnFlask313 } from './game/flask313.js';   // (FLASK-313: one heart on the way to Zeelich's depot; ?flask313=old)
 
 const SAVE_KEY = 'lba3_save_v1'; // (storage key kept stable; the format version lives inside the save)
 const SAVE_VERSION = 6;
@@ -922,6 +923,7 @@ class Game {
       if (c.pending || this.pickups.list.some((p) => p.id === c.id) || (this.regionsLive && this.collected.includes(c.id))) continue;
       this.pickups.spawn('crystal', c.x, c.y, c.z, { id: c.id });
     }
+    spawnFlask313(this);   // (FLASK-313: the heart before the depot, once Zeelich is built; once per save)
   }
   crystalSpots() {
     const W = this.world, G = (x, z) => this.physics.groundAt(x, z) + 0.75, mt = this.regions.built('zeelich')?.millTop;
