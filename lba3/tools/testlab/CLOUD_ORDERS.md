@@ -1547,3 +1547,41 @@ Report `docs/lba-maturity/WARM-116.md`, each figure with its GPU, browser, resol
 `local/order-116`. No code changes.
 
 **Paste line for the user:** "בצע את הוראה 116 מ־CLOUD_ORDERS.md (המעבר הראשון בין הגדרות הגרפיקה, על הכרטיסים האמיתיים). אל תריץ בדיקות כשאני משחק במחשב."
+
+## 3.12.2026: Blender first, no measuring for now (the user: "the local agent's priority: make things with Blender, no measurements for now"): **117 → 118 → 119**, in this order
+**ORDER-116 is paused** (no benchmarks, probes or frame timing until the user says so). Start each from the current head of
+`ccr-c1c2c4b9-dep6ed` (`git pull` first), with your Blender and `tools/blender-bridge`, one asset at a time through its whole
+pipeline (capture, working copy, edit, previews, export, in-game load, before/after). Each order on its own `local/order-N`
+branch, pushed there only; nothing is merged until the user approves the pictures. Standing rules: no original LBA1/LBA2 files
+(our own models, LBA-flavoured); **never touch Twinsen's hair or ponytail**; characters never heavier; no new draw calls per
+kind (one material per kind as today); ≤ +15 % triangles per asset unless the report says why; every change ON by default
+with a `?…=old` switch back; old saves load. **Not while the user is playing on that computer.**
+
+### ORDER-117: the first hour's props (Citadel harbour and the home island)
+What a new player looks at in the first hour: the harbour's crates, barrels, nets, ropes, stalls, signs, lamps and moored
+boats, and the home island's fences, benches, barrels, mailbox, washing line and garden pieces. Survey them first (a sheet of
+every prop kind there, as the play camera sees it), mark the weakest 8–10 (flat boxes, stretched or blurry textures, no
+silhouette), then rebuild those in Blender: clear LBA2-style shapes (bevels, chunky proportions, a readable silhouette from the
+play camera), textures at the texel density of their neighbours, grounded (no floating or sunk). Same kind ids, same colliders
+(if a shape changes enough to need a new collider, say so). Report `docs/lba-maturity/PROPS-117.md` with before/after from the
+play camera and a close view, triangles and texture sizes per kind. On `local/order-117`.
+
+### ORDER-118: the Dino-Fly's secret islet (P209, the Dome of the Slate off Citadel)
+Today the islet is only background. The user's design (29.11): the Dino-Fly's secret, a perch reached only by air, a small place
+to explore on the top, a secret and a prize. **This order is the art only:** the islet's top in Blender, our own design
+(slate-grey rock, an old dome or ruin with a sealed door, a perch for the Dino-Fly to land on, a nook for the prize, a few
+plants), modelled for the play camera, with a walkable top and simple colliders, a landing spot marked. Read
+`docs/lba-maturity/status.md` P209 and look for the paused DOME-209 notes before you start. Export it as assets the cloud can
+place; no story or code beyond loading it at its spot behind `?dome209=1` for the pictures. Report
+`docs/lba-maturity/DOME-118.md` with pictures from the air approach, the top at play height and the prize nook. On
+`local/order-118`.
+
+### ORDER-119: Principal Island's people (#68, still off by default)
+The island's speaking characters that have no look of their own yet (read `docs/lba-maturity/PRINCIPAL-68.md`: Hessa and her
+son Liu, Brannok the locksmith, Maro the librarian; Corporal Tal is done, keep him as he is). For each: species and build that
+fit the story (Hessa and Liu as refugees from Doran's boats: travel-worn everyday clothes, a bundle; Brannok: apron, key ring;
+Maro: cardigan, spectacles), LBA1/2 everyday style, not fantasy-medieval, on the existing rigs and animations. Turntables
+(0°, 90°, 180°) and an in-game shot of each at their spot with `?principal68=1`. Report `docs/lba-maturity/P68-PEOPLE-119.md`.
+On `local/order-119`.
+
+**Paste line for the user:** "תעשה git pull ובצע את הוראות 117, 118 ו־119 מ־CLOUD_ORDERS.md לפי הסדר (עבודת בלנדר). אל תריץ מדידות או בדיקות ביצועים בינתיים, ולא כשאני משחק במחשב."
