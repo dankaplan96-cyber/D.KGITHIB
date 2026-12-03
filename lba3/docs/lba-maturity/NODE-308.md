@@ -89,6 +89,15 @@ not checked on the GTX 1050 or by a person.
 **Test setup:** the disk was full, so these runs used a sparse checkout of the worktree. `lba3/assets` and `lba3/art` were
 symlinked to the main checkout's copies, which are on the same branch.
 
+**Other suites run on this change** (same setup, SwiftShader):
+
+| Suite | Functional | Errors | Verdict |
+|---|---|---|---|
+| `SERVE=1 node tests/well-71.mjs` | 31 / 31 | none | PASS |
+| `SERVE=1 node tests/combat.mjs` | 84 / 84 | none | PASS |
+| `SERVE=1 node tests/ball-close.mjs` | 6 / 6 | none | PASS |
+| `node tests/dialogue-check.mjs`, after `node tools/he-bundle.mjs` | — | — | PASS |
+
 ## Open
 - **Global change, needs review:** change B alters how every F throw feels, so action-feel should review it. A press in
   the last 0.2 s of a throw now throws again once the ball is back.
