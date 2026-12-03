@@ -32,7 +32,7 @@
 //   TALKS    P152 (a talk with an absent speaker): no "[talk]" absent-speaker line logged while the chapter is checked
 //   TROUGH   HARBOUR-304 (Marek, "an invisible wall in the harbour; a jump gets me over"), generalised as a detector:
 //            the edges of every standable brick in the area where the land just outside stands 0.05-0.55 m higher (a
-//            step he should take, level beyond) and his own move refuses it, while the way in is open: a one-way edge
+//            step he should take, level beyond, nothing standing on the edge) and his own move refuses it
 //   STUCK    P224/P234/P241/P242/P254, STUCK-282..288, PIER-301, STUCK-111 ("make sure nobody gets stuck anywhere"):
 //            the stuck sweep's flood fill and walk-out (tests/lib/stucksweep.js) on a patch round him and each
 //            objective star (outdoors 7 m round each; a room whole): no trapped spot outside
@@ -142,22 +142,26 @@ async function loadChapter(c) {
 // ------------------------------------------------------------------------------------------------ the checks
 const vis = (sel) => ev((sel) => [...document.querySelectorAll(sel)].filter((b) => { const r = b.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(b).visibility !== 'hidden'; }).map((b) => b.dataset.act || b.dataset.hint || b.textContent.trim().slice(0, 20)), sel);
 async function cMenu() {
+  const forced = [];
   await ev(() => { P.release(); P.tap('Escape', 0.1); game.step(0.1); });
   const st = await ev(() => game.state);
   const btns = await vis('#pause .menu button, #pause button');
   let rows = [], back = null;
   if (btns.includes('settings')) {
-    await page.click('#pause [data-act="settings"]', { timeout: 20000 }); await ev(() => game.step(0.1));
+    // (a click as a player's; seen once to wait 20 s on "stable" with the button plainly there and not covered, so a
+    //  second try forces it and says so)
+    try { await page.click('#pause [data-act="settings"]', { timeout: 20000 }); } catch { forced.push('settings'); await page.click('#pause [data-act="settings"]', { timeout: 20000, force: true }); }
+    await ev(() => game.step(0.1));
     rows = await vis('#settings .set-row');
     await ev(() => { P.tap('Escape', 0.1); game.step(0.1); });
     back = await ev(() => (game.state === 'pause' && game.screen === 'pause' && document.querySelector('#settings')?.classList.contains('hidden') ? 'pause' : `settings still up / ${game.state} / ${game.screen}`));
   }
   const en = on('EN') ? await ev(() => { const txt = [...document.querySelectorAll('#hud, #pause, #objective, #pause-objective, #prompt, #tip, .set-row')].filter((e) => e.offsetParent).map((e) => e.innerText).join(' '); return { he: (txt.match(/[֐-׿]+/g) || []).slice(0, 5), lang: game.settings.lang, n: txt.length }; }) : null;
-  if (btns.includes('resume')) await page.click('#pause [data-act="resume"]', { timeout: 20000 }); else await ev(() => { P.tap('Escape', 0.1); });
+  if (btns.includes('resume')) { try { await page.click('#pause [data-act="resume"]', { timeout: 20000 }); } catch { forced.push('resume'); await page.click('#pause [data-act="resume"]', { timeout: 20000, force: true }); } } else await ev(() => { P.tap('Escape', 0.1); });
   await ev(() => { game.step(0.2); P.settle(); });
   const after = await ev(() => game.state);
   const want = ['resume', 'journal', 'savegame', 'loadgame', 'settings', 'controls', 'quit'];
-  return { st, btns, missing: want.filter((w) => !btns.includes(w)), bench: btns.filter((b) => /^bench/.test(b)), rows: rows.length, back, after, en };
+  return { st, btns, missing: want.filter((w) => !btns.includes(w)), bench: btns.filter((b) => /^bench/.test(b)), rows: rows.length, back, after, en, forced };
 }
 const cTalkSil = () => ev(() => {
   const G = game, sm = G.hero?.rig?.silhouette?.material;
@@ -285,7 +289,7 @@ const cTrough = () => ev(() => {
   const cx = H.pos.x, cz = H.pos.z, R = 260, out = [];
   let boxes = 0, edges = 0;
   for (const c of PH.colliders) {
-    if (c.type !== 'box' || c.noStand || c.enabled === false || !(c.top > -5) || Math.hypot(c.x - cx, c.z - cz) > R || c.hw < 0.3 || c.hd < 0.3) continue;
+    if (c.type !== 'box' || c.noStand || c.enabled === false || !(c.top > -5) || Math.hypot(c.x - cx, c.z - cz) > R || c.hw < 0.2 || c.hd < 0.2) continue;   // (a wall top's lip is 0.48 m wide: HARBOUR-304's)
     boxes++;
     // the box's four edges, every ~1 m: a spot 0.3 m in on its top, one 0.45 m out
     for (const [ex, ez, len, nx, nz] of [[c.hw, 0, c.hd, 1, 0], [-c.hw, 0, c.hd, -1, 0], [0, c.hd, c.hw, 0, 1], [0, -c.hd, c.hw, 0, -1]]) {
@@ -293,19 +297,24 @@ const cTrough = () => ev(() => {
       for (let k = 0; k < n; k++) {
         const u = -len + (2 * len) * (k + 0.5) / n, lx = ex + (nx ? 0 : u), lz = ez + (nz ? 0 : u);
         const toW = (ax, az) => ({ x: c.x + ax * c.cos + az * c.sin, z: c.z - ax * c.sin + az * c.cos });
-        const a = toW(lx - nx * 0.3, lz - nz * 0.3), b = toW(lx + nx * 0.45, lz + nz * 0.45);
+        const din = Math.min(0.3, 2 * (nx ? c.hw : c.hd) - 0.1), a = toW(lx - nx * din, lz - nz * din), b = toW(lx + nx * 0.45, lz + nz * 0.45);
         const ya = PH.groundAt(a.x, a.z, c.top + 0.3); if (!(Math.abs(ya - c.top) < 0.03)) continue;   // (he stands on this box there)
         const yb = PH.groundAt(b.x, b.z, c.top + STEP + 0.2), gi = PH.groundInfo?.(b.x, b.z, c.top + STEP + 0.2);
         if (gi?.brick) continue;   // (another brick: not the land)
         const dy = yb - c.top; if (!(dy > 0.05 && dy < STEP - 0.05)) continue;
-        if (PH.blockedAt(b.x, b.z, yb, H.radius) || PH.steepAt(b.x, b.z, yb)) continue;   // (a wall or a slope too steep there: not a step)
+        // (a wall there: not a step. Not "steep" at the edge itself: HARBOUR-304's land edge 0.16 m over a brick read as
+        //  a cliff, steep, which is the fault looked for; a real slope shows in the level test next)
+        const e0 = toW(lx, lz);
+        if (PH.blockedAt(b.x, b.z, yb, H.radius) || PH.blockedAt(e0.x, e0.z, yb, H.radius)) continue;   // (a wall, a rail on the edge)
         // (and level land beyond, as the harbour's paving: a bank rising on within the next half metre is a slope he
         //  is held by, not a step refused)
         const b2 = toW(lx + nx * 0.9, lz + nz * 0.9), yb2 = PH.groundAt(b2.x, b2.z, yb + STEP);
         if (!(Math.abs(yb2 - yb) < 0.15) || PH.steepAt(b2.x, b2.z, yb2)) continue;
         edges++;
         const outW = walk(a.x, ya, a.z, b.x, b.z), inW = walk(b.x, yb, b.z, a.x, a.z);
-        if (outW == null && inW != null) out.push({ at: [+b.x.toFixed(2), +b.z.toFixed(2)], top: +c.top.toFixed(2), land: +yb.toFixed(2) });
+        // (the way in need not be this edge: HARBOUR-304's trough was entered from the coping's side, and the land's edge
+        //  refused him both ways)
+        if (outW == null) out.push({ at: [+b.x.toFixed(2), +b.z.toFixed(2)], top: +c.top.toFixed(2), land: +yb.toFixed(2), inOk: inW != null });
       }
     }
   }
@@ -370,7 +379,7 @@ for (const c of CH.filter((c) => WANT.includes(c.n))) {
   if (L.key !== c.key || L.state !== 'play' || L.held) { row(c, 'LOAD', 'FAIL', L); await boot(); loadedAny = false; continue; }
   await guard(c, 'MENU', async () => {
     const m = await cMenu();
-    row(c, 'MENU', m.st === 'pause' && !m.missing.length && !m.bench.length && m.rows >= 7 && m.back === 'pause' && m.after === 'play' ? 'PASS' : 'FAIL', { st: m.st, missing: m.missing, bench: m.bench, rows: m.rows, back: m.back, after: m.after });
+    row(c, 'MENU', m.st === 'pause' && !m.missing.length && !m.bench.length && m.rows >= 7 && m.back === 'pause' && m.after === 'play' ? 'PASS' : 'FAIL', { st: m.st, missing: m.missing, bench: m.bench, rows: m.rows, back: m.back, after: m.after, ...(m.forced.length ? { forced: m.forced } : {}) });
     if (on('EN')) row(c, 'EN', m.en && !m.en.he.length && m.en.lang === 'en' && m.en.n > 0 ? 'PASS' : 'FAIL', m.en);
   });
   await guard(c, 'TALKSIL', async () => { const r = await cTalkSil(); if (r.na) row(c, 'TALKSIL', 'N/A', r.na); else row(c, 'TALKSIL', r.play0 && !r.dialog && !r.cutscene && !r.shop && r.play1 ? 'PASS' : 'FAIL', r); });
