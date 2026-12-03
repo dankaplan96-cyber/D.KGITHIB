@@ -67,7 +67,10 @@ check('a preset and a resolution the player chose stay after a restart (Medium, 
 await ev(() => localStorage.removeItem('sunshard_settings_v1'));
 await page.reload(); await open(page, '?nocine');
 const fresh = await ev(() => ({ q: game.settings.quality, pick: game.perf.gpu, res: game.settings.res, stored: JSON.parse(localStorage.getItem('sunshard_settings_v1'))?.quality }));
-check('a first start picks the preset for the GPU and keeps it stored (here: a software renderer under the tests → High)', fresh.q === 'high' && fresh.stored === 'high' && fresh.res === 'auto', fresh);
+// (AUTO-316, the user 3.12: no Auto; a new player starts on Balanced whatever the GPU; `QUERY=auto316=old`: the GPU's pick, High here)
+const AUTO316 = !/auto316=old/.test(process.env.QUERY || '');
+const want = AUTO316 ? 'balanced' : 'high';
+check(`a first start picks its preset and keeps it stored (here: ${want}; AUTO-316: Balanced for every new player)`, fresh.q === want && fresh.stored === want && fresh.res === 'auto', fresh);
 const fails = done(errs);
 await browser.close();
 process.exit(fails ? 1 : 0);
