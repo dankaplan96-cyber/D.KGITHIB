@@ -12,6 +12,7 @@
 //   notice   mailbox, letterbox, notice board
 //   pot      bin, pot, planter, flower box, urn, basket
 // Rules (each finding: the rule, its measure, a suggested spot). Severity orders the list (progression first):
+//   doorside  (30) within 1 m of a door whose facing is not recorded, but against a wall (most likely beside it)
 //   door      (100) any standing piece in front of a door: its parts in the 1.2 m wide, 1 m deep area before a house's
 //             door (outdoors, Citadel's houses: the door's facing is known), or in the lane 1 m into a room from its
 //             exit (indoors, toward the landing spot); a door whose facing is not recorded: within 1 m of its trigger
@@ -186,7 +187,7 @@ export function judgeLogic(id, A, opts = {}) {
   const doorDist = (P) => { let best = { d: 1e9, door: null }; for (const d of doors) { const v = distToHull(P.hull, [d.x, d.z]); if (v < best.d) best = { d: v, door: d }; } return best; };
   const add = (rule, sev, P, what, measure, spot, extra = {}) => find.push({ area: id, rule, sev, item: P.fixture ? 'tap (garden standpipe)' : P.name, kind: P.kind, maker: P.maker, frame: P.i, at: at(P.mid), world: [r2(P.mid[0]), r2(P.mid[1])], y: r2(P.y0), h: r2(P.h), what, measure, spot, fixture: P.fixture?.label || null, moves: P.fixture?.moves || null, hull: P.hull, y0: P.y0, y1: P.y1, ...extra });
   const spotAt = (p) => `(${r2(p[0] - C[0])}, ${r2(p[1] - C[1])})`;
-  const wallSpot = (P, c, extra = '') => (c.what ? `against ${c.what} ${r2(c.d)} m toward ${towards(c.dir)}, at about ${spotAt([P.mid[0] + c.dir[0] * (c.d + P.rad * 0.5), P.mid[1] + c.dir[1] * (c.d + P.rad * 0.5)])}${extra}` : `no wall within 4 m: by the nearest building's wall or door instead${extra}`);
+  const wallSpot = (P, c, extra = '') => (c.what ? `against ${c.what} ${r2(c.d)} m toward ${towards(c.dir)}, at about ${spotAt([P.mid[0] + c.dir[0] * (c.d + P.rad * 0.5), P.mid[1] + c.dir[1] * (c.d + P.rad * 0.5)])}${extra}` : `no wall within reach: by the nearest building's wall or door instead${extra}`);
   const dressy = (P) => P.kind || (!P.kit && OUT_DRESS.test(P.name)) || (P.kit && !NOT_IN_WAY.test(P.name));
   const pathOf = (P) => (paths && id === 'citadel' ? [P.mid, ...P.hull].map((h) => pathNear(paths, h[0], h[1])).reduce((a, b) => (b.d < a.d ? b : a)) : null);
 
@@ -196,6 +197,8 @@ export function judgeLogic(id, A, opts = {}) {
     // 1. door
     if (inWay) for (const d of doors) {
       if (Math.hypot(P.mid[0] - d.x, P.mid[1] - d.z) > P.rad + 2.5) continue;
+      // (a piece on the door's point itself is the door's own frame, arch or porch, not something before it)
+      if (distToHull(P.hull, [d.x, d.z]) < 0.15) continue;
       if (d.u) {
         const n = [-d.u[1], d.u[0]], a0 = -0.2, a1 = d.inside ? 1.0 : 1.0, hw = d.inside ? 0.5 : 0.6;
         const lane = [[d.x + n[0] * hw + d.u[0] * a0, d.z + n[1] * hw + d.u[1] * a0], [d.x - n[0] * hw + d.u[0] * a0, d.z - n[1] * hw + d.u[1] * a0], [d.x - n[0] * hw + d.u[0] * a1, d.z - n[1] * hw + d.u[1] * a1], [d.x + n[0] * hw + d.u[0] * a1, d.z + n[1] * hw + d.u[1] * a1]];
@@ -209,6 +212,8 @@ export function judgeLogic(id, A, opts = {}) {
       } else {
         const dd = distToHull(P.hull, [d.x, d.z]);
         // (a piece on the trigger point itself is the door's own frame or porch, not something before it)
+        // (the facing unknown: a piece against a wall there most likely stands beside the door, not before it)
+        if (dd < 1.0 && clear(P, 0.3).d < 0.3) { add('doorside', 30, P, `stands within 1 m of the door to ${d.to}, against the wall (most likely beside it; the door's facing is not recorded)`, `${r2(dd)} m from the door's trigger point; a wall within 0.3 m`, 'check in play: if it is before the door, at least 1 m to its side against the wall', { door: d.to }); break; }
         if (dd >= 0.15 && dd < 1.0) { add('door', 95 + (1 - dd) * 10, P, `stands within 1 m of the door to ${d.to} (its facing is not recorded)`, `${r2(dd)} m from the door's trigger point`, `at least 1 m to the side of the door, against its wall`, { door: d.to }); break; }
       }
     }
@@ -239,7 +244,10 @@ export function judgeLogic(id, A, opts = {}) {
       let spot;
       if (dn.door && dn.d < 5 && dn.door.u) {
         const d = dn.door, n = [-d.u[1], d.u[0]], side = Math.sign((P.mid[0] - d.x) * n[0] + (P.mid[1] - d.z) * n[1]) || 1;
-        spot = `on the wall beside the door to ${d.to}, 1.2 m to its side, at about ${spotAt([d.x + n[0] * side * 1.2 + d.u[0] * 0.15, d.z + n[1] * side * 1.2 + d.u[1] * 0.15])}; spout at hand height (~0.8 m), its bucket under it`;
+        // (onto the wall's face: from 1.2 m beside the door's point, back toward the house until a wall)
+        let q = [d.x + n[0] * side * 1.2 + d.u[0] * 0.5, d.z + n[1] * side * 1.2 + d.u[1] * 0.5], hit = false;
+        for (let t = 0; t <= 2.5; t += 0.05) { const r = [q[0] - d.u[0] * t, q[1] - d.u[1] * t]; if (blockAt(r, P.g, P)) { q = [r[0] + d.u[0] * 0.15, r[1] + d.u[1] * 0.15]; hit = true; break; } }
+        spot = `on the ${hit ? 'wall' : 'front'} beside the door to ${d.to}, 1.2 m to its side${hit ? ', against the wall\'s face' : ''}, at about ${spotAt(q)}; spout at hand height (~0.8 m), a bucket under it`;
       } else spot = wallSpot(P, c, ', spout at hand height (~0.8 m), a basin or bucket under it');
       const onPath = P.pathD != null && P.pathD < 1.6;
       if (c.d >= 0.4) add('tapfree', 60 + (onPath ? 10 : 0) + Math.min(c.d, 4), P, `stands free${onPath ? ' at the side of a path' : ''}, not on a wall or post`, `${c.what ? r2(c.d) + ' m to the nearest wall (' + c.what + ')' : 'no wall within 4 m'}${P.pathD != null ? `; ${r2(P.pathD)} m from the path's centre line` : ''}; door ${dn.door ? r2(dn.d) + ' m (' + dn.door.to + ')' : 'none'}; ${under ? 'a bucket or basin under it' : 'nothing under it'}`, spot);

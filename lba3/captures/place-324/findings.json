@@ -1,60 +1,6 @@
 {
  "rows": [
   {
-   "area": "c3gallery",
-   "rule": "door",
-   "sev": 102.42674882267238,
-   "item": "custom",
-   "kind": null,
-   "maker": "Kit",
-   "frame": 698,
-   "at": [
-    10.6,
-    -7.8
-   ],
-   "world": [
-    2008.6,
-    -9.8
-   ],
-   "y": 2.94,
-   "h": 3.82,
-   "what": "stands in front of the door to c3-sendell",
-   "measure": "24 cm into the 1 m wide, 1 m deep area inside the room from its exit",
-   "spot": "beside the door, not before it: against the wall 2.8 m to its side, at about (7.41, -8.55)",
-   "fixture": null,
-   "moves": null,
-   "door": "c3-sendell",
-   "also": [],
-   "n": 1
-  },
-  {
-   "area": "isle_knartas",
-   "rule": "door",
-   "sev": 100.96146066008963,
-   "item": "jar",
-   "kind": null,
-   "maker": "buildIsland0@zislands.js:2200 < buildIsland@zislands.js:1493",
-   "frame": 100179,
-   "at": [
-    2274.45,
-    1832.55
-   ],
-   "world": [
-    2274.45,
-    1832.55
-   ],
-   "y": 1.82,
-   "h": 1.15,
-   "what": "stands within 1 m of the door to ih_knartas_44_37 (its facing is not recorded)",
-   "measure": "0.4 m from the door's trigger point",
-   "spot": "at least 1 m to the side of the door, against its wall",
-   "fixture": null,
-   "moves": null,
-   "door": "ih_knartas_44_37",
-   "also": [],
-   "n": 2
-  },
-  {
    "area": "isle_knartas",
    "rule": "door",
    "sev": 100.91857867894127,
@@ -79,7 +25,7 @@
    "moves": null,
    "door": "ih_knartas_38_36",
    "also": [],
-   "n": 3
+   "n": 1
   },
   {
    "area": "isle_otringal",
@@ -106,7 +52,7 @@
    "moves": null,
    "door": "ih_otringal_47_m68",
    "also": [],
-   "n": 4
+   "n": 2
   },
   {
    "area": "isle_otringal",
@@ -133,34 +79,7 @@
    "moves": null,
    "door": "otrhotel",
    "also": [],
-   "n": 5
-  },
-  {
-   "area": "isle_knartas",
-   "rule": "door",
-   "sev": 96.43000000000029,
-   "item": "jar",
-   "kind": null,
-   "maker": "buildIsland0@zislands.js:2200 < buildIsland@zislands.js:1493",
-   "frame": 100181,
-   "at": [
-    2272.37,
-    1832.56
-   ],
-   "world": [
-    2272.37,
-    1832.56
-   ],
-   "y": 2.3,
-   "h": 1.07,
-   "what": "stands within 1 m of the door to ih_knartas_44_37 (its facing is not recorded)",
-   "measure": "0.86 m from the door's trigger point",
-   "spot": "at least 1 m to the side of the door, against its wall",
-   "fixture": null,
-   "moves": null,
-   "door": "ih_knartas_44_37",
-   "also": [],
-   "n": 6
+   "n": 3
   },
   {
    "area": "isle_knartas",
@@ -189,7 +108,7 @@
    "also": [
     "benchback"
    ],
-   "n": 7
+   "n": 4
   },
   {
    "area": "isle_knartas",
@@ -216,7 +135,7 @@
    "moves": null,
    "door": "ih_knartas_22_15",
    "also": [],
-   "n": 8
+   "n": 5
   },
   {
    "area": "citadel",
@@ -242,7 +161,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 9
+   "n": 6
   },
   {
    "area": "citadel",
@@ -270,7 +189,7 @@
    "also": [
     "alone"
    ],
-   "n": 10
+   "n": 7
   },
   {
    "area": "citadel",
@@ -298,7 +217,7 @@
    "also": [
     "alone"
    ],
-   "n": 11
+   "n": 8
   },
   {
    "area": "citadel",
@@ -324,7 +243,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 12
+   "n": 9
   },
   {
    "area": "citadel",
@@ -346,11 +265,11 @@
    "h": 1,
    "what": "stands free at the side of a path, not on a wall or post",
    "measure": "2.92 m to the nearest wall (a building); 0.78 m from the path's centre line; door 3.03 m (house:twinsen); a bucket or basin under it",
-   "spot": "on the wall beside the door to house:twinsen, 1.2 m to its side, at about (-46, 76); spout at hand height (~0.8 m), its bucket under it",
+   "spot": "on the wall beside the door to house:twinsen, 1.2 m to its side, against the wall's face, at about (-46.7, 76); spout at hand height (~0.8 m), a bucket under it",
    "fixture": "the garden standpipe at Twinsen's door (story/hometap.js YARD, built by Prologue.decorate)",
    "moves": "story/hometap.js YARD: the standpipe group, its collider, its stream, the hand spot (touch) and the pipe running to it from the lane all key off YARD",
    "also": [],
-   "n": 13
+   "n": 10
   },
   {
    "area": "isle_platform",
@@ -376,7 +295,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 14
+   "n": 11
   },
   {
    "area": "citadel",
@@ -402,7 +321,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 15
+   "n": 12
   },
   {
    "area": "citadel",
@@ -424,11 +343,11 @@
    "h": 0.99,
    "what": "stands alone in the open",
    "measure": "no wall within 4 m; no other piece within 0.8 m",
-   "spot": "no wall within 4 m: by the nearest building's wall or door instead, with the other goods",
+   "spot": "no wall within reach: by the nearest building's wall or door instead, with the other goods",
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 16
+   "n": 13
   },
   {
    "area": "zeelich",
@@ -450,11 +369,11 @@
    "h": 0.84,
    "what": "stands alone in the open",
    "measure": "no wall within 4 m; no other piece within 0.8 m",
-   "spot": "no wall within 4 m: by the nearest building's wall or door instead, with the other goods",
+   "spot": "no wall within reach: by the nearest building's wall or door instead, with the other goods",
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 17
+   "n": 14
   },
   {
    "area": "desert",
@@ -476,11 +395,11 @@
    "h": 0.88,
    "what": "stands alone in the open",
    "measure": "no wall within 4 m; no other piece within 0.8 m",
-   "spot": "no wall within 4 m: by the nearest building's wall or door instead, with the other goods",
+   "spot": "no wall within reach: by the nearest building's wall or door instead, with the other goods",
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 18
+   "n": 15
   },
   {
    "area": "desert",
@@ -502,11 +421,11 @@
    "h": 0.71,
    "what": "stands alone in the open",
    "measure": "no wall within 4 m; no other piece within 0.8 m",
-   "spot": "no wall within 4 m: by the nearest building's wall or door instead, with the other goods",
+   "spot": "no wall within reach: by the nearest building's wall or door instead, with the other goods",
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 19
+   "n": 16
   },
   {
    "area": "desert",
@@ -528,11 +447,11 @@
    "h": 0.71,
    "what": "stands alone in the open",
    "measure": "no wall within 4 m; no other piece within 0.8 m",
-   "spot": "no wall within 4 m: by the nearest building's wall or door instead, with the other goods",
+   "spot": "no wall within reach: by the nearest building's wall or door instead, with the other goods",
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 20
+   "n": 17
   },
   {
    "area": "ballastra",
@@ -554,11 +473,11 @@
    "h": 0.64,
    "what": "stands alone in the open",
    "measure": "no wall within 4 m; no other piece within 0.8 m",
-   "spot": "no wall within 4 m: by the nearest building's wall or door instead, with the other goods",
+   "spot": "no wall within reach: by the nearest building's wall or door instead, with the other goods",
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 21
+   "n": 18
   },
   {
    "area": "bl_arches",
@@ -580,11 +499,11 @@
    "h": 0.64,
    "what": "stands alone in the open",
    "measure": "no wall within 4 m; no other piece within 0.8 m",
-   "spot": "no wall within 4 m: by the nearest building's wall or door instead, with the other goods",
+   "spot": "no wall within reach: by the nearest building's wall or door instead, with the other goods",
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 22
+   "n": 19
   },
   {
    "area": "bl_arches",
@@ -606,11 +525,11 @@
    "h": 0.67,
    "what": "stands alone in the open",
    "measure": "no wall within 4 m; no other piece within 0.8 m",
-   "spot": "no wall within 4 m: by the nearest building's wall or door instead, with the other goods",
+   "spot": "no wall within reach: by the nearest building's wall or door instead, with the other goods",
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 23
+   "n": 20
   },
   {
    "area": "bl_gardens",
@@ -632,11 +551,11 @@
    "h": 0.67,
    "what": "stands alone in the open",
    "measure": "no wall within 4 m; no other piece within 0.8 m",
-   "spot": "no wall within 4 m: by the nearest building's wall or door instead, with the other goods",
+   "spot": "no wall within reach: by the nearest building's wall or door instead, with the other goods",
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 24
+   "n": 21
   },
   {
    "area": "isle_otringal",
@@ -658,11 +577,11 @@
    "h": 0.84,
    "what": "stands alone in the open",
    "measure": "no wall within 4 m; no other piece within 0.8 m",
-   "spot": "no wall within 4 m: by the nearest building's wall or door instead, with the other goods",
+   "spot": "no wall within reach: by the nearest building's wall or door instead, with the other goods",
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 25
+   "n": 22
   },
   {
    "area": "isle_otringal",
@@ -684,11 +603,11 @@
    "h": 0.84,
    "what": "stands alone in the open",
    "measure": "no wall within 4 m; no other piece within 0.8 m",
-   "spot": "no wall within 4 m: by the nearest building's wall or door instead, with the other goods",
+   "spot": "no wall within reach: by the nearest building's wall or door instead, with the other goods",
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 26
+   "n": 23
   },
   {
    "area": "isle_knartas",
@@ -710,11 +629,11 @@
    "h": 0.84,
    "what": "stands alone in the open",
    "measure": "no wall within 4 m; no other piece within 0.8 m",
-   "spot": "no wall within 4 m: by the nearest building's wall or door instead, with the other goods",
+   "spot": "no wall within reach: by the nearest building's wall or door instead, with the other goods",
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 27
+   "n": 24
   },
   {
    "area": "isle_knartas",
@@ -736,11 +655,11 @@
    "h": 0.84,
    "what": "stands alone in the open",
    "measure": "no wall within 4 m; no other piece within 0.8 m",
-   "spot": "no wall within 4 m: by the nearest building's wall or door instead, with the other goods",
+   "spot": "no wall within reach: by the nearest building's wall or door instead, with the other goods",
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 28
+   "n": 25
   },
   {
    "area": "isle_knartas",
@@ -762,11 +681,11 @@
    "h": 0.84,
    "what": "stands alone in the open",
    "measure": "no wall within 4 m; no other piece within 0.8 m",
-   "spot": "no wall within 4 m: by the nearest building's wall or door instead, with the other goods",
+   "spot": "no wall within reach: by the nearest building's wall or door instead, with the other goods",
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 29
+   "n": 26
   },
   {
    "area": "isle_knartas",
@@ -788,11 +707,11 @@
    "h": 0.84,
    "what": "stands alone in the open",
    "measure": "no wall within 4 m; no other piece within 0.8 m",
-   "spot": "no wall within 4 m: by the nearest building's wall or door instead, with the other goods",
+   "spot": "no wall within reach: by the nearest building's wall or door instead, with the other goods",
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 30
+   "n": 27
   },
   {
    "area": "isle_knartas",
@@ -814,11 +733,11 @@
    "h": 0.84,
    "what": "stands alone in the open",
    "measure": "no wall within 4 m; no other piece within 0.8 m",
-   "spot": "no wall within 4 m: by the nearest building's wall or door instead, with the other goods",
+   "spot": "no wall within reach: by the nearest building's wall or door instead, with the other goods",
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 31
+   "n": 28
   },
   {
    "area": "isle_undergas",
@@ -840,11 +759,11 @@
    "h": 1.24,
    "what": "stands alone in the open",
    "measure": "no wall within 4 m; no other piece within 0.8 m",
-   "spot": "no wall within 4 m: by the nearest building's wall or door instead, with the other goods",
+   "spot": "no wall within reach: by the nearest building's wall or door instead, with the other goods",
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 32
+   "n": 29
   },
   {
    "area": "isle_undergas",
@@ -866,11 +785,11 @@
    "h": 1.24,
    "what": "stands alone in the open",
    "measure": "no wall within 4 m; no other piece within 0.8 m",
-   "spot": "no wall within 4 m: by the nearest building's wall or door instead, with the other goods",
+   "spot": "no wall within reach: by the nearest building's wall or door instead, with the other goods",
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 33
+   "n": 30
   },
   {
    "area": "isle_undergas",
@@ -892,11 +811,11 @@
    "h": 1.24,
    "what": "stands alone in the open",
    "measure": "no wall within 4 m; no other piece within 0.8 m",
-   "spot": "no wall within 4 m: by the nearest building's wall or door instead, with the other goods",
+   "spot": "no wall within reach: by the nearest building's wall or door instead, with the other goods",
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 34
+   "n": 31
   },
   {
    "area": "isle_undergas",
@@ -918,11 +837,11 @@
    "h": 1.24,
    "what": "stands alone in the open",
    "measure": "no wall within 4 m; no other piece within 0.8 m",
-   "spot": "no wall within 4 m: by the nearest building's wall or door instead, with the other goods",
+   "spot": "no wall within reach: by the nearest building's wall or door instead, with the other goods",
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 35
+   "n": 32
   },
   {
    "area": "isle_undergas",
@@ -944,11 +863,11 @@
    "h": 1.24,
    "what": "stands alone in the open",
    "measure": "no wall within 4 m; no other piece within 0.8 m",
-   "spot": "no wall within 4 m: by the nearest building's wall or door instead, with the other goods",
+   "spot": "no wall within reach: by the nearest building's wall or door instead, with the other goods",
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 36
+   "n": 33
   },
   {
    "area": "isle_undergas",
@@ -970,11 +889,11 @@
    "h": 0.84,
    "what": "stands alone in the open",
    "measure": "no wall within 4 m; no other piece within 0.8 m",
-   "spot": "no wall within 4 m: by the nearest building's wall or door instead, with the other goods",
+   "spot": "no wall within reach: by the nearest building's wall or door instead, with the other goods",
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 37
+   "n": 34
   },
   {
    "area": "isle_undergas",
@@ -996,11 +915,11 @@
    "h": 0.84,
    "what": "stands alone in the open",
    "measure": "no wall within 4 m; no other piece within 0.8 m",
-   "spot": "no wall within 4 m: by the nearest building's wall or door instead, with the other goods",
+   "spot": "no wall within reach: by the nearest building's wall or door instead, with the other goods",
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 38
+   "n": 35
   },
   {
    "area": "isle_undergas",
@@ -1022,11 +941,11 @@
    "h": 0.84,
    "what": "stands alone in the open",
    "measure": "no wall within 4 m; no other piece within 0.8 m",
-   "spot": "no wall within 4 m: by the nearest building's wall or door instead, with the other goods",
+   "spot": "no wall within reach: by the nearest building's wall or door instead, with the other goods",
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 39
+   "n": 36
   },
   {
    "area": "isle_platform",
@@ -1048,11 +967,11 @@
    "h": 0.84,
    "what": "stands alone in the open",
    "measure": "no wall within 4 m; no other piece within 0.8 m",
-   "spot": "no wall within 4 m: by the nearest building's wall or door instead, with the other goods",
+   "spot": "no wall within reach: by the nearest building's wall or door instead, with the other goods",
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 40
+   "n": 37
   },
   {
    "area": "isle_otringal",
@@ -1078,7 +997,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 41
+   "n": 38
   },
   {
    "area": "citadel",
@@ -1104,7 +1023,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 42
+   "n": 39
   },
   {
    "area": "isle_knartas",
@@ -1130,7 +1049,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 43
+   "n": 40
   },
   {
    "area": "isle_otringal",
@@ -1156,7 +1075,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 44
+   "n": 41
   },
   {
    "area": "sewer",
@@ -1182,7 +1101,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 45
+   "n": 42
   },
   {
    "area": "isle_undergas",
@@ -1208,7 +1127,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 46
+   "n": 43
   },
   {
    "area": "citadel",
@@ -1234,7 +1153,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 47
+   "n": 44
   },
   {
    "area": "projoffice",
@@ -1260,7 +1179,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 48
+   "n": 45
   },
   {
    "area": "desert",
@@ -1286,7 +1205,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 49
+   "n": 46
   },
   {
    "area": "isle_otringal",
@@ -1312,7 +1231,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 50
+   "n": 47
   },
   {
    "area": "citadel",
@@ -1338,7 +1257,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 51
+   "n": 48
   },
   {
    "area": "isle_liftdock",
@@ -1364,7 +1283,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 52
+   "n": 49
   },
   {
    "area": "desert",
@@ -1390,7 +1309,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 53
+   "n": 50
   },
   {
    "area": "desert",
@@ -1416,7 +1335,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 54
+   "n": 51
   },
   {
    "area": "isle_undergas",
@@ -1442,7 +1361,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 55
+   "n": 52
   },
   {
    "area": "isle_knartas",
@@ -1468,7 +1387,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 56
+   "n": 53
   },
   {
    "area": "desert",
@@ -1494,7 +1413,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 57
+   "n": 54
   },
   {
    "area": "isle_mosquibee",
@@ -1520,7 +1439,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 58
+   "n": 55
   },
   {
    "area": "isle_undergas",
@@ -1546,7 +1465,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 59
+   "n": 56
   },
   {
    "area": "isle_liftdock",
@@ -1572,7 +1491,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 60
+   "n": 57
   },
   {
    "area": "desert",
@@ -1598,7 +1517,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 61
+   "n": 58
   },
   {
    "area": "isle_undergas",
@@ -1624,7 +1543,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 62
+   "n": 59
   },
   {
    "area": "c3deep",
@@ -1650,7 +1569,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 63
+   "n": 60
   },
   {
    "area": "desert",
@@ -1676,7 +1595,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 64
+   "n": 61
   },
   {
    "area": "isle_otringal",
@@ -1702,7 +1621,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 65
+   "n": 62
   },
   {
    "area": "citadel",
@@ -1728,7 +1647,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 66
+   "n": 63
   },
   {
    "area": "isle_undergas",
@@ -1754,7 +1673,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 67
+   "n": 64
   },
   {
    "area": "citadel",
@@ -1783,7 +1702,7 @@
    "also": [
     "path"
    ],
-   "n": 68
+   "n": 65
   },
   {
    "area": "isle_undergas",
@@ -1809,7 +1728,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 69
+   "n": 66
   },
   {
    "area": "baggage",
@@ -1835,7 +1754,61 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 70
+   "n": 67
+  },
+  {
+   "area": "isle_knartas",
+   "rule": "doorside",
+   "sev": 30,
+   "item": "jar",
+   "kind": null,
+   "maker": "buildIsland0@zislands.js:2200 < buildIsland@zislands.js:1493",
+   "frame": 100179,
+   "at": [
+    2274.45,
+    1832.55
+   ],
+   "world": [
+    2274.45,
+    1832.55
+   ],
+   "y": 1.82,
+   "h": 1.15,
+   "what": "stands within 1 m of the door to ih_knartas_44_37, against the wall (most likely beside it; the door's facing is not recorded)",
+   "measure": "0.4 m from the door's trigger point; a wall within 0.3 m",
+   "spot": "check in play: if it is before the door, at least 1 m to its side against the wall",
+   "fixture": null,
+   "moves": null,
+   "door": "ih_knartas_44_37",
+   "also": [],
+   "n": 68
+  },
+  {
+   "area": "isle_knartas",
+   "rule": "doorside",
+   "sev": 30,
+   "item": "jar",
+   "kind": null,
+   "maker": "buildIsland0@zislands.js:2200 < buildIsland@zislands.js:1493",
+   "frame": 100181,
+   "at": [
+    2272.37,
+    1832.56
+   ],
+   "world": [
+    2272.37,
+    1832.56
+   ],
+   "y": 2.3,
+   "h": 1.07,
+   "what": "stands within 1 m of the door to ih_knartas_44_37, against the wall (most likely beside it; the door's facing is not recorded)",
+   "measure": "0.86 m from the door's trigger point; a wall within 0.3 m",
+   "spot": "check in play: if it is before the door, at least 1 m to its side against the wall",
+   "fixture": null,
+   "moves": null,
+   "door": "ih_knartas_44_37",
+   "also": [],
+   "n": 69
   },
   {
    "area": "citadel",
@@ -1861,7 +1834,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 71
+   "n": 70
   },
   {
    "area": "citadel",
@@ -1887,7 +1860,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 72
+   "n": 71
   },
   {
    "area": "citadel",
@@ -1913,7 +1886,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 73
+   "n": 72
   },
   {
    "area": "citadel",
@@ -1939,7 +1912,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 74
+   "n": 73
   },
   {
    "area": "citadel",
@@ -1965,7 +1938,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 75
+   "n": 74
   },
   {
    "area": "citadel",
@@ -1991,7 +1964,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 76
+   "n": 75
   },
   {
    "area": "citadel",
@@ -2017,7 +1990,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 77
+   "n": 76
   },
   {
    "area": "citadel",
@@ -2043,7 +2016,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 78
+   "n": 77
   },
   {
    "area": "zeelich",
@@ -2069,7 +2042,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 79
+   "n": 78
   },
   {
    "area": "zeelich",
@@ -2095,7 +2068,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 80
+   "n": 79
   },
   {
    "area": "zeelich",
@@ -2121,7 +2094,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 81
+   "n": 80
   },
   {
    "area": "zeelich",
@@ -2147,7 +2120,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 82
+   "n": 81
   },
   {
    "area": "zeelich",
@@ -2173,7 +2146,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 83
+   "n": 82
   },
   {
    "area": "hamalayi",
@@ -2199,7 +2172,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 84
+   "n": 83
   },
   {
    "area": "isle_otringal",
@@ -2225,7 +2198,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 85
+   "n": 84
   },
   {
    "area": "isle_otringal",
@@ -2251,7 +2224,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 86
+   "n": 85
   },
   {
    "area": "isle_knartas",
@@ -2277,7 +2250,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 87
+   "n": 86
   },
   {
    "area": "isle_knartas",
@@ -2303,7 +2276,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 88
+   "n": 87
   },
   {
    "area": "isle_knartas",
@@ -2329,7 +2302,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 89
+   "n": 88
   },
   {
    "area": "isle_celebration",
@@ -2355,7 +2328,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 90
+   "n": 89
   },
   {
    "area": "isle_celebration",
@@ -2381,7 +2354,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 91
+   "n": 90
   },
   {
    "area": "isle_celebration",
@@ -2407,7 +2380,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 92
+   "n": 91
   },
   {
    "area": "isle_undergas",
@@ -2433,7 +2406,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 93
+   "n": 92
   },
   {
    "area": "isle_platform",
@@ -2459,7 +2432,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 94
+   "n": 93
   },
   {
    "area": "isle_platform",
@@ -2485,7 +2458,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 95
+   "n": 94
   },
   {
    "area": "isle_orchard",
@@ -2511,7 +2484,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 96
+   "n": 95
   },
   {
    "area": "isle_orchard",
@@ -2537,7 +2510,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 97
+   "n": 96
   },
   {
    "area": "isle_orchard",
@@ -2563,7 +2536,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 98
+   "n": 97
   },
   {
    "area": "isle_orchard",
@@ -2589,7 +2562,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 99
+   "n": 98
   },
   {
    "area": "isle_oldwatch",
@@ -2615,7 +2588,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 100
+   "n": 99
   },
   {
    "area": "isle_oldwatch",
@@ -2641,7 +2614,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 101
+   "n": 100
   },
   {
    "area": "citadel",
@@ -2667,7 +2640,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 102
+   "n": 101
   },
   {
    "area": "citadel",
@@ -2693,7 +2666,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 103
+   "n": 102
   },
   {
    "area": "citadel",
@@ -2719,7 +2692,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 104
+   "n": 103
   },
   {
    "area": "citadel",
@@ -2745,7 +2718,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 105
+   "n": 104
   },
   {
    "area": "projoffice",
@@ -2767,11 +2740,11 @@
    "h": 1.56,
    "what": "stands away from every wall and door",
    "measure": "no wall within 3 m; door 4.24 m",
-   "spot": "no wall within 4 m: by the nearest building's wall or door instead",
+   "spot": "no wall within reach: by the nearest building's wall or door instead",
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 106
+   "n": 105
   },
   {
    "area": "zeelich",
@@ -2793,11 +2766,11 @@
    "h": 3.1,
    "what": "stands away from every wall and door",
    "measure": "no wall within 3 m; door 24.89 m",
-   "spot": "no wall within 4 m: by the nearest building's wall or door instead",
+   "spot": "no wall within reach: by the nearest building's wall or door instead",
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 107
+   "n": 106
   },
   {
    "area": "zeelich",
@@ -2819,11 +2792,11 @@
    "h": 2.36,
    "what": "stands away from every wall and door",
    "measure": "no wall within 3 m; door 36.32 m",
-   "spot": "no wall within 4 m: by the nearest building's wall or door instead",
+   "spot": "no wall within reach: by the nearest building's wall or door instead",
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 108
+   "n": 107
   },
   {
    "area": "zeelich",
@@ -2845,11 +2818,11 @@
    "h": 3.09,
    "what": "stands away from every wall and door",
    "measure": "no wall within 3 m; door 32.42 m",
-   "spot": "no wall within 4 m: by the nearest building's wall or door instead",
+   "spot": "no wall within reach: by the nearest building's wall or door instead",
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 109
+   "n": 108
   },
   {
    "area": "zeelich",
@@ -2871,11 +2844,11 @@
    "h": 3.1,
    "what": "stands away from every wall and door",
    "measure": "no wall within 3 m; door 30.01 m",
-   "spot": "no wall within 4 m: by the nearest building's wall or door instead",
+   "spot": "no wall within reach: by the nearest building's wall or door instead",
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 110
+   "n": 109
   },
   {
    "area": "zeelich",
@@ -2897,11 +2870,11 @@
    "h": 1.07,
    "what": "stands away from every wall and door",
    "measure": "no wall within 3 m; door 28.9 m",
-   "spot": "no wall within 4 m: by the nearest building's wall or door instead",
+   "spot": "no wall within reach: by the nearest building's wall or door instead",
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 111
+   "n": 110
   },
   {
    "area": "zeelich",
@@ -2923,11 +2896,11 @@
    "h": 1.07,
    "what": "stands away from every wall and door",
    "measure": "no wall within 3 m; door 46.8 m",
-   "spot": "no wall within 4 m: by the nearest building's wall or door instead",
+   "spot": "no wall within reach: by the nearest building's wall or door instead",
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 112
+   "n": 111
   },
   {
    "area": "ballastra",
@@ -2949,11 +2922,11 @@
    "h": 0.98,
    "what": "stands away from every wall and door",
    "measure": "no wall within 3 m; door none",
-   "spot": "no wall within 4 m: by the nearest building's wall or door instead",
+   "spot": "no wall within reach: by the nearest building's wall or door instead",
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 113
+   "n": 112
   },
   {
    "area": "ballastra",
@@ -2975,11 +2948,11 @@
    "h": 0.78,
    "what": "stands away from every wall and door",
    "measure": "no wall within 3 m; door none",
-   "spot": "no wall within 4 m: by the nearest building's wall or door instead",
+   "spot": "no wall within reach: by the nearest building's wall or door instead",
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 114
+   "n": 113
   },
   {
    "area": "ballastra",
@@ -3001,11 +2974,11 @@
    "h": 0.71,
    "what": "stands away from every wall and door",
    "measure": "no wall within 3 m; door none",
-   "spot": "no wall within 4 m: by the nearest building's wall or door instead",
+   "spot": "no wall within reach: by the nearest building's wall or door instead",
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 115
+   "n": 114
   },
   {
    "area": "ballastra",
@@ -3027,11 +3000,11 @@
    "h": 0.81,
    "what": "stands away from every wall and door",
    "measure": "no wall within 3 m; door none",
-   "spot": "no wall within 4 m: by the nearest building's wall or door instead",
+   "spot": "no wall within reach: by the nearest building's wall or door instead",
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 116
+   "n": 115
   },
   {
    "area": "ballastra",
@@ -3053,11 +3026,11 @@
    "h": 0.71,
    "what": "stands away from every wall and door",
    "measure": "no wall within 3 m; door none",
-   "spot": "no wall within 4 m: by the nearest building's wall or door instead",
+   "spot": "no wall within reach: by the nearest building's wall or door instead",
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 117
+   "n": 116
   },
   {
    "area": "ballastra",
@@ -3079,11 +3052,11 @@
    "h": 0.81,
    "what": "stands away from every wall and door",
    "measure": "no wall within 3 m; door none",
-   "spot": "no wall within 4 m: by the nearest building's wall or door instead",
+   "spot": "no wall within reach: by the nearest building's wall or door instead",
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 118
+   "n": 117
   },
   {
    "area": "ballastra",
@@ -3105,11 +3078,11 @@
    "h": 0.71,
    "what": "stands away from every wall and door",
    "measure": "no wall within 3 m; door none",
-   "spot": "no wall within 4 m: by the nearest building's wall or door instead",
+   "spot": "no wall within reach: by the nearest building's wall or door instead",
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 119
+   "n": 118
   },
   {
    "area": "ballastra",
@@ -3131,11 +3104,11 @@
    "h": 0.71,
    "what": "stands away from every wall and door",
    "measure": "no wall within 3 m; door none",
-   "spot": "no wall within 4 m: by the nearest building's wall or door instead",
+   "spot": "no wall within reach: by the nearest building's wall or door instead",
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 120
+   "n": 119
   },
   {
    "area": "bl_arches",
@@ -3157,11 +3130,11 @@
    "h": 0.98,
    "what": "stands away from every wall and door",
    "measure": "no wall within 3 m; door none",
-   "spot": "no wall within 4 m: by the nearest building's wall or door instead",
+   "spot": "no wall within reach: by the nearest building's wall or door instead",
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 121
+   "n": 120
   },
   {
    "area": "bl_arches",
@@ -3183,11 +3156,11 @@
    "h": 0.78,
    "what": "stands away from every wall and door",
    "measure": "no wall within 3 m; door none",
-   "spot": "no wall within 4 m: by the nearest building's wall or door instead",
+   "spot": "no wall within reach: by the nearest building's wall or door instead",
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 122
+   "n": 121
   },
   {
    "area": "bl_arches",
@@ -3209,11 +3182,11 @@
    "h": 0.88,
    "what": "stands away from every wall and door",
    "measure": "no wall within 3 m; door none",
-   "spot": "no wall within 4 m: by the nearest building's wall or door instead",
+   "spot": "no wall within reach: by the nearest building's wall or door instead",
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 123
+   "n": 122
   },
   {
    "area": "bl_arches",
@@ -3235,11 +3208,11 @@
    "h": 0.71,
    "what": "stands away from every wall and door",
    "measure": "no wall within 3 m; door none",
-   "spot": "no wall within 4 m: by the nearest building's wall or door instead",
+   "spot": "no wall within reach: by the nearest building's wall or door instead",
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 124
+   "n": 123
   },
   {
    "area": "bl_arches",
@@ -3261,11 +3234,11 @@
    "h": 0.81,
    "what": "stands away from every wall and door",
    "measure": "no wall within 3 m; door none",
-   "spot": "no wall within 4 m: by the nearest building's wall or door instead",
+   "spot": "no wall within reach: by the nearest building's wall or door instead",
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 125
+   "n": 124
   },
   {
    "area": "bl_gardens",
@@ -3287,11 +3260,11 @@
    "h": 0.56,
    "what": "stands away from every wall and door",
    "measure": "no wall within 3 m; door none",
-   "spot": "no wall within 4 m: by the nearest building's wall or door instead",
+   "spot": "no wall within reach: by the nearest building's wall or door instead",
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 126
+   "n": 125
   },
   {
    "area": "bl_gardens",
@@ -3313,11 +3286,11 @@
    "h": 0.56,
    "what": "stands away from every wall and door",
    "measure": "no wall within 3 m; door none",
-   "spot": "no wall within 4 m: by the nearest building's wall or door instead",
+   "spot": "no wall within reach: by the nearest building's wall or door instead",
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 127
+   "n": 126
   },
   {
    "area": "bl_gardens",
@@ -3339,11 +3312,11 @@
    "h": 0.81,
    "what": "stands away from every wall and door",
    "measure": "no wall within 3 m; door none",
-   "spot": "no wall within 4 m: by the nearest building's wall or door instead",
+   "spot": "no wall within reach: by the nearest building's wall or door instead",
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 128
+   "n": 127
   },
   {
    "area": "bl_gardens",
@@ -3365,11 +3338,11 @@
    "h": 0.71,
    "what": "stands away from every wall and door",
    "measure": "no wall within 3 m; door none",
-   "spot": "no wall within 4 m: by the nearest building's wall or door instead",
+   "spot": "no wall within reach: by the nearest building's wall or door instead",
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 129
+   "n": 128
   },
   {
    "area": "otrhotel",
@@ -3391,11 +3364,11 @@
    "h": 1.72,
    "what": "stands away from every wall and door",
    "measure": "no wall within 3 m; door 5.32 m",
-   "spot": "no wall within 4 m: by the nearest building's wall or door instead",
+   "spot": "no wall within reach: by the nearest building's wall or door instead",
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 130
+   "n": 129
   },
   {
    "area": "isle_otringal",
@@ -3417,11 +3390,11 @@
    "h": 0.7,
    "what": "stands away from every wall and door",
    "measure": "no wall within 3 m; door 14.59 m",
-   "spot": "no wall within 4 m: by the nearest building's wall or door instead",
+   "spot": "no wall within reach: by the nearest building's wall or door instead",
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 131
+   "n": 130
   },
   {
    "area": "isle_otringal",
@@ -3443,11 +3416,11 @@
    "h": 0.56,
    "what": "stands away from every wall and door",
    "measure": "no wall within 3 m; door 16.99 m",
-   "spot": "no wall within 4 m: by the nearest building's wall or door instead",
+   "spot": "no wall within reach: by the nearest building's wall or door instead",
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 132
+   "n": 131
   },
   {
    "area": "isle_otringal",
@@ -3469,11 +3442,11 @@
    "h": 0.56,
    "what": "stands away from every wall and door",
    "measure": "no wall within 3 m; door 11.98 m",
-   "spot": "no wall within 4 m: by the nearest building's wall or door instead",
+   "spot": "no wall within reach: by the nearest building's wall or door instead",
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 133
+   "n": 132
   },
   {
    "area": "isle_otringal",
@@ -3495,11 +3468,11 @@
    "h": 0.56,
    "what": "stands away from every wall and door",
    "measure": "no wall within 3 m; door 12.33 m",
-   "spot": "no wall within 4 m: by the nearest building's wall or door instead",
+   "spot": "no wall within reach: by the nearest building's wall or door instead",
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 134
+   "n": 133
   },
   {
    "area": "isle_otringal",
@@ -3521,11 +3494,11 @@
    "h": 0.56,
    "what": "stands away from every wall and door",
    "measure": "no wall within 3 m; door 11.39 m",
-   "spot": "no wall within 4 m: by the nearest building's wall or door instead",
+   "spot": "no wall within reach: by the nearest building's wall or door instead",
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 135
+   "n": 134
   },
   {
    "area": "isle_otringal",
@@ -3547,11 +3520,11 @@
    "h": 0.56,
    "what": "stands away from every wall and door",
    "measure": "no wall within 3 m; door 9.66 m",
-   "spot": "no wall within 4 m: by the nearest building's wall or door instead",
+   "spot": "no wall within reach: by the nearest building's wall or door instead",
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 136
+   "n": 135
   },
   {
    "area": "isle_otringal",
@@ -3573,11 +3546,11 @@
    "h": 1.07,
    "what": "stands away from every wall and door",
    "measure": "no wall within 3 m; door 18.14 m",
-   "spot": "no wall within 4 m: by the nearest building's wall or door instead",
+   "spot": "no wall within reach: by the nearest building's wall or door instead",
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 137
+   "n": 136
   },
   {
    "area": "isle_otringal",
@@ -3599,11 +3572,11 @@
    "h": 1.07,
    "what": "stands away from every wall and door",
    "measure": "no wall within 3 m; door 16.5 m",
-   "spot": "no wall within 4 m: by the nearest building's wall or door instead",
+   "spot": "no wall within reach: by the nearest building's wall or door instead",
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 138
+   "n": 137
   },
   {
    "area": "isle_otringal",
@@ -3625,11 +3598,11 @@
    "h": 1.07,
    "what": "stands away from every wall and door",
    "measure": "no wall within 3 m; door 12.81 m",
-   "spot": "no wall within 4 m: by the nearest building's wall or door instead",
+   "spot": "no wall within reach: by the nearest building's wall or door instead",
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 139
+   "n": 138
   },
   {
    "area": "isle_otringal",
@@ -3651,11 +3624,11 @@
    "h": 1.07,
    "what": "stands away from every wall and door",
    "measure": "no wall within 3 m; door 11.93 m",
-   "spot": "no wall within 4 m: by the nearest building's wall or door instead",
+   "spot": "no wall within reach: by the nearest building's wall or door instead",
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 140
+   "n": 139
   },
   {
    "area": "isle_otringal",
@@ -3677,11 +3650,11 @@
    "h": 1.07,
    "what": "stands away from every wall and door",
    "measure": "no wall within 3 m; door 8.52 m",
-   "spot": "no wall within 4 m: by the nearest building's wall or door instead",
+   "spot": "no wall within reach: by the nearest building's wall or door instead",
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 141
+   "n": 140
   },
   {
    "area": "isle_otringal",
@@ -3703,11 +3676,11 @@
    "h": 1.07,
    "what": "stands away from every wall and door",
    "measure": "no wall within 3 m; door 15.52 m",
-   "spot": "no wall within 4 m: by the nearest building's wall or door instead",
+   "spot": "no wall within reach: by the nearest building's wall or door instead",
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 142
+   "n": 141
   },
   {
    "area": "isle_otringal",
@@ -3729,11 +3702,11 @@
    "h": 1.07,
    "what": "stands away from every wall and door",
    "measure": "no wall within 3 m; door 17.28 m",
-   "spot": "no wall within 4 m: by the nearest building's wall or door instead",
+   "spot": "no wall within reach: by the nearest building's wall or door instead",
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 143
+   "n": 142
   },
   {
    "area": "isle_otringal",
@@ -3755,11 +3728,11 @@
    "h": 1.07,
    "what": "stands away from every wall and door",
    "measure": "no wall within 3 m; door 13.94 m",
-   "spot": "no wall within 4 m: by the nearest building's wall or door instead",
+   "spot": "no wall within reach: by the nearest building's wall or door instead",
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 144
+   "n": 143
   },
   {
    "area": "isle_otringal",
@@ -3781,11 +3754,11 @@
    "h": 1.07,
    "what": "stands away from every wall and door",
    "measure": "no wall within 3 m; door 9.7 m",
-   "spot": "no wall within 4 m: by the nearest building's wall or door instead",
+   "spot": "no wall within reach: by the nearest building's wall or door instead",
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 145
+   "n": 144
   },
   {
    "area": "isle_otringal",
@@ -3807,11 +3780,11 @@
    "h": 1.07,
    "what": "stands away from every wall and door",
    "measure": "no wall within 3 m; door 16.87 m",
-   "spot": "no wall within 4 m: by the nearest building's wall or door instead",
+   "spot": "no wall within reach: by the nearest building's wall or door instead",
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 146
+   "n": 145
   },
   {
    "area": "isle_knartas",
@@ -3833,11 +3806,11 @@
    "h": 1.07,
    "what": "stands away from every wall and door",
    "measure": "no wall within 3 m; door 4.95 m",
-   "spot": "no wall within 4 m: by the nearest building's wall or door instead",
+   "spot": "no wall within reach: by the nearest building's wall or door instead",
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 147
+   "n": 146
   },
   {
    "area": "isle_knartas",
@@ -3859,11 +3832,11 @@
    "h": 1.07,
    "what": "stands away from every wall and door",
    "measure": "no wall within 3 m; door 11.4 m",
-   "spot": "no wall within 4 m: by the nearest building's wall or door instead",
+   "spot": "no wall within reach: by the nearest building's wall or door instead",
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 148
+   "n": 147
   },
   {
    "area": "isle_knartas",
@@ -3885,11 +3858,11 @@
    "h": 1.07,
    "what": "stands away from every wall and door",
    "measure": "no wall within 3 m; door 9.18 m",
-   "spot": "no wall within 4 m: by the nearest building's wall or door instead",
+   "spot": "no wall within reach: by the nearest building's wall or door instead",
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 149
+   "n": 148
   },
   {
    "area": "isle_knartas",
@@ -3911,11 +3884,11 @@
    "h": 0.56,
    "what": "stands away from every wall and door",
    "measure": "no wall within 3 m; door 7.18 m",
-   "spot": "no wall within 4 m: by the nearest building's wall or door instead",
+   "spot": "no wall within reach: by the nearest building's wall or door instead",
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 150
+   "n": 149
   },
   {
    "area": "isle_mosquibee",
@@ -3937,11 +3910,11 @@
    "h": 0.56,
    "what": "stands away from every wall and door",
    "measure": "no wall within 3 m; door 55.13 m",
-   "spot": "no wall within 4 m: by the nearest building's wall or door instead",
+   "spot": "no wall within reach: by the nearest building's wall or door instead",
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 151
+   "n": 150
   },
   {
    "area": "isle_celebration",
@@ -3963,11 +3936,11 @@
    "h": 1.07,
    "what": "stands away from every wall and door",
    "measure": "no wall within 3 m; door 12.85 m",
-   "spot": "no wall within 4 m: by the nearest building's wall or door instead",
+   "spot": "no wall within reach: by the nearest building's wall or door instead",
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 152
+   "n": 151
   },
   {
    "area": "isle_celebration",
@@ -3989,11 +3962,11 @@
    "h": 1.07,
    "what": "stands away from every wall and door",
    "measure": "no wall within 3 m; door 16.48 m",
-   "spot": "no wall within 4 m: by the nearest building's wall or door instead",
+   "spot": "no wall within reach: by the nearest building's wall or door instead",
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 153
+   "n": 152
   },
   {
    "area": "isle_celebration",
@@ -4015,11 +3988,11 @@
    "h": 0.56,
    "what": "stands away from every wall and door",
    "measure": "no wall within 3 m; door 24.02 m",
-   "spot": "no wall within 4 m: by the nearest building's wall or door instead",
+   "spot": "no wall within reach: by the nearest building's wall or door instead",
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 154
+   "n": 153
   },
   {
    "area": "isle_undergas",
@@ -4041,11 +4014,11 @@
    "h": 0.56,
    "what": "stands away from every wall and door",
    "measure": "no wall within 3 m; door 75.78 m",
-   "spot": "no wall within 4 m: by the nearest building's wall or door instead",
+   "spot": "no wall within reach: by the nearest building's wall or door instead",
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 155
+   "n": 154
   },
   {
    "area": "isle_undergas",
@@ -4067,11 +4040,11 @@
    "h": 0.56,
    "what": "stands away from every wall and door",
    "measure": "no wall within 3 m; door 86.73 m",
-   "spot": "no wall within 4 m: by the nearest building's wall or door instead",
+   "spot": "no wall within reach: by the nearest building's wall or door instead",
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 156
+   "n": 155
   },
   {
    "area": "isle_undergas",
@@ -4093,11 +4066,11 @@
    "h": 0.56,
    "what": "stands away from every wall and door",
    "measure": "no wall within 3 m; door 27.44 m",
-   "spot": "no wall within 4 m: by the nearest building's wall or door instead",
+   "spot": "no wall within reach: by the nearest building's wall or door instead",
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 157
+   "n": 156
   },
   {
    "area": "isle_undergas",
@@ -4119,11 +4092,11 @@
    "h": 1.07,
    "what": "stands away from every wall and door",
    "measure": "no wall within 3 m; door 74.49 m",
-   "spot": "no wall within 4 m: by the nearest building's wall or door instead",
+   "spot": "no wall within reach: by the nearest building's wall or door instead",
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 158
+   "n": 157
   },
   {
    "area": "isle_undergas",
@@ -4145,11 +4118,11 @@
    "h": 1.07,
    "what": "stands away from every wall and door",
    "measure": "no wall within 3 m; door 51.94 m",
-   "spot": "no wall within 4 m: by the nearest building's wall or door instead",
+   "spot": "no wall within reach: by the nearest building's wall or door instead",
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 159
+   "n": 158
   },
   {
    "area": "isle_undergas",
@@ -4171,11 +4144,11 @@
    "h": 1.07,
    "what": "stands away from every wall and door",
    "measure": "no wall within 3 m; door 53.12 m",
-   "spot": "no wall within 4 m: by the nearest building's wall or door instead",
+   "spot": "no wall within reach: by the nearest building's wall or door instead",
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 160
+   "n": 159
   },
   {
    "area": "isle_undergas",
@@ -4197,11 +4170,11 @@
    "h": 1.07,
    "what": "stands away from every wall and door",
    "measure": "no wall within 3 m; door 92.71 m",
-   "spot": "no wall within 4 m: by the nearest building's wall or door instead",
+   "spot": "no wall within reach: by the nearest building's wall or door instead",
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 161
+   "n": 160
   },
   {
    "area": "isle_undergas",
@@ -4223,11 +4196,11 @@
    "h": 1.07,
    "what": "stands away from every wall and door",
    "measure": "no wall within 3 m; door 28.9 m",
-   "spot": "no wall within 4 m: by the nearest building's wall or door instead",
+   "spot": "no wall within reach: by the nearest building's wall or door instead",
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 162
+   "n": 161
   },
   {
    "area": "isle_platform",
@@ -4249,11 +4222,11 @@
    "h": 1.07,
    "what": "stands away from every wall and door",
    "measure": "no wall within 3 m; door 7.91 m",
-   "spot": "no wall within 4 m: by the nearest building's wall or door instead",
+   "spot": "no wall within reach: by the nearest building's wall or door instead",
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 163
+   "n": 162
   },
   {
    "area": "isle_platform",
@@ -4275,11 +4248,11 @@
    "h": 1.07,
    "what": "stands away from every wall and door",
    "measure": "no wall within 3 m; door 5.37 m",
-   "spot": "no wall within 4 m: by the nearest building's wall or door instead",
+   "spot": "no wall within reach: by the nearest building's wall or door instead",
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 164
+   "n": 163
   },
   {
    "area": "isle_platform",
@@ -4301,11 +4274,11 @@
    "h": 1.07,
    "what": "stands away from every wall and door",
    "measure": "no wall within 3 m; door 9.36 m",
-   "spot": "no wall within 4 m: by the nearest building's wall or door instead",
+   "spot": "no wall within reach: by the nearest building's wall or door instead",
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 165
+   "n": 164
   },
   {
    "area": "isle_orchard",
@@ -4327,11 +4300,11 @@
    "h": 1.07,
    "what": "stands away from every wall and door",
    "measure": "no wall within 3 m; door 43.21 m",
-   "spot": "no wall within 4 m: by the nearest building's wall or door instead",
+   "spot": "no wall within reach: by the nearest building's wall or door instead",
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 166
+   "n": 165
   },
   {
    "area": "isle_orchard",
@@ -4353,11 +4326,11 @@
    "h": 1.07,
    "what": "stands away from every wall and door",
    "measure": "no wall within 3 m; door 24.33 m",
-   "spot": "no wall within 4 m: by the nearest building's wall or door instead",
+   "spot": "no wall within reach: by the nearest building's wall or door instead",
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 167
+   "n": 166
   },
   {
    "area": "isle_orchard",
@@ -4379,11 +4352,11 @@
    "h": 0.56,
    "what": "stands away from every wall and door",
    "measure": "no wall within 3 m; door 22.71 m",
-   "spot": "no wall within 4 m: by the nearest building's wall or door instead",
+   "spot": "no wall within reach: by the nearest building's wall or door instead",
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 168
+   "n": 167
   },
   {
    "area": "isle_orchard",
@@ -4405,11 +4378,11 @@
    "h": 0.56,
    "what": "stands away from every wall and door",
    "measure": "no wall within 3 m; door 33.34 m",
-   "spot": "no wall within 4 m: by the nearest building's wall or door instead",
+   "spot": "no wall within reach: by the nearest building's wall or door instead",
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 169
+   "n": 168
   },
   {
    "area": "isle_oldwatch",
@@ -4431,11 +4404,11 @@
    "h": 1.07,
    "what": "stands away from every wall and door",
    "measure": "no wall within 3 m; door none",
-   "spot": "no wall within 4 m: by the nearest building's wall or door instead",
+   "spot": "no wall within reach: by the nearest building's wall or door instead",
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 170
+   "n": 169
   },
   {
    "area": "bl_gardens",
@@ -4461,7 +4434,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 171
+   "n": 170
   },
   {
    "area": "isle_orchard",
@@ -4487,7 +4460,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 172
+   "n": 171
   },
   {
    "area": "isle_platform",
@@ -4513,7 +4486,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 173
+   "n": 172
   },
   {
    "area": "projoffice",
@@ -4539,7 +4512,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 174
+   "n": 173
   },
   {
    "area": "isle_otringal",
@@ -4565,7 +4538,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 175
+   "n": 174
   },
   {
    "area": "isle_knartas",
@@ -4591,7 +4564,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 176
+   "n": 175
   },
   {
    "area": "ballastra",
@@ -4617,7 +4590,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 177
+   "n": 176
   },
   {
    "area": "bl_arches",
@@ -4643,7 +4616,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 178
+   "n": 177
   },
   {
    "area": "zeelich",
@@ -4669,7 +4642,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 179
+   "n": 178
   },
   {
    "area": "isle_otringal",
@@ -4695,7 +4668,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 180
+   "n": 179
   },
   {
    "area": "isle_celebration",
@@ -4721,7 +4694,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 181
+   "n": 180
   },
   {
    "area": "ballastra",
@@ -4747,7 +4720,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 182
+   "n": 181
   },
   {
    "area": "isle_undergas",
@@ -4773,7 +4746,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 183
+   "n": 182
   },
   {
    "area": "isle_celebration",
@@ -4799,7 +4772,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 184
+   "n": 183
   },
   {
    "area": "ballastra",
@@ -4825,7 +4798,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 185
+   "n": 184
   },
   {
    "area": "bl_gardens",
@@ -4851,7 +4824,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 186
+   "n": 185
   },
   {
    "area": "isle_undergas",
@@ -4877,7 +4850,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 187
+   "n": 186
   },
   {
    "area": "isle_otringal",
@@ -4903,7 +4876,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 188
+   "n": 187
   },
   {
    "area": "isle_undergas",
@@ -4929,7 +4902,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 189
+   "n": 188
   },
   {
    "area": "zeelich",
@@ -4955,7 +4928,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 190
+   "n": 189
   },
   {
    "area": "zeelich",
@@ -4981,7 +4954,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 191
+   "n": 190
   },
   {
    "area": "upper",
@@ -5007,7 +4980,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 192
+   "n": 191
   },
   {
    "area": "zeelich",
@@ -5033,7 +5006,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 193
+   "n": 192
   },
   {
    "area": "isle_otringal",
@@ -5059,7 +5032,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 194
+   "n": 193
   },
   {
    "area": "isle_undergas",
@@ -5085,7 +5058,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 195
+   "n": 194
   },
   {
    "area": "zeelich",
@@ -5111,7 +5084,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 196
+   "n": 195
   },
   {
    "area": "citadel",
@@ -5137,7 +5110,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 197
+   "n": 196
   },
   {
    "area": "isle_otringal",
@@ -5163,7 +5136,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 198
+   "n": 197
   },
   {
    "area": "isle_undergas",
@@ -5189,7 +5162,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 199
+   "n": 198
   },
   {
    "area": "bl_gardens",
@@ -5215,7 +5188,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 200
+   "n": 199
   },
   {
    "area": "zeelich",
@@ -5241,7 +5214,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 201
+   "n": 200
   },
   {
    "area": "ballastra",
@@ -5267,7 +5240,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 202
+   "n": 201
   },
   {
    "area": "bl_arches",
@@ -5293,7 +5266,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 203
+   "n": 202
   },
   {
    "area": "isle_otringal",
@@ -5319,7 +5292,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 204
+   "n": 203
   },
   {
    "area": "isle_undergas",
@@ -5345,7 +5318,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 205
+   "n": 204
   },
   {
    "area": "zeelich",
@@ -5371,7 +5344,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 206
+   "n": 205
   },
   {
    "area": "isle_undergas",
@@ -5397,7 +5370,7 @@
    "fixture": null,
    "moves": null,
    "also": [],
-   "n": 207
+   "n": 206
   },
   {
    "area": "citadel",
@@ -5424,7 +5397,7 @@
    "moves": null,
    "left": "by design: the pot beside the tavern's door, where its path ends",
    "also": [],
-   "n": 208
+   "n": 207
   },
   {
    "area": "citadel",
@@ -5451,7 +5424,7 @@
    "moves": null,
    "left": "by design: Twinsen's barrels by his house (the home-barrels search spot)",
    "also": [],
-   "n": 209
+   "n": 208
   }
  ],
  "byRule": {
@@ -5462,8 +5435,9 @@
   "potaway": 102,
   "benchwall": 1,
   "tapfree": 1,
-  "door": 8,
   "noticeoff": 1,
+  "door": 5,
+  "doorside": 2,
   "signaway": 1
  },
  "byArea": {
@@ -5471,7 +5445,6 @@
   "projoffice": 3,
   "zeelich": 19,
   "c3deep": 1,
-  "c3gallery": 1,
   "desert": 9,
   "hamalayi": 1,
   "upper": 1,
@@ -5698,7 +5671,7 @@
    "paths": false,
    "unjudged": {},
    "lampNote": null,
-   "findings": 1
+   "findings": 0
   },
   {
    "area": "c3sendell",
