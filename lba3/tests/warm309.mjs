@@ -60,7 +60,7 @@ for (const q of ['medium', 'balanced', 'low', 'high']) {
     while (G.w309?.job && frames < 3000) {
       f0 = R.info.render.frame; window.STEP(); frames++;
       if (R.info.render.frame !== f0) drawn++;
-      if (G.gfxHold) held++;
+      if (G.gfxHold && G.w309?.job) held++;   // (held while it waits; the frame that applies it holds for the old warm-up as before: C)
       if (G.w309?.job && (G.renderer.quality !== before.rq || G.gfxQ() !== before.rq)) shownOld = false;
       if (frames % 10 === 0) await yieldNow(0);
     }
@@ -94,7 +94,7 @@ const f = await F.page.evaluate(() => { const G = game; if (G.w309) G.w309.any =
 check('?warm309=old: a pick is applied at once, the frame held for its programs (as before)', !f.job && f.after.rq === 'medium' && f.after.lamps === 4 && f.hold, f);
 // the same presets with the escape: what each draws (game.graphicsConfig) is the same as with WARM-309
 const cfgOld = await F.page.evaluate(async () => { const G = game, out = {}; for (const q of ['medium', 'balanced', 'low', 'high']) { window.PICK(q); for (let i = 0; i < 400 && G.gfxHold; i++) { window.STEP(); await new Promise((r) => setTimeout(r, 20)); } for (let i = 0; i < 3; i++) window.STEP(); out[q] = G.graphicsConfig(); } return out; });
-for (const r of rows) check(`→ ${r.q}: what it draws is the same as with ?warm309=old (graphicsConfig; the pixel ratio aside: the automatic resolution follows the frame time)`, JSON.stringify({ ...r.cfg, pr: 0 }) === JSON.stringify({ ...cfgOld[r.q], pr: 0 }), { warm309: r.cfg, old: cfgOld[r.q] });
+for (const r of rows) check(`→ ${r.q}: what it draws is the same as with ?warm309=old (graphicsConfig; the pixel ratio and the sharpening aside: both follow the automatic resolution, which follows the frame time)`, JSON.stringify({ ...r.cfg, pr: 0, sharpen: 0 }) === JSON.stringify({ ...cfgOld[r.q], pr: 0, sharpen: 0 }), { warm309: r.cfg, old: cfgOld[r.q] });
 await F.browser.close();
 
 const fails = done();
