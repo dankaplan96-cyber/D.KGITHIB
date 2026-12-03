@@ -8,7 +8,7 @@
 // instancing/merging for repeated parts, a collider for every solid thing.
 import * as THREE from 'three';
 import { mendNormals } from '../engine/degenerate.js';
-import { textures, keyJSON, wallTexture, withWallNormal, stepMat } from '../engine/textures.js';
+import { textures, keyJSON, wallTexture, withWallNormal, stepMat, farMat } from '../engine/textures.js';
 import { sculptRigid } from '../engine/sculpt.js';
 import { rng, smoothstep, lerp, fbm, noise2, distToSegment } from '../engine/math.js';
 import { rockGeometry, treeGeometry } from './vegetation.js';
@@ -29,6 +29,7 @@ import { AWNING317, KNOB_IN, knobGeo, site } from './fittings.js';   // (AWNING-
 import { f58, COVER58 } from './fight58.js';
 import { STUCK282_OLD, STUCK285_OLD, STUCK288_OLD, STUCK111_OLD, STUCK320_OLD, WATER_FLOOR } from '../engine/physics.js';
 import { TOWN_FLAT, PROM, PROM_H, PROM_WALLS, PROM_STAIR, PLAZA, LAWN, PIPE_METER, PROM_EDGE } from './citadel-layout.js';
+import { SWEEP318 } from '../engine/sweep318.js';
 
 // ================================================================== layout
 // Everything that the vegetation scatter must keep clear of (world.js asks
@@ -138,8 +139,12 @@ function tm(name, opts = {}) {
   const map = textures()[name];
   const m = new THREE.MeshStandardMaterial({ map, color: opts.color || '#ffffff', roughness: opts.rough ?? 0.88, metalness: opts.metal ?? 0, vertexColors: !!opts.vc, emissive: opts.emissive || '#000000', emissiveIntensity: opts.ei ?? 1, side: opts.side ?? THREE.FrontSide, flatShading: !!opts.flat });
   withWallNormal(m);   // (WALL-NORMALS: ?wallnormals)
-  MC.set(key, m);
-  return m;
+  // CRAWL-322: the dressed stone (the copings, the quay's paving) with its far mip levels softer (engine/textures.js farMat;
+  // ?crawl322=old: as before). Only a material with its normal map, which never folds into the texture arrays anyway: the
+  // same pieces, batches and draws, one material for another
+  const f = name === 'stone' && m.normalMap ? farMat(m) : m;
+  MC.set(key, f);
+  return f;
 }
 function pm(color, rough = 0.8, extra = {}) {
   const key = '_' + color + rough + keyJSON(extra);
@@ -625,9 +630,11 @@ function buildHarbour(W0, root, r) {
     // coping stones: individual bevelled blocks with slight jitter
     const cope = [];
     for (let z = zA + 0.45; z < zB; z += 0.9) cope.push({ x: QX + 0.32, y: QH - 0.2, z, ry: (r() - 0.5) * 0.03, sx: 1, sy: 1, sz: 1, color: new THREE.Color().setScalar(0.85 + r() * 0.2) });
+    // (SWEEP-318: a corner's stones overlap each other and the straight run's last one, tops in one plane: the corner's
+    //  3, 6 and 3 mm higher)
     for (const c of corners) for (let k = 0; k < 3; k++) {
       const p = onArc(c, QR - 0.32, ((k + 0.5) / 3) * (Math.PI / 2));
-      cope.push({ x: p.x, y: QH - 0.2, z: p.z, ry: Math.atan2(Math.cos(p.phi), -Math.sin(p.phi)) + (r() - 0.5) * 0.03, sx: 1, sy: 1, sz: 1, color: new THREE.Color().setScalar(0.85 + r() * 0.2) });
+      cope.push({ x: p.x, y: QH - 0.2 + (SWEEP318 ? (k === 1 ? 0.006 : 0.003) : 0), z: p.z, ry: Math.atan2(Math.cos(p.phi), -Math.sin(p.phi)) + (r() - 0.5) * 0.03, sx: 1, sy: 1, sz: 1, color: new THREE.Color().setScalar(0.85 + r() * 0.2) });
     }
     instances(g, cached('cope', () => bbox(0.9, 0.24, 0.88, 0.04, TILE.stone).translate(0, 0.12, 0)), tm('stone', { color: '#e8e4dc' }), cope);
     physics.add({ type: 'box', x: QX + 0.6, z: (zA + zB) / 2, hw: 0.6, hd: (zB - zA) / 2, rot: 0, top: QH + 0.04, seeThrough: true });

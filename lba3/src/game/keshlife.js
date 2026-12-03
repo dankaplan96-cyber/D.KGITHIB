@@ -30,6 +30,7 @@ import * as THREE from 'three';
 import { stepMat } from '../engine/textures.js';   // (P139a: ?fortstairs=calm)
 import { smoothstep, distToSegment } from '../engine/math.js';
 import { tm, pm, ctex, bbox, cyl, lathe, Batch, mesh, rod } from './kit.js';
+import { SWEEP318 } from '../engine/sweep318.js';
 import { AWNING317, capGeo, capH, site } from './fittings.js';   // (AWNING-317: the porch poles' capitals)
 
 // ---- layout (desert-local coordinates)
@@ -233,8 +234,11 @@ export function buildKesh({ group, col, H, W, updaters, ox, oz }) {
     const ph = 0.5, pt = 0.24, gapZ = [Z0 + 0.24, Z0 + 1.7];
     const par = [[COOL.x, Z1 - pt / 2, COOL.w, pt], [COOL.x, Z0 + pt / 2, COOL.w, pt], [X0 + pt / 2, COOL.z, pt, COOL.d],
       [X1 - pt / 2, (gapZ[1] + Z1) / 2, pt, Z1 - gapZ[1]]];
-    for (const [px, pz, pw, pd] of par) {
-      B.add(bbox(pw, ph, pd, 0.08, 2.2), adobe, px, roofY + ph / 2, pz);
+    // (SWEEP-318: at each corner a wall's end lay in the other's outer face, as sweep318.js parapetWalls: drawn, the
+    // north and south walls stop 5 mm short at each end, the west and east 2 cm (the east one at its north end only))
+    const cut = SWEEP318 ? [[0.01, 0], [0.01, 0], [0, 0.04], [0, 0.02]] : [[0, 0], [0, 0], [0, 0], [0, 0]];
+    for (const [k, [px, pz, pw, pd]] of par.entries()) {
+      B.add(bbox(pw - cut[k][0], ph, pd - cut[k][1], 0.08, 2.2), adobe, px, roofY + ph / 2, pz - (k === 3 ? cut[k][1] / 2 : 0));
       col({ type: 'box', x: px, z: pz, hw: pw / 2, hd: pd / 2, top: roofY + 0.9, noStand: true });
     }
     B.add(bbox(COOL.w - 0.5, 0.04, COOL.d - 0.5, 0.01, 2), plaster, COOL.x, roofY + 0.01, COOL.z);

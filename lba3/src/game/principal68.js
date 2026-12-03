@@ -28,6 +28,7 @@ import { Batch, pm, cached, lathe, cyl, bbox } from './kit.js';
 import { RoomBuilder } from './interiors.js';
 import './text/principal68.js';
 import { W260 } from '../engine/water260.js';
+import { SWEEP318 } from '../engine/sweep318.js';
 
 export const P68 = (() => { try { return ['1', 'any'].includes(new URLSearchParams(globalThis.location?.search || '').get('principal68')); } catch { return false; } })();
 // (ORDER-91: the ferry runs from chapter 8 on, the families' refuge; ?principal68=any opens it in any chapter, for a review)
@@ -118,9 +119,12 @@ export function buildP68(scene, physics) {
   };
 
   // --- Port-Belooga's quays: the quay wall, the pier, bollards, crates, the harbour office, lifebuoys
-  B.add(boxGeo(), M.stoneDark, (QUAY.x0 + QUAY.x1) / 2, -3, QUAY.z + 0.6, 0, 0, 0, QUAY.x1 - QUAY.x0, 3 + QUAY.y, 1.2);
+  // (SWEEP-318: the quay's top 4 mm over the paving's ground and the pier's deck 8 mm over the quay where it rests on it:
+  //  all three lay at 1.0 m and fought; drawn only, the colliders keep 1.0 m. ?sweep318=old: as before)
+  const qL = SWEEP318 ? 0.004 : 0, pL = SWEEP318 ? 0.008 : 0;
+  B.add(boxGeo(), M.stoneDark, (QUAY.x0 + QUAY.x1) / 2, -3 + qL, QUAY.z + 0.6, 0, 0, 0, QUAY.x1 - QUAY.x0, 3 + QUAY.y, 1.2);
   col({ type: 'box', x: (QUAY.x0 + QUAY.x1) / 2, z: QUAY.z + 0.6, hw: (QUAY.x1 - QUAY.x0) / 2, hd: 0.6, top: QUAY.y, bottom: -3 });
-  B.add(boxGeo(), M.wood, PIER.x, PIER.y - 0.35, (PIER.z0 + PIER.z1) / 2, 0, 0, 0, PIER.hw * 2, 0.35, PIER.z1 - PIER.z0);
+  B.add(boxGeo(), M.wood, PIER.x, PIER.y - 0.35 + pL, (PIER.z0 + PIER.z1) / 2, 0, 0, 0, PIER.hw * 2, 0.35, PIER.z1 - PIER.z0);
   col({ type: 'box', x: PIER.x, z: (PIER.z0 + PIER.z1) / 2, hw: PIER.hw, hd: (PIER.z1 - PIER.z0) / 2, top: PIER.y, bottom: -3 });
   for (const s of [-1, 1]) for (let zz = PIER.z0 + 2; zz < PIER.z1; zz += 4) { B.add(cylGeo(), M.wood, PIER.x + s * (PIER.hw - 0.2), -3, zz, 0, 0, 0, 0.18, 4.6, 0.18); }
   for (let xx = QUAY.x0 + 4; xx < QUAY.x1 - 2; xx += 9) if (Math.abs(xx - PIER.x) > 4) { B.add(cylGeo(), M.iron, xx, QUAY.y, QUAY.z - 0.3, 0, 0, 0, 0.22, 0.6, 0.22); col({ type: 'cyl', x: xx, z: QUAY.z - 0.3, r: 0.25, top: QUAY.y + 0.6, noStand: true }); }

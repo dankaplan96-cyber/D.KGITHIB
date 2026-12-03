@@ -15,6 +15,7 @@ import { rng, smoothstep } from '../engine/math.js';
 import { ROCK_EDGE } from '../engine/terrain.js';
 import { MM, driftGeo } from './props-mountain.js';
 import { pm, tm, ctex, Batch, bbox } from './kit.js';
+import { SWEEP318 } from '../engine/sweep318.js';
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -375,7 +376,7 @@ export function ventDress(env) {
   for (let i = 0; i < 7; i++) {
     const pts = [], steps = 11; let ca = rc() * 6.283;
     for (let k = 0; k <= steps; k++) { const rr = 3.3 + k * 0.55; ca += (rc() - 0.5) * 0.3; pts.push([VENT.x + Math.cos(ca) * rr, VENT.z + Math.sin(ca) * rr]); }
-    fr.push(ribbonGeo(pts, (k) => 0.06 + 0.05 * Math.sin(k * 0.9 + i) * (1 - k / steps), (x, z) => H(x, z), 0.02, '#3e72a0'));   // (FEET-66: 2 cm over the ice, was 5)
+    fr.push(ribbonGeo(pts, (k) => 0.06 + 0.05 * Math.sin(k * 0.9 + i) * (1 - k / steps), (x, z) => H(x, z), SWEEP318 ? 0.03 : 0.02, '#3e72a0'));   // (FEET-66: 2 cm over the ice, was 5; SWEEP-318: 3 cm, 1 cm over the wet rim, which is at 2 cm: they fought where they cross)
   }
   const crackOut = new THREE.Mesh(mergePlain(fr), crackM); crackOut.name = 'hventfractures'; crackOut.castShadow = false; crackOut.receiveShadow = true; group.add(crackOut);
 

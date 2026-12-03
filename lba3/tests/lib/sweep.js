@@ -472,11 +472,73 @@ SW.scan = async (area, opt = {}) => {
     const m = Array.isArray(o.material) ? o.material[0] : o.material;
     dec.push({ path: pathOf(o), tex: texName(m), color: m?.color?.getHexString?.(), x: r2(c.x), y: r2(c.y), z: r2(c.z), size: [r2(b.max.x - b.min.x), r2(b.max.z - b.min.z)], on: top.oi, onLook: looks[top.lk] });
   }
+  // (h) SWEEP-318: every see-through layer that writes no depth (a decal, a light pool, a glow, water, a ground mark)
+  // against the depth-writing surface under it. Its up-facing triangles are sampled on a grid (0.1 m, coarser for a
+  // big one: at most 6000 points); at each point the nearest drawn, depth-writing surface facing up within 5 cm (the
+  // terrain too) gives the signed gap. Within opt.ovTol (2 mm) the layer is depth-tested against the surface in its own
+  // plane: a tie (it flickers); under it by more, the surface hides the layer there (a cut edge). A point under an
+  // opaque surface within 2.2 m over it (a table, a shelf, a roof) is not counted as seen. Only the layer's faces drawn
+  // seen from above count (its material's side, the winding of its matrix).
+  const ovl = [];
+  if (opt.overlays !== false) {
+    const ovTol = opt.ovTol ?? 0.002, v3 = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()], M4 = new THREE.Matrix4(), I4 = new THREE.Matrix4();
+    for (const o of decals) {
+      const g = o.geometry, pos = g.attributes.position; if (!pos) continue;
+      const m = Array.isArray(o.material) ? o.material[0] : o.material;
+      if (m?.depthTest === false) continue;
+      const idx = g.index, total = Math.min(idx ? idx.count : pos.count, g.drawRange.start + g.drawRange.count);
+      const nI = o.isInstancedMesh ? o.count : 1;
+      for (let ins = 0; ins < nI; ins++) {
+        M4.copy(o.matrixWorld); if (o.isInstancedMesh) { o.getMatrixAt(ins, I4); M4.multiply(I4); if (M4.elements[0] ** 2 + M4.elements[1] ** 2 + M4.elements[2] ** 2 < 1e-4) continue; }
+        const tris = []; let area = 0, bx0 = 1e9, bz0 = 1e9, bx1 = -1e9, bz1 = -1e9;
+        // (only the faces that are drawn seen from above: a one-sided layer's down-facing face, the floor of a glass
+        //  case standing on its plinth, is culled there; a mirrored matrix turns the winding over, as three.js does)
+        const e4 = M4.elements, flip = e4[0] * (e4[5] * e4[10] - e4[6] * e4[9]) - e4[4] * (e4[1] * e4[10] - e4[2] * e4[9]) + e4[8] * (e4[1] * e4[6] - e4[2] * e4[5]) < 0 ? -1 : 1;
+        const sideSign = m?.side === THREE.DoubleSide ? 0 : (m?.side === THREE.BackSide ? -1 : 1) * flip;
+        for (let t = g.drawRange.start; t + 2 < total; t += 3) {
+          for (let k = 0; k < 3; k++) v3[k].fromBufferAttribute(pos, idx ? idx.getX(t + k) : t + k).applyMatrix4(M4);
+          const ux = v3[1].x - v3[0].x, uy = v3[1].y - v3[0].y, uz = v3[1].z - v3[0].z, wx = v3[2].x - v3[0].x, wy = v3[2].y - v3[0].y, wz = v3[2].z - v3[0].z;
+          const nx = uy * wz - uz * wy, ny = uz * wx - ux * wz, nz = ux * wy - uy * wx, L = Math.hypot(nx, ny, nz); if (L < 1e-9 || Math.abs(ny / L) < 0.3) continue;
+          if (sideSign && ny * sideSign < 0) continue;
+          const p = v3.map((v) => [v.x, v.y, v.z]); tris.push(p); area += Math.abs(ny) / 2;
+          for (const q of p) { bx0 = Math.min(bx0, q[0]); bx1 = Math.max(bx1, q[0]); bz0 = Math.min(bz0, q[2]); bz1 = Math.max(bz1, q[2]); }
+        }
+        if (!tris.length || bx1 - bx0 > 200 || bz1 - bz0 > 200 || bx1 < A.x0 || bx0 > A.x1 || bz1 < A.z0 || bz0 > A.z1) continue;
+        const st = Math.max(0.1, Math.sqrt(area / 6000));
+        let n = 0, tie = 0, under = 0, seenTie = 0, gmin = 1e9, on = new Map(), at = null, cutAt = null;
+        for (const p of tris) {
+          const x0 = Math.min(p[0][0], p[1][0], p[2][0]), x1 = Math.max(p[0][0], p[1][0], p[2][0]), z0 = Math.min(p[0][2], p[1][2], p[2][2]), z1 = Math.max(p[0][2], p[1][2], p[2][2]);
+          const d = (p[1][2] - p[2][2]) * (p[0][0] - p[2][0]) + (p[2][0] - p[1][0]) * (p[0][2] - p[2][2]); if (Math.abs(d) < 1e-12) continue;
+          for (let x = Math.ceil(x0 / st) * st + st * 0.37; x < x1; x += st) for (let z = Math.ceil(z0 / st) * st + st * 0.61; z < z1; z += st) {
+            const u = ((p[1][2] - p[2][2]) * (x - p[2][0]) + (p[2][0] - p[1][0]) * (z - p[2][2])) / d, w = ((p[2][2] - p[0][2]) * (x - p[2][0]) + (p[0][0] - p[2][0]) * (z - p[2][2])) / d;
+            if (u < 0 || w < 0 || u + w > 1) continue;
+            const yo = u * p[0][1] + w * p[1][1] + (1 - u - w) * p[2][1];
+            const { tg, T } = column(x, z, hits);
+            let best = null, bd = 0.05, cover = false;
+            for (const h of hits) {
+              if (h.ny <= 0.3 || looks[h.lk].transparent) continue;
+              const gp = yo - h.y; if (Math.abs(gp) < bd) { bd = Math.abs(gp); best = { gp, oi: h.oi }; }
+              if (h.y > yo + 0.003 && h.y < yo + 2.2) cover = true;
+            }
+            if (tg != null && Math.abs(yo - tg) < bd) best = { gp: yo - tg, oi: T.oi };
+            n++;
+            if (!best) continue;
+            if (best.gp < gmin) gmin = best.gp;
+            if (Math.abs(best.gp) <= ovTol) { tie++; if (!cover) { seenTie++; if (!at) at = [x, yo, z]; } on.set(best.oi, (on.get(best.oi) || 0) + 1); }
+            else if (best.gp < -ovTol) { under++; if (!cutAt) cutAt = [x, yo, z]; on.set(best.oi, (on.get(best.oi) || 0) + 1); }
+          }
+        }
+        if (!tie && !under) continue;
+        const onTop = [...on].sort((a, b) => b[1] - a[1])[0]?.[0]; if (onTop != null) need(onTop);
+        ovl.push({ path: pathOf(o) + (o.isInstancedMesh ? '#' + ins : ''), mat: m?.name || '', tex: texName(m), add: m?.blending === THREE.AdditiveBlending, po: !!m?.polygonOffset, step: r3(st), n, tie, seenTie, under, m2Tie: r3(seenTie * st * st), m2Under: r3(under * st * st), gmin: r3(gmin), at: (at || cutAt || [(bx0 + bx1) / 2, 0, (bz0 + bz1) / 2]).map(r2), on: onTop ?? -1, box: [bx0, bz0, bx1, bz1].map(r2) });
+      }
+    }
+  }
   const t3 = performance.now();
   SW.last = { A };
   const census = { meshes: stats.meshes, tris: stats.tris, parts: solids.length, clusters: members.size, terrains: terrains.length, foliage: foliage.length, decals: decals.length, rays: nRays, skipped: stats.skipped, ms: [t1 - t0, t2 - t1, t3 - t2].map(Math.round) };
   compCache.clear();
-  return { area, A: { x0: r2(A.x0), x1: r2(A.x1), z0: r2(A.z0), z1: r2(A.z1) }, census, zf, interp, floats, sunk, buried, plants, decals: dec, rockIn, rockCut, D };
+  return { area, A: { x0: r2(A.x0), x1: r2(A.x1), z0: r2(A.z0), z1: r2(A.z1) }, census, zf, interp, floats, sunk, buried, plants, decals: dec, ovl, rockIn, rockCut, D };
 };
 
 // (FEET-66) the store read raw after a scan (opt.buildOnly): every surface on the vertical line at x, z, top down, with

@@ -58,6 +58,7 @@ const placeClear = (x, z, r = 0) => bu70Clear(x, z, r) || esmerClear(x, z, r);
 import {
   tm, pm, ctex, cached, bbox, boxUV, cyl, lathe, tube, Batch, member, rod, mesh, instances, cullInstances, lodInstances, LodBatch, emblemMaterial, emq, mergeGeos, BATCH, brassM,
 } from './kit.js';
+import { parapetWalls } from '../engine/sweep318.js';   // (SWEEP-318: a parapet's corners)
 
 export const DESERT = { x: 3400, z: 0 };
 const SIZE = 300, SEGS = 300;   // (the original's island reaches 141 m from our centre; 1 m points, as before, on whole metres: the dig's walls and discs sample as they did)
@@ -670,7 +671,7 @@ export function* buildDesertSteps(scene, physics) {
     const wall = tm('stone', { color: hd.tint, rough: 0.92 });   // (KESH-ORIG: grey stone, as LBA2's)
     HB.add(bbox(hd.w, hd.h + 0.3, hd.d, 0.22, 2.2), wall, 0, (hd.h + 0.3) / 2, 0);
     // parapet with soft rounded corners, and the roof slab inside it
-    for (const [px, pz, pw, pd] of [[0, hd.d / 2 - 0.12, hd.w, 0.24], [0, -hd.d / 2 + 0.12, hd.w, 0.24], [hd.w / 2 - 0.12, 0, 0.24, hd.d], [-hd.w / 2 + 0.12, 0, 0.24, hd.d]]) HB.add(bbox(pw, 0.55, pd, 0.1, 2.2), wall, px, hd.h + 0.55, pz);
+    for (const [px, pz, pw, pd] of parapetWalls(hd.w, hd.d)) HB.add(bbox(pw, 0.55, pd, 0.1, 2.2), wall, px, hd.h + 0.55, pz);
     HB.add(bbox(hd.w - 0.4, 0.1, hd.d - 0.4, 0.02, 2), tm('stone', { color: '#bcb8b0' }), 0, hd.h + 0.32, 0);   // (the flat roof: grey stone)
     // (DESERT-ART 1, CURATOR-27a: LBA2's village houses carry low round domes on their parapets (bodies 94-97), not
     //  Pueblo roof beams: two on the front parapet, one on the back's far half (clear of the rooftop jars), in the wall's
@@ -790,7 +791,7 @@ export function* buildDesertSteps(scene, physics) {
     const onFace = (side, u, v, geo, mat, y) => { const [yaw, p] = FACE[side], [lx, lz] = p(u, v); add(geo, mat, lx, y, lz, yaw); };
     add(bbox(w, gy + h - low, d, 0.22, 2.2), wall, 0, (gy + h + low) / 2, 0);
     add(bbox(w + 0.14, 0.18, d + 0.14, 0.03, 1), roofStone, 0, gy + h * 0.52, 0);   // the string course
-    for (const [px, pz, pw, pd] of [[0, d / 2 - 0.12, w, 0.24], [0, -d / 2 + 0.12, w, 0.24], [w / 2 - 0.12, 0, 0.24, d], [-w / 2 + 0.12, 0, 0.24, d]]) add(bbox(pw, 0.55, pd, 0.1, 2.2), wall, px, gy + h + 0.25, pz);
+    for (const [px, pz, pw, pd] of parapetWalls(w, d)) add(bbox(pw, 0.55, pd, 0.1, 2.2), wall, px, gy + h + 0.25, pz);
     add(bbox(w - 0.4, 0.1, d - 0.4, 0.02, 2), roofStone, 0, gy + h + 0.02, 0);
     // the parapet's low domes (Kesh's, desert.js HOUSES): two on the front, one on the back's west half
     const dome = cached('kesh-pdome', () => new THREE.SphereGeometry(1, 10, 3, 0, Math.PI * 2, 0, Math.PI / 2));

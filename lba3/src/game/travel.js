@@ -27,6 +27,7 @@ import { ZEELICH } from './zeelich.js';
 import { buildZTerminalOutside, ZPORT_TERMINAL, zportSaneSpot, PORT312, PORT312_DZ } from './zterminal.js';
 import { ORDER } from './story/index.js';
 import { ctex, cached, bbox, cyl, lathe, pm, tm, brassM, Batch } from './kit.js';
+import { SWEEP318 } from '../engine/sweep318.js';
 import { t } from './i18n.js';
 import { playJourney, FILMS } from './travelfilm.js';
 import './text/islands.js';
@@ -90,7 +91,9 @@ function boardMesh(parent, x, y, z, ry, { title, lines, frame = '#2f6a9a', bg = 
   const add = (geo, m, px, py, pz, rx = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(px, py, pz); o.rotation.x = rx; o.castShadow = true; g.add(o); return o; };
   const post = pm(frame, 0.5);
   for (const s of [-1, 1]) add(cached('tbpost', () => bbox(0.12, 2.8, 0.12, 0.02)), post, s * 0.95, 1.4, -0.03);
-  add(cached('tbframe', () => bbox(2.05, 1.45, 0.08, 0.02)), pm('#5a3a22', 0.7), 0, 1.75, -0.05);
+  // (SWEEP-318: the frame's back was in the posts' back plane where it crosses them (seen flickering at the Kesh pier);
+  //  4 mm forward, its front still behind the face)
+  add(cached('tbframe', () => bbox(2.05, 1.45, 0.08, 0.02)), pm('#5a3a22', 0.7), 0, 1.75, SWEEP318 ? -0.046 : -0.05);
   add(cached('tbface', () => new THREE.PlaneGeometry(1.9, 1.3)), new THREE.MeshStandardMaterial({ map: tex, emissive: '#ffffff', emissiveMap: tex, emissiveIntensity: 0.12, roughness: 0.75 }), 0, 1.75, 0.0);
   add(cached('tbroof', () => bbox(2.4, 0.07, 0.55, 0.02)), pm('#c8643a', 0.8), 0, 2.62, 0.02, 0.22);
   return g;

@@ -60,6 +60,7 @@ import { WATER_FLOOR } from '../../engine/physics.js';
 import { mergeStatic } from '../../engine/merge.js';
 import { cut203 } from '../clutter203.js';   // (P203 CLUTTER-203)
 import { cloneTex } from '../../engine/textures.js';
+import { SWEEP318 } from '../../engine/sweep318.js';
 
 export { BALLASTRA };
 export const HARBOR_AT = BALLASTRA_AT.ballastra;
@@ -172,8 +173,10 @@ export function* buildBallastraSteps(scene, physics) {
   B.add(cached('bldrum', () => lathe([[0.001, -2.6], [1.6, -2.6], [1.55, 0.5], [1.5, FL - 0.1], [1.62, FL - 0.1], [1.62, FL], [0.001, FL]], 20)), BM.stone(), SC.piv.x, 0, SC.piv.z);
   col({ type: 'cyl', x: SC.piv.x, z: SC.piv.z, r: 1.55, top: FL });
   // the quay's fenders along the lift (timber beams over the stone: the deck's guides)
-  for (const z of [-6.5, -3.5, -0.5, 2.5]) B.add(bbox(0.16, 2.6, 0.3, 0.02, 1), BM.post(), CH.x1 + 0.08, QY - 1.3, z);
-  for (const z of [-6.5, -3.5, -0.5, 2.5]) B.add(bbox(0.16, 2.6, 0.3, 0.02, 1), BM.post(), CH.x0 - 0.08, QY - 1.3, z);
+  // (SWEEP-318: their tops were in the quay's paving, under its edge; 3 mm under it)
+  const fy = SWEEP318 ? QY - 1.303 : QY - 1.3;
+  for (const z of [-6.5, -3.5, -0.5, 2.5]) B.add(bbox(0.16, 2.6, 0.3, 0.02, 1), BM.post(), CH.x1 + 0.08, fy, z);
+  for (const z of [-6.5, -3.5, -0.5, 2.5]) B.add(bbox(0.16, 2.6, 0.3, 0.02, 1), BM.post(), CH.x0 - 0.08, fy, z);
   // painted level marks inside the chamber (the four glazes, as on the dial)
   ['#3f6c9c', '#e6b866', '#5f9a86', '#c6684c'].forEach((c, i) => B.add(cached('blmark' + c, () => tint(bbox(0.05, 0.12, 0.6, 0.01), c)), BM.vc(), CH.x1 + 0.02, LEVEL_Y[i] - 0.05, 4.6));
   yield;
@@ -354,7 +357,8 @@ export function* buildBallastraSteps(scene, physics) {
     wB.add(bbox(CWB.s, CWB.h, CWB.s, 0.08, 1), tm('stone', { color: '#8c8478', rough: 0.9 }), 0, CWB.h / 2, 0);
     for (const y of [0.25, CWB.h - 0.25]) wB.add(bbox(CWB.s + 0.06, 0.12, CWB.s + 0.06, 0.02, 1), BM.bronze(), 0, y, 0);
     wB.add(bbox(0.8, 0.8, 0.04, 0.04, 1), BM.celadon(), 0, CWB.h / 2, CWB.s / 2 + 0.03);
-    wB.add(cached('blcwcradle', () => compose([[bbox(1.4, 0.12, 1.4, 0.02), 0, 0, 0], ...[-1, 1].flatMap((a) => [[bbox(0.1, 0.4, 1.4, 0.01), a * 0.65, 0.2, 0], [bbox(1.4, 0.4, 0.1, 0.01), 0, 0.2, a * 0.65]])])), BM.post(), 0, CWB.h + 0.06, 0);
+    // (SWEEP-318: the cradle's four sides crossed at the corners, faces in one plane; the end boards now fit between the sides)
+    { const L = SWEEP318 ? 1.2 : 1.4; wB.add(cached('blcwcradle' + L, () => compose([[bbox(1.4, 0.12, 1.4, 0.02), 0, 0, 0], ...[-1, 1].flatMap((a) => [[bbox(0.1, 0.4, 1.4, 0.01), a * 0.65, 0.2, 0], [bbox(L, 0.4, 0.1, 0.01), 0, 0.2, a * 0.65]])])), BM.post(), 0, CWB.h + 0.06, 0); }
     wB.add(cached('blcwlug', () => new THREE.TorusGeometry(0.16, 0.05, 4, 10)), BM.iron(), 0, CWB.h + 0.5, 0);
     wB.build();
   }

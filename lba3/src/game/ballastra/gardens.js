@@ -69,6 +69,7 @@ import { BALLASTRA, BALLASTRA_AT } from './common.js';
 import { Gulls } from '../gulls.js';
 import { WATER_FLOOR } from '../../engine/physics.js';
 import { fbm, rng } from '../../engine/math.js';
+import { SWEEP318, alt, LILY, grown, FACE } from '../../engine/sweep318.js';
 
 export { BALLASTRA };
 export const GARDENS_AT = BALLASTRA_AT.bl_gardens;
@@ -199,11 +200,15 @@ export function* buildGardensSteps(scene, physics) {
   // (OVERLAP-3: the caps of masses side by side, and of parapets at a corner, overlapped with their tops in one plane:
   //  each is raised 5 mm over those it overlaps at its height — look.js capLift)
   const lift = capLift();
+  const bodies = [], capes = [];
   const mass = (x0, z0, x1, z1, top, { paveM = pave, bottom = -2.4, wetTop = 0.9, cap = true, colTop = true, stone = BM.stone() } = {}) => {
     const w = x1 - x0, d = z1 - z0, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
     if (wetTop > bottom) B.add(sb(w, wetTop - bottom, d, 1.7), BM.wet(), cx, (bottom + wetTop) / 2, cz);
-    B.add(sb(w + 0.02, top - 0.14 - wetTop, d + 0.02, 1.8), stone, cx, wetTop + (top - 0.14 - wetTop) / 2, cz);
-    if (cap) B.add(sb(w + 0.16, 0.18, d + 0.16, 1.2), BM.cap(), cx, top - 0.09 + lift(x0 - 0.08, z0 - 0.08, x1 + 0.08, z1 + 0.08, top), cz);
+    // (SWEEP-318: side by side, two masses' bodies and copings had their side faces in one plane: each grows 2 FACE
+    // over the most-grown one it overlaps, sweep318.js grown(); drawn only)
+    const gb = grown(bodies, x0, z0, x1, z1, wetTop, top - 0.14, 0.01), gc = cap ? grown(capes, x0, z0, x1, z1, top - 0.18, top, 0.08) : 0;
+    B.add(sb(w + 0.02, top - 0.14 - wetTop, d + 0.02, 1.8), stone, cx, wetTop + (top - 0.14 - wetTop) / 2, cz, 0, 0, 0, (w + 0.02 + gb) / (w + 0.02), 1, (d + 0.02 + gb) / (d + 0.02));
+    if (cap) B.add(sb(w + 0.16, 0.18, d + 0.16, 1.2), BM.cap(), cx, top - 0.09 + lift(x0 - 0.08, z0 - 0.08, x1 + 0.08, z1 + 0.08, top), cz, 0, 0, 0, (w + 0.16 + gc) / (w + 0.16), 1, (d + 0.16 + gc) / (d + 0.16));
     if (paveM) B.add(sb(w - 0.12, 0.04, d - 0.12, 1.9), paveM, cx, top + 0.005, cz);
     if (colTop) box(x0, z0, x1, z1, top);
   };
@@ -318,7 +323,7 @@ export function* buildGardensSteps(scene, physics) {
     const g = new THREE.ExtrudeGeometry(s, { depth: AQ.w, bevelEnabled: false, curveSegments: 8 }); g.translate(0, 0, -AQ.w / 2); g.rotateY(Math.PI / 2);
     boxUV(g, 2.2);
     const m = new THREE.Mesh(g, AM.ashlar()); m.position.set(AQ.x, 0, (AQ.z0 + AQ.z1) / 2); m.castShadow = true; m.receiveShadow = true; m.name = 'bl_aqueduct'; group.add(m);
-    for (const sd of [-1, 1]) B.add(sb(0.32, 0.6, L, 1.2), BM.celadonDeep(), AQ.x + sd * (AQ.w / 2 - 0.14), AQ.bed + 0.1, (AQ.z0 + AQ.z1) / 2);   // (OVERLAP-3: 2 cm proud of the arches' sides, not in their planes; the inner face where the full channel's water meets it)
+    for (const sd of [-1, 1]) B.add(sb(0.32, 0.6, L, 1.2), BM.celadonDeep(), AQ.x + sd * (AQ.w / 2 - 0.14), AQ.bed + 0.1, (AQ.z0 + AQ.z1) / 2, 0, 0, 0, 1, 1, SWEEP318 ? (L - 2 * FACE) / L : 1);   // (SWEEP-318: its ends were in the aqueduct's end faces: FACE short of them) (OVERLAP-3: 2 cm proud of the arches' sides, not in their planes; the inner face where the full channel's water meets it)
     B.add(sb(AQ.w - 0.6, 0.12, L, 1.4), BM.wet(), AQ.x, AQ.bed - 0.06, (AQ.z0 + AQ.z1) / 2);
     box(AQ.x - AQ.w / 2, PLAZA.z0 - 0.4, AQ.x + AQ.w / 2, HOUSE.z - HOUSE.d / 2, AQ.bed + 0.6, { block: true });
     // where it comes from: a rocky islet to the north, the channel's head cut into it
@@ -346,8 +351,9 @@ export function* buildGardensSteps(scene, physics) {
     const n = 16, seg = L / n;
     for (let i = 0; i < n; i++) {
       const x0 = LEAT.x0 + seg * i, xm = x0 + seg / 2, bed = lerp(LEAT.y0, LEAT.y1, (xm - LEAT.x0) / L), ground = xm < -24 ? UP : xm < STAIRS[0].x1 ? UP + 0.6 : xm < STAIRS[1].x1 ? MID + 0.6 : xm < EAST.x0 ? LOW + 0.6 : LOW;
-      B.add(sb(seg + 0.02, bed - 0.1 - ground + 2.5, d, 1.8), AM.ashlar(), xm, (bed - 0.1 + ground - 2.5) / 2, cz);
-      for (const sd of [-1, 1]) B.add(sb(seg + 0.04, 0.6, 0.26, 1.2), BM.cap(), xm, bed + 0.2, cz + sd * (d / 2 - 0.13));
+      // (SWEEP-318: the lengths overlap 2-4 cm; every other one stands 3 mm proud each side, alt(): no shared plane)
+      B.add(sb(seg + 0.02, bed - 0.1 - ground + 2.5, d, 1.8), AM.ashlar(), xm, (bed - 0.1 + ground - 2.5) / 2, cz, 0, 0, 0, 1, 1, alt(i, d));
+      for (const sd of [-1, 1]) B.add(sb(seg + 0.04, 0.6, 0.26, 1.2), BM.cap(), xm, bed + 0.2, cz + sd * (d / 2 - 0.13), 0, 0, 0, 1, alt(i, 0.6), alt(i, 0.26));
       B.add(sb(seg, 0.1, d - 0.5, 1.4), BM.wet(), xm, bed - 0.05, cz);
     }
     box(LEAT.x0, LEAT.z0, LEAT.x1, LEAT.z1, LEAT.y0 + 1.2, { block: true });
@@ -366,7 +372,9 @@ export function* buildGardensSteps(scene, physics) {
     const tops = [bank(-24, STAIRS[0].x1, UP), bank(STAIRS[0].x1, STAIRS[1].x1, MID), bank(STAIRS[1].x1, EAST.x0, LOW)];
     // where the paths step down, the bank steps with them behind a dressed retaining wall (and at the east terrace)
     for (const [x, hi] of [[STAIRS[0].x1, tops[0]], [STAIRS[1].x1, tops[1]], [EAST.x0, tops[2]]]) {
-      B.add(sb(0.6, hi + 2.4 + 0.3, bankD - 0.02, 1.8), AM.ashlar(), x, (hi + 0.3 - 2.4) / 2, (LEAT.z1 + 0.02 + NP.z0) / 2);   // (OVERLAP-3: its back 2 cm in from the bank's)
+      // (OVERLAP-3: its back 2 cm in from the bank's) (SWEEP-318: its front was in the bank's front face, the path side:
+      // FACE out of it; drawn only)
+      { const e = SWEEP318 ? FACE : 0; B.add(sb(0.6, hi + 2.4 + 0.3, bankD - 0.02, 1.8), AM.ashlar(), x, (hi + 0.3 - 2.4) / 2, (LEAT.z1 + 0.02 + NP.z0 + e) / 2, 0, 0, 0, 1, 1, (bankD - 0.02 + e) / (bankD - 0.02)); }
       B.add(sb(0.76, 0.14, bankD + 0.1, 1.2), BM.cap(), x, hi + 0.37, (LEAT.z1 + NP.z0) / 2);
     }
     const clumps = [], r = rng(41);
@@ -381,7 +389,7 @@ export function* buildGardensSteps(scene, physics) {
   // the overflow's stepped spillway down to the sea (west of the plaza), and the stone pier with G3's gate and latch
   {
     const z = (G3C.z0 + G3C.z1) / 2;
-    for (let i = 0; i < 6; i++) { const top = G3C.bed - i * 0.95; B.add(sb(1.0, top + 2.4, 1.6, 1.4), BM.wet(), PLAZA.x0 - 0.5 - i * 1.0, (top - 2.4) / 2, z); for (const sd of [-1, 1]) B.add(sb(1.0, top + 2.4 + 0.6, 0.3, 1.4), AM.ashlar(), PLAZA.x0 - 0.5 - i * 1.0, (top + 0.6 - 2.4) / 2, z + sd * 0.95); }
+    for (let i = 0; i < 6; i++) { const top = G3C.bed - i * 0.95; B.add(sb(1.0, top + 2.4, 1.6, 1.4), BM.wet(), PLAZA.x0 - 0.5 - i * 1.0, (top - 2.4) / 2, z); const e = SWEEP318 && i === 0 ? 0.003 : 0; for (const sd of [-1, 1]) B.add(sb(1.0, top + 2.4 + 0.6, 0.3, 1.4), AM.ashlar(), PLAZA.x0 - 0.5 - i * 1.0 - e / 2, (top + 0.6 - 2.4) / 2, z + sd * 0.95, 0, 0, 0, 1 - e, 1, 1); }   // (SWEEP-318: the top step's walls ended in the plaza parapet's face; 3 mm short of it)
     B.add(sb(1.8, 4.4, 1.8, 1.6), AM.ashlar(), GATE3.x, 0.9, GATE3.z); col({ type: 'box', x: GATE3.x, z: GATE3.z, hw: 0.9, hd: 0.9, top: 3.1, block: true });
     B.add(cached('blw3g3post', () => compose([[bbox(0.22, 2.6, 0.22, 0.02), 0, 1.3, 0], [bbox(0.5, 0.2, 0.3, 0.02), 0, 2.6, 0]])), BM.post(), GATE3.x, 3.1, GATE3.z);
   }
@@ -451,7 +459,8 @@ export function* buildGardensSteps(scene, physics) {
     const b = BAS[bi], L = GANG.run, w = GANG.w;
     const g = keep(new THREE.Group()); g.name = `bl_gangway${bi}${dir > 0 ? 'N' : 'S'}`; g.position.set(b.cx, b.path, zFix); group.add(g);
     const gB = new Batch(g);
-    gB.add(bbox(w, 0.12, L, 0.02, 2.2), BM.deckOld(), 0, -0.06, dir * L / 2);
+    // (SWEEP-318: the deck's sides and ends were in its stringers' outer planes; 4 mm in at the sides, 3 mm at the ends)
+    gB.add(SWEEP318 ? bbox(w - 0.008, 0.12, L - 0.006, 0.02, 2.2) : bbox(w, 0.12, L, 0.02, 2.2), BM.deckOld(), 0, -0.06, dir * L / 2);
     for (const s of [-1, 1]) {
       gB.add(bbox(0.12, 0.3, L, 0.02, 1), BM.post(), s * (w / 2 - 0.06), -0.2, dir * L / 2);
       for (let i = 0; i <= 3; i++) gB.add(cached('blw2gwp', () => bbox(0.08, 1.0, 0.08, 0.01, 1)), BM.post(), s * (w / 2 - 0.06), 0.5, dir * (0.2 + i * (L - 0.4) / 3));
@@ -526,7 +535,13 @@ export function* buildGardensSteps(scene, physics) {
     }
     // lily pads on the open water at the basin's sides (they float too)
     const pads = [], r = rng(61 + bi);
-    for (let k = 0; k < 18; k++) { const sx = r() < 0.5 ? -1 : 1, x = b.cx + sx * (8.1 + r() * ((b.x1 - b.x0) / 2 - 8.6)), z = BZ0 + 1 + r() * (BZ1 - BZ0 - 2); pads.push([tint(new THREE.CircleGeometry(0.28 + r() * 0.2, 7, 0.3, Math.PI * 1.8).rotateX(-Math.PI / 2), r() < 0.5 ? '#5e9a52' : '#6eaa5a'), x, 0.02, z]); }
+    // (SWEEP-318: overlapping pads lay in one plane; a pad over another floats LILY m higher than the highest it overlaps)
+    const lv = [];
+    for (let k = 0; k < 18; k++) {
+      const sx = r() < 0.5 ? -1 : 1, x = b.cx + sx * (8.1 + r() * ((b.x1 - b.x0) / 2 - 8.6)), z = BZ0 + 1 + r() * (BZ1 - BZ0 - 2), rad = 0.28 + r() * 0.2;
+      let y = 0.02; if (SWEEP318) { for (const q of lv) if (Math.hypot(q.x - x, q.z - z) < q.rad + rad) y = Math.max(y, q.y + LILY); lv.push({ x, z, rad, y }); }
+      pads.push([tint(new THREE.CircleGeometry(rad, 7, 0.3, Math.PI * 1.8).rotateX(-Math.PI / 2), r() < 0.5 ? '#5e9a52' : '#6eaa5a'), x, y, z]);
+    }
     fB.add(compose(pads, true), BM.vc());
     fB.build(); pB.forEach((q) => q.build());
     floatGs.push(fg);

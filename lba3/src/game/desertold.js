@@ -30,6 +30,7 @@ import { fitAdd } from './worldfit.js';
 import { roomOcc, occCollider } from './roomocc.js';
 import { D73, HACIENDA } from './desert73.js';   // (DESERT-73, ?desert73=new: the Hacienda)
 import { rng, smoothstep } from '../engine/math.js';
+import { SWEEP318, alt, FACE, parapetWalls } from '../engine/sweep318.js';
 
 // ------------------------------------------------------------------ the places (local metres, desert.js's frame)
 // the School's mask (body 43): its centre, and the way it faces (east, +x: the hall and the plaza lie south and east of it)
@@ -150,7 +151,7 @@ export function buildOldPlaces(C) {
     const add = (geo, mat, lx, y, lz, yaw = 0) => { const [x, z] = at(lx, lz); B.add(geo, mat, x, y, z, 0, o.ry + yaw, 0); };
     const piece = (side, u, v, geo, mat, y) => { const S = SIDE[side], [lx, lz] = S.at(b, u, v); add(geo, mat, lx, y, lz, S.yaw); };
     add(bbox(o.w, gy + o.h - low, o.d, 0.22, 2.2), wall, 0, (gy + o.h + low) / 2, 0);
-    for (const [px, pz, pw, pd] of [[0, o.d / 2 - 0.12, o.w, 0.24], [0, -o.d / 2 + 0.12, o.w, 0.24], [o.w / 2 - 0.12, 0, 0.24, o.d], [-o.w / 2 + 0.12, 0, 0.24, o.d]]) add(bbox(pw, 0.55, pd, 0.1, 2.2), wall, px, gy + o.h + 0.25, pz);
+    for (const [px, pz, pw, pd] of parapetWalls(o.w, o.d)) add(bbox(pw, 0.55, pd, 0.1, 2.2), wall, px, gy + o.h + 0.25, pz);
     add(bbox(o.w - 0.4, 0.1, o.d - 0.4, 0, 2), M.roof, 0, gy + o.h + 0.02, 0);
     // (DESERT-ART 1, CURATOR-27a: no Pueblo roof beams; S40 (body 24) carries two small five-sided domes on its front
     //  parapet, as the original's; in the wall's plaster, so no draw call is added)
@@ -289,7 +290,8 @@ export function buildOldPlaces(C) {
       //  the first, dropped into the gap and met the second 0.68 m up; the bridge was one-way, down only. Now five
       //  touching steps of 0.42 m, six rises of ~0.17 m from the plaza up to the deck, between the stair's side walls)
       for (let k = 0; k < 5; k++) { const sy = y - ((k + 1) * (y - pg)) / 6, sx = x1 + 0.1 + 0.21 + k * 0.42; B.add(bbox(0.42, sy - pg + 0.3, 2.6, 0, 1), M.stone, sx, (sy + pg - 0.3) / 2, cz); col({ type: 'box', x: sx, z: cz, hw: 0.28, hd: 1.3, top: sy }); }   // (the colliders overlap by 0.14 m: the ground under the feet is read 5 cm inside a brick's edge, and touching bricks left a crack he fell into)
-      B.add(bbox(2.4, 0.5, 0.26, 0, 1), M.stone, x1 + 1.0, y - 0.1, cz + 1.17); B.add(bbox(2.4, 0.5, 0.26, 0, 1), M.stone, x1 + 1.0, y - 0.1, cz - 1.17);
+      // (SWEEP-318: the stair's side walls had their outer faces in the deck's, the steps' and the parapets' side planes; 3 mm out)
+      { const e = SWEEP318 ? FACE : 0; B.add(bbox(2.4, 0.5, 0.26, 0, 1), M.stone, x1 + 1.0, y - 0.1, cz + 1.17 + e); B.add(bbox(2.4, 0.5, 0.26, 0, 1), M.stone, x1 + 1.0, y - 0.1, cz - 1.17 - e); }
     }
     // the plaza: low tiled walls along its east edge, a palm, the signpost; two horned pillars flanking the bridge's foot
     { const P = PLAZA; for (let z = P.z0 + 1.4; z < P.z1 - 1.0; z += 2.8) { const g2 = H(P.x1, z); B.add(bbox(0.3, 0.9, 2.6, 0.04, 1.5), M.stone, P.x1, g2 + 0.3, z); B.add(bbox(0.42, 0.1, 2.7, 0, 1), M.blue, P.x1, g2 + 0.78, z); col({ type: 'box', x: P.x1, z, hw: 0.2, hd: 1.3, top: g2 + 0.8, noStand: true, seeThrough: true }); } }
@@ -298,7 +300,7 @@ export function buildOldPlaces(C) {
     // a stone stair from the plaza (0.3) up to the rim walk (2.3) at the plaza's south-east corner
     // (OVERLAP-SWEEP: each step at least 2 cm over the highest sand under its tread, never lower than the one before: on the
     //  slope's bulge the even rise left three treads up to 24 cm under the sand)
-    { const sx = -56.2, z0 = PLAZA.z1, top0 = H(sx, z0 + 2.6), bot = H(sx, z0 - 1.2), n = 5; let prev = bot; for (let k = 0; k < n; k++) { const zz = z0 - 0.3 + k * 0.5; let gm = -Infinity; for (const dx of [-1.15, 0, 1.15]) for (const dz of [-0.25, 0.25]) gm = Math.max(gm, H(sx + dx, zz + dz)); const y = prev = Math.max(prev, bot + (top0 - bot) * (k + 1) / n, gm + 0.02); B.add(bbox(2.4, y - bot + 0.4, 0.52, 0, 1), M.stone, sx, (y + bot - 0.4) / 2, zz); col({ type: 'box', x: sx, z: zz, hw: 1.2, hd: 0.26, top: y }); } }
+    { const sx = -56.2, z0 = PLAZA.z1, top0 = H(sx, z0 + 2.6), bot = H(sx, z0 - 1.2), n = 5; let prev = bot; for (let k = 0; k < n; k++) { const zz = z0 - 0.3 + k * 0.5; let gm = -Infinity; for (const dx of [-1.15, 0, 1.15]) for (const dz of [-0.25, 0.25]) gm = Math.max(gm, H(sx + dx, zz + dz)); const y = prev = Math.max(prev, bot + (top0 - bot) * (k + 1) / n, gm + 0.02); B.add(bbox(2.4, y - bot + 0.4, 0.52, 0, 1), M.stone, sx, (y + bot - 0.4) / 2, zz, 0, 0, 0, alt(k, 2.4), 1, 1); col({ type: 'box', x: sx, z: zz, hw: 1.2, hd: 0.26, top: y }); } }
 
     // ---- the great hall in the pool: a stepped plinth rising out of the water, stone walls, a crenellated roof, the
     //      Moorish arched doorway on the north side opening onto the rim walk (shut), slit windows, a corner stair turret
@@ -312,7 +314,7 @@ export function buildOldPlaces(C) {
       // merlons round the roof
       for (const [side, n] of [['front', 6], ['back', 6], ['left', 4], ['right', 4]]) {
         const S2 = SIDE[side], half = S2.half(Hh);
-        for (let i = 0; i < n; i++) { const u = -half + 0.45 + (i / (n - 1)) * (2 * half - 0.9), [lx, lz] = S2.at(Hh, u, -0.2); B.add(bbox(0.8, 0.8, 0.4, 0.05, 1), M.stone, Hh.x + lx, roofTop - 0.4 + 0.25, Hh.z + lz, 0, S2.yaw, 0); }
+        for (let i = 0; i < n; i++) { const u = -half + 0.45 + (i / (n - 1)) * (2 * half - 0.9), [lx, lz] = S2.at(Hh, u, -0.2); const k = side === 'left' || side === 'right' ? 1 : 0; B.add(bbox(0.8, 0.8, 0.4, 0.05, 1), M.stone, Hh.x + lx, roofTop - 0.4 + 0.25, Hh.z + lz, 0, S2.yaw, 0, alt(k, 0.8), alt(k, 0.8), alt(k, 0.4)); }   // (SWEEP-318: the corner merlons of two sides cross; the side ones 3 mm proud every way)
       }
       // the doorway: the dark reveal, the shut leaf, the blue tiled surround with its orange edge; a star window over it
       const hw = 1.0, sp = 2.1, dz0 = Hh.z - Hh.d / 2;
@@ -383,7 +385,7 @@ export function buildOldPlaces(C) {
     for (const zz of [-2.2, 0, 2.2]) B.add(bbox(0.08, 1.1, 0.3, 0, 1), M.dark, T.x - T.w / 2 - 0.01, gy + T.h * 0.55 + 1.9, T.z + zz);
     B.add(bbox(0.3, 2.1, 1.2, 0, 1), M.dark, T.x - T.w / 2 + 0.1, gy + 1.05, T.z - 1.5);
     B.add(bbox(0.08, 2.0, 1.1, 0, TILE.planks), M.darkWood, T.x - T.w / 2 - 0.02, gy + 1.0, T.z - 1.5);
-    B.add(bbox(0.3, 0.26, 1.6, 0, 1), M.grey, T.x - T.w / 2 - 0.05, gy + 2.22, T.z - 1.5);
+    B.add(bbox(0.3, 0.26, 1.6, 0, 1), M.grey, T.x - T.w / 2 - 0.05, gy + 2.22, T.z - 1.5, 0, 0, 0, SWEEP318 ? (0.3 + 2 * FACE) / 0.3 : 1, 1, 1);   // (SWEEP-318: the lintel's faces were in the jambs' faces: FACE proud)
     for (const s of [-1, 1]) B.add(bbox(0.3, 2.3, 0.26, 0, 1), M.grey, T.x - T.w / 2 - 0.05, gy + 1.1, T.z - 1.5 + s * 0.72);
     B.add(bbox(0.9, 0.5, 1.9, 0, 1), M.stone, T.x - T.w / 2 - 0.4, gy - 0.23, T.z - 1.5);   // (P113 sweep: its top at the door's foot, 2 cm up — it stood 11 cm over the leaf's foot — and its own foot 0.48 m down, the sand falls away before it)
     col({ type: 'box', x: T.x - T.w / 2 - 0.4, z: T.z - 1.5, hw: 0.45, hd: 0.95, top: gy + 0.02, seeThrough: true });   // (and walked on: the sand under it up to 0.3 m lower)
@@ -429,7 +431,7 @@ export function buildOldPlaces(C) {
     B.add(bbox(2.0, 0.26, 0.5, 0, 1), M.stone, dx, g + 2.42, dz, 0, S.ry, 0);
     for (const s2 of [-1, 1]) { const [jx, jz] = f(s2 * 0.92, 1.4); B.add(bbox(0.26, 2.4, 0.46, 0, 1), M.stone, jx, g + 1.2, jz, 0, S.ry, 0); }
     { const [lx, lz] = f(0, 1.5); B.add(bbox(1.5, 2.2, 0.08, 0, TILE.planks), M.darkWood, lx, g + 1.1, lz, 0, S.ry, 0); }
-    { const [sx, sz] = f(0, 1.56); B.add(cached('w80d-star', () => new THREE.CircleGeometry(0.22, 5)), pm('#bff4ff', 0.4, { emissive: '#40a0d0', emissiveIntensity: 1.0 }), sx, g + 1.75, sz, 0, S.ry, 0); }
+    { const [sx, sz] = f(0, SWEEP318 ? 1.56 + FACE : 1.56); B.add(cached('w80d-star', () => new THREE.CircleGeometry(0.22, 5)), pm('#bff4ff', 0.4, { emissive: '#40a0d0', emissiveIntensity: 1.0 }), sx, g + 1.75, sz, 0, S.ry, 0); }
     // (P113's door sweep, tests/door-levels.mjs: the step's top stood 0.17 m over the door's foot, the leaf's lowest 17 cm
     //  inside it; its top now 2 cm over the door's foot and the ground before it)
     { const [px, pz] = f(0, 2.1); B.add(bbox(2.6, 0.3, 1.4, 0.06, 1.5), M.stone, px, g - 0.13, pz, 0, S.ry, 0); col({ type: 'box', x: px, z: pz, hw: 1.3, hd: 0.7, rot: S.ry, top: g + 0.02 }); }
