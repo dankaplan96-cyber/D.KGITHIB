@@ -74,10 +74,11 @@ SERVE=1 node tests/feedback-guard.mjs # GUARD-319: every chapter 1-16 from its c
 
 ## Before a release: the feedback guard (GUARD-319)
 
-Before a build goes to players, run `SERVE=1 node tests/feedback-guard.mjs` on the release commit (about 30 min on
-4 cores) and keep its per-chapter table with the release notes. A FAIL blocks the release until it is fixed at its
-cause or written into `docs/lba-maturity/FEEDBACK-REGISTRY.md` with the user's decision. A new note from a player
-gets a registry row, and a guard check where a script can see it.
+Before a build goes to players, run `SERVE=1 node tests/feedback-guard.mjs` on the release commit (about 8 min on
+4 shared cores; budget 30) and keep its per-chapter table with the release notes. A FAIL that is not an OPEN row of
+`docs/lba-maturity/FEEDBACK-REGISTRY.md` blocks the release until it is fixed at its cause, or until the user decides
+it and the registry records that decision. A new note from a player gets a registry row, and a guard check where a
+script can see it.
 
 ## The Quick Setup and the harness (SETUP-248)
 

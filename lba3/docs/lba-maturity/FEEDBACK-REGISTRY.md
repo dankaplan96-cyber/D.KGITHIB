@@ -151,7 +151,7 @@ Many of the FIXED-NOT-GUARDED rows are looks or sounds, which need eyes or ears 
 | 80 | 1.12 · user | The ticket kiosk's awning meets his head | kiosks 35 cm taller (`citydress.js:124`), every kiosk | GAME-WIDE (kiosks) | none | FIXED-NOT-GUARDED |
 | 81 | 1.12 · user | A Zeelich hooded head; the floating isle | CHARS-276 cloth hood; ORDER-105 | SPOT | pictures | FIXED-NOT-GUARDED (a look) |
 | 82 | 2.12 · user | Doran asleep at the pier turns to Twinsen | sleepers keep still, LBA1's Zzz | GAME-WIDE (sleepers) | none | FIXED-NOT-GUARDED |
-| 83 | 2.12, 3.12 · user (photos) | Street lamps lit by day ("again a lamp lit in the morning") | LAMPDAY-289 `src/engine/lightlamps.js:91`; LAMPS-315 `:96`, `off315` `:458` (`?lamps315=old`, `?lampday289=old`) | GAME-WIDE (every open-air lamp, builders' lights adopted); generalised here, row 113 | **feedback-guard LAMPS**: an open census at noon in every chapter's open air (chapters 2-13). Re-proved: with `QUERY=lamps315=old` chapter 2 FAILS (the square's builder lights at 6 and 14.4, the harbour's and the spaceport's warm glass); with the defaults it passes | FIXED+GUARDED |
+| 83 | 2.12, 3.12 · user (photos) | Street lamps lit by day ("again a lamp lit in the morning") | LAMPDAY-289 `src/engine/lightlamps.js:94`; LAMPS-315 `:109`, `off315` `:473` (`?lamps315=old`, `?lampday289=old`) | GAME-WIDE (every open-air lamp, builders' lights adopted); generalised here, row 113 | **feedback-guard LAMPS**: an open census at noon in every chapter's open air (chapters 2-13). Re-proved: with `QUERY=lamps315=old` chapter 2 FAILS (the square's builder lights at 6 and 14.4, the harbour's and the spaceport's warm glass); with the defaults it passes | FIXED+GUARDED |
 | 84 | 2.12 · user | Chapter 1's third crystal not hit; a save before Sendell's call lost the chapter | `src/game/interiors.js:1195`, `story/prologue.js:1168`, `wellworks.js:16` (`?ch1291=old`) | SPOT | `well-71.mjs` 31/31, `chapter1.mjs` 36/36 | FIXED+GUARDED · the save-mid-scene part: plan P-A |
 | 85 | 2.12 · user | Mira's hands small; the people's outline | HANDS-292 (`?hands292=old`), CONTOUR-293 (`?contour293=old`) | GAME-WIDE (that family; every outline) | pictures | FIXED-NOT-GUARDED (a look, the user's picks) |
 | 86 | 2.12, 3.12 · user | Striped flicker in the house; window light on the rug | STRIPES-314 (`src/engine/lightspec.js:394`, `?stripes314=old`) | GAME-WIDE | — | in SWEEP-318 |
@@ -186,7 +186,7 @@ Many of the FIXED-NOT-GUARDED rows are looks or sounds, which need eyes or ears 
 | 110 | Chapter 2 start, Citadel, by the house at (-68.7, 11) | A wedge: an inner corner of 20° between a house wall (box 3.15 × 2.45) and a street tub (`citydress.js:108`, a `block` cylinder of r 0.82 standing 0.63 m high) at (-66.31, 14.11). He is held there, and a 30° turn does not free him. Two NOTCHES-275 `fill` boxes already stand in it, so the chamfers tried this corner and did not clear it. The full Citadel sweep never sampled this spot: its grid starts from the spawn, and this patch's grid starts from the chapter's start | `SERVE=1 ONLY=citadel AT=-62.6,11.0 MAXR=7 SAMPLESMAX=20000 node tests/stuck-sweep.mjs`: FAIL, 1 new notch (held, 20°, 0 trapped). Automated runtime only (SwiftShader) | the pattern is GAME-WIDE: citydress places a piece with a clearance of only 0.1 m (`citydress.js:73` `clearOfColliders(x, z, rad)`, the radius padded by 0.1 at `:95`), so a gap narrower than Twinsen can remain against any wall | OPEN. It is not added to the known list here; that is the coordinator's call. Plan P-G |
 | 111 | Chapter 7 start (`base-10`), the Hamalayi observatory, (4336.73, -34.83) | A gap narrower than him with floor beyond (34°, "through", not held) between a pillar (box 0.45 × 0.45) and a post (cyl r 0.20). It is the mirror twin of a known open notch at (4331.24, -34.8), which is listed as "measured, not yet fixed". The new-game sweep never reached this side | `SERVE=1 SAVE=base-10 ONLY=hamalayi AT=4334,-38,21.84 MAXR=7 SAMPLESMAX=20000 node tests/stuck-sweep.mjs`: FAIL, 1 new notch. Automated runtime only (SwiftShader) | SPOT (the same class as the listed twin) | OPEN: fix both at the observatory's posts, or list it with its twin (the coordinator's call) |
 | 112 | Chapter 1 (`base-01`), the well's far bank | Three new notches in the state chapter 1's save holds (the bridge and arch open): (1087.06, 6.28) 8° held and through, between a 4.1 m wall box and a NOTCHES-275 chamfer; (1108.75, 6.8) 2° held, between the 17 m side wall and a chamfer; (1098.66, 6.01) 24° held and through, between a plinth cyl r 0.68 and a 1.2 × 4.97 box. They mirror known open notches on the near bank (z -5.6 to -6.8). The full sweep runs a new game's well, where the far bank is shut | `SERVE=1 SAVE=base-01 ONLY=well SAMPLESMAX=20000 node tests/stuck-sweep.mjs`: FAIL, 3 new notches, 0 trapped | SPOT (the well); the gap is in the sweep: it covers a new game's states only | OPEN. Plan: the stuck sweep is run once per campaign fixture as well (`SAVE=base-NN`); then fix or list these three with their twins |
-| 113 | Chapters 6-7 (`base-09`, `base-10`), the Hamalayi rope lift | The winch line's three lamps glowed at noon (emissive 1.25, amber): `winchline.js:169` writes the glass's strength every frame for its swing flicker, after the lamp rule has dimmed it for the hour. This is the user's "a lamp lit in the morning" again, in another region | Found by feedback-guard LAMPS (chapters 6 and 7 FAIL) | **GAME-WIDE fix at the cause**, `src/engine/lightlamps.js` `hourly319` (`?guard319=old`): once the rule sees a builder write a lamp glass's strength, every later write goes through the hour, for any builder in any area | FIXED+GUARDED, re-proved: chapter 6 LAMPS FAILS with `QUERY=guard319=old`, PASSES with the defaults (chapters 6 and 7). A picture of the lamps at dusk and night is not checked |
+| 113 | Chapters 6-7 (`base-09`, `base-10`), the Hamalayi rope lift | The winch line's three lamps glowed at noon (emissive 1.25, amber): `winchline.js:169` writes the glass's strength every frame for its swing flicker, after the lamp rule has dimmed it for the hour. This is the user's "a lamp lit in the morning" again, in another region | Found by feedback-guard LAMPS (chapters 6 and 7 FAIL) | **GAME-WIDE fix at the cause**, `src/engine/lightlamps.js:137` `hourly319` (`?guard319=old`): once the rule sees a builder write a lamp glass's strength, every later write goes through the hour, for any builder in any area | FIXED+GUARDED, re-proved: chapter 6 LAMPS FAILS with `QUERY=guard319=old`, PASSES with the defaults (chapters 6 and 7). A picture of the lamps at dusk and night is not checked |
 
 ## Plans for the SPOT fixes whose pattern can recur
 
@@ -227,30 +227,31 @@ Many of the FIXED-NOT-GUARDED rows are looks or sounds, which need eyes or ears 
 
 ## The guard's verdict per chapter
 
-`SERVE=1 node tests/feedback-guard.mjs`, all 16 chapters in one page, 448 s on 4 shared cores (SwiftShader), at
-7397037d with the defaults. Automated runtime only (SwiftShader). N/A is not a pass. The reason is printed with each N/A.
+`SERVE=1 node tests/feedback-guard.mjs`, all 16 chapters in one page, 433 s on 4 shared cores (SwiftShader), at
+the commit that adds this table, with the defaults. Automated runtime only (SwiftShader). N/A is not a pass. The reason is printed with each N/A.
 
 | ch | key | MENU | EN | TALKSIL | EPICK | LAMPS | WALK | TALKS | TROUGH | STUCK |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 1 | well | PASS | PASS | PASS | N/A | N/A (a room) | N/A | PASS | N/A | **FAIL** (row 112) |
 | 2 | project | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | **FAIL** (row 110) |
-| 3 | zeelich | PASS | PASS | PASS | N/A | PASS | PASS | PASS | PASS | PASS |
+| 3 | zeelich | PASS | PASS | PASS | N/A | PASS | PASS | PASS | N/A | PASS |
 | 4 | dig | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | 5 | steam | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | 6 | pass | PASS | PASS | PASS | N/A | PASS (FAIL before row 113) | PASS | PASS | PASS | PASS |
 | 7 | observatory | PASS | PASS | PASS | N/A | PASS (FAIL before row 113) | PASS | PASS | PASS | **FAIL** (row 111) |
 | 8 | evacuation | PASS | PASS | PASS | N/A | PASS | N/A | PASS | PASS | PASS |
-| 9 | council | PASS | PASS | PASS | N/A | PASS | PASS | PASS | PASS | PASS |
+| 9 | council | PASS | PASS | PASS | N/A | PASS | PASS | PASS | N/A | PASS |
 | 10 | throttle (staged) | PASS | PASS | PASS | N/A | PASS | PASS | PASS | PASS | **FAIL** (row 110, the same corner) |
 | 11 | ballastra (staged) | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| 12 | balances (staged) | PASS | PASS | PASS | N/A | PASS | N/A | PASS | PASS | PASS |
-| 13 | survey (staged) | PASS | PASS | PASS | N/A | PASS | N/A | PASS | PASS | PASS |
+| 12 | balances (staged) | PASS | PASS | PASS | N/A | PASS | N/A | PASS | N/A | PASS |
+| 13 | survey (staged) | PASS | PASS | PASS | N/A | PASS | N/A | PASS | N/A | PASS |
 | 14 | network | PASS | PASS | PASS | N/A | N/A (a room) | N/A | PASS | N/A | PASS |
 | 15 | shell | PASS | PASS | PASS | N/A | N/A (a room) | N/A | PASS | N/A | PASS |
 | 16 | core | PASS | PASS | PASS | N/A | N/A (a room) | N/A | PASS | N/A | PASS |
 
-113 passed, 4 failed. The 4 FAILs are the three OPEN wedges the guard found (rows 110-112). None is a regression of a
-fixed note. No check disturbed the game, and no click had to be forced.
+109 passed, 4 failed. The 4 FAILs are the three OPEN wedges the guard found (rows 110-112). None is a regression of a
+fixed note. No check disturbed the game, and no click had to be forced. LAMPS also asks that lamps are lit at night;
+in chapters 6 and 7 the night's lamp glass is the same with and without `guard319=old`.
 
 **Old against new, where behaviour changed** (each run narrowly, one browser at a time):
 
@@ -264,7 +265,11 @@ fixed note. No check disturbed the game, and no click had to be forced.
 **What the checks reach, and what they do not:**
 - **EPICK** finds an objective star's thing in reach only in chapters 2, 4, 5 and 11. In chapter 11, the ranking alone
   would have picked wrong at 3 spots, and the facing pick took the right one at all of them.
-- **LAMPS** and **TROUGH** run only in the open air (chapters 2-13). WALK needs at least 2 residents near him.
+  - Elsewhere the fixture's one star marks a way out of the area (the marker's `edge`), with nothing to press E on, or
+    there is no star in the room.
+  - The rows 1, 26 and 68 rest on their own suites.
+- **LAMPS** and **TROUGH** run only in the open air (chapters 2-13). TROUGH is N/A where no brick has land a step up
+  beyond it (chapters 3, 9, 12, 13). WALK needs at least 2 residents near him.
 - **Chapters 10-13** have no campaign fixture. They are staged by the exp-* suites' flags:
   - chapter 11 at its start in Citadel, before the trip out;
   - chapter 12 after Tessa's opening lines.

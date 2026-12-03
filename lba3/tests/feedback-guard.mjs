@@ -26,7 +26,8 @@
 //   LAMPS    P252/LAMPDAY-289/LAMPS-315 (the user's "a lamp lit in the morning"): outdoors, the sky pinned at noon,
 //            an open census (not the rule's own tags): no light of the light pool lit except DAYLIT's (each with why);
 //            no glow the lamp scan found (e289) whose colour as made is a lamp's (warm, amber, pink, a globe's blue)
-//            still glowing; no halos / pools / far pools. Cyan, red and green glows are listed, not judged. N/A in a room
+//            still glowing; no halos / pools / far pools; and at night lights and lamp glass lit. Cyan, red and green
+//            glows are listed, not judged. N/A in a room
 //   WALK     WALK-298 (Peto, "the elephant started shaking fast"): 20 s of free play; residents near another
 //            resident never swing back and forth quickly (the walk298 town rule: no quick back-and-forth of 8° or more)
 //   TALKS    P152 (a talk with an absent speaker): no "[talk]" absent-speaker line logged while the chapter is checked
@@ -177,7 +178,7 @@ const cEPick = () => ev(() => {
   try {
   const here = { x: h.pos.x, z: h.pos.z, y: h.pos.y, a: h.angle };
   const stars = G.story.markers().filter((m) => m.kind === 'star' && Math.hypot(m.x - here.x, m.z - here.z) < 260);
-  const res = { stars: stars.length, spots: 0, before: 0, after: 0, cases: [] };
+  const res = { stars: stars.length, edges: stars.filter((m) => m.edge).length, spots: 0, before: 0, after: 0, cases: [] };
   for (const m of stars) for (const r of [1.0, 1.6, 2.2]) for (let k = 0; k < 16; k++) {
     const a = (k / 16) * Math.PI * 2, x = m.x + Math.sin(a) * r, z = m.z + Math.cos(a) * r;
     h.pos.set(x, G.physics.groundAt(x, z, here.y + 1), z); h.angle = Math.atan2(m.x - x, m.z - z); h.onGround = true;
@@ -383,14 +384,15 @@ for (const c of CH.filter((c) => WANT.includes(c.n))) {
     if (on('EN')) row(c, 'EN', m.en && !m.en.he.length && m.en.lang === 'en' && m.en.n > 0 ? 'PASS' : 'FAIL', m.en);
   });
   await guard(c, 'TALKSIL', async () => { const r = await cTalkSil(); if (r.na) row(c, 'TALKSIL', 'N/A', r.na); else row(c, 'TALKSIL', r.play0 && !r.dialog && !r.cutscene && !r.shop && r.play1 ? 'PASS' : 'FAIL', r); });
-  await guard(c, 'EPICK', async () => { const r = await cEPick(); if (!r.spots) row(c, 'EPICK', 'N/A', `no objective star's thing in reach here (${r.stars} star(s) within 260 m)`); else row(c, 'EPICK', r.after === 0 ? 'PASS' : 'FAIL', r); });
+  await guard(c, 'EPICK', async () => { const r = await cEPick(); if (!r.spots) row(c, 'EPICK', 'N/A', `no objective star's thing in reach here (${r.stars} star(s) within 260 m${r.edges ? `, ${r.edges} of them marking a way out of the area, nothing to press E on` : ''})`); else row(c, 'EPICK', r.after === 0 ? 'PASS' : 'FAIL', r); });
   await guard(c, 'LAMPS', async () => {
     const r = await cLamps();
     if (r.na) row(c, 'LAMPS', 'N/A', r.na);
-    else row(c, 'LAMPS', !r.noon.lit.length && !r.noon.glass.length && !r.noon.shown.length ? 'PASS' : 'FAIL', { area: r.area, noonLit: r.noon.lit.slice(0, 6), noonGlass: r.noon.glass.slice(0, 6), noonShown: r.noon.shown, keptByDay: r.noon.kept, otherGlows: r.noon.other.slice(0, 4), lampGlass: r.noon.lampGlass, night: r.night });
+    // (and lit at night: a rule that put every lamp out would pass at noon)
+    else row(c, 'LAMPS', !r.noon.lit.length && !r.noon.glass.length && !r.noon.shown.length && r.night.lit > 0 && r.night.glass > 0 ? 'PASS' : 'FAIL', { area: r.area, noonLit: r.noon.lit.slice(0, 6), noonGlass: r.noon.glass.slice(0, 6), noonShown: r.noon.shown, keptByDay: r.noon.kept, otherGlows: r.noon.other.slice(0, 4), lampGlass: r.noon.lampGlass, night: r.night });
   });
   await guard(c, 'WALK', async () => { const r = await cWalk(WALKS); if (r.na) row(c, 'WALK', 'N/A', r.na); else row(c, 'WALK', r.big === 0 ? 'PASS' : 'FAIL', r); });
-  await guard(c, 'TROUGH', async () => { const r = await cTrough(); if (r.na) row(c, 'TROUGH', 'N/A', r.na); else row(c, 'TROUGH', r.found === 0 ? 'PASS' : 'FAIL', r); });
+  await guard(c, 'TROUGH', async () => { const r = await cTrough(); if (r.na) row(c, 'TROUGH', 'N/A', r.na); else if (!r.edges) row(c, 'TROUGH', 'N/A', `no brick edge with land a step up beyond it here (${r.boxes} boxes)`); else row(c, 'TROUGH', r.found === 0 ? 'PASS' : 'FAIL', r); });
   await guard(c, 'STUCK', async () => {
     const r = await cStuck(STUCKMS);
     const errs = r.runs.filter((x) => x.err).map((x) => x.err);

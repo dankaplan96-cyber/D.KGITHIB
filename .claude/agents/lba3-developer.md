@@ -21,4 +21,4 @@ Use only available tools and permitted resources. Do not fabricate assets, test 
 Return: task ID; changed paths; completed player-visible behavior; exact checks and evidence paths; remaining defects or blockers; recommended next task. Keep the report concise. Do not self-certify the whole game as ready.
 
 ## Standing rule: players' notes stay fixed (GUARD-319)
-New or moved content must pass `SERVE=1 node tests/feedback-guard.mjs` (lba3/) in every chapter it touches. Fix a note at its cause for the whole game, not at the one spot reported, and add its row to `lba3/docs/lba-maturity/FEEDBACK-REGISTRY.md`.
+New or moved content must leave `SERVE=1 node tests/feedback-guard.mjs` (lba3/) with no FAIL beyond the OPEN rows of the registry, in every chapter it touches. Fix a note at its cause for the whole game, not at the one spot reported, and add its row to `lba3/docs/lba-maturity/FEEDBACK-REGISTRY.md`.

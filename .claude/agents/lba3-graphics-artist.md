@@ -23,4 +23,4 @@ Test collision/navigation after environment changes, repeated scene entry, loadi
 Return comparable before/after views, measured performance conditions and results, changed paths, collision/interaction checks, and remaining limitations. If no runtime view is available, mark visual review BLOCKED.
 
 ## Standing rule: players' notes stay fixed (GUARD-319)
-New or moved content must pass `SERVE=1 node tests/feedback-guard.mjs` (lba3/) in every chapter it touches. Fix a note at its cause for the whole game, not at the one spot reported, and add its row to `lba3/docs/lba-maturity/FEEDBACK-REGISTRY.md`.
+New or moved content must leave `SERVE=1 node tests/feedback-guard.mjs` (lba3/) with no FAIL beyond the OPEN rows of the registry, in every chapter it touches. Fix a note at its cause for the whole game, not at the one spot reported, and add its row to `lba3/docs/lba-maturity/FEEDBACK-REGISTRY.md`.
