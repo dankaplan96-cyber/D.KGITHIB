@@ -68,6 +68,9 @@ const ZPORT_OLD = { x0: -14, x1: 6, z0: 33, z1: 51, bridge: { x: -4, z0: 26.0, z
 // (PORT-312: the pad and the deck's south end 4 m further out, so the strip from the gate to the hull is about 7 m wide,
 //  Citadel's; he still lands 1.4 m before the gate, facing it. ?port312=old: ZPORT_OLD)
 const ZPORT = PORT312 ? { ...ZPORT_OLD, z1: ZPORT_OLD.z1 + PORT312_DZ, pad: { x: -4, z: ZPORT_OLD.pad.z + PORT312_DZ } } : ZPORT_OLD;
+// (PORT-312: the arrival film's step-off starts 5.1 m from the pad's middle, at the drawn hull's rim, as it did with the
+//  pad at z 44 (1.5 m behind the landing): travelfilm.js arriveFilm, the point's stepOff. ?port312=old: none, 1.5 m)
+const ZPORT_STEPOFF = PORT312 ? +(ZPORT.pad.z - ZPORT.land - 5.1).toFixed(2) : undefined;
 // (HARBOUR-ONE: the Citadel ferry board faces east, toward the quay and the way from town, where the play camera looks
 // from: facing the pier, only its blank back was ever seen; same place, same collider (an unturned box))
 const CIT = { ferry: { x: -115.5, z: 43, board: [-112.2, 40.6, Math.PI / 2], land: { x: -113.6, z: 44.2, a: -Math.PI / 2 } },
@@ -145,7 +148,7 @@ export function buildTravel(game) {
   { const f = DES.ferry; pt('desert_ferry', { region: 'desert', mode: 'ferry', x: f.x, z: f.z, r: 3.4, landing: { ...DESERT_DOCK }, name: 'tr_desert_pier' }); }
   { const g = DES.glider; pt('desert_glider', { region: 'desert', mode: 'glider', x: g.x, z: g.z, r: 4.0, landing: g.land, name: 'tr_desert_field' }); }
   { const F = HAMALAYI_FIELD; pt('hamalayi_glider', { region: 'hamalayi', mode: 'glider', x: F.glider.x, z: F.glider.z, r: 4.5, landing: { ...F.landing }, name: 'tr_hamalayi_field' }); }
-  { const o = ZEELICH, p = ZPORT.pad; pt('zeelich_port', { region: 'zeelich', mode: 'ship', x: o.x + p.x, z: o.z + p.z, r: 6.4, landing: { x: o.x + p.x, z: o.z + ZPORT.land, a: Math.PI }, name: 'tr_zeelich_port' }); }
+  { const o = ZEELICH, p = ZPORT.pad; pt('zeelich_port', { region: 'zeelich', mode: 'ship', x: o.x + p.x, z: o.z + p.z, r: 6.4, landing: { x: o.x + p.x, z: o.z + ZPORT.land, a: Math.PI }, ...(ZPORT_STEPOFF ? { stepOff: ZPORT_STEPOFF } : {}), name: 'tr_zeelich_port' }); }
   later(pt('zeelich_shuttle', { region: 'zeelich', mode: 'shuttle', r: 5.0, name: 'isle_zeelich' }));
   // (EXP-2: Float Harbor's pad on Ballastra, the freighter's stop; its region is built when he first lands there)
   if (P68) pt('p68_pier', { region: 'p68', mode: 'ferry', x: P68_PIER.x, z: P68_PIER.z, r: 3.4, landing: { ...P68_PIER.landing }, name: 'tr_p68_pier' });   // (#68: Port-Belooga's pier)
@@ -275,8 +278,10 @@ export function travelRegion(game, id) {
       // (PORT-312: chapter 2's arrival, story/chapter2.js place: Doran and the guard who meets the ship stand a step
       //  before him either side, between him and the gate, facing him: the play and talk views from the deck behind him
       //  see all three faces, none of them in front of him; beside him on the strip they hid him from the talk shots
-      //  and stood in the way of the camera. null: their old places beside him)
-      flank: p === ZPORT_OLD ? null : { doran: { dx: -1.7, dz: -0.6 }, guard: { dx: 1.7, dz: -0.6 } },
+      //  and stood in the way of the camera. 2.1 m either side, not 1.7: at 1.7 the view held after the talks was the
+      //  guard's face over his shoulder, 4.2 m from him; at 2.1 it is the two-shot from behind him, about 6 m (staged
+      //  sweep, PORT-312.md). null: their old places beside him)
+      flank: p === ZPORT_OLD ? null : { doran: { dx: -2.1, dz: -0.6 }, guard: { dx: 2.1, dz: -0.6 } },
       airside: (x, z) => x > o.x + p.x0 && x < o.x + p.x1 && z > o.z + p.z0 - 0.5 && z < o.z + p.z1 + 0.5 && !inBlock(x - o.x, z - o.z),
       saneSpot: (at) => {
         if (!at || !Number.isFinite(at.x) || !Number.isFinite(at.z)) return at;
@@ -286,7 +291,7 @@ export function travelRegion(game, id) {
         if (!inBlock(at.x - o.x, at.z - o.z, 0.5)) return at;
         const q = zportSaneSpot({ x: at.x - o.x, z: at.z - o.z }); return { x: q.x + o.x, z: q.z + o.z, a: q.a };
       } };
-    pt('zeelich_port', { region: 'zeelich', mode: 'ship', x: Z.spaceport.pad.x, z: Z.spaceport.pad.z, r: 6.4, landing: Z.spaceport.landing, name: 'tr_zeelich_port' });
+    pt('zeelich_port', { region: 'zeelich', mode: 'ship', x: Z.spaceport.pad.x, z: Z.spaceport.pad.z, r: 6.4, landing: Z.spaceport.landing, ...(ZPORT_STEPOFF ? { stepOff: ZPORT_STEPOFF } : {}), name: 'tr_zeelich_port' });
     if (!Z.shuttlePad) drop('zeelich_shuttle');
     if (Z.shuttlePad) {
       const sp = Z.shuttlePad, cx = o.x, cz = o.z, a = Math.atan2(cx - sp.x, cz - sp.z);

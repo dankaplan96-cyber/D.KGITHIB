@@ -171,7 +171,8 @@ async function filmRun(tag, query) {
     }
   }
   const firstSeen = film.find((s) => s.vis);
-  const out = { f1, f2, n: film.length, firstSeen, last: film[film.length - 1], filmCam: film.find((s) => s.filmCam)?.filmCam };
+  // (every sample, for the strip (tools/port312-film-strip.py): film time, his body shown, where it is, from the pad's middle)
+  const out = { f1, f2, n: film.length, firstSeen, last: film[film.length - 1], filmCam: film.find((s) => s.filmCam)?.filmCam, samples: film.map((s) => [s.t, s.vis ? 1 : 0, s.toPad, s.st]) };
   console.log(tag, 'film', JSON.stringify(out));
   await browser.close();
   return out;
@@ -249,6 +250,9 @@ if (NEW && OLD) {
 if (FILM) {
   console.log('REPORT arrival film: where he is first seen stepping off, from the pad\'s middle (the drawn hull ~5.0 m):', JSON.stringify({ old: FILM.old?.firstSeen, new: FILM.new?.firstSeen }));
   check('the arrival film (Citadel → Zeelich by the pad\'s menu, films on) plays and ends in play on Zeelich\'s deck', FILM.new?.n > 4 && FILM.new.last?.st === 'play' && FILM.new.last?.room === 'zeelich', FILM.new);
+  // (added with the step-off fix: he is first seen at the ship, not out on the open deck. The drawn hull is about 5.0 m
+  //  round the pad's middle; samples are 0.25 s apart, so the first one may be up to 0.4 m into his walk)
+  check(`the arrival film: he is first seen stepping off at the ship's rim, ${FILM.new?.firstSeen?.toPad} m from the pad's middle (<= 5.6; ?port312=old ${FILM.old?.firstSeen?.toPad} m), and the film ends with him on the landing`, FILM.new?.firstSeen?.toPad != null && FILM.new.firstSeen.toPad <= 5.6 && FILM.new.last?.toPad != null && Math.abs(FILM.new.last.toPad - FILM.old.last.toPad - 4) < 0.6, { new: FILM.new?.firstSeen, old: FILM.old?.firstSeen, lastNew: FILM.new?.last?.toPad, lastOld: FILM.old?.last?.toPad });
 }
 if (GEO) check('geometry as built (a fresh page per flag): the Zeelich group has the same meshes (each one\'s path and triangles) and triangles as ?port312=old', GEO.new.meshes === GEO.old.meshes && GEO.new.tris === GEO.old.tris && JSON.stringify(GEO.new.list) === JSON.stringify(GEO.old.list), { old: [GEO.old.meshes, GEO.old.tris], new: [GEO.new.meshes, GEO.new.tris] });
 if (SAVES) for (const r of SAVES) check(`old save on the old deck at (${r.save}) → Continue: in play on Zeelich, on the floor, airside, out of the ship's collider (${r.dPad} m from the pad's middle, collider ${r.shipR})`, r.state === 'play' && r.room === 'zeelich' && r.onFloor && r.airside && r.dPad > r.shipR + 0.2, r);
