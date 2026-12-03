@@ -1,88 +1,95 @@
 # NODE-308: the well's third crystal "did not wake", and no sign of a miss
 
 **The report:** ORDER-110 (`docs/lba-maturity/CH1-HAND-110.md` on `local/order-110`). On the test machine (GTX 1050), with
-the crystals thrown at in the order 2 → 0 → 1, 1 run in 5 woke only two of them. The third throw, at crystal 1, came from
+the crystals thrown at in the order 2 → 0 → 1, 1 run in 5 woke only two of them. The third throw was at crystal 1, from
 around the recess's spot (7.4, -4.6). The objective read "Wake the three dark crystals 2/3", and the player got no sign
 that anything had gone wrong.
 
-**Base:** `ccr-c1c2c4b9-dep6ed` at 9ca28660. **Escape:** `?node308=old` restores both parts of the old behaviour.
+**Base:** `ccr-c1c2c4b9-dep6ed` at 9ca28660. **Escape:** `?node308=old` brings back all three behaviours as they were.
 
-## The cause: the press was dropped, so there was no throw
+## Findings
 
-The ball did not miss. The F press threw nothing.
+The ball did not miss: the third press threw nothing. Two separate causes can swallow a press. A is the likely cause of
+the report; B was found along the way.
 
-- `src/game/combat.js`, `HeroCombat.update` (base lines 461-465): while a throw is still in its animation, the method
-  returns before it reads the ball key (base lines 470-476). That covers the 0.20 s follow-through after the ball leaves
-  the hand, from 0.16 s to 0.36 s after the press. An F press in that window was lost: no throw and no "not ready" sound.
-- From the recess, crystal 0 is about 1.6–2 m away. The ball's flight there (0.12 s), the hit (0.07 s) and the return take
-  less time than the arm's follow-through. So the ball is back in hand while the arm is still finishing.
-- A player who turns to the next crystal and presses again at once lands in that window. In the order 2 → 0 → 1, the throw
-  that follows crystal 0 is the third one.
-- The attack button (K, with the ball equipped) already had a 0.22 s press buffer (`COMBAT.buffer`). From the same spot
-  it woke all three. Only the ball key had no memory.
+### A. His line on the lean took the press (the likely cause of the report)
+- **The code:** `story/well71.js`. His line "(Every crystal down here leans toward that pipe…)" (`w71_lean`) opens on its
+  own in the middle of the first low water, 0.8 s into it, wherever he is east of the stepping stones. It does not wait for
+  anything he is doing.
+- **How it plays out:** if he is throwing at the crystals at that moment, the line opens between two throws. The next F
+  press meets a dialogue, so nothing is thrown.
+- **The probe:** staged, base build, keys only: P.face by the arrow keys, F tapped, the game stepped at 1/30 s.
+  - The setup was the well past the tick, his line not yet said, and he waited 0–15 s before the first throw.
+  - With waits of 2 s and 3 s, crystals 2 and 0 woke. The third press came while the line was open and launched nothing:
+    2/3, with crystal 1 dark. That is the report's result.
+  - With a wait of 4 s, the line opened at the second press.
+  - With longer waits, the line was already open before the first throw. The probe never read the line, so those rows say
+    nothing about the bug.
+- **Why it matches the report:** the report's run threw at the crystals the moment the fight ended. That puts it in the
+  pump's first cycle after the recess, as in this probe.
+- **Inferred, not confirmed:** the report's picture (`captures/ch1-110/orderB-two-lit.jpg`) shows only the two toasts and
+  no dialogue box. Its script is not in the repository. The 1-in-5 rate fits a race against the pump clock.
 
-**Not the cause:** the hit test (`tNodes`, r 0.85), the pedestal and the aim assist. Across 75 staged cells, every throw
-that left the hand woke its crystal: spots within 0.6 m of (7.4, -4.6), and facing -0.25, 0 and +0.25 rad off the
-crystal. They are unchanged.
+### B. A ball-key press in a throw's follow-through was dropped (a separate finding, a global change)
+- **The code:** `combat.js`, `HeroCombat.update`. While a throw is still in its animation, the method returns before it
+  reads the ball key. That covers the 0.20 s follow-through after the ball leaves the hand.
+- **The effect:** an F press in that window threw nothing, with no "not ready" sound. A throw at something close (a
+  crystal 1.6 m off) comes home before the arm is back, so a quick second press with the aim already on target was lost.
+  The attack button (K) already had a 0.22 s buffer for this.
+- **Not shown to be the report's cause:** with key turning, turning to the next crystal by the arrows usually outlasts
+  the window. The base woke 37/37 staged cells with key turning: 25 spots within 0.6 m of (7.4, -4.6), plus Aggressive and
+  1/60 s cases.
+- **Where it did show:** the earlier 50/75 sweep, which set his facing by hand (staged, not keys).
+- **Separate commit:** B can be dropped alone if action-feel review rejects it.
 
-## Reproduced (staged, deterministic)
+### Not the cause
+The crystals' hit spheres (`tNodes`, r 0.85), the pedestals and the aim assist are unchanged. In every probe, every throw
+that left his hand woke the crystal he faced.
 
-The flags were set to the well past the tick, and he stood at each spot. Each crystal was faced with the arrow keys, F was
-tapped, and the game was stepped at 1/30 s. The next press came as soon as the ball was back in hand. The script is the
-same as `tests/well-71.mjs`'s crystal loop.
-
-- **Base:** 50/75 cells woke all three. In every failure the press fell in the follow-through and nothing was launched.
-  At (7.1, -4.6) the run gave 2/3, with crystal 1 left dark, the same as the report.
-- **Inferred match:** P.go's 0.6 m tolerance puts the test machine's player anywhere within reach of the spot. I take the
-  report's run to be this one, but its script is not in the repository, so the match is not confirmed.
-- **After the fix:** 75/75.
-
-## The fix
-
-1. **The press is kept** (`combat.js`, `ballAgain`). A ball-key press during the follow-through is remembered on its own
-   timestamp, so it never overwrites a buffered attack or dodge.
+## The changes
+1. **A, the line waits** (`story/well71.js`).
+   - `w71_lean` is not started while the ball is out, while a throw is under way, or within 1.5 s of the last one.
+   - Once he stops it is said as before, once, and its flag and the journal's `pr_growth` are set as before.
+   - If Sendell comes first, the line is never said, as on the base.
+2. **B, the press is kept** (`combat.js`, `ballAgain`).
+   - A ball-key press in the follow-through is remembered on its own timestamp, so it never overwrites a buffered attack
+     or dodge.
    - It throws once the arm is back and the ball is in hand, within `COMBAT.buffer` (0.22 s) of the press.
-   - It never recalls the ball.
-   - If F is still held, it becomes a charge, as any held press does.
-   - It is forgotten wherever the buffer is: dialogue, pause, a load or any other block.
-   - **This applies to every F throw in the game, not only in the well.**
-2. **A miss shows** (`story/well71.js`, `aimStep`). The tick must be gone, Sendell not yet heard and a crystal still dark.
-   - A throw from the recess that comes home with no crystal woken makes the dark crystals glint: a few cyan sparks over
-     each one.
-   - After two such throws in a row comes one line: "Face a dark crystal straight on, then throw the magic ball (F)."
-     The Hebrew is in `text/he/well71.js`. The line comes at most once in 25 s.
-   - The count resets on a wake, on leaving the recess and on a load. Nothing is saved; there is no new flag.
-   - It is off under `?node308=old` and under `?wellnodes=old`.
+   - It never recalls the ball. If F is still held, it charges.
+   - It is cleared wherever the buffer is: dialogue, pause, a load or a block.
+3. **A sign after a miss** (`story/well71.js`, `aimStep`). This applies while the tick is gone, Sendell is unheard and a
+   crystal is still dark.
+   - A throw from the recess that comes home with no crystal woken makes the dark crystals glint with a few cyan sparks.
+   - After two such throws in a row comes one line: "Face a dark crystal straight on, then throw the magic ball ({ball key})." (the key as bound, e.g. Alt or F)
+     The Hebrew is in `text/he/well71.js`, packed into `he-text.js`.
+   - The line comes at most once in 25 s, and the count resets on a wake, on leaving the recess and on a load.
+   - Nothing new is saved. It is off under `?node308=old` and under `?wellnodes=old`.
 
-**Saves:** unchanged. The `nodes` count and the `w71_nodes` bits load as before. A save made after the second crystal
-loads with two awake and the count at 2, and the third then wakes on the first throw.
+**Saves:** no new or changed flag. A save made after the second crystal loads with two awake and the count at 2. The
+third crystal then wakes on the first throw, and Sendell is called once.
 
 ## Checks
+`SERVE=1 node tests/node-308.mjs` is new. Its flags are staged; the throws, turns, lines and reloads are the game's own
+keys, and game time is stepped. It runs `?node308=old` in a second browser. Its results are in the commit that adds it.
 
-| Command | Result |
-|---|---|
-| `SERVE=1 node tests/node-308.mjs` (new; staged flags, input by keys, game time stepped) | see the run in the commit message |
-| `SERVE=1 node tests/well-71.mjs` | see the commit message |
-| `node tests/dialogue-check.mjs` after `node tools/he-bundle.mjs` | PASS |
+- **A:** his line falls due between the second and the third press.
+  - Now: all three presses are made in play and throw, all three crystals wake, and Sendell is called exactly once.
+  - If he stops after two, the line is said once, within 2 s, and the third crystal then wakes.
+  - Under `old`: the third press meets the dialogue, giving 2/3.
+- **B:** a second tap in the follow-through gives two throws now and one under `old`.
+  - One tap is still one throw.
+  - A press held from the follow-through still charges.
+- **Misses:** each miss makes the dark crystals glint, the line comes after the second, and it does not repeat straight
+  after. There is no line under `old`.
+- **Regressions:** the order from (7.1, -4.6), and a save between the second and third crystal.
 
-`tests/node-308.mjs` checks:
-- The order 2 → 0 → 1 at the failing spot: three presses, three launches, three crystals awake. Sendell is called exactly
-  once.
-- Six spots within 0.6 m of the recess's spot give the same result.
-- One tap is one throw.
-- F pressed again in the follow-through and held becomes a charge.
-- The game's own save after the second crystal works.
-- Two misses: the glints, the line after the second, and no repeat straight after.
-- Under `?node308=old`, a separate browser gives the report's 2/3 and no line.
-
-**Picture:** `captures/node-308/miss-hint.png` is automated runtime only (SwiftShader): the line after two misses in the
-recess. It was not checked on the GTX 1050 or by a person playing.
+**Picture:** `captures/node-308/miss-hint.png` shows the line after two misses. It is automated runtime only (SwiftShader),
+not checked on the GTX 1050 or by a person.
 
 **Test setup:** the disk was full, so these runs used a sparse checkout of the worktree. `lba3/assets` and `lba3/art` were
 symlinked to the main checkout's copies, which are on the same branch.
 
 ## Open
-
-- **Global change, needs review:** the `combat.js` change alters how every F throw feels, so action-feel should review it.
-  A press in the last 0.2 s of a throw now throws again once the ball is back, where before it did nothing.
-- **Not tested by hand:** the 1-in-5 rate on the test machine has not been re-run there.
+- **Global change, needs review:** change B alters how every F throw feels, so action-feel should review it. A press in
+  the last 0.2 s of a throw now throws again once the ball is back.
+- **Not re-tested on the test machine:** the 1-in-5 rate has not been re-run on the GTX 1050 by played input.
