@@ -14,6 +14,7 @@ import { rng, smoothstep, lerp, fbm, noise2, distToSegment } from '../engine/mat
 import { rockGeometry, treeGeometry } from './vegetation.js';
 import { buildHouse } from './architecture.js';
 import { cut203 } from './clutter203.js';   // (P203 CLUTTER-203, ?clutter203=1)
+import { loadDome118 } from './dome118.js';   // (ORDER-118: the west islet's top, the Dino-Fly's secret; ?dome209=1 only)
 import { P117, geo117 } from './props117.js';   // (ORDER-117: the harbour's net heap, benches and signposts rebuilt in Blender; ?props117=old: before)
 import { buildHarbourShed } from './harbourshed.js';
 import { mergeStatic } from '../engine/merge.js';
@@ -3499,6 +3500,7 @@ function buildFlatTown(W, root) {
 
 function buildOldPlaces(W, root) {
   buildWestIslet(W, root);
+  loadDome118(W, root);   // (ORDER-118: nothing without ?dome209=1)
   tunnelMouth(W, root, 'plateau', OLD_DOORS.plateau);
   plateauStair(W, root, OLD_DOORS.plateau);
   tunnelMouth(W, root, 'passageN', OLD_DOORS.passageN);
