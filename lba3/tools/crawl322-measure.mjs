@@ -58,7 +58,8 @@ const ALL = [
   { id: 'C', q: '?crawl322=calm', s: 0.85 },
   { id: 'D', q: '?crawl322=bias', s: 0.85 },
   { id: 'CD', q: '?crawl322=calm,bias', s: 0.85 },
-  { id: 'best', q: '', s: 0.85 },                            // the default build (the chosen combination)
+  { id: 'best', q: '', s: 0.85 },                            // the default build (the chosen combination: hold, sharp, bias)
+  { id: 'all4', q: '?crawl322=hold,sharp,calm,bias', s: 0.85 },   // (every part, calm too)
 ];
 const EXTRA = JSON.parse(process.env.EXTRA || '[]');
 const ONLY = process.env.ONLY?.split(',');

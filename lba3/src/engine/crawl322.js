@@ -13,13 +13,17 @@
 //          (textures.js calmMips)
 //   bias   the same far levels made a little softer (a 1-2-1 filter after each halving: about half a mip level), the
 //          effect of a small mip bias without any shader change (textures.js calmMips)
-// The chosen combination is the default; `?crawl322=old` is v218 exactly; `?crawl322=hold,sharp` only those parts;
+// The chosen combination (hold, sharp, bias) is the default; `?crawl322=old` is v218 exactly; `?crawl322=hold,sharp` only those parts;
 // `?crawl322=-calm` the default without that part. No new shader, program, draw, pass or render target: the parts
 // change a uniform's value, the time a step is taken, and the content of mip levels that existed already.
 const Q = typeof location !== 'undefined' ? location.search : '';
 const ARG = /[?&]crawl322=([\w,-]*)/.exec(Q);
 export const CRAWL322_PARTS = ['hold', 'sharp', 'calm', 'bias'];
-const DEFAULT = ['hold', 'sharp', 'calm', 'bias'];
+// (the default, from the measurement at the user's spot (captures/crawl-322/metrics.json; low-passed crawl at 85 %,
+//  against v218's frames blurred after the fact to the same detail): `sharp` and `bias` cut more crawl than a plain blur
+//  costing the same detail; `calm` did not (alone, about what a blur of its detail loss buys; on top of `bias`, less), so
+//  it stays a switch, off. `hold` changes no frame at a fixed factor: it moves the step out of a turn)
+const DEFAULT = ['hold', 'sharp', 'bias'];
 const parts = (() => {
   if (!ARG) return new Set(DEFAULT);
   const L = ARG[1].split(',').filter(Boolean);
