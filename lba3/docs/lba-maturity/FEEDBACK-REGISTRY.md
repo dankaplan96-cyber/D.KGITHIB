@@ -42,8 +42,8 @@ Evidence: automated runtime only (SwiftShader). Nobody played these checks; no r
 
 | Status | Rows |
 |---|---|
-| FIXED+GUARDED | 60 |
-| FIXED-NOT-GUARDED | 34 |
+| FIXED+GUARDED | 61 |
+| FIXED-NOT-GUARDED | 33 |
 | USER-DECIDED-KEEP | 7 |
 | in SWEEP-318 | 5 |
 | SPOT-NEEDS-GENERALISING | 2 (rows 100, 101), plus 2 rows that are fixed and carry it as a second status (64, 77); rows 46, 56 and 84 generalised by GEN-323 (P-A) |
@@ -173,7 +173,7 @@ Many of the FIXED-NOT-GUARDED rows are looks or sounds, which need eyes or ears 
 | 102 | 2.12 · Marek | Twinsen's pupils over the eyelid when facing a tall person | `src/engine/rig.js:477`, `src/game/characters.js:1785` (`?eyes304=old`) | GAME-WIDE (every rigged eye) | `tests/eyes304.mjs` (gaze fully up: the iris at or under its lid limit; `?eyes304=old` fails it), 4.12 | FIXED+GUARDED |
 | 103 | 2.12-3.12 · Marek, then the user | "The storefront awnings do not match the poles"; poles through the cloth; "for ALL elements of this kind" | AWNING-304 `src/game/town.js:19`; AWNING-317 `src/game/fittings.js:6` (`?awning317=old`) at every pole-meets-cover joint found | GAME-WIDE (the joints found) | `camcover.mjs` 12/12, `world-sense.mjs` 15/15: neither checks a pole through cloth | FIXED-NOT-GUARDED. Plan P-F |
 | 104 | 2.12 · Marek | The settings panel empty after a manual save | not reproduced; a safety net for an empty Settings | GAME-WIDE | **feedback-guard MENU** (Settings has its rows in every chapter) | FIXED+GUARDED (not reproduced) |
-| 105 | 2.12 · the local agent (PIER-301) | The pier pocket still holds him in Normal | `src/engine/physics.js:27` (`?stuck301=old`) | SPOT (the last net) | `tools/pier-pocket-probe.mjs` only; the stuck sweep's known list | FIXED-NOT-GUARDED (feedback-guard STUCK patches do not reach that pocket) |
+| 105 | 2.12 · the local agent (PIER-301) | The pier pocket still holds him in Normal | `src/engine/physics.js:27` (`?stuck301=old`) | SPOT (the last net) | `tests/pier-pocket.mjs` (Normal: ≥ 0.9 m out in all 8 headings; `?stuck301=old` held at 0.17 m), 4.12 | FIXED+GUARDED |
 | 106 | 2.12-3.12 · the local agent's playthrough (PLAY-101, ORDER-110) | The spaceport ship covers half the view; the goal panel faint in dark rooms; the third crystal swallowed a press; a freeze on the first preset switch | PORT-312 (`src/game/travel.js:69`), HUD-310 (`src/game/hud310.js:8`), NODE-308 (`src/game/combat.js:25`), WARM-309 (`src/engine/warm309.js:23`) | SPOT / GAME-WIDE / SPOT / GAME-WIDE | `port312.mjs`, `node-308.mjs`, `warm309.mjs`; HUD-310 only `tools/hud310-shots.mjs` | FIXED+GUARDED (312, 308, 309) · FIXED-NOT-GUARDED (310) |
 | 107 | 3.12 · user's pick | A heal before Zeelich's depot fight | `src/game/flask313.js:8` (`?flask313=old`) | SPOT (by design) | `flask313.mjs` | FIXED+GUARDED |
 | 108 | 3.12 · user | Keep the awnings as they are; keep the fall at the Whispering Cliffs | — | — | — | USER-DECIDED-KEEP |
