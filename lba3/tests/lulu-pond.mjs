@@ -7,11 +7,13 @@
 // Evidence: automated runtime only (SwiftShader).
 import { launch, open, checker, done } from './lib/boot.mjs';
 import { fileURLToPath } from 'node:url';
+import fs from 'node:fs';
 const { check } = checker({ info: 'always' });
-const FIX = fileURLToPath(new URL('./fixtures/campaign/base-03.save.json', import.meta.url));
+const SAVE = JSON.parse(fs.readFileSync(fileURLToPath(new URL('./fixtures/campaign/base-03.save.json', import.meta.url)), 'utf8')).origins[0].localStorage.find((e) => e.name === 'lba3_save_v1').value;
 
 async function probe(query) {
-  const { browser, page } = await launch({ storageState: FIX });
+  const { browser, context, page } = await launch();
+  await context.addInitScript((v) => { if (!localStorage.getItem('lba3_save_v1')) localStorage.setItem('lba3_save_v1', v); }, SAVE);
   await open(page, query);
   await page.evaluate(() => { game.act('continue'); for (let i = 0; i < 30; i++) game.step(1 / 30); });
   await page.waitForFunction(() => game.state === 'play' || game.state === 'dialog', null, { timeout: 600000 });
