@@ -42,8 +42,8 @@ Evidence: automated runtime only (SwiftShader). Nobody played these checks; no r
 
 | Status | Rows |
 |---|---|
-| FIXED+GUARDED | 70 |
-| FIXED-NOT-GUARDED | 23 |
+| FIXED+GUARDED | 71 |
+| FIXED-NOT-GUARDED | 22 |
 | USER-DECIDED-KEEP | 8 |
 | in SWEEP-318 | 5 |
 | SPOT-NEEDS-GENERALISING | 2 (rows 100, 101), plus 2 rows that are fixed and carry it as a second status (64, 77); rows 46, 56 and 84 generalised by GEN-323 (P-A) |
@@ -161,7 +161,7 @@ Many of the FIXED-NOT-GUARDED rows are looks or sounds, which need eyes or ears 
 | 90 | 2.12 · Peto (via the user) | Gleb's nudge in Twinsunian; Doran's snore | `src/engine/voice.js:724` (`?gleb299=old`); the snore read unvoiced | GAME-WIDE (lines built at run time) | `tests/gleb-lead.mjs` (the filled-in nudge finds gl_nudge_lead; `?gleb299=old` none); the snore's narration not checked, 4.12 | FIXED+GUARDED |
 | 91 | 2.12 · Peto | The pliers in the inventory in pieces | `src/game/itemlook.js:25`, `asylumhostel.js:132` (`?props300=old`) | SPOT | `tests/pliers-one.mjs` (the jaws' tips 2 mm apart; `?props300=old` 7.2 mm fails), 4.12 | FIXED+GUARDED |
 | 92 | 2.12 · Peto | The loft barrel's linen clipping and flickering | the linen moved | SPOT | — | in SWEEP-318 |
-| 93 | 2.12 · Peto | A two-GPU laptop on built-in graphics | `src/game/gpuhint297.js:6` (`?gpuhint297=old`) | GAME-WIDE | none | FIXED-NOT-GUARDED |
+| 93 | 2.12 · Peto | A two-GPU laptop on built-in graphics | `src/game/gpuhint297.js:6` (`?gpuhint297=old`) | GAME-WIDE | `gpu-hint.mjs` (the rule on GPU strings: the note for built-in graphics on Windows, none on a Mac, a dedicated card, the software renderer or under automation; 'high-performance' asked; the text in English and Hebrew) | FIXED+GUARDED (no real two-GPU laptop) |
 | 94 | 2.12 · Peto | "The elephant started shaking fast"; spinning at a stop | `src/game/walk298.js:20` (`?walk298=old`), the calm turn (v211) | GAME-WIDE (every resident) | `walk298.mjs` (A/B with `WALK298=old`, by its suite). feedback-guard WALK (20 s near residents, every chapter that has them) is a cheap repeat; it did **not** fail under `QUERY=walk298=old` in chapter 2, so it alone proves nothing | FIXED+GUARDED (by `walk298.mjs`) |
 | 95 | 2.12 · Marek | "Classic: tank controls": the movement and camera lines unclear | plain lines in Settings and Quick Setup (68b1b21f) | GAME-WIDE (text) | `dialogue-check.mjs` (Hebrew present), `controls-words.mjs` (the six plain lines, English and Hebrew: tank controls, Up walks forward, a fixed angle for each place, stays behind him) | FIXED+GUARDED |
 | 96 | 2.12 · Melanie | "Some characters talk in another language, Chinese maybe" | VOICE-302 `src/engine/voice.js:766` (an undubbed line is silent, never the babble; `?voice302=old`) | GAME-WIDE | `tests/voice-undubbed.mjs` (English: an undubbed line is 'silent'; `?voice302=old` plays the babble), 4.12 | FIXED+GUARDED |
