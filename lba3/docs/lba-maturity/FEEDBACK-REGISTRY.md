@@ -42,8 +42,8 @@ Evidence: automated runtime only (SwiftShader). Nobody played these checks; no r
 
 | Status | Rows |
 |---|---|
-| FIXED+GUARDED | 71 |
-| FIXED-NOT-GUARDED | 22 |
+| FIXED+GUARDED | 72 |
+| FIXED-NOT-GUARDED | 21 |
 | USER-DECIDED-KEEP | 8 |
 | in SWEEP-318 | 5 |
 | SPOT-NEEDS-GENERALISING | 2 (rows 100, 101), plus 2 rows that are fixed and carry it as a second status (64, 77); rows 46, 56 and 84 generalised by GEN-323 (P-A) |
@@ -142,7 +142,7 @@ Many of the FIXED-NOT-GUARDED rows are looks or sounds, which need eyes or ears 
 |---|---|---|---|---|---|---|
 | 72 | 1.12 · user | Talking to Lulu in the square played the boats scene | v196 "Lulu's race only at the pond" | SPOT | `tests/lulu-pond.mjs` (in the square: b267_lu_pond; `?lulu267=old` starts the race, w4b_lu_go), 4.12 | FIXED+GUARDED |
 | 73 | 1.12 · user | The children sound adult | KIDVOICE-270 re-cast; DUB 3.12 | GAME-WIDE (child speakers) | `kid-voices.mjs` (the cast's young voices, all 157 of their dubbed lines rendered with them, no KID_RATE); the sound itself: listening | FIXED+GUARDED (the casting) |
-| 74 | 1.12 · user | Stripes round Twinsen's head in close talk shots | v195: no outline stripes in close shots (CHAR-SHARP's outline faded near the lens) | GAME-WIDE | none | FIXED-NOT-GUARDED |
+| 74 | 1.12 · user | Stripes round Twinsen's head in close talk shots | v195: no outline stripes in close shots (CHAR-SHARP's outline faded near the lens) | GAME-WIDE | `outline-near.mjs` (the shader's near fade from its constants at the Follow lens: none for a head 1.5 m off, full at 7–11 m; `=old` never fades) | FIXED+GUARDED (computed, not a rendered frame) |
 | 75 | 1.12 · user | A floor-length robe fading into blue glow, feet gone | no fix found in the log | — | — | OPEN, NOT REPRODUCED (4.12: Twinsen's ankle-length robe is his LBA2 look by design, characters.js `twinsen` hem 0.1; on Citadel's square at noon, Balanced and High with bloom, the hem is opaque with no glow (tools/chars168-shots.mjs, automated runtime only, SwiftShader); POPIN-240's fade discards pixels, it does not glow. Waiting on the user: where and when it was seen) |
 | 76 | 1.12 · user | Talks start with a delay | `src/engine/voice.js:762` (`?talkdelay268=old`) | GAME-WIDE | `talkdelay-268.mjs` | FIXED+GUARDED |
 | 77 | 1.12 · user | Vesk's harbour speech shot cluttered | v195 clearer talk shots | SPOT | none | FIXED-NOT-GUARDED · SPOT-NEEDS-GENERALISING: plan P-C |
