@@ -42,8 +42,8 @@ Evidence: automated runtime only (SwiftShader). Nobody played these checks; no r
 
 | Status | Rows |
 |---|---|
-| FIXED+GUARDED | 56 |
-| FIXED-NOT-GUARDED | 38 |
+| FIXED+GUARDED | 57 |
+| FIXED-NOT-GUARDED | 37 |
 | USER-DECIDED-KEEP | 7 |
 | in SWEEP-318 | 5 |
 | SPOT-NEEDS-GENERALISING | 2 (rows 100, 101), plus 2 rows that are fixed and carry it as a second status (64, 77); rows 46, 56 and 84 generalised by GEN-323 (P-A) |
@@ -159,7 +159,7 @@ Many of the FIXED-NOT-GUARDED rows are looks or sounds, which need eyes or ears 
 | 88 | 2.12 · user | Freezes in chapter 3 on Zeelich | ZEE-300 (`src/engine/shadowcache.js:28`, `?shadow300=old`); ORDER-114: the freezes were a benchmark run beside the game | GAME-WIDE | real GPU only | FIXED-NOT-GUARDED (hardware) |
 | 89 | 2.12 · user | Simpler settings and menus | MENU-296 (`src/game/menu296.js:16`, `?menu296=old`) | GAME-WIDE | `menus.mjs` 67/67 | FIXED+GUARDED |
 | 90 | 2.12 · Peto (via the user) | Gleb's nudge in Twinsunian; Doran's snore | `src/engine/voice.js:724` (`?gleb299=old`); the snore read unvoiced | GAME-WIDE (lines built at run time) | `dub-all.mjs` covers fixed lines only | FIXED-NOT-GUARDED |
-| 91 | 2.12 · Peto | The pliers in the inventory in pieces | `src/game/itemlook.js:25`, `asylumhostel.js:132` (`?props300=old`) | SPOT | none | FIXED-NOT-GUARDED |
+| 91 | 2.12 · Peto | The pliers in the inventory in pieces | `src/game/itemlook.js:25`, `asylumhostel.js:132` (`?props300=old`) | SPOT | `tests/pliers-one.mjs` (the jaws' tips 2 mm apart; `?props300=old` 7.2 mm fails), 4.12 | FIXED+GUARDED |
 | 92 | 2.12 · Peto | The loft barrel's linen clipping and flickering | the linen moved | SPOT | — | in SWEEP-318 |
 | 93 | 2.12 · Peto | A two-GPU laptop on built-in graphics | `src/game/gpuhint297.js:6` (`?gpuhint297=old`) | GAME-WIDE | none | FIXED-NOT-GUARDED |
 | 94 | 2.12 · Peto | "The elephant started shaking fast"; spinning at a stop | `src/game/walk298.js:20` (`?walk298=old`), the calm turn (v211) | GAME-WIDE (every resident) | `walk298.mjs` (A/B with `WALK298=old`, by its suite). feedback-guard WALK (20 s near residents, every chapter that has them) is a cheap repeat; it did **not** fail under `QUERY=walk298=old` in chapter 2, so it alone proves nothing | FIXED+GUARDED (by `walk298.mjs`) |
