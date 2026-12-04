@@ -42,8 +42,8 @@ Evidence: automated runtime only (SwiftShader). Nobody played these checks; no r
 
 | Status | Rows |
 |---|---|
-| FIXED+GUARDED | 58 |
-| FIXED-NOT-GUARDED | 36 |
+| FIXED+GUARDED | 59 |
+| FIXED-NOT-GUARDED | 35 |
 | USER-DECIDED-KEEP | 7 |
 | in SWEEP-318 | 5 |
 | SPOT-NEEDS-GENERALISING | 2 (rows 100, 101), plus 2 rows that are fixed and carry it as a second status (64, 77); rows 46, 56 and 84 generalised by GEN-323 (P-A) |
@@ -105,7 +105,7 @@ Many of the FIXED-NOT-GUARDED rows are looks or sounds, which need eyes or ears 
 | 39 | P192/P196/P207 28-29.11 · the pilot tester | The hangar's hatch unclear; the glider's cover from one tiny spot; Hesk "meet me in the hangar" | `steam.js:213` objective; `desertlife.js:20` `alongPoint` (reach along wing and fuselage); P207 Hesk's step-in-hand lines | GAME-WIDE (edge reach) / SPOT (lines) | `chapter5.mjs` | FIXED+GUARDED (reach) / FIXED-NOT-GUARDED (Hesk's lines) |
 | 40 | P195 29.11 · the pilot tester | Stuck over an hour in the Water Gardens | FIX-195 (teach, readable board, glints, three hints) | SPOT + patterns G-I | `exp-ballastra.mjs`, `gardens-flow.mjs` | FIXED+GUARDED |
 | 41 | P197/P238 29-30.11 · the pilot tester | The Hamalayi winch showed no prompt until a reload; the lift up from the bottom | `actors.js` walkTo/act cancel; `hamlift.js:1` HAMALAYI-238 | GAME-WIDE (26 places, the cancel) | `guard-lint.mjs` (source check of every story `busy` + `handTo`), `hamalayi-238.mjs` | FIXED+GUARDED |
-| 42 | P198 29.11 · the pilot tester | The snow jumps with Twinsen | `src/engine/environment.js:463` (world-anchored flakes, rain, dust) | GAME-WIDE | none found | FIXED-NOT-GUARDED. Plan: in `weather.mjs`, a jump with snow on; the flakes' world positions do not move with him |
+| 42 | P198 29.11 · the pilot tester | The snow jumps with Twinsen | `src/engine/environment.js:463` (world-anchored flakes, rain, dust) | GAME-WIDE | `tests/snow-anchored.mjs` (a 1.5 m jump: the motes' median rise 1 cm; the rain keeps falling, not up with the camera; no `=old` switch to show a failure), 4.12 | FIXED+GUARDED |
 | 43 | P204 29.11 · user | Crystals in near-black surroundings | the brighter night and cave pass (sheet-4) | GAME-WIDE | pictures | FIXED-NOT-GUARDED (a look) |
 | 44 | P211 29.11 · the pilot tester | Tralu's cave feels empty | TRALU-211 side quest | SPOT | `tralu-211.mjs` | FIXED+GUARDED |
 | 45 | P213 29.11 · user | No Load Game in the pause menu | Load Game with a confirm | GAME-WIDE | `saveslots.mjs`; **feedback-guard MENU** (the button in every chapter) | FIXED+GUARDED |
