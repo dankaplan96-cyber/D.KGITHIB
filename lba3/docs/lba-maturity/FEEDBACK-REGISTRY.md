@@ -43,8 +43,8 @@ Evidence: automated runtime only (SwiftShader). Nobody played these checks; no r
 | Status | Rows |
 |---|---|
 | FIXED+GUARDED | 67 |
-| FIXED-NOT-GUARDED | 27 |
-| USER-DECIDED-KEEP | 7 |
+| FIXED-NOT-GUARDED | 26 |
+| USER-DECIDED-KEEP | 8 |
 | in SWEEP-318 | 5 |
 | SPOT-NEEDS-GENERALISING | 2 (rows 100, 101), plus 2 rows that are fixed and carry it as a second status (64, 77); rows 46, 56 and 84 generalised by GEN-323 (P-A) |
 | OPEN | 1 (row 75, the robe's blue glow) |
@@ -95,7 +95,7 @@ Many of the FIXED-NOT-GUARDED rows are looks or sounds, which need eyes or ears 
 | 29 | P168/P169 28.11 · Peto | Characters look plastic; low-poly in close shots | CHARS-168, CHARS-SOFT (gentle) | GAME-WIDE | pictures | USER-DECIDED-KEEP (the gentle form, approved 29.11) |
 | 30 | P172 28.11 · the pilot tester | The pause menu soft-locked in the cellar | `src/main.js:128`, `:1924` (a state change waits for Resume), `css/style.css:11` | GAME-WIDE | `pause-anywhere.mjs`; **feedback-guard MENU** (Esc, Settings, back, Resume in each chapter) | FIXED+GUARDED |
 | 31 | P175/176/177/183 28.11 · the pilot tester | Quetch, Rabbibunny, Grobo, Wannie proportions; Arthur's design | CHARS-175 (all rows approved), ORDER-96 clothes | GAME-WIDE (the cast) | pictures | FIXED-NOT-GUARDED (a look, approved) |
-| 32 | P178 28.11 · the pilot tester | Too many NPCs | the middle way: a quarter fewer generic walkers | GAME-WIDE | `world-consistency.mjs` guards a minimum, not this cut | FIXED-NOT-GUARDED |
+| 32 | P178 28.11 · the pilot tester | Too many NPCs | the middle way: a quarter fewer generic walkers | GAME-WIDE | `world-consistency.mjs` guards a minimum, not this cut; the cut itself was undone by the user's approvals of 29.11 (0bb2441e: Oda, Marda and Granny Ume back on Citadel's streets; seen in a new game 4.12: Oda and Marda walk there) | USER-DECIDED-KEEP (the walkers back) |
 | 33 | P179/P180 28.11 · the pilot tester | More of LBA2's named NPCs and interiors | NPCS-179 (12 + Old Tim, Gleb), #72 shops and homes | content | `wave4.mjs` and others | FIXED-NOT-GUARDED (content added; nothing to regress) |
 | 34 | P181/P185 28.11 · the pilot tester | Script: introduce the Project; "twelve years" in the LBA1 cell | DIALOGUE-181; `src/game/text/common.js:17` "All these years" | GAME-WIDE (text) | `dialogue-check.mjs` (keys, Hebrew); `tests/cell-years.mjs` (the LBA1 cell's lines count no years, 4.12); the Project's introduction not checked | FIXED+GUARDED (the cell) / FIXED-NOT-GUARDED (the Project's introduction) |
 | 35 | P182/P189/P190 28.11 · the pilot tester | Four puzzles he could not solve; Brosk's jar filled from one spot only | PUZZLES-182 hints; `src/game/story/steam.js:114` `c5fill` along the rim; STUCK-190: 8 actions along their object, second and third hints | GAME-WIDE (the pattern) | `puzzles-182.mjs` 20/20, `chapter5.mjs`, `reach-approach.mjs` | FIXED+GUARDED |
