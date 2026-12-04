@@ -42,8 +42,8 @@ Evidence: automated runtime only (SwiftShader). Nobody played these checks; no r
 
 | Status | Rows |
 |---|---|
-| FIXED+GUARDED | 69 |
-| FIXED-NOT-GUARDED | 24 |
+| FIXED+GUARDED | 70 |
+| FIXED-NOT-GUARDED | 23 |
 | USER-DECIDED-KEEP | 8 |
 | in SWEEP-318 | 5 |
 | SPOT-NEEDS-GENERALISING | 2 (rows 100, 101), plus 2 rows that are fixed and carry it as a second status (64, 77); rows 46, 56 and 84 generalised by GEN-323 (P-A) |
@@ -102,7 +102,7 @@ Many of the FIXED-NOT-GUARDED rows are looks or sounds, which need eyes or ears 
 | 36 | P186/P212 28-29.11 · tester, then user | Make the run like LBA's; then "too bouncy, back to the old one" | the previous run is the default (`?run186=new`) | GAME-WIDE | — | USER-DECIDED-KEEP |
 | 37 | P188 28.11 · the pilot tester | The first cutscene should be special | the cold open, the notebook frame | SPOT (film) | `opening.mjs` | FIXED-NOT-GUARDED (a look) |
 | 38 | P191 28.11 · the pilot tester | Let Twinsen run faster | vehicles instead (the user) | — | `vehicles2-191.mjs`, `cart-191.mjs` | USER-DECIDED-KEEP (no faster run) |
-| 39 | P192/P196/P207 28-29.11 · the pilot tester | The hangar's hatch unclear; the glider's cover from one tiny spot; Hesk "meet me in the hangar" | `steam.js:213` objective; `desertlife.js:20` `alongPoint` (reach along wing and fuselage); P207 Hesk's step-in-hand lines | GAME-WIDE (edge reach) / SPOT (lines) | `chapter5.mjs` | FIXED+GUARDED (reach) / FIXED-NOT-GUARDED (Hesk's lines) |
+| 39 | P192/P196/P207 28-29.11 · the pilot tester | The hangar's hatch unclear; the glider's cover from one tiny spot; Hesk "meet me in the hangar" | `steam.js:213` objective; `desertlife.js:20` `alongPoint` (reach along wing and fuselage); P207 Hesk's step-in-hand lines | GAME-WIDE (edge reach) / SPOT (lines) | `chapter5.mjs`; `hesk-hangar.mjs` (asked again after the promise: the hatch, then boarding; "Meet me in the hangar" only before; the words, English and Hebrew) | FIXED+GUARDED |
 | 40 | P195 29.11 · the pilot tester | Stuck over an hour in the Water Gardens | FIX-195 (teach, readable board, glints, three hints) | SPOT + patterns G-I | `exp-ballastra.mjs`, `gardens-flow.mjs` | FIXED+GUARDED |
 | 41 | P197/P238 29-30.11 · the pilot tester | The Hamalayi winch showed no prompt until a reload; the lift up from the bottom | `actors.js` walkTo/act cancel; `hamlift.js:1` HAMALAYI-238 | GAME-WIDE (26 places, the cancel) | `guard-lint.mjs` (source check of every story `busy` + `handTo`), `hamalayi-238.mjs` | FIXED+GUARDED |
 | 42 | P198 29.11 · the pilot tester | The snow jumps with Twinsen | `src/engine/environment.js:463` (world-anchored flakes, rain, dust) | GAME-WIDE | `tests/snow-anchored.mjs` (a 1.5 m jump: the motes' median rise 1 cm; the rain keeps falling, not up with the camera; no `=old` switch to show a failure), 4.12 | FIXED+GUARDED |
