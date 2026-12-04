@@ -42,8 +42,8 @@ Evidence: automated runtime only (SwiftShader). Nobody played these checks; no r
 
 | Status | Rows |
 |---|---|
-| FIXED+GUARDED | 54 |
-| FIXED-NOT-GUARDED | 40 |
+| FIXED+GUARDED | 55 |
+| FIXED-NOT-GUARDED | 39 |
 | USER-DECIDED-KEEP | 7 |
 | in SWEEP-318 | 5 |
 | SPOT-NEEDS-GENERALISING | 2 (rows 100, 101), plus 2 rows that are fixed and carry it as a second status (64, 77); rows 46, 56 and 84 generalised by GEN-323 (P-A) |
@@ -150,7 +150,7 @@ Many of the FIXED-NOT-GUARDED rows are looks or sounds, which need eyes or ears 
 | 79 | 1.12 · user | The Dino-Fly's loose harness pieces | `src/game/dinofly.js:109` (`?tack266=old`) | SPOT | none | FIXED-NOT-GUARDED |
 | 80 | 1.12 · user | The ticket kiosk's awning meets his head | kiosks 35 cm taller (`citydress.js:124`), every kiosk | GAME-WIDE (kiosks) | `tests/kiosk-head.mjs` (the spaceport kiosk's awning clears his head by ≥ 30 cm; today 45 cm, before the fix 10 cm), 4.12 | FIXED+GUARDED |
 | 81 | 1.12 · user | A Zeelich hooded head; the floating isle | CHARS-276 cloth hood; ORDER-105 | SPOT | pictures | FIXED-NOT-GUARDED (a look) |
-| 82 | 2.12 · user | Doran asleep at the pier turns to Twinsen | sleepers keep still, LBA1's Zzz | GAME-WIDE (sleepers) | none | FIXED-NOT-GUARDED |
+| 82 | 2.12 · user | Doran asleep at the pier turns to Twinsen | sleepers keep still, LBA1's Zzz | GAME-WIDE (sleepers) | `tests/sleeper-still.mjs` (asleep and spoken to: 0° turn; `?zzz=old` 82°), 4.12 | FIXED+GUARDED |
 | 83 | 2.12, 3.12 · user (photos) | Street lamps lit by day ("again a lamp lit in the morning") | LAMPDAY-289 `src/engine/lightlamps.js:94`; LAMPS-315 `:109`, `off315` `:473` (`?lamps315=old`, `?lampday289=old`) | GAME-WIDE (every open-air lamp, builders' lights adopted); generalised here, row 113 | **feedback-guard LAMPS**: an open census at noon in every chapter's open air (chapters 2-13). Re-proved: with `QUERY=lamps315=old` chapter 2 FAILS (the square's builder lights at 6 and 14.4, the harbour's and the spaceport's warm glass); with the defaults it passes | FIXED+GUARDED |
 | 84 | 2.12 · user | Chapter 1's third crystal not hit; a save before Sendell's call lost the chapter | `src/game/interiors.js:1195`, `story/prologue.js:1168`, `wellworks.js:16` (`?ch1291=old`) | SPOT; the save-mid-scene part GAME-WIDE since GEN-323 (`scene323.js`: a flag set the moment a scene begins, as `sendellHeard`, is not kept by a save during it) | `well-71.mjs` 31/31, `chapter1.mjs` 36/36 (neither re-run in GEN-323); **feedback-guard SCENE** (a) in every chapter, chapter 1 included | FIXED+GUARDED (P-A done, GEN-323) |
 | 85 | 2.12 · user | Mira's hands small; the people's outline | HANDS-292 (`?hands292=old`), CONTOUR-293 (`?contour293=old`) | GAME-WIDE (that family; every outline) | pictures | FIXED-NOT-GUARDED (a look, the user's picks) |
