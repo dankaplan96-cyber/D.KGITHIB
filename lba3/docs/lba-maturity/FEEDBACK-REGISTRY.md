@@ -42,8 +42,8 @@ Evidence: automated runtime only (SwiftShader). Nobody played these checks; no r
 
 | Status | Rows |
 |---|---|
-| FIXED+GUARDED | 74 |
-| FIXED-NOT-GUARDED | 19 |
+| FIXED+GUARDED | 75 |
+| FIXED-NOT-GUARDED | 18 |
 | USER-DECIDED-KEEP | 8 |
 | in SWEEP-318 | 5 |
 | SPOT-NEEDS-GENERALISING | 2 (rows 100, 101), plus 2 rows that are fixed and carry it as a second status (64, 77); rows 46, 56 and 84 generalised by GEN-323 (P-A) |
@@ -146,7 +146,7 @@ Many of the FIXED-NOT-GUARDED rows are looks or sounds, which need eyes or ears 
 | 75 | 1.12 · user | A floor-length robe fading into blue glow, feet gone | no fix found in the log | — | — | OPEN, NOT REPRODUCED (4.12: Twinsen's ankle-length robe is his LBA2 look by design, characters.js `twinsen` hem 0.1; on Citadel's square at noon, Balanced and High with bloom, the hem is opaque with no glow (tools/chars168-shots.mjs, automated runtime only, SwiftShader); POPIN-240's fade discards pixels, it does not glow. Waiting on the user: where and when it was seen) |
 | 76 | 1.12 · user | Talks start with a delay | `src/engine/voice.js:762` (`?talkdelay268=old`) | GAME-WIDE | `talkdelay-268.mjs` | FIXED+GUARDED |
 | 77 | 1.12 · user | Vesk's harbour speech shot cluttered | v195 clearer talk shots | SPOT | none | FIXED-NOT-GUARDED · SPOT-NEEDS-GENERALISING: plan P-C |
-| 78 | 1.12 · user | The deep water's painted streaks | WATER-265 | GAME-WIDE | `water260.mjs` | FIXED-NOT-GUARDED (a look) |
+| 78 | 1.12 · user | The deep water's painted streaks | WATER-265 | GAME-WIDE | `water260.mjs`; `water-streaks.mjs` (the shader: the painted texture read only in a storm and mixed by its strength; the depth tint a smooth exp) | FIXED+GUARDED (the look itself by eye) |
 | 79 | 1.12 · user | The Dino-Fly's loose harness pieces | `src/game/dinofly.js:109` (`?tack266=old`) | SPOT | `tests/dinofly-tack.mjs` (no vertex in the tack's colour on the garden's Dino-Fly; `?tack266=old` 468), 4.12 | FIXED+GUARDED |
 | 80 | 1.12 · user | The ticket kiosk's awning meets his head | kiosks 35 cm taller (`citydress.js:124`), every kiosk | GAME-WIDE (kiosks) | `tests/kiosk-head.mjs` (the spaceport kiosk's awning clears his head by ≥ 30 cm; today 45 cm, before the fix 10 cm), 4.12 | FIXED+GUARDED |
 | 81 | 1.12 · user | A Zeelich hooded head; the floating isle | CHARS-276 cloth hood; ORDER-105 | SPOT | pictures | FIXED-NOT-GUARDED (a look) |
