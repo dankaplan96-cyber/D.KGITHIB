@@ -42,8 +42,8 @@ Evidence: automated runtime only (SwiftShader). Nobody played these checks; no r
 
 | Status | Rows |
 |---|---|
-| FIXED+GUARDED | 51 |
-| FIXED-NOT-GUARDED | 43 |
+| FIXED+GUARDED | 52 |
+| FIXED-NOT-GUARDED | 42 |
 | USER-DECIDED-KEEP | 7 |
 | in SWEEP-318 | 5 |
 | SPOT-NEEDS-GENERALISING | 2 (rows 100, 101), plus 2 rows that are fixed and carry it as a second status (64, 77); rows 46, 56 and 84 generalised by GEN-323 (P-A) |
@@ -170,7 +170,7 @@ Many of the FIXED-NOT-GUARDED rows are looks or sounds, which need eyes or ears 
 | 99 | 2.12 · user | A thin fence round the whole area | `src/game/island.js:826` (`?fence305=old`) | SPOT | none | FIXED-NOT-GUARDED (a look, nothing to regress) |
 | 100 | 2.12 · found by the harbour worker | A black band under the platform | `src/game/island.js:803` (`?wall306=old`): the face moved out over the bank | SPOT | none | SPOT-NEEDS-GENERALISING: plan P-D |
 | 101 | 2.12 · Marek | Nell's chalk board shows its back to the quay | `src/game/story/wave5.js:58` (`?easel304=old`) | SPOT | none | SPOT-NEEDS-GENERALISING: plan P-E |
-| 102 | 2.12 · Marek | Twinsen's pupils over the eyelid when facing a tall person | `src/engine/rig.js:477`, `src/game/characters.js:1785` (`?eyes304=old`) | GAME-WIDE (every rigged eye) | `tools/eyes304-probe.mjs` (a probe, not a guard) | FIXED-NOT-GUARDED |
+| 102 | 2.12 · Marek | Twinsen's pupils over the eyelid when facing a tall person | `src/engine/rig.js:477`, `src/game/characters.js:1785` (`?eyes304=old`) | GAME-WIDE (every rigged eye) | `tests/eyes304.mjs` (gaze fully up: the iris at or under its lid limit; `?eyes304=old` fails it), 4.12 | FIXED+GUARDED |
 | 103 | 2.12-3.12 · Marek, then the user | "The storefront awnings do not match the poles"; poles through the cloth; "for ALL elements of this kind" | AWNING-304 `src/game/town.js:19`; AWNING-317 `src/game/fittings.js:6` (`?awning317=old`) at every pole-meets-cover joint found | GAME-WIDE (the joints found) | `camcover.mjs` 12/12, `world-sense.mjs` 15/15: neither checks a pole through cloth | FIXED-NOT-GUARDED. Plan P-F |
 | 104 | 2.12 · Marek | The settings panel empty after a manual save | not reproduced; a safety net for an empty Settings | GAME-WIDE | **feedback-guard MENU** (Settings has its rows in every chapter) | FIXED+GUARDED (not reproduced) |
 | 105 | 2.12 · the local agent (PIER-301) | The pier pocket still holds him in Normal | `src/engine/physics.js:27` (`?stuck301=old`) | SPOT (the last net) | `tools/pier-pocket-probe.mjs` only; the stuck sweep's known list | FIXED-NOT-GUARDED (feedback-guard STUCK patches do not reach that pocket) |
