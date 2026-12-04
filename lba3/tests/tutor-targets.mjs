@@ -130,8 +130,10 @@ s = await M();
 check('R1.12 Show control tips Off: the goal line and the marker stay (only the keys go)', s.vis && /barrel by the house/.test(s.tip) && !(await ev(() => !!document.querySelector('#tip.show kbd'))), s);
 await ev(() => { game.settings.tips = 'on'; });
 // a reasonable wrong try: a shove by hand
-const shove = await ev(() => { const R = game.story.cur.home.parts.barrel; const r = P.use(R.x0, R.z0, { near: 1.0, kind: 'h_barrel' }); const line = game.hud.dialog?.full || ''; P.settle(); return { r: r?.r, line, aside: R.aside, step: game.story.cur.steps.current() }; });
-check('R1.13 a shove by hand: a useful word (the ball might move it), the barrel stays, the step stays', /knock with the ball/.test(shove.line) && !shove.aside && shove.step === 'barrels', shove);
+const shove = await ev(() => { const R = game.story.cur.home.parts.barrel; const n0 = TM.said().length; const r = P.use(R.x0, R.z0, { near: 1.0, kind: 'h_barrel' }); const line = game.hud.dialog?.full || ''; P.settle(); return { r: r?.r, line, lines: TM.said().slice(n0), aside: R.aside, step: game.story.cur.steps.current() }; });
+// (the lane pipe's own line (prh_lane) can open on the way to the barrel, by the pump room's pipe, and be the box's line
+//  when the shove lands: the shove's word is looked for among the lines said since, not only in the box)
+check('R1.13 a shove by hand: a useful word (the ball might move it), the barrel stays, the step stays', (/knock with the ball/.test(shove.line) || shove.lines.some((x) => /knock with the ball/.test(x))) && !shove.aside && shove.step === 'barrels', shove);
 // the ball: the barrel shuffles aside, the joint shows
 await ev(() => { TM.listen(); TM.throwStart(); });
 await shot('04-joint-shown');   // (the follow camera as his first line comes up: the barrel aside, the joint and the wet ground at the corner)
