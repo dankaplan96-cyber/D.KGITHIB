@@ -825,3 +825,7 @@ are PLACE-325's, every one walked out of (esc ≤ 0.01, not trapped), left open:
 - desert (3451.52, -122.21), 11°: a 0.4 m crate put by a building.
 Next: move each item flush or 0.6 m clear (STUCK-320's rule), then `ONLY=citadel,desert SAVE=base-13` again.
 Evidence: automated runtime only (SwiftShader).
+
+Rooms, same save (`KIND=rooms SAVE=base-13 TAG=ch10-rooms MAXMS=30000`, captures/stuck-sweep/ch10-rooms.json): 148 rooms,
+**0 trapped**, 242 notches (10 not on the known list: c3gallery, condA ×3, butemple, wtent, asylum, sewer, …), every one
+walked out of. Left open with the four above. Automated runtime only (SwiftShader).
