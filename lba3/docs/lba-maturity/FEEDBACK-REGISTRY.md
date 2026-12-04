@@ -42,8 +42,8 @@ Evidence: automated runtime only (SwiftShader). Nobody played these checks; no r
 
 | Status | Rows |
 |---|---|
-| FIXED+GUARDED | 53 |
-| FIXED-NOT-GUARDED | 41 |
+| FIXED+GUARDED | 54 |
+| FIXED-NOT-GUARDED | 40 |
 | USER-DECIDED-KEEP | 7 |
 | in SWEEP-318 | 5 |
 | SPOT-NEEDS-GENERALISING | 2 (rows 100, 101), plus 2 rows that are fixed and carry it as a second status (64, 77); rows 46, 56 and 84 generalised by GEN-323 (P-A) |
@@ -148,7 +148,7 @@ Many of the FIXED-NOT-GUARDED rows are looks or sounds, which need eyes or ears 
 | 77 | 1.12 · user | Vesk's harbour speech shot cluttered | v195 clearer talk shots | SPOT | none | FIXED-NOT-GUARDED · SPOT-NEEDS-GENERALISING: plan P-C |
 | 78 | 1.12 · user | The deep water's painted streaks | WATER-265 | GAME-WIDE | `water260.mjs` | FIXED-NOT-GUARDED (a look) |
 | 79 | 1.12 · user | The Dino-Fly's loose harness pieces | `src/game/dinofly.js:109` (`?tack266=old`) | SPOT | none | FIXED-NOT-GUARDED |
-| 80 | 1.12 · user | The ticket kiosk's awning meets his head | kiosks 35 cm taller (`citydress.js:124`), every kiosk | GAME-WIDE (kiosks) | none | FIXED-NOT-GUARDED |
+| 80 | 1.12 · user | The ticket kiosk's awning meets his head | kiosks 35 cm taller (`citydress.js:124`), every kiosk | GAME-WIDE (kiosks) | `tests/kiosk-head.mjs` (the spaceport kiosk's awning clears his head by ≥ 30 cm; today 45 cm, before the fix 10 cm), 4.12 | FIXED+GUARDED |
 | 81 | 1.12 · user | A Zeelich hooded head; the floating isle | CHARS-276 cloth hood; ORDER-105 | SPOT | pictures | FIXED-NOT-GUARDED (a look) |
 | 82 | 2.12 · user | Doran asleep at the pier turns to Twinsen | sleepers keep still, LBA1's Zzz | GAME-WIDE (sleepers) | none | FIXED-NOT-GUARDED |
 | 83 | 2.12, 3.12 · user (photos) | Street lamps lit by day ("again a lamp lit in the morning") | LAMPDAY-289 `src/engine/lightlamps.js:94`; LAMPS-315 `:109`, `off315` `:473` (`?lamps315=old`, `?lampday289=old`) | GAME-WIDE (every open-air lamp, builders' lights adopted); generalised here, row 113 | **feedback-guard LAMPS**: an open census at noon in every chapter's open air (chapters 2-13). Re-proved: with `QUERY=lamps315=old` chapter 2 FAILS (the square's builder lights at 6 and 14.4, the harbour's and the spaceport's warm glass); with the defaults it passes | FIXED+GUARDED |

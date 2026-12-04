@@ -3,7 +3,7 @@
 // the player queues at — and the space before its hatch, under the awning (local z from the counter's front out to the
 // awning's scalloped edge, across the hatch). Rays straight down from 6 m over the ground at each spot: the lowest thing
 // drawn over the ground there (the awning, its scallops) must clear Twinsen's own height (his drawn body's top, idle)
-// with 5 cm to spare.
+// with 30 cm to spare (today 45 cm; the kiosk before the fix, 35 cm lower, had 10 cm and fails this).
 //   SERVE=1 node tests/kiosk-head.mjs
 // Evidence: automated runtime only (SwiftShader).
 import { launch, open, menu, checker, done } from './lib/boot.mjs';
@@ -31,7 +31,7 @@ const r = await page.evaluate(async () => {
   const over = spots.filter((s) => s.clear != null);
   return { heroH, spots: spots.length, covered: over.length, lowest: over.length ? Math.min(...over.map((s) => s.clear)) : null, worst: over.sort((a, b) => a.clear - b.clear).slice(0, 3) };
 });
-check(`1. under the spaceport kiosk's awning (row 80) the lowest edge clears Twinsen (${r.heroH} m tall) by 5 cm or more, and the awning is found over the spots (not a check of nothing)`,
-  r.covered >= 6 && r.lowest >= r.heroH + 0.05, r);
+check(`1. under the spaceport kiosk's awning (row 80) the lowest edge clears Twinsen (${r.heroH} m tall) by 30 cm or more, and the awning is found over the spots (not a check of nothing)`,
+  r.covered >= 6 && r.lowest >= r.heroH + 0.3, r);
 await browser.close();
 process.exit(done());
