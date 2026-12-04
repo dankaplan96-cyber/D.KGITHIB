@@ -214,6 +214,13 @@ log('Baldino (input)', await page.evaluate(() => {
   return { plan: !!game.flags.c2_plan, room: game.room?.id };
 }));
 check('setup: Baldino by input; the locker is offered (c2_plan)', await page.evaluate(() => !!game.flags.c2_plan && game.room?.id === 'zeelich'));
+// (FEEDBACK-REGISTRY row 9, the user's pick 24.11: this depot's Grobo guard fights softer, chapter2.js ZGUARD_TUNE; the
+//  values pinned here so a return to the hard guard fails; every other guard keeps guards.js GUARD_TUNE)
+{
+  const SOFT = { close: 1.5, windup: 0.9, windCue: true, lunge: 1.2, strikeR: 1.3, shotMin: 3.0, shotRange: 6.5, tell: 1.0, boltV: 6.5, boltDmg: 0.5, shotCool: 2.8 };
+  const t = await page.evaluate(() => { const g = game.enemies.find((e) => e.def?.id === 'zguard1'); return g ? { ...g.tune } : null; });
+  check('setup: the depot\'s Grobo guard (zguard1) fights with the softer tune (row 9: rifle 3-6.5 m, half a life a bolt, 0.9 s wind-up, baton from 1.5 m)', !!t && Object.entries(SOFT).every(([k, v]) => t[k] === v), t);
+}
 // spy on what the HUD and the sound do (watches only)
 await page.evaluate(() => {
   const G = game; window.SPY = { sounds: [], toasts: [], floats: [] };
