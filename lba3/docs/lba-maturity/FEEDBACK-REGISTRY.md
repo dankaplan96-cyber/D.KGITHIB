@@ -42,8 +42,8 @@ Evidence: automated runtime only (SwiftShader). Nobody played these checks; no r
 
 | Status | Rows |
 |---|---|
-| FIXED+GUARDED | 73 |
-| FIXED-NOT-GUARDED | 20 |
+| FIXED+GUARDED | 74 |
+| FIXED-NOT-GUARDED | 19 |
 | USER-DECIDED-KEEP | 8 |
 | in SWEEP-318 | 5 |
 | SPOT-NEEDS-GENERALISING | 2 (rows 100, 101), plus 2 rows that are fixed and carry it as a second status (64, 77); rows 46, 56 and 84 generalised by GEN-323 (P-A) |
@@ -73,7 +73,7 @@ Many of the FIXED-NOT-GUARDED rows are looks or sounds, which need eyes or ears 
 
 | # | When · who | What they saw | Fix (file:line · switch) | Scope | Guard | Status |
 |---|---|---|---|---|---|---|
-| 10 | P119 24.11 · user | The opening film: the hands and Arthur's rocking | OPEN-HANDS (a still `lean` pose), P122 notebook without hands | SPOT (film) | none (a look) | FIXED-NOT-GUARDED |
+| 10 | P119 24.11 · user | The opening film: the hands and Arthur's rocking | OPEN-HANDS (a still `lean` pose), P122 notebook without hands | SPOT (film) | `lean-still.mjs` (the lean pose: arms held, a breath only; the notebook scene on it) | FIXED+GUARDED (the rocking; the hands' look by eye) |
 | 11 | P120/126/131/134 24-25.11 · user | Zoé's hair and head shape | ZOE-HAIR, ZOE-HEAD-2..4 (`characters.js` `zoehead`) | SPOT (one model) | `zoe-hair-look.mjs`, `twinsen-zoe-look.mjs` (pictures) | FIXED-NOT-GUARDED (a look; the user's picks) |
 | 12 | P121 24.11 · user | Rock outcrops pushed into each other and into the wall | ROCKS (`rocks.mjs` rules), overlap sweep rock-vs-masonry | GAME-WIDE | `rocks.mjs`, `overlap-sweep.mjs` | in SWEEP-318 (overlap) |
 | 13 | P122/P123 24.11 · user | Twinsen's hand too small; a sleeve inside the tunic | hands back to v154; one sleeve (`?sleeve=old`) | SPOT (his model; hair untouched) | `char-form.mjs` (pictures) | USER-DECIDED-KEEP (v154 hands, sleeve A) |
