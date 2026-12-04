@@ -42,8 +42,8 @@ Evidence: automated runtime only (SwiftShader). Nobody played these checks; no r
 
 | Status | Rows |
 |---|---|
-| FIXED+GUARDED | 59 |
-| FIXED-NOT-GUARDED | 35 |
+| FIXED+GUARDED | 60 |
+| FIXED-NOT-GUARDED | 34 |
 | USER-DECIDED-KEEP | 7 |
 | in SWEEP-318 | 5 |
 | SPOT-NEEDS-GENERALISING | 2 (rows 100, 101), plus 2 rows that are fixed and carry it as a second status (64, 77); rows 46, 56 and 84 generalised by GEN-323 (P-A) |
@@ -134,7 +134,7 @@ Many of the FIXED-NOT-GUARDED rows are looks or sounds, which need eyes or ears 
 | 68 | P257 30.11 · test round | Chapter 16's lock: E went to Vesk, no retry | `src/main.js:3133` LOCK-252 (a `firm` prompt keeps the key) | GAME-WIDE (the rule) | `chapter3.mjs` 56/56 (by its suite). feedback-guard EPICK is N/A in chapter 16 (no star in the fixture's room), so it does not guard this | FIXED+GUARDED |
 | 69 | P258 30.11 · the tester | Is the drone boss immortal; Vesk's choice unclear | the bleed hint at 10 s, the objective names the valve, the choice reworded | SPOT | `chapter3.mjs` | FIXED-NOT-GUARDED (no check of the hint's timing) |
 | 70 | P259 30.11 · the tester | Talk to Vesk after the ending | VESK-CELL | SPOT | `vesk-cell.mjs` | FIXED+GUARDED |
-| 71 | P264 1.12 · a report | Fullscreen, out, in again: black screen | `src/main.js:2202` (a lost WebGL context recovers through Continue) | GAME-WIDE | none found | FIXED-NOT-GUARDED. Plan: `display.mjs` loses the context (`WEBGL_lose_context`) and checks Continue |
+| 71 | P264 1.12 · a report | Fullscreen, out, in again: black screen | `src/main.js:2202` (a lost WebGL context recovers through Continue) | GAME-WIDE | `tests/context-lost.mjs` (the context dropped in play: the page reloads and is back in play from the save), 4.12 | FIXED+GUARDED |
 
 ## After P264 (1.12-3.12): the user's photos, the itch beta players (Marek, Melanie), Peto, the local agent's playthroughs
 
