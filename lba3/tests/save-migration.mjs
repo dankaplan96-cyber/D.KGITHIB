@@ -36,6 +36,9 @@ async function run(name, save) {
   const ctx = await browser.newContext({ viewport: { width: 960, height: 540 } });
   const page = await ctx.newPage();
   const errs = watch(page);
+  // (SETUP-248: the harness skips the Quick Setup of a fresh profile's first New Game, as tests/lib/boot.mjs does; the corrupt
+  //  save's new game would otherwise wait on that screen, still in 'loading')
+  await page.addInitScript(() => { window.__setup248 = 'skip'; });
   await page.addInitScript((s) => { localStorage.setItem('lba3_save_v1', s); }, JSON.stringify(save));
   await page.goto((process.env.GAME_URL || 'http://localhost:8123/'), { waitUntil: 'load', timeout: 300000 });
   await page.waitForFunction(() => window.game && document.querySelector('#loading').classList.contains('hidden'), null, { timeout: +process.env.BOOT_TIMEOUT || 400000 });
