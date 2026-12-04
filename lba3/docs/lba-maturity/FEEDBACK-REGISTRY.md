@@ -42,8 +42,8 @@ Evidence: automated runtime only (SwiftShader). Nobody played these checks; no r
 
 | Status | Rows |
 |---|---|
-| FIXED+GUARDED | 72 |
-| FIXED-NOT-GUARDED | 21 |
+| FIXED+GUARDED | 73 |
+| FIXED-NOT-GUARDED | 20 |
 | USER-DECIDED-KEEP | 8 |
 | in SWEEP-318 | 5 |
 | SPOT-NEEDS-GENERALISING | 2 (rows 100, 101), plus 2 rows that are fixed and carry it as a second status (64, 77); rows 46, 56 and 84 generalised by GEN-323 (P-A) |
@@ -77,7 +77,7 @@ Many of the FIXED-NOT-GUARDED rows are looks or sounds, which need eyes or ears 
 | 11 | P120/126/131/134 24-25.11 · user | Zoé's hair and head shape | ZOE-HAIR, ZOE-HEAD-2..4 (`characters.js` `zoehead`) | SPOT (one model) | `zoe-hair-look.mjs`, `twinsen-zoe-look.mjs` (pictures) | FIXED-NOT-GUARDED (a look; the user's picks) |
 | 12 | P121 24.11 · user | Rock outcrops pushed into each other and into the wall | ROCKS (`rocks.mjs` rules), overlap sweep rock-vs-masonry | GAME-WIDE | `rocks.mjs`, `overlap-sweep.mjs` | in SWEEP-318 (overlap) |
 | 13 | P122/P123 24.11 · user | Twinsen's hand too small; a sleeve inside the tunic | hands back to v154; one sleeve (`?sleeve=old`) | SPOT (his model; hair untouched) | `char-form.mjs` (pictures) | USER-DECIDED-KEEP (v154 hands, sleeve A) |
-| 14 | P130 25.11 · user | Twinsen on the pier in the opening film | `story/opening.js` `twSpot` at that cut | SPOT | `opening.mjs` | FIXED-NOT-GUARDED (no check of where he stands in that shot) |
+| 14 | P130 25.11 · user | Twinsen on the pier in the opening film | `story/opening.js` `twSpot` at that cut | SPOT | `opening.mjs`; `opening-pier.mjs` (the whole film, every outdoor shot: Twinsen hidden or over 150 m from the camera, 4.12: 82 shots, none) | FIXED+GUARDED |
 | 15 | P132 25.11 · user | Walls look flat | DEPTH-LOOK painted relief, on by default | GAME-WIDE | `depth-1.mjs` (pictures) | FIXED-NOT-GUARDED (a look) |
 | 16 | P135/136/140/149 26-27.11 · user | Paths cut off mid-way, a kerb stops by a lamp | PATHS-135/136/140/140B and the lamp corner (FIXES-28-11) | GAME-WIDE (every outdoor area) | `path-ends.mjs` (fails on any END/GAP outside its known list) | FIXED+GUARDED (by its suite; the world is the same in every chapter) |
 | 17 | P137 26.11 · user | 30 fps looks bad | FPS60-AUTO; then AUTO-316 (`src/main.js:32` `?auto316=old`: Balanced default, no Auto) | GAME-WIDE | `fps60-auto.mjs`, `auto316.mjs` | FIXED+GUARDED |
