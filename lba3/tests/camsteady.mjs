@@ -90,7 +90,7 @@ const ROUTES = [
   ['near cliffs (the bay to the lighthouse)', `R.place(-46, 72, -Math.PI / 2); return R.walk([[-58, 73], [-70, 88], [-86, 93], [-100, 97], [-90, 92]]);`],
   ['standing, turning on the spot, short corrections', `R.place(-44, 44, Math.PI); G.step(3); R.hold(['ArrowLeft'], 2.5); R.hold(['ArrowRight'], 1.5); G.step(1);
     for (let i = 0; i < 4; i++) { R.hold(['ArrowUp'], 0.3); G.step(0.4); } for (let i = 0; i < 3; i++) { R.hold(['ArrowUp', i % 2 ? 'ArrowLeft' : 'ArrowRight'], 0.6); R.hold(['ArrowUp'], 0.5); } G.step(2); return [];`],
-  ['combat (four mites in the fields)', `R.place(-45, 48, Math.PI); const ms = G.enemies.filter((e) => e.id?.startsWith('mite')).slice(0, 4);
+  ['combat (four mites in the fields)', `R.place(-45, 48, Math.PI); const ms = [...G.enemies.filter((e) => e.id?.startsWith('mite')), ...G.enemies.filter((e) => /^(drone|guard|gdog)/.test(e.id || ''))].slice(0, 4);   // (the field mites were cut: the Citadel's patrol in their place)
     ms.forEach((e, i) => { const x = -45 + (i - 1.5) * 3, z = 40 - (i % 2) * 2; e.pos.set(x, G.physics.groundAt(x, z), z); e.home = { x, z }; e.setPresent(true); e.state = 'chase'; e.hp = e.maxHp; });
     const f = P.fight({ maxT: 40, range: 8 }); G.step(1.5); return [JSON.stringify(f)];`],
   ['street, Modern controls', `G.settings.controls = 'modern'; R.place(-38, 4, Math.PI); const r = [[-42, -4], [-58, -6], [-66, -18], [-50, -8], [-38, 2]].map(([x, z]) => R.modernGo(x, z)); G.settings.controls = 'classic'; return r;`],
