@@ -42,6 +42,9 @@ if (SHOTS) fs.mkdirSync(OUT, { recursive: true });
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const context = await browser.newContext({ viewport: { width: 900, height: 700 } });
 if (process.env.SERVE) await serveLocal(context);
+// (a fixed random sequence in the page: the rig's idle sway and the mouth's shapes draw on Math.random, and F1's reading
+//  — a share of the mouth's few vertices — changed from run to run by one vertex; the same poses every run now)
+await context.addInitScript(() => { let s = 0x2f6e2b1; Math.random = () => { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return ((s >>> 0) % 1e9) / 1e9; }; });
 const page = await context.newPage();
 watch(page);
 const ev = (f, a) => page.evaluate(f, a);
