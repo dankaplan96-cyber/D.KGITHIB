@@ -42,8 +42,8 @@ Evidence: automated runtime only (SwiftShader). Nobody played these checks; no r
 
 | Status | Rows |
 |---|---|
-| FIXED+GUARDED | 52 |
-| FIXED-NOT-GUARDED | 42 |
+| FIXED+GUARDED | 53 |
+| FIXED-NOT-GUARDED | 41 |
 | USER-DECIDED-KEEP | 7 |
 | in SWEEP-318 | 5 |
 | SPOT-NEEDS-GENERALISING | 2 (rows 100, 101), plus 2 rows that are fixed and carry it as a second status (64, 77); rows 46, 56 and 84 generalised by GEN-323 (P-A) |
@@ -67,7 +67,7 @@ Many of the FIXED-NOT-GUARDED rows are looks or sounds, which need eyes or ears 
 | 6 | 24.11 · the tester | In the talk with Zoé his arm drew see-through over the fence | `src/main.js:141` `SIL_OFF`, `:1941` (`setState`) | GAME-WIDE | `tester-fixes.mjs` D1; **feedback-guard TALKSIL** on each chapter's body | FIXED+GUARDED |
 | 7 | 24.11 · the tester | The shop's door sill under the ground | P113 `town.js` `doorLift` / `terraceOf` | SPOT; worldfit checks every Citadel door | `worldfit.mjs` | FIXED+GUARDED (worldfit lists, does not judge, the desert School's mask door 0.25 m under the sand) |
 | 8 | 24.11 · the tester | The merged wall relief: overlaps | overlap-sweep, citadel-structures, worldfit | — | — | in SWEEP-318 |
-| 9 | 24.11 · the user's pick | The Zeelich depot's Grobo guard too hard | `src/game/guards.js:41` `GUARD_TUNE`, `src/game/story/chapter2.js:60` `ZGUARD_TUNE` (only `zguard1`) | SPOT (one guard, by design) | `depot.mjs`, `combat.mjs` pass; neither pins the softer values | FIXED-NOT-GUARDED. Plan: one check in `depot.mjs` that `zguard1`'s tune is `ZGUARD_TUNE` |
+| 9 | 24.11 · the user's pick | The Zeelich depot's Grobo guard too hard | `src/game/guards.js:41` `GUARD_TUNE`, `src/game/story/chapter2.js:60` `ZGUARD_TUNE` (only `zguard1`) | SPOT (one guard, by design) | `depot.mjs` setup check pins `zguard1`'s tune to `ZGUARD_TUNE` (4.12) | FIXED+GUARDED |
 
 ## The playtest inbox (P115-P264, 23.11-1.12): the user's reports, the pilot tester (Gleb), the new player (Peto)
 
