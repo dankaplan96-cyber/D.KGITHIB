@@ -42,8 +42,8 @@ Evidence: automated runtime only (SwiftShader). Nobody played these checks; no r
 
 | Status | Rows |
 |---|---|
-| FIXED+GUARDED | 64 |
-| FIXED-NOT-GUARDED | 30 |
+| FIXED+GUARDED | 65 |
+| FIXED-NOT-GUARDED | 29 |
 | USER-DECIDED-KEEP | 7 |
 | in SWEEP-318 | 5 |
 | SPOT-NEEDS-GENERALISING | 2 (rows 100, 101), plus 2 rows that are fixed and carry it as a second status (64, 77); rows 46, 56 and 84 generalised by GEN-323 (P-A) |
@@ -132,7 +132,7 @@ Many of the FIXED-NOT-GUARDED rows are looks or sounds, which need eyes or ears 
 | 66 | P253 30.11 · Peto | The UFO is ugly | the new shuttle (ORDER-102) | SPOT | pictures | FIXED-NOT-GUARDED (a look) |
 | 67 | P255 30.11 · user | The well: Sendell's talk came without waking the crystals | `src/game/story/well71.js:89` (`?wellnodes=old`) | SPOT | `well-71.mjs` | FIXED+GUARDED |
 | 68 | P257 30.11 · test round | Chapter 16's lock: E went to Vesk, no retry | `src/main.js:3133` LOCK-252 (a `firm` prompt keeps the key) | GAME-WIDE (the rule) | `chapter3.mjs` 56/56 (by its suite). feedback-guard EPICK is N/A in chapter 16 (no star in the fixture's room), so it does not guard this | FIXED+GUARDED |
-| 69 | P258 30.11 · the tester | Is the drone boss immortal; Vesk's choice unclear | the bleed hint at 10 s, the objective names the valve, the choice reworded | SPOT | `chapter3.mjs` | FIXED-NOT-GUARDED (no check of the hint's timing) |
+| 69 | P258 30.11 · the tester | Is the drone boss immortal; Vesk's choice unclear | the bleed hint at 10 s, the objective names the valve, the choice reworded | SPOT | `chapter3.mjs`, `bleed-hint.mjs` (the nudge rule run on a stand-in: the hint at 10 s stuck, not before, once; the chapter's call at 10 s; the words, English and Hebrew) | FIXED+GUARDED (the bleed hint) / FIXED-NOT-GUARDED (Vesk's choice wording) |
 | 70 | P259 30.11 · the tester | Talk to Vesk after the ending | VESK-CELL | SPOT | `vesk-cell.mjs` | FIXED+GUARDED |
 | 71 | P264 1.12 · a report | Fullscreen, out, in again: black screen | `src/main.js:2202` (a lost WebGL context recovers through Continue) | GAME-WIDE | `tests/context-lost.mjs` (the context dropped in play: the page reloads and is back in play from the save), 4.12 | FIXED+GUARDED |
 
