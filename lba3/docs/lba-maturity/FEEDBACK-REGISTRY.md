@@ -143,7 +143,7 @@ Many of the FIXED-NOT-GUARDED rows are looks or sounds, which need eyes or ears 
 | 72 | 1.12 · user | Talking to Lulu in the square played the boats scene | v196 "Lulu's race only at the pond" | SPOT | `wave4.mjs` (not confirmed to check this) | FIXED-NOT-GUARDED |
 | 73 | 1.12 · user | The children sound adult | KIDVOICE-270 re-cast; DUB 3.12 | GAME-WIDE (child speakers) | none (listening) | FIXED-NOT-GUARDED |
 | 74 | 1.12 · user | Stripes round Twinsen's head in close talk shots | v195: no outline stripes in close shots (CHAR-SHARP's outline faded near the lens) | GAME-WIDE | none | FIXED-NOT-GUARDED |
-| 75 | 1.12 · user | A floor-length robe fading into blue glow, feet gone | no fix found in the log | — | — | OPEN (unconfirmed; suspects in NEXT-SESSION.md: POPIN-240's dissolve, ORDER-96's clothes) |
+| 75 | 1.12 · user | A floor-length robe fading into blue glow, feet gone | no fix found in the log | — | — | OPEN, NOT REPRODUCED (4.12: Twinsen's ankle-length robe is his LBA2 look by design, characters.js `twinsen` hem 0.1; on Citadel's square at noon, Balanced and High with bloom, the hem is opaque with no glow (tools/chars168-shots.mjs, automated runtime only, SwiftShader); POPIN-240's fade discards pixels, it does not glow. Waiting on the user: where and when it was seen) |
 | 76 | 1.12 · user | Talks start with a delay | `src/engine/voice.js:762` (`?talkdelay268=old`) | GAME-WIDE | `talkdelay-268.mjs` | FIXED+GUARDED |
 | 77 | 1.12 · user | Vesk's harbour speech shot cluttered | v195 clearer talk shots | SPOT | none | FIXED-NOT-GUARDED · SPOT-NEEDS-GENERALISING: plan P-C |
 | 78 | 1.12 · user | The deep water's painted streaks | WATER-265 | GAME-WIDE | `water260.mjs` | FIXED-NOT-GUARDED (a look) |
