@@ -178,6 +178,7 @@ Many of the FIXED-NOT-GUARDED rows are looks or sounds, which need eyes or ears 
 | 107 | 3.12 · user's pick | A heal before Zeelich's depot fight | `src/game/flask313.js:8` (`?flask313=old`) | SPOT (by design) | `flask313.mjs` | FIXED+GUARDED |
 | 108 | 3.12 · user | Keep the awnings as they are; keep the fall at the Whispering Cliffs | — | — | — | USER-DECIDED-KEEP |
 | 109 | 3.12 · user | Keep the reading corner's wood grain and the shop's dark globe sign | — | — | — | USER-DECIDED-KEEP |
+| 114 | 3.12 · user (PLACE-324) | "The tap at the entrance to Twinsen's house is in a strange spot"; with it, goods standing alone in the open | `src/game/story/hometap.js` YARD on the house's east wall (`?place325=old`); the placers: `src/game/place325.js`, `zislands.js` goodsSpot, `containers.js` goodsSpots | GAME-WIDE (goods: isles' plan, givers, Citadel, Ballastra) | `tests/place-logic.mjs` (report), `interact-pick.mjs` F | FIXED-NOT-GUARDED (a report, no FAIL) |
 
 ## Found by the guard itself (GUARD-319, 3.12)
 

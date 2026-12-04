@@ -40,6 +40,7 @@ import { DESERT, coastDist, trackDist } from './desert.js';
 import { routeDist, keshClear } from './keshlife.js';
 import { zlClear } from './zeelife.js';
 import { flatKeep } from './citadel-layout.js';
+import { PLACE325, GOODS_REACH, wallNear, shutToWall, isFace } from './place325.js';   // (PLACE-325: a new piece by a wall or a group)
 
 const ANY = ['money', 'life', 'magic'];   // the original's Info0 112 (16 money + 32 life + 64 magic)
 // Citadel, in our frame (the original's place + world.js LAYOUT); n is the original's Info1 (a coin worth n kashes)
@@ -318,7 +319,7 @@ function standRoom(physics, R, x, z, r, gh) {
 // 0.4–2.6 m off the ground), else null
 function onPiece(physics, R, x, z) {
   const gh = groundRound(physics, x, z);
-  let best = null, bd = 1.8;
+  let best = null, bd = PLACE325 ? 2.6 : 1.8;   // (PLACE-325: an isle's goods moved to a wall: its giver goes with it)
   for (const c of physics.near(x, z)) {
     if (!c.enabled) continue;
     const size = c.type === 'cyl' ? c.r : Math.max(c.hw, c.hd), top = c.top - gh;
@@ -347,16 +348,44 @@ export function pieceRoom(physics, R, px, pz, r) {
   for (let q2 = 0; q2 < 8; q2++) { const b = (q2 * Math.PI) / 4, bx = px + Math.sin(b) * (r + 1.3), bz = pz + Math.cos(b) * (r + 1.3); if ((R.land && !R.land(bx, bz)) || physics.groundAt(bx, bz, gh + 0.4) < gh - 0.7) return 'brink'; }
   return null;
 }
+// PLACE-325 (PLACE-324's `alone` rows #14-#17, #28: a new barrel or crate stood alone in the open, no wall within 4 m):
+// where a new piece of footprint fp stands round (x, z), best first: the nearest spot (within GOODS_REACH, the rings
+// pieceRoom passes) by a wall, slid square onto it (STUCK-320's gap under WALL_SHUT); else the nearest beside (0.3 m) of
+// another piece (a group); else none: the giver is not placed (its id unused; a save's key for it is dropped as an
+// unknown giver's, main.js refillGivers). ?place325=old: the first spot pieceRoom passes within 3 m, as before
+function goodsSpots(physics, R, x, z, r, fp) {
+  let group = null;
+  for (let d = 0; d <= GOODS_REACH + 1e-6; d += 0.5) for (let q = 0; q < (d ? 12 : 1); q++) {
+    const a = (q * Math.PI) / 6, px = x + Math.sin(a) * d, pz = z + Math.cos(a) * d;
+    if (pieceRoom(physics, R, px, pz, r)) continue;
+    const gh = physics.groundAt(px, pz), w = wallNear(physics, px, pz, 0, { r }, gh, 0.9, isFace);
+    if (w) {
+      const ry = fp.r != null ? (px * 3.7 + pz) % 6.283 : Math.atan2(w.nx, w.nz), s = shutToWall(physics, px, pz, ry, fp, gh, 0.9, isFace);
+      if (s && (!R.land || R.land(s.x, s.z)) && (!R.clearOf || R.clearOf(s.x, s.z)) && standRoom(physics, R, s.x, s.z, r, gh) >= 4
+        && !(R.smallThings || []).some((t) => t.top > gh + 0.05 && Math.hypot(t.x - s.x, t.z - s.z) < t.r + r + 0.05)) return [{ x: s.x, z: s.z, ry }];
+      continue;   // (a gap to a wall neither shut nor open: not as a group's spot either)
+    }
+    if (group) continue;
+    //  (goods: an isle's jar or crate, or another giver's piece — not any low brick: a rock or a kerb is no group)
+    //  (beside it: within 0.3 m, and it 0.3 m tall or more, as PLACE-324's scan reads a group)
+    const gh0 = physics.groundAt(px, pz), near = (R.smallThings || []).some((t) => t.top > gh0 + 0.3 && Math.hypot(t.x - px, t.z - pz) < t.r + r + 0.3)
+      || (R.givers || []).some((v) => Math.hypot(v.x - px, v.z - pz) < Math.max(0.3, v.r - 1.05) + r + 0.3);
+    if (near) group = { x: px, z: pz };
+  }
+  return group ? [group] : [];
+}
 // else one of our Esmer pieces (props-esmer.js: a barrel or a crate) on level land within 3 m of (x, z); on Desert
 // Island one of Citadel's (props.js, in the region's Kit: kind given by the spot)
 function newPiece(physics, R, B, x, z, k, kitKind = null) {
   const kind = kitKind || (k % 2 ? 'crate' : 'barrel'), fp = kitKind && FOOT[kitKind], r = fp ? rad(fp) : kind === 'crate' ? 0.5 : 0.36;
-  for (const d of [0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0]) for (let q = 0; q < (d ? 12 : 1); q++) {
-    const a = (q * Math.PI) / 6, px = x + Math.sin(a) * d, pz = z + Math.cos(a) * d;
-    if (pieceRoom(physics, R, px, pz, r)) continue;
-    const gh = physics.groundAt(px, pz), o = R.group.position;
+  const spots = PLACE325 ? goodsSpots(physics, R, x, z, r, fp || (kind === 'crate' ? { hw: 0.37, hd: 0.37 } : { r: 0.36 })) : null;
+  if (spots && !spots.length) return null;
+  for (const d of [0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0]) for (let q = 0; q < (spots ? (d ? 0 : spots.length) : (d ? 12 : 1)); q++) {
+    const a = (q * Math.PI) / 6, px = spots ? spots[q].x : x + Math.sin(a) * d, pz = spots ? spots[q].z : z + Math.cos(a) * d;
+    if (!spots && pieceRoom(physics, R, px, pz, r)) continue;
+    const gh = physics.groundAt(px, pz), o = R.group.position, sry = spots?.[q].ry;
     if (kitKind) {
-      const ry = (px * 3.7 + pz) % 6.283;
+      const ry = sry ?? (px * 3.7 + pz) % 6.283;
       const got = DESERT_PIECE[kitKind](B, px - o.x, gh - 0.02, pz - o.z, ry);
       if (OPENABLE.has(kitKind)) openInto(B, kitKind, got, px - o.x, gh - 0.02, pz - o.z, ry);   // (QUEUE-9)
       // (FEET-66B: block, as SOLID-NPC's props: a low chest or jar, within a step, was walked through)
@@ -364,10 +393,11 @@ function newPiece(physics, R, B, x, z, k, kitKind = null) {
       else physics.add({ type: 'box', x: px, z: pz, hw: got.hw, hd: got.hd, rot: ry, top: gh + got.top, noStand: true, block: true, seeThrough: true });
       return { x: px, z: pz, y: gh, r: rad(got) + 1.05, top: got.top, kind: kitKind };
     }
-    const Pl = new EP.Place(B, px - o.x, gh - 0.02, pz - o.z, (px * 3.7 + pz) % 6.283);
+    const pry = sry ?? (px * 3.7 + pz) % 6.283;
+    const Pl = new EP.Place(B, px - o.x, gh - 0.02, pz - o.z, pry);
     if (kind === 'crate') EP.crate(Pl, { s: 0.7, kind: 'wood' }); else EP.barrel(Pl, { color: '#b07850' });
     if (kind === 'crate') Pl.box(0, 0, 0.37, 0.37, 0.72);
-    openInto(B, kind, kind === 'crate' ? { hw: 0.35, hd: 0.35, top: 0.72 } : { r: 0.3, top: 0.86 }, px - o.x, gh - 0.02, pz - o.z, (px * 3.7 + pz) % 6.283);   // (QUEUE-9)
+    openInto(B, kind, kind === 'crate' ? { hw: 0.35, hd: 0.35, top: 0.72 } : { r: 0.3, top: 0.86 }, px - o.x, gh - 0.02, pz - o.z, pry);   // (QUEUE-9)
     for (const c of Pl.cols) physics.add({ ...c, x: c.x + o.x, z: c.z + o.z });
     return { x: px, z: pz, y: gh, r: r + 1.05, top: kind === 'crate' ? 0.72 : 0.86, kind };
   }

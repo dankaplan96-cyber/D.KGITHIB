@@ -47,10 +47,19 @@ await ev(() => {
       const h = G.hero, np = it?.npc, itAim = np ? +(((np.pos.x - h.pos.x) * Math.sin(h.angle) + (np.pos.z - h.pos.z) * Math.cos(h.angle)) / (Math.hypot(np.pos.x - h.pos.x, np.pos.z - h.pos.z) || 1)).toFixed(2) : null;
       return { itAim, it: IP.who(it), base: IP.who(base), prompt: p.classList.contains('show') ? p.textContent.trim() : '', keys: tk?.textContent || '', tip: document.querySelector('#tip.show')?.textContent || '', on: IP.who(G.promptFor) };
     },
-    ring(T, rs, n = 12, off = 0) {
+    // (PLACE-325: a spot he can stand on outdoors — clear of every brick, and not in a door's trigger with a margin, where
+    //  a step would take him indoors. The garden tap is on the house's wall now: half its ring is in the house, and its
+    //  south spots in the door's disc)
+    clear(x, z, y) {
+      const G = game, gy = G.physics.groundAt(x, z, y ?? G.hero.pos.y);
+      if (G.physics.overlapAt(x, z, gy, 0.4) > 0.01 || (y != null && Math.abs(gy - y) > 0.5)) return false;
+      return !G.story.doors().some((d) => !d.region && Math.hypot(d.x - x, d.z - z) < (d.r ?? 0.9) + 0.5);
+    },
+    ring(T, rs, n = 12, off = 0, onlyClear = false) {
       const out = [];
       for (const r of rs) for (let k = 0; k < n; k++) {
         const a = (k / n) * Math.PI * 2, x = T.x + Math.sin(a) * r, z = T.z + Math.cos(a) * r;
+        if (onlyClear && !IP.clear(x, z, T.y)) { out.push({ it: 'x', r, deg: Math.round(k * 360 / n), blocked: true }); continue; }
         IP.put(x, z, T.x + Math.sin(a + Math.PI + off) * 9 + x - T.x, T.z + Math.cos(a + Math.PI + off) * 9 + z - T.z, T.y);
         const o = IP.read(); o.r = r; o.deg = Math.round(k * 360 / n); o.at = [+game.hero.pos.x.toFixed(2), +game.hero.pos.z.toFixed(2)];
         out.push(o);
@@ -68,11 +77,13 @@ let r = await ev(() => {
   G.flags.pr_kettle = true; G.tutorial.done.add('inventory'); G.step(0.1);
   const Y = ch.home.parts.yard, z = ch.npc('zoe');
   const T = { x: Y.x, z: Y.z, y: Y.y };
-  return { step: G.story.cur.steps.panelStep(), zoe: [+z.pos.x.toFixed(2), +z.pos.z.toFixed(2)], tap: [+Y.x.toFixed(2), +Y.z.toFixed(2)], ring: IP.ring(T, [0.9, 1.3]), ring40: [...IP.ring(T, [1.2], 12, 0.6), ...IP.ring(T, [1.2], 12, -0.6)] };
+  return { step: G.story.cur.steps.panelStep(), zoe: [+z.pos.x.toFixed(2), +z.pos.z.toFixed(2)], tap: [+Y.x.toFixed(2), +Y.z.toFixed(2)], ring: IP.ring(T, [0.9, 1.3], 12, 0, true), ring40: [...IP.ring(T, [1.2], 12, 0.6, true), ...IP.ring(T, [1.2], 12, -0.6, true)] };
 });
-const tapIn = r.ring.filter((o) => o.it !== '-');
-check('A1 the tap\'s step: round the tap (0.9 and 1.3 m, 12 directions), facing it, the tap answers at every spot (Zoé 1.6 m away took it from the side by her)', r.step === 'tap' && tapIn.length === 24 && tapIn.every((o) => o.it === 'h_yard'), { step: r.step, zoe: r.zoe, tap: r.tap, not: r.ring.filter((o) => o.it !== 'h_yard').map((o) => `${o.r}/${o.deg}:${o.it}`), before: [...r.ring, ...r.ring40].filter((o) => o.it === 'h_yard' && o.base !== 'h_yard').map((o) => `${o.r}/${o.deg}:${o.base}`) });
-check('A2 …turned 34° off the tap, still the tap where it is in reach (roughly faced) — or, since FACE-PICK, Zoé where he faces her (within ~39°) and she stands nearer his line', r.ring40.filter((o) => o.it !== '-' && o.it !== 'h_yard' && !(o.it === 'npc:zoe' && o.itAim >= 0.78)).length === 0, r.ring40.filter((o) => o.it !== 'h_yard').map((o) => `${o.r}/${o.deg}:${o.it}@${o.itAim}`));
+// (PLACE-325: the tap on the house's wall — the spots he can stand on: the ring's open side, out of the door's trigger;
+//  every one of them (9: the east and south quarter; the wall, the pot and the door's disc take the rest), as before all 24)
+const tapIn = r.ring.filter((o) => !o.blocked);
+check('A1 the tap\'s step: round the tap (0.9 and 1.3 m, 12 directions, where he can stand: 8 or more), facing it, the tap answers at every spot (Zoé 1.6 m away took it from the side by her)', r.step === 'tap' && tapIn.length >= 8 && tapIn.every((o) => o.it === 'h_yard'), { step: r.step, zoe: r.zoe, tap: r.tap, not: tapIn.filter((o) => o.it !== 'h_yard').map((o) => `${o.r}/${o.deg}:${o.it}`), before: [...r.ring, ...r.ring40].filter((o) => o.it === 'h_yard' && o.base !== 'h_yard').map((o) => `${o.r}/${o.deg}:${o.base}`) });
+check('A2 …turned 34° off the tap, still the tap where it is in reach (roughly faced) — or, since FACE-PICK, Zoé where he faces her (within ~39°) and she stands nearer his line', r.ring40.filter((o) => !o.blocked && o.it !== '-' && o.it !== 'h_yard' && !(o.it === 'npc:zoe' && o.itAim >= 0.78)).length === 0, r.ring40.filter((o) => !o.blocked && o.it !== 'h_yard').map((o) => `${o.r}/${o.deg}:${o.it}@${o.itAim}`));
 const badA = agree([...r.ring, ...r.ring40], 'h_yard');
 check('A3 the panel\'s key line ("W Try the tap") only where the prompt offers the tap (no "Try" beside a "Talk")', badA.length === 0 && r.ring.some((o) => /Try the tap/.test(o.keys)), badA.slice(0, 6));
 await ev(() => { const Y = game.story.chapters[0].home.parts.yard; IP.put(Y.x + 0.95, Y.z - 0.3, Y.x, Y.z); game.step(0.4); });
@@ -118,6 +129,9 @@ r = await ev(() => {
   for (let n = 0; G.state !== 'play' && n < 200; n++) { I.keys.add('KeyW'); I.taps.add('KeyW'); G.step(1 / 60); I.keys.delete('KeyW'); G.step(0.15); }
   const actT = +h.actT.toFixed(2);
   // walking: Up held 0.25 s straight after
+  //  (PLACE-325: the tap is on the house's wall, his hand spot faces it: turned away from the wall first, so the step is
+  //   not into the tap — the walk measured is his control coming back, not the wall's)
+  h.angle = Math.PI * 0.75;
   const p0 = h.pos.clone(); I.keys.add('ArrowUp'); G.step(0.25); I.keys.delete('ArrowUp'); const walked = +Math.hypot(h.pos.x - p0.x, h.pos.z - p0.z).toFixed(2);
   // the key, one frame after play is back (he stands by the tap again)
   at(); P.tap('KeyW'); for (let n = 0; G.state !== 'play' && n < 200; n++) { I.keys.add('KeyW'); I.taps.add('KeyW'); G.step(1 / 60); I.keys.delete('KeyW'); G.step(0.15); }
@@ -231,17 +245,22 @@ r = await ev(() => {
     IP.put(x, zz, z.pos.x, z.pos.z); const o = IP.read2(), tapD = Math.hypot(Y.x - x, Y.z - zz), ta = IP.aimAt(Y.x, Y.z);
     if (tapD < 1.5 && ta < Math.cos(Math.PI / 4)) side.push({ r: rr, deg: k * 15, tapD: +tapD.toFixed(2), tapAim: +ta.toFixed(2), it: o.it, was: o.was });
   }
+  // (PLACE-325: the tap on the house's wall, 4.7 m from Zoé by the fence: the spots he can stand on round it, Zoé in
+  //  reach or not; before, with the tap beside her, only those with her within 2.6 m)
   for (const rr of [0.8, 1.2]) for (let k = 0; k < 16; k++) {
     const a = (k / 16) * Math.PI * 2, x = Y.x + Math.sin(a) * rr, zz = Y.z + Math.cos(a) * rr;
+    if (!IP.clear(x, zz, Y.y)) continue;
     IP.put(x, zz, Y.x, Y.z); const o = IP.read2(), zd = Math.hypot(z.pos.x - x, z.pos.z - zz);
     // (where he really stands after the step: a spot in the fence or the bucket is pushed out, and the tap may then lie aside)
     const ta = IP.aimAt(Y.x, Y.z), td = Math.hypot(Y.x - G.hero.pos.x, Y.z - G.hero.pos.z);
-    if (zd < 2.6 && o.it !== '-') faced.push({ r: rr, deg: k * 22.5, zoeD: +zd.toFixed(2), tapAim: +ta.toFixed(2), tapD: +td.toFixed(2), it: o.it, was: o.was });
+    if (o.it !== '-') faced.push({ r: rr, deg: k * 22.5, zoeD: +zd.toFixed(2), tapAim: +ta.toFixed(2), tapD: +td.toFixed(2), it: o.it, was: o.was });
   }
-  return { side, faced };
+  return { side, faced, zoeTap: +Math.hypot(z.pos.x - Y.x, z.pos.z - Y.z).toFixed(2) };
 });
-check('F1 the tap\'s step, walking up to Zoé: facing her with the tap in reach but 45° or more off his line, Zoé answers at every such spot (before: the tap at some)', r.side.length > 0 && r.side.every((o) => o.it === 'npc:zoe'), { n: r.side.length, not: r.side.filter((o) => o.it !== 'npc:zoe'), before: r.side.filter((o) => o.was !== 'npc:zoe').map((o) => `${o.r}/${o.deg}:${o.was}`) });
-check('F2 …and facing the tap (within 25° where he stands, 0.8-1.2 m) with Zoé in reach beside it, the tap answers', r.faced.filter((o) => o.tapAim >= 0.9).length > 20 && r.faced.filter((o) => o.tapAim >= 0.9).every((o) => o.it === 'h_yard'), { n: r.faced.length, squarely: r.faced.filter((o) => o.tapAim >= 0.9).length, not: r.faced.filter((o) => o.it !== 'h_yard') });
+// (PLACE-325: with the tap on the wall 4.7 m from her, no spot has both in reach (her ring's 2.2 m + the tap's 1.5 m):
+//  then the check is that it is so — nothing to pick between — and A6 has her answer round her)
+check('F1 the tap\'s step, walking up to Zoé: facing her with the tap in reach but 45° or more off his line, Zoé answers at every such spot (before: the tap at some); none such once the two stand 3.7 m or more apart', r.side.length > 0 ? r.side.every((o) => o.it === 'npc:zoe') : r.zoeTap >= 3.7, { n: r.side.length, zoeTap: r.zoeTap, not: r.side.filter((o) => o.it !== 'npc:zoe'), before: r.side.filter((o) => o.was !== 'npc:zoe').map((o) => `${o.r}/${o.deg}:${o.was}`) });
+check('F2 …and facing the tap (within 25° where he stands, 0.8-1.2 m, where he can stand), Zoé in reach beside it or not, the tap answers', r.faced.filter((o) => o.tapAim >= 0.9).length >= 8 && r.faced.filter((o) => o.tapAim >= 0.9).every((o) => o.it === 'h_yard'), { n: r.faced.length, squarely: r.faced.filter((o) => o.tapAim >= 0.9).length, zoeNear: r.faced.filter((o) => o.zoeD < 2.6).length, not: r.faced.filter((o) => o.it !== 'h_yard') });
 await ev(() => { const Y = game.story.chapters[0].home.parts.yard, z = game.story.chapters[0].npc('zoe'); IP.put(Y.x + 1.25, Y.z - 0.85, z.pos.x, z.pos.z); game.step(0.3); });
 await shot('f1-tap-step-facing-zoe');
 // F3 STEER-HOLD: E at the tap from 1.3 m, then a turn key tapped for 0.1 s while he steps up to it: his hand still goes to
