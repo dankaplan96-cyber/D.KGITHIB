@@ -829,3 +829,7 @@ Evidence: automated runtime only (SwiftShader).
 Rooms, same save (`KIND=rooms SAVE=base-13 TAG=ch10-rooms MAXMS=30000`, captures/stuck-sweep/ch10-rooms.json): 148 rooms,
 **0 trapped**, 242 notches (10 not on the known list: c3gallery, condA ×3, butemple, wtent, asylum, sewer, …), every one
 walked out of. Left open with the four above. Automated runtime only (SwiftShader).
+
+Correction (same night): the four "PLACE-325" notches above were the full sweep's sampling (6000 of ~14,000/18,000
+samples, chosen evenly over a cell grid that differed by a few dozen cells between the two runs). Swept densely from
+each spot (`AT=x,z MAXR=5 SAVE=base-13`), with and without `place325=old`: **0 notches, 0 trapped at all four**. Closed.
