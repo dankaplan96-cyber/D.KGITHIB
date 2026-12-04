@@ -42,8 +42,8 @@ Evidence: automated runtime only (SwiftShader). Nobody played these checks; no r
 
 | Status | Rows |
 |---|---|
-| FIXED+GUARDED | 67 |
-| FIXED-NOT-GUARDED | 26 |
+| FIXED+GUARDED | 68 |
+| FIXED-NOT-GUARDED | 25 |
 | USER-DECIDED-KEEP | 8 |
 | in SWEEP-318 | 5 |
 | SPOT-NEEDS-GENERALISING | 2 (rows 100, 101), plus 2 rows that are fixed and carry it as a second status (64, 77); rows 46, 56 and 84 generalised by GEN-323 (P-A) |
@@ -155,7 +155,7 @@ Many of the FIXED-NOT-GUARDED rows are looks or sounds, which need eyes or ears 
 | 84 | 2.12 · user | Chapter 1's third crystal not hit; a save before Sendell's call lost the chapter | `src/game/interiors.js:1195`, `story/prologue.js:1168`, `wellworks.js:16` (`?ch1291=old`) | SPOT; the save-mid-scene part GAME-WIDE since GEN-323 (`scene323.js`: a flag set the moment a scene begins, as `sendellHeard`, is not kept by a save during it) | `well-71.mjs` 31/31, `chapter1.mjs` 36/36 (neither re-run in GEN-323); **feedback-guard SCENE** (a) in every chapter, chapter 1 included | FIXED+GUARDED (P-A done, GEN-323) |
 | 85 | 2.12 · user | Mira's hands small; the people's outline | HANDS-292 (`?hands292=old`), CONTOUR-293 (`?contour293=old`) | GAME-WIDE (that family; every outline) | pictures | FIXED-NOT-GUARDED (a look, the user's picks) |
 | 86 | 2.12, 3.12 · user | Striped flicker in the house; window light on the rug | STRIPES-314 (`src/engine/lightspec.js:394`, `?stripes314=old`) | GAME-WIDE | — | in SWEEP-318 |
-| 87 | 2.12 · user | The Strainer Tick: why fight and how to win | `src/game/story/well71.js:606` TICK-290 | SPOT | none | FIXED-NOT-GUARDED |
+| 87 | 2.12 · user | The Strainer Tick: why fight and how to win | `src/game/story/well71.js:606` TICK-290 | SPOT | `tick-why.mjs` (the trigger once on guard; the line's why and how, English and Hebrew), `tick-hints.mjs` (the hints during the fight) | FIXED+GUARDED |
 | 88 | 2.12 · user | Freezes in chapter 3 on Zeelich | ZEE-300 (`src/engine/shadowcache.js:28`, `?shadow300=old`); ORDER-114: the freezes were a benchmark run beside the game | GAME-WIDE | real GPU only | FIXED-NOT-GUARDED (hardware) |
 | 89 | 2.12 · user | Simpler settings and menus | MENU-296 (`src/game/menu296.js:16`, `?menu296=old`) | GAME-WIDE | `menus.mjs` 67/67 | FIXED+GUARDED |
 | 90 | 2.12 · Peto (via the user) | Gleb's nudge in Twinsunian; Doran's snore | `src/engine/voice.js:724` (`?gleb299=old`); the snore read unvoiced | GAME-WIDE (lines built at run time) | `tests/gleb-lead.mjs` (the filled-in nudge finds gl_nudge_lead; `?gleb299=old` none); the snore's narration not checked, 4.12 | FIXED+GUARDED |
