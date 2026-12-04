@@ -264,6 +264,18 @@ probes are not in the repository.
 - Which camera rule lets go was not found. `camRig.why` names none at that frame (`keepBy` is empty).
 - A fix would be in `src/engine/camera.js`, the shared camera, so it was not done here. Partner review needed.
 
+**3b. The turn on the spot: fixed later (TURN-313).**
+- Traced (scratch probe, `camRig.ch` per frame): the Follow camera's over-his-head move (`camera.js`, `together`) was
+  chosen every frame. Mid-move, at frame 172, the arm crept from 4.075 to 4.092 m, past the over-head arm + 0.05 m
+  (4.083), and `together` flipped. The tilt's blend at the same k (0.47) went from smoothstep(0, 0.6) to
+  smoothstep(0, 1): the tilt dropped 65° → 51.5° in a frame, the 0.927 m step.
+- Change: `together` is chosen when the move starts and held until it is over. `?turn313=old`: as before.
+- Result (`tests/turn313.mjs`): the worst frame 0.438 m (the pad before PORT-312: 0.60 m), the largest one-frame tilt
+  drop 4.4°; `?turn313=old`: 0.927 m and 13.5°.
+- `tests/camsteady.mjs`, Follow, far: the routes compared one by one against `?turn313=old` ("through a door",
+  "along house walls", "street, Modern controls") fail or pass the same in both; along the walls one jitter failure is
+  gone with the change. The failures the suite shows there are old.
+
 **4. Boarding is still steep: left.**
 - A staged probe stood him out of the gate facing the ship:
   - 2.0 m out: 65.6°, 2.83 m arm;
