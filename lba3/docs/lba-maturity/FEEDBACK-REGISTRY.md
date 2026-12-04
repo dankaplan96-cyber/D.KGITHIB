@@ -42,8 +42,8 @@ Evidence: automated runtime only (SwiftShader). Nobody played these checks; no r
 
 | Status | Rows |
 |---|---|
-| FIXED+GUARDED | 57 |
-| FIXED-NOT-GUARDED | 37 |
+| FIXED+GUARDED | 58 |
+| FIXED-NOT-GUARDED | 36 |
 | USER-DECIDED-KEEP | 7 |
 | in SWEEP-318 | 5 |
 | SPOT-NEEDS-GENERALISING | 2 (rows 100, 101), plus 2 rows that are fixed and carry it as a second status (64, 77); rows 46, 56 and 84 generalised by GEN-323 (P-A) |
@@ -164,7 +164,7 @@ Many of the FIXED-NOT-GUARDED rows are looks or sounds, which need eyes or ears 
 | 93 | 2.12 · Peto | A two-GPU laptop on built-in graphics | `src/game/gpuhint297.js:6` (`?gpuhint297=old`) | GAME-WIDE | none | FIXED-NOT-GUARDED |
 | 94 | 2.12 · Peto | "The elephant started shaking fast"; spinning at a stop | `src/game/walk298.js:20` (`?walk298=old`), the calm turn (v211) | GAME-WIDE (every resident) | `walk298.mjs` (A/B with `WALK298=old`, by its suite). feedback-guard WALK (20 s near residents, every chapter that has them) is a cheap repeat; it did **not** fail under `QUERY=walk298=old` in chapter 2, so it alone proves nothing | FIXED+GUARDED (by `walk298.mjs`) |
 | 95 | 2.12 · Marek | "Classic: tank controls": the movement and camera lines unclear | plain lines in Settings and Quick Setup (68b1b21f) | GAME-WIDE (text) | `dialogue-check.mjs` (Hebrew present) | FIXED-NOT-GUARDED (wording) |
-| 96 | 2.12 · Melanie | "Some characters talk in another language, Chinese maybe" | VOICE-302 `src/engine/voice.js:766` (an undubbed line is silent, never the babble; `?voice302=old`) | GAME-WIDE | none | FIXED-NOT-GUARDED. Plan: a check that plays an undubbed line under Real English and asserts silence, in `voice-2.mjs` |
+| 96 | 2.12 · Melanie | "Some characters talk in another language, Chinese maybe" | VOICE-302 `src/engine/voice.js:766` (an undubbed line is silent, never the babble; `?voice302=old`) | GAME-WIDE | `tests/voice-undubbed.mjs` (English: an undubbed line is 'silent'; `?voice302=old` plays the babble), 4.12 | FIXED+GUARDED |
 | 97 | 2.12 · Melanie | The Strainer Tick fight: what to do | `src/game/story/well71.js:22` (`?tick302=old`) | SPOT | none | FIXED-NOT-GUARDED |
 | 98 | 2.12 · Marek | An invisible wall in the harbour: "moving forward I'm stuck; a jump gets me over" | `src/game/island.js:769` (`?harbour304=old`): the wall top as a floor at the land's level | SPOT; **generalised as a detector here** (feedback-guard TROUGH: every standable brick's edge where the land is a step up and his move refuses it) | **feedback-guard TROUGH**, in every outdoor chapter's area within 260 m. Re-proved: with `QUERY=harbour304=old` chapter 2 FAILS at the trading house's south face, (-116.57, 52.55) and (-115.55, 52.55), wall top 1.62 against land 1.80; with the defaults it passes in chapters 2-13 | FIXED+GUARDED (the detector is the generalisation; nothing else found) |
 | 99 | 2.12 · user | A thin fence round the whole area | `src/game/island.js:826` (`?fence305=old`) | SPOT | none | FIXED-NOT-GUARDED (a look, nothing to regress) |
