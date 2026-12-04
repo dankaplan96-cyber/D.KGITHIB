@@ -1,7 +1,7 @@
 // Guard for FEEDBACK-REGISTRY row 72 (the user, 1.12: "talking to Lulu in the square played the boats scene"). BUGS-267
 // (wave4.js pondReady, `?lulu267=old`): Lulu's race is talked about only at the pond, with Arthur there; away from it (in
 // the square, on her way) she has her own line. Here: chapter 2's save (fixture base-03), the boat story begun (w4b_hook),
-// Lulu stood in the square by the well, 30 m from the pond, spoken to: her line is b267_lu_pond, not the pond's race talk.
+// Lulu stood in the square by the well, far from the pond (~80 m), spoken to: her line is b267_lu_pond, not the pond's race talk.
 // `?lulu267=old` goes to the race talk there, so the check would catch a return.
 //   SERVE=1 node tests/lulu-pond.mjs
 // Evidence: automated runtime only (SwiftShader).
