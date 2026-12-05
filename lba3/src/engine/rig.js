@@ -35,7 +35,7 @@ FACES.urgent = FACES.determined; FACES.relieved = FACES.pleased;
 // mouth small), and the smile's and the frown's bend 1.45× (FACE120); the brows' morphs are 1.5× (characters.js addBrowMorphs).
 // `?grobo120=old`: as before
 export const FACE120 = !(typeof location !== 'undefined' && /[?&]grobo120=old\b/.test(location.search));
-FACES.surprised = FACE120 ? { up: 1.25, cross: 0, sad: 0.15, lid: 1.32, smile: 0.05, wide: 0.82, nod: -0.12, tilt: 0.05, bow: -0.06 } : FACES.curious;
+FACES.surprised = FACE120 ? { up: 1.25, cross: 0, sad: 0.15, lid: 1.24, smile: 0.05, wide: 0.82, nod: -0.12, tilt: 0.05, bow: -0.06 } : FACES.curious;
 // FACE-ACT (the user's facial-acting brief, 5.12): the brief's set — attentive, amused, concerned, surprised, skeptical,
 // determined —, the three it lacked added: attentive (alert, open, a small lift), amused (the lids down a little, a lopsided
 // smile, the head aside) and skeptical (one corner of the mouth up, the brows drawn, the lids narrowed, the head back and
@@ -46,7 +46,7 @@ export const ACT = !(typeof location !== 'undefined' && /[?&]acting=old\b/.test(
 if (ACT) {
   FACES.attentive = { up: 0.4, cross: 0, sad: 0, lid: 1.1, smile: 0.06, wide: 0.97, nod: -0.06, tilt: 0.1, bow: -0.03 };
   FACES.amused = { up: 0.25, cross: 0, sad: 0, lid: 0.78, smile: 0.7, wide: 1.06, nod: 0.05, tilt: 0.15, bow: 0, skew: 0.35 };
-  FACES.skeptical = { up: 0.2, cross: 0.55, sad: 0, lid: 0.78, smile: -0.12, wide: 0.94, nod: 0.08, tilt: -0.16, bow: -0.03, skew: 0.6 };
+  FACES.skeptical = { up: 0.2, cross: 0.55, sad: 0, lid: 0.85, smile: -0.12, wide: 0.94, nod: 0.08, tilt: -0.16, bow: -0.03, skew: 0.6 };
   // (FACE-ACT-2: the shared concerned dropped the head so far that the cast's faces went out of the talk's view — Gilbert's
   //  and Mira's showed their crowns — as Twinsen's and Zoé's own versions found: the head drops less, the brows say it)
   FACES.concerned = { ...FACES.concerned, nod: 0.12, bow: 0.05, up: 0.3 };

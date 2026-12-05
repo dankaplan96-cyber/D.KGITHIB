@@ -71,6 +71,7 @@ import { WATER_FLOOR } from '../../engine/physics.js';
 import { fbm, rng } from '../../engine/math.js';
 import { SWEEP318, alt, LILY, grown, FACE } from '../../engine/sweep318.js';
 import { PLACE325_OLD } from '../place325.js';   // (PLACE-325: the seed sacks with the crates)
+import { DENSE512 } from '../dense512.js';   // (DENSE-512: the west plaza's planted bed, benches and pots)
 
 export { BALLASTRA };
 export const GARDENS_AT = BALLASTRA_AT.bl_gardens;
@@ -738,6 +739,56 @@ export function* buildGardensSteps(scene, physics) {
   props(ballastPot(P(61.0, LOW, -4.0), { s: 1.1 })); props(ballastPot(P(62.3, LOW, -3.2), { s: 0.8, mat: BM.cobalt() }));
   // a bench on the rig's platform looking at the basins; another on the plaza by the gauges
   for (const [x, z, ry, y] of [[9.25, 35.6, Math.PI, MID], [-52.0, -12.0, Math.PI / 2, UP]]) { const p = P(x, y, z, ry); p.add(cached('blbench', () => compose([[bbox(1.4, 0.07, 0.4, 0.02), 0, 0.45, 0], ...[-1, 1].map((s) => [bbox(0.08, 0.45, 0.36, 0.02), s * 0.6, 0.22, 0])])), BM.timber()); p.box(0, 0, 0.72, 0.22, 0.5, { block: true }); props(p); }
+  // DENSE-512 (the user 4.12, the picture tour's first view of the gardens: "a very empty place in Ballastra; add things,
+  // in good taste"): the west plaza was 21 × 49 m of bare paving between the gate and the upper basin. At the head of the
+  // basin, between the gate's ways to the north and south paths (each 8 m or more off), a planted bed with a small tree,
+  // two benches between it and the water, pots at their ends. All in the region's Batch with its own materials (stone
+  // caps, the bank's grass, the vertex-coloured leaves, the benches' timber): no new kind of draw. The bed and the
+  // benches stop him (never stood on, see-through for the camera). ?dense512=old: the bare plaza
+  if (DENSE512) {
+    const bx = -41.5, bz = 6.0, bs = 3.2, kh = 0.45;   // the bed: centre, side, kerb height
+    const kerb = (w, d, x, z) => B.add(sb(w, kh, d, 1.2), BM.cap(), x, UP + kh / 2, z);
+    kerb(bs, 0.26, bx, bz - bs / 2 + 0.13); kerb(bs, 0.26, bx, bz + bs / 2 - 0.13);
+    kerb(0.26, bs - 0.52, bx - bs / 2 + 0.13, bz); kerb(0.26, bs - 0.52, bx + bs / 2 - 0.13, bz);
+    B.add(sb(bs - 0.5, kh - 0.08, bs - 0.5, 2.4), tm('grass', { color: '#a8bc80', rough: 1 }), bx, UP + (kh - 0.08) / 2, bz);   // (the bank's grass, 8 cm under the kerb's top)
+    B.add(cached('d512tree', () => {
+      const r = rng(512), parts = [];
+      parts.push([tint(cyl(0.11, 0.17, 2.3, 7), '#7a5a3c'), 0, 1.15, 0]);
+      for (const [a, t] of [[0.6, 0.5], [2.6, -0.45], [4.4, 0.4]]) parts.push([tint(cyl(0.05, 0.08, 1.0, 5), '#7a5a3c'), Math.sin(a) * 0.3, 2.05, Math.cos(a) * 0.3, Math.cos(a) * t, 0, -Math.sin(a) * t]);
+      for (let i = 0; i < 11; i++) {
+        const a = i * 2.4, rr = i ? 0.55 + r() * 0.5 : 0, s2 = 0.55 + r() * 0.3;
+        parts.push([tint(new THREE.SphereGeometry(s2, 8, 6).scale(1.15, 0.8, 1.15), ['#6e9a4a', '#86ae56', '#5f8a44'][i % 3]), Math.sin(a) * rr, 2.85 + r() * 0.6 - rr * 0.25, Math.cos(a) * rr]);
+      }
+      return compose(parts, true);
+    }), BM.vc(), bx, UP + kh - 0.08, bz);
+    B.add(cached('d512bed', () => {   // low shrubs and reeds round the tree's foot
+      const r = rng(5120), parts = [];
+      for (let i = 0; i < 9; i++) { const a = i * 0.7 + r() * 0.3, rr = 0.75 + r() * 0.35, s2 = 0.22 + r() * 0.14; parts.push([tint(new THREE.SphereGeometry(s2, 7, 5).scale(1.1, 0.75, 1), i % 2 ? '#7a9a52' : '#64884a'), Math.sin(a) * rr, s2 * 0.45, Math.cos(a) * rr]); }
+      for (let i = 0; i < 4; i++) { const a = i * 1.57 + 0.8; for (let j = 0; j < 6; j++) { const h = 0.5 + r() * 0.5; parts.push([tint(cyl(0.008, 0.03, h, 3), j % 2 ? '#6e8e4a' : '#8aa25a'), Math.sin(a) * 1.05 + (r() - 0.5) * 0.3, h / 2, Math.cos(a) * 1.05 + (r() - 0.5) * 0.3, (r() - 0.5) * 0.35, 0, (r() - 0.5) * 0.35]); } }
+      return compose(parts, true);
+    }), BM.vc(), bx, UP + kh - 0.08, bz);
+    col({ type: 'box', x: bx, z: bz, hw: bs / 2, hd: bs / 2, top: UP + kh, noStand: true, seeThrough: true, block: true });
+    // the benches, their length along the basin, 2 m off its wall, on either side of the bed's line
+    for (const z of [bz - 3.0, bz + 3.0]) { const p = P(-37.2, UP, z, Math.PI / 2); p.add(cached('blbench', () => compose([[bbox(1.4, 0.07, 0.4, 0.02), 0, 0.45, 0], ...[-1, 1].map((s2) => [bbox(0.08, 0.45, 0.36, 0.02), s2 * 0.6, 0.22, 0])])), BM.timber()); p.box(0, 0, 0.72, 0.22, 0.5, { block: true }); props(p); }
+    // pots: a ballast pair in line past the north bench's end, herbs at the bed's west corners, each set against its
+    // neighbour (STUCK-320: no gap narrower than him between two pieces)
+    props(ballastPot(P(-37.2, UP, bz - 3.0 - 0.72 - 0.4), { s: 0.9 })); props(ballastPot(P(-37.2, UP, bz - 3.0 - 0.72 - 0.4 - 0.72), { s: 0.7, mat: BM.terracotta() }));
+    for (const [x, z, k] of [[bx - bs / 2 - 0.28, bz - bs / 2 + 0.3, 1], [bx - bs / 2 - 0.28, bz + bs / 2 - 0.3, 2]]) { herbPot(P(x, UP, z), { kind: k, s: 1.1 }); col({ type: 'cyl', x, z, r: 0.3, top: UP + 0.5, block: true }); }
+    // either side of the gate inside, against the west parapet: a long stone trough of herbs (4 m and more off the gate's
+    // middle, 1.7 m off its lanterns), the gate framed as one comes in
+    const tw = 0.8, tl = 3.0, tx = PLAZA.x0 + 0.02 + tw / 2;
+    for (const tz of [GATE_W.z - 6.0, GATE_W.z + 6.0]) {
+      B.add(sb(tw, kh, tl, 1.2), BM.cap(), tx, UP + kh / 2, tz);
+      B.add(sb(tw - 0.2, kh - 0.06, tl - 0.2, 2.4), tm('grass', { color: '#a8bc80', rough: 1 }), tx, UP + (kh - 0.06) / 2, tz);
+      B.add(cached('d512trough', () => {
+        const r = rng(5121), parts = [];
+        for (let i = 0; i < 7; i++) { const z = -1.2 + i * 0.4 + (r() - 0.5) * 0.12, s2 = 0.2 + r() * 0.1; parts.push([tint(new THREE.SphereGeometry(s2, 7, 5).scale(1.0, 0.8, 1.0), i % 2 ? '#7a9a52' : '#64884a'), (r() - 0.5) * 0.2, s2 * 0.5, z]); }
+        for (let i = 0; i < 3; i++) for (let j = 0; j < 5; j++) { const h = 0.45 + r() * 0.4; parts.push([tint(cyl(0.008, 0.03, h, 3), j % 2 ? '#6e8e4a' : '#8aa25a'), (r() - 0.5) * 0.25, h / 2, -0.9 + i * 0.9 + (r() - 0.5) * 0.25, (r() - 0.5) * 0.3, 0, (r() - 0.5) * 0.3]); }
+        return compose(parts, true);
+      }), BM.vc(), tx, UP + kh - 0.06, tz);
+      col({ type: 'box', x: tx, z: tz, hw: tw / 2, hd: tl / 2, top: UP + kh, noStand: true, seeThrough: true, block: true });
+    }
+  }
   // the causeway to the House of Balances (W-4): its first stretch over the sea, a closed bronze gate at its foot
   {
     const cz = (CAUSE.z0 + CAUSE.z1) / 2;
