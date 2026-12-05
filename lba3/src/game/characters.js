@@ -633,6 +633,11 @@ export const A104_OLD = typeof location !== 'undefined' && /[?&]arthur104=old\b/
 // bigger hand, and every speaking Grobo with calmer eyes (a larger iris and pupil, the lid lower, the brows relaxed: cast_poly.py
 // G120). `?grobo120=old`: the models before (assets/poly/<name>_o120.json)
 export const G120_OLD = typeof location !== 'undefined' && /[?&]grobo120=old\b/.test(location.search);
+// FACE-ACT (the user's facial-acting brief, 5.12): Twinsen's and Zoé's faces fixed where they failed to read (tools/blender/
+// face_act1.py: Zoé's brows wider and darker, her talking mouth opening further; the inside of both mouths shaded). With
+// `?acting=old` the models before (assets/poly/<name>_act0.json), and the acting's runtime parts as they were (rig.js ACT)
+export const ACT_OLD = typeof location !== 'undefined' && /[?&]acting=old\b/.test(location.search);
+const ACT_SET = new Set(['zoe', 'twinsen']);
 const G120_SET = new Set(['bram', 'desertTrader', 'doran', 'farmerC', 'farmerC_b', 'hesk_g', 'councilC', 'yorna', 'pim']);
 if (!A104_OLD) LOOKS.arthur = { ...LOOKS.arthur, collar: false, cp: { ...(LOOKS.arthur.cp || {}), neckerchief: '#b32b27', spyglass: true } };
 LOOKS.blTrader = { ...LOOKS.desertTrader, poly: 'desertTrader' };
@@ -1394,7 +1399,7 @@ export function createCharacter(lookName, overrides = {}) {
   const recolor = onlyColours && Object.keys(overrides).length ? dressMap(LOOKS[lookName] || LOOKS.twinsen, overrides) : null;
   // (CLOTHES-177: a changed look's recoloured model reads its materials (CHARS-168 classify) from the colours it was baked in,
   //  not the new ones; every other look as before)
-  if (poly) return polyCharacter({ ...L, poly: polyName, recolor, ...(CLOTHES177.on && recolor && C177[lookName] ? { bakedLook: LOOKS[lookName] } : {}) }, def, poly);
+  if (poly) { const r = polyCharacter({ ...L, poly: polyName, recolor, ...(CLOTHES177.on && recolor && C177[lookName] ? { bakedLook: LOOKS[lookName] } : {}) }, def, poly); r.faceKind = polyName; return r; }   // (FACE-ACT: the face's own versions of the expressions, rig.js FACES_BY)
   const { mesh, bones } = buildSculpted(def);
   const root = new THREE.Group();
   root.add(mesh);
@@ -2082,7 +2087,7 @@ export async function preloadCharacters() {
   let names = ['twinsen'];
   try { const r = await fetch('assets/poly/index.json'); if (r.ok) names = await r.json(); } catch { /* twinsen only */ }
   await Promise.all(names.map(async (n) => {
-    try { const r = await fetch(`assets/poly/${n}${A104_OLD && n === 'arthur' ? '_a175' : G120_OLD && G120_SET.has(n) ? '_o120' : ''}.json`); if (r.ok) POLY[n] = await r.json(); } catch { /* falls back to the sculpt */ }
+    try { const r = await fetch(`assets/poly/${n}${A104_OLD && n === 'arthur' ? '_a175' : G120_OLD && G120_SET.has(n) ? '_o120' : ACT_OLD && ACT_SET.has(n) ? '_act0' : ''}.json`); if (r.ok) POLY[n] = await r.json(); } catch { /* falls back to the sculpt */ }
   }));
   const sv = sleeveVariant();
   if (sv && POLY.twinsen) {

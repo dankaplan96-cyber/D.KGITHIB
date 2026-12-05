@@ -26,6 +26,7 @@ import { Cinematic, voiceSeconds } from '../../engine/cinematic.js';
 import { angleDiff, damp, dampAngle } from '../../engine/math.js';
 import { solveHand, keepJoint, restoreJoints } from '../../engine/handik.js';
 import { createCharacter } from '../characters.js';
+import { ACT } from '../../engine/rig.js';   // (FACE-ACT: the brief's directed beats; ?acting=old)
 import { glowSprite } from '../interiors.js';
 import { MAT, Kit } from '../props.js';
 import { t } from '../i18n.js';
@@ -1733,6 +1734,25 @@ export function playOpening(story, cut = openingCut()) {
   at(68.0, () => tw.rig.doGesture('nod'));
   say(69.6, 'zoe', 'op_zoe_4', 1.7, zo);
   say(72.3, 'zoe', 'op_zoe_5', 2.55, zo);
+  // FACE-ACT (the user's facial-acting brief: "Zoé during the water problem: while Twinsen speaks, she watches the tap. When she
+  // realizes the problem is elsewhere, her eyes move to the door before her head turns. She has reached her own conclusion"):
+  // - "The tap's stopped again": tired of it (skeptical, half); he answers "I fixed that yesterday" (a little sheepish) and she
+  //   watches the tap, not him, while he says it; "It worked yesterday" back to him, dry (her skeptical);
+  // - "That's warm. It's never warm.": surprised as her palm feels it, then it settles into concern and stays;
+  // - "I'll check the square's well" (him: decided): her eyes go to the hall and the front door first (68.85), her head after
+  //   them (69.3); "I'll ask next door" decided, her own idea (determined). Faces hold across her lines; no bounce to neutral.
+  if (ACT) {
+    const hall = () => { const h = hx(1.2, 6.5); return V(h.x, zo.pos.y + 1.45, h.z); };
+    at(45.5, () => zo.rig.setFace('skeptical', 0.5, 4));
+    at(48.35, () => { tw.rig.setFace('uncertain', 0.6, 3); look(zo, tapAt()); zo.rig.gazeAt = tapAt(); zo.rig.gazeT = 2.4; });
+    at(50.85, () => { look(zo, head(tw)); zo.rig.gazeAt = null; zo.rig.setFace('skeptical', 1, 3.5); });
+    at(60.45, () => { zo.rig.setFace('surprised', 0.9, Infinity); zo.rig.blinkT = 0.1; });
+    at(61.7, () => zo.rig.setFace('concerned', 0.9, Infinity));
+    at(67.95, () => tw.rig.setFace('determined', 0.7, 3));
+    at(68.85, () => { zo.rig.gazeAt = hall(); zo.rig.gazeT = 2.5; });
+    at(69.3, () => look(zo, hall()));
+    at(69.65, () => zo.rig.setFace('determined', 0.8, 3.5));
+  }
 
   // where and when: two captions over the island
   // (P83 / S-7: then who, for a newcomer: Sendell, FunFrock and his clones. The first caption was up 7.0 s for 70
