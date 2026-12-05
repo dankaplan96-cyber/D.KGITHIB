@@ -7152,3 +7152,25 @@ Branches for the user's approval, each on its own:
 
 **Next for me** (the user's order): your new orders, if any, then the user's facial-acting brief (`lba-facial-acting`:
 Twinsen and Zoé first, in the game).
+
+## 5.12: ORDER-120 done, waiting for the user's look (the Grobos' hands and eyes, and readable faces)
+**Branch `local/order-120`** (42e870d44, on 92b87ad1c). The doc is `docs/lba-maturity/GROBO-120.md`; the pictures are in
+`captures/grobo-120/`. On by default; `?grobo120=old` gives the old models, eyes and face shapes.
+- **The hands:** your guess was right, a stale skeleton. The six's entries in `skeletons.json` were older than the game's
+  (`design()`, hand bone at y 0.9335). Re-dumped and rebuilt in Blender, the hand now comes straight out of the cuff
+  (y 0.83–1.06). The mitt is 1.35× on all nine `cast_poly` Grobos, so `councilC`, `yorna` and `pim` were rebuilt to match.
+- **The eyes:** calmer on the nine: the iris and pupil bigger (the dark part about 1.4×), the upper lid lower over the
+  iris, the brows half as tilted and arched and set lower. The gaze (EYES-304) stays under the lid.
+  - **Baldino** is left as he is: his eyes are dots behind the goggles, with no white or pupil.
+- **The faces (all the cast):** the brows move 1.5×; the smile and frown curve is 0.41 of the mouth's half-width (was
+  0.28); `FACES.surprised` is a real face now (before it was `curious`). No new morphs, bones or draws.
+- **The survey's finding:** the dialogue sets no expression today. Only the opening and the ending call `rig.setFace`, so
+  in talks the faces stay at rest. Making the talks act is the user's facial-acting brief, which I start next.
+- **Triangles:** unchanged, except Doran 3650 → 3746 (+2.6 %).
+- **Pictures:**
+  - Bram at the pump from the play camera and in his talk;
+  - the six side by side;
+  - the hands from the side and at three-quarters (from straight in front a Grobo's hands are behind his belly);
+  - the eyes;
+  - the expression sheet (happy, worried, angry and surprised on Twinsen, Zoé, Bram, Mira and Gilbert), before and after.
+- **Not run:** the suites, the UHD 630, any timing.
