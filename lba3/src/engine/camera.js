@@ -183,6 +183,7 @@ const CH_OVER_TOP = 1.565, CH_OVER_TOP_ARMS = [3.2, 4.4, 5.6];   // (P58, CAM-TO
 const CH_LEAD_CONFIRM = 0.25, CH_SW_V_OVER = (110 * Math.PI) / 180, CH_SW_A_OVER = (300 * Math.PI) / 180;   // (CAM-ALLEY, see _chase and _chaseClear)
 const CH_OVER_SEE = [0.1, 0.2, 0.35, 0.5, 0.75, 1], CH_OVER_SEE_STEP = 0.9;   // (CAM-OVERSIGHT: the steps along the way over his head, see _chase)
 const CH_KI_A = 60, CH_KI_STEP = 0.5;   // (CAM-EASE-IN: the keep rules' entry eased over play time when it steps more than this a 1/60 s, m: _chase)
+const ROOF512 = !(typeof location !== 'undefined' && /[?&]roofpath=old\b/.test(location.search)), CH_KI_BLIND = 0.25;   // (ROOF512: the way round a roof's edge over play time with him unseen, at most this long: _chase)
 const CH_KI_WAYS = 3, CH_KI_BLEND = 1, CH_KI_MID = [0.5, 0.4, 0.6];   // (CAM-EASE-ROUND: the ways tried for that entry's next spot — straight, round his pivot, round it tilt first: _easeWay; an entry over CH_KI_BLEND m none of them eases, split over two frames at a spot CH_KI_MID of the way: _chase)
 const CH_KT_A = 30, CH_KT_T = 0.6, CH_VCAP_A = 30, CH_VCAP_AFTER = 1;   // (CAM-EASE: the "tilt" keep-out let go over play time — speeding up at most CH_KT_A m/s², for at most CH_KT_T s —; the turn's cap, under a lock-on and CH_VCAP_AFTER s after it, at most CH_VCAP_A rad/s²: _chase)
 // CAM-KEYWALK: the pad off a tall box's sides near its top (m: pad, the band under the top, how tall over the ground)
@@ -2062,7 +2063,20 @@ export class CameraRig {
               }
               if (ok) break;
             }
-            if (!ok) K.inOn = false;
+            // ROOF512 (the user, 4.12, the follow camera out of the house door: "a way round the roof"): the eased spots
+            // all fail only by not seeing him, the goal over the eave does — but the spot the camera stands on does not see
+            // him either (the eave already hides him: that is why the keep rule moved it). Then the way round the roof's
+            // edge is taken over play time all the same, from spots that stand clear and off a roof (the straight way or
+            // round his pivot, as above), for at most CH_KI_BLIND s with him unseen, instead of the 2.2 m in one frame;
+            // a spot that sees him is still taken first. ?roofpath=old: as before
+            if (!ok && ROOF512 && gs && !this._seesAny(K.p, hero) && (K.blindT || 0) < CH_KI_BLIND) {
+              for (let way = 0; way < CH_KI_WAYS && !ok; way++) {
+                if (!this._easeWay(_os, K.p, cam.position, T, v * dt, way)) continue;
+                ok = !(this._solidAt(_os, CH_INSIDE) || this._overRoof(_os));
+              }
+              if (ok) K.blindT = (K.blindT || 0) + dt;
+            } else if (ok) K.blindT = 0;
+            if (!ok) { K.inOn = false; K.blindT = 0; }
             else { cam.position.copy(_os); W.keepBy = 'easein'; }
           }
         }
