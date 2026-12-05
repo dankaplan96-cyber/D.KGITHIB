@@ -35,7 +35,7 @@ await page.evaluate(() => {
 const STARTS = [[35.5, 15.4, 14], [35.5, 16.5, 15.5], [35.5, 17.5, 15.5], [34.4, 15.4, 14], [35.5, 14.6, 14], [35.5, 4.5, 14], [35.5, 5.5, 14], [35.5, 6.6, 14]];
 const A = await page.evaluate((STARTS) => {
   const G = window.game, PH = G.physics, H = G.hero, R = G.room, CH = 0.434;
-  const place = (x, y, z, a) => { H.pos.set(x, y, z); H.prevPos.copy(H.pos); H.angle = a; H.resetMotion(); H.vy = 0; H.onGround = true; H.gravity = null; H.stuckAt = null; H.rescue = null; H.actT = 0; };
+  const place = (x, y, z, a) => { if (H.dead) { H.dead = false; H.deathT = 0; } H.hp = Math.max(H.hp, 8); G.heroHold = null; G.state = 'play'; H.pos.set(x, y, z); H.prevPos.copy(H.pos); H.angle = a; H.resetMotion(); H.vy = 0; H.onGround = true; H.gravity = null; H.stuckAt = null; H.rescue = null; H.actT = 0; };
   const COMBOS = [['ArrowUp'], ['ArrowUp', 'ArrowRight'], ['ArrowRight'], ['ArrowDown', 'ArrowRight'], ['ArrowDown'], ['ArrowDown', 'ArrowLeft'], ['ArrowLeft'], ['ArrowUp', 'ArrowLeft']];
   const out = []; let n = 0;
   for (const ctl of ['classic', 'modern']) for (const [beh, jump] of [['normal', false], ['athletic', true]]) for (const [cx, cz, cy] of STARTS) for (let k = 0; k < 8; k++) {

@@ -4,6 +4,14 @@
 // when low enough, can be stood on.
 
 export const GRAVITY = 26;
+// WALL512 (testers 5.12, "clipping / teleporting out of bounds when jumping against a wall"): a brick marked `wall` (an
+// LBA1 room's tops no walk reaches: wall tops, cut rims, the slab over a corridor; lba1room.js) stops an actor in the air
+// whose feet left the ground more than a step under its top, at any height of the jump — as it stops him on foot. Before,
+// a jump's last 0.25 m let him onto a wall 1.3 m high, and its top took him over the room's wall to the roofs beyond; a
+// rim 0.87 m high he cleared outright. A jump from a floor at the wall's height (within a step) is as before, and one onto
+// anything not so marked. (actor.airFrom: the feet's height on the ground's last frame, fall() keeps it.)
+// `?wall512=old`: as before.
+export const WALL512 = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('wall512') !== 'old'; } catch { return true; } })();
 export const STEP_UP = 0.55;     // max height you can walk onto
 // NOTCHES-275 escape: ?notches275=old leaves corners and gaps as they were (no chamfers, seams bridged from 0.6 m)
 const NOTCH_OLD = typeof location !== 'undefined' && /[?&]notches275=old\b/.test(location.search);
@@ -414,7 +422,7 @@ export class Physics {
       let gm = best;
       for (let t = -tn; t <= tp; t += 0.04) { const px = m0x + wx * t, pz = m0z + wz * t; gm = Math.max(gm, sd(a, px, pz) + sd(b, px, pz)); }
       const mx = m0x + wx * (tp - tn) / 2, mz = m0z + wz * (tp - tn) / 2;
-      let f = { type: 'box', x: mx, z: mz, hw: (tp + tn) / 2, hd: gm / 2 + 0.04, rot: Math.atan2(-wz, wx), top: Math.min(a.top, b.top), bottom: Math.max(a.bottom, b.bottom), block: !!(a.top <= b.top ? a : b).block, noStand: true, seeThrough: true, noBall: true, camSkip: true, noCamOcc: true, fill: true, slot: true };   // (never stood on: what is placed by the ground (a sign, a person) must not stand on it)
+      let f = { type: 'box', x: mx, z: mz, hw: (tp + tn) / 2, hd: gm / 2 + 0.04, rot: Math.atan2(-wz, wx), top: Math.min(a.top, b.top), bottom: Math.max(a.bottom, b.bottom), block: !!(a.top <= b.top ? a : b).block, noStand: true, seeThrough: true, noBall: true, camSkip: true, noCamOcc: true, fill: true, slot: true, wall: WALL512 && !!(a.wall || b.wall) };   // (never stood on: what is placed by the ground (a sign, a person) must not stand on it)
       f.cos = Math.cos(f.rot); f.sin = Math.sin(f.rot); f.bound = Math.hypot(f.hw, f.hd);
       const local = [...around(mx, mz, f.bound + 2 * r)].filter((c) => stopsAt(c, y));
       const far = 1.3 * r + 0.1;
@@ -460,7 +468,7 @@ export class Physics {
         const t1 = end(1), t0 = end(-1);
         if (t1 == null || t0 == null) continue;
         const back = s + 0.12, cx = fx + ux * (t1 - t0) / 2 - mx * back / 2, cz = fz + uz * (t1 - t0) / 2 - mz * back / 2;
-        const f = { type: 'box', x: cx, z: cz, hw: (t1 + t0) / 2, hd: back / 2, rot: Math.atan2(-uz, ux), top, bottom, block: !!lower.block, noStand: true, seeThrough: true, noBall: true, camSkip: true, noCamOcc: true, fill: true };
+        const f = { type: 'box', x: cx, z: cz, hw: (t1 + t0) / 2, hd: back / 2, rot: Math.atan2(-uz, ux), top, bottom, block: !!lower.block, noStand: true, seeThrough: true, noBall: true, camSkip: true, noCamOcc: true, fill: true, wall: WALL512 && !!(a.wall || b.wall) };
         f.cos = Math.cos(f.rot); f.sin = Math.sin(f.rot); f.bound = Math.hypot(f.hw, f.hd);
         if (sd(f, x, z) > r - 0.02) continue;   // (it must cover the tip)
         // it takes nothing but the tip: every spot he could stand on before and is kept from now lies in the tip (or in
@@ -568,7 +576,7 @@ export class Physics {
     const fy = this.groundAt(mx, mz, Math.min(a.top, b.top) - STEP_UP - 0.01);
     if (!Number.isFinite(fy) || !this.stops(a, fy) || !this.stops(b, fy)) return null;
     const f = this.add({ type: 'box', x: a.x + ux * (s0 + s1) / 2, z: a.z + uz * (s0 + s1) / 2, hw: (s1 - s0) / 2, hd: w, rot: Math.atan2(-uz, ux), top: Math.min(a.top, b.top), bottom: Math.min(a.bottom ?? -50, b.bottom ?? -50),
-      noStand: true, seeThrough: true, noBall: true, camSkip: true, noCamOcc: true, fill: true, slot: true });
+      noStand: true, seeThrough: true, noBall: true, camSkip: true, noCamOcc: true, fill: true, slot: true, wall: WALL512 && !!(a.wall || b.wall) });
     f.pair = [a, b]; f.off = false;   // (not `par`: smoothFresh takes out the chamfers by a new solid, never this)
     Object.defineProperty(f, 'enabled', { configurable: true, get() { return !this.off && a.enabled && b.enabled; } });
     return f;
@@ -663,12 +671,19 @@ export class Physics {
     }
     // push out of blocking bricks
     for (let it = 0; it < 2; it++) {
+      let walls = null;
       for (let ni = 0, NL = this.near(nx, nz); ni < NL.length; ni++) { const c = NL[ni];
-        if (!c.enabled || c.stair) continue; // (stairs: the height under the feet decides, step by step)
-        if ((c.top <= p.y + STEP_UP && !(c.block && c.top > p.y + BLOCK_LOW)) || c.bottom > p.y + 1.7) continue;
+        const up = c.wall && this._wallUp(actor, c);
+        if (!c.enabled || (c.stair && !up)) continue; // (stairs: the height under the feet decides, step by step; WALL512: one no walk reaches, a wall to a jump from under it)
+        if (((c.top <= p.y + STEP_UP && !(c.block && c.top > p.y + BLOCK_LOW)) && !up) || c.bottom > p.y + 1.7) continue;
+        if (up) { (walls ||= []).push(c); continue; }
         const push = this._push(c, nx, nz, r);
         if (push) { nx += push.x; nz += push.z; }
       }
+      // WALL512: in the air those walls last, so no other brick's push (a crate stack he came down past, a gap narrower
+      // than him to the wall behind it) leaves him in one, to land on its top (Vesk's store, the stack at x 8.6 z 55.1,
+      // 0.36 m from the wall at z 56.5). On foot the order is as it was.
+      if (walls) for (const c of walls) { const push = this._push(c, nx, nz, r); if (push) { nx += push.x; nz += push.z; } }
     }
     // the push may have shoved us into the sea or up a cliff — refuse in that case
     if (!this._tryMove(actor, p, nx, nz) && !this._outOfSolid(actor, p, nx, nz)) { nx = p.x; nz = p.z; }
@@ -694,6 +709,18 @@ export class Physics {
     return !this.steepAt(nx, nz, p.y);
   }
 
+  // WALL512: in the air, from more than a step under this wall's top. A slab overhead (its bottom over a step above his
+  // take-off: a stair's underside) only when he comes at it from outside — where he stands before the move is not in it
+  // (over 5 cm): rising under it, in its footprint, is no push sideways (under a stair's slab that threw him 3 cells,
+  // x 16.8 z 20.6). One standing from his floor stops him even from inside it (a crate's push on foot can leave him half
+  // in a wall: Vesk's store, x 8.5 z 56).
+  _wallUp(actor, c) {
+    if (!WALL512 || actor.onGround || !Number.isFinite(actor.airFrom) || c.top <= actor.airFrom + STEP_UP) return false;
+    if (c.bottom <= actor.airFrom + STEP_UP) return true;
+    const p = actor.pos, push = this._push(c, p.x, p.z, actor.radius);
+    return !push || Math.hypot(push.x, push.z) <= 0.05;
+  }
+
   // Does this brick stop an actor whose feet are at y? (the bricks move() pushes him out of)
   stops(c, y) {
     return c.enabled && !c.stair && !((c.top <= y + STEP_UP && !(c.block && c.top > y + BLOCK_LOW)) || c.bottom > y + 1.7);
@@ -717,6 +744,7 @@ export class Physics {
     const p = actor.pos;
     const g = this.groundAt(p.x, p.z, p.y);
     actor.groundY = g;
+    if (actor.onGround) actor.airFrom = p.y;   // (WALL512: where the feet left the ground, above)
     if (actor.onGround) {
       if (p.y - g > 0.6) { actor.onGround = false; actor.vy = 0; }
       else { p.y = g; actor.vy = 0; return false; }

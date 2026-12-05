@@ -791,6 +791,7 @@ export function buildLba1Asylum(scene, physics) {
       // (WALL512, testers 5.12: the two rims at x 36 stand for the wall they replaced: guarded, never walked on)
       rimWalls: [[36, 4, 36, 6], [36, 15, 36, 18]],
       plugs: [[37, 15, 38.75, 15.75, 14, 1]],   // (and the slot behind it in the porch's corner: out east, onto the porch)
+      reachFrom: [[34.4, 14, 11.5]],   // (WALL512: the front door's way in, for lba1room.js's walk reach)
       lids: [{ box: ASYLUM_CELLS[0], cut: 6, name: 'cellA', sight: true }, { box: ASYLUM_CELLS[1], cut: 6, name: 'cellB', sight: true }, { box: VESK_ROOM, cut: 7, name: 'vesk', sight: true }],
       // (ASYLUM-2: the first cell's door opened like Twinsen's, at corridor level, a step inside it; Vesk's office, a
       //  room LBA1 kept behind a moving door, its door broken through the corridor wall at cells 41–42 of z 30)

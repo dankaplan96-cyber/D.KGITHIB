@@ -768,13 +768,88 @@ export function buildLba1Room(scene, physics, id, name, cx, cz, opts = {}) {
       { bottom: y0 - 0.2, seeThrough: true, noStand: true, noBall: true, camSkip: true, noCamOcc: true, pushX: way, plug: true });
   }
 
+  // ---- WALL512 (testers 5.12, "jumping against the wall, Twinsen clips out of the room"): the camera side's cut walls
+  // stand to their own height. The cut draws a wall on the camera's side as a rim two cells over its floor, and its
+  // collider was cut with it: 0.87 m, under a jump (1.19 m), so he hopped it and was out of the building, and from a floor
+  // a cell or less under it (the east hall's steps) he walked onto it and off. A guard over each cut wall, from its rim
+  // to the top of the wall the cut took (never stood on, see-through, no camera effect); not where the cut took an edge
+  // floor's slab (P239's walks, guarded by their parapets) or a cleared beam.
+  const rimGuard = new Map();   // ("x,z" → the cut rim's height, cells)
+  if (WALL512 && !opts.noCut) {
+    const gr = new Map();
+    for (const k of Object.keys(L.cols)) {
+      const [x, z] = k.split(',').map(Number);
+      if (edgeAt(x, z) != null) continue;
+      for (let y = 1; y < 25; y++) {
+        const c = C.get(`${x},${y},${z}`), b = C.get(`${x},${y - 1},${z}`);
+        if (!c || c[0] !== SOLID || !cut(x, y, z) || cleared(x, y, z) || !b || b[0] !== SOLID || cut(x, y - 1, z)) continue;
+        let t = y; while (t < 25 && C.get(`${x},${t},${z}`)?.[0] === SOLID && !cleared(x, t, z)) t++;
+        const key = `${y},${t}`; if (!gr.has(key)) gr.set(key, new Set()); gr.get(key).add(k); rimGuard.set(k, y);
+        break;
+      }
+    }
+    for (const [key, set] of gr) {
+      const [y0, y1] = key.split(',').map(Number), used = new Set();
+      for (const k of set) {
+        if (used.has(k)) continue;
+        const [x, z] = k.split(',').map(Number);
+        let x1 = x; while (set.has(`${x1 + 1},${z}`) && !used.has(`${x1 + 1},${z}`)) x1++;
+        let z1 = z;
+        for (;;) { let ok = true; for (let xx = x; xx <= x1; xx++) if (!set.has(`${xx},${z1 + 1}`) || used.has(`${xx},${z1 + 1}`)) { ok = false; break; } if (!ok) break; z1++; }
+        for (let xx = x; xx <= x1; xx++) for (let zz = z; zz <= z1; zz++) used.add(`${xx},${zz}`);
+        B.col(ox + (x + x1 + 1) / 2 * CELL, oz + (z + z1 + 1) / 2 * CELL, (x1 - x + 1) * CELL / 2 + 0.05, (z1 - z + 1) * CELL / 2 + 0.05, Math.max(y1 * CH, y0 * CH + 1.9),
+          { bottom: y0 * CH - 0.05, seeThrough: true, noStand: true, noBall: true, camSkip: true, noCamOcc: true, rimWall: true });
+      }
+    }
+  }
+
+  // ---- WALL512 (the same): the tops no walk reaches.
+  // A flood over the cells' standing places (a run's top with 3.5 cells clear over it; a slope's at its collider's top, entered from its foot) from the
+  // room's start, its people and its exit zones (opts.reachFrom: more, [x, y, z] cells), by the moves on foot: up at most
+  // a step (1.27 cells), down any height, the diagonal past one open side; the rims opts.rimWalls guards are no place.
+  // Every solid top it does not reach — a wall's top, the slab over a room, a table's, a stair's — is marked
+  // `wall` on its collider: physics.js stops him in the air there when his jump left from more than a step under it.
+  // (Rooms built uncut — the Bu maze, whose jumps are its own — are left as they were.)
+  const wallTops = WALL512 && !opts.noCut ? reachless() : null;
+  function reachless() {
+    const RISE = 0.55 / CH, CLEAR = 3.5, blk = (x, y, z) => { const c = C.get(`${x},${y},${z}`); return !!c && ((c[0] === SOLID && !cut(x, y, z)) || c[0] >= 2); };
+    const guarded = (x, z) => (opts.rimWalls || []).some(([x0, z0, x1, z1]) => x >= x0 && x <= x1 && z >= z0 && z <= z1);
+    const places = new Map();
+    for (const k of Object.keys(L.cols)) {
+      const [x, z] = k.split(',').map(Number), list = [];
+      if (!guarded(x, z)) for (let y = 0; y < Math.min(25, (rimGuard.get(k) ?? 99) - 1); y++) {   // (a guarded rim's top: no place)
+        if (!blk(x, y, z) || blk(x, y + 1, z)) continue;
+        let ceil = y + 1; while (ceil < 40 && !blk(x, ceil, z)) ceil++;
+        const slope = C.get(`${x},${y},${z}`)[0] >= 2;
+        list.push({ lo: slope ? y : y + 1, h: slope ? y + 0.55 : y + 1, top: y + 1, ceil: ceil >= 40 ? Infinity : ceil, slope });
+      }
+      places.set(k, list);
+    }
+    const reached = new Set(), q = [];
+    const land = (x, z, h) => { const list = places.get(`${x},${z}`); let best = -1; if (list) for (let i = 0; i < list.length; i++) if (list[i].lo <= h + RISE && (best < 0 || list[i].h > list[best].h)) best = i; return best < 0 ? null : { list, i: best }; };
+    const visit = (x, z, i) => { const k = `${x},${z},${i}`; if (!reached.has(k)) { reached.add(k); q.push([x, z, i]); } };
+    const seeds = [L.hero, ...(L.actors || []).map((a) => a.at), ...(L.zones || []).filter((zn) => zn.type === 0).map((zn) => [(zn.box[0] + zn.box[3]) / 2, zn.box[1], (zn.box[2] + zn.box[5]) / 2]), ...(opts.reachFrom || [])];
+    for (const s of seeds) { if (!s) continue; const x = Math.floor(s[0]), z = Math.floor(s[2]), f = land(x, z, s[1] + 0.5); if (f) visit(x, z, f.i); }
+    const step = (x, z, h, nx, nz) => { const f = land(nx, nz, h); if (!f) return null; const p = f.list[f.i]; return p.ceil - Math.max(p.lo, h) >= CLEAR ? f.i : null; };
+    for (let qi = 0; qi < q.length; qi++) {
+      const [x, z, i] = q[qi], h = places.get(`${x},${z}`)[i].h, open = {};
+      for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const j = step(x, z, h, x + dx, z + dz); open[`${dx},${dz}`] = j != null; if (j != null) visit(x + dx, z + dz, j); }
+      for (const [dx, dz] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) { if (!open[`${dx},0`] && !open[`0,${dz}`]) continue; const j = step(x, z, h, x + dx, z + dz); if (j != null) visit(x + dx, z + dz, j); }
+    }
+    const out = new Set();
+    for (const [k, list] of places) list.forEach((p, i) => { if (!reached.has(`${k},${i}`)) out.add(`${k},${p.top}`); });
+    for (const k of Object.keys(L.cols)) if (guarded(...k.split(',').map(Number)) || rimGuard.has(k)) for (let y = rimGuard.get(k) ?? 0; y <= 25; y++) out.add(`${k},${y}`);   // (the guarded rims: theirs too)
+    R.wallTops = { reached: reached.size, tops: out.size };
+    return out;
+  }
+
   // ---- colliders: each column's runs of solid cells, merged into rectangles of equal runs
   const runs = new Map();
   for (const [k, list] of Object.entries(L.cols)) {
     const [x, z] = k.split(',').map(Number);
     // merge the solid runs of a column (shape 1), treating slopes as steps to their top
     let cur = null;
-    const flush = () => { if (cur) { const key = `${cur[0]},${cur[1]},${cur.stair ? 1 : 0}`; if (!runs.has(key)) runs.set(key, new Set()); runs.get(key).add(`${x},${z}`); cur = null; } };
+    const flush = () => { if (cur) { const key = `${cur[0]},${cur[1]},${cur.stair ? 1 : 0}` + (wallTops?.has(`${x},${z},${cur[0] + cur[1]}`) ? ',w' : ''); if (!runs.has(key)) runs.set(key, new Set()); runs.get(key).add(`${x},${z}`); cur = null; } };
     for (let y = 0; y < 25; y++) {
       const c = C.get(`${x},${y},${z}`);
       const solid = c && c[0] === SOLID && !cut(x, y, z), slope = c && c[0] >= 2;
@@ -785,7 +860,7 @@ export function buildLba1Room(scene, physics, id, name, cx, cz, opts = {}) {
     flush();
   }
   for (const [key, set] of runs) {
-    const [y, len, stair] = key.split(',').map(Number);
+    const [y, len, stair] = key.split(',').map(Number), wall = key.endsWith(',w');
     const used = new Set();
     for (const k of set) {
       if (used.has(k)) continue;
@@ -796,7 +871,7 @@ export function buildLba1Room(scene, physics, id, name, cx, cz, opts = {}) {
       for (let xx = x; xx <= x1; xx++) for (let zz = z; zz <= z1; zz++) used.add(`${xx},${zz}`);
       const top = (y + len) * CH, bottom = stair ? y * CH - 0.01 : y * CH;
       // (+0.07: neighbouring boxes overlap, so no seam opens between two heights — the ground test shrinks boxes by 0.05)
-      B.col(ox + (x + x1 + 1) / 2 * CELL, oz + (z + z1 + 1) / 2 * CELL, (x1 - x + 1) * CELL / 2 + 0.07, (z1 - z + 1) * CELL / 2 + 0.07, stair ? top - CH * 0.45 : top, { bottom, stair: !!stair, seeThrough: true });
+      B.col(ox + (x + x1 + 1) / 2 * CELL, oz + (z + z1 + 1) / 2 * CELL, (x1 - x + 1) * CELL / 2 + 0.07, (z1 - z + 1) * CELL / 2 + 0.07, stair ? top - CH * 0.45 : top, { bottom, stair: !!stair, seeThrough: true, ...(wall ? { wall: true } : {}) });
     }
   }
 
