@@ -7196,3 +7196,23 @@ The doc is `docs/lba-maturity/FACE-ACT-1.md`; the pictures and two short clips a
   - Zoé, the tap and the door, in the opening's kitchen;
   - Twinsen at the well: the hand to the water, the flinch, the second look (`rig.js touchPool`, 3.3 s before his lines).
 - **Next:** Vesk and the evidence, a resident's beat, skip/interrupt/reload checks, then the cast. Frame times last.
+
+## 5.12: the facial-acting brief, stage 2 (the beats, the checks, the cast), waiting for the user's look
+**Branch `local/face-acting`** (d5ed681e2, on top of stage 1). The doc is `docs/lba-maturity/FACE-ACT-2.md`; the pictures
+are in `captures/face-act/`. On by default; `?acting=old` gives everything as before.
+- **A line directed in time** (`main.js game.lineBeat/beatAt`): who looks where, and when, within a line. Game time (a menu
+  holds it). Dropped on the next line, on a voice off and on a load. The speaker now looks at the one he answers.
+- **Vesk and the evidence** (chapter 1, the beam pad, `chapter1.js confBeat`):
+  - while Zoé quotes the plan, his smile settles, then his eyes and head go to her hands;
+  - he answers only after, composed;
+  - his own faces (`VERSIONS.vesk`) have no villain scowl;
+  - no paper prop was added (the plan is in Twinsen's inventory).
+- **A resident** (`prologue.js kickBeat`): after Gilbert's "give it a good kick", Mira holds Twinsen's gaze, says her line to
+  him, then goes back to her chat with Gilbert.
+- **Checks in the game:** skip, talking again at once, the pause menu, a reload.
+  - Two bugs found and fixed: Mira could stay turned to Twinsen after a fast skip, and after a load.
+  - The mouths settle within 0.25 s; no listener's mouth moved.
+- **The cast** (`rig.js VERSIONS`): Arthur, Baldino (head and mouth: no brows to read), Vesk, Gilbert, Mira. The shared
+  concerned drops the head less (faces went out of view). There is an expression sheet before and after.
+- **Not done:** frame times (last, by the user's rule); a clip of these two scenes (frames and logs instead); the suites; the
+  UHD 630.
