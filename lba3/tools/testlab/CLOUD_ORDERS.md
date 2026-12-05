@@ -1585,3 +1585,39 @@ Maro: cardigan, spectacles), LBA1/2 everyday style, not fantasy-medieval, on the
 On `local/order-119`.
 
 **Paste line for the user:** "תעשה git pull ובצע את הוראות 117, 118 ו־119 מ־CLOUD_ORDERS.md לפי הסדר (עבודת בלנדר). אל תריץ מדידות או בדיקות ביצועים בינתיים, ולא כשאני משחק במחשב."
+
+## 5.12.2026: ORDER-120, the Grobos' hands and eyes, and readable faces (testers on itch; the user: "pass it to the local agent")
+Blender first, no measuring (ORDER-116 still paused). The same standing rules as 117–119. Start from the current head of
+`ccr-c1c2c4b9-dep6ed` (`git pull` first); on `local/order-120`, pushed there only; nothing is merged until the user approves the pictures.
+Never touch Twinsen's hair; characters never heavier; ≤ +15 % triangles per model; every change ON by default with `?grobo120=old`.
+
+**What the tester saw** (`captures/itch-feedback-5-12/elephant-tester.jpg`, Bram by the lane's pump): "why does the elephant
+look like this? the hands are detached, he looks frightened". Another tester: "the facial expressions are not clear enough".
+The cloud's close-ups: `captures/itch-feedback-5-12/bram-closeups.jpg` and `bram-front.png`.
+
+**1. The hands (measured in the cloud on the exported models, bind pose, left side; the right is the mirror).** Six models
+from the CHARS-175 Grobo group: `bram`, `desertTrader` (Brix), `doran`, `farmerC`, `farmerC_b`, `hesk_g`. Their sleeve (the
+vertices on `elL`) ends at y 0.96; the hand bone in the game's skeleton is at (0.40, 0.933, 0.03); but the hand (the vertices on
+`handL`: the ball, its details and the CONNECT-1 wrist) lies at y 0.64–0.87, **19 cm lower than the other Grobos and below its
+own bone**, leaving a 9 cm empty gap under the cuff: in play a thin grey wrist and a small ball floating apart from the
+sleeve. The same body built right: `councilC`, `yorna`, `guard`, `vguardG`, `pim` (hand at y 0.83–1.06, into the cuff). It looks
+like HANDS-292's cause (a stale skeleton in `art/characters/skeletons.json` when those six were rebuilt): check, then rebuild
+the six on the skeleton the game uses (`characters.js design()`), the hand coming straight out of the cuff. The hand's size for
+the sleeve: it reads small (the palm about 7 cm across, the cuff 18 cm); a Grobo's hand in LBA2 is a big mitt, so try about
+1.3–1.4× (as HANDS-292 did for the Rabbibunnies) and show it.
+
+**2. The eyes ("he looks frightened").** On these Grobos a large white with a small dark pupil and the brows high reads
+as fear. Make them friendlier and calmer: a larger iris and pupil (about 1.3×), the upper lid a little lower over the iris's
+top, the brows relaxed (lower, less arched). The same on every Grobo who speaks (the six, plus `councilC`, `yorna`, `baldino`,
+`pim`); check that the gaze (EYES-304, the iris sliding up) still stays under the lid.
+
+**3. Readable faces (all the speaking cast, not only the Grobos).** In the talk close-ups an emotion should be readable at
+a glance: happy, worried, angry and surprised. Survey the faces the dialogue uses today (mouth shapes, brows, lids) on a
+sheet from the dialogue camera; then make the mouth and brow shapes stronger (wider smile, clearer frown, brows that move
+more), within the current rigs and morph or bone setup. No new draw calls.
+
+**Report** `docs/lba-maturity/GROBO-120.md`: before/after of Bram from the play camera and in a talk close-up, the six side by
+side, the hand at the cuff from the front and three-quarters, the eyes before/after, and an expression sheet (4 emotions ×
+Twinsen, Zoé, Bram, a Rabbibunny, a Quetch) before/after. Triangles per model.
+
+**Paste line for the user:** "תעשה git pull ובצע את הוראה 120 מ־CLOUD_ORDERS.md (הידיים והעיניים של הגרובואים והבעות הפנים, עבודת בלנדר). אל תריץ מדידות, ולא כשאני משחק במחשב."
