@@ -7257,3 +7257,8 @@ changes, no triangles, no draw calls. `?acting=old` turns them off.
 - **Not looked at:** Wenna, Oren and the council.
 - **Please merge `local/face-cast` after `local/face-acting`** if the user approves the pictures; it holds `local/face-acting`
   in full, so merging it alone is enough.
+- **The Grobos, second pass** (`local/face-cast` 4ee85449d; the user, after the sheet: their expressions do not read):
+  - Doran, Yorna and Bram: the trunk lifts with surprise and curls at the tip with a smile; it hangs still with worry. The
+    ears spread with surprise and lie back with worry. Their brows move 2.1× as far.
+  - Baldino is untouched. No model change; `?acting=old` turns it off.
+  - Pictures: `captures/face-act/grobo-before-after.jpg`.
