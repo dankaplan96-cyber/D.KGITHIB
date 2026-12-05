@@ -1,19 +1,24 @@
 // SIGNFACE-512 (GEN-323 plan P-E, FEEDBACK-REGISTRY row 101: "Nell's chalk board shows its back to the quay", made
 // general). One boot, every area and room built (as tests/world-sense.mjs: tests/lib/placerec.js records each drawn
-// part, placecollect.js / placeout.js gather them per area with their maker's name). For every sign, notice board,
-// easel, direction post and shop board:
+// part, placecollect.js / placeout.js gather them per area with their maker's name; PLACE.recover follows the Kit groups
+// a merge dropped, Citadel's street dressing). For every sign, notice board, easel, chalk list, info stand, direction
+// post, departures and warning board:
 //   face      its readable faces: the parts that carry a picture (placerec.js textFaces: a flat mapped part, or the
 //             mapped faces of a box drawn with one material per face), their normals on the ground plane. A sign
-//             with faces both ways (a post's arms, a double board) reads from either side: not judged.
-//   approach  where a player comes from: the ground he can stand on round it (rings 1.2-4.5 m, 24 ways: his ground
-//             within 1.2 m of the sign's, clear of what stops him, not behind a wall from it), and the nearest way in
-//             within 8 m (Citadel's footpaths, a door, a room's exit, a story door).
-//   FAIL      a one-sided sign whose face looks at no ground he can stand on while its back does (it faces a wall, a
-//             drop, the sea), or whose face points more than LIMIT° from the nearest way in while that way's side of
-//             it is ground he stands on (he comes up behind it).
-// Prints every sign judged (CENSUS=1), and every hit (HIT lines: area, position, angle). KNOWN: measured and left.
-// QUERY='&signface512=old': the build as before (the hits FAIL). DUMP=<file>: the raw collection and the judgement.
-// ONLY=a,b limits the areas. Evidence: automated runtime only (SwiftShader). Run: SERVE=1 node tests/signface512.mjs
+//             with faces both ways (a post's arms, a board painted on both sides) reads from either side: not judged.
+//   ground    a polar grid round it (32 ways, 1.2-10 m): ground he stands on, in sight of it, on a footpath or not
+//   ways in   people where they live, travel landings, what E answers, doors and exits (a door within 5 m is the
+//             board's own house: left out), each kind's nearest in sight (tests/lib/signface.mjs REACH)
+//   FAIL      a one-sided sign that faces no ground he stands on while its back does (a wall, a drop), or whose face
+//             points more than 100° from the nearest way in of any kind, or whose back sees 2.5 times the ground its
+//             face sees (tests/lib/signface.mjs judgeSign; `node tests/lib/signface.mjs <DUMP>` judges a dump again)
+//   holes     a sign piece with no pictured face must be a known kind (FACELESS); every board and post of Citadel's
+//             street dressing must be in the census. Not covered: Ballastra's three areas and the p68 area (their
+//             builders merge every piece into batches: no census names a sign there; SIGNFACE-512.md, source only)
+// Prints every hit (HIT), every faceless sign (FACELESS), every judged sign with CENSUS=1. KNOWN: measured and left.
+// QUERY='&signface512=old': the build as before (4 hits FAIL). DUMP=<file>: the census and the judgement; RAW=<file>:
+// the raw collection. ONLY=a,b limits the areas. Evidence: automated runtime only (SwiftShader).
+// Run: SERVE=1 node tests/signface512.mjs   (~4 min quiet)
 import { launch, open, menu, checker } from './lib/boot.mjs';
 import { pieces } from './lib/placejudge.mjs';
 import { judgeSign, NDIR, RADII } from './lib/signface.mjs';
@@ -24,13 +29,22 @@ const lib = (f) => fileURLToPath(new URL('./lib/' + f, import.meta.url));
 const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null;
 const OLD = /signface512=old/.test(process.env.QUERY || '');
 // what a sign is called by its maker (world-sense's SIGN rule, with easels, chalk lists, menu boards and shop boards)
-const SIGN = /sign|notice|placard|poster|timetable|departure|^board|Board$|board-|warn|stopPost|CartStops|milestone|waymark|easel|chalkList|menuBoard|sandwich|aFrame/i;
+const SIGN = /sign|notice|placard|poster|timetable|departure|^board|Board$|board-|warn|stopPost|CartStops|milestone|waymark|easel|chalkList|menuBoard|sandwich|aFrame|infostand/i;
 const NOT_SIGN = /cupboard|sideboard|keyboard|boardwalk|floorboard|clipboard|signal|^design|assign|^boards$|surfboard|skateboard|dashboard|ironingBoard|boarding|toolBoard|blackboard/i;
 // on a wall: the shop's own name over its door, a plate by a door (its face is the wall's: never turned away from it)
 const WALL = /bladeSign|hangingSign|globeSign|signPlate|plaque|shopSign|fascia|poster/i;
 const isSign = (n) => SIGN.test(n) && !NOT_SIGN.test(n);
 // measured and left (each with its reason): [area, near [x, z] world, radius, why]
-const KNOWN = [];
+const KNOWN = [
+  ['baggage', [8197.2, 4.14], 1.0, "the hall's notice board, turned to the hall by SIGNFACE-512 (it faced the stair it hangs on): the street door is 6 m off at 106°, just behind the stair's side; the room camera sees its cork from the door (captures/signface-512)"],
+];
+// sign pieces with no pictured face, by kind: [area | '*', name RegExp, why]
+const FACELESS = [
+  ['citadel', /^custom:chalk$/, "the school's chalk board on its front wall (cschool.js): drawn without a picture, it hangs on the wall facing the street"],
+  ['citadel', /^buildCartStops$/, "a cart stop's shelter and bench (towncart.js); its sign plate, judged with its post, reads both ways"],
+  ['zeelich', /^board$/, "the street's notice boards (zeelich29.js board): one box whose picture covers its front and its back (notice29Tex)"],
+  ['*', /^signShutDoor$/, 'a plate on a shut door (ihomes.js signShutDoor): on the door, facing out'],
+];
 
 const { browser, page } = await launch({ width: 640, height: 360 });
 page.setDefaultTimeout(1800000);
@@ -49,15 +63,17 @@ const data = await page.evaluate(async (ONLY) => {
   for (let i = 0; i < 200 && G.state !== 'play'; i++) { G.input.taps.add('KeyE'); G.step(0.05); }
   G.regions.ensureAll('test'); G.step(0.1);
   const ids = ['citadel', ...Object.keys(G.rooms)].filter((id) => (id === 'citadel' || G.regions.centreOf(id)) && (!ONLY || ONLY.includes(id)));
+  PLACE.recover = true;   // (Citadel's street dressing: placecollect.js follows the Kit groups its merge dropped)
   const D = PLACE.collect(ids);
   const outIds = ids.filter((id) => D[id]?.outdoor);
   const O = await PLACE.collectOut(outIds);
   for (const id of outIds) D[id].out = O[id];
   // (Citadel's street dressing draws each piece by one arrow, '() => fn(k)': its items name them, citydress.js)
-  D.__dress = (G.world?.cityDress?.items || []).map((i) => ({ name: i.name, x: i.x, z: i.z }));
+  D.__dress = (G.world?.cityDress?.items || []).map((i) => ({ name: i.name, x: i.x, z: i.z, ry: i.ry, g: G.physics.groundAt(i.x, i.z, 60) }));
   return D;
 }, ONLY);
 
+if (process.env.RAW) fs.writeFileSync(process.env.RAW, JSON.stringify(data));
 // ------------------------------------------------------------------ the signs and their faces
 const signs = [], pict = [];
 const DRESS = data.__dress || []; delete data.__dress;
@@ -152,7 +168,9 @@ for (const [area, idx] of Object.entries(byArea)) {
     else if (G.room?.id !== area) G.enterRoom(area, { x: x0, z: z0 + 2, a: 0 }, true, true);
     G.step(0.2);
     const poi = [];
-    for (const n of G.npcs) if (n.present) poi.push({ kind: 'npc:' + n.def.id, x: n.pos.x, z: n.pos.z });
+    // (people where they live, not where a walk has taken them this moment; the travel points' landings)
+    for (const n of G.npcs) if (n.present) { const q = n.home && Number.isFinite(n.home.x) ? n.home : n.pos; poi.push({ kind: 'npc:' + n.def.id, x: q.x, z: q.z }); }
+    for (const t of Object.values(G.travel?.points || {})) if ((t.region || 'citadel') === area) { poi.push({ kind: 'landing:' + t.id, x: t.x, z: t.z }); if (t.landing) poi.push({ kind: 'landing:' + t.id, x: t.landing.x, z: t.landing.z }); }
     let px = NaN, pz = NaN;
     const dist = (x, z) => { px = x; pz = z; return Math.hypot(x - h.pos.x, z - h.pos.z); };
     const consider = (d, max, o) => { if (px === px) poi.push({ kind: (o.kind || '?') + (o.which ? ':' + o.which : ''), x: px, z: pz }); px = pz = NaN; };
@@ -186,5 +204,16 @@ console.log(`AREAS ${areas.length}: ${areas.join(' ')}`);
 if (process.env.DUMP) fs.writeFileSync(process.env.DUMP, JSON.stringify({ signs, rows, hits, ground }));
 check(`the census found signs in the areas (${signs.length} pieces, ${judged.length} one-sided, ${areas.length} areas)`, signs.length >= (ONLY ? 1 : 60) && judged.length >= (ONLY ? 1 : 15), { n: signs.length, judged: judged.length });
 check(`no one-sided sign shows its back to the way players come (${hits.length})`, hits.length === 0, hits.slice(0, 30).map((h) => `${h.area} ${h.name} (${h.at.join(', ')}): ${h.why}`));
+// the census's holes, each with why: a sign piece with no pictured face is not judged (FACELESS: known kinds)
+const faceless = signs.filter((s) => !s.sides.length);
+const unknownFaceless = faceless.filter((s) => !FACELESS.find(([a, n]) => (a === '*' || a === s.area) && n.test(s.name)));
+for (const s of faceless) console.log(`FACELESS ${s.area} ${s.name} (${s.mid.map((v) => v.toFixed(1)).join(', ')}): ${(FACELESS.find(([a, n]) => (a === '*' || a === s.area) && n.test(s.name)) || [, , 'NOT KNOWN'])[2]}`);
+check(`every sign piece with no pictured face is a known kind (${faceless.length}, ${unknownFaceless.length} not known)`, unknownFaceless.length === 0, unknownFaceless.map((s) => `${s.area} ${s.name} (${s.mid.map((v) => v.toFixed(1)).join(', ')})`));
+// Citadel's street dressing: every board and post it built is in the census (within 1 m)
+if (!ONLY || ONLY.includes('citadel')) {
+  const miss = DRESS.filter((i) => /^(board-|signpost|infostand)/.test(i.name) && !signs.find((s) => s.area === 'citadel' && Math.hypot(s.mid[0] - i.x, s.mid[1] - i.z) < 1.0));
+  for (const i of DRESS.filter((i) => /^(board-|signpost|infostand)/.test(i.name))) console.log(`DRESS ${i.name} (${i.x.toFixed(1)}, ${i.z.toFixed(1)})${miss.includes(i) ? ' MISSING from the census' : ''}`);
+  check(`every board and post of Citadel's street dressing is in the census (${miss.length} missing)`, miss.length === 0, miss);
+}
 await browser.close();
 done();

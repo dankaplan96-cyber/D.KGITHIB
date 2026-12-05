@@ -26,7 +26,8 @@ import { HAMALAYI_FIELD } from './hamalayi.js';
 import { ZEELICH } from './zeelich.js';
 import { buildZTerminalOutside, ZPORT_TERMINAL, zportSaneSpot, PORT312, PORT312_DZ } from './zterminal.js';
 import { ORDER } from './story/index.js';
-import { ctex, cached, bbox, cyl, lathe, pm, tm, brassM, Batch } from './kit.js';
+import { ctex, cached, bbox, cyl, lathe, pm, tm, brassM, Batch, compose } from './kit.js';
+import { SIGNFACE512_OLD } from './signface512.js';   // (SIGNFACE-512: a board on its posts reads from both sides)
 import { SWEEP318 } from '../engine/sweep318.js';
 import { t } from './i18n.js';
 import { playJourney, FILMS } from './travelfilm.js';
@@ -94,7 +95,13 @@ function boardMesh(parent, x, y, z, ry, { title, lines, frame = '#2f6a9a', bg = 
   // (SWEEP-318: the frame's back was in the posts' back plane where it crosses them (seen flickering at the Kesh pier);
   //  4 mm forward, its front still behind the face)
   add(cached('tbframe', () => bbox(2.05, 1.45, 0.08, 0.02)), pm('#5a3a22', 0.7), 0, 1.75, SWEEP318 ? -0.046 : -0.05);
-  add(cached('tbface', () => new THREE.PlaneGeometry(1.9, 1.3)), new THREE.MeshStandardMaterial({ map: tex, emissive: '#ffffff', emissiveMap: tex, emissiveIntensity: 0.12, roughness: 0.75 }), 0, 1.75, 0.0);
+  // (SIGNFACE-512: every one of these boards stands free on its two posts with ways in on both sides — the Citadel ferry
+  //  board between the quay and the way from town, Zeelich's port board between the terminal's door and the shore —, so
+  //  the face is painted on its back too: one geometry, the same material, no draw call more. The back face is 1 cm off
+  //  the frame's back and between the posts. ?signface512=old: the front alone)
+  const faceGeo = SIGNFACE512_OLD ? cached('tbface', () => new THREE.PlaneGeometry(1.9, 1.3))
+    : cached('tbface2', () => compose([[new THREE.PlaneGeometry(1.9, 1.3), 0, 0, 0], [new THREE.PlaneGeometry(1.76, 1.3), 0, 0, (SWEEP318 ? -0.086 : -0.09) - 0.01, 0, Math.PI, 0]]));
+  add(faceGeo, new THREE.MeshStandardMaterial({ map: tex, emissive: '#ffffff', emissiveMap: tex, emissiveIntensity: 0.12, roughness: 0.75 }), 0, 1.75, 0.0);
   add(cached('tbroof', () => bbox(2.4, 0.07, 0.55, 0.02)), pm('#c8643a', 0.8), 0, 2.62, 0.02, 0.22);
   return g;
 }

@@ -21,6 +21,7 @@ import * as THREE from 'three';
 import { stepMat } from '../engine/textures.js';   // (P139a: ?fortstairs=calm)
 import { RoomBuilder } from './interiors.js';
 import { MAT, M, TEX, rbox, plane, cyl, sphere, lathe, railing, noticeBoard } from './props.js';
+import { SIGNFACE512_OLD } from './signface512.js';
 import { boxStack, sackPile, hanging } from './roomdress.js';
 import { C72, paleStone } from './citadel72.js';   // (CITADEL-72, ?citadel72=new)
 
@@ -145,7 +146,9 @@ export function buildBaggageRoom(scene, physics) {
   B.put(PX - 0.3, PZ + 0.1, 0, (kk) => crate(kk, 0.7), { y: 0.9 });
   const arrow = (x, z, a) => { const s = new THREE.Shape(); s.moveTo(-0.15, -0.35); s.lineTo(0.15, -0.35); s.lineTo(0.15, 0.05); s.lineTo(0.32, 0.05); s.lineTo(0, 0.4); s.lineTo(-0.32, 0.05); s.lineTo(-0.15, 0.05); s.closePath(); k.add(new THREE.ShapeGeometry(s), MAT.paint('#26262c', 0.6), x, 0.012, z, a, { rx: -Math.PI / 2 }); };
   arrow(-1.4 * FX, 8.2 * FZ, Math.PI / 2); arrow(-0.6 * FX, 6.4 * FZ, Math.PI); arrow(-2.4 * FX, 4.6 * FZ, Math.PI);
-  k.at(SX1 + 0.12, 1.35, 3.6 * FZ, -Math.PI / 2, () => noticeBoard(k, 0.7, 0.5, 19));
+  // (SIGNFACE-512: it hung on the stair's side with its cork to the stair, its back to the hall; turned to the hall.
+  //  ?signface512=old: as it hung)
+  k.at(SX1 + 0.12, 1.35, 3.6 * FZ, SIGNFACE512_OLD ? -Math.PI / 2 : Math.PI / 2, () => noticeBoard(k, 0.7, 0.5, 19));
   // wall lamps on the long wall
   for (const z of [-8.0, -2.0, 5.0]) { k.add(sphere(0.15, 12, 8), MAT.glow('#fff4e0', '#ffd890', 1.0), LX + 0.12, z > 1 ? 2.4 : UY + 2.2, z * FZ); }
   // --- ROOMS-FULL: the claim hall below, lived in: waiting benches under the upper level, a porter's cart with cases,
