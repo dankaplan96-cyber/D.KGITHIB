@@ -121,7 +121,7 @@ PLACE.poles = (ids, opt = {}) => {
   const ray = new T.Raycaster(), mat = new T.MeshBasicMaterial({ side: T.DoubleSide }), mesh = new T.Mesh(undefined, mat);
   mesh.matrixAutoUpdate = false;
   const nW = new T.Vector3(), N3 = new T.Matrix3();
-  const hits = [], skipped = { stand: 0, low: 0, stale: 0 }; let covered = 0;
+  const hits = [], exempt = [], skipped = { stand: 0, low: 0, stale: 0, inside: 0, held: 0 }; let covered = 0;
   for (const p of poles) {
     const seen = new Set(), list = [];
     const pb = [Math.min(p.A.x, p.B.x) - 0.05, (p.A.y + p.B.y) / 2, Math.min(p.A.z, p.B.z) - 0.05, Math.max(p.A.x, p.B.x) + 0.05, p.B.y + 0.05, Math.max(p.A.z, p.B.z) + 0.05];
@@ -146,7 +146,7 @@ PLACE.poles = (ids, opt = {}) => {
       // (its top inside a closed part: the last crossing of that part goes into it (a deck laid on its frame))
       if (lastC && !lastC.leaving && !c.open) inside = true;
     }
-    if (inside) exit = null;
+    const exit0 = exit; if (inside) exit = null;
     // (overhead only: the cover at least 1.5 m over the floor under the pole's foot; an upright pole stands on that floor
     //  (a window's bar, a rail's baluster does not); a brace may start on a wall)
     // (a part far from its area's middle was recorded before its group was placed (a merge's input at the origin): no pole there)
@@ -155,20 +155,24 @@ PLACE.poles = (ids, opt = {}) => {
     const gy = G.physics.groundAt(p.A.x, p.A.z, p.A.y + 0.4), tilt = Math.acos(Math.min(1, (p.B.y - p.A.y) / p.len)) * 180 / Math.PI;
     if (!Number.isFinite(gy) || (tilt < 20 && (p.A.y - gy > 0.4 || p.A.y - gy < -1.0))) { if (any) skipped.stand++; continue; }
     if (any) covered++;
-    if (!exit) continue;
-    if (exit.y - gy < 1.5) { skipped.low++; continue; }
-    const over = p.len - exit.d;
+    const ex = exit || (inside ? exit0 : null);
+    if (!ex) continue;
+    if (ex.y - gy < 1.5) { skipped.low++; continue; }
+    const over = p.len - ex.d;
     if (over <= TOL) continue;
-    // (a fitting holds the top: a small part whose box holds it)
-    let held = false;
-    cells([p.B.x, 0, p.B.z, p.B.x, 0, p.B.z], (key) => { for (const k of sgrid.get(key) || []) { const s = smalls[k].wb; if (p.B.x >= s[0] - 0.01 && p.B.x <= s[3] + 0.01 && p.B.y >= s[1] - 0.01 && p.B.y <= s[4] + 0.01 && p.B.z >= s[2] - 0.01 && p.B.z <= s[5] + 0.01) held = true; } });
-    if (held) continue;
     const r3 = (q) => Math.round(q * 1000) / 1000;
-    hits.push({ area: p.area, pole: p.name, cover: exit.c.name, site: (p.site || '').split(' < ').slice(0, 7).join(' < '), coverGeo: exit.c.geo.type + (exit.c.open ? ' (open)' : ''), top: [r3(p.B.x), r3(p.B.y), r3(p.B.z)], over: r3(over), len: r3(p.len), tilt: Math.round(tilt), foot: r3(p.A.y - gy) });
+    const rec = { area: p.area, pole: p.name, cover: ex.c.name, site: (p.site || '').split(' < ').slice(0, 7).join(' < '), coverGeo: ex.c.geo.type + (ex.c.open ? ' (open)' : ''), top: [r3(p.B.x), r3(p.B.y), r3(p.B.z)], over: r3(over), len: r3(p.len), tilt: Math.round(tilt), foot: r3(p.A.y - gy) };
+    // (the two exemptions, each counted and listed: its top inside a closed part; a fitting holds its top (a small
+    //  part whose box holds it: a knob, a collar, a cap))
+    if (inside) { skipped.inside++; exempt.push({ why: 'inside a closed part', ...rec }); continue; }
+    let held = null;
+    cells([p.B.x, 0, p.B.z, p.B.x, 0, p.B.z], (key) => { for (const k of sgrid.get(key) || []) { const s = smalls[k].wb; if (p.B.x >= s[0] - 0.01 && p.B.x <= s[3] + 0.01 && p.B.y >= s[1] - 0.01 && p.B.y <= s[4] + 0.01 && p.B.z >= s[2] - 0.01 && p.B.z <= s[5] + 0.01) held = smalls[k]; } });
+    if (held) { skipped.held++; exempt.push({ why: 'held by ' + held.geo.type + ' ' + held.name, ...rec }); continue; }
+    hits.push(rec);
   }
   mat.dispose();
   REC.off = off0;
   const byArea = {}; for (const p of poles) byArea[p.area] = (byArea[p.area] || 0) + 1;
-  return { poles: poles.length, covers: covers.length, covered, hits, byArea, parts: parts.length, skipped };
+  return { poles: poles.length, covers: covers.length, covered, hits, exempt, byArea, parts: parts.length, skipped };
 };
 })();

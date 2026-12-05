@@ -3,7 +3,7 @@
 // then the after pass, into <out>/before and <out>/after; tools/signface512-sheet.py makes the sheet.
 //   SERVE=1 node tools/signface512-shots.mjs [captures/signface-512/raw]
 // Each view: Twinsen put where a player comes from, facing the board; the play camera settles behind him (1.5 s).
-// Evidence: automated runtime only (SwiftShader).
+// Prints each view's draw calls and triangles (renderer.info, one frame). Evidence: automated runtime only (SwiftShader).
 import { launch, open, menu } from '../tests/lib/boot.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -31,8 +31,10 @@ for (const [pass, q] of [['before', '&signface512=old&pole512=old'], ['after', '
       for (let i = 0; i < 200 && G.state !== 'play'; i++) { G.input.taps.add('KeyE'); G.step(0.05); }
       if (room) G.enterRoom(room, { x, z, a }, true, true); else G.exitRoom({ x, z, a }, true, true);
       h.angle = a; if (G.camRig.lba) G.camRig.lba.init = false;
-      G.step(1.5); G.renderer.render();
-      return { room: G.room?.id || 'citadel', x: +h.pos.x.toFixed(2), z: +h.pos.z.toFixed(2) };
+      G.step(1.5);
+      // (the frame's draws and triangles, shadow pass included: the same before and after, or the change added draws)
+      const ri = G.renderer.renderer.info; ri.reset(); G.renderer.render();
+      return { room: G.room?.id || 'citadel', x: +h.pos.x.toFixed(2), z: +h.pos.z.toFixed(2), calls: ri.render.calls, tris: ri.render.triangles };
     }, [room, x, z, a]);
     await page.screenshot({ path: path.join(dir, name + '.png'), type: 'png' });
     console.log(pass, name, JSON.stringify(r));

@@ -921,7 +921,7 @@ export function* buildDesertSteps(scene, physics) {
     const h = 9.5, b = 1.6;
     const legs = [[-b, -b], [b, -b], [b, b], [-b, b]];
     // (POLE-512: the deck below is at h - 0.3, 12 cm thick. The four legs ran on to h, 24 cm up through it beside the pump's
-    //  head; now each stops on its own line at the deck's underside, h - 0.36, 0.45 m in from its edge. ?pole512=old: to h)
+    //  head; now each stops on its own line at the deck's underside, h - 0.36, 0.45 m out from its middle (0.25 m in from its edge). ?pole512=old: to h)
     const legTop = POLE512_OLD ? 1 : (h - 0.36) / h;
     for (const [lx, lz] of legs) member(PB, [PUMP.x + lx, pumpGy, PUMP.z + lz], [PUMP.x + lx * (1 - 0.75 * legTop), pumpGy + h * legTop, PUMP.z + lz * (1 - 0.75 * legTop)], 0.12, rust);
     for (let k = 1; k < 5; k++) {

@@ -21,6 +21,19 @@ Code: `src/game/signface512.js` (the switch). Changes:
 
 Nothing moved and no collider changed, so saves, paths and reach are unaffected.
 
+Draws and triangles: `tools/signface512-shots.mjs` logs `renderer.info` for one frame per view, with both switches old and then new (automated runtime):
+
+| View | Draw calls, old / new | Triangles, old / new |
+|---|---|---|
+| ferry-pier | 444 / 444 | 1,356,437 / 1,356,445 |
+| zport-bridge | 509 / 509 | 479,259 / 479,265 |
+| square-steps | 359 / 359 | 1,201,229 / 1,201,233 |
+| baggage-hall | 104 / 104 | 77,775 / 77,775 |
+| pole-rod | 180 / 180 | 483,804 / 483,808 |
+| pole-board | 107 / 107 | 232,051 / 232,055 |
+
+The few extra triangles are the boards' back faces, 2 per board.
+
 ## The detector
 
 `tests/signface512.mjs` builds every area with the placement recorder (`tests/lib/placerec.js`). It treats as a sign every piece named like a sign, notice, board, easel, chalk list, menu board, info stand, direction post, departures or warning board. For each one it records:
@@ -63,7 +76,7 @@ By default there are no hits. One sign is measured and left (KNOWN): the turned 
 
 | Test | Default | `?signface512=old` | `?easel304=old` |
 |---|---|---|---|
-| `tests/signface512.mjs` | PASS | FAIL (the 4 hits above) | FAIL (the chalk list) |
+| `tests/signface512.mjs` | PASS (re-run on the final tree, with POLE-512 in) | FAIL (the 4 hits above) | FAIL (the chalk list) |
 | `tests/interact-pick.mjs` | PASS (story signs still answer E) | | |
 | `tests/world-sense.mjs` (shares the recorder) | PASS | | |
 | `tests/stuck-sweep.mjs` ONLY=baggage | PASS (0 trapped, 0 new) | | |
@@ -105,20 +118,26 @@ The guard covers every drawn part in every area: Kit parts (the recorder now kee
 | Desert, the wind pump | `desert.js` | the 4 legs ran 24 cm up through the deck, beside the pump's head | Each leg stops on its own line at the deck's underside |
 | Citadel quay, Doran's resting rod | `harbourlife.js` rodRest | the 3.2 m rod leaned 0.1 toward the shed and ran up through the eave, its last 1.15 m above the roof (the opening scene) | It now stands almost upright, leaning 0.02 toward the shed, 6 cm clear of the eave's edge. Only the resting pose changed (source: rodRest alone sets it). |
 
-Nothing that blocks movement changed, and no draw calls were added: the same meshes with new sizes. Saves are unaffected.
+Nothing that blocks movement changed. No draw calls were added: the same meshes with new sizes (the table above). Saves are unaffected.
 
 ## Measured and left (KNOWN in the guard, each with its reason)
 
 - Room wall strips (`interiors.js` shell wallRun) where a locker or gallery is set against the wall. They are part of the wall, not poles under a cover.
 - The core racks in Bù's hall: the uprights stand 23 cm above the top shelf, as a rack's do.
 - Ladder rails in Ballastra's tunnel and magazine rooms: they run 27 cm and 18 cm past the hatch frame, so the player has something to step off by.
-- The ladder on the Zeelich watch house (`zeelife.js`): the rails run 0.6 m past the roof edge and pass through the cornice's lip. This is minor and left for the street's owner.
+- The ladder on the Zeelich watch house (`zeelife.js:345`; the KNOWN matches that call only): the rails run 0.6 m past the roof edge and pass 65 cm through the cornice's lip. This was classified from source with no picture taken. It is left for the street's owner and still to fix.
 
 ## Results
 
 | Test | Default | `?pole512=old` | `?awning317=old` |
 |---|---|---|---|
 | `tests/pole512.mjs` | PASS: 6072 poles and braces in 159 areas, 455 under an overhead cover, 0 hits | FAIL: 29 hits (the 4 places above) | FAIL: 20 hits |
+| `tests/feedback-guard.mjs` CHAPTERS=1,3,4,6 | ALL PASSED | | |
+
+The default run lists 9 exemptions:
+
+- 4 are the arsenal test step's posts, whose tops sit inside its deck.
+- 5 are the desert tarp's poles, whose tops sit in AWNING-317's knobs.
 
 The 20 hits under `?awning317=old` are AWNING-317's own fixed joints: Ballastra's arch stalls, the Citadel awning arms, Pippa's stall and the desert camp tarp. The guard therefore catches the hand-swept kind too.
 
@@ -139,9 +158,13 @@ The detector does not see:
 - BatchedMesh parts.
 - props shown only in later chapter states (the guard boots a new game).
 
-These AWNING-317 joints are not caught under `?awning317=old`, for those reasons or because they were gaps rather than poke-throughs:
+- 15 parts recorded before their group was placed (a merge's input at the world origin). These are counted and skipped.
 
-- Kesh door rods
+Under `?awning317=old` the guard does not catch these AWNING-317 joints. Why was not diagnosed; composed geometry is the likely cause for the Esmer ones:
+
+- the Kesh door rods
 - the Bù lean-to
 - the Zeelich plaza stall
 - the Esmer stall and door struts
+
+Exemptions are counted and listed by the guard (`EXEMPT` lines): a top inside a closed part, or a top held by a fitting.
