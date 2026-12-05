@@ -99,6 +99,14 @@ chapter's story does not move.
   give the same numbers with and without `?bank512=old`. There are 0 trapped spots in both runs. The 3 wedges that are
   not on the known list appear in the old run too: desert (3369.6, -41.7), isle_knartas (2194.4, 1763.9) and
   isle_platform (3923.4, 1808.7). They were not caused by this change.
+- **The whole guard, the defaults:** `SERVE=1 node tests/feedback-guard.mjs` was run as chapters 1-8, then chapters 9-16
+  (the first run hit its time limit in chapter 9).
+  - BANK passes in chapters 2 and 4-8, 10 and 11; it is N/A in the rest. No other column FAILs in chapters 1-10, 13, 14
+    or 15.
+  - SCENE FAILed in chapters 11 and 12 ("Target crashed": three other agents' browsers were running) and in chapter 16
+    (the opening's save mark, after other chapters on the same page).
+  - Alone, `CHAPTERS=16,11,12 ONLY=SCENE` passes 11 and 12. `CHAPTERS=16 ONLY=SCENE` passes both by default and with
+    `QUERY=bank512=old`. This is the known pattern in DENSE-512; BANK does not run with `ONLY=SCENE`.
 - **Saves:** nothing that is saved changed.
 
 ## Pictures
