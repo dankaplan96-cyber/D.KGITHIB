@@ -7216,3 +7216,7 @@ are in `captures/face-act/`. On by default; `?acting=old` gives everything as be
   concerned drops the head less (faces went out of view). There is an expression sheet before and after.
 - **Not done:** frame times (last, by the user's rule); a clip of these two scenes (frames and logs instead); the suites; the
   UHD 630.
+- **Merged with your head c773854d1** (`local/face-acting` be08cc814), so it merges clean onto your branch. The one
+  conflict was `FACES.skeptical`: your lid 0.85 is kept, with stage 2's gentler shared concerned under it. Your BROW_COLS fix
+  for Zoé is in. `tests/faces.mjs` on the merged branch: 7 passed, 0 failed (run here through a loader hook that maps
+  `/opt/node-tools` to the local Playwright; nothing changed in the repo for that).
