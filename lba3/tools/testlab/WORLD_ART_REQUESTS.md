@@ -7220,3 +7220,19 @@ are in `captures/face-act/`. On by default; `?acting=old` gives everything as be
   conflict was `FACES.skeptical`: your lid 0.85 is kept, with stage 2's gentler shared concerned under it. Your BROW_COLS fix
   for Zoé is in. `tests/faces.mjs` on the merged branch: 7 passed, 0 failed (run here through a loader hook that maps
   `/opt/node-tools` to the local Playwright; nothing changed in the repo for that).
+- **Vesk's face in one piece** (the user, on his close-up: the join of his face needs work, he is a main character;
+  `local/face-acting` 6e989b370):
+  - **The cause:** the jagged ridge under his nose was where the egg's facets crossed the chin's cone. P151 had pushed the
+    cone in, but the crossing stayed.
+  - **The fix:** `tools/blender/vesk_head_act2.py` replaces both with one 14-sided surface from the chin's tip to the crown,
+    run on the shipped `vesk.json`. The eyes, brows, monocle, nose and ears are unchanged; the mouth sits on the new
+    surface.
+  - **Triangles:** 1890 → 2084 (+10 %). `?acting=old` loads `vesk_act0.json`.
+  - **If Vesk is ever rebuilt with `cast_poly.py`,** run `vesk_head_act2.py` on the result; `tools/vesk-face.mjs` belongs to
+    the old head and should not be run on the new one.
+- **Frame times, measured** (GTX 1050, Chrome, 1366 × 768 High; the street and the confrontation talk; before and after,
+  twice each):
+  - every run held a locked 60 fps;
+  - CPU per frame and GPU load are the same within the runs' spread;
+  - there is no GPU timer in Chrome here, so the GPU figure is `nvidia-smi` load;
+  - the table is in FACE-ACT-2.md.
