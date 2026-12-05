@@ -106,6 +106,14 @@ def spec(name, look):
         return QUETCH, 0.96, -0.01, 'L'
     if race == 'canal':     # (Ballastra's canal folk: the cast's ball hand; the dockers' a little bigger, gloved)
         return (QUETCH, 1.12, 0.0, 'LR') if name.startswith('docker') else (QUETCH, 1.0, 0.0, 'LR')
+    if race == 'arch':      # (ORDER-121, the arch dwellers: a narrow hand with long fingers, as tall and slender as they are)
+        st = scaled(QUETCH, 0.9, 0.94, 0.92)
+        st['fingers'] = [(w, r, ln * 1.22) for w, r, ln in st['fingers']]
+        return st, 1.0, 0.0, 'LR'
+    if race == 'reed':      # (ORDER-121, the reed people: three long thin fingers, a light hand for slates and stems)
+        st = scaled(ESMER, 0.95, 1.0, 1.05)
+        st['fingers'] = [(w, r, ln * 0.7) for w, r, ln in st['fingers']]
+        return st, 0.95, 0.0, 'LR'
     if race == 'elf':       # (the Zeelich children's ball, r 0.055, centred on the bone)
         return QUETCH, 1.1, -0.029, 'LR'
     if race == 'esmer':
