@@ -337,6 +337,8 @@ const town = await ev(() => { const G = game, W = G.walkers; W.force = 0;
   W.force = null;
   return { frames, rr, rs, worstRR: +worstRR.toFixed(2), worstRS: +worstRS.toFixed(2), pairs: [...pairs] }; });
 console.log('town', JSON.stringify(town));
+// (SHAREBENCH-512, 5.12: Zed shares Ume's lane-top bench and Felix Marda's harbour bench since both came back on 29.11; the
+//  sitter got up into the one standing at the slot — walkers.js standSpot/roomToSit, ?sharebench=old)
 check('over two minutes of the town no resident walks into another (deeper than a fifth of their girths) or into a story person', town.rr === 0 && town.rs === 0, town);
 
 
@@ -440,7 +442,9 @@ const benchCheck = async (filter, shotsOK) => {
 };
 const benchC = await benchCheck('citadel', true);
 // (since 2.11 a long dress or robe to the ankles does not sit — walkers.js canSit, the user's photo by the statue: its rigid
-//  skirt went through the slats — Oda, Marda and Ume stand by their benches, as an Esmer does on Zeelich: checked clear of it)
+//  skirt went through the slats — Marda stands by her benches, as an Esmer does on Zeelich: checked clear of it; Oda and Ume
+//  sit since ORDER-96 put them in knee-length clothes. SITFIT-512, 5.12: a broad sitter — a Grobo, a Rabbibunny since
+//  GIRTH512 — had the outer side of its hips 2.6–3.3 cm into the seat's front edge; walkers.js seatPose, ?sitfit=old)
 check(`Citadel: at each of its ${benchC.length} bench stops a resident sits ON the seat (no part of the body under the seat's top or behind the backrest, the bottom resting on the seat), or, one who cannot sit (a dress to the ankles), stands by the bench clear of it`,
   benchC.length >= 10 && benchC.filter((m) => m.sits).length >= 6 && benchC.every((m) => m.sits ? m.st === 'seated' && m.under === 0 && m.behind === 0 && m.rest > -0.015 && m.rest < 0.06 : m.st === 'dwell' && m.under === 0 && m.behind === 0 && !m.inBrick), benchC.map((m) => [m.sid, m.char, m.sits ? 'sits' : 'stands', m.under, m.behind, m.rest, m.inBrick]));
 
@@ -464,8 +468,23 @@ const share = await ev(() => { const G = game, W = G.walkers, ume = W.res.find((
   dot.stops.pop(); dot.ri = ri0; dot.reset();
   for (const q of W.res) q.away = null; brix.tmr = 0; ume.tmr = 0;
   return out; });
+// (GAVE-512, 5.12: Brix stood: his lane-top bench stop, not reached once in the two minutes of the town above, had lost its
+//  bench for the session — walkers.js arrivedElsewhere/leave, ?gave512=old; it depends on the routes' timing, so the check
+//  after this one gives the case directly)
 console.log('shared bench', JSON.stringify(share));
 check('a bench two rounds share holds one sitter: the second stands by it, clear of the first (Ume by Brix; Dot, who sits elsewhere, by Brix\'s taken seat)', share.brix === 'seated' && share.ume === 'dwell' && share.d >= share.R - 0.05 && share.dotSits && share.dot === 'dwell' && share.d2 >= share.R2 - 0.05, share);
+
+// GAVE-512: a stop it cannot get to once (no route in time: arrivedElsewhere) is had where it stands that time only; its
+// round keeps the stop, bench and all (it was replaced by a stand-in for the session: Brix never sat on that bench again)
+const gave = await ev(() => { const G = game, W = G.walkers, b = W.res.find((r) => r.def.id === 'brix'), i = b.stops.findIndex((s) => s.id === 'brix_lane2'), s0 = b.stops[i];
+  if (i < 0) return { err: 'no brix_lane2' };
+  for (const q of W.res) if (q !== b) q.away = 'test';
+  b.ri = i; b.arrivedElsewhere(); const during = { seat: !!b.stops[i].seat, st: b.st }; b.leave();
+  const out = { during, back: b.stops[i] === s0, seat: !!b.stops[i].seat };
+  b.ri = i; b.reset?.(); for (const q of W.res) q.away = null;
+  return out; });
+console.log('gave up once', JSON.stringify(gave));
+check('a bench stop not reached once is had where he stands that time only: his round keeps the bench (GAVE-512)', !gave.err && gave.back && gave.seat && !gave.during.seat, gave);
 
 // (every Citadel resident who sits, once each: Brix, Maro, Tilde, Dot — four since 2.11's dress rule, five before)
 // a resident that sits down while nobody sees it (the abstract tier: far or out of the view) is on its seat when it comes
