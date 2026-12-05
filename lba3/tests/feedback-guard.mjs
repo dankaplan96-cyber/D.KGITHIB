@@ -276,6 +276,27 @@ const cLamps = () => ev((DAYLIT) => {
 // shot search's own colliders and prop boxes, rays from the lens to five points of the speaker's face against every
 // drawn opaque mesh that is no character's: FAIL where 3 of the 5 are cut by a prop, or the face is out of the frame.
 // Nothing is said and no story runs (story.update kept still); the state, the talkers and his place are put back.
+// PEOPLES (the user, 5.12: "Zeelich and Twinsun should have all the peoples, to show peace and friendship between the two
+// planets; Ballastra only the peoples built for it, at least 2-3 kinds"): every person the story has in this chapter
+// (story.npcDefs(), built or not), its place's planet (regions.sceneOf, travel.js regionOf), its look's race
+const PEOPLES8 = ['quetch', 'grobo', 'bunny', 'sphero', 'esmer', 'bee', 'mole', 'tri'], BALLASTRA_OWN = ['canal'];
+const cPeoples = (full = false) => ev(async (full) => {
+  const G = game, { LOOKS } = await import('/src/game/characters.js'), T = await import('/src/game/travel.js'), IL = await import('/src/game/islandlife.js'), P5 = await import('/src/game/peoples512.js');
+  const raceOf = (c) => LOOKS[c]?.race || LOOKS[c.replace(/_[a-z]$/, '')]?.race || '?';
+  const OUT = new Set([...T.PLANETS.twinsun, ...T.PLANETS.zeelich, ...T.PLANETS.ballastra]);
+  const per = {}, add = (area, d) => { const pl = T.planetOf(area); const r = raceOf(d.char); ((per[pl] ||= {})[r] ||= []).push(full ? { id: d.id, area, char: d.char, own: !!(d.colors || d.kit) } : d.id + '@' + area); };
+  // (the people who live out in the open air of each planet's areas: an indoor room's are left out, as are the shell's
+  //  rooms (c3*), which are Twinsun's underground)
+  for (const d of G.story.npcDefs()) {
+    if (!d.char || d.pending || d.x == null) continue;
+    const id = G.regions.sceneOf(d.x, d.z);
+    if (OUT.has(id)) add(id, d);
+  }
+  // (the islands' residents are defined once their island is built: counted from their table, in the chapter's state)
+  const ph = IL.islePhase(G.story);
+  if (ph) for (const [name, I] of Object.entries(IL.ISLE_PEOPLE)) for (const d of I.people || []) if (d.rounds?.[ph]?.length) add('isle_' + name, { ...d, char: P5.recastChar(d.id, d.char) });
+  return Object.fromEntries(Object.entries(per).map(([pl, r]) => [pl, Object.fromEntries(Object.entries(r).map(([k, v]) => [k, full ? v : { n: v.length, ex: v.slice(0, 3) }]))]));
+}, full);
 const cTalkView = (only = null) => ev(async (only) => {
   const THREE = await import('three');
   const G = game, h = G.hero, cam = G.camera;
@@ -535,6 +556,13 @@ for (const c of CH.filter((c) => WANT.includes(c.n))) {
     const r = await cTalkView();
     // (TVSHOT=<dir>: a picture of each hidden face's shot)
     if (process.env.TVSHOT) for (const x of r.hid || []) { await cTalkView(x.id); fs.mkdirSync(process.env.TVSHOT, { recursive: true }); await page.screenshot({ path: path.join(process.env.TVSHOT, `ch${c.n}-${x.id}.png`) }); await cTalkRelease(); } if (r.na) row(c, 'TALKVIEW', 'N/A', r.na); else if (!r.judged) row(c, 'TALKVIEW', 'N/A', `nobody to talk to in the frame out here (${r.people} people, ${r.none.length} with no spot)`); else row(c, 'TALKVIEW', !r.hid.length && !r.out.length ? 'PASS' : 'FAIL', { people: r.people, judged: r.judged, ...(r.hid.length || r.out.length ? {} : { ok: 'faces clear' }), judged: r.judged, hid: r.hid.slice(0, 6), out: r.out.slice(0, 6), none: r.none.length }); });
+  if (on('PEOPLES')) await guard(c, 'PEOPLES', async () => { const r = await cPeoples(!!process.env.PFULL); if (process.env.PFULL) fs.writeFileSync(process.env.PFULL + '-ch' + c.n + '.json', JSON.stringify(r, null, 1));
+    // (both planets: at least 2 of each of the eight peoples out in the open air; Ballastra: its own people only)
+    const n = (pl, k) => (Array.isArray(r[pl]?.[k]) ? r[pl][k].length : r[pl]?.[k]?.n || 0);
+    const short = ['twinsun', 'zeelich'].flatMap((pl) => PEOPLES8.filter((k) => n(pl, k) < 2).map((k) => `${pl}:${k} ${n(pl, k)}`));
+    const strangers = Object.keys(r.ballastra || {}).filter((k) => !BALLASTRA_OWN.includes(k));
+    const sum = Object.fromEntries(Object.entries(r).map(([pl, rs]) => [pl, Object.fromEntries(Object.keys(rs).map((k) => [k, n(pl, k)]))]));
+    row(c, 'PEOPLES', !short.length && !strangers.length ? 'PASS' : 'FAIL', { short, strangers, ...sum }); });
   if (on('TALKS')) row(c, 'TALKS', talkLog.length ? 'FAIL' : 'PASS', talkLog.slice(0, 4));
   // (last: it plays the chapter's start again and loads saves; the chapter is loaded again after it)
   if (on('SCENE')) {
