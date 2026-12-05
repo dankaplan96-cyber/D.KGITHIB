@@ -38,6 +38,8 @@
 //            the stuck sweep's flood fill and walk-out (tests/lib/stucksweep.js) on a patch round him and each
 //            objective star (outdoors 7 m round each; a room whole): no trapped spot outside
 //            tests/fixtures/stuck-sweep-known.json; wedges listed, judged as tests/stuck-sweep.mjs judges them
+//   TALKVIEW GEN-323 / P-C (row 77): every person out here who can be talked to, the game's own talk shot on them:
+//            no prop over 3 of 5 points of the speaker's face (independent rays), the face in the frame (cTalkView)
 //   SCENE    GEN-323 / P-A (rows 46, 56, 84: STUCK-218's plan, STUCK-237, CH1-291: "a save before Sendell's call lost the
 //            chapter"): a scene cut short by a save and a load replays or keeps its consequences, in every chapter.
 //            (a) a trigger in play: a flag set and a talk opened in one frame, its end setting a second flag; the
@@ -67,7 +69,7 @@ const { check, done } = checker();
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const FIX = path.join(HERE, 'fixtures/campaign');
 const KN = JSON.parse(fs.readFileSync(path.join(HERE, 'fixtures/stuck-sweep-known.json'), 'utf8'));
-const ONLY = (process.env.ONLY || 'MENU,EN,TALKSIL,EPICK,LAMPS,WALK,TALKS,TROUGH,STUCK,SCENE').split(',');
+const ONLY = (process.env.ONLY || 'MENU,EN,TALKSIL,EPICK,LAMPS,WALK,TALKS,TROUGH,STUCK,TALKVIEW,SCENE').split(',');
 const on = (k) => ONLY.includes(k);
 const FRESH = !!process.env.FRESH;
 const STUCKMS = +(process.env.STUCKMS || 12000);
@@ -268,6 +270,70 @@ const cLamps = () => ev((DAYLIT) => {
   LS.sky.pin(null); for (let i = 0; i < 10; i++) G.step(1 / 30);
   return { area: G.room?.id ?? 'citadel', noon, night: { lit: night.lit.length + night.kept.length, glass: night.glass.length } };
 }, DAYLIT);
+// TALKVIEW (GEN-323 / P-C, row 77: "Vesk's harbour speech shot cluttered"): every person out here who can be talked to
+// (present, drawn, outdoors within 60 m of him), Twinsen put 1.4 m in front of them facing them, the game's own talk
+// camera run as a talk with them runs (talkers, the speaker, the dialog state, 1.5 s of frames). Then, independent of the
+// shot search's own colliders and prop boxes, rays from the lens to five points of the speaker's face against every
+// drawn opaque mesh that is no character's: FAIL where 3 of the 5 are cut by a prop, or the face is out of the frame.
+// Nothing is said and no story runs (story.update kept still); the state, the talkers and his place are put back.
+const cTalkView = () => ev(async () => {
+  const THREE = await import('three');
+  const G = game, h = G.hero, cam = G.camera;
+  if (G.room && !G.room.outdoor) return { na: 'in a room (the talk shot search is the outdoor one; rooms keep their fixed views)' };
+  G.__fgSU ??= G.story.update; G.story.update = () => {};
+  const here = { x: h.pos.x, y: h.pos.y, z: h.pos.z, a: h.angle }, tk0 = G.talkers, sp0 = G.speaker;
+  const chars = new Set(); for (const a of [h, ...G.npcs]) if (a?.rig?.root) chars.add(a.rig.root);
+  const isChar = (o) => { for (let q = o; q; q = q.parent) if (chars.has(q)) return true; return false; };
+  const ray = new THREE.Raycaster(), V = THREE.Vector3;
+  const vis = (o) => { for (let q = o; q; q = q.parent) if (!q.visible) return false; return true; };
+  const meshes = []; G.scene.traverse((o) => { if ((o.isMesh || o.isInstancedMesh || o.isBatchedMesh) && !isChar(o) && !o.isSprite) { const m = Array.isArray(o.material) ? o.material[0] : o.material; if (m && !m.transparent && m.opacity !== 0 && m.colorWrite !== false && vis(o)) meshes.push(o); } });
+  const res = { people: 0, judged: 0, hid: [], out: [], none: [] };
+  try {
+    const ppl = G.npcs.filter((n) => n.present !== false && n.pos && n.rig?.root?.visible && n.rig?.j?.head && Math.hypot(n.pos.x - here.x, n.pos.z - here.z) < 60);
+    res.people = ppl.length;
+    for (const n of ppl) {
+      const id = n.def?.id || '?';
+      // (a spot 1.4 m in front of them where he can stand: their facing first, then round)
+      let spot = null;
+      const a0 = n.def?.angle ?? n.angle ?? 0;
+      for (let k = 0; k < 12 && !spot; k++) {
+        const a = a0 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * (Math.PI / 6), x = n.pos.x + Math.sin(a) * 1.4, z = n.pos.z + Math.cos(a) * 1.4;
+        const g = G.physics.groundAt(x, z, n.pos.y + 1);
+        if (!Number.isFinite(g) || Math.abs(g - n.pos.y) > 0.6 || G.physics.blockedAt(x, z, g + 0.3, 0.3)) continue;
+        spot = { x, y: g, z };
+      }
+      if (!spot) { res.none.push(id); continue; }
+      h.pos.set(spot.x, spot.y, spot.z); h.angle = Math.atan2(n.pos.x - spot.x, n.pos.z - spot.z); h.onGround = true; h.vy = 0;
+      G.step(0.05);
+      G.talkers = new Set([n]); G.speaker = n; G.setState('dialog');
+      for (let i = 0; i < 45; i++) G.step(1 / 30);
+      cam.updateMatrixWorld();
+      const hd = n.rig.j.head.getWorldPosition(new V()), s = n.rig.root.scale.y || 1;
+      const right = new V().subVectors(cam.position, hd).setY(0).normalize().cross(new V(0, 1, 0));
+      const pts = [[0, 0.05], [0.09, 0.05], [-0.09, 0.05], [0, 0.17], [0, -0.07]].map(([r, u]) => hd.clone().addScaledVector(right, r * s).add(new V(0, u * s, 0)));
+      const c = hd.clone().project(cam);
+      if (Math.abs(c.x) > 0.98 || Math.abs(c.y) > 0.98 || c.z > 1) { res.out.push({ id, at: [+n.pos.x.toFixed(1), +n.pos.z.toFixed(1)] }); }
+      else {
+        res.judged++;
+        let cut = 0, by = '';
+        for (const p of pts) {
+          const d = p.clone().sub(cam.position), L = d.length();
+          ray.set(cam.position, d.normalize()); ray.near = Math.max(0.12, cam.near); ray.far = L - 0.12 * s;
+          const hit = ray.intersectObjects(meshes, false)[0];
+          if (hit) { cut++; by ||= (hit.object.name || hit.object.parent?.name || hit.object.type) + '@' + hit.distance.toFixed(1); }
+        }
+        if (cut >= 3) res.hid.push({ id, cut, by, at: [+n.pos.x.toFixed(1), +n.pos.z.toFixed(1)], cam: [+cam.position.x.toFixed(1), +cam.position.y.toFixed(1), +cam.position.z.toFixed(1)] });
+      }
+      G.setState('play'); G.talkers = tk0; G.speaker = sp0;
+      G.step(0.05);
+    }
+  } finally {
+    if (G.state === 'dialog') G.setState('play');
+    G.talkers = tk0; G.speaker = sp0; G.story.update = G.__fgSU;
+    h.pos.set(here.x, here.y, here.z); h.angle = here.a; h.onGround = true; G.step(0.1);
+  }
+  return res;
+});
 const cWalk = (secs) => ev((secs) => {
   const G = game, W = G.walkers, H = G.hero;
   if (!W?.res?.length) return { na: 'no residents' };
@@ -458,6 +524,7 @@ for (const c of CH.filter((c) => WANT.includes(c.n))) {
     const wedges = r.runs.flatMap((x) => x.notches).filter((n) => judged(n, r.id) && !knownN(r.id, n));
     row(c, 'STUCK', !errs.length && !trapped.length && !wedges.length ? 'PASS' : 'FAIL', { area: r.id, patches: r.runs.length, cells: r.runs.map((x) => x.cells), errs, trapped: trapped.slice(0, 6).map((t) => [t.x, t.z, t.how]), wedges: wedges.slice(0, 6).map((n) => [n.x, n.z, n.angle]), listed: r.runs.reduce((a, x) => a + x.notches.length, 0), capped: r.runs.filter((x) => x.capped).length });
   });
+  await guard(c, 'TALKVIEW', async () => { const r = await cTalkView(); if (r.na) row(c, 'TALKVIEW', 'N/A', r.na); else if (!r.judged) row(c, 'TALKVIEW', 'N/A', `nobody to talk to in the frame out here (${r.people} people, ${r.none.length} with no spot)`); else row(c, 'TALKVIEW', !r.hid.length && !r.out.length ? 'PASS' : 'FAIL', { people: r.people, judged: r.judged, ...(r.hid.length || r.out.length ? {} : { ok: 'faces clear' }), judged: r.judged, hid: r.hid.slice(0, 6), out: r.out.slice(0, 6), none: r.none.length }); });
   if (on('TALKS')) row(c, 'TALKS', talkLog.length ? 'FAIL' : 'PASS', talkLog.slice(0, 4));
   // (last: it plays the chapter's start again and loads saves; the chapter is loaded again after it)
   if (on('SCENE')) {
