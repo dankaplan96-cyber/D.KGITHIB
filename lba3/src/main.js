@@ -16,6 +16,14 @@ import { W260 } from './engine/water260.js';   // (WATER-260, ?water260=1 only)
 import { Weather, weatherEnabled } from './game/weather.js';
 import { AudioEngine } from './engine/audio.js';
 import { WATER_FLOOR, NOTCH284, STUCK287_OLD, STUCK288_OLD } from './engine/physics.js';   // (CRIT-263: heartSpot, a phase heart's landing off the sea)
+// WALL512 (testers 5.12, "falling into the ocean right after exiting the door (stairs issue)": out of the Keysclover tunnel
+// onto the fort's stair landing, 1.2 m over the sea). The door carried him on: the walk through the fade went on at full
+// speed through the black settle frames after the swap (T.held: up to 12 frames or 1.5 s), its look-ahead for a ledge
+// was 8 frames (0.12 m at 144 fps), and the speed he came in with (Classic's fwdSpeed, the velocity the walk set) was
+// still his when the screen cleared: with no key held he walked or slid off the landing. Now the walk stops while the
+// screen is black, looks 0.6 m ahead (and to either side) at any frame rate, and he stands still when the scene is
+// there. `?wall512=old`: as before.
+const WALL512 = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('wall512') !== 'old'; } catch { return true; } })();
 import { prefetchTitleMusic, MOODS } from './engine/music.js';
 import { driveMouth, setVoiceMode } from './engine/voice.js';
 import { Perf, gpuQuality, oldGpuQuality, integratedGpu, startupMark, startupReport } from './engine/perf.js';
@@ -1174,10 +1182,10 @@ class Game {
       }
     }
     // TRAVEL-1: the scene is ready under the black (the settle frames above are done): `then` instead of the fade-in
-    if (T.then && T.called && !T.failed) { const then = T.then; T.then = null; this.trans = null; f.style.opacity = ''; f.style.transition = ''; this._fadeOp = 1; then(); return; }
+    if (T.then && T.called && !T.failed) { const then = T.then; T.then = null; this.trans = null; f.style.opacity = ''; f.style.transition = ''; this._fadeOp = 1; if (WALL512 && T.walk) this.hero.resetMotion(); then(); return; }
     const op = T.t < 0.35 ? T.t / 0.35 : Math.max(0, 1 - (T.t - 0.35) / 0.35);
     f.style.opacity = op; this._fadeOp = op;
-    if (T.t >= 0.7) { this.trans = null; f.style.opacity = ''; f.style.transition = ''; }
+    if (T.t >= 0.7) { this.trans = null; f.style.opacity = ''; f.style.transition = ''; if (WALL512 && T.walk) this.hero.resetMotion(); }   // (WALL512: the walk's speed is not his when the scene is there)
   }
   // compile the new scene's shaders behind the black screen (not under the automated tests' fixed stepping)
   // PERF-2: once per scene and light/graphics state. The warm-up walks every mesh of the scene (~6 400) to work out
@@ -1540,11 +1548,17 @@ class Game {
   transWalk(dt) {
     const h = this.hero, T = this.trans;
     if (!T.walk || T.hold || h.dead) return;
+    if (WALL512 && T.called && T.held) { h.vel.set(0, 0); h.fwdSpeed = 0; h.speed = 0; return; }   // (WALL512: the black settle frames, above: still)
     const sp = 2.2 * (T.called ? Math.min(1, 1.6 - (T.t - 0.35) / 0.35) : 1);   // (slows to a stop as the screen clears)
     const dx = Math.sin(h.angle) * sp * dt, dz = Math.cos(h.angle) * sp * dt;
-    // never off a ledge
-    const y0 = h.pos.y, ahead = this.physics.groundAt(h.pos.x + dx * 8, h.pos.z + dz * 8, y0 + 0.6);
-    if (ahead > y0 - 0.6) { this.physics.move(h, dx, dz); this.physics.fall(h, dt); }
+    // never off a ledge (WALL512: nor into the sea; 0.6 m ahead and to either side, at any frame rate — it was 8 frames)
+    const y0 = h.pos.y, P = this.physics;
+    let ok;
+    if (WALL512) {
+      const sx = Math.sin(h.angle), sz = Math.cos(h.angle);
+      ok = [[0.3, 0], [0.6, 0], [0.6, 0.25], [0.6, -0.25]].every(([f, l]) => { const gi = P.groundInfo(h.pos.x + sx * f + sz * l, h.pos.z + sz * f - sx * l, y0 + 0.6); return gi.h > y0 - 0.6 && !(gi.h < WATER_FLOOR && !gi.brick); });
+    } else ok = P.groundAt(h.pos.x + dx * 8, h.pos.z + dz * 8, y0 + 0.6) > y0 - 0.6;
+    if (ok) { P.move(h, dx, dz); P.fall(h, dt); }
     h.vel.set(dx / dt, dz / dt);
     h.speed = sp;
     h.rig.play('walk'); h.rig.update(dt, sp); h.sync();
@@ -1574,6 +1588,7 @@ class Game {
       h.pos.set(sp.x, this.physics.groundAt(sp.x, sp.z), sp.z);
       h.angle = sp.a ?? 0;
       h.vy = 0; h.onGround = true; h.vel?.set(0, 0);
+      if (WALL512) h.resetMotion();   // (and Classic's forward speed: he arrives standing)
       h.reanchor = true;   // (CAM-DOORS: a direction held through the door keeps his way: Hero.inputYaw)
       this.lastSafe = { x: sp.x, z: sp.z };
       this.camRig.setIso(R.outdoor ? null : R);
@@ -1627,6 +1642,7 @@ class Game {
       h.pos.set(to.x, this.physics.groundAt(to.x, to.z), to.z);
       h.angle = to.a ?? 0;
       h.vy = 0; h.onGround = true; h.vel?.set(0, 0);
+      if (WALL512) h.resetMotion();   // (and Classic's forward speed: he arrives standing)
       h.reanchor = true;
       this.lastSafe = { x: to.x, z: to.z };
       this.camRig.setIso(null);
