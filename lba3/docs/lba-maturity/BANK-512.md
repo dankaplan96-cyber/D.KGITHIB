@@ -98,7 +98,10 @@ chapter's story does not move.
 - **Stuck sweep:** `tests/stuck-sweep.mjs ONLY=citadel` and `ONLY=desert,isle_otringal,isle_knartas,isle_mosquibee,isle_platform`
   give the same numbers with and without `?bank512=old`. There are 0 trapped spots in both runs. The 3 wedges that are
   not on the known list appear in the old run too: desert (3369.6, -41.7), isle_knartas (2194.4, 1763.9) and
-  isle_platform (3923.4, 1808.7). They were not caused by this change.
+  isle_platform (3923.4, 1808.7). They were not caused by this change. These sweeps ran on a build before the last
+  refinements of the rule (the wall-behind guard, walkable ground, the sea). Those refinements only choose which
+  triangles are re-skinned, and the pass never touches a collider or a height. On the final build, feedback-guard
+  STUCK passes in all 16 chapters.
 - **The whole guard, the defaults:** `SERVE=1 node tests/feedback-guard.mjs` was run as chapters 1-8, then chapters 9-16
   (the first run hit its time limit in chapter 9).
   - BANK passes in chapters 2 and 4-8, 10 and 11; it is N/A in the rest. No other column FAILs in chapters 1-10, 13, 14
@@ -106,7 +109,11 @@ chapter's story does not move.
   - SCENE FAILed in chapters 11 and 12 ("Target crashed": three other agents' browsers were running) and in chapter 16
     (the opening's save mark, after other chapters on the same page).
   - Alone, `CHAPTERS=16,11,12 ONLY=SCENE` passes 11 and 12. `CHAPTERS=16 ONLY=SCENE` passes both by default and with
-    `QUERY=bank512=old`. This is the known pattern in DENSE-512; BANK does not run with `ONLY=SCENE`.
+    `QUERY=bank512=old`. `CHAPTERS=11,12,16 ONLY=SCENE` fails chapter 16 the same way with `QUERY=bank512=old` as by
+    default. DENSE-512 recorded the same chapter 16 failure in a multi-chapter run before this change. It
+    is a pre-existing, order-dependent failure of the check, not a pass.
+- **Rocks:** `regions.js` runs the rock pass (`rocksOutOfBuilt`) after this one. Its result in every outdoor region is
+  the same with and without `?bank512=old`. Only Hamalayi has rocks there, and nothing is re-skinned in Hamalayi.
 - **Saves:** nothing that is saved changed.
 
 ## Pictures
