@@ -335,6 +335,7 @@ const cTalkView = (only = null) => ev(async (only) => {
       const right = new V().subVectors(cam.position, hd).setY(0).normalize().cross(new V(0, 1, 0));
       const pts = [[0, 0.05], [0.09, 0.05], [-0.09, 0.05], [0, 0.17], [0, -0.07]].map(([r, u]) => hd.clone().addScaledVector(right, r * s).add(new V(0, u * s, 0)));
       const c = hd.clone().project(cam);
+      if (window.__tvLog) (res.seq ||= []).push([id, +cam.position.distanceTo(hd).toFixed(1), G.state, G.camRig.mode || G.camRig.talkMode || '']);
       if (Math.abs(c.x) > 0.98 || Math.abs(c.y) > 0.98 || c.z > 1) { res.out.push({ id, at: [+n.pos.x.toFixed(1), +n.pos.z.toFixed(1)] }); }
       else {
         res.judged++;
@@ -552,6 +553,7 @@ for (const c of CH.filter((c) => WANT.includes(c.n))) {
     row(c, 'STUCK', !errs.length && !trapped.length && !wedges.length ? 'PASS' : 'FAIL', { area: r.id, patches: r.runs.length, cells: r.runs.map((x) => x.cells), errs, trapped: trapped.slice(0, 6).map((t) => [t.x, t.z, t.how]), wedges: wedges.slice(0, 6).map((n) => [n.x, n.z, n.angle]), listed: r.runs.reduce((a, x) => a + x.notches.length, 0), capped: r.runs.filter((x) => x.capped).length });
   });
   await guard(c, 'TALKVIEW', async () => {
+    if (process.env.TVLOG) await ev(() => { window.__tvLog = true; });
     if (process.env.TVPIN) { const [id, xz] = process.env.TVPIN.split(':'), [x, z] = xz.split(',').map(Number); await ev((a) => { window.__tvPin = a; }, { id, x, z }); }
     const r = await cTalkView();
     // (TVSHOT=<dir>: a picture of each hidden face's shot)
