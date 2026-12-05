@@ -118,7 +118,7 @@ await ev(() => {
     return m;
   };
   // talk: face the body from where he stands and press E (Classic: E talks)
-  SN.talk = (b) => { const h = G.hero; h.angle = Math.atan2(b.pos.x - h.pos.x, b.pos.z - h.pos.z); G.step(1 / 30); const it = G.findInteractable(); P.tap('KeyE', 0.1); const st = G.state, who = it?.npc?.def.id; const d = Math.hypot(b.pos.x - h.pos.x, b.pos.z - h.pos.z); P.settle(); return { st, who, d: +d.toFixed(2) }; };
+  SN.talk = (b) => { const h = G.hero; h.angle = Math.atan2(b.pos.x - h.pos.x, b.pos.z - h.pos.z); G.step(1 / 30); const it = G.findInteractable(); P.tap('KeyE', 0.1); const st = G.state, who = it?.npc?.def.id, remark = G.remarks?.cur?.n?.def?.id || null; const d = Math.hypot(b.pos.x - h.pos.x, b.pos.z - h.pos.z); P.settle(); return { st, who, remark, d: +d.toFixed(2) }; };
   // hold a resident at its place (it stands at its stop and does not walk off during a test)
   SN.holdRes = (r, s = 60) => { r.hold = s; r.yieldT = 0; };
 });
@@ -126,8 +126,11 @@ await ev(() => {
 // ---- the radii (per race and size)
 const radii = await ev(() => { const o = {}; for (const n of game.npcs) if (n.present && Math.abs(n.pos.x) < 300) o[n.def.id] = [n.def.char, n.bodyR ?? n.radius]; return o; });
 console.log('contact radii (m):', JSON.stringify(radii));
-check('the girth follows the body: a Grobo and a Sphero are wide (≥ 0.58 m), a Rabbibunny narrow (≤ 0.42 m), a child smaller than an adult of its race',
-  radii.brix?.[1] >= 0.58 && radii.sphero1?.[1] >= 0.58 && radii.tilde?.[1] <= 0.42 && radii.mira?.[1] <= 0.42 && radii.pico?.[1] < radii.garrick?.[1], radii);
+// (GIRTH512, registry row 122, the user 4.12: the Rabbibunnies widened below the neck, their contact circle with them:
+//  0.448 m. Narrow still means well inside a Grobo's; a child against an adult Quetch, gilbert, since Garrick is a
+//  Wannie visitor now, PEOPLES-512)
+check('the girth follows the body: a Grobo and a Sphero are wide (≥ 0.58 m), a Rabbibunny narrower (≤ 0.46 m), a child smaller than an adult of its race',
+  radii.brix?.[1] >= 0.58 && radii.sphero1?.[1] >= 0.58 && radii.tilde?.[1] <= 0.46 && radii.mira?.[1] <= 0.46 && radii.pico?.[1] < radii.gilbert?.[1], radii);
 
 const report = [];
 const walkCase = async (label, setup, opts, expect = {}) => {
@@ -237,7 +240,8 @@ const talks = await ev(() => { const out = {};
   }
   return out; });
 console.log('talk', JSON.stringify(talks));
-check('walking up to each (Grobo, Sphero, story person, Rabbibunny) and pressing E starts the talk with them', Object.keys(talks).length === 4 && Object.entries(talks).every(([id, t]) => t.st === 'dialog' && t.who === id), talks);
+// (P116: a minor resident answers with its remark over its head, the game staying in play; a story person opens the talk)
+check('walking up to each (Grobo, Sphero, story person, Rabbibunny) and pressing E starts the talk with them (a minor resident: its remark)', Object.keys(talks).length === 4 && Object.entries(talks).every(([id, t]) => t.who === id && (t.st === 'dialog' || t.remark === id)), talks);
 
 // ---- a walking resident head on and from the side
 const walking = await ev(() => { const G = game, W = G.walkers, h = G.hero, out = [];
