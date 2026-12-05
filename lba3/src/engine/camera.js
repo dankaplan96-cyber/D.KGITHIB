@@ -447,6 +447,67 @@ const _segCols = [], _segVols = [], _segSeen = new Set();
 const _pass = [[0, false], [0, true]], SOLID_PASS = (gap) => { _pass[0][0] = gap; _pass[1][0] = gap + CH_PIPE; return _pass; };
 const RIM5 = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]], GAP4 = [[-1, -1], [1, -1], [-1, 1], [1, 1]], GAP11 = [[0, 0, 0], [1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1], [0, 1, 0], [0, -1, 0], [0.7, 0, 0.7], [0.7, 0, -0.7], [-0.7, 0, 0.7], [-0.7, 0, -0.7]];
 
+// TALKRAY-512 (GEN-323 / P-C, row 77; feedback-guard TALKVIEW ch10: Marda's face behind a street lamp's head 1 m from the
+// lens): the shot search's props leave out the merged batches (main.js propsNear: a lamp's head, an awning, a crate stack
+// merged into a town's draw batch). The shot it settles on is now tried against them too, by the real triangles: rays
+// from the lens to four points of the speaker's face; with 2 of them cut the search runs again without that spot (at
+// most TR_TRIES times; nothing clear: the last one, as before). A few rays a talk, not a frame. `?talkray512=old`: as before
+const TR_PTS = [[0, 0], [0.09, 0], [-0.09, 0], [0, 0.12]];
+const TALKRAY512 = !(typeof location !== 'undefined' && /[?&]talkray512=old\b/.test(location.search)), TR_TRIES = 3, TR_BAN = 0.6;
+const _trD = new THREE.Vector3(), _trQ = new THREE.Vector3(), _trR = new THREE.Vector3(), _trUp = new THREE.Vector3(0, 1, 0);
+// TALKRAY-512: a merged batch's triangles in a 2 m grid over the ground (built the first time a ray asks, kept), so a
+// ray from a talk shot's spot to a face tests the triangles of the cells it crosses, not the whole town (45k a batch:
+// 15-37 ms a try by three's Raycaster, here a fraction of a millisecond)
+const TR_CELL = 2, _trGrid = new WeakMap(), _trM = new THREE.Matrix4(), _trO = new THREE.Vector3(), _trL = new THREE.Vector3(), _trE1 = new THREE.Vector3(), _trE2 = new THREE.Vector3(), _trH = new THREE.Vector3(), _trS = new THREE.Vector3(), _trQ2 = new THREE.Vector3();
+function trGrid(mesh) {
+  let G = _trGrid.get(mesh.geometry);
+  if (G) return G;
+  const g = mesh.geometry, P = g.attributes.position.array, ix = g.index?.array, n = ix ? ix.length / 3 : P.length / 9, cells = new Map();
+  for (let t = 0; t < n; t++) {
+    const a = ix ? ix[t * 3] : t * 3, b = ix ? ix[t * 3 + 1] : t * 3 + 1, c = ix ? ix[t * 3 + 2] : t * 3 + 2;
+    const x0 = Math.floor(Math.min(P[a * 3], P[b * 3], P[c * 3]) / TR_CELL), x1 = Math.floor(Math.max(P[a * 3], P[b * 3], P[c * 3]) / TR_CELL);
+    const z0 = Math.floor(Math.min(P[a * 3 + 2], P[b * 3 + 2], P[c * 3 + 2]) / TR_CELL), z1 = Math.floor(Math.max(P[a * 3 + 2], P[b * 3 + 2], P[c * 3 + 2]) / TR_CELL);
+    if ((x1 - x0 + 1) * (z1 - z0 + 1) > 64) continue;   // (a ground sheet across many cells: no cover for a face)
+    for (let x = x0; x <= x1; x++) for (let z = z0; z <= z1; z++) { const k = x * 100003 + z; let L = cells.get(k); if (!L) cells.set(k, (L = [])); L.push(a, b, c); }
+  }
+  G = { cells, P };
+  _trGrid.set(mesh.geometry, G);
+  return G;
+}
+// the ray (o, unit d) between near and far hits one of the mesh's triangles (either side)
+const _trC = new THREE.Vector3(), _trBox = new THREE.Box3();
+function segHit512(mesh, o, d, near, far) {
+  // (the batch's box, in the world, nowhere near the ray: no grid built for it)
+  const g = mesh.geometry; if (!g.boundingBox) g.computeBoundingBox();
+  _trBox.copy(g.boundingBox).applyMatrix4(mesh.matrixWorld);
+  _trC.copy(o).addScaledVector(d, far);
+  if (Math.max(o.x, _trC.x) < _trBox.min.x || Math.min(o.x, _trC.x) > _trBox.max.x || Math.max(o.y, _trC.y) < _trBox.min.y || Math.min(o.y, _trC.y) > _trBox.max.y || Math.max(o.z, _trC.z) < _trBox.min.z || Math.min(o.z, _trC.z) > _trBox.max.z) return false;
+  const G = trGrid(mesh), P = G.P;
+  _trM.copy(mesh.matrixWorld).invert();
+  _trO.copy(o).applyMatrix4(_trM); _trL.copy(o).addScaledVector(d, far).applyMatrix4(_trM);
+  const ld = _trL.sub(_trO), len = ld.length(); if (len < 1e-6) return false;
+  ld.multiplyScalar(1 / len);
+  const k0 = near * (len / far), seen = new Set();
+  const steps = Math.ceil(len / (TR_CELL * 0.25)) + 1;
+  for (let i = 0; i <= steps; i++) {
+    const t = (len * i) / steps, cx = Math.floor((_trO.x + ld.x * t) / TR_CELL), cz = Math.floor((_trO.z + ld.z * t) / TR_CELL), key = cx * 100003 + cz;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const L = G.cells.get(key); if (!L) continue;
+    for (let j = 0; j < L.length; j += 3) {
+      const a = L[j] * 3, b = L[j + 1] * 3, c = L[j + 2] * 3;
+      _trE1.set(P[b] - P[a], P[b + 1] - P[a + 1], P[b + 2] - P[a + 2]); _trE2.set(P[c] - P[a], P[c + 1] - P[a + 1], P[c + 2] - P[a + 2]);
+      _trH.crossVectors(ld, _trE2); const det = _trE1.dot(_trH);
+      if (Math.abs(det) < 1e-9) continue;
+      const f = 1 / det; _trS.set(_trO.x - P[a], _trO.y - P[a + 1], _trO.z - P[a + 2]);
+      const u = f * _trS.dot(_trH); if (u < 0 || u > 1) continue;
+      _trQ2.crossVectors(_trS, _trE1); const v = f * ld.dot(_trQ2); if (v < 0 || u + v > 1) continue;
+      const tt = f * _trE2.dot(_trQ2);
+      if (tt > k0 && tt < len) return true;
+    }
+  }
+  return false;
+}
 const _f3 = new THREE.Vector3(), _v = new THREE.Vector3(), _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _cd = new THREE.Vector3(), _e = new THREE.Vector3(), _t = new THREE.Vector3(), _os = new THREE.Vector3();
 const _pb = new THREE.Vector3(), _ph = new THREE.Vector3();   // (PIPE-CAM: backArm's view and his place there)
 const _hbL = new THREE.Vector3(), _hbA = new THREE.Vector3(), _hbP = new THREE.Vector3(), _hbQ = new THREE.Vector3();   // (LIFTCAM-244: the hand-back's aim points, its tried poses)
@@ -2458,12 +2519,16 @@ export class CameraRig {
     cands.sort((a, b) => a[4] - b[4]);
     const crowd = this.crowd?.() || [], look = new THREE.Vector3(), piv = new THREE.Vector3(F.x, F.y, F.z);
     let best = null, bc = Infinity;
+    const ban = [], batches = TALKRAY512 && this.batches ? this.batches() : null;
+    for (let tries = 0; tries <= TR_TRIES; tries++) {
+    best = null; bc = Infinity;
     for (const [ang, k, q, sg, c1, mx] of cands) {
       if (c1 >= bc) break;
       const yw = line + sg * ang;
       if (Math.abs(angleDiff(fyaw, yw)) > FV_FACE) continue;   // (the face turned away from the lens)
       const zF = zT * k, h = Math.cos(q) * zF, p = _e.set(fi.x + Math.sin(yw) * h, fi.y + Math.sin(q) * zF, fi.z + Math.cos(yw) * h);
       p.y += this._chaseLift(p, piv, false);
+      if (ban.length && ban.some((b) => b.distanceToSquared(p) < TR_BAN * TR_BAN)) continue;   // (TALKRAY-512: a spot a batch covers the face from)
       let c = c1 + (want && side(p.x, p.z) !== want ? CH_TALK_K_LINE * 2 : 0);
       if (c >= bc || all.some((o) => Math.hypot(o.x - p.x, o.z - p.z) < FV_NEAR)) continue;
       if (booth && !this._hatch(booth, fi, p)) continue;   // (FACE-3: into a booth only through its open side)
@@ -2497,9 +2562,31 @@ export class CameraRig {
       if (c < bc) c += this._crowdIn(p, look, all, crowd) * CH_TALK_K_PART;
       if (c < bc) { bc = c; best = { pos: p.clone(), look: look.clone(), fav: F, why: [ang, k, q, sg, mx, +c.toFixed(2)] }; }   // (why: for the tests)
     }
+    if (!best || !batches?.length || tries === TR_TRIES || !this._batchOver(best.pos, fi, batches)) break;
+    ban.push(best.pos.clone());
+    }
     // (where everyone stood for it: _talkShot looks again once, FV_CHECK s on)
     if (best) best.at = all.map((p) => [p.x, p.z]);
     return best;
+  }
+  // TALKRAY-512: a merged batch over the speaker's face from p (2 of 4 rays to it cut, short of the head itself)
+  _batchOver(p, fi, batches) {
+    _trR.subVectors(p, _trQ.set(fi.x, fi.y, fi.z)).setY(0);
+    if (_trR.lengthSq() < 1e-6) return false;
+    _trR.normalize().cross(_trUp);
+    let cut = 0, n = 0;
+    for (const [r, u] of TR_PTS) {
+      _trQ.set(fi.x + _trR.x * r * fi.s, fi.y + u * fi.s, fi.z + _trR.z * r * fi.s);
+      _trD.subVectors(_trQ, p); const L = _trD.length();
+      const far = Math.max(0.1, L - 0.14 * fi.s);
+      _trD.multiplyScalar(1 / L);
+      let hit = false;
+      for (let b = 0; b < batches.length && !hit; b++) hit = segHit512(batches[b], p, _trD, 0.1, far);
+      if (hit) cut++;
+      if (cut >= 2) return true;
+      if (++n - cut > 2) return false;
+    }
+    return false;
   }
 
   // FACE-3 (3): the Fixed (LBA2) and Free cameras in a talk out of doors: the favoured two-shot over the view the camera
