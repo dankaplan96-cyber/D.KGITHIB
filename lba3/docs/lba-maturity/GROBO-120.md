@@ -33,10 +33,16 @@ On the same nine Grobos (`cast_poly.py` `eyes_on(..., calm=True)` and the Grobo 
   white and no pupil, so the frightened look does not apply to him.
 
 ## 3. Readable faces (all the speaking cast)
-**The survey:** the dialogue today sets no expression. The talk close-up shows the face at rest, with the mouth moving to
-the voice. Only the opening and the ending (`story/opening.js`, `story/ending.js`) call `rig.setFace`. The faces
-(`rig.js FACES`) are made of the brow morphs (up, cross, sad), the lids, the smile (the mouth's curve), the wide eyes, and
-the head's nod, tilt and bow.
+**The survey:** each dialogue line already sets a face (`main.js faceLine`, FACE-1, called by the box as the line begins).
+- **The speaker:** the face comes from the line's intention, the same one the voice uses (`text/voicemeta.js` where it is
+  written; else from the words and the punctuation). It holds about 6 s, then eases back.
+- **The others in the talk:** they answer more softly (pleased → pleased at half, annoyed → uncertain, and so on) and look
+  at the speaker. The speaker looks at the nearest of them.
+- **Twinsen in play:** determined in a fight, concerned at low life (`heroFace`).
+- **What a face is made of** (`rig.js FACES`): the brow morphs (up, cross, sad), the lids, the smile (the mouth's curve),
+  the mouth's width, and the head's nod, tilt and bow.
+- **So the problem was the strength,** not missing faces: at the talk camera's size the brows and the mouth's curve moved
+  too little to read, and there was no surprised face (it was `curious`).
 
 **Stronger, within the same rigs** (no new morphs, bones or draws):
 - **The brows move more:** the brow morphs' deltas are 1.5× (`characters.js addBrowMorphs`). This is on every character
@@ -50,7 +56,8 @@ angry (`annoyed`) and surprised, with neutral, on Twinsen, Zoé, Bram, Mira (a R
 game, Citadel, at noon; the camera is placed close in front of each head, as the talk close-up, and stays the same for all
 five faces, so the head's own moves (the bow, the nod) show.
 
-**Not done here:** having the dialogue set the faces. That is the facial-acting work, which comes next.
+**Not done here:** `faceLine` has no surprised face yet (an exclaimed line gets `determined`), and the faces are chosen
+per line, not timed within it. That is the facial-acting work, which comes next.
 
 ## Triangles per model (the rule: ≤ +15 %, never heavier in all)
 | Model | Before | After | Change |
