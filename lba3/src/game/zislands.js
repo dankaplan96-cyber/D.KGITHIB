@@ -36,6 +36,7 @@ import { buildCelPortal } from './celtemple.js';
 import { roomOcc, occCollider } from './roomocc.js';
 import { Occluders } from '../engine/occlude.js';
 import { W260 } from '../engine/water260.js';
+import { DENSE512, SIGN_GAP } from './dense512.js';   // (DENSE-512: the landing's post kept off the departures board)
 import { KNARTAS_NEW, KNARTAS_PAL, francoHut, zeppelinMast, HUT_WALLS, HUT_DOMES } from './franco.js';
 // (#17: a batch that keeps nothing: esmerBuilding asked where a house's door would be, nothing drawn)
 const NO_BATCH = { add() { return this; }, addM() { return this; } };
@@ -1411,7 +1412,19 @@ function planIsland(name, L, A, debug = false) {
     };
     if (spawn) {
       const lx = Math.cos(spawn.a), lz = -Math.sin(spawn.a);   // (to his right)
-      for (const sd of [1, -1]) { const it = near('signpost', spawn.x + lx * 2.6 * sd + Math.sin(spawn.a) * 1.0, spawn.z + lz * 2.6 * sd + Math.cos(spawn.a) * 1.0, 0, { boards: null }, 1.0); if (it) { it.o = { boards: boards(it) }; break; } }
+      // (DENSE-512, the user 4.12: "several signs right next to each other makes no sense": on Celebration this post stood
+      //  3.3 m from the departures board, its SHUTTLE arm pointing at the shuttle beside them both. When his right-hand spot
+      //  is within SIGN_GAP (+ the 1 m search) of the board, the post is sought further out (right or left, a step on, then
+      //  round his landing up to 12 m) only where it stands SIGN_GAP or more from the board (Celebration's: 6.9 m off,
+      //  4.4 m from where it stood); where none fits, the landing keeps the board alone. ?dense512=old: as before)
+      const at = (sd, lat = 2.6, f = 1.0) => [spawn.x + lx * lat * sd + Math.sin(spawn.a) * f, spawn.z + lz * lat * sd + Math.cos(spawn.a) * f];
+      const far = (q, m) => !api.board || Math.hypot(q[0] - api.board.x, q[1] - api.board.z) >= SIGN_GAP + m;
+      if (DENSE512 && !far(at(1), 1.0)) {
+        let it = null;
+        for (const f of [1.0, 2.5]) for (const lat of [2.6, 3.6, 4.6]) for (const sd of [1, -1]) { const q = at(sd, lat, f); if (!it && far(q, 0.5)) it = near('signpost', q[0], q[1], 0, { boards: null }, 0.5); }
+        for (const R0 of [3.0, 4.0, 5.0, 6.0, 7.5, 9.0, 10.5, 12.0]) for (let k = 0; k < 16 && !it; k++) { const a = spawn.a + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * Math.PI / 8, q = [spawn.x + Math.sin(a) * R0, spawn.z + Math.cos(a) * R0]; if (far(q, 0.5)) it = near('signpost', q[0], q[1], 0, { boards: null }, 0.5); }
+        if (it) it.o = { boards: boards(it) };
+      } else for (const sd of [1, -1]) { const it = near('signpost', spawn.x + lx * 2.6 * sd + Math.sin(spawn.a) * 1.0, spawn.z + lz * 2.6 * sd + Math.cos(spawn.a) * 1.0, 0, { boards: null }, 1.0); if (it) { it.o = { boards: boards(it) }; break; } }
     }
     const p = pois[0]?.reach;
     if (p) { const it = near('signpost', p.x + 2.2, p.z + 1.0, 0, { boards: null }, 1.6); if (it) it.o = { boards: boards(it) }; }

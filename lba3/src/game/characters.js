@@ -629,6 +629,16 @@ LOOKS.arthur = { ...LOOKS.arthur, headS: 1.04, ...ARTHUR175, castAs: 'arthur' };
 // spyglass in a loop at his left hip (cast_poly.py `neckerchief`, `spyglass`). `?arthur104=old`: as before
 // (assets/poly/arthur_a175.json).
 export const A104_OLD = typeof location !== 'undefined' && /[?&]arthur104=old\b/.test(location.search);
+// ORDER-120 (testers 5.12): six CHARS-175 Grobos rebuilt on the game's skeleton (their hands came out 19 cm under the cuff) with a
+// bigger hand, and every speaking Grobo with calmer eyes (a larger iris and pupil, the lid lower, the brows relaxed: cast_poly.py
+// G120). `?grobo120=old`: the models before (assets/poly/<name>_o120.json)
+export const G120_OLD = typeof location !== 'undefined' && /[?&]grobo120=old\b/.test(location.search);
+// FACE-ACT (the user's facial-acting brief, 5.12): Twinsen's and Zoé's faces fixed where they failed to read (tools/blender/
+// face_act1.py: Zoé's brows wider and darker, her talking mouth opening further; the inside of both mouths shaded). With
+// `?acting=old` the models before (assets/poly/<name>_act0.json), and the acting's runtime parts as they were (rig.js ACT)
+export const ACT_OLD = typeof location !== 'undefined' && /[?&]acting=old\b/.test(location.search);
+const ACT_SET = new Set(['zoe', 'twinsen']);
+const G120_SET = new Set(['bram', 'desertTrader', 'doran', 'farmerC', 'farmerC_b', 'hesk_g', 'councilC', 'yorna', 'pim']);
 if (!A104_OLD) LOOKS.arthur = { ...LOOKS.arthur, collar: false, cp: { ...(LOOKS.arthur.cp || {}), neckerchief: '#b32b27', spyglass: true } };
 LOOKS.blTrader = { ...LOOKS.desertTrader, poly: 'desertTrader' };
 // P177: a Wannie in the open on Zeelich's surface wears the dark hood: the placements ask for it by this (story/chapter2.js)
@@ -1389,7 +1399,7 @@ export function createCharacter(lookName, overrides = {}) {
   const recolor = onlyColours && Object.keys(overrides).length ? dressMap(LOOKS[lookName] || LOOKS.twinsen, overrides) : null;
   // (CLOTHES-177: a changed look's recoloured model reads its materials (CHARS-168 classify) from the colours it was baked in,
   //  not the new ones; every other look as before)
-  if (poly) return polyCharacter({ ...L, poly: polyName, recolor, ...(CLOTHES177.on && recolor && C177[lookName] ? { bakedLook: LOOKS[lookName] } : {}) }, def, poly);
+  if (poly) { const r = polyCharacter({ ...L, poly: polyName, recolor, ...(CLOTHES177.on && recolor && C177[lookName] ? { bakedLook: LOOKS[lookName] } : {}) }, def, poly); r.faceKind = polyName; return r; }   // (FACE-ACT: the face's own versions of the expressions, rig.js FACES_BY)
   const { mesh, bones } = buildSculpted(def);
   const root = new THREE.Group();
   root.add(mesh);
@@ -1659,7 +1669,7 @@ const polyEyeMat = new LbaMaterial();
 // mixes for an expression (rig.js setFace): raised (curious, pleased), drawn down and in (determined, annoyed), the inner
 // ends up (concerned). Relative deltas on 48 vertices; every other vertex is zero. Sized by the brows' own span (Zoé's
 // head is smaller than his). A model without such brows still gets the eyes' and the mouth's part of an expression.
-const BROW_COLS = { twinsen: [0x4a3014, 0x5a3a1e], twinsen_fig: [0x5a3a1e], zoe: [0x5a3a22] };
+const BROW_COLS = { twinsen: [0x4a3014, 0x5a3a1e], twinsen_fig: [0x5a3a1e], zoe: [0x5a3a22, 0x3e2616] };   // (FACE-ACT: her brows darker, #3e2616)
 // FACE-1b (the brief: "then extend the proven approach to recurring characters"): the other models' brows found by
 // themselves. A model's brows are pieces of their own (cast_poly.py brow_strips: a strip over each eye), often in the
 // hair's colour, so colour alone can't tell them from a fringe: the triangles round the brows are joined into pieces by
@@ -1721,7 +1731,7 @@ function addBrowMorphs(geo, P, name) {
   if (idx.length < 6) return;
   let lo = Infinity, hi = 0;
   for (const v of idx) { const a = Math.abs(pos[v * 3]); lo = Math.min(lo, a); hi = Math.max(hi, a); }
-  const k = hi / 0.114, span = Math.max(1e-3, hi - lo), n = pos.length;
+  const k = hi / 0.114 * (G120_OLD ? 1 : 1.5), span = Math.max(1e-3, hi - lo), n = pos.length;   // (ORDER-120: the brows move 1.5× as far)
   // the skin under the brows: the front-most surface of the face's own triangles (the most common colour round the
   // brows) at a point (x, y); a moved brow keeps its height over it (moved down or in on a curved forehead it would
   // sink into the skin, moved up it would float)
@@ -2077,7 +2087,7 @@ export async function preloadCharacters() {
   let names = ['twinsen'];
   try { const r = await fetch('assets/poly/index.json'); if (r.ok) names = await r.json(); } catch { /* twinsen only */ }
   await Promise.all(names.map(async (n) => {
-    try { const r = await fetch(`assets/poly/${n}${A104_OLD && n === 'arthur' ? '_a175' : ''}.json`); if (r.ok) POLY[n] = await r.json(); } catch { /* falls back to the sculpt */ }
+    try { const r = await fetch(`assets/poly/${n}${A104_OLD && n === 'arthur' ? '_a175' : G120_OLD && G120_SET.has(n) ? '_o120' : ACT_OLD && ACT_SET.has(n) ? '_act0' : ''}.json`); if (r.ok) POLY[n] = await r.json(); } catch { /* falls back to the sculpt */ }
   }));
   const sv = sleeveVariant();
   if (sv && POLY.twinsen) {

@@ -11,6 +11,7 @@
 //    rocks a jump apart (Athletic): a warm stone and a few kashes.
 // At the bottom: warm water, crystals that weren't there before, and the magic ball pulled toward the wall. Then
 // Sendell speaks. Every step is a flag (saved); a save from before CH1-LONGER plays the steps it hasn't passed.
+import { ACT } from '../../engine/rig.js';   // (FACE-ACT: the brief's directed beats; ?acting=old)
 import * as THREE from 'three';
 import { crystalGem, linkedCore, asShell } from '../crystallook.js';
 import { POI } from '../world.js';
@@ -750,7 +751,10 @@ export class Prologue extends ChapterBase {
         g.updateObjective();
         this.well.onEnter(true);   // (WELL-71: the pump's cycle down here, on the well's one clock: well71.js)
         // (WELL-71: warm water round his feet as he lands: the home thread's game says so too)
-        this.chain([['hero', this.home.on ? 'prh_cave_in' : 'pr_cave_1'], ...(this.home.on ? [['hero', 'prh_pool_1']] : []), ...(f.pr_stones ? [['hero', 'pr_cave_stones']] : [])], () => g.save(false));
+        const lines = () => this.chain([['hero', this.home.on ? 'prh_cave_in' : 'pr_cave_1'], ...(this.home.on ? [['hero', 'prh_pool_1']] : []), ...(f.pr_stones ? [['hero', 'pr_cave_stones']] : [])], () => g.save(false));
+        // (FACE-ACT, the brief's "Twinsen at the well": first his hand to the warm water, the flinch and the second look
+        //  (rig.js touchPool, 3.3 s), then his lines; `?acting=old`: the lines at once, as before)
+        if (ACT && g.hero?.act) g.hero.act('touchPool', 3.3, lines, 0); else lines();
       } else this.well.onEnter(false);
     }
   }
