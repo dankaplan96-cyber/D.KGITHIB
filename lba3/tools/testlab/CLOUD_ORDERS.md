@@ -1663,6 +1663,23 @@ little taller and narrower than his people"). They live in the Arch District's u
 - loaded on demand with the canal dwellers (`ONDEMAND_POLYS` in `characters.js`), never at the game's start;
 - a LOOKS entry per cut with `race: 'arch'` / `race: 'reed'`, and `radius` for the body's girth.
 
+**The level (the user, 5.12: "at the level of the current game, the level of the characters' build"):** the new peoples
+are built to the same standard as the cast the game ships today, not as a rough first pass. Measure yourself against the
+best of today's models side by side: `tessa` and `docker1-3` (Ballastra), `bram` and `councilC` after ORDER-120 (Grobos),
+`nell` and `odile` (CHARS-175). In particular:
+- the same density of shape: a clear silhouette from the play camera AND detail that holds in a talk close-up (folds,
+  seams, a collar or a hem band, buttons or clasps, a belt and what hangs on it), at the dockers' triangle budget;
+- faces that act: eyes with whites, iris, pupil, glint and an upper lid the rig closes, brows the face acting moves
+  (`browMorphs` up / cross / sad, as FACE-ACT-1), and the talking mouth; checked on the five emotions (neutral, happy,
+  worried, angry, surprised) in a talk close-up, as ORDER-120's expression sheet;
+- hands per HANDS-292 and ORDER-120: the ball hand at its bone, coming straight out of the cuff (no gap, no floating
+  ball), sized for the arm; the wrist joined (CONNECT-1); the neck joined to the collar (no seam at the turn of the head);
+- weights that hold in every animation the game plays (walk, run, talk gestures, sit on a bench, kneel, carry, wave): no
+  sleeve through the body, no skirt through the legs, nothing stretched; show a strip of poses for each cut;
+- vertex colours with the soft AO the cast has (the `aoMap` from the export), a few flat tones per garment as the others.
+In the report, a sheet that puts one cut of each new people beside `tessa`, `docker2`, `bram` and `nell` at the same scale
+and light, from the play camera and in a talk close-up, so the user can judge the level at a glance.
+
 **Wiring: the cloud does it, after the user approves the pictures.** Do not reassign the cast in `story/ballastra.js` and
 do not change the voices; the cloud will give 5-6 of the 17 people each new people (the arch dwellers on the upper terrace,
 the reed people in the Water Gardens), behind a switch, and add both to the PEOPLES guard.
