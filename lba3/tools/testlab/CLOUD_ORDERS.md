@@ -1621,3 +1621,73 @@ side, the hand at the cuff from the front and three-quarters, the eyes before/af
 Twinsen, Zoé, Bram, a Rabbibunny, a Quetch) before/after. Triangles per model.
 
 **Paste line for the user:** "תעשה git pull ובצע את הוראה 120 מ־CLOUD_ORDERS.md (הידיים והעיניים של הגרובואים והבעות הפנים, עבודת בלנדר). אל תריץ מדידות, ולא כשאני משחק במחשב."
+
+## 5.12.2026: ORDER-121, Ballastra's two new peoples (the user: "Ballastra only the peoples built for it, a diversity of at least 2-3"; then "give it to the local agent with Blender")
+Blender first, no measuring (ORDER-116 still paused). The same standing rules as 117–120. Start from the current head of
+`ccr-c1c2c4b9-dep6ed` (`git pull` first); on `local/order-121`, pushed there only; nothing is merged until the user approves
+the pictures. Never touch Twinsen's hair; no file from LBA1/LBA2; original designs only.
+
+**Where it stands (the cloud's census, `feedback-guard.mjs` PEOPLES):** Ballastra's 17 people are all ONE people, the canal
+dwellers (EXPANSION_ART_DECISIONS.md D4: compact, shoulder-high to Twinsen, round face, fan ears, broad feet), in two cuts:
+`tessa` (also Wenna, Mags, Ottie, Nuna, Odra) and the dockers `docker1-3` (the rest). Nobody from another planet lives there
+(and none should: the user's rule). The user wants **at least 2-3 peoples of Ballastra's own**. Build **two new peoples**, each
+in **two or three cuts** (as the dockers: one body, outfits and faces of their own), so Ballastra shows three peoples.
+
+**People 2: the arch dwellers** (D4's option B, never built; D9 already places Oren's family "in the upper districts, a
+little taller and narrower than his people"). They live in the Arch District's upper terrace and keep away from the water:
+- tall and narrow (about Twinsen's height or a little more), upright and unhurried; a long neck, long arms and legs;
+- a tall oval head (taller than wide, unlike the canal dwellers' round one); small ears laid back flat against the head
+  (no fans), a long straight nose, heavy-lidded calm eyes;
+- a skin of their own (a cooler tone than the canal dwellers', e.g. a pale grey-lilac or blue-grey; your call, shown);
+- clothes from the central-network years: long coats or robes to the shin, high collars, glazed-ceramic buttons and
+  clasps in the House of Balances' celadon and cobalt, worn and mended (twelve years without the network).
+- Cuts: an older man with a scholar's coat and a slate tablet at the belt; a woman with a high collar and a ceramic
+  pendant; a younger one with the coat's sleeves rolled and a satchel.
+
+**People 3: the reed people of the Water Gardens.** They tend the flooded terraces and the gauges:
+- light and wiry, shorter than the canal dwellers' shoulder at the body but standing on long thin legs, with big flat
+  splayed feet for wet ground (a wader's silhouette, unlike both other peoples);
+- a wide flat head with large round eyes set high, a small mouth, no external ears (smooth slits), and a crest of soft
+  frond-like plumes instead of hair (moves with the head bone, as the hair does);
+- a green-olive skin with darker speckles on the crown and shoulders (vertex colours, no texture);
+- woven-reed wraps and a short cape, a pole or rake slung across the back, a pouch of seed.
+- Cuts: a gauge reader with a satchel of slates; a gardener with the rake; an elder with a longer cape and the plumes
+  gone pale.
+
+**Rules for the models:**
+- the shared skeleton (the same bone names and hierarchy, `characters.js design()` proportions in a LOOKS entry of each
+  cut, as `tessa` and `docker1` are), so every animation the game plays drives them; ear bones only if they need them;
+- the cast's language (`tools/blender/lbapoly.py`: a few big shapes, smooth-shaded, ball hands, flat eyes and the talking
+  mouth, the same eye and mouth parts the rig drives, brows the face acting moves);
+- **never heavier than the dockers**: each model at most 3,900 triangles (the dockers are 3,600–3,950);
+- loaded on demand with the canal dwellers (`ONDEMAND_POLYS` in `characters.js`), never at the game's start;
+- a LOOKS entry per cut with `race: 'arch'` / `race: 'reed'`, and `radius` for the body's girth.
+
+**The level (the user, 5.12: "at the level of the current game, the level of the characters' build"):** the new peoples
+are built to the same standard as the cast the game ships today, not as a rough first pass. Measure yourself against the
+best of today's models side by side: `tessa` and `docker1-3` (Ballastra), `bram` and `councilC` after ORDER-120 (Grobos),
+`nell` and `odile` (CHARS-175). In particular:
+- the same density of shape: a clear silhouette from the play camera AND detail that holds in a talk close-up (folds,
+  seams, a collar or a hem band, buttons or clasps, a belt and what hangs on it), at the dockers' triangle budget;
+- faces that act: eyes with whites, iris, pupil, glint and an upper lid the rig closes, brows the face acting moves
+  (`browMorphs` up / cross / sad, as FACE-ACT-1), and the talking mouth; checked on the five emotions (neutral, happy,
+  worried, angry, surprised) in a talk close-up, as ORDER-120's expression sheet;
+- hands per HANDS-292 and ORDER-120: the ball hand at its bone, coming straight out of the cuff (no gap, no floating
+  ball), sized for the arm; the wrist joined (CONNECT-1); the neck joined to the collar (no seam at the turn of the head);
+- weights that hold in every animation the game plays (walk, run, talk gestures, sit on a bench, kneel, carry, wave): no
+  sleeve through the body, no skirt through the legs, nothing stretched; show a strip of poses for each cut;
+- vertex colours with the soft AO the cast has (the `aoMap` from the export), a few flat tones per garment as the others.
+In the report, a sheet that puts one cut of each new people beside `tessa`, `docker2`, `bram` and `nell` at the same scale
+and light, from the play camera and in a talk close-up, so the user can judge the level at a glance.
+
+**Wiring: the cloud does it, after the user approves the pictures.** Do not reassign the cast in `story/ballastra.js` and
+do not change the voices; the cloud will give 5-6 of the 17 people each new people (the arch dwellers on the upper terrace,
+the reed people in the Water Gardens), behind a switch, and add both to the PEOPLES guard.
+
+**Report** `docs/lba-maturity/PEOPLES-121.md`:
+- each cut in front, side and three-quarter views;
+- the three peoples side by side with Twinsen (a line-up at the same scale);
+- one of each walking and talking in the game (the lookdev page is fine: `lookdev.html?c=<name>`);
+- triangles per model.
+
+**Paste line for the user:** "תעשה git pull ובצע את הוראה 121 מ־CLOUD_ORDERS.md (שני העמים החדשים של בליסטרה, עבודת בלנדר). אל תריץ מדידות, ולא כשאני משחק במחשב."
