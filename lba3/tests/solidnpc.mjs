@@ -165,10 +165,10 @@ const walkCase = async (label, setup, opts, expect = {}) => {
 
 iso('Twinsen is put 3.5 m from each body, facing it; the residents are held at their stop for these walks');
 // a Grobo resident (Brix, Old Lane's bench-goer: a broad Grobo) — head on, a little off centre, well off centre
-await walkCase('Grobo resident, head on (Classic, 60 fps)', { id: 'tobb|marda|brix|dot' }, { off: 0, T: 6 }, { pass: true });
-await walkCase('Grobo resident, 0.4 m off centre (Classic, 30 fps)', { id: 'tobb|marda|brix|dot' }, { off: 0.4, T: 5, dt: 1 / 30 }, { pass: true });
-await walkCase('Grobo resident, 0.8 m off centre (Modern, 144 fps)', { id: 'tobb|marda|brix|dot' }, { off: 0.8, T: 5, dt: 1 / 144, mode: 'modern' }, { pass: true });
-await walkCase('Grobo resident, running (Athletic), long frames', { id: 'tobb|marda|brix|dot' }, { off: 0.3, T: 4, run: true, long: 0.1 }, { pass: true });
+await walkCase('Grobo resident, head on (Classic, 60 fps)', { id: 'marda|brix|dot' }, { off: 0, T: 6 }, { pass: true });
+await walkCase('Grobo resident, 0.4 m off centre (Classic, 30 fps)', { id: 'marda|brix|dot' }, { off: 0.4, T: 5, dt: 1 / 30 }, { pass: true });
+await walkCase('Grobo resident, 0.8 m off centre (Modern, 144 fps)', { id: 'marda|brix|dot' }, { off: 0.8, T: 5, dt: 1 / 144, mode: 'modern' }, { pass: true });
+await walkCase('Grobo resident, running (Athletic), long frames', { id: 'marda|brix|dot' }, { off: 0.3, T: 4, run: true, long: 0.1 }, { pass: true });
 // a Sphero (a story person: the square's Sphero)
 await walkCase('Sphero, head on (Classic, 60 fps)', { id: 'sphero1|sphero2' }, { off: 0, T: 6 }, { pass: true });
 await walkCase('Sphero, 0.5 m off centre (Modern, 60 fps)', { id: 'sphero1|sphero2' }, { off: 0.5, T: 5, mode: 'modern' }, { pass: true });
@@ -221,7 +221,7 @@ check('the story\'s people stay where the story put them (never moved by him)', 
 
 // ---- talking: he can still get within talk range of each (the girth leaves the interaction distance reachable)
 const talks = await ev(() => { const out = {};
-  for (const ids of ['tobb|marda|dot', 'sphero1|sphero2', 'gilbert|pippa|joe', 'tilde|maro|ume']) {
+  for (const ids of ['marda|dot', 'sphero1|sphero2', 'gilbert|pippa|joe', 'tilde|maro|ume']) {
     let b = null; for (const id of ids.split('|')) { const n = SN.npc(id); if (n && n.present && !n.sit && !n.inside && Math.abs(n.pos.x) < 300 && SN.approach(n, 4).length) { b = n; break; } }
     if (!b) {   // (as the walks: the first on the street, on open paving: SN.openSpot)
       const n = ids.split('|').map((id) => SN.npc(id)).find((q) => q && q.present && !q.sit && !q.inside && !q.away && Math.abs(q.pos.x) < 300);
