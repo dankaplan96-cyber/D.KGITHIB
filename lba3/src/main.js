@@ -671,6 +671,14 @@ class Game {
       walk(this.scene);
       return out;
     };
+    // (TALKRAY-512, camera.js _batchOver: the merged draw batches shown now — what propsNear leaves out —, for the rays a
+    //  talk shot's spot is tried by; a walk of the scene, asked once per shot search)
+    this.camRig.batches = () => {
+      const out = [];
+      const walk = (o) => { if (!o.visible) return; if (o.isMesh && o.userData.drawBatch && !o.userData.shadowProxy) { const m = Array.isArray(o.material) ? o.material[0] : o.material; if (m && m.colorWrite !== false && !(m.transparent && m.opacity < 0.5)) out.push(o); } for (let i = 0; i < o.children.length; i++) walk(o.children[i]); };
+      walk(this.scene);
+      return out;
+    };
     // (CAM-CROWD, PLAYTHROUGH PT-8: the people standing round a dialogue, not in it — its two-shot keeps them out of the way)
     this.camRig.crowd = () => {
       const h = this.hero.pos, out = [];

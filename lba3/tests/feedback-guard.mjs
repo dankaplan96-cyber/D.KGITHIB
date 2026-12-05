@@ -276,7 +276,7 @@ const cLamps = () => ev((DAYLIT) => {
 // shot search's own colliders and prop boxes, rays from the lens to five points of the speaker's face against every
 // drawn opaque mesh that is no character's: FAIL where 3 of the 5 are cut by a prop, or the face is out of the frame.
 // Nothing is said and no story runs (story.update kept still); the state, the talkers and his place are put back.
-const cTalkView = () => ev(async () => {
+const cTalkView = (only = null) => ev(async (only) => {
   const THREE = await import('three');
   const G = game, h = G.hero, cam = G.camera;
   if (G.room && !G.room.outdoor) return { na: 'in a room (the talk shot search is the outdoor one; rooms keep their fixed views)' };
@@ -288,8 +288,10 @@ const cTalkView = () => ev(async () => {
   const vis = (o) => { for (let q = o; q; q = q.parent) if (!q.visible) return false; return true; };
   const meshes = []; G.scene.traverse((o) => { if ((o.isMesh || o.isInstancedMesh || o.isBatchedMesh) && !isChar(o) && !o.isSprite) { const m = Array.isArray(o.material) ? o.material[0] : o.material; if (m && !m.transparent && m.opacity !== 0 && m.colorWrite !== false && vis(o)) meshes.push(o); } });
   const res = { people: 0, judged: 0, hid: [], out: [], none: [] };
+  // (TVPIN=id:x,z — a walker held where an earlier run found its face hidden, to see it again)
+  if (window.__tvPin) for (const n of G.npcs) if (n.def?.id === window.__tvPin.id) { n.pos.x = window.__tvPin.x; n.pos.z = window.__tvPin.z; n.pos.y = G.physics.groundAt(n.pos.x, n.pos.z, n.pos.y + 1); n.walkFrozen = true; n.__fgHold = true; }
   try {
-    const ppl = G.npcs.filter((n) => n.present !== false && n.pos && n.rig?.root?.visible && n.rig?.j?.head && Math.hypot(n.pos.x - here.x, n.pos.z - here.z) < 60);
+    const ppl = G.npcs.filter((n) => n.present !== false && n.pos && n.rig?.root?.visible && n.rig?.j?.head && Math.hypot(n.pos.x - here.x, n.pos.z - here.z) < 60 && (!only || n.def?.id === only));
     res.people = ppl.length;
     for (const n of ppl) {
       const id = n.def?.id || '?';
@@ -322,18 +324,22 @@ const cTalkView = () => ev(async () => {
           const hit = ray.intersectObjects(meshes, false)[0];
           if (hit) { cut++; by ||= (hit.object.name || hit.object.parent?.name || hit.object.type) + '@' + hit.distance.toFixed(1); }
         }
+        if (only) { window.__tvHold = { tk0, sp0, here }; res.held = true; return res; }   // (TVSHOT: left in the shot for a picture; cTalkRelease puts it back)
         if (cut >= 3) res.hid.push({ id, cut, by, at: [+n.pos.x.toFixed(1), +n.pos.z.toFixed(1)], cam: [+cam.position.x.toFixed(1), +cam.position.y.toFixed(1), +cam.position.z.toFixed(1)] });
       }
       G.setState('play'); G.talkers = tk0; G.speaker = sp0;
       G.step(0.05);
     }
   } finally {
+    if (!res.held) {
     if (G.state === 'dialog') G.setState('play');
     G.talkers = tk0; G.speaker = sp0; G.story.update = G.__fgSU;
     h.pos.set(here.x, here.y, here.z); h.angle = here.a; h.onGround = true; G.step(0.1);
+    }
   }
   return res;
-});
+}, only);
+const cTalkRelease = () => ev(() => { const G = game, H = window.__tvHold; if (!H) return; window.__tvHold = null; G.setState('play'); G.talkers = H.tk0; G.speaker = H.sp0; G.story.update = G.__fgSU; G.hero.pos.set(H.here.x, H.here.y, H.here.z); G.hero.angle = H.here.a; G.hero.onGround = true; G.step(0.1); });
 const cWalk = (secs) => ev((secs) => {
   const G = game, W = G.walkers, H = G.hero;
   if (!W?.res?.length) return { na: 'no residents' };
@@ -524,7 +530,11 @@ for (const c of CH.filter((c) => WANT.includes(c.n))) {
     const wedges = r.runs.flatMap((x) => x.notches).filter((n) => judged(n, r.id) && !knownN(r.id, n));
     row(c, 'STUCK', !errs.length && !trapped.length && !wedges.length ? 'PASS' : 'FAIL', { area: r.id, patches: r.runs.length, cells: r.runs.map((x) => x.cells), errs, trapped: trapped.slice(0, 6).map((t) => [t.x, t.z, t.how]), wedges: wedges.slice(0, 6).map((n) => [n.x, n.z, n.angle]), listed: r.runs.reduce((a, x) => a + x.notches.length, 0), capped: r.runs.filter((x) => x.capped).length });
   });
-  await guard(c, 'TALKVIEW', async () => { const r = await cTalkView(); if (r.na) row(c, 'TALKVIEW', 'N/A', r.na); else if (!r.judged) row(c, 'TALKVIEW', 'N/A', `nobody to talk to in the frame out here (${r.people} people, ${r.none.length} with no spot)`); else row(c, 'TALKVIEW', !r.hid.length && !r.out.length ? 'PASS' : 'FAIL', { people: r.people, judged: r.judged, ...(r.hid.length || r.out.length ? {} : { ok: 'faces clear' }), judged: r.judged, hid: r.hid.slice(0, 6), out: r.out.slice(0, 6), none: r.none.length }); });
+  await guard(c, 'TALKVIEW', async () => {
+    if (process.env.TVPIN) { const [id, xz] = process.env.TVPIN.split(':'), [x, z] = xz.split(',').map(Number); await ev((a) => { window.__tvPin = a; }, { id, x, z }); }
+    const r = await cTalkView();
+    // (TVSHOT=<dir>: a picture of each hidden face's shot)
+    if (process.env.TVSHOT) for (const x of r.hid || []) { await cTalkView(x.id); fs.mkdirSync(process.env.TVSHOT, { recursive: true }); await page.screenshot({ path: path.join(process.env.TVSHOT, `ch${c.n}-${x.id}.png`) }); await cTalkRelease(); } if (r.na) row(c, 'TALKVIEW', 'N/A', r.na); else if (!r.judged) row(c, 'TALKVIEW', 'N/A', `nobody to talk to in the frame out here (${r.people} people, ${r.none.length} with no spot)`); else row(c, 'TALKVIEW', !r.hid.length && !r.out.length ? 'PASS' : 'FAIL', { people: r.people, judged: r.judged, ...(r.hid.length || r.out.length ? {} : { ok: 'faces clear' }), judged: r.judged, hid: r.hid.slice(0, 6), out: r.out.slice(0, 6), none: r.none.length }); });
   if (on('TALKS')) row(c, 'TALKS', talkLog.length ? 'FAIL' : 'PASS', talkLog.slice(0, 4));
   // (last: it plays the chapter's start again and loads saves; the chapter is loaded again after it)
   if (on('SCENE')) {
