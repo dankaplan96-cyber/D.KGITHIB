@@ -7164,8 +7164,10 @@ Twinsen and Zoé first, in the game).
   - **Baldino** is left as he is: his eyes are dots behind the goggles, with no white or pupil.
 - **The faces (all the cast):** the brows move 1.5×; the smile and frown curve is 0.41 of the mouth's half-width (was
   0.28); `FACES.surprised` is a real face now (before it was `curious`). No new morphs, bones or draws.
-- **The survey's finding:** the dialogue sets no expression today. Only the opening and the ending call `rig.setFace`, so
-  in talks the faces stay at rest. Making the talks act is the user's facial-acting brief, which I start next.
+- **The survey's finding:** each line already sets the speaker's face from its intention (`main.js faceLine`), and the
+  listeners answer softly and look at the speaker. The faces were there but too weak to read at the talk camera's size,
+  and there was no surprised face. (An earlier version of this entry said the dialogue set none; that was wrong.)
+  Making the talks act more is the user's facial-acting brief, which I start next.
 - **Triangles:** unchanged, except Doran 3650 → 3746 (+2.6 %).
 - **Pictures:**
   - Bram at the pump from the play camera and in his talk;
