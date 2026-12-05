@@ -16,13 +16,29 @@
     return f;
   };
   R.close = (kit, f) => { const i = R.stack.lastIndexOf(f); if (i >= 0) R.stack.splice(i, 1); };
-  R.add = (kit, geo, m) => {
+  // SIGNFACE-512: the faces of a part that carry a picture (a texture map): a flat part (a plane, a label, a shape: its
+  // box under 4 mm deep along its own z, facing +z) with a mapped material, or the mapped faces of a box drawn with one
+  // material per face (BoxGeometry's groups: +x, -x, +y, -y, +z, -z). Normals in the part's own frame; null: none.
+  const BOXN = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
+  R.textFaces = (geo, mat) => {
+    if (!geo || !mat) return null;
+    if (Array.isArray(mat)) {
+      if (geo.type !== 'BoxGeometry' || !geo.groups?.length) return null;
+      const out = []; for (const g of geo.groups) if (mat[g.materialIndex]?.map && BOXN[g.materialIndex]) out.push(BOXN[g.materialIndex]);
+      return out.length ? out : null;
+    }
+    if (!mat.map) return null;
+    if (!geo.boundingBox) geo.computeBoundingBox();
+    const b = geo.boundingBox; if (!b) return null;
+    return b.max.z - b.min.z < 0.004 && b.max.x - b.min.x > 0.08 && b.max.y - b.min.y > 0.05 ? [[0, 0, 1]] : null;
+  };
+  R.add = (kit, geo, m, mat) => {
     if (!geo.boundingBox) geo.computeBoundingBox();
     const b = geo.boundingBox; if (!b || !Number.isFinite(b.min.x)) return;
     // the part itself (its box and its matrix in the Kit's group), kept by the innermost piece open on this Kit; a part
     // drawn outside any piece (a room's own walls, floors, partitions) is kept as loose
     R.geos.add(geo);
-    const part = [m.clone(), b.min.x, b.min.y, b.min.z, b.max.x, b.max.y, b.max.z];
+    const part = [m.clone(), b.min.x, b.min.y, b.min.z, b.max.x, b.max.y, b.max.z, R.textFaces(geo, mat)];
     let host = null; for (let i = R.stack.length - 1; i >= 0; i--) if (R.stack[i].kit === kit) { host = R.stack[i]; break; }
     if (host) host.parts.push(part); else { R.loose.push([kit, part]); return; }
     for (const f of R.stack) {

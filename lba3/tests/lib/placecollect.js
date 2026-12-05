@@ -24,8 +24,17 @@ function worldPart(W, part) {
     const X = e[0] * x + e[4] * y + e[8] * z + e[12], Y = e[1] * x + e[5] * y + e[9] * z + e[13], Z = e[2] * x + e[6] * y + e[10] * z + e[14];
     pts.push([r3(X), r3(Z)]); if (Y < y0) y0 = Y; if (Y > y1) y1 = Y;
   }
-  return [hull(pts), r3(y0), r3(y1)];
+  // (SIGNFACE-512: the part's pictured faces, their world normals on the ground plane: [[nx, nz], ...] at index 4)
+  const tn = part[7] ? textN(M.elements, part[7]) : null;
+  return tn ? [hull(pts), r3(y0), r3(y1), null, tn] : [hull(pts), r3(y0), r3(y1)];
 }
+// a frame's local normals through world matrix elements e: the upright ones (|ny| < 0.7), on the ground plane
+function textN(e, ns) {
+  const out = [];
+  for (const [x, y, z] of ns) { const X = e[0] * x + e[4] * y + e[8] * z, Y = e[1] * x + e[5] * y + e[9] * z, Z = e[2] * x + e[6] * y + e[10] * z, L = Math.hypot(X, Y, Z) || 1; if (Math.abs(Y / L) >= 0.7) continue; const h = Math.hypot(X, Z) || 1; out.push([r3(X / h), r3(Z / h)]); }
+  return out.length ? out : null;
+}
+PLACE.textN = textN;
 PLACE.collect = (ids) => {
   G.scene.updateMatrixWorld(true);
   const owner = new Map();
