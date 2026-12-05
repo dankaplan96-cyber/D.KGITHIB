@@ -685,6 +685,7 @@ export class AudioEngine {
         o.connect(gg).connect(this._dest || this._in()); o.start(t); o.stop(t + 2.5); this._end = 2.4;
         break;
       }
+      case 'buzz': for (let i = 0; i < 9; i++) this._tone({ type: 'sawtooth', f0: 165 + i * 4, f1: 190 + i * 3, dur: 0.07, vol: 0.016, at: i * 0.075, atk: 0.01 }); break;   // (POPULATION: a Mosquibee's wings: a short reedy buzz, pulsed)
       case 'rattle': for (let i = 0; i < 8; i++) this._tone({ type: 'triangle', f0: 2200 + Math.random() * 600, dur: 0.02, vol: 0.012, at: i * 0.07 + Math.random() * 0.02 }); break;
       case 'tapSqueak': this._tone({ type: 'triangle', f0: 880, f1: 1240, dur: 0.22, vol: 0.035 }); this._tone({ type: 'triangle', f0: 1180, f1: 820, dur: 0.18, vol: 0.03, at: 0.12 }); break;
       case 'pipeKnock': this._tone({ f0: 115, f1: 70, dur: 0.14, vol: 0.18 }); this._burst({ dur: 0.1, vol: 0.14, f: 650, f1: 160 }); break;

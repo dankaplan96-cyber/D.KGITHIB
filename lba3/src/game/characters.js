@@ -730,6 +730,9 @@ function design(L) {
   }
   // a Grobo's own bones (Baldino, SRC-2): an ear each side on the head, and a trunk of three segments hanging from it
   if (L.earBones) for (const [s, sx] of [['L', 1], ['R', -1]]) bone('ear' + s, [sx * L.earBones[0], L.earBones[1], L.earBones[2]], 'head', { noSeg: true });
+  // POPULATION (tools/blender/bee_wings.py): a Mosquibee's two wings on bones of their own, rooted on the back, so they beat
+  // (rig.js); the models' wing triangles are skinned to them. Without the switch (?pop=old) the bones are there and still
+  if (L.race === 'bee') for (const [s, sx] of [['L', 1], ['R', -1]]) bone('wing' + s, [sx * 0.065, 1.33, -0.186], 'torso', { noSeg: true });
   if (L.trunkBones) L.trunkBones.forEach((p, i) => bone('trunk' + i, p, i ? 'trunk' + (i - 1) : 'head', { noSeg: true }));
   // TRUNK-1: every other Grobo's trunk gets the same three bones (it hung rigid from the head), on its own curve (groboTrunk)
   else if (grobo) groboTrunk(headP[1], hipsY, shY, neckP[1], B.kneeL.pos[1], belly, slim).slice(1, 4)
@@ -1428,6 +1431,7 @@ function finishRig(L, def, root, mesh, bones, eyes) {
     skirt: { F: bones.skirtF, B: bones.skirtB, L: bones.skirtL, R: bones.skirtR },
     ears: bones.earL ? { L: bones.earL, R: bones.earR } : null,                                    // (a Grobo's: Baldino)
     trunk: bones.trunk0 ? Object.keys(bones).filter((k) => /^trunk\d/.test(k)).sort().map((k) => bones[k]) : null,
+    wings: bones.wingL ? { L: bones.wingL, R: bones.wingR } : null,   // (POPULATION: a Mosquibee's)
   };
   const rig = new Rig(root, j);
   rig.mesh = mesh;

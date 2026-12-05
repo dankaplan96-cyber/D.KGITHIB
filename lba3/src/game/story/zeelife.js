@@ -16,6 +16,7 @@
 // again), the council (chapter 9), the network (chapter 10) and after. The street folk's other lines carry the
 // argument over the project's heat (Snuff, Bzizz and Mr Pelleck gain by it; Old Grumm and the west end wait; Oku
 // would rather have his mills back), and the heat posts show who has it.
+import { POP } from '../pop.js';
 import { t } from '../i18n.js';
 import { ChapterBase } from './base.js';
 import '../text/zeelife.js';
@@ -110,7 +111,11 @@ export class ZeelichLife extends ChapterBase {
       // domed house when the Project's heat warmed them (Old Grumm's complaint), hooded in the sun (CHARS-175), and
       // buys fruit at Yarra's stall; Brask paints and hangs the street's blade signs (emblems, no words: half the
       // street reads Esmer, half Twinsun's script). Their stops stand clear of the #29 pieces (zeelich29.js STOPS)
-      def('zr_yarra', 'nara_b', '#7ac890', 0.9, [
+      // (POPULATION, the user's pass 5.12: Yarra and Brask wore Irsa's and Kell's bodies, the first two Francos the player
+      //  meets, a street away. Yarra sells Twinsun's fruit: she is from Twinsun, a Rabbibunny whose brother picks it in
+      //  Citadel; Brask paints signs in no script because half the street reads Twinsun's: he is a Sphero from there. Their
+      //  rounds and lines as they were. ?pop=old: as before)
+      def('zr_yarra', POP ? 'farmerB' : 'nara_b', '#7ac890', 0.9, [
         S('yar_stall', 19.8, -5.5, 19.8, -7.6, [12, 18], 'tend', { carry: null }),
         S('yar_call', 18.0, -4.2, 18.0, 0, [7, 10]),
         S('yar_depot', 13.6, 5.4, 12, 8, [6, 9], 'stand', { carry: 'basket' }),
@@ -120,11 +125,11 @@ export class ZeelichLife extends ChapterBase {
         S('tup_house', 2.4, 9.0, 2.4, 11.8, [9, 13]),
         S('tup_fruit', 22.0, -5.3, 20.6, -7.6, [6, 9], 'browse', { carry: 'basket' }),
       ]),
-      def('zr_brask', 'oku_b', '#e0c890', 1.0, [
+      def('zr_brask', POP ? 'sphero2' : 'oku_b', '#e0c890', 1.0, [
         S('bra_north', 5.4, -7.8, 5.15, -9.2, [10, 14], 'tend'),
         S('bra_tower', 31.4, -6.9, 30.75, -8.3, [10, 14], 'tend'),
         S('bra_hall', 32.8, 7.6, 32.15, 9.2, [10, 14], 'tend'),
-      ], { colors: { tunic: '#e8dcc4', tunicTrim: '#3a6a80', pants: '#5a6a8a' }, dress: 0 }),
+      ], POP ? { dress: 0 } : { colors: { tunic: '#e8dcc4', tunicTrim: '#3a6a80', pants: '#5a6a8a' }, dress: 0 }),
     ];
   }
   // Gleb the Chronicler on Zeelich's street (story/npcs179.js gleb(): from chapter 6, 'pass', on; not after the ending)
@@ -175,6 +180,7 @@ export class ZeelichLife extends ChapterBase {
 
   // ---------------------------------------------------------------- state → world
   applyFlags() {
+    if (this.bz) this.bzHome();   // (POPULATION: Bzizz back at his place on a load)
     const f = this.f;
     if (f.zl_crate && !f.zl_done) f.zl_done = true;   // (a save made while it fell)
     this.applyStreet();
@@ -389,13 +395,67 @@ export class ZeelichLife extends ChapterBase {
   }
 
   // ---------------------------------------------------------------- per frame
+  // POPULATION (the user's population pass, 5.12: "noticing that a Mosquibee can reach a landing Twinsen cannot"): Bzizz
+  // lands his nectar crates on the watch house's flat roof, the roof Twinsen reaches only by the guards' stair. Now and
+  // then he flies up to it: a buzz and a rise, across, his feet set down on the roof deck beside the crates; he looks
+  // them over, and flies back down to his place by the watch house. Not while Twinsen is close to him, talking or in a
+  // scene; nothing saved: a load or a scene puts him back at his place. ?pop=old: he stands where he always stood
+  stepBzizz(dt) {
+    const n = this.npc('zbee1'), W = this.L?.watch, g = this.game;
+    if (!POP || !n?.present || !W || n.region && n.region !== 'zeelich') return;
+    const B = (this.bz ||= { st: 'ground', t: 9 + Math.random() * 6 }), h = g.hero;
+    const near = Math.hypot(h.pos.x - n.pos.x, h.pos.z - n.pos.z) < 4.5;
+    if (n.talking || n.listenTo) { if (B.st !== 'ground' && B.st !== 'roof') this.bzHold(n, B); return; }
+    const home = W.bzizz, c = W.crateAt?.() || W.flue;
+    // where he sets down: on the roof, a metre and a half from the flue on the side away from the crate
+    const roof = () => { const ux = W.use.x - W.flue.x, uz = W.use.z - W.flue.z, l = Math.hypot(ux, uz) || 1; return { x: W.flue.x + (ux / l) * 1.5, y: W.roofY, z: W.flue.z + (uz / l) * 1.5, a: Math.atan2(c.x - W.flue.x - (ux / l) * 1.5, c.z - W.flue.z - (uz / l) * 1.5) }; };
+    B.t -= dt;
+    if (B.st === 'ground') {
+      if (B.t > 0 || near) return;
+      const y0 = n.pos.y;
+      B.from = { x: n.pos.x, y: y0, z: n.pos.z }; B.to = roof(); B.st = 'up'; B.k = 0; B.dur = 2.6;
+    } else if (B.st === 'roof') {
+      if (B.t > 0) return;
+      B.from = { x: n.pos.x, y: n.pos.y, z: n.pos.z }; B.to = { x: home.x, y: g.physics.groundAt(home.x, home.z, B.from.y - 1), z: home.z, a: home.a }; B.st = 'down'; B.k = 0; B.dur = 2.4;
+    }
+    if (B.st === 'up' || B.st === 'down') {
+      B.k = Math.min(1, B.k + dt / B.dur);
+      const k = B.k, e = k * k * (3 - 2 * k), F = B.from, T = B.to;
+      // a rise off the ground, across above the parapet's height, and a short drop onto the place
+      const lift = Math.sin(Math.PI * Math.min(1, k * 1.1)) * 1.6;
+      const x = F.x + (T.x - F.x) * e, z = F.z + (T.z - F.z) * e, y = F.y + (T.y - F.y) * Math.min(1, e * 1.25) + lift;
+      n.pinY = y; n.pos.set(x, y, z);
+      const want = k < 0.85 ? Math.atan2(T.x - F.x, T.z - F.z) : T.a ?? n.angle;
+      n.angle = n.angle + Math.atan2(Math.sin(want - n.angle), Math.cos(want - n.angle)) * Math.min(1, dt * 6);
+      n.rig.fly = k < 0.93 ? 1 : (1 - k) / 0.07;
+      if (k === 1) {
+        n.rig.fly = 0; n.angle = n.targetAngle = T.a ?? n.angle;
+        if (B.st === 'up') { B.st = 'roof'; B.t = 10 + Math.random() * 6; n.pinY = T.y; n.pos.y = T.y; g.audio.play('put', T); }
+        else { B.st = 'ground'; B.t = 22 + Math.random() * 12; n.pinY = null; n.pos.y = T.y; }
+      }
+      if (!B.snd) { B.snd = true; g.audio.play('buzz', n.pos); }
+      if (k === 1) B.snd = false;
+      n.sync?.();
+    }
+  }
+  // spoken to in the air: he hovers where he is until the talk ends (the beat goes on), then carries on
+  bzHold(n, B) { n.pinY = n.pos.y; n.rig.fly = 0.6; }
+  // a scene, a load, another room: back at his place on the ground
+  bzHome() {
+    const n = this.npc('zbee1'), W = this.L?.watch;
+    this.bz = null;
+    if (!n || !W) return;
+    n.rig.fly = 0;
+    if (n.pinY != null) { n.pinY = null; n.placeAt?.({ x: W.bzizz.x, z: W.bzizz.z, a: W.bzizz.a }); }
+  }
   update(dt) {
     this.applyHomes();
     this.story.chapters[this.idx('zeelich')]?.lift?.kellBread?.();   // (THE SECOND SHIFT, free play: Kell's loaf at the bakehouse: story/zeelift.js)
     if (!this.L) return;
     this.push();
     const g = this.game, L = this.L;
-    if (!this.here() || g.state !== 'play') return;
+    if (!this.here() || g.state !== 'play') { if (this.bz && g.state !== 'pause' && g.state !== 'dialog') this.bzHome(); return; }
+    this.stepBzizz(dt);
     // the flue breathes once the oven is hot; the moles' vent always does
     if (this.off && L.watch.crate !== 'falling') {
       this.puffT = (this.puffT || 0) - dt;
