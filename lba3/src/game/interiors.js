@@ -16,6 +16,7 @@ import { WL, buildWellWorks, CH1291_OLD } from './wellworks.js';
 import { dressWorkshop } from './workshoplife.js';
 import { windowViewMaterial, windowViewPlane, viewPlaneGeo, TILES as VIEW_TILES } from './windowviews.js';
 import { P207 } from './puzzles207.js';   // (PUZZLES-207, ?puzzles207=1: the old keeper's marks in the lamp room)
+const BRIX512_IN = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('brix512') !== 'old'; } catch { return true; } })();   // (oneplace.js BRIX512)
 
 export const texMat = (tex, rx, ry, extra = {}) => {
   const t = tex.clone(); t.needsUpdate = true; t.repeat.set(rx, ry);
@@ -574,7 +575,11 @@ function buildHouse(scene, physics) {
     lamp: { body: lampBody, screw: lampScrew, at: lampScrew.userData.at, n: lampScrew.userData.n, head: 0.0135, out: 0.006, shade: new THREE.Vector3(lmX + Math.sin(0.4) * -0.08, 0.78 + 0.415, lmZ + Math.cos(0.4) * -0.08), shadeDir: new THREE.Vector3(Math.sin(0.4), 0, Math.cos(0.4)) } };
   k.add(soft({ key: 'bread', prims: [{ type: 'ell', c: [0, 0.05, 0], r: [0.16, 0.07, 0.09], group: 'b', mat: 'b', wobble: (x, y, z) => (y > 0.08 ? Math.abs(Math.sin(x * 40)) * -0.008 : 0) }], groups: { b: 0.02 }, colors: { b: '#c88a40' }, paint: (p, m, c) => { if (p.y < 0.03) c.multiplyScalar(0.8); }, bounds: { min: [-0.2, -0.02, -0.12], max: [0.2, 0.14, 0.12] }, cell: 0.015 }), softMat, tX + 0.45, 0.78, tZ - 0.15, 0.4);
   for (const [mx, mz] of [[0.0, 0.25], [0.55, 0.2]]) k.add(lathe([[0.001, 0], [0.04, 0], [0.045, 0.09], [0.04, 0.09], [0.035, 0.01], [0.001, 0.01]], 10), MAT.flat('#e8d8b0', 0.4), tX + mx, 0.78, tZ + mz);
-  k.at(tX, 0, tZ, 0, () => P.hangingLamp(k, 2.15, H + 0.2, { shade: '#3f7a5a' }));
+  // (BRIX512: the lamp over the table its own group, as the desk lamp's, so the meal's scene can hide it: its shade hung
+  //  across Brix's face for the whole scene, a tester 5.12. +1 draw, here)
+  let hangLamp = null;
+  if (BRIX512_IN) { hangLamp = new THREE.Group(); hangLamp.name = 'hangLamp'; hangLamp.userData.keep = true; const hk = new Kit(hangLamp); hk.at(tX, 0, tZ, 0, () => P.hangingLamp(hk, 2.15, H + 0.2, { shade: '#3f7a5a' })); hk.flush(); B.group.add(hangLamp); R.table.hang = hangLamp; }
+  else k.at(tX, 0, tZ, 0, () => P.hangingLamp(k, 2.15, H + 0.2, { shade: '#3f7a5a' }));
   B.light('#ffd6a0', 9, 11, tX, 2.0, tZ);
 
   // --- the family portrait in the corner, the island picture between the windows (the coat stand that stood in

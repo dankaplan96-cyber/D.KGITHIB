@@ -37,7 +37,7 @@ import { t } from '../i18n.js';
 import { keyHtml } from '../padglyph.js';   // (CONTROLS-157)
 import { ChapterBase } from './base.js';
 import { Cinematic } from '../../engine/cinematic.js';
-import { buildOnePlace, SEATS } from '../oneplace.js';
+import { buildOnePlace, SEATS, MEAL_DX } from '../oneplace.js';
 import { handTo } from './reach.js';
 import { Resident } from '../walkers.js';
 import { SEAT } from '../roomlife.js';
@@ -394,7 +394,7 @@ export class OnePlace extends ChapterBase {
     const set = first ? 'first' : ph && KEYS[ph] && !this.heard(ph) ? ph : null;
     const lines = set ? WHO[set].map((who, i) => [who, KEYS[set] + (i + 1)]) : [];
     const T = lines.length ? 2.4 + lines.length * 5.0 + 2.2 : 10;
-    const people = [['zoe', OP.seats.zoe], ['arthur', OP.seats.arthur], ['om_brix', OP.seats.guest]].map(([id, s]) => [this.npc(id), s]).filter(([n]) => n?.present);
+    const people = [['zoe', OP.seats.zoe], ['arthur', OP.seats.arthur], ['om_brix', { ...OP.seats.guest, x: OP.seats.guest.x + MEAL_DX }]].map(([id, s]) => [this.npc(id), s]).filter(([n]) => n?.present);
     const me = this.sitPose(h, OP.seats.hero);
     const C = OP.table, tb = new THREE.Vector3(C.x, 0.85, C.z);
     // a slow push in, high over the table from the south-west, inside the family room: Brix and Twinsen across the table
@@ -419,6 +419,8 @@ export class OnePlace extends ChapterBase {
           else n.placeAt({ x: s.x - Math.sin(s.a) * 0.52, z: s.z - Math.cos(s.a) * 0.52, a: s.a, anim: null });
         }
         if (h.swordMesh) h.swordMesh.visible = false;
+        const hang = this.H?.table?.hang; if (hang) hang.visible = false;   // (BRIX512: the lamp over the table, out of the scene's frame: oneplace.js)
+        if (OP.chairMesh) OP.chairMesh.position.x = MEAL_DX;   // (BRIX512: his chair and he a little west for the scene, apart from Twinsen)
         h.vel?.set(0, 0); h.shadow && (h.shadow.visible = false);
         g.audio.endCue(); g.audio.setMood('home');
         c.focus = h.pos;
@@ -431,6 +433,7 @@ export class OnePlace extends ChapterBase {
   mealDone(set, first, skipped) {
     const g = this.game, f = this.f, h = g.hero, OP = this.OP;
     this.film = null;
+    { const hang = this.H?.table?.hang; if (hang) hang.visible = true; if (OP.chairMesh) OP.chairMesh.position.x = 0; }
     for (const id of ['zoe', 'arthur', 'om_brix']) { const n = this.npc(id); if (n) n.pinY = null; }
     if (first) f.dx_om_done = true;
     else if (set) this.addTo('dx_om_heard', set);

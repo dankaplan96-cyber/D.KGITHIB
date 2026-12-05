@@ -70,6 +70,7 @@ import { Gulls } from '../gulls.js';
 import { WATER_FLOOR } from '../../engine/physics.js';
 import { fbm, rng } from '../../engine/math.js';
 import { SWEEP318, alt, LILY, grown, FACE } from '../../engine/sweep318.js';
+import { PLACE325_OLD } from '../place325.js';   // (PLACE-325: the seed sacks with the crates)
 
 export { BALLASTRA };
 export const GARDENS_AT = BALLASTRA_AT.bl_gardens;
@@ -712,7 +713,9 @@ export function* buildGardensSteps(scene, physics) {
   col({ type: 'cyl', x: BAS[1].cx - 2.4, z: BZ0 - 6.4, r: 0.35, top: MID + 2.2, block: true });
   for (const [x, z, k] of [[-50.4, -18.4, 1], [-41.6, -18.4, 2], [-37.0, 21.0, 0], [-37.0, -13.2, 3]]) { herbPot(P(x, UP, z), { kind: k, s: 1.1 }); col({ type: 'cyl', x, z, r: 0.3, top: UP + 0.5, block: true }); }
   props(crateStack(P(-52.6, UP, 15.4, 0.2), { seed: 52, n: 2, marks: ['#6e9a52', '#6e9a52', null] }));
-  { const p = P(-50.6, UP, 16.4); sack(p, { lx: 0, lz: 0, lry: 0.3 }); sack(p, { lx: 0.55, lz: 0.15, lry: -0.4, color: '#cbb488' }); p.box(0.25, 0.05, 0.6, 0.45, 0.65, { block: true }); props(p); }
+  // (PLACE-325, PLACE-324 #21: the seed sacks stood 1.4 m off the crates, alone; beside the stack now, square to it,
+  //  8 cm off. ?place325=old)
+  { const p = PLACE325_OLD ? P(-50.6, UP, 16.4) : P(-51.34, UP, 15.14, 0.2); sack(p, { lx: 0, lz: 0, lry: 0.3 }); sack(p, { lx: 0.55, lz: 0.15, lry: -0.4, color: '#cbb488' }); p.box(0.25, 0.05, 0.6, 0.45, 0.65, { block: true }); props(p); }
   // the growers' pergola on the plaza's south part: timber posts and beams, beans grown over it, a bench and seed trays
   {
     const p = P(-47.0, UP, 13.0, 0), pw = 6.0, pd = 3.2, ph = 2.7;

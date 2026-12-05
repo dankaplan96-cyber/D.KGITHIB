@@ -26,6 +26,13 @@ import { touch } from './story/reach.js';
 export const TABLE = { x: -0.45, z: 0.55, top: 0.78 };
 // the chairs' middles and the way their sitters face (the three as interiors.js puts them; the new one on the north side,
 // toward the table's east end: Twinsen's place at the radio, west of it, stays free)
+// BRIX512 (a tester, itch 5.12: "when sitting at the table with Brix the visual/camera glitches out"): at the north
+// side's east end, Brix (a Grobo, big) sits 0.65 m from Twinsen's own place at the east end, and in the meal's scene the
+// two bodies went through each other. For the scene only, his chair and he sit MEAL_DX m west (0.85 m apart); the chair
+// stays where it is for the tuning (Twinsen's hand on the wheel at the radio's east end needs him there).
+// ?brix512=old: as before
+export const BRIX512 = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('brix512') !== 'old'; } catch { return true; } })();
+export const MEAL_DX = BRIX512 ? -0.3 : 0;
 export const SEATS = {
   zoe: { x: TABLE.x - 1.05, z: TABLE.z, a: Math.PI / 2 },
   hero: { x: TABLE.x + 1.05, z: TABLE.z + 0.05, a: -Math.PI / 2 + 0.15 },
@@ -62,7 +69,7 @@ export function buildOnePlace(game, H) {
   const o = H.group.position, wx = (x) => o.x + x, wz = (z) => o.z + z;
   const OP = {};
   // ---- the fourth chair (Brix's old green cushion)
-  const chair = new THREE.Group(); chair.name = 'op_chair'; chair.userData.keep = true; H.group.add(chair);
+  const chair = new THREE.Group(); chair.name = 'op_chair'; chair.userData.keep = true; H.group.add(chair); OP.chairMesh = chair;
   { const k = new Kit(chair); k.at(SEATS.guest.x, 0, SEATS.guest.z, SEATS.guest.a, () => P.chair(k, { cushion: '#7f9a4a' })); k.flush(); }
   const col = game.physics.add({ type: 'box', x: wx(SEATS.guest.x), z: wz(SEATS.guest.z), hw: 0.25, hd: 0.25, rot: SEATS.guest.a, top: 0.5, noStand: true, seeThrough: true });
   H.colliders?.push(col);

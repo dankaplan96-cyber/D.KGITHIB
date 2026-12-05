@@ -42,6 +42,14 @@ const NEAR_R = 14;                     // metres: simulated every frame in view;
 const CLOSE_R = 6;                     // metres: always simulated every frame, in view or not (WC-4: was NEAR_R for both)
 const STATICS_T = 0.1;                 // s: how often the list of the story's people near the hero is made again (their positions are read live)
 const OTHERS_R = 6;                    // m: the residents a walker steers round are those this near (its reach is under 3.5 m)
+// ORBIT-5.12 (a tester's report of residents and the walkers test: Brix circled Twinsen standing in the street for four
+// minutes): a corner of its route that Twinsen or a story person stands on is passed once it has been held within
+// ORBIT_R of it for ORBIT_T s. It had to
+// come within 0.55 m of the corner to go on to the next one, and that body was there: it stepped round, came back to the
+// corner and stepped round again, for ever. ?orbit=old: as before
+const ORBIT = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('orbit') !== 'old'; } catch { return true; } })();
+const ORBIT_R = 2.2, ORBIT_T = 3;
+const _orbitOthers = [];
 const hashId = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; };
 const A = (x0, z0, x1, z1) => Math.atan2(x1 - x0, z1 - z0);
 // (P36, the user 15.11, with a picture of the square: "people still walk in slow motion". GAIT-CADENCE (v60) gave a slow
@@ -935,6 +943,12 @@ export class Resident extends NPC {
     const g = this.game, P = g.physics, W = this.W, s = this.stop, path = this.path, N = W298.on;
     if (!path) { this.st = 'dwell'; return; }
     while (this.wi < path.length - 1 && Math.hypot(path[this.wi].x - this.pos.x, path[this.wi].z - this.pos.z) < 0.55) this.wi++;
+    if (ORBIT && this.wi < path.length - 1) {   // (only once it has been held by that corner ORBIT_T s: passing someone near a corner it keeps its route)
+      const p = path[this.wi], held = Math.hypot(p.x - this.pos.x, p.z - this.pos.z) < ORBIT_R && this.cornerTaken(p);
+      if (this.orbWi !== this.wi) { this.orbWi = this.wi; this.orbT = 0; }
+      this.orbT = held ? this.orbT + dt : 0;
+      if (this.orbT > ORBIT_T) { this.wi++; this.orbT = 0; this.note(`round ${p.x.toFixed(1)},${p.z.toFixed(1)}: someone stands on that corner`); }
+    }
     const last = this.wi >= path.length - 1;
     const bx = last ? s.x : path[this.wi].x, bz = last ? s.z : path[this.wi].z;
     const gx = bx - this.pos.x, gz = bz - this.pos.z, d = Math.hypot(gx, gz);
@@ -978,7 +992,13 @@ export class Resident extends NPC {
           let mem = ms.get(b);
           const away = () => ((b.pos.x - this.pos.x) * -uz + (b.pos.z - this.pos.z) * ux > 0.15 ? -1 : 1);
           if (mem && g.time - mem.t < 1.0) side = mem.side;
-          else if (N && b.ambient && b.st === 'walk') side = away();
+          else if (N && b.ambient && b.st === 'walk') {
+            side = away();
+            // (ORBIT-5.12: its side to pass is a wall — Brix down the lane by the house front, Tobb coming up it: he stepped
+            //  into the wall and the two stood nose to nose until both gave their stops up. It keeps to the wall and lets
+            //  the other pass on its own side)
+            if (ORBIT) { const me = this.bodyR || 0.45, o2 = me + 0.5, y = this.pos.y + 0.05; if (P.blockedAt(this.pos.x - uz * o2 * side, this.pos.z + ux * o2 * side, y, me)) side = 0; }
+          }
           else {
             const me = this.bodyR || 0.45, o = (b.bodyR ?? b.radius ?? 0.45) + me + 0.1, y = this.pos.y + 0.05;
             const crowd = (sd) => { let n = 0; for (let k = 1; k <= 2; k++) { const px = b.pos.x - uz * o * k * sd, pz = b.pos.z + ux * o * k * sd;
@@ -991,6 +1011,7 @@ export class Resident extends NPC {
           if (mem) { mem.side = side; mem.t = g.time; } else ms.set(b, { side, t: g.time });   // (WC-4: kept, not made anew each frame)
         }
         if (N && b.ambient) { mx += -uz * w * 1.7 * side; mz += ux * w * 1.7 * side; } else { ax += -uz * w * 1.7 * side; az += ux * w * 1.7 * side; }
+        if (side === 0) slow = Math.min(slow, 0.15);   // (ORBIT-5.12: walled on its side: it waits while the other passes)
         const gap = dd - rr;
         // (the hero and the story's people it waits for; another resident standing about it just steps round, slowly)
         if (ahead > 0.55 && gap < 1.0) { slow = Math.min(slow, Math.max(b.ambient ? 0.45 : 0, clamp(gap / 1.0, 0.0, 1))); if (gap < 0.3 && !b.ambient) blocked = true; }
@@ -1137,6 +1158,12 @@ export class Resident extends NPC {
     if (l < 1e-3) return;
     const m = Math.min(l, 0.8 * dt);
     this.game.physics.move(this, (px / l) * m, (pz / l) * m);
+  }
+  // ORBIT-5.12: someone who stands where they are put (Twinsen, a story person) is on this corner of its route
+  cornerTaken(p) {
+    const me = this.bodyR || 0.45;
+    for (const b of this.W.others(this, _orbitOthers)) if (!b.ambient && Math.hypot(b.pos.x - p.x, b.pos.z - p.z) < me + (b.bodyR ?? b.radius ?? 0.45) + 0.3) return true;
+    return false;
   }
   unstick() {
     const g = this.game, W = this.W;

@@ -24,10 +24,16 @@ import { t as tr } from '../i18n.js';
 import { mergeStatic } from '../../engine/merge.js';
 import { buildPumpKiosk } from '../pumproom.js';
 import { touch, handTo } from './reach.js';
+import { PLACE325_OLD } from '../place325.js';
 import '../text/thread.js';
 
 
-const YARD = { x: -43.9, z: 74.7 };      // the garden standpipe: across the path from the door, where the lane's pipe ends
+// the garden standpipe, on the house's east wall 1.65 m north of the door (the line comes out of the wall's foot there)
+// (PLACE-325: it stood loose 3 m across the garden path from the door, at (-43.9, 74.7), 0.8 m off the path's middle.
+//  1.2 m north of the door is the yellow flower pot by the door's north jamb, so 1.65 m, between the pot and the house's
+//  corner. ?place325=old: where it was. tests/lib/placelogic.mjs reads the literal below)
+const YARD = { x: -46.65, z: 75.55 };
+const YARD_AT = PLACE325_OLD ? { x: -43.9, z: 74.7 } : YARD;
 const POOL = { x: -8.0, z: 1.9, r: 0.6, h: 0.44 };   // the catch basin at the foot of the shaft, the cave's frame (interiors.js buildWell): knee high, so a hand reaches its water
 const GROW = { x: -3.0, z: 1.5, r: 0.7 };    // the slate pillar nearest the shaft: the growth is on its west side
 
@@ -44,25 +50,34 @@ export class HomeTap {
     const brass = new THREE.MeshStandardMaterial({ color: '#c9a040', roughness: 0.32, metalness: 0.8 });
     if (!P.yard && W?.root) {
       // the garden standpipe: a brass riser with a tap on a stone foot, a bucket under it
-      const gy = g.physics.groundAt(YARD.x, YARD.z);
-      const grp = new THREE.Group(); grp.position.set(YARD.x, gy, YARD.z); grp.userData.keep = true; W.root.add(grp);
+      // (PLACE-325: on the wall, its spout 0.12 m lower (at 0.75 m, over the bucket), clamped to the wall's face, the line
+      //  out of the wall's foot into it; its foot on the path's ground, not on a footing along the wall)
+      const Y = YARD_AT, onWall = !PLACE325_OLD, sp = onWall ? 0.12 : 0;
+      const gy = onWall ? Math.min(g.physics.groundAt(Y.x, Y.z), g.physics.groundAt(Y.x + 0.45, Y.z)) : g.physics.groundAt(Y.x, Y.z);
+      const grp = new THREE.Group(); grp.position.set(Y.x, gy, Y.z); grp.userData.keep = true; W.root.add(grp);
       const add = (geo, m, x, y, z, rx = 0, rz = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.rotation.set(rx, 0, rz); o.castShadow = true; grp.add(o); return o; };
       const stone = new THREE.MeshStandardMaterial({ color: '#8f8a80', roughness: 0.95 }), tin = new THREE.MeshStandardMaterial({ color: '#7f8a94', roughness: 0.5, metalness: 0.6 });
       add(new THREE.CylinderGeometry(0.2, 0.24, 0.12, 10), stone, 0, 0.06, 0);
       add(new THREE.CylinderGeometry(0.03, 0.03, 0.9, 8), brass, 0, 0.55, 0);
-      add(new THREE.CylinderGeometry(0.022, 0.022, 0.2, 8), brass, 0.1, 0.92, 0, 0, Math.PI / 2);
-      add(new THREE.CylinderGeometry(0.02, 0.026, 0.08, 8), brass, 0.2, 0.88, 0);
+      add(new THREE.CylinderGeometry(0.022, 0.022, 0.2, 8), brass, 0.1, 0.92 - sp, 0, 0, Math.PI / 2);
+      add(new THREE.CylinderGeometry(0.02, 0.026, 0.08, 8), brass, 0.2, 0.88 - sp, 0);
       add(new THREE.CylinderGeometry(0.055, 0.055, 0.03, 10), brass, 0, 1.045, 0);   // (the handle: its top at 1.06 m, where the set-down hand comes down on it)
       add(new THREE.CylinderGeometry(0.13, 0.1, 0.22, 10, 1, true), tin, 0.2, 0.11, 0).material.side = THREE.DoubleSide;
+      if (onWall) {
+        for (const y of [0.4, 0.85]) add(new THREE.CylinderGeometry(0.016, 0.016, 0.24, 6), brass, -0.12, y, 0, 0, Math.PI / 2);
+        add(new THREE.CylinderGeometry(0.034, 0.034, 0.26, 8), brass, -0.12, 0.17, 0, 0, Math.PI / 2);
+      }
       mergeStatic(grp, { recolor: false });
-      g.physics.add({ type: 'cyl', x: YARD.x, z: YARD.z, r: 0.2, top: gy + 1.05, noStand: true, seeThrough: true });
+      g.physics.add({ type: 'cyl', x: Y.x, z: Y.z, r: 0.2, top: gy + 1.05, noStand: true, seeThrough: true });
       // (its water, once the houses' line is open again: chapter 2, story/pumpline.js)
-      const stream = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.016, 0.64, 6), new THREE.MeshStandardMaterial({ color: '#cfe8ff', roughness: 0.05, transparent: true, opacity: 0.75, emissive: '#5a8ab0', emissiveIntensity: 0.2 }));
-      stream.position.set(YARD.x + 0.2, gy + 0.52, YARD.z); stream.visible = false; stream.userData.keep = true; W.root.add(stream);
+      const stream = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.016, 0.64 - sp, 6), new THREE.MeshStandardMaterial({ color: '#cfe8ff', roughness: 0.05, transparent: true, opacity: 0.75, emissive: '#5a8ab0', emissiveIntensity: 0.2 }));
+      stream.position.set(Y.x + 0.2, gy + 0.52 - sp / 2, Y.z); stream.visible = false; stream.userData.keep = true; W.root.add(stream);
       // his hand on the handle on top (the set-down clip's hand height, 1.05 m: the handle's top is 1.06), from the path's
       // side, facing west (OPENING-TUT: the water inspected by hand, as at the kitchen tap)
-      const hand = touch(YARD.x, YARD.z, -Math.PI / 2, 'setDown');
-      P.yard = { grp, stream, x: YARD.x, z: YARD.z, y: gy, t: null, hand, front: hand.front };
+      // (PLACE-325: on the wall, from the north-east, facing south-west: from the east he stood 0.78 m from the door's
+      //  point, inside its 0.9 m trigger, and against the flower pot by the door)
+      const hand = touch(Y.x, Y.z, onWall ? -Math.PI / 4 : -Math.PI / 2, 'setDown');
+      P.yard = { grp, stream, x: Y.x, z: Y.z, y: gy, t: null, hand, front: hand.front };
       // the pump room's door on the lane (src/game/pumproom.js): shut in this chapter; its pipe knocks
       P.kiosk = W.pumpKiosk || buildPumpKiosk(g);
     }

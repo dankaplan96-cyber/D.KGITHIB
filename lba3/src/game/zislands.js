@@ -24,6 +24,7 @@ import { textures, cloneTex } from '../engine/textures.js';
 import { rng, smoothstep, fbm } from '../engine/math.js';
 import { SpriteBatch } from '../engine/spritebatch.js';
 import { MAX_SLOPE } from '../engine/physics.js';
+import { PLACE325, GOODS_REACH, GOODS_GAP, ALONE, NEAR, wallNear, footClear, sdOf, outline, isWall, isFace } from './place325.js';   // (PLACE-325: goods against a wall or with goods)
 import { rockGeometry, treeGeometry } from './vegetation.js';
 import { tm, pm, cached, bbox, cyl, lathe, tint, Batch, instances, cullInstances, brassM, panelGeo, frameGeo, fillGeo, BATCH } from './kit.js';
 import { esmerShuttle, shuttleTraffic } from './shuttle.js';
@@ -1416,8 +1417,21 @@ function planIsland(name, L, A, debug = false) {
     if (p) { const it = near('signpost', p.x + 2.2, p.z + 1.0, 0, { boards: null }, 1.6); if (it) it.o = { boards: boards(it) }; }
   };
   if (S.dress) S.dress(api);
+  // PLACE-325: where the build may stand a goods piece it moves off the open ground (buildIsland0, place325.js): the
+  // footprint's cells on the main walkable area, not steep, off the routes and doors' fronts (keep), level within 0.35 m.
+  // The bricks themselves (walls, pieces) are the build's physics' to judge. No random draw, nothing marked
+  const p325 = (x, z, r) => {
+    let lo = 1e9, hi = -1e9, n = 0;
+    for (let j = cj(z - r); j <= cj(z + r); j++) for (let i = ci(x - r); i <= ci(x + r); i++) {
+      const dx = wx(i) - x, dz = wz(j) - z; if (dx * dx + dz * dz > r * r) continue;
+      if (!inF(i, j)) return false;
+      const k = j * fx + i; if (keep[k] || stp[k] || area[k] !== main) return false;
+      const h = hAt(wx(i), wz(j)); if (h == null) return false; lo = Math.min(lo, h); hi = Math.max(hi, h); n++;
+    }
+    return n > 0 && hi - lo <= 0.35;
+  };
   const dbg = DEBUG_PLAN && { cands: DEBUG_PLAN, fx, fz, X0, Z0, dSol: Array.from(dSol, (v) => +v.toFixed(1)), dStp: Array.from(dStp, (v) => +v.toFixed(1)), walk: Array.from(walk), occ: Array.from(occ), area: Array.from(area), stp: Array.from(stp), sol: Array.from(sol), reach: Array.from(reach), tReach: Array.from(tReach) }; DEBUG_PLAN = null;
-  return { pad, spawn, items, lines, pois, routes, reachN, why, rej, dbg, seen: best?.seen ?? -1, arrivalView: best ? { fg: +best.fg.toFixed(2) } : null,  givers: api.givers, board: api.board || null };
+  return { pad, spawn, items, lines, pois, routes, reachN, why, rej, dbg, p325, seen: best?.seen ?? -1, arrivalView: best ? { fg: +best.fg.toFixed(2) } : null,  givers: api.givers, board: api.board || null };
 }
 
 // ================================================================== ground colours (Zeelich's palette)
@@ -1785,7 +1799,7 @@ function buildIsland0(scene, physics, name, L, at) {
     // (PLACE-2: the original's jars and crates as drawn, world x, z, radius, top — some have no collider: containers.js
     //  takes one as a container where the original's search zone is, and puts no new piece through one)
     smallThings: [],
-    leftOut: [],   // (PLACE-2: the original's small things not drawn, and why: tests/place-scan.mjs lists them)
+    leftOut: [], place325: { moved: 0, grouped: 0, dropped: 0, list: [], kept: [] },   // (PLACE-2: the original's small things not drawn, and why: tests/place-scan.mjs lists them)
     music: 'zeelich', cloudY: CY,
     // (ZSTYLE-2: an island without its own sky takes Zeelich's overcast pale grey, as the hub (zeelich.js, ZSTYLE-1); it
     // took the hub's old pink sky and fog)
@@ -2339,6 +2353,59 @@ function buildIsland0(scene, physics, name, L, at) {
     },
   };
   const groundUnder = (x, z, rr) => { if (A.floorAt) return gy(x, z); let y = gy(x, z); for (let q = 0; q < 6; q++) { const a = (q / 6) * Math.PI * 2; y = Math.min(y, gy(x + Math.sin(a) * rr, z + Math.cos(a) * rr)); } return y; };
+  // PLACE-325 (PLACE-324's `alone` rows: barrels, crates and gas bottles the plan's street fill and api.open stood in
+  // open ground, no wall within 4 m): as the dressing is built (every building, wall and piece before it standing in the
+  // physics), a goods piece whose bricks are ALONE m or more from every tall brick and NEAR m from any other brick and
+  // planned piece goes, nearest first within GOODS_REACH: square against a wall (a brick a metre or more along a side,
+  // 1.2 m tall: place325.js isWall), its gap to it under STUCK-320's WALL_SHUT and no gap to another wall that is neither
+  // shut nor open; else touching other goods; else it is left out (R.leftOut). The plan's own rules for the new spot
+  // (plan.p325: the routes, doors' fronts, the main walkable area, level). The piece is tried with a builder that draws
+  // nothing (DRY), for its bricks. No random draw: nothing else moves. ?place325=old: as before
+  const GOODS325 = new Set(['barrels', 'crates', 'bottles', 'honey']), DRY = { add() {} };
+  const colsAt = (it, x, z, ry) => { const P = new EP.Place(DRY, x, gy(x, z), z, ry); BUILD[it.kind](P, it.o || {}); return P.cols.map((c) => ({ ...c, x: c.x + ox, z: c.z + oz })); };
+  const ptsOf = (cs) => cs.flatMap((c) => outline(c.x, c.z, c.rot || 0, c.type === 'cyl' ? { r: c.r } : { hw: c.hw, hd: c.hd }));
+  const gapTo = (pts, b) => { let g = Infinity; for (const [x, z] of pts) g = Math.min(g, sdOf(b, x, z)); return g; };
+  const bricks = (x, z, R2) => { const s = new Set(); for (const [a, b] of [[0, 0], [R2, 0], [-R2, 0], [0, R2], [0, -R2]]) for (const c of physics.near(x + a, z + b)) s.add(c); return [...s]; };
+  const standing = (b, y) => b.enabled && !b.stair && !b.brink && b.top > y + 0.3 && b.bottom < y + 1.7;
+  const tallB = (b, y) => b.top - y >= 1.2 && !(b.type === 'cyl' && b.r < 0.3);
+  const rOf = (q) => { const f = FOOT[q.kind](q.o || {}); return (f.r ?? Math.hypot(f.hw, f.hd)) * 0.75; };
+  const othersOf = (it) => plan.items.filter((q) => q !== it && FOOT[q.kind] && !THIN_PIECES.has(q.kind));
+  const solidsClear = (cs, y, skip) => cs.every((c) => footClear(physics, c.x, c.z, c.rot || 0, c.type === 'cyl' ? { r: c.r } : { hw: c.hw, hd: c.hd }, y, 0.02, skip));
+  const noNotch = (pts, x, z, y, skip) => bricks(x, z, 2).every((b) => b === skip || !isWall(physics, b, y) || (() => { const g = gapTo(pts, b); return g < 0.1 || g >= 0.9; })());
+  const kept = (it, why, g) => { R.place325.kept.push([it.kind, +(ox + it.x).toFixed(2), +(oz + it.z).toFixed(2), why, g == null ? null : +g.toFixed(2)]); return null; };   // (not alone: left as planned; why, for tests)
+  const goodsSpot = (it) => {
+    const y = gy(it.x, it.z), cs = colsAt(it, it.x, it.z, it.ry), R0 = rOf(it);
+    if (!cs.length) return null;
+    const pts = ptsOf(cs), others = othersOf(it);
+    for (const b of bricks(ox + it.x, oz + it.z, R0 + ALONE + 1)) if (standing(b, y)) { const g = gapTo(pts, b); if (g < (tallB(b, y) ? ALONE : NEAR)) return kept(it, "brick", g); }
+    if ((R.smallThings || []).some((t) => t.top > Math.max(y, gy(t.x - ox, t.z - oz)) + 0.3 && gapTo(pts, { type: "cyl", x: t.x, z: t.z, r: t.r }) < NEAR)) return kept(it, "small thing");
+    if (others.some((q) => Math.hypot(q.x - it.x, q.z - it.z) < rOf(q) + R0 + NEAR)) return kept(it, "planned piece");
+    const free = (x, z) => others.every((q) => Math.hypot(q.x - x, q.z - z) >= rOf(q) + R0 + 0.04);
+    // against a wall
+    for (let d = 0; d <= GOODS_REACH + 1e-6; d += 0.5) for (let q = 0; q < (d ? 16 : 1); q++) {
+      const a = (q / 16) * Math.PI * 2, x = it.x + Math.sin(a) * d, z = it.z + Math.cos(a) * d;
+      if (!plan.p325(x, z, R0 * 0.8)) continue;
+      const yy = gy(x, z), w = wallNear(physics, ox + x, oz + z, 0, { r: R0 }, yy, 1.2, isFace);
+      if (!w) continue;
+      //  (squared to it: a barrel group's two side by side on the wall, the third out in front, so no barrel stands a
+      //   hand off the wall beside a sharp corner — the first pass's undergas barrels, turned at random, left a wedge)
+      const ry = Math.atan2(w.nx, w.nz), g = gapTo(ptsOf(colsAt(it, x, z, ry)), w.c);
+      if (!(g > GOODS_GAP)) continue;
+      const sx = x - w.nx * (g - GOODS_GAP), sz = z - w.nz * (g - GOODS_GAP), y2 = gy(sx, sz), c2 = colsAt(it, sx, sz, ry);
+      if (!plan.p325(sx, sz, R0 * 0.6) || !free(sx, sz) || !solidsClear(c2, y2, w.c) || !noNotch(ptsOf(c2), ox + sx, oz + sz, y2, w.c)) continue;
+      return { x: sx, z: sz, ry, how: 'moved' };
+    }
+    // touching other goods
+    const gs = others.filter((q) => GOODS325.has(q.kind) && Math.hypot(q.x - it.x, q.z - it.z) <= GOODS_REACH + rOf(q)).sort((p, q) => Math.hypot(p.x - it.x, p.z - it.z) - Math.hypot(q.x - it.x, q.z - it.z));
+    for (const g of gs) for (let q = 0; q < 12; q++) {
+      const a = Math.atan2(it.x - g.x, it.z - g.z) + (q % 2 ? 1 : -1) * Math.ceil(q / 2) * (Math.PI / 6), dd = rOf(g) + R0 + 0.05, x = g.x + Math.sin(a) * dd, z = g.z + Math.cos(a) * dd;
+      if (!plan.p325(x, z, R0 * 0.8) || !free(x, z)) continue;
+      const y2 = gy(x, z), c2 = colsAt(it, x, z, it.ry);
+      if (!solidsClear(c2, y2, null) || !noNotch(ptsOf(c2), ox + x, oz + z, y2, null)) continue;
+      return { x, z, ry: it.ry, how: 'grouped' };
+    }
+    return 'drop';
+  };
   let pieces = 0;
   for (const it of plan.items) {
     if (it.kind === 'pipe') {
@@ -2360,6 +2427,12 @@ function buildIsland0(scene, physics, name, L, at) {
     // (PLACE-2: goods set down on a bank steeper than a metre's drop across their footprint — Otringal's crate stack on
     //  the slope below the quay: one crate 41 cm in the bank, another 33 cm over it — are left out)
     if (!A.floorAt && /^(crates|barrels|jars|honey|bench)$/.test(it.kind)) { const rr = Math.min(1.2, (fr.r ?? Math.max(fr.hw, fr.hd)) * 0.8); let lo = Infinity, hi = -Infinity; for (let q = 0; q < 8; q++) { const a = (q / 8) * Math.PI * 2, g = gy(it.x + Math.sin(a) * rr, it.z + Math.cos(a) * rr); lo = Math.min(lo, g); hi = Math.max(hi, g); } if (hi - lo > 1.0) { R.leftOut.push({ shape: it.kind, x: +(ox + it.x).toFixed(2), z: +(oz + it.z).toFixed(2), why: 'steep bank' }); continue; } }
+    // (PLACE-325: goods alone in the open — against a wall, else with other goods, else left out: goodsSpot above)
+    if (GOODS325.has(it.kind) && PLACE325 && !A.floorAt) {
+      const s = goodsSpot(it);
+      if (s === 'drop') { R.leftOut.push({ shape: it.kind, x: +(ox + it.x).toFixed(2), z: +(oz + it.z).toFixed(2), why: 'alone in the open, no wall or goods within 4 m (PLACE-325)' }); R.place325.dropped++; R.place325.list.push({ kind: it.kind, how: 'dropped', from: [+(ox + it.x).toFixed(2), +(oz + it.z).toFixed(2)], to: null }); continue; }
+      if (s) { R.place325[s.how]++; R.place325.list.push({ kind: it.kind, how: s.how, from: [+(ox + it.x).toFixed(2), +(oz + it.z).toFixed(2)], to: [+(ox + s.x).toFixed(2), +(oz + s.z).toFixed(2)] }); it.x = +s.x.toFixed(2); it.z = +s.z.toFixed(2); it.ry = s.ry; }
+    }
     const P = new EP.Place(B, it.x, groundUnder(it.x, it.z, Math.min(1.2, (fr.r ?? Math.max(fr.hw, fr.hd)) * 0.6)), it.z, it.ry);
     f(P, it.o || {});
     for (const c of P.cols) col(c);

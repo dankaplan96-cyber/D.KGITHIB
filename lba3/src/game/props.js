@@ -223,6 +223,11 @@ function toTex(c, repeat = true) {
 const wrap9 = (W, H, fn) => { for (const ox of [-W, 0, W]) for (const oy of [-H, 0, H]) fn(ox, oy); };
 function rgb(hex) { const n = parseInt(hex.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; }
 function css([r, g, b], a = 1) { return `rgba(${Math.max(0, Math.min(255, r | 0))},${Math.max(0, Math.min(255, g | 0))},${Math.max(0, Math.min(255, b | 0))},${a})`; }
+// MORTAR512 (a tester, itch 5.12: "the black lines between the stones are too dark and steal the focus"): the rooms'
+// stone and rubble joints 40 % of the way to the stones' darker tone (the rubble's were near black: #25282c, #33302b).
+// The stones as before (textures.js has the same for the outdoor walls and the paving). ?mortar512=old: as before
+const MORTAR512 = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('mortar512') !== 'old'; } catch { return true; } })();
+function MORTAR(P) { if (!MORTAR512) return P[2]; const a = rgb(P[2]), b = rgb(P[1]); return css(a.map((v, i) => v + (b[i] - v) * 0.4)); }
 function tone(hex, k, r = null, amt = 0) { const c = rgb(hex); const j = r ? 1 + (r() - 0.5) * amt : 1; return css(c.map((v) => v * k * j)); }
 function blotch(x, W, H, r, n, colors, rmin, rmax, alpha) {
   for (let i = 0; i < n; i++) {
@@ -393,7 +398,7 @@ export const TEX = {
   stone: (pal = 'grey') => tex('stone' + pal, () => {
     const P = { grey: ['#8f8a80', '#6d685f', '#4a4640'], blue: ['#7d8a96', '#5f6b78', '#3a4450'], lav: ['#a49cb8', '#857c9c', '#575070'], sand: ['#c2ad8a', '#a08c6c', '#6e5e46'], slate: ['#6c6f74', '#55575d', '#34363a'], cell: ['#94a09e', '#828e8d', '#4a5352'] }[pal];   // (cell: LBA1's asylum brick, teal-grey, order 20)
     const S = 512, [c, x] = cnv(S); const r = rng(pal.length * 17);
-    x.fillStyle = P[2]; x.fillRect(0, 0, S, S);
+    x.fillStyle = MORTAR(P); x.fillRect(0, 0, S, S);
     let y = 0;
     while (y < S) {
       const h = Math.min(S - y, 52 + Math.floor(r() * 30));
@@ -477,7 +482,7 @@ export const TEX = {
   rubble: (pal = 'grey') => tex('rubble' + pal, () => {
     const P = { grey: ['#7a7468', '#5c574e', '#33302b'], lav: ['#8a829c', '#6a6380', '#3a3548'], slate: ['#5c626a', '#464b52', '#25282c'] }[pal];
     const S = 256, [c, x] = cnv(S); const r = rng(pal.length * 23);
-    x.fillStyle = P[2]; x.fillRect(0, 0, S, S);
+    x.fillStyle = MORTAR(P); x.fillRect(0, 0, S, S);
     for (let i = 0; i < 70; i++) {
       const px = r() * S, py = r() * S, rw = 10 + r() * 22, rh = 7 + r() * 13;
       const kb = 0.85 + r() * 0.3, col = rgb(P[r() < 0.5 ? 0 : 1]).map((v) => v * kb);

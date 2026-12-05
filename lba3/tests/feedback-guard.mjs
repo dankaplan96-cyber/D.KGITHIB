@@ -38,6 +38,17 @@
 //            the stuck sweep's flood fill and walk-out (tests/lib/stucksweep.js) on a patch round him and each
 //            objective star (outdoors 7 m round each; a room whole): no trapped spot outside
 //            tests/fixtures/stuck-sweep-known.json; wedges listed, judged as tests/stuck-sweep.mjs judges them
+//   SCENE    GEN-323 / P-A (rows 46, 56, 84: STUCK-218's plan, STUCK-237, CH1-291: "a save before Sendell's call lost the
+//            chapter"): a scene cut short by a save and a load replays or keeps its consequences, in every chapter.
+//            (a) a trigger in play: a flag set and a talk opened in one frame, its end setting a second flag; the
+//            save made during it holds neither, the autosave at its end both. (b) the chapter's opening: from the
+//            chapter before it (the position moved back on the loaded flags), Story.nextChapter as a chapter's end
+//            calls it; the autosave taken while the opening is under way (as Save & Quit or the chapter's own save
+//            would) must hold the chapter before, marked (gen323_open); loaded (startContinue) and played on, the
+//            opening's lines come again and play ends in this chapter. No opening scene: (b) is not asked.
+//            Same page (no reload): memory a reload would clear can replay lines by itself (seen under
+//            ?gen323=old in chapters 2 and 14), so the save's content decides; the replay after a real page reload is
+//            tests/stuck218.mjs's (chapter 14). Run last in each chapter; the chapter is loaded again after it
 //
 // Isolation: EPICK and STUCK put him about with the story kept still; after every check the game must be in play, in
 // the same room and chapter, with no fade under way, and he is put back where he stood; otherwise the check is noted
@@ -56,7 +67,7 @@ const { check, done } = checker();
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const FIX = path.join(HERE, 'fixtures/campaign');
 const KN = JSON.parse(fs.readFileSync(path.join(HERE, 'fixtures/stuck-sweep-known.json'), 'utf8'));
-const ONLY = (process.env.ONLY || 'MENU,EN,TALKSIL,EPICK,LAMPS,WALK,TALKS,TROUGH,STUCK').split(',');
+const ONLY = (process.env.ONLY || 'MENU,EN,TALKSIL,EPICK,LAMPS,WALK,TALKS,TROUGH,STUCK,SCENE').split(',');
 const on = (k) => ONLY.includes(k);
 const FRESH = !!process.env.FRESH;
 const STUCKMS = +(process.env.STUCKMS || 12000);
@@ -111,6 +122,7 @@ async function loadChapter(c) {
     // a staged chapter: from the save in hand (any chapter), its flags as the exp-* suites set them, saved, loaded
     await ev(({ key, flags, room }) => {
       const G = game; P.settle();
+      G.scene323?.reset();   // (GEN-323: flags set by hand are no scene: the save below is the staged state)
       const i = G.story.chapters.findIndex((x) => x.key === key);
       for (const k of Object.keys(G.flags)) delete G.flags[k];
       Object.assign(G.flags, flags, { exp: 1, chapter: i, chapterKey: key });
@@ -340,6 +352,52 @@ const cStuck = (maxMs) => ev(({ maxMs }) => {
   } finally { G.story.update = G.__fgSU; G.settings.controls = ctl0; }
   return { id, runs: runs.map((r) => ({ err: r.err, cells: r.cells, tried: r.tried, trapped: r.trapped || [], notches: (r.notches || []).map((n) => ({ x: n.x, z: n.z, angle: n.angle, held: n.held, through: n.through })), capped: r.capped, ms: r.ms?.all })) };
 }, { maxMs });
+// GEN-323 (a): the chapter's opening, from the chapter before it: Story.nextChapter as a chapter's end calls it, the
+// autosave taken while the opening is under way (its lines held for the chapter's card), that save loaded and the game
+// played on. Returns what the save holds (its chapter, the mark), the lines said after the load, where it ended.
+const cOpen = () => ev(async () => {
+  const G = game, S = G.story, i = S.index;
+  let j = i - 1; while (j >= 0 && S.nextIndex(j) !== i) j--;
+  if (j < 0) return { na: 'the first chapter: it opens with the new game, not from a chapter before it' };
+  const said = [], own = Object.prototype.hasOwnProperty.call(G, 'say') ? G.say : null, s0 = G.say.bind(G);
+  G.say = (n, t, ...r) => { said.push(Array.isArray(t) ? t.join(' ') : String(t)); return s0(n, t, ...r); };
+  try {
+    P.settle();
+    G.flags.chapter = j; G.flags.chapterKey = S.chapters[j].key;
+    G.step(0.05);
+    // (an opening: what nextChapter leaves under way as it returns: its lines held for the card, a cutscene or a film
+    //  begin() started; a scene a later frame starts (chapter 16's fixture resumes its fight there) is (a)'s case)
+    S.nextChapter();
+    const opening = G.state !== 'play' || !!G.cutscene || !!G.cine;
+    G.step(0.3);
+    if (!opening) return { opening, prev: S.chapters[j].key };
+    G.save(false);
+    const raw = JSON.parse(localStorage.getItem('lba3_save_v1'));
+    const saved = { key: raw.flags.chapterKey, mark: !!raw.flags.gen323_open };
+    said.length = 0;
+    G.testFreeze = false; G.startContinue();
+    const t0 = performance.now();
+    while ((G._loadingAreas || G.state !== 'play') && performance.now() - t0 < 300000) await new Promise((r) => setTimeout(r, 200));
+    G.testFreeze = true; G.step(0.3);
+    for (let k = 0; k < 1500 && (G.state !== 'play' || G.trans || G.cutscene || G.cine || G.scene323?.live); k++) { if (G.state === 'dialog') { G.input.taps.add('KeyE'); G.step(0.05); } else G.step(0.1); if (k % 20 === 0) await new Promise((r) => setTimeout(r, 0)); }
+    return { opening, prev: S.chapters[j].key, saved, said: said.length, first: String(said[0] || '').slice(0, 50), key: G.flags.chapterKey, state: G.state, live: !!G.scene323?.live, ...(G.scene323?.live ? { held: { trans: !!G.trans, cine: !!G.cine, cutscene: !!G.cutscene, why: G.scene323.why } } : {}) };
+  } finally { if (own) G.say = own; else delete G.say; }
+});
+// GEN-323 (b): a trigger in play: its flag and its talk in one frame, its end setting the consequence
+const cTrigger = () => ev(() => {
+  const G = game, f = G.flags;
+  P.settle(); G.step(0.1);
+  f.gen323_t = 1;
+  G.story.cur.chain([['hero', 'pr_cave_2']], () => { f.gen323_d = 1; G.save(false); });
+  G.step(0.1);
+  const r0 = G.save(false), mid = JSON.parse(localStorage.getItem('lba3_save_v1')).flags;
+  for (let k = 0; k < 200 && (G.state !== 'play' || G.scene323?.live); k++) { G.input.taps.add('KeyE'); G.step(0.05); }
+  G.step(0.1);
+  const end = JSON.parse(localStorage.getItem('lba3_save_v1')).flags;
+  const r = { r0, state: G.state, mid: [mid.gen323_t ?? null, mid.gen323_d ?? null], end: [end.gen323_t ?? null, end.gen323_d ?? null] };
+  delete f.gen323_t; delete f.gen323_d;
+  return r;
+});
 
 // ------------------------------------------------------------------------------------------------ the walk
 const table = [];
@@ -401,6 +459,20 @@ for (const c of CH.filter((c) => WANT.includes(c.n))) {
     row(c, 'STUCK', !errs.length && !trapped.length && !wedges.length ? 'PASS' : 'FAIL', { area: r.id, patches: r.runs.length, cells: r.runs.map((x) => x.cells), errs, trapped: trapped.slice(0, 6).map((t) => [t.x, t.z, t.how]), wedges: wedges.slice(0, 6).map((n) => [n.x, n.z, n.angle]), listed: r.runs.reduce((a, x) => a + x.notches.length, 0), capped: r.runs.filter((x) => x.capped).length });
   });
   if (on('TALKS')) row(c, 'TALKS', talkLog.length ? 'FAIL' : 'PASS', talkLog.slice(0, 4));
+  // (last: it plays the chapter's start again and loads saves; the chapter is loaded again after it)
+  if (on('SCENE')) {
+    try {
+      const t = await cTrigger();
+      const trig = t.mid[0] == null && t.mid[1] == null && t.end[0] === 1 && t.end[1] === 1;
+      const o = await cOpen();
+      // (the save holds the chapter before, marked: a load starts the chapter again, whatever memory a reload clears;
+      //  then, in this page, the opening played again and play back in this chapter)
+      const replay = o.na || !o.opening || (o.saved.key === o.prev && o.saved.mark && o.said > 0 && o.key === c.key && o.state === 'play' && !o.live);
+      const info = { trigger: t, opening: o.na || (!o.opening ? 'no opening scene (prev ' + o.prev + ')' : o) };
+      row(c, 'SCENE', trig && replay ? 'PASS' : 'FAIL', info);
+    } catch (e) { row(c, 'SCENE', 'FAIL', 'error: ' + String(e.message || e).slice(0, 300)); }
+    try { await loadChapter(c); } catch { await boot(); loadedAny = false; }
+  }
 }
 if (browser) await browser.close();
 

@@ -16,7 +16,7 @@ const assists = [];   // ball targets that did not fall to throws (REV-TY-3 N4)
 const MAX_THROWS = +(process.env.C10_MAX_THROWS ?? 120);   // throws per drone before the assist (0 forces it: checks the verdict)
 const shot = async (n) => { await ev(() => game.renderer.render()); await page.screenshot({ path: n, timeout: 180000 }); };
 const boot = async (mode) => {
-  await page.goto((process.env.GAME_URL || 'http://localhost:8123/') + '?nocine', { waitUntil: 'load', timeout: 180000 });
+  await page.goto((process.env.GAME_URL || 'http://localhost:8123/') + '?nocine' + (process.env.QUERY ? '&' + process.env.QUERY : ''), { waitUntil: 'load', timeout: 180000 });
   await page.waitForFunction(() => window.game && document.querySelector('#loading').classList.contains('hidden'), null, { timeout: 240000 });
   await page.evaluate(() => { game.testFreeze = true; });
   if (mode) await page.click(`[data-act="${mode}"]`, { timeout: 180000 });
@@ -77,7 +77,13 @@ await ev(() => { const G = game; T.talkAll(); Object.assign(G.flags, { prologueD
 // (1) the plan cut short: the chapter has saved as it opened (c10_started unset); reload that save and Continue
 is('the chapter saved as it opened, the plan still being told', await ev(() => [game.flags.chapterKey, !!game.flags.c10_started, game.state]), (v) => v[0] === 'network' && v[1] === false);
 await boot('continue');
-is('after the load: still "Hear Baldino out", no relay, no pulse', await ev(() => { const G = game; G.step(1.0); T.talkAll(); return [G.flags.chapterKey, !!G.flags.c10_started, T.obj(), !!G.hero.hasPulse, G.room?.id ?? 'out']; }), (v) => v[0] === 'network' && v[1] === false && !v[3]);
+// (GEN-323, scene323.js: the save made as the chapter opened holds the chapter before it, marked, so the load plays the
+//  opening again by itself, the plan included; ?gen323=old (QUERY=gen323=old): the load stands in the chapter with the
+//  plan untold, and STUCK-218's talk to Baldino is the way on)
+const OLD323 = /gen323=old/.test(process.env.QUERY || '');
+is(OLD323 ? 'after the load: still "Hear Baldino out", no relay, no pulse' : 'after the load: the opening plays again by itself, the plan with it (started, the pulse)', await ev(() => { const G = game; G.step(1.0);
+  for (let k = 0; k < 900 && (G.trans || G.state !== 'play' || G.scene323?.live); k++) { if (G.state === 'dialog') { G.input.taps.add('KeyE'); G.step(0.05); } else G.step(0.1); }
+  T.talkAll(); return [G.flags.chapterKey, !!G.flags.c10_started, T.obj(), !!G.hero.hasPulse, G.room?.id ?? 'out']; }), (v) => v[0] === 'network' && (OLD323 ? v[1] === false && !v[3] : v[1] === true && v[3]));
 is('talking to Baldino plays the plan again: started, the pulse, the relays objective', await ev(() => { const G = game; if (G.room?.id !== 'workshop' && G.R?.workshop) G.enterRoom('workshop', null, true); G.step(1.0); T.talk('baldino'); T.wait(); T.talkAll(); return [!!G.flags.c10_started, !!G.hero.hasPulse, T.obj(), T.miss.slice()]; }), (v) => v[0] && v[1] && /relay/i.test(v[2]) && !v[3].length);
 is('Baldino after that: his usual line, the plan not replayed', await ev(() => { const G = game; const said = []; const s0 = G.say.bind(G); G.say = (n, t, ...r) => { said.push(Array.isArray(t) ? t.join(' ') : String(t)); return s0(n, t, ...r); }; T.talk('baldino'); T.talkAll(); G.say = s0; return said; }), (v) => v.length >= 1 && v.length <= 2 && !v.some((s) => /Five stations, five friends, one minute/.test(s)));
 

@@ -78,6 +78,12 @@ export const LIFTCAM244 = LC_Q !== 'old';
 // (main.js camRig.crowd: a pet's own points, Game.petCrowd). Also Vesk's harbour speech (chapter1.js) takes this
 // search's shot. ?talk266=old: as before.
 export const TALK266 = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('talk266') !== 'old'; } catch { return true; } })();
+// TURN-313 (PORT-312's open "turn on the spot", 0.93 m in a frame at Zeelich Spaceport's landing): the over-his-head
+// move's "together" (tilt and arm at once, from a risen arm) is chosen when the move starts and held until it is over;
+// it was chosen every frame, and the arm creeping out past the over-head arm (+0.05 m) mid-move switched the tilt's
+// blend from smoothstep(0, 0.6) to smoothstep(0, 1) of the same k: the tilt dropped 65° → 51.5° in a frame.
+// ?turn313=old: chosen every frame, as before.
+const TURN313 = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('turn313') !== 'old'; } catch { return true; } })();
 const FV_FG_HEAD = 0.2, FV_K_BIG = 1;
 const HAND_BACK_S = [0.4, 0.6];   // (s: the shortest for a small change of view, the longest from 120° round him or 20 m away)
 const UNIT = 1 / 750; // LBA2 world units per metre (hero ≈ 1400 units tall)
@@ -1850,7 +1856,9 @@ export class CameraRig {
     // (over his head: the tilt first, then the arm — out of it the arm first: the way between never crosses the eaves)
     // (CAM-STEADY: from a longer arm than the one over his head — the risen arm, CH_HIGH_* — the tilt and the arm go
     // together: tilt first at the long arm and then in, the camera rose a metre and dropped back within 0.3 s)
-    const together = !!C.overHigh && (C.arm ?? 0) > (C.overArm ?? CH_OVER_ARM) + 0.05, so = together ? smoothstep(0, 1, C.overK) : smoothstep(0, 0.6, C.overK), sa = together ? so : smoothstep(0.4, 1, C.overK), arm = (this.dist = lerp(C.arm, C.overArm ?? CH_OVER_ARM, sa));
+    const tNow = !!C.overHigh && (C.arm ?? 0) > (C.overArm ?? CH_OVER_ARM) + 0.05;
+    if (!TURN313 || !(C.overK > 0) || C.togetherL === undefined) C.togetherL = tNow;
+    const together = TURN313 ? C.togetherL : tNow, so = together ? smoothstep(0, 1, C.overK) : smoothstep(0, 0.6, C.overK), sa = together ? so : smoothstep(0.4, 1, C.overK), arm = (this.dist = lerp(C.arm, C.overArm ?? CH_OVER_ARM, sa));
     const pitch = (this.pitch = lerp(pq(C.arm), C.overQ ?? CH_OVER_P[0], so));
     if (!fresh) cam.fov = damp(cam.fov, CH_FOV, 3, dt);
     cam.updateProjectionMatrix();

@@ -68,6 +68,7 @@ import { Gulls } from '../gulls.js';
 import { WATER_FLOOR } from '../../engine/physics.js';
 import { fbm, rng, smoothstep } from '../../engine/math.js';
 import { SWEEP318, grown, FACE } from '../../engine/sweep318.js';
+import { PLACE325_OLD } from '../place325.js';   // (PLACE-325: the south quay's goods in one group)
 
 export { BALLASTRA };
 export const ARCHES_AT = BALLASTRA_AT.bl_arches;
@@ -694,8 +695,10 @@ export function* buildArchesSteps(scene, physics) {
   lan(-15.0, -30.2, WALK_Y, Math.PI); lan(5.8, -30.2, WALK_Y, Math.PI); lan(21.0, -1.0, TER, -Math.PI / 2); lan(36.5, -24.0, TER, -Math.PI / 2); lan(28.5, 12.6, TER, Math.PI);
   for (const [x, z] of [[-16, 3.6], [-10, 3.6], [-1.5, 3.6], [16, 3.6], [-19.8, -5], [-19.8, -20]]) props(bollard(P(x, QY, z)));
   // the south quay: goods landed from the harbour waiting to go up to the living floors; the notice board
-  props(crateStack(P(-18.0, QY, 10.5, 0.2), { seed: 41, n: 3 })); props(jarCrate(P(-14.6, QY, 11.6, -0.1), { seed: 5 })); props(netPile(P(-30.0, QY, 8.0)));
-  { const p = P(-26.0, QY, 11.0); sack(p, { lx: 0, lz: 0, lry: 0.2 }); sack(p, { lx: 0.55, lz: 0.1, lry: -0.4, color: '#cbb488' }); p.box(0.3, 0.05, 0.65, 0.45, 0.65, { block: true }); props(p); }
+  // (PLACE-325, PLACE-324 #19, #20: the crate of jars and the two sacks stood alone on the quay, 3.4 m and 8 m off the
+  //  stack; one group now: the jars on the stack's east side, the sacks on its west, square to it, 8 cm off. ?place325=old)
+  props(crateStack(P(-18.0, QY, 10.5, 0.2), { seed: 41, n: 3 })); props(jarCrate(PLACE325_OLD ? P(-14.6, QY, 11.6, -0.1) : P(-16.57, QY, 10.21, 0.2), { seed: 5 })); props(netPile(P(-30.0, QY, 8.0)));
+  { const p = PLACE325_OLD ? P(-26.0, QY, 11.0) : P(-19.85, QY, 10.88, 0.2); sack(p, { lx: 0, lz: 0, lry: 0.2 }); sack(p, { lx: 0.55, lz: 0.1, lry: -0.4, color: '#cbb488' }); p.box(0.3, 0.05, 0.65, 0.45, 0.65, { block: true }); props(p); }
   for (const [x, z, s] of [[-34, 2.0, 1], [-33, 2.8, 0.8], [11.8, 11.6, 0.9]]) props(ballastPot(P(x, QY, z), { s, mat: s < 1 ? BM.terracotta() : BM.celadon() }));
   const NB = { x: -3.0, z: 12.6 };
   {

@@ -812,3 +812,24 @@ SERVE=1 KIND=outdoor MAXMS=90000 node tests/stuck-sweep.mjs     # long; PART=1/3
 SERVE=1 V182=1 ONLY=citadel AT=-50.5,72.0 MAXR=9 node tests/stuck-sweep.mjs   # the method's own check
 SERVE=1 node tests/well-71.mjs
 ```
+
+## 4h. 4.12 night (after v220): every outdoor area on chapter 10's save (`SAVE=base-13`)
+
+`SERVE=1 KIND=outdoor SAVE=base-13 TAG=ch10-outdoor node tests/stuck-sweep.mjs` (captures/stuck-sweep/ch10-outdoor.json):
+17 areas, **0 trapped**, 50 notches (16 not on the known list). Compared with `QUERY=place325=old` on citadel, zeelich,
+desert, hamalayi (ch10-old.json): most of the new notches are there without PLACE-325 too (chapter 10's own state). Four
+are PLACE-325's, every one walked out of (esc ≤ 0.01, not trapped), left open:
+- citadel (-48.07, 60.61), 0°: a low 3 m wall's end and the moved Bug St. sign's post (cyl r0.08 @-48.07,61.09).
+- citadel (-37.11, -7.83), 49°: a post (cyl r0.2 @-37.00,-8.40) and a 1.35 m bench-like box beside it.
+- desert (3381.38, -76.54), 13°: a thin wall and a 2.3 m low crate row put against it.
+- desert (3451.52, -122.21), 11°: a 0.4 m crate put by a building.
+Next: move each item flush or 0.6 m clear (STUCK-320's rule), then `ONLY=citadel,desert SAVE=base-13` again.
+Evidence: automated runtime only (SwiftShader).
+
+Rooms, same save (`KIND=rooms SAVE=base-13 TAG=ch10-rooms MAXMS=30000`, captures/stuck-sweep/ch10-rooms.json): 148 rooms,
+**0 trapped**, 242 notches (10 not on the known list: c3gallery, condA ×3, butemple, wtent, asylum, sewer, …), every one
+walked out of. Left open with the four above. Automated runtime only (SwiftShader).
+
+Correction (same night): the four "PLACE-325" notches above were the full sweep's sampling (6000 of ~14,000/18,000
+samples, chosen evenly over a cell grid that differed by a few dozen cells between the two runs). Swept densely from
+each spot (`AT=x,z MAXR=5 SAVE=base-13`), with and without `place325=old`: **0 notches, 0 trapped at all four**. Closed.
