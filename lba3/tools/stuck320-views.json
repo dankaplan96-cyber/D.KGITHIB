@@ -1,0 +1,16 @@
+[
+  ["c-house-corner", "citadel", "cam", [-61.8, 2.3, 18.6, -66.0, 0.5, 13.8, 50], "Citadel, the house at (-68.7, 11): the boulder 0.36 m off its corner (row 110) is left out; the door tubs 0.05 m out"],
+  ["c-boulder-25", "citadel", "cam", [-21.4, 2.2, 27.8, -25.4, 0.4, 24.3, 50], "Citadel, the boulder 0.37 m off the house at (-28.5, 21.6): left out"],
+  ["c-boulder-56", "citadel", "cam", [-60.2, 2.4, 72.0, -56.0, 0.5, 76.2, 50], "Citadel, the boulder 0.83 m off the house at (-50.6, 79.8): left out"],
+  ["c-infostand", "citadel", "cam", [-53.6, 2.0, -4.0, -49.8, 0.8, -1.3, 50], "Citadel, the square's info stand: 0.12 m off, 0.9 m clear of Pippa's stall"],
+  ["c-tubs-10", "citadel", "cam", [-53.9, 2.0, -6.9, -57.2, 0.4, -10.7, 50], "Citadel, two door tubs by (-57, -10.6): one 0.34 m to the house's corner, the other 0.03 m out"],
+  ["c-tub-24", "citadel", "cam", [-26.5, 4.1, -17.0, -24.3, 2.7, -19.8, 55, "abs"], "Citadel, the tub by the terrace edge at (-24.1, -19.8): 0.30 m, against the edge"],
+  ["c-bench-lane", "citadel", "cam", [-47.4, 1.9, 15.6, -47.8, 0.5, 19.8, 55], "Citadel, the lane's bench: 0.27 m back, against the house's wall"],
+  ["c-signpost-73", "citadel", "cam", [-40.3, 2.0, 76.0, -43.3, 1.2, 73.1, 50], "Citadel, the lighthouse junction's signpost: 0.24 m north, 0.9 m off the copper pipe"],
+  ["c-bench-quay", "citadel", "cam", [-107.5, 3.6, 53.0, -109.7, 2.3, 51.8, 60, "abs"], "Citadel, the quay's bench: 0.37 m back, against the harbour master's shed"],
+  ["c-crate-27", "citadel", "cam", [-29.5, 4.6, -28.5, -27.0, 2.8, -26.6, 55, "abs"], "Citadel, the breakable crate by the stone house (-27, -27): square against its south wall"],
+  ["h-gate", "hamalayi", "cam", [4334.0, 2.6, -41.0, 4334.0, 1.2, -34.6, 65], "Hamalayi, the monastery's gate from the yard: both lantern posts 0.25 m further in (row 111)"],
+  ["w-rocks-west", "well", "cam", [1087.4, 2.0, 1.6, 1087.4, 0.5, 6.4, 55, "abs"], "The well's far wall by the railing: the blue rocks 0.7 m west, into the slate rock (row 112)"],
+  ["w-rock-cleft", "well", "cam", [1099.6, 2.0, 1.4, 1099.4, 0.5, 6.4, 55, "abs"], "The well's far wall by the cleft: the slate rock 0.9 m clear of its edge (row 112)"],
+  ["w-rocks-east", "well", "cam", [1108.2, 2.0, 2.0, 1108.4, 0.5, 6.5, 55, "abs"], "The well's far wall, east: the blue rocks 0.15 m west, against the wall (row 112)"]
+]
