@@ -31,6 +31,46 @@ export const FACES = {
   annoyed: { up: 0, cross: 1, sad: 0, lid: 0.74, smile: -0.6, wide: 0.9, nod: -0.06, tilt: -0.07, bow: -0.03 },
 };
 FACES.urgent = FACES.determined; FACES.relieved = FACES.pleased;
+// ORDER-120 (testers 5.12: "the facial expressions are not clear enough"): a surprise of its own (the brows high, the eyes wide, the
+// mouth small), and the smile's and the frown's bend 1.45× (FACE120); the brows' morphs are 1.5× (characters.js addBrowMorphs).
+// `?grobo120=old`: as before
+export const FACE120 = !(typeof location !== 'undefined' && /[?&]grobo120=old\b/.test(location.search));
+FACES.surprised = FACE120 ? { up: 1.25, cross: 0, sad: 0.15, lid: 1.32, smile: 0.05, wide: 0.82, nod: -0.12, tilt: 0.05, bow: -0.06 } : FACES.curious;
+// FACE-ACT (the user's facial-acting brief, 5.12): the brief's set — attentive, amused, concerned, surprised, skeptical,
+// determined —, the three it lacked added: attentive (alert, open, a small lift), amused (the lids down a little, a lopsided
+// smile, the head aside) and skeptical (one corner of the mouth up, the brows drawn, the lids narrowed, the head back and
+// aside). `skew` lifts one corner of the mouth (+ his right): a tenth key, 0 on every face that has none. And each important
+// character's own version (FACES_BY, by the model's name, rig.faceKind): a skeptical Zoé is drier and more lopsided than a
+// skeptical Twinsen; his surprise is bigger and more open. `?acting=old`: as before (no new faces, no versions, no skew)
+export const ACT = !(typeof location !== 'undefined' && /[?&]acting=old\b/.test(location.search));
+if (ACT) {
+  FACES.attentive = { up: 0.4, cross: 0, sad: 0, lid: 1.1, smile: 0.06, wide: 0.97, nod: -0.06, tilt: 0.1, bow: -0.03 };
+  FACES.amused = { up: 0.25, cross: 0, sad: 0, lid: 0.78, smile: 0.7, wide: 1.06, nod: 0.05, tilt: 0.15, bow: 0, skew: 0.35 };
+  FACES.skeptical = { up: 0.2, cross: 0.55, sad: 0, lid: 0.78, smile: -0.12, wide: 0.94, nod: 0.08, tilt: -0.16, bow: -0.03, skew: 0.6 };
+}
+for (const k in FACES) if (FACES[k].skew == null) FACES[k].skew = 0;
+const VERSIONS = {
+  twinsen: {
+    surprised: { up: 1.45, lid: 1.4, wide: 0.78, smile: 0, nod: -0.17, bow: -0.08 },
+    concerned: { up: 0.35, sad: 1.15, smile: -0.8, nod: 0.13 },   // (the head down less than the shared 0.2: his big head hid his face from the talk camera)
+    skeptical: { up: 0.45, cross: 0.35, lid: 0.88, skew: 0.45, tilt: -0.12 },
+    amused: { smile: 0.9, skew: 0.15, lid: 0.82 },
+  },
+  zoe: {
+    skeptical: { up: 0.5, cross: 0.4, lid: 0.72, smile: -0.05, skew: 0.8, tilt: -0.2, nod: 0.1 },
+    amused: { smile: 0.8, skew: 0.45, lid: 0.7, tilt: 0.18 },
+    determined: { cross: 0.7, lid: 0.78, smile: -0.1, nod: -0.16 },
+    concerned: { up: 0.2, sad: 1.1, smile: -0.7, lid: 0.86, nod: 0.14 },
+  },
+};
+// FACE-ACT (the brief's "stop facial updates for hidden or distant NPCs; restore the correct pose when they become visible
+// again"): where the game's camera is (main.js sets it each frame). A face more than FACE_FAR m from it (a few pixels) or
+// hidden keeps its expression's easing (numbers only) but writes no eye or mouth vertices; seen again, both pick up from
+// where the face is then. `?acting=old`: every face updated as before
+export const FACE_VIEW = { on: false, x: 0, y: 0, z: 0 };
+const FACE_FAR2 = 30 * 30;
+export const FACES_BY = {};
+if (ACT) for (const [who, set] of Object.entries(VERSIONS)) FACES_BY[who] = Object.fromEntries(Object.entries(set).map(([n, o]) => [n, { ...FACES[n], ...o }]));
 
 // P151: the face's depth under (x, y) in a talking mouth's surface grid (characters.js mouthSurf: the mouth's bone's frame,
 // about its pivot): bilinear; NaN off the face
@@ -66,7 +106,7 @@ export function pumpAngle(t) {
   if (t < Q.lift + Q.push) return up + (dn - up) * smooth((t - Q.lift) / Q.push);
   return dn * (1 - smooth((t - Q.lift - Q.push) / Q.back));
 }
-const CRAFT = new Set(['tinker', 'lean', 'kneelWork', 'kneelLook', 'kneelShow', 'reach', 'tapTurn', 'touchWater', 'setDown', 'potting', 'wipe', 'reachHigh']);
+const CRAFT = new Set(['tinker', 'lean', 'kneelWork', 'kneelLook', 'kneelShow', 'reach', 'tapTurn', 'touchWater', 'setDown', 'potting', 'wipe', 'reachHigh', 'touchPool']);   // (touchPool: FACE-ACT, the well's warm water)
 const GESTURE_LEN = { nod: 0.8, shrug: 0.9, sigh: 1.1, start: 0.6 };
 const FAST = new Set(['action', 'throw', 'throwQuick', 'punch', 'punch2', 'kick', 'slash1', 'slash2', 'slash3', 'heavy', 'dodge', 'pulse', 'charge', 'heavyCharge']);
 // the actions in which the player's character keeps his feet planted (Rig._plant)
@@ -425,7 +465,7 @@ export class Rig {
   // FACE-1: an expression (FACES' names) at this strength (0..1) for `hold` seconds (Infinity: until asked again), then
   // it eases back to neutral. The talking mouth is separate: it opens with the voice over whatever shape this gives it.
   setFace(name, strength = 1, hold = Infinity) {
-    const F = FACES[name] || FACES.neutral, N = FACES.neutral;
+    const F = FACES_BY[this.faceKind]?.[name] || FACES[name] || FACES.neutral, N = FACES.neutral;   // (FACE-ACT: the face's own version first)
     this.faceName = FACES[name] ? name : 'neutral';
     this.faceTo = strength >= 1 ? F : Object.fromEntries(Object.keys(N).map((k) => [k, N[k] + (F[k] - N[k]) * strength]));
     this.faceHold = hold;
@@ -448,6 +488,7 @@ export class Rig {
     d = T.nod - F.nod; if (Math.abs(d) > 1e-4) { F.nod += d * k; moved = true; }
     d = T.tilt - F.tilt; if (Math.abs(d) > 1e-4) { F.tilt += d * k; moved = true; }
     d = T.bow - F.bow; if (Math.abs(d) > 1e-4) { F.bow += d * k; moved = true; }
+    d = (T.skew || 0) - (F.skew || 0); if (Math.abs(d) > 1e-4) { F.skew = (F.skew || 0) + d * k; moved = true; }   // (FACE-ACT: the mouth's lopsided corner)
     const m = this.mesh, inf = m?.morphTargetInfluences;
     if (inf && inf.length >= 3 && (moved || this._browSet !== true)) { inf[0] = F.up; inf[1] = F.cross; inf[2] = F.sad; this._browSet = true; }
   }
@@ -489,16 +530,16 @@ export class Rig {
   _mouthShape(mo) {
     const u = mo.userData, F = this.face;
     if (!u.base) return;
-    const sm = F.smile, sy = mo.scale.y || 1;
+    const sm = F.smile, sk = ACT ? F.skew || 0 : 0, sy = mo.scale.y || 1;
     mo.scale.x = (1 - 0.2 * this.mRound * this.mOpen) * F.wide;
     const sx = mo.scale.x, dp = mo.position.y - u.y0, th = mo.rotation.x;
-    if (Math.abs(sm - (u.sm ?? 0)) < 2e-3 && Math.abs(sy - (u.sy ?? sy)) < 2e-3 && (!u.surf || (Math.abs(sx - (u.sx ?? sx)) < 2e-3 && Math.abs(dp - (u.dp ?? dp)) < 2e-4 && Math.abs(th - (u.th ?? th)) < 2e-3)) && u.sm != null) return;
-    u.sm = sm; u.sy = sy; u.sx = sx; u.dp = dp; u.th = th;
+    if (Math.abs(sm - (u.sm ?? 0)) < 2e-3 && Math.abs(sk - (u.sk ?? 0)) < 2e-3 && Math.abs(sy - (u.sy ?? sy)) < 2e-3 && (!u.surf || (Math.abs(sx - (u.sx ?? sx)) < 2e-3 && Math.abs(dp - (u.dp ?? dp)) < 2e-4 && Math.abs(th - (u.th ?? th)) < 2e-3)) && u.sm != null) return;
+    u.sm = sm; u.sk = sk; u.sy = sy; u.sx = sx; u.dp = dp; u.th = th;
     const mesh = mo.children[0], P = mesh?.geometry.attributes.position;
     if (!P) return;
-    const a = P.array, b = u.base, hw = u.hw, amp = hw * 0.28 * sm / sy, G = u.surf, r = u.rest, cs = Math.cos(th), sn = Math.sin(th);
+    const a = P.array, b = u.base, hw = u.hw, amp = hw * (FACE120 ? 0.41 : 0.28) * sm / sy, ska = hw * 0.34 * sk / sy, G = u.surf, r = u.rest, cs = Math.cos(th), sn = Math.sin(th);
     for (let i = 0; i < a.length; i += 3) {
-      const x = b[i] / hw; a[i + 1] = b[i + 1] + amp * x * x;
+      const x = b[i] / hw; a[i + 1] = b[i + 1] + amp * x * x + ska * (x + 1) * (x + 1) * 0.25;   // (FACE-ACT: skew lifts one corner, x = 1 (the other stays))
       if (!G) continue;
       // (where the point shows: scaled, tilted back as the mouth opens (rotation.x), dropped; there its own distance off the
       //  face at rest, s0 its face then: the local z that puts it so, through the tilt)
@@ -644,6 +685,26 @@ export class Rig {
       p.hipsY = 0.94 + b; p.torsoX = 0.22 * k; p.headX = 0.32 * k; p.torsoY = -0.05;
       T.armR = -1.1 * k; T.elR = -0.85 * k; T.armL = -0.25 * k; T.elL = -0.9 * k;
       T.legL = -0.1; T.legR = 0.06; T.kneeL = 0.08; T.kneeR = 0.06;
+    } else if (a === 'touchPool') {
+      // FACE-ACT (the user's facial-acting brief: "Twinsen at the well: his eyes follow his hand toward the water. A brief
+      // flinch when he touches it. Then he leans in and looks again. The second look is what turns surprise into concern"):
+      // down into a crouch with the right hand going to the water at his feet, his eyes on it (0–0.7 s); the touch and the
+      // flinch — the hand snaps back up, the chest and the head jerk back, a blink (0.7–1.0); a breath; then he leans in over
+      // the water and looks again (1.25–2.6); and up (2.75–3.25). The face goes with it: attentive going down, surprised at the
+      // touch, concerned from the second look on (held on into his lines)
+      const dn = ease(t / 0.6) * (1 - ease((t - 2.75) / 0.5)), fl = t > 0.7 ? Math.sin(Math.min(1, (t - 0.7) / 0.3) * Math.PI) : 0;
+      const rch = ease(t / 0.65) * (1 - ease((t - 0.72) / 0.12)), back = ease((t - 0.72) / 0.12) * (1 - ease((t - 1.1) / 0.5)), lean = ease((t - 1.25) / 0.55) * (1 - ease((t - 2.6) / 0.4));
+      p.hipsY = 0.95 - 0.3 * dn + b; T.legL = -1.0 * dn; T.legR = -0.55 * dn; T.kneeL = 1.7 * dn; T.kneeR = 1.5 * dn; T.footL = 0.35 * dn; T.footR = 0.4 * dn;
+      p.torsoX = (0.2 + 0.25 * rch + 0.35 * lean) * dn - 0.2 * fl; p.headX = (0.38 + 0.12 * lean) * dn - 0.28 * fl; p.torsoY = -0.08 * dn;
+      T.armR = -0.55 * rch * dn - 0.95 * back; T.elR = -0.25 * rch - 1.35 * back; T.armL = -0.2 * dn; T.elL = -0.55 * dn;
+      if (ACT) {
+        const want = t < 0.7 ? 'attentive' : t < 1.3 ? 'surprised' : 'concerned';
+        if (this.faceName !== want) this.setFace(want, 1, want === 'concerned' ? 8 : Infinity);
+        if (t > 0.7 && !this._tpBlink) { this._tpBlink = true; this.blinkT = 0.1; }
+        if (t < 0.1) this._tpBlink = false;
+        const r = this.root, ry = r.rotation.y;   // (the eyes on the hand and the water at his feet, 0.6 m ahead)
+        this.gazeAt = (this._tpV ||= new THREE.Vector3()).set(r.position.x + Math.sin(ry) * 0.6, r.position.y + 0.05, r.position.z + Math.cos(ry) * 0.6); this.gazeT = 0.4;
+      }
     } else if (a === 'setDown') {
       // bend a little and put something down on a table with the right hand, then straighten
       const k = t < 0.45 ? ease(t / 0.45) : 1 - ease((t - 0.7) / 0.45);
@@ -1819,7 +1880,8 @@ export class Rig {
     this._faceStep(dt);
     const lid = this.face.lid;
     for (let ei = 0; ei < j.eyes.length; ei++) j.eyes[ei].scale.y = blink ? 0.12 : lid;
-    this._gazeStep(dt);
+    const rp = this.root.position, faceOff = ACT && FACE_VIEW.on && (!this.root.visible || (rp.x - FACE_VIEW.x) ** 2 + (rp.z - FACE_VIEW.z) ** 2 > FACE_FAR2);   // (FACE-ACT: far or hidden)
+    if (!faceOff) this._gazeStep(dt);
 
     // the talking mouth (FACES-HANDS): a thin closed line at rest; open, it is taller, a touch narrower when pursed (o, u) and
     // wider when spread (i, e), and drops a little with the jaw. Eased, so a syllable is a soft open-and-close, not a flicker.
@@ -1833,7 +1895,7 @@ export class Rig {
       mo.position.y = u.y0 + u.drop * o; mo.rotation.x = u.tilt * o;
     }
     this.mTarget = 0; this.mTargetRound = 0;
-    if (mo) this._mouthShape(mo);
+    if (mo && !faceOff) this._mouthShape(mo);
 
     // a Grobo's ears and trunk (Baldino; his clips 715/717/718 swing both): the ears turn on their roots — a slow
     // waft at rest (1.6 s), two flaps in each talk loop, a swing with every step — and the trunk sways from side to

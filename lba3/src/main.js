@@ -25,7 +25,7 @@ import { AutoApply } from './engine/autoapply.js';
 import { gpuHint297 } from './game/gpuhint297.js';   // (GPUHINT-297: the once-per-GPU note on built-in graphics)
 import { RefreshMeter, limitRefreshes, EvenPace, paceBudgetMs } from './engine/pace.js';
 import { FarCull, BlobBatch, BoxCull, MW, FOGCULL, setFogCull, CASTER_ONLY } from './engine/drawcull.js';
-import { BLOBS, PLANT_VIEW, armClearWarm, armClearWarmed } from './engine/rig.js';
+import { BLOBS, PLANT_VIEW, armClearWarm, armClearWarmed, ACT, FACE_VIEW } from './engine/rig.js';
 import { LightPool, poolSize, BATTERY_LAMPS } from './engine/lightpool.js';
 import { Q294, MENU_QUALITIES, chipFor } from './engine/quality294.js';   // (QUALITY-294: the Balanced preset; `?quality294=old` without it)
 // AUTO-316 (the user, 3.12: "cancel Auto; I want the default to be Balanced"): Graphics has no Auto chip, a new player starts on
@@ -3466,14 +3466,19 @@ class Game {
     if (!R?.setFace) return;
     const en = spoken(text) || text, m = metaFor(en);
     const RANK = ['neutral', 'curious', 'uncertain', 'pleased', 'relieved', 'concerned', 'urgent', 'determined', 'annoyed'];
-    let face = 'neutral', k = 1;
+    let face = 'neutral', k = 1, carry = false;
     if (m) { for (let i = 0; i < 6; i++) { const n = m.name(i); if (n && RANK.indexOf(n) > RANK.indexOf(face)) face = n; } }
-    else {
+    else if (ACT) {
+      // (FACE-ACT, the user's facial-acting brief: "Do not infer emotions from punctuation or assign a random expression to
+      //  every line"; "allow expressions to survive across adjacent lines when the character's feeling has not changed": a
+      //  line nobody wrote a feeling for keeps the face the speaker already has, held on through it)
+      carry = true; face = R.faceName || 'neutral';
+    } else {
       const p = /(\.\.\.|…|[.!?]+)\s*$/.exec(en)?.[1] || '.';
       face = { tell: 'neutral', ask: 'curious', unsure: 'uncertain', warm: 'pleased', worry: 'concerned', excl: 'determined', no: 'determined' }[intentOf(en, p)] || 'neutral';
       k = 0.75;
     }
-    R.setFace(face, k, 6);
+    if (!carry) R.setFace(face, k, 6); else if (face !== 'neutral' && R.faceHold !== Infinity) R.faceHold = Math.max(R.faceHold, 6);
     // the others: everyone who has spoken, him, and the people turned toward this speaker
     const others = new Set([this.hero, ...(this.talkers || [])]);
     for (const n of this.npcs || []) if (n.listenTo === sp) others.add(n);
@@ -3485,7 +3490,7 @@ class Game {
       if (!o?.rig?.setFace || !o.pos || !sp.pos) continue;
       const d = o.pos.distanceTo(sp.pos);
       if (d > 12) continue;
-      if (echo) o.rig.setFace(echo[0], echo[1], 6); else o.rig.setFace('neutral');
+      if (carry) { /* (FACE-ACT: their faces kept too) */ } else if (echo) o.rig.setFace(echo[0], echo[1], 6); else o.rig.setFace('neutral');
       o.rig.gazeAt = head(sp); o.rig.gazeT = 6;
       if (d < nd) { nd = d; near = o; }
     }
@@ -4100,6 +4105,7 @@ class Game {
     this.deviceHints();
 
     this.updateTransition(dt);
+    { const c = this.camera; if (c) { FACE_VIEW.on = true; FACE_VIEW.x = c.position.x; FACE_VIEW.y = c.position.y; FACE_VIEW.z = c.position.z; } }   // (FACE-ACT: faces far from the camera write no eye or mouth vertices, rig.js)
     driveMouth(this);   // (FACES-HANDS: the speaker's mouth follows the voice's syllables)
 
     if (this.trans && this.state === 'play') {
