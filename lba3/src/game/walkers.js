@@ -289,7 +289,7 @@ export class Resident extends NPC {
     const mesh = this.rig.mesh;
     if (def.tint && mesh?.material?.color) mesh.material.color.set(def.tint);
     if (def.scale) this.rig.root.scale.multiplyScalar(def.scale);
-    this.bodyR = contactRadius(def.char, this.rig.root.scale.x);   // (its girth: the hero and the others keep out of it)
+    this.bodyR = contactRadius(def.char, this.rig.root.scale.x * (this.rig.girth512 || 1));   // (its girth: the hero and the others keep out of it)
     this.rnd = rng(hashId(def.id));
     this.stops = [];
     this.ri = 0; this.st = 'dwell'; this.tmr = 0;

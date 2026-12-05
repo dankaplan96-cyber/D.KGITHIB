@@ -10,7 +10,7 @@ Object.assign(STR.en, {
   room_p68_library: 'The Library',
   // ORDER-91: the people (story/p68.js), their lines, the journal, the shop
   room_p68_lock: 'The locksmith, Port-Belooga',
-  n_p68_guard: 'Corporal Tull', n_p68_lock: 'Brannoc', n_p68_merrow: 'Merrow', n_p68_hessa: 'Hessa', n_p68_lio: 'Lio',
+  n_p68_guard: 'Corporal Tull', n_p68_lock: 'Brannoc', n_p68_merrow: 'Merrow', n_p68_hessa: 'Ondine', n_p68_lio: 'Lio',
   p68_hs_1: 'Doran\'s boats brought us across. "The ships take the list," he said. "My boats take the rest."',
   p68_hs_2: "Twelve families, Twinsen. The children are cold. Is there a roof on this island that isn't FunFrock's?",
   p68_hs_wait: 'Doran went back for the last boat. Find us a roof, please. Anywhere with walls.',
@@ -46,5 +46,5 @@ Object.assign(STR.en, {
   p68_j_0: "Doran's boats took families left off the list to Principal Island.",
   p68_j_go: 'Take the ferry over and find them.',
   p68_j_1: 'Find the families a roof.',
-  p68_j_2: 'Look in on Hessa in the Library.',
+  p68_j_2: 'Look in on Ondine in the Library.',
 });
