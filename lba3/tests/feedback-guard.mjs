@@ -303,6 +303,9 @@ const cTalkView = (only = null) => ev(async (only) => {
   if (G.room && !G.room.outdoor) return { na: 'in a room (the talk shot search is the outdoor one; rooms keep their fixed views)' };
   G.__fgSU ??= G.story.update; G.story.update = () => {};
   const here = { x: h.pos.x, y: h.pos.y, z: h.pos.z, a: h.angle }, tk0 = G.talkers, sp0 = G.speaker;
+  // (no door takes him in while he is put in front of each person: a spot on a doorstep had walked him into Oku's house
+  //  in chapter 9, and every face after it was judged from that room's camera)
+  const dc0 = G.doorCool; G.doorCool = 1e9;
   const chars = new Set(); for (const a of [h, ...G.npcs]) if (a?.rig?.root) chars.add(a.rig.root);
   const isChar = (o) => { for (let q = o; q; q = q.parent) if (chars.has(q)) return true; return false; };
   const ray = new THREE.Raycaster(), V = THREE.Vector3;
@@ -355,7 +358,7 @@ const cTalkView = (only = null) => ev(async (only) => {
   } finally {
     if (!res.held) {
     if (G.state === 'dialog') G.setState('play');
-    G.talkers = tk0; G.speaker = sp0; G.story.update = G.__fgSU;
+    G.doorCool = dc0; G.talkers = tk0; G.speaker = sp0; G.story.update = G.__fgSU;
     h.pos.set(here.x, here.y, here.z); h.angle = here.a; h.onGround = true; G.step(0.1);
     }
   }
