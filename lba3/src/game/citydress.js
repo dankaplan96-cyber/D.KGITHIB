@@ -21,6 +21,7 @@ import { streetDist } from './town.js';
 import { lifeClear } from './townlife.js';
 import { cut203 } from './clutter203.js';
 import { STUCK320_OLD, WALL_SHUT, WALL_OPEN } from '../engine/physics.js';
+import { DENSE512 } from './dense512.js';   // (DENSE-512: the lane's HARBOUR board to the harbour path's mouth)
 import { armCols } from './signcol.js';   // (WORLD-SENSE P229: the signposts' arms)   // (P203 CLUTTER-203)
 
 const CUSTOMS = { x0: -114.5, x1: -104.5, z0: 30.5, z1: 38.6 };   // Odile's booth, the barrier, the held crate
@@ -242,7 +243,12 @@ export function buildCityDressing(root, physics, W) {
   // where the harbour path leaves the lane: a sign post, a notice board, a bin between the two benches
   { const x = -43.2, z = 30.9;
     post(x, z, [{ text: 'HARBOUR', a: heading(x, z, ...TO.harbour), color: '#2a8a7a' }, { text: 'SPACEPORT', a: heading(x, z, ...TO.spaceport), color: '#7a52b0' }, { text: 'SQUARE', a: heading(x, z, ...TO.lane), color: '#c8452f' }, { text: 'LIGHTHOUSE', a: heading(x, z, ...TO.laneS) }]); }
-  board(-42.8, 34.6, -Math.PI / 2);
+  // (DENSE-512, the user 4.12: "several signs right next to each other makes no sense": this board stood 3.7 m from the
+  //  post above and 4.1 m from the BRIDGE cart stop, and the island's HARBOUR pictogram post 7 m west said the same. It
+  //  stands at the harbour path's start now, on its north side (a resident's place keeps the path's mouth itself, [-50,
+  //  30] below), its face to the path and the lane; the pictogram post is gone (island.js). Still the second board
+  //  placed: story/stands.js reads it as the 'lane' board. ?dense512=old)
+  if (DENSE512) board(-53.0, 29.6, 0.35); else board(-42.8, 34.6, -Math.PI / 2);
   bin(-50.8, 34.4);   // (BENCHES-1: the second, at the east bench's end, was pushed against its back: one bin between them)
   place('fountain', (k) => P.drinkingFountain(k), -43.4, 37.4, -Math.PI / 2, FP.fountain);
   // further down, a second resting spot: on the field's edge east of the lane, facing it and the tulip beds across it, its
