@@ -150,6 +150,7 @@ const GROBO = {
   annoyed: { cross: 1.2, lid: 0.66, nod: 0.05, tilt: -0.12 },
 };
 for (const g of ['doran', 'yorna', 'bram']) VERSIONS[g] = GROBO;
+const TRUNK_FACE = new Set(['doran', 'yorna', 'bram']);
 // FACE-ACT (the brief's "stop facial updates for hidden or distant NPCs; restore the correct pose when they become visible
 // again"): where the game's camera is (main.js sets it each frame). A face more than FACE_FAR m from it (a few pixels) or
 // hidden keeps its expression's easing (numbers only) but writes no eye or mouth vertices; seen again, both pick up from
@@ -1987,11 +1988,22 @@ export class Rig {
     // a Grobo's ears and trunk (Baldino; his clips 715/717/718 swing both): the ears turn on their roots — a slow
     // waft at rest (1.6 s), two flaps in each talk loop, a swing with every step — and the trunk sways from side to
     // side with the walk, lagging down its length
+    // FACE-CAST (the user, 5.12: the Grobos' expressions do not read): in a close-up the trunk hides a Grobo's mouth, and
+    // the thin brows are small; but the trunk and the ears are the biggest things on his face, so they act too, as
+    // LBA's Grobos did: the trunk lifts and curls up with a smile or a surprise and hangs still with worry, held stiff and
+    // forward when he is cross; the ears spread with surprise or attention and lie back with worry. Doran, Yorna and Bram
+    // only (Baldino's own acting is left as approved); `?acting=old`: as before
+    const trunkFace = ACT && TRUNK_FACE.has(this.faceKind) && this._faceW > 1e-3 ? (() => {
+      const F = this.face, w = this._faceW, up = Math.max(0, F.up - 0.5), joy = Math.max(0, F.smile), sad = Math.max(0, F.sad);
+      return { lift: (joy * 0.22 + up * 0.26 + F.cross * 0.07) * w, tip: joy * 0.75 * w, still: Math.min(1, sad * 0.7 + F.cross * 0.4) * w,
+        ear: (-up * 0.55 + sad * 0.4 + F.cross * 0.12) * w };
+    })() : null;
     if (j.ears) {
       let e;
       if (walkLike) e = Math.sin(this.phase * 2) * 0.22;
       else if (a === 'talk' && this.talkStyle === 'baldino') { const u = this.actionT % 3.2; e = u < 1.6 ? -0.45 * Math.abs(Math.sin(u * Math.PI / 0.4)) * (Math.floor(u / 0.4) % 2) : 0; }
       else e = -0.1 - 0.1 * Math.sin(this.t * (Math.PI * 2 / (this.idlePeriod || 2.4)));
+      if (trunkFace) e += trunkFace.ear;
       set(j.ears.L, e, 'y', 10); set(j.ears.R, -e, 'y', 10);
     }
     if (j.trunk) {
@@ -2003,9 +2015,9 @@ export class Rig {
       const talkLift = a === 'talk' ? 0.5 - 0.5 * Math.cos(this.actionT * Math.PI * 2 / 1.6) : 0;
       for (let i = 0; i < j.trunk.length; i++) {
         const s = j.trunk[i];
-        const sw = walkLike ? Math.sin(this.phase - 0.45 * i) * 0.21 : Math.sin(this.t * 0.9 - 0.5 * i) * 0.035;
+        const sw = (walkLike ? Math.sin(this.phase - 0.45 * i) * 0.21 : Math.sin(this.t * 0.9 - 0.5 * i) * 0.035) * (trunkFace ? 1 - 0.7 * trunkFace.still : 1);
         set(s, sw * (0.55 + 0.25 * i) - this.roll * 0.3, 'z', 9 - 2 * i);
-        const cx = (walkLike ? -Math.min(speed, 4) * 0.025 : -0.03 * (0.5 + 0.5 * Math.sin(this.t * idleP)) * i) - talkLift * 0.07 * i - (this.lean || 0) * 0.3 * (i + 1);
+        const cx = (walkLike ? -Math.min(speed, 4) * 0.025 : -0.03 * (0.5 + 0.5 * Math.sin(this.t * idleP)) * i) - talkLift * 0.07 * i - (this.lean || 0) * 0.3 * (i + 1) - (trunkFace ? trunkFace.lift * (i + 1) + (i === j.trunk.length - 1 ? trunkFace.tip : 0) : 0);
         set(s, Math.min(0.02, cx), 'x', 8 - 2 * i);
       }
     }

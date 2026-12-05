@@ -1734,6 +1734,9 @@ function autoBrowIdx(P) {
   }
   return null;
 }
+// FACE-CAST (the user, 5.12: the Grobos' expressions do not read): their brows are thin strokes far up a big head; they
+// move further (`?acting=old`: as before)
+const BROW_GAIN = { doran: 2.1, yorna: 2.1, bram: 2.1 };
 function addBrowMorphs(geo, P, name) {
   if (geo.morphAttributes.position || P.eyes?.length !== 2) return;
   const E = P.eyes[0].pivot, ex = Math.abs(E[0]), pos = P.pos, col = P.col;
@@ -1754,7 +1757,7 @@ function addBrowMorphs(geo, P, name) {
   if (idx.length < 6) return;
   let lo = Infinity, hi = 0;
   for (const v of idx) { const a = Math.abs(pos[v * 3]); lo = Math.min(lo, a); hi = Math.max(hi, a); }
-  const k = hi / 0.114 * (G120_OLD ? 1 : 1.5), span = Math.max(1e-3, hi - lo), n = pos.length;   // (ORDER-120: the brows move 1.5× as far)
+  const k = hi / 0.114 * (G120_OLD ? 1 : 1.5) * (!ACT_OLD && BROW_GAIN[name] || 1), span = Math.max(1e-3, hi - lo), n = pos.length;   // (ORDER-120: the brows move 1.5× as far)
   // the skin under the brows: the front-most surface of the face's own triangles (the most common colour round the
   // brows) at a point (x, y); a moved brow keeps its height over it (moved down or in on a curved forehead it would
   // sink into the skin, moved up it would float)

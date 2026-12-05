@@ -151,6 +151,15 @@ uses what can be seen of that face.
   faces showed the crown and the nose). Their head moves less (concerned nod 0.03); the brows and the small mouth do more.
 - **The Grobos (Doran, Yorna, Bram):** one set for all three. In a close-up the trunk hides the mouth, so the feelings are in
   the thin brows, the lids and the big head: brows and lids further than the shared faces, the head as much as Baldino's.
+- **The Grobos, second pass** (the user, 5.12, after the sheet: their expressions do not read). The trunk and the ears are
+  the biggest things on a Grobo's face, so they act too (`rig.js trunkFace`, Doran, Yorna and Bram only; Baldino's
+  approved acting is untouched):
+  - the trunk lifts with a surprise or attention and curls at the tip with a smile; it hangs still with worry and is held
+    stiff and a little forward when cross;
+  - the ears spread with surprise and lie back with worry;
+  - their thin brows move 2.1× as far as before (`characters.js BROW_GAIN`).
+  - Seen in the game (`grobo-before-after.jpg`, wide frames): surprise, worry and annoyance now read; amusement only a
+    little (narrowed lids, the tilt). No model change; `?acting=old` turns it all off.
 - **Seen in the game** (`cast2-before-after.jpg`, each character's before row above the after row):
   - **before:** attentive, amused and skeptical blank; the bunnies' concerned without a face; the Grobos' faces nearly alike;
   - **after:** every face in view; the Grobos' amused, skeptical and annoyed differ by lids and head; Dallan's by lids.
