@@ -139,7 +139,10 @@ if (regions.some((r) => WALK.includes(r))) check('Knartas: every door, the harbo
 for (const r of walkedTo) console.log('WALK ' + r.room + ' ' + JSON.stringify(r.walked));
 // (DESERT-BAR: + the dig crew's bunkhouse in S28 on Desert Island; the School's dormitory opens only once its crystal is
 //  awake: its door is a knock in this state, purposes.js)
-if (!ONLY && !process.env.REGIONS) check('every room of ISLE-HOMES open in this state was entered (72: 55 on the islands, 5 Kesh houses, 3 post cabins, the crew\'s bunkhouse, Bashir\'s home, 7 in the Hamalayi)', all.length === 72 && all.every((r) => r.inRoom), all.length);
+// (SUITE-SWEEP-612: + the Hacienda's café on Desert Island, DESERT-73, approved 29.11 as the default (?desert73=old the island
+//  before it, 72))
+const D73OLD = /desert73=old/.test(process.env.QUERY || '');
+if (!ONLY && !process.env.REGIONS) check(`every room of ISLE-HOMES open in this state was entered (${D73OLD ? 72 : 73}: 55 on the islands, 5 Kesh houses, 3 post cabins, the crew's bunkhouse, Bashir's home, ${D73OLD ? '' : 'the Hacienda, '}7 in the Hamalayi)`, all.length === (D73OLD ? 72 : 73) && all.every((r) => r.inRoom), all.length);
 
 // the keepers behind their counters, talking
 const keep = await ev(async () => {

@@ -118,8 +118,10 @@ check("the dig crew's bunkhouse (WALK, E): its board beside the door, Anko's pip
 // (DESERT-BAR: S40's door leads into Bashir's home, his granddaughter Leya inside, who points to him at the loom)
 const s2 = await ev(() => { const G = game, O = G.rooms.desert.oldHomes, d = G.story.doors().find((q) => q.room === 'ih_house_s40'); if (!d) return { r: 'no door' };
   G.hero.pos.set(O.s40.x - 2.0, G.physics.groundAt(O.s40.x - 2.0, O.s40.z, O.s40.y + 2), O.s40.z); P.settle(); const t = P.through(d.x, d.z); const k = P.talk('ih_leya');
-  const e = G.room?.exits?.find((x) => /-out$/.test(x.to)); const o = e ? P.through(e.x, e.z) : null; return { room: t.to, talk: k.r, out: o?.to }; });
-const s2l = await said();
+  // (SUITE-SWEEP-612: Leya is a minor resident: she answers over her head (P116 OVERHEAD REMARKS), not through game.say)
+  const rem = k.remark ? G.remarks?.cur?.text ?? null : null;
+  const e = G.room?.exits?.find((x) => /-out$/.test(x.to)); const o = e ? P.through(e.x, e.z) : null; return { room: t.to, talk: k.r, rem, out: o?.to }; });
+const s2l = [...await said(), ...(s2.rem ? [s2.rem] : [])];
 check("S40 (WALK in): Bashir's home; Leya, his granddaughter, points to him at the loom; back out", s2.room === 'ih_house_s40' && s2.talk === 'talked' && s2l.some((l) => /Grandpa/.test(l)) && s2.out === 'desert', { s2, s2l });
 const o1 = await ev(() => { const G = game; const r = P.talk('oni'); return { r: r.r, ask: !!G.flags.pp_oniAsk }; });
 const o1l = await said();
