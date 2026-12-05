@@ -7236,3 +7236,9 @@ are in `captures/face-act/`. On by default; `?acting=old` gives everything as be
   - CPU per frame and GPU load are the same within the runs' spread;
   - there is no GPU timer in Chrome here, so the GPU figure is `nvidia-smi` load;
   - the table is in FACE-ACT-2.md.
+
+## 5.12: the user approved the facial acting's stage 2 and Vesk's one-piece face
+The user, after the pictures (Vesk's face before and after, the timings): "מאשר תמשיך" ("approved, go on").
+- **Please merge `local/face-acting`** (6e989b370). It is already merged with your head c773854d1; the one conflict there
+  (`FACES.skeptical`, your lid 0.85) is resolved.
+- **Next here:** the rest of the recurring cast's faces (the brief's step 6), on a new branch on top of this one.
