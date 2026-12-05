@@ -13,7 +13,8 @@ ROWS = [
     ('zport-bridge', "Zeelich, the spaceport board from the terminal's bridge, the first view on arrival (P-E)"),
     ('square-steps', "Citadel, the square's notice board from the steps down from the plateau (P-E)"),
     ('baggage-hall', "Citadel baggage hall, the notice board on the stair's side (P-E: its cork faced the stair)"),
-    ('pole-stall', "P-F: a pole under a cover (see SIGNFACE-512.md)"),
+    ('pole-rod', "Citadel quay, Doran's resting rod by the shed's eave, the play camera's frame enlarged (P-F: it ran up through the eave)", (470, 190, 300)),
+    ('pole-board', "Hamalayi, the travel board, enlarged (P-F: its posts stood 13 cm over its roof; P-E: its back was bare)", (482, 220, 280)),
 ]
 W, H, CAP, GAP, HEAD = 480, 270, 22, 6, 34
 try:
@@ -22,13 +23,20 @@ try:
 except OSError:
     font = big = ImageFont.load_default()
 rows = []
-for name, cap in ROWS:
+# (a row may name a crop of the 960 x 540 play-camera frame, (centre x, centre y, width), shown enlarged: a thin pole)
+def load(path, crop):
+    im = Image.open(path).convert('RGB')
+    if crop:
+        cx, cy, w = crop; h = w * 9 // 16
+        im = im.crop((cx - w // 2, cy - h // 2, cx + w // 2, cy + h // 2))
+    return im.resize((W, H), Image.LANCZOS)
+for name, cap, *crop in ROWS:
     a, b = os.path.join(src, 'before', name + '.png'), os.path.join(src, 'after', name + '.png')
     if os.path.exists(a) and os.path.exists(b):
-        rows.append((cap, Image.open(a).convert('RGB').resize((W, H)), Image.open(b).convert('RGB').resize((W, H))))
+        rows.append((cap, load(a, crop[0] if crop else None), load(b, crop[0] if crop else None)))
 sheet = Image.new('RGB', (W * 2 + GAP * 3, HEAD + len(rows) * (CAP + H + GAP) + GAP), (24, 24, 28))
 d = ImageDraw.Draw(sheet)
-d.text((GAP, 8), 'SIGNFACE-512: before (?signface512=old) | after (default). Play camera. Automated runtime only (SwiftShader).', fill=(240, 230, 200), font=big)
+d.text((GAP, 8), 'SIGNFACE-512, POLE-512: before (both =old) | after. Play camera. Automated runtime only (SwiftShader).', fill=(240, 230, 200), font=big)
 y = HEAD
 for cap, a, b in rows:
     d.text((GAP, y + 4), cap, fill=(220, 220, 220), font=font)

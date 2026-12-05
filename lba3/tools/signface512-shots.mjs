@@ -1,5 +1,5 @@
 // SIGNFACE-512: before/after pictures at the play camera of the boards tests/signface512.mjs found showing their backs
-// (and, with PF=1, of the poles POLE-512 fixed). One browser at a time: the before pass (?signface512=old, ?pole512=old),
+// and of the poles POLE-512 fixed. One browser at a time: the before pass (?signface512=old, ?pole512=old),
 // then the after pass, into <out>/before and <out>/after; tools/signface512-sheet.py makes the sheet.
 //   SERVE=1 node tools/signface512-shots.mjs [captures/signface-512/raw]
 // Each view: Twinsen put where a player comes from, facing the board; the play camera settles behind him (1.5 s).
@@ -14,6 +14,10 @@ export const VIEWS = [
   ['zport-bridge', 'zeelich', 2397.75, 27.51, 2.634],
   ['square-steps', null, -38.5, -18.6, 0.62],
   ['baggage-hall', 'baggage', 8199.8, 5.0, -1.75],
+  // POLE-512: Doran's resting rod by the harbour shed, a travel board's posts (Hamalayi). (Zeelich #29's awning struts,
+  //  1 cm thick, do not show at the play camera: tests/pole512.mjs only)
+  ['pole-rod', null, -115.4, 46.0, -1.571],
+  ['pole-board', 'hamalayi', 4306.0, 76.0, 0.371],
 ];
 for (const [pass, q] of [['before', '&signface512=old&pole512=old'], ['after', '']]) {
   const dir = path.join(OUT, pass); fs.mkdirSync(dir, { recursive: true });
