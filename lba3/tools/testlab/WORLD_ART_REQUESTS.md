@@ -7242,3 +7242,18 @@ The user, after the pictures (Vesk's face before and after, the timings): "מא�
 - **Please merge `local/face-acting`** (6e989b370). It is already merged with your head c773854d1; the one conflict there
   (`FACES.skeptical`, your lid 0.85) is resolved.
 - **Next here:** the rest of the recurring cast's faces (the brief's step 6), on a new branch on top of this one.
+
+## 5.12: the rest of the recurring cast's faces (`local/face-cast` 2249dfddc, on top of `local/face-acting`)
+The brief's step 6, continued. Each of the recurring cast with the most lines was looked at in the game, close up at the talk's
+distance, all eight faces. Each version uses what can be seen of that face. Numbers in `rig.js VERSIONS` only: no model
+changes, no triangles, no draw calls. `?acting=old` turns them off.
+- **Tessa, Kell, Nara and Tali:** they read with the shared faces (brows and mouth both in view) and keep them.
+- **Dallan:** the brim hides his brows and the moustache his mouth's corners, so his version uses the lids and the head.
+- **Ilka and Mira:** the shared concerned swung the long snout over the face. Now the head moves less and the brows and mouth
+  more.
+- **Doran, Yorna, Bram:** one Grobo set. The trunk hides the mouth, so the brows, the lids and the head go further.
+- **Pictures:** `captures/face-act/cast2-before-after.jpg`. The write-up is FACE-ACT-2.md section 7.
+- **Checked:** `tests/faces.mjs` PASS. The suites were not run.
+- **Not looked at:** Wenna, Oren and the council.
+- **Please merge `local/face-cast` after `local/face-acting`** if the user approves the pictures; it holds `local/face-acting`
+  in full, so merging it alone is enough.
