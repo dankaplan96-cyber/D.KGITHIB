@@ -21,7 +21,6 @@ const KNOWN = [
   ['buhall', /rack@bu70\.js/, "the core racks' iron uprights stand 23 cm over the top shelf, as a rack's do (bu70.js rack)"],
   ['bl_tunnel', /buildTunnel@gardenrooms\.js/, "a ladder's rails run on 27 cm past the hatch's frame it climbs through, to step off by (gardenrooms.js)"],
   ['bl_mags', /buildMags@archrooms\.js/, "a ladder's rails run on 18 cm past the hatch's frame it climbs through, to step off by (archrooms.js)"],
-  ['zeelich', /rodT@zeelife\.js:112 < buildZeelichLife@zeelife\.js:345/, "the watch house's ladder (zeelife.js:345): its rails run on 0.6 m past the roof's edge to step off by and pass the cornice's lip; minor, left for the street's owner (SIGNFACE-512.md)"],
 ];
 
 const { browser, page } = await launch({ width: 640, height: 360 });

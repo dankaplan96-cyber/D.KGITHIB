@@ -125,7 +125,7 @@ Nothing that blocks movement changed. No draw calls were added: the same meshes 
 - Room wall strips (`interiors.js` shell wallRun) where a locker or gallery is set against the wall. They are part of the wall, not poles under a cover.
 - The core racks in Bù's hall: the uprights stand 23 cm above the top shelf, as a rack's do.
 - Ladder rails in Ballastra's tunnel and magazine rooms: they run 27 cm and 18 cm past the hatch frame, so the player has something to step off by.
-- The ladder on the Zeelich watch house (`zeelife.js:345`; the KNOWN matches that call only): the rails run 0.6 m past the roof edge and pass 65 cm through the cornice's lip. This was classified from source with no picture taken. It is left for the street's owner and still to fix.
+- The ladder on the Zeelich watch house (`zeelife.js:347`): **fixed 6.12** under the same switch (`?pole512=old`). Its top rested 5 cm off the wall, so the rails ran 65 cm up through the cornice's 25 cm lip; it now leans on the lip (top 0.34 m off the wall). Its KNOWN entry was removed from `tests/pole512.mjs`: default PASS (0), `?pole512=old` FAIL (31, the ladder's 2 rails among them). Picture: `captures/pole-512-ladder/sheet.jpg` (close view, before | after). Automated runtime only (SwiftShader).
 
 ## Results
 
