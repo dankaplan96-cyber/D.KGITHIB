@@ -227,6 +227,15 @@ export function citadelRoster(game) {
         ...(W.well && !stopCut203('tibbo_well') ? [D('tibbo_well', W.well.x - 2.2, W.well.z - 1.8, { a: A(W.well.x - 2.2, W.well.z - 1.8, W.well.x, W.well.z), dur: [6, 9] })] : []),
       ] }];
     })(),
+    // the old woman: two benches by the lane's middle and what she sees from each (Citadel's coordinates: brought back on
+    // 29.11 into Zeelich's roster by mistake, where its offset put her stops in the air west of the island and she stood on
+    // the cloud sea below it: a tester, itch 5.12)
+    { id: 'ume', char: 'lharElder', tint: '#ffffff', speed: 0.75, start: 0, color: '#c8a0f0', stops: ok([
+      bench('ume_b1', -34.6, 43.6, [30, 46]),
+      look('ume_look', -41.0, 38.5, -44, 33, [6, 10]),
+      bench('ume_b2', -43.3, 43.4, [30, 46]),
+      look('ume_pump', -46.6, 56.4, -43, 64, [6, 10]),
+    ]) },
   ];
   return R;
 }
@@ -251,12 +260,6 @@ export function zeelichRoster(game) {
   const ok = (a) => a.filter(Boolean);
   return [
     // an Esmer woman: from her door to the stall (a basket from there), a dip of the hand in the fountain, a bench
-    { id: 'ume', char: 'lharElder', tint: '#ffffff', speed: 0.75, start: 0, color: '#c8a0f0', stops: ok([
-      bench('ume_b1', -34.6, 43.6, [30, 46]),
-      look('ume_look', -41.0, 38.5, -44, 33, [6, 10]),
-      bench('ume_b2', -43.3, 43.4, [30, 46]),
-      look('ume_pump', -46.6, 56.4, -43, 64, [6, 10]),
-    ]) },
     { id: 'ilo', char: 'keeper', tint: '#ffffff', speed: 1.1, start: 1, color: '#f0b0d0', stops: ok([
       home('ilo_home', -38.5, 7.2, [14, 22]),
       look('ilo_stall', -26.6, 7.2, -26, 9, [7, 10], { act: 'browse', carry: 'basket' }),
