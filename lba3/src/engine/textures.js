@@ -60,6 +60,12 @@ function blotches(x, size, r, n, colors, rmin, rmax, alpha) {
 
 const LAYOUT = {};   // (WALL-NORMALS: the layouts the wall generators drew, by texture name)
 
+// MORTAR512 (a tester, itch 5.12: "the black lines between the stones are too dark and steal the focus"): the joints a
+// quarter of the way nearer their stones' tone — the paving's, the rubble walls', the houses' rubble and the fortress
+// masonry's bed — and their ambient-occlusion shade softer (0.58 → 0.70; the dressed stone's 0.70 → 0.80). The stones
+// themselves as before. ?mortar512=old: as before
+const MORTAR512 = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('mortar512') !== 'old'; } catch { return true; } })();
+const MO = (oldC, newC) => (MORTAR512 ? newC : oldC);
 export function makeTextures() {
   const T = {};
   const S = 256;
@@ -196,7 +202,7 @@ export function makeTextures() {
   {
     const N = 512, ROWS = 10, PER = 5;
     const [c, x] = canvas(N); const r = rng(15);
-    x.fillStyle = '#4a4640'; x.fillRect(0, 0, N, N);
+    x.fillStyle = MO('#4a4640', '#635d55'); x.fillRect(0, 0, N, N);
     const rh = N / ROWS, bw = N / PER, gap = 3;
     for (let j = 0; j < ROWS; j++) {
       const off = (j % 2) * bw / 2 + (r() - 0.5) * 6;
@@ -436,8 +442,8 @@ function islandTextures(T) {
   // (P42, the user 22.11: the houses' walls lighter, LBA2's tone. `rubbleHouse` is the houses' own: LBA2's house rubble,
   //  seen from the play camera in lba2remake, is pale whitish-grey stones packed close in thin dark joints, where ours
   //  read dark blue-grey on the shaded fronts. Paler stones, packed closer; the embankments and walls keep `rubble`)
-  for (const [key, o] of [['rubble', { mortar: '#5c5550', tries: 900, max: 90, gap: 0.62, grow: 1, base: 136, span: 60, hi: 70, lo: 60 }],
-    ['rubbleHouse', { mortar: '#58524e', tries: 1600, max: 130, gap: 0.45, grow: 1.12, base: 212, span: 38, hi: 40, lo: 46 }]]) {
+  for (const [key, o] of [['rubble', { mortar: MO('#5c5550', '#6f6862'), tries: 900, max: 90, gap: 0.62, grow: 1, base: 136, span: 60, hi: 70, lo: 60 }],
+    ['rubbleHouse', { mortar: MO('#58524e', '#7a736b'), tries: 1600, max: 130, gap: 0.45, grow: 1.12, base: 212, span: 38, hi: 40, lo: 46 }]]) {
     const N = 256;
     const [c, x] = canvas(N); const r = rng(102);
     // (GFX-LOOK-2: the mortar #3e3a3a → #5c5550: with ~40 % of the tile mortar the wall averaged a dark grey, so the
@@ -574,7 +580,7 @@ function islandTextures(T) {
   // Funfrock's fortress masonry: big grey-blue ashlar blocks, weathered
   {
     const [c, x] = canvas(S); const r = rng(109);
-    x.fillStyle = '#4a4f58'; x.fillRect(0, 0, S, S);
+    x.fillStyle = MO('#4a4f58', '#5f6570'); x.fillRect(0, 0, S, S);
     const rows = 5, rh = S / rows, blocks = [], cracks = [];
     LAYOUT.fortStone = { kind: 'blocks', N: S, rh, blocks, cracks };   // (WALL-NORMALS: the same blocks and cracks)
     for (let j = 0; j < rows; j++) {
@@ -832,7 +838,7 @@ function normalTexture(name) {
   // there and the sunlit side is as the normal map makes it. Low in the mortar, 1 on a stone's or block's face.
   {
     const [ca, xa] = canvas(N), ia = xa.createImageData(N, N), A = ia.data;
-    const aoMin = L.kind === 'blocks2' ? 0.7 : 0.58;   // (the dressed stone's joints: a softer shade)
+    const aoMin = L.kind === 'blocks2' ? MO(0.7, 0.8) : MO(0.58, 0.7);   // (the dressed stone's joints: a softer shade)
     const lo = L.kind === 'rubble' ? 0.42 : L.kind === 'ribs' ? -0.4 : 0.68, hi = L.kind === 'rubble' ? 0.78 : L.kind === 'ribs' ? 0.9 : 0.86;   // (height: the mortar's, a face's; ribs: the troughs only a shade darker)
     for (let y = 0; y < N; y++) for (let xx = 0; xx < N; xx++) {
       const e = Math.min(1, Math.max(0, (h(xx, y) - lo) / (hi - lo))), v = aoMin + (1 - aoMin) * e * e * (3 - 2 * e);
