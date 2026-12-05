@@ -1399,7 +1399,7 @@ export function createCharacter(lookName, overrides = {}) {
   const recolor = onlyColours && Object.keys(overrides).length ? dressMap(LOOKS[lookName] || LOOKS.twinsen, overrides) : null;
   // (CLOTHES-177: a changed look's recoloured model reads its materials (CHARS-168 classify) from the colours it was baked in,
   //  not the new ones; every other look as before)
-  if (poly) { const r = polyCharacter({ ...L, poly: polyName, recolor, ...(CLOTHES177.on && recolor && C177[lookName] ? { bakedLook: LOOKS[lookName] } : {}) }, def, poly); r.faceKind = polyName; return r; }   // (FACE-ACT: the face's own versions of the expressions, rig.js FACES_BY)
+  if (poly) { const r = polyCharacter({ ...L, poly: polyName, recolor, ...(CLOTHES177.on && recolor && C177[lookName] ? { bakedLook: LOOKS[lookName] } : {}) }, def, poly); r.faceKind = polyName.split('_')[0]; return r; }   // (FACE-ACT: the face's own versions of the expressions, rig.js FACES_BY)
   const { mesh, bones } = buildSculpted(def);
   const root = new THREE.Group();
   root.add(mesh);

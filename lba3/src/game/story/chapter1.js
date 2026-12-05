@@ -300,6 +300,32 @@ export class Chapter1 extends ChapterBase {
     return false;
   }
 
+  // FACE-ACT-2 (the user's facial-acting brief: "Vesk confronted with evidence: let him finish listening. His smile
+  // settles, his eyes go to the evidence, and only then does he answer. Avoid the obvious villain scowl; the player should
+  // still understand why people trust him"). Zoé quotes the evacuation plan at him ("Ship capacity: 30%"?): his public
+  // smile as she calls his name settles into listening as he hears what she read, his eyes drop to her hands (the plan she
+  // quotes from) and come back to her face, and only then does he answer — composed, a little tight on "You weren't meant
+  // to read that", measured regret on "perhaps it's better this way". His own face versions (rig.js VERSIONS.vesk) keep
+  // his later lines composed, never the drawn-brow glare. `?acting=old`: none of it
+  confBeat(key) {
+    const g = this.game, vesk = this.npc('vesk'), zoe = this.npc('zoe');
+    if (!vesk?.rig?.setFace || !zoe) return;
+    const V = vesk.rig;
+    if (V.lookAt) V.lookAt = null;
+    if (key === 'c1_conf_zoe1') g.lineBeat = () => {
+      V.setFace('pleased', 0.6, 12);
+      g.beatAt(1.3, () => V.setFace('attentive', 1, 12));
+      g.beatAt(2.0, () => { V.gazeAt = g.headOf(zoe, 0.5); V.gazeT = 1.4; });
+      g.beatAt(2.25, () => { V.lookAt = g.headOf(zoe, 0.5); });   // (the head after the eyes: at the talk camera's size the glance alone hardly shows)
+      g.beatAt(3.3, () => { V.lookAt = null; V.gazeAt = g.headOf(zoe); V.gazeT = 4; });
+    };
+    else if (key === 'c1_conf_vesk1') g.lineBeat = () => {
+      V.setFace('attentive', 1, 12); V.gazeAt = g.headOf(zoe); V.gazeT = 6;
+      g.beatAt(1.9, () => V.setFace('annoyed', 0.7, 3));
+      g.beatAt(3.9, () => V.setFace('uncertain', 0.8, 6));
+    };
+  }
+
   talk(npc) {
     const g = this.game, f = this.f;
     const id = npc.def.id;
@@ -327,7 +353,7 @@ export class Chapter1 extends ChapterBase {
         if (!f.c1_tour) return c([['vesk', 'c1_vesk_tour1'], ['vesk', 'c1_vesk_tour1b'], ['hero', 'c1_tw_tour1b'], ['hero', 'c1_tw_tour1'], ['vesk', 'c1_vesk_tour2'], ['hero', 'c1_tw_tour2'], ...(strip ? [['hero', 'ct_tw_strip'], ['vesk', 'ct_vesk_strip']] : []), ['vesk', 'c1_vesk_tour3']], () => {
           f.c1_tour = true; f.c1_needZoe = true; this.story.refreshCast(); g.updateObjective(); g.save(false);
         });
-        if (f.c1_zoeDone && !f.c1_veskGone) return c([['zoe', 'c1_conf_zoe1'], ['vesk', 'c1_conf_vesk1'], ['hero', 'c1_conf_tw1'], ['vesk', 'c1_conf_vesk2'], ['zoe', 'c1_conf_zoe2'], ['vesk', 'c1_conf_vesk3'], ['hero', 'c1_conf_tw2'], ['vesk', 'c1_conf_vesk4']], () => this.veskLeaves());
+        if (f.c1_zoeDone && !f.c1_veskGone) { this.chain([['zoe', 'c1_conf_zoe1'], ['vesk', 'c1_conf_vesk1'], ['hero', 'c1_conf_tw1'], ['vesk', 'c1_conf_vesk2'], ['zoe', 'c1_conf_zoe2'], ['vesk', 'c1_conf_vesk3'], ['hero', 'c1_conf_tw2'], ['vesk', 'c1_conf_vesk4']], () => this.veskLeaves(), (i, w, key) => this.confBeat(key)); return true; }
         return c([['vesk', 'c1_vesk_busy']]);
       case 'worker': return c([['worker', f.c1_water ? 'c1_worker_2' : 'c1_worker_1']]);
       case 'guard': return c([['guard', f.c1_water ? 'c1_guard_2' : 'c1_guard_1']]);

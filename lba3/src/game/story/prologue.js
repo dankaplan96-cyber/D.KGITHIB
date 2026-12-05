@@ -558,8 +558,9 @@ export class Prologue extends ChapterBase {
             const near = (id) => { const n = this.speaker(id); return n?.present && n.distTo(h) < 9; };
             const lines = [['hero', 'pr_well_stuck'], ...(P206 ? [['hero', 'p206_lid_squeak']] : []), ...(near('gilbert') ? [['gilbert', 'pr_gil_kick']] : []), ...(near('gilbert') && near('mira') ? [['mira', 'pr_mira_kick']] : [])];
             // (INTERACT-PICK, P115 (6): the keys come with Gilbert's "Give it a good kick", not 10 s later after the talk)
-            const keys = (i, id, key) => { if (key === 'pr_gil_kick' && g.tutorial?.tips) g.hud.toast(P206 ? 'p206_nudge_kick' : 'pr_nudge_kick', { b: g.hud.kref('b3'), k: g.hud.kref('interact') }, 4200); };
-            this.chain(lines, () => { g.updateObjective(); g.save(false); }, keys);
+            const mira = lines.some(([w]) => w === 'mira');
+            const keys = (i, id, key) => { if (mira) this.kickBeat(key); if (key === 'pr_gil_kick' && g.tutorial?.tips) g.hud.toast(P206 ? 'p206_nudge_kick' : 'pr_nudge_kick', { b: g.hud.kref('b3'), k: g.hud.kref('interact') }, 4200); };
+            this.chain(lines, () => { if (mira) this.kickAfter(); g.updateObjective(); g.save(false); }, keys);
             return true;
           }
           // (PUZZLES-206: pulled again, the same hinge squeaks: the clue can always be had again)
@@ -663,6 +664,38 @@ export class Prologue extends ChapterBase {
     this.chain([[id, t(key) !== key ? key : 'idle_generic']]);
   }
 
+  // FACE-ACT-2 (the user's facial-acting brief: "an ordinary resident: after hearing something absurd, let them hold
+  // Twinsen's gaze for a beat and return to their work. A small reaction can carry the joke"). Mira, chatting with Gilbert
+  // by the well, hears his cure for everything ("Give it a good kick. That's how I fix everything"): as he gets to it her
+  // eyes go to Twinsen, then her head, dry; she says her line to Twinsen, not to Gilbert, who takes it as agreement;
+  // after it she holds Twinsen's gaze a beat more, her eyes go back to Gilbert first, her head after, a flicker of
+  // amusement, and she is back at her chat with him (kickAfter). Directed in time by main.js lineBeat/beatAt; `?acting=old`:
+  // none of it
+  kickBeat(key) {
+    const g = this.game, mira = this.speaker('mira'), gil = this.speaker('gilbert'), h = g.hero;
+    if (!mira?.rig?.setFace || !gil) return;
+    const M = mira.rig;
+    if (key === 'pr_gil_kick') g.lineBeat = () => {
+      M.setFace('neutral');
+      g.beatAt(2.3, () => { M.gazeAt = g.headOf(h); M.gazeT = 3; M.setFace('skeptical', 0.55, 12); });
+      g.beatAt(2.75, () => { mira.listenTo = h; });
+    };
+    else if (key === 'pr_mira_kick') g.lineBeat = () => {
+      M.setFace('skeptical', 0.9, 12); M.gazeAt = g.headOf(h); M.gazeT = 8;
+      gil.rig?.setFace?.('pleased', 0.6, 5);
+    };
+  }
+  kickAfter() {
+    const g = this.game, mira = this.speaker('mira'), gil = this.speaker('gilbert'), h = g.hero;
+    if (!ACT || !mira?.rig?.setFace || !gil) return;
+    const M = mira.rig;
+    mira.listenTo = h; M.gazeAt = g.headOf(h); M.gazeT = 2;
+    // (kept through a next line: talked to again at once, she would otherwise stay turned to Twinsen)
+    g.beatAt(1.2, () => { M.gazeAt = g.headOf(gil); M.gazeT = 2.5; }, true);
+    g.beatAt(1.5, () => { if (mira.listenTo === h) mira.listenTo = gil; M.setFace('amused', 0.4, 1.8); }, true);
+    g.beatAt(3.2, () => { if (mira.listenTo === gil) mira.listenTo = null; }, true);
+  }
+
   talk(npc) {
     const g = this.game, f = this.f, h = g.hero;
     const id = npc.def.id;
@@ -702,7 +735,7 @@ export class Prologue extends ChapterBase {
         }
         // (PUZZLES-206: asked again, or after a kick in the wrong place, Gilbert says where: the one that complains)
         if (f.pr_lidStuck && !f.pr_lidOpen && P206 && (f.p206_gilAsk || f.p206_lidMiss)) return c([['gilbert', 'p206_gil_hinge']]);
-        if (f.pr_lidStuck && !f.pr_lidOpen) return c([['gilbert', 'pr_gil_kick'], ['mira', 'pr_mira_kick']], () => { if (P206) f.p206_gilAsk = true; });
+        if (f.pr_lidStuck && !f.pr_lidOpen) { this.chain([['gilbert', 'pr_gil_kick'], ['mira', 'pr_mira_kick']], () => { this.kickAfter(); if (P206) f.p206_gilAsk = true; }, (i, w, key) => this.kickBeat(key)); return true; }
         return c([[id, id === 'gilbert' ? 'pr_gil_wait' : 'pr_mira_wait']]);
       case 'xil':
         if (f.rope) return c([['xil', 'pr_xil_after']]);
