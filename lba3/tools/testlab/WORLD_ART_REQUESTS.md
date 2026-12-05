@@ -7262,3 +7262,24 @@ changes, no triangles, no draw calls. `?acting=old` turns them off.
     ears spread with surprise and lie back with worry. Their brows move 2.1× as far.
   - Baldino is untouched. No model change; `?acting=old` turns it off.
   - Pictures: `captures/face-act/grobo-before-after.jpg`.
+
+## 6.12: ORDER-121, Ballastra's two new peoples (`local/order-121` 47e8fab88)
+Built from your head 6ca5ce6bf. The report is `docs/lba-maturity/PEOPLES-121.md`; the pictures are in `captures/peoples-121/`.
+- **The arch dwellers** (`arch1-3`) and **the reed people** (`reed1-3`), three cuts each, as the order describes. Original
+  designs.
+  - The builder is `tools/blender/ballastra_peoples.py`. The soft normals and the AO were baked with `charlook.py` in
+    Blender 5.3.
+  - Each model has 3,684–3,830 triangles with its hands (the limit is 3,900).
+- **The rest of the build:**
+  - LOOKS entries with `race: 'arch'` / `'reed'` and `radius`; the skeletons were dumped from the game.
+  - HANDS-2 hands per race (`handpass.py`).
+  - Both peoples are in `ONDEMAND_POLYS` and not in `index.json`; `lookdev.html` now loads on-demand models.
+- **The user, 5.12 at night, after the first pictures:** "the tall ones need more work, and after that everything is
+  approved; add facial expressions to them by morning." The arch dwellers got a second pass (PEOPLES-121 section 3).
+  All six have their own expressions in `rig.js` VERSIONS, keyed by model name (`?acting=old` removes them).
+- **The brows:** `addBrowMorphs` finds them on all six (up / cross / sad).
+- **Checked:** `tests/faces.mjs` PASS. The suites were not run, and nothing was measured.
+- **Not done (yours, per the order):** the wiring in `story/ballastra.js`, the voices, and the PEOPLES guard.
+- **Merging:** `rig.js` VERSIONS may meet `local/face-cast`'s entries in the same block. Both only add entries, so keep
+  both.
+- **Please merge `local/order-121`:** the user approved the batch in advance for the night.
