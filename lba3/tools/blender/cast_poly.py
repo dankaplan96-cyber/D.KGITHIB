@@ -18,6 +18,9 @@ from lbapoly import Builder, Part, box, disc, hand_detail, loft, lerp, mouth_len
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else [a for a in sys.argv[1:] if not a.endswith('.py')]   # (JOINTS-BLENDER: also run inside Blender, its own args before '--')
 SKEL, OUTDIR = args[0], args[1]
 ONLY = args[2:]
+# ORDER-120 (testers 5.12: "the hands are detached, he looks frightened"): a Grobo's hand a big mitt (1.35×), a larger iris and
+# pupil, the upper lid a little lower over the iris, the brows relaxed. GROBO120_OLD=1 builds them as before.
+G120 = not os.environ.get('GROBO120_OLD')
 ALL = json.load(open(SKEL))
 
 # Twinsen's head, horizontal sections (fractions of his height; front centre → side → back centre).
@@ -1154,7 +1157,7 @@ def build(name):
             tube(b.P('fore' + s, sleeve, 'el' + s, 50), el, wrist, ra * (0.85 if gown else 1), ra * (0.8 if gown else 1.08), 8)  # (sleeves widen a little toward the cuff)
         if not gown and not rolled:
             tube(b.P('cuff' + s, trim, 'el' + s, 40), lerp(el, hd, 0.72), lerp(el, hd, 0.86), ra * 1.12, ra * 1.12, 8)
-        hr = (0.075 if grobo else 0.05) * (0.9 if kid else 1) * (L.get('handS') or 1)
+        hr = (0.075 if grobo else 0.05) * (0.9 if kid else 1) * (L.get('handS') or 1) * (1.35 if grobo and G120 else 1)
         # the hand: LBA2's ball, hanging just out of the cuff
         ax = [hd[i] - wrist[i] for i in range(3)]
         al = math.sqrt(sum(c * c for c in ax)) or 1
@@ -1195,7 +1198,7 @@ def build(name):
     # the lid line's colour: the hair's where it is dark, else a deep shade of the skin / fur (grey and white hair reads as a lash)
     lidcol = (hair if lum(hair) < 0.35 else shade(skin, 0.42)) if race == 'quetch' else shade(skin, 0.35 if lum(skin) > 0.4 else 0.6)
 
-    def eyes_on(front, ey, ex, size, color, white='#e4e0f0'):
+    def eyes_on(front, ey, ex, size, color, white='#e4e0f0', calm=False):
         # flat diamonds on a face whose surface depth is front(x, y)
         lidc = L.get('lidColor') or lidcol
 
@@ -1206,11 +1209,13 @@ def build(name):
             ts = [2 * math.pi * k / 10 for k in range(10)]
             # almond white (outer corner a touch higher), a round iris looking slightly inward, the pupil, the upper lid
             wq = [on(w * math.cos(t), h * math.sin(t) + sx * h * 0.12 * math.cos(t)) for t in ts]
-            ic, ir = sx * -w * 0.08, h * 0.78
+            ic, ir = sx * -w * 0.08, h * (0.95 if calm else 0.78)   # (ORDER-120 calm: the iris 1.22×, the pupil 1.41×: no small dot in a big white)
             iq = [on(ic + ir * math.cos(t), ir * math.sin(t), 0.0012) for t in ts]
-            pq = [on(ic + ir * 0.45 * math.cos(t), ir * 0.45 * math.sin(t), 0.0022) for t in ts[::1][:10]]
-            lid = [on(-w * 1.05, h * 0.15, 0.0028), on(-w * 0.5, h * 1.02, 0.0028), on(0, h * 1.18, 0.0028), on(w * 0.5, h * 1.08, 0.0028), on(w * 1.08, h * 0.45, 0.0028),
-                   on(w * 1.0, h * 0.75, 0.0028), on(w * 0.5, h * 1.4, 0.0028), on(0, h * 1.5, 0.0028), on(-w * 0.5, h * 1.34, 0.0028), on(-w * 1.0, h * 0.42, 0.0028)]
+            pk_ = 0.52 if calm else 0.45
+            pq = [on(ic + ir * pk_ * math.cos(t), ir * pk_ * math.sin(t), 0.0022) for t in ts[::1][:10]]
+            ld_ = h * 0.46 if calm else 0.0   # (ORDER-120 calm: the upper lid lower, over the iris's top: an easy look, not a stare)
+            lid = [on(-w * 1.05, h * 0.15 - ld_ * 0.5, 0.0028), on(-w * 0.5, h * 1.02 - ld_, 0.0028), on(0, h * 1.18 - ld_, 0.0028), on(w * 0.5, h * 1.08 - ld_, 0.0028), on(w * 1.08, h * 0.45 - ld_ * 0.5, 0.0028),
+                   on(w * 1.0, h * 0.75 - ld_ * 0.5, 0.0028), on(w * 0.5, h * 1.4 - ld_ * 0.6, 0.0028), on(0, h * 1.5 - ld_ * 0.6, 0.0028), on(-w * 0.5, h * 1.34 - ld_ * 0.6, 0.0028), on(-w * 1.0, h * 0.42 - ld_ * 0.5, 0.0028)]
             quads = [(wq, white), (iq, color), (pq, '#141820')]
             if L.get('lashes') or cp.get('lashes'):   # (CAST-POLISH) a flick at the outer corner of the lid
                 fl_ = [on(sx * w * 0.9, h * 0.55, 0.003), on(sx * w * 1.32, h * 1.15, 0.003), on(sx * w * 0.62, h * 0.95, 0.003)]
@@ -1786,7 +1791,7 @@ def build(name):
             b.P('earIn', L.get('earIn') or '#c8a0a8', head_w, 40).add([pl(u * 0.74, v * 0.74 - R * 0.02, 0.0215) for u, v in outline], [flip(list(range(n_)))])
         front = lambda x, y: c[2] + R * 1.08 * math.sqrt(max(0.05, 1 - (x / R) ** 2 - ((y - c[1]) / (R * 0.92)) ** 2))
         es_ = R * 0.15 * cp.get('eyeS', 1.0) * (L.get('eyeS') or 1.0)   # (CHARS-175 eyeS: a Grobo's bigger, friendlier eyes)
-        eyes_on(front, c[1] + R * 0.3, R * 0.36, es_, eyec)
+        eyes_on(front, c[1] + R * 0.3, R * 0.36, es_, eyec, calm=G120)
         # CAST-POLISH: heavy brows (a Grobo's are a ridge of its skin, darker), a wide mouth on the muzzle that flanks the trunk
         # (its own mesh: it talks); (the trunk's rounded tip and wrinkles are trunk_loft's since TRUNK-1)
         if L.get('brows', True):
@@ -1794,7 +1799,7 @@ def build(name):
             if os.environ.get('GBROW_OLD'):
                 brow_strips(b.P('brows', cp.get('browCol') or shade(skin, 0.6), head_w, 30), front, c[1] + R * 0.3, R * 0.36, es_ * 0.66, es_ * 0.36, cp.get('browS', 1.7), cp.get('browTilt', 0.0), cp.get('browArch', 0.0), 0.006)
             else:
-                brow_ridge(b.P('brows', cp.get('browCol') or shade(skin, 0.6), head_w, 55), front, c[1] + R * 0.3 + es_ * (1 - 1 / (L.get('eyeS') or 1.0)) * 0.4, R * 0.36, es_ * 0.66, es_ * 0.36, cp.get('browS', 1.7) * (L.get('browK') or 1.0), cp.get('browTilt', 0.0), cp.get('browArch', 0.0),0.0)
+                brow_ridge(b.P('brows', cp.get('browCol') or shade(skin, 0.6), head_w, 55), front, c[1] + R * 0.3 + es_ * (1 - 1 / (L.get('eyeS') or 1.0)) * 0.4, R * 0.36, es_ * 0.66, es_ * 0.36, cp.get('browS', 1.7) * (L.get('browK') or 1.0), cp.get('browTilt', 0.0) * (0.5 if G120 else 1), cp.get('browArch', 0.0) * (0.5 if G120 else 1), 0.0, drop=es_ * 0.22 if G120 else 0.0)   # (ORDER-120: relaxed, lower, less arched)
         mc_ = (0, c[1] - R * 0.35, c[2] + R * 0.62)
         mfront = lambda x, y: mc_[2] + R * 0.55 * 0.9 * math.sqrt(max(0.02, 1 - (x / (R * 0.55)) ** 2 - ((y - mc_[1]) / (R * 0.55 * 0.85)) ** 2))
         mhh = R * 0.08 * cp.get('mouthH', 1.0)

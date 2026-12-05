@@ -31,6 +31,11 @@ export const FACES = {
   annoyed: { up: 0, cross: 1, sad: 0, lid: 0.74, smile: -0.6, wide: 0.9, nod: -0.06, tilt: -0.07, bow: -0.03 },
 };
 FACES.urgent = FACES.determined; FACES.relieved = FACES.pleased;
+// ORDER-120 (testers 5.12: "the facial expressions are not clear enough"): a surprise of its own (the brows high, the eyes wide, the
+// mouth small), and the smile's and the frown's bend 1.45× (FACE120); the brows' morphs are 1.5× (characters.js addBrowMorphs).
+// `?grobo120=old`: as before
+export const FACE120 = !(typeof location !== 'undefined' && /[?&]grobo120=old\b/.test(location.search));
+FACES.surprised = FACE120 ? { up: 1.25, cross: 0, sad: 0.15, lid: 1.32, smile: 0.05, wide: 0.82, nod: -0.12, tilt: 0.05, bow: -0.06 } : FACES.curious;
 
 // P151: the face's depth under (x, y) in a talking mouth's surface grid (characters.js mouthSurf: the mouth's bone's frame,
 // about its pivot): bilinear; NaN off the face
@@ -496,7 +501,7 @@ export class Rig {
     u.sm = sm; u.sy = sy; u.sx = sx; u.dp = dp; u.th = th;
     const mesh = mo.children[0], P = mesh?.geometry.attributes.position;
     if (!P) return;
-    const a = P.array, b = u.base, hw = u.hw, amp = hw * 0.28 * sm / sy, G = u.surf, r = u.rest, cs = Math.cos(th), sn = Math.sin(th);
+    const a = P.array, b = u.base, hw = u.hw, amp = hw * (FACE120 ? 0.41 : 0.28) * sm / sy, G = u.surf, r = u.rest, cs = Math.cos(th), sn = Math.sin(th);
     for (let i = 0; i < a.length; i += 3) {
       const x = b[i] / hw; a[i + 1] = b[i + 1] + amp * x * x;
       if (!G) continue;

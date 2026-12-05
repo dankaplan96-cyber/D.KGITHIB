@@ -629,6 +629,11 @@ LOOKS.arthur = { ...LOOKS.arthur, headS: 1.04, ...ARTHUR175, castAs: 'arthur' };
 // spyglass in a loop at his left hip (cast_poly.py `neckerchief`, `spyglass`). `?arthur104=old`: as before
 // (assets/poly/arthur_a175.json).
 export const A104_OLD = typeof location !== 'undefined' && /[?&]arthur104=old\b/.test(location.search);
+// ORDER-120 (testers 5.12): six CHARS-175 Grobos rebuilt on the game's skeleton (their hands came out 19 cm under the cuff) with a
+// bigger hand, and every speaking Grobo with calmer eyes (a larger iris and pupil, the lid lower, the brows relaxed: cast_poly.py
+// G120). `?grobo120=old`: the models before (assets/poly/<name>_o120.json)
+export const G120_OLD = typeof location !== 'undefined' && /[?&]grobo120=old\b/.test(location.search);
+const G120_SET = new Set(['bram', 'desertTrader', 'doran', 'farmerC', 'farmerC_b', 'hesk_g', 'councilC', 'yorna', 'pim']);
 if (!A104_OLD) LOOKS.arthur = { ...LOOKS.arthur, collar: false, cp: { ...(LOOKS.arthur.cp || {}), neckerchief: '#b32b27', spyglass: true } };
 LOOKS.blTrader = { ...LOOKS.desertTrader, poly: 'desertTrader' };
 // P177: a Wannie in the open on Zeelich's surface wears the dark hood: the placements ask for it by this (story/chapter2.js)
@@ -1720,7 +1725,7 @@ function addBrowMorphs(geo, P, name) {
   if (idx.length < 6) return;
   let lo = Infinity, hi = 0;
   for (const v of idx) { const a = Math.abs(pos[v * 3]); lo = Math.min(lo, a); hi = Math.max(hi, a); }
-  const k = hi / 0.114, span = Math.max(1e-3, hi - lo), n = pos.length;
+  const k = hi / 0.114 * (G120_OLD ? 1 : 1.5), span = Math.max(1e-3, hi - lo), n = pos.length;   // (ORDER-120: the brows move 1.5× as far)
   // the skin under the brows: the front-most surface of the face's own triangles (the most common colour round the
   // brows) at a point (x, y); a moved brow keeps its height over it (moved down or in on a curved forehead it would
   // sink into the skin, moved up it would float)
@@ -2030,7 +2035,7 @@ export async function preloadCharacters() {
   let names = ['twinsen'];
   try { const r = await fetch('assets/poly/index.json'); if (r.ok) names = await r.json(); } catch { /* twinsen only */ }
   await Promise.all(names.map(async (n) => {
-    try { const r = await fetch(`assets/poly/${n}${A104_OLD && n === 'arthur' ? '_a175' : ''}.json`); if (r.ok) POLY[n] = await r.json(); } catch { /* falls back to the sculpt */ }
+    try { const r = await fetch(`assets/poly/${n}${A104_OLD && n === 'arthur' ? '_a175' : G120_OLD && G120_SET.has(n) ? '_o120' : ''}.json`); if (r.ok) POLY[n] = await r.json(); } catch { /* falls back to the sculpt */ }
   }));
   const sv = sleeveVariant();
   if (sv && POLY.twinsen) {
