@@ -637,7 +637,7 @@ export const G120_OLD = typeof location !== 'undefined' && /[?&]grobo120=old\b/.
 // face_act1.py: Zoé's brows wider and darker, her talking mouth opening further; the inside of both mouths shaded). With
 // `?acting=old` the models before (assets/poly/<name>_act0.json), and the acting's runtime parts as they were (rig.js ACT)
 export const ACT_OLD = typeof location !== 'undefined' && /[?&]acting=old\b/.test(location.search);
-const ACT_SET = new Set(['zoe', 'twinsen']);
+const ACT_SET = new Set(['zoe', 'twinsen', 'vesk']);   // (vesk: FACE-ACT-2's one-piece head, tools/blender/vesk_head_act2.py)
 const G120_SET = new Set(['bram', 'desertTrader', 'doran', 'farmerC', 'farmerC_b', 'hesk_g', 'councilC', 'yorna', 'pim']);
 if (!A104_OLD) LOOKS.arthur = { ...LOOKS.arthur, collar: false, cp: { ...(LOOKS.arthur.cp || {}), neckerchief: '#b32b27', spyglass: true } };
 LOOKS.blTrader = { ...LOOKS.desertTrader, poly: 'desertTrader' };

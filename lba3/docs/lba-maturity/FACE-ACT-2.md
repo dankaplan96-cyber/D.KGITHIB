@@ -121,14 +121,53 @@ features that carry his face:
 - **After:** they read: Arthur's and Gilbert's amused, Mira's dry skeptical, Vesk's composed annoyed. Baldino's feelings are
   in his head (bowed, thrown back, tilted); his mouth is mostly hidden under his trunk.
 
-## Performance
-- **Nothing new is drawn:** no new draw call, light, texture or model.
-- **The beat runner** costs nothing when no beat is pending, and a beat is a handful of steps.
-- **Frame times:** not measured yet. The user's rule is measurements last, never while they play. The crowded street and the
-  two-person talk, before and after, are still to be timed.
+## 6. Vesk's face, one piece (`tools/blender/vesk_head_act2.py`)
+**The user, 5.12, on his close-up:** the join of Vesk's face needs work; he is a main character.
+- **The cause:** his head was two shapes, a coarse egg (12 sides) and the long sharp chin, a cone (8 sides) pushed into
+  it. Where their facets crossed, a saw-toothed ridge ran across his face under the nose and read as a broken plate. P151
+  (27.11, "the face sits as a separate plate") had only pushed the cone further into the egg, so the crossing stayed.
+- **The fix:** one surface from the chin's tip to the crown (14 sides, smooth-shaded), with no crossing anywhere.
+  - The egg above the cheeks is the same ellipsoid, so the eyes, the brows, the monocle, the nose and the ears sit where
+    they did.
+  - Below, the rings narrow and come forward into the chin along the old silhouette; its underside is rounded where the
+    cone stood out of the egg's bottom.
+  - The talking mouth is set onto the new surface (it moved 0.6 mm).
+- **Run on the shipped model**, as `face_act1.py` and `tools/vesk-face.mjs` did; nothing else of him is touched.
+- **Triangles:** 1890 → 2084 (+10 %, within the +15 % rule). Still one mesh, no new draw.
+- **The switch:** `?acting=old` loads `vesk_act0.json`, the old head.
+- **Seen in the game** (`vesk-head-before-after.jpg`, before on top; `vesk-face-close.jpg`): from the front, at
+  three-quarters, from the side and three-quarters from the other side, talking, and three faces. The ridge is gone in
+  every view; he is still the narrow egg with the long chin.
+
+## Performance (measured 5.12, after the user said to)
+- **The setup:**
+  - the desktop machine's GTX 1050, Chrome (ANGLE D3D11), 1366 × 768, High, quality fixed, full resolution;
+  - the same build, `?acting=old` against the default;
+  - each scene twice, old and new alternating, a 20 s window each (1200 frames), from the game's own instruments.
+- **Not available:** Chrome gives no GPU timer on this machine (`EXT_disjoint_timer_query` is off, even with the flags). The
+  GPU's load is from `nvidia-smi`, once a second.
+- **The two scenes:**
+  - the crowded street: the Citadel square at the start of a new game, its residents about, the camera still;
+  - the talk: Vesk's confrontation (Zoé, Vesk, Twinsen), during the dialogue.
+- **This run was before Vesk's new head.** His head adds 194 triangles, on one character.
+
+| Scene | | Frame p50 / p95 (ms) | CPU sim p50 / p95 | CPU render p50 / p95 | CPU work p50 / p95 | GPU load mean / p95 | Draw calls |
+|---|---|---|---|---|---|---|---|
+| Street | before (2 runs) | 16.7 / 16.9 | 3.2 / 4.5 · 2.9 / 4.1 | 4.9 / 7.5 · 5.0 / 7.5 | 8.1 / 12.1 · 7.9 / 11.5 | 32 % / 33–34 % | 228 |
+| Street | after (2 runs) | 16.7 / 16.9 | 2.8 / 4.1 · 2.8 / 4.2 | 4.9 / 7.5 · 5.1 / 8.0 | 7.7 / 11.4 · 7.9 / 12.0 | 32 % / 34–35 % | 228–229 |
+| Talk | before (2 runs) | 16.7 / 16.8–16.9 | 2.2 / 3.3 · 2.4 / 3.6 | 4.1 / 6.6 · 5.2 / 7.5 | 6.3 / 9.7 · 7.6 / 10.9 | 30 % / 34–37 % | 182–184 |
+| Talk | after (2 runs) | 16.7 / 16.8–16.9 | 2.1 / 3.3 · 2.5 / 4.0 | 4.1 / 6.3 · 4.2 / 7.8 | 6.2 / 9.5 · 6.8 / 11.7 | 30 % / 34–36 % | 184 |
+
+- **What it shows:**
+  - Every run held a locked 60 fps.
+  - The CPU per frame and the GPU's load are the same before and after, within the runs' own spread (the two "before"
+    talks differ by 1.3 ms between themselves).
+  - Nothing new is drawn: no new draw call, light or texture.
+  - The beat runner costs nothing when no beat is pending.
+- **Not measured:** Vega 8 and the UHD 630.
 
 ## Not done
-- **Frame times** (above).
+- **GPU time per frame:** no timer in Chrome here (above: the GPU's load instead).
 - **A visible paper** for the evidence: not added; it can be, if wanted.
 - **A before/after clip of these two scenes:** these were checked with frames and logs. The kitchen clips are stage 1's.
 - **The rest of the recurring cast** (Doran, the council, the Zeelich people): the shared set and the stage-1 strengthening
