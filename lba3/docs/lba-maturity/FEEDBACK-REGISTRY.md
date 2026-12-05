@@ -42,11 +42,11 @@ Evidence: automated runtime only (SwiftShader). Nobody played these checks; no r
 
 | Status | Rows |
 |---|---|
-| FIXED+GUARDED | 76 |
+| FIXED+GUARDED | 77 (row 101 by SIGNFACE-512) |
 | FIXED-NOT-GUARDED | 17 |
 | USER-DECIDED-KEEP | 8 |
 | in SWEEP-318 | 5 |
-| SPOT-NEEDS-GENERALISING | 2 (rows 100, 101), plus 2 rows that are fixed and carry it as a second status (64, 77); rows 46, 56 and 84 generalised by GEN-323 (P-A) |
+| SPOT-NEEDS-GENERALISING | 1 (row 100; row 101 generalised by SIGNFACE-512), plus 2 rows that are fixed and carry it as a second status (64, 77); rows 46, 56 and 84 generalised by GEN-323 (P-A) |
 | OPEN | 1 (row 75, the robe's blue glow) |
 
 Many of the FIXED-NOT-GUARDED rows are looks or sounds, which need eyes or ears rather than a script.
@@ -169,7 +169,7 @@ Many of the FIXED-NOT-GUARDED rows are looks or sounds, which need eyes or ears 
 | 98 | 2.12 · Marek | An invisible wall in the harbour: "moving forward I'm stuck; a jump gets me over" | `src/game/island.js:769` (`?harbour304=old`): the wall top as a floor at the land's level | SPOT; **generalised as a detector here** (feedback-guard TROUGH: every standable brick's edge where the land is a step up and his move refuses it) | **feedback-guard TROUGH**, in every outdoor chapter's area within 260 m. Re-proved: with `QUERY=harbour304=old` chapter 2 FAILS at the trading house's south face, (-116.57, 52.55) and (-115.55, 52.55), wall top 1.62 against land 1.80; with the defaults it passes in chapters 2-13 | FIXED+GUARDED (the detector is the generalisation; nothing else found) |
 | 99 | 2.12 · user | A thin fence round the whole area | `src/game/island.js:826` (`?fence305=old`) | SPOT | none | FIXED-NOT-GUARDED (a look, nothing to regress) |
 | 100 | 2.12 · found by the harbour worker | A black band under the platform | `src/game/island.js:803` (`?wall306=old`): the face moved out over the bank | SPOT | none | SPOT-NEEDS-GENERALISING: plan P-D |
-| 101 | 2.12 · Marek | Nell's chalk board shows its back to the quay | `src/game/story/wave5.js:58` (`?easel304=old`) | SPOT | none | SPOT-NEEDS-GENERALISING: plan P-E |
+| 101 | 2.12 · Marek | Nell's chalk board shows its back to the quay | `src/game/story/wave5.js:58` (`?easel304=old`); made general by SIGNFACE-512 (`docs/lba-maturity/SIGNFACE-512.md`): boards on their posts carry their face on both sides (`travel.js` boardMesh, `props.js` streetNoticeBoard), the baggage hall's board faces the hall (`baggage.js`) (`?signface512=old`) | GAME-WIDE (every built area's boards; Ballastra and p68 not in the census) | `signface512.mjs` 4/4, re-proved: FAIL under `?signface512=old` (4 boards), FAIL under `?easel304=old` (this row's easel) | FIXED+GUARDED |
 | 102 | 2.12 · Marek | Twinsen's pupils over the eyelid when facing a tall person | `src/engine/rig.js:477`, `src/game/characters.js:1785` (`?eyes304=old`) | GAME-WIDE (every rigged eye) | `tests/eyes304.mjs` (gaze fully up: the iris at or under its lid limit; `?eyes304=old` fails it), 4.12 | FIXED+GUARDED |
 | 103 | 2.12-3.12 · Marek, then the user | "The storefront awnings do not match the poles"; poles through the cloth; "for ALL elements of this kind" | AWNING-304 `src/game/town.js:19`; AWNING-317 `src/game/fittings.js:6` (`?awning317=old`) at every pole-meets-cover joint found | GAME-WIDE (the joints found) | `camcover.mjs` 12/12, `world-sense.mjs` 15/15: neither checks a pole through cloth | FIXED-NOT-GUARDED. Plan P-F |
 | 104 | 2.12 · Marek | The settings panel empty after a manual save | not reproduced; a safety net for an empty Settings | GAME-WIDE | **feedback-guard MENU** (Settings has its rows in every chapter) | FIXED+GUARDED (not reproduced) |
@@ -230,7 +230,8 @@ Many of the FIXED-NOT-GUARDED rows are looks or sounds, which need eyes or ears 
   - Detector: for every wall run built over the terrain, sample the terrain grid's last row inside its face. Fail
     where the bank stands out in front of the battered face.
   - It is a seen-surface question next to the overlap area, so it is left for after SWEEP-318.
-- **P-E: a board or sign showing its back to the way players come** (row 101).
+- **P-E: a board or sign showing its back to the way players come** (row 101). **Done in SIGNFACE-512**
+  (`?signface512=old`, `tests/signface512.mjs`, `docs/lba-maturity/SIGNFACE-512.md`). The plan as it was:
   - Detector: for every sign and notice board (WORLD-SENSE's `signcol` census), take the normal of its face and the
     nearest path or door. Fail when the face points away from it.
 - **P-F: a pole or brace through a cover** (row 103). AWNING-317 swept every joint it could find by hand.
