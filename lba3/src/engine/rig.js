@@ -113,8 +113,43 @@ const VERSIONS = {
     skeptical: { up: 0.25, cross: 0.3, lid: 0.72, smile: -0.05, skew: 0.7, tilt: -0.15, nod: 0.08 },
     amused: { smile: 0.55, skew: 0.5, lid: 0.75, tilt: 0.12 },
     annoyed: { cross: 0.6, lid: 0.76, smile: -0.3, skew: 0.3, nod: 0.04 },
+    concerned: { sad: 1.2, smile: -1.1, nod: 0.03, bow: 0.02, tilt: -0.08 },   // (FACE-CAST: as Ilka's; the shared nod hid her face behind her snout)
+  },
+  // (FACE-CAST, the rest of the recurring cast, each by what can be seen of the face at the talk's distance; Tessa, Kell,
+  //  Nara and Tali read well with the shared faces — brows and mouth both in view — and keep them)
+  //  Dallan: the hat's brim hides his brows and the moustache his mouth's corners: his lids and his head say it
+  dallan: {
+    amused: { lid: 0.7, smile: 0.8, tilt: 0.18, skew: 0.25 },
+    concerned: { lid: 0.86, smile: -1, nod: 0.1, tilt: -0.08 },
+    surprised: { lid: 1.36, nod: -0.1, bow: -0.05 },
+    skeptical: { lid: 0.72, tilt: -0.12, nod: 0.06 },
+    determined: { lid: 0.74, nod: -0.07, bow: -0.04 },
+    annoyed: { lid: 0.66, smile: -0.8, nod: 0.05, tilt: -0.1 },
+  },
+  //  Ilka: a long bunny's head — the shared nods swing the snout down until the face is gone (her concerned showed the
+  //  crown); the head moves less, the arched brows and the small mouth more
+  ilka: {
+    concerned: { sad: 1.2, smile: -1.1, nod: 0.03, bow: 0.02, tilt: -0.08 },
+    surprised: { up: 1.35, nod: -0.05, bow: -0.03 },
+    attentive: { up: 0.5, nod: -0.02 },
+    amused: { smile: 0.85, nod: 0.02 },
+    determined: { cross: 1, nod: -0.05, bow: -0.03 },
+    skeptical: { cross: 0.65, nod: 0.03 },
   },
 };
+//  The Grobos (Doran, Yorna, Bram): the trunk hides the mouth in a close-up, so a Grobo's feelings are in the thin brows,
+//  the lids and the big head: the brows and the lids further than the shared faces, the head as much as Baldino's
+const GROBO = {
+  attentive: { up: 0.6, lid: 1.12, nod: -0.08, tilt: 0.14 },
+  pleased: { up: 0.5, lid: 0.76, nod: -0.1, tilt: 0.12 },
+  amused: { up: 0.45, lid: 0.68, tilt: 0.2, nod: 0.06 },
+  concerned: { up: 0.5, sad: 1.3, lid: 0.88, nod: 0.14, tilt: -0.1 },
+  surprised: { up: 1.45, lid: 1.34, nod: -0.16, bow: -0.08 },
+  skeptical: { up: 0.4, cross: 0.6, lid: 0.7, tilt: -0.22, nod: 0.1 },
+  determined: { cross: 1.05, lid: 0.76, nod: -0.15, bow: -0.08 },
+  annoyed: { cross: 1.2, lid: 0.66, nod: 0.05, tilt: -0.12 },
+};
+for (const g of ['doran', 'yorna', 'bram']) VERSIONS[g] = GROBO;
 // FACE-ACT (the brief's "stop facial updates for hidden or distant NPCs; restore the correct pose when they become visible
 // again"): where the game's camera is (main.js sets it each frame). A face more than FACE_FAR m from it (a few pixels) or
 // hidden keeps its expression's easing (numbers only) but writes no eye or mouth vertices; seen again, both pick up from

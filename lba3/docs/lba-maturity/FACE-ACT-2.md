@@ -139,6 +139,25 @@ features that carry his face:
   three-quarters, from the side and three-quarters from the other side, talking, and three faces. The ridge is gone in
   every view; he is still the narrow egg with the long chin.
 
+## 7. The rest of the recurring cast (`rig.js VERSIONS`, branch `local/face-cast`)
+**The brief's step 6, continued:** the recurring cast with the most lines (Dallan, Tessa, Doran, Kell, Tali, Ilka, Yorna,
+Bram, Nara). Each was looked at with the same close camera as section 5, at the talk's distance. Each one's version, if any,
+uses what can be seen of that face.
+- **Tessa, Kell, Nara and Tali keep the shared faces.** Their brows and mouths are both in view and all eight faces read.
+  (Tessa's model loads only on demand, in Ballastra; the bench now loads it the same way. Before that it showed a stand-in.)
+- **Dallan:** the hat's brim hides his brows and the moustache hides his mouth's corners. His version moves the lids
+  further (amused 0.7, annoyed 0.66, surprised 1.36) and uses the head; his determined throws the chin up less.
+- **Ilka and Mira (bunnies):** a long head. The shared nods swung the snout down until the face was gone (both concerned
+  faces showed the crown and the nose). Their head moves less (concerned nod 0.03); the brows and the small mouth do more.
+- **The Grobos (Doran, Yorna, Bram):** one set for all three. In a close-up the trunk hides the mouth, so the feelings are in
+  the thin brows, the lids and the big head: brows and lids further than the shared faces, the head as much as Baldino's.
+- **Seen in the game** (`cast2-before-after.jpg`, each character's before row above the after row):
+  - **before:** attentive, amused and skeptical blank; the bunnies' concerned without a face; the Grobos' faces nearly alike;
+  - **after:** every face in view; the Grobos' amused, skeptical and annoyed differ by lids and head; Dallan's by lids.
+- **Nothing on the models,** no triangle and no draw call added: numbers in a table only. `?acting=old` turns them off.
+- **Not looked at:** Wenna and Oren (Ballastra) and the council; the ordinary inhabitants keep the lighter shared set.
+- **Checked:** `tests/faces.mjs` PASS. The suites were not run.
+
 ## Performance (measured 5.12, after the user said to)
 - **The setup:**
   - the desktop machine's GTX 1050, Chrome (ANGLE D3D11), 1366 × 768, High, quality fixed, full resolution;
@@ -170,6 +189,5 @@ features that carry his face:
 - **GPU time per frame:** no timer in Chrome here (above: the GPU's load instead).
 - **A visible paper** for the evidence: not added; it can be, if wanted.
 - **A before/after clip of these two scenes:** these were checked with frames and logs. The kitchen clips are stage 1's.
-- **The rest of the recurring cast** (Doran, the council, the Zeelich people): the shared set and the stage-1 strengthening
-  only.
+- **Of the recurring cast:** Wenna, Oren, the council and the Zeelich people keep the shared set (section 7 has the rest).
 - **Not run:** the suites, the UHD 630.
