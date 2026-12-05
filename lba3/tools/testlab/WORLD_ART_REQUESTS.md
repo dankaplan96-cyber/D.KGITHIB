@@ -7176,3 +7176,23 @@ Twinsen and Zoé first, in the game).
   - the eyes;
   - the expression sheet (happy, worried, angry and surprised on Twinsen, Zoé, Bram, Mira and Gilbert), before and after.
 - **Not run:** the suites, the UHD 630, any timing.
+
+## 5.12: the user's facial-acting brief, stage 1 (Twinsen and Zoé), waiting for the user's look
+**Branch `local/face-acting`** (209a570ba). It is built on `local/order-120` plus your head 0cfdb1a2a, so merge 120 first.
+The doc is `docs/lba-maturity/FACE-ACT-1.md`; the pictures and two short clips are in `captures/face-act/`. On by default;
+`?acting=old` gives everything as before.
+- **Found:**
+  - Zoé's brows were invisible at the talk camera, so her expressions barely differed;
+  - her talking mouth hardly opened (a 1.4 cm lens);
+  - Twinsen's open mouth was a flat dark hole;
+  - `faceLine` guessed faces from punctuation, which the brief rules out.
+- **Changed:**
+  - Zoé's brows wider and darker, her mouth opening further (closed unchanged), and both mouths shaded inside
+    (`tools/blender/face_act1.py` on the shipped models; same triangles and draws);
+  - attentive, amused and skeptical faces, a lopsided mouth (`skew`), and Zoé's and Twinsen's own versions (`FACES_BY`);
+  - `faceLine` keeps a face across lines instead of guessing;
+  - far or hidden faces write no eye or mouth vertices.
+- **Directed beats:**
+  - Zoé, the tap and the door, in the opening's kitchen;
+  - Twinsen at the well: the hand to the water, the flinch, the second look (`rig.js touchPool`, 3.3 s before his lines).
+- **Next:** Vesk and the evidence, a resident's beat, skip/interrupt/reload checks, then the cast. Frame times last.
