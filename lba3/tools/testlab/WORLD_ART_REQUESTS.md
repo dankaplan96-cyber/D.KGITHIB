@@ -7127,3 +7127,28 @@ first.
   `lookdev.html` takes `&load=`.
 - **Weight:** 13 830 triangles for the four against 13 942 for the borrowed looks. Hessa +476 (within the Quetch women's
   3016–3722), Brannoc +62. One draw fewer each for Brannoc and Merrow (no kit spectacles now).
+
+## 4–5.12: everything pushed (the user: "push everything to the cloud")
+Branches for the user's approval, each on its own:
+- **`local/order-117`:** the first hour's props in Blender (PROPS-117).
+- **`local/order-118`:** the Dino-Fly's islet, the art (DOME-118, `?dome209=1`).
+- **`local/order-119`:** Principal Island's people (P68-PEOPLE-119).
+- **`local/home-tap`:** the garden standpipe out of the path (HOME-TAP, the user's request).
+- **`local/test-r113` (9d29f697):** the fix for `tests/tutor-targets.mjs` R1.13 (the shove's word looked for among the lines
+  said since, not only in the box). It is a test change only. Its run was stopped by the user before the end, so it is
+  **not verified**.
+- **`local/trailer-1` (aadb4f46):** the game's new trailer, first cut (TRAILER-1: 86 s, Citadel only, voiced,
+  `captures/trailer/trailer-1-small.webm`) and its in-page recorder `tools/trailer/` (the game's picture, the titles, the
+  subtitles and the game's own sound into one webm).
+
+**The user's notes (3.12):**
+- **The characters:** they are not finished to Twinsen's and Zoé's level and should be about **85% of Zoé and Twinsen**.
+  ORDER-119's four fell short of that.
+- **The name:** don't write "LBA3" or "LBA 3" in anything public, because it reads too formal; write **"LBA: The
+  Awakening"** (the user wrote "lba the awakenings"). The trailer's cards say LBA3 and will be redone.
+
+**The two 404s at every start** are only the browser's `favicon.ico`: `index.html` declares no icon. Harmless; one
+`<link rel="icon" …>` line would silence them.
+
+**Next for me** (the user's order): your new orders, if any, then the user's facial-acting brief (`lba-facial-acting`:
+Twinsen and Zoé first, in the game).
