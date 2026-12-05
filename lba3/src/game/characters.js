@@ -1669,7 +1669,7 @@ const polyEyeMat = new LbaMaterial();
 // mixes for an expression (rig.js setFace): raised (curious, pleased), drawn down and in (determined, annoyed), the inner
 // ends up (concerned). Relative deltas on 48 vertices; every other vertex is zero. Sized by the brows' own span (Zoé's
 // head is smaller than his). A model without such brows still gets the eyes' and the mouth's part of an expression.
-const BROW_COLS = { twinsen: [0x4a3014, 0x5a3a1e], twinsen_fig: [0x5a3a1e], zoe: [0x5a3a22] };
+const BROW_COLS = { twinsen: [0x4a3014, 0x5a3a1e], twinsen_fig: [0x5a3a1e], zoe: [0x5a3a22, 0x3e2616] };   // (FACE-ACT: her brows darker, #3e2616)
 // FACE-1b (the brief: "then extend the proven approach to recurring characters"): the other models' brows found by
 // themselves. A model's brows are pieces of their own (cast_poly.py brow_strips: a strip over each eye), often in the
 // hair's colour, so colour alone can't tell them from a fringe: the triangles round the brows are joined into pieces by
