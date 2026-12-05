@@ -3499,14 +3499,75 @@ function buildFlatTown(W, root) {
     const P = PLAZA;
     for (let k = 0; k < P.n; k++) {
       const ro = P.r + (P.n - k) * P.tread, ri = ro - P.tread, top = TOWN_FLAT + (k + 1) * P.step + 0.015, foot = TOWN_FLAT - 0.06;   // (1.5 cm over the ground at its inner edge: no shared plane)
-      const sh = new THREE.Shape(); sh.absarc(0, 0, ro, 0, Math.PI * 2, false);
-      const hole = new THREE.Path(); hole.absarc(0, 0, ri, 0, Math.PI * 2, true); sh.holes.push(hole);
-      const g = new THREE.ExtrudeGeometry(sh, { depth: top - foot, bevelEnabled: false, curveSegments: 48 });
-      B.add(scaleUV(g, TILE.stone), step, P.x, foot, P.z, -Math.PI / 2, 0, 0);
+      if (ROUND512) B.add(ringRound512(ro, ri, foot, top, TILE.stone, ringWalls512(W, P)), step, P.x, 0, P.z);
+      else {
+        const sh = new THREE.Shape(); sh.absarc(0, 0, ro, 0, Math.PI * 2, false);
+        const hole = new THREE.Path(); hole.absarc(0, 0, ri, 0, Math.PI * 2, true); sh.holes.push(hole);
+        const g = new THREE.ExtrudeGeometry(sh, { depth: top - foot, bevelEnabled: false, curveSegments: 48 });
+        B.add(scaleUV(g, TILE.stone), step, P.x, foot, P.z, -Math.PI / 2, 0, 0);
+      }
       physics.add({ type: 'cyl', x: P.x, z: P.z, r: ro, ri: k === P.n - 1 ? ri : ri - 0.1, top, seeThrough: true, stair: true });   // (a ring, over the next one's outer 0.1 m: no seam; the plaza inside is the ground's. A stair: the residents' planner walks up it, walknav.js lowBrick)
     }
   }
   B.build();
+}
+
+// ROUND512 (a tester on itch, 5.12: "the textures look pasted"; the user: "round shapes look weird … the shape doesn't follow
+// its outline, it's cut in the middle, the direction is strange", the square's step rings): the rings were an extruded
+// annulus with the shape's planar UVs, so the stones on their treads ran in straight rows across the circle, cut by both
+// edges, and on the risers at every angle; and the outer ring ran 0.7 m into the shop's front corner (the shop stands on
+// the ring's east arc). Now each ring is built with its stones following it: on the tread the courses run round the
+// circle (u the arc at the tread's middle, v across it), on the risers round it too (v up the face); and where a house's
+// wall stands on the ring, the ring stops flush at that wall (its points pressed onto the wall's face) instead of going
+// through it. The same material and batch (no draw added), the same colliders; 96 sides. ?round512=old: as before.
+const ROUND512 = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('round512') !== 'old'; } catch { return true; } })();
+// the walls of houses that stand on the ring: [nx, nz, d, a0, a1, …] in the ring's own frame (centred on it): a point p with
+// nx·p − d > 0 inside that face's half plane and within its span (along the face, t in [t0, t1]) is pressed back onto it
+function ringWalls512(W, P) {
+  const out = [];
+  for (const h of W.houses || []) {
+    const ry = h.ry ?? 0, c = Math.cos(ry), s = Math.sin(ry), hw = (h.w || 0) / 2, hd = (h.d || 0) / 2;
+    if (!hw || !hd || Math.hypot(h.x - P.x, h.z - P.z) > P.r + P.n * P.tread + Math.hypot(hw, hd)) continue;
+    // the house's local x (width) and z (depth) axes in the world, as three.js turns a group by ry
+    const ax = [c, -s], az = [s, c], cx = h.x - P.x, cz = h.z - P.z;
+    out.push({ cx, cz, ax, az, hw: hw + 0.02, hd: hd + 0.02 });
+  }
+  return out;
+}
+function ringRound512(ro, ri, foot, top, tile, walls) {
+  const N = 96, pos = [], nrm = [], uv = [], rm = (ro + ri) / 2;
+  // a point pressed out of every house's footprint along that footprint's nearest face (the ring stops at the wall)
+  const press = (x, z) => {
+    for (const w of walls) {
+      const dx = x - w.cx, dz = z - w.cz, lx = dx * w.ax[0] + dz * w.ax[1], lz = dx * w.az[0] + dz * w.az[1];
+      if (Math.abs(lx) >= w.hw || Math.abs(lz) >= w.hd) continue;
+      const ex = w.hw - Math.abs(lx), ez = w.hd - Math.abs(lz);
+      const nlx = ex < ez ? Math.sign(lx) * w.hw : lx, nlz = ex < ez ? lz : Math.sign(lz) * w.hd;
+      x = w.cx + nlx * w.ax[0] + nlz * w.az[0]; z = w.cz + nlx * w.ax[1] + nlz * w.az[1];
+    }
+    return [x, z];
+  };
+  const P = (r, a) => press(Math.sin(a) * r, Math.cos(a) * r);
+  const quad = (A, B, C, D, n, uA, uB, uC, uD) => {   // (A B C D counter-clockwise seen from the face's front)
+    for (const [p, q] of [[A, uA], [B, uB], [C, uC], [A, uA], [C, uC], [D, uD]]) { pos.push(...p); nrm.push(...n); uv.push(...q); }
+  };
+  for (let i = 0; i < N; i++) {
+    const a0 = (i / N) * Math.PI * 2, a1 = ((i + 1) / N) * Math.PI * 2;
+    const [o0x, o0z] = P(ro, a0), [o1x, o1z] = P(ro, a1), [i0x, i0z] = P(ri, a0), [i1x, i1z] = P(ri, a1);
+    const u0 = (a0 * rm) / tile, u1 = (a1 * rm) / tile, w = (ro - ri) / tile;
+    // the tread (up): the courses round the circle
+    quad([i0x, top, i0z], [o0x, top, o0z], [o1x, top, o1z], [i1x, top, i1z], [0, 1, 0], [u0, 0], [u0, w], [u1, w], [u1, 0]);
+    const am = (a0 + a1) / 2, sx = Math.sin(am), sz = Math.cos(am), h = (top - foot) / tile;
+    const uo0 = (a0 * ro) / tile, uo1 = (a1 * ro) / tile, ui0 = (a0 * ri) / tile, ui1 = (a1 * ri) / tile;
+    // the riser outside (facing out) and the face inside (facing in), their stones round the circle too
+    quad([o0x, foot, o0z], [o1x, foot, o1z], [o1x, top, o1z], [o0x, top, o0z], [sx, 0, sz], [uo0, 0], [uo1, 0], [uo1, h], [uo0, h]);
+    quad([i1x, foot, i1z], [i0x, foot, i0z], [i0x, top, i0z], [i1x, top, i1z], [-sx, 0, -sz], [ui1, 0], [ui0, 0], [ui0, h], [ui1, h]);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  return g;
 }
 
 function buildOldPlaces(W, root) {

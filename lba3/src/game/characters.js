@@ -1439,6 +1439,7 @@ function finishRig(L, def, root, mesh, bones, eyes) {
   rig.bell = L.outfit === 'bell';
   root.scale.setScalar(L.height ? (L.kid ? L.height / 0.78 : L.height) : 1);   // (a teen look is drawn at full scale: height 1)
   if (L.girth) { root.scale.x *= L.girth; root.scale.z *= L.girth; }   // (ORDER-103: fuller across)
+  if (L.girth512) rig.girth512 = L.girth512;   // (GIRTH512: the fullness in the model, not the root: the body's contact circle as before, actors.js contactRadius)
   return rig;
 }
 
@@ -1819,9 +1820,55 @@ function irisUpOf(pos, col, idx, w) {
   }
   return Infinity;
 }
+// GIRTH512 (the user, 4.12, row 20: "widen only below the neck"): ORDER-103 made the Rabbibunnies 10 % fuller by scaling
+// the whole model across (finishRig: root.scale x, z), head and face too, and their open mouths sank 31 % into the head
+// (tests/face-attach.mjs, from ORDER-103 on). Now, for them, the fullness is in the model below the neck only: every
+// vertex across by girth where it rides the body, 1 where it rides the head (its ears, eyes and mouth with it), in
+// between by the head's share of its weights (the neck's skin eases from one to the other); the bones that are not the
+// head or under it put out across with the body (the shoulders, the arms and legs where the fuller body carries them),
+// so the skin stays on its bones; the root no longer scaled across. The same width below the neck as ORDER-103's, the
+// head as before it. ?girth512=old: as before.
+const GIRTH512 = !(typeof location !== 'undefined' && /[?&]girth512=old\b/.test(location.search));
+const g512On = (L) => GIRTH512 && L.race === 'bunny' && L.girth && L.girth !== 1;
+function headSet512(def) {
+  const out = new Set(['head']);
+  let grew = true;
+  while (grew) { grew = false; for (const [n, b] of Object.entries(def.bones)) if (!out.has(n) && out.has(b.parent)) { out.add(n); grew = true; } }
+  return out;
+}
+function girthDef512(def, k) {
+  const H = headSet512(def), hp = def.bones.head.pos, bones = {};
+  for (const [n, b] of Object.entries(def.bones)) {
+    // (the head's tree as it was, about the head; every other bone across by k)
+    const p = H.has(n) ? b.pos : [b.pos[0] * k, b.pos[1], b.pos[2] * k];
+    bones[n] = { ...b, pos: p };
+  }
+  void hp;
+  return { ...def, bones };
+}
+function girthGeo512(geo, def, k) {
+  const H = headSet512(def), names = Object.keys(def.bones), inHead = names.map((n) => H.has(n));
+  const pos = geo.attributes.position.array.slice(), nrm = geo.attributes.normal.array.slice();
+  const si = geo.attributes.skinIndex.array, sw = geo.attributes.skinWeight.array;
+  for (let v = 0, n = pos.length / 3; v < n; v++) {
+    let h = 0; for (let j = 0; j < 4; j++) if (inHead[si[v * 4 + j]]) h += sw[v * 4 + j];
+    const f = k + (1 - k) * Math.min(1, h);
+    pos[v * 3] *= f; pos[v * 3 + 2] *= f;
+    const a = nrm[v * 3] / f, c = nrm[v * 3 + 2] / f, b = nrm[v * 3 + 1], l = Math.hypot(a, b, c) || 1;
+    nrm[v * 3] = a / l; nrm[v * 3 + 1] = b / l; nrm[v * 3 + 2] = c / l;
+  }
+  const g = new THREE.BufferGeometry();
+  for (const key in geo.attributes) g.setAttribute(key, geo.attributes[key]);
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3));
+  g.computeBoundingSphere();
+  return g;
+}
 function polyCharacter(L, def, P) {
-  const gk = L.recolor ? L.poly + L.recolor.key : L.poly;
-  const pg = (polyGeo[gk] ??= polyGeometry(def, P, L.recolor, L));
+  const G512 = g512On(L);
+  if (G512) { def = girthDef512(def, L.girth); L = { ...L, girth512: L.girth, girth: 0 }; }
+  const gk = (L.recolor ? L.poly + L.recolor.key : L.poly) + (G512 ? '|g512:' + L.girth512 : '');
+  const pg = (polyGeo[gk] ??= G512 ? girthGeo512(polyGeometry(def, P, L.recolor, L), def, L.girth512) : polyGeometry(def, P, L.recolor, L));
   addBrowMorphs(pg, P, L.poly);
   const { mesh, bones } = assemble(def, pg);
   mesh.material = new LbaMaterial({ side: THREE.DoubleSide }); // (the cape and robe are open shells)

@@ -171,3 +171,5 @@ two lines, and talking to her again gives her chapter line only; without the swi
 lines (`p68_met`), Tull's five-line cycle, Twinsen's ask and Merrow's three lines (`p68_shelter`), Hessa's roof line in
 the hall (`p68_told`), Brannoc's three; the journal ends with all four lines done. A save past Vesk's broadcast with
 neither flag shows "Doran's boats took…" and the open *Take the ferry over*.
+
+**5.12.2026 (the user: Hessa too close to Hedda of the lane):** Hessa is now called **Ondine** (אונדין) on screen and in the journal; her id stays `p68_hessa` (voice, saves). Her name is in no spoken line, so nothing is re-recorded.

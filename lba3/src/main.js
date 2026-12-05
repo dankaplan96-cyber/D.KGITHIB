@@ -295,6 +295,36 @@ const SET_KEY = 'sunshard_settings_v1';
 const BOOT_KEY = 'lba3_boot';
 const BOOT_SLOT_KEY = 'lba3_boot_slot';   // (P213: the slot Load Game picked in the pause menu, read once after the reload)
 const RETRY_KEY = 'lba3_retry';   // (sessionStorage: the Continue after a reload was a Retry from Game Over)
+// CTX-512 (a tester's itch.io report, 5.12: "playing a while, entering the pump room the game crashed with 'Error creating
+// WebGL context'; a refresh fixed it"). That line is the start's failure screen (startupFailed's diagnostics): a lost
+// context (P264, Game.wireUI) reloaded the page 500 ms later, before the browser would give the page a new context, and
+// the new page's renderer could not start. Now (on by default): the reload after a lost context waits, the world held
+// still under the black, until a context can be had (CTX_WAIT ms at most); a start whose renderer gets no context waits
+// for one the same way (CTX_BOOT_WAIT ms) before the failure screen; a tab that lost its context CTX_LOOP times within
+// CTX_LOOP_MS stops reloading by itself (the failure screen, Retry). The save is kept throughout. `?ctx512=old`: as before.
+const CTX512 = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('ctx512') !== 'old'; } catch { return true; } })();
+const CTX_KEY = 'lba3_ctx512';   // (sessionStorage: the times of this tab's reloads after a lost context)
+const CTX_WAIT = 10000, CTX_BOOT_WAIT = 30000, CTX_STEP = 1000, CTX_LOOP = 3, CTX_LOOP_MS = 180000;
+// can this page get a WebGL context now? (a throwaway canvas; its context released at once, so the check never holds one)
+function glAvailable() {
+  try {
+    const c = document.createElement('canvas'), gl = c.getContext('webgl2') || c.getContext('webgl');
+    if (!gl) return false;
+    const ok = !gl.isContextLost();
+    gl.getExtension('WEBGL_lose_context')?.loseContext();
+    return ok;
+  } catch { return false; }
+}
+// true once a context can be had (checked every CTX_STEP ms, or when `early` resolves), false after `ms`
+function waitForGL(ms, early = null) {
+  return new Promise((done) => {
+    const t0 = performance.now(); let over = false;
+    const end = (v) => { if (!over) { over = true; done(v); } };
+    early?.then(() => end(true));
+    const step = () => { if (over) return; if (glAvailable()) return end(true); if (performance.now() - t0 >= ms) return end(false); setTimeout(step, CTX_STEP); };
+    setTimeout(step, CTX_STEP);
+  });
+}
 const $ = (s) => document.querySelector(s);
 const store = {
   get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
@@ -2209,7 +2239,17 @@ class Game {
         console.warn('P264: WebGL context lost; saving and reloading');
         const inPlay = !!this.hero && this.state !== 'title';
         try { if (inPlay && !this.cine && !this.trans) this.save(false); } catch { /* the last autosave stands */ }
-        this.reloadInto(inPlay && store.get(SAVE_KEY) ? 'continue' : 'title');
+        const mode = inPlay && store.get(SAVE_KEY) ? 'continue' : 'title';
+        if (!CTX512) { this.reloadInto(mode); return; }
+        // (CTX-512: the world held still under the black until the reload, which waits for a context the new page can have)
+        this._ctxHold = true; $('#fade').classList.add('on');
+        let times = []; try { times = (JSON.parse(sessionStorage.getItem(CTX_KEY)) || []).filter((x) => Date.now() - x < CTX_LOOP_MS); } catch { /* */ }
+        if (times.length >= CTX_LOOP) { $('#fade').classList.remove('on'); startupFailed(Object.assign(new Error(`WebGL context lost ${times.length + 1} times in ${CTX_LOOP_MS / 60000} min`), { stage: 'renderer' }), 'renderer'); return; }
+        const restored = new Promise((r) => cv.addEventListener('webglcontextrestored', r, { once: true }));
+        waitForGL(CTX_WAIT, restored).then(() => {
+          try { sessionStorage.setItem(CTX_KEY, JSON.stringify([...times, Date.now()])); } catch { /* */ }
+          this.reloadInto(mode);
+        });
       }); }
     let framed = false; try { framed = window.top !== window; } catch { framed = true; }
     if (framed) {
@@ -3828,7 +3868,7 @@ class Game {
     // rAF timestamps can be slightly older than performance.now() on the first frame: never step backwards
     const real = Math.max(0, (now - this.last) / 1000);
     this.last = now;
-    if (!this.testFreeze && !this.preparing) { this.advance(real); if (!this.settings.qualityAuto) this.fit?.frame(real); }   // (AUTO-QUALITY: Auto adjusts itself: no suggestion)
+    if (!this.testFreeze && !this.preparing && !this._ctxHold) { this.advance(real); if (!this.settings.qualityAuto) this.fit?.frame(real); }   // (AUTO-QUALITY: Auto adjusts itself: no suggestion)
     // PACE-ALL: Unlimited's drawn frames feed the even pace (counted: play and dialogue in view, no scene change, no fixed stepping)
     if (P && !cap && !this.benching) P.frame(now, real * 1000, this._workMs ?? null,
       (this.state === 'play' || this.state === 'dialog') && !this.trans && !this.gfxHold && !this._shownBlack && !this.testFreeze && !this.preparing && !(typeof document !== 'undefined' && document.hidden), this.room?.id || 'citadel');
@@ -3919,7 +3959,7 @@ class Game {
   // stepping or a forced step (game.simStep), and only where the limit simulates in 60 Hz steps (> 20 ms). `_preSim` is
   // taken by the next advance (a wrapper of advance(real) keeps it); game.preStepOff = true: as before (the A/B).
   preStep(now) {
-    if (this.state !== 'play' || this.trans || this.background || this.simStep || this.testFreeze || this.preparing || this.preStepOff) return;
+    if (this.state !== 'play' || this.trans || this.background || this.simStep || this.testFreeze || this.preparing || this.preStepOff || this._ctxHold) return;   // (CTX-512: _ctxHold, the world held under a lost context)
     const cap = this.benching ? this.benchCapMs : this.frameCapMs;
     if (!(cap > 20) || !(now >= this.last)) return;
     const st = 1 / 60, pre = this._preSim || 0;
@@ -4403,7 +4443,7 @@ function startupFailed(e, stage = e?.stage || 'start') {
   L.classList.remove('hidden'); L.style.display = '';
   for (const id of ['#load-bar', '#loading-step']) { const x = L.querySelector(id); if (x) x.style.display = 'none'; }
   let gl = 'unknown';
-  try { const c = document.createElement('canvas'); gl = c.getContext('webgl2') ? 'webgl2 ok' : c.getContext('webgl') ? 'webgl1 only' : 'no webgl'; } catch { gl = 'no webgl (threw)'; }
+  try { const c = document.createElement('canvas'), g2 = c.getContext('webgl2'), g1 = !g2 && c.getContext('webgl'); gl = g2 ? 'webgl2 ok' : g1 ? 'webgl1 only' : 'no webgl'; if (CTX512) (g2 || g1)?.getExtension('WEBGL_lose_context')?.loseContext(); } catch { gl = 'no webgl (threw)'; }   // (CTX-512: the check's context released)
   const diag = [`LBA3 startup failure · build ${BUILT}`, `stage: ${stage}`, `error: ${e?.message || e}`, `webgl now: ${gl}`,
     `browser: ${navigator.userAgent}`, `window: ${innerWidth}×${innerHeight} @${devicePixelRatio}`, `time: ${new Date().toISOString()}`,
     '', String(e?.stack || '')].join('\n');
@@ -4427,6 +4467,22 @@ function startupFailed(e, stage = e?.stage || 'start') {
   box.append(msg, row);
   L.appendChild(box);
   startupFailed.diag = diag;
+}
+// CTX-512: a start whose renderer gets no WebGL context (a page reloaded just after a lost context, before the browser
+// gives contexts again) waits for one, CTX_BOOT_WAIT ms at most, then fails as before. Nothing of a Game is left by a
+// renderer that failed (the constructor reads the settings, then makes the renderer first); a profile with no stored
+// settings gets none stored by the failed try (its first New Game still sees the Quick Setup). ?failstart=renderer: at once
+async function newGame() {
+  const t0 = performance.now(), set0 = (() => { try { return localStorage.getItem(SET_KEY); } catch { return ''; } })();
+  for (;;) {
+    try { return new Game(); } catch (e) {
+      if (e?.stage !== 'renderer' || FAIL_AT === 'renderer') throw e;
+      if (set0 === null) { try { localStorage.removeItem(SET_KEY); } catch { /* */ } }
+      const left = CTX_BOOT_WAIT - (performance.now() - t0);
+      console.warn('CTX-512: no WebGL context at the start; waiting for one');
+      if (left <= 0 || !(await waitForGL(left))) throw e;
+    }
+  }
 }
 // the loading screen's bar (#27): real steps, and across the long synchronous builds an estimated pace (this
 // computer's previous start) animated on the compositor, so it keeps moving while the main thread builds
@@ -4542,7 +4598,7 @@ if (/[?&]voicelab\b/.test(location.search)) import('./engine/voicelab.js').then(
 // (BAKE-URL, 19.11: the artifact serves the baked geometry as assets/bake.wasm — artifacts serve web media types only —
 //  and its page is index.html as it is, without artifact-page.py's LBA_BAKE_URL: bake.bin was a 404 there and every
 //  artifact start sculpted from scratch; now the second name is tried)
-Promise.all([noBake ? Promise.resolve(false) : loadBake(window.LBA_BAKE_URL || 'assets/bake.bin').catch(() => false).then((ok) => ok || loadBake('assets/bake.wasm').catch(() => false)), preloadCharacters(), preloadLba1Rooms(), preloadIslands()]).then(() => { loadBar(0.22); return splashDone; }).then(async () => { if (SPLASH_MS) await new Promise((r) => setTimeout(r, 1200)); loadingStep('Building Citadel…'); loadBar(0.25); await nextPaint(); if (FAIL_AT === 'game') throw Object.assign(new Error('forced by ?failstart=game'), { stage: 'game' }); window.game = new Game(); }).catch((e) => startupFailed(e, e?.stage || 'game'));
+Promise.all([noBake ? Promise.resolve(false) : loadBake(window.LBA_BAKE_URL || 'assets/bake.bin').catch(() => false).then((ok) => ok || loadBake('assets/bake.wasm').catch(() => false)), preloadCharacters(), preloadLba1Rooms(), preloadIslands()]).then(() => { loadBar(0.22); return splashDone; }).then(async () => { if (SPLASH_MS) await new Promise((r) => setTimeout(r, 1200)); loadingStep('Building Citadel…'); loadBar(0.25); await nextPaint(); if (FAIL_AT === 'game') throw Object.assign(new Error('forced by ?failstart=game'), { stage: 'game' }); window.game = CTX512 ? await newGame() : new Game(); }).catch((e) => startupFailed(e, e?.stage || 'game'));
 
 // the mouse pointer (the user: "a mouse appears in the game and doesn't go away"): hidden while playing with the
 // keys or a pad, or after it rests 2.5 s; any mouse move brings it straight back (menus, aiming the ball)

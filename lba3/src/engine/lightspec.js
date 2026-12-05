@@ -187,6 +187,15 @@ const SIG = [
   [/house|home|nbr|nell/, { hemiTo: C('#ffe0c0'), hemiMix: 0.14 }],                                                 // a home's warmth
 ];
 LS.SIG = SIG;
+// BRIGHT512 (the tour's measure: Undergas 43 % of the picture very dark, the purple ground; the lift dock 22 %, its purple
+// deck; the user, 4.12: "brighten a little", keeping the mood): the sky fill stronger and its bounce from below lighter,
+// the sun a touch up; the haze and the grade's colour as they were. ?bright512=old: as before.
+const BRIGHT512 = !/[?&]bright512=old\b/.test(Q);
+const LIFT512 = {
+  isle_undergas: { sunK: 1.12, hemiK: 1.3, groundTo: C('#8a8698'), groundMix: 0.4 },
+  isle_liftdock: { sunK: 1.06, hemiK: 1.18, groundTo: C('#9a9eaa'), groundMix: 0.3 },
+};
+LS.LIFT512 = LIFT512;
 LS.AREAS = AREAS; LS.PLACES = PLACES; LS.sky = LSKY; LS.sky261 = SKY261; LS.audit = AUDIT;
 // story conditions: [when(game) → true, areas (null: every), patch]. Data slot for e.g. a power failure (electric lamps
 // out, the sun unchanged). None in stages 0–1.
@@ -233,6 +242,7 @@ function profileFor(G, out) {
     }
   }
   if (!AREAS[id]) for (const [k, sig] of SIG) if (k === id || (k instanceof RegExp && k.test(id))) { lay(sig); break; }
+  if (BRIGHT512 && LIFT512[id]) lay(LIFT512[id]);
   lay(AREAS[id] || R?.lsArea);   // (PUMPROOM-277: a room may carry its own profile, R.lsArea, as the pump room does)
   for (const s of STORY) if ((!s.areas || s.areas.includes(id)) && s.when(G)) lay(s.patch);
   return id;
