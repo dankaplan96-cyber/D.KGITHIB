@@ -69,7 +69,7 @@ const { check, done } = checker();
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const FIX = path.join(HERE, 'fixtures/campaign');
 const KN = JSON.parse(fs.readFileSync(path.join(HERE, 'fixtures/stuck-sweep-known.json'), 'utf8'));
-const ONLY = (process.env.ONLY || 'MENU,EN,TALKSIL,EPICK,LAMPS,WALK,TALKS,TROUGH,STUCK,TALKVIEW,SCENE').split(',');
+const ONLY = (process.env.ONLY || 'MENU,EN,TALKSIL,EPICK,LAMPS,WALK,TALKS,TROUGH,STUCK,TALKVIEW,SCENE,PEOPLES').split(',');
 const on = (k) => ONLY.includes(k);
 const FRESH = !!process.env.FRESH;
 const STUCKMS = +(process.env.STUCKMS || 12000);
@@ -557,7 +557,7 @@ for (const c of CH.filter((c) => WANT.includes(c.n))) {
     if (process.env.TVPIN) { const [id, xz] = process.env.TVPIN.split(':'), [x, z] = xz.split(',').map(Number); await ev((a) => { window.__tvPin = a; }, { id, x, z }); }
     const r = await cTalkView();
     // (TVSHOT=<dir>: a picture of each hidden face's shot)
-    if (process.env.TVSHOT) for (const x of r.hid || []) { await cTalkView(x.id); fs.mkdirSync(process.env.TVSHOT, { recursive: true }); await page.screenshot({ path: path.join(process.env.TVSHOT, `ch${c.n}-${x.id}.png`) }); await cTalkRelease(); } if (r.na) row(c, 'TALKVIEW', 'N/A', r.na); else if (!r.judged) row(c, 'TALKVIEW', 'N/A', `nobody to talk to in the frame out here (${r.people} people, ${r.none.length} with no spot)`); else row(c, 'TALKVIEW', !r.hid.length && !r.out.length ? 'PASS' : 'FAIL', { people: r.people, judged: r.judged, ...(r.hid.length || r.out.length ? {} : { ok: 'faces clear' }), judged: r.judged, hid: r.hid.slice(0, 6), out: r.out.slice(0, 6), none: r.none.length }); });
+    if (process.env.TVSHOT) for (const x of r.hid || []) { await cTalkView(x.id); fs.mkdirSync(process.env.TVSHOT, { recursive: true }); await page.screenshot({ path: path.join(process.env.TVSHOT, `ch${c.n}-${x.id}.png`) }); await cTalkRelease(); } if (r.na) row(c, 'TALKVIEW', 'N/A', r.na); else if (!r.judged) row(c, 'TALKVIEW', 'N/A', `nobody to talk to in the frame out here (${r.people} people, ${r.none.length} with no spot)`); else row(c, 'TALKVIEW', !r.hid.length && !r.out.length ? 'PASS' : 'FAIL', { people: r.people, judged: r.judged, ...(r.hid.length || r.out.length ? {} : { ok: 'faces clear' }), judged: r.judged, hid: r.hid.slice(0, 6), out: r.out.slice(0, 6), none: r.none.length, ...(r.seq ? { seq: r.seq } : {}) }); });
   if (on('PEOPLES')) await guard(c, 'PEOPLES', async () => { const r = await cPeoples(!!process.env.PFULL); if (process.env.PFULL) fs.writeFileSync(process.env.PFULL + '-ch' + c.n + '.json', JSON.stringify(r, null, 1));
     // (both planets: at least 2 of each of the eight peoples out in the open air; Ballastra: its own people only)
     const n = (pl, k) => (Array.isArray(r[pl]?.[k]) ? r[pl][k].length : r[pl]?.[k]?.n || 0);
