@@ -133,6 +133,7 @@ Nothing that blocks movement changed. No draw calls were added: the same meshes 
 |---|---|---|---|
 | `tests/pole512.mjs` | PASS: 6072 poles and braces in 159 areas, 455 under an overhead cover, 0 hits | FAIL: 29 hits (the 4 places above) | FAIL: 20 hits |
 | `tests/feedback-guard.mjs` CHAPTERS=1,3,4,6 | ALL PASSED | | |
+| `tests/townlife.mjs` (Doran's rod) | The rod's two checks PASS. 4 other FAILs: 3 also fail under both switches old (Bram and the pump, Dot's bench, the evacuation). The fourth (a bubble over a head) failed twice and showed once on the same build: it is intermittent, because the resident it picks depends on earlier play | 3 FAILs | |
 
 The default run lists 9 exemptions:
 
