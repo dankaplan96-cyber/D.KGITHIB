@@ -1042,7 +1042,7 @@ export class NPC extends Actor {
     this.def = def;
     if (def.kit) attachKit(this.rig, def.kit, def.char + (def.scale || ''));
     this.name = def.name;
-    this.bodyR = def.char ? contactRadius(def.char, this.rig.root.scale.x) : 0.45;   // (SOLID-NPC: Hero.keepApart)
+    this.bodyR = def.char ? contactRadius(def.char, this.rig.root.scale.x * (this.rig.girth512 || 1)) : 0.45;   // (SOLID-NPC: Hero.keepApart)
     this.track = def.track ? new TrackRunner(def.track) : null;
     this.angle = def.angle ?? 0;
     this.talking = false;
