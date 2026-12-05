@@ -1844,7 +1844,7 @@ class Game {
     this.brokenCrates = s.crates || [];
     this.played = Number.isFinite(s.played) ? s.played : null;
     this.tutorial.load(s.tut);   // (a save from before the tips has none: its lessons count as done)
-    this.resetFaces();   // (FACE-1: a load starts every face neutral, nobody's gaze held)
+    this.resetFaces(true);   // (FACE-1: a load starts every face neutral, nobody's gaze held)
     this.applyCrystals();
     for (const e of this.enemies) if (this.killed.includes(e.id)) koGone(e);
     for (const p of [...this.pickups.list]) if (p.id && this.collected.includes(p.id)) { this.scene.remove(p.mesh); this.pickups.list.splice(this.pickups.list.indexOf(p), 1); }
@@ -3488,7 +3488,9 @@ class Game {
   // answer it more softly and look at the speaker; the speaker looks at whoever is spoken to. A face holds a few seconds
   // past its line, then eases back to neutral. Called by the dialogue box as each line begins (hud.js _line).
   faceLine(text) {
-    const sp = this.speaker, R = sp?.rig;
+    const sp = this.speaker, R = sp?.rig, lb = this.lineBeat;
+    this.lineBeat = null;   // (FACE-ACT-2: a beat is for this line only, even when its speaker is a voice off)
+    if (this._beats?.length) this._beats = this._beats.filter((b) => b.keep);   // (and what was left of the last line's, skipped, is dropped)
     if (!R?.setFace) return;
     const en = spoken(text) || text, m = metaFor(en);
     const RANK = ['neutral', 'curious', 'uncertain', 'pleased', 'relieved', 'concerned', 'urgent', 'determined', 'annoyed'];
@@ -3520,11 +3522,36 @@ class Game {
       o.rig.gazeAt = head(sp); o.rig.gazeT = 6;
       if (d < nd) { nd = d; near = o; }
     }
+    // (FACE-ACT-2: the speaker looks at the one he answers — the last to speak, if near — rather than the nearest; Vesk
+    //  answering Twinsen looked at Zoé beside him)
+    const prev = this._prevSp && this.time - (this._prevSpT || 0) < 20 && this._prevSp !== sp && others.has(this._prevSp) && this._prevSp.pos?.distanceTo(sp.pos) < 12 ? this._prevSp : null;
+    if (ACT && prev) near = prev;
+    this._prevSp = sp; this._prevSpT = this.time;
     if (near && sp.pos) { R.gazeAt = head(near); R.gazeT = 6; }
+    // (FACE-ACT-2: a directed beat for this line, set by the scene just before it — who looks where and when within the
+    //  line, over the faces chosen above. Taken once; `?acting=old`: none)
+    if (ACT && lb) lb(sp);
   }
 
+  // FACE-ACT-2: a directed beat's steps in time (a face, a glance) — game time, so a menu or the pause holds them; a load or
+  // a scene change drops them (resetFaces). headOf: a point at someone's eyes (k of the height), handsOf: at their hands
+  beatAt(s, fn, keep = false) { (this._beats ||= []).push({ t: s, fn, keep }); }
+  tickBeats(dt) {
+    const B = this._beats;
+    for (let i = 0; i < B.length; i++) {
+      if ((B[i].t -= dt) > 0) continue;
+      const b = B.splice(i--, 1)[0];
+      try { b.fn(); } catch (e) { console.error(e); }
+    }
+  }
+  headOf(a, k = 0.93) { return new THREE.Vector3(a.pos.x, a.pos.y + (a.rig.height || 1.9) * (a.rig.root.scale.y || 1) * k, a.pos.z); }
+
   // FACE-1: every face back to neutral at once (a load, a scene change), no gaze held
-  resetFaces() {
+  resetFaces(load = false) {
+    this._beats = []; this.lineBeat = null;   // (FACE-ACT-2)
+    // (FACE-ACT-2: after a load nobody is in a conversation: a beat's turn of the head dropped half-way — Mira turned to
+    //  Twinsen, the turn back to Gilbert not yet come — is let go, so the work's facing comes back)
+    if (load) for (const n of this.npcs || []) if (n.listenTo) n.listenTo = null;
     for (const a of [this.hero, ...(this.npcs || [])]) {
       const R = a?.rig;
       if (!R?.setFace) continue;
@@ -4133,6 +4160,7 @@ class Game {
     this.updateTransition(dt);
     { const c = this.camera; if (c) { FACE_VIEW.on = true; FACE_VIEW.x = c.position.x; FACE_VIEW.y = c.position.y; FACE_VIEW.z = c.position.z; } }   // (FACE-ACT: faces far from the camera write no eye or mouth vertices, rig.js)
     driveMouth(this);   // (FACES-HANDS: the speaker's mouth follows the voice's syllables)
+    if (this._beats?.length && (this.state === 'play' || this.state === 'dialog' || this.state === 'cutscene')) this.tickBeats(dt);   // (FACE-ACT-2: a directed beat's timed steps)
 
     if (this.trans && this.state === 'play') {
       // frozen while the screen fades (through a door, the hero walks on)

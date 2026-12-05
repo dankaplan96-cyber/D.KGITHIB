@@ -47,6 +47,9 @@ if (ACT) {
   FACES.attentive = { up: 0.4, cross: 0, sad: 0, lid: 1.1, smile: 0.06, wide: 0.97, nod: -0.06, tilt: 0.1, bow: -0.03 };
   FACES.amused = { up: 0.25, cross: 0, sad: 0, lid: 0.78, smile: 0.7, wide: 1.06, nod: 0.05, tilt: 0.15, bow: 0, skew: 0.35 };
   FACES.skeptical = { up: 0.2, cross: 0.55, sad: 0, lid: 0.85, smile: -0.12, wide: 0.94, nod: 0.08, tilt: -0.16, bow: -0.03, skew: 0.6 };
+  // (FACE-ACT-2: the shared concerned dropped the head so far that the cast's faces went out of the talk's view — Gilbert's
+  //  and Mira's showed their crowns — as Twinsen's and Zoé's own versions found: the head drops less, the brows say it)
+  FACES.concerned = { ...FACES.concerned, nod: 0.12, bow: 0.05, up: 0.3 };
 }
 for (const k in FACES) if (FACES[k].skew == null) FACES[k].skew = 0;
 const VERSIONS = {
@@ -61,6 +64,55 @@ const VERSIONS = {
     amused: { smile: 0.8, skew: 0.45, lid: 0.7, tilt: 0.18 },
     determined: { cross: 0.7, lid: 0.78, smile: -0.1, nod: -0.16 },
     concerned: { up: 0.2, sad: 1.1, smile: -0.7, lid: 0.86, nod: 0.14 },
+  },
+  // (FACE-ACT-2, the brief: Vesk — "avoid the obvious villain scowl; the player should still understand why people trust
+  //  him". His displeasure is composed (a slight tightening, the head level, never the drawn-brow glare), his regret is
+  //  measured, his smile polite rather than warm, his conviction calm)
+  vesk: {
+    annoyed: { up: 0.1, cross: 0.35, lid: 0.86, smile: -0.08, wide: 0.97, nod: 0, tilt: 0.04, bow: -0.02 },
+    uncertain: { up: 0.3, sad: 0.3, lid: 0.92, smile: -0.12, nod: 0.04, tilt: -0.06, bow: 0 },
+    pleased: { up: 0.2, lid: 0.9, smile: 0.55, wide: 1.04, nod: -0.03, tilt: 0.04 },
+    concerned: { up: 0.3, sad: 0.6, smile: -0.4, lid: 0.9, nod: 0.1 },
+    determined: { cross: 0.45, lid: 0.86, smile: 0.05, nod: -0.05, bow: -0.03 },
+    attentive: { up: 0.15, lid: 0.96, smile: 0, wide: 0.98, nod: -0.02, tilt: 0.04 },
+    amused: { up: 0.1, lid: 0.86, smile: 0.35, skew: 0.3, tilt: 0.06 },
+    skeptical: { up: 0.15, cross: 0.25, lid: 0.85, smile: 0, skew: 0.35, tilt: -0.06, nod: 0.03 },
+    surprised: { up: 0.75, lid: 1.15, wide: 0.92, smile: 0, nod: -0.06, bow: -0.03 },
+  },
+  // (the cast, the brief's step 6: "apply the working approach to Arthur, Baldino, Vesk and the recurring cast"; each by
+  //  the features that carry his face — "do not paste human eyebrows onto every species")
+  //  Arthur: older and warm: a softer smile with the lids down, worry that shows in the brows more than the mouth
+  arthur: {
+    pleased: { up: 0.2, lid: 0.8, smile: 0.75, wide: 1.06, nod: -0.04 },
+    concerned: { up: 0.4, sad: 1.1, smile: -0.6, lid: 0.92, nod: 0.12, bow: 0.05 },
+    amused: { smile: 0.75, lid: 0.72, skew: 0.2, tilt: 0.1 },
+    surprised: { up: 1.2, lid: 1.3, wide: 0.85, nod: -0.12 },
+    determined: { cross: 0.6, lid: 0.86, smile: -0.1, nod: -0.08 },
+    skeptical: { up: 0.35, cross: 0.3, lid: 0.82, skew: 0.35, tilt: -0.1 },
+  },
+  //  Baldino: his eyes are dots behind his goggles and he has no brows to read, so his feelings are in his head and his
+  //  mouth: bigger nods, tilts and bows, the mouth's curve and width
+  baldino: {
+    attentive: { nod: -0.1, tilt: 0.16, wide: 0.95, smile: 0.1 },
+    pleased: { smile: 1, wide: 1.15, nod: -0.1, tilt: 0.14 },
+    amused: { smile: 0.85, skew: 0.4, tilt: 0.22, nod: 0.04 },
+    concerned: { smile: -1, nod: 0.24, bow: 0.12, tilt: -0.08 },
+    surprised: { up: 1, wide: 0.75, smile: 0, nod: -0.25, bow: -0.12 },
+    skeptical: { smile: -0.2, skew: 0.7, tilt: -0.25, nod: 0.12 },
+    determined: { smile: -0.3, nod: -0.18, bow: -0.1 },
+    annoyed: { smile: -0.7, nod: 0.06, tilt: -0.14, bow: 0.05 },
+  },
+  //  Gilbert: the town's loud one: broad, proud, his surprise big
+  gilbert: {
+    pleased: { up: 0.5, lid: 0.86, smile: 1, wide: 1.15, nod: -0.12, bow: -0.06 },
+    surprised: { up: 1.4, lid: 1.35, wide: 0.8, nod: -0.15, bow: -0.06 },
+    annoyed: { cross: 1.1, lid: 0.72, smile: -0.7, nod: 0.06, tilt: -0.1 },
+  },
+  //  Mira: dry: her skepticism and her amusement both lopsided, the lids low
+  mira: {
+    skeptical: { up: 0.25, cross: 0.3, lid: 0.72, smile: -0.05, skew: 0.7, tilt: -0.15, nod: 0.08 },
+    amused: { smile: 0.55, skew: 0.5, lid: 0.75, tilt: 0.12 },
+    annoyed: { cross: 0.6, lid: 0.76, smile: -0.3, skew: 0.3, nod: 0.04 },
   },
 };
 // FACE-ACT (the brief's "stop facial updates for hidden or distant NPCs; restore the correct pose when they become visible
