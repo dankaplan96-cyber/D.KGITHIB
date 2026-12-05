@@ -41,6 +41,7 @@ import { Q294, MENU_QUALITIES, chipFor } from './engine/quality294.js';   // (QU
 const AUTO316 = typeof location === 'undefined' || !/[?&]auto316=old\b/.test(location.search);
 import { ShadowCull, cellFor, MIN_PX } from './engine/shadowcull.js';
 import { DrawBatch, warmLayers, runFor } from './engine/drawbatch.js';
+import { bankMasonry } from './engine/bank512.js';
 import { TEXARRAY } from './engine/texarray.js';
 import { warmShadowPrograms, warmPassPrograms, syncWarm, warmMaterial } from './engine/warmup.js';
 import { PresetWarm, WARM309 } from './engine/warm309.js';   // (WARM-309: a preset's programs made before it is applied; `?warm309=old` as before)
@@ -515,6 +516,7 @@ class Game {
       timed('lba1', () => buildLba1Door(S, P));
       timed('sewers', () => buildSewerHatch(S, P, this.world));   // (WA-14, DOORS-LBA2: the lower town's and the terrace's hatches)
       timed('rocks', () => rocksOutOfMasonry(this.world));   // (P121: no cliff rock left standing in the masonry built above)
+      timed('bank512', () => bankMasonry(S, { area: 'citadel', batch: this.world.root }));   // (BANK-512: the grid's steep banks in front of a wall face drawn as that wall's masonry: engine/bank512.js)
       bar.measured(BUILD_REF.town, performance.now() - t0);
     }
     L.citadel = Math.round(performance.now() - tm);

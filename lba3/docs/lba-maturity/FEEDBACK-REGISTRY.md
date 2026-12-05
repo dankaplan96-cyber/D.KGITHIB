@@ -42,11 +42,11 @@ Evidence: automated runtime only (SwiftShader). Nobody played these checks; no r
 
 | Status | Rows |
 |---|---|
-| FIXED+GUARDED | 78 (row 101 by SIGNFACE-512, row 103 by POLE-512) |
-| FIXED-NOT-GUARDED | 16 (row 103 guarded by POLE-512) |
+| FIXED+GUARDED | 79 (row 100 by BANK-512, row 101 by SIGNFACE-512, row 103 by POLE-512) |
+| FIXED-NOT-GUARDED | 16 |
 | USER-DECIDED-KEEP | 8 |
 | in SWEEP-318 | 5 |
-| SPOT-NEEDS-GENERALISING | 1 (row 100; row 101 generalised by SIGNFACE-512), plus 2 rows that are fixed and carry it as a second status (64, 77); rows 46, 56 and 84 generalised by GEN-323 (P-A) |
+| SPOT-NEEDS-GENERALISING | 0: all of GEN-323's plans are done (rows 46, 56 and 84 by P-A, 64 by P-B, 77 by P-C, 100 by BANK-512 (P-D), 101 by SIGNFACE-512 (P-E), 103 by POLE-512 (P-F)) |
 | OPEN | 1 (row 75, the robe's blue glow) |
 
 Many of the FIXED-NOT-GUARDED rows are looks or sounds, which need eyes or ears rather than a script.
@@ -168,7 +168,7 @@ Many of the FIXED-NOT-GUARDED rows are looks or sounds, which need eyes or ears 
 | 97 | 2.12 · Melanie | The Strainer Tick fight: what to do | `src/game/story/well71.js:22` (`?tick302=old`) | SPOT | `tests/tick-hints.mjs` (the hint rule on a STAGED fight: the current's hint after 30 s, 12 s after a fall; the clasp's when pinned; the call site), 4.12 | FIXED+GUARDED |
 | 98 | 2.12 · Marek | An invisible wall in the harbour: "moving forward I'm stuck; a jump gets me over" | `src/game/island.js:769` (`?harbour304=old`): the wall top as a floor at the land's level | SPOT; **generalised as a detector here** (feedback-guard TROUGH: every standable brick's edge where the land is a step up and his move refuses it) | **feedback-guard TROUGH**, in every outdoor chapter's area within 260 m. Re-proved: with `QUERY=harbour304=old` chapter 2 FAILS at the trading house's south face, (-116.57, 52.55) and (-115.55, 52.55), wall top 1.62 against land 1.80; with the defaults it passes in chapters 2-13 | FIXED+GUARDED (the detector is the generalisation; nothing else found) |
 | 99 | 2.12 · user | A thin fence round the whole area | `src/game/island.js:826` (`?fence305=old`) | SPOT | none | FIXED-NOT-GUARDED (a look, nothing to regress) |
-| 100 | 2.12 · found by the harbour worker | A black band under the platform | `src/game/island.js:803` (`?wall306=old`): the face moved out over the bank | SPOT | none | SPOT-NEEDS-GENERALISING: plan P-D |
+| 100 | 2.12 · found by the harbour worker | A black band under the platform | `src/game/island.js:803` (`?wall306=old`): the face moved out over the bank; generalised by BANK-512 `src/engine/bank512.js` (`?bank512=old`): every steep grid triangle in front of a textured wall face drawn as that wall's masonry, in every outdoor area (`docs/lba-maturity/BANK-512.md`) | GAME-WIDE (every outdoor area) | `tests/bank-face.mjs` (17 areas); **feedback-guard BANK** (the area each chapter stands in) | FIXED+GUARDED (re-proved: `?bank512=old` 108 bank cells in 6 areas, FAIL; with `?wall306=old` alone the general rule clears row 100's own band) |
 | 101 | 2.12 · Marek | Nell's chalk board shows its back to the quay | `src/game/story/wave5.js:58` (`?easel304=old`); made general by SIGNFACE-512 (`docs/lba-maturity/SIGNFACE-512.md`): boards on their posts carry their face on both sides (`travel.js` boardMesh, `props.js` streetNoticeBoard), the baggage hall's board faces the hall (`baggage.js`) (`?signface512=old`) | GAME-WIDE (every built area's boards; Ballastra and p68 not in the census) | `signface512.mjs` 4/4, re-proved: FAIL under `?signface512=old` (4 boards), FAIL under `?easel304=old` (this row's easel) | FIXED+GUARDED |
 | 102 | 2.12 · Marek | Twinsen's pupils over the eyelid when facing a tall person | `src/engine/rig.js:477`, `src/game/characters.js:1785` (`?eyes304=old`) | GAME-WIDE (every rigged eye) | `tests/eyes304.mjs` (gaze fully up: the iris at or under its lid limit; `?eyes304=old` fails it), 4.12 | FIXED+GUARDED |
 | 103 | 2.12-3.12 · Marek, then the user | "The storefront awnings do not match the poles"; poles through the cloth; "for ALL elements of this kind" | AWNING-304 `src/game/town.js:19`; AWNING-317 `src/game/fittings.js:6` (`?awning317=old`) at every pole-meets-cover joint found; POLE-512 (`docs/lba-maturity/SIGNFACE-512.md`, `?pole512=old`): the joints the hand sweep missed, found by a ray up every pole: the 7 travel boards' posts (`travel.js`), Zeelich #29's awning struts (`zeelich29.js`), the desert wind pump's legs (`desert.js`), Doran's resting rod under the shed's eave (`harbourlife.js`) | GAME-WIDE (every built area; poles composed into one geometry with their cover are not seen) | `pole512.mjs` 2/2, re-proved: FAIL under `?pole512=old` (29 poles), FAIL under `?awning317=old` (20: Ballastra's stalls, the Citadel awning arms, Pippa's stall, the desert tarp) | FIXED+GUARDED |
@@ -226,10 +226,12 @@ Many of the FIXED-NOT-GUARDED rows are looks or sounds, which need eyes or ears 
 - **P-C: a talk shot cluttered by props in front of the speaker** (row 77).
   - Detector: for every scripted talk's camera, read the id buffer (`tests/lib/camscan.js`). Fail when the speaker's
     head covers less than X px or a prop covers more than Y % of the speaker.
-- **P-D: a terrain bank standing in front of a wall face** (row 100).
-  - Detector: for every wall run built over the terrain, sample the terrain grid's last row inside its face. Fail
-    where the bank stands out in front of the battered face.
-  - It is a seen-surface question next to the overlap area, so it is left for after SWEEP-318.
+- **P-D: a terrain bank standing in front of a wall face** (row 100). **Done in BANK-512** (`?bank512=old`,
+  `docs/lba-maturity/BANK-512.md`): `tests/bank-face.mjs` samples every textured upright face over the terrain in
+  all 17 outdoor areas (108 bank cells in 6 areas before, 0 after; no surface in the ground, no hole); the fix
+  (`src/engine/bank512.js`, at build) draws each steep bank triangle in front of a wall as that wall's masonry,
+  appended to the wall's own geometry (no draw call, no collider changed). feedback-guard BANK checks the area of
+  each chapter.
 - **P-E: a board or sign showing its back to the way players come** (row 101). **Done in SIGNFACE-512**
   (`?signface512=old`, `tests/signface512.mjs`, `docs/lba-maturity/SIGNFACE-512.md`). The plan as it was:
   - Detector: for every sign and notice board (WORLD-SENSE's `signcol` census), take the normal of its face and the
@@ -283,6 +285,7 @@ in chapters 6 and 7 the night's lamp glass is the same with and without `guard31
 | `harbour304=old` | `CHAPTERS=2 ONLY=TROUGH` | FAIL: 2 one-way edges at the trading house's south face | PASS |
 | `stuck320=old` | `CHAPTERS=1,2,7,10 ONLY=STUCK` | FAIL x4: ch1 the 3 well wedges, ch2 and ch10 (-66.31, 14.11), ch7 (4336.73, -34.83) and (4331.24, -34.8) | PASS x4 |
 | `walk298=old` | `CHAPTERS=2 ONLY=WALK` | PASS (20 s did not show the shake) | PASS. The guard here is `walk298.mjs`, not this check |
+| `bank512=old` | `ONLY=BANK` (BANK-512, a check added after the table above) | FAIL x6: ch2, 8, 10, 11 Citadel 42 bank cells each (the asylum climb's 2.42 m worst); ch4, 5 the Desert 5 each; ch6, 7 the Hamalayi PASS (no bank there) | PASS x8 (ch2, 4-8, 10, 11); N/A x8 (a room, or an area with no terrain) |
 
 **What the checks reach, and what they do not:**
 - **EPICK** finds an objective star's thing in reach only in chapters 2, 4, 5 and 11. In chapter 11, the ranking alone

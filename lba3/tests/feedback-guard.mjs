@@ -34,6 +34,10 @@
 //   TROUGH   HARBOUR-304 (Marek, "an invisible wall in the harbour; a jump gets me over"), generalised as a detector:
 //            the edges of every standable brick in the area where the land just outside stands 0.05-0.55 m higher (a
 //            step he should take, level beyond, nothing standing on the edge) and his own move refuses it
+//   BANK     BANK-512 (row 100, "a black band under the platform", generalised: GEN-323 plan P-D): in the outdoor area
+//            he stands in, as this chapter has it, no textured upright face hidden by a thin, steep skin of drawn ground
+//            in front of it (a bank), no surface lying in the drawn ground, no terrain triangle taken out with nothing
+//            in its place (tests/lib/bankface.js, as tests/bank-face.mjs runs it over every area). N/A in a room
 //   STUCK    P224/P234/P241/P242/P254, STUCK-282..288, PIER-301, STUCK-111 ("make sure nobody gets stuck anywhere"):
 //            the stuck sweep's flood fill and walk-out (tests/lib/stucksweep.js) on a patch round him and each
 //            objective star (outdoors 7 m round each; a room whole): no trapped spot outside
@@ -69,7 +73,7 @@ const { check, done } = checker();
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const FIX = path.join(HERE, 'fixtures/campaign');
 const KN = JSON.parse(fs.readFileSync(path.join(HERE, 'fixtures/stuck-sweep-known.json'), 'utf8'));
-const ONLY = (process.env.ONLY || 'MENU,EN,TALKSIL,EPICK,LAMPS,WALK,TALKS,TROUGH,STUCK,TALKVIEW,SCENE,PEOPLES').split(',');
+const ONLY = (process.env.ONLY || 'MENU,EN,TALKSIL,EPICK,LAMPS,WALK,TALKS,TROUGH,BANK,STUCK,TALKVIEW,SCENE,PEOPLES').split(',');
 const on = (k) => ONLY.includes(k);
 const FRESH = !!process.env.FRESH;
 const STUCKMS = +(process.env.STUCKMS || 12000);
@@ -112,6 +116,7 @@ async function boot() {
   page.on('console', (m) => { if (/^\[talk\]/.test(m.text())) talkLog.push(m.text()); });
   await open(page, '?nocine');
   await page.addScriptTag({ path: path.join(HERE, 'lib/stucksweep.js') });
+  await page.addScriptTag({ path: path.join(HERE, 'lib/bankface.js') });
 }
 
 // load a chapter's save in the running page by the title's Continue path (areas built first), or stage it by flags
@@ -137,7 +142,7 @@ async function loadChapter(c) {
     const v = fixtureSave(c.fx);
     await ev((v) => localStorage.setItem('lba3_save_v1', v), v);
   }
-  if (FRESH) { await open(page, '?nocine'); await page.addScriptTag({ path: path.join(HERE, 'lib/stucksweep.js') }); }
+  if (FRESH) { await open(page, '?nocine'); await page.addScriptTag({ path: path.join(HERE, 'lib/stucksweep.js') }); await page.addScriptTag({ path: path.join(HERE, 'lib/bankface.js') }); }
   loadedAny = true;
   return ev(async () => {
     const G = game;
@@ -432,6 +437,12 @@ const cTrough = () => ev(() => {
   const uniq = []; for (const o of out) if (!uniq.some((u) => Math.hypot(u.at[0] - o.at[0], u.at[1] - o.at[1]) < 1)) uniq.push(o);
   return { area: G.room?.id ?? 'citadel', boxes, edges, found: uniq.length, list: uniq.slice(0, 8) };
 });
+const cBank = () => ev(async () => {
+  const G = game;
+  if (G.room && !G.room.outdoor) return { na: 'a room' };
+  const r = await BF.scan({ still: true });   // (no play stepped: the chapter's story stays where it is)
+  return { area: G.room?.id ?? 'citadel', terrains: r.census.terrains, faces: r.census.faces || 0, banks: r.hits.length, fights: r.fights.length, holes: r.holes.length, at: r.hits.slice(0, 4).map((h) => [h.at, h.band, h.path]).concat(r.fights.slice(0, 2).map((f) => ['fight', f.at]), r.holes.slice(0, 2).map((h) => ['hole', h.at])) };
+});
 const cStuck = (maxMs) => ev(({ maxMs }) => {
   const G = game, H = G.hero, id = G.room?.id ?? 'citadel', outdoor = !G.room || !!G.room.outdoor;
   const seeds = [{ x: H.pos.x, z: H.pos.z, y: H.pos.y }];   // (his own height: an isle's ground is not the terrain's)
@@ -548,6 +559,7 @@ for (const c of CH.filter((c) => WANT.includes(c.n))) {
   });
   await guard(c, 'WALK', async () => { const r = await cWalk(WALKS); if (r.na) row(c, 'WALK', 'N/A', r.na); else row(c, 'WALK', r.big === 0 ? 'PASS' : 'FAIL', r); });
   await guard(c, 'TROUGH', async () => { const r = await cTrough(); if (r.na) row(c, 'TROUGH', 'N/A', r.na); else if (!r.edges) row(c, 'TROUGH', 'N/A', `no brick edge with land a step up beyond it here (${r.boxes} boxes)`); else row(c, 'TROUGH', r.found === 0 ? 'PASS' : 'FAIL', r); });
+  await guard(c, 'BANK', async () => { const r = await cBank(); if (r.na) row(c, 'BANK', 'N/A', r.na); else if (!r.terrains || !r.faces) row(c, 'BANK', 'N/A', `${r.area}: ${r.terrains ? 'no face over the terrain' : 'no terrain'}`); else row(c, 'BANK', !r.banks && !r.fights && !r.holes ? 'PASS' : 'FAIL', r); });
   await guard(c, 'STUCK', async () => {
     const r = await cStuck(STUCKMS);
     const errs = r.runs.filter((x) => x.err).map((x) => x.err);
