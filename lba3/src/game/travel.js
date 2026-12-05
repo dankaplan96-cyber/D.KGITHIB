@@ -27,7 +27,7 @@ import { ZEELICH } from './zeelich.js';
 import { buildZTerminalOutside, ZPORT_TERMINAL, zportSaneSpot, PORT312, PORT312_DZ } from './zterminal.js';
 import { ORDER } from './story/index.js';
 import { ctex, cached, bbox, cyl, lathe, pm, tm, brassM, Batch, compose } from './kit.js';
-import { SIGNFACE512_OLD } from './signface512.js';   // (SIGNFACE-512: a board on its posts reads from both sides)
+import { SIGNFACE512_OLD, POLE512_OLD } from './signface512.js';   // (SIGNFACE-512: a board on its posts reads from both sides; POLE-512: its posts end in its roof)
 import { SWEEP318 } from '../engine/sweep318.js';
 import { t } from './i18n.js';
 import { playJourney, FILMS } from './travelfilm.js';
@@ -91,7 +91,11 @@ function boardMesh(parent, x, y, z, ry, { title, lines, frame = '#2f6a9a', bg = 
   const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry; parent.add(g);
   const add = (geo, m, px, py, pz, rx = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(px, py, pz); o.rotation.x = rx; o.castShadow = true; g.add(o); return o; };
   const post = pm(frame, 0.5);
-  for (const s of [-1, 1]) add(cached('tbpost', () => bbox(0.12, 2.8, 0.12, 0.02)), post, s * 0.95, 1.4, -0.03);
+  // (POLE-512: the roof below is tipped 0.22 at 2.62 m, 7 cm thick; over the posts (z -0.09 to 0.03) its underside is at
+  //  2.582-2.609 m and its top at 2.65-2.677 m. The posts ran to 2.8 m, 13 cm up through it, bare; they now end at 2.61 m,
+  //  inside the roof all round. ?pole512=old: 2.8 m)
+  const PH = POLE512_OLD ? 2.8 : 2.61;
+  for (const s of [-1, 1]) add(cached('tbpost' + PH, () => bbox(0.12, PH, 0.12, 0.02)), post, s * 0.95, PH / 2, -0.03);
   // (SWEEP-318: the frame's back was in the posts' back plane where it crosses them (seen flickering at the Kesh pier);
   //  4 mm forward, its front still behind the face)
   add(cached('tbframe', () => bbox(2.05, 1.45, 0.08, 0.02)), pm('#5a3a22', 0.7), 0, 1.75, SWEEP318 ? -0.046 : -0.05);

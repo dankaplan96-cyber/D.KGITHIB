@@ -47,6 +47,7 @@ function makerOf(site) {
   return { name, key: `${m.fn}@${m.file}|${caller.file}:${caller.line}`, short: `${m.fn}@${m.file}:${m.line} < ${caller.fn || '?'}@${caller.file}:${caller.line}` };
 }
 
+PLACE.makerOf = (site) => makerOf(site);   // (POLE-512: tests/lib/polecover.js names its parts the same way)
 PLACE.collectOut = async (ids) => {
   const REC = globalThis.__PLACE_REC; REC.off = true;
   G.scene.updateMatrixWorld(true);

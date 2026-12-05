@@ -44,9 +44,10 @@
     // the part itself (its box and its matrix in the Kit's group), kept by the innermost piece open on this Kit; a part
     // drawn outside any piece (a room's own walls, floors, partitions) is kept as loose
     R.geos.add(geo);
-    const part = [m.clone(), b.min.x, b.min.y, b.min.z, b.max.x, b.max.y, b.max.z, R.textFaces(geo, mat)];
+    // (POLE-512: the geometry itself at index 8, for tests/lib/polecover.js's rays; never serialised)
+    const part = [m.clone(), b.min.x, b.min.y, b.min.z, b.max.x, b.max.y, b.max.z, R.textFaces(geo, mat), geo];
     let host = null; for (let i = R.stack.length - 1; i >= 0; i--) if (R.stack[i].kit === kit) { host = R.stack[i]; break; }
-    if (host) host.parts.push(part); else { R.loose.push([kit, part]); return; }
+    if (host) host.parts.push(part); else { R.loose.push(R.kitSites ? [kit, part, R.site(R.callers())] : [kit, part]); return; }
     for (const f of R.stack) {
       if (f.kit !== kit) continue;
       if (!f.inv) f.inv = f.M.clone().invert();

@@ -6,3 +6,7 @@
 //   - a one-sided board faces the way players come: the open room, not the wall or stair it hangs on (baggage.js).
 // ?signface512=old: every board as it was (one face, the old turns).
 export const SIGNFACE512_OLD = typeof location !== 'undefined' && /[?&]signface512=old\b/.test(location.search);
+// POLE-512 (GEN-323 plan P-F; row 103, the poles through the awnings' cloth, swept by hand in AWNING-317). The rule: a
+// pole, post or brace under a cover ends inside it or under its underside, never above its top (tests/pole512.mjs
+// sends a ray up every pole in the game). ?pole512=old: every one as it was.
+export const POLE512_OLD = typeof location !== 'undefined' && /[?&]pole512=old\b/.test(location.search);

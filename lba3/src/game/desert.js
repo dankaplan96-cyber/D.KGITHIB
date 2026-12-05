@@ -43,6 +43,7 @@ import { CELL as OC, NX as ONX, NZ as ONZ, W as OW, D as OD, UNIT as OU, HEIGHTS
 import { fitAdd, FIT } from './worldfit.js';
 import { roomOcc } from './roomocc.js';
 import { AWNING317, KNOB_IN, knobGeo, capGeo, capH, site } from './fittings.js';   // (AWNING-317: the poles' and posts' fittings)
+import { POLE512_OLD } from './signface512.js';   // (POLE-512: the wind pump's legs end under its deck)
 import { Plume } from '../engine/softfx.js';
 import { dressCamp, dressPost, tinted, tintedBatch, Wd } from './desertdress.js';
 import { buildOldPlaces, pavedAt, rillAt, coveAt, OLD_ROCKS, COURT, COURT_ROCKS, courtAt, courtClear, schoolDoorwayAt, SCHOOL_DOOR } from './desertold.js';
@@ -919,7 +920,10 @@ export function* buildDesertSteps(scene, physics) {
     const PB = new Batch(group);
     const h = 9.5, b = 1.6;
     const legs = [[-b, -b], [b, -b], [b, b], [-b, b]];
-    for (const [lx, lz] of legs) member(PB, [PUMP.x + lx, pumpGy, PUMP.z + lz], [PUMP.x + lx * 0.25, pumpGy + h, PUMP.z + lz * 0.25], 0.12, rust);
+    // (POLE-512: the deck below is at h - 0.3, 12 cm thick. The four legs ran on to h, 24 cm up through it beside the pump's
+    //  head; now each stops on its own line at the deck's underside, h - 0.36, 0.45 m in from its edge. ?pole512=old: to h)
+    const legTop = POLE512_OLD ? 1 : (h - 0.36) / h;
+    for (const [lx, lz] of legs) member(PB, [PUMP.x + lx, pumpGy, PUMP.z + lz], [PUMP.x + lx * (1 - 0.75 * legTop), pumpGy + h * legTop, PUMP.z + lz * (1 - 0.75 * legTop)], 0.12, rust);
     for (let k = 1; k < 5; k++) {
       const y = pumpGy + k * 1.9, f = 1 - (k * 1.9) / h * 0.75;
       for (let i = 0; i < 4; i++) { const [ax, az] = legs[i], [bx, bz] = legs[(i + 1) % 4]; member(PB, [PUMP.x + ax * f, y, PUMP.z + az * f], [PUMP.x + bx * f, y, PUMP.z + bz * f], 0.07, rust); }
