@@ -62,6 +62,7 @@ const box = (w, h, d, x, y, z, m = propMat) => { const b = new THREE.Mesh(new TH
 
 // ---- characters
 if (CH.preloadCharacters) await CH.preloadCharacters(names); // (polygon models; baked geometry with &baked=1)
+if (CH.loadPolys && CH.ONDEMAND_POLYS) await CH.loadPolys(names.filter((n) => CH.ONDEMAND_POLYS.includes(n)));   // (ORDER-121: the models loaded on demand in the game, Ballastra's peoples)
 const slots = [];
 for (const n of names) for (const v of views || [presetYaw]) slots.push([n, v]);
 const gap = +(q.get('gap') || (views ? 0.95 : 1.05));

@@ -63,6 +63,45 @@ const VERSIONS = {
     concerned: { up: 0.2, sad: 1.1, smile: -0.7, lid: 0.86, nod: 0.14 },
   },
 };
+// ORDER-121 (the user, 5.12 night: "add them the facial expressions"): Ballastra's two new peoples act in their own way.
+// The arch dwellers are calm and unhurried: their heavy lids carry the face — lowered further when pleased, amused or
+// annoyed, thrown open in surprise (their tell) —, the mouth restrained, the long head nodded less (it hid the face).
+// The reed people are open and quick, like the birds of their gardens: big smiles, the round eyes squeezed when happy,
+// the wide head tilted aside when curious or worried. Each cut a little its own: the old scholar drier and more
+// skeptical, the woman controlled (annoyance in the lids more than the brows), the young one livelier; the gardener the
+// broadest smile, the elder slower and smaller.
+{
+  const ARCH = {
+    pleased: { up: 0.2, smile: 0.8, lid: 0.8, skew: 0.2, nod: -0.04 },
+    amused: { smile: 0.6, skew: 0.5, lid: 0.68, tilt: 0.12 },
+    surprised: { up: 1.5, lid: 1.45, wide: 0.75, smile: 0, nod: -0.14 },
+    concerned: { up: 0.3, sad: 1.2, smile: -0.8, nod: 0.12, lid: 0.85 },
+    annoyed: { cross: 1.15, lid: 0.66, smile: -0.5, nod: -0.08, tilt: -0.04 },
+    skeptical: { up: 0.4, cross: 0.4, lid: 0.7, skew: 0.65, tilt: -0.18 },
+    determined: { cross: 0.8, lid: 0.72, smile: -0.15, nod: -0.1 },
+  };
+  const REED = {
+    pleased: { up: 0.45, smile: 1.2, lid: 0.8, wide: 1.2, tilt: 0.16 },
+    amused: { up: 0.3, smile: 1.0, lid: 0.74, skew: 0.3, tilt: 0.22 },
+    surprised: { up: 1.5, lid: 1.18, wide: 0.7, smile: 0, nod: -0.16, tilt: 0.1 },
+    concerned: { up: 0.4, sad: 1.3, smile: -1.0, nod: 0.12, tilt: -0.14, lid: 0.92 },
+    annoyed: { cross: 1.1, lid: 0.7, smile: -0.7, nod: -0.04, tilt: -0.1 },
+    curious: { up: 1.1, lid: 1.1, smile: 0.2, tilt: 0.3 },
+    attentive: { up: 0.5, lid: 1.08, tilt: 0.18 },
+  };
+  const CUT = {
+    arch1: { pleased: { smile: 0.65 }, skeptical: { skew: 0.8, lid: 0.64, cross: 0.5 }, amused: { smile: 0.5, skew: 0.6 } },
+    arch2: { pleased: { smile: 0.7 }, annoyed: { cross: 0.9, lid: 0.58 }, concerned: { sad: 1.05, nod: 0.1 } },
+    arch3: { pleased: { smile: 1.05, lid: 0.86 }, surprised: { up: 1.6, lid: 1.5 }, amused: { smile: 0.85, skew: 0.35 } },
+    reed1: {},
+    reed2: { pleased: { smile: 1.35 }, amused: { smile: 1.15 } },
+    reed3: { pleased: { smile: 0.9, tilt: 0.08 }, surprised: { up: 1.2, tilt: 0.05 }, concerned: { tilt: -0.07 }, curious: { tilt: 0.15 } },
+  };
+  for (const [who, own] of Object.entries(CUT)) {
+    const base = who.startsWith('arch') ? ARCH : REED;
+    VERSIONS[who] = Object.fromEntries(Object.entries(base).map(([n, o]) => [n, { ...o, ...(own[n] || {}) }]));
+  }
+}
 // FACE-ACT (the brief's "stop facial updates for hidden or distant NPCs; restore the correct pose when they become visible
 // again"): where the game's camera is (main.js sets it each frame). A face more than FACE_FAR m from it (a few pixels) or
 // hidden keeps its expression's easing (numbers only) but writes no eye or mouth vertices; seen again, both pick up from
