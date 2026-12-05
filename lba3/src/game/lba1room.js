@@ -20,6 +20,13 @@ import { cloneTex } from '../engine/textures.js';
 // carried down into the dark under the floor). `?rim267=old`: as before.
 const RIM267 = !(typeof location !== 'undefined' && /[?&]rim267=old\b/.test(location.search));
 
+// WALL512 (testers 5.12, "getting stuck near the new wall"): opts.rimWalls [x0, z0, x1, z1] — rims P239 left two cells
+// over the walk (edgeFloors) that stand for a wall, not a walk. A chair's slope beside the door portal's south post rose
+// to 0.19 m under the rim's top, so he walked up onto the 0.87 m rim, along it to the jamb and the wall top beyond, or down
+// behind it into the porch's corner past the door. A guard 1.9 m over the rim (as the parapets': a jump rises 1.19 m),
+// never stood on, keeps him off it from either side: he slides along it. `?wall512=old`: as before.
+export const WALL512 = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('wall512') !== 'old'; } catch { return true; } })();
+
 export const CELL = 2.1 / 1240 * 512, CH = 2.1 / 1240 * 256;   // 0.867 m, 0.434 m
 const LAYOUTS = {};
 export async function preloadLba1Rooms(names = ['asylum', 'bumaze']) {
@@ -743,6 +750,22 @@ export function buildLba1Room(scene, physics, id, name, cx, cz, opts = {}) {
       const mesh = new THREE.Mesh(g, fm); mesh.name = 'footing'; mesh.castShadow = false; mesh.receiveShadow = true;
       B.group.add(mesh);
     }
+  }
+
+  // (WALL512: the rims that stand for a wall, guarded 1.9 m over their top — the edge floor's cut height)
+  if (WALL512) for (const [x0, z0, x1, z1] of opts.rimWalls || []) {
+    const y0 = (edgeAt(x0, z0) ?? colTop.get(`${x0},${z0}`) ?? 0) * CH;
+    B.col(ox + (x0 + x1 + 1) / 2 * CELL, oz + (z0 + z1 + 1) / 2 * CELL, (x1 - x0 + 1) * CELL / 2 + 0.05, (z1 - z0 + 1) * CELL / 2 + 0.05, y0 + 1.9,
+      { bottom: y0 - 0.05, seeThrough: true, noStand: true, noBall: true, camSkip: true, noCamOcc: true, rimWall: true });
+  }
+  // (WALL512, opts.plugs [x0, z0, x1, z1, y, way]: a slot narrower than him, closed — a guard 1.9 m over the floor at
+  //  cell height y that one found in it leaves by its one side, way +1: x1, −1: x0 (physics.js pushX). The porch's corner
+  //  behind the rim, between the door's post, the parapet and the chamfer that closes it, held him for good: the last
+  //  net found no footing a hop could reach, and a save made there loaded him in it again)
+  if (WALL512) for (const [x0, z0, x1, z1, y, way] of opts.plugs || []) {
+    const y0 = y * CH;
+    B.col(ox + (x0 + x1) / 2 * CELL, oz + (z0 + z1) / 2 * CELL, (x1 - x0) * CELL / 2, (z1 - z0) * CELL / 2, y0 + 1.9,
+      { bottom: y0 - 0.2, seeThrough: true, noStand: true, noBall: true, camSkip: true, noCamOcc: true, pushX: way, plug: true });
   }
 
   // ---- colliders: each column's runs of solid cells, merged into rectangles of equal runs
