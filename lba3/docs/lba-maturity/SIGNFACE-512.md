@@ -65,11 +65,83 @@ By default there are no hits. One sign is measured and left (KNOWN): the turned 
 |---|---|---|---|
 | `tests/signface512.mjs` | PASS | FAIL (the 4 hits above) | FAIL (the chalk list) |
 | `tests/interact-pick.mjs` | PASS (story signs still answer E) | | |
+| `tests/world-sense.mjs` (shares the recorder) | PASS | | |
+| `tests/stuck-sweep.mjs` ONLY=baggage | PASS (0 trapped, 0 new) | | |
 
 ## Sheet
 
-`captures/signface-512/sheet.jpg` shows each view before (`?signface512=old`) and after, at the play camera. Twinsen stands where a player comes from: the ferry pier, the spaceport terminal's bridge, the steps down to the square, and the baggage hall's door side. The pictures come from `tools/signface512-shots.mjs` and the sheet from `tools/signface512-sheet.py`.
+`captures/signface-512/sheet.jpg` shows each view before (`?signface512=old&pole512=old`) and after, at the play camera. Twinsen stands where a player comes from: the ferry pier, the spaceport terminal's bridge, the steps down to the square, and the baggage hall's door side. The pictures come from `tools/signface512-shots.mjs` and the sheet from `tools/signface512-sheet.py`.
 
 ## Not covered
 
 Ballastra's 3 areas and the p68 area are not in the census. Their builders merge every piece into batches, so no piece carries a sign's name (source only). The Arch District notice board faces -z, toward its reading spot, which is correct.
+
+# POLE-512: a pole or brace through the cover over it
+
+Asked by: GEN-323 plan P-F (FEEDBACK-REGISTRY row 103: poles through the awnings' cloth). AWNING-317 had swept those joints by hand.
+Switch: on by default. `?pole512=old` restores every joint below exactly as it was (`src/game/signface512.js` `POLE512_OLD`).
+Guard: `SERVE=1 node tests/pole512.mjs` (every area and room, about 3 minutes). The detector is in `tests/lib/polecover.js`.
+Evidence: automated runtime only (SwiftShader).
+
+## The rule
+
+A pole, post, rod or brace under a cover ends inside the cover or under its underside. It never shows above the cover's top.
+
+## The detector
+
+The guard covers every drawn part in every area: Kit parts (the recorder now keeps their geometry), Batch parts, merged meshes, and live meshes and instances.
+
+- **Pole:** a slender part, 0.6 m long or more and at most 0.16 m thick, whose axis rises at least 20°. A cylinder's axis is read from its end rings, so rods turned inside their own geometry count too.
+- **Cover:** a level, spread-out part, at least 0.5 m across both ways and at most 30 m. It must be an open sheet, or flatter than it is wide. Rails and ropes (tori, tubes) are not covers.
+- **Overhead:** the cover is at least 1.5 m above the floor under the pole's foot. An upright pole must stand on that floor, which leaves out window bars and rail balusters. A brace may start on a wall.
+- **Through:** a ray runs up the pole's axis and finds the last place, in the pole's upper half, where it leaves a cover. The pole fails if its top stands more than 2 cm above that place, unless the top is inside a closed part (a deck on its frame) or held by a fitting (a knob, collar or cap).
+
+## Found and fixed
+
+| Place | File | Found | Change |
+|---|---|---|---|
+| All 7 travel boards (Citadel ×2, Zeelich ×2, desert ×2, Hamalayi) | `travel.js` boardMesh | posts ran 13 cm up through the board's tipped roof, bare | Posts end at 2.61 m, inside the roof all round (underside 2.582 to 2.609 m, top 2.65 to 2.677 m) |
+| Zeelich street #29, the window awnings (5 awnings, 10 struts) | `zeelich29.js` awn | brass struts came out 17 cm above the cloth, 0.52 m out | Each strut runs from the same foot to the underside 0.45 m out, ending 6 mm under it |
+| Desert, the wind pump | `desert.js` | the 4 legs ran 24 cm up through the deck, beside the pump's head | Each leg stops on its own line at the deck's underside |
+| Citadel quay, Doran's resting rod | `harbourlife.js` rodRest | the 3.2 m rod leaned 0.1 toward the shed and ran up through the eave, its last 1.15 m above the roof (the opening scene) | It now stands almost upright, leaning 0.02 toward the shed, 6 cm clear of the eave's edge. Only the resting pose changed (source: rodRest alone sets it). |
+
+Nothing that blocks movement changed, and no draw calls were added: the same meshes with new sizes. Saves are unaffected.
+
+## Measured and left (KNOWN in the guard, each with its reason)
+
+- Room wall strips (`interiors.js` shell wallRun) where a locker or gallery is set against the wall. They are part of the wall, not poles under a cover.
+- The core racks in Bù's hall: the uprights stand 23 cm above the top shelf, as a rack's do.
+- Ladder rails in Ballastra's tunnel and magazine rooms: they run 27 cm and 18 cm past the hatch frame, so the player has something to step off by.
+- The ladder on the Zeelich watch house (`zeelife.js`): the rails run 0.6 m past the roof edge and pass through the cornice's lip. This is minor and left for the street's owner.
+
+## Results
+
+| Test | Default | `?pole512=old` | `?awning317=old` |
+|---|---|---|---|
+| `tests/pole512.mjs` | PASS: 6072 poles and braces in 159 areas, 455 under an overhead cover, 0 hits | FAIL: 29 hits (the 4 places above) | FAIL: 20 hits |
+
+The 20 hits under `?awning317=old` are AWNING-317's own fixed joints: Ballastra's arch stalls, the Citadel awning arms, Pippa's stall and the desert camp tarp. The guard therefore catches the hand-swept kind too.
+
+## Sheet and limits
+
+The sheet has two rows for POLE-512:
+
+- Doran's rod by the shed's eave.
+- The Hamalayi travel board's posts, which also shows P-E's two-faced board.
+
+Both rows are enlarged crops of the play camera's frame.
+
+The Zeelich #29 struts are 1 cm thick and do not show at the play camera, so they are checked by `tests/pole512.mjs` only. The wind pump's deck is 9.6 m up, above the play camera's view.
+
+The detector does not see:
+
+- poles composed into one geometry with their cover, such as the Esmer buildings' door awnings and some stalls. AWNING-317's survey covers those by hand.
+- BatchedMesh parts.
+- props shown only in later chapter states (the guard boots a new game).
+
+These AWNING-317 joints are not caught under `?awning317=old`, for those reasons or because they were gaps rather than poke-throughs:
+
+- Kesh door rods
+- the Bù lean-to
+- the Zeelich plaza stall
+- the Esmer stall and door struts

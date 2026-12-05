@@ -42,8 +42,8 @@ Evidence: automated runtime only (SwiftShader). Nobody played these checks; no r
 
 | Status | Rows |
 |---|---|
-| FIXED+GUARDED | 77 (row 101 by SIGNFACE-512) |
-| FIXED-NOT-GUARDED | 17 |
+| FIXED+GUARDED | 78 (row 101 by SIGNFACE-512, row 103 by POLE-512) |
+| FIXED-NOT-GUARDED | 16 (row 103 guarded by POLE-512) |
 | USER-DECIDED-KEEP | 8 |
 | in SWEEP-318 | 5 |
 | SPOT-NEEDS-GENERALISING | 1 (row 100; row 101 generalised by SIGNFACE-512), plus 2 rows that are fixed and carry it as a second status (64, 77); rows 46, 56 and 84 generalised by GEN-323 (P-A) |
@@ -171,7 +171,7 @@ Many of the FIXED-NOT-GUARDED rows are looks or sounds, which need eyes or ears 
 | 100 | 2.12 · found by the harbour worker | A black band under the platform | `src/game/island.js:803` (`?wall306=old`): the face moved out over the bank | SPOT | none | SPOT-NEEDS-GENERALISING: plan P-D |
 | 101 | 2.12 · Marek | Nell's chalk board shows its back to the quay | `src/game/story/wave5.js:58` (`?easel304=old`); made general by SIGNFACE-512 (`docs/lba-maturity/SIGNFACE-512.md`): boards on their posts carry their face on both sides (`travel.js` boardMesh, `props.js` streetNoticeBoard), the baggage hall's board faces the hall (`baggage.js`) (`?signface512=old`) | GAME-WIDE (every built area's boards; Ballastra and p68 not in the census) | `signface512.mjs` 4/4, re-proved: FAIL under `?signface512=old` (4 boards), FAIL under `?easel304=old` (this row's easel) | FIXED+GUARDED |
 | 102 | 2.12 · Marek | Twinsen's pupils over the eyelid when facing a tall person | `src/engine/rig.js:477`, `src/game/characters.js:1785` (`?eyes304=old`) | GAME-WIDE (every rigged eye) | `tests/eyes304.mjs` (gaze fully up: the iris at or under its lid limit; `?eyes304=old` fails it), 4.12 | FIXED+GUARDED |
-| 103 | 2.12-3.12 · Marek, then the user | "The storefront awnings do not match the poles"; poles through the cloth; "for ALL elements of this kind" | AWNING-304 `src/game/town.js:19`; AWNING-317 `src/game/fittings.js:6` (`?awning317=old`) at every pole-meets-cover joint found | GAME-WIDE (the joints found) | `camcover.mjs` 12/12, `world-sense.mjs` 15/15: neither checks a pole through cloth | FIXED-NOT-GUARDED. Plan P-F |
+| 103 | 2.12-3.12 · Marek, then the user | "The storefront awnings do not match the poles"; poles through the cloth; "for ALL elements of this kind" | AWNING-304 `src/game/town.js:19`; AWNING-317 `src/game/fittings.js:6` (`?awning317=old`) at every pole-meets-cover joint found; POLE-512 (`docs/lba-maturity/SIGNFACE-512.md`, `?pole512=old`): the joints the hand sweep missed, found by a ray up every pole: the 7 travel boards' posts (`travel.js`), Zeelich #29's awning struts (`zeelich29.js`), the desert wind pump's legs (`desert.js`), Doran's resting rod under the shed's eave (`harbourlife.js`) | GAME-WIDE (every built area; poles composed into one geometry with their cover are not seen) | `pole512.mjs` 2/2, re-proved: FAIL under `?pole512=old` (29 poles), FAIL under `?awning317=old` (20: Ballastra's stalls, the Citadel awning arms, Pippa's stall, the desert tarp) | FIXED+GUARDED |
 | 104 | 2.12 · Marek | The settings panel empty after a manual save | not reproduced; a safety net for an empty Settings | GAME-WIDE | **feedback-guard MENU** (Settings has its rows in every chapter) | FIXED+GUARDED (not reproduced) |
 | 105 | 2.12 · the local agent (PIER-301) | The pier pocket still holds him in Normal | `src/engine/physics.js:27` (`?stuck301=old`) | SPOT (the last net) | `tests/pier-pocket.mjs` (Normal: ≥ 0.9 m out in all 8 headings; `?stuck301=old` held at 0.17 m), 4.12 | FIXED+GUARDED |
 | 106 | 2.12-3.12 · the local agent's playthrough (PLAY-101, ORDER-110) | The spaceport ship covers half the view; the goal panel faint in dark rooms; the third crystal swallowed a press; a freeze on the first preset switch | PORT-312 (`src/game/travel.js:69`), HUD-310 (`src/game/hud310.js:8`), NODE-308 (`src/game/combat.js:25`), WARM-309 (`src/engine/warm309.js:23`) | SPOT / GAME-WIDE / SPOT / GAME-WIDE | `port312.mjs`, `node-308.mjs`, `warm309.mjs`; HUD-310 only `tools/hud310-shots.mjs` | FIXED+GUARDED (312, 308, 309) · FIXED-NOT-GUARDED (310) |
@@ -234,7 +234,8 @@ Many of the FIXED-NOT-GUARDED rows are looks or sounds, which need eyes or ears 
   (`?signface512=old`, `tests/signface512.mjs`, `docs/lba-maturity/SIGNFACE-512.md`). The plan as it was:
   - Detector: for every sign and notice board (WORLD-SENSE's `signcol` census), take the normal of its face and the
     nearest path or door. Fail when the face points away from it.
-- **P-F: a pole or brace through a cover** (row 103). AWNING-317 swept every joint it could find by hand.
+- **P-F: a pole or brace through a cover** (row 103). **Done in POLE-512** (`?pole512=old`, `tests/pole512.mjs`,
+  `docs/lba-maturity/SIGNFACE-512.md`). The plan as it was: AWNING-317 swept every joint it could find by hand.
   - Detector: in every builder that adds a pole under a canvas, tag the pair, then check that the pole's top lies within
     the canvas's under-surface and its fittings' collar, not above it.
 
