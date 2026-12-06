@@ -77,9 +77,9 @@ import { PHARMACY_PLAN } from './pharmacy.js';
 import { NBRHOUSE_PLAN } from './nbrhouse.js';
 import { NELLHOUSE_PLAN } from './nellhouse.js';
 import { BAGGAGE_PLAN } from './baggage.js';
-import { TERMINAL_PLAN } from './terminal.js';
+import { TERMINAL_PLAN, TERMINAL } from './terminal.js';
 import { BLOOP } from './npcs179world.js';
-import { ZTERMINAL_PLAN, PORT312, PORT312_DZ } from './zterminal.js';
+import { ZTERMINAL_PLAN, ZTERMINAL, PORT312, PORT312_DZ } from './zterminal.js';
 import { APRON } from './spaceport.js';
 import { SCHOOL_ROOM, UPPER_ROOM, BENCH_SEAT } from './storylife.js';
 import { CSCHOOL_PLAN } from './cschool.js';   // (CITADEL-72)
@@ -545,7 +545,16 @@ export const PORT_IDS = { citadel: CITADEL_PORT.map((p) => p.id), zeelich: ZEELI
 export const ROOM_IDS = Object.fromEntries(Object.entries(ROOMS).map(([r, R]) => [r, R.people.map((p) => p.id)]));
 
 // ------------------------------------------------------------------ the manager and the cast list
-export function roomWalkers(game) { return (game.roomWalkers ||= new Walkers(game, { indoor: true })); }
+// the spots where Twinsen stands to use the terminals' counter and read their boards (terminal.js, zterminal.js: world
+// positions once built): a resident getting up from a bench takes no place round it there (SHAREBENCH-512's stand spots)
+// `?usespot612=old`: as before
+const SHARE612 = !(typeof location !== 'undefined' && /[?&]usespot612=old\b/.test(location.search));
+const USE_SPOTS = () => [TERMINAL, ZTERMINAL].flatMap((T) => [T.counter, T.board]).filter(Boolean);
+export function roomWalkers(game) {
+  const W = (game.roomWalkers ||= new Walkers(game, { indoor: true }));
+  if (SHARE612) W.useSpotNear ||= (x, z) => USE_SPOTS().some((p) => Math.hypot(p.x - x, p.z - z) < 1.0);
+  return W;
+}
 // a place's floors and doorways, once (the planner keeps out of doorways: an exit's trigger and a little more)
 function register(game, key, floors, exits) {
   const W = roomWalkers(game), done = (W._places ||= new Set());
