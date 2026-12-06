@@ -26,3 +26,18 @@ feedback-guard, solidnpc, townlife, signface512, pole512, bank-face, peoples512,
 | dense512 | PASS 9/9 (head) | | | |
 | wall512-arrival | PASS 5/5 (head; a first run's page crashed under load) | | | |
 | brix-meal | PASS 3/3 (head) | | | |
+| face-attach | PASS 5/5 (head) | | | |
+| talkray512 | PASS 3/3 (head) | | | |
+| face-3 | PASS 6/6 (head) | | | |
+| stray-figures | PASS (head) | | | |
+| zeelich-doors | PASS 24/24 (head) | | | |
+| hamalayi-life | PASS 18/18 (head) | | | |
+| desert-life | PASS 30/30 (head) | | | |
+| guard-charge | PASS 28/28 (head) | | | |
+| isles-bar | PASS 13/13 (head) | | | |
+| combat | PASS 84/84 (head) | | | |
+| keys-clover | PASS 36/36 (head) | | | |
+| solidenemy | PASS 143/143 (head) | | | |
+| stability | PASS 16/16 (head) | | | |
+| depth-wave3 | FAIL 45/46 (head x2; a first run's page crashed after it) | test route (STALE kind) | H-6's last step, the store's look: the bot's walk from Grumm's cap to the store crosses the doorway of Baldino's workshop and goes in (`go:transition`, the hero in `workshop`); the same on the tree before DENSE-512, so older than 5.12; the change that put the doorway on that way not pinned. A player crossing a doorway goes in too: no game defect | the test walks out and on, once, as a player would (comment in the test). Default PASS 46/46 |
+| arm-clear | FAIL 0/1 (head; `girth512=old` and the tree before DENSE-512 the same) | REAL listed | hands or forearms more than 3 cm inside their own body in 14-18 look × pose pairs, most 3.1-4.3 cm (runs, farmers, Gilbert, Pippa; the set moves a little run to run, the pose sampled), and kneeling at work deep: the weaver's `kneelWork` 17.8-25.2 cm, Lhar's elder 7.6-9.4 cm. Not GIRTH512 (as bad with it off); older than 5.12 | none: the rig's arm clearance (P111 GROBO-ARM), a change for every look |
