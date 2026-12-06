@@ -7363,3 +7363,18 @@ Built on c6eaf1121, in Blender only. **Nothing is placed:** `principal68.js` and
 - **To merge:** the two model files, the script, `docs/lba-maturity/TWINSEN-NAPE-612.md` and
   `captures/nape612/`. No code change.
 - **Check run:** `tests/faces.mjs` 7/7. The other suites were not run.
+
+## 6.12: ORDER-124, a new shape for the bodies seen twice side by side (`local/shapes-124` 918b2ba1d)
+
+- **Base:** on top of `local/order-122` (both edit `cast_poly.py`), from the cloud's head 0a17856ba.
+- **The thirteen variants**, each within its base's triangles; **none assigned**:
+  - `worker_c`, `farmerA_c`, `farmerB_c` (Citadel);
+  - `desertkid_c`, `lulu_b`, `lulu_c` (the desert; Lulu herself unchanged);
+  - `keeper_c`, `xil_b`, `oku_c` (Zeelich and Otringal);
+  - `zbee1_c` (Mosquibee isle), `zmole1_c` (the platform);
+  - `docker1_b`, `docker1_c` (Ballastra, on demand).
+- **Report:** `docs/lba-maturity/SHAPES-124.md`, with the table of what makes each one another person and the files. Pictures are in `captures/shapes124/` (each body: today | its existing variant | the new one, front and three-quarter; `contact.jpg` with Twinsen).
+- **Checks:**
+  - `tests/faces.mjs`: 7/7.
+  - `tests/face-attach.mjs`: PASS, after one change to the test that is for you to confirm. `zmole1_c` and `zbee1_c` were added to its `OPEN` list ("as zmole1", "as zbee1"), because they carry the base's known mouth fault. The reason for `zbee1_c`'s 7.6 mm is in the report.
+- **To assign:** the people in the order's table, behind a switch, once the user approves.
