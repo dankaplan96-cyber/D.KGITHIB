@@ -238,13 +238,22 @@ Citadel's houses), with Citadel's own materials and textures. No new texture, li
   tests/stuck-sweep.mjs`: 0 trapped, 0 notches in all 4 areas (before and after).
 - `SERVE=1 Q=principal68=1 ONLY=p68 node tests/path-ends.mjs`: PASS.
 - `SERVE=1 QS='&principal68=1' ONLY=p68 node tests/bank-face.mjs`: PASS (0 banks, fights, holes).
-- `tools/p68-stage1-doors.mjs`: the three doors (tavern, Library, locksmith) walked in and back out by keys.
+- `SERVE=1 node tools/p68-stage1-doors.mjs`: the three doors (tavern, Library, locksmith) walked in and back out by
+  keys (Classic): PASS. The walk from the ferry landing down the pier to its stop offers the way back: PASS. The same
+  with `QS='&p68s1=old'`: PASS. 0 page errors.
+- Default game (no switch), base commit db2e3202d: `SERVE=1 node tests/path-ends.mjs` PASS before and after;
+  `SERVE=1 node tests/travel.mjs` PASS after (27 checks). Its baseline run crashed the page after 17 checks, on a
+  shared machine, so travel has no clean before run.
 - Without the switch nothing changes: `principal68s1.js` only adds itself to the module order; everything it imports
   is already loaded before it.
+- Not run: `tests/feedback-guard.mjs` (no chapter reaches the island without the switch); frame time on UHD 620 (the
+  numbers above are draws and triangles, not milliseconds); a save made in the blockout while standing where a house
+  now stands.
 
 **Pictures:** `captures/p68-stage1/sheet.jpg` (before | after, 14 viewpoints including captures/p68-review's) and
 `sheet-rooms.jpg` (the rooms, unchanged). Individual shots are in `captures/p68-stage1/{before,after}/`; the sheet is
-made by `tools/p68-stage1-sheet.py`.
+made by `tools/p68-stage1-sheet.py`. `captures/p68-stage1/doors/` (and `doors-old/`, the blockout): the play camera
+just out of each door, two spots with houses close behind Twinsen, and the quay with Doran's boat in (chapter 8).
 
 **Left for stage 2 and after:**
 - the streets' furniture, gardens, laundry and signs;
@@ -252,4 +261,8 @@ made by `tools/p68-stage1-sheet.py`.
 - the interiors, and night lighting;
 - the houses are shells: only the tavern, the Library and the locksmith have doors that open;
 - the transition between a terrace wall and its ramp shows a short steep bank of rock;
-- the overview is hazy because of the island's own fog (80–280 m).
+- the overview is hazy because of the island's own fog (80–280 m);
+- triangles rise about 4× on the island (up to ~400k, still under 40% of Citadel's streets); frame time is unmeasured;
+- the camera just out of a door: at the Library it stands between two portico columns, which fill the frame's sides;
+  at the locksmith it rises above the shop and its chimney crosses Twinsen. The blockout's boxes did the same
+  (`doors-old/`). Camera occluders (`occOf`) are Citadel-only, so the island's houses are not faded.
