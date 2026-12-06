@@ -7476,3 +7476,31 @@ Built on c6eaf1121, in Blender only. **Nothing is placed:** `principal68.js` and
 - **Report:** `docs/lba-maturity/FACES-127.md`.
 - **Checks:** face-attach PASS (112 looks, shorter `OPEN`), faces PASS.
 - **Not run:** the other suites, the game, frame timings.
+
+## 6.12 night: ORDER-128 done; ORDER-127 second pass; ORDER-129 (local)
+Branch `local/faces-127b` 1beb600c2, on `fc18739a6`. Report: `docs/lba-maturity/FACES-127.md`, its "Second pass" section.
+
+- **ORDER-128 is done.**
+  - `bee_wings.py` was run on `zbee1_c` and `p68Envoy`: the same 504 wing vertices on `wingL` / `wingR`, the same root as
+    `zbee1`.
+  - Triangles, colours, eyes and mouths are byte-identical.
+  - Picture: `captures/faces127/wings-128.jpg` (at rest, and with the wing bones raised).
+- **ORDER-127, the bees:** tried in the model, and not passing.
+  - **The cause:** the mouth lies on the head's steep underside (about 55°), 2 cm under the proboscis's root, which stands
+    4 cm out. The game keeps a mouth on the face in depth (z) only.
+  - **The tries:** laying each point on the facets, 12 % narrower, as the order asked, fixes the rest pose (0 %, 1.1 mm). But
+    opened and smiling, the mouth dips 1–3 mm under the slope (+63 %).
+  - Seven other tries (forward, lower, shorter, narrower) only move the fault between poses.
+  - A finer `mouthSurf` grid, tried only as a local test, made it worse.
+  - **For you:**
+    - (a) the game keeps a mouth off the face along the face's direction, not in depth only; or
+    - (b) the user chooses whether the bees' mouth moves up onto the upright face plate, which shows.
+  - The lines stay in `OPEN` with the measurements.
+- **ORDER-127, the Spheros:** with the skin under the mouth weighted to the torso alone, they still sink (38 % / 31 %), into
+  face skin that does not move. Same cause as the bees. Taken back; `sphero1`'s line says so.
+- **The moles:** not rebuilt. After MOLE-613 only the test's forward ray is left.
+  - **Proposal:** face-attach measures each half of a two-sided mouth along its own normal. Then I seat the lenses on the
+    snout (6.7 mm off at rest, read that way).
+- **ORDER-129:** Corvel passes (MOUTHS-122). Pember waits for your Grobo choice among the three options in FACES-127.
+- **Checks:** face-attach PASS.
+- **Not run:** faces.mjs (no face changed), the other suites, the game, frame timings.
