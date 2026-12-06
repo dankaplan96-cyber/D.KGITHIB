@@ -204,3 +204,32 @@ The bee lines stay in `OPEN` with this reason.
 - `tools/blender/cast_poly.py` and `characters.js` are unchanged: every try was taken back.
 - Benches outside the repository: `lba3-bench/face127/bee.sh` (it builds a bee as shipped and runs the table) and
   `wings.mjs` (the wing picture).
+
+---
+
+# Third pass (7.12): the Spheros and Ker'aooc (the cloud's "what remains for 127")
+- **Ker'aooc:** the old line blamed his beard. That was wrong.
+  - He is a Sphero, with no head bone: the beard, the face and the mouth are all on the torso, so nothing moves under the
+    mouth.
+  - What reads is the Spheros' fault: part of the mouth lies on the blue body, weighted 0.6 hips / 0.4 torso. 31 % at
+    e+annoyed, 3.6 mm at o+concerned.
+  - His line now says so.
+- **The Spheros, both fixes together:** the skin under the mouth on the torso alone, *and* each lip point laid on the facets
+  of the face and the body (each built, measured and taken back):
+
+  | Try | sphero1 | sphero2 |
+  |---|---|---|
+  | Today | rest 13 % / -0.3 mm; +56 % at e+annoyed; +3.9 mm | rest 6 %; +38 %; +3.3 mm |
+  | Torso-only weights + laid on the facets, 3 mm | rest 0 % / 2.0 mm; **+56 % at e+annoyed**; +0.1 mm | rest 0 % / 2.0 mm; **+50 % at e**; +0.4 mm |
+  | The same, the upper lip 4 mm further out | +44 %; +0.3 mm | +44 %; 0 mm |
+  | The same, the upper lip 7 mm further out (shows from the side) | +34 %; +0.7 mm | +38 %; +1.2 mm |
+
+  - **What works:** the rest pose and the lift are fixed.
+  - **What does not:** the wide "e" pushes the upper lip into the round face, which does not move.
+  - **Why:** the game widens a Sphero's mouth across the whole pair of lips (from the middle of the beak). Their outer ends
+    go 2-3 cm out onto a face that curves back, and the game's grid there has 6 cm cells, which it cannot follow.
+  - **What would fix it, in the game's code:** widen each lip about its own middle, as MOLE-613 does for the moles. Or
+    keep a Sphero's "e" narrower.
+- **Not shipped**, since none passes. `cast_poly.py` and the models are unchanged; the two lines say what was measured.
+- **Checks:** face-attach PASS (third pass).
+- **Not run:** the rest.
