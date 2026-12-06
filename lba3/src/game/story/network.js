@@ -662,7 +662,7 @@ export class Network extends ChapterBase {
     { const to = this.thread.objective(); if (to) return to + (this.story.df?.objSub(this) || ''); }   // (DINOFLY-206: the harness's optional line; nothing without the switch)
     const n = this.done();
     if (n >= 5) return this.goal('c10_obj_platform');
-    return this.goal('c10_obj_stations', { n }) + this.sub(!!f.c10_mill, 'c10_sub_mill') + this.thread.subIrsa() + this.sub(!!f.c10_valves, 'c10_sub_valves') + this.b8.sub() + this.sub(!!f.c10_light, this.thread.line('c10_sub_light')) + this.sub(!!f.c10_bore, 'c10_sub_bore') + this.sub(!!f.c10_dome, 'c10_sub_dome') + (n === 0 && this.region() === 'zeelich' ? this.sub(false, 'c10_sub_fly') : '') + (this.story.df?.objSub(this) || '');
+    return this.goal('c10_obj_stations', { n }) + this.sub(!!f.c10_mill, 'c10_sub_mill') + this.sub(!!f.c10_valves, 'c10_sub_valves') + this.thread.subIrsa() + this.b8.sub() + this.sub(!!f.c10_light, this.thread.line('c10_sub_light')) + this.sub(!!f.c10_bore, 'c10_sub_bore') + this.sub(!!f.c10_dome, 'c10_sub_dome') + (n === 0 && this.region() === 'zeelich' ? this.sub(false, 'c10_sub_fly') : '') + (this.story.df?.objSub(this) || '');
   }
   items() {
     if (!this.reached() || !this.f.c10_started) return [];

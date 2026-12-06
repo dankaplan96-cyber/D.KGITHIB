@@ -68,7 +68,7 @@ Object.assign(STR.en, {
   nw_radio_irsa: "Kell's lane is holding. So am I.",
   nw_radio_arthur: "Four, and a rest, Dad. Still four. I'm holding the radio!",
 
-  nw_sub_irsa: "Mill Lane: Baldino's isolator (Irsa)",
+  nw_sub_irsa: "(on the way: Baldino's isolator from Irsa, Mill Lane)",   // (PX-AUDIT-612 #16: a step on the way, not a sixth station)
   nw_sub_light: 'Citadel: the lighthouse (Zoé)',
   nw_radio_zoe: 'Lighthouse holding. The needle is perfectly still, and so am I.',
   nw_bal_p2: 'Sending now. Five stations, one signal...',
