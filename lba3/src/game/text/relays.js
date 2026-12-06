@@ -29,6 +29,7 @@ Object.assign(STR.en, {
   fd_bal_through: 'Your relays carry them all the way down. Listen!',
   fd_zoe_ask: "Twinsen, it's me! The LIGHTHOUSE box by your pylon. Set its three dials for my signal, the same as always.",
   fd_zoe_wrong: 'Star, sun, wave, love. The same as always.',
+  fd_zoe_wrong_612: 'Sun, wave, star, love. The same as always.',   // (PX-612 #2: chapter 3's order)
   fd_mira_ask: 'The MAINS box, Twinsen. Turn its wheel and watch the needle. Two marks on every gauge: stop between them.',
   fd_mira_trip: 'Past the second mark it trips, back to nothing. Slower this time.',
   fd_oku_ask: "The MILLS coupling, lad! Its flywheel's running wild. Brake it with your ball, the mark at the top, like the mill brakes.",
@@ -40,6 +41,7 @@ Object.assign(STR.en, {
   fd_toast_wrong: 'Wrong order',
   fd_toast_slip: 'It slips loose',
   fd_nudge_light: "Zoé's signal: star, sun, wave",
+  fd_nudge_light_612: "Zoé's signal: sun, wave, star",
   fd_nudge_mains: 'Stop turning while the needle is between the two marks',
   fd_nudge_mills: 'Throw the ball at the flywheel as its mark comes up to the top',
 });

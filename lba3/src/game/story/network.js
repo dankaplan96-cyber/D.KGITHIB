@@ -21,9 +21,15 @@ import { NetB8 } from './balances.js';   // (EXP-3: Tessa's B-8 on the valve roo
 import { MillHoist } from './millhoist.js';   // (#27 PACE: Oku's sack hoist, the old mill's second way up)
 import '../text/ch10.js';
 import '../text/stuck190.js';
+import { PX612 } from '../px612.js';   // (PX-612 #2: the lighthouse's one order)
 
 const STATIONS = ['mill', 'valves', 'light', 'bore', 'dome'];
-const LIGHT_CODE = [2, 0, 1];                 // star, sun, wave (the lighthouse dials: 0 sun · 1 wave · 2 star)
+// (the lighthouse dials: 0 sun · 1 wave · 2 star) PX-612 #2: sun, wave, star, chapter 3's order, from its lamp room's own
+// dials; before, star, sun, wave ("my old warning with the star moved to the front"), still taken from a save whose Zoé
+// said so (c10_zoeAsk without px612_ask). The dials start on wave, star, sun (chapter 3's start), never already right
+const LIGHT_CODE = PX612 ? [0, 1, 2] : [2, 0, 1];
+const LIGHT_OLD = [2, 0, 1];
+const LIGHT_START = PX612 ? [1, 2, 0] : [0, 1, 2];
 const CITADEL_LANDING = { x: -58, z: -60 };
 const LIGHTHOUSE_DOOR = { x: -107.5, z: 94.2 };
 // The lamp room's cast (GATE-FIX B-1). People are solid since SOLID-NPC (0.37.0), and the room is a ring round the lens:
@@ -44,6 +50,7 @@ const REGION_OF = { zeelich: 'zeelich', workshop: 'zeelich', upper: 'zeelich', c
 export class Network extends ChapterBase {
   // CAMPAIGN-8 (wave 6): the friends seen taking their stations over, the knocking turned to four (story/netline.js)
   get thread() { return (this.story._nw ||= new NetThread(this)); }
+  get light() { return { code: LIGHT_CODE, start: LIGHT_START, old: LIGHT_OLD }; }   // (PX-612 #2: the lamp room's dials, for the tests' player)
   get b8() { return (this.story._b8 ||= new NetB8(this)); }
   get hoist() { return (this.story._hoist ||= new MillHoist(this)); }
   codeBoxAt() { return CODE_BOX; }
@@ -206,7 +213,7 @@ export class Network extends ChapterBase {
   // (the chapter saves as it opens: STUCK-218), talking to Baldino plays it again, so the relays are never out of reach
   plan(first) {
     const g = this.game, f = this.f;
-    this.chain([...(first ? [['narrator', this.story.inCampaign('throttle') ? 'c10_narr_exp' : 'c10_narr']] : []), ['baldino', 'c10_bal_1'], ['baldino', 'c10_bal_2'], ['baldino', 'c10_bal_3'], ...(f.w_pair ? [['baldino', 'c10_bal_pair']] : []), ['hero', 'c10_tw_b1'], ['baldino', 'c10_bal_pulse1'], ['baldino', 'c10_bal_pulse2'], ...(this.thread.on ? [['baldino', 'nw_bal_iso']] : []), ...(this.b8.has() ? [['baldino', 'nwb_bal']] : []), ...(this.story.df?.openLines() || []), ['baldino', 'c10_bal_4'], ['heskradio', 'c10_hesk_1']], () => {
+    this.chain([...(first ? [['narrator', this.story.inCampaign('throttle') ? 'c10_narr_exp' : 'c10_narr']] : []), ['baldino', 'c10_bal_1'], ['baldino', 'c10_bal_2'], ['baldino', 'c10_bal_3'], ...(f.w_pair ? [['baldino', 'c10_bal_pair']] : []), ['hero', 'c10_tw_b1'], ['baldino', 'c10_bal_pulse1'], ['baldino', 'c10_bal_pulse2'], ...(this.thread.on ? [['baldino', 'nw_bal_iso'], ['baldino', 'nw_bal_iso2']] : []), ...(this.b8.has() ? [['baldino', 'nwb_bal']] : []), ...(this.story.df?.openLines() || []), ['baldino', 'c10_bal_4'], ['heskradio', 'c10_hesk_1']], () => {
       if (f.c10_started) return;
       f.c10_started = true; f.c10_pulse = true;
       g.hero.hasPulse = true;
@@ -340,8 +347,10 @@ export class Network extends ChapterBase {
       case 'c10dial': {
         const d = this.R.lighttop.dials[it.i];
         h.act('use', 0.5, () => {
-          d.set(d.value + 1); (f.c10_dials ||= [0, 1, 2])[it.i] = d.value; g.audio.play('select');
-          const right = f.c10_dials.filter((v, i) => v === LIGHT_CODE[i]).length;
+          d.set(d.value + 1); (f.c10_dials ||= [...LIGHT_START])[it.i] = d.value; g.audio.play('select');
+          const oldOk = PX612 && f.c10_zoeAsk && !f.px612_ask;   // (PX-612 #2: she told this save the old order)
+          const right = Math.max(f.c10_dials.filter((v, i) => v === LIGHT_CODE[i]).length, oldOk ? f.c10_dials.filter((v, i) => v === LIGHT_OLD[i]).length : 0);
+          if (right === 3 && PX612 && f.c10_dials.every((v, i) => v === LIGHT_CODE[i])) f.px612_dial = true;   // (the order chapter 16's box then asks)
           if (right === 3) {
             this.R.lighttop.transmitter?.setOn?.(true); this.lightRelay('light');
             // (CAMPAIGN-8: Zoé reads the needle, Arthur says it from home, and she takes the dial bank as he lets go)
@@ -479,8 +488,8 @@ export class Network extends ChapterBase {
         if (!f.c10_valves && this.room() !== 'valves') return c([['mira', 'c10_mira_1x'], ['mira', 'c10_mira_2']], () => { g.startTransition(() => { g.enterRoom('valves', null, true); ok(); if (!this.thread.valvesIn()) this.chain([['narrator', 'c10_valves_in'], ['hero', 'c10_valve_hint']]); }); });
         return c([['mira', f.c10_valves ? 'c10_mira_3' : 'c10_mira_2']]);
       case 'zoe':
-        if (!f.c10_zoeAsk) return c([['zoe', 'c10_zoe_1'], ['arthur', 'c10_ar_1'], ['zoe', 'c10_zoe_2']], () => { f.c10_zoeAsk = true; ok(); });
-        return c([['zoe', f.c10_light ? 'c10_zoe_after' : 'c10_zoe_again']]);   // (asked again: the channel plainly)
+        if (!f.c10_zoeAsk) return c([['zoe', 'c10_zoe_1'], ['arthur', 'c10_ar_1'], ['zoe', PX612 ? 'c10_zoe_2_612' : 'c10_zoe_2']], () => { f.c10_zoeAsk = true; if (PX612) f.px612_ask = true; ok(); });
+        return c([['zoe', f.c10_light ? 'c10_zoe_after' : PX612 ? 'c10_zoe_again_612' : 'c10_zoe_again']]);   // (asked again: the channel plainly)
       case 'arthur':
         if (!f.c10_zoeAsk) return this.talk(this.npc('zoe'));
         return c([['arthur', f.c10_light ? 'c10_ar_right' : 'c10_ar_1']]);
@@ -535,7 +544,7 @@ export class Network extends ChapterBase {
     const f = this.f, r = this.room();
     if (!this.isCur()) return;
     if (r === 'valves') { const V = this.R.valves; for (const v of V.valves) v.setOpen(!!f.c10_valveSet?.[v.i]); V.gauges.set(this.gaugeLevels()); }
-    if (r === 'lighttop') { const d = f.c10_dials || [0, 1, 2]; this.R.lighttop.dials?.forEach((x, i) => x.set?.(d[i])); this.R.lighttop.transmitter?.setOn?.(!!f.c10_light); }
+    if (r === 'lighttop') { const d = f.c10_dials || LIGHT_START; this.R.lighttop.dials?.forEach((x, i) => x.set?.(d[i])); this.R.lighttop.transmitter?.setOn?.(!!f.c10_light); }
   }
   // wave 2 of the bore fight: the last drone is down. A heart and a flask pop out beside him, Ilka says so, the guards
   // come out of the cabins, and the save is made here (a Retry starts the second wave, not the first)

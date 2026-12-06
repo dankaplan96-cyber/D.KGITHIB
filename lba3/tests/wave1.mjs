@@ -5,7 +5,7 @@
 //      the galleries' brackets (the far shelf's north one blind to the tunnel, the one by the old arch sees both), the arch
 //      refusing him until then; a death in the galleries and Retry (the relays as saved); Sendell's line about her light.
 //   B  the core: each bank shot opens its pylon and the guardian stays down (no bolts, no harm) while its box waits; the
-//      LIGHTHOUSE dials in a wrong order buzz (Zoé says it), then star, sun, wave; a save with the MAINS box waiting →
+//      LIGHTHOUSE dials in a wrong order buzz (Zoé says it), then sun, wave, star (PX-612 #2); a save with the MAINS box waiting →
 //      Continue: the pylon open, the guardian down, the box's objective; the needle past the second mark trips (Mira says
 //      it), then between the marks; a death in the fight and Retry (the pylons and feeds kept); the MILLS flywheel struck
 //      with its mark low slips (Oku says it), then with the mark coming up to the top: it holds, the overload follows.
@@ -110,10 +110,14 @@ if (!ONLY || ONLY === 'A' || ONLY === 'B') {
   const b1 = await ev(() => { const G = game, h = G.hero, n0 = window.__said.length; const s0 = T.gd(); const r = T.bank(0); const said = T.said(n0); const st = T.gd(), bolts = G.bolts.list.length, hp = h.hp; T.run(8); return { s0, r, said, st, bolts, after: T.gd(), lost: hp - h.hp, obj: G.story.cur.objective(), pylon: G.room.pylons[0].state }; });
   is('B1 the core\'s fight; the first plate\'s bank shot opens its pylon (amber); the guardian sags and stays down (8 s, no bolts, no harm); Zoé asks for the LIGHTHOUSE box; its objective', b1,
     (v) => v.s0 !== 'none' && v.r.done && v.r.prime === 0 && v.st === 'stunned' && v.after === 'stunned' && v.bolts === 0 && v.lost === 0 && /drawing on it/.test(v.said) && /LIGHTHOUSE box/.test(v.said) && /LIGHTHOUSE/.test(v.obj) && v.pylon === 1);
-  const b2 = await ev(() => { const n0 = window.__said.length; const p = [T.dial(0), T.dial(1), T.dial(2)]; const st = T.box().st.dials.join(); return { p, st, said: T.said(n0), prime: game.flags.c3_prime }; });
-  is('B2 the LIGHTHOUSE dials turned to sun-wave-star the wrong way round (wave, star, sun): the box buzzes, Zoé: "Star, sun, wave. The same as always"', b2, (v) => v.p.every((x) => x === 'ok') && v.st === '1,2,0' && /Star, sun, wave, love/.test(v.said) && v.prime === 0);
+  // (PX-612 #2: the code is sun, wave, star (0, 1, 2), the box starting on wave, star, sun; this game set it in chapter 14
+  //  (px612_dial), so the old star, sun, wave is not taken. ?px612=old: star, sun, wave from sun, wave, star, as before)
+  const PXOLD = /px612=old/.test(process.env.QUERY || '');
+  const b2 = await ev((old) => { const n0 = window.__said.length; if (!old) game.flags.px612_dial = true; const p = [T.dial(0), T.dial(1), T.dial(2)]; const st = T.box().st.dials.join(); return { p, st, said: T.said(n0), prime: game.flags.c3_prime }; }, PXOLD);
+  is(PXOLD ? 'B2 the LIGHTHOUSE dials turned to sun-wave-star the wrong way round (wave, star, sun): the box buzzes, Zoé: "Star, sun, wave. The same as always"' : 'B2 the LIGHTHOUSE dials turned once each from wave, star, sun to star, sun, wave (the old order): the box buzzes, Zoé: "Sun, wave, star. The same as always"', b2,
+    (v) => v.p.every((x) => x === 'ok') && v.st === (PXOLD ? '1,2,0' : '2,0,1') && (PXOLD ? /Star, sun, wave, love/ : /Sun, wave, star, love/).test(v.said) && v.prime === 0);
   const b3 = await ev(() => { const G = game, n0 = window.__said.length; const p = [T.dial(0), T.dial(1), T.dial(2)]; T.run(1.5); const st0 = T.gd(); T.run(3); return { p, said: T.said(n0), pylon: G.flags.c3_pylon0, feed: G.flags.dx_feed_light, prime: G.flags.c3_prime ?? null, state: G.room.pylons[0].state, gd0: st0, gd: T.gd() }; });
-  is('B3 star, sun, wave: the pylon holds (cyan), Zoé\'s signal is out; the guardian rises again', b3, (v) => v.p.every((x) => x === 'ok') && v.pylon === true && v.feed === true && v.prime === null && v.state === 2 && /Signal is out/.test(v.said) && v.gd !== 'stunned');
+  is(PXOLD ? 'B3 star, sun, wave: the pylon holds (cyan), Zoé\'s signal is out; the guardian rises again' : 'B3 sun, wave, star: the pylon holds (cyan), Zoé\'s signal is out; the guardian rises again', b3, (v) => v.p.every((x) => x === 'ok') && v.pylon === true && v.feed === true && v.prime === null && v.state === 2 && /Signal is out/.test(v.said) && v.gd !== 'stunned');
   const b4 = await ev(() => T.bank(1));
   is('B4 the second plate: the pylon opens, the MAINS box waits (saved)', b4, (v) => v.done && v.prime === 1);
   await reload();

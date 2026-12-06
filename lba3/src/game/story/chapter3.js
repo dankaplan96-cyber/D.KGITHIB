@@ -33,11 +33,12 @@ import { revealBeat, twoShot, solidAt } from './revealcam.js';
 import { SHAFT_TOP } from '../island.js';
 import { ShellThread } from './answer.js';
 import { RelayThread, FeedThread, FEEDS } from './relays.js';
+import { PX612 } from '../px612.js';   // (PX-612 #2: Zoé's signal in the lighthouse's one order)
 
 const ROOMS = { 'c3-shaft': 'c3shaft', 'c3-deep': 'c3deep', 'c3-gallery': 'c3gallery', 'c3-sendell': 'c3sendell', 'c3-core': 'c3core' };
 const CIRCUIT = { A: true, B: false, C: true }; // the diagram: A and C to the exchanger, B to the drain
 // (EXPANSION WAVE 1, H-2: each pylon's own station speaks as it holds: the lighthouse's, the mains', the mills' — story/relays.js FEEDS)
-const ALLIES = [['zoeradio', 'c3_pylon_1'], ['miraradio', 'c3_pylon_2'], ['okuradio', 'c3_pylon_3']];
+const ALLIES = [['zoeradio', PX612 ? 'c3_pylon_1_612' : 'c3_pylon_1'], ['miraradio', 'c3_pylon_2'], ['okuradio', 'c3_pylon_3']];
 // a brass throw plate in front of each pylon: the spot (from the room's suggested bank-shot spot) and the
 // 8-way direction a bank shot off the panels was measured to reach the receiver from (tests/chapter3.mjs)
 // (the third plate: a shot from where it first stood (bankFrom - 1 m) struck the bay's shield wall; the shot clears it from

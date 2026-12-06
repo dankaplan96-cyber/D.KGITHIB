@@ -70,6 +70,7 @@ Object.assign(STR.en, {
   co_zoe_wrong: "Twinsen? Someone's knocking on the lamp room's pipe. If that's you, it's twice. Twice for water.",
   co_ar_two: "Mum! The kitchen pipe! Two! Twice for water, that's Dad!",
   co_zoe_sig: "I hear you, love. Signal's going out. Star, sun, wave.",
+  co_zoe_sig_612: "I hear you, love. Signal's going out. Sun, wave, star.",   // (PX-612 #2: chapter 3's order)
   co_zoe_two_b: "Arthur has his ear on the lamp room's pipe. He says two. Twice for water. Signal's going out, Twinsen.",
   co_bal_end: "It holds! The field is stable. And the council's guards are coming down for Vesk.",
   co_guard_1: 'Chief Engineer Vesk. By order of the Twin Council: for the test log you cut, and for the people you left off the evacuation list.',
