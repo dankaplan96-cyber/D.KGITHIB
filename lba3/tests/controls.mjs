@@ -122,10 +122,16 @@ check('pad: View opens the inventory and closes it again', padMap.inv === 'inven
 // ---------------------------------------------------------------- 3. NPC gait
 const gait = await ev(() => {
   const G = game, n = G.npcs.find((x) => x.def.id === 'arthur'), P = G.physics, out = {};
-  // walk him outdoors, away from Twinsen (he is in the house)
+  // walk him from his place in the house (by his boat), along a line with nothing in the way for 2.5 m: due east (+x)
+  // the toy chest and the side table (interiors.js buildHouse) stood 1.1 m off, and he slid along them in the second
+  // half of the run, so the run measured his slowing down there (real 0.82, the smoothed gait still 1.07), not his gait
+  const x00 = n.pos.x, z00 = n.pos.z, R = n.radius ?? 0.45;
+  const clear = (a) => { for (let d = 0.25; d <= 2.5 + 1e-6; d += 0.25) if (P.blockedAt(x00 + Math.sin(a) * d, z00 + Math.cos(a) * d, n.pos.y, R + 0.05)) return false; return true; };
+  let dir = null; for (let k = 0; k < 16 && dir == null; k++) { const a = Math.PI / 2 + k * Math.PI / 8; if (clear(a)) dir = a; }
+  out.dir = dir == null ? null : +dir.toFixed(3);
   const run = (speed, block) => {
-    const x0 = n.pos.x, z0 = n.pos.z;
-    n.placeAt({ x: x0, z: z0, track: [{ op: 'goto', x: x0 + 40, z: z0, speed }] });
+    const x0 = n.pos.x, z0 = n.pos.z, ang = dir ?? Math.PI / 2;
+    n.placeAt({ x: x0, z: z0, track: [{ op: 'goto', x: x0 + Math.sin(ang) * 40, z: z0 + Math.cos(ang) * 40, speed }] });
     const mv = P.move; if (block) P.move = (a, dx, dz) => (a === n ? undefined : mv.call(P, a, dx, dz));
     let anim = null; const sp = [], ps = [];
     for (let i = 0; i < 60; i++) { G.frame(1 / 60, false); sp.push(n.gait); ps.push([n.pos.x, n.pos.z]); anim = n.rig.anim; }
@@ -138,7 +144,8 @@ const gait = await ev(() => {
   out.normal = run(1); out.slow = run(0.5); out.blocked = run(1, true);
   return out;
 });
-check('NPC gait matches the real speed', Math.abs(gait.normal.gait - gait.normal.real) < 0.15 && gait.normal.anim === 'walk', gait.normal);
+// (and the walk was a free one: the real speed is the route's own, 1.3 m/s at speed 1 (TrackRunner's goto, actors.js))
+check('NPC gait matches the real speed', gait.dir != null && Math.abs(gait.normal.real - 1.3) < 0.15 && Math.abs(gait.normal.gait - gait.normal.real) < 0.15 && gait.normal.anim === 'walk', { ...gait.normal, dir: gait.dir });
 check('a slow route walks slower', gait.slow.gait < gait.normal.gait * 0.65 && gait.slow.anim === 'walk', gait.slow);
 check('a blocked walker stands instead of walking on the spot', gait.blocked.real < 0.05 && gait.blocked.anim !== 'walk', gait.blocked);
 
@@ -458,7 +465,49 @@ const cam = await ev(({ camRec, camStats }) => {
   // pillar does not —, the hidden swing has its own check below); Citadel first, then the other open regions, each
   // searched 180 m round where it is entered (the rebuilt Desert's open ground is on its far side, 130–160 m from the
   // landing; Hamalayi's is under a 106 m mountain wall, where the view is risen 1.4 m a frame: terrain, not these rules).
-  // The best few are walked once: the first where he neither falls (a cliff, the sea) nor is put back is the route.
+  // The best few are walked: the first where he neither falls (a cliff, the sea) nor is put back is the route.
+  // (SUITES-613: the route that is measured is the route that was checked. The check walked a candidate once, at 60 fps,
+  //  with a different run-in (G.step(0.5), no velocity reset, a looser loop bound) and the measured runs could leave it:
+  //  6.12, the Desert's (3424, 8) passed the check, and the measured 60 fps run went 6.7 m down the bank to the shore
+  //  (y 7.5 → 0.77, a dead stop at the water: his own acceleration 1095 m/s²), which the check itself rejects (a drop of
+  //  more than 3 m). Each candidate is now walked by the measurement itself at both frame rates, the check's envelope on
+  //  every frame — his path only, never the camera's numbers — and the first that stays in it at both is the route)
+  const out = {}, perRegion = [], rejected = [];
+  const measureAt = (c, dt, standInstead = false) => {
+    h.pos.set(c.x, G.physics.groundAt(c.x, c.z), c.z); h.angle = c.a; h.vel.set(0, 0); h.resetMotion?.(); h.behaviour = 'normal';
+    C.lba.init = false; for (let t = 0; t < 1; t += dt) G.frame(dt, false);
+    const y0 = h.pos.y; let px = h.pos.x, pz = h.pos.z, why = null;
+    window.__cam = []; const marks = [];
+    for (const [si, [beh, keys0, s]] of segs.entries()) {
+      const keys = standInstead && si === segs.length - 1 ? [] : keys0;
+      h.behaviour = beh; marks.push(window.__cam.length);
+      for (const k of keys) { I.keys.add(k); I.taps.add(k); }
+      for (let t = 0; t < s - 1e-9; t += dt) {
+        G.frame(dt, false); eval(camRec);
+        if (!why) { const step = Math.hypot(h.pos.x - px, h.pos.z - pz); if (step > 1) why = 'put back ' + step.toFixed(2) + ' m'; else if (h.pos.y < y0 - 3) why = 'down ' + (y0 - h.pos.y).toFixed(2) + ' m'; else if (!h.onGround && h.vy < -6) why = 'falling'; }
+        px = h.pos.x; pz = h.pos.z;
+      }
+      for (const k of keys) I.keys.delete(k);
+    }
+    if (why) return { ok: false, why };
+    const S = window.__cam, st = eval(camStats)(S, dt);
+    // after stopping: how far the view drifts on (swimming); during the turn on the spot: how far it moves at all
+    const drift = (i0, i1) => Math.hypot(S[i1 - 1].p[0] - S[i0].p[0], S[i1 - 1].p[2] - S[i0].p[2]);
+    st.driftAfterStop = +drift(marks[3] + Math.round(0.3 / dt), marks[4]).toFixed(2);
+    st.moveTurnOnSpotRaw = +drift(marks[7], S.length).toFixed(2);
+    st.last = S.slice(marks[7]).map((q) => q.p);
+    st.ok = true;
+    return st;
+  };
+  // (SUITES-613: "still when he turns on the spot" is the turn's own part of the camera's motion: the same run with him
+  //  standing instead of turning in the last 2 s, frame by frame. On the Desert's open route the view's pitch eases back
+  //  down there — VP-10's rise over a dune, RISE_HOLD after the line to him cleared as he stopped — 1.6 m at the lens
+  //  with or without the turn; the raw drift is kept in the MEASURE line as moveTurnOnSpotRaw)
+  const turnPart = (c, dt, m) => {
+    const st = measureAt(c, dt, true); if (!st.ok) return null;
+    let mx = 0; for (let i = 0; i < Math.min(m.last.length, st.last.length); i++) mx = Math.max(mx, Math.hypot(m.last[i][0] - st.last[i][0], m.last[i][2] - st.last[i][2]));
+    return +mx.toFixed(3);
+  };
   let start = null, tried = 0;
   for (const rid of [null, 'desert', 'zeelich', 'hamalayi']) {
     if (rid && !G.rooms[rid]) continue;
@@ -484,38 +533,23 @@ const cam = await ev(({ camRec, camStats }) => {
       }
     }
     cands.sort((p, q) => p.bad - q.bad);
+    perRegion.push([rid || 'citadel', cands.length]);
     for (const c of cands.slice(0, 6)) {
       tried++;
-      h.pos.set(c.x, PH.groundAt(c.x, c.z), c.z); h.angle = c.a; h.resetMotion?.(); C.lba.init = false; G.step(0.5);
-      const y0 = h.pos.y; let ok = true, px = h.pos.x, pz = h.pos.z;
-      for (const [beh, keys, sd] of segs) {
-        h.behaviour = beh; for (const k of keys) I.keys.add(k);
-        for (let t = 0; t < sd && ok; t += 1 / 60) { G.frame(1 / 60, false); if (Math.hypot(h.pos.x - px, h.pos.z - pz) > 1 || h.pos.y < y0 - 3 || (!h.onGround && h.vy < -6)) ok = false; px = h.pos.x; pz = h.pos.z; }
-        for (const k of keys) I.keys.delete(k);
+      const m = {};
+      for (const dt of [1 / 60, 1 / 30]) { m[dt < 0.02 ? 'f60' : 'f30'] = measureAt(c, dt); if (!m[dt < 0.02 ? 'f60' : 'f30'].ok) break; }
+      if (m.f60.ok && m.f30?.ok) {
+        start = c;
+        for (const [k, dt] of [['f60', 1 / 60], ['f30', 1 / 30]]) { m[k].moveTurnOnSpot = turnPart(c, dt, m[k]); delete m[k].last; }
+        Object.assign(out, m); break;
       }
-      if (ok) { start = c; break; }
+      rejected.push({ room: c.room, x: c.x, z: c.z, a: +c.a.toFixed(2), why: (m.f30 || m.f60).why, dt: m.f30 ? 30 : 60 });
     }
     if (start) break;
   }
-  if (!start) return { start: null, tried };
-  const out = { start };
-  for (const dt of [1 / 60, 1 / 30]) {
-    h.pos.set(start.x, G.physics.groundAt(start.x, start.z), start.z); h.angle = start.a; h.vel.set(0, 0); h.resetMotion?.(); h.behaviour = 'normal';
-    C.lba.init = false; for (let t = 0; t < 1; t += dt) G.frame(dt, false);
-    window.__cam = []; const marks = [];
-    for (const [beh, keys, s] of segs) {
-      h.behaviour = beh; marks.push(window.__cam.length);
-      for (const c of keys) { I.keys.add(c); I.taps.add(c); }
-      for (let t = 0; t < s - 1e-9; t += dt) { G.frame(dt, false); eval(camRec); }
-      for (const c of keys) I.keys.delete(c);
-    }
-    const S = window.__cam, st = eval(camStats)(S, dt);
-    // after stopping: how far the view drifts on (swimming); during the turn on the spot: how far it moves at all
-    const drift = (i0, i1) => Math.hypot(S[i1 - 1].p[0] - S[i0].p[0], S[i1 - 1].p[2] - S[i0].p[2]);
-    st.driftAfterStop = +drift(marks[3] + Math.round(0.3 / dt), marks[4]).toFixed(2);
-    st.moveTurnOnSpot = +drift(marks[7], S.length).toFixed(2);
-    out[dt < 0.02 ? 'f60' : 'f30'] = st;
-  }
+  out.perRegion = perRegion; out.rejected = rejected; out.tried = tried;
+  if (!start) return { start: null, tried, perRegion, rejected };
+  out.start = start;
   return out;
 }, { camRec, camStats });
 measure('camera route (LBA view; NDC; m; m/s²; °/s)', cam);
@@ -528,7 +562,7 @@ if (cam.start) for (const k of ['f60', 'f30']) {
   // jerks harder than he moves; before CTRL-1 the re-centring lurches measured 95% ≤ 411, max 5386)
   check(`camera ${k}: smooth — no lurch (camera acceleration ≤ 25 m/s², 95% ≤ 12)`, c.accMax <= 25 && c.accP95 <= 12, c);
   check(`camera ${k}: no snap — the view never turns with his turns, at most an eased 60°/s swing when a wall hides him`, c.yawRateMax <= 61, c);
-  check(`camera ${k}: still when he stops and when he turns on the spot`, c.driftAfterStop < 0.6 && c.moveTurnOnSpot < 0.05, c);
+  check(`camera ${k}: still when he stops and when he turns on the spot`, c.driftAfterStop < 0.6 && c.moveTurnOnSpot != null && c.moveTurnOnSpot < 0.05, c);   // (moveTurnOnSpot: the turn's own part, SUITES-613)
 }
 
 // CAM-CLIFF: Hamalayi's mountain wall (3-20 m rise per metre, 30-70 m high) west of the landing. A walk at it from (4212, 2): out
