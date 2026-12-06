@@ -73,7 +73,9 @@ export class CouncilThread {
     const k = this.kell.place(id);
     if (k !== undefined) return k;
     const Z = this.game.rooms.zeelich;
-    if (id === 'baldino' && f.c9_vote && !f.cn_stop) {
+    // (PX-612 #4: through the stop's scene he stays by the console, where his two lines after it are said; before, the
+    //  scene's mid-way refreshCast took him to his bench and both were said by an absent body)
+    if (id === 'baldino' && f.c9_vote && (!f.cn_stop || (PX612 && this.stopTalk))) {
       // at the platform, by the console, to watch the needles
       const c = Z.platform.console; return { x: c.x - 1.2, z: c.z + 1.7, a: Math.atan2(c.x - (c.x - 1.2), c.z - (c.z + 1.7)) };
     }
@@ -253,6 +255,7 @@ export class CouncilThread {
     handTo(h, S, () => {
       S.set(true, true); g.audio.play('lever', S); g.audio.play('deny', S);
       const bal = this.balId();
+      if (PX612) this.stopTalk = true;
       this.after(0.4, () => ch.chain([['narrator', 'cn_stop_1'], ['narrator', 'cn_stop_2'], [bal, 'cn_bal_stop1']], () => {
         // Mill Lane: the afternoon cart on its way up, the line gone (a cut-away; the hero stays at the console)
         const L = Z.lift;
@@ -264,8 +267,9 @@ export class CouncilThread {
           beat?.release(0.6);
           f.cn_stop = true;
           this.kell.push(); this.story.refreshCast();
-          ch.chain([['veskwire', 'cn_vesk_1'], ['veskwire', 'cn_vesk_2'], ['hero', 'cn_tw_vesk'], ['veskwire', 'vk_vesk_wire'], [bal, 'cn_bal_stop2'], ['hero', 'cn_tw_days'], [bal, 'cn_bal_stop3']], () => {
-            this.busy = false;
+          const bal2 = PX612 ? this.balId() : bal;   // (PX-612 #4: asked again: where he is now)
+          ch.chain([['veskwire', 'cn_vesk_1'], ['veskwire', 'cn_vesk_2'], ['hero', 'cn_tw_vesk'], ['veskwire', 'vk_vesk_wire'], [bal2, 'cn_bal_stop2'], ['hero', 'cn_tw_days'], [bal2, 'cn_bal_stop3']], () => {
+            this.busy = false; this.stopTalk = false;
             this.story.refreshCast({ walk: true });   // (Baldino goes back to his bench)
             g.updateObjective(); g.save(false);
           }, (i, id) => { if (id === 'veskwire') g.audio.play('radio', S); });
