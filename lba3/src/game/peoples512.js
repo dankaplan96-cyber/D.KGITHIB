@@ -56,5 +56,38 @@ export function recast512(list) {
     if (!r || !d.char || d.char === r[0]) continue;
     d.char = r[0]; d.dress = top[d.char] = (top[d.char] ?? 0) + 1; delete d.colors;
   }
+  return shapes124(list);
+}
+
+// SHAPES-124 (the user, 6.12, approving the local agent's pictures: captures/shapes124/). Where two or three residents
+// of a place wore the same body in another colour (the cloud's census of chapters 2, 5, 8, 9, 11 and 14), one of them
+// now wears that body's new shape: the same people, rig and voice, another silhouette (docs/lba-maturity/SHAPES-124.md).
+// The body's first wearer keeps it (Lulu stays one of a kind: her three look-alike children take the two new shapes).
+// Nobody added; ids, rounds, lines and saves as they were. A person seen in two places (dressOf) wears one shape and
+// one dress in both. `?shapes124=old` (or `?peoples512=old`): as before.
+const SHAPES124 = PEOPLES512 && !(typeof location !== 'undefined' && /[?&]shapes124=old\b/.test(location.search));
+const SHAPE = {
+  rhun: 'worker_c', ev_tobin: 'farmerA_c', hedda: 'farmerB_c', ev_hedda: 'farmerB_c', oni: 'desertkid_c',
+  safi: 'lulu_b', sc_pupa: 'lulu_c', ow_tali: 'lulu_b', marl: 'keeper_c', oshra: 'xil_b', lf_oshra: 'xil_b',
+  fr_gubb: 'oku_c', mb_flier: 'zbee1_c', pf_chaplain: 'zmole1_c', bl_quill: 'docker1_b', bl_garrow: 'docker1_c',
+};
+export const shapeIds = () => (SHAPES124 ? Object.keys(SHAPE) : []);
+export { shapes124 };
+// (each wearer's dress: its place among the shape's wearers above, so it never depends on which areas are built yet)
+const SHAPE_DRESS = {};
+{ const n = {}; for (const [id, c] of Object.entries(SHAPE)) if (id !== 'ev_hedda' && id !== 'lf_oshra') SHAPE_DRESS[id] = n[c] = (n[c] ?? -1) + 1; }
+function shapes124(list) {
+  if (!SHAPES124) return list;
+  for (const d of list) {
+    const c = SHAPE[d.id];
+    if (!c || !d.char || RECAST[d.id] || d.dressOf) continue;
+    d.char = c; d.dress = SHAPE_DRESS[d.id]; delete d.colors;
+  }
+  for (const d of list) {
+    const c = SHAPE[d.id];
+    if (!c || !d.dressOf || !d.char || RECAST[d.id]) continue;
+    const o = list.find((x) => x.id === d.dressOf);
+    if (o && o.char === c) { d.char = c; d.dress = o.dress; delete d.colors; }
+  }
   return list;
 }
