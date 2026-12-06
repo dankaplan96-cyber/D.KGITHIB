@@ -16,6 +16,7 @@ import { gemGeo, crystalShell, crystalCore } from './crystallook.js';
 import { workHands } from './workhands.js';
 import { attachKit } from './npckit179.js';
 import { ballGeo, ballMaterial, ballEmissive, ballGlowTexture, swordMeshes } from './equiplook.js';
+const PADSEARCH613 = typeof location === 'undefined' || !/[?&]padsearch613=old\b/.test(location.search);
 
 export const BEHAVIOURS = ['normal', 'athletic', 'aggressive', 'discreet'];
 // The jump (CONTROL-FEEL, WORKLIST #31; the user: "the jump is too high"). LBA2's jump (ANIM.HQR 71, the hero's File3D
@@ -289,9 +290,14 @@ export class Hero extends Actor {
     // the pad has no separate interact button: A talks / opens whenever something is in reach, in every behaviour
     const jet = g.gadgets?.jet;   // Baldino's hop-pack (jetpack.js): in the air on it, A and E don't talk or use
     const padTalk = !wheel && input.padAction && input.pressed('action') && this.actT <= 0 && !this.combat.busy && !jet?.air && !!g.findInteractable();
+    // (PADSEARCH-613, the user, 6.12, a photo: "it says press ✕ to search, and Twinsen jumps": the prompt offers a
+    //  container's Search — main.js, nothing else in reach and an unsearched container by him — but A only talked to
+    //  findInteractable()'s things, so in Athletic it jumped and in Aggressive it struck. A on the pad now searches
+    //  whenever that prompt is up, in every behaviour, as E does on the keyboard. `?padsearch613=old`: as before.)
+    const padSearch = PADSEARCH613 && !padTalk && !wheel && input.padAction && input.pressed('action') && this.actT <= 0 && !this.combat.busy && !jet?.air && this.onGround && !g.findInteractable() && !!g.giverInReach();
     const cs = this.combat.update(dt, input, mvDir, {
       blocked: wheel || this.hiding || this.hurtT > 0.15 || this.actT > 0 || g.trans || !this.hasBall && this.noBehaviours,
-      actionAttack: beh === 'aggressive' && !wheel && !padTalk && input.pressed('action'),
+      actionAttack: beh === 'aggressive' && !wheel && !padTalk && !padSearch && input.pressed('action'),
     });
     const locked = cs.lock || this.hiding || this.hurtT > 0.15 || this.actT > 0;
     const speedK = cs.speedK ?? 1;
@@ -488,6 +494,7 @@ export class Hero extends Actor {
     // behaviour action (Space / A): jump (Athletic), talk (Normal); Aggressive attacks through the combat
     // controller above (the same moves as the attack button), Discreet hides (held)
     if (padTalk) g.tryInteract();
+    else if (padSearch) this.hop();
     else if (!wheel && input.pressed('action') && this.actT <= 0 && !this.combat.busy) {
       if (beh === 'athletic') {
         if ((this.onGround && !this.sliding) || this.coyote > 0) this.jump(); else this.jumpBuf = 0.15;
