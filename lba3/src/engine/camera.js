@@ -454,6 +454,17 @@ const RIM5 = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]], GAP4 = [[-1, -1], [1, -
 // most TR_TRIES times; nothing clear: the last one, as before). A few rays a talk, not a frame. `?talkray512=old`: as before
 const TR_PTS = [[0, 0], [0.09, 0], [-0.09, 0], [0, 0.12]];
 const TALKRAY512 = !(typeof location !== 'undefined' && /[?&]talkray512=old\b/.test(location.search)), TR_TRIES = 3, TR_BAN = 0.6;
+// PX-613C #13 (PX-AUDIT-612, chapter 2: Doran's two-shot at the harbour split down the middle by a lamp pole 0.7 m from
+// Twinsen): the search's foreground lines run from the lens to each face, so a thin pole standing between the two faces
+// on screen crossed none of them and cost nothing. Now a thin upright (a cylinder collider of at most SP_R m, standing
+// from below the chests to above the heads, within SP_NEAR m of the favoured face) that is nearer than SP_BACK m past the
+// farther face and stands on screen between two faces in the frame (its own width and SP_PAD added; a big listener whose
+// face is off the frame counts by his chest at the frame's edge) costs CH_TALK_K_HID, or half that where it stands behind
+// a body (within its chest, SP_BODY) or in the outer fifth of the gap: a clear shot is taken where there is one; where
+// none is, the shot is as before. A new speaker keeps the shot in use when the new one would split more and his face is
+// already in it. `?talksplit613c=old`: as before.
+const TALKSPLIT613C = typeof location === 'undefined' || !/[?&]talksplit613c=old\b/.test(location.search);
+const SP_R = 0.35, SP_NEAR = 7, SP_PAD = 0.03, SP_BACK = 1.5, SP_BODY = 0.24;   // (SP_BODY: half a chest's width, x a body's scale)
 const _trD = new THREE.Vector3(), _trQ = new THREE.Vector3(), _trR = new THREE.Vector3(), _trUp = new THREE.Vector3(0, 1, 0);
 // TALKRAY-512: a merged batch's triangles in a 2 m grid over the ground (built the first time a ray asks, kept), so a
 // ray from a talk shot's spot to a face tests the triangles of the cells it crosses, not the whole town (45k a batch:
@@ -2185,6 +2196,13 @@ export class CameraRig {
 
   // CAM-HANDBACK: does a two-shot { pos, look } frame him — his waist and his head inside CH_HB_FIT of the frame, and
   // his head or chest in sight from there?
+  // (PX-613C #13: is the head of `who` (him or a person) in the shot s's frame, in front of the lens?)
+  _headIn(s, who) {
+    const f = this.faceOf?.(who);
+    if (!f) return false;
+    const q = this._ndc(s.pos, s.look, f.x, f.y, f.z);
+    return q[2] > 0.5 && Math.abs(q[0]) < 0.95 && Math.abs(q[1]) < 0.95;
+  }
   _framesHero(s, hero) {
     return this._fits(s.pos, s.look, [[hero.x, hero.y + 0.6, hero.z], [hero.x, hero.y + 1.6, hero.z]], null, CH_HB_FIT) && this._sees(s.pos, hero);
   }
@@ -2514,6 +2532,7 @@ export class CameraRig {
     // someone tells nothing —, and the booth the face may stand in, seen into near level: see FV_PROP_*, FV_BOOTH_R)
     const heads = [fi, ...oi], props = this._fvProps(fi.x, fi.z).filter((q) => q.vox || !heads.some((o) => q.raw.containsPoint(_f3.set(o.x, o.y, o.z).applyMatrix4(q.inv))));   // (CAM-SIGNPOST: a post's boards hold nobody)
     const booth = this._booth(fi), skip = booth?.c || null, QS = booth ? FV_HATCH_Q : FV_Q;
+    const poles = TALKSPLIT613C ? this._splitPoles(fi, oi) : NONE_V;   // (PX-613C #13: thin uprights that could split the shot)
     const cands = [];
     for (const ang of FV_ANG) for (const k of FV_K) for (const q of QS) for (const sg of [1, -1]) for (const mx of FV_MIX) cands.push([ang, k, q, sg, Math.abs(ang - FV_ANG[0]) * 1.2 + Math.abs(Math.log(k)) * 3 + Math.abs(q - QS[0]) * 1.5 + (mx - FV_MIX[0]) * 0.5, mx]);
     cands.sort((a, b) => a[4] - b[4]);
@@ -2560,7 +2579,9 @@ export class CameraRig {
       for (const o of oth) if (c < bc && !this._sees(p, o, true)) c += CH_TALK_K_PART * 0.5;
       if (c < bc) c += this._fgClutter(p, [fi, ...oi], props, skip) * FV_K_FG;
       if (c < bc) c += this._crowdIn(p, look, all, crowd) * CH_TALK_K_PART;
-      if (c < bc) { bc = c; best = { pos: p.clone(), look: look.clone(), fav: F, why: [ang, k, q, sg, mx, +c.toFixed(2)] }; }   // (why: for the tests)
+      let spl = 0;
+      if (c < bc && poles.length) c += (spl = this._splitBy(p, look, fi, oi, poles)) * CH_TALK_K_HID;   // (PX-613C #13: as much as a face hidden)
+      if (c < bc) { bc = c; best = { pos: p.clone(), look: look.clone(), fav: F, split: spl, why: [ang, k, q, sg, mx, +c.toFixed(2)] }; }   // (why: for the tests)
     }
     if (!best || !batches?.length || tries === TR_TRIES || !this._batchOver(best.pos, fi, batches)) break;
     ban.push(best.pos.clone());
@@ -2568,6 +2589,43 @@ export class CameraRig {
     // (where everyone stood for it: _talkShot looks again once, FV_CHECK s on)
     if (best) best.at = all.map((p) => [p.x, p.z]);
     return best;
+  }
+  // PX-613C #13: the thin uprights near a talk that could stand between its faces (see TALKSPLIT613C), once a search
+  _splitPoles(fi, oi) {
+    const P = this.physics;
+    if (!P) return NONE_V;
+    const lo = Math.min(fi.y, ...oi.map((o) => o.y)), hi = Math.max(fi.y, ...oi.map((o) => o.y)), out = [];
+    for (const c of P.colliders) {
+      if (c.type !== 'cyl' || !c.enabled || c.r > SP_R || c.ri || Math.hypot(c.x - fi.x, c.z - fi.z) > SP_NEAR) continue;
+      if (!(c.top > hi + 0.1) || !(c.bottom == null || c.bottom < lo - 0.6)) continue;   // (it stands from below the chests to above the heads)
+      out.push(c);
+    }
+    return out;
+  }
+  // PX-613C #13: how many of `poles` stand on screen between two faces in the frame, from the lens at p looking at L
+  _splitBy(p, L, fi, oi, poles) {
+    const th = Math.tan(((this.cam.fov || CH_FOV) * Math.PI) / 360) * (this.cam.aspect || 1.78);
+    // (each one by the face, or — a big listener whose head is out past the frame's edge — by the chest, at the edge)
+    const F = [fi, ...oi].map((o) => {
+      let q = this._ndc(p, L, o.x, o.y, o.z);
+      if (Math.abs(q[0]) >= 1) { const c = this._ndc(p, L, o.x, o.y - 0.45 * o.s, o.z); if (Math.abs(c[0]) < 1.15) q = [clamp(c[0], -1, 1), c[1], c[2]]; }
+      return { x: q[0], d: q[2], w: (SP_BODY * o.s) / (Math.max(q[2], 0.05) * th) };
+    }).filter((q, i) => i === 0 || (q.d > 0.5 && Math.abs(q.x) <= 1));
+    if (F.length < 2) return 0;
+    const x0 = Math.min(...F.map((q) => q.x)), x1 = Math.max(...F.map((q) => q.x)), far = Math.max(...F.map((q) => q.d));
+    let n = 0;
+    for (const c of poles) {
+      const q = this._ndc(p, L, c.x, (fi.y + Math.min(...oi.map((o) => o.y))) / 2 - 0.3, c.z);
+      if (q[2] < 0.3 || q[2] > far + SP_BACK) continue;   // (behind the lens, or well behind both of them)
+      const w = c.r / (q[2] * th) + SP_PAD;
+      if (!(q[0] > x0 - w && q[0] < x1 + w)) continue;
+      // (a pole standing behind someone's body, all of its width within theirs, is not seen between them, only above
+      //  their head; nor one at a face's side of the gap, its outer fifth: half the cost — a shot with no pole between
+      //  them at all still wins. One down the middle of the gap splits the shot: the whole cost)
+      const u = (q[0] - x0) / Math.max(1e-3, x1 - x0);
+      n += F.some((b) => b.d < q[2] && Math.abs(q[0] - b.x) + w - SP_PAD < b.w) || u < 0.2 || u > 0.8 ? 0.5 : 1;
+    }
+    return n;
   }
   // TALKRAY-512: a merged batch over the speaker's face from p (2 of 4 rays to it cut, short of the head itself)
   _batchOver(p, fi, batches) {
@@ -2644,7 +2702,10 @@ export class CameraRig {
       } else if (spk && spk !== S.fav && S.held >= FV_HOLD && S.lineT <= FV_LATE && S.tried !== spk) {
         // FACE-2: a new speaker: over to the other side, at that face (asked once a line)
         S.tried = spk;
-        const ns = this._favPose(hero, who, spk, S.side);
+        let ns = this._favPose(hero, who, spk, S.side);
+        // (PX-613C #13: a cut to the new speaker that only finds a shot split by a pole more than the one held keeps the
+        //  held two-shot: both are in it already)
+        if (ns && TALKSPLIT613C && (ns.split || 0) > (S.shot?.split || 0) && S.shot?.at && this._headIn(S.shot, spk)) ns = null;
         if (ns) { cutTo(ns, true); S.shot = ns; S.fav = spk; S.held = 0; S.checked = false; if (spk !== hero) S.base = ns; }
       } else if (S.fav && S.shot?.at && !S.checked && S.held >= FV_CHECK) {
         // FACE-2: once, a moment into the shot: still the shot it was set for?

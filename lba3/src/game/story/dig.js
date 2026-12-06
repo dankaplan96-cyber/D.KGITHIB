@@ -27,6 +27,9 @@ import { alongPoint } from './edgereach.js';
 import { TestThread } from './digtest.js';
 import { P205 } from '../puzzles205.js';   // (PUZZLES-205, ?puzzles205=1: Doran asleep against Hesk's rope)
 import '../text/puzzles205.js';
+import * as THREE from 'three';
+import { revealBeat, solidAt } from './revealcam.js';
+import { LISTEN613C } from '../px613c.js';   // (PX-613C #10: the Listen's camera beat on the gears, and its repeat lines)
 
 const STORM_PERIOD = 50, STORM_LEN = 28; // (CH4-STORM: the calm between storms 45 → 22 s) // seconds (game time) between storms, and how long one blows
 const CODES = ['c4_code_147', 'c4_code_417', 'c4_code_741'];   // the keypad: three orders of its worn keys (the notebook: 4-1-7)
@@ -207,8 +210,15 @@ export class Dig extends ChapterBase {
         g.openMenu('c4_keypad', CODES.map((key) => ({ key })), (it) => this.enterCode(it.key));
         return true;
       case 'c4listen': {
-        const key = f.c4_gearMiss ? 'c4_listen_miss' : f.c4_sani ? 'c4_listen_sani' : 'c4_listen_1';
-        this.chain([['hero', key]], () => { D.pump.gustNow(); if (!f.c4_listened) { f.c4_listened = true; g.updateObjective(); g.save(false); } });
+        let key = f.c4_gearMiss ? 'c4_listen_miss' : f.c4_sani ? 'c4_listen_sani' : 'c4_listen_1';
+        // (PX-613C #10, PX-AUDIT-612: the same line at every listen. A listen that would say the line just said says one
+        //  of two others instead, in turn; nothing saved. ?listen613c=old)
+        if (LISTEN613C) {
+          if (key === this._listenKey) key = (this._listenN = ((this._listenN || 0) % 2) + 1) === 1 ? 'c4_listen_r1' : 'c4_listen_r2';
+          else this._listenKey = key;
+        }
+        const beat = LISTEN613C ? this.listenBeat(D.pump) : null;
+        this.chain([['hero', key]], () => { beat?.release(1.4); D.pump.gustNow(); if (!f.c4_listened) { f.c4_listened = true; g.updateObjective(); g.save(false); } });
         return true;
       }
       case 'c4joint':
@@ -218,6 +228,32 @@ export class Dig extends ChapterBase {
       case 'c4carve': this.readCarving(); return true;
     }
     return false;
+  }
+  // PX-613C #10 (PX-AUDIT-612, chapter 4: at Listen the play camera kept the gearbox out of frame, behind the water tank
+  // and a palm's fronds): a short camera beat looks at the three gears from the open ground west of the tower, where the
+  // gearbox faces (the palm there is already left out, desert.js ADV-2), off to the south of the row (north when he
+  // stands in that line), and a gust comes while it holds. Only a camera beat (revealcam.js): the line, input,
+  // pause and the hand-back are as for every beat; off under ?nocine and the tests' fixed stepping. Returns it, or null.
+  listenBeat(pump) {
+    const g = this.game, G = pump?.gears;
+    if (!G || G.length < 3) return null;
+    // (out west of the row and off to one side, so the gears stand clear)
+    // (the other side if that spot is inside something solid)
+    const mid = G[1], at = (sd) => { const x = mid.x - 3.9, z = mid.z + sd * 3.0; return { x, z, y: Math.max(mid.y + 0.8, (g.physics?.groundAt(x, z) ?? -Infinity) + 1.1) }; };
+    // (the south side first: open sand, no palm in the frame; the north side when he stands in that line or it is solid)
+    const h = g.hero.pos, inLine = (c) => {
+      const dx = mid.x - c.x, dz = mid.z - c.z, L2 = dx * dx + dz * dz, t = ((h.x - c.x) * dx + (h.z - c.z) * dz) / L2;
+      return t > 0 && t < 1 && Math.hypot(h.x - c.x - dx * t, h.z - c.z - dz * t) < 0.8;
+    };
+    let c = at(-1);
+    if (inLine(c) || solidAt(g, c.x, c.y, c.z)) c = at(1);
+    const { x, y, z } = c;
+    const beat = revealBeat(g, { in: 0.7 });
+    if (!beat) return null;
+    const pos = new THREE.Vector3(x, y, z), look = new THREE.Vector3(mid.x, mid.y - 0.1, mid.z);
+    beat.show(() => ({ pos, look, fov: 42 }), 0.7);
+    pump.gustNow?.();
+    return beat;
   }
   talk(npc) {
     const g = this.game, f = this.f, id = npc.def.id;

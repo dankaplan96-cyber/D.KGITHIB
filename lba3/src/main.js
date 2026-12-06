@@ -100,6 +100,7 @@ import { heartTune, pickBonus, killHeart, regenStep } from './game/hearts243.js'
 import { spawnFlask313 } from './game/flask313.js';   // (FLASK-313: one heart on the way to Zeelich's depot; ?flask313=old)
 import { SceneSave } from './game/scene323.js';   // (GEN-323: a save never holds half a scene; ?gen323=old)
 import { FACEVIEW612 } from './game/sweep612.js';   // (SUITE-SWEEP-612: FACE-ACT's far faces weighed by the lens; ?faceview612=old)
+import { CONT613C, loadFacing } from './game/px613c.js';   // (PX-613C #9: a load turns him to the heading the chase camera opens on; ?cont613c=old)
 
 const SAVE_KEY = 'lba3_save_v1'; // (storage key kept stable; the format version lives inside the save)
 const SAVE_VERSION = 6;
@@ -1966,6 +1967,9 @@ class Game {
       return;
     }
     this.beginPlay();
+    // (PX-613C #9, PX-AUDIT-612: the save keeps no facing — he loads facing +z —, and with a hull or a wall at his back the
+    //  chase camera's first frames hung pressed over his head. Before the first frame: the heading his back is open on)
+    if (CONT613C && this.state !== 'dialog' && this.state !== 'cutscene') this.hero.angle = loadFacing(this);
     // a room's dialogue that began as the save put him back in it (Sendell, the control-room scene) goes on, rather
     // than being cut by the switch to play with its ending never run
     if (this.state !== 'dialog' && this.state !== 'cutscene') this.setState('play');

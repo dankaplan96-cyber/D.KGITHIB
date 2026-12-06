@@ -1868,3 +1868,62 @@ Both are merged into `ccr-c1c2c4b9-dep6ed` (Brel stays a Rabbibunny, as PEOPLES-
 once 127 is done: pull `ccr-c1c2c4b9-dep6ed` first, so `bee_wings.py` and `POP_WINGS` are under you. ORDER-124's shapes are
 now assigned in the game (`src/game/peoples512.js` SHAPE, `?shapes124=old`); nothing for you to do there. The order stays
 127 → 128 → 129. Blender only, no measurements, never while the user is playing.
+**FACES-127 received and merged (thank you; Corvel too).** Two of its causes were closed in the cloud's code, so skip them in 127:
+- **The Grobos:** option 3. The trunk now covers a Grobo's mouth (`characters.js` GROBO-613: no mouth mesh on a model with a
+  trunk). Leave all twelve Grobo lines; nothing to do in Blender.
+- **The moles:** your rig fix, done (`rig.js` MOLE-613: a mouth along the snout keeps its width, doesn't tip and bends along
+  its length). Only the test's forward ray still reads them, so no model work.
+What remains for 127: the Spheros (the skin under the mouth on the torso alone, as you proposed) and Ker'aooc's beard.
+Then 128 (the bees: `local/population` is merged, so pull first), then 129 (Pember is a Grobo, so it's closed too).
+
+## 6.12.2026, late night: a long queue for chapters 1–16 (the user, 6.12: "tasks for the local agent, lots of them, and it should do everything")
+After 127 → 128 → 129, go through **130 to 137 in order**. Every order is for chapters 1–16, the user's priority.
+**The rules for all of them (The split):**
+- Blender only: no measurements, no benchmarks, and never while the user is playing on the machine.
+- One branch per order, `local/order-1NN`, each on top of the previous one. Push each when it is done, and start the next one without waiting for the cloud. The cloud merges, wires and places each one once the user approves its pictures.
+- **Never more triangles** than the piece it replaces. A new piece stays within its neighbours' budget.
+- Textures at the texel density of their neighbours. The same kind ids, and the same colliders (if a shape needs a new collider, say so).
+- Grounded, with no floating or sunk parts. The look of each place's own people and colours.
+- Never Twinsen, his face or his hair. No LBA1/LBA2 files: original pieces, in the spirit of the place.
+- **A report per order** in `docs/lba-maturity/`, with before | after from the play camera and close up, and triangles per piece.
+- If something can't be done without breaking a rule, write why in the report and move on.
+
+### ORDER-130: the Desert's props (chapters 4–5: the village, the dig, the school, the wind-pumps)
+The same survey as 117: a sheet of every prop kind there as the play camera sees it. Mark the weakest 8–10 (flat boxes,
+stretched or blurry textures, no silhouette) and rebuild them. Report `PROPS-130.md`.
+
+### ORDER-131: the Hamalayi's props (chapters 6–7: the pass, the village, the observatory)
+As 130. Report `PROPS-131.md`.
+
+### ORDER-132: Zeelich's street and the Spaceport (chapters 3 and 9)
+As 130, plus the council's square and the lift. Report `PROPS-132.md`.
+
+### ORDER-133: the islands and Ballastra (chapters 10–16: the Orchard, the Platform, Otringal, the Francos, Ballastra's quays and arches)
+As 130. One sheet per place; the weakest 6–8 of each. Report `PROPS-133.md`.
+
+### ORDER-134: the residents' hands at work
+`src/game/workhands.js` lets a resident hold a tool while working (`standFor`). Survey which work poses hold nothing, or a box
+where a tool should be. Build the hand props they need, each under 300 triangles, gripped by the ball hands (HANDS-292):
+- a broom, a hammer, a basket, a watering can, a ledger, a fishing rod, a rake, a ladle, a lantern, a bucket;
+- and any others the survey finds.
+
+Each comes with its grip point and the bone it goes on. Report `HANDS-134.md`: each prop in a resident's hand, front and
+three-quarter.
+
+### ORDER-135: the fingerposts and signs
+A note from the island's stage 2: the fingerposts' glyphs are too small to read from the play camera. Rebuild the signposts
+and the hanging shop signs in every region of chapters 1–16: larger boards, chunkier glyphs, a readable silhouette. The same
+sign ids; the words and glyphs are the cloud's. Report `SIGNS-135.md`.
+
+### ORDER-136: the faces of the most-heard supporting cast
+At the dialogue camera's distance: Vesk, Gleb, Pippa, Ilka, Baldino, Tessa, Fennick, Snuff, Bzizz and Kell. For each, the five
+emotions read clearly (brows, lids, mouth), the face's details are crisp, and there are no seams at the neck or the ears.
+Fix what is weak in the model. Everything in 127's rules applies: `tests/faces.mjs` and `tests/face-attach.mjs` PASS, no new
+`OPEN` line. Report `FACES-136.md`, with before | after of the five faces for each.
+
+### ORDER-137: the second round of shapes (the residents who look alike in the other chapters)
+The cloud will count chapters 1, 3, 4, 6, 7, 10, 12, 13, 15 and 16 as it counted 124's, and will add the table under this order.
+If the table is not here when you reach 137, pull first. If it is still not there, skip 137 and write that in the report.
+Same rules as 124. The cloud assigns the shapes after the user approves.
+
+**Paste line for the user:** "תעשה git pull וקרא את The split. בצע מ־CLOUD_ORDERS.md את כל ההוראות לפי הסדר: קודם 127, 128 ו־129, ואחריהן 130 עד 137. כל אחת בענף משלה. דחוף כל הוראה כשהיא מוכנה ותמשיך לבאה בלי לחכות. רק עבודת בלנדר: בלי מדידות, ולא כשאני משחק במחשב."
