@@ -27,14 +27,14 @@ const LQ = process.env.QUERY ? '&' + process.env.QUERY : '';
 // left open, by name (each a model's own shape, for the character artist — FIXES-28-11.md P151): listed as KNOWN, not counted
 const OPEN = {
   twinsen: 'the user\'s approved face (SEAT_KEEP): his mouth is not moved',
-  zmole1: 'a mole\'s mouth spread (e, wide) reaches past its snout: its corners hang in the air', zmole1_b: 'as zmole1', zmole2: 'as zmole1', zmole2_b: 'as zmole1', zmole1_h: 'as zmole1 (CHARS-175: the hooded Wannie)', zmole2_h: 'as zmole1 (CHARS-175 hooded)', zmole1_c: 'as zmole1 (ORDER-124: the same head and mouth on a slimmer robe)',
-  zbee1: 'a bee\'s mouth spread past its face', zbee1_b: 'as zbee1', zbee1_c: 'as zbee1 (ORDER-124: the same head and mouth; the slimmer abdomen behind the open lip reads 7.6 mm, zbee1 3.7)', p68Envoy: 'as zbee1 (ORDER-125, the envoy: the same head and mouth, 8.0 mm at mouth:o; lowering the coat collar under it changed nothing)', zbee2: 'as zbee1', zbee2_b: 'as zbee1',
-  doran: 'a Grobo\'s mouth under its trunk: the trunk covers the face there (no face read under it to seat it on)', guard: 'as doran', vguardG: 'as doran', pim: 'as doran', bram: 'as doran', councilC: 'as doran', yorna: 'as doran', hesk_g: 'as doran (the Grobo body Hesk had, worn by walkers; Hesk is a Rabbibunny since ORDER-93)', desertTrader: 'as doran (CHARS-175: the taller Grobo\'s trunk mouth lifts 4.6 mm when pleased; before the pass 1 mm)', blTrader: 'as desertTrader',
-  bersimon: 'a wizard\'s mouth in his beard: spread, its corners go into the beard', magus: 'as bersimon', keraooc: 'as bersimon (his long beard over the mouth when he nods)',
-  nara_c: 'an Esmer\'s mouth on a collar\'s skin (head 0.57 / torso 0.43): spread and frowning, half of it in the skin', oku: 'as nara_c', oku_b: 'as nara_c', clerk_b: 'as nara_c', keeper_b: 'as nara_c',
-  farmerC: 'the mouth under the trunk sits at the chin\'s lower edge (P175 d): pleased or talking, part of it reaches past the chin', farmerC_b: 'as farmerC',
-  sphero1: 'a Sphero\'s mouth on its round body (not set back): spread and annoyed, a quarter of it in the body',
-  worker: 'an eye 0.3 mm off the face at rest lifts 2.4 mm as the lids narrow (pleased)', sphero2: 'a Sphero\'s mouth on its round body: 2.4 mm off as it purses', twinsenSculpt: 'the sculpted fall-back (not used: Twinsen is his model)',
+  // (ORDER-127, docs/lba-maturity/FACES-127.md: worker, nara_c, oku, oku_b, clerk_b, keeper_b and farmerC pass on their own
+  //  now, their lines are out; what each one left here was measured, and why it is not a model's fix alone)
+  zmole1: 'a mole\'s mouth runs along the sides of its snout (facing out): rig.js widens every mouth along x (e, wide), which pushes both lines off the snout\'s sides (51 mm at e); a rig fix (widen a side-facing mouth along its own length), not the model\'s', zmole1_b: 'as zmole1', zmole2: 'as zmole1', zmole2_b: 'as zmole1', zmole1_h: 'as zmole1 (CHARS-175: the hooded Wannie)', zmole2_h: 'as zmole1 (CHARS-175 hooded)', zmole1_c: 'as zmole1 (ORDER-124: the same head and mouth on a slimmer robe)',
+  zbee1: 'a bee\'s mouth spread past its face (ORDER-127: left for ORDER-128, after local/population, which rebuilds the same four bee files, is merged)', zbee1_b: 'as zbee1', zbee1_c: 'as zbee1 (ORDER-124: the same head and mouth; the slimmer abdomen behind the open lip reads 7.6 mm, zbee1 3.7)', p68Envoy: 'as zbee1 (ORDER-125, the envoy: the same head and mouth, 8.0 mm at mouth:o; lowering the coat collar under it changed nothing)', zbee2: 'as zbee1', zbee2_b: 'as zbee1',
+  doran: 'a Grobo\'s mouth: characters.js trunkMouth seats it 5 cm under the trunk\'s root, where the head is sunk in the coat; its ends lie on the coat (torso) and it moves with the head (ORDER-127: the coat\'s top on the head 22 % / 6 mm, the mouth on the skin as drawn 31 % / 5 mm, seated 2.5 cm higher 25 % / 12 mm: not a model\'s fix alone)', guard: 'as doran', vguardG: 'as doran', pim: 'as doran', bram: 'as doran', councilC: 'as doran', yorna: 'as doran', p68Pember: 'as doran (ORDER-122/129, the tavern keeper, the same Grobo head and trunk: 41 % at listen, 16.8 mm at half+concerned, 4.6 mm off at rest)', hesk_g: 'as doran (the Grobo body Hesk had, worn by walkers; Hesk is a Rabbibunny since ORDER-93)', desertTrader: 'as doran (2.1 mm at half+pleased; ORDER-127: a gentler smile, mouthLift 1.0, made it 11.9 mm)', blTrader: 'as desertTrader', farmerC_b: 'as doran (38.4 mm at talk; farmerC, its base, passes)',
+  bersimon: 'a wizard\'s mouth in his beard: frowning with an o, its corners go under the beard (50 %, no point in the air: ORDER-127 allows the beard over the corners)', magus: 'as bersimon', keraooc: 'as bersimon (his long beard, head into torso, over the mouth when he nods: 3.6 mm at o+concerned)',
+  sphero1: 'a Sphero\'s mouth on its round body (not set back): its lower half on skin shared by the hips and the torso, which moves under it (44 % at e+annoyed)',
+  sphero2: 'as sphero1 (31 % at e, 3.5 mm when relieved)', twinsenSculpt: 'the sculpted fall-back (not used: Twinsen is his model)',
 };
 const OUT = fileURLToPath(new URL('../captures/fixes28/', import.meta.url));
 const SHOTS = process.env.SHOTS !== '0';
@@ -55,7 +55,7 @@ if (SHOTS) { await ev(() => lookdev.render()); await page.screenshot({ path: OUT
 const res = await ev(async (only) => {
   const THREE = await import('three'), CH = await import('./src/game/characters.js'), RG = await import('./src/engine/rig.js');
   await CH.preloadCharacters(); await CH.loadPolys();
-  await CH.loadPolys(['p68Mayor', 'p68Envoy', 'p68Esmer']);   // (ORDER-125: the council's three, on demand with the island's people: measured as the models the game shows)
+  await CH.loadPolys(['p68Brannoc', 'p68Merrow', 'p68Hessa', 'p68Lio', 'p68Pember', 'p68Edrin', 'p68Corvel', 'p68Mayor', 'p68Envoy', 'p68Esmer']);   // (ORDER-122's three and ORDER-125's council, on demand with the island's people: measured as the models the game shows)
   const names = only || Object.keys(CH.LOOKS), out = {};
   for (const n of names) {
     let rig;
