@@ -70,6 +70,10 @@ export const RACES = {
   elf: { k: 1.3, tilt: 1.6, breath: 0.08, bright: 4800, nasal: 0.25, rate: 1.25, legato: 0.55, swing: 0.2, contour: 'zigzag', range: 6, jit: 0.4, vib: [6, 14], glide: 0.02, level: 0.95 },
   // Zeelich's triangle-heads: clipped, even, stepping between whole tones
   tri: { k: 1.02, tilt: 1.8, breath: 0.05, bright: 3600, nasal: 0.1, rate: 1.1, legato: 0.45, swing: 0.05, foot: 3, contour: 'step', quant: 'whole', range: 4, jit: 0.5, vib: [5, 8], glide: 0.025, level: 1.4 },
+  // Ballastra's arch dwellers (ORDER-121): calm and unhurried, low and even, statements that settle
+  arch: { k: 0.92, tilt: 2.0, breath: 0.06, bright: 2800, nasal: 0.15, rate: 0.86, legato: 0.85, swing: 0.1, contour: 'fall', range: 3, jit: 0.35, vib: [4.8, 10], glide: 0.05, level: 1.0 },
+  // Ballastra's reed people (ORDER-121): open and quick like the gardens' birds, bright, bobbing up and down
+  reed: { k: 1.15, tilt: 1.6, breath: 0.1, bright: 4600, nasal: 0.2, rate: 1.15, legato: 0.55, swing: 0.25, contour: 'bounce', range: 6, jit: 0.4, vib: [6, 14], glide: 0.02, level: 1.05 },
   // machines: a pure, dark tone in exact steps, no vibrato
   robot: { k: 1, tilt: 2.6, breath: 0, bright: 3000, nasal: 0, rate: 1.3, legato: 0.45, swing: 0, foot: 4, contour: 'step', quant: 'whole', range: 5, jit: 0.6, vib: [0, 0], glide: 0.004, level: 0.8 },
   // Sendell: not quite of this world: slow, breathy, sung, long soft edges

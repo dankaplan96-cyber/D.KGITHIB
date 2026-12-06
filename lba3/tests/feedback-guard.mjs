@@ -284,7 +284,7 @@ const cLamps = () => ev((DAYLIT) => {
 // PEOPLES (the user, 5.12: "Zeelich and Twinsun should have all the peoples, to show peace and friendship between the two
 // planets; Ballastra only the peoples built for it, at least 2-3 kinds"): every person the story has in this chapter
 // (story.npcDefs(), built or not), its place's planet (regions.sceneOf, travel.js regionOf), its look's race
-const PEOPLES8 = ['quetch', 'grobo', 'bunny', 'sphero', 'esmer', 'bee', 'mole', 'tri'], BALLASTRA_OWN = ['canal'];
+const PEOPLES8 = ['quetch', 'grobo', 'bunny', 'sphero', 'esmer', 'bee', 'mole', 'tri'], BALLASTRA_OWN = ['canal', 'arch', 'reed'];   // (BLPEOPLE-121: the canal people and ORDER-121's arch dwellers and reed people)
 const cPeoples = (full = false) => ev(async (full) => {
   const G = game, { LOOKS } = await import('/src/game/characters.js'), T = await import('/src/game/travel.js'), IL = await import('/src/game/islandlife.js'), P5 = await import('/src/game/peoples512.js');
   const raceOf = (c) => LOOKS[c]?.race || LOOKS[c.replace(/_[a-z]$/, '')]?.race || '?';
@@ -578,6 +578,9 @@ for (const c of CH.filter((c) => WANT.includes(c.n))) {
     const n = (pl, k) => (Array.isArray(r[pl]?.[k]) ? r[pl][k].length : r[pl]?.[k]?.n || 0);
     const short = ['twinsun', 'zeelich'].flatMap((pl) => PEOPLES8.filter((k) => n(pl, k) < 2).map((k) => `${pl}:${k} ${n(pl, k)}`));
     const strangers = Object.keys(r.ballastra || {}).filter((k) => !BALLASTRA_OWN.includes(k));
+    // (BLPEOPLE-121, the user: "a diversity of at least 2-3": where Ballastra's people are out, its three peoples among them)
+    const blKinds = Object.keys(r.ballastra || {}).length, blWant = /(blpeople121|peoples512)=old/.test(process.env.QUERY || '') ? 1 : 3;
+    if (blKinds && blKinds < blWant) strangers.push(`ballastra: ${blKinds} of its ${blWant} peoples`);
     const sum = Object.fromEntries(Object.entries(r).map(([pl, rs]) => [pl, Object.fromEntries(Object.keys(rs).map((k) => [k, n(pl, k)]))]));
     row(c, 'PEOPLES', !short.length && !strangers.length ? 'PASS' : 'FAIL', { short, strangers, ...sum }); });
   if (on('TALKS')) row(c, 'TALKS', talkLog.length ? 'FAIL' : 'PASS', talkLog.slice(0, 4));
