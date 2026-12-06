@@ -108,3 +108,128 @@ rebuild, or their look would change.
 - `tools/blender/cast_poly.py` and the models are unchanged.
 - The diagnostic is outside the repository: `lba3-bench/face127/diag.mjs`. For a look and a list of poses, it prints which
   skin (bone, colour) is under each point of the mouth.
+
+---
+
+# Second pass (6.12 night): the bees, the Spheros, ORDER-128 and ORDER-129
+
+Branch `local/faces-127b`, on the cloud's `fc18739a6` (`local/population` merged).
+
+**In short:**
+- **ORDER-128 is done.** `zbee1_c` and `p68Envoy` have the same two wing bones and weights as the other bees.
+- **ORDER-127:** no further model passes without its `OPEN` line. The bees and the Spheros were tried in the model, and the
+  results are below. Their lines now say what was measured.
+- **ORDER-129:** Corvel passes (MOUTHS-122). Pember still waits for the Grobo choice.
+- **No talking mouth changed.** There is no before|after of the five faces in this pass, because no face changed.
+
+## ORDER-128: the wings of `zbee1_c` and `p68Envoy`
+- **How:** `python tools/blender/bee_wings.py assets/poly/zbee1_c.json assets/poly/p68Envoy.json`, the same script and the
+  same pass as `local/population` used for the four other bees.
+- **What it did on each:**
+  - it found the same four wing colours: the fore and hind wing and their veins. The envoy's are lilac;
+  - it moved 504 vertices to `wingL` / `wingR`, as on `zbee1`;
+  - the root is the same, `[0.065, 1.249, -0.186]`.
+- **What did not change:** the triangles, the colours, the eyes and the mouth are byte-identical. Only the wing vertices'
+  bone and the two new bone names changed.
+- **In the game:** `characters.js` already gives every bee the two bones (`race: 'bee'`), so they now beat and buzz like the
+  rest (`rig.js`, `POP_WINGS`).
+- **Picture:** `captures/faces127/wings-128.jpg`.
+  - Top: `zbee1`, `zbee1_c` and `p68Envoy` at rest.
+  - Bottom: their wing bones raised; the wings go with them on all three.
+
+## The bees' mouths (ORDER-127.2): tried, and not passing
+**The cause.** The bee's talking mouth is two lenses either side of the proboscis's root, on the underside of the head:
+- **The slope:** the face there leans about 55° from upright, facing down more than forward.
+- **The ledge:** 2 cm above the mouth's middle, the proboscis's root stands 4 cm out.
+- **The game keeps a mouth on the face in depth only (z):**
+  - `characters.js` `mouthSurf` sets it back to 1.5 mm, and `rig.js` `_mouthShape` keeps each point at its rest depth.
+  - On a face this steep, 1.5 mm of depth is less than 1 mm off the skin.
+  - When the mouth opens, its top edge rises toward the ledge.
+
+**The tries** (zbee1; built with `cast_poly.py`, `charlook` and the wings, each measured and then taken back):
+
+| Try | Rest (hidden / gap) | Sink (limit +25 %) | Lift (limit +2 mm) |
+|---|---|---|---|
+| Today | 50 % / 2.9 mm | +13 % | +3.7 mm at wide+pleased |
+| Each point laid on the head's facets, 12 % narrower (the order's fix) | 0 % / 1.1 mm | +63 to +69 % | +2.0 to +4.2 mm |
+| The same, the mouth's centre 1.2 / 2.5 cm forward | 0 % / 1.1 mm | +44 / +31 % | +2.7 / +14.3 mm |
+| The same, lower and shorter (3 tries) | 0 % / 1.1 mm | +63 to +75 % | +3.4 to +6.6 mm |
+| Not laid point by point, 12 %, 20 % or 24 % narrower | 38-44 % | +19 to +31 % | +2.0 to +9.7 mm |
+
+**What it shows:**
+- Laying the mouth on the facets fixes the rest pose (0 %, 1.1 mm).
+- But the open and smiling mouths then dip under the slope by 1 to 3 mm.
+- The other tries move the fault from one pose to another. As on a Grobo, the results jump about.
+
+**Tried in the game, locally and not committed:** a finer `mouthSurf` grid (37×31 in place of 13×11), on the guess that the
+coarse grid cut behind the round face. It made it worse (`zbee1` +12.6 mm at face:concerned), so the guess was wrong.
+
+**What would fix it** (the cloud's code, and a choice):
+- (a) the game keeps a mouth off the face along the face's own direction, not in depth only; or
+- (b) the bee's mouth moves up onto the face plate, which stands upright. That is a visible change to every bee's face, so
+  it is for the user to choose.
+
+The bee lines stay in `OPEN` with this reason.
+
+## The Spheros: tried, and not passing
+- **The try:** the body's front around the mouth weighted to the torso alone (`w_star`), fading out over 6–9 cm. Nothing
+  moves at rest, and the hips' share under the mouth was gone.
+- **The result:** `sphero1` +38 % at e+concerned, and `sphero2` +31 % at "e". The points that sink now sink into face skin
+  that does not move at all.
+- **Taken back:** it fixed the cause I had named, but it did not make them pass, and a change that does not pass is clutter.
+- **The cause is the same as the bees':** the mouth sits on the lower half of a round face that faces downward, and the game
+  keeps it in depth only.
+- `sphero1`'s line says so.
+
+## The moles
+- **Not rebuilt.** Since MOLE-613, `rig.js` keeps their mouths on the snout's sides. What is left is this test's forward ray,
+  as the cloud's line says.
+- **A test that measures each half of a two-sided mouth along its own normal** reads them 6.7 mm off at rest. Laying each
+  lens on the snout's facets is a model fix, but it cannot be checked until the test measures that way.
+- **Proposal:** the test measures each half of a two-sided mouth along its own normal. Then I seat the lenses.
+
+## ORDER-129
+- **`p68Corvel`:** passes with no `OPEN` line (MOUTHS-122).
+- **`p68Pember`:** a Grobo. He waits for the Grobo choice above (the coat's neckline, where the game seats the mouth, or the
+  trunk over it). With any of the three, his line can go.
+
+## Checks (second pass)
+- `tests/face-attach.mjs`: PASS, with the new lines.
+- **Not run:** `tests/faces.mjs` (no face changed), the other suites, the game, frame timings.
+
+## Files (second pass)
+- `assets/poly/zbee1_c.json` and `assets/poly/p68Envoy.json`: the wing bones and weights only.
+- `tests/face-attach.mjs`: the `zbee1`, `p68Envoy` and `sphero1` lines.
+- `captures/faces127/wings-128.jpg`.
+- `tools/blender/cast_poly.py` and `characters.js` are unchanged: every try was taken back.
+- Benches outside the repository: `lba3-bench/face127/bee.sh` (it builds a bee as shipped and runs the table) and
+  `wings.mjs` (the wing picture).
+
+---
+
+# Third pass (7.12): the Spheros and Ker'aooc (the cloud's "what remains for 127")
+- **Ker'aooc:** the old line blamed his beard. That was wrong.
+  - He is a Sphero, with no head bone: the beard, the face and the mouth are all on the torso, so nothing moves under the
+    mouth.
+  - What reads is the Spheros' fault: part of the mouth lies on the blue body, weighted 0.6 hips / 0.4 torso. 31 % at
+    e+annoyed, 3.6 mm at o+concerned.
+  - His line now says so.
+- **The Spheros, both fixes together:** the skin under the mouth on the torso alone, *and* each lip point laid on the facets
+  of the face and the body (each built, measured and taken back):
+
+  | Try | sphero1 | sphero2 |
+  |---|---|---|
+  | Today | rest 13 % / -0.3 mm; +56 % at e+annoyed; +3.9 mm | rest 6 %; +38 %; +3.3 mm |
+  | Torso-only weights + laid on the facets, 3 mm | rest 0 % / 2.0 mm; **+56 % at e+annoyed**; +0.1 mm | rest 0 % / 2.0 mm; **+50 % at e**; +0.4 mm |
+  | The same, the upper lip 4 mm further out | +44 %; +0.3 mm | +44 %; 0 mm |
+  | The same, the upper lip 7 mm further out (shows from the side) | +34 %; +0.7 mm | +38 %; +1.2 mm |
+
+  - **What works:** the rest pose and the lift are fixed.
+  - **What does not:** the wide "e" pushes the upper lip into the round face, which does not move.
+  - **Why:** the game widens a Sphero's mouth across the whole pair of lips (from the middle of the beak). Their outer ends
+    go 2-3 cm out onto a face that curves back, and the game's grid there has 6 cm cells, which it cannot follow.
+  - **What would fix it, in the game's code:** widen each lip about its own middle, as MOLE-613 does for the moles. Or
+    keep a Sphero's "e" narrower.
+- **Not shipped**, since none passes. `cast_poly.py` and the models are unchanged; the two lines say what was measured.
+- **Checks:** face-attach PASS (third pass).
+- **Not run:** the rest.
