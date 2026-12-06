@@ -1,7 +1,7 @@
 {
  "0-overview": {
-  "calls": 181,
-  "tris": 396113
+  "calls": 182,
+  "tris": 397525
  },
  "1-quay": {
   "room": "p68",
@@ -11,7 +11,7 @@
    70
   ],
   "calls": 124,
-  "tris": 324659
+  "tris": 324451
  },
  "2-oldtown-tavern": {
   "room": "p68",
@@ -21,7 +21,7 @@
    27
   ],
   "calls": 152,
-  "tris": 357179
+  "tris": 356203
  },
  "3-locksmith": {
   "room": "p68",
@@ -31,7 +31,7 @@
    38
   ],
   "calls": 157,
-  "tris": 347577
+  "tris": 346601
  },
  "4-library": {
   "room": "p68",
@@ -41,7 +41,7 @@
    -27
   ],
   "calls": 76,
-  "tris": 120973
+  "tris": 120961
  },
  "5-upper-town": {
   "room": "p68",
@@ -51,7 +51,7 @@
    0
   ],
   "calls": 112,
-  "tris": 277535
+  "tris": 276559
  },
  "8-hq-gate": {
   "room": "p68",
@@ -71,7 +71,7 @@
    20
   ],
   "calls": 91,
-  "tris": 317275
+  "tris": 317263
  },
  "10-harbour-west": {
   "room": "p68",
@@ -81,7 +81,7 @@
    72
   ],
   "calls": 140,
-  "tris": 306713
+  "tris": 305737
  },
  "11-terrace-steps": {
   "room": "p68",
@@ -91,7 +91,7 @@
    22
   ],
   "calls": 138,
-  "tris": 321519
+  "tris": 320543
  },
  "12-library-terrace": {
   "room": "p68",
@@ -101,19 +101,19 @@
    10
   ],
   "calls": 76,
-  "tris": 120029
+  "tris": 119249
  },
  "13-hq": {
   "calls": 50,
-  "tris": 180515
+  "tris": 180503
  },
  "14-harbour-front": {
   "calls": 189,
-  "tris": 399193
+  "tris": 398601
  },
  "15-library-portico": {
   "calls": 71,
-  "tris": 116535
+  "tris": 116139
  },
  "6-library-hall": {
   "room": "p68_library",

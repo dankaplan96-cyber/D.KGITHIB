@@ -220,7 +220,7 @@ Citadel's houses), with Citadel's own materials and textures. No new texture, li
 
 | Viewpoint | Draws before → after | Triangles before → after |
 |---|---|---|
-| overview | 40 → 181 | 99k → 396k |
+| overview | 40 → 182 | 99k → 398k |
 | quay, up the street | 37 → 124 | 90k → 325k |
 | harbour front from the pier | 48 → 189 | 100k → 399k |
 | tavern | 38 → 152 | 91k → 357k |
@@ -235,9 +235,10 @@ Citadel's houses), with Citadel's own materials and textures. No new texture, li
 
 **Checks** (automated runtime only, SwiftShader):
 - `SERVE=1 QS='&principal68=1' ONLY=p68,p68_tavern,p68_library,p68_lock SAMPLESMAX=20000 MAXMS=300000 node
-  tests/stuck-sweep.mjs`: 0 trapped, 0 notches in all 4 areas (before and after).
-- `SERVE=1 Q=principal68=1 ONLY=p68 node tests/path-ends.mjs`: PASS.
-- `SERVE=1 QS='&principal68=1' ONLY=p68 node tests/bank-face.mjs`: PASS (0 banks, fights, holes).
+  tests/stuck-sweep.mjs`: 0 trapped, 0 notches in all 4 areas (before, after, and again after the door-camera fix:
+  `captures/stuck-sweep/p68-s1c.json`).
+- `SERVE=1 Q=principal68=1 ONLY=p68 node tests/path-ends.mjs`: PASS (also after the door-camera fix).
+- `SERVE=1 QS='&principal68=1' ONLY=p68 node tests/bank-face.mjs`: PASS (0 banks, fights, holes; also after the fix).
 - `SERVE=1 node tools/p68-stage1-doors.mjs`: the three doors (tavern, Library, locksmith) walked in and back out by
   keys (Classic): PASS. The walk from the ferry landing down the pier to its stop offers the way back: PASS. The same
   with `QS='&p68s1=old'`: PASS. 0 page errors.
@@ -250,7 +251,9 @@ Citadel's houses), with Citadel's own materials and textures. No new texture, li
   numbers above are draws and triangles, not milliseconds); a save made in the blockout while standing where a house
   now stands.
 
-**Pictures:** `captures/p68-stage1/sheet.jpg` (before | after, 14 viewpoints including captures/p68-review's) and
+**Pictures:** `captures/p68-stage1/sheet.jpg` (before | after, 14 viewpoints: captures/p68-review's subjects plus
+the upper town, the terraces, the HQ and the harbour front; the review's locksmith spot now stands inside the shop, so
+that shot is taken 7 m east, at (-17, 38)) and
 `sheet-rooms.jpg` (the rooms, unchanged). Individual shots are in `captures/p68-stage1/{before,after}/`; the sheet is
 made by `tools/p68-stage1-sheet.py`. `captures/p68-stage1/doors/` (and `doors-old/`, the blockout): the play camera
 just out of each door, two spots with houses close behind Twinsen, and the quay with Doran's boat in (chapter 8).
@@ -263,6 +266,9 @@ just out of each door, two spots with houses close behind Twinsen, and the quay 
 - the transition between a terrace wall and its ramp shows a short steep bank of rock;
 - the overview is hazy because of the island's own fog (80–280 m);
 - triangles rise about 4× on the island (up to ~400k, still under 40% of Citadel's streets); frame time is unmeasured;
-- the camera just out of a door: at the Library it stands between two portico columns, which fill the frame's sides;
-  at the locksmith it rises above the shop and its chimney crosses Twinsen. The blockout's boxes did the same
-  (`doors-old/`). Camera occluders (`occOf`) are Citadel-only, so the island's houses are not faded.
+- the camera just out of a door. The first pictures were worse than the blockout's at two doors (`doors-old/`): at
+  the Library two portico columns filled the frame's sides, and at the locksmith his chimney stood on Twinsen. Fixed:
+  the portico's middle bay is wider (columns at ±3.0 m, the windows moved to match), and the locksmith has no chimney.
+  Now the columns are corner wedges, as the blockout's walls were. At the locksmith the camera still rises above the
+  roof, which lies under Twinsen as the blockout's box did (he shows through it as the hidden-hero silhouette). Camera
+  occluders (`occOf`) are Citadel-only, so the island's houses are not faded.

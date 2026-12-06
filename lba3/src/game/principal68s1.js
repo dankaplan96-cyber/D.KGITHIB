@@ -106,7 +106,7 @@ export function dressS1({ group, col, gy, QUAY, PIER, TAV, LOCK, LIB, HQ, FENCE6
   }
   // the locksmith: grey stone under slate, his big iron key over the door
   {
-    const o = { w: LOCK.w, d: LOCK.d, h: LOCK.h, wall: 'stone', tint: '#e2dcd2', roof: 'slate', pitch: 0.62, shutters: '#3b5bb8', door: { x: 0, arch: true }, doorColor: '#5a4a3a', chimneyX: 0.3, seed: 72,
+    const o = { w: LOCK.w, d: LOCK.d, h: LOCK.h, wall: 'stone', tint: '#e2dcd2', roof: 'slate', pitch: 0.62, shutters: '#3b5bb8', door: { x: 0, arch: true }, doorColor: '#5a4a3a', chimney: false, seed: 72,   // (no chimney: it stood between the camera and Twinsen out of the door)
       windows: [{ side: 'front', x: -2.0 }, { side: 'front', x: 2.0 }, { side: 'left', x: 0 }, { side: 'right', x: 0 }] };
     const b = houseAt(o, LOCK.x, LOCK.z, 0), y = b.g - 0.05, fz = LOCK.z + LOCK.d / 2 + 0.14;
     put(bbox(1.1, 0.12, 0.08, 0.02), MS.iron, LOCK.x + 0.15, y + 2.95, fz);
@@ -228,7 +228,7 @@ export function dressS1({ group, col, gy, QUAY, PIER, TAV, LOCK, LIB, HQ, FENCE6
   // --- the Library: a two-storey hall of pale ashlar under a slate hip roof; its portico
   {
     const W = LIB.w, D = LIB.d, H = 8.0;
-    const lw = [-7.6, -3.8, 3.8, 7.6], win = [];
+    const lw = [-8.2, -4.6, 4.6, 8.2], win = [];
     for (const x of lw) win.push({ side: 'front', x, y: 0.95, w: 1.3, h: 2.6, arch: true }, { side: 'front', x, y: 4.7, w: 1.1, h: 2.1, arch: true }, { side: 'back', x, y: 0.95, w: 1.3, h: 2.6, arch: true });
     win.push({ side: 'front', x: 0, y: 4.7, w: 1.1, h: 2.1, arch: true });
     for (const x of [-3.2, 3.2]) win.push({ side: 'left', x, y: 0.95, w: 1.3, h: 2.6, arch: true }, { side: 'right', x, y: 0.95, w: 1.3, h: 2.6, arch: true });
@@ -240,7 +240,7 @@ export function dressS1({ group, col, gy, QUAY, PIER, TAV, LOCK, LIB, HQ, FENCE6
     col({ type: 'box', x: LIB.x, z: fz + 1.5, hw: 10.7, hd: 1.5, top: y + 0.18, deck: true, seeThrough: true });
     // six columns: a base, a swelling shaft, a capital
     const colG = cached('p68col', () => lathe([[0.001, 0], [0.56, 0], [0.56, 0.12], [0.5, 0.2], [0.44, 0.32], [0.43, 1.5], [0.41, 3.6], [0.36, 5.6], [0.38, 5.72], [0.5, 5.9], [0.56, 6.0], [0.56, 6.2], [0.001, 6.2]], 16, 1.8));
-    for (const dx of [-9.6, -5.6, -2.0, 2.0, 5.6, 9.6]) {
+    for (const dx of [-9.8, -6.4, -3.0, 3.0, 6.4, 9.8]) {   // a wide middle bay: the camera out of the door sees between them
       put(colG, MS.ashlar, LIB.x + dx, y + 0.18, fz + 1.4);
       col({ type: 'cyl', x: LIB.x + dx, z: fz + 1.4, r: 0.5, top: y + 6.4, noStand: true });
     }
