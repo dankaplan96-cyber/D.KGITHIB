@@ -7306,3 +7306,31 @@ route or optional | Verified how. The pictures are in `captures/population/`. `?
     resident on the arrival's route whose people changed.
 - **Not done:** frame times (the no-measurement rule), the full suites, feedback-guard.
 - **Next:** ORDER-122, after the user's word.
+
+## 6.12: ORDER-122, Principal Island's kit and the tavern keeper (`local/order-122` 6e9cee166)
+Built on c6eaf1121, in Blender only. **Nothing is placed:** `principal68.js` and the houses are untouched. The report is
+`docs/lba-maturity/P68-KIT-122.md`; the pictures are in `captures/kit122/`.
+- **29 pieces** in `assets/poly/kit122.json` (13,096 triangles, none over its limit):
+  - library: shelf160 / shelf90, readingTable, readingChair, ladder, bedroll, blankets, catalogue;
+  - tavern: bar, backbar, roundTable, stool, hearth, barrelTap;
+  - pier: rowboat, sailboat, netRack, lifeRing, crates, fishStall, officeDoor;
+  - HQ: gatePost, gateLeaf, fence, pipeRun, hatch, valvePanel, plus valveWheel ×3 and gaugeNeedle ×3 to go on the
+    panel's spots.
+- **Kit rules:**
+  - four shared materials (wood, stone, metal, cloth) with vertex colours and baked AO;
+  - box colliders and named spots in each piece's data;
+  - spots: `bar.keeper`, `stool` / `readingChair.seat`, `lampFlame`, `hearth.fire`, `hinge`, `hingeX`, `wheel0-2`,
+    `needle0-2` (red zone 0.75–1.25 rad).
+- **The loader** is `src/game/kit122.js`: `await loadKit122()`, then `kit122(name)` gives a Group whose userData holds
+  `{ colliders, spots, bounds, tris }`. Nothing is fetched at the game's start. The review page is
+  `kit122.html?group=library|tavern|pier|hq|set`.
+- **Pember** (`p68Pember`), the tavern keeper:
+  - a Grobo (Brannoc is already the Quetch with an apron);
+  - a red shirt with rolled sleeves, a new Grobo apron (bib under the trunk, straps, skirt over the belt), a towel over
+    the left shoulder;
+  - 3,890 triangles, his own faces in `rig.js` `VERSIONS.p68Pember` (trunk acting);
+  - added to `story/p68.js` `loadPolys` with the island's people, not in `index.json`, not placed;
+  - he stands on `bar.keeper`.
+- **Tests:** `tests/faces.mjs` PASS (7/7).
+- **Not done:** frame times (the no-measurement rule), the full suites, any placed scene.
+- **For you:** placement, lights on `lampFlame` and `fire`, the valve puzzle's wiring.
