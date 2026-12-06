@@ -2082,6 +2082,11 @@ function polyCharacter(L, def, P) {
   // FACES-HANDS: the talking mouth, drawn open and scaled down to a thin closed line (rest); the rig opens it with the voice
   // (rig.speakMouth). One more small mesh on the head with the eyes' shared material: no new program.
   let m = trunkMouth(P, def) || P.mouths?.[0];
+  // GROBO-613 (the local agent's FACES-127: under a Grobo's trunk the head is sunk in its coat, so the talking mouth lay on
+  // the coat, a red line on the cloth, and sank into it or left it as the head nodded; no seat or model change cured it.
+  // The user, 6.12: "you choose"). A Grobo's trunk covers its mouth, as LBA's Grobos talk: no mouth mesh; its feelings stay in
+  // the brows and lids (rig.js TRUNK_FACE), its voice and trunk as before. `?grobo613=old`: the mouth under the trunk, as before.
+  if (m && GROBO613 && def.bones.trunk0 && m.bone === 'head') m = null;
   // (CHARS-276 P247: Twinsen's mouth set back onto his face, depth only: from the side it no longer slides past the face's edge)
   if (m && H276.mouth && L.poly === 'twinsen') { const S0 = mouthSurf(P, m); if (S0) m = P._m247 ??= seatMouth247(m, S0.grid, surfAt); }
   if (m) {
@@ -2111,6 +2116,7 @@ function polyCharacter(L, def, P) {
 // model with a trunk whose mouth is not under it has the mouth set just under the trunk's root (TRUNK_MOUTH m below it), on
 // the face there (the head's own skin read straight on from the front; the trunk's, the body's and a collar's left out). Once per model (P._trunkMouth).
 const TRUNK_MOUTH = 0.05;
+const GROBO613 = !(typeof location !== 'undefined' && /[?&]grobo613=old\b/.test(location.search));
 function trunkMouth(P, def) {
   if (P._trunkMouth !== undefined) return P._trunkMouth;
   const m = P.mouths?.[0], root = def.bones.trunk0?.pos;

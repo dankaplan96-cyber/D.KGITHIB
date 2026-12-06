@@ -10,7 +10,7 @@
 //   F2  no face part lifts off the face as it moves: in any pose its nearest point at most LIFT_MORE further off than at rest
 //   F3  every talking mouth sits on the face at rest: its nearest point within SEAT_MAX of the skin (Vesk's stood 9 mm off
 //       his chin, P151's photo)
-//   F4  every character with a trunk talks under it (P175 d: the sailor Grobo's mouth was above his trunk)
+//   F4  every character with a trunk talks behind it (GROBO-613: no mouth on the coat; with QUERY=grobo613=old: under it, P175 d)
 //   F5  CHARS-175 (the user's zoom on Nara, 28.11: "still sinking"): every Franco (`esmer`, the new face: face175) shows ALL
 //       of its eyes and mouth in every pose: 0 % in the skin, not ~1 % / 13 %
 // Pictures: captures/fixes28/faces-*.png (Vesk from the side and three-quarter, as the user saw him; SHOTS=0 none).
@@ -70,7 +70,8 @@ const res = await ev(async (only) => {
     }
     // (P175 d: a trunk's root and the mouth, at rest: the mouth must be under it)
     let trunk = null;
-    if (rig.j.trunk?.length && rig.mouth) { rig.setFace('neutral'); for (let i = 0; i < 30; i++) rig.update(1 / 60, 0); rig.root.updateMatrixWorld(true); const a = new THREE.Vector3(), b = new THREE.Vector3(); rig.j.trunk[0].getWorldPosition(a); rig.mouth.getWorldPosition(b); trunk = { root: +a.y.toFixed(3), mouth: +b.y.toFixed(3) }; }
+    if (rig.j.trunk?.length && !rig.mouth) trunk = { root: null, mouth: null };   // (GROBO-613: the trunk covers the mouth: none)
+    else if (rig.j.trunk?.length && rig.mouth) { rig.setFace('neutral'); for (let i = 0; i < 30; i++) rig.update(1 / 60, 0); rig.root.updateMatrixWorld(true); const a = new THREE.Vector3(), b = new THREE.Vector3(); rig.j.trunk[0].getWorldPosition(a); rig.mouth.getWorldPosition(b); trunk = { root: +a.y.toFixed(3), mouth: +b.y.toFixed(3) }; }
     out[n] = { worst: w, kind: rig.mouth ? 'poly' : 'sculpt', trunk, race: CH.LOOKS[n]?.race, face175: !!CH.LOOKS[n]?.face175, abs: Object.fromEntries(Object.entries(r.worst).map(([p, x]) => [p, { hidden: x.hidden, at: x.hiddenAt, sunk: x.sunk }])) };
   }
   return out;
@@ -84,9 +85,13 @@ for (const [n, r] of rows) for (const [p, w] of Object.entries(r.worst)) {
   if (p === 'mouth' && w.rest.gap != null && w.rest.gap > SEAT_MAX) put(fails3, `${n} mouth: ${(w.rest.gap * 1000).toFixed(1)} mm off the face at rest`);
 }
 for (const k of known) console.log('KNOWN', k);
-const trunks = rows.filter(([, r]) => r.trunk), over = trunks.filter(([, r]) => !(r.trunk.mouth < r.trunk.root - 0.02));
+const trunks = rows.filter(([, r]) => r.trunk), G613 = !/(^|&)grobo613=old\b/.test(process.env.QUERY || '');
+const over = trunks.filter(([, r]) => (G613 ? r.trunk.mouth != null : !(r.trunk.mouth < r.trunk.root - 0.02)));
 console.log('trunks (root y / mouth y):', trunks.map(([n, r]) => `${n} ${r.trunk.root}/${r.trunk.mouth}`).join(', '));
-check(`F4 every character with a trunk talks under it (its mouth below the trunk's root): ${trunks.length} looks`, trunks.length > 0 && !over.length, over.map(([n, r]) => `${n}: mouth at ${r.trunk.mouth} m, the trunk's root at ${r.trunk.root} m`));
+// (GROBO-613, characters.js: the trunk covers a Grobo's mouth, as LBA's Grobos talk: no mouth under it; ?grobo613=old: P175 d's
+//  mouth under the trunk's root)
+if (G613) check(`F4 every character with a trunk talks behind it (GROBO-613: no mouth on the coat under it): ${trunks.length} looks`, trunks.length > 0 && !over.length, over.map(([n]) => `${n}: a mouth`));
+else check(`F4 every character with a trunk talks under it (its mouth below the trunk's root): ${trunks.length} looks`, trunks.length > 0 && !over.length, over.map(([n, r]) => `${n}: mouth at ${r.trunk.mouth} m, the trunk's root at ${r.trunk.root} m`));
 console.log(`${rows.length} looks measured (${rows.filter(([, r]) => r.kind === 'poly').length} with a talking mouth); errors: ${Object.entries(res).filter(([, r]) => r.error).map(([n, r]) => n + ': ' + r.error).join('; ') || 'none'}`);
 if (process.env.TABLE) for (const [n, r] of rows) console.log(n.padEnd(16), Object.entries(r.worst).map(([p, w]) => `${p} rest ${Math.round((w.rest.hidden || 0) * 100)}%/${((w.rest.gap || 0) * 1000).toFixed(1)}mm sink+${Math.round(w.sink * 100)}%@${w.sinkAt} lift+${(w.lift * 1000).toFixed(1)}mm@${w.liftAt}`).join(' | '));
 check(`F1 no face part sinks into the head as it moves (≤ ${SINK_MORE * 100} % more of it in the skin than at rest), every look, every pose`, !fails1.length, fails1.slice(0, 50));
