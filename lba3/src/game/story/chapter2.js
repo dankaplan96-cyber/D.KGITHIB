@@ -663,8 +663,9 @@ export class Chapter2 extends ChapterBase {
     if (f.c2_done) { this.crossHome(); return; }
     g.audio.play('select');
     // (PX-612 #4: his own voice only when he is in the scene with Twinsen (game.speakerHere), not merely placed somewhere
-    //  in Zeelich; else the radio. ?px612=old: whenever he is placed)
-    const bn = this.npc('baldino'), bal = bn && (PX612 ? g.speakerHere(bn) : bn.present) ? 'baldino' : 'radio';
+    //  in Zeelich; else his radio (balradio: his name and his dubbed voice, filtered). ?px612=old: 'baldino' whenever he
+    //  is placed, else the unnamed 'radio')
+    const bn = this.npc('baldino'), bal = PX612 ? (bn && g.speakerHere(bn) ? 'baldino' : 'balradio') : (bn?.present ? 'baldino' : 'radio');
     const lines = [['narrator', 'c2_sealed_0'], ['narrator', 'c2_sealed_1'], ['arthurradio', 'c2_ar_sealed'], ['zoeradio', 'c2_zoe_sealed'], ['hero', 'c2_tw_sealed0'],
       [bal, 'c2_bal_sealed1'], ['hero', 'c2_tw_sealed'], [bal, 'c2_bal_sealed2'], ['doran', 'c2_doran_sealed']];
     this.chain(lines, () => {

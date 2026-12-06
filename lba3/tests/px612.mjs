@@ -62,6 +62,43 @@ if (MODE === 'sweep') {
   console.log('SWEEP', JSON.stringify(r));
 }
 
+if (MODE === 'olddial') {
+  // (PX-612 #2, FX=base-13: a chapter 14 save whose Zoé had already given the old order (c10_zoeAsk, no px612_ask): the
+  //  lamp room's dials turned by input to star, sun, wave still light the relay; px612_dial stays unset, so chapter 16's
+  //  box keeps taking that order too)
+  const r = await ev(() => {
+    const G = game, f = G.flags; f.c10_zoeAsk = true; delete f.px612_ask; delete f.px612_dial;
+    const z = P.talk('zoe', { run: true }); P.settle();
+    const L = G.rooms.lighttop, OLD = [2, 0, 1], turns = [];
+    for (let k = 0; k < 9 && !f.c10_light; k++) {
+      const d = f.c10_dials || G.story.chapters.find((c) => c.key === 'network').light.start, i = d.findIndex((v, j) => v !== OLD[j]);
+      if (i < 0) break;
+      const s = L.searches.find((x) => x.id === 'dial' + (i + 1)); const u = P.use(s.x, s.z, { near: 0.8 }); P.settle(); turns.push([i + 1, u.r, (f.c10_dials || []).join()]);
+    }
+    for (let k = 0; k < 100 && (G.story._nw?.busy || G.state === 'dialog'); k++) { if (G.state === 'dialog') P.settle(); else G.step(0.1); }
+    return { room: G.room?.id, talk: z.r, turns, dials: f.c10_dials, light: !!f.c10_light, dial612: f.px612_dial ?? null };
+  });
+  console.log('OLDDIAL', JSON.stringify(r));
+  check('a chapter 14 save told star, sun, wave: the dials set to it light the relay', r.light && String(r.dials) === '2,0,1', JSON.stringify(r));
+  check('... and px612_dial stays unset (chapter 16 keeps the old order for this save)', r.dial612 === null, '');
+}
+
+if (MODE === 'toshell') {
+  // (PX-612 #4, FX=base-05 GAME_URL=…:8123: chapter 3's end at the platform console, the scene itself (toShell) run where
+  //  the save stands: who says Baldino's two lines (his body only when he is in the scene), and no '[talk] absent' line)
+  const r = await ev(() => {
+    const G = game, C = G.story.cur, said = [], say0 = G.say.bind(G);
+    G.say = (name, lines, done, speaker, color) => { said.push([name, speaker?.def?.id || null, String(Array.isArray(lines) ? lines[0] : lines).slice(0, 40)]); return say0(name, lines, done, speaker, color); };
+    const bn = G.npcs.find((n) => n.def.id === 'baldino'), here = bn ? G.speakerHere(bn) : null, present = bn?.present ?? null;
+    C.toShell(); for (let i = 0; i < 40 && said.length < 9; i++) P.settle();
+    return { key: C.key, present, here, said: said.slice(0, 9), absent: G.absentTalks || [] };
+  });
+  console.log('TOSHELL', JSON.stringify(r));
+  const bal = r.said.filter((x) => /Those doors|First we learn/.test(x[2]));
+  check('chapter 3\'s sealed-shaft lines: Baldino\'s two said by him when he is here, else by his radio (named, dubbed)', bal.length === 2 && bal.every((x) => x[0] === (r.here ? 'n_baldino' : 'n_balradio') || /Baldino/.test(x[0])), JSON.stringify(bal));
+  check('... and no absent speaker', !r.absent.length, JSON.stringify(r.absent));
+}
+
 if (MODE === 'pumpdbg') {
   const r = await ev(() => {
     const G = game, C = G.story.cur, A = C.pumpAt, out = [], v = G.hero.pos.clone();
