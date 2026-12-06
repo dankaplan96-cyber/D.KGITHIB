@@ -25,6 +25,7 @@ import '../text/ch9.js';
 import { STR } from '../i18n.js';
 import { P207 } from '../puzzles207.js';   // (PUZZLES-207, ?puzzles207=1: Nara stamps for something off the drill itself)
 import '../text/puzzles207.js';
+import { PX612 } from '../px612.js';   // (PX-612 #4: Baldino's line at the first hearing on his radio while he is away)
 
 export class Council extends ChapterBase {
   get thread() { return (this.story._cn ||= new CouncilThread(this)); }
@@ -279,12 +280,17 @@ export class Council extends ChapterBase {
     }, 'p207_m_none');
   }
 
+  // (PX-612 #4: Baldino where Twinsen is, or seen: the rule Game.say uses for a speaker's body; else his radio)
+  balHere() { const n = this.npc('baldino'); return !!n && this.game.speakerHere(n); }
   // the first hearing: the council wants proof
   hearing() {
     const g = this.game, f = this.f;
     if (this.busy) return;
     this.busy = true;
-    this.chain([['chair', 'c9_chair_1'], ['hero', 'c9_tw_c1'], ['councilC', 'c9_councilC_1'], ['councilB', 'c9_councilB_1'], ['chair', 'c9_chair_2'], ['baldino', 'c9_bal_c1'], ['hero', 'c9_tw_c2']], () => {
+    // (PX-612 #4: he is in his workshop until the hearing is over (place: c9_heard): his "Psst!" comes over the radio he
+    //  listens to the council on, not from a body in another room)
+    const bal = PX612 && !this.balHere() ? 'balradio' : 'baldino';
+    this.chain([['chair', 'c9_chair_1'], ['hero', 'c9_tw_c1'], ['councilC', 'c9_councilC_1'], ['councilB', 'c9_councilB_1'], ['chair', 'c9_chair_2'], [bal, 'c9_bal_c1'], ['hero', 'c9_tw_c2']], () => {
       this.busy = false; f.c9_heard = true; g.updateObjective(); g.save(false);
     });
   }
