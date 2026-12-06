@@ -150,12 +150,18 @@ async function loadChapter(c) {
     G.testFreeze = false; G.startContinue();
     const t0 = performance.now();
     let areasMs = null;
-    while ((G._loadingAreas || G.state !== 'play' || G.trans) && performance.now() - t0 < 400000) { await new Promise((r) => setTimeout(r, 200)); if (areasMs == null && !G._loadingAreas) areasMs = Math.round(performance.now() - t0); }
+    // (a line the story says once play is under way after a load, as Baldino's radio in the shell for a save from before
+    //  the relays (story/relays.js), is play: it is read through as a player would, its lines counted)
+    let readThrough = 0;
+    while ((G._loadingAreas || G.state !== 'play' || G.trans) && performance.now() - t0 < 400000) {
+      await new Promise((r) => setTimeout(r, 200)); if (areasMs == null && !G._loadingAreas) areasMs = Math.round(performance.now() - t0);
+      if (G.state === 'dialog' && !G._loadingAreas && !G.trans && readThrough < 40) { G.input.taps.add('KeyE'); readThrough++; }
+    }
     const held = [G._loadingAreas && 'areas', G.state !== 'play' && 'state:' + G.state, G.trans && 'trans'].filter(Boolean).join(',');
     G.testFreeze = true; G.step(0.2); P.settle(); G.step(0.3); P.settle();
     window.__fgLoaded = true;
     window.__fgSnap = { room: G.room?.id ?? 'citadel', key: G.flags.chapterKey, x: G.hero.pos.x, y: G.hero.pos.y, z: G.hero.pos.z, a: G.hero.angle, flags: Object.keys(G.flags).length };
-    return { key: G.flags.chapterKey, n: G.story.number(G.flags.chapterKey) ?? null, room: G.room?.id ?? 'citadel', outdoor: !G.room || !!G.room.outdoor, state: G.state, ms: Math.round(performance.now() - t0), areasMs, held };
+    return { key: G.flags.chapterKey, n: G.story.number(G.flags.chapterKey) ?? null, room: G.room?.id ?? 'citadel', outdoor: !G.room || !!G.room.outdoor, state: G.state, ms: Math.round(performance.now() - t0), areasMs, held, ...(readThrough ? { read: readThrough } : {}) };
   });
 }
 
