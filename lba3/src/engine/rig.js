@@ -159,6 +159,26 @@ VERSIONS.p68Pember = { ...GROBO,
   annoyed: { cross: 0.95, lid: 0.64, nod: 0.08, tilt: -0.08 },
 };
 const TRUNK_FACE = new Set(['doran', 'yorna', 'bram', 'p68Pember']);
+// ORDER-122: Brannoc's apprentice, Edrin, young and eager: quick wide smiles, brows up, the head tilted, worry plain on his
+// face; the ferry captain, Corvel, weathered and dry: heavy lids, a small smile that pulls to one side, the brows low
+// when annoyed, surprise kept short (no wide eyes)
+VERSIONS.p68Edrin = {
+  pleased: { up: 0.5, smile: 1.25, lid: 0.82, wide: 1.1, tilt: 0.14 },
+  amused: { up: 0.35, smile: 1.0, skew: 0.35, lid: 0.76, tilt: 0.2 },
+  concerned: { up: 0.55, sad: 1.35, smile: -0.9, lid: 0.95, nod: 0.12, tilt: -0.12 },
+  surprised: { up: 1.5, lid: 1.3, wide: 0.75, smile: 0, nod: -0.14 },
+  annoyed: { cross: 0.9, lid: 0.78, smile: -0.6, tilt: -0.1 },
+  curious: { up: 1.0, lid: 1.12, smile: 0.25, tilt: 0.26 },
+};
+VERSIONS.p68Corvel = {
+  pleased: { smile: 0.55, skew: 0.45, lid: 0.72, nod: -0.05 },
+  amused: { smile: 0.5, skew: 0.7, lid: 0.66, tilt: 0.1 },
+  concerned: { up: 0.25, sad: 1.0, smile: -0.6, lid: 0.8, nod: 0.1 },
+  surprised: { up: 1.1, lid: 1.05, smile: 0, nod: -0.08 },
+  annoyed: { cross: 1.25, lid: 0.6, smile: -0.6, nod: -0.06, tilt: -0.06 },
+  skeptical: { up: 0.3, cross: 0.55, lid: 0.62, skew: 0.75, tilt: -0.16 },
+  determined: { cross: 1.0, lid: 0.68, smile: -0.2, nod: -0.12 },
+};
 // ORDER-121 (the user, 5.12 night: "add them the facial expressions"): Ballastra's two new peoples act in their own way.
 // The arch dwellers are calm and unhurried: their heavy lids carry the face — lowered further when pleased, amused or
 // annoyed, thrown open in surprise (their tell) —, the mouth restrained, the long head nodded less (it hid the face).

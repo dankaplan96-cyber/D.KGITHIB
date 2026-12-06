@@ -292,6 +292,18 @@ export const LOOKS = {
     race: 'bunny', outfit: 'tunic', hem: 0.45, stoop: 0.12, fur: '#d8d0c8', furDark: '#a89c90', tunic: '#4a6a6a', tunicTrim: '#e8d8a8', belt: '#3a4a4a', pants: '#2a3a42', shoes: '#4a3a2a',
     eyes: '#2a2a3a', glasses: true, buttons: true, height: 0.84,
   },
+  // ORDER-122 (#68, docs/lba-maturity/P68-KIT-122.md): Edrin, Brannoc's apprentice from chapter 11, a young Quetch: a leather
+  // apron too small for him (his master's old one: CAST apronK / apronLen), sleeves rolled, the key on a cord round his neck
+  p68Edrin: {
+    race: 'quetch', outfit: 'tunic', hem: 0.58, slim: true, tunic: '#5f8a5a', tunicTrim: '#d8c890', belt: '#4a3424', pants: '#4a4a5a', shoes: '#3a2a1e',
+    hair: '#c0703a', skin: '#f0c098', hairStyle: 'tuft', nose: 'button', eyes: '#3a5a2a', apron: '#7a4a2a', height: 0.84, neck: 0.08,
+  },
+  // Corvel, the ferry captain, an old Rabbibunny weathered by the crossing: a heavy navy coat to the shin with a high collar
+  // and brass buttons, a peaked cap, a coil of rope at his belt (CAST ropeCoil)
+  p68Corvel: {
+    race: 'bunny', outfit: 'tunic', hem: 0.3, fur: '#a8927a', furDark: '#7a6450', tunic: '#26344e', tunicTrim: '#c8a050', belt: '#3a2a1a', buckle: '#c8a050',
+    pants: '#2a2a32', shoes: '#3a2a1a', eyes: '#2a2a2a', hat: '#1e2a40', collar: true, collarColor: '#26344e', buttons: true, bulk: 1.1, height: 0.92,
+  },
   // ORDER-122 (#68 stage 2, docs/lba-maturity/P68-KIT-122.md): Pember, the island's tavern keeper, a Grobo: a red shirt
   // with the sleeves rolled, a long linen apron on the round body, a cloth over his left shoulder (cast_poly.py CAST
   // p68Pember: apronG, towelG). Fetched only for the island with the others (story/p68.js loadPolys); not placed yet.

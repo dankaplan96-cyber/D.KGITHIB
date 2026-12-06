@@ -64,6 +64,8 @@ CAST = {
     'p68Brannoc': dict(browS=1.8, browTilt=-0.2, mouthLift=0.4, mouthW=1.05, rolled=True, keyring=True, pockets=True, pocketY=0.08),
     'p68Merrow': dict(browS=1.3, browTilt=0.15, mouthLift=0.7, pockets=True, pocketY=0.1, glassesRim=True, earBend=(0.6, 0.2), earInCol='#e8b0a8'),
     'doran': dict(placket=True),   # (ORDER-93 step 1, the user's pilot: Doran's coat with a front placket and buttons)
+    'p68Edrin': dict(browS=1.0, browTilt=0.25, mouthLift=1.1, mouthW=1.0, rolled=True, keyCord='#5a3a22', apronK=0.78, apronLen=0.72, noseS=0.95),   # (ORDER-122: Brannoc's apprentice)
+    'p68Corvel': dict(browS=1.7, browTilt=-0.25, mouthLift=0.2, mouthW=1.05, ropeCoil='#c8b07a', pockets=True, pocketY=0.16, pocketCol='#1e2a40', peakCurved=True, captainCap=True),   # (ORDER-122: the ferry captain)
     'p68Pember': dict(apronG='#e8dcc0', towelG='#f0ece0', towelStripe='#3a6ab0', rolled=True),   # (ORDER-122: Principal Island's tavern keeper, a Grobo: apron, sleeves rolled, a cloth over the shoulder)
     # ---- the people of Citadel
     'gilbert': dict(browS=1.7, browTilt=-0.25, mouthY=0.834, mouthW=1.15, mouthLift=0.6, noseS=1.1, pockets=True, pocketY=0.12,
@@ -1129,6 +1131,35 @@ def build(name):
                 box(b.P('key', col_, w_waist, 30), kx_ - 0.005, kx_ + 0.005, ky0_ - ln_, ky0_, kz0_ - 0.006, kz0_ + 0.006)
                 box(b.P('key', col_, w_waist, 30), kx_ - 0.006, kx_ + 0.006, ky0_ - 0.004, ky0_ + 0.018, kz0_ - 0.014, kz0_ + 0.014)
                 box(b.P('key', col_, w_waist, 30), kx_ - 0.005, kx_ + 0.005, ky0_ - ln_, ky0_ - ln_ + 0.014, kz0_ + 0.006, kz0_ + 0.02)
+        if cp.get('keyCord'):
+            # ORDER-122 (#68: Brannoc's apprentice, from chapter 11, "the key chain opens"): a key on a cord round his neck,
+            # the cord down to a V on the chest, the key hanging from it (a ring, the shaft, two teeth)
+            kc = cp['keyCord']
+            fzc = 0.135 * wide + belly * 0.5 + zc(chestY) + 0.01
+            ky_ = chestY + 0.035
+            cord(b.P('keyCord', kc, w_torso, 40), [(0.0, ky_, fzc), (0.04 * wide, neckY - 0.055, neckZ + 0.09 * wide), (0.072 * wide, neckY - 0.03, neckZ + 0.02),
+                                                   (0.05 * wide, neckY - 0.025, neckZ - 0.07 * wide), (-0.05 * wide, neckY - 0.025, neckZ - 0.07 * wide),
+                                                   (-0.072 * wide, neckY - 0.03, neckZ + 0.02), (-0.04 * wide, neckY - 0.055, neckZ + 0.09 * wide)], 0.0035, 4, True)
+            kk = b.P('cordKey', '#c8a050', w_torso, 30)
+            cord(kk, [(0.012 * math.cos(2 * math.pi * i / 6), ky_ - 0.016 + 0.012 * math.sin(2 * math.pi * i / 6), fzc + 0.006) for i in range(6)], 0.003, 4, True)
+            box(kk, -0.004, 0.004, ky_ - 0.085, ky_ - 0.027, fzc + 0.002, fzc + 0.01)
+            for ty_ in (ky_ - 0.084, ky_ - 0.07):
+                box(kk, 0.004, 0.016, ty_, ty_ + 0.009, fzc + 0.002, fzc + 0.01)
+        if cp.get('ropeCoil'):
+            # ORDER-122 (#68: the ferry captain): a coil of rope hung at his left hip from the belt, three turns and a binding
+            rc = cp['ropeCoil']
+            # (on the front of his left hip, flat against the coat: at the side his hand hangs in front of it)
+            ry_, rr_ = waistY - 0.13, 0.1
+            rx_ = 0.13 * wide
+            try:
+                rz_ = skirt_z(ry_, rx_) + 0.014
+            except NameError:
+                rz_ = 0.118 * wide + belly * 0.72 + zc(waistY) + 0.02
+            for j_, (dz_, dr_) in enumerate(((0.0, 0.0), (0.022, -0.006), (0.04, 0.003))):
+                cord(b.P('ropeCoil', shade(rc, 1.0 - 0.07 * j_), w_waist, 40),
+                     [(rx_ + (rr_ + dr_) * 0.85 * math.sin(2 * math.pi * i / 10), ry_ + (rr_ + dr_) * math.cos(2 * math.pi * i / 10), rz_ + dz_) for i in range(10)], 0.016, 5, True)
+            tube(b.P('ropeTie', shade(rc, 0.7), w_waist, 40), (rx_, ry_ + rr_, rz_ - 0.016), (rx_, ry_ + rr_, rz_ + 0.06), 0.026, 0.026, 6)
+            tube(b.P('ropeTie', shade(rc, 0.7), w_waist, 40), (rx_, ry_ + rr_, rz_ + 0.01), (rx_, waistY + 0.01, rz_ - 0.004), 0.009, 0.009, 4)
         if (L.get('buckle') or cp.get('buckle')) and not (L.get('bow') or cp.get('bow')) and not gown:
             fz = 0.118 * wide + belly * 0.72 + zc(waistY)
             box(b.P('buckle', L.get('buckle') or cp.get('buckle') or '#d8b04a', w_waist, 20), -0.03, 0.03, waistY - 0.025, waistY + 0.04, fz - 0.01, fz + 0.012)
@@ -1142,8 +1173,10 @@ def build(name):
             # laid on the tunic's skirt (it used to be a flat panel the flare cut through), a patch pocket, a trim along the hem
             ap = b.P('apron', L['apron'], w_skirt, 30)
             top, bot = chestY - 0.02, max(hemY + 0.07, hipsY - 0.42)
+            # (ORDER-122, CAST apronK / apronLen: an apron too small for him, the apprentice's hand-me-down: narrower, shorter)
+            bot = top - (top - bot) * cp.get('apronLen', 1.0)
             rows = [top, chestY - 0.09, waistY, (waistY + bot) / 2, bot]
-            halfw = [0.07 * wide, 0.095 * wide, 0.115 * wide, 0.14 * wide, 0.165 * wide]
+            halfw = [k_ * wide * cp.get('apronK', 1.0) for k_ in (0.07, 0.095, 0.115, 0.14, 0.165)]
             def az(y, x):
                 if y > waistY:
                     return 0.115 * wide + belly * 0.7 + zc(y) + (y - waistY) * 0.12 + 0.012 - (abs(x) / (0.17 * wide)) ** 2 * 0.03
@@ -1848,6 +1881,7 @@ def build(name):
             # CAST-POLISH: a uniform cap, a dome over the top of the head that the ears come out of, a gold band, a peak
             cap_ = b.P('hat', L['hat'], head_w, 45)
             thr = c[1] + 0.058 * (L.get('headS') or 1.0)   # (CHARS-175: the rim with the head's size, over the eyes as before)
+            thr += 0.03 if cp.get('captainCap') else 0.0   # (ORDER-122: the skipper's cap sits higher, its peak over the brows, not on them)
             sphere(cap_, (0, c[1] + 0.005, c[2] - 0.004), hw * 0.84, 12, 8, (1.0, 0.92, 1.06))
             cap_.f = [f for f in cap_.f if sum(cap_.v[i][1] for i in f) / len(f) > thr]
             r_band = hw * 0.84 * math.sqrt(max(0.05, 1 - ((thr - (c[1] + 0.005)) / (hw * 0.84 * 0.92)) ** 2))
@@ -1856,6 +1890,13 @@ def build(name):
                 visor(b.P('hatPeak', shade(L['hat'], 0.7), head_w, 35), 0, thr - 0.002, c[2] - 0.004, r_band * 0.96, r_band * 1.42, 0.95, 0.018, 0.007, 8)
             else:
                 box(b.P('hatPeak', shade(L['hat'], 0.7), head_w, 30), -hw * 0.5, hw * 0.5, thr - 0.012, thr + 0.006, c[2] + r_band * 0.95, c[2] + r_band * 1.35, top_front=thr - 0.016)
+            if cp.get('captainCap'):
+                # ORDER-122 (#68: the ferry captain): a skipper's cap: over the band a crown rising and widening a little to a
+                # flat top (the ears come up through it), a dark ribbon round its foot, a small badge on the front
+                cz_ = c[2] - 0.004
+                tube(b.P('hat', L['hat'], head_w, 40), (0, thr + 0.004, cz_), (0, thr + 0.058, cz_ - 0.006), r_band * 1.03, r_band * 1.2, 14)
+                tube(b.P('hatRibbon', shade(L['hat'], 0.6), head_w, 30), (0, thr + 0.006, cz_), (0, thr + 0.02, cz_), r_band * 1.05, r_band * 1.08, 14, cap=False)
+                disc(b.P('hatBadge', L.get('tunicTrim') or '#c8a050', head_w, 30), (0, thr + 0.034, cz_ + r_band * 1.13), 0.012, 6, 'z', 0.004)
         if L.get('goggles'):
             # ORDER-93 / P208 (Hesk, the sand-yacht pilot, a Rabbibunny now): his driving goggles pushed up on his brow between
             # the ears, brass cups round dark glass turned up with the head, a leather band round it. Light: 8-sided cups.
