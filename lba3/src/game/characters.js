@@ -311,6 +311,31 @@ export const LOOKS = {
     race: 'grobo', outfit: 'tunic', hem: 0.62, skin: '#a39cb0', tunic: '#8e3c30', tunicTrim: '#5e2820', belt: '#4a3424', pants: '#4c4a3e', shoes: '#a39cb0',
     eyes: '#2a2a2a', rolled: true, height: 1.0,
   },
+  // ORDER-125 (chapter 17's council, docs/lba-maturity/COUNCIL-125.md): three new people for the council on Principal Island,
+  // fetched on demand with the island's others (story/p68.js loadPolys); not placed yet.
+  // The mayor of Citadel, an older Quetch: a long plum coat to the shin with a collar and buttons, the town's chain of office
+  // over it (cast_poly.py CAST p68Mayor mayorChain: plates and a hexagonal badge, not a pendant like Twinsen's medallion),
+  // grey hair swept back, tired brows; a mayor of a town that waited twelve years for its heat. CHARS-175's proportions for
+  // a Quetch man (his head as big as Sela's: he sits at her table)
+  p68Mayor: {
+    race: 'quetch', outfit: 'tunic', hem: 0.28, hemW: 0.92, coatLegs: 0.5, tunic: '#5c2a42', tunicTrim: '#3e1c2c', belt: '#2a1a1e', buckle: '#d8b050', pants: '#33303a', shoes: '#22181a',
+    hair: '#c8c4bc', skin: '#e2b088', hairStyle: 'tuft', tuftSwept: true, nose: 'long', eyes: '#4a3a2a', collar: true, collarColor: '#3e1c2c', buttons: true,
+    headS: 1.3, bulk: 1.16, limbS: 1.25, neckS: 1.22, shoulders: 1.08, height: 1.0, neck: 0.08,
+  },
+  // The envoy of Zeelich's embassy, a Mosquibee in formal dress in Zeelich's colours: a violet coat over the abdomen with a gold
+  // stand-up collar and a gold front edge, a rose sash across it to a rosette at the hip, a document case (a sealed tube) hung
+  // from the sash (CAST p68Envoy envoyCoat, sash, docCase); pale lilac wings, teal eyes; courteous, careful
+  p68Envoy: {
+    race: 'bee', outfit: 'tunic', tunic: '#5a2a7a', tunicTrim: '#5a2a7a', stripes: false, skin: '#3a2e4a', eyes: '#3aa8a0', wing: '#c8b4e4', proboscis: '#2a2030', height: 1.02,
+  },
+  // The Esmer workers' representative, a Franco from the Project: a dark work jacket (the capsule's cloth), a heat-proof bib
+  // apron of silvered cloth from the chest to the knee, goggles pushed up on his brow, the workers' union badge on his chest,
+  // his heavy gloves hung at his side from the apron's tie (CAST p68Esmer heatApron, gogglesE, unionBadge, glovesBelt);
+  // bare-handed, broad, plain-spoken. A Franco of CHARS-175 (face175, as Amaru), not slim
+  p68Esmer: {
+    race: 'esmer', outfit: 'robe', hem: 0.08, skin: '#ec8a3e', ridge: '#4a6a5a', tunic: '#2e4650', tunicTrim: '#7a5236', belt: '#5a3a22', pants: '#3a3430', shoes: '#5a3a22',
+    eyes: '#e8b030', face175: true, neckAt: [1.36, 1.42], height: 1.06,
+  },
   // ---- LBA1's Spheros, back on Citadel (tools/blender/cast_poly.py build_sphero, after bodies 69 and 70)
   sphero1: {
     race: 'sphero', tunic: '#5b9f63', tunicTrim: '#4f8f57', skin: '#d3af87', hair: '#ef7b53', eyes: '#2787a7', brows: '#732717', shoes: '#1f4a27', armLen: 0.92,
