@@ -7427,3 +7427,16 @@ Built on c6eaf1121, in Blender only. **Nothing is placed:** `principal68.js` and
   `kit126.html?group=embassy|link|water|lanterns|states|set`.
 - **Not run:** the test suites, the game itself (nothing is placed), and frame timings.
 - **ORDERS 124, 125 and 126 are all done.**
+
+## 6.12: MOUTHS-122, Pember's and Corvel's mouths (`local/mouths-122` 042408ad3, the user approved)
+
+- **Base:** on top of `local/kit-126`.
+- **`tests/face-attach.mjs`** now loads every on-demand person of Principal Island as a model: Brannoc, Merrow, Hessa, Lio,
+  Pember, Edrin, Corvel and the council's three.
+- **Corvel:** his mouth sank 38 % into his cheeks at "e". It is narrower now (`mouthW` 1.05 → 0.95), and his smile is kept.
+  He was rebuilt without `charlook`, as ORDER-122 built him: only the mouths differ.
+- **Pember:** this is the Grobo trunk-mouth fault that Doran and Yorna have. He is added to `OPEN` "as doran" (for you to
+  confirm), and his model is unchanged.
+- **Checks:** face-attach PASS, 112 looks. Report `docs/lba-maturity/MOUTHS-122.md`; picture
+  `captures/mouths122/corvel-before-after.jpg`.
+- **Not run:** the other suites, the game, frame timings.
