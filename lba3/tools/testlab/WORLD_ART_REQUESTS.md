@@ -7347,3 +7347,19 @@ Built on c6eaf1121, in Blender only. **Nothing is placed:** `principal68.js` and
     - 3,104 triangles, his own faces (dry). He is a Rabbibunny so that he stands apart from the Quetch; he differs from
       Merrow in build, coat and cap.
   - The names are only model ids, so rename them freely in the text.
+
+## 6.12: NAPE-612, Twinsen's nape as one piece (`local/twinsen-nape` 0499070e6, from c71080a92)
+
+- **What the user saw:** in conversations, from behind, a jagged seam where the skull's underside met the neck's
+  flared top (they lay 1-2 mm apart, crossed, and were shaded differently).
+- **The fix** (`tools/blender/twinsen_nape612.py`, applied to `assets/poly/twinsen.json` and `twinsen_act0.json`):
+  - the neck's top two rings are drawn in;
+  - the skull behind the neck is laid onto it, with weights blended with the neck's for talk poses;
+  - one shading and occlusion field from neck to head.
+- **What stays the same:**
+  - triangle count and order (4,928), so the sleeve deltas still apply;
+  - the face, the front and three-quarter views;
+  - the hair and ponytail are untouched.
+- **To merge:** the two model files, the script, `docs/lba-maturity/TWINSEN-NAPE-612.md` and
+  `captures/nape612/`. No code change.
+- **Check run:** `tests/faces.mjs` 7/7. The other suites were not run.
