@@ -1702,7 +1702,7 @@ with FACE-ACT-2's `FACES.concerned`, and both the GROBO block and ORDER-121's AR
 entries (p68*, arch1-3, reed1-3). The cloud wires ORDER-121's peoples into Ballastra (5-6 of the 17 people each, behind a
 switch, PEOPLES guard) and ORDER-118's gameplay; you do not.
 
-Next, **122 → 123**, in this order. Blender and recording only: no measurements, no benchmarks, and never while the user is
+Next, **122** (123 withdrawn). Blender only: no measurements, no benchmarks, and never while the user is
 playing on the machine.
 
 ### ORDER-122: Principal Island's props and its tavern keeper (#68, stage 2's kit; still off by default)
@@ -1728,16 +1728,6 @@ export's userData, as `props117.js` reads them.
 **Report** `docs/lba-maturity/P68-KIT-122.md`: a contact sheet of every piece at the same scale beside Twinsen; the tavern
 keeper in front, side and three-quarter views, his five faces, and a strip of poses; triangles per piece.
 
-### ORDER-123: the trailer's second cut (TRAILER-2)
-From TRAILER-1 (`docs/lba-maturity/TRAILER-1.md`, `tools/trailer/`), on today's build:
-- **The name:** the title cards say **"LBA: The Awakening"** (the user's note of 3.12), not "LBA3".
-- **The faces and people:** re-shoot the talk shot after FACE-ACT-2 and FACE-CAST (Gilbert and Mira by the well, or Zoé:
-  a line where the face visibly acts), and add one shot of Citadel's streets with its residents of the other planet's
-  peoples (PEOPLES-512: a Mosquibee carter, a Wannie, a triangle-head).
-- **The user's rule stands:** pictures from chapters 1-2 only (Citadel, the home island, the well, the harbour, the
-  lighthouse, the weather). Nothing from Zeelich, the Desert, Ballastra or the islands.
-- Keep it 75-90 s, the game's own sound, subtitles as in TRAILER-1. The small copy (VP9, CRF 38) to
-  `captures/trailer/trailer-2-small.webm` (under 25 MB); the full-quality copy stays on the machine.
-**Report:** append "TRAILER-2" to `docs/lba-maturity/TRAILER-1.md`: the shot list with times, and 6 still frames in a sheet.
+### ORDER-123: withdrawn (the user, 6.12: "no need for recording"): no trailer cut for now.
 
-**Paste line for the user:** "תעשה git pull ובצע את הוראות 122 ו־123 מ־CLOUD_ORDERS.md לפי הסדר (עבודת בלנדר והקלטה). אל תריץ מדידות, ולא כשאני משחק במחשב."
+**Paste line for the user:** "תעשה git pull ובצע את הוראה 122 מ־CLOUD_ORDERS.md (עבודת בלנדר בלבד). אל תריץ מדידות, ולא כשאני משחק במחשב."
