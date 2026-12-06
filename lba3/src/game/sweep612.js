@@ -17,3 +17,7 @@ export const PADRING612 = Q.get('padring612') !== 'old';
 //   ?kidc612=old      Lhar's first child's dash stop at the monastery camp (k1_c) where it was before NPCS-179 put Colonel
 //                     Kroptman's mark 1.5 m from it: the child dwelt at his elbow (storylife.js).
 export const KIDC612 = Q.get('kidc612') !== 'old';
+//   ?faceview612=old  FACE-ACT's "a face far from the camera writes no eye or mouth vertices" by the camera's distance
+//                     alone: the rooms' fixed camera stands 90 m off with a narrow lens, so in every interior no face
+//                     looked at anyone or changed its mouth's curve; now the distance is weighed by the lens (main.js).
+export const FACEVIEW612 = Q.get('faceview612') !== 'old';
