@@ -7334,3 +7334,16 @@ Built on c6eaf1121, in Blender only. **Nothing is placed:** `principal68.js` and
 - **Tests:** `tests/faces.mjs` PASS (7/7).
 - **Not done:** frame times (the no-measurement rule), the full suites, any placed scene.
 - **For you:** placement, lights on `lampFlame` and `fire`, the valve puzzle's wiring.
+- **Addendum, the same day (`local/order-122` 85635b590): section A's other two characters.** The first push had only
+  the keeper. Both are on demand with the island's people, not placed. Pictures: `captures/kit122/lineup-p68.jpg` (beside
+  Twinsen), `edrin-*` and `corvel-*` (views, five faces, poses).
+  - **Brannoc's apprentice, Edrin (`p68Edrin`):**
+    - a young slim Quetch. `teen` builds Arthur's own head, so it is not used;
+    - Brannoc's old leather apron, too small for him (CAST `apronK` / `apronLen`), and a key on a cord (`keyCord`);
+    - 3,304 triangles, his own faces (eager).
+  - **The ferry captain, Corvel (`p68Corvel`):**
+    - an old weathered Rabbibunny: a heavy navy coat to the shin, a skipper's cap (`captainCap`), a rope coil at the
+      front of the left hip (`ropeCoil`);
+    - 3,104 triangles, his own faces (dry). He is a Rabbibunny so that he stands apart from the Quetch; he differs from
+      Merrow in build, coat and cap.
+  - The names are only model ids, so rename them freely in the text.
