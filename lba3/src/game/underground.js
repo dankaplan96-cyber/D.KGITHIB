@@ -42,6 +42,7 @@ import * as P from './props.js';
 import { rng, smoothstep, lerp } from '../engine/math.js';
 import { cloneTex } from '../engine/textures.js';
 import { signCol } from './signcol.js';   // (WORLD-SENSE P229)
+import { GALLERY613C } from './px613c.js';   // (PX-613C #3: the gallery's pillars and the way back up)
 
 // ================================================================ shared kit
 const GC = new Map();
@@ -1207,6 +1208,20 @@ function buildDeep(scene, physics) {
   return room;
 }
 
+// PX-613C #3: does pillar p's crystal body stand between the camera c and the hero h? Two rays, lens to his chest and to
+// his head, against the pillar's own body meshes only (a few hundred triangles, bounding-sphere culled), every PH_EVERY s.
+const _phRay = new THREE.Raycaster(), _phTo = new THREE.Vector3(), PH_EVERY = 0.1;
+function pillarHides(p, h, c) {
+  if (!c) return false;
+  for (const dy of [1.0, 1.5]) {
+    _phTo.set(h.x - c.x, h.y + dy - c.y, h.z - c.z);
+    const far = _phTo.length(); if (far < 0.5) continue;
+    _phRay.set(c, _phTo.divideScalar(far)); _phRay.far = far - 0.3;
+    if (_phRay.intersectObjects(p.meshes, false).length) return true;
+  }
+  return false;
+}
+
 // ================================================================ 3. c3gallery — the crystal galleries
 // A big cave of giant crystals (the well's species, grown huge) split by a chasm. The walking level is a
 // rock shelf at DY on both sides; the chasm floor is 3.3 m below (a fall hurts, and a rough stair of ledges
@@ -1286,6 +1301,27 @@ function buildGallery(scene, physics) {
     k.add(rockGeo(80 + i, { rough: 0.18, flat: 0.6 }), rockC, x, CY, z, i, { sx: 0.75, sy: (top - CY) / 1.6, sz: 0.55 });
     k.add(rbox(1.2, 0.12, 0.75, 0.05), rock, x, top - 0.06, z, i * 0.3);
     B.col(x, z, 0.65, 0.42, top);
+    // (PX-613C #3: each tread's chasm-side edge traced with the stones' glowing crack light, so the stair reads as the
+    //  way up from anywhere on the chasm floor; the crack material is already in this batch: no draw call added)
+    if (GALLERY613C) k.add(rbox(1.15, 0.04, 0.05, 0.015), crackMat, x + 0.02, top + 0.005, z + 0.36, i * 0.3);
+  }
+  // (PX-613C #3, PX-AUDIT-612: the top tread was 0.84 m deep and ended at the shelf's lip: a step off it to the side, toward
+  //  the shelf's corner, dropped him back into the chasm (2 HP). A landing at the shelf's level, as wide as the stair,
+  //  runs on 0.7 m from the top tread toward the stones, lit along its edge, with a kerb on its chasm side: off the stair
+  //  onto the shelf from any heading.
+  //  It stops 0.85 m short of the first stone, so the chasm floor between them stays open when that stone is up (no
+  //  pocket to be shut in), and nothing of the crossing is skipped. ?gallery613c=old)
+  if (GALLERY613C) {
+    const lx = CX0 + 0.65, lz0 = 4.3, lz1 = 9.3 - 6 * 0.72, lc = (lz0 + lz1) / 2;
+    k.add(rockGeo(88, { rough: 0.18, flat: 0.6 }), rockC, lx, CY, lc, 0.7, { sx: 0.75, sy: (DY - CY) / 1.6, sz: 0.85 });
+    k.add(rbox(1.3, 0.12, lz1 - lz0 + 0.1, 0.05), rock, lx, DY - 0.06, lc, 0.1);
+    k.add(rbox(0.05, 0.04, lz1 - lz0, 0.015), crackMat, lx + 0.6, DY + 0.005, lc, 0);
+    B.col(lx, lc, 0.65, (lz1 - lz0) / 2, DY);
+    // (a knee-high rock kerb along its chasm side, lit along the top: a step toward the shelf's corner slides along it
+    //  onto the shelf instead of off the edge; too high to step onto, like the near rims)
+    k.add(rbox(1.3, 0.6, 0.2, 0.05), rock, lx, DY + 0.3, lz0 + 0.1, 0);
+    k.add(rbox(1.15, 0.04, 0.05, 0.015), crackMat, lx + 0.02, DY + 0.605, lz0 + 0.1, 0);
+    B.col(lx, lz0 + 0.1, 0.65, 0.1, DY + 0.6, { noStand: true });
   }
 
   // --- the entrance tunnel from the deep installation: rough rock, project shoring, a lamp
@@ -1353,6 +1389,11 @@ function buildGallery(scene, physics) {
     //  pillar, north of the stones, stands right over the middle stone on screen. Its body turns to clear glass while
     //  Twinsen is behind it from the camera; its heart and its collider stay as they are)
     if (p.face) { body.transparent = true; pl.fade = 1; }
+    // (PX-613C #3, PX-AUDIT-612: the other two pillars, and this one while he was down on the chasm floor, still stood whole
+    //  between the play camera and him. Every pillar's body now clears while the line from the camera to his chest passes
+    //  through it (its heart, its light and its collider stay); with nothing in the way it is opaque, as before. The test is two
+    //  rays against the pillar's own meshes ten times a second (pillarHides). ?gallery613c=old)
+    if (GALLERY613C) { body.transparent = true; pl.fade = 1; pl.meshes = g.children.filter((o) => o.isMesh && o.material === body); pl.hid = false; pl.ht = 0; pl.own = !!p.face; }
     R.pillars.push(pl);
     R.ballTargets.push({ ...B.world(hx, hz), y: hy, r: 1.0, pillar: i, ...(p.face ? { node: NO_AIM } : {}) });
   });
@@ -1478,7 +1519,12 @@ function buildGallery(scene, physics) {
       p.heart.color.setRGB(0.6 + 0.3 * e, 0.64 + 0.34 * e, 0.72 + 0.28 * e);
       p.light.intensity = 9 * e * pulse; p.glow.material.opacity = 0.75 * e * pulse;
       if (p.fade != null) {
-        const h = globalThis.game?.hero?.pos, inFront = h && (p.x + p.z) - (h.x + h.z) > 1.0 * Math.SQRT2 && h.y > DY - 1.5;
+        const h = globalThis.game?.hero?.pos;
+        if (GALLERY613C && h && (p.ht -= dt) <= 0) { p.ht = PH_EVERY; p.hid = pillarHides(p, h, globalThis.game?.camera?.position); }
+        // (the third pillar keeps its own STUCK-251c rule too: glass while he is up on the stones' level behind it, so it
+        //  never covers the stone he jumps to; the rays add the floor and the other two pillars)
+        const diag = h && (p.x + p.z) - (h.x + h.z) > 1.0 * Math.SQRT2 && h.y > DY - 1.5;
+        const inFront = h && (GALLERY613C ? p.hid || (p.own && diag) : diag);
         p.fade += ((inFront ? 0.3 : 1) - p.fade) * Math.min(1, dt * 4);
         p.body.opacity = p.fade; p.body.depthWrite = p.fade > 0.95;
       }

@@ -39,6 +39,8 @@ Object.assign(STR.en, {
   c4_listen_1: 'The wheel tugs at every gust and stops dead. Clack, clack... and something grinds.',
   c4_listen_sani: 'Clack, clack, grrrk. Just as Sani said. Which one?',
   c4_listen_miss: 'That one rang and swung back. The grinding comes from another one.',
+  c4_listen_r1: 'Two of them rock and clack with the gust. One just sits there and grinds.',
+  c4_listen_r2: 'Same again. Clack, clack, grrrk. One of you is being stubborn.',
   c4_gear_ok: 'Clang. It swings free and settles back. Not that one.',
   c4_toast_gearok: 'It swings free',
   c4_gear_free: 'Sand bursts out of its teeth. The wheel swings into the wind, and the whole train turns.',
