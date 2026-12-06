@@ -1751,3 +1751,67 @@ pose strip, beside Twinsen at the same scale; a contact sheet of the kit beside 
 ### ORDER-123: withdrawn (the user, 6.12: "no need for recording"): no trailer cut for now.
 
 **Paste line for the user:** "תעשה git pull, קרא את החלוקה (The split) ובצע את הוראה 122 מ־CLOUD_ORDERS.md: קודם הדמויות, אחר כך החפצים (עבודת בלנדר בלבד). אל תריץ מדידות, ולא כשאני משחק במחשב."
+
+## 6.12.2026 evening: ORDER-122 received and merged in the cloud's queue (thank you); next **124 → 125 → 126**, in this order
+Received: the 29 kit pieces, Pember, Edrin and Corvel (`local/order-122` 6e9cee166 and 85635b590). The cloud merges them with
+the island's stage 3 and places them; you do not. The user's priority now (6.12: "first we make sure the first 16 chapters
+are perfect"): so **124 is for chapters 1–16** and comes first; 125 and 126 prepare chapters 17–18 and come after it.
+Blender only, as in The split: no measurements, no benchmarks, never while the user is playing on the machine.
+
+### ORDER-124: chapters 1–16: a new shape for the bodies seen twice side by side (Blender; first)
+The cloud counted every resident of chapters 2, 5, 8, 9, 11 and 14 by place (`tests/feedback-guard.mjs` PEOPLES with
+`PFULL`, automated runtime only (SwiftShader)). In each place below, two or three people wear **the same body with only
+another colour** (their DRESS number), close enough to be seen together. Make one new **shape** variant per body: the same
+people and the same rig, but a different silhouette: another build or height within the people's range, another
+headwear or hair (never Twinsen's), another cut of clothes (a vest instead of a tunic, a long coat, rolled sleeves, a
+satchel, an apron), so that two of them side by side read as two people even in the same colours.
+| Place | Body (new variant) | Who wears it today |
+|---|---|---|
+| Citadel | `worker` → `worker_c` | worker, Rhun (Pema already `worker_b`) |
+| Citadel | `farmerA` → `farmerA_c` | farmer1, Tobin (Brin already `farmerA_b`) |
+| Citadel | `farmerB` → `farmerB_c` | farmer2, Hedda (Maro already `farmerB_b`) |
+| Desert | `desertkid` → `desertkid_c` | the desert kid, Oni |
+| Desert | `lulu` → `lulu_b` and `lulu_c` | Safi, the school's pupil A, Tali (three children in **Lulu's own body**; Lulu must stay one of a kind) |
+| Zeelich | `keeper` → `keeper_c` | Ilo, Marl |
+| Zeelich | `xil` → `xil_b` | the courier, Oshra |
+| Zeelich and Otringal | `oku` → `oku_c` | Gubb, the sweeper on Otringal (Oku himself keeps his own) |
+| Mosquibee isle | `zbee1` → `zbee1_c` | the second tender, the flier |
+| The platform | `zmole1` → `zmole1_c` | the foreman, the chaplain |
+| Ballastra | `docker1` → `docker1_b` and `docker1_c` | Hobb, Quill, Garrow (three alike) |
+Rules: the level of ORDER-121 (faces on the five emotions, ball hands per HANDS-292, wrist and neck joined, weights that
+hold in every animation); **never more triangles than the body it varies**; a LOOKS entry each and its loader line;
+`tests/faces.mjs` and `tests/face-attach.mjs` PASS. **Do not assign them to anyone:** the cloud gives each variant to the
+people above (behind a switch) after the user approves the pictures.
+**Report** `docs/lba-maturity/SHAPES-124.md`: each pair as it is today beside its new variant, in the same colours, front
+and three-quarter; one contact sheet of all of them beside Twinsen.
+
+### ORDER-125: chapter 17's council: three new people (Blender; after 124)
+The plan: `docs/lba-maturity/CH17-30-PLAN.he.md` (Part A, chapter 17's council) and `CH17-18-PLAN.he.md` ("האנשים").
+Mira, Amaro and Sela are already in the game. New, at the level of ORDER-121 (at most 3,900 triangles each, their own
+faces, loaded on demand with Principal Island's people like `p68*`, not placed):
+1. **The mayor of Citadel** (`p68Mayor`): a Quetch or a Rabbibunny (your call), a town's chain of office over a good coat,
+   tired but proud: a mayor of a town that waited twelve years for its heat.
+2. **The Zeelich embassy's envoy** (`p68Envoy`): one of Zeelich's peoples (a Sphero or a Mosquibee, your call), formal
+   dress with Zeelich's colours, a sash and a document case; courteous, careful.
+3. **The Esmer workers' representative** (`p68Esmer`): an Esmer in work clothes from the Project (a heat-proof apron or
+   jacket, a union badge, gloves at the belt), plain-spoken; he must not read as any Esmer already in the game.
+**Report** `docs/lba-maturity/COUNCIL-125.md`: front, side, three-quarter, the five faces and a pose strip each, beside
+Twinsen and beside Mira, Amaro and Sela at the same scale.
+
+### ORDER-126: Principal Island stage 3: the embassy and the water project (Blender; after 125)
+The kit's rules of ORDER-122 (the Citadel kit's language, the four shared materials, vertex colours with the soft AO, box
+colliders and named spots in userData, under 600 triangles a piece unless said); add them to `assets/poly/kit122.json`
+or a new `kit126.json` read the same way. **Do not place anything** (`src/game/principal68*.js` is the cloud's).
+- **The Zeelich embassy:** a flagpole with Zeelich's flag (a cloth that the cloud can sway), a courtyard fountain (a basin
+  and a spout spot for water), the embassy's gate sign; inside, the reception hall's council table (curved, for six) and
+  its six chairs, two public benches (for chapter 18's trial), a lectern, and a small Sunbridge display stand.
+- **The link between the planets:** two Sunbridge sign boards (one standing, one on a wall), a crate stack with the
+  Project's stencil.
+- **The water project:** a heat column (the island's, under 800), copper pipe pieces (straight, elbow, tee) and **a broken
+  joint in two states** (broken, mended) for chapter 17's three break points; the water office's counter with **the big
+  ledger** (open, a spot for its page); a tap in two states (dry, hot with a `steam` spot).
+- **The warm lanterns:** a street lantern and a wall lantern in warm orange, each with a `lampFlame` spot.
+**Report** `docs/lba-maturity/P68-KIT-126.md`: a contact sheet beside Twinsen, the two states of the joint and the tap,
+triangles per piece.
+
+**Paste line for the user:** "תעשה git pull וקרא את The split. בצע מ־CLOUD_ORDERS.md את הוראות 124, 125 ו־126, לפי הסדר הזה. 124 קודמת, כי היא לפרקים 1–16. זו עבודת בלנדר בלבד: בלי מדידות, ולא כשאני משחק במחשב."
