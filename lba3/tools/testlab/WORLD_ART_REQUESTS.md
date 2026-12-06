@@ -7402,3 +7402,28 @@ Built on c6eaf1121, in Blender only. **Nothing is placed:** `principal68.js` and
 - **Found, for you:** loaded as models, ORDER-122's `p68Pember` (mouth: sinks 41 %, lifts 16.8 mm, 4.6 mm off at rest) and
   `p68Corvel` (mouth sinks 38 % at "e") fail face-attach. The test had never loaded them. I can fix them in an order of their own.
 - **Not run:** the other suites, the game itself (nothing is placed), and frame timings.
+
+## 6.12: ORDER-126, Principal Island stage 3 kit (`local/kit-126` e22c2327a)
+
+- **Base:** on top of `local/council-125`. Blender only; **nothing is placed** (`principal68*.js` untouched).
+- **The kit:** 23 pieces, 9,447 triangles, in `assets/poly/kit126.json`, read by `src/game/kit126.js` (`loadKit126()`,
+  `kit126(name)`, `kit126Geometry`, `kit126Material`, `KIT126_PIECES()`). ORDER-122's language: the four shared materials,
+  vertex colours with the soft AO, box colliders and named spots in `userData`.
+  - **embassy:** flagpole (`flagHoist`), flag (origin at its hoist; `hoist`, `fly`), fountain (`spout`, `water`), gateSign
+    (`nameplate`), councilTable (curved, `seat0`–`seat5` with `ry`), councilChair, bench ×2 for the trial (`seat0`–`seat3`),
+    lectern (`page`, `speaker`), sunbridgeStand (`glow`).
+  - **link:** sunbridgeBoard (standing) and sunbridgeBoardWall (`words` on each), crateStack with the Project's stencil.
+  - **water:** heatColumn (786 / 800; `glow`, `steam`, `pipeOut`), pipeStraight / pipeElbow / pipeTee (axis at y 0, `endA`
+    `endB` `endC` with `dir`), jointBroken | jointMended (same length and axis, swap in place; `leak`, `steam`),
+    waterCounter with the big ledger open (`ledgerPage`, `clerk`, `bell`), tapDry | tapHot (same frame; `steam`, `water`).
+  - **lanterns:** streetLantern and wallLantern (origin on the wall's face, it hangs under the plate), `lampFlame` each.
+- **Code:** `src/game/kitpack.js` is a shared reader for both kits; `kit122.js` now uses it with the same API.
+  `kit122_poly.py`'s main block became `run()` (its `kit122.json` is byte-identical), and `kit126_poly.py` imports it.
+- **For you:** the kit's materials have no emission. The warm glass and the column's window are pale orange so they read as lit;
+  the glow is a light at each `glow` / `lampFlame` spot, or an emissive `stone` slot on those pieces if you want one.
+- **Report:** `docs/lba-maturity/P68-KIT-126.md` (triangles, sizes and spots per piece). Pictures are in
+  `captures/kit126/`: `contact-sheet.jpg` (the four groups beside Twinsen), `states.jpg` (joint broken | mended, tap
+  dry | hot), `group-set.jpg` (the chairs on the table's spots, the flag on the pole, a pipe run, the hall). Review page:
+  `kit126.html?group=embassy|link|water|lanterns|states|set`.
+- **Not run:** the test suites, the game itself (nothing is placed), and frame timings.
+- **ORDERS 124, 125 and 126 are all done.**
