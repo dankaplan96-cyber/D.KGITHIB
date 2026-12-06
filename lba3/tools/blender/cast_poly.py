@@ -64,6 +64,12 @@ CAST = {
     'p68Brannoc': dict(browS=1.8, browTilt=-0.2, mouthLift=0.4, mouthW=1.05, rolled=True, keyring=True, pockets=True, pocketY=0.08),
     'p68Merrow': dict(browS=1.3, browTilt=0.15, mouthLift=0.7, pockets=True, pocketY=0.1, glassesRim=True, earBend=(0.6, 0.2), earInCol='#e8b0a8'),
     'doran': dict(placket=True),   # (ORDER-93 step 1, the user's pilot: Doran's coat with a front placket and buttons)
+    'p68Edrin': dict(browS=1.0, browTilt=0.25, mouthLift=1.1, mouthW=1.0, rolled=True, keyCord='#5a3a22', apronK=0.78, apronLen=0.72, noseS=0.95),   # (ORDER-122: Brannoc's apprentice)
+    'p68Corvel': dict(browS=1.7, browTilt=-0.25, mouthLift=0.2, mouthW=1.05, ropeCoil='#c8b07a', pockets=True, pocketY=0.16, pocketCol='#1e2a40', peakCurved=True, captainCap=True),   # (ORDER-122: the ferry captain)
+    'p68Pember': dict(apronG='#e8dcc0', towelG='#f0ece0', towelStripe='#3a6ab0', rolled=True),   # (ORDER-122: Principal Island's tavern keeper, a Grobo: apron, sleeves rolled, a cloth over the shoulder)
+    'p68Mayor': dict(browS=1.5, browTilt=0.3, browArch=0.1, mouthLift=0.35, mouthW=1.05, noseS=1.1, hairCuts=[0.0, 0.04, 0.06, 0.08, 0.095], mayorChain='#d8b050', collarTop=0.035, tuftFlat=True, pockets=True, pocketY=0.16, pocketCol='#4a2236'),   # (ORDER-125: the mayor of Citadel)
+    'p68Envoy': dict(browS=1.2, mouthLift=0.6, lip='#6a2a4a', envoyCoat='#f2c45a', sash='#d85a90', docCase='#2f7a8a'),   # (ORDER-125: Zeelich's envoy)
+    'p68Esmer': dict(browS=1.5, browTilt=-0.15, mouthLift=0.2, mouthW=1.1, noseS=1.15, heatApron='#b4bac0', gogglesE='#4a4038', unionBadge='#c8283a', glovesBelt='#8a5a2e'),   # (ORDER-125: the Esmer workers' representative)
     # ---- the people of Citadel
     'gilbert': dict(browS=1.7, browTilt=-0.25, mouthY=0.834, mouthW=1.15, mouthLift=0.6, noseS=1.1, pockets=True, pocketY=0.12,
                     dome=0.016, fluff=0.046, shoulderDrop=0.022, moustacheSwept=True),   # (G1-ART: a rounded bald crown, a fringe of white tufts, round shoulders; MOUSTACHE-1)
@@ -134,6 +140,18 @@ CAST = {
     'ztri1': dict(fringe=True, browS=0.9, browTilt=0.2, mouthLift=1.0, noseS=1.0),
     'ztri2': dict(rolled=True, browS=1.5, browTilt=-0.1, mouthLift=0.5, noseS=1.1),
     'vesk': dict(browS=1.6, browTilt=-0.55, mouthLift=0.9),
+    # ORDER-124 (chapters 1-16): the shape variants (characters.js V124), each a face of its own
+    'worker_c': dict(browS=1.0, browTilt=0.25, mouthLift=1.0, mouthW=0.95, noseS=0.95, rolled=True, capStyle='knit', apronK=0.9),
+    'farmerA_c': dict(browS=1.0, browTilt=0.15, mouthLift=1.1, mouthW=1.05, noseS=0.9, rolled=True, capStyle='flat', vestPlain=True),
+    'farmerB_c': dict(browS=1.3, browTilt=-0.1, cheekS=1.0, mouthLift=0.8, earBend=(0.0, 0.15), earSpread=0.75, earInCol='#e8a8a0', peakCurved=True, capFit=True),
+    'desertkid_c': dict(browS=0.9, browTilt=0.1, mouthW=1.15, mouthLift=1.2, hem=0.55, noseS=1.05, capStyle='scarf'),
+    'lulu_b': dict(browS=0.8, browTilt=0.05, mouthW=0.95, mouthLift=1.2, lip='#a04050', lashes=True, hairCuts=[0.0, 0.035, 0.072, 0.092, 0.11], pockets=True, pocketY=0.06, hemH=0.06),
+    'lulu_c': dict(browS=0.7, browTilt=0.35, mouthW=1.1, mouthLift=1.8, lip='#b04058', lashes=True, hairCuts=[0.0, 0.035, 0.072, 0.092, 0.11], capStyle='band', hemH=0.06),
+    'keeper_c': dict(browS=1.3, browTilt=0.1, mouthLift=0.3, noseS=1.1, robeLong=True, headcloth=True, headclothLight=True),
+    'xil_b': dict(browS=1.1, browTilt=0.0, mouthLift=0.8, noseS=1.0, headcloth=True, headclothLight=True, earN=(8, 5), satchel='#8a5a3a'),
+    'oku_c': dict(browS=1.6, browTilt=-0.1, mouthLift=0.5, noseS=1.05, beltBand=True, apronE='#8a7a5a'),
+    'zbee1_c': dict(browS=1.2, browTilt=0.1, lip='#7a2a30', scarf='#e8e0c8'),
+    'zmole1_c': dict(browS=1.6, lidT=0.8, lidShade=0.4, eyeW=0.016, tufts=0, robeK=0.9, stole='#c8a050', skullcap='#3a2a4a'),
 }
 
 # ORDER-93, the light form (details93.py): small details laid on each body as built (buttons, a garment's edge, pockets),
@@ -218,6 +236,12 @@ _export_plain = Builder.export
 def _export_det(self, path):
     if not os.environ.get('DET_OFF') and (self.name in DET or os.environ.get('DET_PARTS')):
         details93.apply(self, DET.get(self.name, []))
+    if os.environ.get('PARTS'):   # (ORDER-124, as ballastra_poly.py: PARTS=1 prints each part's triangles, the heaviest first)
+        cnt = {}
+        for pt in self.parts:
+            k = pt.name.rstrip('LR') if pt.name[-1:] in 'LR' and pt.name[:-1] else pt.name
+            cnt[k] = cnt.get(k, 0) + sum(len(f) - 2 for f in pt.f)
+        print(self.name, 'PARTS', sorted(cnt.items(), key=lambda q: -q[1]))
     return _export_plain(self, path)
 
 
@@ -717,6 +741,125 @@ def build(name):
             hy_, hw2, zf2, zb2, a2 = secs_[-1]
             loft(b.P('coatHem', trim, w_gcoat, 50), [fold_ring(hy_ + 0.035, hw2, zf2, zb2, a2, 0.001), fold_ring(hy_ + 0.012, hw2, zf2, zb2, a2, 0.012),
                                                     fold_ring(hy_ - 0.008, hw2, zf2, zb2, a2, 0.008), fold_ring(hy_ - 0.012, hw2, zf2, zb2, a2, -0.01)])
+        if cp.get('apronG'):
+            # ORDER-122 (#68 stage 2: Principal Island's tavern keeper, a Grobo): a Grobo's apron. The generic one (the
+            # tunic's, below) is laid on a Quetch's flat front; on the round body it follows the blob's front instead: a bib
+            # from the belt up under the trunk (which hangs in front of it, clear by its GAP), held by a strap up each side
+            # of the chest and over the shoulders; below the belt the skirt hangs straight off the belly's curve to above the
+            # knee, a little flared, with soft folds, a hem band and a patch pocket. Same bones as the coat (w_blob).
+            ac = cp['apronG']
+            secA = [(y_, hw_ * slim, zf_ + belly, zb_) for y_, hw_, zf_, zb_ in bodyR]
+
+            def secA_at(y):
+                if y <= secA[0][0]:
+                    return secA[0][1:]
+                for a_, c_ in zip(secA, secA[1:]):
+                    if a_[0] <= y <= c_[0]:
+                        t = (y - a_[0]) / (c_[0] - a_[0])
+                        return [a_[k] + (c_[k] - a_[k]) * t for k in (1, 2, 3)]
+                return None
+
+            def front_z(x, y, d=0.0):
+                hw, zf, zb = secA_at(y)
+                s_ = min(0.999, (abs(x) / hw) ** (1 / 0.7))
+                return zf * (1 - s_ * s_) ** (0.5 * 0.7) + d
+            yb = cut + 0.075                      # (the apron's waist: just over the belt, which it covers)
+
+            def belt_z(x):   # (the belt's front at x: it stands ~3 cm proud of the body, so the skirt hangs off it)
+                s_ = min(0.999, (abs(x) / (0.5 * slim)) ** (1 / 0.7))
+                return (0.481 + belly) * (1 - s_ * s_) ** (0.5 * 0.7) if L.get('belt') else 0.0
+            yh = kn_ + 0.13                       # (its hem: above the knee, clear of the walk)
+            yt = shY - 0.1                        # (the bib's top)
+            rows_ = [yh, yh + (yb - yh) * 0.36, yh + (yb - yh) * 0.7, yb] + [yb + (yt - yb) * k / 4 for k in (1, 2, 3, 4)]
+            NX = 6
+            vs, fs = [], []
+            for j, y in enumerate(rows_):
+                hwA = 0.33 if y <= yb else 0.31 + (0.17 - 0.31) * (y - yb) / (yt - yb)
+                for i in range(NX):
+                    x = -hwA + 2 * hwA * i / (NX - 1)
+                    if y >= yb:
+                        z = front_z(x, y, 0.008 + 0.012 * smooth(yt, yb, y))   # (its quads are wide on the round belly: held clear of the coat's curve)
+                    else:   # (hangs straight off the belly: its curve across, a flare and folds toward the hem)
+                        k_ = (yb - y) / (yb - yh)
+                        x *= 1 + 0.06 * k_
+                        z = max(front_z(min(abs(x), 0.4), yb), belt_z(x)) + 0.01 + 0.02 * k_ + 0.012 * k_ * math.cos(3 * math.pi * x / hwA)
+                    vs.append((x, y, z))
+            for j in range(len(rows_) - 1):
+                for i in range(NX - 1):
+                    a_, c_ = j * NX + i, (j + 1) * NX + i
+                    fs.append([a_, a_ + 1, c_ + 1, c_])
+            b.P('apronG', ac, w_blob, 40).add(vs, fs)
+            # the hem band (trim), wrapping the skirt's foot front and back
+            hb_ = b.P('apronHem', shade(ac, 0.78), w_blob, 40)
+            hv = [(x, y - 0.002, z + 0.003) for x, y, z in vs[:NX]] + [(x, y + 0.035, z + 0.003) for x, y, z in vs[:NX]]
+            hb_.add(hv, [[i, i + 1, NX + i + 1, NX + i] for i in range(NX - 1)])
+            # the patch pocket, low on the skirt (below the trunk's tip), a darker stitch line at its top
+            pk_ = b.P('apronPocket', shade(ac, 0.88), w_blob, 40)
+            py0, py1, px = yh + 0.07, yh + 0.17, 0.13
+            pv = []
+            for y in (py0, py1):
+                for x in (-px, 0.0, px):
+                    k_ = (yb - y) / (yb - yh)
+                    pv.append((x * (1 + 0.06 * k_), y, max(front_z(abs(x), yb), belt_z(x)) + 0.01 + 0.02 * k_ + 0.012 * k_ * math.cos(3 * math.pi * x / 0.33) + 0.006))
+            pk_.add(pv, [[0, 1, 4, 3], [1, 2, 5, 4]])
+
+            # the straps and the cloth: laid over the body from front to back at fixed x (each point pushed out from a
+            # centre in the chest along its angle until it leaves the body, then d proud)
+            def inside(x, y, z):
+                s_ = secA_at(y)
+                if s_ is None:
+                    return False
+                hw, zf, zb = s_
+                zz = zf if z > 0 else -zb
+                return (abs(x) / hw) ** (2 / 0.7) + (abs(z) / zz) ** (2 / 0.7) < 1.0
+
+            yc, zc = shY - 0.16, 0.0
+
+            def over(x, th, d):
+                dy, dz = math.sin(th), math.cos(th)
+                lo, hi = 0.0, 1.2
+                for _ in range(22):
+                    m_ = (lo + hi) / 2
+                    if inside(x, yc + dy * m_, zc + dz * m_):
+                        lo = m_
+                    else:
+                        hi = m_
+                return (x, yc + dy * (lo + d), zc + dz * (lo + d))
+
+            def drape(part, xs, ths, d0, d1=None):
+                """a sheet over the body: columns xs, rows at angles ths (front low → over the top → back), d0 proud; with
+                d1 a slab (its inner face d1 proud and its edges closed)"""
+                m_ = len(xs)
+                vv = [over(x, th, d0) for th in ths for x in xs]
+                ff = [[j * m_ + i, (j + 1) * m_ + i, (j + 1) * m_ + i + 1, j * m_ + i + 1] for j in range(len(ths) - 1) for i in range(m_ - 1)]
+                if d1 is not None:
+                    o = len(vv)
+                    vv += [over(x, th, d1) for th in ths for x in xs]
+                    ff += [[o + q for q in reversed(f)] for f in ff[:]]
+                    nr = len(ths)
+                    for j in range(nr - 1):   # (the two long edges)
+                        a_, c_ = j * m_, (j + 1) * m_
+                        ff.append([a_, o + a_, o + c_, c_])
+                        a_, c_ = j * m_ + m_ - 1, (j + 1) * m_ + m_ - 1
+                        ff.append([a_, c_, o + c_, o + a_])
+                    for j in (0, nr - 1):     # (the two ends)
+                        for i in range(m_ - 1):
+                            a_ = j * m_ + i
+                            ff.append([a_, a_ + 1, o + a_ + 1, o + a_] if j == 0 else [a_, o + a_, o + a_ + 1, a_ + 1])
+                part.add(vv, ff)
+            th_b = math.atan2(yt - yc, front_z(0.16, yt, 0.008))   # (the bib's top corner's angle)
+            sths = [th_b + (math.radians(200) - th_b) * k / 5 for k in range(6)]
+            for sx_ in (1, -1):
+                drape(b.P('apronStrap', shade(ac, 0.78), w_blob, 40), [sx_ * 0.145, sx_ * 0.175], sths, 0.011)
+            # the cloth over the left shoulder (CAST towelG: its colour; towelStripe: the two bands near its ends)
+            if cp.get('towelG'):
+                tc, tsc = cp['towelG'], cp.get('towelStripe', '#b84a3a')
+                xs_t = [0.1, 0.185, 0.27]
+                ths = [math.radians(a_) for a_ in (-28, -14, 6, 32, 60, 90, 120, 148, 176, 196, 212)]
+                # stripes: a band near each end (their own part, so their own colour); the rest plain
+                runs = [(0, 1, tc), (1, 2, tsc), (2, 8, tc), (8, 9, tsc), (9, 10, tc)]
+                for a_, c_, col_ in runs:
+                    drape(b.P('towel', col_, w_blob, 40), xs_t, ths[a_:c_ + 1], 0.024, 0.012)
     else:
         gown = outfit == 'gown'  # (LBA2's Zoé: a fitted red outfit, deep V neckline, bare arms, the legs separate)
         torso = b.P('torso', skin if gown else tunic, w_torso, 50)
@@ -777,7 +920,7 @@ def build(name):
                 vcut(ring(shY + 0.012, shX + 0.02 * wide, 0.098 * wide, -0.093 * wide, N, 0.6, cz=zc(shY)), shY),
             ])
         if L.get('collar') or cp.get('collar'):
-            tube(b.P('collar', L.get('collarColor') or trim, 'neck', 40), (0, neckY - 0.03, neckZ), (0, neckY + 0.07, neckZ + 0.005), 0.07, 0.065, 10, cap=False)
+            tube(b.P('collar', L.get('collarColor') or trim, 'neck', 40), (0, neckY - 0.03, neckZ), (0, neckY + cp.get('collarTop', 0.07), neckZ + 0.005), 0.07, 0.065, 10, cap=False)   # (ORDER-125 collarTop: lower under a CHARS-175 head)
         if cp.get('neckerchief'):
             # ORDER-104 (P176: Arthur's design): a sailor's neckerchief, knotted at the front a little to his left, its point
             # hanging over the chest: the boat-builder's boy, read from the play camera
@@ -923,8 +1066,12 @@ def build(name):
             vb_, vt_ = waistY + 0.03, chestY + 0.045
             vys_ = [vb_, (waistY + chestY) / 2, chestY, vt_]
             loft(b.P('vest', vcol, w_torso, 50), [vring(y_, 0.035) for y_ in vys_])
-            for y0_, y1_ in ((chestY - 0.05, chestY - 0.015), (vb_ + 0.025, vb_ + 0.06)):
+            for y0_, y1_ in (() if cp.get('vestPlain') else ((chestY - 0.05, chestY - 0.015), (vb_ + 0.025, vb_ + 0.06))):   # (ORDER-124 vestPlain: a waistcoat, no reflective bands)
                 loft(b.P('vestBand', vband, w_torso, 50), [vring(y0_, 0.05), vring(y1_, 0.05)])
+            if cp.get('vestPlain'):   # (a waistcoat's buttons down its front)
+                for y_ in (vb_ + 0.04, (vb_ + vt_) / 2, vt_ - 0.04):
+                    z_ = vring(y_, 0.035)[0][2]
+                    sphere(b.P('vestBtn', shade(vcol, 0.6), w_torso, 40), (0, y_, z_ + 0.003), 0.009, 5, 3, (1.0, 1.0, 0.5), exact=True)
             # the straps: a ribbon each side laid on the torso's surface (its sections up to the neck) from the vest's top
             # in front, over the shoulder by the neck, down to the vest's top behind
             ssecs_ = secs_ + [(neckY - 0.005, 0.075 * wide, 0.06 * wide, -0.055 * wide, 0.9)]
@@ -1009,6 +1156,59 @@ def build(name):
                 box(b.P('key', col_, w_waist, 30), kx_ - 0.005, kx_ + 0.005, ky0_ - ln_, ky0_, kz0_ - 0.006, kz0_ + 0.006)
                 box(b.P('key', col_, w_waist, 30), kx_ - 0.006, kx_ + 0.006, ky0_ - 0.004, ky0_ + 0.018, kz0_ - 0.014, kz0_ + 0.014)
                 box(b.P('key', col_, w_waist, 30), kx_ - 0.005, kx_ + 0.005, ky0_ - ln_, ky0_ - ln_ + 0.014, kz0_ + 0.006, kz0_ + 0.02)
+        if cp.get('keyCord'):
+            # ORDER-122 (#68: Brannoc's apprentice, from chapter 11, "the key chain opens"): a key on a cord round his neck,
+            # the cord down to a V on the chest, the key hanging from it (a ring, the shaft, two teeth)
+            kc = cp['keyCord']
+            fzc = 0.135 * wide + belly * 0.5 + zc(chestY) + 0.01
+            ky_ = chestY + 0.035
+            cord(b.P('keyCord', kc, w_torso, 40), [(0.0, ky_, fzc), (0.04 * wide, neckY - 0.055, neckZ + 0.09 * wide), (0.072 * wide, neckY - 0.03, neckZ + 0.02),
+                                                   (0.05 * wide, neckY - 0.025, neckZ - 0.07 * wide), (-0.05 * wide, neckY - 0.025, neckZ - 0.07 * wide),
+                                                   (-0.072 * wide, neckY - 0.03, neckZ + 0.02), (-0.04 * wide, neckY - 0.055, neckZ + 0.09 * wide)], 0.0035, 4, True)
+            kk = b.P('cordKey', '#c8a050', w_torso, 30)
+            cord(kk, [(0.012 * math.cos(2 * math.pi * i / 6), ky_ - 0.016 + 0.012 * math.sin(2 * math.pi * i / 6), fzc + 0.006) for i in range(6)], 0.003, 4, True)
+            box(kk, -0.004, 0.004, ky_ - 0.085, ky_ - 0.027, fzc + 0.002, fzc + 0.01)
+            for ty_ in (ky_ - 0.084, ky_ - 0.07):
+                box(kk, 0.004, 0.016, ty_, ty_ + 0.009, fzc + 0.002, fzc + 0.01)
+        if cp.get('mayorChain'):
+            # ORDER-125 (chapter 17: the mayor of Citadel): the town's chain of office over the coat: a heavy gold chain over the
+            # collar and the shoulders, down to a V on the chest, round plates along it, a hexagonal badge under the V (a red
+            # enamel field and a gold boss): a chain of office, not a pendant on a cord like Twinsen's medallion
+            mc = cp['mayorChain']
+            fzc = 0.135 * wide + belly * 0.5 + zc(chestY) + 0.016
+            vy_ = chestY + 0.02
+            # (round the foot of the collar, from the front of each side round the back, lying on the coat's shoulders there;
+            #  then down from the collar's front to the V)
+            # (the coat's top rises to the collar: 1.555 m at 8.5 cm out on the mayor, so the chain lies on it at 9.3 cm)
+            cr_, cy_ = 0.093, neckY + 0.002
+            ring_ = [(math.sin(math.radians(a_)) * cr_, cy_, neckZ + math.cos(math.radians(a_)) * cr_) for a_ in (32, 75, 120, 165, 195, 240, 285, 328)]
+            ch_ = [(0.0, vy_, fzc), (0.034 * wide, (vy_ + cy_) / 2 + 0.008, (fzc + ring_[0][2]) / 2 + 0.014)] + ring_ + [(-0.034 * wide, (vy_ + cy_) / 2 + 0.008, (fzc + ring_[-1][2]) / 2 + 0.014)]
+            cord(b.P('chain', shade(mc, 0.8), w_torso, 40), ch_, 0.0055, 4, True)
+            pl_ = b.P('chainPlate', mc, w_torso, 40)
+            for sxx in (1, -1):
+                a_, m_, c_ = Vector(ch_[0]), Vector(ch_[1 if sxx > 0 else -1]), Vector(ring_[0 if sxx > 0 else -1])
+                for p_ in (a_.lerp(m_, 0.45), m_, m_.lerp(c_, 0.55)):   # (three plates down each side of the V)
+                    facet(pl_, tuple(p_ + Vector((0, 0, 0.007))), (sxx * 0.2, 0.35, 1.0), 0.017, 6)
+            bd_ = (0.0, vy_ - 0.048, fzc + 0.006)
+            box(b.P('chainLink', shade(mc, 0.8), w_torso, 40), -0.004, 0.004, bd_[1] + 0.03, vy_ + 0.002, fzc - 0.002, fzc + 0.006)
+            facet(b.P('badge', mc, w_torso, 40), bd_, (0, 0.15, 1.0), 0.036, 6, math.pi / 6)
+            facet(b.P('badgeField', '#a8283a', w_torso, 40), (bd_[0], bd_[1], bd_[2] + 0.003), (0, 0.15, 1.0), 0.025, 6, math.pi / 6)
+            sphere(b.P('badgeBoss', shade(mc, 1.1), w_torso, 40), (bd_[0], bd_[1] + 0.001, bd_[2] + 0.004), 0.009, 6, 4, (1.0, 1.0, 0.5))
+        if cp.get('ropeCoil'):
+            # ORDER-122 (#68: the ferry captain): a coil of rope hung at his left hip from the belt, three turns and a binding
+            rc = cp['ropeCoil']
+            # (on the front of his left hip, flat against the coat: at the side his hand hangs in front of it)
+            ry_, rr_ = waistY - 0.13, 0.1
+            rx_ = 0.13 * wide
+            try:
+                rz_ = skirt_z(ry_, rx_) + 0.014
+            except NameError:
+                rz_ = 0.118 * wide + belly * 0.72 + zc(waistY) + 0.02
+            for j_, (dz_, dr_) in enumerate(((0.0, 0.0), (0.022, -0.006), (0.04, 0.003))):
+                cord(b.P('ropeCoil', shade(rc, 1.0 - 0.07 * j_), w_waist, 40),
+                     [(rx_ + (rr_ + dr_) * 0.85 * math.sin(2 * math.pi * i / 10), ry_ + (rr_ + dr_) * math.cos(2 * math.pi * i / 10), rz_ + dz_) for i in range(10)], 0.016, 5, True)
+            tube(b.P('ropeTie', shade(rc, 0.7), w_waist, 40), (rx_, ry_ + rr_, rz_ - 0.016), (rx_, ry_ + rr_, rz_ + 0.06), 0.026, 0.026, 6)
+            tube(b.P('ropeTie', shade(rc, 0.7), w_waist, 40), (rx_, ry_ + rr_, rz_ + 0.01), (rx_, waistY + 0.01, rz_ - 0.004), 0.009, 0.009, 4)
         if (L.get('buckle') or cp.get('buckle')) and not (L.get('bow') or cp.get('bow')) and not gown:
             fz = 0.118 * wide + belly * 0.72 + zc(waistY)
             box(b.P('buckle', L.get('buckle') or cp.get('buckle') or '#d8b04a', w_waist, 20), -0.03, 0.03, waistY - 0.025, waistY + 0.04, fz - 0.01, fz + 0.012)
@@ -1022,8 +1222,10 @@ def build(name):
             # laid on the tunic's skirt (it used to be a flat panel the flare cut through), a patch pocket, a trim along the hem
             ap = b.P('apron', L['apron'], w_skirt, 30)
             top, bot = chestY - 0.02, max(hemY + 0.07, hipsY - 0.42)
+            # (ORDER-122, CAST apronK / apronLen: an apron too small for him, the apprentice's hand-me-down: narrower, shorter)
+            bot = top - (top - bot) * cp.get('apronLen', 1.0)
             rows = [top, chestY - 0.09, waistY, (waistY + bot) / 2, bot]
-            halfw = [0.07 * wide, 0.095 * wide, 0.115 * wide, 0.14 * wide, 0.165 * wide]
+            halfw = [k_ * wide * cp.get('apronK', 1.0) for k_ in (0.07, 0.095, 0.115, 0.14, 0.165)]
             def az(y, x):
                 if y > waistY:
                     return 0.115 * wide + belly * 0.7 + zc(y) + (y - waistY) * 0.12 + 0.012 - (abs(x) / (0.17 * wide)) ** 2 * 0.03
@@ -1403,7 +1605,9 @@ def build(name):
         b.mouth(mp_, [(mlens, cp.get('lip', '#6a2a2a'))], rest=0.34, drop=-0.35 * mhh, tilt=mt_)
         top_y, back_z = my(0.95), mz(-0.05)
         style = L.get('hairStyle', 'cap')
-        if style != 'bald':   # (CAST-POLISH: a bun sits on hair, not on a bald head)
+        if L.get('cap') and cp.get('capStyle') == 'scarf':
+            style = 'none'   # (ORDER-124: the headcloth covers the hair to the nape: none built under it)
+        if style not in ('bald', 'none'):   # (CAST-POLISH: a bun sits on hair, not on a bald head)
             # the hair as a shell 6 mm off the skull, covering the back and the crown, its line rising from behind
             # the ears to the top (long hair covers more of the sides)
             cap = b.P('hair', hair, head_w, 180 if aL else 70)   # (ARTHUR-LOOK: shaded smooth, not in facets)
@@ -1485,10 +1689,11 @@ def build(name):
                 tube(tf, k1, k2, 0.015 * sx_, 0.007 * sx_, sq_)
                 sphere(tf, k2, 0.007 * sx_, 8, 5)
             else:
-                for dx in (-0.024, 0.0, 0.024):
-                    tube(tf, (dx * sx_, my(0.958), mz(0.05)), (dx * 1.15 * sx_, my(0.963), mz(0.0)), 0.016 * sx_, 0.004, sq_, squash=0.6)
-                tube(tf, (0, my(0.955), mz(-0.012)), (0, my(0.966), mz(-0.03)), 0.017 * sx_, 0.012 * sx_, sq_, squash=0.8)
-                tube(tf, (0, my(0.966), mz(-0.03)), (0, my(0.958), mz(-0.046)), 0.012 * sx_, 0.004, sq_, squash=0.8)
+                if not cp.get('tuftFlat'):   # (ORDER-125, the mayor: his hair combed flat behind the quiff: no locks, no tuft at the crown)
+                    for dx in (-0.024, 0.0, 0.024):
+                        tube(tf, (dx * sx_, my(0.958), mz(0.05)), (dx * 1.15 * sx_, my(0.963), mz(0.0)), 0.016 * sx_, 0.004, sq_, squash=0.6)
+                    tube(tf, (0, my(0.955), mz(-0.012)), (0, my(0.966), mz(-0.03)), 0.017 * sx_, 0.012 * sx_, sq_, squash=0.8)
+                    tube(tf, (0, my(0.966), mz(-0.03)), (0, my(0.958), mz(-0.046)), 0.012 * sx_, 0.004, sq_, squash=0.8)
         elif style == 'tuft' and not L.get('hat'):
             # a spiky tuft over the forehead
             tf = b.P('tuft', hair, head_w, 30)
@@ -1636,6 +1841,61 @@ def build(name):
             hh_ = b.P('hardhat', L['hardhat'], head_w, 40)
             sphere(hh_, (0, my(0.935), mz(0.06)), 0.085 * sx_, 10, 6, (1.0, 0.75, 1.05))
             disc(hh_, (0, my(0.925), mz(0.08)), 0.1 * sx_, 12, 'y', 0.01)
+        if L.get('cap') and not L.get('hardhat') and not L.get('hat'):
+            # ORDER-124 (chapters 1-16: two people of one body side by side read as two): soft headwear on a Quetch, laid on
+            # the head's own sections a little out from the hair: 'knit' (a knit cap with a turned-up brim), 'flat' (a flat
+            # cap with a short peak), 'scarf' (a headcloth over the crown and down the back, knotted behind), 'band' (a
+            # cloth band round the hair)
+            cs_ = cp.get('capStyle', 'knit')
+            ccol_ = L['cap']
+            off0_ = 0.012 if (L.get('hairCuts') or cp.get('hairCuts')) else 0.008   # (the hair's own offset)
+
+            def hsec_(t):   # the head's section at fraction t: half-width, front z, back z (world)
+                t = min(max(t, TW_HEAD[0][0]), TW_HEAD[-1][0])
+                for (ya, ha), (yb, hb) in zip(TW_HEAD, TW_HEAD[1:]):
+                    if ya <= t <= yb:
+                        u = (t - ya) / (yb - ya)
+                        wa, wb = max(p[0] for p in ha), max(p[0] for p in hb)
+                        return ((wa + (wb - wa) * u) * sx_, mz(ha[0][1] + (hb[0][1] - ha[0][1]) * u), mz(ha[-1][1] + (hb[-1][1] - ha[-1][1]) * u))
+
+            def hring_(t, o, n=14, y=None, k=1.0, p=0.8):   # a ring round the head at fraction t, o out from its surface
+                w_, zf_, zb_ = hsec_(t)
+                cz_ = (zf_ + zb_) / 2
+                return ring(my(t) if y is None else y, (w_ + o) * k, ((zf_ - cz_) + o) * k, ((zb_ - cz_) - o) * k, n, p, cz=cz_)
+            o_ = off0_ + 0.008
+            if cs_ in ('knit', 'flat', 'scarf'):
+                cp_ = b.P('cap', ccol_, head_w, 88 if cs_ != 'flat' else 45)   # (knit and cloth: smooth; the flat cap's crown a little faceted)
+                yt_ = my(0.956)
+                if cs_ == 'flat':
+                    rr_ = [hring_(0.905, o_ + 0.002), hring_(0.93, o_ + 0.012), hring_(0.948, o_ + 0.02)]
+                    rr_ += [hring_(0.956, o_ + 0.016, y=yt_ + 0.004 * sx_, k=0.86), hring_(0.956, o_, y=yt_ + 0.009 * sx_, k=0.5)]
+                elif cs_ == 'knit':
+                    rr_ = [hring_(t_, o_ + 0.004) for t_ in (0.9, 0.92, 0.94, 0.952)]
+                    rr_ += [hring_(0.956, o_, y=yt_ + 0.012 * sx_, k=0.78), hring_(0.956, o_, y=yt_ + 0.02 * sx_, k=0.45)]
+                else:   # scarf: the lower edge at the brow in front, down to the nape behind
+                    def edge_(t0, t1):
+                        return lambda a: my(t0 + (t1 - t0) * (1 - math.cos(a)) / 2)
+                    o_ = 0.012   # (no hair under it)
+                    rr_ = [hring_(0.9, o_ + 0.004, 12, y=edge_(0.905, 0.835)), hring_(0.9, o_ + 0.006, 12, y=edge_(0.925, 0.875)),
+                           hring_(0.94, o_ + 0.008, 12), hring_(0.952, o_ + 0.006, 12)]
+                    rr_ += [hring_(0.956, o_, 12, y=yt_ + 0.01 * sx_, k=0.74), hring_(0.956, o_, 12, y=yt_ + 0.016 * sx_, k=0.4)]
+                loft(cp_, rr_, cap_top=True)
+                if cs_ == 'knit':   # the turned-up brim, a darker roll round the bottom
+                    loft(b.P('capBrim', shade(ccol_, 0.82), head_w, 88), [hring_(0.888, o_ + 0.008), hring_(0.9, o_ + 0.012), hring_(0.912, o_ + 0.01)])
+                elif cs_ == 'flat':   # a band round the bottom and a short peak over the brow
+                    loft(b.P('capBand', shade(ccol_, 0.78), head_w, 45), [hring_(0.9, o_ + 0.003), hring_(0.912, o_ + 0.004)])
+                    w_, zf_, zb_ = hsec_(0.905)
+                    cz_ = (zf_ + zb_) / 2
+                    visor(b.P('capPeak', shade(ccol_, 0.85), head_w, 35), 0, my(0.903), cz_, (zf_ - cz_) + o_, (zf_ - cz_) + o_ + 0.045 * sx_, 0.9, 0.008 * sx_, 0.005, 8, sx=(w_ + o_) / ((zf_ - cz_) + o_))
+                else:   # the scarf's knot at the back of the head and its two short tails
+                    w_, zf_, zb_ = hsec_(0.87)
+                    kz_ = zb_ - o_ - 0.006
+                    kn_ = b.P('capKnot', shade(ccol_, 0.9), head_w, 80)
+                    sphere(kn_, (0, my(0.872), kz_), 0.016 * sx_, 6, 4, (1.25, 0.9, 0.8), exact=True)
+                    for sxx in (1, -1):
+                        tube(kn_, (sxx * 0.006 * sx_, my(0.866), kz_ - 0.004), (sxx * 0.026 * sx_, my(0.81), kz_ - 0.014), 0.012 * sx_, 0.006 * sx_, 5, squash=0.4)
+            elif cs_ == 'band':
+                loft(b.P('capBand', ccol_, head_w, 70), [hring_(0.912, o_ - 0.002), hring_(0.922, o_ + 0.002), hring_(0.932, o_)])
     elif bunny:
         # LBA2's Rabbibunny head: small, drawn out into a long snout (the original's reaches 0.1 of its height in
         # front of the neck), the eyes high on the sides, two long ears standing up in a V
@@ -1728,6 +1988,9 @@ def build(name):
             # CAST-POLISH: a uniform cap, a dome over the top of the head that the ears come out of, a gold band, a peak
             cap_ = b.P('hat', L['hat'], head_w, 45)
             thr = c[1] + 0.058 * (L.get('headS') or 1.0)   # (CHARS-175: the rim with the head's size, over the eyes as before)
+            thr += 0.03 if cp.get('captainCap') else 0.0   # (ORDER-122: the skipper's cap sits higher, its peak over the brows, not on them)
+            if cp.get('capFit'):   # (ORDER-124: on a CHARS-175 head (×1.7) the rim fell above the dome's top: the rim at half the dome's height)
+                thr = min(thr, c[1] + 0.005 + hw * 0.84 * 0.92 * 0.45)
             sphere(cap_, (0, c[1] + 0.005, c[2] - 0.004), hw * 0.84, 12, 8, (1.0, 0.92, 1.06))
             cap_.f = [f for f in cap_.f if sum(cap_.v[i][1] for i in f) / len(f) > thr]
             r_band = hw * 0.84 * math.sqrt(max(0.05, 1 - ((thr - (c[1] + 0.005)) / (hw * 0.84 * 0.92)) ** 2))
@@ -1736,6 +1999,13 @@ def build(name):
                 visor(b.P('hatPeak', shade(L['hat'], 0.7), head_w, 35), 0, thr - 0.002, c[2] - 0.004, r_band * 0.96, r_band * 1.42, 0.95, 0.018, 0.007, 8)
             else:
                 box(b.P('hatPeak', shade(L['hat'], 0.7), head_w, 30), -hw * 0.5, hw * 0.5, thr - 0.012, thr + 0.006, c[2] + r_band * 0.95, c[2] + r_band * 1.35, top_front=thr - 0.016)
+            if cp.get('captainCap'):
+                # ORDER-122 (#68: the ferry captain): a skipper's cap: over the band a crown rising and widening a little to a
+                # flat top (the ears come up through it), a dark ribbon round its foot, a small badge on the front
+                cz_ = c[2] - 0.004
+                tube(b.P('hat', L['hat'], head_w, 40), (0, thr + 0.004, cz_), (0, thr + 0.058, cz_ - 0.006), r_band * 1.03, r_band * 1.2, 14)
+                tube(b.P('hatRibbon', shade(L['hat'], 0.6), head_w, 30), (0, thr + 0.006, cz_), (0, thr + 0.02, cz_), r_band * 1.05, r_band * 1.08, 14, cap=False)
+                disc(b.P('hatBadge', L.get('tunicTrim') or '#c8a050', head_w, 30), (0, thr + 0.034, cz_ + r_band * 1.13), 0.012, 6, 'z', 0.004)
         if L.get('goggles'):
             # ORDER-93 / P208 (Hesk, the sand-yacht pilot, a Rabbibunny now): his driving goggles pushed up on his brow between
             # the ears, brass cups round dark glass turned up with the head, a leather band round it. Light: 8-sided cups.
@@ -2431,6 +2701,9 @@ def build_esmer(name):
     ny_ = faceY - R * (0.5 if F175 else 0.3)
     sphere(b.P('nose', shade(skin, 0.94), 'head', 60), (0, ny_, front(0, ny_) + 0.002), R * 0.1 * cp.get('noseS', 1.0), 8, 6, (0.9, 1.1, 1.1))
     for sxx in (1, -1):
+        if cp.get('earN'):   # (ORDER-124: the nubs on fewer segments, to keep a variant within its body's triangles)
+            sphere(b.P('ear', skin, 'head', 60), (sxx * R * 0.98, faceY - R * 0.12, zc(faceY) - R * 0.04), R * 0.24, *cp['earN'], (0.32, 1.0, 0.8), exact=True)
+            continue
         sphere(b.P('ear', skin, 'head', 60), (sxx * R * 0.98, faceY - R * 0.12, zc(faceY) - R * 0.04), R * 0.24, 7, 5, (0.32, 1.0, 0.8))
     # (FACES-HANDS) the mouth is the face's talking mouth: a pinched lens on its own small mesh, scaled by the game to the thin
     # line the old quad was (rest 0.29 x 0.014 = 4 mm) and taller while this Esmer speaks (rig.js, voice.js)
@@ -2454,8 +2727,109 @@ def build_esmer(name):
         b.P('belt', L.get('belt', '#6a4a2a'), w_cap, 50).add(bl.v, bl.f)
         bz = zc(0.485 * H) + r1
         box(b.P('buckle', L.get('buckle', '#e8c870'), w_cap, 20), -0.035, 0.035, y0 - 0.006, y1 + 0.006, bz - 0.004, bz + 0.008)
+    if not OLD and cp.get('satchel'):
+        # (ORDER-124, the courier: a strap across the robe from the right shoulder to the left hip, a flat satchel hanging there)
+        sc_ = cp['satchel']
+        pts_ = []
+        for i in range(7):
+            u = i / 6
+            a_ = math.radians(-50 + 140 * u)   # (round the capsule from the right front to the left side)
+            y_ = (0.665 - 0.25 * u) * H
+            r_ = R * (1.0 if y_ > 0.3 * H else 1.06) + 0.012
+            pts_.append((math.sin(a_) * r_, y_, zc(y_) + math.cos(a_) * r_))
+        # (a flat ribbon on the robe, 2.6 cm wide, its edges above and below the line)
+        sv_ = [q for x_, y_, z_ in pts_ for q in ((x_, y_ + 0.013, z_), (x_, y_ - 0.013, z_))]
+        sf_ = []
+        for i in range(len(pts_) - 1):
+            f_ = [2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2]
+            a_, c_, d_ = (Vector(sv_[k]) for k in (f_[0], f_[1], f_[3]))
+            out_ = Vector((a_.x, 0, a_.z - zc(a_.y)))
+            sf_.append(f_ if (c_ - a_).cross(d_ - a_).dot(out_) > 0 else f_[::-1])
+        b.P('satchelStrap', shade(sc_, 0.75), w_cap, 40).add(sv_, sf_)
+        bx_, by_ = R * 1.02, 0.4 * H
+        bg_ = b.P('satchel', sc_, w_cap, 30)
+        box(bg_, bx_ - 0.005, bx_ + 0.045, by_ - 0.11, by_ + 0.01, zc(by_) - 0.07, zc(by_) + 0.07)
+    if not OLD and cp.get('apronE'):
+        # (ORDER-124, the sweeper: a work apron over the robe, from the belt to the knee, its top edge a little rolled)
+        ac_ = cp['apronE']
+        rows_ = []
+        for y_ in (0.49 * H, 0.4 * H, 0.31 * H, 0.235 * H):
+            rr_ = R * (1.0 if y_ > 0.3 * H else 1.06) + 0.014 + (0.49 * H - y_) * 0.04
+            rows_.append([(math.sin(a_) * rr_, y_, zc(y_) + math.cos(a_) * rr_) for a_ in [math.radians(-62 + 124 * k / 6) for k in range(7)]])
+        ap_ = b.P('apron', ac_, w_cap, 40)
+        vv_ = [q for r_ in rows_ for q in r_]
+        ap_.add(vv_, [[j * 7 + i, (j + 1) * 7 + i, (j + 1) * 7 + i + 1, j * 7 + i + 1] for j in range(3) for i in range(6)])
+    if not OLD and cp.get('heatApron'):
+        # ORDER-125 (chapter 17: the Esmer workers' representative): a heat-proof bib apron of silvered cloth over the work
+        # jacket, from the chest to the knee, a strap round the back of the neck over the collar, a tie round the waist behind;
+        # a darker hem along its foot
+        ac_ = cp['heatApron']
+        rows_ = []
+        for y_, sp_ in ((0.625 * H, 34), (0.56 * H, 40), (0.49 * H, 58), (0.4 * H, 64), (0.31 * H, 64), (0.235 * H, 64)):
+            rr_ = R * (1.0 if y_ > 0.3 * H else 1.06) + 0.021 + max(0.0, 0.49 * H - y_) * 0.05
+            rows_.append([(math.sin(a_) * rr_, y_, zc(y_) + math.cos(a_) * rr_) for a_ in [math.radians(-sp_ + 2 * sp_ * k / 6) for k in range(7)]])
+        ap_ = b.P('heatApron', ac_, w_cap, 40)
+        vv_ = [q for r_ in rows_ for q in r_]
+        ap_.add(vv_, [[j * 7 + i, (j + 1) * 7 + i, (j + 1) * 7 + i + 1, j * 7 + i + 1] for j in range(len(rows_) - 1) for i in range(6)])
+        hm_ = [(x_, y_ - 0.018, z_ + 0.001) for x_, y_, z_ in rows_[-1]]
+        b.P('heatApronHem', shade(ac_, 0.6), w_cap, 40).add(rows_[-1] + hm_, [[i, i + 1, 7 + i + 1, 7 + i][::-1] for i in range(6)])
+        rc_ = R + tC * 1.9 + 0.008   # (over the collar's roll)
+        tl_, tr_ = rows_[0][0], rows_[0][-1]
+        cord(b.P('apronStrap', shade(ac_, 0.7), w_cap, 50), [tr_, (rc_ * math.sin(math.radians(40)), 0.7 * H, zc(0.7 * H) + rc_ * math.cos(math.radians(40))),
+                                                          (rc_ * math.sin(math.radians(110)), 0.705 * H, zc(0.705 * H) + rc_ * math.cos(math.radians(110))),
+                                                          (0.0, 0.71 * H, zc(0.71 * H) - rc_),
+                                                          (-rc_ * math.sin(math.radians(110)), 0.705 * H, zc(0.705 * H) + rc_ * math.cos(math.radians(110))),
+                                                          (-rc_ * math.sin(math.radians(40)), 0.7 * H, zc(0.7 * H) + rc_ * math.cos(math.radians(40))), tl_], 0.0085, 4, False)
+        rt_ = R + tR + 0.005
+        ty_ = 0.49 * H
+        cord(b.P('apronTie', shade(ac_, 0.7), w_cap, 50), [(math.sin(math.radians(a_)) * rt_, ty_, zc(ty_) + math.cos(math.radians(a_)) * rt_) for a_ in range(52, 309, 32)], 0.006, 4, False)   # (round the back only: in front it is under the bib)
+        if cp.get('glovesBelt'):
+            # (his heavy work gloves, a pair hung by their cuffs from the tie at his right side, a little behind)
+            gc_ = cp['glovesBelt']
+            for k_, a_ in enumerate((-112, -132)):
+                ar_ = math.radians(a_)
+                gx_, gz_ = math.sin(ar_) * (rt_ + 0.018), zc(ty_) + math.cos(ar_) * (rt_ + 0.018)
+                top_, bot_ = (gx_, ty_ - 0.005 - k_ * 0.012, gz_), (gx_ * 1.02, ty_ - 0.075 - k_ * 0.012, gz_)
+                tube(b.P('glove', shade(gc_, 0.8), w_cap, 40), top_, (gx_, top_[1] - 0.035, gz_), 0.03, 0.028, 6, squash=0.45)
+                tube(b.P('glove', gc_, w_cap, 40), (gx_, top_[1] - 0.035, gz_), bot_, 0.026, 0.022, 6, squash=0.45)
+                for f_ in (-1, 0, 1):
+                    tube(b.P('glove', gc_, w_cap, 40), (bot_[0] + f_ * 0.012 * math.cos(ar_), bot_[1] + 0.004, bot_[2] - f_ * 0.012 * math.sin(ar_)),
+                         (bot_[0] + f_ * 0.014 * math.cos(ar_), bot_[1] - 0.04 + abs(f_) * 0.008, bot_[2] - f_ * 0.014 * math.sin(ar_)), 0.009, 0.007, 4)
+    if not OLD and cp.get('unionBadge'):
+        # (the Project workers' union badge pinned on the jacket's left breast, beside the apron's bib: a gold disc, a red
+        #  enamel field, a gold spark at its middle)
+        ub_ = cp['unionBadge']
+        ba_ = math.radians(50)
+        by_ = 0.6 * H
+        rb_ = R + tR + 0.003
+        bc_ = Vector((math.sin(ba_) * rb_, by_, zc(by_) + math.cos(ba_) * rb_))
+        bn_ = (math.sin(ba_), 0.0, math.cos(ba_))
+        facet(b.P('union', '#d8b050', w_cap, 40), tuple(bc_), bn_, 0.022, 8)
+        facet(b.P('unionField', ub_, w_cap, 40), tuple(bc_ + Vector(bn_) * 0.002), bn_, 0.016, 8)
+        facet(b.P('unionSpark', '#f2d070', w_cap, 40), tuple(bc_ + Vector(bn_) * 0.004), bn_, 0.008, 4)
+    if not OLD and cp.get('gogglesE'):
+        # (work goggles pushed up on his brow: a strap round the capsule above the brows, two round lenses on the front in
+        #  brass rims, a bridge between them)
+        gc_ = cp['gogglesE']
+        gy_ = 0.912 * H
+        def rad_at(y):
+            yy, k = y / H, ks[-1]
+            for (ya, ka), (yb, kb) in zip(zip(ys, ks), zip(ys[1:], ks[1:])):
+                if ya <= yy <= yb and yb > ya:
+                    k = ka + (kb - ka) * (yy - ya) / (yb - ya)
+                    break
+            return R * k
+        rg_ = rad_at(gy_) + 0.005
+        cord(b.P('gogStrap', gc_, 'head', 60), [(math.sin(2 * math.pi * k / 14) * rg_, gy_, zc(gy_) + math.cos(2 * math.pi * k / 14) * rg_) for k in range(14)], 0.011, 4, True)
+        for sxx in (1, -1):
+            la_ = math.radians(sxx * 27)
+            c0_ = Vector((math.sin(la_) * (rg_ - 0.004), gy_ + 0.004, zc(gy_) + math.cos(la_) * (rg_ - 0.004)))
+            n_ = Vector((math.sin(la_), 0.25, math.cos(la_))).normalized()
+            tube(b.P('gogRim', '#b89048', 'head', 60), tuple(c0_), tuple(c0_ + n_ * 0.03), 0.038, 0.035, 10)
+            facet(b.P('gogGlass', '#3a5a5a', 'head', 60), tuple(c0_ + n_ * 0.0305), tuple(n_), 0.028, 10)
+        cord(b.P('gogRim', '#b89048', 'head', 60), [(-0.03, gy_ + 0.008, zc(gy_) + rg_ + 0.012), (0.03, gy_ + 0.008, zc(gy_) + rg_ + 0.012)], 0.007, 4, False)
     if not OLD and cp.get('headcloth'):
-        esmer_headcloth(b, L, R, H, zc)
+        esmer_headcloth(b, L, R, H, zc, light=bool(cp.get('headclothLight')))
     elif L.get('hat'):   # a round cap over the top of the capsule
         ht = b.P('hat', L['hat'], 'head', 40)
         sphere(ht, (0, 0.955 * H, zc(H)), R * 1.12, 12, 6, (1.0, 0.62, 1.05))
@@ -2540,18 +2914,22 @@ def esmer_helmet(b, L, R, H, zc, w_cap):
     visor(b.P('helmetPeak', hc, 'head', 35), 0, yf, zc(yf), Rh * 0.96, Rh * 1.55, 0.95, 0.02 * H, 0.012, 8)
 
 
-def esmer_headcloth(b, L, R, H, zc):
+def esmer_headcloth(b, L, R, H, zc, light=False):
     """CAST-POLISH-ZEELICH-2, oku_b: a cloth wrapped round the top of the head (in place of oku's round cap): a thick wrap
     from 0.9 to 0.99 H, a soft crown over it and a short tail hanging at the back; the hat's hex, the wrap's lower turn a
     darker multiple of it."""
     hc = L.get('hat', '#e8d8b0')
     prof = [(0.895, 0.98), (0.905, 1.1), (0.93, 1.15), (0.95, 1.12), (0.965, 1.15), (0.985, 1.1), (1.0, 0.98), (1.025, 0.72), (1.04, 0.3)]
-    rings = [ell(y * H, R * k, R * k, 16, cz=zc(y * H)) for y, k in prof]
+    if light:   # (ORDER-124 headclothLight: the wrap on 12 sides and five rings, no tail: within a variant's triangles)
+        prof = [(0.895, 0.98), (0.915, 1.13), (0.96, 1.14), (1.0, 1.0), (1.04, 0.45)]
+    rings = [ell(y * H, R * k, R * k, 12 if light else 16, cz=zc(y * H)) for y, k in prof]
     hp = Part('headcloth', hc, 'head', 50)
     loft(hp, rings, cap_top=True)
     low = [f for f in hp.f if sum(hp.v[k][1] for k in f) / len(f) < 0.95 * H]
     b.P('headcloth', hc, 'head', 50).add(hp.v, [f for f in hp.f if f not in low])
     b.P('headclothLow', shade(hc, 0.82), 'head', 50).add(hp.v, low)
+    if light:
+        return
     zb = zc(0.95 * H) - R * 1.12
     tube(b.P('headclothTail', hc, 'head', 50), (0.0, 0.95 * H, zb + 0.01), (0.012, 0.86 * H, zb - 0.025), 0.03, 0.018, 8, squash=0.45)
 
@@ -2676,13 +3054,68 @@ def build_bee(name):
     # thorax collar and neck
     tube(b.P('neck', dark, lambda p: {'torso': 1 - smooth(neckY, headY, p[1]), 'head': smooth(neckY, headY, p[1])}, 50), (0, 0.69 * H, 0.0), (0, 0.76 * H, 0.03 * H), 0.05 * H, 0.04 * H, 8)
     fuzz = b.P('fuzz', cp.get('fuzz') or shade(body, 0.82), 'torso', 60)
-    for k in range(10):   # a ruff of fuzz round the thorax
+    for k in range(0 if (cp.get('scarf') or cp.get('envoyCoat')) else 10):   # a ruff of fuzz round the thorax (ORDER-124: under the flier's scarf, none)
         a = 2 * math.pi * k / 10
         tube(fuzz, (math.sin(a) * 0.05 * H, 0.685 * H, 0.0 + math.cos(a) * 0.045 * H), (math.sin(a) * 0.088 * H, 0.705 * H + 0.012 * H * (k % 2), 0.0 + math.cos(a) * 0.08 * H), 0.014 * H, 0.0015 * H, 4, cap=False)
     # head: a flattened oval forward of the neck, the compound eyes on its upper sides, the face plate and mandibles, the proboscis
     hc = (0, 0.79 * H, 0.07 * H)
     hp_ = b.P('head', dark, 'head', 60)
     sphere(hp_, hc, 0.075 * H, 10, 7, (1.25, 0.8, 1.35))
+    if cp.get('scarf'):
+        # (ORDER-124, the flier: a scarf wound round the neck over the fuzz, its two ends streaming back over the wings' root)
+        sc_ = cp['scarf']
+        loop_ = [(math.sin(2 * math.pi * (k + 0.5) / 8) * 0.075 * H, 0.72 * H, 0.02 * H + math.cos(2 * math.pi * (k + 0.5) / 8) * 0.078 * H) for k in range(8)]
+        cord(b.P('scarf', sc_, 'torso', 60), loop_, 0.027 * H, 4, True)   # (as full in front as the ruff it covers: the open mouth reads against it as against the ruff)
+        for sxx in (1, -1):
+            tube(b.P('scarfEnd', shade(sc_, 0.9), 'torso', 60), (sxx * 0.02 * H, 0.705 * H, -0.05 * H), (sxx * 0.05 * H, 0.59 * H, -0.12 * H), 0.024 * H, 0.012 * H, 4, cap=False, squash=0.35)
+    if cp.get('envoyCoat'):
+        # ORDER-125 (chapter 17: Zeelich's envoy): formal dress. The abdomen is the violet coat (the look's plain body); over it a
+        # gold stand-up collar round the thorax (in place of the fuzz ruff; its top no higher than the ruff's, under the open
+        # mouth), a gold edge down the coat's front with three gold
+        # buttons, a rose sash from the right shoulder across the front to a rosette on the left hip, and a document case (a
+        # sealed tube with gold caps) hung from the sash behind the hip
+        gc_ = cp['envoyCoat']
+        def ab_r(y):
+            t = y / H
+            for i in range(len(ys) - 1):
+                if ys[i] <= t <= ys[i + 1]:
+                    return R * (ks[i] + (ks[i + 1] - ks[i]) * (t - ys[i]) / (ys[i + 1] - ys[i]))
+            return R * ks[-1]
+        loft(b.P('envoyCollar', gc_, 'torso', 50), [ell(0.665 * H, 0.066 * H, 0.064 * H, 12, cz=0.004 * H), ell(0.69 * H, 0.072 * H, 0.07 * H, 12, cz=0.01 * H),
+                                                    ell(0.714 * H, 0.068 * H, 0.066 * H, 12, cz=0.016 * H)], cap_bottom=False, cap_top=False)
+        loft(b.P('envoyCollarIn', shade(body, 0.7), 'torso', 50), [ell(0.714 * H, 0.06 * H, 0.058 * H, 12, cz=0.016 * H), ell(0.675 * H, 0.056 * H, 0.054 * H, 12, cz=0.006 * H)], cap_bottom=False, cap_top=False)
+        edge_ = [(0.0, y_ * H, -0.01 * H + ab_r(y_ * H) * 0.95 + 0.004 * H) for y_ in (0.655, 0.62, 0.57, 0.51, 0.45, 0.39, 0.345)]
+        cord(b.P('envoyEdge', gc_, w_abd, 40), edge_, 0.0055 * H, 4, closed=False)
+        for y_ in (0.6, 0.53, 0.46):
+            sphere(b.P('envoyBtn', shade(gc_, 1.1), w_abd, 40), (0.018 * H, y_ * H, -0.01 * H + ab_r(y_ * H) * 0.95 + 0.006 * H), 0.009 * H, 5, 3, (1.0, 1.0, 0.6), exact=True)
+        sc_ = cp.get('sash', '#d85a90')
+        sv_, sf_ = [], []
+        for i in range(9):
+            t = i / 8
+            phi = math.radians(-38 + 128 * t)   # (from the front of the right shoulder across the front to the left side)
+            y = (0.655 - 0.21 * t) * H
+            r = ab_r(y) + 0.007 * H
+            c_ = Vector((math.sin(phi) * r, y, -0.01 * H + math.cos(phi) * r * 0.95))
+            sv_ += [tuple(c_ + Vector((0, 0.026 * H, 0))), tuple(c_ - Vector((0, 0.026 * H, 0)))]
+        for i in range(8):
+            f_ = [2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2]
+            a_, c_, d_ = (Vector(sv_[k]) for k in (f_[0], f_[1], f_[3]))
+            out_ = Vector((a_.x, 0, a_.z + 0.01 * H))
+            sf_.append(f_ if (c_ - a_).cross(d_ - a_).dot(out_) > 0 else f_[::-1])
+        b.P('sash', sc_, w_abd, 40).add(sv_, sf_)
+        ry_ = 0.445 * H
+        rp_ = Vector((math.sin(math.radians(90)) * (ab_r(ry_) + 0.012 * H), ry_, -0.01 * H))
+        sphere(b.P('rosette', sc_, w_abd, 40), tuple(rp_), 0.03 * H, 8, 4, (0.45, 1.0, 1.0), exact=True)
+        sphere(b.P('rosetteBoss', gc_, w_abd, 40), tuple(rp_ + Vector((0.012 * H, 0, 0))), 0.011 * H, 5, 3, (0.6, 1.0, 1.0), exact=True)
+        dcc_ = cp.get('docCase')
+        if dcc_:
+            xr_ = ab_r(0.42 * H) + 0.03 * H
+            d0_, d1_ = (xr_, 0.47 * H, -0.075 * H), (xr_ + 0.004 * H, 0.33 * H, -0.02 * H)
+            tube(b.P('docCase', dcc_, w_abd, 40), d0_, d1_, 0.024 * H, 0.024 * H, 8)
+            for e_ in (d0_, d1_):
+                sphere(b.P('docCap', gc_, w_abd, 40), e_, 0.027 * H, 8, 3, (1.0, 0.55, 1.0), exact=True)
+            facet(b.P('docSeal', '#a8283a', w_abd, 40), (xr_ + 0.025 * H, 0.4 * H, -0.048 * H), (1, 0, 0), 0.011 * H, 6)
+            cord(b.P('docCord', shade(sc_, 0.75), w_abd, 40), [tuple(rp_), (xr_, 0.47 * H, -0.06 * H)], 0.004 * H, 4, closed=False)
     hfront = lambda x, y: hc[2] + 0.101 * H * math.sqrt(max(0.05, 1 - (x / (0.094 * H)) ** 2 - ((y - hc[1]) / (0.06 * H)) ** 2)) - 0.002 * H
     for sxx in (1, -1):
         E = Vector((sxx * 0.062 * H, 0.828 * H, 0.148 * H))
@@ -2805,6 +3238,8 @@ def build_mole(name):
         k = smooth(hipsY - 0.1, hipsY + 0.25, y)
         return {kk: v for kk, v in (('hips', 1 - k), ('torso', k * (1 - hd)), ('head', k * hd)) if v > 0}
     secs = [(0.24, 0.17, 0.14), (0.26, 0.19, 0.16), (0.30, 0.19, 0.16), (0.4, 0.19, 0.16), (0.56, 0.185, 0.155), (0.65, 0.172, 0.15), (0.74, 0.15, 0.14), (0.82, 0.12, 0.12), (0.88, 0.08, 0.09), (0.92, 0.03, 0.04)]
+    if cp.get('robeK'):   # (ORDER-124: a slimmer or broader robe)
+        secs = [(y, hw * cp['robeK'], zf * cp['robeK']) for y, hw, zf in secs]
     rings = [ring(y * H, hw * H, zf * H, -zf * H, BODY_N, 0.8) for y, hw, zf in secs]
     trimc = cp.get('trim') or (shade(apron, 0.78) if apron else shade(robe, 1.7))
     bands = [(0.30 * H, trimc), (0.4 * H, apron), (9e9, robe)] if apron else [(0.30 * H, trimc), (9e9, robe)]
@@ -2832,6 +3267,11 @@ def build_mole(name):
         for sxx in (1, -1):
             surf_grid(b.P('strap', shade(apron, 0.85), w_b, 30), [[sxx * (0.055 - 0.014 * j * 0.0) * H + dx * H for dx in (-0.007, 0.007)] for j in range(4)], [0.58 * H, 0.64 * H, 0.70 * H, 0.77 * H], rz, 0.007 * H)
         surf_grid(b.P('pocket', shade(apron, 0.8), w_b, 30), [[-0.055 * H, 0.0, 0.055 * H]] * 3, [0.315 * H, 0.345 * H, 0.375 * H], rz, (0.006 if os.environ.get('CONNECT_OLD') else 0.002) * H)   # (CONNECT-1: on the apron, not 1.2 cm off it)
+    if cp.get('stole'):
+        # (ORDER-124, the chaplain: a stole over the shoulders, its two bands hanging down the robe's front to the hem)
+        for sxx in (1, -1):
+            xs_ = [[sxx * 0.06 * H - 0.017 * H, sxx * 0.06 * H + 0.017 * H] if sxx > 0 else [sxx * 0.06 * H - 0.017 * H, sxx * 0.06 * H + 0.017 * H]] * 5
+            surf_grid(b.P('stole', cp['stole'], w_b, 30), xs_, [0.32 * H, 0.45 * H, 0.58 * H, 0.7 * H, 0.79 * H], rz, 0.008 * H)
     # the skull: a rounded cranium the snout grows from, ears on it
     sk = b.P('skull', pale, 'head', 60)
     sphere(sk, (0, 0.885 * H, 0.06 * H), 0.1 * H, 10, 7, (0.95, 0.93, 1.0))
@@ -2855,6 +3295,10 @@ def build_mole(name):
         hc_ = L['hood']
         sphere(b.P('hood', hc_, 'head', 45), (0, 0.905 * H, 0.02 * H), 0.122 * H, 12, 8, (1.0, 1.0, 0.92))
         loft(b.P('cowl', hc_, w_b, 45), [ell(0.86 * H, 0.105 * H, 0.1 * H, 14, cz=0.0), ell(0.8 * H, 0.165 * H, 0.15 * H, 14, cz=0.0), ell(0.74 * H, 0.2 * H, 0.17 * H, 14, cz=0.0)])
+    if cp.get('skullcap'):   # (ORDER-124, the chaplain: a round cap on the crown between the ears)
+        kc_ = b.P('skullcap', cp['skullcap'], 'head', 60)
+        sphere(kc_, (0, 0.885 * H, 0.055 * H), 0.104 * H, 10, 8, (0.97, 0.95, 1.02), exact=True)
+        kc_.f = [f for f in kc_.f if sum(kc_.v[i][1] for i in f) / len(f) > 0.948 * H]
     tf = b.P('tuft', shade(pale, 0.8), 'head', 40)
     for k in range(cp.get('tufts', 3)):
         a = (k - (cp.get('tufts', 3) - 1) / 2) * 0.55
