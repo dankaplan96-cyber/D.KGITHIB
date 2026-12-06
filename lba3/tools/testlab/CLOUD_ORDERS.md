@@ -1927,3 +1927,56 @@ If the table is not here when you reach 137, pull first. If it is still not ther
 Same rules as 124. The cloud assigns the shapes after the user approves.
 
 **Paste line for the user:** "תעשה git pull וקרא את The split. בצע מ־CLOUD_ORDERS.md את כל ההוראות לפי הסדר: קודם 127, 128 ו־129, ואחריהן 130 עד 137. כל אחת בענף משלה. דחוף כל הוראה כשהיא מוכנה ותמשיך לבאה בלי לחכות. רק עבודת בלנדר: בלי מדידות, ולא כשאני משחק במחשב."
+
+## 6.12.2026, night: props, much more (the user, 6.12: "I didn't see the local agent work on the props: not enough in the game and not enough in general")
+130–135 are received and approved, and the cloud is wiring them now. They were too few: 6–12 pieces a region, and the rule
+"never more triangles than the piece it replaces" left out exactly the poorest pieces: 12-triangle crates, a 10-triangle
+wedge, 8-sided cylinders. **For props only, a new budget replaces that rule** (characters keep theirs). Every piece may use
+up to its class's budget, however few triangles the old one had:
+- **small** (a jar, a crate, a bucket, a pot, a tool): 300;
+- **medium** (a barrel stack, a bench, a cart, a stall's goods, a lamp post): 600;
+- **large** (a stall, a boat, a shed's lean-to, a well, a big sign board): 1,200.
+
+A many-copy piece (more than 20 in a region) stays at half its class. The cloud draws them merged or instanced, so the count
+of draws does not grow, and measures each region's total before it places them. Vertex colours with the soft AO, the kit's
+shared materials, box colliders in the export, the same kind ids. The other rules of The split stay. Go through **138 to
+142 in order**, after 136 (137 waits for the cloud's table).
+
+### ORDER-138: every prop kind in chapters 1–16, not just the weakest
+Region by region: Citadel (beyond 117), the home island, the Desert, the Hamalayi, Zeelich's street and Spaceport, the
+islands, Ballastra. From `tests/place-scan.mjs DUMP`'s list, every prop kind that is not a building, wall, ground or story
+machine and that still reads as a code-built shape: a plain box, cylinder, sphere or wedge, no bevel, no detail. That
+includes 130's "weak but under the rule" list: the crates, the equipment pile, the camp's crates. Rebuild them all within the
+new budget, in the place's own style. One kit per region (`props138_<region>`). The report `PROPS-138.md` has a table: each
+kind, its maker and file, triangles old → new, and a contact sheet per region.
+
+### ORDER-139: set dressing: what makes a place lived in
+For each region of chapters 1–16, 12–20 **new** pieces that are not in the game at all. Examples:
+- Citadel: market goods (fish on ice, bread, fruit crates), flower pots and window boxes, a handcart, fishing nets on frames,
+  a mooring post, a bench with a newspaper;
+- the Desert: dried goods on mats, water skins, a goat pen's gate, wind chimes, a cart wheel;
+- the Hamalayi: firewood stacks, prayer-flag lines, snowshoes by doors, a sledge, yak-wool bundles;
+- Zeelich: crates of the peoples' trade, lanterns on strings, potted alien plants, a scooter, a mail post;
+- the islands and Ballastra: fruit baskets, beehive frames, ore carts, rope coils, buoys, lobster pots.
+
+Each with its kind, its budget class and where in the region it would sit. The cloud places them after the user approves the
+pictures. Report `DRESS-139.md`: a sheet per region beside Twinsen.
+
+### ORDER-140: interiors of chapters 1–16
+The rooms a player enters: Twinsen's house, the shops, the harbour hall, the lighthouse, the school, the Desert houses, the
+monastery and the observatory, Zeelich's houses and the council, the islands' homes, Ballastra's House of Balances. A survey
+sheet per room from the room's camera: mark the code-built furniture and the empty corners. Then rebuild the furniture (tables,
+chairs, beds, shelves, cupboards, stoves) and make the clutter that fills the corners: books, dishes, tools, rugs, pictures,
+plants. The budget classes apply. Report `ROOMS-140.md`, with before | after from each room's camera.
+
+### ORDER-141: the vehicles and boats seen in chapters 1–16
+The moored boats, the carts, the ferry, the Desert's land yacht, the Spaceport's shuttles on the ground, the zeppelin's
+gondola, the ore carts. Survey them, then rebuild those that read as code-built. Large class; a boat may use 1,500. Report
+`VEHICLES-141.md`.
+
+### ORDER-142: plants and nature props
+Bushes, flowers, reeds, palms, pines, mushrooms, rocks by paths, driftwood, shells on beaches, snow-capped stones. Region by
+region, the ones that read as plain shapes. Many-copy pieces: half budget, and give each 2–3 variants so a row does not
+repeat. Report `NATURE-142.md`.
+
+**Paste line for the user:** "תעשה git pull וקרא את The split. בצע מ־CLOUD_ORDERS.md את הוראות 138 עד 142 לפי הסדר: הרבה יותר חפצים, עם התקציב החדש לחפצים. כל אחת בענף משלה, דחוף כשמוכן ותמשיך בלי לחכות. רק עבודת בלנדר: בלי מדידות, ולא כשאני משחק במחשב."
