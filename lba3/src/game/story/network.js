@@ -490,7 +490,7 @@ export class Network extends ChapterBase {
         //  life back whenever he is hurt, as Yorna's broth does on the Hamalayi; not while the fight is on: wave 2 has its heart)
         const h = g.hero, hurt = h.hp < h.maxHp && !(f.c10_boreRelay && !f.c10_bore), water = hurt ? [['ilka', 'c10_ilka_water']] : [];
         if (hurt) { h.hp = h.maxHp; g.audio.play('heal'); g.hud.toast('c10_toast_water'); g.hud.stats?.(h); }
-        if (!f.c10_ilka) return c([...water, ['ilka', 'c10_ilka_1'], ['ilka', ln('c10_ilka_2')]], () => { f.c10_ilka = true; ok(); });
+        if (!f.c10_ilka) return c([['ilka', 'c10_ilka_1'], ...water, ['ilka', ln('c10_ilka_2')]], () => { f.c10_ilka = true; ok(); });
         return c([...water, ['ilka', f.c10_bore ? 'c10_ilka_3' : ln('c10_ilka_2')]]);
       }
       case 'dallan': return c([['dallan', 'c10_dallan_1']]);
