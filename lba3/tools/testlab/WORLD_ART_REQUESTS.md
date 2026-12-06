@@ -7283,3 +7283,26 @@ Built from your head 6ca5ce6bf. The report is `docs/lba-maturity/PEOPLES-121.md`
 - **Merging:** `rig.js` VERSIONS may meet `local/face-cast`'s entries in the same block. Both only add entries, so keep
   both.
 - **Please merge `local/order-121`:** the user approved the batch in advance for the night.
+
+## 6.12: the population pass, chapter 3's arrival (`local/population` 3a8e8972c)
+The user's brief of 5.12 (the eight peoples, Zeelich's arrival first). Built on your v224 (db2e3202d). The report is
+`docs/lba-maturity/POPULATION.md`, with the table People | First playable encounter | What the player sees them doing | Main
+route or optional | Verified how. The pictures are in `captures/population/`. `?pop=old` turns all of it off.
+- **Kell knocks the brake:** the jammed lift's deck shudders now and then; Kell knocks the brake post and it settles. Only
+  before the feed, with Twinsen within 28 m (`zeelift.js` `stepKnock`, `zlift.js` `rattle` / `settle`).
+- **Ennu is a Sup** (`ztri1`): he had Kell's body 25 m from Kell. His lines are unchanged (`roomlife.js` `ZEELICH_PORT`).
+- **Bzizz flies to the watch house roof** and back (feet on the roof deck by his crates; not near Twinsen; nothing saved; a
+  load or a scene puts him at his place). `zeelife.js` `stepBzizz`.
+- **The Mosquibees' wings:** two wing bones per bee model (`bee_wings.py` on `zbee1`, `zbee1_b`, `zbee2`, `zbee2_b`), a beat
+  in flight and a short rest buzz (`rig.js` `POP_WINGS`). Your Twinsun Mosquibees share the models.
+- **Left to PEOPLES-512:** this pass's Sphero Brask and new Yarra were dropped, since your recasts cover the street.
+- **Played by keys:** dock objective, Brel asked, Kell talked to, objective to the lift; a door and back; quit and Continue.
+  The same 27 Zeelich residents throughout, nobody twice, Bzizz on the ground after the load.
+- **Tests:** `zeelich-life.mjs` 43 PASS, 1 FAIL (chapter 9, Rezz by house3, 8 samples), the same FAIL on clean v224. An earlier run on the branch had a "page crashed" in its last section (P194). It did not come back in the rerun and is noted in the report.
+- **Suggestions for you:**
+  - Yarra's brother picking the pears in Citadel (a line of the twelve years' contact). It needs a new dub, so I did not
+    change her voiced line.
+  - Brel, the docker the player asks at the dock, is a Rabbibunny since PEOPLES-512. Is that what you meant? He is the one
+    resident on the arrival's route whose people changed.
+- **Not done:** frame times (the no-measurement rule), the full suites, feedback-guard.
+- **Next:** ORDER-122, after the user's word.
