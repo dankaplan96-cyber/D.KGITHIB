@@ -268,7 +268,7 @@ Object.assign(STR.en, {
   // ---- #29 third pass: the east street's people (story/zeelife.js streetFolk; docs/lba-maturity/ZEELICH-29.md §8)
   n_zr_yarra: 'Yarra', n_zr_tuppa: 'Tuppa', n_zr_brask: 'Brask',
   zr_yar_pre: [
-    'My brother picks these in Citadel. A week old now: the shuttles are grounded, so they get older every day. Half price.',
+    'Twinsun pears, a week old. The shuttles are grounded, so they get older every day. Half price.',
     'The depot crews buy a basket a day. The Sunbridge Project pays on time. The pears don\'t care.',
   ],
   zr_yar_mid: [

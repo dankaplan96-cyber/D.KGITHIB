@@ -111,11 +111,7 @@ export class ZeelichLife extends ChapterBase {
       // domed house when the Project's heat warmed them (Old Grumm's complaint), hooded in the sun (CHARS-175), and
       // buys fruit at Yarra's stall; Brask paints and hangs the street's blade signs (emblems, no words: half the
       // street reads Esmer, half Twinsun's script). Their stops stand clear of the #29 pieces (zeelich29.js STOPS)
-      // (POPULATION, the user's pass 5.12: Yarra and Brask wore Irsa's and Kell's bodies, the first two Francos the player
-      //  meets, a street away. Yarra sells Twinsun's fruit: she is from Twinsun, a Rabbibunny whose brother picks it in
-      //  Citadel; Brask paints signs in no script because half the street reads Twinsun's: he is a Sphero from there. Their
-      //  rounds and lines as they were. ?pop=old: as before)
-      def('zr_yarra', POP ? 'farmerB' : 'nara_b', '#7ac890', 0.9, [
+      def('zr_yarra', 'nara_b', '#7ac890', 0.9, [
         S('yar_stall', 19.8, -5.5, 19.8, -7.6, [12, 18], 'tend', { carry: null }),
         S('yar_call', 18.0, -4.2, 18.0, 0, [7, 10]),
         S('yar_depot', 13.6, 5.4, 12, 8, [6, 9], 'stand', { carry: 'basket' }),
@@ -125,11 +121,11 @@ export class ZeelichLife extends ChapterBase {
         S('tup_house', 2.4, 9.0, 2.4, 11.8, [9, 13]),
         S('tup_fruit', 22.0, -5.3, 20.6, -7.6, [6, 9], 'browse', { carry: 'basket' }),
       ]),
-      def('zr_brask', POP ? 'sphero2' : 'oku_b', '#e0c890', 1.0, [
+      def('zr_brask', 'oku_b', '#e0c890', 1.0, [
         S('bra_north', 5.4, -7.8, 5.15, -9.2, [10, 14], 'tend'),
         S('bra_tower', 31.4, -6.9, 30.75, -8.3, [10, 14], 'tend'),
         S('bra_hall', 32.8, 7.6, 32.15, 9.2, [10, 14], 'tend'),
-      ], POP ? { dress: 0 } : { colors: { tunic: '#e8dcc4', tunicTrim: '#3a6a80', pants: '#5a6a8a' }, dress: 0 }),
+      ], { colors: { tunic: '#e8dcc4', tunicTrim: '#3a6a80', pants: '#5a6a8a' }, dress: 0 }),
     ];
   }
   // Gleb the Chronicler on Zeelich's street (story/npcs179.js gleb(): from chapter 6, 'pass', on; not after the ending)
