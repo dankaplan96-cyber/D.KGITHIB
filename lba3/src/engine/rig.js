@@ -2007,7 +2007,8 @@ export class Rig {
     this._faceStep(dt);
     const lid = this.face.lid;
     for (let ei = 0; ei < j.eyes.length; ei++) j.eyes[ei].scale.y = blink ? 0.12 : lid;
-    const rp = this.root.position, faceOff = ACT && FACE_VIEW.on && (!this.root.visible || (rp.x - FACE_VIEW.x) ** 2 + (rp.z - FACE_VIEW.z) ** 2 > FACE_FAR2);   // (FACE-ACT: far or hidden)
+    // (SUITE-SWEEP-612: the distance weighed by the camera's lens, FACE_VIEW.s, main.js; 1 with ?faceview612=old)
+    const rp = this.root.position, faceOff = ACT && FACE_VIEW.on && (!this.root.visible || ((rp.x - FACE_VIEW.x) ** 2 + (rp.z - FACE_VIEW.z) ** 2) * (FACE_VIEW.s ?? 1) ** 2 > FACE_FAR2);   // (FACE-ACT: far or hidden)
     if (!faceOff) this._gazeStep(dt);
 
     // the talking mouth (FACES-HANDS): a thin closed line at rest; open, it is taller, a touch narrower when pursed (o, u) and

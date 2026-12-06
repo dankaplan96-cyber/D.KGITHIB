@@ -41,6 +41,7 @@ import * as THREE from 'three';
 import { Walkers } from './walkers.js';
 import { Kit, MAT, rbox, cyl, sphere } from './props.js';
 import { woodpile, dryingRack, sledge, logGeo, MM } from './props-mountain.js';
+import { KIDC612 } from './sweep612.js';   // (SUITE-SWEEP-612: Lhar's child off Kroptman's elbow at the monastery camp)
 
 const A = (x0, z0, x1, z1) => Math.atan2(x1 - x0, z1 - z0);
 const PI = Math.PI;
@@ -307,7 +308,9 @@ const HAMALAYI_PEOPLE = [
     ],
     mon: [
       L('k1_tag', MC.tag.x - 1.2, MC.tag.z, MC.tag.x, MC.tag.z, 'stand', [22, 30], { pair: 'montag', mate: 'lh_kid2', play: 'tag', field: MC.tag }),
-      D('k1_c', 48.4, -36.6, 2.0, 'stand', [3, 5]),
+      // (SUITE-SWEEP-612 ?kidc612=old: NPCS-179's Kroptman stands at (47.8, −38.0), npcs179world.js KROPT.camp: the
+      //  child's stop half a metre further from him, 2.1 m)
+      KIDC612 ? D('k1_c', 48.6, -36.1, 2.0, 'stand', [3, 5]) : D('k1_c', 48.4, -36.6, 2.0, 'stand', [3, 5]),
     ] } },
   { id: 'lh_kid2', char: 'pim', tint: '#fff0ea', speed: 1.4, color: '#ffb8a0', start: 0, area: 'hamalayi', phase: village(LAST), rounds: {
     lhar: [

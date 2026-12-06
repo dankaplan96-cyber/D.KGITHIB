@@ -77,13 +77,14 @@ import { PHARMACY_PLAN } from './pharmacy.js';
 import { NBRHOUSE_PLAN } from './nbrhouse.js';
 import { NELLHOUSE_PLAN } from './nellhouse.js';
 import { BAGGAGE_PLAN } from './baggage.js';
-import { TERMINAL_PLAN } from './terminal.js';
+import { TERMINAL_PLAN, TERMINAL } from './terminal.js';
 import { BLOOP } from './npcs179world.js';
-import { ZTERMINAL_PLAN, PORT312, PORT312_DZ } from './zterminal.js';
+import { ZTERMINAL_PLAN, ZTERMINAL, PORT312, PORT312_DZ } from './zterminal.js';
 import { APRON } from './spaceport.js';
 import { SCHOOL_ROOM, UPPER_ROOM, BENCH_SEAT } from './storylife.js';
 import { CSCHOOL_PLAN } from './cschool.js';   // (CITADEL-72)
 import { C72 } from './citadel72.js';
+import { VRELL612, PADRING612 } from './sweep612.js';   // (SUITE-SWEEP-612: Vrell asks at the counter off the spot Twinsen uses it from)
 import { OTRBAR_ROOM, OTRHOTEL_ROOM } from './islandlife.js';
 import { workSpot, workStep, storySig, standsAt } from './workhands.js';
 
@@ -364,7 +365,9 @@ export const ROOMS = {
       // fly. Esmers stand (walkers.js canSit). Not in the evacuation (the project's ships carry Twinsunians)
       { id: 'zp_vrell', char: 'nara_b', colors: { tunic: '#3a8a7a', tunicTrim: '#f2d8a0', belt: '#f2d8a0' }, tint: '#ffffff', color: '#a0e0d0', speed: 0.8, start: 0, when: ['grounded', 'flying', 'after'], stops: [
         L('vrell_wall', TM.LX + 2.8, 3.4, TM.LX, 3.4, 'stand', [20, 30], { carry: 'case', gest: ['sigh'] }),
-        ask('vrell_ask', 0.2, [6, 9], { stage: NOW }),
+        // (SUITE-SWEEP-612, ?vrell612=old: at 0.2 she stood on the spot Twinsen buys his ticket from (tests/interior-life.mjs:
+        //  no stop on the counter's spot); the platform's west end of the counter, 1.1 m past Ferdi's)
+        ask('vrell_ask', VRELL612 ? -2.3 : 0.2, [6, 9], { stage: NOW }),
         L('vrell_trolley', TM.trolley.x + 0.8, TM.trolley.z + 0.9, TM.trolley.x, TM.trolley.z, 'put', [5, 8], { carry: null }),
       ] },
       { id: 'zp_maun', char: 'oku_b', colors: { tunic: '#e8e4f2', tunicTrim: '#4a6ab0', belt: '#4a6ab0' }, tint: '#ffffff', color: '#c0c8f0', speed: 0.85, start: 0, when: 'flying', stops: [
@@ -542,7 +545,16 @@ export const PORT_IDS = { citadel: CITADEL_PORT.map((p) => p.id), zeelich: ZEELI
 export const ROOM_IDS = Object.fromEntries(Object.entries(ROOMS).map(([r, R]) => [r, R.people.map((p) => p.id)]));
 
 // ------------------------------------------------------------------ the manager and the cast list
-export function roomWalkers(game) { return (game.roomWalkers ||= new Walkers(game, { indoor: true })); }
+// the spots where Twinsen stands to use the terminals' counter and read their boards (terminal.js, zterminal.js: world
+// positions once built): a resident getting up from a bench takes no place round it there (SHAREBENCH-512's stand spots)
+// `?usespot612=old`: as before
+const SHARE612 = !(typeof location !== 'undefined' && /[?&]usespot612=old\b/.test(location.search));
+const USE_SPOTS = () => [TERMINAL, ZTERMINAL].flatMap((T) => [T.counter, T.board]).filter(Boolean);
+export function roomWalkers(game) {
+  const W = (game.roomWalkers ||= new Walkers(game, { indoor: true }));
+  if (SHARE612) W.useSpotNear ||= (x, z) => USE_SPOTS().some((p) => Math.hypot(p.x - x, p.z - z) < 1.0);
+  return W;
+}
 // a place's floors and doorways, once (the planner keeps out of doorways: an exit's trigger and a little more)
 function register(game, key, floors, exits) {
   const W = roomWalkers(game), done = (W._places ||= new Set());
@@ -587,7 +599,11 @@ export function placeDefs(game) {
   if (zs) {
     // (P83: the deck only, airside, as Citadel's: the terminal's walls keep the planner off its end; its gate a doorway)
     const d = zs.deck, gt = zs.gate;
-    register(game, 'port_zeelich', [{ x0: d.x0, x1: d.x1, z0: d.z0, z1: d.z1, y: d.y }], gt ? [{ x: gt.x, z: gt.z + 0.35, r: 0.9 }] : []);
+    // (SUITE-SWEEP-612 ?padring612=old: the pad (travel.js, a 14 cm disc of r 5.68) is under the planner's step: the
+    //  deck's ways went round it 4-7 cm off its edge, a traveller's body over it. Its ring, 6 m, kept out as a doorway is,
+    //  the reach the test gives anyone standing; only with PORT-312's longer deck: the old one leaves 2 m by the terminal)
+    const ring = PADRING612 && PORT312 && zs.pad ? [{ x: zs.pad.x, z: zs.pad.z, r: 6.0 }] : [];
+    register(game, 'port_zeelich', [{ x0: d.x0, x1: d.x1, z0: d.z0, z1: d.z1, y: d.y }], [...(gt ? [{ x: gt.x, z: gt.z + 0.35, r: 0.9 }] : []), ...ring]);
   }
   const zo = Z?.group?.position;
   for (const p of ZEELICH_PORT) add(p, 'port_zeelich', zs && zo ? p.stops.map((s) => toWorld(s, zo.x, zo.z)) : null, { outdoor: true });

@@ -350,7 +350,7 @@ export class Chapter1 extends ChapterBase {
           });
         }
         if (!f.c1_water) return c([['vesk', 'c1_vesk_wait']]);
-        if (!f.c1_tour) return c([['vesk', 'c1_vesk_tour1'], ['vesk', 'c1_vesk_tour1b'], ['hero', 'c1_tw_tour1b'], ['hero', 'c1_tw_tour1'], ['vesk', 'c1_vesk_tour2'], ['hero', 'c1_tw_tour2'], ...(strip ? [['hero', 'ct_tw_strip'], ['vesk', 'ct_vesk_strip']] : []), ['vesk', 'c1_vesk_tour3']], () => {
+        if (!f.c1_tour) return c([['vesk', 'c1_vesk_tour1'], ['vesk', 'c1_vesk_tour1b'], ['hero', 'c1_tw_tour1b'], ...(strip ? [['hero', 'ct_tw_strip'], ['vesk', 'ct_vesk_strip']] : []), ['hero', 'c1_tw_tour1'], ['vesk', 'c1_vesk_tour2'], ['hero', 'c1_tw_tour2'], ['vesk', 'c1_vesk_tour3']], () => {
           f.c1_tour = true; f.c1_needZoe = true; this.story.refreshCast(); g.updateObjective(); g.save(false);
         });
         if (f.c1_zoeDone && !f.c1_veskGone) { this.chain([['zoe', 'c1_conf_zoe1'], ['vesk', 'c1_conf_vesk1'], ['hero', 'c1_conf_tw1'], ['vesk', 'c1_conf_vesk2'], ['zoe', 'c1_conf_zoe2'], ['vesk', 'c1_conf_vesk3'], ['hero', 'c1_conf_tw2'], ['vesk', 'c1_conf_vesk4']], () => this.veskLeaves(), (i, w, key) => this.confBeat(key)); return true; }

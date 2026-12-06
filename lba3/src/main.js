@@ -99,6 +99,7 @@ import { BUILT } from './build-stamp.js';
 import { heartTune, pickBonus, killHeart, regenStep } from './game/hearts243.js';   // (HEARTS-243: hearts per difficulty; ?hearts243=old)
 import { spawnFlask313 } from './game/flask313.js';   // (FLASK-313: one heart on the way to Zeelich's depot; ?flask313=old)
 import { SceneSave } from './game/scene323.js';   // (GEN-323: a save never holds half a scene; ?gen323=old)
+import { FACEVIEW612 } from './game/sweep612.js';   // (SUITE-SWEEP-612: FACE-ACT's far faces weighed by the lens; ?faceview612=old)
 
 const SAVE_KEY = 'lba3_save_v1'; // (storage key kept stable; the format version lives inside the save)
 const SAVE_VERSION = 6;
@@ -4158,7 +4159,11 @@ class Game {
     this.deviceHints();
 
     this.updateTransition(dt);
-    { const c = this.camera; if (c) { FACE_VIEW.on = true; FACE_VIEW.x = c.position.x; FACE_VIEW.y = c.position.y; FACE_VIEW.z = c.position.z; } }   // (FACE-ACT: faces far from the camera write no eye or mouth vertices, rig.js)
+    { const c = this.camera; if (c) { FACE_VIEW.on = true; FACE_VIEW.x = c.position.x; FACE_VIEW.y = c.position.y; FACE_VIEW.z = c.position.z;
+      // (SUITE-SWEEP-612 ?faceview612=old: how big a face looks is its distance times the lens's half-width; the rooms' camera
+      //  90 m off with a narrow lens shows a face as big as the follow camera's (55°) does from a few metres. s: the lens
+      //  against 55°'s, so FACE_FAR stays "30 m through the follow camera's lens")
+      FACE_VIEW.s = FACEVIEW612 && c.fov ? Math.tan((c.fov * Math.PI) / 360) / Math.tan((55 * Math.PI) / 360) : 1; } }   // (FACE-ACT: faces far from the camera write no eye or mouth vertices, rig.js)
     driveMouth(this);   // (FACES-HANDS: the speaker's mouth follows the voice's syllables)
     if (this._beats?.length && (this.state === 'play' || this.state === 'dialog' || this.state === 'cutscene')) this.tickBeats(dt);   // (FACE-ACT-2: a directed beat's timed steps)
 

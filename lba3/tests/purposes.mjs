@@ -78,9 +78,17 @@ const t4 = await ev(() => { const G = game; P.settle(); const st0 = G.state; G.h
 if (t4.again) iso('(the first E at Tibbo opened nothing; pressed again, as a player would)');
 const t4l = await said();
 check('Tibbo again: no second gift; his counter opens', t4.r === 'talked' && t4.state === 'shop' && t4.penguins === 1 && !t4l.some((l) => /waddles/.test(l)), { t4, t4l });
-const t5 = await ev(() => { const G = game, H = G.world.houses.find((h) => h.id === 'stone'); const u = P.use(H.door.x, H.door.z, { kind: 'locked', near: 1.2 }); P.settle(); return { u: u.r }; });
+// (SUITE-SWEEP-612: a new game starts in the house, whose door keeps him in until he has the magic ball (prologue.js
+//  canExit, "I'd better take the magic ball along"): the walk to the stone house stopped at the door. Given the ball, as
+//  chapter 1 above does)
+iso('the magic ball given (a new game: the house keeps him in without it)');
+// (SUITE-SWEEP-612: CITADEL-72, approved 29.11 as the default, opens the stone house: its door leads into Citadel's
+//  school (regions.js cschool) and Tibbo's note on a locked door is gone. QUERY=citadel72=old: the note, as before)
+const C72 = !/(^|&)citadel72=old/.test(process.env.QUERY || '');
+const t5 = await ev(() => { const G = game, H = G.world.houses.find((h) => h.id === 'stone'); G.hero.hasBall = true; const u = P.use(H.door.x, H.door.z, { near: 1.2 }); P.settle(); return { u: u.r, room: G.room?.id ?? 'citadel' }; });
 const t5l = await said();
-check('the stone house (WALK, E): Tibbo\'s home; its note sends him to the counter', t5l.some((l) => /Tibbo's house.*counter/.test(l)), { t5, t5l });
+if (C72) check('the stone house (WALK, E): its door leads into Citadel\'s school (CITADEL-72)', t5.room === 'cschool', { t5, t5l });
+else check('the stone house (WALK, E): Tibbo\'s home; its note sends him to the counter', t5l.some((l) => /Tibbo's house.*counter/.test(l)), { t5, t5l });
 const t6 = await ev(() => { const G = game, S = G.world.statue; const px = S.x + Math.sin(S.ry) * 1.7, pz = S.z + Math.cos(S.ry) * 1.7; const u = P.use(px, pz, { kind: 'pp_plaque', near: 1.0 }); P.settle(); return { u: u.r }; });
 const t6l = await said();
 check("the statue's plaque (WALK, E): read; it points to FunFrock's asylum", t6l.some((l) => /asylum/.test(l)), { t6, t6l });
@@ -118,8 +126,10 @@ check("the dig crew's bunkhouse (WALK, E): its board beside the door, Anko's pip
 // (DESERT-BAR: S40's door leads into Bashir's home, his granddaughter Leya inside, who points to him at the loom)
 const s2 = await ev(() => { const G = game, O = G.rooms.desert.oldHomes, d = G.story.doors().find((q) => q.room === 'ih_house_s40'); if (!d) return { r: 'no door' };
   G.hero.pos.set(O.s40.x - 2.0, G.physics.groundAt(O.s40.x - 2.0, O.s40.z, O.s40.y + 2), O.s40.z); P.settle(); const t = P.through(d.x, d.z); const k = P.talk('ih_leya');
-  const e = G.room?.exits?.find((x) => /-out$/.test(x.to)); const o = e ? P.through(e.x, e.z) : null; return { room: t.to, talk: k.r, out: o?.to }; });
-const s2l = await said();
+  // (SUITE-SWEEP-612: Leya is a minor resident: she answers over her head (P116 OVERHEAD REMARKS), not through game.say)
+  const rem = k.remark ? G.remarks?.cur?.text ?? null : null;
+  const e = G.room?.exits?.find((x) => /-out$/.test(x.to)); const o = e ? P.through(e.x, e.z) : null; return { room: t.to, talk: k.r, rem, out: o?.to }; });
+const s2l = [...await said(), ...(s2.rem ? [s2.rem] : [])];
 check("S40 (WALK in): Bashir's home; Leya, his granddaughter, points to him at the loom; back out", s2.room === 'ih_house_s40' && s2.talk === 'talked' && s2l.some((l) => /Grandpa/.test(l)) && s2.out === 'desert', { s2, s2l });
 const o1 = await ev(() => { const G = game; const r = P.talk('oni'); return { r: r.r, ask: !!G.flags.pp_oniAsk }; });
 const o1l = await said();

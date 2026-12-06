@@ -127,6 +127,9 @@ for (const n of names) {
       if (t.kind === 'chest') G.world.chest.open = false;
       // a start 3 m off with room to walk, his line passing 0.7 m beside the thing
       for (let k = 0; k < 16; k++) {
+        // (SUITE-SWEEP-612: a dialogue that opened during the sweep (put down north of the valve, a talk began: the hero in
+        //  'talk') was left open, and every later start stood still with Up held; read to its end first, as a player would)
+        if (G.state !== 'play') P.settle();
         const b = (k * Math.PI) / 8, sx = t.x + Math.sin(b) * 3, sz = t.z + Math.cos(b) * 3;
         if (!R274.stand(sx, sz)) continue;
         const ux = (t.x - sx) / 3, uz = (t.z - sz) / 3, ax = t.x - uz * 0.7, az = t.z + ux * 0.7;

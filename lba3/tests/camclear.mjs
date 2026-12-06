@@ -141,7 +141,9 @@ async function boot() {
 const START = (flags) => `(() => { const G = game; T.talkAll(); Object.assign(G.flags, ${JSON.stringify(flags)}); G.hero.hasBall = true; G.story.nextChapter(); G.step(0.5); T.talkAll(); })()`;
 const CASES = [
   { name: 'ch1 the well: a crystal node', setup: `(() => { const G = game; G.hero.hasBall = true; G.enterRoom('well', null, true); G.step(0.5); T.talkAll(); })()`,
-    targets: [['node', `game.room.ballTargets.find((t) => !t.node.lit)`, `(tg) => tg.node.lit`]] },
+    // (SUITE-SWEEP-612: WELL-71 put the jammed bucket, the Tick's clasp and its body among the well's ball targets, with no
+    //  crystal node: only the crystals' targets are read here)
+    targets: [['node', `game.room.ballTargets.find((t) => t.node && !t.node.lit)`, `(tg) => tg.node.lit`]] },
   { name: 'ch2 Citadel: the Whispering Cliffs target', setup: START({ prologueDone: true, intro: true }) + `; game.flags.c1_task = true; if (game.room) game.exitRoom({ x: -60, z: -20 }, true); game.step(0.5)`,
     targets: [['the old target (the stones rise)', `game.world.target`, `(tg) => tg.hit`, { r: 7, spots: [0, 1, 2, 3, 4, 5].map((k) => (k - 2.5) * 0.4) }],
       ['the orchard valve (caged)', `game.world.valves.find((v) => v.kind === 'ball')`, `(tg) => tg.open`, { r: 7.5, spots: [-Math.PI / 2, -Math.PI / 2 + 0.2, -Math.PI / 2 - 0.2] }]] },

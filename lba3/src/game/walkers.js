@@ -531,6 +531,7 @@ export class Resident extends NPC {
       const x = s.x + ax * o + fx * f, z = s.z + az * o + fz * f;
       if (!this.bodyFree(x, z) || !this.slideFree(this.pos.x, this.pos.z, x, z)) continue;
       if (o || f) { const g = P.groundAt(x, z, gy + 0.5); if (Math.abs(g - gy) > 0.3 || P.blockedAt(x, z, g + 0.05, this.radius)) continue; }
+      if ((o || f) && this.W.useSpotNear?.(x, z)) continue;   // (and off a spot where Twinsen stands to use something: Pell got up from the terminal's seat onto the board's reading spot)
       return { x, z };
     }
     return null;
@@ -1037,7 +1038,8 @@ export class Resident extends NPC {
     if (last && (d < 0.35 || (d < 0.6 && this.stuckT > 0.7))) { this.arrived(s); return; }   // (held up a step short of its slot by a bench's edge or a bin: that is the stop)
     // (WALK-298: its stop is right by someone — the bench it walks to is taken, the sitter in front of it; another stands on
     //  its slot — and it can come no nearer: it stands where it is, as at its stop. Not at a door: it waits for the doorway)
-    if (N && last && this.heldT > (s.door ? 6 : W298.HOLD) && (d < W298.STOP_R || (this.heldTaken && d < W298.TAKEN_R))) { this.arrived(s, false, true); return; }
+    // (USESPOT-612: never where Twinsen stands to use something: Pell, her queue place taken, stood on the terminal's board spot)
+    if (N && last && this.heldT > (s.door ? 6 : W298.HOLD) && (d < W298.STOP_R || (this.heldTaken && d < W298.TAKEN_R)) && !(d > 0.35 && W.useSpotNear?.(this.pos.x, this.pos.z))) { this.arrived(s, false, true); return; }
     // it steers for a point a little way ahead on the route's own line (not for the corner itself): after a sidestep round
     // someone it comes back to the line the route was checked along, instead of cutting across whatever lies between
     const ax0 = this.wi > 0 ? path[this.wi - 1].x : this.walkFrom.x, az0 = this.wi > 0 ? path[this.wi - 1].z : this.walkFrom.z;

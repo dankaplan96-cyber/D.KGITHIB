@@ -21,6 +21,8 @@ import { Walkers } from './walkers.js';
 import { ZEELICH_SEATS } from './zeelich.js';
 import { ZED_RINGS, ZED_DOOR, CRAB_POT, FELIX_FISH, FELIX_SELL, ZED_COLORS, FELIX_COLORS } from './npcs179world.js';
 import { stopCut203 } from './clutter203.js';   // (CLUTTER-203's second pass: two stops at the well left out)
+import { DENSE512 } from './dense512.js';
+import { SIGNREAD612, UME612 } from './sweep612.js';   // (SUITE-SWEEP-612: Marda reads the lane's board where DENSE-512 put it)
 
 const A = (x0, z0, x1, z1) => Math.atan2(x1 - x0, z1 - z0);
 // Zeelich's benches (zeelich.js: stone ends, a plank seat at 0.5 m, a tiled back): the seat's top, the back's front face
@@ -192,7 +194,11 @@ export function citadelRoster(game) {
     // the porter: a crate from the quay's pile to the pile at the stall's end, and back empty (TOWN-LIFE-2: the crate he takes
     // comes off the quay's pile and stays on the stall's: townbusy.js; he used to pick it up from the bare harbour path)
     { id: 'marda', char: 'yorna', tint: '#ffffff', speed: 1.1, start: 1, color: '#e08a8a', stops: ok([
-      look('marda_sign', -52.6, 29.4, -50.5, 30, [4, 6]),
+      // (SUITE-SWEEP-612, ?signread612=old: DENSE-512 took away the HARBOUR pictogram post she read at (-50.5, 30) and
+      //  stood the lane's notice board at (-53.0, 29.6, turned 0.35), over her old spot: she stood inside the board.
+      //  She reads that board now (SIGNFACE-512: a face on both sides), 1 m behind it: its lane side is Tobb's breather
+      //  stop (-52.5, 31.0), 2.4 m from her here; tests/walkers.mjs)
+      DENSE512 && SIGNREAD612 ? look('marda_sign', -53.34, 28.66, -53.0, 29.6, [4, 6]) : look('marda_sign', -52.6, 29.4, -50.5, 30, [4, 6]),
       bench('marda_b1', -67.9, 28.4, [18, 26]),
       look('marda_mid', -82.0, 36.0, -90, 33, [5, 8], { act: 'rest' }),
       look('marda_gate', -95.8, 37.4, -102, 36, [6, 9]),
@@ -233,7 +239,10 @@ export function citadelRoster(game) {
     { id: 'ume', char: 'lharElder', tint: '#ffffff', speed: 0.75, start: 0, color: '#c8a0f0', stops: ok([
       bench('ume_b1', -34.6, 43.6, [30, 46]),
       look('ume_look', -41.0, 38.5, -44, 33, [6, 10]),
-      bench('ume_b2', -43.3, 43.4, [30, 46]),
+      // (SUITE-SWEEP-612, ?ume612=old: this bench by the lane's planter is Zed's and Brix's too since NPCS-179, and Pico's
+      //  round passes it: with her back (5.12) one stood up into the one standing by it, or slid onto the seat through
+      //  one walking past (tests/walk298.mjs, the town: 0.47 m). She keeps her other bench, her look and the pump)
+      ...(UME612 ? [] : [bench('ume_b2', -43.3, 43.4, [30, 46])]),
       look('ume_pump', -46.6, 56.4, -43, 64, [6, 10]),
     ]) },
   ];

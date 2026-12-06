@@ -19,7 +19,7 @@ export const steps = [
   ['the pipe joint pushed home', () => { const J = game.rooms.desert.pump.joint; const r = P.use(J.x, J.z, { kind: 'c4joint', run: true }); P.wait(1.5); P.settle(); return { ...r, pump: game.flags.c4_pump, fail: game.flags.c4_pump ? null : 'pump' }; }],
   ['Tarra trusts him', () => ({ ...P.talk('tarra', { run: true }), trust: game.flags.c4_trust, fail: game.flags.c4_trust ? null : 'trust' })],
   ['Hesk', () => ({ ...P.talk('hesk', { run: true }), ask: game.flags.c4_heskAsk })],
-  ['the rope from the pier', () => { const R = game.rooms.desert.rope; P.tap('F4'); const r = P.use(R.x, R.z, { run: false }); P.settle(); P.tap('F1');   // (PUZZLES-205, the default since 30.11: Doran sleeps on the coil; eased out in Discreet) return { ...r, rope: game.flags.c4_rope, fail: game.flags.c4_rope ? null : 'rope' }; }],
+  ['the rope from the pier', () => { const R = game.rooms.desert.rope; P.tap('F4'); const r = P.use(R.x, R.z, { run: false }); P.settle(); P.tap('F1'); return { ...r, rope: game.flags.c4_rope, fail: game.flags.c4_rope ? null : 'rope' }; }],   // (PUZZLES-205, the default since 30.11: Doran sleeps on the coil; eased out in Discreet)
   ['the sand-yacht to the camp', () => { const r = P.talk('hesk', { run: true }); P.settle(60); return { ...r, yacht: game.flags.c4_yacht, fail: game.flags.c4_yacht ? null : 'ride' }; }],
   ['Ilka', () => ({ ...P.talk('ilka', { run: true }), ilka: game.flags.c4_ilka, fail: game.flags.c4_ilka ? null : 'ilka' })],
   ['the notebook (in a sandstorm)', () => {
