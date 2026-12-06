@@ -43,12 +43,14 @@ export function buildChalkList(parent, x, y, z, ry) {
   const grp = holder(parent, x, y, z, ry, 'wave5 list'), k = new Kit(grp), wood = MAT.wood('dark');
   // (STUCK-282: one placed piece, legs, board and chalk face (k.at, k.mesh): the place scan read the face alone, hung
   //  72 cm up the board, as the list floating over the ground; it stands on the ground, as it always did)
-  k.at(0, 0, 0, 0, () => {
+  // (SIGNFACE-512: drawn by a named function, so the place scan and tests/signface512.mjs call the piece a chalk list)
+  const chalkList = (k) => {
     for (const s of [-1, 1]) k.add(rbox(0.06, 1.3, 0.06, 0.01), wood, s * 0.42, 0.65, -0.05, 0, { rx: 0.12 });
     k.add(rbox(0.04, 1.1, 0.04, 0.01), wood, 0, 0.55, 0.26, 0, { rx: -0.35 });
     k.add(rbox(0.98, 0.74, 0.04, 0.01), wood, 0, 1.05, -0.02, 0, { rx: 0.12 });
     k.mesh(plane(0.9, 0.66), new THREE.MeshStandardMaterial({ map: chalkTex(), roughness: 0.95 }), 0, 1.05, 0.005, 0, { rx: -0.12, cast: false });
-  });
+  };
+  k.at(0, 0, 0, 0, () => chalkList(k));
   k.flush();
   W5.list = { grp, x, z, y };
   return W5.list;

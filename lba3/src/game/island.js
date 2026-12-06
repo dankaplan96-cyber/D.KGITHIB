@@ -15,6 +15,7 @@ import { rockGeometry, treeGeometry } from './vegetation.js';
 import { buildHouse } from './architecture.js';
 import { cut203 } from './clutter203.js';   // (P203 CLUTTER-203, ?clutter203=1)
 import { PLACE325_OLD } from './place325.js';   // (PLACE-325: the depot's barrels and crates off its path; ?place325=old)
+import { loadDome118 } from './dome118.js';   // (ORDER-118: the west islet's top, the Dino-Fly's secret; ?dome209=1 only)
 import { P117, geo117 } from './props117.js';   // (ORDER-117: the harbour's net heap, benches and signposts rebuilt in Blender; ?props117=old: before)
 import { buildHarbourShed } from './harbourshed.js';
 import { mergeStatic } from '../engine/merge.js';
@@ -1286,7 +1287,7 @@ function hullGeometry({ L, B, D, sheer = 0.3, transom = 0.75, nu = 28, nv = 16, 
   return { geo: g, hb, top, dep };
 }
 
-function fishingBoat() {
+export function fishingBoat() {   // (exported for #68 stage 1: Port-Belooga's moored boats, principal68s1.js)
   const grp = new THREE.Group();
   const H0 = 0.62; // gunwale height above the water amidships
   const hull = cached('fishhull', () => hullGeometry({ L: 5.4, B: 2.0, D: 1.0, sheer: 0.32, transom: 0.7, t: 0.06,
@@ -3575,6 +3576,7 @@ function ringRound512(ro, ri, foot, top, tile, walls) {
 
 function buildOldPlaces(W, root) {
   buildWestIslet(W, root);
+  loadDome118(W, root);   // (ORDER-118: nothing without ?dome209=1)
   tunnelMouth(W, root, 'plateau', OLD_DOORS.plateau);
   plateauStair(W, root, OLD_DOORS.plateau);
   tunnelMouth(W, root, 'passageN', OLD_DOORS.passageN);

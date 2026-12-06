@@ -30,7 +30,7 @@ const old = new Map(A.defs.map((d) => [d.id, d])), ids = new Set(B.ids);
 const changed = B.defs.filter((d) => !ids.has(d.id) && old.has(d.id) && (old.get(d.id).char !== d.char || old.get(d.id).dress !== d.dress)).map((d) => `${d.id} ${old.get(d.id).char}/${old.get(d.id).dress} -> ${d.char}/${d.dress}`);
 check('A every other person keeps their look and dress', !changed.length, changed.slice(0, 8));
 const rec = B.defs.filter((d) => ids.has(d.id)).map((d) => ({ id: d.id, from: old.get(d.id)?.char, to: d.char, voice: B.voice[d.id] }));
-const raceOf = { zbee1: 'bee', zbee2: 'bee', zmole1_h: 'mole', zmole2_h: 'mole', ztri1: 'tri', ztri2: 'tri', sphero1: 'sphero', sphero2: 'sphero', farmerB_b: 'bunny', ilka: 'bunny', farmerC_b: 'grobo' };
+const raceOf = { zbee1: 'bee', zbee2: 'bee', zmole1_h: 'mole', zmole2_h: 'mole', ztri1: 'tri', ztri2: 'tri', sphero1: 'sphero', sphero2: 'sphero', farmerB_b: 'bunny', ilka: 'bunny', farmerC_b: 'grobo', arch1: 'arch', arch2: 'arch', arch3: 'arch', reed1: 'reed', reed2: 'reed', reed3: 'reed' };
 const bad = rec.filter((r) => r.from === r.to || raceOf[r.to] !== r.voice);
 check('B each recast resident in its new look, with its people\'s voice', rec.length === ids.size && !bad.length, { rec, bad });
 check('C the same people (ids and number)', A.defs.length === B.defs.length && A.defs.every((d) => B.defs.some((x) => x.id === d.id)), { old: A.defs.length, now: B.defs.length });

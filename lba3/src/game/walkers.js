@@ -50,6 +50,27 @@ const OTHERS_R = 6;                    // m: the residents a walker steers round
 const ORBIT = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('orbit') !== 'old'; } catch { return true; } })();
 const ORBIT_R = 2.2, ORBIT_T = 3;
 const _orbitOthers = [];
+// SITFIT-512 (tests/solidnpc.mjs's bench sit, FIX-TESTS 5.12): a broad sitter (a Grobo; a Rabbibunny since GIRTH512) sank
+// 2.6–3.3 cm into the seat. Its height on the seat came from the underside of the thighs between the legs only, and the
+// outer side of its hips and thighs, at the seat's front edge, hangs lower. Now every part of the body over the seat's
+// depth rests on it (the lowest point at each depth, the whole width: sitShape's profile). Only ever lifts the sitter, at
+// most 10 cm. ?sitfit=old: as before
+const SITFIT = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('sitfit') !== 'old'; } catch { return true; } })();
+const PROF_Z0 = -1.2, PROF_DZ = 0.01, PROF_N = 280;   // (the profile's bins along the way it faces, m from its feet's point)
+// SHAREBENCH-512 (tests/solidnpc.mjs's two minutes of the town, FIX-TESTS 5.12: Zed and Ume, Felix and Marda inside each
+// other at a bench). Two rounds that share a bench (Zed took Ume's and Felix Marda's in NPCS-179; Ume and Marda came back
+// on 29.11) meet there: one sits, the other stands by it. The sit's slide onto the seat and the stand's slide back to the
+// bench's slot moved the body without regard to anyone, so the sitter got up into the one standing at the slot, or sat
+// down through someone passing. Now it sits only with room on the way to the seat, and gets up to the slot, or a place
+// round it, once that is clear; it waits seated for one (at most a minute, then as before).
+// ?sharebench=old: as before
+const SPOTS = [[0, 0], [0.6, 0], [-0.6, 0], [0, 0.5], [0.6, 0.5], [-0.6, 0.5], [1.1, 0], [-1.1, 0], [1.1, 0.5], [-1.1, 0.5], [1.6, 0], [-1.6, 0], [1.6, 0.5], [-1.6, 0.5]];   // (along the bench, further out: m from the slot)
+const SHARE = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('sharebench') !== 'old'; } catch { return true; } })();
+// GAVE-512 (tests/solidnpc.mjs's shared bench, FIX-TESTS 5.12: Brix stood by his lane-top bench for good). A stop it
+// could not get to once (no route, or none in time: arrivedElsewhere) was had where it stood, and the stand-in, without
+// its bench, door or pair, took the stop's place in the round for the rest of the session: Brix never sat on that bench
+// again. Now the stand-in is for that visit only; the round gets its stop back as it leaves. ?gave512=old: as before
+const GAVE = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('gave512') !== 'old'; } catch { return true; } })();
 const hashId = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; };
 const A = (x0, z0, x1, z1) => Math.atan2(x1 - x0, z1 - z0);
 // (P36, the user 15.11, with a picture of the square: "people still walk in slow motion". GAIT-CADENCE (v60) gave a slow
@@ -404,7 +425,7 @@ export class Resident extends NPC {
     this.gestT = 1 + this.rnd() * 2;
     if (!stageOk(s, this.W.stage)) this.tmr = Math.min(this.tmr, 0.5 + this.rnd() * 3);   // (it walked here before the town changed: no point staying)
     if (s.pair) { this.st = 'pairwait'; this.waitT = 0; this.W.pair(s.pair).ready.add(this.def.id); this.note('wait for ' + s.pair); return; }
-    if (s.seat && this.canSit() && !this.benchTaken(s.seat) && !far) { this.sitDown(s, instant); return; }
+    if (s.seat && this.canSit() && !this.benchTaken(s.seat) && !far && this.roomToSit(s)) { this.sitDown(s, instant); return; }
     if (s.door) { this.st = 'knock'; this.tmr = instant ? 0.2 : 0.9; this.angle = this.targetAngle = s.a; this.kGo = instant ? 0 : undefined; this.kIn = 1.1; return; }
     this.st = 'dwell';
     if (s.seat) this.targetAngle = s.seat.a;   // (one who cannot sit stands by the bench, looking where a sitter would)
@@ -420,6 +441,7 @@ export class Resident extends NPC {
     this.wkTry = false;
     // what it picks up here it carries on from here
     if (s.carry !== undefined) this.carrySet(s.carry);
+    if (GAVE && s._gave && s._orig && this.stops[this.ri] === s) this.stops[this.ri] = s._orig;   // (GAVE-512: the stop back in its round)
     const i = this.nextIndex(this.ri), nxt = this.stops[i];
     this.ri = i;
     // (P36: a stop put in for once — the well's gathering, townplay.js wellJoy — is taken out of the round as it is left)
@@ -459,7 +481,13 @@ export class Resident extends NPC {
     // (0.07 m clear of the backrest: hair hanging down the back swings with the head as it dozes and looks about)
     const zl = Math.max(sp.back + 0.07 - sh.back, sp.front + 0.015 - sh.shin);
     const y0 = this.game.physics.groundAt(s.x, s.z, this.groundHint(s.x, s.z));   // (the ground in front of the bench: the bench's own collider must not count)
-    return { x: seat.x + sx * zl, z: seat.z + sz * zl, y0, y1: y0 + sp.seatY + 0.008 - sh.bottom };
+    // (SITFIT-512: the lowest part of the body anywhere over the seat's depth, not only between the legs)
+    let bottom = sh.bottom;
+    if (SITFIT && sh.prof) {
+      const b0 = Math.max(0, Math.floor((sp.back - zl - PROF_Z0) / PROF_DZ)), b1 = Math.min(PROF_N - 1, Math.floor((sp.front - zl - PROF_Z0) / PROF_DZ));
+      for (let b = b0; b <= b1; b++) bottom = Math.min(bottom, sh.prof[b]);
+    }
+    return { x: seat.x + sx * zl, z: seat.z + sz * zl, y0, y1: y0 + sp.seatY + 0.008 - bottom, bottom };
   }
   // an Esmer's body is one robe from the shoulders to the ground (rig.robeLegs, no hips to bend): it cannot sit on a
   // bench without the robe going through the seat, so at a bench stop it stands by the bench instead
@@ -471,14 +499,41 @@ export class Resident extends NPC {
   sitDown(s, instant) {
     this.st = 'sitin';
     const p = this.seatPose(s);
-    this.sit = { from: { x: this.pos.x, z: this.pos.z }, to: { x: p.x, z: p.z }, t: 0, dur: instant ? 0.001 : 0.8, a: s.seat.a, ya: p.y0, yb: p.y1, y: p.y1, down: true, seat: s.seat };
+    this.sit = { from: { x: this.pos.x, z: this.pos.z }, to: { x: p.x, z: p.z }, t: 0, dur: instant ? 0.001 : 0.8, a: s.seat.a, ya: p.y0, yb: p.y1, y: p.y1, down: true, seat: s.seat, bottom: p.bottom };
     if (instant) this.angle = this.targetAngle = s.seat.a;
     this.note('sit');
   }
-  standUp(s) {
-    this.st = 'sitout';
-    const y0 = this.game.physics.groundAt(s.x, s.z, this.groundHint(s.x, s.z));
-    this.sit = { from: { x: this.pos.x, z: this.pos.z }, to: { x: s.x, z: s.z }, t: 0, dur: 0.8, a: s.a != null ? s.a : null, ya: this.pos.y, yb: y0, y: this.pos.y, down: false };
+  standUp(s, to = s) {
+    this.st = 'sitout'; this.benchWait = 0;
+    const y0 = this.game.physics.groundAt(to.x, to.z, this.groundHint(to.x, to.z));
+    this.sit = { from: { x: this.pos.x, z: this.pos.z }, to: { x: to.x, z: to.z }, t: 0, dur: 0.8, a: s.a != null ? s.a : null, ya: this.pos.y, yb: y0, y: this.pos.y, down: false };
+  }
+  // SHAREBENCH-512: nobody where its place on the seat is, nor near the slide there from where it stands
+  roomToSit(s) {
+    if (!SHARE) return true;
+    const p = this.seatPose(s);
+    return this.bodyFree(p.x, p.z) && this.slideFree(this.pos.x, this.pos.z, p.x, p.z);
+  }
+  // SHAREBENCH-512: a slide from (x0, z0) to (x1, z1) passes nobody closer than 0.85 of the two girths (a brush, no more)
+  slideFree(x0, z0, x1, z1) {
+    const me = this.bodyR || 0.45, W = this.W, h = this.game.hero, dx = x1 - x0, dz = z1 - z0, L2 = dx * dx + dz * dz || 1e-9;
+    const near = (b, R) => { const k = clamp(((b.pos.x - x0) * dx + (b.pos.z - z0) * dz) / L2, 0, 1); return Math.hypot(x0 + dx * k - b.pos.x, z0 + dz * k - b.pos.z) < (me + R) * 0.85; };
+    if (near(h, h.radius)) return false;
+    for (const n of W.statics) if (near(n, n.bodyR ?? n.radius ?? 0.45)) return false;
+    for (const r of W.res) if (r !== this && r.present && !r.away && !r.inside && near(r, r.bodyR ?? 0.45)) return false;
+    return true;
+  }
+  // SHAREBENCH-512: where it gets up to: the bench's slot, else the nearest free place round it (along the bench up to
+  // 1.6 m to either side, or half a metre further out), clear of everyone, of bricks and on its ground; null: none yet
+  standSpot(s) {
+    const P = this.game.physics, a = s.seat.a, ax = Math.cos(a), az = -Math.sin(a), fx = Math.sin(a), fz = Math.cos(a), gy = this.sit?.ya ?? this.pos.y;
+    for (const [o, f] of SPOTS) {
+      const x = s.x + ax * o + fx * f, z = s.z + az * o + fz * f;
+      if (!this.bodyFree(x, z) || !this.slideFree(this.pos.x, this.pos.z, x, z)) continue;
+      if (o || f) { const g = P.groundAt(x, z, gy + 0.5); if (Math.abs(g - gy) > 0.3 || P.blockedAt(x, z, g + 0.05, this.radius)) continue; }
+      return { x, z };
+    }
+    return null;
   }
   // the coat's back and side panels lie on the seat under it (the rig's sit pose leaves the back panel hanging straight
   // down from the waist, through the seat): after the rig's own pose, every frame it sits
@@ -518,6 +573,24 @@ export class Resident extends NPC {
     if (back > 8) back = hip.z - 0.15;
     if (shin > 8) shin = knee.z - 0.08;
     sh = { bottom: bottom * sc, back: back * sc, shin: shin * sc, foot: foot * sc, knee: knee.z * sc };
+    // (SITFIT-512: the lowest point at each depth, the whole width, down to 10 cm under the thighs: seatPose rests the
+    //  part of it over the seat on the seat. The legs hanging in front of the seat lie further down and are left out)
+    //  (every vertex, not the sample above: the lowest are a few at the outer thigh, which a sample misses; once per body)
+    if (SITFIT) {
+      const prof = (sh.prof = new Float32Array(PROF_N).fill(9)), lo = bottom - 0.1 / sc;
+      root.traverse((o) => {
+        if (!o.isMesh || !o.visible || !o.geometry?.attributes?.position) return;
+        let c = o; while (c && c !== root) { if (c === this.carryMesh) return; c = c.parent; }
+        const pa = o.geometry.attributes.position;
+        _m4b.multiplyMatrices(inv, o.matrixWorld);
+        for (let i = 0; i < pa.count; i++) {
+          _v1.fromBufferAttribute(pa, i); if (o.isSkinnedMesh) o.applyBoneTransform(i, _v1); _v1.applyMatrix4(_m4b);
+          if (_v1.y < lo) continue;
+          const b = Math.floor((_v1.z * sc - PROF_Z0) / PROF_DZ);
+          if (b >= 0 && b < PROF_N && _v1.y * sc < prof[b]) prof[b] = _v1.y * sc;
+        }
+      });
+    }
     SIT_SHAPES.set(key, sh);
     rig.play(anim); for (let i = 0; i < 8; i++) rig.update(0.5, 0);
     // (CPU-WALK: the matrices put back too. The measure above left every part's matrix in the sit pose; the pose put back
@@ -682,7 +755,8 @@ export class Resident extends NPC {
     const root = this.rig.root, hand = this.rig.j?.armR?.hand;
     if (seated && m.parent !== root) {
       const sh = this.sitShape(), sc = root.scale.x, drop = CARRY_DROP[this.carrying] ?? 0.25;
-      root.add(m); m.position.set(-Math.max(0.45, (this.bodyR || 0.45) + 0.1) / sc, sh.bottom / sc + drop, (sh.back + 0.22) / sc); m.rotation.set(0, 0, 0);
+      // (SITFIT-512: on the seat where this sit put the body's lowest point, so a sitter lifted onto the seat leaves it there)
+      root.add(m); m.position.set(-Math.max(0.45, (this.bodyR || 0.45) + 0.1) / sc, (this.sit?.bottom ?? sh.bottom) / sc + drop, (sh.back + 0.22) / sc); m.rotation.set(0, 0, 0);
     } else if (!seated && hand && m.parent !== hand) {
       hand.add(m); m.position.set(0, this.carrying === 'sack' ? 0.1 : 0, this.carrying === 'sack' ? -0.02 : 0);
     }
@@ -890,7 +964,15 @@ export class Resident extends NPC {
   seatedTick(dt, s) {
     this.tmr -= dt;
     this.animate('sit', dt, 0);
-    if (this.tmr <= 0) this.standUp(s);
+    if (this.tmr > 0) return;
+    // (SHAREBENCH-512: up only where there is room; it looks again every half second. One standing by the bench stays its
+    //  stop's time, up to 40 s: after a minute it gets up as before, so nobody who never moves keeps it seated for good)
+    if (SHARE && (this.benchWait ?? 0) < 60) {
+      const to = this.standSpot(s);
+      if (!to) { this.tmr = 0.5; this.benchWait = (this.benchWait ?? 0) + 0.5; return; }
+      this.standUp(s, to); return;
+    }
+    this.standUp(s);
   }
   arrivedAfterStand() {
     this.angle = this.targetAngle = this.angle;
@@ -926,7 +1008,7 @@ export class Resident extends NPC {
   //  Tavi, given up on the shelf behind the café's counter, stood with his back to it — interior-life, 22.11)
   arrivedElsewhere() {
     const s = this.stop;
-    this.st = 'dwell'; this.tmr = 2 + this.rnd() * 3; this.stops[this.ri] = { ...s, seat: null, door: null, pair: null, act: 'idle', _gave: true, slotless: true };
+    this.st = 'dwell'; this.tmr = 2 + this.rnd() * 3; this.stops[this.ri] = { ...s, seat: null, door: null, pair: null, act: 'idle', _gave: true, slotless: true, _orig: s._orig || s };
     this.path = null; this.job = null; this.wk = undefined;
     this.arrivedAt = this.game.time;
     const a = s.seat ? s.seat.a : s.a; if (a != null) this.targetAngle = a;
@@ -1248,7 +1330,7 @@ export class Resident extends NPC {
 }
 const _others = [];
 const CARRY_DROP = { basket: 0.235, crate: 0.335, can: 0.25, sack: 0.37, case: 0.35 };   // (from the item's hand point down to its base)
-const SIT_SHAPES = new Map(), _m4 = new THREE.Matrix4(), _v1 = new THREE.Vector3();
+const SIT_SHAPES = new Map(), _m4 = new THREE.Matrix4(), _m4b = new THREE.Matrix4(), _v1 = new THREE.Vector3();
 // the red slatted bench (town.js, island.js): the seat's top over its feet, the backrest's front face and the seat's
 // front edge along the way the sitter faces (m, from the bench's middle); other benches give their own (seat.spec)
 export const BENCH_RED = { seatY: 0.485, back: -0.25, front: 0.225 };

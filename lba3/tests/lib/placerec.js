@@ -16,15 +16,38 @@
     return f;
   };
   R.close = (kit, f) => { const i = R.stack.lastIndexOf(f); if (i >= 0) R.stack.splice(i, 1); };
-  R.add = (kit, geo, m) => {
+  // SIGNFACE-512: the faces of a part that carry a picture (a texture map): a flat part (a plane, a label, a shape, two planes
+  // back to back: every normal along its own z) with a mapped material, or the mapped faces of a box drawn with one
+  // material per face (BoxGeometry's groups: +x, -x, +y, -y, +z, -z). Normals in the part's own frame; null: none.
+  const BOXN = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
+  R.textFaces = (geo, mat) => {
+    if (!geo || !mat) return null;
+    if (Array.isArray(mat)) {
+      if (geo.type !== 'BoxGeometry' || !geo.groups?.length) return null;
+      const out = []; for (const g of geo.groups) if (mat[g.materialIndex]?.map && BOXN[g.materialIndex]) out.push(BOXN[g.materialIndex]);
+      return out.length ? out : null;
+    }
+    if (!mat.map) return null;
+    if (!geo.boundingBox) geo.computeBoundingBox();
+    const b = geo.boundingBox; if (!b) return null;
+    if (b.max.x - b.min.x <= 0.08 || b.max.y - b.min.y <= 0.05) return null;
+    // (flat faces only: every normal along its own z; a face either way, or both: two planes back to back in one geometry)
+    const N = geo.attributes.normal;
+    if (!N) return b.max.z - b.min.z < 0.004 ? [[0, 0, 1]] : null;
+    let fw = false, bw = false;
+    for (let i = 0; i < N.count; i++) { const z = N.getZ(i); if (z > 0.99) fw = true; else if (z < -0.99) bw = true; else return null; }
+    return fw && bw ? [[0, 0, 1], [0, 0, -1]] : fw ? [[0, 0, 1]] : bw ? [[0, 0, -1]] : null;
+  };
+  R.add = (kit, geo, m, mat) => {
     if (!geo.boundingBox) geo.computeBoundingBox();
     const b = geo.boundingBox; if (!b || !Number.isFinite(b.min.x)) return;
     // the part itself (its box and its matrix in the Kit's group), kept by the innermost piece open on this Kit; a part
     // drawn outside any piece (a room's own walls, floors, partitions) is kept as loose
     R.geos.add(geo);
-    const part = [m.clone(), b.min.x, b.min.y, b.min.z, b.max.x, b.max.y, b.max.z];
+    // (POLE-512: the geometry itself at index 8, for tests/lib/polecover.js's rays; never serialised)
+    const part = [m.clone(), b.min.x, b.min.y, b.min.z, b.max.x, b.max.y, b.max.z, R.textFaces(geo, mat), geo];
     let host = null; for (let i = R.stack.length - 1; i >= 0; i--) if (R.stack[i].kit === kit) { host = R.stack[i]; break; }
-    if (host) host.parts.push(part); else { R.loose.push([kit, part]); return; }
+    if (host) host.parts.push(part); else { R.loose.push(R.kitSites ? [kit, part, R.site(R.callers())] : [kit, part]); return; }
     for (const f of R.stack) {
       if (f.kit !== kit) continue;
       if (!f.inv) f.inv = f.M.clone().invert();
@@ -54,7 +77,7 @@
   //  'pole' — keeps its own name)
   let tag = null; R.tagN = 0; R.tagFn = null;
   Object.defineProperty(R, 'tag', { get: () => tag, set: (v) => { tag = v; const fr = R.callers(); R.tagFn = fr[2]?.fn || null; } });   // (fr: this setter, placeTag, the builder)
-  R.bparts = []; R.mergedParts = []; R.sites = new WeakMap(); R.built = new WeakSet(); R.off = false;
+  R.bparts = []; R.mergedParts = []; R.sites = new WeakMap(); R.parents = new WeakMap(); R.built = new WeakSet(); R.off = false;
   const FRAME = /at (?:(?:async )?([\w$.<>\[\] ]+?) \()?(?:https?:\/\/[^/]+)?\/?([^():]*?)([\w.-]+\.m?js):(\d+):\d+\)?$/;
   R.callers = () => {
     const out = [];
@@ -90,6 +113,7 @@
     const add = T.Object3D.prototype.add;
     T.Object3D.prototype.add = function (...objs) {
       if (!R.off) for (const o of objs) {
+        if (o && !o.isMesh) R.parents.set(o, this);   // (SIGNFACE-512: a group's parent, for a group a merge empties and drops)
         if (!o || !o.isMesh || R.sites.has(o)) continue;
         // (the first frames: this wrapper and the game's own wrap of add, engine/drawcull.js)
         const fr = R.callers(); while (fr[0] && (/(^|\.)add$/.test(fr[0].fn) || /^(placerec|drawcull)\.js$/.test(fr[0].file))) fr.shift();

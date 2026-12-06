@@ -1691,3 +1691,63 @@ the reed people in the Water Gardens), behind a switch, and add both to the PEOP
 - triangles per model.
 
 **Paste line for the user:** "תעשה git pull ובצע את הוראה 121 מ־CLOUD_ORDERS.md (שני העמים החדשים של בליסטרה, עבודת בלנדר). אל תריץ מדידות, ולא כשאני משחק במחשב."
+
+## 6.12.2026: merged and approved (the user, 6.12: "take everything the local agent did, it is all approved, and give it follow-up tasks")
+
+Merged into `ccr-c1c2c4b9-dep6ed` (6.12 morning): ORDER-118 (the slate islet's art, still behind `?dome209=1`), ORDER-119
+(Principal Island's people, `?people119=old`), R1.13 (tutor-targets), TRAILER-1, FACE-ACT-2 (Vesk's face in one piece,
+directed beats), FACE-CAST (the recurring cast's faces, the Grobos' trunk, ears and brows), ORDER-121 (the arch dwellers and
+the reed people). Two conflicts were resolved by hand: `rig.js` keeps `FACES.skeptical` lid 0.85 (a later fix on the branch)
+with FACE-ACT-2's `FACES.concerned`, and both the GROBO block and ORDER-121's ARCH/REED block; `skeletons.json` takes the new
+entries (p68*, arch1-3, reed1-3). The cloud wires ORDER-121's peoples into Ballastra (5-6 of the 17 people each, behind a
+switch, PEOPLES guard) and ORDER-118's gameplay; you do not.
+
+Next, **122** (123 withdrawn). Blender only: no measurements, no benchmarks, and never while the user is
+playing on the machine.
+
+### The split (the user, 6.12: "divide the work between you and the local agent so there is no overlap: he does everything to do with Blender locally, characters above all")
+- **The local agent (Blender):** every model made or changed in Blender: characters first (bodies, clothes, faces and
+  their expressions, hands, weights, the characters' own props), then props and pieces of the world built in Blender.
+  The exports, turntables, pose strips and expression sheets that show them.
+- **The cloud (code):** placing and wiring everything in the game (the cast tables, rounds, switches, the islands' and
+  towns' layouts built from the existing kit), story and text, tests, fixes from the testers, the releases.
+- **No overlap:** the cloud does not model, re-mesh or re-weight characters, and builds no new geometry for something
+  ordered from you; it places existing pieces as stand-ins until yours arrive, and swaps them in after the user's
+  approval. You do not edit the game's code beyond a model's LOOKS entry, its loader list and its expressions (rig.js
+  VERSIONS for your own characters); if a test the cloud runs fails on your model (as face-attach did for Baldino's
+  pleased face, 6.12: the cloud softened it to smile 0.85, wide 1.0), the cloud tells you here and you fix it in the model.
+- Each side writes what it is doing here before it starts, so the other knows.
+
+### ORDER-122: Principal Island: characters first, then its kit (#68; still off by default)
+The plan: `docs/lba-maturity/PRINCIPAL-68-PLAN.he.md` ("האנשים" and "האומנות"). The cloud is building the island's stages
+(stage 1, the houses, merged; stage 2, the streets, gardens, rooms and night, under way with the existing Citadel props
+as stand-ins). **Do not place anything in the island's layout** (`src/game/principal68*.js`): export and show.
+
+**A. Characters (first), at the level of ORDER-121** (faces that act on the five emotions, ball hands per HANDS-292, the
+wrist and neck joined, weights that hold in every animation, at most 3,900 triangles, loaded on demand with the island's
+people, a LOOKS entry each):
+1. **The tavern keeper** (the plan's third new person; Merrow and Brannoc came in ORDER-119): an existing people's body
+   (a Quetch or a Grobo, your call), an apron, rolled sleeves, a cloth over the shoulder.
+2. **Brannoc's apprentice** (from chapter 11, the plan's table): young, a leather apron too small for him, a key on a cord.
+3. **The ferry captain:** weathered, a cap and a heavy coat, a coil of rope at the belt.
+4. Then, from the plan's 18-20 people, any that read as the same body in another colour beside each other on the island
+   (the cloud will list them here after stage 3's first pictures); until then, none.
+
+**B. The kit (after A):**
+- **The library inside:** a full bookshelf (two widths), a reading table with a lamp and open books, a reading chair, a
+  ladder for the high shelves, a bedroll and a blanket pile, a card catalogue chest.
+- **The tavern:** a bar counter with bottles behind it, a round table with stools, a hearth with a pot, a barrel tap.
+- **The pier:** a rowing boat and a small sailing boat (static), a net rack, a life ring on a post, a fish stall with its
+  awning, the harbour office's painted door (a door leaf only).
+- **The HQ:** an iron gate (two leaves and posts), the chimney's pipe run, a sealed hatch, and the pressure-valve panel
+  for the inner room (three valves and three gauges on one board; the cloud wires the puzzle).
+Rules for the kit: the Citadel kit's language (`props117.js` and ORDER-117 are the model); one material per kind and
+vertex colours with the soft AO, so the cloud can merge them; under 600 triangles a piece (a shelf with books under 900,
+a boat under 800); colliders as boxes in the export's userData, as `props117.js` reads them.
+
+**Report** `docs/lba-maturity/P68-KIT-122.md`: each character in front, side and three-quarter views, the five faces and a
+pose strip, beside Twinsen at the same scale; a contact sheet of the kit beside Twinsen; triangles per model.
+
+### ORDER-123: withdrawn (the user, 6.12: "no need for recording"): no trailer cut for now.
+
+**Paste line for the user:** "תעשה git pull, קרא את החלוקה (The split) ובצע את הוראה 122 מ־CLOUD_ORDERS.md: קודם הדמויות, אחר כך החפצים (עבודת בלנדר בלבד). אל תריץ מדידות, ולא כשאני משחק במחשב."

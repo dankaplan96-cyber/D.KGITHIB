@@ -47,6 +47,7 @@ function makerOf(site) {
   return { name, key: `${m.fn}@${m.file}|${caller.file}:${caller.line}`, short: `${m.fn}@${m.file}:${m.line} < ${caller.fn || '?'}@${caller.file}:${caller.line}` };
 }
 
+PLACE.makerOf = (site) => makerOf(site);   // (POLE-512: tests/lib/polecover.js names its parts the same way)
 PLACE.collectOut = async (ids) => {
   const REC = globalThis.__PLACE_REC; REC.off = true;
   G.scene.updateMatrixWorld(true);
@@ -58,6 +59,8 @@ PLACE.collectOut = async (ids) => {
   const skipped = {};
   const skip = (id, why) => { const k = id + ':' + why; skipped[k] = (skipped[k] || 0) + 1; };
   const textN = (geo, mat, e) => (mat?.map && geo?.type === 'PlaneGeometry' ? [r3(e[8] / (Math.hypot(e[8], e[10]) || 1)), r3(e[10] / (Math.hypot(e[8], e[10]) || 1)), mat.map.isCanvasTexture ? 1 : 0] : null);
+  // (SIGNFACE-512: every pictured face of a part, its world normal on the ground plane: placerec.js textFaces)
+  const tfaces = (geo, mat, e) => { const ns = REC.textFaces?.(geo, mat); return ns && PLACE.textN ? PLACE.textN(e, ns) : null; };
   const push = (id, mk, tag, w, extra = {}) => {
     // (a tag names the builder's own inline pieces; a prop function it calls keeps its own name)
     const own = tag && (!tag.fn || mk.key.startsWith(tag.fn + '@'));
@@ -72,14 +75,14 @@ PLACE.collectOut = async (ids) => {
     if (!shown(p.parent)) { skip(id, 'hidden batch'); continue; }
     const mk = makerOf(p.site); if (!mk) continue; if (mk.skip) { skip(id, mk.skip); continue; }
     M.multiplyMatrices(p.parent.matrixWorld, p.m);
-    push(id, mk, p.tag, wpart(M.elements, p.box), { nrm: textN(p.geo, p.mat, M.elements), src: 'batch' });
+    push(id, mk, p.tag, wpart(M.elements, p.box), { nrm: textN(p.geo, p.mat, M.elements), tn: tfaces(p.geo, p.mat, M.elements), src: 'batch' });
   }
   // 2. meshes merged by mergeStatic
   for (const p of REC.mergedParts) {
     const id = areaOf(p.root); if (!id) continue;
     if (!p.vis || !shown(p.root)) { skip(id, 'hidden merged'); continue; }
     const mk = makerOf(p.site); if (!mk) { skip(id, 'no site'); continue; } if (mk.skip) { skip(id, mk.skip); continue; }
-    push(id, mk, p.tag, wpart(p.m.elements, p.box), { nrm: textN(p.geo, p.mat, p.m.elements), src: 'merged' });
+    push(id, mk, p.tag, wpart(p.m.elements, p.box), { nrm: textN(p.geo, p.mat, p.m.elements), tn: tfaces(p.geo, p.mat, p.m.elements), src: 'merged' });
   }
   // 3. what is still in the scene: meshes (not a merge's output, not Kit's), instances
   const B = new REC.T.Box3(), IM = new REC.T.Matrix4();
@@ -112,7 +115,7 @@ PLACE.collectOut = async (ids) => {
         }
         return;
       }
-      push(id, mk, s.tag, wpart(o.matrixWorld.elements, box), { nrm: textN(g, o.material, o.matrixWorld.elements), src: 'mesh' });
+      push(id, mk, s.tag, wpart(o.matrixWorld.elements, box), { nrm: textN(g, o.material, o.matrixWorld.elements), tn: tfaces(g, o.material, o.matrixWorld.elements), src: 'mesh' });
     });
   }
   // 4. group: one key, touching boxes (union-find on a 2 m grid); each instance its own piece
@@ -183,7 +186,7 @@ PLACE.collectOut = async (ids) => {
       const g = pts.map(([x, z]) => { const v = groundUnder(x, z, y0 + 0.1); return Number.isFinite(v) ? r3(v) : null; });
       const isVeg = veg.test(first.name) || veg.test((first.inst || '').split('#')[0]);
       const P = { i: n++, name: first.name, maker: first.maker, inst: first.inst || null, veg: isVeg,
-        parts: ps.slice(0, 120).map((p) => [p.h, p.y0, p.y1, p.nrm || null]), hull: all, y0: r3(y0), y1: r3(y1), mid: [r3(mx), r3(mz)], g, np: ps.length };
+        parts: ps.slice(0, 120).map((p) => (p.tn ? [p.h, p.y0, p.y1, p.nrm || null, p.tn] : [p.h, p.y0, p.y1, p.nrm || null])), hull: all, y0: r3(y0), y1: r3(y1), mid: [r3(mx), r3(mz)], g, np: ps.length };
       if (id === 'citadel' && W?.pathDist) {
         P.path = r3(Math.min(...[[mx, mz], ...all].map(([x, z]) => W.pathDist(x, z))));
         // (a sign: which way its path is, the nearest point of a path's centre line within 4 m)

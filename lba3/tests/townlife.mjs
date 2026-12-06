@@ -77,7 +77,7 @@ const a3 = await ev(() => { const L = game.world.life, f = game.flags, h = game.
   const round = {}; for (const [n, dx, dz] of [['north', 0.1, -1.15], ['north-east', 1.0, -0.95], ['south', 0.2, 1.2], ['south-west', -1.0, 0.9], ['trough side', 1.0, 1.1]]) { P.go(L.pump.x + dx, L.pump.z + dz, { tol: 0.25, maxT: 20 }); P.face(L.pump.x, L.pump.z); round[n] = P.target()?.label || null; }
   // between Bram and the pump: facing the pump it is the pump (Bram at his back), turned round it is Bram (FIX-PUMP-N)
   const bramN = game.npcs.find((n) => n.def.id === 'bram'); P.go(L.pump.x + 0.25, L.pump.z - 1.35, { tol: 0.1, maxT: 20 });
-  P.face(L.pump.x, L.pump.z); const between = { pump: P.target()?.label, dBram: +Math.hypot(bramN.pos.x - h.pos.x, bramN.pos.z - h.pos.z).toFixed(2) };
+  P.face(L.pump.x, L.pump.z); const between = { pump: P.target()?.label, dBram: +Math.hypot(bramN.pos.x - h.pos.x, bramN.pos.z - h.pos.z).toFixed(2), R: +(h.radius + (bramN.bodyR ?? 0)).toFixed(2) };
   P.face(bramN.pos.x, bramN.pos.z); between.bram = P.target()?.label;
   // three strokes by hand (E), from the trough side, the lane to the south and the north, measured frame by frame:
   // he walks round to the grip at walking pace through nothing solid, and his hands are on the grip in every frame
@@ -113,7 +113,10 @@ const a3 = await ev(() => { const L = game.world.life, f = game.flags, h = game.
 });
 check('the boat box has the pliers; the pin comes out; three strokes and the pump runs (INPUT)', a3.pliers && a3.pin && a3.pump && a3.water && a3.pumpOK, { ...a3, runs: a3.runs.map((r) => ({ ...r, gap: undefined })) });
 check('with the pin out the pump answers from the trough side where the pin came out, and from round it (REV-TY-3 N3)', a3.afterPin === 'p_pump' && Object.values(a3.round).every((l) => l === 'p_pump'), { afterPin: a3.afterPin, round: a3.round });
-check('between Bram and the pump, facing the pump at arm\'s length gives the pump with Bram just behind him; turned round, Bram (FIX-PUMP-N)', a3.between.pump === 'p_pump' && a3.between.bram === 'p_talk' && a3.between.dBram < 1.2, a3.between);
+// (SOLID-NPC, the user 29.10: Twinsen is kept out of every person's body, Hero.keepApart — Bram, a broad Grobo, 0.74 m,
+//  and Twinsen's 0.4: the point asked for, 0.93 m from Bram, is inside that and he stops at its edge. "Just behind him" is
+//  as close as Bram's body lets him: within 0.25 m of it — it was a flat 1.2 m from before SOLID-NPC)
+check('between Bram and the pump, facing the pump at arm\'s length gives the pump with Bram just behind him; turned round, Bram (FIX-PUMP-N)', a3.between.pump === 'p_pump' && a3.between.bram === 'p_talk' && a3.between.dBram < a3.between.R + 0.25, a3.between);
 for (const r of a3.runs) console.log(`  stroke from ${r.n}: prompt ${r.from} m from the grip, walk ≤ ${r.maxV} m/s, ${r.frames} stroke frames, hands to grip first ${r.first} last ${r.last} max ${r.maxGap} m, handle lifted ${r.lift} and pushed down ${r.swing} rad`);
 check('asked from the trough side, the lane or the north, he walks round to the grip at walking pace (≤ 2.5 m/s) through nothing solid, and works it standing at the grip, clear of the plinth (REV-TY-3 N2)', a3.runs.length === 3 && a3.runs.every((r) => r.label === 'p_pump' && r.counted === 1 && r.maxV <= 2.5 && r.solid === 0 && r.at && r.at.d < 0.05 && r.at.fromPump > 1.2), a3.runs.map((r) => ({ ...r, gap: undefined })));
 check('his hands stay on the handle\'s grip through the whole stroke, first and last frames included (< 0.15 m); the handle is lifted and pushed down (REV-TY-1 D7)', a3.runs.every((r) => r.frames >= 40 && r.maxGap < 0.15 && r.swing > 0.2 && r.lift < -0.3), a3.runs.map((r) => ({ n: r.n, frames: r.frames, maxGap: r.maxGap, swing: r.swing, gap: r.gap.filter((g, i) => i < 4 || i > r.gap.length - 5) })));
@@ -333,7 +336,13 @@ const gl = await ev(() => { const G = game, B = G.world.busy, F = B.flocks[0], h
   const m0 = F.body.instanceMatrix.version; G.step(5); return { up, down, dist, still: F.body.instanceMatrix.version === m0, walked, state, from: [st.x, st.z].map((u) => +u.toFixed(1)) }; });
 check('the harbour\'s gulls take off as he walks up to them and come down again within half a minute; far off they keep still (no work)', gl.up >= 1 && gl.down === 0 && gl.still, gl);
 // interrupted: a bubble goes as he goes indoors; heads he turned are let go
-const intr = await ev(() => { const G = game, B = G.world.busy; const r = G.walkers.res.find((x) => x.present && !x.away && !x.inside && Math.abs(x.pos.x) < 200);
+// (NPCS-179: the first resident could be Felix at his rod on the quay's south edge, and 2.5 m before him is the sea: he
+//  was put in the water 5 m below, the bubble over Felix out of the view. A resident with walkable ground 2.5 m before it,
+//  at its own level and clear of bricks and doors)
+const intr = await ev(() => { const G = game, B = G.world.busy, PH = G.physics;
+  const before = (x) => ({ x: x.pos.x + Math.sin(x.angle) * 2.5, z: x.pos.z + Math.cos(x.angle) * 2.5 });
+  const r = G.walkers.res.find((x) => { if (!x.present || x.away || x.inside || Math.abs(x.pos.x) >= 200) return false; const p = before(x), y = PH.groundAt(p.x, p.z, x.pos.y + 0.5);
+    return Math.abs(y - x.pos.y) < 0.4 && !PH.blockedAt(p.x, p.z, y + 0.05, 0.45) && G.walkers.doorDist(p.x, p.z) > 1.5; });
   G.exitRoom({ x: r.pos.x + Math.sin(r.angle) * 2.5, z: r.pos.z + Math.cos(r.angle) * 2.5, a: r.angle + Math.PI }, true); G.step(0.2);
   B.say(r, 'rb_adult_0', 3, 2); G.step(0.1); const shown = B.el.style.display;
   G.enterRoom('house', G.rooms.house.spawn, true); P.settle(); G.step(0.3);
@@ -389,7 +398,14 @@ const gul = await ev(() => { const G = game, B = G.world.busy, F = B.play, fl = 
   return { runs: F.count.gulls - c0, up, cheer, log: F.log.slice(-2) }; });
 check('Pico runs at the gulls on the ground by the stall: they take off, and he cheers and watches them', gul.runs >= 1 && gul.up >= 1 && gul.cheer > 10, gul);
 // legs swinging on the plaza's bench; Maro's broom at his doorstep
-const swing = await ev(() => { const G = game, dt = put('dot', 'dot_bench', 20); G.exitRoom({ x: dt.pos.x + 4, z: dt.pos.z - 3, a: 0.5 }, true); const k = []; for (let i = 0; i < 60; i++) { G.step(1 / 30); if (dt.st === 'seated') k.push(dt.rig.j.legL.knee.rotation.x); } return { st: dt.st, n: k.length, range: k.length ? +(Math.max(...k) - Math.min(...k)).toFixed(2) : 0 }; });
+// (ORDER-96 put Granny Ume in a knee-length coat, so she sits, and she came back to Citadel's streets on 5.12: the bench
+//  by the spaceport bridge's foot is her first stop as well as Dot's, and one seat to a bench — the other stands by it, as
+//  SOLID-NPC has it. Whoever sits there is sent off for the check, then back)
+const swing = await ev(() => { const G = game, W = G.walkers, d0 = W.res.find((q) => q.def.id === 'dot'), s0 = d0.stops.find((s) => s.id === 'dot_bench');
+  const off = W.res.filter((q) => q !== d0 && q.sit?.seat && Math.hypot(q.sit.seat.x - s0.seat.x, q.sit.seat.z - s0.seat.z) < 0.3); for (const q of off) q.away = 'test';
+  const dt = put('dot', 'dot_bench', 20); G.exitRoom({ x: dt.pos.x + 4, z: dt.pos.z - 3, a: 0.5 }, true); const k = []; for (let i = 0; i < 60; i++) { G.step(1 / 30); if (dt.st === 'seated') k.push(dt.rig.j.legL.knee.rotation.x); }
+  for (const q of off) q.away = null;
+  return { st: dt.st, n: k.length, range: k.length ? +(Math.max(...k) - Math.min(...k)).toFixed(2) : 0, sentOff: off.map((q) => q.def.id) }; });
 check('Dot sits on the plaza\'s bench and swings her legs', swing.st === 'seated' && swing.n > 20 && swing.range > 0.4, swing);
 const sweep = await ev(() => { const G = game, F = G.world.busy.play, m = put('maro', 'maro_sweep', 4); G.exitRoom({ x: m.pos.x + 4, z: m.pos.z + 3, a: -2.2 }, true); let vis = 0, near = 9; const xs = []; for (let i = 0; i < 90; i++) { G.step(1 / 30); if (F.broom.visible) { vis++; near = Math.min(near, Math.hypot(F.broom.position.x - m.pos.x, F.broom.position.z - m.pos.z)); xs.push(F.broom.position.x + F.broom.position.z); } }
   for (let i = 0; i < 150 && m.stop.play === 'sweep'; i++) G.step(1 / 30); G.step(0.3);
@@ -438,12 +454,15 @@ const evac = await ev(() => { const G = game, W = G.walkers, B = G.world.busy; P
   for (let i = 0; i < 1600 && keys.length < 2; i++) { G.step(0.25); if (B.bub && B.bub.prio === 1 && !keys.includes(B.bub.key)) keys.push(B.bub.key); }
   for (let i = 0; i < 400; i++) { G.step(0.25); for (const r of [m, t]) if (r.carrying) sacks.add(r.def.id + ':' + r.carrying); }
   const out = { keys, sacks: [...sacks], speed: [m.speed, t.speed].map((v) => +v.toFixed(2)), state: B.state, stage: W.stage };
-  out.away = res.filter((r) => r !== m && r !== t).map((r) => [r.def.id, r.away]).filter(([, a]) => a !== 'story');
+  // (NPCS-179, 28.11: Zed waits on a plaza bench with his basket and Felix offers his boat by the pier — story/citizens.js
+  //  EVAC_STAY; they stay out as well)
+  out.away = res.filter((r) => r !== m && r !== t && r.def.id !== 'zed' && r.def.id !== 'felix').map((r) => [r.def.id, r.away]).filter(([, a]) => a !== 'story');
+  out.stay = res.filter((r) => r.def.id === 'zed' || r.def.id === 'felix').map((r) => [r.def.id, r.away ?? null]);
   out.present = [m.present || m.st === 'inside', t.present || t.st === 'inside'];
   out.play = res.filter((r) => r.stop?.play && !r.away && r.present).map((r) => r.def.id);
   out.fish = B.harbour.f.st; out.ledger = B.harbour.ledger.visible; out.odile = G.npcs.find((n) => n.def.id === 'odile')?.forceAnim ?? null;
   out.stops = [m, t].map((r) => r.stop.id); return out; });
-check('evacuation: the other residents are off the streets (as before), no game, no fishing, no ledger, no counter work; Maro and Tilde stay to pack — bundles out of their houses, a hurried word at the benches about the evacuation', evac.state === 'evac' && evac.stage === 2 && evac.away.length === 0 && evac.present.every(Boolean) && evac.play.length === 0 && evac.fish === 'rest' && !evac.ledger && evac.odile !== 'tinker' && evac.keys.length >= 1 && evac.keys.every((k) => /^ro_evac_/.test(k)) && evac.sacks.length >= 1 && evac.speed.every((v) => v > 1.3), evac);
+check('evacuation: the other residents are off the streets (as before; Zed and Felix stay, NPCS-179), no game, no fishing, no ledger, no counter work; Maro and Tilde stay to pack — bundles out of their houses, a hurried word at the benches about the evacuation', evac.state === 'evac' && evac.stage === 2 && evac.away.length === 0 && evac.stay.every(([, a]) => a !== 'story') && evac.present.every(Boolean) && evac.play.length === 0 && evac.fish === 'rest' && !evac.ledger && evac.odile !== 'tinker' && evac.keys.length >= 1 && evac.keys.every((k) => /^ro_evac_/.test(k)) && evac.sacks.length >= 1 && evac.speed.every((v) => v > 1.3), evac);
 // home again (the epilogue, Keep Exploring): everyone back, the children play, the talk is festive
 await setChapter('home', { c1_water: true, ep_dinner: true, ep_free: true });
 const homeT = await ev(() => { const G = game, W = G.walkers, B = G.world.busy, F = B.play; P.settle(); if (G.room) G.exitRoom({ x: -42, z: -2, a: 0 }, true); G.step(1);

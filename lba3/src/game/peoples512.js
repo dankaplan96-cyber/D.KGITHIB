@@ -26,6 +26,20 @@ const RECAST = {
   zr_fennick: ['farmerC_b', { race: 'grobo', f0: 112, k: 0.82 }],   // the heat fitter
   zr_rezz: ['sphero2', { race: 'sphero', f0: 196, k: 0.96 }],   // the grounded shuttle pilot
 };
+// BLPEOPLE-121 (the user, 5.12: "Ballastra only the peoples built for it, a diversity of at least 2-3"; the local
+// agent's ORDER-121 built two: the arch dwellers and the reed people). Of Ballastra's 17 (all of them its canal people
+// until now), five of the upper arches' take the arch dwellers' look and five of the Water Gardens' the reed people's:
+// Oren (the old engineer) and old Dunn the scholar's cut, Mags and Ottie the woman's, Brin the younger one's; Wenna (who
+// reads the gauges) and her brother Jory the gauge reader's, Sorrel and Corvin the gardener's, Odra the elder's. Tessa,
+// the harbour's and the House of Balances' people stay canal people. Nobody added, ids, rounds and lines as they were;
+// each voice's people follows (its pitch and manner its own). `?blpeople121=old` (or `?peoples512=old`): as before.
+const BL121 = PEOPLES512 && !(typeof location !== 'undefined' && /[?&]blpeople121=old\b/.test(location.search));
+if (BL121) Object.assign(RECAST, {
+  bl_halden: ['arch1', { race: 'arch' }], bl_dunn: ['arch1', { race: 'arch' }], bl_mags: ['arch2', { race: 'arch' }],
+  bl_ottie: ['arch2', { race: 'arch' }], bl_brin: ['arch3', { race: 'arch' }],
+  bl_wenna: ['reed1', { race: 'reed' }], bl_jory: ['reed1', { race: 'reed' }], bl_sorrel: ['reed2', { race: 'reed' }],
+  bl_corvin: ['reed2', { race: 'reed' }], bl_odra: ['reed3', { race: 'reed' }],
+});
 export const recastIds = () => (PEOPLES512 ? Object.keys(RECAST) : []);
 export const recastChar = (id, char) => (PEOPLES512 && RECAST[id] ? RECAST[id][0] : char);
 

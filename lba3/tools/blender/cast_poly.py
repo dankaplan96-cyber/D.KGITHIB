@@ -58,6 +58,11 @@ def lum(hexc):
 # (thickness, how the inner ends sit: + lifted, - frowning), mouth (width, corner lift: + smile, - down, height), the lips'
 # colour; clothing: hem band, neck binding, patch pockets, sleeve cuffs...; hat shapes. Read by build() below.
 CAST = {
+    # ORDER-119 (#68): Principal Island's people (characters.js p68*)
+    'p68Hessa': dict(browS=1.0, browTilt=0.3, lashes=True, mouthLift=0.3, lip='#9a4a4a', hemH=0.06, bundle='#a8946a', neckerchief='#b8986a'),
+    'p68Lio': dict(browS=0.8, browTilt=0.35, mouthW=1.1, mouthLift=1.2, hairCuts=[0.0, 0.035, 0.072, 0.092, 0.11], hem=0.5, bundle='#7a8a5a', bundleS=0.72),
+    'p68Brannoc': dict(browS=1.8, browTilt=-0.2, mouthLift=0.4, mouthW=1.05, rolled=True, keyring=True, pockets=True, pocketY=0.08),
+    'p68Merrow': dict(browS=1.3, browTilt=0.15, mouthLift=0.7, pockets=True, pocketY=0.1, glassesRim=True, earBend=(0.6, 0.2), earInCol='#e8b0a8'),
     'doran': dict(placket=True),   # (ORDER-93 step 1, the user's pilot: Doran's coat with a front placket and buttons)
     # ---- the people of Citadel
     'gilbert': dict(browS=1.7, browTilt=-0.25, mouthY=0.834, mouthW=1.15, mouthLift=0.6, noseS=1.1, pockets=True, pocketY=0.12,
@@ -979,6 +984,31 @@ def build(name):
             for pnt, r_ in ((gt, 0.021), (gm, 0.026), (gb, 0.027)):
                 tube(b.P('spyglassRim', '#5a4028', w_waist, 40), (pnt[0], pnt[1] - 0.006, pnt[2]), (pnt[0], pnt[1] + 0.006, pnt[2]), r_, r_, 10, cap=False)
             tube(b.P('spyglassLoop', L.get('belt', '#5a3a1a'), w_waist, 40), (gx - 0.002, waistY - 0.035, 0.044), (gx + 0.004, waistY - 0.005, 0.044), 0.03, 0.03, 10, cap=False)
+        if cp.get('bundle'):
+            # ORDER-119 (#68: Hessa and Lio came over in Doran's boats with what they could carry): a blanket rolled and tied
+            # across the back, two cords round it, a strap from it over the left shoulder down across the chest to the right
+            # hip; on the torso, as the tunic under it
+            bc_, k_ = cp['bundle'], cp.get('bundleS', 1.0)
+            bz_ = -0.11 * wide + zc(chestY) - 0.07 * k_
+            by_ = (chestY + waistY) / 2 + 0.03
+            tube(b.P('bundle', bc_, w_torso, 50), (-0.2 * wide * k_, by_, bz_), (0.2 * wide * k_, by_, bz_), 0.075 * k_, 0.075 * k_, 10)
+            for x_ in (-0.11 * wide * k_, 0.11 * wide * k_):
+                tube(b.P('bundleCord', '#8a6a3a', w_torso, 40), (x_ - 0.008, by_, bz_), (x_ + 0.008, by_, bz_), 0.079 * k_, 0.079 * k_, 10, cap=False)
+            fz_ = 0.135 * wide + belly * 0.5 + zc(chestY) + 0.012
+            tube(b.P('bundleStrap', '#8a6a3a', w_torso, 40), (shX * 0.55, shY + 0.01, -0.02), (shX * 0.45, shY + 0.012, 0.06 * wide), 0.012, 0.012, 6)
+            tube(b.P('bundleStrap', '#8a6a3a', w_torso, 40), (shX * 0.45, shY + 0.012, 0.06 * wide), (-tw * 0.9, waistY + 0.05, fz_ - 0.02), 0.012, 0.012, 6)
+        if cp.get('keyring'):
+            # ORDER-119 (#68: Brannoc the locksmith): an iron ring of keys at his left hip, four keys of different sizes
+            kx_ = max(tw * 1.12, legX + 0.1 * wide) + 0.012
+            ky_ = waistY - 0.05
+            for i_ in range(10):
+                a0_, a1_ = 2 * math.pi * i_ / 10, 2 * math.pi * (i_ + 1) / 10
+                tube(b.P('keyring', '#6a6a6a', w_waist, 40), (kx_, ky_ + 0.04 * math.cos(a0_), 0.04 * math.sin(a0_)), (kx_, ky_ + 0.04 * math.cos(a1_), 0.04 * math.sin(a1_)), 0.005, 0.005, 4, cap=False)
+            for j_, (dz_, ln_, col_) in enumerate(((-0.025, 0.09, '#c8a050'), (-0.008, 0.07, '#a8a8a8'), (0.01, 0.1, '#c8a050'), (0.027, 0.06, '#8a8a8a'))):
+                kz0_, ky0_ = dz_, ky_ - 0.035
+                box(b.P('key', col_, w_waist, 30), kx_ - 0.005, kx_ + 0.005, ky0_ - ln_, ky0_, kz0_ - 0.006, kz0_ + 0.006)
+                box(b.P('key', col_, w_waist, 30), kx_ - 0.006, kx_ + 0.006, ky0_ - 0.004, ky0_ + 0.018, kz0_ - 0.014, kz0_ + 0.014)
+                box(b.P('key', col_, w_waist, 30), kx_ - 0.005, kx_ + 0.005, ky0_ - ln_, ky0_ - ln_ + 0.014, kz0_ + 0.006, kz0_ + 0.02)
         if (L.get('buckle') or cp.get('buckle')) and not (L.get('bow') or cp.get('bow')) and not gown:
             fz = 0.118 * wide + belly * 0.72 + zc(waistY)
             box(b.P('buckle', L.get('buckle') or cp.get('buckle') or '#d8b04a', w_waist, 20), -0.03, 0.03, waistY - 0.025, waistY + 0.04, fz - 0.01, fz + 0.012)

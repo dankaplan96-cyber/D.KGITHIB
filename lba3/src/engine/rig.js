@@ -47,6 +47,9 @@ if (ACT) {
   FACES.attentive = { up: 0.4, cross: 0, sad: 0, lid: 1.1, smile: 0.06, wide: 0.97, nod: -0.06, tilt: 0.1, bow: -0.03 };
   FACES.amused = { up: 0.25, cross: 0, sad: 0, lid: 0.78, smile: 0.7, wide: 1.06, nod: 0.05, tilt: 0.15, bow: 0, skew: 0.35 };
   FACES.skeptical = { up: 0.2, cross: 0.55, sad: 0, lid: 0.85, smile: -0.12, wide: 0.94, nod: 0.08, tilt: -0.16, bow: -0.03, skew: 0.6 };
+  // (FACE-ACT-2: the shared concerned dropped the head so far that the cast's faces went out of the talk's view — Gilbert's
+  //  and Mira's showed their crowns — as Twinsen's and Zoé's own versions found: the head drops less, the brows say it)
+  FACES.concerned = { ...FACES.concerned, nod: 0.12, bow: 0.05, up: 0.3 };
 }
 for (const k in FACES) if (FACES[k].skew == null) FACES[k].skew = 0;
 const VERSIONS = {
@@ -62,7 +65,131 @@ const VERSIONS = {
     determined: { cross: 0.7, lid: 0.78, smile: -0.1, nod: -0.16 },
     concerned: { up: 0.2, sad: 1.1, smile: -0.7, lid: 0.86, nod: 0.14 },
   },
+  // (FACE-ACT-2, the brief: Vesk — "avoid the obvious villain scowl; the player should still understand why people trust
+  //  him". His displeasure is composed (a slight tightening, the head level, never the drawn-brow glare), his regret is
+  //  measured, his smile polite rather than warm, his conviction calm)
+  vesk: {
+    annoyed: { up: 0.1, cross: 0.35, lid: 0.86, smile: -0.08, wide: 0.97, nod: 0, tilt: 0.04, bow: -0.02 },
+    uncertain: { up: 0.3, sad: 0.3, lid: 0.92, smile: -0.12, nod: 0.04, tilt: -0.06, bow: 0 },
+    pleased: { up: 0.2, lid: 0.9, smile: 0.55, wide: 1.04, nod: -0.03, tilt: 0.04 },
+    concerned: { up: 0.3, sad: 0.6, smile: -0.4, lid: 0.9, nod: 0.1 },
+    determined: { cross: 0.45, lid: 0.86, smile: 0.05, nod: -0.05, bow: -0.03 },
+    attentive: { up: 0.15, lid: 0.96, smile: 0, wide: 0.98, nod: -0.02, tilt: 0.04 },
+    amused: { up: 0.1, lid: 0.86, smile: 0.35, skew: 0.3, tilt: 0.06 },
+    skeptical: { up: 0.15, cross: 0.25, lid: 0.85, smile: 0, skew: 0.35, tilt: -0.06, nod: 0.03 },
+    surprised: { up: 0.75, lid: 1.15, wide: 0.92, smile: 0, nod: -0.06, bow: -0.03 },
+  },
+  // (the cast, the brief's step 6: "apply the working approach to Arthur, Baldino, Vesk and the recurring cast"; each by
+  //  the features that carry his face — "do not paste human eyebrows onto every species")
+  //  Arthur: older and warm: a softer smile with the lids down, worry that shows in the brows more than the mouth
+  arthur: {
+    pleased: { up: 0.2, lid: 0.8, smile: 0.75, wide: 1.06, nod: -0.04 },
+    concerned: { up: 0.4, sad: 1.1, smile: -0.6, lid: 0.92, nod: 0.12, bow: 0.05 },
+    amused: { smile: 0.75, lid: 0.72, skew: 0.2, tilt: 0.1 },
+    surprised: { up: 1.2, lid: 1.3, wide: 0.85, nod: -0.12 },
+    determined: { cross: 0.6, lid: 0.86, smile: -0.1, nod: -0.08 },
+    skeptical: { up: 0.35, cross: 0.3, lid: 0.82, skew: 0.35, tilt: -0.1 },
+  },
+  //  Baldino: his eyes are dots behind his goggles and he has no brows to read, so his feelings are in his head and his
+  //  mouth: bigger nods, tilts and bows, the mouth's curve and width
+  baldino: {
+    attentive: { nod: -0.1, tilt: 0.16, wide: 0.95, smile: 0.1 },
+    pleased: { smile: 0.85, wide: 1.0, nod: -0.1, tilt: 0.14 },   // (smile 1, wide 1.15: his mouth sank 41 % into the head under the open o of a talk; face-attach F1)
+    amused: { smile: 0.85, skew: 0.4, tilt: 0.22, nod: 0.04 },
+    concerned: { smile: -1, nod: 0.24, bow: 0.12, tilt: -0.08 },
+    surprised: { up: 1, wide: 0.75, smile: 0, nod: -0.25, bow: -0.12 },
+    skeptical: { smile: -0.2, skew: 0.7, tilt: -0.25, nod: 0.12 },
+    determined: { smile: -0.3, nod: -0.18, bow: -0.1 },
+    annoyed: { smile: -0.7, nod: 0.06, tilt: -0.14, bow: 0.05 },
+  },
+  //  Gilbert: the town's loud one: broad, proud, his surprise big
+  gilbert: {
+    pleased: { up: 0.5, lid: 0.86, smile: 1, wide: 1.15, nod: -0.12, bow: -0.06 },
+    surprised: { up: 1.4, lid: 1.35, wide: 0.8, nod: -0.15, bow: -0.06 },
+    annoyed: { cross: 1.1, lid: 0.72, smile: -0.7, nod: 0.06, tilt: -0.1 },
+  },
+  //  Mira: dry: her skepticism and her amusement both lopsided, the lids low
+  mira: {
+    skeptical: { up: 0.25, cross: 0.3, lid: 0.72, smile: -0.05, skew: 0.7, tilt: -0.15, nod: 0.08 },
+    amused: { smile: 0.55, skew: 0.5, lid: 0.75, tilt: 0.12 },
+    annoyed: { cross: 0.6, lid: 0.76, smile: -0.3, skew: 0.3, nod: 0.04 },
+    concerned: { sad: 1.2, smile: -1.1, nod: 0.03, bow: 0.02, tilt: -0.08 },   // (FACE-CAST: as Ilka's; the shared nod hid her face behind her snout)
+  },
+  // (FACE-CAST, the rest of the recurring cast, each by what can be seen of the face at the talk's distance; Tessa, Kell,
+  //  Nara and Tali read well with the shared faces — brows and mouth both in view — and keep them)
+  //  Dallan: the hat's brim hides his brows and the moustache his mouth's corners: his lids and his head say it
+  dallan: {
+    amused: { lid: 0.7, smile: 0.8, tilt: 0.18, skew: 0.25 },
+    concerned: { lid: 0.86, smile: -1, nod: 0.1, tilt: -0.08 },
+    surprised: { lid: 1.36, nod: -0.1, bow: -0.05 },
+    skeptical: { lid: 0.72, tilt: -0.12, nod: 0.06 },
+    determined: { lid: 0.74, nod: -0.07, bow: -0.04 },
+    annoyed: { lid: 0.66, smile: -0.8, nod: 0.05, tilt: -0.1 },
+  },
+  //  Ilka: a long bunny's head — the shared nods swing the snout down until the face is gone (her concerned showed the
+  //  crown); the head moves less, the arched brows and the small mouth more
+  ilka: {
+    concerned: { sad: 1.2, smile: -1.1, nod: 0.03, bow: 0.02, tilt: -0.08 },
+    surprised: { up: 1.35, nod: -0.05, bow: -0.03 },
+    attentive: { up: 0.5, nod: -0.02 },
+    amused: { smile: 0.85, nod: 0.02 },
+    determined: { cross: 1, nod: -0.05, bow: -0.03 },
+    skeptical: { cross: 0.65, nod: 0.03 },
+  },
 };
+//  The Grobos (Doran, Yorna, Bram): the trunk hides the mouth in a close-up, so a Grobo's feelings are in the thin brows,
+//  the lids and the big head: the brows and the lids further than the shared faces, the head as much as Baldino's
+const GROBO = {
+  attentive: { up: 0.6, lid: 1.12, nod: -0.08, tilt: 0.14 },
+  pleased: { up: 0.5, lid: 0.76, nod: -0.1, tilt: 0.12 },
+  amused: { up: 0.45, lid: 0.68, tilt: 0.2, nod: 0.06 },
+  concerned: { up: 0.5, sad: 1.3, lid: 0.88, nod: 0.14, tilt: -0.1 },
+  surprised: { up: 1.45, lid: 1.34, nod: -0.16, bow: -0.08 },
+  skeptical: { up: 0.4, cross: 0.6, lid: 0.7, tilt: -0.22, nod: 0.1 },
+  determined: { cross: 1.05, lid: 0.76, nod: -0.15, bow: -0.08 },
+  annoyed: { cross: 1.2, lid: 0.66, nod: 0.05, tilt: -0.12 },
+};
+for (const g of ['doran', 'yorna', 'bram']) VERSIONS[g] = GROBO;
+const TRUNK_FACE = new Set(['doran', 'yorna', 'bram']);
+// ORDER-121 (the user, 5.12 night: "add them the facial expressions"): Ballastra's two new peoples act in their own way.
+// The arch dwellers are calm and unhurried: their heavy lids carry the face — lowered further when pleased, amused or
+// annoyed, thrown open in surprise (their tell) —, the mouth restrained, the long head nodded less (it hid the face).
+// The reed people are open and quick, like the birds of their gardens: big smiles, the round eyes squeezed when happy,
+// the wide head tilted aside when curious or worried. Each cut a little its own: the old scholar drier and more
+// skeptical, the woman controlled (annoyance in the lids more than the brows), the young one livelier; the gardener the
+// broadest smile, the elder slower and smaller.
+{
+  const ARCH = {
+    pleased: { up: 0.2, smile: 0.8, lid: 0.8, skew: 0.2, nod: -0.04 },
+    amused: { smile: 0.6, skew: 0.5, lid: 0.68, tilt: 0.12 },
+    surprised: { up: 1.5, lid: 1.45, wide: 0.75, smile: 0, nod: -0.14 },
+    concerned: { up: 0.3, sad: 1.2, smile: -0.8, nod: 0.12, lid: 0.85 },
+    annoyed: { cross: 1.15, lid: 0.66, smile: -0.5, nod: -0.08, tilt: -0.04 },
+    skeptical: { up: 0.4, cross: 0.4, lid: 0.7, skew: 0.65, tilt: -0.18 },
+    determined: { cross: 0.8, lid: 0.72, smile: -0.15, nod: -0.1 },
+  };
+  const REED = {
+    pleased: { up: 0.45, smile: 1.2, lid: 0.8, wide: 1.2, tilt: 0.16 },
+    amused: { up: 0.3, smile: 1.0, lid: 0.74, skew: 0.3, tilt: 0.22 },
+    surprised: { up: 1.5, lid: 1.18, wide: 0.7, smile: 0, nod: -0.16, tilt: 0.1 },
+    concerned: { up: 0.4, sad: 1.3, smile: -1.0, nod: 0.12, tilt: -0.14, lid: 0.92 },
+    annoyed: { cross: 1.1, lid: 0.7, smile: -0.7, nod: -0.04, tilt: -0.1 },
+    curious: { up: 1.1, lid: 1.1, smile: 0.2, tilt: 0.3 },
+    attentive: { up: 0.5, lid: 1.08, tilt: 0.18 },
+  };
+  const CUT = {
+    arch1: { pleased: { smile: 0.65 }, skeptical: { skew: 0.8, lid: 0.64, cross: 0.5 }, amused: { smile: 0.5, skew: 0.6 } },
+    arch2: { pleased: { smile: 0.7 }, annoyed: { cross: 0.9, lid: 0.58 }, concerned: { sad: 1.05, nod: 0.1 } },
+    arch3: { pleased: { smile: 1.05, lid: 0.86 }, surprised: { up: 1.6, lid: 1.5 }, amused: { smile: 0.85, skew: 0.35 } },
+    reed1: {},
+    reed2: { pleased: { smile: 1.35 }, amused: { smile: 1.15 } },
+    reed3: { pleased: { smile: 0.9, tilt: 0.08 }, surprised: { up: 1.2, tilt: 0.05 }, concerned: { tilt: -0.07 }, curious: { tilt: 0.15 } },
+  };
+  for (const [who, own] of Object.entries(CUT)) {
+    const base = who.startsWith('arch') ? ARCH : REED;
+    VERSIONS[who] = Object.fromEntries(Object.entries(base).map(([n, o]) => [n, { ...o, ...(own[n] || {}) }]));
+  }
+}
 // FACE-ACT (the brief's "stop facial updates for hidden or distant NPCs; restore the correct pose when they become visible
 // again"): where the game's camera is (main.js sets it each frame). A face more than FACE_FAR m from it (a few pixels) or
 // hidden keeps its expression's easing (numbers only) but writes no eye or mouth vertices; seen again, both pick up from
@@ -1900,11 +2027,22 @@ export class Rig {
     // a Grobo's ears and trunk (Baldino; his clips 715/717/718 swing both): the ears turn on their roots — a slow
     // waft at rest (1.6 s), two flaps in each talk loop, a swing with every step — and the trunk sways from side to
     // side with the walk, lagging down its length
+    // FACE-CAST (the user, 5.12: the Grobos' expressions do not read): in a close-up the trunk hides a Grobo's mouth, and
+    // the thin brows are small; but the trunk and the ears are the biggest things on his face, so they act too, as
+    // LBA's Grobos did: the trunk lifts and curls up with a smile or a surprise and hangs still with worry, held stiff and
+    // forward when he is cross; the ears spread with surprise or attention and lie back with worry. Doran, Yorna and Bram
+    // only (Baldino's own acting is left as approved); `?acting=old`: as before
+    const trunkFace = ACT && TRUNK_FACE.has(this.faceKind) && this._faceW > 1e-3 ? (() => {
+      const F = this.face, w = this._faceW, up = Math.max(0, F.up - 0.5), joy = Math.max(0, F.smile), sad = Math.max(0, F.sad);
+      return { lift: (joy * 0.22 + up * 0.26 + F.cross * 0.07) * w, tip: joy * 0.75 * w, still: Math.min(1, sad * 0.7 + F.cross * 0.4) * w,
+        ear: (-up * 0.55 + sad * 0.4 + F.cross * 0.12) * w };
+    })() : null;
     if (j.ears) {
       let e;
       if (walkLike) e = Math.sin(this.phase * 2) * 0.22;
       else if (a === 'talk' && this.talkStyle === 'baldino') { const u = this.actionT % 3.2; e = u < 1.6 ? -0.45 * Math.abs(Math.sin(u * Math.PI / 0.4)) * (Math.floor(u / 0.4) % 2) : 0; }
       else e = -0.1 - 0.1 * Math.sin(this.t * (Math.PI * 2 / (this.idlePeriod || 2.4)));
+      if (trunkFace) e += trunkFace.ear;
       set(j.ears.L, e, 'y', 10); set(j.ears.R, -e, 'y', 10);
     }
     if (j.trunk) {
@@ -1916,9 +2054,9 @@ export class Rig {
       const talkLift = a === 'talk' ? 0.5 - 0.5 * Math.cos(this.actionT * Math.PI * 2 / 1.6) : 0;
       for (let i = 0; i < j.trunk.length; i++) {
         const s = j.trunk[i];
-        const sw = walkLike ? Math.sin(this.phase - 0.45 * i) * 0.21 : Math.sin(this.t * 0.9 - 0.5 * i) * 0.035;
+        const sw = (walkLike ? Math.sin(this.phase - 0.45 * i) * 0.21 : Math.sin(this.t * 0.9 - 0.5 * i) * 0.035) * (trunkFace ? 1 - 0.7 * trunkFace.still : 1);
         set(s, sw * (0.55 + 0.25 * i) - this.roll * 0.3, 'z', 9 - 2 * i);
-        const cx = (walkLike ? -Math.min(speed, 4) * 0.025 : -0.03 * (0.5 + 0.5 * Math.sin(this.t * idleP)) * i) - talkLift * 0.07 * i - (this.lean || 0) * 0.3 * (i + 1);
+        const cx = (walkLike ? -Math.min(speed, 4) * 0.025 : -0.03 * (0.5 + 0.5 * Math.sin(this.t * idleP)) * i) - talkLift * 0.07 * i - (this.lean || 0) * 0.3 * (i + 1) - (trunkFace ? trunkFace.lift * (i + 1) + (i === j.trunk.length - 1 ? trunkFace.tip : 0) : 0);
         set(s, Math.min(0.02, cx), 'x', 8 - 2 * i);
       }
     }

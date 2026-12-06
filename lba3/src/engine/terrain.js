@@ -372,6 +372,7 @@ export class Terrain {
     }
     if (SQ.length) { const bm = this._squares(geo, mat, SQ); bm.userData.tiles = SQ; group.add(bm); }   // (tiles: the probes rebuild them, _tileMesh)
     group.userData.full = geo; // (the whole grid, for anything that wants it in one piece)
+    Object.defineProperty(group.userData, 'terrain', { value: this });   // (BANK-512: bank512.js reads the grid and hides triangles through it; not enumerable: a clone's JSON copy of userData skips it)
     if (this.lawnStats) group.userData.lawnStats = this.lawnStats;   // (LAWN-EDGES-2: its cost, for the probes)
     return group;
   }
@@ -653,7 +654,41 @@ export class Terrain {
     // on Citadel's street at Medium the terrain's shaded fragments 1.08M → 0.72M (all opaque ones 1.70M → 1.42M,
     // for 1.04M pixels); 22–72 of 1.05M pixels differ, where something lies exactly on the ground
     m.renderOrder = 1;
+    m.userData.tile = [ti, tj, i1, j1];   // (BANK-512: hideTris finds a cell's triangles in this tile's index)
     return m;
+  }
+
+  // BANK-512 (bank512.js): grid triangles no longer drawn (a bank of ground standing in front of a wall face, drawn as
+  // that wall's masonry in its place, the same triangle). ids: (j × segs + i) × 2 + half (half 0: the triangle at the
+  // cell's (i, j) corner, as heightAt's fx + fz < 1; half 1: the other). Each becomes a degenerate triangle in the index
+  // that draws it (a tile's own, or the squares' BatchedMesh): no vertex moves, the heights and every height query
+  // (physics, the scatter, the sea's foam) are as they were. Returns how many were hidden.
+  hideTris(ids) {
+    if (!ids?.length || !this.mesh) return 0;
+    let n = 0;
+    for (const c of this.mesh.children) {
+      if (c.userData.tile) {
+        const [ti, tj, i1, j1] = c.userData.tile, ix = c.geometry.index;
+        for (const id of ids) {
+          const half = id & 1, cell = id >> 1, i = cell % this.segs, j = (cell - i) / this.segs;
+          if (i < ti || i >= i1 || j < tj || j >= j1) continue;
+          const q = ((j - tj) * (i1 - ti) + (i - ti)) * 6 + half * 3;
+          ix.array[q + 1] = ix.array[q + 2] = ix.array[q]; n++;
+        }
+        ix.needsUpdate = true;
+      } else if (c.isBatchedMesh && c.userData.sq) {
+        const ix = c.geometry.index, info = c._geometryInfo;
+        for (const id of ids) {
+          const half = id & 1, cell = id >> 1, i = cell % this.segs, j = (cell - i) / this.segs;
+          const g = c.userData.sq.findIndex(([si, sj, w, h]) => i >= si && i < si + w - 1 && j >= sj && j < sj + h - 1);
+          if (g < 0 || !info?.[g]) continue;
+          const [si, sj, w] = c.userData.sq[g], q = info[g].indexStart + ((j - sj) * (w - 1) + (i - si)) * 6 + half * 3;
+          const v = ix.getX(q); ix.setX(q + 1, v); ix.setX(q + 2, v); n++;
+        }
+        ix.needsUpdate = true;
+      }
+    }
+    return n;
   }
 
   // HEADING-LOAD-2: the tiles drawn (those not wholly deep under the sea, as above) in squares of `squares` cells a side,
@@ -664,7 +699,7 @@ export class Terrain {
   // from the whole grid), the same triangles, material and draw order rule (renderOrder 1): the same pixels — two
   // squares meet on the very same edge, where the rasteriser gives each pixel to one triangle as within a tile.
   _squares(geo, mat, tiles) {
-    const n = this.segs + 1, S = this.squares, parts = [];
+    const n = this.segs + 1, S = this.squares, parts = [], sq = [];   // (sq: each square's [si, sj, w, h], by geometry id: BANK-512 hideTris)
     let nv = 0, ni = 0;
     for (const [ti, tj, ti1, tj1] of tiles) {
       for (let sj = tj; sj < tj1; sj += S) for (let si = ti; si < ti1; si += S) {
@@ -682,12 +717,13 @@ export class Terrain {
           ix[q++] = a; ix[q++] = d; ix[q++] = b; ix[q++] = e; ix[q++] = b; ix[q++] = d;
         }
         g.setIndex(new THREE.BufferAttribute(ix, 1));
-        parts.push(g); nv += w * h; ni += ix.length;
+        parts.push(g); sq.push([si, sj, w, h]); nv += w * h; ni += ix.length;
       }
     }
     const bm = new THREE.BatchedMesh(parts.length, nv, ni, mat);
     for (const g of parts) bm.addInstance(bm.addGeometry(g));
     bm.receiveShadow = true; bm.name = 'terrain'; bm.renderOrder = 1;   // (renderOrder: PERF-BATTERY, above)
+    bm.userData.sq = sq;
     return bm;
   }
 

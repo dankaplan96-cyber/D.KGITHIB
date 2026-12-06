@@ -269,6 +269,29 @@ export const LOOKS = {
     race: 'fclone', old: true, tunic: '#7d8668', tunicTrim: '#5e6a4c', belt: '#7a3a2a', skin: '#f0b060', helmet: '#6c745a', pack: '#7a3a2a', roll: '#4f9bbf',
     shoes: '#6a3424', hands: '#e3a34f', armLen: 1.7, neck: 0.08, patch: '#a89c74', medal: '#d8b048', scarf: '#b84a3a',
   },
+  // ORDER-119 (#68, docs/lba-maturity/P68-PEOPLE-119.md): Principal Island's people, each a look of their own (they wore
+  // recoloured Citadel and Desert looks): built by cast_poly.py (CAST p68*: a bundle on the back, a key ring), fetched only
+  // for the island (story/p68.js loadPolys). `?people119=old`: the looks they wore before.
+  // Hessa: a Quetch mother off Doran's boats, travel-worn: a long faded dress, a shawl knotted at the neck, a blanket roll on her back
+  p68Hessa: {
+    race: 'quetch', outfit: 'dress', hem: 0.4, hemW: 0.9, slim: true, tunic: '#8a5a4a', tunicTrim: '#d8c8a0', belt: '#6a4a2a', pants: '#5a4a3a', shoes: '#4a3424',
+    hair: '#5a3a2a', skin: '#e0b088', hairStyle: 'bun', nose: 'button', eyes: '#3a2a1a', height: 0.9, neck: 0.08,
+  },
+  // Lio: her son, a Quetch boy: a patched short tunic, his own small roll on his back
+  p68Lio: {
+    race: 'quetch', kid: true, outfit: 'tunic', hem: 0.66, tunic: '#5a7ab0', tunicTrim: '#e2d2a0', belt: '#6a4a2a', pants: '#6a5a4a', shoes: '#4a3424',
+    hair: '#3a2a1a', skin: '#f0c098', hairStyle: 'tuft', nose: 'button', eyes: '#3a2a1a', height: 0.62, neck: 0.08,
+  },
+  // Brannoc: the island's locksmith, a stout older Quetch with a moustache, a leather apron, sleeves rolled, his keys on a ring
+  p68Brannoc: {
+    race: 'quetch', outfit: 'tunic', hem: 0.55, stout: true, belly: 0.06, tunic: '#6a5a8a', tunicTrim: '#d8c080', belt: '#3a2a1a', buckle: '#b8a060', pants: '#4a4038', shoes: '#2a1e16',
+    hair: '#8a8a88', skin: '#d8a478', hairStyle: 'tuft', nose: 'ball', eyes: '#2a2a2a', moustache: '#8a8a88', apron: '#7a4a2a', height: 0.96, neck: 0.08,
+  },
+  // Merrow: the Library's keeper, an old Rabbibunny in a buttoned cardigan with patch pockets, spectacles, a little stooped
+  p68Merrow: {
+    race: 'bunny', outfit: 'tunic', hem: 0.45, stoop: 0.12, fur: '#d8d0c8', furDark: '#a89c90', tunic: '#4a6a6a', tunicTrim: '#e8d8a8', belt: '#3a4a4a', pants: '#2a3a42', shoes: '#4a3a2a',
+    eyes: '#2a2a3a', glasses: true, buttons: true, height: 0.84,
+  },
   // ---- LBA1's Spheros, back on Citadel (tools/blender/cast_poly.py build_sphero, after bodies 69 and 70)
   sphero1: {
     race: 'sphero', tunic: '#5b9f63', tunicTrim: '#4f8f57', skin: '#d3af87', hair: '#ef7b53', eyes: '#2787a7', brows: '#732717', shoes: '#1f4a27', armLen: 0.92,
@@ -545,6 +568,56 @@ export const LOOKS = {
     legLen: 0.6, torsoLen: 0.78, neck: 0.05, headS: 1.35, shoulders: 1.15, legX: 0.12, armLen: 0.86, armSpread: 0.16,
     earBones: [0.158, 1.232, -0.02], height: 1.0, radius: 0.42,
   },
+  // ORDER-121 (the user, 5.12: "Ballastra only the peoples built for it, a diversity of at least 2-3"): Ballastra's two
+  // more peoples, each one body in three cuts (tools/blender/ballastra_peoples.py), loaded on demand with the canal
+  // dwellers. The arch dwellers (D4's option B; D9: "in the upper districts, a little taller and narrower"): the Arch
+  // District's upper terrace, away from the water; tall and narrow, upright, a long neck, long limbs, a tall oval head with
+  // small ears laid flat, a long straight nose, heavy-lidded calm eyes, a cool blue-grey or grey-lilac skin; long coats to
+  // the shin from the central-network years, high collars, glazed buttons in the House of Balances' celadon and cobalt,
+  // worn and mended. arch1: an older scholar, a slate tablet at the belt; arch2: a woman, a high collar and a ceramic
+  // pendant; arch3: a younger one, the sleeves rolled, a satchel.
+  arch1: {
+    race: 'arch', outfit: 'tunic', hem: 0.2, tunic: '#4a5a6e', tunicTrim: '#2f3d52', belt: '#3a2e2a', pants: '#55505a', shoes: '#2a2422',
+    skin: '#a8acc0', hair: '#bebcc8', eyes: '#3a4458', glaze: '#6fa89a', cobalt: '#2c4f8f', slate: '#4a5058',
+    legLen: 1.06, torsoLen: 1.04, neck: 0.16, headS: 1.14, shoulders: 0.9, legX: 0.095, armLen: 1.1, armSpread: 0.1,
+    height: 1.0, radius: 0.34,
+  },
+  arch2: {
+    race: 'arch', outfit: 'tunic', hem: 0.18, tunic: '#5a4a68', tunicTrim: '#3a2e4a', belt: '#3a2a30', pants: '#524a5c', shoes: '#2a2228',
+    skin: '#b4aac4', hair: '#2a2438', eyes: '#3a3450', glaze: '#7ab0a2', cobalt: '#2e528f',
+    legLen: 1.06, torsoLen: 1.02, neck: 0.17, headS: 1.12, shoulders: 0.84, legX: 0.09, armLen: 1.08, armSpread: 0.1,
+    height: 0.98, radius: 0.32,
+  },
+  arch3: {
+    race: 'arch', outfit: 'tunic', hem: 0.24, tunic: '#3e6a6a', tunicTrim: '#2a4a4c', belt: '#4a3a2a', pants: '#5c5e66', shoes: '#3a2e26',
+    skin: '#9eb0bc', hair: '#1e2a34', eyes: '#2e3e4a', glaze: '#6aa496', cobalt: '#2a4c88', satchel: '#7a5a3a',
+    legLen: 1.08, torsoLen: 1.02, neck: 0.16, headS: 1.12, shoulders: 0.9, legX: 0.095, armLen: 1.1, armSpread: 0.1,
+    height: 0.99, radius: 0.33,
+  },
+  // The reed people of the Water Gardens (ORDER-121): they tend the flooded terraces and the gauges. Light and wiry, a short
+  // body on long thin legs with big flat splayed feet for wet ground (a wader's silhouette); a wide flat head, large round
+  // eyes set high, a small mouth, no outer ears, a crest of soft frond plumes for hair; a green-olive skin speckled darker
+  // on the crown and shoulders; woven-reed wraps and a short cape, a pole or a rake across the back, a seed pouch.
+  // reed1: a gauge reader with a satchel of slates; reed2: a gardener with the rake; reed3: an elder, a longer cape, the
+  // plumes gone pale.
+  reed1: {
+    race: 'reed', outfit: 'tunic', hem: 0.62, tunic: '#b8a46a', tunicTrim: '#8a7646', belt: '#6a5232', pants: '#7a8a4a', shoes: '#6a7a3a',
+    skin: '#7f9a4e', speck: '#566e34', plume: '#c8a050', eyes: '#d8a030', cape: '#8a7a4a', satchel: '#6a4a2a', slate: '#4a5058',
+    legLen: 0.98, torsoLen: 0.6, neck: 0.04, headS: 1.22, shoulders: 0.82, legX: 0.11, armLen: 0.92, armSpread: 0.12,
+    height: 0.86, radius: 0.3,
+  },
+  reed2: {
+    race: 'reed', outfit: 'tunic', hem: 0.6, tunic: '#a8a060', tunicTrim: '#7a7240', belt: '#5a4a2a', pants: '#6a7a40', shoes: '#5a6a34',
+    skin: '#8a9e52', speck: '#5e7238', plume: '#d2783a', eyes: '#e0b030', cape: '#7a8a4a', pouch: '#7a5a3a', rake: '#8a6a40',
+    legLen: 1.0, torsoLen: 0.6, neck: 0.04, headS: 1.22, shoulders: 0.84, legX: 0.115, armLen: 0.94, armSpread: 0.12,
+    height: 0.88, radius: 0.3,
+  },
+  reed3: {
+    race: 'reed', outfit: 'tunic', hem: 0.58, tunic: '#9a9070', tunicTrim: '#6e6648', belt: '#5a4a32', pants: '#6a6e4a', shoes: '#5a5e3a',
+    skin: '#7a8e56', speck: '#56663c', plume: '#e4e0cc', eyes: '#c8a040', cape: '#6a6a4e', pouch: '#6a4a2a', staff: '#7a6040',
+    legLen: 0.95, torsoLen: 0.6, neck: 0.04, headS: 1.2, shoulders: 0.8, legX: 0.11, armLen: 0.92, armSpread: 0.12, stoop: 0.06,
+    height: 0.84, radius: 0.3,
+  },
 };
 // A Twinsun trader at the harbour (W-1): the Desert Island trader's existing body as it is (a visitor reads by its own
 // silhouette, D4); the same look, so the same skeleton the model was built on
@@ -637,7 +710,7 @@ export const G120_OLD = typeof location !== 'undefined' && /[?&]grobo120=old\b/.
 // face_act1.py: Zoé's brows wider and darker, her talking mouth opening further; the inside of both mouths shaded). With
 // `?acting=old` the models before (assets/poly/<name>_act0.json), and the acting's runtime parts as they were (rig.js ACT)
 export const ACT_OLD = typeof location !== 'undefined' && /[?&]acting=old\b/.test(location.search);
-const ACT_SET = new Set(['zoe', 'twinsen']);
+const ACT_SET = new Set(['zoe', 'twinsen', 'vesk']);   // (vesk: FACE-ACT-2's one-piece head, tools/blender/vesk_head_act2.py)
 const G120_SET = new Set(['bram', 'desertTrader', 'doran', 'farmerC', 'farmerC_b', 'hesk_g', 'councilC', 'yorna', 'pim']);
 if (!A104_OLD) LOOKS.arthur = { ...LOOKS.arthur, collar: false, cp: { ...(LOOKS.arthur.cp || {}), neckerchief: '#b32b27', spyglass: true } };
 LOOKS.blTrader = { ...LOOKS.desertTrader, poly: 'desertTrader' };
@@ -1399,7 +1472,7 @@ export function createCharacter(lookName, overrides = {}) {
   const recolor = onlyColours && Object.keys(overrides).length ? dressMap(LOOKS[lookName] || LOOKS.twinsen, overrides) : null;
   // (CLOTHES-177: a changed look's recoloured model reads its materials (CHARS-168 classify) from the colours it was baked in,
   //  not the new ones; every other look as before)
-  if (poly) { const r = polyCharacter({ ...L, poly: polyName, recolor, ...(CLOTHES177.on && recolor && C177[lookName] ? { bakedLook: LOOKS[lookName] } : {}) }, def, poly); r.faceKind = polyName; return r; }   // (FACE-ACT: the face's own versions of the expressions, rig.js FACES_BY)
+  if (poly) { const r = polyCharacter({ ...L, poly: polyName, recolor, ...(CLOTHES177.on && recolor && C177[lookName] ? { bakedLook: LOOKS[lookName] } : {}) }, def, poly); r.faceKind = polyName.split('_')[0]; return r; }   // (FACE-ACT: the face's own versions of the expressions, rig.js FACES_BY)
   const { mesh, bones } = buildSculpted(def);
   const root = new THREE.Group();
   root.add(mesh);
@@ -1711,6 +1784,9 @@ function autoBrowIdx(P) {
   }
   return null;
 }
+// FACE-CAST (the user, 5.12: the Grobos' expressions do not read): their brows are thin strokes far up a big head; they
+// move further (`?acting=old`: as before)
+const BROW_GAIN = { doran: 2.1, yorna: 2.1, bram: 2.1 };
 function addBrowMorphs(geo, P, name) {
   if (geo.morphAttributes.position || P.eyes?.length !== 2) return;
   const E = P.eyes[0].pivot, ex = Math.abs(E[0]), pos = P.pos, col = P.col;
@@ -1731,7 +1807,7 @@ function addBrowMorphs(geo, P, name) {
   if (idx.length < 6) return;
   let lo = Infinity, hi = 0;
   for (const v of idx) { const a = Math.abs(pos[v * 3]); lo = Math.min(lo, a); hi = Math.max(hi, a); }
-  const k = hi / 0.114 * (G120_OLD ? 1 : 1.5), span = Math.max(1e-3, hi - lo), n = pos.length;   // (ORDER-120: the brows move 1.5× as far)
+  const k = hi / 0.114 * (G120_OLD ? 1 : 1.5) * (!ACT_OLD && BROW_GAIN[name] || 1), span = Math.max(1e-3, hi - lo), n = pos.length;   // (ORDER-120: the brows move 1.5× as far)
   // the skin under the brows: the front-most surface of the face's own triangles (the most common colour round the
   // brows) at a point (x, y); a moved brow keeps its height over it (moved down or in on a curved forehead it would
   // sink into the skin, moved up it would float)
@@ -2059,7 +2135,7 @@ export function addSilhouette(rig, color = '#40c8ff') {
 // EXP-1: the people of a place a save may never reach (the expansion's Ballastra cast: tessa, docker1-3, ~0.9 MB each)
 // are not in assets/poly/index.json, so startup never fetches them; a chapter that needs them asks first and waits
 // (loadPolys) before its people are built. A model already here, or one that will not load, costs nothing more.
-export const ONDEMAND_POLYS = ['tessa', 'docker1', 'docker2', 'docker3'];
+export const ONDEMAND_POLYS = ['tessa', 'docker1', 'docker2', 'docker3', 'arch1', 'arch2', 'arch3', 'reed1', 'reed2', 'reed3'];   // (ORDER-121: the arch dwellers and the reed people)
 export async function loadPolys(names = ONDEMAND_POLYS) {
   await Promise.all(names.filter((n) => !POLY[n]).map(async (n) => {
     try { const r = await fetch(`assets/poly/${n}.json`); if (r.ok) { POLY[n] = await r.json(); POLY[n].aoMap = aoMapOf(POLY[n]); } } catch { /* falls back to the sculpt */ }

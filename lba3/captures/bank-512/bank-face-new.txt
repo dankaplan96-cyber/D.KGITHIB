@@ -1,0 +1,113 @@
+citadel: 26453 faces, 5443389 samples; banks 0, plain-colour 0, fights 0, holes 0; masonry {"ms":298,"faces":69,"tris":139,"appended":4,"meshes":0,"extra":0,"hidden":139} (2 s)
+PASS citadel: no bank of ground in front of a wall face 
+PASS citadel: no surface lying in the drawn ground (flicker) 
+PASS citadel: no terrain triangle taken out with nothing in its place 
+PASS citadel: the masonry adds no draw call (appended, or in a draw batch) 
+zeelich: no terrain; banks 0, plain-colour 0, fights 0, holes 0; masonry {"ms":0,"faces":0,"tris":0,"appended":0,"meshes":0,"extra":0,"hidden":0} (1 s)
+PASS zeelich: no bank of ground in front of a wall face 
+PASS zeelich: no surface lying in the drawn ground (flicker) 
+PASS zeelich: no terrain triangle taken out with nothing in its place 
+PASS zeelich: the masonry adds no draw call (appended, or in a draw batch) 
+desert: 15432 faces, 1737764 samples; banks 0, plain-colour 5, fights 0, holes 0; masonry {"ms":84,"faces":3,"tris":14,"appended":1,"meshes":0,"extra":0,"hidden":14} (2 s)
+   plain {"at":[3405.88,7.12,1.99],"band":2.73,"cols":3,"out":0.04,"foot":[2.22,1.11],"n":[0.3,-0.95],"path":"Buffer<desert","top":7.29}
+   plain {"at":[3401.62,5.29,2.76],"band":1.09,"cols":2,"out":0.04,"foot":[1.12,2.29],"n":[-0.68,-0.73],"path":"Buffer<desert","top":5.37}
+   plain {"at":[3402.29,2.94,2.38],"band":0.43,"cols":3,"out":0.04,"foot":[0.52,1.33],"n":[-0.41,-0.91],"path":"Buffer<desert","top":3.3}
+PASS desert: no bank of ground in front of a wall face 
+PASS desert: no surface lying in the drawn ground (flicker) 
+PASS desert: no terrain triangle taken out with nothing in its place 
+PASS desert: the masonry adds no draw call (appended, or in a draw batch) 
+hamalayi: 13428 faces, 1339467 samples; banks 0, plain-colour 0, fights 0, holes 0; masonry {"ms":107,"faces":0,"tris":0,"appended":0,"meshes":0,"extra":0,"hidden":0} (2 s)
+PASS hamalayi: no bank of ground in front of a wall face 
+PASS hamalayi: no surface lying in the drawn ground (flicker) 
+PASS hamalayi: no terrain triangle taken out with nothing in its place 
+PASS hamalayi: the masonry adds no draw call (appended, or in a draw batch) 
+ballastra: no terrain; banks 0, plain-colour 0, fights 0, holes 0; masonry {"ms":0,"faces":0,"tris":0,"appended":0,"meshes":0,"extra":0,"hidden":0} (1 s)
+PASS ballastra: no bank of ground in front of a wall face 
+PASS ballastra: no surface lying in the drawn ground (flicker) 
+PASS ballastra: no terrain triangle taken out with nothing in its place 
+PASS ballastra: the masonry adds no draw call (appended, or in a draw batch) 
+bl_arches: no terrain; banks 0, plain-colour 0, fights 0, holes 0; masonry {"ms":0,"faces":0,"tris":0,"appended":0,"meshes":0,"extra":0,"hidden":0} (1 s)
+PASS bl_arches: no bank of ground in front of a wall face 
+PASS bl_arches: no surface lying in the drawn ground (flicker) 
+PASS bl_arches: no terrain triangle taken out with nothing in its place 
+PASS bl_arches: the masonry adds no draw call (appended, or in a draw batch) 
+bl_gardens: no terrain; banks 0, plain-colour 0, fights 0, holes 0; masonry {"ms":0,"faces":0,"tris":0,"appended":0,"meshes":0,"extra":0,"hidden":0} (1 s)
+PASS bl_gardens: no bank of ground in front of a wall face 
+PASS bl_gardens: no surface lying in the drawn ground (flicker) 
+PASS bl_gardens: no terrain triangle taken out with nothing in its place 
+PASS bl_gardens: the masonry adds no draw call (appended, or in a draw batch) 
+p68: 1866 faces, 1415070 samples; banks 0, plain-colour 0, fights 0, holes 0; masonry {"ms":4,"faces":0,"tris":0,"appended":0,"meshes":0,"extra":0,"hidden":0} (1 s)
+PASS p68: no bank of ground in front of a wall face 
+PASS p68: no surface lying in the drawn ground (flicker) 
+PASS p68: no terrain triangle taken out with nothing in its place 
+PASS p68: the masonry adds no draw call (appended, or in a draw batch) 
+isle_otringal: 27416 faces, 2991943 samples; banks 0, plain-colour 0, fights 0, holes 0; masonry {"ms":216,"faces":101,"tris":29,"appended":5,"meshes":0,"extra":0,"hidden":29} (2 s)
+PASS isle_otringal: no bank of ground in front of a wall face 
+PASS isle_otringal: no surface lying in the drawn ground (flicker) 
+PASS isle_otringal: no terrain triangle taken out with nothing in its place 
+PASS isle_otringal: the masonry adds no draw call (appended, or in a draw batch) 
+isle_knartas: 11499 faces, 1541671 samples; banks 0, plain-colour 0, fights 0, holes 0; masonry {"ms":57,"faces":1,"tris":9,"appended":1,"meshes":0,"extra":0,"hidden":9} (1 s)
+PASS isle_knartas: no bank of ground in front of a wall face 
+PASS isle_knartas: no surface lying in the drawn ground (flicker) 
+PASS isle_knartas: no terrain triangle taken out with nothing in its place 
+PASS isle_knartas: the masonry adds no draw call (appended, or in a draw batch) 
+isle_mosquibee: 3807 faces, 606324 samples; banks 0, plain-colour 0, fights 0, holes 0; masonry {"ms":31,"faces":27,"tris":6,"appended":3,"meshes":0,"extra":0,"hidden":6} (1 s)
+PASS isle_mosquibee: no bank of ground in front of a wall face 
+PASS isle_mosquibee: no surface lying in the drawn ground (flicker) 
+PASS isle_mosquibee: no terrain triangle taken out with nothing in its place 
+PASS isle_mosquibee: the masonry adds no draw call (appended, or in a draw batch) 
+isle_celebration: 1548 faces, 131269 samples; banks 0, plain-colour 0, fights 0, holes 0; masonry {"ms":7,"faces":0,"tris":0,"appended":0,"meshes":0,"extra":0,"hidden":0} (1 s)
+PASS isle_celebration: no bank of ground in front of a wall face 
+PASS isle_celebration: no surface lying in the drawn ground (flicker) 
+PASS isle_celebration: no terrain triangle taken out with nothing in its place 
+PASS isle_celebration: the masonry adds no draw call (appended, or in a draw batch) 
+isle_undergas: 4871 faces, 291672 samples; banks 0, plain-colour 0, fights 0, holes 0; masonry {"ms":11,"faces":0,"tris":0,"appended":0,"meshes":0,"extra":0,"hidden":0} (1 s)
+PASS isle_undergas: no bank of ground in front of a wall face 
+PASS isle_undergas: no surface lying in the drawn ground (flicker) 
+PASS isle_undergas: no terrain triangle taken out with nothing in its place 
+PASS isle_undergas: the masonry adds no draw call (appended, or in a draw batch) 
+isle_platform: 8125 faces, 1168198 samples; banks 0, plain-colour 0, fights 0, holes 0; masonry {"ms":58,"faces":64,"tris":47,"appended":2,"meshes":0,"extra":0,"hidden":47} (1 s)
+PASS isle_platform: no bank of ground in front of a wall face 
+PASS isle_platform: no surface lying in the drawn ground (flicker) 
+PASS isle_platform: no terrain triangle taken out with nothing in its place 
+PASS isle_platform: the masonry adds no draw call (appended, or in a draw batch) 
+isle_liftdock: no face over the terrain; banks 0, plain-colour 0, fights 0, holes 0; masonry {"ms":0,"faces":0,"tris":0,"appended":0,"meshes":0,"extra":0,"hidden":0} (1 s)
+PASS isle_liftdock: no bank of ground in front of a wall face 
+PASS isle_liftdock: no surface lying in the drawn ground (flicker) 
+PASS isle_liftdock: no terrain triangle taken out with nothing in its place 
+PASS isle_liftdock: the masonry adds no draw call (appended, or in a draw batch) 
+isle_orchard: 3504 faces, 145938 samples; banks 0, plain-colour 0, fights 0, holes 0; masonry {"ms":8,"faces":0,"tris":0,"appended":0,"meshes":0,"extra":0,"hidden":0} (1 s)
+PASS isle_orchard: no bank of ground in front of a wall face 
+PASS isle_orchard: no surface lying in the drawn ground (flicker) 
+PASS isle_orchard: no terrain triangle taken out with nothing in its place 
+PASS isle_orchard: the masonry adds no draw call (appended, or in a draw batch) 
+isle_oldwatch: 1253 faces, 41030 samples; banks 0, plain-colour 0, fights 0, holes 0; masonry {"ms":5,"faces":0,"tris":0,"appended":0,"meshes":0,"extra":0,"hidden":0} (0 s)
+PASS isle_oldwatch: no bank of ground in front of a wall face 
+PASS isle_oldwatch: no surface lying in the drawn ground (flicker) 
+PASS isle_oldwatch: no terrain triangle taken out with nothing in its place 
+PASS isle_oldwatch: the masonry adds no draw call (appended, or in a draw batch) 
+--- per area: banks / fights / holes
+citadel            0 / 0 / 0
+zeelich            0 / 0 / 0
+desert             0 / 0 / 0
+hamalayi           0 / 0 / 0
+ballastra          0 / 0 / 0
+bl_arches          0 / 0 / 0
+bl_gardens         0 / 0 / 0
+p68                0 / 0 / 0
+isle_otringal      0 / 0 / 0
+isle_knartas       0 / 0 / 0
+isle_mosquibee     0 / 0 / 0
+isle_celebration   0 / 0 / 0
+isle_undergas      0 / 0 / 0
+isle_platform      0 / 0 / 0
+isle_liftdock      0 / 0 / 0
+isle_orchard       0 / 0 / 0
+isle_oldwatch      0 / 0 / 0
+--- verdict (tests/README.md "Reading a verdict") ---
+functional: 68 passed, 0 failed
+errors:     none
+resources:  no required file missing, 0 optional
+visual:     0 capture(s) written for review, not judged here
+VERDICT: PASS
+ALL PASSED

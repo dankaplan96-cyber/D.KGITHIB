@@ -18,12 +18,14 @@
 //   &focus=head|armL.hand  &fd= distance  &fy= lift the focus (m)  &cyaw= &cpitch=  &mouth=0..1 &round=
 //   &face=concerned  hold an expression (rig.js FACES)
 //   &baked=1          load baked geometry (assets/characters) via preloadCharacters first
+//   &load=a,b         fetch these poly models first (the ones only an area asks for: story/p68.js loadPolys)
 //   &ov={json}        design overrides applied to every character (proportion variants)
 import * as THREE from 'three';
 import * as CH from './src/game/characters.js';
 const { createCharacter, LOOKS } = CH;
 const q = new URLSearchParams(location.search);
 const names = (q.get('c') || Object.keys(LOOKS).join(',')).split(',');
+if (q.get('load')) await CH.loadPolys(q.get('load').split(','));   // (&load=a,b: models not in assets/poly/index.json, fetched first: ORDER-119's Principal Island people)
 const anim = q.get('anim') || 'idle';
 const camMode = q.get('cam') || (q.get('yaw') != null || q.get('views') ? 'front' : 'free');
 const presetYaw = { front: 0, side: Math.PI / 2, back: Math.PI, '34': 0.62, game: 0.62, free: null }[camMode];
@@ -62,6 +64,7 @@ const box = (w, h, d, x, y, z, m = propMat) => { const b = new THREE.Mesh(new TH
 
 // ---- characters
 if (CH.preloadCharacters) await CH.preloadCharacters(names); // (polygon models; baked geometry with &baked=1)
+if (CH.loadPolys && CH.ONDEMAND_POLYS) await CH.loadPolys(names.filter((n) => CH.ONDEMAND_POLYS.includes(n)));   // (ORDER-121: the models loaded on demand in the game, Ballastra's peoples)
 const slots = [];
 for (const n of names) for (const v of views || [presetYaw]) slots.push([n, v]);
 const gap = +(q.get('gap') || (views ? 0.95 : 1.05));

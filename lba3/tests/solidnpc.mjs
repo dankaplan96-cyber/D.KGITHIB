@@ -337,6 +337,8 @@ const town = await ev(() => { const G = game, W = G.walkers; W.force = 0;
   W.force = null;
   return { frames, rr, rs, worstRR: +worstRR.toFixed(2), worstRS: +worstRS.toFixed(2), pairs: [...pairs] }; });
 console.log('town', JSON.stringify(town));
+// (SHAREBENCH-512, 5.12: Zed shares Ume's lane-top bench and Felix Marda's harbour bench since both came back on 29.11; the
+//  sitter got up into the one standing at the slot — walkers.js standSpot/roomToSit, ?sharebench=old)
 check('over two minutes of the town no resident walks into another (deeper than a fifth of their girths) or into a story person', town.rr === 0 && town.rs === 0, town);
 
 
@@ -353,8 +355,11 @@ console.log('solid small props on Citadel (block colliders):', props.n, JSON.str
 const propWalk = await ev(() => { const G = game, Pk = G.physics, h = G.hero, keys = G.input.keys, out = [];
   const pick = (x, z) => Pk.colliders.filter((c) => c.enabled && c.block).sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z))[0];
   const twin = (lx, lz) => { const H = G.world.houses.find((q) => q.id === 'twinsen'); return [H.x + Math.cos(H.ry) * lx + Math.sin(H.ry) * lz, H.z - Math.sin(H.ry) * lx + Math.cos(H.ry) * lz]; };
-  const targets = [['planter box (the spaceport bridge\'s foot)', -36.0, 36.6], ['planter box (the lane)', -48.3, 47.9], ['flower tub (the lane\'s resting spot)', -43.3, 45.23], ['flower tub (yellow, the bridge\'s foot)', -33.6, 36.2],
-    ['red bench (a red slatted one)', 'redbench'], ['flower pot (Twinsen\'s garden)', ...twin(1.6, 4.3)], ['flower pot (Twinsen\'s garden, by the fence)', ...twin(-0.6, 5.0)], ['Bug St. sign', ...twin(4.6, 6.0)], ['garden fence', ...twin(-3.0, 5.6)]];
+  // (SPACEPORT-2, 15.11: the planter box and the yellow tub at the spaceport bridge's foot made way for the port's kiosk —
+  //  citydress.js; the foot keeps a bench and a bin, and the bin is walked into instead. PLACE-325, the user 3.12: the
+  //  Bug St. sign moved to the garden path's east edge, at(twinsen, 2.9, 7.2) — town.js)
+  const targets = [['litter bin (the spaceport bridge\'s foot)', -34.0, 45.1], ['planter box (the lane)', -48.3, 47.9], ['flower tub (the lane\'s resting spot)', -43.3, 45.23],
+    ['red bench (a red slatted one)', 'redbench'], ['flower pot (Twinsen\'s garden)', ...twin(1.6, 4.3)], ['flower pot (Twinsen\'s garden, by the fence)', ...twin(-0.6, 5.0)], ['Bug St. sign', ...twin(2.9, 7.2)], ['garden fence', ...twin(-3.0, 5.6)]];
   for (const [name, tx, tz] of targets) {
     const cands = tx === 'redbench' ? Pk.colliders.filter((q) => q.enabled && q.block && q.type === 'box' && Math.abs(q.hw - 0.85) < 0.01 && Math.abs(q.hd - 0.3) < 0.01 && Math.abs(q.x) < 300) : [pick(tx, tz)];
     let res = null;
@@ -383,7 +388,7 @@ const propWalk = await ev(() => { const G = game, Pk = G.physics, h = G.hero, ke
   }
   return out; });
 for (const m of propWalk) console.log('prop', JSON.stringify(m));
-check('Twinsen walking into each small prop (planter boxes, flower tubs, a red bench, garden pots, the street sign, the garden fence) never gets inside it, never climbs it, never jumps',
+check('Twinsen walking into each small prop (a litter bin, a planter box, a flower tub, a red bench, garden pots, the street sign, the garden fence) never gets inside it, never climbs it, never jumps',
   propWalk.every((m) => !m.err && m.runs.every((q) => q.pen < 0.03 && q.maxStep < 3.2 && q.onIt === 0 && q.room)), propWalk);
 
 // ---- the residents' bench sit (the user, 29.10: a Rabbibunny sat inside a bench, through the backrest and the seat):
@@ -437,7 +442,9 @@ const benchCheck = async (filter, shotsOK) => {
 };
 const benchC = await benchCheck('citadel', true);
 // (since 2.11 a long dress or robe to the ankles does not sit — walkers.js canSit, the user's photo by the statue: its rigid
-//  skirt went through the slats — Oda, Marda and Ume stand by their benches, as an Esmer does on Zeelich: checked clear of it)
+//  skirt went through the slats — Marda stands by her benches, as an Esmer does on Zeelich: checked clear of it; Oda and Ume
+//  sit since ORDER-96 put them in knee-length clothes. SITFIT-512, 5.12: a broad sitter — a Grobo, a Rabbibunny since
+//  GIRTH512 — had the outer side of its hips 2.6–3.3 cm into the seat's front edge; walkers.js seatPose, ?sitfit=old)
 check(`Citadel: at each of its ${benchC.length} bench stops a resident sits ON the seat (no part of the body under the seat's top or behind the backrest, the bottom resting on the seat), or, one who cannot sit (a dress to the ankles), stands by the bench clear of it`,
   benchC.length >= 10 && benchC.filter((m) => m.sits).length >= 6 && benchC.every((m) => m.sits ? m.st === 'seated' && m.under === 0 && m.behind === 0 && m.rest > -0.015 && m.rest < 0.06 : m.st === 'dwell' && m.under === 0 && m.behind === 0 && !m.inBrick), benchC.map((m) => [m.sid, m.char, m.sits ? 'sits' : 'stands', m.under, m.behind, m.rest, m.inBrick]));
 
@@ -461,8 +468,23 @@ const share = await ev(() => { const G = game, W = G.walkers, ume = W.res.find((
   dot.stops.pop(); dot.ri = ri0; dot.reset();
   for (const q of W.res) q.away = null; brix.tmr = 0; ume.tmr = 0;
   return out; });
+// (GAVE-512, 5.12: Brix stood: his lane-top bench stop, not reached once in the two minutes of the town above, had lost its
+//  bench for the session — walkers.js arrivedElsewhere/leave, ?gave512=old; it depends on the routes' timing, so the check
+//  after this one gives the case directly)
 console.log('shared bench', JSON.stringify(share));
 check('a bench two rounds share holds one sitter: the second stands by it, clear of the first (Ume by Brix; Dot, who sits elsewhere, by Brix\'s taken seat)', share.brix === 'seated' && share.ume === 'dwell' && share.d >= share.R - 0.05 && share.dotSits && share.dot === 'dwell' && share.d2 >= share.R2 - 0.05, share);
+
+// GAVE-512: a stop it cannot get to once (no route in time: arrivedElsewhere) is had where it stands that time only; its
+// round keeps the stop, bench and all (it was replaced by a stand-in for the session: Brix never sat on that bench again)
+const gave = await ev(() => { const G = game, W = G.walkers, b = W.res.find((r) => r.def.id === 'brix'), i = b.stops.findIndex((s) => s.id === 'brix_lane2'), s0 = b.stops[i];
+  if (i < 0) return { err: 'no brix_lane2' };
+  for (const q of W.res) if (q !== b) q.away = 'test';
+  b.ri = i; b.arrivedElsewhere(); const during = { seat: !!b.stops[i].seat, st: b.st }; b.leave();
+  const out = { during, back: b.stops[i] === s0, seat: !!b.stops[i].seat };
+  b.ri = i; b.reset?.(); for (const q of W.res) q.away = null;
+  return out; });
+console.log('gave up once', JSON.stringify(gave));
+check('a bench stop not reached once is had where he stands that time only: his round keeps the bench (GAVE-512)', !gave.err && gave.back && gave.seat && !gave.during.seat, gave);
 
 // (every Citadel resident who sits, once each: Brix, Maro, Tilde, Dot — four since 2.11's dress rule, five before)
 // a resident that sits down while nobody sees it (the abstract tier: far or out of the view) is on its seat when it comes
