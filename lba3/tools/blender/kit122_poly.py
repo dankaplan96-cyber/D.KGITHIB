@@ -1043,38 +1043,45 @@ def blend_piece(piece, x0, z0):
         bpy.context.scene.collection.objects.link(ob)
 
 
-if BLEND:
-    bpy.ops.wm.read_factory_settings(use_empty=True)
-out = {'version': 1, 'order': 'ORDER-122', 'groups': {}, 'pieces': {}}
-total, over = 0, []
-for gi, (group, fns) in enumerate(PIECES):
-    out['groups'][group] = []
-    for pi, fn in enumerate(fns):
-        piece = fn()
-        ao = ao_baker(piece)
-        e = {'slots': {}, 'tris': 0}
-        for kind, s in piece.s.items():
-            if not s.f:
-                continue
-            d, nt = pack_slot(s, ao)
-            e['slots'][kind] = d
-            e['tris'] += nt
-        e['bounds'] = bounds(piece)
-        e['colliders'] = piece.colliders
-        if piece.spots:
-            e['spots'] = piece.spots
-        out['pieces'][piece.name] = e
-        out['groups'][group].append(piece.name)
-        total += e['tris']
-        lim = LIMIT.get(piece.name, 600)
-        if e['tris'] > lim:
-            over.append((piece.name, e['tris'], lim))
-        print('kit122 %-14s %4d tris  (limit %d)  %s' % (piece.name, e['tris'], lim, ' '.join('%s:%d' % (k, v['n']) for k, v in e['slots'].items())))
-        if BLEND:
-            blend_piece(piece, pi * 3.0, -gi * 5.0)
-os.makedirs(os.path.dirname(os.path.abspath(OUT)), exist_ok=True)
-json.dump(out, open(OUT, 'w'), separators=(',', ':'))
-print('kit122 total tris', total, 'pieces', len(out['pieces']), 'OVER', over)
-if BLEND:
-    os.makedirs(os.path.dirname(os.path.abspath(BLEND)), exist_ok=True)
-    bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(BLEND))
+def run(PIECES, LIMIT, OUT, BLEND, order='ORDER-122', tag='kit122'):
+    """Build every piece, bake its AO, pack it and write the export (ORDER-126: kit126_poly.py builds its own pieces
+    with this, so both kits are made and read the same way)."""
+    if BLEND:
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+    out = {'version': 1, 'order': order, 'groups': {}, 'pieces': {}}
+    total, over = 0, []
+    for gi, (group, fns) in enumerate(PIECES):
+        out['groups'][group] = []
+        for pi, fn in enumerate(fns):
+            piece = fn()
+            ao = ao_baker(piece)
+            e = {'slots': {}, 'tris': 0}
+            for kind, s in piece.s.items():
+                if not s.f:
+                    continue
+                d, nt = pack_slot(s, ao)
+                e['slots'][kind] = d
+                e['tris'] += nt
+            e['bounds'] = bounds(piece)
+            e['colliders'] = piece.colliders
+            if piece.spots:
+                e['spots'] = piece.spots
+            out['pieces'][piece.name] = e
+            out['groups'][group].append(piece.name)
+            total += e['tris']
+            lim = LIMIT.get(piece.name, 600)
+            if e['tris'] > lim:
+                over.append((piece.name, e['tris'], lim))
+            print('%s %-14s %4d tris  (limit %d)  %s' % (tag, piece.name, e['tris'], lim, ' '.join('%s:%d' % (k, v['n']) for k, v in e['slots'].items())))
+            if BLEND:
+                blend_piece(piece, pi * 3.0, -gi * 5.0)
+    os.makedirs(os.path.dirname(os.path.abspath(OUT)), exist_ok=True)
+    json.dump(out, open(OUT, 'w'), separators=(',', ':'))
+    print(tag, 'total tris', total, 'pieces', len(out['pieces']), 'OVER', over)
+    if BLEND:
+        os.makedirs(os.path.dirname(os.path.abspath(BLEND)), exist_ok=True)
+        bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(BLEND))
+
+
+if __name__ == '__main__':
+    run(PIECES, LIMIT, OUT, BLEND)
