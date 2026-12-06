@@ -34,7 +34,10 @@ await open(page, '?nocine');
 
 // ---------------------------------------------------------------- 1. the setting
 const set0 = await ev(() => ({ cam: game.settings.camera, opts: [...document.querySelectorAll('[data-setting="camera"] button')].map((b) => [b.dataset.v, b.textContent.trim()]) }));
-check('Settings → Camera offers three choices: Fixed (LBA2), Follow, Free; a new player starts on Follow (behind Twinsen: the user 31.10)', set0.cam === 'follow' && set0.opts.map((o) => o[0]).join() === 'lba,follow,free' && set0.opts[1][1] === 'Follow', set0);
+// (SUITE-SWEEP-612: MENU-296 put an Auto chip first on the Camera row, the row following the device in use; the row's
+//  buttons are read up to the first repeat: the first-run setup screen (setup248.js) has a Camera row of its own, read after)
+const camRow = set0.opts.filter((o, i, a) => a.findIndex((p) => p[0] === o[0]) === i);
+check('Settings → Camera offers Auto (MENU-296) and three choices: Fixed (LBA2), Follow, Free; a new player starts on Follow (behind Twinsen: the user 31.10)', set0.cam === 'follow' && camRow.map((o) => o[0]).join() === 'auto,lba,follow,free' && camRow[2][1] === 'Follow', set0);
 await ev(() => document.querySelector('[data-setting="camera"] [data-v="follow"]').click());
 const set1 = await ev(() => ({ cam: game.settings.camera, rig: game.camRig.mode, on: document.querySelector('[data-setting="camera"] [data-v="follow"]').classList.contains('on'),
   stored: Object.keys(localStorage).filter((k) => /"camera":"follow"/.test(localStorage.getItem(k) || '')) }));
@@ -220,9 +223,13 @@ check('Follow, Modern: a held side arrow keeps his way (≤ 10°) while the view
 check('Follow, Modern: let go and Up, he goes where the view now looks (within 15°)', modern.upAfter <= 15, modern);
 
 // ---------------------------------------------------------------- 6. a lock-on
-const lock = await ev((spot) => {
+const lock = await ev(async (spot) => {
   const G = game, h = G.hero, C = G.camRig, out = {};
-  const mite = G.enemies.find((e) => e.id?.startsWith('mite'));
+  // (SUITE-SWEEP-612: WELL-71, #71, took the well's standing crystal mites away (the well's mites now come out of the
+  //  crack in the Strainer Tick's fight), so Citadel has no mite at the start: the game's own Mite is made here as an
+  //  enemy def would make it)
+  let mite = G.enemies.find((e) => e.id?.startsWith('mite') || e.def?.kind === 'mite');
+  if (!mite) { const { createEnemy } = await import('./src/game/enemies.js'); mite = createEnemy(G, { id: 'mite_cam', kind: 'mite', x: h.pos.x + 7, z: h.pos.z }); G.enemies.push(mite); }
   if (!mite) return { none: true };
   F.cam('follow'); F.place(spot, spot.a); h.behaviour = 'athletic';
   // the mite 7 m away, 50° to his right: he turns toward it a little and locks on
