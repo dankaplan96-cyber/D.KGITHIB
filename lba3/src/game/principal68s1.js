@@ -9,7 +9,7 @@
 //   the quay          a stone quay wall with a coping, timber fenders and ladders, cast bollards; the ferry pier in
 //                     planks on piles; crates, barrels and lifebuoys; the harbour office, its door nailed shut
 //   the Library       a two-storey hall under a slate hip roof, its portico of six columns, entablature and pediment
-//   the headquarters  FunFrock's fortress masonry (Citadel's fortStone, darkened): a battered block, four towers,
+//   the headquarters  FunFrock's fortress masonry (Citadel's fortStone, a shade darker): a battered block, four towers,
 //                     merlons, arrow slits, an iron door; an iron railing round the hill with a barred gate; the
 //                     Project's heat stack in its teal and brass
 // Performance: every static piece is merged per material and per 96 m cell at the end (merge.js recolor/retex, as
@@ -78,18 +78,18 @@ export function dressS1({ group, col, gy, QUAY, PIER, TAV, LOCK, LIB, HQ, FENCE6
   };
   const MS = {
     stone: tm('stone', { color: '#d4cec4' }), stonePale: tm('stone', { color: '#f2ece0' }), stoneQuay: tm('stone', { color: '#b8b0a2' }),
-    fort: tm('fortStone', { color: '#8a8c98' }), fortDark: tm('fortStone', { color: '#6c6e7a' }), slate: tm('slate', { color: '#c8ccd4' }),
+    fort: tm('fortStone', { color: '#b4b6c2' }), fortDark: tm('fortStone', { color: '#9496a2' }), slate: tm('slate', { color: '#c8ccd4' }),
     planks: tm('planks', { color: '#c8a27a' }), plankDark: tm('planks', { color: '#8a6a4a' }), wood: tm('wood', { color: '#a87a50' }),
     metal: tm('metal', { color: '#5a5c62', rough: 0.55, metal: 0.4 }), iron: pm('#3c3a38', 0.5, { metalness: 0.45 }), ironDark: pm('#26282c', 0.55, { metalness: 0.4 }),
     slit: pm('#1a1c22', 0.9), ashlar: pm('#ece4d2', 0.85), ashlarShade: pm('#d8cfbc', 0.85), red: pm('#c8452f', 0.7), white: pm('#f2efe6', 0.7), rope: pm('#c8b088', 0.95), teal: tealM(), brass: brassM(),
   };
-  const houseAt = (o, x, z, rot, { lift = 0 } = {}) => {
+  const houseAt = (o, x, z, rot) => {
     const b = buildHouse(o), sn = Math.sin(rot), cs = Math.cos(rot);
-    const k = o.d / 2 + 0.9, g = gy(x + sn * k, z + cs * k) + lift;
+    const k = o.d / 2 + 0.9, g = gy(x + sn * k, z + cs * k);
     b.group.position.set(x, g - 0.05, z); b.group.rotation.y = rot; S.add(b.group);
     for (const c of b.colliders) col({ type: 'box', x, z, hw: c.hw, hd: c.hd, rot, top: g + c.top });
     for (const c of b.steps) col({ type: 'box', x: x + cs * c.x + sn * c.z, z: z - sn * c.x + cs * c.z, hw: c.hw, hd: c.hd, rot, top: g - 0.05 + c.top, seeThrough: true });
-    return { ...b, g, front: (lx, lz) => [x + cs * lx + sn * lz, z - sn * lx + cs * lz] };
+    return { ...b, g };
   };
 
   // --- the town's houses

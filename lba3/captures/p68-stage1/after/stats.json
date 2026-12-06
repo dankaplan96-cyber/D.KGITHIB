@@ -1,0 +1,168 @@
+{
+ "0-overview": {
+  "calls": 181,
+  "tris": 396113
+ },
+ "1-quay": {
+  "room": "p68",
+  "at": [
+   -6,
+   1,
+   70
+  ],
+  "calls": 124,
+  "tris": 324659
+ },
+ "2-oldtown-tavern": {
+  "room": "p68",
+  "at": [
+   3,
+   3,
+   27
+  ],
+  "calls": 152,
+  "tris": 357179
+ },
+ "3-locksmith": {
+  "room": "p68",
+  "at": [
+   -17,
+   3,
+   38
+  ],
+  "calls": 157,
+  "tris": 347577
+ },
+ "4-library": {
+  "room": "p68",
+  "at": [
+   -94,
+   6.5,
+   -27
+  ],
+  "calls": 76,
+  "tris": 120973
+ },
+ "5-upper-town": {
+  "room": "p68",
+  "at": [
+   -34,
+   5,
+   0
+  ],
+  "calls": 112,
+  "tris": 277535
+ },
+ "8-hq-gate": {
+  "room": "p68",
+  "at": [
+   63,
+   7.7,
+   -40
+  ],
+  "calls": 40,
+  "tris": 286523
+ },
+ "9-old-grounds": {
+  "room": "p68",
+  "at": [
+   30,
+   3.5,
+   20
+  ],
+  "calls": 91,
+  "tris": 317275
+ },
+ "10-harbour-west": {
+  "room": "p68",
+  "at": [
+   28,
+   1,
+   72
+  ],
+  "calls": 140,
+  "tris": 306713
+ },
+ "11-terrace-steps": {
+  "room": "p68",
+  "at": [
+   -31,
+   3,
+   22
+  ],
+  "calls": 138,
+  "tris": 321519
+ },
+ "12-library-terrace": {
+  "room": "p68",
+  "at": [
+   -88,
+   1,
+   10
+  ],
+  "calls": 76,
+  "tris": 120029
+ },
+ "13-hq": {
+  "calls": 50,
+  "tris": 180515
+ },
+ "14-harbour-front": {
+  "calls": 189,
+  "tris": 399193
+ },
+ "15-library-portico": {
+  "calls": 71,
+  "tris": 116535
+ },
+ "6-library-hall": {
+  "room": "p68_library",
+  "at": [
+   700,
+   0,
+   3.7
+  ],
+  "calls": 47,
+  "tris": 16453
+ },
+ "7-tavern-room": {
+  "room": "p68_tavern",
+  "at": [
+   600,
+   0,
+   2.3
+  ],
+  "calls": 26,
+  "tris": 12489
+ },
+ "7b-locksmith-room": {
+  "room": "p68_lock",
+  "at": [
+   800,
+   0,
+   1.8
+  ],
+  "calls": 106,
+  "tris": 17511
+ },
+ "cit-square": {
+  "calls": 282,
+  "tris": 1030550
+ },
+ "cit-twinsen-street": {
+  "calls": 390,
+  "tris": 1346926
+ },
+ "cit-harbour": {
+  "calls": 380,
+  "tris": 1340548
+ },
+ "settings": {
+  "quality": "balanced",
+  "auto": false,
+  "res": "auto",
+  "w": 1280,
+  "h": 720,
+  "query": "?nocine&principal68=1"
+ }
+}

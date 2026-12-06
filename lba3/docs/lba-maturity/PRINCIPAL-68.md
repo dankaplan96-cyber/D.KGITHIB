@@ -173,3 +173,83 @@ the hall (`p68_told`), Brannoc's three; the journal ends with all four lines don
 neither flag shows "Doran's boats took…" and the open *Take the ferry over*.
 
 **5.12.2026 (the user: Hessa too close to Hedda of the lane):** Hessa is now called **Ondine** (אונדין) on screen and in the journal; her id stays `p68_hessa` (voice, saves). Her name is in no spoken line, so nothing is re-recorded.
+
+## Stage 1: layout and houses (PRINCIPAL-68-PLAN.he.md, stage 1; 6.12.2026)
+The blockout's white boxes are replaced by Citadel's own building kit. Still behind `?principal68=1`; `&p68s1=old` brings
+back the blockout exactly (the A/B: its draws and triangles match the untouched build at every viewpoint). No people, no
+puzzles, no text and no story were added; the rooms are unchanged (stage 2). Evidence: automated runtime only
+(SwiftShader).
+
+**What was built** (`src/game/principal68s1.js`; the switch, the terrain and the hook in `principal68.js`):
+- **Houses.** Every house is `architecture.js buildHouse`, as Citadel's are: thick walls with recessed doors and
+  windows, a plinth, quoins, thick roof slabs, chimneys, shutters and flower boxes. Each has a seeded style: stone,
+  rubble or plaster walls; thatch, boards or slate roofs; gable or hip.
+  - 14 old-town houses stand where the blockout's did. Four moved: one stood on the soil path, one across a terrace's
+    edge, one round a lamp, and one 1 m from a wall.
+  - Two rows of houses stand wall to wall at the back of the quay, gable ends to the boats (the harbour front: 3 west
+    of the street, 4 east).
+  - The tavern is timbered plaster under a deep thatch, with a sign (a tankard, no words). The locksmith is stone under
+    slate, with his iron key. There are also the harbour office (door nailed shut) and the west landing's cottage.
+  - Every house stands on its own levelled floor. The ground is eased to the level before its door wherever it was
+    within 1.2 m of it, as Citadel's `flatsOf` does.
+- **Terraces.** The old town's upper terrace (5 m) and the Library's (6.5 m) stand on dressed stone walls with a parapet
+  and a paler string course. A flight of steps marks each place a path climbs. The terrain keeps its walkable ramp
+  there, as before.
+  - The walls' edges lie on the terrain's 2 m grid, so the drop is one grid cell hidden inside the wall's body.
+  - The lower town, the old grounds and the hill keep their grass banks.
+- **The quay and the pier.**
+  - The quay: a dressed-stone wall with a pale coping, timber fenders and iron ladders, and cast bollards.
+  - The pier: plank deck, stringers, piles and braces.
+  - Crates, barrels, rope coils, lifebuoys, and two moored fishing boats (Citadel's own boat, `island.js fishingBoat`,
+    now exported).
+- **The Library.** A two-storey plaster hall under a slate hip roof, with tall arched windows and a carved double door.
+  Its portico has six columns on a stylobate, an entablature, a pediment with an oculus, and a slate roof. The gardens'
+  beds are stone-kerbed with shrubs; the pond has a stone rim. Gardens proper are stage 2.
+- **FunFrock's headquarters.** Citadel's fortress masonry (`fortStone`), a shade darker: a battered block, four towers,
+  merlons, arrow slits, and an arched iron door. An iron railing runs round the hill top, with stone gate pillars and a
+  barred gate (shut). The sentry box's stripes are faded. The Project's heat stack is teal with brass collars, with a
+  pipe into the building.
+- **Unchanged:**
+  - the old grounds' planters and stalls, the shore ruins and the lamps (stage 2);
+  - every door, room, route, ferry stop, entry and NPC spot;
+  - no new flags, so saves load as before.
+
+**Performance** (`tools/p68-stage1-shots.mjs`: Balanced, 1280×720, one frame's `renderer.info` with the post passes).
+Every static piece is merged per material and per 96 m cell (merge.js `recolor`/`retex`, as `town.js` merges
+Citadel's houses), with Citadel's own materials and textures. No new texture, light or per-frame work was added.
+
+| Viewpoint | Draws before → after | Triangles before → after |
+|---|---|---|
+| overview | 40 → 181 | 99k → 396k |
+| quay, up the street | 37 → 124 | 90k → 325k |
+| harbour front from the pier | 48 → 189 | 100k → 399k |
+| tavern | 38 → 152 | 91k → 357k |
+| locksmith | 38 → 157 | 86k → 348k |
+| Library | 31 → 76 | 72k → 121k |
+| HQ gate | 26 → 40 | 77k → 287k |
+| **Citadel, same runs** (square / Twinsen's street / harbour) | 264–282 / 371–390 / 366–380 | 1.03M / 1.35M / 1.34M |
+
+- **Draws:** the island's busiest view is 189, under Citadel's quietest street (264).
+- **Build time:** the island's group (lazy, built on arrival) takes ~1.2–1.6 s, against ~0.43 s for the blockout
+  (SwiftShader on a shared machine, so read the ratio). Its meshes go from 30 to 148, and its triangles from 93k to 331k.
+
+**Checks** (automated runtime only, SwiftShader):
+- `SERVE=1 QS='&principal68=1' ONLY=p68,p68_tavern,p68_library,p68_lock SAMPLESMAX=20000 MAXMS=300000 node
+  tests/stuck-sweep.mjs`: 0 trapped, 0 notches in all 4 areas (before and after).
+- `SERVE=1 Q=principal68=1 ONLY=p68 node tests/path-ends.mjs`: PASS.
+- `SERVE=1 QS='&principal68=1' ONLY=p68 node tests/bank-face.mjs`: PASS (0 banks, fights, holes).
+- `tools/p68-stage1-doors.mjs`: the three doors (tavern, Library, locksmith) walked in and back out by keys.
+- Without the switch nothing changes: `principal68s1.js` only adds itself to the module order; everything it imports
+  is already loaded before it.
+
+**Pictures:** `captures/p68-stage1/sheet.jpg` (before | after, 14 viewpoints including captures/p68-review's) and
+`sheet-rooms.jpg` (the rooms, unchanged). Individual shots are in `captures/p68-stage1/{before,after}/`; the sheet is
+made by `tools/p68-stage1-sheet.py`.
+
+**Left for stage 2 and after:**
+- the streets' furniture, gardens, laundry and signs;
+- the old grounds' gardens, the ruins and the west landing's fence;
+- the interiors, and night lighting;
+- the houses are shells: only the tavern, the Library and the locksmith have doors that open;
+- the transition between a terrace wall and its ramp shows a short steep bank of rock;
+- the overview is hazy because of the island's own fog (80–280 m).

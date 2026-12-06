@@ -51,7 +51,15 @@ await shot('9-old-grounds', 30, 20, Math.PI * 0.85);
 await shot('10-harbour-west', 28, 72, -Math.PI * 0.5);
 await shot('11-terrace-steps', -31, 22, Math.PI * 0.95);
 await shot('12-library-terrace', -88, 10, Math.PI * 1.1);
-await shot('13-hq-hill', 55, -25, Math.PI);
+// fixed cameras (no hero in the way): FunFrock's headquarters from the old grounds, the harbour front from the pier,
+// the Library's portico from its gardens
+const cam = async (name, [cx, cy, cz], [lx, ly, lz]) => {
+  await ev(([AT, cx, cy, cz, lx, ly, lz]) => { const G = game, C = G.camera; G.hero.pos.set(AT.x - 6, 1, AT.z + 72); G.step(0.05); C.position.set(AT.x + cx, cy, AT.z + cz); C.lookAt(AT.x + lx, ly, AT.z + lz); C.updateMatrixWorld(); }, [AT, cx, cy, cz, lx, ly, lz]);
+  const d = await draws(); stats[name] = d; await save(name); console.log(name, JSON.stringify(d));
+};
+await cam('13-hq', [28, 22, -16], [62, 9, -75]);
+await cam('14-harbour-front', [-6, 7, 100], [-6, 2, 56]);
+await cam('15-library-portico', [-94, 11, -17], [-94, 8, -40]);
 for (const [n, r] of [['6-library-hall', 'p68_library'], ['7-tavern-room', 'p68_tavern'], ['7b-locksmith-room', 'p68_lock']]) { console.log('enter', await go(r)); await shot(n, null, null, Math.PI, 2); }
 // Citadel's streets, for the budget (the same frame count): the square, Twinsen's street, the harbour
 if (!process.env.NOCIT) for (const [n, x, z, a] of [['cit-square', -42, 4, Math.PI], ['cit-twinsen-street', -44, 70, Math.PI], ['cit-harbour', -88, 40, Math.PI * 0.5]]) {
