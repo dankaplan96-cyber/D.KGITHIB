@@ -66,6 +66,7 @@ import { EB as ESMER_EB, buildEsmerBase } from './esmer202.js';   // (ESMERBASE-
 import { buildBallastra, buildBallastraSteps } from './ballastra/harbor.js';   // (EXPANSION W-1: Float Harbor, Ballastra)
 import { buildArches, buildArchesSteps } from './ballastra/arches.js';   // (EXPANSION W-2: the Arch District, Ballastra)
 import { buildGardens, buildGardensSteps } from './ballastra/gardens.js';
+import { kits613For } from './props613.js';   // (PROPS-613: the Blender kits an area's builders draw from, fetched before it is built)
 import { buildP68, P68_AT, P68_ROOMS } from './principal68.js';   // (#68, ORDER-89, ?principal68=1: Principal Island's blockout; registered always, so a save on it loads)   // (EXPANSION W-3: the Water Gardens, Ballastra)
 
 // Reference build times (ms, the development container, SwiftShader, quiet machine): only the loading card's pace,
@@ -237,6 +238,7 @@ export class Regions {
     for (let i = 0; i < list.length; i++) {
       if (this.groups.get(list[i]).state !== 'unloaded') continue;   // (built meanwhile)
       await step?.(i, list.length, list[i], this.estimate(list[i]));
+      await kits613For(list[i]);   // (PROPS-613: its kits here before its builders ask for them; a build on the spot that cannot wait draws the old pieces)
       const G = this.groups.get(list[i]);
       if (G.state !== 'unloaded') continue;
       if (!G.steps || this.stepped === false) { this.buildGroup(list[i], why); continue; }

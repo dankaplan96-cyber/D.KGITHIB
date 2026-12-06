@@ -1,0 +1,173 @@
+// PROPS-613 (the user approved ORDER-130..135's Blender kits, 6.12): the bridge that puts the kits in the game in place of
+// the code-built pieces they replace (docs/lba-maturity/PROPS-130.md … SIGNS-135.md, HANDS-134.md).
+//
+// One switch per kit, on by default; `?props130=old` … `?props135=old` gives that kit's code-built pieces exactly as
+// before, `?props613=old` all six.
+//
+// LOADING: each kit is a JSON export (kitpack.js makeKit) fetched with the area that uses it, never at the game's start:
+// regions.js buildAsync awaits kits613For(group) before it builds a group, and Citadel's build (main.js boot) awaits the
+// signs' kit (135: Citadel's signposts and shop signs) inside its own step. The builders stay synchronous: they ask
+// geo613(n, name) and get the piece's geometry, or null — with the switch off (then the old piece, as before) or, on,
+// before the kit has come (a build on the spot that could not wait: the old piece, counted in STATS613.old so the
+// guard can tell; tests/props613.mjs asserts it is zero on the player's paths). The hands' kit (134) is fetched the first
+// time a resident starts a work pose (workhands.js).
+//
+// DRAW CALLS: a piece is ONE indexed geometry with its colours in the vertices (all its material slots merged, the
+// kit's soft AO baked in), drawn with the game's shared white vertex-colour material (kit.js VC(): the same object as
+// kitpack.js kitMaterial('wood')), so it merges into the batch the old piece was in (kit.js Batch, a Place, props.js's
+// Kit) and adds no material: where the old piece had its own colour material (a jar's glaze, a sack's cloth, the cactus
+// green), that batch's draw goes away. Metal slots lose the kit's 0.35 metalness (no environment map draws it here).
+// geo613(n, name, { uv: true }) adds the box-projected UVs and de-indexes, for a batch whose neighbours are
+// non-indexed with UVs (props117.js's rule: same attribute layout, the same merge bucket).
+import * as THREE from 'three';
+import { loadProps130, props130Geometry } from './props130.js';
+import { loadProps131, props131Geometry } from './props131.js';
+import { loadProps132, props132Geometry } from './props132.js';
+import { loadProps133, props133Geometry } from './props133.js';
+import { loadProps134, props134Geometry } from './props134.js';
+import { loadProps135, props135Geometry } from './props135.js';
+import { VC } from './kit.js';
+
+const off = (n) => typeof location !== 'undefined' && new RegExp(`[?&]props(${n}|613)=old\\b`).test(location.search);
+export const P130 = !off(130);
+export const P131 = !off(131);
+export const P132 = !off(132);
+export const P133 = !off(133);
+export const P134 = !off(134);
+export const P135 = !off(135);
+
+const KITS = {
+  130: { on: P130, load: loadProps130, geo: props130Geometry, url: 'assets/poly/props130.json' },
+  131: { on: P131, load: loadProps131, geo: props131Geometry, url: 'assets/poly/props131.json' },
+  132: { on: P132, load: loadProps132, geo: props132Geometry, url: 'assets/poly/props132.json' },
+  133: { on: P133, load: loadProps133, geo: props133Geometry, url: 'assets/poly/props133.json' },
+  134: { on: P134, load: loadProps134, geo: props134Geometry, url: 'assets/poly/props134.json' },
+  135: { on: P135, load: loadProps135, geo: props135Geometry, url: 'assets/poly/props135.json' },
+};
+const DATA = {};   // n → the export, once loaded
+// what was placed: { new: { 'n:name': count }, old: { 'n:name': count } } (old: ON but the kit was not there yet)
+export const STATS613 = { new: {}, old: {}, loads: [] };
+const bump = (o, k) => { o[k] = (o[k] || 0) + 1; };
+
+export const on613 = (n) => !!KITS[n]?.on;
+export const ready613 = (n) => !!(KITS[n]?.on && DATA[n]);
+export function load613(n) {
+  const K = KITS[n];
+  if (!K?.on) return Promise.resolve(null);
+  if (!K.p) {
+    STATS613.loads.push({ n, at: Math.round(performance.now()) });
+    K.p = K.load(K.url).then((d) => { DATA[n] = d || null; return d; }).catch((e) => { console.warn('props613: kit', n, 'did not load', e); K.p = null; return null; });
+  }
+  return K.p;
+}
+// the kits an area's builders draw from (regions.js groups; 'citadel' for the startup build)
+export function kitsFor613(gid) {
+  if (!gid) return [];
+  if (gid === 'citadel') return [135];
+  if (gid === 'desert') return [130, 135];
+  if (gid === 'hamalayi') return [131, 135];
+  if (gid === 'zeelich') return [132, 133, 135];
+  if (gid.startsWith('isle_')) return [132, 133, 135];
+  if (gid === 'ballastra' || gid.startsWith('bl_')) return [133];
+  return [135];   // (an interior's shop sign, a room's fingerpost: the kit is Citadel's, already here)
+}
+export const kits613For = (gid) => Promise.all(kitsFor613(gid).map(load613));
+
+// ---------------------------------------------------------------- the geometry
+const ONE = new Map(), _c = new THREE.Color();
+// the piece's slots merged into one indexed geometry (position, normal, colour), cached; null when off or not loaded
+function merged(n, name) {
+  const key = n + ':' + name;
+  if (ONE.has(key)) return ONE.get(key);
+  const E = DATA[n]?.pieces?.[name];
+  if (!E) return null;
+  const parts = Object.keys(E.slots).map((kind) => KITS[n].geo(name, kind)).filter(Boolean);
+  let nv = 0, ni = 0;
+  for (const g of parts) { nv += g.attributes.position.count; ni += g.index.count; }
+  const pos = new Float32Array(nv * 3), nrm = new Float32Array(nv * 3), col = new Float32Array(nv * 3), idx = new (nv > 65535 ? Uint32Array : Uint16Array)(ni);
+  let vo = 0, io = 0;
+  for (const g of parts) {
+    pos.set(g.attributes.position.array, vo * 3); nrm.set(g.attributes.normal.array, vo * 3); col.set(g.attributes.color.array, vo * 3);
+    const I = g.index.array; for (let i = 0; i < I.length; i++) idx[io + i] = I[i] + vo;
+    vo += g.attributes.position.count; io += I.length;
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.BufferAttribute(nrm, 3));
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  g.setIndex(new THREE.BufferAttribute(idx, 1));
+  g.computeBoundingSphere(); g.computeBoundingBox();
+  g.userData.keepUV = true; g.userData.kit613 = key;
+  ONE.set(key, g);
+  return g;
+}
+// with box-projected UVs (metres), non-indexed: beside parts that are (props117.js geo117's rule)
+function withUV(g, key) {
+  const k = key + '/uv';
+  if (ONE.has(k)) return ONE.get(k);
+  const u = g.toNonIndexed(), P = u.attributes.position, N = u.attributes.normal, U = new Float32Array(P.count * 2);
+  for (let i = 0; i < P.count; i++) {
+    const ax = Math.abs(N.getX(i)), ay = Math.abs(N.getY(i)), az = Math.abs(N.getZ(i));
+    if (ay >= ax && ay >= az) { U[2 * i] = P.getX(i); U[2 * i + 1] = -P.getZ(i); } else if (ax >= az) { U[2 * i] = P.getZ(i); U[2 * i + 1] = P.getY(i); } else { U[2 * i] = P.getX(i); U[2 * i + 1] = P.getY(i); }
+  }
+  u.setAttribute('uv', new THREE.BufferAttribute(U, 2));
+  u.computeBoundingSphere(); u.userData.keepUV = true; u.userData.kit613 = key;
+  ONE.set(k, u);
+  return u;
+}
+// a placed piece's geometry (counted), or null: draw the old one. `count`: false for a look-up that places nothing
+export function geo613(n, name, { uv = false, count = true } = {}) {
+  const K = KITS[n];
+  if (!K?.on) return null;
+  const key = n + ':' + name;
+  const g = DATA[n] ? merged(n, name) : null;
+  if (!g) { if (count) bump(STATS613.old, key); return null; }
+  if (count) bump(STATS613.new, key);
+  return uv ? withUV(g, key) : g;
+}
+// a lamp's piece in two: { body, glass } — the glass (the triangles of every slot within `hb` m over and under the
+// piece's flame spot and `hr` m of it across) to be drawn with the area's own glowing lamp material, as the old lamp's
+// was (emissive: the kits' glass is a plain warm colour), the rest as geo613. Counted as one placement. null: the old one
+export function lamp613(n, name, { spot = 'lampFlame', hb = 0.1, hr = 0.2, count = true } = {}) {
+  const g = geo613(n, name, { count });
+  if (!g) return null;
+  const key = n + ':' + name + '/lamp';
+  if (ONE.has(key)) return ONE.get(key);
+  const f = DATA[n].pieces[name].spots?.[spot]?.p;
+  if (!f) { const r = { body: g, glass: null }; ONE.set(key, r); return r; }
+  const P = g.attributes.position, I = g.index.array, inG = (v) => Math.abs(P.getY(v) - f[1]) <= hb && Math.hypot(P.getX(v) - f[0], P.getZ(v) - f[2]) <= hr;
+  const a = [], b = [];
+  for (let t = 0; t < I.length; t += 3) (inG(I[t]) && inG(I[t + 1]) && inG(I[t + 2]) ? b : a).push(I[t], I[t + 1], I[t + 2]);
+  // (each part its own vertices: a merge copies every vertex of a geometry)
+  const sub = (list) => {
+    if (!list.length) return null;
+    const map = new Map(), s = new THREE.BufferGeometry(), out = { position: [], normal: [], color: [] };
+    const idx = list.map((v) => { if (!map.has(v)) { map.set(v, map.size); for (const k in out) { const A = g.attributes[k]; out[k].push(A.getX(v), A.getY(v), A.getZ(v)); } } return map.get(v); });
+    for (const k in out) s.setAttribute(k, new THREE.Float32BufferAttribute(out[k], 3));
+    s.setIndex(idx); s.computeBoundingSphere(); s.userData.keepUV = true; s.userData.kit613 = n + ':' + name;
+    return s;
+  };
+  const r = { body: sub(a), glass: sub(b) };
+  ONE.set(key, r);
+  return r;
+}
+// a copy of a piece's geometry with its colours times (hex / base) per channel: an old maker's colour option kept
+// (a darker barrel), cached
+export function tint613(g, hex, base) {
+  if (!g || !hex || hex === base) return g;
+  const key = (g.userData.kit613 || g.uuid) + '/tint' + hex + base + (g.index ? '' : 'n');
+  if (ONE.has(key)) return ONE.get(key);
+  const a = new THREE.Color(hex), b = new THREE.Color(base), t = g.clone(), C = t.attributes.color, out = new Float32Array(C.array);
+  const k = [a.r / Math.max(1e-3, b.r), a.g / Math.max(1e-3, b.g), a.b / Math.max(1e-3, b.b)];
+  for (let i = 0; i < C.count; i++) for (let j = 0; j < 3; j++) out[3 * i + j] = Math.min(1, out[3 * i + j] * k[j]);
+  t.setAttribute('color', new THREE.BufferAttribute(out, 3));
+  t.userData = { ...g.userData };
+  ONE.set(key, t);
+  return t;
+}
+// the piece's data (spots, colliders, bounds), or null
+export const piece613 = (n, name) => (KITS[n]?.on && DATA[n]?.pieces?.[name]) || null;
+// the one material every piece is drawn with (the game's shared white vertex-colour material)
+export const mat613 = () => VC();
+// the triangles of a piece (the guard's sums)
+export const tris613 = (n, name) => DATA[n]?.pieces?.[name]?.tris ?? null;

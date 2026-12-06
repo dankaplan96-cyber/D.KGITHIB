@@ -46,6 +46,7 @@ import { ventSeal } from './ventseal.js';
 import { roomOcc, occCollider } from './roomocc.js';
 import { buildWinchLine } from './winchline.js';
 import { armCols, signCol } from './signcol.js';   // (WORLD-SENSE P229: the signposts' arms)
+import { geo613, mat613 } from './props613.js';   // (PROPS-613: ORDER-131's shelter and Hesk's bedroll; ?props131=old: the code-built ones)
 import { MM, TRIM, mountainHouse, mountainSign, noticeBoard, dryWall, fence, woodpile, sledge, trough, hayRack, dryingRack, lanternPost, firePit, markerFlag, windsock, bellPost, wheel, liftWinch, prayerWheels, monasteryHall, monasteryGate, observatory, heatCabinetDress, drift, logGeo } from './props-mountain.js';
 
 export const HAMALAYI = { x: 4300, z: 0 };
@@ -376,7 +377,7 @@ export function* buildHamalayiSteps(scene, physics) {
     [[15.5, 90], [16.5, 85.5], [16.8, 81], [16, 76.5], [14, 72.5], [10.8, 69.5], [7, 68]].forEach(([x, z], i) => put('landing', 'marker', x, z, -0.6, (k) => markerFlag(k, { color: i % 2 ? '#f4efe2' : '#e8642a' }), { see: true }));
     put('landing', 'windsock', 13.5, 66.5, -0.6, (k) => windsock(k));
     // Hesk's kit by the glider: a crate, a bedroll, a lantern on the snow
-    put('landing', 'heskKit', 12.6, 89.5, 0.5, (k) => { crate(k, 0.6); k.at(0.75, 0, 0.15, -0.3, () => crate(k, 0.45, { pal: 'honey' })); k.add(cyl(0.2, 0.2, 0.9, 10, 0), MM.cloth(), -0.1, 0.8, 0.0, 0, { rz: Math.PI / 2 }); return { hw: 0.75, hd: 0.4, top: 1.0 }; });
+    put('landing', 'heskKit', 12.6, 89.5, 0.5, (k) => { crate(k, 0.6); k.at(0.75, 0, 0.15, -0.3, () => crate(k, 0.45, { pal: 'honey' })); const br = geo613(131, 'bedroll'); if (br) k.add(br, mat613(), -0.1, 0.6, 0.0); else k.add(cyl(0.2, 0.2, 0.9, 10, 0), MM.cloth(), -0.1, 0.8, 0.0, 0, { rz: Math.PI / 2 }); return { hw: 0.75, hd: 0.4, top: 1.0 }; });   // (PROPS-613: ORDER-131's bedroll, rolled and strapped)
     put('landing', 'signLanding', -1.5, 82, 0, (k) => mountainSign(k, [{ text: 'LHAR', a: -3.01 }, { text: 'MONASTERY', a: -3.01 }]));
     const fold = [];
     for (let a = 0.75; a <= 5.6; a += 0.42) { const rr = 4.2 + Math.sin(a * 3 + 1) * 0.5, x = -22 + Math.cos(a) * rr * 1.15, z = 80 + Math.sin(a) * rr; fold.push([x, H(x, z), z]); }
@@ -553,6 +554,9 @@ export function* buildHamalayiSteps(scene, physics) {
       put('lhar', 'hayRack', -32.2, 10.6, 0.15, (k) => hayRack(k));
       put('lhar', 'penTrough', -31.0, 5.2, 0.1, (k) => trough(k, { len: 1.4, spout: false }));
       put('lhar', 'shelter', -34.0, 7.6, Math.PI / 2, (k) => {
+        // (PROPS-613: ORDER-131's shelter: four posts, planks on beams with the snow on them, a plank back wall, hay under it)
+        const ks = geo613(131, 'shelter');
+        if (ks) { k.add(ks, mat613(), 0, 0, 0); return { hw: 1.4, hd: 0.8, top: 2 }; }
         const wd = MAT_WOOD();
         for (const sx of [-1, 1]) for (const sz of [-1, 1]) k.add(cyl(0.08, 0.09, sz < 0 ? 1.9 : 1.5, 6, 0), wd, sx * 1.3, (sz < 0 ? 1.9 : 1.5) / 2, sz * 0.7);
         k.add(bbox(3.1, 0.12, 2.0, 0.03, 1), tm('planks', { color: '#b88a5a' }), 0, 1.75, 0, 0, { rx: 0.2 });
