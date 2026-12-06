@@ -33,7 +33,8 @@ import { dampAngle, rng, clamp } from '../engine/math.js';
 import { spoken } from './i18n.js';
 import { workSpot, workStep, knockStep, storySig, standsAt, STEP_ACTS } from './workhands.js';
 import { POPIN, inSight, live, showing } from './popin240.js';   // (POPIN-240: one rule for "can he see it"; the fade-in)
-import { W298 } from './walk298.js';   // (WALK-298: a calm reaction to the others round it; ?walk298=old as before)
+import { W298 } from './walk298.js';
+const WALK613 = typeof location === 'undefined' || !/[?&]walk613=old\b/.test(location.search);   // (WALK-298: a calm reaction to the others round it; ?walk298=old as before)
 import { ROUNDHERO612B, PASSSIDE612B, SOFTCAST612B, ZDOORS612B } from './sweep612.js';   // (SUITE-SWEEP-612b: round Twinsen when he blocks the way; the side away from him)
 const DIRECT_ACTS = new Set(['tinker', 'kneelWork', 'kneelLook', 'reach', 'reachHigh', 'tapTurn', 'touchWater', 'setDown', 'potting', 'wipe']);
 
@@ -834,6 +835,11 @@ export class Resident extends NPC {
       if (d > 1e-4) { this.pos.x += dx / d * step; this.pos.z += dz / d * step; }
       // (after a hop along its work — arrived — the last few centimetres onto the slot are a sidestep: it turns to the work)
       if (K.slot && this.hop && this.targetAngle != null) this.angle = dampAngle(this.angle, this.targetAngle, 4, dt);
+      // (WALK-613: a step onto its work's slot turns no faster than a walking turn, and in its last 0.3 m keeps its heading:
+      //  pressed by its neighbours round a crowded slot — the Hamalayi's well, chapter 7 — the way to a slot a hand away
+      //  swung with every push, and it shook 8-25° a frame; the last step onto its own slot, under 0.4 m, is a sidestep: it
+      //  turned back to it the moment it stopped)
+      else if (WALK613 && W298.on) { if (d > 0.3 && !K.slot) { const a1 = dampAngle(this.angle, Math.atan2(dx, dz), 9, dt), da = Math.atan2(Math.sin(a1 - this.angle), Math.cos(a1 - this.angle)), mt = W298.MAX_TURN * dt; this.angle += clamp(da, -mt, mt); } }
       else if (d > 0.08) this.angle = dampAngle(this.angle, Math.atan2(dx, dz), 9, dt);
       if (d - step < 0.02) {
         this.pos.x = tx; this.pos.z = tz;
