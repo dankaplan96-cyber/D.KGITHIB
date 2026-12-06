@@ -210,6 +210,16 @@ Many of the FIXED-NOT-GUARDED rows are looks or sounds, which need eyes or ears 
 | 112 | Chapter 1 (`base-01`), the well's far wall | Three notches in the state chapter 1's save holds: (1087.06, 6.28), (1108.75, 6.8), (1098.66, 6.01). **Traced (STUCK-320): not a terrain bank (the floor is flat)**: the far wall's dressing rocks (`interiors.js`): two rocks 0.44 m apart with the railing behind; two rocks 0.77 m apart against the back wall; a slate rock 0.03 m off the cleft's edge, where every push out of the rock ended over the cleft and was refused | `SERVE=1 SAVE=base-01 ONLY=well SAMPLESMAX=20000 node tests/stuck-sweep.mjs`: PASS, 0 new (also as a new game). Automated runtime only (SwiftShader) | SPOT (STUCK-320, `?stuck320=old`): three rocks moved (0.7, 0.9 and 0.15 m) so each meets its neighbour or wall, or clears it by 0.9 m. The near bank's known notches are left | FIXED+GUARDED, re-proved: feedback-guard STUCK ch1 FAILS with `QUERY=stuck320=old` (the 3 wedges), PASSES by default |
 | 113 | Chapters 6-7 (`base-09`, `base-10`), the Hamalayi rope lift | The winch line's three lamps glowed at noon (emissive 1.25, amber): `winchline.js:169` writes the glass's strength every frame for its swing flicker, after the lamp rule has dimmed it for the hour. This is the user's "a lamp lit in the morning" again, in another region | Found by feedback-guard LAMPS (chapters 6 and 7 FAIL) | **GAME-WIDE fix at the cause**, `src/engine/lightlamps.js:137` `hourly319` (`?guard319=old`): once the rule sees a builder write a lamp glass's strength, every later write goes through the hour, for any builder in any area | FIXED+GUARDED, re-proved: chapter 6 LAMPS FAILS with `QUERY=guard319=old`, PASSES with the defaults (chapters 6 and 7). A picture of the lamps at dusk and night is not checked |
 
+## Found by the suite sweep (SUITE-SWEEP-612, 6.12)
+
+Found by running the suites under `tests/` on v223 (`docs/lba-maturity/SUITE-SWEEP-612.md`). Evidence: automated runtime
+only (SwiftShader). Each fix is on by default; its switch brings back v223.
+
+| # | Where | What the suite found | Fix (file · switch) | Guard | Status |
+|---|---|---|---|---|---|
+| 131 | Citadel, the harbour path's mouth (-53, 29.6) | Marda stood inside the lane's HARBOUR notice board: DENSE-512 (5.12) stood the board on her `marda_sign` stop and took away the pictogram post she read | `src/game/walkrounds.js` marda_sign: she reads the board from 1 m behind it (`?signread612=old`) | `tests/walkers.mjs` "never inside a collider" (Marda 18 samples with the switch old, 0 by default); `captures/signread612/` | FIXED+GUARDED (re-proved) |
+| 132 | Citadel, the bench by the lane's planter (-43.3, 43.4) | Residents through each other: since Granny Ume came back to Citadel (5.12) three rounds share that bench (Zed, Brix, Ume) and Pico walks past it; the one standing by the taken bench stood where the sitter stands up (0.47 m inside) | `src/game/walkrounds.js` Ume's round without that bench (her other bench, her look, the pump) (`?ume612=old`) | `tests/walk298.mjs` town (with the switch old -0.47 m; by default PASS x2); `captures/ume612/` | FIXED+GUARDED (re-proved) |
+
 ## Plans for the SPOT fixes whose pattern can recur
 
 - **P-A: DONE in GEN-323** (`docs/lba-maturity/GEN-323.md`, `src/game/scene323.js`, `?gen323=old`; guard: feedback-guard
