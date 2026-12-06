@@ -26,6 +26,7 @@
 // keeper) and Dallan; chapter 10's Zoé and Arthur at the lamp room's dial bank, Mira in the valve room, Pim at the
 // dome's mirror chain, Oku on the mill top, Ilka and Dallan while the bore's fight is on; Baldino in his workshop (the hop-pack's peg leaves no free
 // spot) and at the shaft.
+import { CASTSTOPS612B } from './sweep612.js';
 const M = (dur, o = {}) => ({ id: 'mark', mark: true, dur, ...o });
 const T = (id, dx, dz, face, act, dur, o = {}) => ({ id, dx, dz, face, act, dur, ...o });
 // the usual marks, read from the same spots the chapters place them on (a round runs only while the chapter's place for
@@ -78,7 +79,9 @@ export const CAST_ROUNDS = [
   // Hesk at his sand-yacht in Kesh: the runner, the sail's sheet
   { id: 'hesk', ch: ['dig', 'steam'], room: 'desert', mark: spot('desert', 'hesk'), speed: 1.0,
     when: (f, g) => (g.story.cur.key === 'dig' ? (f.c4_yacht || 'village') === 'village' : !!f.c5_planned && !f.c5_glider),
-    stops: [M([10, 16]), T('runner', -0.8, -2.2, [1.5, -2.2], 'kneelWork', [9, 13]), T('sheet', 2.25, -0.9, [1.5, -2.2], 'tinker', [7, 10])] },   // (NO-AIR 3: both at the yacht's hull where it is parked, desert.js YACHT (−24, 11): the old stops faced past its ends)
+    // (SUITE-SWEEP-612b: he kneels at the hull's west end, a metre further along it: the old spot was 2.19 m from
+    //  where Twinsen asks him for a ride in chapter 5, the yacht line's stop (reach 2.2))
+    stops: [M([10, 16]), CASTSTOPS612B ? T('runner', -1.1, -1.2, [1.5, -2.2], 'kneelWork', [9, 13]) : T('runner', -0.8, -2.2, [1.5, -2.2], 'kneelWork', [9, 13]), T('sheet', 2.25, -0.9, [1.5, -2.2], 'tinker', [7, 10])] },   // (NO-AIR 3: both at the yacht's hull where it is parked, desert.js YACHT (−24, 11): the old stops faced past its ends)
   // Mother Tarra before her house: her porch, a look at the pump that matters to Kesh
   { id: 'tarra', ch: ['dig', 'steam'], room: 'desert', mark: spot('desert', 'tarra'), speed: 0.75,
     when: (f, g) => g.story.cur.key === 'dig' || !!f.c5_planned,
@@ -121,9 +124,13 @@ export const CAST_ROUNDS = [
   { id: 'lhar2', ch: ['pass', 'observatory'], room: 'hamalayi', mark: yard(1), speed: 0.8, when: (f, g) => g.story.cur.key === 'observatory' || !!f.c6_trip1,
     stops: [M([10, 16]), T('wheels', -3.43, -5.15, [-3.43, -6.05], 'reach', [6, 9]), T('cart', -4.4, 0.4, [-5.0, 1.6], 'setDown', [6, 9])] },   // (NO-AIR 3: the wheels' stop square before a wheel, 1.6 m clear of the west wheel's prompt)
   { id: 'lhar3', ch: ['pass', 'observatory'], room: 'hamalayi', mark: yard(2), speed: 0.8, when: (f, g) => g.story.cur.key === 'observatory' || !!f.c6_trip2,
-    stops: [M([10, 16]), T('trough', 6.4, -2.4, [7.6, -2.4], 'touchWater', [6, 9]), T('wheels', 4.6, -4.6, [5.05, -6.05], 'reach', [6, 9])] },
+    // (SUITE-SWEEP-612b: wave 5 made the trough a puzzle piece, its bucket to take and its look in reach of where she knelt
+    //  at the water; she looks up at the monastery's door from the yard's far side from the gate, off Yorna's ways)
+    stops: [M([10, 16]), CASTSTOPS612B ? T('door', -1.0, -2.2, [0.0, -5.0], 'stand', [6, 9], { gest: ['sigh'] }) : T('trough', 6.4, -2.4, [7.6, -2.4], 'touchWater', [6, 9]), T('wheels', 4.6, -4.6, [5.05, -6.05], 'reach', [6, 9])] },
   { id: 'yorna', ch: ['pass', 'observatory'], room: 'hamalayi', mark: yard(3), speed: 0.9, when: (f, g) => g.story.cur.key === 'observatory' || !!f.c6_up,
-    stops: [M([12, 18]), T('wheels', 3.6, -5.0, [3.55, -6.05], 'reach', [6, 9]), T('bench', 5.2, -0.6, [6.6, 1.0], 'stand', [6, 9], { gest: ['nod'] })] },   // (clear of the frozen chest's prompt (kit2b.js): it stood 1.75 m from it)
+    // (SUITE-SWEEP-612b: she stands by the brazier on the yard's side of it: the bench stop was 1.13 m from the
+    //  brazier's look, kit2b.js)
+    stops: [M([12, 18]), T('wheels', 3.6, -5.0, [3.55, -6.05], 'reach', [6, 9]), CASTSTOPS612B ? T('brazier', 2.8, 1.0, [5.0, 0.1], 'stand', [6, 9], { gest: ['nod'] }) : T('bench', 5.2, -0.6, [6.6, 1.0], 'stand', [6, 9], { gest: ['nod'] })] },   // (clear of the frozen chest's prompt (kit2b.js): it stood 1.75 m from it)
   { id: 'pim', ch: ['pass', 'observatory'], room: 'hamalayi', mark: yard(4), speed: 1.2, when: (f, g) => g.story.cur.key === 'observatory' || !!f.c6_trip2,
     stops: [M([8, 12]), T('sledge', -8.15, 3.17, [-8.8, 4.3], 'kneelWork', [7, 10]), T('trough', 3.6, -1.6, [4.6, -2.4], 'touchWater', [4, 6])] },
   // the observatory's keeper (chapter 7), along the hall's south wall: the telescope's side, the bookshelf by the door;
@@ -148,7 +155,9 @@ export const CAST_ROUNDS = [
   { id: 'tim', ch: ['evacuation'], room: 'citadel', mark: near(quay, 2.5, 2.0), speed: 1.4, when: (f) => !f.c8_pippa,
     stops: [M([6, 10]), T('edge', 3.5, 1.8, [6.0, 1.8], 'stand', [4, 6], { gest: ['shrug'] }), T('crate', 2.5, 0.6, [2.5, -0.4], 'pickup', [3, 5])] },
   { id: 'lulu', ch: ['evacuation'], room: 'citadel', mark: near(quay, 2.5, 3.2), speed: 1.3, when: (f) => !f.c8_pippa,
-    stops: [M([6, 10]), T('kneel', -1.4, 0.2, [-2.6, 0.2], 'kneelWork', [4, 6]), T('edge', 3.2, -1.4, [6.0, -1.4], 'stand', [4, 6], { gest: ['nod'] })] },
+    // (SUITE-SWEEP-612b: she kneels by the west shed's wall nearer the water: the old spot was 1.61 m from the harbour flag's
+    //  look, wave 4's piece (reach 1.4))
+    stops: [M([6, 10]), CASTSTOPS612B ? T('kneel', -3.5, -3.0, [-4.6, -3.0], 'kneelWork', [4, 6]) : T('kneel', -1.4, 0.2, [-2.6, 0.2], 'kneelWork', [4, 6]), T('edge', 3.2, -1.4, [6.0, -1.4], 'stand', [4, 6], { gest: ['nod'] })] },
   { id: 'xil', ch: ['evacuation'], room: 'citadel', mark: near(quay, 4.5, -0.5), speed: 0.9,
     stops: [M([12, 18]), T('bollard', 1.4, -2.0, [2.6, -2.0], 'tinker', [7, 10]), T('sea', 2.6, 1.0, [8, 1.0], 'stand', [5, 8], { gest: ['sigh'] })] },
 

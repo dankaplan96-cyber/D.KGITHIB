@@ -342,6 +342,9 @@ const cTalkView = (only = null) => ev(async (only) => {
       if (!spot) { res.none.push(id); continue; }
       h.pos.set(spot.x, spot.y, spot.z); h.angle = Math.atan2(n.pos.x - spot.x, n.pos.z - spot.z); h.onGround = true; h.vy = 0;
       G.step(0.05);
+      // (SUITE-SWEEP-612b: a resident talked to is engaged, as the game's talk does — story/citizens.js — and stands; left
+      //  walking, its round went on through the shot and could carry its face out of the frame)
+      const eng = !!n.engage && !n.engaged; if (eng) n.engage();
       G.talkers = new Set([n]); G.speaker = n; G.setState('dialog');
       for (let i = 0; i < 45; i++) G.step(1 / 30);
       cam.updateMatrixWorld();
@@ -360,10 +363,10 @@ const cTalkView = (only = null) => ev(async (only) => {
           const hit = ray.intersectObjects(meshes, false)[0];
           if (hit) { cut++; by ||= (hit.object.name || hit.object.parent?.name || hit.object.type) + '@' + hit.distance.toFixed(1); }
         }
-        if (only) { window.__tvHold = { tk0, sp0, here }; res.held = true; return res; }   // (TVSHOT: left in the shot for a picture; cTalkRelease puts it back)
+        if (only) { window.__tvHold = { tk0, sp0, here, n: eng ? n : null }; res.held = true; return res; }   // (TVSHOT: left in the shot for a picture; cTalkRelease puts it back)
         if (cut >= 3) res.hid.push({ id, cut, by, at: [+n.pos.x.toFixed(1), +n.pos.z.toFixed(1)], cam: [+cam.position.x.toFixed(1), +cam.position.y.toFixed(1), +cam.position.z.toFixed(1)] });
       }
-      G.setState('play'); G.talkers = tk0; G.speaker = sp0;
+      G.setState('play'); G.talkers = tk0; G.speaker = sp0; if (eng) n.release();
       G.step(0.05);
     }
   } finally {
@@ -375,7 +378,7 @@ const cTalkView = (only = null) => ev(async (only) => {
   }
   return res;
 }, only);
-const cTalkRelease = () => ev(() => { const G = game, H = window.__tvHold; if (!H) return; window.__tvHold = null; G.setState('play'); G.talkers = H.tk0; G.speaker = H.sp0; G.story.update = G.__fgSU; G.hero.pos.set(H.here.x, H.here.y, H.here.z); G.hero.angle = H.here.a; G.hero.onGround = true; G.step(0.1); });
+const cTalkRelease = () => ev(() => { const G = game, H = window.__tvHold; if (!H) return; window.__tvHold = null; H.n?.release(); G.setState('play'); G.talkers = H.tk0; G.speaker = H.sp0; G.story.update = G.__fgSU; G.hero.pos.set(H.here.x, H.here.y, H.here.z); G.hero.angle = H.here.a; G.hero.onGround = true; G.step(0.1); });
 const cWalk = (secs) => ev((secs) => {
   const G = game, W = G.walkers, H = G.hero;
   if (!W?.res?.length) return { na: 'no residents' };

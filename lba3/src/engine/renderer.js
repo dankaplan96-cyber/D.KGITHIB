@@ -21,6 +21,7 @@ import { warmPassPrograms } from './warmup.js';
 import { withCulledShown } from './viewinst.js';
 import { DL, dlBake } from './depthlook.js';
 import { CRAWL322 } from './crawl322.js';
+import { SAFECOMPILE612B } from '../game/sweep612.js';   // (SUITE-SWEEP-612b: a material disposed while three's compileAsync waits)
 // LOOK-FIRST-2: on battery the automatic resolution stops here (was 0.5: pixelated)
 export const BATTERY_MIN_SCALE = 0.85;
 // SHARP-321 (the user, 3.12: "the game feels less sharp, lower quality"; picked "limit the blur"): on Balanced and High the
@@ -396,6 +397,12 @@ export class Renderer {
     });
     // (HEADING-LOAD: the meshes the view culls hid — viewinst.js, the grass pools — are compiled with the rest)
     { const compile = r.compile.bind(r); r.compile = (...a) => withCulledShown(() => compile(...a)); }
+    // (SUITE-SWEEP-612b: three's compileAsync waits for every material it compiled to have a ready program, and threw
+    //  — 'reading isReady' of undefined, every 10 ms check — on one disposed while it waited: a line's sprite taken off
+    //  after a settings change began the warm-up (main.js warmGraphics). Its promise then never settled, so the game's
+    //  hold after the change never ended and Auto's quality stopped preparing. The same wait, with a material gone
+    //  counted as done: whenReady below. ?safecompile612b=old: three's own)
+    if (SAFECOMPILE612B) r.compileAsync = (scene, camera, targetScene = null) => this.whenReady(r.compile(scene, camera, targetScene)).then(() => scene);
     r.toneMapping = THREE.NeutralToneMapping; // keeps LBA2's saturated palette (ACES washes it out)
     r.toneMappingExposure = 1.0;
     container.appendChild(r.domElement);

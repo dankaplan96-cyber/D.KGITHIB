@@ -34,6 +34,7 @@ import { spoken } from './i18n.js';
 import { workSpot, workStep, knockStep, storySig, standsAt, STEP_ACTS } from './workhands.js';
 import { POPIN, inSight, live, showing } from './popin240.js';   // (POPIN-240: one rule for "can he see it"; the fade-in)
 import { W298 } from './walk298.js';   // (WALK-298: a calm reaction to the others round it; ?walk298=old as before)
+import { ROUNDHERO612B, PASSSIDE612B, SOFTCAST612B, ZDOORS612B } from './sweep612.js';   // (SUITE-SWEEP-612b: round Twinsen when he blocks the way; the side away from him)
 const DIRECT_ACTS = new Set(['tinker', 'kneelWork', 'kneelLook', 'reach', 'reachHigh', 'tapTurn', 'touchWater', 'setDown', 'potting', 'wipe']);
 
 const DAY = 360;                       // seconds in a resident's "day": stops may keep to part of it (when: [from, to] of 0..1)
@@ -216,13 +217,29 @@ export class Walkers {
     // the story's people on Citadel (where they stand now): routes keep clear of them; the cast's make-up is part of a route's key
     // (INTERIOR-LIFE: indoors none of this, nor the stall keeper's sorting below: the street's manager does it)
     if (this.indoor) { this.nav.step(120); return; }
+    // (SUITE-SWEEP-612b: Zeelich's house doors, once it is built: the strip before each — 2.2 m out, 0.7 m either side,
+    //  DOOR-CLEAR's — crossed only where there is no other way. The planner knew Citadel's doors only: Rezz's way from
+    //  the gate to the ship ran across house 3's front. A cost, not a wall: the stops by a door that lead in stay reached)
+    if (ZDOORS612B && !this._zDoors) {
+      const Z = g.regions?.built?.('zeelich');
+      if (Z?.houseDoors) {
+        this._zDoors = true;
+        const list = [];
+        for (const [i, d] of Z.houseDoors.entries()) { const a = Z.houseFacing?.[i] ?? 0, fx = Math.sin(a), fz = Math.cos(a); for (const o of [0.4, 1.1, 1.8]) list.push({ x: d.x + fx * o, z: d.z + fz * o, r: 0.9 }); }
+        this.nav.setCostOut(list);
+      }
+    }
     if (g.time - (this._castT ?? -9) > 0.5) {   // (twice a second is plenty: they stand where they are put)
       this._castT = g.time;
       const soft = this.nav.soft; soft.length = 0; let sig = '';
       this.pippa = null;
       // (WC-4: where the chapter put them, n.placed, not where they stand now: a story person on a small round (WC-2) changed
       //  the key every half second, and every resident's leg was planned again; the walk itself steers round them live)
-      for (const n of g.npcs) if (!n.ambient && n.present && Math.abs(n.pos.x) < 300) { const q = n.placed && n.placed.x != null ? n.placed : n.pos; soft.push(q); sig += Math.round(q.x) + ',' + Math.round(q.z) + ';'; if (n.def.id === 'pippa') this.pippa = n; }
+      // (SUITE-SWEEP-612b: on the island the hero is on, not on Citadel only: on Zeelich's street Rezz's way to the gate ran
+      //  through where a Mosquibee and Oku stand, and he stepped round them off his route)
+      const cx = SOFTCAST612B && !this.hero.inside && Math.abs(h.pos.x) >= 300 ? h.pos.x : 0;   // (in a house: Citadel's, as before)
+      this.nav.softClear = cx !== 0;   // (SUITE-SWEEP-612b: and its smoothed legs keep that room there; Citadel's routes as they were)
+      for (const n of g.npcs) if (!n.ambient && n.present && Math.abs(n.pos.x - cx) < 300) { const q = n.placed && n.placed.x != null ? n.placed : n.pos; soft.push(q); sig += Math.round(q.x) + ',' + Math.round(q.z) + ';'; if (n.def.id === 'pippa') this.pippa = n; }
       if (sig !== this.nav.sig) { this.nav.sig = sig; if (this.nav.cache.size > 300) this.nav.cache.clear(); }
     }
     this.nav.step(120);
@@ -450,9 +467,9 @@ export class Resident extends NPC {
     const fromSlot = Math.hypot(s.x - this.pos.x, s.z - this.pos.z) < 1.0 && !s.slotless;
     this.planTo(nxt, fromSlot ? `${this.def.id}:${s.id}>${nxt.id}` : null);
   }
-  planTo(s, key) {
+  planTo(s, key, avoid = null) {
     this.st = 'plan'; this.planT = 0;
-    this.job = this.W.nav.request(this.pos, s, { key, prio: 1 });
+    this.job = this.W.nav.request(this.pos, s, { key, prio: 1, avoid });
     this.note('plan → ' + (s.id || s.act));
   }
   // ---------------------------------------------------------------- carrying
@@ -1091,6 +1108,10 @@ export class Resident extends NPC {
             const c1 = crowd(1), c2 = crowd(-1);
             if (c1 > c2) side = -1;
             else if (N && b.ambient && c1 === c2) side = away();
+            // (SUITE-SWEEP-612b: round Twinsen standing clearly on the right-hand side — half a metre or more off its line —
+            //  it steps to the other: the courier stepped toward him, walked into him and stood there. Nearly dead ahead, the
+            //  usual side as before)
+            else if (N && PASSSIDE612B && b.isHero && c1 === c2 && (b.pos.x - this.pos.x) * -uz + (b.pos.z - this.pos.z) * ux > 0.5) side = -1;
           }
           if (mem) { mem.side = side; mem.t = g.time; } else ms.set(b, { side, t: g.time });   // (WC-4: kept, not made anew each frame)
         }
@@ -1168,7 +1189,9 @@ export class Resident extends NPC {
     // ------------------------------------------------ stuck: it wants to go and does not get anywhere
     // (WALK-298: wanting to go is any pace it asks for, not only above 0.3 of its own: slowed for someone in its way and on
     //  the last metre to its stop it asked for less, and never counted as stuck — it stayed there for good)
-    if (sp > (N ? 0.12 : 0.3) * this.speed && v < 0.25 * sp && !blocked) this.stuckT += dt; else this.stuckT = Math.max(0, this.stuckT - dt * 0.5);
+    // (SUITE-SWEEP-612b: held up by Twinsen or a story person, easing on after 3 s and still not getting anywhere, it is
+    //  stuck too: it stood behind him for good, and unstick plans its way round him)
+    if (sp > (N ? 0.12 : 0.3) * this.speed && v < 0.25 * sp && (!blocked || (ROUNDHERO612B && this.waitT > 3))) this.stuckT += dt; else this.stuckT = Math.max(0, this.stuckT - dt * 0.5);
     if (this.stuckT > 1.4) this.unstick();
   }
   // SOLID-NPC: a step by the physics that never takes it into anyone's body (the hero's, the story's people's, another
@@ -1255,8 +1278,11 @@ export class Resident extends NPC {
     this.replans++;
     this.note(`stuck at ${this.pos.x.toFixed(1)},${this.pos.z.toFixed(1)} (replan ${this.replans})`);
     const s = this.stop;
+    // (SUITE-SWEEP-612b: whoever stands where they are put and held it up — Twinsen, a story person — the new route goes
+    //  round, where there is a way: planned again as it was, it walked back into him every time)
+    const avoid = ROUNDHERO612B ? this.holders() : null;
     if (this.replans <= 2) {   // plan again from here
-      this.planTo(s, null);
+      this.planTo(s, null, avoid);
       return;
     }
     // out of sight: put it further along its way (or at the stop), no one sees it
@@ -1280,7 +1306,19 @@ export class Resident extends NPC {
     }
     // in view: wait a while and try again; in the end give the stop up
     if (this.replans > 7) { this.note('gave the stop up'); this.replans = 0; this.arrivedElsewhere(); return; }
-    this.planTo(s, null);
+    this.planTo(s, null, avoid);
+  }
+  // SUITE-SWEEP-612b: those near it who stand where they are put (Twinsen, the story's people): a disc each, its berth
+  // round them, for the planner to go round
+  holders() {
+    const out = [], me = this.bodyR || 0.45;
+    for (const b of this.W.others(this, _orbitOthers)) {
+      if (b.ambient) continue;
+      const R = b.isHero ? b.radius : (b.bodyR ?? b.radius ?? 0.45);
+      if (Math.hypot(b.pos.x - this.pos.x, b.pos.z - this.pos.z) < me + R + 1.6) out.push({ x: b.pos.x, z: b.pos.z, r: me + R + 0.75 });
+    }
+    if (out.length) this.note(`round ${out.map((o) => `${o.x.toFixed(1)},${o.z.toFixed(1)}`).join(' ')}`);
+    return out.length ? out : null;
   }
 
   // ---------------------------------------------------------------- the abstract state (out of view or far off)

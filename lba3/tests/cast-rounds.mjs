@@ -51,9 +51,13 @@ await ev(async () => {
     else {
       // (on their own level: Hesk's mark on the Hamalayi is 5.5 m from the monks' terrace's lip, and 7 m south of him
       //  was the terrace below, where no walk leads back up)
-      const m = G.npcs.find((n) => n.def.id === ids[0]).pos;
+      // (SUITE-SWEEP-612b: and a spot he walks to the first one from, nobody counted: chapter 8's first spot, 7 m south of
+      //  Tim, was in the alley behind the harbour sheds, whose north end his own planner finds no way through — the quay's
+      //  ways check then failed or passed by luck, whoever stood where)
+      const m = G.npcs.find((n) => n.def.id === ids[0]).pos, h0 = { x: h.pos.x, y: h.pos.y, z: h.pos.z };
+      const walksTo = (c) => { h.pos.set(c.x, G.physics.groundAt(c.x, c.z), c.z); const ok = P.plan(m.x, m.z, { tol: 1.5 }).ok; h.pos.set(h0.x, h0.y, h0.z); return ok; };
       let best = null;
-      for (let k = 0; k < 16 && !best; k++) { const a = k * 0.785, r = 7 + (k >> 3) * 2, x = m.x + Math.sin(a) * r, z = m.z + Math.cos(a) * r; const c = nav.nearest(x, z, 1); if (c && Math.abs(G.physics.groundAt(c.x, c.z, m.y + 1) - m.y) < 1.5 && ids.every((id) => { const q = G.npcs.find((n) => n.def.id === id), so = stopsOf(q); return Math.hypot(q.pos.x - c.x, q.pos.z - c.z) > 4.5 && (so?.stops || []).every((s) => Math.hypot(s.x - c.x, s.z - c.z) > 3); })) best = c; }
+      for (let k = 0; k < 16 && !best; k++) { const a = k * 0.785, r = 7 + (k >> 3) * 2, x = m.x + Math.sin(a) * r, z = m.z + Math.cos(a) * r; const c = nav.nearest(x, z, 1); if (c && Math.abs(G.physics.groundAt(c.x, c.z, m.y + 1) - m.y) < 1.5 && ids.every((id) => { const q = G.npcs.find((n) => n.def.id === id), so = stopsOf(q); return Math.hypot(q.pos.x - c.x, q.pos.z - c.z) > 4.5 && (so?.stops || []).every((s) => Math.hypot(s.x - c.x, s.z - c.z) > 3); }) && walksTo(c)) best = c; }
       if (best) h.pos.set(best.x, G.physics.groundAt(best.x, best.z), best.z);
     }
     h.onGround = true; h.vy = 0; if (G.camRig.lba) G.camRig.lba.init = false;
