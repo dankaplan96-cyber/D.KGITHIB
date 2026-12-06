@@ -31,10 +31,28 @@ fs.mkdirSync(CAP, { recursive: true });
 // The regions: how each is loaded, its spots for the play camera (world x, z, the way he faces), the kits' pieces that
 // must be placed there. Spots stand by the replaced pieces (the reports' places).
 const D = (x, z, a = 0) => [3400 + x, z, a];   // (the Desert's frame: desert.js W, origin 3400, 0)
+const H = (x, z, a = 0) => [4300 + x, z, a];   // (the Hamalayi's: hamalayi.js, origin 4300, 0)
+const Z = (x, z, a = 0) => [2400 + x, z, a];   // (Zeelich's)
+const B = (x, z, a = 0) => [3000 + x, -3000 + z, a];   // (Ballastra's Float Harbor)
+const C = (dx, dz, a = 0) => ({ c: [dx, dz, a] });   // (from the room's centre: an island)
 const REGIONS = [
+  { id: 'citadel', fx: 'base-03', room: 'citadel', kits: [135], hands: true,
+    spots: [[-44.6, 11.2, Math.PI], [-43.2, 35.2, Math.PI], [-62.6, 11, Math.PI / 2]],
+    want: ['135:sfPost', '135:sfArm'] },
   { id: 'desert', fx: 'base-07', room: 'desert', kits: [130, 135],
-    spots: [D(-35.5, -38.5, 2.4), D(49.5, -55.0, 3.0), D(-37.5, 16.5, 0.6), D(30.5, -13.0, 2.4), D(-8.0, -44.0, 3.6)],
+    spots: [D(-36, -48.5, 0), D(49.5, -61.5, 0), D(-36, 9, 0), D(31, -14, -0.69), D(-8, -41, Math.PI)],
     want: ['130:jarTerracotta', '130:jarOchre', '130:jarRust', '130:barrel', '130:sack', '130:trough', '130:cactus0', '130:cactus1', '130:cactus2', '130:spool', '130:lantern', '130:bucket'] },
+  { id: 'hamalayi', fx: 'base-10', room: 'hamalayi', kits: [131, 135],
+    spots: [H(-6, 80, -0.71), H(15, -18, 2.36), H(3, 44, Math.PI), H(-5.6, -1, Math.PI)],
+    want: ['131:lanternPost', '135:mtPost', '135:mtArm'] },
+  { id: 'zeelich', fx: 'base-12', room: 'zeelich', kits: [132, 133, 135],
+    spots: [Z(-4, 12, Math.PI), Z(-4, 36.8, Math.PI), Z(0, 20, 0)],
+    want: ['132:cageLamp', '132:barrel'] },
+  { id: 'islands', build: ['isle_otringal', 'isle_knartas'], room: 'isle_otringal', kits: [132, 133, 135],
+    spots: [C(0, 0, 0), C(0, 0, Math.PI), C(0, 0, Math.PI / 2)], want: [] },
+  { id: 'ballastra', build: ['ballastra', 'bl_arches'], room: 'ballastra', kits: [133],
+    spots: [B(18, -3, Math.PI), B(18, 3, 0), B(-3, 4, -Math.PI / 2)],
+    want: ['133:blSack', '133:netPile', '133:blNetRack'] },
 ];
 
 async function region(Rg, old) {
@@ -60,10 +78,16 @@ async function region(Rg, old) {
     const r2 = (v) => (v == null ? '' : Math.round(v * 100) / 100);
     const cols = G.physics.colliders.filter((o) => o.enabled !== false && near(o));
     const key = (o) => [o.type, r2(o.x), r2(o.z), r2(o.r), r2(o.hw), r2(o.hd), r2(o.top), r2(o.bottom), r2(o.rot), o.noStand ? 1 : 0, o.seeThrough ? 1 : 0, o.block ? 1 : 0].join(',');
-    const plainK = cols.filter((o) => !o.sign).map(key).sort(), signK = cols.filter((o) => o.sign).map(key).sort();
+    // (apart from the plain ones: the signs' arms (they follow the new arms), the notch fills physics makes between
+    //  neighbouring colliders (NOTCHES-275: one between a post and its new arm), and Citadel's statue, whose top is
+    //  measured from its posed figures and moves by a centimetre or two from run to run with the kits off as well)
+    const statue = (o) => o.camSkip && !o.fill && o.type === 'box' && o.hw === 1.45 && o.hd === 1.15;
+    const plainK = cols.filter((o) => !o.sign && !o.fill && !statue(o)).map(key).sort(), signK = cols.filter((o) => o.sign || o.fill).map(key).sort();
     let h = 0; for (const s of plainK.join('|')) h = (h * 31 + s.charCodeAt(0)) | 0;
     const rows = [];
-    for (const [x, z, a] of Rg.spots) {
+    M.HANDS613.off = true;   // (the kits' comparison: no prop in hand — the hands are measured apart below)
+    const spots = Rg.spots.map((s) => (s.c ? [c.x + s.c[0], c.z + s.c[1], s.c[2]] : s));
+    for (const [x, z, a] of spots) {
       if (Rg.room === 'citadel') G.exitRoom({ x, z, a }, true, true); else G.enterRoom(Rg.room, { x, z, a }, true, true);
       G.camRig.snap(); G.step(1.2); P.settle(); G.step(0.6);
       // (the draw batches settle over a few frames: measured once two frames in a row agree)
@@ -88,12 +112,57 @@ async function region(Rg, old) {
       R.renderBufferDirect = orig;
       rows.push({ at: [x, z].map(Math.round), ...got, room: G.room?.id ?? 'citadel' });
     }
-    return { stats: JSON.parse(JSON.stringify(M.STATS613)), cols: { n: plainK.length, hash: h, signs: signK.length, signList: signK }, rows,
+    M.HANDS613.off = false;
+    // (Citadel: the residents at work, a minute and a half of their rounds, the hero walked up to one at work every 6 s
+    //  (a far one is drawn at its lower detail, and holds nothing): a prop in the right hand only while a pose that holds
+    //  one plays and is not stood down; seen once at least)
+    let hands = null;
+    if (Rg.hands) {
+      hands = { seen: 0, by: {}, bad: [], samples: 0, loaded: false, first: null, visits: [] };
+      let vi = 0;
+      for (let t = 0; t < 90; t++) {
+        if (t % 6 === 0) {
+          const w = G.npcs.filter((n) => n.present !== false && n.rig?.root?.visible && M.HOLD_POSES.includes(n.rig.anim) && !n.carryMesh && !n.inside);
+          const n = w[vi++ % Math.max(1, w.length)];
+          if (n) { const p = n.rig.root.position, y = n.rig.root.rotation.y; G.exitRoom({ x: p.x + Math.sin(y) * 2.2, z: p.z + Math.cos(y) * 2.2, a: y + Math.PI }, true, true); G.camRig.snap(); hands.visits.push(n.def?.id); }
+        }
+        G.step(1); G.perf.beginFrame(); G.frame(1 / 60, true);   // (a drawn frame: who is near and in view is read from the last one drawn, drawcull.js FarCull)
+        await new Promise((r) => setTimeout(r, 0));   // (a turn of the page's loop: the hands' kit, fetched at the first work pose, arrives)
+        hands.samples++;
+        for (const a of M.HELD613) {
+          const m = a._h613?.mesh; if (!m) continue;
+          const anim = a.rig.anim, on = m.visible && !!a._h613.name;
+          const ok = M.HOLD_POSES.includes(anim) && a.rig.standFor !== anim && m.parent === a.rig.j.armR.hand;
+          if (on) { hands.seen++; hands.by[a._h613.name] = (hands.by[a._h613.name] || 0) + 1; if (!hands.first) hands.first = { id: a.def?.id, x: a.rig.root.position.x, z: a.rig.root.position.z, a: a.rig.root.rotation.y, name: a._h613.name, anim }; }
+          if (on && !ok) hands.bad.push({ id: a.def?.id, anim, prop: a._h613.name, standFor: a.rig.standFor });
+        }
+      }
+      hands.loaded = M.ready613(134);
+      hands.bad = hands.bad.slice(0, 8);
+    }
+    return { hands, stats: JSON.parse(JSON.stringify(M.STATS613)), cols: { n: plainK.length, hash: h, list: plainK, signs: signK.length, signList: signK }, rows,
       troughs: (G.rooms.desert && Rg.room === 'desert') ? (G.rooms.desert.troughs || []).map((t) => [r2(t.x), r2(t.z), r2(t.y), r2(t.len)]) : null };
   }, { Rg });
   // the play camera's picture at the first spot
-  await ev(({ Rg }) => { const G = game, [x, z, a] = Rg.spots[0]; if (Rg.room === 'citadel') G.exitRoom({ x, z, a }, true, true); else G.enterRoom(Rg.room, { x, z, a }, true, true); G.camRig.snap(); G.step(1.2); P.settle(); G.step(0.6); G.renderer.render(); }, { Rg });
+  await ev(({ Rg }) => { const G = game, c0 = G.regions.centreOf(Rg.room) || { x: 0, z: 0 }, s0 = Rg.spots[0], [x, z, a] = s0.c ? [c0.x + s0.c[0], c0.z + s0.c[1], s0.c[2]] : s0; if (Rg.room === 'citadel') G.exitRoom({ x, z, a }, true, true); else G.enterRoom(Rg.room, { x, z, a }, true, true); G.camRig.snap(); G.step(1.2); P.settle(); G.step(0.6); G.renderer.render(); }, { Rg });
   await page.screenshot({ path: path.join(CAP, `${Rg.id}-${old ? 'old' : 'new'}.png`) });
+  // (a resident at work with the prop in hand, seen close: the camera 1.8 m before it, at its chest, the hero by it; the
+  //  same frame drawn with the prop and with it hidden — the hands' own cost, apart from the kits' comparison)
+  if (r.hands?.first && !old) {
+    r.hands.cost = await ev(async ({ f }) => {
+      const G = game, M = await import('/src/game/props613.js'), R = G.renderer.renderer;
+      G.exitRoom({ x: f.x + Math.sin(f.a) * 1.6 + Math.cos(f.a) * 1.0, z: f.z + Math.cos(f.a) * 1.6 - Math.sin(f.a) * 1.0, a: f.a + Math.PI }, true, true);
+      let A = null;
+      for (let t = 0; t < 120 && !A; t++) { G.step(0.5); G.perf.beginFrame(); G.frame(1 / 60, true); await new Promise((r) => setTimeout(r, 0)); A = [...M.HELD613].find((a) => a._h613?.mesh?.visible && Math.hypot(a.rig.root.position.x - G.hero.pos.x, a.rig.root.position.z - G.hero.pos.z) < 30) || null; }
+      if (!A) return { held: 0 };
+      const p = A.rig.root.position, y = A.rig.root.rotation.y, m = A._h613.mesh;
+      const sh = () => { G.camera.position.set(p.x + Math.sin(y) * 1.8 + Math.cos(y) * 0.5, p.y + 1.35, p.z + Math.cos(y) * 1.8 - Math.sin(y) * 0.5); G.camera.lookAt(p.x, p.y + 0.9, p.z); G.camera.updateMatrixWorld(); };
+      const cnt = () => { const k = { main: 0, tris: 0 }, o = R.renderBufferDirect.bind(R); R.renderBufferDirect = (cam, sc, geo, mat, obj, grp) => { if (sc) { k.main++; k.tris += Math.min(geo.index ? geo.index.count : geo.attributes.position.count, geo.drawRange.count) / 3; } return o(cam, sc, geo, mat, obj, grp); }; sh(); G.renderer.render(); R.renderBufferDirect = o; return k; };
+      cnt(); const withP = cnt(); m.visible = false; cnt(); const noP = cnt(); m.visible = true; cnt();
+      return { who: A.def?.id, prop: A._h613.name, anim: A.rig.anim, held: [...M.HELD613].filter((a) => a._h613?.mesh?.visible).length, calls: [noP.main, withP.main], tris: [Math.round(noP.tris), Math.round(withP.tris)] };
+    }, { f: r.hands.first });
+    await page.screenshot({ path: path.join(CAP, `${Rg.id}-hands.png`) });
+  }
   await browser.close();
   return { atTitle, ...r };
 }
@@ -103,14 +172,24 @@ for (const Rg of REGIONS) {
   if (ONLY && !ONLY.includes(Rg.id)) continue;
   const O = await region(Rg, true);
   check(`${Rg.id} old: no kit piece placed with ?props613=old`, Object.keys(O.stats.new).length === 0 && Object.keys(O.stats.old).length === 0, { new: O.stats.new, old: O.stats.old });
+  if (O.hands) check(`${Rg.id} old: no prop in hand with ?props613=old`, O.hands.seen === 0, O.hands);
   if (OLDONLY) { console.log('OLD', Rg.id, JSON.stringify({ rows: O.rows, cols: O.cols.n })); continue; }
-  const N = await region(Rg, false);
+  const N = await region(Rg, !!process.env.SAME);   // (SAME=1: both runs old — the comparison's own noise)
   const here = (s) => Object.fromEntries(Object.entries(s).filter(([k]) => Rg.kits.includes(+k.split(':')[0])));
   const placed = here(N.stats.new);
-  check(`${Rg.id}: every kit piece of the region placed (counted by piece)`, Rg.want.every((k) => placed[k] > 0), placed);
-  check(`${Rg.id}: no piece fell back to the code-built one (each kit came before its area was built)`, Object.keys(N.stats.old).length === 0, N.stats.old);
+  check(`${Rg.id}: every kit piece of the region placed (counted by piece)`, Rg.want.every((k) => placed[k] > 0) && Object.keys(placed).length > 0, placed);
+  console.log(`COUNT ${Rg.id} ${JSON.stringify(placed)}`);
+  if (N.hands) {
+    console.log(`HANDS ${JSON.stringify({ seen: N.hands.seen, by: N.hands.by, samples: N.hands.samples, first: N.hands.first, cost: N.hands.cost })}`);
+    check(`${Rg.id}: residents at work hold the kit's props in the right hand (HANDS-134)`, N.hands.loaded && N.hands.seen > 0, N.hands);
+    check(`${Rg.id}: a held prop only while its pose plays (gone when the pose ends or is stood down)`, N.hands.bad.length === 0, N.hands.bad);
+  }
+  const fell = here(N.stats.old), loose = Object.fromEntries(Object.entries(N.stats.old).filter(([k]) => !(k in fell)));
+  check(`${Rg.id}: no piece of the region's kits fell back to the code-built one (each kit came before its area was built)`, Object.keys(fell).length === 0, fell);
+  if (Object.keys(loose).length) console.log(`INFO ${Rg.id}: pieces of other regions' kits drawn the old way here (their kit is not this area's): ${JSON.stringify(loose)}`);
   check(`${Rg.id}: nothing fetched at the title but the signs' kit (Citadel's own build)`, N.atTitle.every((n) => n === 135), { title: N.atTitle, loads: N.stats.loads });
-  check(`${Rg.id}: the colliders are the old ones (all but the signs' arms)`, N.cols.n === O.cols.n && N.cols.hash === O.cols.hash, { old: [O.cols.n, O.cols.hash], new: [N.cols.n, N.cols.hash] });
+  { const o = new Set(O.cols.list), n = new Set(N.cols.list), gone = O.cols.list.filter((k) => !n.has(k)).slice(0, 8), added = N.cols.list.filter((k) => !o.has(k)).slice(0, 8);
+    check(`${Rg.id}: the colliders are the old ones (all but the signs' arms)`, N.cols.n === O.cols.n && N.cols.hash === O.cols.hash, { old: [O.cols.n, O.cols.hash], new: [N.cols.n, N.cols.hash], gone, added }); }
   if (N.cols.signs !== O.cols.signs) console.log(`INFO ${Rg.id}: sign colliders ${O.cols.signs} → ${N.cols.signs}`);
   if (N.troughs) check(`${Rg.id}: the troughs' water kept (R.troughs, story/kit2.js waterNear)`, JSON.stringify(N.troughs) === JSON.stringify(O.troughs), { old: O.troughs, new: N.troughs });
   const t = { calls: [sum(O.rows, 'main') + sum(O.rows, 'shadow'), sum(N.rows, 'main') + sum(N.rows, 'shadow')], main: [sum(O.rows, 'main'), sum(N.rows, 'main')], shadow: [sum(O.rows, 'shadow'), sum(N.rows, 'shadow')], tris: [sum(O.rows, 'tris'), sum(N.rows, 'tris')] };

@@ -171,3 +171,49 @@ export const piece613 = (n, name) => (KITS[n]?.on && DATA[n]?.pieces?.[name]) ||
 export const mat613 = () => VC();
 // the triangles of a piece (the guard's sums)
 export const tris613 = (n, name) => DATA[n]?.pieces?.[name]?.tris ?? null;
+
+// ---------------------------------------------------------------- the hands (ORDER-134, HANDS-134.md)
+// What a resident holds while a work pose plays: the pose (and, for a walker, its stop's act) names the prop; it is put
+// in the right hand (rig.j.armR.hand: fingers along -y, palm +x) at the kit's grip spot, scaled to metres (1 / the
+// hand's world scale), one small mesh on the shared vertex-colour material, no shadow. Shown only while the pose holds:
+// gone when the pose ends, when the hands' layer stands the action down (rig.standFor: the rig then plays idle), while
+// the person is drawn at its lower detail, or while it carries something of its own (walkers.js CARRY). The kit is
+// fetched the first time a pose that holds something is seen in play (not behind the title: nothing is fetched at the
+// game's start). Nothing of it is saved. Twinsen holds none.
+const HOLD = {
+  tinker: (act) => (act === 'browse' ? 'ledger' : 'hammer'),
+  kneelWork: () => 'trowel',
+  potting: () => 'wateringCan',
+  wipe: () => 'rag',
+  setDown: () => 'basket',
+  touchWater: () => 'bucket',
+  reach: (act) => (act === 'draw' ? 'bucket' : null),   // (warm: a hand held out to a heat post; nothing in it)
+  use: () => 'wrench',
+};
+export const HOLD_POSES = Object.keys(HOLD);
+export const HELD613 = new Set();   // (the people that have had a prop in hand: the guard's check that it is gone when the pose ends)
+export const HANDS613 = { shown: 0, by: {} };   // (the guard: how many props are in hands now, and which)
+const _s = new THREE.Vector3();
+export function hand613(actor, rig) {
+  const H = actor._h613, hand = rig.j?.armR?.hand;
+  const anim = rig.standFor && rig.standFor === rig.anim ? null : rig.anim;
+  let name = anim && HOLD[anim] ? HOLD[anim](actor.stops?.[actor.ri]?.act) : null;
+  const st = actor.game?.state;
+  if (name && (HANDS613.off || st === 'title' || st === 'loading' || !hand || actor.carryMesh || !rig.root.visible || (rig.lodN | 0) > 1 || /twinsen/i.test(actor.def?.char || '') || actor === actor.game?.hero)) name = null;
+  if (name && !DATA[134]) { if (P134) load613(134); name = null; }
+  if ((H?.name || null) === name) return;
+  if (H?.name) { HANDS613.shown--; HANDS613.by[H.name]--; }
+  if (H) H.name = null;
+  const g = name ? geo613(134, name, { count: false }) : null;
+  if (!g) { if (H?.mesh) H.mesh.visible = false; return; }
+  const S = actor._h613 || (actor._h613 = { mesh: null, name: null });
+  if (!S.mesh) { S.mesh = new THREE.Mesh(g, VC()); S.mesh.castShadow = false; S.mesh.receiveShadow = false; S.mesh.name = 'hand613'; HELD613.add(actor); }
+  const m = S.mesh, gh = DATA[134].pieces[name].spots.grip.hand;
+  if (m.parent !== hand) hand.add(m);
+  m.geometry = g;
+  m.position.set(gh[0], gh[1], gh[2]);
+  hand.getWorldScale(_s);
+  m.scale.setScalar(1 / Math.max(1e-3, _s.y));
+  m.visible = true; S.name = name;
+  HANDS613.shown++; HANDS613.by[name] = (HANDS613.by[name] || 0) + 1;
+}
