@@ -25,4 +25,6 @@ No blocker confirmed. Status column is updated as fixes land.
 | 18 | pref | 11 | "Float Harbor" (US) beside British "harbour" everywhere else | "Float Harbour" | open |
 | 19 | low | 2, 8, 7, 12 | One-frame overlaps: Zoé at the tap, green townsperson in Gilbert's talk, Twinsen inside the telescope pedestal on load, Twinsen behind Fennick's counter | check | open |
 
+Found while fixing (PX612-FIX, not fixed): feedback-guard ch10 STUCK sometimes lists a held notch at (-37.57, -8.42), angle 20. It sits at the corner of the project's barrier ring round the well (from chapter 8, `story/evacuation.js` fence) beside a 0.2 m post. A focused sweep (`MODE=sweep node tests/px612.mjs`, base-11) finds it at a44e9b6d5 as well. The guard's 12 s patch sometimes reaches it and sometimes does not.
+
 Test infrastructure: `tests/playthrough/07-dig.mjs` (l. 88) and `08-steam.mjs` (l. 50) fail `node --check`; stale fixtures base-05 (pre Mill Lane), base-12 (no carbon), base-04 (past the valves).
