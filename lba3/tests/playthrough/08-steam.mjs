@@ -6,7 +6,7 @@
 export const steps = [
   ['continue', () => { P.settle(); return { chapter: game.flags.chapterKey, room: game.room?.id }; }],
   ['Brosk: the jar', () => ({ ...P.talk('dtrader', { run: true }), jar: game.flags.c5_jar, fail: game.flags.c5_jar ? null : 'jar' })],
-  ['water from the oasis', () => { const st = game.story.chapters.find((c) => c.key === 'steam'), e = st?.pourSpot ? st.pourSpot() : game.rooms.desert.oasisEdge;   // (PUZZLES-205, the default since 30.11: cool water under the pump pipe's pour) const r = P.use(e.x, e.z, { run: true }); return { ...r, water: game.flags.c5_water, fail: game.flags.c5_water ? null : 'water' }; }],
+  ['water from the oasis', () => { const st = game.story.chapters.find((c) => c.key === 'steam'), e = st?.pourSpot ? st.pourSpot() : game.rooms.desert.oasisEdge; const r = P.use(e.x, e.z, { run: true }); return { ...r, water: game.flags.c5_water, fail: game.flags.c5_water ? null : 'water' }; }],   // (PUZZLES-205, the default since 30.11: cool water under the pump pipe's pour)
   ['Brosk: the shovel', () => ({ ...P.talk('dtrader', { run: true }), shovel: game.flags.c5_shovel, fail: game.flags.c5_shovel ? null : 'shovel' })],
   ['dig out the door', () => { const d = game.rooms.desert.ruins.door; const r = P.use(d.x, d.z + 1.2, { run: true, near: 1.4 }); P.wait(1.5); P.settle(); return { ...r, dug: game.flags.c5_dug, fail: game.flags.c5_dug ? null : 'dig' }; }],
   ['into the hall', () => { const d = game.rooms.desert.ruins.door; const r = P.through(d.x, d.z); return { ...r, fail: game.room?.id === 'condA' ? null : 'hall' }; }],

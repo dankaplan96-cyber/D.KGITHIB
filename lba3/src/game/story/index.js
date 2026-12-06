@@ -441,7 +441,7 @@ export class Story {
         const o = r.a === id ? r.b : r.b === id ? r.a : null;
         if (!o) continue;
         const rg = reg(o);
-        if (want.has(rg)) { const p = T.points[first], to = T.points[o]; star = { x: p.x, z: p.z, kind: 'star', color: '#ffcf4a', r: 7, edge: true, label: t('way_to', { where: String(t(to.name)).split(':')[0] }), way: true }; break; }
+        if (want.has(rg)) { const p = T.points[first], to = T.points[o]; star = { x: p.x, z: p.z, kind: 'star', color: '#ffcf4a', r: 7, edge: true, label: t('way_to', { where: String(t(to.name)).split(':')[0].replace(/^The (?=[A-Z])/, 'the ') }), way: true }; break; }
         if (!seen.has(rg)) { seen.add(rg); for (const q of Object.values(T.points)) if (q.region === rg) queue.push({ id: q.id, first }); }
       }
     }
