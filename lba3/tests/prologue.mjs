@@ -25,8 +25,10 @@ await ev(() => {
     near(id, d = 1.6) { const n = T.npc(id); const h = G.hero; const a = n.angle; h.pos.set(n.pos.x + Math.sin(a) * d, n.pos.y, n.pos.z + Math.cos(a) * d); h.onGround = true; T.face(n.pos); G.step(0.05); },
     talk(id) { T.near(id); T.tap('KeyE'); G.step(0.05); T.talkAll(); },
     p() { return G.hero.pos.toArray().map((v) => +v.toFixed(1)); },
-    // by the well, its prompt up (a resident walking by can take it for a moment: WORLD-LIFE)
-    atWell() { const w = G.world.well; for (let i = 0; i < 30; i++) { T.tp(w.x - 2.2, w.z, Math.PI / 2); if (/^(well)$/.test(G.findInteractable()?.kind)) break; G.step(0.5); } },
+    // by the well, its prompt up (a resident walking by can take it for a moment: WORLD-LIFE). A line of his own that
+    // opens on the way is read first, as a player does (ORDER-70: the lane pipe's line waits until he has walked on
+    // from the pipe, so after Zoé it can open as he reaches the well; E then closes it, it does not look at the well)
+    atWell() { const w = G.world.well; for (let i = 0; i < 30; i++) { if (G.state === 'dialog') T.talkAll(); T.tp(w.x - 2.2, w.z, Math.PI / 2); if (G.state === 'play' && /^(well)$/.test(G.findInteractable()?.kind)) break; G.step(0.5); } },
   };
 });
 await shot('P1-intro.png');
@@ -101,6 +103,9 @@ is('the warm stones taken: kashes, the Warm Stone', await ev(() => [game.flags.p
 // down the well
 await ev(() => { T.atWell(); T.tap('KeyE'); game.step(0.05); T.talkAll(); game.step(1); T.talkAll(); });
 is('down the well', await ev(() => [game.state, game.room?.id, game.flags.inWell]), (v) => v[0] === 'play' && v[1] === 'well' && v[2] === true);
+// FACE-ACT-1 (5.12): on landing his hand goes to the warm water (touchPool, 3.3 s), then his cave lines; they are read
+// here before the bottom's flags, or they open mid-scene and hold Sendell's call (it waits for play)
+log('cave lines', await ev(() => { const h = game.hero; for (let i = 0; i < 120 && (h.actT > 0 || game.state !== 'play'); i++) { if (game.state === 'dialog') T.talkAll(); else game.step(0.05); } return [game.state, +h.actT.toFixed(2)]; }));
 await shot('P7-cave.png');
 // WELL-71: the well's bottom is tests/well-71.mjs's (the bucket, the wash room, the strainer tick, played there); here its
 // flags (set), and from the recess the ball readied: it pulls to the wall, Sendell's scene
