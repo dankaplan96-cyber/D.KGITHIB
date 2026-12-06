@@ -425,10 +425,11 @@ export class Hero extends Actor {
     //  swap of the walk and fall poses while the key was held; keyboard review, 11.11)
     this.slideT = steep ? (this.slideT || 0) + dt : 0;
     if (steep) this.slideStep(steep, dt);
-    else if (FALL613 && !this.onGround && this.slideAnchor) {
+    else if (FALL613 && !this.onGround && this.slideAnchor && this.vy <= 0 && !jet?.firing && !jet?.air) {
       // (FALL-613: off a face too steep to keep to, a slide goes on in short falls, face to face; its progress clock
       //  (slideStep: no lower for 0.8 s, SLIDE-RESCUE) runs on through them, or a slide held at a brink, to and fro
-      //  and never lower, fell off the face every few frames and was never rescued)
+      //  and never lower, fell off the face every few frames and was never rescued. Only falling: rising, or on the
+      //  hop-pack, it is no slide and the clock is dropped as before)
       const A = this.slideAnchor;
       if (this.pos.y < A.y - 0.3) this.slideAnchor = { y: this.pos.y, t: 0 }; else A.t += dt;
     } else { this.slideAnchor = null; this.slideSide = 0; }

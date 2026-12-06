@@ -667,6 +667,10 @@ export class Physics {
       // terrain steeper than MAX_SLOPE is a cliff; bricks are steps
       if (!brick && rise > 0.01 && rise > Math.hypot(nx - p.x, nz - p.z) * MAX_SLOPE) return false;
     } else if (rise > 0.25) return false;
+    // FALL-613: in the air, ground over the feet that is too steep to stand on is a wall, not a ledge to land on: a slide
+    // down a face steeper than SLIDE_SLOPE goes in short falls, and each one's 0.25 m let him walk up the face it slid
+    // down (the hop-pack's one storey went to 3.55 m up a Hamalayi cliff). Asked only for such a rise
+    else if (FALL613 && !brick && rise > 0.01 && this.steepAt(nx, nz, p.y)) return false;
     return true;
   }
 
