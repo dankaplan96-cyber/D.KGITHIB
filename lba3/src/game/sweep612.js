@@ -14,3 +14,6 @@ export const VRELL612 = Q.get('vrell612') !== 'old';
 //                     14 cm edge, their bodies over it (Oshra, between the bridge and the clouds); now the pad's ring is
 //                     kept clear by the deck's planner, as by those standing (roomlife.js).
 export const PADRING612 = Q.get('padring612') !== 'old';
+//   ?kidc612=old      Lhar's first child's dash stop at the monastery camp (k1_c) where it was before NPCS-179 put Colonel
+//                     Kroptman's mark 1.5 m from it: the child dwelt at his elbow (storylife.js).
+export const KIDC612 = Q.get('kidc612') !== 'old';
