@@ -198,6 +198,7 @@ export function hand613(actor, rig) {
   const H = actor._h613, hand = rig.j?.armR?.hand;
   const anim = rig.standFor && rig.standFor === rig.anim ? null : rig.anim;
   let name = anim && HOLD[anim] ? HOLD[anim](actor.stops?.[actor.ri]?.act) : null;
+  if (name && H?.name && H.anim === anim) name = H.name;   // (chosen when the pose starts: a walker's next stop read mid-pose does not swap it)
   const st = actor.game?.state;
   if (name && (HANDS613.off || st === 'title' || st === 'loading' || !hand || actor.carryMesh || !rig.root.visible || (rig.lodN | 0) > 1 || /twinsen/i.test(actor.def?.char || '') || actor === actor.game?.hero)) name = null;
   if (name && !DATA[134]) { if (P134) load613(134); name = null; }
@@ -214,6 +215,6 @@ export function hand613(actor, rig) {
   m.position.set(gh[0], gh[1], gh[2]);
   hand.getWorldScale(_s);
   m.scale.setScalar(1 / Math.max(1e-3, _s.y));
-  m.visible = true; S.name = name;
+  m.visible = true; S.name = name; S.anim = anim;
   HANDS613.shown++; HANDS613.by[name] = (HANDS613.by[name] || 0) + 1;
 }

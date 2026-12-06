@@ -41,16 +41,19 @@ const REGIONS = [
     want: ['135:sfPost', '135:sfArm'] },
   { id: 'desert', fx: 'base-07', room: 'desert', kits: [130, 135],
     spots: [D(-26, -36, -Math.PI / 2), D(49, -50, Math.PI), D(39, -22, Math.PI), D(-36, 9, 0), D(-8, -41, Math.PI)],
-    want: ['130:jarTerracotta', '130:jarOchre', '130:jarRust', '130:barrel', '130:sack', '130:trough', '130:cactus0', '130:cactus1', '130:cactus2', '130:spool', '130:lantern', '130:bucket'] },
+    want: ['130:jarTerracotta', '130:jarOchre', '130:jarRust', '130:barrel', '130:sack', '130:trough', '130:cactus0', '130:cactus1', '130:cactus2', '130:spool', '130:lantern', '130:bucket'],
+    // (PROPS-130: desertold.js's 14 jars, its barrels, sacks and corral troughs; the cacti that stand of desert.js's 26 + 60
+    //  draws; the post's spool; the camp's and the post's lanterns; the dig's buckets)
+    counts: { '130:jarTerracotta': 6, '130:jarOchre': 5, '130:jarRust': 3, '130:barrel': 5, '130:sack': 5, '130:trough': 3, '130:cactus0': 3, '130:cactus1': 6, '130:cactus2': 5, '130:spool': 1, '130:lantern': 6, '130:bucket': 6 } },
   { id: 'hamalayi', fx: 'base-10', room: 'hamalayi', kits: [131, 135],
     spots: [H(-6, 80, -0.71), H(15, -18, 2.36), H(3, 44, Math.PI), H(-5.6, -1, Math.PI)],
     want: ['131:lanternPost', '135:mtPost', '135:mtArm'] },
   { id: 'zeelich', fx: 'base-12', room: 'zeelich', kits: [132, 133, 135],
     spots: [Z(-4, 12, Math.PI), Z(-4, 36.8, Math.PI), Z(0, 20, 0)],
     want: ['132:cageLamp', '132:barrel'] },
-  { id: 'islands', build: ['isle_otringal', 'isle_knartas'], room: 'isle_otringal', kits: [132, 133, 135],
-    spots: [C(0, 0, 0), C(0, 0, Math.PI), C(0, 0, Math.PI / 2)], want: [] },
-  { id: 'ballastra', build: ['ballastra', 'bl_arches'], room: 'ballastra', kits: [133],
+  { id: 'islands', fx: 'base-12', build: ['isle_otringal', 'isle_knartas'], room: 'isle_otringal', kits: [132, 133, 135],
+    spots: [C(12, 10, 0), C(-12, 8, Math.PI), C(6, -14, Math.PI / 2)], want: ['132:barrel', '133:frondTree', '135:esPost', '135:esArm'] },
+  { id: 'ballastra', fx: 'base-12', build: ['ballastra', 'bl_arches'], room: 'ballastra', kits: [133],
     spots: [B(18, -3, Math.PI), B(18, 3, 0), B(-3, 4, -Math.PI / 2)],
     want: ['133:blSack', '133:netPile', '133:blNetRack'] },
 ];
@@ -59,7 +62,7 @@ async function region(Rg, old) {
   const { browser, page } = await launch({ width: 960, height: 540 });
   const ev = (f, a) => page.evaluate(f, a);
   await open(page, '?nocine' + (old ? '&props613=old' : ''));
-  const atTitle = await ev(async () => { const M = await import('/src/game/props613.js'); return M.STATS613.loads.map((l) => l.n); });
+  const atTitle = await ev(async (hoff) => { const M = await import('/src/game/props613.js'); const at = M.STATS613.loads.map((l) => l.n); if (hoff) M.HANDS613.off = true; return at; }, !!process.env.HANDSOFF);
   await ev(() => { const G = game; G.settings.quality = 'balanced'; G.settings.qualityAuto = false; G.applySettings(); });
   if (Rg.fx) {
     await ev((v) => localStorage.setItem('lba3_save_v1', v), fx(Rg.fx));
@@ -68,9 +71,10 @@ async function region(Rg, old) {
       while ((G._loadingAreas || G.state !== 'play' || G.trans) && performance.now() - t0 < 300000) { await new Promise((r) => setTimeout(r, 100)); if (G.state === 'dialog' && !G._loadingAreas && !G.trans) G.input.taps.add('KeyE'); }
       G.testFreeze = true; P.settle();
     });
-  } else {
-    await ev(async (ids) => { const G = game; G.testFreeze = false; await G.buildAreas(ids); G.testFreeze = true; }, Rg.build);
   }
+  // (an area no save starts in: built behind its loading card once a save has put him in play — at the title the
+  //  camera is the title's — then entered)
+  if (Rg.build) await ev(async (ids) => { const G = game; G.testFreeze = false; await G.buildAreas(ids); G.testFreeze = true; }, Rg.build);
   const r = await ev(async ({ Rg }) => {
     const G = game, M = await import('/src/game/props613.js'), R = G.renderer.renderer;
     const c = G.regions.centreOf(Rg.room) || { x: 0, z: 0 };
@@ -86,12 +90,17 @@ async function region(Rg, old) {
     let h = 0; for (const s of plainK.join('|')) h = (h * 31 + s.charCodeAt(0)) | 0;
     const rows = [];
     M.HANDS613.off = true;   // (the kits' comparison: no prop in hand — the hands are measured apart below)
+    // (the people out of the picture while it is measured: the kits change still things, and where the residents have
+    //  walked by then — the builds run in time slices — moved the counts by a few draws between two runs of the same side)
+    const hid = []; for (const n of G.npcs || []) { const o = n.rig?.root; if (o) { hid.push([o, o.visible]); o.visible = false; } }
     // (the pieces' spots, then a ring of four 35 m out from the room's centre looking in: views across the area, so a draw batch
     //  that lands in another cell (drawbatch.js: the kits' pieces join the shared colour batch) is weighed over the area)
     const spots = Rg.spots.map((s) => (s.c ? [c.x + s.c[0], c.z + s.c[1], s.c[2]] : s)).concat([[35, 0], [0, 35], [-35, 0], [0, -35]].map(([dx, dz]) => [c.x + dx, c.z + dz, Math.atan2(-dx, -dz)]));
-    for (const [x, z, a] of spots) {
+    // (each spot measured three times, each pass after the others: the least of each count is kept — the shadow pass's
+    //  draws differ by a few between two identical runs where its cascades were last refreshed, SAME=1 shows it)
+    for (let pass = 0; pass < 3; pass++) for (const [si, [x, z, a]] of spots.entries()) {
       if (Rg.room === 'citadel') G.exitRoom({ x, z, a }, true, true); else G.enterRoom(Rg.room, { x, z, a }, true, true);
-      G.camRig.snap(); G.step(1.2); P.settle(); G.step(0.6);
+      G.camRig.snap(); G.step(1.2); P.settle(); G.step(0.6); G.camRig.snap(); G.step(0.1);   // (snapped again: the camera behind him as he faces now, not as the last spot left it)
       // (the draw batches settle over a few frames: measured once two frames in a row agree)
       const counts = { main: 0, shadow: 0, tris: 0 };
       const orig = R.renderBufferDirect.bind(R);
@@ -112,9 +121,10 @@ async function region(Rg, old) {
         if (k === last) break; last = k;
       }
       R.renderBufferDirect = orig;
-      rows.push({ at: [x, z].map(Math.round), ...got, room: G.room?.id ?? 'citadel' });
+      const row = { at: [x, z].map(Math.round), ...got, room: G.room?.id ?? 'citadel' };
+      if (!pass) rows.push(row); else { const q = rows[si]; for (const k of ['main', 'shadow', 'tris']) q[k] = Math.min(q[k], row[k]); }
     }
-    M.HANDS613.off = false;
+    M.HANDS613.off = false; for (const [o, v] of hid) o.visible = v;
     // (Citadel: the residents at work, a minute and a half of their rounds, the hero walked up to one at work every 6 s
     //  (a far one is drawn at its lower detail, and holds nothing): a prop in the right hand only while a pose that holds
     //  one plays and is not stood down; seen once at least)
@@ -176,7 +186,7 @@ async function region(Rg, old) {
 const sum = (rows, k) => rows.reduce((a, b) => a + b[k], 0);
 for (const Rg of REGIONS) {
   if (ONLY && !ONLY.includes(Rg.id)) continue;
-  const O = await region(Rg, true);
+  const O = await region(Rg, !process.env.SAMENEW);   // (SAMENEW=1: both runs new — the new side's own noise)
   check(`${Rg.id} old: no kit piece placed with ?props613=old`, Object.keys(O.stats.new).length === 0 && Object.keys(O.stats.old).length === 0, { new: O.stats.new, old: O.stats.old });
   if (O.hands) check(`${Rg.id} old: no prop in hand with ?props613=old`, O.hands.seen === 0, O.hands);
   if (OLDONLY) { console.log('OLD', Rg.id, JSON.stringify({ rows: O.rows, cols: O.cols.n })); continue; }
@@ -184,6 +194,7 @@ for (const Rg of REGIONS) {
   const here = (s) => Object.fromEntries(Object.entries(s).filter(([k]) => Rg.kits.includes(+k.split(':')[0])));
   const placed = here(N.stats.new);
   check(`${Rg.id}: every kit piece of the region placed (counted by piece)`, Rg.want.every((k) => placed[k] > 0) && Object.keys(placed).length > 0, placed);
+  if (Rg.counts) { const off = Object.entries(Rg.counts).filter(([k, n]) => (placed[k] || 0) !== n); check(`${Rg.id}: as many of each piece as the code-built ones it replaces (the reports' counts)`, off.length === 0, off.map(([k, n]) => `${k}: ${placed[k] || 0} placed, ${n} expected`)); }
   console.log(`COUNT ${Rg.id} ${JSON.stringify(placed)}`);
   if (N.hands) {
     console.log(`HANDS ${JSON.stringify({ seen: N.hands.seen, by: N.hands.by, samples: N.hands.samples, first: N.hands.first, cost: N.hands.cost })}`);
