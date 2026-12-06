@@ -29,10 +29,15 @@ import { RoomBuilder } from './interiors.js';
 import './text/principal68.js';
 import { W260 } from '../engine/water260.js';
 import { SWEEP318 } from '../engine/sweep318.js';
+import { dressS1, S1_HOUSES, S1_FLATS_OF } from './principal68s1.js';
 
 export const P68 = (() => { try { return ['1', 'any'].includes(new URLSearchParams(globalThis.location?.search || '').get('principal68')); } catch { return false; } })();
 // (ORDER-91: the ferry runs from chapter 8 on, the families' refuge; ?principal68=any opens it in any chapter, for a review)
 export const P68_ANY = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('principal68') === 'any'; } catch { return false; } })();
+// #68 stage 1 (layout and houses, PRINCIPAL-68-PLAN.he.md): the blockout's white boxes become Citadel's kit (architecture.js
+// houses, stone terraces, the quay and pier, the Library's portico, FunFrock's dark headquarters). Only with the island's
+// switch; `&p68s1=old` keeps the blockout as it was (the A/B)
+export const P68S1 = P68 && (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('p68s1') !== 'old'; } catch { return true; } })();
 export const P68_AT = { x: 5200, z: -2400 };
 export const P68_ROOMS = { p68_tavern: { x: 5800, z: -2400 }, p68_library: { x: 5900, z: -2400 }, p68_lock: { x: 6000, z: -2400 } };   // (ORDER-91: + the locksmith's shop)
 // ORDER-91 (the user: "bigger"): the island ×1.5 — the places' positions, the coast and the terraces scale, the
@@ -41,6 +46,12 @@ const K = 1.5;
 const SEA_Y = -0.2, SIZE = 360, SEGS = 180;
 const QUAY = { x0: -69, x1: 54, z: 78, y: 1.0 };                       // the stone quay's edge (the sea south of it)
 const PIER = { x: -6, z0: 78, z1: 93, hw: 2.2, y: 1.0 };                // the ferry's pier, out from the quay
+const TAV = { x: 3, z: 18, w: 10, d: 8, h: 3.8 };
+const LOCK = { x: -24, z: 30, w: 7, d: 6, h: 3.4 };   // (ORDER-91: the locksmith's shop, its door to the south)
+const LIB = { x: -94, z: -45, w: 24, d: 14, h: 8.5 };
+const HQ = { x: 60, z: -75, w: 26, d: 16, h: 9 };
+const FENCE68 = { FX0: 27, FX1: 93, FZ0: -96, FZ1: -46.5, GATE: 63 };
+export const P68_PLACES = { TAV, LOCK, LIB, HQ, FENCE68, QUAY, PIER };
 export const P68_PIER = { x: P68_AT.x + PIER.x, z: P68_AT.z + PIER.z1 - 2.5, landing: { x: P68_AT.x + PIER.x, z: P68_AT.z + PIER.z0 - 3, a: Math.PI } };
 
 // ------------------------------------------------------------------ the ground
@@ -60,7 +71,35 @@ function landAt(x, z) {
   if (h > 0) for (const P of PLATS) h = Math.max(h, P[4] * (1 - smoothstep(0, P[5], rectDist(x, z, P))));
   return h;
 }
-const heightAt = (x, z) => landAt(x, z);
+// (stage 1: the old town's upper terrace and the Library's stand on stone walls, not grass banks: their edges on the
+//  terrain's 2 m grid lines so the drop is one grid cell, hidden in the wall's body (principal68s1.js walls); where a path
+//  crosses an edge its ramp stays, as before. And every house stands on its own floor, the ground under it eased to the
+//  level before its door where it was within 1.2 m of it, as Citadel's houses (town.js flatsOf))
+export const PLATS1 = [
+  [-72, -9, 36, 51, 3.0, 9, 0], [-58, -28, 12, 12, 5.0, 8, 1], [-120, -64, -70, -10, 6.5, 12, 1], [30, -33, 99, 21, 3.5, 9, 0], [30, -96, 96, -45, 10.0, 16, 0],
+];
+export function rampAt(x, z) { let k = 0; for (const p of PATHS) { const d = distToSegment(x, z, p[0], p[1], p[2], p[3]); k = Math.max(k, smoothstep(p[4] + 4, p[4] + 1.5, d)); } return k; }
+function landAt1(x, z) {
+  if (x > QUAY.x0 && x < QUAY.x1 && z > QUAY.z) return -3;
+  const d = Math.hypot(x / (96 * K), z / (72 * K)) + 0.035 * Math.sin(x * 0.11 / K + 1) * Math.cos(z * 0.13 / K);
+  let h = -3 + 4 * smoothstep(1.06, 0.94, d);
+  if (h > 0) for (const P of PLATS1) { const r = P[6] ? 2 + (P[5] - 2) * rampAt(x, z) : P[5]; h = Math.max(h, P[4] * (1 - smoothstep(0, r, rectDist(x, z, P)))); }
+  return h;
+}
+let FLATS = null;
+function heightS1(x, z) {
+  let h = landAt1(x, z);
+  FLATS ??= S1_FLATS_OF(landAt1);
+  for (const f of FLATS) {
+    const dx = x - f.x, dz = z - f.z, lx = f.c * dx - f.s * dz, lz = f.s * dx + f.c * dz;
+    const e = Math.hypot(Math.max(Math.abs(lx) - f.hw, 0), Math.max(Math.abs(lz) - f.hd, 0));
+    if (e >= 2.6) continue;
+    const w = (1 - smoothstep(0, 2.6, e)) * smoothstep(1.2, 0.5, Math.abs(h - f.lvl));
+    h += (f.lvl - h) * w;
+  }
+  return h;
+}
+const heightAt = (x, z) => (P68S1 ? heightS1(x, z) : landAt(x, z));
 
 // the paths (paving in the town, trodden soil elsewhere): [x0, z0, x1, z1, half width, kind 0 soil / 1 paving]
 const PATHS = [
@@ -89,6 +128,7 @@ const cylGeo = () => cached('p68cyl', () => new THREE.CylinderGeometry(1, 1, 1, 
 
 export function buildP68(scene, physics) {
   const ox = P68_AT.x, oz = P68_AT.z, Wd = (x, z, a) => ({ x: x + ox, z: z + oz, ...(a != null ? { a } : {}) });
+  const { FZ1, GATE } = FENCE68;
   const group = new THREE.Group(); group.name = 'p68'; group.visible = false; group.position.set(ox, 0, oz); scene.add(group);
   const colliders = [], col = (c) => { const k = physics.add({ ...c, x: c.x + ox, z: c.z + oz }); colliders.push(k); return k; };
   const updaters = [], TX = textures();
@@ -118,6 +158,10 @@ export function buildP68(scene, physics) {
     return y0;
   };
 
+  // (stage 1: the quay and pier, the town's houses, the tavern and the locksmith, the Library and FunFrock's headquarters
+  //  in Citadel's kit: principal68s1.js. The blockout's massing below only with &p68s1=old)
+  const S1 = P68S1 ? dressS1({ group, col, gy, QUAY, PIER, TAV, LOCK, LIB, HQ, FENCE68, houses: S1_HOUSES, SWEEP318, rampAt, plats: PLATS1, paths: PATHS }) : null;
+  if (!P68S1) {
   // --- Port-Belooga's quays: the quay wall, the pier, bollards, crates, the harbour office, lifebuoys
   // (SWEEP-318: the quay's top 4 mm over the paving's ground and the pier's deck 8 mm over the quay where it rests on it:
   //  all three lay at 1.0 m and fought; drawn only, the colliders keep 1.0 m. ?sweep318=old: as before)
@@ -135,8 +179,6 @@ export function buildP68(scene, physics) {
   // --- the old town: thatched stone houses on two terraces; the tavern's door
   const TOWN = [[-40, 22, 7, 6, 3.2, 0.1], [-29, 27, 6, 6, 3.0, 0], [-16, 29, 7, 5, 3.4, -0.05], [12, 25, 6, 7, 3.0, 0.2], [17, 12, 6, 6, 3.2, -0.3], [-40, 8, 6, 7, 3.0, 0.15],
     [-31, -9, 7, 6, 3.4, 0], [-17, -13, 6, 6, 3.0, 0.1], [-2, -6, 6, 5, 3.2, -0.1], [-28, 4, 5, 5, 2.8, 0]];
-  const TAV = { x: 3, z: 18, w: 10, d: 8, h: 3.8 };
-  const LOCK = { x: -24, z: 30, w: 7, d: 6, h: 3.4 };   // (ORDER-91: the locksmith's shop, its door to the south)
   { // (ORDER-91: the old houses at ×1.5; then more, each kept only where it clears the paths, the houses and the tavern)
     const placed = TOWN.map(([x, z, w, d, h, r]) => [x * K, z * K, w, d, h, r]);
     const MORE = [[-60, 36, 6, 6, 3.0, 0.1], [-50, 46, 7, 5, 3.2, 0], [-36, 42, 6, 6, 3.4, -0.1], [-22, 46, 6, 5, 3.0, 0.05], [16, 44, 6, 6, 3.2, 0.2], [28, 34, 7, 6, 3.0, -0.15],
@@ -157,9 +199,10 @@ export function buildP68(scene, physics) {
   }
   // steps up to the upper terrace (a visible flight over the ramp)
   for (let i = 0; i < 6; i++) B.add(boxGeo(), M.stone, -30, gy(-30, 12 - i * 1.2) - 0.4, 12 - i * 1.2, 0, 0, 0, 4.2, 0.45, 1.25);
+  }
 
   // --- the Library and its gardens (west terrace)
-  const LIB = { x: -94, z: -45, w: 24, d: 14, h: 8.5 };
+  if (!P68S1) {
   const libY = block(LIB.x, LIB.z, LIB.w, LIB.d, LIB.h, M.plaster);
   B.add(boxGeo(), M.slate, LIB.x, libY + LIB.h, LIB.z, 0, 0, 0, LIB.w + 1.2, 0.6, LIB.d + 1.2);
   B.add(roofGeo(), M.slate, LIB.x, libY + LIB.h + 0.6, LIB.z, 0, 0, 0, LIB.w * 0.8, 3.2, LIB.d * 0.9);
@@ -171,12 +214,11 @@ export function buildP68(scene, physics) {
   { const px = LIB.x, pz = LIB.z + 15, y = gy(px, pz); B.add(cylGeo(), M.stone, px, y, pz, 0, 0, 0, 2.6, 0.45, 2.6); B.add(cylGeo(), M.water, px, y + 0.05, pz, 0, 0, 0, 2.2, 0.42, 2.2); col({ type: 'cyl', x: px, z: pz, r: 2.6, top: y + 0.45, noStand: true }); }
 
   // --- FunFrock's old headquarters on the hill: shut, fenced; the Project's heat stack beside it
-  const HQ = { x: 60, z: -75, w: 26, d: 16, h: 9 };
   const hqY = block(HQ.x, HQ.z, HQ.w, HQ.d, HQ.h, M.stoneDark);
   for (const [dx, dz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) block(HQ.x + dx * (HQ.w / 2 - 1.5), HQ.z + dz * (HQ.d / 2 - 1.5), 4, 4, HQ.h + 3, M.stoneDark);
   B.add(boxGeo(), M.iron, HQ.x, hqY + 0.2, HQ.z + HQ.d / 2 + 0.05, 0, 0, 0, 4.2, 4.0, 0.2);   // its great door, shut
   // the fence round the hill top, a gate on the path (shut)
-  const FX0 = 27, FX1 = 93, FZ0 = -96, FZ1 = -46.5, GATE = 63;
+  const { FX0, FX1, FZ0 } = FENCE68;
   const fence = (x0, z0, x1, z1) => { const L = Math.hypot(x1 - x0, z1 - z0), a = Math.atan2(x1 - x0, z1 - z0); const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, y = Math.min(gy(x0, z0), gy(x1, z1), gy(cx, cz)); B.add(boxGeo(), M.fence, cx, y, cz, 0, a, 0, 0.12, 2.2, L); col({ type: 'box', x: cx, z: cz, hw: 0.1, hd: L / 2, rot: a, top: y + 2.2, noStand: true }); };
   fence(FX0, FZ0, FX1, FZ0); fence(FX0, FZ0, FX0, FZ1); fence(FX1, FZ0, FX1, FZ1); fence(FX0, FZ1, GATE - 2, FZ1); fence(GATE + 2, FZ1, FX1, FZ1);
   { const y = gy(GATE, FZ1); B.add(boxGeo(), M.iron, GATE, y, FZ1, 0, 0, 0, 4.0, 2.4, 0.15); col({ type: 'box', x: GATE, z: FZ1, hw: 2, hd: 0.15, top: y + 2.4, noStand: true }); }
@@ -187,6 +229,7 @@ export function buildP68(scene, physics) {
     col({ type: 'box', x, z, hw: 0.85, hd: 0.8, top: y + 2.75, noStand: true });
   }
   { const x = 84, z = -60, y = gy(x, z); B.add(cylGeo(), M.iron, x, y, z, 0, 0, 0, 1.4, 20, 1.4); B.add(cylGeo(), M.red, x, y + 18, z, 0, 0, 0, 1.5, 0.8, 1.5); B.add(boxGeo(), M.iron, (x + HQ.x + HQ.w / 2) / 2, y + 3, z, 0, 0, 0, x - HQ.x - HQ.w / 2, 0.8, 0.8); col({ type: 'cyl', x, z, r: 1.5, top: y + 20, noStand: true }); }
+  }
 
   // --- the old grounds: the tank traps are planters now, a water tank on wheels, two stalls
   for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) { const x = 45 + i * 9, z = -21 + j * 10, y = gy(x, z); B.add(boxGeo(), M.iron, x, y, z, 0, 0.785, 0, 0.3, 0.9, 2.0); B.add(boxGeo(), M.iron, x, y, z, 0, -0.785, 0, 0.3, 0.9, 2.0); B.add(cylGeo(), M.green, x, y + 0.9, z, 0, 0, 0, 0.8, 0.5, 0.8); col({ type: 'cyl', x, z, r: 0.9, top: y + 1.4, noStand: true }); }
@@ -198,7 +241,7 @@ export function buildP68(scene, physics) {
   { const x = 115.5, z = 19.5, y = gy(x, z); const g = cached('p68arch', () => new THREE.TorusGeometry(2.6, 0.45, 6, 14, Math.PI)); B.add(g, M.stone, x, y, z, 0, 0.5, 0); for (const s of [-1, 1]) col({ type: 'cyl', x: x + Math.cos(0.5) * 2.6 * s, z: z - Math.sin(0.5) * 2.6 * s, r: 0.5, top: y + 1.2, noStand: true }); }
 
   // --- the west landing: fields, a fence, a small pier, a cottage
-  house(-111, 45, 7, 6, 3.0, { rot: 0.4 });
+  if (!P68S1) house(-111, 45, 7, 6, 3.0, { rot: 0.4 });
   for (let i = 0; i < 6; i++) { const x = -90 - i * 3, z = 54, y = gy(x, z); B.add(boxGeo(), M.wood, x, y, z, 0, 0, 0, 0.14, 1.1, 0.14); }
   { const x = -126, z = 39, y = gy(x, z); B.add(boxGeo(), M.wood, x - 5, 0.65, z, 0, 0.3, 0, 10, 0.3, 2.4); col({ type: 'box', x: x - 5, z, hw: 5, hd: 1.2, rot: 0.3, top: 0.95, bottom: -3 }); void y; }
   // --- ORDER-91: lamps (lit at dusk and night by the lighting stages: lightsky.js, the light pool's gain): iron posts,

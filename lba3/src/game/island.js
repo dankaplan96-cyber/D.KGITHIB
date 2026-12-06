@@ -1287,7 +1287,7 @@ function hullGeometry({ L, B, D, sheer = 0.3, transom = 0.75, nu = 28, nv = 16, 
   return { geo: g, hb, top, dep };
 }
 
-function fishingBoat() {
+export function fishingBoat() {   // (exported for #68 stage 1: Port-Belooga's moored boats, principal68s1.js)
   const grp = new THREE.Group();
   const H0 = 0.62; // gunwale height above the water amidships
   const hull = cached('fishhull', () => hullGeometry({ L: 5.4, B: 2.0, D: 1.0, sheer: 0.32, transom: 0.7, t: 0.06,
