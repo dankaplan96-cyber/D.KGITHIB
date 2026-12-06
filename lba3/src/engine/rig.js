@@ -21,6 +21,8 @@ import { restoreJoints } from './handik.js';
 // nod: the head down (+) or the chin up (−); tilt: the head to one side; bow: the chest forward (+) or drawn up (−).
 // Curious: a tilt; concerned: the head and the chest down; determined: the chin and the chest up; pleased: a small lift.
 // And the brows, eyes and mouth a little stronger where curious and concerned were alike at that size.
+// POPULATION's switch for the wings (game/pop.js reads the same URL)
+const POP_WINGS = !(typeof location !== 'undefined' && /[?&]pop=old/.test(location.search));
 export const FACES = {
   neutral: { up: 0, cross: 0, sad: 0, lid: 1, smile: 0, wide: 1, nod: 0, tilt: 0, bow: 0 },
   curious: { up: 1, cross: 0, sad: 0, lid: 1.16, smile: 0.18, wide: 0.92, nod: -0.04, tilt: 0.2, bow: 0.03 },
@@ -43,6 +45,11 @@ FACES.surprised = FACE120 ? { up: 1.25, cross: 0, sad: 0.15, lid: 1.24, smile: 0
 // character's own version (FACES_BY, by the model's name, rig.faceKind): a skeptical Zoé is drier and more lopsided than a
 // skeptical Twinsen; his surprise is bigger and more open. `?acting=old`: as before (no new faces, no versions, no skew)
 export const ACT = !(typeof location !== 'undefined' && /[?&]acting=old\b/.test(location.search));
+// MOLE-613 (the local agent's FACES-127: a Wannie's mouth is two lines along the sides of its snout, facing out; "e" and
+// "wide" widened every mouth across (scale.x) and pushed both lines 5 cm off the snout). A mouth whose lines run front to
+// back (longer in z than across in x, measured from its rest shape once) keeps its width: it opens (scale.y) and smiles
+// as before. Every other mouth as before. `?mole613=old`: as before.
+const MOLE613 = !(typeof location !== 'undefined' && /[?&]mole613=old\b/.test(location.search));
 if (ACT) {
   FACES.attentive = { up: 0.4, cross: 0, sad: 0, lid: 1.1, smile: 0.06, wide: 0.97, nod: -0.06, tilt: 0.1, bow: -0.03 };
   FACES.amused = { up: 0.25, cross: 0, sad: 0, lid: 0.78, smile: 0.7, wide: 1.06, nod: 0.05, tilt: 0.15, bow: 0, skew: 0.35 };
@@ -686,14 +693,19 @@ export class Rig {
     const u = mo.userData, F = this.face;
     if (!u.base) return;
     const sm = F.smile, sk = ACT ? F.skew || 0 : 0, sy = mo.scale.y || 1;
-    mo.scale.x = (1 - 0.2 * this.mRound * this.mOpen) * F.wide;
+    if (MOLE613 && u.side == null) { let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity; for (let i = 0; i < u.base.length; i += 3) { const x = u.base[i], z = u.base[i + 2]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (z < z0) z0 = z; if (z > z1) z1 = z; } u.side = z1 - z0 > x1 - x0; if (u.side) { u.zc = (z0 + z1) / 2; u.hz = Math.max(1e-4, (z1 - z0) / 2); } }
+    mo.scale.x = MOLE613 && u.side ? 1 : (1 - 0.2 * this.mRound * this.mOpen) * F.wide;
     const sx = mo.scale.x, dp = mo.position.y - u.y0, th = mo.rotation.x;
     if (Math.abs(sm - (u.sm ?? 0)) < 2e-3 && Math.abs(sk - (u.sk ?? 0)) < 2e-3 && Math.abs(sy - (u.sy ?? sy)) < 2e-3 && (!u.surf || (Math.abs(sx - (u.sx ?? sx)) < 2e-3 && Math.abs(dp - (u.dp ?? dp)) < 2e-4 && Math.abs(th - (u.th ?? th)) < 2e-3)) && u.sm != null) return;
     u.sm = sm; u.sk = sk; u.sy = sy; u.sx = sx; u.dp = dp; u.th = th;
     const mesh = mo.children[0], P = mesh?.geometry.attributes.position;
     if (!P) return;
     const a = P.array, b = u.base, hw = u.hw, amp = hw * (FACE120 ? 0.41 : 0.28) * sm / sy, ska = hw * 0.34 * sk / sy, G = u.surf, r = u.rest, cs = Math.cos(th), sn = Math.sin(th);
+    const side = MOLE613 && u.side, ampS = side ? amp * u.hz / hw : 0;
     for (let i = 0; i < a.length; i += 3) {
+      // (MOLE-613: a mouth along the snout's sides bends along its own length, from its middle; it stays on the snout's
+      //  side as drawn, not laid on a front face it does not have)
+      if (side) { const zz = (b[i + 2] - u.zc) / u.hz; a[i + 1] = b[i + 1] + ampS * zz * zz; a[i + 2] = b[i + 2]; continue; }
       const x = b[i] / hw; a[i + 1] = b[i + 1] + amp * x * x + ska * (x + 1) * (x + 1) * 0.25;   // (FACE-ACT: skew lifts one corner, x = 1 (the other stays))
       if (!G) continue;
       // (where the point shows: scaled, tilted back as the mouth opens (rotation.x), dropped; there its own distance off the
@@ -2048,7 +2060,7 @@ export class Rig {
       if (this.mTarget === 0 && this.mOpen < 0.01) this.mOpen = 0;
       const u = mo.userData, o = this.mOpen;
       mo.scale.set(1 - 0.2 * this.mRound * o, u.rest + (1 - u.rest) * o, 1);
-      mo.position.y = u.y0 + u.drop * o; mo.rotation.x = u.tilt * o;
+      mo.position.y = u.y0 + u.drop * o; mo.rotation.x = MOLE613 && u.side ? 0 : u.tilt * o;   // (MOLE-613: a mouth along the snout's sides does not tip its ends up and down)
     }
     this.mTarget = 0; this.mTargetRound = 0;
     if (mo && !faceOff) this._mouthShape(mo);
@@ -2088,6 +2100,19 @@ export class Rig {
         const cx = (walkLike ? -Math.min(speed, 4) * 0.025 : -0.03 * (0.5 + 0.5 * Math.sin(this.t * idleP)) * i) - talkLift * 0.07 * i - (this.lean || 0) * 0.3 * (i + 1) - (trunkFace ? trunkFace.lift * (i + 1) + (i === j.trunk.length - 1 ? trunkFace.tip : 0) : 0);
         set(s, Math.min(0.02, cx), 'x', 8 - 2 * i);
       }
+    }
+
+    // POPULATION (the user's population pass, 5.12): a Mosquibee's wings (characters.js wing bones). At rest they lie back
+    // along the body and now and then give a short buzz, as a resting insect's do; in flight (this.fly, 0..1, set by
+    // whoever flies him: story/zeelife.js) they beat fast, raised. `?pop=old`: still, as before
+    if (j.wings && POP_WINGS) {
+      const fl = this.fly || 0;
+      this._buzzT = (this._buzzT ?? 2 + Math.random() * 3) - dt;
+      if (this._buzzT < -0.45) this._buzzT = 3 + Math.random() * 4;
+      const buzz = this._buzzT < 0 ? Math.sin(this.t * 2 * Math.PI * 13) * 0.18 : 0;
+      const beat = fl > 0 ? Math.sin(this.t * 2 * Math.PI * 11) * 0.62 * fl + 0.3 * fl : buzz;
+      j.wings.L.rotation.z = beat; j.wings.R.rotation.z = -beat;
+      j.wings.L.rotation.x = j.wings.R.rotation.x = -0.12 * fl;
     }
 
     // ponytail follows motion with lag

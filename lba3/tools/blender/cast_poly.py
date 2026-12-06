@@ -65,7 +65,7 @@ CAST = {
     'p68Merrow': dict(browS=1.3, browTilt=0.15, mouthLift=0.7, pockets=True, pocketY=0.1, glassesRim=True, earBend=(0.6, 0.2), earInCol='#e8b0a8'),
     'doran': dict(placket=True),   # (ORDER-93 step 1, the user's pilot: Doran's coat with a front placket and buttons)
     'p68Edrin': dict(browS=1.0, browTilt=0.25, mouthLift=1.1, mouthW=1.0, rolled=True, keyCord='#5a3a22', apronK=0.78, apronLen=0.72, noseS=0.95),   # (ORDER-122: Brannoc's apprentice)
-    'p68Corvel': dict(browS=1.7, browTilt=-0.25, mouthLift=0.2, mouthW=1.05, ropeCoil='#c8b07a', pockets=True, pocketY=0.16, pocketCol='#1e2a40', peakCurved=True, captainCap=True),   # (ORDER-122: the ferry captain)
+    'p68Corvel': dict(browS=1.7, browTilt=-0.25, mouthLift=0.2, mouthW=0.95, ropeCoil='#c8b07a', pockets=True, pocketY=0.16, pocketCol='#1e2a40', peakCurved=True, captainCap=True),   # (ORDER-122: the ferry captain)
     'p68Pember': dict(apronG='#e8dcc0', towelG='#f0ece0', towelStripe='#3a6ab0', rolled=True),   # (ORDER-122: Principal Island's tavern keeper, a Grobo: apron, sleeves rolled, a cloth over the shoulder)
     'p68Mayor': dict(browS=1.5, browTilt=0.3, browArch=0.1, mouthLift=0.35, mouthW=1.05, noseS=1.1, hairCuts=[0.0, 0.04, 0.06, 0.08, 0.095], mayorChain='#d8b050', collarTop=0.035, tuftFlat=True, pockets=True, pocketY=0.16, pocketCol='#4a2236'),   # (ORDER-125: the mayor of Citadel)
     'p68Envoy': dict(browS=1.2, mouthLift=0.6, lip='#6a2a4a', envoyCoat='#f2c45a', sash='#d85a90', docCase='#2f7a8a'),   # (ORDER-125: Zeelich's envoy)

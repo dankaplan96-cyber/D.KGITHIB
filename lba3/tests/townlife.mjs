@@ -271,8 +271,12 @@ check('the quay\'s crate pile stops him (he does not walk through it); the harbo
 // a word when bumped: walking into a standing resident; a bubble over it, the game goes on (no dialogue)
 // (a grown-up: a child is small enough that walked into head on he side-steps round it, actors.js keepApart, and which
 //  resident is found first depends on the rounds' timing; not one stepped up to its thing: he would be put in the thing)
-const bump = await ev(() => { const G = game, B = G.world.busy, W = G.walkers; let r = null;
-  for (let k = 0; k < 300 && !r; k++) { G.step(0.5); r = W.res.find((x) => x.present && !x.away && x.st === 'dwell' && x.tmr > 4 && !x.sit && !x.stop?.door && Math.abs(x.pos.x) < 200 && !/tend|water/.test(x.stop?.act || '') && (x.bodyR ?? 0.45) >= 0.45 && !x.wk); }
+// (and one he can reach: nothing solid on the 1.6 m in front of it. Tibbo at his counter (PURPOSES; P113 put the
+//  counter on the shop's terrace before him) stands behind it: walked at, Twinsen stops on the counter and never
+//  touches him, so there is no bump to answer)
+const bump = await ev(() => { const G = game, B = G.world.busy, W = G.walkers, PH = G.physics; let r = null;
+  const open = (x) => { for (let d = 0.6; d <= 1.6 + 1e-6; d += 0.25) if (PH.blockedAt(x.pos.x + Math.sin(x.angle) * d, x.pos.z + Math.cos(x.angle) * d, x.pos.y + 0.5, 0.1)) return false; return true; };
+  for (let k = 0; k < 300 && !r; k++) { G.step(0.5); r = W.res.find((x) => x.present && !x.away && x.st === 'dwell' && x.tmr > 4 && !x.sit && !x.stop?.door && Math.abs(x.pos.x) < 200 && !/tend|water/.test(x.stop?.act || '') && (x.bodyR ?? 0.45) >= 0.45 && !x.wk && open(x)); }
   if (!r) return { none: true };
   const a = r.angle; G.exitRoom({ x: r.pos.x + Math.sin(a) * 1.6, z: r.pos.z + Math.cos(a) * 1.6, a: a + Math.PI }, true); G.step(0.3); B.hide();
   P.holdFor(['ArrowUp'], 1.0);

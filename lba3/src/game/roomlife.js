@@ -66,6 +66,7 @@
 // with no physics and no animation: walkers.js abstract tier); a port's only near the hero and in view; the household
 // rounds only while the hero is in the house (a cast round: in its area and near). tests/interior-life.mjs and
 // tests/cast-rounds.mjs measure it.
+import { POP } from './pop.js';
 import { Walkers } from './walkers.js';
 import { POPIN, inSight, live } from './popin240.js';   // (POPIN-240: back on the mark only out of sight)
 import { CAST_ROUNDS, CAST_FLOORS } from './castrounds.js';
@@ -530,7 +531,10 @@ const CITADEL_PORT = [
 const ZPD = PORT312 ? PORT312_DZ : 0;   // (PORT-312: the pad and the deck's south rail moved this far south)
 const ZEELICH_PORT = [
   // (SPACEPORT-1: Velo, the port agent, went inside to the terminal's counter: zterminal above)
-  { id: 'ennu', char: 'oku_b', tint: '#eef8ff', color: '#a8d8f0', speed: 0.75, start: 0, stops: [
+  // (POPULATION, the user's pass 5.12: Ennu, the traveller with one case for a week on Twinsun, was the same body as Kell,
+  //  who holds the lift 25 m away on Mill Lane, the first Zeelich face the player meets; he is a Sup now, his lines as they
+  //  were: a triangle-headed traveller by the pad, a Franco at the rail, the two peoples apart at a glance. ?pop=old: as before)
+  { id: 'ennu', char: POP ? 'ztri1' : 'oku_b', tint: POP ? '#f4f0ff' : '#eef8ff', color: '#a8d8f0', speed: 0.75, start: 0, stops: [
     D('ennu_wait', -11.5, 40.0, Math.PI / 2, 'stand', [20, 30], { carry: 'case', gest: ['sigh'] }),
     L('ennu_ship', -11.5, 47.0, -4, 44 + ZPD, 'stand', [14, 20]),
     L('ennu_board', -11.6, 36.6, -4, 36, 'stand', [8, 12]),   // (P83: a look at the gate; the board went landside)

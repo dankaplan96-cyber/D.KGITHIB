@@ -1862,3 +1862,9 @@ and `p68Corvel` (the mouth sinks 38 % at "e") fail face-attach. Fix both so they
 **Report:** a short section in `FACES-127.md`.
 
 **Paste line for the user:** "תעשה git pull וקרא את The split. בצע מ־CLOUD_ORDERS.md את הוראות 127, 128 ו־129, לפי הסדר הזה. 127 קודמת, כי היא לפרקים 1–16. זו עבודת בלנדר בלבד: בלי מדידות, ולא כשאני משחק במחשב."
+
+## 6.12.2026 late night: `local/population` and `local/twinsen-nape` merged (the user, 6.12: "everything is approved")
+Both are merged into `ccr-c1c2c4b9-dep6ed` (Brel stays a Rabbibunny, as PEOPLES-512 made him). **ORDER-128 may start**
+once 127 is done: pull `ccr-c1c2c4b9-dep6ed` first, so `bee_wings.py` and `POP_WINGS` are under you. ORDER-124's shapes are
+now assigned in the game (`src/game/peoples512.js` SHAPE, `?shapes124=old`); nothing for you to do there. The order stays
+127 → 128 → 129. Blender only, no measurements, never while the user is playing.
