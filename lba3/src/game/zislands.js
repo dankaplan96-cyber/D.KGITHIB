@@ -1531,6 +1531,14 @@ function buildIsland0(scene, physics, name, L, at) {
   if (S.decks) L = deckLayout(L, S);   // (the Lift Dock: its decks are its ground)
   const A = analyse(L, S), { w, d, cx, cz, gx, gz } = A, H = S.paveFlat ? paveFlat(A, L, S.paveFlat) : A.H;   // (OTRINGAL-37: the street's bumps cut down)
   const plan = planIsland(name, L, A), pad = plan.pad;
+  // (WEDGE-612 (3)/(4): two of the original's objects moved after the plan, so no planned piece moves for them.
+  //  Knartas: the jar by the west shore stood 0.74 m from the lamp beside it; their chamfer met the shore's brink at 32°.
+  //  It stands 0.3 m further from both, more than 0.9 m from each. The lift dock: the small crate by the north rail
+  //  stood 0.78 m from the big one; it stands 0.96 m off it and 1 m off the rail. (Set against the big one, it shut the
+  //  0.53 m slot between that crate and the rail at one end, the slot lost its fill, and a step off the small crate's
+  //  top put him in it with no way out)
+  const W612B = WEDGE612 && { knartas: [[33, -34.67, -36.7, -34.5, -36.95]], liftdock: [[20, -7.28, 7.49, -7.1, 6.5]] }[name];
+  if (W612B) for (const [body, x0, z0, x1, z1] of W612B) for (const o of A.decor) if (o.body === body && Math.hypot(o.x - x0, o.z - z0) < 0.05) { plan.wedge612.push({ body, from: [o.x, o.z], to: [x1, z1] }); o.x = x1; o.z = z1; }
   const COL = { ...COL0, ...(S.ground ? { turf: C(S.ground[0]), turf2: C(S.ground[1]), dust: C(S.ground[2]) } : {}), ...(S.rock ? { rock: C(S.rock), rockHi: C(S.rockHi || S.rock), rim: C(S.rock).multiplyScalar(0.85) } : {}), ...(S.paveCol ? { pave: C(S.paveCol) } : {}) };
   // #17b (KNA_PAL above): Knartas's ground colours; the rock and earth are linear multipliers, over 1
   const PAL = name === 'knartas' ? KNA_PAL : null, lin = (v) => new THREE.Color().setRGB(v[0], v[1], v[2]);
