@@ -7440,3 +7440,39 @@ Built on c6eaf1121, in Blender only. **Nothing is placed:** `principal68.js` and
 - **Checks:** face-attach PASS, 112 looks. Report `docs/lba-maturity/MOUTHS-122.md`; picture
   `captures/mouths122/corvel-before-after.jpg`.
 - **Not run:** the other suites, the game, frame timings.
+
+## 6.12: ORDER-127 (first pass) and ORDER-129 (`local/faces-127` e530b52e6, on top of `local/mouths-122`)
+
+- **Out of `OPEN`:** `worker`, `nara_c`, `oku`, `oku_b`, `clerk_b`, `keeper_b` and `farmerC` already pass face-attach on
+  their own (earlier passes fixed them), so their lines are out.
+- **ORDER-129:**
+  - Corvel passes with no `OPEN` line (MOUTHS-122, `mouthW` 0.95).
+  - Pember does not: he has the Grobos' cause below.
+- **No model changed.** Every other model was measured: `lba3-bench/face127/diag.mjs` shows which skin is under each point
+  of the mouth in each pose. For most of them the fault is where the game seats or moves the mouth, together with the
+  body around it. **For you to decide:**
+  - **The Grobos (12, Pember too):**
+    - `characters.js` `trunkMouth` seats the mouth 5 cm under the trunk's root. A Grobo's head is sunk into the coat
+      there, so the mouth's ends lie on the coat. On screen it is a red line on the blue coat, and it goes into the coat
+      when he nods: `captures/faces127/doran-mouth-on-coat.jpg`.
+    - I tried four fixes on Doran: the coat's top weighted to the head; that over a larger area; the mouth laid on the
+      skin as drawn; and, as a temporary local test only, `TRUNK_MOUTH` 2.5 cm. The best was 22 % / 6 mm; none passes.
+    - **Options, each changes something that shows:**
+      1. lower the coat's neckline under the trunk;
+      2. seat the mouth beside the trunk's root (relax F4 / P175 d);
+      3. let the trunk cover the mouth (`TRUNK_FACE`).
+  - **The moles (7):** `rig.js` widens every mouth along x. A mole's mouth faces sideways along its snout, so it is pushed
+    off the snout (51 mm at "e"). The rig fix: widen a side-facing mouth along its own length.
+  - **Bersimon and Magus:** frowning, the corners go only under the beard. Lift 0, no point in the air, as the order
+    allows. Proposal: the test counts a beard in front of the corners as cover.
+  - **Ker'aooc:** his long beard moves under the mouth (head into torso). 3.6 mm.
+  - **The Spheros:** the mouth's lower half lies on skin weighted 0.6 hips / 0.4 torso. Not tried yet: weight that skin to
+    the torso alone.
+  - **The bees (6):** they wait for `local/population`, which rebuilds the same four bee files. Please tell me when it is
+    merged, and I'll do them with ORDER-128.
+- **A finding:** six shipped models do not rebuild byte-identical from today's `cast_poly.py`: `bersimon`, `magus`,
+  `keraooc`, `guard`, `vguardG` and `zmole1`. Their mouths do match, so a mouth fix for them should be put into the shipped
+  file (the `mouths` entry only), not shipped as a rebuild.
+- **Report:** `docs/lba-maturity/FACES-127.md`.
+- **Checks:** face-attach PASS (112 looks, shorter `OPEN`), faces PASS.
+- **Not run:** the other suites, the game, frame timings.
