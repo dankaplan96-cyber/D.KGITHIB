@@ -68,6 +68,7 @@ if (MODE === 'olddial') {
   //  box keeps taking that order too)
   const r = await ev(() => {
     const G = game, f = G.flags; f.c10_zoeAsk = true; delete f.px612_ask; delete f.px612_dial;
+    if (P.here() !== 'citadel' && G.regions?.sceneOf?.(G.hero.pos.x, G.hero.pos.z) !== 'citadel') { if (P.here() !== 'zeelich') P.enter('zeelich'); P.shipTo('zeelich_port'); P.settle(); }   // (base-13 starts in Zeelich: the ship home first)
     const z = P.talk('zoe', { run: true }); P.settle();
     const L = G.rooms.lighttop, OLD = [2, 0, 1], turns = [];
     for (let k = 0; k < 9 && !f.c10_light; k++) {

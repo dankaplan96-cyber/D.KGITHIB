@@ -110,6 +110,15 @@ if (!ONLY || ONLY === 'A' || ONLY === 'B') {
   const b1 = await ev(() => { const G = game, h = G.hero, n0 = window.__said.length; const s0 = T.gd(); const r = T.bank(0); const said = T.said(n0); const st = T.gd(), bolts = G.bolts.list.length, hp = h.hp; T.run(8); return { s0, r, said, st, bolts, after: T.gd(), lost: hp - h.hp, obj: G.story.cur.objective(), pylon: G.room.pylons[0].state }; });
   is('B1 the core\'s fight; the first plate\'s bank shot opens its pylon (amber); the guardian sags and stays down (8 s, no bolts, no harm); Zoé asks for the LIGHTHOUSE box; its objective', b1,
     (v) => v.s0 !== 'none' && v.r.done && v.r.prime === 0 && v.st === 'stunned' && v.after === 'stunned' && v.bolts === 0 && v.lost === 0 && /drawing on it/.test(v.said) && /LIGHTHOUSE box/.test(v.said) && /LIGHTHOUSE/.test(v.obj) && v.pylon === 1);
+  // (OLDSAVE=1, PX-612 #2: a game from before the one order, that never set the lamp room's dials the new way (no
+  //  px612_dial): the old star, sun, wave still holds the pylon; the rest of B is not run)
+  const OLDSAVE = !!process.env.OLDSAVE;
+  if (OLDSAVE) {
+    const bo = await ev(() => { const G = game, n0 = window.__said.length; delete G.flags.px612_dial; const p = [T.dial(0), T.dial(1), T.dial(2)]; const st = G.story._fd.box[0]?.dials?.join(); T.run(1.5); return { p, st, said: T.said(n0), pylon: G.flags.c3_pylon0, feed: G.flags.dx_feed_light, state: G.room.pylons[0].state }; });
+    is('B2-OLDSAVE (PX-612 #2) a save without px612_dial: the LIGHTHOUSE dials turned once each to star, sun, wave (the old order): the pylon holds, Zoé\'s signal is out', bo,
+      (v) => v.p.every((x) => x === 'ok') && v.st === '2,0,1' && v.pylon === true && v.feed === true && v.state === 2 && /Signal is out/.test(v.said));
+  }
+  if (!OLDSAVE) {
   // (PX-612 #2: the code is sun, wave, star (0, 1, 2), the box starting on wave, star, sun; this game set it in chapter 14
   //  (px612_dial), so the old star, sun, wave is not taken. ?px612=old: star, sun, wave from sun, wave, star, as before)
   const PXOLD = /px612=old/.test(process.env.QUERY || '');
@@ -135,6 +144,7 @@ if (!ONLY || ONLY === 'A' || ONLY === 'B') {
   const b10 = await ev(() => { const G = game, n0 = window.__said.length; const a0 = T.fly(-2.6, -2.0); T.run(2.5); const a = { a0, said: T.said(n0), prime: G.flags.c3_prime }; const a1 = T.fly(0.75, 1.15); T.run(3); return { a, a1, pylon: G.flags.c3_pylon2, feed: G.flags.dx_feed_mills, over: G.flags.c3_overload, said: T.said(n0) }; });
   is('B10 the flywheel struck with its mark low: it slips loose (Oku says so); struck as the mark comes up: it holds at the top, the third pylon holds, the overload begins', b10,
     (v) => /mark's not on top/.test(v.a.said) && v.a.prime === 2 && v.pylon === true && v.feed === true && v.over === true && /full sail/.test(v.said));
+  }
   await browser.close();
 }
 
