@@ -40,7 +40,7 @@ const REGIONS = [
     spots: [[-44.6, 11.2, Math.PI], [-43.2, 35.2, Math.PI], [-62.6, 11, Math.PI / 2]],
     want: ['135:sfPost', '135:sfArm'] },
   { id: 'desert', fx: 'base-07', room: 'desert', kits: [130, 135],
-    spots: [D(-36, -48.5, 0), D(49.5, -61.5, 0), D(-36, 9, 0), D(31, -14, -0.69), D(-8, -41, Math.PI)],
+    spots: [D(-26, -36, -Math.PI / 2), D(49, -50, Math.PI), D(39, -22, Math.PI), D(-36, 9, 0), D(-8, -41, Math.PI)],
     want: ['130:jarTerracotta', '130:jarOchre', '130:jarRust', '130:barrel', '130:sack', '130:trough', '130:cactus0', '130:cactus1', '130:cactus2', '130:spool', '130:lantern', '130:bucket'] },
   { id: 'hamalayi', fx: 'base-10', room: 'hamalayi', kits: [131, 135],
     spots: [H(-6, 80, -0.71), H(15, -18, 2.36), H(3, 44, Math.PI), H(-5.6, -1, Math.PI)],
@@ -86,7 +86,9 @@ async function region(Rg, old) {
     let h = 0; for (const s of plainK.join('|')) h = (h * 31 + s.charCodeAt(0)) | 0;
     const rows = [];
     M.HANDS613.off = true;   // (the kits' comparison: no prop in hand — the hands are measured apart below)
-    const spots = Rg.spots.map((s) => (s.c ? [c.x + s.c[0], c.z + s.c[1], s.c[2]] : s));
+    // (the pieces' spots, then a ring of four 35 m out from the room's centre looking in: views across the area, so a draw batch
+    //  that lands in another cell (drawbatch.js: the kits' pieces join the shared colour batch) is weighed over the area)
+    const spots = Rg.spots.map((s) => (s.c ? [c.x + s.c[0], c.z + s.c[1], s.c[2]] : s)).concat([[35, 0], [0, 35], [-35, 0], [0, -35]].map(([dx, dz]) => [c.x + dx, c.z + dz, Math.atan2(-dx, -dz)]));
     for (const [x, z, a] of spots) {
       if (Rg.room === 'citadel') G.exitRoom({ x, z, a }, true, true); else G.enterRoom(Rg.room, { x, z, a }, true, true);
       G.camRig.snap(); G.step(1.2); P.settle(); G.step(0.6);
@@ -140,7 +142,11 @@ async function region(Rg, old) {
       hands.loaded = M.ready613(134);
       hands.bad = hands.bad.slice(0, 8);
     }
-    return { hands, stats: JSON.parse(JSON.stringify(M.STATS613)), cols: { n: plainK.length, hash: h, list: plainK, signs: signK.length, signList: signK }, rows,
+    // the area's own triangles and materials: every mesh under its root but the draw batches' (no view in it)
+    const root = G.rooms[Rg.room]?.group || G.scene.children.find((o) => o.name === Rg.room);
+    const area = { tris: 0, meshes: 0, mats: 0 };
+    if (root) { const ms = new Set(); root.traverse((o) => { if (!o.isMesh || o.name === 'drawBatch' || o.parent?.name === 'drawBatch' || o.name === 'hand613') return; const g = o.geometry; area.tris += (g.index ? g.index.count : g.attributes.position.count) / 3 * (o.isInstancedMesh ? o.count : 1); area.meshes++; ms.add(o.material?.uuid); }); area.tris = Math.round(area.tris); area.mats = ms.size; area.root = root.name; }
+    return { area, hands, stats: JSON.parse(JSON.stringify(M.STATS613)), cols: { n: plainK.length, hash: h, list: plainK, signs: signK.length, signList: signK }, rows,
       troughs: (G.rooms.desert && Rg.room === 'desert') ? (G.rooms.desert.troughs || []).map((t) => [r2(t.x), r2(t.z), r2(t.y), r2(t.len)]) : null };
   }, { Rg });
   // the play camera's picture at the first spot
@@ -193,6 +199,8 @@ for (const Rg of REGIONS) {
   if (N.cols.signs !== O.cols.signs) console.log(`INFO ${Rg.id}: sign colliders ${O.cols.signs} → ${N.cols.signs}`);
   if (N.troughs) check(`${Rg.id}: the troughs' water kept (R.troughs, story/kit2.js waterNear)`, JSON.stringify(N.troughs) === JSON.stringify(O.troughs), { old: O.troughs, new: N.troughs });
   const t = { calls: [sum(O.rows, 'main') + sum(O.rows, 'shadow'), sum(N.rows, 'main') + sum(N.rows, 'shadow')], main: [sum(O.rows, 'main'), sum(N.rows, 'main')], shadow: [sum(O.rows, 'shadow'), sum(N.rows, 'shadow')], tris: [sum(O.rows, 'tris'), sum(N.rows, 'tris')] };
+  console.log(`AREA ${Rg.id} ${JSON.stringify({ old: O.area, new: N.area })}`);
+  check(`${Rg.id}: the area's triangles (every mesh under its root) not above the old`, N.area.tris <= O.area.tris && N.area.root, { old: O.area, new: N.area });
   console.log(`MEASURE ${Rg.id} old ${JSON.stringify(O.rows)}`);
   console.log(`MEASURE ${Rg.id} new ${JSON.stringify(N.rows)}`);
   checkVisual(`${Rg.id}: draw calls from the play camera not above the old (main + shadow, ${Rg.spots.length} spots, Balanced)`, t.calls[1] <= t.calls[0], t);
