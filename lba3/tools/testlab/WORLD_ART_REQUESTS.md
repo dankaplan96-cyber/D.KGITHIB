@@ -7504,3 +7504,48 @@ Branch `local/faces-127b` 1beb600c2, on `fc18739a6`. Report: `docs/lba-maturity/
 - **ORDER-129:** Corvel passes (MOUTHS-122). Pember waits for your Grobo choice among the three options in FACES-127.
 - **Checks:** face-attach PASS.
 - **Not run:** faces.mjs (no face changed), the other suites, the game, frame timings.
+
+## 6.12 night: ORDER-130 to ORDER-137 (local, one branch each, each on the previous one)
+All pushed: `local/order-130` … `local/order-137`. Blender only: no measurements were run.
+
+| Order | Branch, commit | Report | What |
+|---|---|---|---|
+| 130 | `local/order-130` 8f2cade3d | PROPS-130.md | The Desert's weakest props (`props130`, 10 pieces); `kitreview.html` |
+| 131 | `local/order-131` 9d4160411 | PROPS-131.md | The Hamalayi's (`props131`, 6 pieces) |
+| 132 | `local/order-132` af5284a39 | PROPS-132.md | Zeelich's (`props132`: barrel, cage lantern, bench, washing line, flywheel). The barrel, the lantern and the line serve the islands too |
+| 133 | `local/order-133` 8ba4d739f | PROPS-133.md | The islands' and Ballastra's (`props133`, 11 pieces, a table per place with what was left and why) |
+| 134 | `local/order-134` 7aa1de0de | HANDS-134.md | 13 hand props under 300 triangles; one grip rule; `handreview.html` |
+| 135 | `local/order-135` 0ef49e11e | SIGNS-135.md | The fingerposts and shop signs (`props135`, 9 pieces, 954 tris, each under its old) |
+| 136 | `local/order-136` ace8030d2 | FACES-136.md | The supporting cast's faces |
+| 137 | `local/order-137` ce94f616c | SHAPES-137.md | **Skipped:** no table under the order (pulled at `5c8a1ab19`) |
+
+Every piece is under the triangles of the one it replaces, and keeps the same kind ids and colliders. Nothing is wired:
+placing the pieces is yours.
+
+### For you: 135
+- **The boards are bigger, and they carry no words.** Each board has a `label` spot (its middle, `w`, `h`, `back: true`)
+  for your `labelOn` / `word` / `wordPlane`. bladeSign has a `face` spot for the emblem.
+- **Stacking the arms:** stack them `spots.arm0.step` = 0.46 apart (the old 0.33–0.34), from `spots.arm0.p[1]`, turned
+  `b.a − π/2` as before.
+- **The posts:** sfPost and mtPost are 30 cm taller (2.8 m and 2.6 m).
+- **`signcol.js armCols`:** needs the new lengths and heights (SIGNS-135's table).
+- **Left as they are:** `warnSign`, the notice boards, and Ballastra's painted door boards.
+
+### For you: 136
+- **Fixed:**
+  - **Pippa's and Ilka's ear seam:** `cast_poly.py`'s ear root runs on down the ear's own line. The 96 root vertices were
+    moved into the shipped models.
+  - **Their brows:** a darker tan.
+  - **Kell's brows** (`oku_b`) now lie inside `autoBrowIdx`'s band, so they move. The others who share `oku_b` get the
+    same.
+- **Every Rabbibunny** has the same ear root, so the same seam. Say if you want the same transplant on the others.
+- **Gleb, Snuff and Bzizz** have their eyes painted into the skin: no lids, no gaze, no moving brows. Two ways:
+  - (a) eye parts modelled over the painted eyes (a look change, for the user to approve);
+  - (b) `addBrowMorphs` moves brow pieces without two eye parts (your code).
+- **Baldino:** his goggles cover the brows' place, and his trunk covers the mouth. Pushing the goggles up onto his brow
+  would give him readable brows. It changes a lead's look: does the user want it?
+- **Vesk, Tessa and Fennick** read well already.
+- **Checks:** faces.mjs PASS; face-attach PASS on the changed models (and a trunk for F4). `OPEN` is not changed.
+
+### 137
+Waiting on your table. Then it is the same as 124.
