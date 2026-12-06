@@ -66,10 +66,11 @@ const waiting = await ev(() => document.querySelector('#rebind .keybtn.wait')?.d
 await page.keyboard.press('KeyU'); await step();
 const c2 = await ev(() => [game.keyName('up'), document.querySelector('#rebind .keybtn[data-action="up"]').textContent, game.menuSel]);
 await key('ArrowUp');
-const c3 = await ev(() => document.querySelector('#controls .sel')?.dataset.act);
+const c3 = await ev(() => { const s = document.querySelector('#controls .sel'); return s?.dataset.act || (s?.dataset.ctab ? 'tab:' + s.dataset.ctab : null); });
 await key('ArrowDown');
 const c4 = await ev(() => document.querySelector('#controls .sel')?.dataset.action);
-check('Controls: Enter awaits a key; U rebinds Up (shown); ↑ still moves in the menu with Up off the arrow (to Back, wrapping), ↓ back', waiting === 'up' && c2[0] === 'U' && c2[1] === 'U' && c3 === 'back' && c4 === 'up', { waiting, c2, c3, c4 });
+// (ORDER-90, 29.11: the tab bar is in the arrows' reach, last: ↑ from the first row wraps to it, no longer to Back)
+check('Controls: Enter awaits a key; U rebinds Up (shown); ↑ still moves in the menu with Up off the arrow (wrapping to the tab bar, ORDER-90), ↓ back', waiting === 'up' && c2[0] === 'U' && c2[1] === 'U' && /^tab:/.test(c3) && c4 === 'up', { waiting, c2, c3, c4 });
 // a pad: A awaits, B gives it up
 await ev(() => { const btn = (p) => ({ pressed: p, value: p ? 1 : 0 }); window.__pad = { connected: true, axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => btn(false)) }; navigator.getGamepads = () => [window.__pad]; window.padTap = (i) => { window.__pad.buttons[i] = btn(true); game.step(0.05); window.__pad.buttons[i] = btn(false); game.step(0.05); }; });
 const pd = await ev(() => { padTap(0); const w = !!document.querySelector('#rebind .keybtn.wait'); padTap(1); return [w, !!document.querySelector('#rebind .keybtn.wait'), !!game._rebindOff, game.screen]; });
@@ -169,12 +170,22 @@ const dv = await ev(() => {
   dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyO' })); dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyO' })); G.step(1 / 60);
   G.settings.padDead = 0.05; G.applySettings(); __pad.axes = [0.1, 0, 0, 0]; G.step(1 / 60); out.small = [G.input.padAxes[0], G.input.lastDevice]; __pad.axes = [0, 0, 0, 0]; G.step(1 / 60);
   G.settings.padDead = 0.18; G.applySettings();
-  // the controls page opened with the pad: its layout; RB turns to the keys (the first key selected); B goes back
+  // the controls page opened with the pad: its layout. ORDER-90 (29.11): on the pad's tab LB / RB and B are the test
+  // strip's (a pressed button lights its label; CTL613: on the drawing), the tab bar is reached with the d-pad (Up from
+  // the first row wraps to it), and only Menu goes back from the pad's tab; B goes back from the keys' tab
   __pad.axes = [0.5, 0, 0, 0]; G.step(1 / 60); __pad.axes = [0, 0, 0, 0]; G.step(0.05);
   G.pause(); G.act('controls'); G.step(0.05);
   out.ct = [G.ctab, document.querySelectorAll('#padmap .krow').length, document.querySelectorAll('#padmap kbd.pg').length, getComputedStyle(document.querySelector('#rebind')).display, G.menuButtons().some((b) => b.classList.contains('keybtn')), G.menuButtons().some((b) => b.dataset.act === 'resetkeys')];
-  padTap(5); out.ct2 = [G.ctab, document.querySelector('#controls .sel')?.dataset.action, getComputedStyle(document.querySelector('#padmap')).display];
+  const lit = () => [...new Set([...document.querySelectorAll('#controls [data-pt].lit')].map((e) => e.dataset.pt))];
+  const hold = (i) => { __pad.buttons[i] = btn(true); G.step(0.05); const r = [G.screen, G.ctab, lit()]; __pad.buttons[i] = btn(false); G.step(0.05); return r; };
+  out.ctRB = hold(5); out.ctB = hold(1);
+  for (let k = 0; k < 6 && document.querySelector('#controls .sel')?.dataset.ctab !== 'kbd'; k++) padTap(12);
+  out.ctTab = document.querySelector('#controls .sel')?.dataset.ctab ?? null;
+  // (the pad's list hidden on the keys' tab: not rendered, by its own style or its box's: CTL613 hides #padmap itself
+  //  outside Change Buttons, ?ctl613=old hides its box, .padwrap, while #padmap's own display stays grid)
+  padTap(0); out.ct2 = [G.ctab, document.querySelector('#controls .sel')?.dataset.action, document.querySelector('#padmap').offsetParent ? 'shown' : 'none'];
   padTap(1); out.ct3 = [G.screen, G.state];
+  G.act('controls'); G.step(0.05); out.ctMenu0 = [G.screen, G.ctab]; padTap(9); out.ctMenu = [G.screen, G.state];
   G.act('resume'); G.step(0.05);
   return out;
 });
@@ -187,7 +198,9 @@ check('P157: Button Names ✕ ○ □ △: the labels and the glyphs in that sty
 check('P157: a key pressed: the keys again (toast, badges), at once', dv2.dev === 'kbd' && /Athletic \(F2\), then Space/.test(dv2.toast) && !/GLYPH/.test(dv2.toast) && dv2.bar.join() === '1,2,3,4', dv2);
 check('P157: the pad\'s camera speed and invert act on the right stick only (the mouse as before), and are stored', Math.abs(dv.cam[0] - (0.5 + 0.045)) < 1e-3 && Math.abs(dv.cam[1] + 0.03) < 1e-3 && dv.stored.join() === '2,y,1', dv);
 check('P157: the dead zone: 0.3 holds a 0.25 push (yet the push makes the pad the device); 0.05 lets 0.1 through without taking the device', dv.big[0] === 0 && dv.big[1] === 'pad' && dv.small[0] === 0.1 && dv.small[1] === 'kbd', { big: dv.big, small: dv.small });
-check('P157: the controls page opened with a pad shows its layout (19 rows of glyphs; CTL613: 16, the behaviours one row; no keys to pick); RB the keys (Up selected); B back', dv.ct[0] === 'pad' && (dv.ct[1] === 19 || dv.ct[1] === 16) && dv.ct[2] >= 13 && dv.ct[3] === 'none' && !dv.ct[4] && dv.ct2[0] === 'kbd' && dv.ct2[1] === 'up' && dv.ct2[2] === 'none' && dv.ct3[0] === 'pause', { ct: dv.ct, ct2: dv.ct2, ct3: dv.ct3 });
+check('P157: the controls page opened with a pad shows its layout (19 rows of glyphs; CTL613: 16, the behaviours one row; no keys to pick); ORDER-90: RB and B light their labels there (the page stays); the d-pad to the Keyboard tab and A: the keys (Up selected); B back from it; Menu back from the pad\'s tab', dv.ct[0] === 'pad' && (dv.ct[1] === 19 || dv.ct[1] === 16) && dv.ct[2] >= 13 && dv.ct[3] === 'none' && !dv.ct[4]
+  && dv.ctRB[0] === 'controls' && dv.ctRB[1] === 'pad' && dv.ctRB[2].includes('focus') && dv.ctB[0] === 'controls' && dv.ctB[1] === 'pad' && dv.ctB[2].includes('dodge') && dv.ctTab === 'kbd'
+  && dv.ct2[0] === 'kbd' && dv.ct2[1] === 'up' && dv.ct2[2] === 'none' && dv.ct3[0] === 'pause' && dv.ctMenu0.join() === 'controls,pad' && dv.ctMenu[0] === 'pause', { ct: dv.ct, ctRB: dv.ctRB, ctB: dv.ctB, ctTab: dv.ctTab, ct2: dv.ct2, ct3: dv.ct3, ctMenu0: dv.ctMenu0, ctMenu: dv.ctMenu });
 // ---- DPAD-278 (P249): on a pad the Always-on HUD's behaviour bar is the d-pad's cross (each behaviour on the arm that
 // picks it, the one in use lit and named), left to right in Hebrew too, clear of the HUD's other pieces, no wider and no
 // larger than the row; a key pressed: the row with 1–4 again. (?dpad278=old, the row on a pad: captures/dpad-278)
