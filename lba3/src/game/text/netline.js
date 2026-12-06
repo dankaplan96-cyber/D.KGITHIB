@@ -8,7 +8,9 @@ Object.assign(STR.en, {
   n_zl_irsaradio: 'Irsa (radio)',
 
   // ---- the workshop: Baldino wants his isolator back
-  nw_bal_iso: "One more thing. The code line at the station is old Project cable, and its joint is cracked. Only my isolator holds a cracked joint, so I want it back off Kell's feed box. Irsa will hold the lane by hand. Pick it up on your way to the port.",
+  // (PX-612 #12: one 240-character line in two)
+  nw_bal_iso: "One more thing. The code line at the station is old Project cable, and its joint is cracked. Only my isolator holds a cracked joint.",
+  nw_bal_iso2: "So I want it back off Kell's feed box. Irsa will hold the lane by hand. Pick it up on your way to the port.",
 
   // ---- Mill Lane: Irsa takes the bypass
   nw_irsa_1: "Baldino wants his clip back? Then I hold the lane. I've run the mills' line onto Kell's feed switch, the bypass the chief kept promising. It jumps when the ground knocks, so a hand stays on it.",
@@ -39,6 +41,9 @@ Object.assign(STR.en, {
   nw_zoe_1: "There you are. The transmitter's warm. Arthur wanted to come; I gave him the kitchen pipe instead. He's home on the radio.",
   nw_zoe_2: "Baldino's channel is my old warning with the star moved to the front. Set the dials. I'll read the needle. When it's right, it sits still.",
   nw_zoe_again: "Star, sun, wave. I'm watching the needle.",
+  // (PX-612 #2: one order for the lighthouse's dials, chapter 3's: sun, wave, star)
+  nw_zoe_2_612: "Baldino's channel is my old warning from the lighthouse. Set the dials the same way. I'll read the needle: when it's right, it sits still.",
+  nw_zoe_again_612: "Sun, wave, star. I'm watching the needle.",
   nw_zoe_right: "Still. Completely still.",
   nw_ar_mic: "This is Arthur, at home on Citadel. I heard the hum go quiet. Station ready!",
   nw_zoe_hold: "Hands off, Twinsen. The frequency's mine.",

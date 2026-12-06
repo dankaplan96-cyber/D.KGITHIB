@@ -27,6 +27,7 @@ import * as THREE from 'three';
 import { revealBeat } from './revealcam.js';
 import { handTo } from './reach.js';
 import '../text/cnline.js';
+import { PX612 } from '../px612.js';   // (PX-612 #4: radio or not by whether Baldino is really there)
 
 export class CouncilThread {
   constructor(ch) { this.ch = ch; this.game = ch.game; this.story = ch.story; this.busy = false; this.later = []; }
@@ -72,7 +73,9 @@ export class CouncilThread {
     const k = this.kell.place(id);
     if (k !== undefined) return k;
     const Z = this.game.rooms.zeelich;
-    if (id === 'baldino' && f.c9_vote && !f.cn_stop) {
+    // (PX-612 #4: through the stop's scene he stays by the console, where his two lines after it are said; before, the
+    //  scene's mid-way refreshCast took him to his bench and both were said by an absent body)
+    if (id === 'baldino' && f.c9_vote && (!f.cn_stop || (PX612 && this.stopTalk))) {
       // at the platform, by the console, to watch the needles
       const c = Z.platform.console; return { x: c.x - 1.2, z: c.z + 1.7, a: Math.atan2(c.x - (c.x - 1.2), c.z - (c.z + 1.7)) };
     }
@@ -174,7 +177,7 @@ export class CouncilThread {
           const first = !f.cn_isoA && !f.cn_isoB;
           f['cn_iso' + it.which] = true;
           const both = f.cn_isoA && f.cn_isoB;
-          const bal = this.npc('baldino')?.present ? 'baldino' : 'balradio';
+          const bal = this.balId();
           const lines = [['narrator', it.which === 'A' ? 'cn_iso_a' : 'cn_iso_b'], ...(first ? [[bal, 'cn_bal_iso1']] : both ? [[bal, 'cn_bal_iso2'], ['hero', 'cn_tw_iso'], [bal, 'cn_bal_iso3']] : [])];
           ch.chain(lines, () => {
             this.busy = false;
@@ -242,13 +245,17 @@ export class CouncilThread {
     g.updateObjective(); g.save(false);
   }
 
+  // (PX-612 #4: `present` is true for him in his workshop too, in another scene: the stop's lines at the platform were said
+  //  by his absent body. Game.say's own rule (there, or seen) decides; ?px612=old: `present`, as before)
+  balId() { const n = this.npc('baldino'); return n && (PX612 ? this.game.speakerHere(n) : n.present) ? 'baldino' : 'balradio'; }
   // ---------------------------------------------------------------- the stop at the platform's console
   throwStop() {
     const g = this.game, f = this.f, h = g.hero, ch = this.ch, Z = this.Z, S = Z.platform.stop;
     this.busy = true;
     handTo(h, S, () => {
       S.set(true, true); g.audio.play('lever', S); g.audio.play('deny', S);
-      const bal = this.npc('baldino')?.present ? 'baldino' : 'balradio';
+      const bal = this.balId();
+      if (PX612) this.stopTalk = true;
       this.after(0.4, () => ch.chain([['narrator', 'cn_stop_1'], ['narrator', 'cn_stop_2'], [bal, 'cn_bal_stop1']], () => {
         // Mill Lane: the afternoon cart on its way up, the line gone (a cut-away; the hero stays at the console)
         const L = Z.lift;
@@ -260,8 +267,9 @@ export class CouncilThread {
           beat?.release(0.6);
           f.cn_stop = true;
           this.kell.push(); this.story.refreshCast();
-          ch.chain([['veskwire', 'cn_vesk_1'], ['veskwire', 'cn_vesk_2'], ['hero', 'cn_tw_vesk'], ['veskwire', 'vk_vesk_wire'], [bal, 'cn_bal_stop2'], ['hero', 'cn_tw_days'], [bal, 'cn_bal_stop3']], () => {
-            this.busy = false;
+          const bal2 = PX612 ? this.balId() : bal;   // (PX-612 #4: asked again: where he is now)
+          ch.chain([['veskwire', 'cn_vesk_1'], ['veskwire', 'cn_vesk_2'], ['hero', 'cn_tw_vesk'], ['veskwire', 'vk_vesk_wire'], [bal2, 'cn_bal_stop2'], ['hero', 'cn_tw_days'], [bal2, 'cn_bal_stop3']], () => {
+            this.busy = false; this.stopTalk = false;
             this.story.refreshCast({ walk: true });   // (Baldino goes back to his bench)
             g.updateObjective(); g.save(false);
           }, (i, id) => { if (id === 'veskwire') g.audio.play('radio', S); });

@@ -20,8 +20,10 @@
 // pylon holds (no enemy pressure during a box; the fight itself is as long as before). The ally of that pylon's station
 // speaks (through the relays) and asks for one thing at the junction box beside it, labelled with the station; done, the
 // pylon holds (as before: cyan, the ally's old line, the guardian a level up) and the fight goes on.
-//   LIGHTHOUSE (Zoé): three dials, star, sun, wave, the same as always (chapters 3 and 10). All three different but not
-//   in that order: a buzz, and Zoé says it once.
+//   LIGHTHOUSE (Zoé): three dials, sun, wave, star, the same as always (chapters 3 and 14; PX-612 #2: it was star, sun,
+//   wave, chapter 14's "star moved to the front", against chapter 3's; ?px612=old: that order). All three different but
+//   not in that order: a buzz, and Zoé says it once. A save that set star, sun, wave in chapter 14 (no px612_dial) has
+//   that order taken here too.
 //   MAINS (Mira): the wheel raises the needle a notch a turn; stop between the two marks (her chapter-10 rule) and let it
 //   settle; past the second it trips back to nothing.
 //   MILLS (Oku): the coupling's flywheel spins with a painted mark; a ball hit brakes it: with the mark near the top it
@@ -33,6 +35,7 @@ import * as THREE from 'three';
 import { MAT, rbox, cyl, sphere, torus, disc, plane, canvasTex, CANV, Kit, valveWheel } from '../props.js';
 import { glowSprite } from '../interiors.js';
 import '../text/relays.js';
+import { PX612 } from '../px612.js';   // (PX-612 #2: the lighthouse's one order)
 
 // ================================================================ H-1: the relays
 // the survey brackets, in each room's own frame (metres from the room builder's origin; y: the floor they stand on)
@@ -252,11 +255,15 @@ export class RelayThread {
 // one box per pylon, by the station that feeds it: where it stands (polar round the deck's middle, in the core's frame:
 // the angle as underground.js polar(), sin/cos; metres) and who speaks
 export const FEEDS = [
-  { i: 0, st: 'light', flag: 'dx_feed_light', who: 'zoeradio', ask: 'fd_zoe_ask', obj: 'fd_obj_light', nudge: 'fd_nudge_light', sign: 'LIGHTHOUSE', ang: 5.93, r: 7.3 },
+  { i: 0, st: 'light', flag: 'dx_feed_light', who: 'zoeradio', ask: 'fd_zoe_ask', obj: 'fd_obj_light', nudge: PX612 ? 'fd_nudge_light_612' : 'fd_nudge_light', sign: 'LIGHTHOUSE', ang: 5.93, r: 7.3 },
   { i: 1, st: 'mains', flag: 'dx_feed_mains', who: 'miraradio', ask: 'fd_mira_ask', obj: 'fd_obj_mains', nudge: 'fd_nudge_mains', sign: 'MAINS', ang: 4.72, r: 6.9 },
   { i: 2, st: 'mills', flag: 'dx_feed_mills', who: 'okuradio', ask: 'fd_oku_ask', obj: 'fd_obj_mills', nudge: 'fd_nudge_mills', sign: 'MILLS', ang: 3.64, r: 7.2 },
 ];
-export const CODE = [2, 0, 1];                 // star, sun, wave (the dials: 0 sun · 1 wave · 2 star), as the lighthouse's
+// (the dials: 0 sun · 1 wave · 2 star) PX-612 #2: sun, wave, star, as chapter 3 taught it; before, star, sun, wave (CODE_OLD,
+// still taken from a save that set it in chapter 14). The box starts on wave, star, sun: never already right
+export const CODE = PX612 ? [0, 1, 2] : [2, 0, 1];
+export const CODE_OLD = [2, 0, 1];
+const DIALS0 = PX612 ? [1, 2, 0] : [0, 1, 2];
 export const NEEDLE = { start: 0.08, step: 0.13, lo: 0.5, hi: 0.7, settle: 1.2 };   // the MAINS gauge: two marks, a notch a turn
 export const FLY = { w: 1.2, brake: 0.3, win: 1.2, slip: 1.4 };   // (24.11: widened to the card's "no tight timing": ~2 s in each 5.2 s turn, was 0.9 s in 3.9)                       // the MILLS flywheel: rad/s, s, ± rad, s
 const DIAL_X = [-0.36, 0, 0.36];
@@ -299,7 +306,7 @@ export class FeedThread {
     this.reset();
   }
   reset(i = null) {
-    for (const F of FEEDS) if (i == null || F.i === i) this.box[F.i] = { dials: [0, 1, 2], p: NEEDLE.start, shown: NEEDLE.start, lastTurn: -1e9, ang: 0, w: FLY.w, brakeT: -1, slipT: 0, busy: false };
+    for (const F of FEEDS) if (i == null || F.i === i) this.box[F.i] = { dials: [...DIALS0], p: NEEDLE.start, shown: NEEDLE.start, lastTurn: -1e9, ang: 0, w: FLY.w, brakeT: -1, slipT: 0, busy: false };
   }
 
   // ---------------------------------------------------------------- the boxes (built once into the core's group)
@@ -454,10 +461,11 @@ export class FeedThread {
     if (!this.live() || p !== 0 || !B) return;
     st.dials[j] = (st.dials[j] + 1) % 3; B.dials[j].target = -(st.dials[j] - 1) * (Math.PI / 3);
     g.audio.play('select', B);
-    if (st.dials.every((v, k) => v === CODE[k])) { st.busy = true; g.audio.play('radio'); this.later(0.5, () => { st.busy = false; this.fed(0); }); return; }
+    const old = PX612 && !this.f.px612_dial && st.dials.every((v, k) => v === CODE_OLD[k]);   // (PX-612 #2: the order a save learned before)
+    if (old || st.dials.every((v, k) => v === CODE[k])) { st.busy = true; g.audio.play('radio'); this.later(0.5, () => { st.busy = false; this.fed(0); }); return; }
     if (new Set(st.dials).size === 3) {   // (all three different, not her order: the box buzzes)
       g.audio.play('deny', B);
-      if (!this.said.wrong) { this.said.wrong = true; this.ch.chain([['zoeradio', 'fd_zoe_wrong']]); } else g.hud.toast('fd_toast_wrong');
+      if (!this.said.wrong) { this.said.wrong = true; this.ch.chain([['zoeradio', PX612 ? 'fd_zoe_wrong_612' : 'fd_zoe_wrong']]); } else g.hud.toast('fd_toast_wrong');
     }
   }
   turnWheel(p) {

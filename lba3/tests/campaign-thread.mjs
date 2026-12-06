@@ -797,17 +797,18 @@ if (!ONLY || ONLY === 'M') {
   is('M3 the lamp room: Zoé alone (Arthur home), one dial turned, then Save & quit', await ev(() => {
     const G = game, f = G.flags; P.exitTo('valves-out'); if (G.room) { const e = G.room.exits.find((x) => !x.room); if (e) P.through(e.x, e.z); } P.talk('zoe', { run: true });
     const L = G.rooms.lighttop, s = L.searches.find((x) => x.id === 'dial1'); P.use(s.x, s.z, { near: 0.8 }); P.settle();
-    const a = P.npc('arthur'); return [G.room?.id, f.c10_zoeAsk, !!a?.present && Math.abs(a.pos.x - L.group.position.x) < 10, (f.c10_dials || [])[0]];
-  }), (v) => v[0] === 'lighttop' && v[1] === true && !v[2] && v[3] === 1);
+    const a = P.npc('arthur'), S = G.story.chapters.find((c) => c.key === 'network').light.start; return [G.room?.id, f.c10_zoeAsk, !!a?.present && Math.abs(a.pos.x - L.group.position.x) < 10, (f.c10_dials || [])[0], (S[0] + 1) % 3];
+  }), (v) => v[0] === 'lighttop' && v[1] === true && !v[2] && v[3] === v[4]);   // (PX-612 #2: the dials start on wave, star, sun: one turn of the first is 2)
   await handover();
   is('M4 after Continue the dial is where he left it; the rest set by input; Zoé comes round and takes the dial bank as he lets go; down the stairs past her by input', await ev(() => {
-    const G = game, f = G.flags, L = G.rooms.lighttop; const d0 = (f.c10_dials || [])[0];
-    // (each dial turned until it reads its part of the code — star, sun, wave: 2, 0, 1 — as a player listening to Zoé would)
-    for (const i of [1, 2, 3]) for (let k = 0; k < 3 && !f.c10_light && !G.story._nw.busy && (f.c10_dials || [0, 1, 2])[i - 1] !== [2, 0, 1][i - 1]; k++) { const s = L.searches.find((x) => x.id === 'dial' + i); P.use(s.x, s.z, { near: 0.8 }); P.settle(); }
+    const G = game, f = G.flags, L = G.rooms.lighttop; const d0 = (f.c10_dials || [])[0], LT = G.story.chapters.find((c) => c.key === 'network').light;
+    // (each dial turned until it reads its part of the code — sun, wave, star: 0, 1, 2 (PX-612 #2; before, star, sun, wave)
+    //  — as a player listening to Zoé would)
+    for (const i of [1, 2, 3]) for (let k = 0; k < 3 && !f.c10_light && !G.story._nw.busy && (f.c10_dials || LT.start)[i - 1] !== LT.code[i - 1]; k++) { const s = L.searches.find((x) => x.id === 'dial' + i); P.use(s.x, s.z, { near: 0.8 }); P.settle(); }
     for (let i = 0; i < 300 && (G.story._nw.busy || G.state === 'dialog'); i++) { if (G.state === 'dialog') P.settle(); else G.step(0.1); } P.settle();
     const z = P.npc('zoe'), za = z.rig.anim; const r = P.exitTo('outdoor-lighthouse');
-    return [d0, f.c10_light, f.nw_zoe, za, r.r, G.room?.id ?? 'out'];
-  }), (v) => v[0] === 1 && v[1] === true && v[2] === true && v[3] === 'tinker' && v[5] === 'out');
+    return [d0, f.c10_light, f.nw_zoe, za, r.r, G.room?.id ?? 'out', (LT.start[0] + 1) % 3];   // (d0: one turn from the start)
+  }), (v) => v[0] === v[6] && v[1] === true && v[2] === true && v[3] === 'tinker' && v[5] === 'out');
   is('M5 a return home: Arthur by the radio, his hands on it; he is still counting four', await ev(() => {
     const G = game; P.enter('house', { run: true }); P.settle(); const a = P.npc('arthur'); const r = P.talk('arthur', { run: true }); return [G.room?.id, a.present, a.placed?.anim, r.r];
   }), (v) => v[0] === 'house' && v[1] && v[2] === 'tinker' && v[3] === 'talked');

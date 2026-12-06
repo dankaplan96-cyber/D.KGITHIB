@@ -53,6 +53,7 @@ Object.assign(STR.en, {
   c3_core_vesk3: 'Guardian. Keep him away from the pylons.',
   c3_toast_fight: 'Stand still on a glowing plate and throw: the ball goes along its arrow and banks off the brass panel',
   c3_pylon_1: "Signal is out. Star, sun, wave, on Baldino's channel!",
+  c3_pylon_1_612: "Signal is out. Sun, wave, star, on Baldino's channel!",   // (PX-612 #2: chapter 3's order)
   c3_pylon_2: 'All three valves open. If anyone asks, the water office did this.',
   c3_pylon_3: 'All three mills at full sail. Listen to that wind!',
   c3_toast_pylon: 'Pylon converted ({n}/3)',
