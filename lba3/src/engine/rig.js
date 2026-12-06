@@ -21,6 +21,8 @@ import { restoreJoints } from './handik.js';
 // nod: the head down (+) or the chin up (−); tilt: the head to one side; bow: the chest forward (+) or drawn up (−).
 // Curious: a tilt; concerned: the head and the chest down; determined: the chin and the chest up; pleased: a small lift.
 // And the brows, eyes and mouth a little stronger where curious and concerned were alike at that size.
+// POPULATION's switch for the wings (game/pop.js reads the same URL)
+const POP_WINGS = !(typeof location !== 'undefined' && /[?&]pop=old/.test(location.search));
 export const FACES = {
   neutral: { up: 0, cross: 0, sad: 0, lid: 1, smile: 0, wide: 1, nod: 0, tilt: 0, bow: 0 },
   curious: { up: 1, cross: 0, sad: 0, lid: 1.16, smile: 0.18, wide: 0.92, nod: -0.04, tilt: 0.2, bow: 0.03 },
@@ -2088,6 +2090,19 @@ export class Rig {
         const cx = (walkLike ? -Math.min(speed, 4) * 0.025 : -0.03 * (0.5 + 0.5 * Math.sin(this.t * idleP)) * i) - talkLift * 0.07 * i - (this.lean || 0) * 0.3 * (i + 1) - (trunkFace ? trunkFace.lift * (i + 1) + (i === j.trunk.length - 1 ? trunkFace.tip : 0) : 0);
         set(s, Math.min(0.02, cx), 'x', 8 - 2 * i);
       }
+    }
+
+    // POPULATION (the user's population pass, 5.12): a Mosquibee's wings (characters.js wing bones). At rest they lie back
+    // along the body and now and then give a short buzz, as a resting insect's do; in flight (this.fly, 0..1, set by
+    // whoever flies him: story/zeelife.js) they beat fast, raised. `?pop=old`: still, as before
+    if (j.wings && POP_WINGS) {
+      const fl = this.fly || 0;
+      this._buzzT = (this._buzzT ?? 2 + Math.random() * 3) - dt;
+      if (this._buzzT < -0.45) this._buzzT = 3 + Math.random() * 4;
+      const buzz = this._buzzT < 0 ? Math.sin(this.t * 2 * Math.PI * 13) * 0.18 : 0;
+      const beat = fl > 0 ? Math.sin(this.t * 2 * Math.PI * 11) * 0.62 * fl + 0.3 * fl : buzz;
+      j.wings.L.rotation.z = beat; j.wings.R.rotation.z = -beat;
+      j.wings.L.rotation.x = j.wings.R.rotation.x = -0.12 * fl;
     }
 
     // ponytail follows motion with lag

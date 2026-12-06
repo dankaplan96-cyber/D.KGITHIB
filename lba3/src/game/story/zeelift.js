@@ -30,6 +30,7 @@
 // with his bread and waits by the lever; the trip is still his to finish. Kell eats. No reward, no meter.
 // Flags (saved): zt_lunchCall (the word passed on, the deck let down for the barrow), zt_lunchGo (Kell went for his
 // bread), zt_lunch (the trip made). Without zt_water the lunch never comes up; a save from before has none of them.
+import { POP } from '../pop.js';
 import * as THREE from 'three';
 import { revealBeat } from './revealcam.js';
 import { handTo } from './reach.js';
@@ -559,6 +560,21 @@ export class LiftThread {
       if (this.awayT > 25 || Math.hypot(h.pos.x - L.handle.x, h.pos.z - L.handle.z) > 9) this.kellBack();
     }
   }
+  // POPULATION (the user's population pass, 5.12; ?pop=old: none): the jammed lift is Kell's to hold, and it shows. Now
+  // and then the deck shudders on its brake, the cart rattling on it; Kell lets go with one hand and knocks the brake
+  // post, once, the way he has done it all morning, and it settles. Only while the deck hangs half way (before the feed)
+  // and Twinsen is in sight of it; nothing is said or saved
+  stepKnock(dt) {
+    const g = this.game, f = this.f, L = this.L, n = this.ch.npc('zl_kell'), h = g.hero;
+    if (!POP || f.zt_feed || !n?.present || n.talking || g.state !== 'play' || this.kellWalking()) { if (this.knock) { this.knock = null; if (n && n.forceAnim === 'door') n.forceAnim = 'use'; } return; }
+    if (Math.hypot(h.pos.x - n.pos.x, h.pos.z - n.pos.z) > 28) return;
+    const K = (this.knock ||= { t: 3.5, ph: 0 });
+    K.t -= dt;
+    if (K.ph === 0 && K.t <= 0) { K.ph = 1; K.t = 1.0; L.rattle(); g.audio.play('rattle', L.deck); }
+    else if (K.ph === 1 && K.t <= 0) { K.ph = 2; K.t = 0.55; n.forceAnim = 'door'; }
+    else if (K.ph === 2 && K.t <= 0.3 && !K.hit) { K.hit = true; L.settle(); g.audio.play('clang', L.spots.kell); }
+    else if (K.ph === 2 && K.t <= 0) { n.forceAnim = 'use'; K.ph = 0; K.hit = false; K.t = 11 + 5 * Math.random(); }
+  }
   update(dt) {
     const g = this.game, f = this.f, h = g.hero, L = this.L, ch = this.ch;
     if (this.later?.length) { for (const l of this.later) l.t -= dt; const due = this.later.filter((l) => l.t <= 0); this.later = this.later.filter((l) => l.t > 0); for (const l of due) l.fn(); }
@@ -567,6 +583,7 @@ export class LiftThread {
     this.stepBrel(dt);
     this.stepLunch(dt);
     if (!this.open) return;
+    this.stepKnock(dt);
     // the first sight of it from the lane: the deck half way, the cart on it (a cut-away while he says so)
     if (!f.zt_seen && g.state === 'play' && !g.trans && Math.hypot(h.pos.x - L.lane.x, h.pos.z - L.lane.z) < 7.5) {
       f.zt_seen = true;

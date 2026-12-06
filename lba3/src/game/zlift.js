@@ -389,6 +389,10 @@ export function buildCisternRise({ group, col, W, updaters, Y0, mat }) {
     kick(dir = 1) { this.kickT = 0; this.kickDir = dir; },
     turnHook() { this.hookT = 0; },
     pourOn(b) { pour.visible = !!b; },
+    // POPULATION (story/zeelift.js stepKnock): the jammed deck shudders on its brake (a rattle that grows), and settles
+    // when Kell knocks the brake post
+    rattle() { this.shakeT = 0; this.shakeK = 1; this.settled = false; },
+    settle() { if (this.shakeT != null) { this.shakeK = Math.min(this.shakeK, 0.4); this.settled = true; } },
   };
   updaters.push((dt, t) => {
     wheel.userData.spin.rotation.x = t * 0.5;
@@ -405,6 +409,14 @@ export function buildCisternRise({ group, col, W, updaters, Y0, mat }) {
       A.setDeck(y); if (A.state.hooked) A.setHook(1);
       for (const a of M.riders) if (a?.pos) { a.pos.y = y; a.vy = 0; a.onGround = true; a.sync?.(); }
       if (M.t >= M.secs) { A.moving = null; M.done?.(); }
+    }
+    if (A.shakeT != null && !A.moving) {
+      A.shakeT += dt; A.shakeK *= Math.exp(-dt * (A.settled ? 5 : 0.1));
+      const j = 0.026 * A.shakeK * Math.min(1, A.shakeT * 3);
+      deck.position.y = A.deckY + j * Math.sin(A.shakeT * 47); deck.position.x = DECK.x + j * 0.5 * Math.sin(A.shakeT * 31 + 1);
+      if (A.cartK <= 0) cart.position.y = A.deckY + j * 1.3 * Math.sin(A.shakeT * 47 - 0.6);
+      lever.rotation.z = (A.state.deck === 'half' ? 0.5 : -0.35) + 0.05 * A.shakeK * Math.sin(A.shakeT * 39);
+      if (A.shakeK < 0.02 || A.shakeT > 6) { A.shakeT = null; deck.position.y = A.deckY; deck.position.x = DECK.x; if (A.cartK <= 0) cart.position.y = A.deckY; lever.rotation.z = A.state.deck === 'half' ? 0.5 : -0.35; }
     }
     if (A.bellT != null) { A.bellT += dt; bell.rotation.x = 0.7 * Math.sin(A.bellT * 14) * Math.exp(-A.bellT * 1.6); if (A.bellT > 2.2) { A.bellT = null; bell.rotation.x = 0; } }
     if (A.hookT != null) { A.hookT += dt; hwheel.rotation.x = A.hookT * 6; A.setHook(Math.min(1, A.hookT / 1.1)); if (A.hookT >= 1.1) A.hookT = null; }
