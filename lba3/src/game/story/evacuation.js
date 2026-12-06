@@ -16,6 +16,8 @@ import '../text/ch8.js';
 import { buildShelter, centreForWheel, shelterFrame, addCart, addBundle, addBale } from './shelters.js';
 import { crossByShip } from '../travelfilm.js';
 import { LaneThread } from './laneline.js';
+import { PX612 } from '../px612.js';   // (PX-612 #1, #11: the next step findable; Vesk's broadcast on the screen's voice)
+import { t } from '../i18n.js';
 const SHIP_HULL = 3.0;   // (the ship's hull radius on the spaceport's pad, spaceport.js hullAt)
 
 // (the farmers work the fields south of town; the landing and the fort on the northern plateau)
@@ -52,6 +54,31 @@ const DEPOT_F = shelterFrame(DEPOT_C.x, DEPOT_C.z, DEPOT_RY);
 // (open). A save from before with c8_depot plays as it did; one without it starts again at the wheel.
 const GAP = 0.25, SQUEEZE_IN = 0.9, SQUEEZE_MAX = 7;   // (s: from her arrival at the gap to the bar; at most, from the start)
 const GAP_AT = DEPOT_F.at(0.5, -0.8);   // (in front of the gap, the door's left end: the leaf slides right)
+
+// PX-612 #1: where Zoé and Arthur wait at their door (metres out from the door, along its front to the side), Arthur
+// apart from her so E on either is not taken by the other; and the hill farms' board by the lane north of the house
+// (Zoé's run starts at its door), turned to the way she comes, its arrow up the lane: a post and a painted board
+const HOME_AT = { zoe: [1.5, 2.2], arthur: [1.8, 4.5] };
+const FARM_SIGN = { x: -49.0, z: 71.2, ry: -0.35 };
+function buildFarmSign(parent, W, cols, P) {
+  const { x, z, ry } = FARM_SIGN, y = W.H(x, z);
+  const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry; parent.add(g);
+  const wood = tm('wood', { color: '#a87a4a' });
+  mesh(g, bbox(0.12, 1.9, 0.12, 0.02), wood, 0, 0.95, 0);
+  const c = document.createElement('canvas'); c.width = 256; c.height = 128;
+  const x2 = c.getContext('2d');
+  x2.fillStyle = '#e9dcc0'; x2.fillRect(0, 0, 256, 128); x2.strokeStyle = '#6a4424'; x2.lineWidth = 8; x2.strokeRect(4, 4, 248, 120);
+  x2.fillStyle = '#7a2a1a'; x2.font = 'bold 34px sans-serif'; x2.textAlign = 'center'; x2.fillText('HILL FARMS', 128, 52);
+  // (three goats' heads and the arrow up: the way, language-free like the island's signs)
+  x2.fillStyle = '#3a2410';
+  for (let i = 0; i < 3; i++) { const cx = 46 + i * 34, cy = 92; x2.beginPath(); x2.ellipse(cx, cy, 11, 8, 0, 0, 7); x2.fill(); x2.fillRect(cx - 9, cy - 16, 3, 9); x2.fillRect(cx + 6, cy - 16, 3, 9); }
+  x2.beginPath(); x2.moveTo(198, 108); x2.lineTo(198, 84); x2.lineTo(186, 84); x2.lineTo(204, 64); x2.lineTo(222, 84); x2.lineTo(210, 84); x2.lineTo(210, 108); x2.closePath(); x2.fill();
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  mesh(g, bbox(1.1, 0.58, 0.06, 0.02), wood, 0, 1.6, 0.06);
+  const q = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 0.5), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9 })); q.position.set(0, 1.6, 0.095); g.add(q);   // (the painted face toward the house; the back plain)
+  cols.push(P.add({ type: 'cyl', x, z, r: 0.15, top: y + 1.9, noStand: true, seeThrough: true, enabled: false }));
+  return { x, z };
+}
 
 export class Evacuation extends ChapterBase {
   get W() { return this.game.world; }
@@ -137,6 +164,16 @@ export class Evacuation extends ChapterBase {
     mesh(grp, cyl(0.04, 0.04, 0.5, 6, 0), iron, this.pumpAt.x, py + 0.92, this.pumpAt.z - 0.25, 0, { rx: Math.PI / 2 });
     this.pumpHandle = mesh(grp, cyl(0.03, 0.03, 0.75, 6, 0), pm('#7a4a2a', 0.8), this.pumpAt.x, py + 1.05, this.pumpAt.z + 0.3, 0, { rx: 1.1 });
     this.cols.push(P.add({ type: 'cyl', x: this.pumpAt.x, z: this.pumpAt.z, r: 0.2, top: py + 1.1, noStand: true, enabled: false }));
+    // (PX-612 #1: the pump was a dark iron stick against the yard's dark tanks and never named: a stone slab under it, a
+    //  brass cap, the spout's lip and a wooden bucket on the slab, so it reads as a pump from the lever)
+    if (PX612) {
+      const A = this.pumpAt, brass = pm('#c89a3a', 0.4, { metalness: 0.6 });
+      mesh(grp, bbox(0.62, 0.12, 0.62, 0.03), tm('stone', { color: '#b8b0a0' }), A.x, py + 0.06, A.z, 0, { cast: false });
+      mesh(grp, cyl(0.12, 0.12, 0.08, 10, 0), brass, A.x, py + 1.07, A.z);
+      mesh(grp, cyl(0.06, 0.05, 0.08, 8, 0), brass, A.x, py + 0.88, A.z - 0.5);
+      mesh(grp, cyl(0.13, 0.1, 0.24, 10, 0, true), pm('#8a5a32', 0.85), A.x + 0.22, py + 0.24, A.z + 0.14);
+      this.farmSign = buildFarmSign(grp, W, this.cols, P);
+    }
     this.cols.push(P.add({ type: 'cyl', x: FORT.lever.x + 1.6, z: FORT.lever.z, r: 1.3, top: ly + 0.8, noStand: true, enabled: false }));
     // hay, a cart and bundles at each farm; a cart and bundles waiting at the gather point and by the depot shelter
     const solid = (x, z, ry, hw, hd, top) => this.cols.push(P.add({ type: 'box', x, z, hw, hd, rot: ry, top: H(x, z) + top, noStand: true, enabled: false }));
@@ -182,7 +219,9 @@ export class Evacuation extends ChapterBase {
       case 'zoe':
         if (f.c8_zoeStart && !f.c8_zoeDone) return null;
         if (f.c8_zoeDone) return { x: GATHER.x - 1, z: GATHER.z - 1.5, a: 0 };
+        if (PX612 && this.isCur()) return this.homeSpot('zoe');   // (PX-612 #1: at the door until he is home, then indoors)
         return undefined;     // (at home, as usual)
+      case 'arthur': return PX612 && this.isCur() && !f.c8_zoeStart ? this.homeSpot('arthur') : undefined;
       case 'gilbert': { const p = FORT_F.at(1.9, 1.9); return f.c8_gilbert ? { x: p.x, z: p.z, a: FORT_RY + Math.PI + 0.35 } : { x: V.x + 3.5, z: V.z + 8.0, a: Math.PI }; }
       case 'pippa': return S ? { x: S.x, z: S.z, a: S.a } : undefined;
       case 'tim': { const p = DEPOT_F.at(2.2, 2.0); return this.kidsAtDepot() ? { x: p.x, z: p.z, a: DEPOT_RY + Math.PI - 0.4 } : { x: Q.x + 2.5, z: Q.z + 2, a: Math.PI / 2 }; }
@@ -229,6 +268,7 @@ export class Evacuation extends ChapterBase {
     if (!this.isCur() || !this.outdoors()) return;
     if (f.c8_gilbert && !f.c8_fort) consider(dist(FORT.lever.x, FORT.lever.z), 1.6, { kind: 'c8lever', label: 'p_lever' });
     if (f.c8_gilbert && !f.c8_fort && (f.c8_pump || 0) < 3 && this.pumpAt) consider(dist(this.pumpAt.x, this.pumpAt.z), 1.3, { kind: 'c8pump', label: 'p_pump' });
+    if (this.farmSign) consider(dist(this.farmSign.x, this.farmSign.z), 1.8, { kind: 'c8sign', label: 'p_read' });   // (PX-612 #1)
     if (f.c8_gilbert && !f.c8_depot && !this.squeeze) { const p = DEPOT_F.at(1.9, 0); consider(dist(p.x, p.z), 2.2, { kind: 'c8hatch', label: f.c8_gap ? 'p_look' : 'p_shelter' }); }
     // a project ship on the spaceport's pad (same spot and reach as the pad's travel menu: the chapter wins the tie)
     const sp = this.W.spaceport;
@@ -245,7 +285,7 @@ export class Evacuation extends ChapterBase {
           if ((f.c8_pump || 0) < 3) {
             this.lever.rotation.z = 0.6; this.leverBack = 0.45;
             g.audio.play('clunk'); g.audio.play('trickle'); this.leverAt = g.time;
-            if (!f.c8_dry) { f.c8_dry = true; this.chain([['hero', 'c8_lever_dry']], () => g.updateObjective()); }
+            if (!f.c8_dry) { f.c8_dry = true; this.chain([['hero', 'c8_lever_dry'], ...(PX612 ? [['hero', 'c8_pump_see']] : [])], () => g.updateObjective()); }
             return;
           }
           f.c8_fort = true; this.lever.rotation.z = 1.0; this.fortDoor.open(); g.audio.play('door'); g.camRig.shake(0.2);
@@ -263,6 +303,7 @@ export class Evacuation extends ChapterBase {
           if (f.c8_pump >= 3) this.chain([['hero', 'c8_pump_full']], () => g.updateObjective());
         }, 0.4);
         return true;
+      case 'c8sign': this.chain([['narrator', 'c8_farm_sign']]); return true;   // (PX-612 #1)
       case 'c8hatch':
         if (f.c8_gap) { this.depotDoor.jolt(); g.audio.play('clunk'); }   // (he tugs the leaf: it jerks against the bar)
         this.chain([['hero', f.c8_gap ? 'c8_gap_more' : 'c8_wheel_hint']]); return true;
@@ -348,12 +389,14 @@ export class Evacuation extends ChapterBase {
     switch (id) {
       case 'zoe':
         if (!f.c8_home) return c([['zoe', 'c8_zoe_1'], ['arthur', 'c8_ar_1'], ['zoe', 'c8_zoe_2'], ['hero', 'c8_tw_z1'], ['zoe', 'c8_zoe_3'], ['arthur', 'c8_ar_2'], ['zoe', 'c8_zoe_4'],
-          ...(this.ev.on && f.ev_cart ? [['hero', 'ev_tw_cart'], ['zoe', 'ev_zoe_cart']] : [])], () => { f.c8_home = true; this.progress(); });   // (CAMPAIGN-6: the cart he saw)
+          ...(this.ev.on && f.ev_cart ? [['hero', 'ev_tw_cart'], ['zoe', 'ev_zoe_cart']] : [])], () => { f.c8_home = true; if (PX612) this.story.refreshCast({ walk: true }); this.progress(); });   // (CAMPAIGN-6: the cart he saw)
         if (this.townDone() && !f.c8_zoeStart) return c([['hero', 'c8_tw_z2'], ['zoe', 'c8_zoe_5']], () => this.startZoe());
         // (P81: asked again: who to ask, on its own — c8_zoe_4 answered Arthur's line in the first talk; at the lighthouse
         //  once her part is done, her own business there)
         return c([['zoe', f.c8_zoeDone ? 'c8_zoe_done' : 'c8_zoe_wait']]);
-      case 'arthur': return c([['arthur', f.c8_gilbert ? 'c8_ar_after' : 'c8_ar_2']]);   // (P81: once Gilbert has told)
+      case 'arthur':
+        if (PX612 && !f.c8_home) { const z = this.npc('zoe'); if (z?.present) return this.talk(z); }   // (PX-612 #1: at the door with her: the homecoming)
+        return c([['arthur', f.c8_gilbert ? 'c8_ar_after' : 'c8_ar_2']]);   // (P81: once Gilbert has told)
       case 'gilbert':
         if (f.c8_home && !f.c8_gilbert) return c([['gilbert', 'c8_gil_1'], ['hero', 'c8_tw_g1'], ['gilbert', 'c8_gil_2'], ['gilbert', 'c8_gil_3']], () => { f.c8_gilbert = true; this.story.refreshCast({ walk: true }); this.progress(); });
         return c([['gilbert', f.c8_gilbert ? 'c8_gil_after' : 'c8_gil_1']]);
@@ -361,7 +404,8 @@ export class Evacuation extends ChapterBase {
         if (f.c8_home && !f.c8_mira) return c([['mira', 'c8_mira_1'], ['hero', 'c8_tw_m1'], ['mira', 'c8_mira_2']], () => { f.c8_mira = true; g.found('valvekey', 'c8_toast_key'); this.progress(); });
         return c([['mira', f.c8_mira ? 'c8_mira_after' : 'c8_mira_1']]);
       case 'pippa':
-        if (f.c8_home && !f.c8_pippa) { this.chain([['pippa', 'c8_pippa_1']], () => { f.c8_pippa = true; this.story.refreshCast({ walk: true }); this.progress(); }); return true; }
+        // (PX-612 #17: "they owe me for the stone business" only where chapter 1's Tim paid for her stones: pr_stones)
+        if (f.c8_home && !f.c8_pippa) { this.chain([['pippa', f.pr_stones ? 'c8_pippa_1' : 'c8_pippa_1b']], () => { f.c8_pippa = true; this.story.refreshCast({ walk: true }); this.progress(); }); return true; }
         this.chain([['pippa', 'c8_pippa_after']], () => g.openShop()); return true;
     }
     return false;
@@ -464,7 +508,10 @@ export class Evacuation extends ChapterBase {
     if (!this.isCur()) return;
     this.ev.onEnterRoom(id);
     if (id === 'control' && f.c8_relay && !f.c8_vesk && this.ev.ready()) {
-      this.chain([['narrator', 'c8_control_1'], ['vesk', 'c8_vesk_1'], ['hero', 'c8_tw_c1'], ['zoeradio', 'c8_zoe_radio'], ['hero', 'c8_tw_c2']], () => { f.c8_vesk = true; this.progress(); });
+      // (PX-612 #11: Vesk is on the screen, not in the room: the screen's voice, veskwire, as the test stand's wire;
+      //  #12: his 262-character broadcast in two lines)
+      const vk = PX612 ? 'veskwire' : 'vesk', screen = (i, id) => { if (id === 'veskwire') g.audio.play('radio'); };
+      this.chain([['narrator', 'c8_control_1'], [vk, 'c8_vesk_1'], [vk, 'c8_vesk_1b'], ['hero', 'c8_tw_c1'], ['zoeradio', 'c8_zoe_radio'], ['hero', 'c8_tw_c2']], () => { f.c8_vesk = true; this.progress(); }, PX612 ? screen : undefined);
     }
     void g;
   }
@@ -517,14 +564,65 @@ export class Evacuation extends ChapterBase {
     if (f.c8_relay) return this.goal('c8_obj_control');
     if (f.c8_zoeStart) { const n = this.farmsDone(); return n >= 3 ? this.goal('c8_obj_lighthouse') : this.goal('c8_obj_farms', { n }); }
     if (this.townDone()) return this.goal('c8_obj_zoe');
-    if (f.c8_home) return this.goal('c8_obj_shelters') + this.sub(!!f.c8_gilbert, 'c8_sub_gilbert') + (f.c8_gilbert ? this.sub(!!f.c8_fort, 'c8_sub_fort') + this.sub(!!f.c8_depot, f.c8_gap && !f.c8_depot ? 'c8_sub_bar' : 'c8_sub_depot') : '') + this.sub(!!f.c8_mira, 'c8_sub_mira') + this.sub(!!f.c8_pippa, 'c8_sub_pippa');
+    if (f.c8_home) return this.goal('c8_obj_shelters') + this.sub(!!f.c8_gilbert, 'c8_sub_gilbert') + (f.c8_gilbert ? this.sub(!!f.c8_fort, PX612 && this.pumpStep() ? 'c8_sub_pump' : 'c8_sub_fort', { n: f.c8_pump || 0 }) + this.sub(!!f.c8_depot, f.c8_gap && !f.c8_depot ? 'c8_sub_bar' : 'c8_sub_depot') : '') + this.sub(!!f.c8_mira, 'c8_sub_mira') + this.sub(!!f.c8_pippa, 'c8_sub_pippa');
     return this.goal('c8_obj_home');
   }
   items() { return this.f.c8_mira ? [{ id: 'valvekey', icon: 'key' }] : []; }
   markers() {
     { const lm = this.ev.markers(); if (lm) return lm; }   // (CAMPAIGN-6)
     const sp = this.W.spaceport;
-    return this.isCur() && this.f.c8_vesk && sp ? [{ x: sp.pad.x, z: sp.pad.z, kind: 'star', color: '#ffcf4a', r: 7, edge: true }] : [];
+    if (this.isCur() && this.f.c8_vesk) return sp ? [{ x: sp.pad.x, z: sp.pad.z, kind: 'star', color: '#ffcf4a', r: 7, edge: true }] : [];
+    return PX612 && this.isCur() ? this.stepStars() : [];
+  }
+  // PX-612 #1: the objective's star follows the step, read in objective()'s order (the lane's own steps are laneline.js's,
+  // asked first): from the plateau home to Zoé at her door; then each open row of "Get the town to safety" (Gilbert, the
+  // cistern's lever, the hand pump once it is found dry, the depot's wheel, the children for its bar, Mira's office,
+  // Pippa); Zoé at home; as Zoé, each farmer not yet told, then the lighthouse; the station's control room. A star stands
+  // on the thing E is pressed on (a person, the lever, the pump, the wheel's door); a person in a room, or a room's own
+  // business, on that room's street door unless he is in it. Every frame: nothing built, people read only when present.
+  pumpStep() { const f = this.f; return !!f.c8_dry && !f.c8_fort && (f.c8_pump || 0) < 3; }
+  stepStars() {
+    const f = this.f, g = this.game, W = this.W, m = [];
+    if (!f.c8_started) return m;
+    const star = (p, label) => { const s = this.star(p); if (s) { if (label) s.label = t(label); m.push(s); } };
+    const room = g.room?.id ?? null;
+    const doorOf = (id) => W.houses?.find((x) => x.id === id)?.door;
+    const person = (id, label, roomId, door) => {
+      if (roomId && room !== roomId) return star(door, label);   // (in his room: its street door)
+      const n = this.npc(id);
+      if (n?.present) star(n.pos, label);
+    };
+    // (Zoé: on her at the door, or in the house while he is in it; else on the house's door)
+    const home = () => { const z = this.npc('zoe'); if (z?.present && (room === 'house' || (!room && !f.c8_home))) star(z.pos, 'n_zoe'); else if (!room) star(doorOf('twinsen'), 'c8_mk_home'); };
+    if (f.c8_relay) { if (room !== 'control') star(W.station?.control?.door, 'c8_mk_control'); return m; }
+    if (f.c8_zoeStart) {
+      if (this.farmsDone() < 3) { for (const p of FARMS) if (!f['c8_' + p.id]) { const n = this.npc(p.id); if (n?.present) star(n.pos, 'n_' + p.id); } }
+      else star(GATHER, 'c8_mk_lighthouse');
+      return m;
+    }
+    if (this.townDone() || !f.c8_home) { home(); return m; }
+    if (room && room !== 'office') return m;   // (indoors elsewhere: the map's stars are the street's)
+    if (!f.c8_gilbert) person('gilbert', 'n_gilbert');
+    else {
+      if (!f.c8_fort) { if (this.pumpStep() && this.pumpAt) star(this.pumpAt, 'c8_mk_pump'); else star(FORT.lever, 'c8_mk_lever'); }
+      if (!f.c8_depot && !this.squeeze) {
+        if (f.c8_gap) person('lulu', 'n_lulu');
+        else star(DEPOT_F.at(1.9, 0), 'c8_mk_depot');
+      }
+    }
+    if (!f.c8_mira) person('mira', 'n_mira', 'office', doorOf('water'));
+    if (!f.c8_pippa) person('pippa', 'n_pippa');
+    return m;
+  }
+  // PX-612 #1: Zoé and Arthur wait just outside their front door (beside it, the doorway clear) until he is home; then
+  // they go in through it (Story.walkOn's `via`) to their places in the house
+  homeSpot(id) {
+    const f = this.f, W = this.W, H = W.houses?.find((x) => x.id === 'twinsen'), R = this.game.rooms?.house;
+    if (!H) return undefined;
+    const ox = H.door.x - H.x, oz = H.door.z - H.z, l = Math.hypot(ox, oz) || 1, o = { x: ox / l, z: oz / l }, sd = { x: o.z, z: -o.x };
+    if (f.c8_home) { const p = R?.npcSpots?.[id]; return p ? { ...p, via: { x: H.door.x + o.x * 0.5, z: H.door.z + o.z * 0.5 } } : undefined; }
+    const [out, side] = HOME_AT[id];
+    return { x: H.door.x + o.x * out + sd.x * side, z: H.door.z + o.z * out + sd.z * side, a: Math.atan2(o.x, o.z) + (id === 'arthur' ? 0.5 : 0.25) };
   }
   journal() {
     const f = this.f;
