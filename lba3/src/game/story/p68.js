@@ -75,7 +75,7 @@ export class P68Story extends ChapterBase {
     if (!P68) return;
     if ((ids || []).some((id) => String(id).startsWith('p68')) && !READY) {
       const g = this.game;
-      READY_P ??= loadPolys(['fcloneOld', ...(PEOPLE119 ? ['p68Brannoc', 'p68Merrow', 'p68Hessa', 'p68Lio'] : [])]).catch(() => {}).then(() => { READY = true; g.addActors?.(); this.story.refreshCast?.(); });
+      READY_P ??= loadPolys(['fcloneOld', ...(PEOPLE119 ? ['p68Brannoc', 'p68Merrow', 'p68Hessa', 'p68Lio', 'p68Pember', 'p68Edrin', 'p68Corvel'] : [])]).catch(() => {}).then(() => { READY = true; g.addActors?.(); this.story.refreshCast?.(); });
     }
     this.apply();
   }
