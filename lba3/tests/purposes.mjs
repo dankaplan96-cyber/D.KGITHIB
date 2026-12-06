@@ -78,9 +78,17 @@ const t4 = await ev(() => { const G = game; P.settle(); const st0 = G.state; G.h
 if (t4.again) iso('(the first E at Tibbo opened nothing; pressed again, as a player would)');
 const t4l = await said();
 check('Tibbo again: no second gift; his counter opens', t4.r === 'talked' && t4.state === 'shop' && t4.penguins === 1 && !t4l.some((l) => /waddles/.test(l)), { t4, t4l });
-const t5 = await ev(() => { const G = game, H = G.world.houses.find((h) => h.id === 'stone'); const u = P.use(H.door.x, H.door.z, { kind: 'locked', near: 1.2 }); P.settle(); return { u: u.r }; });
+// (SUITE-SWEEP-612: a new game starts in the house, whose door keeps him in until he has the magic ball (prologue.js
+//  canExit, "I'd better take the magic ball along"): the walk to the stone house stopped at the door. Given the ball, as
+//  chapter 1 above does)
+iso('the magic ball given (a new game: the house keeps him in without it)');
+// (SUITE-SWEEP-612: CITADEL-72, approved 29.11 as the default, opens the stone house: its door leads into Citadel's
+//  school (regions.js cschool) and Tibbo's note on a locked door is gone. QUERY=citadel72=old: the note, as before)
+const C72 = !/(^|&)citadel72=old/.test(process.env.QUERY || '');
+const t5 = await ev(() => { const G = game, H = G.world.houses.find((h) => h.id === 'stone'); G.hero.hasBall = true; const u = P.use(H.door.x, H.door.z, { near: 1.2 }); P.settle(); return { u: u.r, room: G.room?.id ?? 'citadel' }; });
 const t5l = await said();
-check('the stone house (WALK, E): Tibbo\'s home; its note sends him to the counter', t5l.some((l) => /Tibbo's house.*counter/.test(l)), { t5, t5l });
+if (C72) check('the stone house (WALK, E): its door leads into Citadel\'s school (CITADEL-72)', t5.room === 'cschool', { t5, t5l });
+else check('the stone house (WALK, E): Tibbo\'s home; its note sends him to the counter', t5l.some((l) => /Tibbo's house.*counter/.test(l)), { t5, t5l });
 const t6 = await ev(() => { const G = game, S = G.world.statue; const px = S.x + Math.sin(S.ry) * 1.7, pz = S.z + Math.cos(S.ry) * 1.7; const u = P.use(px, pz, { kind: 'pp_plaque', near: 1.0 }); P.settle(); return { u: u.r }; });
 const t6l = await said();
 check("the statue's plaque (WALK, E): read; it points to FunFrock's asylum", t6l.some((l) => /asylum/.test(l)), { t6, t6l });

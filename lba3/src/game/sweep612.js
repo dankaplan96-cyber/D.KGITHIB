@@ -10,3 +10,7 @@ export const UME612 = Q.get('ume612') !== 'old';
 //   ?vrell612=old     Vrell (an Esmer traveller in Citadel's terminal) asked at the counter standing on the spot Twinsen
 //                     uses the counter from (roomlife.js).
 export const VRELL612 = Q.get('vrell612') !== 'old';
+//   ?padring612=old   Zeelich Spaceport's travellers planned their ways round the shuttle pad (PORT-312) right along its
+//                     14 cm edge, their bodies over it (Oshra, between the bridge and the clouds); now the pad's ring is
+//                     kept clear by the deck's planner, as by those standing (roomlife.js).
+export const PADRING612 = Q.get('padring612') !== 'old';

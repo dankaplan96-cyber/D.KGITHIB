@@ -82,14 +82,15 @@ await ev(async () => {
   };
 });
 
-// (CITADEL-72: run with QUERY=citadel72=new, the school's room and its five people too: the teacher and four pupils)
-const C72 = /(^|&)citadel72=new/.test(process.env.QUERY || '');
+// (CITADEL-72: the school's room and its five people too: the teacher and four pupils. SUITE-SWEEP-612: approved 29.11 as
+//  the default; QUERY=citadel72=old the game before it)
+const C72 = !/(^|&)citadel72=old/.test(process.env.QUERY || '');
 const ROOMS = ['tavern', 'bazoo', 'ticket', 'pharmacy', 'nbrhouse', 'nellhouse', 'baggage', ...(C72 ? ['cschool'] : [])];
 const roomInfo = await ev(() => Object.fromEntries(Object.entries(RL.ROOMS).map(([k, R]) => [k, { ids: R.people.map((p) => p.id), stays: R.people.filter((p) => p.stays).map((p) => p.id) }])));
 
 // ---- the cast: everyone listed, hidden until their place is built (nothing built for them)
 const cast = await ev(() => { const W = game.roomWalkers, G = game; return { n: W.res.length, ids: W.res.map((r) => r.def.id), pending: W.res.filter((r) => r.def.pending).map((r) => r.def.id), built: ['tavern', 'bazoo', 'ticket', 'pharmacy', 'nbrhouse', 'nellhouse', 'baggage', 'terminal', 'zterminal', 'zeelich'].filter((id) => G.regions.built(id)), street: G.walkers.res.length, clash: W.res.filter((r) => G.npcs.some((n) => n !== r && n.def.id === r.def.id)).map((r) => r.def.id) }; });
-check('the rooms\' and the ports\' people are in the cast (NPCS-179: 7 more — Old Tim, Miss Bloop, Ferdi, Vrell, Maun and Tabata wait hidden, Tosk is on the apron; the street 46 after P178; before: 40: the terminals\' 12 — WC-4\'s evacuation queue and council guards among them — and WC-3\'s School classroom and council antechamber 8, PEOPLE-1\'s Otringal bar and hotel 4, SPACEPORT-3\'s apron crew and travellers 4), none sharing an id; those of places not built yet wait hidden (39); nothing was built for them; the street\'s residents are their own (47: WC-3\'s 24, DECLUTTER\'s Tibbo, Oni, Marl, Bashir and ZEELICH-LIFE\'s Fennick, Rezz, Oma among them; 49 since ZEELICH-29\'s Yarra, Tuppa and Brask; the islands\' people are made only when their island is built)', cast.n === 55 + (C72 ? 5 : 0) && cast.clash.length === 0 && cast.built.length === 0 && cast.pending.length === 45 + (C72 ? 5 : 0) && cast.street === 49, { ...cast, ids: cast.ids.length, pending: cast.pending.length });
+check('the rooms\' and the ports\' people are in the cast (NPCS-179: 7 more — Old Tim, Miss Bloop, Ferdi, Vrell, Maun and Tabata wait hidden, Tosk is on the apron; the street 46 after P178; before: 40: the terminals\' 12 — WC-4\'s evacuation queue and council guards among them — and WC-3\'s School classroom and council antechamber 8, PEOPLE-1\'s Otringal bar and hotel 4, SPACEPORT-3\'s apron crew and travellers 4), none sharing an id; those of places not built yet wait hidden (39); nothing was built for them; the street\'s residents are their own (47: WC-3\'s 24, DECLUTTER\'s Tibbo, Oni, Marl, Bashir and ZEELICH-LIFE\'s Fennick, Rezz, Oma among them; 49 since ZEELICH-29\'s Yarra, Tuppa and Brask; 52 since Oda and Marda came back, 29.11, and Granny Ume, 5.12; the islands\' people are made only when their island is built)', cast.n === 55 + (C72 ? 5 : 0) && cast.clash.length === 0 && cast.built.length === 0 && cast.pending.length === 45 + (C72 ? 5 : 0) && cast.street === 52, { ...cast, ids: cast.ids.length, pending: cast.pending.length });
 const names = await ev(async () => { const { t } = await import('/src/game/i18n.js'); return game.roomWalkers.res.filter((r) => t(r.def.name) === r.def.name).map((r) => r.def.id); });
 check('every one of them has a name', names.length === 0, names);
 
@@ -152,7 +153,8 @@ check('cost: in the tavern its people are simulated in full; with the hero on th
 // ---- Citadel Spaceport
 // (WC-4: the evacuation's deck: the mechanic, Dov, the family; SPACEPORT-3: the apron's crew — Gurt, Rhun the technician in
 //  every chapter, Ambo the fueller while ships fly — and two travellers at the boarding rope while flights run)
-const portSets = await ev(() => ({ all: RL.PORT_IDS.citadel, grounded: ['gurt', 'rhun', 'dov'], flying: ['gurt', 'rhun', 'pema', 'kesa', 'brin', 'esren', 'gunda', 'bibi'], evac: ['gurt', 'rhun', 'pema', 'dov', 'gunda', 'bibi'] }));
+// (SUITE-SWEEP-612: + Tosk on the apron in every chapter, NPCS-179 (roomlife.js zp_tosk, when 'always'))
+const portSets = await ev(() => ({ all: RL.PORT_IDS.citadel, grounded: ['gurt', 'rhun', 'dov', 'zp_tosk'], flying: ['gurt', 'rhun', 'pema', 'kesa', 'brin', 'esren', 'gunda', 'bibi', 'zp_tosk'], evac: ['gurt', 'rhun', 'pema', 'dov', 'gunda', 'bibi', 'zp_tosk'] }));
 // (SPACEPORT-3: the crew works at the ship, in the pad's ring: only the others keep out of it)
 const CREW = ['gurt', 'rhun', 'pema'];
 const portCheck = async (label, key, extra, want, talk) => {
@@ -202,14 +204,17 @@ for (const [label, key] of [['chapter 3 (flights grounded)', 'zeelich'], ['chapt
 // ---- SPACEPORT-1: the terminals' people (terminal.js, zterminal.js; roomlife.js ROOMS.terminal / zterminal)
 // (WC-4: by the port's state, roomlife.js portPhase; the last column is the notice up: 'grounded', the evacuation's
 //  'list' at Citadel, the council's order on Zeelich in chapter 9, or none)
+// (SUITE-SWEEP-612: NPCS-179 and P184's people in Citadel's terminal (roomlife.js): Ferdi in every chapter, Vrell the
+//  Esmer traveller while grounded, flying and after (not the evacuation, nor chapter 9's council phase), Maun of the
+//  ship's crew while they fly)
 const TERM = [
-  ['terminal', 'chapter 1 (grounded)', 'well', {}, ['ama', 'tavi', 'bern', 'lomba'], 'grounded'],
-  ['terminal', 'chapter 2 (grounded)', 'project', { c1_water: true }, ['ama', 'tavi', 'bern', 'lomba'], 'grounded'],
-  ['terminal', 'chapter 4 (flying)', 'dig', {}, ['ama', 'tavi', 'ressa', 'ollo'], null],
-  ['terminal', 'the evacuation (the queue for the project\'s ships)', 'evacuation', {}, ['ama', 'tavi', 'bern', 'lomba', 'ressa', 'ollo', 'rollo_q', 'pell_q'], 'list'],
-  ['terminal', 'chapter 9 (flying)', 'council', {}, ['ama', 'tavi', 'ressa', 'ollo'], null],
-  ['terminal', 'chapter 10 (back to normal, Mrs Lomba home)', 'network', {}, ['ama', 'tavi', 'lomba', 'ressa', 'ollo'], null],
-  ['terminal', 'the epilogue', 'home', {}, ['ama', 'tavi', 'lomba', 'ressa', 'ollo'], null],
+  ['terminal', 'chapter 1 (grounded)', 'well', {}, ['ama', 'tavi', 'bern', 'lomba', 'ferdi', 'zp_vrell'], 'grounded'],
+  ['terminal', 'chapter 2 (grounded)', 'project', { c1_water: true }, ['ama', 'tavi', 'bern', 'lomba', 'ferdi', 'zp_vrell'], 'grounded'],
+  ['terminal', 'chapter 4 (flying)', 'dig', {}, ['ama', 'tavi', 'ressa', 'ollo', 'ferdi', 'zp_vrell', 'zp_maun'], null],
+  ['terminal', 'the evacuation (the queue for the project\'s ships)', 'evacuation', {}, ['ama', 'tavi', 'bern', 'lomba', 'ressa', 'ollo', 'rollo_q', 'pell_q', 'ferdi'], 'list'],
+  ['terminal', 'chapter 9 (flying)', 'council', {}, ['ama', 'tavi', 'ressa', 'ollo', 'ferdi', 'zp_maun'], null],
+  ['terminal', 'chapter 10 (back to normal, Mrs Lomba home)', 'network', {}, ['ama', 'tavi', 'lomba', 'ressa', 'ollo', 'ferdi', 'zp_vrell', 'zp_maun'], null],
+  ['terminal', 'the epilogue', 'home', {}, ['ama', 'tavi', 'lomba', 'ressa', 'ollo', 'ferdi', 'zp_vrell', 'zp_maun'], null],
   ['zterminal', 'chapter 3 (grounded)', 'zeelich', {}, ['velo', 'pask'], 'grounded'],
   ['zterminal', 'chapter 4 (flying)', 'dig', {}, ['velo', 'pask'], null],
   ['zterminal', 'the evacuation (quieter: its staff)', 'evacuation', {}, ['velo', 'pask'], null],
@@ -322,7 +327,9 @@ await shot('house-zoe');
 
 // ---- Gilbert and Mira at the Water Office (chapter 2 before the water: their marks there)
 const office = await ev(() => {
-  const G = game; setChapter('project', { c1_water: false });   // (before the water Gilbert is at his counter: story/chapter1.js)
+  // (SUITE-SWEEP-612: P152, 27.11: until Vesk has given the task Gilbert is down on the quay meeting the ferry, not in the
+  //  office: story/chapter1.js place. After the task, before the water)
+  const G = game; setChapter('project', { c1_water: false, c1_task: true });   // (before the water Gilbert is at his counter: story/chapter1.js)
   const h = G.world.houses.find((x) => x.id === 'water'); G.exitRoom({ x: h.door.x + Math.sin(h.ry) * 1.2, z: h.door.z + Math.cos(h.ry) * 1.2, a: h.ry + Math.PI }, true, true); G.step(0.3);
   const e = P.enter('office').r; const R = G.rooms.office, PH = G.physics, cols = R.colliders.filter((c) => c.enabled && c.top > 0.05 && !c.stair), hits = [];
   const ppl = ['gilbert', 'mira'].map((id) => G.npcs.find((n) => n.def.id === id));
