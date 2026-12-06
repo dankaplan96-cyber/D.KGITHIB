@@ -720,7 +720,7 @@ function dubManifest() {
 export function dubOf(v, text) {
   if (!REAL || !v || !DUB) return null;
   const w = spoken(text), sv = DUB_VOICE[v.id];
-  return DUB_IDX.get(dubKey(v.id, w)) || (sv && DUB_IDX.get(dubKey(sv, w))) || leadOf(v, w) || null;
+  return leadOf(v, w, true) || DUB_IDX.get(dubKey(v.id, w)) || (sv && DUB_IDX.get(dubKey(sv, w))) || leadOf(v, w) || null;
 }
 // GLEB-299 (a tester, 2.12: "if you repeatedly talk to this guy, the 2nd or 3rd dialogue is in Twinsunian"): a line with
 // words filled in at run time (Gleb's "My notes say you're after this: <the objective>") can't have a file of its own, so
@@ -728,9 +728,10 @@ export function dubOf(v, text) {
 // (`words`, dubbed as a line of its own: tools/voices/dub-lines.json). `?gleb299=old`: none (Twinsunian, as before).
 const LEADS = [];
 const LEAD_OFF = typeof location !== 'undefined' && /[?&]gleb299=old\b/.test(location.search);
-export function dubLead(re, words) { if (!LEAD_OFF && words) LEADS.push({ re, words }); }
-function leadOf(v, w) {
-  for (const L of LEADS) if (L.re.test(w)) { const e = DUB_IDX.get(dubKey(v.id, L.words)); if (e) return e; }
+// (GLEB-613: a line matching a lead plays its own file when it has one; `first`: the lead always, as before GLEB-613)
+export function dubLead(re, words, o = {}) { if (!LEAD_OFF && words) LEADS.push({ re, words, first: !!o.first }); }
+function leadOf(v, w, first = false) {
+  for (const L of LEADS) if ((!first || L.first) && L.re.test(w)) { const e = DUB_IDX.get(dubKey(v.id, L.words)); if (e) return e; }
   return null;
 }
 // (the manifest asked for and answered: nothing more to wait for)

@@ -11,6 +11,7 @@
 // The voices always speak the English line (spoken() below): the gibberish is planned from the English words.
 
 import { HE_I18N } from './text/he/i18n.js';
+import { GLEB613, glebObj } from './story/gleb613.js';
 
 export const STR = {
   // HE-TEXT: the Hebrew of this file's own English table is text/he/i18n.js (the story's: text/he/<file>.js)
@@ -190,10 +191,12 @@ const revBuild = () => {
   const put = (h, e) => {
     if (typeof h !== 'string' || typeof e !== 'string' || !h) return;
     if (!REV.has(h)) REV.set(h, e);
+    // (GLEB-613: an objective as Gleb says it, without its counter, is voiced from its English without the counter too)
+    if (GLEB613 && /\(\{n\}\s*\//.test(h)) { const hs = glebObj(h), es = glebObj(e); if (hs !== h && !REV.has(hs)) REV.set(hs, es); }
     if (/\{[a-z][a-z0-9]*\}/i.test(h)) {
       const names = [];
       const src = h.split(/(\{[a-z][a-z0-9]*\})/i).map((p) => { const m = /^\{([a-z][a-z0-9]*)\}$/i.exec(p); if (m) { names.push(m[1]); return '([\\s\\S]*?)'; } return p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('');
-      REV_PAT.push({ re: new RegExp('^' + src + '$'), names, en: e });
+      REV_PAT.push({ re: new RegExp('^' + src + '$'), names, en: e, lit: h.replace(/\{[a-z][a-z0-9]*\}/gi, '').length });
     }
   };
   for (const k of Object.keys(he)) {
@@ -202,6 +205,8 @@ const revBuild = () => {
     else put(h, Array.isArray(e) ? e.join(' ') : e);
   }
   REV_N = Object.keys(he).length;
+  // (GLEB-613: the line with the most words of its own first: "{a}: {k}" (pr_set) took Gleb's "...: {obj}" before)
+  if (GLEB613) REV_PAT.sort((a, b) => b.lit - a.lit);
 };
 export function spoken(text) {
   if (lang === 'en' || typeof text !== 'string' || !text) return text;
@@ -212,7 +217,8 @@ export function spoken(text) {
   if (e !== undefined) return e;
   for (const P of REV_PAT) {
     const m = P.re.exec(text);
-    if (m) { let s = P.en; P.names.forEach((n, i) => { s = s.replace(`{${n}}`, m[i + 1]); }); return s; }
+    // (GLEB-613: a Hebrew part filled in, Gleb's objective, is voiced from its English when the text has it)
+    if (m) { let s = P.en; P.names.forEach((n, i) => { const x = m[i + 1], ex = GLEB613 && /[\u0590-\u05ff]/.test(x) ? REV.get(x.trim()) : undefined; s = s.replace(`{${n}}`, typeof ex === 'string' ? ex : x); }); return s; }
   }
   if (/[\u0590-\u05ff]/.test(text)) spoken.miss.add(text);
   return text;
