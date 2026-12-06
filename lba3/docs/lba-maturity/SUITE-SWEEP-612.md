@@ -57,3 +57,32 @@ feedback-guard, solidnpc, townlife, signface512, pole512, bank-face, peoples512,
 | lba1rooms | not run (head, 1 s): the page at localhost:8123 refused the connection | harness | the suite boots its own browser and opens GAME_URL or localhost:8123; it does not go through tests/lib/boot.mjs's launch, so SERVE=1 serves it nothing | none: it needs a server on 8123 (or GAME_URL) to run |
 | flask313 | PASS 7/7 (head) | | | |
 | liftcam244 | PASS 28/28 (head) | | | |
+| faces | PASS 7/7 (worktree, with FACEVIEW612) | | | |
+| face-2 | PASS 9/9 (worktree, with FACEVIEW612) | | | |
+| module-parse | PASS (worktree) | | | |
+| dialogue-check | PASS (worktree) | | | |
+| menus | FAIL (head): the page crashed after 3 passes, with another agent's browsers running; the re-run was cut by the container restart | not judged (page crash) | | |
+
+## After the rebase onto v224 (origin at bf7d04ff8)
+
+The container restarted mid-sweep; the worktree was rebased onto `origin/ccr-c1c2c4b9-dep6ed` (v224: BANKFIT-612, WEDGE-612
+(3)/(4), SITFIT/SHAREBENCH/GAVE-512, the local agent's ORDER-118/119/121, FACE-ACT-2, FACE-CAST, TRAILER-1, R1.13) with no
+conflict, and the suites this sweep touched were run again on it, at most two at a time. Two other agents' feedback-guard
+runs shared the machine (load 16-18 on 4 cores, memory near its limit): the kernel killed processes, so crashes and
+timeouts below are not judged. The sweep's registry rows were renumbered 137-142 (the branch's own 131-135 came first).
+
+| test | v224 + this sweep | reading |
+|---|---|---|
+| walkers | FAIL 36/38 | as on v223 with the fixes: Dot's stop given up beside Twinsen (listed) and the hero nudged 0.13 m (FLAKY); Marda's collider check passes (SIGNREAD612 holds) |
+| walk298 | PASS 5/5 | UME612 holds |
+| eyes304 | PASS 2/2 | FACEVIEW612 holds with FACE-ACT-2 |
+| faces | PASS 7/7 | |
+| residents | FAIL 183/184 | the WALK-298 courier only (listed); the child at the monastery camp passes (KIDC612 holds with SITFIT/SHAREBENCH/GAVE-512) |
+| reach274 | FAIL 3/4 | as on v223 (under study) |
+| camfollow | PASS 31/31 | the two STALE fixes hold; the wall flake did not show |
+| purposes | page crash, then PASS 23/23 | |
+| island-doors | PASS 92/92 | |
+| interior-life | FAIL 153/154 (and a first run cut by a page crash) | NEW on v224: `pell_q@board`: Pell, in the evacuation's queue, stands still on the spot Twinsen reads the terminal's board from. 3 of 3 runs on v224 (one on a clean v224 tree without this sweep, 21 FAILs there, the rest the STALE checks this sweep updated); 0 of 11 runs on v223. `gave512=old` still FAILs (not GAVE-512). With `sharebench=old` the board check passes (1 run; that run failed only the known evacuation-talk flake): SHAREBENCH-512 (walkers.js, v224) most likely makes her get up from her shared terminal seat to a spot beside it that is the board's spot. REAL, from v224, listed, not fixed here: the change is another agent's and a day old; its switch `?sharebench=old` brings back v223 |
+| camclear | TIMEOUT 900 s (passed in 593 s on v223 with the fix) | load, not judged |
+| depth-wave3 | TIMEOUT, then page crash | load, not judged |
+| module-parse, dialogue-check | PASS | |
