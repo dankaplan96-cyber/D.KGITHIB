@@ -52,7 +52,8 @@
 
 ## Left as they are
 - **`warnSign`** (`props.js`, the warning boards): a pictogram board, not a fingerpost or a shop sign. It reads well.
-- **Ballastra's signs:** painted onto the buildings' faces (the cloud's ORDER-118 work), not separate props.
+- **Ballastra's signs:** flat painted boards fixed over the doors (`harbor.js` `blshedsign`, `look.js` `signTex`), part of
+  the buildings' faces in Ballastra's own look, not posts or hanging signs.
 - **The notice boards** (`props.js noticeBoard`, `zeelich29.js` and `props-mountain.js` boards): pinned papers, not
   signs.
 
