@@ -22,6 +22,7 @@
 // (src/game/walkers.js, Walkers indoor).
 import { WATER_FLOOR } from '../engine/physics.js';
 import { streetDist } from './town.js';
+import { SOFTCAST612B } from './sweep612.js';   // (SUITE-SWEEP-612b: the smoothed route keeps the raw route's room round the story's people)
 
 const CELL = 0.5, SAFE_R = 0.42, HUG_R = 0.95, MIN_GROUND = 0.35, MAX_SLOPE = 0.7, MAX_STEP = 0.5;
 const K = (ix, iz) => (ix + 8192) * 16384 + (iz + 8192);
@@ -38,6 +39,10 @@ export class WalkNav {
     this.pathDist = null;       // (x, z) → metres to the nearest footpath (world.js)
     this.stats = { cellsMade: 0, expanded: 0, jobs: 0 };
     this.soft = [];             // [{x, z}] the story's people where they stand now: a route keeps 2 m from them when it can
+    this.softClear = false;     // (SUITE-SWEEP-612b: off Citadel, the smoothed legs too — walkers.js sets it)
+    this.costOut = [];          // (SUITE-SWEEP-612b: [{x, z, r}] ground a route crosses only when there is no other way —
+                                //  Zeelich's door fronts, walkers.js; still walkable, so a stop there is reached)
+    this.costBox = null;        // their bounds, for a quick miss
     this.sig = '';              // what the cast looks like (a route planned for another is not reused)
     this.levels = [];           // [{x0, x1, y}] where the ground is floor bricks over open sea (Zeelich): the level people walk at
     this.shores = [];           // WC-3: [{x0, x1, z0, z1, min}] boxes of low dry land (paving under MIN_GROUND): the shore's line there is `min`
@@ -171,10 +176,13 @@ export class WalkNav {
 
   // ---------------------------------------------------------------- A*
   key(a, b) { return `${Math.round(a.x * 2)},${Math.round(a.z * 2)}>${Math.round(b.x * 2)},${Math.round(b.z * 2)}`; }
-  request(from, to, { key = null, prio = 0 } = {}) {
+  // (SUITE-SWEEP-612b: `avoid` [{x, z, r}]: someone standing where they are — Twinsen, a story person — whom the walker
+  //  could not get past: their disc costs a lot to cross, so the route goes round them where there is a way, and through
+  //  as before where there is none. Such a route is planned for once, never cached nor taken from the cache)
+  request(from, to, { key = null, prio = 0, avoid = null } = {}) {
     const ck = (key || this.key(from, to)) + '#' + this.sig;
-    const hit = this.cache.get(ck);
-    const job = { from: { x: from.x, z: from.z }, to: { x: to.x, z: to.z }, ck, done: false, ok: false, pts: null, prio, openF: null, openK: null, best: null, prev: null, closed: null, node: null, s: null, g: null, n: 0, closestD: null, closestK: undefined, cancelled: false };
+    const hit = avoid?.length ? null : this.cache.get(ck);
+    const job = { from: { x: from.x, z: from.z }, to: { x: to.x, z: to.z }, ck, done: false, ok: false, pts: null, prio, openF: null, openK: null, best: null, prev: null, closed: null, node: null, s: null, g: null, n: 0, closestD: null, closestK: undefined, cancelled: false, avoid: avoid?.length ? avoid : null };
     if (hit) { job.done = true; job.ok = hit.ok; job.pts = hit.pts; job.cached = true; return job; }
     this.jobs.push(job);
     this.stats.jobs++;
@@ -242,6 +250,9 @@ export class WalkNav {
         if (closed.has(nk)) continue;
         let sm = 0;
         for (let si = 0, S = this.soft; si < S.length; si++) { const s = S[si], sd = Math.hypot(nb.x - s.x, nb.z - s.z); if (sd < 2.4) sm += (2.4 - sd) * 1.5; }
+        if (job.avoid) for (const a of job.avoid) if (Math.hypot(nb.x - a.x, nb.z - a.z) < a.r) sm += 24;
+        const cb = this.costBox;
+        if (cb && nb.x > cb[0] && nb.x < cb[1] && nb.z > cb[2] && nb.z < cb[3]) for (const a of this.costOut) if (Math.hypot(nb.x - a.x, nb.z - a.z) < a.r) sm += 24;
         const ng = gc + Math.hypot(dx, dz) * this.cell * (c.c + nb.c + sm) * 0.5;
         if (ng >= (best.get(nk) ?? 1e18)) continue;
         best.set(nk, ng); prev.set(nk, k); node.set(nk, nb);
@@ -257,17 +268,58 @@ export class WalkNav {
     raw.reverse();
     // the exact start and end the caller asked for are walkable by contract (a stop's slot), keep them as the ends
     const pts = [];
+    // (SUITE-SWEEP-612b: the story's people the raw route kept its room from — `soft`, 2 m — are kept from by the straight
+    //  legs too: the smoothing joined cells across them, and Rezz's way to the gate ran 0.1 m from a Mosquibee standing on
+    //  Zeelich's street)
+    const av = this.clearDiscs(job, raw);
     if (raw.length) {
       let i = 0; pts.push({ x: raw[0].x, z: raw[0].z });
       while (i < raw.length - 1) {
         let j = Math.min(raw.length - 1, i + 60);
-        while (j > i + 1 && !this.lineOK(raw[i], raw[j])) j--;
+        while (j > i + 1 && !(this.lineOK(raw[i], raw[j]) && this.clearOfAvoid(av, raw, i, j))) j--;
         pts.push({ x: raw[j].x, z: raw[j].z }); i = j;
       }
     }
     job.pts = pts;
     job.openF = job.openK = job.best = job.prev = job.closed = job.node = null;
-    if (job.ok) this.cache.set(job.ck, { ok: true, pts });
+    if (job.ok && !job.avoid) this.cache.set(job.ck, { ok: true, pts });
+  }
+  // the discs a smoothed leg keeps clear of: the job's own `avoid`, (SOFTCAST612B) the soft people near the route, and
+  // (ZDOORS612B) the costOut discs near it
+  setCostOut(list) {
+    this.costOut = list;
+    let b = null;
+    for (const a of list) { if (!b) b = [1e9, -1e9, 1e9, -1e9]; b[0] = Math.min(b[0], a.x - a.r); b[1] = Math.max(b[1], a.x + a.r); b[2] = Math.min(b[2], a.z - a.r); b[3] = Math.max(b[3], a.z + a.r); }
+    this.costBox = b; this.cache.clear();
+  }
+  clearDiscs(job, raw) {
+    const out = job.avoid ? [...job.avoid] : [];
+    if (SOFTCAST612B && this.softClear && this.soft.length && raw.length) {
+      let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
+      for (const c of raw) { if (c.x < x0) x0 = c.x; if (c.x > x1) x1 = c.x; if (c.z < z0) z0 = c.z; if (c.z > z1) z1 = c.z; }
+      for (const q of this.soft) if (q.x > x0 - 2 && q.x < x1 + 2 && q.z > z0 - 2 && q.z < z1 + 2) out.push({ x: q.x, z: q.z, r: 2.0 });
+    }
+    // (and the door fronts the route kept out of: the straight legs keep out of them as far as its cells did)
+    const cb = this.costBox;
+    if (cb && raw.length) {
+      let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
+      for (const c of raw) { if (c.x < x0) x0 = c.x; if (c.x > x1) x1 = c.x; if (c.z < z0) z0 = c.z; if (c.z > z1) z1 = c.z; }
+      if (x1 > cb[0] && x0 < cb[1] && z1 > cb[2] && z0 < cb[3]) for (const a of this.costOut) if (a.x > x0 - 1 && a.x < x1 + 1 && a.z > z0 - 1 && a.z < z1 + 1) out.push(a);
+    }
+    return out.length ? out : null;
+  }
+  // (SUITE-SWEEP-612b: a smoothed leg raw[i] → raw[j] comes no nearer an `avoid` disc's middle than the route's own cells
+  //  between them do: the straight line would cut back through whoever the route went round)
+  clearOfAvoid(avoid, raw, i, j) {
+    if (!avoid) return true;
+    const a = raw[i], b = raw[j], dx = b.x - a.x, dz = b.z - a.z, L2 = dx * dx + dz * dz || 1e-9;
+    for (const o of avoid) {
+      let m = o.r;
+      for (let k = i; k <= j; k++) m = Math.min(m, Math.hypot(raw[k].x - o.x, raw[k].z - o.z));
+      const t = Math.max(0, Math.min(1, ((o.x - a.x) * dx + (o.z - a.z) * dz) / L2));
+      if (Math.hypot(a.x + dx * t - o.x, a.z + dz * t - o.z) < m - 0.05) return false;
+    }
+    return true;
   }
   // the queued jobs get `budget` expansions a frame between them (the oldest first)
   step(budget = 160) {

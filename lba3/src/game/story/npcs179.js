@@ -33,7 +33,9 @@ import { buildCitadelBits, buildBazooBits, buildKeshBits, AMOS_ROCK, PITCH, BLOO
 import '../text/npcs179.js';
 import { STR } from '../i18n.js';
 import { dubLead } from '../../engine/voice.js';
-dubLead(/^my notes say you're after this: /i, STR.en.gl_nudge_lead);   // (GLEB-299: the nudge plays its fixed words' file)
+import { GLEB613, glebObj } from './gleb613.js';
+// (GLEB-299: the nudge plays its fixed words' file; GLEB-613: an objective recorded whole plays its own file first)
+dubLead(/^my notes say you're after this: /i, STR.en.gl_nudge_lead, { first: !GLEB613 });
 import { D73 } from '../desert73.js';   // (DESERT-73, ?desert73=new: the old wise man on the Hacienda's roof)
 
 export const BLOOP_PAY = 15;
@@ -231,7 +233,7 @@ export class Npcs179 extends ChapterBase {
   glebTalk(npc, c, cyc) {
     const g = this.game, f = this.f;
     const note = !f.n179_gleb ? 'gl_0' : cyc('gleb', this.glebNotes());
-    const obj = String(this.story.objective?.() || '').replace(/<span[^>]*>.*$/s, '').replace(/<[^>]+>/g, '').trim();
+    const obj = glebObj(this.story.objective?.());   // (GLEB-613: the words the dub tool records, gleb613.js)
     npc.engage?.();
     this.chain([['gleb', note]], () => {
       f.n179_gleb = true;

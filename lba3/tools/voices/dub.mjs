@@ -42,6 +42,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { assignment } from './dub-all.mjs';
+import { glebObj } from '../../src/game/story/gleb613.js';
 import { execFileSync, spawnSync } from 'node:child_process';
 
 export const LBA3 = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -270,6 +271,32 @@ function npcIds(file) {
   return [...body.matchAll(/\{\s*id:\s*'([a-z0-9_]+)'/g)].map((x) => x[1]);
 }
 
+// GLEB-613: Gleb's nudge with each objective whole, "My notes say you're after this: <objective>" (story/npcs179.js
+// glebTalk; the words from story/gleb613.js, as the game builds them). One line per objective key (<key>_obj<...>) a
+// chapter's files name, under the first chapter in story order that names it, so it rides in that chapter's packs.
+// Its key is 'gln_' + the objective's key (the tool's own: the game never asks for it, voice.js finds it by its words).
+// An objective whose words are filled in at run time beyond a counter ("Warm J-17: {n}%") is left out: the lead plays.
+export function gleb613Lines(E) {
+  const owner = new Map();   // objective key -> chapter
+  for (const ch of Object.keys(CHAPTERS)) for (const f of CHAPTERS[ch].files) {
+    const [file, only] = Array.isArray(f) ? f : [f, null];
+    const src = readFileSync(join(LBA3, file), 'utf8');
+    for (const m of src.matchAll(/'([a-z0-9]+(?:_[a-z0-9]+)*_obj(?:_[a-z0-9]+)*)'/g)) {
+      const k = m[1];
+      if (typeof E[k] !== 'string' || (only && !only.test(k)) || owner.has(k)) continue;
+      owner.set(k, ch);
+    }
+  }
+  const out = [];
+  for (const [k, ch] of owner) {
+    const obj = glebObj(E[k]);
+    if (!obj || /[{}<>]/.test(obj)) continue;
+    E['gln_' + k] = String(E.gl_nudge).split('{obj}').join(obj);
+    out.push({ id: 'gleb', key: 'gln_' + k, at: 0, group: 'gleb613:' + k, file: 'gleb613', ch, obj: k });
+  }
+  return out;
+}
+
 // every spoken line of the chapters: [{ name (the file's stem), key, i (index in a list, or null), speaker, nameKey,
 // radio, words, ch, group, prev, next, slot }], and the exempt ones (placeholders: words that change at run time)
 export async function collect(chs, o = {}) {
@@ -301,6 +328,7 @@ export async function collect(chs, o = {}) {
       if (Array.isArray(E[k]) && ('n_' + lid) in E && npcSrc.includes(`'${lid}'`) && !(('idle_' + lid + '_' + ch) in E)) found.push({ id: lid, key: k, at: 0, group: 'idle:' + lid + ':' + k, file: 'idle', ch });
     }
     for (const x of extra.lines || []) if (!x.ch || x.ch === ch) found.push({ id: x.id, key: x.key, at: 0, group: 'extra:' + x.id + ':' + x.key, file: 'extra', ch });
+    for (const x of gleb613Lines(E)) if (x.ch === ch) found.push(x);
     // (DUBALL-271: `match`: the keys a pattern names, said by one speaker, where the source decides at run time in a way
     //  the scan cannot follow (ferry.js's sailing lines by the crew member's letter, isleslife.js's looks that share a
     //  prefix with its signs); each rule names its file and why)
