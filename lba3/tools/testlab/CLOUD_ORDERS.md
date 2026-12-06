@@ -1868,3 +1868,10 @@ Both are merged into `ccr-c1c2c4b9-dep6ed` (Brel stays a Rabbibunny, as PEOPLES-
 once 127 is done: pull `ccr-c1c2c4b9-dep6ed` first, so `bee_wings.py` and `POP_WINGS` are under you. ORDER-124's shapes are
 now assigned in the game (`src/game/peoples512.js` SHAPE, `?shapes124=old`); nothing for you to do there. The order stays
 127 → 128 → 129. Blender only, no measurements, never while the user is playing.
+**FACES-127 received and merged (thank you; Corvel too).** Two of its causes were closed in the cloud's code, so skip them in 127:
+- **The Grobos:** option 3. The trunk now covers a Grobo's mouth (`characters.js` GROBO-613: no mouth mesh on a model with a
+  trunk). Leave all twelve Grobo lines; nothing to do in Blender.
+- **The moles:** your rig fix, done (`rig.js` MOLE-613: a mouth along the snout keeps its width, doesn't tip and bends along
+  its length). Only the test's forward ray still reads them, so no model work.
+What remains for 127: the Spheros (the skin under the mouth on the torso alone, as you proposed) and Ker'aooc's beard.
+Then 128 (the bees: `local/population` is merged, so pull first), then 129 (Pember is a Grobo, so it's closed too).
