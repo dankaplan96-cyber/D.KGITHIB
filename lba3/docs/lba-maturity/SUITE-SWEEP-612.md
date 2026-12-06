@@ -86,3 +86,33 @@ timeouts below are not judged. The sweep's registry rows were renumbered 137-142
 | camclear | TIMEOUT 900 s (passed in 593 s on v223 with the fix) | load, not judged |
 | depth-wave3 | TIMEOUT, then page crash | load, not judged |
 | module-parse, dialogue-check | PASS | |
+
+## SUITE-SWEEP-612b: the listed defects fixed (6.12)
+
+The defects this sweep listed as not fixed, fixed on the v224 tree (base 9600a2fd0), each on by default behind its own
+switch in `src/game/sweep612.js`; registry rows 143-149. Evidence: automated runtime only (SwiftShader), with other
+agents' runs on the same 4-core machine (load 8-20), so the suites ran one at a time.
+
+| defect | cause | fix (switch) | before → after |
+|---|---|---|---|
+| walkers: Dot gives her stop up beside Twinsen | WALK-298 held her behind him without counting her stuck; each replan sent her the same way into him; the seventh gave the stop up | `?roundhero612b=old`: held up over 3 s and not moving counts as stuck; the replans go round whoever holds it (`walknav.js` `avoid`) | FAIL "no resident gave a stop up ... [0,0,0,0,0,0,0,0,1,0,0,0,0,0]" → PASS 38/38 (on the final tree, and twice before the door cost) |
+| residents: the courier stands behind Twinsen | round him with equal room it took the right-hand side, his side | `?passside612b=old`: Twinsen half a metre or more right of its line, it steps left | FAIL `walkedOn 0.28` (switch old) → PASS 184/184 |
+| zeelich-life: Rezz before house 3's door | the walk planner kept routes off Citadel's doors only; his way from beside the gate to the ship crossed house 3's front | `?zdoors612b=old`: Zeelich's door fronts cost a route a long way round; still walkable | FAIL `zr_rezz@house3: 6` → PASS 44/44 (and 43/43 in a run cut by the 1500 s timeout at its last stage); legs from points round each stop over a door front: 25/487 → 2/487 (both starting beside house 1's door), the same without SOFTCAST612B |
+| (found tracing Rezz) | the story's people kept 2 m from residents' routes on Citadel only | `?softcast612b=old`: the island the hero is on; off Citadel the smoothed legs too | Rezz's leg 0.1 m from a Mosquibee → about 2 m |
+| techart-zeelich: page error 'isReady' | three's compileAsync threw on a material disposed while it waited and never settled: the settings hold never ended | `?safecompile612b=old`: the renderer's `whenReady` wait | VERDICT FAIL (1 error) → PASS, errors: none |
+| cast-rounds: stops near prompts | Hesk's runner, Lhar 3's trough, Yorna's bench (new: the brazier's look), Lulu's kneel | `?caststops612b=old`: each stop moved clear | FAIL 54/58 (switch old, the four stops) → PASS 58/58 twice (chapters 5 Kesh, 7 yard, 8 quay) |
+| cast-rounds: the quay's ferry way | a test fault: the hero started in the alley behind the harbour sheds, with no way out north even with the quay empty; the check failed or passed by luck | `tests/cast-rounds.mjs` goTo: a start he can walk to the first person from | with the start fix the ferry is reached with each stop held, switch old or not |
+
+| feedback-guard TALKVIEW: a face out of the frame (Kira ch3, Safi ch4, Tuppa ch9 in one run) | a test fault: the staged talk set the dialog state but did not engage the resident, as the game's talk does (`story/citizens.js`), so its round went on through the 1.5 s shot. Seen only in default runs (3 of 8 chapter 3/4 judgements, 0 of 7 with the switches old): most likely the new side step round Twinsen (PASSSIDE612B) walked the talker on past him, not traced | `tests/feedback-guard.mjs`: the talker engaged for the shot, released after | with the fix chapters 2-4 PASS twice, 9-10 PASS (default and switches old); Kira, Safi and Tuppa pinned where they failed PASS with the switches old and by default; the game's own talk (story.talk) engages all three, and they stay put through 1.5 s of it (0 m) |
+
+Other suites on the final tree: walk298 5/5, residents 184/184, solidnpc 55/55, interior-life 154/154, warm309 27/27,
+module-parse and dialogue-check PASS; cast-rounds every case through chapter 10 PASS (two runs, each cut by a page crash
+from memory, the second at the epilogue's case); feedback-guard chapters 1-16 with no FAIL but the TALKVIEW above
+(before its fix), once Brix's face behind the town's merged batch in chapter 10 (a different cause: hidden, not out of the frame; not seen again), one STUCK wedge on Citadel in chapter 10 at (-37.6, -8.4), not in the known list, seen once in four runs (three
+reruns PASS), and SCENE page crashes in chapters 10, 11 and 13 under load (each again alone: PASS). townlife FAIL 63/64,
+"walked into, a resident steps aside and says a short line" (Tibbo, no bubble), the same with every 612b switch old:
+not caused here, listed (two earlier runs crashed from memory).
+
+Not fixed: chapter 8's "a talk stops them" for Tim (and once Lulu and Xil), FLAKY as listed above: E sometimes went to
+the shed's door beside them. A resident with no way round Twinsen at all now waits about 4 s, replans round him, and in
+the end gives the stop up in view or is moved on unseen, as before.
