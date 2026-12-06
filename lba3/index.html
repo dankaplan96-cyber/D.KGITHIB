@@ -236,7 +236,8 @@
     <div id="padtest" class="ct-pad" aria-hidden="true"></div>
     <div class="ct-pad padwrap"><div id="paddraw" aria-hidden="true"></div><div id="padmap" class="lba-frame"></div></div>
     <p class="kpad"></p>
-    <div class="menu"><button data-act="resetkeys" data-i18n="rebind_reset"></button><button data-act="back" data-i18n="back"></button></div>
+    <!-- CTL613: Change Buttons opens the pad's list (shown and enabled on the pad's tab only; ?ctl613=old: never) -->
+    <div class="menu"><button class="padedit" data-act="padedit" disabled></button><button data-act="resetkeys" data-i18n="rebind_reset"></button><button data-act="back" data-i18n="back"></button></div>
   </div>
 
   <div id="benchres" class="screen hidden">

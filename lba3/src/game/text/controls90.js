@@ -20,6 +20,14 @@ Object.assign(STR.en, {
   pr_cancel: 'Nothing changed',
   pr_reset: "The controller's buttons are back to the defaults",
   pt_title: 'Test your buttons:', pt_move: 'Move', pt_cam: 'Camera', pt_beh: 'Behaviours',
+  // (CTL613, a tester, 6.12: "the controls screen with the gamepad is too cluttered", then "too much of a list"): the
+  //  controller's drawing is the page, each button's action beside it; the list opens only to change buttons
+  ct_pad_hint4: 'Press a button to see what it does. {m} goes back.',
+  ct_pad_hint3: 'Pick an action, then press its new button. The d-pad cancels.',
+  ct_pad_edit: 'Change Buttons', ct_pad_done: 'Done',
+  ct_p_behs: 'Behaviours: ↑ {n} · → {a} · ↓ {g} · ← {d}',
+  ct_p_dpad: 'Behaviours',
+  ct_p_dpad4: '↑ {n} · → {a} · ↓ {g} · ← {d}',
   pad_rumble: 'Vibration',
   set_h_rumble: 'A short rumble on the controller when Twinsen is hit (where the browser can).',
 });

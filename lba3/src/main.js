@@ -147,6 +147,12 @@ const REACH_FACE = 0.34, REACH_MORE = 0.5;
 // past its own reach, a container the same. Only then: wherever something answered before, the same thing answers now
 // (no new pick beside a person or another thing). ?reach274=old: as before.
 const REACH_FACE_274 = 0.17, REACH_MORE_274 = 0.9;
+// CTL613 (a tester, 6.12: "the controls screen with the gamepad is too cluttered", then "it's too much of a list"): the
+// pad's page showed each button three times (the test strip's two rows of chips, the drawing's labels, the list) under
+// three lines of instructions. Now the controller's drawing is the page, large, each button's action beside it, and a
+// button held lights its action there. The list (the four behaviours as one row) opens only from Change Buttons, for
+// rebinding; Done closes it. ?ctl613=old: as before
+const CTL613 = typeof location === 'undefined' || !/[?&]ctl613=old\b/.test(location.search);
 const REACH274 = typeof location === 'undefined' || !/[?&]reach274=old\b/.test(location.search);
 // the states whose shot frames Twinsen on purpose: no see-through silhouette (setState)
 const SIL_OFF = new Set(['dialog', 'cutscene', 'shop']);
@@ -2042,7 +2048,7 @@ class Game {
     if (id === 'controls' && MENU296) this.syncSettingsUI();   // (MENU-296: the device rows' chips and sliders)
     if (id === 'savegame' || id === 'loadgame' || id === 'expslot') this.buildSlots(id);
     if (id === 'slotconfirm') this.buildSlotConfirm();
-    if (id === 'controls') { this.ctab = this.input.lastDevice === 'pad' ? 'pad' : 'kbd'; this.buildRebind(); }   // (UI-PASS: before the selection is drawn: on a first opening it fell on Reset; CONTROLS-157: the device in use's list)
+    if (id === 'controls') { this.ctab = this.input.lastDevice === 'pad' ? 'pad' : 'kbd'; this._padEdit = false; this.buildRebind(); }   // (UI-PASS: before the selection is drawn: on a first opening it fell on Reset; CONTROLS-157: the device in use's list)
     if (id === 'pause') { $('#pause-msg').textContent = ''; $('#btn-save').classList.toggle('blocked', !!this.saveBlockReason()); }
     this.screenT = 0;
     this.menuSel = 0;
@@ -2055,7 +2061,7 @@ class Game {
     if (!this.screen) return [];
     if (this.screen === 'settings') return this.settingsItems();
     if (this.screen === 'setup') return this.setup248.items();   // (SETUP-248)
-    const keys = this.screen === 'controls' ? (this.ctab !== 'pad' ? '#rebind .keybtn, ' : '#padmap .padbtn, ') + (MENU296 ? `.ct-tune.ct-${this.ctab === 'pad' ? 'pad' : 'kbd'} .set-row, ` : '') : '';   // (MENU-296: the device rows)   // (ORDER-90: the pad's buttons can be picked)
+    const keys = this.screen === 'controls' ? (this.ctab !== 'pad' ? '#rebind .keybtn, ' : CTL613 && !this._padEdit ? '' : '#padmap .padbtn, ') + (MENU296 ? `.ct-tune.ct-${this.ctab === 'pad' ? 'pad' : 'kbd'} .set-row, ` : '') : '';   // (MENU-296: the device rows)   // (ORDER-90: the pad's buttons can be picked)
     // (a button not shown — the desktop's Quit Game in a browser, the developer tools without their flag — is not a stop)
     const list = [...document.querySelectorAll(`#${this.screen} :is(${keys}.menu button):not(:disabled)`)].filter((b) => (b.offsetParent !== null || !b.closest('.desktop-only, .dev-only')));
     // (ORDER-90: the controls page's tab bar in the arrows' reach, last: the selection opens on the first row, and Up from it wraps to the tabs)
@@ -2090,6 +2096,8 @@ class Game {
     this.showScreen(id);
   }
   closeChild() {
+    // (CTL613: Back with the list of buttons open closes the list: the drawing again)
+    if (CTL613 && this.screen === 'controls' && this._padEdit && this.ctab === 'pad') { if (this._padWait) this.endPadWait(null); this._padEdit = false; this.buildPadMap(); this.menuSel = 0; this.focusMenu(true); return; }
     const top = this.menuStack?.pop();
     this.showScreen(top?.id || this.prevScreen || 'title');
     if (top) { this.menuSel = top.sel; this.focusMenu(true); }
@@ -2374,6 +2382,7 @@ class Game {
       case 'su_open': case 'su_start': case 'su_defaults': this.setup248.act(a); break;   // (SETUP-248)
       // INVENTORY-CALM: the pause menu's Journal: the inventory window on its Journal tab; it shuts back to this menu
       case 'journal': if (this.state !== 'pause' || !this.hero) break; this.hideScreens(); this.setState('inventory'); this.inventory.show(true, { tab: 'journal', from: 'pause' }); this.input.clearEdges?.(); break;
+      case 'padedit': if (this._padWait) this.endPadWait(null); this._padEdit = !this._padEdit; this.buildPadMap(); this.menuSel = 0; this.focusMenu(true); break;   // (CTL613: the list of buttons, open or closed)
       case 'resetkeys': if (this.ctab === 'pad') { this.settings.padKeys = {}; this._padNote = t('pr_reset'); } else this.settings.keys = {}; this.applySettings(); this.buildRebind(); break;   // (ORDER-90: each tab resets its own device)
       case 'back': this.closeChild(); break;
       case 'exitapp': window.desktop?.quit(); break; // (the desktop app only: desktop/preload.js)
@@ -2796,17 +2805,19 @@ class Game {
   buildPadMap() {
     const el = $('#padmap'); if (!el) return;
     const I = this.input, g = (c) => ctrlHtml(I, c), esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-    const fixedRows = [[t('ct_p_move'), g('ls')], [t('ct_p_cam'), g('rs')],
-      ...['normal', 'athletic', 'aggressive', 'discreet'].map((b, i) => [t('ct_p_beh', { b: t('beh_' + b) }), g(['du', 'dr', 'dd', 'dl'][i])])];
+    const fixedRows = [[t('ct_p_move'), g('ls'), 'move'], [t('ct_p_cam'), g('rs'), 'cam'],
+      ...(CTL613 ? [[t('ct_p_behs', { n: t('beh_normal'), a: t('beh_athletic'), g: t('beh_aggressive'), d: t('beh_discreet') }), g('dpad'), 'dpad']]
+        : ['normal', 'athletic', 'aggressive', 'discreet'].map((b, i) => [t('ct_p_beh', { b: t('beh_' + b) }), g(['du', 'dr', 'dd', 'dl'][i])]))];
     const DESC = { action: 'ct_p_a', dodge: 'ct_dodge', attack: 'ct_attack', ball: 'ct_ball', swap: 'ct_swap', focus: 'ct_focus', map: 'ct_p_lt', weapons: 'ct_wheel', inventory: 'ct_inv', pause: 'ct_pause', view: 'ct_view', r3: 'ct_p_r3' };
     const moved = (a) => padButtonOf(a) !== padDefaultOf(a);
-    el.innerHTML = fixedRows.map(([d, k]) => `<div class="krow"><span class="kdesc">${esc(d)}</span><span class="kglyph">${k}</span></div>`).join('')
-      + PAD_REBINDABLE.map((a) => `<div class="krow"><span class="kdesc">${esc(t(DESC[a]))}</span><button class="padbtn${moved(a) ? ' moved' : ''}${this._padWait?.a === a ? ' wait' : ''}" data-pact="${a}" aria-label="${esc(t(DESC[a]))}">${this._padWait?.a === a ? esc(t('pr_wait')) : g(PAD_BTN[padButtonOf(a)])}</button></div>`).join('')
+    el.innerHTML = fixedRows.map(([d, k, pt]) => `<div class="krow"${pt ? ` data-pt="${pt}"` : ''}><span class="kdesc">${esc(d)}</span><span class="kglyph">${k}</span></div>`).join('')
+      + PAD_REBINDABLE.map((a) => `<div class="krow" data-pt="${a}"><span class="kdesc">${esc(t(DESC[a]))}</span><button class="padbtn${moved(a) ? ' moved' : ''}${this._padWait?.a === a ? ' wait' : ''}" data-pact="${a}" aria-label="${esc(t(DESC[a]))}">${this._padWait?.a === a ? esc(t('pr_wait')) : g(PAD_BTN[padButtonOf(a)])}</button></div>`).join('')
       + `<div class="krow"><span class="kdesc">${esc(t('ct_p_menus'))}</span><span class="kglyph">${g('dpad') + g('a') + g('b')}</span></div>`;
     el.style.setProperty('--rows', Math.ceil(el.children.length / 2));
     el.querySelectorAll('.padbtn').forEach((b) => b.addEventListener('click', () => this.startPadWait(b.dataset.pact)));
     const G = new Glyphs(I), hint = $('#controls .padhint');
-    if (hint) hint.innerHTML = G.fill(hintLine(t('ct_pad_hint2', { a: G.c('a'), b: G.c('b'), m: G.c('menu') })));
+    if (hint) hint.innerHTML = CTL613 ? G.fill(hintLine(t(this._padEdit ? 'ct_pad_hint3' : 'ct_pad_hint4', { m: G.c('menu') }))) : G.fill(hintLine(t('ct_pad_hint2', { a: G.c('a'), b: G.c('b'), m: G.c('menu') })));
+    { const C = $('#controls'); C?.classList.toggle('ctl613', CTL613); C?.classList.toggle('pad-edit', CTL613 && !!this._padEdit); const b = $('#controls .padedit'); if (b) { b.textContent = t(this._padEdit ? 'ct_pad_done' : 'ct_pad_edit'); b.disabled = !CTL613 || this.ctab !== 'pad'; } }
     this.padStatus(); this.padDraw(); this.padTestBuild();
   }
   // which pad is connected (its name and its family's buttons), or how to make one show up; and the last change
@@ -2823,27 +2834,46 @@ class Game {
     const el = $('#paddraw'); if (!el) return;
     const I = this.input, st = I.style(), nm = (c) => padName(c, st), esc = (x) => String(x).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
     const X = 190;   // (the pad's left edge in the drawing)
-    const at = { a: [X + 190, 118], b: [X + 212, 96], x: [X + 168, 96], y: [X + 190, 74], lb: [X + 52, 26], rb: [X + 188, 26], lt: [X + 52, 8], rt: [X + 188, 8], view: [X + 98, 84], menu: [X + 142, 84], l3: [X + 52, 96], r3: [X + 154, 146] };
-    const act = {}; for (const a of PAD_REBINDABLE) act[PAD_BTN[padButtonOf(a)]] = t(a === 'r3' ? 'kb_tswitch' : 'kb_' + a);
+    const at = { a: [X + 190, 118], b: [X + 212, 96], x: [X + 168, 96], y: [X + 190, 74], lb: [X + 52, 26], rb: [X + 188, 26], lt: [X + 52, 8], rt: [X + 188, 8], view: [X + 98, 84], menu: [X + 142, 84], l3: [X + 52, 96], r3: [X + 154, 146], dpad: [X + 98, 132] };
+    // CTL613 (the user, 6.12: "the controller is drawn crooked"): the drawing mirrored about its middle (X + 120): the
+    // face buttons round X + 188 against the left top's X + 52, the two lower controls at X + 92 and X + 148; a
+    // PlayStation pad has its d-pad top left and both sticks low, any other the left stick top left and the d-pad low
+    if (CTL613) {
+      // (the user, 6.12: "the circles are still not inside the controller": the lower two sit at y 134, the body's lower
+      //  edge between the grips at y 166 (it was 150, through the sticks))
+      Object.assign(at, { a: [X + 188, 118], b: [X + 210, 96], x: [X + 166, 96], y: [X + 188, 74], r3: [X + 148, 134] });
+      if (st === 'ps') Object.assign(at, { dpad: [X + 52, 96], l3: [X + 92, 134] });
+      else Object.assign(at, { dpad: [X + 92, 134] });
+    }
+    const act = {}, ptOf = {}; for (const a of PAD_REBINDABLE) { act[PAD_BTN[padButtonOf(a)]] = t(a === 'r3' ? 'kb_tswitch' : 'kb_' + a); ptOf[PAD_BTN[padButtonOf(a)]] = a; }
+    const pt = (c) => (CTL613 && ptOf[c] ? ` data-pt="${ptOf[c]}"` : '');   // (CTL613: a held button lights its label)
     // labels: the left side's controls on the left, the right side's on the right
-    const L = [['lt', 14], ['lb', 36], ['view', 66], ['l3', 100]], R = [['rt', 14], ['rb', 36], ['menu', 58], ['y', 78], ['x', 98], ['b', 118], ['a', 138], ['r3', 164]];
+    const L = CTL613 ? (st === 'ps' ? [['lt', 14], ['lb', 36], ['view', 62], ['dpad', 96], ['l3', 150]] : [['lt', 14], ['lb', 36], ['view', 62], ['l3', 96], ['dpad', 146]]) : [['lt', 14], ['lb', 36], ['view', 66], ['l3', 100]], R = [['rt', 14], ['rb', 36], ['menu', 58], ['y', 78], ['x', 98], ['b', 118], ['a', 138], ['r3', 164]];
     let s = `<svg viewBox="0 0 640 206" role="img"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">`;
-    s += `<path d="M${X + 30} 40 Q${X + 120} 30 ${X + 210} 40 Q${X + 246} 46 ${X + 252} 96 L${X + 262} 168 Q${X + 262} 188 ${X + 238} 184 Q${X + 214} 180 ${X + 196} 150 L${X + 44} 150 Q${X + 26} 180 ${X + 2} 184 Q${X - 22} 188 ${X - 22} 168 L${X - 12} 96 Q${X - 6} 46 ${X + 30} 40 Z"/>`;
+    s += CTL613 ? `<path d="M${X + 30} 40 Q${X + 120} 30 ${X + 210} 40 Q${X + 246} 46 ${X + 252} 96 L${X + 262} 168 Q${X + 262} 190 ${X + 238} 186 Q${X + 216} 182 ${X + 200} 164 Q${X + 120} 172 ${X + 40} 164 Q${X + 24} 182 ${X + 2} 186 Q${X - 22} 190 ${X - 22} 168 L${X - 12} 96 Q${X - 6} 46 ${X + 30} 40 Z"/>`
+      : `<path d="M${X + 30} 40 Q${X + 120} 30 ${X + 210} 40 Q${X + 246} 46 ${X + 252} 96 L${X + 262} 168 Q${X + 262} 188 ${X + 238} 184 Q${X + 214} 180 ${X + 196} 150 L${X + 44} 150 Q${X + 26} 180 ${X + 2} 184 Q${X - 22} 188 ${X - 22} 168 L${X - 12} 96 Q${X - 6} 46 ${X + 30} 40 Z"/>`;
     s += `<rect x="${X + 34}" y="20" width="36" height="10" rx="4"/><rect x="${X + 170}" y="20" width="36" height="10" rx="4"/><rect x="${X + 38}" y="2" width="28" height="12" rx="5"/><rect x="${X + 174}" y="2" width="28" height="12" rx="5"/>`;
-    s += `<circle cx="${X + 52}" cy="96" r="13"/><circle cx="${X + 154}" cy="146" r="13"/>`;   // the sticks (their clicks: L3, R3)
-    s += `<path d="M${X + 84} 128 h10 v-10 h8 v10 h10 v8 h-10 v10 h-8 v-10 h-10 Z"/>`;   // the d-pad
+    s += `<circle cx="${at.l3[0]}" cy="${at.l3[1]}" r="13"/><circle cx="${at.r3[0]}" cy="${at.r3[1]}" r="13"/>`;   // the sticks (their clicks: L3, R3)
+    s += `<path d="M${at.dpad[0] - 14} ${at.dpad[1] - 4} h10 v-10 h8 v10 h10 v8 h-10 v10 h-8 v-10 h-10 Z"/>`;   // the d-pad
     for (const c of ['a', 'b', 'x', 'y']) s += `<circle cx="${at[c][0]}" cy="${at[c][1]}" r="10"/>`;
     s += `<rect x="${X + 91}" y="79" width="14" height="10" rx="4"/><rect x="${X + 135}" y="79" width="14" height="10" rx="4"/></g>`;
     s += `<g font-size="11" font-weight="bold" text-anchor="middle" fill="currentColor">`;
     for (const c of ['a', 'b', 'x', 'y']) s += `<text x="${at[c][0]}" y="${at[c][1] + 3.5}">${esc(nm(c))}</text>`;
     s += `</g><g font-size="15" fill="currentColor"><g stroke="currentColor" stroke-width="0.8" opacity="0.55">`;
-    for (const [c, y] of L) s += `<path d="M${X - 34} ${y - 4} L${at[c][0] - 14} ${at[c][1]}" fill="none"/>`;
+    for (const [c, y] of L) s += `<path d="M${X - 34} ${y - 4} L${at[c][0] - (c === 'dpad' ? 16 : 14)} ${at[c][1]}" fill="none"/>`;
     for (const [c, y] of R) s += `<path d="M${X + 276} ${y - 4} L${at[c][0] + 12} ${at[c][1]}" fill="none"/>`;
     s += `</g>`;
-    for (const [c, y] of L) s += `<text x="${X - 38}" y="${y}" text-anchor="end"><tspan font-weight="bold">${esc(nm(c))}</tspan> ${esc(act[c] || '')}</text>`;
-    for (const [c, y] of R) s += `<text x="${X + 280}" y="${y}"><tspan font-weight="bold">${esc(nm(c))}</tspan> ${esc(act[c] || '')}</text>`;
+    for (const [c, y] of L) s += `<text x="${X - 38}" y="${y}" text-anchor="end"${c === 'dpad' ? ' data-pt="dpad"' : pt(c)}><tspan font-weight="bold">${esc(nm(c))}</tspan> ${esc(c === 'dpad' ? t('ct_p_dpad') : act[c] || '')}</text>`;
+    for (const [c, y] of R) s += `<text x="${X + 280}" y="${y}"${pt(c)}><tspan font-weight="bold">${esc(nm(c))}</tspan> ${esc(act[c] || '')}</text>`;
     // (the user, 30.11: the map's button, LT, held is the behaviour menu)
-    s += `<text x="${X + 98}" y="198" text-anchor="middle">${esc(nm('dpad'))}: ${esc(t('ct_p_beh_s'))} · ${esc(t('pad_hold_beh', { lt: nm(PAD_BTN[padButtonOf('map')]) }))}</text></g></svg>`;
+    if (CTL613) {
+      // (CTL613: the sticks and the d-pad under the drawing, each lit while used; the drawing is the page)
+      // (in Hebrew the two lines read right to left, each button's name kept left to right inside them)
+      const he = getLang() === 'he', iso = (x) => (he ? '\u2066' + x + '\u2069' : x), dir = he ? ' direction="rtl"' : '';
+      s += `<text x="${X + 120}" y="202" text-anchor="middle"${dir}><tspan data-pt="move">${esc(iso(nm('ls')))}: ${esc(t('ct_p_move'))}</tspan> · <tspan data-pt="cam">${esc(iso(nm('rs')))}: ${esc(t('ct_p_cam'))}</tspan></text>`;
+      s += `<text x="${X + 120}" y="224" text-anchor="middle" data-pt="dpad"${dir}>${esc(iso(nm('dpad')))}: ${esc(t('ct_p_dpad4', { n: t('beh_normal'), a: t('beh_athletic'), g: t('beh_aggressive'), d: t('beh_discreet') }))} · ${esc(t('pad_hold_beh', { lt: iso(nm(PAD_BTN[padButtonOf('map')])) }))}</text></g></svg>`;
+      s = s.replace('viewBox="0 0 640 206"', 'viewBox="0 0 640 232"');
+    } else s += `<text x="${X + 98}" y="198" text-anchor="middle">${esc(nm('dpad'))}: ${esc(t('ct_p_beh_s'))} · ${esc(t('pad_hold_beh', { lt: nm(PAD_BTN[padButtonOf('map')]) }))}</text></g></svg>`;
     el.innerHTML = s;
   }
   // the test strip: one chip per action (the sticks and the d-pad too); lit while held (padTestStep, every frame)
@@ -2855,11 +2885,11 @@ class Game {
     el.innerHTML = `<span class="pt-title">${esc(t('pt_title'))}</span>` + chips.map(([k, gl, n]) => `<span class="pt-chip" data-pt="${k}">${gl}<span>${esc(n)}</span></span>`).join('');
   }
   padTestStep() {
-    const el = $('#padtest'); if (!el || !el.offsetParent) return;
+    const el = CTL613 ? $('#controls .padwrap') : $('#padtest'); if (!el || !el.offsetParent) return;
     const I = this.input, ax = I.padAxes || [0, 0, 0, 0];
     const on = { move: ax[0] !== 0 || ax[1] !== 0, cam: ax[2] !== 0 || ax[3] !== 0, dpad: ['b1', 'b2', 'b3', 'b4'].some((a) => I.now.has(a) && I.lastDevice === 'pad') };
     for (const a of PAD_REBINDABLE) on[a] = I.lastDevice === 'pad' && I.now.has(a === 'map' ? 'padmap' : a);   // (the map's chip: while its button is down)
-    for (const c of el.querySelectorAll('.pt-chip')) c.classList.toggle('lit', !!on[c.dataset.pt]);
+    for (const c of (CTL613 ? document.querySelectorAll('#padmap .krow[data-pt], #paddraw [data-pt]') : el.querySelectorAll('.pt-chip'))) c.classList.toggle('lit', !!on[c.dataset.pt]);
     // a pad that came or went while the page is open: the line above says so
     const n = navigator.getGamepads ? [...navigator.getGamepads()].filter((p) => p && p.connected).length : 0;
     if (n !== this._padSeen) { this.padStatus(); this.padDraw(); }
@@ -2906,6 +2936,8 @@ class Game {
     if (this._padWait) this.endPadWait(null);   // (ORDER-90)
     this.ctab = tab === 'pad' ? 'pad' : 'kbd';
     const C = $('#controls'); if (!C) return;
+    if (CTL613 && this._padEdit) { this._padEdit = false; this.buildPadMap(); }   // (CTL613: the other tab and back: the drawing again)
+    { const b = C.querySelector('.padedit'); if (b) b.disabled = !CTL613 || this.ctab !== 'pad'; }
     C.dataset.ctab = this.ctab;
     C.querySelectorAll('[data-ctab]').forEach((b) => b.setAttribute('aria-selected', b.dataset.ctab === this.ctab));
     this.ctHint();
