@@ -38,6 +38,7 @@ import { Occluders } from '../engine/occlude.js';
 import { W260 } from '../engine/water260.js';
 import { DENSE512, SIGN_GAP } from './dense512.js';   // (DENSE-512: the landing's post kept off the departures board)
 import { KNARTAS_NEW, KNARTAS_PAL, francoHut, zeppelinMast, HUT_WALLS, HUT_DOMES } from './franco.js';
+import { WEDGE612 } from './wedge612.js';   // (WEDGE-612: no lamp in a gap narrower than him)
 // (#17: a batch that keeps nothing: esmerBuilding asked where a house's door would be, nothing drawn)
 const NO_BATCH = { add() { return this; }, addM() { return this; } };
 
@@ -1443,8 +1444,12 @@ function planIsland(name, L, A, debug = false) {
     }
     return n > 0 && hi - lo <= 0.35;
   };
+  // (WEDGE-612: the Wannies' platform's cage lamp stood 0.59 m from a pair of crates, a gap narrower than him that held
+  //  him; it stands 0.92 m behind their long side now (near enough that PLACE-325 still keeps the crates beside it))
+  const wedge612 = [];
+  if (WEDGE612 && name === 'platform') for (const it of items) if (it.kind === 'cageLamp' && Math.hypot(it.x - 43.71, it.z - 9.21) < 0.05) { wedge612.push({ kind: it.kind, from: [it.x, it.z], to: [42.6, 10.18] }); it.x = 42.6; it.z = 10.18; }
   const dbg = DEBUG_PLAN && { cands: DEBUG_PLAN, fx, fz, X0, Z0, dSol: Array.from(dSol, (v) => +v.toFixed(1)), dStp: Array.from(dStp, (v) => +v.toFixed(1)), walk: Array.from(walk), occ: Array.from(occ), area: Array.from(area), stp: Array.from(stp), sol: Array.from(sol), reach: Array.from(reach), tReach: Array.from(tReach) }; DEBUG_PLAN = null;
-  return { pad, spawn, items, lines, pois, routes, reachN, why, rej, dbg, p325, seen: best?.seen ?? -1, arrivalView: best ? { fg: +best.fg.toFixed(2) } : null,  givers: api.givers, board: api.board || null };
+  return { pad, spawn, items, lines, pois, routes, reachN, why, rej, dbg, p325, wedge612, seen: best?.seen ?? -1, arrivalView: best ? { fg: +best.fg.toFixed(2) } : null,  givers: api.givers, board: api.board || null };
 }
 
 // ================================================================== ground colours (Zeelich's palette)

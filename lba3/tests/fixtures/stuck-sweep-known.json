@@ -149,4 +149,6 @@
 ["isle_celebration",2893.51,1809.32,"open (STUCK-SWEEP 30.11): measured, not yet fixed; docs/lba-maturity/STUCK-SWEEP.md"],
 ["isle_platform",3909.89,1787.75,"open (STUCK-SWEEP 30.11): measured, not yet fixed; docs/lba-maturity/STUCK-SWEEP.md"],
 ["isle_undergas",3252.54,1746.9,"open (STUCK-288 2.12): seam between two sunk crates, the same stop in both modes, out by an 8-way walk; docs/lba-maturity/STUCK-SWEEP.md 4f"],
-["isle_platform",3926.33,1803.35,"open (STUCK-288 2.12): seam between two sunk crates, the same stop in both modes, out by an 8-way walk; docs/lba-maturity/STUCK-SWEEP.md 4f"]]}
+["isle_platform",3926.33,1803.35,"open (STUCK-288 2.12): seam between two sunk crates, the same stop in both modes, out by an 8-way walk; docs/lba-maturity/STUCK-SWEEP.md 4f"],
+["isle_knartas",2194.44,1763.92,"open (WEDGE-612 6.12): 32° between a shore brink cell (zislands.js brink box) and a layout jar's auto chamfer; there before v223, not trapped; docs/lba-maturity/WEDGE-612.md"],
+["isle_liftdock",4201.83,1806.92,"open (WEDGE-612 6.12): 10° between two layout boxes (0.75 and 0.5 m) by the rail; there before v223, not trapped; docs/lba-maturity/WEDGE-612.md"]]}

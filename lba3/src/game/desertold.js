@@ -31,6 +31,7 @@ import { roomOcc, occCollider } from './roomocc.js';
 import { D73, HACIENDA } from './desert73.js';   // (DESERT-73, ?desert73=new: the Hacienda)
 import { rng, smoothstep } from '../engine/math.js';
 import { SWEEP318, alt, FACE, parapetWalls } from '../engine/sweep318.js';
+import { WEDGE612 } from './wedge612.js';   // (WEDGE-612: the yard's crate square against the cart)
 
 // ------------------------------------------------------------------ the places (local metres, desert.js's frame)
 // the School's mask (body 43): its centre, and the way it faces (east, +x: the hall and the plaza lie south and east of it)
@@ -524,7 +525,9 @@ export function buildOldPlaces(C) {
   const sack = (x, z, ry) => { const g = gLow(x, z, 0.4); B.add(cached('w80d-sack', () => new THREE.SphereGeometry(0.42, 10, 7).scale(1, 0.62, 0.8)), pm('#d8c49a', 0.95), x, g + 0.24, z, 0, ry, 0); col({ type: 'cyl', x, z, r: 0.4, top: g + 0.45, seeThrough: true }); };
   // S40: jars by its door and along its garden wall, a woodpile and crates in the yard
   for (const [x, z, c] of [[-40.6, -41.2, '#c86a3a'], [-40.6, -36.3, '#d8a050'], [-34.4, -44.2, '#a85030'], [-36.2, -44.3, '#c86a3a'], [-38.0, -44.4, '#d8a050']]) jar(x, z, c);
-  crate(-31.2, -41.6, 0.3); crate(-31.3, -40.6, 0.3, 0.7); barrel(-31.0, -36.8); sack(-33.0, -35.2, 0.4); sack(-33.85, -35.3, 1.2);   // (PLACE-3: the second 0.3 m off the house: 23 cm in its wall)
+  // (WEDGE-612: the first crate 0.5 m from the cart, turned 17° to it, made a wedge that held him; now square against its side, the second square on it)
+  if (WEDGE612) { crate(-30.6, -41.35, 0); crate(-31.3, -40.6, 0, 0.7); }   // (the pair touching, square to each other and the cart)
+  else { crate(-31.2, -41.6, 0.3); crate(-31.3, -40.6, 0.3, 0.7); } barrel(-31.0, -36.8); sack(-33.0, -35.2, 0.4); sack(-33.85, -35.3, 1.2);   // (PLACE-3: the second 0.3 m off the house: 23 cm in its wall)
   // Hesk's berth: spare gear east of the yacht's stop (clear of its lines, the board and the poles)
   // (PLACE-3: on the ridge's gentler foot south of the sail: on its crest the crates and the barrels stood 20–65 cm over
   //  one side)
