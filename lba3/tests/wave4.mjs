@@ -269,7 +269,7 @@ if (ONLY.includes('E')) {
   await chap('core', { nw_v: true, nw_zoe: true }, { ...WON, w4b_ar8: true, ...LET, w4l_milaCrisis: true, ...RAPH, w4r_crisis: true });
   const e6 = await ev(() => { const G = game, th = G.story.cur.sh; th.shield = () => { th.busy = false; }; th.signal(2); let n = 0; while (G.state === 'dialog' && n++ < 20) P.tap('KeyE', 0.15); P.settle(); const again = G.story.w4.coRadio(); return { ar12: !!G.flags.w4b_ar12, again: again.length, signal: !!G.flags.co_signal }; });
   const e6l = await said();
-  const i2 = e6l.findIndex((l) => /Twice for water, that's Dad/.test(l)), iz = e6l.findIndex((l) => /Star, sun, wave/.test(l)), ib = e6l.findIndex((l) => /radio table/.test(l));
+  const i2 = e6l.findIndex((l) => /Twice for water, that's Dad/.test(l)), iz = e6l.findIndex((l) => /Star, sun, wave|Sun, wave, star/.test(l))   /* (PX-612 #2: sun, wave, star; ?px612=old: star, sun, wave) */, ib = e6l.findIndex((l) => /radio table/.test(l));
   check('E: chapter 12, the two knocks heard at home: Arthur on the radio ("that\'s Dad!"), Zoé\'s signal, then Arthur: "My boat\'s here on the radio table. It won"; once (asked again: nothing)', e6.ar12 && e6.again === 0 && e6.signal && i2 >= 0 && iz > i2 && ib > iz, { e6, e6l });
   iso('the ending (chapter key home, flags), Citadel: the hostel');
   await chap('home', { ep_dinner: true, co_signal: true }, { ...WON, w4b_ar8: true, w4b_ar12: true, ...LET, w4l_replyGiven: true, w4l_telSent: true, w4l_telAfter: true, w4l_milaCrisis: true, w4l_temAfter: false, ...RAPH, w4r_crisis: true });

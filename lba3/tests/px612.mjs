@@ -48,6 +48,20 @@ if (MODE === 'cols') {
   console.log('COLS', JSON.stringify(r));
 }
 
+if (MODE === 'sweep') {
+  // (AT=x,z: the stuck sweep's patch (tests/lib/stucksweep.js) round a spot, with a long budget: its notches, the same
+  //  way feedback-guard's STUCK lists them)
+  const [ax, az] = (process.env.AT || '-37.57,-8.42').split(',').map(Number);
+  await page.addScriptTag({ path: path.join(HERE, 'lib/stucksweep.js') });
+  const r = await ev(({ ax, az }) => {
+    const G = game; G.story.update = () => {}; G.settings.controls = 'classic';
+    const y = G.physics.groundAt(ax + 1.5, az);
+    const a = SW.area('citadel', { at: { x: ax + 1.5, z: az, y }, maxR: 4, maxMs: 90000, confirm: 6, samplesMax: 2000 });
+    return { cells: a.cells, tried: a.tried, capped: a.capped, trapped: (a.trapped || []).length, notches: (a.notches || []).map((n) => [n.x, n.z, n.angle, n.held, n.through]) };
+  }, { ax, az });
+  console.log('SWEEP', JSON.stringify(r));
+}
+
 if (MODE === 'pumpdbg') {
   const r = await ev(() => {
     const G = game, C = G.story.cur, A = C.pumpAt, out = [], v = G.hero.pos.clone();
@@ -129,7 +143,7 @@ if (MODE === 'shots') {
 }
 
 if (MODE === 'route') {
-  const steps = await ev(() => {
+  const steps = await ev((BOARDED) => {
     const G = game, f = G.flags, C = G.story.cur, out = [];
     const objective = () => (document.querySelector('#objective')?.textContent || '').replace(/\s+/g, ' ').trim();
     const stars = () => G.story.markers().filter((m) => m.kind === 'star' && !m.way);
@@ -149,6 +163,9 @@ if (MODE === 'route') {
     const did = (row, ok) => { if (row) row.done = !!ok; };
     let row;
     const atRelay = !!f.c8_relay;   // (FX=base-11-relay: the save starts at the station's step)
+    // (BOARDED=1 with FX=new-11-landing: the lane's thread on, its last steps set by flags as played (the gate, the cart
+    //  boarded): the lane's own stars give way, and the station's star must follow)
+    if (BOARDED && f.ev_v && !f.ev_board) { f.ev_gate = true; f.ev_board = true; out.push({ label: '(staged: the lane thread done by flags: ev_gate, ev_board)', star: true, done: true, skip: true }); }
     if (!atRelay) {
     row = follow('home: Zoé', /Zoé/); P.talk('zoe', { run: true }); P.settle(); did(row, f.c8_home);
     row = follow('Gilbert', /Gilbert/); P.talk('gilbert', { run: true }); P.settle(); did(row, f.c8_gilbert);
@@ -173,7 +190,7 @@ if (MODE === 'route') {
       row = follow('the ship'); { const p = G.world.spaceport.pad; for (let k = 0; k < 3 && f.chapterKey === 'evacuation'; k++) { P.use(p.x - 4.2, p.z, { run: true, kind: 'c8ship' }); P.settle(60); P.settle(30); } } did(row, f.chapterKey === 'council');
     }
     return { out, talks: G.absentTalks || [] };
-  });
+  }, !!process.env.BOARDED);
   for (const s of steps.out) {
     console.log(JSON.stringify(s));
     if (s.skip) continue;
