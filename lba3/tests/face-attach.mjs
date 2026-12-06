@@ -27,8 +27,8 @@ const LQ = process.env.QUERY ? '&' + process.env.QUERY : '';
 // left open, by name (each a model's own shape, for the character artist — FIXES-28-11.md P151): listed as KNOWN, not counted
 const OPEN = {
   twinsen: 'the user\'s approved face (SEAT_KEEP): his mouth is not moved',
-  zmole1: 'a mole\'s mouth spread (e, wide) reaches past its snout: its corners hang in the air', zmole1_b: 'as zmole1', zmole2: 'as zmole1', zmole2_b: 'as zmole1', zmole1_h: 'as zmole1 (CHARS-175: the hooded Wannie)', zmole2_h: 'as zmole1 (CHARS-175 hooded)',
-  zbee1: 'a bee\'s mouth spread past its face', zbee1_b: 'as zbee1', zbee2: 'as zbee1', zbee2_b: 'as zbee1',
+  zmole1: 'a mole\'s mouth spread (e, wide) reaches past its snout: its corners hang in the air', zmole1_b: 'as zmole1', zmole2: 'as zmole1', zmole2_b: 'as zmole1', zmole1_h: 'as zmole1 (CHARS-175: the hooded Wannie)', zmole2_h: 'as zmole1 (CHARS-175 hooded)', zmole1_c: 'as zmole1 (ORDER-124: the same head and mouth on a slimmer robe)',
+  zbee1: 'a bee\'s mouth spread past its face', zbee1_b: 'as zbee1', zbee1_c: 'as zbee1 (ORDER-124: the same head and mouth; the slimmer abdomen behind the open lip reads 7.6 mm, zbee1 3.7)', zbee2: 'as zbee1', zbee2_b: 'as zbee1',
   doran: 'a Grobo\'s mouth under its trunk: the trunk covers the face there (no face read under it to seat it on)', guard: 'as doran', vguardG: 'as doran', pim: 'as doran', bram: 'as doran', councilC: 'as doran', yorna: 'as doran', hesk_g: 'as doran (the Grobo body Hesk had, worn by walkers; Hesk is a Rabbibunny since ORDER-93)', desertTrader: 'as doran (CHARS-175: the taller Grobo\'s trunk mouth lifts 4.6 mm when pleased; before the pass 1 mm)', blTrader: 'as desertTrader',
   bersimon: 'a wizard\'s mouth in his beard: spread, its corners go into the beard', magus: 'as bersimon', keraooc: 'as bersimon (his long beard over the mouth when he nods)',
   nara_c: 'an Esmer\'s mouth on a collar\'s skin (head 0.57 / torso 0.43): spread and frowning, half of it in the skin', oku: 'as nara_c', oku_b: 'as nara_c', clerk_b: 'as nara_c', keeper_b: 'as nara_c',

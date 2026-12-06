@@ -715,6 +715,40 @@ if (S103) {
   for (const n of [...G175, 'guard', 'vguardG', 'baldino']) { LOOKS[n].height = r3(LOOKS[n].height * 1.1); LOOKS[n].girth = 1.04; }
 }
 for (const n of ['zmole1', 'zmole2']) LOOKS[n + '_h'] = { ...LOOKS[n], hood: HOOD175 };
+// ORDER-124 (the user, 6.12: "first we make sure the first 16 chapters are perfect"; the cloud's census of chapters 2, 5, 8, 9,
+// 11 and 14): where two or three people of one place wore the same body in other colours only, a SHAPE variant of that body:
+// the same people and rig, another silhouette (build or height, headwear, the cut of the clothes), so two of them side by
+// side read as two people even in one colour. Each is its base look as the game builds it (after CHARS-175 and ORDER-103
+// above) with its own changes; its own cast_poly.py / ballastra_poly.py settings (CAST, PEOPLE: `cp` cleared so they apply).
+// Not given to anyone here: the cloud assigns them (behind a switch) once the user approves the pictures (SHAPES-124.md).
+const V124 = {
+  // the crew: tall and lean, a knit cap over short hair, a leather tool apron instead of the hi-vis vest, sleeves rolled
+  worker_c: ['worker', { vest: undefined, vestBand: undefined, hardhat: undefined, hairStyle: 'cap', cap: '#b8442a', apron: '#7a4a2a', slim: true, belly: 0, height: 1.04 }],
+  // a slim farmhand: a flat cap, a brown waistcoat over a shorter smock, sleeves rolled
+  farmerA_c: ['farmerA', { hat: undefined, hairStyle: 'cap', cap: '#7a6a52', vest: '#6a4a2a', slim: true, belly: 0, hem: 0.66, height: 0.97 }],
+  // a taller, leaner Rabbibunny: a long smock coat to the knee, a soft peaked cap the ears come through, a neckerchief, no apron
+  farmerB_c: ['farmerB', { apron: undefined, hat: '#8a6a4a', hem: 0.42, slim: true, height: r3(LOOKS.farmerB.height * 1.05) }],
+  // a rounder child: a white headcloth knotted behind, a satchel strap
+  desertkid_c: ['desertkid', { hairStyle: 'cap', cap: '#ece4d0', bulk: 1.12, belly: 0.03, height: 0.6 }],
+  // in Lulu's body (Lulu herself stays one of a kind): a taller girl in a tunic and trousers, her hair in a bun, no bow
+  lulu_b: ['lulu', { outfit: 'tunic', hem: 0.55, hairStyle: 'bun', height: 0.64 }],
+  // a smaller, rounder girl: short hair under a cloth band, a pinafore over the dress, no bow
+  lulu_c: ['lulu', { hairStyle: 'cap', cap: '#f2c040', apron: '#f4ecd8', slim: undefined, bulk: 1.08, height: 0.57 }],
+  // a Franco: broader, the long robe to the boots, a cloth wrapped round the head, gloves
+  keeper_c: ['keeper', { slim: undefined, hat: '#e8e0b0', gloves: '#3a3050', height: 1.05 }],
+  // the courier: broader, shorter, a headcloth, gloves, a belt and a satchel across the robe
+  xil_b: ['xil', { slim: undefined, gloves: '#5a4a3a', height: 1.03 }],
+  // the sweeper: bare-headed (the ridge shows), upright, rounder, gloves, a belt and a work apron
+  oku_c: ['oku', { hat: undefined, stoop: 0, belly: 0.1, gloves: '#7a6a4a', height: 0.91 }],
+  // a Mosquibee flier: slimmer and taller, a scarf wound round the neck over the ruff, its ends behind
+  zbee1_c: ['zbee1', { belly: -0.08, height: 1.06 }],
+  // a Wannie: slimmer and taller, a stole down the robe's front, a round cap on the crown, no tufts
+  zmole1_c: ['zmole1', { height: (LOOKS.zmole1.height || 1) * 1.04 }],
+  // the dockers (ballastra_poly.py PEOPLE): _b heavier in the vest and shorts with a flat cap; _c slimmer in a long smock, a sou'wester
+  docker1_b: ['docker1', { cap: '#5a5a62', vest: '#7a5030', pants: '#4a5a6a', hem: 0.5, height: 0.95 }],
+  docker1_c: ['docker1', { cap: undefined, sou: '#d8b030', hem: 0.2, height: 1.0 }],
+};
+for (const [n, [base, o]] of Object.entries(V124)) LOOKS[n] = { ...LOOKS[base], cp: undefined, castAs: undefined, ...o };
 LOOKS.arthur = { ...LOOKS.arthur, headS: 1.04, ...ARTHUR175, castAs: 'arthur' };
 // ORDER-104 (P176, the pilot tester: "Arthur could have a more interesting design, the hero's son"): his own things, read
 // from the play camera: a sailor's knotted neckerchief in place of the collar (the boat-builder's boy), and a brass
@@ -2154,7 +2188,7 @@ export function addSilhouette(rig, color = '#40c8ff') {
 // EXP-1: the people of a place a save may never reach (the expansion's Ballastra cast: tessa, docker1-3, ~0.9 MB each)
 // are not in assets/poly/index.json, so startup never fetches them; a chapter that needs them asks first and waits
 // (loadPolys) before its people are built. A model already here, or one that will not load, costs nothing more.
-export const ONDEMAND_POLYS = ['tessa', 'docker1', 'docker2', 'docker3', 'arch1', 'arch2', 'arch3', 'reed1', 'reed2', 'reed3'];   // (ORDER-121: the arch dwellers and the reed people)
+export const ONDEMAND_POLYS = ['tessa', 'docker1', 'docker2', 'docker3', 'docker1_b', 'docker1_c', 'arch1', 'arch2', 'arch3', 'reed1', 'reed2', 'reed3'];   // (ORDER-121: the arch dwellers and the reed people)
 export async function loadPolys(names = ONDEMAND_POLYS) {
   await Promise.all(names.filter((n) => !POLY[n]).map(async (n) => {
     try { const r = await fetch(`assets/poly/${n}.json`); if (r.ok) { POLY[n] = await r.json(); POLY[n].aoMap = aoMapOf(POLY[n]); } } catch { /* falls back to the sculpt */ }
