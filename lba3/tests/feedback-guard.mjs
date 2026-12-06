@@ -34,6 +34,10 @@
 //   TROUGH   HARBOUR-304 (Marek, "an invisible wall in the harbour; a jump gets me over"), generalised as a detector:
 //            the edges of every standable brick in the area where the land just outside stands 0.05-0.55 m higher (a
 //            step he should take, level beyond, nothing standing on the edge) and his own move refuses it
+//   BANK     BANK-512 (row 100, "a black band under the platform", generalised: GEN-323 plan P-D): in the outdoor area
+//            he stands in, as this chapter has it, no textured upright face hidden by a thin, steep skin of drawn ground
+//            in front of it (a bank), no surface lying in the drawn ground, no terrain triangle taken out with nothing
+//            in its place (tests/lib/bankface.js, as tests/bank-face.mjs runs it over every area). N/A in a room
 //   STUCK    P224/P234/P241/P242/P254, STUCK-282..288, PIER-301, STUCK-111 ("make sure nobody gets stuck anywhere"):
 //            the stuck sweep's flood fill and walk-out (tests/lib/stucksweep.js) on a patch round him and each
 //            objective star (outdoors 7 m round each; a room whole): no trapped spot outside
@@ -69,7 +73,7 @@ const { check, done } = checker();
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const FIX = path.join(HERE, 'fixtures/campaign');
 const KN = JSON.parse(fs.readFileSync(path.join(HERE, 'fixtures/stuck-sweep-known.json'), 'utf8'));
-const ONLY = (process.env.ONLY || 'MENU,EN,TALKSIL,EPICK,LAMPS,WALK,TALKS,TROUGH,STUCK,TALKVIEW,SCENE').split(',');
+const ONLY = (process.env.ONLY || 'MENU,EN,TALKSIL,EPICK,LAMPS,WALK,TALKS,TROUGH,BANK,STUCK,TALKVIEW,SCENE,PEOPLES').split(',');
 const on = (k) => ONLY.includes(k);
 const FRESH = !!process.env.FRESH;
 const STUCKMS = +(process.env.STUCKMS || 12000);
@@ -112,6 +116,7 @@ async function boot() {
   page.on('console', (m) => { if (/^\[talk\]/.test(m.text())) talkLog.push(m.text()); });
   await open(page, '?nocine');
   await page.addScriptTag({ path: path.join(HERE, 'lib/stucksweep.js') });
+  await page.addScriptTag({ path: path.join(HERE, 'lib/bankface.js') });
 }
 
 // load a chapter's save in the running page by the title's Continue path (areas built first), or stage it by flags
@@ -137,7 +142,7 @@ async function loadChapter(c) {
     const v = fixtureSave(c.fx);
     await ev((v) => localStorage.setItem('lba3_save_v1', v), v);
   }
-  if (FRESH) { await open(page, '?nocine'); await page.addScriptTag({ path: path.join(HERE, 'lib/stucksweep.js') }); }
+  if (FRESH) { await open(page, '?nocine'); await page.addScriptTag({ path: path.join(HERE, 'lib/stucksweep.js') }); await page.addScriptTag({ path: path.join(HERE, 'lib/bankface.js') }); }
   loadedAny = true;
   return ev(async () => {
     const G = game;
@@ -276,12 +281,36 @@ const cLamps = () => ev((DAYLIT) => {
 // shot search's own colliders and prop boxes, rays from the lens to five points of the speaker's face against every
 // drawn opaque mesh that is no character's: FAIL where 3 of the 5 are cut by a prop, or the face is out of the frame.
 // Nothing is said and no story runs (story.update kept still); the state, the talkers and his place are put back.
+// PEOPLES (the user, 5.12: "Zeelich and Twinsun should have all the peoples, to show peace and friendship between the two
+// planets; Ballastra only the peoples built for it, at least 2-3 kinds"): every person the story has in this chapter
+// (story.npcDefs(), built or not), its place's planet (regions.sceneOf, travel.js regionOf), its look's race
+const PEOPLES8 = ['quetch', 'grobo', 'bunny', 'sphero', 'esmer', 'bee', 'mole', 'tri'], BALLASTRA_OWN = ['canal'];
+const cPeoples = (full = false) => ev(async (full) => {
+  const G = game, { LOOKS } = await import('/src/game/characters.js'), T = await import('/src/game/travel.js'), IL = await import('/src/game/islandlife.js'), P5 = await import('/src/game/peoples512.js');
+  const raceOf = (c) => LOOKS[c]?.race || LOOKS[c.replace(/_[a-z]$/, '')]?.race || '?';
+  const OUT = new Set([...T.PLANETS.twinsun, ...T.PLANETS.zeelich, ...T.PLANETS.ballastra]);
+  const per = {}, add = (area, d) => { const pl = T.planetOf(area); const r = raceOf(d.char); ((per[pl] ||= {})[r] ||= []).push(full ? { id: d.id, area, char: d.char, own: !!(d.colors || d.kit) } : d.id + '@' + area); };
+  // (the people who live out in the open air of each planet's areas: an indoor room's are left out, as are the shell's
+  //  rooms (c3*), which are Twinsun's underground)
+  for (const d of G.story.npcDefs()) {
+    if (!d.char || d.pending || d.x == null) continue;
+    const id = G.regions.sceneOf(d.x, d.z);
+    if (OUT.has(id)) add(id, d);
+  }
+  // (the islands' residents are defined once their island is built: counted from their table, in the chapter's state)
+  const ph = IL.islePhase(G.story);
+  if (ph) for (const [name, I] of Object.entries(IL.ISLE_PEOPLE)) for (const d of I.people || []) if (d.rounds?.[ph]?.length) add('isle_' + name, { ...d, char: P5.recastChar(d.id, d.char) });
+  return Object.fromEntries(Object.entries(per).map(([pl, r]) => [pl, Object.fromEntries(Object.entries(r).map(([k, v]) => [k, full ? v : { n: v.length, ex: v.slice(0, 3) }]))]));
+}, full);
 const cTalkView = (only = null) => ev(async (only) => {
   const THREE = await import('three');
   const G = game, h = G.hero, cam = G.camera;
   if (G.room && !G.room.outdoor) return { na: 'in a room (the talk shot search is the outdoor one; rooms keep their fixed views)' };
   G.__fgSU ??= G.story.update; G.story.update = () => {};
   const here = { x: h.pos.x, y: h.pos.y, z: h.pos.z, a: h.angle }, tk0 = G.talkers, sp0 = G.speaker;
+  // (no door takes him in while he is put in front of each person: a spot on a doorstep had walked him into Oku's house
+  //  in chapter 9, and every face after it was judged from that room's camera)
+  const dc0 = G.doorCool; G.doorCool = 1e9;
   const chars = new Set(); for (const a of [h, ...G.npcs]) if (a?.rig?.root) chars.add(a.rig.root);
   const isChar = (o) => { for (let q = o; q; q = q.parent) if (chars.has(q)) return true; return false; };
   const ray = new THREE.Raycaster(), V = THREE.Vector3;
@@ -314,6 +343,7 @@ const cTalkView = (only = null) => ev(async (only) => {
       const right = new V().subVectors(cam.position, hd).setY(0).normalize().cross(new V(0, 1, 0));
       const pts = [[0, 0.05], [0.09, 0.05], [-0.09, 0.05], [0, 0.17], [0, -0.07]].map(([r, u]) => hd.clone().addScaledVector(right, r * s).add(new V(0, u * s, 0)));
       const c = hd.clone().project(cam);
+      if (window.__tvLog) (res.seq ||= []).push([id, +cam.position.distanceTo(hd).toFixed(1), G.state, G.camRig.mode || G.camRig.talkMode || '']);
       if (Math.abs(c.x) > 0.98 || Math.abs(c.y) > 0.98 || c.z > 1) { res.out.push({ id, at: [+n.pos.x.toFixed(1), +n.pos.z.toFixed(1)] }); }
       else {
         res.judged++;
@@ -333,7 +363,7 @@ const cTalkView = (only = null) => ev(async (only) => {
   } finally {
     if (!res.held) {
     if (G.state === 'dialog') G.setState('play');
-    G.talkers = tk0; G.speaker = sp0; G.story.update = G.__fgSU;
+    G.doorCool = dc0; G.talkers = tk0; G.speaker = sp0; G.story.update = G.__fgSU;
     h.pos.set(here.x, here.y, here.z); h.angle = here.a; h.onGround = true; G.step(0.1);
     }
   }
@@ -406,6 +436,12 @@ const cTrough = () => ev(() => {
   // (one finding per metre)
   const uniq = []; for (const o of out) if (!uniq.some((u) => Math.hypot(u.at[0] - o.at[0], u.at[1] - o.at[1]) < 1)) uniq.push(o);
   return { area: G.room?.id ?? 'citadel', boxes, edges, found: uniq.length, list: uniq.slice(0, 8) };
+});
+const cBank = () => ev(async () => {
+  const G = game;
+  if (G.room && !G.room.outdoor) return { na: 'a room' };
+  const r = await BF.scan({ still: true });   // (no play stepped: the chapter's story stays where it is)
+  return { area: G.room?.id ?? 'citadel', terrains: r.census.terrains, faces: r.census.faces || 0, banks: r.hits.length, fights: r.fights.length, holes: r.holes.length, at: r.hits.slice(0, 4).map((h) => [h.at, h.band, h.path]).concat(r.fights.slice(0, 2).map((f) => ['fight', f.at]), r.holes.slice(0, 2).map((h) => ['hole', h.at])) };
 });
 const cStuck = (maxMs) => ev(({ maxMs }) => {
   const G = game, H = G.hero, id = G.room?.id ?? 'citadel', outdoor = !G.room || !!G.room.outdoor;
@@ -523,6 +559,7 @@ for (const c of CH.filter((c) => WANT.includes(c.n))) {
   });
   await guard(c, 'WALK', async () => { const r = await cWalk(WALKS); if (r.na) row(c, 'WALK', 'N/A', r.na); else row(c, 'WALK', r.big === 0 ? 'PASS' : 'FAIL', r); });
   await guard(c, 'TROUGH', async () => { const r = await cTrough(); if (r.na) row(c, 'TROUGH', 'N/A', r.na); else if (!r.edges) row(c, 'TROUGH', 'N/A', `no brick edge with land a step up beyond it here (${r.boxes} boxes)`); else row(c, 'TROUGH', r.found === 0 ? 'PASS' : 'FAIL', r); });
+  await guard(c, 'BANK', async () => { const r = await cBank(); if (r.na) row(c, 'BANK', 'N/A', r.na); else if (!r.terrains || !r.faces) row(c, 'BANK', 'N/A', `${r.area}: ${r.terrains ? 'no face over the terrain' : 'no terrain'}`); else row(c, 'BANK', !r.banks && !r.fights && !r.holes ? 'PASS' : 'FAIL', r); });
   await guard(c, 'STUCK', async () => {
     const r = await cStuck(STUCKMS);
     const errs = r.runs.filter((x) => x.err).map((x) => x.err);
@@ -531,10 +568,18 @@ for (const c of CH.filter((c) => WANT.includes(c.n))) {
     row(c, 'STUCK', !errs.length && !trapped.length && !wedges.length ? 'PASS' : 'FAIL', { area: r.id, patches: r.runs.length, cells: r.runs.map((x) => x.cells), errs, trapped: trapped.slice(0, 6).map((t) => [t.x, t.z, t.how]), wedges: wedges.slice(0, 6).map((n) => [n.x, n.z, n.angle]), listed: r.runs.reduce((a, x) => a + x.notches.length, 0), capped: r.runs.filter((x) => x.capped).length });
   });
   await guard(c, 'TALKVIEW', async () => {
+    if (process.env.TVLOG) await ev(() => { window.__tvLog = true; });
     if (process.env.TVPIN) { const [id, xz] = process.env.TVPIN.split(':'), [x, z] = xz.split(',').map(Number); await ev((a) => { window.__tvPin = a; }, { id, x, z }); }
     const r = await cTalkView();
     // (TVSHOT=<dir>: a picture of each hidden face's shot)
-    if (process.env.TVSHOT) for (const x of r.hid || []) { await cTalkView(x.id); fs.mkdirSync(process.env.TVSHOT, { recursive: true }); await page.screenshot({ path: path.join(process.env.TVSHOT, `ch${c.n}-${x.id}.png`) }); await cTalkRelease(); } if (r.na) row(c, 'TALKVIEW', 'N/A', r.na); else if (!r.judged) row(c, 'TALKVIEW', 'N/A', `nobody to talk to in the frame out here (${r.people} people, ${r.none.length} with no spot)`); else row(c, 'TALKVIEW', !r.hid.length && !r.out.length ? 'PASS' : 'FAIL', { people: r.people, judged: r.judged, ...(r.hid.length || r.out.length ? {} : { ok: 'faces clear' }), judged: r.judged, hid: r.hid.slice(0, 6), out: r.out.slice(0, 6), none: r.none.length }); });
+    if (process.env.TVSHOT) for (const x of r.hid || []) { await cTalkView(x.id); fs.mkdirSync(process.env.TVSHOT, { recursive: true }); await page.screenshot({ path: path.join(process.env.TVSHOT, `ch${c.n}-${x.id}.png`) }); await cTalkRelease(); } if (r.na) row(c, 'TALKVIEW', 'N/A', r.na); else if (!r.judged) row(c, 'TALKVIEW', 'N/A', `nobody to talk to in the frame out here (${r.people} people, ${r.none.length} with no spot)`); else row(c, 'TALKVIEW', !r.hid.length && !r.out.length ? 'PASS' : 'FAIL', { people: r.people, judged: r.judged, ...(r.hid.length || r.out.length ? {} : { ok: 'faces clear' }), judged: r.judged, hid: r.hid.slice(0, 6), out: r.out.slice(0, 6), none: r.none.length, ...(r.seq ? { seq: r.seq } : {}) }); });
+  if (on('PEOPLES')) await guard(c, 'PEOPLES', async () => { const r = await cPeoples(!!process.env.PFULL); if (process.env.PFULL) fs.writeFileSync(process.env.PFULL + '-ch' + c.n + '.json', JSON.stringify(r, null, 1));
+    // (both planets: at least 2 of each of the eight peoples out in the open air; Ballastra: its own people only)
+    const n = (pl, k) => (Array.isArray(r[pl]?.[k]) ? r[pl][k].length : r[pl]?.[k]?.n || 0);
+    const short = ['twinsun', 'zeelich'].flatMap((pl) => PEOPLES8.filter((k) => n(pl, k) < 2).map((k) => `${pl}:${k} ${n(pl, k)}`));
+    const strangers = Object.keys(r.ballastra || {}).filter((k) => !BALLASTRA_OWN.includes(k));
+    const sum = Object.fromEntries(Object.entries(r).map(([pl, rs]) => [pl, Object.fromEntries(Object.keys(rs).map((k) => [k, n(pl, k)]))]));
+    row(c, 'PEOPLES', !short.length && !strangers.length ? 'PASS' : 'FAIL', { short, strangers, ...sum }); });
   if (on('TALKS')) row(c, 'TALKS', talkLog.length ? 'FAIL' : 'PASS', talkLog.slice(0, 4));
   // (last: it plays the chapter's start again and loads saves; the chapter is loaded again after it)
   if (on('SCENE')) {

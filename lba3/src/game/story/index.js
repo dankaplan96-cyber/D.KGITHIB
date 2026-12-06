@@ -2,6 +2,7 @@
 // calls to the chapter in progress (flags.chapter). World props and NPCs for
 // all chapters are created once at start; chapters decide who is where.
 import { wizardDoors, wizardExit } from '../wizards.js';
+import { recast512 } from '../peoples512.js';
 import { lba1Doors, lba1Exit } from '../lba1places.js';
 import { sewerDoors, sewerExit } from '../sewers.js';
 import { tavernDoors, tavernExit } from '../tavern.js';
@@ -230,7 +231,7 @@ export class Story {
       d.dress = ++n[d.char];
     }
     for (const d of list) if (d.dressOf) d.dress = list.find((o) => o.id === d.dressOf)?.dress ?? d.dress;   // (HAMALAYI-LIFE: one person indoors and out, one dress)
-    return list;
+    return recast512(list);   // (PEOPLES-512: a few residents of the other planet's peoples, peoples512.js)
   }
   enemyDefs() { return this.chapters.flatMap((c) => c.enemyDefs()); }
   decorate() { for (const c of this.chapters) c.decorate(); this.n179.decorate(); this.arsenal.decorate(); this.kit2.decorate(); this.kit2b.decorate(); this.citizens.decorate(); this.depth.decorate(); this.interiors.decorate(); this.ferry.decorate(); this.oneplace.decorate(); this.offwall.decorate(); this.tyl.decorate(); this.qc.decorate(); this.lb.decorate(); this.kc.decorate(); this.w4.decorate(); this.w7.decorate(); this.fr.decorate(); this.w8.decorate(); this.bu.decorate(); this.p68.decorate(); }

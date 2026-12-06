@@ -26,6 +26,7 @@ import { stepMat } from '../engine/textures.js';   // (P139a: ?fortstairs=calm)
 import { crystalMats, gemGeo } from './crystallook.js';
 import { tm, pm, ctex, bbox, boxUV, cyl, lathe, Batch, compose, tint, cached } from './kit.js';
 import { capM, glassM } from './props-esmer.js';
+import { POLE512_OLD } from './signface512.js';   // (POLE-512: the watch house ladder leans on the cornice's lip)
 
 const Y0 = 6.0;
 // ---- layout (Zeelich-local coordinates)
@@ -341,7 +342,8 @@ export function buildZeelichLife({ group, col, W, updaters, domeTex, pelleck: PH
     L.add(tileStack, C.VC, x + 1.75, Y0 + 0.0, PH.front + 0.55, 0, 0.4, 0);
     L.add(tileStack, C.VC, x + 2.15, Y0 + 0.0, PH.front + 0.75, 0, -0.3, 0);
     // a ladder up the front wall
-    const lx = x - 2.1, lz0 = PH.front + 1.05, lz1 = PH.front + 0.05;
+    // (POLE-512: its top rested 5 cm off the wall, so the rails ran up through the cornice's 25 cm lip; now it leans on the lip)
+    const lx = x - 2.1, lz0 = PH.front + 1.05, lz1 = PH.front + (POLE512_OLD ? 0.05 : 0.34);
     for (const s of [-1, 1]) rodT(L, [lx + s * 0.24, Y0, lz0], [lx + s * 0.24, top + 0.6, lz1], 0.035, WOOD, C.VC, 6);
     for (let i = 1; i < 11; i++) { const t = i / 11; L.add(cached('zlrung', () => tint(cyl(0.025, 0.025, 0.5, 5).rotateZ(Math.PI / 2), WOOD)), C.VC, lx, Y0 + (top + 0.6 - Y0) * t, lz0 + (lz1 - lz0) * t); }
     col({ type: 'box', x: lx, z: (lz0 + PH.front) / 2, hw: 0.3, hd: 0.55, rot: 0, top: Y0 + 1.6, noStand: true, seeThrough: true });

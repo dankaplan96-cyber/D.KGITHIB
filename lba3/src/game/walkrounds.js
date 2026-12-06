@@ -187,7 +187,7 @@ export function citadelRoster(game) {
       D('dot_d', -41.0, 4.6, { a: 3, dur: [2, 4] }),
       look('dot_tag', TAG.x + 1.2, TAG.z, TAG.x, TAG.z, [24, 34], { pair: 'tag', mate: 'pico', play: 'tag', field: TAG }),
       D('dot_hop', hopStart.x, hopStart.z, { a: HOP.a, dur: [16, 24], play: 'hop' }),
-      bench('dot_bench', -34.6, 43.6, [14, 20], { play: 'swing' }),   // (BENCHES-1: the bench by the spaceport bridge's foot, looking at the shuttles: Ume's, who stands, so it is free; on the plaza's she found Tilde seated as often as not)
+      bench('dot_bench', -34.6, 43.6, [14, 20], { play: 'swing' }),   // (BENCHES-1: the bench by the spaceport bridge's foot, looking at the shuttles: Ume's too, who stood by it then; since ORDER-96's knee-length coat she sits, and the one who comes second stands by it; on the plaza's she found Tilde seated as often as not)
     ]) },
     // the porter: a crate from the quay's pile to the pile at the stall's end, and back empty (TOWN-LIFE-2: the crate he takes
     // comes off the quay's pile and stays on the stall's: townbusy.js; he used to pick it up from the bare harbour path)

@@ -43,6 +43,7 @@ import { buildPharmacyRoom } from './pharmacy.js';
 import { buildNbrHouseRoom } from './nbrhouse.js';
 import { occAuto } from './roomocc.js';
 import { rocksOutOfBuilt } from './rocksettle.js';
+import { bankMasonry } from '../engine/bank512.js';
 import { ZHOMES, ZHOME_AT, buildZHome } from './zhomes.js';
 import { IHOME_IDS, IHOME_AT, buildIHome } from './ihomes.js';
 import { HAM_ROOMS, HAM_AT, buildHamRoom } from './hamrooms.js';
@@ -285,6 +286,8 @@ export class Regions {
     Object.assign(this.rooms_, rooms);
     // (ROCKS-MASONRY: no rock left cut by what the area built after it — a machine, a crate, a deck, a floor; P121's rule
     //  for every area: rocksettle.js rocksOutOfBuilt)
+    // (BANK-512: an outdoor area's steep banks of ground in front of a wall face drawn as that wall's masonry: engine/bank512.js)
+    for (const [id, R] of Object.entries(rooms)) if (R?.outdoor && R.group) R.bank512 = bankMasonry(R.group, { area: id });
     { const cols = this.P.colliders.slice(G.c0 ?? 0); for (const [id, R] of Object.entries(rooms)) if (R?.group) R.rocksMasonry = rocksOutOfBuilt(R.group, { colliders: cols, area: id });
       // (BRIDGES: a deck of separate planks is walked as one floor, in every area: physics.js bridgeTreads)
       G.treads = this.P.bridgeTreads(cols).length;

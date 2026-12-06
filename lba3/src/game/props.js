@@ -9,6 +9,7 @@ import { rng } from '../engine/math.js';
 import { settleRockRanges } from './rocksettle.js';
 import { sculptRigid } from '../engine/sculpt.js';
 import { SWEEP318 } from '../engine/sweep318.js';
+import { SIGNFACE512_OLD } from './signface512.js';   // (SIGNFACE-512: a street notice board on its posts reads from both sides)
 
 // ================================================================ geometry
 const GC = new Map();
@@ -2561,6 +2562,10 @@ export function streetNoticeBoard(k, { kind = 'notices', w = 1.3, h = 0.9, y = 0
   for (const sx of [-1, 1]) pv(k, rbox(0.1, top + 0.1, 0.1, 0.025), frame, sx * (w / 2 + 0.06), (top + 0.1) / 2, 0);
   pv(k, rbox(w + 0.1, h + 0.1, 0.06, 0.02), '#5a3a22', 0, y + h / 2, 0);
   k.add(plane(w, h), faceMat(kind), 0, y + h / 2, 0.035);
+  // (SIGNFACE-512: it stands free on its two posts, with ways in on both sides (the square's board: the square before it,
+  //  the steps down from the plateau behind it), so its face is on its back too: the same material, merged with the front
+  //  by the Kit, no draw call more. ?signface512=old: the front alone)
+  if (!SIGNFACE512_OLD) k.add(plane(w, h), faceMat(kind), 0, y + h / 2, -0.035, Math.PI);
   // the roof: two clay slabs on a ridge, overhanging front and sides
   for (const s of [-1, 1]) pv(k, rbox(w + 0.5, 0.05, 0.36, 0.02), SFC.terracotta, 0, top + 0.13, s * 0.13, 0, { rx: s * 0.42 });
   pv(k, cyl(0.035, 0.035, w + 0.52, 8), '#8f3a22', 0, top + 0.21, 0, 0, { rz: Math.PI / 2 });

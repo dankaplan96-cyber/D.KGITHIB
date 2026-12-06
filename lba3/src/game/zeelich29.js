@@ -33,6 +33,7 @@ import { roomOcc } from './roomocc.js';
 import { bbox, cyl, compose, cached, ctex, slabGeo, Batch as KitBatch } from './kit.js';
 import { zlClear } from './zeelife.js';
 import { liftClear } from './zlift.js';
+import { POLE512_OLD } from './signface512.js';   // (POLE-512: the awnings' struts end under the cloth)
 import { cut203 } from './clutter203.js';   // (CLUTTER-203's second pass, the user 30.11: the plaza's two bench bins)
 
 const Q = typeof location !== 'undefined' ? location.search : '';
@@ -342,7 +343,11 @@ export function buildZeelich29(ctx) {
   const awn = (x, y, z, ry, w, ca, cb) => {
     const P = new Place(B, x, y, z, ry);
     P.add(cached('z29awn' + w, () => { const g = bbox(w, 0.025, 0.78, 0.01, 1).clone(); g.translate(0, 0, 0.39); g.rotateX(0.42); const uv = g.attributes.uv, q = g.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, q.getX(i) / 0.9, q.getZ(i) / 0.9); return g; }), EM.canvas(ca, cb));
-    for (const sx of [-1, 1]) P.add(cached('z29awnstrut', () => cyl(0.012, 0.012, 0.62, 4).rotateX(0.95)), EM.brass(), sx * (w / 2 - 0.05), -0.24, 0.27);
+    // (POLE-512: the cloth is tipped 0.42 from the wall, its underside 0.447 m lower for each metre out. The struts, from
+    //  the wall 0.42 m under it, ran 0.62 m at 0.95 rad and came out 17 cm over the cloth, 0.52 m out. Now each runs from
+    //  the same foot to the underside 0.45 m out, 6 mm under it: 0.475 m at 1.138 rad. ?pole512=old: as before)
+    if (POLE512_OLD) for (const sx of [-1, 1]) P.add(cached('z29awnstrut', () => cyl(0.012, 0.012, 0.62, 4).rotateX(0.95)), EM.brass(), sx * (w / 2 - 0.05), -0.24, 0.27);
+    else for (const sx of [-1, 1]) P.add(cached('z29awnstrut512', () => cyl(0.012, 0.012, 0.475, 4).rotateX(1.138)), EM.brass(), sx * (w / 2 - 0.05), -0.3206, 0.2335);
   };
   // (the third pass: one stripe for all five, the street's teal and cream. Each pair was a material of its own, and the
   //  island's batch draws a material wherever any of its pieces is in view: five draws in most frames, one now — paid

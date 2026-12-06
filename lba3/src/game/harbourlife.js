@@ -11,6 +11,7 @@
 import * as THREE from 'three';
 import { dampAngle, clamp } from '../engine/math.js';
 import { part, merge, M4, MATL } from './gulls.js';
+import { POLE512_OLD } from './signface512.js';   // (POLE-512: the resting rod clear of the shed's eave)
 
 const BUSY_R = 5.0, ACTIVE_R = 45;
 const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _q = new THREE.Quaternion(), _up = new THREE.Vector3(0, 1, 0), _m = new THREE.Matrix4();
@@ -172,7 +173,10 @@ export class HarbourLife {
   }
   rodRest() {
     const R = this.rest;
-    _b.set(0.06, 1, 0.1).normalize();
+    // (POLE-512: the shed's wall is 0.4 m south of the rest spot and its eave reaches to 0.1 m of it, 2 m up. Leaning 0.1
+    //  toward the wall, the 3.2 m rod ran up through the eave, its last 1.15 m over the roof (tests/pole512.mjs). It now
+    //  stands almost straight, 0.02 toward the wall: 6 cm clear of the eave's edge. ?pole512=old: as before)
+    _b.set(0.06, 1, POLE512_OLD ? 0.1 : 0.02).normalize();
     this.place(this.rod, _a.set(R.x, R.y, R.z), _b);
     this.line.visible = false; this.float.visible = false; this.fish.visible = false;
   }

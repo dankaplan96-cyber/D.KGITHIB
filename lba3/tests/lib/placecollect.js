@@ -24,16 +24,36 @@ function worldPart(W, part) {
     const X = e[0] * x + e[4] * y + e[8] * z + e[12], Y = e[1] * x + e[5] * y + e[9] * z + e[13], Z = e[2] * x + e[6] * y + e[10] * z + e[14];
     pts.push([r3(X), r3(Z)]); if (Y < y0) y0 = Y; if (Y > y1) y1 = Y;
   }
-  return [hull(pts), r3(y0), r3(y1)];
+  // (SIGNFACE-512: the part's pictured faces, their world normals on the ground plane: [[nx, nz], ...] at index 4)
+  const tn = part[7] ? textN(M.elements, part[7]) : null;
+  return tn ? [hull(pts), r3(y0), r3(y1), null, tn] : [hull(pts), r3(y0), r3(y1)];
 }
+// a frame's local normals through world matrix elements e: the upright and leaning ones (|ny| < 0.85: a lectern's map too), on the ground plane
+function textN(e, ns) {
+  const out = [];
+  for (const [x, y, z] of ns) { const X = e[0] * x + e[4] * y + e[8] * z, Y = e[1] * x + e[5] * y + e[9] * z, Z = e[2] * x + e[6] * y + e[10] * z, L = Math.hypot(X, Y, Z) || 1; if (Math.abs(Y / L) >= 0.85) continue; const h = Math.hypot(X, Z) || 1; out.push([r3(X / h), r3(Z / h)]); }
+  return out.length ? out : null;
+}
+PLACE.textN = textN;
 PLACE.collect = (ids) => {
   G.scene.updateMatrixWorld(true);
   const owner = new Map();
   for (const id of ids) { const R = G.rooms[id]; if (R?.group) owner.set(R.group, id); }
   // (outdoors: Citadel is the world's root; the regions are rooms with an outdoor flag)
   if (ids.includes('citadel') && G.world?.root) owner.set(G.world.root, 'citadel');
-  const roomOf = (o) => { for (let p = o; p; p = p.parent) if (owner.has(p)) return owner.get(p); return null; };
   const REC = globalThis.__PLACE_REC, out = {};
+  // (SIGNFACE-512, PLACE.recover set: a Kit's group a merge emptied and dropped (engine/merge.js mergeStatic: Citadel's
+  //  street dressing) is followed up the parents it had (placerec.js R.parents), and its world matrix made from theirs)
+  const up = (p) => p.parent || (PLACE.recover ? REC.parents?.get(p) : null);
+  const roomOf = (o) => { for (let p = o; p; p = up(p)) if (owner.has(p)) return owner.get(p); return null; };
+  const live = (o) => { for (let p = o; p; p = p.parent) if (owner.has(p)) return true; return false; };
+  const worldOf = (o) => {
+    if (!PLACE.recover || live(o)) return o.matrixWorld;
+    const chain = []; let p = o; while (p && !live(p)) { chain.push(p); p = up(p); }
+    const M = p ? p.matrixWorld.clone() : o.matrixWorld.clone().identity();
+    for (let i = chain.length - 1; i >= 0; i--) { chain[i].updateMatrix(); M.multiply(chain[i].matrix); }
+    return M;
+  };
   for (const id of ids) {
     const R = id === 'citadel' ? { center: { x: 0, z: 0 } } : G.rooms[id]; if (!R) continue;
     out[id] = { outdoor: id === 'citadel' || !!G.regions.centreOf(id)?.outdoor, c: [R.center?.x ?? 0, R.center?.z ?? 0], bounds: R.bounds || null, spawn: R.spawn ? [R.spawn.x, R.spawn.z] : null,
@@ -44,7 +64,7 @@ PLACE.collect = (ids) => {
   for (const f of REC.frames) {
     if (!f.n) continue;
     const id = roomOf(f.kit.group); if (!id) continue;
-    const W0 = f.kit.group.matrixWorld, W = W0.clone().multiply(f.M), e = W.elements;
+    const W0 = worldOf(f.kit.group), W = W0.clone().multiply(f.M), e = W.elements;
     const pos = [r3(e[12]), r3(e[13]), r3(e[14])];
     const fl = Math.hypot(e[8], e[10]) || 1, rl = Math.hypot(e[0], e[2]) || 1;
     const lb = f.box.map(r3);
@@ -58,7 +78,7 @@ PLACE.collect = (ids) => {
     out[id].frames.push({ i: f.i, p: f.parent ? f.parent.i : -1, src, n: f.n, lb, pos, fwd: [r3(e[8] / fl), r3(e[10] / fl)], right: [r3(e[0] / rl), r3(e[2] / rl)], mid: [r3(cx), r3(cz)], g: Number.isFinite(g) ? r3(g) : null,
       parts: f.parts.map((p) => worldPart(W0, p)) });
   }
-  for (const [kit, part] of REC.loose) { const id = roomOf(kit.group); if (id) out[id].loose.push(worldPart(kit.group.matrixWorld, part)); }
+  for (const [kit, part] of REC.loose) { const id = roomOf(kit.group); if (id) out[id].loose.push(worldPart(worldOf(kit.group), part)); }
   for (const id of ids) {
     const R = G.rooms[id]; if (!R?.group || out[id].outdoor) continue;
     R.group.traverse((o) => { if (o.isMesh && o.geometry?.type === 'BoxGeometry' && !REC.geos.has(o.geometry) && !o.isInstancedMesh && !o.isSkinnedMesh) { const mm = [].concat(o.material)[0]; if (mm && (mm.visible === false || mm.colorWrite === false || (mm.transparent && mm.opacity < 0.05))) return; const b = o.geometry.parameters; const g = o.parent.matrixWorld.clone().multiply(o.matrix); out[id].loose.push(worldPart(new o.matrix.constructor(), [g, -b.width / 2, -b.height / 2, -b.depth / 2, b.width / 2, b.height / 2, b.depth / 2])); } });
