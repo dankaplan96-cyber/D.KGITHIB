@@ -44,6 +44,16 @@ export const WALL_SHUT = 0.1, WALL_OPEN = 0.9;
 export const WATER_FLOOR = -0.35; // deeper than this counts as sea (blocked)
 export const MAX_SLOPE = 1.1;     // steepest walkable terrain (rise / run)
 export const BLOCK_LOW = 0.12;   // a `block` collider lower than this over the feet is stepped over (it is under them)
+export const STAND_SLOPE = MAX_SLOPE * 1.35;   // steepest terrain he stands on (steeper: he slides, steepAt)
+// FALL-613 (FEEDBACK-REGISTRY row 195; on by default, `?fall613=old` as before): on the ground, a drop is snapped to only
+// where it is ground he walks down (fall(), _offFace): the same at any frame rate
+export const FALL613 = typeof location === 'undefined' || !/[?&]fall613=old\b/.test(location.search);
+const FALL_EPS = 0.02;            // m: a drop this small is never a fall (FALL-613)
+// FALL-613: steepest face a slide (Hero.slideStep: on ground too steep to stand on) keeps to, as a slope (rise / run;
+// 2.5 ≈ 68°). Not the walker's rule: a slide is a ground state of its own, and faces of slope 1.5-2.5 slid down on the
+// ground at 60 and at 30 fps before. Steeper, he leaves the face and falls (the shore bank, row 195). Set it to
+// STAND_SLOPE for the walker's rule on a slide too (every touch of a slide face is then a short fall)
+export const SLIDE_SLOPE = 2.5;
 const LIP = 0.15;                 // the most a bank's lip may stand over a bridge's end plank to be covered (bridgeTreads)
 
 const NONE = Object.freeze([]);   // (PERF-CPU: near()'s answer for an empty cell)
@@ -590,7 +600,7 @@ export class Physics {
 
   // Standing on bare terrain steeper than walkable? Returns the downhill direction (actors slide and can't
   // jump from there — otherwise a cliff can be climbed by hopping from one steep landing to the next).
-  steepAt(x, z, y = Infinity, limit = MAX_SLOPE * 1.35) {
+  steepAt(x, z, y = Infinity, limit = STAND_SLOPE) {
     this._ground(x, z, y); if (this._brick) return null;
     const e = 0.25, H = (a, b) => this.terrain.heightAt(a, b);
     const gx = (H(x + e, z) - H(x - e, z)) / (2 * e), gz = (H(x, z + e) - H(x, z - e)) / (2 * e);
@@ -742,12 +752,12 @@ export class Physics {
   // hero's jump, actors.js JUMP — else GRAVITY)
   fall(actor, dt) {
     const p = actor.pos;
-    const g = this.groundAt(p.x, p.z, p.y);
+    const g = this.groundAt(p.x, p.z, p.y), brick = this._brick;
     actor.groundY = g;
     if (actor.onGround) actor.airFrom = p.y;   // (WALL512: where the feet left the ground, above)
     if (actor.onGround) {
-      if (p.y - g > 0.6) { actor.onGround = false; actor.vy = 0; }
-      else { p.y = g; actor.vy = 0; return false; }
+      if (p.y - g > 0.6 || (FALL613 && this._offFace(actor, p, g, brick))) { actor.onGround = false; actor.vy = 0; actor._fall613 = null; }
+      else { p.y = g; actor.vy = 0; this._onFoot(actor, p, brick); return false; }
     }
     // FPS30: the fall as a 60 fps step makes it, at any step: 60's step (vy -= g·h; y += vy·h, h = 1/60) is the exact arc
     // of a take-off g/120 slower, so y += (vy − g·(dt + 1/60)/2)·dt is that arc exactly — identical to before at 60 fps,
@@ -760,9 +770,35 @@ export class Physics {
       const impact = actor.vy;
       actor.vy = 0;
       actor.onGround = true;
+      this._onFoot(actor, p, brick);
       return impact;
     }
     return false;
+  }
+
+  // FALL-613: where the feet last stood on the ground (fall()'s own record; any other placement leaves it behind, and a
+  // record far away reads as a placement: the drop is then taken as before)
+  _onFoot(actor, p, brick) {
+    if (!FALL613) return;
+    const f = (actor._fall613 ||= { x: 0, z: 0, brick: false });
+    f.x = p.x; f.z = p.z; f.brick = brick;
+  }
+
+  // FALL-613: is the drop under the feet more than ground he walks down? A drop of up to 0.6 m was taken in one frame
+  // whatever the slope, so a face steeper than he can stand on was walked down at 60 fps (up to 0.47 m a frame: 0.08 m
+  // across a face of slope ~6, the Desert's shore bank) and fallen down at 30 (row 195). Now it is the walk's own rule,
+  // per metre crossed, at any frame rate: a brick under the feet, now or where they last stood, is a step (as before,
+  // up to 0.6 m); bare ground is walked down where it is no steeper than he stands on (steepAt's MAX_SLOPE·1.35, per
+  // metre crossed since the feet last stood; in a slide, SLIDE_SLOPE), or where it ends on ground he can stand on (a crease, a terrain step: as
+  // before). Otherwise the feet leave the ground and he falls, as at 30 fps. Asked only for a drop steeper than that
+  // (steepAt: 4 heights, a few times on a slope's way down; never on level ground or a stair).
+  _offFace(actor, p, g, brick) {
+    const drop = p.y - g, f = actor._fall613;
+    if (drop <= FALL_EPS || brick || !f || f.brick) return false;
+    const run = Math.hypot(p.x - f.x, p.z - f.z);
+    if (run > 1.5) return false;   // (placed, not walked: the drop as before)
+    if (drop <= run * (actor.sliding ? SLIDE_SLOPE : STAND_SLOPE) + FALL_EPS) return false;
+    return !!this.steepAt(p.x, p.z, p.y);
   }
 
   // Line of sight that stops `margin` metres short of b (for targets mounted on, or inside, a collider)
