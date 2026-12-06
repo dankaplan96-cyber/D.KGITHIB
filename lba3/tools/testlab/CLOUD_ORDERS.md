@@ -1705,29 +1705,49 @@ switch, PEOPLES guard) and ORDER-118's gameplay; you do not.
 Next, **122** (123 withdrawn). Blender only: no measurements, no benchmarks, and never while the user is
 playing on the machine.
 
-### ORDER-122: Principal Island's props and its tavern keeper (#68, stage 2's kit; still off by default)
-The plan: `docs/lba-maturity/PRINCIPAL-68-PLAN.he.md` ("האומנות" and "האנשים"). The cloud is building stage 1 (the houses,
-the pier, the library and the HQ shells from Citadel's kit); you build the pieces that stage 2 will place. **Do not place
-anything in the island's layout** (`src/game/principal68.js`) and do not touch the houses: export the pieces and show them.
-- **The library inside:** a full bookshelf (two widths), a reading table with a lamp and open books, a reading chair, a
-  ladder for the high shelves, a bedroll and a blanket pile (from chapter 8, families sleep there), a card catalogue chest.
-- **The tavern:** a bar counter with bottles behind it, a round table with stools, a hearth with a pot, a barrel tap.
-- **The pier:** a rowing boat and a small sailing boat (static), a net rack, a life ring on a post, crates and a fish stall
-  with its awning, the harbour office's painted door (a door leaf only).
-- **The HQ (Funfrock's, dark and locked):** an iron gate (two leaves and its posts), a stretch of fence, the chimney's pipe
-  run, a sealed hatch. The pressure-valve panel for the inner room: three valves and three gauges on one board (the
-  puzzle's art; the cloud wires it).
-- **The tavern keeper** (the plan's third new person; Merrow and Brannoc came in ORDER-119): an existing people's body (a
-  Quetch or a Grobo, your call), an apron, rolled sleeves, a cloth over the shoulder; the cast's level, as ORDER-121
-  (faces that act, ball hands per HANDS-292, at most 3,900 triangles, loaded on demand with the island's people).
+### The split (the user, 6.12: "divide the work between you and the local agent so there is no overlap: he does everything to do with Blender locally, characters above all")
+- **The local agent (Blender):** every model made or changed in Blender: characters first (bodies, clothes, faces and
+  their expressions, hands, weights, the characters' own props), then props and pieces of the world built in Blender.
+  The exports, turntables, pose strips and expression sheets that show them.
+- **The cloud (code):** placing and wiring everything in the game (the cast tables, rounds, switches, the islands' and
+  towns' layouts built from the existing kit), story and text, tests, fixes from the testers, the releases.
+- **No overlap:** the cloud does not model, re-mesh or re-weight characters, and builds no new geometry for something
+  ordered from you; it places existing pieces as stand-ins until yours arrive, and swaps them in after the user's
+  approval. You do not edit the game's code beyond a model's LOOKS entry, its loader list and its expressions (rig.js
+  VERSIONS for your own characters); if a test the cloud runs fails on your model (as face-attach did for Baldino's
+  pleased face, 6.12: the cloud softened it to smile 0.85, wide 1.0), the cloud tells you here and you fix it in the model.
+- Each side writes what it is doing here before it starts, so the other knows.
 
-**Rules:** the props in the Citadel kit's language (`props117.js` and ORDER-117's pieces are the model); one material per
-kind (wood, stone, metal, cloth) and vertex colours with the soft AO, so the cloud can merge them into a few batches;
-each piece small: under 600 triangles (a shelf with its books under 900; a boat under 800); colliders as boxes in the
-export's userData, as `props117.js` reads them.
-**Report** `docs/lba-maturity/P68-KIT-122.md`: a contact sheet of every piece at the same scale beside Twinsen; the tavern
-keeper in front, side and three-quarter views, his five faces, and a strip of poses; triangles per piece.
+### ORDER-122: Principal Island: characters first, then its kit (#68; still off by default)
+The plan: `docs/lba-maturity/PRINCIPAL-68-PLAN.he.md` ("האנשים" and "האומנות"). The cloud is building the island's stages
+(stage 1, the houses, merged; stage 2, the streets, gardens, rooms and night, under way with the existing Citadel props
+as stand-ins). **Do not place anything in the island's layout** (`src/game/principal68*.js`): export and show.
+
+**A. Characters (first), at the level of ORDER-121** (faces that act on the five emotions, ball hands per HANDS-292, the
+wrist and neck joined, weights that hold in every animation, at most 3,900 triangles, loaded on demand with the island's
+people, a LOOKS entry each):
+1. **The tavern keeper** (the plan's third new person; Merrow and Brannoc came in ORDER-119): an existing people's body
+   (a Quetch or a Grobo, your call), an apron, rolled sleeves, a cloth over the shoulder.
+2. **Brannoc's apprentice** (from chapter 11, the plan's table): young, a leather apron too small for him, a key on a cord.
+3. **The ferry captain:** weathered, a cap and a heavy coat, a coil of rope at the belt.
+4. Then, from the plan's 18-20 people, any that read as the same body in another colour beside each other on the island
+   (the cloud will list them here after stage 3's first pictures); until then, none.
+
+**B. The kit (after A):**
+- **The library inside:** a full bookshelf (two widths), a reading table with a lamp and open books, a reading chair, a
+  ladder for the high shelves, a bedroll and a blanket pile, a card catalogue chest.
+- **The tavern:** a bar counter with bottles behind it, a round table with stools, a hearth with a pot, a barrel tap.
+- **The pier:** a rowing boat and a small sailing boat (static), a net rack, a life ring on a post, a fish stall with its
+  awning, the harbour office's painted door (a door leaf only).
+- **The HQ:** an iron gate (two leaves and posts), the chimney's pipe run, a sealed hatch, and the pressure-valve panel
+  for the inner room (three valves and three gauges on one board; the cloud wires the puzzle).
+Rules for the kit: the Citadel kit's language (`props117.js` and ORDER-117 are the model); one material per kind and
+vertex colours with the soft AO, so the cloud can merge them; under 600 triangles a piece (a shelf with books under 900,
+a boat under 800); colliders as boxes in the export's userData, as `props117.js` reads them.
+
+**Report** `docs/lba-maturity/P68-KIT-122.md`: each character in front, side and three-quarter views, the five faces and a
+pose strip, beside Twinsen at the same scale; a contact sheet of the kit beside Twinsen; triangles per model.
 
 ### ORDER-123: withdrawn (the user, 6.12: "no need for recording"): no trailer cut for now.
 
-**Paste line for the user:** "תעשה git pull ובצע את הוראה 122 מ־CLOUD_ORDERS.md (עבודת בלנדר בלבד). אל תריץ מדידות, ולא כשאני משחק במחשב."
+**Paste line for the user:** "תעשה git pull, קרא את \"The split\" ובצע את הוראה 122 מ־CLOUD_ORDERS.md: קודם הדמויות, אחר כך החפצים (עבודת בלנדר בלבד). אל תריץ מדידות, ולא כשאני משחק במחשב."
