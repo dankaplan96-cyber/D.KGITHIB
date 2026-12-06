@@ -17,6 +17,7 @@ import { STUCK282_OLD } from '../engine/physics.js';
 import { signCol } from './signcol.js';   // (WORLD-SENSE P229)
 import { PLACE325_OLD } from './place325.js';   // (PLACE-325: the Bug St. sign at the garden path's edge)
 import { P117, geo117, tint117 } from './props117.js';   // (ORDER-117: the yard's props rebuilt in Blender; ?props117=old: before)
+import { STALL_OUT612 } from './px612.js';   // (PX-612 #5: Pippa's stall out past the project's tape ring round the well)
 import { AWNING317, KNOB_IN, knobGeo, ringGeo, rodGeo, capH, capGeo, blockGeo, site } from './fittings.js';   // (AWNING-317: the poles' and posts' fittings)
 const AWNING304_OLD = typeof location !== 'undefined' && /[?&]awning304=old\b/.test(location.search);   // (AWNING-304: the awnings' corner poles, below)
 
@@ -618,8 +619,12 @@ export function buildTown(scene, W) {
   setWellWater(false);   // (the story sets it: story/prologue.js applyFlags, chapter1.js when the water returns)
 
   // Pippa's fruit stall at the edge of the square, facing the well
+  // (PX-612 #5: 1.3 m further out along its own line, toward the plaza's edge (its back 20 cm inside the plaza's top at
+  //  r 8.85): from chapter 8 the project's tape ring round the well stands at 5.6 m, and Pippa, 1.6 m before the stall's
+  //  middle, stood at 5.2 m, inside it; now at 6.5 m, the ring between her and the well. ?px612=old: as before)
   {
-    const sx = -47.5, sz = 0, sry = Math.atan2(V.x - sx, V.z - sz), g = H(sx, sz);
+    const sx0 = -47.5, sz0 = 0, so = Math.hypot(sx0 - V.x, sz0 - V.z);
+    const sx = sx0 + (sx0 - V.x) / so * STALL_OUT612, sz = sz0 + (sz0 - V.z) / so * STALL_OUT612, sry = Math.atan2(V.x - sx, V.z - sz), g = H(sx, sz);
     const st = new THREE.Group(); st.position.set(sx, g, sz); st.rotation.y = sry; scene.add(st);
     const wood = texMat('wood', 1, 1, '#b07848');
     put(st, new THREE.BoxGeometry(3, 0.95, 1.1), wood, 0, 0.47, 0);

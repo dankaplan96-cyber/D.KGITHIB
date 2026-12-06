@@ -41,6 +41,7 @@ import { routeDist, keshClear } from './keshlife.js';
 import { zlClear } from './zeelife.js';
 import { flatKeep } from './citadel-layout.js';
 import { PLACE325, GOODS_REACH, wallNear, shutToWall, isFace } from './place325.js';   // (PLACE-325: a new piece by a wall or a group)
+import { PIPPA_AT612 } from './px612.js';   // (PX-612 #5: Pippa's place with her stall moved out)
 
 const ANY = ['money', 'life', 'magic'];   // the original's Info0 112 (16 money + 32 life + 64 magic)
 // Citadel, in our frame (the original's place + world.js LAYOUT); n is the original's Info1 (a coin worth n kashes)
@@ -194,7 +195,7 @@ function openInto(B, kind, fp, x, y, z, ry, opts) {
 }
 
 // Citadel's NPC places (as citydress.js keeps them clear) and the crystals (main.js crystalSpots)
-const NPC_SPOTS = [[-39.6, -2.4], [-40.8, -1.1], [-46.2, -0.9], [-118, 45.2], [-49, 4], [-47.7, 4], [-35.5, -11.5], [-40, 6], [-34, -7.5], [-50, 30], [-30, 45], [-60, 55], [-29.3, 75.3]];
+const NPC_SPOTS = [[-39.6, -2.4], [-40.8, -1.1], PIPPA_AT612, [-118, 45.2], [-49, 4], [-47.7, 4], [-35.5, -11.5], [-40, 6], [-34, -7.5], [-50, 30], [-30, 45], [-60, 55], [-29.3, 75.3]];
 const CRYSTALS = [[-113, 85], [-28, 40], [-45, -84], [-91, -60]];
 
 // is there room for a piece of radius r at (x, z), and somewhere beside it to stand and hop?
