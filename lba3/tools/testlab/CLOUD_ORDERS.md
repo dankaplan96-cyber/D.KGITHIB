@@ -2017,3 +2017,34 @@ The cloud then gives the new Sups to more residents across Twinsun and Zeelich, 
 Push `local/order-143` as soon as it is done, then go on to 138.
 
 **Paste line for the user:** "תעשה git pull. בצע קודם את הוראה 143 מ־CLOUD_ORDERS.md (הסאפים, האנשים עם הראש המשולש): לשפר את השניים הקיימים ולבנות שישה חדשים. אחר כך 138 עד 142. רק עבודת בלנדר: בלי מדידות, ולא כשאני משחק במחשב."
+
+### ORDER-143, corrected (the user, 6.12, with a reference picture: "these are the Sups")
+The user means the Sups as the players know them. Build them that way, as original models (no LBA files):
+- **bald**, with no hair at all;
+- a **long head shaped as an inverted triangle**: wide and high at the crown, tapering down to a long pointed chin;
+- the head **large for the body**, about a third of the height;
+- a **small, narrow body**: thin shoulders and limbs;
+- smooth skin, pale or greenish, with no ridge. Small ears close to the head, not the elf ears of today's `ztri`;
+- clothes from the city: a suit, a shirt and tie, a long coat; some in Zeelich's robes.
+
+So in 143:
+1. `ztri1` and `ztri2` become Sups like this. Keep their ids, so the residents who wear them become Sups.
+2. Make the six new ones to the same design. `ztri3`, `ztri4` and `ztri6` from the list above stay (two women and a child,
+   their hair dropped: the women are told apart by their face, clothes and earrings, or a headscarf). Make **two children,
+   not one**: add `ztri9`, a girl.
+3. The faces have the five emotions. The large head must still turn and nod well, and the neck must hold it in every animation.
+
+### ORDER-144: women and children for every people (Blender; after 143)
+The user, 6.12: "more kinds of people, women and children too, throughout the game; you can swap characters so there is
+balance". First, a survey from `LOOKS` and a look at each model: for each people, how many looks are men, women and
+children. The peoples are Quetch, Rabbibunny, Grobo, Sphero, Esmer, Mosquibee, Wannie, Sup, and Ballastra's canal, arch and
+reed people. Then, for every people that has fewer than **three women and two children**, build what is missing:
+- each one its own person: a face, clothes and a build of its own, within the people's look;
+- at most 3,900 triangles; the same rig and bones as the cast's;
+- `tests/faces.mjs` and `tests/face-attach.mjs` PASS.
+
+The cloud then swaps them in for some of the residents who are no one in particular, so that every place has men, women and
+children of several peoples. **Report** `docs/lba-maturity/PEOPLES-144.md`: the survey table, then each new look front and
+three-quarter beside Twinsen, with a contact sheet per people.
+
+**Paste line for the user (instead of the one above):** "תעשה git pull. בצע קודם את הוראה 143 (הסאפים, כמו בתמונה: קירחים, ראש משולש הפוך וגדול, גוף קטן וצר) ואחריה את 144 (נשים וילדים לכל עם). אחר כך 138 עד 142. רק עבודת בלנדר: בלי מדידות, ולא כשאני משחק במחשב."
