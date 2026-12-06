@@ -231,17 +231,22 @@ export class Dig extends ChapterBase {
   }
   // PX-613C #10 (PX-AUDIT-612, chapter 4: at Listen the play camera kept the gearbox out of frame, behind the water tank
   // and a palm's fronds): a short camera beat looks at the three gears from the open ground west of the tower, where the
-  // gearbox faces (the palm there is already left out, desert.js ADV-2), off to the side of the row away from him so he
-  // does not stand in front of them, and a gust comes while it holds. Only a camera beat (revealcam.js): the line, input,
+  // gearbox faces (the palm there is already left out, desert.js ADV-2), off to the south of the row (north when he
+  // stands in that line), and a gust comes while it holds. Only a camera beat (revealcam.js): the line, input,
   // pause and the hand-back are as for every beat; off under ?nocine and the tests' fixed stepping. Returns it, or null.
   listenBeat(pump) {
     const g = this.game, G = pump?.gears;
     if (!G || G.length < 3) return null;
-    // (out west of the row and off to the side away from him, so he stands at the frame's edge, the gears clear)
+    // (out west of the row and off to one side, so the gears stand clear)
     // (the other side if that spot is inside something solid)
     const mid = G[1], at = (sd) => { const x = mid.x - 3.9, z = mid.z + sd * 3.0; return { x, z, y: Math.max(mid.y + 0.8, (g.physics?.groundAt(x, z) ?? -Infinity) + 1.1) }; };
-    let sd = g.hero.pos.z > mid.z ? -1 : 1, c = at(sd);
-    if (solidAt(g, c.x, c.y, c.z)) c = at((sd = -sd));
+    // (the south side first: open sand, no palm in the frame; the north side when he stands in that line or it is solid)
+    const h = g.hero.pos, inLine = (c) => {
+      const dx = mid.x - c.x, dz = mid.z - c.z, L2 = dx * dx + dz * dz, t = ((h.x - c.x) * dx + (h.z - c.z) * dz) / L2;
+      return t > 0 && t < 1 && Math.hypot(h.x - c.x - dx * t, h.z - c.z - dz * t) < 0.8;
+    };
+    let c = at(-1);
+    if (inLine(c) || solidAt(g, c.x, c.y, c.z)) c = at(1);
     const { x, y, z } = c;
     const beat = revealBeat(g, { in: 0.7 });
     if (!beat) return null;

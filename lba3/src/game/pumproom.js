@@ -305,10 +305,10 @@ export function buildPumpRoom(scene, physics) {
     stairs.userData.base = 2.0; stairs.distance = 4.0; bulk.userData.base = 5.2;
     // (PX-613C #14, PX-AUDIT-612: the front half of the floor, between the door, the bench's lamp and the work lamp, lay
     //  nearly black from the play camera. The stairs' cool daylight and the hanging lamp's pool reach further across it,
-    //  and a dim, wide bounce (no lamp of its own: it is the lamps' light off the walls, high under the lane, no pool on
-    //  the floor) fills the front. Point lights cast no shadow here; the light pool's size is fixed (lightpool.js), and
+    //  and a soft, wide bounce (no lamp of its own: it is the lamps' light off the walls, 2.2 m over the floor's front,
+    //  warm and low) fills the front. Point lights cast no shadow here; the light pool's size is fixed (lightpool.js), and
     //  with five lamps the room still fits Balanced's six: no light is added to any shader. ?pumpfill613c=old)
-    if (PUMPFILL613C) { stairs.userData.base = 3.0; stairs.distance = 7.0; hang.distance = 7.5; B.light('#c9b9a2', 2.4, 7.5, -1.2, 3.3, 2.4); }
+    if (PUMPFILL613C) { stairs.userData.base = 3.0; stairs.distance = 7.0; hang.distance = 7.5; B.light('#c9b9a2', 3.0, 7.5, -1.2, 2.2, 2.4); }
     // the fitters' work lamp on its stand by the pump, a caged bulb on a pole over three feet: the
     // booster pump stands out in the room, away from the wall lamps, and its plate and gauge face this way
     // (at its south-west corner: on Low the lamp's flat pool, 1.5 m round, stays on the floor; the plate and the gauge face it)

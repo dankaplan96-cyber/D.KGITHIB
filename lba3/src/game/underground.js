@@ -1393,7 +1393,7 @@ function buildGallery(scene, physics) {
     //  between the play camera and him. Every pillar's body now clears while the line from the camera to his chest passes
     //  through it (its heart, its light and its collider stay); with nothing in the way it is opaque, as before. The test is two
     //  rays against the pillar's own meshes ten times a second (pillarHides). ?gallery613c=old)
-    if (GALLERY613C) { body.transparent = true; pl.fade = 1; pl.meshes = g.children.filter((o) => o.isMesh && o.material === body); pl.hid = false; pl.ht = 0; }
+    if (GALLERY613C) { body.transparent = true; pl.fade = 1; pl.meshes = g.children.filter((o) => o.isMesh && o.material === body); pl.hid = false; pl.ht = 0; pl.own = !!p.face; }
     R.pillars.push(pl);
     R.ballTargets.push({ ...B.world(hx, hz), y: hy, r: 1.0, pillar: i, ...(p.face ? { node: NO_AIM } : {}) });
   });
@@ -1521,7 +1521,10 @@ function buildGallery(scene, physics) {
       if (p.fade != null) {
         const h = globalThis.game?.hero?.pos;
         if (GALLERY613C && h && (p.ht -= dt) <= 0) { p.ht = PH_EVERY; p.hid = pillarHides(p, h, globalThis.game?.camera?.position); }
-        const inFront = h && (GALLERY613C ? p.hid : (p.x + p.z) - (h.x + h.z) > 1.0 * Math.SQRT2 && h.y > DY - 1.5);
+        // (the third pillar keeps its own STUCK-251c rule too: glass while he is up on the stones' level behind it, so it
+        //  never covers the stone he jumps to; the rays add the floor and the other two pillars)
+        const diag = h && (p.x + p.z) - (h.x + h.z) > 1.0 * Math.SQRT2 && h.y > DY - 1.5;
+        const inFront = h && (GALLERY613C ? p.hid || (p.own && diag) : diag);
         p.fade += ((inFront ? 0.3 : 1) - p.fade) * Math.min(1, dt * 4);
         p.body.opacity = p.fade; p.body.depthWrite = p.fade > 0.95;
       }

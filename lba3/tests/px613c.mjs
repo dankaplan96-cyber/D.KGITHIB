@@ -199,12 +199,18 @@ if (run(3)) {
   // every stepping stone, up
   const stones = await ev(() => game.room.colliders.filter((c) => c.type === 'cyl' && c.enabled && Math.abs(c.top - 2.98) < 0.1 && c.r > 0.8 && c.r < 0.9).map((c) => [+(c.x - __o.x).toFixed(2), +(c.z - __o.z).toFixed(2), c.top]));
   const onStones = [];
-  for (const [x, z, top] of stones) onStones.push(await ev(([x, z, top]) => { __put(x, top, z); return { at: [x, z], seen: __seen() }; }, [x, z, top]));
+  for (const [x, z, top] of stones) onStones.push(await ev(([x, z, top]) => { __put(x, top, z);
+    // (the third pillar's own STUCK-251c rule: glass while he is up on the stones behind it from the camera)
+    const G = game, h = G.hero.pos, P2 = G.room.pillars[2];
+    return { at: [x, z], seen: __seen(), diag: (P2.x + P2.z) - (h.x + h.z) > Math.SQRT2 && h.y > 1.5, fade2: +P2.fade.toFixed(2) }; }, [x, z, top]));
   // the chasm floor behind the pillars (the audit's spot behind the middle pillar first)
   const floor = [];
   for (const [x, z] of [[0.3, -8.8], [-1.5, -5.5], [1.5, -8.0]]) {
     floor.push(await ev(([x, z]) => { __put(x, -0.3, z); return { at: [x, z], seen: __seen(), fade: game.room.pillars.map((p) => +(p.fade ?? 1).toFixed(2)) }; }, [x, z]));
-    if (x === 0.3) await cap('3-gallery-chasm-floor');
+    if (x === 0.3) {
+      await cap('3-gallery-chasm-floor');
+      floor[0].calls = await ev(() => { const G = game; G.renderer.render(); return G.renderer.renderer.info.render.calls; });   // (draw calls of that frame, reported)
+    }
   }
   const clear = (s) => s.seen.filter((v) => v === 'clear').length >= 2;
   await ev(() => { __put(-4.5, 2.98, 4.8); game.hero.angle = 0.6; game.step(0.5); });
@@ -215,6 +221,7 @@ if (run(3)) {
   } else {
     checkVisual('#3 he is seen from the camera on every stepping stone', stones.length >= 9 && onStones.every(clear), { n: stones.length, onStones });
     checkVisual('#3 he is seen from the camera on the chasm floor behind the pillars', floor.every(clear), floor);
+    checkVisual('#3 the third pillar is glass while he stands on a stone behind it (STUCK-251c kept)', onStones.filter((o) => o.diag).length > 0 && onStones.every((o) => !o.diag || o.fade2 < 0.5), onStones.map((o) => [o.at, o.diag, o.fade2]));
     check('#3 off the top of the ledge stair west or south-west, toward the shelf\'s corner, he stays up on the shelf', walks.every((w) => w.low > 2.8), walks);
     check('#3 the climb from the chasm floor ends up on the start shelf', Math.abs(climb.end[1] - 2.98) < 0.3, climb);
     check('#3 the chasm floor between the first stone, up, and the landing is open: he walks out east', pocket.end[0] > -2, pocket);

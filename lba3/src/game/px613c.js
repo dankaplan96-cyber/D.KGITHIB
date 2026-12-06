@@ -22,7 +22,7 @@ export const CONT613C = typeof location === 'undefined' || !/[?&]cont613c=old\b/
 //                      repeated listen varies its line (story/dig.js).
 export const LISTEN613C = typeof location === 'undefined' || !/[?&]listen613c=old\b/.test(location.search);
 //   ?pumpfill613c=old  Chapter 2, the lane's pump room: the front half of the floor lay nearly black. The stairs' daylight
-//                      and the workshop's hanging lamp reach further across it and a dim, wide bounce high over the
+//                      and the workshop's hanging lamp reach further across it and a soft, wide bounce 2.2 m over the
 //                      front fills it (a lamp marker of the fixed light pool: no shadow, no light added to the shaders;
 //                      five lamps fit Balanced's six), pumproom.js.
 export const PUMPFILL613C = typeof location === 'undefined' || !/[?&]pumpfill613c=old\b/.test(location.search);
