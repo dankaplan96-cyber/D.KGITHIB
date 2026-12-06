@@ -153,7 +153,7 @@ async function region(Rg, old) {
       hands.bad = hands.bad.slice(0, 8);
     }
     // the area's own triangles and materials: every mesh under its root but the draw batches' (no view in it)
-    const root = G.rooms[Rg.room]?.group || G.scene.children.find((o) => o.name === Rg.room);
+    const root = Rg.room === 'citadel' ? G.world?.root : G.rooms[Rg.room]?.group || G.scene.children.find((o) => o.name === Rg.room);
     const area = { tris: 0, meshes: 0, mats: 0 };
     if (root) { const ms = new Set(); root.traverse((o) => { if (!o.isMesh || o.name === 'drawBatch' || o.parent?.name === 'drawBatch' || o.name === 'hand613') return; const g = o.geometry; area.tris += (g.index ? g.index.count : g.attributes.position.count) / 3 * (o.isInstancedMesh ? o.count : 1); area.meshes++; ms.add(o.material?.uuid); }); area.tris = Math.round(area.tris); area.mats = ms.size; area.root = root.name; }
     return { area, hands, stats: JSON.parse(JSON.stringify(M.STATS613)), cols: { n: plainK.length, hash: h, list: plainK, signs: signK.length, signList: signK }, rows,
