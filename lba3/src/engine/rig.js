@@ -94,7 +94,7 @@ const VERSIONS = {
   //  mouth: bigger nods, tilts and bows, the mouth's curve and width
   baldino: {
     attentive: { nod: -0.1, tilt: 0.16, wide: 0.95, smile: 0.1 },
-    pleased: { smile: 1, wide: 1.15, nod: -0.1, tilt: 0.14 },
+    pleased: { smile: 0.85, wide: 1.0, nod: -0.1, tilt: 0.14 },   // (smile 1, wide 1.15: his mouth sank 41 % into the head under the open o of a talk; face-attach F1)
     amused: { smile: 0.85, skew: 0.4, tilt: 0.22, nod: 0.04 },
     concerned: { smile: -1, nod: 0.24, bow: 0.12, tilt: -0.08 },
     surprised: { up: 1, wide: 0.75, smile: 0, nod: -0.25, bow: -0.12 },

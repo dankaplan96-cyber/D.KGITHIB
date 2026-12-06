@@ -1691,3 +1691,53 @@ the reed people in the Water Gardens), behind a switch, and add both to the PEOP
 - triangles per model.
 
 **Paste line for the user:** "תעשה git pull ובצע את הוראה 121 מ־CLOUD_ORDERS.md (שני העמים החדשים של בליסטרה, עבודת בלנדר). אל תריץ מדידות, ולא כשאני משחק במחשב."
+
+## 6.12.2026: merged and approved (the user, 6.12: "take everything the local agent did, it is all approved, and give it follow-up tasks")
+
+Merged into `ccr-c1c2c4b9-dep6ed` (6.12 morning): ORDER-118 (the slate islet's art, still behind `?dome209=1`), ORDER-119
+(Principal Island's people, `?people119=old`), R1.13 (tutor-targets), TRAILER-1, FACE-ACT-2 (Vesk's face in one piece,
+directed beats), FACE-CAST (the recurring cast's faces, the Grobos' trunk, ears and brows), ORDER-121 (the arch dwellers and
+the reed people). Two conflicts were resolved by hand: `rig.js` keeps `FACES.skeptical` lid 0.85 (a later fix on the branch)
+with FACE-ACT-2's `FACES.concerned`, and both the GROBO block and ORDER-121's ARCH/REED block; `skeletons.json` takes the new
+entries (p68*, arch1-3, reed1-3). The cloud wires ORDER-121's peoples into Ballastra (5-6 of the 17 people each, behind a
+switch, PEOPLES guard) and ORDER-118's gameplay; you do not.
+
+Next, **122 → 123**, in this order. Blender and recording only: no measurements, no benchmarks, and never while the user is
+playing on the machine.
+
+### ORDER-122: Principal Island's props and its tavern keeper (#68, stage 2's kit; still off by default)
+The plan: `docs/lba-maturity/PRINCIPAL-68-PLAN.he.md` ("האומנות" and "האנשים"). The cloud is building stage 1 (the houses,
+the pier, the library and the HQ shells from Citadel's kit); you build the pieces that stage 2 will place. **Do not place
+anything in the island's layout** (`src/game/principal68.js`) and do not touch the houses: export the pieces and show them.
+- **The library inside:** a full bookshelf (two widths), a reading table with a lamp and open books, a reading chair, a
+  ladder for the high shelves, a bedroll and a blanket pile (from chapter 8, families sleep there), a card catalogue chest.
+- **The tavern:** a bar counter with bottles behind it, a round table with stools, a hearth with a pot, a barrel tap.
+- **The pier:** a rowing boat and a small sailing boat (static), a net rack, a life ring on a post, crates and a fish stall
+  with its awning, the harbour office's painted door (a door leaf only).
+- **The HQ (Funfrock's, dark and locked):** an iron gate (two leaves and its posts), a stretch of fence, the chimney's pipe
+  run, a sealed hatch. The pressure-valve panel for the inner room: three valves and three gauges on one board (the
+  puzzle's art; the cloud wires it).
+- **The tavern keeper** (the plan's third new person; Merrow and Brannoc came in ORDER-119): an existing people's body (a
+  Quetch or a Grobo, your call), an apron, rolled sleeves, a cloth over the shoulder; the cast's level, as ORDER-121
+  (faces that act, ball hands per HANDS-292, at most 3,900 triangles, loaded on demand with the island's people).
+
+**Rules:** the props in the Citadel kit's language (`props117.js` and ORDER-117's pieces are the model); one material per
+kind (wood, stone, metal, cloth) and vertex colours with the soft AO, so the cloud can merge them into a few batches;
+each piece small: under 600 triangles (a shelf with its books under 900; a boat under 800); colliders as boxes in the
+export's userData, as `props117.js` reads them.
+**Report** `docs/lba-maturity/P68-KIT-122.md`: a contact sheet of every piece at the same scale beside Twinsen; the tavern
+keeper in front, side and three-quarter views, his five faces, and a strip of poses; triangles per piece.
+
+### ORDER-123: the trailer's second cut (TRAILER-2)
+From TRAILER-1 (`docs/lba-maturity/TRAILER-1.md`, `tools/trailer/`), on today's build:
+- **The name:** the title cards say **"LBA: The Awakening"** (the user's note of 3.12), not "LBA3".
+- **The faces and people:** re-shoot the talk shot after FACE-ACT-2 and FACE-CAST (Gilbert and Mira by the well, or Zoé:
+  a line where the face visibly acts), and add one shot of Citadel's streets with its residents of the other planet's
+  peoples (PEOPLES-512: a Mosquibee carter, a Wannie, a triangle-head).
+- **The user's rule stands:** pictures from chapters 1-2 only (Citadel, the home island, the well, the harbour, the
+  lighthouse, the weather). Nothing from Zeelich, the Desert, Ballastra or the islands.
+- Keep it 75-90 s, the game's own sound, subtitles as in TRAILER-1. The small copy (VP9, CRF 38) to
+  `captures/trailer/trailer-2-small.webm` (under 25 MB); the full-quality copy stays on the machine.
+**Report:** append "TRAILER-2" to `docs/lba-maturity/TRAILER-1.md`: the shot list with times, and 6 still frames in a sheet.
+
+**Paste line for the user:** "תעשה git pull ובצע את הוראות 122 ו־123 מ־CLOUD_ORDERS.md לפי הסדר (עבודת בלנדר והקלטה). אל תריץ מדידות, ולא כשאני משחק במחשב."
