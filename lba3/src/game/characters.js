@@ -292,6 +292,13 @@ export const LOOKS = {
     race: 'bunny', outfit: 'tunic', hem: 0.45, stoop: 0.12, fur: '#d8d0c8', furDark: '#a89c90', tunic: '#4a6a6a', tunicTrim: '#e8d8a8', belt: '#3a4a4a', pants: '#2a3a42', shoes: '#4a3a2a',
     eyes: '#2a2a3a', glasses: true, buttons: true, height: 0.84,
   },
+  // ORDER-122 (#68 stage 2, docs/lba-maturity/P68-KIT-122.md): Pember, the island's tavern keeper, a Grobo: a red shirt
+  // with the sleeves rolled, a long linen apron on the round body, a cloth over his left shoulder (cast_poly.py CAST
+  // p68Pember: apronG, towelG). Fetched only for the island with the others (story/p68.js loadPolys); not placed yet.
+  p68Pember: {
+    race: 'grobo', outfit: 'tunic', hem: 0.62, skin: '#a39cb0', tunic: '#8e3c30', tunicTrim: '#5e2820', belt: '#4a3424', pants: '#4c4a3e', shoes: '#a39cb0',
+    eyes: '#2a2a2a', rolled: true, height: 1.0,
+  },
   // ---- LBA1's Spheros, back on Citadel (tools/blender/cast_poly.py build_sphero, after bodies 69 and 70)
   sphero1: {
     race: 'sphero', tunic: '#5b9f63', tunicTrim: '#4f8f57', skin: '#d3af87', hair: '#ef7b53', eyes: '#2787a7', brows: '#732717', shoes: '#1f4a27', armLen: 0.92,

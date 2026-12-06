@@ -150,7 +150,15 @@ const GROBO = {
   annoyed: { cross: 1.2, lid: 0.66, nod: 0.05, tilt: -0.12 },
 };
 for (const g of ['doran', 'yorna', 'bram']) VERSIONS[g] = GROBO;
-const TRUNK_FACE = new Set(['doran', 'yorna', 'bram']);
+// ORDER-122: Pember, Principal Island's tavern keeper, a Grobo who has heard every story at his bar: warmer than the
+// boatmen — the lids squeezed further and the head cocked when pleased or amused —, slow to annoy (less cross, more lid)
+VERSIONS.p68Pember = { ...GROBO,
+  pleased: { up: 0.6, lid: 0.7, nod: -0.12, tilt: 0.16 },
+  amused: { up: 0.55, lid: 0.6, tilt: 0.26, nod: 0.08 },
+  concerned: { up: 0.55, sad: 1.35, lid: 0.86, nod: 0.16, tilt: -0.16 },
+  annoyed: { cross: 0.95, lid: 0.64, nod: 0.08, tilt: -0.08 },
+};
+const TRUNK_FACE = new Set(['doran', 'yorna', 'bram', 'p68Pember']);
 // ORDER-121 (the user, 5.12 night: "add them the facial expressions"): Ballastra's two new peoples act in their own way.
 // The arch dwellers are calm and unhurried: their heavy lids carry the face — lowered further when pleased, amused or
 // annoyed, thrown open in surprise (their tell) —, the mouth restrained, the long head nodded less (it hid the face).
