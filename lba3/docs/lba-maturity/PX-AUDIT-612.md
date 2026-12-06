@@ -10,17 +10,17 @@ No blocker confirmed. Status column is updated as fixes land.
 | 3 | major | 15 | Crystal galleries: tall crystals hide Twinsen at the stepping stones; bot fell 2/2 and twice could not climb back to the start shelf | fade/cut away occluding crystals; forgiving obvious way back up | open |
 | 4 | major | 9 | Baldino speaks while absent (c9_bal_c1 and two platform lines, `council.js` 216, 287) | walk him in or route through balradio | FIXED (PX612): c9_bal_c1 over balradio while he is away; the council thread's lines (cnline.js) and chapter 3's sealed-shaft lines (chapter2.js) choose the radio by game.speakerHere, not `.present`. Row 152 |
 | 5 | major | 8 | Pippa's fruit stall inside the project's barrier tape (5.20 m from the well, ring 5.6 m, `evacuation.js` 92–103) | move the stall out or shrink the ring | FIXED (PX612): the stall and Pippa's place 1.3 m further out (Pippa 6.5 m from the well, outside the 5.6 m ring), in every chapter. Row 153 |
-| 6 | minor | 1 | Vesk's "The shell? What shell?" unanswered for two lines (strip exchange inserted, `chapter1.js` 353) | move strip exchange after c1_vesk_tour3 | open |
-| 7 | minor | 14 | Ilka's greeting comes after her pitch (`network.js` 491–493) | greeting first | open |
-| 8 | minor | 16 | Loading base-15 plays "Not now. The pylons first." unprompted (spawn on the exit, `chapter3.js` 124) | spawn off the exit | open |
+| 6 | minor | 1 | Vesk's "The shell? What shell?" unanswered for two lines (strip exchange inserted, `chapter1.js` 353) | move strip exchange after c1_vesk_tour3 | FIXED (text order, a8cdebba6): Vesk answers 'The shell? What shell?' at once |
+| 7 | minor | 14 | Ilka's greeting comes after her pitch (`network.js` 491–493) | greeting first | FIXED (fb2779052): Ilka greets Twinsen first at their first meeting |
+| 8 | minor | 16 | Loading base-15 plays "Not now. The pylons first." unprompted (spawn on the exit, `chapter3.js` 124) | spawn off the exit | NOT REPRODUCED at load (base-15 through Continue: no line in 8 s, the hero not in the core's exit); left open |
 | 9 | minor | 3, 9 | Continue at Zeelich Spaceport: camera jammed on Twinsen's back, NPC clipped | init camera before first frame | open |
 | 10 | minor | 4 | Wind-pump Listen spot: gears out of frame, fronds cover; repeat line identical ×3 | frame the gears, vary the repeat | open |
 | 11 | minor | 8 | Vesk's screen broadcast: absent speaker vesk (hidden) | screen/wire speaker id (veskwire) | FIXED (PX612): the broadcast is veskwire (the screen's voice, radio sound). Row 154 |
 | 12 | minor | 8, 14 | Very long lines: c8_vesk_1 (262 chars, 63 % of a 960×540 box), nw_bal_iso (240) | split | FIXED (text): c8_vesk_1 / c8_vesk_1b, nw_bal_iso / nw_bal_iso2; re-dub needed. Row 155 |
 | 13 | minor | 2 | Harbour: a pole splits the Doran two-shot | camera | open |
 | 14 | minor | 2 | Pump room: lower half nearly black | fill light | open |
-| 15 | minor | — | Way-star label "To The Hamalayi" (capital The) | lowercase in the label | open |
-| 16 | minor | 14 | Objective lists six bullets under "five stations" | fold the isolator line | open |
+| 15 | minor | — | Way-star label "To The Hamalayi" (capital The) | lowercase in the label | FIXED (507381301): 'To the Hamalayi' |
+| 16 | minor | 14 | Objective lists six bullets under "five stations" | fold the isolator line | FIXED (c6eaf1121): five stations under 'five stations' (Irsa's isolator a side note) |
 | 17 | minor | 8 | Pippa's "the stone business" assumes the optional ch1 Tim quest | line that stands alone | FIXED (text): c8_pippa_1b when the chapter 1 stones were not done (pr_stones unset). Row 156 |
 | 18 | pref | 11 | "Float Harbor" (US) beside British "harbour" everywhere else | "Float Harbour" | open |
 | 19 | low | 2, 8, 7, 12 | One-frame overlaps: Zoé at the tap, green townsperson in Gilbert's talk, Twinsen inside the telescope pedestal on load, Twinsen behind Fennick's counter | check | open |
