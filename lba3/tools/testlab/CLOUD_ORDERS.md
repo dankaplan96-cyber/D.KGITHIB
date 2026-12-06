@@ -1750,4 +1750,4 @@ pose strip, beside Twinsen at the same scale; a contact sheet of the kit beside 
 
 ### ORDER-123: withdrawn (the user, 6.12: "no need for recording"): no trailer cut for now.
 
-**Paste line for the user:** "תעשה git pull, קרא את \"The split\" ובצע את הוראה 122 מ־CLOUD_ORDERS.md: קודם הדמויות, אחר כך החפצים (עבודת בלנדר בלבד). אל תריץ מדידות, ולא כשאני משחק במחשב."
+**Paste line for the user:** "תעשה git pull, קרא את החלוקה (The split) ובצע את הוראה 122 מ־CLOUD_ORDERS.md: קודם הדמויות, אחר כך החפצים (עבודת בלנדר בלבד). אל תריץ מדידות, ולא כשאני משחק במחשב."
