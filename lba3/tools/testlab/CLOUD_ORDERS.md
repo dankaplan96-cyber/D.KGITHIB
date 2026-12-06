@@ -1980,3 +1980,40 @@ region, the ones that read as plain shapes. Many-copy pieces: half budget, and g
 repeat. Report `NATURE-142.md`.
 
 **Paste line for the user:** "תעשה git pull וקרא את The split. בצע מ־CLOUD_ORDERS.md את הוראות 138 עד 142 לפי הסדר: הרבה יותר חפצים, עם התקציב החדש לחפצים. כל אחת בענף משלה, דחוף כשמוכן ותמשיך בלי לחכות. רק עבודת בלנדר: בלי מדידות, ולא כשאני משחק במחשב."
+
+## 6.12.2026, night: **ORDER-143 comes first**, before 138 (the user, 6.12: "the local agent hasn't worked on the Sups, the triangle-headed people: they are not in the game enough, and not good enough in general")
+The Sups (race `tri`) have only two models, `ztri1` and `ztri2`. They share one body, are both men, and are worn by about 15
+residents. `captures/sups-today-613.jpg` shows them today, front and side, beside Twinsen. What is weak there:
+- seen from the side, the face is a flat plate;
+- the hair is a flat slab on top;
+- the whole head is faceted, with no soft shading;
+- the arms are thin sticks, and the body is a box;
+- there are no women, elders or children.
+
+### ORDER-143: the Sups, at the level of ORDER-121 (Blender; first)
+1. **Rework `ztri1` and `ztri2`.**
+   - Keep the triangle head's silhouette: wide at the brow, a pointed chin, the long pointed ears.
+   - Give the head depth from the side: a brow, cheekbones, the jaw tapering to the chin.
+   - Hair with real volume: locks, a parting, the hairline. The soft normals and the AO, as `charlook.py` gives the others.
+   - Shoulders, arms and a chest with shape. Ball hands per HANDS-292.
+   - The five emotions read clearly at the dialogue camera. Wrist and neck joined, and weights that hold in every animation.
+2. **Six new Sups**, each its own person, at most 3,900 triangles, with its own face, a LOOKS entry and its loader line:
+   - `ztri3`: a woman, hair up, a long skirt and a fitted jacket;
+   - `ztri4`: a woman, short hair, trousers and a work apron;
+   - `ztri5`: an elder, white hair thinning on top, a long coat, a little stooped (never so much that the eyes sink);
+   - `ztri6`: a child, the head larger for its body, a cap;
+   - `ztri7`: a worker, overalls, a cap, the sleeves rolled;
+   - `ztri8`: a merchant of Zeelich, a long robe in Zeelich's colours, a sash and a satchel.
+3. Every model has the same rig and bones as the cast's, so every animation and the work poses hold.
+   `tests/faces.mjs` and `tests/face-attach.mjs` PASS, with no new `OPEN` line.
+
+**Report** `docs/lba-maturity/SUPS-143.md`:
+- each one front, side and three-quarter beside Twinsen;
+- the five faces;
+- a pose strip;
+- a contact sheet of all eight together.
+
+The cloud then gives the new Sups to more residents across Twinsun and Zeelich, as PEOPLES-512 did, once the user approves.
+Push `local/order-143` as soon as it is done, then go on to 138.
+
+**Paste line for the user:** "תעשה git pull. בצע קודם את הוראה 143 מ־CLOUD_ORDERS.md (הסאפים, האנשים עם הראש המשולש): לשפר את השניים הקיימים ולבנות שישה חדשים. אחר כך 138 עד 142. רק עבודת בלנדר: בלי מדידות, ולא כשאני משחק במחשב."
