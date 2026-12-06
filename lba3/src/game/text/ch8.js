@@ -35,6 +35,8 @@ Object.assign(STR.en, {
   c8_mira_after: 'The shelters have water. My report will say "the water office saved the island". Again.',
 
   c8_pippa_1: "Supplies? For the shelters? Potions, bread, clover leaves, all of it. I'll send Tim and Lulu with the cart. They owe me for the stone business.",
+  // (PX-612 #17: "the stone business" is chapter 1's Tim, whose stones she was paid for only if that errand was played)
+  c8_pippa_1b: "Supplies for the shelters? Potions, bread, clover leaves, all of it. I'll send Tim and Lulu with the cart, those two can push it all day.",
   c8_pippa_after: 'Everything I had went down the tunnels. Best business I ever didn\'t make.',
 
   // (PUZZLES phase 2: FunFrock's door runs on the cistern's water; the cistern is dry; the old hand pump fills it)
@@ -43,6 +45,12 @@ Object.assign(STR.en, {
   c8_pump_full: 'Full to the brim. Now the lever.',
   c8_lever_water: 'The lever drops, the cistern drains with a roar, and somewhere outside a door grinds open.',
   c8_nudge_pump: 'That old hand pump beside the cistern still has its handle.',
+  // (PX-612 #1: the pump named as soon as the cistern is found dry, and its own row in the objective)
+  c8_pump_see: "There's an old hand pump right beside it, handle and all. A few strokes might fill it.",
+  c8_sub_pump: 'Fill the cistern with the hand pump ({n}/3)',
+  c8_farm_sign: "(A board, freshly painted: HILL FARMS, three goats and an arrow up the lane. Grull's farm is to the west, Harro's straight on, Bryn's to the east.)",
+  c8_mk_home: 'Home', c8_mk_lever: 'Cistern lever', c8_mk_pump: 'Hand pump', c8_mk_depot: 'Depot bunker', c8_mk_office: 'Water Office',
+  c8_mk_lighthouse: 'Lighthouse', c8_mk_control: 'Control room',
   c8_lever_1: "A heavy lever by the old cistern, under rust and Project paint. It moves. Somewhere outside, a door grinds open.",
   c8_shelter_fort: 'The fortress shelter is open. Steps lead down into the dark, and the air is dry.',
   c8_wheel_hint: '(The hatch wheel is up on the frame. Too high to reach by hand.)',
@@ -70,7 +78,9 @@ Object.assign(STR.en, {
   c8_zoe_lh3: "So when I broadcast, the council heard me. They know. They just haven't decided anything.",
 
   c8_control_1: 'The control room. The screens flicker, and a face appears: Vesk, far below.',
-  c8_vesk_1: "This is Vesk, to all stations. Somebody has been opening the old vents, on Desert Island and under the Hamalayi. The pressure is falling, and it changes nothing: every watt goes to the bore. Full depth in three days. Listed personnel, keep boarding. That is all.",
+  // (PX-612 #12: one 262-character line split in two, at the turn from the vents to his answer)
+  c8_vesk_1: "This is Vesk, to all stations. Somebody has been opening the old vents, on Desert Island and under the Hamalayi. The pressure is falling.",
+  c8_vesk_1b: "It changes nothing. Every watt goes to the bore. Full depth in three days. Listed personnel, keep boarding. That is all.",
   c8_tw_c1: "He knows the vents are open. So he drills faster. Three days.",
   c8_zoe_radio: "Twinsen, I heard. The lighthouse relays to Zeelich's council. If they order the bore reversed, the Project has to obey. Go and make them listen. I'll keep everyone safe here.",
   c8_tw_c2: "Baldino's on Zeelich. The Project ships fly there all day. I'll get on one, list or no list.",

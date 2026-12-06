@@ -37,6 +37,11 @@ import { angleDiff } from '../../engine/math.js';
 import { P117, geo117 } from '../props117.js';   // (ORDER-117: the bell's post and the bell rebuilt in Blender; ?props117=old: before)
 // GLEB-299 (the user, 2.12: no character falls back to Twinsunian): Doran's snore has no English file (not words), so it was
 // voiced as Twinsunian; now it is read in the box, unvoiced, as narration. `?gleb299=old`: as before
+// SNEAK-613 (a tester, 6.12: "in Citadel, the side story where you sneak up on the kids: standing beside them and switching
+// to Discreet starts the scene at once"): the kids overhear only a Twinsen who came within reach already in Discreet
+// mode (Discreet while still 3.6 m or more from Tim, and kept since). Switching beside them does nothing; a step back
+// out of reach and in again, quietly, does. ?sneak613=old: as before (Discreet within 3.6 m, however he got there)
+const SNEAK613 = !(typeof location !== 'undefined' && /[?&]sneak613=old\b/.test(location.search));
 const SNORE299 = !(typeof location !== 'undefined' && /[?&]gleb299=old\b/.test(location.search));
 
 const V = POI.village;
@@ -1186,9 +1191,11 @@ export class Prologue extends ChapterBase {
     this.nudge(dt, 'lid', f.pr_lidStuck && !f.pr_lidOpen && !f.inWell && near(W.well.x, W.well.z, 10), 30, P206 ? 'p206_nudge_kick' : 'pr_nudge_kick', { b: g.hud.kref('b3'), k: g.hud.kref('interact') });
     if (B) this.nudge(dt, 'bell', f.metXil && !f.pr_bell && !f.stamp && near(B.x, B.z, 14), 35, 'pr_nudge_bell', { ball: g.hud.kref('ball') });
     // overhearing the kids (Discreet mode, close and quiet)
+    if (h.behaviour !== 'discreet') this._sneakOut = false;
     if (!g.room && !f.overheard && h.behaviour === 'discreet') {
-      const tim = this.speaker('tim');
-      if (tim && h.distTo(tim) < 3.6) {
+      const tim = this.speaker('tim'), d = tim ? h.distTo(tim) : Infinity;
+      if (d >= 3.6) this._sneakOut = true;   // (SNEAK-613: Discreet before he is in reach)
+      if (tim && d < 3.6 && (!SNEAK613 || this._sneakOut)) {
         f.overheard = true;
         this.chain([['lulu', 'pr_lulu_2'], ['tim', 'pr_tim_2a'], ['tim', 'pr_tim_2b'], ['lulu', 'pr_lulu_3']], () => g.updateObjective());
         return;

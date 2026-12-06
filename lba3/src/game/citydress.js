@@ -22,6 +22,7 @@ import { lifeClear } from './townlife.js';
 import { cut203 } from './clutter203.js';
 import { STUCK320_OLD, WALL_SHUT, WALL_OPEN } from '../engine/physics.js';
 import { DENSE512 } from './dense512.js';   // (DENSE-512: the lane's HARBOUR board to the harbour path's mouth)
+import { PIPPA_AT612 } from './px612.js';   // (PX-612 #5: Pippa's place with her stall moved out)
 import { armCols } from './signcol.js';   // (WORLD-SENSE P229: the signposts' arms)   // (P203 CLUTTER-203)
 
 const CUSTOMS = { x0: -114.5, x1: -104.5, z0: 30.5, z1: 38.6 };   // Odile's booth, the barrier, the held crate
@@ -174,7 +175,7 @@ export function buildCityDressing(root, physics, W) {
   };
   // NPCs' places: every NPC defined for Citadel (present now or in some chapter), the townlife spots
   for (const s of Object.values(W.life?.spots || {})) spots.push([s.x, s.z, 1.8]);
-  for (const [x, z] of [[-39.6, -2.4], [-40.8, -1.1], [-46.2, -0.9], [-118, 45.2], [-49, 4], [-47.7, 4], [-35.5, -11.5], [-40, 6], [-34, -7.5], [-50, 30], [-30, 45], [-60, 55], [-29.3, 75.3]]) spots.push([x, z, 2.0]);
+  for (const [x, z] of [[-39.6, -2.4], [-40.8, -1.1], PIPPA_AT612, [-118, 45.2], [-49, 4], [-47.7, 4], [-35.5, -11.5], [-40, 6], [-34, -7.5], [-50, 30], [-30, 45], [-60, 55], [-29.3, 75.3]]) spots.push([x, z, 2.0]);
 
   // footprints (as the builders return them) and shorthands
   const FP = { bin: { r: 0.29 }, tub: { r: 0.37 }, tubS: { r: 0.33 }, bollard: { r: 0.17 }, post: { r: 0.2 }, bench: { hw: 0.9, hd: 0.34 }, board: { hw: 0.77, hd: 0.2 }, planter: { hw: 0.73, hd: 0.31 }, fountain: { r: 0.34 }, cart: { hw: 1.1, hd: 0.55 }, info: { hw: 0.45, hd: 0.34 }, kiosk: { hw: 1.06, hd: 0.76 } };

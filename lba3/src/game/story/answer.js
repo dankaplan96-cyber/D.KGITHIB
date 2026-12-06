@@ -28,6 +28,7 @@
 import { t } from '../i18n.js';
 import { handTo, touch, standFor } from './reach.js';
 import '../text/answer.js';
+import { PX612 } from '../px612.js';   // (PX-612 #2: Zoé's signal in the lighthouse's one order)
 
 // the knocking under the shell: the shell's three, her two (softer), a rest
 export const ANSWER = { cycle: 3.6, three: [0, 0.25, 0.5], two: [1.25, 1.5], len: 0.18, lift: [1.75, 3.45] };
@@ -309,7 +310,7 @@ export class ShellThread {
     g.audio.play('radio');
     if (n !== 2) { this.ch.chain([[home ? 'arthurradio' : 'zoeradio', home ? 'co_ar_wrong' : 'co_zoe_wrong']], () => { this.busy = false; }); return; }
     // (WAVE4: Arthur's boat, if it won its race, gets one line after Zoé's: story/wave4.js coRadio)
-    this.ch.chain([...(home ? [['arthurradio', 'co_ar_two'], ['zoeradio', 'co_zoe_sig'], ...(this.story.w4?.coRadio?.() || [])] : [['zoeradio', 'co_zoe_two_b']])], () => { f.co_signal = true; this.shield(); });
+    this.ch.chain([...(home ? [['arthurradio', 'co_ar_two'], ['zoeradio', PX612 ? 'co_zoe_sig_612' : 'co_zoe_sig'], ...(this.story.w4?.coRadio?.() || [])] : [['zoeradio', 'co_zoe_two_b']])], () => { f.co_signal = true; this.shield(); });
   }
   shield() {
     const g = this.game, f = this.f, C = this.R('c3core'), N = this.R('c3sendell');

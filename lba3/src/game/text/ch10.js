@@ -55,6 +55,9 @@ Object.assign(STR.en, {
   c10_ar_1: "It's on the wrong channel, Dad! I can tell. When it's right, the needle sits still.",
   c10_zoe_2: "Baldino's network channel is my old warning, with the star moved to the front. Set the dials, and Arthur will tell you if it's right. I'll hold the frequency.",
   c10_zoe_again: "Star, sun, wave, Twinsen. Arthur's watching the needle.",
+  // (PX-612 #2: one order for the lighthouse's dials, chapter 3's: sun, wave, star)
+  c10_zoe_2_612: "Baldino's network channel is my old warning from the lighthouse. Set the dials the same way, and Arthur will tell you if it's right. I'll hold the frequency.",
+  c10_zoe_again_612: "Sun, wave, star, Twinsen. Arthur's watching the needle.",
   c10_ar_wrong: 'The needle is jumping. Not that one!',
   c10_ar_close: "Closer! It's only wobbling now!",
   c10_ar_right: "It's still! It's sitting completely still!",

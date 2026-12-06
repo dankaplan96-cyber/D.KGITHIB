@@ -25,6 +25,7 @@ import * as THREE from 'three';
 import { handTo, touch } from './reach.js';
 import { buildCodeJoint } from '../codejoint.js';
 import '../text/netline.js';
+import { PX612 } from '../px612.js';   // (PX-612 #2: the lighthouse's one order)
 
 // the knocking in chapter 10: three quick knocks, a short gap, a fourth (softer, late), and a rest; a 3 s cycle
 export const FOUR = { cycle: 3.0, at: [0, 0.25, 0.5, 1.3], len: 0.18, soft: 0.6, ok: [1.52, 2.6] };
@@ -209,8 +210,8 @@ export class NetThread {
       case 'zoe':
         if (f.nw_zoe === true) return c([['zoe', 'nw_zoe_after']]);
         if (f.nw_zoe) return false;
-        if (!f.c10_zoeAsk) return c([['zoe', 'nw_zoe_1'], ['zoe', 'nw_zoe_2']], () => { f.c10_zoeAsk = true; ok(); });
-        if (!f.c10_light) return c([['zoe', 'nw_zoe_again']]);
+        if (!f.c10_zoeAsk) return c([['zoe', 'nw_zoe_1'], ['zoe', PX612 ? 'nw_zoe_2_612' : 'nw_zoe_2']], () => { f.c10_zoeAsk = true; if (PX612) f.px612_ask = true; ok(); });
+        if (!f.c10_light) return c([['zoe', PX612 ? 'nw_zoe_again_612' : 'nw_zoe_again']]);
         return false;
       case 'ilka':
         if (f.nw_ilka === true && f.c10_boreRelay && !f.c10_bore) return c([['ilka', 'nw_ilka_hold']]);

@@ -52,6 +52,14 @@ PEOPLE = {
                     earS=1.08, earBack=0.62, cheek=1.1, jaw=1.0, eyeS=1.0),
     'docker3': dict(body=1.0, browS=1.9, browTilt=-0.05, browAsym=-0.15, noseS=1.2, noseW=1.3, mouthW=1.0, mouthLift=0.35, mouthAsym=0.2,
                     earS=1.04, earBack=0.86, cheek=0.98, jaw=1.0, eyeS=0.92, age=True),
+    # ORDER-124 (chapters 1-16: Hobb, Quill and Garrow wore docker1 alike): docker1's two shape variants, the same canal body
+    # and rig. _b: heavier, in the leather vest over the undershirt and knee shorts (no rope coil), a flat cap with a peak;
+    # _c: slimmer and a little taller, the oilskin smock cut long to the knee, a sou'wester (a low crown, a wide brim
+    # sloping down behind). Each a face of its own.
+    'docker1_b': dict(body=1.08, outfit='vest', browS=1.7, browTilt=-0.1, browAsym=0.12, noseS=1.18, noseW=1.4, mouthW=1.1, mouthLift=0.9, mouthAsym=0.15,
+                      earS=0.96, earBack=0.8, cheek=1.12, jaw=1.08, eyeS=0.92),
+    'docker1_c': dict(body=0.92, outfit='smock', browS=1.2, browTilt=0.2, browAsym=-0.15, noseS=1.0, noseW=1.15, mouthW=0.98, mouthLift=1.1, mouthAsym=-0.25,
+                      earS=1.06, earBack=0.6, cheek=0.96, jaw=0.96, eyeS=1.02),
 }
 
 # The head, horizontal sections round the head's centre Hc (head-space units at headS 1.35; scaled by K = headS / 1.35):
@@ -139,7 +147,7 @@ def build(name):
     L, B = S['look'], S['bones']
     bp = lambda n: tuple(B[n]['p'])
     pp = PEOPLE[name]
-    outfit = {'tessa': 'mechanic', 'docker1': 'smock', 'docker2': 'vest', 'docker3': 'tabard'}[name]
+    outfit = pp.get('outfit') or {'tessa': 'mechanic', 'docker1': 'smock', 'docker2': 'vest', 'docker3': 'tabard'}[name]
     W = pp.get('body', 1.0)
     fem = pp.get('fem', False)
     hipsY, shY, neckY, headY = bp('hips')[1], bp('shL')[1], bp('neck')[1], bp('head')[1]
@@ -431,7 +439,8 @@ def build(name):
                 fc = Face(x + o for x in (a_, b_, b_ + N, a_ + N))
                 vp.f.append(fc)
         # the rope coil slung from the left shoulder across to the right hip, the coil itself at the hip
-        rp = L['rope']
+        rp = L.get('rope')   # (ORDER-124 docker1_b: a vest without the coil)
+    if outfit == 'vest' and L.get('rope'):
         sp_ = [(0.12 * W, shY + 0.02, zc(shY) + 0.06), (0.03 * W, chestY + 0.02, torso_z(chestY + 0.02, 0.03, 0.01) + 0.02),
                (-0.09 * W, waistY + 0.08, torso_z(waistY + 0.08, -0.09, 0.01) + 0.018), (-0.17 * W, waistY - 0.02, torso_z(waistY, -0.17) - 0.01)]
         for a_, c_ in zip(sp_, sp_[1:]):
@@ -673,6 +682,46 @@ def build(name):
         for sxx in (1, -1):
             x0, y0 = sxx * 0.142 * K, Hc[1] - 0.092 * K
             sphere(wh, (x0, y0, Hc[2] + 0.035 * K), 0.07 * K, 8, 5, (0.36, 1.0, 0.95), exact=True)
+
+    elif name == 'docker1_b':
+        # (ORDER-124) short dark hair under a flat cap: a low crown pulled to the brow, a band, a short peak over the brow
+        hair_shell(b.P('hair', hair, head_w, 60), 0.07, 0.0, -0.085, lift=0.007, top=0.11, rows=3)
+        fc_ = L['cap']
+        hair_shell(b.P('cap', fc_, head_w, 45), 0.105, 0.1, 0.075, lift=0.02 * K, top=0.2, rows=4)
+        band(b.P('capBand', shade(fc_, 0.78), head_w, 45), 0.095, 0.112, 0.022 * K)
+        yp_ = Hc[1] + 0.1 * K
+        hw_, zf_, zb_, p_ = sec_at(HS, yp_)
+        M_ = 9
+        vv_, ff_ = [], []
+        for k in range(M_):
+            a_ = -0.95 + 1.9 * k / (M_ - 1)
+            ro_ = 0.065 * K * math.cos(a_ * 0.5 * math.pi / 0.95) ** 0.6 + 0.02 * K
+            for rr_, dd_ in ((0.0, 0.0), (ro_, 0.014 * K)):
+                vv_.append((math.sin(a_) * (hw_ + 0.022 * K + rr_), yp_ - dd_, Hc[2] + math.cos(a_) * (zf_ + 0.022 * K + rr_)))
+        ff_ = [[2 * k, 2 * k + 2, 2 * k + 3, 2 * k + 1] for k in range(M_ - 1)]
+        pk_ = b.P('capPeak', shade(fc_, 0.86), head_w, 35)
+        facing(pk_, vv_, ff_, normal=(0, 1, 0))
+        facing(b.P('capPeakUnder', shade(fc_, 0.66), head_w, 35), [(x, y - 0.006, z) for x, y, z in vv_], ff_, normal=(0, -1, 0))
+    elif name == 'docker1_c':
+        # (ORDER-124) an oilskin sou'wester: a low round crown and a wide soft brim that slopes down behind over the nape
+        hair_shell(b.P('hair', hair, head_w, 60), 0.06, -0.01, -0.09, lift=0.007, top=0.1, rows=3)
+        sc_ = L['sou']
+        hair_shell(b.P('cap', sc_, head_w, 70), 0.1, 0.09, 0.07, lift=0.024 * K, top=0.215, rows=4)
+        yb_ = Hc[1] + 0.095 * K
+        M = 24
+        hw_, zf_, zb_, p_ = sec_at(HS, yb_)
+        inner = ring(yb_, hw_ + 0.026 * K, zf_ + 0.026 * K, zb_ - 0.026 * K, M, 0.85, cz=Hc[2])
+        rim = []
+        for k, (x, y, z) in enumerate(inner):
+            a_ = 2 * math.pi * k / M   # (0 = front)
+            back_ = (1 - math.cos(a_)) / 2
+            ext_ = (0.075 + 0.05 * back_) * K
+            r_ = math.hypot(x, z - Hc[2]) or 1
+            rim.append((x + x / r_ * ext_, y - (0.012 + 0.05 * back_) * K, z + (z - Hc[2]) / r_ * ext_))
+        ff_ = [[k, (k + 1) % M, M + (k + 1) % M, M + k] for k in range(M)]
+        facing(b.P('souBrim', sc_, head_w, 60), inner + rim, ff_, ref=(0, yb_ - 0.3, Hc[2]))
+        facing(b.P('souUnder', shade(sc_, 0.7), head_w, 60), [(x, y - 0.006, z) for x, y, z in inner + rim], ff_, normal=(0, -1, 0))
+        band(b.P('souBand', shade(sc_, 0.8), head_w, 60), 0.095, 0.115, 0.027 * K)
 
     if os.environ.get('PARTS'):   # (PARTS=1: each part's triangles, the heaviest first)
         cnt = {}

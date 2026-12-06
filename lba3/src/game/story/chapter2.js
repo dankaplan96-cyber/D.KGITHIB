@@ -28,6 +28,7 @@ import { revealBeat, twoShot, solidAt } from './revealcam.js';
 import { LiftThread } from './zeelift.js';
 import { f58, DRONE_EARLY, ZGUARD_PAUSE } from '../fight58.js';
 import { outdoorWannie } from '../characters.js';   // (CHARS-175 P177: a Wannie in Zeelich's sun wears the dark hood)
+import { PX612 } from '../px612.js';   // (PX-612 #4: Baldino on the radio unless he is really there)
 //
 // MILLS (REVIEW-TASKS-19-11 task 5): the brakes have a cost. The plaza fountain and the pumps up to the east terraces run
 // off the same mills (zeelich.js R.fountain: it runs while all three turn). The first brake stops it: a cut-away to the
@@ -661,7 +662,10 @@ export class Chapter2 extends ChapterBase {
     // (WC-4: resumed from a save made after the scene (c2_done): the same crossing, its films and all; it was a plain fade)
     if (f.c2_done) { this.crossHome(); return; }
     g.audio.play('select');
-    const bal = this.npc('baldino')?.present ? 'baldino' : 'radio';
+    // (PX-612 #4: his own voice only when he is in the scene with Twinsen (game.speakerHere), not merely placed somewhere
+    //  in Zeelich; else his radio (balradio: his name and his dubbed voice, filtered). ?px612=old: 'baldino' whenever he
+    //  is placed, else the unnamed 'radio')
+    const bn = this.npc('baldino'), bal = PX612 ? (bn && g.speakerHere(bn) ? 'baldino' : 'balradio') : (bn?.present ? 'baldino' : 'radio');
     const lines = [['narrator', 'c2_sealed_0'], ['narrator', 'c2_sealed_1'], ['arthurradio', 'c2_ar_sealed'], ['zoeradio', 'c2_zoe_sealed'], ['hero', 'c2_tw_sealed0'],
       [bal, 'c2_bal_sealed1'], ['hero', 'c2_tw_sealed'], [bal, 'c2_bal_sealed2'], ['doran', 'c2_doran_sealed']];
     this.chain(lines, () => {

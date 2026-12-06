@@ -700,7 +700,7 @@
     out.t = +out.t.toFixed(1); P.note(`core fight (${phase}): ` + JSON.stringify(out)); return out;
   };
   // EXPANSION WAVE 1 (H-2, story/relays.js): the open pylon's junction box, by input, as a player who heard its ally:
-  // LIGHTHOUSE three dials to star, sun, wave; MAINS the wheel a notch a turn until the needle is between the marks, then
+  // LIGHTHOUSE three dials to the box's own code (fd.rules: sun, wave, star since PX-612 #2); MAINS the wheel a notch a turn until the needle is between the marks, then
   // let it settle; MILLS the ball at the flywheel as its mark comes up toward the top (from 3 m in front of it)
   P.coreFeed = ({ tries = 40 } = {}) => {
     const h = hero(), C = G.story.cur, fd = C.fd, box = fd?.pending?.(), out = { box, presses: 0, throws: 0 };

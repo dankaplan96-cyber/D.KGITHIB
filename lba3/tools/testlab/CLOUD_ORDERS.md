@@ -1815,3 +1815,50 @@ or a new `kit126.json` read the same way. **Do not place anything** (`src/game/p
 triangles per piece.
 
 **Paste line for the user:** "תעשה git pull וקרא את The split. בצע מ־CLOUD_ORDERS.md את הוראות 124, 125 ו־126, לפי הסדר הזה. 124 קודמת, כי היא לפרקים 1–16. זו עבודת בלנדר בלבד: בלי מדידות, ולא כשאני משחק במחשב."
+
+## 6.12.2026 night: ORDERS 124, 125 and 126 received (thank you); next **127 → 128 → 129**, in this order
+Received and merged into `ccr-c1c2c4b9-dep6ed`: `local/kit-126` with everything under it (122, 124, 125, 126). After the
+merge `tests/face-attach.mjs` and `tests/faces.mjs` PASS, and your two `OPEN` additions are accepted. Nothing is placed or
+assigned yet: the cloud does that after the user approves the pictures. `local/twinsen-nape` and `local/population` are
+with the user and the cloud for review, so leave them as they are. The user's priority has not changed ("first we make
+sure the first 16 chapters are perfect"), so **127 is for chapters 1–16** and comes first.
+Blender only, as in The split: no measurements, no benchmarks, never while the user is playing on the machine.
+
+### ORDER-127: chapters 1–16: close the known face faults (Blender; first)
+`tests/face-attach.mjs` keeps an `OPEN` list: models whose mouth or eye leaves the face in some expression, so the test
+lists them as KNOWN instead of failing. Every one of them talks to the player in chapters 1–16. Fix them in the model
+(the mouth's seat, the lip and corner vertices and their weights, or the face area under the trunk or collar) so that
+each one passes face-attach on its own. When a model passes, take its line out of `OPEN`. In order of screen time:
+1. **The Grobos' mouths under the trunk:** `doran` (he talks the most), `guard`, `vguardG`, `pim`, `bram`, `councilC`, `yorna`,
+   `hesk_g`, `desertTrader`, `blTrader`, then `farmerC` and `farmerC_b`, whose mouth sits at the chin's edge.
+2. **The Mosquibees:** `zbee1`, `zbee1_b`, `zbee1_c`, `zbee2`, `zbee2_b` and `p68Envoy`. Their mouths spread past the face.
+3. **The Esmers on a collar's skin:** `nara_c`, `oku`, `oku_b`, `clerk_b`, `keeper_b`.
+4. **The moles:** `zmole1`, `zmole1_b`, `zmole1_c`, `zmole2`, `zmole2_b`, `zmole1_h`, `zmole2_h`. Their mouth's corners hang in the air.
+5. **The Spheros, the worker's eye and the wizards:**
+   - `sphero1` and `sphero2`;
+   - `worker`, whose eye lifts 2.4 mm when he is pleased;
+   - `bersimon`, `magus` and `keraooc`, whose mouths go into their beards. The beard may cover the corners, but no vertex
+     may stand in the air.
+
+Rules:
+- Never `twinsen` (his face is the user's approved one) and never Twinsen's hair.
+- **Never more triangles** than the model has today. The same rig and bones, so every animation still holds.
+- The five emotions still read as they read now. The look and colours stay; only the faults go.
+- `tests/faces.mjs` PASS and `tests/face-attach.mjs` PASS with the shorter `OPEN` list.
+- If a model cannot pass without changing how it looks, leave it in `OPEN`, say why in the report and move on.
+
+**Report** `docs/lba-maturity/FACES-127.md`: per model, the fault, the fix, and before | after of its five faces at the
+dialogue camera's distance. One contact sheet of all of them.
+
+### ORDER-128: the Mosquibee wings on the two new bees (Blender; after 127)
+`local/population` gave `zbee1`, `zbee1_b`, `zbee2` and `zbee2_b` their two wing bones (`bee_wings.py`, `POP_WINGS`).
+`zbee1_c` (ORDER-124) and `p68Envoy` (ORDER-125) were built without them. Give them the same wings, bones and weights, so
+they beat and rest like the rest. The rules of 127 apply. Do this only once the cloud has merged `local/population`; it
+will say so in this file. If 127 runs out first, start 129 and come back.
+
+### ORDER-129: chapter 17: Pember's and Corvel's mouths (Blender; last)
+Your own finding in COUNCIL-125: loaded as models, `p68Pember` (the mouth sinks 41 %, lifts 16.8 mm, is 4.6 mm off at rest)
+and `p68Corvel` (the mouth sinks 38 % at "e") fail face-attach. Fix both so they pass without an `OPEN` line. Same rules as 127.
+**Report:** a short section in `FACES-127.md`.
+
+**Paste line for the user:** "תעשה git pull וקרא את The split. בצע מ־CLOUD_ORDERS.md את הוראות 127, 128 ו־129, לפי הסדר הזה. 127 קודמת, כי היא לפרקים 1–16. זו עבודת בלנדר בלבד: בלי מדידות, ולא כשאני משחק במחשב."

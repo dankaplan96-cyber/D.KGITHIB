@@ -928,6 +928,17 @@ kbd.pg[data-pg="dl"] { background-image: url("data:image/svg+xml,%3Csvg xmlns='h
 /* ORDER-90: the pad's page: its drawing beside the list, the rebindable buttons, the connection line, the test strip */
 #controls .padwrap { display: flex; gap: 14px; align-items: flex-start; width: min(1120px, 100%); }
 #controls .padwrap #padmap { flex: 1; min-width: 0; width: auto; }
+/* CTL613: the controller's drawing is the page (large, centred); the list opens from Change Buttons; no test strip;
+   a held button lights its label (and its row in the list) */
+#controls .menu .padedit:disabled { display: none; }
+#controls.ctl613 #padtest { display: none; }
+#controls.ctl613:not(.pad-edit) #padmap { display: none; }
+#controls.ctl613:not(.pad-edit) .padwrap { justify-content: center; }
+#controls.ctl613:not(.pad-edit) #paddraw { width: min(1000px, 94vw); color: #e8edf4; }
+#controls.ctl613:not(.pad-edit) #paddraw svg { display: block; width: 100%; height: auto; max-height: 40vh; }
+#controls.ctl613.pad-edit #paddraw { display: none; }
+#paddraw text.lit, #paddraw tspan.lit { fill: #ffc446; }
+#padmap .krow.lit { background: rgba(255, 196, 70, 0.28); box-shadow: inset 3px 0 0 #ffc446; }
 #paddraw { flex: none; width: 420px; color: var(--ink-dim, #cfd6e0); }
 #paddraw svg { width: 100%; height: auto; display: block; }
 @media (max-width: 1240px) { #paddraw { display: none; } }
