@@ -130,3 +130,19 @@ chapter's story does not move.
 - **Re-skinned banks keep the bank's shape:** a steep slope of masonry, not a vertical wall. Where the bank was tall, as
   at Mosquibee's hill terrace (row 11), it reads as a plinth or buttress.
 - **Plain-colour faces set in the ground are not changed:** for example the School mask's rock wall.
+
+## BANKFIT-612 (6.12): the slivers on Mosquibee
+
+The sheet's rows 11 and 12 showed pale plank strips on Mosquibee's hill: the re-skinned bank had taken a plank's edge
+(2 cm across), a deck's edge (10 cm tall) or a lamp's plinth standing 3.2 m up the slope as its wall, and stretched its
+texture over a 6-12 m bank. Now only a face at least 0.3 m across and 0.5 m tall, whose foot is within 2.5 m of the
+bank's (the water's surface counts as the foot), lends masonry; such a triangle goes to the next face that hides it, or
+stays ground. `tests/bank-face.mjs` applies the same rule: a bank hidden only behind a face too small to lend masonry is
+reported (`small-face`), not judged.
+
+- Default: 68 passed, 0 failed. `?bankfit=old`: 68/0 (the slivers paint those cells). `?bank512=old`: FAILs as before.
+- Masonry triangles: Mosquibee 6 → 2, the Citadel 150 → 149, Otringal 29 → 28 (no bank or strip left in sight there).
+- Pictures: captures/bankfit-612/sheet.jpg (before `?bankfit=old` | after: Mosquibee's terrace and step, the Citadel's
+  harbour quay, Otringal's lower terrace); captures/bankfit-612/v222-v223-new.jpg.
+- Evidence: automated runtime only (SwiftShader).
+

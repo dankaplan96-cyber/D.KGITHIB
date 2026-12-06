@@ -33,14 +33,15 @@ for (const id of only) {
     // (the masonry's own meshes: each must sit in a draw batch, never drawn on its own)
     let own = 0, batched = 0; (G.room?.group || G.world.root).parent.traverse((o) => { if (o.name === 'bank512') { own++; if (o.userData.drawBatched) batched++; } });
     const L = (await import('/src/engine/bank512.js')).BANK_LOG.filter((q) => q.area === id).pop() || null;
-    return { census: r.census, hits: r.hits, plain: r.plain, fights: r.fights, holes: r.holes, own, batched, log: L && { ms: L.ms, faces: L.faces, tris: L.tris, appended: L.appended, meshes: L.meshes, extra: L.extra, hidden: L.hidden } };
+    return { census: r.census, hits: r.hits, plain: r.plain, small: r.small || [], fights: r.fights, holes: r.holes, own, batched, log: L && { ms: L.ms, faces: L.faces, tris: L.tris, appended: L.appended, meshes: L.meshes, extra: L.extra, hidden: L.hidden } };
   }, id);
   const s = ((Date.now() - t) / 1000).toFixed(0);
   const c = r.census;
   const what = !c.terrains ? 'no terrain' : !c.faces ? 'no face over the terrain' : `${c.faces} faces, ${c.samples} samples`;
-  console.log(`${id}: ${what}; banks ${r.hits.length}, plain-colour ${r.plain.length}, fights ${r.fights.length}, holes ${r.holes.length}; masonry ${JSON.stringify(r.log)} (${s} s)`);
+  console.log(`${id}: ${what}; banks ${r.hits.length}, plain-colour ${r.plain.length}, small-face ${r.small.length}, fights ${r.fights.length}, holes ${r.holes.length}; masonry ${JSON.stringify(r.log)} (${s} s)`);
   for (const h of r.hits.slice(0, N)) console.log('   bank', JSON.stringify(h));
   for (const h of r.plain.slice(0, 3)) console.log('   plain', JSON.stringify(h));
+  for (const h of r.small.slice(0, 3)) console.log("   small", JSON.stringify(h));
   for (const h of r.fights.slice(0, 3)) console.log('   fight', JSON.stringify(h));
   for (const h of r.holes.slice(0, 3)) console.log('   hole', JSON.stringify(h));
   rows.push([id, r.hits.length, r.fights.length, r.holes.length]);

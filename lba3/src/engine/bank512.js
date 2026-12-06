@@ -26,6 +26,7 @@ import * as THREE from 'three';
 import { MAX_SLOPE } from './physics.js';
 
 export const BANK512 = !(typeof location !== 'undefined' && /[?&]bank512=old\b/.test(location.search));
+export const BANKFIT = !(typeof location !== 'undefined' && /[?&]bankfit=old\b/.test(location.search));   // (BANKFIT-612, below)
 export const BANK_LOG = [];   // ({ area, ms, faces, tris, unbacked, meshes, appended, extra, hidden, by }: one per pass, for the tests)
 
 const STEEP = 2.5;                    // a grid triangle this steep (rise / run) or more is a bank's (natural ground stays under it)
@@ -144,7 +145,7 @@ export function bankMasonry(root, { area = root?.name || '?', batch = root } = {
           // hidden by a bank: the triangles over this sample between 2 and 15 cm out
           if (!F) {
             const px = -oz, pz = ox, us = [0, 1, 2].map((k) => v[k].x * px + v[k].z * pz);
-            F = { o, t, nx: ox, nz: oz, u0: Math.min(...us), u1: Math.max(...us), R, n: 0, px: v[0].x, pz: v[0].z };
+            F = { o, t, nx: ox, nz: oz, u0: Math.min(...us), u1: Math.max(...us), R, n: 0, px: v[0].x, pz: v[0].z, y0: Math.min(v[0].y, v[1].y, v[2].y), y1: Math.max(v[0].y, v[1].y, v[2].y) };
             faces.push(F);
           }
           F.n++;
@@ -197,9 +198,14 @@ export function bankMasonry(root, { area = root?.name || '?', batch = root } = {
   };
   // each triangle to the face that hides it most; then the steep triangles joined to it on that slope, in front of the face
   const chosen = new Map();   // (R → Map(id → face))
+  // (BANKFIT-612: only a face of some size, reaching down to the bank's foot, lends its masonry. A plank's edge (2 cm), a
+  //  deck's edge (10 cm high) or a lamp's plinth standing 3.2 m up the slope, stretched over a 6-12 m bank, read as a pale
+  //  sliver (Mosquibee's lower step and hill terrace). Masonry faces are 0.3 m wide and more (the quays' blocks) and
+  //  reach the foot (one triangle each on the Citadel and Otringal quays, hidden by no face, stays ground). Such a triangle goes to the next face that hides it, or stays ground. `?bankfit=old`: as before)
+  const fits = (F, cs) => !BANKFIT || (F.u1 - F.u0 >= 0.3 && F.y1 - F.y0 >= 0.5 && Math.max(WATER, Math.min(cs[0].y, cs[1].y, cs[2].y)) >= F.y0 - 2.5);   // (under the sea's surface the water is seen)
   for (const [R, P] of pick) {
     const C = new Map(); chosen.set(R, C);
-    for (const [id, e] of P) { let best = null, bn = 0; for (const [F, k] of e.votes) if (k > bn) { bn = k; best = F; } if (backed(corners(R, id), [...e.votes.keys()])) C.set(id, best); else stat.unbacked++; }
+    for (const [id, e] of P) { let best = null, bn = 0; const cs0 = corners(R, id); for (const [F, k] of e.votes) if (k > bn && fits(F, cs0)) { bn = k; best = F; } if (!best) { stat.over = (stat.over || 0) + 1; continue; } if (backed(corners(R, id), [...e.votes.keys()])) C.set(id, best); else stat.unbacked++; }
     let front = [...C.keys()];
     for (let d = 0; d < FLOOD && front.length; d++) {
       const next = [];

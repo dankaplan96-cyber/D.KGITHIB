@@ -36,6 +36,7 @@
 const G = game;
 const BF = window.BF = {};
 let THREE = null;
+const FIT = !/[?&]bankfit=old\b/.test(location.search);   // (BANKFIT-612)
 const NEAR = 0.02, OUT = 0.15, RISE = 3, STEP = 0.1, MIN = 0.3, WATER = -0.2, CLEAR = 0.5, FIGHT = 0.01, WALK = 1.1;   // (WALK: physics.js MAX_SLOPE)
 const effVisible = (o) => { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; };
 const hasBone = (o) => { for (let p = o.parent; p; p = p.parent) if (p.isBone || p.isSkinnedMesh) return true; return false; };
@@ -113,7 +114,7 @@ BF.scan = async (opt = {}) => {
     if (o.geometry?.userData?.rock || ROCK_RE.test(pathOf(o))) return skip('rock');
     list.push(o);
   });
-  if (!terrains.length) return { census: { terrains: 0, ms: Math.round(performance.now() - t0) }, hits: [], plain: [], fights: [], holes: [] };
+  if (!terrains.length) return { census: { terrains: 0, ms: Math.round(performance.now() - t0) }, hits: [], plain: [], small: [], fights: [], holes: [] };
   const v = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()], M = new THREE.Matrix4(), IM = new THREE.Matrix4();
   // each mesh's triangles in world space, once: fn(v0, v1, v2, o, ins, t, material)
   function eachTri(o, fn) {
@@ -151,6 +152,9 @@ BF.scan = async (opt = {}) => {
     const hs = [th((minx + maxx) / 2, (minz + maxz) / 2, true), th(minx, minz, true), th(maxx, maxz, true), th(minx, maxz, true), th(maxx, minz, true)].filter((h) => h != null);
     if (!hs.length || miny > Math.max(...hs) + 0.6 || maxy < Math.min(...hs) - 3) return;
     stats.faces++;
+    // BANKFIT-612 (engine/bank512.js): a face under 0.3 m across or 0.5 m tall, or whose foot stands more than 2.5 m over
+    // the bank's, lends the bank no masonry; a bank hidden only behind such a face is reported (`small`), not judged
+    const tw = [a, b, c].map((P) => P.x * -nz + P.z * nx), small0 = FIT && (Math.max(...tw) - Math.min(...tw) < 0.3 || maxy - miny < 0.5);
     const sides = m.side === THREE.DoubleSide ? [1, -1] : [((m.side === THREE.BackSide) !== (Mx.determinant() < 0)) ? -1 : 1];
     const hL = Math.hypot(nx, nz), lu = Math.hypot(ux, uy, uz), lw = Math.hypot(wx, wy, wz), na = Math.max(1, Math.ceil(lu / STEP)), nb = Math.max(1, Math.ceil(lw / STEP));
     for (let ia = 0; ia <= na; ia++) for (let ib = 0; ib <= nb - (ia * nb) / na; ib++) {
@@ -164,7 +168,8 @@ BF.scan = async (opt = {}) => {
         const ho = th(qx + ox * OUT, qz + oz * OUT, true);   // (the ground itself, drawn or not: where it stands over Q, Q is buried, not skinned)
         if (ho != null && (ho >= qy || hn - ho < RISE * (OUT - NEAR))) continue;
         if (ho == null && hn - qy < 0.01) continue;
-        cand.push({ qx, qy, qz, ox, oz, o, ins, t, s, hn, plain: !m.map });
+        const small = small0 || (FIT && Math.max(WATER, Math.min(hn, ho ?? hn)) < miny - 2.5);
+        cand.push({ qx, qy, qz, ox, oz, o, ins, t, s, hn, plain: !m.map, small });
       }
     }
   };
@@ -233,26 +238,26 @@ BF.scan = async (opt = {}) => {
       if (hg != null && Math.abs(hg - C.qy) < FIGHT && d < OUT && !C.plain && Math.abs(hitNy[k] - gny) < 0.1) fights.push({ at: [+hx.toFixed(2), +C.qy.toFixed(2), +hz.toFixed(2)], path: pathOf(hitObj[k]) });
       stats.occluded++; continue;
     }
-    const key2 = `${C.o.id}:${C.ins}:${Math.floor(C.qx)}:${Math.floor(C.qz)}:${C.s}:${C.plain}`;
+    const key2 = `${C.o.id}:${C.ins}:${Math.floor(C.qx)}:${Math.floor(C.qz)}:${C.s}:${C.plain}:${!!C.small}`;
     let c = cells.get(key2);
-    if (!c) cells.set(key2, c = { o: C.o, ins: C.ins, cols: new Map(), nx: C.ox, nz: C.oz, plain: C.plain });
+    if (!c) cells.set(key2, c = { o: C.o, ins: C.ins, cols: new Map(), nx: C.ox, nz: C.oz, plain: C.plain, small: !C.small ? false : true });
     const ck = Math.round((C.qx * -c.nz + C.qz * c.nx) / 0.25);
     let col = c.cols.get(ck); if (!col) c.cols.set(ck, col = { lo: 1e9, hi: -1e9, x: C.qx, z: C.qz, top: -1e9 });
     if (C.qy < col.lo) col.lo = C.qy; if (C.qy > col.hi) { col.hi = C.qy; col.x = C.qx; col.z = C.qz; }
     if (C.hn > col.top) col.top = C.hn;
   }
-  const hits = [], plain = [];
+  const hits = [], plain = [], small = [];
   for (const c of cells.values()) {
     let best = null;
     for (const col of c.cols.values()) { const band = col.hi - col.lo + STEP; if (!best || band > best.band) best = { ...col, band }; }
     if (!best || best.band < MIN) continue;
     let reach = 0; for (let s = 0.02; s < 1.5; s += 0.02) { const h = th(best.x + c.nx * s, best.z + c.nz * s); if (h == null || h < best.hi) break; reach = s; }
     let foot = null; { let hp = th(best.x + c.nx * 0.02, best.z + c.nz * 0.02, true); for (let s = 0.12; s < 3; s += 0.1) { const h = th(best.x + c.nx * s, best.z + c.nz * s, true); if (h == null) break; if ((hp - h) / 0.1 < 1.1) { foot = [+s.toFixed(2), +h.toFixed(2)]; break; } hp = h; } }
-    (c.plain ? plain : hits).push({ at: [+best.x.toFixed(2), +best.hi.toFixed(2), +best.z.toFixed(2)], band: +best.band.toFixed(2), cols: [...c.cols.values()].filter((q) => q.hi - q.lo + STEP >= MIN).length, out: +reach.toFixed(2), foot, n: [+c.nx.toFixed(2), +c.nz.toFixed(2)], path: pathOf(c.o) + (c.o.isInstancedMesh ? '#' + c.ins : ''), top: +best.top.toFixed(2) });
-    { const L = c.plain ? plain : hits; Object.defineProperty(L[L.length - 1], 'o', { value: c.o }); }
+    (c.small ? small : c.plain ? plain : hits).push({ at: [+best.x.toFixed(2), +best.hi.toFixed(2), +best.z.toFixed(2)], band: +best.band.toFixed(2), cols: [...c.cols.values()].filter((q) => q.hi - q.lo + STEP >= MIN).length, out: +reach.toFixed(2), foot, n: [+c.nx.toFixed(2), +c.nz.toFixed(2)], path: pathOf(c.o) + (c.o.isInstancedMesh ? '#' + c.ins : ''), top: +best.top.toFixed(2) });
+    { const L = c.small ? small : c.plain ? plain : hits; Object.defineProperty(L[L.length - 1], 'o', { value: c.o }); }
   }
   hits.sort((a, b) => b.band - a.band); plain.sort((a, b) => b.band - a.band);
   const open = holes.filter((H) => !H.ok).map((H) => ({ at: [+H.x.toFixed(2), +H.y.toFixed(2), +H.z.toFixed(2)], id: H.id }));
-  return { census: { terrains: terrains.length, drawnTris: terrains.reduce((s, T) => s + T.tris, 0), notDrawn: holes.length, meshes: stats.meshes, faces: stats.faces, samples: stats.samples, hiddenSamples: stats.hidden, occluded: stats.occluded, skipped: stats.skipped, ms: Math.round(performance.now() - t0) }, hits, plain, fights, holes: open };
+  return { census: { terrains: terrains.length, drawnTris: terrains.reduce((s, T) => s + T.tris, 0), notDrawn: holes.length, meshes: stats.meshes, faces: stats.faces, samples: stats.samples, hiddenSamples: stats.hidden, occluded: stats.occluded, skipped: stats.skipped, ms: Math.round(performance.now() - t0) }, hits, plain, small, fights, holes: open };
 };
 })();
