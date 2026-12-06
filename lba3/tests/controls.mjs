@@ -495,6 +495,7 @@ const cam = await ev(({ camRec, camStats }) => {
     const drift = (i0, i1) => Math.hypot(S[i1 - 1].p[0] - S[i0].p[0], S[i1 - 1].p[2] - S[i0].p[2]);
     st.driftAfterStop = +drift(marks[3] + Math.round(0.3 / dt), marks[4]).toFixed(2);
     st.moveTurnOnSpotRaw = +drift(marks[7], S.length).toFixed(2);
+    { const l0 = S[marks[7]].look; let mx = 0; for (let i = marks[7]; i < S.length; i++) mx = Math.max(mx, Math.hypot(S[i].look[0] - l0[0], S[i].look[1] - l0[1], S[i].look[2] - l0[2])); st.lookTurnOnSpot = +mx.toFixed(3); }   // (where it aims, absolute)
     st.last = S.slice(marks[7]).map((q) => q.p);
     st.ok = true;
     return st;
@@ -502,7 +503,9 @@ const cam = await ev(({ camRec, camStats }) => {
   // (SUITES-613: "still when he turns on the spot" is the turn's own part of the camera's motion: the same run with him
   //  standing instead of turning in the last 2 s, frame by frame. On the Desert's open route the view's pitch eases back
   //  down there — VP-10's rise over a dune, RISE_HOLD after the line to him cleared as he stopped — 1.6 m at the lens
-  //  with or without the turn; the raw drift is kept in the MEASURE line as moveTurnOnSpotRaw)
+  //  with or without the turn; the raw drift is kept in the MEASURE line as moveTurnOnSpotRaw. Probe, 60 fps: the need
+  //  was 0.67 rad at f714 in the running turn, 0.48 from f726; the tilt held 0.70 to f834 (+2.0 s) and then eased to
+  //  0.511, the view's own 0.481 + RISE_PAD. Where it aims stays bounded absolutely: lookTurnOnSpot < 0.05 m)
   const turnPart = (c, dt, m) => {
     const st = measureAt(c, dt, true); if (!st.ok) return null;
     let mx = 0; for (let i = 0; i < Math.min(m.last.length, st.last.length); i++) mx = Math.max(mx, Math.hypot(m.last[i][0] - st.last[i][0], m.last[i][2] - st.last[i][2]));
@@ -562,7 +565,7 @@ if (cam.start) for (const k of ['f60', 'f30']) {
   // jerks harder than he moves; before CTRL-1 the re-centring lurches measured 95% ≤ 411, max 5386)
   check(`camera ${k}: smooth — no lurch (camera acceleration ≤ 25 m/s², 95% ≤ 12)`, c.accMax <= 25 && c.accP95 <= 12, c);
   check(`camera ${k}: no snap — the view never turns with his turns, at most an eased 60°/s swing when a wall hides him`, c.yawRateMax <= 61, c);
-  check(`camera ${k}: still when he stops and when he turns on the spot`, c.driftAfterStop < 0.6 && c.moveTurnOnSpot != null && c.moveTurnOnSpot < 0.05, c);   // (moveTurnOnSpot: the turn's own part, SUITES-613)
+  check(`camera ${k}: still when he stops and when he turns on the spot`, c.driftAfterStop < 0.6 && c.moveTurnOnSpot != null && c.moveTurnOnSpot < 0.05 && c.lookTurnOnSpot < 0.05, c);   // (SUITES-613: moveTurnOnSpot is the turn's own part of the lens's travel; where it aims, lookTurnOnSpot, is bounded as it is)
 }
 
 // CAM-CLIFF: Hamalayi's mountain wall (3-20 m rise per metre, 30-70 m high) west of the landing. A walk at it from (4212, 2): out
