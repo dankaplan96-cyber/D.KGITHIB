@@ -669,6 +669,7 @@ export function buildTown(scene, W) {
     }
     physics.add({ type: 'box', x: sx, z: sz, hw: 1.55, hd: 0.6, rot: sry, top: g + 1.0, noStand: true, seeThrough: true });
     W.stall = { x: sx + Math.sin(sry) * 1.6, z: sz + Math.cos(sry) * 1.6, a: sry };
+    W.stallShift = { x: sx - sx0, z: sz - sz0 };   // (PX-612 #5: how far the stall moved out; walkrounds.js moves its browsers with it)
     mergeStatic(st, { recolor: true });   // (PERF-IGPU: ~35 meshes, the four fruit colours in one draw → ~4)
     W.stallGroup = st;
   }

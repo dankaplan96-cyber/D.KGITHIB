@@ -94,7 +94,10 @@ export function citadelRoster(game) {
   // long side, facing in (TOWN-POLISH / I-30: he stood 0.9 m off and watered the grass)
   const BED = { x: -39.2, z: 8.7 };
   // Pippa's stall (town.js): the counter faces the well; its heat post stands past the counter's south end
-  const POST = { x: -47.56, z: -2.8 };
+  // (PX-612 #5: the stall, its post and Pippa 1.3 m further from the well (town.js W.stallShift); the stops at the stall,
+  //  measured on it where it stood, move with it; ?px612=old: a zero shift)
+  const SS = W.stallShift || { x: 0, z: 0 }, ss = (x, z) => [x + SS.x, z + SS.z];
+  const POST = { x: -47.56 + SS.x, z: -2.8 + SS.z };
   // the pair's meeting place, between the plaza's benches; each faces the other
   const MEET = [[-52.6, 37.6], [-50.4, 37.6]];
   const DROP = stallDrop(W);
@@ -129,7 +132,7 @@ export function citadelRoster(game) {
       home('oda_home', -65.5, 11, [14, 22]),
       look('oda_dry', -44.0, -6.0, WELL.x, WELL.z, [6, 9], { stage: 0, gest: ['shrug', 'sigh'] }),
       look('oda_well', -44.9, -6.4, WELL.x, WELL.z, [5, 8], { stage: 1 }),
-      look('oda_stall', -47.25, -1.61, -47.93, -1.11, [6, 9], { act: 'browse', when: [0, 0.75], carry: 'basket' }),   // (0.6 m before the counter's north half, facing it; 1.2 m from Pippa)
+      look('oda_stall', ...ss(-47.25, -1.61), ...ss(-47.93, -1.11), [6, 9], { act: 'browse', when: [0, 0.75], carry: 'basket' }),   // (0.6 m before the counter's north half, facing it; 1.2 m from Pippa)
       bench('oda_bench', -49, -7.4, [18, 28]),
     ]) },
     { id: 'brix', char: 'desertTrader', tint: '#e8e4f0', speed: 0.8, start: 0, color: '#b8d8a0', stops: ok([
@@ -183,7 +186,7 @@ export function citadelRoster(game) {
       D('dot_a', -37.6, -8.8, { a: 2, dur: [2, 4] }),
       D('dot_b', -46.6, -9.0, { a: 0, dur: [2, 4] }),
       look('dot_peer', -42.0, -6.0, WELL.x, WELL.z, [4, 6], { stage: 0, act: 'dip' }),   // (dry: leaning toward the well to see for herself)
-      look('dot_stall', -48.4, -3.6, -47.4, -1.2, [3, 5], { stage: 0 }),
+      look('dot_stall', ...ss(-48.4, -3.6), ...ss(-47.4, -1.2), [3, 5], { stage: 0 }),
       look('dot_warm', POST.x + 0.53, POST.z - 0.53, POST.x, POST.z, [6, 9], { stage: 1, act: 'warm' }),   // (the stall's heat post: 0.75 m from it, hands out to it)
       D('dot_c', -36.2, -3.0, { a: 1.2, dur: [2, 4] }),
       D('dot_d', -41.0, 4.6, { a: 3, dur: [2, 4] }),
