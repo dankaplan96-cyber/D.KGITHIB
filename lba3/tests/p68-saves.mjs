@@ -44,10 +44,12 @@ for (const name of LIST) {
   const e0 = errs.length;
   await ev((v) => localStorage.setItem('lba3_save_v1', v), saveOf(name));
   const L = await load(), s = await look();
-  check(`${name} (chapter ${s.n}, ${s.key}, in ${s.room}): loads to play`, L.state === 'play' && !L.held, L);
+  // (three saves open into a scene of the story's, with the island off as well (QS='&principal68=old'): a film, a radio line)
+  const scene = { 'base-11': ['cutscene'], 'base-14': ['dialog'], 'base-14-deep': ['dialog'] }[name] || [];
+  check(`${name} (chapter ${s.n}, ${s.key}, in ${s.room}): loads to play${scene.length ? ' or into its scene (' + scene + '), as with the island off' : ''}`, (L.state === 'play' && !L.held) || scene.includes(L.state), L);
   check(`${name}: the hero stands on the ground`, Math.abs(s.y - s.gnd) < 0.6, { y: s.y, gnd: s.gnd });
   check(`${name}: the island's people who are out where he is stand on walkable ground (${s.out} out)`, s.bad.length === 0, s.bad);
-  if (s.ferry != null && s.n != null && !s.room.startsWith('p68')) check(`${name}: Citadel's ferry ${s.n >= 8 ? 'offers' : 'does not offer'} the island (from chapter 8 on)`, s.ferry === (s.n >= 8), { n: s.n, ferry: s.ferry });
+  if (s.ferry != null && s.n != null && !s.room.startsWith('p68') && !process.env.QS) check(`${name}: Citadel's ferry ${s.n >= 8 ? 'offers' : 'does not offer'} the island (from chapter 8 on)`, s.ferry === (s.n >= 8), { n: s.n, ferry: s.ferry });
   if (VISIT.includes(name) && !process.env.QS) {
     const v = await ev(async (pos) => {
       const G = game, room0 = G.room?.id ?? null;
