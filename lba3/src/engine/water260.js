@@ -52,6 +52,7 @@ import { LSKY, SKYU } from './lightsky.js';
 import { LS } from './lightspec.js';
 import { V286 } from './visual286.js';   // (VISUAL-286: fish schools in the other seas too; `?visual286=old`: Citadel's only)
 import { fullExtras } from './quality294.js';   // (QUALITY-294: Balanced keeps High's seabed detail and every fish)
+import { waterBranch613 } from './branch613.js';   // (SHADER-BRANCH: the storm's and the seabed's reads out of the flattened branches; `?shbranch=old`)
 import { runKey } from './low613.js';   // (LOW-613: the new Low — 'low613' — has the new sea, Medium's seabed and fish; the old Low today's)
 
 const Q = typeof location !== 'undefined' ? location.search : '';
@@ -65,7 +66,7 @@ const LUM = (c) => 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
 const smooth = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
 
 // ------------------------------------------------------------------------------------------------ the sea's shader
-const WATER_FS = /* glsl */`
+const WATER_FS = waterBranch613(/* glsl */`
 uniform float uTime, uStorm, uFlash, uSize, uSegs, uShade, uRefl; uniform vec2 uOrigin; uniform vec3 uSunDir, uDeep, uShallow, uSky; uniform sampler2D uHeight, uSea, uCaus;
 uniform vec4 uW1;     // [seabed detail (High 1, Medium 0), rain, night, caustics]
 uniform vec4 uW2;     // [light level, ripples, -, -]
@@ -223,7 +224,7 @@ void main(){
   gl_FragColor = vec4(outC, outA);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
-}`;
+}`);
 
 // a tileable web of cell edges (Voronoi F2 − F1), 128 × 128: the caustics' pattern (red); WATER-265: in green and blue
 // the ripples' normal (x, z; 0.5 flat), the slope of a sum of waves whose whole numbers of crests across the tile keep
