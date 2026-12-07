@@ -30,6 +30,7 @@ import { ASYLUM_DOOR, climbPaveDist, climbClear, climbDropRock, climbShelfRows, 
 import { BRIDGE } from './spaceport.js';
 import { HATCHES } from './sewers.js';
 import { TOWN_FLAT, PROM, PROM_H, PROM_STAIR, PROM_WALLS, PLAZA, flatClear, LAWN, lawnClear, V143_EAST, PROM_EDGE, PIPE_METER } from './citadel-layout.js';
+const STEAM613 = typeof location === 'undefined' || !/[?&]steam613=old\b/.test(location.search);   // (STEAM-613: no bush over Bram's stop-cock)
 
 // the town's twelve-years-on places (townlife.js) keep the island's scatter out: an instance there is shrunk to
 // nothing and gets no collider (not removed, so every later random draw, and so the rest of the island, is unchanged)
@@ -1505,6 +1506,11 @@ export function* buildWorldSteps(parentScene) {
   //  steps down from the glider: no scattered bush within LANDING_CLEAR m of it — two stood on it, their colliders
   //  over the spot he is put on. Filtered after the scatter, so no random draw moves)
   for (const b of bushes) if (!b.gone && Math.hypot(b.x - GLIDER_LANDING.x, b.z - GLIDER_LANDING.z) < LANDING_CLEAR + 0.6 * b.s) { b.s = 1e-4; b.gone = true; }
+  // STEAM-613 (the user, 7.12, a picture: "I don't understand why steam comes out of the bush"): a scattered bush grew over
+  //  Bram's hot stop-cock in the lane (story/kit2.js: the riser 0.5 m east, 1.3 m south of the valve box, townlife.js
+  //  PUMP −1.5, −2.4) and its basin across the path: the wheel hid in the leaves and only its hot wisps showed. None
+  //  within 1 m of either (filtered after the scatter, so no random draw moves). `?steam613=old`: as before
+  if (STEAM613) for (const b of bushes) if (!b.gone && [[-43.0, 61.3], [-41.6, 60.7]].some(([x, z]) => Math.hypot(b.x - x, b.z - z) < 1.0 + 0.6 * b.s)) { b.s = 1e-4; b.gone = true; }
   // TREES-1 (the user, 4.11.2026: a tree stood inside Twinsen's house, its crown out through the thatch). okSpot keeps
   // the scatter out of the square's ring (exclusions: POI.village) and the original's trees 1.6 m off the houses, but
   // nothing kept the scattered trees and bushes out of the houses beyond the square: a tall tree grew in Twinsen's
