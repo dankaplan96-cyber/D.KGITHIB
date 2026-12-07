@@ -33,7 +33,7 @@ const load = () => ev(async () => {
 const look = () => ev(async () => {
   const G = game, h = G.hero, nav = G.walkers?.nav, T = await import('/src/game/travel.js');
   const gnd = G.physics.groundAt(h.pos.x, h.pos.z, h.pos.y + 2);
-  let free = 0; for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; if (!nav || nav.walkable(h.pos.x + Math.sin(a) * 0.7, h.pos.z + Math.cos(a) * 0.7)) free++; }
+  let free = 0; for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; if (!nav || (G.room && !G.room.outdoor) /* (a room indoors has no walkers' map) */ || nav.walkable(h.pos.x + Math.sin(a) * 0.7, h.pos.z + Math.cos(a) * 0.7)) free++; }
   const out = G.npcs.filter((n) => /^p68/.test(n.def.id) && n.present && !n.away && !n.inside && n.rig?.root?.visible);   // (the island's own people: all that the island being on adds to a save)
   const bad = nav && (!G.room || G.room.outdoor) ? out.filter((n) => !nav.walkable(n.pos.x, n.pos.z) && ![0.5, 1, 1.5].some((r) => [0, 1, 2, 3, 4, 5, 6, 7].some((k) => nav.walkable(n.pos.x + Math.sin(k * 0.785) * r, n.pos.z + Math.cos(k * 0.785) * r)))).map((n) => n.def.id) : [];
   const key = G.flags.chapterKey, n = G.story.number?.(key) ?? null;
