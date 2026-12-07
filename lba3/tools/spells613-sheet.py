@@ -18,7 +18,7 @@ CAPS = {
     '09-ch10-wind-on-fire': 'Ch 10: the gust on the fire (out)',
     '10-ch10-wind-on-fan': 'Ch 10: the gust into the fan (turning)',
     '11-wind-on-enemy': 'The gust on an ice mite (pushed back, unhurt)',
-    '12-hud-wind-pill': 'HUD: the Wind Gust pill, 2 magic',
+    '12-hud-wind-pill': 'HUD: the smoke objective, how to use the gust (pill: 09, 11)',
     '13-hud-wheel-wind': 'HUD: the weapon wheel, the gust beside the lightning',
     '14-later-drift': 'Later use: the desert drift cleared, the locker',
     '15-later-wheel': "Later use: the Hamalayi's wind wheel turning",

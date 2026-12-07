@@ -140,6 +140,7 @@ const e1 = await ev(() => { const G = game, h = G.hero, c = h.combat; h.arms.win
   for (let i = 0; i < 16 && c.weapon !== 'wind'; i++) P.tap('KeyR', 0.12);
   const m = G.enemies.find((e) => /^imite/.test(e.def?.id || '') && e.present && e.alive); m.state = 'idle'; m.coolT = 2;
   const a = 1.2, x = m.pos.x - Math.sin(a) * 3.2, z = m.pos.z - Math.cos(a) * 3.2; T.stand(x, z, m.pos.x, m.pos.z);
+  m.state = "idle"; m.coolT = 2; T.face(m.pos.x, m.pos.z);   // (turned to it again: it moved while he stepped in)
   const d0 = Math.hypot(m.pos.x - h.pos.x, m.pos.z - h.pos.z), hp0 = m.hp, mp0 = h.mp; T.cast();
   const kb = Math.hypot(m.kb.x, m.kb.y); window._m = m;
   return { w: c.weapon, d0: +d0.toFixed(2), kb: +kb.toFixed(1), hp: m.hp === hp0, mp: +(mp0 - h.mp).toFixed(1), stats: { ...G.wind.stats }, bands: G.wind.bands.length };
@@ -177,6 +178,14 @@ const w4 = await ev(() => { const G = game, f = G.flags, h = G.hero, F = G.story
 await shot('09-ch10-wind-on-fire.png');
 check('ch10 the gust at the straw (ATTACK): out (the flames gone), 2 magic; the fan round the side untouched', w4.fire && !w4.fan && !w4.flames && w4.mp === 2, w4);
 await ev(() => { game.step(1.2); P.settle(); });   // (his line after the fire, read)
+// no dead end mid-puzzle: a save between the fire and the fan, the page reloaded, Continue (the gust kept, the fan still to do)
+iso('a save between the fire and the fan, written by the game; the page reloaded; Continue');
+const sv = await ev(() => game.save(false));
+await open(page, '?nocine'); await menu(page, 'continue'); await helpers();
+const w4s = await ev((sv) => { const G = game, f = G.flags, h = G.hero; for (let i = 0; i < 20; i++) G.step(0.1); P.settle(); const F = G.story.sp613.fort, b = P.npc('bersimon'), S = G.wind.site('c10fan');
+  for (let k = 0; k < 12 && h.combat.weapon !== 'wind'; k++) P.tap('KeyR', 0.15);
+  return { sv, key: f.chapterKey, wind: !!h.arms.wind, w: h.combat.weapon, learn: !!f.sp_c10learn, fire: !!f.sp_c10fire, flames: !!F?.flames[0].visible, fanOpen: !!S && !S.done() && S.when(), ber: !!b?.present && Math.hypot(b.pos.x - F.door.x, b.pos.z - F.door.z) < 8, thanks: !!f.og_thanks, obj: T.obj() }; }, sv);
+check('Continue between the fire and the fan: the gust kept (in hand by the swap key), the straw out, the fan still to blow, Bersimon at the shelter, the smoke objective', w4s.key === 'throttle' && w4s.wind && w4s.w === 'wind' && w4s.learn && w4s.fire && !w4s.flames && w4s.fanOpen && w4s.ber && !w4s.thanks && /smoke/i.test(w4s.obj), w4s);
 const w5 = await ev(() => { const G = game, f = G.flags, h = G.hero, F = G.story.sp613.fort; _said.length = 0;
   // (a spot beside the stack, 70-90 degrees off its face: the first one he can walk to)
   const S = G.wind.site('c10fan'), fx = S.face.x, fz = S.face.z, c = [[1, 0], [1, 0.35], [-1, 0], [-1, 0.35]].map(([a, b]) => ({ x: S.x + (fz * a + fx * b) * 3.2, z: S.z + (-fx * a + fz * b) * 3.2 }))
