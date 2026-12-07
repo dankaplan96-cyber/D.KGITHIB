@@ -183,6 +183,13 @@ export class Bench {
         setup: () => { G.enterRoom('hamalayi', null, true, true); this.camera(); G.camRig.yaw = Math.PI / 4; },
         drive: (() => { let w = null; return (t, dt) => { const p = G.hero.pos; w ??= walk([{ x: p.x - 1.5, z: p.z - 1.5 }, { x: p.x + 1.5, z: p.z - 1.5 }, { x: p.x + 1.5, z: p.z + 1.5 }, { x: p.x - 1.5, z: p.z + 1.5 }], 1.2, p.y); w(t); G.camRig.yaw += dt * 0.35; }; })(),
       },
+      // MSAA A/B (task #5): Zeelich's street on its own, as the Hamalayi above (its arrival point, a small loop, the
+      // camera turning). Only when asked: game.bench.run(['balanced'], { routes: ['street', 'p68', 'zstreet'] }).
+      {
+        id: 'zstreet', optIn: true, label: 'Zeelich: the street from its arrival point, camera turning',
+        setup: () => { G.enterRoom('zeelich', null, true, true); this.camera(); G.camRig.yaw = Math.PI / 4; },
+        drive: (() => { let w = null; return (t, dt) => { if (t === 0) w = null; const p = G.hero.pos; w ??= walk([{ x: p.x - 1.5, z: p.z - 1.5 }, { x: p.x + 1.5, z: p.z - 1.5 }, { x: p.x + 1.5, z: p.z + 1.5 }, { x: p.x - 1.5, z: p.z + 1.5 }], 1.2, p.y); w(t); G.camRig.yaw += dt * 0.35; }; })(),
+      },
       // #68 stage 6 (Principal Island, on by default): the island's town and the ferry's way in. Both run only when
       // asked (the default benchmark and its numbers between builds are as they were):
       //   game.bench.run({ routes: ['p68', 'p68ferry', 'street'] })
