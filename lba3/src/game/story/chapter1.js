@@ -31,6 +31,8 @@ import { POPIN, inSight } from '../popin240.js';   // (POPIN-240: one rule for "
 import '../text/ch1.js';
 import { P206 } from '../puzzles206.js';   // (PUZZLES-206, ?puzzles206=1: Mira passes on only the saying; three old targets)
 import '../text/puzzles206.js';
+const VALVE613 = typeof location === 'undefined' || !/[?&]valve613=old\b/.test(location.search);   // (VALVE-613: he walks up to a valve's wheel before he turns it)
+const VALVE_HAND = 1.05, VALVE_STAND = 0.85;   // m from the wheel's middle: within reach of it / where he stands to turn it
 const SHIP_HULL = 3.0;   // (the ship's hull radius on the spaceport's pad, spaceport.js hullAt)
 
 const V = POI.village;
@@ -231,8 +233,27 @@ export class Chapter1 extends ChapterBase {
       case 'valve': {
         const v = it.valve;
         if (v.kind === 'ball') { this.chain([['hero', 'c1_valve_bars']]); return true; }
-        h.actAt(v.x, v.z, 'use', 1.4, () => this.openValve(v), 0.25);
-        g.audio.play('grind');   // (the stiff old wheel; the valve's own hiss when it gives: openValve)
+        const turn = () => { this.valveWalk = null; if (v.open) return; h.actAt(v.x, v.z, 'use', 1.4, () => this.openValve(v), 0.25); g.audio.play('grind'); };   // (the stiff old wheel; the valve's own hiss when it gives: openValve)
+        // VALVE-613 (the user, 7.12, a picture at the depot's valve: "Twinsen turned the tap from this distance, it makes no
+        //  sense"): the prompt reaches 1.8 m from the wheel, and he turned it from the plate's far corner. Further than
+        //  VALVE_HAND from it he first walks up to it (to its near side, on the way from where he stands), then turns it;
+        //  a walk that is blocked turns it from where he got to, as before. `?valve613=old` as before
+        const d = Math.hypot(h.pos.x - v.x, h.pos.z - v.z);
+        if (VALVE613 && d > VALVE_HAND) {
+          if (this.valveWalk === v) return true;   // (on his way already)
+          // (the open spot VALVE_STAND from the wheel nearest him, on his own level; none found: the one on his side)
+          const P = g.physics; let to = null, best = Infinity;
+          for (let i = 0; i < 24; i++) {
+            const a = i * Math.PI / 12, x = v.x + Math.sin(a) * VALVE_STAND, z = v.z + Math.cos(a) * VALVE_STAND, y = P.groundAt(x, z, h.pos.y + 0.5);
+            if (Math.abs(y - h.pos.y) > 0.45 || P.blockedAt(x, z, y, 0.32)) continue;
+            const e = Math.hypot(x - h.pos.x, z - h.pos.z); if (e < best) { best = e; to = { x, z }; }
+          }
+          if (!to) { const k = VALVE_STAND / d; to = { x: v.x + (h.pos.x - v.x) * k, z: v.z + (h.pos.z - v.z) * k }; }
+          this.valveWalk = v; this.valveTo = to;   // (tests read where he goes)
+          h.walkTo([to], { a: Math.atan2(v.x - to.x, v.z - to.z), speed: 1.6, then: turn, fail: turn, cancel: () => { this.valveWalk = null; } });
+          return true;
+        }
+        turn();
         return true;
       }
       case 'c1gate':
