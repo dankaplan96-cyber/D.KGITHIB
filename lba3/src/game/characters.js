@@ -222,13 +222,57 @@ export const LOOKS = {
     // (ce_lanterns); Bzzra, Zett and Otringal's guest keep zbee2
     race: 'bee', outfit: 'tunic', tunic: '#c83a2a', tunicTrim: '#c83a2a', stripes: false, skin: '#3a5a7a', eyes: '#c83030', wing: '#e08a6a', pouch: '#7a4a2a', height: 1.0,
   },
+  // ORDER-143 (docs/lba-maturity/SUPS-143.md): the Sups, Zeelich's city people, rebuilt to the user's picture: bald, a large
+  // head shaped as an inverted triangle (wide and high at the crown, tapering to a long pointed chin, about a third of the
+  // height), a small narrow body with thin limbs, smooth pale or greenish skin, small ears close to the head; city clothes
+  // (a suit, a shirt and tie, a long coat) or Zeelich's robes. Models: tools/blender/sups143_poly.py (ztri1-ztri9). The head
+  // pivots inside the lower head behind the chin (neckAt), so a nod turns the face about its jaw. The proportions follow
+  // LBA2's Sups as measured (7.12): short legs, a long narrow torso, high shoulders with the chin hanging to their line,
+  // long thin arms. ztri1/ztri2 keep their ids (in index.json); ztri3-ztri9 load on demand (ONDEMAND_POLYS).
   ztri1: {
-    // a triangle-headed Zeelichian clerk: a green suit, a red tie, a flat blond top
-    race: 'tri', outfit: 'tunic', slim: true, skin: '#c8906a', tunic: '#2f6a3a', pants: '#9a7a3a', shoes: '#4a8a5a', hair: '#e8d098', tie: '#c83a2a', eyes: '#3a2a1a', height: 1.1,
+    // a clerk: a green three-piece suit, a cream shirt, a red tie
+    race: 'tri', outfit: 'tunic', hem: 0.62, skin: '#cfd8b2', tunic: '#2f6a3a', tunicTrim: '#24502c', shirt: '#efe6cc', pants: '#2c5c34', shoes: '#2a221a', tie: '#c83a2a', eyes: '#2a3a2a', belt: '#24502c',
+    legLen: 0.7, torsoLen: 1.33, neck: 0.05, headS: 1.13, neckAt: [1.3, 1.36], legX: 0.075, armLen: 1.45, armSpread: 0.06, radius: 0.3, shoulders: 0.9, height: 1.0,
   },
   ztri2: {
-    // a triangle-headed Zeelichian in shirtsleeves: a cream shirt, blue trousers, a dark flat top
-    race: 'tri', outfit: 'tunic', slim: true, skin: '#b8805e', tunic: '#ece0b8', pants: '#2a7aa8', shoes: '#2a7aa8', hair: '#5a3a2a', eyes: '#3a2a1a', height: 1.08,
+    // in shirtsleeves: a cream shirt with the sleeves rolled, a blue tie, braces, blue trousers
+    race: 'tri', outfit: 'tunic', hem: 0.62, skin: '#e0d6bc', tunic: '#ece0b8', shirt: '#ece0b8', pants: '#2a6a98', shoes: '#3a2a1e', tie: '#2a4a7a', braces: '#7a3a2a', eyes: '#3a2a1a', belt: '#3a2a1e',
+    legLen: 0.7, torsoLen: 1.33, neck: 0.05, headS: 1.13, neckAt: [1.3, 1.36], legX: 0.075, armLen: 1.45, armSpread: 0.06, radius: 0.3, shoulders: 0.92, height: 0.99,
+  },
+  ztri3: {
+    // a woman: a long plum skirt, a fitted jacket over a pale blouse, gold earrings
+    race: 'tri', fem: true, outfit: 'dress', hem: 0.12, skin: '#d8dcba', tunic: '#8a4a6a', tunicTrim: '#6a3450', skirt: '#5a3048', shirt: '#f0e6d4', pants: '#5a3048', shoes: '#3a2228', earring: '#e8c040', eyes: '#3a2a3a', belt: '#5a3048',
+    legLen: 0.7, torsoLen: 1.33, neck: 0.05, headS: 1.13, neckAt: [1.3, 1.36], legX: 0.075, armLen: 1.45, armSpread: 0.06, radius: 0.3, shoulders: 0.85, legX: 0.07, height: 0.97,
+  },
+  ztri4: {
+    // a woman at work: grey-blue trousers, a mustard shirt, a brown work apron, a red headscarf
+    race: 'tri', fem: true, outfit: 'tunic', hem: 0.62, skin: '#c6d2a2', tunic: '#c8a850', shirt: '#c8a850', pants: '#4a5a6a', shoes: '#3a2a1e', apron: '#8a6a44', scarf: '#c84a3a', eyes: '#2a2a1a', belt: '#5a4a30',
+    legLen: 0.7, torsoLen: 1.33, neck: 0.05, headS: 1.13, neckAt: [1.3, 1.36], legX: 0.075, armLen: 1.45, armSpread: 0.06, radius: 0.3, shoulders: 0.86, legX: 0.072, height: 0.96,
+  },
+  ztri5: {
+    // an elder: a long dark coat to the shin, a grey scarf, a slight stoop
+    race: 'tri', outfit: 'robe', hem: 0.3, skin: '#d6d4ba', tunic: '#4a4a5c', tunicTrim: '#36364a', shirt: '#d8d0c0', pants: '#3a3a42', shoes: '#2a2220', scarf: '#9a9488', eyes: '#3a3a3a', belt: '#36364a',
+    legLen: 0.7, torsoLen: 1.33, neck: 0.05, headS: 1.13, neckAt: [1.3, 1.36], legX: 0.075, armLen: 1.45, armSpread: 0.06, radius: 0.3, shoulders: 0.89, stoop: 0.07, height: 0.95,
+  },
+  ztri6: {
+    // a boy: a mustard cap, a blue shirt, brown shorts
+    race: 'tri', kid: true, outfit: 'tunic', hem: 0.5, skin: '#d2dcaa', tunic: '#4a8ac8', shirt: '#4a8ac8', pants: '#6a5a40', shoes: '#5a3a24', cap: '#d8a030', eyes: '#2a2a1a', belt: '#5a4a30',
+    legLen: 0.6, torsoLen: 1.1, neck: 0.04, headS: 0.85, neckAt: [1.12, 1.17], legX: 0.07, armLen: 1.48, armSpread: 0.06, radius: 0.26, shoulders: 0.9, height: 0.66,
+  },
+  ztri7: {
+    // a worker: blue overalls over a tan shirt, the sleeves rolled, a grey cap
+    race: 'tri', outfit: 'tunic', hem: 0.62, skin: '#bec99c', tunic: '#3a5a8a', shirt: '#c8a878', pants: '#3a5a8a', shoes: '#3a2a1e', cap: '#5a5a4e', eyes: '#2a2a1a', belt: '#2c4670',
+    legLen: 0.7, torsoLen: 1.33, neck: 0.05, headS: 1.13, neckAt: [1.3, 1.36], legX: 0.075, armLen: 1.45, armSpread: 0.06, radius: 0.3, shoulders: 0.95, height: 1.0,
+  },
+  ztri8: {
+    // a Zeelich merchant: a rust robe to the ankle, a gold sash, a satchel on a strap
+    race: 'tri', outfit: 'robe', hem: 0.1, skin: '#cad2aa', tunic: '#a85a2a', tunicTrim: '#7a3e1c', shirt: '#a85a2a', pants: '#7a3e1c', shoes: '#4a2a18', sash: '#e0b040', satchel: '#6a4a2a', eyes: '#2a2a1a', belt: '#e0b040',
+    legLen: 0.7, torsoLen: 1.33, neck: 0.05, headS: 1.13, neckAt: [1.3, 1.36], legX: 0.075, armLen: 1.45, armSpread: 0.06, radius: 0.3, shoulders: 0.91, height: 0.99,
+  },
+  ztri9: {
+    // a girl: a rose dress with a white collar, small earrings
+    race: 'tri', kid: true, fem: true, outfit: 'dress', hem: 0.4, skin: '#dcdcb6', tunic: '#e07a8a', tunicTrim: '#f4ece0', shirt: '#e07a8a', pants: '#e07a8a', shoes: '#7a3a3a', earring: '#e8d070', eyes: '#2a2a1a', belt: '#c05a6a',
+    legLen: 0.6, torsoLen: 1.1, neck: 0.04, headS: 0.85, neckAt: [1.12, 1.17], legX: 0.07, armLen: 1.48, armSpread: 0.06, radius: 0.26, shoulders: 0.86, height: 0.64,
   },
   zmole1: {
     // one of Zeelich's moles: a dark grey-violet robe, the long pale snout, pale arms and big feet
@@ -2223,7 +2267,8 @@ export function addSilhouette(rig, color = '#40c8ff') {
 // EXP-1: the people of a place a save may never reach (the expansion's Ballastra cast: tessa, docker1-3, ~0.9 MB each)
 // are not in assets/poly/index.json, so startup never fetches them; a chapter that needs them asks first and waits
 // (loadPolys) before its people are built. A model already here, or one that will not load, costs nothing more.
-export const ONDEMAND_POLYS = ['tessa', 'docker1', 'docker2', 'docker3', 'docker1_b', 'docker1_c', 'arch1', 'arch2', 'arch3', 'reed1', 'reed2', 'reed3'];   // (ORDER-121: the arch dwellers and the reed people)
+export const ONDEMAND_POLYS = ['tessa', 'docker1', 'docker2', 'docker3', 'docker1_b', 'docker1_c', 'arch1', 'arch2', 'arch3', 'reed1', 'reed2', 'reed3',   // (ORDER-121: the arch dwellers and the reed people)
+  'ztri3', 'ztri4', 'ztri5', 'ztri6', 'ztri7', 'ztri8', 'ztri9'];   // (ORDER-143: the Sups beyond ztri1/ztri2)
 export async function loadPolys(names = ONDEMAND_POLYS) {
   await Promise.all(names.filter((n) => !POLY[n]).map(async (n) => {
     try { const r = await fetch(`assets/poly/${n}.json`); if (r.ok) { POLY[n] = await r.json(); POLY[n].aoMap = aoMapOf(POLY[n]); } } catch { /* falls back to the sculpt */ }

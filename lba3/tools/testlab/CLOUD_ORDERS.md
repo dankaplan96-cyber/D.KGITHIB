@@ -2098,3 +2098,20 @@ three-quarter beside Twinsen, with a contact sheet per people.
 - Next for the laptop, in this order: 143 (the Sups, as in the user's picture), 144 (women and children for every people), 137 (the look-alike residents' table above), then 138 to 142.
 
 **Paste line for the user (current):** "תעשה git pull. בצע לפי הסדר מ־CLOUD_ORDERS.md: קודם 143 (הסאפים כמו בתמונה: קירחים, ראש משולש הפוך וגדול, גוף קטן וצר), אחריה 144 (נשים וילדים לכל עם), אחריה 137 (טבלת התושבים שנראים אותו דבר), ואז 138 עד 142. כל הוראה בענף משלה, דחוף כשמוכן ותמשיך בלי לחכות. רק עבודת בלנדר: בלי מדידות, ולא כשאני משחק במחשב."
+
+## ORDER-143b (7.12): two fixes to the Sups (the user approved ORDER-143 with these)
+Merged into ccr-c1c2c4b9-dep6ed (SUPS-143, thank you). The user approved the nine, with two fixes:
+1. **The emotions read too alike.** In `captures/sups143/faces-five.jpg` the six columns are hard to tell apart at the
+   dialogue distance. Make the brows and the mouth carry each emotion clearly (as strong as the accepted ORDER-121 people
+   or stronger: pleased = mouth corners up, concerned = inner brows up, surprised = brows high and mouth open, annoyed =
+   brows down and in, determined = brows level and low, mouth firm). Same rig and morph names; no extra triangles.
+2. **The girl (ztri9): her head is almost a rectangle** (a flat top with near-vertical sides). Give her the Sups' inverted
+   triangle like the boy (ztri6), a child's size.
+Then the same pictures again (faces-five, lineup-front), `tests/face-attach.mjs` ONLY= the nine, and push `local/order-143b`.
+
+## Status 7.12 (cloud, later)
+- ORDER-137's table **is now under the order** (above, "The cloud counted chapters 1, 3, 4, 6, 7, 10, 12, 13, 15 and 16":
+  29 rows). It was added after your pull at 19:00 UTC; `git pull` and build it.
+- The recordings (DUB-614) and the Sups (143) are merged.
+
+**Paste line for the user (current):** "תעשה git pull. בצע לפי הסדר מ־CLOUD_ORDERS.md: קודם 143b (שני תיקונים לסופים: הבעות פנים ברורות יותר, וראש משולש לילדה), אחריה 144 (נשים וילדים לכל עם), אחריה 137 (הטבלה כבר שם עכשיו), ואז 138 עד 142. כל הוראה בענף משלה, דחוף כשמוכן ותמשיך בלי לחכות. רק עבודת בלנדר: בלי מדידות, ולא כשאני משחק במחשב."

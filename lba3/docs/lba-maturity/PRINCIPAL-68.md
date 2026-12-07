@@ -272,3 +272,130 @@ just out of each door, two spots with houses close behind Twinsen, and the quay 
   Now the columns are corner wedges, as the blockout's walls were. At the locksmith the camera still rises above the
   roof, which lies under Twinsen as the blockout's box did (he shows through it as the hidden-hero silhouette). Camera
   occluders (`occOf`) are Citadel-only, so the island's houses are not faded.
+
+## Stages 1–2: the kits placed, details and night (7.12.2026)
+The plan's stages 1 and 2 (PRINCIPAL-68-PLAN.he.md), on top of stage 1's houses. Still behind `?principal68=1`;
+`&p68s2=old` leaves the island exactly as stage 1 built it (3 doors, 12 lamp posts, its own flat sky). No people, no
+puzzles, no story and no flags were added; saves load as before. Evidence: automated runtime only (SwiftShader).
+
+**Code:** `src/game/principal68s2.js` (the placing, the hand-built parts, the rooms' furniture, the night),
+`principal68s2cols.js` (the kits' colliders and spots, written by `tools/p68-s2-cols.mjs`), and the hooks in
+`principal68.js` and `principal68s1.js`.
+
+**The two kits, placed** (ORDER-122's 29 pieces: all 29 are used; ORDER-126's 23: 21 are used):
+- **Lanterns.** The kit's street lantern stands on the blockout's twelve lamp spots, and on five more (the quay's east
+  end, the Library's gardens, the market corner, the west landing). Ten wall lanterns hang by doors: the tavern, the
+  locksmith, the Library (two), the embassy (two), the harbour office, three row houses.
+- **Zeelich's embassy** (new, at the quay's east end). The house is `buildHouse`, as the others: white plaster, a slate
+  hip roof, purple shutters, a carved arched door. Its forecourt is fenced with the kit's railing; the gate sign is the
+  way in from the quay, and an iron side gate stands open to the shore path. Inside the court: the fountain, the
+  flagpole with Zeelich's flag, the Sunbridge stand, two benches. **It has a door and a hall** (below).
+- **The link to Sunbridge.** The standing board where the ferry's people pass, a wall board on the harbour office, the
+  Project's stencilled crates by the pier, the stand in the embassy's court and a wall board in its hall.
+- **The quay.** The fish stall, the net rack, two life rings, crates, a sailing boat and a rowing boat moored, a rowing
+  boat pulled up on the west landing.
+- **The old town.** A dry tap in the square (the water has not come), a bench under the tavern's window, a round table
+  and two stools outside it.
+- **The water project, in its cold state.** The heat column stands at the Library's east wall. Its pipe runs through a
+  tee into the wall by a **broken joint**; the tee's branch goes by an elbow and two straights to a dry tap. A second dry
+  tap is on the old grounds. `jointMended` and `tapHot` are the later states and are not placed.
+- **FunFrock's headquarters** (behind its railing: seen, not reached). The valve panel with its three wheels and
+  needles by the pipe, the sealed hatch, two chimney pipes on the east wall, three stretches of fence at the stack's
+  foot.
+- **Not placed:** `jointMended` and `tapHot` (the later states). The kit's `officeDoor` is the envoy's office door inside
+  the embassy; the harbour office keeps stage 1's nailed door.
+
+**Streets and gardens** (hand-built, in Citadel's materials, merged with stage 1's parts):
+- 26 trees and 22 bushes scattered on the open ground (Citadel's own trees, `vegetation.js`), each kept only on level
+  ground clear of the paths, the houses, the lamps and the crops; four trees and four bushes set by hand at the Library.
+- The Library's gardens: flowers over stage 1's four beds, two more beds, two kit benches by the pond.
+- A kerbed flower bed along a side wall of the free-standing houses where the side is clear; two beds behind the harbour
+  rows.
+- The old grounds: ten rows of crops, soil and shrubs in the twelve tank traps, three trees, the fish stall, and a second
+  stall under a striped awning (the blockout's two box stalls are gone).
+- Three washing lines between houses; rails on the west landing's fence posts.
+
+**Interiors:**
+- **The tavern:** two lengths of bar, two shelves of bottles, the barrel on tap, the hearth (its fire a light), three
+  round tables with stools, two wall lanterns. A `keeper` spot behind the bar for stage 3.
+- **The Library's hall:** an unbroken wall of shelves (five wide, four narrow) and three on the left wall, the ladder,
+  two reading tables with lamps and four chairs, the librarian's table, the catalogue. The families' bedrolls (chapter 8)
+  are the kit's, with three piles of blankets.
+- **The locksmith:** a wall lantern, a stool at the bench, crates.
+- **The embassy's hall** (new room `p68_embassy`, 12 × 9 m): the curved council table and six chairs, the lectern, two
+  public benches either side of a purple runner, the Sunbridge stand, the water counter with its ledger, the envoy's
+  office door (shut), Zeelich's flag. Its name is the only new text (`room_p68_embassy`, English and Hebrew). The room is
+  registered always, as the island's others; its outside door exists only with stage 2.
+
+**Night:**
+- Each lantern has a small flame that brightens with the night; 24 lantern lights are markers for the fixed light pool
+  (12 before), so no light is added to the shaders.
+- About 60 % of the houses' windows (seeded), the Library's ground floor and the embassy glow from dusk: one mesh,
+  hidden by day. The harbour office and the headquarters stay dark.
+
+**Water and clouds (the user, 7.12).** The island had a palette of its own: a flat fog-coloured sky, no clouds, no
+weather. Now it has Citadel's sky dome, clouds, weather, day and night (`citadelSky` in its `env`: `environment.js`
+runs Citadel's own sky and light for it; `lightsky.js` treats it as Citadel). Its sea was already the game's water
+(`W260.addSea`: waves, the foam line and lapping band on the shore, the moon's glitter); that is unchanged. The sea's
+surface is raised from −0.2 to 0, Citadel's level, so the water is as deep where it stops him as on Citadel: the rule
+is one for the whole game (`physics.js` `WATER_FLOOR` −0.35 m), which gave 0.15 m of wading here and now gives
+Citadel's 0.35 m; the moored boats rise with it. Only this island sets the flag, and only with stage 2 (`&p68s2=old`:
+the old sky and the sea at −0.2). Pictures of the shore and the horizon: `18-shore-west`, `19a-shore-east`,
+`19b-horizon` in each set.
+
+**Performance** (`tools/p68-s12-shots.mjs`: Balanced, 1280×720, one frame's `renderer.info` with the post passes):
+
+| Viewpoint | Draws stage 1 → now (night) | Triangles stage 1 → now |
+|---|---|---|
+| overview | 182 → 200 (202) | 398k → 759k |
+| quay, up the street | 124 → 137 (140) | 324k → 643k |
+| harbour front from the pier | 189 → 203 (206) | 399k → 760k |
+| the west shore / the horizon from the quay | 77 → 76 (79) / 70 → 68 (71) | 108k → 196k / 142k → 266k |
+| embassy from the quay | 107 → 116 (119) | 301k → 587k |
+| tavern | 153 → 177 (180) | 356k → 722k |
+| locksmith | 156 → 178 (181) | 346k → 712k |
+| upper terrace | 112 → 128 (131) | 277k → 581k |
+| Library | 76 → 90 (93) | 121k → 290k |
+| old grounds | 52 → 77 (80) | 249k → 472k |
+| HQ gate | 40 → 53 (56) | 287k → 349k |
+| Library hall / tavern / locksmith / embassy hall | 60 → 43 / 26 → 25 / 119 → 126 / 26 (new) | 95k → 122k / 12k → 26k / 103k → 105k / 26k |
+| **Citadel, same run** (square / Twinsen's street / harbour) | 281 / 388 / 369 | 1.03M / 1.35M / 1.34M |
+
+- **Draws:** the island's busiest view is 203 (206 at night), under Citadel's quietest street (281).
+- **Triangles** about double on the island (the trees are most of it; the scattered ones use the coarse sculpt). The
+  busiest view is 760k, against Citadel's 1.03–1.35M. Frame time is not measured.
+- **How:** the hand-built parts join stage 1's merge (no draw of their own beyond new materials per 96 m cell); the
+  kits' ~130 pieces are one mesh per kit material (four); the flames one mesh; the lit windows one mesh at night.
+- **Loading:** the two kit files (460 KB and 310 KB) are fetched when the island is first built, never at the game's
+  start. The colliders are in place at once; the kits' meshes appear when the files arrive.
+
+**Checks** (automated runtime only, SwiftShader):
+- `SERVE=1 QS='&principal68=1' ONLY=p68,p68_tavern,p68_library,p68_lock,p68_embassy SAMPLESMAX=20000 MAXMS=300000 node
+  tests/stuck-sweep.mjs`: 0 trapped, 0 notches in all 5 areas (`captures/stuck-sweep/p68-s12.json`).
+- `SERVE=1 Q=principal68=1 ONLY=p68 node tests/path-ends.mjs`: PASS. `SERVE=1 QS='&principal68=1' ONLY=p68 node
+  tests/bank-face.mjs`: PASS.
+- `SERVE=1 EMB=1 node tools/p68-stage1-doors.mjs`: the four doors walked in and out by keys, and the pier's way back:
+  PASS. `SERVE=1 node tools/p68-s12-gate.mjs`: the forecourt entered by keys through the gate sign and through the side
+  gate: PASS; with `&p68s2=old`: 3 exits, 12 lights, no sky flag.
+- `node --experimental-vm-modules tests/module-parse.mjs` PASS; `node tests/dialogue-check.mjs` PASS.
+- Default game: `SERVE=1 CHAPTERS=8,9,10,11 node tests/feedback-guard.mjs` ch08, ch09, ch11 PASS. ch10: every check PASS but
+  TALKVIEW, which failed once in the full run (Brix hidden by Citadel's `townMerged`) and then passed three times
+  alone (`CHAPTERS=10 ONLY=TALKVIEW`): once on the head without this work, twice with it. It is unsteady on Citadel
+  and not from this island; not fixed here.
+- Not run: frame time on real hardware; the island with `?visual=1997` or on Low; a save made in stage 1 standing where
+  the embassy or a tree now stands.
+
+**Pictures:** `captures/p68-s12/sheet.jpg` (22 viewpoints: before | after by day, before | after by night, and
+Citadel's three streets by day and night for comparison), `sheet-small.jpg` (six of them), the single shots in
+`captures/p68-s12/{before,after,before-night,after-night}/`, the doors in `doors/`. Made by
+`tools/p68-s12-shots.mjs` and `tools/p68-s12-sheet.py`.
+
+**Left, and known:**
+- **Still thinner than Citadel.** Citadel's streets have people, fingerposts, picket fences, carts and market goods; the
+  island has no residents yet (stage 3) and one sign (the embassy's gate, its nameplate blank). The quay's paving is
+  wide and plain between its pieces.
+- The gate sign's nameplate and the Sunbridge boards carry no words (no new text was written for them).
+- The flag does not move.
+- The houses other than the tavern, the Library, the locksmith and the embassy are still shells.
+- The tank traps are the blockout's iron crosses with soil and shrubs added.
+- The kits' glass has no emission of its own: the glow is the added flame.

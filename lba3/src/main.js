@@ -37,6 +37,8 @@ import { BLOBS, PLANT_VIEW, armClearWarm, armClearWarmed, ACT, FACE_VIEW } from 
 import { LightPool, poolSize, BATTERY_LAMPS } from './engine/lightpool.js';
 import { Q294, MENU_QUALITIES, chipFor } from './engine/quality294.js';   // (QUALITY-294: the Balanced preset; `?quality294=old` without it)
 import { presetKey, shownKey } from './engine/low613.js';   // (LOW-613: the menu's Low is the new Low, half way to Balanced; `?low613=old` the old one)
+// BENCH-613 (the user, 7.12): the benchmark under Settings → Display → Advanced; `?bench613=old`: only with ?bench / ?dev, as before
+const BENCH613 = typeof location === 'undefined' || !/[?&]bench613=old\b/.test(location.search);
 // AUTO-316 (the user, 3.12: "cancel Auto; I want the default to be Balanced"): Graphics has no Auto chip, a new player starts on
 // Balanced, and one time everyone still on Auto moves to Balanced (a preset picked by hand stays). `?auto316=old`: Auto as before.
 const AUTO316 = typeof location === 'undefined' || !/[?&]auto316=old\b/.test(location.search);
@@ -2195,6 +2197,8 @@ class Game {
     // (TESTER-FIXES: the Benchmark tools are for us, not the testers: shown with ?bench or ?dev in the address, or in the
     //  desktop app run from source / with LBA3_DEVTOOLS — desktop/preload.js `dev`; the tools themselves are unchanged)
     { const q = new URLSearchParams(location.search); if (q.has('bench') || q.has('dev') || window.desktop?.dev) document.body.classList.add('dev'); }
+    // (BENCH-613: the benchmark in Settings → Display → Advanced for everyone, the menu's presets; `?bench613=old`: not there)
+    if (!BENCH613) document.getElementById('set-bench')?.remove();
     if (AUTO316) document.querySelector('#settings .seg[data-setting="quality"] [data-v="auto"]')?.remove();   // (AUTO-316: no Auto chip on Graphics)
     document.addEventListener('click', (e) => {
       const b = e.target.closest('button');
@@ -2423,6 +2427,12 @@ class Game {
         if (this.cine) break;
         this.hideScreens();
         this.bench.runPacing().then((text) => { if (!text) return; $('#bench-out').value = text; this.showScreen('benchres'); this.setState('pause'); });
+        break;
+      // BENCH-613: from Settings → Advanced: the full benchmark at the menu's presets (Low, Balanced, High), a game going
+      case 'benchset':
+        if (this.cine || !this.hero || this.state === 'title' || !this.menuStack?.some((m) => m.id === 'pause')) { this.hud.toast('bench_need_game'); break; }   // (a game going: Settings opened from the pause menu)
+        this.hideScreens();
+        this.bench.run(MENU_QUALITIES).then((text) => { if (!text) return; $('#bench-out').value = text; this.showScreen('benchres'); this.setState('pause'); });
         break;
       case 'benchcopy': navigator.clipboard?.writeText($('#bench-out').value).then(() => this.hud.toast('bench_copied'), () => {}); break;
       // (RETRY, the user 8.11: "Retry goes back to the last autosave with full health")
@@ -2708,6 +2718,7 @@ class Game {
       shake: () => t('set_h_shake'),
       padRumble: () => t('set_h_rumble'),   // (ORDER-90)
       keys: () => t('set_h_keys'),
+      bench: () => t('set_h_bench'),
       // (CONTROLS-157: each device's own rows)
       kbCamSens: () => t('set_h_kbsens', { l: L('camL'), r: L('camR') }), kbInvert: () => t('set_h_kbinv'),
       padCamSens: () => t('set_h_padsens'), padInvert: () => t('set_h_padinv'), padDead: () => t('set_h_dead'),

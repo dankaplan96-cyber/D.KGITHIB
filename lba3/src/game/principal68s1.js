@@ -69,7 +69,8 @@ export function S1_FLATS_OF(H) {
 }
 
 // ------------------------------------------------------------------ the dressing
-export function dressS1({ group, col, gy, QUAY, PIER, TAV, LOCK, LIB, HQ, FENCE68, houses, SWEEP318, rampAt, plats, paths }) {
+export function dressS1({ group, col, gy, QUAY, PIER, TAV, LOCK, LIB, HQ, FENCE68, houses, SWEEP318, rampAt, plats, paths, more = null, seaY = -0.2 }) {
+  const built = [];   // (stage 2: every house made here, for its lit windows: principal68s2.js)
   const rectD = (x, z, P) => Math.hypot(Math.max(P[0] - x, 0, x - P[2]), Math.max(P[1] - z, 0, z - P[3]));
   const S = new THREE.Group(); S.name = 'p68s1'; group.add(S);
   const put = (geo, mat, x, y, z, ry = 0, { rx = 0, rz = 0, sx = 1, sy = 1, sz = 1, parent = S } = {}) => {
@@ -89,6 +90,7 @@ export function dressS1({ group, col, gy, QUAY, PIER, TAV, LOCK, LIB, HQ, FENCE6
     b.group.position.set(x, g - 0.05, z); b.group.rotation.y = rot; S.add(b.group);
     for (const c of b.colliders) col({ type: 'box', x, z, hw: c.hw, hd: c.hd, rot, top: g + c.top });
     for (const c of b.steps) col({ type: 'box', x: x + cs * c.x + sn * c.z, z: z - sn * c.x + cs * c.z, hw: c.hw, hd: c.hd, rot, top: g - 0.05 + c.top, seeThrough: true });
+    built.push({ o, x, z, rot, g });
     return { ...b, g };
   };
 
@@ -216,7 +218,7 @@ export function dressS1({ group, col, gy, QUAY, PIER, TAV, LOCK, LIB, HQ, FENCE6
     col({ type: 'cyl', x, z: QUAY.z - 0.4, r: 0.12, top: QUAY.y + 1.3, noStand: true });
   }
   // two fishing boats moored along the quay (Citadel's own boat, island.js), riding at the sea's level
-  for (const [x, ry] of [[-38, 0.03], [31, -0.05]]   /* (clear of Doran's boat at 18 in chapter 8) */) { const b = fishingBoat(); b.position.set(x, -0.2 + 0.28, QUAY.z + 2.6); b.rotation.y = ry; S.add(b); }
+  for (const [x, ry] of [[-38, 0.03], [31, -0.05]]   /* (clear of Doran's boat at 18 in chapter 8) */) { const b = fishingBoat(); b.position.set(x, seaY + 0.28, QUAY.z + 2.6); b.rotation.y = ry; S.add(b); }
   // the harbour office: plaster under slate, its door painted over and nailed shut with two boards
   {
     const o = { w: OFFICE.w, d: OFFICE.d, h: OFFICE.h, wall: 'plaster', tint: '#e8e2d4', roof: 'slate', pitch: 0.5, shutters: '#4f7f86', door: { x: -1.6, arch: false }, doorColor: '#4f7f86', chimney: false, seed: 74,
@@ -344,6 +346,8 @@ export function dressS1({ group, col, gy, QUAY, PIER, TAV, LOCK, LIB, HQ, FENCE6
     col({ type: 'cyl', x: hx, z: hz, r: 1.6, top: hy + 20, noStand: true });
   }
 
+  // (stage 2, principal68s2.js: its hand-built parts join this merge, so they add no draw of their own)
+  more?.({ S, put, houseAt, MS, built });
   // one draw per material per 96 m cell (Citadel's houses: town.js) (the houses, terraces, quay, Library and fortress together)
   mergeStatic(S, { recolor: true, retex: true, cell: 96 });
   return { S };

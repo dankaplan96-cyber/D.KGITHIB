@@ -22,9 +22,9 @@ const out = await ev(() => {
   G.regions.ensure('p68', 'doors'); G.enterRoom('p68', null, true, true); for (let i = 0; i < 20; i++) G.step(0.05);
   const R = G.regions.built('p68');
   const walk = (until, secs) => { for (let t = 0; t < secs; t += 0.1) { P.holdFor(['ArrowUp'], 0.1); if (until()) return +t.toFixed(1); } return -1; };
-  for (const [name, door, room] of [['tavern', R.p68.tavDoor, 'p68_tavern'], ['Library', R.p68.libDoor, 'p68_library'], ['locksmith', R.p68.lockDoor, 'p68_lock']]) {
+  for (const [name, door, room] of [['tavern', R.p68.tavDoor, 'p68_tavern'], ['Library', R.p68.libDoor, 'p68_library'], ['locksmith', R.p68.lockDoor, 'p68_lock'], ...(R.p68.embDoor ? [['embassy', R.p68.embDoor, 'p68_embassy']] : [])]) {   // (stage 2: the embassy's door)
     if (G.room?.id !== 'p68') { G.enterRoom('p68', null, true, true); for (let i = 0; i < 10; i++) G.step(0.05); }
-    const x = door.x, z = door.z + 3, y = G.physics.groundAt(x, z, 40);
+    const x = door.x, z = door.z + (name === 'embassy' ? 2 : 3), y = G.physics.groundAt(x, z, 40);
     H.pos.set(x, y, z); H.prevPos.copy(H.pos); H.angle = Math.PI; H.resetMotion?.(); G.doorCool = 0; for (let i = 0; i < 6; i++) G.step(0.05);
     const tIn = walk(() => G.room?.id === room && !G.trans, 6);
     for (let i = 0; i < 30 && G.trans; i++) G.step(0.05);
@@ -41,7 +41,7 @@ const out = await ev(() => {
 const snap = async (name) => { await page.waitForTimeout(200); await ev(() => game.renderer.render()); await page.screenshot({ path: `${OUT}/${name}.jpg`, quality: 85, timeout: 600000 }); };
 await ev(() => { document.querySelectorAll('#hud, .hud, #minimap').forEach((e) => { e.style.visibility = 'hidden'; }); });
 // the camera's first two seconds out of each door (he walks out and stops)
-for (const [name, room] of [['tavern', 'p68_tavern'], ['library', 'p68_library'], ['locksmith', 'p68_lock']]) {
+for (const [name, room] of [['tavern', 'p68_tavern'], ['library', 'p68_library'], ['locksmith', 'p68_lock'], ...(process.env.EMB ? [['embassy', 'p68_embassy']] : [])]) {
   await ev((room) => { const G = game, H = G.hero; G.regions.ensure(room, 'doors'); G.enterRoom(room, null, true, true); for (let i = 0; i < 20; i++) G.step(0.05); H.angle = 0; G.doorCool = 0; for (let t = 0; t < 6 && G.room?.id !== 'p68'; t += 0.1) P.holdFor(['ArrowUp'], 0.1); for (let i = 0; i < 30 && G.trans; i++) G.step(0.05); for (let i = 0; i < 40; i++) G.step(0.05); }, room);
   await snap('door-' + name);
 }

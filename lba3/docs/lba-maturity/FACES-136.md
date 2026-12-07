@@ -86,3 +86,12 @@
 - **The ten:** the bench's faces looked at, before and after (above).
 - **Not run:** face-attach over every look (only Pippa's, Ilka's and Kell's models changed), the other suites, frame
   timings.
+
+## Follow-up (7.12, the user approved): the ear seam on every Rabbibunny
+Branch `local/order-136b`, on `local/order-137`.
+- **The same ear-root fix** was moved into the other twelve Rabbibunnies: mira, p68Merrow, p68Corvel, bersimon, magus,
+  farmerB, farmerB_b, farmerB_c, lharElder, hesk, weaver and odile.
+- **How:** with `transplant.py`, 96 vertices each. Each model had its old root exactly where the old build has it, so
+  nothing else in any of them moved.
+- **Picture:** `captures/faces136/bunnies-ears-after.jpg`, all fourteen at three-quarter (the review page).
+- **Not run:** face-attach (the ears are not face parts it reads).
