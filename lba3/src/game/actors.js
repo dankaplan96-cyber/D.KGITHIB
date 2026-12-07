@@ -7,7 +7,7 @@ import { createCharacter, addSilhouette, writeBodyStencil, LOOKS, dressVariant }
 import { TrackRunner } from '../engine/scripts.js';
 import { angleDiff, dampAngle, clamp } from '../engine/math.js';
 import { HeroCombat, COMBAT } from './combat.js';
-import { WATER_FLOOR, GRAVITY, STUCK282_OLD, STUCK288_OLD, STUCK301_OLD } from '../engine/physics.js';
+import { WATER_FLOOR, GRAVITY, STUCK282_OLD, STUCK288_OLD, STUCK301_OLD, FALL613 } from '../engine/physics.js';
 import { SoftParticles } from '../engine/softfx.js';
 import { offScene } from './offscene.js';
 import { SlashTrail } from './slashtrail.js';
@@ -404,6 +404,8 @@ export class Hero extends Actor {
     const landed = P.fall(this, dt);
     // (ANIM-POLISH: how far he came down, for the landing's depth; and how far the ground still is, for the legs to reach it)
     if (!wasAir) this.airPeak = this.pos.y; else this.airPeak = Math.max(this.airPeak ?? this.pos.y, this.pos.y);
+    // (FALL-613: held to a face in a face slide (physics fall()) he is not falling: the landing's depth counts from the face)
+    if (this._faceV && this.pos.y <= (this.groundY ?? -Infinity) + 1e-6) this.airPeak = this.pos.y;
     this.rig.groundGap = this.onGround ? 0 : Math.max(0, this.pos.y - (this.groundY ?? this.pos.y));
     {
       // (ANIM-POLISH-2) a stair tread or a kerb (up to STEP_UP, or a drop under 0.6 m, which the ground takes in one frame) no
@@ -425,7 +427,14 @@ export class Hero extends Actor {
     //  swap of the walk and fall poses while the key was held; keyboard review, 11.11)
     this.slideT = steep ? (this.slideT || 0) + dt : 0;
     if (steep) this.slideStep(steep, dt);
-    else { this.slideAnchor = null; this.slideSide = 0; }
+    else if (FALL613 && !this.onGround && this.slideAnchor && this.vy <= 0 && !jet?.firing && !jet?.air) {
+      // (FALL-613: off a face too steep to keep to, a slide goes on in short falls, face to face; its progress clock
+      //  (slideStep: no lower for 0.8 s, SLIDE-RESCUE) runs on through them, or a slide held at a brink, to and fro
+      //  and never lower, fell off the face every few frames and was never rescued. Only falling: rising, or on the
+      //  hop-pack, it is no slide and the clock is dropped as before)
+      const A = this.slideAnchor;
+      if (this.pos.y < A.y - 0.3) this.slideAnchor = { y: this.pos.y, t: 0 }; else A.t += dt;
+    } else { this.slideAnchor = null; this.slideSide = 0; }
     if (landed) {
       // (a jump's landing looks and sounds as it did before the jump was lowered: `feel` is that jump's own speed)
       const v = -landed, vf = this.gravity ? v * (JUMP.feel / JUMP.vy) : v;
