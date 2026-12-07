@@ -1,12 +1,12 @@
 {
  "00-overview": {
   "calls": 237,
-  "tris": 851433,
+  "tris": 848911,
   "people": []
  },
  "01-quay": {
   "calls": 220,
-  "tris": 814481,
+  "tris": 811959,
   "people": [
    "corvel",
    "fish"
@@ -14,7 +14,7 @@
  },
  "02-fish-stall": {
   "calls": 164,
-  "tris": 451889,
+  "tris": 449367,
   "people": [
    "fish",
    "net"
@@ -22,7 +22,7 @@
  },
  "03-tavern-corner": {
   "calls": 214,
-  "tris": 787134,
+  "tris": 784612,
   "people": [
    "reg1",
    "reg2"
@@ -30,70 +30,70 @@
  },
  "04-west-green": {
   "calls": 144,
-  "tris": 446625,
+  "tris": 444103,
   "people": [
    "isolt"
   ]
  },
  "05-kitchen-garden": {
   "calls": 156,
-  "tris": 463533,
+  "tris": 461011,
   "people": []
  },
  "06-back-yard-west": {
   "calls": 140,
-  "tris": 435185,
+  "tris": 432663,
   "people": []
  },
  "07-back-yard-east": {
   "calls": 112,
-  "tris": 414418,
+  "tris": 411896,
   "people": []
  },
  "08-east-lawn": {
   "calls": 162,
-  "tris": 655395,
+  "tris": 652873,
   "people": []
  },
  "09-upper-terrace": {
   "calls": 139,
-  "tris": 605978,
+  "tris": 603456,
   "people": []
  },
  "10-library-gardens": {
   "calls": 91,
-  "tris": 318818,
+  "tris": 316296,
   "people": [
    "olwen"
   ]
  },
  "11-market": {
   "calls": 153,
-  "tris": 645832,
+  "tris": 643310,
   "people": [
    "milo"
   ]
  },
  "12-crops": {
   "calls": 86,
-  "tris": 500337,
+  "tris": 497815,
   "people": [
    "anselm"
   ]
  },
  "13-west-pier": {
   "calls": 32,
-  "tris": 135744,
+  "tris": 134316,
   "people": []
  },
  "14-west-pier-side": {
   "calls": 31,
-  "tris": 129495,
+  "tris": 128067,
   "people": []
  },
  "15-west-pier-head": {
   "calls": 31,
-  "tris": 125295,
+  "tris": 123867,
   "people": []
  },
  "17-tavern-room": {
@@ -111,14 +111,15 @@
   "tris": 1353190
  },
  "cit-harbour": {
-  "calls": 373,
-  "tris": 1339818
+  "calls": 374,
+  "tris": 1341618
  },
  "16-edrin": {
-  "calls": 194,
-  "tris": 722549,
+  "calls": 196,
+  "tris": 723579,
   "people": [
-   "edrin"
+   "edrin",
+   "reg2"
   ]
  },
  "settings": {

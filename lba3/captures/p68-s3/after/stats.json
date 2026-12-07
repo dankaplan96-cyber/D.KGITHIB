@@ -1,12 +1,12 @@
 {
  "00-overview": {
-  "calls": 235,
-  "tris": 847179,
+  "calls": 230,
+  "tris": 840541,
   "people": []
  },
  "01-quay": {
   "calls": 217,
-  "tris": 809177,
+  "tris": 806655,
   "people": [
    "corvel",
    "fish"
@@ -14,7 +14,7 @@
  },
  "02-fish-stall": {
   "calls": 161,
-  "tris": 446809,
+  "tris": 444287,
   "people": [
    "fish",
    "net"
@@ -22,7 +22,7 @@
  },
  "03-tavern-corner": {
   "calls": 211,
-  "tris": 781837,
+  "tris": 779315,
   "people": [
    "reg1",
    "reg2"
@@ -30,77 +30,77 @@
  },
  "04-west-green": {
   "calls": 141,
-  "tris": 441289,
+  "tris": 438767,
   "people": [
    "isolt"
   ]
  },
  "05-kitchen-garden": {
   "calls": 153,
-  "tris": 458723,
+  "tris": 456201,
   "people": []
  },
  "06-back-yard-west": {
   "calls": 137,
-  "tris": 430849,
+  "tris": 428327,
   "people": []
  },
  "07-back-yard-east": {
   "calls": 109,
-  "tris": 409369,
+  "tris": 406847,
   "people": []
  },
  "08-east-lawn": {
   "calls": 159,
-  "tris": 650675,
+  "tris": 648153,
   "people": []
  },
  "09-upper-terrace": {
   "calls": 136,
-  "tris": 600173,
+  "tris": 597651,
   "people": []
  },
  "10-library-gardens": {
-  "calls": 88,
-  "tris": 313233,
+  "calls": 87,
+  "tris": 307443,
   "people": [
    "olwen"
   ]
  },
  "11-market": {
   "calls": 150,
-  "tris": 639719,
+  "tris": 637197,
   "people": [
    "milo"
   ]
  },
  "12-crops": {
   "calls": 83,
-  "tris": 493959,
+  "tris": 491437,
   "people": [
    "anselm"
   ]
  },
  "13-west-pier": {
   "calls": 31,
-  "tris": 129495,
+  "tris": 128067,
   "people": []
  },
  "14-west-pier-side": {
   "calls": 31,
-  "tris": 129495,
+  "tris": 128067,
   "people": []
  },
  "15-west-pier-head": {
   "calls": 31,
-  "tris": 125295,
+  "tris": 123867,
   "people": []
  },
  "17-tavern-room": {
   "room": "p68_tavern",
   "keeper": true,
   "calls": 27,
-  "tris": 29963
+  "tris": 29983
  },
  "cit-square": {
   "calls": 276,
@@ -115,10 +115,11 @@
   "tris": 1337376
  },
  "16-edrin": {
-  "calls": 191,
-  "tris": 717995,
+  "calls": 193,
+  "tris": 719025,
   "people": [
-   "edrin"
+   "edrin",
+   "reg2"
   ]
  },
  "settings": {

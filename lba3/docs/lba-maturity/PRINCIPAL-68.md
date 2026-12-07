@@ -488,7 +488,15 @@ up, so it could not be walked onto):
   stop, none was rescued, none in the sea; Edrin absent on a save of chapter 9 and on his round on a save of chapter 14;
   names and lines in both languages; the fish seller and Pember spoken to; the pier walked by input; four walk lines
   walked by input (quay → tavern → Library, the west green, the upper terrace).
-- CHECKS_PLACEHOLDER
+- `tests/stuck-sweep.mjs` ONLY=p68 with the switch: 0 trapped, 0 new notches, PASS (after two wedges were cleared: milk cans
+  in a yard's corner, crates by the market stall). `tests/path-ends.mjs` and `tests/bank-face.mjs` ONLY=p68: PASS.
+  `tools/p68-stage1-doors.mjs` (four doors, the pier) and `tools/p68-s12-gate.mjs`: PASS.
+- `tests/module-parse.mjs`, `tests/dialogue-check.mjs` (Hebrew 100 %): PASS. Default game: `tests/feedback-guard.mjs`
+  CHAPTERS=8,10,11: 37 checks PASS.
+- **Not rerun after the last small move** (the market's fruit crates to the flower buckets' side, a yard's flower
+  buckets 1.1 m off the wall): `tests/p68-s3.mjs` (its last run: 20 PASS, 1 FAIL, the crates refused by the soil path's
+  edge, which is what the move answers), the stuck sweep, and the pictures 07 and 11. The work stopped there at the
+  user's word (7.12). Run them first when it resumes.
 
 **Pictures:** `captures/p68-s3/sheet.jpg` (18 viewpoints: before | after by day, before | after by night, and Citadel's
 three by day and night), `sheet-small.jpg` (six, before | after), the single shots in

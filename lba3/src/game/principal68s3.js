@@ -118,7 +118,7 @@ export function dressS3({ col, gy, colliders, ox, oz, pathD, LIB, TAV, LOCK, QUA
     stones([[-48.6, 24.8], [-46.6, 26.6], [-43.6, 26.4], [-33, 24.2], [-22.6, 22.6]], 31);
     // ---------------------------------------------------------------- behind the harbour front: two back yards
     fence(10.5, 52.2, 22.4, 52.2); fence(25.2, 52.2, 37.6, 52.2); fence(10.5, 52.2, 10.5, 55.3); fence(37.6, 52.2, 37.6, 55.3);
-    kit('washTub', 19.6, 54.3); kit('milkCans', 28.4, 54.7, PI); kit('broomBucket', 33.2, 55.2, PI); kit('flowerBuckets', 17.4, 54.8, PI); kit('bottleCrate', 30.2, 54.9, 0.4);
+    kit('washTub', 19.6, 54.3); kit('milkCans', 28.4, 54.7, PI); kit('broomBucket', 33.2, 55.2, PI); kit('flowerBuckets', 17.4, 53.7, PI); kit('bottleCrate', 30.2, 54.9, 0.4);
     fence(-32, 48.6, -19, 48.6); fence(-16.6, 48.6, -12.4, 48.6); fence(-32, 48.6, -32, 55.3); fence(-12.4, 48.6, -12.4, 55.3);
     kit('washTub', -26.6, 52.6, 0.2); kit('milkCans', -28.8, 53.4, PI);   // (clear of the yard's corner: a wedge between the cans and the wall, stuck-sweep) kit('broomBucket', -14.2, 55.2, PI); kit('flowerPot', -17.6, 54.9);
     // ---------------------------------------------------------------- the town's lawns: gardens, paths, hedges
@@ -141,7 +141,7 @@ export function dressS3({ col, gy, colliders, ox, oz, pathD, LIB, TAV, LOCK, QUA
     sits.plotN = plot(-12.4, -13.6, 5, 4, 0, 4);
     kit('washTub', -8.4, -15.4); kit('broomBucket', -28.6, -16.2, 0);
     // ---------------------------------------------------------------- the old grounds' market corner
-    kit('newsBench', 47, 11.6, 0); kit('flowerBuckets', 41.2, 15.4, 0); kit('fruitCrates', 36.2, 15.6, 0);   // (a body's width from the stall: no wedge between them) kit('milkCans', 51.6, 16.9, 0.4);
+    kit('newsBench', 47, 11.6, 0); kit('flowerBuckets', 41.2, 15.4, 0); kit('fruitCrates', 42.0, 15.5, 0, { free: true });   // (against the flower buckets, one block: no gap to wedge in; the stall's other side is the soil path's edge) kit('milkCans', 51.6, 16.9, 0.4);
 
     // ---------------------------------------------------------------- the west landing's pier
     {
