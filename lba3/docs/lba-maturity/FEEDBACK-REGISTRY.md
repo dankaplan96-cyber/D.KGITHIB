@@ -318,7 +318,10 @@ fetch; each chapter printed `code-built in their place: {}`):
 - `CHAPTERS=4,5,6,7,3,9`: 67 passed, 3 failed. ch03 TALKVIEW zr_yarra and ch07 WALK are the known ones. ch09 TALKVIEW
   (kira, zr_tuppa behind a merged batch) failed in this long run only. `CHAPTERS=9,10`, the full set of checks, gives the
   same single FAIL with the kits on and with `?props613=old` (ch09 TALKVIEW zr_yarra). TALKVIEW alone over the six
-  chapters: PASS.
+  chapters: PASS. The same six chapters with `FG_QUERY='&props613=old'`: 68 passed, 2 failed (ch03 TALKVIEW zr_yarra,
+  ch07 WALK), so the long run's ch09 TALKVIEW (kira, zr_tuppa) is seen with the kits on only. Not attributed: kira stood
+  by the gold-plant planter at (-20.6, -5.2), which the kits do not change, and the blocking chunks were not identified.
+  Until it is, GUARD-319 is not shown for chapter 9 with the kits on
 - `CHAPTERS=10,...,16`: 61 passed, 2 failed. ch16 SCENE is the known flake; alone it passes. ch10 TALKVIEW (brix behind
   Citadel's `townMerged`, which the kits do not touch) failed in the long run only; alone, and in `CHAPTERS=9,10` on both
   sides, it passes.
