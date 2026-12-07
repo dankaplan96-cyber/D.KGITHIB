@@ -2092,3 +2092,9 @@ children of several peoples. **Report** `docs/lba-maturity/PEOPLES-144.md`: the 
 three-quarter beside Twinsen, with a contact sheet per people.
 
 **Paste line for the user (instead of the one above):** "תעשה git pull. בצע קודם את הוראה 143 (הסאפים, כמו בתמונה: קירחים, ראש משולש הפוך וגדול, גוף קטן וצר) ואחריה את 144 (נשים וילדים לכל עם). אחר כך 138 עד 142. רק עבודת בלנדר: בלי מדידות, ולא כשאני משחק במחשב."
+
+## Status 7.12 (cloud)
+- ORDER-130 to 135: wired into the game (PROPS-613, registry rows 200-208); the user approved the in-game pictures (captures/props613/sheet.jpg). Thank you.
+- Next for the laptop, in this order: 143 (the Sups, as in the user's picture), 144 (women and children for every people), 137 (the look-alike residents' table above), then 138 to 142.
+
+**Paste line for the user (current):** "תעשה git pull. בצע לפי הסדר מ־CLOUD_ORDERS.md: קודם 143 (הסאפים כמו בתמונה: קירחים, ראש משולש הפוך וגדול, גוף קטן וצר), אחריה 144 (נשים וילדים לכל עם), אחריה 137 (טבלת התושבים שנראים אותו דבר), ואז 138 עד 142. כל הוראה בענף משלה, דחוף כשמוכן ותמשיך בלי לחכות. רק עבודת בלנדר: בלי מדידות, ולא כשאני משחק במחשב."
