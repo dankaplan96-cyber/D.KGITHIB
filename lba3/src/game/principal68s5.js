@@ -16,6 +16,7 @@
 // the hens (one instanced draw), the smoke (one instanced draw). Evidence: automated runtime only (SwiftShader).
 import * as THREE from 'three';
 import { cached, pm } from './kit.js';
+import { P68S6 } from './principal68s6.js';
 
 export const P68S5 = (() => { try { const q = new URLSearchParams(globalThis.location?.search || ''); return q.get('principal68') === '1' && !['p68s1', 'p68s2', 'p68s3', 'p68s4', 'p68s5'].some((k) => q.get(k) === 'old'); } catch { return false; } })();
 // the hills: [x, z, radius, height] (a smooth mound; its steepest slope under 25 degrees: walked up from any side)
@@ -140,7 +141,7 @@ export function dressS5({ gy, col, clear, offPath, stops = [] }) {
         c.tg = tg; R.ballTargets.push(tg); }
       // smoke: four puffs a chimney, one instanced draw
       if (state.chimneys.length) { const n = state.chimneys.length * 4;
-        smoke = new THREE.InstancedMesh(cached('p68s5puff', () => new THREE.IcosahedronGeometry(0.34, 1)), new THREE.MeshLambertMaterial({ color: '#e8e6e0', transparent: true, opacity: 0.42, depthWrite: false }), n);
+        smoke = new THREE.InstancedMesh(cached('p68s5puff', () => new THREE.IcosahedronGeometry(0.34, 1)), new THREE.MeshLambertMaterial({ color: P68S6 ? '#d6d4d0' : '#e8e6e0', transparent: true, opacity: P68S6 ? 0.26 : 0.42, depthWrite: false }), n);
         smoke.name = 'p68smoke'; smoke.castShadow = false; smoke.receiveShadow = false; smoke.frustumCulled = false; smoke.instanceMatrix.setUsage(THREE.DynamicDrawUsage); smoke.renderOrder = 2; g.add(smoke); }
       // hens: a body, a head, a comb and a tail in one geometry; five to a yard, one instanced draw
       if (state.hens.length) {
@@ -160,7 +161,7 @@ export function dressS5({ gy, col, clear, offPath, stops = [] }) {
       if (G.room !== R || G.state !== 'play') return;
       t += dt;
       for (const c of state.cans) if (c.fall && c.fall < 1) { c.fall = Math.min(1, c.fall + dt * 3.2); c.m.rotation.x = -c.fall * 1.5; c.m.position.z = c.z - c.fall * 0.3; c.m.position.y = c.y - c.fall * c.fall * 0.2; }
-      if (smoke) { state.chimneys.forEach(([x, y, z], i) => { for (let k = 0; k < 4; k++) { const u = ((t * 0.16 + k / 4 + i * 0.37) % 1), sc = 0.5 + u * 1.9; p.set(x + u * u * 1.6 + Math.sin(t * 0.7 + i + k) * 0.12 * u, y + u * 3.4, z + Math.sin(i * 1.7) * u * 0.5); s.setScalar(sc * (u > 0.8 ? (1 - u) * 5 : 1)); q.identity(); m4.compose(p, q, s); smoke.setMatrixAt(i * 4 + k, m4); } }); smoke.instanceMatrix.needsUpdate = true; }
+      if (smoke) { state.chimneys.forEach(([x, y, z], i) => { for (let k = 0; k < 4; k++) { const u = ((t * 0.16 + k / 4 + i * 0.37) % 1), sc = P68S6 ? 0.35 + u * 1.5 + 0.2 * Math.sin(i * 3 + k * 1.7) : 0.5 + u * 1.9; p.set(x + u * u * 1.6 + Math.sin(t * 0.7 + i + k) * 0.12 * u, y + u * 3.4, z + Math.sin(i * 1.7) * u * 0.5); s.setScalar(sc * (u > 0.8 ? (1 - u) * 5 : 1)); q.identity(); m4.compose(p, q, s); smoke.setMatrixAt(i * 4 + k, m4); } }); smoke.instanceMatrix.needsUpdate = true; }
       if (hens) { const h = G.hero.pos; hens.list.forEach((b, i) => {
         const dh = Math.hypot(h.x - ox - b.x, h.z - oz - b.z), run = dh < 1.6;
         if (run) { const a = Math.atan2(b.x - (h.x - ox), b.z - (h.z - oz)); b.tx = b.x + Math.sin(a) * 2; b.tz = b.z + Math.cos(a) * 2; b.wait = 0; }

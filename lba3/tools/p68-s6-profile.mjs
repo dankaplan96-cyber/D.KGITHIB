@@ -21,13 +21,14 @@ const out = await page.evaluate(async () => {
       if (!vis) return;
       let p = m, top = m; while (p.parent && p.parent !== G.scene) { top = p.parent; p = p.parent; }
       let sub = m; while (sub.parent && sub.parent !== top) sub = sub.parent;
-      const key = (top.name || top.type) + ' / ' + (sub === m ? (m.name || m.material?.name || 'mesh') : (sub.name || sub.type)) + (m.castShadow ? ' [sh]' : '');
+      const M = m.material, md = sub.name === 'p68s1' || top.type === 'Group' ? ' {' + (M.vertexColors ? 'vc ' : '') + (M.map?.name || M.map?.source?.data?.src?.split('/').pop() || (M.map ? 'tex' : '#' + (M.color?.getHexString?.() || ''))) + (M.userData?.rm ? ' twin' : '') + '}' : '';
+      const key = (top.name || top.type) + ' / ' + (sub === m ? (m.name || m.material?.name || 'mesh') : (sub.name || sub.type)) + md + (m.castShadow ? ' [sh]' : '');
       const tris = Math.round((m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3) * (m.isInstancedMesh ? m.count : 1);
       const e = (g[key] ||= { n: 0, tris: 0 }); e.n++; e.tris += tris;
     });
     res[name] = { tot, groups: Object.entries(g).sort((a, b) => b[1].tris - a[1].tris).slice(0, 28).map(([k, v]) => `${v.n} x ${Math.round(v.tris / 1000)}k  ${k}`), meshes: Object.values(g).reduce((a, v) => a + v.n, 0), tris: Object.values(g).reduce((a, v) => a + v.tris, 0) };
   };
-  view('overview', [-10, 62, 118], [-10, 0, -8]); view('quay', [-2, 6, 88], [-10, 1.5, 68]);
+  view('overview', [-10, 62, 118], [-10, 0, -8]); 
   return res;
 });
 console.log(JSON.stringify(out, null, 1)); console.log('errors', errs.length);

@@ -30,7 +30,8 @@ import { cached, bbox } from './kit.js';
 import { loadPolys } from './characters.js';
 import { t } from './i18n.js';
 import { dressS4, P68S4 } from './principal68s4.js';
-import { dressS5, P68S5 } from './principal68s5.js';
+import { dressS5, P68S5, S5_HOUSES } from './principal68s5.js';
+import { dressS6, P68S6 } from './principal68s6.js';
 
 const D139 = makeKit('assets/poly/dress139_citadel.json', 'dress139_citadel');
 const rng = (seed) => { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); };
@@ -191,14 +192,17 @@ export function dressS3({ col, gy, colliders, ox, oz, pathD, LIB, TAV, LOCK, QUA
     { const dr = (H) => ({ x: H.x, z: H.z + H.d / 2, ry: 0 }), D = { ...doors, lock: dr(LOCK), tav: dr(TAV), lib: dr(LIB) };
       for (const p of roster(D)) for (const q of p.rounds) if (q) stops4.push([q.x, q.z]);
       for (const d of Object.values(D)) if (d) stops4.push([d.x, d.z + 1.2]); }
+    if (S6) { S4.state.racks6 = S6.state.racks; }
     S5?.more({ put, MS, built, place, kit, box, POST, ico, bloom, PET });   // (stage 5 first: stage 4's ground cover goes round its places)
     S4?.more({ put, MS, built, place, leaf, leaf2, ico, bloom, PET, kit, box, POST });
+    S6?.more({ put, MS, box, POST, stones, hedge, plot, ico, leaf, leaf2 });   // (stage 6: door paths and gardens of the new houses, the coast)
   };
 
   // ------------------------------------------------------------------ the people
   const L = (id, x, z, tx, tz, act, dur, o = {}) => ({ id, x, z, a: A(x, z, tx, tz), act, dur, ...o });
   const DOOR = (id, d, dur, o = {}, out = 1.25) => (d ? { id, x: d.x + Math.sin(d.ry || 0) * out, z: d.z + Math.cos(d.ry || 0) * out, a: (d.ry || 0) + PI, act: 'knock', door: { x: d.x, z: d.z }, dur, ...o } : null);
   const from11 = (f, S) => { const i = S.chapters.findIndex((c) => c.key === 'ballastra'); return i >= 0 && S.index >= i ? 'ord' : null; };
+  const S6 = S5 && P68S6 ? dressS6({ gy, col, clear, offPath, seaY, stops: stops4, S5_HOUSES, WP }) : null;
   const roster = (D) => [...roster3(D), ...(S5 ? S5.roster(L, S4?.state.places || {}) : [])];
   const roster3 = (D) => [
     // Captain Corvel, the ferry's captain: the pier's head, the harbour office, the Sunbridge board
@@ -295,8 +299,8 @@ export function dressS3({ col, gy, colliders, ox, oz, pathD, LIB, TAV, LOCK, QUA
       return true;
     };
     let done = false;
-    const live = S4?.life({ R, ox, oz }), live5 = S5?.life({ R, ox, oz, s4: S4?.state });
-    const tick = (dt) => { if (!done) done = join(); live?.(dt); live5?.(dt); };
+    const live = S4?.life({ R, ox, oz }), live5 = S5?.life({ R, ox, oz, s4: S4?.state }), live6 = S6?.life({ R });
+    const tick = (dt) => { if (!done) done = join(); live?.(dt); live5?.(dt); live6?.(dt); };
     R.updaters.push(tick);
     for (const room of Object.values(rooms || {})) room?.updaters?.push?.(tick);
     R.p68s3 = { warn, sits, roster: () => (defs || []).map((d) => d.id), ready: () => ready };

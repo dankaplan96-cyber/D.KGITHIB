@@ -22,6 +22,7 @@ import { tm, pm, bbox, lathe, cyl, cached, frameGeo, fillGeo, brassM, tealM } fr
 import { mergeStatic } from '../engine/merge.js';
 import { fishingBoat } from './island.js';
 import { P68S5, S5_HOUSES } from './principal68s5.js';
+import { P68S6, CELL6 } from './principal68s6.js';
 
 // ------------------------------------------------------------------ the houses (local metres; door toward local +z)
 // [x, z, w, d, h, rot]: the blockout's houses where they stood, four moved off a path, a lamp or a terrace's edge
@@ -351,6 +352,6 @@ export function dressS1({ group, col, gy, QUAY, PIER, TAV, LOCK, LIB, HQ, FENCE6
   // (stage 2, principal68s2.js: its hand-built parts join this merge, so they add no draw of their own)
   more?.({ S, put, houseAt, MS, built });
   // one draw per material per 96 m cell (Citadel's houses: town.js) (the houses, terraces, quay, Library and fortress together)
-  mergeStatic(S, { recolor: true, retex: true, cell: 96 });
+  mergeStatic(S, { recolor: true, retex: true, cell: P68S6 ? CELL6 : 96 });   // (stage 6: wider cells, fewer draws in the wide views)
   return { S };
 }

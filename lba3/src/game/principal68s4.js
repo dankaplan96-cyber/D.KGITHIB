@@ -15,6 +15,7 @@ import { cached, pm, VC, cyl } from './kit.js';
 import { treeGeometry, grassClumpGeometry } from './vegetation.js';
 import { mergeStatic } from '../engine/merge.js';
 import { Gulls } from './gulls.js';
+import { P68S6 } from './principal68s6.js';
 
 export const P68S4 = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('p68s4') !== 'old'; } catch { return true; } })();
 const rng = (seed) => { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); };
@@ -147,7 +148,7 @@ export function dressS4({ gy, col, clear, offPath, seaY = 0, stops = [], WP }) {
       const okB = (x, z) => { const h = gy(x, z); return h > 0.4 && h < 0.97 && clear(x, z, 2) && free(x, z, 2) && offPath(x, z, 1.4) && !near(stops, x, z, 4) && (!WP || Math.hypot(x - WP.x, z - WP.z) > 12); };
       const p = find(bx, bz, 2, { test: okB }, 12); if (!p) continue; take(p[0], p[1], 2.4);
       place('rowboat', p[0], p[1], ry, { y: gy(p[0], p[1]) + 0.05, rz: 0.16 }); add('beached boat'); (state.places.boats ||= []).push([p[0], p[1]]);
-      const q = find(p[0] + Math.cos(ry) * 3.4, p[1] - Math.sin(ry) * 3.4, 1.2, { quiet: true, test: (x, z) => gy(x, z) > 0.4 && clear(x, z, 1.2) && free(x, z, 1.2) && offPath(x, z, 1.2) && !near(stops, x, z, 3) }, 4); if (q) { place('netRack', q[0], q[1], ry + 0.4); take(q[0], q[1], 1.4); add('net rack'); } }
+      const q = find(p[0] + Math.cos(ry) * 3.4, p[1] - Math.sin(ry) * 3.4, 1.2, { quiet: true, test: (x, z) => gy(x, z) > 0.4 && clear(x, z, 1.2) && free(x, z, 1.2) && offPath(x, z, 1.2) && !near(stops, x, z, 3) }, 4); if (q) { if (state.racks6) state.racks6.push([q[0], q[1], ry + 0.4]); else place('netRack', q[0], q[1], ry + 0.4); take(q[0], q[1], 1.4); add('net rack'); } }
     for (const [bx, bz, ry] of [[-152, 6, 0.4], [150, -30, 2.6], [-118, 92, 1.2], [96, 96, -0.9], [-40, -116, 2.0]]) if (gy(bx, bz) < -1.5) { place('sailboat', bx, bz, ry, { y: seaY, col: false }); add('sailboat'); }
 
     // ================================================================ the ground cover
@@ -179,12 +180,12 @@ export function dressS4({ gy, col, clear, offPath, seaY = 0, stops = [], WP }) {
         if (fl) for (let k = 0; k < 6; k++) { const a = r() * 6.28, e = 0.25 + r() * 0.9; put(bloom, pc, x + Math.sin(a) * Math.cos(e) * 0.62 * s, y + (0.42 + Math.sin(e) * 0.5) * s, z + Math.cos(a) * Math.cos(e) * 0.62 * s, k); }
         col({ type: 'cyl', x, z, r: 0.6 * s, top: y + 0.95 * s, noStand: true }); take(x, z, 0.8 * s); add('bush'); } }
     // ---- flowers in drifts; tufts of grass everywhere (walked through: no collider)
-    { const r = rng(4404), FL = ['#ffffff', '#f2c94c', '#e8608a', '#8f4fc1', '#f4a23a', '#e8343a', '#7fb4f0'].map((c, i) => cached('p68s4fl' + c, () => {
+    { const r = rng(4404), FL = ['#ffffff', '#f2c94c', '#e8608a', '#8f4fc1', '#f4a23a', '#e8343a', '#7fb4f0'].map((c, i) => cached('p68s4fl' + c + (P68S6 ? '6' : ''), () => {
         // a flower in few triangles (the lawns hold thousands): a three-sided stem, a flat head, its heart
         const tint = (g, hex) => { const k = new THREE.Color(hex), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let j = 0; j < n; j++) a.set([k.r, k.g, k.b], j * 3); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g.index ? g.toNonIndexed() : g; };
-        const h = 0.26 + (i % 3) * 0.05, st = tint(new THREE.ConeGeometry(0.014, h, 3, 1, true).translate(0, h / 2, 0), '#3f7d2e');
-        const hd = tint(new THREE.OctahedronGeometry(0.075).scale(1, 0.6, 1).translate(0, h, 0), c), ht = tint(new THREE.OctahedronGeometry(0.03).translate(0, h + 0.03, 0), i === 1 ? '#f4a23a' : '#f2c94c');
-        const g = new THREE.BufferGeometry(); for (const nm of ['position', 'normal', 'color']) { const arrs = [st, hd, ht].map((q) => q.attributes[nm].array), out = new Float32Array(arrs.reduce((a, b) => a + b.length, 0)); let o = 0; for (const a of arrs) { out.set(a, o); o += a.length; } g.setAttribute(nm, new THREE.BufferAttribute(out, 3)); }
+        const h = P68S6 ? 0.15 + (i % 3) * 0.03 : 0.26 + (i % 3) * 0.05, st = tint(new THREE.ConeGeometry(0.014, h, 3, 1, true).translate(0, h / 2, 0), '#3f7d2e');
+        const hd = tint(new THREE.OctahedronGeometry(P68S6 ? 0.06 : 0.075).scale(1, P68S6 ? 0.8 : 0.6, 1).translate(0, h, 0), c), ht = tint(new THREE.OctahedronGeometry(0.03).translate(0, h + 0.03, 0), i === 1 ? '#f4a23a' : '#f2c94c');
+        const g = new THREE.BufferGeometry(); for (const nm of ['position', 'normal', 'color']) { const arrs = (P68S6 ? [st, hd] : [st, hd, ht]).map((q) => q.attributes[nm].array), out = new Float32Array(arrs.reduce((a, b) => a + b.length, 0)); let o = 0; for (const a of arrs) { out.set(a, o); o += a.length; } g.setAttribute(nm, new THREE.BufferAttribute(out, 3)); }
         g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array((g.attributes.position.count) * 2), 2)); return g; }));
       const still = (m) => { m.castShadow = false; return m; };   // (flowers and tufts cast no shadow: a bucket of their own in the merge)
       const soft = (x, z, fl = false) => grass(x, z) && !(fl && inHQ(x, z)) && offPath(x, z, 0.25) && clear(x, z, 0.25) && free(x, z, 0.1);
@@ -195,9 +196,9 @@ export function dressS4({ gy, col, clear, offPath, seaY = 0, stops = [], WP }) {
         for (let k = 0; k < m; k++) { const a = r() * 6.28, d = Math.sqrt(r()) * 1.7, x = cx + Math.sin(a) * d, z = cz + Math.cos(a) * d, s = 1.5 + r() * 0.8; if (!soft(x, z, true)) continue; still(put(FL[k % 3 ? kindA : kindB], vc, x, gy(x, z) - 0.02, z, r() * 6.28, { sx: s, sy: s, sz: s })); got++; add('flower'); }
         if (got >= 4 && v > 0.68) state.drifts.push([cx, cz]);
       }
-      const TU = [1, 2, 3].map((k) => cached('p68s4tuft' + k, () => grassClumpGeometry(40 + k, 5)));
+      const TU = [1, 2, 3].map((k) => cached('p68s4tuft' + k + (P68S6 ? '6' : ''), () => grassClumpGeometry(40 + k, P68S6 ? 4 : 5)));
       for (let gx = X0; gx < X1; gx += 2.6) for (let gz = Z0; gz < Z1; gz += 2.6) {
-        const x = gx + r() * 2.6, z = gz + r() * 2.6, v = noise(x / 12, z / 12, 13), s = 0.6 + r() * 0.6, k = Math.floor(r() * 3), ry = r() * 6.28;
+        const x = gx + r() * 2.6, z = gz + r() * 2.6, v = noise(x / 12, z / 12, 13), s = (P68S6 ? 0.42 : 0.6) + r() * (P68S6 ? 0.4 : 0.6), k = Math.floor(r() * 3), ry = r() * 6.28;
         if (v < 0.5 || !soft(x, z)) continue;
         still(put(TU[k], vc, x, gy(x, z) - 0.03, z, ry, { sx: s, sy: s * (0.8 + v * 0.6), sz: s })); add('tuft'); } }
     // ---- the gulls' perches (principal68s3.js people → life): the quay's edge, the west pier's head

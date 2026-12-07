@@ -25,6 +25,7 @@ import { loadKit126, kit126 } from './kit126.js';
 import { pm, tm, bbox, cyl, cached, VC, Batch } from './kit.js';
 import { mergeStatic } from '../engine/merge.js';
 import { treeGeometry } from './vegetation.js';
+import { P68S6 } from './principal68s6.js';   // (stage 6: the trees' coarse variant, as stage 4's groves)
 import { LSKY } from '../engine/lightsky.js';
 
 export const EMB = { x: 46.5, z: 57, w: 10, d: 7, h: 4.2 };   // Zeelich's embassy (local metres; its door to the south)
@@ -159,7 +160,7 @@ export function dressS2({ group, col, gy, lights, updaters, LIB, HQ, TAV, LOCK, 
     const leaf = pm('#4f7f3a', 0.95), leaf2 = pm('#6a9a44', 0.95), soil = tm('dirt', { color: '#7a5a3e' }), vc = VC();
     const ico = cached('p68shrub', () => new THREE.IcosahedronGeometry(0.42, 0)), bloom = cached('p68bloom', () => new THREE.IcosahedronGeometry(0.11, 0));
     const PET = ['#e8343a', '#f2c94c', '#f4f0e6', '#8f4fc1', '#e8608a'].map((c) => pm(c, 0.8));
-    const tree = (kind, seed, x, z, s = 1, r = 0.4, h = 3, lod = 0) => { const y = gy(x, z); put(treeGeometry(kind, seed, lod), vc, x, y - 0.05, z, seed * 1.7, { sx: s, sy: s, sz: s }); col({ type: 'cyl', x, z, r, top: y + h, noStand: true }); };
+    const tree = (kind, seed, x, z, s = 1, r = 0.4, h = 3, lod = 0) => { const y = gy(x, z); put(treeGeometry(kind, seed, P68S6 && kind !== 'bush' ? 1 : lod), vc, x, y - 0.05, z, seed * 1.7, { sx: s, sy: s, sz: s }); col({ type: 'cyl', x, z, r, top: y + h, noStand: true }); };
     // the Library's gardens: trees at the corners, bushes by the portico's ends, flowers over stage 1's beds, two more beds
     tree('round', 1, LIB.x - 15, LIB.z + 18); tree('round', 2, LIB.x + 15, LIB.z + 18); tree('tall', 2, LIB.x - 18, LIB.z + 5); tree('tall', 1, LIB.x - 18, LIB.z - 7);
     for (const [x, z, k] of [[LIB.x - 11.6, LIB.z + 9.6, 1], [LIB.x + 11.6, LIB.z + 9.6, 2], [LIB.x - 14, LIB.z + 11.5, 3], [LIB.x - 20, LIB.z + 14, 2]]) tree('bush', k, x, z, 1, 0.55, 1.2);
