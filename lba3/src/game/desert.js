@@ -60,6 +60,7 @@ import {
   tm, pm, ctex, cached, bbox, boxUV, cyl, lathe, tube, Batch, member, rod, mesh, instances, cullInstances, lodInstances, LodBatch, emblemMaterial, emq, mergeGeos, BATCH, brassM,
 } from './kit.js';
 import { parapetWalls } from '../engine/sweep318.js';   // (SWEEP-318: a parapet's corners)
+import { geo613, mat613 } from './props613.js';   // (PROPS-613: ORDER-130's cacti and the dig's buckets; ?props130=old: the code-built ones)
 
 export const DESERT = { x: 3400, z: 0 };
 const SIZE = 300, SEGS = 300;   // (the original's island reaches 141 m from our centre; 1 m points, as before, on whole metres: the dig's walls and discs sample as they did)
@@ -572,6 +573,7 @@ export function* buildDesertSteps(scene, physics) {
   const ox = DESERT.x, oz = DESERT.z;
   const group = new THREE.Group();
   group.name = 'desert';
+  group.userData.wideCut = true;   // (WIDECUT-208, engine/drawbatch.js: its per-colour merges span the area; a wide one is cut by cell. `?widecut=old`)
   group.visible = false;
   group.position.set(ox, 0, oz);
   scene.add(group);
@@ -1175,17 +1177,29 @@ export function* buildDesertSteps(scene, physics) {
     plantShrubs = () => cullInstances(group, shrubG, pm('#ffffff', 0.95, { flatShading: true }), list.filter((t) => !inBuilding(t.x, t.z, 0.5 * t.s - 0.05) && !courtClear(t.x, t.z, 0.5 * t.s) && !placeClear(t.x, t.z, 0.5 * t.s)), { cast: true }).userData.gpuGroup = 'trees';   // (benchgpu.js; HEADING-LOAD-2: culled per instance in each pass, kit.js)
     const cactM = pm('#5a8a4a', 0.75);
     const CB = new Batch(group);
+    // (PROPS-613: ORDER-130's saguaro, by its arms (none, one, two: the arm to the side the old one had), stretched to
+    //  the old height (its 2.4 m piece by h / 2.4, its girth by the root of that); the same colliders, the same draws of
+    //  the island's random numbers, so everything after it keeps its place)
+    const cact613 = (x, y, z, h, arms) => {
+      const g = geo613(130, 'cactus' + arms.length);
+      if (!g) return false;
+      const sy = h / 2.4, sw = Math.sqrt(sy);
+      CB.add(g, mat613(), x, y, z, 0, arms.length === 1 && arms[0] < 0 ? Math.PI : 0, 0, sw, sy, sw);
+      return true;
+    };
     for (let i = 0; i < 26; i++) {
       const x = (rr() - 0.5) * 160, z = (rr() - 0.5) * 160;
       if (coastDist(x, z) < 8 || trackDist(x, z) < 3 || inPost(x, z, 3) || Math.hypot(x - VILLAGE.x, z - VILLAGE.z) < VILLAGE.r || Math.hypot(x - DIG.x, z - DIG.z) < DIG.r + 2) continue;
       const y = H(x, z), h = 1.6 + rr() * 1.6, keep = !keshClear(x, z) && !courtClear(x, z, 0.5) && !placeClear(x, z, 0.5);   // (the draws happen either way: the rest keep their places)
-      if (keep) CB.add(cyl(0.2, 0.24, h, 8, 0), cactM, x, y + h / 2, z);
-      if (keep) CB.add(new THREE.SphereGeometry(0.2, 8, 6), cactM, x, y + h, z);
-      for (const s of [-1, 1]) if (rr() < 0.7) {
-        const ay = y + h * (0.4 + rr() * 0.25);
-        if (!keep) continue;
-        CB.add(cyl(0.13, 0.13, 0.5, 7, 0), cactM, x + s * 0.4, ay, z, 0, 0, Math.PI / 2);
-        CB.add(cyl(0.13, 0.13, 0.7, 7, 0), cactM, x + s * 0.62, ay + 0.35, z);
+      const arms = [];
+      for (const s of [-1, 1]) if (rr() < 0.7) arms.push([s, y + h * (0.4 + rr() * 0.25)]);
+      if (keep && !cact613(x, y, z, h, arms.map((a) => a[0]))) {
+        CB.add(cyl(0.2, 0.24, h, 8, 0), cactM, x, y + h / 2, z);
+        CB.add(new THREE.SphereGeometry(0.2, 8, 6), cactM, x, y + h, z);
+        for (const [s, ay] of arms) {
+          CB.add(cyl(0.13, 0.13, 0.5, 7, 0), cactM, x + s * 0.4, ay, z, 0, 0, Math.PI / 2);
+          CB.add(cyl(0.13, 0.13, 0.7, 7, 0), cactM, x + s * 0.62, ay + 0.35, z);
+        }
       }
       if (keep) col({ type: 'cyl', x, z, r: 0.35, top: y + h, seeThrough: true });
     }
@@ -1195,9 +1209,11 @@ export function* buildDesertSteps(scene, physics) {
       const x = (r4() - 0.5) * 280, z = (r4() - 0.5) * 280, h = 1.6 + r4() * 1.6, arms = [r4(), r4(), r4(), r4()];
       if (Math.hypot(x, z) < 78 || coastDist(x, z) < 8 || trackDist(x, z) < 3 || keepNear(x, z) < 0) continue;
       const y = H(x, z); if (y > BASE + 4 || terrain.slopeAt(x, z) > 0.5 || courtClear(x, z, 0.5) || placeClear(x, z, 0.5)) continue;
-      CB.add(cyl(0.2, 0.24, h, 8, 0), cactM, x, y + h / 2, z);
-      CB.add(new THREE.SphereGeometry(0.2, 8, 6), cactM, x, y + h, z);
-      [-1, 1].forEach((sd, k) => { if (arms[k * 2] < 0.7) { const ay = y + h * (0.4 + arms[k * 2 + 1] * 0.25); CB.add(cyl(0.13, 0.13, 0.5, 7, 0), cactM, x + sd * 0.4, ay, z, 0, 0, Math.PI / 2); CB.add(cyl(0.13, 0.13, 0.7, 7, 0), cactM, x + sd * 0.62, ay + 0.35, z); } });
+      if (!cact613(x, y, z, h, [-1, 1].filter((sd, k) => arms[k * 2] < 0.7))) {
+        CB.add(cyl(0.2, 0.24, h, 8, 0), cactM, x, y + h / 2, z);
+        CB.add(new THREE.SphereGeometry(0.2, 8, 6), cactM, x, y + h, z);
+        [-1, 1].forEach((sd, k) => { if (arms[k * 2] < 0.7) { const ay = y + h * (0.4 + arms[k * 2 + 1] * 0.25); CB.add(cyl(0.13, 0.13, 0.5, 7, 0), cactM, x + sd * 0.4, ay, z, 0, 0, Math.PI / 2); CB.add(cyl(0.13, 0.13, 0.7, 7, 0), cactM, x + sd * 0.62, ay + 0.35, z); } });
+      }
       col({ type: 'cyl', x, z, r: 0.35, top: y + h, seeThrough: true });
     }
     CB.build();
@@ -1361,7 +1377,9 @@ export function* buildDesertSteps(scene, physics) {
     // tarps, buckets, sieves on terrace 1
     for (let k = 0; k < 6; k++) {
       const a = k * 1.05 + 0.5, x = DIG.x + Math.cos(a) * 13.8, z = DIG.z + Math.sin(a) * 13.8;
-      DB.add(lathe([[0.01, 0], [0.18, 0.01], [0.22, 0.32], [0.24, 0.34]], 10, 0), pm('#7a8a9a', 0.6, { metalness: 0.3 }), x, H(x, z), z);
+      const kb = geo613(130, 'bucket');   // (PROPS-613: ORDER-130's beaten iron bucket, earth heaped in it, its bail; ?props130=old: the open lathe)
+      if (kb) DB.add(kb, mat613(), x, H(x, z), z, 0, -a, 0);
+      else DB.add(lathe([[0.01, 0], [0.18, 0.01], [0.22, 0.32], [0.24, 0.34]], 10, 0), pm('#7a8a9a', 0.6, { metalness: 0.3 }), x, H(x, z), z);
     }
     // ladders down each terrace wall, beside the ramps (a quicker way down)
     for (let k = 0; k < 3; k++) {

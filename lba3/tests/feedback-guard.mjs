@@ -114,10 +114,16 @@ async function boot() {
   // the itch build's English-only switch and a saved Hebrew (en-only): every check below runs as the published game
   await L.context.addInitScript(() => { window.LBA_EN_ONLY = true; try { if (!localStorage.getItem('sunshard_settings_v1')) localStorage.setItem('sunshard_settings_v1', JSON.stringify({ lang: 'he' })); } catch { /* */ } });
   page.on('console', (m) => { if (/^\[talk\]/.test(m.text())) talkLog.push(m.text()); });
-  await open(page, '?nocine');
+  page.on('console', (m) => { if (/^\[props613\]/.test(m.text())) console.log('INFO ' + m.text()); });   // (PROPS-613: the kits' pieces in each chapter's areas)
+  await open(page, '?nocine' + (process.env.FG_QUERY || ''));
   await page.addScriptTag({ path: path.join(HERE, 'lib/stucksweep.js') });
   await page.addScriptTag({ path: path.join(HERE, 'lib/bankface.js') });
+  await kits613();
 }
+// PROPS-613: every Blender kit fetched up front. The game fetches each with its area (regions.js buildAsync, before the
+// build); here the chapters' scene changes and staged areas are built on the spot under testFreeze (main.js
+// startTransition / buildAreas), which cannot wait for a fetch, and would draw the code-built pieces instead
+const kits613 = () => ev(async () => { const M = await import('/src/game/props613.js'); await Promise.all([130, 131, 132, 133, 134, 135].map(M.load613)); });
 
 // load a chapter's save in the running page by the title's Continue path (areas built first), or stage it by flags
 let loadedAny = false;
@@ -127,8 +133,11 @@ async function loadChapter(c) {
   if (c.stage && !loadedAny) await loadChapter(CH.find((x) => x.key === 'council'));
   if (c.stage) {
     // a staged chapter: from the save in hand (any chapter), its flags as the exp-* suites set them, saved, loaded
-    await ev(({ key, flags, room }) => {
+    await ev(async ({ key, flags, room }) => {
       const G = game; P.settle();
+      // (PROPS-613: the kits an area draws from, fetched as the game's own loading does before it builds the area: the
+      //  build on the spot below cannot wait for them, and would draw the code-built pieces)
+      if (room) await (await import('/src/game/props613.js')).kits613For(G.regions.groupOf?.(room) || room);
       G.scene323?.reset();   // (GEN-323: flags set by hand are no scene: the save below is the staged state)
       const i = G.story.chapters.findIndex((x) => x.key === key);
       for (const k of Object.keys(G.flags)) delete G.flags[k];
@@ -142,7 +151,7 @@ async function loadChapter(c) {
     const v = fixtureSave(c.fx);
     await ev((v) => localStorage.setItem('lba3_save_v1', v), v);
   }
-  if (FRESH) { await open(page, '?nocine'); await page.addScriptTag({ path: path.join(HERE, 'lib/stucksweep.js') }); await page.addScriptTag({ path: path.join(HERE, 'lib/bankface.js') }); }
+  if (FRESH) { await open(page, '?nocine' + (process.env.FG_QUERY || '')); await page.addScriptTag({ path: path.join(HERE, 'lib/stucksweep.js') }); await page.addScriptTag({ path: path.join(HERE, 'lib/bankface.js') }); await kits613(); }
   loadedAny = true;
   return ev(async () => {
     const G = game;
@@ -160,6 +169,7 @@ async function loadChapter(c) {
     const held = [G._loadingAreas && 'areas', G.state !== 'play' && 'state:' + G.state, G.trans && 'trans'].filter(Boolean).join(',');
     G.testFreeze = true; G.step(0.2); P.settle(); G.step(0.3); P.settle();
     window.__fgLoaded = true;
+    import('/src/game/props613.js').then((M) => console.log('[props613] ' + G.flags.chapterKey + ' kit pieces placed: ' + Object.values(M.STATS613.new).reduce((x, y) => x + y, 0) + ', code-built in their place (kit not there yet): ' + JSON.stringify(M.STATS613.old)));
     window.__fgSnap = { room: G.room?.id ?? 'citadel', key: G.flags.chapterKey, x: G.hero.pos.x, y: G.hero.pos.y, z: G.hero.pos.z, a: G.hero.angle, flags: Object.keys(G.flags).length };
     return { key: G.flags.chapterKey, n: G.story.number(G.flags.chapterKey) ?? null, room: G.room?.id ?? 'citadel', outdoor: !G.room || !!G.room.outdoor, state: G.state, ms: Math.round(performance.now() - t0), areasMs, held, ...(readThrough ? { read: readThrough } : {}) };
   });

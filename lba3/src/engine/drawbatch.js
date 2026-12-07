@@ -49,6 +49,20 @@ export const OVERLAP = { on: !(typeof location !== 'undefined' && /[?&]nooverlap
 export const FAR = { on: !(typeof location !== 'undefined' && /[?&]nofarbatch/.test(location.search)), d: 60, hyst: 4, cell: 96 };
 const _fp = new THREE.Vector3(), _fb = new THREE.Box3();
 const SPLIT = 0.5, SPLIT_TRIS = 3000;   // (PERF-BATTERY: a piece of 3000 triangles or more whose bounding radius is over half a cell is cut by triangle)
+// WIDECUT-208 (PROPS-613's Desert: one more draw and +11k triangles over the guard's nine views, the kits' pieces the
+// same weight as the old ones): a wide piece under SPLIT_TRIS is merged WHOLE into the batch of the cell its centre lies
+// in, and that batch's bounds then reach as far as the piece does. The Desert's builders merge their pieces per colour
+// over the whole area: once the kit took the rust jars, the rust shelf pots left (360 triangles in three houses, 59 m
+// across) had their centre one cell further east, beside a 40 m spread of slate pieces (1 880), so both took the draw
+// order of their shared twin and joined the batch of that 48 m cell, which grew from 15 m to 61 m across and was drawn,
+// 5 130 triangles, from views that never saw the cell. In an area whose root asks for it (userData.wideCut: the Desert)
+// such a piece is cut by cell like a large one: WIDE.tris triangles or more and a radius over half a cell (SPLIT, the
+// same width rule); its triangles join the batches of the cells they lie in (their run, PERF-CALLS: the same order rules).
+// Opt-in, not for every area: measured everywhere, the same rule also made one-part batches in cells that had none
+// (the Platform +2 main draws, Ballastra +3). `?widecut=old`: cut only at SPLIT_TRIS everywhere.
+export const WIDE = { on: typeof location === 'undefined' || !/[?&]widecut=old\b/.test(location.search), tris: 300 };
+// (the one rule for the three places that decide it: the draw order's `cut`, overlapRuns' parts and assign(); wide: the area's opt-in)
+const cutIt = (nt, r, cell, wide) => r > cell * SPLIT && (nt >= SPLIT_TRIS || (wide && nt >= WIDE.tris));
 const _m = new THREE.Matrix4(), _nm = new THREE.Matrix3(), _v = new THREE.Vector3(), _c = new THREE.Vector3();
 // ARRIVAL-2: the start of the unit runFor is running (Infinity outside one: a build run to its end never yields early).
 // The builds' long loops (overlapRuns' fixed draws, parts and placing, the pieces, a cell's merge) also end their unit
@@ -195,6 +209,7 @@ class Area {
   // one per black frame of a scene change; otherwise it runs to the end here, as before. The same pieces, cells and
   // batches either way: the steps are the build's own loops, cut between pieces and between cells.
   constructor(root, cell, fold = true, arrays = false, loose = LOOSE.n, exactArr = true, staged = false) {
+    this.wide = WIDE.on && !!root.userData?.wideCut;   // (WIDECUT-208: the area's opt-in)
     this.root = root; this.cells = new Map(); this.members = []; this.ms = 0; this.cell = cell; this.ids = 0; this.loose = loose;
     const t0 = performance.now();
     this.gen = this.make(fold, arrays, exactArr);
@@ -235,7 +250,7 @@ class Area {
       for (const e of found) {
         if ((++y & 31) === 0 || long()) yield 'order';
         const g = e.o.geometry, nt = Math.floor((g.index ? g.index.count : g.attributes.position.count) / 3);
-        const cut = nt >= SPLIT_TRIS && g.boundingSphere.radius * e.o.matrixWorld.getMaxScaleOnAxis() > this.cell * SPLIT;
+        const cut = cutIt(nt, g.boundingSphere.radius * e.o.matrixWorld.getMaxScaleOnAxis(), this.cell, this.wide);
         const F = recipe(e.o, true);
         if (F?.arr) { F.ord = e.F0 && (cut || n.get(keyOf0(e)) > 1) ? e.F0.twin.id : e.o.material.id; e.F = F; }
       }
@@ -445,7 +460,7 @@ class Area {
       if ((++y & 15) === 0 || long()) yield 'parts';
       const o = e.o, g = o.geometry, W = o.matrixWorld, I = g.index, Pp = g.attributes.position, nt = Math.floor((I ? I.count : Pp.count) / 3);
       const key = kindKey(o, e.F, e.flip); e.F.pre = [];
-      if (!(nt >= SPLIT_TRIS && g.boundingSphere.radius * W.getMaxScaleOnAxis() > cell * SPLIT)) {
+      if (!cutIt(nt, g.boundingSphere.radius * W.getMaxScaleOnAxis(), cell, this.wide)) {
         const box = boxOf(o); if (!box) { e.F.pre = null; continue; }
         parts.push({ e, key, cc: Math.floor(e.cx / cell) + ',' + Math.floor(e.cz / cell), T: null, box, ord: e.F.ord, ro: o.renderOrder, run: null, seen: 0 });
         continue;
@@ -557,7 +572,7 @@ class Area {
     //  draw on each side)
     _c.copy(g.boundingSphere.center).applyMatrix4(W);
     const cx = _c.x, cz = _c.z;
-    if (!(nt >= SPLIT_TRIS && g.boundingSphere.radius * W.getMaxScaleOnAxis() > this.cell * SPLIT)) {
+    if (!cutIt(nt, g.boundingSphere.radius * W.getMaxScaleOnAxis(), this.cell, this.wide)) {
       const C = cellAt(cx, cz); M.parts.set(C.id, null); M.cells.push(C); C.list.push(M);
       return;
     }

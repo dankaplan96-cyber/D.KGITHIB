@@ -9,7 +9,8 @@ import { rng } from '../engine/math.js';
 import { settleRockRanges } from './rocksettle.js';
 import { sculptRigid } from '../engine/sculpt.js';
 import { SWEEP318 } from '../engine/sweep318.js';
-import { SIGNFACE512_OLD } from './signface512.js';   // (SIGNFACE-512: a street notice board on its posts reads from both sides)
+import { SIGNFACE512_OLD } from './signface512.js';
+import { geo613, piece613, mat613, tint613 } from './props613.js';   // (PROPS-613: ORDER-135's fingerpost and hanging shop sign; ?props135=old: the code-built ones)   // (SIGNFACE-512: a street notice board on its posts reads from both sides)
 
 // ================================================================ geometry
 const GC = new Map();
@@ -1530,6 +1531,17 @@ export function pipeline(k, pts, r = 0.06, mat = null, flMat = null) {
 }
 // hanging sign on two chains (centre at the board), faces +z
 export function hangingSign(k, w, h, t, top) {
+  // (PROPS-613: ORDER-135's board, 1.3 × 0.5 under an arched top, on a scrolled iron bracket and hangers; the words (t, the
+  //  game's own canvas) on its raised face both sides, at its `label` spot; a deeper drop than the bracket keeps the old
+  //  chains over it)
+  const kg = geo613(135, 'hangSign');
+  if (kg) {
+    const S = piece613(135, 'hangSign'), lb = S.spots.label, up = S.bounds[4];
+    k.add(kg, mat613(), 0, 0, 0);
+    for (const s of [-1, 1]) k.add(plane(lb.w, lb.h), MAT.map(t, 0.6), lb.p[0], lb.p[1], s * lb.p[2], s > 0 ? 0 : Math.PI);
+    if (top > up + 0.05) for (const sx of [-1, 1]) k.add(cyl(0.006, 0.006, top - up, 4), MAT.iron(), sx * 0.3, up + (top - up) / 2, 0);
+    return;
+  }
   k.add(rbox(w + 0.06, h + 0.06, 0.05, 0.02), MAT.wood('dark'), 0, 0, 0);
   for (const s of [-1, 1]) k.add(plane(w, h), MAT.map(t, 0.6), 0, 0, s * 0.035, s > 0 ? 0 : Math.PI);   // (FLICKER-142: 1 cm off the board, not 2 mm)
   for (const sx of [-1, 1]) { k.add(cyl(0.006, 0.006, top - h / 2, 4), MAT.iron(), sx * w * 0.38, h / 2 + (top - h / 2) / 2, 0); k.add(torus(0.02, 0.005, 4, 8), MAT.brass(), sx * w * 0.38, h / 2 + 0.02, 0); }
@@ -2487,6 +2499,24 @@ export function flowerTub(k, { r = 0.34, h = 0.42, color = SFC.terracotta, flowe
 // ---- sign post: a painted post on a stone foot with arrow boards, each pointing along its heading `a`
 // (a heading like the hero's angle: the board points toward (sin a, cos a)); boards [{ text, a, color? }], top first
 export function signPost(k, boards, { h = 2.5, post = '#7a5232', board = SFC.blue } = {}) {
+  // (PROPS-613: ORDER-135's post, a stone foot and a brass finial, its arrows in the place's blue with a cream face, the
+  //  words (the game's own atlas, labelOn) on the faces' `label` spot, both sides, the arms stacked `arm0.step` apart;
+  //  a board of its own colour keeps it (the arm's colours times it); the arms' thin colliders take the new arms'
+  //  size, the post's the old one's)
+  const kp = geo613(135, 'sfPost');
+  if (kp) {
+    const a0 = piece613(135, 'sfPost').spots.arm0, A = piece613(135, 'sfArm'), lb = A.spots.label, c = A.colliders[0], ka = geo613(135, 'sfArm', { count: false });
+    k.add(kp, mat613(), 0, 0, 0);
+    boards.forEach((b, i) => {
+      geo613(135, 'sfArm');
+      k.at(0, a0.p[1] - i * a0.step, 0, b.a - Math.PI / 2, () => {
+        k.add(tint613(ka, b.color || board, SFC.blue), mat613(), 0, 0, 0);
+        labelOn(k, b.text, lb.w, lb.h, lb.p[0], lb.p[1], lb.p[2]);
+        labelOn(k, b.text, lb.w, lb.h, lb.p[0], lb.p[1], -lb.p[2], Math.PI);
+      });
+    });
+    return { r: 0.2, top: h + 0.2, arms: boards.map((b, i) => { const y = a0.p[1] - i * a0.step; return { a: b.a, from: c.x - c.w / 2, len: c.w, y0: y + c.y, y1: y + c.y + c.h }; }) };
+  }
   pv(k, rbox(0.36, 0.22, 0.36, 0.05), '#9a968c', 0, 0.11, 0);
   pv(k, cyl(0.065, 0.075, h - 0.2, 8), post, 0, 0.2 + (h - 0.2) / 2, 0);
   pv(k, lathe([[0.001, 0], [0.09, 0], [0.1, 0.04], [0.06, 0.1], [0.07, 0.14], [0.001, 0.2]], 10), SFC.yellow, 0, h, 0);

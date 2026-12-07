@@ -670,7 +670,12 @@ async function api(key, path, body, { binary = false, method = 'POST' } = {}) {
     throw new Error(`ElevenLabs ${path.split('?')[0]}: ${r.status} ${msg}`);
   }
 }
-async function used(key) { const s = await api(key, '/v1/user/subscription', null, { method: 'GET' }); return { used: s.character_count, limit: s.character_limit }; }
+// (a key without the user_read permission cannot read the account's counter: the counter is then unknown (0 of ∞), the
+//  budget guards the run, and the API itself refuses a render past the account's limit)
+async function used(key) {
+  try { const s = await api(key, '/v1/user/subscription', null, { method: 'GET' }); return { used: s.character_count, limit: s.character_limit }; }
+  catch (e) { if (!/user_read|missing_permissions/.test(String(e?.message || e))) throw e; console.log('(the key cannot read the account counter: user_read missing; going on within the budget)'); return { used: 0, limit: Infinity }; }
+}
 
 // ---------------------------------------------------------------- measuring a file (ffmpeg)
 export function measure(file) {

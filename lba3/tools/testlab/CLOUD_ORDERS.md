@@ -1922,8 +1922,179 @@ Fix what is weak in the model. Everything in 127's rules applies: `tests/faces.m
 `OPEN` line. Report `FACES-136.md`, with before | after of the five faces for each.
 
 ### ORDER-137: the second round of shapes (the residents who look alike in the other chapters)
-The cloud will count chapters 1, 3, 4, 6, 7, 10, 12, 13, 15 and 16 as it counted 124's, and will add the table under this order.
-If the table is not here when you reach 137, pull first. If it is still not there, skip 137 and write that in the report.
+The cloud counted chapters 1, 3, 4, 6, 7, 10, 12, 13, 15 and 16 as it counted 124's: the table is below.
 Same rules as 124. The cloud assigns the shapes after the user approves.
 
+**The cloud's table (7.12.2026, night; `tests/feedback-guard.mjs` PEOPLES with PFULL, chapters 1, 3, 4, 6, 7, 10, 12, 13,
+15 and 16; automated runtime only).** The open-air population is the same in every chapter where a place is reached, so
+one table covers them all. Each row: a body worn by more than one resident in the same place. The first name keeps the
+body; **each name after it needs a new shape** of the same people (as 124: `<body>_c`, `<body>_d`, its own silhouette —
+height, build, head, clothes — not just a colour). Same person seen twice (oshra/lf_oshra, hedda/ev_hedda) and 124's
+pairs already done are left out. The two Sup rows (`ztri1`) are **not** for 137: 143's new Sups take them.
+
+| # | place (from chapter) | body | keeps it | new shape for |
+|---|---|---|---|---|
+| 1 | Citadel (1) | farmerA | farmer1 | bu_odo |
+| 2 | Citadel (1) | hesk_g | zed | gurt |
+| 3 | Citadel (1) | ilka | felix | tilde |
+| 4 | Citadel (1) | lharElder | ume | wiseman |
+| 5 | Citadel (1) | lharMan_b | dov | carlo |
+| 6 | Citadel (1) | lharWoman | oda | kesa, bu_dunya (two shapes) |
+| 7 | Citadel (1) | pim | dot | bibi |
+| 8 | Citadel (1) | sphero1 | sphero1 | anatole, kroptman (two) |
+| 9 | Citadel (1) | sphero2 | sphero2 | leone, gleb (two) |
+| 10 | Citadel (1) | xil | xil | zp_tosk |
+| 11 | Desert (1) | archivist_b | bashir | dg_clerk |
+| 12 | Desert (1) | tim | tamu | sc_pupb |
+| 13 | Desert (1) | lulu_b (124's) | safi | ow_tali (a third child shape) |
+| 14 | Hamalayi (1) | lharElder | lhar3 | lh_old |
+| 15 | Hamalayi (1) | lharMan | lhar1 | lh_bero |
+| 16 | Hamalayi (1) | lharWoman | lhar2 | lh_sana |
+| 17 | Hamalayi (1) | pim | pim | lh_kid2 |
+| 18 | Zeelich street (1) | nara_b | zl_irsa | zr_yarra |
+| 19 | Zeelich street (1) | oku_b | zl_kell | zr_brask |
+| 20 | Zeelich street (1) | zmole2_h | zmole2 | zr_tuppa |
+| 21 | Mosquibee isle (4) | zbee2 | mb_bzzra | mb_astrid |
+| 22 | Platform isle (4) | zmole1_b | pf_miner1 | pf_miner2 |
+| 23 | Platform isle (4) | zmole2 | pf_vill1 | pf_vill2 |
+| 24 | Undergas isle (4) | zmole2_b | ug_carrier | ug_gauge |
+| 25 | Ballastra (12) | arch1 | bl_halden | bl_dunn |
+| 26 | Ballastra (12) | arch2 | bl_mags | bl_ottie |
+| 27 | Ballastra (12) | reed1 | bl_wenna | bl_jory |
+| 28 | Ballastra (12) | reed2 | bl_corvin | bl_sorrel |
+| 29 | Ballastra (12) | tessa | tessa | bl_nuna |
+| — | Citadel (1) | ztri1 | — | tibbo, johnny → 143's Sups |
+| — | Zeelich street (1) | ztri1 | ztri1 | ennu, lf_ossel → 143's Sups |
+
+That is 33 new shapes in 29 rows. **Order:** do 143 and 144 first (the user asked for them first), then 137 from row 1 down.
+Where a 144 woman or child fits a row (rows 3, 6, 7, 12, 13, 16, 17), use it: one model serves both orders. Name the
+shape in the report; the cloud assigns it after the user approves.
+
 **Paste line for the user:** "תעשה git pull וקרא את The split. בצע מ־CLOUD_ORDERS.md את כל ההוראות לפי הסדר: קודם 127, 128 ו־129, ואחריהן 130 עד 137. כל אחת בענף משלה. דחוף כל הוראה כשהיא מוכנה ותמשיך לבאה בלי לחכות. רק עבודת בלנדר: בלי מדידות, ולא כשאני משחק במחשב."
+
+## 6.12.2026, night: props, much more (the user, 6.12: "I didn't see the local agent work on the props: not enough in the game and not enough in general")
+130–135 are received and approved, and the cloud is wiring them now. They were too few: 6–12 pieces a region, and the rule
+"never more triangles than the piece it replaces" left out exactly the poorest pieces: 12-triangle crates, a 10-triangle
+wedge, 8-sided cylinders. **For props only, a new budget replaces that rule** (characters keep theirs). Every piece may use
+up to its class's budget, however few triangles the old one had:
+- **small** (a jar, a crate, a bucket, a pot, a tool): 300;
+- **medium** (a barrel stack, a bench, a cart, a stall's goods, a lamp post): 600;
+- **large** (a stall, a boat, a shed's lean-to, a well, a big sign board): 1,200.
+
+A many-copy piece (more than 20 in a region) stays at half its class. The cloud draws them merged or instanced, so the count
+of draws does not grow, and measures each region's total before it places them. Vertex colours with the soft AO, the kit's
+shared materials, box colliders in the export, the same kind ids. The other rules of The split stay. Go through **138 to
+142 in order**, after 136 (137 waits for the cloud's table).
+
+### ORDER-138: every prop kind in chapters 1–16, not just the weakest
+Region by region: Citadel (beyond 117), the home island, the Desert, the Hamalayi, Zeelich's street and Spaceport, the
+islands, Ballastra. From `tests/place-scan.mjs DUMP`'s list, every prop kind that is not a building, wall, ground or story
+machine and that still reads as a code-built shape: a plain box, cylinder, sphere or wedge, no bevel, no detail. That
+includes 130's "weak but under the rule" list: the crates, the equipment pile, the camp's crates. Rebuild them all within the
+new budget, in the place's own style. One kit per region (`props138_<region>`). The report `PROPS-138.md` has a table: each
+kind, its maker and file, triangles old → new, and a contact sheet per region.
+
+### ORDER-139: set dressing: what makes a place lived in
+For each region of chapters 1–16, 12–20 **new** pieces that are not in the game at all. Examples:
+- Citadel: market goods (fish on ice, bread, fruit crates), flower pots and window boxes, a handcart, fishing nets on frames,
+  a mooring post, a bench with a newspaper;
+- the Desert: dried goods on mats, water skins, a goat pen's gate, wind chimes, a cart wheel;
+- the Hamalayi: firewood stacks, prayer-flag lines, snowshoes by doors, a sledge, yak-wool bundles;
+- Zeelich: crates of the peoples' trade, lanterns on strings, potted alien plants, a scooter, a mail post;
+- the islands and Ballastra: fruit baskets, beehive frames, ore carts, rope coils, buoys, lobster pots.
+
+Each with its kind, its budget class and where in the region it would sit. The cloud places them after the user approves the
+pictures. Report `DRESS-139.md`: a sheet per region beside Twinsen.
+
+### ORDER-140: interiors of chapters 1–16
+The rooms a player enters: Twinsen's house, the shops, the harbour hall, the lighthouse, the school, the Desert houses, the
+monastery and the observatory, Zeelich's houses and the council, the islands' homes, Ballastra's House of Balances. A survey
+sheet per room from the room's camera: mark the code-built furniture and the empty corners. Then rebuild the furniture (tables,
+chairs, beds, shelves, cupboards, stoves) and make the clutter that fills the corners: books, dishes, tools, rugs, pictures,
+plants. The budget classes apply. Report `ROOMS-140.md`, with before | after from each room's camera.
+
+### ORDER-141: the vehicles and boats seen in chapters 1–16
+The moored boats, the carts, the ferry, the Desert's land yacht, the Spaceport's shuttles on the ground, the zeppelin's
+gondola, the ore carts. Survey them, then rebuild those that read as code-built. Large class; a boat may use 1,500. Report
+`VEHICLES-141.md`.
+
+### ORDER-142: plants and nature props
+Bushes, flowers, reeds, palms, pines, mushrooms, rocks by paths, driftwood, shells on beaches, snow-capped stones. Region by
+region, the ones that read as plain shapes. Many-copy pieces: half budget, and give each 2–3 variants so a row does not
+repeat. Report `NATURE-142.md`.
+
+**Paste line for the user:** "תעשה git pull וקרא את The split. בצע מ־CLOUD_ORDERS.md את הוראות 138 עד 142 לפי הסדר: הרבה יותר חפצים, עם התקציב החדש לחפצים. כל אחת בענף משלה, דחוף כשמוכן ותמשיך בלי לחכות. רק עבודת בלנדר: בלי מדידות, ולא כשאני משחק במחשב."
+
+## 6.12.2026, night: **ORDER-143 comes first**, before 138 (the user, 6.12: "the local agent hasn't worked on the Sups, the triangle-headed people: they are not in the game enough, and not good enough in general")
+The Sups (race `tri`) have only two models, `ztri1` and `ztri2`. They share one body, are both men, and are worn by about 15
+residents. `captures/sups-today-613.jpg` shows them today, front and side, beside Twinsen. What is weak there:
+- seen from the side, the face is a flat plate;
+- the hair is a flat slab on top;
+- the whole head is faceted, with no soft shading;
+- the arms are thin sticks, and the body is a box;
+- there are no women, elders or children.
+
+### ORDER-143: the Sups, at the level of ORDER-121 (Blender; first)
+1. **Rework `ztri1` and `ztri2`.**
+   - Keep the triangle head's silhouette: wide at the brow, a pointed chin, the long pointed ears.
+   - Give the head depth from the side: a brow, cheekbones, the jaw tapering to the chin.
+   - Hair with real volume: locks, a parting, the hairline. The soft normals and the AO, as `charlook.py` gives the others.
+   - Shoulders, arms and a chest with shape. Ball hands per HANDS-292.
+   - The five emotions read clearly at the dialogue camera. Wrist and neck joined, and weights that hold in every animation.
+2. **Six new Sups**, each its own person, at most 3,900 triangles, with its own face, a LOOKS entry and its loader line:
+   - `ztri3`: a woman, hair up, a long skirt and a fitted jacket;
+   - `ztri4`: a woman, short hair, trousers and a work apron;
+   - `ztri5`: an elder, white hair thinning on top, a long coat, a little stooped (never so much that the eyes sink);
+   - `ztri6`: a child, the head larger for its body, a cap;
+   - `ztri7`: a worker, overalls, a cap, the sleeves rolled;
+   - `ztri8`: a merchant of Zeelich, a long robe in Zeelich's colours, a sash and a satchel.
+3. Every model has the same rig and bones as the cast's, so every animation and the work poses hold.
+   `tests/faces.mjs` and `tests/face-attach.mjs` PASS, with no new `OPEN` line.
+
+**Report** `docs/lba-maturity/SUPS-143.md`:
+- each one front, side and three-quarter beside Twinsen;
+- the five faces;
+- a pose strip;
+- a contact sheet of all eight together.
+
+The cloud then gives the new Sups to more residents across Twinsun and Zeelich, as PEOPLES-512 did, once the user approves.
+Push `local/order-143` as soon as it is done, then go on to 138.
+
+**Paste line for the user:** "תעשה git pull. בצע קודם את הוראה 143 מ־CLOUD_ORDERS.md (הסאפים, האנשים עם הראש המשולש): לשפר את השניים הקיימים ולבנות שישה חדשים. אחר כך 138 עד 142. רק עבודת בלנדר: בלי מדידות, ולא כשאני משחק במחשב."
+
+### ORDER-143, corrected (the user, 6.12, with a reference picture: "these are the Sups")
+The user means the Sups as the players know them. Build them that way, as original models (no LBA files):
+- **bald**, with no hair at all;
+- a **long head shaped as an inverted triangle**: wide and high at the crown, tapering down to a long pointed chin;
+- the head **large for the body**, about a third of the height;
+- a **small, narrow body**: thin shoulders and limbs;
+- smooth skin, pale or greenish, with no ridge. Small ears close to the head, not the elf ears of today's `ztri`;
+- clothes from the city: a suit, a shirt and tie, a long coat; some in Zeelich's robes.
+
+So in 143:
+1. `ztri1` and `ztri2` become Sups like this. Keep their ids, so the residents who wear them become Sups.
+2. Make the six new ones to the same design. `ztri3`, `ztri4` and `ztri6` from the list above stay (two women and a child,
+   their hair dropped: the women are told apart by their face, clothes and earrings, or a headscarf). Make **two children,
+   not one**: add `ztri9`, a girl.
+3. The faces have the five emotions. The large head must still turn and nod well, and the neck must hold it in every animation.
+
+### ORDER-144: women and children for every people (Blender; after 143)
+The user, 6.12: "more kinds of people, women and children too, throughout the game; you can swap characters so there is
+balance". First, a survey from `LOOKS` and a look at each model: for each people, how many looks are men, women and
+children. The peoples are Quetch, Rabbibunny, Grobo, Sphero, Esmer, Mosquibee, Wannie, Sup, and Ballastra's canal, arch and
+reed people. Then, for every people that has fewer than **three women and two children**, build what is missing:
+- each one its own person: a face, clothes and a build of its own, within the people's look;
+- at most 3,900 triangles; the same rig and bones as the cast's;
+- `tests/faces.mjs` and `tests/face-attach.mjs` PASS.
+
+The cloud then swaps them in for some of the residents who are no one in particular, so that every place has men, women and
+children of several peoples. **Report** `docs/lba-maturity/PEOPLES-144.md`: the survey table, then each new look front and
+three-quarter beside Twinsen, with a contact sheet per people.
+
+**Paste line for the user (instead of the one above):** "תעשה git pull. בצע קודם את הוראה 143 (הסאפים, כמו בתמונה: קירחים, ראש משולש הפוך וגדול, גוף קטן וצר) ואחריה את 144 (נשים וילדים לכל עם). אחר כך 138 עד 142. רק עבודת בלנדר: בלי מדידות, ולא כשאני משחק במחשב."
+
+## Status 7.12 (cloud)
+- ORDER-130 to 135: wired into the game (PROPS-613, registry rows 200-208); the user approved the in-game pictures (captures/props613/sheet.jpg). Thank you.
+- Next for the laptop, in this order: 143 (the Sups, as in the user's picture), 144 (women and children for every people), 137 (the look-alike residents' table above), then 138 to 142.
+
+**Paste line for the user (current):** "תעשה git pull. בצע לפי הסדר מ־CLOUD_ORDERS.md: קודם 143 (הסאפים כמו בתמונה: קירחים, ראש משולש הפוך וגדול, גוף קטן וצר), אחריה 144 (נשים וילדים לכל עם), אחריה 137 (טבלת התושבים שנראים אותו דבר), ואז 138 עד 142. כל הוראה בענף משלה, דחוף כשמוכן ותמשיך בלי לחכות. רק עבודת בלנדר: בלי מדידות, ולא כשאני משחק במחשב."

@@ -30,6 +30,7 @@
 import * as THREE from 'three';
 import { stepMat } from '../engine/textures.js';   // (P139a: ?fortstairs=calm)
 import { mergeStatic } from '../engine/merge.js';
+import { geo613, mat613 } from './props613.js';   // (PROPS-613: ORDER-132's flywheel; ?props132=old: the torus)
 import { touch } from './story/reach.js';
 
 const T = { x0: -18.2, x1: -11.0, z0: 19.6, z1: 26.4, h: 3.6 };
@@ -152,7 +153,8 @@ export function buildCisternRise({ group, col, W, updaters, Y0, mat }) {
   add(new THREE.PlaneGeometry(0.34, 0.1), new THREE.MeshStandardMaterial({ map: signTex(["IRSA'S · No. 9"], { bg: '#c9a040', ink: '#2a1a08', w: 256, h: 80, size: 30 }), roughness: 0.5 }), PUMP.x - 0.205, Y0 + 1.17, PUMP.z, -Math.PI / 2);
   // casings and a flywheel waiting on the ground at the bench's north end, a tool rack on the wall over it
   for (const [dz, r, c] of [[-0.9, 0.3, teal], [-1.55, 0.24, steel]]) { add(cyl(r, r, 0.6, 12), c, BX - 0.1, Y0 + r, WORKS.z0 + dz, 0, 0, Math.PI / 2); }
-  add(new THREE.TorusGeometry(0.42, 0.06, 6, 18), red, WORKS.x - 0.12, Y0 + 0.5, WORKS.z0 - 1.3, Math.PI / 2, 0, 0.25);
+  { const kf = geo613(132, 'flywheel');   // (PROPS-613: ORDER-132's cast flywheel, rim, six spokes and hub, in the old torus's frame; ?props132=old: the torus)
+    if (kf) add(kf, mat613(), WORKS.x - 0.12, Y0 + 0.5, WORKS.z0 - 1.3, Math.PI / 2, 0, 0.25); else add(new THREE.TorusGeometry(0.42, 0.06, 6, 18), red, WORKS.x - 0.12, Y0 + 0.5, WORKS.z0 - 1.3, Math.PI / 2, 0, 0.25); }
   col({ type: 'box', x: BX - 0.05, z: WORKS.z0 - 1.2, hw: 0.45, hd: 0.72, rot: 0, top: Y0 + 0.7, noStand: true, seeThrough: true });
   add(box(0.05, 0.5, 1.9), wood, WORKS.x - 0.04, Y0 + 1.75, BZc);
   for (let i = 0; i < 6; i++) add(box(0.03, 0.34 - (i % 3) * 0.06, 0.05), steel, WORKS.x - 0.08, Y0 + 1.72, BZc - 0.75 + i * 0.3);

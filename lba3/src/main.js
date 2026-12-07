@@ -64,6 +64,7 @@ import { buildCityDressing } from './game/citydress.js';
 import { buildCitadelContainers, buildRegionContainers, ContainerCues } from './game/containers.js';
 import { enterArena } from './game/arena.js';
 import { Regions, CITADEL_REF, CHAPTER_AREAS } from './game/regions.js';
+import { kits613For } from './game/props613.js';   // (PROPS-613: the Blender kits, fetched with their areas)
 import { travelRegion } from './game/travel.js';
 import { SHAFT_TOP } from './game/island.js';
 import { ZEELICH } from './game/zeelich.js';
@@ -493,6 +494,7 @@ class Game {
     const areas = this.bootAreas();
     const bar = new BootBar(0.25, 0.7, BUILD_REF.total + (areas[0] === '*' ? 10000 : areas.length * 300));
     enableBatching(this.renderer.renderer); // (vegetation in one draw call where WEBGL_multi_draw is there: kit.js)
+    await kits613For('citadel');   // (PROPS-613: Citadel's signposts and shop signs, ORDER-135's kit, fetched with Citadel's own build)
     {
       const it = buildWorldSteps(this.scene);
       let r = null;

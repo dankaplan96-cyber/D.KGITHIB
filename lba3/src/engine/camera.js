@@ -464,6 +464,12 @@ const TALKRAY512 = !(typeof location !== 'undefined' && /[?&]talkray512=old\b/.t
 // none is, the shot is as before. A new speaker keeps the shot in use when the new one would split more and his face is
 // already in it. `?talksplit613c=old`: as before.
 const TALKSPLIT613C = typeof location === 'undefined' || !/[?&]talksplit613c=old\b/.test(location.search);
+// TALK-613 (ch09 TALKVIEW zr_yarra, intermittent): a talk's shot is searched for in its first frame, with the faces where
+// they are then. Someone resting (Yarra in her dwell by the spaceport's building) stands up over the next third of a
+// second, the face 0.4 m higher — and from the spot found for it lower down, a merged batch now covers it (TALKRAY-512
+// asks the batches only at the search). The one check FV_CHECK s on also asks that: the face behind a batch from the
+// held shot, it is searched for again, as when they moved. ?talk613=old: as before
+const TALK613 = typeof location === 'undefined' || !/[?&]talk613=old\b/.test(location.search);
 const SP_R = 0.35, SP_NEAR = 7, SP_PAD = 0.03, SP_BACK = 1.5, SP_BODY = 0.24;   // (SP_BODY: half a chest's width, x a body's scale)
 const _trD = new THREE.Vector3(), _trQ = new THREE.Vector3(), _trR = new THREE.Vector3(), _trUp = new THREE.Vector3(0, 1, 0);
 // TALKRAY-512: a merged batch's triangles in a 2 m grid over the ground (built the first time a ray asks, kept), so a
@@ -2713,8 +2719,10 @@ export class CameraRig {
         const fi = this.faceOf?.(S.fav), all = [hero, ...who];
         const moved = all.length !== S.shot.at.length || all.some((p, i) => Math.hypot(p.x - S.shot.at[i][0], p.z - S.shot.at[i][1]) > FV_MOVED);
         const away = !!fi && fi.now != null && Math.abs(angleDiff(fi.now, Math.atan2(S.shot.pos.x - fi.x, S.shot.pos.z - fi.z))) > FV_FACE + 0.15;
-        const ns = moved || away ? this._favPose(hero, who, S.fav, S.side, away) : null;
-        if (ns) { cutTo(ns); if (!S.init) S.held = 0; S.shot = ns; if (S.fav !== hero) S.base = ns; }
+        const B = TALK613 && TALKRAY512 && !moved && !away && fi && this.batches ? this.batches() : null;
+        const hid = !!B?.length && this._batchOver(S.shot.pos, fi, B);   // (TALK-613: the face, risen since, behind a batch)
+        const ns = moved || away || hid ? this._favPose(hero, who, S.fav, S.side, away) : null;
+        if (ns) { cutTo(ns, hid); if (!S.init) S.held = 0; S.shot = ns; if (S.fav !== hero) S.base = ns; }   // (TALK-613: from behind a batch, a cut: a glide would pass through it)
       }
     } else {
       const ended = S.n > 0;

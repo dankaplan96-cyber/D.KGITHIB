@@ -32,6 +32,7 @@ import { D73, HACIENDA } from './desert73.js';   // (DESERT-73, ?desert73=new: t
 import { rng, smoothstep } from '../engine/math.js';
 import { SWEEP318, alt, FACE, parapetWalls } from '../engine/sweep318.js';
 import { WEDGE612 } from './wedge612.js';   // (WEDGE-612: the yard's crate square against the cart)
+import { geo613, mat613 } from './props613.js';   // (PROPS-613: ORDER-130's jars, barrels, sacks and troughs; ?props130=old: the code-built ones)
 
 // ------------------------------------------------------------------ the places (local metres, desert.js's frame)
 // the School's mask (body 43): its centre, and the way it faces (east, +x: the hall and the plaza lie south and east of it)
@@ -240,8 +241,16 @@ export function buildOldPlaces(C) {
     for (const s of [-1, 1]) for (const t of [-1, 1]) { const [px, pz] = f(s * (len / 2 - 0.3), t * 0.3); legs.push([px, pz, H(px, pz)]); }
     const g = Math.max(H(x, z), ...legs.map((q) => q[2] - 0.15));
     (R.troughs ||= []).push({ ...W(x, z), y: g, ry, len });   // (ry, len: STUCK-190, the lance fills along its side)
-    B.add(bbox(len, 0.5, 0.8, 0.04, 1), M.plank, x, g + 0.75, z, 0, ry, 0);
-    for (const [px, pz, h] of legs) { const L = g + 0.52 - h; B.add(cyl(0.05, 0.05, L, 6), M.darkWood, px, h + L / 2 - 0.02, pz); }
+    // (PROPS-613: ORDER-130's open trough on two trestles, its water a hand under the rim (its spot `water` 0.88 m up, the
+    //  old box's top 1.0); stretched to the shorter one's length; a trestle's foot over lower sand gets the old leg under it)
+    const kt = geo613(130, 'trough');
+    if (kt) {
+      B.add(kt, mat613(), x, g, z, 0, ry, 0, len / 3.2, 1, 1);
+      for (const [px, pz, h] of legs) if (g - h > 0.03) { const L = g - h + 0.06; B.add(cyl(0.05, 0.05, L, 6), M.darkWood, px, h + L / 2 - 0.03, pz); }
+    } else {
+      B.add(bbox(len, 0.5, 0.8, 0.04, 1), M.plank, x, g + 0.75, z, 0, ry, 0);
+      for (const [px, pz, h] of legs) { const L = g + 0.52 - h; B.add(cyl(0.05, 0.05, L, 6), M.darkWood, px, h + L / 2 - 0.02, pz); }
+    }
     col({ type: 'box', x, z, hw: len / 2, hd: 0.45, rot: ry, top: g + 1.0, noStand: true, seeThrough: true });
   };
 
@@ -519,10 +528,13 @@ export function buildOldPlaces(C) {
   // (PLACE-3: each on the lowest ground under its footprint, not the ground at its middle: on a slope one side stood
   //  16–65 cm in the air; rather a little sunk in the sand than floating)
   const gLow = (x, z, r) => { let g = H(x, z); for (let k = 0; k < 8; k++) g = Math.min(g, H(x + Math.cos(k * Math.PI / 4) * r * 0.8, z + Math.sin(k * Math.PI / 4) * r * 0.8)); return g; };
-  const jar = (x, z, c = '#c86a3a', k = 1) => { const g = gLow(x, z, 0.34 * k); B.add(lathe([[0.01, 0], [0.26, 0.05], [0.34, 0.4], [0.2, 0.75], [0.17, 0.86], [0.2, 0.92]], 12, 0), pm(c, 0.85), x, g, z, 0, 0, 0, k); col({ type: 'cyl', x, z, r: 0.35 * k, top: g + 0.9 * k, noStand: true, seeThrough: true }); };
+  // (PROPS-613: ORDER-130's jars in the game's three glazes, barrel and grain sack, on the game's shared vertex-colour
+  //  material: the glazes' and the sack's own materials go; the same colliders)
+  const JAR613 = { '#c86a3a': 'jarTerracotta', '#d8a050': 'jarOchre', '#a85030': 'jarRust' };
+  const jar = (x, z, c = '#c86a3a', k = 1) => { const g = gLow(x, z, 0.34 * k), kg = geo613(130, JAR613[c] || 'jarTerracotta'); if (kg) B.add(kg, mat613(), x, g, z, 0, 0, 0, k); else B.add(lathe([[0.01, 0], [0.26, 0.05], [0.34, 0.4], [0.2, 0.75], [0.17, 0.86], [0.2, 0.92]], 12, 0), pm(c, 0.85), x, g, z, 0, 0, 0, k); col({ type: 'cyl', x, z, r: 0.35 * k, top: g + 0.9 * k, noStand: true, seeThrough: true }); };
   const crate = (x, z, ry, s = 0.8) => { const g = gLow(x, z, s * 0.7); B.add(bbox(s, s, s, 0, 1), M.plank, x, g + s / 2, z, 0, ry, 0); col({ type: 'box', x, z, hw: s / 2, hd: s / 2, rot: ry, top: g + s }); };
-  const barrel = (x, z) => { const g = gLow(x, z, 0.3); B.add(cyl(0.3, 0.27, 0.86, 12, 1), M.wood, x, g + 0.43, z); for (const hy of [0.16, 0.7]) B.add(cyl(0.305, 0.305, 0.05, 12, 0), M.iron, x, g + hy, z); col({ type: 'cyl', x, z, r: 0.31, top: g + 0.88 }); };
-  const sack = (x, z, ry) => { const g = gLow(x, z, 0.4); B.add(cached('w80d-sack', () => new THREE.SphereGeometry(0.42, 10, 7).scale(1, 0.62, 0.8)), pm('#d8c49a', 0.95), x, g + 0.24, z, 0, ry, 0); col({ type: 'cyl', x, z, r: 0.4, top: g + 0.45, seeThrough: true }); };
+  const barrel = (x, z) => { const g = gLow(x, z, 0.3), kg = geo613(130, 'barrel'); if (kg) B.add(kg, mat613(), x, g, z); else { B.add(cyl(0.3, 0.27, 0.86, 12, 1), M.wood, x, g + 0.43, z); for (const hy of [0.16, 0.7]) B.add(cyl(0.305, 0.305, 0.05, 12, 0), M.iron, x, g + hy, z); } col({ type: 'cyl', x, z, r: 0.31, top: g + 0.88 }); };
+  const sack = (x, z, ry) => { const g = gLow(x, z, 0.4), kg = geo613(130, 'sack'); if (kg) B.add(kg, mat613(), x, g, z, 0, ry, 0); else B.add(cached('w80d-sack', () => new THREE.SphereGeometry(0.42, 10, 7).scale(1, 0.62, 0.8)), pm('#d8c49a', 0.95), x, g + 0.24, z, 0, ry, 0); col({ type: 'cyl', x, z, r: 0.4, top: g + 0.45, seeThrough: true }); };
   // S40: jars by its door and along its garden wall, a woodpile and crates in the yard
   for (const [x, z, c] of [[-40.6, -41.2, '#c86a3a'], [-40.6, -36.3, '#d8a050'], [-34.4, -44.2, '#a85030'], [-36.2, -44.3, '#c86a3a'], [-38.0, -44.4, '#d8a050']]) jar(x, z, c);
   // (WEDGE-612: the first crate 0.5 m from the cart, turned 17° to it, made a wedge that held him; now square against its side, the second square on it)

@@ -83,13 +83,13 @@ CAST = {
     'farmerC': dict(hatStyle='straw', mouthLift=1.3, browS=1.4, earS=0.95),
     'farmerC_b': dict(mouthLift=1.0, browS=1.6, browTilt=-0.15, earS=1.0),   # (CAST-POLISH-DESERT: bare-headed, lighter)
     'bram': dict(browS=2.1, browTilt=-0.3, hatStyle='flatcap', mouthLift=-0.6, mouthW=0.9, earS=1.0, earTurn=0.2, peakCurved=True),
-    'pippa': dict(browS=1.0, cheekS=1.35, mouthLift=1.4, earBend=(0.0, 0.7), mouthW=1.1),
+    'pippa': dict(browS=1.0, cheekS=1.35, mouthLift=1.4, earBend=(0.0, 0.7), mouthW=1.1, browCol='#c49e70'),   # (ORDER-136: the brows a darker tan: faces136.py)
     'mira': dict(browTilt=0.4, browS=0.9, earLen=1.08, mouthLift=0.5, glassesRim=True),
     'odile': dict(browS=1.1, browTilt=-0.1, mouthLift=0.2, earSpread=0.9, peakCurved=True),
     'vguard': dict(trim='#c8a050', epaulette='#c8a050', strap='#8a6a30', collar=True, glove='#16141a', boots=0.2, mouthLift=-0.2, mouthW=0.9, browS=1.2, browTilt=-0.4, buckle='#e8c870'),
     'vguardG': dict(trim='#c8a050', epaulette='#c8a050', strap='#8a6a30', glove='#16141a', mouthLift=-0.4, browS=1.8, browTilt=-0.5),
     # ---- the Desert Island and Zeelich
-    'ilka': dict(browTilt=0.3, mouthLift=0.9, earBend=(0.0, 0.4), earLen=1.0, pockets=True, pocketY=0.08),
+    'ilka': dict(browTilt=0.3, mouthLift=0.9, earBend=(0.0, 0.4), earLen=1.0, pockets=True, pocketY=0.08, browCol='#ac8c64'),   # (ORDER-136: faces136.py)
     'hesk': dict(browS=1.9, browTilt=-0.3, mouthLift=0.6, mouthW=1.0, earLen=0.95),   # (ORDER-93 / P208: a Rabbibunny pilot now; his goggles in the bunny head)
     'hesk_g': dict(browS=1.9, browTilt=-0.3, mouthLift=0.6, mouthW=1.0, earS=1.05, gogglesUp=True),   # (his Grobo body, for the walkers who wear it: CAST-POLISH-NAMED GOGGLES-HESK)
     'tarra': dict(browS=0.9, browTilt=0.3, mouthLift=1.0, noseS=0.95, lip='#8a4a4a', hemH=0.06),
@@ -1923,7 +1923,17 @@ def build(name):
                 r_ = hw * 0.78
                 dzz = (base[2] - c[2]) / 1.05
                 ys_ = c[1] + math.sqrt(max(0.0, r_ * r_ - base[0] ** 2 - dzz * dzz))
-                tube(ear, (base[0], ys_ - 0.02, base[2]), (base[0] + v[0] * 0.1, base[1] + v[1] * 0.1, base[2] + v[2] * 0.1), 0.038, 0.042, 7, squash=0.4, cap=False)
+                if os.environ.get('EAR136_OLD'):
+                    tube(ear, (base[0], ys_ - 0.02, base[2]), (base[0] + v[0] * 0.1, base[1] + v[1] * 0.1, base[2] + v[2] * 0.1), 0.038, 0.042, 7, squash=0.4, cap=False)
+                else:
+                    # (ORDER-136, FACES-136.md: the root went straight down into the skull while the ear leans, so its flat
+                    # section stood across the ear's, its open top poked out 10 % up the ear and the ear's own bottom made
+                    # a ledge over it: a jagged grey band at the dialogue camera. Now the root is the ear carried on down
+                    # its own line, 3 cm deeper into the skull: its top ring is the ear's bottom ring (the same size,
+                    # sides and turn), so the ear runs into the head in one piece; nothing else moves)
+                    vl_ = math.sqrt(sum(x * x for x in v)); vu_ = [x / vl_ for x in v]
+                    dn_ = max(0.02, (base[1] - (ys_ - 0.02)) / max(0.2, vu_[1])) + 0.03
+                    tube(ear, tuple(base[i] - vu_[i] * dn_ for i in range(3)), base, 0.042, 0.042, 7, squash=0.4, cap=False)
             if abs(bend) < 1e-4:
                 tube(ear, base, tip, 0.042, 0.022, 7, squash=0.4)
                 tube(ein, (base[0], base[1] + 0.06, base[2] + 0.016), (base[0] + v[0] * 0.96, base[1] + v[1] * 0.93, base[2] + v[2] * 0.96 + 0.016 - 0.044 * 0), 0.02, 0.01, 6, squash=0.3)

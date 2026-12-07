@@ -24,6 +24,7 @@ import { tm, pm, cached, bbox, cyl, lathe, tube, compose, tint, ctex, VC, mergeG
 import { rng } from '../../engine/math.js';
 import { SWEEP318, FACE } from '../../engine/sweep318.js';
 import { TEX } from '../props.js';
+import { geo613, mat613, tint613 } from '../props613.js';   // (PROPS-613: ORDER-133's Ballastra pieces; ?props133=old: the code-built ones)
 
 // ------------------------------------------------------------------ materials
 export const BM = {
@@ -290,11 +291,15 @@ export function jarCrate(P, { seed = 2 } = {}) {
 }
 // a filled sack, leaning
 export function sack(P, { lx = 0, lz = 0, ly = 0, lry = 0, color = '#d8c49a' } = {}) {
+  const kg = geo613(133, 'blSack');   // (PROPS-613: ORDER-133's standing sack, lumps and seams, its neck tied with twine)
+  if (kg) { P.add(tint613(kg, color, '#d8c49a'), mat613(), lx, ly, lz, 0.08, lry); return P; }
   P.add(cached('blsack' + color, () => tint(lathe([[0, 0], [0.22, 0.02], [0.27, 0.16], [0.24, 0.4], [0.13, 0.52], [0.06, 0.58], [0.1, 0.63], [0, 0.64]], 9).scale(1, 1, 0.75), color)), BM.vc(), lx, ly, lz, 0.08, lry);
   return P;
 }
 // a heap of net with floats knotted in it
 export function netPile(P, { color = '#5f7f86' } = {}) {
+  const kg = geo613(133, 'netPile');   // (PROPS-613: ORDER-133's heap of net in two layers of folds, floats caught in it, a rope coil on top)
+  if (kg) { P.add(kg, mat613()); P.cyl(0, 0, 0.75, 0.4, { block: true }); P.r = 0.95; return P; }
   P.add(cached('blnetpile' + color, () => {
     const g = new THREE.SphereGeometry(0.7, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2); const p = g.attributes.position;
     for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i); p.setXYZ(i, x * 1.3, y * 0.55 + Math.sin(x * 9) * Math.cos(z * 7) * 0.05, z + Math.sin(x * 5) * 0.06); }
@@ -306,6 +311,8 @@ export function netPile(P, { color = '#5f7f86' } = {}) {
 }
 // nets hung to dry on a rack: two posts, a pole, a net in folds with floats along its head rope
 export function netRack(P, { w = 2.8, color = '#5f7f86' } = {}) {
+  const kg = geo613(133, 'blNetRack');   // (PROPS-613: ORDER-133's net draped over the bar, in Ballastra's net and post colours, its floats)
+  if (kg) { P.add(kg, mat613(), 0, 0, 0, 0, 0, 0, w / 2.8, 1, 1); for (const s of [-1, 1]) P.cyl(s * w / 2, 0, 0.12, 2.3); P.box(0, 0, w / 2, 0.14, 1.9); P.r = w / 2 + 0.3; return P; }
   for (const s of [-1, 1]) P.add(cached('blnrpost', () => cyl(0.06, 0.08, 2.3, 6, 1)), BM.post(), s * w / 2, 1.15, 0);
   P.add(cached('blnrbar' + w, () => cyl(0.045, 0.045, w + 0.3, 6, 1).rotateZ(Math.PI / 2)), BM.timber(), 0, 2.18, 0);
   P.add(cached('blnet' + w + color, () => {
@@ -320,6 +327,9 @@ export function netRack(P, { w = 2.8, color = '#5f7f86' } = {}) {
 }
 // a washing line between two posts (or two given points: the caller's frame), cloths in the residents' colours
 export function washingLine(P, { w = 3.4, h = 2.2, colors = ['#f0e8d6', '#78b0a6', '#c6684c', '#e6b866', '#3f6c9c', '#f0e8d6'], posts = true, seed = 3 } = {}) {
+  // (PROPS-613: ORDER-133's line on its posts, sagging, six cloths pegged over it; a line between two given points stays)
+  const kg = posts ? geo613(133, 'washingLine') : null;
+  if (kg) { P.add(kg, mat613(), 0, 0, 0, 0, 0, 0, w / 3.4, h / 2.2, 1); for (const s of [-1, 1]) P.cyl(s * w / 2, 0, 0.1, h); P.r = w / 2 + 0.3; return P; }
   if (posts) for (const s of [-1, 1]) P.add(cached('blwlpost' + h, () => cyl(0.05, 0.06, h + 0.1, 6, 1)), BM.post(), s * w / 2, (h + 0.1) / 2, 0);
   P.add(cached('blwl' + w + h + seed + colors.join(), () => {
     const r = rng(seed), parts = [], n = Math.max(2, Math.floor(w / 0.55)), line = [];
@@ -340,6 +350,8 @@ export function washingLine(P, { w = 3.4, h = 2.2, colors = ['#f0e8d6', '#78b0a6
 }
 // a terracotta pot of herbs (rosemary-like spires or a round leafy herb), on the ground or a deck
 export function herbPot(P, { lx = 0, lz = 0, kind = 0, s = 1, ly = 0 } = {}) {
+  const kg = geo613(133, kind & 1 ? 'herbRound' : 'herbSpire');   // (PROPS-613: ORDER-133's pots: rosemary sprigs with pale flowers (kinds 0, 2), a mound of leaf clusters (1, 3))
+  if (kg) { P.add(kg, mat613(), lx, ly, lz, 0, 0, 0, s); return P; }
   P.add(cached('blhpot', () => lathe([[0, 0], [0.16, 0], [0.2, 0.05], [0.22, 0.3], [0.25, 0.33], [0.25, 0.36], [0, 0.36]], 10)), (kind & 2) ? BM.celadon() : BM.terracotta(), lx, ly, lz, 0, 0, 0, s);
   const leaf = cached('blherb' + (kind & 1), () => {
     const r = rng(11 + (kind & 1)), parts = [];

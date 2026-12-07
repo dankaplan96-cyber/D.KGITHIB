@@ -1,0 +1,88 @@
+# FACES-136: the faces of the most-heard supporting cast (ORDER-136)
+
+**Branch:** `local/order-136`, on `local/order-135`.
+**127's rules apply:** `tests/faces.mjs` and `tests/face-attach.mjs` PASS, and no new `OPEN` line.
+
+## How they were looked at
+- **The bench:** `lba3-bench/face136/cast.mjs`, FACE-ACT-2's cast bench, headless. Each character is made fresh
+  (`createCharacter`, the shipped model) and stood in the Citadel square at noon (chapter 1).
+- **The camera:** fixed at the talk close-up's distance, 0.3 rad to the side.
+  - The ones with no eyes of their own are framed from the mouth.
+  - The big ones are framed from further off: Baldino 3.0 m, the Sphero 2.3, the Mosquibee 1.7, the Wannie 1.5.
+- **The faces:** neutral, then the five: pleased, concerned, surprised, annoyed, determined (rig.js `FACES`).
+
+**Who is which model:**
+
+| Character | Model |
+|---|---|
+| Vesk | `vesk` |
+| Gleb | `sphero2` (his specs, notebook and satchel are props: not on the bench) |
+| Pippa | `pippa` |
+| Ilka | `ilka` |
+| Baldino | `baldino` |
+| Tessa | `tessa` |
+| Fennick | `docker3` (Ballastra's `bl_fennick`) |
+| Snuff | `zmole2` (Mother Snuff) |
+| Bzizz | `zbee1` |
+| Kell | `oku_b` (`zl_kell`) |
+
+## What was weak, and what changed
+| Character | What the faces showed | Changed |
+|---|---|---|
+| **Pippa, Ilka** | The worst seam of the ten: a jagged grey band round each ear just over the head, with a ledge under it. Their brows were a pale cream on white fur, so a lift or a knit hardly showed | **The ears:** one piece into the head. **The brows:** a darker tan, the same hue |
+| **Kell** | His brows never moved: they stood 6.6 to 12 cm over the eyes, above the band the game looks for brows in (`characters.js autoBrowIdx`, up to 9.5 cm). The five faces were eyes and mouth only | **The brows:** each kept on its lower edge, half as tall (6.6 to 9.3 cm). The game finds them now; they lift, knit and slant like the others' |
+| Vesk, Tessa, Fennick | Brows, lids and mouth all read; no seam at the neck or the ears | Nothing |
+| Gleb, Snuff, Bzizz | The eyes are painted into the skin (no eye parts), so the game gives them no lids, no gaze and no brow movement. Their faces are the mouth and the head's turn | Nothing: see below |
+| Baldino | The goggles cover where the brows go (their frames reach 11 cm over the eye), and the trunk covers the mouth (GROBO-613) | Nothing: see below |
+
+### The ears (Pippa and Ilka)
+- **The fault:** `cast_poly.py`'s ear root (CONNECT-1) went straight down into the skull while the ear leans out. Its
+  flat section stood across the ear's, its open top poked out 10 % up the ear, and the ear's own capped bottom made a
+  ledge over it.
+- **The fix:** the root is now the ear carried on down its own line, 3 cm deeper. Its top ring is the ear's bottom ring
+  (the same size, sides and turn), so the ear runs into the head in one piece.
+  - **The source:** `cast_poly.py` (`EAR136_OLD=1`: as before).
+  - **The models:** these two models were changed by later passes, so a fresh build is not the same model. Only the 96
+    vertices of the two roots were moved into the shipped models, by `lba3-bench/face136/transplant.py`: build before
+    and after the change, check the shipped model has those vertices where the old build has them, and move just those.
+  - Nothing else in either model changed (`pos` and `nrm` of those vertices only).
+- **Not done:** every Rabbibunny has the same root, so the same seam shows wherever an ear leans. This order fixed the
+  two in it. The same transplant fixes the others; it is ready, should the cloud want them.
+
+### The brows (Pippa, Ilka, Kell)
+- **Where:** `tools/blender/faces136.py`, on the shipped models.
+  - **Pippa:** #e0c8a8 → **#c49e70**.
+  - **Ilka:** #c8b49a → **#ac8c64**.
+  - Both are kept in `cast_poly.py` as `browCol`, so a rebuild keeps them.
+- **Kell's brows** are moved in the model only. The other residents who share `oku_b` get the same moving brows: Brask
+  in Zeelich, a hostel worker, Ennu in the old population.
+
+### Left as they are, and why
+- **Gleb, Snuff and Bzizz** (the Sphero, the Wannie and the Mosquibee): to give them lids, a gaze and moving brows,
+  their models need eye parts of their own. That is a new face for every Sphero, Wannie and Mosquibee that shares these
+  models, and it is where FACES-127 left their mouths in `OPEN` (the mouth on a steep or round face). Two ways to do it:
+  - **(a)** model eye parts over the painted eyes (a look change, for the user's approval);
+  - **(b)** let the game move a brow piece with no eye part beside it (`characters.js addBrowMorphs` needs two eyes:
+    the cloud's code).
+
+  Until one is chosen, they act with the mouth and the head, as before.
+- **Baldino:** his goggles sit over his eyes and over where the brows would go, and his trunk covers the mouth.
+  - **Brows above the goggles:** they would sit 12 cm or more over the eye, outside the band the game looks in.
+  - **The real fix:** push the goggles up onto his brow, as a rest position. That changes the look of a lead character:
+    the user's call. Asked for in WORLD_ART_REQUESTS.
+- **The necks:** looked at on all ten at this camera: no seam showed.
+
+## Pictures (the Citadel square, chapter 1)
+- `captures/faces136/pippa-before-after.jpg`, `ilka-before-after.jpg`, `kell-before-after.jpg`: neutral and the five
+  faces, before (top) and after (below).
+- `captures/faces136/ears-before-after.jpg`: Pippa's ears, close, before | after.
+- `captures/faces136/<name>-unchanged.jpg`: the same six faces for Vesk, Gleb, Baldino, Tessa, Fennick, Snuff and Bzizz
+  (no change: before is after).
+
+## Checks
+- **`tests/faces.mjs`:** PASS (7 functional checks).
+- **`tests/face-attach.mjs`** (`ONLY=pippa,ilka,oku_b,baldino`, the changed models and a trunk for F4): PASS, F1 to
+  F5. No KNOWN line among them; `OPEN` is not changed.
+- **The ten:** the bench's faces looked at, before and after (above).
+- **Not run:** face-attach over every look (only Pippa's, Ilka's and Kell's models changed), the other suites, frame
+  timings.
