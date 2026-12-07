@@ -493,10 +493,10 @@ up, so it could not be walked onto):
   `tools/p68-stage1-doors.mjs` (four doors, the pier) and `tools/p68-s12-gate.mjs`: PASS.
 - `tests/module-parse.mjs`, `tests/dialogue-check.mjs` (Hebrew 100 %): PASS. Default game: `tests/feedback-guard.mjs`
   CHAPTERS=8,10,11: 37 checks PASS.
-- **Not rerun after the last small move** (the market's fruit crates to the flower buckets' side, a yard's flower
-  buckets 1.1 m off the wall): `tests/p68-s3.mjs` (its last run: 20 PASS, 1 FAIL, the crates refused by the soil path's
-  edge, which is what the move answers), the stuck sweep, and the pictures 07 and 11. The work stopped there at the
-  user's word (7.12). Run them first when it resumes.
+- After the last small move (the market's fruit crates to the flower buckets' side, a yard's flower buckets 1.1 m off
+  the wall) all three were run again: `tests/p68-s3.mjs` 21 PASS (the run before it: 20 PASS, 1 FAIL, the crates refused
+  by the soil path's edge); the stuck sweep ONLY=p68: 0 trapped, 0 new notches, PASS; the pictures 07 and 11 retaken by
+  day and by night and the sheet rebuilt.
 
 **Pictures:** `captures/p68-s3/sheet.jpg` (18 viewpoints: before | after by day, before | after by night, and Citadel's
 three by day and night), `sheet-small.jpg` (six, before | after), the single shots in

@@ -47,7 +47,7 @@
  },
  "07-back-yard-east": {
   "calls": 112,
-  "tris": 411896,
+  "tris": 412891,
   "people": []
  },
  "08-east-lawn": {
@@ -69,10 +69,8 @@
  },
  "11-market": {
   "calls": 153,
-  "tris": 643310,
-  "people": [
-   "milo"
-  ]
+  "tris": 644434,
+  "people": []
  },
  "12-crops": {
   "calls": 86,
