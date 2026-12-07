@@ -104,10 +104,12 @@ once).
 
 ## Pictures (`captures/props138/`; the review page, beside Twinsen)
 `citadel.jpg`, `citadel_town.jpg`, `citadel_cart_harbour.jpg`, `desert.jpg`, `desert_camp.jpg`, `desert_small.jpg`,
-`hamalayi.jpg`, `zeelich.jpg`, `isles.jpg`, `ballastra.jpg`; all in `contact-sheet.jpg`.
+`hamalayi.jpg`, `zeelich.jpg`, `isles.jpg`, `isles_goods.jpg`, `ballastra.jpg`; all in `contact-sheet.jpg`.
 
 ## Checks
 - The six builds: no errors, nothing OVER.
+- **Fixed after the first push (7.12):** the stool's seat and the honey jars' cloth caps were turned inside out (a lathe
+  profile that runs outward along a top faces down); both rebuilt, the kits re-exported.
 - The review page loads every kit (`kitview.ready`) with no page errors (one 404 for a missing resource, the same on every kit).
 - **Not run:** the suites, the game in any place, frame timings (no measurements, as asked). Nothing is placed, so the
   game itself is unchanged.

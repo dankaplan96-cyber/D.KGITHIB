@@ -318,8 +318,8 @@ def k_stool():
     """desertdress.js stool (a 10-sided seat on three rods): a camp stool, a dished round seat with a rim, three splayed
     turned legs, a ring of stretchers."""
     P = Piece('stool')
-    lathe(P.wood, [(0.0, 0.43), (0.18, 0.42), (0.205, 0.405), (0.2, 0.385), (0.0, 0.39)], 10, D_WOOD,
-          colfun=lambda j, k: D_WOOD_L if j == 0 else D_WOOD_D)
+    lathe(P.wood, [(0.0, 0.39), (0.2, 0.385), (0.205, 0.405), (0.18, 0.42), (0.0, 0.43)], 10, D_WOOD,
+          colfun=lambda j, k: D_WOOD_L if j == 3 else D_WOOD_D)
     for k in range(3):
         a = k * 2 * PI / 3
         top = (0.12 * math.sin(a), 0.39, 0.12 * math.cos(a))
@@ -712,8 +712,8 @@ def k_honey_jars():
         prof = [(0.06, 0.0), (0.08, 0.03), (0.08, 0.15), (0.06, 0.21)]
         lathe(P.stone, [(r * s, y * s) for r, y in prof], 7, '#f2a428', M=T(x, 0, z), cap_bot=True,
               colfun=lambda j, k: '#d88a18' if j in (0, 2) else '#f2a428')
-        lathe(P.cloth, [(0.0, 0.25 * s), (0.075 * s, 0.215 * s), (0.08 * s, 0.18 * s)], 7, '#f4e6c8', M=T(x, 0, z),
-              colfun=lambda j, k: '#f4e6c8' if j == 0 else '#8a6a42')
+        lathe(P.cloth, [(0.08 * s, 0.18 * s), (0.075 * s, 0.215 * s), (0.0, 0.25 * s)], 7, '#f4e6c8', M=T(x, 0, z),
+              colfun=lambda j, k: '#f4e6c8' if j == 1 else '#8a6a42')
     P.col(0, 0, 0, 0.42, 0.27, 0.36)
     return P
 
