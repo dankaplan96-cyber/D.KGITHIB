@@ -703,3 +703,23 @@ longer asks for `=1`). Evidence, automated runtime only (SwiftShader):
   alone, and in a run of chapters 15–16 in sequence, ch16 SCENE passes with the island on and with it off (14 PASS each):
   the full run's failure was not reproduced and its cause not found.
 
+### The benchmark's island routes (7.12.2026)
+
+`src/engine/bench.js` (the main session's file, edited at its word): two routes, both `optIn` (the default benchmark and
+its numbers between builds are unchanged): `p68` (a loop at a run along the quay, the street, the tavern's corner, the
+west green and the west hill, the free orbit turning as on the street) and `p68ferry` (the ferry's line from the open
+sea to the pier and back, at the deck's height). The island's area is built before the run when either is asked for.
+`game.bench.run(['balanced'], { routes: ['p68', 'p68ferry', 'street'] })`, or `SERVE=1 node tools/p68-s6-bench.mjs`
+(report: `captures/p68-s6/bench-balanced.txt`). Balanced, 1280x720, automated runtime only (SwiftShader):
+
+| route | calls p50 (p95; of them shadow) | triangles | frame p50 / p95 ms (SwiftShader) |
+|---|---|---|---|
+| street | 256 (262; 108) | 961k | 2350 / 2800 |
+| p68 | 274 (326; 126) | 885k | 583 / 950 |
+| p68ferry | 86 (143; 27) | 326k | 750 / 1017 |
+
+The frame times are a CPU rasteriser's over 4–10 frames a route: they say nothing of a UHD 620, and little even beside
+each other (the street's run began with a shadow cache rebuild). The counts are the game's own: the island's town route
+draws 7% more calls than the street (the shadow pass's share is larger) and 8% fewer triangles. On the island's first
+visit the residents' models are fetched during the route (their frames are named in the report).
+
