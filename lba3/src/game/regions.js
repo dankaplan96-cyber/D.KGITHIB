@@ -50,6 +50,7 @@ import { HAM_ROOMS, HAM_AT, buildHamRoom } from './hamrooms.js';
 import { buildZTerminalRoom } from './zterminal.js';
 import { ZCELL_AT, buildZCell } from './zcell.js';   // (VESK-CELL: the council house's holding room on Zeelich, after the ending)
 import { buildTerminalRoom } from './terminal.js';
+import { buildDomeRoom, DOME_ROOM_AT } from './dome209.js';
 import { buildOtrBarRoom } from './otrbar.js';
 import { buildOtrHotelRoom } from './otrhotel.js';
 import { buildCelTempleRoom } from './celtemple.js';
@@ -92,6 +93,7 @@ AT.pumproom = [PUMPROOM_AT.x, PUMPROOM_AT.z];
 for (const [k, v] of Object.entries(P68_ROOMS)) AT[k] = [v.x, v.z];   // (#68: the tavern and the Library, Principal Island's blockout)
 AT.cschool = [CSCHOOL_AT.x, CSCHOOL_AT.z]; REF.cschool = 70;
 AT.esmerbase = [ESMER_EB.baseAt.x, ESMER_EB.baseAt.z]; AT.esmerdorm = [ESMER_EB.dormAt.x, ESMER_EB.dormAt.z]; AT.esmerlobby = [ESMER_EB.lobbyAt.x, ESMER_EB.lobbyAt.z]; AT.esmerhangar = [ESMER_EB.hangarAt.x, ESMER_EB.hangarAt.z]; REF.esmerbase = 200;   // (ESMERBASE-202: registered with or without ?esmer202=old, so a save inside loads; only the doors need the switch on)
+AT.dome209in = [DOME_ROOM_AT.x, DOME_ROOM_AT.z]; REF.dome209in = 60;   // (DOME-209: registered with or without ?dome209=old, so a save inside loads)
 AT.zcell = [ZCELL_AT.x, ZCELL_AT.z]; REF.zcell = 60;   // (VESK-CELL)
 AT.buhall = [BUHALL_AT.x, BUHALL_AT.z]; REF.buhall = 60;   // (BU-70: registered with or without ?bu70=new, so a save inside loads; only its door needs the switch)   // (CITADEL-72)   // (CAMPAIGN-2: the lane's pump room)
 for (const [k, v] of Object.entries(WM_AT)) AT[k] = [v.x, v.z];   // (WAVE6 H-16: the deep seam's three rooms)
@@ -167,6 +169,7 @@ function groupDefs() {
   add('bl_arches', ['bl_arches', 'bl_oren', 'bl_mags', 'bl_pump', 'bl_cradles'], buildArches, buildArchesSteps);   // (EXP-3: + the Cradle Hall)   // (EXPANSION W-2: the Arch District and its three rooms, src/game/ballastra/)
   add('bl_gardens', ['bl_gardens', 'bl_tunnel', 'bl_kiln', 'bl_house'], buildGardens, buildGardensSteps);   // (EXP-3: + the House of Balances)   // (EXPANSION W-3: the Water Gardens, the service tunnel and Corvin's kiln, src/game/ballastra/)
   add('p68', ['p68', 'p68_tavern', 'p68_library', 'p68_lock', 'p68_embassy'], buildP68);   // (#68, ORDER-89: Principal Island, twelve years on: the blockout; its ferry stop only with ?principal68=1)
+  add('dome209in', ['dome209in'], (S, P) => ({ dome209in: buildDomeRoom(S, P) }));   // (DOME-209: the slate shrine's inside, on Citadel's west islet; nothing leads to it with ?dome209=old)
   add('otrbar', ['otrbar'], buildOtrBarRoom);   // (ZEELICH-1: Otringal's harbour bar, after LBA2's scene 136)
   add('otrhotel', ['otrhotel'], buildOtrHotelRoom);   // (ZEELICH-1: the Imperial Hotel's lobby at Otringal, after LBA2's scene 81)
   add('celtemple', ['celtemple'], buildCelTempleRoom);   // (ZEELICH-1: the Temple of the Dark Monk under Celebration's summit, after LBA2's scene 93)

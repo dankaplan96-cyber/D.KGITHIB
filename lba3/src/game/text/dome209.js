@@ -8,4 +8,5 @@ Object.assign(STR.en, {
   dome_tw_seen: 'From the air I saw a landing ring on the slate islet off the harbour. Nobody gets up there on foot.',
   dome_tw_door: 'No handle, no keyhole. Only the crystal.',
   dome_prize: 'The slate coffer: {k} kashes.',
+  dome_p_out: 'Go Out', dome_p_touch: 'Touch',
 });
