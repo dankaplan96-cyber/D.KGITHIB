@@ -115,7 +115,7 @@ async function boot() {
   await L.context.addInitScript(() => { window.LBA_EN_ONLY = true; try { if (!localStorage.getItem('sunshard_settings_v1')) localStorage.setItem('sunshard_settings_v1', JSON.stringify({ lang: 'he' })); } catch { /* */ } });
   page.on('console', (m) => { if (/^\[talk\]/.test(m.text())) talkLog.push(m.text()); });
   page.on('console', (m) => { if (/^\[props613\]/.test(m.text())) console.log('INFO ' + m.text()); });   // (PROPS-613: the kits' pieces in each chapter's areas)
-  await open(page, '?nocine');
+  await open(page, '?nocine' + (process.env.FG_QUERY || ''));
   await page.addScriptTag({ path: path.join(HERE, 'lib/stucksweep.js') });
   await page.addScriptTag({ path: path.join(HERE, 'lib/bankface.js') });
   await kits613();
@@ -151,7 +151,7 @@ async function loadChapter(c) {
     const v = fixtureSave(c.fx);
     await ev((v) => localStorage.setItem('lba3_save_v1', v), v);
   }
-  if (FRESH) { await open(page, '?nocine'); await page.addScriptTag({ path: path.join(HERE, 'lib/stucksweep.js') }); await page.addScriptTag({ path: path.join(HERE, 'lib/bankface.js') }); await kits613(); }
+  if (FRESH) { await open(page, '?nocine' + (process.env.FG_QUERY || '')); await page.addScriptTag({ path: path.join(HERE, 'lib/stucksweep.js') }); await page.addScriptTag({ path: path.join(HERE, 'lib/bankface.js') }); await kits613(); }
   loadedAny = true;
   return ev(async () => {
     const G = game;
