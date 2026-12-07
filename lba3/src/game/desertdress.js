@@ -20,6 +20,7 @@ import { Plume } from '../engine/softfx.js';
 import { ctex, cached, bbox, cyl, lathe, Batch, rod, frame, tint } from './kit.js';
 import { AWNING317, KNOB_IN, knobGeo, capGeo, capH, site } from './fittings.js';   // (AWNING-317: the poles' and posts' fittings)
 import { SWEEP318 } from '../engine/sweep318.js';
+import { geo613, lamp613 } from './props613.js';   // (PROPS-613: ORDER-130's lantern and cable spool; ?props130=old: the code-built ones)
 
 // ---------------------------------------------------------------- shared vertex-coloured materials
 export const PAINT = () => cached('dpPaint', () => new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.8, vertexColors: true }));
@@ -217,6 +218,10 @@ function kit({ group, H, col, ox, oz, updaters, y0 }) {
       this.lantern(x + 0.22, y + h - 0.12, z);
     },
     lantern(x, y, z) {
+      // (PROPS-613: ORDER-130's lantern, hung from its origin (`hang`) as the old one: its glass drawn with this place's
+      //  glowing lamp material, the rest on the vertex-colour paint; no light, as before)
+      const L = lamp613(130, 'lantern');
+      if (L) { if (L.body) K.add(L.body, PAINT(), x, y, z); if (L.glass) K.add(L.glass, lampM, x, y, z); return; }
       K.add(bbox(0.2, 0.26, 0.2, 0.03, 1), lampM, x, y - 0.17, z);
       K.add(new THREE.ConeGeometry(0.17, 0.12, 4), iron, x, y - 0.02, z, 0, Math.PI / 4, 0);
       K.add(bbox(0.24, 0.04, 0.24, 0.01, 1), iron, x, y - 0.32, z);
@@ -278,10 +283,13 @@ function kit({ group, H, col, ox, oz, updaters, y0 }) {
     },
     // a cable drum lying on its flange (PLACE-3: the lower flange 14 cm over the ground, nothing under it)
     spool(x, z) {
-      const y = gy(x, z) + 0.31;
-      for (const s of [-1, 1]) K.add(cyl(0.62, 0.62, 0.06, 14, 0), wood, x, y + s * 0.28, z);
-      K.add(cyl(0.3, 0.3, 0.5, 12, 0), '#222222', x, y, z);
-      K.add(new THREE.TorusGeometry(0.4, 0.05, 5, 16), '#2a2a2a', x, y + 0.1, z, Math.PI / 2, 0, 0);
+      const y = gy(x, z) + 0.31, ks = geo613(130, 'spool');   // (PROPS-613: ORDER-130's cable drum on its rim, the cable's end out on the ground)
+      if (ks) K.add(ks, PAINT(), x, y - 0.31, z);
+      else {
+        for (const s of [-1, 1]) K.add(cyl(0.62, 0.62, 0.06, 14, 0), wood, x, y + s * 0.28, z);
+        K.add(cyl(0.3, 0.3, 0.5, 12, 0), '#222222', x, y, z);
+        K.add(new THREE.TorusGeometry(0.4, 0.05, 5, 16), '#2a2a2a', x, y + 0.1, z, Math.PI / 2, 0, 0);
+      }
       col({ type: 'cyl', x, z, r: 0.64, top: y + 0.31, noStand: true });
     },
     drum(x, z, color) {   // a fuel or water drum with rolled rims

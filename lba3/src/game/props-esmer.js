@@ -16,6 +16,7 @@ import { SWEEP318, sharedPost } from '../engine/sweep318.js';
 import { keyJSON, cloneTex } from '../engine/textures.js';
 import { tulipGeometry } from './vegetation.js';
 import { fitAdd } from './worldfit.js';
+import { geo613, lamp613, mat613, tint613, piece613 } from './props613.js';   // (PROPS-613: ORDER-132's barrel, cage lantern and washing line; ORDER-133's island pieces; ORDER-135's signs; each kit's ?props13x=old: the code-built ones)
 import { armCols, signCol } from './signcol.js';   // (WORLD-SENSE P229: a signpost's arms)
 import { AWNING317, KNOB_IN, knobGeo as knob317, blockGeo, rodGeo, site } from './fittings.js';   // (AWNING-317: the stalls', struts' and banners' fittings)
 
@@ -199,6 +200,24 @@ export function lamp(P) {
 
 // sign post: a brass post, a finial, arrow boards at their own headings (world angles: 0 = +z) with words
 export function signpost(P, boards) {
+  // (PROPS-613: ORDER-135's brass post, banded; plum arrows (root at the post's axis, as the old frame) with the words
+  //  (the game's atlas, wordPlane) on the `label` spot both sides, `arm0.step` apart; the arms' thin colliders their size)
+  const kp = geo613(135, 'esPost');
+  if (kp) {
+    const a0 = piece613(135, 'esPost').spots.arm0, A = piece613(135, 'esArm'), lb = A.spots.label, c = A.colliders[0];
+    P.add(kp, mat613());
+    boards.forEach((b, i) => {
+      const y = a0.p[1] - i * a0.step, lry = Math.atan2(-Math.cos(b.ang), Math.sin(b.ang)) - P.ry;
+      const at = (d) => [Math.cos(lry) * d, -Math.sin(lry) * d], nx = Math.sin(lry) * lb.p[2], nz = Math.cos(lry) * lb.p[2];
+      P.add(geo613(135, 'esArm'), mat613(), 0, y, 0, 0, lry);
+      const [tx, tz] = at(lb.p[0]);
+      P.add(wordPlane(b.text, lb.w, lb.h), signMat(), tx + nx, y + lb.p[1], tz + nz, 0, lry);
+      P.add(wordPlane(b.text, lb.w, lb.h), signMat(), tx - nx, y + lb.p[1], tz - nz, 0, lry + Math.PI);
+    });
+    P.cyl(0, 0, 0.18, 3.0); P.r = 0.5;
+    armCols((cc) => P.cols.push(cc), P.x, P.z, P.y, boards.map((b, i) => { const y = a0.p[1] - i * a0.step; return { a: b.ang, from: c.x - c.w / 2, len: c.w, y0: y + c.y, y1: y + c.y + c.h }; }));
+    return P;
+  }
   P.add(cached('esignpost', () => compose([
     [lathe([[0, 0], [0.16, 0], [0.16, 0.08], [0.09, 0.16], [0, 0.16]], 8)],
     [cyl(0.045, 0.055, 2.75, 8), 0, 1.45, 0],
@@ -257,6 +276,10 @@ export function crateStack(P, { seed = 1, kind = 'wood', n = 3 } = {}) {
 }
 // barrel: staves and two brass hoops
 export function barrel(P, { lx = 0, lz = 0, color = '#b07850' } = {}) {
+  // (PROPS-613: ORDER-132's barrel: bulging staves in two shades, raised brass hoops, the lid in its chime; a darker
+  //  `color` darkens it as it did the old one)
+  const kg = geo613(132, 'barrel');
+  if (kg) { P.add(tint613(kg, color, '#b07850'), mat613(), lx, 0, lz); P.cyl(lx, lz, 0.36, 0.9); P.r = Math.max(P.r, Math.hypot(lx, lz) + 0.45); return P; }
   P.add(T(cached('ebarrel', () => lathe([[0, 0], [0.27, 0], [0.32, 0.2], [0.34, 0.42], [0.32, 0.64], [0.27, 0.84], [0, 0.84]], 10)), color, 'barrel'), EM.vc(), lx, 0, lz);
   for (const y of [0.16, 0.68]) P.add(cached('ebhoop' + y, () => new THREE.TorusGeometry(0.31, 0.018, 4, 12).rotateX(Math.PI / 2)), EM.brass(), lx, y, lz);
   P.cyl(lx, lz, 0.36, 0.9); P.r = Math.max(P.r, Math.hypot(lx, lz) + 0.45);
@@ -399,6 +422,9 @@ export function bannerPole(P, { h = 5.2, colors = ['#7a3a8a', '#f0c040', '#f4eee
 // ================================================================== Mosquibee: hives, flower beds, giant flowers
 // a skep hive: a ridged straw dome on a plank stand, its entrance facing +z
 export function hive(P, { s = 1 } = {}) {
+  // (PROPS-613: ORDER-133's straw skep in light and dark coils under its hackle cap, on a braced plank stand)
+  const kg = geo613(133, 'hive');
+  if (kg) { P.add(kg, mat613(), 0, 0, 0, 0, 0, 0, s); P.cyl(0, 0, 0.55 * s, 1.35 * s); P.r = 0.7 * s; return P; }
   P.add(cached('ehivestand', () => compose([[bbox(0.95, 0.08, 0.95, 0.02, 0.7), 0, 0.52, 0], ...[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b]) => [bbox(0.08, 0.5, 0.08, 0.01, 0.5), a * 0.38, 0.25, b * 0.38])])), EM.wood(), 0, 0, 0, 0, 0, 0, s);
   P.add(cached('ehive', () => {
     const pts = []; for (let i = 0; i <= 9; i++) { const t = i / 9, r = 0.42 * Math.sqrt(Math.max(0, 1 - t * t * 0.92)) + (i % 2 ? 0.025 : 0); pts.push([r, t * 0.72]); } pts.push([0, 0.74]);
@@ -522,6 +548,10 @@ export function pumpEngine(P) {
 }
 // a caged work lamp on a short iron post
 export function cageLamp(P, { h = 2.6 } = {}) {
+  // (PROPS-613: ORDER-132's lantern: a stepped stone foot, a teal post with a brass collar, a scrolled bracket, the
+  //  onion-capped lantern; its glass glows as the old bulb (EM.glow); the 2.6 m piece to the old h)
+  const L = lamp613(132, 'cageLamp', { hb: 0.12, hr: 0.2 });
+  if (L) { const s = h / 2.6; if (L.body) P.add(L.body, mat613(), 0, 0, 0, 0, 0, 0, 1, s, 1); if (L.glass) P.add(L.glass, EM.glow(), 0, 0, 0, 0, 0, 0, 1, s, 1); P.cyl(0, 0, 0.18, h); P.r = 0.45; return P; }
   P.add(cached('ecagepost' + h, () => compose([[bbox(0.3, 0.12, 0.3, 0.02), 0, 0.06, 0], [cyl(0.05, 0.06, h, 6), 0, h / 2, 0], [bbox(0.5, 0.05, 0.05, 0.01), 0.2, h - 0.05, 0]])), EM.rust());
   P.add(cached('ecage', () => compose([[new THREE.TorusGeometry(0.13, 0.012, 4, 10).rotateX(Math.PI / 2), 0, -0.1, 0], [new THREE.TorusGeometry(0.13, 0.012, 4, 10).rotateX(Math.PI / 2), 0, -0.3, 0], [new THREE.TorusGeometry(0.13, 0.012, 4, 10), 0, -0.2, 0], [new THREE.TorusGeometry(0.13, 0.012, 4, 10).rotateY(Math.PI / 2), 0, -0.2, 0]])), EM.rust(), 0.42, h - 0.05, 0);
   P.add(cached('ecagebulb', () => new THREE.SphereGeometry(0.1, 8, 6)), EM.glow(), 0.42, h - 0.25, 0);
@@ -638,6 +668,9 @@ export function bollard(P) {
 }
 // a drying rack of nets: two posts, a bar, a net hanging in folds
 export function netRack(P, { w = 2.6 } = {}) {
+  // (PROPS-613: ORDER-133's net draped over the bar in folds, its mesh in light and dark squares, floats on its head rope)
+  const kg = geo613(133, 'netRack');
+  if (kg) { P.add(kg, mat613(), 0, 0, 0, 0, 0, 0, w / 2.6, 1, 1); for (const s of [-1, 1]) P.cyl(s * w / 2, 0, 0.12, 2.1); P.box(0, 0, w / 2, 0.12, 1.9); P.r = w / 2 + 0.3; return P; }
   for (const s of [-1, 1]) P.add(cached('enetpost', () => cyl(0.06, 0.07, 2.1, 6)), EM.wood(), s * w / 2, 1.05, 0);
   P.add(cached('enetbar' + w, () => cyl(0.04, 0.04, w + 0.2, 6).rotateZ(Math.PI / 2)), EM.wood(), 0, 2.0, 0);
   P.add(cached('enet' + w, () => { const g = new THREE.PlaneGeometry(w - 0.2, 1.6, 10, 6); const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i); p.setZ(i, Math.sin(x * 5) * 0.08 + (y < 0 ? Math.sin(x * 3) * 0.06 : 0)); p.setY(i, y - Math.cos(x * 2.4) * 0.12 * (y + 0.8)); } g.computeVertexNormals(); return tint(g, '#5a7a8a'); }), pm('#ffffff', 0.9, { vertexColors: true, side: THREE.DoubleSide }), 0, 1.2, 0);
@@ -647,6 +680,10 @@ export function netRack(P, { w = 2.6 } = {}) {
 }
 // laundry line between two posts with cloths
 export function laundry(P, { w = 3.2, colors = ['#f4eee0', '#3a7ac8', '#e8608a', '#f0c040', '#9ad0b0'] } = {}) {
+  // (PROPS-613: ORDER-132's line: two posts, the line sagging (part of the piece: no hangingLine), five cloths pegged
+  //  over it hanging both sides; to the old w)
+  const kg = geo613(132, 'laundry');
+  if (kg) { P.add(kg, mat613(), 0, 0, 0, 0, 0, 0, w / 3.2, 1, 1); for (const s of [-1, 1]) P.cyl(s * w / 2, 0, 0.12, 2.2); P.r = w / 2 + 0.3; return P; }
   for (const s of [-1, 1]) P.add(cached('elpost', () => cyl(0.05, 0.06, 2.2, 6)), EM.wood(), s * w / 2, 1.1, 0);
   const [ax, az] = P.pt(-w / 2, 0), [bx, bz] = P.pt(w / 2, 0);
   P.add(cached('elcloth' + w + colors, () => {
@@ -880,6 +917,9 @@ export function fallenDome(P) {
 // a nectar tree (the Nectar Orchard): a crooked trunk, a crown of soft blossom puffs in pink, rose and cream,
 // one of four shapes (merged into the island's batch)
 export function blossomTree(P, { h = 3.2, seed = 0 } = {}) {
+  // (PROPS-613: ORDER-133's leaning, forked tree, its crown in six soft lumps, petals at its foot; at the old size, h / 1.6)
+  const kg = geo613(133, 'blossomTree');
+  if (kg) { P.add(kg, mat613(), 0, 0, 0, 0, seed * 1.3, 0, h / 1.6); P.cyl(0, 0, 0.25, h * 0.6); P.r = 0.9; return P; }
   const v = seed % 4;
   P.add(cached('eblossom' + v, () => {
     const r = rng(101 + v * 17), parts = [];
@@ -897,6 +937,9 @@ export function blossomTree(P, { h = 3.2, seed = 0 } = {}) {
 // gardens' fan plant (body 18, 2.8 × 3.0 m, 3.8 m tall) golden blades spread like a fan with red fruit. Our own shapes,
 // vertex-coloured, one material (no green crowns on Otringal: the original's vegetation there is gold).
 export function frondTree(P, { h = 3.3, s = 1.2, seed = 0 } = {}) {
+  // (PROPS-613: ORDER-133's planter, leafy mounds, the twisting trunk and its banded golden plume; the old (s, h / 3.82, s))
+  const kg = geo613(133, 'frondTree');
+  if (kg) { P.add(kg, mat613(), 0, 0, 0, 0, seed * 0.7, 0, s, h / 3.82, s); P.box(0, 0, s / 2, s / 2, 0.55); P.r = s * 0.7; return P; }
   const v = seed % 3;
   P.add(cached('efrond' + v, () => {
     const r = rng(211 + v * 31), parts = [];
@@ -1030,6 +1073,9 @@ export function mineMouth(P) {
 }
 // the chapel's bell: a timber frame with a little roof and a bronze bell, set before the chapel's door
 export function bellFrame(P) {
+  // (PROPS-613: ORDER-133's frame: posts on stone feet, knee braces, a plank gable roof, the bell on its headstock, its rope)
+  const kg = geo613(133, 'bellFrame');
+  if (kg) { P.add(kg, mat613()); P.cyl(-0.7, 0, 0.14, 2.8); P.cyl(0.7, 0, 0.14, 2.8); P.r = 1.0; return P; }
   const timber = tm('planks', { color: '#8a6040' });
   P.add(cached('ebellfr', () => compose([[bbox(0.18, 2.8, 0.18, 0.02), -0.7, 1.4, 0], [bbox(0.18, 2.8, 0.18, 0.02), 0.7, 1.4, 0], [bbox(1.7, 0.18, 0.22, 0.02), 0, 2.7, 0]])), timber);
   P.add(cached('ebellroof', () => compose([[bbox(1.2, 0.08, 0.8, 0.02), -0.42, 3.05, 0, 0, 0, 0.55], [bbox(1.2, 0.08, 0.8, 0.02), 0.42, 3.05, 0, 0, 0, -0.55]])), tm('roof', { color: '#7a4a3a' }));
@@ -1039,6 +1085,17 @@ export function bellFrame(P) {
 }
 // a lettered board on two posts (faces +z)
 export function boardSign(P, { text = 'VILLAGE', w = 2.6 } = {}) {
+  // (PROPS-613: ORDER-135's turned posts with caps, the arched board with a raised face under a little gable roof; the
+  //  words (wordPlane) on its `label` spot, both sides; to the old w)
+  const kg = geo613(135, 'boardSign');
+  if (kg) {
+    const lb = piece613(135, 'boardSign').spots.label, s = w / 2.6;
+    P.add(kg, mat613(), 0, 0, 0, 0, 0, 0, s, 1, 1);
+    P.add(wordPlane(text, lb.w * s, lb.h), signMat(), lb.p[0] * s, lb.p[1], lb.p[2]);
+    P.add(wordPlane(text, lb.w * s, lb.h), signMat(), -lb.p[0] * s, lb.p[1], -lb.p[2], 0, Math.PI);
+    P.box(0, 0, w / 2, 0.14, 2.5); P.r = w / 2 + 0.2;
+    return P;
+  }
   P.add(cached('eboardposts' + w, () => compose([[bbox(0.14, 2.5, 0.14, 0.02), -w / 2 + 0.1, 1.25, 0], [bbox(0.14, 2.5, 0.14, 0.02), w / 2 - 0.1, 1.25, 0]])), tm('planks', { color: '#8a6040' }));
   P.add(cached('eboard' + w, () => bbox(w, 0.6, 0.08, 0.02, 0.9)), tm('planks', { color: '#c8a070' }), 0, 2.15, 0.04);
   P.add(wordPlane(text, w - 0.3, 0.36), signMat(), 0, 2.15, 0.09);

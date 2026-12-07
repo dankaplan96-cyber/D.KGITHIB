@@ -294,6 +294,49 @@ not from these fixes; left for its owner.
 | 183 | Citadel's harbour, Doran (chapter 2) | A lamp pole 0.7 m from Twinsen stood dead between the two heads in every talk shot (its place on screen 0.82-0.99 of the way to the middle of the gap): the shot search's foreground lines run lens to face, so a pole between faces crossed none | TALKSPLIT613C `src/engine/camera.js` _favPose: a thin upright standing between two faces on screen costs a hidden face (half where it stands behind a body or in the gap's outer fifth); a new speaker keeps a shot that has his face rather than take one split worse (`?talksplit613c=old`) | `tests/px613c.mjs` #13: in each of 7 lines the pole stands at most 0.38 of the way in (old: 0.82-0.99) | FIXED+GUARDED (re-proved) |
 | 184 | The lane's pump room (chapter 2) | The lower half of the picture nearly black: 61 % of its room pixels darker than 20 | `src/game/pumproom.js`: the stairs' daylight and the hanging lamp reach further, and a soft warm fill lamp marker 2.2 m over the front; five lamps in the fixed light pool (Balanced 6), none casting a shadow, no shader light added (`?pumpfill613c=old`) | `tests/px613c.mjs` #14: 47 % near-black, mean 24.4 (old 61 %, mean 20.5); 5 lamps, 0 shadows. A modest lift: the floor's near front edge stays dark. On Medium (a pool of 4) the five lamps share four lights with the pool's usual fades as he walks (not measured) | FIXED+GUARDED (re-proved) |
 
+## The approved Blender kits in the game (PROPS-613, 6.12: ORDER-130..135)
+
+The six kits the user approved (PROPS-130, PROPS-131, PROPS-132, PROPS-133, HANDS-134, SIGNS-135) are wired in place of
+the code-built pieces they replace. The bridge is `src/game/props613.js`. Each kit has its own switch, on by default:
+`?props130=old` … `?props135=old` give that kit's code-built pieces as before, and `?props613=old` gives all six.
+Each kit is fetched with its area (`regions.js` buildAsync). The signs' kit comes with Citadel's build (`main.js` boot).
+The hands' kit comes with the first work pose seen in play. Nothing new is saved, so an old save loads into either.
+The guard is `tests/props613.mjs`; captures are in `captures/props613/` (`sheet.jpg`).
+Evidence: automated runtime only (SwiftShader). Nobody played these, and no frame time was measured on a real GPU.
+
+| # | Where | What changed | Fix (file · switch) | Guard | Status |
+|---|---|---|---|---|---|
+| 200 | Desert (chapters 4-6, 9, 13) | 14 jars, 5 barrels, 5 sacks, 3 corral troughs, 14 cacti, the spool, 6 lanterns and 6 dig buckets are now the kit's pieces. The rooftop jars of the houses are not in PROPS-130's set and are kept | `desertold.js`, `desert.js`, `desertdress.js` · `?props130=old` | `tests/props613.mjs` ONLY=desert: counts exact, colliders and troughs' `water` the same, area triangles 762,084→758,336. **FAIL:** from the play camera, 9 views, calls 652→655 and triangles +0.47 %. Cause: `engine/drawbatch.js` cuts a wide piece by cell only from 3000 triangles. The desert's wood batch fell from 3208 to 2968 triangles, now goes uncut into one cell, and is drawn whole from more views | OPEN (engine task: cut wide pieces by radius) |
+| 201 | Hamalayi (chapters 6-7, 13) | Lantern posts, drying racks, the bell post, the goat shelter, Hesk's bedroll and the fingerposts are the kit's | `props-mountain.js`, `hamalayi.js` · `?props131=old`, `?props135=old` | ONLY=hamalayi: PASS. 8 views: main draws 505→491, shadow 32 = 32, triangles 2,253,182→2,191,776; area 732,827→731,996 | FIXED+GUARDED |
+| 202 | Zeelich street and Spaceport (chapters 3, 9, 10, 13) | Benches, barrels, cage lamps, laundry, the flywheel, frond trees and blade signs are the kit's | `zeelich.js`, `zlift.js`, `props-esmer.js`, `zeelich29.js` · `?props132=old`, `?props133=old`, `?props135=old` | ONLY=zeelich: PASS. 7 views: main draws 999→988, shadow 77 = 77, triangles 2,155,341→2,122,169; area 759,259→746,335 | FIXED+GUARDED |
+| 203 | Islands (Otringal, Knartas) | Barrels (167), frond trees, net racks, laundry and the Esmer fingerposts are the kit's | `props-esmer.js` (zislands.js callers) · `?props132=old`, `?props133=old` | ONLY=islands: PASS. Views: calls 357 = 357 (main 329, shadow 28), triangles 2,665,079→2,646,233; area 1,044,094→1,033,890. Weak evidence: one view draws only 23 things | FIXED+GUARDED |
+| 204 | Ballastra (chapters 12-13) | Net piles and racks, sacks, herb pots and the washing line are the kit's | `ballastra/look.js` · `?props133=old` | ONLY=ballastra: PASS. Views: main draws 452→447, shadow 203 = 203, triangles 1,643,119→1,636,568; area 460,938→458,802. Weak evidence: two of the views gave the same counts | FIXED+GUARDED |
+| 205 | Citadel and every fingerpost, hanging sign, blade and board sign | The kit's boards carry the game's own words on their label spots. The arms' thin colliders take the new arm sizes, as SIGNS-135 asks (Citadel sign colliders 190→191) | `props.js`, `props-mountain.js`, `props-esmer.js`, `zeelich29.js` · `?props135=old` | ONLY=citadel: 5 posts, 15 arms and 1 hanging sign placed; non-sign colliders the same; area triangles 1,784,848→1,783,322. Views: triangles 2,419,654→2,419,440, main draws 660→661 and shadow draws 181→187. Both are inside the noise of two old runs (SAME=1: shadow 35 against 42 at one spot), but the check reads FAIL | OPEN (the shadow pass's count is noisy; judge it again on a quiet measure) |
+| 206 | Residents at work (every area) | The work pose's prop is held in the right hand (hammer, ledger, trowel, watering can, rag, basket, bucket, spanner). It is chosen when the pose starts and gone when the pose ends or is stood down. It is not shown at lower detail or while carrying | `props613.js` hand613, `workhands.js` · `?props134=old` | ONLY=citadel: held in 90 s of rounds (wrench, hammer, trowel, ledger), never outside its pose. **A known rise:** +1 draw and +108 triangles per visible holder (a wrench, no shadow), measured on one close frame (calls 280→281) | OPEN (a known cost for the caller to rule on; `?props134=old` removes it) |
+| 207 | Nectar Orchard and the Platform (islands) | The orchard's 44 nectar trees and 6 hives, the Building Company's board and the Platform's bell frame are the kit's; so are the 6 cage lamps of the two islands (ORDER-132's lantern, as on Zeelich's street) | `props-esmer.js` (zislands.js callers) · `?props133=old`, `?props135=old` | ONLY=isles2: every piece placed, colliders the same, area triangles 279,900→247,044, view triangles 728,288→650,074. **FAIL:** draw calls 182→183 (main 156→157, one of 6 views). The same measure run twice with the kits on gives 183 both times, so this is not noise. What DUMP=1 shows: from the first view the new side draws one more chunk (13 m across) of the orchard's merged mesh, which `engine/drawbatch.js` cuts by cell. Whether that chunk is a new cell or one the old side culls is not measured ONLY=platform (the board and the bell in view): PASS. The board reads BUILDING COMPANY on the kit's board (`captures/props613/platform-new.png`); 6 views: main draws 216→214, shadow 26 = 26, triangles 696,187→683,121; area 373,275→364,911; colliders the same, sign colliders 29→30 | OPEN for the orchard (not the desert's cause: that piece is no longer cut, this one is cut; needs its own look) |
+
+Suites, kits on (`tests/feedback-guard.mjs` now fetches the six kits up front, because its own builds cannot wait for a
+fetch; each chapter printed `code-built in their place: {}`):
+- `CHAPTERS=4,5,6,7,3,9`: 67 passed, 3 failed. ch03 TALKVIEW zr_yarra and ch07 WALK are the known ones. ch09 TALKVIEW
+  (kira, zr_tuppa behind a merged batch) failed in this long run only. `CHAPTERS=9,10`, the full set of checks, gives the
+  same single FAIL with the kits on and with `?props613=old` (ch09 TALKVIEW zr_yarra). TALKVIEW alone over the six
+  chapters: PASS. The same six chapters with `FG_QUERY='&props613=old'`: 68 passed, 2 failed (ch03 TALKVIEW zr_yarra,
+  ch07 WALK), so the long run's ch09 TALKVIEW (kira, zr_tuppa) is seen with the kits on only. Held at the spots where it
+  failed (`TVPIN=kira:2379.4,-3.7`, `TVPIN=zr_tuppa:2398.4,6.5`, `CHAPTERS=9 ONLY=TALKVIEW`), it passes with the kits on
+  and off, so it did not reproduce. Not attributed; one long run each side. Until it is, GUARD-319 is not shown for
+  chapter 9 with the kits on
+- `CHAPTERS=10,...,16`: 61 passed, 2 failed. ch16 SCENE is the known flake; alone it passes. ch10 TALKVIEW (brix behind
+  Citadel's `townMerged`, which the kits do not touch) failed in the long run only; alone, and in `CHAPTERS=9,10` on both
+  sides, it passes.
+- `tests/walkers.mjs` 38/38; `tests/dialogue-check.mjs` PASS; `tests/module-parse.mjs` PASS.
+- `tests/place-scan.mjs` now fetches the six kits before its on-the-spot builds (it had judged the code-built pieces outside
+  Citadel). With them: 611 kit pieces, none code-built in their place. Two new readings, the Ballastra barrows' sacks read
+  the other way round (barrow into sack, 24 cm against the old 22 cm sack into barrow, already left as by design), are
+  left as by design under the barrow's name. The 10 other findings are the same with `PS_QUERY='&props613=old'`, so none
+  is the kits'.
+- On-demand loading is shown by `tests/props613.mjs` (each kit fetched with its area, none at the title but the signs' kit,
+  no piece fell back to the code-built one), not by the feedback-guard, which fetches all six up front.
+
 ## Plans for the SPOT fixes whose pattern can recur
 
 - **P-A: DONE in GEN-323** (`docs/lba-maturity/GEN-323.md`, `src/game/scene323.js`, `?gen323=old`; guard: feedback-guard

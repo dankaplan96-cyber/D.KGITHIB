@@ -10,6 +10,7 @@ import { textures } from '../engine/textures.js';
 import { MAT, M, TEX, rbox, cyl, lathe, sphere, torus, plane, pipe, slab, tinted, paintVC, canvasTex, Kit } from './props.js';
 import { panelGeo, frameGeo, cyl as kitCyl } from './kit.js';
 import { SWEEP318, FACE } from '../engine/sweep318.js';
+import { geo613, lamp613, mat613, piece613 } from './props613.js';   // (PROPS-613: ORDER-131's lantern post, bell post and drying racks; ORDER-135's fingerpost; ?props131=old / ?props135=old: the code-built ones)
 import { AWNING317, site, blockGeo } from './fittings.js';   // (AWNING-317: the observatory canopy's brackets, the woodsheds' heads)
 
 const GC = new Map();
@@ -131,6 +132,23 @@ function word(text, w, h) {
 // ================================================================ sign post: a log post on a heap of stones, carved arrow boards
 // boards [{ text, a }] top first; a board points along heading a (toward (sin a, cos a)), as props.signPost
 export function mountainSign(k, boards, { h = 2.3 } = {}) {
+  // (PROPS-613: ORDER-135's post: three lumpy stones, the dark post, the snow cap; honey arrows with a pale face and the
+  //  snow kept, the words (the game's atlas, word()) on the `label` spot both sides, `arm0.step` apart; the arms' thin
+  //  colliders take the new arms' size)
+  const kp = geo613(135, 'mtPost');
+  if (kp) {
+    const a0 = piece613(135, 'mtPost').spots.arm0, A = piece613(135, 'mtArm'), lb = A.spots.label, c = A.colliders[0];
+    k.add(kp, mat613(), 0, 0, 0);
+    boards.forEach((b, i) => {
+      const ka = geo613(135, 'mtArm');
+      k.at(0, a0.p[1] - i * a0.step, 0, b.a - Math.PI / 2, () => {
+        k.add(ka, mat613(), 0, 0, 0);
+        k.add(word(b.text, lb.w, lb.h), labelMat(), lb.p[0], lb.p[1], lb.p[2]);
+        k.add(word(b.text, lb.w, lb.h), labelMat(), lb.p[0], lb.p[1], -lb.p[2], Math.PI);
+      });
+    });
+    return { r: 0.22, top: h, foot: 0.5, arms: boards.map((b, i) => { const y = a0.p[1] - i * a0.step; return { a: b.a, from: c.x - c.w / 2, len: c.w, y0: y + c.y, y1: y + c.y + c.h }; }) };
+  }
   const wood = MAT.wood('dark');
   k.add(lump(1), MAT.rubble('grey'), 0, 0.12, 0, 0.3, { sx: 0.42, sy: 0.4, sz: 0.38 });
   k.add(lump(2), MAT.rubble('grey'), 0.22, 0.1, -0.16, 1.1, { sx: 0.26, sy: 0.26, sz: 0.24 });
@@ -450,6 +468,9 @@ export function hayRack(k, { w = 1.6 } = {}) {
 }
 // a drying rack: two A-frames and a pole, cloths and fleeces hung over it
 export function dryingRack(k, { w = 2.6, seed = 1 } = {}) {
+  // (PROPS-613: ORDER-131's rack: split-pole A-frames, snow along the pole, Lhar's cloths draped over it; 2.6 m and 2.4 m)
+  const kg = geo613(131, w < 2.5 ? 'dryingRackHut' : 'dryingRack');
+  if (kg) { k.add(kg, mat613(), 0, 0, 0, 0, Math.abs(w - 2.6) > 0.01 && Math.abs(w - 2.4) > 0.01 ? { sx: w / (w < 2.5 ? 2.4 : 2.6) } : {}); return { hw: w / 2 + 0.15, hd: 0.4, top: 1.9 }; }
   const wood = MAT.wood('dark'), r = rng(seed + 9), hh = 1.9;
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const ln = Math.hypot(hh, 0.5); k.add(box(0.08, ln, 0.08), wood, sx * w / 2, hh / 2, sz * 0.25, 0, { rx: -sz * Math.atan2(0.5, hh) }); }
   k.add(cyl(0.045, 0.045, w + 0.4, 7), MAT.wood('honey'), 0, hh - 0.04, 0, 0, { rz: Math.PI / 2 });
@@ -464,6 +485,10 @@ export function dryingRack(k, { w = 2.6, seed = 1 } = {}) {
 }
 // a lantern on a post: stone foot, post, an arm to +x, a hanging lantern
 export function lanternPost(k, { h = 2.5 } = {}) {
+  // (PROPS-613: ORDER-131's post: a stone foot, a six-sided post, the arm on a curved brace, the lantern's glass in its
+  //  frames glowing as the old one's (MM.glow), snow on the arm and the roof; its 2.5 m piece to the old h)
+  const L = lamp613(131, 'lanternPost');
+  if (L) { const o = Math.abs(h - 2.5) > 0.01 ? { sy: h / 2.5 } : {}; if (L.body) k.add(L.body, mat613(), 0, 0, 0, 0, o); if (L.glass) k.add(L.glass, MM.glow(), 0, 0, 0, 0, o); return { r: 0.2, top: h }; }
   const wood = MAT.wood('dark');
   k.add(rbox(0.38, 0.22, 0.38, 0.05), MM.stone('#c8c0b4'), 0, 0.11, 0);
   k.add(box(0.13, h, 0.13), wood, 0, h / 2 + 0.1, 0);
@@ -509,6 +534,9 @@ export function windsock(k, { h = 4.4 } = {}) {
 }
 // a bell on a post (to call the lift up and down): post, a little roof, a bronze bell, a pull rope
 export function bellPost(k, { h = 2.6 } = {}) {
+  // (PROPS-613: ORDER-131's post under a small slate roof with snow on it, a copper bell with a lip, its pull rope)
+  const kg = geo613(131, 'bellPost');
+  if (kg) { k.add(kg, mat613(), 0, 0, 0, 0, Math.abs(h - 2.6) > 0.01 ? { sy: h / 2.6 } : {}); return { r: 0.2, top: h }; }
   const wood = MAT.wood('dark');
   k.add(rbox(0.4, 0.2, 0.4, 0.05), MM.stone('#c8c0b4'), 0, 0.1, 0);
   k.add(box(0.14, h, 0.14), wood, 0, h / 2, 0);

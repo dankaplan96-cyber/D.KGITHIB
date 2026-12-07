@@ -41,6 +41,9 @@ const LEFT = [
   ['ballastra', 'float', 'sack', 'not measurable: the sack lies on the barrow\'s bed, which is not recorded as ground (look.js barrow)', [13.2, 1.6]],
   ['bl_gardens', 'inside', 'sack', 'by design: a hand barrow\'s load, the sack lying in its bed between its sides (look.js barrow)', [-50.8, -15.6]],
   ['bl_gardens', 'float', 'sack', 'not measurable: the sack lies on the barrow\'s bed, which is not recorded as ground (look.js barrow)', [-50.8, -15.6]],
+  // (PROPS-613: with ORDER-133's sack the same load is read the other way round, the barrow into its sack: 24 cm against 22)
+  ['ballastra', 'inside', 'barrow', 'by design: a hand barrow\'s load, the sack lying in its bed between its sides (look.js barrow; the kit\'s sack)', [13.2, 1.6]],
+  ['bl_gardens', 'inside', 'barrow', 'by design: a hand barrow\'s load, the sack lying in its bed between its sides (look.js barrow; the kit\'s sack)', [-50.8, -15.6]],
   ['house', 'float', 'custom', 'by design: the bathroom\'s towel rail on the wall (HOME-BATH, the desktop 14.11): towels hang', [-7.35, 8.79]],
   // by design: what the measure reads as wrong is meant
   // (WORLD-SENSE P233: the jukebox's 'back' entry went: the user asked for it against a wall, tavern.js; it is now)
@@ -204,8 +207,11 @@ await page.addInitScript({ path: lib('placerec.js') });
 const THREE_SRC = fs.readFileSync(fileURLToPath(new URL('../vendor/three/build/three.module.min.js', import.meta.url)), 'utf8');
 await page.route('**/vendor/three/build/three.module.min.js', (route) => route.fulfill({ status: 200, headers: { 'content-type': 'text/javascript', 'cache-control': 'no-store' },
   body: THREE_SRC + "\nimport * as __PLACE_T from './three.module.min.js'; globalThis.__PLACE_REC?.three?.(__PLACE_T);\n" }));
-await open(page, '?nocine');
+await open(page, '?nocine' + (process.env.PS_QUERY || ''));   // (PS_QUERY='&props613=old': the kits' switches)
 await menu(page, 'new');
+// (PROPS-613: the approved kits fetched before the on-the-spot builds below, which cannot wait for a fetch: the pieces judged
+//  are the ones the game places; with PS_QUERY='&props613=old' the switches keep the code-built ones)
+await page.evaluate(async () => { const M = await import('/src/game/props613.js'); await Promise.all([130, 131, 132, 133, 134, 135].map(M.load613)); });
 await page.addScriptTag({ path: lib('placecollect.js') });
 await page.addScriptTag({ path: lib('placeout.js') });
 const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null;
@@ -242,6 +248,7 @@ const data = await page.evaluate(async (ONLY) => {
   return D;
 }, ONLY);
 if (process.env.DUMP) fs.writeFileSync(process.env.DUMP, JSON.stringify(data));
+console.log('INFO kits (props613.js STATS613: kit pieces placed / code-built in their place):', JSON.stringify(await page.evaluate(async () => { const M = await import('/src/game/props613.js'); const t = (o) => Object.values(o).reduce((a, b) => a + b, 0); return { placed: t(M.STATS613.new), codeBuilt: M.STATS613.old }; })));
 
 const all = [];
 let pieces = 0, outPieces = 0;

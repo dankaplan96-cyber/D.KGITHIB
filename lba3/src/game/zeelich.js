@@ -54,6 +54,7 @@ import { f58, COVER58 } from './fight58.js';
 import { Z29, buildZeelich29, z29Clear } from './zeelich29.js';
 import { cut203 } from './clutter203.js';   // (CLUTTER-203's second pass, the user 30.11: one plaza lamp)   // (#29: on by default since the user's pick 27.11; ?zeelich29=old the street before)
 import { SWEEP318, FACE } from '../engine/sweep318.js';
+import { geo613, mat613 } from './props613.js';   // (PROPS-613: ORDER-132's street bench; ?props132=old: the code-built one)
 
 export const ZEELICH = { x: 2400, z: 0 };
 const Y0 = 6.0;              // walking level of the island
@@ -1784,9 +1785,15 @@ export function* buildZeelichSteps(scene, physics) {
     for (const [x, z, ry] of benches) {
       placeTag('bench');
       const f = frame(x, z, ry), at = (lx, ly, lz) => { const [a, b] = f(lx, lz); return [a, Y0 + ly, b]; };
-      for (const s of [-1, 1]) B.add(boxUV(bbox(0.24, 0.48, 0.55, 0.05, 1), 1), tm('stone', { color: '#dcd8d4' }), ...at(s * 0.75, 0.24, 0), 0, ry, 0);
-      for (let k = 0; k < 3; k++) B.add(boxUV(bbox(1.8, 0.06, 0.15, 0.02, 1), 1), tm('wood', { color: '#c89060' }), ...at(0, 0.5, -0.17 + k * 0.17), 0, ry, 0);
-      B.add(boxUV(bbox(1.9, 0.5, 0.1, 0.03, 1), TILE.teal), tealM(), ...at(0, 0.82, -0.3), -0.1, ry, 0);   // (ZSTYLE-1: a teal back, as the rails)
+      // (PROPS-613: ORDER-132's bench: carved stone ends, four planks, a back of glazed teal tiles in a brass frame; the
+      //  seat at the old height, its back to −z; ?props132=old: the blocks and boards)
+      const kb = geo613(132, 'bench');
+      if (kb) B.add(kb, mat613(), ...at(0, 0, 0), 0, ry, 0);
+      else {
+        for (const s of [-1, 1]) B.add(boxUV(bbox(0.24, 0.48, 0.55, 0.05, 1), 1), tm('stone', { color: '#dcd8d4' }), ...at(s * 0.75, 0.24, 0), 0, ry, 0);
+        for (let k = 0; k < 3; k++) B.add(boxUV(bbox(1.8, 0.06, 0.15, 0.02, 1), 1), tm('wood', { color: '#c89060' }), ...at(0, 0.5, -0.17 + k * 0.17), 0, ry, 0);
+        B.add(boxUV(bbox(1.9, 0.5, 0.1, 0.03, 1), TILE.teal), tealM(), ...at(0, 0.82, -0.3), -0.1, ry, 0);   // (ZSTYLE-1: a teal back, as the rails)
+      }
       col({ type: 'box', ...wpos(f, 0, 0), hw: 0.95, hd: 0.35, rot: ry, top: Y0 + 0.55, seeThrough: true });
     }
     // planters with odd Zeelich plants (BENCHES-1: the one by the boulevard's west bench stood half through its end, at −30.5: 1.5 m off it now)

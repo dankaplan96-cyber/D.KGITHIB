@@ -35,6 +35,7 @@ import { zlClear } from './zeelife.js';
 import { liftClear } from './zlift.js';
 import { POLE512_OLD } from './signface512.js';   // (POLE-512: the awnings' struts end under the cloth)
 import { cut203 } from './clutter203.js';   // (CLUTTER-203's second pass, the user 30.11: the plaza's two bench bins)
+import { geo613, piece613, mat613 } from './props613.js';   // (PROPS-613: ORDER-135's blade sign; ?props135=old: the square board)
 
 const Q = typeof location !== 'undefined' ? location.search : '';
 export const Z29 = { on: !/[?&]zeelich29=old\b/.test(Q) };   // (the user's pick 27.11: on by default; `?zeelich29=old` the street before)
@@ -321,6 +322,17 @@ export function buildZeelich29(ctx) {
   const signM = cm(sign29Tex(), { rough: 0.7 });
   const bladeSign = (x, y, z, ry, e) => {
     const P = new Place(B, x, y, z, ry);
+    // (PROPS-613: ORDER-135's medallion, teal rim and cream face, on the brass bracket with its brace and knob; the emblem
+    //  (the same atlas cell, sign29Tex) a disc on its `face` spot both sides; ?props135=old: the square board)
+    const kb = geo613(135, 'bladeSign');
+    if (kb) {
+      const fc = piece613(135, 'bladeSign').spots.face, r = fc.w / 2;
+      P.add(kb, mat613());
+      const disc = cached('z29disc' + e + r, () => { const g = new THREE.CircleGeometry(r, 16), uv = g.attributes.uv, q = g.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, (e % 3) / 3 + (q.getX(i) / fc.w + 0.5) / 3, 1 - (Math.floor(e / 3) + 1) / 2 + (q.getY(i) / fc.h + 0.5) / 2); return g; });
+      P.add(disc, signM, fc.p[0], fc.p[1], fc.p[2]);
+      P.add(disc, signM, fc.p[0], fc.p[1], -fc.p[2], 0, Math.PI);
+      return;
+    }
     P.add(cached('z29bracket', () => compose([[cyl(0.025, 0.025, 0.72, 6).rotateZ(Math.PI / 2), 0.36, 0, 0], [cyl(0.02, 0.02, 0.5, 5).rotateZ(Math.PI / 4), 0.18, -0.18, 0], [new THREE.SphereGeometry(0.05, 6, 4), 0.74, 0, 0]])), EM.brass());
     P.add(cached('z29sign' + e, () => { const g = bbox(0.52, 0.52, 0.05, 0.015, 1).clone(), uv = g.attributes.uv, q = g.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, (e % 3) / 3 + (q.getX(i) / 0.52 + 0.5) / 3, 1 - (Math.floor(e / 3) + 1) / 2 + (q.getY(i) / 0.52 + 0.5) / 2); return g; }), signM, 0.42, -0.34, 0);
   };
