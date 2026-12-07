@@ -53,6 +53,10 @@ const REGIONS = [
     want: ['132:cageLamp', '132:barrel'] },
   { id: 'islands', fx: 'base-12', build: ['isle_otringal', 'isle_knartas'], room: 'isle_otringal', kits: [132, 133, 135],
     spots: [C(12, 10, 0), C(-12, 8, Math.PI), C(6, -14, Math.PI / 2)], want: ['132:barrel', '133:frondTree', '135:esPost', '135:esArm'] },
+  { id: 'isles2', fx: 'base-12', build: ['isle_orchard', 'isle_platform'], room: 'isle_orchard', kits: [132, 133, 135],
+    spots: [C(8, 6, 0), C(-8, -6, Math.PI)], want: ['133:blossomTree', '133:hive', '135:boardSign', '133:bellFrame'] },   // (the Nectar Orchard's trees and hives; the Wannies' yard's board and bell)
+  { id: 'platform', fx: 'base-12', build: ['isle_platform'], room: 'isle_platform', kits: [135, 133],
+    spots: [C(31, -20, Math.PI), C(38.3, 24, 0)], want: ['135:boardSign', '133:bellFrame'] },   // (the Building Company's board, its words on the kit's board; the yard's bell)
   { id: 'ballastra', fx: 'base-12', build: ['ballastra', 'bl_arches'], room: 'ballastra', kits: [133],
     spots: [B(18, -3, Math.PI), B(18, 3, 0), B(-3, 4, -Math.PI / 2)],
     want: ['133:blSack', '133:netPile', '133:blNetRack'] },
@@ -106,6 +110,7 @@ async function region(Rg, old) {
       const orig = R.renderBufferDirect.bind(R);
       R.renderBufferDirect = (cam, scene, geo, mat, obj, grp) => {
         counts[scene ? 'main' : 'shadow']++;
+        if (scene && Rg.dump && si === 0 && !pass) { const ch = []; let o = obj; for (let i = 0; i < 3 && o; i++) { ch.push(o.name || o.type); o = o.parent; } let mem = null; if (obj.name === 'drawBatch') for (const A of G.drawBatch.areas.values()) for (const C of A.cells.values()) if (C.mesh === obj) mem = C.list.map((M) => { const q = []; let o = M.o; for (let i = 0; i < 3 && o; i++) { q.push(o.name || o.type); o = o.parent; } const g = M.o.geometry; return [q.join('<'), Math.round((g.index ? g.index.count : g.attributes.position.count) / 3), M.o.material?.color?.getHexString?.() || '', Math.round(M.o.getWorldPosition(new obj.position.constructor()).x), Math.round(M.o.getWorldPosition(new obj.position.constructor()).z)]; }); (G.__dump ||= []).push([ch.join('<'), mat.name || mat.type, (mat.color ? mat.color.getHexString() : '') + (mat.vertexColors ? 'vc' : ''), geo.boundingSphere ? Math.round(geo.boundingSphere.radius) : 0, mem]); }
         let n = 0;
         if (obj.isBatchedMesh && obj._multiDrawCounts) { for (let i = 0; i < obj._multiDrawCount; i++) n += obj._multiDrawCounts[i]; }
         else { const all = geo.index ? geo.index.count : geo.attributes.position?.count || 0; n = Math.min(all, geo.drawRange.count); if (grp) n = Math.min(n, grp.count); if (obj.isInstancedMesh) n *= obj.count; else if (geo.isInstancedBufferGeometry) n *= Math.min(geo.instanceCount, Infinity); }
@@ -114,14 +119,15 @@ async function region(Rg, old) {
       };
       let last = null, got = null;
       for (let i = 0; i < 12; i++) {
-        counts.main = counts.shadow = counts.tris = 0;
+        counts.main = counts.shadow = counts.tris = 0; G.__dump = [];
         G.perf.beginFrame(); G.frame(1 / 30, true);
         const k = counts.main + '/' + counts.shadow + '/' + Math.round(counts.tris);
         got = { ...counts, tris: Math.round(counts.tris) };
         if (k === last) break; last = k;
       }
       R.renderBufferDirect = orig;
-      const row = { at: [x, z].map(Math.round), ...got, room: G.room?.id ?? 'citadel' };
+      const row = { at: [x, z].map(Math.round), hero: [G.hero.pos.x, G.hero.pos.z].map(Math.round), ...got, room: G.room?.id ?? 'citadel' };
+      if (Rg.dump && si === 0 && !pass) row.dump = G.__dump;
       if (!pass) rows.push(row); else { const q = rows[si]; for (const k of ['main', 'shadow', 'tris']) q[k] = Math.min(q[k], row[k]); }
     }
     M.HANDS613.off = false; for (const [o, v] of hid) o.visible = v;
@@ -188,6 +194,7 @@ async function region(Rg, old) {
 const sum = (rows, k) => rows.reduce((a, b) => a + b[k], 0);
 for (const Rg of REGIONS) {
   if (ONLY && !ONLY.includes(Rg.id)) continue;
+  if (process.env.DUMP) Rg.dump = true;   // (DUMP=1: what the first spot draws in the main pass, both sides)
   const O = await region(Rg, !process.env.SAMENEW);   // (SAMENEW=1: both runs new — the new side's own noise)
   check(`${Rg.id} old: no kit piece placed with ?props613=old`, Object.keys(O.stats.new).length === 0 && Object.keys(O.stats.old).length === 0, { new: O.stats.new, old: O.stats.old });
   if (O.hands) check(`${Rg.id} old: no prop in hand with ?props613=old`, O.hands.seen === 0, O.hands);
