@@ -30,6 +30,22 @@ export const BATTERY_MIN_SCALE = 0.85;
 // next preset down (autofit.js reads minDyn()). `?sharp321=old`: 60 % as before
 export const SHARP321 = typeof location === 'undefined' || !/[?&]sharp321=old\b/.test(location.search);
 export const SHARP321_MIN = 0.85;
+// SHARP-613 (the user, 7.12, on his Intel UHD 620 laptop — an integrated GPU on a dPR ~1.475 screen, Balanced drawn at
+// pixel ratio 1.0 and stretched by the browser: "Balanced is blurry"; picked "a sharper Balanced, the new Low for speed"):
+//   1. Balanced's automatic resolution never goes below its own base (floor 1.0, battery included): it no longer trades
+//      sharpness for frame rate — a frame rate Balanced cannot hold brings AUTO-FIT's "try Low" (autofit.js: the new Low,
+//      LOW-613) once its two slow windows are seen, since the resolution is at its floor from the start
+//   2. the output pass's contrast-adaptive sharpening (OUTPUT_EDGES: the pixel pushed from its four diagonal
+//      neighbours' mean, clamped to their range: no halo past the outlines, CAS-like) runs on Balanced at full scene
+//      resolution too, strength SHARP613_K.base on a 1:1 screen, more the more the browser stretches the canvas (up to
+//      .max). In the pass that runs anyway: 4 extra texel reads a pixel and a few operations, no new pass, no program.
+//      The page's text and menus are HTML over the canvas: untouched.
+// The base pixel ratio is not raised (the integrated GPUs stay at 1.0). `?sharp613=old`: Balanced as before (floor 85 %,
+// sharpening only below full resolution).
+export const SHARP613 = typeof location === 'undefined' || !/[?&]sharp613=old\b/.test(location.search);
+export const SHARP613_K = { base: 0.15, stretch: 0.4, max: 0.35 };
+// the strength for a canvas drawn at pixel ratio pr on a screen of devicePixelRatio dpr (pr/dpr: 1 is 1:1)
+export const sharp613For = (pr, dpr) => Math.min(SHARP613_K.max, SHARP613_K.base + SHARP613_K.stretch * Math.max(0, 1 - pr / Math.max(dpr, 1e-3)));
 
 // RENDER-INV: lamps cost nothing where they don't reach. three evaluates the whole lighting model (RE_Direct: the
 // standard material's GGX specular + diffuse) for every point light on every lit pixel, also where the lamp's light
@@ -683,7 +699,9 @@ export class Renderer {
   // (AUTO-QUALITY: with knobs, the governor's factor; never under a 0.6 pixel ratio)
   // (LOW-613: the new Low's floor half way, in pixel ratio, between the old Low's 0.7 and Balanced's own floor on this
   //  screen — 0.775 on a dPR-1 screen, 0.84 of its 0.925)
-  minDyn() { return this.knobs ? Math.min(this.knobs.scale, Math.max(0.3, 0.6 / this.basePixelRatio())) : this.quality === 'low' ? Math.min(1, 0.7 / this.basePixelRatio()) : this.quality === 'low613' ? Math.min(1, (Math.min(this.prFor('low'), 0.7) + this.prFor('balanced') * this.floorFor('balanced')) / 2 / this.basePixelRatio()) : this.floorFor(this.quality); }
+  minDyn() { return this.knobs ? Math.min(this.knobs.scale, Math.max(0.3, 0.6 / this.basePixelRatio())) : this.quality === 'low' ? Math.min(1, 0.7 / this.basePixelRatio()) : this.quality === 'low613' ? Math.min(1, (Math.min(this.prFor('low'), 0.7) + this.prFor('balanced') * this.floorFor('balanced')) / 2 / this.basePixelRatio()) : SHARP613 && this.quality === 'balanced' ? 1 : this.floorFor(this.quality); }
+  // (the floors before SHARP-613; the new Low's half way is taken from Balanced's own floor before it, 85 %, so the new Low
+  //  keeps its room to drop: it is the fast option)
   floorFor(q) { return this.battery && this.batteryCuts ? BATTERY_MIN_SCALE : SHARP321 && (q === 'high' || q === 'balanced') ? SHARP321_MIN : 0.6; }
   // the factor the scene is drawn at now, and the pixel ratio that makes
   effScale() { return this.retro ? 1 : this.knobs ? (this.autoRes ? this.knobs.scale : 1) : this.autoRes ? this.dyn : 1; }
@@ -744,7 +762,9 @@ export class Renderer {
     U.texel.value.set(1 / tw, 1 / th);
     U.exact.value = s >= 0.999 ? 1 : 0;   // (the scene fills the target 1:1: the output reads its pixels by index)
     U.edgeAA.value = on && ms === 0 && !this.fxaa?.enabled && this.edgeAA !== false ? EDGE_REL : 0;
-    U.sharpen.value = on && s < 0.999 && this.sharpenOn !== false ? sharpenFor(s) : 0;
+    // (SHARP-613: Balanced sharpened at full scene resolution too, by how much the browser stretches the canvas)
+    const bal613 = SHARP613 && !this.knobs && this.quality === 'balanced';
+    U.sharpen.value = on && this.sharpenOn !== false ? (s < 0.999 ? sharpenFor(s) : bal613 ? sharp613For(pr, typeof devicePixelRatio === 'number' ? devicePixelRatio : 1) : 0) : 0;
   }
 
   // (PERF-2, engine/drawcull.js: `pre` runs first (actors of other areas left out), then the world matrices of the
