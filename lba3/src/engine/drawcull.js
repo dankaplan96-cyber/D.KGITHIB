@@ -601,8 +601,9 @@ export class BlobBatch {
 // BOXSMALL-208 (PROPS-613's Desert: the dig's lantern glass, one merged plain mesh, fell from 420 triangles (the old
 // lanterns') to 164 (the kit's) and so left this list: from the camp's south-looking view three's sphere test kept it,
 // one draw the old side's box test had left out). Plain meshes from BOX_TRIS triangles are tested, those under BIG_TRIS
-// only while they cast no shadow (casters as before): 96 more boxes in the Desert's list (195); a box test costs a
-// fraction of a microsecond against ~30–50 µs of submission per draw.
+// only while the main pass draws them (not a draw batch's piece) and they cast no shadow (casters as before). Citadel's
+// street at Medium: 125 more tests a frame (560, was 435), ~0.24 µs each on this host (~30 µs), against ~30–50 µs of
+// submission per draw left out.
 // `?boxsmall=old`: from BIG_TRIS as before.
 const BOX_TRIS = typeof location === 'undefined' || !/[?&]boxsmall=old\b/.test(location.search) ? 100 : 400;
 const MARGIN = 0.5, BIG_TRIS = 400;
@@ -712,7 +713,7 @@ export class BoxCull {
       else { o.visible = false; this.off.push(o); }
     };
     for (const m of batches) { const g = m.geometry; if (!g.boundingBox) g.computeBoundingBox(); test(m, g.boundingBox, BOXTIGHT && !m.material?.displacementMap ? BATCH_MARGIN : MARGIN); }
-    for (const E of this.listFor(root)) if (E.o.visible && !(E.small && E.o.castShadow)) test(E.o, this.boxOf(E));   // (BOXSMALL-208: a small one only while it casts no shadow: the shadow pass as before)
+    for (const E of this.listFor(root)) if (E.o.visible && !(E.small && (E.o.castShadow || !(E.o.layers.mask & MAIN_BIT)))) test(E.o, this.boxOf(E));   // (BOXSMALL-208: a small one only while the main pass draws it — not a draw batch's piece — and it casts no shadow: the shadow pass as before)
     this.n = this.off.length + this.layered.length;
   }
   // ZPERF-1: what stands in the scene itself, outside the area on show. Citadel's wizard's tent, the LBA1 asylum's
