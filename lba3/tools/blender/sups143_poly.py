@@ -158,7 +158,7 @@ PEOPLE = {
                   eyeS=0.98, browS=1.3, browTilt=-0.2, browAsym=0.1, mouthW=1.08, mouthLift=1.1, mouthAsym=0.3, noseS=1.06, chin=0.98, crown=1.06, lid=0.5),
     'ztri8': dict(top='robe', low='robe', sleeve='wide', satchel=True,
                   eyeS=1.0, browS=1.1, browTilt=0.05, browAsym=-0.15, mouthW=1.02, mouthLift=1.2, mouthAsym=-0.1, noseS=1.04, chin=1.04, crown=1.02, lid=0.5),
-    'ztri9': dict(top='dress', low='dress', sleeve='short', fem=True, earring='stud',
+    'ztri9': dict(top='dress', low='dress', sleeve='short', fem=True, earring='stud', flare=0.3, topK=0.72,
                   eyeS=1.14, browS=0.85, browTilt=0.15, browAsym=-0.08, mouthW=0.94, mouthLift=1.4, mouthAsym=-0.1, noseS=0.8, chin=0.9, crown=0.98, lid=0.4),
 }
 
@@ -575,6 +575,11 @@ def build(name):
         # (the chin a little longer or shorter: the lower face stretched about the eyes; the crown wider or narrower)
         dy2 = EYE_DY - (EYE_DY - dy) * chin if dy < EYE_DY else dy
         kw = 1.0 + (crown - 1.0) * smooth(0.12, 0.3, dy)
+        # (ORDER-143b, the girl: her head read as a rectangle, the flat top on straight sides; `flare` widens it on up from
+        #  the eyes to the crown, `topK` shortens the part above the eyes: the inverted triangle, a child's size)
+        kw *= 1.0 + pp.get('flare', 0.0) * smooth(0.2, 0.46, dy)
+        if dy2 > 0.24:
+            dy2 = 0.24 + (dy2 - 0.24) * pp.get('topK', 1.0)
         HS.append((headY + dy2 * G, hw * G * kw, (zf - zb) / 2 * G, -(zf - zb) / 2 * G, p, headZ + (zf + zb) / 2 * G))
     HS = refine(HS, (0, 1, 2, 10, 11))
     loft(b.P('head', skin, head_w, 80), [ring(y, hw, zf, zb, HEAD_N, p, cz=cz) for y, hw, zf, zb, p, cz in HS], cap_bottom=True, cap_top=True)
@@ -620,12 +625,12 @@ def build(name):
 
     # brows: a fine ribbon of darker skin over each eye (no ridge), kept within 9 cm over the eye for the face acting
     bs, bt_, ba = pp.get('browS', 1.0), pp.get('browTilt', 0.0), pp.get('browAsym', 0.0)
-    bcol = shade(skin, 0.5) if not fem else shade(skin, 0.42)
+    bcol = shade(skin, 0.36) if not fem else shade(skin, 0.3)   # (ORDER-143b: darker, so a brow's lift or knit reads at the dialogue camera)
     bw_ = b.P('brows', bcol, head_w, 30)
     for sxx in (1, -1):
         up_ = ba * h * 0.12 * sxx
         line = [(sxx * (ex - w * 1.0), ey + h * (2.05 + bt_) + up_), (sxx * ex, ey + h * 2.4 + up_), (sxx * (ex + w * 1.08), ey + h * (1.95 - bt_) + up_)]
-        thick = [h * 0.4 * bs, h * 0.37 * bs, h * 0.22 * bs]
+        thick = [h * 0.52 * bs, h * 0.48 * bs, h * 0.28 * bs]   # (ORDER-143b: bolder)
         vv = []
         for (x, y), t in zip(line, thick):
             vv += [(x, y - t, front(x, y - t) + 0.005), (x, y + t, front(x, y + t) + 0.005)]
@@ -642,7 +647,7 @@ def build(name):
     # the mouth: a talking lens low on the narrowing face
     mw, ml, mas = pp.get('mouthW', 1.0), pp.get('mouthLift', 1.0), pp.get('mouthAsym', 0.0)
     my_ = headY + (MOUTH_DY - (EYE_DY - MOUTH_DY) * (chin - 1.0)) * G
-    mhh, mhw = 0.0115 * G, 0.034 * G * mw
+    mhh, mhw = 0.013 * G, 0.046 * G * mw   # (ORDER-143b: wider, so its corners' rise and fall read: the smile's bend goes with the width)
     mp_, mlens, mt_ = mouth_lens(0.0, my_, mhw, mhh, 0.0062 * ml * G, front, 9, 0.004)
     if mas:
         mlens = [(x, y + mas * 0.004 * G * (x / mhw), z) for x, y, z in mlens]

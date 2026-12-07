@@ -1913,6 +1913,8 @@ function autoBrowIdx(P) {
 // FACE-CAST (the user, 5.12: the Grobos' expressions do not read): their brows are thin strokes far up a big head; they
 // move further (`?acting=old`: as before)
 const BROW_GAIN = { doran: 2.1, yorna: 2.1, bram: 2.1 };
+// (ORDER-143b, the user: the Sups' emotions read too alike: their brows are short strokes on a big head; they move 1.6× further)
+for (let i = 1; i <= 10; i++) BROW_GAIN['ztri' + i] = 1.6;
 function addBrowMorphs(geo, P, name) {
   if (geo.morphAttributes.position || P.eyes?.length !== 2) return;
   const E = P.eyes[0].pivot, ex = Math.abs(E[0]), pos = P.pos, col = P.col;
