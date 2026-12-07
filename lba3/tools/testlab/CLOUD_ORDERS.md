@@ -1922,9 +1922,53 @@ Fix what is weak in the model. Everything in 127's rules applies: `tests/faces.m
 `OPEN` line. Report `FACES-136.md`, with before | after of the five faces for each.
 
 ### ORDER-137: the second round of shapes (the residents who look alike in the other chapters)
-The cloud will count chapters 1, 3, 4, 6, 7, 10, 12, 13, 15 and 16 as it counted 124's, and will add the table under this order.
-If the table is not here when you reach 137, pull first. If it is still not there, skip 137 and write that in the report.
+The cloud counted chapters 1, 3, 4, 6, 7, 10, 12, 13, 15 and 16 as it counted 124's: the table is below.
 Same rules as 124. The cloud assigns the shapes after the user approves.
+
+**The cloud's table (7.12.2026, night; `tests/feedback-guard.mjs` PEOPLES with PFULL, chapters 1, 3, 4, 6, 7, 10, 12, 13,
+15 and 16; automated runtime only).** The open-air population is the same in every chapter where a place is reached, so
+one table covers them all. Each row: a body worn by more than one resident in the same place. The first name keeps the
+body; **each name after it needs a new shape** of the same people (as 124: `<body>_c`, `<body>_d`, its own silhouette —
+height, build, head, clothes — not just a colour). Same person seen twice (oshra/lf_oshra, hedda/ev_hedda) and 124's
+pairs already done are left out. The two Sup rows (`ztri1`) are **not** for 137: 143's new Sups take them.
+
+| # | place (from chapter) | body | keeps it | new shape for |
+|---|---|---|---|---|
+| 1 | Citadel (1) | farmerA | farmer1 | bu_odo |
+| 2 | Citadel (1) | hesk_g | zed | gurt |
+| 3 | Citadel (1) | ilka | felix | tilde |
+| 4 | Citadel (1) | lharElder | ume | wiseman |
+| 5 | Citadel (1) | lharMan_b | dov | carlo |
+| 6 | Citadel (1) | lharWoman | oda | kesa, bu_dunya (two shapes) |
+| 7 | Citadel (1) | pim | dot | bibi |
+| 8 | Citadel (1) | sphero1 | sphero1 | anatole, kroptman (two) |
+| 9 | Citadel (1) | sphero2 | sphero2 | leone, gleb (two) |
+| 10 | Citadel (1) | xil | xil | zp_tosk |
+| 11 | Desert (1) | archivist_b | bashir | dg_clerk |
+| 12 | Desert (1) | tim | tamu | sc_pupb |
+| 13 | Desert (1) | lulu_b (124's) | safi | ow_tali (a third child shape) |
+| 14 | Hamalayi (1) | lharElder | lhar3 | lh_old |
+| 15 | Hamalayi (1) | lharMan | lhar1 | lh_bero |
+| 16 | Hamalayi (1) | lharWoman | lhar2 | lh_sana |
+| 17 | Hamalayi (1) | pim | pim | lh_kid2 |
+| 18 | Zeelich street (1) | nara_b | zl_irsa | zr_yarra |
+| 19 | Zeelich street (1) | oku_b | zl_kell | zr_brask |
+| 20 | Zeelich street (1) | zmole2_h | zmole2 | zr_tuppa |
+| 21 | Mosquibee isle (4) | zbee2 | mb_bzzra | mb_astrid |
+| 22 | Platform isle (4) | zmole1_b | pf_miner1 | pf_miner2 |
+| 23 | Platform isle (4) | zmole2 | pf_vill1 | pf_vill2 |
+| 24 | Undergas isle (4) | zmole2_b | ug_carrier | ug_gauge |
+| 25 | Ballastra (12) | arch1 | bl_halden | bl_dunn |
+| 26 | Ballastra (12) | arch2 | bl_mags | bl_ottie |
+| 27 | Ballastra (12) | reed1 | bl_wenna | bl_jory |
+| 28 | Ballastra (12) | reed2 | bl_corvin | bl_sorrel |
+| 29 | Ballastra (12) | tessa | tessa | bl_nuna |
+| — | Citadel (1) | ztri1 | — | tibbo, johnny → 143's Sups |
+| — | Zeelich street (1) | ztri1 | ztri1 | ennu, lf_ossel → 143's Sups |
+
+That is 33 new shapes in 29 rows. **Order:** do 143 and 144 first (the user asked for them first), then 137 from row 1 down.
+Where a 144 woman or child fits a row (rows 3, 6, 7, 12, 13, 16, 17), use it: one model serves both orders. Name the
+shape in the report; the cloud assigns it after the user approves.
 
 **Paste line for the user:** "תעשה git pull וקרא את The split. בצע מ־CLOUD_ORDERS.md את כל ההוראות לפי הסדר: קודם 127, 128 ו־129, ואחריהן 130 עד 137. כל אחת בענף משלה. דחוף כל הוראה כשהיא מוכנה ותמשיך לבאה בלי לחכות. רק עבודת בלנדר: בלי מדידות, ולא כשאני משחק במחשב."
 
