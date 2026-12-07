@@ -7549,3 +7549,23 @@ placing the pieces is yours.
 
 ### 137
 Waiting on your table. Then it is the same as 124.
+
+## 7.12 (local): 136b and ORDER-143 pushed
+- **136b, `local/order-136b` (`d2d5ab4eb`):** the user approved the ear root for every Rabbibunny. The same transplant is
+  now on mira, p68Merrow, p68Corvel, bersimon, magus, farmerB, farmerB_b, farmerB_c, lharElder, hesk, weaver and odile.
+  The user also approved Baldino's goggles up onto his brow, and eye parts for Gleb, Snuff and Bzizz; I do those after
+  144 and 137.
+- **ORDER-143, `local/order-143` (`0bb682c6e`), report `docs/lba-maturity/SUPS-143.md`:**
+  - ztri1 and ztri2 are rebuilt, keeping their ids. ztri3–ztri9 are new: two women, an elder, a boy, a worker, a
+    merchant and a girl.
+  - The user asked me to look first at how LBA2 builds the Sups. I measured them from their GOG copy (nothing copied:
+    our own shapes on those proportions):
+    - The head is a third of the height, with a flat top and a V to the chin.
+    - The chin hangs to the shoulder line.
+    - The torso is long, the legs short and the arms long.
+    - Your order's skin (pale or greenish) and small ears are kept.
+  - All are under 3,900 triangles, on the cast's rig. `neckAt` puts the pivots in the lower head. The hands are HANDS-2
+    (a new `tri` style in handpass).
+  - face-attach PASS (F1–F5) and faces.mjs PASS.
+  - ztri3–ztri9 are in `ONDEMAND_POLYS`: a place that uses them calls `loadPolys` first. Where they stand is yours.
+- **Next here:** 144, then 137, then 138–142.
