@@ -827,14 +827,13 @@ for (const [n, [base, o]] of Object.entries(V124)) LOOKS[n] = { ...LOOKS[base], 
 // ORDER-144 (the user, 6.12: "more kinds of people, women and children too, throughout the game"; docs/lba-maturity/
 // PEOPLES-144.md): for every people with fewer than three women and two children in LOOKS, the missing ones, each its own
 // person in its people's look, on V124's pattern (a base look as the game builds it, with its own changes; its own
-// cast_poly.py settings). The children of the Rabbibunnies, Grobos and Francos are `kid` (a child's skeleton); a
-// Wannie's, a Mosquibee's and a Sphero's children are their people's body smaller (their wings and star are built to the adult's).
+// cast_poly.py settings). The children of the Grobos and Francos are `kid` (a child's skeleton); a Rabbibunny's (its
+// big head already a child's look; on a child's skeleton the mouth stood off the face), a Wannie's, a Mosquibee's and a Sphero's children are their people's body smaller (their wings and star are built to the adult's).
 // Not given to anyone here: the cloud places them; they load on demand (ONDEMAND_POLYS).
-const kidHead = (n, k = 1.05) => r3((LOOKS[n].headS || 1) / 1.3 * k);   // (a kid's skeleton scales the head ×1.3: kept near the adult's)
 const V144 = {
   // Rabbibunnies: a boy in a blue shirt and red trousers, the sleeves rolled; a girl in a marigold dress with a white trim
-  bunnyKid1: ['farmerB', { kid: true, headS: kidHead('farmerB'), apron: undefined, hem: 0.72, tunic: '#3a8ad8', tunicTrim: '#1f5aa0', pants: '#c8503a', girth: 1.0, height: 0.55 }],
-  bunnyKid2: ['weaver', { kid: true, headS: kidHead('weaver'), outfit: 'dress', hem: 0.45, tunic: '#f2a030', tunicTrim: '#ffffff', pants: '#f2e2cc', apron: undefined, lashes: true, girth: 1.0, height: 0.53 }],
+  bunnyKid1: ['farmerB', { apron: undefined, hem: 0.72, tunic: '#3a8ad8', tunicTrim: '#1f5aa0', pants: '#c8503a', girth: 1.0, height: 0.64 }],
+  bunnyKid2: ['weaver', { outfit: 'dress', hem: 0.45, tunic: '#f2a030', tunicTrim: '#ffffff', pants: '#f2e2cc', apron: undefined, lashes: true, girth: 1.0, height: 0.62 }],
   // Grobos (the skirts: cast_poly.py coatLong; the apron: apronG): a farmer's wife in a long skirt and an apron; an official
   // in a long coat and spectacles; a market woman in a long skirt and a headscarf; a girl in a pink dress
   groboW1: ['farmerC', { tunic: '#d8603a', tunicTrim: '#f2d8a0', belt: '#8a4a2a', hat: undefined, lashes: true, belly: 0.1, height: r3(LOOKS.farmerC.height * 0.96) }],
