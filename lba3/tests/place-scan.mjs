@@ -204,7 +204,7 @@ await page.addInitScript({ path: lib('placerec.js') });
 const THREE_SRC = fs.readFileSync(fileURLToPath(new URL('../vendor/three/build/three.module.min.js', import.meta.url)), 'utf8');
 await page.route('**/vendor/three/build/three.module.min.js', (route) => route.fulfill({ status: 200, headers: { 'content-type': 'text/javascript', 'cache-control': 'no-store' },
   body: THREE_SRC + "\nimport * as __PLACE_T from './three.module.min.js'; globalThis.__PLACE_REC?.three?.(__PLACE_T);\n" }));
-await open(page, '?nocine');
+await open(page, '?nocine' + (process.env.PS_QUERY || ''));   // (PS_QUERY='&props613=old': the kits' switches)
 await menu(page, 'new');
 await page.addScriptTag({ path: lib('placecollect.js') });
 await page.addScriptTag({ path: lib('placeout.js') });
