@@ -57,9 +57,10 @@ export const SLIDE_SLOPE = 2.5;
 // FALL-613: the fastest a slide that has left its face comes on down it, off the ground (m/s; under the landing's 13 m/s
 // damage line): the face's own speed, Hero.slideStep's 5 m/s across times its slope, up to this (fall(): face slide)
 export const FACE_SLIDE_V = 12;
-// FALL-613: steeper than this (slope 8 ≈ 83°) a face is a cliff: down it a face slide is a fall, at gravity's pace, and its
-// landing hurts by the height from where a face last held him, as a slide that ran off a sheer drop did before
-export const FACE_CLIFF = 8;
+// FALL-613: steeper than this (slope 10 ≈ 84°; the sea cliffs under Citadel's slopes are 11-17) a face is a cliff: down it a
+// face slide is a fall, at gravity's pace, and its landing hurts by the height from where a face last held him, as a slide
+// that ran off a sheer drop did before (shallower faces of 8-9, Undergas, Mosquibee, slid down unhurt in short falls before)
+export const FACE_CLIFF = 10;
 const LIP = 0.15;                 // the most a bank's lip may stand over a bridge's end plank to be covered (bridgeTreads)
 
 const NONE = Object.freeze([]);   // (PERF-CPU: near()'s answer for an empty cell)
