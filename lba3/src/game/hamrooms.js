@@ -39,10 +39,13 @@ function hall(scene, physics) {
   const S = HR.ham_hall;
   // the altar on the back wall: a stepped dais, a draped table, the blue stone on its stand, the butter lamps
   const AX = 1.5;
-  k.add(rbox(4.0, 0.25, 1.4, 0.04), MAT.stone('sand'), AX, 0.125, BZ + 0.7);
-  k.add(rbox(3.0, 0.7, 0.75, 0.04), MAT.wood('dark'), AX, 0.6, BZ + 0.5);
-  k.add(rbox(3.1, 0.05, 0.85, 0.02), MAT.cloth('#c8452f', GOLD), AX, 0.97, BZ + 0.5);
-  k.add(rbox(3.12, 0.42, 0.04, 0.01), MAT.cloth(GOLD, '#c8452f'), AX, 0.78, BZ + 0.93);
+  // (ORDER-140: rooms140.js's preview draws the Blender altar, hamAltar, in place of these four; unset in play)
+  if (!globalThis.__ROOMS140?.put(k, 'hamAltar', AX, 0, BZ + 0.5)) {
+    k.add(rbox(4.0, 0.25, 1.4, 0.04), MAT.stone('sand'), AX, 0.125, BZ + 0.7);
+    k.add(rbox(3.0, 0.7, 0.75, 0.04), MAT.wood('dark'), AX, 0.6, BZ + 0.5);
+    k.add(rbox(3.1, 0.05, 0.85, 0.02), MAT.cloth('#c8452f', GOLD), AX, 0.97, BZ + 0.5);
+    k.add(rbox(3.12, 0.42, 0.04, 0.01), MAT.cloth(GOLD, '#c8452f'), AX, 0.78, BZ + 0.93);
+  }
   k.add(cyl(0.16, 0.24, 0.32, 10), MAT.brass(), AX, 1.15, BZ + 0.42);
   for (let i = 0; i < 7; i++) {
     const x = AX - 1.2 + i * 0.4;

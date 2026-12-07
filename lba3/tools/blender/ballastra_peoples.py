@@ -166,6 +166,28 @@ PEOPLE = {
     'reed1': dict(body=1.0, browS=1.0, browTilt=0.1, browAsym=0.1, mouthW=1.0, mouthLift=1.1, mouthAsym=0.2, eyeS=1.0, cheek=1.0),
     'reed2': dict(body=1.04, browS=1.2, browTilt=-0.15, browAsym=-0.12, mouthW=1.12, mouthLift=1.5, mouthAsym=-0.25, eyeS=0.96, cheek=1.04),
     'reed3': dict(body=0.96, browS=1.3, browTilt=0.25, browAsym=0.15, mouthW=0.92, mouthLift=0.5, mouthAsym=0.3, eyeS=0.94, cheek=0.96, age=True),
+    # ORDER-144: the women and children (characters.js V144), each on one of the cast's cuts (like) with its own hair,
+    # colours and face. Arch: W1 the high collar and pendant, the hair swept back to a tail; W2 the sleeves rolled and a
+    # satchel, the hair in a knot; a boy and a girl. Reed: three women (lashes, a narrower waist) on the gauge reader's,
+    # the gardener's and the elder's cuts; a boy with a satchel and a girl with a small rake.
+    'archW1': dict(like='arch2', hair='arch1', body=0.86, fem=True, lashes=True, browS=0.8, browTilt=0.18, browAsym=0.1, noseS=0.94, mouthW=0.92, mouthLift=1.1, mouthAsym=0.2, lid=0.48,
+                   cheek=0.97, jaw=0.94, eyeS=1.05),
+    'archW2': dict(like='arch3', hair='arch2', body=0.86, fem=True, lashes=True, browS=0.85, browTilt=0.05, browAsym=-0.12, noseS=0.92, mouthW=0.94, mouthLift=1.3, mouthAsym=-0.2, lid=0.42,
+                   cheek=0.98, jaw=0.92, eyeS=1.06),
+    'archKid1': dict(like='arch3', hair='arch3', body=0.86, browS=0.8, browTilt=0.3, browAsym=0.1, noseS=0.86, mouthW=1.0, mouthLift=1.5, mouthAsym=0.2, lid=0.36,
+                     cheek=1.04, jaw=0.9, eyeS=1.14),
+    'archKid2': dict(like='arch2', hair='arch2', body=0.84, fem=True, lashes=True, browS=0.75, browTilt=0.3, browAsym=-0.1, noseS=0.84, mouthW=0.96, mouthLift=1.5, mouthAsym=-0.15, lid=0.36,
+                     cheek=1.04, jaw=0.88, eyeS=1.16),
+    'reedW1': dict(like='reed1', body=0.92, fem=True, lashes=True, browS=0.85, browTilt=0.15, browAsym=0.08, mouthW=0.94, mouthLift=1.2, mouthAsym=0.15, eyeS=1.06, cheek=0.98),
+    'reedW2': dict(like='reed2', body=0.94, fem=True, lashes=True, browS=0.9, browTilt=0.05, browAsym=-0.1, mouthW=1.0, mouthLift=1.4, mouthAsym=-0.2, eyeS=1.04, cheek=1.02),
+    'reedW3': dict(like='reed3', body=0.9, fem=True, lashes=True, browS=1.0, browTilt=0.2, browAsym=0.12, mouthW=0.9, mouthLift=0.8, mouthAsym=0.25, eyeS=0.98, cheek=0.96, age=True),
+    'reedKid1': dict(like='reed1', body=0.9, browS=0.8, browTilt=0.3, browAsym=0.1, mouthW=1.0, mouthLift=1.6, mouthAsym=0.2, eyeS=1.14, cheek=1.06),
+    'reedKid2': dict(like='reed2', body=0.88, fem=True, lashes=True, browS=0.75, browTilt=0.3, browAsym=-0.1, mouthW=0.96, mouthLift=1.6, mouthAsym=-0.15, eyeS=1.16, cheek=1.06),
+    # ORDER-137 (characters.js V137): bl_dunn, the scholar's long coat (arch1's cut) on a younger, broader man with dark hair
+    # drawn back (arch3's); bl_jory, the gauge reader's cut on a stockier body, blue plumes
+    'arch1_c': dict(like='arch1', hair='arch1', body=0.96, browS=1.3, browTilt=-0.2, browAsym=-0.1, noseS=1.02, mouthW=1.04, mouthLift=0.8, mouthAsym=-0.2, lid=0.5,
+                    cheek=1.04, jaw=1.08, eyeS=0.98),
+    'reed1_c': dict(like='reed1', body=1.06, browS=1.25, browTilt=-0.1, browAsym=-0.12, mouthW=1.06, mouthLift=0.9, mouthAsym=-0.2, eyeS=0.94, cheek=1.06),
 }
 
 # The heads: horizontal sections round the head's centre Hc in units of headS (dy, half-width, front, back, roundness).
@@ -187,6 +209,9 @@ def build(name):
     L, B = S['look'], S['bones']
     bp = lambda n: tuple(B[n]['p'])
     pp = PEOPLE[name]
+    name0 = name
+    name = pp.get('like', name)   # (ORDER-144: a new person built on one of the cast's cuts; its own colours, face and hair)
+    hm = pp.get('hair', name)
     reed = L['race'] == 'reed'
     W = pp.get('body', 1.0)
     fem = pp.get('fem', False)
@@ -676,6 +701,12 @@ def build(name):
                on(w * 1.05, h * 0.55, 0.0028), on(w * 0.55, h * (hi_ - 0.04), 0.0028), on(0, h * hi_, 0.0028), on(-w * 0.55, h * (hi_ - 0.08), 0.0028), on(-w * 1.04, h * 0.4, 0.0028)]
         quads = [(wq, '#efe8da' if not reed else '#f2ecd0'), (iq, L.get('eyes', '#2a2a20')), (pq, pupil), (gl, '#f4f0e8'), (lid, lidc, 'strip')]
         b.eye(on(0, 0), quads)
+        if pp.get('lashes'):   # (ORDER-144: the women's lashes, three short dark strokes off the lid's outer top)
+            lp_ = b.P('lashes', '#1e1a16', head_w, 40)
+            for k_ in range(3):
+                a0 = on(sxx * w * (0.45 + 0.25 * k_), h * ((hi_ - 0.05) - 0.28 * k_), 0.003)
+                a1 = (a0[0] + sxx * 0.009 * K, a0[1] + (0.01 - 0.004 * k_) * K, a0[2] + 0.002)
+                tube(lp_, a0, a1, 0.0022 * K, 0.0012 * K, 4, hard=True)
 
     # brows: a ribbon over each eye (the reed people's a ridge of darker skin; the arch dwellers' in the hair's colour)
     bs, bt, ba = pp.get('browS', 1.0), pp.get('browTilt', 0.0), pp.get('browAsym', 0.0)
@@ -813,7 +844,7 @@ def build(name):
             c = len(vv) - 1
             ff += [[(rows - 1) * cols + i, (rows - 1) * cols + i + 1, c] for i in range(cols - 1)]
             facing(part, vv, ff, ref=(0, Hc[1] - 0.05 * K, Hc[2]))
-        if name == 'arch1':   # pale hair swept straight back from a high forehead, gathered in a short low tail
+        if hm == 'arch1':   # pale hair swept straight back from a high forehead, gathered in a short low tail
             hair_shell(b.P('hair', hair, head_w, 60), 0.13, 0.05, -0.1, lift=0.01)
             tz = Hc[2] - 0.13 * K
             tube(b.P('hairTail', shade(hair, 0.9), head_w, 50), (0, Hc[1] - 0.04 * K, tz), (0, Hc[1] - 0.12 * K, tz - 0.035 * K), 0.026 * K, 0.014 * K, 6)
@@ -825,7 +856,7 @@ def build(name):
                         head_pt(math.pi - a0 * 0.9, Hc[1] + 0.11 * K, 0.0105), head_pt(math.pi - a0 * 0.7, Hc[1] + 0.02 * K, 0.0105)]
                 for (a_, _), (c_, _) in zip(path, path[1:]):
                     tube(st_, a_, c_, 0.006 * K, 0.006 * K, 4, cap=False, hard=True)
-        elif name == 'arch2':   # dark hair drawn up into a tall knot at the back of the crown, a glazed pin through it
+        elif hm == 'arch2':   # dark hair drawn up into a tall knot at the back of the crown, a glazed pin through it
             hair_shell(b.P('hair', hair, head_w, 60), 0.12, 0.04, -0.09, lift=0.01)
             kc = (0, Hc[1] + 0.2 * K, Hc[2] - 0.08 * K)
             sphere(b.P('hairKnot', shade(hair, 1.1), head_w, 60), kc, 0.05 * K, 8, 6, (0.85, 1.3, 0.85))
@@ -857,9 +888,9 @@ def build(name):
             cnt[k] = cnt.get(k, 0) + sum(len(f) - 2 for f in pt.f)
         print(name, sorted(cnt.items(), key=lambda q: -q[1]))
     os.makedirs(OUTDIR, exist_ok=True)
-    tris = b.export(os.path.join(OUTDIR, name + '.json'))
-    print(name, 'tris', tris, 'parts', len(b.parts))
-    return name
+    tris = b.export(os.path.join(OUTDIR, name0 + '.json'))
+    print(name0, 'tris', tris, 'parts', len(b.parts))
+    return name0
 
 
 names = [n for n in ALL if n in PEOPLE and (n in ONLY if ONLY else True)]
