@@ -30,6 +30,7 @@ import './text/principal68.js';
 import { W260 } from '../engine/water260.js';
 import { SWEEP318 } from '../engine/sweep318.js';
 import { dressS1, S1_HOUSES, S1_FLATS_OF } from './principal68s1.js';
+import { P68S4 } from './principal68s4.js';
 import { dressS3 } from './principal68s3.js';
 import { dressS2, tavernS2, libraryS2, lockS2, embassyRoom } from './principal68s2.js';
 
@@ -118,15 +119,17 @@ const PATHS = [
   [-50, 44, -84, 24, 2.0, 0], [40, 44, 76, 14, 2.0, 0],   // (from the quay's ends: no soil crossing its paving; along the shore: the west landing, the east ruins)
 ].map(([a, b, c, d, w, k]) => [a * K, b * K, c * K, d * K, w, k]);   // (ORDER-91: ×1.5, the same widths)
 function pathAt(x, z) { let s = 0, k = 0; for (const p of PATHS) { const d = distToSegment(x, z, p[0], p[1], p[2], p[3]); const v = smoothstep(p[4] + 0.8, p[4] - 0.4, d); if (v > s) { s = v; k = p[5]; } } return [s, k]; }
+const S4G = P68S3 && P68S4;   // (stage 4, principal68s4.js: the lowland's ground as lawn)
 const COL = { grass: new THREE.Color('#7f9a58'), grassDry: new THREE.Color('#a8a46a'), sand: new THREE.Color('#d8c49a'), rock: new THREE.Color('#8c8478'), pave: new THREE.Color('#b6aa94'), soil: new THREE.Color('#9a7c58') };
 function colorFn(x, z, h, slope, c) {
   c.copy(COL.grass).lerp(COL.grassDry, 0.3 + 0.2 * Math.sin(x * 0.07) * Math.sin(z * 0.05));
-  if (h < 1.4) c.lerp(COL.sand, smoothstep(1.4, 0.6, h));
+  // (stage 4: the inland ground, level at 1 m, is lawn: it was half sand, and read as bare; the sand is the beach ring below it)
+  if (S4G) { if (h < 0.99) c.lerp(COL.sand, smoothstep(0.99, 0.72, h)); } else if (h < 1.4) c.lerp(COL.sand, smoothstep(1.4, 0.6, h));
   if (slope > 0.8) c.lerp(COL.rock, smoothstep(0.8, 1.2, slope));
   const [s, k] = pathAt(x, z); if (s > 0) c.lerp(k ? COL.pave : COL.soil, s * 0.8);
 }
 function splatFn(x, z, h, slope, w) {
-  w[0] = smoothstep(0.9, 1.6, h); w[1] = 1 - w[0]; w[2] = smoothstep(0.85, 1.2, slope) * 1.5; w[3] = 0; w[4] = 0;
+  w[0] = S4G ? smoothstep(0.72, 0.99, h) : smoothstep(0.9, 1.6, h); w[1] = 1 - w[0]; w[2] = smoothstep(0.85, 1.2, slope) * 1.5; w[3] = 0; w[4] = 0;
   const [s, k] = pathAt(x, z); if (s > 0) { if (k) w[4] = 2 * s; else w[3] = 1.6 * s; w[0] *= 1 - s; }
   if (x > QUAY.x0 - 3 && x < QUAY.x1 + 3 && z > QUAY.z - 14) { const q = smoothstep(QUAY.z - 14, QUAY.z - 10, z) * smoothstep(QUAY.x0 - 3, QUAY.x0, x) * smoothstep(QUAY.x1 + 3, QUAY.x1, x); w[4] = Math.max(w[4], 2 * q); w[0] *= 1 - q; w[1] *= 1 - q; }   // the quay's paving
 }

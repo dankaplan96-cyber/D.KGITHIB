@@ -1,0 +1,146 @@
+{
+ "00-overview": {
+  "calls": 258,
+  "tris": 1209674,
+  "people": []
+ },
+ "01-quay": {
+  "calls": 240,
+  "tris": 1142502,
+  "people": [
+   "corvel",
+   "fish"
+  ]
+ },
+ "02-fish-stall": {
+  "calls": 179,
+  "tris": 655047,
+  "people": [
+   "fish",
+   "net"
+  ]
+ },
+ "03-tavern-corner": {
+  "calls": 229,
+  "tris": 1123500,
+  "people": [
+   "reg1",
+   "reg2"
+  ]
+ },
+ "04-west-green": {
+  "calls": 157,
+  "tris": 693426,
+  "people": [
+   "isolt"
+  ]
+ },
+ "05-kitchen-garden": {
+  "calls": 174,
+  "tris": 714694,
+  "people": []
+ },
+ "06-back-yard-west": {
+  "calls": 159,
+  "tris": 633984,
+  "people": []
+ },
+ "07-back-yard-east": {
+  "calls": 117,
+  "tris": 526978,
+  "people": []
+ },
+ "08-east-lawn": {
+  "calls": 180,
+  "tris": 886769,
+  "people": []
+ },
+ "09-upper-terrace": {
+  "calls": 154,
+  "tris": 891396,
+  "people": []
+ },
+ "10-library-gardens": {
+  "calls": 95,
+  "tris": 495835,
+  "people": [
+   "olwen"
+  ]
+ },
+ "11-market": {
+  "calls": 171,
+  "tris": 1016542,
+  "people": [
+   "milo"
+  ]
+ },
+ "12-crops": {
+  "calls": 101,
+  "tris": 777175,
+  "people": [
+   "anselm"
+  ]
+ },
+ "13-west-pier": {
+  "calls": 45,
+  "tris": 211662,
+  "people": []
+ },
+ "14-west-pier-side": {
+  "calls": 50,
+  "tris": 303646,
+  "people": []
+ },
+ "15-west-pier-head": {
+  "calls": 44,
+  "tris": 200357,
+  "people": []
+ },
+ "17-tavern-room": {
+  "room": "p68_tavern",
+  "keeper": true,
+  "calls": 27,
+  "tris": 29963
+ },
+ "16-edrin": {
+  "calls": 214,
+  "tris": 1172787,
+  "people": [
+   "edrin",
+   "reg2"
+  ]
+ },
+ "settings": {
+  "quality": "balanced",
+  "auto": false,
+  "res": "auto",
+  "w": 1280,
+  "h": 720,
+  "query": "?nocine&principal68=1"
+ },
+ "18-windmill": {
+  "calls": 124,
+  "tris": 631474,
+  "people": []
+ },
+ "19-bandstand": {
+  "calls": 122,
+  "tris": 715704,
+  "people": []
+ },
+ "20-beach-boat": {
+  "calls": 85,
+  "tris": 458746,
+  "people": []
+ },
+ "21-west-meadow": {
+  "calls": 161,
+  "tris": 720816,
+  "people": []
+ },
+ "22-street-bunting": {
+  "calls": 249,
+  "tris": 1180627,
+  "people": []
+ }
+}
