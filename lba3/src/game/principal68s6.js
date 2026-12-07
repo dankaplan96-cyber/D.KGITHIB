@@ -3,6 +3,7 @@
 export const P68S6 = (() => { try { const q = new URLSearchParams(globalThis.location?.search || ''); return !['p68s1', 'p68s2', 'p68s3', 'p68s4', 'p68s5', 'p68s6'].some((k) => q.get(k) === 'old'); } catch { return false; } })();
 // the merge's cell (m): smaller cells cull more of what is out of view (fewer triangles a view) at more draws a wide view
 export const CELL6 = (() => { try { const v = +new URLSearchParams(globalThis.location?.search || '').get('p68cell'); return v > 20 ? v : 64; } catch { return 64; } })();
+export const LIGHT6 = (() => { try { const v = new URLSearchParams(globalThis.location?.search || '').get('p68light'); return v === 'old' ? 0 : (+v > 20 ? +v : 256); } catch { return 256; } })();   // (the textured parts' merge cell, principal68s1.js)
 
 // ---------------------------------------------------------------- stage 6's finish (principal68s3.js more / people)
 //   houses   the nine houses of stage 5 stood on bare lawn: a stepping-stone path out from each door, a low hedge or a

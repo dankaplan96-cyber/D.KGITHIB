@@ -71,6 +71,11 @@ await cam('26-west-houses', [-66, 6, 42], [-80, 2, 30]);
 await cam('27-east-houses', [62, 6.5, 52], [78, 2, 36]);
 await cam('28-can-shy', [50, 3.6, 51], [52.5, 1.6, 43]);
 await cam('29-north-farm', [-6, 6, -34], [-18, 2.5, -48]);
+// stage 6: the ferry's way in, the tide line, a new house's door path
+await cam('30-approach', [-6, 7, 132], [-6, 1, 90]);
+await cam('31-tide-line', [-84, 2.6, 86], [-104, 0.6, 74]);
+await cam('32-door-path', [72, 3.2, 44], [78, 1.2, 36]);
+await cam('33-pier-seaward', [-6, 4, 78], [-6, 0.5, 112]);
 if (!ONLY) { console.log('enter', await go('p68_tavern')); await page.waitForTimeout(600);
  const r = await ev(() => { const G = game, H = G.hero; for (let t = 0; t < 2; t += 0.05) { H.angle = Math.PI; G.step(0.05); } return { room: G.room?.id, keeper: !!G.npcs.find((n) => n.def.id === 'p68_pember')?.present }; }); const d = await draws(); stats['17-tavern-room'] = { ...r, ...d }; await save('17-tavern-room'); console.log('17-tavern-room', JSON.stringify(stats['17-tavern-room'])); }
 if (!process.env.NOCIT && !ONLY) for (const [n, x, z, a] of [['cit-square', -42, 4, Math.PI], ['cit-twinsen-street', -44, 70, Math.PI], ['cit-harbour', -88, 40, Math.PI * 0.5]]) {

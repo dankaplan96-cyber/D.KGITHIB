@@ -22,7 +22,7 @@ import { tm, pm, bbox, lathe, cyl, cached, frameGeo, fillGeo, brassM, tealM } fr
 import { mergeStatic } from '../engine/merge.js';
 import { fishingBoat } from './island.js';
 import { P68S5, S5_HOUSES } from './principal68s5.js';
-import { P68S6, CELL6 } from './principal68s6.js';
+import { P68S6, CELL6, LIGHT6 } from './principal68s6.js';
 
 // ------------------------------------------------------------------ the houses (local metres; door toward local +z)
 // [x, z, w, d, h, rot]: the blockout's houses where they stood, four moved off a path, a lamp or a terrace's edge
@@ -352,6 +352,24 @@ export function dressS1({ group, col, gy, QUAY, PIER, TAV, LOCK, LIB, HQ, FENCE6
   // (stage 2, principal68s2.js: its hand-built parts join this merge, so they add no draw of their own)
   more?.({ S, put, houseAt, MS, built });
   // one draw per material per 96 m cell (Citadel's houses: town.js) (the houses, terraces, quay, Library and fortress together)
-  mergeStatic(S, { recolor: true, retex: true, cell: P68S6 ? CELL6 : 96 });   // (stage 6: wider cells, fewer draws in the wide views)
+  // (stage 6: the textured parts are many draws of few triangles (signs, shutters, roofs' trims): they merge in wide cells,
+  //  so a wide view draws them a few times; the plain-coloured parts carry the triangles and keep the small cells, so a
+  //  view from the ground culls what is behind. `&p68light=old`: one cell size for all, as before.)
+  if (P68S6 && LIGHT6) {
+    const tris = (o) => (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3, tot = new Map();
+    const ok = (o) => o.isMesh && !o.isInstancedMesh && !o.isSkinnedMesh && !Array.isArray(o.material) && !o.userData.keep;
+    S.traverse((o) => { if (ok(o) && o.material.map) tot.set(o.material.map.uuid, (tot.get(o.material.map.uuid) || 0) + tris(o)); });
+    // (and the ground cover, which casts no shadow: cells of twice the side)
+    const pass = (cell, mine) => {
+      const held = [], was = new Set(S.children);
+      S.traverse((o) => { if (ok(o) && !mine(o)) { o.userData.keep = true; held.push(o); } });
+      mergeStatic(S, { recolor: true, retex: true, cell });
+      for (const c of S.children) if (!was.has(c) && c.name === 'merged') c.userData.keep = true;   // (not merged again below)
+      for (const o of held) delete o.userData.keep;
+    };
+    pass(LIGHT6, (o) => o.material.map && tot.get(o.material.map.uuid) <= 60000);
+    pass(CELL6 * 2, (o) => !o.material.map && !o.castShadow);
+  }
+  mergeStatic(S, { recolor: true, retex: true, cell: P68S6 ? CELL6 : 96 });   // (stage 6: smaller cells for the heavy parts)
   return { S };
 }

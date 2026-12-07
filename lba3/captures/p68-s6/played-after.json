@@ -37,146 +37,146 @@
  },
  "the island: the ferry's pier (the landing)": {
   "calls": [
-   67,
-   133,
-   206
+   65,
+   146,
+   237
   ],
   "ktris": [
-   323,
-   629,
-   965
+   193,
+   454,
+   809
   ]
  },
  "the island: the quay": {
   "calls": [
-   88,
-   144,
-   205
+   92,
+   159,
+   232
   ],
   "ktris": [
-   481,
-   672,
-   968
+   259,
+   488,
+   807
   ]
  },
  "the island: the street to the town": {
   "calls": [
-   132,
-   174,
-   224
+   148,
+   192,
+   244
   ],
   "ktris": [
-   522,
-   745,
-   1056
+   425,
+   595,
+   802
   ]
  },
  "the island: the tavern's corner": {
   "calls": [
-   134,
-   179,
-   220
+   143,
+   193,
+   238
   ],
   "ktris": [
-   510,
-   781,
-   1052
+   369,
+   607,
+   810
   ]
  },
  "the island: the west green": {
   "calls": [
-   104,
-   161,
-   235
+   119,
+   179,
+   256
   ],
   "ktris": [
-   330,
-   685,
-   1065
+   319,
+   551,
+   772
   ]
  },
  "the island: the upper terrace": {
   "calls": [
-   133,
-   173,
-   222
+   149,
+   191,
+   239
   ],
   "ktris": [
-   543,
-   807,
-   1037
+   493,
+   614,
+   775
   ]
  },
  "the island: the Library's gardens": {
   "calls": [
-   72,
-   130,
-   210
+   82,
+   149,
+   247
   ],
   "ktris": [
-   294,
-   606,
-   984
+   239,
+   506,
+   873
   ]
  },
  "the island: the market": {
   "calls": [
-   115,
-   162,
-   233
+   127,
+   178,
+   250
   ],
   "ktris": [
-   528,
-   759,
-   1044
+   298,
+   549,
+   744
   ]
  },
  "the island: the east houses": {
   "calls": [
-   75,
-   131,
-   215
+   88,
+   150,
+   240
   ],
   "ktris": [
-   259,
-   587,
-   961
+   246,
+   475,
+   812
   ]
  },
  "the island: the windmill": {
   "calls": [
-   63,
-   123,
-   209
+   71,
+   140,
+   239
   ],
   "ktris": [
-   300,
-   574,
-   941
+   209,
+   464,
+   834
   ]
  },
  "the island: the bandstand": {
   "calls": [
-   97,
-   149,
-   216
+   113,
+   167,
+   231
   ],
   "ktris": [
-   274,
-   619,
-   949
+   262,
+   488,
+   721
   ]
  },
  "the island: the lookout": {
   "calls": [
-   75,
-   116,
-   199
+   77,
+   133,
+   238
   ],
   "ktris": [
-   475,
-   594,
-   853
+   329,
+   490,
+   842
   ]
  }
 }

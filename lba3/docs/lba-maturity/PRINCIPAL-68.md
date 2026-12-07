@@ -607,3 +607,78 @@ time on the user's machine.
 **Left, and known:** no quest on the island beyond chapter 8's (the givers and the can shy are small things to do, not
 a story); the hills are mounds, not cliffs or a stream; the residents' lines are one each; the can shy's cans stay down
 until the island is built again; the givers refill as the game's do (a door, a region change).
+
+## Stage 6: the gaps closed, the cost brought down, the finish raised (7.12.2026)
+
+The main session's order ("upgrade the central island"), in four steps; the user: "yes, go on". `src/game/principal68s6.js`;
+`&p68s6=old` leaves the island as stage 5 built it. Evidence: automated runtime only (SwiftShader).
+
+**Step 1, stage 5's gaps.** `tests/stuck-sweep.mjs` on the island: 0 trapped, 0 notches (the market's crate stack had made
+a 71° notch: moved to 49.5, 20.5). path-ends, bank-face, the doors tool and the gate tool PASS; feedback-guard
+CHAPTERS=8,10,11: 37 PASS. `tests/p68-s3.mjs` 21, `p68-s4.mjs` 11, `p68-s5.mjs` 16: all PASS with stage 6 on.
+
+**Step 2, the cost.** Where it went (`tools/p68-s6-profile.mjs`): the island's merged static parts, and the characters
+(about half the triangles of the overview; theirs is the game's, not this file's). What was done, none of it visible:
+
+- the merge's cells: the plain-coloured parts (which carry the triangles) in 64 m cells instead of 96 m, so a view from
+  the ground culls what is behind it; the ground cover (no shadow) in 128 m cells; the textured parts (87 materials, few
+  triangles each) in 256 m cells, so a wide view draws each once (`&p68cell=N`, `&p68light=old|N` to compare);
+- the scattered trees use their coarse variant (as stage 4's groves did), the flowers lose a hidden inner part and the
+  tufts a blade and some height.
+
+As played (`tools/p68-s6-played.mjs`: the game's free orbit, Twinsen standing, eight headings; draw calls min / avg /
+max; k triangles min / avg / max; Balanced, 1280x720; `captures/p68-s6/played-before.json`, `played-after.json`):
+
+| place | before (stage 5) | after |
+|---|---|---|
+| Citadel: the square | — | 188 / 275 / 440; 474 / 721 / 1041 |
+| Citadel: Twinsen's street | — | 123 / 248 / 426; 397 / 765 / 1624 |
+| Citadel: the harbour (the ferry leaves) | — | 151 / 244 / 338; 376 / 665 / 1089 |
+| the island: the ferry's pier (the landing) | 66 / 142 / 229; 346 / 635 / 1015 | 65 / 146 / 237; 193 / 454 / 809 |
+| the island: the quay | 85 / 153 / 226; 459 / 683 / 1013 | 92 / 159 / 232; 259 / 488 / 807 |
+| the island: the street to the town | 133 / 188 / 244; 512 / 751 / 1078 | 148 / 192 / 244; 425 / 595 / 802 |
+| the island: the tavern's corner | 132 / 189 / 241; 494 / 783 / 1068 | 143 / 193 / 238; 369 / 607 / 810 |
+| the island: the west green | 121 / 180 / 253; 358 / 692 / 1053 | 119 / 179 / 256; 319 / 551 / 772 |
+| the island: the upper terrace | 148 / 185 / 234; 569 / 780 / 1024 | 149 / 191 / 239; 493 / 614 / 775 |
+| the island: the Library's gardens | 96 / 160 / 255; 339 / 647 / 1065 | 82 / 149 / 247; 239 / 506 / 873 |
+| the island: the market | 124 / 172 / 256; 512 / 764 / 1064 | 127 / 178 / 250; 298 / 549 / 744 |
+| the island: the east houses | 81 / 147 / 243; 257 / 591 / 1006 | 88 / 150 / 240; 246 / 475 / 812 |
+| the island: the windmill | 84 / 149 / 247; 311 / 592 / 957 | 71 / 140 / 239; 209 / 464 / 834 |
+| the island: the bandstand | 103 / 162 / 237; 294 / 609 / 994 | 113 / 167 / 231; 262 / 488 / 721 |
+| the island: the lookout | 64 / 139 / 243; 205 / 536 / 936 | 77 / 133 / 238; 329 / 490 / 842 |
+
+Every place on the island is now under Citadel's square in both numbers, average and worst heading. From the fixed
+cameras of the pictures (draws / triangles; `captures/p68-s6/before|after/stats.json`):
+
+| view | before | after |
+|---|---|---|
+| 00-overview | 281 / 1291k | 282 / 1071k |
+| 30-approach | 273 / 1157k | 278 / 1024k |
+| 01-quay | 259 / 1213k | 262 / 932k |
+| 22-street-bunting | 263 / 1249k | 267 / 1030k |
+| 03-tavern-corner | 243 / 1188k | 241 / 918k |
+| 08-east-lawn | 215 / 969k | 213 / 816k |
+| 26-west-houses | 173 / 779k | 154 / 616k |
+| 27-east-houses | 134 / 772k | 127 / 569k |
+| 18-windmill | 150 / 712k | 121 / 536k |
+| 31-tide-line | 96 / 518k | 93 / 459k |
+| Citadel: the square (same run) | — | 283 / 1028k |
+
+The overview (a camera above the sea, not reachable in play) stands at the square's draws and 4% over its triangles;
+the order's figure for the square was 276 / 1.02M. **Not measured:** frame time on the user's UHD 620 (SwiftShader's
+says nothing of it), and the game's benchmark (`src/engine/bench.js`, not this agent's file) has no route on the island
+or on the ferry's way: asked of the main session.
+
+**Step 3, the finish** (pictures: `captures/p68-s6/sheet.jpg`, in four parts `sheet-1..4.jpg`, before | after by day |
+after by night, from `tools/p68-s3-shots.mjs` and `tools/p68-s6-sheet.py`):
+
+- the nine new houses stood on bare lawn: each has a stepping-stone path from its door, and a hedge or a fenced garden
+  beside it (placed before the ground cover, which grows round them; a garden only where there is room);
+- the coast: seaweed at the tide line, dune grass, driftwood; the net racks by the beached boats are built here (two
+  poles, lines, a hanging net) in place of the kit's chequered board;
+- the ferry's way in: eight channel buoys (red to one side, green to the other, one instanced draw) and three small
+  boats at anchor, all bobbing;
+- the chimney smoke is greyer, thinner and varied in size.
+
+**Left, and known:** the beaches are still mostly plain sand; the coastline's shape is as it was; no docks beyond the
+ferry pier and the west pier; step 4 (on by default) follows.
