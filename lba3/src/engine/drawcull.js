@@ -600,8 +600,9 @@ export class BlobBatch {
 //    PERF (TITLE-LOAD): plain meshes of over BIG_TRIS triangles that the draw batches did not take are tested too.
 // BOXSMALL-208 (PROPS-613's Desert: the dig's lantern glass, one merged plain mesh, fell from 420 triangles (the old
 // lanterns') to 164 (the kit's) and so left this list: from the camp's south-looking view three's sphere test kept it,
-// one draw the old side's box test had left out). Plain meshes from BOX_TRIS triangles are tested: 96 more boxes in the
-// Desert's list (195), a box test costs a fraction of a microsecond against ~30–50 µs of submission per draw.
+// one draw the old side's box test had left out). Plain meshes from BOX_TRIS triangles are tested, those under BIG_TRIS
+// only while they cast no shadow (casters as before): 96 more boxes in the Desert's list (195); a box test costs a
+// fraction of a microsecond against ~30–50 µs of submission per draw.
 // `?boxsmall=old`: from BIG_TRIS as before.
 const BOX_TRIS = typeof location === 'undefined' || !/[?&]boxsmall=old\b/.test(location.search) ? 100 : 400;
 const MARGIN = 0.5, BIG_TRIS = 400;
@@ -670,8 +671,8 @@ export class BoxCull {
       L = [];
       root.traverse((o) => {
         if (!o.frustumCulled || o.isSkinnedMesh || o.isBatchedMesh || o.userData.drawBatch) return;
-        const g = o.geometry, big = o.isMesh && !o.isInstancedMesh && g && (g.index ? g.index.count : g.attributes.position?.count ?? 0) > BOX_TRIS * 3;
-        if (o.isInstancedMesh || (o.isMesh && o.name === 'terrain') || big) L.push({ o, v: -1, n: -1, g: null, box: null, changes: 0 });
+        const g = o.geometry, n = o.isMesh && !o.isInstancedMesh && g ? (g.index ? g.index.count : g.attributes.position?.count ?? 0) : 0, big = n > BIG_TRIS * 3, small = !big && n > BOX_TRIS * 3;
+        if (o.isInstancedMesh || (o.isMesh && o.name === 'terrain') || big || small) L.push({ o, v: -1, n: -1, g: null, box: null, changes: 0, small });
       });
       this.lists.set(root, L);
     }
@@ -711,7 +712,7 @@ export class BoxCull {
       else { o.visible = false; this.off.push(o); }
     };
     for (const m of batches) { const g = m.geometry; if (!g.boundingBox) g.computeBoundingBox(); test(m, g.boundingBox, BOXTIGHT && !m.material?.displacementMap ? BATCH_MARGIN : MARGIN); }
-    for (const E of this.listFor(root)) if (E.o.visible) test(E.o, this.boxOf(E));
+    for (const E of this.listFor(root)) if (E.o.visible && !(E.small && E.o.castShadow)) test(E.o, this.boxOf(E));   // (BOXSMALL-208: a small one only while it casts no shadow: the shadow pass as before)
     this.n = this.off.length + this.layered.length;
   }
   // ZPERF-1: what stands in the scene itself, outside the area on show. Citadel's wizard's tent, the LBA1 asylum's
