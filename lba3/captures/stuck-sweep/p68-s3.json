@@ -1,0 +1,175 @@
+{
+ "tag": "p68-s3",
+ "save": "new game",
+ "when": "2026-12-07T13:32:29.990Z",
+ "areas": [
+  {
+   "id": "p68",
+   "outdoor": true,
+   "cell": 0.5,
+   "seeds": 5,
+   "cells": 91437,
+   "samples": 6873,
+   "tried": 6873,
+   "candidates": 0,
+   "confirmed": 0,
+   "trapped": [],
+   "notches": [
+    {
+     "x": 5169.66,
+     "z": -2344.74,
+     "y": 1.45,
+     "angle": 41,
+     "dir": 0,
+     "esc": 0.08,
+     "held": true,
+     "through": false,
+     "pair": [
+      "box 0.41x0.06 @5169.97,-2344.89 top+1.00 (chamfer)",
+      "box 0.41x0.06 @5169.23,-2344.89 top+1.00 (chamfer)"
+     ],
+     "hits": 2,
+     "local": [
+      -30.34,
+      55.26
+     ]
+    },
+    {
+     "x": 5228.42,
+     "z": -2344.67,
+     "y": 1.41,
+     "angle": 60,
+     "dir": 0,
+     "esc": 0,
+     "held": true,
+     "through": false,
+     "pair": [
+      "box 0.37x0.06 @5228.81,-2344.84 top+0.99 (chamfer)",
+      "box 0.37x0.06 @5227.99,-2344.84 top+0.99 (chamfer)"
+     ],
+     "hits": 2,
+     "local": [
+      28.42,
+      55.33
+     ]
+    },
+    {
+     "x": 5217.5,
+     "z": -2344.33,
+     "y": 1.2,
+     "angle": 0,
+     "dir": 0,
+     "esc": 1.45,
+     "held": false,
+     "through": false,
+     "pair": [
+      "box 3.05x3.05 @5220.00,-2341.50 top+5.80",
+      "box 0.45x0.33 @5217.40,-2345.05 top+1.03"
+     ],
+     "hits": 1,
+     "local": [
+      17.5,
+      55.67
+     ]
+    },
+    {
+     "x": 5237.93,
+     "z": -2384.32,
+     "y": 3.5,
+     "angle": 50,
+     "dir": 4,
+     "esc": 0.02,
+     "held": true,
+     "through": false,
+     "pair": [
+      "box 0.80x0.40 @5239.00,-2385.00 top+0.99",
+      "box 0.30x0.21 @5237.20,-2384.50 top+0.58"
+     ],
+     "hits": 1,
+     "local": [
+      37.93,
+      15.68
+     ]
+    }
+   ],
+   "capped": false,
+   "ms": {
+    "fill": 7891,
+    "fast": 46344,
+    "all": 54258
+   }
+  },
+  {
+   "id": "p68_tavern",
+   "cell": 0.35,
+   "seeds": 2,
+   "cells": 238,
+   "samples": 138,
+   "tried": 138,
+   "candidates": 0,
+   "confirmed": 0,
+   "trapped": [],
+   "notches": [],
+   "capped": false,
+   "ms": {
+    "fill": 216,
+    "fast": 788,
+    "all": 1012
+   }
+  },
+  {
+   "id": "p68_library",
+   "cell": 0.35,
+   "seeds": 2,
+   "cells": 760,
+   "samples": 239,
+   "tried": 239,
+   "candidates": 0,
+   "confirmed": 0,
+   "trapped": [],
+   "notches": [],
+   "capped": false,
+   "ms": {
+    "fill": 213,
+    "fast": 1379,
+    "all": 1601
+   }
+  },
+  {
+   "id": "p68_lock",
+   "cell": 0.35,
+   "seeds": 2,
+   "cells": 130,
+   "samples": 67,
+   "tried": 67,
+   "candidates": 0,
+   "confirmed": 0,
+   "trapped": [],
+   "notches": [],
+   "capped": false,
+   "ms": {
+    "fill": 48,
+    "fast": 347,
+    "all": 405
+   }
+  },
+  {
+   "id": "p68_embassy",
+   "cell": 0.35,
+   "seeds": 2,
+   "cells": 582,
+   "samples": 339,
+   "tried": 339,
+   "candidates": 0,
+   "confirmed": 0,
+   "trapped": [],
+   "notches": [],
+   "capped": false,
+   "ms": {
+    "fill": 227,
+    "fast": 1946,
+    "all": 2182
+   }
+  }
+ ]
+}

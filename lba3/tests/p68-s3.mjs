@@ -10,6 +10,7 @@
 //   G  the walk lines stay clear: walked by input from the quay up the street to the tavern's door and to the Library
 // SERVE=1 answers this checkout. Evidence: automated runtime only (SwiftShader).
 import { launch, open, checker } from './lib/boot.mjs';
+import fs from 'node:fs';
 const { check, done } = checker({ info: 'always' });
 const t0 = Date.now(), log = (s, o) => console.log(`[${((Date.now() - t0) / 1000) | 0}s] ${s}`, o === undefined ? '' : JSON.stringify(o));
 const IDS = ['corvel', 'edrin', 'fish', 'net', 'clerk', 'jory', 'wash', 'reg1', 'reg2', 'isolt', 'pip', 'olwen', 'posy', 'anselm', 'lune', 'milo'].map((s) => 'p68_' + s);
@@ -114,9 +115,17 @@ const cast = (ev) => ev((IDS) => game.npcs.filter((n) => IDS.includes(n.def.id) 
     return { ...r, ...s, after: G.state };
   });
   check('C Pember stands behind his bar in the tavern and says his line', p.present && p.d < 0.3 && p.state === 'dialog' && p.after === 'play', p);
-  // Edrin, from chapter 11 (last: the chapter is set and set back)
-  const e = await ev(() => { game.enterRoom('p68', null, true); for (let i = 0; i < 40; i++) game.step(0.05); const S = game.story, F = game.flags, k0 = F.chapterKey, c0 = F.chapter; F.chapterKey = 'ballastra'; S.refreshCast(); game.walkers.force = 0; for (let i = 0; i < 60; i++) game.step(1); game.walkers.force = null; const n = game.npcs.find((q) => q.def.id === 'p68_edrin'); const r = { present: !!n.present, away: n.away || null, log: n.log.slice(-5) }; F.chapterKey = k0; F.chapter = c0; S.refreshCast(); game.step(1); return { ...r, idx: S.index, back: !!n.present && !n.away }; });
-  check('D Edrin is on his round from chapter 11, and not before', e.present && !e.away && e.log.length >= 2 && !e.back, e);
+  // Edrin, from chapter 11: a save of chapter 9 (the council: he is not there), a save of chapter 14 (the network: he is on his round)
+  for (const [save, want] of [['base-12', false], ['base-13-cit', true]]) {
+    const v = JSON.parse(fs.readFileSync(`tests/fixtures/campaign/${save}.save.json`, 'utf8')).origins.flatMap((o) => o.localStorage).find((kv) => kv.name === 'lba3_save_v1').value;
+    const e = await ev((v) => {
+      const G = game; localStorage.setItem('lba3_save_v1', v); G.startContinue(); for (let i = 0; i < 900 && (G.trans || G.state !== 'play'); i++) { if (G.state === 'dialog') G.input.taps.add('KeyE'); G.step(1 / 30); } P.settle();
+      const key = G.flags.chapterKey; G.enterRoom('p68', null, true); for (let i = 0; i < 40; i++) G.step(0.05); G.walkers.force = 0; for (let i = 0; i < 60; i++) G.step(1); G.walkers.force = null;
+      const n = G.npcs.find((q) => q.def.id === 'p68_edrin');
+      return { key, room: G.room?.id, present: !!n?.present, away: n?.away || null, log: (n?.log || []).slice(-4) };
+    }, v);
+    check(`D Edrin: the save ${save} (chapter "${e.key}"): ${want ? 'on his round' : 'not on the island'}`, e.room === 'p68' && (want ? e.present && !e.away && e.log.some((s) => / plan /.test(s)) : !e.present), e);
+  }
   log('done');
   await browser.close();
 }

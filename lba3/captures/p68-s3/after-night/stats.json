@@ -1,0 +1,132 @@
+{
+ "00-overview": {
+  "calls": 237,
+  "tris": 851433,
+  "people": []
+ },
+ "01-quay": {
+  "calls": 220,
+  "tris": 814481,
+  "people": [
+   "corvel",
+   "fish"
+  ]
+ },
+ "02-fish-stall": {
+  "calls": 164,
+  "tris": 451889,
+  "people": [
+   "fish",
+   "net"
+  ]
+ },
+ "03-tavern-corner": {
+  "calls": 214,
+  "tris": 787134,
+  "people": [
+   "reg1",
+   "reg2"
+  ]
+ },
+ "04-west-green": {
+  "calls": 144,
+  "tris": 446625,
+  "people": [
+   "isolt"
+  ]
+ },
+ "05-kitchen-garden": {
+  "calls": 156,
+  "tris": 463533,
+  "people": []
+ },
+ "06-back-yard-west": {
+  "calls": 140,
+  "tris": 435185,
+  "people": []
+ },
+ "07-back-yard-east": {
+  "calls": 112,
+  "tris": 414418,
+  "people": []
+ },
+ "08-east-lawn": {
+  "calls": 162,
+  "tris": 655395,
+  "people": []
+ },
+ "09-upper-terrace": {
+  "calls": 139,
+  "tris": 605978,
+  "people": []
+ },
+ "10-library-gardens": {
+  "calls": 91,
+  "tris": 318818,
+  "people": [
+   "olwen"
+  ]
+ },
+ "11-market": {
+  "calls": 153,
+  "tris": 645832,
+  "people": [
+   "milo"
+  ]
+ },
+ "12-crops": {
+  "calls": 86,
+  "tris": 500337,
+  "people": [
+   "anselm"
+  ]
+ },
+ "13-west-pier": {
+  "calls": 32,
+  "tris": 135744,
+  "people": []
+ },
+ "14-west-pier-side": {
+  "calls": 31,
+  "tris": 129495,
+  "people": []
+ },
+ "15-west-pier-head": {
+  "calls": 31,
+  "tris": 125295,
+  "people": []
+ },
+ "17-tavern-room": {
+  "room": "p68_tavern",
+  "keeper": true,
+  "calls": 27,
+  "tris": 29963
+ },
+ "cit-square": {
+  "calls": 279,
+  "tris": 1028599
+ },
+ "cit-twinsen-street": {
+  "calls": 391,
+  "tris": 1353190
+ },
+ "cit-harbour": {
+  "calls": 373,
+  "tris": 1339818
+ },
+ "16-edrin": {
+  "calls": 194,
+  "tris": 722549,
+  "people": [
+   "edrin"
+  ]
+ },
+ "settings": {
+  "quality": "balanced",
+  "auto": false,
+  "res": "auto",
+  "w": 1280,
+  "h": 720,
+  "query": "?nocine&principal68=1&sky=night"
+ }
+}

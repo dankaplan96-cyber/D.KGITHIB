@@ -26,7 +26,7 @@ import * as THREE from 'three';
 import { KCOL3 } from './principal68s3cols.js';
 import { makeKit } from './kitpack.js';
 import { loadProps138, props138 } from './props138.js';
-import { cached } from './kit.js';
+import { cached, bbox } from './kit.js';
 import { loadPolys } from './characters.js';
 import { t } from './i18n.js';
 
@@ -54,7 +54,7 @@ export function dressS3({ col, gy, colliders, ox, oz, pathD, LIB, TAV, LOCK, QUA
   const ok = (what, x, z, r) => { if (clear(x, z, r) && offPath(x, z, r * 0.5)) return true; warn.push(`${what} at ${x.toFixed(1)}, ${z.toFixed(1)}`); return false; };
 
   const more = ({ put, MS, built, place, leaf, leaf2, soil, ico, bloom, PET, crop, cropM }) => {
-    const BOX = cached('p68s3box', () => new THREE.BoxGeometry(1, 1, 1)), POST = cached('p68s3post', () => new THREE.CylinderGeometry(1, 1, 1, 7));
+    const HEDGE = bbox(1.2, 0.8, 0.7, 0.22, 2), BOX = cached('p68s3box', () => new THREE.BoxGeometry(1, 1, 1)), POST = cached('p68s3post', () => new THREE.CylinderGeometry(1, 1, 1, 7));
     const box = (mat, x, y, z, w, h, d, ry = 0, o = {}) => put(BOX, mat, x, y, z, ry, { sx: w, sy: h, sz: d, ...o });
     const kit = (name, x, z, ry = 0, o = {}) => { const K = KCOL3[name], r = K?.c?.[0] ? Math.hypot(K.c[0][3], K.c[0][5]) / 2 : 0.5; if (o.free || ok(name, x, z, Math.min(r, 1.3))) return place(name, x, z, ry, o); return null; };
 
@@ -75,8 +75,8 @@ export function dressS3({ col, gy, colliders, ox, oz, pathD, LIB, TAV, LOCK, QUA
       const L = Math.hypot(x1 - x0, z1 - z0), ry = Math.atan2(-(z1 - z0), x1 - x0), n = Math.max(1, Math.round(L / 1.1)), r = rng(Math.round(x0 * 31 + z0 * 17) >>> 0);
       for (let i = 0; i < n; i++) {
         const a = (i + 0.5) / n, x = x0 + (x1 - x0) * a, z = z0 + (z1 - z0) * a, y = gy(x, z);
-        box(i % 2 ? leaf : leaf2, x, y + 0.36, z, L / n + 0.06, 0.78 + r() * 0.08, 0.66 + r() * 0.08, ry);
-        put(ico, i % 2 ? leaf2 : leaf, x + (r() - 0.5) * 0.3, y + 0.72, z + (r() - 0.5) * 0.2, i, { sx: 1.1, sy: 0.55, sz: 0.9 });
+        put(HEDGE, i % 2 ? leaf : leaf2, x, y + 0.34, z, ry, { sx: (L / n + 0.1) / 1.2, sy: 0.95 + r() * 0.1, sz: 0.95 + r() * 0.1 });   // (a rounded block: clipped, not a crate)
+        for (const sd of [-0.28, 0.28]) put(ico, i % 2 ? leaf2 : leaf, x + Math.cos(ry) * sd + (r() - 0.5) * 0.1, y + 0.66, z - Math.sin(ry) * sd + (r() - 0.5) * 0.1, i + sd, { sx: 0.95, sy: 0.6, sz: 0.85 });
       }
       col({ type: 'box', x: (x0 + x1) / 2, z: (z0 + z1) / 2, hw: L / 2, hd: 0.36, rot: ry, top: Math.max(gy(x0, z0), gy(x1, z1)) + 0.85, noStand: true });
     };
@@ -120,7 +120,7 @@ export function dressS3({ col, gy, colliders, ox, oz, pathD, LIB, TAV, LOCK, QUA
     fence(10.5, 52.2, 22.4, 52.2); fence(25.2, 52.2, 37.6, 52.2); fence(10.5, 52.2, 10.5, 55.3); fence(37.6, 52.2, 37.6, 55.3);
     kit('washTub', 19.6, 54.3); kit('milkCans', 28.4, 54.7, PI); kit('broomBucket', 33.2, 55.2, PI); kit('flowerBuckets', 17.4, 54.8, PI); kit('bottleCrate', 30.2, 54.9, 0.4);
     fence(-32, 48.6, -19, 48.6); fence(-16.6, 48.6, -12.4, 48.6); fence(-32, 48.6, -32, 55.3); fence(-12.4, 48.6, -12.4, 55.3);
-    kit('washTub', -26.6, 52.6, 0.2); kit('milkCans', -30.4, 54.6, PI); kit('broomBucket', -14.2, 55.2, PI); kit('flowerPot', -17.6, 54.9);
+    kit('washTub', -26.6, 52.6, 0.2); kit('milkCans', -28.8, 53.4, PI);   // (clear of the yard's corner: a wedge between the cans and the wall, stuck-sweep) kit('broomBucket', -14.2, 55.2, PI); kit('flowerPot', -17.6, 54.9);
     // ---------------------------------------------------------------- the town's lawns: gardens, paths, hedges
     sits.plotS = plot(-35.5, 40.6, 5, 4, 0, 2);
     kit('milkCans', -32.2, 42.9, -0.5);
@@ -141,7 +141,7 @@ export function dressS3({ col, gy, colliders, ox, oz, pathD, LIB, TAV, LOCK, QUA
     sits.plotN = plot(-12.4, -13.6, 5, 4, 0, 4);
     kit('washTub', -8.4, -15.4); kit('broomBucket', -28.6, -16.2, 0);
     // ---------------------------------------------------------------- the old grounds' market corner
-    kit('newsBench', 47, 11.6, 0); kit('flowerBuckets', 41.2, 15.4, 0); kit('fruitCrates', 37.2, 15.5, 0.2); kit('milkCans', 51.6, 16.9, 0.4);
+    kit('newsBench', 47, 11.6, 0); kit('flowerBuckets', 41.2, 15.4, 0); kit('fruitCrates', 36.2, 15.6, 0);   // (a body's width from the stall: no wedge between them) kit('milkCans', 51.6, 16.9, 0.4);
 
     // ---------------------------------------------------------------- the west landing's pier
     {

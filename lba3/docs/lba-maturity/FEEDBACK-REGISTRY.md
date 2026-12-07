@@ -456,4 +456,13 @@ in chapters 6 and 7 the night's lamp glass is the same with and without `guard31
   `gen323=old`, so it is on this head, not from GEN-323. By this table's own note, WALK alone proves nothing.
 - Details: `docs/lba-maturity/GEN-323.md`.
 
+## #68 Principal Island, stage 3 (7.12): people, the lawns, the west pier
+
+Behind `?principal68=1` (off by default). Evidence: automated runtime only (SwiftShader); nobody played it. Pictures:
+`captures/p68-s3/sheet.jpg`. Rows 230–239 are this work's.
+
+| # | Where | What changed | Fix (file · switch) | Guard | Status |
+|---|---|---|---|---|---|
+| 230 | Principal Island (#68, `?principal68=1`; off by default) | The user, 7.12 ("the island looks a bit empty, without things and without people"), and the plan's stage 3: **(1) nobody lived there**; the three people made for the island (Corvel, Edrin, Pember) and ORDER-144's women and children were placed nowhere. **(2) The lawns between the houses were bare grass.** **(3) The west landing's pier was one floating plank**, 0.77 m over the sand at its shore end (more than he steps up: it could not be walked onto). Now: 16 residents on rounds with stops at doors, stalls, the well, the gardens and the crops (Twinsun's peoples only; nine are ORDER-144's; Edrin from chapter 11) and Pember behind his bar, a line each in English and Hebrew; stepping-stone paths, four kitchen gardens behind low fences, two back yards, low hedges, the old well, benches and 33 kit pieces (kits 122, 126, PROPS-138, DRESS-139), nothing on a path; the pier on four pairs of posts into the sea floor with a head, bitts, a ladder and treads up from the sand | `src/game/principal68s3.js` (new), `principal68s3cols.js` (new, by `tools/p68-s3-cols.mjs`), `principal68.js` (`P68S3`, three hooks), `principal68s2.js` (the placer's extra kits, one hook), `text/principal68.js` + `text/he/principal68.js` (17 names, 20 lines) · `&p68s3=old` (stage 2 exactly). The people join `game.story.p68` at run time (no edit of `story/p68.js` or `story/citizens.js`) | GUARD_PLACEHOLDER | BUILT, behind the switch; not played by a person |
+
 **Resume:** `cd lba3 && SERVE=1 node tests/feedback-guard.mjs` (one browser; check `uptime` first).
