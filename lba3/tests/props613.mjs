@@ -55,7 +55,7 @@ const REGIONS = [
     spots: [C(12, 10, 0), C(-12, 8, Math.PI), C(6, -14, Math.PI / 2)], want: ['132:barrel', '133:frondTree', '135:esPost', '135:esArm'] },
   { id: 'isles2', fx: 'base-12', build: ['isle_orchard', 'isle_platform'], room: 'isle_orchard', kits: [132, 133, 135],
     spots: [C(8, 6, 0), C(-8, -6, Math.PI)], want: ['133:blossomTree', '133:hive', '135:boardSign', '133:bellFrame'] },   // (the Nectar Orchard's trees and hives; the Wannies' yard's board and bell)
-  { id: 'platform', fx: 'base-12', build: ['isle_platform'], room: 'isle_platform', kits: [135, 133],
+  { id: 'platform', fx: 'base-12', build: ['isle_platform'], room: 'isle_platform', kits: [135, 133, 132],
     spots: [C(31, -20, Math.PI), C(38.3, 24, 0)], want: ['135:boardSign', '133:bellFrame'] },   // (the Building Company's board, its words on the kit's board; the yard's bell)
   { id: 'ballastra', fx: 'base-12', build: ['ballastra', 'bl_arches'], room: 'ballastra', kits: [133],
     spots: [B(18, -3, Math.PI), B(18, 3, 0), B(-3, 4, -Math.PI / 2)],
