@@ -97,6 +97,9 @@ async function region(Rg, old) {
     // (the people out of the picture while it is measured: the kits change still things, and where the residents have
     //  walked by then — the builds run in time slices — moved the counts by a few draws between two runs of the same side)
     const hid = []; for (const n of G.npcs || []) { const o = n.rig?.root; if (o) { hid.push([o, o.visible]); o.visible = false; } }
+    // (and the dogs, dogs.js: they wander, and where they stood moved the counts as much — Citadel's poodle in view at
+    //  the ring's west spot in one run and not in the next, either side, 7 main + 7 shadow draws: FEEDBACK-REGISTRY #208)
+    G.scene.traverse((o) => { if (o.isGroup && /^dog-/.test(o.name)) { hid.push([o, o.visible]); o.visible = false; } });
     // (the pieces' spots, then a ring of four 35 m out from the room's centre looking in: views across the area, so a draw batch
     //  that lands in another cell (drawbatch.js: the kits' pieces join the shared colour batch) is weighed over the area)
     const spots = Rg.spots.map((s) => (s.c ? [c.x + s.c[0], c.z + s.c[1], s.c[2]] : s)).concat([[35, 0], [0, 35], [-35, 0], [0, -35]].map(([dx, dz]) => [c.x + dx, c.z + dz, Math.atan2(-dx, -dz)]));
