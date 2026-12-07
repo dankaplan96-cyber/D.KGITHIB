@@ -73,3 +73,25 @@ their clothes and earrings, or the headscarf.
 - No new OPEN line.
 - **Not run:** the game in Zeelich, the suites, frame timings (no measurements, as asked).
 - **Left for the cloud:** where ztri3–ztri9 stand (the places' residents) and their `loadPolys` call; their names and lines.
+
+## ORDER-143b: the two fixes (7.12)
+**Branch:** `local/order-143b`, on `local/order-143`.
+1. **The emotions read clearly** (`captures/sups143/faces-five.jpg`, again: each of the nine at the dialogue distance,
+   neutral and the five). The same rig, morphs and triangles (each model's count unchanged):
+   - **The face** (`sups143_poly.py`): the brows bolder (a third thicker) and darker; the mouth wider (half-width
+     0.034 → 0.046 G) and a little taller, so the bend of its corners reads (the smile's bend goes with the width).
+   - **The brows move further:** `characters.js` `BROW_GAIN` 1.6 for ztri1-ztri10 (the Grobos' FACE-CAST precedent: short
+     strokes on a big head).
+   - **The Sups' own version of the five** (`rig.js` VERSIONS, as ORDER-121's arch and reed people): pleased, the corners
+     well up and the lids down; concerned, the inner brows up and the corners down; surprised, the brows high, the eyes
+     wide, the mouth small and round; annoyed, the brows down and in, the lids narrowed, the corners down; determined, the
+     brows level and low, the mouth firm and narrow.
+   - (A note on the first picture: lookdev drew it before the expressions had eased in (one frame, `render(0)`), so the six
+     columns were nearly the same face. These are drawn at `t=1.5`.)
+   - The mouth does not open for surprise: the game's faces have no "open" key (the talking mouth opens); surprise is
+     carried by the brows, the eyes and a small round mouth (`wide 0.66`), as the shared surprise.
+2. **The girl (ztri9):** her head widens on up from the eyes to a broad crown (`flare 0.3`) and the part above the eyes is
+   shorter (`topK 0.72`): the Sups' inverted triangle, a child's size. Seen beside the boy in `lineup-front.jpg`.
+
+**Checks:** `tests/face-attach.mjs` ONLY= the nine (with baldino and nara): **PASS** (F1-F5). Not run: the suites, the
+game in Zeelich (no measurements).

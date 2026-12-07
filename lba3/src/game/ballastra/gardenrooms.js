@@ -258,7 +258,10 @@ function buildHouse(scene, physics) {
   const BZ = -D / 2;
   // the counter, and the great balance over it (the House's sign): a post, a beam, two pans on chains
   const CT = { x: 1.0, z: BZ + 1.7 };
-  k.add(rbox(4.2, 1.05, 0.8, 0.03), MAT.wood('dark'), CT.x, 0.52, CT.z); k.add(rbox(4.4, 0.08, 0.95, 0.02), MAT.stone('slate', 1), CT.x, 1.08, CT.z);
+  // (ORDER-140: rooms140.js's preview draws the Blender counter, bench, stand and shelves in place of the code-built ones;
+  //  unset in play: H140 null)
+  const H140 = globalThis.__ROOMS140 || null;
+  if (!H140?.put(k, 'blCounter', CT.x, 0, CT.z)) { k.add(rbox(4.2, 1.05, 0.8, 0.03), MAT.wood('dark'), CT.x, 0.52, CT.z); k.add(rbox(4.4, 0.08, 0.95, 0.02), MAT.stone('slate', 1), CT.x, 1.08, CT.z); }
   B.col(CT.x, CT.z, 2.2, 0.45, 1.1, { block: true });
   k.add(cyl(0.08, 0.1, 2.6, 8), bronze(), CT.x, 2.4, BZ + 0.5);
   k.add(rbox(3.6, 0.12, 0.12, 0.02), bronze(), CT.x, 3.7, BZ + 0.5);
@@ -268,13 +271,15 @@ function buildHouse(scene, physics) {
   k.add(lathe([[0.001, 0], [0.09, 0], [0.07, 0.08], [0.001, 0.12]], 10), bronze(), CT.x + 1.2, 1.12, CT.z + 0.2);
   // the order book on its slanted stand (right of the counter)
   const BK = { x: 4.4, z: BZ + 2.3 };
-  k.add(rbox(0.12, 1.0, 0.12, 0.01), MAT.wood('dark'), BK.x, 0.5, BK.z);
-  k.add(rbox(0.7, 0.06, 0.5, 0.01), MAT.wood('dark'), BK.x, 1.05, BK.z, 0, { rx: 0.45 });
+  if (!H140?.put(k, 'blStand', BK.x, 0, BK.z)) {
+    k.add(rbox(0.12, 1.0, 0.12, 0.01), MAT.wood('dark'), BK.x, 0.5, BK.z);
+    k.add(rbox(0.7, 0.06, 0.5, 0.01), MAT.wood('dark'), BK.x, 1.05, BK.z, 0, { rx: 0.45 });
+  }
   k.add(plane(0.62, 0.4), MAT.map(bookTex(), 0.8), BK.x, 1.1, BK.z + 0.01, 0, { rx: -Math.PI / 2 + 0.45 });
   B.col(BK.x, BK.z, 0.35, 0.3, 1.1, { block: true });
   // the test bench (left): a coil on its stand, the needle's dial, the knock lever and its hammer, the empty saddle and card
   const TB = { x: -3.7, z: BZ + 1.3 };
-  k.add(rbox(2.8, 0.08, 0.9, 0.02), MAT.wood('honey'), TB.x, 0.92, TB.z); for (const sx of [-1, 1]) for (const sz of [-1, 1]) k.add(rbox(0.08, 0.9, 0.08, 0.01), MAT.wood('dark'), TB.x + sx * 1.3, 0.45, TB.z + sz * 0.38);
+  if (!H140?.put(k, 'blBench', TB.x, 0, TB.z)) { k.add(rbox(2.8, 0.08, 0.9, 0.02), MAT.wood('honey'), TB.x, 0.92, TB.z); for (const sx of [-1, 1]) for (const sz of [-1, 1]) k.add(rbox(0.08, 0.9, 0.08, 0.01), MAT.wood('dark'), TB.x + sx * 1.3, 0.45, TB.z + sz * 0.38); }
   B.col(TB.x, TB.z, 1.45, 0.5, 1.0, { block: true });
   k.add(cyl(0.05, 0.05, 2.6, 8), MAT.copper(), TB.x, 1.06, TB.z - 0.2, 0, { rz: Math.PI / 2 });   // (the bench's pipe)
   k.add(lathe([[0.001, 0], [0.2, 0], [0.22, 0.08], [0.2, 0.45], [0.12, 0.5], [0.001, 0.5]], 14), celadon(), TB.x - 0.7, 1.0, TB.z - 0.2);
@@ -302,6 +307,7 @@ function buildHouse(scene, physics) {
   B.col(CB.x, CB.z, 0.72, 0.28, 2.4, { block: true });
   // shelves of coils on the left wall, boxed (the House's trade)
   B.put(-Wd / 2 + 0.3, -0.6, Math.PI / 2, (kk) => {
+    if (H140?.put(kk, 'blCoilShelf', 0, 0, 0)) return { hw: 1.15, hd: 0.22, top: 2.2 };
     for (const s of [-1, 1]) kk.add(rbox(0.06, 2.2, 0.4, 0.01), MAT.wood('dark'), s * 1.1, 1.1, 0);
     for (const y of [0.4, 1.1, 1.8]) { kk.add(rbox(2.24, 0.05, 0.42, 0.01), MAT.wood('honey'), 0, y, 0); for (let i = 0; i < 4; i++) kk.add(lathe([[0.001, 0], [0.13, 0], [0.13, 0.32], [0.001, 0.32]], 10), celadon(), -0.8 + i * 0.52, y + 0.03, 0); }
     return { hw: 1.15, hd: 0.22, top: 2.2 };

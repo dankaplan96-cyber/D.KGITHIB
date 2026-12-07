@@ -2115,3 +2115,20 @@ Then the same pictures again (faces-five, lineup-front), `tests/face-attach.mjs`
 - The recordings (DUB-614) and the Sups (143) are merged.
 
 **Paste line for the user (current):** "תעשה git pull. בצע לפי הסדר מ־CLOUD_ORDERS.md: קודם 143b (שני תיקונים לסופים: הבעות פנים ברורות יותר, וראש משולש לילדה), אחריה 144 (נשים וילדים לכל עם), אחריה 137 (הטבלה כבר שם עכשיו), ואז 138 עד 142. כל הוראה בענף משלה, דחוף כשמוכן ותמשיך בלי לחכות. רק עבודת בלנדר: בלי מדידות, ולא כשאני משחק במחשב."
+
+## Who works on what, 7.12 (the user: "sync the Fable agent and the local agent so they don't work on the same thing")
+Three workers now. Each owns its files; a file not listed under you is **read only** for you.
+
+| Worker | Works on | Owns (may edit) | Must not edit |
+|---|---|---|---|
+| **Local agent** (Blender, `local/order-*`) | **ORDER-141** (vehicles), then **ORDER-142** (nature) | `tools/blender/*`, `assets/poly/*` it creates, `art/blender/*`, its `docs/lba-maturity/<ORDER>.md`, `kitreview.html` entries, `characters.js` look tables (V-entries) | anything under `src/game/principal68*`, `src/game/dome*`, `src/game/story/*`, weapons, gadgets, combat, walkers/workhands/props613; it **places nothing** in the game |
+| **Fable agent** (cloud, `ccr-ee2f3875-*`) | **#68 Principal Island, stage 3** (people, lawns, the pier) | `src/game/principal68*.js`, `src/game/text/principal68.js` and its `he/` twin, `tests/p68*`, `tools/p68-*`, `captures/p68-*`, `docs/lba-maturity/PRINCIPAL-68*.md` | `tools/blender/*` and other kits' `assets/poly/*` (it **uses** kits 122/126/138/139 and ORDER-144's people as they are); `characters.js` (needs a new look? write it in PRINCIPAL-68.md "Requests to the local agent", the cloud passes it on); chapters 1–16 areas |
+| **Cloud coordinator** (`ccr-c1c2c4b9-dep6ed`) and its agents | the release v226; SPELLS-613 (lightning ch4, protection ch6, the wind spell ch10); GAR-613 (Garrick); later, placing 138–144's pieces in chapters 1–16 | story, weapons, gadgets, combat, walkers, the renderer, the chapters' areas | — |
+
+Shared files, to keep merges clean:
+- `src/game/he-text.js` is generated: never hand-merge it; run `node tools/he-bundle.mjs` after a merge.
+- `docs/lba-maturity/FEEDBACK-REGISTRY.md`: the cloud takes rows 212–229, the **Fable agent rows 230–239**, the local agent none (its report doc is enough).
+- Each worker starts from `git pull` of `ccr-c1c2c4b9-dep6ed` and pushes only to its own branch.
+
+**Paste line for the local agent (current):** "תעשה git pull וקרא את 'Who works on what, 7.12' בסוף CLOUD_ORDERS.md. בצע ORDER-141 (כלי רכב וסירות) ואחריה ORDER-142 (צמחים וטבע), כל אחת בענף משלה. בלנדר בלבד, לא למקם כלום במשחק, לא לגעת באי המרכזי. דחוף כשמוכן."
+**Paste line for the Fable agent (current):** "Do git pull of ccr-c1c2c4b9-dep6ed and read 'Who works on what, 7.12' at the end of tools/testlab/CLOUD_ORDERS.md: you own only the principal68 files listed there, registry rows 230–239. Then #68 stage 3 as given (people, lawns, the pier)."

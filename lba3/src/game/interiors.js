@@ -284,7 +284,8 @@ export class RoomBuilder {
     return l;
   }
   world(x, z) { return { x: this.cx + x, z: this.cz + z }; }
-  finish() { this.k.flush(); return this.room; }
+  // (ORDER-140: rooms140.js's preview dresses a named room's corners here; unset in play: one property read)
+  finish() { globalThis.__ROOMS140?.finish(this); this.k.flush(); return this.room; }
 }
 
 // gathered curtain hanging from y=h down to 0 (local), folds along x

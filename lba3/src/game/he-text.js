@@ -2924,6 +2924,18 @@ Object.assign(STR.he, {
   df_tw_self: 'הרתמה של בלדינו עדיין מתאימה. מוכן, ידיד ותיק?',
 });
 
+// ---- he/dome209.js
+// Hebrew for ../dome209.js (HE-TEXT, docs/lba-maturity/HE-TEXT.md): same keys, same placeholders. A key missing here
+// shows the English.
+
+Object.assign(STR.he, {
+  df_dome: 'סיטדל: אי הצפחה',
+  dome_tw_seen: 'מהאוויר ראיתי טבעת נחיתה על אי הצפחה שמול הנמל. ברגל אף אחד לא מגיע לשם.',
+  dome_tw_door: 'אין ידית, אין חור מנעול. רק הגביש.',
+  dome_prize: 'תיבת הצפחה: {k} קאשים.',
+  dome_p_out: 'לצאת', dome_p_touch: 'לגעת',
+});
+
 // ---- he/ending.js
 // Hebrew for ../ending.js (HE-TEXT, docs/lba-maturity/HE-TEXT.md): same keys, same placeholders, same number of
 // entries in a list. A key missing here shows the English.

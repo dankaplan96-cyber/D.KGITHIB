@@ -724,6 +724,30 @@ function arrival(g, to, flyer, rec, opts) {
   });
   return cine;
 }
+// DOME-209 (story/dome209.js): a short hop inside one region, to a perch that is not on the list (the slate islet off
+// Citadel, and back to the garden): no sky and no score. Under the scene change he is moved to the perch's landing and
+// saved there; then the same arrival film (the Dino-Fly comes down, he steps off). to: { id, spot, landing, garden?, view? }.
+export function hopFlight(game, fromId, to, opts = {}) {
+  const g = game, h = g.hero;
+  if (!DF206 || !to?.spot || !to.landing || g.cine || g.trans) return false;
+  const flyer = FLYER.build();
+  if (!flyer) return false;
+  FLIGHT.n++;
+  const rec = { n: FLIGHT.n, from: fromId, to: to.id, key: 'hop', hop: true, phase: 'hop', t: 0, caught: 0, total: 0, skipped: true, done: false, arrived: false };
+  FLIGHT.last = rec; FLIGHT.log.push(rec); if (FLIGHT.log.length > 20) FLIGHT.log.shift();
+  const l = to.landing;
+  const swap = () => {
+    if (g.room) g.exitRoom(l, true);
+    h.pos.set(l.x, g.physics.groundAt(l.x, l.z, to.top ?? Infinity), l.z); h.prevPos?.copy(h.pos); h.angle = l.a; h.resetMotion?.(); g.lastSafe = { x: l.x, z: l.z };
+    g.camRig?.snap?.(); g.story.refreshCast(); g.updateObjective();
+    g.save(false);
+    rec.arrived = true;
+  };
+  const then = () => { let f = null; try { f = arrival(g, to, flyer, rec, opts); } catch (e) { console.error('dino-fly hop failed', e); f = null; } if (f) f.start(); else { flyer.parent?.remove(flyer); afterLanding(g, rec, opts); } };
+  g.audio.play('whoosh');
+  g.startTransition(swap, null, then);
+  return true;
+}
 export const PRIZE = 25;
 // the score's numbers for the card, before it shows (the flags are written once, after it: afterLanding)
 function preScore(g, rec) {

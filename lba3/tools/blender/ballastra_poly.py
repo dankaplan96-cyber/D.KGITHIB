@@ -60,6 +60,17 @@ PEOPLE = {
                       earS=0.96, earBack=0.8, cheek=1.12, jaw=1.08, eyeS=0.92),
     'docker1_c': dict(body=0.92, outfit='smock', browS=1.2, browTilt=0.2, browAsym=-0.15, noseS=1.0, noseW=1.15, mouthW=0.98, mouthLift=1.1, mouthAsym=-0.25,
                       earS=1.06, earBack=0.6, cheek=0.96, jaw=0.96, eyeS=1.02),
+    # ORDER-144: the canal women and children (characters.js V144), on the dockers' cuts with their own hair and faces.
+    # W1: a vest over a cream shirt, the hair in a low bun with a band; W2: older, an oilskin smock, a fringe under a
+    # headband; Kid1: a boy in a blue smock and a knit cap; Kid2: a girl in a red vest, two short tails
+    'canalW1': dict(body=0.92, fem=True, outfit='vest', hair='bun', browS=0.9, browTilt=0.2, browAsym=0.1, noseS=0.9, noseW=1.15, mouthW=0.95, mouthLift=1.2, mouthAsym=0.2,
+                    earS=0.9, earBack=0.75, cheek=0.98, jaw=0.94, eyeS=1.06),
+    'canalW2': dict(body=0.95, fem=True, outfit='smock', hair='tessa', browS=1.1, browTilt=0.1, browAsym=-0.12, noseS=0.98, noseW=1.2, mouthW=0.98, mouthLift=0.8, mouthAsym=-0.2,
+                    earS=0.92, earBack=0.8, cheek=1.0, jaw=0.98, eyeS=1.0, age=True),
+    'canalKid1': dict(body=0.9, outfit='smock', hair='docker1', browS=0.8, browTilt=0.3, browAsym=0.1, noseS=0.85, noseW=1.1, mouthW=1.05, mouthLift=1.6, mouthAsym=0.2,
+                      earS=1.0, earBack=0.6, cheek=1.08, jaw=0.9, eyeS=1.15),
+    'canalKid2': dict(body=0.88, fem=True, outfit='vest', hair='tails', browS=0.75, browTilt=0.3, browAsym=-0.1, noseS=0.82, noseW=1.05, mouthW=1.0, mouthLift=1.6, mouthAsym=-0.15,
+                      earS=0.98, earBack=0.65, cheek=1.08, jaw=0.88, eyeS=1.18),
 }
 
 # The head, horizontal sections round the head's centre Hc (head-space units at headS 1.35; scaled by K = headS / 1.35):
@@ -147,6 +158,7 @@ def build(name):
     L, B = S['look'], S['bones']
     bp = lambda n: tuple(B[n]['p'])
     pp = PEOPLE[name]
+    hm = pp.get('hair', name)   # (ORDER-144: a new person's hair and headwear: one of the cast's branches below by name, or bun / tails)
     outfit = pp.get('outfit') or {'tessa': 'mechanic', 'docker1': 'smock', 'docker2': 'vest', 'docker3': 'tabard'}[name]
     W = pp.get('body', 1.0)
     fem = pp.get('fem', False)
@@ -634,7 +646,7 @@ def build(name):
             rr.append(ring(Hc[1] + y * K, hw + lift, zf + lift, zb - lift, HEAD_N, p, cz=Hc[2]))
         loft(part, rr)
 
-    if name == 'tessa':
+    if hm == 'tessa':
         # short dark hair, a thick fringe pushed up under a rolled rust headband knotted at the back, two short tails
         hair_shell(b.P('hair', hair, head_w, 65), 0.105, 0.03, -0.085, lift=0.011)
         fr = b.P('fringe', shade(hair, 1.1), head_w, 50)
@@ -649,14 +661,14 @@ def build(name):
         sphere(kn_, (0, Hc[1] + 0.112 * K, kz), 0.024 * K, 8, 6, (1.2, 0.9, 0.9))
         for sxx in (1, -1):
             tube(kn_, (sxx * 0.008, Hc[1] + 0.1 * K, kz - 0.005), (sxx * 0.04 * K, Hc[1] + 0.02 * K, kz - 0.03 * K), 0.016 * K, 0.006 * K, 6, squash=0.4)
-    elif name == 'docker1':
+    elif hm == 'docker1':
         # a knit cap pulled down to the ears, a rolled brim and a nub on top; dark hair showing at the nape
         hair_shell(b.P('hair', hair, head_w, 60), 0.06, -0.01, -0.09, lift=0.007, top=0.1, rows=3)
         cap = b.P('cap', L['cap'], head_w, 88)   # (knit: smooth, no facets)
         hair_shell(cap, 0.085, 0.07, 0.02, lift=0.02 * K, top=0.2)
         band(b.P('capBrim', shade(L['cap'], 0.82), head_w, 70), 0.06, 0.105, 0.027 * K)
         sphere(b.P('capNub', shade(L['cap'], 0.9), head_w, 80), (0, Hc[1] + 0.215 * K, Hc[2] - 0.012 * K), 0.024 * K, 6, 4, (1, 0.7, 1), exact=True)
-    elif name == 'docker2':
+    elif hm == 'docker2':
         # a wide straw cone hat (the sun on the platforms) on a crown band; short hair below it at the back
         hair_shell(b.P('hair', hair, head_w, 60), 0.09, 0.02, -0.08, lift=0.008)
         hat = b.P('strawHat', L['strawHat'], head_w, 40)
@@ -672,7 +684,7 @@ def build(name):
         uv = [(x, y - 0.008, z) for x, y, z in rim] + [(x * 0.5, y - 0.03, z * 0.5 + cz_ * 0.5) for x, y, z in rim]
         facing(under, uv, [[k, (k + 1) % M, M + (k + 1) % M, M + k] for k in range(M)], normal=(0, -1, 0))
         band(b.P('hatBand', '#8a5a3a', head_w, 60), 0.11, 0.15, 0.012 * K)
-    elif name == 'docker3':
+    elif hm == 'docker3':
         # an older docker: grey hair round the back and sides only (the crown bare), a cloth band round the forehead,
         # grey whisker tufts on the jaw
         hair_shell(b.P('hair', hair, head_w, 60), 0.052, -0.01, -0.09, lift=0.01, top=0.062, rows=3)   # (below the band: it never shows through it)
@@ -683,7 +695,7 @@ def build(name):
             x0, y0 = sxx * 0.142 * K, Hc[1] - 0.092 * K
             sphere(wh, (x0, y0, Hc[2] + 0.035 * K), 0.07 * K, 8, 5, (0.36, 1.0, 0.95), exact=True)
 
-    elif name == 'docker1_b':
+    elif hm == 'docker1_b':
         # (ORDER-124) short dark hair under a flat cap: a low crown pulled to the brow, a band, a short peak over the brow
         hair_shell(b.P('hair', hair, head_w, 60), 0.07, 0.0, -0.085, lift=0.007, top=0.11, rows=3)
         fc_ = L['cap']
@@ -702,7 +714,7 @@ def build(name):
         pk_ = b.P('capPeak', shade(fc_, 0.86), head_w, 35)
         facing(pk_, vv_, ff_, normal=(0, 1, 0))
         facing(b.P('capPeakUnder', shade(fc_, 0.66), head_w, 35), [(x, y - 0.006, z) for x, y, z in vv_], ff_, normal=(0, -1, 0))
-    elif name == 'docker1_c':
+    elif hm == 'docker1_c':
         # (ORDER-124) an oilskin sou'wester: a low round crown and a wide soft brim that slopes down behind over the nape
         hair_shell(b.P('hair', hair, head_w, 60), 0.06, -0.01, -0.09, lift=0.007, top=0.1, rows=3)
         sc_ = L['sou']
@@ -723,6 +735,21 @@ def build(name):
         facing(b.P('souUnder', shade(sc_, 0.7), head_w, 60), [(x, y - 0.006, z) for x, y, z in inner + rim], ff_, normal=(0, -1, 0))
         band(b.P('souBand', shade(sc_, 0.8), head_w, 60), 0.095, 0.115, 0.027 * K)
 
+    elif hm == 'bun':
+        # (ORDER-144, a canal woman) the hair drawn back from the brow into a round bun low at the back, a cloth band round it
+        hair_shell(b.P('hair', hair, head_w, 60), 0.11, 0.03, -0.09, lift=0.01)
+        bz_ = back_at(0, Hc[1] + 0.02 * K) - 0.035 * K
+        sphere(b.P('hairBun', shade(hair, 1.1), head_w, 60), (0, Hc[1] + 0.03 * K, bz_), 0.06 * K, 8, 6, (1.0, 0.9, 0.85))
+        if L.get('headband'):
+            band(b.P('headband', L['headband'], head_w, 60), 0.1, 0.13, 0.014 * K)
+    elif hm == 'tails':
+        # (ORDER-144, a canal girl) a fringe and two short tails tied at each side of the back of the head
+        hair_shell(b.P('hair', hair, head_w, 60), 0.1, 0.02, -0.07, lift=0.011)
+        tl_ = b.P('hairTail', shade(hair, 1.08), head_w, 50)
+        for sxx in (1, -1):
+            r0 = (sxx * 0.12 * K, Hc[1] + 0.06 * K, Hc[2] - 0.1 * K)
+            tube(tl_, r0, (sxx * 0.17 * K, Hc[1] - 0.06 * K, Hc[2] - 0.13 * K), 0.03 * K, 0.012 * K, 6)
+            sphere(b.P('hairTie', L.get('headband', '#c83a3a'), head_w, 50), r0, 0.022 * K, 6, 4)
     if os.environ.get('PARTS'):   # (PARTS=1: each part's triangles, the heaviest first)
         cnt = {}
         for pt in b.parts:
