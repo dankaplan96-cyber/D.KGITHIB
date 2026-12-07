@@ -133,6 +133,7 @@ const lampMat315 = (m) => { const u = m.userData; return !u.keep315 && (u.lamp31
 // rule had run, so they glowed at noon (tests/feedback-guard.mjs LAMPS, chapters 6-7). Once a builder's write is seen,
 // that glass's strength goes through the hour as it is written: the value written is its strength (e289), shown × the
 // hour's share (f319). Any builder, any area. `?guard319=old` as before.
+export const LAMP613 = !/[?&]lamp613=old\b/.test(Q252);   // (LAMP-613: the square's post-top globes are lamps too: scan)
 export const GUARD319 = !/[?&]guard319=old\b/.test(Q252);
 const HOURLY319 = new WeakSet();
 function hourly319(m) {
@@ -298,7 +299,13 @@ function scan(root, groundAt, [lo, hi] = [1.2, 9]) {
       //  still a lamp's bulb when the ground round the post lies a lamp's height under it; its glow follows the hour too)
       if (LAMPDAY289 && Math.abs(y - gy) < 0.6 && c.mats.size) {
         const g2 = Math.min(groundAt(x + 1.2, z), groundAt(x - 1.2, z), groundAt(x, z + 1.2), groundAt(x, z - 1.2));
-        if (y - g2 > lo && y - g2 < hi) { for (const m of c.mats) sites.mats.add(m); if (LAMPS315 && lampCell315(c)) sites.bulbAt.push([x, y, z]); }
+        if (y - g2 > lo && y - g2 < hi) {
+          for (const m of c.mats) sites.mats.add(m); if (LAMPS315 && lampCell315(c)) sites.bulbAt.push([x, y, z]);
+          // LAMP-613 (the user, 7.12, a night photo of the square: "a bug in the lamps, this one makes no light"): such a
+          //  globe glowed but was no site, so it threw no pool, no term and held no light: a lit bulb over dark paving. A
+          //  site now, its ground the ground round the post. `?lamp613=old` as before
+          if (LAMP613 && sites.length < SITE_MAX && !sites.some((s) => Math.hypot(s.x - x, s.z - z) < 1.6 && Math.abs(s.y - y) < 1.5)) sites.push({ x, y, z, gy: g2, col: c.col.clone(), dim: c.str < 0.5, str: c.str, lamp315: LAMPS315 && lampCell315(c) });
+        }
       }
       continue;
     }

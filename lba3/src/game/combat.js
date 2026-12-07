@@ -13,6 +13,7 @@
 //  - The ball: see MagicBall in actors.js for the flight rules (substepped collision, ricochets, return).
 import * as THREE from 'three';
 import { angleDiff, clamp } from '../engine/math.js';
+import { SPELLS613 } from './spells613.js';
 
 // AIM-KEEP: the score margin (3 × rad + distance share) the marked target keeps over a new one (~2.3° of aim);
 // AIM-AHEAD: how much more squarely (rad, ~10°) a switch or target must be aimed at than an enemy in the cone to take the ball
@@ -94,20 +95,22 @@ export const MOVES = {
 export const COMBOS = { fists: ['jab', 'jab2', 'kick'], sword: ['slash1', 'slash2', 'slash3'], glove: ['glove1', 'glove2'] };
 export const HEAVY_HOLD = 0.72; // s from the press, holding attack with the sword through the first strike → a heavy strike on release
 
-export const WEAPONS = ['ball', 'sword', 'pulse', 'fists', 'blowgun', 'laser', 'glove', 'lightning', 'pocketset', 'lance', 'fork', 'line', 'heatflask'];
+// (SPELLS-613: the wind gust joins after the lightning when its switch is on: spells613.js)
+const W613 = SPELLS613 ? ['wind'] : [];
+export const WEAPONS = ['ball', 'sword', 'pulse', 'fists', 'blowgun', 'laser', 'glove', 'lightning', ...W613, 'pocketset', 'lance', 'fork', 'line', 'heatflask'];
 export const WEAPON_INFO = {
   fists: { icon: '✊' }, ball: { icon: '✦' }, sword: { icon: '⚔' }, pulse: { icon: '⌁' },
-  blowgun: { icon: '➶' }, laser: { icon: '✺' }, glove: { icon: '✋' }, lightning: { icon: '☇' },
+  blowgun: { icon: '➶' }, laser: { icon: '✺' }, glove: { icon: '✋' }, lightning: { icon: '☇' }, wind: { icon: '≋' },
   pocketset: { icon: '♫' }, lance: { icon: '≈' },   // (EQUIP-2a: tools.js)
   fork: { icon: 'Ψ' }, line: { icon: '⊸' }, heatflask: { icon: '♨' },   // (EQUIP-2b: tools.js)
 };
 // WEAPON-SWITCH (the user, 17.11: "switching from the ball is not comfortable"): the swap key's cycle (R, LB on a pad, ⇄ on
 // touch) goes through what he owns in this fixed order — the ball first, then the hands and the blades, the shooters,
 // Baldino's pulse tool, the tools last — and wraps round to the ball; held, the key goes straight back to the ball
-export const CYCLE = ['ball', 'fists', 'sword', 'glove', 'blowgun', 'laser', 'lightning', 'pulse', 'pocketset', 'lance', 'fork', 'line', 'heatflask'];
+export const CYCLE = ['ball', 'fists', 'sword', 'glove', 'blowgun', 'laser', 'lightning', ...W613, 'pulse', 'pocketset', 'lance', 'fork', 'line', 'heatflask'];
 export const SWAP_HOLD = 0.4;   // s the swap key is held for "back to the ball" (a shorter press is a tap: the next weapon)
 const MELEE = new Set(['fists', 'sword', 'glove']);
-const SHOOT = new Set(['blowgun', 'laser', 'lightning']);   // fired by weapons.js
+const SHOOT = new Set(['blowgun', 'laser', 'lightning', ...W613]);   // fired by weapons.js
 const TOOLS = new Set(['pocketset', 'lance', 'fork', 'line', 'heatflask']);   // worked by tools.js (EQUIP-2a, 2b)
 
 // ------------------------------------------------------------------ input buffer

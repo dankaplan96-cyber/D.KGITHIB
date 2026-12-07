@@ -34,6 +34,12 @@ import { spoken } from './i18n.js';
 import { workSpot, workStep, knockStep, storySig, standsAt, STEP_ACTS } from './workhands.js';
 import { POPIN, inSight, live, showing } from './popin240.js';   // (POPIN-240: one rule for "can he see it"; the fade-in)
 import { W298 } from './walk298.js';
+// POP-613 (the user, 7.12: "after a few seconds from the start of the chapter many NPCs teleported", "when Twinsen came up
+// from the well"): in the abstract state (out of view or far off: tier 2) a resident's position walked on twice a second
+// but its body was left where it was last drawn (no sync); minutes in the well's cave, and as he came up — the chapter's
+// card over, the walkers awake — every resident's body caught up with its position in one frame: 14 of them 2.5-54 m in
+// view (tests/pop613.mjs). Now the body follows each abstract step, on the ground under it (wake()). `?pop613=old`: as before.
+const POP613 = typeof location === 'undefined' || !/[?&]pop613=old\b/.test(location.search);
 const WALK613 = typeof location === 'undefined' || !/[?&]walk613=old\b/.test(location.search);   // (WALK-298: a calm reaction to the others round it; ?walk298=old as before)
 import { ROUNDHERO612B, PASSSIDE612B, SOFTCAST612B, ZDOORS612B } from './sweep612.js';   // (SUITE-SWEEP-612b: round Twinsen when he blocks the way; the side away from him)
 const DIRECT_ACTS = new Set(['tinker', 'kneelWork', 'kneelLook', 'reach', 'reachHigh', 'tapTurn', 'touchWater', 'setDown', 'potting', 'wipe']);
@@ -674,6 +680,7 @@ export class Resident extends NPC {
       const d = this.accA; this.accA = 0;
       W.stats.abstract++;
       this.abstractTick(d);
+      if (POP613 && !this.inside && !this.away) this.wake();   // (POP-613: the body where the position is)
       return;
     }
     if (tier === 1) {

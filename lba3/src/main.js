@@ -51,7 +51,7 @@ import { PresetWarm, WARM309 } from './engine/warm309.js';   // (WARM-309: a pre
 import { SKY261 } from './engine/sky261.js';
 import { Input, applyBindings, setKeyScheme, keyFor, keyLabel, REBINDABLE, applyPadBindings, padButtonOf, padDefaultOf, padInfo, padName, PAD_BTN, PAD_REBINDABLE } from './engine/input.js';
 import './game/text/controls90.js';   // (ORDER-90: connecting a pad, its rebinding, its test strip)
-import { CameraRig, TALK266 } from './engine/camera.js';
+import { CameraRig, TALK266, TALKCUT613 } from './engine/camera.js';
 import { lerp, angleDiff, dampAngle } from './engine/math.js';
 import { buildWorldSteps, POI, QUAY, rocksOutOfMasonry } from './game/world.js';
 import { streetDist } from './game/town.js';
@@ -77,6 +77,7 @@ import { Power } from './engine/power.js';
 import { Hero, NPC, MagicBall, Bolts, Pickups, Particles, BEHAVIOURS, HERO_LOOK, PICK_TYPES } from './game/actors.js';
 import { Targeting, CombatDirector, WEAPONS, SWAP_HOLD } from './game/combat.js';
 import { Weapons, freshArms } from './game/weapons.js';
+import { Wind } from './game/spells613.js';   // (SPELLS-613: the wind gust)
 import { Gadgets } from './game/gadgets.js';
 import { createEnemy, Drone } from './game/enemies.js';
 import { koGone } from './game/death.js';
@@ -105,6 +106,7 @@ import { spawnFlask313 } from './game/flask313.js';   // (FLASK-313: one heart o
 import { SceneSave } from './game/scene323.js';   // (GEN-323: a save never holds half a scene; ?gen323=old)
 import { FACEVIEW612 } from './game/sweep612.js';   // (SUITE-SWEEP-612: FACE-ACT's far faces weighed by the lens; ?faceview612=old)
 import { CONT613C, loadFacing } from './game/px613c.js';   // (PX-613C #9: a load turns him to the heading the chase camera opens on; ?cont613c=old)
+import { installCursor613, CURSOR613 } from './engine/cursor613.js';   // (CURSOR-613: the pointer hides when idle, a gold arrow when shown; ?cursor613=old)
 
 const SAVE_KEY = 'lba3_save_v1'; // (storage key kept stable; the format version lives inside the save)
 const SAVE_VERSION = 6;
@@ -688,9 +690,23 @@ class Game {
     };
     // (TALKRAY-512, camera.js _batchOver: the merged draw batches shown now — what propsNear leaves out —, for the rays a
     //  talk shot's spot is tried by; a walk of the scene, asked once per shot search)
+    // (TALKCUT-613, camera.js: and the merged meshes outside the draw batches too big for propsNear's props — Citadel's
+    //  townMerged, an area's mergeStatic: drawn in the main pass (layer 0; a batched piece is not), opaque, depth-writing,
+    //  wider than FV_PROP_R (1.6 m) round and no wider than a town's cell; nobody's body. `?talkcut613=old`: as before)
     this.camRig.batches = () => {
-      const out = [];
-      const walk = (o) => { if (!o.visible) return; if (o.isMesh && o.userData.drawBatch && !o.userData.shadowProxy) { const m = Array.isArray(o.material) ? o.material[0] : o.material; if (m && m.colorWrite !== false && !(m.transparent && m.opacity < 0.5)) out.push(o); } for (let i = 0; i < o.children.length; i++) walk(o.children[i]); };
+      const out = [], skip = new Set(), ws = new THREE.Vector3();
+      if (TALKCUT613) for (const a of [this.hero, ...this.npcs]) if (a?.rig?.root) skip.add(a.rig.root);
+      const big = (o, g) => { if (!g.boundingSphere) g.computeBoundingSphere(); o.getWorldScale(ws); const R = g.boundingSphere.radius * Math.max(Math.abs(ws.x), Math.abs(ws.y), Math.abs(ws.z)); return R > 1.6 && R < 200; };
+      const walk = (o) => {
+        if (!o.visible || skip.has(o)) return;
+        if (o.isMesh && !o.userData.shadowProxy) {
+          const m = Array.isArray(o.material) ? o.material[0] : o.material, g = o.geometry;
+          const ok = m && m.colorWrite !== false && !(m.transparent && m.opacity < 0.5);
+          if (ok && o.userData.drawBatch) out.push(o);
+          else if (ok && TALKCUT613 && !o.isInstancedMesh && !o.isSkinnedMesh && !o.isBatchedMesh && (o.layers.mask & 1) && m.depthWrite !== false && !m.transparent && o.frustumCulled !== false && g?.attributes?.position?.itemSize === 3 && big(o, g)) out.push(o);
+        }
+        for (let i = 0; i < o.children.length; i++) walk(o.children[i]);
+      };
       walk(this.scene);
       return out;
     };
@@ -709,6 +725,7 @@ class Game {
     this.bolts = new Bolts(this);
     this.ball = new MagicBall(this);
     this.weapons = new Weapons(this);   // the blowgun, the laser pistol, the glove, the lightning (weapons.js)
+    this.wind = new Wind(this);   // (SPELLS-613: the wind gust, spells613.js; weapons.js fire casts it)
     this.gadgets = new Gadgets(this);   // the penguin, protection, the conch, the lantern (its light joins the pool below)
     this.targeting = new Targeting(this);
     this.combatDir = new CombatDirector(this);
@@ -1764,7 +1781,7 @@ class Game {
 
   // a scene change: the ball comes home, shots in the air vanish, nobody may attack straight away
   resetCombat(carry = 'credit') {
-    this.ball?.reset(carry); this.bolts?.clear(); this.weapons?.reset(); this.gadgets?.reset(); this.hero?.combat?.reset(); this.targeting?.release(); this.combatDir?.reset(); this.hitStop = 0;
+    this.ball?.reset(carry); this.bolts?.clear(); this.weapons?.reset(); this.wind?.reset(); this.gadgets?.reset(); this.hero?.combat?.reset(); this.targeting?.release(); this.combatDir?.reset(); this.hitStop = 0;
     this.audio?.cutHeld?.();   // (DRONE-CHARGE: a wind-up's charge left sounding stops with the scene)
   }
 
@@ -2200,6 +2217,7 @@ class Game {
     // (BENCH-613: the benchmark in Settings → Display → Advanced for everyone, the menu's presets; `?bench613=old`: not there)
     if (!BENCH613) document.getElementById('set-bench')?.remove();
     if (AUTO316) document.querySelector('#settings .seg[data-setting="quality"] [data-v="auto"]')?.remove();   // (AUTO-316: no Auto chip on Graphics)
+    installCursor613();   // (CURSOR-613)
     document.addEventListener('click', (e) => {
       const b = e.target.closest('button');
       if (!b) return;
@@ -4446,6 +4464,7 @@ class Game {
     this.gadgets.updateEnemies(dt);   // (each enemy's update; a meca-penguin may stand in for Twinsen)
     this.ball.update(dt);
     this.weapons.update(dt);
+    this.wind.update(dt);
     this.gadgets.update(dt);
     const c = h.combat;
     T.update(dt, c.lastAim || aim, !!(c.throwing || c.holding || c.move));
@@ -4719,7 +4738,8 @@ Promise.all([noBake ? Promise.resolve(false) : loadBake(window.LBA_BAKE_URL || '
 
 // the mouse pointer (the user: "a mouse appears in the game and doesn't go away"): hidden while playing with the
 // keys or a pad, or after it rests 2.5 s; any mouse move brings it straight back (menus, aiming the ball)
-{
+// (CURSOR-613: engine/cursor613.js does this and draws the game's own pointer; this one only under ?cursor613=old)
+if (!CURSOR613) {
   let idle = 0;
   const hide = () => document.body.classList.add('no-cursor');
   const show = () => { document.body.classList.remove('no-cursor'); clearTimeout(idle); idle = setTimeout(hide, 2500); };

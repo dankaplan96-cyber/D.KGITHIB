@@ -48,6 +48,7 @@ import { KeshLife } from './kesh.js';
 import { DesertLife } from './desertlife.js';
 import { ZeelichLife } from './zeelife.js';
 import { Arsenal } from './arsenal.js';
+import { Spells613 } from './spells613.js';   // (SPELLS-613: the spells on the main path, the wind gust; ?spells613=old: none)
 import { Kit2 } from './kit2.js';
 import { Kit2b } from './kit2b.js';
 import { MagicLevels } from './magic.js';
@@ -157,6 +158,7 @@ export class Story {
     this.dlife = new DesertLife(this);   // DESERT-BAR: Desert Island's boards, signs and oasis do something (desertlife.js)
     this.zlife = new ZeelichLife(this);   // Zeelich's street twelve years on: the watch house bakery (zeelife.js)
     this.arsenal = new Arsenal(this);   // weapons and gadgets in the world: stalls, gifts, dark places (arsenal.js)
+    this.sp613 = new Spells613(this);   // SPELLS-613: lightning (ch 4), the ward (ch 6), the wind gust (ch 10) on the main path (spells613.js)
     this.kit2 = new Kit2(this);   // EQUIP-2a: Arthur's pocket set and Bram's pump lance in the world (kit2.js; the tools: tools.js)
     this.kit2b = new Kit2b(this);   // EQUIP-2b: Ilka's singing fork, the Esmer line, the heat flask in the world (kit2b.js; the tools: tools.js)
     this.magic = new MagicLevels(this);   // MAGIC-LEVELS: the story's magic levels, never sold (magic.js)
@@ -236,7 +238,7 @@ export class Story {
     return recast512(list);   // (PEOPLES-512: a few residents of the other planet's peoples, peoples512.js)
   }
   enemyDefs() { return this.chapters.flatMap((c) => c.enemyDefs()); }
-  decorate() { for (const c of this.chapters) c.decorate(); this.n179.decorate(); this.arsenal.decorate(); this.kit2.decorate(); this.kit2b.decorate(); this.citizens.decorate(); this.depth.decorate(); this.interiors.decorate(); this.ferry.decorate(); this.oneplace.decorate(); this.offwall.decorate(); this.tyl.decorate(); this.qc.decorate(); this.lb.decorate(); this.kc.decorate(); this.w4.decorate(); this.w7.decorate(); this.fr.decorate(); this.w8.decorate(); this.bu.decorate(); this.p68.decorate(); }
+  decorate() { for (const c of this.chapters) c.decorate(); this.n179.decorate(); this.arsenal.decorate(); this.sp613.decorate(); this.kit2.decorate(); this.kit2b.decorate(); this.citizens.decorate(); this.depth.decorate(); this.interiors.decorate(); this.ferry.decorate(); this.oneplace.decorate(); this.offwall.decorate(); this.tyl.decorate(); this.qc.decorate(); this.lb.decorate(); this.kc.decorate(); this.w4.decorate(); this.w7.decorate(); this.fr.decorate(); this.w8.decorate(); this.bu.decorate(); this.p68.decorate(); }
 
   // ---- flow
   // (#24, the local agent's ask 26.11: the play time (game.played, s) at each chapter's start, set once and kept in the save,
@@ -289,6 +291,7 @@ export class Story {
     const c = this.cur;
     for (const id of CHAPTER_AREAS[c.key] || []) g.regions?.ensure(id, 'chapter');   // (built already when a scene change led here)
     this.magic.catchUp();   // (MAGIC-LEVELS: a step behind him that he hasn't had — normally none)
+    this.sp613.onChapter();   // (SPELLS-613: a spell of a chapter behind him that he hasn't had — normally none)
     this.noWalk = true;   // (the chapter's scene is set under its card: everyone straight to their places)
     try { this.refreshCast(); } finally { this.noWalk = false; }
     // (the epilogue's card shows only its title)
@@ -353,7 +356,8 @@ export class Story {
       // (LAZY-REGIONS: a place read from an area not built yet — his spot is there — is not known yet: he waits
       //  hidden, and is placed when that area is built: regionBuilt calls this again. Nothing is built here.)
       // (WAVE4: Arthur and Lulu at the pond while their race is on, Arthur at the pier for the ending's signals: wave4.js)
-      let pre = this.w4.placeFirst(n.def.id);
+      let pre = this.sp613.placeFirst(n.def.id, n);   // (SPELLS-613: Ker'aooc in the Hamalayi (6-7), Bersimon at the fortress shelter (10))
+      if (pre === undefined) pre = this.w4.placeFirst(n.def.id);
       if (pre === undefined) pre = this.w7.placeFirst(n.def.id);   // (WAVE7 H-18: Dallan at Lumi's sail with the canvas)
       if (pre !== undefined) p = pre;
       else for (let i = 0; i < this.chapters.length; i++) {
@@ -410,8 +414,8 @@ export class Story {
   }
 
   // ---- routed hooks
-  objective() { return this.cur.objective(); }
-  markers() { const ms = this.cur.markers(); const w = this.wayStar(ms), out = w ? ms.concat(w) : ms; const d = this.df.markers(); return d.length ? out.concat(d) : out; }   // (DINOFLY-206: Baldino in the garden, after the way-star (an optional star never takes it); nothing without the switch)
+  objective() { return this.sp613.objective() ?? this.cur.objective(); }   // (SPELLS-613: its step, while one is open)
+  markers() { const ms = this.sp613.markers() ?? this.cur.markers(); const w = this.wayStar(ms), out = w ? ms.concat(w) : ms; const d = this.df.markers(); return d.length ? out.concat(d) : out; }   // (DINOFLY-206: Baldino in the garden, after the way-star (an optional star never takes it); nothing without the switch)
   // CITADEL-3-9 (the campaign): back on Citadel (or anywhere) while the objective's star is in another region, the map
   // had no star at all; now a star stands on the travel stop here that leads toward it (the ferry, the glider field,
   // the spaceport, a shuttle pad), by the routes open in this chapter. Reads only built regions; nothing is saved.
@@ -468,7 +472,7 @@ export class Story {
     if (kl.length) out.push({ title: t('k_title'), lines: kl });
     const zl = this.zlife.journal();
     if (zl.length) out.push({ title: t('zl_title'), lines: zl });
-    const ar = this.arsenal.journal();
+    const ar = [...this.arsenal.journal(), ...this.sp613.journal()];
     const k2 = [...this.kit2.journal(), ...this.kit2b.journal()];
     if (ar.length || k2.length) out.push({ title: t('a_title'), lines: [...ar, ...k2] });
     const sw = this.sewers.journal();
@@ -520,9 +524,9 @@ export class Story {
     return out;
   }
   canExit(room, to) { return this.isles.canExit(room, to) && this.cur.canExit(room, to); }   // (SPACEPORT-2: Citadel's gate first)
-  interactables(consider, dist) { this.juke.interactables(consider, dist); this.cliffs206.interactables(consider, dist); this.l69.interactables(consider, dist); this.cart.interactables(consider, dist); this.lines.interactables(consider, dist); this.df.interactables(consider, dist); this.dome.interactables(consider, dist); this.ride106.interactables(consider, dist); this.cur.interactables(consider, dist); this.n179.interactables(consider, dist); this.purposes.interactables(consider, dist); this.ipeople.interactables(consider, dist); this.isles.interactables(consider, dist); this.life.interactables(consider, dist); this.workshop.interactables(consider, dist); this.kesh.interactables(consider, dist); this.zlife.interactables(consider, dist); this.arsenal.interactables(consider, dist); this.kit2.interactables(consider, dist); this.kit2b.interactables(consider, dist); this.sewers.interactables(consider, dist); this.hostel.interactables(consider, dist); this.shops.interactables(consider, dist); this.stands.interactables(consider, dist); this.ihomes.interactables(consider, dist); this.hlife.interactables(consider, dist); this.dlife.interactables(consider, dist); this.ulife.interactables(consider, dist); this.islife.interactables(consider, dist); this.depth.interactables(consider, dist); this.ferry.interactables(consider, dist); this.oneplace.interactables(consider, dist); this.offwall.interactables(consider, dist); this.tyl.interactables(consider, dist); this.qc.interactables(consider, dist); this.lb.interactables(consider, dist); this.kc.interactables(consider, dist); this.w4.interactables(consider, dist); this.w7.interactables(consider, dist); this.fr.interactables(consider, dist); this.w8.interactables(consider, dist); this.bu.interactables(consider, dist); esmerInteractables(this.game, consider, dist); }
-  interact(it) { return this.juke.interact(it) || this.cliffs206.interact(it) || this.l69.interact(it) || this.cart.interact(it) || this.lines.interact(it) || this.df.interact(it) || this.dome.interact(it) || this.ride106.interact(it) || this.n179.interact(it) || this.bu.interact(it) || esmerInteract(this.game, it) || this.kc.interact(it) || this.lb.interact(it) || this.w4.interact(it) || this.w7.interact(it) || this.fr.interact(it) || this.w8.interact(it) || this.ferry.interact(it) || this.oneplace.interact(it) || this.offwall.interact(it) || this.tyl.interact(it) || this.qc.interact(it) || this.depth.interact(it) || this.shops.interact(it) || this.cur.interact(it) || this.purposes.interact(it) || this.ipeople.interact(it) || this.isles.interact(it) || this.life.interact(it) || this.workshop.interact(it) || this.kesh.interact(it) || this.zlife.interact(it) || this.arsenal.interact(it) || this.kit2.interact(it) || this.kit2b.interact(it) || this.sewers.interact(it) || this.hostel.interact(it) || this.stands.interact(it) || this.hlife.interact(it) || this.dlife.interact(it) || this.ulife.interact(it) || this.islife.interact(it) || this.ihomes.interact(it) || this.chapters[0].baseInteract(it); }
-  talk(npc) { if (!this.df.talkFirst(npc) && !this.n179.talkFirst(npc) && !this.ferry.talkFirst(npc) && !this.oneplace.talkFirst(npc) && !this.offwall.talkFirst(npc) && !this.tyl.talkFirst(npc) && !this.qc.talkFirst(npc) && !this.lb.talkFirst(npc) && !this.w7.talkFirst(npc) && !this.w4.talkFirst(npc) && !this.fr.talkFirst(npc) && !this.kc.talkFirst(npc) && !this.depth.talkFirst(npc) && !this.w8.talkFirst(npc) && !this.bu.talkFirst(npc) && !this.p68.talkFirst(npc)) this.talkRest(npc); }
+  interactables(consider, dist) { this.sp613.interactables(consider, dist); this.juke.interactables(consider, dist); this.cliffs206.interactables(consider, dist); this.l69.interactables(consider, dist); this.cart.interactables(consider, dist); this.lines.interactables(consider, dist); this.df.interactables(consider, dist); this.dome.interactables(consider, dist); this.ride106.interactables(consider, dist); this.cur.interactables(consider, dist); this.n179.interactables(consider, dist); this.purposes.interactables(consider, dist); this.ipeople.interactables(consider, dist); this.isles.interactables(consider, dist); this.life.interactables(consider, dist); this.workshop.interactables(consider, dist); this.kesh.interactables(consider, dist); this.zlife.interactables(consider, dist); this.arsenal.interactables(consider, dist); this.kit2.interactables(consider, dist); this.kit2b.interactables(consider, dist); this.sewers.interactables(consider, dist); this.hostel.interactables(consider, dist); this.shops.interactables(consider, dist); this.stands.interactables(consider, dist); this.ihomes.interactables(consider, dist); this.hlife.interactables(consider, dist); this.dlife.interactables(consider, dist); this.ulife.interactables(consider, dist); this.islife.interactables(consider, dist); this.depth.interactables(consider, dist); this.ferry.interactables(consider, dist); this.oneplace.interactables(consider, dist); this.offwall.interactables(consider, dist); this.tyl.interactables(consider, dist); this.qc.interactables(consider, dist); this.lb.interactables(consider, dist); this.kc.interactables(consider, dist); this.w4.interactables(consider, dist); this.w7.interactables(consider, dist); this.fr.interactables(consider, dist); this.w8.interactables(consider, dist); this.bu.interactables(consider, dist); esmerInteractables(this.game, consider, dist); }
+  interact(it) { return this.sp613.interact(it) || this.juke.interact(it) || this.cliffs206.interact(it) || this.l69.interact(it) || this.cart.interact(it) || this.lines.interact(it) || this.df.interact(it) || this.dome.interact(it) || this.ride106.interact(it) || this.n179.interact(it) || this.bu.interact(it) || esmerInteract(this.game, it) || this.kc.interact(it) || this.lb.interact(it) || this.w4.interact(it) || this.w7.interact(it) || this.fr.interact(it) || this.w8.interact(it) || this.ferry.interact(it) || this.oneplace.interact(it) || this.offwall.interact(it) || this.tyl.interact(it) || this.qc.interact(it) || this.depth.interact(it) || this.shops.interact(it) || this.cur.interact(it) || this.purposes.interact(it) || this.ipeople.interact(it) || this.isles.interact(it) || this.life.interact(it) || this.workshop.interact(it) || this.kesh.interact(it) || this.zlife.interact(it) || this.arsenal.interact(it) || this.kit2.interact(it) || this.kit2b.interact(it) || this.sewers.interact(it) || this.hostel.interact(it) || this.stands.interact(it) || this.hlife.interact(it) || this.dlife.interact(it) || this.ulife.interact(it) || this.islife.interact(it) || this.ihomes.interact(it) || this.chapters[0].baseInteract(it); }
+  talk(npc) { if (!this.sp613.talkFirst(npc) && !this.df.talkFirst(npc) && !this.n179.talkFirst(npc) && !this.ferry.talkFirst(npc) && !this.oneplace.talkFirst(npc) && !this.offwall.talkFirst(npc) && !this.tyl.talkFirst(npc) && !this.qc.talkFirst(npc) && !this.lb.talkFirst(npc) && !this.w7.talkFirst(npc) && !this.w4.talkFirst(npc) && !this.fr.talkFirst(npc) && !this.kc.talkFirst(npc) && !this.depth.talkFirst(npc) && !this.w8.talkFirst(npc) && !this.bu.talkFirst(npc) && !this.p68.talkFirst(npc)) this.talkRest(npc); }
   // (the talk chain without depth.js: depth.js's hooks add their lines after a person's own, Depth.after; a chapter's own
   //  talkFirst, where it has one, before the town's stories: CAMPAIGN-6's lane in chapter 8)
   talkRest(npc) { if (this.cur.talkFirst?.(npc) || this.shops.talkFirst(npc) || this.stands.talkFirst(npc) || this.ihomes.talkFirst(npc) || this.hlife.talkFirst(npc) || this.ulife.talkFirst(npc) || this.islife.talkFirst(npc) || this.purposes.talkFirst(npc) || this.ipeople.talkFirst(npc) || this.citizens.talkFirst(npc) || this.kit2b.talkFirst(npc) || this.life.talkFirst(npc) || this.workshop.talkFirst(npc) || this.kesh.talkFirst(npc) || this.zlife.talkFirst(npc) || this.arsenal.talkFirst(npc) || this.kit2.talkFirst(npc) || this.sewers.talkFirst(npc) || this.hostel.talkFirst(npc) || this.magic.talkFirst(npc)) return true; if (!this.cur.talk(npc) && !this.chapters.find((c) => c.key === 'survey')?.talkLater?.(npc) && !this.life.talk(npc)) this.chapters[0].baseTalk(npc); return true; }   // (EXP-3: Ballastra's people on a return visit)
@@ -570,7 +574,7 @@ export class Story {
     //  hook with END-RESUME, so only one of them leads on)
     if (this.endCheck && this.f.gen323_open) { this.endCheck = false; delete this.f.gen323_open; if (!this.game.trans) { this.game.startTransition(() => this.nextChapter(), this.nextAreas()); return; } }
     if (this.endCheck) { this.endCheck = false; const c = this.cur; if (c?.endSaved() && !this.game.cine && !this.game.cutscene) { c.resumeEnd(); return; } }
-    this.dome.update(dt); this.citadelGlider(); this.isles.portLook(); this.stepMoves(dt); this.l69.update(dt); this.cur.update(dt); this._dt?.ambient(dt); this.depot?.update(dt); this.life.update(dt); this.interiors.update(dt); this.workshop.update(dt); this.kesh.update(dt); this.zlife.update(dt); this.arsenal.update(dt); this.kit2.update(dt); this.kit2b.update(dt); this.sewers.update(dt); this.shops.update(dt); this.ipeople.update(dt); this.citizens.update(dt); this.hlife.update(dt); this.ulife.update(dt); this.depth.update(dt); this.ferry.update(dt); this.oneplace.update(dt); this.offwall.update(dt); this.tyl.update(dt); this.qc.update(dt); this.lb.update(dt); this.kc.update(dt); this.w4.update(dt); this.w7.update(dt); this.fr.update(dt); this.w8.update(dt); this.n179.update(dt); this.bu.update(dt); this.p68.update(dt); this.cliffs206.update(dt); }
+    this.dome.update(dt); this.citadelGlider(); this.isles.portLook(); this.stepMoves(dt); this.l69.update(dt); this.cur.update(dt); this._dt?.ambient(dt); this.depot?.update(dt); this.life.update(dt); this.interiors.update(dt); this.workshop.update(dt); this.kesh.update(dt); this.zlife.update(dt); this.arsenal.update(dt); this.sp613.update(dt); this.kit2.update(dt); this.kit2b.update(dt); this.sewers.update(dt); this.shops.update(dt); this.ipeople.update(dt); this.citizens.update(dt); this.hlife.update(dt); this.ulife.update(dt); this.depth.update(dt); this.ferry.update(dt); this.oneplace.update(dt); this.offwall.update(dt); this.tyl.update(dt); this.qc.update(dt); this.lb.update(dt); this.kc.update(dt); this.w4.update(dt); this.w7.update(dt); this.fr.update(dt); this.w8.update(dt); this.n179.update(dt); this.bu.update(dt); this.p68.update(dt); this.cliffs206.update(dt); }
   onEnterRoom(id) { this.cur.onEnterRoom(id); this.sewers.onEnterRoom(id); this.hostel.onEnterRoom(id); this.oneplace.onEnterRoom(id); this.lb.onEnterRoom(id); this.w4.onEnterRoom(id); this.kc.onEnterRoom(id); }   // (SEWERS-1: arrivals by the other ways)
   onExitRoom(id) { this.cur.onExitRoom(id); this.sewers.onExitRoom(id); this.lb.onExitRoom(id); this.w4.onExitRoom(id); }   // (SEWER-LIFT: up the shaft onto the deck)
   applyFlags() {
@@ -608,6 +612,7 @@ export class Story {
     this.fr.applyFlags();
     this.kc.applyFlags();
     this.magic.catchUp();   // (MAGIC-LEVELS: a save from before: the levels its chapter has given; never lowered)
+    this.sp613.applyFlags();   // (SPELLS-613: a save past a spell's chapter has the spell)
     this.noWalk = true;   // (a load: everyone on their places)
     try { this.refreshCast(); } finally { this.noWalk = false; }
   }
@@ -680,5 +685,5 @@ export class Story {
   }
   afterEnding() { this.cur.afterEnding?.(); }
   // LAZY-REGIONS: after an area's build (src/main.js regionBuilt): what each part of the story keeps on it
-  regionBuilt(ids) { for (const c of [...this.chapters, this.workshop, this.kesh, this.zlife, this.arsenal, this.kit2, this.kit2b, this.sewers, this.hostel, this.purposes, this.ipeople, this.ihomes, this.hlife, this.ulife, this.depth, this.ferry, this.oneplace, this.offwall, this.tyl, this.qc, this.lb, this.w4, this.w7, this.kc, this.fr, this.w8, this.n179, this.bu, this.p68]) c.regionBuilt?.(ids); }
+  regionBuilt(ids) { for (const c of [...this.chapters, this.workshop, this.kesh, this.zlife, this.arsenal, this.sp613, this.kit2, this.kit2b, this.sewers, this.hostel, this.purposes, this.ipeople, this.ihomes, this.hlife, this.ulife, this.depth, this.ferry, this.oneplace, this.offwall, this.tyl, this.qc, this.lb, this.w4, this.w7, this.kc, this.fr, this.w8, this.n179, this.bu, this.p68]) c.regionBuilt?.(ids); }
 }

@@ -11,6 +11,19 @@
 export const setup = () => {
   window.TH = () => game.story.chapters.find((c) => c.key === 'throttle');
   window.use = (p, kind) => { const r = P.use(p.x, p.z, { kind, near: 0.7 }); for (let i = 0; i < 12; i++) game.step(0.1); P.settle(); return r.r; };
+  // SPELLS-613 (story/spells613.js; ?spells613=old: skipped): at the fortress shelter Bersimon teaches the gust; the
+  // straw blown out and the vent fan blown into from its face, by input (the swap key to the gust, the attack key)
+  window.SP613_GUST = () => {
+    const G = game, f = G.flags, h = G.hero, sp = G.story.sp613; if (!sp?.on) return { r: 'skipped' };
+    const F = sp.fort; if (!F) return { r: 'no shelter props', fail: 'fort' };
+    if (!f.sp_c10learn) { P.talk('gilbert', { run: true }); P.settle(); for (let i = 0; i < 30; i++) G.step(0.1); P.settle(); }
+    const inHand = () => { for (let k = 0; k < 12 && h.combat.weapon !== 'wind'; k++) P.tap('KeyR', 0.15); return h.combat.weapon === 'wind'; };
+    const blow = (x, z, tx, tz, flag) => { for (let k = 0; k < 4 && !f[flag]; k++) { P.go(x, z, { tol: 0.5, maxT: 60 }); P.settle(); inHand(); P.face(tx, tz); P.tap('KeyK', 0.05); G.step(1.2); P.settle(); } return !!f[flag]; };
+    const fire = blow(F.fireAt.x + Math.sin(0.3) * 3.2, F.fireAt.z + Math.cos(0.3) * 3.2, F.fireAt.x, F.fireAt.z, 'sp_c10fire');
+    const S = G.wind.site('c10fan'), fan = S ? blow(S.x + S.face.x * 3.4, S.z + S.face.z * 3.4, S.x, S.z, 'sp_c10fan') : !!f.sp_c10fan;
+    for (let i = 0; i < 20; i++) G.step(0.1); P.settle();
+    return { learn: !!f.sp_c10learn, fire, fan, done: !!f.sp_c10done, fail: f.sp_c10done ? null : 'gust' };
+  };
 };
 export const steps = [
   ['continue', () => { P.settle(); return { chapter: game.flags.chapterKey, room: P.here(), fail: game.flags.chapterKey === 'throttle' ? null : 'not chapter 10' }; }],
@@ -27,6 +40,7 @@ export const steps = [
     for (let i = 0; i < 40; i++) G.step(0.1); P.settle();
     return { tries, steady: !!G.flags.og_steady, fail: G.flags.og_steady ? null : 'bleeds' };
   }],
+  ['out to the fortress shelter: Bersimon\'s gust, the straw and the fan (SPELLS-613)', () => { P.exitTo('valves-out'); P.exitTo('outdoor-office'); P.go(-33.3, -36.4, { tol: 1.2, run: true }); P.settle(); return SP613_GUST(); }],
   ['out to the fortress shelter: Gilbert, Zoé on the relay', () => {
     P.exitTo('valves-out'); P.exitTo('outdoor-office'); P.go(-33.3, -36.4, { tol: 1.2, run: true });
     const r = P.talk('gilbert', { run: true }); P.settle(); for (let i = 0; i < 40; i++) game.step(0.1); P.settle();

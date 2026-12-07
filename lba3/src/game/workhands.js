@@ -43,6 +43,19 @@ const ACTS = {
 };
 export const WORK_ACTS = Object.keys(ACTS);
 const DROP = 0.75, RISE = 0.45;   // m: a top this much lower / higher than the pose's hands is not what they work at
+// GAR-613 (the user, 7.12: Garrick, a Quetch whose snout reaches 0.7 m past his head bone, "this is weird": bent over
+// the lane's drinking fountain his snout went into its basin; kneeling at the square's bed his face was in the tulips).
+// The chest's bend that brings the hands to the thing (LEANS: up to 0.85 rad) brings the head down with it, and a long
+// snout, a beak, a Grobo's trunk or a hat's brim went into what the hands work at. Standing farther off does not help:
+// the hands then need more bend, and the head comes down as far (the stops' stand-off is unchanged, and so is the
+// hands' reach). The head is lifted instead, as a worker bent over a job looks up along it: once the hands' place is
+// found, the least lift of the neck and the head (LIFTS) that takes every point of the head out of what is drawn there
+// is kept with it and comes in with the bend (headGuard) — never more than holds the face a little above level (UP_MAX),
+// and none at all for a graze within the skin (GRAZE) or where no such lift clears (it would pass the head through
+// worse on its way up; a step closer was tried too and left it deeper still). A held can or bucket hangs from the hand,
+// its body kept off the face (aim, hang).
+// ?gar613=old: as before
+export const GAR613 = typeof location === 'undefined' || !/[?&]gar613=old\b/.test(location.search);
 const _v = new THREE.Vector3(), _n = new THREE.Vector3(), _f = new THREE.Vector3(), _pR = new THREE.Vector3(), _pL = new THREE.Vector3(), _nR = new THREE.Vector3(), _nL = new THREE.Vector3();
 const DOWN = new THREE.Vector3(0, -1, 0), _T = { palm: _v, fingers: _f, normal: _n };
 
@@ -194,10 +207,120 @@ function topAt(spec, x, z, natY, feetY, sc) {
 }
 const palms = (j) => { j.armR.hand.localToWorld(_pR.copy(PALM)); j.armL.hand.localToWorld(_pL.set(-PALM.x, PALM.y, PALM.z)); };
 // one palm's place for this frame, from where the pose has it now (the action's own movement goes on, along the surface)
-function aim(P, h, nat, fx, fz, dip) {
+// (GAR-613: hang, for the right hand at a face holding a thing that hangs — a can, a bucket: { hd: its half-depth, h: its
+//  height } — the hand holds it by its handle, palm down, as far back from the face as keeps the thing's body off it
+//  (h.prof: the face's distance under the palm), not pressed flat to the face with the thing upside down above it)
+function aim(P, h, nat, fx, fz, dip, hang = null) {
   if (P.kind === 'top') { _v.set(nat.x + h.dx, h.y + 0.004 - dip, nat.z + h.dz); _f.set(fx, -0.18, fz); _n.copy(DOWN); return; }
-  const x = nat.x + h.dx, z = nat.z + h.dz, k = (h.px - x) * fx + (h.pz - z) * fz - 0.004;
+  const x = nat.x + h.dx, z = nat.z + h.dz;
+  let k = (h.px - x) * fx + (h.pz - z) * fz - 0.004;
+  if (hang && h.prof) {
+    let back = hang.hd + 0.012;
+    for (let i = 0; i < PROF.length; i++) if (PROF[i] <= hang.h + 0.02) back = Math.max(back, hang.hd + 0.012 - h.prof[i]);
+    k -= Math.min(0.3, back);
+    _v.set(x + fx * k, nat.y + h.dy + 0.02, z + fz * k); _n.copy(DOWN); _f.set(fx, -0.1, fz);
+    return;
+  }
   _v.set(x + fx * k, nat.y + h.dy, z + fz * k); _n.set(fx, 0, fz); _f.set(fx * 0.2, 1, fz * 0.2);
+}
+// (GAR-613: the depths under a face's palm where a held thing's body would hang, m below the palm)
+const PROF = [0.03, 0.1, 0.17, 0.24, 0.31, 0.38, 0.45];
+// how far before (+) or into (-) the palm's place the first face lies at each depth of PROF, along the facing (9: none)
+function profile(h, nat, px, pz, fx, fz) {
+  const x = nat.x + h.dx, z = nat.z + h.dz, k = (h.px - x) * fx + (h.pz - z) * fz;
+  const ax = x + fx * k, az = z + fz * k, y = nat.y + h.dy;
+  const b = Math.max(0.15, (ax - px) * fx + (az - pz) * fz - 0.1);
+  return PROF.map((d) => { const t = ray(ax - fx * b, y - d, az - fz * b, ax + fx * 0.3, y - d, az + fz * 0.3); return t > 1 ? 9 : +(-b + (b + 0.3) * t).toFixed(3); });
+}
+
+// ── GAR-613: the head's outermost points — 14 ways round (its tip, its crown, its chin, a brim) for each bone of it (the
+// head, a Grobo's trunk), in the bone's own space: from the skinned body's vertices weighted to it. Found once a person
+// (a body of rigid parts: none, it is not lifted)
+const HEADB = /^(head|trunk\d)$/;
+const DIRS = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
+for (const a of [1, -1]) for (const b of [1, -1]) for (const c of [1, -1]) DIRS.push([a / Math.sqrt(3), b / Math.sqrt(3), c / Math.sqrt(3)]);
+const _hv = new THREE.Vector3(), _ho = new THREE.Vector3(), _hm = new THREE.Matrix4(), SPREAD = 40;
+function headPts(rig) {
+  if (rig._hp613 !== undefined) return rig._hp613;
+  const m = rig.mesh, out = [];
+  if (m?.isSkinnedMesh && m.skeleton && m.geometry?.attributes?.skinIndex) {
+    m.updateMatrixWorld(true); m.skeleton.update();
+    const B = m.skeleton.bones, P = m.geometry.attributes.position, SI = m.geometry.attributes.skinIndex, SW = m.geometry.attributes.skinWeight;
+    for (let bi = 0; bi < B.length; bi++) {
+      if (!HEADB.test(B[bi].name)) continue;
+      const best = DIRS.map(() => ({ s: -Infinity, p: null }));
+      _hm.copy(B[bi].matrixWorld).invert();
+      for (let i = 0; i < P.count; i++) {
+        let w = 0; for (let k = 0; k < 4; k++) if (SI.getComponent(i, k) === bi) w += SW.getComponent(i, k);
+        if (w < 0.9) continue;
+        _hv.fromBufferAttribute(P, i); m.applyBoneTransform(i, _hv); _hv.applyMatrix4(m.matrixWorld).applyMatrix4(_hm);
+        for (let d = 0; d < DIRS.length; d++) { const D = DIRS[d], s = _hv.x * D[0] + _hv.y * D[1] + _hv.z * D[2]; if (s > best[d].s) { best[d].s = s; best[d].p = (best[d].p || new THREE.Vector3()).copy(_hv); } }
+      }
+      for (const q of best) if (q.p && !out.some((o) => o.b === B[bi] && o.p.distanceToSquared(q.p) < 1e-6)) out.push({ b: B[bi], p: q.p });
+      // (and its outer part all along — a snout's sides and its underside, not only its tip: SPREAD points of it, the
+      //  vertices further from the bone than half its reach, taken evenly)
+      let far = 0; for (const q of best) if (q.p) far = Math.max(far, q.p.length());
+      const sel = [];
+      for (let i = 0; i < P.count; i++) {
+        let w = 0; for (let k = 0; k < 4; k++) if (SI.getComponent(i, k) === bi) w += SW.getComponent(i, k);
+        if (w < 0.9) continue;
+        _hv.fromBufferAttribute(P, i); m.applyBoneTransform(i, _hv); _hv.applyMatrix4(m.matrixWorld).applyMatrix4(_hm);
+        if (_hv.length() > far * 0.5) sel.push(_hv.clone());
+      }
+      const st = Math.max(1, sel.length / SPREAD);
+      for (let k = 0; k < sel.length; k += st) out.push({ b: B[bi], p: sel[Math.floor(k)] });
+    }
+  }
+  rig._hp613 = out.length ? out : null;
+  return rig._hp613;
+}
+// the deepest a point of the head lies past what is gathered here: on its way out from the head bone (5 cm more: the
+// pose's own small movement, the skin round the point), and level from it back to the body's own line (a snout down
+// in a well's shaft or among a bed's flowers crosses nothing on its way out, but is behind the rim, the flower heads)
+function headPast(rig, pts) {
+  _ho.setFromMatrixPosition(rig.j.head.matrixWorld);
+  const r = rig.root.position, y = rig.root.rotation.y, fx = Math.sin(y), fz = Math.cos(y);
+  let worst = 0;
+  for (let i = 0; i < pts.length; i++) {
+    const q = pts[i]; _hv.copy(q.p).applyMatrix4(q.b.matrixWorld);
+    const L = _ho.distanceTo(_hv); if (L < 1e-3) continue;
+    const k = (L + 0.05) / L, t = ray(_ho.x, _ho.y, _ho.z, _ho.x + (_hv.x - _ho.x) * k, _ho.y + (_hv.y - _ho.y) * k, _ho.z + (_hv.z - _ho.z) * k);
+    if (t <= 1) worst = Math.max(worst, (L + 0.05) * (1 - t));
+    const f = (_hv.x - r.x) * fx + (_hv.z - r.z) * fz;
+    if (f > 0.05) { const b = ray(_hv.x + fx * 0.05, _hv.y, _hv.z + fz * 0.05, _hv.x - fx * f, _hv.y, _hv.z - fz * f); if (b <= 1) worst = Math.max(worst, (f + 0.05) * b); }
+  }
+  return worst;
+}
+const LIFTS = [0, 0.15, 0.3, 0.45, 0.6, 0.75, 0.9, 1.05, 1.2, 1.35];   // rad: the neck and the head turned up together (NECK of it the neck's; the last: a head held level over a job bent right down to)
+const NECK = 0.4, LIFT_MORE = 0.12, UP_MAX = 0.25, GRAZE = 0.06;
+export const liftStats = { n: 0, lifted: 0, unclear: 0, ms: 0, worstMs: 0 };   // (ms: liftFor's own time, headPts' first gathering included)
+// the least lift that keeps the head out of what is drawn, with the chest bent `lean` more (the plan's). Never more than
+// brings the face UP_MAX above level (the pose's own bend of the chest, the neck and the head, and the lean: a head held
+// level over the job, not thrown back to stare at the sky); none of those clears: none at all (a lift that does not clear
+// can leave the head deeper on its way up than it was)
+function liftFor(rig, lean) {
+  const t0ms = performance.now(), r = liftFor1(rig, lean), ms = performance.now() - t0ms;
+  liftStats.ms += ms; if (ms > liftStats.worstMs) liftStats.worstMs = ms;
+  return r;
+}
+function liftFor1(rig, lean) {
+  const j = rig.j, pts = headPts(rig);
+  if (!pts || !j.neck || !j.head || !j.torso) return 0;
+  const t0 = j.torso.rotation.x, n0 = j.neck.rotation.x, h0 = j.head.rotation.x;
+  const cap = Math.max(0, t0 + lean + n0 + h0 + UP_MAX);
+  j.torso.rotation.x = t0 + lean;
+  let best = -1;
+  for (const u of LIFTS) {
+    if (u > cap + 1e-6) break;
+    j.neck.rotation.x = n0 - u * NECK; j.head.rotation.x = h0 - u * (1 - NECK); j.torso.updateMatrixWorld(true);
+    const d = headPast(rig, pts);
+    if (d <= 0.005 || (!u && d <= GRAZE)) { best = u; break; }   // (a graze within the skin's 5 cm: a face is not turned for it)
+  }
+  j.torso.rotation.x = t0; j.neck.rotation.x = n0; j.head.rotation.x = h0; j.torso.updateMatrixWorld(true);
+  liftStats.n++; if (best > 0) liftStats.lifted++; if (best < 0) liftStats.unclear++;
+  // (a lift that just clears is a hair's breadth from not clearing: the head's own small movement would put it back
+  //  in; a little more, within the cap)
+  return best > 0 ? Math.min(LIFTS[LIFTS.length - 1], cap, best + LIFT_MORE) : 0;
 }
 const LEANS = [0, 0.2, 0.4, 0.64, 0.85];        // rad more bend of the chest: the least that reaches (the last: bent right over a low crate)
 const FWD = [0, 0.1, -0.1, 0.2, -0.2, 0.3, 0.4];   // m along the facing from where the pose has the palms
@@ -244,7 +367,7 @@ function plan(rig, spec, S, feetY, sc, fx, fz) {
       let worst = 0; _try.length = 0;
       for (const side of spec.hands) { aim(P, P[side], side === 'R' ? _nR : _nL, fx, fz, spec.dip || 0); worst = Math.max(worst, solveHand(j['arm' + side], side, _T, 1, _try)); }
       restoreJoints(_try);
-      if (worst < 0.02) got = { kind, lean, R: P.R, L: P.L };
+      if (worst < 0.02) { got = { kind, lean, R: P.R, L: P.L }; if (GAR613 && kind === 'face' && P.R) P.R.prof = profile(P.R, _nR, px, pz, fx, fz); }
     }
     restoreJoints(_tmp); j.torso.updateMatrixWorld(true);
   }
@@ -295,7 +418,11 @@ function touch(g, a, rig, dt) {
   if (fresh) {
     S.key = key; S.w = 0;
     let P = known();
-    if (P === undefined) { look(); P = plan(rig, spec, S, p.y, sc, fx, fz); S.plans.set(key, P); }
+    if (P === undefined) {
+      look(); P = plan(rig, spec, S, p.y, sc, fx, fz);
+      if (P && GAR613) P.lift = liftFor(rig, P.lean);   // (GAR-613: the head kept out of the thing)
+      S.plans.set(key, P);
+    }
     S.P = P;
     // nothing there, or out of reach: the hands do not work on the air — the person stands
     if (!P) { rig.standFor = rig.anim; S.key = ''; }
@@ -308,7 +435,8 @@ function touch(g, a, rig, dt) {
   const store = rig._ov || (rig._ov = []);
   if (P.lean) { store.push([j.torso, j.torso.rotation.x, j.torso.rotation.y, j.torso.rotation.z]); j.torso.rotation.x += P.lean * w; j.torso.updateMatrixWorld(true); }
   palms(j);
-  for (const side of spec.hands) { aim(P, P[side], side === 'R' ? _pR : _pL, fx, fz, spec.dip || 0); solveHand(j['arm' + side], side, _T, w, store); }
+  const H = GAR613 && a._h613, hang = H?.name && H.mesh?.visible && H.hang ? H.hang : null;   // (GAR-613: a can or a bucket in the right hand)
+  for (const side of spec.hands) { aim(P, P[side], side === 'R' ? _pR : _pL, fx, fz, spec.dip || 0, side === 'R' ? hang : null); solveHand(j['arm' + side], side, _T, w, store); }
 }
 
 // Where to stand to work at what a stop faces: the stop moved along its own facing until what stands there is an arm's
@@ -414,9 +542,49 @@ export const AIR_STOPS = new Set([
 ]);
 export const standsAt = (who, stop) => AIR_STOPS.has(who + '@' + stop);
 
+// GAR-613: the head's own layer, over the hands' (and over a hand held out to a heat post, which the hands' layer leaves
+// be): the neck and the head turned up by `u`. With the hands' plan (liftFor at the plan's full bend), it comes in with
+// the chest's bend, never behind it (the bend's weight S.w; a little ahead), and eases out at HEAD_K a second when the
+// work ends or is stood down (not dropped). A hand held out (no plan): what the pose has now asks for, looked at every
+// HEAD_DT s while it settles. Nothing for a person not seen (the rig's own rule)
+const HEAD_DT = 0.12, HEAD_K = 10;
+function headGuard(g, a, rig, dt) {
+  const j = rig.j;
+  if (!j?.neck || !j.head || !j.torso) return;
+  const H = a._hg || (a._hg = { u: 0, aim: 0, t: 0 });
+  const anim = rig.anim, seen = rig.root.visible && (rig.lodN | 0) <= 1;
+  const work = seen && (ACTS[anim] || (anim === 'reach' && rig.handsFree)) && rig.standFor !== anim;
+  let aim = 0, floor = 0;
+  if (work) {
+    const S = a._wh, P = S && S.P && !rig.handsFree ? S.P : null;
+    if (P) { aim = P.lift || 0; floor = aim * Math.min(1, S.w * 1.6); }
+    else if (rig.handsFree) {
+      if (rig.actionT < 1.2 && (H.t -= dt) <= 0) {
+        H.t = HEAD_DT;
+        rig.root.updateMatrixWorld(true);
+        const h = _ho.setFromMatrixPosition(j.head.matrixWorld);
+        gather(g, a, 'h|' + anim + '|' + Math.round(h.x * 10) + '|' + Math.round(h.y * 10) + '|' + Math.round(h.z * 10), h.x, h.y, h.z);
+        H.aim = liftFor(rig, 0);
+      }
+      aim = H.aim;
+    }
+  }
+  if (!work || !rig.handsFree) H.t = 0;
+  H.u += (aim - H.u) * Math.min(1, dt * HEAD_K);
+  if (H.u < floor) H.u = floor;
+  // (never more than holds the face UP_MAX above level for the bend the pose has NOW: the bend goes in a frame when the
+  //  work ends — a talk, the walk on — and a lift eased out after it would throw the head back for a few frames)
+  const cap = Math.max(0, j.torso.rotation.x + j.neck.rotation.x + j.head.rotation.x + UP_MAX);
+  if (H.u > cap) H.u = cap;
+  if (H.u < 0.002) { H.u = 0; return; }
+  const store = rig._ov || (rig._ov = []);
+  store.push([j.neck, j.neck.rotation.x, j.neck.rotation.y, j.neck.rotation.z], [j.head, j.head.rotation.x, j.head.rotation.y, j.head.rotation.z]);
+  j.neck.rotation.x -= H.u * NECK; j.head.rotation.x -= H.u * (1 - NECK); j.neck.updateMatrixWorld(true);
+}
+
 // set on a person's rig (NPC's constructor)
 export function workHands(game, actor) {
   if (!actor.rig?.j?.armR?.hand) return;
   actor.rig._ov = actor.rig._ov || [];
-  actor.rig.contact = (rig, dt) => { touch(game, actor, rig, dt); hand613(actor, rig); };   // (ORDER-134: the work pose's prop in the right hand: props613.js)
+  actor.rig.contact = (rig, dt) => { touch(game, actor, rig, dt); if (GAR613) headGuard(game, actor, rig, dt); hand613(actor, rig); };   // (ORDER-134: the work pose's prop in the right hand: props613.js)
 }

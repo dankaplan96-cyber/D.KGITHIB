@@ -184,7 +184,7 @@ export const ISLE_PEOPLE = {
       ord: [at('ca_a', -29.3, -31.3, 'put', [5, 7], { carry: 'crate', d: 1.0 }), at('ca_b', -14.8, -23.3, 'put', [5, 7], { carry: null, d: 1.0 }), at('ca_barrel', -24.3, -30.8, 'dip', [5, 7], { d: 0.9 })],
     } },
     { id: 'ug_gauge', char: 'zmole2_b', tint: '#eef8ff', color: '#a0c8e0', speed: 0.8, rounds: {
-      ord: [at('ga_holder', -24, -41, 'stand', [10, 14], { d: 3.2, gest: ['nod'] }), at('ga_holder2', -12.5, -33, 'draw', [10, 14], { d: 3.2, dir: 0 }), at('ga_crates', -18.3, -41.8, 'stand', [5, 7], { d: 1.0 })],
+      ord: [at('ga_holder', -24, -41, 'stand', [10, 14], { d: 3.2, gest: ['nod'] }), at('ga_holder2', -12.5, -33, 'draw', [10, 14], { d: 3.2, dir: 0, hold: null }), at('ga_crates', -18.3, -41.8, 'stand', [5, 7], { d: 1.0 })],
     } },
   ] },
   // ---------------------------------------------------------------- the Platform: the Wannies' village and mine (spots: zislands.js R.wannie.npcSpots)
@@ -217,7 +217,7 @@ export const ISLE_PEOPLE = {
       ord: [at('cr_dock', 9.4, 3.3, 'tend', [14, 20], { d: 2.0, dir: 0 }), at('cr_crates', 7.6, 14.6, 'stand', [6, 9], { d: 1.2 })],
     } },
     { id: 'ld_load1', char: 'oku', tint: '#fff4e8', color: '#e8c0a0', speed: 0.95, rounds: {
-      ord: [at('l1_a', 7.6, 14.6, 'put', [4, 6], { carry: 'crate', d: 1.0 }), at('l1_b', -2.4, 16.1, 'draw', [4, 6], { carry: null, d: 1.0 }), at('l1_rest', 3.6, 14.6, 'stand', [5, 7], { d: 1.4 })],
+      ord: [at('l1_a', 7.6, 14.6, 'put', [4, 6], { carry: 'crate', d: 1.0 }), at('l1_b', -2.4, 16.1, 'draw', [4, 6], { carry: null, d: 1.0, hold: null }), at('l1_rest', 3.6, 14.6, 'stand', [5, 7], { d: 1.4 })],
     } },
     { id: 'ld_load2', char: 'zbee1_b', tint: '#fff0f0', color: '#f0a8a8', speed: 1.05, start: 1, rounds: {
       ord: [at('l2_a', 3.6, 14.6, 'put', [4, 6], { carry: 'crate', d: 1.0 }), at('l2_b', -11.9, 13.6, 'put', [4, 6], { carry: null, d: 1.0 })],
@@ -265,7 +265,7 @@ function resolveStop(game, R, s, o, avoid) {
   if (s.stall) { let best = null; for (const it of R.items || []) if (it.kind === 'stall') { const d = Math.hypot(it.x - ax, it.z - az); if (d < 6 && (!best || d < best.d)) best = { it, d }; } if (best) { ax = best.it.x; az = best.it.z; s = { ...s, ry: best.it.ry, face: s.face === s.ry ? best.it.ry : best.it.ry + PI }; } }
   const ok = (x, z) => nav.walkable(x, z) && avoid.every((q) => Math.hypot(q.x - x, q.z - z) > q.r);
   const out = { id: s.id, act: s.act, dur: s.dur };
-  for (const k of ['carry', 'gest', 'pair', 'mate']) if (s[k] !== undefined) out[k] = s[k];
+  for (const k of ['carry', 'gest', 'pair', 'mate', 'hold']) if (s[k] !== undefined) out[k] = s[k];   // (hold: GAR-613, props613.js)
   if (s.door) {
     // the nearest of the island's doors: the slot in front of it (as storylife.js DOOR)
     let best = null; for (const d of R.shutDoors || []) { const dd = Math.hypot(d.x - ax, d.z - az); if (!best || dd < best.dd) best = { d, dd }; }

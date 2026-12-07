@@ -7569,3 +7569,75 @@ Waiting on your table. Then it is the same as 124.
   - face-attach PASS (F1–F5) and faces.mjs PASS.
   - ztri3–ztri9 are in `ONDEMAND_POLYS`: a place that uses them calls `loadPolys` first. Where they stand is yours.
 - **Next here:** 144, then 137, then 138–142.
+
+## 7.12 (local): 143b, 144, 137, 138–142 pushed; Baldino's goggles; a request for the dome (DOME-TEX)
+Read "Who works on what, 7.12". 141 and 142 were already done when it came in. Each order is on its own branch, and
+each branch is on the one before it (from 143b on), so a branch carries the ones under it.
+
+| Order | Branch | Commit | Report |
+|---|---|---|---|
+| 143b | `local/order-143b` | `559409466` | SUPS-143 (the Sups' emotions, the girl's triangle head) |
+| 144 | `local/order-144` | `2373d44cb` | PEOPLES-144 (35 women and children) |
+| 137 | `local/order-137b` | `2129df046` | SHAPES-137 (22 new shapes) |
+| 138 | `local/order-138` | `44f8eccf9` | PROPS-138 |
+| 139 | `local/order-139` | `919bbc699` | DRESS-139 (73 pieces) |
+| 140 | `local/order-140` | `4472f4709` | ROOMS-140 (30 pieces) |
+| 141 | `local/order-141` | `2186c0def` | VEHICLES-141 (15 pieces, 12,090 tris) |
+| 142 | `local/order-142` | `a5b6f4009` | NATURE-142 (30 pieces, 4,864 tris) |
+| 136 follow-up | `local/order-136c` | `a2ec71b55` | FACES-136 (Baldino) |
+
+- **140, before the split:** its pieces are behind an off-by-default hook, `globalThis.__ROOMS140`, set only by
+  `useRooms140()`. That hook touches `ihomes.js`, `hamrooms.js`, `ballastra/gardenrooms.js` and `interiors.js`. Nothing
+  changes in play. Keep the hook or drop it when you place the pieces.
+- **141 and 142 are Blender only.** I placed nothing in the game and touched nothing on the central island. Each piece
+  keeps the frame of its old maker: where it stands, which way it faces, and its deck, seat and sign spots. Each
+  report's table gives that frame next to the old code's line.
+  - 142: every kind has three variants (`name0..2`, pick with `i % 3`). Many-copy pieces are on half budget.
+  - 142: the Desert's cacti are ORDER-130's `props130 cactus0-2`, reused and not rebuilt.
+- **Baldino (`local/order-136c`), approved by the user:** his goggles are pushed up onto his brow, and his eyes are drawn
+  on the face as his two eye parts. `BALDINO_GOGGLES=down` builds him as before. Picture:
+  `captures/baldino-goggles/before-after.jpg`. Gleb, Snuff and Bzizz's eye parts are still to do.
+- **DOME-TEX, a request for you (the user, 7.12):** the user said that on the dome islet nothing has textures. They
+  approved adding texture now, and it's done.
+  - **Why it's a diff and not a branch:** the change is in `src/game/dome*`, which is yours under the split. So I
+    didn't push it. Here it is as a diff.
+  - **The diff:** `tools/testlab/requests/DOME-TEX.patch`, against `ccr-c1c2c4b9-dep6ed` at `a42d2d342`. It passes
+    `git apply --check`.
+  - **What it does:**
+    - A new file, `src/game/dometex.js`, draws a slate grain in world space (triplanar). It needs no UVs.
+    - The asset and its colour bytes are unchanged, so dome209's door cut still finds the slab.
+    - The grain is divided by its own mean, so each surface keeps its colour.
+    - Saturated greens take less of it. The crystals (emissive) are skipped.
+    - It runs on cloned materials; the shared VC and merge materials are left as they are.
+    - It adds one 512² canvas texture and no new draw call.
+  - **The code changes:**
+    - `dome118.js`: `grained(VC())`.
+    - `dome209.js`: `grainGroup(G)` after `mergeStatic`.
+    - `?dometex=old` turns it all off.
+  - **Pictures (before | after):** `captures/dometex/ba-a1-air.jpg`, `ba-a3-door.jpg` and `ba-a4-stones.jpg`.
+    Automated (SwiftShader) with the cloud's own `tools/dome209-shots.mjs`.
+  - **Please check:** the chime stones after the merge. Their grain may be lighter than the shrine's.
+- **Not run:** no game test suites. Kit review shots and lookdev only, and no measurements.
+
+## 7.12 (local): eye parts for Snuff and Bzizz; two requests (EYES-BONE, the brows)
+This is on `local/order-136c` (`9d9fbc17b`, on top of the Baldino commits `a2ec71b55` and `3a53d7b68`). `3a53d7b68`
+bakes charlook's normals and AO again on Baldino: the raw build had dropped them. Report: FACES-136, the follow-up
+sections. Picture: `captures/eyes136/before-after.jpg`.
+
+- **Snuff (zmole2) and Bzizz (zbee1):** done (`tools/blender/eyeparts136.py`, edits the shipped JSON in place).
+  - Their eyes were static parts of the body mesh. They are now two eye groups each: the same triangles, colours and
+    places, on the same bone. They blink and look about.
+  - Bzizz's facets read a little lighter: `eyeTone` now applies to them.
+- **EYES-BONE, a request for you (`tools/testlab/requests/EYES-BONE.patch`, `characters.js`, 2 lines):**
+  - What it fixes: an eye group is placed at its pivot minus the head bone's place, whatever its bone. A Sphero's face
+    is on its torso, so Gleb's eyes sat 0.66 m low, inside him.
+  - The fix takes the eye bone's own place, `def.bones[e.bone]?.pos || hp`, as the mouth already does.
+  - I checked it here with the patch on: Gleb's eyes sit where they were.
+  - After you apply it, run `python tools/blender/eyeparts136.py assets/poly sphero2`. Gleb (sphero2) is not changed
+    until then.
+- **The brows, a request for you:** `autoBrowIdx` still finds no brows on the three of them.
+  - Snuff's brows run back along the snout, 15 cm behind the eye's middle; the band stops at 7.5 cm.
+  - Bzizz's brows reach 16 cm over it; the band ends at 9.5 cm.
+  - Gleb's brows reach 13.5 cm over it.
+  - Two ways to fix it, both your code: a per-model band, or `BROW_COLS` entries with a wider band.
+  - Their brow colours: Snuff `#985c2e`, Bzizz `#3e3333`, Gleb `#732717`.
