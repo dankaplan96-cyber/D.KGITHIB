@@ -7618,3 +7618,26 @@ each branch is on the one before it (from 143b on), so a branch carries the ones
     Automated (SwiftShader) with the cloud's own `tools/dome209-shots.mjs`.
   - **Please check:** the chime stones after the merge. Their grain may be lighter than the shrine's.
 - **Not run:** no game test suites. Kit review shots and lookdev only, and no measurements.
+
+## 7.12 (local): eye parts for Snuff and Bzizz; two requests (EYES-BONE, the brows)
+This is on `local/order-136c` (`9d9fbc17b`, on top of the Baldino commits `a2ec71b55` and `3a53d7b68`). `3a53d7b68`
+bakes charlook's normals and AO again on Baldino: the raw build had dropped them. Report: FACES-136, the follow-up
+sections. Picture: `captures/eyes136/before-after.jpg`.
+
+- **Snuff (zmole2) and Bzizz (zbee1):** done (`tools/blender/eyeparts136.py`, edits the shipped JSON in place).
+  - Their eyes were static parts of the body mesh. They are now two eye groups each: the same triangles, colours and
+    places, on the same bone. They blink and look about.
+  - Bzizz's facets read a little lighter: `eyeTone` now applies to them.
+- **EYES-BONE, a request for you (`tools/testlab/requests/EYES-BONE.patch`, `characters.js`, 2 lines):**
+  - What it fixes: an eye group is placed at its pivot minus the head bone's place, whatever its bone. A Sphero's face
+    is on its torso, so Gleb's eyes sat 0.66 m low, inside him.
+  - The fix takes the eye bone's own place, `def.bones[e.bone]?.pos || hp`, as the mouth already does.
+  - I checked it here with the patch on: Gleb's eyes sit where they were.
+  - After you apply it, run `python tools/blender/eyeparts136.py assets/poly sphero2`. Gleb (sphero2) is not changed
+    until then.
+- **The brows, a request for you:** `autoBrowIdx` still finds no brows on the three of them.
+  - Snuff's brows run back along the snout, 15 cm behind the eye's middle; the band stops at 7.5 cm.
+  - Bzizz's brows reach 16 cm over it; the band ends at 9.5 cm.
+  - Gleb's brows reach 13.5 cm over it.
+  - Two ways to fix it, both your code: a per-model band, or `BROW_COLS` entries with a wider band.
+  - Their brow colours: Snuff `#985c2e`, Bzizz `#3e3333`, Gleb `#732717`.
