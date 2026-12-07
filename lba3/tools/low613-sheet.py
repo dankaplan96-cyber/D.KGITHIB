@@ -32,7 +32,7 @@ for place, cap in ROWS:
         if os.path.exists(p):
             im = Image.open(p).convert('RGB').resize((TW, TH), Image.LANCZOS)
             S.paste(im, (x, y))
-        d.rectangle((x, y, x + 150, y + 20), fill=(0, 0, 0))
+        d.rectangle((x, y, x + 12 + int(d.textlength(name, font=F)), y + 20), fill=(0, 0, 0))
         d.text((x + 5, y + 2), name, fill=(255, 230, 120), font=F)
         r = probe.get(cfg, {}).get(place)
         if r:

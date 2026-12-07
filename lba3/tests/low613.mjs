@@ -17,13 +17,16 @@ const store = (q) => ({ quality: q, qPicked: true, qualityAuto: false, qualityCh
 // the live state of what the preset draws
 const LIVE = () => {
   const G = game, R = G.renderer, rd = R.renderer, T = R.composer.renderTarget1;
+  // (out on Citadel's square: a new game starts in Twinsen's house, where the weather is not run and keeps its last caps)
+  if (G.room) { G.exitRoom({ x: -42, z: 2, a: 0 }, true, true); G.state = 'play'; }
   for (let i = 0; i < 40; i++) G.step(1 / 30);   // (the weather's caps and the lamps follow a few frames)
   return { setting: G.settings.quality, key: R.quality, pr: +R.basePixelRatio().toFixed(3), msaa: T.samples, minPr: +(R.minDyn() * R.basePixelRatio()).toFixed(3), shadows: rd.shadowMap.enabled,
     map: rd.shadowMap.enabled ? G.env.sun.shadow.mapSize.x : 0, box: G.env.sun.shadow.camera.right, filter: ['basic', 'pcf', 'pcfsoft', 'vsm'][rd.shadowMap.type], bloom: !!R.bloom?.enabled,
     pool: G.lightPool.lights.length, treeNear: G.world.detail.treeNear, smallFar: G.world.detail.smallFar, small: G.world.detail.small, casters: G.shadowCull.quality,
     sea: !!window.__w260?.active, dome: !!window.__ls?.sky261?.active, motes: G.env.moteCap, rain: G.env.rainCap };
 };
-const setQ = (q) => { const G = game; G.settings.quality = q; G.applySettings(); G.w309?.flush(); };
+// (a preset change holds the frame for its programs — Game.warmGraphics — and a held step runs no weather: wait it out)
+const setQ = async (q) => { const G = game; G.settings.quality = q; G.applySettings(); G.w309?.flush(); for (let i = 0; i < 600 && G.gfxHold; i++) { G.step(1 / 30); await new Promise((r) => setTimeout(r, 50)); } };
 const between = (x, a, b, strict = a !== b) => (strict ? x > Math.min(a, b) && x < Math.max(a, b) : x >= Math.min(a, b) && x <= Math.max(a, b));
 
 // ---------------------------------------------------------------- A, B, D: the new Low (the default)
@@ -48,8 +51,8 @@ const between = (x, a, b, strict = a !== b) => (strict ? x > Math.min(a, b) && x
 
   // B: what the new Low draws, against Balanced, both ways
   const L1 = await ev(LIVE);
-  const B = await ev(({ L, S }) => { (0, eval)(S)('balanced'); return (0, eval)(L)(); }, { L: `(${LIVE})`, S: `(${setQ})` });
-  const L2 = await ev(({ L, S }) => { (0, eval)(S)('low'); return (0, eval)(L)(); }, { L: `(${LIVE})`, S: `(${setQ})` });
+  const B = await ev(async ({ L, S }) => { await (0, eval)(S)('balanced'); return (0, eval)(L)(); }, { L: `(${LIVE})`, S: `(${setQ})` });
+  const L2 = await ev(async ({ L, S }) => { await (0, eval)(S)('low'); return (0, eval)(L)(); }, { L: `(${LIVE})`, S: `(${setQ})` });
   console.log('new Low', JSON.stringify(L1)); console.log('Balanced', JSON.stringify(B));
   check('B: a saved Low runs the new Low (renderer key low613; the setting still "low")', L1.setting === 'low' && L1.key === 'low613', L1);
   check('B: pixel ratio half way between the old Low\'s 0.85 and Balanced\'s (dPR 1: 0.925), its floor too (0.775 between 0.7 and Balanced\'s)', L1.pr === +((0.85 + B.pr) / 2).toFixed(3) && between(L1.pr, 0.85, B.pr) && between(L1.minPr, 0.7, B.minPr), { low: L1, bal: B });
