@@ -1,34 +1,34 @@
 {
  "a1-air": {
-  "calls": 625,
-  "tris": 1709535
+  "calls": 626,
+  "tris": 1709599
  },
  "a3-door": {
-  "calls": 793,
-  "tris": 2108317
+  "calls": 794,
+  "tris": 2108381
  },
  "a4-stones": {
-  "calls": 903,
-  "tris": 2385371
+  "calls": 904,
+  "tris": 2385435
  },
  "a5-nook": {
-  "calls": 1008,
-  "tris": 2663028
+  "calls": 1009,
+  "tris": 2663092
  },
  "b4-two-lit": {
-  "calls": 1113,
-  "tris": 2940685
+  "calls": 1114,
+  "tris": 2940749
  },
  "c3-door-open": {
-  "calls": 1224,
-  "tris": 3217763
+  "calls": 1225,
+  "tris": 3217827
  },
  "c5-nook-unsealed": {
-  "calls": 1318,
-  "tris": 3442536
+  "calls": 1319,
+  "tris": 3442600
  },
  "d5-nook-taken": {
-  "calls": 1406,
-  "tris": 3667888
+  "calls": 1407,
+  "tris": 3667952
  }
 }

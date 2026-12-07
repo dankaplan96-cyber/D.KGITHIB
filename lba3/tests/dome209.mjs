@@ -118,6 +118,15 @@ log('C prize', r);
 check('C: the coffer opens: 60 kashes, once', r.p?.kind === 'domeCoffer' && r.at.coins === coins0 + 60 && r.d.coffer === 1 && r.f.includes('dome_prize') && r.p2?.kind !== 'domeCoffer', r);
 await shot('06-nook-open');
 const G1 = await ev(() => VT.cost());
+// the shrine's inside: in by the open door, the heart mends him, out again before the door
+r = await ev(() => { const D = game.world.dome209, h = game.hero; P.go(D.doorAt.x + 0.5, D.doorAt.z); const p = VT.prompt(); P.tap('KeyE', 0.1); VT.run(600); const room = game.room?.id; h.hp = 3; h.mp = 1; const R = game.room; P.go(R.heart.x, R.heart.z + 1.2); const ph = VT.prompt(); P.tap('KeyE', 0.1); game.step(0.3); return { p, room, ph, hp: h.hp, max: h.maxHp, mp: h.mp, mpMax: h.mpMax, at: VT.at() }; });
+log('C inside', r);
+check('C: the open door leads in; the heart makes his life and magic whole', r.p?.kind === 'domeIn' && r.room === 'dome209in' && r.ph?.kind === 'domeHeart' && r.hp === r.max && r.mp === r.mpMax && r.at.inside === 0, r);
+await shot('06b-inside');
+const INSIDE = await ev(() => { game.save(false); return localStorage.getItem('lba3_save_v1'); });
+r = await ev(() => { const R = game.room; P.go(R.door.x, R.door.z - 0.4); const p = VT.prompt(); P.tap('KeyE', 0.1); VT.run(600); const D = game.world.dome209, a = VT.at(); return { p, a, d: +Math.hypot(a.x - D.doorOut.x, a.z - D.doorOut.z).toFixed(2) }; });
+log('C out', r);
+check('C: out again: before the door on the top, on the ground, in no collider', r.p?.kind === 'domeOut' && r.a.room === 'citadel' && r.d < 0.8 && r.a.y > 12.5 && Math.abs(r.a.dy) < 0.1 && r.a.inside === 0 && r.a.state === 'play', r);
 
 // ================================================================= D: save and load on the top
 const SAVED = await ev(() => { game.save(false); return localStorage.getItem('lba3_save_v1'); });
@@ -145,6 +154,10 @@ check('F: old: no art, no parts; the save made on the top stands in the garden',
 r = await callGarden();
 check('F: old: the list has no islet', !r.items.includes('dome') && r.items.length >= 2, r);
 await ev(() => { game.setState('play'); });
+await boot('&dome209=old', INSIDE);
+r = await ev(() => { game.step(0.5); const room = game.room?.id, R = game.room; P.go(R.door.x, R.door.z - 0.4); const p = VT.prompt(); P.tap('KeyE', 0.1); VT.run(600); const a = VT.at(), l = DF.perch('citadel').landing; return { room, p, a, d: +Math.hypot(a.x - l.x, a.z - l.z).toFixed(2) }; });
+log('F old, a save from inside', r);
+check('F: old: a save made inside the shrine loads there and its way out leads to the garden', r.room === 'dome209in' && r.p?.kind === 'domeOut' && r.a.room === 'citadel' && r.d < 0.8 && r.a.state === 'play', r);
 await boot('&dome209=old', SAVE14);
 r = await ev(() => { game.flags.df_first = true; VT.put(-152, -5, 0, 40); game.step(0.5); return { p: VT.prompt(), f: VT.flags(), y: +game.hero.pos.y.toFixed(1), targets: game.story.ballTargets().length }; });
 log('F old top', r);

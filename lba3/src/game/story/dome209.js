@@ -16,7 +16,7 @@
 // Flags (absent in older saves, which load as "not seen yet"): dome_seen, dome_door (the puzzle solved), dome_prize,
 // dome_look (his line at the door said). The order struck so far is not saved: a load starts the three again.
 import { DOME209 } from '../dome118.js';
-import { buildDome209 } from '../dome209.js';
+import { buildDome209, DOME_ROOM } from '../dome209.js';
 import { perch, hopFlight, DF206 } from '../dinofly206.js';
 import '../text/dome209.js';
 
@@ -49,6 +49,16 @@ export class DomeService {
     // (the flights switched off: the plain scene change, so the top always has a way back)
     const h = g.hero, l = to.landing;
     if (!g.trans) g.startTransition(() => { h.pos.set(l.x, g.physics.groundAt(l.x, l.z), l.z); h.angle = l.a; h.resetMotion?.(); g.lastSafe = { x: l.x, z: l.z }; g.camRig?.snap?.(); g.save(false); }, null);
+  }
+
+  // out of the shrine: before its door on the top (or, with nothing built there, the garden)
+  leave() {
+    const g = this.game, W = g.world;
+    if (this.on && !this.D && W?.dome118) this.ready();
+    const to = this.on && this.D ? this.D.doorOut : perch('citadel').landing;
+    g.exitRoom({ x: to.x, z: to.z, a: to.a }, true);
+    const h = g.hero; h.pos.set(to.x, g.physics.groundAt(to.x, to.z, TOP.y + 6), to.z); h.prevPos?.copy(h.pos); h.angle = to.a; h.resetMotion?.(); g.lastSafe = { x: to.x, z: to.z }; g.camRig?.snap?.();
+    g.save(false);
   }
 
   // ---------------------------------------------------------------- the saved state shown (once the top is built)
@@ -110,17 +120,31 @@ export class DomeService {
 
   // ---------------------------------------------------------------- E on the top
   interactables(consider, dist) {
+    const R = this.game.room;
+    if (R?.id === DOME_ROOM) {   // (inside: the way out whatever the switch says; the heart)
+      consider(dist(R.door.x, R.door.z), 1.2, { kind: 'domeOut', label: 'dome_p_out' });
+      if (this.on) consider(dist(R.heart.x, R.heart.z), 1.6, { kind: 'domeHeart', label: 'dome_p_touch' });
+      return;
+    }
     if (!this.near()) return;
     if (!this.on) return;
     if (!this.ready() || !this.onTop()) return;
     const D = this.D, f = this.f;
     consider(dist(D.landing.x, D.landing.z), 2.2, { kind: 'domePerch', label: 'p_dfcall' });
     if (!f.dome_door && !f.dome_look) consider(dist(D.doorAt.x, D.doorAt.z), 1.5, { kind: 'domeDoor', label: 'p_look' });
+    if (f.dome_door && !this.anim) consider(dist(D.doorAt.x, D.doorAt.z), 1.5, { kind: 'domeIn', label: 'p_enter' });
     if (!f.dome_prize) consider(dist(D.coffer.x, D.coffer.z), 1.3, { kind: 'domeCoffer', label: 'p_open' });
   }
   interact(it) {
     const g = this.game, f = this.f, D = this.D;
     if (it.kind === 'domePerch') { this.home(); return true; }
+    if (it.kind === 'domeIn') { if (!g.trans) { g.audio.play('door'); g.startTransition(() => { g.enterRoom(DOME_ROOM, null, true); g.save(false); }, [DOME_ROOM]); } return true; }
+    if (it.kind === 'domeOut') { if (!g.trans) { g.audio.play('door'); g.startTransition(() => this.leave(), null); } return true; }
+    if (it.kind === 'domeHeart') {
+      const h = g.hero;
+      if (h.hp < h.maxHp || h.mp < h.mpMax) { h.hp = h.maxHp; h.mp = h.mpMax; g.audio.play('heal'); g.hud.stats?.(h); } else g.audio.play('shard');
+      return true;
+    }
     if (it.kind === 'domeDoor') { f.dome_look = true; this.story.cur.chain([['hero', 'dome_tw_door']], () => g.save(false)); return true; }
     if (it.kind === 'domeCoffer') {
       if (!f.dome_door) { g.audio.play('clunk'); return true; }   // (sealed: the same crystal sign as the door's, dark)

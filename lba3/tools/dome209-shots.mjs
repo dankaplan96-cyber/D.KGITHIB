@@ -40,5 +40,6 @@ if (!OLD) {
   await ev(() => { const f = game.flags; f.dome_prize = true; game.story.dome.apply(); game.step(0.2); });
   await cam('d5-nook-taken', [-166.4, 15.2, -13.4], [-166.5, 13.7, -18]);
 }
+if (!OLD) { await ev(() => { game.hud.show?.(true); game.enterRoom('dome209in', null, true); for (let t = 0; t < 1.5; t += 0.05) game.step(0.05); const R = game.room, h = game.hero; h.pos.set(R.heart.x - 1.3, 0, R.heart.z + 1.0); h.angle = 2.2; h.resetMotion?.(); game.camRig?.snap?.(); for (let t = 0; t < 1.5; t += 0.05) game.step(0.05); }); await save('e6-inside'); }
 fs.writeFileSync(path.join(OUT, 'stats.json'), JSON.stringify(stats, null, 1));
 await browser.close();
