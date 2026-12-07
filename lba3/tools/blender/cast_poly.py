@@ -181,6 +181,31 @@ V144 = {
 }
 for _n, (_b, _o) in V144.items():
     CAST[_n] = {k: v for k, v in {**CAST.get(_b, {}), **_o}.items() if v is not None}
+# ORDER-137 (characters.js V137): the second round of shapes, each on its base's settings with a face of its own
+V137 = {
+    'farmerA_d': ('farmerA', dict(browS=1.6, browTilt=-0.15, mouthW=1.15, mouthLift=0.9, noseS=1.15, apronK=0.95, pockets=None)),
+    'hesk_g_c': ('hesk_g', dict(gogglesUp=None, coatLong=0.42, browS=1.6, browTilt=0.1, mouthLift=1.1, mouthW=1.05, earS=1.0)),
+    'ilka_c': ('ilka', dict(lashes=True, lip='#a04a5a', browTilt=0.15, mouthLift=1.2, earBend=(0.7, 0.0), pockets=None)),
+    'lharElder_c': ('lharElder', dict(glassesRim=None, earBend=(0.15, 0.25), earLen=1.08, mouthLift=0.3, browTilt=0.45, browS=1.2)),
+    'lharMan_c': ('lharMan', dict(moustacheSwept=None, browS=1.1, browTilt=0.2, mouthLift=1.0, mouthW=1.0, noseS=0.92, rolled=True, vestPlain=True)),
+    'lharWoman_c': ('lharWoman', dict(capStyle='scarf', mouthLift=1.3, mouthW=1.05, browTilt=0.3, lip='#b04a50', noseS=1.05)),
+    'lharWoman_d': ('lharWoman', dict(capStyle='knit', mouthLift=0.5, browTilt=0.05, browS=1.1, lip='#8a3a4a', hemH=None, vestPlain=True, noseS=0.95)),
+    'sphero1_c': ('sphero1', dict(mouthLift=0.2, lidDrop=4)),
+    'sphero1_d': ('sphero1', dict(mouthLift=-0.9, mouthW=0.9, lidDrop=3)),
+    'sphero2_c': ('sphero2', dict(mouthLift=0.9, lidDrop=0, mouthW=1.05)),
+    'xil_c': ('xil', dict(browS=1.3, browTilt=-0.1, mouthLift=0.7, noseS=1.05, satchel='#5a4a3a')),
+    'archivist_c': ('archivist_b', dict(strap=None, glassesRim=True, mouthLift=0.7, browS=1.3, noseS=1.1, vestPlain=True, rolled=None)),
+    'tim_c': ('tim', dict(capStyle='flat', mouthLift=1.4, mouthW=1.15, browTilt=0.3)),
+    'lulu_d': ('lulu', dict(bow=None, mouthLift=1.3, mouthW=0.95, browTilt=0.1, lip='#a04a5a')),
+    'nara_d': ('nara_b', dict(browS=1.1, browTilt=0.25, mouthLift=0.5, noseS=1.05)),
+    'oku_d': ('oku_b', dict(robeLong=None, headcloth=None, beltBand=True, satchel='#4a3a2a', browS=1.4, browTilt=-0.25, mouthLift=0.1)),
+    'zmole2_c': ('zmole2', dict(robeK=0.88, tufts=0)),
+    'zbee2_c': ('zbee2', dict(browS=1.0)),
+    'zmole1_d': ('zmole1_b', dict(minerCap=None, robeK=1.14, tufts=1, skullcap='#b8903a', browS=1.7)),
+    'zmole2_d': ('zmole2', dict(robeK=1.14, tufts=0, lidT=0.55)),
+}
+for _n, (_b, _o) in V137.items():
+    CAST[_n] = {k: v for k, v in {**CAST.get(_b, {}), **_o}.items() if v is not None}
 
 # ORDER-93, the light form (details93.py): small details laid on each body as built (buttons, a garment's edge, pockets),
 # by look. DET_OFF=1 builds without them; DET_PARTS=1 lists each body's parts (names and extents) to place them.
@@ -3949,6 +3974,18 @@ def build_sphero(name):
         tube(hh_, (0, 805 * u, -8 * u), (0, 1290 * u, -40 * u), 74 * u, 8 * u, 12)
         loft(b.P('hatBand', L.get('tunicTrim') or '#1f5777', 'torso', 30), [ell(814 * u, 72 * u, 72 * u, 14, cz=-9 * u), ell(846 * u, 68 * u, 68 * u, 14, cz=-11 * u)])
         sphere(b.P('pompom', L.get('pompom', '#f0eef8'), 'torso', 40), (0, 1298 * u, -41 * u), 24 * u, 8, 6)
+    elif L.get('kepi'):
+        # ORDER-137: a cap on the star's top point in place of the crest: 'peaked' (the colonel's: a straight crown, a flat
+        # top wider than the band, a trim band, a stiff peak over the face) or 'flat' (a soft cap leaning forward, a short peak)
+        kc_ = L.get('capCol', '#3a3a3a')
+        kp_ = b.P('cap', kc_, 'torso', 45)
+        if L['kepi'] == 'peaked':
+            loft(kp_, [ell(792 * u, 88 * u, 88 * u, 10), ell(866 * u, 98 * u, 98 * u, 10), ell(898 * u, 112 * u, 108 * u, 10, cz=6 * u)], cap_top=True)
+            loft(b.P('capBand', L.get('tunicTrim') or '#d8b040', 'torso', 30), [ell(800 * u, 92 * u, 92 * u, 10), ell(826 * u, 94 * u, 94 * u, 10)], cap_bottom=False, cap_top=False)
+            sphere(b.P('capPeak', shade(kc_, 0.55), 'torso', 40), (0, 802 * u, 92 * u), 1.0, 8, 3, (78 * u, 7 * u, 58 * u), exact=True)
+        else:
+            loft(kp_, [ell(792 * u, 90 * u, 90 * u, 10), ell(826 * u, 106 * u, 112 * u, 10, cz=10 * u), ell(846 * u, 98 * u, 106 * u, 10, cz=14 * u)], cap_top=True)
+            sphere(b.P('capPeak', shade(kc_, 0.8), 'torso', 40), (0, 800 * u, 98 * u), 1.0, 8, 3, (70 * u, 6 * u, 40 * u), exact=True)
     else:
         tube(b.P('crest', L.get('hair', '#ef7b53'), 'torso', 30), (0, 790 * u, 0), (0, 870 * u, -20 * u), 70 * u, 4 * u, 6)
     if L.get('robe175'):
@@ -4048,9 +4085,12 @@ def build_sphero(name):
         # inside the body now, 45 units above the hip joint)
         tube(b.P('thigh' + s, coat, lambda p, s=s, k=kn[1]: {'hip' + s: 1 - smooth(k + 0.05, k - 0.03, p[1]), 'knee' + s: smooth(k + 0.05, k - 0.03, p[1])}, 50), hp if os.environ.get('CONNECT_OLD') else (hp[0], hp[1] + 45 * u, hp[2]), kn, 30 * u, 26 * u, 7)
         if not L.get('robe175'):   # (CHARS-175: under Ker'aooc's robe the ball knees came through it in a stride and a seat)
-            sphere(b.P('knee' + s, coatD, 'knee' + s, 50), kn, 42 * u, 8, 6)
+            if L.get('boots'):   # (ORDER-137: tall boots: the knee a smaller, plainer cuff in the boot's leather)
+                sphere(b.P('knee' + s, shade(L['boots'], 1.15), 'knee' + s, 50), kn, 36 * u, 6, 4, (1.0, 0.8, 1.0))
+            else:
+                sphere(b.P('knee' + s, coatD, 'knee' + s, 50), kn, 42 * u, 8, 6)
         # (CONNECT-1: the shin ended 4 cm above its flat foot; now down into it)
-        tube(b.P('shin' + s, L.get('hair', '#ef7b53'), 'knee' + s, 50), kn, (ft[0], 60 * u if os.environ.get('CONNECT_OLD') else 24 * u, ft[2]), 24 * u, 20 * u, 6)
+        tube(b.P('shin' + s, L.get('boots') or L.get('hair', '#ef7b53'), 'knee' + s, 50), kn, (ft[0], 60 * u if os.environ.get('CONNECT_OLD') else 24 * u, ft[2]), 24 * u, 20 * u, 6)
         f = b.P('foot' + s, L.get('shoes', '#1f4a27'), 'foot' + s, 30)
         tube(f, (ft[0] - sx * 40 * u, 18 * u, ft[2] - 20 * u), (ft[0] + sx * 90 * u, 14 * u, ft[2] + 60 * u), 34 * u, 12 * u, 6, squash=0.5)
     os.makedirs(OUTDIR, exist_ok=True)

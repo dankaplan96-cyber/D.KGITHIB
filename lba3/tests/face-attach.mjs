@@ -39,6 +39,8 @@ const OPEN = {
   zmoleW1: 'as zmole1 (ORDER-144: zmole2 head and mouth)', zmoleKid1: 'as zmole1 (ORDER-144)', zmoleKid2: 'as zmole1 (ORDER-144)',
   zbeeW1: 'as zbee1 (ORDER-144: zbee2 head and mouth; the wide smile lifts it 3.7 mm, as on zbee1)', zbeeKid1: 'as zbee1 (ORDER-144)', zbeeKid2: 'as zbee1 (ORDER-144)',
   spheroW1: 'as sphero1 (ORDER-144: its body and mouth)', spheroW2: 'as sphero1 (ORDER-144)', spheroW3: 'as sphero1 (ORDER-144)', spheroKid1: 'as sphero1 (ORDER-144)', spheroKid2: 'as sphero1 (ORDER-144)', twinsenSculpt: 'the sculpted fall-back (not used: Twinsen is his model)',
+  zmole2_c: 'as zmole1 (ORDER-137)', zmole1_d: 'as zmole1 (ORDER-137)', zmole2_d: 'as zmole1 (ORDER-137)', zbee2_c: 'as zbee1 (ORDER-137)',
+  sphero1_c: 'as sphero1 (ORDER-137)', sphero1_d: 'as sphero1 (ORDER-137)', sphero2_c: 'as sphero1 (ORDER-137)',
 };
 const OUT = fileURLToPath(new URL('../captures/fixes28/', import.meta.url));
 const SHOTS = process.env.SHOTS !== '0';

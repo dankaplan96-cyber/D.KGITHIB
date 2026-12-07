@@ -183,6 +183,11 @@ PEOPLE = {
     'reedW3': dict(like='reed3', body=0.9, fem=True, lashes=True, browS=1.0, browTilt=0.2, browAsym=0.12, mouthW=0.9, mouthLift=0.8, mouthAsym=0.25, eyeS=0.98, cheek=0.96, age=True),
     'reedKid1': dict(like='reed1', body=0.9, browS=0.8, browTilt=0.3, browAsym=0.1, mouthW=1.0, mouthLift=1.6, mouthAsym=0.2, eyeS=1.14, cheek=1.06),
     'reedKid2': dict(like='reed2', body=0.88, fem=True, lashes=True, browS=0.75, browTilt=0.3, browAsym=-0.1, mouthW=0.96, mouthLift=1.6, mouthAsym=-0.15, eyeS=1.16, cheek=1.06),
+    # ORDER-137 (characters.js V137): bl_dunn, the scholar's long coat (arch1's cut) on a younger, broader man with dark hair
+    # drawn back (arch3's); bl_jory, the gauge reader's cut on a stockier body, blue plumes
+    'arch1_c': dict(like='arch1', hair='arch1', body=0.96, browS=1.3, browTilt=-0.2, browAsym=-0.1, noseS=1.02, mouthW=1.04, mouthLift=0.8, mouthAsym=-0.2, lid=0.5,
+                    cheek=1.04, jaw=1.08, eyeS=0.98),
+    'reed1_c': dict(like='reed1', body=1.06, browS=1.25, browTilt=-0.1, browAsym=-0.12, mouthW=1.06, mouthLift=0.9, mouthAsym=-0.2, eyeS=0.94, cheek=1.06),
 }
 
 # The heads: horizontal sections round the head's centre Hc in units of headS (dy, half-width, front, back, roundness).

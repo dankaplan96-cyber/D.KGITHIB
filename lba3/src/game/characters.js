@@ -880,6 +880,54 @@ const V144 = {
   reedKid2: ['reed2', { tunic: '#b0c070', tunicTrim: '#80904a', plume: '#e870a0', legLen: 0.78, torsoLen: 0.5, armLen: 0.85, height: 0.64 }],
 };
 for (const [n, [base, o]] of Object.entries(V144)) LOOKS[n] = { ...LOOKS[base], cp: undefined, castAs: undefined, ...o };
+// ORDER-137 (the cloud's table, chapters 1, 3, 4, 6, 7, 10, 12, 13, 15, 16): a new shape for each resident who wore the same
+// body as another in the same place (V124's pattern; their faces: cast_poly.py V137, ballastra_peoples.py PEOPLE). Where a
+// V144 woman or child fits a row, it serves (docs/lba-maturity/SHAPES-137.md has the table). Loaded on demand.
+const V137 = {
+  // Citadel: bu_odo, a short broad farmer, his hair in a short tail, a cream apron over a brown smock, no hat
+  farmerA_d: ['farmerA', { hat: undefined, hairStyle: 'tail', hair: '#5a3a1a', tunic: '#8a5a3a', tunicTrim: '#5a3a1a', pants: '#5a6a7a', apron: '#e8dcc0', bulk: 1.3, belly: 0.14, hem: 0.66, height: 0.93 }],
+  // gurt: a shorter, heavier Grobo than Hesk's body, bare-headed, no goggles, a long blue coat
+  hesk_g_c: ['hesk_g', { goggles: undefined, tunic: '#3a5a7a', tunicTrim: '#1e3a52', belt: '#2a2a2a', buckle: '#b8b8b0', pants: '#4a4a52', girth: 1.12, height: r3(LOOKS.hesk_g.height * 0.9) }],
+  // tilde: a rounder Rabbibunny woman in a long green dress, no spectacles, no collar
+  ilka_c: ['ilka', { outfit: 'dress', hem: 0.38, slim: undefined, glasses: undefined, collar: undefined, tunic: '#4a8a6a', tunicTrim: '#2a5a42', belt: '#2a5a42', lashes: true, height: 0.9 }],
+  // the wise man: a long pale robe to the boots, a blue sash, bent further, no spectacles, the ears up
+  lharElder_c: ['lharElder', { hem: 0.16, tunic: '#e8e2d0', tunicTrim: '#3a6a9a', belt: '#3a6a9a', pants: '#8a8478', shoes: '#6a5a4a', glasses: undefined, stoop: 0.22, height: r3(LOOKS.lharElder.height * 1.04) }],
+  // carlo: tall and lean, no moustache, his hair in a short tail, a dark green waistcoat over a cream shirt
+  lharMan_c: ['lharMan', { moustache: undefined, hairStyle: 'tail', hair: '#4a2a1a', tunic: '#e0d2a8', tunicTrim: '#8a7a4a', vest: '#2a4a3a', pants: '#5a4a3a', slim: true, belly: 0, hem: 0.68, height: 1.06 }],
+  // kesa: shorter and rounder, a red headscarf, a long violet dress and an apron
+  lharWoman_c: ['lharWoman', { hairStyle: 'cap', cap: '#c84a3a', tunic: '#7a5a8a', tunicTrim: '#f2d8a0', belt: '#5a3a5a', apron: '#ece4d0', slim: undefined, bulk: 1.34, belly: 0.06, hem: 0.36, height: 0.9 }],
+  // bu_dunya: tall, a blue knit cap, an ochre tunic over trousers
+  lharWoman_d: ['lharWoman', { outfit: 'tunic', hem: 0.55, hemW: undefined, hairStyle: 'cap', cap: '#3a6a8a', hair: '#6a4a2a', tunic: '#d8a040', tunicTrim: '#8a5a20', belt: '#5a3a1a', pants: '#4a4a5a', height: 1.01 }],
+  // Spheros: anatole, a long brown coat to the ankles, the crest grey; the colonel (kroptman), taller, a peaked cap, a dark
+  // green coat with a gold trim, tall black boots (in place of the knee balls); gleb, shorter, a flat cap, a blue jacket, brown boots
+  sphero1_c: ['sphero1', { robe175: true, tunic: '#7a4a2a', tunicTrim: '#5a321a', hair: '#c8c0b8', brows: '#8a8480', shoes: '#3a2a1a', height: 1.04 }],
+  sphero1_d: ['sphero1', { kepi: 'peaked', capCol: '#2a3a24', tunic: '#3a4a2a', tunicTrim: '#d8b040', shoes: '#1a1a1a', boots: '#1a1a1a', height: 1.1 }],
+  sphero2_c: ['sphero2', { kepi: 'flat', capCol: '#5a4a3a', tunic: '#3a6a9a', tunicTrim: '#2a4a72', shoes: '#4a2a1a', boots: '#6a3a1a', height: 0.9 }],
+  // zp_tosk: the Spaceport's ground crew, broader, an orange short robe, gloves, a satchel
+  xil_c: ['xil', { slim: undefined, hem: 0.42, belly: 0.06, tunic: '#d0702a', tunicTrim: '#2a2a2a', belt: '#2a2a2a', gloves: '#3a3a3a', height: 1.02 }],
+  // dg_clerk: a bald, round desert clerk, spectacles, a cream shirt and a waistcoat, no hat
+  archivist_c: ['archivist_b', { hat: undefined, hairStyle: 'bald', glasses: true, tunic: '#e8dcc0', tunicTrim: '#8a7a5a', vest: '#6a5a3a', belly: 0.12, hem: 0.5, height: 0.93 }],
+  // sc_pupb: a rounder, shorter pupil, a school cap, a white shirt, dark trousers
+  tim_c: ['tim', { hairStyle: 'cap', cap: '#3a5a9a', tunic: '#eae6dc', tunicTrim: '#3a5a9a', belt: '#3a3a4a', pants: '#3a3a4a', bulk: 1.1, height: 0.58 }],
+  // ow_tali: a taller girl, two plaits, a green dress, no bow
+  lulu_d: ['lulu', { tunic: '#4a9a6a', tunicTrim: '#2a6a4a', pants: '#4a9a6a', hair: '#6a3a1a', hem: 0.42, height: 0.67 }],
+  // Zeelich street: zr_yarra, an older Franco woman, broader and bent, the long robe in plum, gloves; zr_brask, tall and
+  // lean, bare-headed (the ridge shows), a short belted robe, gloves, a satchel
+  nara_d: ['nara_b', { slim: undefined, stoop: 0.14, tunic: '#8a4a7a', tunicTrim: '#e8d8a8', gloves: '#5a3a4a', height: 0.98 }],
+  oku_d: ['oku_b', { slim: true, belly: 0, hem: 0.3, hat: undefined, tunic: '#4a4a5a', tunicTrim: '#c8b080', belt: '#c8b080', gloves: '#6a5a4a', height: 1.06 }],
+  // zr_tuppa: a Wannie in the open (the dark hood), taller and slimmer, a blue belted robe, no apron
+  zmole2_c: ['zmole2_h', { tunic: '#4a6a9a', apron: undefined, height: 0.97 }],
+  // mb_astrid: a rounder Mosquibee, no crown, striped, a violet robe
+  zbee2_c: ['zbee2', { crown: undefined, stripes: true, tunic: '#5a3a8a', tunicTrim: '#5a3a8a', belly: 0.12, height: 0.94 }],
+  // pf_miner2: a broader miner, bare-headed but for a brass skullcap, a leather apron
+  zmole1_d: ['zmole1_b', { hat: undefined, apron: '#4a3a2a', tunic: '#6a6a5a', height: 1.0 }],
+  // pf_vill2 (and ug_gauge on the Undergas isle): a stouter, shorter Wannie woman, a green belted robe, no apron
+  zmole2_d: ['zmole2', { apron: undefined, tunic: '#5a8a5a', height: 0.86 }],
+  // Ballastra: bl_dunn, the scholar's long coat on a younger, shorter, broader man; bl_jory, a stockier reed man, blue plumes
+  arch1_c: ['arch1', { tunic: '#6a5a3a', tunicTrim: '#4a3e28', hair: '#2a2a30', skin: '#a4b0bc', shoulders: 1.06, torsoLen: 1.08, height: 0.92 }],
+  reed1_c: ['reed1', { tunic: '#8aa070', tunicTrim: '#5a7048', plume: '#5a8ac8', skin: '#7a9450', shoulders: 0.96, height: 0.88 }],
+};
+for (const [n, [base, o]] of Object.entries(V137)) LOOKS[n] = { ...LOOKS[base], cp: undefined, castAs: undefined, ...o };
 LOOKS.arthur = { ...LOOKS.arthur, headS: 1.04, ...ARTHUR175, castAs: 'arthur' };
 // ORDER-104 (P176, the pilot tester: "Arthur could have a more interesting design, the hero's son"): his own things, read
 // from the play camera: a sailor's knotted neckerchief in place of the collar (the boat-builder's boy), and a brass
@@ -2333,7 +2381,7 @@ export function addSilhouette(rig, color = '#40c8ff') {
 // (loadPolys) before its people are built. A model already here, or one that will not load, costs nothing more.
 export const ONDEMAND_POLYS = ['tessa', 'docker1', 'docker2', 'docker3', 'docker1_b', 'docker1_c', 'arch1', 'arch2', 'arch3', 'reed1', 'reed2', 'reed3',   // (ORDER-121: the arch dwellers and the reed people)
   'ztri3', 'ztri4', 'ztri5', 'ztri6', 'ztri7', 'ztri8', 'ztri9', 'ztri10',   // (ORDER-143: the Sups beyond ztri1/ztri2)
-  ...Object.keys(V144)];   // (ORDER-144: the women and children)
+  ...Object.keys(V144), ...Object.keys(V137)];   // (ORDER-144: the women and children; ORDER-137: the second round of shapes)
 export async function loadPolys(names = ONDEMAND_POLYS) {
   await Promise.all(names.filter((n) => !POLY[n]).map(async (n) => {
     try { const r = await fetch(`assets/poly/${n}.json`); if (r.ok) { POLY[n] = await r.json(); POLY[n].aoMap = aoMapOf(POLY[n]); } } catch { /* falls back to the sculpt */ }
@@ -2373,7 +2421,7 @@ export async function preloadCharacters() {
   for (const n of names) if (POLY[n] && ao[n]) POLY[n].aoMap = ao[n];
   // (CHARS-276 P246: every Franco look's model, the neck joined to the collar)
   // (CHARS-276: the hooded Wannies' hood, a cloth hood opened round the face instead of the black ball)
-  if (H276.hood) for (const n of ['zmole1_h', 'zmole2_h']) if (POLY[n]) POLY[n] = hood276(POLY[n], n, hex3(HOOD175));
+  if (H276.hood) for (const n of ['zmole1_h', 'zmole2_h', 'zmole2_c']) if (POLY[n]) POLY[n] = hood276(POLY[n], n, hex3(HOOD175));
   if (H276.neck) for (const n of new Set(Object.entries(LOOKS).filter(([, L]) => L.face175).map(([k, L]) => ('poly' in L ? L.poly : k)))) if (POLY[n]) POLY[n] = neck246(POLY[n], n);
   // (HANDS-292: the Rabbibunnies' hands on the current skeleton, design()'s, at a size for their arms; ?hands292=old: as loaded)
   if (H292.on) hands292All(POLY, (n) => design({ ...LOOKS[n] }).bones);
