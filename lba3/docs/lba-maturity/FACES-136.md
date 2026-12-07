@@ -103,3 +103,22 @@ drawn on the face (a small almond white, a dark iris looking a little inward, th
 `BALDINO_GOGGLES=down` builds them as before. Picture: `captures/baldino-goggles/before-after.jpg` (lookdev).
 The rebuild's positions and colours match the shipped model's elsewhere; its normals and AO are baked afresh by the build (they differed in the old file too).
 Not done yet: the eye parts for Gleb (sphero2), Snuff (zmole2) and Bzizz (zbee1).
+
+## Follow-up, 7.12: eye parts for Snuff, Bzizz and Gleb (approved by the user)
+`tools/blender/eyeparts136.py`: their eyes were static parts of the body mesh. They are now two eye groups each. The
+triangles, colours and places are the same; they come out of the body mesh onto the same bone, each about its eye's
+middle. Picture: `captures/eyes136/before-after.jpg` (lookdev; top before, bottom after).
+
+- **Snuff (zmole2) and Bzizz (zbee1):** done, in the shipped models. They now blink and look about.
+  - Snuff's eyes look the same.
+  - Bzizz's facets read a little lighter: the game tones eye colours (`eyeTone`), which it did not do while they were
+    body.
+- **Gleb (sphero2): waits on a one-line fix in `characters.js`** (the cloud's file).
+  - The fix: an eye group takes its own bone's rest place, as the talking mouth already does. A Sphero's face is on its
+    torso, so with the head's place his eyes sat 0.66 m low, inside him.
+  - It's sent as `tools/testlab/requests/EYES-BONE.patch`. Checked here with the fix applied: his eyes sit where they
+    were. After it, run `python tools/blender/eyeparts136.py assets/poly sphero2`.
+- **Their brows are still not found** by the game (`autoBrowIdx`):
+  - Snuff's run back along the snout, past the band's 7.5 cm.
+  - Bzizz's reach 16 cm over the eye's middle; the band ends at 9.5 cm.
+  - A per-model band or brow colour (`BROW_COLS`) is the cloud's code.
