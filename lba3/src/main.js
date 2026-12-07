@@ -105,6 +105,7 @@ import { spawnFlask313 } from './game/flask313.js';   // (FLASK-313: one heart o
 import { SceneSave } from './game/scene323.js';   // (GEN-323: a save never holds half a scene; ?gen323=old)
 import { FACEVIEW612 } from './game/sweep612.js';   // (SUITE-SWEEP-612: FACE-ACT's far faces weighed by the lens; ?faceview612=old)
 import { CONT613C, loadFacing } from './game/px613c.js';   // (PX-613C #9: a load turns him to the heading the chase camera opens on; ?cont613c=old)
+import { installCursor613, CURSOR613 } from './engine/cursor613.js';   // (CURSOR-613: the pointer hides when idle, a gold arrow when shown; ?cursor613=old)
 
 const SAVE_KEY = 'lba3_save_v1'; // (storage key kept stable; the format version lives inside the save)
 const SAVE_VERSION = 6;
@@ -2200,6 +2201,7 @@ class Game {
     // (BENCH-613: the benchmark in Settings → Display → Advanced for everyone, the menu's presets; `?bench613=old`: not there)
     if (!BENCH613) document.getElementById('set-bench')?.remove();
     if (AUTO316) document.querySelector('#settings .seg[data-setting="quality"] [data-v="auto"]')?.remove();   // (AUTO-316: no Auto chip on Graphics)
+    installCursor613();   // (CURSOR-613)
     document.addEventListener('click', (e) => {
       const b = e.target.closest('button');
       if (!b) return;
@@ -4719,7 +4721,8 @@ Promise.all([noBake ? Promise.resolve(false) : loadBake(window.LBA_BAKE_URL || '
 
 // the mouse pointer (the user: "a mouse appears in the game and doesn't go away"): hidden while playing with the
 // keys or a pad, or after it rests 2.5 s; any mouse move brings it straight back (menus, aiming the ball)
-{
+// (CURSOR-613: engine/cursor613.js does this and draws the game's own pointer; this one only under ?cursor613=old)
+if (!CURSOR613) {
   let idle = 0;
   const hide = () => document.body.classList.add('no-cursor');
   const show = () => { document.body.classList.remove('no-cursor'); clearTimeout(idle); idle = setTimeout(hide, 2500); };
