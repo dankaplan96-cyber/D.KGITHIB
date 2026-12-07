@@ -700,5 +700,6 @@ longer asks for `=1`). Evidence, automated runtime only (SwiftShader):
 - `tests/p68-s3.mjs` 23 PASS (A: `=old` is off; A2: on with no switch, none of the residents' models fetched before the
   island is built); `tests/travel.mjs` 27 PASS on the default game.
 - `tests/feedback-guard.mjs`, chapters 1–16, the default game: 164 PASS, 1 FAIL (ch16 SCENE, the opening's replay). Run
-  alone, ch16 SCENE passes with the island on and with it off; see the registry row for the sequence run.
+  alone, and in a run of chapters 15–16 in sequence, ch16 SCENE passes with the island on and with it off (14 PASS each):
+  the full run's failure was not reproduced and its cause not found.
 
