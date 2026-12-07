@@ -65,7 +65,7 @@ const REGIONS = [
 async function region(Rg, old) {
   const { browser, page } = await launch({ width: 960, height: 540 });
   const ev = (f, a) => page.evaluate(f, a);
-  await open(page, '?nocine' + (old ? '&props613=old' : ''));
+  await open(page, '?nocine' + (old ? '&props613=old' : '&dress139=old')   /* (DRESS-139 adds pieces: this test compares the kits that replace code-built ones, like for like) */);
   const atTitle = await ev(async (hoff) => { const M = await import('/src/game/props613.js'); const at = M.STATS613.loads.map((l) => l.n); if (hoff) M.HANDS613.off = true; return at; }, !!process.env.HANDSOFF);
   await ev(() => { const G = game; G.settings.quality = 'balanced'; G.settings.qualityAuto = false; G.applySettings(); });
   if (Rg.fx) {
