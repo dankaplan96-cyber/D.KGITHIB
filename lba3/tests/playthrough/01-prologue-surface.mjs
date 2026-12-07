@@ -36,7 +36,9 @@ export const steps = [
     //  rim (−z); walk round there first, as tests/prologue.mjs does. `?puzzles206=old`: any side, as before)
     P.go(w.x + 0.3, w.z - 1.65, { tol: 0.3 }); P.face(w.x, w.z); game.step(0.1);
     const label = P.target()?.label;
-    const r = P.use(w.x, w.z, { near: 2.0, kind: 'well' }); game.step(1.0); P.settle(); P.tap('F1');
+    // (the prompt already is the kick, on the hinge's side: E where he stands, as a player does — P.use walked on to its
+    //  own spot, round the rim off the weak side, and the kick missed)
+    const r = label === 'p_kick' ? (P.tap('KeyE', 0.1), { r: 'used', label }) : P.use(w.x, w.z, { near: 2.0, kind: 'well' }); game.step(1.0); P.settle(); P.tap('F1');
     return { ...r, label, open: !!game.flags.pr_lidOpen, fail: game.flags.pr_lidOpen ? null : 'lid not open' };
   }],
   ['Xil', () => ({ ...P.talk('xil', { run: true }), fail: game.flags.metXil ? null : 'xil' })],
