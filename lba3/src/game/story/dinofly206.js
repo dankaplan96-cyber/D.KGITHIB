@@ -123,12 +123,15 @@ export class DinoFlyService {
     const g = this.game;
     if (g.inFight?.()) { g.hud.toast('df_busy'); return; }
     if (!this.f.df_first && this.key() !== 'network') { this.story.cur.chain([['hero', 'df_tw_self']], () => this.menu(from, { first: true, self: true })); return; }
+    if (this.story.dome?.tell(from, () => this.menu(from, {}))) return;   // (DOME-209: what he saw from the air, once)
     this.menu(from, {});
   }
   menu(from, o) {
     const g = this.game, dests = PERCHES.filter((p) => !p.off && p.region !== from.region);
     g.audio.play('select');
-    g.openMenu('df_title', dests.map((p) => ({ key: p.name, id: p.id, note: '' })), (it) => {
+    const dome = o.first ? null : this.story.dome?.dest(from);   // (DOME-209: the slate islet, from the garden, once seen)
+    g.openMenu('df_title', dests.map((p) => ({ key: p.name, id: p.id, note: '' })).concat(dome ? [dome] : []), (it) => {
+      if (it.id === 'dome') { this.story.dome.fly(); return; }
       startFlight(g, from.id, it.id, { first: !!o.first, onLand: () => this.landed(o) });
     });
   }
