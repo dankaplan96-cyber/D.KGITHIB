@@ -598,6 +598,12 @@ export class BlobBatch {
 //    shadow is drawn as before. Also the actors (FarCull) and the batched meshes' instances (BatchedMesh's own culling,
 //    given a far plane at fog.far for the main pass: fogBatched below).
 //    PERF (TITLE-LOAD): plain meshes of over BIG_TRIS triangles that the draw batches did not take are tested too.
+// BOXSMALL-208 (PROPS-613's Desert: the dig's lantern glass, one merged plain mesh, fell from 420 triangles (the old
+// lanterns') to 164 (the kit's) and so left this list: from the camp's south-looking view three's sphere test kept it,
+// one draw the old side's box test had left out). Plain meshes from BOX_TRIS triangles are tested: 96 more boxes in the
+// Desert's list (195), a box test costs a fraction of a microsecond against ~30–50 µs of submission per draw.
+// `?boxsmall=old`: from BIG_TRIS as before.
+const BOX_TRIS = typeof location === 'undefined' || !/[?&]boxsmall=old\b/.test(location.search) ? 100 : 400;
 const MARGIN = 0.5, BIG_TRIS = 400;
 // BOXTIGHT-208 (PROPS-613's Nectar Orchard: one 13 m chunk of the orchard's batch drawn from a view that does not see it —
 // its box 0.49 m outside the view, inside MARGIN): a draw batch is static and drawn as built (drawbatch.js takes no piece
@@ -664,7 +670,7 @@ export class BoxCull {
       L = [];
       root.traverse((o) => {
         if (!o.frustumCulled || o.isSkinnedMesh || o.isBatchedMesh || o.userData.drawBatch) return;
-        const g = o.geometry, big = o.isMesh && !o.isInstancedMesh && g && (g.index ? g.index.count : g.attributes.position?.count ?? 0) > BIG_TRIS * 3;
+        const g = o.geometry, big = o.isMesh && !o.isInstancedMesh && g && (g.index ? g.index.count : g.attributes.position?.count ?? 0) > BOX_TRIS * 3;
         if (o.isInstancedMesh || (o.isMesh && o.name === 'terrain') || big) L.push({ o, v: -1, n: -1, g: null, box: null, changes: 0 });
       });
       this.lists.set(root, L);
