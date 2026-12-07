@@ -108,6 +108,23 @@ const b23 = await timed(() => { T.wheel(2, 'kick'); T.wheel(3, 'kick'); for (let
 check('the third bleed: Oren speaks through the governor (Ballastra; the kicks strike an old stone there; the shelters counted by weight)', b23.og[4] && b23.said.some((l) => /On Ballastra, a long way from you\. Something under your town strikes an old stone/.test(l)) && b23.said.some((l) => /Sixty-one people/.test(l)), b23.said);
 check('wheel IV turns itself back ("Green holds"); the needles on green; the plate named (Balance Works)', b23.wheel4 === false && Math.abs(b23.needle - 2) < 0.15 && b23.said.some((l) => /Balance Works, Ballastra/.test(l)), { wheel4: b23.wheel4, needle: b23.needle });
 
+// ---------------------------------------------------------------- SPELLS-613: Bersimon's gust at the shelter
+// (story/spells613.js; ?spells613=old: skipped. Gilbert first sends him to Bersimon's lesson; the straw blown out and the
+//  vent fan blown into from its face, by input: the swap key to the gust, the attack key. Its own test: tests/spells613.mjs)
+const sg = await timed(() => {
+  const G = game, f = G.flags, h = G.hero, sp = G.story.sp613; if (!sp?.on) return { skip: true };
+  P.exitTo('valves-out'); P.exitTo('outdoor-office'); P.go(-33.3, -36.4, { tol: 1.2, run: true }); P.settle();
+  P.talk('gilbert', { run: true }); P.settle(); for (let i = 0; i < 30; i++) G.step(0.1); P.settle();
+  const F = sp.fort, early = !!f.og_thanks;
+  const inHand = () => { for (let k = 0; k < 12 && h.combat.weapon !== 'wind'; k++) P.tap('KeyR', 0.15); return h.combat.weapon === 'wind'; };
+  const blow = (x, z, tx, tz, flag) => { for (let k = 0; k < 4 && !f[flag]; k++) { P.go(x, z, { tol: 0.5, maxT: 60 }); P.settle(); inHand(); P.face(tx, tz); P.tap('KeyK', 0.05); G.step(1.2); P.settle(); } return !!f[flag]; };
+  const fire = blow(F.fireAt.x + Math.sin(0.3) * 3.2, F.fireAt.z + Math.cos(0.3) * 3.2, F.fireAt.x, F.fireAt.z, 'sp_c10fire');
+  const S = G.wind.site('c10fan'), fan = blow(S.x + S.face.x * 3.4, S.z + S.face.z * 3.4, S.x, S.z, 'sp_c10fan');
+  for (let i = 0; i < 20; i++) G.step(0.1); P.settle();
+  return { learn: !!f.sp_c10learn, wind: !!h.arms.wind, early, fire, fan, done: !!f.sp_c10done, said: window.__said.slice(-16) };
+});
+check('SPELLS-613: at the shelter Bersimon teaches the gust (Gilbert\'s thanks wait); the straw out, the fan turning (INPUT)', sg.skip || (sg.learn && sg.wind && !sg.early && sg.fire && sg.fan && sg.done && sg.said.some((l) => /blows out small fires/.test(l))), sg);
+
 // ---------------------------------------------------------------- the shelter → Zoé
 const s3 = await timed(() => {
   P.exitTo('valves-out'); P.exitTo('outdoor-office'); P.go(-33.3, -36.4, { tol: 1.2, run: true });
