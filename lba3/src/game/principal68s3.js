@@ -30,6 +30,7 @@ import { cached, bbox } from './kit.js';
 import { loadPolys } from './characters.js';
 import { t } from './i18n.js';
 import { dressS4, P68S4 } from './principal68s4.js';
+import { dressS5, P68S5 } from './principal68s5.js';
 
 const D139 = makeKit('assets/poly/dress139_citadel.json', 'dress139_citadel');
 const rng = (seed) => { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); };
@@ -52,10 +53,11 @@ export function dressS3({ col, gy, colliders, ox, oz, pathD, LIB, TAV, LOCK, QUA
     return true;
   };
   const offPath = (x, z, pad = 0.3) => pathD(x, z) - 2.6 > pad;
-  const ok = (what, x, z, r) => { if (clear(x, z, r) && offPath(x, z, r * 0.5)) return true; warn.push(`${what} at ${x.toFixed(1)}, ${z.toFixed(1)}`); return false; };
+  const ok = (what, x, z, r) => { if (clear(x, z, r) && offPath(x, z, r * 0.5)) return true; warn.push(`${what} at ${x.toFixed(1)}, ${z.toFixed(1)}${clear(x, z, r) ? ' (path)' : ' (' + colliders.filter((c) => Math.hypot(c.x - x - ox, c.z - z - oz) < 9).map((c) => [c.type, (c.x - ox).toFixed(1), (c.z - oz).toFixed(1), (c.hw || c.r).toFixed(1)].join(' ')).join('; ') + ')'}`); return false; };
 
   // (stage 4 keeps clear of the residents' stops: their places as the roster gives them, the three doors by their houses)
   const stops4 = [];
+  const S5 = P68S4 && P68S5 ? dressS5({ gy, col, clear, offPath, stops: stops4 }) : null;
   const S4 = P68S4 ? dressS4({ gy, col, clear, offPath, seaY, WP, stops: stops4 }) : null;
   const more = ({ put, MS, built, place, leaf, leaf2, soil, ico, bloom, PET, crop, cropM }) => {
     const HEDGE = bbox(1.2, 0.8, 0.7, 0.22, 2), BOX = cached('p68s3box', () => new THREE.BoxGeometry(1, 1, 1)), POST = cached('p68s3post', () => new THREE.CylinderGeometry(1, 1, 1, 7));
@@ -129,8 +131,8 @@ export function dressS3({ col, gy, colliders, ox, oz, pathD, LIB, TAV, LOCK, QUA
     sits.plotS = plot(-35.5, 40.6, 5, 4, 0, 2);
     kit('milkCans', -32.2, 42.9, -0.5);
     stones([[-43.5, 45], [-38.4, 47.4], [-36.6, 56.6]], 32);
-    sits.plotE = plot(10.5, 39, 5, 4, 0, 3);
-    kit('flowerBuckets', 14.2, 41.6, -PI / 2);
+    sits.plotE = S5 ? plot(11.6, 39.4, 4.4, 3.6, 0, 3) : plot(10.5, 39, 5, 4, 0, 3);   // (stage 5: a tree stands nearer with the new houses)
+    if (S5) kit('flowerBuckets', 15.8, 43.0, -PI / 2); else kit('flowerBuckets', 14.2, 41.6, -PI / 2);
     stones([[-1.6, 46], [10, 44.6], [18.6, 42.6], [27, 38.8]], 33);
     kit('bench', 33.5, 43.6, 0.5);
     // the tavern's corner: a hedge behind the table outside, the day's board by the door, a second table, crates
@@ -189,6 +191,7 @@ export function dressS3({ col, gy, colliders, ox, oz, pathD, LIB, TAV, LOCK, QUA
     { const dr = (H) => ({ x: H.x, z: H.z + H.d / 2, ry: 0 }), D = { ...doors, lock: dr(LOCK), tav: dr(TAV), lib: dr(LIB) };
       for (const p of roster(D)) for (const q of p.rounds) if (q) stops4.push([q.x, q.z]);
       for (const d of Object.values(D)) if (d) stops4.push([d.x, d.z + 1.2]); }
+    S5?.more({ put, MS, built, place, kit, box, POST, ico, bloom, PET });   // (stage 5 first: stage 4's ground cover goes round its places)
     S4?.more({ put, MS, built, place, leaf, leaf2, ico, bloom, PET, kit, box, POST });
   };
 
@@ -196,7 +199,8 @@ export function dressS3({ col, gy, colliders, ox, oz, pathD, LIB, TAV, LOCK, QUA
   const L = (id, x, z, tx, tz, act, dur, o = {}) => ({ id, x, z, a: A(x, z, tx, tz), act, dur, ...o });
   const DOOR = (id, d, dur, o = {}, out = 1.25) => (d ? { id, x: d.x + Math.sin(d.ry || 0) * out, z: d.z + Math.cos(d.ry || 0) * out, a: (d.ry || 0) + PI, act: 'knock', door: { x: d.x, z: d.z }, dur, ...o } : null);
   const from11 = (f, S) => { const i = S.chapters.findIndex((c) => c.key === 'ballastra'); return i >= 0 && S.index >= i ? 'ord' : null; };
-  const roster = (D) => [
+  const roster = (D) => [...roster3(D), ...(S5 ? S5.roster(L, S4?.state.places || {}) : [])];
+  const roster3 = (D) => [
     // Captain Corvel, the ferry's captain: the pier's head, the harbour office, the Sunbridge board
     { id: 'p68_corvel', char: 'p68Corvel', speed: 1.0, color: '#b8c8e8', rounds: [
       L('cv_pier', -3.0, 76.4, -3.4, 86, 'stand', [16, 24], { gest: ['nod'] }), DOOR('cv_office', D.office, [10, 16]),
@@ -291,8 +295,8 @@ export function dressS3({ col, gy, colliders, ox, oz, pathD, LIB, TAV, LOCK, QUA
       return true;
     };
     let done = false;
-    const live = S4?.life({ R, ox, oz });
-    const tick = (dt) => { if (!done) done = join(); live?.(dt); };
+    const live = S4?.life({ R, ox, oz }), live5 = S5?.life({ R, ox, oz, s4: S4?.state });
+    const tick = (dt) => { if (!done) done = join(); live?.(dt); live5?.(dt); };
     R.updaters.push(tick);
     for (const room of Object.values(rooms || {})) room?.updaters?.push?.(tick);
     R.p68s3 = { warn, sits, roster: () => (defs || []).map((d) => d.id), ready: () => ready };

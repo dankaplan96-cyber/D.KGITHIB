@@ -8,7 +8,7 @@ const out = await page.evaluate(async () => {
   for (let i = 0; i < 60; i++) G.step(0.05);
   await new Promise((r) => setTimeout(r, 4000)); for (let i = 0; i < 40; i++) G.step(0.05);
   const R = G.room, I = G.renderer.renderer.info; G.renderer.render();
-  return { room: R.id, s4: R.p68s4 && { ...R.p68s4, flocks: R.p68s4.flocks.length }, s3warn: R.p68s3?.warn, calls: I.render.calls, tris: I.render.triangles };
+  return { room: R.id, s5: R.p68s5 && { ...R.p68s5, cans: R.p68s5.cans.length }, cast: G.npcs.filter((n) => n.def.area === 'p68').length, s4: R.p68s4 && { ...R.p68s4, flocks: R.p68s4.flocks.length }, s3warn: R.p68s3?.warn, calls: I.render.calls, tris: I.render.triangles };
 });
 console.log(JSON.stringify(out, null, 1)); console.log('errors', errs.length, errs.slice(0, 5));
 await browser.close(); process.exit(0);

@@ -31,6 +31,7 @@ import { W260 } from '../engine/water260.js';
 import { SWEEP318 } from '../engine/sweep318.js';
 import { dressS1, S1_HOUSES, S1_FLATS_OF } from './principal68s1.js';
 import { P68S4 } from './principal68s4.js';
+import { P68S5, hills5 } from './principal68s5.js';
 import { dressS3 } from './principal68s3.js';
 import { dressS2, tavernS2, libraryS2, lockS2, embassyRoom } from './principal68s2.js';
 
@@ -108,6 +109,7 @@ function heightS1(x, z) {
     const w = (1 - smoothstep(0, 2.6, e)) * smoothstep(1.2, 0.5, Math.abs(h - f.lvl));
     h += (f.lvl - h) * w;
   }
+  if (S5G && h > 0.8) h += hills5(x, z) * smoothstep(0.8, 1.0, h);   // (stage 5: three hills on the lowland)
   return h;
 }
 const heightAt = (x, z) => (P68S1 ? heightS1(x, z) : landAt(x, z));
@@ -119,6 +121,7 @@ const PATHS = [
   [-50, 44, -84, 24, 2.0, 0], [40, 44, 76, 14, 2.0, 0],   // (from the quay's ends: no soil crossing its paving; along the shore: the west landing, the east ruins)
 ].map(([a, b, c, d, w, k]) => [a * K, b * K, c * K, d * K, w, k]);   // (ORDER-91: ×1.5, the same widths)
 function pathAt(x, z) { let s = 0, k = 0; for (const p of PATHS) { const d = distToSegment(x, z, p[0], p[1], p[2], p[3]); const v = smoothstep(p[4] + 0.8, p[4] - 0.4, d); if (v > s) { s = v; k = p[5]; } } return [s, k]; }
+const S5G = P68S3 && P68S4 && P68S5;
 const S4G = P68S3 && P68S4;   // (stage 4, principal68s4.js: the lowland's ground as lawn)
 const COL = { grass: new THREE.Color('#7f9a58'), grassDry: new THREE.Color('#a8a46a'), sand: new THREE.Color('#d8c49a'), rock: new THREE.Color('#8c8478'), pave: new THREE.Color('#b6aa94'), soil: new THREE.Color('#9a7c58') };
 function colorFn(x, z, h, slope, c) {

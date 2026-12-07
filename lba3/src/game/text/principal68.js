@@ -72,4 +72,16 @@ Object.assign(STR.en, {
   rs_p68_anselm_0: 'Clones used to drill on this field. Cabbages are better company.',
   rs_p68_lune_0: "FunFrock's tank traps make fine flower pots. Don't tell him.",
   rs_p68_milo_0: 'Carrots, beans and gossip. The gossip is free.',
+  // #68 stage 5 (principal68s5.js): nine more residents
+  n_p68_miller: 'Garrick the miller', n_p68_fisher: 'Old Tolly', n_p68_fiddler: 'Fenn', n_p68_listener: 'Maud', n_p68_swing: 'Wren',
+  n_p68_walker: 'Sorrel', n_p68_northfarm: 'Dunstan', n_p68_stonekid: 'Kip', n_p68_eastwife: 'Hilde',
+  rs_p68_miller_0: 'The wind is free, the flour is not. That is the whole trade.',
+  rs_p68_fisher_0: 'She leaks at the bow and I leak at the knees. We go out together or not at all.',
+  rs_p68_fiddler_0: 'I know three tunes. Stay long enough and you will know them too.',
+  rs_p68_listener_0: 'He plays the same three tunes. I have a favourite. I will not tell him which.',
+  rs_p68_swing_0: 'Higher than the windmill! Well. Higher than the fence.',
+  rs_p68_walker_0: 'From the top you can see Citadel on a clear day. It looks small. It always was.',
+  rs_p68_northfarm_0: 'My grandfather ploughed round those stones. So do I. Nobody asks them to move.',
+  rs_p68_stonekid_0: 'There are seven stones. At night there are eight. I counted.',
+  rs_p68_eastwife_0: "Knock the cans down by the bandstand, if your arm is good. Mine isn't.",
 });

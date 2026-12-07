@@ -105,7 +105,7 @@ export function dressS4({ gy, col, clear, offPath, seaY = 0, stops = [], WP }) {
     for (const [hx, hz, s] of [[86, 6, 1.1], [90, 9, 0.85], [93, -20, 1], [-84, 56, 1.1], [-80, 59, 0.8], [-106, 34, 1], [58, 36, 0.9]]) {
       const p = find(hx, hz, 1.3 * s); if (!p) continue; const [x, z] = p, y = gy(x, z); take(x, z, 1.4 * s);
       put(CYL(9), HAY, x, y + 0.6 * s, z, hx, { sx: 1.15 * s, sy: 1.3 * s, sz: 1.15 * s }); put(CONE(9), HAY2, x, y + 1.25 * s + 0.55 * s, z, hx, { sx: 1.3 * s, sy: 1.15 * s, sz: 1.3 * s });
-      col({ type: 'cyl', x, z, r: 1.15 * s, top: y + 2.2 * s, noStand: true }); add('haystack'); }
+      col({ type: 'cyl', x, z, r: 1.15 * s, top: y + 2.2 * s, noStand: true }); add('haystack'); (state.places.haystacks ||= []).push([x, z]); }
     { const p = find(70, -8, 0.5, { pad: 0.2, stop: 2.5 });
       if (p) { const [x, z] = p, y = gy(x, z); take(x, z, 0.8);
         pole(MS.plankDark, x, y - 0.2, z, 2.2, 0.05); box(MS.plankDark, x, y + 1.45, z, 1.5, 0.07, 0.07, 0.4);
@@ -115,7 +115,7 @@ export function dressS4({ gy, col, clear, offPath, seaY = 0, stops = [], WP }) {
     for (const [hx, hz] of [[20, 36], [21.4, 36.3], [22.8, 36], [-63, 14]]) {
       const p = find(hx, hz, 0.5, { pad: 0.2 }, 6); if (!p) continue; const [x, z] = p, y = gy(x, z); take(x, z, 0.6);
       box(MS.plankDark, x, y + 0.12, z, 0.62, 0.24, 0.62); for (let k = 0; k < 3; k++) box(k % 2 ? CREAM : HAY, x, y + 0.4 + k * 0.27, z, 0.5, 0.25, 0.5);
-      put(CONE(4), MS.plankDark, x, y + 1.17, z, PI / 4, { sx: 0.5, sy: 0.3, sz: 0.5 }); col({ type: 'cyl', x, z, r: 0.38, top: y + 1.3, noStand: true }); add('beehive'); }
+      put(CONE(4), MS.plankDark, x, y + 1.17, z, PI / 4, { sx: 0.5, sy: 0.3, sz: 0.5 }); col({ type: 'cyl', x, z, r: 0.38, top: y + 1.3, noStand: true }); add('beehive'); (state.places.beehives ||= []).push([x, z]); }
     // ---- wood piles against the houses' side walls (every other house)
     built.forEach((b, i) => {
       if (i % 2) return;
@@ -123,7 +123,7 @@ export function dressS4({ gy, col, clear, offPath, seaY = 0, stops = [], WP }) {
       if (!(grass(x, z) && offPath(x, z, 0.6) && clear(x, z, 0.3) && free(x, z, 0.8) && !near(stops, x, z, 2) && !near(doorsAt, x, z, 2.4))) return;
       const y = gy(x, z); take(x, z, 0.9);
       for (let r = 0; r < 3; r++) for (let q = 0; q < 4 - r; q++) { const o = (q - (3 - r) / 2) * 0.3; put(CYL(7), r + q & 1 ? BARK : MS.wood, x - sn * o, y + 0.15 + r * 0.26, z - cs * o, b.rot + PI / 2, { rx: PI / 2, sx: 0.15, sy: 0.9, sz: 0.15 }); }
-      col({ type: 'box', x, z, hw: 0.45, hd: 0.62, rot: b.rot, top: y + 0.9, noStand: true }); add('woodpile'); });
+      col({ type: 'box', x, z, hw: 0.45, hd: 0.62, rot: b.rot, top: y + 0.9, noStand: true }); add('woodpile'); (state.places.woodpiles ||= []).push([x, z]); });
     // ---- signposts at the forks
     for (const [sx, sz, arms] of [[-11.5, 44, [0.3, 2.2]], [-33, 9, [1.9, -1.0]], [41, 10.5, [-2.4, 0.4]], [-70, 62, [-1.2, 1.4]]]) {
       const p = find(sx, sz, 0.35, { pad: 0.35, door: 1.5, stop: 1.6 }, 6); if (!p) continue; const [x, z] = p, y = gy(x, z); take(x, z, 0.6);
@@ -146,7 +146,7 @@ export function dressS4({ gy, col, clear, offPath, seaY = 0, stops = [], WP }) {
     for (const [bx, bz, ry] of [[-99, 74, 0.5], [-121, 52, 0.9], [114, 60, -0.6], [131, 36, -1.1], [-127, -44, 1.9], [121, -52, -2.0], [-48, -98, 2.9]]) {
       const okB = (x, z) => { const h = gy(x, z); return h > 0.4 && h < 0.97 && clear(x, z, 2) && free(x, z, 2) && offPath(x, z, 1.4) && !near(stops, x, z, 4) && (!WP || Math.hypot(x - WP.x, z - WP.z) > 12); };
       const p = find(bx, bz, 2, { test: okB }, 12); if (!p) continue; take(p[0], p[1], 2.4);
-      place('rowboat', p[0], p[1], ry, { y: gy(p[0], p[1]) + 0.05, rz: 0.16 }); add('beached boat'); (state.places.boats ||= []).push([Math.round(p[0]), Math.round(p[1])]);
+      place('rowboat', p[0], p[1], ry, { y: gy(p[0], p[1]) + 0.05, rz: 0.16 }); add('beached boat'); (state.places.boats ||= []).push([p[0], p[1]]);
       const q = find(p[0] + Math.cos(ry) * 3.4, p[1] - Math.sin(ry) * 3.4, 1.2, { quiet: true, test: (x, z) => gy(x, z) > 0.4 && clear(x, z, 1.2) && free(x, z, 1.2) && offPath(x, z, 1.2) && !near(stops, x, z, 3) }, 4); if (q) { place('netRack', q[0], q[1], ry + 0.4); take(q[0], q[1], 1.4); add('net rack'); } }
     for (const [bx, bz, ry] of [[-152, 6, 0.4], [150, -30, 2.6], [-118, 92, 1.2], [96, 96, -0.9], [-40, -116, 2.0]]) if (gy(bx, bz) < -1.5) { place('sailboat', bx, bz, ry, { y: seaY, col: false }); add('sailboat'); }
 

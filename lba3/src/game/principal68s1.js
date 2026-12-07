@@ -21,6 +21,7 @@ import { buildHouse } from './architecture.js';
 import { tm, pm, bbox, lathe, cyl, cached, frameGeo, fillGeo, brassM, tealM } from './kit.js';
 import { mergeStatic } from '../engine/merge.js';
 import { fishingBoat } from './island.js';
+import { P68S5, S5_HOUSES } from './principal68s5.js';
 
 // ------------------------------------------------------------------ the houses (local metres; door toward local +z)
 // [x, z, w, d, h, rot]: the blockout's houses where they stood, four moved off a path, a lamp or a terrace's edge
@@ -35,6 +36,7 @@ export const S1_HOUSES = [
   // their side walls are shared), either side of the street up to the town
   [-28.75, 58.5, 6.5, 6, 3.4, 0, 1], [-22, 58.5, 7, 6, 3.0, 0, 1], [-15.5, 58.5, 6, 6, 3.6, 0, 1],
   [13.5, 58.5, 7, 6, 3.4, 0, 1], [20, 58.5, 6, 6, 3.0, 0, 1], [27, 58.5, 8, 6, 3.7, 0, 1], [34.25, 58.5, 6.5, 6, 3.2, 0, 1],
+  ...(P68S5 ? S5_HOUSES : []),   // (stage 5: nine more, principal68s5.js)
 ];
 const FT = 2.6;   // (the fortress masonry's tile, m)
 const OFFICE = { x: -45, z: 62, w: 9, d: 6, h: 3.6, rot: 0 }, COTTAGE = { x: -111, z: 45, w: 7, d: 6, h: 3.0, rot: 0.4 };
