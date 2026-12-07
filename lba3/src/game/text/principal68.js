@@ -82,6 +82,6 @@ Object.assign(STR.en, {
   rs_p68_swing_0: 'Higher than the windmill! Well. Higher than the fence.',
   rs_p68_walker_0: 'From the top you can see Citadel on a clear day. It looks small. It always was.',
   rs_p68_northfarm_0: 'My grandfather ploughed round those stones. So do I. Nobody asks them to move.',
-  rs_p68_stonekid_0: 'There are seven stones. At night there are eight. I counted.',
+  rs_p68_stonekid_0: 'There are seven stones. Yesterday there were eight. I counted.',
   rs_p68_eastwife_0: "Knock the cans down by the bandstand, if your arm is good. Mine isn't.",
 });

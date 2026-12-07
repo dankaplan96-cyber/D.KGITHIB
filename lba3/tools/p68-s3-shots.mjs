@@ -63,6 +63,14 @@ await cam('19-bandstand', [56, 5, 40], [46, 1.8, 50]);
 await cam('20-beach-boat', [-88, 4.5, 82], [-100, 1, 73]);
 await cam('21-west-meadow', [-62, 4.5, 44], [-80, 1.5, 30]);
 await cam('22-street-bunting', [-6, 3.2, 74], [-6, 3.6, 50]);
+// stage 5 (principal68s5.js): the lookout, the stone ring, the ruined tower, the west and east houses, the can shy, the north farm
+await cam('23-lookout', [-96, 7.5, 24], [-112, 6, 8]);
+await cam('24-stone-ring', [-2, 9, -56], [-10, 6.5, -72]);
+await cam('25-ruined-tower', [106, 6.5, 8], [118, 5, -5]);
+await cam('26-west-houses', [-66, 6, 42], [-80, 2, 30]);
+await cam('27-east-houses', [62, 6.5, 52], [78, 2, 36]);
+await cam('28-can-shy', [50, 3.6, 51], [52.5, 1.6, 43]);
+await cam('29-north-farm', [-6, 6, -34], [-18, 2.5, -48]);
 if (!ONLY) { console.log('enter', await go('p68_tavern')); await page.waitForTimeout(600);
  const r = await ev(() => { const G = game, H = G.hero; for (let t = 0; t < 2; t += 0.05) { H.angle = Math.PI; G.step(0.05); } return { room: G.room?.id, keeper: !!G.npcs.find((n) => n.def.id === 'p68_pember')?.present }; }); const d = await draws(); stats['17-tavern-room'] = { ...r, ...d }; await save('17-tavern-room'); console.log('17-tavern-room', JSON.stringify(stats['17-tavern-room'])); }
 if (!process.env.NOCIT && !ONLY) for (const [n, x, z, a] of [['cit-square', -42, 4, Math.PI], ['cit-twinsen-street', -44, 70, Math.PI], ['cit-harbour', -88, 40, Math.PI * 0.5]]) {

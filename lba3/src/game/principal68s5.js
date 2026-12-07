@@ -85,7 +85,7 @@ export function dressS5({ gy, col, clear, offPath, stops = [] }) {
         for (let k = 0; k < 4; k++) state.cans.push({ x: x - 1.05 + k * 0.7, y: y + 1.29, z: z - 0.45, i: k });
         state.places.shy = [x, z]; add('can shy'); } }
     // ---- barrels and crates to search: the quay's ends, the windmill, the market, the farms, the east houses
-    for (const [id, name, bx, bz, o] of [['quay-w', 'crateStack', -62, 70, { quay: true, path: true }], ['quay-e', 'crates', 50, 71, { quay: true, path: true }], ['mill', 'crates', -91, 50, {}], ['market', 'crateStack', 47, 18, {}],
+    for (const [id, name, bx, bz, o] of [['quay-w', 'crateStack', -62, 70, { quay: true, path: true }], ['quay-e', 'crates', 50, 71, { quay: true, path: true }], ['mill', 'crates', -91, 50, {}], ['market', 'crateStack', 49.5, 20.5, {}],
       ['farm-n', 'crates', -25, -45, {}], ['east', 'crates', 82, 34, {}], ['green', 'crates', -68, 25, {}], ['terrace', 'crates', -30, -8, {}], ['libgate', 'crateStack', -70, -2, {}], ['west', 'crates', -104, 40, {}]]) {
       const p = find(bx, bz, 1.0, { ...o, quiet: true }, 9); if (!p) continue;
       if (place(name, p[0], p[1], id.length)) { take(p[0], p[1], 1.2); giver(id, p[0], p[1], 2.1, 0.9); add('crates'); } }
