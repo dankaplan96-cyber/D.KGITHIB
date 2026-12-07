@@ -681,4 +681,24 @@ after by night, from `tools/p68-s3-shots.mjs` and `tools/p68-s6-sheet.py`):
 - the chimney smoke is greyer, thinner and varied in size.
 
 **Left, and known:** the beaches are still mostly plain sand; the coastline's shape is as it was; no docks beyond the
-ferry pier and the west pier; step 4 (on by default) follows.
+ferry pier and the west pier.
+
+### Step 4: on by default (7.12.2026)
+
+`P68` (principal68.js) is true unless `?principal68=old`: with no switch the island is in the game (all its stages), on
+Twinsun's globe, its ferry from Citadel's harbour from chapter 8 on, as ORDER-91 set it. `?principal68=old` is the game
+without it, as it was; `=1` and `=any` mean what they did. Stage 5's and stage 6's own switches follow (`P68S5` no
+longer asks for `=1`). Evidence, automated runtime only (SwiftShader):
+
+- `tests/p68-saves.mjs`: the 24 campaign fixtures (all saved with the island off) load in the game as it is now; the
+  hero stands on the ground; the island's people stand on walkable ground where they are out; no page error; Citadel's
+  ferry offers the island from chapter 8 on and not before; from three saves the hero goes to the island and back; a
+  save made on the island loads by default and with `?principal68=old`. 128 checks PASS. Three saves (base-11, base-14,
+  base-14-deep) open into a scene of the story's (a film, a radio line); base-11 and base-14-deep do so with the island
+  off as well, base-14 did so in one run of three with the island on and not with it off (timing of the test's
+  read-through, not traced further).
+- `tests/p68-s3.mjs` 23 PASS (A: `=old` is off; A2: on with no switch, none of the residents' models fetched before the
+  island is built); `tests/travel.mjs` 27 PASS on the default game.
+- `tests/feedback-guard.mjs`, chapters 1–16, the default game: 164 PASS, 1 FAIL (ch16 SCENE, the opening's replay). Run
+  alone, ch16 SCENE passes with the island on and with it off; see the registry row for the sequence run.
+
