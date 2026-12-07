@@ -317,7 +317,7 @@ export function buildCityDressing(root, physics, W) {
       for (const [id, side, along] of list) { const f = byDoor(id, side, along); if (f) dress(name, [f(hd), byDoor(id, -side, along)(hd)], { pad: 0.05, street: -2 }); } };
     // the doorsteps: milk bottles, a washtub, a broom and bucket, the dairy's churns
     steps('bottleCrate', [['twinsen', 1], ['nbr', 1], ['pink', -1], ['south', 1]]);
-    steps('washTub', [['twinsen', -1, 2.4], ['south', -1, 2.4], ['nbr', -1, 2.2]]);
+    steps('washTub', [['south', -1, 2.4], ['nbr', -1, 2.2]]);   // (not at Twinsen's: with the crate and the porch post it made a pocket, the stuck sweep's wedge)
     steps('broomBucket', [['shop', 1], ['museum', 1], ['bug', 1]]);
     steps('milkCans', [['water', 1]]);
     // the square: a florist's corner by the statue, a café table and its board, fruit by the stall, the poster column
