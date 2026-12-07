@@ -84,6 +84,11 @@ await reload();
 const s0 = await timed(() => {
   const G = game, L = G.rooms.zeelich.lift, a = T.view();
   const r = P.use(L.isoAt.x, L.isoAt.z, { kind: 'cn_clip', near: 0.6, run: true });
+  // (THE SECOND SHIFT, story/zeelift.js KellThread: the isolator no longer ends the chapter by itself; Kell's lesson, then
+  //  Brum shown the handle (the cloth on the cable), and his trip ends it — as tests/playthrough/12-council.mjs)
+  const f = G.flags, K = G.story._cn?.kell;
+  for (let i = 0; i < 300 && f.chapterKey === 'council' && !(f.cn_bv && !f.cn_brumShow && K && !K.busy && !K.walks.length && G.state === 'play'); i++) { G.step(0.1); if (G.state === 'dialog') P.settle(); }
+  if (f.cn_bv && !f.cn_brumShow && f.chapterKey === 'council') P.use(L.handle.x, L.handle.z, { kind: 'cn_show', near: 1.0 });
   for (let i = 0; i < 400 && G.flags.chapterKey === 'council'; i++) { G.step(0.1); if (G.state === 'dialog') P.settle(); }
   P.settle(); for (let i = 0; i < 30; i++) G.step(0.1); P.settle();
   return { before: a.key, r: r.r, lane: !!G.flags.cn_lane, ...T.view(), said: window.__said.slice(0, 40) };
@@ -201,7 +206,10 @@ check('in the next chapter the B-7 is still on the shelter\'s branch, its lever 
 const cost = await ev(() => {
   const G = game, ch = T.th(), p = ch.front(2.6, 0);
   G.exitRoom({ x: p.x, z: p.z, a: Math.PI + 0.3 }, true); for (let i = 0; i < 10; i++) G.step(0.1);
-  const on = T.draws(); ch.branch.grp.visible = false; const off = T.draws(); ch.branch.grp.visible = true;
+  // (an average over 8 frames each: the shadow maps are not all drawn every frame, so one frame each compared a frame that
+  //  drew them with one that did not — 146 against 61 shadow calls)
+  const avg = (vis) => { ch.branch.grp.visible = vis; let main = 0, shadow = 0; T.draws(); for (let i = 0; i < 8; i++) { const d = T.draws(); main += d.main; shadow += d.shadow; } return { main: +(main / 8).toFixed(1), shadow: +(shadow / 8).toFixed(1) }; };
+  const on = avg(true), off = avg(false); ch.branch.grp.visible = true;
   return { on, off };
 });
 console.log('at the shelter (branch shown / hidden):', JSON.stringify(cost));
