@@ -68,6 +68,7 @@ for (const name of LIST) {
 }
 // a save made on the island: by default, and with the island off
 if (!process.env.QS) {
+  await ev((v) => localStorage.setItem('lba3_save_v1', v), saveOf('base-12')); await load();   // (from a save in play, whichever was last above)
   const made = await ev(async () => {
     const G = game; G.regions.ensure('p68', 'p68-saves'); G.enterRoom('p68', null, true, true); for (let i = 0; i < 40; i++) G.step(0.05);
     G.hero.pos.set(5200 - 6, G.physics.groundAt(5200 - 6, -2400 + 66, 40), -2400 + 66); G.hero.prevPos.copy(G.hero.pos); for (let i = 0; i < 20; i++) G.step(0.05);
