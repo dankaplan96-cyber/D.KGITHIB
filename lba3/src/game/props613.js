@@ -191,20 +191,44 @@ const HOLD = {
   use: () => 'wrench',
 };
 export const HOLD_POSES = Object.keys(HOLD);
+// GAR-613 (the user, 7.12: Garrick at the lane's drinking fountain, "this is weird": a bucket held up at his chest).
+// (1) A stop may name what is held there (`hold: 'wateringCan'`, or `hold: null` for nothing): a 'draw' is a can filled
+//     at a tap, a bucket at a well, nothing at a jar, a gauge, a stack (walkrounds.js, islandlife.js; the story rounds'
+//     stops, roomlife.js, are not read here: their 'draw' holds nothing, as before).
+// (2) A thing that hangs from its handle (a piece with a `base` spot: the bucket, the can, the basket) hangs: upright,
+//     whatever way the hand is turned, a can's spout to the holder's right. A hand at a face (`reach`) had its fingers
+//     up, and the bucket stood upside down over the fist. Laid on a top (the hands' layer's plan is a top: `potting`,
+//     `setDown`, `touchWater`) it stays as the hand has it. The hands' layer (workhands.js aim) takes the hand back from
+//     the face by the hanging thing's half-depth (S.hang), so the thing's body is before the face, not in it.
+// ?gar613=old: as before
+const GAR613 = typeof location === 'undefined' || !/[?&]gar613=old\b/.test(location.search);
+const _q = new THREE.Quaternion(), _qy = new THREE.Quaternion(), _Y = new THREE.Vector3(0, 1, 0);
+function hangIt(actor, rig, S, hand) {
+  const pc = DATA[134]?.pieces?.[S.name], m = S.mesh;
+  const top = actor._wh?.P?.kind === 'top';
+  if (!pc?.spots?.base || top) { if (S.lv) { m.quaternion.identity(); S.lv = false; } S.hang = null; return; }
+  hand.updateWorldMatrix(true, false); hand.getWorldQuaternion(_q);
+  _qy.setFromAxisAngle(_Y, rig.root.rotation.y - Math.PI / 2);
+  m.quaternion.copy(_q.invert()).multiply(_qy);
+  S.lv = true;
+  const b = pc.bounds;   // (its depth along the holder's facing is its own x, once turned)
+  S.hang = { hd: Math.max(-b[0], b[3]), h: -b[1] };
+}
 export const HELD613 = new Set();   // (the people that have had a prop in hand: the guard's check that it is gone when the pose ends)
 export const HANDS613 = { shown: 0, by: {} };   // (the guard: how many props are in hands now, and which)
 const _s = new THREE.Vector3();
 export function hand613(actor, rig) {
   const H = actor._h613, hand = rig.j?.armR?.hand;
   const anim = rig.standFor && rig.standFor === rig.anim ? null : rig.anim;
-  let name = anim && HOLD[anim] ? HOLD[anim](actor.stops?.[actor.ri]?.act) : null;
+  const st0 = actor.stops?.[actor.ri];
+  let name = anim && HOLD[anim] ? (GAR613 && st0 && st0.hold !== undefined ? st0.hold : HOLD[anim](st0?.act)) : null;
   if (name && H?.name && H.anim === anim) name = H.name;   // (chosen when the pose starts: a walker's next stop read mid-pose does not swap it)
   const st = actor.game?.state;
   if (name && (HANDS613.off || st === 'title' || st === 'loading' || !hand || actor.carryMesh || !rig.root.visible || (rig.lodN | 0) > 1 || /twinsen/i.test(actor.def?.char || '') || actor === actor.game?.hero)) name = null;
   if (name && !DATA[134]) { if (P134) load613(134); name = null; }
-  if ((H?.name || null) === name) return;
+  if ((H?.name || null) === name) { if (GAR613 && name) hangIt(actor, rig, H, hand); return; }
   if (H?.name) { HANDS613.shown--; HANDS613.by[H.name]--; }
-  if (H) H.name = null;
+  if (H) { H.name = null; H.hang = null; }
   const g = name ? geo613(134, name, { count: false }) : null;
   if (!g) { if (H?.mesh) H.mesh.visible = false; return; }
   const S = actor._h613 || (actor._h613 = { mesh: null, name: null });
@@ -216,5 +240,6 @@ export function hand613(actor, rig) {
   hand.getWorldScale(_s);
   m.scale.setScalar(1 / Math.max(1e-3, _s.y));
   m.visible = true; S.name = name; S.anim = anim;
+  if (GAR613) hangIt(actor, rig, S, hand); else m.quaternion.identity();
   HANDS613.shown++; HANDS613.by[name] = (HANDS613.by[name] || 0) + 1;
 }
