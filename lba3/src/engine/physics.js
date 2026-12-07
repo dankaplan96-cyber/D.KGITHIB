@@ -54,6 +54,12 @@ const FALL_EPS = 0.02;            // m: a drop this small is never a fall (FALL-
 // ground at 60 and at 30 fps before. Steeper, he leaves the face and falls (the shore bank, row 195). Set it to
 // STAND_SLOPE for the walker's rule on a slide too (every touch of a slide face is then a short fall)
 export const SLIDE_SLOPE = 2.5;
+// FALL-613: the fastest a slide that has left its face comes on down it, off the ground (m/s; under the landing's 13 m/s
+// damage line): the face's own speed, Hero.slideStep's 5 m/s across times its slope, up to this (fall(): face slide)
+export const FACE_SLIDE_V = 12;
+// FALL-613: steeper than this (slope 8 ≈ 83°) a face is a cliff: down it a face slide is a fall, at gravity's pace, and its
+// landing hurts by the height from where a face last held him, as a slide that ran off a sheer drop did before
+export const FACE_CLIFF = 8;
 const LIP = 0.15;                 // the most a bank's lip may stand over a bridge's end plank to be covered (bridgeTreads)
 
 const NONE = Object.freeze([]);   // (PERF-CPU: near()'s answer for an empty cell)
@@ -760,9 +766,20 @@ export class Physics {
     actor.groundY = g;
     if (actor.onGround) actor.airFrom = p.y;   // (WALL512: where the feet left the ground, above)
     if (actor.onGround) {
-      if (p.y - g > 0.6 || (FALL613 && this._offFace(actor, p, g, brick))) { actor.onGround = false; actor.vy = 0; actor._fall613 = null; }
+      actor._faceV = 0;
+      if (p.y - g > 0.6 || (FALL613 && this._offFace(actor, p, g, brick))) {
+        actor.onGround = false; actor.vy = 0; actor._fall613 = null;
+        // (FALL-613: a slide that leaves its face (steeper than SLIDE_SLOPE, so it is no ground state) keeps the face's
+        //  speed: it goes on down the face off the ground, as fast as the face takes it (FACE_SLIDE_V at most), instead
+        //  of a fall from rest every few frames, 2-3 m/s down a cliff)
+        if (FALL613 && actor.sliding && !brick) {
+          const st = this.steepAt(p.x, p.z, p.y);
+          if (st) { actor._faceV = Math.min(FACE_SLIDE_V, 5 * st.slope); actor.vy = -actor._faceV; actor._faceY = p.y; }
+        }
+      }
       else { p.y = g; actor.vy = 0; this._onFoot(actor, p, brick); return false; }
     }
+    if (actor.vy > 0) actor._faceV = 0;   // (rising: a jump, the hop-pack, a rescue's hop; no face slide)
     // FPS30: the fall as a 60 fps step makes it, at any step: 60's step (vy -= g·h; y += vy·h, h = 1/60) is the exact arc
     // of a take-off g/120 slower, so y += (vy − g·(dt + 1/60)/2)·dt is that arc exactly — identical to before at 60 fps,
     // and a jump at 30 (or 144) rises as high and lands when it does at 60 (at 30 it was 5 cm lower, at 144 3 cm higher)
@@ -770,9 +787,26 @@ export class Physics {
     p.y += (actor.vy - gr * (dt + 1 / 60) * 0.5) * dt;
     actor.vy -= gr * dt;
     if (p.y <= g) {
+      const fv = actor._faceV;
+      // (FALL-613 face slide: meeting a face too steep to stand on while it still takes him down (this frame lower by
+      //  at least half the face's speed), he goes on along it off the ground: held to the face, at most the face's
+      //  speed (down a cliff, FACE_CLIFF, at gravity's pace), carried across it downhill so that the face takes him down
+      //  at that speed. Held back (a brink's lip, a rock), or on ground he stands on, he lands, and Hero.slideStep, its
+      //  side steps and its rescue take over. One steepAt a frame of it)
+      if (fv && !brick && actor.prevPos && actor.prevPos.y - g > fv * dt * 0.5) {
+        const st = this.steepAt(p.x, p.z, g);
+        if (st) {
+          p.y = g;
+          if (st.slope <= FACE_CLIFF) { actor.vy = Math.max(actor.vy, -fv); actor._faceY = g; }   // (a cliff: falling on)
+          if (actor.vel) { const hs = Math.min(5, Math.max(fv, -actor.vy) / st.slope); actor.vel.set(st.dx * hs, st.dz * hs); }
+          return false;
+        }
+      }
       p.y = g;
-      const impact = actor.vy;
-      actor.vy = 0;
+      // (the face slide's own speed is no fall: a landing from it is felt as a fall from rest from where the face last held
+      //  him, as a slide that ran off a drop was before: a cliff below a face hurts as it did)
+      const impact = fv ? -Math.max(1e-3, Math.sqrt(2 * gr * Math.max(0, actor._faceY - g))) : actor.vy;
+      actor.vy = 0; actor._faceV = 0;
       actor.onGround = true;
       this._onFoot(actor, p, brick);
       return impact;

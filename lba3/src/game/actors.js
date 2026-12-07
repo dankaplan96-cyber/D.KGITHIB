@@ -404,6 +404,8 @@ export class Hero extends Actor {
     const landed = P.fall(this, dt);
     // (ANIM-POLISH: how far he came down, for the landing's depth; and how far the ground still is, for the legs to reach it)
     if (!wasAir) this.airPeak = this.pos.y; else this.airPeak = Math.max(this.airPeak ?? this.pos.y, this.pos.y);
+    // (FALL-613: held to a face in a face slide (physics fall()) he is not falling: the landing's depth counts from the face)
+    if (this._faceV && this.pos.y <= (this.groundY ?? -Infinity) + 1e-6) this.airPeak = this.pos.y;
     this.rig.groundGap = this.onGround ? 0 : Math.max(0, this.pos.y - (this.groundY ?? this.pos.y));
     {
       // (ANIM-POLISH-2) a stair tread or a kerb (up to STEP_UP, or a drop under 0.6 m, which the ground takes in one frame) no
