@@ -10,6 +10,7 @@ Object.assign(STR.en, {
   room_p68_library: 'The Library',
   // ORDER-91: the people (story/p68.js), their lines, the journal, the shop
   room_p68_lock: 'The locksmith, Port-Belooga',
+  room_p68_embassy: "Zeelich's embassy, Port-Belooga",   // (#68 stage 2)
   n_p68_guard: 'Corporal Tull', n_p68_lock: 'Brannoc', n_p68_merrow: 'Merrow', n_p68_hessa: 'Ondine', n_p68_lio: 'Lio',
   p68_hs_1: 'Doran\'s boats brought us across. "The ships take the list," he said. "My boats take the rest."',
   p68_hs_2: "Twelve families, Twinsen. The children are cold. Is there a roof on this island that isn't FunFrock's?",

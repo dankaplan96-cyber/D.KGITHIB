@@ -356,6 +356,9 @@ export class Environment {
   setRegion(r) {
     this.region = r || null;
     this.water.visible = this.clouds.visible = !r && !this.interior;
+    // (#68 stage 2, r.citadelSky: an island of Twinsun's own sea air — Citadel's sky, clouds, weather and hours over it,
+    //  not a palette of its own; its sea is the region's (water260.js addSea), so Citadel's stays hidden)
+    if (r?.citadelSky && !this.interior) this.clouds.visible = true;
     if (r) { this._rp = Object.fromEntries(Object.entries(r).filter(([, v]) => typeof v === 'string').map(([k, v]) => [k, C(v)])); }
   }
   // [near, far] fog distances; the classic look uses the original's short range
@@ -423,14 +426,14 @@ export class Environment {
     // keys its cached static casters on this direction, so a moving sun would redraw all of them every frame
     // (ASYLUM-4: a room may give its own as well, R.indoor.sunDir: LBA1's rooms are drawn lit from the camera's side)
     const own = this.region?.sunDir || (this.interior && this.indoor?.sunDir);
-    const sd = this.region || this.interior ? (own ? (this._rsd ??= new THREE.Vector3()).fromArray(own).normalize() : SUN_BASE) : SUN_CITADEL;
+    const sd = (this.region && !this.region.citadelSky) || this.interior ? (own ? (this._rsd ??= new THREE.Vector3()).fromArray(own).normalize() : SUN_BASE) : SUN_CITADEL;
     if (!this.sunDir.equals(sd)) this.sunDir.copy(sd);
     const sf = this.snapShadow(focus);
     this.sun.position.copy(sf).addScaledVector(this.sunDir, 80);
     this.sun.target.position.copy(sf);
     this._motes(dt, focus, on);
 
-    if (this.region) {
+    if (this.region && !this.region.citadelSky) {
       // the region's fixed palette (no storm there)
       const R = this.region, P = this._rp;
       this.fog.color.copy(R.fogColor || P.fog); // (a region may drive its fog colour live, e.g. a sandstorm)

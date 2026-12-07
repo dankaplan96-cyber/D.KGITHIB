@@ -30,6 +30,7 @@ import './text/principal68.js';
 import { W260 } from '../engine/water260.js';
 import { SWEEP318 } from '../engine/sweep318.js';
 import { dressS1, S1_HOUSES, S1_FLATS_OF } from './principal68s1.js';
+import { dressS2, tavernS2, libraryS2, lockS2, embassyRoom } from './principal68s2.js';
 
 export const P68 = (() => { try { return ['1', 'any'].includes(new URLSearchParams(globalThis.location?.search || '').get('principal68')); } catch { return false; } })();
 // (ORDER-91: the ferry runs from chapter 8 on, the families' refuge; ?principal68=any opens it in any chapter, for a review)
@@ -38,12 +39,17 @@ export const P68_ANY = (() => { try { return new URLSearchParams(globalThis.loca
 // houses, stone terraces, the quay and pier, the Library's portico, FunFrock's dark headquarters). Only with the island's
 // switch; `&p68s1=old` keeps the blockout as it was (the A/B)
 export const P68S1 = P68 && (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('p68s1') !== 'old'; } catch { return true; } })();
+// #68 stages 1–2 (the kits placed, the streets, gardens, interiors and the night: principal68s2.js). Only with the island's
+// switch and stage 1's houses; `&p68s2=old` leaves the island as stage 1 built it (the A/B)
+export const P68S2 = P68S1 && (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('p68s2') !== 'old'; } catch { return true; } })();
 export const P68_AT = { x: 5200, z: -2400 };
-export const P68_ROOMS = { p68_tavern: { x: 5800, z: -2400 }, p68_library: { x: 5900, z: -2400 }, p68_lock: { x: 6000, z: -2400 } };   // (ORDER-91: + the locksmith's shop)
+export const P68_ROOMS = { p68_tavern: { x: 5800, z: -2400 }, p68_library: { x: 5900, z: -2400 }, p68_lock: { x: 6000, z: -2400 }, p68_embassy: { x: 6100, z: -2400 } };   // (ORDER-91: + the locksmith's shop)
 // ORDER-91 (the user: "bigger"): the island ×1.5 — the places' positions, the coast and the terraces scale, the
 // buildings keep their sizes (people's scale), the old town gets more houses and the quarters more open ground between
 const K = 1.5;
-const SEA_Y = -0.2, SIZE = 360, SEGS = 180;
+// (stage 2, the user 7.12: the sea as Citadel's — its surface at 0, so the water is as deep where it stops him (physics.js
+//  WATER_FLOOR −0.35 m: 0.35 m of water, where the blockout's sea at −0.2 gave 0.15 m))
+const SEA_Y = P68S2 ? 0 : -0.2, SIZE = 360, SEGS = 180;
 const QUAY = { x0: -69, x1: 54, z: 78, y: 1.0 };                       // the stone quay's edge (the sea south of it)
 const PIER = { x: -6, z0: 78, z1: 93, hw: 2.2, y: 1.0 };                // the ferry's pier, out from the quay
 const TAV = { x: 3, z: 18, w: 10, d: 8, h: 3.8 };
@@ -160,7 +166,9 @@ export function buildP68(scene, physics) {
 
   // (stage 1: the quay and pier, the town's houses, the tavern and the locksmith, the Library and FunFrock's headquarters
   //  in Citadel's kit: principal68s1.js. The blockout's massing below only with &p68s1=old)
-  const S1 = P68S1 ? dressS1({ group, col, gy, QUAY, PIER, TAV, LOCK, LIB, HQ, FENCE68, houses: S1_HOUSES, SWEEP318, rampAt, plats: PLATS1, paths: PATHS }) : null;
+  const lights = [], LAMPS = [[-50, 74], [-24, 74], [12, 74], [40, 74], [-8, 56], [-14, 40], [-24, 22], [-40, 6], [-58, -2], [6, 30], [20, 24], [-74, -14]];
+  const S2 = P68S2 ? dressS2({ group, col, gy, lights, updaters, LIB, HQ, TAV, LOCK, QUAY, LAMPS, seaY: SEA_Y, paths: PATHS, FENCE68, pathD: (x, z) => { let m = 1e9; for (const q of PATHS) m = Math.min(m, distToSegment(x, z, q[0], q[1], q[2], q[3]) - q[4] + 2.6); return m; } }) : null;
+  const S1 = P68S1 ? dressS1({ group, col, gy, QUAY, PIER, TAV, LOCK, LIB, HQ, FENCE68, houses: S1_HOUSES, SWEEP318, rampAt, plats: PLATS1, paths: PATHS, more: S2?.more, seaY: SEA_Y }) : null;
   if (!P68S1) {
   // --- Port-Belooga's quays: the quay wall, the pier, bollards, crates, the harbour office, lifebuoys
   // (SWEEP-318: the quay's top 4 mm over the paving's ground and the pier's deck 8 mm over the quay where it rests on it:
@@ -232,9 +240,9 @@ export function buildP68(scene, physics) {
   }
 
   // --- the old grounds: the tank traps are planters now, a water tank on wheels, two stalls
-  for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) { const x = 45 + i * 9, z = -21 + j * 10, y = gy(x, z); B.add(boxGeo(), M.iron, x, y, z, 0, 0.785, 0, 0.3, 0.9, 2.0); B.add(boxGeo(), M.iron, x, y, z, 0, -0.785, 0, 0.3, 0.9, 2.0); B.add(cylGeo(), M.green, x, y + 0.9, z, 0, 0, 0, 0.8, 0.5, 0.8); col({ type: 'cyl', x, z, r: 0.9, top: y + 1.4, noStand: true }); }
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) { const x = 45 + i * 9, z = -21 + j * 10, y = gy(x, z); B.add(boxGeo(), M.iron, x, y, z, 0, 0.785, 0, 0.3, 0.9, 2.0); B.add(boxGeo(), M.iron, x, y, z, 0, -0.785, 0, 0.3, 0.9, 2.0); if (!P68S2) B.add(cylGeo(), M.green, x, y + 0.9, z, 0, 0, 0, 0.8, 0.5, 0.8); col({ type: 'cyl', x, z, r: 0.9, top: y + 1.4, noStand: true }); }
   { const x = 87, z = 9, y = gy(x, z); B.add(cylGeo(), M.stoneDark, x, y + 0.6, z, Math.PI / 2, 0, 0, 1.2, 4, 1.2); col({ type: 'box', x, z, hw: 2, hd: 1.3, top: y + 2.4, noStand: true }); }
-  for (const [x, z] of [[39, 15], [54, 15]]) { block(x, z, 3.4, 1.6, 1.0, M.wood); B.add(boxGeo(), M.red, x, gy(x, z) + 2.4, z, 0, 0, 0, 3.8, 0.12, 2.2); }
+  if (!P68S2) for (const [x, z] of [[39, 15], [54, 15]]) { block(x, z, 3.4, 1.6, 1.0, M.wood); B.add(boxGeo(), M.red, x, gy(x, z) + 2.4, z, 0, 0, 0, 3.8, 0.12, 2.2); }
 
   // --- the shore ruins (east): broken walls and a round arch of carved stone
   for (const [x, z, w, h, r] of [[111, 9, 6, 2.2, 0.3], [118.5, 27, 4, 1.4, -0.2], [105, 33, 5, 3.0, 1.2], [123, 15, 3, 1.0, 0.6]]) block(x, z, w, 0.9, h, M.stone, { rot: r });
@@ -246,9 +254,8 @@ export function buildP68(scene, physics) {
   { const x = -126, z = 39, y = gy(x, z); B.add(boxGeo(), M.wood, x - 5, 0.65, z, 0, 0.3, 0, 10, 0.3, 2.4); col({ type: 'box', x: x - 5, z, hw: 5, hd: 1.2, rot: 0.3, top: 0.95, bottom: -3 }); void y; }
   // --- ORDER-91: lamps (lit at dusk and night by the lighting stages: lightsky.js, the light pool's gain): iron posts,
   // a warm glass globe each; their point lights are markers the light pool copies near the focus (lightpool.js)
-  const lights = [], glow = pm('#ffe2a8', 0.4, { emissive: '#ffb050', emissiveIntensity: 1.6 });
-  const LAMPS = [[-50, 74], [-24, 74], [12, 74], [40, 74], [-8, 56], [-14, 40], [-24, 22], [-40, 6], [-58, -2], [6, 30], [20, 24], [-74, -14]];
-  for (const [x, z] of LAMPS) {
+  const glow = pm('#ffe2a8', 0.4, { emissive: '#ffb050', emissiveIntensity: 1.6 });
+  if (!P68S2) for (const [x, z] of LAMPS) {   // (stage 2: the kit's lanterns stand on these spots, principal68s2.js)
     const y = gy(x, z);
     B.add(cylGeo(), M.iron, x, y, z, 0, 0, 0, 0.08, 3.2, 0.08); B.add(boxGeo(), M.iron, x, y + 3.15, z, 0, 0, 0, 0.5, 0.06, 0.5);
     B.add(cached('p68globe', () => new THREE.SphereGeometry(0.22, 10, 7)), glow, x, y + 2.95, z);
@@ -273,13 +280,16 @@ export function buildP68(scene, physics) {
 
   // ------------------------------------------------------------------ the doors and the rooms
   const tavDoor = { x: TAV.x, z: TAV.z + TAV.d / 2 + 0.5 }, libDoor = { x: LIB.x, z: LIB.z + LIB.d / 2 + 0.5 }, lockDoor = { x: LOCK.x, z: LOCK.z + LOCK.d / 2 + 0.5 };
-  const rooms = { p68_tavern: tavernRoom(scene, physics), p68_library: libraryRoom(scene, physics), p68_lock: lockRoom(scene, physics) };
+  const embDoor = S2?.door || null;
+  const rooms = { p68_tavern: tavernRoom(scene, physics), p68_library: libraryRoom(scene, physics), p68_lock: lockRoom(scene, physics), p68_embassy: embassyHall(scene, physics) };
   const R = {
     id: 'p68', outdoor: true, group, center: new THREE.Vector3(ox, 0, oz), searches: [], ballTargets: [], givers: [], updaters, colliders,
-    exits: [{ ...Wd(tavDoor.x, tavDoor.z), r: 0.7, room: 'p68_tavern' }, { ...Wd(libDoor.x, libDoor.z), r: 0.8, room: 'p68_library' }, { ...Wd(lockDoor.x, lockDoor.z), r: 0.7, room: 'p68_lock' }],
+    exits: [{ ...Wd(tavDoor.x, tavDoor.z), r: 0.7, room: 'p68_tavern' }, { ...Wd(libDoor.x, libDoor.z), r: 0.8, room: 'p68_library' }, { ...Wd(lockDoor.x, lockDoor.z), r: 0.7, room: 'p68_lock' }, ...(embDoor ? [{ ...Wd(embDoor.x, embDoor.z), r: 0.7, room: 'p68_embassy' }] : [])],
     lights, music: 'harbour', terrain, H: (x, z) => terrain.heightAt(x - ox, z - oz),
-    env: { fog: '#dfe6e4', sun: '#fff4e2', hemiSky: '#e4ecee', hemiGround: '#8a8a6a', sunI: 2.6, hemiI: 1.25, fogRange: [80, 280] },
-    spawn: P68_PIER.landing, entries: { p68_tavern: Wd(tavDoor.x, tavDoor.z + 2, 0), p68_library: Wd(libDoor.x, libDoor.z + 2, 0), p68_lock: Wd(lockDoor.x, lockDoor.z + 2, 0) },
+    // (stage 2, the user 7.12: "the game's water and clouds, as on Citadel": citadelSky — Citadel's sky dome, clouds, weather,
+    //  day and night over the island instead of this palette (environment.js); its sea is the game's water already, W260.addSea)
+    env: { fog: '#dfe6e4', sun: '#fff4e2', hemiSky: '#e4ecee', hemiGround: '#8a8a6a', sunI: 2.6, hemiI: 1.25, fogRange: [80, 280], ...(P68S2 ? { citadelSky: true } : {}) },
+    spawn: P68_PIER.landing, entries: { p68_tavern: Wd(tavDoor.x, tavDoor.z + 2, 0), p68_library: Wd(libDoor.x, libDoor.z + 2, 0), p68_lock: Wd(lockDoor.x, lockDoor.z + 2, 0), ...(embDoor ? { p68_embassy: Wd(embDoor.x, embDoor.z + 1.5, 0) } : {}) },
     // (ORDER-91: where the island's people stand: story/p68.js place)
     npcSpots: { guard: Wd(GATE + 2.4, FZ1 + 2.2, 0), hessa: Wd(14, QUAY.z - 2.2, Math.PI - 0.5), lio: Wd(15.4, QUAY.z - 3.4, Math.PI + 0.4) },   // (facing the town: he comes from there)
     safe: [P68_PIER.landing, ...[[-4, 40], [-20, 20], [-60, -10], [40, -26], [30, 0]].map(([x, z]) => Wd(x * K, z * K))],
@@ -287,7 +297,7 @@ export function buildP68(scene, physics) {
   };
   W260.addSea({ R, terrain, ox, oz, level: SEA_Y, old: sea68 });   // (WATER-265: the clear water on High/Medium; the plane on Low)
   R.env.fogColor = new THREE.Color(R.env.fog);
-  R.p68 = { tavDoor: Wd(tavDoor.x, tavDoor.z), libDoor: Wd(libDoor.x, libDoor.z), lockDoor: Wd(lockDoor.x, lockDoor.z), hqGate: Wd(GATE, FZ1), pier: { ...P68_PIER }, setBoat: (on) => { boat.visible = !!on; } };
+  R.p68 = { tavDoor: Wd(tavDoor.x, tavDoor.z), libDoor: Wd(libDoor.x, libDoor.z), lockDoor: Wd(lockDoor.x, lockDoor.z), ...(embDoor ? { embDoor: Wd(embDoor.x, embDoor.z) } : {}), hqGate: Wd(GATE, FZ1), pier: { ...P68_PIER }, setBoat: (on) => { boat.visible = !!on; } };
   R.ferry = { group: ferry, setVisible(b) { ferry.visible = !!b; } };   // (travelfilm.js vehicleOf: the craft at Port-Belooga's pier)
   return { p68: R, ...rooms };
 }
@@ -308,6 +318,7 @@ function lockRoom(scene, physics) {
   B.box(0.6, 0.7, 0.25, iron, -W / 2 + 0.6, 1.15, 1.4); B.col(-W / 2 + 0.6, 1.4, 0.3, 0.2, 1.5, { noStand: true });   // the padlock on its stand
   B.box(0.4, 0.8, 0.4, wood, -W / 2 + 0.6, 0.4, 1.4);
   B.light('#ffd8a0', 1.5, 9, 0, 2.6, 0);
+  if (P68S2) lockS2(B, R, W, D);
   R.npcSpots = { lock: { ...B.world(-0.4, -1.55), a: 0 } };
   R.exits.push({ ...B.world(0, D / 2 - 0.2), r: 0.7, room: 'p68' });
   R.spawn = { ...B.world(0, D / 2 - 1.2), a: Math.PI };
@@ -319,9 +330,11 @@ function tavernRoom(scene, physics) {
   const B = new RoomBuilder(scene, physics, 'p68_tavern', C.x, C.z), R = B.room;
   B.floor(W, D, pm('#8a6440', 0.85)); B.walls(W, D, H, pm('#e2d6be', 0.9), pm('#6a4a30', 0.85));
   const wood = pm('#6e4a2c', 0.85);
+  if (P68S2) tavernS2(B, R, W, D); else {
   B.box(5.4, 1.05, 0.7, wood, -0.6, 0.52, -D / 2 + 1.1); B.col(-0.6, -D / 2 + 1.1, 2.7, 0.35, 1.05, { noStand: true });      // the bar
   for (const [x, z] of [[-2.6, 1.0], [1.8, 0.6], [2.6, -1.6]]) { B.box(1.2, 0.75, 1.2, wood, x, 0.38, z); B.col(x, z, 0.6, 0.6, 0.75, { noStand: true }); }   // tables
   B.box(3.0, 1.8, 0.4, wood, W / 2 - 1.8, 0.9, -D / 2 + 0.25); B.col(W / 2 - 1.8, -D / 2 + 0.25, 1.5, 0.2, 1.8, { noStand: true });   // the bottle shelf
+  }
   B.light('#ffd8a0', 1.6, 9, 0, 2.6, 0);
   R.exits.push({ ...B.world(0, D / 2 - 0.2), r: 0.7, room: 'p68' });
   R.spawn = { ...B.world(0, D / 2 - 1.2), a: Math.PI };
@@ -333,19 +346,35 @@ function libraryRoom(scene, physics) {
   const B = new RoomBuilder(scene, physics, 'p68_library', C.x, C.z), R = B.room;
   B.floor(W, D, pm('#a08a6c', 0.8)); B.walls(W, D, H, pm('#ece4d2', 0.9), pm('#7a5a3c', 0.85));
   const wood = pm('#5e4028', 0.85), paper = pm('#d8cba8', 0.9);
+  if (!P68S2) {
   for (let i = -2; i <= 2; i++) { B.box(2.2, 3.4, 0.6, wood, i * 2.6, 1.7, -D / 2 + 0.35); B.col(i * 2.6, -D / 2 + 0.35, 1.1, 0.3, 3.4, { noStand: true }); }   // shelves on the back wall
   for (let j = -1; j <= 1; j++) { B.box(0.6, 3.4, 2.2, wood, -W / 2 + 0.35, 1.7, j * 2.8); B.col(-W / 2 + 0.35, j * 2.8, 0.3, 1.1, 3.4, { noStand: true }); }  // and the left wall
   for (const [x, z] of [[-1.8, 0.6], [2.2, 0.6]]) { B.box(2.6, 0.78, 1.2, wood, x, 0.39, z); B.box(0.5, 0.05, 0.35, paper, x + 0.3, 0.8, z); B.col(x, z, 1.3, 0.6, 0.78, { noStand: true }); }   // reading desks
   B.box(1.6, 1.0, 1.0, wood, 4.6, 0.5, -1.6); B.col(4.6, -1.6, 0.8, 0.5, 1.0, { noStand: true });   // the librarian's desk
+  }
   B.light('#fff0d0', 1.4, 12, 0, 3.4, 0); B.light('#fff0d0', 1.0, 9, -4, 3.2, -2);
   // ORDER-91: the families' bedrolls between the shelves (shown once the hall is theirs: story/p68.js setBeds)
   const beds = new THREE.Group(); beds.visible = false; B.group.add(beds);
-  { const BB = new Batch(beds), cloth = [pm('#b85a4a', 0.95), pm('#5a7aa8', 0.95), pm('#c8a858', 0.95), pm('#6a8a5a', 0.95)];
+  if (P68S2) libraryS2(B, R, W, D, beds); else { const BB = new Batch(beds), cloth = [pm('#b85a4a', 0.95), pm('#5a7aa8', 0.95), pm('#c8a858', 0.95), pm('#6a8a5a', 0.95)];
     [[-4.6, 2.6], [-2.6, 3.4], [3.4, 3.2], [5.4, 2.4], [-5.2, -1.2], [0.4, 3.6]].forEach(([x, z], i) => BB.add(cached('p68roll', () => new THREE.BoxGeometry(0.8, 0.16, 1.9).translate(0, 0.08, 0)), cloth[i % 4], x, 0, z, 0, i % 2 ? 0.2 : -0.15, 0)); BB.build(); }
   R.p68lib = { setBeds: (on) => { beds.visible = !!on; } };
   R.npcSpots = { merrow: { ...B.world(4.6, -0.6), a: 0 }, hessa: { ...B.world(-3.6, 1.8), a: 0.6 }, lio: { ...B.world(-2.4, 2.6), a: -0.4 } };
   R.exits.push({ ...B.world(0, D / 2 - 0.2), r: 0.8, room: 'p68' });
   R.spawn = { ...B.world(0, D / 2 - 1.3), a: Math.PI };
+  R.entries = { p68: R.spawn }; R.view = 11; R.music = 'home'; R.surface = 'wood';
+  return B.finish();
+}
+// #68 stage 2: the embassy's hall (Zeelich's embassy at the quay's east end; principal68s2.js embassyRoom). Its door
+// outside is there only with stage 2; the room is registered either way, as the island's others
+function embassyHall(scene, physics) {
+  const C = P68_ROOMS.p68_embassy, W = 12, D = 9, H = 4.0;
+  const B = new RoomBuilder(scene, physics, 'p68_embassy', C.x, C.z), R = B.room;
+  B.floor(W, D, pm('#8c7a8a', 0.85)); B.walls(W, D, H, pm('#ece6dc', 0.9), pm('#5a3a6a', 0.85));
+  B.box(3.2, 0.02, 6.4, pm('#6a3a8a', 0.95), 0, 0.012, 0.9, 0, false);   // the aisle's runner, Zeelich's purple
+  embassyRoom(B, R, W, D);
+  B.light('#fff0d8', 1.5, 13, 0, 3.4, 0);
+  R.exits.push({ ...B.world(0, D / 2 - 0.2), r: 0.7, room: 'p68' });
+  R.spawn = { ...B.world(0, D / 2 - 1.2), a: Math.PI };
   R.entries = { p68: R.spawn }; R.view = 11; R.music = 'home'; R.surface = 'wood';
   return B.finish();
 }
