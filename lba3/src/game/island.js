@@ -844,11 +844,30 @@ function buildHarbour(W0, root, r) {
         const fm = pm('#2a9a8a', 0.45, { metalness: 0.5 }), FH = 0.78, U = 0.3;
         for (const [ax, az, bx, bz, top] of [[QX + QUAY_R, z1, qx1, z1, QH], [qx1, z1, qx1, P.zS - d.z, QH], [qx1, P.zS - d.z, P.x1 - d.x, P.zS - d.z, P.h]]) {
           const len = Math.hypot(bx - ax, bz - az), ry = Math.atan2(bx - ax, bz - az), ix = Math.cos(ry) * U, iz = -Math.sin(ry) * U, y0 = top + 0.02;
-          const n = Math.max(1, Math.round(len / 1.5)), pt = (u) => ({ x: ax + (bx - ax) * u / len + ix, z: az + (bz - az) * u / len + iz });
-          for (let i = 0; i <= n; i++) { const p0 = pt(Math.min(len - 0.15, Math.max(0.15, (len * i) / n))); B.add(cyl(0.032, 0.036, FH, 6), fm, p0.x, y0 + FH / 2, p0.z); }
-          const a0 = pt(0.15), b0 = pt(len - 0.15), L = Math.hypot(b0.x - a0.x, b0.z - a0.z);
-          for (const yy of [0.38, FH - 0.04]) B.add(cyl(0.022, 0.022, L, 6), fm, (a0.x + b0.x) / 2, y0 + yy, (a0.z + b0.z) / 2, Math.PI / 2, ry, 0);
-          physics.add({ type: 'box', x: (a0.x + b0.x) / 2, z: (a0.z + b0.z) / 2, hw: 0.06, hd: L / 2, rot: ry, top: y0 + FH, seeThrough: true, noStand: true, fence305: true });
+          const pt = (u) => ({ x: ax + (bx - ax) * u / len + ix, z: az + (bz - az) * u / len + iz });
+          // RAIL-613 (the user, 7.12, a picture on the platform's south quay: "a double fence, unclear"): there the
+          //  original's two bollard runs (citadel-layout.js PROPS.bollards, two posts and a teal rail at z 43.0) stand
+          //  0.7 m from this fence: two rails side by side, the thin one through the posts. The fence leaves out what a
+          //  bollard run along its line already closes (its posts' width, 0.35 m, past each end); `?rail613=old` as before
+          const cuts = [];
+          if (RAIL613) for (const [wx, wz, f] of PROPS.bollards) {
+            const x = wx - d.x, z = wz - d.z;   // (the layout's world point in this frame: world − d)
+            const rr = f * Math.PI / 2, ux = (bx - ax) / len, uz = (bz - az) / len;
+            if (Math.abs(Math.abs(Math.cos(rr) * ux - Math.sin(rr) * uz) - 1) > 0.02) continue;   // (not along this face)
+            const u = (x - ax) * ux + (z - az) * uz, off = Math.abs((x - ax) * uz - (z - az) * ux);
+            if (off < 1.2 && u > -2.6 && u < len + 2.6) cuts.push([u - 2.2 - 0.35, u + 2.2 + 0.35]);
+          }
+          cuts.sort((p, q) => p[0] - q[0]);
+          const pieces = []; let u0 = 0.15;
+          for (const [c0, c1] of cuts) { if (c0 - u0 >= 0.6) pieces.push([u0, Math.min(c0, len - 0.15)]); u0 = Math.max(u0, c1); }
+          if (len - 0.15 - u0 >= 0.6) pieces.push([u0, len - 0.15]);
+          for (const [pa, pb] of pieces) {
+            const pl = pb - pa, n = Math.max(1, Math.round(pl / 1.5));
+            for (let i = 0; i <= n; i++) { const p0 = pt(pa + (pl * i) / n); B.add(cyl(0.032, 0.036, FH, 6), fm, p0.x, y0 + FH / 2, p0.z); }
+            const a0 = pt(pa), b0 = pt(pb), L = Math.hypot(b0.x - a0.x, b0.z - a0.z);
+            for (const yy of [0.38, FH - 0.04]) B.add(cyl(0.022, 0.022, L, 6), fm, (a0.x + b0.x) / 2, y0 + yy, (a0.z + b0.z) / 2, Math.PI / 2, ry, 0);
+            physics.add({ type: 'box', x: (a0.x + b0.x) / 2, z: (a0.z + b0.z) / 2, hw: 0.06, hd: L / 2, rot: ry, top: y0 + FH, seeThrough: true, noStand: true, fence305: true });
+          }
         }
       }
       instances(g, bollard, post, [...armPosts, ...platPosts]);   // (the arm's and the platform's posts: one draw)
@@ -985,6 +1004,7 @@ function buildHarbour(W0, root, r) {
 // them any more. A rail with land beyond it (the quay's corner ends by the shore) keeps its lip. A save's spot inside a
 // guard loads on the deck (W.lipSpot, main.js applySave: read from the top, a spot at the coping's very edge is the sea
 // bed at the wall's foot). ?stuck288=old: open, as before
+const RAIL613 = typeof location === 'undefined' || !/[?&]rail613=old\b/.test(location.search);   // (RAIL-613: FENCE-305 leaves out what a bollard run closes)
 const FENCE305_OLD = typeof location !== 'undefined' && /[?&]fence305=old\b/.test(location.search);
 const WALL306_OLD = typeof location !== 'undefined' && /[?&]wall306=old\b/.test(location.search);
 const HARBOUR304_OLD = typeof location !== 'undefined' && /[?&]harbour304=old\b/.test(location.search);
