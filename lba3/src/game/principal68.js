@@ -30,6 +30,7 @@ import './text/principal68.js';
 import { W260 } from '../engine/water260.js';
 import { SWEEP318 } from '../engine/sweep318.js';
 import { dressS1, S1_HOUSES, S1_FLATS_OF } from './principal68s1.js';
+import { dressS3 } from './principal68s3.js';
 import { dressS2, tavernS2, libraryS2, lockS2, embassyRoom } from './principal68s2.js';
 
 export const P68 = (() => { try { return ['1', 'any'].includes(new URLSearchParams(globalThis.location?.search || '').get('principal68')); } catch { return false; } })();
@@ -42,6 +43,9 @@ export const P68S1 = P68 && (() => { try { return new URLSearchParams(globalThis
 // #68 stages 1–2 (the kits placed, the streets, gardens, interiors and the night: principal68s2.js). Only with the island's
 // switch and stage 1's houses; `&p68s2=old` leaves the island as stage 1 built it (the A/B)
 export const P68S2 = P68S1 && (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('p68s2') !== 'old'; } catch { return true; } })();
+// #68 stage 3 (people, the lawns between the houses, the west landing's pier: principal68s3.js). Only with the island's
+// switch and stage 2; `&p68s3=old` leaves the island exactly as stage 2 built it (the A/B)
+export const P68S3 = P68S2 && (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('p68s3') !== 'old'; } catch { return true; } })();
 export const P68_AT = { x: 5200, z: -2400 };
 export const P68_ROOMS = { p68_tavern: { x: 5800, z: -2400 }, p68_library: { x: 5900, z: -2400 }, p68_lock: { x: 6000, z: -2400 }, p68_embassy: { x: 6100, z: -2400 } };   // (ORDER-91: + the locksmith's shop)
 // ORDER-91 (the user: "bigger"): the island ×1.5 — the places' positions, the coast and the terraces scale, the
@@ -167,7 +171,9 @@ export function buildP68(scene, physics) {
   // (stage 1: the quay and pier, the town's houses, the tavern and the locksmith, the Library and FunFrock's headquarters
   //  in Citadel's kit: principal68s1.js. The blockout's massing below only with &p68s1=old)
   const lights = [], LAMPS = [[-50, 74], [-24, 74], [12, 74], [40, 74], [-8, 56], [-14, 40], [-24, 22], [-40, 6], [-58, -2], [6, 30], [20, 24], [-74, -14]];
-  const S2 = P68S2 ? dressS2({ group, col, gy, lights, updaters, LIB, HQ, TAV, LOCK, QUAY, LAMPS, seaY: SEA_Y, paths: PATHS, FENCE68, pathD: (x, z) => { let m = 1e9; for (const q of PATHS) m = Math.min(m, distToSegment(x, z, q[0], q[1], q[2], q[3]) - q[4] + 2.6); return m; } }) : null;
+  const pathD = (x, z) => { let m = 1e9; for (const q of PATHS) m = Math.min(m, distToSegment(x, z, q[0], q[1], q[2], q[3]) - q[4] + 2.6); return m; };
+  const S3 = P68S3 ? dressS3({ col, gy, colliders, ox, oz, pathD, LIB, TAV, LOCK, QUAY, seaY: SEA_Y }) : null;
+  const S2 = P68S2 ? dressS2({ group, col, gy, lights, updaters, LIB, HQ, TAV, LOCK, QUAY, LAMPS, seaY: SEA_Y, paths: PATHS, FENCE68, pathD, s3: S3 }) : null;
   const S1 = P68S1 ? dressS1({ group, col, gy, QUAY, PIER, TAV, LOCK, LIB, HQ, FENCE68, houses: S1_HOUSES, SWEEP318, rampAt, plats: PLATS1, paths: PATHS, more: S2?.more, seaY: SEA_Y }) : null;
   if (!P68S1) {
   // --- Port-Belooga's quays: the quay wall, the pier, bollards, crates, the harbour office, lifebuoys
@@ -251,7 +257,8 @@ export function buildP68(scene, physics) {
   // --- the west landing: fields, a fence, a small pier, a cottage
   if (!P68S1) house(-111, 45, 7, 6, 3.0, { rot: 0.4 });
   for (let i = 0; i < 6; i++) { const x = -90 - i * 3, z = 54, y = gy(x, z); B.add(boxGeo(), M.wood, x, y, z, 0, 0, 0, 0.14, 1.1, 0.14); }
-  { const x = -126, z = 39, y = gy(x, z); B.add(boxGeo(), M.wood, x - 5, 0.65, z, 0, 0.3, 0, 10, 0.3, 2.4); col({ type: 'box', x: x - 5, z, hw: 5, hd: 1.2, rot: 0.3, top: 0.95, bottom: -3 }); void y; }
+  { const x = -126, z = 39, y = gy(x, z); if (!P68S3) B.add(boxGeo(), M.wood, x - 5, 0.65, z, 0, 0.3, 0, 10, 0.3, 2.4);   // (stage 3: the pier's deck, posts and head are principal68s3.js's; this collider is its walk)
+    col({ type: 'box', x: x - 5, z, hw: 5, hd: 1.2, rot: 0.3, top: 0.95, bottom: -3 }); void y; }
   // --- ORDER-91: lamps (lit at dusk and night by the lighting stages: lightsky.js, the light pool's gain): iron posts,
   // a warm glass globe each; their point lights are markers the light pool copies near the focus (lightpool.js)
   const glow = pm('#ffe2a8', 0.4, { emissive: '#ffb050', emissiveIntensity: 1.6 });
@@ -298,6 +305,7 @@ export function buildP68(scene, physics) {
   W260.addSea({ R, terrain, ox, oz, level: SEA_Y, old: sea68 });   // (WATER-265: the clear water on High/Medium; the plane on Low)
   R.env.fogColor = new THREE.Color(R.env.fog);
   R.p68 = { tavDoor: Wd(tavDoor.x, tavDoor.z), libDoor: Wd(libDoor.x, libDoor.z), lockDoor: Wd(lockDoor.x, lockDoor.z), ...(embDoor ? { embDoor: Wd(embDoor.x, embDoor.z) } : {}), hqGate: Wd(GATE, FZ1), pier: { ...P68_PIER }, setBoat: (on) => { boat.visible = !!on; } };
+  S3?.people({ R, rooms, Wd, doors: { tav: tavDoor, lock: lockDoor, lib: libDoor } });   // (stage 3: the island's residents, principal68s3.js)
   R.ferry = { group: ferry, setVisible(b) { ferry.visible = !!b; } };   // (travelfilm.js vehicleOf: the craft at Port-Belooga's pier)
   return { p68: R, ...rooms };
 }

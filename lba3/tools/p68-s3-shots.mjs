@@ -1,0 +1,74 @@
+// #68 stage 3 (people, the lawns, the west pier): Principal Island before | after from the same viewpoints, by day and
+// by night, with the draws and triangles there, and Citadel's square and streets beside them (the budget to match).
+//   SERVE=1 node tools/p68-s3-shots.mjs                                                           after, day
+//   SERVE=1 QS='&sky=night' OUT=captures/p68-s3/after-night node tools/p68-s3-shots.mjs
+//   SERVE=1 QS='&p68s3=old' OUT=captures/p68-s3/before node tools/p68-s3-shots.mjs                before (stage 2)
+//   SERVE=1 QS='&p68s3=old&sky=night' OUT=captures/p68-s3/before-night node tools/p68-s3-shots.mjs
+// Balanced, 1280x720. The game runs 45 s before the pictures (the residents are out on their rounds); every picture is
+// from a fixed camera. Evidence: automated runtime only (SwiftShader).
+import { launch, open, menu } from '../tests/lib/boot.mjs';
+import fs from 'node:fs';
+const OUT = process.env.OUT || 'captures/p68-s3/after';
+const QS = process.env.QS || '';
+fs.mkdirSync(OUT, { recursive: true });
+const { browser, page, errs } = await launch({ width: 1280, height: 720 });
+const ev = (f, a) => page.evaluate(f, a);
+await page.addInitScript(() => { try { localStorage.setItem('sunshard_settings_v1', JSON.stringify({ quality: 'balanced', qPicked: true, qv: 4, v: 2, fps: 'auto', camDist: 'far', camDistV2: 1, camDistV3: 1 })); } catch {} });
+await open(page, '?nocine&principal68=1' + QS);
+await menu(page, 'new');
+await ev(() => { const G = game; G.testFreeze = true; G.settings.camera = 'follow'; G.settings.camDist = 'far'; G.settings.qualityAuto = false; G.applySettings?.(); G.renderer.setAutoRes?.(false); G.step(0.5); });
+await ev(() => { document.querySelectorAll('#hud, .hud, #minimap, .tip, #tips').forEach((e) => { e.style.visibility = 'hidden'; }); });
+const AT = { x: 5200, z: -2400 };
+const draws = async () => ev(() => { const R = game.renderer.renderer; R.info.autoReset = false; R.info.reset(); game.renderer.render(); const o = { calls: R.info.render.calls, tris: R.info.render.triangles }; R.info.autoReset = true; return o; });
+const go = async (room) => ev((room) => { game.regions.ensure(room, 'shots'); game.enterRoom(room, null, true, true); game.doorCool = 999; for (let i = 0; i < 40; i++) game.step(0.05); return game.room?.id; }, room);
+const stats = {};
+const save = async (name) => { await page.waitForTimeout(250); await ev(() => game.renderer.render()); await page.screenshot({ path: `${OUT}/${name}.jpg`, quality: 88, timeout: 600000 }); };
+console.log('enter', await go('p68'));
+await page.waitForTimeout(4000);   // (the kits' exports and the people's models fetched)
+await ev(() => { game.hero.pos.set(5200 - 6, 1, -2400 + 72); for (let i = 0; i < 45; i++) game.step(1); });
+// a fixed camera; the hero stands at `hero` (local x, z), or unseen between the camera and the view, so the residents there are simulated in full
+const cam = async (name, [cx, cy, cz], [lx, ly, lz], hero = null) => {
+  const n = await ev(([AT, cx, cy, cz, lx, ly, lz, hero]) => {
+    const G = game, C = G.camera, [hx, hz] = hero || [lx + (cx - lx) * 0.5, lz + (cz - lz) * 0.5];   // (between the camera and the view, not drawn: Twinsen is not the subject)
+    G.hero.pos.set(AT.x + hx, G.physics.groundAt(AT.x + hx, AT.z + hz, 40), AT.z + hz); G.hero.prevPos.copy(G.hero.pos);
+    for (let i = 0; i < 20; i++) G.step(0.05);
+    if (G.hero.rig?.root) G.hero.rig.root.visible = !!hero;
+    C.position.set(AT.x + cx, cy, AT.z + cz); C.lookAt(AT.x + lx, ly, AT.z + lz); C.updateMatrixWorld();
+    return G.npcs.filter((n) => n.def.area === 'p68' && n.present && !n.away && !n.inside && Math.hypot(n.pos.x - AT.x - lx, n.pos.z - AT.z - lz) < 14).map((n) => n.def.id.slice(4));
+  }, [AT, cx, cy, cz, lx, ly, lz, hero]);
+  const d = await draws(); stats[name] = { ...d, people: n }; await save(name); console.log(name, JSON.stringify(stats[name]));
+};
+await cam('00-overview', [-10, 62, 118], [-10, 0, -8], [-6, 72]);
+await cam('01-quay', [-2, 6, 88], [-10, 1.5, 68]);
+await cam('02-fish-stall', [-11, 3.6, 74.5], [-18, 1.6, 66]);
+await cam('03-tavern-corner', [15, 6.5, 35], [7, 3.5, 23]);
+await cam('04-west-green', [-39, 7.5, 33], [-51, 3.5, 21]);
+await cam('05-kitchen-garden', [-29, 6.5, 48], [-36, 3.3, 40.5]);
+await cam('06-back-yard-west', [-9, 6.5, 44], [-22, 3.2, 52]);
+await cam('07-back-yard-east', [24, 7.5, 43], [24, 3.2, 54]);
+await cam('08-east-lawn', [1, 7.5, 51], [14, 3.3, 40]);
+await cam('09-upper-terrace', [-19, 10.5, 7], [-15, 5.3, -10]);
+await cam('10-library-gardens', [-94, 11, -12], [-94, 6, -40]);
+await cam('11-market', [47, 7.5, 27], [45, 3.8, 14]);
+await cam('12-crops', [60, 9, 12], [74, 3.5, -12]);
+await cam('13-west-pier', [-120, 3.4, 47.5], [-133, 0.8, 39.5], [-118, 46]);
+await cam('14-west-pier-side', [-127, 2.0, 51], [-136, 0.5, 40.5], [-120, 46]);
+await cam('15-west-pier-head', [-130, 5.5, 31.5], [-138.6, 0.8, 41], [-124, 38]);
+console.log('enter', await go('p68_tavern')); await page.waitForTimeout(600);
+{ const r = await ev(() => { const G = game, H = G.hero; for (let t = 0; t < 2; t += 0.05) { H.angle = Math.PI; G.step(0.05); } return { room: G.room?.id, keeper: !!G.npcs.find((n) => n.def.id === 'p68_pember')?.present }; }); const d = await draws(); stats['17-tavern-room'] = { ...r, ...d }; await save('17-tavern-room'); console.log('17-tavern-room', JSON.stringify(stats['17-tavern-room'])); }
+if (!process.env.NOCIT) for (const [n, x, z, a] of [['cit-square', -42, 4, Math.PI], ['cit-twinsen-street', -44, 70, Math.PI], ['cit-harbour', -88, 40, Math.PI * 0.5]]) {
+  const r = await ev(([x, z, a]) => { const G = game; G.exitRoom({ x, z, a }, true, true); G.state = 'play'; for (let i = 0; i < 50; i++) { G.hero.angle = a; G.step(0.05); } return G.room?.id; }, [x, z, a]);
+  const d = await draws(); stats[n] = { room: r, ...d }; console.log(n, JSON.stringify(stats[n]));
+  await save(n);
+}
+// Edrin is on the island from chapter 11: the story put there for his picture (the after sets only; last: the chapter is set for it)
+if (!/p68s3=old/.test(QS)) {
+  console.log('enter', await go('p68'));
+  await ev(() => { const S = game.story, F = game.flags; S._k0 = [F.chapterKey, F.chapter]; F.chapterKey = 'ballastra'; S.refreshCast(); game.hero.pos.set(5200 - 14, 3, -2400 + 36); for (let i = 0; i < 30; i++) game.step(1); });
+  const at = await ev(() => { const n = game.npcs.find((q) => q.def.id === 'p68_edrin'); return n?.present && !n.inside ? [n.pos.x - 5200, n.pos.y, n.pos.z + 2400] : null; });
+  if (at) await cam('16-edrin', [at[0] + 2.2, at[1] + 1.9, at[2] + 4.2], [at[0], at[1] + 1.0, at[2]], [at[0] + 3, at[2] + 6]); else console.log('16-edrin: indoors just now, no picture');
+}
+stats.settings = await ev(() => ({ quality: game.settings.quality, auto: !!game.settings.qualityAuto, res: game.settings.res, w: innerWidth, h: innerHeight, query: location.search }));
+fs.writeFileSync(`${OUT}/stats.json`, JSON.stringify(stats, null, 1));
+console.log('errors', errs.length, JSON.stringify(errs.slice(0, 4)).slice(0, 800));
+await browser.close();
