@@ -122,3 +122,16 @@ middle. Picture: `captures/eyes136/before-after.jpg` (lookdev; top before, botto
   - Snuff's run back along the snout, past the band's 7.5 cm.
   - Bzizz's reach 16 cm over the eye's middle; the band ends at 9.5 cm.
   - A per-model band or brow colour (`BROW_COLS`) is the cloud's code.
+
+## Follow-up, 7.12: the moles' brows on the skin (the user, on Snuff's picture: "something here is still not connected properly")
+`tools/blender/molebrows136.py`, on all 13 mole models.
+
+- **What was wrong:** the brows were straight logs. Their back end went into the head; their front end stood in the air
+  over the snout, cut square.
+- **Now:** each brow is the middle 11 cm of the old line, carried onto the head's skin. The line is sampled finely,
+  smoothed, and given one "up" so it does not twist. It is drawn as a low ridge: the flanks sunk 2.5 mm into the skin
+  (no gap), the ends tapered and closed. Same colour, bone and weight; 34 triangles a brow.
+- **Snuff's brows are now found:** they lie in the band the game searches over the eye, so with his eye parts they can
+  move with feelings (checked against `autoBrowIdx`'s rules).
+- **Picture:** `captures/eyes136/molebrows-before-after.jpg`. Top: Snuff before, after, and from the side. Bottom:
+  zmole1 before and after, and zmoleKid2.
