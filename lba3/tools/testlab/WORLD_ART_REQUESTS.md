@@ -7641,3 +7641,14 @@ sections. Picture: `captures/eyes136/before-after.jpg`.
   - Gleb's brows reach 13.5 cm over it.
   - Two ways to fix it, both your code: a per-model band, or `BROW_COLS` entries with a wider band.
   - Their brow colours: Snuff `#985c2e`, Bzizz `#3e3333`, Gleb `#732717`.
+
+## 7.12 (local): the moles' brows on the skin (`local/order-136c`, `09eab2412`)
+The user looked at Snuff's picture and said "something here is still not connected properly". It was the brows: on
+all 13 mole models they were straight logs whose front end stood in the air over the snout.
+
+- `tools/blender/molebrows136.py` lays each brow on the head's skin as a low ridge over the eye. Same colour, bone and
+  weight; it edits the shipped JSON in place.
+- Picture: `captures/eyes136/molebrows-before-after.jpg`.
+- **Snuff's brows now fall in `autoBrowIdx`'s band**, so they move with his eye parts. That part of the earlier brows
+  request is settled.
+- **Still open:** Bzizz's and Gleb's brows (their bands), and EYES-BONE for Gleb.
