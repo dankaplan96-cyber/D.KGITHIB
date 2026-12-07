@@ -95,3 +95,11 @@ Branch `local/order-136b`, on `local/order-137`.
   nothing else in any of them moved.
 - **Picture:** `captures/faces136/bunnies-ears-after.jpg`, all fourteen at three-quarter (the review page).
 - **Not run:** face-attach (the ears are not face parts it reads).
+
+## Follow-up, 7.12: Baldino's goggles up (approved by the user, "מאושר תמשיך")
+`tools/blender/baldino_poly.py` GOGGLES-UP: the goggles are built as before, then turned back 69° about x (a rotation, so no face changes side), lying on
+the forehead's slope with their lower edge on the brow (y 0.783 H); the strap moves up with them (0.800-0.818). His eyes, no longer behind glass, are
+drawn on the face (a small almond white, a dark iris looking a little inward, the pupil) as his two eye parts (they blink as before).
+`BALDINO_GOGGLES=down` builds them as before. Picture: `captures/baldino-goggles/before-after.jpg` (lookdev).
+The rebuild's positions and colours match the shipped model's elsewhere; its normals and AO are baked afresh by the build (they differed in the old file too).
+Not done yet: the eye parts for Gleb (sphero2), Snuff (zmole2) and Bzizz (zbee1).
