@@ -560,3 +560,50 @@ Trees are the coarse variant (978 triangles, not 6,776); the flower is 19 triang
 **Left, and known:** the land itself is still flat between the terraces (no rise or hollow in the lowland); the
 bandstand stands close to the embassy's back wall; nothing new to do on the island (this stage is what is seen, not
 quests); the east lawn round the bandstand is thinner than the west meadow.
+
+## Stage 5: things to do, more people, hills, more houses (7.12.2026)
+
+The user, 7.12, after stage 4: "but the world feels empty"; asked what is missing, all four: nothing to do, few
+people and little movement, the land flat and the same, few buildings and details. Stage 5 is in
+`src/game/principal68s5.js`, behind `?principal68=1` with stage 4; `&p68s5=old` is stage 4 exactly.
+
+- **To do:** 37 searchable things (the game's givers: a hop beside one and a bonus pops out, as on Citadel): 10 stacks
+  of crates, the 7 haystacks, 2 beehives (a heart), 9 wood piles, the 7 beached boats, the slab in the stone ring and
+  the chest in the ruined tower (five kashes each). A can shy by the bandstand: four cans, each a target of the magic
+  ball; knocked down, a kash, once (kept with the searched things).
+- **People and movement:** nine more residents on rounds, 25 in all with Pember 26 (Garrick the miller, Old Tolly at
+  his boat, Fenn the fiddler and Maud at the bandstand, Wren at the swing, Sorrel up the lookout, Dunstan of the north
+  farm, Kip at the stones, Hilde of the east houses); a line each, English and Hebrew. 15 hens in three yards (they run
+  from him). Smoke from 13 chimneys.
+- **Land:** three hills on the lowland (`HILLS5`, added in `principal68.js` heightS1): the west hill 4.5 m with a
+  lookout (a bench, a flag, a telescope), the north hill 5 m with a ring of seven standing stones, the east hill 3.5 m
+  with a ruined watch tower. Slopes under 25 degrees: each walked up by input.
+- **Built:** nine more houses (`S5_HOUSES`, in `principal68s1.js`'s list: lit windows, floors, colliders as the rest):
+  three west of the green, four along the east shore path, a farm of two north of the town. 34 pots by the doors, 10
+  lanterns along the shore paths and the old grounds, a second fish stall on the quay.
+
+Two of stage 3's pieces move a little with stage 5 only (a tree of stage 2 stands nearer with the longer house list):
+the east kitchen garden and its flower buckets.
+
+**Cost** (Balanced, 1280x720; draws / triangles): the overview 281 / 1.29M (stage 4: 258 / 1.20M), the street from the
+quay 263 / 1.25M, the quay 259 / 1.21M, the tavern's corner 243 / 1.19M. Citadel in the same run: the square
+276 / 1.02M, Twinsen's street 391 / 1.35M, the harbour 390 / 1.34M. So the overview is now 5 draws over Citadel's
+square and every view is under its streets; triangles are over the square's and under the streets'. Not measured: frame
+time on the user's machine.
+
+**Checks (automated runtime only, SwiftShader; nobody played):**
+- `SERVE=1 node tests/p68-s5.mjs`: 16 PASS (`&p68s5=old` is stage 4; no placement warning in stages 3–5; the hills
+  and houses stand; the three hills walked up by input; a giver gives once; a can goes down and gives once; the nine
+  residents in the cast, named and with lines in both languages, every stop walkable, each reached two stops or more,
+  none rescued; hens and smoke move).
+- `tests/p68-s3.mjs` 21 PASS and `tests/p68-s4.mjs` 11 PASS over stage 5. `tests/stuck-sweep.mjs` ONLY=p68: 0 trapped,
+  0 new notches (one listed 71-degree corner at the market's crates, which were then moved; not swept again after
+  that move). `tests/dialogue-check.mjs`, `tests/module-parse.mjs`: PASS.
+- Not run for stage 5: `path-ends`, `bank-face`, the doors and gate tools, `feedback-guard`.
+
+**Pictures:** `captures/p68-s5/sheet.jpg` (18 viewpoints: before | after by day | after by night, Citadel's three),
+`sheet-small.jpg` (seven, before | after).
+
+**Left, and known:** no quest on the island beyond chapter 8's (the givers and the can shy are small things to do, not
+a story); the hills are mounds, not cliffs or a stream; the residents' lines are one each; the can shy's cans stay down
+until the island is built again; the givers refill as the game's do (a door, a region change).
