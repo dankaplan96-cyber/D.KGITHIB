@@ -65,6 +65,8 @@ const DRAW = {
   laser(x) { x.fillStyle = radial(x, 32, 30, 22, '#fff2b0', '#c08a10'); x.beginPath(); x.ellipse(32, 30, 22, 11, 0, 0, 7); x.fill(); x.fillStyle = '#e0704a'; x.beginPath(); x.moveTo(20, 34); x.lineTo(30, 34); x.lineTo(26, 58); x.lineTo(16, 56); x.fill(); x.fillStyle = radial(x, 58, 30, 8, '#ffffff', '#2a9aff'); x.beginPath(); x.arc(56, 30, 7, 0, 7); x.fill(); },
   cell(x) { x.fillStyle = '#e0b25a'; x.fillRect(26, 8, 20, 8); x.fillRect(26, 56, 20, 8); x.fillStyle = radial(x, 36, 36, 18, '#ffffff', '#2a9aff'); x.beginPath(); x.moveTo(36, 14); x.lineTo(48, 36); x.lineTo(36, 58); x.lineTo(24, 36); x.closePath(); x.fill(); },
   glove(x) { x.fillStyle = radial(x, 36, 32, 24, '#e86a4a', '#8a2a1a'); x.beginPath(); x.ellipse(36, 30, 20, 22, 0, 0, 7); x.fill(); x.beginPath(); x.ellipse(56, 34, 7, 12, 0.5, 0, 7); x.fill(); x.fillStyle = '#6a3a22'; x.fillRect(20, 50, 32, 14); x.fillStyle = '#e0b25a'; for (let i = 0; i < 4; i++) { x.beginPath(); x.arc(25 + i * 7.5, 57, 2.5, 0, 7); x.fill(); } },
+  // (SPELLS-613: the wind gust, a pale swirl of three streaming lines)
+  wind(x) { x.fillStyle = radial(x, 36, 36, 28, 'rgba(210,240,255,0.55)', 'rgba(90,160,220,0)'); x.fillRect(0, 0, 72, 72); x.lineCap = 'round'; x.strokeStyle = '#2a6aa8'; x.lineWidth = 7; const L = () => { x.beginPath(); x.moveTo(10, 26); x.lineTo(44, 26); x.arc(46, 18, 8, Math.PI / 2, -Math.PI * 0.9, true); x.moveTo(8, 38); x.lineTo(56, 38); x.arc(56, 46, 8, -Math.PI / 2, Math.PI * 0.8); x.moveTo(14, 50); x.lineTo(36, 50); x.stroke(); }; L(); x.strokeStyle = '#eef8ff'; x.lineWidth = 3.5; L(); },
   lightning(x) { x.fillStyle = radial(x, 36, 36, 26, 'rgba(160,220,255,0.5)', 'rgba(40,90,200,0)'); x.fillRect(0, 0, 72, 72); x.fillStyle = '#fff6a0'; x.strokeStyle = '#2a5ac8'; x.lineWidth = 2; x.beginPath(); x.moveTo(42, 6); x.lineTo(20, 40); x.lineTo(34, 40); x.lineTo(26, 66); x.lineTo(54, 28); x.lineTo(39, 28); x.closePath(); x.fill(); x.stroke(); },
   protect(x) { x.fillStyle = radial(x, 36, 36, 26, 'rgba(220,245,255,0.9)', 'rgba(80,160,230,0.3)'); x.beginPath(); x.arc(36, 36, 26, 0, 7); x.fill(); x.strokeStyle = '#2a78c8'; x.lineWidth = 3; x.stroke(); x.fillStyle = '#2a66d9'; x.beginPath(); x.moveTo(36, 20); x.lineTo(50, 28); x.lineTo(46, 50); x.lineTo(36, 56); x.lineTo(26, 50); x.lineTo(22, 28); x.closePath(); x.fill(); },
   penguin(x) { x.fillStyle = '#22262e'; x.beginPath(); x.ellipse(36, 42, 17, 22, 0, 0, 7); x.fill(); x.beginPath(); x.arc(36, 18, 12, 0, 7); x.fill(); x.fillStyle = '#f2f0e8'; x.beginPath(); x.ellipse(36, 46, 11, 16, 0, 0, 7); x.fill(); x.fillStyle = '#f0902a'; x.beginPath(); x.moveTo(36, 18); x.lineTo(48, 21); x.lineTo(36, 24); x.fill(); x.fillRect(26, 62, 8, 4); x.fillRect(38, 62, 8, 4); x.strokeStyle = '#e0b25a'; x.lineWidth = 3; x.beginPath(); x.arc(14, 40, 5, 0, 7); x.moveTo(19, 40); x.lineTo(22, 40); x.stroke(); },
@@ -134,7 +136,7 @@ const DRAW = {
 export function paintIcon(kind, x) { (DRAW[kind] || DRAW.part)(x); }
 const cache = {};
 // (WEAPON-SWITCH: the weapons too, as LBA2 chose its weapon in the inventory: E takes it in hand)
-const USE = new Set(['penguin', 'protect', 'conch', 'lantern', 'jetpack', 'pocketset', 'lance', 'fork', 'line', 'heatflask', 'ball', 'glove', 'blowgun', 'blowtron', 'laser', 'lightning']);
+const USE = new Set(['penguin', 'protect', 'conch', 'lantern', 'jetpack', 'pocketset', 'lance', 'fork', 'line', 'heatflask', 'ball', 'glove', 'blowgun', 'blowtron', 'laser', 'lightning', 'wind']);
 export function itemIcon(kind) {
   if (cache[kind]) return cache[kind];
   const [c, x] = ctx();
@@ -204,6 +206,7 @@ export class Inventory {
     if (a.laser) add('laser', 'laser', a.charge);
     if (a.glove) add('glove', 'glove');
     if (a.lightning) add('lightning', 'lightning');
+    if (a.wind && g.weapons?.owns('wind')) add('wind', 'wind');   // (SPELLS-613: off with its switch)
     if (a.protect) add('protect', 'protect');
     if (a.penguins > 0) add('penguin', 'penguin', a.penguins);
     if (a.conch) add('conch', 'conch');

@@ -4,6 +4,18 @@
 // three warm seals (ball), into the Temple of Bù, the great carving. CAMPAIGN-4 (story/digtest.js): out of the post with
 // the notebook, Dallan's hail at the bore's test stand; the cutoff pulled on the red, the second needle's kicks after the
 // stop; the drill run up again by the lever, cut on the red again; the carbon torn off. Then the dig.
+// SPELLS-613: a ferry taken as a player does (walk onto its stop until its prompt is up, E, the destination picked)
+export const setup = () => {
+  window.SP613_FERRY = (pid) => {
+    const G = game, p = G.travel?.points?.[pid]; if (!p) return { r: 'no point ' + pid };
+    if (P.sceneOf(p.x, p.z) !== P.here()) P.enter(P.sceneOf(p.x, p.z), { run: true });
+    const ok = () => { const it = G.findInteractable(); return it?.kind === 'isleShuttle' && it.point?.id === pid; };
+    P.go(p.x, p.z, { tol: Math.max(1.5, p.r - 1.2), run: true, stopWhen: ok, maxT: 150 }); P.face(p.x, p.z);
+    if (!ok()) return { r: 'no prompt: ' + (P.target()?.kind || 'none'), room: P.here() };
+    P.tap('KeyE', 0.1); G.step(0.2); if (G.state !== 'shop') { P.settle(); return { r: 'no menu: ' + G.state, room: P.here() }; }
+    const r = P.menuPick(0); P.settle(30); return { ...r, room: P.here() };
+  };
+};
 export const steps = [
   ['continue (Desert Island)', () => { P.settle(); return { room: game.room?.id, chapter: game.flags.chapterKey }; }],
   ['Mother Tarra', () => ({ ...P.talk('tarra', { run: true }), task: game.flags.c4_pumpTask, fail: game.flags.c4_pumpTask ? null : 'tarra' })],
@@ -66,6 +78,13 @@ export const steps = [
     for (let i = 0; i < 40 && !f.dt_strip; i++) { G.step(0.25); P.settle(); }
     return { ...r, strip: !!f.dt_strip, item: G.story.items().some((i) => i.id === 'tstrip'), fail: f.dt_strip ? null : 'carbon' };
   }],
+  // SPELLS-613 (story/spells613.js; ?spells613=old: skipped): at the gate the mites below; Ilka sends him for Bersimon's
+  // lightning: Rector Hougo's pearl at the School of Magic, the ferry to Citadel, Bersimon's tent, the ferry back
+  ['the dig\'s gate: the mites below (SPELLS-613)', () => { const G = game, f = G.flags; if (!G.story.sp613?.on || G.hero.arms.lightning) return { r: 'skipped' }; const g = G.rooms.desert.dig.gate; const r = P.use(g.x, g.z, { run: true, kind: 'c4gate' }); P.settle(); return { ...r, ask: !!f.sp_c4ask, fail: f.sp_c4ask ? null : 'mites scene' }; }],
+  ['Rector Hougo\'s pearl (the School of Magic)', () => { const G = game, f = G.flags; if (!f.sp_c4ask || G.hero.arms.lightning) return { r: 'skipped' }; const e = P.enter('school', { run: true }); const r = P.talk('magus', { run: true }); P.settle(); return { e: e.r, ...r, pearl: !!f.a_pearl, fail: f.a_pearl ? null : 'pearl' }; }],
+  ['the ferry to Citadel', () => { const G = game; if (!G.flags.sp_c4ask || G.hero.arms.lightning) return { r: 'skipped' }; const r = SP613_FERRY('desert_ferry'); return { ...r, fail: r.room === 'citadel' ? null : 'ferry' }; }],
+  ['Bersimon\'s lightning (his tent)', () => { const G = game, h = G.hero; if (!G.flags.sp_c4ask || h.arms.lightning) return { r: 'skipped' }; const e = P.enter('wtent', { run: true }); const r = P.talk('bersimon', { run: true }); P.settle(); return { e: e.r, ...r, lightning: h.arms.lightning, fail: h.arms.lightning ? null : 'lightning' }; }],
+  ['the ferry back', () => { const G = game; if (!G.flags.sp_c4ask) return { r: 'skipped' }; const r = SP613_FERRY('citadel_ferry'); return { ...r, fail: r.room === 'desert' ? null : 'ferry back' }; }],
   ['the dig\'s gate (the keypad)', () => { const g = game.rooms.desert.dig.gate; const r = P.use(g.x, g.z, { run: true, kind: 'c4gate' }); const m = P.menuPick(1); P.wait(1); P.settle(); return { ...r, menu: m.r, open: game.flags.c4_digOpen, fail: game.flags.c4_digOpen ? null : 'gate' }; }],
   ['down to the bottom', () => { const D = game.rooms.desert.dig; let r; for (let k = 0; k < 4 && Math.abs(game.hero.pos.y - D.bottomY) >= 0.8; k++) { r = P.go(D.x + 1.5, D.z - 1.0, { tol: 1.0, maxT: 120 }); P.settle(); }   /* (a line on the way down: settle it, walk on) */ return { r: r.r, y: +game.hero.pos.y.toFixed(2), bottom: D.bottomY, fail: Math.abs(game.hero.pos.y - D.bottomY) < 0.8 ? null : 'not at the bottom' }; }],
   // (ADV-1: five discs, the three warm ones are the `seal` targets; a stray ball on a cold disc shuts the open ones,
