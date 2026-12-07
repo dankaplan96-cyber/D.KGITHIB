@@ -194,8 +194,9 @@ export function dressS3({ col, gy, colliders, ox, oz, pathD, LIB, TAV, LOCK, QUA
       for (const d of Object.values(D)) if (d) stops4.push([d.x, d.z + 1.2]); }
     if (S6) { S4.state.racks6 = S6.state.racks; }
     S5?.more({ put, MS, built, place, kit, box, POST, ico, bloom, PET });   // (stage 5 first: stage 4's ground cover goes round its places)
+    S6?.more({ put, MS, box, POST, stones, hedge, plot, ico, leaf, leaf2 }, true);   // (stage 6: door paths and gardens of the new houses)
     S4?.more({ put, MS, built, place, leaf, leaf2, ico, bloom, PET, kit, box, POST });
-    S6?.more({ put, MS, box, POST, stones, hedge, plot, ico, leaf, leaf2 });   // (stage 6: door paths and gardens of the new houses, the coast)
+    S6?.more({ put, MS, box, POST, stones, hedge, plot, ico, leaf, leaf2 }, false);   // (stage 6: door paths and gardens of the new houses, the coast)
   };
 
   // ------------------------------------------------------------------ the people

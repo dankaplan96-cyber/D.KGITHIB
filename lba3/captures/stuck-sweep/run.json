@@ -1,170 +1,45 @@
 {
  "tag": "run",
  "save": "new game",
- "when": "2026-12-02T20:47:23.305Z",
+ "when": "2026-12-07T19:13:15.212Z",
  "areas": [
   {
-   "id": "citadel",
+   "id": "p68",
    "outdoor": true,
    "cell": 0.5,
-   "seeds": 13,
-   "cells": 38387,
-   "samples": 12521,
-   "tried": 12521,
+   "seeds": 5,
+   "cells": 87547,
+   "samples": 11730,
+   "tried": 6000,
    "candidates": 0,
    "confirmed": 0,
    "trapped": [],
    "notches": [
     {
-     "x": -82.8,
-     "z": -81.34,
-     "y": 13.77,
-     "angle": 46,
-     "dir": 3,
+     "x": 5228.42,
+     "z": -2344.67,
+     "y": 1.41,
+     "angle": 60,
+     "dir": 0,
      "esc": 0,
      "held": true,
      "through": false,
      "pair": [
-      "box 1.70x1.50 @-80.70,-80.50 top+2.87",
-      "box 0.20x0.15 @-83.23,-81.80 top+0.33"
-     ],
-     "hits": 8,
-     "local": null
-    },
-    {
-     "x": -66.55,
-     "z": 44.1,
-     "y": 2.3,
-     "angle": 65,
-     "dir": 4,
-     "esc": 0,
-     "held": true,
-     "through": false,
-     "pair": [
-      "box 4.55x4.05 @-71.00,42.50 top+6.00",
-      "box 0.60x0.31 @-66.54,43.32 top+0.70 (chamfer)"
+      "box 0.37x0.06 @5228.81,-2344.84 top+0.99 (chamfer)",
+      "box 0.37x0.06 @5227.99,-2344.84 top+0.99 (chamfer)"
      ],
      "hits": 2,
-     "local": null
-    },
-    {
-     "x": -32.77,
-     "z": 4.45,
-     "y": 2.3,
-     "angle": 74,
-     "dir": 5,
-     "esc": 0,
-     "held": true,
-     "through": false,
-     "pair": [
-      "box 3.55x2.85 @-30.00,0.50 top+6.45",
-      "cyl r0.15 @-33.30,4.60 top+3.00"
-     ],
-     "hits": 2,
-     "local": null
-    },
-    {
-     "x": -56.86,
-     "z": 51.63,
-     "y": 2.3,
-     "angle": 71,
-     "dir": 1,
-     "esc": 0.01,
-     "held": true,
-     "through": false,
-     "pair": [
-      "box 4.71x0.55 @-51.86,50.81 top+0.65",
-      "cyl r0.20 @-56.60,52.20 top+3.00"
-     ],
-     "hits": 4,
-     "local": null
-    },
-    {
-     "x": -46.81,
-     "z": 12.66,
-     "y": 2.3,
-     "angle": 58,
-     "dir": 6,
-     "esc": 0.01,
-     "held": true,
-     "through": false,
-     "pair": [
-      "cyl r0.34 @-47.30,13.20 top+4.80",
-      "cyl r0.29 @-47.00,12.00 top+0.96"
-     ],
-     "hits": 2,
-     "local": null
-    },
-    {
-     "x": -87.23,
-     "z": -51.81,
-     "y": 13.59,
-     "angle": 68,
-     "dir": 6,
-     "esc": 0,
-     "held": true,
-     "through": false,
-     "pair": [
-      "box 0.17x0.17 @-87.62,-52.30 top+0.66",
-      "box 0.17x0.17 @-87.62,-51.32 top+0.61"
-     ],
-     "hits": 3,
-     "local": null
-    },
-    {
-     "x": -117.5,
-     "z": -63,
-     "y": 13.75,
-     "angle": 38,
-     "dir": 2,
-     "esc": 0.69,
-     "held": false,
-     "through": false,
-     "pair": [
-      "box 0.17x0.17 @-117.32,-63.20 top+0.95",
-      "box 0.17x0.17 @-117.32,-62.54 top+0.95"
-     ],
-     "hits": 1,
-     "local": null
-    },
-    {
-     "x": -120.45,
-     "z": -62.48,
-     "y": 12.61,
-     "angle": 68,
-     "dir": 4,
-     "esc": 0,
-     "held": true,
-     "through": false,
-     "pair": [
-      "box 0.17x0.17 @-119.96,-62.87 top+0.67",
-      "box 0.99x0.17 @-121.77,-62.87 top+2.63 (chamfer)"
-     ],
-     "hits": 1,
-     "local": null
-    },
-    {
-     "x": -64.33,
-     "z": -72.16,
-     "y": 15.93,
-     "angle": 66,
-     "dir": 3,
-     "esc": 0,
-     "held": true,
-     "through": false,
-     "pair": [
-      "cyl r0.24 @-63.71,-72.30 top+2.55",
-      "box 0.36x0.08 @-64.64,-72.54 top+2.13 (chamfer)"
-     ],
-     "hits": 2,
-     "local": null
+     "local": [
+      28.42,
+      55.33
+     ]
     }
    ],
    "capped": false,
    "ms": {
-    "fill": 15462,
-    "fast": 97637,
-    "all": 113161
+    "fill": 9071,
+    "fast": 36664,
+    "all": 45757
    }
   }
  ]

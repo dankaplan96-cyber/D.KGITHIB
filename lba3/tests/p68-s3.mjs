@@ -55,7 +55,7 @@ const cast = (ev) => ev((IDS) => game.npcs.filter((n) => IDS.includes(n.def.id) 
   await ev(async () => { const M = await import('/src/game/principal68.js'); window.AT = M.P68_AT; window.I18N = await import('/src/game/i18n.js'); });
   const c = await ev((IDS) => {
     const R = game.regions.built('p68'), nav = game.walkers.nav, out = { warn: R.p68s3.warn, people: {} };
-    for (const id of [...IDS, 'p68_pember']) { const n = game.npcs.find((q) => q.def.id === id); out.people[id] = n ? { present: !!n.present, away: n.away || null, stops: (n.def.rounds?.ord || []).length, bad: (n.def.rounds?.ord || []).filter((s) => s.unresolved || (!s.door && !nav.walkable(s.x, s.z))).map((s) => s.id), room: game.room?.id } : null; }
+    for (const id of [...IDS, 'p68_pember']) { const n = game.npcs.find((q) => q.def.id === id); out.people[id] = n ? { present: !!n.present || !!n.inside /* (at home behind her own door, a stop of her round) */, away: n.away || null, stops: (n.def.rounds?.ord || []).length, bad: (n.def.rounds?.ord || []).filter((s) => s.unresolved || (!s.door && !nav.walkable(s.x, s.z))).map((s) => s.id), room: game.room?.id } : null; }
     return out;
   }, IDS);
   check('C nothing of stage 3 placed on a path or into what stands (no warnings)', c.warn.length === 0, c.warn);

@@ -18,15 +18,16 @@ const PI = Math.PI, rng = (seed) => { let s = seed >>> 0; return () => ((s = (s 
 export function dressS6({ gy, col, clear, offPath, seaY = 0, stops = [], S5_HOUSES = [], WP = null }) {
   const state = { count: {}, warn: [], racks: [] }, add = (k) => { state.count[k] = (state.count[k] || 0) + 1; };
   const near = (list, x, z, r) => list.some(([a, b]) => Math.hypot(a - x, b - z) < r);
-  const more = ({ put, MS, box, POST, stones, hedge, plot, ico, leaf, leaf2 }) => {
+  // (first: before stage 4's ground cover, which then grows round the paths and gardens; second: after it, the coast)
+  const more = ({ put, MS, box, POST, stones, hedge, plot, ico, leaf, leaf2 }, first) => {
     // ---- the new houses: a path from the door, a hedge or a garden beside
-    S5_HOUSES.forEach(([hx, hz, w, d, , rot], i) => {
+    if (first) return void S5_HOUSES.forEach(([hx, hz, w, d, , rot], i) => {
       const sn = Math.sin(rot), cs = Math.cos(rot), at = (lx, lz) => [hx + cs * lx + sn * lz, hz - sn * lx + cs * lz];
       const a = at(0, d / 2 + 1.0), b = at(i % 2 ? 1.2 : -1.2, d / 2 + 4.2), c = at(i % 2 ? 2.2 : -2.0, d / 2 + 7.6);
       stones([a, b, c], 600 + i); add('door path');
       const side = i % 2 ? -1 : 1, g = at(side * (w / 2 + 3.6), 0.6);
-      if (i % 3 === 0) { if (plot(g[0], g[1], 4.4, 3.6, rot, 10 + i)) add('garden'); }
-      else { const p = at(side * (w / 2 + 1.5), d / 2 + 0.4), q = at(side * (w / 2 + 1.5), -d / 2 + 0.6); if (clear(p[0], p[1], 0.5) && clear(q[0], q[1], 0.5) && offPath(p[0], p[1], 0.6) && !near(stops, (p[0] + q[0]) / 2, (p[1] + q[1]) / 2, 2.6)) { hedge(p[0], p[1], q[0], q[1]); add('hedge'); } }
+      if (i % 3 === 0 && clear(g[0], g[1], 3.2) && offPath(g[0], g[1], 1.6)) { if (plot(g[0], g[1], 4.4, 3.6, rot, 10 + i)) add('garden'); }
+      else if (i % 3) { const p = at(side * (w / 2 + 1.5), d / 2 + 0.4), q = at(side * (w / 2 + 1.5), -d / 2 + 0.6); if (clear(p[0], p[1], 0.5) && clear(q[0], q[1], 0.5) && offPath(p[0], p[1], 0.6) && !near(stops, (p[0] + q[0]) / 2, (p[1] + q[1]) / 2, 2.6)) { hedge(p[0], p[1], q[0], q[1]); add('hedge'); } }
     });
     // ---- the coast: driftwood, seaweed, dune grass (the beach ring: 0.25–0.97 m)
     const r = rng(6101), WOOD = pm('#b8a488', 0.95), WOOD2 = pm('#9c8a70', 0.95), WEED = pm('#3f5a3a', 0.95), WEED2 = pm('#55683a', 0.95), vc = pm('#ffffff', 0.85, { vertexColors: true });
