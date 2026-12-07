@@ -598,7 +598,22 @@ export class BlobBatch {
 //    shadow is drawn as before. Also the actors (FarCull) and the batched meshes' instances (BatchedMesh's own culling,
 //    given a far plane at fog.far for the main pass: fogBatched below).
 //    PERF (TITLE-LOAD): plain meshes of over BIG_TRIS triangles that the draw batches did not take are tested too.
+// BOXSMALL-208 (PROPS-613's Desert: the dig's lantern glass, one merged plain mesh, fell from 420 triangles (the old
+// lanterns') to 164 (the kit's) and so left this list: from the camp's south-looking view three's sphere test kept it,
+// one draw the old side's box test had left out). Plain meshes from BOX_TRIS triangles are tested, those under BIG_TRIS
+// only while the main pass draws them (not a draw batch's piece) and they cast no shadow (casters as before). Citadel's
+// street at Medium: 125 more tests a frame (560, was 435), ~0.24 µs each on this host (~30 µs), against ~30–50 µs of
+// submission per draw left out.
+// `?boxsmall=old`: from BIG_TRIS as before.
+const BOX_TRIS = typeof location === 'undefined' || !/[?&]boxsmall=old\b/.test(location.search) ? 100 : 400;
 const MARGIN = 0.5, BIG_TRIS = 400;
+// BOXTIGHT-208 (PROPS-613's Nectar Orchard: one 13 m chunk of the orchard's batch drawn from a view that does not see it —
+// its box 0.49 m outside the view, inside MARGIN): a draw batch is static and drawn as built (drawbatch.js takes no piece
+// whose shader moves its vertices: no sway, no morph; its twins only read colours from the vertices), so its box is the
+// box of what it draws, and the half metre kept for a swaying tuft is not needed: a batch is tested with BATCH_MARGIN
+// (a rounding error). Its material with a displacement map (none today) keeps MARGIN. `?boxtight=old`: MARGIN for all.
+const BOXTIGHT = typeof location === 'undefined' || !/[?&]boxtight=old\b/.test(location.search);
+const BATCH_MARGIN = 0.01;
 // TITLE-LOAD: a caster out of the main pass only — its layers moved from 0 (the scene camera's) to CASTER_ONLY, which
 // the sun's shadow camera also sees (main.js enables it there), for the frame; ShadowCache's own layer (31) is kept
 export const CASTER_ONLY = 30;
@@ -657,8 +672,8 @@ export class BoxCull {
       L = [];
       root.traverse((o) => {
         if (!o.frustumCulled || o.isSkinnedMesh || o.isBatchedMesh || o.userData.drawBatch) return;
-        const g = o.geometry, big = o.isMesh && !o.isInstancedMesh && g && (g.index ? g.index.count : g.attributes.position?.count ?? 0) > BIG_TRIS * 3;
-        if (o.isInstancedMesh || (o.isMesh && o.name === 'terrain') || big) L.push({ o, v: -1, n: -1, g: null, box: null, changes: 0 });
+        const g = o.geometry, n = o.isMesh && !o.isInstancedMesh && g ? (g.index ? g.index.count : g.attributes.position?.count ?? 0) : 0, big = n > BIG_TRIS * 3, small = !big && n > BOX_TRIS * 3;
+        if (o.isInstancedMesh || (o.isMesh && o.name === 'terrain') || big || small) L.push({ o, v: -1, n: -1, g: null, box: null, changes: 0, small });
       });
       this.lists.set(root, L);
     }
@@ -684,21 +699,21 @@ export class BoxCull {
     camera.updateMatrixWorld();
     _iv.copy(camera.matrixWorld).invert();
     _fr.setFromProjectionMatrix(_pm.multiplyMatrices(camera.projectionMatrix, _iv));
-    const test = (o, box) => {
+    const test = (o, box, margin = MARGIN) => {
       if (!o.visible || !box || box.isEmpty()) return;
       const cast = o.castShadow && shadows;
       // (a caster out of view may still throw a shadow into it: only one the scene camera alone would draw is moved)
       if (cast && (this.casters === false || (o.layers.mask & (MAIN_BIT | CO_BIT)) !== MAIN_BIT)) return;
       this.tested++;
-      _box.copy(box).applyMatrix4(o.matrixWorld).expandByScalar(MARGIN);
+      _box.copy(box).applyMatrix4(o.matrixWorld).expandByScalar(margin);
       let out = !_fr.intersectsBox(_box);
       if (!out && far < Infinity && takesFog(o.material) && boxDepth(_box, _iv) > far) { out = true; this.nFog++; }
       if (!out) return;
       if (cast) { o.layers.mask = (o.layers.mask & ~MAIN_BIT) | CO_BIT; this.layered.push(o); this.nCast++; }
       else { o.visible = false; this.off.push(o); }
     };
-    for (const m of batches) { const g = m.geometry; if (!g.boundingBox) g.computeBoundingBox(); test(m, g.boundingBox); }
-    for (const E of this.listFor(root)) if (E.o.visible) test(E.o, this.boxOf(E));
+    for (const m of batches) { const g = m.geometry; if (!g.boundingBox) g.computeBoundingBox(); test(m, g.boundingBox, BOXTIGHT && !m.material?.displacementMap ? BATCH_MARGIN : MARGIN); }
+    for (const E of this.listFor(root)) if (E.o.visible && !(E.small && (E.o.castShadow || !(E.o.layers.mask & MAIN_BIT)))) test(E.o, this.boxOf(E));   // (BOXSMALL-208: a small one only while the main pass draws it — not a draw batch's piece — and it casts no shadow: the shadow pass as before)
     this.n = this.off.length + this.layered.length;
   }
   // ZPERF-1: what stands in the scene itself, outside the area on show. Citadel's wizard's tent, the LBA1 asylum's

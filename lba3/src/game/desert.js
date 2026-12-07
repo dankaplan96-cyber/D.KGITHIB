@@ -573,6 +573,7 @@ export function* buildDesertSteps(scene, physics) {
   const ox = DESERT.x, oz = DESERT.z;
   const group = new THREE.Group();
   group.name = 'desert';
+  group.userData.wideCut = true;   // (WIDECUT-208, engine/drawbatch.js: its per-colour merges span the area; a wide one is cut by cell. `?widecut=old`)
   group.visible = false;
   group.position.set(ox, 0, oz);
   scene.add(group);

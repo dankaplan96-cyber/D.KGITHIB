@@ -97,6 +97,12 @@ async function region(Rg, old) {
     // (the people out of the picture while it is measured: the kits change still things, and where the residents have
     //  walked by then — the builds run in time slices — moved the counts by a few draws between two runs of the same side)
     const hid = []; for (const n of G.npcs || []) { const o = n.rig?.root; if (o) { hid.push([o, o.visible]); o.visible = false; } }
+    // (and the dogs, dogs.js: they wander, and where they stood moved the counts as much — Citadel's poodle in view at
+    //  the ring's west spot in one run and not in the next, either side, 7 main + 7 shadow draws: FEEDBACK-REGISTRY #208)
+    G.scene.traverse((o) => { if (o.isGroup && /^dog-/.test(o.name)) { hid.push([o, o.visible]); o.visible = false; } });
+    // (not counted: the Desert's oasis pour, desert.js PUZZLES-205 — its ring grows and fades with the game's clock, and at
+    //  the camp's ring spot it was in view in one run and not in the next of the same side, a 40-triangle draw: #208)
+    const skip = new Set([G.rooms.desert?.oasisPour?.stream, G.rooms.desert?.oasisPour?.ring].filter(Boolean));
     // (the pieces' spots, then a ring of four 35 m out from the room's centre looking in: views across the area, so a draw batch
     //  that lands in another cell (drawbatch.js: the kits' pieces join the shared colour batch) is weighed over the area)
     const spots = Rg.spots.map((s) => (s.c ? [c.x + s.c[0], c.z + s.c[1], s.c[2]] : s)).concat([[35, 0], [0, 35], [-35, 0], [0, -35]].map(([dx, dz]) => [c.x + dx, c.z + dz, Math.atan2(-dx, -dz)]));
@@ -109,6 +115,7 @@ async function region(Rg, old) {
       const counts = { main: 0, shadow: 0, tris: 0 };
       const orig = R.renderBufferDirect.bind(R);
       R.renderBufferDirect = (cam, scene, geo, mat, obj, grp) => {
+        if (skip.has(obj)) return orig(cam, scene, geo, mat, obj, grp);
         counts[scene ? 'main' : 'shadow']++;
         if (scene && Rg.dump && si === 0 && !pass) { const ch = []; let o = obj; for (let i = 0; i < 3 && o; i++) { ch.push(o.name || o.type); o = o.parent; } let mem = null; if (obj.name === 'drawBatch') for (const A of G.drawBatch.areas.values()) for (const C of A.cells.values()) if (C.mesh === obj) mem = C.list.map((M) => { const q = []; let o = M.o; for (let i = 0; i < 3 && o; i++) { q.push(o.name || o.type); o = o.parent; } const g = M.o.geometry; return [q.join('<'), Math.round((g.index ? g.index.count : g.attributes.position.count) / 3), M.o.material?.color?.getHexString?.() || '', Math.round(M.o.getWorldPosition(new obj.position.constructor()).x), Math.round(M.o.getWorldPosition(new obj.position.constructor()).z)]; }); (G.__dump ||= []).push([ch.join('<'), mat.name || mat.type, (mat.color ? mat.color.getHexString() : '') + (mat.vertexColors ? 'vc' : ''), geo.boundingSphere ? Math.round(geo.boundingSphere.radius) : 0, mem]); }
         let n = 0;
