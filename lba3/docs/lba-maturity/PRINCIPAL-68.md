@@ -519,3 +519,44 @@ them; before and after are the same cameras.
 - **To the local agent:** a low picket fence post (about 1 m) and a hedge segment for PROPS-138's Citadel kit would
   replace the hand-built fences and hedges; seat shapes on kit 126's `bench` and PROPS-138's `cartBench` would let the
   residents sit. No new look is needed for the people.
+
+## Stage 4: the lawns filled (7.12.2026)
+
+The user, 7.12, after stage 3: "the island looks completely empty and boring". Looked at again from stage 3's own
+pictures, that was fair: the inland ground outside the terraces (most of the island, level at 1 m) was drawn half sand
+and carried nothing, and the lawns on the terraces were flat green between a few props. Stage 4 is in
+`src/game/principal68s4.js`, behind `?principal68=1` with stage 3; `&p68s4=old` is stage 3 exactly.
+
+- **The ground** (`principal68.js` colorFn/splatFn): the inland ground is lawn; the sand is the beach ring below it.
+- **Ground cover:** about 2,500 tufts of grass, 4,150 flowers in drifts, 239 bushes (some in bloom), 76 boulders (lawns
+  and beaches), 101 trees in groves. Patches by noise, not an even sprinkle. Nothing on a path, at a door's approach,
+  within reach of a resident's stop, on the quay's paving or inside FunFrock's compound (only grass grows there).
+- **Places:** a windmill on the west lawn (its sails turn), a bandstand on the east lawn (its deck is walked onto), a
+  swing on the west green, 7 haystacks, a scarecrow in the crops, 4 beehives, wood piles by 5 houses, 4 signposts, 7
+  benches, bunting on poles over the street from the quay (4 lines) and by the tavern, 7 boats drawn up on the beaches
+  with net racks, 5 sailing boats offshore.
+- **Life:** two flocks of gulls (the quay, the west pier; Citadel's `gulls.js`, read only), 18 butterflies over the
+  flower drifts.
+
+**Cost** (Balanced, 1280x720, the same viewpoints; draws / triangles): the worst views are the overview 258 / 1.20M
+(stage 3: 235 / 846k), the street from the quay 248 / 1.18M (228 / 841k), the quay 240 / 1.14M (217 / 808k). Citadel
+in the same run: the square 276 / 1.02M, Twinsen's street 390 / 1.35M, the harbour 375 / 1.34M. So the draws stay under
+Citadel's square; the triangles are over the square's and under its streets'. The fixed things join stage 1's merge
+(flowers and tufts cast no shadow: a bucket of their own); what moves adds 6 draws (sails 1, gulls 4, butterflies 1).
+Trees are the coarse variant (978 triangles, not 6,776); the flower is 19 triangles, a boulder 80.
+
+**Checks (automated runtime only, SwiftShader; nobody played):**
+- `SERVE=1 node tests/p68-s4.mjs`: 11 PASS (`&p68s4=old` is stage 3; no placement warning; counts; sails turn;
+  butterflies move; two flocks; the bandstand's deck walked onto by input).
+- `SERVE=1 node tests/p68-s3.mjs` over the filled island: 21 PASS (the residents' rounds, the four walk lines).
+- `tests/stuck-sweep.mjs` ONLY=p68 with the switch: 0 trapped, 0 new notches, PASS. `tests/module-parse.mjs`: PASS.
+- Not run again for stage 4: `path-ends`, `bank-face`, the doors and gate tools, `feedback-guard` (the default game
+  does not load this file's content: the switch is off).
+
+**Pictures:** `captures/p68-s4/sheet.jpg` (17 viewpoints: before | after by day | after by night, Citadel's three),
+`sheet-small.jpg` (six, before | after); tools `tools/p68-s3-shots.mjs` (five viewpoints added), `tools/p68-s4-sheet.py`,
+`tools/p68-s4-probe.mjs`.
+
+**Left, and known:** the land itself is still flat between the terraces (no rise or hollow in the lowland); the
+bandstand stands close to the embassy's back wall; nothing new to do on the island (this stage is what is seen, not
+quests); the east lawn round the bandstand is thinner than the west meadow.
