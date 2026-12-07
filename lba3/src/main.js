@@ -51,7 +51,7 @@ import { PresetWarm, WARM309 } from './engine/warm309.js';   // (WARM-309: a pre
 import { SKY261 } from './engine/sky261.js';
 import { Input, applyBindings, setKeyScheme, keyFor, keyLabel, REBINDABLE, applyPadBindings, padButtonOf, padDefaultOf, padInfo, padName, PAD_BTN, PAD_REBINDABLE } from './engine/input.js';
 import './game/text/controls90.js';   // (ORDER-90: connecting a pad, its rebinding, its test strip)
-import { CameraRig, TALK266 } from './engine/camera.js';
+import { CameraRig, TALK266, TALKCUT613 } from './engine/camera.js';
 import { lerp, angleDiff, dampAngle } from './engine/math.js';
 import { buildWorldSteps, POI, QUAY, rocksOutOfMasonry } from './game/world.js';
 import { streetDist } from './game/town.js';
@@ -690,9 +690,23 @@ class Game {
     };
     // (TALKRAY-512, camera.js _batchOver: the merged draw batches shown now — what propsNear leaves out —, for the rays a
     //  talk shot's spot is tried by; a walk of the scene, asked once per shot search)
+    // (TALKCUT-613, camera.js: and the merged meshes outside the draw batches too big for propsNear's props — Citadel's
+    //  townMerged, an area's mergeStatic: drawn in the main pass (layer 0; a batched piece is not), opaque, depth-writing,
+    //  wider than FV_PROP_R (1.6 m) round and no wider than a town's cell; nobody's body. `?talkcut613=old`: as before)
     this.camRig.batches = () => {
-      const out = [];
-      const walk = (o) => { if (!o.visible) return; if (o.isMesh && o.userData.drawBatch && !o.userData.shadowProxy) { const m = Array.isArray(o.material) ? o.material[0] : o.material; if (m && m.colorWrite !== false && !(m.transparent && m.opacity < 0.5)) out.push(o); } for (let i = 0; i < o.children.length; i++) walk(o.children[i]); };
+      const out = [], skip = new Set(), ws = new THREE.Vector3();
+      if (TALKCUT613) for (const a of [this.hero, ...this.npcs]) if (a?.rig?.root) skip.add(a.rig.root);
+      const big = (o, g) => { if (!g.boundingSphere) g.computeBoundingSphere(); o.getWorldScale(ws); const R = g.boundingSphere.radius * Math.max(Math.abs(ws.x), Math.abs(ws.y), Math.abs(ws.z)); return R > 1.6 && R < 200; };
+      const walk = (o) => {
+        if (!o.visible || skip.has(o)) return;
+        if (o.isMesh && !o.userData.shadowProxy) {
+          const m = Array.isArray(o.material) ? o.material[0] : o.material, g = o.geometry;
+          const ok = m && m.colorWrite !== false && !(m.transparent && m.opacity < 0.5);
+          if (ok && o.userData.drawBatch) out.push(o);
+          else if (ok && TALKCUT613 && !o.isInstancedMesh && !o.isSkinnedMesh && !o.isBatchedMesh && (o.layers.mask & 1) && m.depthWrite !== false && !m.transparent && o.frustumCulled !== false && g?.attributes?.position?.itemSize === 3 && big(o, g)) out.push(o);
+        }
+        for (let i = 0; i < o.children.length; i++) walk(o.children[i]);
+      };
       walk(this.scene);
       return out;
     };
