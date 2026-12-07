@@ -192,10 +192,12 @@ if (ONLY.includes('R')) {
 }
 
 // ---------------------------------------------------------------- C, D: Low from the boot, old and default
+// (LOW-613: this claim is the old Low's — it keeps today's sea, so its boots pin `low613=old`; the new Low has the new
+//  sea by design and is covered by the preset check above)
 if (ONLY.includes('C')) {
-await boot(QOFF, 'low');
+await boot(QOFF + '&low613=old', 'low');
 const C = await counts();
-await boot(QON, 'low');
+await boot(QON + '&low613=old', 'low');
 const D = await counts();
 console.log('C old/low', JSON.stringify(C)); console.log('D default/low', JSON.stringify(D));
 check('D Low by default = C Low with the old sea (calls, triangles, programs, textures, geometries at the three spots, colliders)', JSON.stringify(C) === JSON.stringify(D), { C, D });
