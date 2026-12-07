@@ -98,7 +98,11 @@ const meanDiff = diff.reduce((a, b) => a + b, 0) / diff.length, maxDiff = Math.m
 check('at 0.6 the picture fills the screen and matches the full-resolution one (8×6 blocks: mean brightness difference < 12, none black)', meanDiff < 12 && darkCells === 0, { meanDiff: +meanDiff.toFixed(1), maxDiff: +maxDiff.toFixed(1), darkCells });
 
 // ---------------------------------------------------------------- 3. adapt(): steps and hysteresis
-const r3 = await ev(() => {
+// (SHARP-613: Balanced no longer lowers its resolution — its floor is its base — so the stepping is checked on High, whose
+//  floor is SHARP-321's 85 % too; under QUERY=sharp613=old on Balanced, as before)
+const SHARP613 = !/sharp613=old/.test(process.env.QUERY || '');
+const r3 = await ev((Q) => {
+  const G = game; G.settings.quality = Q; G.applySettings();
   const R = game.renderer; R.setAutoRes(true);
   let now = 100000; const log = [];
   const feed = (ms, n = 90) => { for (let i = 0; i < n; i++) { now += ms; R.adapt(ms, now); } log.push(R.dyn); };
@@ -114,10 +118,18 @@ const r3 = await ev(() => {
   const later = R.dyn;
   R.setAutoRes(true);
   return { log, floor, up1, back, held, later, lo: R.minDyn(), q: game.settings.quality };
-});
+}, SHARP613 ? 'high' : 'balanced');
 // (SHARP-321: the floor is the preset's: 0.85 on Balanced and High, 0.6 on Medium and under ?sharp321=old)
 const SHARP321 = !/sharp321=old/.test(process.env.QUERY || '');
-check('SHARP-321: on Balanced (the default) the floor is 85 %, not 60 % (?sharp321=old: 60 %)', r3.q === 'balanced' && Math.abs(r3.lo - (SHARP321 ? 0.85 : 0.6)) < 1e-6, r3);
+check(`SHARP-321: on ${SHARP613 ? 'High' : 'Balanced'} the floor is 85 %, not 60 % (?sharp321=old: 60 %)`, r3.q === (SHARP613 ? 'high' : 'balanced') && Math.abs(r3.lo - (SHARP321 ? 0.85 : 0.6)) < 1e-6, r3);
+// SHARP-613: Balanced at a 30 fps frame time keeps its full resolution (its floor is 1), and is sharpened at it
+const r3b = await ev(() => {
+  const G = game, R = G.renderer; G.settings.quality = 'balanced'; G.applySettings(); R.setAutoRes(true);
+  let now = 200000; for (let i = 0; i < 6 * 90; i++) { now += 33.3; R.adapt(33.3, now); }
+  return { lo: R.minDyn(), dyn: R.dyn, sharpen: +R.output.uniforms.sharpen.value.toFixed(3) };
+});
+if (SHARP613) check('SHARP-613: on Balanced the floor is its base (1.0): a 30 fps frame time keeps the full resolution, sharpened (> 0)', r3b.lo === 1 && r3b.dyn === 1 && r3b.sharpen > 0, r3b);
+else check('SHARP-613 old: on Balanced the floor is 85 % again', Math.abs(r3b.lo - (SHARP321 ? 0.85 : 0.6)) < 1e-6, r3b);
 check('a 30 fps frame time steps the resolution down to the floor and no further', Math.abs(r3.floor - r3.lo) < 1e-6, r3);
 check('holding 60 for three windows steps it back up one step', Math.abs(r3.up1 - Math.min(1, +(r3.lo + 0.1).toFixed(2))) < 1e-6, r3);
 check('a step up that fails at once is undone and not retried for a while (no see-saw)', Math.abs(r3.back - r3.lo) < 1e-6 && Math.abs(r3.held - r3.lo) < 1e-6 && r3.later > r3.lo, r3);

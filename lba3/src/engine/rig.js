@@ -220,6 +220,18 @@ VERSIONS.p68Corvel = {
     reed2: { pleased: { smile: 1.35 }, amused: { smile: 1.15 } },
     reed3: { pleased: { smile: 0.9, tilt: 0.08 }, surprised: { up: 1.2, tilt: 0.05 }, concerned: { tilt: -0.07 }, curious: { tilt: 0.15 } },
   };
+  // ORDER-143b (the user approved the Sups with: "the emotions read too alike"): the Sups act broadly, each emotion carried
+  // by the brows and the mouth together — pleased: the corners well up; concerned: the inner brows up, the corners down;
+  // surprised: the brows high, the eyes wide, the mouth rounded; annoyed: the brows down and in, the lids narrowed;
+  // determined: the brows level and low, the mouth firm and a little narrow
+  const SUP = {
+    pleased: { up: 0.45, smile: 1.45, lid: 0.78, wide: 1.18, nod: -0.06 },
+    concerned: { up: 0.35, sad: 1.05, smile: -1.2, lid: 0.9, wide: 0.9, nod: 0.1 },
+    surprised: { up: 1.35, lid: 1.45, wide: 0.66, smile: 0, nod: -0.14 },
+    annoyed: { cross: 1.2, lid: 0.6, smile: -0.95, wide: 0.88, nod: -0.06 },
+    determined: { up: -0.2, cross: 0.75, lid: 0.7, smile: -0.35, wide: 0.86, nod: -0.12 },
+  };
+  for (let i = 1; i <= 10; i++) VERSIONS['ztri' + i] = SUP;
   for (const [who, own] of Object.entries(CUT)) {
     const base = who.startsWith('arch') ? ARCH : REED;
     VERSIONS[who] = Object.fromEntries(Object.entries(base).map(([n, o]) => [n, { ...o, ...(own[n] || {}) }]));

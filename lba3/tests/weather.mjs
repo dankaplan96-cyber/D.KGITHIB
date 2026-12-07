@@ -10,6 +10,7 @@
 // ISO (logged): states and phases are forced through game.weather's test handles; the time is game.step's.
 import { launch, open, menu, checker } from './lib/boot.mjs';
 const { check, done } = checker();
+const OLD613 = /low613=old/.test(process.env.QUERY || '');   // (LOW-613: the menu's Low is the new Low; QUERY=low613=old the old one)
 const { browser, page } = await launch();
 const ev = (f, a) => page.evaluate(f, a);
 
@@ -243,8 +244,8 @@ const caps = await ev(() => {
   W.force('clear', 0); W.unforce(); G.step(0.3);
   return out;
 });
-check('quality: High 320 motes and all 2400 rain lines (as before), Medium 160 motes, Low no motes and 60 % of the lines; back up to High restores them',
-  caps.high.motes === 320 && caps.high.rain === 2400 && caps.medium.motes === 160 && caps.medium.rain === 2400 && caps.low.motes === 0 && caps.low.rain === 1440, caps);
+check(`quality: High 320 motes and all 2400 rain lines (as before), Medium 160 motes, ${OLD613 ? 'Low (low613=old) no motes and 60 % of the lines' : 'the new Low 160 motes and 80 % of the lines (LOW-613)'}; back up to High restores them`,
+  caps.high.motes === 320 && caps.high.rain === 2400 && caps.medium.motes === 160 && caps.medium.rain === 2400 && (OLD613 ? caps.low.motes === 0 && caps.low.rain === 1440 : caps.low.motes === 160 && caps.low.rain === 1920), caps);
 
 // ---------------------------------------------------------------- 7. cost: no new programs, textures or geometries from any state
 const res1 = await ev(() => {

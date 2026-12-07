@@ -273,6 +273,9 @@ export const LOD_PRESETS = {
   // (PERF-BATTERY-2: Low, the weak GPUs' first preset, 26 / 36 m and 60 % before: the detailed trees to 18 m, grass and
   //  flowers to 26 m and half of them)
   low: { near: 18, smallFar: 26, proxy: false, small: 0.5 },
+  // (LOW-613: the new Low — 'low613', the menu's Low — half way between the old Low and Balanced: the detailed trees to
+  //  28 m, grass and flowers to 39 m and three in four of them. Auto's veg 'low' keeps the row above)
+  low613: { near: 28, smallFar: 39, proxy: false, small: 0.75 },
 };
 export const LOD_DETAIL = { ...LOD_PRESETS.high };
 export function setLodDetail(q) { Object.assign(LOD_DETAIL, LOD_PRESETS[q] || LOD_PRESETS.high); for (const T of KIT_LOD.tiles) setLod(T, T.near); }

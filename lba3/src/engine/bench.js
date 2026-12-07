@@ -15,6 +15,7 @@ import { gpuQuality, Sections, resources, loafIn } from './perf.js';
 // (STABILIZATION: the GPU investigator's own variants for the Medium breakdown, one per group of GPU work)
 import { gpuVariants } from './benchgpu.js';
 import { poolSize } from './lightpool.js';
+import { presetKey } from './low613.js';   // (LOW-613: the menu's Low's own rows)
 import { MW } from './drawcull.js';
 const WARM = 1.5, MEASURE = 6;
 // PERF-BATTERY-2: "as played": every route again with the automatic resolution ON, as the game runs it in play (the
@@ -244,7 +245,7 @@ export class Bench {
     const plan = [];
     for (const q of qualities) { for (const r of pick(this.routes())) plan.push({ q, r }); if (opts.played !== false) for (const r of pick(this.routes())) plan.push({ q, r, played: true }); }
     // breakdown: the street and the house at Medium, each with one cost taken away, to see what the GPU pays for
-    const R = G.renderer, LP = G.lightPool, n0 = () => poolSize(G.settings.quality, R.battery);
+    const R = G.renderer, LP = G.lightPool, n0 = () => poolSize(presetKey(G.settings.quality), R.battery);
     const variants = [
       { id: 'as is', apply() {}, undo() {} },
       { id: 'no shadows', apply() { R.renderer.shadowMap.enabled = false; G.warmGraphics(); }, undo() { R.applyDerived(); G.warmGraphics(); } },
@@ -259,7 +260,7 @@ export class Bench {
       // (choices that change the look a little, priced for the user: the battery profile's 5-read shadow filter (three's
       //  Basic type, patched in renderer.js: it was one read, hard-edged), a coarser shadow map, FXAA)
       { id: R.hwShadows ? 'shadow filter battery (4 reads)' : 'shadow filter 5 reads', apply() { this._t = R.renderer.shadowMap.type; R.renderer.shadowMap.type = 0; R.renderer.shadowMap.needsUpdate = true; G.warmGraphics(); }, undo() { R.renderer.shadowMap.type = this._t; R.renderer.shadowMap.needsUpdate = true; G.warmGraphics(); } },
-      { id: 'shadow map 512', apply() { const sh = G.env.sun.shadow; sh.mapSize.set(512, 512); sh.map?.dispose(); sh.map = null; }, undo() { const sh = G.env.sun.shadow; sh.mapSize.set(1, 1); G.env.setShadowQuality(G.settings.quality); } },
+      { id: 'shadow map 512', apply() { const sh = G.env.sun.shadow; sh.mapSize.set(512, 512); sh.map?.dispose(); sh.map = null; }, undo() { const sh = G.env.sun.shadow; sh.mapSize.set(1, 1); G.env.setShadowQuality(presetKey(G.settings.quality)); } },
       { id: 'FXAA instead of MSAA', apply() { this._ms = R.composer.renderTarget1.samples; for (const T of [R.composer.renderTarget1, R.composer.renderTarget2]) { T.samples = 0; T.dispose(); } R.fxaa.enabled = true; R.applyScale(); }, undo() { for (const T of [R.composer.renderTarget1, R.composer.renderTarget2]) { T.samples = this._ms; T.dispose(); } R.applyDerived(); } },
       // (GFX-LOOK: the output pass's own edge smoothing in place of MSAA (renderer.js OUTPUT_EDGES: what the battery profile
       //  draws), and 90 % resolution with and without its sharpening: compare each with 'as is' and 'no MSAA')
@@ -298,11 +299,11 @@ export class Bench {
     const samples = (n) => { for (const T of [R.composer.renderTarget1, R.composer.renderTarget2]) { T.samples = n; T.dispose(); } };
     const variantsHigh = [
       { id: 'as is', apply() {}, undo() {} },
-      { id: 'shadow map 2048', apply() { mapSize(2048); }, undo() { SH.mapSize.set(1, 1); G.env.setShadowQuality(G.settings.quality); } },
+      { id: 'shadow map 2048', apply() { mapSize(2048); }, undo() { SH.mapSize.set(1, 1); G.env.setShadowQuality(presetKey(G.settings.quality)); } },
       { id: 'no shadows', apply() { R.renderer.shadowMap.enabled = false; G.warmGraphics(); }, undo() { R.applyDerived(); G.warmGraphics(); } },
       { id: 'MSAA 2x', apply() { this._ms = R.composer.renderTarget1.samples; samples(2); }, undo() { samples(this._ms); } },
       { id: 'no bloom', apply() { R.bloomOn = false; R.applyDerived(); }, undo() { R.bloomOn = true; R.applyDerived(); } },
-      { id: "Medium's vegetation", apply() { G.world?.setDetail?.('medium'); }, undo() { G.world?.setDetail?.(G.settings.quality); } },
+      { id: "Medium's vegetation", apply() { G.world?.setDetail?.('medium'); }, undo() { G.world?.setDetail?.(presetKey(G.settings.quality)); } },
       { id: 'res x0.6', apply() { R.autoRes = true; R.setDyn(0.6); }, undo() { R.autoRes = false; R.setDyn(1); } },
       { id: 'no lamps', apply() { LP?.setSize(0); G.warmGraphics(); }, undo() { LP?.setSize(n0()); G.warmGraphics(); } },
     ];

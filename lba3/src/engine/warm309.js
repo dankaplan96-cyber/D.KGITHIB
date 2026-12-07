@@ -26,6 +26,7 @@ import { poolSize } from './lightpool.js';
 import { standInLights } from './warmup.js';
 import { W260 } from './water260.js';
 import { SKY261 } from './sky261.js';
+import { presetKey } from './low613.js';   // (LOW-613: the menu's Low is the new Low's row: shadows, 4 lamps, the new sea and dome)
 
 const SEARCH = typeof location !== 'undefined' ? location.search : '';
 export const WARM309 = !/[?&]warm309=old\b/.test(SEARCH);
@@ -44,6 +45,7 @@ export class PresetWarm {
   }
   // what preset q's programs depend on (main.js lampCount, renderer.js applyDerived)
   stateOf(q) {
+    q = presetKey(q);
     const R = this.G.renderer, bat = R.battery && R.batteryCuts && !R.retro;
     const S = R.shadowStateFor({ shadows: q !== 'low', filter: q === 'high' || q === 'balanced' ? 'soft' : 'pcf' });
     return { lamps: poolSize(q, bat), on: S.on, type: S.type };
@@ -141,6 +143,7 @@ export class PresetWarm {
   // Hidden stand-ins with preset q's sea, fish and dome, in the scene while the job runs: step 1's compile walk (it walks
   // hidden objects) makes their programs with the rest, for the same lights, fog, shadows and target. null: nothing to add
   looks(q) {
+    q = presetKey(q);
     const G = this.G, env = G.env, out = [];
     const put = (o, mat) => { const m = new THREE.Mesh(o.geometry, mat); m.receiveShadow = o.receiveShadow; m.castShadow = false; m.frustumCulled = false; m.name = 'warm309:' + (o.name || mat.type); out.push(m); };
     const sea = W260.matFor?.(q);

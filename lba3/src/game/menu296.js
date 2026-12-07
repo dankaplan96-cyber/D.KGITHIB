@@ -28,7 +28,7 @@ export const AUTO_OF = { controls: 'moveAuto', camera: 'camAuto' };
 const MAIN = ['lang', 'textSize', 'difficulty', 'controls', 'camera', 'quality'];
 const MORE = [['m296_g_dialogue', ['autoTalk', 'textSpeed', 'voiceMode', 'music', 'sfx', 'voice']],
   ['m296_g_comfort', ['shake', 'camDist', 'aimAssist', 'lockMode', 'tips']],
-  ['m296_g_picture', ['fps', 'hud', 'weather', 'visual', 'minimap', 'perf']]];
+  ['m296_g_picture', ['fps', 'hud', 'weather', 'visual', 'minimap', 'perf', 'bench']]];   // (BENCH-613: the benchmark, last)
 const KBD = ['kbCamSens', 'kbInvert'], PAD = ['padCamSens', 'padInvert', 'padDead', 'padRumble', 'padGlyphs'];
 
 // Settings saved before MENU-296 (menuV < 1) take their two Auto flags from Controls by Device; the master Volume starts

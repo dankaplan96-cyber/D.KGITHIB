@@ -29,6 +29,7 @@
 import * as THREE from 'three';
 import { LSKY, SKYU, SKY_FS } from './lightsky.js';
 import { warmMaterial } from './warmup.js';
+import { shownKey } from './low613.js';
 import { SKY279, dome279, MOON279 } from './sky279.js';   // (SKY-279: Zeelich's own sky, the dawn and the noon, softer clouds, the sea mist; `?sky279=old`: this file's sky exactly)
 import { V286, dome286 } from './visual286.js';   // (VISUAL-286: the rain shafts on the horizon, in the dome; `?visual286=old`: none)
 
@@ -283,7 +284,7 @@ const _c = new THREE.Color();
 // Also from LS.attach, before the early warm-up, so the first frame finds the right one compiled
 SKY261.sync = (G) => {
   const m = G.env?.clouds?.material, s = G.settings || {};
-  const active = SKY261.active = SKY261.on && !!m?.uniforms?.uLsSky && (G.gfxQ?.() ?? s.quality) !== 'low' && s.visual !== '1997';   // (WARM-309: the preset on show)
+  const active = SKY261.active = SKY261.on && !!m?.uniforms?.uLsSky && shownKey(G) !== 'low' && s.visual !== '1997';   // (WARM-309: the preset on show; LOW-613: the new Low has the dome, Auto's tier 'low' not)
   if (m?.uniforms?.uLsSky) {
     const fs = active ? DOME_FS : SKY_FS;
     if (m.fragmentShader !== fs) { m.uniforms.uLsSkyC = SKYU.uLsSkyC; if (SKY279.on) m.uniforms.uLsSkyD = SKYU.uLsSkyD; if (V286.on) m.uniforms.uLsSkyE = SKYU.uLsSkyE; m.fragmentShader = fs; m.needsUpdate = true; }

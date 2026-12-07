@@ -6,6 +6,7 @@ import { chromium } from '/opt/node-tools/node_modules/playwright/index.mjs';
 import { watch, checker } from './lib/boot.mjs';
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const { check, done } = checker({ info: 'always' });
+const OLD613 = false;   // (LOW-613: this suite opens the default build — the menu's Low is the new Low, with shadows; tests/low613.mjs runs `?low613=old`)
 const open = async (query = '', pre = null) => {
   const page = await browser.newPage({ viewport: { width: 960, height: 540 } });
   watch(page);
@@ -57,18 +58,18 @@ let ok = true; const bad = [];
   for (const row of r) {
     const [kv, sh, bl] = row; const [k, val] = kv.split('=');
     if (k === 'quality') q = val; else v = val;
-    const exp = v !== '1997' && q !== 'low';
+    const exp = v !== '1997' && (q !== 'low' || !OLD613);   // (LOW-613: the new Low has shadows; `QUERY=low613=old` the old Low none)
     if (sh !== exp || bl !== (exp && q === 'high')) { ok = false; bad.push(row); } // (bloom: High only)
   }
 }
 void want;
-check('graphics: shadows (not Low) and bloom (High only, not Balanced) match quality and visual mode after every change', ok, { bad, steps: r.length });
+check(`graphics: shadows (${OLD613 ? 'not Low' : 'every preset, the new Low too'}) and bloom (High only, not Balanced) match quality and visual mode after every change`, ok, { bad, steps: r.length });
 await page.close();
 
 // 3. a start with saved Low settings: no shadows, no bloom
 page = await open('?perf', () => localStorage.setItem('sunshard_settings_v1', JSON.stringify({ quality: 'low' })));   // (MENU-296: F9 answers with ?perf, ?dev, ?bench or the Performance Overlay switch on)
 r = await page.evaluate(() => { const G = window.game; return { q: G.settings.quality, sh: G.renderer.renderer.shadowMap.enabled, bl: G.renderer.bloom.enabled }; });
-check('graphics: a start with saved Low has no shadows or bloom', r.q !== 'low' || (!r.sh && !r.bl), r);
+check(`graphics: a start with saved Low has ${OLD613 ? 'no shadows' : 'shadows (LOW-613: the new Low)'} and no bloom`, r.q !== 'low' || (r.sh === !OLD613 && !r.bl), r);
 
 // 4. F9 toggles the overlay once per press, never the behaviour; F3 still picks a behaviour
 r = await page.evaluate(async () => {

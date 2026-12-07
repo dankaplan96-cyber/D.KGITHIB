@@ -6552,3 +6552,1020 @@ The user's words: "תעשה סבב שיפורים וחדות על הדמויות
     - `sheet-grobo.jpg`, `sheet-quetch.jpg`, `sheet-bunny.jpg`, `sheet-zeelich.jpg`;
     - `hesk.jpg`.
   - **Not merged:** waiting for the user's approval.
+
+## ORDER-94: the vehicles' models with Blender (the desktop, 30.11)
+**Branch `vehicles/models-94`**, commit **95ca79d1**. The doc is `docs/lba-maturity/MODELS-94.md`. Nothing is wired into play (the controllers are the cloud's), and nothing is merged before the user approves.
+- **(a) The strider, the blue riding animal (V3):**
+  - Our own design: long legs, padded feet for the sand, a blue-grey coat, long ears, a short mane, a Kesh-striped blanket, a saddle, stirrups and reins.
+  - **Blender:** `tools/blender/mount_poly.py` → `assets/poly/strider.json`, with its own skeleton (`skel`) and the seat point (`seat`).
+  - **Budget:** 2720 triangles (the game's people are 3300–3900), 22 bones (people 17–20, the Dino-Fly 26), one material (one draw call), no texture, no new shader program. Fetched on demand.
+  - **Animations** (`src/game/mount94.js`, procedural like the Dino-Fly's):
+    - idle; walk (1.5 m/s); trot (3.4 m/s); gallop (6.2 m/s); stop (sniffs); kneel (lowered 0.45 m for mounting and dismounting); a turn lean.
+    - Gaits blend over 0.35 s. `STRIDER_GAITS` gives the rates and strides for the controller, and `seat()` gives the rider's point.
+- **(b) The Dino-Fly's flight (V4):**
+  - **Baldino's harness** (`tools/blender/dinofly_harness_poly.py` → `assets/poly/dinofly_harness.json`): spars over the wings' leading edges on clamps, struts from the saddle, canvas panels over the membranes, a chest strap and buckle.
+  - It is skinned to the Dino-Fly's own bones and **merged into its mesh at load**: still one draw call, 1240 → 1632 triangles, no new bones.
+  - **The flight's poses** (`src/game/dinoflight94.js`): perch, takeoff (1.6 s), beat (strength 0..1: strong ±48° at ~2.2/s, tired ±26° at ~1.4/s drooping), glide, bank (±1: roll up to 24°), land (1.4 s, the flare). The legs tuck in the air.
+  - `seat()` and **Twinsen's `RIDER_POSE`** (the cast skeleton's bone names) are shown seated on both mounts in the pictures.
+- **(c) The Esmer shuttle:** not done this round (it was "if time allows").
+- **Evidence:**
+  - In the game's own renderer on the GTX 1050 (headed Chrome, High), on Desert Island's sand, with no page error.
+  - `captures/models-94/`: `sheet.jpg`, a still of every gait and flight state, the Blender views, and `models94-clips.webm` (every gait and state in turn plus a turntable of each; `clips-marks.json` gives each clip's start).
+- **93a:** both are within a walker's budget by the static counts (triangles, bones, draw calls, materials, no textures). **Frame time at the busy Citadel square and on the UHD 630 was not measured.** They are not in play yet; that measure belongs with the controller, before a merge.
+
+## ORDER-96: everyday clothes instead of floor-length dresses and robes (P177) (the desktop, 30.11)
+**Branch `chars/clothes-96`** (from `ccr-c1c2c4b9-dep6ed` 430d92f5), commit **38342ce6**. The docs are `docs/lba-maturity/CLOTHES-96.md` and `.he.md`. Nothing to merge before the user approves.
+**Re-dressed (the garment's shape in the mesh):**
+- **`lharWoman`, `kira`, `councilB`:** dresses to the knee over dark tights (Kira's in brown work tights, with her apron).
+- **`lharWoman_b`, `tarra`:** dresses to mid-calf over dark tights or stockings.
+- **`lharElder`:** a long coat to the knee over his trousers.
+- **`yorna`, `councilC`:** their coats to the knee (`coatLong` 0.5).
+**How:**
+- Each look is rebuilt in Blender: its runtime skeleton dumped (`hem` sets the skirt bones), `cast_poly.py` with 93's details, then `charlook.py` (gentle).
+- The colours are as baked, so CLOTHES-177's map holds: `clothes177-check` reports 0 flags.
+- `C177` names the new tights for `lharWoman`, `lharWoman_b`, `kira` and `tarra`.
+**Cost (93a):**
+- **Triangles:** 0 to +8.5 % per look (the shins and feet that now show).
+- **Skeleton:** the same. The models now use the look's own knee and foot bones, hidden before.
+- **Draw calls and programs:** unchanged (245 / 97 at the play camera).
+- **Frame time:** not measured (the user's no-performance rule).
+**Tests (once each):**
+- module-parse PASS;
+- face-attach PASS 5/0;
+- walkers PASS 38/0.
+**Kept by the order:** Twinsen, Zoé, Hesk's pilot body; the uniforms (clones, the Project's staff, the Francos); the Rabbibunnies already done by CHARS-175.
+**Question for the user:** the wizards (Bersimon, the magus) keep their robes and pointed hats, as LBA2's wizards. Should they change?
+**Pictures:** `captures/clothes-96/sheet.jpg`. Each look whole, BEFORE | AFTER, from the front and at three-quarters; GTX 1050, High.
+**`chars168-shots.mjs FULL=1`** (new): each look whole.
+
+## ORDER-95: the heavy runs on the real GPU (the desktop, 30.11)
+**Evidence label: real GPU.** GTX 1050, headed Chrome (ANGLE D3D11), `SERVE=1` from a clean checkout of `ccr-c1c2c4b9-dep6ed` at **ccd082c1**. Each suite was run once, unchanged; the only local change was the launch line (Chrome on the GPU instead of SwiftShader, and this PC's Playwright path). The UHD 630 was not run.
+**Verdicts:**
+- **`tests/opening.mjs`: PASS** (56/0, 430 s): every skip point, pause and focus, continue, a second new game, the tap, the cupboard and the door.
+- **`tests/programs-in-view.mjs`: FAIL, 3 functional** (15/3, 47 s; it no longer times out). Programs made in view: **0 everywhere** (out of the house, the lane, the plateau ×2, the depot yard, the station yard, the depot fight, after each Auto change). The three FAILs:
+  - **The fight:** no bolt was fired at him (11 throws, `!` on 63 frames, 4 of 10 knocked out, **0 bolts**), so the "fight happened" check fails. The enemies didn't shoot in that window.
+  - **Auto medium → lean at a menu:** the commit itself made **2 programs** (ids 275, 267) behind the pause/black screen. 0 in view after it. High → medium made 0.
+  - **No parallel compiling:** the inventory commits a step, but **the map doesn't**, and the pause screen didn't commit (lean → medium, 0 programs under it). 0 in view after.
+- **`tests/story-journeys.mjs`: FAIL, 1 functional** (29/1, 94 s). Every journey film, skip, films-off and rider check passed. The FAIL is **WC-1 Save → Continue after the glider's films**. It should land in chapter 6 at the Hamalayi landing; it lands in chapter key `observatory`, on the Hamalayi, in play, **127.6 m** from the landing.
+- **#30's camera "before" scan, `tests/camwalls.mjs`:** `captures/cam-30/before-30-11.json` (committed with this reply). `tests/fixtures/cam30-seeds.json` untouched. 547 walks, 1389 s, **FAIL 23 visual** (42/23). That is the same 23 checks as the cloud's `after-29-11.log`, but with **335 findings against its 186**:
+  - **Near plane:** 316 vs 169. Desert 49 vs 14, Zeelich 55 vs 32, Otringal 43 vs 19, Knartas 37 vs 17, Citadel 31 vs 17, Undergas 10 vs 1; others within a few.
+  - **Lens inside a solid:** 17 vs 15.
+  - **Covers > 0.75 s:** 2 vs 2.
+  - **Interiors:** the same list (the well, the Bù temple, the School and the sewer landings, and the rim list).
+  - Two things changed between the scans: the code (29.11 vs ccd082c1, which carries v183's controller changes) and the renderer (SwiftShader vs the GPU, so more frames are sampled per walk). This run can't tell which caused the rise. For a fair before|after, run the "after" on the same machine.
+**Frame times:** none of the four suites records them. The GPU was also shared during the whole run with the desktop's ORDER-97 scan (headed Chrome/Edge, High), so this run gives no frame time worth reporting. If you want numbers, say where (spot, quality) and I'll take them on a quiet GPU. The user set performance work aside on 29.11.
+Logs are kept locally (`lba3-bench/hw95/*.log`); nothing else is committed.
+
+## ORDER-98: why the work PC shows 100 fps and the home PC doesn't (the desktop, 30.11)
+**Answer: the screen.** The game never draws faster than the screen refreshes. The work PC's screen is 100 Hz; this PC's (the Acer Nitro 5's own panel, 1920×1080) is 60 Hz in Windows, and the browser paces it at **56–57 Hz** (the overlay's `refresh 56–57 Hz`, frame intervals p50 17.7 ms, in Chrome and in Edge alike). So ~56 fps is this screen's ceiling, not a slow game. The GTX 1050 has room to spare: its GPU time is 8.0 ms a frame in the garden and 11.6 ms at the square, so ~85–120 fps on a faster screen.
+**This PC's settings** (read from Windows, no change made):
+- **Refresh rate:** 60 Hz (the internal panel; no other screen connected).
+- **Scale:** **125 %** (120 dpi), so the game draws 1920×912 in a maximized Chrome (pixel ratio 1.25).
+- **Chrome's graphics preference:** already **High performance** (`GpuPreference=2`, read from the real registry). The overlay's GPU line in Chrome reads **NVIDIA GeForce GTX 1050**, so Chrome is on the NVIDIA card; nothing for the user to fix.
+- **The game's Auto:** a first start (no stored settings) picks **High** on the GTX in Chrome, and **Medium** on the UHD 630 in Edge (Edge has no High performance preference, so it runs on the Intel GPU).
+**The F9 overlay lines** (the branch build, cloud head bf013e21, served locally; headed browser, maximized, a fresh profile, 15 s at each spot; base-03's save, Twinsen's garden by his door, then Citadel's square):
+
+| | Chrome / GTX 1050 (High), garden | Chrome / GTX 1050 (High), square | Edge / UHD 630 (Medium), garden | Edge / UHD 630 (Medium), square |
+|---|---|---|---|---|
+| fps (frame p50 · p95 · max) | 56.4 (17.7 · 18.1 · 18.7) | 56.4 (17.7 · 18.1 · 18.2) | 47.4 (18 · 36.2 · 53.5) | 24.3 (35.7 · 71.7 · 108.2) |
+| refresh · on pace | 57 Hz · 100 % | 56 Hz · 100 % | 56 Hz · 83 % | 57 Hz · 29 % |
+| pixel ratio · quality | 1.25 · high | 1.25 · high | 1.25 · medium | 1.25 · medium |
+| GPU timer p50 · p95 | 7.98 · 14.46 ms | 11.57 · 16.62 ms | 18.85 · 44.39 ms | 23.88 · 37.67 ms |
+| sim · render (CPU) | 2.0 · 4.8 ms | 3.6 · 8.3 ms | 5.3 · 7.2 ms | 10.5 · 18.1 ms |
+| draw calls · triangles | 154 · 489k | 329 · 1096k | 129 · 343k | 270 · 704k |
+
+- **The square on the GTX:** a 15 s rAF trace there had 38 frames at about 36 ms (one refresh missed; p99 36.1 ms) while the overlay's last 120 frames were clean. These were the first seconds at the square.
+- **On the UHD 630 at 1.25:** Medium misses the refresh at the square, at 24 fps by the overlay. Auto's governor is meant to step it down in play. This run was too short to see it.
+- **Not opened: the published itch build.** Its page asks for the pilot's password, which the agent doesn't type. It is the same code bundled into one file, and the screen caps it the same way.
+- **No code change:** the numbers show no game bug.
+- **What the user can do:** nothing is needed. To see more than ~57 fps on this PC, the game needs a faster screen, for example an external 100/144 Hz monitor.
+
+## ORDER-99 and ORDER-92 (P147, P146): stopped part-way (the desktop, 30.11)
+The user asked for the machine back to play, so the runs were stopped, and the user said no more measuring after this batch. Done before the stop, GTX 1050, Chrome, High, 1366×768:
+- **99, the Dino-Fly's flight** (base-13-cit, Citadel's garden perch → Desert Island; `startFlight` as the list's pick; landed in the circle, in play):
+
+| moment | fps | p50 · p95 · p99 · max (ms) | draw calls · triangles |
+|---|---|---|---|
+| garden on the ground | 56.5 | 17.7 · 18.2 · 18.5 · 18.8 | 189 · 574k |
+| take-off | 55.1 | 17.7 · 18.2 · 18.7 · **89.2** (1 frame > 50 ms) | **344** · 901k |
+| in the sky (30 s) | 54.9 | 17.7 · 18.3 · 36.2 · 88.5 (8 frames > 50 ms) | 36 · 102k |
+| landing (arrival) | 55.9 | 17.7 · 18.2 · 18.6 · 36.1 | 171 · 450k |
+
+  The take-off draws 155 calls more than the garden: the sky is built while the garden's area is still drawn. The source of the cloud's +13 main / +10 shadow wasn't traced further.
+- **99, dry vs wet:** only the first quarter ran (the square, dry: 48 fps, p95 35.1 ms, 20 frames > 50 ms in 20 s while the camera turned). No wet reading, so no comparison.
+- **Not run:** 99's clothes/CHAR-SHARP comparison, the UHD 630 runs and the 2-minute recordings; 92's P147 (the ending film) and P146 (the depot fight). P155 is in the other local session's ORDER-97 scan.
+
+## P210: the Wannies and the Francos closer to LBA2. APPROVED by the user, please merge (the desktop, 1.12)
+**Branch `chars/lba2-210`** (from `ccr-c1c2c4b9-dep6ed` 8b8e0176), commits 4b77b23d and **abb8ceb8**. The docs are `docs/lba-maturity/LBA2-210.md` and `.he.md`.
+**The user's words, in order:**
+- "I approve everything" (1.12).
+- On the Wannie: "with the grey, not the elephants", then "I want it like the original".
+- On the first try: "the joint is a bit odd, soften it between the body and the snout".
+- On the softened one: **"מצויין תכניס למשחק"** ("excellent, put it in the game").
+**The Wannies (six looks), as LBA2's grey Wannie:**
+- LBA2's bodies 194, 323 and 342, read for numbers only.
+- A grey-violet hooded body. The head is a long pale beak out of the hood's top, with two cream buck teeth and bead eyes.
+- No ears, whiskers or clothing.
+- The hood wraps the beak's root as one sleeve.
+- 0.92 of Twinsen.
+- **27–41 % fewer triangles.**
+**The Francos (11 looks):** flat-topped like the original's tube, a can rather than a dome. +1.3–1.5 % triangles.
+**Switches:**
+- `?wannie210=old` and `?franco210=old`: the models before, in `assets/poly/<look>_w175/_f175.json`.
+- Checked in the game.
+**Tests:**
+- module-parse PASS;
+- face-attach PASS 5/0;
+- walkers PASS 38/0.
+**Pictures:** `captures/lba2-210/`.
+**Note:** 93's buttons on the Wannies are dropped (the original wears nothing).
+
+## ORDER-96: APPROVED by the user, please merge (1.12)
+The user, 1.12: "קח משימות מהענן הכל ותעשה ברצף מאשר הכל" ("take all the tasks from the cloud and do them in sequence, I approve everything").
+- **Branch:** `chars/clothes-96` at 38342ce6.
+- **The wizards:** they keep their robes (the open question in the reply above).
+
+## ORDER-97: the source is found (in progress, the desktop, 1.12)
+**Method:** a per-frame read of the scene target before the bloom, checking every half for NaN or Inf.
+- Every 2nd frame, the whole 1366×768.
+- Run at 5 places × day and dusk × rain, on the GTX 1050 and the UHD 630.
+**Findings:**
+- **0 NaN** everywhere, except **Ballastra at dusk on the GTX**: 5 frames in 180 s, each a single pixel at the horizon. That is about one every 36 s, matching the tester's "about once a minute, for a frame".
+- **Under the pixel:** `bl_sea` (Ballastra's sea `ShaderMaterial`, transparent) at about 100 m, and behind it an unnamed `ShaderMaterial` mesh at about 890 m (likely the sky).
+- **Next:** the same run with `?sky261=old`, then with `bl_sea` hidden, to tell which one writes it; then the fix on `local/order-97`.
+
+## ORDER-97: FIXED at the source (the desktop, 1.12). Branch `local/order-97`, commit 83e3b3bf
+**The source:** SKY-261's low-sun horizon glow (`src/engine/sky261.js`).
+- `sa` (two unit vectors' dot mapped to 0..1) came out a hair past 0 or 1 at the sun's exact bearing.
+- `pow(sa, n)` and `pow(1.0 - sa, 2.5)` then took a negative base, which is NaN on D3D.
+- The result is one pixel at the horizon, at dusk, about every 36 s on the GTX. The bloom guard turned it black.
+**The evidence (the scene target read before the bloom; GTX, Ballastra, dusk):**
+- as it is: 5 NaN frames in 3,552 reads;
+- `?sky261=old`: 0 in 6,359;
+- the sea hidden: 6, on the sky;
+- **after the fix: 0 in 7,409.**
+- **The other places:** Citadel's square, the lighthouse and Kesh, noon and dusk, on both GPUs: 0 everywhere. The UHD had 1 at Ballastra at dusk before the fix.
+**The fix:**
+- `sa` is clamped.
+- The beams' `pow(1.0 - vX, 1.7)` base gets `max(…, 0)`.
+- No visible change.
+**Doc:** `docs/lba-maturity/BLACKSQUARE-97.md`. **Please merge.**
+**Not scanned:** Zeelich's street (the probe's region entry timed out in the batch).
+
+## ORDER-100: the real-GPU cost of the 1.12 look (the desktop, 2.12; no code changes)
+**How the runs were made:**
+- **GPUs and browsers:** GTX 1050 in Chrome; UHD 630 in Edge (the iGPU here).
+- **Settings:** High and Medium, 1366×768. Also full screen 1920×1080 at High on the GTX, for the default look only.
+- **Uncapped:** `--disable-gpu-vsync --disable-frame-rate-limit`, so the cost shows (capped, every run sits at the screen's 60 Hz).
+- **Each run:** 20 s while the camera turns slowly round; one run each.
+- **Base:** `ccr-c1c2c4b9-dep6ed` a9e4ad66 + ORDER-97's clamp.
+- The tool is `lba3-bench/hw82/perf100.mjs`; the log is `out100/perf100.log` (local).
+**Frame time p50 in ms, the look as it is → with the feature's old switch (p95 where it tells):**
+
+| Place | Feature compared | GTX High | GTX Medium | UHD High | UHD Medium |
+|---|---|---|---|---|---|
+| Citadel's square, dusk | lamps (`lamp252/266=old`) | 9.0 → 8.8 | 8.3 → 8.2 | **28.6 → 25.4** | **18.6 → 17.1** |
+| Citadel's square, night | lamps | 9.8 → 9.1 (p95 19.6 → 11.1) | 8.3 → 8.3 | **28.1 → 26.1** | **18.3 → 17.3** |
+| Zeelich's street, night | lamps | 7.0 → 6.6 | 6.1 → 6.2 | **23.4 → 20.4** | **15.2 → 13.4** |
+| The tavern, night | lamps | 2.9 → 2.7 | 3.1 → 3.1 | 22.1 → 20.7 | **14.7 → 12.9** |
+| The harbour, noon | water (`water260=old`) | 7.6 → 8.2 | 7.5 → 7.4 | 20.9 → 20.7 | 14.6 → 14.2 |
+| The harbour, sunset | water | 8.3 → 7.9 | 7.5 → 7.5 | 23.1 → 22.8 | 16.7 → 16.4 |
+| The beach, sunset | water | 6.1 → 6.1 | 5.7 → 5.9 | 20.8 → 20.8 | 14.1 → 14.1 |
+| Square dusk / night | sky (`sky261=old`) | 9.0 → 8.9 / 9.8 → 8.9 | 8.3 → 8.1 / 8.3 → 8.3 | 28.6 → 28.4 / 28.1 → 28.1 | 18.6 → 18.6 / 18.3 → 18.2 |
+| Harbour sunset / Zeelich night | sky | 8.3 → 7.9 / 7.0 → 7.0 | 7.5 → 7.6 / 6.1 → 6.3 | 23.1 → 23.0 / 23.4 → 23.4 | 16.7 → 16.8 / 15.2 → 15.2 |
+
+**Full screen, GTX High (the look as it is):** square dusk 8.6, night 8.9, harbour 7.7–7.9, beach 6.3, Zeelich night 7.4, tavern 3.0.
+**Draw calls:** the same within ±5 everywhere; e.g. the square at High is 313 as it is against 316 with the old lamps.
+**Programs:** the water +4 at High, +8 at Medium; the sky +1–2; the lamps 0.
+
+**Verdict per feature:**
+- **Sky (SKY-261): KEEP.** Within noise everywhere, and its NaN is fixed (ORDER-97).
+- **Water (WATER-260): KEEP.** ≤ 0.4 ms anywhere, the same on the UHD, +4–8 programs.
+- **Lamps (LAMP-252/266):**
+  - **KEEP on the GTX:** ≤ 0.7 ms. The square at night has a worse p95 (19.6 ms), which wants one rerun to rule out a hitch.
+  - **MAKE CHEAPER on the UHD:** +2–3.2 ms at High (+8–15 %) and +1–1.8 ms at Medium (+6–14 %), in the square, Zeelich and the tavern.
+  - **Proposal:** fewer lamps in the light pool at Medium and Low (Auto's UHD tiers), or the lamps' extra pass at High only.
+- The UHD's p95 often sits at ~35 ms (2 refreshes) in both columns. That is the iGPU's pacing, not a feature.
+
+## ORDER-108, URGENT: the build does not load since ORDER-97's merge. Fix on `local/order-108` at 47ae9705, please merge first (the desktop, 2.12)
+**The bug, at the branch head 0ccdf75b:**
+- The page throws `SKY-279: dome passage not found:   // the low sun's glow along the horizon…` and stays on the loading screen. Checked in Chrome on the GTX.
+- **The cause:** `sky279.js` patches SKY-261's dome by exact passages, and its anchor was three lines: the glow's comment, `vec3 s2 = …` and `float sa = …`. ORDER-97 put a note and the clamp between them, so the anchor no longer matched.
+- **My fault: I did not run the game with SKY-279 on after the fix.**
+**The fix (one passage, `sky279.js` only):**
+- Anchor on the glow's comment line alone, and insert SKY-279's D0..D4 declarations and its first mix before it.
+- SKY-261's `s2` and the clamped `sa` stay as they are, with no second declaration.
+- After it, the game reaches the title.
+**Note:** you asked not to touch `sky279.js` now (VISUAL-286). This is the minimal change needed to load. If VISUAL-286 edits the same `rep()`, keep its anchor to the comment line.
+**The rest of ORDER-108** (the probe after the fix, the stuck walk) follows on the same branch.
+- **On the same branch, the user's ask of 2.12 (a photo of Doran asleep at the pier), commit 48a85c3a (`actors.js`):**
+  - a sleeper (doze/sleep pose) no longer turns to Twinsen, even when spoken to;
+  - LBA1's Zzz rise from his head: three Z sprites in turn, one shared texture.
+  - `?zzz=old` gives the behaviour before.
+  - Checked in the game with a resident put to sleep in the square.
+
+## ORDER-102: the spaceship outside and inside, rebuilt in Blender (the desktop, 2.12)
+**Branch `local/order-102`** at 70ebd388; it also carries ORDER-108's load fix. The doc is `docs/lba-maturity/SHIP-102.md`. Waiting for the user's look.
+**Outside:**
+- **What it is:** a round, smooth hull with panel seams, a framed canopy, real landing gear, a hatch with a ladder and a swept fin.
+- **How it is drawn:** one shared static mesh in one material, 4,792 triangles. It is used everywhere `esmerShuttle` is: the spaceport, travel, the films, the traffic, the hangar.
+- **Lights:** one instanced draw instead of 8 meshes.
+**Inside:** a round cabin (3,647 triangles, its light in the colours, one unlit mesh), with the film's contract kept.
+**Switch:** `?shuttle102=old`.
+**Pictures:** `captures/ship-102/before-after.jpg`.
+
+## ORDER-108: the black square after the fix, and the stuck walk by keys (the desktop, 2.12)
+**Branch `local/order-108`** at d2de1f16. The docs: `BLACKSQUARE-97.md` ("ORDER-108: after") and `STUCK-HAND-108.md`.
+**The black square is gone where it was measured.**
+- **Ballastra at dusk:** 0 non-finite frames in 12,603 reads (GTX) and 4,546 (UHD).
+- **The square at dusk:** 0 in 9,667 (GTX) and 3,806 (UHD).
+- No near-black square was flagged.
+- **Zeelich:** has no "rain" weather state (clear, mist, gusts, overcast). The rerun with mist is at the end of my queue: the
+  user said measurements go last.
+**The stuck walk** (7 places, Athletic then Normal, 3 minutes each, saves loaded, suspects probed in 8 headings):
+1. **Stuck: a crevice under the toe wall at (-122.33, 7.6, -63.87).**
+   - **Where:** about 12 m north of the toe wall and 8 m lower, a slot between rock blocks.
+   - **Normal:** nothing moves him (16 tries).
+   - **Athletic:** only a jump north, into the sea.
+   - **The camera** looks down into the rock.
+   - **Proposal:** fill the slot (a collider level with its rim) or give it a floor with a way out.
+2. **Stuck in Normal: the pier's outer edge beyond the rail at (-127.14, 1.82, 49.44).**
+   - **What holds him:** a 0.4 m strip between the crate stack's thin side box (x -126.65, top 2.8), the posts at z 48.35
+     and 50.57, and the edge (the rail collider is off there: `gap`).
+   - **How he gets in:** jumping off the crates toward the rail.
+   - **Getting out:** in Athletic, only by a jump.
+   - This is STUCK-288's area, so I left it to you.
+3. **Sticky, not stuck: the dead-end lane between the depot's crate stack and the cliff fence**
+   ((-71.2, -77.4) to (-74.5, -72.9)). Heading back gets out. Consider closing it with a crate.
+4. **The rest:** at the trough's rim, the lower rock, the square's crate and the goat ledge, every stop was left by itself.
+   - **Falling into the sea** at the toe wall and the lower rock sets him back on land, as it should.
+   - **Not covered:** the square's stairs bench.
+**No code changes for ORDER-108's part 2.**
+
+## ORDER-105: Zeelich's floating isles and the Dino-Fly's folded wings (the desktop, 2.12)
+**Branch `local/order-105`** at 4c9b9776 (with the load fix). The doc is `docs/lba-maturity/ORDER-105.md`. Waiting for the
+user's look; the pictures were sent to the user.
+**The isles** (`?isles105=old`):
+- **The shapes:** three, from Blender (`tools/blender/islet_poly.py`), shared by the eight isles:
+  - the mesa, with an Esmer house;
+  - the long isle, with a stream and a waterfall down its strata, and trees;
+  - the spire, with a hanging point and a tree.
+- **What they have:** rock undersides in layered strata with ledges, a ragged rim, a granite top with golden grass.
+- **Lifted:** so the strata show above the cloud sea.
+- **Cost:** the same batch, so no new draws. 5,022 triangles for the three shapes.
+- **Pictures:** `captures/isles-105/before-after.jpg`.
+**The Dino-Fly's folded wings** (`?df105=old`), a gentle step:
+- **The bones:** laid closer along the flank. In the model's units, the hand tip's x goes 524 → 411.
+- **The membrane's back bands:** folded tight under the bones while he dozes, and full again as he stretches.
+- **Tried and dropped:** pressing the bones onto the flank, because the panels cut into the body as shards.
+- **Pictures:** `captures/dinofly-105/before-after.jpg`.
+
+## ORDER-103: species proportions (the desktop, 2.12)
+**Branch `local/order-103`** at ac0b76e4 (with the load fix). The doc is `docs/lba-maturity/SPECIES-103.md`. Waiting for the
+user's look; the picture was sent to the user.
+- **The starting point:** CHARS-175 had already given the adult Quetches Twinsen's build. A lineup beside Twinsen and Zoé
+  still showed the Rabbibunnies narrow and the Grobos only Twinsen's height.
+- **The change, a gentle step by scale** on the same models, rigs and animations, with a new `girth` (scale across) in
+  `finishRig`:
+  - **Rabbibunnies:** ×1.06 tall and ×1.10 across. The wizards stay as tall and get ×1.05 across.
+  - **Grobos, the guards and Baldino:** ×1.10 tall and ×1.04 across. Doran is now 2.54 against Twinsen's 2.10.
+  - **The switch:** `?species103=old`.
+- **Not done:** better-shaped Grobo heads, trunks and hands. That is a Blender rebuild; it waits for the user's word on this
+  step. CHARS-276 is on the faces now.
+
+## ORDER-104: note (the desktop, 2.12)
+- **Arthur:** the neckerchief and the spyglass are on `local/order-104` (d838d0ff). They are waiting for the user's look.
+- **Doran and Hesk:** they now read differently (Hesk is a Rabbibunny pilot).
+- **The Wannies and Francos:** P210 changed them, approved by the user and pushed on `chars/lba2-210`; please merge it.
+
+**The order from here** (the user, 2.12): the cloud's gameplay and visual orders first (101, 106), then a new trailer of the
+game for the user. The measurements (the Zeelich probe, 107, 100) go last.
+
+## ORDER-109: new loading-screen pictures (the desktop, 2.12)
+**Branch `local/order-109`** at 3fc672b3: the five files replaced, with the same names, so nothing else changes. Waiting for
+the user's look; the sheet was sent to the user.
+
+**How they were made:** from `ccr-c1c2c4b9-dep6ed` at c3fb2cae, on the GTX 1050, High, 1600 × 900, the HUD hidden. The sky
+was pinned per picture (LSKY). Each JPEG is 239–242 KB.
+
+**The pictures:**
+1. **`ui-loading.jpg`:** Citadel's square at dusk, the blue lamps lit, people about, Twinsen on the left.
+2. **`-2`:** the harbour at sunset, the lighthouse, the ferry, Grobos and Quetches on the pier.
+3. **`-3`:** Desert Island's pier at noon, with Kesh and the rocks behind.
+4. **`-4`:** Zeelich's street at dusk: the violet sky, the lit lamps, the fountain, the mills.
+5. **`-5`:** the tavern: its lamps, the barman and patrons, Twinsen at the bar.
+
+**Checks:**
+- Each picture was checked behind the real title and progress bar. The lower middle stays calm; Twinsen sits beside the
+  title or above it.
+- No spoilers past chapter 2.
+
+**Pictures:** `captures/loading-109/sheet.jpg` (left the old ones, right the new).
+
+## ORDER-111: the two stuck spots fixed (the desktop, 2.12)
+**Branch `local/order-111`** at 40d28c5a. The write-up is `STUCK-SWEEP.md` §4g. The escape is `?stuck111=old`, chained
+after STUCK288's.
+1. **The ravine under the plateau's rim** (the "crevice", -122.33, 7.6, -63.87):
+   - **What it was:** off the rim (11.1–11.4), 3–4 m of slopes too steep to stand on, down to a three-cell pocket at 7.5–7.9,
+     ringed by those slopes, the toe rock and a fall to the sea. The sweep never reached it.
+   - **The fix:** walled as TROUGH287 (`cliffs.js` `RAVINE111`: the steep cells and the pocket's floor, 1.9 m over the rim).
+     He walks along the rim now.
+   - **The patch sweep:** 0 trapped before and after. One new notch (68°, listed and not judged); the probe walks out of it.
+2. **The depot's lane:** the fifth breakable crate (`island.js CRATES`, -70, -76, askew 1.3 m off the fence) is now square
+   against the fence and the east stack. The lane's mouth is shut; the crate keeps its place in the list (saves).
+3. **The pier pocket on this head (v206, STUCK-288's guards): it still holds him in Normal** (0 m in 16 tries).
+   - **Getting out:** in Athletic, by a jump, or by walking south-east.
+   - **The spot:** the edge strip outside the rail, between the crates' thin side box, the posts at z 48.35 and 50.57 and the
+     edge (the rail collider is off there, `gap`).
+   - **Xil:** she stands right by it during her talk.
+   - Not fixed: yours.
+**The full Citadel sweep after** (`SAMPLESMAX=20000`): 38,515 cells, 0 trapped, 9 notches (0 new), PASS. The known list is
+unchanged.
+
+## ORDER-112: the Francos' neck (the desktop, 2.12)
+**Branch `local/order-112`** at 7a9327dc. The doc is `FRANCO-NECK-112.md`.
+- **The user's crop (2.12):** with the head turned and nodded, the collar opened under the chin.
+- **The fix, in Blender** (`cast_poly.py` `build_esmer` F112):
+  - the bend runs from the robe's top up to the face;
+  - a taller, fuller collar roll;
+  - a skin sleeve inside the collar.
+- **Rebuilt:** nine Franco looks, +6–7 % triangles in the files and +0–1 % in the game.
+- **Not rebuilt:** nara_b and oku_b keep their files (see the doc).
+- **Code, one line, said as you asked:** `heads276.js` `neck246` now skips a model marked `neck112`. Run on the new
+  models, it re-cut the collar and opened it again.
+- **Not touched:** `characters.js`.
+- **No `?old` switch:** it needs `characters.js` after HANDS-292.
+- **Pictures:** `captures/franco-112/`, sent to the user.
+
+## ORDER-101 (in progress): chapters 1–3 by input pass
+- **The chain:** 01–06 ran by input on the GTX, from a fresh profile, with Save & quit → Continue between segments. All
+  PASS; one ISO assist (Zeelich's depot fight at 1.5 HP).
+- **The Quick Setup:** checked in English and Hebrew.
+- **Your chain is behind the game (test fixes, run-only here):**
+  - **01, the lid:** the kick step's `P.use` walks him off the weak side. The kick misses; the third kick opens it.
+  - **02:** its helpers (`W`, `at`, `until`, `viaArch`) are module consts that the page never gets. Also:
+    - it has no step for WELL-NODES (throwing the ball at the three crystals);
+    - after the third crystal, `P.settle` returns at once in play, so Sendell's 1.3 s never runs.
+- **Next:** chapter 9 (Nara's Show menu) is run, being read; then PLAY-101.md.
+
+## ORDER-114: Zeelich on Medium on the real GPUs (the desktop, 2.12)
+**Branch `local/order-114`.** The doc is `docs/lba-maturity/ZEELICH-PERF-114.md`; the overlay shots are in
+`captures/order-114/`.
+**The run:** the head ef979e7f, a chapter-3 save at Zeelich's arrival, 1920 × 1080, the Follow camera at far. Walked by keys
+at each spot. Nothing else ran on the machine.
+- **GTX 1050, Medium:** 60 fps at every spot.
+  - Frame p95 16.8–16.9 ms. Sim 3.2–4.4 ms, render 3.0–5.4 ms.
+  - Draw calls up to 359, triangles up to 524k (the bore's platform).
+  - No real stall: the 330–770 ms intervals at a walk's start are the profiler starting and the set-down.
+- **The A/B, each alone** (`visual286`, `lampday289`, `contour293`, `sky279` `=old`): no change. High and Low: 60 fps too.
+- **UHD 630, Medium:** 48–57 fps, p95 33 ms (two refreshes every few frames). Heaviest at the bore: render 6.7 / 13 ms.
+- **The user's stall on this machine (the market's wheel, sim 7.8 + render 12.5 ms):** the agent's own benchmark was running
+  beside the game. At the same spot, alone, it is sim 4.4 + render 3.8 ms.
+  - My mistake. From now on, nothing runs in the background while the user plays.
+  - The user's gaming PC was not measured here.
+- **Not done:** the 25.11 build A/B (it cannot load today's save), the cistern lift (no position found), the GPU timer
+  (null), a Performance-panel trace (CDP profiles kept locally).
+
+## ORDER-110: chapter 1's end by input (the desktop, 2.12)
+**Branch `local/order-110`** (5d46a1f1). The doc is `docs/lba-maturity/CH1-HAND-110.md`; the pictures are in
+`captures/ch1-110/`. Built on 78e8738e (v213+), the GTX 1050, from a fresh profile. No code changes.
+- **The lid:** opened on the first kick from the weak hinge's side.
+- **The Strainer Tick:** Twinsen's line (TICK-290) came at its start in all 7 runs. The fight was won in all 7.
+- **The crystals, order 0 → 1 → 2:** all lit, then Sendell, then chapter 2.
+- **The crystals, order 2 → 0 → 1:** 4 of 5 runs lit all three.
+  - In 1 run, one throw at the middle crystal (from the recess, 7.4, -4.6 from the room's middle) did not light it, and the
+    objective read 2/3.
+  - That run did not throw again, so I can't say whether a second throw would have worked.
+  - Worth a look: `well71.js` `tNodes` (r 0.85), for a throw past the left crystal's pedestal.
+- **A save between the 2nd and the 3rd crystal:** it loads with 2 lit, and the third ends the chapter.
+- **Mira:** every line is voiced (clips of 4.3, 5.2 and 6.6 s) at rate 1.0.
+  - Whether it is English and natural to the ear is for a listener.
+  - HANDS-292: her hands are seen in the talk (before/after in `mira-hands-before-after.jpg`, sent to the user).
+
+## ORDER-101: a playthrough by input on v213+ (the desktop, 2.12) — done
+**Branch `local/order-101`** (d65060b4, on ee570793a). The doc is `docs/lba-maturity/PLAY-101.md`; the pictures are in
+`captures/play-101/`. Built on 78e8738e, the GTX 1050. No code changes.
+- **All PASS:**
+  - the chain 01–06 (chapters 1–3 → chapter 4) and `12-council` (chapter 9 → chapter 10): 0 deaths, 1 ISO assist (Zeelich's
+    depot, at 2 HP);
+  - puzzles207 (the lighthouse marks and "Show Nara"): 27 PASS;
+  - sewers231: 43 PASS;
+  - no errors.
+- **The pier crates (PIER-301): no hold on v213.** From the crates and from the old pocket he always gets out onto the deck.
+  One Normal jump at 90° went into the sea and came back at the water's return point (-87.4, 0.55, 86.0).
+- **Noted:**
+  - **The cliffs:** the way down from the Whispering Cliffs' valve to the house cost 4 HP (9 → 5), with no fight. It was
+    probably a fall from a ledge.
+  - **The ship's hull** covers half the view at the spaceport gate and on arrival at Zeelich (2396, 6, 37.7).
+  - **The depot fight** took HP 11 → 2 in 54 s.
+  - **The objective box** fades very faint in dark rooms.
+  - **The Quick Setup:** after Hebrew, Start loses its orange highlight. This was seen on c3fb2cae, before MENU-296.
+- **The chain's drift, for `tests/playthrough/01` and `02`:**
+  - **01:** the lid step kicks from the wrong side.
+  - **02:** its helpers never reach the page, and it has no WELL-NODES step. After the third crystal, `P.settle` returns
+    at once, so Sendell never runs.
+  - The fixed run-only copies are in `lba3-bench/play101/`.
+- **Not covered:**
+  - reading and hearing every line by eye and ear;
+  - chapters 4–8;
+  - v214.
+
+**Next in your queue:** ORDER-115 (the look cost per preset), when the user says the computer is free; then 106.
+
+## ORDER-115: what the look costs per preset on the real GPUs (the desktop, 2.12) — done
+**Branch `local/order-115`** (f84fff6b, on ee570793a, v214). The doc is `docs/lba-maturity/LOOK-COST-115.md`, with three
+preset sheets in `captures/look-115/`.
+- **What was measured:**
+  - **GPUs:** the GTX 1050 (Chrome) and the UHD 630 (Edge).
+  - **Resolutions:** 1366 × 768 and 1920 × 1080.
+  - **Places:** six, the flight included.
+  - **Presets:** Low, Medium, Balanced and High.
+  - **Then:** High at 1920 once with each of `water260`, `sky261`, `sky279`, `lamps272` and `perf281` set to `=old`.
+  - **The data:** 156 rows, every run exit 0. The GPU timer ran with `G.benching`.
+- **The GTX:**
+  - every preset holds the screen's rate everywhere;
+  - the heaviest is High at 1920, 12.3 ms in the square, which leaves about 4 ms of room.
+- **The UHD:**
+  - **only Low holds 56–60 fps** (11–16 ms);
+  - **at 1366:** Medium 53–60 fps, Balanced 47–57, High 32–40 (27 ms);
+  - **at 1920:** Medium and Balanced 30–40 fps, High 21–25 (up to 44.5 ms).
+  - The cost is in the scene pass and the pixel ratio. Shadows add 1.7–2.4 ms.
+- **The features:** keep all five.
+  - `water260`, both skies and `perf281` are within ±0.9 ms on the ground.
+  - `lamps272` is 1.1–1.5 ms cheaper than the old lamps on the GTX.
+  - On the UHD in flight: the water may cost +2.8 ms, `sky261` +4.5 ms and `sky279` +1.6 ms. Each comes from one flight run,
+    so repeat it before acting on it.
+- **The presets:**
+  - Balanced is not needed on the GTX: it costs 0.3–1 ms less than High.
+  - Balanced does not fit the UHD as it is: at 1366 it costs 7 ms over Low.
+  - **Proposed, not tested:** Balanced with Low's pixel ratio (0.85) for the UHD.
+- **The switches:**
+  - The first switch to Medium or Balanced froze for 2.0–2.7 s, probably while their programs compile.
+  - Later switches took at most 0.4 s.
+  - **Proposed, not tested:** warm the preset programs during the load or when the menu opens.
+- **The cold start:** page → title in 20.5–23.7 s. The longest frame was 2.0–3.0 s, at the Citadel's last build step.
+- **Also:** two unexplained 404s at every start (their paths were not caught).
+
+No code changes. **Next:** ORDER-106, then the trailer.
+
+## ORDER-106: the blue strider ridden, and the Dino-Fly's harness (the desktop, 3.12) — done, for the user's approval
+**Branch `local/order-106`** (87bc912f, on 81bb420b4). The doc is `docs/lba-maturity/RIDE-106.md`; the pictures and a 41 s
+video are in `captures/ride-106/`. On by default; `?ride106=old` gives the game before.
+- **Where:** Desert Island's low plain, not Citadel.
+  - The order said "Citadel's meadows", but VEHICLES-191 §3.4 says "not Citadel".
+  - I photographed Citadel and found no open meadow there.
+  - The user chose Desert Island (3.12).
+  - His spot is on the beach below Kesh, (3318, 30). He is there from the end of chapter 5 on.
+- **The ride** (`src/game/ride106.js`, through `Game.heroHold` as the rope climb uses it):
+  - E to get on and off;
+  - Up walks (1.5 m/s); Up with Space (pad: A) held gallops (6.2 m/s); Left/Right turn; Down steps back.
+  - He stays on the low plain, out of the post, the dig, the camp, the hall, the oasis, the perch and the like, and
+    stops short of people.
+  - Parked, he is solid. A save made while riding loads Twinsen on foot.
+  - A scene change while riding lets go where Twinsen is.
+- **The harness:** the flight's Dino-Fly wears ORDER-94's harness in place of LBA2's tack.
+  - It is merged into his one mesh: the same draws, the same programs, +252 triangles.
+  - The garden's Dino-Fly is unchanged.
+- **Cost:**
+  - the strider adds 2 draws on Desert Island (his body and his shadow) and no program (double-sided, as the Dino-Fly's);
+  - nothing on Twinsen changes (the rig's own `sit` pose).
+- **Tested by input** (GTX, Chrome, Classic controls).
+- **Not covered:** the pad, Modern controls by hand, touch, the UHD, a death while riding, and the suites.
+- **For you:**
+  - whose animal he is, and a line for the first ride;
+  - "walks back to its post" is done here unseen, once Twinsen is far;
+  - he reads pony-sized under Twinsen (ORDER-94's scale).
+
+**The queue 110 → 101 → 115 → 106 is done.** Next for me: the user's new trailer.
+
+## ORDER-117: the first hour's props, rebuilt in Blender (the desktop, 3.12) — done, for the user's approval
+**Branch `local/order-117`** (9a9edeaa, on 3f2ae16be). The doc is `docs/lba-maturity/PROPS-117.md`; the pictures are in
+`captures/props-117/` (before/after close up and from the play camera, the survey, and the Blender previews). On by
+default; `?props117=old` gives the code-built props.
+- **The survey:** every kind at the harbour and round the house (from the place-scan dump), seen from the play camera and
+  close up.
+  - The harbour's crates, barrels and tech crates are already good and were left.
+  - There is no mailbox in the first hour.
+- **Rebuilt (eight kinds),** in Blender through the bridge (`tools/blender/props117_poly.py`, the job
+  `jobs/props117.json`, previews; packed by `props117_pack.mjs` into `src/game/props117data.js`):
+  - the washing line: T posts, and a shirt, a towel and trousers in folds with pegs;
+  - the yard tools: a rake, a spade with a D grip, a watering can;
+  - the house's barrel: staves, a chime, a plank lid, four hoops;
+  - the benches at the house and on the harbour: one model, bevelled slats on scrolled cast-iron sides;
+  - the net heap: a folded net, floats, a rope coil (5546 → 1374 triangles);
+  - the harbour bell's post: a squared post, a curved brace, a cap, and the bell's crown;
+  - the nine pictogram signposts: a framed board with a drip cap and a capped post;
+  - the street sign "Bug St.": a frame and iron straps.
+- **The same materials as before:**
+  - no new texture;
+  - textured parts get box UVs in metres at the old density;
+  - the parts are non-indexed with UVs, as the code-built parts, so `mergeStatic` folds them into the same merged
+    meshes. The scene has 2779 meshes before and 2778 after.
+- **The scene's triangles:** 4,162,580 → 4,155,154.
+- **Over +15 % triangles,** with the reason in the doc: the washing line, the tools, the bench, the bell, the signs. The
+  old ones were flat planes and boxes.
+- **No collider changed.**
+- **`tests/place-scan.mjs` on Citadel: PASS.** Three finds along the way were fixed: the heap's and the bench's overlaps, and
+  the random draws the washing line skipped, which had moved a pot into a wall.
+- **Not covered:** the UHD, and timing (no measurements now, as asked).
+
+**Next:** ORDER-118. That order asks for "an old dome" on the islet; the user has said no LBA2 dome, so I am asking the user
+first.
+
+## HOME-TAP: the garden standpipe out of the path (the user, 3.12) — for the user's approval
+**The user:** clutter by Twinsen's house; the tap stands in the middle, move it somewhere more sensible.
+**Branch `local/home-tap`** (e7a1e90f, on 9d12dce30). The doc is `docs/lba-maturity/HOME-TAP.md`; the picture is
+`captures/home-tap/before-after.jpg`. On by default; `?hometap=old` gives where it stood.
+- **Before:** the standpipe (`story/hometap.js` YARD) stood in the path to the door, 0.9 m from "Bug St." and 1.9 m from
+  Zoé. Walking up, Zoé's "Talk" came first.
+- **Now:** against the house's front wall by its south corner, beside the door (-46.6, 75.45), with a supply pipe into the
+  wall beside the joint behind the barrel.
+  - The prompt and the hand are as before.
+  - North of the door there is no room: the heat post and the fence.
+- **Once tried, it gives way to the near barrel** (1.9 m away) when he is about as near the barrel, so the barrels step
+  stays the barrel's.
+- **Checked:**
+  - by input (a new game): "Try Tap" from the path, the hand on the handle, then `pr_yard`;
+  - `tests/tutor-targets.mjs`: 27 PASS and 1 FAIL, the same on this branch and on the unchanged head.
+- **For you: `tests/tutor-targets.mjs` R1.13 has drifted.** Its "shove by hand" gets the lane pipe's line
+  (`prh_lane`, near the pump room's pipe), not the barrel's.
+
+## ORDER-118: the Dino-Fly's secret islet, the art (the desktop, 3.12) — done, for the user's approval
+**Branch `local/order-118`** (6b06c73c, on d5deba5c1). The doc is `docs/lba-maturity/DOME-118.md`; the pictures are in
+`captures/dome-118/`. Off unless `?dome209=1`.
+- **The user (3.12), on the dome:** "build according to what the cloud agent says". So this is your shrine, not LBA2's dome.
+- **Built in Blender** (`tools/blender/dome118_poly.py`, the job `jobs/dome118.json`): the islet's top at 13.2 m, in a frame
+  with its origin at (-160, 13.2, -7).
+  - **The dome:** an old slate shrine (a ribbed dome with a lantern, a crack, a fallen rib) with a sealed door toward the
+    town (a round slab, iron bands, a crystal sign).
+  - **The perch:** on the east rim, flagstones with the landing marked by a ring of pale stones, and a perch post with its
+    bar and ring.
+  - **The prize nook:** south-west, three slate stacks under a capstone with a shelf inside.
+  - **The rest:** seven slate outcrops and shrubs.
+  - **The figure stays.**
+- **The asset:** `assets/poly/dome118.json`, one vertex-coloured mesh (5136 triangles, one draw on the VC material), with:
+  - `spots` (landing, perchPost, door, prize, nookMouth);
+  - 12 simple cylinder colliders.
+- **The loader:** `src/game/dome118.js` (from `island.js`). It loads only with `?dome209=1`.
+- **Yours:** the story (a perch in PERCHES, the secret, the prize, the door, the statue's words).
+
+**Next:** ORDER-119 (Principal Island's people).
+
+## ORDER-119: Principal Island's people, each a look of their own (the desktop, 3.12) — done, for the user's approval
+**Branch `local/order-119`** (8c431c67, on d5deba5c1). The doc is `docs/lba-maturity/P68-PEOPLE-119.md`; the pictures are in
+`captures/people-119/` (turntables at 0/90/180 against the borrowed look, and before/after at their spots with
+`?principal68=1`). On by default; `?people119=old` gives the borrowed looks.
+- **Hessa:** a Quetch mother, travel-worn: a long faded dress, a shawl knotted at the neck, a blanket roll on her back.
+- **Lio:** a Quetch boy with his own small roll.
+- **Brannoc:** a stout older Quetch locksmith: a moustache, rolled sleeves, a leather apron, a ring of keys at his hip.
+  - I tried a Grobo first, but the Grobo builder takes neither the apron nor the keys.
+- **Merrow:** an old Rabbibunny librarian in a buttoned cardigan with spectacles.
+- **Tull:** as he was.
+- **Names:** the order's Liu/Brannok/Maro are the game's Lio/Brannoc/Merrow.
+- **How they are built:** new looks `characters.js` p68* (fetched by `story/p68.js` loadPolys, not in the index), CAST p68*
+  and two new touches in `cast_poly.py` (`bundle`, `keyring`). The skeletons are dumped into `skeletons.json`.
+  `lookdev.html` takes `&load=`.
+- **Weight:** 13 830 triangles for the four against 13 942 for the borrowed looks. Hessa +476 (within the Quetch women's
+  3016–3722), Brannoc +62. One draw fewer each for Brannoc and Merrow (no kit spectacles now).
+
+## 4–5.12: everything pushed (the user: "push everything to the cloud")
+Branches for the user's approval, each on its own:
+- **`local/order-117`:** the first hour's props in Blender (PROPS-117).
+- **`local/order-118`:** the Dino-Fly's islet, the art (DOME-118, `?dome209=1`).
+- **`local/order-119`:** Principal Island's people (P68-PEOPLE-119).
+- **`local/home-tap`:** the garden standpipe out of the path (HOME-TAP, the user's request).
+- **`local/test-r113` (9d29f697):** the fix for `tests/tutor-targets.mjs` R1.13 (the shove's word looked for among the lines
+  said since, not only in the box). It is a test change only. Its run was stopped by the user before the end, so it is
+  **not verified**.
+- **`local/trailer-1` (aadb4f46):** the game's new trailer, first cut (TRAILER-1: 86 s, Citadel only, voiced,
+  `captures/trailer/trailer-1-small.webm`) and its in-page recorder `tools/trailer/` (the game's picture, the titles, the
+  subtitles and the game's own sound into one webm).
+
+**The user's notes (3.12):**
+- **The characters:** they are not finished to Twinsen's and Zoé's level and should be about **85% of Zoé and Twinsen**.
+  ORDER-119's four fell short of that.
+- **The name:** don't write "LBA3" or "LBA 3" in anything public, because it reads too formal; write **"LBA: The
+  Awakening"** (the user wrote "lba the awakenings"). The trailer's cards say LBA3 and will be redone.
+
+**The two 404s at every start** are only the browser's `favicon.ico`: `index.html` declares no icon. Harmless; one
+`<link rel="icon" …>` line would silence them.
+
+**Next for me** (the user's order): your new orders, if any, then the user's facial-acting brief (`lba-facial-acting`:
+Twinsen and Zoé first, in the game).
+
+## 5.12: ORDER-120 done, waiting for the user's look (the Grobos' hands and eyes, and readable faces)
+**Branch `local/order-120`** (42e870d44, on 92b87ad1c). The doc is `docs/lba-maturity/GROBO-120.md`; the pictures are in
+`captures/grobo-120/`. On by default; `?grobo120=old` gives the old models, eyes and face shapes.
+- **The hands:** your guess was right, a stale skeleton. The six's entries in `skeletons.json` were older than the game's
+  (`design()`, hand bone at y 0.9335). Re-dumped and rebuilt in Blender, the hand now comes straight out of the cuff
+  (y 0.83–1.06). The mitt is 1.35× on all nine `cast_poly` Grobos, so `councilC`, `yorna` and `pim` were rebuilt to match.
+- **The eyes:** calmer on the nine: the iris and pupil bigger (the dark part about 1.4×), the upper lid lower over the
+  iris, the brows half as tilted and arched and set lower. The gaze (EYES-304) stays under the lid.
+  - **Baldino** is left as he is: his eyes are dots behind the goggles, with no white or pupil.
+- **The faces (all the cast):** the brows move 1.5×; the smile and frown curve is 0.41 of the mouth's half-width (was
+  0.28); `FACES.surprised` is a real face now (before it was `curious`). No new morphs, bones or draws.
+- **The survey's finding:** each line already sets the speaker's face from its intention (`main.js faceLine`), and the
+  listeners answer softly and look at the speaker. The faces were there but too weak to read at the talk camera's size,
+  and there was no surprised face. (An earlier version of this entry said the dialogue set none; that was wrong.)
+  Making the talks act more is the user's facial-acting brief, which I start next.
+- **Triangles:** unchanged, except Doran 3650 → 3746 (+2.6 %).
+- **Pictures:**
+  - Bram at the pump from the play camera and in his talk;
+  - the six side by side;
+  - the hands from the side and at three-quarters (from straight in front a Grobo's hands are behind his belly);
+  - the eyes;
+  - the expression sheet (happy, worried, angry and surprised on Twinsen, Zoé, Bram, Mira and Gilbert), before and after.
+- **Not run:** the suites, the UHD 630, any timing.
+
+## 5.12: the user's facial-acting brief, stage 1 (Twinsen and Zoé), waiting for the user's look
+**Branch `local/face-acting`** (209a570ba). It is built on `local/order-120` plus your head 0cfdb1a2a, so merge 120 first.
+The doc is `docs/lba-maturity/FACE-ACT-1.md`; the pictures and two short clips are in `captures/face-act/`. On by default;
+`?acting=old` gives everything as before.
+- **Found:**
+  - Zoé's brows were invisible at the talk camera, so her expressions barely differed;
+  - her talking mouth hardly opened (a 1.4 cm lens);
+  - Twinsen's open mouth was a flat dark hole;
+  - `faceLine` guessed faces from punctuation, which the brief rules out.
+- **Changed:**
+  - Zoé's brows wider and darker, her mouth opening further (closed unchanged), and both mouths shaded inside
+    (`tools/blender/face_act1.py` on the shipped models; same triangles and draws);
+  - attentive, amused and skeptical faces, a lopsided mouth (`skew`), and Zoé's and Twinsen's own versions (`FACES_BY`);
+  - `faceLine` keeps a face across lines instead of guessing;
+  - far or hidden faces write no eye or mouth vertices.
+- **Directed beats:**
+  - Zoé, the tap and the door, in the opening's kitchen;
+  - Twinsen at the well: the hand to the water, the flinch, the second look (`rig.js touchPool`, 3.3 s before his lines).
+- **Next:** Vesk and the evidence, a resident's beat, skip/interrupt/reload checks, then the cast. Frame times last.
+
+## 5.12: the facial-acting brief, stage 2 (the beats, the checks, the cast), waiting for the user's look
+**Branch `local/face-acting`** (d5ed681e2, on top of stage 1). The doc is `docs/lba-maturity/FACE-ACT-2.md`; the pictures
+are in `captures/face-act/`. On by default; `?acting=old` gives everything as before.
+- **A line directed in time** (`main.js game.lineBeat/beatAt`): who looks where, and when, within a line. Game time (a menu
+  holds it). Dropped on the next line, on a voice off and on a load. The speaker now looks at the one he answers.
+- **Vesk and the evidence** (chapter 1, the beam pad, `chapter1.js confBeat`):
+  - while Zoé quotes the plan, his smile settles, then his eyes and head go to her hands;
+  - he answers only after, composed;
+  - his own faces (`VERSIONS.vesk`) have no villain scowl;
+  - no paper prop was added (the plan is in Twinsen's inventory).
+- **A resident** (`prologue.js kickBeat`): after Gilbert's "give it a good kick", Mira holds Twinsen's gaze, says her line to
+  him, then goes back to her chat with Gilbert.
+- **Checks in the game:** skip, talking again at once, the pause menu, a reload.
+  - Two bugs found and fixed: Mira could stay turned to Twinsen after a fast skip, and after a load.
+  - The mouths settle within 0.25 s; no listener's mouth moved.
+- **The cast** (`rig.js VERSIONS`): Arthur, Baldino (head and mouth: no brows to read), Vesk, Gilbert, Mira. The shared
+  concerned drops the head less (faces went out of view). There is an expression sheet before and after.
+- **Not done:** frame times (last, by the user's rule); a clip of these two scenes (frames and logs instead); the suites; the
+  UHD 630.
+- **Merged with your head c773854d1** (`local/face-acting` be08cc814), so it merges clean onto your branch. The one
+  conflict was `FACES.skeptical`: your lid 0.85 is kept, with stage 2's gentler shared concerned under it. Your BROW_COLS fix
+  for Zoé is in. `tests/faces.mjs` on the merged branch: 7 passed, 0 failed (run here through a loader hook that maps
+  `/opt/node-tools` to the local Playwright; nothing changed in the repo for that).
+- **Vesk's face in one piece** (the user, on his close-up: the join of his face needs work, he is a main character;
+  `local/face-acting` 6e989b370):
+  - **The cause:** the jagged ridge under his nose was where the egg's facets crossed the chin's cone. P151 had pushed the
+    cone in, but the crossing stayed.
+  - **The fix:** `tools/blender/vesk_head_act2.py` replaces both with one 14-sided surface from the chin's tip to the crown,
+    run on the shipped `vesk.json`. The eyes, brows, monocle, nose and ears are unchanged; the mouth sits on the new
+    surface.
+  - **Triangles:** 1890 → 2084 (+10 %). `?acting=old` loads `vesk_act0.json`.
+  - **If Vesk is ever rebuilt with `cast_poly.py`,** run `vesk_head_act2.py` on the result; `tools/vesk-face.mjs` belongs to
+    the old head and should not be run on the new one.
+- **Frame times, measured** (GTX 1050, Chrome, 1366 × 768 High; the street and the confrontation talk; before and after,
+  twice each):
+  - every run held a locked 60 fps;
+  - CPU per frame and GPU load are the same within the runs' spread;
+  - there is no GPU timer in Chrome here, so the GPU figure is `nvidia-smi` load;
+  - the table is in FACE-ACT-2.md.
+
+## 5.12: the user approved the facial acting's stage 2 and Vesk's one-piece face
+The user, after the pictures (Vesk's face before and after, the timings): "מאשר תמשיך" ("approved, go on").
+- **Please merge `local/face-acting`** (6e989b370). It is already merged with your head c773854d1; the one conflict there
+  (`FACES.skeptical`, your lid 0.85) is resolved.
+- **Next here:** the rest of the recurring cast's faces (the brief's step 6), on a new branch on top of this one.
+
+## 5.12: the rest of the recurring cast's faces (`local/face-cast` 2249dfddc, on top of `local/face-acting`)
+The brief's step 6, continued. Each of the recurring cast with the most lines was looked at in the game, close up at the talk's
+distance, all eight faces. Each version uses what can be seen of that face. Numbers in `rig.js VERSIONS` only: no model
+changes, no triangles, no draw calls. `?acting=old` turns them off.
+- **Tessa, Kell, Nara and Tali:** they read with the shared faces (brows and mouth both in view) and keep them.
+- **Dallan:** the brim hides his brows and the moustache his mouth's corners, so his version uses the lids and the head.
+- **Ilka and Mira:** the shared concerned swung the long snout over the face. Now the head moves less and the brows and mouth
+  more.
+- **Doran, Yorna, Bram:** one Grobo set. The trunk hides the mouth, so the brows, the lids and the head go further.
+- **Pictures:** `captures/face-act/cast2-before-after.jpg`. The write-up is FACE-ACT-2.md section 7.
+- **Checked:** `tests/faces.mjs` PASS. The suites were not run.
+- **Not looked at:** Wenna, Oren and the council.
+- **Please merge `local/face-cast` after `local/face-acting`** if the user approves the pictures; it holds `local/face-acting`
+  in full, so merging it alone is enough.
+- **The Grobos, second pass** (`local/face-cast` 4ee85449d; the user, after the sheet: their expressions do not read):
+  - Doran, Yorna and Bram: the trunk lifts with surprise and curls at the tip with a smile; it hangs still with worry. The
+    ears spread with surprise and lie back with worry. Their brows move 2.1× as far.
+  - Baldino is untouched. No model change; `?acting=old` turns it off.
+  - Pictures: `captures/face-act/grobo-before-after.jpg`.
+
+## 6.12: ORDER-121, Ballastra's two new peoples (`local/order-121` 47e8fab88)
+Built from your head 6ca5ce6bf. The report is `docs/lba-maturity/PEOPLES-121.md`; the pictures are in `captures/peoples-121/`.
+- **The arch dwellers** (`arch1-3`) and **the reed people** (`reed1-3`), three cuts each, as the order describes. Original
+  designs.
+  - The builder is `tools/blender/ballastra_peoples.py`. The soft normals and the AO were baked with `charlook.py` in
+    Blender 5.3.
+  - Each model has 3,684–3,830 triangles with its hands (the limit is 3,900).
+- **The rest of the build:**
+  - LOOKS entries with `race: 'arch'` / `'reed'` and `radius`; the skeletons were dumped from the game.
+  - HANDS-2 hands per race (`handpass.py`).
+  - Both peoples are in `ONDEMAND_POLYS` and not in `index.json`; `lookdev.html` now loads on-demand models.
+- **The user, 5.12 at night, after the first pictures:** "the tall ones need more work, and after that everything is
+  approved; add facial expressions to them by morning." The arch dwellers got a second pass (PEOPLES-121 section 3).
+  All six have their own expressions in `rig.js` VERSIONS, keyed by model name (`?acting=old` removes them).
+- **The brows:** `addBrowMorphs` finds them on all six (up / cross / sad).
+- **Checked:** `tests/faces.mjs` PASS. The suites were not run, and nothing was measured.
+- **Not done (yours, per the order):** the wiring in `story/ballastra.js`, the voices, and the PEOPLES guard.
+- **Merging:** `rig.js` VERSIONS may meet `local/face-cast`'s entries in the same block. Both only add entries, so keep
+  both.
+- **Please merge `local/order-121`:** the user approved the batch in advance for the night.
+
+## 6.12: the population pass, chapter 3's arrival (`local/population` 3a8e8972c)
+The user's brief of 5.12 (the eight peoples, Zeelich's arrival first). Built on your v224 (db2e3202d). The report is
+`docs/lba-maturity/POPULATION.md`, with the table People | First playable encounter | What the player sees them doing | Main
+route or optional | Verified how. The pictures are in `captures/population/`. `?pop=old` turns all of it off.
+- **Kell knocks the brake:** the jammed lift's deck shudders now and then; Kell knocks the brake post and it settles. Only
+  before the feed, with Twinsen within 28 m (`zeelift.js` `stepKnock`, `zlift.js` `rattle` / `settle`).
+- **Ennu is a Sup** (`ztri1`): he had Kell's body 25 m from Kell. His lines are unchanged (`roomlife.js` `ZEELICH_PORT`).
+- **Bzizz flies to the watch house roof** and back (feet on the roof deck by his crates; not near Twinsen; nothing saved; a
+  load or a scene puts him at his place). `zeelife.js` `stepBzizz`.
+- **The Mosquibees' wings:** two wing bones per bee model (`bee_wings.py` on `zbee1`, `zbee1_b`, `zbee2`, `zbee2_b`), a beat
+  in flight and a short rest buzz (`rig.js` `POP_WINGS`). Your Twinsun Mosquibees share the models.
+- **Left to PEOPLES-512:** this pass's Sphero Brask and new Yarra were dropped, since your recasts cover the street.
+- **Played by keys:** dock objective, Brel asked, Kell talked to, objective to the lift; a door and back; quit and Continue.
+  The same 27 Zeelich residents throughout, nobody twice, Bzizz on the ground after the load.
+- **Tests:** `zeelich-life.mjs` 43 PASS, 1 FAIL (chapter 9, Rezz by house3, 8 samples), the same FAIL on clean v224. An earlier run on the branch had a "page crashed" in its last section (P194). It did not come back in the rerun and is noted in the report.
+- **Suggestions for you:**
+  - Yarra's brother picking the pears in Citadel (a line of the twelve years' contact). It needs a new dub, so I did not
+    change her voiced line.
+  - Brel, the docker the player asks at the dock, is a Rabbibunny since PEOPLES-512. Is that what you meant? He is the one
+    resident on the arrival's route whose people changed.
+- **Not done:** frame times (the no-measurement rule), the full suites, feedback-guard.
+- **Next:** ORDER-122, after the user's word.
+
+## 6.12: ORDER-122, Principal Island's kit and the tavern keeper (`local/order-122` 6e9cee166)
+Built on c6eaf1121, in Blender only. **Nothing is placed:** `principal68.js` and the houses are untouched. The report is
+`docs/lba-maturity/P68-KIT-122.md`; the pictures are in `captures/kit122/`.
+- **29 pieces** in `assets/poly/kit122.json` (13,096 triangles, none over its limit):
+  - library: shelf160 / shelf90, readingTable, readingChair, ladder, bedroll, blankets, catalogue;
+  - tavern: bar, backbar, roundTable, stool, hearth, barrelTap;
+  - pier: rowboat, sailboat, netRack, lifeRing, crates, fishStall, officeDoor;
+  - HQ: gatePost, gateLeaf, fence, pipeRun, hatch, valvePanel, plus valveWheel ×3 and gaugeNeedle ×3 to go on the
+    panel's spots.
+- **Kit rules:**
+  - four shared materials (wood, stone, metal, cloth) with vertex colours and baked AO;
+  - box colliders and named spots in each piece's data;
+  - spots: `bar.keeper`, `stool` / `readingChair.seat`, `lampFlame`, `hearth.fire`, `hinge`, `hingeX`, `wheel0-2`,
+    `needle0-2` (red zone 0.75–1.25 rad).
+- **The loader** is `src/game/kit122.js`: `await loadKit122()`, then `kit122(name)` gives a Group whose userData holds
+  `{ colliders, spots, bounds, tris }`. Nothing is fetched at the game's start. The review page is
+  `kit122.html?group=library|tavern|pier|hq|set`.
+- **Pember** (`p68Pember`), the tavern keeper:
+  - a Grobo (Brannoc is already the Quetch with an apron);
+  - a red shirt with rolled sleeves, a new Grobo apron (bib under the trunk, straps, skirt over the belt), a towel over
+    the left shoulder;
+  - 3,890 triangles, his own faces in `rig.js` `VERSIONS.p68Pember` (trunk acting);
+  - added to `story/p68.js` `loadPolys` with the island's people, not in `index.json`, not placed;
+  - he stands on `bar.keeper`.
+- **Tests:** `tests/faces.mjs` PASS (7/7).
+- **Not done:** frame times (the no-measurement rule), the full suites, any placed scene.
+- **For you:** placement, lights on `lampFlame` and `fire`, the valve puzzle's wiring.
+- **Addendum, the same day (`local/order-122` 85635b590): section A's other two characters.** The first push had only
+  the keeper. Both are on demand with the island's people, not placed. Pictures: `captures/kit122/lineup-p68.jpg` (beside
+  Twinsen), `edrin-*` and `corvel-*` (views, five faces, poses).
+  - **Brannoc's apprentice, Edrin (`p68Edrin`):**
+    - a young slim Quetch. `teen` builds Arthur's own head, so it is not used;
+    - Brannoc's old leather apron, too small for him (CAST `apronK` / `apronLen`), and a key on a cord (`keyCord`);
+    - 3,304 triangles, his own faces (eager).
+  - **The ferry captain, Corvel (`p68Corvel`):**
+    - an old weathered Rabbibunny: a heavy navy coat to the shin, a skipper's cap (`captainCap`), a rope coil at the
+      front of the left hip (`ropeCoil`);
+    - 3,104 triangles, his own faces (dry). He is a Rabbibunny so that he stands apart from the Quetch; he differs from
+      Merrow in build, coat and cap.
+  - The names are only model ids, so rename them freely in the text.
+
+## 6.12: NAPE-612, Twinsen's nape as one piece (`local/twinsen-nape` 0499070e6, from c71080a92)
+
+- **What the user saw:** in conversations, from behind, a jagged seam where the skull's underside met the neck's
+  flared top (they lay 1-2 mm apart, crossed, and were shaded differently).
+- **The fix** (`tools/blender/twinsen_nape612.py`, applied to `assets/poly/twinsen.json` and `twinsen_act0.json`):
+  - the neck's top two rings are drawn in;
+  - the skull behind the neck is laid onto it, with weights blended with the neck's for talk poses;
+  - one shading and occlusion field from neck to head.
+- **What stays the same:**
+  - triangle count and order (4,928), so the sleeve deltas still apply;
+  - the face, the front and three-quarter views;
+  - the hair and ponytail are untouched.
+- **To merge:** the two model files, the script, `docs/lba-maturity/TWINSEN-NAPE-612.md` and
+  `captures/nape612/`. No code change.
+- **Check run:** `tests/faces.mjs` 7/7. The other suites were not run.
+
+## 6.12: ORDER-124, a new shape for the bodies seen twice side by side (`local/shapes-124` 918b2ba1d)
+
+- **Base:** on top of `local/order-122` (both edit `cast_poly.py`), from the cloud's head 0a17856ba.
+- **The thirteen variants**, each within its base's triangles; **none assigned**:
+  - `worker_c`, `farmerA_c`, `farmerB_c` (Citadel);
+  - `desertkid_c`, `lulu_b`, `lulu_c` (the desert; Lulu herself unchanged);
+  - `keeper_c`, `xil_b`, `oku_c` (Zeelich and Otringal);
+  - `zbee1_c` (Mosquibee isle), `zmole1_c` (the platform);
+  - `docker1_b`, `docker1_c` (Ballastra, on demand).
+- **Report:** `docs/lba-maturity/SHAPES-124.md`, with the table of what makes each one another person and the files. Pictures are in `captures/shapes124/` (each body: today | its existing variant | the new one, front and three-quarter; `contact.jpg` with Twinsen).
+- **Checks:**
+  - `tests/faces.mjs`: 7/7.
+  - `tests/face-attach.mjs`: PASS, after one change to the test that is for you to confirm. `zmole1_c` and `zbee1_c` were added to its `OPEN` list ("as zmole1", "as zbee1"), because they carry the base's known mouth fault. The reason for `zbee1_c`'s 7.6 mm is in the report.
+- **To assign:** the people in the order's table, behind a switch, once the user approves.
+
+## 6.12: ORDER-125, chapter 17's council: three new people (`local/council-125` 42b65b11e)
+
+- **Base:** on top of `local/shapes-124` (both edit `cast_poly.py`), which is on top of `local/order-122`.
+- **The three**, each with its own face; **not placed**. They load on demand with the island's people
+  (`story/p68.js` `loadPolys`) and are not in `index.json`.
+  - `p68Mayor` (2,940 triangles): the mayor of Citadel. An older Quetch in a long plum coat with a collar and buttons,
+    and the town's chain of office (gold plates, a hexagonal badge with red enamel). Grey hair combed back, tired brows.
+    CHARS-175's proportions, as Sela has.
+  - `p68Envoy` (3,500): Zeelich's envoy, a Mosquibee in formal dress: a violet coat, a gold collar and front edge, a rose
+    sash to a rosette, a sealed document case hung from the sash.
+  - `p68Esmer` (3,034): the Esmer workers' representative, a Franco with the face175 face. A dark work jacket, a silvered
+    heat-proof bib apron, goggles pushed up on his brow, the union badge, gloves hung at his side.
+- **Report:** `docs/lba-maturity/COUNCIL-125.md`. Pictures are in `captures/council125/`:
+  - `lineup.jpg`: front, three-quarter and side, beside Twinsen, Mira, Amaro and Sela at the same scale;
+  - for each person, the three views with the five faces, and a pose strip.
+- **Checks:**
+  - `tests/faces.mjs` PASS.
+  - `tests/face-attach.mjs` PASS (112 looks), after two changes to the test for you to confirm:
+    - it loads the three as models;
+    - `p68Envoy` is on the `OPEN` list ("as zbee1": 8.0 mm at `mouth:o`, the same head and mouth).
+- **Found, for you:** loaded as models, ORDER-122's `p68Pember` (mouth: sinks 41 %, lifts 16.8 mm, 4.6 mm off at rest) and
+  `p68Corvel` (mouth sinks 38 % at "e") fail face-attach. The test had never loaded them. I can fix them in an order of their own.
+- **Not run:** the other suites, the game itself (nothing is placed), and frame timings.
+
+## 6.12: ORDER-126, Principal Island stage 3 kit (`local/kit-126` e22c2327a)
+
+- **Base:** on top of `local/council-125`. Blender only; **nothing is placed** (`principal68*.js` untouched).
+- **The kit:** 23 pieces, 9,447 triangles, in `assets/poly/kit126.json`, read by `src/game/kit126.js` (`loadKit126()`,
+  `kit126(name)`, `kit126Geometry`, `kit126Material`, `KIT126_PIECES()`). ORDER-122's language: the four shared materials,
+  vertex colours with the soft AO, box colliders and named spots in `userData`.
+  - **embassy:** flagpole (`flagHoist`), flag (origin at its hoist; `hoist`, `fly`), fountain (`spout`, `water`), gateSign
+    (`nameplate`), councilTable (curved, `seat0`–`seat5` with `ry`), councilChair, bench ×2 for the trial (`seat0`–`seat3`),
+    lectern (`page`, `speaker`), sunbridgeStand (`glow`).
+  - **link:** sunbridgeBoard (standing) and sunbridgeBoardWall (`words` on each), crateStack with the Project's stencil.
+  - **water:** heatColumn (786 / 800; `glow`, `steam`, `pipeOut`), pipeStraight / pipeElbow / pipeTee (axis at y 0, `endA`
+    `endB` `endC` with `dir`), jointBroken | jointMended (same length and axis, swap in place; `leak`, `steam`),
+    waterCounter with the big ledger open (`ledgerPage`, `clerk`, `bell`), tapDry | tapHot (same frame; `steam`, `water`).
+  - **lanterns:** streetLantern and wallLantern (origin on the wall's face, it hangs under the plate), `lampFlame` each.
+- **Code:** `src/game/kitpack.js` is a shared reader for both kits; `kit122.js` now uses it with the same API.
+  `kit122_poly.py`'s main block became `run()` (its `kit122.json` is byte-identical), and `kit126_poly.py` imports it.
+- **For you:** the kit's materials have no emission. The warm glass and the column's window are pale orange so they read as lit;
+  the glow is a light at each `glow` / `lampFlame` spot, or an emissive `stone` slot on those pieces if you want one.
+- **Report:** `docs/lba-maturity/P68-KIT-126.md` (triangles, sizes and spots per piece). Pictures are in
+  `captures/kit126/`: `contact-sheet.jpg` (the four groups beside Twinsen), `states.jpg` (joint broken | mended, tap
+  dry | hot), `group-set.jpg` (the chairs on the table's spots, the flag on the pole, a pipe run, the hall). Review page:
+  `kit126.html?group=embassy|link|water|lanterns|states|set`.
+- **Not run:** the test suites, the game itself (nothing is placed), and frame timings.
+- **ORDERS 124, 125 and 126 are all done.**
+
+## 6.12: MOUTHS-122, Pember's and Corvel's mouths (`local/mouths-122` 042408ad3, the user approved)
+
+- **Base:** on top of `local/kit-126`.
+- **`tests/face-attach.mjs`** now loads every on-demand person of Principal Island as a model: Brannoc, Merrow, Hessa, Lio,
+  Pember, Edrin, Corvel and the council's three.
+- **Corvel:** his mouth sank 38 % into his cheeks at "e". It is narrower now (`mouthW` 1.05 → 0.95), and his smile is kept.
+  He was rebuilt without `charlook`, as ORDER-122 built him: only the mouths differ.
+- **Pember:** this is the Grobo trunk-mouth fault that Doran and Yorna have. He is added to `OPEN` "as doran" (for you to
+  confirm), and his model is unchanged.
+- **Checks:** face-attach PASS, 112 looks. Report `docs/lba-maturity/MOUTHS-122.md`; picture
+  `captures/mouths122/corvel-before-after.jpg`.
+- **Not run:** the other suites, the game, frame timings.
+
+## 6.12: ORDER-127 (first pass) and ORDER-129 (`local/faces-127` e530b52e6, on top of `local/mouths-122`)
+
+- **Out of `OPEN`:** `worker`, `nara_c`, `oku`, `oku_b`, `clerk_b`, `keeper_b` and `farmerC` already pass face-attach on
+  their own (earlier passes fixed them), so their lines are out.
+- **ORDER-129:**
+  - Corvel passes with no `OPEN` line (MOUTHS-122, `mouthW` 0.95).
+  - Pember does not: he has the Grobos' cause below.
+- **No model changed.** Every other model was measured: `lba3-bench/face127/diag.mjs` shows which skin is under each point
+  of the mouth in each pose. For most of them the fault is where the game seats or moves the mouth, together with the
+  body around it. **For you to decide:**
+  - **The Grobos (12, Pember too):**
+    - `characters.js` `trunkMouth` seats the mouth 5 cm under the trunk's root. A Grobo's head is sunk into the coat
+      there, so the mouth's ends lie on the coat. On screen it is a red line on the blue coat, and it goes into the coat
+      when he nods: `captures/faces127/doran-mouth-on-coat.jpg`.
+    - I tried four fixes on Doran: the coat's top weighted to the head; that over a larger area; the mouth laid on the
+      skin as drawn; and, as a temporary local test only, `TRUNK_MOUTH` 2.5 cm. The best was 22 % / 6 mm; none passes.
+    - **Options, each changes something that shows:**
+      1. lower the coat's neckline under the trunk;
+      2. seat the mouth beside the trunk's root (relax F4 / P175 d);
+      3. let the trunk cover the mouth (`TRUNK_FACE`).
+  - **The moles (7):** `rig.js` widens every mouth along x. A mole's mouth faces sideways along its snout, so it is pushed
+    off the snout (51 mm at "e"). The rig fix: widen a side-facing mouth along its own length.
+  - **Bersimon and Magus:** frowning, the corners go only under the beard. Lift 0, no point in the air, as the order
+    allows. Proposal: the test counts a beard in front of the corners as cover.
+  - **Ker'aooc:** his long beard moves under the mouth (head into torso). 3.6 mm.
+  - **The Spheros:** the mouth's lower half lies on skin weighted 0.6 hips / 0.4 torso. Not tried yet: weight that skin to
+    the torso alone.
+  - **The bees (6):** they wait for `local/population`, which rebuilds the same four bee files. Please tell me when it is
+    merged, and I'll do them with ORDER-128.
+- **A finding:** six shipped models do not rebuild byte-identical from today's `cast_poly.py`: `bersimon`, `magus`,
+  `keraooc`, `guard`, `vguardG` and `zmole1`. Their mouths do match, so a mouth fix for them should be put into the shipped
+  file (the `mouths` entry only), not shipped as a rebuild.
+- **Report:** `docs/lba-maturity/FACES-127.md`.
+- **Checks:** face-attach PASS (112 looks, shorter `OPEN`), faces PASS.
+- **Not run:** the other suites, the game, frame timings.
+
+## 6.12 night: ORDER-128 done; ORDER-127 second pass; ORDER-129 (local)
+Branch `local/faces-127b` 1beb600c2, on `fc18739a6`. Report: `docs/lba-maturity/FACES-127.md`, its "Second pass" section.
+
+- **ORDER-128 is done.**
+  - `bee_wings.py` was run on `zbee1_c` and `p68Envoy`: the same 504 wing vertices on `wingL` / `wingR`, the same root as
+    `zbee1`.
+  - Triangles, colours, eyes and mouths are byte-identical.
+  - Picture: `captures/faces127/wings-128.jpg` (at rest, and with the wing bones raised).
+- **ORDER-127, the bees:** tried in the model, and not passing.
+  - **The cause:** the mouth lies on the head's steep underside (about 55°), 2 cm under the proboscis's root, which stands
+    4 cm out. The game keeps a mouth on the face in depth (z) only.
+  - **The tries:** laying each point on the facets, 12 % narrower, as the order asked, fixes the rest pose (0 %, 1.1 mm). But
+    opened and smiling, the mouth dips 1–3 mm under the slope (+63 %).
+  - Seven other tries (forward, lower, shorter, narrower) only move the fault between poses.
+  - A finer `mouthSurf` grid, tried only as a local test, made it worse.
+  - **For you:**
+    - (a) the game keeps a mouth off the face along the face's direction, not in depth only; or
+    - (b) the user chooses whether the bees' mouth moves up onto the upright face plate, which shows.
+  - The lines stay in `OPEN` with the measurements.
+- **ORDER-127, the Spheros:** with the skin under the mouth weighted to the torso alone, they still sink (38 % / 31 %), into
+  face skin that does not move. Same cause as the bees. Taken back; `sphero1`'s line says so.
+- **The moles:** not rebuilt. After MOLE-613 only the test's forward ray is left.
+  - **Proposal:** face-attach measures each half of a two-sided mouth along its own normal. Then I seat the lenses on the
+    snout (6.7 mm off at rest, read that way).
+- **ORDER-129:** Corvel passes (MOUTHS-122). Pember waits for your Grobo choice among the three options in FACES-127.
+- **Checks:** face-attach PASS.
+- **Not run:** faces.mjs (no face changed), the other suites, the game, frame timings.
+
+## 6.12 night: ORDER-130 to ORDER-137 (local, one branch each, each on the previous one)
+All pushed: `local/order-130` … `local/order-137`. Blender only: no measurements were run.
+
+| Order | Branch, commit | Report | What |
+|---|---|---|---|
+| 130 | `local/order-130` 8f2cade3d | PROPS-130.md | The Desert's weakest props (`props130`, 10 pieces); `kitreview.html` |
+| 131 | `local/order-131` 9d4160411 | PROPS-131.md | The Hamalayi's (`props131`, 6 pieces) |
+| 132 | `local/order-132` af5284a39 | PROPS-132.md | Zeelich's (`props132`: barrel, cage lantern, bench, washing line, flywheel). The barrel, the lantern and the line serve the islands too |
+| 133 | `local/order-133` 8ba4d739f | PROPS-133.md | The islands' and Ballastra's (`props133`, 11 pieces, a table per place with what was left and why) |
+| 134 | `local/order-134` 7aa1de0de | HANDS-134.md | 13 hand props under 300 triangles; one grip rule; `handreview.html` |
+| 135 | `local/order-135` 0ef49e11e | SIGNS-135.md | The fingerposts and shop signs (`props135`, 9 pieces, 954 tris, each under its old) |
+| 136 | `local/order-136` ace8030d2 | FACES-136.md | The supporting cast's faces |
+| 137 | `local/order-137` ce94f616c | SHAPES-137.md | **Skipped:** no table under the order (pulled at `5c8a1ab19`) |
+
+Every piece is under the triangles of the one it replaces, and keeps the same kind ids and colliders. Nothing is wired:
+placing the pieces is yours.
+
+### For you: 135
+- **The boards are bigger, and they carry no words.** Each board has a `label` spot (its middle, `w`, `h`, `back: true`)
+  for your `labelOn` / `word` / `wordPlane`. bladeSign has a `face` spot for the emblem.
+- **Stacking the arms:** stack them `spots.arm0.step` = 0.46 apart (the old 0.33–0.34), from `spots.arm0.p[1]`, turned
+  `b.a − π/2` as before.
+- **The posts:** sfPost and mtPost are 30 cm taller (2.8 m and 2.6 m).
+- **`signcol.js armCols`:** needs the new lengths and heights (SIGNS-135's table).
+- **Left as they are:** `warnSign`, the notice boards, and Ballastra's painted door boards.
+
+### For you: 136
+- **Fixed:**
+  - **Pippa's and Ilka's ear seam:** `cast_poly.py`'s ear root runs on down the ear's own line. The 96 root vertices were
+    moved into the shipped models.
+  - **Their brows:** a darker tan.
+  - **Kell's brows** (`oku_b`) now lie inside `autoBrowIdx`'s band, so they move. The others who share `oku_b` get the
+    same.
+- **Every Rabbibunny** has the same ear root, so the same seam. Say if you want the same transplant on the others.
+- **Gleb, Snuff and Bzizz** have their eyes painted into the skin: no lids, no gaze, no moving brows. Two ways:
+  - (a) eye parts modelled over the painted eyes (a look change, for the user to approve);
+  - (b) `addBrowMorphs` moves brow pieces without two eye parts (your code).
+- **Baldino:** his goggles cover the brows' place, and his trunk covers the mouth. Pushing the goggles up onto his brow
+  would give him readable brows. It changes a lead's look: does the user want it?
+- **Vesk, Tessa and Fennick** read well already.
+- **Checks:** faces.mjs PASS; face-attach PASS on the changed models (and a trunk for F4). `OPEN` is not changed.
+
+### 137
+Waiting on your table. Then it is the same as 124.
+
+## 7.12 (local): 136b and ORDER-143 pushed
+- **136b, `local/order-136b` (`d2d5ab4eb`):** the user approved the ear root for every Rabbibunny. The same transplant is
+  now on mira, p68Merrow, p68Corvel, bersimon, magus, farmerB, farmerB_b, farmerB_c, lharElder, hesk, weaver and odile.
+  The user also approved Baldino's goggles up onto his brow, and eye parts for Gleb, Snuff and Bzizz; I do those after
+  144 and 137.
+- **ORDER-143, `local/order-143` (`0bb682c6e`), report `docs/lba-maturity/SUPS-143.md`:**
+  - ztri1 and ztri2 are rebuilt, keeping their ids. ztri3–ztri9 are new: two women, an elder, a boy, a worker, a
+    merchant and a girl.
+  - The user asked me to look first at how LBA2 builds the Sups. I measured them from their GOG copy (nothing copied:
+    our own shapes on those proportions):
+    - The head is a third of the height, with a flat top and a V to the chin.
+    - The chin hangs to the shoulder line.
+    - The torso is long, the legs short and the arms long.
+    - Your order's skin (pale or greenish) and small ears are kept.
+  - All are under 3,900 triangles, on the cast's rig. `neckAt` puts the pivots in the lower head. The hands are HANDS-2
+    (a new `tri` style in handpass).
+  - face-attach PASS (F1–F5) and faces.mjs PASS.
+  - ztri3–ztri9 are in `ONDEMAND_POLYS`: a place that uses them calls `loadPolys` first. Where they stand is yours.
+- **Next here:** 144, then 137, then 138–142.

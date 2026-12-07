@@ -320,22 +320,27 @@ function build(rid, scene, physics) {
   };
   const list = (door.startsWith('kesh-') && spec.k === 'home') || spec.k === 'keshhome' ? KESH_HOME : KIND[spec.k] || KIND.home;
   const placed = [];
-  for (const name of list) {
-    const p = P[name];
+  // (ORDER-140: rooms140.js's preview draws its Blender pieces for some of P and adds the corners' pieces after the room's
+  //  own; unset in play)
+  const H140 = globalThis.__ROOMS140, extra = H140 ? H140.ihExtra(spec.k) : [];
+  for (const name of [...list, ...extra.map((e) => e[0])]) {
+    const p = P[name] || extra.find((e) => e[0] === name)[1];
     for (const wall of p.at) {
       const cand = slots(p, wall);
       // (along a wall, from a seeded place, so two houses of one kind differ; the row and the middle in order)
-      const s0 = wall === 'row' || wall === 'mid' ? 0 : Math.floor(r() * cand.length);
+      // (ORDER-140's corner pieces take the middle of a wall: they draw no random number, so the room's own wall dressing
+      //  after the planner comes out as before)
+      const s0 = wall === 'row' || wall === 'mid' ? 0 : Math.floor((p.extra ? 0.5 : r()) * cand.length);
       let got = null;
       for (let i = 0; i < cand.length && !got; i++) { const c = cand[(s0 + i) % cand.length]; if (!onPil(c) && free(c.x - c.hx, c.x + c.hx, c.z - c.hz, c.z + c.hz)) got = c; }
       for (let i = 0; i < cand.length && !got; i++) { const c = offPil(cand[(s0 + i) % cand.length]); if (c && free(c.x - c.hx, c.x + c.hx, c.z - c.hz, c.z + c.hz)) got = c; }
       if (!got) continue;
       if (p.keeper) taken.push({ x0: got.x - got.hx, x1: got.x + got.hx, z0: BZ, z1: got.z + got.hz });   // (the keeper's place behind the counter)
       else taken.push({ x0: got.x - got.hx, x1: got.x + got.hx, z0: got.z - got.hz, z1: got.z + got.hz });
-      const fp = B.put(got.x, got.z, got.ry, (kk) => p.draw(kk, r), {}, p.low ? { noStand: true, seeThrough: true } : { noStand: true });
+      const fp = B.put(got.x, got.z, got.ry, H140?.ih[name] ? (kk) => H140.ihDraw(name, kk, r, p.draw) : (kk) => p.draw(kk, r), {}, p.low ? { noStand: true, seeThrough: true } : { noStand: true });
       if (fp && !fp.hw && !fp.r) B.col(got.x, got.z, got.hx, got.hz, 1.0, { noStand: true });
       if (!fp) B.col(got.x, got.z, got.hx, got.hz, 1.0, { noStand: true });
-      placed.push({ name, ...got, p });
+      if (!p.extra) placed.push({ name, ...got, p });
       if (p.keeper) IH[rid].npcSpots.keeper = { x: o.X(got.x), z: o.Z(BZ + 0.55), a: 0 };
       break;
     }

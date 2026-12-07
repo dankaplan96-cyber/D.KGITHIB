@@ -12,6 +12,8 @@
 // Automated runtime only (SwiftShader): counts and uniforms, no GPU time.  SERVE=1 node tests/sky261.mjs
 import { launch, open, menu, checker } from './lib/boot.mjs';
 const { check, done } = checker();
+const OLD613 = /low613=old/.test(process.env.QUERY || '');   // (LOW-613: the menu's Low is the new Low; QUERY=low613=old the old one)
+
 const { page } = await launch({ width: 960, height: 540 });
 const ev = (f, a) => page.evaluate(f, a);
 await page.addInitScript(() => { const m = /[?&]s261q=(\w+)/.exec(location.search); if (m) { localStorage.clear(); localStorage.setItem('sunshard_settings_v1', JSON.stringify({ quality: m[1], qPicked: true, qv: 4, v: 2, fps: 'auto' })); } });
@@ -104,7 +106,8 @@ const q = await ev(() => {
   }
   return out;
 });
-check('B Low: today\'s dome, no beam, the lantern dark, no sea mist at dawn; High again: the new sky, the mist', !q[0].c && !q[0].beam && q[0].lh === 0 && !q[0].mist && q[1].c && q[1].beam && q[1].mist, q);
+if (OLD613) check('B Low: (low613=old) today\'s dome, no beam, the lantern dark, no sea mist at dawn; High again: the new sky, the mist', !q[0].c && !q[0].beam && q[0].lh === 0 && !q[0].mist && q[1].c && q[1].beam && q[1].mist, q);
+else check('B the new Low: the new dome, the beam, the sea mist at dawn, as High (LOW-613); High again: the same', q[0].c && q[0].beam && q[0].mist && q[1].c && q[1].beam && q[1].mist, q);
 
 // ---------------------------------------------------------------- C: SKY-279 off (`?sky279=old`): SKY-261's sky
 await boot('&sky279=old');

@@ -15,10 +15,13 @@ const { check, done } = checker({ info: 'always' });
 const { browser, page, errs } = await launch({ width: 960, height: 540 });
 const ev = (f, a) => page.evaluate(f, a);
 await open(page, '?nocine'); await menu(page, 'new');
-const r = await ev(async () => {
+// (SHARP-613: Balanced no longer lowers its resolution, its floor is its base: the automatic resolution's hold and the
+//  sharpening of a drop are checked on High, whose floor is 85 % too; QUERY=sharp613=old on Balanced, as before)
+const SHARP613 = !/sharp613=old/.test(process.env.QUERY || '');
+const r = await ev(async ([Q, Q2]) => {
   const G = game, R = G.renderer, C = window.__crawl322;
   if (G.settings.qualityAuto) G.settings.qualityAuto = false;
-  G.settings.quality = 'balanced'; G.applySettings();
+  G.settings.quality = Q; G.applySettings();
   G.exitRoom({ x: -45, z: 44, a: 0 }, true, true); G.state = 'play'; G.step(0.5);
   const { HOLD, sharpenFor } = await import(location.origin + '/src/engine/renderer.js');
   const cam = G.camera;
@@ -41,8 +44,8 @@ const r = await ev(async () => {
   R.setAutoRes(true); feed(33.3, 20, 0); out.c90 = feed(33.3, 90, 0);
   // (d) a held step, then a preset change: dropped; and a held step never under the floor
   R.setAutoRes(true); feed(33.3, 2, 0.4); feed(33.3, 90, 0.4); out.dPend = !!R._pend;
-  G.settings.quality = 'high'; G.applySettings(); out.dAfterPreset = { pend: !!R._pend, dyn: R.dyn };
-  G.settings.quality = 'balanced'; G.applySettings();
+  G.settings.quality = Q2; G.applySettings(); out.dAfterPreset = { pend: !!R._pend, dyn: R.dyn };
+  G.settings.quality = Q; G.applySettings();
   R.setAutoRes(true); R._pend = { dyn: 0.6, up: false, at: now }; feed(33.3, 12, 0); out.dFloor = { dyn: R.dyn, lo: R.minDyn() };
   // (2) the sharpening
   R.setAutoRes(true); R.setDyn(0.9); out.sharp90 = +R.output.uniforms.sharpen.value.toFixed(4); R.setDyn(0.85); out.sharp85 = +R.output.uniforms.sharpen.value.toFixed(4);
@@ -66,7 +69,7 @@ const r = await ev(async () => {
   R.setDyn(0.85); const I = R.renderer.info; I.reset(); R.render();
   out.cost = { calls: I.render.calls, tris: I.render.triangles, programs: I.programs.length, textures: I.memory.textures, passes: R.composer.passes.filter((p) => p.enabled).length };
   return out;
-});
+}, SHARP613 ? ['high', 'balanced'] : ['balanced', 'high']);
 console.log(JSON.stringify(r));
 const on = (p) => r.parts.includes(p);
 if (on('hold')) {
