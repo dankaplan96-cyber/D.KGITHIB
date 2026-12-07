@@ -61,4 +61,17 @@ Object.assign(STR.en, {
   sp_c10_sub_fire: 'Blow out the smouldering straw',
   sp_c10_sub_fan: 'Get the vent fan turning',
   sp_j_c10: 'Bersimon taught me a gust at the fortress shelter. It blew out the straw and got the vent fan going',
+
+  // ---- the gust's later uses (optional)
+  sp_l_drift_look0: 'Sand banked up against the wall, and something metal under it. Too much to dig out by hand.',
+  sp_l_drift_look: 'Sand banked up against the wall, and something metal under it. A good gust would shift this.',
+  sp_l_drift_half: 'Half of it gone. One more.',
+  sp_l_drift_done: 'An old tool locker, lid rusted open. Somebody\'s wages never got collected.',
+  sp_j_l_drift: 'Behind the condenser hall on Desert Island, a sand drift hid an old tool locker',
+  sp_l_wheel_look0: 'A wind wheel, its cloth vanes frozen stiff. A little offering box on the post, iced shut.',
+  sp_l_wheel_look: 'A wind wheel, its cloth vanes frozen stiff. A gust into the vanes might get it going.',
+  sp_l_wheel_side: 'It creaks, but the gust slides past. Into the vanes, from in front.',
+  sp_l_wheel_done: 'It\'s turning, and the bell\'s ringing. The ice on the box cracked off. A clover leaf inside.',
+  sp_j_l_wheel: 'The monks\' wind wheel on the Hamalayi\'s glider field turned again for a gust',
+  sp_l_toast_ridge: 'A narrow ridge, and mites on it. Wind Gust ({r}, then {k}) pushes them back.',
 });

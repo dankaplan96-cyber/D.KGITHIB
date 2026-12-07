@@ -28,11 +28,11 @@ export const SPELLS613 = !/[?&]spells613=old\b/.test(Q);
 const push = (e) => {
   const k = e.def?.kind, r = typeof e.bodyR === 'object' ? e.bodyR?.r ?? 0.5 : e.bodyR ?? 0.5;
   if (k === 'sentry') return 0;                       // (bolted down: only its bolts go back)
-  if (k === 'guardian' || r > 1.2) return 1.5;
-  if (r > 0.75) return 3.5;                           // (a crawler, a hauler)
-  if (k === 'guard' || k === 'guardG' || k === 'fclone') return 8;
-  if (k === 'gdog') return 10;
-  return 'hover' in e ? 7 : 12;                       // (a drone drifts; a mite flies)
+  if (k === 'guardian' || r > 1.2) return 2;
+  if (r > 0.75) return 5;                             // (a crawler, a hauler)
+  if (k === 'guard' || k === 'guardG' || k === 'fclone') return 11;
+  if (k === 'gdog') return 15;
+  return 'hover' in e ? 12 : 20;                      // (a drone drifts; a mite flies: ~2.5 m, as knockback eases off at 8/s)
 };
 
 // the swirl: a thin open arc, shared by every gust

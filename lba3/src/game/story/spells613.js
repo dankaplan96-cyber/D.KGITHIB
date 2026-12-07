@@ -202,7 +202,7 @@ export class Spells613 extends ChapterBase {
     }
     if (it.kind === 'sp_fire') return hero([this.A.wind ? 'sp_c10_fire_look' : 'sp_c10_fire_look0']);
     if (it.kind === 'sp_fan') return hero([this.A.wind ? 'sp_c10_fan_look' : 'sp_c10_fan_look0']);
-    if (it.kind === 'sp_later') { const L = this.later?.find((x) => x.id === it.id); if (L) return hero([this.A.wind ? L.look : (L.look0 || L.look)]); }
+    if (it.kind === 'sp_later') { const L = this.later?.find((x) => x.id === it.id); if (L) { f['sp_l_' + L.id + 'Seen'] = true; return hero([this.A.wind ? L.look : (L.look0 || L.look)]); } }
     return false;
   }
 
@@ -283,6 +283,8 @@ export class Spells613 extends ChapterBase {
     g.audio.play('clunk', F.ventAt);
     if (!f.sp_c10rattle) { f.sp_c10rattle = true; this._afterT = 0.6; this._afterKey = 'sp_c10_fan_side'; }
   }
+  // a later use's line, once his pose is over (then: its reward's toast)
+  laterLine(key, then) { this._afterT = 0.6; this._afterKey = key; this._afterThen = then || null; }
   // (a line once the gust has done its work, after the cast's pose; both done: Bersimon's word, then Gilbert's thanks)
   after(key) {
     const g = this.game, f = this.f;
@@ -312,6 +314,11 @@ export class Spells613 extends ChapterBase {
     if (this.key === 'dig' && A.lightning && f.c4_digSeen && !f.sp_c4hint) { f.sp_c4hint = true; g.hud.toast('sp_c4_toast_mites', { r: g.hud.kref('swap'), k: g.hud.kref('attack') }, 4200); }
     // chapter 6: the ice mites out of the gorge, the ward his: how to cast it (once)
     if (this.key === 'pass' && A.protect && f.c6_trip1 && !f.c6_trip2 && !f.sp_c6hint && this.story.cur.mitesLeft?.() > 0) { f.sp_c6hint = true; g.hud.toast('sp_c6_toast_ward', { i: g.hud.kref('inventory') }, 4200); }
+    // chapter 14: the mites on the ridge, the gust in hand: a word that it would push them off (once)
+    if (this.key === 'network' && A.wind && !f.sp_l_ridge) {
+      const m = g.enemies.find((e) => /^nmite|^ncrawler/.test(e.def?.id || '') && e.alive && e.present && h.distTo(e) < 16);
+      if (m) { f.sp_l_ridge = true; g.hud.toast('sp_l_toast_ridge', { r: g.hud.kref('swap'), k: g.hud.kref('attack') }, 4200); }
+    }
     // chapter 10: near the shelter, Bersimon calls him over
     if (this.c10Open() && !f.sp_c10learn && !g.room && this.fort) {
       const d = this.fort.door;
@@ -320,8 +327,9 @@ export class Spells613 extends ChapterBase {
     // (the line after a gust's work, once his pose is over)
     if (this._afterKey && (this._afterT -= dt) <= 0 && !h.combat?.busy) {
       const k = this._afterKey; this._afterKey = null;
+      const then = this._afterThen; this._afterThen = null;
       if (k === 'sp_c10_both') this.chain([['hero', 'sp_c10_tw_both'], ['bersimon', 'sp_c10_ber_done']], () => this.saveObj());
-      else this.chain([['hero', k]]);
+      else this.chain([['hero', k]], () => then?.());
     }
     this.tickFort(dt);
   }
@@ -353,7 +361,8 @@ export class Spells613 extends ChapterBase {
     this.catchUp();
     this.ensureFort(); this.showFort();
     if (this.fort) { this.fort.spin = this.f.sp_c10fan ? 2.2 : 0; this.fort.clearT = 30; }
-    this._afterKey = null; this._windBusy = false;
+    this._afterKey = null; this._afterThen = null; this._windBusy = false;
+    for (const L of this.later || []) L.show?.();
   }
   // a chapter begins (Story.nextChapter, after the magic levels' catch-up): the same catch-up; the shelter's props
   onChapter() { if (!this.on) return; this.catchUp(); this.ensureFort(); this.showFort(); this.ensureLaterBuilt(); }
@@ -404,4 +413,73 @@ export class Spells613 extends ChapterBase {
 // ---------------------------------------------------------------- LATER: the gust's later uses (optional)
 // Each: an id, where it is (a room id or null outdoors), a look line, a wind site, and a reward once (sp_l_<id>, saved).
 // They are built when their area is; their sites act only once Twinsen has the gust. Nothing on the main path needs one.
-export const LATER = [];
+//   drift (Desert Island, behind FunFrock's condenser hall): sand banked against the back wall over an old tool locker.
+//     Two gusts shift it (the first takes half); the locker's lid is rusted open: 30 kashes.
+//   wheel (the Hamalayi's glider field, beside the windsock): the monks' wind wheel, its vanes frozen still. A gust into
+//     its vanes sets it turning; its bell rings and the frost cracks off the offering box on its post: a clover leaf.
+//     (Blown across its vanes it only creaks, as the shelter's fan does.)
+//   ridge (chapter 14, the network: the ridge to the observatory): the mites and the crawler on the narrow ridge. With the
+//     gust in hand, a line says it would push them off (once); the push is the gust's own.
+const DESERT_O = { x: 3400, z: 0 }, HAM_O = { x: 4300, z: 0 };   // (desert.js DESERT, hamalayi.js HAMALAYI: the rooms' origins)
+const RUINS_L = { x: 12, z: 50 }, WHEEL_L = { x: 4.5, z: 68.0 };
+const has = (self) => !!self.A?.wind && self.isTwinsen();
+const local = (grp, R, x, y, z) => grp.position.set(x - R.group.position.x, y - R.group.position.y, z - R.group.position.z);
+export const LATER = [
+  { id: 'drift', build(self) {
+    const g = self.game, D = g.regions?.built('desert'); if (!D?.group) return null;
+    const x = DESERT_O.x + RUINS_L.x + 1.0, z = DESERT_O.z + RUINS_L.z - 3.55, P = g.physics, gy = P.groundAt(x, z);
+    const grp = new THREE.Group(); grp.name = 'sp613_drift'; local(grp, D, x, gy, z); D.group.add(grp);
+    // the locker: a squat iron box, its lid rusted half open (inside: a dull glint)
+    const iron = new THREE.MeshStandardMaterial({ color: '#6c6458', roughness: 0.7, metalness: 0.4 }), rust = new THREE.MeshStandardMaterial({ color: '#8a5030', roughness: 0.85, metalness: 0.2 });
+    const box = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.5, 0.55), iron); box.position.y = 0.25; box.castShadow = true; grp.add(box);
+    const lid = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.05, 0.57), rust); lid.position.set(0, 0.52, -0.18); lid.rotation.x = -0.6; grp.add(lid);
+    const glint = new THREE.Mesh(new THREE.CircleGeometry(0.18, 8).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#ffd86a' })); glint.position.y = 0.46; grp.add(glint);
+    // the drift over it: a long bank of sand against the wall
+    const sand = new THREE.Mesh(new THREE.SphereGeometry(1.0, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#f2d8a8', roughness: 1 }));
+    sand.castShadow = true; sand.receiveShadow = true; grp.add(sand);
+    const o = { id: 'drift', room: 'desert', x, z, lookR: 1.9, look: 'sp_l_drift_look', look0: 'sp_l_drift_look0', journal: 'sp_j_l_drift', when: () => !self.f.sp_l_drift, seen: () => !!self.f.sp_l_driftSeen };
+    o.show = () => { const f = self.f, k = f.sp_l_drift ? 0 : f.sp_l_drift1 ? 0.55 : 1; sand.visible = k > 0; sand.scale.set(1.6 * k || 0.01, 0.95 * k || 0.01, 1.05 * k || 0.01); sand.position.set(0, -0.05, 0.1); glint.visible = !f.sp_l_driftPaid; };
+    o.show();
+    g.wind?.addSite({ id: 'l_drift', kind: 'drift', room: 'desert', x, y: gy + 0.4, z, r: 1.3, h: 2.4, when: () => has(self), done: () => !!self.f.sp_l_drift, hit: () => {
+      const f = self.f; g.particles.burst(x, gy + 0.6, z, '#f2d8a8', 18, 2.4);
+      if (!f.sp_l_drift1) { f.sp_l_drift1 = true; o.show(); self.laterLine('sp_l_drift_half'); g.save(false); return true; }
+      f.sp_l_drift = true; g.audio.play('chest');
+      if (!f.sp_l_driftPaid) { f.sp_l_driftPaid = true; g.hero.coins += 30; self.laterLine('sp_l_drift_done', () => g.hud.toast('a_toast_kashes', { n: 30 })); }
+      o.show(); g.save(false); return true;
+    } });
+    return o;
+  } },
+  { id: 'wheel', build(self) {
+    const g = self.game, M = g.regions?.built('hamalayi'); if (!M?.group) return null;
+    const x = HAM_O.x + WHEEL_L.x, z = HAM_O.z + WHEEL_L.z, P = g.physics, gy = P.groundAt(x, z), ry = -0.6;
+    const grp = new THREE.Group(); grp.name = 'sp613_wheel'; local(grp, M, x, gy, z); grp.rotation.y = ry; M.group.add(grp);
+    const wood = new THREE.MeshStandardMaterial({ color: '#7a5634', roughness: 0.85 }), red = new THREE.MeshStandardMaterial({ color: '#b8402e', roughness: 0.6 });
+    const cloth = new THREE.MeshStandardMaterial({ color: '#e8d27a', roughness: 0.9, side: THREE.DoubleSide }), bronze = new THREE.MeshStandardMaterial({ color: '#b88a3a', roughness: 0.4, metalness: 0.6 });
+    const frost = new THREE.MeshStandardMaterial({ color: '#e6f6ff', roughness: 0.3, transparent: true, opacity: 0.85 });
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.13, 3.0, 8), wood); post.position.y = 1.5; post.castShadow = true; grp.add(post);
+    const box = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.3, 0.28), red); box.position.set(0, 1.0, 0.16); grp.add(box);
+    const ice = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.34, 0.06), frost); ice.position.set(0, 1.0, 0.31); grp.add(ice);
+    const bell = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.12, 0.18, 10, 1, true), bronze); bell.position.set(0, 2.5, 0); grp.add(bell);
+    const rotor = new THREE.Group(); rotor.position.set(0, 2.85, 0.2); grp.add(rotor);
+    const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.1, 10), red); hub.rotation.x = Math.PI / 2; rotor.add(hub);
+    for (let i = 0; i < 6; i++) {
+      const a = i * Math.PI / 3, v = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 0.62), cloth); v.position.set(Math.sin(a) * 0.4, Math.cos(a) * 0.4, 0); v.rotation.set(0, 0.5, -a); rotor.add(v);
+      const sp = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.75, 4), wood); sp.position.set(Math.sin(a) * 0.38, Math.cos(a) * 0.38, -0.01); sp.rotation.z = -a; rotor.add(sp);
+    }
+    P.add({ type: 'cyl', x, z, r: 0.2, top: gy + 3.0, noStand: true, seeThrough: true });
+    const face = { x: Math.sin(ry), z: Math.cos(ry) };
+    const o = { id: 'wheel', room: 'hamalayi', x, z, lookR: 1.6, look: 'sp_l_wheel_look', look0: 'sp_l_wheel_look0', journal: 'sp_j_l_wheel', when: () => !self.f.sp_l_wheel, seen: () => !!self.f.sp_l_wheelSeen, spin: 0 };
+    o.show = () => { ice.visible = !self.f.sp_l_wheel; if (self.f.sp_l_wheel) o.spin = Math.max(o.spin, 1.6); };
+    o.show();
+    g.wind?.addSite({ id: 'l_wheel', kind: 'mill', room: 'hamalayi', x: x + face.x * 0.25, y: gy + 2.85, z: z + face.z * 0.25, r: 0.6, h: 3.2, face, when: () => has(self), done: () => !!self.f.sp_l_wheel,
+      tick: (dt) => { if (o.spin > 0) { rotor.rotation.z -= o.spin * dt; o.spin = self.f.sp_l_wheel ? Math.max(1.6, o.spin - dt * 2) : Math.max(0, o.spin - dt * 2.5); } },
+      glance: () => { o.spin = Math.max(o.spin, 0.8); g.audio.play('ropeCreak'); if (!self.f.sp_l_wheelSide) { self.f.sp_l_wheelSide = true; self.laterLine('sp_l_wheel_side'); } },
+      hit: () => {
+        self.f.sp_l_wheel = true; o.spin = 12; o.show();
+        g.audio.play('heal'); g.particles.burst(x + face.x * 0.4, gy + 1.0, z + face.z * 0.4, '#e6f6ff', 14, 1.8);
+        self.laterLine('sp_l_wheel_done', () => self.giveClover());
+        g.save(false); return true;
+      } });
+    return o;
+  } },
+];
