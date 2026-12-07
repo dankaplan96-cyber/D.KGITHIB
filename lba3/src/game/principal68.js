@@ -35,7 +35,9 @@ import { P68S5, hills5 } from './principal68s5.js';
 import { dressS3 } from './principal68s3.js';
 import { dressS2, tavernS2, libraryS2, lockS2, embassyRoom } from './principal68s2.js';
 
-export const P68 = (() => { try { return ['1', 'any'].includes(new URLSearchParams(globalThis.location?.search || '').get('principal68')); } catch { return false; } })();
+// (stage 6, step 4: the island is ON by default; `?principal68=old` is the game without it, as it was. '1' and 'any'
+//  still mean what they did, so old links work.)
+export const P68 = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('principal68') !== 'old'; } catch { return false; } })();
 // (ORDER-91: the ferry runs from chapter 8 on, the families' refuge; ?principal68=any opens it in any chapter, for a review)
 export const P68_ANY = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('principal68') === 'any'; } catch { return false; } })();
 // #68 stage 1 (layout and houses, PRINCIPAL-68-PLAN.he.md): the blockout's white boxes become Citadel's kit (architecture.js

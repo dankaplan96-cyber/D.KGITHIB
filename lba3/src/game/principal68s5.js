@@ -18,7 +18,7 @@ import * as THREE from 'three';
 import { cached, pm } from './kit.js';
 import { P68S6 } from './principal68s6.js';
 
-export const P68S5 = (() => { try { const q = new URLSearchParams(globalThis.location?.search || ''); return q.get('principal68') === '1' && !['p68s1', 'p68s2', 'p68s3', 'p68s4', 'p68s5'].some((k) => q.get(k) === 'old'); } catch { return false; } })();
+export const P68S5 = (() => { try { const q = new URLSearchParams(globalThis.location?.search || ''); return q.get('principal68') !== 'old' && !['p68s1', 'p68s2', 'p68s3', 'p68s4', 'p68s5'].some((k) => q.get(k) === 'old'); } catch { return false; } })();
 // the hills: [x, z, radius, height] (a smooth mound; its steepest slope under 25 degrees: walked up from any side)
 export const HILLS5 = [[-112, 8, 16, 4.5], [-10, -72, 22, 5.0], [118, -5, 14, 3.5]];
 export const hills5 = (x, z) => { let a = 0; for (const [hx, hz, r, h] of HILLS5) { const d = Math.hypot(x - hx, z - hz); if (d < r) a += h * (0.5 + 0.5 * Math.cos(Math.PI * d / r)); } return a; };

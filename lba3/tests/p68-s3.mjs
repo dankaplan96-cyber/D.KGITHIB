@@ -30,11 +30,19 @@ const cast = (ev) => ev((IDS) => game.npcs.filter((n) => IDS.includes(n.def.id) 
 
 // ---------------------------------------------------------------- A
 {
-  const { browser, ev, polys } = await boot('');
+  const { browser, ev, polys } = await boot('&principal68=old');
   const r = await ev(async () => { const M = await import('/src/game/principal68.js'); return { P68: M.P68, S3: M.P68S3 }; });
-  check('A the switch is off by default', r.P68 === false && r.S3 === false, r);
+  check('A ?principal68=old: the island is off, as the game was before it', r.P68 === false && r.S3 === false, r);
   check("A no resident of stage 3 in the cast", (await cast(ev)).length === 0);
   check('A none of their models fetched', !polys.some((u) => /spheroW|groboW|bunnyKid|spheroKid|p68/.test(u)), polys.filter((u) => /spheroW|groboW|bunnyKid|spheroKid|p68/.test(u)));
+  await browser.close();
+}
+// ---------------------------------------------------------------- A2 (stage 6, step 4: on by default)
+{
+  const { browser, ev, polys } = await boot('');
+  const r = await ev(async () => { const M = await import('/src/game/principal68.js'), T = await import('/src/game/travel.js'); return { P68: M.P68, S3: M.P68S3, any: M.P68_ANY, globe: (T.PLANETS?.twinsun || []).includes('p68') }; });
+  check('A2 with no switch the island is on (all its stages), not open before chapter 8', r.P68 === true && r.S3 === true && r.any === false, r);
+  check('A2 none of the residents\' models fetched before the island is built', !polys.some((u) => /spheroW|groboW|bunnyKid|spheroKid|p68/.test(u)), polys.filter((u) => /spheroW|groboW|bunnyKid|spheroKid|p68/.test(u)));
   await browser.close();
 }
 // ---------------------------------------------------------------- B
