@@ -5,6 +5,7 @@
 import { launch, open, menu, checker } from './lib/boot.mjs';
 import { gpuQuality, integratedGpu } from '../src/engine/perf.js';
 const { check, done } = checker({ info: 'always' });
+const OLD613 = /low613=old/.test(process.env.QUERY || '');   // (LOW-613: the menu's Low is the new Low; QUERY=low613=old the old one)
 const { browser, page, errs } = await launch({ width: 1042, height: 695, scale: 1.475 });
 const ev = (f, a) => page.evaluate(f, a);
 
@@ -26,7 +27,8 @@ const caps = await ev(() => {
   return { dpr: devicePixelRatio, out };
 });
 const C = caps.out;
-check('integrated GPU, devicePixelRatio 1.475: Low 0.85, Medium 1.0, High 1.25 (High with MSAA 2×)', C['integrated low'].pr === 0.85 && C['integrated medium'].pr === 1 && C['integrated high'].pr === 1.25 && C['integrated high'].msaa === 2, caps);
+// (LOW-613: the new Low half way between the old Low's 0.85 and Balanced's: integrated 0.925, discrete (0.85 + 1.475) / 2)
+check(`integrated GPU, devicePixelRatio 1.475: Low ${OLD613 ? 0.85 : 0.925}, Medium 1.0, High 1.25 (High with MSAA 2×)`, C['integrated low'].pr === (OLD613 ? 0.85 : 0.925) && Math.abs(C['discrete low'].pr - (OLD613 ? 0.85 : (0.85 + 1.475) / 2)) < 0.002 && C['integrated low'].msaa === 0 && C['integrated medium'].pr === 1 && C['integrated high'].pr === 1.25 && C['integrated high'].msaa === 2, caps);
 check('a discrete GPU keeps the old ratios (Medium 1.25, High the screen\'s 1.475)', C['discrete medium'].pr === 1.25 && C['discrete high'].pr === 1.475, caps);
 // (QUALITY-294: Balanced up to 1.5 on a discrete GPU — here the screen's 1.475 —, Medium's 1.0 on an integrated one; MSAA 2× on both)
 check('Balanced: a discrete GPU the screen\'s 1.475 (its cap 1.5), an integrated one 1.0; MSAA 2× on both', C['discrete balanced'].pr === 1.475 && C['integrated balanced'].pr === 1 && C['discrete balanced'].msaa === 2 && C['integrated balanced'].msaa === 2, caps);

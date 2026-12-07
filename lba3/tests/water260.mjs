@@ -25,6 +25,7 @@ const SPOTS = [['harbour', [-118, 40, 0.22], 0.3], ['beach', [-77, 95.5, 0], 0.3
 // (each boot's preset set before the game's scripts run, by the page's own query: a write from the blank first page would
 //  throw and leave the first boot on the defaults — Auto — while the others were hand-picked)
 await page.addInitScript(() => { const m = /[?&]w260q=(\w+)/.exec(location.search); if (m) { localStorage.clear(); localStorage.setItem('sunshard_settings_v1', JSON.stringify({ quality: m[1], qPicked: true, qv: 4, v: 2, fps: 'auto' })); } });
+const OLD613 = /low613=old/.test(process.env.QUERY || '');   // (LOW-613: the menu's Low is the new Low; QUERY=low613=old the old one)
 const ONLY = process.env.ONLY || 'ABRCD', LINE = process.env.LINE !== '0', QON = LINE ? '' : '&w260line=0', QOFF = '&water260=old';
 const boot = async (q, quality) => { await open(page, `?nocine&weather=1&w260q=${quality}` + q); await menu(page, 'new'); };
 const progKeys = () => ev(() => game.renderer.renderer.info.programs.map((p) => p.name + '|' + p.cacheKey.length + '|' + p.cacheKey.slice(-60)));
@@ -160,7 +161,9 @@ const qs = await ev(() => {
     return { q, mat: G.env.water.material.name || 'today', fish: window.__w260.fish.filter((f) => f.mesh.visible).length, wet: +window.__ls.sky.wetU[7], define: window.__w260.wetMats.every((m) => m.defines?.W260_WET !== undefined) }; };
   return [set('low'), set('medium'), set('high')];
 });
-check('High → Low → Medium → High: Low today\'s sea, no fish, no line (its define off); Medium and High the new', qs[0].mat === 'today' && qs[0].fish === 0 && qs[0].wet === 0 && (!LINE || !qs[0].define) && qs[1].mat === 'water260' && (!LINE || qs[1].define) && qs[2].mat === 'water260' && qs[2].fish > 0 && (!LINE || qs[2].define), qs);
+// (LOW-613: the new Low has the new sea, Medium's fish share; the old Low, QUERY=low613=old, today's)
+check(OLD613 ? 'High → Low → Medium → High: (low613=old) Low today\'s sea, no fish, no line (its define off); Medium and High the new' : 'High → Low → Medium → High: the new Low, Medium and High the new sea (fish, the wet line)',
+  (OLD613 ? qs[0].mat === 'today' && qs[0].fish === 0 && qs[0].wet === 0 && (!LINE || !qs[0].define) : qs[0].mat === 'water260' && (!LINE || qs[0].define)) && qs[1].mat === 'water260' && (!LINE || qs[1].define) && qs[2].mat === 'water260' && qs[2].fish > 0 && (!LINE || qs[2].define), qs);
 }
 
 // ---------------------------------------------------------------- R: the other seas
@@ -184,7 +187,8 @@ if (ONLY.includes('R')) {
   console.log('regions', JSON.stringify(reg));
   check('R High: Desert Island\'s sea and Knartas\'s basin in the new water, Citadel\'s very program, the old planes hidden', reg.hi.every((r) => r.shown && !r.oldShown && r.same), reg.hi);
   check('R High: each planet its colours (Twinsun\'s deep turquoise, Zeelich\'s lilac blue)', reg.hi[0].deep !== reg.hi[1].deep, reg.hi.map((r) => r.deep));
-  check('R Low: the old planes back, the new water hidden; High again: the new', reg.lo.every((r) => !r.shown && r.oldShown) && reg.hi2.shown && !reg.hi2.oldShown, { lo: reg.lo, hi2: reg.hi2 });
+  if (OLD613) check('R Low: (low613=old) the old planes back, the new water hidden; High again: the new', reg.lo.every((r) => !r.shown && r.oldShown) && reg.hi2.shown && !reg.hi2.oldShown, { lo: reg.lo, hi2: reg.hi2 });
+  else check('R the new Low: the new water kept, the old planes hidden; High again: the new', reg.lo.every((r) => r.shown && !r.oldShown) && reg.hi2.shown && !reg.hi2.oldShown, { lo: reg.lo, hi2: reg.hi2 });
 }
 
 // ---------------------------------------------------------------- C, D: Low from the boot, old and default

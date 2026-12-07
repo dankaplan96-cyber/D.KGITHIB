@@ -36,6 +36,7 @@ import { FarCull, BlobBatch, BoxCull, MW, FOGCULL, setFogCull, CASTER_ONLY } fro
 import { BLOBS, PLANT_VIEW, armClearWarm, armClearWarmed, ACT, FACE_VIEW } from './engine/rig.js';
 import { LightPool, poolSize, BATTERY_LAMPS } from './engine/lightpool.js';
 import { Q294, MENU_QUALITIES, chipFor } from './engine/quality294.js';   // (QUALITY-294: the Balanced preset; `?quality294=old` without it)
+import { presetKey, shownKey } from './engine/low613.js';   // (LOW-613: the menu's Low is the new Low, half way to Balanced; `?low613=old` the old one)
 // AUTO-316 (the user, 3.12: "cancel Auto; I want the default to be Balanced"): Graphics has no Auto chip, a new player starts on
 // Balanced, and one time everyone still on Auto moves to Balanced (a preset picked by hand stays). `?auto316=old`: Auto as before.
 const AUTO316 = typeof location === 'undefined' || !/[?&]auto316=old\b/.test(location.search);
@@ -576,7 +577,7 @@ class Game {
     this.lightPool.setFade(this.lampFade());   // (PERF-BATTERY-2: on battery, the nearest lamps, faded)
     if (this.settings.visual !== '1997' && !/[?&]noearly/.test(location.search)) { // (?noearly: for A/B timing)
       if (this.autoQ.on()) this.autoQ.applyAll();
-      else { this.renderer.setQuality(this.settings.quality); this.env.setShadowQuality(this.settings.quality); W260.setQuality(this.settings.quality); }   // (WATER-260: the sea for the preset before the early warm-up; off, nothing)
+      else { const k = presetKey(this.settings.quality); this.renderer.setQuality(k); this.env.setShadowQuality(k); W260.setQuality(k); }   // (WATER-260: the sea for the preset before the early warm-up; off, nothing; LOW-613: the menu's Low's own row)
       this.earlyCompile = this.renderer.precompile().catch(() => {});
     }
     // the areas (src/game/regions.js): this computer's pace on Citadel sets the loading card's estimates
@@ -1538,11 +1539,11 @@ class Game {
   lampCount() {
     const bat = this.renderer.battery && this.renderer.batteryCuts && !this.renderer.retro;   // (LOOK-FIRST: no battery cut)
     if (this.autoQ?.on()) return this.lampCountFor(this.autoQ.gov.knobs());
-    return poolSize(this.gfxQ(), bat);   // (WARM-309: the preset on show)
+    return poolSize(shownKey(this), bat);   // (WARM-309: the preset on show; LOW-613: the menu's Low's own row)
   }
   // (PERF-167 A: the same for any profile's knobs — Auto's next rung prepared before it is applied: autoapply.js prepare)
   lampCountFor(K) { const bat = this.renderer.battery && this.renderer.batteryCuts && !this.renderer.retro, n = K.lamps; return bat && K.shadows ? Math.min(n, BATTERY_LAMPS) : n; }
-  lampFade() { return this.renderer.battery && this.renderer.batteryCuts && !this.renderer.retro && (this.autoQ?.on() ? !!this.autoQ.gov.knobs().shadows : this.gfxQ() !== 'low'); }
+  lampFade() { return this.renderer.battery && this.renderer.batteryCuts && !this.renderer.retro && (this.autoQ?.on() ? !!this.autoQ.gov.knobs().shadows : shownKey(this) !== 'low'); }   // (LOW-613: the new Low has shadows)
   // what the current preset does, for the benchmark's report
   graphicsConfig() {
     const R = this.renderer, W = this.world;
@@ -3021,7 +3022,7 @@ class Game {
       this.camRig.cut = retro; // 1997: hard cuts between shots, remaster: glide
       this.env.setFogRange(...(retro ? [18, 72] : [45, 190]));
       this.env.waterU.uWaveAmp.value = retro ? 0.3 : 1;
-      W260.setQuality(this.gfxQ(), retro);   // (WATER-260: the 1997 look keeps today's sea; WARM-309: the preset on show)
+      W260.setQuality(shownKey(this), retro);   // (WATER-260: the 1997 look keeps today's sea; WARM-309: the preset on show; LOW-613: its row)
     }
     if (changed('camera')) this.camRig.setMode(s.camera);
     if (changed('camDist')) this.camRig.setFollowDistance(s.camDist);   // (CAM-FOLLOW: Follow's distance and height)
@@ -3070,10 +3071,12 @@ class Game {
     this.autoQ?.handPicked();   // (PERF-200: Auto's queued step dropped; the governor runs only under Auto: autoapply.js governing)
     this.renderer.setKnobs(null);
     if (!this.benching) this.renderer.timer = null;
-    this.renderer.setQuality(s.quality); this.env?.setShadowQuality(s.quality); this.syncLamps();
-    W260.setQuality(s.quality);   // (WATER-260: Low today's sea; High and Medium the clear one)
-    this.world?.setDetail?.(s.quality);
-    if (this.shadowCull) this.shadowCull.quality = s.quality;
+    // (LOW-613: a preset's rows by its table key: the menu's Low → 'low613', the new Low; `?low613=old` 'low', the old one)
+    const k = presetKey(s.quality);
+    this.renderer.setQuality(k); this.env?.setShadowQuality(k); this.syncLamps();
+    W260.setQuality(k);   // (WATER-260: the old Low today's sea; the other presets the clear one)
+    this.world?.setDetail?.(k);
+    if (this.shadowCull) this.shadowCull.quality = k;
     // (P148: a preset picked after Auto runs as a preset: the far people's animation rate and the far small parts Auto's
     //  lean profiles had set (autoapply.js applyAll) go back to every preset's own, full rate and full detail)
     if (this.farCull) { this.farCull.anim.eco = false; this.farCull.anim.deep = false; this.farCull.partPx = 0.75; this.farCull.partNear = 30; }

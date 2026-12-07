@@ -46,7 +46,10 @@ const A = await boot('');
 const pageA = A.page, ev = (f, a) => pageA.evaluate(f, a);
 const start = await ev(() => { const G = game, R = G.renderer.renderer; if (G.w309) { G.w309.any = true; G.w309.minMs = 40; } return { programs: R.info.programs.length, parallel: !!R.extensions.has('KHR_parallel_shader_compile'), quality: G.settings.quality, w309: !!G.w309 }; });
 console.log('W309 start:', JSON.stringify(start));
-const POOL = { high: 8, balanced: 6, medium: 4, low: 2 }, SOFT = { high: true, balanced: true, medium: false, low: false };
+// (LOW-613: the menu's Low is the new Low — the renderer's key 'low613', 4 lamps, shadows with PCF: Medium's programs;
+//  QUERY=low613=old the old Low, 2 lamps and no shadows)
+const OLD613 = /low613=old/.test(process.env.QUERY || ''), RQ = (q) => (q === 'low' && !OLD613 ? 'low613' : q), NOSH = (q) => q === 'low' && OLD613;
+const POOL = { high: 8, balanced: 6, medium: 4, low: OLD613 ? 2 : 4 }, SOFT = { high: true, balanced: true, medium: false, low: false };
 const rows = [];
 for (const q of ['medium', 'balanced', 'low', 'high']) {
   const r = await ev(async (q) => {
@@ -64,7 +67,7 @@ for (const q of ['medium', 'balanced', 'low', 'high']) {
       { const n = window.__new(); if (G.w309?.job) waited += n.length; else atCommit.push(...n); }
       if (R.info.render.frame !== f0) drawn++;
       if (G.gfxHold && G.w309?.job) held++;   // (held while it waits; the frame that applies it holds for the old warm-up as before: C)
-      if (G.w309?.job && (G.renderer.quality !== before.rq || G.gfxQ() !== before.rq)) shownOld = false;
+      if (G.w309?.job && (G.renderer.quality !== before.rq || G.gfxQ() !== before.gfxQ)) shownOld = false;
       if (frames % 10 === 0) await yieldNow(0);
     }
     const log = G.w309?.log?.[G.w309.log.length - 1] || null;
@@ -77,9 +80,9 @@ for (const q of ['medium', 'balanced', 'low', 'high']) {
   }, q);
   rows.push(r);
   console.log(`W309 → ${q}: waited ${r.frames} frames (${r.drawn} drawn, ${r.held} held), programs made while waiting ${r.waited} (${r.log?.depth ?? '?'} of them by the depth draws), at the commit ${r.atCommit.length}${r.atCommit.length ? ' (' + r.atCommit.join('; ') + ')' : ''}, in view ${r.inView.length}${r.inView.length ? ' (' + r.inView.join('; ') + ')' : ''}; ${JSON.stringify(r.log)}`);
-  check(`→ ${q}: picked: stored at once, the picture still ${r.before.rq}'s (renderer, lamps, shadows), no hold`, r.stored === q && r.waiting && !r.held0 && r.after.rq === r.before.rq && r.after.lamps === r.before.lamps && r.after.type === r.before.type && r.after.shadows === r.before.shadows && r.after.gfxQ === r.before.rq, { stored: r.stored, waiting: r.waiting, held: r.held0, before: r.before, after: r.after });
+  check(`→ ${q}: picked: stored at once, the picture still ${r.before.rq}'s (renderer, lamps, shadows), no hold`, r.stored === q && r.waiting && !r.held0 && r.after.rq === r.before.rq && r.after.lamps === r.before.lamps && r.after.type === r.before.type && r.after.shadows === r.before.shadows && r.after.gfxQ === r.before.gfxQ, { stored: r.stored, waiting: r.waiting, held: r.held0, before: r.before, after: r.after });
   check(`→ ${q}: every frame drawn while its programs were made (none held), the old preset on show until then`, r.frames > 0 && r.drawn === r.frames && r.held === 0 && r.shownOld && r.frames < 3000, { frames: r.frames, drawn: r.drawn, held: r.held, shownOld: r.shownOld });
-  check(`→ ${q}: applied (renderer, ${POOL[q]} lamps, shadows ${q === 'low' ? 'off' : SOFT[q] ? 'PCF soft' : 'PCF'})`, r.end.rq === q && r.end.gfxQ === q && r.end.lamps === POOL[q] && r.end.shadows === (q !== 'low') && (q === 'low' || r.end.type === (SOFT[q] ? 2 : 1)) && r.log?.why === 'ready', { end: r.end, why: r.log?.why });
+  check(`→ ${q}: applied (renderer ${RQ(q)}, ${POOL[q]} lamps, shadows ${NOSH(q) ? 'off' : SOFT[q] ? 'PCF soft' : 'PCF'})`, r.end.rq === RQ(q) && r.end.gfxQ === q && r.end.lamps === POOL[q] && r.end.shadows === !NOSH(q) && (NOSH(q) || r.end.type === (SOFT[q] ? 2 : 1)) && r.log?.why === 'ready', { end: r.end, why: r.log?.why });
   // (WARM-309 gap 2: Low's first commit made 2 programs — today's sea and sky dome, switched only at the commit; they are
   //  made while it waits now, warm309.js looks — so no program at any commit is allowed)
   check(`→ ${q}: no program made at its commit, its own step and hold included (all made while it waited)`, r.atCommit.length === 0, r.atCommit);

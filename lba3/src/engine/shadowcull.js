@@ -32,8 +32,11 @@ const long = () => performance.now() - UNIT.t0 > UNIT.ms;
 
 // (QUALITY-294: Balanced — small props' shadows to 21 m, half way; distance detail at 2 px, half of Medium's 4: a non-zero
 //  MIN_PX also means no far batches, as on Medium (main.js drawBatch.farOk). Its cells are 16 m: cellFor below)
-export const SMALL_FAR = { high: 24, balanced: 21, medium: 18, low: 18 };
-export const MIN_PX = { high: 0, balanced: 2, medium: 4, low: 7 };
+// (LOW-613: the new Low — 'low613', the menu's Low — casts: small props' shadows to 18 m, the least any preset with shadows
+//  has (each is a shadow-pass draw: the CPU side, the UHD 620's street's limit); distance detail 4.5 px, half way between
+//  the old Low's 7 and Balanced's 2. Auto's casters 'low' keep the old row)
+export const SMALL_FAR = { high: 24, balanced: 21, medium: 18, low613: 18, low: 18 };
+export const MIN_PX = { high: 0, balanced: 2, medium: 4, low613: 4.5, low: 7 };
 const SMALL_R = 2, CELL = 16, KEEP_NEAR = 16, FRESH = 60;
 // PERF-HIGH: High draws its 4096 map live every frame (shadowcache.js leaves maps over 2048 out), and on the user's
 // Vega 8 plugged in that preset is bound by the processor on the street (laptop-build228-plugged.txt: submit 14.9 ms,

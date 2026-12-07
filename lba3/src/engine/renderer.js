@@ -445,6 +445,7 @@ export class Renderer {
     this.applyDerived(); this.resize();
     return true;
   }
+  // (LOW-613: the new Low — 'low613' — has the sun's shadows: Medium's 1024 map over ±36 m, cached, plain PCF)
   shadowsOn() { return !this.retro && (this.knobs ? !!this.knobs.shadows : this.quality !== 'low'); }
   // PERF-167 A: the shadow state a knob set gives (applyDerived's rules): what the programs depend on, for preparing
   // another profile's programs before it is applied (autoapply.js prepare)
@@ -655,8 +656,15 @@ export class Renderer {
     if (this.retro) return Math.min(1, 560 / innerWidth); // ~640x480-era internal resolution
     // (QUALITY-294: Balanced up to 1.5 — half way in pixel ratio between Medium's 1.25 and High's 2, 1.44× Medium's pixels
     //  on a dPR-2 screen, 0.56× High's; with an integrated GPU Medium's 1.0. On a dPR-1 screen every preset but Low draws 1.0)
-    const q = this.quality;
-    return this.knobs || q === 'high' ? Math.min(dpr, igpu ? 1.25 : 2) : q === 'balanced' ? Math.min(dpr, igpu ? 1 : 1.5) : q === 'medium' ? Math.min(dpr, igpu ? 1 : 1.25) : Math.min(dpr, 0.85);
+    return this.prFor(this.knobs ? 'high' : this.quality);
+  }
+  // a preset's pixel ratio on this screen (before the automatic resolution)
+  // (LOW-613: the new Low — 'low613', the menu's Low — half way between the old Low's and Balanced's on this screen: 0.925
+  //  on a dPR-1 screen and with an integrated GPU on a high-density one (the UHD 620's Balanced 1.0, old Low 0.85), 1.175
+  //  on a dPR-2 screen with a discrete GPU; ~86 % of Balanced's pixels on dPR 1, between the old Low's 72 % and 100 %)
+  prFor(q) {
+    const dpr = Math.min(devicePixelRatio, 2), igpu = this.integrated && dpr > 1;
+    return q === 'high' ? Math.min(dpr, igpu ? 1.25 : 2) : q === 'balanced' ? Math.min(dpr, igpu ? 1 : 1.5) : q === 'medium' ? Math.min(dpr, igpu ? 1 : 1.25) : q === 'low613' ? (this.prFor('low') + this.prFor('balanced')) / 2 : Math.min(dpr, 0.85);
   }
   setIntegrated(on) { this.integrated = !!on; this.resize(); }
   // PERF-200: bloom's 11 render targets (1 bright + 5 × 2 blur levels) are given GPU memory on their first draw; the first
@@ -673,7 +681,10 @@ export class Renderer {
   }
   // the lowest automatic-resolution factor per preset (Low never below a 0.7 pixel ratio: text and faces blur)
   // (AUTO-QUALITY: with knobs, the governor's factor; never under a 0.6 pixel ratio)
-  minDyn() { return this.knobs ? Math.min(this.knobs.scale, Math.max(0.3, 0.6 / this.basePixelRatio())) : this.quality === 'low' ? Math.min(1, 0.7 / this.basePixelRatio()) : this.battery && this.batteryCuts ? BATTERY_MIN_SCALE : SHARP321 && (this.quality === 'high' || this.quality === 'balanced') ? SHARP321_MIN : 0.6; }
+  // (LOW-613: the new Low's floor half way, in pixel ratio, between the old Low's 0.7 and Balanced's own floor on this
+  //  screen — 0.775 on a dPR-1 screen, 0.84 of its 0.925)
+  minDyn() { return this.knobs ? Math.min(this.knobs.scale, Math.max(0.3, 0.6 / this.basePixelRatio())) : this.quality === 'low' ? Math.min(1, 0.7 / this.basePixelRatio()) : this.quality === 'low613' ? Math.min(1, (Math.min(this.prFor('low'), 0.7) + this.prFor('balanced') * this.floorFor('balanced')) / 2 / this.basePixelRatio()) : this.floorFor(this.quality); }
+  floorFor(q) { return this.battery && this.batteryCuts ? BATTERY_MIN_SCALE : SHARP321 && (q === 'high' || q === 'balanced') ? SHARP321_MIN : 0.6; }
   // the factor the scene is drawn at now, and the pixel ratio that makes
   effScale() { return this.retro ? 1 : this.knobs ? (this.autoRes ? this.knobs.scale : 1) : this.autoRes ? this.dyn : 1; }
   pixelRatio() { return +(this.renderer.getPixelRatio() * this.effScale()).toFixed(3); }
@@ -688,7 +699,8 @@ export class Renderer {
     // (AUTO-FIT: High on an integrated GPU on a high-density screen: 2×, its pixel ratio smooths the rest)
     const hiMs = pr >= 1.5 || (this.integrated && devicePixelRatio > 1 && pr > 1.05) ? 2 : 4;
     // (QUALITY-294: Balanced 2× at any pixel ratio: Medium's at 1.0, High's at 1.5 and up)
-    const ms = this.retro || (!this.knobs && this.quality === 'low') || this.aa === 'fxaa' || (this.battery && this.batteryCuts) ? 0 : this.knobs ? Math.min(this.knobs.msaa, hiMs) : this.quality === 'medium' ? (pr > 1.05 ? 0 : 2) : this.quality === 'balanced' ? 2 : hiMs;
+    // (LOW-613: the new Low none either: its edges smoothed in the output pass, as the old Low's)
+    const ms = this.retro || (!this.knobs && (this.quality === 'low' || this.quality === 'low613')) || this.aa === 'fxaa' || (this.battery && this.batteryCuts) ? 0 : this.knobs ? Math.min(this.knobs.msaa, hiMs) : this.quality === 'medium' ? (pr > 1.05 ? 0 : 2) : this.quality === 'balanced' ? 2 : hiMs;
     // nothing to rebuild when the canvas, pixel ratio and sample count are what they were
     const key = `${w}x${h}@${pr}/${ms}/${this.retro}/${this.quality}/${this.aa}/${this.battery}/${!!this.composer}`;
     if (key !== this._size) { this._size = key; this._want = { w, h, pr, ms }; }

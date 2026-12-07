@@ -10,6 +10,7 @@
 // ground). Scanned once per area, the first frame it is shown (behind the scene change's black); one program each for
 // the pools (the rooms' own) and the halos (made in the warm-up).
 import * as THREE from 'three';
+import { shownKey } from './low613.js';   // (LOW-613: the new Low's row of the lamp term)
 
 // LAMP-252 (P252, the user 30.11, a photo of a Citadel street lamp at dusk on grass: "make a lighting simulation, not like
 // now"): ON by default since APPROVALS-1 (the user 1.12: "approved, with a bit of blue"); `?lamp252=old` the old painted
@@ -167,7 +168,9 @@ function dayBulbs(A, k) {
 }
 export const LAMP_MAX = 16;
 // (QUALITY-294: Balanced half way, 12 outdoors and 5 in a room: each lamp in the term is a loop step for every lit pixel)
-const LAMP_K = { high: 16, balanced: 12, medium: 8, low: 0 }, LAMP_KIN = { high: 6, balanced: 5, medium: 4, low: 0 };
+// (LOW-613: the new Low — 'low613' — half way, 6 outdoors and 3 in a room, instead of the old Low's flat pools: its night
+//  streets lit as on the other presets, at half Balanced's loop steps; Auto's tier 'low' keeps the old row: shownQ)
+const LAMP_K = { high: 16, balanced: 12, medium: 8, low613: 6, low: 0 }, LAMP_KIN = { high: 6, balanced: 5, medium: 4, low613: 3, low: 0 };
 export const LAMPU = { lsLamp: { value: new Float32Array(LAMP_MAX * 8) }, lsLampN: { value: new Float32Array(4) } };
 if (LAMP252 && typeof window !== 'undefined') window.__lamp252 = { n: () => LAMPU.lsLampN.value[0], U: LAMPU };   // (the shots tool and tests read it)
 export const LAMP_PARS = `\nuniform vec4 lsLamp[ ${LAMP_MAX * 2} ];\nuniform vec4 lsLampN;\n`;
@@ -397,7 +400,7 @@ export function lampsFor(G, root, poolMat, k, { inside = false, id = '', amb = n
 // ------------------------------------------------------------------------------------------------ LAMP-252
 // (the term is on with the switch, outdoors, on High and Medium; on Low the old pools)
 // (WARM-309: the preset on show — main.js gfxQ — not one picked and still waiting for its programs)
-const shownQ = (G) => G?.gfxQ?.() ?? G?.settings?.quality;
+const shownQ = (G) => shownKey(G);   // (LOW-613: a preset's table key — the menu's Low reads 'low613'; Auto's tier as before)
 export const lamp252On = (G) => LAMP252 && (LAMP_K[shownQ(G)] ?? 8) > 0;
 // the area's lamp markers, once (behind the scene change's black): a bulb with a real light keeps it (its colour by the
 // one rule, `lc`, read by the light pool); every other bulb gets an invisible marker at the bulb, as strong as the

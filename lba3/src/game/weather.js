@@ -33,6 +33,7 @@
 import * as THREE from 'three';
 import { rng } from '../engine/math.js';
 import { ISLES204 } from '../engine/isles204.js';
+import { shownKey } from '../engine/low613.js';   // (LOW-613: the new Low's motes and rain)
 
 const Q = typeof location !== 'undefined' ? location.search : '';
 const NOWEATHER = /[?&]noweather\b/.test(Q);
@@ -366,9 +367,11 @@ export class Weather {
     X.motes = c[W.motes]; X.moteCol.setRGB(c[W.moteR], c[W.moteG], c[W.moteB]); X.moteSize = c[W.moteSize];
     X.moteFall = c[W.moteFall]; X.moteDrift = c[W.moteDrift]; X.moteFlutter = c[W.moteFlutter]; X.moteAlpha = c[W.moteAlpha];
     // the quality presets: Medium half the motes, Low none and at most 60 % of the rain lines (QUALITY-294: Balanced all, as High)
-    const q = G.gfxQ?.() ?? G.settings?.quality;   // (WARM-309: the preset on show)
-    env.moteCap = q === 'low' ? 0 : q === 'medium' ? 0.5 : 1;
-    env.rainCap = q === 'low' ? 0.6 : 1;
+    // (LOW-613: the new Low — 'low613', the menu's Low — half way: half the motes and 80 % of the rain lines; Auto's tier
+    //  'low' keeps the old Low's none and 60 %)
+    const q = shownKey(G);   // (WARM-309: the preset on show)
+    env.moteCap = q === 'low' ? 0 : q === 'medium' || q === 'low613' ? 0.5 : 1;
+    env.rainCap = q === 'low' ? 0.6 : q === 'low613' ? 0.8 : 1;
     const cit = rk === 'citadel';
     G.storm = cit ? c[W.storm] : 0;
     this.sway = c[W.sway];

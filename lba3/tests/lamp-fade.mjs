@@ -10,6 +10,9 @@
 // in the term add up to 1 — the far pools are drawn, and lamps beyond the term's set are lit by them; on Low none
 // (the old pools), and back on Medium they are again.
 const OLD252 = /lamp252=old/.test(process.env.QUERY || ''), OLD272 = OLD252 || /lamps272=old/.test(process.env.QUERY || '');
+// (LOW-613: the menu's Low is the new Low, lamps by the term and the far pools like the other presets; QUERY=low613=old the
+//  old Low, its flat pools)
+const OLD613 = /low613=old/.test(process.env.QUERY || '');
 import { launch, open, menu, checker } from './lib/boot.mjs';
 const { check, done } = checker();
 const { browser, page } = await launch();
@@ -109,7 +112,8 @@ if (!OLD272) {
     window.__ls?.sky?.pin(null);
     return out;
   });
-  check('town at night: Low draws the old pools and no far pool; Medium again the far pools and no old pool; by day no far pool', !r.low.far && r.low.pools > 0 && r.medium.far && r.medium.pools === 0 && !r.noon.far, r);
+  if (OLD613) check('town at night: (low613=old) Low draws the old pools and no far pool; Medium again the far pools and no old pool; by day no far pool', !r.low.far && r.low.pools > 0 && r.medium.far && r.medium.pools === 0 && !r.noon.far, r);
+  else check('town at night: the new Low draws the far pools and no old pool, as Medium does; by day no far pool', r.low.far && r.low.pools === 0 && r.medium.far && r.medium.pools === 0 && !r.noon.far, r);
 }
 // VISUAL-266 (the user 1.12: the lamp light in rooms too; QUERY=lamp266=old the rooms' painted pools): in the tavern, its
 // cellar and the pharmacy, High and Medium light the room's lamps by the term with no flat pool shown; Low keeps the pools
@@ -121,8 +125,9 @@ for (const id of ['tavern', 'tavcellar', 'pharmacy']) for (const q of ['high', '
     let pools = 0; G.room.group.traverse((o) => { if (o.name === 'lampPools' && o.visible) pools++; });
     return { id, q, term: window.__lamp252 ? window.__lamp252.n() : 0, pools };
   }, [id, q]);
-  const want = OLD266 || q === 'low' ? r.term === 0 && r.pools > 0 : r.term > 0 && r.pools === 0;
-  check(`${id}, ${q}: ${OLD266 || q === 'low' ? 'the room\'s painted pools, no lamp term' : 'the room\'s lamps lit by the term, no painted pool'}`, want, r);
+  const old = OLD266 || (q === 'low' && OLD613);   // (LOW-613: the new Low lights a room's lamps by the term too)
+  const want = old ? r.term === 0 && r.pools > 0 : r.term > 0 && r.pools === 0;
+  check(`${id}, ${q}: ${old ? 'the room\'s painted pools, no lamp term' : 'the room\'s lamps lit by the term, no painted pool'}`, want, r);
 }
 await browser.close();
 done();

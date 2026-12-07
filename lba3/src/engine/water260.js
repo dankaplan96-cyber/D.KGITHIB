@@ -52,6 +52,7 @@ import { LSKY, SKYU } from './lightsky.js';
 import { LS } from './lightspec.js';
 import { V286 } from './visual286.js';   // (VISUAL-286: fish schools in the other seas too; `?visual286=old`: Citadel's only)
 import { fullExtras } from './quality294.js';   // (QUALITY-294: Balanced keeps High's seabed detail and every fish)
+import { runKey } from './low613.js';   // (LOW-613: the new Low — 'low613' — has the new sea, Medium's seabed and fish; the old Low today's)
 
 const Q = typeof location !== 'undefined' ? location.search : '';
 export const W260 = { on: !/[?&]water260=old\b/.test(Q), q: 'high', retro: false, active: false, fish: [], fishR: [], wetMats: [], stats: {} };
@@ -462,7 +463,7 @@ W260.install = (G) => {
   // (the fish are hidden until shown near a shore: their program made with the scene's warm-up while the new water is on)
   const R = G.renderer, prev = R.warmExtra;
   if (R) R.warmExtra = () => { const a = prev?.() || null; return W260.active && W260.fish.length ? (a || []).concat(W260.fish.map((f) => f.mesh)) : a; };
-  W260.setQuality(G.settings?.quality || 'high', G.settings?.visual === '1997');
+  W260.setQuality(runKey(G.settings) || 'high', G.settings?.visual === '1997');   // (LOW-613: the menu's Low: the new Low's sea)
   W260.stats.installMs = +(performance.now() - t0).toFixed(1);
 };
 
