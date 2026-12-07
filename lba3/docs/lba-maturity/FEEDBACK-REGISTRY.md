@@ -309,8 +309,19 @@ Evidence: automated runtime only (SwiftShader). Nobody played these, and no fram
 | 202 | Zeelich street and Spaceport (chapters 3, 9, 10, 13) | Benches, barrels, cage lamps, laundry, the flywheel, frond trees and blade signs are the kit's | `zeelich.js`, `zlift.js`, `props-esmer.js`, `zeelich29.js` · `?props132=old`, `?props133=old`, `?props135=old` | ONLY=zeelich: PASS. Calls and triangles down, area 759,399→746,475 | FIXED+GUARDED |
 | 203 | Islands (Otringal, Knartas) | Barrels (167), frond trees, net racks, laundry and the Esmer fingerposts are the kit's | `props-esmer.js` (zislands.js callers) · `?props132=old`, `?props133=old` | ONLY=islands: PASS. Calls equal, triangles down, area 1,044,094→1,033,890 | FIXED+GUARDED |
 | 204 | Ballastra (chapters 12-13) | Net piles and racks, sacks, herb pots and the washing line are the kit's | `ballastra/look.js` · `?props133=old` | ONLY=ballastra: PASS. Calls 706→703, triangles down, area 460,938→458,802 | FIXED+GUARDED |
-| 205 | Citadel and every fingerpost, hanging sign, blade and board sign | The kit's boards carry the game's own words on their label spots. The arms' thin colliders take the new arm sizes, as SIGNS-135 asks (Citadel sign colliders 190→191) | `props.js`, `props-mountain.js`, `props-esmer.js`, `zeelich29.js` · `?props135=old` | ONLY=citadel: counts and colliders kept; views see the note below | see note |
-| 206 | Residents at work (every area) | The work pose's prop is held in the right hand (hammer, ledger, trowel, watering can, rag, basket, bucket, spanner). It is chosen when the pose starts and gone when the pose ends or is stood down. It is not shown at lower detail or while carrying | `props613.js` hand613, `workhands.js` · `?props134=old` | ONLY=citadel: held in 90 s of rounds (wrench, hammer, trowel, ledger), never outside its pose. **A known rise:** +1 draw and about +100 triangles per visible holder (no shadow) | FIXED+GUARDED (cost for the caller to rule on) |
+| 205 | Citadel and every fingerpost, hanging sign, blade and board sign | The kit's boards carry the game's own words on their label spots. The arms' thin colliders take the new arm sizes, as SIGNS-135 asks (Citadel sign colliders 190→191) | `props.js`, `props-mountain.js`, `props-esmer.js`, `zeelich29.js` · `?props135=old` | ONLY=citadel: 5 posts, 15 arms and 1 hanging sign placed; non-sign colliders the same; area triangles 1,784,848→1,783,322. Views: triangles 2,419,654→2,419,440, main draws 660→661 and shadow draws 181→187. Both are inside the noise of two old runs (SAME=1: shadow 35 against 42 at one spot), but the check reads FAIL | OPEN (the shadow pass's count is noisy; judge it again on a quiet measure) |
+| 206 | Residents at work (every area) | The work pose's prop is held in the right hand (hammer, ledger, trowel, watering can, rag, basket, bucket, spanner). It is chosen when the pose starts and gone when the pose ends or is stood down. It is not shown at lower detail or while carrying | `props613.js` hand613, `workhands.js` · `?props134=old` | ONLY=citadel: held in 90 s of rounds (wrench, hammer, trowel, ledger), never outside its pose. **A known rise:** +1 draw and +108 triangles per visible holder (a wrench, no shadow), measured on one close frame (calls 280→281) | FIXED+GUARDED (cost for the caller to rule on) |
+
+Suites, kits on (`tests/feedback-guard.mjs` now fetches the six kits up front, because its own builds cannot wait for a
+fetch; each chapter printed `code-built in their place: {}`):
+- `CHAPTERS=4,5,6,7,3,9`: 67 passed, 3 failed. ch03 TALKVIEW zr_yarra and ch07 WALK are the known ones. ch09 TALKVIEW
+  (kira, zr_tuppa behind a merged batch) failed in this long run only. `CHAPTERS=9,10`, the full set of checks, gives the
+  same single FAIL with the kits on and with `?props613=old` (ch09 TALKVIEW zr_yarra). TALKVIEW alone over the six
+  chapters: PASS.
+- `CHAPTERS=10,...,16`: 61 passed, 2 failed. ch16 SCENE is the known flake; alone it passes. ch10 TALKVIEW (brix behind
+  Citadel's `townMerged`, which the kits do not touch) failed in the long run only; alone, and in `CHAPTERS=9,10` on both
+  sides, it passes.
+- `tests/walkers.mjs` 38/38; `tests/dialogue-check.mjs` PASS; `tests/module-parse.mjs` PASS.
 
 ## Plans for the SPOT fixes whose pattern can recur
 

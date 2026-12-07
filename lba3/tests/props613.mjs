@@ -155,7 +155,9 @@ async function region(Rg, old) {
     // the area's own triangles and materials: every mesh under its root but the draw batches' (no view in it)
     const root = Rg.room === 'citadel' ? G.world?.root : G.rooms[Rg.room]?.group || G.scene.children.find((o) => o.name === Rg.room);
     const area = { tris: 0, meshes: 0, mats: 0 };
-    if (root) { const ms = new Set(); root.traverse((o) => { if (!o.isMesh || o.name === 'drawBatch' || o.parent?.name === 'drawBatch' || o.name === 'hand613') return; const g = o.geometry; area.tris += (g.index ? g.index.count : g.attributes.position.count) / 3 * (o.isInstancedMesh ? o.count : 1); area.meshes++; ms.add(o.material?.uuid); }); area.tris = Math.round(area.tris); area.mats = ms.size; area.root = root.name; }
+    const people = new Set([...(G.npcs || []).map((n) => n.rig?.root), G.hero?.rig?.root, ...(G.enemies || []).map((e) => e.rig?.root)].filter(Boolean));   // (the people: not the area's own pieces)
+    const walk = (o, f) => { if (people.has(o)) return; f(o); for (const c of o.children) walk(c, f); };
+    if (root) { const ms = new Set(); walk(root, (o) => { if (!o.isMesh || o.isSkinnedMesh || o.name === 'drawBatch' || o.parent?.name === 'drawBatch' || o.name === 'hand613') return; const g = o.geometry; area.tris += (g.index ? g.index.count : g.attributes.position.count) / 3 * (o.isInstancedMesh ? o.count : 1); area.meshes++; ms.add(o.material?.uuid); }); area.tris = Math.round(area.tris); area.mats = ms.size; area.root = root.name || '(world root)'; }
     return { area, hands, stats: JSON.parse(JSON.stringify(M.STATS613)), cols: { n: plainK.length, hash: h, list: plainK, signs: signK.length, signList: signK }, rows,
       troughs: (G.rooms.desert && Rg.room === 'desert') ? (G.rooms.desert.troughs || []).map((t) => [r2(t.x), r2(t.z), r2(t.y), r2(t.len)]) : null };
   }, { Rg });
@@ -172,7 +174,7 @@ async function region(Rg, old) {
       for (let t = 0; t < 120 && !A; t++) { G.step(0.5); G.perf.beginFrame(); G.frame(1 / 60, true); await new Promise((r) => setTimeout(r, 0)); A = [...M.HELD613].find((a) => a._h613?.mesh?.visible && Math.hypot(a.rig.root.position.x - G.hero.pos.x, a.rig.root.position.z - G.hero.pos.z) < 30) || null; }
       if (!A) return { held: 0 };
       const p = A.rig.root.position, y = A.rig.root.rotation.y, m = A._h613.mesh;
-      const sh = () => { G.camera.position.set(p.x + Math.sin(y) * 1.8 + Math.cos(y) * 0.5, p.y + 1.35, p.z + Math.cos(y) * 1.8 - Math.sin(y) * 0.5); G.camera.lookAt(p.x, p.y + 0.9, p.z); G.camera.updateMatrixWorld(); };
+      const hw = A.rig.j.armR.hand.getWorldPosition(new p.constructor()); const sh = () => { G.camera.position.set(hw.x + Math.sin(y) * 1.3 - Math.cos(y) * 0.5, hw.y + 0.35, hw.z + Math.cos(y) * 1.3 + Math.sin(y) * 0.5); G.camera.lookAt(hw.x, hw.y, hw.z); G.camera.updateMatrixWorld(); };   // (before it and to its right hand's side, looking at the hand)
       const cnt = () => { const k = { main: 0, tris: 0 }, o = R.renderBufferDirect.bind(R); R.renderBufferDirect = (cam, sc, geo, mat, obj, grp) => { if (sc) { k.main++; k.tris += Math.min(geo.index ? geo.index.count : geo.attributes.position.count, geo.drawRange.count) / 3; } return o(cam, sc, geo, mat, obj, grp); }; sh(); G.renderer.render(); R.renderBufferDirect = o; return k; };
       cnt(); const withP = cnt(); m.visible = false; cnt(); const noP = cnt(); m.visible = true; cnt();
       return { who: A.def?.id, prop: A._h613.name, anim: A.rig.anim, held: [...M.HELD613].filter((a) => a._h613?.mesh?.visible).length, calls: [noP.main, withP.main], tris: [Math.round(noP.tris), Math.round(withP.tris)] };
