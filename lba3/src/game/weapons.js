@@ -22,6 +22,7 @@
 import * as THREE from 'three';
 import { writeBodyStencil } from './characters.js';
 import { angleDiff } from '../engine/math.js';
+import { SPELLS613 } from './spells613.js';
 import { pocketSetModel, lanceModel, forkModel, lineModel, flaskModel, TOOL_IDS, HAND_OUT, handOut } from './tools.js';
 
 export const ARMS = {
@@ -29,12 +30,14 @@ export const ARMS = {
   blowtron: { dmg: 2, speed: 30, range: 20, cool: 0.27, lock: 0.18 },
   laser: { dmg: 2, machine: 3, speed: 52, range: 26, cool: 0.5, lock: 0.26, mp: 2 },
   lightning: { mp: 3, dmg: 2, chainDmg: 1, chain: 2, chainR: 5.5, range: 11, cool: 1.0, lock: 0.34 },
+  // (SPELLS-613: the wind gust, spells613.js: a cone `range` m long and `cone` rad to each side; no damage)
+  wind: { mp: 2, range: 7, cone: 0.62, cool: 1.0, lock: 0.34 },
   reflect: { dmg: 2, speed: 14 },
   max: { darts: 30, charge: 20, penguins: 5, water: 8 },
 };
 export const RANGED = new Set(['blowgun', 'laser', 'lightning']);
 
-const KEYS = ['blowgun', 'blowtron', 'laser', 'glove', 'lightning', 'protect', 'conch', 'lantern', 'lanternOn', 'jetpack', 'jetpackOn', 'pocketset', 'lance', 'fork', 'line', 'heatflask'];
+const KEYS = ['blowgun', 'blowtron', 'laser', 'glove', 'lightning', 'protect', 'conch', 'lantern', 'lanternOn', 'jetpack', 'jetpackOn', 'pocketset', 'lance', 'fork', 'line', 'heatflask', ...(SPELLS613 ? ['wind'] : [])];
 // what a save holds (anything missing or odd becomes the empty default; counts are clamped)
 export function freshArms(a = {}) {
   const o = {};
@@ -200,7 +203,7 @@ export class Weapons {
   get h() { return this.game.hero; }
   get arms() { return this.h.arms || (this.h.arms = freshArms()); }
   // (not while the player is Zoé, or Twinsen in a borrowed technician's coat: chapter 9)
-  owns(w) { const a = this.arms; if (this.h.body === 'zoe' || this.h.body === 'worker') return false; return w === 'blowgun' ? a.blowgun : w === 'laser' ? a.laser : w === 'glove' ? a.glove : w === 'lightning' ? a.lightning : w === 'pocketset' ? a.pocketset : w === 'lance' ? a.lance : w === 'fork' ? a.fork : w === 'line' ? a.line : w === 'heatflask' ? a.heatflask : false; }
+  owns(w) { const a = this.arms; if (this.h.body === 'zoe' || this.h.body === 'worker') return false; return w === 'blowgun' ? a.blowgun : w === 'laser' ? a.laser : w === 'glove' ? a.glove : w === 'lightning' ? a.lightning : w === 'pocketset' ? a.pocketset : w === 'lance' ? a.lance : w === 'fork' ? a.fork : w === 'line' ? a.line : w === 'heatflask' ? a.heatflask : w === 'wind' ? SPELLS613 && a.wind : false; }
   def(w) { return w === 'blowgun' ? (this.arms.blowtron ? ARMS.blowtron : ARMS.blowgun) : ARMS[w]; }
   // what a shot of `w` would cost right now, and whether it can be paid: null = fine, else a toast key
   short(w) {
@@ -208,6 +211,7 @@ export class Weapons {
     if (w === 'blowgun') return a.darts > 0 ? null : 'a_toast_nodarts';
     if (w === 'laser') return a.charge > 0 || h.mp >= ARMS.laser.mp ? null : 'a_toast_nocharge';
     if (w === 'lightning') return h.mp >= ARMS.lightning.mp ? null : 'a_toast_nomp';
+    if (w === 'wind') return h.mp >= ARMS.wind.mp ? null : 'a_toast_nomp';
     return null;
   }
   // from Twinsen's right hand, along the aim; a target the aim means (lock or soft target) is aimed at directly
@@ -232,6 +236,7 @@ export class Weapons {
     h.rig.play('pulse'); h.rig.actionT = 0;
     this.stats.fired++;
     if (w === 'lightning') return this.lightning(aim);
+    if (w === 'wind') return !!g.wind?.cast(aim);   // (SPELLS-613: spells613.js)
     const from = this.origin(aim), { dir } = this.dirTo(from, aim, D.range);
     if (w === 'blowgun') {
       a.darts--;

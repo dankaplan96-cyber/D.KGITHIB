@@ -77,6 +77,7 @@ import { Power } from './engine/power.js';
 import { Hero, NPC, MagicBall, Bolts, Pickups, Particles, BEHAVIOURS, HERO_LOOK, PICK_TYPES } from './game/actors.js';
 import { Targeting, CombatDirector, WEAPONS, SWAP_HOLD } from './game/combat.js';
 import { Weapons, freshArms } from './game/weapons.js';
+import { Wind } from './game/spells613.js';   // (SPELLS-613: the wind gust)
 import { Gadgets } from './game/gadgets.js';
 import { createEnemy, Drone } from './game/enemies.js';
 import { koGone } from './game/death.js';
@@ -709,6 +710,7 @@ class Game {
     this.bolts = new Bolts(this);
     this.ball = new MagicBall(this);
     this.weapons = new Weapons(this);   // the blowgun, the laser pistol, the glove, the lightning (weapons.js)
+    this.wind = new Wind(this);   // (SPELLS-613: the wind gust, spells613.js; weapons.js fire casts it)
     this.gadgets = new Gadgets(this);   // the penguin, protection, the conch, the lantern (its light joins the pool below)
     this.targeting = new Targeting(this);
     this.combatDir = new CombatDirector(this);
@@ -1764,7 +1766,7 @@ class Game {
 
   // a scene change: the ball comes home, shots in the air vanish, nobody may attack straight away
   resetCombat(carry = 'credit') {
-    this.ball?.reset(carry); this.bolts?.clear(); this.weapons?.reset(); this.gadgets?.reset(); this.hero?.combat?.reset(); this.targeting?.release(); this.combatDir?.reset(); this.hitStop = 0;
+    this.ball?.reset(carry); this.bolts?.clear(); this.weapons?.reset(); this.wind?.reset(); this.gadgets?.reset(); this.hero?.combat?.reset(); this.targeting?.release(); this.combatDir?.reset(); this.hitStop = 0;
     this.audio?.cutHeld?.();   // (DRONE-CHARGE: a wind-up's charge left sounding stops with the scene)
   }
 
@@ -4446,6 +4448,7 @@ class Game {
     this.gadgets.updateEnemies(dt);   // (each enemy's update; a meca-penguin may stand in for Twinsen)
     this.ball.update(dt);
     this.weapons.update(dt);
+    this.wind.update(dt);
     this.gadgets.update(dt);
     const c = h.combat;
     T.update(dt, c.lastAim || aim, !!(c.throwing || c.holding || c.move));
