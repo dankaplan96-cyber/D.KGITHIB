@@ -8,7 +8,7 @@ W, H, PAD, LAB, PER = 480, 270, 6, 20, 10
 for s in range(0, len(cams), PER):
     part = cams[s:s + PER]; rows = (len(part) + 1) // 2
     S = Image.new('RGB', (PAD + 4 * (W + PAD), 26 + rows * (H + LAB + PAD)), '#14161a'); d = ImageDraw.Draw(S)
-    d.text((PAD, 6), f'DRESS-139, {A}: before (?dress139=old) | after, each piece from 4.5 m. Balanced, 1280x720. Automated runtime only (SwiftShader).', fill='#e8e0c8', font=F)
+    d.text((PAD, 6), f'DRESS-139, {A}: before (?dress139=old) | after, each piece from 3.2 m. Balanced, 1280x720. Automated runtime only (SwiftShader).', fill='#e8e0c8', font=F)
     for i, c in enumerate(part):
         x0 = PAD + (i % 2) * 2 * (W + PAD); y = 26 + (i // 2) * (H + LAB + PAD)
         for k, v in enumerate(['before', 'after']):

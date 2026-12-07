@@ -30,92 +30,78 @@
  {
   "id": "04-washTub",
   "name": "washTub",
-  "x": -46.47,
-  "z": 80.4,
-  "ry": 1.57
- },
- {
-  "id": "05-washTub",
-  "name": "washTub",
   "x": -30.64,
   "z": 77.78,
   "ry": 1.57
  },
  {
-  "id": "06-broomBucket",
+  "id": "05-broomBucket",
   "name": "broomBucket",
   "x": -33.21,
   "z": 1.2,
   "ry": -1.57
  },
  {
-  "id": "07-broomBucket",
+  "id": "06-broomBucket",
   "name": "broomBucket",
   "x": -66.59,
   "z": 39.2,
   "ry": 1.57
  },
  {
-  "id": "08-broomBucket",
+  "id": "07-broomBucket",
   "name": "broomBucket",
   "x": -56.89,
   "z": -11.1,
   "ry": 1.57
  },
  {
-  "id": "09-milkCans",
+  "id": "08-milkCans",
   "name": "milkCans",
   "x": -64.93,
   "z": 8.53,
   "ry": 1.57
  },
  {
-  "id": "10-flowerBuckets",
+  "id": "09-flowerBuckets",
   "name": "flowerBuckets",
   "x": -45.16,
   "z": -10.22,
   "ry": -1.39
  },
  {
-  "id": "11-cafeTable",
+  "id": "10-cafeTable",
   "name": "cafeTable",
   "x": -37,
   "z": 6.4,
   "ry": 2.6
  },
  {
-  "id": "12-menuBoard",
+  "id": "11-menuBoard",
   "name": "menuBoard",
   "x": -35.5,
   "z": 6.9,
   "ry": -0.7
  },
  {
-  "id": "13-fruitCrates",
+  "id": "12-fruitCrates",
   "name": "fruitCrates",
   "x": -49.38,
   "z": -2.1,
   "ry": 2.2
  },
  {
-  "id": "14-posterColumn",
+  "id": "13-posterColumn",
   "name": "posterColumn",
   "x": -55.4,
   "z": 27.6,
   "ry": 0
  },
  {
-  "id": "15-newsBench",
-  "name": "newsBench",
-  "x": -88.6,
-  "z": 34.2,
-  "ry": 3.14
- },
- {
-  "id": "16-fishIce",
+  "id": "14-fishIce",
   "name": "fishIce",
-  "x": -115.4,
-  "z": 48.66,
-  "ry": 1.57
+  "x": -110.7,
+  "z": 47.13,
+  "ry": 0
  }
 ]

@@ -6,7 +6,7 @@
 // `?dress139=old`: none of it is fetched or placed (the game as it was).
 import { makeKit } from './kitpack.js';
 
-export const D139 = typeof location === 'undefined' || !/[?&]dress139=old\b/.test(location.search);
+export const D139 = typeof location === 'undefined' || !/[?&](dress139|props613)=old\b/.test(location.search);   // (`?props613=old`, every Blender kit off, takes these too)
 export const DRESS139_REGIONS = ['citadel', 'desert', 'hamalayi', 'zeelich', 'isles', 'ballastra'];
 export const DRESS139_KITS = Object.fromEntries(DRESS139_REGIONS.map((r) => [r, makeKit(`assets/poly/dress139_${r}.json`, 'dress139_' + r)]));
 export const key139 = (region) => '139' + region;   // (the kit's name in props613.js)
