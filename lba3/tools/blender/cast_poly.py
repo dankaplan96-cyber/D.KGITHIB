@@ -153,6 +153,34 @@ CAST = {
     'zbee1_c': dict(browS=1.2, browTilt=0.1, lip='#7a2a30', scarf='#e8e0c8'),
     'zmole1_c': dict(browS=1.6, lidT=0.8, lidShade=0.4, eyeW=0.016, tufts=0, robeK=0.9, stole='#c8a050', skullcap='#3a2a4a'),
 }
+# ORDER-144 (characters.js V144): the women and children of each people, each on a base look's settings with its own face
+# (a woman: lashes, a coloured lip, finer brows; a child: lighter brows, a wider smile, the mouth lifted)
+_KIDF = dict(browS=0.8, browTilt=0.35, mouthLift=1.5, mouthW=1.1)
+V144 = {
+    'bunnyKid1': ('farmerB', dict(_KIDF, mouthLift=1.2, mouthW=1.0, rolled=True, cheekS=1.2, earBend=(0.0, 0.3))),
+    'bunnyKid2': ('weaver', dict(_KIDF, mouthLift=1.0, mouthW=1.0, lashes=True, lip='#c05a6a', bow=True, earBend=(0.0, 0.6))),
+    'groboW1': ('farmerC', dict(hatStyle=None, coatLong=0.3, apronG='#f2ecd8', lashes=True, lip='#a04a4a', browS=1.0, browTilt=0.2, mouthLift=1.2, rolled=True)),
+    'groboW2': ('councilC', dict(coatLong=0.3, lashes=True, lip='#8a3a4a', browS=1.1, browTilt=0.05, mouthLift=0.4, glassesRim=True)),
+    'groboW3': ('bram', dict(hatStyle='kerchief', peakCurved=None, coatLong=0.26, lashes=True, lip='#a04a5a', browS=1.0, browTilt=0.2, mouthLift=0.9, mouthW=1.0)),
+    'groboKid2': ('pim', dict(_KIDF, hatStyle=None, coatLong=0.3, lashes=True, lip='#c05a6a', bow=True)),
+    'esmerW1': ('nara', dict(headcloth=True, headclothLight=True, browS=1.0, browTilt=0.15, mouthLift=0.9, lip='#a04a5a')),
+    'esmerW2': ('keeper', dict(lashes=True, glassesRim=True, satchel='#6a4a2a', browS=1.0, browTilt=0.1, mouthLift=0.5, lip='#8a3a4a')),
+    'esmerKid1': ('xil', dict(_KIDF, noseS=0.9)),
+    'esmerKid2': ('nara', dict(_KIDF, lashes=True, noseS=0.85)),
+    'zbeeW1': ('zbee2', dict(scarf='#f4f0e8', browS=0.9)),
+    'zbeeKid1': ('zbee1', dict(browS=0.9, lip='#7a2a30')),
+    'zbeeKid2': ('zbee2', dict(browS=0.7)),
+    'zmoleW1': ('zmole2', dict(lidT=0.5)),
+    'zmoleKid1': ('zmole1', dict(browS=1.2, tufts=1, lidT=0.6, eyeW=0.018)),
+    'zmoleKid2': ('zmole2', dict(tufts=1)),
+    'spheroW1': ('sphero1', dict(mouthLift=0.6)),
+    'spheroW2': ('sphero1', dict(mouthLift=0.5)),
+    'spheroW3': ('sphero2', dict(mouthLift=-0.4)),
+    'spheroKid1': ('sphero1', dict(mouthLift=0.6)),
+    'spheroKid2': ('sphero2', dict(mouthLift=1.2, lidDrop=0)),
+}
+for _n, (_b, _o) in V144.items():
+    CAST[_n] = {k: v for k, v in {**CAST.get(_b, {}), **_o}.items() if v is not None}
 
 # ORDER-93, the light form (details93.py): small details laid on each body as built (buttons, a garment's edge, pockets),
 # by look. DET_OFF=1 builds without them; DET_PARTS=1 lists each body's parts (names and extents) to place them.
@@ -2150,6 +2178,14 @@ def build(name):
                     for sxx in (1, -1):
                         hug_tab(b.P('hatRoll', shade(L['hat'], 1.18), head_w, 90), (0, c[1] + R * 0.84, c[2]), R * 0.66, (1.0, 0.85, 1.0),
                                 sxx * math.pi * 0.5, 0.55, c[1] + R * 0.97, c[1] + R * 1.36, 0.003, 0.022, 6, 6)
+            elif hs_ == 'kerchief':
+                # ORDER-144 (a Grobo market woman): a headscarf over the crown between the ears, down to the nape, its two
+                # ends knotted at the back of the head
+                sphere(ht, (0, c[1] + R * 0.6, c[2] - R * 0.06), R * 0.84, 12, 6, (1.0, 0.74, 1.06))
+                kn_ = b.P('hatRoll', shade(L['hat'], 0.85), head_w, 40)
+                sphere(kn_, (0, c[1] + R * 0.34, c[2] - R * 0.86), R * 0.13, 7, 5)
+                for sxx in (1, -1):
+                    tube(kn_, (sxx * R * 0.04, c[1] + R * 0.3, c[2] - R * 0.9), (sxx * R * 0.16, c[1] + R * 0.02, c[2] - R * 0.86), R * 0.08, R * 0.04, 5)
             elif hs_ == 'bobble':
                 # a knitted cap pulled down over the brow with a bobble on top
                 sphere(ht, (0, c[1] + R * 0.7, c[2] + R * 0.02), R * 0.78, 10, 6, (1.0, 0.8, 1.0))
@@ -3929,12 +3965,44 @@ def build_sphero(name):
             return {bn: v for bn, v in w.items() if v > 1e-4}
         loft(b.P('robe', coat, w_robe, 50), [ell(420 * u, 150 * u, 120 * u, 18), ell(300 * u, 205 * u, 160 * u, 18), ell(170 * u, 232 * u, 180 * u, 18), ell(66 * u, 246 * u, 190 * u, 18)])
         loft(b.P('robeHem', coatD, w_robe, 50), [ell(90 * u, 244 * u, 188 * u, 18), ell(66 * u, 256 * u, 200 * u, 18), ell(52 * u, 246 * u, 190 * u, 18)])
+    if L.get('skirt'):
+        # (ORDER-144, the Sphero women: a skirt from under the star to the knee, a band at its hem; it rides the skirt bones
+        #  toward the hem as the robe does)
+        def w_sk(p):
+            x, y, z = p
+            k = 0.55 * smooth(420 * u, 200 * u, y)
+            a_ = math.atan2(x, z)
+            ca_, sa_ = math.cos(a_), math.sin(a_)
+            w = {'hips': 1 - k}
+            for bn, v in (('skirtF', max(0, ca_) ** 2), ('skirtB', max(0, -ca_) ** 2), ('skirtL', max(0, sa_) ** 2), ('skirtR', max(0, -sa_) ** 2)):
+                if v > 0:
+                    w[bn] = k * v
+            return {bn: v for bn, v in w.items() if v > 1e-4}
+        loft(b.P('skirt', L['skirt'], w_sk, 50), [ell(420 * u, 150 * u, 120 * u, 18), ell(320 * u, 200 * u, 158 * u, 18), ell(215 * u, 228 * u, 178 * u, 18)])
+        loft(b.P('skirtHem', L.get('skirtTrim', shade(L['skirt'], 0.75)), w_sk, 50), [ell(238 * u, 226 * u, 177 * u, 18), ell(215 * u, 234 * u, 183 * u, 18), ell(204 * u, 226 * u, 177 * u, 18)])
+    if L.get('bow'):
+        # (ORDER-144: a ribbon bow tied at the crest's foot: two loops and a knot, leaning back with the crest)
+        bw_ = b.P('bow', L['bow'], 'torso', 40)
+        sphere(bw_, (0, 802 * u, 14 * u), 26 * u, 6, 4)
+        for sx in (1, -1):
+            sphere(bw_, (sx * 60 * u, 810 * u, 10 * u), 1.0, 7, 5, (54 * u, 34 * u, 16 * u))
     fc = (0, 600 * u, 150 * u)
     sphere(b.P('face', skin, 'torso', 70), fc, 1.0, 12, 8, (171 * u, 145 * u, 95 * u))
+    if L.get('lashes'):
+        # (ORDER-144: lashes, three short dark strokes over each eye's outer top, as the cast's women have)
+        lp_ = b.P('lashes', '#2a1a14', 'torso', 40)
+        for sx in (1, -1):
+            for k_, (x0, y0, dx, dy) in enumerate(((96, 640, 22, 22), (110, 628, 28, 12), (116, 614, 30, 2))):
+                tube(lp_, (sx * x0 * u, y0 * u, 236 * u), (sx * (x0 + dx) * u, (y0 + dy) * u, 228 * u), 5 * u, 3 * u, 4, hard=True)
     for sx in (1, -1):
         sphere(b.P('eye', L.get('eyes', '#2787a7'), 'torso', 60), (sx * 68 * u, 612 * u, 236 * u), 1.0, 8, 6, (58 * u, 40 * u, 14 * u))
         sphere(b.P('pupil', '#101820', 'torso', 60), (sx * 55 * u, 612 * u, 250 * u), 13 * u, 6, 4)
-        tube(b.P('brow', L.get('brows', '#732717'), 'torso', 40), (sx * 20 * u, 652 * u, 236 * u), (sx * 112 * u, 682 * u, 222 * u), 14 * u, 10 * u, 5)
+        if L.get('browSoft'):   # (ORDER-144, the women and children: a fine raised arch, not the men's heavy frown)
+            bp_ = b.P('brow', L.get('brows', '#732717'), 'torso', 40)
+            tube(bp_, (sx * 24 * u, 662 * u, 238 * u), (sx * 66 * u, 676 * u, 234 * u), 8 * u, 7 * u, 5)
+            tube(bp_, (sx * 66 * u, 676 * u, 234 * u), (sx * 110 * u, 666 * u, 224 * u), 7 * u, 4 * u, 5)
+        else:
+            tube(b.P('brow', L.get('brows', '#732717'), 'torso', 40), (sx * 20 * u, 652 * u, 236 * u), (sx * 112 * u, 682 * u, 222 * u), 14 * u, 10 * u, 5)
     tube(b.P('nose', '#af7b5b', 'torso', 50), (0, 580 * u, 240 * u), (0, 470 * u, 290 * u), 52 * u, 8 * u, 5)
     if L.get('beard'):
         # (CHARS-175, Ker'aooc: his long white beard from under the beak down over the robe to his knees, flat and pointed)

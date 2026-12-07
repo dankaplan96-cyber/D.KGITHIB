@@ -158,6 +158,9 @@ PEOPLE = {
                   eyeS=0.98, browS=1.3, browTilt=-0.2, browAsym=0.1, mouthW=1.08, mouthLift=1.1, mouthAsym=0.3, noseS=1.06, chin=0.98, crown=1.06, lid=0.5),
     'ztri8': dict(top='robe', low='robe', sleeve='wide', satchel=True,
                   eyeS=1.0, browS=1.1, browTilt=0.05, browAsym=-0.15, mouthW=1.02, mouthLift=1.2, mouthAsym=-0.1, noseS=1.04, chin=1.04, crown=1.02, lid=0.5),
+    # ORDER-144: a woman in a Zeelich robe (the merchant's cut, a sash, no satchel), gold drop earrings
+    'ztri10': dict(top='robe', low='robe', sleeve='wide', fem=True, earring='drop',
+                   eyeS=1.08, browS=0.8, browTilt=0.1, browAsym=0.08, mouthW=0.92, mouthLift=1.0, mouthAsym=0.12, noseS=0.88, chin=1.0, crown=0.98, lid=0.48),
     'ztri9': dict(top='dress', low='dress', sleeve='short', fem=True, earring='stud', flare=0.3, topK=0.72,
                   eyeS=1.14, browS=0.85, browTilt=0.15, browAsym=-0.08, mouthW=0.94, mouthLift=1.4, mouthAsym=-0.1, noseS=0.8, chin=0.9, crown=0.98, lid=0.4),
 }

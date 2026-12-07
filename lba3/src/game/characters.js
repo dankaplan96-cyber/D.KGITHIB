@@ -274,6 +274,12 @@ export const LOOKS = {
     race: 'tri', kid: true, fem: true, outfit: 'dress', hem: 0.4, skin: '#dcdcb6', tunic: '#e07a8a', tunicTrim: '#f4ece0', shirt: '#e07a8a', pants: '#e07a8a', shoes: '#7a3a3a', earring: '#e8d070', eyes: '#2a2a1a', belt: '#c05a6a',
     legLen: 0.6, torsoLen: 1.1, neck: 0.04, headS: 0.85, neckAt: [1.12, 1.17], legX: 0.07, armLen: 1.48, armSpread: 0.06, radius: 0.26, shoulders: 0.86, height: 0.64,
   },
+  ztri10: {
+    // ORDER-144: a woman in a Zeelich robe: a teal robe to the ankle with a crossed front, wide sleeves, a gold sash, gold
+    // drop earrings
+    race: 'tri', fem: true, outfit: 'robe', hem: 0.1, skin: '#d4dcb4', tunic: '#2a7a7a', tunicTrim: '#1c5656', shirt: '#2a7a7a', pants: '#1c5656', shoes: '#3a2a24', sash: '#e0b040', earring: '#e8c040', eyes: '#2a2a3a', belt: '#e0b040',
+    legLen: 0.7, torsoLen: 1.33, neck: 0.05, headS: 1.13, neckAt: [1.3, 1.36], legX: 0.075, armLen: 1.45, armSpread: 0.06, radius: 0.3, shoulders: 0.86, height: 0.97,
+  },
   zmole1: {
     // one of Zeelich's moles: a dark grey-violet robe, the long pale snout, pale arms and big feet
     race: 'mole', outfit: 'robe', tunic: '#5a5068', skin: '#e8e0d8', lip: '#f0c060', eyes: '#2a1a1a', height: 0.95,
@@ -818,6 +824,63 @@ const V124 = {
   docker1_c: ['docker1', { cap: undefined, sou: '#d8b030', hem: 0.2, height: 1.0 }],
 };
 for (const [n, [base, o]] of Object.entries(V124)) LOOKS[n] = { ...LOOKS[base], cp: undefined, castAs: undefined, ...o };
+// ORDER-144 (the user, 6.12: "more kinds of people, women and children too, throughout the game"; docs/lba-maturity/
+// PEOPLES-144.md): for every people with fewer than three women and two children in LOOKS, the missing ones, each its own
+// person in its people's look, on V124's pattern (a base look as the game builds it, with its own changes; its own
+// cast_poly.py settings). The children of the Rabbibunnies, Grobos and Francos are `kid` (a child's skeleton); a
+// Wannie's, a Mosquibee's and a Sphero's children are their people's body smaller (their wings and star are built to the adult's).
+// Not given to anyone here: the cloud places them; they load on demand (ONDEMAND_POLYS).
+const kidHead = (n, k = 1.05) => r3((LOOKS[n].headS || 1) / 1.3 * k);   // (a kid's skeleton scales the head ×1.3: kept near the adult's)
+const V144 = {
+  // Rabbibunnies: a boy in a blue shirt and red trousers, the sleeves rolled; a girl in a marigold dress with a white trim
+  bunnyKid1: ['farmerB', { kid: true, headS: kidHead('farmerB'), apron: undefined, hem: 0.72, tunic: '#3a8ad8', tunicTrim: '#1f5aa0', pants: '#c8503a', girth: 1.0, height: 0.55 }],
+  bunnyKid2: ['weaver', { kid: true, headS: kidHead('weaver'), outfit: 'dress', hem: 0.45, tunic: '#f2a030', tunicTrim: '#ffffff', pants: '#f2e2cc', apron: undefined, lashes: true, girth: 1.0, height: 0.53 }],
+  // Grobos (the skirts: cast_poly.py coatLong; the apron: apronG): a farmer's wife in a long skirt and an apron; an official
+  // in a long coat and spectacles; a market woman in a long skirt and a headscarf; a girl in a pink dress
+  groboW1: ['farmerC', { tunic: '#d8603a', tunicTrim: '#f2d8a0', belt: '#8a4a2a', hat: undefined, lashes: true, belly: 0.1, height: r3(LOOKS.farmerC.height * 0.96) }],
+  groboW2: ['councilC', { tunic: '#3a7a6a', tunicTrim: '#e8c060', belt: '#e8c060', hat: undefined, glasses: true, lashes: true, height: r3(LOOKS.councilC.height * 0.95) }],
+  groboW3: ['bram', { tunic: '#7a4a8a', tunicTrim: '#f0c060', belt: '#f0c060', hat: '#e8d8b0', lashes: true, height: r3(LOOKS.bram.height * 0.95) }],
+  groboKid2: ['pim', { tunic: '#e8508a', tunicTrim: '#ffffff', belt: '#ffffff', hat: undefined, lashes: true, height: 0.58 }],
+  // Francos (esmer): a stall-keeper in a sea-green robe and a headcloth; a scholar in a wine robe, spectacles and a satchel;
+  // a boy and a girl (neckAt: the face's pivots on a child's skeleton, set from its own neck)
+  esmerW1: ['nara', { tunic: '#3aa88a', tunicTrim: '#f2e2a0', belt: '#f2e2a0', hat: '#f2e2a0', lashes: true, height: r3((LOOKS.nara.height || 1) * 0.97) }],
+  esmerW2: ['keeper', { tunic: '#a83a5a', tunicTrim: '#f0c060', belt: '#f0c060', glasses: true, satchel: '#6a4a2a', lashes: true, height: 1.04 }],
+  esmerKid1: ['xil', { kid: true, tunic: '#e8a030', tunicTrim: '#ffffff', belt: '#ffffff', neckAt: undefined, height: 0.62 }],
+  esmerKid2: ['nara', { kid: true, tunic: '#5a8ae0', tunicTrim: '#ffffff', belt: '#ffffff', lashes: true, neckAt: undefined, height: 0.6 }],
+  // Mosquibees: a worker in amber with a white scarf; two young ones, smaller
+  zbeeW1: ['zbee2', { crown: undefined, tunic: '#e0a030', tunicTrim: '#e0a030', scarf: '#f4f0e8', lashes: true, height: 0.98 }],
+  zbeeKid1: ['zbee1', { belly: -0.06, height: 0.6 }],
+  zbeeKid2: ['zbee2', { crown: undefined, tunic: '#e85a8a', tunicTrim: '#e85a8a', lashes: true, height: 0.58 }],
+  // Wannies: a woman in a blue smock and a cream apron; a boy in an ochre robe and a girl in a rose smock, small
+  zmoleW1: ['zmole2', { tunic: '#5a8ac8', apron: '#f2e2a0', height: 0.88 }],
+  zmoleKid1: ['zmole1', { tunic: '#c8a040', hat: undefined, height: 0.6 }],
+  zmoleKid2: ['zmole2', { tunic: '#e86a8a', apron: '#ffffff', height: 0.58 }],
+  // Spheros: three women (a skirt to the knee, a bow at the crest, lashes, finer arched brows: cast_poly.py build_sphero),
+  // a boy and a girl
+  spheroW1: ['sphero1', { tunic: '#d86a9a', tunicTrim: '#b84a7a', skirt: '#8a3a6a', bow: '#f2e040', lashes: true, browSoft: true }],
+  spheroW2: ['sphero1', { tunic: '#4a9ad8', tunicTrim: '#2a7ab8', skirt: '#2a4a8a', bow: '#ffffff', hair: '#f2c040', lashes: true, browSoft: true }],
+  spheroW3: ['sphero2', { tunic: '#e8a030', tunicTrim: '#c88010', skirt: '#7a4a2a', bow: '#3a8a4a', hair: '#d8d0c8', brows: '#c8c0b8', lashes: true, height: 0.97, browSoft: true }],
+  spheroKid1: ['sphero1', { tunic: '#5ab4e0', tunicTrim: '#3a94c0', height: 0.62, browSoft: true }],
+  spheroKid2: ['sphero2', { tunic: '#f2a0c0', tunicTrim: '#d280a0', bow: '#ffffff', lashes: true, height: 0.6, browSoft: true }],
+  // Ballastra (ORDER-121's peoples; tools/blender/ballastra_poly.py and ballastra_peoples.py, PEOPLE): the canal dwellers'
+  // two women and two children, the arch dwellers' two women and two children, the reed people's three women and two
+  // children. The children: their people's skeleton shorter in the legs and body, the head kept, drawn smaller (height)
+  canalW1: ['docker2', { tunic: '#ecd8aa', tunicTrim: '#9a6a3a', vest: '#6a3a5a', pants: '#4a5a7a', shoes: '#5a3a24', skin: '#c89a70', hair: '#3a2014', headband: '#2f6a8a', rope: undefined, strawHat: undefined, height: 0.92 }],
+  canalW2: ['docker1', { tunic: '#7a5a8a', tunicTrim: '#5a3e6a', pants: '#4a4038', skin: '#b58a64', hair: '#8a8480', headband: '#e8c040', cap: undefined, height: 0.9 }],
+  canalKid1: ['docker1', { tunic: '#3a7ac8', tunicTrim: '#2a5a98', pants: '#5a4a3a', cap: '#e8b030', skin: '#c49470', earBones: [0.158, 1.017, -0.02], legLen: 0.48, torsoLen: 0.6, shoulders: 0.95, armLen: 0.8, height: 0.68 }],
+  canalKid2: ['docker2', { tunic: '#f0e0b0', tunicTrim: '#c8503a', vest: '#c8503a', pants: '#3a6a8a', shoes: '#6a4a2a', skin: '#d0a07a', hair: '#4a2a18', headband: '#e85a6a', rope: undefined, strawHat: undefined,
+    earBones: [0.158, 1.017, -0.02], legLen: 0.48, torsoLen: 0.6, shoulders: 0.92, armLen: 0.8, height: 0.66 }],
+  archW1: ['arch2', { tunic: '#3a5a7a', tunicTrim: '#26405a', skin: '#b0b4c8', hair: '#8a4a2a', height: 0.97 }],
+  archW2: ['arch3', { tunic: '#6a4a4a', tunicTrim: '#4a3232', skin: '#aab4c4', hair: '#1a1a26', satchel: '#5a6a3a', height: 0.96 }],
+  archKid1: ['arch3', { tunic: '#4a7a5a', tunicTrim: '#2e5a40', legLen: 0.8, torsoLen: 0.78, neck: 0.12, shoulders: 0.85, armLen: 0.9, height: 0.7 }],
+  archKid2: ['arch2', { tunic: '#7a5a8a', tunicTrim: '#5a3e6a', hair: '#3a2a22', legLen: 0.8, torsoLen: 0.78, neck: 0.12, shoulders: 0.82, armLen: 0.9, height: 0.68 }],
+  reedW1: ['reed1', { tunic: '#c8b880', tunicTrim: '#9a8a58', skin: '#88a456', plume: '#e87aa0', height: 0.84 }],
+  reedW2: ['reed2', { tunic: '#9ab070', tunicTrim: '#6a8048', skin: '#8ea452', plume: '#f0d040', height: 0.85 }],
+  reedW3: ['reed3', { tunic: '#a89888', tunicTrim: '#7a6a5a', skin: '#82905e', plume: '#d8d8f0', height: 0.82 }],
+  reedKid1: ['reed1', { tunic: '#d0b870', tunicTrim: '#a08a48', plume: '#f0a040', legLen: 0.78, torsoLen: 0.5, armLen: 0.85, height: 0.66 }],
+  reedKid2: ['reed2', { tunic: '#b0c070', tunicTrim: '#80904a', plume: '#e870a0', legLen: 0.78, torsoLen: 0.5, armLen: 0.85, height: 0.64 }],
+};
+for (const [n, [base, o]] of Object.entries(V144)) LOOKS[n] = { ...LOOKS[base], cp: undefined, castAs: undefined, ...o };
 LOOKS.arthur = { ...LOOKS.arthur, headS: 1.04, ...ARTHUR175, castAs: 'arthur' };
 // ORDER-104 (P176, the pilot tester: "Arthur could have a more interesting design, the hero's son"): his own things, read
 // from the play camera: a sailor's knotted neckerchief in place of the collar (the boat-builder's boy), and a brass
@@ -2270,7 +2333,8 @@ export function addSilhouette(rig, color = '#40c8ff') {
 // are not in assets/poly/index.json, so startup never fetches them; a chapter that needs them asks first and waits
 // (loadPolys) before its people are built. A model already here, or one that will not load, costs nothing more.
 export const ONDEMAND_POLYS = ['tessa', 'docker1', 'docker2', 'docker3', 'docker1_b', 'docker1_c', 'arch1', 'arch2', 'arch3', 'reed1', 'reed2', 'reed3',   // (ORDER-121: the arch dwellers and the reed people)
-  'ztri3', 'ztri4', 'ztri5', 'ztri6', 'ztri7', 'ztri8', 'ztri9'];   // (ORDER-143: the Sups beyond ztri1/ztri2)
+  'ztri3', 'ztri4', 'ztri5', 'ztri6', 'ztri7', 'ztri8', 'ztri9', 'ztri10',   // (ORDER-143: the Sups beyond ztri1/ztri2)
+  ...Object.keys(V144)];   // (ORDER-144: the women and children)
 export async function loadPolys(names = ONDEMAND_POLYS) {
   await Promise.all(names.filter((n) => !POLY[n]).map(async (n) => {
     try { const r = await fetch(`assets/poly/${n}.json`); if (r.ok) { POLY[n] = await r.json(); POLY[n].aoMap = aoMapOf(POLY[n]); } } catch { /* falls back to the sculpt */ }
