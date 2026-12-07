@@ -312,7 +312,7 @@ LSKY.apply = (G, env, world, place, dome, dt) => {
       SU.uZenith.value.copy(T.hasZen ? T.zen : env.fog.color); SU.uCloud.value.copy(T.hasCloud ? T.cloud : _c.copy(env.fog.color).lerp(WHITE, 0.6)); SU.uCover.value = 0;
       env.clouds.visible = true;
     } else {
-      if (T.hasZen) SU.uZenith.value.lerp(T.zen, Math.max(m, env.region ? 1 : 0) * (1 - 0.5 * wc));
+      if (T.hasZen) SU.uZenith.value.lerp(T.zen, Math.max(m, env.region && !env.region.citadelSky ? 1 : 0) * (1 - 0.5 * wc));   // (#68 stage 2, citadelSky: Citadel's own sky over that region)
       if (T.hasCloud) SU.uCloud.value.lerp(T.cloud, m);
     }
     const W = env.waterU;
