@@ -13,7 +13,7 @@
 # baldino_poly.py, ballastra_poly.py): lbapoly.Builder.export runs it on what it writes, so a rebuild keeps the new hands;
 # HANDS2_OLD=1 skips it (the old hands, for comparisons). Idempotent: run again, it rebuilds the same hands.
 #   PYTHONPATH=tools/blender/nobpy python3 tools/blender/handpass.py assets/poly [names...]   (in place)
-# Not changed: the Zeelich insects and moles (claws), the tri-heads' and Vesk's gauntlet hand, the FunFrock clones (their
+# Not changed: the Zeelich insects and moles (claws), Vesk's gauntlet hand, the FunFrock clones (their
 # own designs), and the sculpted fallback in src/game/characters.js (handDef: used only when a model fails to load).
 import json
 import math
@@ -114,6 +114,11 @@ def spec(name, look):
         st = scaled(ESMER, 0.95, 1.0, 1.05)
         st['fingers'] = [(w, r, ln * 0.7) for w, r, ln in st['fingers']]
         return st, 0.95, 0.0, 'LR'
+    if race == 'tri':       # (ORDER-143, the Sups: a slim hand with slender fingers for their thin arms; sized for the arm and
+        #  laid on the current skeleton's hand bone, below the cuff, as HANDS-292 asks)
+        st = scaled(QUETCH, 0.9, 0.92, 0.9)
+        st['fingers'] = [(w, r, ln * 1.1) for w, r, ln in st['fingers']]
+        return st, (0.82 if kid else 0.94), 0.0, 'LR'
     if race == 'elf':       # (the Zeelich children's ball, r 0.055, centred on the bone)
         return QUETCH, 1.1, -0.029, 'LR'
     if race == 'esmer':
@@ -128,7 +133,7 @@ def spec(name, look):
         return scaled(BUNNY, 1.22, 1.12, 1.2), k * 1.12, -0.012 * k, 'LR'
     if race == 'quetch':
         return scaled(QUETCH, 1.1, 1.06, 1.1), k * 1.1, -0.012 * k, 'LR'
-    return None   # (bees, moles, tri-heads, clones: their own hands)
+    return None   # (bees, moles, clones: their own hands)
 
 
 # ------------------------------------------------------------------ geometry
