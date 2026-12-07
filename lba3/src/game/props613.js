@@ -27,6 +27,7 @@ import { loadProps133, props133Geometry } from './props133.js';
 import { loadProps134, props134Geometry } from './props134.js';
 import { loadProps135, props135Geometry } from './props135.js';
 import { VC } from './kit.js';
+import { D139, DRESS139_REGIONS, DRESS139_KITS, key139 } from './dress139.js';   // (DRESS-139: ORDER-139's set dressing, a kit a region; `?dress139=old`)
 
 const off = (n) => typeof location !== 'undefined' && new RegExp(`[?&]props(${n}|613)=old\\b`).test(location.search);
 export const P130 = !off(130);
@@ -44,6 +45,7 @@ const KITS = {
   134: { on: P134, load: loadProps134, geo: props134Geometry, url: 'assets/poly/props134.json' },
   135: { on: P135, load: loadProps135, geo: props135Geometry, url: 'assets/poly/props135.json' },
 };
+for (const r of DRESS139_REGIONS) KITS[key139(r)] = { on: D139, load: (u) => DRESS139_KITS[r].load(u), geo: (name, kind) => DRESS139_KITS[r].geometry(name, kind), url: `assets/poly/dress139_${r}.json` };
 const DATA = {};   // n → the export, once loaded
 // what was placed: { new: { 'n:name': count }, old: { 'n:name': count } } (old: ON but the kit was not there yet)
 export const STATS613 = { new: {}, old: {}, loads: [] };
@@ -63,7 +65,7 @@ export function load613(n) {
 // the kits an area's builders draw from (regions.js groups; 'citadel' for the startup build)
 export function kitsFor613(gid) {
   if (!gid) return [];
-  if (gid === 'citadel') return [135];
+  if (gid === 'citadel') return [135, key139('citadel')];
   if (gid === 'desert') return [130, 135];
   if (gid === 'hamalayi') return [131, 135];
   if (gid === 'zeelich') return [132, 133, 135];

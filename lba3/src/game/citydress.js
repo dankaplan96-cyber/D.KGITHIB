@@ -23,6 +23,8 @@ import { cut203 } from './clutter203.js';
 import { STUCK320_OLD, WALL_SHUT, WALL_OPEN } from '../engine/physics.js';
 import { DENSE512 } from './dense512.js';   // (DENSE-512: the lane's HARBOUR board to the harbour path's mouth)
 import { PIPPA_AT612 } from './px612.js';   // (PX-612 #5: Pippa's place with her stall moved out)
+import { geo613, piece613, mat613 } from './props613.js';
+import { key139, fp139 } from './dress139.js';   // (DRESS-139: ORDER-139's set dressing for the town; `?dress139=old`)
 import { armCols } from './signcol.js';   // (WORLD-SENSE P229: the signposts' arms)   // (P203 CLUTTER-203)
 
 const CUSTOMS = { x0: -114.5, x1: -104.5, z0: 30.5, z1: 38.6 };   // Odile's booth, the barrier, the held crate
@@ -287,6 +289,52 @@ export function buildCityDressing(root, physics, W) {
   // (SPACEPORT-2: the tub and the planter north of the path made way for the port's TICKETS · INFO kiosk, landside now:
   //  spaceport.js PORT_KIOSK)
   bench(-34.6, 43.6, Math.PI / 2 + 0.3, '#7a52b0'); bin(-34.0, 45.1);
+
+  // ---------------------------------------------------------------- DRESS-139: what makes the town lived in
+  // ORDER-139's Citadel kit (docs/lba-maturity/DRESS-139.md), placed by this file's own rules (clear of the paths, the
+  // doors and the way up to them, every resident's place, every collider; a piece that does not fit where it is put,
+  // or within a metre, is left out and listed in W.cityDress.skipped). `?dress139=old`: none of it.
+  { const K = key139('citadel'), d139 = [];
+    // a piece at the first of its candidate places that takes it
+    const dress = (name, cands, o = {}) => {
+      const pc = piece613(K, name); if (!pc) return null;
+      const fp = fp139(pc);
+      for (let i = 0; i < cands.length; i++) { const [x, z, ry] = cands[i];
+        const at = place('d139-' + name, (k) => { k.add(geo613(K, name), mat613()); return fp; }, x, z, ry, fp, { quiet: i < cands.length - 1, ...o });
+        if (at) { d139.push({ name, x: +at[0].toFixed(2), z: +at[1].toFixed(2), ry: +ry.toFixed(2) }); return at; } }
+      return null;
+    };
+    // beside a house's door, against its front wall: `side` ±1 along the wall, `along` m from the door (past the door's
+    // own clearance), facing out
+    const byDoor = (id, side, along = 1.9) => {
+      const h = (W.houses || []).find((q) => q.id === id); if (!h?.door) return null;
+      const c = Math.cos(h.ry), s = Math.sin(h.ry), dx = h.door.x - h.x, dz = h.door.z - h.z, lu = dx * c - dz * s, lv = dx * s + dz * c;
+      const onV = Math.abs(lv) / (h.d / 2) >= Math.abs(lu) / (h.w / 2), sg = Math.sign(onV ? lv : lu) || 1;
+      const n = onV ? [s * sg, c * sg] : [c * sg, -s * sg], t = [n[1], -n[0]], out = (onV ? Math.abs(lv) - h.d / 2 : Math.abs(lu) - h.w / 2);
+      return (hd) => [h.door.x + t[0] * side * along + n[0] * (hd + 0.06 - out), h.door.z + t[1] * side * along + n[1] * (hd + 0.06 - out), Math.atan2(n[0], n[1])];
+    };
+    const steps = (name, list) => { const pc = piece613(K, name); if (!pc) return; const hd = fp139(pc).hd;
+      for (const [id, side, along] of list) { const f = byDoor(id, side, along); if (f) dress(name, [f(hd), byDoor(id, -side, along)(hd)], { pad: 0.05, street: -2 }); } };
+    // the doorsteps: milk bottles, a washtub, a broom and bucket, the dairy's churns
+    steps('bottleCrate', [['twinsen', 1], ['nbr', 1], ['pink', -1], ['south', 1]]);
+    steps('washTub', [['twinsen', -1, 2.4], ['south', -1, 2.4], ['nbr', -1, 2.2]]);
+    steps('broomBucket', [['shop', 1], ['museum', 1], ['bug', 1]]);
+    steps('milkCans', [['water', 1]]);
+    // the square: a florist's corner by the statue, a café table and its board, fruit by the stall, the poster column
+    if (W.statue) { const s = W.statue;   // (against the statue's plinth, facing out)
+      dress('flowerBuckets', [[s.x - 2.05, s.z + 0.2, s.ry - Math.PI / 2], [s.x + 2.05, s.z - 0.2, s.ry + Math.PI / 2]], { shift: 0, street: -3 }) || dress('flowerBuckets', [[-46.9, -12.4, 0.9]]); }
+    { const at = dress('cafeTable', [[-36.6, -13.6, -0.5], [-51.2, -11.8, 0.8], [-37.4, 6.4, 2.6]]);
+      if (at) dress('menuBoard', [[at[0] + 1.5, at[1] + 0.5, -0.7], [at[0] - 1.5, at[1] + 0.5, 0.7], [at[0], at[1] + 1.6, 0]]); }
+    if (W.stall) { const s = W.stall, c = Math.cos(s.a), n = Math.sin(s.a);
+      dress('fruitCrates', [[s.x + c * 1.9, s.z - n * 1.9, s.a], [s.x - c * 1.9, s.z + n * 1.9, s.a], [s.x + n * 1.6, s.z + c * 1.6, s.a]]); }
+    dress('posterColumn', [[-55.4, 27.6, 0], [-52.6, -14.6, 0], [-33.2, -9.8, 0]], { pad: 0.25 });
+    dress('newsBench', [[-38.8, -15.8, 0], [-51.6, -5.2, 1.3]]);
+    // the harbour: a bench facing the water, the nets drying by the shed, the morning's catch on ice
+    dress('newsBench', [[-103.6, 46.8, -Math.PI / 2], [-96.4, 44.6, -Math.PI / 2]]);   // (not beside the quay's own bench)
+    dress('netFrame', [[-115.6, 55.4, Math.PI / 2], [-111.2, 55.8, 0], [-104.6, 50.2, Math.PI / 2], [-100.6, 47.2, 0]], { minH: 1.5 });
+    dress('fishIce', [[-111.6, 47.6, 0], [-109.8, 54.6, 0], [-116.2, 51.6, Math.PI / 2]], { minH: 1.5 });   // (not on the shed's doorstep)
+    W.dress139 = d139;
+  }
 
   for (const k of kits.values()) k.flush();
   // (PERF-2: then across the kits' cells, the colours, roughness and textures of one kind folded together — merge.js
