@@ -11,6 +11,7 @@ import { storyDefs, dressStoryLife } from '../storylife.js';
 import { isleDefs, islesKey, dressIsle, ISLE_PEOPLE } from '../islandlife.js';
 import { portPhase } from '../roomlife.js';
 import '../text/storylife.js';
+const TALK613 = typeof location === 'undefined' || !/[?&]talk613=old\b/.test(location.search);   // (TALK-613: a resident's talk starts with the town's news when it changes)
 
 export const EVAC_STAY = new Set(['maro', 'tilde', 'zed', 'felix']);   // (NPCS-179: Zed with his basket, Felix offering his boat)
 // (DESERT-BAR: Citadel's evacuation empties Citadel's streets, not Kesh's: Safi, Tamu and Bashir keep their rounds on
@@ -115,10 +116,13 @@ export class Citizens extends ChapterBase {
     if (npc.phaseKey && has(`rs_${id}_${npc.phaseKey}`)) keys.push(`rs_${id}_${npc.phaseKey}`);   // (WC-3: the area's state: Lhar or the monastery, at work or packing)
     if (evac && has(`rs_${id}_evac`)) keys.push(`rs_${id}_evac`);
     if (home && has(`rs_${id}_home`)) keys.push(`rs_${id}_home`);
-    if (busy && has(`rs_${id}_work`)) keys.push(`rs_${id}_work`);
+    // (TALK-613: the town's news before the work's line: with the water back, a resident busy at a stop said its work line first)
+    if (!TALK613 && busy && has(`rs_${id}_work`)) keys.push(`rs_${id}_work`);
     if (dry && has(`rs_${id}_dry`)) keys.push(`rs_${id}_dry`);
     if (gone && has(`rs_${id}_gone`)) keys.push(`rs_${id}_gone`);
     if (hot && has(`rs_${id}_hot`)) keys.push(`rs_${id}_hot`);
+    if (TALK613 && busy && has(`rs_${id}_work`)) keys.push(`rs_${id}_work`);
+    keys.news = (kp ? 'k' + kp : '') + (npc.phaseKey || '') + (evac ? 'e' : '') + (home ? 'h' : '') + (dry ? 'd' : '') + (gone ? 'g' : '') + (hot ? 'w' : '');
     // (INTERIOR-LIFE: the spaceports' people: `_g0…` while passenger flights are grounded, chapters 1–3; `_f0…` once they run.
     //  WC-4: `_e0…` in the evacuation, `_c0…` in chapter 9, `_a0…` in chapter 10 and the epilogue; one who has none of
     //  that state's lines says the flying ones)
@@ -132,6 +136,11 @@ export class Citizens extends ChapterBase {
     if (!npc.ambient || npc.held) return false;   // (a resident a chapter is holding is the chapter's to speak for)
     const keys = this.linesFor(npc);
     if (!keys.length) return false;
+    // TALK-613 (the user, 7.12: "after the water comes back, the people you talk to by the well should talk about it, not
+    //  about something else"): each resident's count of talks went on across the town's change, so the first talk after
+    //  the water came back landed on a numbered line of its round. When the town's news changes (the water back, Vesk
+    //  gone, the evacuation …) the count starts again: the news first. `?talk613=old` as before
+    if (TALK613 && npc.talkNews !== keys.news) { npc.talkNews = keys.news; npc.talkN = -1; }
     const n = (npc.talkN = (npc.talkN ?? -1) + 1);
     npc.engage();
     this.chain([[npc.def.id, keys[n % keys.length]]], () => npc.release());
