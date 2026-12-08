@@ -65,3 +65,74 @@ between its wall ends, and NATURE-142's agent baselined three more as known: des
 -122.21), hamalayi (4287.2, -22.91).
 
 Not yet done: every door tried in the game; rooms with nothing in them; the wedges fixed.
+
+## DOORS-613 (built)
+
+Every row of "Doors that say nothing" now has a prompt and one line, behind `?doors613=old` (as before, exactly).
+No story is decided: a line says the thing is shut and, where the game already says why, why. No collider, geometry
+or flag was added; old saves are untouched.
+
+How: the builder marks the spot beside the code that draws the door, `quiet613(R, id, x, z, y, { look, r })`
+(`src/game/doors613.js`, the list `R.quiet613`; not `R.shutDoors`, which three placement modules seed from).
+`story/prologue.js` `baseInteractables` offers each mark as kind `'shut'` with its id unless a live door or exit of
+the room stands within 2.2 m (so a door the story opens later takes over by itself); the `'shut'` case says
+`w_door_<id>` (`text/world.js`, Hebrew in `text/he/world.js`). `look: true` is a sealed opening: the prompt is
+"Inspect" and no lock rattles.
+
+| # | id | Room | Line |
+|---|---|---|---|
+| D1 | `bl_row` (6: the row less Mags's and Dunn's) | `bl_arches` | Somebody's house. The door is shut. |
+| D1 | `bl_terrace` | `bl_arches` | An old house, narrow and tall. Shut. |
+| D1 | `bl_plaza` (until the story opens `toCradles`) | `bl_arches` | The house facing the bell. Shut. |
+| D1 | `bl_splitter` | `bl_gardens` | The splitter house. Shut. |
+| D1 | `bl_hut` (the quay hut's own door; not in the survey) | `ballastra` | A small hut on the quay. Its door is shut. |
+| D1 | Tessa's shed while locked, the chalk already read (`story/ballastra.js` `bl_sign613`) | `ballastra` | the existing `bl_sign` chalk again |
+| D2 | `st_control`, `st_office` (read live from `W.station`; only where no chapter door stands there) | Citadel | The station's control room. Locked. / The Sunbridge Project's office. Locked. |
+| D3 | `e202_bulkhead` (look) | `esmerbase` | A bulkhead in the wall, welded shut all round. |
+| D4 | `w_door_c3_core` from `chapter3.js` `canExit` (once a refusal: `main.js` `exitRefused`) | `c3sendell` | The door to the core stays shut. |
+| D5 | `tralu_gate` | `tralucave` | A barred gate in the rock. Rusted shut. |
+| D6 | `asylum_breach` (look; agrees with `hs_foreman`, `hs_plaque2` and the drawn sign) | `asylum` | Where the Project's diggers broke in. Rubble, a cable, and their sign: 'Survey cut 3. Keep out.' |
+| D7 | `otrbar_back` | `otrbar` | The back door. Staff only. |
+| D7 | `p68_envoy_door` | `p68_embassy` | The embassy's office. Shut. |
+| D8 | a region's shut door passes its `id` | regions | no text added: "Locked." as before until a `w_door_<id>` is written |
+
+Skipped: the upper-storey doors of Ballastra's houses (not reachable); Mags's, Dunn's, Oren's, the pump room's and the
+kiln's doors (live). D4 can seldom be seen: the chamber's arrival scene sets `c3_sendell` before a player reaches the
+door, and the line is held while the arch is growing shut.
+
+The lines are narration (`g.say('', …)`), exempt from dubbing as the older `w_door_*` lines are
+(`tools/voices/dub-lines.json`: the exemption's pattern now takes ids with digits and underscores).
+
+Check: `SERVE=1 node tests/doors613.mjs` (each mark tried from a free spot of floor before it in its room; then the
+same spots with `?doors613=old`). Automated runtime only (SwiftShader); nobody has looked at or played these doors.
+
+## "Not clear what to do": the campaign's objectives, chapter by chapter (8.12; code read only)
+
+The story code gives a concrete objective and a gold star at almost every step; the player rarely sees them.
+- **The HUD (the main cause, V):** the on-screen panel shows only the headline, for 5 s (`hud.js:71,404-414`), and comes
+  back only when the headline changes, not a sub-step; the sub-steps are in the pause menu and the Holomap only. The
+  default HUD (`hud: 'lba'`, `main.js:410`) hides the minimap (`css/style.css:296`), so the stars are unseen unless the
+  Holomap is opened. A nudge fires once a session after 30-120 s near the spot. **A design decision (HINTS-LESS): the user's.**
+- **Headlines that do not say the next action (V), each with a proposed line:**
+
+| # | Chapter, state | Seen | Proposed |
+|---|---|---|---|
+| O1 | Evacuation, `c8_home` | "Get the town to safety" (five tasks hidden) | "Open the shelters: start by asking Gilbert about the tunnels", then each open step |
+| O2 | Zeelich, `zt_v` | "Find Irsa's pump works (ask at the dock)", no star on purpose (`chapter2.js:743`) | "Ask Brel the docker at the bridge where Irsa's pump works are", a star on Brel |
+| O3 | Zeelich, `zt_kell`/`zt_hook` | "The water cart is stuck on the cistern lift" (a statement) | "Free the water cart: hook its chain from the lift's upper landing" |
+| O4 | Dig, `c4_started` | "Find the professor…", the star on Mother Tarra | "Ask Mother Tarra in Kesh about the sacked professor" |
+| O5 | Dig, the lightning step | a two-island errand in sub-steps; the tent "(Citadel, by the ferry)" (`text/spells613.js:28`) against Hougo's "Citadel's north plateau" (`:22`, `wizards.js:2`) | name the next place; make the two agree |
+| O6 | Network, `c10_started` | "Set Baldino's relays at the five stations (n/5)" | name the nearest station left |
+| O7 | Zeelich, `c2_plan` | "Collect the parts for the override key"; Oku's permission and the plan unmentioned, no star on the mill | "Get the code cylinder (and your plan) from the depot locker, then show Oku the plan" |
+| O8 | Ballastra, before `bl_n2` | the bypass needs a blow; the nudge never names Aggressive | "The bypass wheel is rusted solid. Switch to Aggressive and kick it." |
+| O9 | Council, `cn_kell` | generic "Find the master plans…"; `cn_obj_door`, `cn_obj_cab` exist in `text/cnline.js:40-41` and are never used (`cnline.js:96` returns null) | return them |
+| O10 | Well, `wellSeen` / `pr_lidStuck` | "Climb down the well"; the key, the rope and the kick are sub-steps | "Get the lid key from Mira and a rope from Xil"; "Kick it open: Aggressive mode, then Action by the lid" |
+| O11 | Dig, `c4_ilka` | the sandstorm only in a sub-step | "Slip into the research post during a sandstorm for Ilka's notebook" |
+| O12 | Pass, the winch | the green rule only after the gauge is read | "Watch the gauge by the winch; crank only when it shows green" |
+| O13 | Shell and Core | `chapter3.js` has no `markers()`: no stars; "Find the bore's machinery", "Go deeper" | markers on the room doors; a concrete place in each line |
+
+Also: Steam `c5_vent` "Go back to Kesh" (the star on Tarra, unnamed); Throttle and Council: no star inside the rooms;
+Network at 5/5: the line names Baldino, the star is on the joint; each chapter's objective is empty while its opening
+talk plays. Side quests with weak direction: the Quiet Channel (`qc_j_tol`, `qc_j_matto`), Missing Deliveries
+(`w7m_j_labels`), the Francos' dig (`fr_j_hook`), the keys and clover boxes (no journal). Every chapter ends in an
+automatic transition with its own opening lines (traced for six, inferred for Dig, Pass, Observatory, Evacuation, Council).
