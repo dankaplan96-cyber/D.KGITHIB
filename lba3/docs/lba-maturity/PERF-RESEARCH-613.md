@@ -212,7 +212,7 @@ was also tried and was worse (387k on the square); it is not in.
 
 **The look.** The cache and a whole build already differed by a few shadow-edge pixels before this change (the texel
 lattice); the change keeps that within the same size: 2, 2, 3 differing pixels of 57,600 at Otringal (before 2, 2, 0),
-98, 98, 30 at Citadel (before 91, 68, 35). Picture sheet: `docs/lba-maturity/perf613-shadow-sheet.jpg`.
+98, 98, 30 at Citadel (before 91, 68, 35). Picture sheet: `captures/perf613/sheet.jpg` (`tools/perf613-sheet.mjs`, `tools/perf613-sheet.py`; the same frame of the same walk, and the pixels that differ).
 
 **What is left of it.** 141k is one tree batch: a batch is drawn whole. Splitting a batch's draw across slices is
 possible (a `BatchedMesh` can show a part of its instances) and is the next step if the laptop still shows rebuild

@@ -23,4 +23,5 @@ check('the table has the percentiles and the late frames', /late/.test(head) && 
 check('the A/B lines are in the report', /shadow slices as before/.test(r.text) && /no shadows/.test(r.text));
 check('the preset and the switch are back as they were', r.q1 === r.q0 && r.s1 === r.s0 && !r.running, `${r.q0} → ${r.q1}, ${r.s0} → ${r.s1}`);
 check('no page error', !errors.length, errors.slice(0, 2).join(' | '));
-await done(browser);
+await browser.close();
+process.exit(done() ? 1 : 0);
