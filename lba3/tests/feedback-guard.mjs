@@ -490,6 +490,10 @@ const cOpen = () => ev(async () => {
   G.say = (n, t, ...r) => { said.push(Array.isArray(t) ? t.join(' ') : String(t)); return s0(n, t, ...r); };
   try {
     P.settle();
+    // (a scene the loaded chapter starts a frame later (chapter 16's fixture resumes its fight on the first frame of play,
+    //  chapter3.js resumeFight) is played out first: whether that frame came before this check or inside it depended on
+    //  the chapters run before on the page, and inside it the fight's lines were taken for the opening, unmarked)
+    for (let k = 0; k < 200; k++) { G.step(0.05); if (G.state === 'dialog') P.settle(); if (G.state === 'play' && !G.trans && !G.cutscene && !G.cine && !G.scene323?.live && !S.cur?.resumeFight && k > 10) break; }
     G.flags.chapter = j; G.flags.chapterKey = S.chapters[j].key;
     G.step(0.05);
     const pre = { live: !!G.scene323?.live, why: G.scene323?.why || '', state: G.state, trans: !!G.trans, cutscene: !!G.cutscene, cine: !!G.cine, log: (G.scene323?.log || []).slice(-3) };
