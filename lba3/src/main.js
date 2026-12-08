@@ -28,7 +28,7 @@ import { prefetchTitleMusic, MOODS } from './engine/music.js';
 import { driveMouth, setVoiceMode } from './engine/voice.js';
 import { Perf, gpuQuality, oldGpuQuality, integratedGpu, startupMark, startupReport } from './engine/perf.js';
 import { Bench } from './engine/bench.js';
-import { arm613 } from './engine/perf613run.js';   // (PERF-RESEARCH-613: `?perf613run` starts the laptop's benchmark run once a game is in play)
+import { arm613, save613, PERF613MENU } from './engine/perf613run.js';   // (PERF-RESEARCH-613: `?perf613run` starts the laptop's benchmark run once a game is in play)
 import { FitWatch } from './engine/autofit.js';
 import { AutoApply } from './engine/autoapply.js';
 import { gpuHint297 } from './game/gpuhint297.js';   // (GPUHINT-297: the once-per-GPU note on built-in graphics)
@@ -2472,6 +2472,7 @@ class Game {
       case 'benchset':
         if (this.cine || !this.hero || this.state === 'title' || !this.menuStack?.some((m) => m.id === 'pause')) { this.hud.toast('bench_need_game'); break; }   // (a game going: Settings opened from the pause menu)
         this.hideScreens();
+        if (PERF613MENU) { this.bench.run613({ quality: 'balanced' }).then((text) => { if (!text) return; $('#bench-out').value = text; this.showScreen('benchres'); this.setState('pause'); save613(text); }); break; }   // (PERF613MENU: the laptop run, its file in Downloads)
         this.bench.run(MENU_QUALITIES).then((text) => { if (!text) return; $('#bench-out').value = text; this.showScreen('benchres'); this.setState('pause'); });
         break;
       case 'benchcopy': navigator.clipboard?.writeText($('#bench-out').value).then(() => this.hud.toast('bench_copied'), () => {}); break;
@@ -2758,7 +2759,7 @@ class Game {
       shake: () => t('set_h_shake'),
       padRumble: () => t('set_h_rumble'),   // (ORDER-90)
       keys: () => t('set_h_keys'),
-      bench: () => t('set_h_bench'),
+      bench: () => t(PERF613MENU ? 'set_h_bench613' : 'set_h_bench'),
       // (CONTROLS-157: each device's own rows)
       kbCamSens: () => t('set_h_kbsens', { l: L('camL'), r: L('camR') }), kbInvert: () => t('set_h_kbinv'),
       padCamSens: () => t('set_h_padsens'), padInvert: () => t('set_h_padinv'), padDead: () => t('set_h_dead'),
