@@ -515,10 +515,18 @@ export const STEP_ACTS = new Set(['tinker', 'potting', 'search', 'kneelWork', 's
 // of — a Grobo's 0.62, a Rabbibunny's 0.4 — which is some 0.17 m wider than the body).
 // Kneeling, the knees are 0.4 m before the hips and the hands work just past them: its knees come up to what is drawn
 // (a sledge's runner, a bed's kerb), its middle still outside the thing's collider.
+// BELLY-613 (the cloud's task 5, 8.12; tests/work-step.mjs): CHARS-175 made the Grobos 1.22 of the shared skeleton, a
+// contact circle of 0.79 m; the belly's berth off what is drawn grew with it to 0.62 m, and from there a Grobo's arms no
+// longer reached a cart's bed over its wheel or a bench's top: Bodo stood idle at Lhar's hand cart, "out of reach". The
+// circle is the body's width across the shoulders; its depth before the hips is less. The berth is capped at 0.44 m
+// (found by trying: 0.54 does not reach, 0.44 and 0.34 do; his hands on the load within 1 cm, outside every collider).
+// `?belly613=old`: no cap.
+export const BELLY613 = typeof location === 'undefined' || !/[?&]belly613=old\b/.test(location.search);
+const BELLY_MAX = BELLY613 ? 0.44 : Infinity;
 export function workStep(g, x, z, a, anim, { y = null, ok = null, max = 1.0, girth = 0.45, scale = 1 } = {}) {
   if (!STEP_ACTS.has(anim)) return null;
   const sc = Math.min(1, Math.max(0.6, scale)), kneel = anim === 'kneelWork', r = kneel ? 0.1 : 0.3 * sc;
-  return workSpot(g, x, z, a, anim, { y, max, r, ok, way: true, stand: r + 0.04, belly: kneel ? 0.42 * sc : Math.max(0.2, girth - (globalThis.__BM ?? 0.17)), low: kneel });
+  return workSpot(g, x, z, a, anim, { y, max, r, ok, way: true, stand: r + 0.04, belly: kneel ? 0.42 * sc : Math.min(BELLY_MAX, Math.max(0.2, girth - 0.17)), low: kneel });
 }
 
 // A knock's last step up to its door (walkers.js knockTick; tests/no-air.mjs): an arm's length from the door's collider
