@@ -451,3 +451,11 @@ replaced.
 a small gain; it is in because the picture is the same.
 
 Test: `SERVE=1 node tests/perf613-na.mjs`.
+
+**Suites after the change.** `perf613-shadow`, `perf613-settle`, `perf613-run`, `perf613-load`, `perf613-na`: PASS.
+`feedback-guard` over chapters 1–16: 163 of 165; the two that failed (chapter 7 WALK, chapter 10 TALKVIEW) are the
+same two that failed once before this change, and each passes when run alone, with the change on and with it off.
+`draws-up-top` (High) fails its fixed ceilings, with the change and without it: plateau 504 with, 522 without
+(ceiling 472 + 2), depot 533 / 553, station 518.5 / 537.5, street 328.5 / 341.5, lane 303 / 317. The counts rose
+with the integration branch merged in, not with this change, which takes 13 to 20 off each. Not fixed here: it is
+that branch's content, and its ceilings to restate.
