@@ -95,3 +95,14 @@ their clothes and earrings, or the headscarf.
 
 **Checks:** `tests/face-attach.mjs` ONLY= the nine (with baldino and nara): **PASS** (F1-F5). Not run: the suites, the
 game in Zeelich (no measurements).
+
+## Where they stand today, and a recommendation (the cloud's task 3, 8.12; for the user's decision)
+
+`ztri1` and `ztri2` are worn (ztri1: lf_ossel, johnny, ce_steward, ld_crane; ztri2: zo_singer, ot_tanek, ow_mason, counted
+in `src/game` on 8.12). `ztri3`-`ztri9` and PEOPLES-144's `ztri10` stand in no place and have no `loadPolys` call.
+
+Recommendation: as PEOPLES-144's: first as unnamed passers-by where Sups walk (Zeelich's streets and terminal, Otringal:
+ztri3, ztri4, ztri7, ztri8, ztri10; the children ztri6 and ztri9 near the schools and squares; the elder ztri5 on a
+bench), which needs their `loadPolys` call with those areas and no text. Re-dressing the seven residents above is the
+user's call: of them only ow_mason (→ ztri7, a worker in overalls) and ce_steward (→ ztri8, a merchant's robe) read as an
+obvious fit by their trade; neither was changed.
