@@ -52,6 +52,7 @@ import { SKY261 } from './engine/sky261.js';
 import { Input, applyBindings, setKeyScheme, keyFor, keyLabel, REBINDABLE, applyPadBindings, padButtonOf, padDefaultOf, padInfo, padName, PAD_BTN, PAD_REBINDABLE } from './engine/input.js';
 import './game/text/controls90.js';   // (ORDER-90: connecting a pad, its rebinding, its test strip)
 import { CameraRig, TALK266, TALKCUT613 } from './engine/camera.js';
+const BUBBLE613_OLD = typeof location !== 'undefined' && /[?&]bubble613=old\b/.test(location.search);
 import { lerp, angleDiff, dampAngle } from './engine/math.js';
 import { buildWorldSteps, POI, QUAY, rocksOutOfMasonry } from './game/world.js';
 import { streetDist } from './game/town.js';
@@ -3668,7 +3669,7 @@ class Game {
 
   updateBubble() {
     const s = this.speaker;
-    this.bubble.visible = !!s && this.state === 'dialog';
+    this.bubble.visible = BUBBLE613_OLD && !!s && this.state === 'dialog';   // (BUBBLE613, the user 8.12: "the arrows are unneeded": the speaker's white arrow is gone; ?bubble613=old)
     if (!this.bubble.visible) return;
     const top = s.pos.y + (s.rig.height || 2.0) * (s.rig.root.scale.y || 1);
     if (this.bubble.__col !== this.speakerColor) { this.bubble.__col = this.speakerColor; this.bubble.material.color.set(this.speakerColor || '#ffffff'); }
