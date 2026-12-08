@@ -17,7 +17,7 @@ const { check, done } = checker();
 const { browser, context, page } = await launch({ width: 960, height: 540 });
 const ev = (f, a) => page.evaluate(f, a);
 const iso = (s) => console.log('ISO  ' + s);
-await open(page, '?nocine'); await menu(page, 'new');
+await open(page, '?nocine' + (process.env.QS || '')); await menu(page, 'new');
 
 const install = () => ev(async () => {
   const IL = await import('/src/game/islandlife.js'), RG = await import('/src/game/regions.js');
