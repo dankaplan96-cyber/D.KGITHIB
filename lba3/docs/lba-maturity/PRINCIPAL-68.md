@@ -399,3 +399,327 @@ Citadel's three streets by day and night for comparison), `sheet-small.jpg` (six
 - The houses other than the tavern, the Library, the locksmith and the embassy are still shells.
 - The tank traps are the blockout's iron crosses with soil and shrubs added.
 - The kits' glass has no emission of its own: the glow is the added flame.
+
+## Stage 3: people, the lawns, the west pier (7.12.2026)
+The plan's stage 3 (the user approved stages 2–3), on top of stages 1–2. Still behind `?principal68=1` (off by
+default); `&p68s3=old` leaves the island exactly as stage 2 built it. No flags, no saves, no puzzles and no story beats
+were added: a resident's round starts over after a load, as Citadel's. Evidence: automated runtime only (SwiftShader).
+Nobody played it.
+
+**Code (all in the island's own files):** `src/game/principal68s3.js` (new: the people, the lawns, the pier),
+`principal68s3cols.js` (new: the colliders and spots of PROPS-138's and DRESS-139's Citadel kits, written by
+`tools/p68-s3-cols.mjs`), the switch `P68S3` and three hooks in `principal68.js`, the placer's extra kits and one hook
+in `principal68s2.js`, the names and lines in `text/principal68.js` and `text/he/principal68.js`.
+
+**People** (Twinsun's peoples only: Quetches, Rabbibunnies, Grobos, Spheros; no look was changed or made heavier):
+- **The three made for the island.** Captain Corvel (the ferry's captain) walks between the quay at the ferry's pier,
+  the harbour office's door (he goes in), the Sunbridge board and the quay's edge. Edrin (Brannoc's apprentice) is on the
+  island **from chapter 11**: the locksmith's door (he goes in), the square's dry tap, a look at the tavern. Pember keeps
+  the tavern: he stands behind his bar (stage 2's `keeper` spot) and does not walk.
+- **On the quay.** Dessa at the fish stall (ORDER-144's market woman), Hob the net mender (the net rack, the moored
+  boat, his door in the harbour front), Ottoline, the Project's clerk, counting crates (ORDER-144's official), and Nico,
+  a boy who runs the quay's length (ORDER-144's boy).
+- **In the town.** Berta carries a basket from her door to the washing line behind the harbour front and the tub
+  (ORDER-144's farmer's wife); Burl and Alder stand at the table outside the tavern (Burl goes in at its door); Granny
+  Isolt goes between the old well, her kitchen garden and the bench, and Pip plays at the well (ORDER-144's Sphero
+  woman and boy).
+- **The Library's gardens and the old grounds.** Olwen reads by the pond, tends a bed and goes in at the Library's door;
+  Posy is at the pond (ORDER-144's Sphero woman and Rabbibunny girl). Anselm and Lune work the crop rows and the tank
+  traps' planters (Lune: ORDER-144); Milo keeps the market stall.
+- Sixteen on rounds and Pember: 17. Nine of them are ORDER-144's women and children (`characters.js` V144), fetched with
+  the island only (`loadPolys`), never at the game's start (the test's section A).
+- **A line each** (Corvel, Edrin and Pember two), in English and Hebrew: 20 lines and 17 names. Spoken to, a resident
+  stops, says it and goes on (the residents' own talk, `story/citizens.js`).
+- **How they are registered.** `story/p68.js` and `story/citizens.js` are not this work's files, so nothing was edited
+  there. When the island is built and the game is up, `principal68s3.js` wraps three methods of the island's own story
+  module **on the instance** (`game.story.p68`: `npcDefs` gains the residents' definitions, `place` and `talkFirst` gain
+  Pember), fetches the models and calls `game.addActors()`. The residents are ordinary story residents after that
+  (`ambient`, `story`, `area: 'p68'`): `Citizens` places them, speaks for them and puts them to sleep off the island.
+  Their stops are snapped to walkable ground when the definitions are made.
+
+**The lawns** (kept open; nothing stands on a path):
+- **Stepping stones** from doors to the streets: the west green to the paved street; the lower town's houses to the
+  quay; the east lawn's houses to the street; on the upper terrace from the paved path past the bench to three doors.
+  A slab is left out where a path, a tree or anything else already is.
+- **Four kitchen gardens** behind low fences (two rails, 0.98 m, a gate gap): by the well, in the lower town, on the east
+  lawn, on the upper terrace. Three dug rows of crops each.
+- **Two back yards** behind the harbour front's rows (a low fence, a gate gap): tubs, milk cans, brooms, flower buckets.
+- **The west green:** PROPS-138's well (its water, its roof), the cart bench, a low hedge behind it, pots.
+- **Low hedges** (0.85 m: seen over) behind the well's bench, behind the tavern's table, behind the terrace's bench.
+- **The tavern's corner:** the day's board by the door, a second table (DRESS-139's café table), fruit crates.
+- **The upper terrace:** kit 126's bench before a hedge, pots, a garden. **The market corner:** the news bench, flower
+  buckets, fruit crates, milk cans.
+- Kit pieces placed: 33 (kit 122: 1, kit 126: 2, PROPS-138: 10, DRESS-139: 20). PROPS-138's `fencePost` is 2.27 m tall,
+  so the low fences are built by hand in stage 1's plank materials.
+- Each piece and each garden is placed only where nothing stands and no path runs (`clear`, `offPath`); one refused is
+  listed in `R.p68s3.warn`. The list is empty (the test's section C).
+
+**The west landing's pier** (it was one floating plank, 0.77 m over the sand at its shore end: more than Twinsen steps
+up, so it could not be walked onto):
+- A deck of planks on two stringers, four pairs of posts down into the sea floor with a cross beam and a brace each.
+- A head across the end (3.4 × 5.2 m): corner posts, two of PROPS-138's bitts, a ladder to the water, a rowing boat.
+- Two broad treads from the sand up to the deck. The deck keeps its collider; the head and the treads have theirs.
+- By input he now walks from the sand to the head's end (the test's section F).
+
+**Cost** (Balanced, 1280×720, `tools/p68-s3-shots.mjs`; the same method as stages 1–2's):
+
+| Viewpoint | Stage 2 draws | Stage 3 draws | Stage 2 triangles | Stage 3 triangles |
+|---|---|---|---|---|
+| Overview from the south | 200 | 235 | 759k | 847k |
+| The quay by the ferry pier | 183 | 217 | 727k | 809k |
+| The tavern's corner | 188 | 211 | 723k | 782k |
+| The west green | 125 | 141 | 388k | 441k |
+| The upper terrace | 124 | 136 | 570k | 600k |
+| The west pier | 29 | 31 | 113k | 129k |
+| The tavern, inside | 25 | 27 | 26k | 30k |
+
+- Over the 17 fixed viewpoints: 27–235 draws by day (stage 2: 25–200), 27–237 by night (25–202); 30k–847k triangles
+  (26k–759k). **Citadel in the same run: the square 276 draws and 1.02M triangles, Twinsen's street 390 and 1.35M, the
+  harbour 373 and 1.34M** (night: 279, 391, 373). The island stays under Citadel's square at every viewpoint.
+- What the difference is: the residents in view (about two draws each), the well's water (one), and the pieces'
+  triangles in the merged meshes. The hand-built parts and the kit pieces add no draw of their own.
+- `&p68s3=old`: the overview has stage 2's own numbers (200 draws, 759,361 triangles: the same as
+  `captures/p68-s12/after/stats.json`).
+
+**Checks** (automated runtime only, SwiftShader):
+- `SERVE=1 node tests/p68-s3.mjs`: 21 checks PASS. Without the switch: no resident, none of their models fetched.
+  `&p68s3=old`: stage 2 (no residents, no stage 3 object, the plank only). With it: no placement warning; 16 residents
+  and Pember in the cast; every stop on walkable ground; in two and a half minutes every resident went on to another
+  stop, none was rescued, none in the sea; Edrin absent on a save of chapter 9 and on his round on a save of chapter 14;
+  names and lines in both languages; the fish seller and Pember spoken to; the pier walked by input; four walk lines
+  walked by input (quay → tavern → Library, the west green, the upper terrace).
+- `tests/stuck-sweep.mjs` ONLY=p68 with the switch: 0 trapped, 0 new notches, PASS (after two wedges were cleared: milk cans
+  in a yard's corner, crates by the market stall). `tests/path-ends.mjs` and `tests/bank-face.mjs` ONLY=p68: PASS.
+  `tools/p68-stage1-doors.mjs` (four doors, the pier) and `tools/p68-s12-gate.mjs`: PASS.
+- `tests/module-parse.mjs`, `tests/dialogue-check.mjs` (Hebrew 100 %): PASS. Default game: `tests/feedback-guard.mjs`
+  CHAPTERS=8,10,11: 37 checks PASS.
+- After the last small move (the market's fruit crates to the flower buckets' side, a yard's flower buckets 1.1 m off
+  the wall) all three were run again: `tests/p68-s3.mjs` 21 PASS (the run before it: 20 PASS, 1 FAIL, the crates refused
+  by the soil path's edge); the stuck sweep ONLY=p68: 0 trapped, 0 new notches, PASS; the pictures 07 and 11 retaken by
+  day and by night and the sheet rebuilt.
+
+**Pictures:** `captures/p68-s3/sheet.jpg` (18 viewpoints: before | after by day, before | after by night, and Citadel's
+three by day and night), `sheet-small.jpg` (six, before | after), the single shots in
+`captures/p68-s3/{before,after,before-night,after-night}/` with `stats.json`. Made by `tools/p68-s3-shots.mjs` and
+`tools/p68-s3-sheet.py`. The pictures are taken after 45 s of the game, so the residents are where their rounds had
+them; before and after are the same cameras.
+
+**Left, and known:**
+- Nobody sits: the residents stand by the benches and tables (a seat needs the kit benches' seat shapes).
+- The residents have no day and night of their own: the same rounds at night.
+- In chapter 8 (the refuge) the residents keep their rounds and say the same lines; nobody mentions the families.
+- The ordinary houses are still shells: a resident who "goes in" at a door is hidden for a while, as on Citadel.
+- The hedges are plain clipped blocks; the stepping stones use the houses' stone.
+- Not run: frame time on real hardware; Low or `?visual=1997` on the island.
+
+**Requests** (for the coordinator and the local agent; nothing here is needed for the stage to work):
+- **`story/p68.js` (the coordinator):** the residents join by wrapping `game.story.p68` at run time, because that file is
+  not this work's. If that is unwanted, one import there (`npcDefs`, `place`, `talkFirst` asking `principal68s3.js`)
+  replaces the wrapping; say so and the island's side will export it.
+- **To the local agent:** a low picket fence post (about 1 m) and a hedge segment for PROPS-138's Citadel kit would
+  replace the hand-built fences and hedges; seat shapes on kit 126's `bench` and PROPS-138's `cartBench` would let the
+  residents sit. No new look is needed for the people.
+
+## Stage 4: the lawns filled (7.12.2026)
+
+The user, 7.12, after stage 3: "the island looks completely empty and boring". Looked at again from stage 3's own
+pictures, that was fair: the inland ground outside the terraces (most of the island, level at 1 m) was drawn half sand
+and carried nothing, and the lawns on the terraces were flat green between a few props. Stage 4 is in
+`src/game/principal68s4.js`, behind `?principal68=1` with stage 3; `&p68s4=old` is stage 3 exactly.
+
+- **The ground** (`principal68.js` colorFn/splatFn): the inland ground is lawn; the sand is the beach ring below it.
+- **Ground cover:** about 2,500 tufts of grass, 4,150 flowers in drifts, 239 bushes (some in bloom), 76 boulders (lawns
+  and beaches), 101 trees in groves. Patches by noise, not an even sprinkle. Nothing on a path, at a door's approach,
+  within reach of a resident's stop, on the quay's paving or inside FunFrock's compound (only grass grows there).
+- **Places:** a windmill on the west lawn (its sails turn), a bandstand on the east lawn (its deck is walked onto), a
+  swing on the west green, 7 haystacks, a scarecrow in the crops, 4 beehives, wood piles by 5 houses, 4 signposts, 7
+  benches, bunting on poles over the street from the quay (4 lines) and by the tavern, 7 boats drawn up on the beaches
+  with net racks, 5 sailing boats offshore.
+- **Life:** two flocks of gulls (the quay, the west pier; Citadel's `gulls.js`, read only), 18 butterflies over the
+  flower drifts.
+
+**Cost** (Balanced, 1280x720, the same viewpoints; draws / triangles): the worst views are the overview 258 / 1.20M
+(stage 3: 235 / 846k), the street from the quay 248 / 1.18M (228 / 841k), the quay 240 / 1.14M (217 / 808k). Citadel
+in the same run: the square 276 / 1.02M, Twinsen's street 390 / 1.35M, the harbour 375 / 1.34M. So the draws stay under
+Citadel's square; the triangles are over the square's and under its streets'. The fixed things join stage 1's merge
+(flowers and tufts cast no shadow: a bucket of their own); what moves adds 6 draws (sails 1, gulls 4, butterflies 1).
+Trees are the coarse variant (978 triangles, not 6,776); the flower is 19 triangles, a boulder 80.
+
+**Checks (automated runtime only, SwiftShader; nobody played):**
+- `SERVE=1 node tests/p68-s4.mjs`: 11 PASS (`&p68s4=old` is stage 3; no placement warning; counts; sails turn;
+  butterflies move; two flocks; the bandstand's deck walked onto by input).
+- `SERVE=1 node tests/p68-s3.mjs` over the filled island: 21 PASS (the residents' rounds, the four walk lines).
+- `tests/stuck-sweep.mjs` ONLY=p68 with the switch: 0 trapped, 0 new notches, PASS. `tests/module-parse.mjs`: PASS.
+- Not run again for stage 4: `path-ends`, `bank-face`, the doors and gate tools, `feedback-guard` (the default game
+  does not load this file's content: the switch is off).
+
+**Pictures:** `captures/p68-s4/sheet.jpg` (17 viewpoints: before | after by day | after by night, Citadel's three),
+`sheet-small.jpg` (six, before | after); tools `tools/p68-s3-shots.mjs` (five viewpoints added), `tools/p68-s4-sheet.py`,
+`tools/p68-s4-probe.mjs`.
+
+**Left, and known:** the land itself is still flat between the terraces (no rise or hollow in the lowland); the
+bandstand stands close to the embassy's back wall; nothing new to do on the island (this stage is what is seen, not
+quests); the east lawn round the bandstand is thinner than the west meadow.
+
+## Stage 5: things to do, more people, hills, more houses (7.12.2026)
+
+The user, 7.12, after stage 4: "but the world feels empty"; asked what is missing, all four: nothing to do, few
+people and little movement, the land flat and the same, few buildings and details. Stage 5 is in
+`src/game/principal68s5.js`, behind `?principal68=1` with stage 4; `&p68s5=old` is stage 4 exactly.
+
+- **To do:** 37 searchable things (the game's givers: a hop beside one and a bonus pops out, as on Citadel): 10 stacks
+  of crates, the 7 haystacks, 2 beehives (a heart), 9 wood piles, the 7 beached boats, the slab in the stone ring and
+  the chest in the ruined tower (five kashes each). A can shy by the bandstand: four cans, each a target of the magic
+  ball; knocked down, a kash, once (kept with the searched things).
+- **People and movement:** nine more residents on rounds, 25 in all with Pember 26 (Garrick the miller, Old Tolly at
+  his boat, Fenn the fiddler and Maud at the bandstand, Wren at the swing, Sorrel up the lookout, Dunstan of the north
+  farm, Kip at the stones, Hilde of the east houses); a line each, English and Hebrew. 15 hens in three yards (they run
+  from him). Smoke from 13 chimneys.
+- **Land:** three hills on the lowland (`HILLS5`, added in `principal68.js` heightS1): the west hill 4.5 m with a
+  lookout (a bench, a flag, a telescope), the north hill 5 m with a ring of seven standing stones, the east hill 3.5 m
+  with a ruined watch tower. Slopes under 25 degrees: each walked up by input.
+- **Built:** nine more houses (`S5_HOUSES`, in `principal68s1.js`'s list: lit windows, floors, colliders as the rest):
+  three west of the green, four along the east shore path, a farm of two north of the town. 34 pots by the doors, 10
+  lanterns along the shore paths and the old grounds, a second fish stall on the quay.
+
+Two of stage 3's pieces move a little with stage 5 only (a tree of stage 2 stands nearer with the longer house list):
+the east kitchen garden and its flower buckets.
+
+**Cost** (Balanced, 1280x720; draws / triangles): the overview 281 / 1.29M (stage 4: 258 / 1.20M), the street from the
+quay 263 / 1.25M, the quay 259 / 1.21M, the tavern's corner 243 / 1.19M. Citadel in the same run: the square
+276 / 1.02M, Twinsen's street 391 / 1.35M, the harbour 390 / 1.34M. So the overview is now 5 draws over Citadel's
+square and every view is under its streets; triangles are over the square's and under the streets'. Not measured: frame
+time on the user's machine.
+
+**Checks (automated runtime only, SwiftShader; nobody played):**
+- `SERVE=1 node tests/p68-s5.mjs`: 16 PASS (`&p68s5=old` is stage 4; no placement warning in stages 3–5; the hills
+  and houses stand; the three hills walked up by input; a giver gives once; a can goes down and gives once; the nine
+  residents in the cast, named and with lines in both languages, every stop walkable, each reached two stops or more,
+  none rescued; hens and smoke move).
+- `tests/p68-s3.mjs` 21 PASS and `tests/p68-s4.mjs` 11 PASS over stage 5. `tests/stuck-sweep.mjs` ONLY=p68: 0 trapped,
+  0 new notches (one listed 71-degree corner at the market's crates, which were then moved; not swept again after
+  that move). `tests/dialogue-check.mjs`, `tests/module-parse.mjs`: PASS.
+- Not run for stage 5: `path-ends`, `bank-face`, the doors and gate tools, `feedback-guard`.
+
+**Pictures:** `captures/p68-s5/sheet.jpg` (18 viewpoints: before | after by day | after by night, Citadel's three),
+`sheet-small.jpg` (seven, before | after).
+
+**Left, and known:** no quest on the island beyond chapter 8's (the givers and the can shy are small things to do, not
+a story); the hills are mounds, not cliffs or a stream; the residents' lines are one each; the can shy's cans stay down
+until the island is built again; the givers refill as the game's do (a door, a region change).
+
+## Stage 6: the gaps closed, the cost brought down, the finish raised (7.12.2026)
+
+The main session's order ("upgrade the central island"), in four steps; the user: "yes, go on". `src/game/principal68s6.js`;
+`&p68s6=old` leaves the island as stage 5 built it. Evidence: automated runtime only (SwiftShader).
+
+**Step 1, stage 5's gaps.** `tests/stuck-sweep.mjs` on the island: 0 trapped, 0 notches (the market's crate stack had made
+a 71° notch: moved to 49.5, 20.5). path-ends, bank-face, the doors tool and the gate tool PASS; feedback-guard
+CHAPTERS=8,10,11: 37 PASS. `tests/p68-s3.mjs` 21, `p68-s4.mjs` 11, `p68-s5.mjs` 16: all PASS with stage 6 on.
+
+**Step 2, the cost.** Where it went (`tools/p68-s6-profile.mjs`): the island's merged static parts, and the characters
+(about half the triangles of the overview; theirs is the game's, not this file's). What was done, none of it visible:
+
+- the merge's cells: the plain-coloured parts (which carry the triangles) in 64 m cells instead of 96 m, so a view from
+  the ground culls what is behind it; the ground cover (no shadow) in 128 m cells; the textured parts (87 materials, few
+  triangles each) in 256 m cells, so a wide view draws each once (`&p68cell=N`, `&p68light=old|N` to compare);
+- the scattered trees use their coarse variant (as stage 4's groves did), the flowers lose a hidden inner part and the
+  tufts a blade and some height.
+
+As played (`tools/p68-s6-played.mjs`: the game's free orbit, Twinsen standing, eight headings; draw calls min / avg /
+max; k triangles min / avg / max; Balanced, 1280x720; `captures/p68-s6/played-before.json`, `played-after.json`):
+
+| place | before (stage 5) | after |
+|---|---|---|
+| Citadel: the square | — | 188 / 275 / 440; 474 / 721 / 1041 |
+| Citadel: Twinsen's street | — | 123 / 248 / 426; 397 / 765 / 1624 |
+| Citadel: the harbour (the ferry leaves) | — | 151 / 244 / 338; 376 / 665 / 1089 |
+| the island: the ferry's pier (the landing) | 66 / 142 / 229; 346 / 635 / 1015 | 65 / 146 / 237; 193 / 454 / 809 |
+| the island: the quay | 85 / 153 / 226; 459 / 683 / 1013 | 92 / 159 / 232; 259 / 488 / 807 |
+| the island: the street to the town | 133 / 188 / 244; 512 / 751 / 1078 | 148 / 192 / 244; 425 / 595 / 802 |
+| the island: the tavern's corner | 132 / 189 / 241; 494 / 783 / 1068 | 143 / 193 / 238; 369 / 607 / 810 |
+| the island: the west green | 121 / 180 / 253; 358 / 692 / 1053 | 119 / 179 / 256; 319 / 551 / 772 |
+| the island: the upper terrace | 148 / 185 / 234; 569 / 780 / 1024 | 149 / 191 / 239; 493 / 614 / 775 |
+| the island: the Library's gardens | 96 / 160 / 255; 339 / 647 / 1065 | 82 / 149 / 247; 239 / 506 / 873 |
+| the island: the market | 124 / 172 / 256; 512 / 764 / 1064 | 127 / 178 / 250; 298 / 549 / 744 |
+| the island: the east houses | 81 / 147 / 243; 257 / 591 / 1006 | 88 / 150 / 240; 246 / 475 / 812 |
+| the island: the windmill | 84 / 149 / 247; 311 / 592 / 957 | 71 / 140 / 239; 209 / 464 / 834 |
+| the island: the bandstand | 103 / 162 / 237; 294 / 609 / 994 | 113 / 167 / 231; 262 / 488 / 721 |
+| the island: the lookout | 64 / 139 / 243; 205 / 536 / 936 | 77 / 133 / 238; 329 / 490 / 842 |
+
+Every place on the island is now under Citadel's square in both numbers, average and worst heading. From the fixed
+cameras of the pictures (draws / triangles; `captures/p68-s6/before|after/stats.json`):
+
+| view | before | after |
+|---|---|---|
+| 00-overview | 281 / 1291k | 282 / 1071k |
+| 30-approach | 273 / 1157k | 278 / 1024k |
+| 01-quay | 259 / 1213k | 262 / 932k |
+| 22-street-bunting | 263 / 1249k | 267 / 1030k |
+| 03-tavern-corner | 243 / 1188k | 241 / 918k |
+| 08-east-lawn | 215 / 969k | 213 / 816k |
+| 26-west-houses | 173 / 779k | 154 / 616k |
+| 27-east-houses | 134 / 772k | 127 / 569k |
+| 18-windmill | 150 / 712k | 121 / 536k |
+| 31-tide-line | 96 / 518k | 93 / 459k |
+| Citadel: the square (same run) | — | 283 / 1028k |
+
+The overview (a camera above the sea, not reachable in play) stands at the square's draws and 4% over its triangles;
+the order's figure for the square was 276 / 1.02M. **Not measured:** frame time on the user's UHD 620 (SwiftShader's
+says nothing of it), and the game's benchmark (`src/engine/bench.js`, not this agent's file) has no route on the island
+or on the ferry's way: asked of the main session.
+
+**Step 3, the finish** (pictures: `captures/p68-s6/sheet.jpg`, in four parts `sheet-1..4.jpg`, before | after by day |
+after by night, from `tools/p68-s3-shots.mjs` and `tools/p68-s6-sheet.py`):
+
+- the nine new houses stood on bare lawn: each has a stepping-stone path from its door, and a hedge or a fenced garden
+  beside it (placed before the ground cover, which grows round them; a garden only where there is room);
+- the coast: seaweed at the tide line, dune grass, driftwood; the net racks by the beached boats are built here (two
+  poles, lines, a hanging net) in place of the kit's chequered board;
+- the ferry's way in: eight channel buoys (red to one side, green to the other, one instanced draw) and three small
+  boats at anchor, all bobbing;
+- the chimney smoke is greyer, thinner and varied in size.
+
+**Left, and known:** the beaches are still mostly plain sand; the coastline's shape is as it was; no docks beyond the
+ferry pier and the west pier.
+
+### Step 4: on by default (7.12.2026)
+
+`P68` (principal68.js) is true unless `?principal68=old`: with no switch the island is in the game (all its stages), on
+Twinsun's globe, its ferry from Citadel's harbour from chapter 8 on, as ORDER-91 set it. `?principal68=old` is the game
+without it, as it was; `=1` and `=any` mean what they did. Stage 5's and stage 6's own switches follow (`P68S5` no
+longer asks for `=1`). Evidence, automated runtime only (SwiftShader):
+
+- `tests/p68-saves.mjs`: the 24 campaign fixtures (all saved with the island off) load in the game as it is now; the
+  hero stands on the ground; the island's people stand on walkable ground where they are out; no page error; Citadel's
+  ferry offers the island from chapter 8 on and not before; from three saves the hero goes to the island and back; a
+  save made on the island loads by default and with `?principal68=old`. 128 checks PASS. Three saves (base-11, base-14,
+  base-14-deep) open into a scene of the story's (a film, a radio line); base-11 and base-14-deep do so with the island
+  off as well, base-14 did so in one run of three with the island on and not with it off (timing of the test's
+  read-through, not traced further).
+- `tests/p68-s3.mjs` 23 PASS (A: `=old` is off; A2: on with no switch, none of the residents' models fetched before the
+  island is built); `tests/travel.mjs` 27 PASS on the default game.
+- `tests/feedback-guard.mjs`, chapters 1–16, the default game: 164 PASS, 1 FAIL (ch16 SCENE, the opening's replay). Run
+  alone, and in a run of chapters 15–16 in sequence, ch16 SCENE passes with the island on and with it off (14 PASS each):
+  the full run's failure was not reproduced and its cause not found.
+
+### The benchmark's island routes (7.12.2026)
+
+`src/engine/bench.js` (the main session's file, edited at its word): two routes, both `optIn` (the default benchmark and
+its numbers between builds are unchanged): `p68` (a loop at a run along the quay, the street, the tavern's corner, the
+west green and the west hill, the free orbit turning as on the street) and `p68ferry` (the ferry's line from the open
+sea to the pier and back, at the deck's height). The island's area is built before the run when either is asked for.
+`game.bench.run(['balanced'], { routes: ['p68', 'p68ferry', 'street'] })`, or `SERVE=1 node tools/p68-s6-bench.mjs`
+(report: `captures/p68-s6/bench-balanced.txt`). Balanced, 1280x720, automated runtime only (SwiftShader):
+
+| route | calls p50 (p95; of them shadow) | triangles | frame p50 / p95 ms (SwiftShader) |
+|---|---|---|---|
+| street | 256 (262; 108) | 961k | 2350 / 2800 |
+| p68 | 274 (326; 126) | 885k | 583 / 950 |
+| p68ferry | 86 (143; 27) | 326k | 750 / 1017 |
+
+The frame times are a CPU rasteriser's over 4–10 frames a route: they say nothing of a UHD 620, and little even beside
+each other (the street's run began with a shadow cache rebuild). The counts are the game's own: the island's town route
+draws 7% more calls than the street (the shadow pass's share is larger) and 8% fewer triangles. On the island's first
+visit the residents' models are fetched during the route (their frames are named in the report).
+

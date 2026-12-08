@@ -82,6 +82,11 @@ is('the sword cuts the mooring rope', await ev(() => { const G = game, h = G.her
 // (the crank: he stands where his hand meets its grip, and presses E there)
 const crankAt = `(() => { const G = game, L = G.rooms.hamalayi.line, p = L.crank.touch(); T.tp(p.front.x, p.front.z, p.a, G.rooms.hamalayi.lift.y0); G.step(0.2); T.tap('KeyE'); G.step(0.05); })()`;
 const waitRun = `(() => { const G = game, Th = G.story._ps; for (let i = 0; i < 900 && (Th.run || Th.busy || G.state !== 'play'); i++) { G.step(0.05); if (G.state === 'dialog') T.talkAll(); } T.talkAll(); })()`;
+// SPELLS-613 (story/spells613.js; ?spells613=old: as before): the first press on the crank brings Ker'aooc over with his
+// ward against the ice mites (INPUT); the next press boards the riders, as before
+is('SPELLS-613: the crank, first press: Ker\'aooc\'s ward against the ice mites; the riders not boarded yet', await ev((c) => { const G = game, Th = G.story._ps; if (!G.story.sp613?.on || G.hero.arms.protect) return ['skip']; eval(c);
+  for (let i = 0; i < 80 && G.state === 'play'; i++) G.step(0.05); const st = G.state; T.talkAll(); for (let i = 0; i < 80 && G.state !== 'play'; i++) { G.step(0.1); T.talkAll(); }
+  return [G.hero.arms.protect, !!G.flags.sp_c6ward, Th.boarded, st]; }, crankAt), (v) => v[0] === 'skip' || (v[0] === true && v[1] && v[2] !== 1 && v[3] === 'dialog'));
 is('the first trip: the riders board; a kick comes as they stand there and he reads it (the objective: between the kicks)', await ev((c) => { const G = game, Th = G.story._ps; eval(c); for (let i = 0; i < 80 && (G.trans || G.state !== 'dialog'); i++) G.step(0.05); T.talkAll(); const pad = G.rooms.hamalayi.lift.pad, n = T.npc('lhar1');
   return [Th.boarded, !!G.flags.ps_read, +Math.hypot(n.pos.x - pad.x, n.pos.z - pad.z).toFixed(1), T.obj(), !!G.flags.c6_trip1]; }, crankAt), (v) => v[0] === 1 && v[1] && v[2] < 1.5 && /between the kicks/i.test(v[3]) && /green/i.test(v[3]) && !v[4]);
 await shot('C6-02a-boarded.png');

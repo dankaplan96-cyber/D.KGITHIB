@@ -26,6 +26,9 @@ import './text/lifts69.js';
 
 const Q = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('lifts69') || ''; } catch { return ''; } })();
 export const LIFTS69 = Q !== 'old';   // (approved 29.11: the default; ?lifts69=old)
+// MOSQLIFT-812: Mosquibee's honey lift in place of MOSQ-812's plank steps (?mosqlift=old: the steps; ?mosq812=old: neither)
+const QS = (() => { try { return String(globalThis.location?.search || ''); } catch { return ''; } })();
+export const MOSQLIFT = !/[?&]mosqlift=old\b/.test(QS) && !/[?&]mosq812=old\b/.test(QS);
 
 // the harbour lift's landing takes the place of LBA2's bollard run across the promenade's south end (only with the
 // switch: island.js lays PROPS when Citadel is built, after this module is loaded)
@@ -45,6 +48,11 @@ const SITES = [
     apron: { z0: 19.76, z1: 20.75 }, speed: 1.1, sign: ['CARGO LIFT', 'HARBOUR · PROMENADE'], paint: '#2a7a72', levers: [null, [-72.55, 18.3]], fence: [[-75.2, -74.75, 18.7], [-72.45, -70.4, 18.7]] },
   { id: 'headland', area: null, kind: 'lift', deck: { x: -99.6, z: 85.0, hw: 1.1, hd: 1.1 }, stops: [{ y: 2.42 }, { y: 6.05 }], open: ['e', 'w'], rails: ['n', 's'],
     apron: { x0: -104.0, x1: -100.7 }, speed: 1.1, sign: ['HEADLAND HOIST', 'BEACH · LIGHTHOUSE'], paint: '#7a3a2a', levers: [null, [-103.6, 86.4]] },
+  // MOSQLIFT-812 (the user, 8.12, on the plank steps up the cliff: "it looks crooked, unripe, a mistake"; chose a
+  // honey lift): Mosquibee's plank bridge ends at the foot of the hill's cliff; the bridge runs straight into the deck,
+  // and at the top a railed walk on posts leads onto the hilltop. Wood and honey paint, no hazard stripes.
+  ...(MOSQLIFT ? [{ id: 'mosquibee', area: 'isle_mosquibee', kind: 'lift', deck: { x: 2571.5, z: 1828.2, hw: 0.85, hd: 0.95 }, stops: [{ y: 11.15 }, { y: 17.3 }], open: ['w', 'e'], rails: ['n', 's'],
+    apron: { x0: 2572.35, x1: 2579.8 }, posts: true, look: 'honey', speed: 1.1, sign: ['HONEY LIFT', 'BRIDGE · HILLTOP'], paint: '#c8862a', levers: [[2569.8, 1827.7], [2573.4, 1828.95]] }] : []),
 ];
 
 // a sign board's texture (Zeelich's and the Project's boards are English canvas text, as every sign in the game)
@@ -69,8 +77,10 @@ class Lift {
     this.pos = { ...A }; this.at = 0; this.move = null;
     // ---- the landings: where he stands off the deck at each stop (a save on the deck loads him there), the call levers
     this.landing = S.open.map((sd, i) => { const [ux, uz] = SIDE[sd], st = this.stops[i]; return { x: st.x + ux * (D.hw + 1.1), z: st.z + uz * (D.hd + 1.1), y: st.y }; });
-    const paint = pm(S.paint, 0.55, { metalness: 0.35 }), steel = pm('#3a4048', 0.5, { metalness: 0.55 }), plate = tm('metal', { color: '#9aa0a4', rough: 0.6, metal: 0.4 });
-    const hazard = tm('hazard'), wood = tm('planks', { color: '#b88a5a' }), brass = pm('#c8a050', 0.35, { metalness: 0.75 });
+    const paint = S.look === 'honey' ? pm(S.paint, 0.7) : pm(S.paint, 0.55, { metalness: 0.35 }), steel = pm('#3a4048', 0.5, { metalness: 0.55 });
+    const plate = S.look === 'honey' ? tm('planks', { color: '#c89a5a' }) : tm('metal', { color: '#9aa0a4', rough: 0.6, metal: 0.4 });
+    const honey = S.look === 'honey';
+    const hazard = honey ? tm('planks', { color: '#8a5a2a' }) : tm('hazard'), wood = tm('planks', { color: '#b88a5a' }), brass = pm('#c8a050', 0.35, { metalness: 0.75 });
     this.mats = { paint, steel, plate, hazard, wood, brass };
     const FB = new Batch(parent);
     // ---- the fixed frame
@@ -106,6 +116,21 @@ class Lift {
         member(FB, [p0x, B.y + 1.0, p0z], [p1x, B.y + 1.0, p1z], 0.06, paint);
         for (const u of [a0 + 0.06, a1 - 0.06]) { const [qx, qz] = AP(u, v); member(FB, [qx, B.y, qz], [qx, B.y + 1.0, qz], 0.06, paint); }
         col({ type: 'box', x: mx, z: mz, hw: alongX ? ah : 0.08, hd: alongX ? 0.08 : ah, top: B.y + JUMP, bottom: B.y - 0.3, noStand: true, seeThrough: true, noBall: true });
+      }
+      // (MOSQLIFT-812: the top walk stands on posts down to the slope, every 1.8 m on both flanks)
+      if (S.posts) for (let u = a0 + 0.9; u < a1 - 0.3; u += 1.8) for (const s of [-1, 1]) {
+        const v = alongX ? D.z + s * (D.hd - 0.1) : D.x + s * (D.hw - 0.1), [qx, qz] = AP(u, v), g0 = gy(qx, qz, B.y - 0.4);
+        if (g0 < B.y - 0.5) member(FB, [qx, g0 - 0.3, qz], [qx, B.y - 0.08, qz], 0.11, paint);
+      }
+      // (MOSQLIFT-812: the island's edge guard where the walk meets the ground gives way to the walk, railed itself)
+      if (S.posts) {
+        const ours = new Set(this.cols), lo = Math.min(a0, a1), hi = Math.max(a0, a1), v0 = alongX ? D.z : D.x, vh = alongX ? D.hd : D.hw;
+        this.cleared = [];
+        for (const c of P.colliders) {
+          if (ours.has(c) || c.enabled === false || !c.noStand || c.type !== 'box' || c.top > B.y + 2.5 || c.top < B.y - 0.5) continue;
+          const u = alongX ? c.x : c.z, v = alongX ? c.z : c.x, uh = c.bound, inside = Math.abs(v - v0) + Math.min(alongX ? c.hd : c.hw, uh) <= vh + 0.1;
+          if (inside && u + uh > hi - 0.6 && u - uh < hi + 1.2) { c.enabled = false; this.cleared.push(c); }
+        }
       }
       // (the harbour: the rest of the bollard run's line, either side of the apron, as a rail of the lift's own)
       for (const [x0, x1, z] of S.fence || []) {
@@ -244,8 +269,11 @@ export class Lifts69 {
     const sites = SITES.filter((S) => S.area === id);
     this.built.add(id);
     if (!sites.length) return;
-    const parent = id === null ? g.world.root : g.room?.group;
+    let parent = id === null ? g.world.root : g.room?.group;
     if (!parent) return;
+    // (MOSQLIFT-812: an isle's group stands at its origin; a site is in world metres, so its pieces go in a child
+    // group that takes the origin back off)
+    if (id !== null) { parent.updateMatrixWorld(true); const sub = new THREE.Group(); sub.name = 'lifts69'; sub.matrix.copy(parent.matrixWorld).invert(); sub.matrix.decompose(sub.position, sub.quaternion, sub.scale); parent.add(sub); parent = sub; }
     for (const S of sites) this.list.push(new Lift(g, S, parent));
   }
   able() { const g = this.game; return LIFTS69 && g.state === 'play' && !g.cine && !g.cutscene && !g.trans && !this.ride; }

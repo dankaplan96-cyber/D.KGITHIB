@@ -26,6 +26,8 @@ import { RoomBuilder, glowSprite } from './interiors.js';
 import { LS, lightPools } from '../engine/lightspec.js';
 import { MAT, rbox, plane, cyl as pcyl, sphere, torus, canvasTex } from './props.js';
 import { esmerShuttle, SHIP102 } from './shuttle.js';
+import { quiet613 } from './doors613.js';   // (DOORS-613: the drawn doors that said nothing get a prompt and a line)
+
 
 export const E202 = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('esmer202') !== 'old'; } catch { return true; } })();   // (approved 29.11: the default; ?esmer202=old)
 
@@ -389,6 +391,7 @@ function buildHall(scene, physics) {
   k.add(rbox(0.12, 2.8, 2.4, 0.03), mt.steel, LX + 0.07, 1.4, S.sealZ);
   for (let i = 0; i < 9; i++) k.add(sphere(0.05, 6, 4), MAT.flat('#4a4440', 0.6), LX + 0.15, 0.3 + i * 0.3, S.sealZ - 1.0 + (i % 2) * 2.0);
   for (const s of [-1, 1]) k.add(rbox(0.05, 0.06, 3.3, 0.01), MAT.flat('#4a4440', 0.6), LX + 0.15, 1.4, S.sealZ, 0, { rx: s * 0.86 });
+  { const q = B.world(LX + 0.5, S.sealZ); quiet613(R, 'e202_bulkhead', q.x, q.z, null, { look: true }); }   // (DOORS-613 D3)
   // ---- twelve years: sand in from the door, dust in the corners, chalk tallies, things dropped
   drift(B, mt, S.door - 0.6, BZ + 1.4, 1.8, 1.0); drift(B, mt, -LX - 1.2, -BZ - 1.2, 1.6, 1.4, 0.2); drift(B, mt, LX + 1.6, -BZ - 1.4, 1.4, 1.2, 0.18);
   k.add(plane(1.6, 0.8), chalkMat(), S.lobbyX + 1.9, 1.7, BZ + 0.04);

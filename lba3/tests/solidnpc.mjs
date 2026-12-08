@@ -20,7 +20,7 @@ const ev = (f, a) => page.evaluate(f, a);
 const SHOTS = process.env.SHOTS; if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
 const shot = async (name) => { if (!SHOTS) return; await ev(() => game.renderer.render()); await page.screenshot({ path: path.join(SHOTS, name + '.png') }); };
 const iso = (s) => console.log('ISO  ' + s);
-await open(page, '?nocine'); await menu(page, 'new');
+await open(page, '?nocine' + (process.env.QS || '')); await menu(page, 'new');   // (QS=<query>: appended, e.g. QS='&nature142=old' for an A/B)
 await ev(() => { game.hero.hasBall = true; P.settle(); Object.assign(game.flags, { prologueDone: true, intro: true }); game.exitRoom({ x: -42, z: 8, a: 0 }, true, true); game.step(0.5); });
 
 // ---- the harness: walk Twinsen at a body with the player's keys and measure every frame

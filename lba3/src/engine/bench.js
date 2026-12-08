@@ -183,6 +183,43 @@ export class Bench {
         setup: () => { G.enterRoom('hamalayi', null, true, true); this.camera(); G.camRig.yaw = Math.PI / 4; },
         drive: (() => { let w = null; return (t, dt) => { const p = G.hero.pos; w ??= walk([{ x: p.x - 1.5, z: p.z - 1.5 }, { x: p.x + 1.5, z: p.z - 1.5 }, { x: p.x + 1.5, z: p.z + 1.5 }, { x: p.x - 1.5, z: p.z + 1.5 }], 1.2, p.y); w(t); G.camRig.yaw += dt * 0.35; }; })(),
       },
+      // MSAA A/B (task #5): Zeelich's street on its own, as the Hamalayi above (its arrival point, a small loop, the
+      // camera turning). Only when asked: game.bench.run(['balanced'], { routes: ['street', 'p68', 'zstreet'] }).
+      {
+        id: 'zstreet', optIn: true, label: 'Zeelich: the street from its arrival point, camera turning',
+        setup: () => { G.enterRoom('zeelich', null, true, true); this.camera(); G.camRig.yaw = Math.PI / 4; },
+        drive: (() => { let w = null; return (t, dt) => { if (t === 0) w = null; const p = G.hero.pos; w ??= walk([{ x: p.x - 1.5, z: p.z - 1.5 }, { x: p.x + 1.5, z: p.z - 1.5 }, { x: p.x + 1.5, z: p.z + 1.5 }, { x: p.x - 1.5, z: p.z + 1.5 }], 1.2, p.y); w(t); G.camRig.yaw += dt * 0.35; }; })(),
+      },
+      // #68 stage 6 (Principal Island, on by default): the island's town and the ferry's way in. Both run only when
+      // asked (the default benchmark and its numbers between builds are as they were):
+      //   game.bench.run({ routes: ['p68', 'p68ferry', 'street'] })
+      // p68: a loop along the paths (the quay by the ferry pier, the street, the tavern's corner, the west green, the
+      // west hill and back) at a run, the free orbit turning as on the street. p68ferry: along the ferry's line from
+      // the open sea to the pier's head and back, at the deck's height, the orbit turning.
+      ...(() => {
+        const AT = { x: 5200, z: -2400 }, SEA = 0.75;
+        const along = (pts, speed, sea = false) => {
+          const P = pts.map(([x, z]) => ({ x: AT.x + x, z: AT.z + z })), seg = P.map((p, i) => Math.hypot(P[(i + 1) % P.length].x - p.x, P[(i + 1) % P.length].z - p.z)), total = seg.reduce((a, c) => a + c, 0);
+          let y = null;
+          return (t) => {
+            if (t === 0) y = null;
+            let d = (t * speed) % total, i = 0; while (d > seg[i]) { d -= seg[i]; i++; }
+            const a = P[i], c = P[(i + 1) % P.length], k = d / seg[i], x = a.x + (c.x - a.x) * k, z = a.z + (c.z - a.z) * k;
+            // (the ground within a step of where he stood: not a roof the line passes under)
+            y = sea ? SEA : G.physics.groundAt(x, z, (y ?? 1.2) + 1.6);
+            h.pos.set(x, y, z); h.angle = Math.atan2(c.x - a.x, c.z - a.z); h.vel.set(0, 0);
+          };
+        };
+        const enter = () => { G.regions.ensure?.('p68', 'bench'); G.enterRoom('p68', null, true, true); this.camera(); G.camRig.yaw = Math.PI / 4; };
+        const town = along([[-6, 72], [-6, 50], [4, 30], [-30, 40], [-70, 38], [-104, 14], [-72, 46], [-40, 68]], 5);
+        const sea = along([[-6, 132], [-6, 92], [-6, 132]], 3, true);
+        return [
+          { id: 'p68', optIn: true, label: "Principal Island: the quay, the street, the tavern's corner, the west hill, camera turning",
+            setup: () => { enter(); town(0); }, drive: (t, dt) => { G.doorCool = Math.max(G.doorCool || 0, 0.5); town(t); G.camRig.yaw += dt * 0.35; } },
+          { id: 'p68ferry', optIn: true, label: "Principal Island: the ferry's way in (from the open sea to the pier), camera turning",
+            setup: () => { enter(); sea(0); }, drive: (t, dt) => { G.doorCool = Math.max(G.doorCool || 0, 0.5); sea(t); G.camRig.yaw += dt * 0.35; } },
+        ];
+      })(),
     ];
   }
 
@@ -231,6 +268,8 @@ export class Bench {
     const G = this.g;
     if (this.running) return Promise.resolve(null);
     if (G.regions.missing(BENCH_AREAS).length) return this.prepareAreas().then(() => this.run(qualities, opts));
+    // (#68: the island's routes are asked for by name: its area is built before the run then, not in a measured frame)
+    if ((opts.routes || []).some((id) => /^p68/.test(id)) && G.regions.missing(['p68']).length) return G.buildAreas(['p68'], 'Preparing the benchmark…').then(() => this.run(qualities, opts));
     const pick = (list) => (opts.routes ? list.filter((r) => opts.routes.includes(r.id)) : list.filter((r) => !r.optIn));
     this.running = true;
     this.setCamera(opts.camera); this.secOn();

@@ -166,7 +166,7 @@ export function citadelRoster(game) {
     { id: 'garrick', char: 'farmerA', tint: '#ffffff', speed: 1.0, start: 0, color: '#d0a070', stops: ok([
       look('gar_tend', BED.x - 0.4, BED.z + 1.3, BED.x, BED.z, [16, 22], { act: 'tend', carry: null }),   // (kneels 0.6 m off the north side)
       look('gar_dry', -39.9, -6.3, WELL.x, WELL.z, [5, 7], { stage: 0, gest: ['shrug', 'sigh'] }),   // (dry: a look into the well, then the drinking fountain on the lane for his water)
-      look('gar_tap', -44.6, 37.4, -43.4, 37.4, [6, 9], { stage: 0, act: 'draw', carry: 'can' }),
+      look('gar_tap', -44.6, 37.4, -43.4, 37.4, [6, 9], { stage: 0, act: 'draw', carry: 'can', hold: 'wateringCan' }),   // (GAR-613: his can filled at the fountain, not a bucket: props613.js hand613)
       look('gar_draw', -40.68, -5.44, WELL.x, WELL.z, [5, 7], { stage: 1, act: 'draw', carry: 'can' }),   // (at the rim: 1.95 m from the well's middle, as Dot peers in)
       look('gar_water', BED.x + 0.8, BED.z - 1.3, BED.x + 0.8, BED.z, [9, 13], { act: 'water' }),   // (0.6 m off the south side, facing in; 2.1 m from Pom by the square)
       look('gar_rest', -36.2, 8.4, BED.x, BED.z, [6, 9], { act: 'rest', carry: null }),
@@ -311,7 +311,7 @@ export function desertRoster(game) {
       // (NO-AIR 3: kneeling at the water jars on the shore — storylife.js KESH_LIFE.jars: the pond lies below her reach — and on
       //  the jars of the shelf by the cool room's door, keshlife.js, a step east of the doorway she used to stand before)
       look('safi_oasis', -43.4, -6.6, -43.0, -7.0, [5, 8], { act: 'tend', carry: 'basket' }),
-      look('safi_door', -68.7, -2.4, -68.7, -3.4, [5, 7], { act: 'draw', carry: null }),
+      look('safi_door', -68.7, -2.4, -68.7, -3.4, [5, 7], { act: 'draw', carry: null, hold: null }),   // (GAR-613: a hand on a jar, no bucket at a shelf)
       look('safi_sail', -62.2, -4.2, -58, -1, [7, 11], { act: 'rest' }),
     ] },
     // a boy who runs between the ferry board and the cool room

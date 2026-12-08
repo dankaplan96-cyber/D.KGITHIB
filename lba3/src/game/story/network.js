@@ -22,6 +22,7 @@ import { MillHoist } from './millhoist.js';   // (#27 PACE: Oku's sack hoist, th
 import '../text/ch10.js';
 import '../text/stuck190.js';
 import { PX612 } from '../px612.js';   // (PX-612 #2: the lighthouse's one order)
+import { t } from '../i18n.js';   // (OBJ-HEAD-613 O6: the nearest station's name in the headline)
 
 const STATIONS = ['mill', 'valves', 'light', 'bore', 'dome'];
 // (the lighthouse dials: 0 sun · 1 wave · 2 star) PX-612 #2: sun, wave, star, chapter 3's order, from its lamp room's own
@@ -671,7 +672,26 @@ export class Network extends ChapterBase {
     { const to = this.thread.objective(); if (to) return to + (this.story.df?.objSub(this) || ''); }   // (DINOFLY-206: the harness's optional line; nothing without the switch)
     const n = this.done();
     if (n >= 5) return this.goal('c10_obj_platform');
+    // (OBJ-HEAD-613 O6: the headline names the nearest station still without a relay, and its row leads the list, so the
+    //  panel's "Next:" is that station too; the rest in their old order)
+    const near = this.oh ? this.nearest() : null;
+    if (near) {
+      const rows = { mill: this.sub(!!f.c10_mill, 'c10_sub_mill'), valves: this.sub(!!f.c10_valves, 'c10_sub_valves') + this.thread.subIrsa() + this.b8.sub(), light: this.sub(!!f.c10_light, this.thread.line('c10_sub_light')), bore: this.sub(!!f.c10_bore, 'c10_sub_bore'), dome: this.sub(!!f.c10_dome, 'c10_sub_dome') };
+      return this.goal('oh_c10_next', { n, where: t('oh_c10_w_' + near) }) + rows[near] + Object.keys(rows).filter((k) => k !== near).map((k) => rows[k]).join('') + (n === 0 && this.region() === 'zeelich' ? this.sub(false, 'c10_sub_fly') : '') + (this.story.df?.objSub(this) || '');
+    }
     return this.goal('c10_obj_stations', { n }) + this.sub(!!f.c10_mill, 'c10_sub_mill') + this.sub(!!f.c10_valves, 'c10_sub_valves') + this.thread.subIrsa() + this.b8.sub() + this.sub(!!f.c10_light, this.thread.line('c10_sub_light')) + this.sub(!!f.c10_bore, 'c10_sub_bore') + this.sub(!!f.c10_dome, 'c10_sub_dome') + (n === 0 && this.region() === 'zeelich' ? this.sub(false, 'c10_sub_fly') : '') + (this.story.df?.objSub(this) || '');
+  }
+  // OBJ-HEAD-613 O6: the nearest station still without a relay: one on this island first (of Citadel's two, the nearer
+  // to him); else by the way there (from Zeelich the ship lands on Citadel; from anywhere else Hesk's glider)
+  nearest() {
+    const f = this.f, g = this.game, here = this.region(), open = (k) => !f['c10_' + k];
+    const cit = () => {
+      if (open('valves') && open('light') && !g.room) { const h = g.hero.pos, o = g.world?.houses?.find((x) => x.id === 'water')?.door; return o && Math.hypot(h.x - o.x, h.z - o.z) > Math.hypot(h.x - LIGHTHOUSE_DOOR.x, h.z - LIGHTHOUSE_DOOR.z) ? 'light' : 'valves'; }
+      return open('valves') ? 'valves' : open('light') ? 'light' : null;
+    };
+    const at = { zeelich: () => (open('mill') ? 'mill' : null), citadel: cit, desert: () => (open('bore') ? 'bore' : null), hamalayi: () => (open('dome') ? 'dome' : null) };
+    for (const r of [here, 'citadel', 'desert', 'hamalayi', 'zeelich']) { const k = at[r]?.(); if (k) return k; }
+    return null;
   }
   items() {
     if (!this.reached() || !this.f.c10_started) return [];

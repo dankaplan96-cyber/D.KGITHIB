@@ -17,7 +17,7 @@ const { check, done } = checker();
 const { browser, context, page } = await launch({ width: 960, height: 540 });
 const ev = (f, a) => page.evaluate(f, a);
 const iso = (s) => console.log('ISO  ' + s);
-await open(page, '?nocine'); await menu(page, 'new');
+await open(page, '?nocine' + (process.env.QS || '')); await menu(page, 'new');
 
 const install = () => ev(async () => {
   const IL = await import('/src/game/islandlife.js'), RG = await import('/src/game/regions.js');
@@ -108,10 +108,14 @@ const install = () => ev(async () => {
   window.frameCost = () => {
     const G = game, R = G.renderer.renderer; let calls = 0, tris = 0;
     const orig = R.renderBufferDirect.bind(R);
-    R.renderBufferDirect = (cam, scene, geo, mat, obj, grp) => { calls++; const n = geo.index ? geo.index.count : geo.attributes.position?.count || 0; tris += (obj.isInstancedMesh ? obj.count : 1) * n / 3; return orig(cam, scene, geo, mat, obj, grp); };
+    // (613: the shadow pass is counted apart. The shadow maps are redrawn on the renderer's own schedule, a different
+    //  share of them each frame (measured on Otringal's plaza, nothing changed between frames: 62, 0, 13, 26 draws),
+    //  so two frames' totals differed by the schedule, not by the residents: +63 draws / +414k tris "for 4 residents")
+    let shCalls = 0, shTris = 0;
+    R.renderBufferDirect = (cam, scene, geo, mat, obj, grp) => { const n = (obj.isInstancedMesh ? obj.count : 1) * (geo.index ? geo.index.count : geo.attributes.position?.count || 0) / 3; if (mat.isMeshDepthMaterial || mat.isMeshDistanceMaterial) { shCalls++; shTris += n; } else { calls++; tris += n; } return orig(cam, scene, geo, mat, obj, grp); };
     G.perf?.beginFrame?.(); G.frame(1 / 30, true);
     R.renderBufferDirect = orig;
-    return { calls, tris: Math.round(tris) };
+    return { calls, tris: Math.round(tris), shadowCalls: shCalls, shadowTris: Math.round(shTris) };
   };
 });
 await install();
@@ -179,8 +183,8 @@ const tk = await ev(() => {
   for (let i = 0; i < 20; i++) G.step(0.05);
   const dA = Math.abs(Math.atan2(Math.sin(n.angleTo(h) - n.angle), Math.cos(n.angleTo(h) - n.angle)));
   const o = { walking, state: G.state, engaged: n.engaged, drift: +Math.hypot(n.pos.x - p0[0], n.pos.z - p0[1]).toFixed(3), facing: +dA.toFixed(2) };
-  // (walked away from mid-talk: the line is closed by Escape, as a player would)
-  P.tap('Escape', 0.1); P.settle(); h.pos.set(h.pos.x + 8, h.pos.y, h.pos.z); G.step(0.2);
+  // (the talk is played to its end, as a player taps through it: since P172 Escape opens the pause menu over a talk)
+  P.settle(); h.pos.set(h.pos.x + 8, h.pos.y, h.pos.z); G.step(0.2);
   const p1 = [n.pos.x, n.pos.z]; for (let i = 0; i < 150; i++) G.step(0.1);
   o.after = G.state; o.walkedOn = +Math.hypot(n.pos.x - p1[0], n.pos.z - p1[1]).toFixed(2); o.engagedAfter = n.engaged;
   return o;
@@ -312,10 +316,10 @@ const fc = await ev(() => {
   const vis = mine.map((n) => n.rig.root.visible); mine.forEach((n) => { n.rig.root.visible = false; if (n.shadow) n.shadow.visible = false; });
   const off = frameCost();
   mine.forEach((n, k) => { n.rig.root.visible = vis[k]; if (n.shadow) n.shadow.visible = vis[k]; });
-  return { with: on, without: off, n: mine.length, rigs: G.npcs.filter((n) => n.def.isle || ['otrbar', 'otrhotel'].includes(n.def.room)).length };
+  return { with: on, without: off, n: mine.length, shown: vis.filter(Boolean).length, rigs: G.npcs.filter((n) => n.def.isle || ['otrbar', 'otrhotel'].includes(n.def.room)).length };
 });
 console.log(`  cost: residents' update per 0.1 s step (CPU, SwiftShader, no fps): ${cost.map((c) => `${c.label} ${c.n}p ${c.ms} ms`).join('; ')}`);
-console.log(`  cost: Otringal plaza frame: ${fc.with.calls} draws / ${fc.with.tris} tris with its ${fc.n} outdoor residents, ${fc.without.calls} / ${fc.without.tris} without; ${fc.rigs} island rigs exist after the reload (only the islands built since: none before an island is first built)`);
+console.log(`  cost: Otringal plaza frame (the shadow pass apart: ${fc.with.shadowCalls} and ${fc.without.shadowCalls} draws, on the renderer's schedule): ${fc.with.calls} draws / ${fc.with.tris} tris with its ${fc.n} outdoor residents (${fc.shown} shown), ${fc.without.calls} / ${fc.without.tris} without; ${fc.rigs} island rigs exist after the reload (only the islands built since: none before an island is first built)`);
 check('cost: Otringal\'s plaza residents add a bounded number of draws (≤ 12 per resident) to a frame', fc.with.calls - fc.without.calls <= 12 * fc.n, fc);
 done();
 await browser.close();

@@ -319,6 +319,7 @@ Object.assign(STR.en, {
   pr_tw_sendell: "(Sendell. Twinsun's goddess. Twelve years, and not a word from her until now.)",
   pr_sendell_2: 'Twinsen. Someone has reached her.',
   pr_obj_ball: 'Take the magic ball from the cupboard',
+  obj_next: 'Next:',
   pr_obj_well: 'Check the well',
   pr_obj_descend: 'Climb down the well',
   pr_obj_key: 'Lid key (water office)',

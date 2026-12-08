@@ -13,6 +13,7 @@
 import * as THREE from 'three';
 import { pm } from './kit.js';
 import { mergeStatic } from '../engine/merge.js';
+import { RoomBuilder } from './interiors.js';
 
 // the frame's metres (dome118's: +x east, the origin on the top). The chimes stand on open ground, clear of the ring,
 // the dome, the nook and the outcrops; their rings are not in walking order.
@@ -81,6 +82,35 @@ export function buildDome209(W, root) {
 
   mergeStatic(G, { recolor: true });
   const [lx, , lz, la] = A.spots.landing, [dx, , dz] = A.spots.door;
-  W.dome209 = { group: G, chimes, door, heart: setHeart, coffer, landing: { x: lx, z: lz, a: la ?? -Math.PI / 2 }, doorAt: { x: dx + 0.5, z: dz }, origin: { x: ox, y: oy, z: oz } };
+  W.dome209 = { group: G, chimes, door, heart: setHeart, coffer, landing: { x: lx, z: lz, a: la ?? -Math.PI / 2 }, doorAt: { x: dx + 0.5, z: dz }, doorOut: { x: dx + 1.3, z: dz, a: Math.PI / 2 }, origin: { x: ox, y: oy, z: oz } };
   return W.dome209;
+}
+
+// ---------------------------------------------------------------- the shrine's inside (a room of its own, far from every area)
+// A small slate chamber: the crystal heart on a plinth in the middle of a ring of chalk stones, four pilasters, the three
+// stones' signs (one, two, three rings) carved small on the far wall. E at the heart: his life and magic made whole
+// (story/dome209.js). The way out is the passage he came in by. Built with the game's rooms whatever the switch says, so
+// a save made inside always loads; with ?dome209=old nothing leads here.
+export const DOME_ROOM = 'dome209in', DOME_ROOM_AT = { x: 6400, z: -2600 };
+export function buildDomeRoom(scene, physics) {
+  const W = 7, D = 7, H = 4.4;
+  const B = new RoomBuilder(scene, physics, DOME_ROOM, DOME_ROOM_AT.x, DOME_ROOM_AT.z), R = B.room;
+  const slate = pm('#8a94a0', 0.92), slateD = pm('#687280', 0.94), slateL = pm('#a3adb8', 0.9), chalk = pm('#f1eedf', 0.95);
+  B.floor(W, D, slateD); B.walls(W, D, H, slate, slateD);
+  for (const [x, z] of [[-W / 2 + 0.25, -D / 2 + 0.25], [W / 2 - 0.25, -D / 2 + 0.25], [-W / 2 + 0.25, D / 2 - 0.25]]) B.box(0.5, H, 0.5, slateL, x, H / 2, z);
+  // the ring of chalk stones round the plinth (as the landing ring outside)
+  for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; B.box(0.34, 0.03, 0.2, chalk, Math.sin(a) * 1.7, 0.016, Math.cos(a) * 1.7, a, false); }
+  // the plinth and the heart
+  B.box(1.1, 0.3, 1.1, slateL, 0, 0.15, 0); B.box(0.7, 0.5, 0.7, slate, 0, 0.55, 0);
+  B.col(0, 0, 0.55, 0.55, 0.9, { seeThrough: true });
+  const heartM = new THREE.MeshStandardMaterial({ color: '#8fd6dc', roughness: 0.25, emissive: '#5fe6f2', emissiveIntensity: 2.0 });
+  const heart = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 0.8, 6), heartM); heart.position.set(0, 1.35, 0); heart.userData.keep = true; B.group.add(heart);
+  // the far wall: the three signs, one, two and three rings
+  for (let n = 1; n <= 3; n++) for (let i = 0; i < n; i++) { const m = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.03, 5, 12), chalk); m.position.set(-1.6 + (n - 1) * 1.6 + (n === 2 ? 0.0 : 0), 1.5 + i * 0.42, -D / 2 + 0.03); B.group.add(m); }
+  B.light('#d8f6fa', 3.2, 14, 0, 3.0, 0.6);
+  let tt = 0; R.updaters.push((dt) => { tt += dt || 0; heart.rotation.y = tt * 0.4; heartM.emissiveIntensity = 1.8 + 0.4 * Math.sin(tt * 1.7); });
+  R.heart = B.world(0, 0); R.door = B.world(0, D / 2 - 0.3);
+  R.spawn = { ...B.world(0, D / 2 - 1.3), a: Math.PI };
+  R.entries = { citadel: R.spawn }; R.view = 9; R.music = 'home'; R.surface = 'stone';
+  return B.finish();
 }

@@ -157,3 +157,60 @@ Per region as above; all in `contact-sheet.jpg`.
 - The review page loads every kit (`kitview.ready`), no page errors (one 404 for a missing resource, the same on every kit).
 - **Not run:** the suites, the game in any place, frame timings (no measurements, as asked). Nothing is placed, so the game
   itself is unchanged.
+
+## In the game: Citadel (8.12, the cloud's task 3; `?dress139=old` = none of it; `?props613=old` takes it too)
+Until now nothing of this set stood anywhere. Citadel's kit is now fetched with Citadel's own build (props613.js
+`kitsFor613('citadel')`, the kit `139citadel`) and placed by the town's own dressing code (`citydress.js`, its `place()`
+rules: off paths, streets, doors, NPC places, colliders; the wall gap rule), each piece one geometry in the dressing's
+batch. Fifteen pieces stand (`game.world.dress139`):
+
+| Piece | Where |
+|---|---|
+| bottleCrate ×4 | by the doors of Twinsen's house, the neighbour's, the pink house, the south house (3.1 m along the wall, past the door's lamp and planters) |
+| washTub | the neighbour's front wall |
+| broomBucket ×3 | the shop, the museum, the Bug St. house |
+| milkCans | the water house's door |
+| flowerBuckets | against the statue's plinth |
+| cafeTable, menuBoard | the square's east side by the shop |
+| fruitCrates | beside the market stall |
+| posterColumn | the lane's corner north of the square |
+| fishIce | the harbour, by the shed |
+
+Left out, and why (`W.cityDress.skipped`): `netFrame` (every candidate on low ground by the quay), the two `newsBench`
+(street; low ground; the square's first spot refused), `breadTray` (it needs a counter; none is free). A wash tub at
+Twinsen's door was taken out again: with the bottle crate and the porch post it made a pocket the stuck sweep reported
+(a 24° wedge at (−46.2, 79.6)).
+
+Checks (automated runtime only, SwiftShader): `tests/stuck-sweep.mjs ONLY=citadel` PASS (after the tub's removal),
+`tests/solidnpc.mjs` 55/55, `tests/props613.mjs` 53/53 (its new run now loads with `&dress139=old`: it compares the kits
+that replace code-built pieces like for like; the dressing adds 15 colliders and about 7 000 triangles to Citadel, 2 meshes),
+`tests/feedback-guard.mjs CHAPTERS=1,2,5` 33/33, `tests/talkcut613.mjs` PASS. Pictures, before | after from 3.2 m:
+`captures/dress139/citadel/sheet-1.jpg`, `sheet-2.jpg` (`tools/dress139-shots.mjs`, `tools/dress139-sheet.py`).
+For the user's eye: the bottle crate at the pink house stands at the dirt path's edge, the neighbour's on the lawn by the
+wall, and the south house's is hard to see in its picture.
+
+
+## In the game: the other regions (8.12; `src/game/dress139world.js`; `?dress139=old` = none)
+The desert's, the Hamalayi's, Zeelich's, its islands' and Ballastra's kits are fetched with their areas
+(props613.js `kitsFor613`) and placed once an area is built (main.js, beside the containers; an area built on the spot
+before its kit came is dressed when the kit arrives). The rule is one for all of them, PLACE-325's for goods
+(containers.js `goodsSpots`): a piece stands shut against a drawn wall near one of the area's house doors
+(`R.shutDoors`; Ballastra lists none: near its people's places), with room to stand beside it, off the area's kept
+places (people, exits, zones, searches, the region's own lanes), never in a door's way, level under its four corners,
+1.2 m or more from another of these pieces. What finds no such wall is left out and listed (`R.dress139.skipped`).
+One merged mesh an area, a collider a piece. An isle takes four of the twelve, a different four by its name; the hive
+frames stand on the Mosquibees' isle only.
+
+| Area | Placed | Left out |
+|---|---|---|
+| desert | 10: potteryStack, waterSkins, cartWheel, dateBasket, quern, saddleBags, clayOven, windChime, driedMat, groundLoom | rugRack (no wall free); goatGate (needs a pen) |
+| hamalayi | 12: all of the kit | |
+| zeelich | 9: alienPot, jarStand, tradeCrates, drumPlanter, sackPile, alienFruitCrate, mailPost, hoverScooter, globeLamp | teaSet, sackTruck, handPump (no wall free) |
+| ballastra, bl_arches, bl_gardens | 3 + 2 + 3: scales, fishBasket, amphoraRack; reedBundles, washBasin; gardenTools, chimePipes, washBasin | potteryWheel (its place could not be pictured), weightStack, seedTrays, sundial, mooringPole (need a place of their own) |
+| Zeelich's isles | 18 on seven isles (otringal 4, knartas 4, mosquibee 3, platform 3, celebration 2, undergas 1, orchard 1) | liftdock and oldwatch have no house wall free; smokerBarrel, eelTraps, fishRack found none anywhere |
+
+57 pieces. Checks (automated runtime only, SwiftShader): `tests/stuck-sweep.mjs` over the 13 areas: 0 trapped, 0 new
+notches, PASS (`captures/stuck-sweep/d139.json`); `tests/props613.mjs` PASS; `tools/dress139-areas.mjs` lists what
+stands where. Pictures, before | after: `captures/dress139/<area>/sheet-*.jpg`.
+For the user's eye: quay goods (buoys, a tar pot, a lifebuoy post) stand by house walls on the cloud isles too, as the
+kit's table says "every island's quay"; the picture tool's frames on the Mosquibees' isle carry Twinsen's arrival line.

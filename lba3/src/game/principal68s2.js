@@ -18,13 +18,17 @@
 // meshes arrive when their two exports have been fetched (only when the island is built: nothing at the game's start).
 // Evidence: automated runtime only (SwiftShader).
 import * as THREE from 'three';
-import { KCOL } from './principal68s2cols.js';
+import { KCOL as KCOL0 } from './principal68s2cols.js';
+const KCOL = KCOL0;   // (the rooms' pieces; the island's placer adds stage 3's tables to it)
 import { loadKit122, kit122 } from './kit122.js';
 import { loadKit126, kit126 } from './kit126.js';
 import { pm, tm, bbox, cyl, cached, VC, Batch } from './kit.js';
 import { mergeStatic } from '../engine/merge.js';
 import { treeGeometry } from './vegetation.js';
+import { P68S6 } from './principal68s6.js';   // (stage 6: the trees' coarse variant, as stage 4's groves)
 import { LSKY } from '../engine/lightsky.js';
+import { quiet613 } from './doors613.js';   // (DOORS-613: the drawn doors that said nothing get a prompt and a line)
+
 
 export const EMB = { x: 46.5, z: 57, w: 10, d: 7, h: 4.2 };   // Zeelich's embassy (local metres; its door to the south)
 const rng = (seed) => { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); };
@@ -33,10 +37,10 @@ const rng = (seed) => { let s = seed >>> 0; return () => ((s = (s * 1664525 + 10
 // place(name, x, z, ry, { y, dy, col, rz }) notes the piece (its mesh is made when the kits are in) and adds its colliders
 // now. addBox(x, z, hw, hd, rot, top, bottom) is the caller's (the island's col, or a room's). Returns the piece's frame:
 // spot(name) → [x, y, z] in the caller's frame.
-function placer(yAt, addBox) {
-  const list = [];
+function placer(yAt, addBox, ext = null) {   // (ext, stage 3: more kits' tables and readers: principal68s3.js)
+  const list = [], KC = ext ? { ...KCOL0, ...ext.cols } : KCOL0;
   const place = (name, x, z, ry = 0, o = {}) => {
-    const K = KCOL[name], y = o.y ?? yAt(x, z) + (o.dy || 0), cs = Math.cos(ry), sn = Math.sin(ry);
+    const K = KC[name], y = o.y ?? yAt(x, z) + (o.dy || 0), cs = Math.cos(ry), sn = Math.sin(ry);
     list.push({ name, x, y, z, ry, rz: o.rz || 0, kit: K.k });
     const at = (lx, lz) => [x + cs * lx + sn * lz, z - sn * lx + cs * lz];
     // (a collider under a head's height only; a plate lower than a step is walked over)
@@ -44,10 +48,10 @@ function placer(yAt, addBox) {
     return { x, y, z, ry, spot: (n) => { const s = K.s[n], [wx, wz] = at(s[0], s[2]); return [wx, y + s[1], wz]; } };
   };
   // the meshes, once both kits are fetched: one mesh per kit material under `parent`
-  const build = (parent) => Promise.all([loadKit122(), loadKit126()]).then(() => {
+  const build = (parent) => Promise.all([loadKit122(), loadKit126(), ...(ext ? ext.load() : [])]).then(() => {
     const G = new THREE.Group(); G.name = 'p68kits'; parent.add(G);
     for (const p of list) {
-      const m = (p.kit === 122 ? kit122 : kit126)(p.name); if (!m) continue;
+      const m = (p.kit === 122 ? kit122 : p.kit === 126 ? kit126 : ext.piece[p.kit])(p.name); if (!m) continue;
       m.position.set(p.x, p.y, p.z); m.rotation.set(0, p.ry, p.rz, 'YXZ'); G.add(m);
     }
     mergeStatic(G, {});
@@ -68,9 +72,9 @@ function flames(parent, pts) {
 // ------------------------------------------------------------------ outside
 // The hook stage 1 calls before its merge (principal68s1.js dressS1 `more`): `put`, `houseAt`, `MS` and `built` (every
 // house stage 1 made: { o, x, z, rot, g }) are its own.
-export function dressS2({ group, col, gy, lights, updaters, LIB, HQ, TAV, LOCK, QUAY, LAMPS, paths, pathD, FENCE68, seaY = 0 }) {
+export function dressS2({ group, col, gy, lights, updaters, LIB, HQ, TAV, LOCK, QUAY, LAMPS, paths, pathD, FENCE68, seaY = 0, s3 = null }) {
   const addBox = (x, z, hw, hd, rot, top) => col({ type: 'box', x, z, hw, hd, rot, top, noStand: true });
-  const P = placer(gy, addBox), place = P.place, flame = [];
+  const P = placer(gy, addBox, s3?.ext), place = P.place, flame = [];
   const lamp = (x, y, z, base = 1.4) => { const l = new THREE.PointLight('#ffb060', 0, 11, 2); l.position.set(x, y, z); l.userData.base = base; group.add(l); lights.push(l); };
   const street = (x, z, lit = true) => { const f = place('streetLantern', x, z).spot('lampFlame'); flame.push(f); if (lit) lamp(...f); };
   const wall = (x, y, z, ry = 0, lit = false) => { const f = place('wallLantern', x, z, ry, { y, col: false }).spot('lampFlame'); flame.push(f); if (lit) lamp(...f, 1.1); };
@@ -158,7 +162,7 @@ export function dressS2({ group, col, gy, lights, updaters, LIB, HQ, TAV, LOCK, 
     const leaf = pm('#4f7f3a', 0.95), leaf2 = pm('#6a9a44', 0.95), soil = tm('dirt', { color: '#7a5a3e' }), vc = VC();
     const ico = cached('p68shrub', () => new THREE.IcosahedronGeometry(0.42, 0)), bloom = cached('p68bloom', () => new THREE.IcosahedronGeometry(0.11, 0));
     const PET = ['#e8343a', '#f2c94c', '#f4f0e6', '#8f4fc1', '#e8608a'].map((c) => pm(c, 0.8));
-    const tree = (kind, seed, x, z, s = 1, r = 0.4, h = 3, lod = 0) => { const y = gy(x, z); put(treeGeometry(kind, seed, lod), vc, x, y - 0.05, z, seed * 1.7, { sx: s, sy: s, sz: s }); col({ type: 'cyl', x, z, r, top: y + h, noStand: true }); };
+    const tree = (kind, seed, x, z, s = 1, r = 0.4, h = 3, lod = 0) => { const y = gy(x, z); put(treeGeometry(kind, seed, P68S6 && kind !== 'bush' ? 1 : lod), vc, x, y - 0.05, z, seed * 1.7, { sx: s, sy: s, sz: s }); col({ type: 'cyl', x, z, r, top: y + h, noStand: true }); };
     // the Library's gardens: trees at the corners, bushes by the portico's ends, flowers over stage 1's beds, two more beds
     tree('round', 1, LIB.x - 15, LIB.z + 18); tree('round', 2, LIB.x + 15, LIB.z + 18); tree('tall', 2, LIB.x - 18, LIB.z + 5); tree('tall', 1, LIB.x - 18, LIB.z - 7);
     for (const [x, z, k] of [[LIB.x - 11.6, LIB.z + 9.6, 1], [LIB.x + 11.6, LIB.z + 9.6, 2], [LIB.x - 14, LIB.z + 11.5, 3], [LIB.x - 20, LIB.z + 14, 2]]) tree('bush', k, x, z, 1, 0.55, 1.2);
@@ -259,6 +263,9 @@ export function dressS2({ group, col, gy, lights, updaters, LIB, HQ, TAV, LOCK, 
     }
     const panes = WB.build();
     updaters.push(() => { const n = LSKY.night || 0; glow(n); mat.emissiveIntensity = 1.5 * n; for (const m of panes) m.visible = n > 0.03; });
+    // (stage 3: the lawns and the west pier, with this hook's own materials and makers: principal68s3.js. The kit pieces it
+    //  places join the list above before the kits are in: one merge, no draw of its own)
+    s3?.more({ S, put, MS, built, place, tree, bed, leaf, leaf2, soil, ico, bloom, PET, crop, cropM });
     void S;
   };
   return { more, door: { x: EMB.x, z: EMB.z + EMB.d / 2 + 0.5 } };
@@ -329,6 +336,7 @@ export function embassyRoom(B, R, W, D) {
   K.place('sunbridgeStand', x0 + 0.7, z0 + 0.7);
   K.place('waterCounter', W / 2 - 1.1, 0.6, -Math.PI / 2);
   K.place('officeDoor', 3.4, z0 + 0.04, 0, { col: false });
+  { const q = B.world(3.4 + 0.475, z0 + 0.4); quiet613(R, 'p68_envoy_door', q.x, q.z); }   // (DOORS-613 D7; the leaf hangs from its hinge at x 3.4)
   K.place('sunbridgeBoardWall', -3.6, z0 + 0.02, 0, { y: 1.5, col: false });
   K.place('flag', x0 + 0.03, -0.75, Math.PI / 2, { y: 3.3, col: false });
   wallLamp(K, B, -1.9, 3.1, z0 + 0.02); wallLamp(K, B, 1.9, 3.1, z0 + 0.02);

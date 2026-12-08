@@ -18,6 +18,7 @@ import { POI } from '../world.js';
 import { pierOff, pierAng } from '../island.js';
 import { t, STR } from '../i18n.js';
 import { STUCK287_OLD } from '../../engine/physics.js';
+const WATER613 = typeof location === 'undefined' || !/[?&]water613=old\b/.test(location.search);   // (DEADENDS-613 C8: the water office's line by period; ?water613=old: "Closed for now.")
 const hasStr = (k) => STR.en[k] !== undefined;
 import { ChapterBase } from './base.js';
 // the asylum register's find (CLOVER-BALANCE option A, the user, 25.11: kashes in place of a clover leaf)
@@ -34,6 +35,9 @@ import '../text/well.js';
 import { P206 } from '../puzzles206.js';   // (PUZZLES-206, ?puzzles206=1: the lid gives at the hinge that squeaks)
 import '../text/puzzles206.js';
 import { angleDiff } from '../../engine/math.js';
+import { OBJHEAD613 } from '../objhead613.js';   // (OBJ-HEAD-613 O10: the well's headline)
+import '../text/objhead613.js';
+import { DOORS613, offer613 } from '../doors613.js';   // (DOORS-613: the doors that said nothing; ?doors613=old)
 import { P117, geo117 } from '../props117.js';   // (ORDER-117: the bell's post and the bell rebuilt in Blender; ?props117=old: before)
 // GLEB-299 (the user, 2.12: no character falls back to Twinsunian): Doran's snore has no English file (not words), so it was
 // voiced as Twinsunian; now it is read in the box, unvoiced, as narration. `?gleb299=old`: as before
@@ -452,6 +456,13 @@ export class Prologue extends ChapterBase {
     // the lid: its key (Mira wants proof first), then the rust; the rope (Xil, for Doran's stamp); Tim and his stones
     const lid = f.key ? 'pr_obj_lid' : f.pr_miraNo && !f.pr_kettle ? 'pr_obj_proof' : 'pr_obj_key';
     const rope = f.metXil && !f.stamp ? 'pr_obj_doran' : 'pr_obj_rope';
+    // (OBJ-HEAD-613 O10: the headline is the thing to fetch, or the kick while the lid is stuck (the kick's own step is
+    //  then the headline); with nothing left to fetch, the way down as before)
+    if (OBJHEAD613) {
+      const kick = f.key && f.pr_lidStuck && !f.pr_lidOpen;
+      const head = kick ? t(P206 ? 'oh_pr_kick206' : 'oh_pr_kick', { b: this.game.hud.kref('b3'), k: this.game.hud.kref('interact') }) : t(!f.key && !f.rope ? 'oh_pr_both' : !f.key ? 'oh_pr_key' : !f.rope ? 'oh_pr_rope' : 'pr_obj_descend');
+      return `<b>${head}</b>` + (kick ? '' : s(!!f.pr_lidOpen, lid)) + s(f.rope, rope) + s(f.timConfessed, 'pr_obj_tim') + (f.timConfessed ? s(!!f.pr_stones, 'pr_obj_stones') : '');
+    }
     return `<b>${t('pr_obj_descend')}</b>` + s(!!f.pr_lidOpen, lid) + s(f.rope, rope) + s(f.timConfessed, 'pr_obj_tim') + (f.timConfessed ? s(!!f.pr_stones, 'pr_obj_stones') : '');
   }
 
@@ -510,6 +521,11 @@ export class Prologue extends ChapterBase {
       // from the door's own level, not from the slope above it)
       // (LBA-CITADEL-9: a shut door the director opens, the plateau's to Tralu's cave, is a door now: { house: its id })
       for (const d of W.shutDoors || []) if (!open.has(d.id) && Math.abs(g.hero.pos.y - d.y) < 1.6) consider(dist(d.x, d.z), 1.6, { kind: 'shut', id: d.id, label: 'p_door' });
+      // (DOORS-613: the station's control room and project office, outside the chapters that open them)
+      if (DOORS613) {
+        const st = W.station, live = [...cur.doors(), ...(this.story.doors?.() || [])];
+        offer613([...(st ? [{ id: 'st_control', ...st.control.door }, { id: 'st_office', ...st.office.door }] : []), ...(W.quiet613 || [])], live, g.hero, consider, dist);
+      }
       if (!W.chest.open) consider(dist(W.chest.x, W.chest.z), 2.2, { kind: 'chest', label: 'p_open' });
     } else {
       for (const s of g.room.searches) if (!g.searched.includes(s.id)) consider(dist(s.x, s.z), s.r, { kind: 'roomsearch', spot: s, label: s.label || 'p_search' });
@@ -518,7 +534,9 @@ export class Prologue extends ChapterBase {
       //  house (a bar, a hotel, a temple) that one is offered, not "Locked.")
       const live = g.room.shutDoors?.length ? [...cur.doors(), ...(this.story.doors?.() || [])].filter((e) => e.x != null) : [];
       // (PURPOSES: the kept old houses on Desert Island are lived in: their doors are story/purposes.js's, d.own)
-      for (const d of g.room.shutDoors || []) if (!d.own && Math.abs(g.hero.pos.y - d.y) < 1.6 && !live.some((e) => Math.hypot(e.x - d.x, e.z - d.z) < 2.2)) consider(dist(d.x, d.z), 1.6, { kind: 'shut', label: 'p_door' });
+      for (const d of g.room.shutDoors || []) if (!d.own && Math.abs(g.hero.pos.y - d.y) < 1.6 && !live.some((e) => Math.hypot(e.x - d.x, e.z - d.z) < 2.2)) consider(dist(d.x, d.z), 1.6, { kind: 'shut', label: 'p_door', ...(DOORS613 && d.id ? { id: d.id } : {}) });   // (DOORS-613 D8: its own w_door_<id> where one is written)
+      // (DOORS-613: the room's drawn doors that said nothing, builders' quiet613 marks)
+      if (DOORS613 && g.room.quiet613) offer613(g.room.quiet613, [...cur.doors(), ...(this.story.doors?.() || []), ...(g.room.exits || [])], g.hero, consider, dist);
     }
   }
   interactables(consider, dist) {
@@ -621,6 +639,14 @@ export class Prologue extends ChapterBase {
     }
     return false;
   }
+  // WATER-613 (DEADENDS-613 C8: the water office said "Closed for now." in every chapter): a line for each period
+  waterDoorLine() {
+    const keys = this.story.chapters.map((c) => c.key), k = this.story.cur?.key, i = keys.indexOf(k), late = keys.indexOf('council');
+    if (k === 'well' && !this.f.c1_water) return 'w_door_water_dry';
+    if (k === 'evacuation') return 'w_door_water_evac';
+    if (late >= 0 && i >= late) return 'w_door_water_late';
+    return 'w_door_water_back';
+  }
   baseInteract(it) {
     const g = this.game, f = this.f, h = g.hero;
     switch (it.kind) {
@@ -629,11 +655,13 @@ export class Prologue extends ChapterBase {
       case 'locked': {
         if (it.id === 'nbr' && this.story.index === 0) { g.audio.play('doorLocked'); g.say('n_hero', t('pr_locked'), null, h); return true; }
         g.audio.play('doorLocked');   // (ACTION-SOUND: the handle against its lock, not the interface's refusal)
+        if (it.id === 'water' && WATER613) { g.say('', [t(this.waterDoorLine())]); return true; }
         g.say('', [hasStr('w_door_' + it.id) ? t('w_door_' + it.id) : t('w_door_shut')]);
         return true;
       }
       case 'shut':
-        g.audio.play('doorLocked');
+        if (!it.look) g.audio.play('doorLocked');   // (DOORS-613: a sealed opening has no handle to rattle)
+        if (it.id === 'water' && WATER613) { g.say('', [t(this.waterDoorLine())]); return true; }
         g.say('', [hasStr('w_door_' + it.id) ? t('w_door_' + it.id) : t('w_door_shut')]);
         return true;
       case 'chest':

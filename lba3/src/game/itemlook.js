@@ -241,6 +241,12 @@ const LOOKS = {
     const s = new THREE.Shape(); [[0.03, 0.16], [-0.07, -0.01], [0, -0.01], [-0.04, -0.16], [0.08, 0.04], [0.01, 0.04]].forEach(([x, y], i) => (i ? s.lineTo(x, y) : s.moveTo(x, y)));
     const g = new THREE.Group(); put(g, new THREE.ExtrudeGeometry(s, { depth: 0.03, bevelEnabled: false }), M('#fff6a0', { emissive: '#ffd23a', emissiveIntensity: 0.8 }), 0, 0, -0.015); return g;
   },
+  // (SPELLS-613: the wind gust, three pale bands curling round one another)
+  wind: () => {
+    const g = new THREE.Group(), m = M('#eef8ff', { emissive: '#7ac0ff', emissiveIntensity: 0.6, transparent: true, opacity: 0.85 });
+    for (let i = 0; i < 3; i++) { const r = put(g, new THREE.TorusGeometry(0.1 - i * 0.025, 0.013, 6, 24, Math.PI * 1.4), m, (i - 1) * 0.05, (i - 1) * 0.03); r.rotation.set(0.3, 0, i * 2.1); }
+    return g;
+  },
   // story things of later chapters (a look each, in the same style)
   sword: () => { const g = swordMeshes(new THREE.Group()); g.rotation.x = -0.25; return g; },   // (its flat to the view; in his hand: actors.js buildSword)
   pulse: () => pulseModel(false),   // (the one in his hand: weapons.js)

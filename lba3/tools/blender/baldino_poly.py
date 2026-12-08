@@ -444,10 +444,26 @@ def orient(part, start, want):
 
 
 frame = None if OLD else b.P('frame', COL['frame'], 'head', 30)
+# GOGGLES-UP (ORDER-136 follow-up, the user 7.12 "approved, go on"): the goggles pushed up onto his brow, so his eyes show.
+# Built as before, then turned back about x (a rotation, so every face keeps its side): the glass faces up and forward
+# (69° back), its lower edge on the brow (y 0.783, the face's top edge), lying on the forehead's slope; the strap moves up
+# with them; the eyes, no longer behind glass, are drawn on the face (white, iris, pupil). BALDINO_GOGGLES=down: as before.
+GUP = not OLD and os.environ.get('BALDINO_GOGGLES') != 'down'
+UP_C, UP_S = 0.362, 0.932     # cos, sin of the 69° the goggles turn back
+
+
+def goggles_up(p):
+    x, y, z = (c / BH for c in p)
+    t, d = y - 0.70, z - LENS_Z + 0.012
+    return m((x, 0.783 + UP_C * t + UP_S * d, 0.196 - UP_S * t + UP_C * d))
+
+
+lens_parts = []
 for s_, sx in (('L', 1), ('R', -1)):
     hexa = [(sx * x, y) for x, y in LENS]
     lz = max(max(on_face(x, y, 0.0)[2] for x, y in hexa) / BH + 0.006, LENS_Z)
     lens = b.P('lens' + s_, COL['lens'], 'head', 30)
+    lens_parts.append(lens)
     K = len(hexa)
     if OLD:
         vv = [m((x, y, lz)) for x, y in hexa] + [on_face(x, y, -0.004) for x, y in hexa]
@@ -480,9 +496,23 @@ for s_, sx in (('L', 1), ('R', -1)):
             frame.add(vv, faces_)
             orient(frame, f0, want)
     ex, ey = sx * EYE_C[0], EYE_C[1]
-    b.eye(m((ex, ey, lz + 0.003)), [([m((ex + EYE_R * math.cos(2 * math.pi * k / 8), ey + EYE_R * math.sin(2 * math.pi * k / 8), lz + 0.003)) for k in range(8)], COL['eye'])])
+    if GUP:
+        # his eyes on the face: a small almond white, a dark iris looking a little inward, the pupil
+        fz = lambda dx, dy, l, ex=ex, ey=ey: on_face(ex + dx, ey + dy, 0.004 * BH + l)
+        ts_ = [2 * math.pi * k / 10 for k in range(10)]
+        w_, h_ = 0.026, 0.017
+        wq_ = [fz(w_ * math.cos(t), h_ * math.sin(t) + sx * h_ * 0.1 * math.cos(t), 0.0) for t in ts_]
+        ic_ = -sx * w_ * 0.12
+        iq_ = [fz(ic_ + h_ * 0.62 * math.cos(t), h_ * 0.62 * math.sin(t), 0.0024) for t in ts_]
+        pq_ = [fz(ic_ + h_ * 0.3 * math.cos(t), h_ * 0.3 * math.sin(t), 0.0044) for t in ts_]
+        b.eye(fz(0, 0, 0.0), [(wq_, '#ece8e0'), (iq_, '#3a2a22'), (pq_, '#121418')])
+    else:
+        b.eye(m((ex, ey, lz + 0.003)), [([m((ex + EYE_R * math.cos(2 * math.pi * k / 8), ey + EYE_R * math.sin(2 * math.pi * k / 8), lz + 0.003)) for k in range(8)], COL['eye'])])
+if GUP:
+    for prt_ in lens_parts + [frame]:
+        prt_.v = [goggles_up(p_) for p_ in prt_.v]
 st = b.P('strap', COL['frame'], 'head', 40)
-y0, y1 = 0.776, 0.794
+y0, y1 = (0.800, 0.818) if GUP else (0.776, 0.794)
 if OLD:
     # the strap: a band laid on the brow from one side of the head to the other, between the lenses' tops
     xs = [-0.164 + 0.328 * k / 16 for k in range(17)]

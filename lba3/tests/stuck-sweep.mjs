@@ -5,6 +5,7 @@
 // the page (the flood fill, the fast walk-out with the hero's own Hero.update, the confirmation by held keys).
 //   FAIL  a trapped spot not on KNOWN below (each with why it is left)
 //   ONLY=id,id  those areas; KIND=rooms|outdoor; PART=i/n  the i-th of n slices of the list (run in pieces)
+//   KITS=1  each area built with its Blender kits before it is swept (see the loop below)
 //   SAVE=<fixture>  a campaign fixture's state (tests/fixtures/campaign/<fixture>.save.json) instead of a new game's
 //   REPORT=<file.json>  every area's numbers and spots (default captures/stuck-sweep/<tag>.json); TAG=before|after
 //   MAXMS=<ms per area> (default 60000); SAMPLESMAX=<n> samples tried per area (default 6000, the rest skipped evenly;
@@ -93,11 +94,19 @@ if (process.env.PROBE) {
 const res = [];
 for (const a of areas) {
   let r;
+  // (NATURE-142) KITS=1: an area is built as the game builds it on the way there, with its Blender kits (regions.js buildAsync
+  // awaits them). Without it SW.enter builds the area on the spot and sweeps it in the same task: a kit fetched with the area
+  // has not come by then, so the area is swept with the old code-built pieces and without what is placed from a kit
+  // (DRESS-139, NATURE-142: the log's "dressed" counts are read after the sweep and do not show this). Off by default only
+  // because KITS=1 finds wedges at kit pieces that are not on the known list yet (docs/lba-maturity/NATURE-142.md)
+  if (process.env.KITS && a.id !== 'citadel') await ev((id) => game.regions.buildAsync([id], 'stuck-sweep'), a.id).catch((e) => log(`${a.id}: build ${e.message.slice(0, 120)}`));
   try { r = await ev(({ id, maxMs, at, maxR, samplesMax }) => SW.area(id, { maxMs, at, maxR, samplesMax }), { id: a.id, maxMs: MAXMS, at: a.id === 'citadel' || process.env.ONLY === a.id ? AT : null, maxR: MAXR, samplesMax: +process.env.SAMPLESMAX || 6000 }); }
   catch (e) { r = { id: a.id, err: e.message.slice(0, 200) }; await ev(() => { try { P.settle(); } catch { /* */ } }).catch(() => {}); }
   res.push(r);
+  // (what the area's late dressing had placed when it was swept: none where there should be some means it was swept bare)
+  r.dressed = await ev((id) => { const R = game.regions.built(id); return R ? { dress139: R.dress139?.placed?.length ?? null, nature142: R.nature142?.placed?.length ?? null } : null; }, a.id).catch(() => null);
   const tr = r.trapped || [];
-  log(`${r.id}: ${r.err ? 'ERR ' + r.err : `${r.cells} cells, ${r.samples} samples (${r.tried} tried), ${r.candidates} not out fast, ${tr.length} trapped, ${(r.notches || []).length} notches${r.capped ? ' (capped)' : ''} ${r.ms?.all} ms`}`);
+  log(`${r.id}: ${r.err ? 'ERR ' + r.err : `${r.cells} cells, ${r.samples} samples (${r.tried} tried), ${r.candidates} not out fast, ${tr.length} trapped, ${(r.notches || []).length} notches${r.capped ? ' (capped)' : ''} ${r.ms?.all} ms`}${r.dressed && (r.dressed.dress139 != null || r.dressed.nature142 != null) ? ` (dressed: ${JSON.stringify(r.dressed)})` : ''}`);
   for (const n of r.notches || []) log(`  NOTCH ${r.id} (${n.x}, ${n.z}) y ${n.y} local ${JSON.stringify(n.local)} ${n.angle}° x${n.hits}${n.held ? ' HELD' : ''}${n.through ? ' THROUGH-GAP' : ''} esc ${n.esc}${knownN(r.id, n) ? ' [known]' : ''}: ${n.pair.join(' | ')}`);
   for (const t of tr) log(`  TRAPPED ${r.id} (${t.x}, ${t.z}) y ${t.y} local ${JSON.stringify(t.local)} by ${t.how}${known(r.id, t) ? ' [known]' : ''}: ${t.touch.join(' | ')}`);
   fs.writeFileSync(REPORT, JSON.stringify({ tag: TAG, save: process.env.SAVE || 'new game', when: new Date().toISOString(), areas: res }, null, 1));

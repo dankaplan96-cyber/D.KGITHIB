@@ -4,6 +4,7 @@ import { t, getLang, keyHints, hintLine, STR } from './i18n.js';
 import { BEHAVIOURS } from './actors.js';
 import { Color, Vector3 } from 'three';
 import { WEAPON_INFO } from './combat.js';
+import { SPELLS613 } from './spells613.js';
 import { ballIcon, SWORD_ICON } from './equiplook.js';
 import { keyFor, keyLabel, keysFor, PAD_CTRL } from '../engine/input.js';
 import { keyHtml, Glyphs, padGlyph } from './padglyph.js';   // (CONTROLS-157: the pad's buttons as glyphs)
@@ -68,6 +69,8 @@ const SHORT_NAME = (r) => ({ p68: 'map_p68_s', citadel: 'map_citadel_s', desert:
 // for a few seconds when the goal changes, then steps aside; it stays in the pause menu, the Holomap and the journal.
 // A count in the goal ("(2/3)") is progress, told by its own short toast: it does not bring the panel back.
 const OBJ_SHOW = 5;          // seconds of play the panel stays up after a new goal
+export const OBJ613 = !/[?&]obj613=old\b/.test(location.search);
+const OBJ_IDLE = 20, OBJ_AGAIN = 45;   // (OBJ-613) s of play without progress before the panel comes back, and between its returns after that
 const MODE_SHOW = 2.0;       // BEHAVIOUR-MODES: s of play the mode caption stays up after a switch
 const PROMPT_DWELL = 0.15;   // a target must stay in reach this long before its prompt shows (no flicker walking past)
 const RUN_SPEED = 3.6;       // (Hero: faster than this is the run) running past things shows no prompt
@@ -257,7 +260,7 @@ export class HUD {
     // ammunition: darts, the pistol's crystal charge (or its magic cost), the spell's magic cost
     const a = h.arms || {};
     // (EQUIP-2b: the heat flask's carried heat, the seconds it has left; '—' cold)
-    const ammo = w === 'blowgun' ? `${a.darts}` : w === 'laser' ? (a.charge > 0 ? `◆${a.charge}` : '✦2') : w === 'lightning' ? '✦3' : w === 'lance' ? `${a.water}/8` : w === 'heatflask' ? (a.heat > 0 ? `${Math.ceil(a.heat)}s` : '—') : '';
+    const ammo = w === 'blowgun' ? `${a.darts}` : w === 'laser' ? (a.charge > 0 ? `◆${a.charge}` : '✦2') : w === 'lightning' ? '✦3' : w === 'wind' ? '✦2' : w === 'lance' ? `${a.water}/8` : w === 'heatflask' ? (a.heat > 0 ? `${Math.ceil(a.heat)}s` : '—') : '';
     let ae = el.querySelector('.ammo');
     if (!ae) { ae = document.createElement('span'); ae.className = 'ammo'; ae.style.cssText = 'font-weight:800;color:#ffe35a;font-size:13px;min-width:1ch'; el.querySelector('.name').after(ae); }
     if (this._ammo !== ammo) { this._ammo = ammo; ae.textContent = ammo; ae.style.display = ammo ? '' : 'none'; }
@@ -278,7 +281,7 @@ export class HUD {
     const r = el.querySelector('.ready');
     const ballOut = h.hasBall && !g.ball.ready;
     r.classList.toggle('out', w === 'ball' && ballOut);
-    const shoot = w === 'blowgun' || w === 'laser' || w === 'lightning';
+    const shoot = w === 'blowgun' || w === 'laser' || w === 'lightning' || w === 'wind';
     const tool = TOOL_IDS.includes(w) && g.gadgets?.tools;   // (EQUIP-2a/2b: a recharge, an empty tank, a cold flask)
     r.classList.toggle('cool', w === 'pulse' && c.pulseCool > 0 || shoot && (c.shotCool > 0 || !!g.weapons?.short(w)) || !!tool && (tool.cool(w) > 0 || !!tool.short(w)));
     if (w === 'pulse') r.style.setProperty('--k', `${100 * (1 - c.pulseCool / 5)}%`);
@@ -365,15 +368,15 @@ export class HUD {
     // slots; the mouse wheel, the swap key and the inventory reach every one. EQUIP-2b's three take small slots the same
     // way: the line between the blowgun and the sword (ru), the fork between the sword and the laser (rd), the flask
     // between the glove and the fists (ld). The ball keeps the top to itself.
-    const DIRS = { up: 'ball', right: 'sword', down: 'pulse', left: 'fists', ur: 'blowgun', dr: 'laser', dl: 'glove', ul: 'lightning', ds: 'pocketset', dt: 'lance', ru: 'line', rd: 'fork', ld: 'heatflask' };
-    const ANG = { up: 0, ur: 2, ru: 3, right: 4, rd: 5, dr: 6, ds: 7, down: 8, dt: 9, dl: 10, ld: 11, left: 12, ul: 14 };   // (sixteenths of a turn, clockwise from up)
-    const SMALL = new Set(['ds', 'dt', 'ru', 'rd', 'ld']);
+    const DIRS = { up: 'ball', right: 'sword', down: 'pulse', left: 'fists', ur: 'blowgun', dr: 'laser', dl: 'glove', ul: 'lightning', ds: 'pocketset', dt: 'lance', ru: 'line', rd: 'fork', ld: 'heatflask', lu: 'wind' };
+    const ANG = { up: 0, ur: 2, ru: 3, right: 4, rd: 5, dr: 6, ds: 7, down: 8, dt: 9, dl: 10, ld: 11, left: 12, lu: 13, ul: 14 };   // (sixteenths of a turn, clockwise from up)
+    const SMALL = new Set(['ds', 'dt', 'ru', 'rd', 'ld', 'lu']);   // (lu: SPELLS-613's wind gust, beside the lightning)
     if (open) {
       if (!this.wselOpen) {
         this.wselOpen = true; this.wselPick = h.combat.weapon; el.classList.remove('hidden');
         if (!el.querySelector('.slot[data-dir="ld"]')) {
           // a wider ring (the four axis slots are re-placed on it too): eight round slots, the small ones further out
-          for (const d of ['ur', 'dr', 'dl', 'ul', 'ds', 'dt', 'ru', 'rd', 'ld']) if (!el.querySelector(`.slot[data-dir="${d}"]`)) { const s = document.createElement('div'); s.className = 'slot'; s.dataset.dir = d; el.insertBefore(s, el.querySelector('.mid')); }
+          for (const d of ['ur', 'dr', 'dl', 'ul', 'ds', 'dt', 'ru', 'rd', 'ld', ...(SPELLS613 ? ['lu'] : [])]) if (!el.querySelector(`.slot[data-dir="${d}"]`)) { const s = document.createElement('div'); s.className = 'slot'; s.dataset.dir = d; el.insertBefore(s, el.querySelector('.mid')); }
           Object.assign(el.style, { width: '330px', height: '330px', margin: '-165px 0 0 -165px' });
           for (const s of el.querySelectorAll('.slot')) {
             const k = ANG[s.dataset.dir] * Math.PI / 8, sm = SMALL.has(s.dataset.dir), sz = sm ? 46 : 66, r = sm ? 148 : 108, c = 165 - sz / 2;
@@ -405,17 +408,42 @@ export class HUD {
     //  pause menu, the Holomap and the journal: HINTS-LESS)
     const d = document.createElement('div'); d.innerHTML = html || '';
     const b = d.querySelector('b');
-    $('#objective').innerHTML = b ? b.outerHTML : html;
+    // OBJ-613 (the user, 8.12: "not clear what to do"; approved): the panel names the goal and the first step still open
+    // ("Next: …"); a new open step brings it back as a new goal does; it comes back after OBJ_IDLE s of play with no
+    // progress (then every OBJ_AGAIN s); a small arrow by it points at the goal's star. `?obj613=old`: the goal only.
+    const step = OBJ613 && b ? [...d.querySelectorAll('.s')].find((e) => !e.classList.contains('ok')) : null;
+    const stepText = step ? step.textContent.replace(/^[\s◆•·-]+/, '').trim() : '';
+    $('#objective').innerHTML = b ? b.outerHTML + (stepText ? `<span class="s next">${t('obj_next')} ${step.innerHTML.replace(/^[\s◆•·-]+/, '')}</span>` : '') : html;
     $('#pause-objective').innerHTML = html;
     $('#holomap .objective').innerHTML = html;
-    const goal = goalOf(html);
-    if (goal !== this._goal) { this._goal = goal; this.objT = goal ? OBJ_SHOW : 0; }
+    const goal = goalOf(html) + (stepText ? ' | ' + stepText.replace(/\s*\(\d+\s*\/\s*\d+\)/g, '') : '');
+    if (goal !== this._goal) { this._goal = goal; this.objT = goal ? OBJ_SHOW : 0; this.objIdle = 0; this.objNext = OBJ_IDLE; }
+  }
+  // OBJ-613: the arrow by the panel, turned to the nearest goal star as the camera sees it; hidden with no star in this
+  // place (a star over 600 m off is another room's or island's), within 6 m of it, and whenever the HUD is busy
+  _compassTick() {
+    const el = (this._cmp ||= $('#obj-compass')); if (!el) return;
+    let show = false;
+    const g = this.game, h = g.hero;
+    if (OBJ613 && g.state === 'play' && h && g.camera) {
+      let best = null, bd = 600;
+      for (const m of g.story.markers()) { if (m.kind !== 'star') continue; const dd = Math.hypot(m.x - h.pos.x, m.z - h.pos.z); if (dd < bd) { bd = dd; best = m; } }
+      if (best && bd > 6) {
+        const f = (this._cmpV ||= g.camera.position.clone()); g.camera.getWorldDirection(f);
+        const fl = Math.hypot(f.x, f.z) || 1, fx = f.x / fl, fz = f.z / fl, dx = best.x - h.pos.x, dz = best.z - h.pos.z;
+        const a = Math.atan2(dx * -fz + dz * fx, dx * fx + dz * fz);
+        el.style.transform = `rotate(${a.toFixed(3)}rad)`; show = true;
+      }
+    }
+    if (show !== this._cmpOn) { this._cmpOn = show; el.classList.toggle('show', show); }
   }
   // the panel's few seconds, counted in play only (dialogue, menus and cut-scenes hold it: #hud.busy hides it)
   _objTick() {
     const now = this.game.time ?? 0, dt = Math.min(0.1, Math.max(0, now - (this._objAt ?? now)));
     this._objAt = now;
     if (this.objT > 0) this.objT = Math.max(0, this.objT - dt);
+    else if (OBJ613 && this._goal && this.game.state === 'play') { this.objIdle = (this.objIdle || 0) + dt; if (this.objIdle >= (this.objNext || OBJ_IDLE)) { this.objIdle = 0; this.objNext = OBJ_AGAIN; this.objT = OBJ_SHOW; } }
+    this._compassTick();
     const on = this.objT > 0;
     if (on !== this.objShown) { this.objShown = on; $('#objective').classList.toggle('show', on); }
   }

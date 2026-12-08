@@ -65,7 +65,7 @@ const REGIONS = [
 async function region(Rg, old) {
   const { browser, page } = await launch({ width: 960, height: 540 });
   const ev = (f, a) => page.evaluate(f, a);
-  await open(page, '?nocine' + (old ? '&props613=old' : ''));
+  await open(page, '?nocine' + (old ? '&props613=old' : '&dress139=old&nature142=old')   /* (DRESS-139 and NATURE-142 add pieces: this test compares the kits that replace code-built ones, like for like) */);
   const atTitle = await ev(async (hoff) => { const M = await import('/src/game/props613.js'); const at = M.STATS613.loads.map((l) => l.n); if (hoff) M.HANDS613.off = true; return at; }, !!process.env.HANDSOFF);
   await ev(() => { const G = game; G.settings.quality = 'balanced'; G.settings.qualityAuto = false; G.applySettings(); });
   if (Rg.fx) {
@@ -220,7 +220,7 @@ for (const Rg of REGIONS) {
   const fell = here(N.stats.old), loose = Object.fromEntries(Object.entries(N.stats.old).filter(([k]) => !(k in fell)));
   check(`${Rg.id}: no piece of the region's kits fell back to the code-built one (each kit came before its area was built)`, Object.keys(fell).length === 0, fell);
   if (Object.keys(loose).length) console.log(`INFO ${Rg.id}: pieces of other regions' kits drawn the old way here (their kit is not this area's): ${JSON.stringify(loose)}`);
-  check(`${Rg.id}: nothing fetched at the title but the signs' kit (Citadel's own build)`, N.atTitle.every((n) => n === 135), { title: N.atTitle, loads: N.stats.loads });
+  check(`${Rg.id}: nothing fetched at the title but Citadel's own build's kits (the signs', DRESS-139's Citadel kit)`, N.atTitle.every((n) => n === 135 || n === '139citadel'), { title: N.atTitle, loads: N.stats.loads });
   { const o = new Set(O.cols.list), n = new Set(N.cols.list), gone = O.cols.list.filter((k) => !n.has(k)).slice(0, 8), added = N.cols.list.filter((k) => !o.has(k)).slice(0, 8);
     check(`${Rg.id}: the colliders are the old ones (all but the signs' arms)`, N.cols.n === O.cols.n && N.cols.hash === O.cols.hash, { old: [O.cols.n, O.cols.hash], new: [N.cols.n, N.cols.hash], gone, added }); }
   if (N.cols.signs !== O.cols.signs) console.log(`INFO ${Rg.id}: sign colliders ${O.cols.signs} → ${N.cols.signs}`);

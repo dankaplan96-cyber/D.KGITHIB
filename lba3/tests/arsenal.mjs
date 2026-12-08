@@ -238,7 +238,9 @@ await page.waitForEvent('load', { timeout: 300000 }).catch(() => {});
 await page.waitForFunction(() => window.game && document.querySelector('#loading').classList.contains('hidden') && !window.game.preparing && window.game.state !== 'loading', null, { timeout: 300000 });
 await page.evaluate(() => { game.testFreeze = true; game.step(0.5); });
 const m2 = await ev(() => ({ state: game.state, arms: game.hero.arms, v: JSON.parse(localStorage.getItem('lba3_save_v1')).v, backup: !!localStorage.getItem('lba3_save_v1_backup_v3'), wheel: game.hero.combat.owned() }));
-check('a format-3 save (no arsenal) continues: empty arsenal, the save rewritten as format 6, the old one kept', m2.state === 'play' && m2.arms && !m2.arms.blowgun && m2.arms.darts === 0 && m2.backup && m2.wheel.every((w) => ['ball', 'sword', 'pulse', 'fists'].includes(w)), m2);
+// (SPELLS-613: a save past chapters 4, 6 and 10 is given the lightning, the ward and the gust on load — story/spells613.js
+//  catchUp; ?spells613=old: none. Nothing else of the arsenal)
+check('a format-3 save (no arsenal) continues: empty arsenal (but the spells of the chapters behind it), the save rewritten as format 6, the old one kept', m2.state === 'play' && m2.arms && !m2.arms.blowgun && m2.arms.darts === 0 && m2.backup && m2.wheel.every((w) => ['ball', 'sword', 'pulse', 'fists', 'lightning', 'wind'].includes(w)), m2);
 await ev(() => game.save(false));
 const m3 = await ev(() => JSON.parse(localStorage.getItem('lba3_save_v1')).v);
 check('…and saved again it is format 6', m3 === 6, m3);

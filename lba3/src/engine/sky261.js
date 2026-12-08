@@ -30,6 +30,7 @@ import * as THREE from 'three';
 import { LSKY, SKYU, SKY_FS } from './lightsky.js';
 import { warmMaterial } from './warmup.js';
 import { shownKey } from './low613.js';
+import { skyBranch613 } from './branch613.js';   // (SHADER-BRANCH: the cloud ceiling's and the cirrus's reads out of the flattened branches; `?shbranch=old`)
 import { SKY279, dome279, MOON279 } from './sky279.js';   // (SKY-279: Zeelich's own sky, the dawn and the noon, softer clouds, the sea mist; `?sky279=old`: this file's sky exactly)
 import { V286, dome286 } from './visual286.js';   // (VISUAL-286: the rain shafts on the horizon, in the dome; `?visual286=old`: none)
 
@@ -230,7 +231,7 @@ void main() {
   #include <colorspace_fragment>
 }`;
 // (SKY-279: the dome's program in its place, built from this one; `?sky279=old`: this one)
-const DOME_FS = dome286(SKY261.on && SKY279.on ? dome279(SKY261_FS) : SKY261_FS);   // (VISUAL-286 over either: its rain shafts)
+const DOME_FS = skyBranch613(dome286(SKY261.on && SKY279.on ? dome279(SKY261_FS) : SKY261_FS));   // (VISUAL-286 over either: its rain shafts)
 // (WARM-309: the dome's fragment shader for preset q and the look, as SKY261.sync picks it — warm309.js makes its program
 //  before a preset picked by hand is applied)
 SKY261.fsFor = (q, visual) => (SKY261.on && q !== 'low' && visual !== '1997' ? DOME_FS : SKY_FS);

@@ -393,6 +393,9 @@ export function sharpenFor(s) { const k = Math.min(0.6, 0.25 + (1 - s)); return 
 // faster than HOLD.move (m/s), until it has been under both for HOLD.settle ms; at most HOLD.max ms (a frame rate that
 // needs the step down still gets it while the camera keeps moving, at most this much later)
 export const HOLD = { turn: 0.12, move: 1.2, settle: 300, max: 2500 };
+// MSAA A/B (task #5): `?msaa=0|2|4` forces the scene target's sample count (resize()); without it nothing changes
+const MSAA_Q = (() => { try { const v = new URLSearchParams(globalThis.location?.search || '').get('msaa'); return ['0', '2', '4'].includes(v) ? +v : null; } catch { return null; } })();
+
 export class Renderer {
   constructor(container) {
     this.container = container;
@@ -718,7 +721,9 @@ export class Renderer {
     const hiMs = pr >= 1.5 || (this.integrated && devicePixelRatio > 1 && pr > 1.05) ? 2 : 4;
     // (QUALITY-294: Balanced 2× at any pixel ratio: Medium's at 1.0, High's at 1.5 and up)
     // (LOW-613: the new Low none either: its edges smoothed in the output pass, as the old Low's)
-    const ms = this.retro || (!this.knobs && (this.quality === 'low' || this.quality === 'low613')) || this.aa === 'fxaa' || (this.battery && this.batteryCuts) ? 0 : this.knobs ? Math.min(this.knobs.msaa, hiMs) : this.quality === 'medium' ? (pr > 1.05 ? 0 : 2) : this.quality === 'balanced' ? 2 : hiMs;
+    const ms0 = this.retro || (!this.knobs && (this.quality === 'low' || this.quality === 'low613')) || this.aa === 'fxaa' || (this.battery && this.batteryCuts) ? 0 : this.knobs ? Math.min(this.knobs.msaa, hiMs) : this.quality === 'medium' ? (pr > 1.05 ? 0 : 2) : this.quality === 'balanced' ? 2 : hiMs;
+    // (MSAA A/B, task #5: `?msaa=0|2|4` sets the sample count at every preset, for a measurement; no switch: as it was)
+    const ms = MSAA_Q != null && !this.retro ? MSAA_Q : ms0;
     // nothing to rebuild when the canvas, pixel ratio and sample count are what they were
     const key = `${w}x${h}@${pr}/${ms}/${this.retro}/${this.quality}/${this.aa}/${this.battery}/${!!this.composer}`;
     if (key !== this._size) { this._size = key; this._want = { w, h, pr, ms }; }

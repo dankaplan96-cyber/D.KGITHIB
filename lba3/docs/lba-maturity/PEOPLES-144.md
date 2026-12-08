@@ -73,3 +73,26 @@ One picture per people, each beside Twinsen and a base: `rabbibunny.jpg`, `grobo
 - **Not run:** the suites, the game in any place, frame timings (no measurements, as asked).
 - **Left for the cloud:** where they stand, their names and lines; whether a people's women should differ more (a hair
   piece for the Grobos, for instance).
+
+## Where they stand today, and a recommendation (the cloud's task 3, 8.12; for the user's decision)
+
+Counted in `src/game` on 8.12 (a look's name outside `characters.js`). **In use (9):** bunnyKid1, bunnyKid2, groboW1-W3,
+spheroW1-W3, spheroKid1. **In no place (26):** groboKid2, esmerW1, esmerW2, esmerKid1, esmerKid2, zbeeW1, zbeeKid1,
+zbeeKid2, zmoleW1, zmoleKid1, zmoleKid2, spheroKid2, ztri10, canalW1, canalW2, canalKid1, canalKid2, archW1, archW2,
+archKid1, archKid2, reedW1-W3, reedKid1, reedKid2.
+
+Nothing was assigned: giving a named resident a woman's or a child's look changes who that person is, and their lines may
+say otherwise. That is the user's call. The recommendation, in the order of least risk:
+
+1. **New passers-by, not re-dressed residents.** Add the unused looks to the walkers and background people of each people's
+   home (no name, no lines, so nothing to contradict): the Mosquibee isle (zbeeW1, zbeeKid1/2), the Wannies' undergas and
+   platform (zmoleW1, zmoleKid1/2), Zeelich's streets (ztri10, the Esmers' esmerW1/W2 and esmerKid1/2 where Esmers walk),
+   the Sphero isle (spheroKid2), Ballastra's canals, arches and gardens (canal*, arch*, reed*), Citadel and the island
+   (groboKid2).
+2. **Residents who share one look with many others,** where a second look would end a row of twins. Today: `xil` is worn
+   by 11 residents, `keeper` by 8, `nara` by 6 (the Esmers); `zmole1` by zo_gant, ug_foreman, pf_foreman, pf_chaplain;
+   `zmole2` by pf_vill1, pf_vill2; `zbee2` by mb_bzzra, mb_astrid, ot_guest; `zbee1` by mb_tend2, mb_flier. Candidates
+   with no gendered line, to be confirmed one by one: pf_vill2 → zmoleW1; mb_tend2 → zbeeW1; one of the two Sphero
+   children → spheroKid2.
+3. **Not recommended:** changing a resident the story names and speaks about (Bzzra, Astrid, Gant, the foremen, the
+   chaplain).

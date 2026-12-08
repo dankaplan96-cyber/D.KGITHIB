@@ -470,6 +470,21 @@ const TALKSPLIT613C = typeof location === 'undefined' || !/[?&]talksplit613c=old
 // asks the batches only at the search). The one check FV_CHECK s on also asks that: the face behind a batch from the
 // held shot, it is searched for again, as when they moved. ?talk613=old: as before
 const TALK613 = typeof location === 'undefined' || !/[?&]talk613=old\b/.test(location.search);
+// TALKCUT-613 (feedback-guard TALKVIEW, intermittent: ch04 Lumi at her loom cut by a draw batch). Lumi stands 0.85 m
+// behind her loom, facing it: every favoured shot sees her face through the loom's box (_propOver), so _favPose finds
+// none and the talk takes _talkPose's two-shot, which never asked the merged batches (TALKRAY-512 is the favoured
+// search's) and was never looked at again (FV_CHECK is the favoured shot's). Seen by a player she works bent into the
+// loom (workhands.js), her face just under its top bar, and the two-shot taken from the side the camera stood on before
+// the talk framed her through it (the flake: where the camera was, and whether she had been seen). Now the two-shot
+// search asks the batch rays for every face in it (a spot with a face behind one skipped in its first pass, CH_TALK_K_HID
+// each in its second), and a two-shot is looked at once FV_CHECK s on, as the favoured one is, and searched again with
+// the faces where they are then (she stands and turns to him once her line opens). The batch rays' list (main.js
+// camRig.batches) also gives the merged meshes outside the draw batches that are too big for the props (FV_PROP_R):
+// Citadel's townMerged, an area's mergeStatic — asked by nothing before (ch10's Brix under a shop window's awning; his
+// head is inside it at his round's stop, which no shot can mend) — and a favoured shot behind one costs CH_TALK_K_HID
+// in its search (a clear one wins; the bans after the search stay as before). `?talkcut613=old`: as before
+export const TALKCUT613 = typeof location === 'undefined' || !/[?&]talkcut613=old\b/.test(location.search);
+const TC_NEAR = 30;   // (TALKCUT-613: the merged meshes asked are those whose box comes within this many m of the talk)
 const SP_R = 0.35, SP_NEAR = 7, SP_PAD = 0.03, SP_BACK = 1.5, SP_BODY = 0.24;   // (SP_BODY: half a chest's width, x a body's scale)
 const _trD = new THREE.Vector3(), _trQ = new THREE.Vector3(), _trR = new THREE.Vector3(), _trUp = new THREE.Vector3(0, 1, 0);
 // TALKRAY-512: a merged batch's triangles in a 2 m grid over the ground (built the first time a ray asks, kept), so a
@@ -478,7 +493,7 @@ const _trD = new THREE.Vector3(), _trQ = new THREE.Vector3(), _trR = new THREE.V
 const TR_CELL = 2, _trGrid = new WeakMap(), _trM = new THREE.Matrix4(), _trO = new THREE.Vector3(), _trL = new THREE.Vector3(), _trE1 = new THREE.Vector3(), _trE2 = new THREE.Vector3(), _trH = new THREE.Vector3(), _trS = new THREE.Vector3(), _trQ2 = new THREE.Vector3();
 function trGrid(mesh) {
   let G = _trGrid.get(mesh.geometry);
-  if (G) return G;
+  if (G && !(TALKCUT613 && G.v !== mesh.geometry.attributes.position.version)) return G;   // (TALKCUT-613: a merged mesh whose vertices move — a rag — is read again once they did)
   const g = mesh.geometry, P = g.attributes.position.array, ix = g.index?.array, n = ix ? ix.length / 3 : P.length / 9, cells = new Map();
   for (let t = 0; t < n; t++) {
     const a = ix ? ix[t * 3] : t * 3, b = ix ? ix[t * 3 + 1] : t * 3 + 1, c = ix ? ix[t * 3 + 2] : t * 3 + 2;
@@ -487,7 +502,7 @@ function trGrid(mesh) {
     if ((x1 - x0 + 1) * (z1 - z0 + 1) > 64) continue;   // (a ground sheet across many cells: no cover for a face)
     for (let x = x0; x <= x1; x++) for (let z = z0; z <= z1; z++) { const k = x * 100003 + z; let L = cells.get(k); if (!L) cells.set(k, (L = [])); L.push(a, b, c); }
   }
-  G = { cells, P };
+  G = { cells, P, v: g.attributes.position.version };
   _trGrid.set(mesh.geometry, G);
   return G;
 }
@@ -2287,10 +2302,14 @@ export class CameraRig {
       return p;
     };
     const crowd = this.crowd?.() || [];
+    // (TALKCUT-613: the faces in it, as they are now, and the merged meshes round them: a face behind one is hidden)
+    const B = TALKCUT613 && TALKRAY512 && this.batches && this.faceOf ? this._nearBatches(this.batches(), look) : null;
+    const F = B?.length ? all.map((q) => this.faceOf(q)).filter(Boolean) : NONE_V;
+    const hid = (p) => { let n = 0; for (const f of F) if (this._batchOver(p, f, B)) n++; return n; };
     for (const k of [1, 1.3, 1.65, 0.8]) for (const ang of CH_TALK_ANG) for (const sg of [s1, -s1]) {
       const p = place(back + sg * ang, d0 * k, CH_TALK_P);
       if (!this._fits(p, look, pts, all) || this._solidAt(p, CH_GAP) || this._crowdIn(p, look, all, crowd)) continue;
-      if (all.every((q) => this._sees(p, q, true))) return { pos: p.clone(), look };
+      if (all.every((q) => this._sees(p, q, true)) && !(F.length && hid(p))) return { pos: p.clone(), look };
     }
     // G1-CAM (AUDIT-CH12 #13: Vesk at the beam pad): none clear there — three of them round the arch, Twinsen standing in
     // its ring — it looks all round them (every 15°, the arm's lengths, also from higher up: CH_TALK_PS), the nearest to the
@@ -2310,6 +2329,7 @@ export class CameraRig {
       if (!this._fits(p, look, pts) || this._solidAt(p, CH_GAP)) continue;
       let c = c0 + (this._fits(p, look, pts, all) ? 0 : CH_TALK_K_SEP) + this._crowdIn(p, look, all, crowd) * CH_TALK_K_PART;
       for (const o of all) { if (c >= bc) break; if (!this._sees(p, o, true)) c += this._sees(p, o) ? CH_TALK_K_PART : CH_TALK_K_HID; }
+      if (c < bc && F.length) c += hid(p) * CH_TALK_K_HID;   // (TALKCUT-613)
       if (c < bc) { bc = c; best = p.clone(); }
     }
     return best ? { pos: best, look } : null;
@@ -2544,7 +2564,7 @@ export class CameraRig {
     cands.sort((a, b) => a[4] - b[4]);
     const crowd = this.crowd?.() || [], look = new THREE.Vector3(), piv = new THREE.Vector3(F.x, F.y, F.z);
     let best = null, bc = Infinity;
-    const ban = [], batches = TALKRAY512 && this.batches ? this.batches() : null;
+    const ban = [], batches = TALKRAY512 && this.batches ? this._nearBatches(this.batches(), fi) : null;
     for (let tries = 0; tries <= TR_TRIES; tries++) {
     best = null; bc = Infinity;
     for (const [ang, k, q, sg, c1, mx] of cands) {
@@ -2587,6 +2607,7 @@ export class CameraRig {
       if (c < bc) c += this._crowdIn(p, look, all, crowd) * CH_TALK_K_PART;
       let spl = 0;
       if (c < bc && poles.length) c += (spl = this._splitBy(p, look, fi, oi, poles)) * CH_TALK_K_HID;   // (PX-613C #13: as much as a face hidden)
+      if (c < bc && TALKCUT613 && batches?.length && this._batchOver(p, fi, batches)) c += CH_TALK_K_HID;   // (TALKCUT-613: the face behind a merged mesh: a clear spot first)
       if (c < bc) { bc = c; best = { pos: p.clone(), look: look.clone(), fav: F, split: spl, why: [ang, k, q, sg, mx, +c.toFixed(2)] }; }   // (why: for the tests)
     }
     if (!best || !batches?.length || tries === TR_TRIES || !this._batchOver(best.pos, fi, batches)) break;
@@ -2651,6 +2672,19 @@ export class CameraRig {
       if (++n - cut > 2) return false;
     }
     return false;
+  }
+
+  // TALKCUT-613: the merged meshes whose world box comes within TC_NEAR m of p (x, z) — the batch rays' list for one talk
+  // (the whole list, as before, under ?talkcut613=old)
+  _nearBatches(list, p) {
+    if (!TALKCUT613 || !list?.length || !p) return list;
+    const out = [];
+    for (const m of list) {
+      const g = m.geometry; if (!g.boundingBox) g.computeBoundingBox();
+      _trBox.copy(g.boundingBox).applyMatrix4(m.matrixWorld);
+      if (p.x > _trBox.min.x - TC_NEAR && p.x < _trBox.max.x + TC_NEAR && p.z > _trBox.min.z - TC_NEAR && p.z < _trBox.max.z + TC_NEAR) out.push(m);
+    }
+    return out;
   }
 
   // FACE-3 (3): the Fixed (LBA2) and Free cameras in a talk out of doors: the favoured two-shot over the view the camera
@@ -2723,6 +2757,14 @@ export class CameraRig {
         const hid = !!B?.length && this._batchOver(S.shot.pos, fi, B);   // (TALK-613: the face, risen since, behind a batch)
         const ns = moved || away || hid ? this._favPose(hero, who, S.fav, S.side, away) : null;
         if (ns) { cutTo(ns, hid); if (!S.init) S.held = 0; S.shot = ns; if (S.fav !== hero) S.base = ns; }   // (TALK-613: from behind a batch, a cut: a glide would pass through it)
+      } else if (TALKCUT613 && !S.fav && S.shot && !S.checked && S.held >= FV_CHECK) {
+        // TALKCUT-613: the two-shot (no favoured face) looked at once too: a face in it behind a merged mesh from where it
+        // stands (someone who straightened up from their work, or turned to him), searched for again, and cut to
+        S.checked = true;
+        const B = this.batches && this.faceOf ? this._nearBatches(this.batches(), S.shot.look) : null;
+        const hid = !!B?.length && [hero, ...who].some((q) => { const f = this.faceOf(q); return !!f && this._batchOver(S.shot.pos, f, B); });
+        const ns = hid ? this._talkPose(hero, who) : null;
+        if (ns && ns.pos.distanceToSquared(S.shot.pos) > 0.01) { cutTo(ns, true); if (!S.init) S.held = 0; S.shot = ns; }
       }
     } else {
       const ended = S.n > 0;

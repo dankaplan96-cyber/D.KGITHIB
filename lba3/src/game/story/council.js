@@ -26,6 +26,7 @@ import { STR } from '../i18n.js';
 import { P207 } from '../puzzles207.js';   // (PUZZLES-207, ?puzzles207=1: Nara stamps for something off the drill itself)
 import '../text/puzzles207.js';
 import { PX612 } from '../px612.js';   // (PX-612 #4: Baldino's line at the first hearing on his radio while he is away)
+const TUNNELS613 = typeof location === 'undefined' || !/[?&]tunnels613=old\b/.test(location.search);   // (DEADENDS-613 C9: only Citadel's tunnels can be visited; ?tunnels613=old: "on every island")
 
 export class Council extends ChapterBase {
   get thread() { return (this.story._cn ||= new CouncilThread(this)); }
@@ -165,7 +166,7 @@ export class Council extends ChapterBase {
         const c = it.cab;
         h.act('use', 0.8, () => {
           g.audio.play('chest');
-          if (c.label !== 'BORE') { this.chain([['hero', c.label === 'TUNNELS' ? 'c9_cab_tunnels' : 'c9_cab_ferries']]); return; }
+          if (c.label !== 'BORE') { this.chain([['hero', c.label === 'TUNNELS' ? (TUNNELS613 ? 'c9_cab_tunnels2' : 'c9_cab_tunnels') : 'c9_cab_ferries']]); return; }
           if (!f.c9_key) { g.audio.play('doorLocked'); f.c9_locked = true; this.chain([['hero', 'c9_cab_locked']], () => g.updateObjective()); return; }
           if (this.thread.on) { this.thread.openBore(); return; }   // (CAMPAIGN-7: the drawer, the log of test 14 and the order that cut it)
           f.c9_plans = true; this.watcher?.stop();

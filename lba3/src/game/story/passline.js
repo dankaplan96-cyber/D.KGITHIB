@@ -149,9 +149,10 @@ export class PassThread {
     if (f.c6_up) return f.ps_safe ? null : ch.goal('ps_obj_brake');
     if (f.c6_trip2) return null;
     if (f.c6_sword && !f.c6_rope) return null;
-    const sub = f.ps_read ? ch.sub(false, 'ps_sub_green') : '';
-    if (f.c6_trip1) return ch.mitesLeft?.() > 0 ? null : ch.goal('ps_obj_trip2') + sub;
-    return ch.goal('ps_obj_trip1') + sub;
+    // (OBJ-HEAD-613 O12: the gauge and the green in the headline from the step's start; the green's own step is then it)
+    const sub = ch.oh ? '' : f.ps_read ? ch.sub(false, 'ps_sub_green') : '';
+    if (f.c6_trip1) return ch.mitesLeft?.() > 0 ? null : ch.goal(ch.oh ? 'oh_ps_trip2' : 'ps_obj_trip2') + sub;
+    return ch.goal(ch.oh ? 'oh_ps_trip1' : 'ps_obj_trip1') + sub;
   }
   marker6() {
     const f = this.f, L = this.L;

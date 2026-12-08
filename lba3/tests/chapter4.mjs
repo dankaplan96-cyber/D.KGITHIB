@@ -193,6 +193,13 @@ const dark = await ev(() => { const g = game.rooms.desert.dig.gate; let r = P.us
 check('CAMPAIGN-4: out of the gate Dallan hails him; the keypad is dark while the bore test is on (the tag says so); the objective is the test (INPUT)', dark.state === 'play' && !dark.open && dark.dark && has(s, /BORE TEST/) && has(s, /pair of hands/) && /test/i.test(dark.obj), { dark, s });
 const bt = await boreTest(); s = await said();
 check('CAMPAIGN-4: the cutoff on the red, three-a-rest-three after the stop, the run again, the carbon (INPUT)', bt.hail && bt.second && bt.kicks1 === 6 && bt.kicks2 === 6 && bt.again && bt.strip && bt.item && has(s, /Something down there answers the drill/), { bt });
+// SPELLS-613 (story/spells613.js; ?spells613=old: as before): at the gate, first the mites below and Ilka's word on
+// Bersimon's lightning, no keypad. The errand itself (the School of Magic, the ferry, his tent) is played by input in
+// tests/spells613.mjs and playthrough/07-dig.mjs; here the lightning is then given (ISO) and the keypad goes on as before
+await said();
+const sp1 = await ev(() => { const G = game; if (!G.story.sp613?.on || G.hero.arms.lightning) return { skip: true }; const g = G.rooms.desert.dig.gate; const r = P.use(g.x, g.z, { kind: 'c4gate', run: true }); const out = { r: r.r, ask: !!G.flags.sp_c4ask, st: G.state, obj: T.obj() }; G.hero.arms.lightning = true; G.updateObjective(); return out; }); s = await said();
+log('ISO', 'SPELLS-613: the lightning given after the gate\'s scene (its errand: tests/spells613.mjs, playthrough/07-dig.mjs)');
+check('SPELLS-613: the gate first shows the mites below, Ilka names Bersimon\'s lightning, no keypad yet (INPUT)', sp1.skip || (sp1.ask && sp1.st === 'play' && has(s, /Crystal mites/) && has(s, /lightning/) && /lightning/i.test(sp1.obj)), { sp1, s });
 // the dig's gate: the keypad, entered by the player (a wrong order first)
 await said();
 const kp1 = await ev(() => { const g = game.rooms.desert.dig.gate; const r = P.use(g.x, g.z, { kind: 'c4gate', run: true }); return { ...r, state: game.state, items: [...document.querySelectorAll('#shop .item')].map((b) => b.textContent) }; });
@@ -340,6 +347,7 @@ check('old save with the notebook: the pump runs, the oasis is full, the dig sti
 check('old save with the notebook: the bore test is ahead of it (the thread on, the drill turning)', await ev(() => game.story._dt.on && game.rooms.desert.stand.spinning), null);
 const bt2 = await boreTest();
 check('old save with the notebook: the bore test plays (INPUT)', bt2.hail && bt2.again && bt2.strip, bt2);
+await ev(() => { game.hero.arms.lightning = true; });   // (ISO, SPELLS-613: the lightning's errand, as above)
 const o5 = await ev(() => { const g = game.rooms.desert.dig.gate; P.use(g.x, g.z, { kind: 'c4gate', run: true }); const st = game.state; const r = P.menuPick(1); return { st, ...r, open: game.flags.c4_digOpen && game.rooms.desert.dig.gate.isOpen }; });
 check('old save with the notebook: the keypad asks, 4 · 1 · 7 opens the dig (INPUT)', o5.st === 'shop' && o5.open, o5);
 // (4) the keypad before the notebook: the worn keys, no menu (placed by the gate: ISO; pressed: INPUT)
