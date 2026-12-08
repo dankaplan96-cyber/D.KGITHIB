@@ -41,6 +41,16 @@ const MARGIN = 64, SLICES = 3, SLICES_MAX = 8, LAYER = 31, MAX_MAP = 2048, MAX_D
 // `?perf613shadow=old` (and `shadowCache.spread613 = false`, the benchmark's A/B line): as before.
 const SPREAD613 = !(typeof location !== 'undefined' && /[?&]perf613shadow=old\b/.test(location.search));
 const SLICES_613 = 24, SOFT_613 = 8, LEAD_613 = 24;
+// PERF-RESEARCH-613, the settled casters (the laptop, 8.12: even Low's street is CPU-bound, and the live shadow pass drew
+// 18–33 plain meshes there every frame that never move: the asylum's pieces seen from the square, the lane's kit, the
+// pieces a shadow batch left alone). A plain mesh caster of SMALL_R or more across (the small props keep their own
+// distance rule) that has not changed for SETTLE_613 frames — its world matrix, geometry, material, its vertices'
+// version, its being on show — joins the static casters: drawn into the cache, not every frame. The first change takes it
+// out again on that frame (the cache is rebuilt in slices, ZEE-300's way, its live shadow drawn meanwhile) and it must
+// then stand 8 times as long to return. New ones join together, at most once in JOIN_613 frames and never during a
+// rebuild. `?perf613settle=old` (and `shadowCache.settle613 = false`): as before.
+const SETTLE613 = !(typeof location !== 'undefined' && /[?&]perf613settle=old\b/.test(location.search));
+const SETTLE_613 = 180, JOIN_613 = 240, SETTLE_R = 2;
 // a static caster's triangles as the pass draws them: an instanced mesh's times its count; a batched mesh's (the trees'
 // LodBatch) the sum over its shown instances of their geometry's range (its own index holds each tree once, and its 6
 // batches on Otringal are 410k of the 700k triangles a rebuild draws)
@@ -75,7 +85,7 @@ export class ShadowCache {
   // extra(): other static casters (the trees' BatchedMeshes)
   constructor(R, sun, area, extra = () => []) {
     this.R = R; this.sun = sun; this.area = area; this.extra = extra; this.enabled = true;
-    this.quiet = () => true; this._inst = new WeakMap(); this.spread613 = SPREAD613;
+    this.quiet = () => true; this._inst = new WeakMap(); this.spread613 = SPREAD613; this.settle613 = SETTLE613; this._st = new WeakMap(); this._set = []; this._pend = [];
     this.cache = null; this.next = null; this.key = ''; this.stats = { full: 0, sliced: 0, swaps: 0, live: 0, bypass: 0 };
     this.layerCam = new THREE.Camera(); this.layerCam.layers.set(LAYER);
     this._r = new THREE.Vector3(); this._u = new THREE.Vector3(); this._t = new THREE.Vector3();
@@ -104,7 +114,41 @@ export class ShadowCache {
     const out = [...A.proxies];
     for (const b of this.extra()) if (b && b.visible && b.castShadow !== false && shown(b) && isUnder(b, A.root)) out.push(b);
     for (const E of this.still(A.root, (o) => o.visible && shown(o))) out.push(E.o);
+    for (const r of this._set) out.push(r.o);   // (PERF-RESEARCH-613: the settled casters — plain meshes, so none of them is a batch, a tree batch or an instanced caster listed above)
     return out;
+  }
+  // (PERF-RESEARCH-613) the settled casters: see SETTLE_613 above. Called once a frame before the statics are listed
+  settle(A, scene) {
+    const T = this._st, F = (this._sf = (this._sf || 0) + 1);
+    const on = (o) => { for (let p = o; p; p = p.parent) { if (!p.visible) return false; if (p === scene) return true; } return false; };
+    const calm = (r) => { const o = r.o, g = o.geometry; return o.matrixWorld.equals(r.m) && g === r.g && o.material === r.mat && g.attributes.position?.version === r.pv && on(o); };
+    if (!this.settle613) { if (this._set.length) { for (const r of this._set) { r.in = false; r.n = 0; r.o.layers.disable(LAYER); } this._set = []; } this._pend.length = 0; return; }
+    // those in: the first change takes one out
+    let out = false;
+    for (const r of this._set) if (!calm(r) || (r.root !== A.root && (r.root = A.root, !(r.big = r.g.boundingSphere.radius * r.o.matrixWorld.getMaxScaleOnAxis() >= SETTLE_R || !isUnder(r.o, A.root))))) { r.in = false; r.n = 0; r.need = Math.min(r.need * 8, 1e7); r.m.copy(r.o.matrixWorld); r.o.layers.disable(LAYER); out = true; this.stats.unsettled = (this.stats.unsettled || 0) + 1; }
+    if (out) this._set = this._set.filter((r) => r.in);
+    // the frame's casters: plain meshes standing still are counted
+    if (MW.castersF === MW.frame) for (const o of MW.casters) {
+      if (!o.isMesh || o.isSkinnedMesh || o.isInstancedMesh || o.isBatchedMesh || !o.castShadow || o.morphTargetInfluences || o.customDepthMaterial || o.name === 'shadowBatch' || Array.isArray(o.material)) continue;
+      let r = T.get(o);
+      if (r === undefined) {
+        const g = o.geometry; if (!g?.attributes?.position) { T.set(o, null); continue; }
+        if (!g.boundingSphere) g.computeBoundingSphere();
+        T.set(o, (r = { o, m: o.matrixWorld.clone(), g, mat: o.material, pv: g.attributes.position.version, n: 0, need: SETTLE_613, in: false, pend: false, root: A.root, big: g.boundingSphere.radius * o.matrixWorld.getMaxScaleOnAxis() >= SETTLE_R || !isUnder(o, A.root) })); continue;
+      }
+      if (r === null || r.in || r.pend) continue;
+      // (a small prop of this area keeps the shadow pass's own distance rule: not cached. A piece of another region seen
+      //  from here has no such rule, whatever its size)
+      if (r.root !== A.root) { r.root = A.root; r.big = o.geometry.boundingSphere.radius * o.matrixWorld.getMaxScaleOnAxis() >= SETTLE_R || !isUnder(o, A.root); r.n = 0; }
+      if (!r.big) continue;
+      if (calm(r)) { if (++r.n >= r.need) { r.pend = true; this._pend.push(r); } }
+      else { r.n = 0; r.m.copy(o.matrixWorld); r.g = o.geometry; r.mat = o.material; r.pv = o.geometry.attributes.position?.version; }
+    }
+    // the ones that have stood long enough join together
+    if (this._pend.length && !this.next && F - (this._jf ?? -JOIN_613) >= JOIN_613) {
+      for (const r of this._pend) { r.pend = false; if (calm(r)) { r.in = true; this._set.push(r); this.stats.settled = (this.stats.settled || 0) + 1; } else r.n = 0; }
+      this._pend.length = 0; this._jf = F;
+    }
   }
   // (PERF-BATTERY-2) the area's instanced casters that have not changed since the area was first drawn
   still(root, shown) {
@@ -132,6 +176,7 @@ export class ShadowCache {
     const ok = this.enabled && A && sh.map && sun.castShadow && lights.includes(sun) && sm.type !== THREE.VSMShadowMap
       && sh.mapSize.x <= MAX_MAP && sh.mapSize.x === sh.mapSize.y && sh.map.width === sh.mapSize.x && onShow(A.root) && !sun.parent?.parent && !sun.target.parent?.parent;
     if (!ok) { this.stats.bypass++; this.drop(); return this.base(lights, walkRoot(scene, A?.proxies), camera); }
+    this.settle(A, scene);
     const S = this.statics(A);
     if (!S.length) { this.stats.bypass++; this.drop(); return this.base(lights, walkRoot(scene, A.proxies), camera); }
     const d = this._t.copy(sun.position).sub(sun.target.position).normalize();
