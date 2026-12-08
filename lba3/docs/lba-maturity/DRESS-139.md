@@ -157,3 +157,36 @@ Per region as above; all in `contact-sheet.jpg`.
 - The review page loads every kit (`kitview.ready`), no page errors (one 404 for a missing resource, the same on every kit).
 - **Not run:** the suites, the game in any place, frame timings (no measurements, as asked). Nothing is placed, so the game
   itself is unchanged.
+
+## In the game: Citadel (8.12, the cloud's task 3; `?dress139=old` = none of it; `?props613=old` takes it too)
+Until now nothing of this set stood anywhere. Citadel's kit is now fetched with Citadel's own build (props613.js
+`kitsFor613('citadel')`, the kit `139citadel`) and placed by the town's own dressing code (`citydress.js`, its `place()`
+rules: off paths, streets, doors, NPC places, colliders; the wall gap rule), each piece one geometry in the dressing's
+batch. Fifteen pieces stand (`game.world.dress139`):
+
+| Piece | Where |
+|---|---|
+| bottleCrate ×4 | by the doors of Twinsen's house, the neighbour's, the pink house, the south house (3.1 m along the wall, past the door's lamp and planters) |
+| washTub | the neighbour's front wall |
+| broomBucket ×3 | the shop, the museum, the Bug St. house |
+| milkCans | the water house's door |
+| flowerBuckets | against the statue's plinth |
+| cafeTable, menuBoard | the square's east side by the shop |
+| fruitCrates | beside the market stall |
+| posterColumn | the lane's corner north of the square |
+| fishIce | the harbour, by the shed |
+
+Left out, and why (`W.cityDress.skipped`): `netFrame` (every candidate on low ground by the quay), the two `newsBench`
+(street; low ground; the square's first spot refused), `breadTray` (it needs a counter; none is free). A wash tub at
+Twinsen's door was taken out again: with the bottle crate and the porch post it made a pocket the stuck sweep reported
+(a 24° wedge at (−46.2, 79.6)).
+
+Checks (automated runtime only, SwiftShader): `tests/stuck-sweep.mjs ONLY=citadel` PASS (after the tub's removal),
+`tests/solidnpc.mjs` 55/55, `tests/props613.mjs` 53/53 (its new run now loads with `&dress139=old`: it compares the kits
+that replace code-built pieces like for like; the dressing adds 15 colliders and about 7 000 triangles to Citadel, 2 meshes),
+`tests/feedback-guard.mjs CHAPTERS=1,2,5` 33/33, `tests/talkcut613.mjs` PASS. Pictures, before | after from 3.2 m:
+`captures/dress139/citadel/sheet-1.jpg`, `sheet-2.jpg` (`tools/dress139-shots.mjs`, `tools/dress139-sheet.py`).
+For the user's eye: the bottle crate at the pink house stands at the dirt path's edge, the neighbour's on the lawn by the
+wall, and the south house's is hard to see in its picture.
+
+**Not yet placed:** the other five regions' kits (desert, hamalayi, zeelich, isles, ballastra).

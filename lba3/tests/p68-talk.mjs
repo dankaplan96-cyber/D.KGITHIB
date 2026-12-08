@@ -75,7 +75,9 @@ const res = await ev(async ({ who, STARTS }) => {
   return out;
 }, { who, STARTS });
 
-const bad = res.filter((o) => o.err), hid = res.filter((o) => !o.err && o.cut >= 3), off = res.filter((o) => !o.err && !o.inFrame);
+const nospot = res.filter((o) => o.err === 'no spot').map((o) => o.id);   // (listed, not judged: nowhere to stand 1.4 m before them — behind a counter, on a boat)
+if (nospot.length) console.log('no place to stand before: ' + nospot.join(', '));
+const bad = res.filter((o) => o.err && o.err !== 'no spot'), hid = res.filter((o) => !o.err && o.cut >= 3), off = res.filter((o) => !o.err && !o.inFrame);
 const worst = res.reduce((m, o) => Math.max(m, o.worst || 0), 0);
 console.log('talks ' + res.length + ' · hidden ' + hid.length + ' · out of frame ' + off.length + ' · worst step ' + worst + ' ms');
 for (const o of [...hid, ...off, ...bad]) console.log('  ', JSON.stringify(o));
