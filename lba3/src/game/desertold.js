@@ -29,6 +29,7 @@ import { tm, pm, ctex, bbox, cyl, lathe, tube, cached, frame, scaleUV, TILE } fr
 import { fitAdd } from './worldfit.js';
 import { roomOcc, occCollider } from './roomocc.js';
 import { D73, HACIENDA } from './desert73.js';   // (DESERT-73, ?desert73=new: the Hacienda)
+import { E613, EB } from './esmer202.js';   // (ESMER-613, ?esmer613=old: the yard's south wall whole)
 import { rng, smoothstep } from '../engine/math.js';
 import { SWEEP318, alt, FACE, parapetWalls } from '../engine/sweep318.js';
 import { WEDGE613 } from './wedge613.js';   // (WEDGE-613: the bar's crates against its north wall)
@@ -568,7 +569,17 @@ export function buildOldPlaces(C) {
     const bar = adobe({ name: 'hacienda', x: Hb.x, z: Hb.z, w: Hb.w, d: Hb.d, h: Hb.h, ry: 0, tint: '#eab496', shutter: '#c84a3a', door: { side: 'right', u: 1.5 }, shut: true, lived: true, domes: [],
       windows: [{ side: 'right', u: -2.6 }, { side: 'front', u: 0.8 }, { side: 'back', u: -0.9 }] });
     // the yard walls joining the two houses (bodies 98, 99) and the well in the yard (100)
-    for (const z of [Y.z0, Y.z1]) lowWall((Y.x0 + Y.x1) / 2, z, Y.x1 - Y.x0 - 0.1, 0, 2.6, M.peach);
+    // (ESMER-613, ?esmer613=old: both whole, the yard shut in: the south wall has its old gate's gap back, a plank leaf
+    //  swung open flat against it, so the yard and its iron door, the Esmer base's second way out, are reached on foot:
+    //  esmer202.js EB.yard.gate)
+    if (!E613) for (const z of [Y.z0, Y.z1]) lowWall((Y.x0 + Y.x1) / 2, z, Y.x1 - Y.x0 - 0.1, 0, 2.6, M.peach);
+    else {
+      const a = Y.x0 + 0.05, b = Y.x1 - 0.05, { x0: g0, x1: g1 } = EB.yard.gate, z = Y.z1;
+      lowWall((Y.x0 + Y.x1) / 2, Y.z0, Y.x1 - Y.x0 - 0.1, 0, 2.6, M.peach);
+      lowWall((a + g0) / 2, z, g0 - a, 0, 2.6, M.peach); lowWall((g1 + b) / 2, z, b - g1, 0, 2.6, M.peach);
+      for (const x of [g0 - 0.12, g1 + 0.12]) { const g = H(x, z); B.add(bbox(0.36, 3.0, 0.5, 0.04, 1), M.stone, x, g + 1.5, z); col({ type: 'box', x, z, hw: 0.18, hd: 0.25, top: g + 3.0, noStand: true }); }
+      { const g = H(g1 + 0.9, z + 0.3); B.add(bbox(1.4, 1.9, 0.07, 0.01, 0.6), M.plank, g1 + 0.95, g + 1.05, z + 0.29); for (const y of [0.45, 1.65]) B.add(bbox(1.42, 0.12, 0.04, 0, 0.5), M.darkWood, g1 + 0.95, g + y, z + 0.34); col({ type: 'box', x: g1 + 0.95, z: z + 0.3, hw: 0.72, hd: 0.07, top: g + 2.0, noStand: true }); }
+    }
     { const { x, z } = Wl, g = guest.gy; B.add(cyl(1.0, 1.1, 0.9, 14, 1.5), M.stone, x, g + 0.45, z); B.add(cyl(0.72, 0.72, 0.2, 14, 0), M.dark, x, g + 0.85, z); for (const s of [-1, 1]) B.add(cyl(0.07, 0.07, 2.2, 6), M.darkWood, x + s * 0.9, g + 1.1, z); B.add(bbox(2.1, 0.12, 0.3, 0, 1), M.darkWood, x, g + 2.2, z); col({ type: 'cyl', x, z, r: 1.1, top: g + 0.9, noStand: true }); }
     // the roof's hatch (scene 24's door zone at 5.42 m, the roof's south-west corner): a low wooden lid on a kerb
     { const g = bar.gy + Hb.h; B.add(bbox(1.1, 0.3, 1.1, 0.03, 1), M.stone, 51.0, g + 0.2, -115.6); B.add(bbox(0.95, 0.08, 0.95, 0, 0.6), M.plank, 51.0, g + 0.38, -115.6, 0, 0.12, 0); }

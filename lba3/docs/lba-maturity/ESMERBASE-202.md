@@ -247,5 +247,51 @@ A before/after at the top is a next step.
 The pictures are: overview, approach, climb, door, top, upper floor, lift, hangar. To remake them:
 `SERVE=1 node tools/esmer202-shots.mjs <dir>`, then `python3 tools/esmer202-sheet.py <dir> captures/esmer-202`.
 
+## ESMER-613 (8.12): the console's keys and the second way out (DEADENDS-613 C1, C3; D3 too)
+
+The user's pick, 8.12: "Puzzle + exit". **On by default; `?esmer613=old` brings back the base as above** (the console a
+read, the welded bulkhead, the yard shut in). With `?esmer202=old` there is no base and none of this. Evidence label:
+**automated runtime only (SwiftShader)**; nobody played it.
+
+**The console puzzle (C3).**
+- Clue: the dormitory's chalk drawing now has two chalk arrows. It reads: a square pad, an arrow up to a round ship, an
+  arrow on to a lamp, lit (`e613_drawing`).
+- Mechanic: E at the watch desk gives the console's line, which names its four worn picture keys (a square, a circle, a
+  wave, a lamp). Then the keys open in the shops' list (`openMenu`; keyboard, pad, mouse or touch).
+  - A pressed key stays down and is greyed out.
+  - Once three are down they are checked against the drawing: **square, circle, lamp**.
+- Wrong: all three spring back up with a click and a deny sound (`e613_wrong`). Nothing is lost. From the second wrong
+  try, Twinsen adds a spoken hint: the drawing had arrows, so the order may matter (`e613_hint`).
+- Leaving the list half-pressed resets the keys. Spamming E cannot solve it, because a pressed key cannot be picked again.
+- Solved:
+  - The word on the screen stops blinking and stays bright.
+  - A drawer gives **15 kashes**, paid once, with the flag set before the pay. No clover leaf (CLOVER-BALANCE).
+  - Twinsen copies the word. It becomes an inventory note, "The Console's Word", and a journal line under Harbour trade.
+  - After that the console is a read.
+- Later: **Neska at the Esmer trading house** (story/shops.js) reads it at her next talk, once: "back soon", "a very long
+  lunch", "so nobody worries". The note's description changes to her reading. Nothing says why the Esmers left or who
+  still comes in.
+
+**The second way out (C1).**
+- The hall's left-wall bulkhead (D3's welded one) is **bolted from this side** now.
+- "Draw the bolts" (E): the bolts slide back and the plate slides aside on the dark passage. Its exit `e613-yard` lands in
+  the Hacienda's yard, before the iron door.
+- From then on the iron door stands slid open and is a way in. It leads to the hall, 2.4 m out from the bulkhead.
+- Before the bolts are drawn, the yard side has one line: "bolted from the other side" (`e613_yard`).
+- The yard was walled on all four sides (DESERT-73), so a way out into it would have been a dead end. The south wall now
+  has its old gate's gap (1.4 m between two stone posts, a plank leaf swung open flat against the wall outside). This is
+  in `desertold.js`, the only change outside this feature's files. The yard can therefore be walked into from outside,
+  and out of.
+
+**Saves.**
+- New flags, all optional: `e613_solved`, `e613_miss`, `e613_bolt`, `e613_read`. An older save has none of them: the
+  keys are unsolved and the bolts shut.
+- On a load or a new game, the bulkhead and the yard door take their place at once.
+- A save made in the yard and loaded where the yard is shut in again (`?esmer613=old`) is put outside the gap's place.
+  Without the switch the yard can't be reached, so the old game never meets this.
+- The `e613-yard` exit answers without the base (the dock), as the other exits do.
+
+**Test:** `SERVE=1 node tests/esmer613.mjs` (by input; the trip to Citadel is placed). Results: FEEDBACK-REGISTRY row 244.
+
 ## Questions for the user
 See the report.

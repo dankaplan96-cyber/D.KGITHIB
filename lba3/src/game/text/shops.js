@@ -65,8 +65,17 @@ Object.assign(STR.en, {
   sh_ph_closed: 'A card on the counter: CLOSED. GONE TO THE DEPOT WITH EVERYONE ELSE. FIRST AID AT THE QUEUE.',
   sh_tk_closed: 'A card on the till: NO CROSSINGS UNTIL FURTHER NOTICE.',
 
+  // ---- ESMER-613 (?esmer613=old: none of these): the word off the Esmer base's console (story/esmer202.js), read by Neska
+  it_e613word: "The Console's Word", itd_e613word: 'A word copied off a console in the old Esmer base on Desert Island, in Esmer letters. Nobody on the island can read it. Neska at the Esmer trading house might.',
+  it_e613wordr: "The Console's Word", itd_e613wordr: 'A word copied off a console in the old Esmer base on Desert Island. Neska read it for you: "back soon".',
+  e613_tw_word: 'Neska, can you read this? It was on a console in the old Esmer base, on Desert Island.',
+  e613_ns_word1: 'Old letters, but neat. It says "back soon".',
+  e613_tw_word2: 'It was written twelve years ago.',
+  e613_ns_word2: 'Then it\'s been a very long lunch. We write it on the door when we step out, so nobody worries.',
+
   // ---- journal
   sh_j_title: 'Harbour trade',
+  sh_j_e613: 'Ask Neska at the Esmer trading house to read the word from the old Esmer base\'s console',
   sh_j_ask: 'Neska at the Esmer trading house is one parcel short. Osk at the baggage claim may have it',
   sh_j_take: 'Take the teal parcel to Neska at the Esmer trading house',
 });
