@@ -22,6 +22,7 @@ import json
 import math
 import builtins
 import os
+from fractions import Fraction as Fr
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -138,11 +139,16 @@ ZOE_SHOE = [(-0.054, 0.03, 0.05), (-0.02, 0.036, 0.06), (0.03, 0.036, 0.05), (0.
 # where it forks into a band to each shoulder (lower edge (0, 0.726)–(±0.053, 0.779)–(±0.086, 0.812), upper edge
 # (0, 0.779)–(±0.086, 0.812)); skin between it and the dress line (0.618) on either side, and above the band.
 ZC = -0.012   # the body's mid-depth, where the front's layout gives way to the back's
-# ZOE-TOP-SOFT (the user, 8.12, her back in play: "something in Zoé's body is still too sharp"): the top's edges ran in
-# saw teeth over the shoulders and met in sharp points: the colour cuts were straight across the loft's 3 cm cells, and
-# the layout's corners were the corners of min/max. Now the corners are rounded over 1.5 cm (_smin), and the cells above
-# 0.755 H that an edge runs through are cut 2 x 2 before the colours are cut, so the trim follows its line (+764
-# triangles). The shape is unchanged (the smaller cells lie in the old ones). ZOE_TOP_SOFT=0: as before.
+# ZOE-TOP-SOFT (the user, 8.12, her back in play: "something in Zoé's body is still too sharp"; then, of the shoulder:
+# "it does look strange"): the top's edges ran in saw teeth over the shoulders, and the strap broke up there: the arm's
+# round top (SHOULDER_TOP) sits over the body's shoulder and the strap under it showed through its skin in pieces, and
+# behind it the red front stopped in an untrimmed step beside a loose red patch. Now the top is a sleeveless dress cut
+# round the arm: a trimmed armhole just clear of the arm's skin (armhole), a strap that comes in over the shoulder's top
+# and runs on unbroken to the halter band behind, and the open back's side edge down the side seam, trimmed (seam_z).
+# The layout's corners are rounded over 1.5 cm (_smin), and the cells above 0.74 H that an edge runs through are cut
+# 2 x 2 before the colours are cut, so the trim follows its line; their whole neighbours share the cut points (no
+# creases). 8,774 -> 10,470 triangles; the shape is unchanged: the smaller cells lie in the old ones. ZOE_TOP_SOFT=0
+# builds the shipped model byte for byte.
 TOP_SOFT = os.environ.get('ZOE_TOP_SOFT', '1') != '0' and LOOK38
 
 
@@ -154,6 +160,32 @@ def _smin(a, *more, k=0.008):
     return a
 
 
+_ARMS = []
+
+
+def armhole(p):
+    # (ZOE-TOP-SOFT: the armhole. The arm's round top (SHOULDER_TOP, 4.7 cm) sits over the body's shoulder, and the
+    # strap under it showed through its skin in pieces. Now the top stops short of the arm, all round, with its
+    # trim: > 0 within 5.7 mm of the upper arm's skin, H)
+    if not _ARMS:
+        for s_, sx in (('L', 1), ('R', -1)):
+            shp, el = Vector(bp('sh' + s_)), Vector(bp('el' + s_))
+            S0 = Vector((shp[0] - sx * 0.012, shp[1] + 0.012, shp[2] - 0.006))
+            _ARMS.append((S0, S0 + (el - S0) * 0.4))
+    q = Vector(p) * ZH
+    best = 9.0
+    for a_, c_ in _ARMS:
+        d = c_ - a_
+        t = max(0.0, min(1.0, (q - a_).dot(d) / d.length_squared))
+        best = min(best, (q - (a_ + d * t)).length)
+    return (0.047 + 0.0057 - best) / ZH
+
+
+def seam_z(y):
+    # (ZOE-TOP-SOFT: the side seam's depth: ZC up to 0.72 H, then back with the shoulders' own mid-depth, -0.034 at the top)
+    return ZC - 0.27 * min(0.08, max(0.0, y - 0.72))
+
+
 def _smax(*v):
     return -_smin(*(-x for x in v))
 
@@ -163,13 +195,20 @@ def outfit_field(p):
     x, y, z = p
     ax = abs(x)
     min, max = (_smin, _smax) if TOP_SOFT else (builtins.min, builtins.max)   # (only inside this function)
+    # (ZOE-TOP-SOFT: the strap's inner edge comes in 6 cm over the shoulder's top, clear of the arm's round top)
+    xe = 0.086 - 0.032 * smooth(0.76, 0.805, y) if TOP_SOFT else 0.086
     yv = 0.726 + 0.027 * ax / 0.053 if ax <= 0.053 else 0.753 + 0.059 * (ax - 0.053) / 0.033
-    front = min(y - yv, 0.086 - ax)
-    neck = min(y - (0.779 + 0.033 * ax / 0.086), 0.086 - ax)
+    front = _smin(y - yv, xe - ax, k=0.016) if TOP_SOFT else min(y - yv, xe - ax)   # (ZOE-TOP-SOFT: the V's corner into the strap rounded wider)
+    neck = min(y - (0.779 + 0.033 * ax / 0.086), xe - ax)
     lower = 0.726 + ax if ax <= 0.053 else 0.779 + 0.033 * (ax - 0.053) / 0.033
     spine = 0.043 * (0.726 - y) / 0.108
     window = min(lower - y, ax - spine, y - (0.618 - 0.12 * max(0.0, ax - 0.043)))
     back = max(neck, window)
+    if TOP_SOFT:   # (ZOE-TOP-SOFT: one field: where the back is open and the front is not, the top's edge runs down the
+        # side seam, trimmed like its other edges; the front's shoulder ends there, at the halter band's end. The extra
+        # red patch behind the shoulder (the strap below) and the untrimmed step beside it are gone)
+        zc = seam_z(y)
+        return max(min(back, zc - z), min(front, z - zc), armhole(p))
     strap = min(ax - 0.068, 0.112 - ax, y - 0.785)   # (the strap carried on over the shoulder's top to the back band)
     back = min(back, -strap)
     return front if z > ZC else back   # (the side seam: the strap ends there on the shoulder, the back band takes over)
@@ -420,6 +459,8 @@ def split_polys(polys, cuts, rest):
 # every edge of the top), cut into the same loft as a third colour (no new geometry beyond the cuts): 0.011 H (2.1 cm)
 # wide in front, 0.006 H behind, where the halter's straps are narrow
 TRIM_W = lambda p: 0.011 if p[2] > ZC else 0.006
+if TOP_SOFT:   # (ZOE-TOP-SOFT: the width eases across the side seam, so the seam's own trim has no step)
+    TRIM_W = lambda p: 0.006 + 0.005 * smooth(seam_z(p[1]) - 0.011, seam_z(p[1]) + 0.011, p[2]) * (1 - smooth(0.75, 0.78, p[1]))   # (the strap's trim as narrow as the halter's)
 ys = [0.404 + 0.014 * k for k in range(int((0.818 - 0.404) / 0.014) + 1)] + [0.818, 0.826]
 ys = sorted(set(round(y, 4) for y in ys))
 NB = 32
@@ -430,14 +471,47 @@ if LOOK38:
     trimP = b.P('trim', COL['trim'], w_body, 50)
     quads = ring_quads(body_rings)
     if TOP_SOFT:
-        def fine(q, n=2):
-            # the quads an edge of the top passes through (or nearly), cut n x n (bilinear in the old quad)
+        # the quads an edge of the top passes through (or nearly), above 0.74 H, cut NF x NF (bilinear in the old quad); a
+        # neighbour left whole takes the cut points on the edge it shares, so no T-joint shades a crease
+        NR, NQ, NF = len(body_rings[0]), len(body_rings) - 1, 2
+
+        def cut(q):
             fs = [f(tuple(c / ZH for c in v)) for v in q for f in (outfit_field, lambda p: outfit_field(p) + TRIM_W(p))]
-            if min(fs) > 0.004 or max(fs) < -0.004 or max(v[1] for v in q) < 0.755 * ZH:   # (the shoulders and the halter's band only)
-                return [q]
-            P = lambda a, b_: tuple(q[0][i] * (1 - a) * (1 - b_) + q[1][i] * a * (1 - b_) + q[2][i] * a * b_ + q[3][i] * (1 - a) * b_ for i in range(3))
-            return [[P(i / n, j / n), P((i + 1) / n, j / n), P((i + 1) / n, (j + 1) / n), P(i / n, (j + 1) / n)] for j in range(n) for i in range(n)]
-        quads = [r for q in quads for r in fine(q)]
+            return not (min(fs) > 0.004 or max(fs) < -0.004 or max(v[1] for v in q) < 0.74 * ZH)
+        C = [[cut(quads[j_ * NR + i_]) for i_ in range(NR)] for j_ in range(NQ)]
+
+        def E(a_, b_, t):   # (a point on an edge, the same from either quad)
+            if tuple(a_) > tuple(b_):
+                a_, b_, t = b_, a_, 1 - t
+            return tuple(a_[k] + (b_[k] - a_[k]) * t for k in range(3))
+        out = []
+        for j_ in range(NQ):
+            for i_ in range(NR):
+                q = quads[j_ * NR + i_]
+                if C[j_][i_]:
+                    def P(a_, b_, q=q):
+                        if b_ in (0, 1):
+                            return E(q[0], q[1], a_) if b_ == 0 else E(q[3], q[2], a_)
+                        if a_ in (0, 1):
+                            return E(q[0], q[3], b_) if a_ == 0 else E(q[1], q[2], b_)
+                        return tuple(q[0][k] * (1 - a_) * (1 - b_) + q[1][k] * a_ * (1 - b_) + q[2][k] * a_ * b_ + q[3][k] * (1 - a_) * b_ for k in range(3))
+                    out += [[P(Fr(a_, NF), Fr(b_, NF)), P(Fr(a_ + 1, NF), Fr(b_, NF)), P(Fr(a_ + 1, NF), Fr(b_ + 1, NF)), P(Fr(a_, NF), Fr(b_ + 1, NF))]
+                            for b_ in range(NF) for a_ in range(NF)]
+                    continue
+                # (edges: bottom to the row below, right, top to the row above, left)
+                nb = [j_ > 0 and C[j_ - 1][i_], C[j_][(i_ + 1) % NR], j_ + 1 < NQ and C[j_ + 1][i_], C[j_][(i_ - 1) % NR]]
+                if not any(nb):
+                    out.append(q)
+                    continue
+                poly = []
+                for e in range(4):
+                    a_, b_ = q[e], q[(e + 1) % 4]
+                    poly.append(tuple(a_))
+                    if nb[e]:
+                        poly += [E(a_, b_, k / NF) for k in range(1, NF)]
+                c_ = tuple(sum(v[k] for v in q) / 4 for k in range(3))   # (a fan round the middle: no sliver triangles)
+                out += [[poly[k], poly[(k + 1) % len(poly)], c_] for k in range(len(poly))]
+        quads = out
     split_polys(quads, [(outfit_field, skin), (lambda p: outfit_field(p) + TRIM_W(p), trimP)], dress)
 else:
     split_loft(body_rings, outfit_field, skin, dress)
