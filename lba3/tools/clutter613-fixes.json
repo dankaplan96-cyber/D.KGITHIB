@@ -90,5 +90,37 @@
    0.9587981127083908,
    -0.2840883296913621
   ]
+ },
+ {
+  "area": "isle_knartas",
+  "n": 7,
+  "x": 2274.45,
+  "z": 1832.4,
+  "span": 5,
+  "what": "the hut at (44, 37): a big jar stood before its door; set beside the next jar, the door clear",
+  "at": [
+   2274.95,
+   1830.26
+  ],
+  "dir": [
+   0.2281309842059946,
+   -0.9736304504508906
+  ]
+ },
+ {
+  "area": "isle_liftdock",
+  "n": 8,
+  "x": 4217.81,
+  "z": 1810.38,
+  "span": 5,
+  "what": "the deck's corner: a 1.5 m crate stood through the rail; set clear of it",
+  "at": [
+   4216.49,
+   1809.48
+  ],
+  "dir": [
+   -0.8265786907160716,
+   -0.5628211688041814
+  ]
  }
 ]

@@ -226,11 +226,16 @@ ballastra 172 props / 10 findings / 6 spots; bl_arches 260 / 6 / 2; bl_gardens 1
 | bl_arches | crates by a stall; crates, a sack and a jar crate | keep |
 | bl_gardens | a sack in a barrow; crates and a sack | keep |
 
-## Sweeps after Citadel
+## Sweeps and checks after Citadel
 
 <!-- SWEEPS -->
-Zeelich's wheel, Knartas's jar and the lift dock's crate: the stuck sweeps (`AT=x,z,y MAXR=12`) and the isles'
-before/after sheets are **not run yet** (the shared browser was busy). The inventory after the fixes differs from
-before only by the moved pieces (Zeelich: the fruit crate moved, the hover scooter left out; Knartas: the jar; the
-lift dock: the crate).
+Stuck sweeps (`tests/stuck-sweep.mjs`, `KITS=1`), all VERDICT PASS, 0 trapped, 0 not out fast:
+- Zeelich, round the wheel (`AT=2394.16,10.38,6 MAXR=12`): 1 225 cells, 0 notches.
+- Knartas, the whole isle: 8 894 cells; 2 listed corners, neither at the jar: (2255.0, 1813.3) is on the known list;
+  (2259.7, 1825.5), 60°, is the bench beside the door of the hut at (28, 29) (spot #3, not moved by this pass).
+- The lift dock, the whole isle: 556 cells; 2 listed corners, at (4204.8, 1817.3) and (4189.7, 1809.5), 13 m and 28 m
+  from the moved crate, both between rails that this pass did not touch.
+The inventory after the fixes differs from before only by the moved pieces (Zeelich: the fruit crate moved, the hover
+scooter left out; Knartas: the jar; the lift dock: the crate). `node tests/dialogue-check.mjs`: PASS.
+`tests/feedback-guard.mjs` (GUARD-319) was not run by this pass.
 <!-- /SWEEPS -->
