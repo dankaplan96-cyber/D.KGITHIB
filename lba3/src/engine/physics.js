@@ -29,6 +29,12 @@ export const STUCK287_OLD = STUCK285_OLD || (typeof location !== 'undefined' && 
 // STUCK-288 escape: ?stuck288=old (or any above) leaves the harbour's sea-wall lips outside the rails open and the cargo
 // lift's crate without a collider, as they were
 export const STUCK288_OLD = STUCK287_OLD || (typeof location !== 'undefined' && /[?&]stuck288=old\b/.test(location.search));
+// GUARD-812 (a player on itch, 8.12: "while exploring Mosquibees Island, I got stuck in this spot", the plank bridge to
+// the honey islet): bridgeTreads' side guards stood only where the edge has a drop beyond it, and a plank of the run
+// wider than the narrowest (Mosquibee's: 1.2 m against 1.06 m) was read as ground there: a 1.2 m hole in the guard on
+// each side mid-span, through which he walked onto that plank's end outside the guard line, into a 72° notch between the
+// drawn rail and the guard's end. The drop is now read without the run's own planks and treads. ?guard812=old: as before
+export const GUARD812_OLD = typeof location !== 'undefined' && /[?&]guard812=old\b/.test(location.search);
 // STUCK-111 escape: ?stuck111=old (or any above) leaves the ravine pocket under the toe wall (Citadel -122.3, -63.9) open
 // and the depot's breakable crate askew by the fence, as they were
 export const STUCK111_OLD = STUCK288_OLD || (typeof location !== 'undefined' && /[?&]stuck111=old\b/.test(location.search));
@@ -257,6 +263,9 @@ export class Physics {
       let t0 = Infinity, t1 = -Infinity;
       for (const c of run) { const t = (c.x - cx) * A.ux + (c.z - cz) * A.uz; t0 = Math.min(t0, t); t1 = Math.max(t1, t); }
       const px = -A.uz, pz = A.ux, D = 0.25;
+      // (GUARD-812: the run's own planks and treads are not the ground beyond its edge)
+      const off = GUARD812_OLD ? [] : [...run, ...out].filter((c) => c.enabled && (run.includes(c) || c.tread === true));
+      for (const c of off) c.enabled = false;
       for (const k of [-1, 1]) {
         // (only over a drop: where ground or a stair meets the edge — Mosquibee's steps down to the honey yard — it stays open)
         const drop = (t) => this._ground(cx + A.ux * t + px * k * (l + 0.35), cz + A.uz * t + pz * k * (l + 0.35), top + 0.05) < top - 1.0;
@@ -270,6 +279,7 @@ export class Physics {
         }
         if (a != null && t1 - a > 0.1) seg(a, t1);
       }
+      for (const c of off) c.enabled = true;
     }
     // the ends: where the bank an end plank meets rises steeply through its far half to a lip a few cm over it (Mosquibee's
     // east end: 7 cm, steeper than he walks up from a standing step: he walked off the bank onto the bridge and could not
