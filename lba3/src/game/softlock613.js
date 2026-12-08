@@ -13,7 +13,8 @@ export const GALLERY613 = typeof location === 'undefined' || !/[?&]gallery613=ol
 //                       The pit's rocks were one solid he was never to stand on: down in it, its push and the classroom's
 //                       held him, and took him in under the classroom's floor. Now an unseen wall over the rail rises
 //                       out of any jump's reach along the whole edge, open only where a rough stair of four steps comes
-//                       up from the pit to the classroom (its sides closed the same way); the rock heap by the classroom's stair is too high to come
-//                       down on; the pit's floor is its rubble's top, 1.3 m up (wizards.js buildSchoolRoom). The pit is
-//                       a place he can walk down into and back up from.
+//                       up from the pit to the classroom (its sides closed the same way); every rock heap is too high to
+//                       come down on (a jump onto the one by the back wall fell through it, stuck); the pit's floor
+//                       is its rubble's top, 1.3 m up (wizards.js buildSchoolRoom). The pit is a place he can walk
+//                       down into and back up from.
 export const SCHOOLPIT613 = typeof location === 'undefined' || !/[?&]schoolpit613=old\b/.test(location.search);

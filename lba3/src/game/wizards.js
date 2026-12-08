@@ -238,6 +238,11 @@ function buildSchoolRoom(scene, physics) {
       k.add(sphere(0.5, 9, 7), rockM[i % 3], x, y0 + h * 0.45, z, rnd() * 3, { sx: w * 1.4, sy: h, sz: w * 1.2 });
     }
     B.col((x0 + x1) / 2, (z0 + z1) / 2, (x1 - x0) / 2, (z1 - z0) / 2, top, { noStand: true });
+    // (SOFTLOCK-VK613: a heap is a solid he never stands on, so a jump that came down over it fell in, to the floor under
+    //  it: from the classroom onto the heap by the back wall and onto the one by the stair, whose push out could put him
+    //  over the edge into the pit. Over every heap an unseen block up to the pit wall's height: no jump comes down on
+    //  one. ?schoolpit613=old)
+    if (SCHOOLPIT613) B.col((x0 + x1) / 2, (z0 + z1) / 2, (x1 - x0) / 2, (z1 - z0) / 2, 6.6, { bottom: top, seeThrough: true, noStand: true, noBall: true, camSkip: true, noCamOcc: true });
   };
 
   // --- the classroom, 2.2 m up in the back left corner; the pit of rock in front of it (out of reach)
@@ -315,10 +320,6 @@ function buildSchoolRoom(scene, physics) {
   }
   rocks(40, 3, 47, 8, CL - 0.3, CL + 0.6, 5);
   rocks(40, 13, 43, 18, WK, CL + 0.6, 7);
-  // (SOFTLOCK-VK613: a jump from the classroom or the stair came down onto this heap, and its push out of it, by the
-  //  nearest face, could put him over the edge into the pit, past the wall above. Over the heap an unseen block as high
-  //  as that wall: no jump comes down on it. ?schoolpit613=old)
-  if (SCHOOLPIT613) B.col((X(40) + X(43)) / 2, (Z(13) + Z(18)) / 2, (X(43) - X(40)) / 2, (Z(18) - Z(13)) / 2, 6.6, { bottom: CL + 0.6, seeThrough: true, noStand: true, noBall: true, camSkip: true, noCamOcc: true });
 
   // --- the walkway along the ridge of rock, 1.35 m up, to the front; the stair down into the hall near its end
   block(43, 8, 46, 41, WK, stone, flags);

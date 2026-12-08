@@ -246,6 +246,15 @@ for (const mode of MODES) {
     iso('A3', { before, after });
     fresh(old, 'the save loads in the galleries, where it was made, the stones up, standing clear', after.room === 'c3gallery' && Math.hypot(after.at[0] - before.at[0], after.at[2] - before.at[2]) < 0.6 && after.raised?.every(Boolean) && after.solid < 0.03, after);
     trap(old, 'from that save he walks up to the start shelf by keys', after.up.ok, after.up);
+    // an old save made where the chasm floor was open and the new stair or the moved crystal now stand: written into
+    // the autosave (x, z) before Continue; it loads standing clear, and he walks up
+    for (const [n, lx, lz] of [['the new stair\'s footprint', -4.35, -7.0], ['the moved crystal by the back wall', -2.3, -8.9]]) {
+      const at = await ev(([lx, lz]) => W(lx, lz), [lx, lz]);
+      await saveQuitContinue(at);
+      const a2 = await ev(() => { const G = game; calm(); const at = xyz(), room = G.room?.id; G.step(2); return { room, at, settled: xyz(), solid: inSolid(), under: under(), up: climb() }; });
+      iso(`A3 ${n}`, a2);
+      fresh(old, `an old save on ${n} (${lx}, ${lz}) loads in the galleries standing clear, and he walks up to the start shelf by keys`, a2.room === 'c3gallery' && a2.solid < 0.03 && !a2.under && a2.up.ok, a2);
+    }
   }
 
   // ================================================================ B. the School of Magic
@@ -266,21 +275,31 @@ for (const mode of MODES) {
       for (let x = SX(29) + 0.3; x < SX(40) - 0.2; x += 0.6) spots.push([x > open0 && x < open1 ? 'stairhead' : 'classroom', x, SZ(18) - 0.7, 0]);
       for (let z = SZ(13) + 0.3; z < SZ(18); z += 0.6) spots.push(['heap', SX(40) - 0.6, z, Math.PI / 2], ['heap', SX(40) - 0.6, z, Math.PI / 4]);
       for (const lx of [40, 41, 42]) for (const a of [0, Math.PI / 4]) spots.push(['stair', SX(lx) + 0.31, SZ(12.6), a]);
+      // (the other rock heap, by the back wall east of the classroom, the same kind of solid: at it from the classroom's
+      //  east edge and from the walkway stair's steps, toward the back wall)
+      for (let z = SZ(3) + 0.5; z < SZ(8); z += 0.6) spots.push(['heap2', SX(40) - 0.6, z, Math.PI / 2], ['heap2', SX(40) - 0.6, z, Math.PI * 0.75]);
+      for (const lx of [40, 41, 42]) for (const a of [Math.PI, Math.PI * 0.75]) spots.push(['heap2', SX(lx) + 0.31, SZ(8.6), a]);
       for (let z = SZ(18) + 0.4; z < SZ(41) - 0.3; z += 1.2) spots.push(['walkway', SX(43) + 0.6, z, -Math.PI / 2], ['walkway', SX(43) + 0.6, z, -Math.PI / 4]);
       for (const [kind, lx, lz, a] of spots) for (const how of ['walk', 'run', 'jump']) {
         const [x, z] = W(lx, lz); place(x, z, a); const from = xyz();
         keysOff(how);
-        out.push({ kind, how, from, end: xyz(), pit: inPit(), drop: +keysOff.drop.toFixed(2), under: under(), solid: inSolid() });
+        const w = { kind, how, from, end: xyz(), pit: inPit(), drop: +keysOff.drop.toFixed(2), under: under(), solid: inSolid() };
+        if (kind === 'heap2') { const [bx, bz] = SW2(36, 10); w.back = walkTo(bx, bz, 3.2); }
+        out.push(w);
       }
       return out;
     });
     const byKind = (k) => ways.filter((w) => w.kind === k);
     // (in the pit by a fall: down the new stair's steps is the way in that has a way out)
     const inPitOf = (k) => byKind(k).filter((w) => w.pit && w.drop > 0.6).map((w) => ({ how: w.how, from: w.from, end: w.end, drop: w.drop }));
-    iso('B1 tries', Object.fromEntries(['dais', 'classroom', 'stairhead', 'heap', 'stair', 'walkway'].map((k) => [k, { tries: byKind(k).length, fellIn: inPitOf(k).length, downTheStair: byKind(k).filter((w) => w.pit && w.drop <= 0.6).length }])));
+    iso('B1 tries', Object.fromEntries(['dais', 'classroom', 'stairhead', 'heap', 'heap2', 'stair', 'walkway'].map((k) => [k, { tries: byKind(k).length, fellIn: inPitOf(k).length, downTheStair: byKind(k).filter((w) => w.pit && w.drop <= 0.6).length }])));
     trap(old, `the teacher's dais's edge (${byKind('dais').length} walks, runs and running jumps): none falls into the pit`, byKind('dais').length > 10 && !inPitOf('dais').length, inPitOf('dais'));
     trap(old, `the classroom's edge, its sides, the stair's steps and the walkway by the ridge (${byKind('classroom').length + byKind('heap').length + byKind('stair').length + byKind('walkway').length} tries): none falls into the pit (down the new stair's steps is allowed)`, ['classroom', 'heap', 'stair', 'walkway'].every((k) => !inPitOf(k).length), ['classroom', 'heap', 'stair', 'walkway'].flatMap(inPitOf));
-    fresh(old, 'no try ends under a floor or inside a solid', ways.every((w) => !w.under && w.solid < 0.05), ways.filter((w) => w.under || w.solid >= 0.05));
+    // (inside a solid: 0.1 m in or more. A running jump from the walkway stair toward the back wall lands on the walkway
+    //  pressed 6.5 cm against the heap's face, the same under =old; he walks off it, checked below)
+    const SOLID = 0.1;
+    fresh(old, `at the rock heap by the back wall (${byKind('heap2').length} walks, runs and running jumps from the classroom and the walkway stair): none ends in the pit, under a floor or in a solid, and from each he walks back into the classroom by keys`, byKind('heap2').length > 20 && byKind('heap2').every((w) => !w.pit && !w.under && w.solid < SOLID && w.back?.ok), byKind('heap2').filter((w) => w.pit || w.under || w.solid >= SOLID || !w.back?.ok));
+    fresh(old, 'no try ends under a floor or inside a solid', ways.every((w) => !w.under && w.solid < SOLID), ways.filter((w) => w.under || w.solid >= SOLID));
     if (!old) check('new: at the new stair\'s head a walk goes down into the pit (the way in that has a way out)', byKind('stairhead').some((w) => w.pit && w.how === 'walk'), byKind('stairhead').map((w) => [w.how, w.end]));
 
     iso('B2. the pit');
