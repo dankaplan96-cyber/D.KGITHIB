@@ -16,6 +16,7 @@ import { TOOL_IDS } from './tools.js';
 import './text/wswitch.js';   // (WEAPON-SWITCH: the pill's key hint)
 import './text/modes.js';   // (BEHAVIOUR-MODES: the mode caption)
 import { HUD310 } from './hud310.js';   // (HUD-310: the goal panel over dark rooms: css/style.css body.hud310)
+import { UI613, saysAlready } from './ui613.js';   // (UI-613: nothing said twice, nothing overlapping: ui613.js)
 
 const $ = (s) => document.querySelector(s);
 // DPAD-278 (P249, the user's photo of the pad HUD 30.11: "design it like the controller itself"): with a pad in use the
@@ -413,10 +414,13 @@ export class HUD {
     // progress (then every OBJ_AGAIN s); a small arrow by it points at the goal's star. `?obj613=old`: the goal only.
     const step = OBJ613 && b ? [...d.querySelectorAll('.s')].find((e) => !e.classList.contains('ok')) : null;
     const stepText = step ? step.textContent.replace(/^[\s◆•·-]+/, '').trim() : '';
-    $('#objective').innerHTML = b ? b.outerHTML + (stepText ? `<span class="s next">${t('obj_next')} ${step.innerHTML.replace(/^[\s◆•·-]+/, '')}</span>` : '') : html;
+    // UI-613: the step is not said twice — not while the opening's step panel names it, not when the headline has its words
+    const tutStep = UI613 && !!this.game.story?.cur?.steps?.panelStep?.();
+    const showStep = stepText && !(UI613 && (tutStep || saysAlready(b.textContent, stepText)));
+    $('#objective').innerHTML = b ? b.outerHTML + (showStep ? `<span class="s next">${t('obj_next')} ${step.innerHTML.replace(/^[\s◆•·-]+/, '')}</span>` : '') : html;
     $('#pause-objective').innerHTML = html;
     $('#holomap .objective').innerHTML = html;
-    const goal = goalOf(html) + (stepText ? ' | ' + stepText.replace(/\s*\(\d+\s*\/\s*\d+\)/g, '') : '');
+    const goal = goalOf(html) + (stepText && !tutStep ? ' | ' + stepText.replace(/\s*\(\d+\s*\/\s*\d+\)/g, '') : '');   // (UI-613: the opening's steps do not bring the goal panel back: their own panel shows them)
     if (goal !== this._goal) { this._goal = goal; this.objT = goal ? OBJ_SHOW : 0; this.objIdle = 0; this.objNext = OBJ_IDLE; }
   }
   // OBJ-613: the arrow by the panel, turned to the nearest goal star as the camera sees it; hidden with no star in this
@@ -428,7 +432,7 @@ export class HUD {
     if (OBJ613 && g.state === 'play' && h && g.camera) {
       let best = null, bd = 600;
       for (const m of g.story.markers()) { if (m.kind !== 'star') continue; const dd = Math.hypot(m.x - h.pos.x, m.z - h.pos.z); if (dd < bd) { bd = dd; best = m; } }
-      if (best && bd > 6) {
+      if (best && bd > 6 && !(UI613 && g.tutorial?.markAt)) {   // (UI-613: one pointer at a time: the opening's marker has the way)
         const f = (this._cmpV ||= g.camera.position.clone()); g.camera.getWorldDirection(f);
         const fl = Math.hypot(f.x, f.z) || 1, fx = f.x / fl, fz = f.z / fl, dx = best.x - h.pos.x, dz = best.z - h.pos.z;
         const a = Math.atan2(dx * -fz + dz * fx, dx * fx + dz * fz);
@@ -445,7 +449,20 @@ export class HUD {
     else if (OBJ613 && this._goal && this.game.state === 'play') { this.objIdle = (this.objIdle || 0) + dt; if (this.objIdle >= (this.objNext || OBJ_IDLE)) { this.objIdle = 0; this.objNext = OBJ_AGAIN; this.objT = OBJ_SHOW; } }
     this._compassTick();
     const on = this.objT > 0;
-    if (on !== this.objShown) { this.objShown = on; $('#objective').classList.toggle('show', on); }
+    if (on !== this.objShown) { this.objShown = on; $('#objective').classList.toggle('show', on); this._toastPlace(); }
+  }
+  // UI-613: a message never lies over the goal panel — while the panel is up and a message would meet it, the
+  // messages sit under it (read only when a message comes or the panel comes and goes, never per frame)
+  _toastPlace() {
+    if (!UI613) return;
+    const T = this.toastEl, O = $('#objective');
+    let top = '';
+    if (this.objShown && T.children.length && O) {
+      T.style.top = '';
+      const o = O.getBoundingClientRect(), h = this.el.getBoundingClientRect();
+      for (const d of T.children) { const r = d.getBoundingClientRect(); if (r.width && r.right > o.left - 8 && r.left < o.right + 8 && r.top < o.bottom + 8) { top = Math.round(o.bottom - h.top + 8) + 'px'; break; } }
+    }
+    if (T.style.top !== top) T.style.top = top;
   }
   // the key (or pad button) the player uses for an action, for hints (the behaviours b1–b4: the d-pad on a pad)
   key(a) {
@@ -535,6 +552,7 @@ export class HUD {
     this.toastEl.appendChild(d);
     (this.toastLog ||= []).push(msg); if (this.toastLog.length > 12) this.toastLog.shift();   // (recent toasts, for tests: they fade after 2.8 s of real time)
     while (this.toastEl.children.length > 3) this.toastEl.firstChild.remove();
+    this._toastPlace();
     setTimeout(() => d.classList.add('out'), ms);
     setTimeout(() => d.remove(), ms + 500);
   }
