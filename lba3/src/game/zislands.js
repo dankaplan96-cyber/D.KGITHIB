@@ -45,6 +45,7 @@ import { W260 } from '../engine/water260.js';
 import { SIGNS613, BIN_GAP } from './signs613.js';   // (SIGNS-613: one litter bin, not two side by side)
 import { DENSE512, SIGN_GAP } from './dense512.js';   // (DENSE-512: the landing's post kept off the departures board)
 import { KNARTAS_NEW, KNARTAS_PAL, francoHut, zeppelinMast, HUT_WALLS, HUT_DOMES } from './franco.js';
+import { CLUTTER613 } from './clutter613.js';
 import { WEDGE612 } from './wedge612.js';   // (WEDGE-612: no lamp in a gap narrower than him)
 // (#17: a batch that keeps nothing: esmerBuilding asked where a house's door would be, nothing drawn)
 const NO_BATCH = { add() { return this; }, addM() { return this; } };
@@ -1557,6 +1558,11 @@ function buildIsland0(scene, physics, name, L, at) {
   //  top put him in it with no way out)
   const W612B = WEDGE612 && { knartas: [[33, -34.67, -36.7, -34.5, -36.95]], liftdock: [[20, -7.28, 7.49, -7.1, 6.5]] }[name];
   if (W612B) for (const [body, x0, z0, x1, z1] of W612B) for (const o of A.decor) if (o.body === body && Math.hypot(o.x - x0, o.z - z0) < 0.05) { plan.wedge612.push({ body, from: [o.x, o.z], to: [x1, z1] }); o.x = x1; o.z = z1; }
+  // CLUTTER-613: two of the original's objects stand where a later piece came. Knartas: a big jar before the door of
+  // the hut at (44, 37), the way in half shut: set beside the next jar, clear of the door. The lift dock: a 1.5 m
+  // crate stood through the deck's corner rail: set clear of the rail. [shape, world x, z, dx, dz]
+  const C613 = CLUTTER613 && { knartas: [['jar', 2274.45, 1832.21, 1.1, 0]], liftdock: [['crate', 4217.81, 1810.38, 0.4, 0]] }[name];
+  if (C613) for (const [shape, wx, wz, dx, dz] of C613) for (const o of A.decor) if (o.shape === shape && !o.c613 && Math.hypot(ox + o.x - wx, oz + o.z - wz) < 0.4) { o.c613 = true; o.x += dx; o.z += dz; }
   const COL = { ...COL0, ...(S.ground ? { turf: C(S.ground[0]), turf2: C(S.ground[1]), dust: C(S.ground[2]) } : {}), ...(S.rock ? { rock: C(S.rock), rockHi: C(S.rockHi || S.rock), rim: C(S.rock).multiplyScalar(0.85) } : {}), ...(S.paveCol ? { pave: C(S.paveCol) } : {}) };
   // #17b (KNA_PAL above): Knartas's ground colours; the rock and earth are linear multipliers, over 1
   const PAL = name === 'knartas' ? KNA_PAL : null, lin = (v) => new THREE.Color().setRGB(v[0], v[1], v[2]);
