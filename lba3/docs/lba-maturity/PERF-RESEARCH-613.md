@@ -212,7 +212,7 @@ was also tried and was worse (387k on the square); it is not in.
 
 **The look.** The cache and a whole build already differed by a few shadow-edge pixels before this change (the texel
 lattice); the change keeps that within the same size: 2, 2, 3 differing pixels of 57,600 at Otringal (before 2, 2, 0),
-98, 98, 30 at Citadel (before 91, 68, 35). Picture sheet: `captures/perf613/sheet.jpg` (`tools/perf613-sheet.mjs`, `tools/perf613-sheet.py`; the same frame of the same walk, and the pixels that differ).
+98, 98, 30 at Citadel (before 91, 68, 35). Picture sheet: `captures/perf613/sheet.jpg` (`tools/perf613-sheet.mjs`, `tools/perf613-sheet.py`; the same point of the same walk, before and now, and where the two pictures differ: they are two separate walks, so the townspeople, the sea and the clouds differ; the shadows are the same to the eye. The exact comparison on one frozen frame is the test's, above).
 
 **What is left of it.** 141k is one tree batch: a batch is drawn whole. Splitting a batch's draw across slices is
 possible (a `BatchedMesh` can show a part of its instances) and is the next step if the laptop still shows rebuild
@@ -291,5 +291,59 @@ decisions).
 
 - `tests/perf613-shadow.mjs`, `tests/perf613-load.mjs`, `tests/perf613-run.mjs` (all `SERVE=1 node …`).
 - `tools/perf613-probe.mjs` (the per-chapter count; `CHAPTERS=2,7 ROUTES=otringal QUERY='&perf613shadow=old' OUT=file`).
-- `tests/feedback-guard.mjs`, all chapters: see the registry rows for the result.
+- `tests/feedback-guard.mjs`, all chapters (83 minutes): 164 of 165 checks passed; chapter 16's SCENE failed in the long run and passed when run on its own, with the fixes on and with `&perf613shadow=old&perf613load=old` (a timing flake of the run, not of these changes).
+- `tests/perf613-menu.mjs` (the integration branch's, the menu's Run): PASS on the merged tree.
 - Switches: `?perf613shadow=old`, `?perf613load=old`, `?perf613run[=low|medium|balanced|high]`.
+
+## 8. The laptop's first real numbers (8.12, after this document's first version)
+
+**Real hardware, measured by the user**, not by an agent: Intel UHD 620, build v229 (which has §4's fixes), Chrome 158,
+plugged in, a 1280×720 window, 59.9 Hz, D3D11 through ANGLE, the GPU timer available. The game's older benchmark
+(Settings → Benchmark; the orbit camera). The whole table: `docs/lba3-performance/HARDWARE/2026-12-08-uhd620-v229/README.md`
+(the integration branch). `?perf613run` could not be used: on itch the game runs in a frame inside the page and the
+address's switch does not reach it; from the next version the menu's Benchmark → Run starts `run613` (PERF613MENU).
+
+| | fps | GPU p50 ms | note |
+|---|---|---|---|
+| Balanced, street | **39.3** | **18.3** (scene 15.8, shadow 2.5) | CPU p95 29.2 ms |
+| Balanced, arrival | 45.4 | 17.6 | ~300 calls, ~850k triangles on every preset |
+| Balanced, interior | 50.1 | 13.8 | one 150 ms stall |
+| Balanced, combat / Hamalayi | 59.8 / 57.2 | 8.7 / 12.5 | |
+| Medium, street | 55 | 12.6 | submit CPU 9.8 ms |
+| Medium, street, no MSAA | **59.8** | 11.1 | |
+| Medium, street, edges in the output pass instead of MSAA | **59.2** | 11.6 | |
+| Medium, street, res ×0.9 | 57–58 | 11.8–12.0 | |
+| Medium, street, shadow cache off | 53.5 | 13.2 | the cache is worth 0.6 ms of GPU here |
+| Medium, street, no static scenery | 60 | 10.1 | 55 calls, submit 5.4 ms |
+| Medium, interior, no lamps | 60 | 7.2 (from 11.3) | the lamps cost ~4 ms in a room |
+| Low, street | 56.8 | 10.7 | the limit is the CPU (p95 19.3 ms) |
+
+**What it decides** (§5's reading table):
+
+1. **§6's lead 1 is confirmed and is the first thing: Balanced is over the GPU's budget on the street** (18.3 ms against
+   ~14) and its CPU is over too. This is not a hitch problem first: it is the average. The fixes of §4 remove long
+   frames; they cannot bring 39 fps to 60.
+2. **Medium is 5.7 ms of GPU lighter than Balanced on the same street** (12.6 against 18.3), and with the edges smoothed
+   in the output pass instead of MSAA it holds 59.2 fps. So the distance from the user's 39 fps to 60 on the street is:
+   Balanced's extras over Medium (the 2048 map over ±48 m against 1024 over ±36 m, 2 px against 4 px distance detail,
+   trees and grass to 40 / 58 m against 34 / 46 m, 12 lamps against 8, 6 pool lights against 4, the sea's seabed and
+   the characters' grain) **plus** MSAA. Which of Balanced's extras holds most of the 5.7 ms is not known: the old
+   benchmark's one-change lines are at Medium. The next run's lines are at Balanced and now include "the shadow map as
+   Medium's" and "trees and grass as Medium's" and the street at Medium for reference (§5).
+3. **Even Low is CPU-bound on the street** (p95 19.3 ms of CPU): §6's leads 2 and 3 (static casters drawn live, draw
+   submission) are needed for a *steady* 60 whatever the preset; "no static scenery" shows the size of it (submit 9.8 →
+   5.4 ms).
+4. **The lamp term indoors costs ~4 ms of GPU** in a room: a new lead (a room's lamps reach every lit pixel of it).
+5. **Arrival** is heavy on every preset (~300 calls, ~850k triangles): CPU and GPU together.
+
+**Every one of the GPU fixes changes the look**, so none is made here without the user's decision:
+
+| Proposal for an integrated GPU on Balanced | Measured (Medium, this laptop) | What is seen |
+|---|---|---|
+| A. Edges smoothed in the output pass, no MSAA | 55 → 59.2 fps | thin lines (strings, far railings) break up a little: `captures/msaa-ab/sheet.jpg` |
+| B. The shadow map as Medium's (1024 over ±36 m) | not yet measured at Balanced | shadows end 12 m nearer and their edges are 1.5× softer |
+| C. The distance detail and vegetation as Medium's | not yet measured at Balanced | small far pieces and far grass leave a little earlier |
+| D. Fewer lit lamps indoors | −4 ms of GPU in a room with none; a part of that with fewer | fewer pools of lamp light in a room |
+
+A + B + C together are, in effect, "Balanced runs as Medium on an integrated GPU, with the edges in the output pass":
+the one setting this laptop has been measured to hold ~59 fps at on the street.
