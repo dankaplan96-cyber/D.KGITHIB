@@ -149,4 +149,7 @@
 ["isle_celebration",2893.51,1809.32,"open (STUCK-SWEEP 30.11): measured, not yet fixed; docs/lba-maturity/STUCK-SWEEP.md"],
 ["isle_platform",3909.89,1787.75,"open (STUCK-SWEEP 30.11): measured, not yet fixed; docs/lba-maturity/STUCK-SWEEP.md"],
 ["isle_undergas",3252.54,1746.9,"open (STUCK-288 2.12): seam between two sunk crates, the same stop in both modes, out by an 8-way walk; docs/lba-maturity/STUCK-SWEEP.md 4f"],
-["isle_platform",3926.33,1803.35,"open (STUCK-288 2.12): seam between two sunk crates, the same stop in both modes, out by an 8-way walk; docs/lba-maturity/STUCK-SWEEP.md 4f"]]}
+["isle_platform",3926.33,1803.35,"open (STUCK-288 2.12): seam between two sunk crates, the same stop in both modes, out by an 8-way walk; docs/lba-maturity/STUCK-SWEEP.md 4f"],
+["desert",3381.38,-76.54,"open (NATURE-142 8.12, found with KITS=1): a through-gap between a wall and a low box; the same colliders with ?nature142=old, no NATURE-142 piece within 49 m; not yet fixed; docs/lba-maturity/NATURE-142.md"],
+["desert",3451.52,-122.21,"open (NATURE-142 8.12, found with KITS=1): the pocket of the entry at 3450.75, -122.31, met 0.8 m from it; the same colliders with ?nature142=old, no NATURE-142 piece within 34 m; not yet fixed; docs/lba-maturity/NATURE-142.md"],
+["hamalayi",4287.2,-22.91,"open (NATURE-142 8.12, found with KITS=1): the pocket of the entry at 4286, -23.25 (the icefall and a rock), met 1.2 m from it; the same colliders with ?nature142=old, no NATURE-142 piece within 11 m; not yet fixed; docs/lba-maturity/NATURE-142.md"]]}

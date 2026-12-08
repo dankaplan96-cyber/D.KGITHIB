@@ -1065,7 +1065,7 @@ export function* buildHamalayiSteps(scene, physics) {
     g.setAttribute('position', new THREE.Float32BufferAttribute(flagPos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(flagUV, 2)); g.computeVertexNormals();
     const fm = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: flagTex(), side: THREE.DoubleSide, roughness: 0.9 })); fm.name = 'hflags'; group.add(fm);
   }
-  R.dress = dress;
+  R.dress = dress; dress.keep = keep; dress.walks = [...PATHS, [TRAIL, 2.6], [LEDGE, 1.8], [RIDGE, 1.8], [DESCENT, 1.8]];   // (NATURE-142: the kept places and the walks, for nature142world.js's snow rocks)
   const at = (x, z, a) => ({ ...W(x, z), a });
   R.npcSpots = {
     yorna: at(-6, 6, Math.PI * 0.8), pim: at(-3, 7.5, Math.PI * 0.9), v1: at(-18, 8, 0.6), v2: at(-14, 1, 0.2), v3: at(0, 2, -0.4),
