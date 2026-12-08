@@ -26,7 +26,7 @@ const FRAMES = +(process.env.FRAMES || 360);
     const sm = rd.shadowMap, smr = sm.render; sm.render = function () { const t0 = rd.info.render.triangles; try { return smr.apply(this, arguments); } finally { X.stris += rd.info.render.triangles - t0; } };
     window.pix = () => { const gl = rd.getContext(), w = gl.drawingBufferWidth, h = gl.drawingBufferHeight, a = new Uint8Array(w * h * 4); G.renderer.render(); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, a); return a; };
     window.walk = (FRAMES, spread, p0, dir, stops) => {
-      const h = G.hero, C = G.shadowCache; C.spread613 = spread; C.drop(); C._rate = 0; C._vu = C._vv = 0; C._lu = undefined;
+      const h = G.hero, C = G.shadowCache; C.spread613 = spread; C.settle613 = false; C.drop();   // (the still casters' joining — perf613-settle.mjs — is off here: a join is a rebuild of its own, at its own time) C._rate = 0; C._vu = C._vv = 0; C._lu = undefined;
       const put = (d) => { h.pos.set(p0.x + dir.x * d, 0, p0.z + dir.z * d); const y = G.physics.groundAt(h.pos.x, h.pos.z, p0.y + 2); h.pos.y = Number.isFinite(y) && Math.abs(y - p0.y) < 3 ? y : p0.y; h.angle = Math.atan2(dir.x, dir.z); h.vel.set(0, 0); G.doorCool = Math.max(G.doorCool || 0, 0.5); };
       put(0); for (let i = 0; i < 30; i++) G.frame(1 / 60, i > 25);
       const s0 = { ...C.stats }, S = [], T = [], diff = [];
