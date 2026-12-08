@@ -28,6 +28,7 @@ await open(page, '?nocine' + (E.NOFAR ? '&nofarbatch' : ''));
 await ev(() => { document.querySelector('[data-act="new"]').click(); game.testFreeze = true; game.step(0.3); game.setState('play'); });
 await page.waitForFunction(() => !game.gfxHold && !game.preparing, null, { timeout: 600000 }).catch(() => {});
 await ev(async () => { window.__DB = await import('/src/engine/drawbatch.js'); });
+if (E.FARFORCE) await ev(() => { game.drawBatch.farOk = () => true; });   // (a probe's upper bound: the far batches whatever the distance detail)
 const all = {};
 for (const place of PLACES) {
   const r = await ev((place) => {
