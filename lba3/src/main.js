@@ -65,6 +65,7 @@ import { buildTownLife } from './game/townlife.js';
 import { Resident, Remarks } from './game/walkers.js';
 import { buildCityDressing } from './game/citydress.js';
 import { buildCitadelContainers, buildRegionContainers, ContainerCues } from './game/containers.js';
+import { buildRegionDress139 } from './game/dress139world.js';
 import { enterArena } from './game/arena.js';
 import { Regions, CITADEL_REF, CHAPTER_AREAS } from './game/regions.js';
 import { kits613For } from './game/props613.js';   // (PROPS-613: the Blender kits, fetched with their areas)
@@ -742,6 +743,7 @@ class Game {
     // (an area not built yet reads as missing while the story, the travel network and the cast are set up; each
     //  area's part of them follows its build: regionBuilt)
     this.regionContainers = timed('regioncontainers', () => this.regions.peek(() => buildRegionContainers(this.rooms, P)));
+    this.regionDress139 = timed('regiondress139', () => this.regions.peek(() => buildRegionDress139(this.regions.rooms_, P)));   // (DRESS-139: ORDER-139's set dressing by the areas' houses; ?dress139=old)
     this.story = this.regions.peek(() => new Story(this));
     W260.install(this);   // (WATER-260, ?water260=1: the fish and the wet line's materials, with the bay's rocks built; off, nothing)
 
@@ -1052,6 +1054,7 @@ class Game {
     const P = this.physics, ids = Object.keys(rooms);
     this.regions.peek(() => {
       Object.assign(this.regionContainers ||= {}, buildRegionContainers(rooms, P));
+      Object.assign(this.regionDress139 ||= {}, buildRegionDress139(rooms, P));
       for (const id of ids) travelRegion(this, id);
       this.addActors();
       this.story.decorate();

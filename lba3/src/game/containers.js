@@ -354,7 +354,7 @@ export function pieceRoom(physics, R, px, pz, r) {
 // pieceRoom passes) by a wall, slid square onto it (STUCK-320's gap under WALL_SHUT); else the nearest beside (0.3 m) of
 // another piece (a group); else none: the giver is not placed (its id unused; a save's key for it is dropped as an
 // unknown giver's, main.js refillGivers). ?place325=old: the first spot pieceRoom passes within 3 m, as before
-function goodsSpots(physics, R, x, z, r, fp) {
+export function goodsSpots(physics, R, x, z, r, fp) {
   let group = null;
   for (let d = 0; d <= GOODS_REACH + 1e-6; d += 0.5) for (let q = 0; q < (d ? 12 : 1); q++) {
     const a = (q * Math.PI) / 6, px = x + Math.sin(a) * d, pz = z + Math.cos(a) * d;
