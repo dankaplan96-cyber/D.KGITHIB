@@ -76,7 +76,7 @@ const session = async () => {
 if (browser) await browser.close();
 ({ browser, page } = await launch({ width: 960, height: 540 }));
 page.setDefaultTimeout(1800000);
-await open(page, '?nocine'); await menu(page, 'new');
+await open(page, '?nocine' + (process.env.QS || '')); await menu(page, 'new');
 await page.addScriptTag({ path: fileURLToPath(new URL('./lib/contact.js', import.meta.url)) });
 return ev(async (AREAS) => {
   const RL = await import('./src/game/roomlife.js'), RG = await import('./src/game/regions.js'), WH = await import('./src/game/workhands.js');
