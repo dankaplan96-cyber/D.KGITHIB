@@ -66,6 +66,7 @@ import { Resident, Remarks } from './game/walkers.js';
 import { buildCityDressing } from './game/citydress.js';
 import { buildCitadelContainers, buildRegionContainers, ContainerCues } from './game/containers.js';
 import { buildRegionDress139 } from './game/dress139world.js';
+import { buildRegionNature142 } from './game/nature142world.js';
 import { enterArena } from './game/arena.js';
 import { Regions, CITADEL_REF, CHAPTER_AREAS } from './game/regions.js';
 import { kits613For } from './game/props613.js';   // (PROPS-613: the Blender kits, fetched with their areas)
@@ -765,6 +766,7 @@ class Game {
     this.cutscene = null;
 
     timed('actors', () => this.regions.peek(() => this.spawnActors()));
+    this.regionNature142 = timed('regionnature142', () => this.regions.peek(() => buildRegionNature142(this.regions.rooms_, P, this.npcs)));   // (NATURE-142: the path rocks, snow rocks, driftwood and shells, off the cast's walks: after the cast; ?nature142=old)
     // (PERF-2: actors of other areas are left out of the render; engine/drawcull.js)
     this.farCull = new FarCull(() => [this.npcs, this.enemies], this.camera, this.scene.fog);
     // (PERF-CPU: people out of the view are posed at a lower rate; never in dialogue, a story scene or a door's fade)
@@ -1057,6 +1059,7 @@ class Game {
       Object.assign(this.regionDress139 ||= {}, buildRegionDress139(rooms, P));
       for (const id of ids) travelRegion(this, id);
       this.addActors();
+      Object.assign(this.regionNature142 ||= {}, buildRegionNature142(rooms, P, this.npcs));   // (NATURE-142, beside DRESS-139's but after the area's cast: its rocks keep off their walks)
       this.story.decorate();
       this.spawnCrystals();
     });
