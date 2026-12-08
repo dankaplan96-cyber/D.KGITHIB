@@ -223,7 +223,7 @@ export function buildZeelich29(ctx) {
     const pw = 0.6, ph = 0.22, py = 1.17, side = Math.round(Math.cos(b.ry)), lx = side * (D.w / 2 + (D.alfiz ? 0.41 : 0.2) + 0.12 + pw / 2);
     const wz = D.z + py * D.lean;   // (the wall's face at the plate's height: it leans in)
     P.add(cached('z29plateboard67', () => bbox(pw + 0.06, ph + 0.06, 0.04, 0.01, 1)), EM.wood(), lx, base + py, wz - 0.02);
-    P.add(plate67Geo(i, pw, ph), (plateM ||= cm(plate67Tex(), { rough: 0.7 })), lx, base + py, wz - 0.041, 0, Math.PI);
+    P.add(plate67Geo(i, pw, ph), (plateM ||= cm(plate67Tex(), { rough: 0.7 })), lx, base + py, wz - 0.05, 0, Math.PI);   // (1 cm before the board: worldfit z-fighting)
     doorOf[b.id] = { base, D };
     const [qx, qz] = P.pt(0, -(back + 0.5));
     quiet613(R, b.id, qx + ox, qz + oz, Y0, { key: dd.key, hero: true });
