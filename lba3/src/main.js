@@ -3921,7 +3921,7 @@ class Game {
             //  to stand, the game stopped. Refused as a locked door is, and said in the console. ?exit613=old)
             if (EXIT613 && !pr.misses.size && !pr.value) { console.warn('exit with no landing:', this.room.id, '->', ek); this.exitRefused = { e, room: this.room }; this.doorCool = 1.5; return; }
             this.walkNext = true;
-            if (pr.misses.size) this.startTransition(() => { const to = this.story.exitTo(ek); if (to?.room) this.enterRoom(to.room, to, true); else if (to || !EXIT613) this.exitRoom(this.doorStep(to), true); else console.warn('exit with no landing:', this.room?.id, '->', ek); }, [...pr.misses]);
+            if (pr.misses.size) this.startTransition(() => { const to = this.story.exitTo(ek); if (to?.room) this.enterRoom(to.room, to, true); else if (to || !EXIT613) this.exitRoom(this.doorStep(to), true); else { console.warn('exit with no landing:', this.room?.id, '->', ek); this.exitRefused = { e, room: this.room }; } }, [...pr.misses]);
             else { const to = pr.value; if (to?.room) this.enterRoom(to.room, to); else this.exitRoom(this.doorStep(to)); }
             this.walkNext = false;   // (a story exit may have started its own scene instead)
           } else this.exitRefused = { e, room: this.room };
