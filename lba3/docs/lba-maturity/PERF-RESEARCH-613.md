@@ -1,0 +1,295 @@
+# PERF-RESEARCH-613: a steady 60 fps on the user's laptop (8.12.2026)
+
+The brief: `PERF-RESEARCH-BRIEF.md`. The machine: Intel UHD 620, Windows power mode Balanced, a 59.9 Hz screen, Chrome,
+a gamepad, the Balanced preset. The goal: 60 fps in chapters 1–16 with no stutter. Never 30 fps, shadows stay, the look
+stays.
+
+**Every number in this document that was measured here is automated runtime only (SwiftShader):** the cloud machine
+draws on the CPU. Counts (draw calls, triangles, programs, textures) are exact and are what this document uses. No
+millisecond here is a GPU time. The real numbers come from the laptop run in §5.
+
+## 0. Summary
+
+| | |
+|---|---|
+| Fixed 1 | **The shadow cache's rebuild came in bursts** (lead 1). A rebuild frame drew up to 424k extra shadow triangles in one frame at Otringal's plaza; now 141k at most, the average a third lower, fewer rebuilds on a straight walk. `?perf613shadow=old` |
+| Fixed 2 | **A loaded save started with shader programs missing** (lead 3), when its area had not been built at startup: 381 shown drawables without a program at the first frame, 3 programs compiled in view during the first walk; now 0 and 0. `?perf613load=old` |
+| Prepared | **The laptop run** (lead 2): one address, about 4 minutes, one table and a saved file. `?perf613run` |
+| Counted | **Chapters 1–16 and 5 routes at Balanced** (lead 4), §3. The heaviest: chapter 8 (441 main draws, 1.23 M triangles), chapter 10 (201 main + 77 shadow draws), the Citadel street (160 + 42), the desert (165) |
+| Not decided here | Anything about the GPU's own cost (MSAA 2x, the resolution, the shadow map's size): it needs the laptop's numbers. The run's A/B lines are chosen to decide exactly these |
+
+## 1. What was already tried (the ledger)
+
+From `PERF-167.md`, `PERF-167AB.md`, `PERF-200.md`, `PERF-281.md`, `CPU-RELIEF.md`, `FPS60-AUTO.md`, `MSAA-AB.md`,
+`QUALITY-294.md`, `ZEELICH-PERF-114.md`, `FPS30.md`, and the real-hardware results in
+`docs/lba3-performance/HARDWARE/` and `tools/testlab/WORLD_ART_REQUESTS.md` (orders 76, 79, 84).
+
+| What | Gain | State |
+|---|---|---|
+| Static shadow cache (`shadowcache.js`): static casters drawn once into a larger map, moved with the window, rebuilt in slices | square: 22–29 live shadow draws instead of all the casters every frame | on at Balanced / Medium (2048 map). Its rebuild frames were the open lead: §4.1 |
+| Draw batches, shadow batches, sprite batch, draw culling (`drawbatch.js`, `shadowcull.js`, `spritebatch.js`, `drawcull.js`) | street 310 → ~160 main draws; submission is still half of the frame's JS (PERF-281 §1 row 1) | on. Far batches are off at Balanced (the 2-pixel minimum) |
+| Warm-up of shader programs behind the load screen (`warmGraphics`, `precompile`, scene-change `warmScene`) | "0 programs compiled in view" on the benchmark routes | on. One path was missed: §4.2 |
+| Auto quality (FPS60-AUTO, CPU-RELIEF): steps quality down, never the frame rate, never the shadows | UHD 630 after CPU-RELIEF: streets a clean 60 at Medium-lean; the depot fight 7.9 % slow frames (order 76) | AUTO-316: Auto is off by default; Balanced is picked by hand, so nothing steps down on the user's laptop |
+| Balanced preset (QUALITY-294): pixel ratio 1 on an integrated GPU, MSAA 2x, 2048 shadow map over ±48 m, 9-read soft filter, no bloom, 6 pool lights | made for this class of machine | on. Its GPU cost on a UHD 620 has never been measured |
+| MSAA A/B (`?msaa=0|2|4`, MSAA-AB.md) | not measurable on SwiftShader; on the user's Vega 8, MSAA 2x measured ~10 ms of GPU a frame on the street | "keep 2x for now, and decide on the machine": still open, §5 decides it |
+| 30 fps cap (FPS30*.md) | steady but "30 fps just looks bad" | rejected by the user; not reopened |
+| Shadows off for CPU pressure (P137b) | — | rejected by the user; not reopened |
+| Medium-eco (AUTO-2) | ~1 fps, looked worse | dropped by the user |
+| Physics fill test unrolled (PERF-281 §3.2), bound pre-tests (PERF-284) | slower | reverted |
+
+**Real GPU numbers that do exist** (the brief says none do; these are older builds and other presets, so the gap at
+Balanced on the current build is real):
+
+- UHD 620 on mains, build v102, device pixel ratio 2, Medium: street 51.2 fps, GPU p50 / p95 15.0 / 18.1 ms, CPU work
+  16.4 / 22.3 ms; the shader warm-up's longest step 1013 ms (`HARDWARE/2026-11-19-intel-uhd620-mains/README.md`).
+- UHD 630 (order 76, after CPU-RELIEF): streets 60 at Medium-lean, the depot fight 7.9 % slow frames.
+- GTX 1050 / UHD 630 (order 84): hitches of 0.35–0.44 s, and 1.34 s on the UHD 630 at an Auto step (PERF-167).
+
+Read together: on this class of GPU the street was already at the edge at Medium (15 ms of GPU at p50 leaves nothing of
+a 16.7 ms frame), and the felt problem has been isolated long frames as much as the average.
+
+## 2. Research (sources)
+
+How each source was read: **OPENED** = the text was read (through the GitHub source of the same content: three.js,
+mdn/content, KhronosGroup/WebGL, chromium, ANGLE); **SNIPPET** = a search result's summary, the page itself could not be
+opened from here (intel.com, threejs.org's forum, khronos.org, web.dev were not reachable), so the wording is
+unverified; **RECALLED** = from memory. No Intel document could be opened: every Intel quote is SNIPPET.
+
+**Shadows.**
+- three.js skips the whole shadow pass when `shadowMap.autoUpdate === false && needsUpdate === false`, and has the same
+  gate per light (`shadow.autoUpdate` / `needsUpdate`): the hook for caching and for spreading updates.
+  https://raw.githubusercontent.com/mrdoob/three.js/dev/src/renderers/webgl/WebGLShadowMap.js OPENED
+- Caching a scrolling shadow map and redrawing only what moved is the established technique (Insomniac, SIGGRAPH 2012,
+  "CSM Scrolling"). https://advances.realtimerendering.com/s2012/insomniac/Acton-CSM_Scrolling(Siggraph2012).pdf SNIPPET
+- A forum report: 60 → 20 fps when the map is redrawn every frame.
+  https://discourse.threejs.org/t/renderer-shadowmap-autoupdate-false/50401 SNIPPET
+- This game already does both (its own cache, on the texel lattice). What the sources add: the rebuild is the cost to
+  spread, which is §4.1.
+
+**Shader compile stalls.**
+- Without `KHR_parallel_shader_compile` "there is no way… to check compile/link status without potentially blocking and
+  stalling". https://raw.githubusercontent.com/KhronosGroup/WebGL/main/extensions/KHR_parallel_shader_compile/extension.xml OPENED
+- ANGLE's D3D11 back end offers it unconditionally (`parallelShaderCompileKHR = true`).
+  https://raw.githubusercontent.com/google/angle/main/src/libANGLE/renderer/d3d/d3d11/renderer11_utils.cpp OPENED
+- three.js `compileAsync()` resolves "when the given scene can be rendered without unnecessary stalling".
+  https://raw.githubusercontent.com/mrdoob/three.js/dev/src/renderers/WebGLRenderer.js OPENED
+- "Pre-compiling only works if the render state during the pre-compilation is equal to the actual render state" (a
+  different light count, shadow setting or fog is a new program). In the same pull request the first program query fell
+  from 49 ms to under 2 ms. https://github.com/mrdoob/three.js/pull/19752 OPENED
+- On D3D "the actual HLSL compilation happens at linkProgram time".
+  https://www.khronos.org/webgl/public-mailing-list/public_webgl/1702/msg00051.php SNIPPET. One Windows shader: 2140 ms
+  against 21 ms on Linux. https://bugzilla.mozilla.org/show_bug.cgi?id=1247135 SNIPPET (old)
+- `WebGLProgram.onFirstUse` reads `LINK_STATUS` when `renderer.debug.checkShaderErrors` is true (three's default; this
+  game does not change it). https://raw.githubusercontent.com/mrdoob/three.js/dev/src/renderers/webgl/WebGLProgram.js OPENED
+- So: every program must exist before its first frame in view, under the real lights / shadow / fog state: §4.2.
+
+**Intel integrated graphics.**
+- "Use as few render targets as you can… Minimize the use of stencil or blend when MSAA is enabled" (Gen9 guide).
+  https://cdrdv2-public.intel.com/671201/graphics-api-performance-guide-2-5.pdf SNIPPET
+- Memory bandwidth "can be a major constraint for integrated graphics with multi-pass rendering".
+  https://www.intel.com/content/dam/develop/external/us/en/documents/intel-integrated-graphics-performance-developer-s-guide-v2-7-1-166010.pdf SNIPPET
+- "Use… compression formats (BC1–BC7) on larger textures to improve memory bandwidth utilization"; "avoid… higher
+  precision data formats". https://www.intel.com/content/www/us/en/developer/articles/guide/lp-api-developer-optimization-guide.html SNIPPET
+- The CPU and the GPU share one power budget; less CPU work leaves more for the GPU.
+  https://www.intel.com/content/www/us/en/developer/articles/guide/developer-and-optimization-guide-for-intel-processor-graphics-gen11-api.html SNIPPET
+- Intel's own post-process anti-aliasing costs 0.9–1.2× FXAA on Intel HD graphics.
+  https://www.intel.com/content/dam/develop/external/us/en/documents/conservative-morphological-anti-aliasing.pdf SNIPPET
+- Nothing primary was found on Windows' Balanced mode, and no MSAA-against-FXAA frame times for this GPU. That is why
+  the laptop run measures them.
+
+**Frame pacing.**
+- requestAnimationFrame follows the display's refresh.
+  https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/api/window/requestanimationframe/index.md OPENED
+- A frame that is late is not shown late: the compositor goes on "with the existing active tree without said update".
+  https://raw.githubusercontent.com/chromium/chromium/main/docs/life_of_a_frame.md OPENED. The consequence (an inference
+  from that text): a 17 ms frame is seen for 33 ms. The budget that matters is about 14 ms, not 16.7.
+- `getError` / `getParameter` "cause synchronous stalls".
+  https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/api/webgl_api/webgl_best_practices/index.md OPENED
+- Garbage collection "can often take a bite out of frame rate". https://web.dev/articles/speed-static-mem-pools SNIPPET
+
+**Draw calls, textures, measuring.**
+- "D3D11 drivers are typically optimized to handle few draw calls, each with lots of geometry"; compressed, immutable
+  textures load faster and use less memory. https://github.com/Microsoft/angle/wiki/Getting-Good-Performance-From-ANGLE OPENED
+- `BatchedMesh`: one multi-draw for many objects of one material; per-object culling and sorting are on by default and
+  cost CPU per object. https://raw.githubusercontent.com/mrdoob/three.js/dev/src/objects/BatchedMesh.js OPENED
+- `KTX2Loader` picks BC7, then DXT, on desktop.
+  https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/jsm/loaders/KTX2Loader.js OPENED
+- `renderer.initTexture`: "preloading a texture rather than waiting until first render (which can cause noticeable lags
+  due to decode and GPU upload overhead)". three.js WebGLRenderer.js OPENED
+- GPU timer queries: ANGLE D3D11 sets `disjointTimerQueryEXT = true` (OPENED, renderer11_utils.cpp), and Chrome offers the
+  WebGL2 form where the driver has it.
+  https://raw.githubusercontent.com/chromium/chromium/main/third_party/blink/renderer/modules/webgl/ext_disjoint_timer_query_webgl2.cc OPENED.
+  So the laptop run should report real GPU times; it says so in its header ("GPU timer yes / no").
+
+## 3. Measurements: chapters 1–16 and the routes at Balanced
+
+Automated runtime only (SwiftShader). `SERVE=1 node tools/perf613-probe.mjs` (320×180, 240 frames a place, Twinsen
+walking a circle with the camera turning; each chapter from its campaign fixture). "before → now" = `?perf613shadow=old&perf613load=old`
+against the defaults. Counts only.
+
+| place | area | main draws med (max) | shadow draws med / max, before → now | triangles med (max) before → now | shadow tris med / max now | programs made in view | textures on show (est. MB) | lights |
+|---|---|---|---|---|---|---|---|---|
+| route street (noon) | citadel | 160 (169) | 42 / 57 → 42 / 51 | 482k (617k) → 481k (556k) | 41k / 105k | 0 → 0 | 181 (70.7) | 1 Hemisphere+1 Directional |
+| route zstreet (noon) | zeelich | 88 (162) | 7 / 15 → 6 / 14 | 245k (464k) → 228k (419k) | 1k / 47k | 0 → 0 | 98 (34.3) | 1 Hemisphere+1 Directional |
+| route hamalayi (noon) | hamalayi | 55 (74) | 1 / 14 → 1 / 12 | 340k (483k) → 333k (474k) | 0k / 81k | 1 → 1 | 49 (18.8) | 1 Hemisphere+1 Directional |
+| route p68 (noon) | p68 | 109 (140) | 47 / 72 → 45 / 66 | 564k (727k) → 560k (712k) | 82k / 126k | 0 → 0 | 62 (22) | 1 Hemisphere+1 Directional |
+| route otringal (noon) | isle_otringal | 56 (61) | 1 / 28 → 1 / 30 | 475k (1052k) → 477k (866k) | 0k / 302k | 0 → 0 | 44 (19.4) | 1 Hemisphere+1 Directional |
+| chapter 1 well | well | 37 (41) | 3 / 7 → 3 / 7 | 121k (180k) → 121k (156k) | 1k / 38k | 0 → 0 | 29 (8.7) | 1 Hemisphere+1 Directional+5 Point |
+| chapter 2 project | citadel | 64 (179) | 21 / 53 → 21 / 60 | 285k (875k) → 284k (817k) | 27k / 250k (*) | 0 → 0 | 183 (71.4) | 1 Hemisphere+1 Directional |
+| chapter 3 zeelich | zeelich | 64 (165) | 18 / 29 → 19 / 30 | 280k (523k) → 282k (481k) | 48k / 94k | 0 → 0 | 102 (34.5) | 1 Hemisphere+1 Directional |
+| chapter 4 dig | desert | 165 (214) | 3 / 15 → 3 / 11 | 553k (691k) → 554k (669k) | 0k / 26k | 2 → 0 | 93 (30.4) | 1 Hemisphere+1 Directional |
+| chapter 5 steam | desert | 152 (198) | 9 / 26 → 7 / 24 | 433k (564k) → 432k (531k) | 8k / 33k | 1 → 0 | 95 (30.7) | 1 Hemisphere+1 Directional |
+| chapter 6 pass | hamalayi | 37 (58) | 1 / 9 → 1 / 12 | 185k (353k) → 185k (353k) | 0k / 78k | 0 → 0 | 49 (18.8) | 1 Hemisphere+1 Directional |
+| chapter 7 observatory | hamalayi | 95 (105) | 7 / 55 → 4 / 40 | 332k (645k) → 334k (562k) | 1k / 134k (*) | 0 → 0 | 49 (18.8) | 1 Hemisphere+1 Directional |
+| chapter 8 evacuation | citadel | 441 (491) | 44 / 62 → 44 / 61 | 1234k (1399k) → 1232k (1365k) | 18k / 83k | 0 → 0 | 186 (72.2) | 1 Hemisphere+1 Directional |
+| chapter 9 council | zeelich | 64 (156) | 7 / 18 → 7 / 16 | 228k (455k) → 225k (397k) | 1k / 46k | 0 → 0 | 100 (34.1) | 1 Hemisphere+1 Directional |
+| chapter 10 throttle | citadel | 201 (254) | 77 / 100 → 77 / 89 | 512k (777k) → 510k (728k) | 55k / 129k | 0 → 0 | 191 (72.8) | 1 Hemisphere+1 Directional |
+| chapter 11 ballastra | citadel | 46 (72) | 19 / 33 → 19 / 31 | 175k (334k) → 175k (262k) | 4k / 60k | 0 → 0 | 189 (72.1) | 1 Hemisphere+1 Directional |
+| chapter 12 balances | bl_arches | 37 (67) | 5 / 23 → 5 / 22 | 264k (399k) → 263k (352k) | 3k / 46k | 0 → 0 | 31 (15.5) | 1 Hemisphere+1 Directional |
+| chapter 13 survey | bl_gardens | 135 (147) | 35 / 44 → 35 / 45 | 392k (427k) → 392k (405k) | 88k / 98k | 0 → 0 | 34 (14) | 1 Hemisphere+1 Directional |
+| chapter 14 network | workshop | 100 (100) | 13 / 14 → 13 / 16 | 132k (222k) → 132k (231k) | 3k / 102k | 0 → 0 | 62 (22.2) | 1 Hemisphere+1 Directional+6 Point |
+| chapter 15 shell | c3shaft | 68 (70) | 18 / 20 → 18 / 25 | 117k (140k) → 117k (140k) | 9k / 33k | 0 → 0 | 40 (13) | 1 Hemisphere+1 Directional+6 Point |
+| chapter 16 core | c3core | 129 (133) | 17 / 18 → 17 / 20 | 139k (153k) → 139k (154k) | 8k / 22k | 0 → 0 | 42 (14.2) | 1 Hemisphere+1 Directional+6 Point |
+
+(*) These two cells are from the final build. The first version of fix 1 had a fault this very run found (§4.1, "the
+fault of the first version"): 595k in chapter 2 and 232k in chapter 7.
+
+What it says:
+
+1. **Chapter 8 (the evacuation, Citadel from the plateau) is the heaviest place by far: 441 main draws (491 at most),
+   1.23 M triangles.** The same view PERF-167 named (471 + 101). On a D3D11 driver this is CPU submission time, and the
+   CPU shares its power budget with the GPU. Far batches are off at Balanced.
+2. **Chapter 10 draws 77 live shadow casters every frame** (201 main draws), the street 42, chapter 8 44, chapter 13 35:
+   casters that never move but are not in the static cache (9 shadow-batch draws, 12 unnamed meshes, the asylum, the
+   pipeline on Citadel).
+3. **The desert (chapters 4–5): 165 / 152 main draws**, few shadows.
+4. **Rebuild frames** are where the per-frame triangle maximum is far above the median (Otringal 477k → 866k; it was
+   1052k).
+5. **Programs made in view: 0 everywhere now** (chapters 4 and 5 were 2 and 1: fix 2). Hamalayi's "1" is the test's own
+   route change, made with the game frozen, which skips the scene-change warm-up; it is not what a player gets.
+6. **Lights:** one hemisphere and one directional light outdoors, 5–6 point lights in rooms. Lights are not a hot spot.
+7. **Nothing is freed between areas:** textures on the GPU grew 502 → 796 and geometries 1572 → 3278 over the run (one
+   session through every area). Textures on show at Citadel are about 71 MB as uncompressed RGBA8 (an estimate from
+   sizes). On a GPU that takes its memory from the system's RAM this is a lead, not a finding.
+8. One frame of ~4.1 s of JS on Zeelich's route in the test: a region built on first access (the log names the asylum
+   660 ms, the underground 380 ms, the upper level 312 ms). Under the test's freeze; whether a player can meet it in
+   play was not checked. Listed in §6.
+
+Transparent overdraw (water, foliage, the sky) cannot be measured here; PERF-281 §1 has the screen shares (the sea 18 %
+of the square's view, 57 % in the flight; the far pools 45 % of Zeelich's view at dusk).
+
+## 4. What was fixed
+
+### 4.1 The shadow cache's rebuild, spread evenly (`?perf613shadow=old`)
+
+`src/engine/shadowcache.js`; test `tests/perf613-shadow.mjs`; the benchmark's own A/B line "shadow slices as before".
+
+**The finding.** The lead's 62, 0, 13, 26 shadow draws on 4 frames are the cache's rebuild. At Otringal's plaza the live
+pass is 1 draw a frame. When Twinsen has walked half the cache's margin (32 texels, 1.5 m), the next cache is drawn in
+slices, and the slices were equal by the *number of casters*, 3 to 8 of them. Six of the plaza's casters are the tree
+batches, about 410k triangles between them: one slice held most of the triangles.
+
+**The change, three parts:**
+- slices hold equal shares of the *triangles* (a batch counts what it really draws), and empty slices are skipped;
+- up to 24 slices at walking pace (it was 8), 8 after a caster changed (it was 3); a fast mover still gets fewer;
+- the next cache is centred 24 texels ahead of the way he is walking, so a straight walk needs fewer rebuilds.
+
+**A/B** (automated runtime only (SwiftShader); 360 frames, a 14.4 m straight walk, Balanced; shadow triangles):
+
+| | worst frame | mean a frame | rebuilds | frames over live + 100k | whole builds in view |
+|---|---|---|---|---|---|
+| Otringal's plaza, before | 424k | 15k | 7 | 7 | 0 |
+| Otringal's plaza, now | **141k** | **10k** | 5 | 12 (smaller ones) | 0 |
+| Citadel's square, before | 166k (live 41k) | 48k | 5 | 10 | 0 |
+| Citadel's square, now | 161k (live 40k) | 45k | 4 | **2** | 0 |
+
+**The fault of the first version, and its fix.** The all-chapters count run showed a whole build in view in chapter 2
+(595k shadow triangles in one frame) that the old code did not have: a build of many slices takes longer, and the
+camera's focus jumped 30 texels in one frame while it was half made. Now, when the window has left the old cache and
+the next one holds it, the remaining slices are drawn at once (a part, not a whole): chapter 2's worst frame 250k,
+chapter 7's 134k (232k), no whole build in view on any of the three. Drawing more slices a frame as the edge comes near
+was also tried and was worse (387k on the square); it is not in.
+
+**The look.** The cache and a whole build already differed by a few shadow-edge pixels before this change (the texel
+lattice); the change keeps that within the same size: 2, 2, 3 differing pixels of 57,600 at Otringal (before 2, 2, 0),
+98, 98, 30 at Citadel (before 91, 68, 35). Picture sheet: `docs/lba-maturity/perf613-shadow-sheet.jpg`.
+
+**What is left of it.** 141k is one tree batch: a batch is drawn whole. Splitting a batch's draw across slices is
+possible (a `BatchedMesh` can show a part of its instances) and is the next step if the laptop still shows rebuild
+frames.
+
+### 4.2 A loaded save's programs before its first frame (`?perf613load=old`)
+
+`src/main.js` (`startContinue`); test `tests/perf613-load.mjs`.
+
+**The finding.** Startup builds and warms the areas of the newest save. Continue on a save whose area was not among
+them builds it and went straight to play: no warm-up. Loading chapter 4's fixture (the desert): 381 shown drawables
+had no shader program at the first frame, and 3 programs were compiled in view during the first walk. On D3D each of
+those is an HLSL compile in a frame the player sees (the UHD 620's warm-up steps have measured up to 1013 ms).
+
+**The change.** After such a load, the area's draw and shadow batches are prepared and `warmGraphics()` runs before the
+first frame (behind the hold the game already shows for it).
+
+**A/B** (automated runtime only (SwiftShader); counts): drawables without a program at arrival 381 → **0**; programs
+compiled during 330 walking frames 3 → **0**. Nothing looks different.
+
+### 4.3 Not changed
+
+No preset value, no resolution, no MSAA setting, no shadow setting, no character, nothing of the simulation. Old saves
+load as before (fix 2 runs only after a load).
+
+## 5. The laptop run (the real numbers)
+
+`?perf613run` added to the game's address (after this branch is merged into the build the user plays). It waits for
+play, runs Balanced for about 4 minutes on its own, then shows one table and saves `lba3-perf613-<date>.txt` to
+Downloads. `src/engine/perf613run.js`, `game.bench.run613()` in `src/engine/bench.js`; test `tests/perf613-run.mjs`.
+
+The table, per route (street, sweep, interior, combat, transition, arrival, Hamalayi, Zeelich's street): fps, average,
+95th, 99th, the worst 1 %, the longest frame, **late frames** (frames that missed a refresh), frames over 33 ms, the
+GPU's own time p50 / p95 where Chrome gives a timer, CPU work p50 / p95, draw calls (shadow), triangles. Then one
+change at a time on the street: no MSAA with edges in the output pass; resolution ×0.9 sharpened; the shadow map kept;
+no shadows (as a measure only: shadows stay); the shadow cache off; the slices as before; no lamps; draw batches off.
+
+**For the user (Hebrew):**
+
+1. לסגור תוכנות אחרות, לחבר למטען, ולפתוח את המשחק ב-Chrome עם `?perf613run` בסוף הכתובת.
+2. לטעון משחק (Continue) ולא לגעת 4 דקות: המשחק רץ לבד ובסוף מציג טבלה.
+3. לשלוח את הקובץ `lba3-perf613-…txt` מתיקיית ההורדות (או צילום של הטבלה).
+
+Nothing is run on the user's computer by an agent. The run does not start while a film, a dialogue or a load is on.
+
+**How the result is read:**
+
+| If the laptop shows | Then |
+|---|---|
+| GPU p50 on the street above ~14 ms | the GPU is the limit. The A/B lines say which of MSAA / resolution / shadow map gives the most back; each changes the look, so pictures and the user's approval first |
+| GPU well under 14 ms but late frames | CPU or pacing: §6 items 1–2 (draw submission, live shadow casters) |
+| few late frames, but single long ones | hitches: the report names each long frame's cause (cache rebuild, a program, a texture) |
+| "shadow slices as before" has more late frames than the street's own line | fix 1 confirmed on the real GPU |
+
+## 6. What is left (ranked)
+
+Gain and risk are estimates until the laptop run; "look" = what the player would see change.
+
+| # | Lead | Expected gain | Look | Risk | How to measure |
+|---|---|---|---|---|---|
+| 1 | **The GPU's budget at Balanced on the UHD 620**: MSAA 2x, a half-float scene target, the 2048 map with 9 reads. On v102 at Medium the street's GPU p50 was 15.0 ms | the largest: several ms a frame, if the GPU is the limit | yes (thin lines without MSAA; softness at ×0.9) | low in code; the user decides on pictures | the laptop run's A/B lines |
+| 2 | **Static casters drawn live every frame** (chapter 10: 77, chapter 8: 44, the street: 42, chapter 13: 35): move the never-moving ones into the static cache | 20–60 draw calls a frame in the town | none intended | medium (a caster wrongly cached leaves a stale shadow; ZEE-300's rebuild covers changes) | the probe's shadow draws; "shadow cache off" line on the laptop |
+| 3 | **Draw submission from the plateau** (chapter 8: 441 main draws): far batches at Balanced for far static pieces (PERF-167 plan B) | 100+ draws in the worst views | none intended | medium (cutaways, doors, culling tests) | the probe; chapter 8 on the laptop |
+| 4 | **A tree batch split across slices** (the 141k left of fix 1) | the rebuild's worst frame toward ~30k | none | low | `tests/perf613-shadow.mjs` |
+| 5 | **Regions built on first access in a frame** (asylum 660 ms, underground 380 ms, upper 312 ms in the test) | removes a possible hitch of 0.3–0.7 s | none | low | find who asks first in play; build at load |
+| 6 | **GPU memory never freed between areas** (502 → 796 textures in one session) | fewer long frames late in a session on shared memory | none | medium (an area re-entered must be re-uploaded behind its black) | the report's resource lines after 30 minutes |
+| 7 | **Power and heat**: 15 W shared by CPU and GPU; after some minutes the budget drops | unknown; may explain "fine at first, stutters later" | none | none (a measurement) | run `?perf613run` twice in a row; compare |
+| 8 | **Compressed textures (KTX2 → BC7 / DXT)** | bandwidth and memory (~71 MB on show at Citadel uncompressed) | slight (block compression) | high (a build step, every texture) | after 1–3 |
+| 9 | **`checkShaderErrors = false`** in the shipped build (three reads `LINK_STATUS` on a program's first use) | small, on first use only | none | low (errors no longer logged) | programs' first-use time on the laptop |
+| 10 | **Garbage: 650–880 KB a frame** (PERF-167 M1) | fewer GC pauses | none | low, many small edits | the long-animation-frame log |
+
+Not proposed: 30 fps, shadows off, changing characters or Twinsen's hair, an Auto governor change (the user's standing
+decisions).
+
+## 7. Tests and files
+
+- `tests/perf613-shadow.mjs`, `tests/perf613-load.mjs`, `tests/perf613-run.mjs` (all `SERVE=1 node …`).
+- `tools/perf613-probe.mjs` (the per-chapter count; `CHAPTERS=2,7 ROUTES=otringal QUERY='&perf613shadow=old' OUT=file`).
+- `tests/feedback-guard.mjs`, all chapters: see the registry rows for the result.
+- Switches: `?perf613shadow=old`, `?perf613load=old`, `?perf613run[=low|medium|balanced|high]`.

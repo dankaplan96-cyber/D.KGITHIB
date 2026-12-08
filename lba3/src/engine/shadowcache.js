@@ -181,7 +181,17 @@ export class ShadowCache {
       this.next.K = Math.max(SLICES, Math.min(this.maxSlices ?? (this.spread613 ? SLICES_613 : SLICES_MAX), Math.floor(MARGIN / 4 / Math.max(rate, 0.5))));
     }
     this._slow = du > MARGIN ? slow0 : 0.95 * slow0 + 0.05 * du;
-    if (this.next && !this.next.done) { this.draw(this.next, lights, scene, S, this.next.slice, d, right, up); this.stats.sliced++; }
+    if (this.next && !this.next.done) {
+      // (PERF-RESEARCH-613: a build of many slices is longer in the making, and the window can jump meanwhile — the camera's
+      //  focus moved 30 texels in one frame in chapter 2's walk, past the old cache with the next half made: a whole build
+      //  in view, 595k triangles, which 8 slices had happened to escape. When the window has left the old cache and the
+      //  next one holds it, the slices that remain are drawn at once: a part of a build, not a whole. Hurrying before that
+      //  — more slices a frame as the edge nears — was tried and was worse: 387k on the square against 161k)
+      let per = 1;
+      if (this.spread613 && this.cache && !fits(this.cache) && fits(this.next)) { per = (this.next.K || 1) - this.next.slice; this.stats.hurry = (this.stats.hurry || 0) + 1; }
+      for (let i = 0; i < per && !this.next.done; i++) this.draw(this.next, lights, scene, S, this.next.slice, d, right, up);
+      if (per) this.stats.sliced++;
+    }
     if (this.next?.done && fits(this.next)) { const old = this.cache; this.cache = this.next; this.next = null; this.stats.swaps++; this.spare = old?.target; }
     if (!fits(this.cache)) {
       // (first frame in an area, or moved past the cache before the next was ready: all of it now)
