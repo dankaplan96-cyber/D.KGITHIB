@@ -28,7 +28,7 @@
 import * as THREE from 'three';
 import { plain, texOnly, twinOf } from './merge.js';
 import { MW, walkCheckNote } from './drawcull.js';
-import { TEXARRAY, arrayable, layerOf, arrayTwinOf, keyOf, flushArraysSteps } from './texarray.js';
+import { TEXARRAY, arrayable, layerOf, arrayTwinOf, keyOf, flushArraysSteps, NA613, arrayableLin, keyLin, arrayTwinNA } from './texarray.js';
 
 export const CELL = 48;
 // PERF-CPU, tried: lone pieces gathered per LOOSE.n × CELL
@@ -115,6 +115,14 @@ export function explain(o, root) {
 const plainE = (m, withMap, vc) => m.isMeshStandardMaterial && !m.isMeshPhysicalMaterial && (vc || !m.vertexColors) && !m.transparent && m.opacity === 1 && !m.alphaTest
   && (withMap || !m.map) && !m.emissiveMap && !m.normalMap && !m.roughnessMap && !m.metalnessMap && !m.aoMap && !m.bumpMap && !m.alphaMap && !m.lightMap && !m.envMap && !m.displacementMap
   && m.onBeforeCompile === THREE.Material.prototype.onBeforeCompile && m.customProgramCacheKey === THREE.Material.prototype.customProgramCacheKey;
+// PERF-RESEARCH-613: a standard material with a colour map and a tangent-space normal map (and an occlusion map, or
+// none), nothing else that the arrays' normal-mapped twin does not carry
+const naOk = (m, vc) => m.isMeshStandardMaterial && !m.isMeshPhysicalMaterial && (vc || !m.vertexColors) && !m.transparent && m.opacity === 1 && !m.alphaTest
+  && !!m.map && !!m.normalMap && m.normalMapType === THREE.TangentSpaceNormalMap && m.normalScale.x === m.normalScale.y
+  && !m.emissiveMap && !m.roughnessMap && !m.metalnessMap && !m.bumpMap && !m.alphaMap && !m.lightMap && !m.envMap && !m.displacementMap
+  && m.onBeforeCompile === THREE.Material.prototype.onBeforeCompile && m.customProgramCacheKey === THREE.Material.prototype.customProgramCacheKey
+  && arrayable(m.map) && arrayableLin(m.normalMap) && (!m.aoMap || (arrayableLin(m.aoMap) && keyLin(m.aoMap) === keyLin(m.normalMap)));
+const sameXf = (a, b) => { const x = a.matrix.elements, y = b.matrix.elements; for (let i = 0; i < 9; i++) if (x[i] !== y[i]) return false; return true; };
 // how a piece is drawn in a batch: folded into a twin (colour, rm and the map's transform into the vertices), or as is
 // (PERF-CPU, arrays: a piece whose map is one of the world's painted textures, or a plain-colour piece, folds into the
 //  texture-array twin (texarray.js) — pieces of every such texture in a cell share one batch; other maps as before)
@@ -135,6 +143,16 @@ function recipe(o, arrays = false) {
     const t = m.map; if (t?.matrixAutoUpdate) t.updateMatrix();
     const layer = layerOf(t || null); if (layer >= 0) return { twin: arrayTwinOf(m, keyOf(t || null)), tex: !!t, vc, arr: true, layer, ord: m.id };
   }
+  // (PERF-RESEARCH-613: a piece with a colour, a normal and — or not — an occlusion map, all painted canvases sharing one
+  //  transform: folded into the arrays' normal-mapped twin, texarray.js arrayTwinNA. `?perf613na=old`: drawn as it is)
+  if (arrays && TEXARRAY.on && NA613.on && A.uv && !A.tangent && naOk(m, vc)) {
+    const t = m.map, n = m.normalMap, ao = m.aoMap;
+    for (const x of [t, n, ao]) if (x?.matrixAutoUpdate) x.updateMatrix();
+    if (sameXf(t, n) && (!ao || sameXf(t, ao))) {
+      const layer = layerOf(t), nl = layerOf(n, true), al = ao ? layerOf(ao, true) : 0;
+      if (layer >= 0 && nl >= 0 && al >= 0) return { twin: arrayTwinNA(m, keyOf(t), keyLin(n)), tex: true, vc, arr: true, layer, na: [nl, al, m.normalScale.x, ao ? m.aoMapIntensity : 0], ord: m.id };
+    }
+  }
   const tex = !!A.uv && texOnly(m, vc), flat = !tex && plain(m, false, vc);
   if (!tex && !flat) return null;
   const t = m.map; if (tex && t.matrixAutoUpdate) t.updateMatrix();
@@ -145,7 +163,7 @@ function recipe(o, arrays = false) {
 const lookOf = (m) => { const t = m.map; return [m.color.r, m.color.g, m.color.b, m.roughness, m.metalness, m.visible, m.opacity, m.emissive.r + m.emissive.g + m.emissive.b, m.transparent, t ? t.offset.x + ',' + t.offset.y + ',' + t.repeat.x + ',' + t.repeat.y + ',' + t.rotation : ''].join('|'); };
 // PERF-CPU: the same look as numbers, kept on the material with a version that moves when any of them changes (worked out
 // once a frame per material; no string built each frame). NaN equals NaN here, as the strings did.
-const LOOK_N = 21;
+const LOOK_N = 30;   // (PERF-RESEARCH-613: + the normal and occlusion maps and their strengths)
 const _srcId = new WeakMap(); let _srcN = 0;
 const srcId = (src) => { let i = _srcId.get(src); if (i === undefined) _srcId.set(src, (i = ++_srcN)); return i; };
 function lookVals(m, out) {
@@ -153,6 +171,7 @@ function lookVals(m, out) {
   out[0] = m.color.r; out[1] = m.color.g; out[2] = m.color.b; out[3] = m.roughness; out[4] = m.metalness; out[5] = m.visible ? 1 : 0; out[6] = m.opacity;
   out[7] = m.emissive.r; out[18] = m.emissive.g; out[19] = m.emissive.b; out[20] = m.emissiveIntensity; out[8] = m.transparent ? 1 : 0;
   if (t) { out[9] = 1; out[10] = t.offset.x; out[11] = t.offset.y; out[12] = t.repeat.x; out[13] = t.repeat.y; out[14] = t.rotation; out[15] = srcId(t.source); out[16] = t.version; out[17] = t.source.version; } else { out[9] = 0; out[10] = out[11] = out[12] = out[13] = out[14] = 0; out[15] = out[16] = out[17] = 0; }
+  { const n = m.normalMap, ao = m.aoMap; out[21] = n ? srcId(n.source) : 0; out[22] = n ? n.version : 0; out[23] = n ? n.source.version : 0; out[24] = ao ? srcId(ao.source) : 0; out[25] = ao ? ao.version : 0; out[26] = ao ? ao.source.version : 0; out[27] = m.normalScale ? m.normalScale.x : 0; out[28] = m.normalScale ? m.normalScale.y : 0; out[29] = m.aoMapIntensity ?? 0; }
   return out;
 }
 const _lv = new Float64Array(LOOK_N);
@@ -284,7 +303,7 @@ class Area {
       const g = o.geometry, F = arrays && TEXARRAY.on && fold ? (exact ? F1 || F0 : recipe(o, true)) : F0;
       const mat = F ? F.twin : o.material, sig = F ? (F.arr ? 'fold:arr' + (F.gap !== undefined ? ':' + F.gap : '') : F.tex ? 'fold:uv' : 'fold') : attrSig(g) + (g.index ? '|i' : '');
       const M = { o, fold: F, pre: F?.pre || null, mat: o.matrixWorld.clone(), material: o.material, look: F ? lookOf(o.material) : null, lv: F ? lookVer(o.material, -1) : 0, okF: -1, own: ownUpdate(o, root), geo: g, ver: g.attributes.position.version, iver: g.index ? g.index.version : -1, rs: o.receiveShadow,
-        kind: { key: [mat.uuid, sig, o.receiveShadow, o.renderOrder, flip].join('|'), material: mat, fold: F ? { tex: F.tex, arr: !!F.arr } : null, flip, receiveShadow: o.receiveShadow, renderOrder: o.renderOrder } };
+        kind: { key: [mat.uuid, sig, o.receiveShadow, o.renderOrder, flip].join('|'), material: mat, fold: F ? { tex: F.tex, arr: !!F.arr, na: !!F.na } : null, flip, receiveShadow: o.receiveShadow, renderOrder: o.renderOrder } };
       this.assign(M);
       pieces.push(M);
     }
@@ -596,8 +615,8 @@ class Area {
     C.dirty = false; this._meshes = null;
     if (!C.list.length || (C.list.length === 1 && C.list[0].cells.length < 2 && !keepOne(C))) { for (const M of [...C.list]) this.release(M); C.list.length = 0; C.dirty = false; return; }
     const fold = C.fold, g0 = C.list[0].geo;
-    const names = fold ? ['position', 'normal', ...(fold.arr ? ['auv', 'layer'] : fold.tex ? ['uv'] : []), 'color', 'rm', ...(fold.arr ? ['em'] : [])] : Object.keys(g0.attributes);
-    const spec = (n) => (fold ? { size: n === 'rm' || n === 'uv' || n === 'auv' ? 2 : n === 'layer' ? 1 : 3, norm: false, Arr: Float32Array } : { size: g0.attributes[n].itemSize, norm: g0.attributes[n].normalized, Arr: g0.attributes[n].array.constructor });
+    const names = fold ? ['position', 'normal', ...(fold.arr ? ['auv', 'layer'] : fold.tex ? ['uv'] : []), 'color', 'rm', ...(fold.arr ? ['em'] : []), ...(fold.na ? ['na'] : [])] : Object.keys(g0.attributes);
+    const spec = (n) => (fold ? { size: n === 'rm' || n === 'uv' || n === 'auv' ? 2 : n === 'layer' ? 1 : n === 'na' ? 4 : 3, norm: false, Arr: Float32Array } : { size: g0.attributes[n].itemSize, norm: g0.attributes[n].normalized, Arr: g0.attributes[n].array.constructor });
     // this cell's triangles of each piece, their vertices renumbered (a whole piece: all of them, as they are)
     const parts = [];
     let nv = 0, ni = 0;
@@ -654,6 +673,7 @@ class Area {
         else if (n === 'normal') for (let k = k0; k < k1; k++) { _v.fromBufferAttribute(a, src(k)).applyMatrix3(Nm).normalize(); d[(vo + k) * 3] = _v.x; d[(vo + k) * 3 + 1] = _v.y; d[(vo + k) * 3 + 2] = _v.z; }
         else if (fold && n === 'auv' && !M.fold.tex) d.fill(0, (vo + k0) * 2, (vo + k1) * 2);   // (a plain piece: the white layer, anywhere)
         else if (fold && n === 'layer') d.fill(M.fold.layer, vo + k0, vo + k1);
+        else if (fold && n === 'na') { const N = M.fold.na; for (let q = k0; q < k1; q++) { d[(vo + q) * 4] = N[0]; d[(vo + q) * 4 + 1] = N[1]; d[(vo + q) * 4 + 2] = N[2]; d[(vo + q) * 4 + 3] = N[3]; } }
         else if (fold && n === 'em') { const e = m.emissive, k = m.emissiveIntensity ?? 1, r = e ? e.r * k : 0, gg = e ? e.g * k : 0, b = e ? e.b * k : 0; for (let q = k0; q < k1; q++) { d[(vo + q) * 3] = r; d[(vo + q) * 3 + 1] = gg; d[(vo + q) * 3 + 2] = b; } }
         // (FIRST-BUILD: the map transform, colours and rm read straight from a plain attribute's array — the same values
         //  getX/getY return and the same arithmetic as Vector3.applyMatrix3 with z = 1, in its order — without a call per

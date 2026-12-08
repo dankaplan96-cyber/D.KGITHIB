@@ -419,3 +419,35 @@ pixel-exact test), for a small gain.
 movers), not of things left unmerged by oversight. Without a change that can be seen (far townspeople drawn simpler or
 fewer: 87 draws from the plateau) there is no large cut left in it. The larger lever on this laptop stays the GPU side
 (§8: Balanced 39 fps against Medium 55 on the same street).
+
+## 11. The normal-mapped pieces in texture arrays (`?perf613na=old`)
+
+*Automated runtime only (SwiftShader): draw counts and pixels, no GPU time.*
+
+The user, 8.12, on §10's sized item: "let's try". Done.
+
+**What it is.** A stone wall or kerb piece with its own colour, normal and occlusion canvas was drawn on its own. Now
+such pieces merge per 48 m cell like the colour-only ones: the colour comes from the existing sRGB array, the normal
+and the occlusion maps from a second, linear array (`256x256|4|lin`), the layers, `normalScale` and `aoMapIntensity`
+per vertex (attribute `na`). The twin is a `MeshStandardMaterial` with three's own normal and occlusion shader chunks,
+only the two samples replaced. A piece qualifies when the three maps share size, wrapping, filters, anisotropy and uv
+transform, it has no tangents, and its `normalScale` is uniform; anything else is drawn as before.
+
+| place (Balanced, 640×360) | main-pass draws, before → after | differing pixels of 230,400 | by more than 16 levels |
+|---|---|---|---|
+| the street (−42, 2) | 305 → 290 | 3 | 0 |
+| the plateau (−46, −57) | 421 → 397 | 1 | 0 |
+
+The same frame rendered twice: 0 differing pixels; the old batches built again: 0. The few pixels are the kind the
+colour-only folding already has (a seam between two triangles of merged pieces). The array's texels and mip levels
+were read back from the GPU and compared with the originals: 0 bytes differ at levels 0, 2 and 4.
+
+**Two faults found on the way** (both made the first version draw these walls with no relief at all, which the pixel
+test caught: 18,830 and 56,492 differing pixels): the batch kind dropped the `na` flag, so the attribute was never
+written; and the chunk has the normal-map sample twice (object space and tangent space), of which only the first was
+replaced.
+
+**What to expect on the laptop.** About 1 fps at Medium's street (§10's estimate: 40 calls were 1.5 fps there). It is
+a small gain; it is in because the picture is the same.
+
+Test: `SERVE=1 node tests/perf613-na.mjs`.

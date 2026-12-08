@@ -31,19 +31,28 @@ export function arrayable(t) {
     && t.generateMipmaps !== false && t.minFilter === THREE.LinearMipmapLinearFilter && t.magFilter === THREE.LinearFilter && t.channel === 0
     && t.format === THREE.RGBAFormat && t.type === THREE.UnsignedByteType && t.unpackAlignment === 4;
 }
+// PERF-RESEARCH-613: the same for a map read as numbers, not colour — a normal map, an occlusion map (no colour space):
+// its layers live in an array of their own kind (key + '|lin'), linear 8-bit, otherwise as the colour arrays
+export function arrayableLin(t) {
+  if (!TEXARRAY.on || !t || !t.isCanvasTexture || !canvasOf(t)) return false;
+  return t.wrapS === THREE.RepeatWrapping && t.wrapT === THREE.RepeatWrapping && t.colorSpace === THREE.NoColorSpace && t.flipY === true && t.premultiplyAlpha === false
+    && t.generateMipmaps !== false && t.minFilter === THREE.LinearMipmapLinearFilter && t.magFilter === THREE.LinearFilter && t.channel === 0
+    && t.format === THREE.RGBAFormat && t.type === THREE.UnsignedByteType && t.unpackAlignment === 4;
+}
+export const keyLin = (t) => keyOf(t) + '|lin';
 export const keyOf = (t) => { if (!t) return '256x256|4'; const c = canvasOf(t); return `${c.width}x${c.height}|${t.anisotropy}`; };
 function arrayFor(key) {
   let A = ARR.get(key);
   if (A) return A;
-  const [wh, an] = key.split('|'), [w, h] = wh.split('x').map(Number);
-  A = { key, w, h, aniso: +an, data: new Uint8Array(w * h * 4 * 4), n: 1, layer: new Map(), tex: null, users: new Set(), dirty: true };
+  const [wh, an, lin] = key.split('|'), [w, h] = wh.split('x').map(Number);
+  A = { key, lin: lin === 'lin', w, h, aniso: +an, data: new Uint8Array(w * h * 4 * 4), n: 1, layer: new Map(), tex: null, users: new Set(), dirty: true };
   A.data.fill(255, 0, w * h * 4);
   ARR.set(key, A);
   return A;
 }
 // the layer of a texture in its array (added now if new), or WHITE for no texture; -1: it could not be read
-export function layerOf(t) {
-  const A = arrayFor(keyOf(t));
+export function layerOf(t, lin = false) {
+  const A = arrayFor(lin ? keyLin(t) : keyOf(t));
   if (!t) return WHITE;
   let i = A.layer.get(t.source);
   if (i !== undefined) return i;
@@ -71,7 +80,7 @@ function* flushOne(A) {
     // (ARRIVAL-2: a view of the array's own data, not a copy: layerOf only writes layers past A.n, and a growth makes a new
     //  buffer, so the texels this texture holds never change. The copy was 5–34 ms of one step here, 13 MB at a time)
     const tex = new THREE.DataArrayTexture(A.data.subarray(0, A.n * A.w * A.h * 4), A.w, A.h, A.n);
-    tex.colorSpace = THREE.SRGBColorSpace; tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.anisotropy = A.aniso;
+    tex.colorSpace = A.lin ? THREE.NoColorSpace : THREE.SRGBColorSpace; tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.anisotropy = A.aniso;
     tex.minFilter = THREE.LinearMipmapLinearFilter; tex.magFilter = THREE.LinearFilter; tex.generateMipmaps = true; tex.flipY = false; tex.unpackAlignment = 4;
     tex.name = `world.textureArray ${A.key} ×${A.n}`; tex.needsUpdate = true;
     const use = () => { const old = A.tex; A.tex = tex; for (const u of A.users) u.value = tex; old?.dispose(); };
@@ -133,6 +142,49 @@ export function arrayTwinOf(m, key = '256x256|4') {
     t.customProgramCacheKey = () => 'merged-arr';
     TWINS.set(k, t);
     warmMaterial(t);   // (PERF-167 A: prepared with the scene even before a batch draws with it: warmup.js syncWarm)
+  }
+  return t;
+}
+
+// PERF-RESEARCH-613 (the main pass's draw calls: on Citadel's street 45 pieces in view, 56 from the plateau, are drawn
+// alone because each has a colour map, a normal map and an occlusion map of its own — all painted canvases of one size).
+// Their twin: the colour map from the colour array as above, the normal and occlusion maps from the linear array, the
+// layers and the two strengths per vertex (`na`: normal layer, occlusion layer, normal scale, occlusion intensity). The
+// twin carries a 1×1 normal map and occlusion map of its own only so that three builds the same normal-mapped,
+// occluded shader as the pieces' own materials; where that shader read the 2D maps it reads the arrays' layers, with
+// the same texture coordinates (`auv`: the piece's uv through its map's transform, which the three maps share).
+// `?perf613na=old`: such pieces drawn on their own, as before.
+export const NA613 = { on: !(typeof location !== 'undefined' && /[?&]perf613na=old\b/.test(location.search)) };
+let _ph = null;
+const placeholder = () => { if (!_ph) { _ph = new THREE.DataTexture(new Uint8Array([128, 128, 255, 255]), 1, 1); _ph.name = 'world.na-placeholder'; _ph.needsUpdate = true; } return _ph; };
+export function arrayTwinNA(m, key, keyL) {
+  const A = arrayFor(key), L = arrayFor(keyL);
+  const k = ['na', key, keyL, m.side, m.flatShading, m.fog, m.depthWrite, m.depthTest, m.polygonOffset, m.polygonOffsetFactor, m.polygonOffsetUnits, m.wireframe].join('|');
+  let t = TWINS.get(k);
+  if (!t) {
+    t = new THREE.MeshStandardMaterial({ color: '#ffffff', vertexColors: true, roughness: m.roughness, metalness: m.metalness, side: m.side, flatShading: m.flatShading, fog: m.fog, polygonOffset: m.polygonOffset, polygonOffsetFactor: m.polygonOffsetFactor, polygonOffsetUnits: m.polygonOffsetUnits,
+      normalMap: placeholder(), aoMap: placeholder() });
+    t.normalScale.set(1, 1); t.aoMapIntensity = 1;
+    t.name = 'merged-arr-na ' + key; t.userData.twin = true; t.userData.rm = true; t.userData.arr = key; t.userData.na = keyL;
+    t.onBeforeCompile = (sh) => {
+      const u = { value: A.tex }, ul = { value: L.tex }; A.users.add(u); L.users.add(ul); sh.uniforms.mapArr = u; sh.uniforms.linArr = ul;
+      sh.vertexShader = 'attribute vec2 rm;\nattribute vec2 auv;\nattribute float layer;\nattribute vec3 em;\nattribute vec4 na;\nvarying vec2 vRM;\nvarying vec3 vArr;\nvarying vec3 vEm;\nvarying vec4 vNA;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n\tvRM = rm;\n\tvArr = vec3( auv, layer );\n\tvEm = em;\n\tvNA = na;\n\tvNormalMapUv = auv;\n\tvAoMapUv = auv;');
+      const C = THREE.ShaderChunk;
+      const nm = C.normal_fragment_maps.replaceAll('texture2D( normalMap, vNormalMapUv )', 'texture( linArr, vec3( vArr.xy, vNA.x ) )').replace('mapN.xy *= normalScale;', 'mapN.xy *= normalScale * vNA.z;');
+      const ao = C.aomap_fragment.replace('( texture2D( aoMap, vAoMapUv ).r - 1.0 ) * aoMapIntensity', '( texture( linArr, vec3( vArr.xy, vNA.y ) ).r - 1.0 ) * vNA.w');
+      if (nm === C.normal_fragment_maps || ao === C.aomap_fragment) console.warn('texarray: three\'s normal / occlusion chunks are not as expected (the na twin reads its placeholder maps)');
+      sh.fragmentShader = 'uniform highp sampler2DArray mapArr;\nuniform highp sampler2DArray linArr;\nvarying vec2 vRM;\nvarying vec3 vArr;\nvarying vec3 vEm;\nvarying vec4 vNA;\n' + sh.fragmentShader
+        .replace('vec3 totalEmissiveRadiance = emissive;', 'vec3 totalEmissiveRadiance = vEm;')
+        .replace('#include <map_fragment>', '#include <map_fragment>\n\tdiffuseColor *= texture( mapArr, vArr );')
+        .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = vRM.x;')
+        .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = vRM.y;')
+        .replace('#include <normal_fragment_maps>', nm)
+        .replace('#include <aomap_fragment>', ao);
+      dlHook(sh, t, A);
+    };
+    t.customProgramCacheKey = () => 'merged-arr-na';
+    TWINS.set(k, t);
+    warmMaterial(t);
   }
   return t;
 }
