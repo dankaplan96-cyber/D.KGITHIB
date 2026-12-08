@@ -17,6 +17,12 @@
 //               works. Every way in has a way out.
 //   Sealed      An iron door inside the Hacienda's walled yard (ORDER-88's first way in, from the Hacienda): shut, drawn
 //               only, unexplained.
+//   ESMER-613   (DEADENDS-613 C1, C3; the user's pick 8.12 "Puzzle + exit"; on by default, ?esmer613=old: as above) The
+//               hall's bulkhead is bolted from inside, not welded: drawing its bolts opens the long passage to the yard's
+//               iron door, the base's second way out (and in); the yard's south wall has its old gate gap back
+//               (desertold.js), so the iron door is reached from outside too ("bolted from the other side"). The watch
+//               desk's console has four picture keys; the child's chalk drawing in the dormitory gives their order
+//               (story/esmer202.js). Every position is a constant in EB.yard and EBR.hall below.
 // Our own geometry. Every position is a constant in EB below.
 import * as THREE from 'three';
 import { tm, pm, bbox, cyl, lathe, rod } from './kit.js';
@@ -28,6 +34,13 @@ import { MAT, rbox, plane, cyl as pcyl, sphere, torus, canvasTex } from './props
 import { esmerShuttle, SHIP102 } from './shuttle.js';
 
 export const E202 = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('esmer202') !== 'old'; } catch { return true; } })();   // (approved 29.11: the default; ?esmer202=old)
+// ESMER-613 (DEADENDS-613 C1/C3, the user's pick 8.12): the console's puzzle, the bulkhead's bolts, the yard's way in and out.
+// The default; ?esmer613=old brings back the base as before (the welded bulkhead, the console a read). Read once, at load.
+const ESMER613 = typeof location === 'undefined' || !/[?&]esmer613=old\b/.test(location.search);
+export const E613 = E202 && ESMER613;
+// the base's state the rooms draw from (story/esmer202.js sets it from the save's flags every frame): the bulkhead's bolts
+// drawn (e613_bolt), the console's keys solved (e613_solved)
+export const SEAL = { open: false, solved: false };
 
 // ------------------------------------------------------------------ the constants (desert.js's local frame: x east, z south)
 export const EB = {
@@ -47,12 +60,18 @@ export const EB = {
   halfW: 1.3, blend: 2.2,                            // the path's half width; how far its ground blends into the flank
   doorU: 0.62,                                       // the base's round door: on the landing, its inner side
   sealed: { x: 43.65, z: -118.6 },                   // the iron door in the Hacienda's yard (desert73.js HACIENDA.yard)
+  // ESMER-613: the yard's ways. `zone`: before the iron door (its way in, once the bolts are drawn; before that, its line);
+  // `out`: where the passage puts him, in the yard facing its gate; `gate`: the south wall's gap (desertold.js), x0..x1 at
+  // the wall's z (HACIENDA.yard.z1); `rescue`: outside that gap (a save made in the yard, loaded with the switch off, where
+  // the yard is shut in again)
+  yard: { zone: { dx: 0.85, r: 0.75 }, out: { x: 44.95, z: -117.0, a: 0 }, gate: { x0: 44.75, x1: 46.25 }, rescue: { x: 45.5, z: -113.6 }, box: { x0: 43.6, x1: 50.1, z0: -122.0, z1: -115.4 } },
   baseAt: { x: 13100, z: 0 }, dormAt: { x: 13200, z: 0 }, lobbyAt: { x: 13300, z: 0 }, hangarAt: { x: 13400, z: 0 },   // the four rooms, far away (as every interior)
 };
 // the rooms' spots, in each room's own frame (shared by the builders and story/esmer202.js's ways between them)
 export const EBR = {
   // ORDER-88's room 29 (19.7 × 18 m, floors 1.3 / 3.9 / 5.6 → ours 0 / +2.6 / +4.3)
-  hall: { W: 19.7, D: 18, H: 7.2, door: 1.5, lobbyX: 6.8, dormZ: 4.5, sealZ: 0.5, post: { x1: -4.85, z1: -3.0, y: 2.6, rampZ: -6.0 }, racks: [[3.6, -2.6], [3.6, -0.6]] },
+  hall: { W: 19.7, D: 18, H: 7.2, door: 1.5, lobbyX: 6.8, dormZ: 4.5, sealZ: 0.5, post: { x1: -4.85, z1: -3.0, y: 2.6, rampZ: -6.0 }, racks: [[3.6, -2.6], [3.6, -0.6]],
+    fromYard: { dx: 2.4, a: Math.PI / 2 } },   // (ESMER-613: where the yard's way in puts him: 2.4 m out from the bulkhead, facing the hall)
   // rooms 25 and 30 (11.1 × 11.1 m, levels 2.1 / 3.0 / 6.8 → ours 0 / +0.9 / +4.7)
   side: { W: 11.1, D: 11.1, H: 6.6 },
   lobby: { lift: { x: 3.0, z: -4.25 }, button: { x: 1.2, z: -2.7 }, stair: { x: -3.6, z: -4.15 } },
@@ -243,9 +262,26 @@ export function buildEsmerPlaces(C) {
   // ---------------------------------------------------------------- sealed: an iron door in the Hacienda's walled yard
   {
     const S = EB.sealed, gy = H(S.x, S.z);
-    B.add(bbox(0.12, 2.1, 1.3, 0.02, 1), M.iron, S.x + 0.06, gy + 1.05, S.z);
-    B.add(new THREE.TorusGeometry(0.28, 0.04, 6, 16), M.teal, S.x + 0.16, gy + 1.1, S.z, 0, Math.PI / 2, 0);
+    if (!E613) {
+      B.add(bbox(0.12, 2.1, 1.3, 0.02, 1), M.iron, S.x + 0.06, gy + 1.05, S.z);
+      B.add(new THREE.TorusGeometry(0.28, 0.04, 6, 16), M.teal, S.x + 0.16, gy + 1.1, S.z, 0, Math.PI / 2, 0);
+    }
     B.add(bbox(0.16, 0.3, 1.5, 0.02, 1), M.stone, S.x + 0.08, gy + 2.2, S.z);
+    // ESMER-613: the same door, its own mesh: once its bolts are drawn inside the base it stands slid aside on the dark
+    // passage (story/esmer202.js sets it from the save: out.yardDoor.set). Its zone before it (the way in once open;
+    // before that, its line) and the yard's spot the passage comes out at (local, as out.out).
+    if (E613) {
+      const Y = EB.yard, plate = new THREE.Group();
+      const add = (geo, mat, x, y, z, ry = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.y = ry; m.castShadow = m.receiveShadow = true; plate.add(m); return m; };
+      add(new THREE.BoxGeometry(0.12, 2.1, 1.3), M.iron, 0, 0, 0);
+      add(new THREE.TorusGeometry(0.28, 0.04, 6, 16), M.teal, 0.1, 0.05, 0, Math.PI / 2);
+      plate.position.set(S.x + 0.06, gy + 1.05, S.z); R.group.add(plate);
+      const hole = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 2.05), M.dark); hole.position.set(S.x + 0.005, gy + 1.03, S.z); hole.rotation.y = Math.PI / 2; hole.visible = false; R.group.add(hole);
+      out.yard = { ...W(S.x + Y.zone.dx, S.z), r: Y.zone.r, y: gy };
+      out.yardOut = { x: Y.out.x, z: Y.out.z, a: Y.out.a };
+      let open = false;
+      out.yardDoor = { set(o) { if (o === open) return; open = o; plate.position.z = S.z - (o ? 1.25 : 0); hole.visible = o; } };
+    }
   }
   return out;
 }
@@ -376,7 +412,8 @@ function buildHall(scene, physics) {
   k.add(plane(0.5, 0.3), MAT.glow('#6ad0c8', '#2a9a90', 0.9), G.x1 - 1.5, G.y + 1.07, BZ + 0.6, 0, { rx: -Math.PI / 2 });
   B.col(G.x1 - 1.5, BZ + 0.6, 1.1, 0.42, G.y + 1.0, { noStand: true });
   k.add(pcyl(0.22, 0.25, 0.5, 10), mt.steel, G.x1 - 1.5, G.y + 0.25, BZ + 1.7); B.ccol(G.x1 - 1.5, BZ + 1.7, 0.26, G.y + 0.5, { noStand: true });
-  readAt(B, R, 'e202_log', G.x1 - 1.5, BZ + 1.9, 1.0, 'p_read', G.y);
+  if (!E613) readAt(B, R, 'e202_log', G.x1 - 1.5, BZ + 1.9, 1.0, 'p_read', G.y);
+  else consoleKeys(B, R, mt, G.x1 - 1.5, BZ + 0.6, G.y);
   k.add(pcyl(0.06, 0.06, 1.3, 8), mt.steel, LX + 0.6, 4.3 + 0.65, BZ + 0.6); k.add(pcyl(0.1, 0.08, 0.6, 10), mt.teal, LX + 0.6, 4.3 + 1.35, BZ + 0.85, 0, { rx: Math.PI / 2 });
   // ---- the family's date racks and jars by the round door: the hall's cool, used twelve years on
   for (const [rx, rz] of S.racks) {
@@ -386,9 +423,11 @@ function buildHall(scene, physics) {
   }
   for (const [jx, jz] of [[S.racks[0][0] + 1.4, S.racks[0][1] + 1.0], [S.racks[0][0] + 1.8, S.racks[0][1] + 0.6]]) { k.add(lathe([[0.01, 0], [0.18, 0.02], [0.24, 0.3], [0.16, 0.55], [0.1, 0.6]], 12), MAT.flat('#d8a080', 0.9), jx, 0, jz); B.ccol(jx, jz, 0.26, 0.6, { noStand: true }); }
   // ---- the sealed bulkhead in the left wall: welded shut (where it leads: open)
-  k.add(rbox(0.12, 2.8, 2.4, 0.03), mt.steel, LX + 0.07, 1.4, S.sealZ);
-  for (let i = 0; i < 9; i++) k.add(sphere(0.05, 6, 4), MAT.flat('#4a4440', 0.6), LX + 0.15, 0.3 + i * 0.3, S.sealZ - 1.0 + (i % 2) * 2.0);
-  for (const s of [-1, 1]) k.add(rbox(0.05, 0.06, 3.3, 0.01), MAT.flat('#4a4440', 0.6), LX + 0.15, 1.4, S.sealZ, 0, { rx: s * 0.86 });
+  if (!E613) {
+    k.add(rbox(0.12, 2.8, 2.4, 0.03), mt.steel, LX + 0.07, 1.4, S.sealZ);
+    for (let i = 0; i < 9; i++) k.add(sphere(0.05, 6, 4), MAT.flat('#4a4440', 0.6), LX + 0.15, 0.3 + i * 0.3, S.sealZ - 1.0 + (i % 2) * 2.0);
+    for (const s of [-1, 1]) k.add(rbox(0.05, 0.06, 3.3, 0.01), MAT.flat('#4a4440', 0.6), LX + 0.15, 1.4, S.sealZ, 0, { rx: s * 0.86 });
+  } else bulkhead(B, R, mt, LX, S);
   // ---- twelve years: sand in from the door, dust in the corners, chalk tallies, things dropped
   drift(B, mt, S.door - 0.6, BZ + 1.4, 1.8, 1.0); drift(B, mt, -LX - 1.2, -BZ - 1.2, 1.6, 1.4, 0.2); drift(B, mt, LX + 1.6, -BZ - 1.4, 1.4, 1.2, 0.18);
   k.add(plane(1.6, 0.8), chalkMat(), S.lobbyX + 1.9, 1.7, BZ + 0.04);
@@ -396,6 +435,85 @@ function buildHall(scene, physics) {
   B.light('#a8c0d8', 3.5, 14, -5, 4.5, -4); B.light('#ffe0b0', 2.8, 11, S.door, 2.8, BZ + 2.6); B.light('#c8d8e0', 2.6, 12, 5, 3.5, 4);
   if (LS.on) lightPools(B.group, [{ x: S.door, z: BZ + 1.6, w: 2.4, d: 2.6, rect: true, col: '#fff0d8', k: 0.32 }]);
   return B.finish();
+}
+
+// ESMER-613: the watch desk's console. Its word over the screen, in Esmer letters, blinking until the keys are pressed in
+// the order of the child's drawing (story/esmer202.js), then still and bright (SEAL.solved); four picture keys in a row
+// before it: a square, a circle, a wave, a lamp. One small mesh for the word, one for the keys (no batch: the word blinks).
+let _word = null;
+const wordTex = () => (_word ??= canvasTex(256, 96, (x, w, h) => {
+  x.clearRect(0, 0, w, h); x.strokeStyle = '#d8fff8'; x.lineWidth = 7; x.lineCap = 'round';
+  // (made-up glyphs: hooks, rings and bars; nobody here reads them)
+  const G = [(o) => { x.beginPath(); x.moveTo(o, 70); x.lineTo(o, 26); x.quadraticCurveTo(o + 22, 14, o + 30, 34); x.stroke(); },
+    (o) => { x.beginPath(); x.arc(o + 16, 48, 17, 0.4, 5.9); x.stroke(); x.beginPath(); x.moveTo(o + 16, 48); x.lineTo(o + 34, 48); x.stroke(); },
+    (o) => { x.beginPath(); x.moveTo(o, 28); x.lineTo(o + 30, 28); x.moveTo(o + 15, 28); x.lineTo(o + 15, 70); x.lineTo(o + 30, 62); x.stroke(); },
+    (o) => { x.beginPath(); x.arc(o + 15, 36, 9, 0, 7); x.stroke(); x.beginPath(); x.moveTo(o + 4, 70); x.lineTo(o + 26, 70); x.stroke(); }];
+  [0, 1, 2, 1, 3, 0].forEach((k, i) => G[k](22 + i * 36));
+}));
+function consoleKeys(B, R, mt, cx, cz, y) {
+  const word = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.19), new THREE.MeshBasicMaterial({ map: wordTex(), transparent: true, depthWrite: false, toneMapped: false }));
+  word.position.set(cx, y + 1.082, cz); word.rotation.x = -Math.PI / 2; B.group.add(word);
+  // the keys: four worn squares on the desk's near edge, each with its picture
+  const keys = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.2), MAT.map(canvasTex(256, 64, (x, w, h) => {
+    x.fillStyle = '#1a2228'; x.fillRect(0, 0, w, h);
+    for (let i = 0; i < 4; i++) {
+      const o = 8 + i * 62; x.fillStyle = '#8a9498'; x.fillRect(o, 6, 54, 52); x.strokeStyle = '#2a3238'; x.lineWidth = 4; x.fillStyle = '#2a3238';
+      if (i === 0) x.strokeRect(o + 14, 18, 26, 26);
+      else if (i === 1) { x.beginPath(); x.arc(o + 27, 32, 14, 0, 7); x.stroke(); }
+      else if (i === 2) { x.beginPath(); x.moveTo(o + 8, 34); for (let k = 0; k <= 4; k++) x.quadraticCurveTo(o + 12 + k * 9, k % 2 ? 44 : 22, o + 17 + k * 9, 34); x.stroke(); }
+      else { x.beginPath(); x.arc(o + 27, 28, 8, 0, 7); x.fill(); x.fillRect(o + 22, 38, 10, 8); for (let k = 0; k < 6; k++) { const a = k * 1.05; x.beginPath(); x.moveTo(o + 27 + Math.cos(a) * 12, 28 + Math.sin(a) * 12); x.lineTo(o + 27 + Math.cos(a) * 17, 28 + Math.sin(a) * 17); x.stroke(); } }
+    }
+  }), 0.7));
+  keys.position.set(cx, y + 1.064, cz + 0.24); keys.rotation.x = -Math.PI / 2; B.group.add(keys);
+  let ph = 0;
+  R.updaters.push((dt) => {
+    ph += dt;
+    word.material.opacity = SEAL.solved ? 1 : (Math.sin(ph * 5.5) > -0.3 ? 0.85 : 0.12);   // (blinking, as the log's last entry; still once solved)
+  });
+  R.e202 ??= { reads: [] };
+  R.e202.console = { ...B.world(cx, cz + 1.3), r: 1.0, y };
+}
+
+// ESMER-613: the hall's bulkhead, bolted from this side (where it leads: the long passage up to the Hacienda's yard, the
+// iron door there). Two heavy bolts across its edge into keepers on the wall; drawn (story/esmer202.js, flag e613_bolt),
+// they slide back, then the plate slides aside along the wall on the dark passage, and its exit is there ('e613-yard').
+// SEAL.open says which; the room's updater follows it (a load, a new game: at once, without the slide).
+function bulkhead(B, R, mt, LX, S) {
+  const k = B.k, z0 = S.sealZ, x = LX + 0.07, iron = MAT.flat('#4a4440', 0.6);
+  // the frame round it, the keepers the bolts shoot into, and the dark passage behind it (seen once it is open)
+  // (no post on its far side: the plate slides past there)
+  k.add(rbox(0.1, 0.14, 2.7, 0.02), mt.teal, LX + 0.05, 2.87, z0); k.add(rbox(0.1, 2.94, 0.14, 0.02), mt.teal, LX + 0.05, 1.47, z0 + 1.27);
+  for (const y of [0.9, 1.9]) k.add(rbox(0.16, 0.2, 0.2, 0.02), iron, LX + 0.12, y, z0 + 1.42);
+  k.add(plane(2.3, 2.75), mt.dark, LX + 0.02, 1.38, z0, Math.PI / 2);
+  // the plate and its bolts: one group, slid along the wall
+  const door = new THREE.Group(); door.position.set(x, 0, z0); B.group.add(door);
+  const add = (geo, mat, px, py, pz) => { const m = new THREE.Mesh(geo, mat); m.position.set(px, py, pz); m.castShadow = m.receiveShadow = true; door.add(m); return m; };
+  add(new THREE.BoxGeometry(0.12, 2.8, 2.4), mt.steel, 0, 1.4, 0);
+  for (const y of [0.5, 2.3]) add(new THREE.BoxGeometry(0.03, 0.08, 2.2), mt.seam, 0.07, y, 0);
+  const bolts = [0.9, 1.9].map((y) => { const b = new THREE.Group(); b.position.set(0.12, y, 0); door.add(b);
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.1, 0.9), mt.teal); bar.castShadow = true; b.add(bar);
+    const knob = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.06, 0.06), iron); knob.position.set(0.06, 0, -0.25); b.add(knob);
+    for (const gz of [0.4, 0.85]) { const g = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.16, 0.1), iron); g.position.set(0.1, y, gz); door.add(g); }
+    return b; });
+  const SHUT = 1.0, BACK = 0.45, AWAY = -2.25;   // (-2.25: clear of the guard post's rail at z −3)
+  const exit = { ...B.world(LX + 0.6, z0), r: 0.9, to: 'e613-yard' };
+  let t = SEAL.open ? 1 : 0;
+  const pose = () => {
+    const bt = Math.min(1, t / 0.3), pt = Math.max(0, (t - 0.3) / 0.7), e = pt * pt * (3 - 2 * pt);
+    for (const b of bolts) b.position.z = SHUT + (BACK - SHUT) * bt;
+    door.position.z = z0 + AWAY * e;
+    const i = R.exits.indexOf(exit), on = t >= 1;
+    if (on && i < 0) R.exits.push(exit); else if (!on && i >= 0) R.exits.splice(i, 1);
+  };
+  pose();
+  R.updaters.push((dt) => {
+    const want = SEAL.open ? 1 : 0;
+    if (t === want) return;
+    t = want > t ? Math.min(1, t + dt / 1.6) : 0;   // (drawn: the bolts, then the slide; a load back to before: shut at once)
+    pose();
+  });
+  R.e202 ??= { reads: [] };
+  R.e202.seal = { ...B.world(LX + 1.0, z0), r: 1.3, snap() { t = SEAL.open ? 1 : 0; pose(); } };
 }
 
 // 25 → the dormitory, a dead end: bunks on a dais, one still made; lockers, one with a child's chalk drawing (the second
@@ -427,9 +545,11 @@ function buildDorm(scene, physics) {
     x.fillStyle = '#5a6a70'; x.fillRect(0, 0, w, h); x.strokeStyle = '#f8f8f0'; x.lineWidth = 4;
     x.strokeRect(24, 108, 80, 28); x.beginPath(); x.ellipse(64, 60, 34, 12, 0, 0, 7); x.stroke(); x.beginPath(); x.arc(64, 50, 12, Math.PI, 0); x.stroke();
     x.fillStyle = '#ffe080'; x.beginPath(); x.arc(108, 96, 7, 0, 7); x.fill(); x.strokeStyle = '#ffe080'; for (let i = 0; i < 6; i++) { x.beginPath(); x.moveTo(108 + Math.cos(i) * 10, 96 + Math.sin(i) * 10); x.lineTo(108 + Math.cos(i) * 16, 96 + Math.sin(i) * 16); x.stroke(); }
+    // ESMER-613: two chalk arrows, the pad up to the ship, the ship on to the lamp (the console's order)
+    if (E613) { x.strokeStyle = '#f8f8f0'; x.lineWidth = 3; for (const [ax, ay, bx, by] of [[20, 104, 26, 74], [100, 62, 106, 82]]) { x.beginPath(); x.moveTo(ax, ay); x.lineTo(bx, by); const a = Math.atan2(by - ay, bx - ax); for (const s of [-0.5, 0.5]) { x.moveTo(bx, by); x.lineTo(bx - Math.cos(a + s) * 8, by - Math.sin(a + s) * 8); } x.stroke(); } }
   }), 0.9);
   k.add(plane(0.42, 0.52), drawing, LX + 0.56, 1.25, 1.25, Math.PI / 2);
-  readAt(B, R, 'e202_drawing', LX + 1.3, 1.25, 0.9, 'p_look');
+  readAt(B, R, E613 ? 'e613_drawing' : 'e202_drawing', LX + 1.3, 1.25, 0.9, 'p_look');
   // the loft (+4.7): shelves along the left wall's top, crates on them (out of reach)
   k.add(rbox(1.4, 0.12, D - 1.0, 0.02), mt.steel, LX + 0.7, 4.7, 0.5); for (const z of [-2.5, 0.5, 3.5]) k.add(rbox(0.9, 0.7, 0.9, 0.03), mt.plank, LX + 0.6, 4.7 + 0.41, z);
   for (const z of [-1.5, 2.6, 4.8]) k.add(rbox(0.08, 4.7, 0.08, 0.01), mt.steel, LX + 1.35, 2.35, z);

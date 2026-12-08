@@ -20,6 +20,9 @@
 //                                          Its errand: a parcel short; Osk at the baggage claim has had it on his
 //                                          belt all week. Brought back: 15 kashes, a jar of honey, cheaper honey.
 //                                          Optional; nothing else depends on it. Shut in the evacuation (a note).
+//                                          ESMER-613 (?esmer613=old: not there): the word copied off the Esmer base's
+//                                          console (story/esmer202.js, flag e613_solved) is an inventory note; Neska
+//                                          reads it at her next talk (e613_read): "back soon". Optional, once.
 //   Tibbo's Fix and Fill (PURPOSES, 3.11.2026: the 'shop' house beside Pippa's stall, whose awning and globe sign
 //                                          promised a shop): Tibbo at his counter under the awning, from the end of
 //                                          chapter 1. Ten darts 9 (blowgun owners), a Nitro-Meca-Penguin 4, a crystal
@@ -33,6 +36,7 @@ import { t } from '../i18n.js';
 import { ChapterBase } from './base.js';
 import { ZH } from '../harbourzeelich.js';
 import { ARMS } from '../weapons.js';
+import { E613 } from '../esmer202.js';
 import '../text/shops.js';
 
 export const SH_PRICE = { flask: 5, clover: 22, darts: 4, penguin: 4, potion: 6, honey: 8, ticket: 5, sefaHoney: 7, sefaHoneyFriend: 5, tea: 4, cell: 5, darts10: 9, pcell: 12 };
@@ -110,6 +114,7 @@ export class Shops extends ChapterBase {
     if (f.sh_ticket > 0) out.push({ id: 'ticket', icon: 'ticket', n: f.sh_ticket });
     if (f.sh_parcel && !f.sh_sefaDone) out.push({ id: 'parcel', icon: 'parcel' });
     if (f.sh_pcell) out.push({ id: 'pcell', icon: 'part' });
+    if (E613 && f.e613_solved) out.push({ id: f.e613_read ? 'e613wordr' : 'e613word', icon: 'leaflet' });   // (ESMER-613)
     return out;
   }
   journal() {
@@ -117,6 +122,7 @@ export class Shops extends ChapterBase {
     return [
       { key: 'sh_j_ask', done: !!(f.sh_parcel || f.sh_sefaDone), show: !!f.sh_sefaAsk },
       { key: 'sh_j_take', done: !!f.sh_sefaDone, show: !!(f.sh_parcel || f.sh_sefaDone) },
+      { key: 'sh_j_e613', done: !!f.e613_read, show: E613 && !!f.e613_solved },
     ].filter((l) => l.show).map(({ key, done }) => ({ key, done }));
   }
 
@@ -128,7 +134,7 @@ export class Shops extends ChapterBase {
     const w = KEEPER[id];
     if (!w || !this.open(w)) return false;
     // (TALK-ORDER: Tibbo's gift and Sefa's thanks wait behind the chapter's own talk with the keeper, base.js pendingTalk)
-    if (((w === 'gadget' && f.prologueDone && !f.sh_gift) || (w === 'esmer' && f.sh_parcel && !f.sh_sefaDone)) && this.ownFirst(npc)) return true;
+    if (((w === 'gadget' && f.prologueDone && !f.sh_gift) || (w === 'esmer' && ((f.sh_parcel && !f.sh_sefaDone) || this.wordToRead()))) && this.ownFirst(npc)) return true;
     // Tibbo opens once the well is sorted (the end of chapter 1); before, a line and no counter
     if (w === 'gadget' && !f.prologueDone) { npc.engage?.(); this.chain([[id, 'sh_gadget_early']], () => npc.release?.()); return true; }
     const lines = [];
@@ -143,12 +149,16 @@ export class Shops extends ChapterBase {
     }
     if (w === 'esmer') {
       if (f.sh_parcel && !f.sh_sefaDone) { lines.length = 0; lines.push(['sefa', 'sh_sefa_thanks']); after = () => this.reward(); }
+      // (ESMER-613: the console's word, read once; the parcel's thanks first if both are due)
+      else if (this.wordToRead()) { lines.push(['hero', 'e613_tw_word'], ['sefa', 'e613_ns_word1'], ['hero', 'e613_tw_word2'], ['sefa', 'e613_ns_word2']); after = () => { f.e613_read = true; }; }
       else if (!f.sh_sefaAsk) { lines.push(['sefa', 'sh_sefa_ask']); after = () => { f.sh_sefaAsk = true; }; }
     }
     npc.engage?.();
     this.chain(lines, () => { npc.release?.(); f['sh_met_' + w] = true; after?.(); g.save(false); g.openShop(w); });
     return true;
   }
+  // ESMER-613: the word off the Esmer base's console, copied and not yet read
+  wordToRead() { const f = this.f; return E613 && !!f.e613_solved && !f.e613_read; }
   // Osk at the baggage claim: the Esmers' parcel, once Sefa has asked (otherwise his own lines: citizens.js)
   oskTalk(npc) {
     const g = this.game, f = this.f;
