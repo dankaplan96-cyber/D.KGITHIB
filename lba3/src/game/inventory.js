@@ -8,6 +8,7 @@ import { keyFor, keyLabel } from '../engine/input.js';
 import { Glyphs, padGlyph } from './padglyph.js';
 import { stage, lookOf, TURN } from './itemlook.js';
 import { CLOVER_BASE } from './actors.js';
+import { UI613 } from './ui613.js';   // (UI-613: the journal's lists are measured with their page row in place)
 
 const ICON = 72;
 
@@ -365,7 +366,10 @@ export class Inventory {
     const secs = this.el.querySelector('.inv-secs');
     if (secs) {
       // the section list's page is the one holding the selected section
-      const a = paginate(secs, 0);
+      let a = paginate(secs, 0);
+      // UI-613: a list that needs pages is measured again with its page row showing (the row takes room from the
+      // list: measured without it, the last entry of a page was cut)
+      if (UI613 && a.pages > 1) { this.pager(this.el.querySelector('.inv-secbox .inv-pager'), 0, a.pages, 'secs'); a = paginate(secs, 0); }
       this.spage = a.of[this.jsec] ?? 0;
       this.spages = a.pages;
       const b = a.pages > 1 ? paginate(secs, this.spage) : a;
@@ -374,7 +378,8 @@ export class Inventory {
     }
     const ul = this.el.querySelector('.inv-lines ul');
     if (ul) {
-      const r = paginate(ul, this.jpage);
+      let r = paginate(ul, this.jpage);
+      if (UI613 && r.pages > 1) { this.pager(this.el.querySelector('.inv-lines .inv-pager'), r.page, r.pages, 'lines'); r = paginate(ul, this.jpage); }
       this.jpage = r.page; this.jpages = r.pages;
       this.pager(this.el.querySelector('.inv-lines .inv-pager'), r.page, r.pages, 'lines');
     }

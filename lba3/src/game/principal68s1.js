@@ -23,6 +23,7 @@ import { mergeStatic } from '../engine/merge.js';
 import { fishingBoat } from './island.js';
 import { P68S5, S5_HOUSES } from './principal68s5.js';
 import { P68S6, CELL6, LIGHT6 } from './principal68s6.js';
+import { HQ613 } from './hq613.js';   // (HQ-613: the gate's bars hang as two leaves)
 
 // ------------------------------------------------------------------ the houses (local metres; door toward local +z)
 // [x, z, w, d, h, rot]: the blockout's houses where they stood, four moved off a path, a lamp or a terrace's edge
@@ -329,8 +330,8 @@ export function dressS1({ group, col, gy, QUAY, PIER, TAV, LOCK, LIB, HQ, FENCE6
     rail(FX0, FZ0, FX1, FZ0); rail(FX0, FZ0, FX0, FZ1); rail(FX1, FZ0, FX1, FZ1); rail(FX0, FZ1, GATE - 2.6, FZ1); rail(GATE + 2.6, FZ1, FX1, FZ1);
     const y = gy(GATE, FZ1);
     for (const s of [-1, 1]) { put(bbox(1.0, 3.0, 1.0, 0.04, FT), MS.fortDark, GATE + s * 2.5, y + 1.5, FZ1); put(new THREE.SphereGeometry(0.35, 10, 7), MS.fortDark, GATE + s * 2.5, y + 3.3, FZ1); col({ type: 'box', x: GATE + s * 2.5, z: FZ1, hw: 0.5, hd: 0.5, top: y + 3.0, noStand: true }); }
-    for (let i = 0; i <= 16; i++) { const px = GATE - 2.0 + i * 0.25; put(bbox(0.05, 2.5, 0.05, 0.01), MS.ironDark, px, y + 1.25, FZ1, 0); put(cached('p68spike', () => new THREE.ConeGeometry(0.05, 0.16, 4)), MS.ironDark, px, y + 2.58, FZ1, 0); }
-    for (const ry of [0.3, 1.25, 2.3]) put(bbox(4.0, 0.08, 0.08, 0.01), MS.ironDark, GATE, y + ry, FZ1, 0);
+    if (!HQ613) for (let i = 0; i <= 16; i++) { const px = GATE - 2.0 + i * 0.25; put(bbox(0.05, 2.5, 0.05, 0.01), MS.ironDark, px, y + 1.25, FZ1, 0); put(cached('p68spike', () => new THREE.ConeGeometry(0.05, 0.16, 4)), MS.ironDark, px, y + 2.58, FZ1, 0); }
+    if (!HQ613) for (const ry of [0.3, 1.25, 2.3]) put(bbox(4.0, 0.08, 0.08, 0.01), MS.ironDark, GATE, y + ry, FZ1, 0);   // (HQ-613: the gate's bars are two leaves that open, hq613.js gateLeaves)
     col({ type: 'box', x: GATE, z: FZ1, hw: 2, hd: 0.15, top: y + 2.4, noStand: true });
     // the old guard's sentry box beside the gate, its stripes faded (he stands before it)
     const bx = GATE + 4.2, bz = FZ1 + 1.6, by = gy(bx, bz), faded = pm('#c87a6a', 0.85), cream = pm('#e8e0cc', 0.85);
