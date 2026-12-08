@@ -518,7 +518,7 @@ export const STEP_ACTS = new Set(['tinker', 'potting', 'search', 'kneelWork', 's
 export function workStep(g, x, z, a, anim, { y = null, ok = null, max = 1.0, girth = 0.45, scale = 1 } = {}) {
   if (!STEP_ACTS.has(anim)) return null;
   const sc = Math.min(1, Math.max(0.6, scale)), kneel = anim === 'kneelWork', r = kneel ? 0.1 : 0.3 * sc;
-  return workSpot(g, x, z, a, anim, { y, max, r, ok, way: true, stand: r + 0.04, belly: kneel ? 0.42 * sc : Math.max(0.2, girth - 0.17), low: kneel });
+  return workSpot(g, x, z, a, anim, { y, max, r, ok, way: true, stand: r + 0.04, belly: kneel ? 0.42 * sc : Math.max(0.2, girth - (globalThis.__BM ?? 0.17)), low: kneel });
 }
 
 // A knock's last step up to its door (walkers.js knockTick; tests/no-air.mjs): an arm's length from the door's collider
