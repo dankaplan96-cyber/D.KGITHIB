@@ -189,4 +189,28 @@ that replace code-built pieces like for like; the dressing adds 15 colliders and
 For the user's eye: the bottle crate at the pink house stands at the dirt path's edge, the neighbour's on the lawn by the
 wall, and the south house's is hard to see in its picture.
 
-**Not yet placed:** the other five regions' kits (desert, hamalayi, zeelich, isles, ballastra).
+
+## In the game: the other regions (8.12; `src/game/dress139world.js`; `?dress139=old` = none)
+The desert's, the Hamalayi's, Zeelich's, its islands' and Ballastra's kits are fetched with their areas
+(props613.js `kitsFor613`) and placed once an area is built (main.js, beside the containers; an area built on the spot
+before its kit came is dressed when the kit arrives). The rule is one for all of them, PLACE-325's for goods
+(containers.js `goodsSpots`): a piece stands shut against a drawn wall near one of the area's house doors
+(`R.shutDoors`; Ballastra lists none: near its people's places), with room to stand beside it, off the area's kept
+places (people, exits, zones, searches, the region's own lanes), never in a door's way, level under its four corners,
+1.2 m or more from another of these pieces. What finds no such wall is left out and listed (`R.dress139.skipped`).
+One merged mesh an area, a collider a piece. An isle takes four of the twelve, a different four by its name; the hive
+frames stand on the Mosquibees' isle only.
+
+| Area | Placed | Left out |
+|---|---|---|
+| desert | 10: potteryStack, waterSkins, cartWheel, dateBasket, quern, saddleBags, clayOven, windChime, driedMat, groundLoom | rugRack (no wall free); goatGate (needs a pen) |
+| hamalayi | 12: all of the kit | |
+| zeelich | 9: alienPot, jarStand, tradeCrates, drumPlanter, sackPile, alienFruitCrate, mailPost, hoverScooter, globeLamp | teaSet, sackTruck, handPump (no wall free) |
+| ballastra, bl_arches, bl_gardens | 3 + 2 + 3: scales, fishBasket, amphoraRack; reedBundles, washBasin; gardenTools, chimePipes, washBasin | potteryWheel (its place could not be pictured), weightStack, seedTrays, sundial, mooringPole (need a place of their own) |
+| Zeelich's isles | 18 on seven isles (otringal 4, knartas 4, mosquibee 3, platform 3, celebration 2, undergas 1, orchard 1) | liftdock and oldwatch have no house wall free; smokerBarrel, eelTraps, fishRack found none anywhere |
+
+57 pieces. Checks (automated runtime only, SwiftShader): `tests/stuck-sweep.mjs` over the 13 areas: 0 trapped, 0 new
+notches, PASS (`captures/stuck-sweep/d139.json`); `tests/props613.mjs` PASS; `tools/dress139-areas.mjs` lists what
+stands where. Pictures, before | after: `captures/dress139/<area>/sheet-*.jpg`.
+For the user's eye: quay goods (buoys, a tar pot, a lifebuoy post) stand by house walls on the cloud isles too, as the
+kit's table says "every island's quay"; the picture tool's frames on the Mosquibees' isle carry Twinsen's arrival line.
