@@ -108,6 +108,20 @@ const LOOKS = {
     put(g, new THREE.BoxGeometry(0.04, 0.026, 0.018), b, 0.024, -0.045);
     return g;
   },
+  // TEMPLE-613: a quarter of the Dark Monk's door seal (dark stone, a turquoise line), and the fifth panel's medallion
+  t6_frag: () => {
+    const g = new THREE.Group();
+    put(g, new THREE.CylinderGeometry(0.17, 0.17, 0.03, 16, 1, false, 0, Math.PI / 2), M('#3a3c44', { roughness: 0.5 }), -0.07, -0.07, 0, Math.PI / 2);
+    put(g, new THREE.TorusGeometry(0.11, 0.012, 4, 10, Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#4fe0d8' }), -0.07, -0.07, 0.017);
+    return g;
+  },
+  t6_medal: () => {
+    const g = new THREE.Group();
+    put(g, new THREE.CylinderGeometry(0.11, 0.11, 0.025, 20), M('#5fd8d0', { roughness: 0.25, emissive: '#1a6a66', emissiveIntensity: 0.8 }), 0, 0, 0, Math.PI / 2);
+    put(g, new THREE.TorusGeometry(0.11, 0.014, 6, 20), M('#1a3a3a', { roughness: 0.5 }));
+    put(g, new THREE.CylinderGeometry(0.035, 0.035, 0.03, 12), M('#e8fffc', { emissive: '#bff4f0', emissiveIntensity: 0.9 }), 0, 0, 0, Math.PI / 2);
+    return g;
+  },
   // a rope ladder, rolled up: the coil, its two cords and the wooden rungs
   rope: () => {
     const g = new THREE.Group(), rope = M('#b08850', { roughness: 0.95 }), wood = M('#8a5a30', { roughness: 0.8 });
