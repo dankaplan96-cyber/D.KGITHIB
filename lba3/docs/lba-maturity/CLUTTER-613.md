@@ -237,5 +237,12 @@ Stuck sweeps (`tests/stuck-sweep.mjs`, `KITS=1`), all VERDICT PASS, 0 trapped, 0
   from the moved crate, both between rails that this pass did not touch.
 The inventory after the fixes differs from before only by the moved pieces (Zeelich: the fruit crate moved, the hover
 scooter left out; Knartas: the jar; the lift dock: the crate). `node tests/dialogue-check.mjs`: PASS.
-`tests/feedback-guard.mjs` (GUARD-319) was not run by this pass.
+`SERVE=1 node tests/feedback-guard.mjs` (GUARD-319), all 16 chapters, once, with every fix on: 163 passed, 2 failed.
+- ch09 TALKVIEW: `zr_tuppa` at (2398.4, 6.5) on Zeelich behind a merged batch 2.5 m from the lens. The registry
+  already names this one as failing in long runs only (its notes under row 209). The nearest piece this pass moved
+  is 6 m away (the wheel's collider; a collider is not drawn).
+- ch16 SCENE: the core's opening scene was not live when the check looked (`said: 0`). No piece of this pass is in
+  the core or its rooms.
+**Neither was shown to be independent of this pass**: the re-run of chapters 9 and 16 (and a run with
+`?clutter613=old`) did not get the shared browser before this pass stopped. To do next.
 <!-- /SWEEPS -->
