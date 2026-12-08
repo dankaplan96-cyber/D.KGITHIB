@@ -17,7 +17,8 @@ const SPOTS = [
   ['street', 'outdoors'],
 ];
 for (const [name, where] of SPOTS) {
-  if (where === 'outdoors') await ev(() => { const G = game; G.enterRoom(null, null, true, true); G.doorCool = 999; G.step(0.5); P.settle(); });
+  if (process.env.ONLY && process.env.ONLY !== name) continue;
+  if (where === 'outdoors') await ev(() => { const G = game; if (G.room) G.exitRoom({ x: -42, z: 2, a: 0 }, true, true); G.doorCool = 999; G.camRig.yaw = Math.PI / 4; G.step(0.5); P.settle(); });
   for (const aa of ['msaa', 'fxaa']) {
     await ev((aa) => { const G = game; G.renderer.setAA(aa); for (let i = 0; i < 3; i++) G.step(0.1); G.renderer.render(); }, aa);
     await page.waitForTimeout(400);

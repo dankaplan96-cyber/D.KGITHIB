@@ -20,7 +20,7 @@ const run = async (q, fake) => {
   const r = await page.evaluate(() => {
     const G = game, R = G.renderer; P.settle();
     G.settings.quality = 'balanced'; G.settings.qualityAuto = false; G.applySettings(); G.step(0.3); R.render();
-    return { gpu: G.perf.gpu, flag: R.igpuEdges, ms: R._want?.ms, edge: R.output.uniforms.edgeAA.value, q: G.settings.quality };
+    return { gpu: G.perf.gpu, flag: R.igpuEdges, ms: R.composer.renderTarget1.samples, edge: R.output.uniforms.edgeAA.value, q: G.settings.quality };
   });
   await browser.close();
   return { ...r, errors };
