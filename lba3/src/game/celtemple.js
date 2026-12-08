@@ -19,7 +19,9 @@
 //   celTempleDoors() / celTempleExit(to)   the portal leads down in (region isle_celebration); 'celtemple-out'
 //   TEMPLE (filled when the hall is built):
 //     murals [{x, z, a, look: {x, y, z}}] (4 reading spots, each with the panel's centre to look at)
-//     lectern {x, z, r}        sealDoor { x, z, open, setOpen(b, instant) }
+//     lectern {x, z, r}        sealDoor { x, z, open, setOpen(b, instant), sockets [{x, y, z}], back {x, y, z, w, h} }
+//       (TEMPLE-613, story/temple613.js: the murals and the lectern are read, the door is shut until its four fragments
+//        are set; `?temple613=old`: none of it, the door open and dark as it was)
 //     frieze {x, z, look: {x, y, z}}   the Wannies' carving under the prophecy (WAVE6 second round: story/liftbelow.js)
 import * as THREE from 'three';
 import { stepMat } from '../engine/textures.js';   // (P139a: ?fortstairs=calm)
@@ -158,9 +160,12 @@ export function buildCelTempleRoom(scene, physics) {
   for (const s of [-1, 1]) k.add(rbox(0.4, 3.4, 0.4, 0.04), g, SDX + 0.05, 0.6 + 1.7, SEALZ + s * 1.2);
   k.add(rbox(0.42, 0.4, 2.82, 0.04), g, SDX + 0.05, 0.6 + 3.4, SEALZ);   // (FLICKER-142: 1 cm proud of the pillars' faces)
   for (let i = 0; i < 4; i++) k.add(cyl(0.12, 0.12, 0.05, 12), MAT.paint('#1a1c20', 0.5), SDX + 0.27, 0.6 + 3.4, SEALZ - 0.9 + i * 0.6, 0, { rz: Math.PI / 2 });
+  // (TEMPLE-613: where each socket's face is, and the dark opening's, for story/temple613.js: it fills the sockets, shuts
+  //  the door from its flags and draws what stands behind the leaf. Nothing here changes with it.)
+  const sockets = [0, 1, 2, 3].map((i) => ({ x: B.cx + SDX + 0.3, y: 0.6 + 3.4, z: B.cz + SEALZ - 0.9 + i * 0.6 }));
   const leaf = k.mesh(new THREE.BoxGeometry(0.16, 3.0, 2.0), g, SDX + 0.02, 0.6 + 1.5, SEALZ);   // (the door's stone leaf: it rises into the lintel as it opens)
   const sealCol = B.col(SDX + 0.3, SEALZ, 0.2, 1.0, 3.6, { noStand: true });
-  const seal = { x: B.cx + SDX + 0.6, z: B.cz + SEALZ, open: true, t: 1,
+  const seal = { x: B.cx + SDX + 0.6, z: B.cz + SEALZ, open: true, t: 1, sockets, back: { x: B.cx + SDX - 0.11, y: 0.6 + 1.5, z: B.cz + SEALZ, w: 2.0, h: 3.0 },
     setOpen(b, instant) { this.open = !!b; if (instant) this.t = this.open ? 1 : 0; sealCol.enabled = !this.open; } };
   R.updaters.push((dt) => { seal.t += ((seal.open ? 1 : 0) - seal.t) * Math.min(1, dt * 2); leaf.position.y = 0.6 + 1.5 + seal.t * 3.1; leaf.visible = seal.t < 0.98; });
   seal.setOpen(true, true);
