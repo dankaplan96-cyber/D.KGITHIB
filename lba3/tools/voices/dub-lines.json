@@ -4225,7 +4225,7 @@
    "why": "words filled into a line's placeholder (ballastra.js fx_flow {d}, the gauges): the line with a placeholder is not dubbed (exempt)"
   },
   {
-   "keys": "^(w_door_[a-zA-Z]+|w_sign_quay|port_board_evac|zt_board_council|zt_note)$",
+   "keys": "^(w_door_[a-zA-Z0-9_]+|w_sign_quay|port_board_evac|zt_board_council|zt_note)$",
    "why": "doors, signs, boards and notes read as g.say('', ...) (narration)"
   },
   {

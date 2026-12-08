@@ -15,6 +15,7 @@ import { PROPS } from './citadel-layout.js';
 import { fitAdd } from './worldfit.js';
 import { STUCK282_OLD } from '../engine/physics.js';
 import { signCol } from './signcol.js';   // (WORLD-SENSE P229)
+import { SIGNS613 } from './signs613.js';
 import { PLACE325_OLD } from './place325.js';   // (PLACE-325: the Bug St. sign at the garden path's edge)
 import { P117, geo117, tint117 } from './props117.js';   // (ORDER-117: the yard's props rebuilt in Blender; ?props117=old: before)
 import { STALL_OUT612 } from './px612.js';   // (PX-612 #5: Pippa's stall out past the project's tape ring round the well)
@@ -733,9 +734,10 @@ export function buildTown(scene, W) {
   // (PLACE-325: it stood 0.18 m off the garden path's middle, 2.3 m north-east of the door; at the path's east edge now,
   //  across from the door, its board turned to the path. ?place325=old: as it was)
   const sg = PLACE325_OLD ? at('twinsen', 4.6, 6.0) : at('twinsen', 2.9, 7.2), sgA = PLACE325_OLD ? tw.ry + 0.3 : tw.ry - Math.PI + 0.1;
-  sign(dress, sg[0], gy(sg), sg[1], sgA, 'Bug St.');
-  solid({ type: 'cyl', x: sg[0], z: sg[1], r: 0.12, top: gy(sg) + 2.1 });
-  { const a = sgA; signCol((c) => physics.add(c), sg[0] + Math.cos(a) * 0.45 + Math.sin(a) * 0.05, sg[1] - Math.sin(a) * 0.45 + Math.cos(a) * 0.05, 0.56, 0.06, a, gy(sg) + 1.95, { bottom: gy(sg) + 1.5 }); }   // (WORLD-SENSE P229: the board, 1 m out to one side at his head)
+  // (SIGNS-613: 3.7 m from the junction's finger post: the name is an arm of that post, citydress.js)
+  if (!SIGNS613) sign(dress, sg[0], gy(sg), sg[1], sgA, 'Bug St.');
+  if (!SIGNS613) solid({ type: 'cyl', x: sg[0], z: sg[1], r: 0.12, top: gy(sg) + 2.1 });
+  if (!SIGNS613) { const a = sgA; signCol((c) => physics.add(c), sg[0] + Math.cos(a) * 0.45 + Math.sin(a) * 0.05, sg[1] - Math.sin(a) * 0.45 + Math.cos(a) * 0.05, 0.56, 0.06, a, gy(sg) + 1.95, { bottom: gy(sg) + 1.5 }); }   // (WORLD-SENSE P229: the board, 1 m out to one side at his head)
   // shop: globe sign and barrels; low stone walls by the water office and the stone house
   const sh = at('shop', 4.1, 3.3);   // (P113: 0.2 m further out than it stood, clear of the shop's terrace)
   globeSign(dress, sh[0], gy(sh), sh[1]);

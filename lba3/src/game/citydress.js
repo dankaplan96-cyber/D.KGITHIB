@@ -16,6 +16,7 @@
 import * as THREE from 'three';
 import { mergeStatic } from '../engine/merge.js';
 import * as P from './props.js';
+import { SIGNS613 } from './signs613.js';
 import { Kit } from './props.js';
 import { streetDist } from './town.js';
 import { lifeClear } from './townlife.js';
@@ -263,7 +264,7 @@ export function buildCityDressing(root, physics, W) {
   // the lighthouse junction (BENCHES-1: no street bin by Twinsen's own bench: it stood in his front garden, at the bench's end,
   // between it and his door)
   { const x = -43.3, z = 73.0;
-    const at = post(x, z, [{ text: 'LIGHTHOUSE', a: heading(x, z, ...TO.lighthouse), color: '#c8452f' }, { text: 'SQUARE', a: heading(x, z, -45.6, 60), color: '#2a8a7a' }]);
+    const at = post(x, z, [{ text: 'LIGHTHOUSE', a: heading(x, z, ...TO.lighthouse), color: '#c8452f' }, { text: 'SQUARE', a: heading(x, z, -45.6, 60), color: '#2a8a7a' }, ...(SIGNS613 ? [{ text: 'BUG ST', a: heading(x, z, -45.6, 60), color: '#a8794a' }] : [])]);   // (SIGNS-613: the street's name, the separate sign gone)
     // (STUCK-SWEEP: 0.68 m between the project's copper pipe's north end (z 72.12, tutorial.js PIPE) and this post, narrower
     //  than Twinsen, a 54° notch he stood wedged in on the yard's first minutes; that stretch is solid at the pipe's height,
     //  so he slides off it or jumps it as he does the pipe. Nothing drawn changes)

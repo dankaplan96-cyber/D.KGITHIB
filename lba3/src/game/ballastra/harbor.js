@@ -62,6 +62,7 @@ import { cut203 } from '../clutter203.js';   // (P203 CLUTTER-203)
 import { PLACE325_OLD } from '../place325.js';   // (PLACE-325: the pad's crate of jars with the luggage)
 import { cloneTex } from '../../engine/textures.js';
 import { SWEEP318 } from '../../engine/sweep318.js';
+import { quiet613 } from '../doors613.js';   // (DOORS-613: the drawn doors that said nothing get a prompt and a line)
 
 export { BALLASTRA };
 export const HARBOR_AT = BALLASTRA_AT.ballastra;
@@ -602,6 +603,8 @@ export function* buildBallastraSteps(scene, physics) {
     // points of the walkable harbour, for the tests (tests walk them by input)
     sample: [W(-22, 14.6), W(-10, 14), W(8, 14), W(8, 6), W(16, -4), W(16.5, -22), W(3.5, -3), W(0, 8.9), W(-9.5, 5.5), W(-9.75, -16), W(-14, -31.5), W(-28, -2), W(-28, -23)],
   };
+  // (DOORS-613 D1: the hut's own door, in its south wall (the hatch faces west); the shed's is the story's, ballastra.js)
+  { const q = W(HUT.x, HUT.z + HUT.s / 2 + 0.3); quiet613(R, 'bl_hut', q.x, q.z, QY); }
   // what he walks on: the stone of the quay, the walls and the pad, the boards everywhere else
   Object.defineProperty(R, 'surface', { get() { const h = globalThis.game?.hero?.pos; if (!h) return 'wood'; const x = h.x - ox, z = h.z - oz; return STONE_RECTS.some(([a, b, c, d]) => x > a && x < c && z > b && z < d) ? 'stone' : 'wood'; } });
 

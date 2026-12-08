@@ -27,6 +27,8 @@ import { mergeStatic } from '../engine/merge.js';
 import { treeGeometry } from './vegetation.js';
 import { P68S6 } from './principal68s6.js';   // (stage 6: the trees' coarse variant, as stage 4's groves)
 import { LSKY } from '../engine/lightsky.js';
+import { quiet613 } from './doors613.js';   // (DOORS-613: the drawn doors that said nothing get a prompt and a line)
+
 
 export const EMB = { x: 46.5, z: 57, w: 10, d: 7, h: 4.2 };   // Zeelich's embassy (local metres; its door to the south)
 const rng = (seed) => { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); };
@@ -334,6 +336,7 @@ export function embassyRoom(B, R, W, D) {
   K.place('sunbridgeStand', x0 + 0.7, z0 + 0.7);
   K.place('waterCounter', W / 2 - 1.1, 0.6, -Math.PI / 2);
   K.place('officeDoor', 3.4, z0 + 0.04, 0, { col: false });
+  { const q = B.world(3.4 + 0.475, z0 + 0.4); quiet613(R, 'p68_envoy_door', q.x, q.z); }   // (DOORS-613 D7; the leaf hangs from its hinge at x 3.4)
   K.place('sunbridgeBoardWall', -3.6, z0 + 0.02, 0, { y: 1.5, col: false });
   K.place('flag', x0 + 0.03, -0.75, Math.PI / 2, { y: 3.3, col: false });
   wallLamp(K, B, -1.9, 3.1, z0 + 0.02); wallLamp(K, B, 1.9, 3.1, z0 + 0.02);

@@ -26,4 +26,19 @@ Object.assign(STR.en, {
   w_door_plateau: "An old door into the plateau, rusted shut.",
   w_door_passageN: "FunFrock's old passage. Barred. It ran under the fort to his asylum, where the Project posts guards now.",
   w_door_passageS: "A trapdoor into FunFrock's old passage. Bolted from below. The asylum's block-house is just past the fort's east wall.",
+  // DOORS-613 (docs/lba-maturity/DEADENDS-613.md): the drawn doors and sealed openings that said nothing (doors613.js
+  // quiet613, by the code that draws each). Only that it is shut and, where the game already says why, why.
+  w_door_bl_row: "Somebody's house. The door is shut.",
+  w_door_bl_terrace: "An old house, narrow and tall. Shut.",
+  w_door_bl_plaza: "The house facing the bell. Shut.",
+  w_door_bl_splitter: "The splitter house. Shut.",
+  w_door_bl_hut: "A small hut on the quay. Its door is shut.",
+  w_door_st_control: "The station's control room. Locked.",
+  w_door_st_office: "The Sunbridge Project's office. Locked.",
+  w_door_e202_bulkhead: "A bulkhead in the wall, welded shut all round.",
+  w_door_tralu_gate: "A barred gate in the rock. Rusted shut.",
+  w_door_asylum_breach: "Where the Project's diggers broke in. Rubble, a cable, and their sign: 'Survey cut 3. Keep out.'",
+  w_door_otrbar_back: "The back door. Staff only.",
+  w_door_p68_envoy_door: "The embassy's office. Shut.",
+  w_door_c3_core: "The door to the core stays shut.",
 });

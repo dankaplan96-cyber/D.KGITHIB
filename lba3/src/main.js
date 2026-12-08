@@ -3918,8 +3918,11 @@ class Game {
             //  the black, under its card, and the exit is worked out there)
             const pr = this.regions.probe(() => this.story.exitTo(e.to)), ek = e.to;
             if (pr.error && !pr.misses.size) throw pr.error;
+            // (EXIT-613: an exit the story has no landing for — exitTo null — left him in a hidden room with no place
+            //  to stand, the game stopped. Refused as a locked door is, and said in the console. ?exit613=old)
+            if (EXIT613 && !pr.misses.size && !pr.value) { console.warn('exit with no landing:', this.room.id, '->', ek); this.exitRefused = { e, room: this.room }; this.doorCool = 1.5; return; }
             this.walkNext = true;
-            if (pr.misses.size) this.startTransition(() => { const to = this.story.exitTo(ek); if (to?.room) this.enterRoom(to.room, to, true); else this.exitRoom(this.doorStep(to), true); }, [...pr.misses]);
+            if (pr.misses.size) this.startTransition(() => { const to = this.story.exitTo(ek); if (to?.room) this.enterRoom(to.room, to, true); else if (to || !EXIT613) this.exitRoom(this.doorStep(to), true); else { console.warn('exit with no landing:', this.room?.id, '->', ek); this.exitRefused = { e, room: this.room }; } }, [...pr.misses]);
             else { const to = pr.value; if (to?.room) this.enterRoom(to.room, to); else this.exitRoom(this.doorStep(to)); }
             this.walkNext = false;   // (a story exit may have started its own scene instead)
           } else this.exitRefused = { e, room: this.room };
@@ -4745,6 +4748,7 @@ if (/[?&]voicelab\b/.test(location.search)) import('./engine/voicelab.js').then(
 // House of Balances and the named rooms' empty corners stood in no room; their hooks are set before any room is built.
 // `?rooms140=old`: the code-built pieces, the corners empty. A failed load leaves the old rooms.
 const ROOMS140 = !/[?&]rooms140=old\b/.test(location.search);
+const EXIT613 = !/[?&]exit613=old\b/.test(location.search);
 Promise.all([noBake ? Promise.resolve(false) : loadBake(window.LBA_BAKE_URL || 'assets/bake.bin').catch(() => false).then((ok) => ok || loadBake('assets/bake.wasm').catch(() => false)), preloadCharacters(), preloadLba1Rooms(), preloadIslands(), ROOMS140 ? import('./game/rooms140.js').then((m) => m.useRooms140()).catch(() => null) : null]).then(() => { loadBar(0.22); return splashDone; }).then(async () => { if (SPLASH_MS) await new Promise((r) => setTimeout(r, 1200)); loadingStep('Building Citadel…'); loadBar(0.25); await nextPaint(); if (FAIL_AT === 'game') throw Object.assign(new Error('forced by ?failstart=game'), { stage: 'game' }); window.game = CTX512 ? await newGame() : new Game(); }).catch((e) => startupFailed(e, e?.stage || 'game'));
 
 // the mouse pointer (the user: "a mouse appears in the game and doesn't go away"): hidden while playing with the
