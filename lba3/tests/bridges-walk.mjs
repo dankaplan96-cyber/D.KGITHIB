@@ -147,7 +147,7 @@ for (const [bi, B] of batches.entries()) {
     allBridges.push(bg);
     const r = await ev(({ bg }) => {
       const G = game, id = bg.scene;
-      if ((G.room?.id ?? 'citadel') !== id) { if (id === 'citadel') G.exitRoom?.(); else G.enterRoom(id, null, true); P.settle(); }
+      if ((G.room?.id ?? 'citadel') !== id) { if (id === 'citadel') G.exitRoom?.({ x: bg.a.x, z: bg.a.z, a: 0 }, true, true); else G.enterRoom(id, null, true); P.settle(); }
       for (const e of G.enemies || []) if (e.present) e.present = false;   // (enemies stood down, the doors held off: only the walk)
       G.doorCool = 1e6;
       const lo = bg.top[0];
