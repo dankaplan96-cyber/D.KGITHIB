@@ -28,6 +28,7 @@ import * as THREE from 'three';
 import { Kit, MAT, rbox, cyl, sphere, canvasTex } from './props.js';
 import { Batch, tm } from './kit.js';
 import { addBundle } from './story/shelters.js';
+import { SIGNS613 } from './signs613.js';
 
 // the gate's posts (centres) across the lane's throat: the railing's end at x −47.7, the copper pipe at −43.5
 const GATE = { x0: -47.5, x1: -44.0, z: 60.55 };
@@ -180,8 +181,12 @@ export function buildLaneGate(game) {
   k.add(rbox(0.38, 0.06, 1.9, 0.02), stone, bx, ytop + 0.45, LANDING.z);   // (a stone bench)
   for (const dz of [-0.75, 0.75]) k.add(new THREE.BoxGeometry(0.3, 0.42, 0.06), iron, bx, ytop + 0.21, LANDING.z + dz);
   PH.add({ type: 'box', x: bx, z: LANDING.z, hw: 0.2, hd: 0.95, top: ytop + 0.5, noStand: true, block: true });   // (FEET-66B: block, as the town's benches: 0.5 m is within a step, and noStand alone let him walk through the seat)
-  const sp = { x: LANDING.x + LANDING.hw - 0.12, z: LANDING.z - LANDING.hd + 0.14 };
-  k.add(new THREE.CylinderGeometry(0.04, 0.04, 1.9, 6), iron, sp.x, ytop + 0.95, sp.z);
+  // (SIGNS-613 / STUCK-SWEEP 4h: at the landing's corner the post stood 0.79 m off the railing's south face (z 60.22), a
+  //  gap narrower than Twinsen that he wedged in at (-48.07, 60.61). It stands against the railing now, on the ground
+  //  behind the landing, 0.14 m longer at its foot; the plate is where it was in height. ?signs613=old: at the corner)
+  const sp = SIGNS613 ? { x: LANDING.x + LANDING.hw - 0.45, z: 60.22 + 0.08 } : { x: LANDING.x + LANDING.hw - 0.12, z: LANDING.z - LANDING.hd + 0.14 };
+  if (SIGNS613) { const g0 = gy(sp.x, sp.z); k.add(new THREE.CylinderGeometry(0.04, 0.04, ytop + 1.9 - g0, 6), iron, sp.x, (ytop + 1.9 + g0) / 2, sp.z); }
+  else k.add(new THREE.CylinderGeometry(0.04, 0.04, 1.9, 6), iron, sp.x, ytop + 0.95, sp.z);
   k.add(atlasPlane(0.62, 0.155, 512, 0, 1024, 128), atlas, sp.x + 0.045, ytop + 1.72, sp.z, Math.PI / 2);
   k.add(atlasPlane(0.62, 0.155, 512, 0, 1024, 128), atlas, sp.x - 0.045, ytop + 1.72, sp.z, -Math.PI / 2);
   PH.add({ type: 'cyl', x: sp.x, z: sp.z, r: 0.08, top: ytop + 1.9, noStand: true, seeThrough: true });

@@ -42,6 +42,7 @@ import { buildCelPortal } from './celtemple.js';
 import { roomOcc, occCollider } from './roomocc.js';
 import { Occluders } from '../engine/occlude.js';
 import { W260 } from '../engine/water260.js';
+import { SIGNS613, BIN_GAP } from './signs613.js';   // (SIGNS-613: one litter bin, not two side by side)
 import { DENSE512, SIGN_GAP } from './dense512.js';   // (DENSE-512: the landing's post kept off the departures board)
 import { KNARTAS_NEW, KNARTAS_PAL, francoHut, zeppelinMast, HUT_WALLS, HUT_DOMES } from './franco.js';
 import { WEDGE612 } from './wedge612.js';   // (WEDGE-612: no lamp in a gap narrower than him)
@@ -1443,6 +1444,11 @@ function planIsland(name, L, A, debug = false) {
     if (p) { const it = near('signpost', p.x + 2.2, p.z + 1.0, 0, { boards: null }, 1.6); if (it) it.o = { boards: boards(it) }; }
   };
   if (S.dress) S.dress(api);
+  // (SIGNS-613: one litter bin, not two side by side. The street rules put a bin beside a bin (the fill's pair, 1.7 m:
+  //  Otringal, twice Under Celebration) or one at each end of a bench (Celebration, 3.8 m). Of two bins within BIN_GAP the
+  //  later one is taken out here, after everything is placed: its ground stays reserved, so no other piece moves.
+  //  ?signs613=old: both)
+  if (SIGNS613) { const kept = []; for (let i = 0; i < items.length; i++) { const b = items[i]; if (b.kind !== 'bin') continue; if (kept.some((q) => Math.hypot(q.x - b.x, q.z - b.z) < BIN_GAP)) items.splice(i--, 1); else kept.push(b); } }
   // PLACE-325: where the build may stand a goods piece it moves off the open ground (buildIsland0, place325.js): the
   // footprint's cells on the main walkable area, not steep, off the routes and doors' fronts (keep), level within 0.35 m.
   // The bricks themselves (walls, pieces) are the build's physics' to judge. No random draw, nothing marked

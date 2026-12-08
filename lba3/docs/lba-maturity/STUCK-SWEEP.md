@@ -819,7 +819,7 @@ SERVE=1 node tests/well-71.mjs
 17 areas, **0 trapped**, 50 notches (16 not on the known list). Compared with `QUERY=place325=old` on citadel, zeelich,
 desert, hamalayi (ch10-old.json): most of the new notches are there without PLACE-325 too (chapter 10's own state). Four
 are PLACE-325's, every one walked out of (esc ≤ 0.01, not trapped), left open:
-- citadel (-48.07, 60.61), 0°: a low 3 m wall's end and the moved Bug St. sign's post (cyl r0.08 @-48.07,61.09).
+- citadel (-48.07, 60.61), 0°: a low 3 m wall's end and the moved Bug St. sign's post (cyl r0.08 @-48.07,61.09). **Fixed by SIGNS-613** (8.12): the post was the lane landing's sign, lanegate.js; it stands against the railing now (docs/lba-maturity/SIGNS-613.md).
 - citadel (-37.11, -7.83), 49°: a post (cyl r0.2 @-37.00,-8.40) and a 1.35 m bench-like box beside it.
 - desert (3381.38, -76.54), 13°: a thin wall and a 2.3 m low crate row put against it.
 - desert (3451.52, -122.21), 11°: a 0.4 m crate put by a building.

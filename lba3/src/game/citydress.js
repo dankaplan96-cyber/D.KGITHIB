@@ -276,7 +276,9 @@ export function buildCityDressing(root, physics, W) {
   binEnd(-94.4, 30.3, 1); binEnd(-67.9, 28.4, -1);   // (BENCHES-1: the first was against the bench's back: its old place)
   place('handcart', (k) => P.handCart(k, { load: 'sacks', seed: 7 }), -58.4, 30.2, 0.15, FP.cart);
   { const x = -105.6, z = 41.6;
-    post(x, z, [{ text: 'PIER', a: -Math.PI / 2, color: '#2a8a7a' }, { text: 'SQUARE', a: heading(x, z, -90, 38), color: '#c8452f' }, { text: 'SPACEPORT', a: heading(x, z, -90, 38), color: '#7a52b0' }]); }
+    // (SIGNS-613: the HARBOUR cart stop's own plate post stood 4.9 m east of this post on the open quay: the stop is an
+    //  arm of this post now, pointing at its bench and landing; towncart.js does not build the plate post)
+    post(x, z, [{ text: 'PIER', a: -Math.PI / 2, color: '#2a8a7a' }, { text: 'SQUARE', a: heading(x, z, -90, 38), color: '#c8452f' }, { text: 'SPACEPORT', a: heading(x, z, -90, 38), color: '#7a52b0' }, ...(SIGNS613 ? [{ text: 'CART STOP', a: heading(x, z, -99.6, 41.2), color: '#2f6f74' }] : [])]); }
   // (HARBOUR-ONE: the ferry timetable that stood here, 6 m from the ferry stop's own board (travel.js), is gone: two
   // ferry boards side by side on the open quay; the stop's board now faces the quay and says it)
   binEnd(-110.5, 40.4, -1);   // the quay's bench (island.js): a bin at its east end (BENCHES-1: the west one was against a board)
@@ -328,7 +330,9 @@ export function buildCityDressing(root, physics, W) {
       if (at) dress('menuBoard', [[at[0] + 1.5, at[1] + 0.5, -0.7], [at[0] - 1.5, at[1] + 0.5, 0.7], [at[0], at[1] + 1.6, 0]]); }
     if (W.stall) { const s = W.stall, c = Math.cos(s.a), n = Math.sin(s.a);
       dress('fruitCrates', [[s.x + c * 1.9, s.z - n * 1.9, s.a], [s.x - c * 1.9, s.z + n * 1.9, s.a], [s.x + n * 1.6, s.z + c * 1.6, s.a]]); }
-    dress('posterColumn', [[-55.4, 27.6, 0], [-52.6, -14.6, 0], [-33.2, -9.8, 0]], { pad: 0.25 });
+    // (SIGNS-613: at (-55.4, 27.6) it stood 3.1 m from the lane's HARBOUR notice board, DENSE-512 moved the board there:
+    //  two stands of pinned papers side by side. On the square's north-west side now, 16 m from the square's own board)
+    dress('posterColumn', SIGNS613 ? [[-52.6, -14.6, 0], [-33.2, -9.8, 0]] : [[-55.4, 27.6, 0], [-52.6, -14.6, 0], [-33.2, -9.8, 0]], { pad: 0.25 });
     dress('newsBench', [[-38.8, -15.8, 0], [-51.6, -5.2, 1.3]]);
     // the harbour: a bench facing the water, the nets drying by the shed, the morning's catch on ice
     dress('newsBench', [[-103.6, 46.8, -Math.PI / 2], [-96.4, 44.6, -Math.PI / 2]]);   // (not beside the quay's own bench)

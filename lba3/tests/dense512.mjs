@@ -39,17 +39,19 @@ const D = await page.evaluate(async () => {
   G.regions.ensureAll('test'); G.step(0.1);
   const W = G.world, out = [];
   const SP = await import('./src/game/spaceport.js');
+  const S613 = (await import('./src/game/signs613.js')).SIGNS613;   // (SIGNS-613: the harbour stop's plate post and the bridge-foot post are not built)
   for (const i of W.cityDress?.items || []) if (/^(signpost|board-|infostand)/.test(i.name)) out.push({ area: 'citadel', name: i.name, x: i.x, z: i.z });
   for (const s of W.signs || []) out.push({ area: 'citadel', name: 'read:' + s.key, x: s.x, z: s.z });
-  for (const s of W.cartStops?.stops || []) if (s.post && s.sign) out.push({ area: 'citadel', name: 'cartstop:' + s.id, x: s.post.x, z: s.post.z });
+  for (const s of W.cartStops?.stops || []) if (s.post && s.sign && !(S613 && s.id === 'harbour')) out.push({ area: 'citadel', name: 'cartstop:' + s.id, x: s.post.x, z: s.post.z });
   const ls = W.laneGate?.landing?.sign; if (ls) out.push({ area: 'citadel', name: 'lanesign', x: ls.x, z: ls.z });
-  if (W.spaceport) { const k = SP.PORT_KIOSK, B = SP.BRIDGE; out.push({ area: 'citadel', name: 'portkiosk', x: k.x, z: k.z }, { area: 'citadel', name: 'portpost', x: B.x0 - 1.4, z: B.z - B.hw - 0.7 }); }
+  if (W.spaceport) { const k = SP.PORT_KIOSK, B = SP.BRIDGE; out.push({ area: 'citadel', name: 'portkiosk', x: k.x, z: k.z }); if (!S613) out.push({ area: 'citadel', name: 'portpost', x: B.x0 - 1.4, z: B.z - B.hw - 0.7 }); }
   for (const [id, R] of Object.entries(G.rooms)) if (/^isle_/.test(id)) for (const i of R.items || []) if (/^(signpost|shuttleBoard|warn|boardSign|poster)$/.test(i.kind)) out.push({ area: id, name: i.kind, x: i.x, z: i.z });
   // 1b. every sign collider of every built area, grouped into signs
   const sc = [];
   for (const c of G.physics.colliders) {
     if (!c.sign || c.enabled === false) continue;
-    let q = sc.find((s) => Math.hypot(s.x - c.x, s.z - c.z) < 1.3 && Math.abs(s.top - c.top) < 3);
+    // (SIGNS-613: 1.5 m, was 1.3: two arms of one Hamalayi cairn post have their colliders 1.34 m apart)
+    let q = sc.find((s) => Math.hypot(s.x - c.x, s.z - c.z) < 1.5 && Math.abs(s.top - c.top) < 3);
     if (!q) sc.push(q = { x: c.x, z: c.z, top: c.top, n: 0, area: G.regions.sceneOf(c.x, c.z) });
     q.n++;
   }
