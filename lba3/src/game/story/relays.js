@@ -36,6 +36,10 @@ import { MAT, rbox, cyl, sphere, torus, disc, plane, canvasTex, CANV, Kit, valve
 import { glowSprite } from '../interiors.js';
 import '../text/relays.js';
 import { PX612 } from '../px612.js';   // (PX-612 #2: the lighthouse's one order)
+// FD-613 (itch, Vkurbs, v229: the guardian "just stays on the ground waiting", "Wrong order", "I don't know what to do in
+// this part"): Zoé's order is said once, then only "Wrong order". Now the LIGHTHOUSE objective names the order, and every
+// later wrong setting shows it ("Wrong order: sun, wave, star"). `?fd613=old`: as before.
+const FD613 = typeof location === 'undefined' || !/[?&]fd613=old\b/.test(location.search);
 
 // ================================================================ H-1: the relays
 // the survey brackets, in each room's own frame (metres from the room builder's origin; y: the floor they stand on)
@@ -255,7 +259,7 @@ export class RelayThread {
 // one box per pylon, by the station that feeds it: where it stands (polar round the deck's middle, in the core's frame:
 // the angle as underground.js polar(), sin/cos; metres) and who speaks
 export const FEEDS = [
-  { i: 0, st: 'light', flag: 'dx_feed_light', who: 'zoeradio', ask: 'fd_zoe_ask', obj: 'fd_obj_light', nudge: PX612 ? 'fd_nudge_light_612' : 'fd_nudge_light', sign: 'LIGHTHOUSE', ang: 5.93, r: 7.3 },
+  { i: 0, st: 'light', flag: 'dx_feed_light', who: 'zoeradio', ask: 'fd_zoe_ask', obj: FD613 && PX612 ? 'fd_obj_light_613' : 'fd_obj_light', nudge: PX612 ? 'fd_nudge_light_612' : 'fd_nudge_light', sign: 'LIGHTHOUSE', ang: 5.93, r: 7.3 },
   { i: 1, st: 'mains', flag: 'dx_feed_mains', who: 'miraradio', ask: 'fd_mira_ask', obj: 'fd_obj_mains', nudge: 'fd_nudge_mains', sign: 'MAINS', ang: 4.72, r: 6.9 },
   { i: 2, st: 'mills', flag: 'dx_feed_mills', who: 'okuradio', ask: 'fd_oku_ask', obj: 'fd_obj_mills', nudge: 'fd_nudge_mills', sign: 'MILLS', ang: 3.64, r: 7.2 },
 ];
@@ -465,7 +469,7 @@ export class FeedThread {
     if (old || st.dials.every((v, k) => v === CODE[k])) { st.busy = true; g.audio.play('radio'); this.later(0.5, () => { st.busy = false; this.fed(0); }); return; }
     if (new Set(st.dials).size === 3) {   // (all three different, not her order: the box buzzes)
       g.audio.play('deny', B);
-      if (!this.said.wrong) { this.said.wrong = true; this.ch.chain([['zoeradio', PX612 ? 'fd_zoe_wrong_612' : 'fd_zoe_wrong']]); } else g.hud.toast('fd_toast_wrong');
+      if (!this.said.wrong) { this.said.wrong = true; this.ch.chain([['zoeradio', PX612 ? 'fd_zoe_wrong_612' : 'fd_zoe_wrong']]); } else g.hud.toast(FD613 && PX612 ? 'fd_toast_wrong_613' : 'fd_toast_wrong');
     }
   }
   turnWheel(p) {
