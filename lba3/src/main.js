@@ -577,6 +577,7 @@ class Game {
       if (!(this.settings.qv >= 4)) { Object.assign(this.settings, { res: 'auto', aa: 'msaa', fps: 'auto' }); this.settings.qv = 4; }
       if (AUTO316 && !(this.settings.qv >= 5)) { if (this.settings.qualityAuto) { this.settings.quality = Q294 ? 'balanced' : 'medium'; this.settings.qualityAuto = false; this.settings.qualityChosenByHand = false; } this.settings.qv = 5; }   // (AUTO-316)
       this.autoQ = new AutoApply(this);
+      if (EDGES613 && gpuQuality(this.perf?.gpu || '') === 'low') { this.renderer.igpuEdges = true; this.renderer.applyDerived(); }   // (EDGES-613)
       if (this.settings.qualityAuto) this.settings.quality = this.autoQ.tier();
     }
     // Startup overlap: the Citadel's shaders are sent to the driver now, with the final lights, shadows and preset,
@@ -4772,6 +4773,7 @@ if (/[?&]voicelab\b/.test(location.search)) import('./engine/voicelab.js').then(
 // `?rooms140=old`: the code-built pieces, the corners empty. A failed load leaves the old rooms.
 const ROOMS140 = !/[?&]rooms140=old\b/.test(location.search);
 const EXIT613 = !/[?&]exit613=old\b/.test(location.search);
+const EDGES613 = !/[?&]edges613=old\b/.test(location.search);   // (EDGES-613: an integrated GPU's edges in the output pass, not MSAA)
 const COPY613 = !/[?&]copy613=old\b/.test(location.search);   // (the results' Copy where the clipboard API is denied: itch's frame)
 Promise.all([noBake ? Promise.resolve(false) : loadBake(window.LBA_BAKE_URL || 'assets/bake.bin').catch(() => false).then((ok) => ok || loadBake('assets/bake.wasm').catch(() => false)), preloadCharacters(), preloadLba1Rooms(), preloadIslands(), ROOMS140 ? import('./game/rooms140.js').then((m) => m.useRooms140()).catch(() => null) : null]).then(() => { loadBar(0.22); return splashDone; }).then(async () => { if (SPLASH_MS) await new Promise((r) => setTimeout(r, 1200)); loadingStep('Building Citadel…'); loadBar(0.25); await nextPaint(); if (FAIL_AT === 'game') throw Object.assign(new Error('forced by ?failstart=game'), { stage: 'game' }); window.game = CTX512 ? await newGame() : new Game(); arm613(() => window.game, (text) => { const G = window.game; document.getElementById('bench-out').value = text; G.showScreen('benchres'); G.setState('pause'); }); }).catch((e) => startupFailed(e, e?.stage || 'game'));
 
