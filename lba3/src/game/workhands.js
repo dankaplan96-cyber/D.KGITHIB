@@ -518,8 +518,8 @@ export const STEP_ACTS = new Set(['tinker', 'potting', 'search', 'kneelWork', 's
 // BELLY-613 (the cloud's task 5, 8.12; tests/work-step.mjs): CHARS-175 made the Grobos 1.22 of the shared skeleton, a
 // contact circle of 0.79 m; the belly's berth off what is drawn grew with it to 0.62 m, and from there a Grobo's arms no
 // longer reached a cart's bed over its wheel or a bench's top: Bodo stood idle at Lhar's hand cart, "out of reach". The
-// circle is the body's width across the shoulders; its depth before the hips is less. The berth is capped at 0.44 m
-// (found by trying: 0.54 does not reach, 0.44 and 0.34 do; his hands on the load within 1 cm, outside every collider).
+// circle is the body's width across the shoulders; its depth before the hips is less. The berth is capped at 0.48 m
+// (found by trying: 0.54 does not reach, 0.48, 0.44 and 0.34 do; at 0.44 Mr Bazoo's hand hung 7.9 cm off his back shelf in tests/no-air.mjs, at 0.48 it meets it).
 // `?belly613=old`: no cap.
 export const BELLY613 = typeof location === 'undefined' || !/[?&]belly613=old\b/.test(location.search);
 const BELLY_MAX = BELLY613 ? +(typeof location !== 'undefined' && /[?&]belly613=([\d.]+)/.exec(location.search)?.[1]) || 0.48 : Infinity;   // (?belly613=<m> tries another berth)
