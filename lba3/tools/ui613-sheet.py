@@ -14,7 +14,7 @@ ROWS = [
     ('phone-he', 'late_play', 'Phone, Hebrew, chapter 10: the same'),
     ('phone-he', 'pause', 'Phone, Hebrew, pause: buttons were off the screen; a message showed through the goal'),
     ('desk-he', 'pause', 'Desktop, Hebrew, pause: a message ("Game saved") showed over the menu; after: it steps aside'),
-    ('phone-en', 'journal', 'Phone, English, journal: the "now" block left room for one chapter a page; small page buttons'),
+    ('phone-en', 'journal', 'Phone, English, journal: the list entry was cut by its page row; after: whole entries, larger page buttons'),
     ('phone-en', 'inventory', 'Phone, English, inventory: tabs, Close and counters larger to tap'),
     ('desk-he', 'talk', 'Desktop, Hebrew, a conversation (unchanged)'),
     ('desk-en', 'shop', 'Desktop, English, a shop (unchanged)'),
