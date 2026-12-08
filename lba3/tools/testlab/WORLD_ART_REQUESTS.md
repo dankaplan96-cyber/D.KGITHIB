@@ -7652,3 +7652,28 @@ all 13 mole models they were straight logs whose front end stood in the air over
 - **Snuff's brows now fall in `autoBrowIdx`'s band**, so they move with his eye parts. That part of the earlier brows
   request is settled.
 - **Still open:** Bzizz's and Gleb's brows (their bands), and EYES-BONE for Gleb.
+
+## The user's notes of 8.12 (local agent): Zoé's top, the painted doors, Twinsen missing in a cutscene
+**1. ZOE-TOP-SOFT, pushed on `local/zoe-soft` (`8de0495ef`), for merging.** The user, of Zoé's back in play: "something
+in Zoé's body is still too sharp", then of the shoulder: "it does look strange". The arm's round top sat over the
+shoulder and the strap under it showed through in pieces, with an untrimmed step and a loose red patch behind. Now
+`zoe_poly.py` cuts a sleeveless top: a trimmed armhole just clear of the arm, a strap over the shoulder that runs on to
+the halter band, the open back's side edge down the side seam, trimmed, and the trims without saw teeth.
+- Rebuilt through the shipped chain (zoe_poly → handpass → charlook → face_act1); `ZOE_TOP_SOFT=0` rebuilds today's
+  `zoe.json` byte for byte. 8,774 → 10,470 triangles. Same rig, eyes, mouths.
+- Picture: `captures/zoe-soft/before-after.jpg` (on the branch). Lookdev only: not checked in play or in motion.
+
+**2. DOOR-PLAIN, a request: `tools/testlab/requests/DOOR-PLAIN.patch` (`src/game/interiors.js`, yours).** The user's
+photo `captures/user-8-12/painted-door.jpg`: "the doors, the painting isn't nice, just make a door". It is the
+Project office's door to the yard (and the control room's, the same): DOOR-VIEW painted the `station` view behind an
+empty opening, and with the near wall cut away it floats in the black. The patch gives the opening option `shut` (a
+teal leaf a third into the wall, two brass bands, a round dark window, a handle) and uses it on those two doors; nothing
+is painted behind them. `?doorplain=old` gives the painted view back. `git apply --check` passes on today's head.
+Picture: `captures/doorplain/before-after.jpg` (from inside the office). Not run: the suites, `opening`/`chapter1`.
+
+**3. Twinsen missing in a cutscene, a report (story/camera, yours).** The user: "again Twinsen is cut out of the
+cutscene", with `captures/user-8-12/cine-twinsen-missing.jpg`: in the Project's yard by the bore (no HUD, so a
+cinematic), the camera stands low by the hazard-striped platform. A green leg with an orange boot fills the right
+half, seen through a cyan see-through column, and Twinsen is nowhere in the frame. I could not tell which cutscene
+from the photo; the yard and the bore point to chapter 1. "Again" means the user has seen this before. Please
+find the shot and keep Twinsen in it.
