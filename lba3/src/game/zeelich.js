@@ -54,6 +54,7 @@ import { f58, COVER58 } from './fight58.js';
 import { Z29, buildZeelich29, z29Clear } from './zeelich29.js';
 import { cut203 } from './clutter203.js';   // (CLUTTER-203's second pass, the user 30.11: one plaza lamp)   // (#29: on by default since the user's pick 27.11; ?zeelich29=old the street before)
 import { SWEEP318, FACE } from '../engine/sweep318.js';
+import { CLUTTER613 } from './clutter613.js';
 import { geo613, mat613 } from './props613.js';   // (PROPS-613: ORDER-132's street bench; ?props132=old: the code-built one)
 
 export const ZEELICH = { x: 2400, z: 0 };
@@ -1675,6 +1676,9 @@ export function* buildZeelichSteps(scene, physics) {
     placeTag('cartWheel');   // (PLACE-2: names the piece for tests/place-scan.mjs; nothing in play)
     HB.add(cached('cartwheel', () => compose([[new THREE.TorusGeometry(0.5, 0.06, 6, 22)], ...[0, 1, 2, 3].map((k) => [bbox(1.0, 0.05, 0.05, 0.01, 1), 0, 0, 0, 0, 0, (k * Math.PI) / 4]), [cyl(0.08, 0.08, 0.16, 8).rotateX(Math.PI / 2)]])), tm('wood', { color: '#a87850' }), -w / 2 - 0.25, 0.55, 1.2, 0, Math.PI / 2 - 0.2, 0.15);
     placeTag(null);
+    // (CLUTTER-613: the wheel had no collider, so DRESS-139 set a fruit crate into it. A wheel leaning on a wall is
+    //  solid: goods now find its place taken, and Twinsen walks round it as he does the crates)
+    if (CLUTTER613) col({ ...wpos(f, -w / 2 - 0.25, 1.2), type: 'box', hw: 0.14, hd: 0.5, rot: o.ry, top: Y0 + 1.1, seeThrough: true });
     // (TECH-ART-1: where his marks stand, the hanging sign and the east board, for tests/techart-zeelich.mjs: [x, y, z] in
     //  the island's frame)
     return { marks: [[...f(sx, d / 2 + 0.78), 2.62], [...f(-w / 2 - 0.06, -1.9), 2.55]].map(([x, z, y]) => [x, y, z]) };

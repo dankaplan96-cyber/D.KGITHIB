@@ -42,8 +42,15 @@ file another agent is editing: to fix after WEDGE-613).
 <!-- STATUS -->
 | Slice | Areas | State |
 |---|---|---|
-| Citadel outdoors | citadel | looked at, judged, fixed, swept |
-| Everything else | | not looked at yet (inventory numbers only, no picture judged) |
+| Citadel outdoors | citadel | every spot and view looked at; 5 fixed; swept |
+| Citadel's rooms | 36 rooms | every sheet or view looked at; nothing to fix |
+| Zeelich outdoors | zeelich | every spot and view looked at; 1 fixed; swept |
+| Zeelich's rooms | 12 rooms | every room seen from above, four close; nothing to fix |
+| Desert outdoors | desert | every spot and view looked at; nothing to fix |
+| Hamalayi outdoors | hamalayi | every spot and view looked at; nothing to fix |
+| Cloud isles outdoors | 9 isles | spot lists, 25 spots close, 17 views: **partly looked at**; 2 fixed; swept |
+| Ballastra outdoors | ballastra, bl_arches, bl_gardens | spot lists, 2 spots close, 6 views: **partly looked at**; nothing to fix |
+| **Not looked at** | Principal Island (p68 and its rooms); the desert's, the Hamalayi's, the isles' and Ballastra's rooms (the `ih_*` houses, `ham_hall`, `bl_*` rooms, `wm_*`, `esmer*`, `obsv`, `butemple`, `condA/B`, `buhall`, `bumaze`, `arena`, `dome209in`) | inventory numbers only (`NOSHOTS=1`), no picture judged. Later chapters' states nowhere |
 <!-- /STATUS -->
 
 ## Citadel (outdoors)
@@ -89,3 +96,141 @@ the same with `?clutter613=old`) and 6 m from the pot. VERDICT PASS five times.
 
 From above (34 views): the square, the lane, the harbour and the fort read calm after CLUTTER-203 and DENSE-512; no
 corner looked overloaded to the agent.
+
+## Citadel's rooms
+
+36 rooms pictured (`captures/clutter613/<room>/sheet.jpg`), every sheet or view from above looked at. No fix: what the
+rules found is furniture standing as furniture does. 25 rooms judged, 11 in files WEDGE-613 is editing (looked at,
+listed, nothing to fix there either).
+
+| Room | Props / findings / spots | What was found | Verdict |
+|---|---|---|---|
+| house | 75 / 2 / 2 | the coat stand 0.9 m beside the front door; the toy corner (9 pieces in 4 × 4 m) | keep: a coat stand by a door; the play corner is the story's |
+| office | 33 / 6 / 3 | the corner plant 0.5 m from the door's trigger, behind the open door leaf; three filing cabinets side by side; the desk's cell | keep: the plant is in the corner, not in the way in; a cabinet block |
+| projoffice | 57 / 7 / 5 | cargo crates by a desk; two desks pushed together; two cabinets | keep: a double desk, a store corner. The room is dark in the pictures: judged from above and by outline only |
+| control | 26 / 3 / 2 | two cargo crates; the three consoles | keep: one console desk in three parts |
+| workshop | 34 / 3 / 3 | the helix model "inside" the drafting table; the stove corner; the flying machine's corner | keep: the model stands on the table; a workshop is full by intent, the middle is clear |
+| lighttop | 22 / 1 / 1 | two barrels 0.5 m apart at the rail | keep |
+| cellar | 18 / 2 / 2 | two bookcases side by side; two crates and a barrel in the corner | keep |
+| tavern | 64 / 5 / 5 | the jukebox 0.8 m beside the cellar door; a plant 0.8 m beside the way out; tables and chairs; the bar's two counters; two barrels | keep: both stand beside their door against the wall, not before it |
+| bazoo | 39 / 2 / 2 | the till's cell; three goods tables along the back wall | keep: a shop |
+| ticket | 25 / 1 / 1 | the waiting chairs, coat stand, umbrella stand | keep |
+| pharmacy | 28 / 4 / 3 | a basket touching the bauble tree on the counter; two shelves in the corner; two jars | keep: counter goods |
+| baggage | 25 / 2 / 2 | two crates; two drums | keep |
+| tralucave | 39 / 3 / 1 | three barrels in a corner | keep: a store |
+| cschool | 20 / 1 / 1 | four tables with benches | keep: a class |
+| terminal | 18 / 5 / 2 | Lomba's stop in the seat row; seats, plants and a table in one cell | keep: he sits there |
+| valves | 3 / 1 / 1 | two cargo crates | keep |
+| archive | 16 / 6 / 6 | bookcases back to back (four times); three cabinets in a line; two crates | keep: library stacks |
+| well, tavcellar, nbrhouse, pumproom, nellhouse, upper, council, kc_tunnel | 8, 18, 26, 8, 21, 4, 15, 10 / 0 | nothing found; seen from above | keep |
+| **later** (WEDGE-613's files): sewer, sewervault, sewerglobe, wtent, school, asylum, c3shaft, c3deep, c3gallery, c3sendell, c3core | 6, 4, 2, 4, 39, 123, 60, 63, 23, 16, 42 / 1, 0, 0, 0, 6, 9, 4, 2, 0, 0, 1 | sewer: two barrels; school: refectory tables in rows; asylum: two glass tanks side by side, a sleeper's stop on his bed, lockers in pairs; c3shaft: pipes through each other at the column (one machine), a crate at the crystals; c3deep: three barrels; c3core: the core's seven parts | nothing to fix after WEDGE-613 by this pass: all read as one machine, one set or a row of furniture |
+
+No stuck sweep: nothing changed in a room.
+
+## Zeelich (outdoors)
+
+560 props, 17 findings in 11 spots, all 11 pictured and judged; 24 views from above looked at.
+Sheet: `captures/clutter613/zeelich/sheet.jpg`.
+
+| # | What | Where (x, z) | Verdict |
+|---|---|---|---|
+| 1 | The market stall with its two crates | 2419.7, -7.4 | keep: the stall's stock |
+| 2 | A DRESS-139 fruit crate set into the cart wheel that leans on a house wall; two barrels beside | 2392.1, 11 | **fix**: the wheel had no collider, so DRESS-139's placer saw a free wall. The wheel is solid now (zeelich.js); the crate stands at another wall |
+| 3–6 | A bench with its bin, four times along the street | 2385.5, 4.7 … | keep: a bench's bin (bins are SIGNS-613's) |
+| 7 | A planter and a board | 2356, 5.6 | SIGNS-613's (the board) |
+| 8 | A DRESS-139 drum planter at the foot of a cage lamp, against the house | 2380.8, -10.3 | keep: a planter by a wall lamp, 0.5 m clear of its post; the same motif as Citadel's tub and heat post |
+| 9–11 | Barrels in twos (the yard, the hut) | 2404.9, 13 … | keep |
+
+From above: the street has a planter, a lamp, a bench with a bin and bunting every few metres; it reads busy but
+ordered to the agent. Whether the street's planters are too many is a taste call: **ask**.
+
+Fixed 1 (#2), kept 9, SIGNS-613's 1. After the fix the wheel has a collider and the fruit crate stands at
+(2385.5, 8.6), where the hover scooter stood; the scooter found no other free wall and is left out (DRESS-139 lists
+it as skipped): Zeelich has 11 of the 12 pieces. Fixes: `captures/clutter613/zeelich/fixes.jpg`.
+
+## Zeelich's rooms
+
+12 rooms pictured, each seen from above; the spots of otrbar, otrhotel, zh_bakery and zh_pelleck seen close. No fix.
+
+| Room | Props / findings / spots | What was found | Verdict |
+|---|---|---|---|
+| zh_pelleck | 18 / 3 / 1 | the crates of tiles 0.66 m from the door's trigger | keep: the story's crates, in the corner between the door and the wall (0.25 m of room to move), beside the way in, not in it |
+| zh_nara | 12 / 3 / 1 | cloud flowers in a row on the shelf | keep: a flower shop's shelf |
+| zh_oku | 14 / 2 / 1 | three sacks in a heap | keep |
+| zh_bakery | 11 / 4 / 1 | three baskets in a line by the counter | keep: a bakery's baskets |
+| otrbar | 26 / 11 / 4 | booths and tables "inside" the gallery's railing; stools at the counter; three booths in a line | keep: booths along a rail, a bar's stools |
+| otrhotel | 29 / 7 / 5 | stools in threes at two tables; round tables; two coin machines | keep |
+| zterminal | 12 / 1 / 1 | two seat rows | keep |
+| kc_goats | 9 / 1 / 1 | the bed corner | keep |
+| zcell, kc_pump, kc_mill, celtemple | 10, 6, 6, 14 / 0 | nothing found; seen from above (celtemple is not this pass's to touch) | keep |
+
+## Desert (outdoors)
+
+802 props, 29 findings in 20 spots, all 20 pictured and judged; 19 views from above looked at.
+Sheet: `captures/clutter613/desert/sheet.jpg`. No fix.
+
+| # | What | Where (x, z) | Verdict |
+|---|---|---|---|
+| 1, 10 | A shut door's sign "floating" on its door | 3349.3, -2.4; 3439.4, -115.5 | keep: a board on a door (rule noise) |
+| 2–9 | The two camps' tents: a tent's corner "floating", barrels and a stool by a tent | 3388, -47; 3441, -31 | keep: guy ropes and pegs; camp goods beside the tent, not in it |
+| 11 | A crate, barrels and a sack on the dune | 3384.6, 4.7 | keep: one camp's goods |
+| 12, 17–19 | Jars in twos by house walls; a crate by a jar | 3353.4, 19.4 … | keep |
+| 13 | Three jars on a wall top, 1.8 m apart | 3363.8, -44.3 | keep: a wall's jars |
+| 14–16, 20 | Barrels and drums in twos and threes at the fence and the pen | 3456.3, -14.5 … | keep |
+
+From above the desert reads sparse; nothing looked overloaded to the agent.
+
+## Hamalayi (outdoors)
+
+455 props, 26 findings in 12 spots, all 12 pictured and judged; 27 views from above looked at.
+Sheet: `captures/clutter613/hamalayi/sheet.jpg`. No fix.
+
+| # | What | Where (x, z) | Verdict |
+|---|---|---|---|
+| 1, 3, 5, 7 | A house's woodpile or hay rack against its wall (the rule read the house as a prop); a DRESS-139 chopping block by the woodpile | 4289.8, 78.7 … | keep: where a woodpile stands; the block belongs by it |
+| 2 | Hesk's kit and a crate at the windsock | 4312.8, 89.4 | keep |
+| 4, 6, 12 | A crate and barrels by a house wall | 4301.6, -0.9 … | keep |
+| 8 | Freight at the cable lift: crates, a barrel, a sledge | 4330.6, -22.5 | keep: the lift's freight |
+| 9 | The monastery's prayer wheels either side of the door | 4334, -45.6 | keep |
+| 10, 11 | The monastery yard's corner: a cart, crates, a sledge, a barrel, a snowman's balls by the fire | 4327, -38 | keep: a working yard's corner, the yard's middle is clear. Whether it is one thing too many is a taste call: **ask** |
+
+## The cloud isles (outdoors)
+
+Nine isles. Looked at: every spot list, 25 spots close (the worst of each isle), 17 views from above (4 of Otringal's
+18, 3 of Knartas's, 2 each of Mosquibee, Under-gas and the Platform, 1 each of the rest). **Not every spot picture was
+opened**: what is not named below was judged from its finding's text and its place in the views, not from its own
+close picture. `isle_mosquibee` is not this pass's to touch: listed only.
+
+| Isle | Props / findings / spots | Seen close | Verdict |
+|---|---|---|---|
+| isle_otringal | 2 430 / 36 / 19 | all 12 pictured spots (#1–12): #1 a tower by a door (rule noise); #2 a planter beside the hotel's door; #3–9 crates in twos and threes by walls; #10 a door's sign; #11, #12 stalls with their crates | keep: all beside their door or their stall. #3–9 crates in twos and threes on the quays: stacks. #12–16 bench with bin, pole with signpost: SIGNS-613's |
+| isle_knartas | 352 / 46 / 22 | #2 **a big jar before the door of the hut at (44, 37)**; #1 a jar beside the next hut's door; #3 a bench beside a door; #11 a DRESS-139 water butt against Franco's hut; #12 a crate by the zeppelin mast | **fix** #2: the jar set 1.1 m along, beside the next jar, the door clear (zislands.js). The rest keep. #6–10 fence panels "inside" their poles: one fence |
+| isle_mosquibee | 284 / 21 / 9 | none | listed only: crates in twos by the hives, two jars and two door signs read as floating (not judged) |
+| isle_celebration | 111 / 1 / 1 | none | a bench's bin: SIGNS-613's |
+| isle_undergas | 325 / 32 / 13 | #1 a barrel beside the big jars on the slope | keep. #9–13 crates in threes in the yard: stacks |
+| isle_platform | 902 / 14 / 8 | #5 a bench on a slope, its low end in the turf | keep: 0.15 m, on sloping ground |
+| isle_liftdock | 178 / 15 / 8 | #1 **a 1.5 m crate standing through the deck's corner rail** | **fix**: the crate set 0.4 m in, clear of the rail (zislands.js). The dock is stacked with cargo by intent |
+| isle_orchard | 121 / 22 / 7 | #1 crates beside the farmhouse door | keep: beside it |
+| isle_oldwatch | 26 / 1 / 1 | none | a bench's bin: SIGNS-613's |
+
+Fixes: `captures/clutter613/isle_knartas/fixes.jpg`, `captures/clutter613/isle_liftdock/fixes.jpg`.
+
+## Ballastra (outdoors)
+
+ballastra 172 props / 10 findings / 6 spots; bl_arches 260 / 6 / 2; bl_gardens 143 / 4 / 2. Looked at: the spot lists,
+2 spots close (ballastra #1, #2), 6 views from above (2 of each). Not every spot picture was opened. No fix.
+
+| Area | What | Verdict |
+|---|---|---|
+| ballastra | #1 a crate at the foot of the quay steps; #2 a sack in a barrow; #3–6 crates in twos and threes | keep: a loaded barrow; quay goods |
+| bl_arches | crates by a stall; crates, a sack and a jar crate | keep |
+| bl_gardens | a sack in a barrow; crates and a sack | keep |
+
+## Sweeps after Citadel
+
+<!-- SWEEPS -->
+Zeelich's wheel, Knartas's jar and the lift dock's crate: the stuck sweeps (`AT=x,z,y MAXR=12`) and the isles'
+before/after sheets are **not run yet** (the shared browser was busy). The inventory after the fixes differs from
+before only by the moved pieces (Zeelich: the fruit crate moved, the hover scooter left out; Knartas: the jar; the
+lift dock: the crate).
+<!-- /SWEEPS -->

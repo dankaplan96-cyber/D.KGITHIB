@@ -12,5 +12,9 @@
 //   citydress.js   Citadel, DRESS-139: the broom and bucket between the two tubs of the bug houses' doors left out; the
 //                  dairy's churns set further along their wall, clear of the door's tub; the fruit crates between
 //                  the info stand and the stall's heat post stand at the stall's other end
+//   zeelich.js     the workshop's cart wheel leaning on the wall gets a collider: DRESS-139 had set a fruit crate into it
+//                  (the crate now finds another wall)
+//   zislands.js    Knartas: the big jar before a hut's door set beside the next jar; the lift dock: the crate that
+//                  stood through the deck's corner rail set clear of it
 const Q = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('clutter613'); } catch { return null; } })();
 export const CLUTTER613 = Q !== 'old';
