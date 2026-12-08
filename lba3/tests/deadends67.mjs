@@ -70,10 +70,12 @@ if (!ONLY || ONLY === '6') {
     const old = !!q;
     iso(`fixture base-05: chapter 3 on Zeelich's street (Continue)${q}`);
     await boot('base-05', q);
-    const z = await ev(() => { const Z = game.rooms.zeelich; return { room: game.room?.id ?? 'citadel', placed: Z?.z29?.placed, skipped: Z?.z29?.skipped, doors: (Z?.zdoors67 || []).map((d) => ({ id: d.id, word: d.word, key: d.key, at: d.at, face: d.face })), marks: (Z?.quiet613 || []).filter((m) => /^zd67_/.test(m.key || '')).length }; });
+    const z = await ev(() => { const Z = game.rooms.zeelich; return { room: game.room?.id ?? 'citadel', placed: Z?.z29?.placed, skipped: Z?.z29?.skipped, doors: (Z?.zdoors67 || []).map((d) => ({ id: d.id, word: d.word, key: d.key, at: d.at, face: d.face })), marks: (Z?.quiet613 || []).filter((m) => /^zd67_/.test(m.key || '')).length,
+      // (the street's drawn meshes by material: the draws the doors add, named)
+      mats: (() => { const m = {}; Z?.group.traverse((o) => { if (!o.isMesh || !o.visible) return; const M = [].concat(o.material)[0]; const k = (M?.name || M?.type || '?') + '#' + (M?.color?.getHexString?.() || '') + (M?.map ? '+map' : ''); m[k] = (m[k] || 0) + 1; }); return m; })() }; });
     C6[old ? 'old' : 'def'] = z;
     if (!old) {
-      check('C6: five forecourt doors on Zeelich\'s street, each with its plate and line', z.doors.length === 5 && z.marks === 5, z);
+      check('C6: five forecourt doors on Zeelich\'s street, each with its plate and line', z.doors.length === 5 && z.marks === 5, { ...z, mats: undefined });
       for (const d of z.doors) {
         const r = await ev((d) => {
           const G = game; window.said();
@@ -90,7 +92,7 @@ if (!ONLY || ONLY === '6') {
       await shot('c6-after');
       C6.callsDef = await ev((d) => calls(d.at.x + Math.sin(d.face) * 6, d.at.z + Math.cos(d.face) * 6, d.face + Math.PI), z.doors[0]);
     } else {
-      check('C6 ?zdoors613=old: no door, no plate, no line on the forecourts', z.doors.length === 0 && z.marks === 0, z);
+      check('C6 ?zdoors613=old: no door, no plate, no line on the forecourts', z.doors.length === 0 && z.marks === 0, { ...z, mats: undefined });
       const D = C6.def?.doors || [];
       const none = await ev((D) => D.map((d) => { const fx = d.at.x + Math.sin(d.face) * 1.3, fz = d.at.z + Math.cos(d.face) * 1.3; const w = P.go(fx, fz, { tol: 0.35, maxT: 120 }); P.face(d.at.x, d.at.z); game.step(0.1); const it = game.findInteractable(); return { id: d.id, walk: w.r, kind: it?.kind || null }; }), D);
       check('C6 ?zdoors613=old: at each forecourt (INPUT) no shut-door prompt', none.length === 5 && none.every((n) => n.kind !== 'shut'), none);
@@ -98,17 +100,23 @@ if (!ONLY || ONLY === '6') {
       await shot('c6-before');
       C6.callsOld = await ev((d) => calls(d.at.x + Math.sin(d.face) * 6, d.at.z + Math.cos(d.face) * 6, d.face + Math.PI), C6.def.doors[0]);
       console.log('INFO C6 draw calls (6 m before z29-north\'s forecourt): default ' + JSON.stringify(C6.callsDef) + ', =old ' + JSON.stringify(C6.callsOld));
+      const dm = {}; for (const k of new Set([...Object.keys(C6.def.mats), ...Object.keys(z.mats)])) if ((C6.def.mats[k] || 0) !== (z.mats[k] || 0)) dm[k] = [z.mats[k] || 0, C6.def.mats[k] || 0];
+      console.log('INFO C6 the street\'s meshes by material where the two differ ([=old, default]): ' + JSON.stringify(dm));
     }
   }
 }
 
 // ================================================================== C7 · Otringal's plank walks
-let farSave = null;
 if (!ONLY || ONLY === '7') {
   iso('fixture base-12: the council chapter (Continue); the Esmer line not in hand');
   await boot('base-12');
   const p0 = await ev(() => { game.hero.arms.line = false; toArea('isle_otringal'); const D = game.story.depth; return { room: game.room?.id, yard: D.far.yard.planks, quay: D.far.quay.planks, cols: game.physics.colliders.filter((c) => c.plank613 === true).length }; });
   check('C7: both plank walks built with the mooring rocks (slats, rails, the brinks under them cut back)', p0.room === 'isle_otringal' && p0.yard?.spans.length === 2 && p0.quay?.spans.length === 2 && p0.cols > 40, p0);
+  // (draw calls and pictures straight after the boot, the same under the switch below: each near shore by its davit, facing the rock)
+  const atShore = (id) => ev((id) => { const C = game.story.depth.far[id]; return calls(C.N.x, C.N.z, Math.atan2(C.M.x - C.N.x, C.M.z - C.N.z)); }, id);
+  const cd = { yard: await atShore('yard') }; await shot('c7-after-yard');
+  cd.quay = await atShore('quay'); await shot('c7-after-quay');
+  const ARR = {};   // (each arrival line's own save: loaded below)
   for (const id of ['yard', 'quay']) {
     const door = id === 'yard' ? 'otringal-40-43' : 'otringal--49-55', room = id === 'yard' ? 'ih_otringal_40_43' : 'ih_otringal_m49_55';
     // the looks on the near shore: the davit's, and the door's across the gap (ihomes.js)
@@ -124,14 +132,18 @@ if (!ONLY || ONLY === '7') {
       const G = game, D = G.story.depth, C = D.far[id], h = G.hero; tp(C.N.x, C.N.z); window.said();
       const hp0 = h.hp; window.minY = Infinity;
       const toM = P.go(C.M.x, C.M.z, { tol: 0.5, maxT: 90 }).r, atM = xyz();
-      const toF = P.go(C.F.x, C.F.z, { tol: 0.6, maxT: 90 }).r, atF = xyz();
+      const toF = P.go(C.F.x, C.F.z, { tol: 0.3, maxT: 90 }).r, atF = xyz();
+      for (let i = 0; i < 10 && G.state !== 'play'; i++) P.settle();
+      const arrivalAt = xyz();
       for (let i = 0; i < 20; i++) { G.step(0.1); P.settle(); }
-      const over = { toM, atM, toF, atF, lowest: +(Math.min(C.N.y, C.F.y) - 0.3).toFixed(2), minY: +window.minY.toFixed(2), hurt: hp0 - h.hp, flag: !!G.flags['dx_far_' + id], side: D.farSide(C), said: window.said() };
+      const arrSave = localStorage.getItem('lba3_save_v1');   // (the arrival line's own save, made once the line is said)
+      const over = { toM, atM, toF, atF, arrivalAt, lowest: +(Math.min(C.N.y, C.F.y) - 0.3).toFixed(2), minY: +window.minY.toFixed(2), hurt: hp0 - h.hp, flag: !!G.flags['dx_far_' + id], side: D.farSide(C), said: window.said() };
       // the door across: in, a look, out
       const dd = G.story.ihomes.doors().find((q) => q.room === room);
       const inn = dd ? P.go(dd.x, dd.z, { tol: 0.3, maxT: 60 }).r : 'no door'; for (let i = 0; i < 40 && G.trans; i++) G.step(0.1); P.settle();
-      return { over, inn, inside: G.room?.id };
+      return { over, inn, inside: G.room?.id, arrSave };
     }, { id, room });
+    ARR[id] = { s: W.arrSave, at: W.over.arrivalAt };
     check(`C7 ${id}: from the near shore over the plank to the mooring rock and on to the far patch (INPUT, Up held: A*), no fall, unhurt; the arrival line once`, W.over.toM === 'arrived' && /^(arrived|state:dialog)$/.test(W.over.toF) && W.over.side === 'F' && W.over.flag && W.over.hurt <= 0 && W.over.minY > W.over.lowest && W.over.said.length >= 1, W.over);
     check(`C7 ${id}: on to the door across (INPUT): it leads into ${room}`, W.inside === room, { inn: W.inn, inside: W.inside });
     const B = await ev(({ id, room }) => {
@@ -163,35 +175,50 @@ if (!ONLY || ONLY === '7') {
   }
   // Save & quit on the far yard, Continue: still there; back on foot
   const s0 = await ev(() => { const G = game, C = G.story.depth.far.yard; tp(C.N.x, C.N.z); const w = P.go(C.M.x, C.M.z, { tol: 0.5, maxT: 90 }).r; const w2 = P.go(C.F.x, C.F.z, { tol: 0.6, maxT: 90 }).r; P.settle(); G.step(0.2); G.save(false); return { w, w2, at: xyz(), s: localStorage.getItem('lba3_save_v1') }; });
-  farSave = s0.s;
-  await shot('c7-after-yard');
   await saveQuit();
   const s1 = await ev(() => { const G = game, D = G.story.depth, C = D.far.yard; const side = D.farSide(C), at = xyz(); const hp0 = G.hero.hp; window.minY = Infinity; const a = P.go(C.M.x, C.M.z, { tol: 0.5, maxT: 90 }).r, b = P.go(C.N.x, C.N.z, { tol: 0.6, maxT: 90 }).r; return { room: G.room?.id, side, at, a, b, end: D.farSide(C), minY: +window.minY.toFixed(2), hurt: hp0 - G.hero.hp }; });
   check('C7: Save & quit on the far yard → Continue: there still; back over the plank on foot (INPUT)', s0.w === 'arrived' && s0.w2 === 'arrived' && s1.room === 'isle_otringal' && s1.side === 'F' && s1.a === 'arrived' && s1.b === 'arrived' && s1.end === 'N' && s1.hurt <= 0, { s0: { w: s0.w, w2: s0.w2, at: s0.at }, s1 });
   const j = await ev(() => game.story.journal().flatMap((c) => c.lines.map((l) => l.key)).filter((k) => /^dx_j_far_/.test(k)));
   check('C7: the journal: the yard and the quay, by their plank walks', j.includes('dx_j_far_yard_plank') && j.includes('dx_j_far_quay_plank'), j);
-  await ev(() => { const C = game.story.depth.far.quay; tp(C.N.x, C.N.z); game.hero.angle = Math.atan2(C.M.x - C.N.x, C.M.z - C.N.z); game.camRig.snap?.(); for (let i = 0; i < 6; i++) game.step(0.1); return true; });
-  await shot('c7-after-quay');
-  const cd = await ev(() => { const C = game.story.depth.far.yard; return calls(C.N.x, C.N.z, Math.atan2(C.M.x - C.N.x, C.M.z - C.N.z)); });
+  // (a close picture of the quay's landing and its bend, once both crossings were walked: standing there counts as arriving)
+  await ev(() => { const S = game.story.depth.far.quay.planks.spans[1], h = game.hero; tp(S.a.x + 0.3, S.a.z - 0.9); h.angle = Math.PI / 2 + 0.2; game.camRig.snap?.(); for (let i = 0; i < 6; i++) game.step(0.1); P.settle(); return true; });
+  await shot('c7-quay-landing');
+  // saves made on the walk itself: each arrival's own (the line's save, on the patch by the landing), one mid-span over
+  // the cloud, one on the rock
+  const WS = await ev(() => { const G = game, D = G.story.depth, h = G.hero, out = {};
+    const C = D.far.yard, S = C.planks.spans[0], mx = (S.a.x + S.b.x) / 2, mz = (S.a.z + S.b.z) / 2;
+    const sl = G.physics.colliders.filter((c) => c.plank613 === true).sort((p, q) => Math.hypot(p.x - mx, p.z - mz) - Math.hypot(q.x - mx, q.z - mz))[0];
+    h.pos.set(sl.x, sl.top, sl.z); h.vy = 0; h.onGround = true; G.step(0.3); P.settle(); G.save(false); out.mid = { s: localStorage.getItem('lba3_save_v1'), at: xyz(), under: +G.physics.groundAt(sl.x, sl.z, sl.top - 1).toFixed(2) };
+    h.pos.set(C.M.x + 0.4, C.M.y, C.M.z + 0.3); h.vy = 0; G.step(0.3); P.settle(); G.save(false); out.rock = { s: localStorage.getItem('lba3_save_v1'), at: xyz() };
+    return out; });
+  WS.arrYard = ARR.yard || {}; WS.arrQuay = ARR.quay || {};
+  const loadSave = async (save, q = '') => {
+    await page.evaluate((s) => localStorage.setItem('lba3_save_v1', s), save);
+    await open(page, '?nocine' + q); await menu(page, 'continue');
+    await ev(() => { for (let i = 0; i < 40; i++) game.step(0.05); P.settle(); });
+    await helpers();
+    return ev(() => { const G = game, D = G.story.depth, a = xyz(); window.minY = Infinity; G.step(1.0); P.settle(); const b = xyz(); const sides = Object.fromEntries(['yard', 'quay'].map((k) => [k, D.far?.[k] ? D.farSide(D.far[k]) : null])); return { room: G.room?.id, a, b, minY: +window.minY.toFixed(2), sides, line: !!G.hero.arms?.line, N: Object.fromEntries(['yard', 'quay'].map((k) => [k, D.far?.[k] ? [+D.far[k].N.x.toFixed(2), +D.far[k].N.y.toFixed(2), +D.far[k].N.z.toFixed(2)] : null])) }; });
+  };
+  const SAVES = ['arrYard', 'arrQuay', 'mid', 'rock'], WHERE = { arrYard: 'the yard arrival line\'s', arrQuay: 'the quay arrival line\'s', mid: 'mid-span over the cloud', rock: 'on the mooring rock' };
+  for (const k of SAVES) {
+    if (!WS[k].s) { check(`C7 ${k}: a save was made there`, false); continue; }
+    const L = await loadSave(WS[k].s), want = WS[k].at || null;
+    check(`C7 the default: the save ${WHERE[k]}, Continue: there, on his feet a second later (no drop)`, L.room === 'isle_otringal' && Math.abs(L.b[1] - L.a[1]) < 0.3 && L.minY > L.a[1] - 0.3 && (!want || Math.hypot(L.a[0] - want[0], L.a[2] - want[2]) < 0.6), { want, ...L });
+  }
 
-  // ?otrplank613=old: as before; the far-yard save is put back on the near shore
+  // ?otrplank613=old: as before; the saves made on the walk are put back on the near shore
   iso('?otrplank613=old: fixture base-12 (Continue)');
   await boot('base-12', '&otrplank613=old');
   const o0 = await ev(() => { game.hero.arms.line = false; toArea('isle_otringal'); const G = game, D = G.story.depth, C = D.far.yard; tp(C.N.x, C.N.z); window.said(); const a = P.use(C.def.nPost.x, C.def.nPost.z, { kind: 'dx_farlook', near: 0.9, match: 1.4 }).r; return { planks: !!(D.far.yard.planks || D.far.quay.planks), cols: G.physics.colliders.filter((c) => c.plank613).length, a, s: window.said() }; });
   check('C7 ?otrplank613=old: no plank walk, no collider of it; the davit says no way over on foot', !o0.planks && o0.cols === 0 && o0.a === 'used' && o0.s.some((l) => /No way over on foot/.test(l)), o0);
-  await shot('c7-before-yard');
-  const co = await ev(() => { const C = game.story.depth.far.yard; return calls(C.N.x, C.N.z, Math.atan2(C.M.x - C.N.x, C.M.z - C.N.z)); });
-  await ev(() => { const C = game.story.depth.far.quay; tp(C.N.x, C.N.z); game.hero.angle = Math.atan2(C.M.x - C.N.x, C.M.z - C.N.z); game.camRig.snap?.(); for (let i = 0; i < 6; i++) game.step(0.1); return true; });
-  await shot('c7-before-quay');
-  console.log('INFO C7 draw calls (the yard\'s near shore, facing the rock): default ' + JSON.stringify(cd) + ', =old ' + JSON.stringify(co));
-  if (farSave) {
-    await page.evaluate((s) => localStorage.setItem('lba3_save_v1', s), farSave);
-    await open(page, '?nocine&otrplank613=old'); await menu(page, 'continue');
-    await ev(() => { for (let i = 0; i < 40; i++) game.step(0.05); P.settle(); });
-    await helpers();
-    const o1 = await ev(() => { const G = game, D = G.story.depth, C = D.far.yard; G.step(0.5); P.settle(); return { room: G.room?.id, at: xyz(), side: D.farSide(C), line: !!G.hero.arms?.line }; });
-    check('C7 ?otrplank613=old: the default\'s far-yard save, Continue, the line not in hand: put back on the near shore', o1.room === 'isle_otringal' && (o1.line || o1.side === 'N'), o1);
-  } else check('C7 ?otrplank613=old: the far-yard save loaded (no save was made)', false);
+  const co = { yard: await atShore('yard') }; await shot('c7-before-yard');
+  co.quay = await atShore('quay'); await shot('c7-before-quay');
+  console.log('INFO C7 draw calls (straight after the boot; each near shore by its davit, facing the rock): default ' + JSON.stringify(cd) + ', =old ' + JSON.stringify(co));
+  for (const k of SAVES) {
+    if (!WS[k].s) continue;
+    const L = await loadSave(WS[k].s, '&otrplank613=old'), id = k === 'arrQuay' ? 'quay' : 'yard', N = L.N[id];
+    check(`C7 ?otrplank613=old: the default's save ${WHERE[k]}, Continue, the line not in hand: not left across the gap or in the air: on the near shore (${id}), or wherever the game's own load check puts a save over nothing; on his feet`, L.room === 'isle_otringal' && (L.line || ((L.sides[id] === 'N' || L.sides[id] === null) && L.sides.yard !== 'F' && L.sides.yard !== 'M' && L.sides.quay !== 'F' && L.sides.quay !== 'M' && Math.abs(L.b[1] - L.a[1]) < 0.3 && L.minY > L.a[1] - 0.3)), L);
+  }
 }
 if (browser) await browser.close();
 process.exit(done() ? 1 : 0);

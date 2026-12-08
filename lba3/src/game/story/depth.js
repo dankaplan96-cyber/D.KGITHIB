@@ -43,7 +43,7 @@ import { revealBeat } from './revealcam.js';
 import '../text/depth.js';
 import { Wave5 } from './wave5.js';   // (WAVE5 H-12, H-13, H-14: story/wave5.js, asked through this module)
 import { SWEEP318 } from '../../engine/sweep318.js';
-import { OTRPLANK, buildPlanks } from '../otrplank613.js';   // (OTRPLANK-613: Otringal's two crossings walked on a plank)
+import { OTRPLANK, buildPlanks, runDist } from '../otrplank613.js';   // (OTRPLANK-613: Otringal's two crossings walked on a plank)
 
 // ---------------------------------------------------------------- ISL-1's layout (the room's frame: ihomes.js IH.frame)
 const GEM_ROOM = roomOf('knartas-28-29');
@@ -1499,26 +1499,28 @@ export class Depth extends ChapterBase {
     if (where === 'F' && !f[key]) { f[key] = true; this.chain([['hero', 'dx_far_' + C.id + '_over']], () => g.save(false)); }
   }
   // a crossing walked on foot (the honey islet over its plank bridge; OTRPLANK-613: Otringal's yard and quay over their
-  // plank walks): its arrival, the first time he stands on the far side (on a plank walk: off its foot, at the landing)
+  // plank walks): its arrival, the first time he stands on the far side (on a plank walk: stepped off its foot onto the
+  // patch by the landing, so the save that follows the line is made on the ground)
   farWalked() {
     if (!this.far || this.game.state !== 'play' || this.game.trans || this.game.cutscene) return;
     for (const C of Object.values(this.far)) {
       if (!(C.def.walk || C.planks) || this.f['dx_far_' + C.id] || this.here() !== C.room || !this.able()) continue;
-      const h = this.game.hero.pos;
-      if (C.planks ? Math.hypot(h.x - C.F.x, h.z - C.F.z) < 2.2 && Math.abs(h.y - C.F.y) < 0.6 : this.farSide(C) === 'F') this.farArrived(C, 'F');
+      const h = this.game.hero.pos, P = this.game.physics;
+      if (C.planks ? Math.hypot(h.x - C.F.x, h.z - C.F.z) < 2.2 && Math.abs(h.y - C.F.y) < 0.6 && !P.near(h.x, h.z).some((c) => c.plank613 === true && c.enabled && P._inside(c, h.x, h.z, 0)) : this.farSide(C) === 'F') this.farArrived(C, 'F');
     }
     this.farStranded();
   }
   // OTRPLANK-613: under ?otrplank613=old, a save left across the gap (walked over on the plank) and loaded without the
-  // line in hand: back on the near shore, once per visit (nobody stays stuck over there)
+  // line in hand, or one made on a plank (nothing under him now): back on the near shore, once a load
   farStranded() {
     const g = this.game;
     if (OTRPLANK || this._strand === g.room || this.hasLine()) return;
     this._strand = g.room;
     for (const C of Object.values(this.far)) {
       if (this.here() !== C.room || C.def.walk) continue;
-      const s = this.farSide(C), h = g.hero;
-      if (s !== 'F' && s !== 'M') continue;
+      const s = this.farSide(C), h = g.hero, p = h.pos;
+      const onPlank = runDist(C.id, C.M, p.x, p.z) < 0.9 && !(g.physics.groundAt(p.x, p.z, p.y + 0.5) > p.y - 1.0);
+      if (s !== 'F' && s !== 'M' && !onPlank) continue;
       h.pos.set(C.N.x, C.N.y, C.N.z); h.prevPos?.copy(h.pos); h.angle = Math.atan2(C.N.x - C.F.x, C.N.z - C.F.z); h.resetMotion?.(); g.lastSafe = { x: C.N.x, z: C.N.z }; g.camRig?.snap?.();
     }
   }

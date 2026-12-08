@@ -5,8 +5,8 @@
 // from the rock to the far patch (the quay's round the foot of the hill that shuts its patch in, over a pile). Otringal's
 // own walkway pieces: a deck of planks (the island's plank texture, as its deck stairs: zislands.js), brass posts and
 // two brass rails each side (props-esmer.js railRun), and brass rails round the rock's rim between the two planks' mouths.
-// Built with the rock (depth.js buildFar, once the island is built), into the crossing's own Kit: no new draw for the
-// brass, one for the planks. Collision: each plank a stair brick (the height under his feet decides, no push), rails as
+// Built with the rock (depth.js buildFar, once the island is built), into the crossing's own Kit (measured from each
+// near shore straight after a boot: no draw call more than under the switch; tests/deadends67.mjs). Collision: each plank a stair brick (the height under his feet decides, no push), rails as
 // blocks the camera and the ball pass, a metre over the deck; the island's guards the deck crosses (zislands.js brink
 // cells, a lip's thin guard) are cut back to the deck's edges. The Esmer line's rings stay as they were.
 // ?otrplank613=old: none of it, and a save left across the gap without the line is put back on the near shore
@@ -23,6 +23,21 @@ export const PLANKS = {
   yard: { a: [1918.3, 1844.55], b: [1936.7, 1844.2] },
   quay: { a: [1878.6, 1851.45], b: [1855.4, 1856.3], via: { b: [[1861.2, 1856.5]] } },
 };
+// how far (x, z) is from a crossing's plank runs (their middle lines, shore end by the bends to the rock's middle M);
+// Infinity for a crossing with none. Kept under ?otrplank613=old too: a save made on a plank is found by it
+export function runDist(id, M, x, z) {
+  const S = PLANKS[id]; if (!S || !M) return Infinity;
+  let d = Infinity;
+  for (const end of ['a', 'b']) {
+    const pts = [S[end], ...(S.via?.[end] || []), [M.x, M.z]];
+    for (let i = 0; i + 1 < pts.length; i++) {
+      const [ax, az] = pts[i], [bx, bz] = pts[i + 1], L = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / L, uz = (bz - az) / L;
+      const s = Math.max(0, Math.min(L, (x - ax) * ux + (z - az) * uz));
+      d = Math.min(d, Math.hypot(x - (ax + ux * s), z - (az + uz * s)));
+    }
+  }
+  return d;
+}
 const W = 1.2, PITCH = 0.42, SLAT = 0.36, TH = 0.07, RIM = 1.42, ROCK_IN = 1.2, RAIL = W / 2 + 0.08, MAXRISE = 0.22;
 
 // k: the crossing's Kit (world frame), P: physics, C: the crossing (depth.js buildFar: C.M the rock {x, y, z}), brass: its
