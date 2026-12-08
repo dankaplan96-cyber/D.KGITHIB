@@ -24,7 +24,7 @@ const boot = async (query) => {
   const ev = (f, a) => page.evaluate(f, a);
   await ev(() => {
     const G = game, C = G.shadowCache, rd = G.renderer.renderer, X = (window.__X = { n: 0 });
-    const f = rd.renderBufferDirect; rd.renderBufferDirect = function (cam, scene) { if (scene === null) X.n++; return f.apply(this, arguments); };
+    const f = rd.renderBufferDirect; rd.renderBufferDirect = function (cam, scene, geo, mat, obj) { if (scene === null) { X.n++; if (X.seen) X.seen.add(obj); } return f.apply(this, arguments); };
     window.pix = () => { const gl = rd.getContext(), w = gl.drawingBufferWidth, h = gl.drawingBufferHeight, a = new Uint8Array(w * h * 4); G.renderer.render(); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, a); return a; };
     window.stand = (P, on, frames) => {
       C.settle613 = on; C._jf = undefined; G.exitRoom({ x: P.x, z: P.z, a: 0 }, true, true); G.state = 'play';
@@ -55,16 +55,20 @@ const boot = async (query) => {
   const M = await ev(() => {
     const G = game, C = G.shadowCache, X = window.__X;
     C._jf = undefined; for (let i = 0; i < 500; i++) G.frame(1 / 60, true);
-    const n0 = C._set.length, r = C._set.find((x) => x.o.parent && x.o.matrixAutoUpdate !== undefined), o = r.o, s0 = { ...C.stats };
-    X.n = 0; G.frame(1 / 60, true); const before = X.n;
+    // (one that the shadow pass does draw when it casts on its own: found with the change off for a frame's look)
+    const n0 = C._set.length, set0 = C._set.slice(), s0 = { ...C.stats };
+    C.settle613 = false; X.seen = new Set(); G.frame(1 / 60, true); const drawn = X.seen; X.seen = null;
+    C.settle613 = true; C._jf = undefined; for (let i = 0; i < 500; i++) G.frame(1 / 60, true);
+    const r = C._set.find((x) => drawn.has(x.o) && set0.some((y) => y.o === x.o)), o = r.o, n1 = C._set.length, f0 = C.stats.full;
+    X.seen = new Set(); G.frame(1 / 60, true); const liveBefore = X.seen.has(o);
     const m0 = o.matrix.clone(), au = o.matrixAutoUpdate; o.matrixAutoUpdate = false; o.matrix.elements[12] += 0.5; o.matrixWorldNeedsUpdate = true; o.updateMatrixWorld(true);
-    X.n = 0; G.frame(1 / 60, true); const inSet = C._set.includes(r), casts = o.castShadow;
+    G.frame(1 / 60, true); const inSet = C._set.includes(r);
     for (let i = 0; i < 30; i++) G.frame(1 / 60, true);
-    X.n = 0; G.frame(1 / 60, true); const after = X.n;
+    X.seen = new Set(); G.frame(1 / 60, true); const liveAfter = X.seen.has(o); X.seen = null;
     o.matrix.copy(m0); o.matrixAutoUpdate = au; o.matrixWorldNeedsUpdate = true; o.updateMatrixWorld(true);
-    return { n0, n1: C._set.length, inSet, casts, before, after, full: C.stats.full - s0.full, need: r.need };
+    return { n0, n1, n2: C._set.length, inSet, liveBefore, liveAfter, full: C.stats.full - f0, need: r.need };
   });
-  check('a still caster that moves leaves the cache on that frame and casts on its own again', M.n0 > 0 && !M.inSet && M.n1 === M.n0 - 1 && M.after === M.before + 1, `${M.n0} → ${M.n1} in the cache; shadow draws ${M.before} → ${M.after}`);
+  check('a still caster that moves leaves the cache on that frame and casts on its own again', M.n1 > 0 && !M.inSet && M.n2 === M.n1 - 1 && !M.liveBefore && M.liveAfter, `${M.n1} → ${M.n2} in the cache; drawn by the live pass: ${M.liveBefore} → ${M.liveAfter}`);
   check('… with no whole build in view, and it must stand longer to return', M.full === 0 && M.need > 180, `full ${M.full}, frames to stand ${M.need}`);
   // a straight walk
   const walk = (on) => ev((on) => {
