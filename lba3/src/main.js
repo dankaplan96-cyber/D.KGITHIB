@@ -28,6 +28,7 @@ import { prefetchTitleMusic, MOODS } from './engine/music.js';
 import { driveMouth, setVoiceMode } from './engine/voice.js';
 import { Perf, gpuQuality, oldGpuQuality, integratedGpu, startupMark, startupReport } from './engine/perf.js';
 import { Bench } from './engine/bench.js';
+import { arm613 } from './engine/perf613run.js';   // (PERF-RESEARCH-613: `?perf613run` starts the laptop's benchmark run once a game is in play)
 import { FitWatch } from './engine/autofit.js';
 import { AutoApply } from './engine/autoapply.js';
 import { gpuHint297 } from './game/gpuhint297.js';   // (GPUHINT-297: the once-per-GPU note on built-in graphics)
@@ -4745,7 +4746,7 @@ if (/[?&]voicelab\b/.test(location.search)) import('./engine/voicelab.js').then(
 // House of Balances and the named rooms' empty corners stood in no room; their hooks are set before any room is built.
 // `?rooms140=old`: the code-built pieces, the corners empty. A failed load leaves the old rooms.
 const ROOMS140 = !/[?&]rooms140=old\b/.test(location.search);
-Promise.all([noBake ? Promise.resolve(false) : loadBake(window.LBA_BAKE_URL || 'assets/bake.bin').catch(() => false).then((ok) => ok || loadBake('assets/bake.wasm').catch(() => false)), preloadCharacters(), preloadLba1Rooms(), preloadIslands(), ROOMS140 ? import('./game/rooms140.js').then((m) => m.useRooms140()).catch(() => null) : null]).then(() => { loadBar(0.22); return splashDone; }).then(async () => { if (SPLASH_MS) await new Promise((r) => setTimeout(r, 1200)); loadingStep('Building Citadel…'); loadBar(0.25); await nextPaint(); if (FAIL_AT === 'game') throw Object.assign(new Error('forced by ?failstart=game'), { stage: 'game' }); window.game = CTX512 ? await newGame() : new Game(); }).catch((e) => startupFailed(e, e?.stage || 'game'));
+Promise.all([noBake ? Promise.resolve(false) : loadBake(window.LBA_BAKE_URL || 'assets/bake.bin').catch(() => false).then((ok) => ok || loadBake('assets/bake.wasm').catch(() => false)), preloadCharacters(), preloadLba1Rooms(), preloadIslands(), ROOMS140 ? import('./game/rooms140.js').then((m) => m.useRooms140()).catch(() => null) : null]).then(() => { loadBar(0.22); return splashDone; }).then(async () => { if (SPLASH_MS) await new Promise((r) => setTimeout(r, 1200)); loadingStep('Building Citadel…'); loadBar(0.25); await nextPaint(); if (FAIL_AT === 'game') throw Object.assign(new Error('forced by ?failstart=game'), { stage: 'game' }); window.game = CTX512 ? await newGame() : new Game(); arm613(() => window.game, (text) => { const G = window.game; document.getElementById('bench-out').value = text; G.showScreen('benchres'); G.setState('pause'); }); }).catch((e) => startupFailed(e, e?.stage || 'game'));
 
 // the mouse pointer (the user: "a mouse appears in the game and doesn't go away"): hidden while playing with the
 // keys or a pad, or after it rests 2.5 s; any mouse move brings it straight back (menus, aiming the ball)
