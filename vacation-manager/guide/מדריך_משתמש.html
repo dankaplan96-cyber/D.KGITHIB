@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>מדריך למערכת החופשות – לעובדים ולמנהלים</title>
+<style>
+  @page { size: A4; margin: 14mm 13mm 16mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, sans-serif; color: #1e293b; font-size: 15.5pt; line-height: 1.6; margin: 0; }
+  .wrap { max-width: 900px; margin: 0 auto; padding: 0 10px; }
+  h1 { font-size: 30pt; color: #17375e; margin: 0 0 6px; line-height: 1.25; }
+  h2 { font-size: 23pt; color: #fff; background: #17375e; padding: 12px 18px; border-radius: 12px; margin: 0 0 18px; }
+  h2.mgr { background: #166534; }
+  h3 { font-size: 18.5pt; color: #17375e; margin: 0 0 8px; display: flex; align-items: center; gap: 12px; }
+  h3 .n { flex: none; width: 46px; height: 46px; border-radius: 50%; background: #17375e; color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 20pt; }
+  .mgrpart h3 .n { background: #166534; }
+  p { margin: 6px 0; }
+  .page { page-break-after: always; break-after: page; }
+  .step { break-inside: avoid; page-break-inside: avoid; margin: 0 0 26px; }
+  .shot { display: block; margin: 12px auto 4px; max-width: 100%; max-height: 118mm; border: 2px solid #cbd5e1; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+  .shot.small { max-width: 72%; }
+  .shot.tiny { max-width: 60%; }
+  ol.do { margin: 8px 0; padding-right: 30px; }
+  ol.do li { margin: 5px 0; }
+  .red { display: inline-flex; width: 30px; height: 30px; border-radius: 50%; background: #e11d48; color: #fff; font-weight: bold; align-items: center; justify-content: center; font-size: 14pt; vertical-align: middle; border: 2px solid #fff; box-shadow: 0 0 0 1px #e11d48; }
+  .btn { display: inline-block; background: #17375e; color: #fff; border-radius: 7px; padding: 0 10px; font-weight: bold; font-size: 14pt; white-space: nowrap; }
+  .btn.g { background: #15803d; } .btn.o { background: #fff; color: #17375e; border: 2px solid #17375e; } .btn.r { background: #b91c1c; } .btn.a { background: #b45309; }
+  .tip { background: #eff6ff; border-right: 7px solid #3b82f6; padding: 10px 16px; border-radius: 8px; margin: 10px 0; }
+  .warn { background: #fff7ed; border-right: 7px solid #f97316; padding: 10px 16px; border-radius: 8px; margin: 10px 0; }
+  .big3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin: 10px 0; }
+  .big3 div { border: 3px solid #17375e; border-radius: 14px; padding: 14px; text-align: center; font-size: 14.5pt; }
+  .big3 b { display: block; font-size: 26pt; color: #17375e; margin-bottom: 4px; }
+  .who { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 20px 0; }
+  .who div { border-radius: 14px; padding: 16px 18px; color: #fff; }
+  .who .e { background: #17375e; } .who .m { background: #166534; }
+  .who b { font-size: 20pt; display: block; }
+  .pw { font-family: Consolas, monospace; font-size: 22pt; font-weight: bold; letter-spacing: 3px; background: #fef3c7; padding: 0 12px; border-radius: 8px; direction: ltr; display: inline-block; }
+  table.faq { width: 100%; border-collapse: collapse; font-size: 14pt; }
+  table.faq td { border: 1.5px solid #cbd5e1; padding: 9px 12px; vertical-align: top; }
+  table.faq td:first-child { width: 40%; font-weight: bold; background: #f8fafc; }
+  .cover { text-align: center; padding-top: 4mm; }
+  .cover .sub { font-size: 18pt; color: #475569; margin-bottom: 26px; }
+  .cover .logo { width: 110px; height: 110px; border-radius: 26px; background: #17375e; color: #fff; font-size: 64pt; font-weight: bold; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 16px; }
+  .cover .left { text-align: right; }
+  .status { display: inline-block; border-radius: 20px; padding: 0 12px; font-size: 13.5pt; font-weight: bold; }
+  .s-p { background: #fef3c7; color: #92400e; } .s-a { background: #dcfce7; color: #166534; } .s-r { background: #fee2e2; color: #991b1b; }
+  .foot { font-size: 11pt; color: #64748b; text-align: center; margin-top: 20px; }
+</style>
+</head>
+<body><div class="wrap">
+
+<!-- ===================== שער ===================== -->
+<section class="page cover">
+  <div class="logo">ח</div>
+  <h1>מדריך למערכת החופשות</h1>
+  <div class="sub">צעד אחרי צעד, עם תמונות. לעובדים ולמנהלים.</div>
+
+  <div class="left">
+    <p style="font-size:17pt"><b>3 דברים שכדאי לזכור:</b></p>
+    <div class="big3">
+      <div><b>🌐</b>פותחים את המערכת רק ב-<br><u>Edge</u> או <u>Chrome</u><br>במחשב של העבודה</div>
+      <div><b>🔑</b>בפעם הראשונה הסיסמה היא<br><span class="pw">1234567</span></div>
+      <div><b>🚪</b>בסוף תמיד לוחצים<br><span class="btn o">יציאה</span><br>(למעלה, משמאל)</div>
+    </div>
+
+    <p style="font-size:17pt;margin-top:12px"><b>איזה חלק לקרוא?</b></p>
+    <div class="who">
+      <div class="e"><b>👤 אני עובד/ת</b>קראו את <u>חלק א׳</u>: כניסה, בקשת חופשה ומעקב.<br>זה כל מה שצריך.</div>
+      <div class="m"><b>👑 אני מנהל/ת</b>קראו את <u>חלק א׳</u> וגם את <u>חלק ב׳</u>: הקמה, הכנסת עובדים, אישור בקשות.</div>
+    </div>
+    <div class="tip">💡 <b>איך קוראים את התמונות?</b> בכל תמונה יש <span class="red">1</span> <span class="red">2</span> <span class="red">3</span> במסגרת אדומה. זה הסדר שבו לוחצים. ליד כל תמונה כתוב מה עושים בכל מספר.</div>
+    <div class="tip">🙂 <b>אי אפשר "לקלקל" את המערכת.</b> כל מה שעושים נשמר בגיבוי, ומנהל/ת יכול/ה לתקן כל טעות. אם משהו לא ברור, פשוט פונים למנהל/ת.</div>
+  </div>
+</section>
+
+<!-- ===================== חלק א ===================== -->
+<section class="page">
+  <h2>חלק א׳ · לעובדים 👤</h2>
+
+  <div class="step">
+    <h3><span class="n">1</span>פותחים את המערכת</h3>
+    <p>פותחים את הקובץ של מערכת החופשות (המנהל/ת יגיד/תגיד לכם איפה הוא נמצא, או ישלח/תשלח קיצור דרך).</p>
+    <p>אם רואים את המסך הזה, <b>זו הפעם הראשונה במחשב הזה</b>. עושים את זה רק פעם אחת:</p>
+    <img class="shot" src="img/01-welcome.jpg" alt="מסך חיבור לתיקיית הרשת">
+    <ol class="do">
+      <li>לוחצים על <span class="red">1</span> <span class="btn">📁 בחירת תיקיית רשת</span>.</li>
+      <li>נפתח חלון של תיקיות. בוחרים את <b>התיקייה של המחלקה</b> (המנהל/ת יגיד/תגיד לכם איזו) ולוחצים <b>"בחירת תיקייה"</b>.</li>
+      <li>הדפדפן שואל אם לתת הרשאה. לוחצים <b>"אפשר בכל ביקור"</b> (או "אפשר"/"Allow").</li>
+    </ol>
+    <div class="tip">💡 בפעמים הבאות המסך הזה <b>לא יופיע</b>. אם פעם יופיע כפתור <span class="btn">🔓 אישור גישה לתיקייה</span>, פשוט לוחצים עליו.</div>
+  </div>
+</section>
+
+<section class="page">
+  <div class="step">
+    <h3><span class="n">2</span>מסתכלים מי בחופשה (בלי סיסמה)</h3>
+    <p>את המסך הראשי <b>כל אחד יכול לראות</b>, בלי להיכנס עם סיסמה: מי בחופשה היום, מי יוצא בקרוב, ולוח של כל החודש.</p>
+    <img class="shot" src="img/e02-overview.jpg" alt="מסך סקירה">
+    <p>כדי <b>לבקש חופשה</b> צריך להיכנס עם השם שלכם: לוחצים על <span class="red">1</span> <span class="btn o">🔑 כניסה אישית</span> (למעלה, משמאל).</p>
+  </div>
+
+  <div class="step">
+    <h3><span class="n">3</span>נכנסים בפעם הראשונה</h3>
+    <img class="shot small" src="img/e03-login.jpg" alt="חלון כניסה">
+    <ol class="do">
+      <li><span class="red">1</span> כותבים כמה אותיות מהשם שלכם (למשל "דנה").</li>
+      <li><span class="red">2</span> בודקים שהשם שלכם מופיע כאן. אם לא, לוחצים על החץ ובוחרים אותו מהרשימה.</li>
+      <li><span class="red">3</span> כותבים את הסיסמה. <b>בפעם הראשונה:</b> <span class="pw">1234567</span></li>
+      <li><span class="red">4</span> לוחצים <span class="btn">כניסה</span>.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="page">
+  <div class="step">
+    <h3><span class="n">4</span>בוחרים סיסמה אישית (רק בפעם הראשונה)</h3>
+    <p>מיד אחרי הכניסה הראשונה המערכת מבקשת לבחור <b>סיסמה חדשה שרק אתם יודעים</b>. בלי זה אי אפשר להמשיך.</p>
+    <img class="shot small" src="img/e04-newpw.jpg" alt="בחירת סיסמה אישית">
+    <ol class="do">
+      <li><span class="red">1</span> כותבים סיסמה חדשה.</li>
+      <li><span class="red">2</span> כותבים אותה <b>שוב</b>, בדיוק אותו דבר.</li>
+      <li><span class="red">3</span> לוחצים <span class="btn">שמירת סיסמה</span>.</li>
+    </ol>
+    <div class="warn">✏️ <b>מה זו סיסמה טובה?</b> לפחות <b>8 תווים</b>, עם <b>אותיות וגם מספרים</b>. למשל: שם של מישהו קרוב + שנה (באנגלית). אי אפשר להשאיר 1234567.<br>
+    👁 לוחצים על העין כדי לראות מה כתבתם.<br>
+    📝 כדאי לרשום את הסיסמה במקום שמור. שכחתם? ראו <b>"שכחתי סיסמה"</b> בסוף החלק.</div>
+  </div>
+</section>
+
+<section class="page">
+  <div class="step">
+    <h3><span class="n">5</span>מבקשים חופשה</h3>
+    <img class="shot" src="img/e05-request.jpg" alt="טופס בקשת חופשה">
+    <ol class="do">
+      <li><span class="red">1</span> בתפריט מימין לוחצים <b>✍️ בקשת חופשה</b>.</li>
+      <li><span class="red">2</span> בוחרים <b>מתאריך</b>: לוחצים על הסימן 📅 בתוך השדה ובוחרים את היום הראשון של החופשה.</li>
+      <li><span class="red">3</span> בוחרים <b>עד תאריך</b>: היום <u>האחרון</u> של החופשה (גם הוא נספר).</li>
+      <li>המערכת מראה לבד כמה ימי עבודה זה, וכמה ימים יישארו לכם. אם צריך, אפשר לכתוב הערה למנהל/ת.</li>
+      <li><span class="red">4</span> לוחצים <span class="btn">📨 שליחת הבקשה</span>. זהו!</li>
+    </ol>
+    <div class="tip">💡 שבתות וחגים לא נספרים כימי חופשה. גם לא צריך לבחור "סוג היעדרות": ברירת המחדל היא <b>חופשה</b>. מחלה, השתלמות או מילואים בוחרים רק אם צריך.</div>
+  </div>
+</section>
+
+<section class="page">
+  <div class="step">
+    <h3><span class="n">6</span>בודקים אם הבקשה אושרה</h3>
+    <p>בתפריט מימין לוחצים <b>🗂️ הבקשות והיתרה שלי</b>. למעלה רואים <b>כמה ימי חופשה נשארו</b>, ולמטה את כל הבקשות:</p>
+    <img class="shot" src="img/e06-my.jpg" alt="הבקשות והיתרה שלי">
+    <p><span class="status s-p">ממתין לאישור</span> = המנהל/ת עוד לא החליט/ה. &nbsp;
+       <span class="status s-a">אושר</span> = יוצאים לחופשה 🌴. &nbsp;
+       <span class="status s-r">נדחה</span> = לא אושר (אפשר לראות הערה מהמנהל/ת).</p>
+    <p><b>התחרטתם?</b> כל עוד הבקשה ממתינה, לוחצים <span class="red">1</span> <span class="btn r">ביטול בקשה</span>. אם היא כבר אושרה, יופיע כפתור <b>"בקשת ביטול"</b> והמנהל/ת יאשר/תאשר את הביטול.</p>
+  </div>
+
+  <div class="step">
+    <h3><span class="n">7</span>הלוח החודשי</h3>
+    <p>בתפריט לוחצים <b>📅 לוח חודשי</b>. בכל יום כתוב מי בחופשה. פסים צהובים = בקשה שעוד ממתינה.</p>
+    <img class="shot" src="img/e07-calendar.jpg" alt="לוח חודשי">
+    <p><span class="red">1</span> לוחצים על יום כדי לראות מי בחופשה בו, ומשם אפשר גם ללחוץ <b>"בקשת חופשה מתאריך זה"</b>. החצים ◀ ▶ ליד שם החודש עוברים לחודש הבא או הקודם.</p>
+  </div>
+</section>
+
+<section class="page">
+  <div class="step">
+    <h3><span class="n">8</span>יוצאים מהמערכת</h3>
+    <img class="shot" src="img/e08-header.jpg" alt="כפתורי יציאה ושינוי סיסמה">
+    <ol class="do">
+      <li><span class="red">2</span> בסוף לוחצים <span class="btn o">יציאה</span>. <b>חשוב במיוחד במחשב משותף</b>, כדי שאף אחד לא יבקש חופשה בשמכם.</li>
+      <li><span class="red">1</span> <span class="btn o">שינוי סיסמה</span>: כשרוצים להחליף סיסמה.</li>
+    </ol>
+    <div class="tip">💡 אם שוכחים לצאת, המערכת יוצאת לבד אחרי 10 דקות בלי שימוש.</div>
+  </div>
+
+  <div class="step">
+    <h3><span class="n">?</span>שכחתי סיסמה</h3>
+    <p>לא נורא. <b>פונים למנהל/ת</b> ומבקשים "איפוס סיסמה". אחרי זה נכנסים שוב עם <span class="pw">1234567</span> ובוחרים סיסמה חדשה, בדיוק כמו בפעם הראשונה (שלבים 3–4).</p>
+    <div class="warn">🔒 אחרי 5 ניסיונות שגויים המערכת ננעלת לכמה דקות. מחכים קצת ומנסים שוב, או פונים למנהל/ת.</div>
+  </div>
+</section>
+
+<!-- ===================== חלק ב ===================== -->
+<section class="page mgrpart">
+  <h2 class="mgr">חלק ב׳ · למנהלים 👑</h2>
+  <p>מנהל/ת יכול/ה לעשות כל מה שעובד/ת עושה, ובנוסף: להכניס עובדים, לאשר בקשות, לתקן חופשות ולגבות. בתפריט מימין מופיע אזור <b>"ניהול"</b>.</p>
+
+  <div class="step">
+    <h3><span class="n">1</span>הקמת המערכת (פעם אחת בלבד, למחלקה חדשה)</h3>
+    <ol class="do">
+      <li>מבקשים ממחשוב <b>תיקייה משותפת</b> ברשת למחלקה, שכל הצוות יכול לפתוח ולשמור בה.</li>
+      <li>שמים בתיקייה את קובץ המערכת, פותחים אותו ב-Edge או Chrome, לוחצים <span class="btn">📁 בחירת תיקיית רשת</span> ובוחרים את התיקייה (כמו בשלב 1 של העובדים).</li>
+      <li>התיקייה ריקה, ולכן מופיע מסך <b>"הקמת מערכת חדשה"</b>:</li>
+    </ol>
+    <img class="shot tiny" src="img/m01-setup.jpg" alt="הקמת מערכת חדשה">
+    <p><span class="red">1</span> שם המחלקה &nbsp; <span class="red">2</span> השם שלכם (כך תופיעו ברשימת הכניסה) &nbsp; <span class="red">3</span> התפקיד שלכם &nbsp; <span class="red">4</span> סיסמה (פעמיים) &nbsp; <span class="red">5</span> <span class="btn">הקמת המערכת</span>.</p>
+    <p>גם אתם מבקשים חופשות? סמנו ✔ <b>"אני גם חלק מצוות המחלקה"</b>.</p>
+  </div>
+</section>
+
+<section class="page mgrpart">
+  <div class="step">
+    <h3><span class="n">2</span>שומרים את קוד השחזור</h3>
+    <img class="shot small" src="img/m02-recovery.jpg" alt="קוד שחזור">
+    <p>מיד אחרי ההקמה מופיע <b>קוד שחזור</b>. הוא מופיע <u>פעם אחת בלבד</u>. לוחצים <span class="btn">הורדה כקובץ</span> או מצלמים/מעתיקים אותו, ושומרים במקום בטוח. אם תשכחו את סיסמת המנהל/ת, רק הקוד הזה יאפשר להיכנס.</p>
+  </div>
+
+  <div class="step">
+    <h3><span class="n">3</span>מכניסים את כל העובדים מסידור העבודה</h3>
+    <p>בתפריט לוחצים <b>👥 עובדים והרשאות</b>, ואז <span class="red">1</span> <span class="btn">📋 הזנת שמות מסידור העבודה</span>:</p>
+    <img class="shot small" src="img/m03-employees-empty.jpg" alt="עמוד עובדים והרשאות">
+    <p><b>שלב א׳ – מדביקים:</b> פותחים את סידור העבודה (אקסל, וורד או מייל), מסמנים את כל הטבלה (<b>Ctrl+A</b>), מעתיקים (<b>Ctrl+C</b>), ובמערכת לוחצים בתוך <span class="red">1</span> ומדביקים (<b>Ctrl+V</b>). אחר כך <span class="red">2</span> <span class="btn">זיהוי שמות ←</span>.</p>
+    <img class="shot small" src="img/m04-wiz1.jpg" alt="הדבקת סידור העבודה">
+    <div class="tip">💡 לא צריך לנקות את הסידור. המערכת מזהה לבד את השמות ומדלגת על שעות, תאריכים, ימים ומשמרות. כל שם נכנס פעם אחת.</div>
+  </div>
+</section>
+
+<section class="page mgrpart">
+  <div class="step">
+    <p><b>שלב ב׳ – בודקים וקובעים תפקיד:</b></p>
+    <img class="shot" style="max-height:100mm" src="img/m05-wiz2.jpg" alt="בדיקת שמות וקביעת תפקיד">
+    <ol class="do">
+      <li>עוברים על השמות. שם לא נכון? מתקנים אותו בתיבה. שורה שאינה עובד/ת? לוחצים 🗑.</li>
+      <li><span class="red">1</span> לכל עובד/ת כותבים <b>תפקיד</b> (אח/ות, כוח עזר, פיזיותרפיסט/ית…). אם בסידור הייתה כותרת כמו "אחיות", התפקיד כבר ממולא.</li>
+      <li><b>קיצור דרך:</b> מסמנים ✔ כמה שורות, כותבים תפקיד בתיבה "תפקיד…" למעלה ולוחצים <span class="btn">קביעה לנבחרים</span>.</li>
+      <li><span class="red">2</span> לוחצים <span class="btn g">✔ הוספת … עובדים</span>.</li>
+    </ol>
+  </div>
+
+  <div class="step">
+    <p><b>שלב ג׳ – מודיעים לעובדים:</b> מופיעה רשימה של כולם. לכולם אותה סיסמה ראשונה: <span class="pw">1234567</span>. אפשר להדפיס את הרשימה ולתלות, או לשלוח לצוות את המדריך הזה.</p>
+    <img class="shot" style="max-height:85mm" src="img/m06-creds.jpg" alt="רשימת עובדים עם סיסמה ראשונית">
+  </div>
+</section>
+
+<section class="page mgrpart">
+  <div class="step">
+    <h3><span class="n">4</span>מעקב אחרי העובדים, ואיפוס סיסמה</h3>
+    <img class="shot" src="img/m07-employees.jpg" alt="רשימת עובדים">
+    <ul>
+      <li><span class="red">2</span> <span class="status s-p">ממתין לסיסמה אישית</span> = העובד/ת עוד לא נכנס/ה בפעם הראשונה. כדאי להזכיר לו/לה, כי עד אז כל מי שיודע 1234567 יכול להיכנס בשמו/ה. אחרי הכניסה יופיע <span class="status s-a">פעיל</span>.</li>
+      <li><span class="red">1</span> עובד/ת שכח/ה סיסמה? לוחצים <span class="btn o">איפוס סיסמה</span> בשורה שלו/ה. הסיסמה חוזרת ל-1234567, והעובד/ת בוחר/ת סיסמה חדשה בכניסה.</li>
+      <li><b>עריכה</b> = שינוי שם, תפקיד או מכסת ימים, ואפשר גם לתת לעובד/ת הרשאת מנהל/ת. <b>השבתה</b> = עובד/ת שעזב/ה (ההיסטוריה נשמרת).</li>
+      <li>עובד/ת חדש/ה אחד/ת? <span class="btn g">➕ עובד/ת חדש/ה</span>.</li>
+    </ul>
+  </div>
+
+  <div class="step">
+    <h3><span class="n">5</span>מאשרים בקשות</h3>
+    <p>כשמישהו מבקש חופשה, מופיע מספר אדום ליד <span class="red">1</span> <b>✅ אישור בקשות</b> בתפריט. לוחצים עליו:</p>
+    <img class="shot" src="img/m08-approvals.jpg" alt="אישור בקשות">
+    <p><span class="red">2</span> <span class="btn g">✔ אישור</span> או <span class="red">3</span> <span class="btn r">✖ דחייה</span> (אפשר לכתוב הערה שהעובד/ת יראה/תראה). המערכת מזהירה לבד אם לעובד/ת אין מספיק ימים, או אם יותר מדי אנשים בחופשה באותו יום.</p>
+  </div>
+</section>
+
+<section class="page mgrpart">
+  <div class="step">
+    <h3><span class="n">6</span>מורידים עובד/ת מחופשה, ישר מהלוח</h3>
+    <p>ב-<b>📅 לוח חודשי</b> לוחצים על היום. ליד כל מי שבחופשה יש 3 כפתורים:</p>
+    <img class="shot small" src="img/m09-day.jpg" alt="חלון יום עם פעולות מנהל">
+    <ul>
+      <li><span class="red">1</span> <span class="btn a">✂ הסרת יום זה</span>: מוריד <b>רק את היום הזה</b> מהחופשה. שאר הימים נשארים.</li>
+      <li><span class="red">2</span> <span class="btn r">✖ ביטול כל החופשה</span>: מבטל את כל החופשה. הימים חוזרים ליתרה של העובד/ת.</li>
+      <li><span class="red">3</span> <span class="btn o">עריכה</span>: שינוי תאריכים.</li>
+    </ul>
+    <p>למטה: <span class="btn g">➕ הוספת חופשה לעובד/ת</span> רושם חופשה לעובד/ת ישירות, בלי שיבקש/תבקש.</p>
+  </div>
+
+  <div class="step">
+    <h3><span class="n">7</span>גיבוי</h3>
+    <p>המערכת <b>מגבה לבד כל יום</b>. כדי לגבות ידנית (למשל לפני שינוי גדול): <b>⚙️ הגדרות וגיבויים</b> ← <span class="red">1</span> <span class="btn">גיבוי עכשיו</span>. בעמוד הזה משנים גם את ימי העבודה, מכסת החופשה ומספר האנשים שמעליו מופיעה התראת עומס.</p>
+    <img class="shot" src="img/m10-settings.jpg" alt="הגדרות וגיבויים">
+  </div>
+</section>
+
+<!-- ===================== בעיות ===================== -->
+<section>
+  <h2>משהו לא עובד? 🛟</h2>
+  <table class="faq">
+    <tr><td>המסך ריק או הכפתורים לא עושים כלום</td><td>בודקים שפתחתם ב-<b>Edge</b> או <b>Chrome</b> ולא בדפדפן אחר. המערכת עובדת רק במחשב, לא בטלפון.</td></tr>
+    <tr><td>מופיע <b>"אישור גישה לתיקייה"</b></td><td>לוחצים על הכפתור, ואז "אפשר". זה קורה לפעמים אחרי שהמחשב הופעל מחדש.</td></tr>
+    <tr><td>למעלה כתוב <b>"לא מחובר"</b> או "אין גישה"</td><td>בודקים שהמחשב מחובר לרשת של העבודה (שאר כונני הרשת נפתחים?). אם לא עוזר, פונים למחשוב.</td></tr>
+    <tr><td>השם שלי לא ברשימת הכניסה</td><td>המנהל/ת עוד לא הוסיף/ה אתכם. פונים אליו/אליה.</td></tr>
+    <tr><td>כתוב "שם המשתמש או הסיסמה אינם נכונים"</td><td>בודקים שבחרתם את השם הנכון ושהמקלדת באנגלית/במספרים (לא בעברית). שכחתם? מבקשים מהמנהל/ת איפוס סיסמה.</td></tr>
+    <tr><td>המערכת הוציאה אותי לבד</td><td>זה תקין: אחרי 10 דקות בלי שימוש היא יוצאת לבד, לשמירה על הפרטיות. נכנסים שוב.</td></tr>
+    <tr><td>טעיתי בבקשה</td><td>אם היא ממתינה: "ביטול בקשה" ושולחים חדשה. אם כבר אושרה: "בקשת ביטול", או פונים למנהל/ת.</td></tr>
+    <tr><td>(למנהלים) שכחתי את סיסמת המנהל/ת</td><td>בחלון הכניסה לוחצים "שכחתי סיסמה" ומזינים את <b>קוד השחזור</b> ששמרתם בהקמה. אם יש מנהל/ת נוסף/ת, הוא/היא יכול/ה לאפס לכם.</td></tr>
+  </table>
+  <div class="foot">מדריך למערכת ניהול החופשות · השמות בתמונות הם לדוגמה בלבד</div>
+</section>
+
+</div></body>
+</html>
