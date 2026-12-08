@@ -36,6 +36,7 @@ import { Kit, MAT, rbox, plane, cyl, sphere, lathe, slab, canvasTex, pottedPlant
   ledger, papers, bookStack, deskLamp, officeChair, noticeBoard, wallClock, filingCabinet, crate, chest, desk, coatStand, bookcase, jar, barrel } from './props.js';
 import { tileTex, cm, latticeM } from './props-esmer.js';
 import { cutPatch } from './lba1room.js';
+import { WEDGE613 } from './wedge613.js';   // (WEDGE-613: lockers, the larder's corner and the store's stacks against their walls)
 
 export const ASYLUM_FRONT = { x: -26.5, z: -50.58, a: 0 };   // (the fort's south wall, outer face at its foot; out = +z)
 
@@ -362,7 +363,8 @@ export function dressAsylum(R, physics) {
     const A = area('dorm');
     for (const [z, c] of [[8, ['#2f7f86', '#e8b84a']], [12, ['#d8608a', '#f2e6c8']], [16, ['#3a6fb0', '#d8608a']]]) put(A, 10.5, z, 5, HALF, bunk, { cols: c, low: 0.15, l: 2.3 });   // (on the plinth)
     for (const [z, c] of [[8, ['#e8b84a', '#2f8a9a']], [16, ['#f2e6c8', '#a8382a']]]) put(A, 20.4, z, 5, -HALF, bunk, { cols: c, l: 2.1 });
-    for (let i = 0; i < 4; i++) put(A, 11.6 + i * 1.1, 5.35, 5, 0, locker, { w: 0.9, d: 0.45, h: 1.8, color: '#3f8a86', ajar: i === 2 });
+    // (WEDGE-613: the row began 0.84 m from the wall west of it, a niche he was held in (6981.4, -22.5): it begins at the wall. ?wedge613=old)
+    for (let i = 0; i < 4; i++) put(A, (WEDGE613 ? 10.62 : 11.6) + i * 1.1, 5.35, 5, 0, locker, { w: 0.9, d: 0.45, h: 1.8, color: '#3f8a86', ajar: i === 2 });
     flatRug(A, 15.5, 12.0, 5, 3.2, 2.2, rugA, 3);
     put(A, 21.1, 12.1, 5, -HALF, shrine);
     washAt(A, 15.8, 16.9, 5, 0, { w: 3.0 });
@@ -476,8 +478,11 @@ export function dressAsylum(R, physics) {
     const tb = put(A, 9.4, 25.2, 5, 0, table, { w: 1.6, d: 0.8 });
     at(A, 9.4, 25.2, tb.y + 0.78, 0, () => { const k = A.k; pot(k, -0.45, 0, 0, { r: 0.12, h: 0.14 }); plate(k, 0.1, 0, 0.1, 0, '#f2ead6', 0.12, false); jar(k, 0.45, 0, -0.15, 'jar', '#c8702a'); k.at(0.25, 0, -0.2, 0.4, () => sack(k, { s: 0.55 })); });
     for (const [x, z, ry, s] of [[13.55, 27.4, HALF, 1], [13.55, 28.3, HALF + 0.3, 0.9], [12.8, 27.8, 0.2, 0.8]]) put(A, x, z, 5, ry, sack, { s });
-    for (const [x, z] of [[2.0, 29.7], [3.0, 30.3]]) put(A, x, z, 5, 0, barrel, { r: 0.3, h: 0.82 });
-    for (const [x, z, s] of [[1.7, 28.2, 0.62], [2.7, 28.5, 0.5]]) put(A, x, z, 5, 0.25, (k) => crate(k, s));
+    // (WEDGE-613: the two barrels and two crates under the flight stood 0.2-0.75 m off the walls and each other: he was held
+    //  among them (6974.7, -1.7). They stand in the corner now: the barrels along the south wall, the crates along the west
+    //  one, each against the next. ?wedge613=old)
+    for (const [x, z] of WEDGE613 ? [[1.43, 30.57], [2.13, 30.57]] : [[2.0, 29.7], [3.0, 30.3]]) put(A, x, z, 5, 0, barrel, { r: 0.3, h: 0.82 });
+    for (const [x, z, s] of WEDGE613 ? [[1.44, 29.86, 0.62], [1.37, 29.2, 0.5]] : [[1.7, 28.2, 0.62], [2.7, 28.5, 0.5]]) put(A, x, z, 5, WEDGE613 ? 0 : 0.25, (k) => crate(k, s));
     put(A, 6.8, 29.6, 5, 0, floorLamp);
   }
   {
@@ -581,16 +586,23 @@ export function dressAsylum(R, physics) {
       const w = W(x, z), c = Math.cos(ry), sn = Math.sin(ry), dz = n > 3 ? 0.39 : 0;
       col(A, { type: 'box', x: w.x + sn * dz, z: w.z + c * dz, hw: 0.82, hd: 0.42 + dz, rot: ry, top: y + (n > 2 ? 1.42 : 0.74) });
     };
-    stack(6.5, 48.4, 0, 3, 1); stack(6.4, 52.6, 0, 4, 2); stack(4.2, 54.8, 0, 2, 3); stack(13.0, 47.2, HALF, 3, 4); stack(8.6, 55.1, 0, 3, 5);
+    // (WEDGE-613: four stacks stood 0.3-0.56 m off the stair's side and the store's walls, and the humming crate 0.2-0.65 m
+    //  off its corner: he was held behind each (6976.7, 14.8; 6984.4, 13.0; 6975.4-6976.4, 21.0; 6983.9, 20.3; 6983.8, 21.2).
+    //  Each stands against a wall now: the stair's side, the north-east corner, the south rim; the low stack against the
+    //  west wall beside the tool rack, 1.1 m clear of the south rim (against the rim, one who came off the rim's top came
+    //  down inside it); the humming crate square in the south-east corner, 0.8 m from where it stood, the story's search
+    //  spot moved with it. ?wedge613=old)
+    if (WEDGE613) { stack(6.0, 48.4, 0, 3, 1); stack(6.4, 52.6, 0, 4, 2); stack(2.03, 54.16, 0, 2, 3); stack(13.44, 46.02, HALF, 3, 4); stack(8.6, 55.44, 0, 3, 5); }
+    else { stack(6.5, 48.4, 0, 3, 1); stack(6.4, 52.6, 0, 4, 2); stack(4.2, 54.8, 0, 2, 3); stack(13.0, 47.2, HALF, 3, 4); stack(8.6, 55.1, 0, 3, 5); }
     put(A, 4.2, 44.1, 5, 0, guardPost);
     put(A, 12.9, 50.3, 1, -HALF, guardPost);
     put(A, 1.45, 53.0, 1, HALF, toolRack, { w: 1.2 });
     // the humming crate: its slats glow faintly, a shimmer rises off it (hum.setOn)
-    const hx = 13.1, hz = 54.6, hy = Y(hx, hz, 1);
-    const s = put(A, hx, hz, 1, -0.3, zcrate, { s: 0.8 });
+    const hx = WEDGE613 ? 13.47 : 13.1, hz = WEDGE613 ? 55.46 : 54.6, hry = WEDGE613 ? 0 : -0.3, hy = Y(hx, hz, 1);
+    const s = put(A, hx, hz, 1, hry, zcrate, { s: 0.8 });
     const glowG = new THREE.Group(); glowG.name = 'asylum:hum'; A.g.add(glowG);
     const gk = new Kit(glowG);
-    gk.at(s.lx, hy, s.lz, -0.3, () => {
+    gk.at(s.lx, hy, s.lz, hry, () => {
       const gm = MAT.glow('#ffd8a0', '#ff9a40', 2.2);
       for (const sz of [-1, 1]) for (const yy of [0.22, 0.4, 0.58]) { gk.add(rbox(0.68, 0.045, 0.012, 0.004), gm, 0, yy, sz * 0.405); gk.add(rbox(0.012, 0.045, 0.68, 0.004), gm, sz * 0.405, yy, 0); }
       gk.add(rbox(0.66, 0.012, 0.05, 0.004), gm, 0, 0.805, 0.12); gk.add(rbox(0.66, 0.012, 0.05, 0.004), gm, 0, 0.805, -0.14);
@@ -645,7 +657,8 @@ export function dressAsylum(R, physics) {
   const reg = R.searches.find((s) => s.id === 'asylum_register');
   R.asylumHostel = {
     spots: {
-      hiddenCrate: spot(12.3, 54.0, 1.3, 1), veskDesk: spot(40.0, 25.0, 1.3), plaque: spot(12.9, 41.4, 1.2),
+      hiddenCrate: WEDGE613 ? spot(12.67, 54.86, 1.3, 1) : spot(12.3, 54.0, 1.3, 1),   // (WEDGE-613: moved with the humming crate)
+       veskDesk: spot(40.0, 25.0, 1.3), plaque: spot(12.9, 41.4, 1.2),
       register: reg ? { x: reg.x, z: reg.z, r: reg.r } : null, cellPlaque: spot(55.5, 54.4, 1.0, 3),
     },
     veskOffice: { door }, store: storeState, hum, groups,

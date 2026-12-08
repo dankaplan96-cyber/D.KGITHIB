@@ -32,6 +32,7 @@ import { D73, HACIENDA } from './desert73.js';   // (DESERT-73, ?desert73=new: t
 import { E613, EB } from './esmer202.js';   // (ESMER-613, ?esmer613=old: the yard's south wall whole)
 import { rng, smoothstep } from '../engine/math.js';
 import { SWEEP318, alt, FACE, parapetWalls } from '../engine/sweep318.js';
+import { WEDGE613 } from './wedge613.js';   // (WEDGE-613: the bar's crates against its north wall)
 import { WEDGE612 } from './wedge612.js';   // (WEDGE-612: the yard's crate square against the cart)
 import { geo613, mat613 } from './props613.js';   // (PROPS-613: ORDER-130's jars, barrels, sacks and troughs; ?props130=old: the code-built ones)
 
@@ -584,7 +585,12 @@ export function buildOldPlaces(C) {
     { const g = bar.gy + Hb.h; B.add(bbox(1.1, 0.3, 1.1, 0.03, 1), M.stone, 51.0, g + 0.2, -115.6); B.add(bbox(0.95, 0.08, 0.95, 0, 0.6), M.plank, 51.0, g + 0.38, -115.6, 0, 0.12, 0); }
     // twelve years: the bar's crates by its north wall (body 39), a cart's load by the east path (body 36), jars under the
     // yard walls, the guest house's ground-floor window boarded
-    crate(51.4, -123.0, 0.2); crate(52.3, -123.1, 0.5, 0.7); crate(56.4, -115.6, 0.3); crate(56.5, -114.7, 0.3, 0.7);
+    // (WEDGE-613: the two crates stood 0.6 m off the bar's north wall, turned, the first 0.5 m from the yard wall's end: he
+    //  was held between them (3450.8-3451.5, -122.2). They stand square against the bar's wall now, the first against the
+    //  yard wall's end, the second against the first. ?wedge613=old)
+    if (WEDGE613) { const n = Hb.z - Hb.d / 2; crate(Y.x1 + 0.35, n - 0.4, 0); crate(Y.x1 + 1.1, n - 0.35, 0, 0.7); }
+    else { crate(51.4, -123.0, 0.2); crate(52.3, -123.1, 0.5, 0.7); }
+    crate(56.4, -115.6, 0.3); crate(56.5, -114.7, 0.3, 0.7);
     for (const [x, z, c] of [[44.6, -121.4, '#c86a3a'], [45.4, -121.5, '#d8a050'], [48.8, -115.9, '#a85030'], [49.6, -116.0, '#c86a3a']]) jar(x, z, c, 0.9);
     { const [x, z] = [Hg.x + 1.8, Hg.z + Hg.d / 2 + 0.2], g = guest.gy; for (const t of [-0.22, 0.22]) B.add(bbox(1.0, 0.12, 0.06, 0, 0.6), M.plank, x, g + 2.0 + t, z, 0, 0, t * 0.7); }
     for (const [x, z, ry] of [[36.5, -125.0, 0], [55.2, -112.6, 0]]) hornedPillar(x, z, ry, 4.25);

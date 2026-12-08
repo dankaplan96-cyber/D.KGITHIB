@@ -54,7 +54,10 @@
 //            opening's lines come again and play ends in this chapter. No opening scene: (b) is not asked.
 //            Same page (no reload): memory a reload would clear can replay lines by itself (seen under
 //            ?gen323=old in chapters 2 and 14), so the save's content decides; the replay after a real page reload is
-//            tests/stuck218.mjs's (chapter 14). Run last in each chapter; the chapter is loaded again after it
+//            tests/stuck218.mjs's (chapter 14). Run last in each chapter; the chapter is loaded again after it.
+//            GUARD16-613: the scene under way in memory (a card's per-frame function, an open talk, a fade) is put
+//            away before each load here, as a reload does (__fgFresh below); (b) starts from play and judges the
+//            opening by what nextChapter itself started (docs/lba-maturity/GUARD16-613.md)
 //
 // Isolation: EPICK and STUCK put him about with the story kept still; after every check the game must be in play, in
 // the same room and chapter, with no fade under way, and he is put back where he stood; otherwise the check is noted
@@ -153,9 +156,30 @@ async function loadChapter(c) {
   }
   if (FRESH) { await open(page, '?nocine' + (process.env.FG_QUERY || '')); await page.addScriptTag({ path: path.join(HERE, 'lib/stucksweep.js') }); await page.addScriptTag({ path: path.join(HERE, 'lib/bankface.js') }); await kits613(); }
   loadedAny = true;
+  await ev(() => {
+    // GUARD16-613: what a page reload clears and a load in the same page keeps. Every load in the game is behind a
+    // reload (main.js reloadInto: Load in the pause menu, Save & Quit, Retry, a lost context; the title is only ever a
+    // fresh page), so the game puts none of this away in startContinue; this suite loads in ONE page, and puts it away
+    // itself before each load: the per-frame function of a scene under way (a chapter card's hold, story/index.js
+    // holdForCard), a talk left open with its ending, a fade and what its middle would do, and the scene's state. Left
+    // in place, chapter 11's card function (saved and loaded over in (b) below, the fade of chapter 10's own end still
+    // in flight: its middle began chapter 11 a second time, which took the card's function for a scene of its own and
+    // never ran it again) stood in game.cutscene through every later load, and chapter 16's (b) read it as an opening
+    window.__fgFresh = () => {
+      const G = game, D = G.hud?.dialog, f = document.querySelector('#fade');
+      // (and the scene tracker first, as applySave does: a load that builds its areas runs frames before it, and the
+      //  tracker, seeing its scene's state gone, would end it with the autosave it deferred, over the save to be loaded)
+      G.scene323?.reset();
+      G.cutscene = null; G.cutLive = null;
+      if (G.trans) { G.trans = null; if (f) { f.style.opacity = ''; f.style.transition = ''; } }
+      if (D?.el && !D.el.classList.contains('hidden')) { D.done = null; D.el.classList.add('hidden'); G.audio?.babble?.stop?.(); G.speaker = null; G.audio?.duck?.(false); }
+      if (G.state === 'cutscene' || G.state === 'dialog') G.state = 'loading';   // (as the page stands when its boot loads a save)
+    };
+  });
   return ev(async () => {
     const G = game;
     if (G.state !== 'title' && G.screen !== 'title') { /* in play: the save is loaded over it, as Continue does at the title */ }
+    window.__fgFresh();
     G.testFreeze = false; G.startContinue();
     const t0 = performance.now();
     let areasMs = null;
@@ -493,20 +517,32 @@ const cOpen = () => ev(async () => {
     // (a scene the loaded chapter starts a frame later (chapter 16's fixture resumes its fight on the first frame of play,
     //  chapter3.js resumeFight) is played out first: whether that frame came before this check or inside it depended on
     //  the chapters run before on the page, and inside it the fight's lines were taken for the opening, unmarked)
-    for (let k = 0; k < 200; k++) { G.step(0.05); if (G.state === 'dialog') P.settle(); if (G.state === 'play' && !G.trans && !G.cutscene && !G.cine && !G.scene323?.live && !S.cur?.resumeFight && k > 10) break; }
+    // (GUARD16-613: by the state: a per-frame function a story leaves on in play (a guide walking beside him) runs only
+    //  in the cutscene state and is play, scene323.js over(); waited for, this loop played 10 s of chapter 16's fight)
+    for (let k = 0; k < 200; k++) { G.step(0.05); if (G.state === 'dialog') P.settle(); if (G.state === 'play' && !G.trans && !G.cine && !G.scene323?.live && !S.cur?.resumeFight && k > 10) break; }
+    const trans0 = G.trans;
     G.flags.chapter = j; G.flags.chapterKey = S.chapters[j].key;
     G.step(0.05);
+    // (GUARD16-613: the chapter before, its flags all done, starts its own end in that frame (chapter 10's update: a fade
+    //  with nextChapter at its middle). nextChapter is called here in its place: that fade is put away, or its middle,
+    //  0.35 s on, starts the chapter a second time, at the edge of the 0.3 s stepped below)
+    if (G.trans && G.trans !== trans0) { G.trans = null; const f = document.querySelector('#fade'); if (f) { f.style.opacity = ''; f.style.transition = ''; } }
+    const cut0 = G.cutscene, cine0 = G.cine;
     const pre = { live: !!G.scene323?.live, why: G.scene323?.why || '', state: G.state, trans: !!G.trans, cutscene: !!G.cutscene, cine: !!G.cine, log: (G.scene323?.log || []).slice(-3) };
+    // (the check starts from play: anything else is this suite's own leftover, said as such, not judged as an opening)
+    if (G.state !== 'play') return { notPlay: pre, prev: S.chapters[j].key };
     // (an opening: what nextChapter leaves under way as it returns: its lines held for the card, a cutscene or a film
     //  begin() started; a scene a later frame starts (chapter 16's fixture resumes its fight there) is (a)'s case)
+    // (GUARD16-613: what nextChapter ITSELF started: a function or a film that stood there before it is not its opening)
     S.nextChapter();
-    const opening = G.state !== 'play' || !!G.cutscene || !!G.cine;
+    const opening = G.state !== 'play' || (!!G.cutscene && G.cutscene !== cut0) || (!!G.cine && G.cine !== cine0);
     G.step(0.3);
     if (!opening) return { opening, prev: S.chapters[j].key };
     G.save(false);
     const raw = JSON.parse(localStorage.getItem('lba3_save_v1'));
     const saved = { key: raw.flags.chapterKey, mark: !!raw.flags.gen323_open };
     said.length = 0;
+    window.__fgFresh();   // (GUARD16-613: as a reload leaves the page: the opening under way is in the save, not in memory)
     G.testFreeze = false; G.startContinue();
     const t0 = performance.now();
     while ((G._loadingAreas || G.state !== 'play') && performance.now() - t0 < 300000) await new Promise((r) => setTimeout(r, 200));
@@ -616,8 +652,8 @@ for (const c of CH.filter((c) => WANT.includes(c.n))) {
       const o = await cOpen();
       // (the save holds the chapter before, marked: a load starts the chapter again, whatever memory a reload clears;
       //  then, in this page, the opening played again and play back in this chapter)
-      const replay = o.na || !o.opening || (o.saved.key === o.prev && o.saved.mark && o.said > 0 && o.key === c.key && o.state === 'play' && !o.live);
-      const info = { trigger: t, opening: o.na || (!o.opening ? 'no opening scene (prev ' + o.prev + ')' : o) };
+      const replay = !o.notPlay && (o.na || !o.opening || (o.saved.key === o.prev && o.saved.mark && o.said > 0 && o.key === c.key && o.state === 'play' && !o.live));
+      const info = { trigger: t, opening: o.na || (o.notPlay ? { 'not in play before the chapter start (the suite\'s own leftover)': o.notPlay } : !o.opening ? 'no opening scene (prev ' + o.prev + ')' : o) };
       row(c, 'SCENE', trig && replay ? 'PASS' : 'FAIL', info);
     } catch (e) { row(c, 'SCENE', 'FAIL', 'error: ' + String(e.message || e).slice(0, 300)); }
     try { await loadChapter(c); } catch { await boot(); loadedAny = false; }

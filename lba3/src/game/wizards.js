@@ -23,6 +23,7 @@ import { RoomBuilder, glowSprite } from './interiors.js';
 import { MAT, rbox, plane, cyl, sphere, lathe, canvasTex, table, bench, jar, plate, candle, rug, railing, barrel, M, TEX, Kit } from './props.js';
 import { DESERT } from './desert.js';
 import { SCHOOL_SITE, SCHOOL_DOOR } from './desertold.js';
+import { WEDGE613 } from './wedge613.js';   // (WEDGE-613: the hearth's back stone is solid)
 
 // (the School's face stands at the original's place on Desert Island, WORLD-80 step 3: desertold.js builds it with the
 //  island; its door's spot is known before the island is built, so the story's door list has it from the start)
@@ -120,7 +121,11 @@ function buildTentRoom(scene, physics) {
   const fire = B.light('#ff9a4a', 3, 4, 1.5, 0.8, BZ + 1.3);
   const sparkle = glowSprite('#bff8ff', 0.9, 0.6); B.group.add(sparkle);
   sparkle.position.set(1.5, 1.9, BZ + 1.3);
-  B.ccol(1.5, BZ + 1.3, 0.75, 1.6);
+  // (WEDGE-613: the stone at the hearth's back had no collider: from the platform he walked through it into the 0.55 m
+  //  between the cauldron and the wall and was held there (5401.6, -4.6); and the cauldron's brew could be jumped onto
+  //  and stepped off behind. The stone is solid now and the cauldron is never stood on. ?wedge613=old)
+  B.ccol(1.5, BZ + 1.3, 0.75, 1.6, WEDGE613 ? { noStand: true } : {});
+  if (WEDGE613) B.col(1.5, BZ + 0.3, 1.5, 0.3, 1.0, { block: true });
   R.updaters.push((dt, t) => { sparkle.material.opacity = 0.4 + Math.sin(t * 3) * 0.2; sparkle.position.y = 1.85 + Math.sin(t * 1.7) * 0.12; if (fire) fire.intensity = 2.6 + Math.sin(t * 9) * 0.4 + Math.sin(t * 13) * 0.3; });
   // the long table of bottles and bowls, benches either side
   B.put(0.4, 1.0, 0.05, (kk) => { table(kk, { w: 3.2, d: 1.15, pal: 'dark' }); return { hw: 1.6, hd: 0.58, top: 0.8 }; });
