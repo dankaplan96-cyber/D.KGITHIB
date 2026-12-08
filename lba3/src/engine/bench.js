@@ -17,6 +17,7 @@ import { gpuVariants } from './benchgpu.js';
 import { poolSize } from './lightpool.js';
 import { presetKey } from './low613.js';   // (LOW-613: the menu's Low's own rows)
 import { MW } from './drawcull.js';
+import { setLodDetail } from '../game/kit.js';
 const WARM = 1.5, MEASURE = 6;
 // PERF-BATTERY-2: "as played": every route again with the automatic resolution ON, as the game runs it in play (the
 // fixed runs above keep it off, for comparison between machines and builds). Each preset's played routes run in a row
@@ -88,6 +89,10 @@ function variants613(G) {
   const C = G.shadowCache;
   return [
     { id: 'shadow slices as before (?perf613shadow=old)', apply() { this._s = C?.spread613; if (C) C.spread613 = false; }, undo() { if (C) C.spread613 = this._s; } },
+    // (the laptop, 8.12: Balanced's street 18.3 ms of GPU against Medium's 12.6 — which of Balanced's extras holds it? Each
+    //  of these puts one of them at Medium's value for its 4 s; the preset is put back after)
+    { id: "shadow map as Medium's (1024 over 36 m)", apply() { G.env.setShadowQuality('medium'); }, undo() { G.env.setShadowQuality(presetKey(G.settings.quality)); } },
+    { id: "trees and grass as Medium's", apply() { setLodDetail('medium'); }, undo() { setLodDetail(presetKey(G.settings.quality)); } },
   ];
 }
 export class Bench {
@@ -462,8 +467,9 @@ export class Bench {
   // once a game is in play (perf613run.js), or game.bench.run613() by hand. The report opens with one screen's table.
   run613(opts = {}) {
     const q = opts.quality || 'balanced';
-    const AB = ['edges in output, no MSAA', 'res x0.9 sharpened', 'shadow map kept', 'no shadows', 'shadow cache off', 'shadow slices as before (?perf613shadow=old)', 'no lamps', 'draw batches off'];
+    const AB = ['edges in output, no MSAA', 'res x0.9 sharpened', 'shadow map kept', 'no shadows', 'shadow cache off', 'shadow slices as before (?perf613shadow=old)', "shadow map as Medium's (1024 over 36 m)", "trees and grass as Medium's", 'no lamps', 'draw batches off'];
     const extra = [...AB.map((v) => ({ q, r: 'street', v })), ...['edges in output, no MSAA', 'shadow map kept', 'no lamps'].map((v) => ({ q, r: 'zstreet', v }))];
+    if (q === 'balanced') extra.push({ q: 'medium', r: 'street', v: 'as is' });   // (the street at Medium, for reference: the laptop held 55 fps there)
     return this.run([q], { routes: ['street', 'sweep', 'interior', 'combat', 'transition', 'arrival', 'hamalayi', 'zstreet'], played: false, breakdown: false, camera: 'follow', extra, report613: true, ...opts });
   }
   report613(results, camMode) {
@@ -473,9 +479,9 @@ export class Bench {
     L.push(`GPU: ${G.perf.gpu}`);
     L.push(`window ${innerWidth}x${innerHeight} · devicePixelRatio ${devicePixelRatio} · display ${ref ? (1000 / ref).toFixed(1) + ' Hz' : '?'} · power: ${G.power ? G.power.describe() : '?'} · camera ${camMode} · GPU timer ${G.perf.gpuTimer ? 'yes' : 'no'}`);
     const c = results[0]?.cfg; if (c) L.push(`preset ${results[0].q}: pixel ratio ${c.pr} · MSAA ${c.msaa}x · shadows ${c.shadows ? c.shadowMap + ' px' : 'off'} · bloom ${c.bloom ? 'on' : 'off'} · lamps ${c.lamps}`);
-    const head = 'route / change                               fps    avg    p95    p99  worst1%    max  late  >33ms  GPU p50/p95  CPU p50/p95  calls(shadow)  tris';
-    const row = (x) => { const s = x.s, P = x.pacing; if (!s || !P) return `${(x.v ? '  ' + x.id + ' · ' + x.v : x.id).slice(0, 42).padEnd(42)} no frames`;
-      return `${(x.v ? '  ' + x.id + ' · ' + x.v : x.id).slice(0, 42).padEnd(42)} ${pad(s.fps, 5)} ${pad(P.mean, 6)} ${pad(s.frameMs.p95, 6)} ${pad(s.frameMs.p99, 6)} ${pad(P.low1, 8)} ${pad(s.frameMs.max, 6)} ${pad(P.late, 5)} ${pad(P.over33, 6)}  ${pad(s.gpuMs ? s.gpuMs.p50 + '/' + s.gpuMs.p95 : 'n/a', 11)}  ${pad(s.pace ? s.pace.work + '/' + P.work95 : '', 11)}  ${pad(s.calls + '(' + s.shadowCalls + ')', 13)}  ${pad(Math.round(s.tris / 1000) + 'k', 5)}`; };
+    const head = 'route / change                                                   fps    avg    p95    p99  worst1%    max  late  >33ms  GPU p50/p95  CPU p50/p95  calls(shadow)  tris';
+    const row = (x) => { const s = x.s, P = x.pacing; if (!s || !P) return `${(x.v ? '  ' + x.id + ' · ' + (x.v === 'as is' ? 'at ' + x.q : x.v) : x.id).slice(0, 62).padEnd(62)} no frames`;
+      return `${(x.v ? '  ' + x.id + ' · ' + (x.v === 'as is' ? 'at ' + x.q : x.v) : x.id).slice(0, 62).padEnd(62)} ${pad(s.fps, 5)} ${pad(P.mean, 6)} ${pad(s.frameMs.p95, 6)} ${pad(s.frameMs.p99, 6)} ${pad(P.low1, 8)} ${pad(s.frameMs.max, 6)} ${pad(P.late, 5)} ${pad(P.over33, 6)}  ${pad(s.gpuMs ? s.gpuMs.p50 + '/' + s.gpuMs.p95 : 'n/a', 11)}  ${pad(s.pace ? s.pace.work + '/' + P.work95 : '', 11)}  ${pad(s.calls + '(' + s.shadowCalls + ')', 13)}  ${pad(Math.round(s.tris / 1000) + 'k', 5)}`; };
     L.push('', `frame times in ms; "late" = frames that missed a refresh (over 16.7 ms by a whole refresh) of ~${results[0]?.pacing?.n ?? '?'}; "worst1%" = the mean of the slowest 1 %`, head);
     for (const x of results.filter((r) => !r.v)) L.push(row(x));
     const ab = results.filter((r) => r.v);
