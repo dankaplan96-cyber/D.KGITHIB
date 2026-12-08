@@ -20,3 +20,5 @@ captures/well-71/*.png
 captures/well-71/shots.json
 captures/lamp-252/raw/
 captures/peoples-512/raw/
+# CLUTTER-613: the single pictures a sheet is made of (tests/clutter613.mjs)
+captures/clutter613/*/tiles/
