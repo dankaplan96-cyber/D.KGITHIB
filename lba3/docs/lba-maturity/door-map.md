@@ -1,7 +1,7 @@
 # Door map
 
 <!-- generated: tests/door-map.mjs -->
-Generated 2026-12-08 by `SERVE=1 node tests/door-map.mjs` from the running game: 166 rooms and areas in the registry (`regions.js`), 95 outdoor doors, 182 exits. Doors are read with a new game's flags at each chapter (a door that a flag opens inside a chapter shows only if that chapter offers it from its start); exits are read with every chapter's rooms in. Sealed doors that only speak are in `DEADENDS-613.md`. Automated runtime only (SwiftShader).
+Generated 2026-12-08 by `SERVE=1 node tests/door-map.mjs` from the running game: 167 rooms and areas in the registry (`regions.js`), 95 outdoor doors, 183 exits. Doors are read with a new game's flags at each chapter (a door that a flag opens inside a chapter shows only if that chapter offers it from its start); exits are read with every chapter's rooms in. Sealed doors that only speak are in `DEADENDS-613.md`. Automated runtime only (SwiftShader).
 
 ## Outdoor doors (area, x, z → room; the chapters that offer it)
 
@@ -277,6 +277,7 @@ Generated 2026-12-08 by `SERVE=1 node tests/door-map.mjs` from the running game:
 | p68_library (p68) | 5900 | -2395.2 | room `p68` |
 | p68_lock (p68) | 6000 | -2397.2 | room `p68` |
 | p68_embassy (p68) | 6100 | -2395.7 | room `p68` |
+| p68_hq (p68) | 6200 | -2397.2 | room `p68` |
 | otrbar | 8990.5 | 5.9 | room `isle_otringal` (`otrbar-out`) |
 | otrhotel | 9389.5 | 5.2 | room `isle_otringal` (`otrhotel-out`) |
 | celtemple | 9591.5 | 4.4 | room `isle_celebration` (`celtemple-out`) |
@@ -294,7 +295,7 @@ Generated 2026-12-08 by `SERVE=1 node tests/door-map.mjs` from the running game:
 
 Reached another way: a door that a flag opens inside its chapter, a lift, a hatch, a scene, or a door table keyed by a constant (the Zeelich street homes, `ih_hall`, `dome209in`). Read in source 8.12.2026: each of the 37 listed then has a door or a scene that enters it; a new name here is to be checked by hand.
 
-`well`, `office`, `projoffice`, `control`, `workshop`, `lighttop`, `c3shaft`, `c3deep`, `c3gallery`, `c3sendell`, `c3core`, `condA`, `condB`, `buhall`, `obsv`, `upper`, `council`, `archive`, `valves`, `arena`, `sewerglobe`, `nbrhouse`, `pumproom`, `zcell`, `zh_pelleck`, `zh_nara`, `zh_oku`, `zh_bakery`, `ih_hall`, `ham_hall`, `bl_cradles`, `bl_house`, `dome209in`, `kc_tunnel`, `kc_pump`, `kc_goats`, `kc_mill`
+`well`, `office`, `projoffice`, `control`, `workshop`, `lighttop`, `c3shaft`, `c3deep`, `c3gallery`, `c3sendell`, `c3core`, `condA`, `condB`, `buhall`, `obsv`, `upper`, `council`, `archive`, `valves`, `arena`, `sewerglobe`, `nbrhouse`, `pumproom`, `zcell`, `zh_pelleck`, `zh_nara`, `zh_oku`, `zh_bakery`, `ih_hall`, `ham_hall`, `bl_cradles`, `bl_house`, `p68_hq`, `dome209in`, `kc_tunnel`, `kc_pump`, `kc_goats`, `kc_mill`
 
 ## Rooms with no exit of their own
 

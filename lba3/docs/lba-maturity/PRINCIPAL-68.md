@@ -83,6 +83,8 @@ island is reviewed. **Which chapter opens it is the story's decision.**
   scale; the buildings keep their sizes. The old town gains houses (each kept only where it clears the paths, the
   others, the tavern and the shop) and more open ground between the quarters. Still one lazy group.
 - **FunFrock's headquarters stays shut.** Who holds the key stays open.
+  (Since HQ-613, 8.12: late in the story Brannoc makes the key, the gate opens on one small guardroom and Tull is
+  relieved: [HQ-613.md](HQ-613.md). `?hq613=old` keeps it shut.)
 - **The locksmith** (Brannoc) has a shop in the old town, with a door, a counter, a wall of keys and a workbench. He made
   the gate's lock and will not make its key "until someone tells me what's behind it".
 - **The old guard** (Corporal Tull) is one of FunFrock's troopers still keeping the gate twelve years on. He stands
