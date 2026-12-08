@@ -332,4 +332,10 @@ Object.assign(STR.en, {
   // ---- journal
   zl_j_oven: 'Mother Snuff bakes in Zeelich\'s old watch house, on the Project\'s heat. Her oven is cold: something sits on its flue.',
   zl_j_paid: 'Snuff paid me five kashes. The street has bread again.',
+  // ---- DEADENDS67 (zeelich29.js DOOR67): the five #29 buildings' shut doors, Twinsen reading each plate
+  zd67_north: "NEXT DOOR, says the plate. The loaf means Snuff's bakehouse. This door stays shut.",
+  zd67_tower: 'STORES. A padlock the size of my fist. Not my business.',
+  zd67_hall: 'CLOSED TODAY. And the cup on the sign promised tea.',
+  zd67_mid: "NO CALLERS. Fair enough. I won't call.",
+  zd67_south: "Tuppa's house. Locked. She's out by her washing line most days.",
 });

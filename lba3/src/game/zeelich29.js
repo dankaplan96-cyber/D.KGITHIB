@@ -36,9 +36,45 @@ import { liftClear } from './zlift.js';
 import { POLE512_OLD } from './signface512.js';   // (POLE-512: the awnings' struts end under the cloth)
 import { cut203 } from './clutter203.js';   // (CLUTTER-203's second pass, the user 30.11: the plaza's two bench bins)
 import { geo613, piece613, mat613 } from './props613.js';   // (PROPS-613: ORDER-135's blade sign; ?props135=old: the square board)
+import { DOORS613, quiet613 } from './doors613.js';   // (DEADENDS67: the five buildings' shut doors answer E)
 
 const Q = typeof location !== 'undefined' ? location.search : '';
 export const Z29 = { on: !/[?&]zeelich29=old\b/.test(Q) };   // (the user's pick 27.11: on by default; `?zeelich29=old` the street before)
+// DEADENDS67 (docs/lba-maturity/DEADENDS-613.md C6, the user's pick 8.12 "Locked door with sign"): each of the five
+// buildings' paved forecourt led up to a blank wall. Now the forecourt's wall (the building's back: the fronts face away
+// from the street) has a shut door in its middle where its one ground window was (props-esmer.js doorSide 'back'), a
+// stone step before it, a small painted plate beside it at eye height (its word below), the window's striped awning over
+// the door where it fits under the frieze, and an E prompt with one line from Twinsen (doors613.js quiet613, the line's
+// key in text/zeelife.js). The tower's jars stand 0.85 m further east, off the door's step. Data and drawing only: no
+// flag, no room. Under ?doors613=old (no marks anywhere) the doors are not drawn either. ?zdoors613=old: as before
+export const ZDOORS = typeof location === 'undefined' || (!/[?&]zdoors613=old\b/.test(location.search) && DOORS613);
+// what each door says: the plate's word, Twinsen's line (fits what the street already says: the north house's loaf
+// sign, the tower's fish, the hall's cup; the small domed house is Tuppa's, ZEELICH-29.md §8)
+const DOOR67 = {
+  'z29-north': { word: 'NEXT DOOR', key: 'zd67_north' },   // (Brask: shuttle people ask for the bakery, he points at the loaf)
+  'z29-tower': { word: 'STORES', key: 'zd67_tower' },
+  'z29-hall': { word: 'CLOSED TODAY', key: 'zd67_hall' },   // (Brask: "a cup for the hall. Tea, mostly")
+  'z29-mid': { word: 'NO CALLERS', key: 'zd67_mid' },
+  'z29-south': { word: 'TUPPA', key: 'zd67_south' },
+};
+const WORDS67 = Object.values(DOOR67).map((d) => d.word);
+// the plates' words: one small atlas, a row each, cream letters on teal (the street's trim) in a gold rim
+const plate67Tex = () => ctex('z29plates67', 256, 64 * WORDS67.length, (x, W, H) => {
+  const rh = H / WORDS67.length;
+  WORDS67.forEach((w, i) => {
+    const y = i * rh;
+    x.fillStyle = '#2f7a84'; x.fillRect(0, y, W, rh);
+    x.strokeStyle = '#e8b84a'; x.lineWidth = 5; x.strokeRect(5, y + 5, W - 10, rh - 10);
+    let size = 34; x.font = `bold ${size}px sans-serif`;
+    while (x.measureText(w).width > W - 34 && size > 14) { size--; x.font = `bold ${size}px sans-serif`; }
+    x.fillStyle = '#f4eee0'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(w, W / 2, y + rh / 2 + 1);
+  });
+}, false);
+const plate67Geo = (i, w, h) => cached('z29plate67_' + i + '_' + w, () => {
+  const g = new THREE.PlaneGeometry(w, h), uv = g.attributes.uv, v0 = 1 - (i + 1) / WORDS67.length, v1 = 1 - i / WORDS67.length;
+  for (let k = 0; k < uv.count; k++) uv.setY(k, uv.getY(k) > 0.5 ? v1 - 0.004 : v0 + 0.004);
+  return g;
+});
 
 // ---- the new buildings (island-local; ry: the way the front faces, +z of its frame; the fronts face away from the street)
 const BUILDINGS = [
@@ -107,6 +143,7 @@ export function buildZeelich29(ctx) {
   let B = { add: (geo, mat, ...a) => { tally(geo, mat); return ctx.B.add(geo, mat, ...a); }, addM: (geo, mat, m) => { tally(geo, mat); return ctx.B.addM(geo, mat, m); } };
   function tally(geo, mat) { const n = (geo.index ? geo.index.count : geo.attributes.position.count) / 3; (cost[kind] ||= { tris: 0, parts: 0 }); cost[kind].tris += n; cost[kind].parts++; mats.add(mat); }
   const placed = [], skipped = [], cut = [];
+  let plateM = null; const doorOf = {};   // (DEADENDS67: the plates' one material; each door's size and the plinth under it)
   const doors = (ctx.doors || []).map(([x, z]) => [x, z]);
   // ---------------------------------------------------------------- where a piece may stand
   const blockers = (x, z, rad) => {
@@ -162,9 +199,10 @@ export function buildZeelich29(ctx) {
       const w = fpWhy(b.x, b.z, b.ry, b.w / 2 + 0.25, b.d / 2 + 0.25, { lane: 4.6, stop: 1.0, door: 2.4 });
       if (w) { skipped.push(`${b.id} (${b.x}, ${b.z}): ${w}`); continue; }
       const P = new Place(B, b.x, Y0, b.z, b.ry);
-      esmerBuilding(P, { w: b.w, d: b.d, h: b.h, wallH: b.wallH, wall: tm('plasterWall', { color: b.wall }), domeM: capM(b.dome), trim: b.trim, accent: '#e8b84a', seed: b.seed,
-        door: false, domed: b.domed, balconyP: b.balconyP, bury: 0.35, fit: { region: 'zeelich', name: b.id, ox, oz } });
+      const eb = esmerBuilding(P, { w: b.w, d: b.d, h: b.h, wallH: b.wallH, wall: tm('plasterWall', { color: b.wall }), domeM: capM(b.dome), trim: b.trim, accent: '#e8b84a', seed: b.seed,
+        door: ZDOORS && !!DOOR67[b.id], ...(ZDOORS && DOOR67[b.id] ? { doorSide: 'back' } : {}), domed: b.domed, balconyP: b.balconyP, bury: 0.35, fit: { region: 'zeelich', name: b.id, ox, oz } });
       col({ type: 'box', x: b.x, z: b.z, hw: b.w / 2 - 0.02, hd: b.d / 2 - 0.02, rot: b.ry, top: Y0 + b.h, noStand: true });
+      if (ZDOORS && eb?.door) shut67(P, b, eb);
       const c = Math.cos(b.ry), s = Math.sin(b.ry), hw = b.w / 2, hd = b.d / 2;
       const ex = Math.abs(c) * hw + Math.abs(s) * hd, ez = Math.abs(s) * hw + Math.abs(c) * hd;
       FOOT.push([b.x - ex - 0.6, b.z - ez - 0.6, b.x + ex + 0.6, b.z + ez + 0.6]);
@@ -173,6 +211,25 @@ export function buildZeelich29(ctx) {
   } finally { setLook(null); }
   const built = new Set(placed.map((p) => p.name));
   kind = 'building goods';
+  // DEADENDS67: before the forecourt's door, a stone step (the sill stands on the plinth, base m up); beside it, the plate;
+  // the E mark half a metre out on the court (island-local → world for quiet613)
+  function shut67(P, b, eb) {
+    const D = eb.door, dd = DOOR67[b.id], i = Object.keys(DOOR67).indexOf(b.id), base = eb.base, back = b.d / 2, kk = kind; kind = 'doors';
+    const sw = D.w + 0.6, sd = 0.34;
+    P.add(cached('z29step67_' + sw.toFixed(2), () => bbox(sw, 0.21, sd, 0.03, 1.8)), EM.stone(), 0, 0.085, -(back + sd / 2));
+    const [sx, sz] = P.pt(0, -(back + sd / 2));
+    col({ type: 'box', x: sx, z: sz, hw: sw / 2, hd: sd / 2, rot: b.ry, top: Y0 + 0.19 });
+    // the plate on the wall east of the door (world +x: local -x for a building turned round), its back on the battered wall
+    const pw = 0.6, ph = 0.22, py = 1.17, side = Math.round(Math.cos(b.ry)), lx = side * (D.w / 2 + (D.alfiz ? 0.41 : 0.2) + 0.12 + pw / 2);
+    const wz = D.z + py * D.lean;   // (the wall's face at the plate's height: it leans in)
+    P.add(cached('z29plateboard67', () => bbox(pw + 0.06, ph + 0.06, 0.04, 0.01, 1)), EM.wood(), lx, base + py, wz - 0.02);
+    P.add(plate67Geo(i, pw, ph), (plateM ||= cm(plate67Tex(), { rough: 0.7 })), lx, base + py, wz - 0.041, 0, Math.PI);
+    doorOf[b.id] = { base, D };
+    const [qx, qz] = P.pt(0, -(back + 0.5));
+    quiet613(R, b.id, qx + ox, qz + oz, Y0, { key: dd.key, hero: true });
+    (R.zdoors67 ||= []).push({ id: b.id, word: dd.word, key: dd.key, at: { x: qx + ox, z: qz + oz, y: Y0 }, face: b.ry + Math.PI, alfiz: D.alfiz, w: D.w, h: D.h, balcony: eb.balcony });
+    kind = kk;
+  }
   // a cage lantern at each new building's street corner, goods along its street side (island-local)
   const streetSide = (b) => (b.z < 0 ? 1 : -1);   // (toward the street: +z for a north-side building)
   for (const b of BUILDINGS) {
@@ -181,7 +238,7 @@ export function buildZeelich29(ctx) {
     prop(b.id + ' lantern', b.x - b.w / 2 + 0.2, sz, ry, 0.45, (P) => cageLamp(P, { h: 2.5 }));
     // (crate stacks were tried here: 0.9k triangles a crate — their bevelled battens — 11k for two stacks, over the budget)
     if (b.id === 'z29-hall') prop(b.id + ' barrels', b.x + b.w / 2 - 0.9, sz, ry, 0.8, (P) => { barrel(P, { lx: -0.35 }); barrel(P, { lx: 0.38, lz: 0.2, color: '#9a6a48' }); });
-    if (b.id === 'z29-tower') prop(b.id + ' jars', b.x + 0.9, sz - streetSide(b) * 0.1, ry, 0.75, (P) => jars(P, { n: 4, seed: 7 }));
+    if (b.id === 'z29-tower') prop(b.id + ' jars', b.x + (doorOf[b.id] ? 1.75 : 0.9), sz - streetSide(b) * 0.1, ry, 0.75, (P) => jars(P, { n: 4, seed: 7 }));   // (DEADENDS67: off the door's step)
     if (b.id === 'z29-north') prop(b.id + ' bed', b.x - 0.6, sz + streetSide(b) * 0.35, ry, 1.45, (P) => flowerBed(P, { w: 2.2, d: 0.9, colors: ['#f0c030', '#e8608a', '#f4eee0', '#3fa8b8'] }));
   }
 
@@ -369,6 +426,10 @@ export function buildZeelich29(ctx) {
     if (!built.has(b.id)) continue;
     const W2 = b.w - 0.32, n = Math.max(0, Math.floor((W2 - 0.9) / 2.1)), base = Math.min(0.38, (b.wallH ?? b.h - 0.46) * 0.15);
     const sg = b.z < 0 ? 1 : -1, fz = b.z + sg * (b.d / 2 - 0.12);
+    // (DEADENDS67: where the door took the window's place, its awning over the door, wider, just over the frame or the
+    //  alfiz, where that leaves it under the frieze and the string course; else none)
+    const dr = doorOf[b.id];
+    if (dr) { const D = dr.D, y = (D.alfiz ? D.h + 0.54 : D.h + 0.2) + 0.08; if (y <= D.head - 0.05) awn(b.x, Y0 + dr.base + y, fz, b.z < 0 ? 0 : Math.PI, D.w + 0.5, ...AWN[b.id]); continue; }
     for (let q = 0; q < n; q++) { const u = (q - (n - 1) / 2) * 2.1; awn(b.x + u, Y0 + base + 2.2, fz, b.z < 0 ? 0 : Math.PI, 1.05, ...AWN[b.id]); }
   }
   // notice boards at the plaza's west mouth and by the gate (pinned papers, no words)
