@@ -3710,6 +3710,31 @@
    "ch": "well",
    "id": "gleb",
    "key": "gl_nudge_lead"
+  },
+  {
+   "ch": "zeelich",
+   "id": "hero",
+   "key": "zd67_north"
+  },
+  {
+   "ch": "zeelich",
+   "id": "hero",
+   "key": "zd67_tower"
+  },
+  {
+   "ch": "zeelich",
+   "id": "hero",
+   "key": "zd67_hall"
+  },
+  {
+   "ch": "zeelich",
+   "id": "hero",
+   "key": "zd67_mid"
+  },
+  {
+   "ch": "zeelich",
+   "id": "hero",
+   "key": "zd67_south"
   }
  ],
  "speaker": {},

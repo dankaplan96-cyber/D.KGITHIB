@@ -66,7 +66,11 @@ for (const reg of regions) {
             if (g.r === 'arrived') { P.face(d.x, d.z); t = P.through(d.x, d.z); break; }
           }
           G.hero.pos.set(sx, gy, sz); G.hero.angle = b + Math.PI; G.hero.vy = 0; P.settle();
-          t = P.through(d.x, d.z); break;
+          t = P.through(d.x, d.z);
+          // (a line that opened on the way plays out, then on in, as P.enter does: the west quay's arrival, as he steps
+          //  off the plank walk's last slats 2 m before otringal--49-55's door, DEADENDS67)
+          if (G.room?.id !== d.room && t?.r === 'state:dialog') { P.settle(); t = P.through(d.x, d.z); }
+          break;
         }
       }
       t ||= { to: G.room?.id ?? 'citadel', r: 'no place to start from' };
@@ -75,7 +79,7 @@ for (const reg of regions) {
       const floor = inRoom ? Math.abs(h.y - G.physics.groundAt(h.x, h.z, h.y + 0.5)) < 0.15 : false;
       let meshes = 0, lights = 0; R?.group?.traverse((m) => { if (m.isMesh) meshes++; if (m.isLight) lights++; });
       for (let i = 0; i < 20; i++) G.frame(1 / 30, false);
-      return { room: d.room, house: d.house, reg, to: t.to, inRoom, floor, meshes, lights, walked };
+      return { room: d.room, house: d.house, reg, to: t.to, inRoom, floor, meshes, lights, walked, ...(inRoom ? {} : { tr: t.r, state: G.state, at: [h.x, h.y, h.z].map((v) => +v.toFixed(2)) }) };
     }, { d, reg, WALK });
     await shot(d.room);
     // its own look (the room's first piece), read by input

@@ -661,6 +661,7 @@ export class Prologue extends ChapterBase {
       }
       case 'shut':
         if (!it.look) g.audio.play('doorLocked');   // (DOORS-613: a sealed opening has no handle to rattle)
+        if (it.key) { if (it.hero) g.say('n_hero', [t(it.key)], null, h); else g.say('', [t(it.key)]); return true; }   // (DEADENDS67: a mark's own line, Twinsen's where it says so)
         if (it.id === 'water' && WATER613) { g.say('', [t(this.waterDoorLine())]); return true; }
         g.say('', [hasStr('w_door_' + it.id) ? t('w_door_' + it.id) : t('w_door_shut')]);
         return true;
