@@ -28,6 +28,12 @@ import { CARRY } from './shops.js';
 export const IP_KASHES = { light: 15, bell: 10 };
 import '../text/islandpeople.js';
 
+// HONEY-812 (the user, 8.12, on Mosquibee's plank bridge and its new steps: "what is on that mountain, why go there at
+// all?"; chose signs and a reason): Bzzra asks for a royal comb from the honey islet across the bridge (pp_combAsk); it
+// waits by the hive's honey pot there (story/depth.js farInteract: pp_combGot); brought back, her thanks and kashes
+// (pp_combDone). ?honey812=old: no errand
+export const HONEY812 = typeof location === 'undefined' || !/[?&]honey812=old\b/.test(location.search);
+export const IP_COMB_KASHES = 12;
 export const IP_PRICE = { life: 5, magic: 5, lens: 20, lensPaper: 8, honey: 6, honeyFriend: 4, cordial: 4, lantern: 10 };
 // ISLES-BAR: [the favour's flag, the line while it is open, the line once it is done (else the key itself)]
 const FAVOUR_LINE = {
@@ -70,6 +76,7 @@ export class IslandPeople extends ChapterBase {
     if (f.pp_lens && !f.pp_light) out.push({ id: 'lens', icon: 'part' });
     if (f.pp_clapper && !f.pp_bell) out.push({ id: 'clapper', icon: 'part' });
     if (f.pp_royal > 0) out.push({ id: 'royal', icon: 'honey', n: f.pp_royal });
+    if (f.pp_combGot && !f.pp_combDone) out.push({ id: 'comb', icon: 'honey' });   // (HONEY-812)
     return out;
   }
   journal() {
@@ -77,6 +84,7 @@ export class IslandPeople extends ChapterBase {
     return [
       { key: 'ip_j_light', done: !!f.pp_light, show: f.pp_quill || f.pp_lens || f.pp_light },
       { key: 'ip_j_beacon', done: !!f.pp_bzzraDone, show: f.pp_bzzra || f.pp_beacon },
+      { key: 'ip_j_comb', done: !!f.pp_combDone, show: f.pp_combAsk },   // (HONEY-812)
       { key: 'ip_j_bell', done: !!f.pp_bell, show: f.pp_bellAsk || f.pp_clapper },
     ].filter((l) => l.show).map(({ key, done }) => ({ key, done }));
   }
@@ -190,8 +198,15 @@ export class IslandPeople extends ChapterBase {
         const reward = f.pp_beacon && !f.pp_bzzraDone;
         if (reward && this.ownFirst(npc)) return true;   // (TALK-ORDER: waits behind the chapter's own talk, base.js pendingTalk)
         const lines = reward ? ['ip_bzzra_thanks'] : !f.pp_bzzra ? ['ip_bzzra_1', 'ip_bzzra_2'] : f.pp_bzzraDone ? [this.linesFor(npc)[0] || 'ip_bzzra_after'] : ['ip_bzzra_wait'];
+        // (HONEY-812: the comb from the honey islet: asked once, then thanked for; the beacon's reward first)
+        const comb = HONEY812 && !reward ? (f.pp_combGot && !f.pp_combDone ? 'thanks' : !f.pp_combAsk ? 'ask' : !f.pp_combGot ? 'wait' : null) : null;
+        if (comb === 'thanks') lines.splice(0, lines.length, 'ip_bzzra_comb_thanks');
+        else if (comb === 'ask') lines.push('ip_bzzra_comb1', 'ip_bzzra_comb2');
+        else if (comb === 'wait' && f.pp_bzzra) lines.splice(0, lines.length, 'ip_bzzra_comb_wait');
         return c(lines, () => {
           f.pp_bzzra = true;
+          if (comb === 'ask') f.pp_combAsk = true;
+          if (comb === 'thanks' && !f.pp_combDone) { f.pp_combDone = true; const h = g.hero; h.coins += IP_COMB_KASHES; g.audio.play('coin'); g.hud.toast('a_toast_kashes', { n: IP_COMB_KASHES }); g.hud.stats?.(h); }
           if (reward) { f.pp_bzzraDone = true; f.pp_royal = (f.pp_royal || 0) + 1; g.audio.play('coin'); g.hud.toast('a_toast_got', { n: t('it_royal') }); }
           g.save(false);
           this.sell(() => [{ id: 'honey', key: 'sh_honey', price: f.pp_bzzraDone ? IP_PRICE.honeyFriend : IP_PRICE.honey, disabled: (f.sh_honey || 0) >= CARRY, why: 'sh_why_carry' }], 'ip_sh_bzzra', () => {

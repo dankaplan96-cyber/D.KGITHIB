@@ -490,8 +490,13 @@ const cOpen = () => ev(async () => {
   G.say = (n, t, ...r) => { said.push(Array.isArray(t) ? t.join(' ') : String(t)); return s0(n, t, ...r); };
   try {
     P.settle();
+    // (a scene the loaded chapter starts a frame later (chapter 16's fixture resumes its fight on the first frame of play,
+    //  chapter3.js resumeFight) is played out first: whether that frame came before this check or inside it depended on
+    //  the chapters run before on the page, and inside it the fight's lines were taken for the opening, unmarked)
+    for (let k = 0; k < 200; k++) { G.step(0.05); if (G.state === 'dialog') P.settle(); if (G.state === 'play' && !G.trans && !G.cutscene && !G.cine && !G.scene323?.live && !S.cur?.resumeFight && k > 10) break; }
     G.flags.chapter = j; G.flags.chapterKey = S.chapters[j].key;
     G.step(0.05);
+    const pre = { live: !!G.scene323?.live, why: G.scene323?.why || '', state: G.state, trans: !!G.trans, cutscene: !!G.cutscene, cine: !!G.cine, log: (G.scene323?.log || []).slice(-3) };
     // (an opening: what nextChapter leaves under way as it returns: its lines held for the card, a cutscene or a film
     //  begin() started; a scene a later frame starts (chapter 16's fixture resumes its fight there) is (a)'s case)
     S.nextChapter();
@@ -507,7 +512,7 @@ const cOpen = () => ev(async () => {
     while ((G._loadingAreas || G.state !== 'play') && performance.now() - t0 < 300000) await new Promise((r) => setTimeout(r, 200));
     G.testFreeze = true; G.step(0.3);
     for (let k = 0; k < 1500 && (G.state !== 'play' || G.trans || G.cutscene || G.cine || G.scene323?.live); k++) { if (G.state === 'dialog') { G.input.taps.add('KeyE'); G.step(0.05); } else G.step(0.1); if (k % 20 === 0) await new Promise((r) => setTimeout(r, 0)); }
-    return { opening, prev: S.chapters[j].key, saved, said: said.length, first: String(said[0] || '').slice(0, 50), key: G.flags.chapterKey, state: G.state, live: !!G.scene323?.live, ...(G.scene323?.live ? { held: { trans: !!G.trans, cine: !!G.cine, cutscene: !!G.cutscene, why: G.scene323.why } } : {}) };
+    return { pre, opening, prev: S.chapters[j].key, saved, said: said.length, first: String(said[0] || '').slice(0, 50), key: G.flags.chapterKey, state: G.state, live: !!G.scene323?.live, ...(G.scene323?.live ? { held: { trans: !!G.trans, cine: !!G.cine, cutscene: !!G.cutscene, why: G.scene323.why } } : {}) };
   } finally { if (own) G.say = own; else delete G.say; }
 });
 // GEN-323 (b): a trigger in play: its flag and its talk in one frame, its end setting the consequence

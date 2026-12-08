@@ -112,6 +112,11 @@ Object.assign(STR.en, {
   ip_bzzra_wait: 'The beacon on the Orchard is still dark. The hives are still angry. I am still selling honey.',
   ip_bzzra_thanks: "The shuttles swing wide! The hives are humming again. Here: royal honey, from the queen's own comb. And my honey is cheaper for you now.",
   ip_bzzra_after: "Calm hives, sweet honey. Bzz.",
+  // HONEY-812: the royal comb from the honey islet
+  ip_bzzra_comb1: "One more thing. The royal comb is waiting by the hive's pot on the honey islet. Follow the sign: down the steps, over the plank bridge.",
+  ip_bzzra_comb2: 'My wings are too old for the wind down there. Bring me the comb and I will pay you. Bzz.',
+  ip_bzzra_comb_wait: "The royal comb is by the hive's pot on the honey islet. Follow the sign: down the steps, over the bridge.",
+  ip_bzzra_comb_thanks: "The royal comb! Still warm from the queen's hall. Bzz. Here, kashes for your legs.",
   ip_sh_bzzra: "Bzzra's honey stall",
   ip_mb_bzzra_crisis: "The Project's ships fly lower than ever this week. Everything is in a hurry. Bzz.",
   ip_mb_tend1_0: 'Bzz. Water the flowers, the bees come. The bees come, the honey comes. Very simple job.',
@@ -125,6 +130,7 @@ Object.assign(STR.en, {
   ip_beacon_lit: "The beacon's lit. The shuttles should swing wide of Bzzra's meadow now.",
   ip_beacon_lit_cold: "A beacon, lit. Somebody on the shuttle lanes will be glad.",
   it_royal: 'Royal honey', itd_royal: "Bzzra's royal honey. When life runs low it is taken by itself, and all of it comes back.",
+  it_comb: 'Royal comb', itd_comb: "A sealed comb from the honey islet's hive, for Bzzra on the meadow.",   // (HONEY-812)
   ip_toast_royal: 'Royal honey: life restored',
 
   // ---- the Mosquibee Orchard
@@ -230,5 +236,6 @@ Object.assign(STR.en, {
   // ---- the journal
   ip_j_light: "Knartas: bring the quay light's lens back from wherever the Project sent it.",
   ip_j_beacon: "Mosquibee: light the beacon on the Orchard's cloud catcher, so the shuttles swing wide of the hives.",
+  ip_j_comb: 'Mosquibee: bring Bzzra the royal comb from the honey islet, down the steps and over the plank bridge.',   // (HONEY-812)
   ip_j_bell: "The Platform: find the chapel bell's clapper by the ore cart and bring it to Father Umber.",
 });

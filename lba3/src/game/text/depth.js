@@ -186,6 +186,8 @@ Object.assign(STR.en, {
   dx_far_honey: 'Royal honey from the hive\'s pot. One spoonful and I feel brand new.',
   dx_far_honey_again: 'Another spoonful of royal honey. Brand new again.',
   dx_far_honey_empty: "I've had my spoonful. The Mosquibees are watching me.",
+  dx_far_comb: "Bzzra's royal comb, sealed in wax. Heavier than it looks.",   // (HONEY-812)
+  dx_far_comb_honey: 'And a spoonful of royal honey for the road.',
   dx_j_far_yard: "Otringal's barges' yard, across the clouds: reached on the Esmer line, by way of a mooring rock.",
   dx_j_far_quay: "Otringal's west quay, across the clouds: reached on the Esmer line, by way of a mooring rock.",
   dx_j_far_honey: "Mosquibee's honey islet, over its plank bridge and down the steps. Its honey pot puts my life back.",

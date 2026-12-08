@@ -106,6 +106,6 @@ Ballastra (stone and water, no open ground), anything on Citadel (its beach was 
   checks at a Sphero on Citadel (where nothing of this is placed) and did not repeat.
 - `tests/dialogue-check.mjs` PASS (no new text).
 - `tests/feedback-guard.mjs`: 164 PASS, 1 FAIL (ch16 SCENE, the known intermittent one; chapter 16 alone
-  then passed 7/7). Registry row 239.
+  then passed 7/7). registry row 242.
 - Cost of placing, once at an area's build: 8–81 ms an area in SwiftShader (the Hamalayi and the desert the most). No
   frame-time or memory measurement was made: one more draw an area, no texture.

@@ -1517,7 +1517,7 @@ export class Depth extends ChapterBase {
     if (h.steer || h.actT > 0 || this._steer) return;
     for (const C of Object.values(this.far)) {
       if (this.here() !== C.room) continue;
-      if (Math.abs(h.pos.y - C.thing.y) < 1.5) consider(dist(C.thing.x, C.thing.z), 1.4, { kind: 'dx_farthing', far: C.id, label: C.def.kind === 'honey' ? 'p_drink' : this.f[C.def.flag] ? 'p_look' : 'p_search' });
+      if (Math.abs(h.pos.y - C.thing.y) < 1.5) consider(dist(C.thing.x, C.thing.z), 1.4, { kind: 'dx_farthing', far: C.id, label: C.def.kind === 'honey' ? (this.f.pp_combAsk && !this.f.pp_combGot ? 'p_take' : 'p_drink') : this.f[C.def.flag] ? 'p_look' : 'p_search' });
       if (!C.def.walk && Math.abs(h.pos.y - C.N.y) < 1.5) consider(dist(C.def.nPost.x, C.def.nPost.z), 1.3, { kind: 'dx_farlook', far: C.id, label: 'p_look' });
     }
   }
@@ -1528,6 +1528,16 @@ export class Depth extends ChapterBase {
     const T = C.thing;
     h.angle = Math.atan2(T.x - h.pos.x, T.z - h.pos.z);
     if (C.def.kind === 'honey') {
+      // (HONEY-812: Bzzra's royal comb waits by the pot: taken, with the spoonful if it is still his this visit)
+      if (f.pp_combAsk && !f.pp_combGot) {
+        h.act('pickup', 0.8, () => {
+          f.pp_combGot = true; g.audio.play('chest'); g.hud.toast('a_toast_got', { n: t('it_comb') });
+          const heal = this._honeyRoom !== C.room;
+          if (heal) { this._honeyRoom = C.room; f.dx_far_honeyN = (f.dx_far_honeyN || 0) + 1; h.hp = h.maxHp; g.audio.play('heal'); g.hud.stats?.(h); }
+          say(heal ? ['dx_far_comb', 'dx_far_comb_honey'] : ['dx_far_comb']);
+        }, 0.4);
+        return true;
+      }
       // the hive's honey pot: a full heal, once each visit to the islet (taken again after he has left the area)
       if (this._honeyRoom === C.room) return say(['dx_far_honey_empty']);
       h.act('pickup', 0.8, () => { this._honeyRoom = C.room; f.dx_far_honeyN = (f.dx_far_honeyN || 0) + 1; h.hp = h.maxHp; g.audio.play('heal'); g.hud.stats?.(h); say([f.dx_far_honeyN > 1 ? 'dx_far_honey_again' : 'dx_far_honey']); }, 0.4);
