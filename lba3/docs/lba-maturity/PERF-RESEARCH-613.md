@@ -347,3 +347,37 @@ address's switch does not reach it; from the next version the menu's Benchmark �
 
 A + B + C together are, in effect, "Balanced runs as Medium on an integrated GPU, with the edges in the output pass":
 the one setting this laptop has been measured to hold ~59 fps at on the street.
+
+## 9. Shadow casters that stand still join the static cache (`?perf613settle=old`)
+
+§6's lead 2, after the laptop showed the street CPU-bound even at Low. `src/engine/shadowcache.js` (`settle`); test
+`tests/perf613-settle.mjs`. Nothing looks different.
+
+**The finding.** On Citadel's street the live shadow pass drew 26–40 casters a frame, and 18–33 of them were plain
+meshes that never move: the asylum's pieces seen from the square (26k triangles), the lane's kit, the wizard's tent,
+pieces a shadow batch leaves alone. Each is a draw call every frame.
+
+**The change.** A plain mesh caster (not skinned, instanced, batched or morphed) whose world matrix, geometry,
+material, vertices and being on show have not changed for 180 frames joins the static casters: drawn into the cache
+when it is built, not every frame. New ones join together, at most once in 240 frames and never during a rebuild. The
+first change takes a caster out on that frame (the cache is then rebuilt in slices, ZEE-300's way, with its live shadow
+drawn meanwhile), and it must stand 8 times as long before it joins again. The area's own small props (under 2 m)
+are left out: the shadow pass's distance rule for them stays as it is.
+
+**A/B** (automated runtime only (SwiftShader); shadow draws a frame, Balanced):
+
+| | as before | now |
+|---|---|---|
+| standing at the square | 26 | **17** |
+| standing in the lane | 40 | **8** |
+| walking 14.4 m, mean / worst | 33 / 50 | **25** / 44 |
+| the count, 720 frames: street route (median) | 33 | **26** |
+| the count, 720 frames: chapter 8 | 40 | **21** |
+| the count, 720 frames: chapter 10 | 44 | **30** |
+| the picture, cached against drawn live | | 0 differing pixels of 57,600 |
+
+**Its cost.** A rebuild draws the joined casters too, so a rebuild frame is a little heavier (the square's worst frame
+189k shadow triangles against 161k), and a join is itself one rebuild in slices. Every other frame is lighter.
+
+**Left of lead 2.** What still casts live on the street is what moves: people, the dinofly, the pipeline's parts, the
+washing. The main pass's draws (160 on the street, 441 from the plateau) are lead 3, untouched.
