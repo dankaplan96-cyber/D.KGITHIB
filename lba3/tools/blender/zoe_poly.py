@@ -20,6 +20,7 @@
 #   - pointed hands (the forearm narrowing to a tip, as the original's), not balls
 import json
 import math
+import builtins
 import os
 import sys
 
@@ -137,12 +138,31 @@ ZOE_SHOE = [(-0.054, 0.03, 0.05), (-0.02, 0.036, 0.06), (0.03, 0.036, 0.05), (0.
 # where it forks into a band to each shoulder (lower edge (0, 0.726)–(±0.053, 0.779)–(±0.086, 0.812), upper edge
 # (0, 0.779)–(±0.086, 0.812)); skin between it and the dress line (0.618) on either side, and above the band.
 ZC = -0.012   # the body's mid-depth, where the front's layout gives way to the back's
+# ZOE-TOP-SOFT (the user, 8.12, her back in play: "something in Zoé's body is still too sharp"): the top's edges ran in
+# saw teeth over the shoulders and met in sharp points: the colour cuts were straight across the loft's 3 cm cells, and
+# the layout's corners were the corners of min/max. Now the corners are rounded over 1.5 cm (_smin), and the cells above
+# 0.755 H that an edge runs through are cut 2 x 2 before the colours are cut, so the trim follows its line (+764
+# triangles). The shape is unchanged (the smaller cells lie in the old ones). ZOE_TOP_SOFT=0: as before.
+TOP_SOFT = os.environ.get('ZOE_TOP_SOFT', '1') != '0' and LOOK38
+
+
+def _smin(a, *more, k=0.008):
+    # (ZOE-TOP-SOFT: a min with its corners rounded over k, H: the top's corners curve instead of meeting at a point)
+    for b in more:
+        h = max(k - abs(a - b), 0.0) / k
+        a = min(a, b) - h * h * k * 0.25
+    return a
+
+
+def _smax(*v):
+    return -_smin(*(-x for x in v))
 
 
 def outfit_field(p):
     """> 0 skin, < 0 red; p in H."""
     x, y, z = p
     ax = abs(x)
+    min, max = (_smin, _smax) if TOP_SOFT else (builtins.min, builtins.max)   # (only inside this function)
     yv = 0.726 + 0.027 * ax / 0.053 if ax <= 0.053 else 0.753 + 0.059 * (ax - 0.053) / 0.033
     front = min(y - yv, 0.086 - ax)
     neck = min(y - (0.779 + 0.033 * ax / 0.086), 0.086 - ax)
@@ -408,7 +428,17 @@ skin = b.P('skin', COL['skin'], w_body, 50)
 dress = b.P('dress', COL['red'], w_body, 50)
 if LOOK38:
     trimP = b.P('trim', COL['trim'], w_body, 50)
-    split_polys(ring_quads(body_rings), [(outfit_field, skin), (lambda p: outfit_field(p) + TRIM_W(p), trimP)], dress)
+    quads = ring_quads(body_rings)
+    if TOP_SOFT:
+        def fine(q, n=2):
+            # the quads an edge of the top passes through (or nearly), cut n x n (bilinear in the old quad)
+            fs = [f(tuple(c / ZH for c in v)) for v in q for f in (outfit_field, lambda p: outfit_field(p) + TRIM_W(p))]
+            if min(fs) > 0.004 or max(fs) < -0.004 or max(v[1] for v in q) < 0.755 * ZH:   # (the shoulders and the halter's band only)
+                return [q]
+            P = lambda a, b_: tuple(q[0][i] * (1 - a) * (1 - b_) + q[1][i] * a * (1 - b_) + q[2][i] * a * b_ + q[3][i] * (1 - a) * b_ for i in range(3))
+            return [[P(i / n, j / n), P((i + 1) / n, j / n), P((i + 1) / n, (j + 1) / n), P(i / n, (j + 1) / n)] for j in range(n) for i in range(n)]
+        quads = [r for q in quads for r in fine(q)]
+    split_polys(quads, [(outfit_field, skin), (lambda p: outfit_field(p) + TRIM_W(p), trimP)], dress)
 else:
     split_loft(body_rings, outfit_field, skin, dress)
 
