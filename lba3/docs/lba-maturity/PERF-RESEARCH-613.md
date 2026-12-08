@@ -212,7 +212,7 @@ was also tried and was worse (387k on the square); it is not in.
 
 **The look.** The cache and a whole build already differed by a few shadow-edge pixels before this change (the texel
 lattice); the change keeps that within the same size: 2, 2, 3 differing pixels of 57,600 at Otringal (before 2, 2, 0),
-98, 98, 30 at Citadel (before 91, 68, 35). Picture sheet: `captures/perf613/sheet.jpg` (`tools/perf613-sheet.mjs`, `tools/perf613-sheet.py`; the same frame of the same walk, and the pixels that differ).
+98, 98, 30 at Citadel (before 91, 68, 35). Picture sheet: `captures/perf613/sheet.jpg` (`tools/perf613-sheet.mjs`, `tools/perf613-sheet.py`; the same point of the same walk, before and now, and where the two pictures differ: they are two separate walks, so the townspeople, the sea and the clouds differ; the shadows are the same to the eye. The exact comparison on one frozen frame is the test's, above).
 
 **What is left of it.** 141k is one tree batch: a batch is drawn whole. Splitting a batch's draw across slices is
 possible (a `BatchedMesh` can show a part of its instances) and is the next step if the laptop still shows rebuild
@@ -291,7 +291,8 @@ decisions).
 
 - `tests/perf613-shadow.mjs`, `tests/perf613-load.mjs`, `tests/perf613-run.mjs` (all `SERVE=1 node …`).
 - `tools/perf613-probe.mjs` (the per-chapter count; `CHAPTERS=2,7 ROUTES=otringal QUERY='&perf613shadow=old' OUT=file`).
-- `tests/feedback-guard.mjs`, all chapters: see the registry rows for the result.
+- `tests/feedback-guard.mjs`, all chapters (83 minutes): 164 of 165 checks passed; chapter 16's SCENE failed in the long run and passed when run on its own, with the fixes on and with `&perf613shadow=old&perf613load=old` (a timing flake of the run, not of these changes).
+- `tests/perf613-menu.mjs` (the integration branch's, the menu's Run): PASS on the merged tree.
 - Switches: `?perf613shadow=old`, `?perf613load=old`, `?perf613run[=low|medium|balanced|high]`.
 
 ## 8. The laptop's first real numbers (8.12, after this document's first version)
