@@ -40,6 +40,7 @@ import { MAT, rbox, canvasTex } from './props.js';
 import { mergeStatic } from '../engine/merge.js';
 import { LANE } from './lanegate.js';
 import { signCol } from './signcol.js';   // (WORLD-SENSE P229: the stops' plates)
+import { SIGNS613 } from './signs613.js';   // (SIGNS-613: the harbour stop's plate is an arm of the quay's finger post)
 
 const Q = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('cart191') || ''; } catch { return ''; } })();
 export const CART191 = Q !== 'old';
@@ -104,7 +105,9 @@ export function buildCartStops(game) {
       for (const d of [-0.75, 0.75]) put(new THREE.BoxGeometry(0.3, 0.45, 0.06), iron, x + sn * d, y + 0.22, z + c * d, ry);
       PHY.add({ type: 'box', x, z, hw: 0.2, hd: 0.95, rot: ry, top: y + 0.5, noStand: true, block: true });   // (block, as the town's benches)
     }
-    if (s.post && s.sign) {
+    // (SIGNS-613: the harbour's plate post stood 4.9 m from the quay's PIER · SQUARE · SPACEPORT finger post: that post
+    //  carries a CART STOP arm pointing here, citydress.js; no plate post, no colliders. ?signs613=old: as before)
+    if (s.post && s.sign && !(SIGNS613 && s.id === 'harbour')) {
       // an iron post with the plate on both faces
       const { x, z, ry } = s.post, y = gy(x, z), i = SIGNS.indexOf(s.sign);
       put(new THREE.CylinderGeometry(0.04, 0.05, 2.2, 6), iron, x, y + 1.0, z);
