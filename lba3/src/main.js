@@ -2475,7 +2475,14 @@ class Game {
         if (PERF613MENU) { this.bench.run613({ quality: 'balanced' }).then((text) => { if (!text) return; $('#bench-out').value = text; this.showScreen('benchres'); this.setState('pause'); save613(text); }); break; }   // (PERF613MENU: the laptop run, its file in Downloads)
         this.bench.run(MENU_QUALITIES).then((text) => { if (!text) return; $('#bench-out').value = text; this.showScreen('benchres'); this.setState('pause'); });
         break;
-      case 'benchcopy': navigator.clipboard?.writeText($('#bench-out').value).then(() => this.hud.toast('bench_copied'), () => {}); break;
+      case 'benchcopy': {
+        // (COPY613, the user 8.12: "Copy doesn't copy": on itch the game runs in a frame the browser denies the clipboard
+        //  API; the old way, the text selected and copied, still works there. ?copy613=old: the clipboard API only)
+        const ta = $('#bench-out'), old = () => { try { ta.focus(); ta.select(); ta.setSelectionRange(0, ta.value.length); return document.execCommand('copy'); } catch { return false; } };
+        if (COPY613 && !navigator.clipboard) { if (old()) this.hud.toast('bench_copied'); break; }
+        navigator.clipboard?.writeText(ta.value).then(() => this.hud.toast('bench_copied'), () => { if (COPY613 && old()) this.hud.toast('bench_copied'); });
+        break;
+      }
       // (RETRY, the user 8.11: "Retry goes back to the last autosave with full health")
       case 'retry': if (store.get(SAVE_KEY)) { try { sessionStorage.setItem(RETRY_KEY, '1'); } catch { /* */ } this.reloadInto('continue'); } else this.reloadInto('new'); break;
       case 'explore':
@@ -4765,6 +4772,7 @@ if (/[?&]voicelab\b/.test(location.search)) import('./engine/voicelab.js').then(
 // `?rooms140=old`: the code-built pieces, the corners empty. A failed load leaves the old rooms.
 const ROOMS140 = !/[?&]rooms140=old\b/.test(location.search);
 const EXIT613 = !/[?&]exit613=old\b/.test(location.search);
+const COPY613 = !/[?&]copy613=old\b/.test(location.search);   // (the results' Copy where the clipboard API is denied: itch's frame)
 Promise.all([noBake ? Promise.resolve(false) : loadBake(window.LBA_BAKE_URL || 'assets/bake.bin').catch(() => false).then((ok) => ok || loadBake('assets/bake.wasm').catch(() => false)), preloadCharacters(), preloadLba1Rooms(), preloadIslands(), ROOMS140 ? import('./game/rooms140.js').then((m) => m.useRooms140()).catch(() => null) : null]).then(() => { loadBar(0.22); return splashDone; }).then(async () => { if (SPLASH_MS) await new Promise((r) => setTimeout(r, 1200)); loadingStep('Building Citadel…'); loadBar(0.25); await nextPaint(); if (FAIL_AT === 'game') throw Object.assign(new Error('forced by ?failstart=game'), { stage: 'game' }); window.game = CTX512 ? await newGame() : new Game(); arm613(() => window.game, (text) => { const G = window.game; document.getElementById('bench-out').value = text; G.showScreen('benchres'); G.setState('pause'); }); }).catch((e) => startupFailed(e, e?.stage || 'game'));
 
 // the mouse pointer (the user: "a mouse appears in the game and doesn't go away"): hidden while playing with the
