@@ -192,18 +192,21 @@ if (!ONLY || ONLY === '7') {
     h.pos.set(C.M.x + 0.4, C.M.y, C.M.z + 0.3); h.vy = 0; G.step(0.3); P.settle(); G.save(false); out.rock = { s: localStorage.getItem('lba3_save_v1'), at: xyz() };
     return out; });
   WS.arrYard = ARR.yard || {}; WS.arrQuay = ARR.quay || {};
-  const loadSave = async (save, q = '') => {
+  const loadSave = async (save, q = '', id = 'yard') => {
     await page.evaluate((s) => localStorage.setItem('lba3_save_v1', s), save);
     await open(page, '?nocine' + q); await menu(page, 'continue');
     await ev(() => { for (let i = 0; i < 40; i++) game.step(0.05); P.settle(); });
     await helpers();
-    return ev(() => { const G = game, D = G.story.depth, a = xyz(); window.minY = Infinity; G.step(1.0); P.settle(); const b = xyz(); const sides = Object.fromEntries(['yard', 'quay'].map((k) => [k, D.far?.[k] ? D.farSide(D.far[k]) : null])); return { room: G.room?.id, a, b, minY: +window.minY.toFixed(2), sides, line: !!G.hero.arms?.line, N: Object.fromEntries(['yard', 'quay'].map((k) => [k, D.far?.[k] ? [+D.far[k].N.x.toFixed(2), +D.far[k].N.y.toFixed(2), +D.far[k].N.z.toFixed(2)] : null])) }; });
+    const L = await ev(() => { const G = game, D = G.story.depth, a = xyz(); window.minY = Infinity; G.step(1.0); P.settle(); const b = xyz(); const sides = Object.fromEntries(['yard', 'quay'].map((k) => [k, D.far?.[k] ? D.farSide(D.far[k]) : null])); const sp = G.room?.spawn; return { room: G.room?.id, a, b, minY: +window.minY.toFixed(2), sides, line: !!G.hero.arms?.line, fromSpawn: sp ? +Math.hypot(b[0] - sp.x, b[2] - sp.z).toFixed(2) : null, N: Object.fromEntries(['yard', 'quay'].map((k) => [k, D.far?.[k] ? [+D.far[k].N.x.toFixed(2), +D.far[k].N.y.toFixed(2), +D.far[k].N.z.toFixed(2)] : null])) }; });
+    // (then he walks off it: to that crossing's near shore, by A*)
+    L.walkOff = await ev((id) => { const C = game.story.depth.far?.[id]; if (!C) return null; const g = P.go(C.N.x, C.N.z, { tol: 0.6, maxT: 180, fight: false }); const h = game.hero.pos; return { r: g.r, t: +(g.t ?? 0).toFixed(1), at: [+h.x.toFixed(2), +h.y.toFixed(2), +h.z.toFixed(2)] }; }, id);
+    return L;
   };
   const SAVES = ['arrYard', 'arrQuay', 'mid', 'rock'], WHERE = { arrYard: 'the yard arrival line\'s', arrQuay: 'the quay arrival line\'s', mid: 'mid-span over the cloud', rock: 'on the mooring rock' };
   for (const k of SAVES) {
     if (!WS[k].s) { check(`C7 ${k}: a save was made there`, false); continue; }
-    const L = await loadSave(WS[k].s), want = WS[k].at || null;
-    check(`C7 the default: the save ${WHERE[k]}, Continue: there, on his feet a second later (no drop)`, L.room === 'isle_otringal' && Math.abs(L.b[1] - L.a[1]) < 0.3 && L.minY > L.a[1] - 0.3 && (!want || Math.hypot(L.a[0] - want[0], L.a[2] - want[2]) < 0.6), { want, ...L });
+    const L = await loadSave(WS[k].s, '', k === 'arrQuay' ? 'quay' : 'yard'), want = WS[k].at || null;
+    check(`C7 the default: the save ${WHERE[k]}, Continue: there, on his feet a second later (no drop); then walks to the near shore`, L.room === 'isle_otringal' && Math.abs(L.b[1] - L.a[1]) < 0.3 && L.minY > L.a[1] - 0.3 && (!want || Math.hypot(L.a[0] - want[0], L.a[2] - want[2]) < 0.6) && L.walkOff?.r === 'arrived', { want, ...L });
   }
 
   // ?otrplank613=old: as before; the saves made on the walk are put back on the near shore
@@ -216,8 +219,8 @@ if (!ONLY || ONLY === '7') {
   console.log('INFO C7 draw calls (straight after the boot; each near shore by its davit, facing the rock): default ' + JSON.stringify(cd) + ', =old ' + JSON.stringify(co));
   for (const k of SAVES) {
     if (!WS[k].s) continue;
-    const L = await loadSave(WS[k].s, '&otrplank613=old'), id = k === 'arrQuay' ? 'quay' : 'yard', N = L.N[id];
-    check(`C7 ?otrplank613=old: the default's save ${WHERE[k]}, Continue, the line not in hand: not left across the gap or in the air: on the near shore (${id}), or wherever the game's own load check puts a save over nothing; on his feet`, L.room === 'isle_otringal' && (L.line || ((L.sides[id] === 'N' || L.sides[id] === null) && L.sides.yard !== 'F' && L.sides.yard !== 'M' && L.sides.quay !== 'F' && L.sides.quay !== 'M' && Math.abs(L.b[1] - L.a[1]) < 0.3 && L.minY > L.a[1] - 0.3)), L);
+    const id = k === 'arrQuay' ? 'quay' : 'yard', L = await loadSave(WS[k].s, '&otrplank613=old', id);
+    check(`C7 ?otrplank613=old: the default's save ${WHERE[k]}, Continue, the line not in hand: not left across the gap or in the air: on the near shore (${id}), or wherever the game's own load check puts a save over nothing; on his feet; walks to the near shore`, L.room === 'isle_otringal' && (L.line || ((L.sides[id] === 'N' || L.sides[id] === null) && L.sides.yard !== 'F' && L.sides.yard !== 'M' && L.sides.quay !== 'F' && L.sides.quay !== 'M' && Math.abs(L.b[1] - L.a[1]) < 0.3 && L.minY > L.a[1] - 0.3 && L.walkOff?.r === 'arrived')), L);
   }
 }
 if (browser) await browser.close();
