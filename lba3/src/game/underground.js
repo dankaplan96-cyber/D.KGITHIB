@@ -42,6 +42,7 @@ import * as P from './props.js';
 import { rng, smoothstep, lerp } from '../engine/math.js';
 import { cloneTex } from '../engine/textures.js';
 import { signCol } from './signcol.js';   // (WORLD-SENSE P229)
+import { WEDGE613 } from './wedge613.js';   // (WEDGE-613: the slot behind the survey mirror)
 import { GALLERY613C } from './px613c.js';   // (PX-613C #3: the gallery's pillars and the way back up)
 
 // ================================================================ shared kit
@@ -1439,6 +1440,14 @@ function buildGallery(scene, physics) {
       k.at(0.2, DY + 1.85, -0.2, 0, () => signPlate(k, 0.7, 0.26, signMat(['SURVEY MIRROR'], { w: 256, h: 96, emblem: false })));
     });
     const rc = B.col(QX, QZ, 0.8, 0.12, DY + 1.7, { rot: n.ry, noStand: true, bottom: CY });
+    // (WEDGE-613: the panel stands 31° off the far cliff, its near end 0.72 m from it: on the chasm floor he walked into the
+    //  slot behind it and was held (2005, -0.3). A rock jammed behind the post fills the slot from the floor to under the
+    //  panel; the ball is not stopped by it. ?wedge613=old)
+    if (WEDGE613) {
+      const bx = -n.nx, bz = -n.nz;   // (behind the panel: away from its face)
+      k.add(rockGeo(47, { rough: 0.2, flat: 0.5 }), rockC, QX + bx * 0.42 - 0.16, CY, QZ + bz * 0.42 - 0.26, n.ry, { sx: 0.62, sy: 1.0, sz: 0.42 });
+      B.col(QX + bx * 0.52, QZ + bz * 0.52, 0.8, 0.4, CY + 1.6, { rot: n.ry, noStand: true, noBall: true, bottom: CY });
+    }
     R.mirrors = [{ ...B.world(QX, QZ), y: DY + 0.2, nx: n.nx, nz: n.nz, hw: 0.8, y0: DY - 1.2, y1: DY + 1.6, kick: 3.6, collider: rc, flash: 0 }];
     R.updaters.push((dt) => reflectOff(R.mirrors, globalThis.game?.ball, dt));
   }

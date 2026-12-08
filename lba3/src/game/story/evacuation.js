@@ -18,6 +18,7 @@ import { crossByShip } from '../travelfilm.js';
 import { LaneThread } from './laneline.js';
 import { PX612 } from '../px612.js';   // (PX-612 #1, #11: the next step findable; Vesk's broadcast on the screen's voice)
 import { t } from '../i18n.js';
+import { WEDGE613 } from '../wedge613.js';   // (WEDGE-613: a barrier's end by a lamp post)
 const SHIP_HULL = 3.0;   // (the ship's hull radius on the spaceport's pad, spaceport.js hullAt)
 
 // (the farmers work the fields south of town; the landing and the fort on the northern plateau)
@@ -126,6 +127,14 @@ export class Evacuation extends ChapterBase {
       const posts = [-1, 1].map((s) => mesh(grp, cyl(0.05, 0.05, 1.2, 6, 0), iron, x + Math.sin(a) * s * 1.2, H(x, z) + 0.6, z - Math.cos(a) * s * 1.2));
       const col = P.add({ type: 'box', x, z, hw: 1.35, hd: 0.15, rot: -a + Math.PI / 2, top: H(x, z) + 1.2, noStand: true, seeThrough: true, enabled: false });
       this.cols.push(col);
+      // (WEDGE-613: a segment ends 0.3 m from the square's north-east lamp post: a slot narrower than him that held him
+      //  between the two (-37.1, -7.8, chapter 10's sweep). Where a segment ends that near a post the slot is closed
+      //  (physics.closeSlot: on with the segment and the post, off with either). ?wedge613=old)
+      if (WEDGE613) {
+        col.enabled = true;
+        for (const c of new Set([...P.near(x, z), ...P.near(x + Math.sin(a) * 1.5, z - Math.cos(a) * 1.5), ...P.near(x - Math.sin(a) * 1.5, z + Math.cos(a) * 1.5)])) if (c.type === 'cyl' && c.r <= 0.3 && c.enabled && !c.fill && Math.hypot(c.x - x, c.z - z) < 2.6) P.closeSlot(c, col);
+        col.enabled = false;
+      }
       this.fence.push({ a, x, z, mesh: b, posts, col });
     }
     // the two shelters (FunFrock's): a headwall and a sliding steel door facing the way people come, in an earth mound;

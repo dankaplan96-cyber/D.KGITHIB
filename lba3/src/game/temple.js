@@ -14,6 +14,7 @@ import * as THREE from 'three';
 import { stepMat } from '../engine/textures.js';   // (P139a: ?fortstairs=calm)
 import { RoomBuilder, glowSprite } from './interiors.js';
 import { MAT, rbox, plane, cyl, sphere, torus, lathe, canvasTex } from './props.js';
+import { WEDGE613 } from './wedge613.js';   // (WEDGE-613: the stalagmites by the east wall, into its corner)
 import { BU70 } from './bu70.js';   // (BU-70, ?bu70=new: the way up to the temple's upper hall)
 
 export const TEMPLE = { x: 3830, z: 0 };
@@ -130,7 +131,9 @@ function buildTempleRoom(scene, physics) {
   const pill = lathe([[0.001, 0], [0.75, 0.0], [0.62, 0.4], [0.55, 2.2], [0.62, 4.6], [0.8, 5.2], [0.8, 6.5], [0.001, 6.5]], 9);
   for (const [x, z] of [[-4.0, -1.2], [1.2, 4.6], [8.6, 3.4]]) { k.add(pill, rough, x, 0, z); B.ccol(x, z, 0.72, 6.5); }
   const spike = (h, r) => lathe([[0.001, 0], [r, 0], [r * 0.5, h * 0.5], [0.001, h]], 7);
-  for (const [x, z, n] of [[-9.6, -5.6, 4], [9.8, -5.4, 3], [-9.8, 5.6, 3], [3.2, -0.6, 2]]) {
+  // (WEDGE-613: the cluster by the east wall stood 0.5 m off it and 0.9 m off the back wall: he was held behind it
+  //  (3840.9, -5.6). It stands in the corner now, against both walls. ?wedge613=old)
+  for (const [x, z, n] of [[-9.6, -5.6, 4], WEDGE613 ? [W / 2 - 0.65, BZ + 0.65, 3] : [9.8, -5.4, 3], [-9.8, 5.6, 3], [3.2, -0.6, 2]]) {
     for (let i = 0; i < n; i++) { const h = 0.8 + ((i * 37) % 9) / 9 * 1.4, ox = ((i * 53) % 7 - 3) * 0.22, oz = ((i * 29) % 7 - 3) * 0.22; k.add(spike(h, 0.22 + h * 0.08), rough, x + ox, 0, z + oz); }
     B.ccol(x, z, 0.7, 1.2);
   }

@@ -20,6 +20,7 @@ import { Plume } from '../engine/softfx.js';
 import { ctex, cached, bbox, cyl, lathe, Batch, rod, frame, tint } from './kit.js';
 import { AWNING317, KNOB_IN, knobGeo, capGeo, capH, site } from './fittings.js';   // (AWNING-317: the poles' and posts' fittings)
 import { SWEEP318 } from '../engine/sweep318.js';
+import { WEDGE613 } from './wedge613.js';   // (WEDGE-613: the break corner's barrels against the fence)
 import { geo613, lamp613 } from './props613.js';   // (PROPS-613: ORDER-130's lantern and cable spool; ?props130=old: the code-built ones)
 
 // ---------------------------------------------------------------- shared vertex-coloured materials
@@ -410,7 +411,10 @@ export function dressPost(ctx, POST) {
   D.firePit(44.2, -27.2, { r: 0.5 });
   D.stool(43.2, -29.0, 0.7); D.stool(42.5, -26.6, 1.9);
   D.lanternPost(39.2, -28.3, 2.0);
-  D.barrel(38.6, -33.0); D.barrel(39.4, -33.2); D.barrel(38.9, -32.1, false);
+  // (WEDGE-613: the three barrels stood 0.34-0.55 m off the fence south of them: he was held behind them (3438.9, -33.8).
+  //  Two stand against the fence now, the third against the pair. ?wedge613=old)
+  if (WEDGE613) { D.barrel(38.6, -33.54); D.barrel(39.37, -33.54); D.barrel(38.98, -32.88, false); }
+  else { D.barrel(38.6, -33.0); D.barrel(39.4, -33.2); D.barrel(38.9, -32.1, false); }
   // the east cabin's water: barrels in a row against the fence
   D.barrel(56.3, -14.5); D.barrel(56.9, -13.6); D.barrel(56.1, -12.9, false);
   // a workbench against the middle cabin's wall: vise, tool chest, lamp
