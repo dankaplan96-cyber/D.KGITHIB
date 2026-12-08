@@ -49,3 +49,19 @@ Still owed: the runtime pass (stuck-sweep over every area, every door tried, roo
 ## Housekeeping
 `main.js:3922` → `exitRoom(doorStep(null))` would throw if `exitTo` returned null (no trigger found); `network.js:245`
 `lightBusy` is never assigned; `w_door_plateau` and `w_door_stone` can no longer show; `docs/lba-maturity/door-map.md` is stale.
+
+## The runtime pass, part 1: stuck and wedged (8.12; automated runtime only, SwiftShader)
+
+`SERVE=1 KITS=1 TAG=all613 node tests/stuck-sweep.mjs` (every area and room, each built with its kits; report
+`captures/stuck-sweep/all613.json`): **167 areas, 0 trapped pockets** (nowhere a player walks, drops or jumps into and
+cannot leave), 285 corners and gaps listed, **14 judged wedges not on the known list** (the test FAILS on them), and the
+known list itself holds 155 entries all marked "open: measured, not yet fixed".
+
+The 14 new (a gap narrower than him with floor beyond, or a corner under 60° that a 30° turn does not free him from):
+c3gallery (2005, -0.3); condA (3697.94, 4.93), (3702.1, 4.6), (3692.75, 3.34); butemple (3840.9, -5.56); wtent (5401.61,
+-4.6); asylum (6974.67, -1.72), (6975.43, 21.02), (6976.36, 21.03), (6983.92, 20.26), (7027.35, -1.7); sewer (5786.44,
+7.26), (5812.99, -9.1), (5813.93, -11.07). Besides them the spiked maze (`bumaze`) alone has about 18 known through-gaps
+between its wall ends, and NATURE-142's agent baselined three more as known: desert (3381.38, -76.54), (3451.52,
+-122.21), hamalayi (4287.2, -22.91).
+
+Not yet done: every door tried in the game; rooms with nothing in them; the wedges fixed.
