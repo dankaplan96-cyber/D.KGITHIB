@@ -69,6 +69,8 @@ const SHORT_NAME = (r) => ({ p68: 'map_p68_s', citadel: 'map_citadel_s', desert:
 // for a few seconds when the goal changes, then steps aside; it stays in the pause menu, the Holomap and the journal.
 // A count in the goal ("(2/3)") is progress, told by its own short toast: it does not bring the panel back.
 const OBJ_SHOW = 5;          // seconds of play the panel stays up after a new goal
+export const OBJ613 = !/[?&]obj613=old\b/.test(location.search);
+const OBJ_IDLE = 20, OBJ_AGAIN = 45;   // (OBJ-613) s of play without progress before the panel comes back, and between its returns after that
 const MODE_SHOW = 2.0;       // BEHAVIOUR-MODES: s of play the mode caption stays up after a switch
 const PROMPT_DWELL = 0.15;   // a target must stay in reach this long before its prompt shows (no flicker walking past)
 const RUN_SPEED = 3.6;       // (Hero: faster than this is the run) running past things shows no prompt
@@ -406,17 +408,42 @@ export class HUD {
     //  pause menu, the Holomap and the journal: HINTS-LESS)
     const d = document.createElement('div'); d.innerHTML = html || '';
     const b = d.querySelector('b');
-    $('#objective').innerHTML = b ? b.outerHTML : html;
+    // OBJ-613 (the user, 8.12: "not clear what to do"; approved): the panel names the goal and the first step still open
+    // ("Next: …"); a new open step brings it back as a new goal does; it comes back after OBJ_IDLE s of play with no
+    // progress (then every OBJ_AGAIN s); a small arrow by it points at the goal's star. `?obj613=old`: the goal only.
+    const step = OBJ613 && b ? [...d.querySelectorAll('.s')].find((e) => !e.classList.contains('ok')) : null;
+    const stepText = step ? step.textContent.replace(/^[\s◆•·-]+/, '').trim() : '';
+    $('#objective').innerHTML = b ? b.outerHTML + (stepText ? `<span class="s next">${t('obj_next')} ${step.innerHTML.replace(/^[\s◆•·-]+/, '')}</span>` : '') : html;
     $('#pause-objective').innerHTML = html;
     $('#holomap .objective').innerHTML = html;
-    const goal = goalOf(html);
-    if (goal !== this._goal) { this._goal = goal; this.objT = goal ? OBJ_SHOW : 0; }
+    const goal = goalOf(html) + (stepText ? ' | ' + stepText.replace(/\s*\(\d+\s*\/\s*\d+\)/g, '') : '');
+    if (goal !== this._goal) { this._goal = goal; this.objT = goal ? OBJ_SHOW : 0; this.objIdle = 0; this.objNext = OBJ_IDLE; }
+  }
+  // OBJ-613: the arrow by the panel, turned to the nearest goal star as the camera sees it; hidden with no star in this
+  // place (a star over 600 m off is another room's or island's), within 6 m of it, and whenever the HUD is busy
+  _compassTick() {
+    const el = (this._cmp ||= $('#obj-compass')); if (!el) return;
+    let show = false;
+    const g = this.game, h = g.hero;
+    if (OBJ613 && g.state === 'play' && h && g.camera) {
+      let best = null, bd = 600;
+      for (const m of g.story.markers()) { if (m.kind !== 'star') continue; const dd = Math.hypot(m.x - h.pos.x, m.z - h.pos.z); if (dd < bd) { bd = dd; best = m; } }
+      if (best && bd > 6) {
+        const f = (this._cmpV ||= g.camera.position.clone()); g.camera.getWorldDirection(f);
+        const fl = Math.hypot(f.x, f.z) || 1, fx = f.x / fl, fz = f.z / fl, dx = best.x - h.pos.x, dz = best.z - h.pos.z;
+        const a = Math.atan2(dx * -fz + dz * fx, dx * fx + dz * fz);
+        el.style.transform = `rotate(${a.toFixed(3)}rad)`; show = true;
+      }
+    }
+    if (show !== this._cmpOn) { this._cmpOn = show; el.classList.toggle('show', show); }
   }
   // the panel's few seconds, counted in play only (dialogue, menus and cut-scenes hold it: #hud.busy hides it)
   _objTick() {
     const now = this.game.time ?? 0, dt = Math.min(0.1, Math.max(0, now - (this._objAt ?? now)));
     this._objAt = now;
     if (this.objT > 0) this.objT = Math.max(0, this.objT - dt);
+    else if (OBJ613 && this._goal && this.game.state === 'play') { this.objIdle = (this.objIdle || 0) + dt; if (this.objIdle >= (this.objNext || OBJ_IDLE)) { this.objIdle = 0; this.objNext = OBJ_AGAIN; this.objT = OBJ_SHOW; } }
+    this._compassTick();
     const on = this.objT > 0;
     if (on !== this.objShown) { this.objShown = on; $('#objective').classList.toggle('show', on); }
   }
