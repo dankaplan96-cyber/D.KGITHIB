@@ -34,7 +34,7 @@ const page0 = async (w = 960, h = 540) => {
     try {
       b = await launch({ width: w, height: h });
       if (BEFORE) await b.context.addInitScript(() => { globalThis.__noTreads = 1; });
-      await open(b.page, '?nocine'); await menu(b.page, 'new');
+      await open(b.page, '?nocine' + (process.env.QS || '')); await menu(b.page, 'new');
       await b.page.evaluate(() => { P.settle(); Object.assign(game.flags, { prologueDone: true, intro: true }); game.hero.hasBall = true; });
       await b.page.evaluate(SCAN);
       return b;
@@ -83,7 +83,7 @@ const SCAN = () => {
   };
   // the bridges: the treads in each area, a site per run (treads within 2.5 m); its axis, its two end planks
   window.__bridges = (want) => {
-    const tr = Ph.colliders.filter((c) => c.tread && c.tread !== 'side' && want.includes(sceneOf(c.x, c.z)));   // (the side guards: checked by the side walks)
+    const tr = Ph.colliders.filter((c) => (c.tread === true || c.tread === 'end') && want.includes(sceneOf(c.x, c.z)));   // (the side guards: checked by the side walks)
     // (each tread's two ends on a plank at its height)
     // (an end tread, over a bank's lip: one end on the plank, the other on the ground at its height)
     const onPlank = (c, x, z) => Ph.near(x, z).some((q) => q !== c && !q.tread && stand(q) && Math.abs(q.top - c.top) <= 0.3 && Ph._inside(q, x, z));
