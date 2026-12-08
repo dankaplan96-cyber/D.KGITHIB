@@ -66,11 +66,11 @@ export function load613(n) {
 export function kitsFor613(gid) {
   if (!gid) return [];
   if (gid === 'citadel') return [135, key139('citadel')];
-  if (gid === 'desert') return [130, 135];
-  if (gid === 'hamalayi') return [131, 135];
-  if (gid === 'zeelich') return [132, 133, 135];
-  if (gid.startsWith('isle_')) return [132, 133, 135];
-  if (gid === 'ballastra' || gid.startsWith('bl_')) return [133];
+  if (gid === 'desert') return [130, 135, key139('desert')];
+  if (gid === 'hamalayi') return [131, 135, key139('hamalayi')];
+  if (gid === 'zeelich') return [132, 133, 135, key139('zeelich')];
+  if (gid.startsWith('isle_')) return [132, 133, 135, key139('isles')];
+  if (gid === 'ballastra' || gid.startsWith('bl_')) return [133, key139('ballastra')];
   return [135];   // (an interior's shop sign, a room's fingerpost: the kit is Citadel's, already here)
 }
 export const kits613For = (gid) => Promise.all(kitsFor613(gid).map(load613));

@@ -16,7 +16,8 @@ await page.waitForFunction(() => game.state === 'play', null, { timeout: 600000 
 await ev(() => { const G = game; G.testFreeze = true; G.settings.qualityAuto = false; G.applySettings?.(); G.renderer.setAutoRes?.(false); G.step(0.5); document.querySelectorAll('#hud, .hud, #minimap, .tip, #tips').forEach((e) => { e.style.visibility = 'hidden'; }); });
 let cams;
 if (V === 'after') {
-  const items = await ev((area) => (area === 'citadel' ? game.world.dress139 : game.regions.built(area)?.dress139) || [], AREA);
+  if (AREA !== 'citadel') await ev(async (area) => { await game.regions.buildAsync([game.regions.groupOf(area)], 'shots'); }, AREA);   // (with its kits, as the game builds it on the way there)
+  const items = await ev((area) => (area === 'citadel' ? game.world.dress139 : game.regions.built(area)?.dress139?.placed) || [], AREA);
   cams = items.map((p, i) => ({ id: String(i).padStart(2, '0') + '-' + p.name, ...p }));
   fs.writeFileSync(`${D}/cams.json`, JSON.stringify(cams, null, 1));
 } else cams = JSON.parse(fs.readFileSync(`${D}/cams.json`, 'utf8'));
