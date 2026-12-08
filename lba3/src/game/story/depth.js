@@ -44,6 +44,7 @@ import '../text/depth.js';
 import { Wave5 } from './wave5.js';   // (WAVE5 H-12, H-13, H-14: story/wave5.js, asked through this module)
 import { SWEEP318 } from '../../engine/sweep318.js';
 import { WEDGE613 } from '../wedge613.js';   // (WEDGE-613: the goats' ledges by the icefall)
+import { OTRPLANK, buildPlanks, runDist } from '../otrplank613.js';   // (OTRPLANK-613: Otringal's two crossings walked on a plank)
 
 // ---------------------------------------------------------------- ISL-1's layout (the room's frame: ihomes.js IH.frame)
 const GEM_ROOM = roomOf('knartas-28-29');
@@ -210,6 +211,7 @@ export class Depth extends ChapterBase {
     this.settleOwed('dx_owe_arch_clover', 'clover', 1, 'dx_toast_clover');
     this.applyWorld();
     this.w5.applyFlags();
+    this._strand = null;   // (a save loaded: farStranded looks once more)
   }
   applyWorld() {
     this.held = null;
@@ -1483,6 +1485,7 @@ export class Depth extends ChapterBase {
       k.add(cyl(0.012, 0.012, 0.2, 5), brass, M.x, M.y + 2.58 + al, M.z);
       k.add(torus(0.17, 0.028, 6, 18), brass, M.x, M.y + 2.32 + al, M.z, face);
       C.M = M; C.mRing = { x: M.x, y: M.y + 2.32 + al, z: M.z };
+      C.planks = buildPlanks(k, P, C, brass);   // (OTRPLANK-613: the yard's and the quay's plank walks, shore to rock to far patch)
     }
     // what waits on the far side: a crate, a locker, a honey pot (by the far davit)
     const at = def.thing, ty = gy(at), tg = new THREE.Group(); tg.position.set(at.x - gp.x, ty - gp.y, at.z - gp.z); tg.rotation.y = def.thingRy || 0; R.group.add(tg);
@@ -1514,11 +1517,31 @@ export class Depth extends ChapterBase {
     const f = this.f, g = this.game, key = 'dx_far_' + C.id;
     if (where === 'F' && !f[key]) { f[key] = true; this.chain([['hero', 'dx_far_' + C.id + '_over']], () => g.save(false)); }
   }
-  // a crossing walked on foot (the honey islet over its plank bridge): its arrival, the first time he stands on the far side
+  // a crossing walked on foot (the honey islet over its plank bridge; OTRPLANK-613: Otringal's yard and quay over their
+  // plank walks): its arrival, the first time he stands on the far side (on a plank walk: stepped off its foot onto the
+  // patch by the landing, so the save that follows the line is made on the ground)
   farWalked() {
-    const C = this.far?.honey;
-    if (!C || this.f.dx_far_honey || this.here() !== C.room || !this.able() || this.game.state !== 'play' || this.game.trans || this.game.cutscene) return;
-    if (this.farSide(C) === 'F') this.farArrived(C, 'F');
+    if (!this.far || this.game.state !== 'play' || this.game.trans || this.game.cutscene) return;
+    for (const C of Object.values(this.far)) {
+      if (!(C.def.walk || C.planks) || this.f['dx_far_' + C.id] || this.here() !== C.room || !this.able()) continue;
+      const h = this.game.hero.pos, P = this.game.physics;
+      if (C.planks ? Math.hypot(h.x - C.F.x, h.z - C.F.z) < 2.2 && Math.abs(h.y - C.F.y) < 0.6 && !P.near(h.x, h.z).some((c) => c.plank613 === true && c.enabled && P._inside(c, h.x, h.z, 0)) : this.farSide(C) === 'F') this.farArrived(C, 'F');
+    }
+    this.farStranded();
+  }
+  // OTRPLANK-613: under ?otrplank613=old, a save left across the gap (walked over on the plank) and loaded without the
+  // line in hand, or one made on a plank (nothing under him now): back on the near shore, once a load
+  farStranded() {
+    const g = this.game;
+    if (OTRPLANK || this._strand === g.room || this.hasLine()) return;
+    this._strand = g.room;
+    for (const C of Object.values(this.far)) {
+      if (this.here() !== C.room || C.def.walk) continue;
+      const s = this.farSide(C), h = g.hero, p = h.pos;
+      const onPlank = runDist(C.id, C.M, p.x, p.z) < 0.9 && !(g.physics.groundAt(p.x, p.z, p.y + 0.5) > p.y - 1.0);
+      if (s !== 'F' && s !== 'M' && !onPlank) continue;
+      h.pos.set(C.N.x, C.N.y, C.N.z); h.prevPos?.copy(h.pos); h.angle = Math.atan2(C.N.x - C.F.x, C.N.z - C.F.z); h.resetMotion?.(); g.lastSafe = { x: C.N.x, z: C.N.z }; g.camRig?.snap?.();
+    }
   }
   farTargets(out) {
     if (!this.far || !this.hasLine()) return;
@@ -1543,7 +1566,7 @@ export class Depth extends ChapterBase {
   farInteract(it) {
     const g = this.game, f = this.f, C = this.far[it.far], h = g.hero;
     const say = (keys, done) => { this.chain(keys.map((k) => ['hero', k]), () => { done?.(); g.save(false); }); return true; };
-    if (it.kind === 'dx_farlook') return say([this.hasLine() ? 'dx_far_look_line' : 'dx_far_look']);
+    if (it.kind === 'dx_farlook') return C.planks && !this.hasLine() ? this.chain([['hero', 'dx_far_look_plank']]) : say([this.hasLine() ? 'dx_far_look_line' : 'dx_far_look']);   // (OTRPLANK-613: the plank walk is right there)
     const T = C.thing;
     h.angle = Math.atan2(T.x - h.pos.x, T.z - h.pos.z);
     if (C.def.kind === 'honey') {
@@ -1737,7 +1760,7 @@ export class Depth extends ChapterBase {
     if (f.dx_store_ledger) out.push({ key: 'dx_j_ledger', done: true });
     if (f.dx_kite) out.push({ key: 'dx_j_kite', done: f.dx_kite === 'given' });
     if (f.dx_goatpath) out.push({ key: 'dx_j_goat', done: !!f.dx_goat_up });
-    for (const d of FARS) if (f['dx_far_' + d.id]) out.push({ key: 'dx_j_far_' + d.id, done: true });
+    for (const d of FARS) if (f['dx_far_' + d.id]) out.push({ key: 'dx_j_far_' + d.id + (OTRPLANK && !d.walk ? '_plank' : ''), done: true });
     if (f.dx_arch_seen || f.dx_arch) out.push({ key: 'dx_j_arch', done: !!f.dx_arch_chest });
     return out;
   }

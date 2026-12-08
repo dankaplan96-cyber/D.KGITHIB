@@ -172,6 +172,7 @@ Object.assign(STR.en, {
   dx_toast_clover: 'A clover',
   dx_far_look: 'A davit over the gap, a brass ring on its arm. Barge crews moored here. No way over on foot.',
   dx_far_look_line: 'A davit with a cord ring, and more rings across the cloud. The line can take me over.',
+  dx_far_look_plank: 'A davit over the gap, and a plank walk beside it with brass rails. Over the rock and across.',
   dx_far_hint_yard: "The barges' yard. No way over on foot... but further along the railing there's a mooring rock with an Esmer arch.",
   dx_far_hint_quay: 'The west quay. Not on foot. Further along the shore, though, an old mooring rock sits in the cloud. Rings on it.',
   dx_far_yard_over: "The barges' yard. The cargo store is round the front.",
@@ -190,6 +191,8 @@ Object.assign(STR.en, {
   dx_far_comb_honey: 'And a spoonful of royal honey for the road.',
   dx_j_far_yard: "Otringal's barges' yard, across the clouds: reached on the Esmer line, by way of a mooring rock.",
   dx_j_far_quay: "Otringal's west quay, across the clouds: reached on the Esmer line, by way of a mooring rock.",
+  dx_j_far_yard_plank: "Otringal's barges' yard, across the clouds: a plank walk goes over, by way of a mooring rock.",
+  dx_j_far_quay_plank: "Otringal's west quay, across the clouds: a plank walk goes over, by way of a mooring rock.",
   dx_j_far_honey: "Mosquibee's honey islet, over its plank bridge and down the steps. Its honey pot puts my life back.",
 
   // ---- wave 3 · HAM-4: the gorge's ice arch

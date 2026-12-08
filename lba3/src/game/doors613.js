@@ -7,7 +7,8 @@ export const DOORS613 = typeof location === 'undefined' || !/[?&]doors613=old\b/
 
 // R: the room (or region) object; x, z: world coordinates of the door; y: the floor he stands on before it (omit in a
 // one-level room); o.look: a sealed opening, not a door with a handle (prompt "Inspect", no rattle of a lock);
-// o.r: its reach (1.6 m as R.shutDoors)
+// o.r: its reach (1.6 m as R.shutDoors); o.key: the line's own key (else w_door_<id>), o.hero: Twinsen says it (else
+// narration; DEADENDS67: Zeelich's five #29 doors, zeelich29.js)
 export function quiet613(R, id, x, z, y, o = {}) {
   if (!DOORS613 || !R) return;
   (R.quiet613 ||= []).push({ id, x, z, ...(y != null ? { y } : {}), ...o });
@@ -19,6 +20,6 @@ export function offer613(list, live, hero, consider, dist) {
   for (const q of list) {
     if (q.y != null && Math.abs(hero.pos.y - q.y) > 1.6) continue;
     if (live.some((e) => e.x != null && Math.hypot(e.x - q.x, e.z - q.z) < 2.2)) continue;
-    consider(dist(q.x, q.z), q.r ?? 1.6, { kind: 'shut', id: q.id, label: q.look ? 'p_look' : 'p_door', look: !!q.look });
+    consider(dist(q.x, q.z), q.r ?? 1.6, { kind: 'shut', id: q.id, label: q.look ? 'p_look' : 'p_door', look: !!q.look, ...(q.key ? { key: q.key } : {}), ...(q.hero ? { hero: true } : {}) });
   }
 }

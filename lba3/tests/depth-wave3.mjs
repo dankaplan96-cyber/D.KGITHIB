@@ -209,7 +209,8 @@ if (!ONLY || ONLY === '8') {
   iso('fixture base-12: the council chapter (Continue); on Otringal at the near shore by the barges\' yard, the line not in hand');
   await boot('base-12');
   const d0 = await ev(() => { game.hero.arms.line = false; toArea('isle_otringal'); const C = D().far.yard; tp(C.N.x, C.N.z); const tg = game.story.lineTargets().filter((t) => /^dx_/.test(t.id)).length; const r = P.use(C.def.nPost.x, C.def.nPost.z, { kind: 'dx_farlook', near: 0.9, match: 1.4 }).r; return { key: game.flags.chapterKey, tg, r }; }); const d0l = await said();
-  check('H-8: without the line: no ring offered, the davit\'s look says no way over on foot', d0.key === 'council' && d0.tg === 0 && d0.r === 'used' && has(d0l, /No way over on foot/), { d0, d0l });
+  // (OTRPLANK-613: a plank walk crosses since 8.12, the davit's look points to it; ?otrplank613=old: "no way over on foot")
+  check('H-8: without the line: no ring offered, the davit\'s look points to the plank walk beside it (OTRPLANK-613; the old "no way over on foot": tests/deadends67.mjs)', d0.key === 'council' && d0.tg === 0 && d0.r === 'used' && has(d0l, /plank walk beside it/), { d0, d0l });
   iso('the Esmer line in hand (Nara gives it after her stamp in this chapter if it was never bought: kit2b.js)');
   const d1 = await ev(() => { game.hero.arms.line = true; const C = D().far.yard; tp(C.N.x, C.N.z); const a = cast(C.mRing.x, C.mRing.z); const b = cast(C.fRing.x, C.fRing.z); return { a, b, side: D().farSide(C), over: !!game.flags.dx_far_yard }; }); const d1l = await said();
   check('H-8: the barges\' yard (INPUT, K twice): onto the mooring rock, then over to the far yard', d1.a.zipped === 1 && d1.b.zipped === 1 && d1.side === 'F' && d1.over && has(d1l, /cargo store is round the front/), { d1, d1l });
@@ -243,7 +244,7 @@ if (!ONLY || ONLY === '8') {
   const d11 = await ev(() => { const A = D().ar, h = game.hero; const a = cast(A.toBank.x, A.toBank.z); const look = P.use(A.look.x, A.look.z, { kind: 'dx_archlook', near: 1.2, match: 2.2 }).r; return { a, y: +h.pos.y.toFixed(2), look }; }); const d11l = await said();
   check('H-8: back to the north bank by the ring in the arch\'s foot (INPUT, K); the arch\'s look from the bank', d11.a.zipped === 1 && d11.y > 2.5 && d11.look === 'used' && has(d11l, /Within reach of the line/), { d11, d11l });
   const j = await ev(() => { const J = game.story.journal(); const s = J.find((c) => /Singing crystals/.test(c.title)); return s?.lines.map((l) => l.key) || []; });
-  check('the journal: the far yard, the quay, the honey islet and the arch', ['dx_j_far_yard', 'dx_j_far_quay', 'dx_j_far_honey', 'dx_j_arch'].every((k) => j.includes(k)), j);
+  check('the journal: the far yard, the quay, the honey islet and the arch', ['dx_j_far_yard', 'dx_j_far_quay', 'dx_j_far_honey', 'dx_j_arch'].every((k) => j.includes(k) || j.includes(k + '_plank')), j);
 }
 
 // ================================================================== an old save (format 6, written before wave 3)
