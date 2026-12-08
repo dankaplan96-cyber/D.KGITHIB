@@ -33,6 +33,7 @@ import { revealBeat, twoShot, solidAt } from './revealcam.js';
 import { SHAFT_TOP } from '../island.js';
 import { ShellThread } from './answer.js';
 import { RelayThread, FeedThread, FEEDS } from './relays.js';
+import { DOORS613 } from '../doors613.js';   // (DOORS-613 D4: Sendell's door to the core says it is shut)
 import { PX612 } from '../px612.js';   // (PX-612 #2: Zoé's signal in the lighthouse's one order)
 
 const ROOMS = { 'c3-shaft': 'c3shaft', 'c3-deep': 'c3deep', 'c3-gallery': 'c3gallery', 'c3-sendell': 'c3sendell', 'c3-core': 'c3core' };
@@ -120,6 +121,8 @@ export class Chapter3 extends ChapterBase {
     // the door from Sendell's chamber to the core is where The Shell ends (once her words are done)
     if (this.part === 1 && room.id === 'c3sendell' && to === 'c3-core') {
       if (this.f.c3_sendell && !this.game.trans) this.toCore();
+      // (DOORS-613 D4: until her words are done the door refused with nothing said; once a refusal: main.js exitRefused)
+      else if (DOORS613 && !this.f.c3_sendell && this.game.state === 'play' && !this.sh.busy) this.game.say('', [t('w_door_c3_core')]);
       return false;
     }
     if (room.id === 'c3core' && this.f.c3_fight && !this.f.c3_done) { this.chain([['hero', 'c3_exit_block']]); return false; }

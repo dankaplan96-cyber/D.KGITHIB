@@ -28,6 +28,8 @@ import { stepMat } from '../engine/textures.js';   // (P139a: ?fortstairs=calm)
 import { RoomBuilder } from './interiors.js';
 import { MAT, M, TEX, rbox, plane, cyl, sphere, lathe, canvasTex, table, counter, jar, pottedPlant, railing } from './props.js';
 import { FIT } from './worldfit.js';
+import { quiet613 } from './doors613.js';   // (DOORS-613: the drawn doors that said nothing get a prompt and a line)
+
 
 export const OTRBAR_AT = { x: 9000, z: 0 };
 export const BAR = {};
@@ -156,6 +158,7 @@ export function buildOtrBarRoom(scene, physics) {
   k.add(rbox(1.3, 2.4, 0.12, 0.02), MAT.flat('#14141a', 0.9), OX, 1.2, BZ + 0.08);
   for (const sx of [-1, 1]) k.add(rbox(0.14, 2.5, 0.16, 0.02), WOOD(), OX + sx * 0.72, 1.25, BZ + 0.1);
   k.add(rbox(1.6, 0.16, 0.16, 0.02), WOOD(), OX, 2.52, BZ + 0.1);
+  quiet613(R, 'otrbar_back', B.cx + OX, B.cz + BZ + 0.45);   // (DOORS-613 D7)
 
   // --- the middle: booths in a row, the aquarium, plants
   for (const x of [-3.2, 0.2]) { B.put(x, 0.4, 0, (kk) => booth(kk, 1.8)); B.put(x, 1.55, 0, (kk) => barTable(kk)); }

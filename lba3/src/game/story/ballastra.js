@@ -38,6 +38,7 @@ import { HARBOR_PAD } from '../ballastra/harbor.js';
 import { SHED } from '../ballastra/shed.js';
 import { GROOMS } from '../ballastra/gardenrooms.js';
 import { regionOf } from '../travel.js';
+import { DOORS613 } from '../doors613.js';   // (DOORS-613 D1: the shed's locked door still shows its chalk)
 import { TrackRunner } from '../../engine/scripts.js';
 import '../text/ballastra.js';
 import '../text/stuck190.js';
@@ -264,6 +265,7 @@ export class Ballastra extends ChapterBase {
       case 'ballastra': {
         const H = this.H; if (!H || f.bl_n1) return;
         if (!f.bl_sign && !f.bl_tessa1) at({ ...H.spawns.shedDoorOut, r: 1.3 }, 'bl_sign', 'p_read');
+        else if (DOORS613) at({ ...H.spawns.shedDoorOut, r: 1.3 }, 'bl_sign613', 'p_door');   // (DOORS-613: locked till the lift is free; it said nothing once the chalk was read)
         at(H.spots.crank, 'bl_crank', 'p_crank');
         at(H.spots.liftLever, 'bl_dial', 'p_read');
         return;
@@ -308,6 +310,7 @@ export class Ballastra extends ChapterBase {
     if (!this.isCur() || !it.kind?.startsWith('bl_')) return false;
     const c = (lines, done) => this.chain(lines, done);
     switch (it.kind) {
+      case 'bl_sign613': g.audio.play('doorLocked'); c([['narrator', 'bl_sign']]); return true;
       case 'bl_sign': f.bl_sign = true; c([['narrator', 'bl_sign']], () => g.updateObjective()); return true;
       case 'bl_crank': h.act('use', 0.8, () => this.crank(), 0.35); return true;
       case 'bl_dial': this.say('bl_dial_read', { d: t('bl_d_' + (this.H?.lift.level ?? 1)) }); return true;

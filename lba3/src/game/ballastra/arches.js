@@ -68,6 +68,7 @@ import { Gulls } from '../gulls.js';
 import { WATER_FLOOR } from '../../engine/physics.js';
 import { fbm, rng, smoothstep } from '../../engine/math.js';
 import { SWEEP318, grown, FACE } from '../../engine/sweep318.js';
+import { quiet613 } from '../doors613.js';   // (DOORS-613: the drawn doors that said nothing get a prompt and a line)
 import { PLACE325_OLD } from '../place325.js';   // (PLACE-325: the south quay's goods in one group)
 
 export { BALLASTRA };
@@ -788,6 +789,11 @@ export function* buildArchesSteps(scene, physics) {
     colliders: statics,
     sample: [W(-8, 21), W(-8, 9), W(-22, -8), W(-22, -22), W(STEPS.x, STEPS.z + 1), W(22, 8), W(30, 0), W(22, -10), W(30, -26), W(-5.5, -1)],
   };
+  // (DOORS-613 D1: the row's six other ground doors (Mags's and Dunn's are the story's), the terrace's old neighbour,
+  //  the house facing the bell until the story opens it: each says it is shut)
+  ROW.forEach(([x, w], i) => { if (i !== MAGS && i !== DUNN) { const q = W(x - w * 0.18, WALK.z0 - 0.25); quiet613(R, 'bl_row', q.x, q.z, WALK_Y); } });
+  { const q = W(25.6 + 0.6, -34.5 + 2.3 + 0.3); quiet613(R, 'bl_terrace', q.x, q.z, TER); }
+  quiet613(R, 'bl_plaza', exits.toCradles.x, exits.toCradles.z, TER);
   const STONE_RECTS = [[QUAY.x0, QUAY.z0, QUAY.x1, QUAY.z1], [LEDGE.x0, LEDGE.z0, LEDGE.x1, LEDGE.z1], [JETTY.x0, JETTY.z0, JETTY.x1, JETTY.z1], [20, -40, 40, 14], [-24, -30.5, -20, -28.5]];
   Object.defineProperty(R, 'surface', { get() { const h = globalThis.game?.hero?.pos; if (!h) return 'wood'; const x = h.x - ox, z = h.z - oz; return STONE_RECTS.some(([a, b, c, d]) => x > a && x < c && z > b && z < d) || Math.hypot(x - STEPS.x, z - STEPS.z) < STEPS.r + 4.8 ? 'stone' : 'wood'; } });
 

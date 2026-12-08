@@ -26,6 +26,8 @@ export { hasLba1Room };
 import { MAT, rbox, plane, cyl, canvasTex } from './props.js';
 import { tube } from './kit.js';
 import { buildAsylumFront, dressAsylum, ASYLUM_FRONT } from './asylumhostel.js';
+import { quiet613 } from './doors613.js';   // (DOORS-613: the drawn doors that said nothing get a prompt and a line)
+
 // (P239: the asylum's outer walks at their walk's height; ?asylumedge=old gives the cut ledge as before, for the A/B)
 const EDGE_OLD = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('asylumedge') === 'old'; } catch { return false; } })();
 export { ASYLUM_FRONT };
@@ -920,6 +922,7 @@ function asylumNow(R, physics) {
   R.searches.push({ id: 'as_cell', x: lk.x, z: lk.z, r: 1.5, label: 'p_look' });
   R.asylumCell = { marks: R.cell(52.0, 5.6, 52.05), look: lk, door: R.cell(56.9, 4, 50.5), pipe: P2.map((p) => ({ x: p[0] + o.x, y: p[1], z: p[2] + o.z })) };
   R.wayIn = { breach: R.cell(1.0, 6.8, 40.4), stair: R.cell(10.5, 5, 41.85) };
+  { const q = R.cell(1.7, 5, 40.4); quiet613(R, 'asylum_breach', q.x, q.z, q.y, { look: true, r: 2.0 }); }   // (DOORS-613 D6: the dig's breach, from its rubble)
   // the store's boiler (order 20), in the cells LBA1 gave it (their colliders kept): cold for twelve years, Vesk's
   // crates stacked round it
   {

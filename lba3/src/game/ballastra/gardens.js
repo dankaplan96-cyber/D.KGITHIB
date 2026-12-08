@@ -70,6 +70,7 @@ import { Gulls } from '../gulls.js';
 import { WATER_FLOOR } from '../../engine/physics.js';
 import { fbm, rng } from '../../engine/math.js';
 import { SWEEP318, alt, LILY, grown, FACE } from '../../engine/sweep318.js';
+import { quiet613 } from '../doors613.js';   // (DOORS-613: the drawn doors that said nothing get a prompt and a line)
 import { PLACE325_OLD } from '../place325.js';   // (PLACE-325: the seed sacks with the crates)
 import { DENSE512 } from '../dense512.js';   // (DENSE-512: the west plaza's planted bed, benches and pots)
 
@@ -839,6 +840,8 @@ export function* buildGardensSteps(scene, physics) {
     colliders: statics,
     sample: [W(-52, 0), W(-44, -15), W(-21, -10.5), W(-21, 4), W(8, -10.5), W(8, 19), W(9, 28), W(36, -10.5), W(55, -8), W(55, 18)],
   };
+  // (DOORS-613 D1: the splitter house's door, shut; the kiln's is the story's)
+  { const q = W(HOUSE.x, HOUSE.z + HOUSE.d / 2 + 0.3); quiet613(R, 'bl_splitter', q.x, q.z, UP); }
   // (stone underfoot everywhere but the walkways and the rafts' decks)
   Object.defineProperty(R, 'surface', { get() { const h = globalThis.game?.hero?.pos; if (!h) return 'stone'; const x = h.x - ox, z = h.z - oz; return BAS.some((b) => x > b.x0 && x < b.x1 && z > BZ0 + GANG.run && z < BZ1 - GANG.run) ? 'wood' : 'stone'; } });
 

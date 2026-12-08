@@ -34,6 +34,7 @@ import '../text/well.js';
 import { P206 } from '../puzzles206.js';   // (PUZZLES-206, ?puzzles206=1: the lid gives at the hinge that squeaks)
 import '../text/puzzles206.js';
 import { angleDiff } from '../../engine/math.js';
+import { DOORS613, offer613 } from '../doors613.js';   // (DOORS-613: the doors that said nothing; ?doors613=old)
 import { P117, geo117 } from '../props117.js';   // (ORDER-117: the bell's post and the bell rebuilt in Blender; ?props117=old: before)
 // GLEB-299 (the user, 2.12: no character falls back to Twinsunian): Doran's snore has no English file (not words), so it was
 // voiced as Twinsunian; now it is read in the box, unvoiced, as narration. `?gleb299=old`: as before
@@ -510,6 +511,11 @@ export class Prologue extends ChapterBase {
       // from the door's own level, not from the slope above it)
       // (LBA-CITADEL-9: a shut door the director opens, the plateau's to Tralu's cave, is a door now: { house: its id })
       for (const d of W.shutDoors || []) if (!open.has(d.id) && Math.abs(g.hero.pos.y - d.y) < 1.6) consider(dist(d.x, d.z), 1.6, { kind: 'shut', id: d.id, label: 'p_door' });
+      // (DOORS-613: the station's control room and project office, outside the chapters that open them)
+      if (DOORS613) {
+        const st = W.station, live = [...cur.doors(), ...(this.story.doors?.() || [])];
+        offer613([...(st ? [{ id: 'st_control', ...st.control.door }, { id: 'st_office', ...st.office.door }] : []), ...(W.quiet613 || [])], live, g.hero, consider, dist);
+      }
       if (!W.chest.open) consider(dist(W.chest.x, W.chest.z), 2.2, { kind: 'chest', label: 'p_open' });
     } else {
       for (const s of g.room.searches) if (!g.searched.includes(s.id)) consider(dist(s.x, s.z), s.r, { kind: 'roomsearch', spot: s, label: s.label || 'p_search' });
@@ -518,7 +524,9 @@ export class Prologue extends ChapterBase {
       //  house (a bar, a hotel, a temple) that one is offered, not "Locked.")
       const live = g.room.shutDoors?.length ? [...cur.doors(), ...(this.story.doors?.() || [])].filter((e) => e.x != null) : [];
       // (PURPOSES: the kept old houses on Desert Island are lived in: their doors are story/purposes.js's, d.own)
-      for (const d of g.room.shutDoors || []) if (!d.own && Math.abs(g.hero.pos.y - d.y) < 1.6 && !live.some((e) => Math.hypot(e.x - d.x, e.z - d.z) < 2.2)) consider(dist(d.x, d.z), 1.6, { kind: 'shut', label: 'p_door' });
+      for (const d of g.room.shutDoors || []) if (!d.own && Math.abs(g.hero.pos.y - d.y) < 1.6 && !live.some((e) => Math.hypot(e.x - d.x, e.z - d.z) < 2.2)) consider(dist(d.x, d.z), 1.6, { kind: 'shut', label: 'p_door', ...(DOORS613 && d.id ? { id: d.id } : {}) });   // (DOORS-613 D8: its own w_door_<id> where one is written)
+      // (DOORS-613: the room's drawn doors that said nothing, builders' quiet613 marks)
+      if (DOORS613 && g.room.quiet613) offer613(g.room.quiet613, [...cur.doors(), ...(this.story.doors?.() || []), ...(g.room.exits || [])], g.hero, consider, dist);
     }
   }
   interactables(consider, dist) {
@@ -633,7 +641,7 @@ export class Prologue extends ChapterBase {
         return true;
       }
       case 'shut':
-        g.audio.play('doorLocked');
+        if (!it.look) g.audio.play('doorLocked');   // (DOORS-613: a sealed opening has no handle to rattle)
         g.say('', [hasStr('w_door_' + it.id) ? t('w_door_' + it.id) : t('w_door_shut')]);
         return true;
       case 'chest':

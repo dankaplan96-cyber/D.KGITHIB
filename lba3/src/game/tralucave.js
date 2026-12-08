@@ -21,6 +21,8 @@ import { Kit, MAT, M, TEX, rbox, plane, cyl, sphere, lathe, railing, table, benc
 import { OLD_DOORS, PLATEAU_STAIR } from './island.js';
 import { rockGeo, rockMat, floorTex } from './underground.js';
 import { smoothstep } from '../engine/math.js';
+import { quiet613 } from './doors613.js';   // (DOORS-613: the drawn doors that said nothing get a prompt and a line)
+
 
 export const TRALUCAVE_AT = { x: 8400, z: 0 };
 
@@ -219,6 +221,7 @@ export function buildTraluCaveRoom(scene, physics) {
   k.add(new THREE.TorusGeometry(gw / 2 + 0.06, 0.1, 6, 16, Math.PI), cap, GX, TY + gh - gw / 2, BZ + 0.5);
   for (let i = 0; i < 7; i++) { const x = GX - gw / 2 + 0.15 + i * (gw - 0.3) / 6, h = gh - 0.15 - Math.max(0, Math.abs(x - GX) - 0.25) * 0.9; k.add(cyl(0.025, 0.025, h, 6), rail, x, TY + h / 2, BZ + 0.52); }
   for (const y of [0.5, 1.4]) k.add(rbox(gw - 0.1, 0.06, 0.04, 0.01), rail, GX, TY + y, BZ + 0.52);
+  quiet613(R, 'tralu_gate', B.cx + GX, B.cz + BZ + 0.9, TY);   // (DOORS-613 D5)
   // on the terrace: the egg clutches (empty shells), spikes, a globe post at each end of the edge
   for (const [x, z, n] of [[-7.6, -6.2, 5], [-3.0, -6.0, 3], [-8.2, -3.4, 4], [-3.6, -4.4, 4]]) B.put(x * F, z * F, x, (kk) => eggs(kk, n), { y: TY });
   for (const [x, z, s] of [[-6.6, -5.2, 0.9], [-2.0, -4.2, 0.8], [-8.6, -5.6, 1.0]]) B.put(x * F, z * F, 0, (kk) => spikes(kk, 5, s), { y: TY });
