@@ -381,3 +381,81 @@ are left out: the shadow pass's distance rule for them stays as it is.
 
 **Left of lead 2.** What still casts live on the street is what moves: people, the dinofly, the pipeline's parts, the
 washing. The main pass's draws (160 on the street, 441 from the plateau) are lead 3, untouched.
+
+## 10. The main pass's draw calls: measured, nothing changed
+
+The user, 8.12: "go on to the main pass's draw calls". Automated runtime only (SwiftShader): counts.
+`SERVE=1 Q=balanced PLACES=street,plateau,depot,station node tests/draws-up-top.mjs` (worst heading of 8, the Follow
+camera, 1280×720).
+
+| worst view | main draws | people | plain meshes | draw batches | instanced |
+|---|---|---|---|---|---|
+| street | 334 | 60 | 181 | 57 | 29 |
+| plateau | 507 | 87 | 291 | 86 | 36 |
+| depot (its fight) | 529 | 82 + 27 enemies | 292 | 85 | 37 |
+
+The plateau's 291 plain meshes by the reason each is not in a batch: 101 alone of their kind in their cell with a
+material that cannot be folded (colour map + normal map), 68 foldable but alone in their cell, 41 cast their own shadow,
+33 marked to keep (they move or toggle), 25 see-through, 20 with shader code of their own.
+
+**Tried 1: the far batches at Balanced** (§6 lead 3; they are off wherever the distance detail is on). Forced on
+(`FARFORCE=1`, an upper bound that ignores the distance detail): plateau 507 → 486, depot 529 → 508, street 334 → 328.
+The far batches hold 64 pieces in all. 4 % at best, and to keep the look exactly it would have to leave out every piece
+the distance detail could hide: not worth its machinery. Not done.
+
+**Tried 2: a profile of the frame's JavaScript** (the sampling profiler, 200 frames at each of the two views): flat.
+The largest single functions are three's render loop, the game's own shown-tree walk (`drawcull.js shownTreeF`, ~7 %
+of the JS) and its poll (~3 %), the rigs' update, uniform uploads; nothing stands out to fix.
+
+**Sized, not done: the normal-mapped pieces in texture arrays.** The pieces drawn alone because each has its own
+colour, normal and occlusion canvas (all 256×256, repeat-wrapped, the same layout and settings: 42 of the street's 45,
+51 of the plateau's 56) could share one material that reads the three maps from texture arrays, as `texarray.js`
+already does for the colour map alone. Merged per 48 m cell: **street −35 draws of 334, plateau −41 of 507** (about
+10 % and 8 %). On the laptop, Medium's street with the draw batches off was 40 calls more and 1.5 fps less: so this is
+worth about 1 fps there. It is real work (a twin material with three arrays, the draw-order rules of PERF-CALLS, a
+pixel-exact test), for a small gain.
+
+**What the numbers say.** The main pass's count is made of things that differ from each other (materials, people,
+movers), not of things left unmerged by oversight. Without a change that can be seen (far townspeople drawn simpler or
+fewer: 87 draws from the plateau) there is no large cut left in it. The larger lever on this laptop stays the GPU side
+(§8: Balanced 39 fps against Medium 55 on the same street).
+
+## 11. The normal-mapped pieces in texture arrays (`?perf613na=old`)
+
+*Automated runtime only (SwiftShader): draw counts and pixels, no GPU time.*
+
+The user, 8.12, on §10's sized item: "let's try". Done.
+
+**What it is.** A stone wall or kerb piece with its own colour, normal and occlusion canvas was drawn on its own. Now
+such pieces merge per 48 m cell like the colour-only ones: the colour comes from the existing sRGB array, the normal
+and the occlusion maps from a second, linear array (`256x256|4|lin`), the layers, `normalScale` and `aoMapIntensity`
+per vertex (attribute `na`). The twin is a `MeshStandardMaterial` with three's own normal and occlusion shader chunks,
+only the two samples replaced. A piece qualifies when the three maps share size, wrapping, filters, anisotropy and uv
+transform, it has no tangents, and its `normalScale` is uniform; anything else is drawn as before.
+
+| place (Balanced, 640×360) | main-pass draws, before → after | differing pixels of 230,400 | by more than 16 levels |
+|---|---|---|---|
+| the street (−42, 2) | 305 → 290 | 3 | 0 |
+| the plateau (−46, −57) | 421 → 397 | 1 | 0 |
+
+The same frame rendered twice: 0 differing pixels; the old batches built again: 0. The few pixels are the kind the
+colour-only folding already has (a seam between two triangles of merged pieces). The array's texels and mip levels
+were read back from the GPU and compared with the originals: 0 bytes differ at levels 0, 2 and 4.
+
+**Two faults found on the way** (both made the first version draw these walls with no relief at all, which the pixel
+test caught: 18,830 and 56,492 differing pixels): the batch kind dropped the `na` flag, so the attribute was never
+written; and the chunk has the normal-map sample twice (object space and tangent space), of which only the first was
+replaced.
+
+**What to expect on the laptop.** About 1 fps at Medium's street (§10's estimate: 40 calls were 1.5 fps there). It is
+a small gain; it is in because the picture is the same.
+
+Test: `SERVE=1 node tests/perf613-na.mjs`.
+
+**Suites after the change.** `perf613-shadow`, `perf613-settle`, `perf613-run`, `perf613-load`, `perf613-na`: PASS.
+`feedback-guard` over chapters 1–16: 163 of 165; the two that failed (chapter 7 WALK, chapter 10 TALKVIEW) are the
+same two that failed once before this change, and each passes when run alone, with the change on and with it off.
+`draws-up-top` (High) fails its fixed ceilings, with the change and without it: plateau 504 with, 522 without
+(ceiling 472 + 2), depot 533 / 553, station 518.5 / 537.5, street 328.5 / 341.5, lane 303 / 317. The counts rose
+with the integration branch merged in, not with this change, which takes 13 to 20 off each. Not fixed here: it is
+that branch's content, and its ceilings to restate.

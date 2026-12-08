@@ -24,7 +24,7 @@ const { check, done } = checker({ info: 'always' });
 const { browser, page } = await launch({ width: 1280, height: 720 });
 await page.addInitScript((q) => { try { if (!localStorage.getItem('dut_init')) { localStorage.setItem('sunshard_settings_v1', JSON.stringify({ quality: q, qPicked: true, qv: 4, v: 2, fps: 'auto' })); localStorage.setItem('dut_init', '1'); } } catch {} }, Q);
 const ev = (f, a) => page.evaluate(f, a);
-await open(page, '?nocine' + (E.NOFAR ? '&nofarbatch' : ''));
+await open(page, '?nocine' + (E.NOFAR ? '&nofarbatch' : '') + (E.QUERY || ''));
 await ev(() => { document.querySelector('[data-act="new"]').click(); game.testFreeze = true; game.step(0.3); game.setState('play'); });
 await page.waitForFunction(() => !game.gfxHold && !game.preparing, null, { timeout: 600000 }).catch(() => {});
 await ev(async () => { window.__DB = await import('/src/engine/drawbatch.js'); });
