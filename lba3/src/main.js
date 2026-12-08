@@ -28,6 +28,7 @@ import { prefetchTitleMusic, MOODS } from './engine/music.js';
 import { driveMouth, setVoiceMode } from './engine/voice.js';
 import { Perf, gpuQuality, oldGpuQuality, integratedGpu, startupMark, startupReport } from './engine/perf.js';
 import { Bench } from './engine/bench.js';
+import { arm613 } from './engine/perf613run.js';   // (PERF-RESEARCH-613: `?perf613run` starts the laptop's benchmark run once a game is in play)
 import { FitWatch } from './engine/autofit.js';
 import { AutoApply } from './engine/autoapply.js';
 import { gpuHint297 } from './game/gpuhint297.js';   // (GPUHINT-297: the once-per-GPU note on built-in graphics)
@@ -39,6 +40,7 @@ import { Q294, MENU_QUALITIES, chipFor } from './engine/quality294.js';   // (QU
 import { presetKey, shownKey } from './engine/low613.js';   // (LOW-613: the menu's Low is the new Low, half way to Balanced; `?low613=old` the old one)
 // BENCH-613 (the user, 7.12): the benchmark under Settings → Display → Advanced; `?bench613=old`: only with ?bench / ?dev, as before
 const BENCH613 = typeof location === 'undefined' || !/[?&]bench613=old\b/.test(location.search);
+const LOAD613 = typeof location === 'undefined' || !/[?&]perf613load=old\b/.test(location.search);   // (PERF-RESEARCH-613: a loaded save's new areas' programs made before its first frame)
 // AUTO-316 (the user, 3.12: "cancel Auto; I want the default to be Balanced"): Graphics has no Auto chip, a new player starts on
 // Balanced, and one time everyone still on Auto moves to Balanced (a preset picked by hand stays). `?auto316=old`: Auto as before.
 const AUTO316 = typeof location === 'undefined' || !/[?&]auto316=old\b/.test(location.search);
@@ -1970,7 +1972,7 @@ class Game {
     // (EXP-2: a save from chapter 11 on in the expanded campaign: the Ballastra cast's models too, story/ballastra.js)
     const cast = !!s?.flags && !s.flags.exp_base && ORDER.indexOf(s.flags.chapterKey) >= ORDER.indexOf('ballastra') && !castReady();
     if (s && !this.testFreeze && !this._loadingAreas && (this.regions.missing(this.saveAreas(s)).length || cast)) {
-      this._loadingAreas = true;
+      this._loadingAreas = true; this._loadBuilt613 = true;   // (PERF-RESEARCH-613: areas built by this load: their programs are made below)
       Promise.all([this.buildAreas(this.saveAreas(s)), cast ? readyCast() : null]).catch((e) => console.warn('area build failed', e))
         .finally(() => { this.startContinue(key); this._loadingAreas = false; });
       return;
@@ -1996,6 +1998,19 @@ class Game {
       return;
     }
     this.beginPlay();
+    // PERF-RESEARCH-613: a save whose areas were built by this load (any slot but the newest, whose areas are built at
+    // startup) went straight into play: the new areas' materials had no programs (a scene change makes them behind its
+    // black, warmScene; a load made none), so each was compiled on the first frame that drew it, in view — the frame
+    // after the loading card, and again each time the turning camera met a new one (measured, chapter 4's save in the
+    // desert: 3 programs made while walking a 4 m circle, materials with 0 programs at arrival). Now the scene's programs
+    // are made under the graphics hold (warmGraphics: the frames wait, as after a preset change) before the first frame.
+    // `?perf613load=old`: as before
+    // (its shadow batches and draw batches first, as startup and a scene change's black make them before their warm-up:
+    //  the batches' own materials are then compiled with the rest, and the first frame does not build them)
+    if (this._loadBuilt613) { this._loadBuilt613 = false; if (LOAD613 && !this.testFreeze && !this.gfxHold) {
+      const root = this.room?.group ?? this.world?.root;
+      try { if (root) { this.shadowCull?.prepare?.(root); this.drawBatch?.prepare?.(root); } } catch (e) { console.warn('load: the area\'s batches', e); }
+      this.warmGraphics(); } }
     // (PX-613C #9, PX-AUDIT-612: the save keeps no facing — he loads facing +z —, and with a hull or a wall at his back the
     //  chase camera's first frames hung pressed over his head. Before the first frame: the heading his back is open on)
     if (CONT613C && this.state !== 'dialog' && this.state !== 'cutscene') this.hero.angle = loadFacing(this);
@@ -4749,7 +4764,7 @@ if (/[?&]voicelab\b/.test(location.search)) import('./engine/voicelab.js').then(
 // `?rooms140=old`: the code-built pieces, the corners empty. A failed load leaves the old rooms.
 const ROOMS140 = !/[?&]rooms140=old\b/.test(location.search);
 const EXIT613 = !/[?&]exit613=old\b/.test(location.search);
-Promise.all([noBake ? Promise.resolve(false) : loadBake(window.LBA_BAKE_URL || 'assets/bake.bin').catch(() => false).then((ok) => ok || loadBake('assets/bake.wasm').catch(() => false)), preloadCharacters(), preloadLba1Rooms(), preloadIslands(), ROOMS140 ? import('./game/rooms140.js').then((m) => m.useRooms140()).catch(() => null) : null]).then(() => { loadBar(0.22); return splashDone; }).then(async () => { if (SPLASH_MS) await new Promise((r) => setTimeout(r, 1200)); loadingStep('Building Citadel…'); loadBar(0.25); await nextPaint(); if (FAIL_AT === 'game') throw Object.assign(new Error('forced by ?failstart=game'), { stage: 'game' }); window.game = CTX512 ? await newGame() : new Game(); }).catch((e) => startupFailed(e, e?.stage || 'game'));
+Promise.all([noBake ? Promise.resolve(false) : loadBake(window.LBA_BAKE_URL || 'assets/bake.bin').catch(() => false).then((ok) => ok || loadBake('assets/bake.wasm').catch(() => false)), preloadCharacters(), preloadLba1Rooms(), preloadIslands(), ROOMS140 ? import('./game/rooms140.js').then((m) => m.useRooms140()).catch(() => null) : null]).then(() => { loadBar(0.22); return splashDone; }).then(async () => { if (SPLASH_MS) await new Promise((r) => setTimeout(r, 1200)); loadingStep('Building Citadel…'); loadBar(0.25); await nextPaint(); if (FAIL_AT === 'game') throw Object.assign(new Error('forced by ?failstart=game'), { stage: 'game' }); window.game = CTX512 ? await newGame() : new Game(); arm613(() => window.game, (text) => { const G = window.game; document.getElementById('bench-out').value = text; G.showScreen('benchres'); G.setState('pause'); }); }).catch((e) => startupFailed(e, e?.stage || 'game'));
 
 // the mouse pointer (the user: "a mouse appears in the game and doesn't go away"): hidden while playing with the
 // keys or a pad, or after it rests 2.5 s; any mouse move brings it straight back (menus, aiming the ball)
