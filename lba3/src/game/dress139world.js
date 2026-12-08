@@ -9,7 +9,7 @@
 import * as THREE from 'three';
 import { mergeGeos } from './kit.js';
 import { D139, key139, fp139 } from './dress139.js';
-import { geo613, piece613, mat613, ready613 } from './props613.js';
+import { geo613, piece613, mat613, ready613, load613 } from './props613.js';
 import { goodsSpots, regionKeep } from './containers.js';
 
 // the pieces an area's houses get, in order (left out: what needs a place of its own — a pen's gate, a canal landing's
@@ -24,7 +24,7 @@ const PLAN = {
 // how many an area takes at most (an isle is small; a town's street is long)
 const MAX = { desert: 11, hamalayi: 12, zeelich: 12, isles: 4, ballastra: 4 };
 // Ballastra's pieces by its three outdoor areas
-const BL = { ballastra: ['scales', 'fishBasket', 'amphoraRack'], bl_arches: ['reedBundles', 'washBasin', 'potteryWheel'], bl_gardens: ['gardenTools', 'chimePipes', 'washBasin'] };
+const BL = { ballastra: ['scales', 'fishBasket', 'amphoraRack'], bl_arches: ['reedBundles', 'washBasin']   /* (the potter's wheel found a place its picture could not show: left out) */, bl_gardens: ['gardenTools', 'chimePipes', 'washBasin'] };
 export const region139 = (id) => (id === 'desert' || id === 'hamalayi' || id === 'zeelich' ? id : id.startsWith('isle_') ? 'isles' : id === 'ballastra' || id.startsWith('bl_') ? 'ballastra' : null);
 
 function dressArea(R, physics) {
@@ -89,6 +89,9 @@ export function buildRegionDress139(rooms, physics) {
   const out = {};
   if (!D139) return out;
   for (const R of Object.values(rooms)) { if (!R?.outdoor || !R.group || !R.id) continue;
+    const K = region139(R.id) && key139(region139(R.id));
+    // (an area built on the spot, before its kit came: dressed when the kit is here)
+    if (K && !ready613(K) && !R.dress139 && !R._d139wait) { R._d139wait = true; load613(K).then(() => { try { if (R.group?.parent) dressArea(R, physics); } catch (e) { console.warn('dress139world:', R.id, e); } }); continue; }
     try { const r = dressArea(R, physics); if (r) out[R.id] = r; } catch (e) { console.warn('dress139world:', R.id, e); } }
   return out;
 }
