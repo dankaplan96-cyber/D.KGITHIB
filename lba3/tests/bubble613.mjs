@@ -10,7 +10,7 @@ const run = async (q) => {
   const r = await page.evaluate(() => {
     const G = game; P.settle(); Object.assign(G.flags, { prologueDone: true, intro: true }); G.step(0.5);
     // the nearest talkable person; a talk by E (the harness's talk walks there and presses E)
-    const n = G.npcs.filter((q) => q.def?.id && !q.def.indoor && G.room?.id == null).sort((a, b) => a.pos.distanceTo(G.hero.pos) - b.pos.distanceTo(G.hero.pos))[0];
+    const n = G.npcs.filter((q) => q.def?.id && q.present !== false && q.rig?.root?.visible !== false && P.sceneOf(q.pos.x, q.pos.z) === P.here()).sort((a, b) => a.pos.distanceTo(G.hero.pos) - b.pos.distanceTo(G.hero.pos))[0];
     let seen = false, inDialog = false, t = { r: 'none' };
     if (n) {
       P.go(n.pos.x, n.pos.z, { tol: 1.2, maxT: 30, stopWhen: () => P.target()?.kind === 'npc' && P.target()?.id === n.def.id });

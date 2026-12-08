@@ -42,6 +42,7 @@ import { MAT, M, TEX, rbox, cyl, sphere, torus, lathe, plane, pipe, canvasTex, s
 import * as P from './props.js';
 import { textures, cloneTex, stepMat } from '../engine/textures.js';
 import { pumpDoors, pumpExit } from './pumproom.js';
+import { WEDGE613 } from './wedge613.js';   // (WEDGE-613: the hall's barrels, rocks and dead lamp against its walls)
 import { S231, buildHall231, buildVault231, buildStreet231 } from './sewers231.js';   // (SEWERS-231: Fosse's sluice, on by default; ?sewers231=old: nothing of it built)
 
 export const SEWER_AT = { sewer: { x: 5800, z: 0 }, sewervault: { x: 5880, z: 0 }, sewerglobe: { x: 5960, z: 0 } };
@@ -491,18 +492,23 @@ function buildHall(scene, physics) {
   R.npcSpots = { fosse: { ...B.world(8.5, -10.1), a: 1.2 } };   // (S-4: the sewer man, by his lift)
 
   // ---- lamps (some dead), barrels, blue rocks, spiked rings, plaques
+  // (WEDGE-613: in the hall's north-east corner two barrels, the blue rocks and a dead lamp stood 0.1-0.9 m from the east
+  //  rim, the corner pillar and each other, and a barrel by the west wall 0.76 m off it: he was held between them
+  //  (5813.0, -9.1; 5813.6, -8.2; 5813.9, -11.1; 5786.4, 7.3). They stand in a row against the east rim now, the west
+  //  barrel in the corner of the wall and its buttress; the barrels' giver goes with its barrel. ?wedge613=old)
+  const W6 = WEDGE613, brlA = W6 ? [X1 - 0.34, -9.04] : [12.7, -9.2];
   const lamps = [[-4.6, 4.0, ISL, 1], [-0.45, -2.6, PLAT, 1], [3.2, -2.6, PLAT, 0], [-12.9, 2.6, 0, 1], [-6.0, -11.2, U, 0], [1.4, -11.2, U, 1],
-    [9.35, -11.4, 0, 1], [13.2, -11.0, 0, 0], [8.1, 3.0, 0, 1]];
+    [9.35, -11.4, 0, 1], W6 ? [X1 - 0.22, -10.75, 0, 0] : [13.2, -11.0, 0, 0], [8.1, 3.0, 0, 1]];
   for (const [x, z, y, lit] of lamps) {
     globeLamp(k, x, y, z, lit);
     B.ccol(x, z, 0.22, y + 1.5);
     if (lit) B.light('#8fd0ff', 2.6, 6.5, x, y + 1.45, z);
   }
   B.light('#a8b4c0', 3.0, 30, 0, 9, 2);   // (the dim fill: grey daylight that seeps down the shafts)
-  for (const [x, z, r, y] of [[12.7, -9.2, 0.34, 0], [13.35, -8.4, 0.3, 0], [-12.9, 6.9, 0.34, 0], [-4.2, 7.1, 0.3, ISL]]) { B.put(x, z, 0, P.barrel, { r, h: r * 2.6, pal: 'honey', y, noCol: true }); B.ccol(x, z, r, y + r * 2.6); }
+  for (const [x, z, r, y] of [[...brlA, 0.34, 0], W6 ? [X1 - 0.3, -8.4, 0.3, 0] : [13.35, -8.4, 0.3, 0], W6 ? [X0 + 0.34, 7.38, 0.34, 0] : [-12.9, 6.9, 0.34, 0], [-4.2, 7.1, 0.3, ISL]]) { B.put(x, z, 0, P.barrel, { r, h: r * 2.6, pal: 'honey', y, noCol: true }); B.ccol(x, z, r, y + r * 2.6); }
   // (a giver's r is its container's radius + 1.05, as containers.js: the bonus then pops from outside the barrel's collider)
-  R.givers.push({ id: 'sw_barrels', ...B.world(12.7, -9.2), y: 0, r: 0.34 + 1.05, top: 0.9, kinds: ['money', 'life'], n: 2 });
-  for (const [x, z, s, y] of [[13.6, -10.15, 0.8, 0], [-12.9, -2.4, 1.0, 0], [4.2, 7.0, 0.9, ISL], [7.9, 10.8, 0.8, 0], [-8.6, -11.3, 0.8, U]]) {
+  R.givers.push({ id: 'sw_barrels', ...B.world(...brlA), y: 0, r: 0.34 + 1.05, top: 0.9, kinds: ['money', 'life'], n: 2 });
+  for (const [x, z, s, y] of [W6 ? [X1 - 0.34, -9.9, 0.8, 0] : [13.6, -10.15, 0.8, 0], [-12.9, -2.4, 1.0, 0], [4.2, 7.0, 0.9, ISL], [7.9, 10.8, 0.8, 0], [-8.6, -11.3, 0.8, U]]) {
     k.add(blueRocks(), softMat, x, y, z, x, { sx: s, sy: s, sz: s });
     B.ccol(x, z, 0.42 * s, y + 0.6 * s);
   }

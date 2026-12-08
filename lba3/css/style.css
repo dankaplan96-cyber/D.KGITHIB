@@ -50,6 +50,12 @@ button { font-family: inherit; }
 #objective.show > * { opacity: 1; transition: opacity 0.5s; }
 #objective .s.ok { display: none; }
 #hud.busy #objective { opacity: 0; transition: none; }
+/* OBJ-613: the open step under the goal, and the arrow to the goal's star */
+#objective .s.next { color: var(--ink); opacity: 0.92; }
+#obj-compass { position: absolute; top: 22px; inset-inline-end: 68px; width: 22px; height: 22px; opacity: 0; transition: opacity 0.4s; pointer-events: none; filter: drop-shadow(0 0 3px rgba(0, 0, 0, 0.8)); }
+#obj-compass.show { opacity: 0.9; }
+#objective.show ~ #obj-compass { top: auto; margin-top: 0; opacity: 0; }
+#hud.busy #obj-compass { opacity: 0; transition: none; }
 /* HUD-310 (PLAY-101 item 6: faint in the pump room, the Project office, the archive): the words carry the LBA black
    edge, so they hold against a dark room as against the box; on the way in they are whole at once and the box alone
    fades in, quicker (their own fade inside the box's multiplied the two: a quarter strength half way). The way out is as

@@ -6,7 +6,7 @@
 //   Chapter 4 (The Dig), lightning. With the notebook read and the bore test over, the dig's keypad waits: from the
 //     gate Twinsen sees the mites on the terraces, and Ilka, at the rim, names them and Bersimon's lightning, which
 //     jumps from one to the next. The step: Rector Hougo's pearl (the School of Magic, Desert Island), then Bersimon
-//     (his tent on Citadel, by the ferry). He makes the spell and tops up the magic; back at the gate, the code; the
+//     (his tent on Citadel's north plateau, a ferry ride away). He makes the spell and tops up the magic; back at the gate, the code; the
 //     dig's three mites are its first use (a line says how, once). Already owned (the old side errand): no step.
 //   Chapter 6 (The Pass), protection. The School sent Ker'aooc north to see Lhar through the move: in Lhar's square,
 //     then by the lift once it thaws. At the winch, before the first trip, he wards Twinsen against the ice mites
@@ -383,6 +383,9 @@ export class Spells613 extends ChapterBase {
   objective() {
     if (!this.on || !this.isTwinsen()) return null;
     const f = this.f;
+    // (OBJ-HEAD-613 O5: the headline is the next place; the tent's step says the north plateau, where it stands and where
+    //  Hougo sends him: 'by the ferry' was 115 m and a cliff off)
+    if (this.c4Need() && this.oh) return f.a_pearl ? this.goal('oh_sp_ber') + this.sub(true, 'sp_c4_sub_pearl') : this.goal('oh_sp_pearl') + this.sub(false, 'oh_sp_sub_ber');
     if (this.c4Need()) return this.goal('sp_c4_obj') + this.sub(!!f.a_pearl, 'sp_c4_sub_pearl') + this.sub(false, 'sp_c4_sub_ber');
     if (this.c10Open() && f.sp_c10learn) return this.goal('sp_c10_obj') + this.sub(!!f.sp_c10fire, 'sp_c10_sub_fire') + this.sub(!!f.sp_c10fan, 'sp_c10_sub_fan');
     return null;

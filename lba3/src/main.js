@@ -28,7 +28,7 @@ import { prefetchTitleMusic, MOODS } from './engine/music.js';
 import { driveMouth, setVoiceMode } from './engine/voice.js';
 import { Perf, gpuQuality, oldGpuQuality, integratedGpu, startupMark, startupReport } from './engine/perf.js';
 import { Bench } from './engine/bench.js';
-import { arm613 } from './engine/perf613run.js';   // (PERF-RESEARCH-613: `?perf613run` starts the laptop's benchmark run once a game is in play)
+import { arm613, save613, PERF613MENU } from './engine/perf613run.js';   // (PERF-RESEARCH-613: `?perf613run` starts the laptop's benchmark run once a game is in play)
 import { FitWatch } from './engine/autofit.js';
 import { AutoApply } from './engine/autoapply.js';
 import { gpuHint297 } from './game/gpuhint297.js';   // (GPUHINT-297: the once-per-GPU note on built-in graphics)
@@ -577,6 +577,7 @@ class Game {
       if (!(this.settings.qv >= 4)) { Object.assign(this.settings, { res: 'auto', aa: 'msaa', fps: 'auto' }); this.settings.qv = 4; }
       if (AUTO316 && !(this.settings.qv >= 5)) { if (this.settings.qualityAuto) { this.settings.quality = Q294 ? 'balanced' : 'medium'; this.settings.qualityAuto = false; this.settings.qualityChosenByHand = false; } this.settings.qv = 5; }   // (AUTO-316)
       this.autoQ = new AutoApply(this);
+      if (EDGES613 && gpuQuality(this.perf?.gpu || '') === 'low') { this.renderer.igpuEdges = true; this.renderer.applyDerived(); }   // (EDGES-613)
       if (this.settings.qualityAuto) this.settings.quality = this.autoQ.tier();
     }
     // Startup overlap: the Citadel's shaders are sent to the driver now, with the final lights, shadows and preset,
@@ -2472,9 +2473,17 @@ class Game {
       case 'benchset':
         if (this.cine || !this.hero || this.state === 'title' || !this.menuStack?.some((m) => m.id === 'pause')) { this.hud.toast('bench_need_game'); break; }   // (a game going: Settings opened from the pause menu)
         this.hideScreens();
+        if (PERF613MENU) { this.bench.run613({ quality: 'balanced' }).then((text) => { if (!text) return; $('#bench-out').value = text; this.showScreen('benchres'); this.setState('pause'); save613(text); }); break; }   // (PERF613MENU: the laptop run, its file in Downloads)
         this.bench.run(MENU_QUALITIES).then((text) => { if (!text) return; $('#bench-out').value = text; this.showScreen('benchres'); this.setState('pause'); });
         break;
-      case 'benchcopy': navigator.clipboard?.writeText($('#bench-out').value).then(() => this.hud.toast('bench_copied'), () => {}); break;
+      case 'benchcopy': {
+        // (COPY613, the user 8.12: "Copy doesn't copy": on itch the game runs in a frame the browser denies the clipboard
+        //  API; the old way, the text selected and copied, still works there. ?copy613=old: the clipboard API only)
+        const ta = $('#bench-out'), old = () => { try { ta.focus(); ta.select(); ta.setSelectionRange(0, ta.value.length); return document.execCommand('copy'); } catch { return false; } };
+        if (COPY613 && !navigator.clipboard) { if (old()) this.hud.toast('bench_copied'); break; }
+        navigator.clipboard?.writeText(ta.value).then(() => this.hud.toast('bench_copied'), () => { if (COPY613 && old()) this.hud.toast('bench_copied'); });
+        break;
+      }
       // (RETRY, the user 8.11: "Retry goes back to the last autosave with full health")
       case 'retry': if (store.get(SAVE_KEY)) { try { sessionStorage.setItem(RETRY_KEY, '1'); } catch { /* */ } this.reloadInto('continue'); } else this.reloadInto('new'); break;
       case 'explore':
@@ -2758,7 +2767,7 @@ class Game {
       shake: () => t('set_h_shake'),
       padRumble: () => t('set_h_rumble'),   // (ORDER-90)
       keys: () => t('set_h_keys'),
-      bench: () => t('set_h_bench'),
+      bench: () => t(PERF613MENU ? 'set_h_bench613' : 'set_h_bench'),
       // (CONTROLS-157: each device's own rows)
       kbCamSens: () => t('set_h_kbsens', { l: L('camL'), r: L('camR') }), kbInvert: () => t('set_h_kbinv'),
       padCamSens: () => t('set_h_padsens'), padInvert: () => t('set_h_padinv'), padDead: () => t('set_h_dead'),
@@ -3933,8 +3942,11 @@ class Game {
             //  the black, under its card, and the exit is worked out there)
             const pr = this.regions.probe(() => this.story.exitTo(e.to)), ek = e.to;
             if (pr.error && !pr.misses.size) throw pr.error;
+            // (EXIT-613: an exit the story has no landing for — exitTo null — left him in a hidden room with no place
+            //  to stand, the game stopped. Refused as a locked door is, and said in the console. ?exit613=old)
+            if (EXIT613 && !pr.misses.size && !pr.value) { console.warn('exit with no landing:', this.room.id, '->', ek); this.exitRefused = { e, room: this.room }; this.doorCool = 1.5; return; }
             this.walkNext = true;
-            if (pr.misses.size) this.startTransition(() => { const to = this.story.exitTo(ek); if (to?.room) this.enterRoom(to.room, to, true); else this.exitRoom(this.doorStep(to), true); }, [...pr.misses]);
+            if (pr.misses.size) this.startTransition(() => { const to = this.story.exitTo(ek); if (to?.room) this.enterRoom(to.room, to, true); else if (to || !EXIT613) this.exitRoom(this.doorStep(to), true); else { console.warn('exit with no landing:', this.room?.id, '->', ek); this.exitRefused = { e, room: this.room }; } }, [...pr.misses]);
             else { const to = pr.value; if (to?.room) this.enterRoom(to.room, to); else this.exitRoom(this.doorStep(to)); }
             this.walkNext = false;   // (a story exit may have started its own scene instead)
           } else this.exitRefused = { e, room: this.room };
@@ -4760,6 +4772,9 @@ if (/[?&]voicelab\b/.test(location.search)) import('./engine/voicelab.js').then(
 // House of Balances and the named rooms' empty corners stood in no room; their hooks are set before any room is built.
 // `?rooms140=old`: the code-built pieces, the corners empty. A failed load leaves the old rooms.
 const ROOMS140 = !/[?&]rooms140=old\b/.test(location.search);
+const EXIT613 = !/[?&]exit613=old\b/.test(location.search);
+const EDGES613 = !/[?&]edges613=old\b/.test(location.search);   // (EDGES-613: an integrated GPU's edges in the output pass, not MSAA)
+const COPY613 = !/[?&]copy613=old\b/.test(location.search);   // (the results' Copy where the clipboard API is denied: itch's frame)
 Promise.all([noBake ? Promise.resolve(false) : loadBake(window.LBA_BAKE_URL || 'assets/bake.bin').catch(() => false).then((ok) => ok || loadBake('assets/bake.wasm').catch(() => false)), preloadCharacters(), preloadLba1Rooms(), preloadIslands(), ROOMS140 ? import('./game/rooms140.js').then((m) => m.useRooms140()).catch(() => null) : null]).then(() => { loadBar(0.22); return splashDone; }).then(async () => { if (SPLASH_MS) await new Promise((r) => setTimeout(r, 1200)); loadingStep('Building Citadel…'); loadBar(0.25); await nextPaint(); if (FAIL_AT === 'game') throw Object.assign(new Error('forced by ?failstart=game'), { stage: 'game' }); window.game = CTX512 ? await newGame() : new Game(); arm613(() => window.game, (text) => { const G = window.game; document.getElementById('bench-out').value = text; G.showScreen('benchres'); G.setState('pause'); }); }).catch((e) => startupFailed(e, e?.stage || 'game'));
 
 // the mouse pointer (the user: "a mouse appears in the game and doesn't go away"): hidden while playing with the

@@ -43,6 +43,7 @@ import { revealBeat } from './revealcam.js';
 import '../text/depth.js';
 import { Wave5 } from './wave5.js';   // (WAVE5 H-12, H-13, H-14: story/wave5.js, asked through this module)
 import { SWEEP318 } from '../../engine/sweep318.js';
+import { WEDGE613 } from '../wedge613.js';   // (WEDGE-613: the goats' ledges by the icefall)
 
 // ---------------------------------------------------------------- ISL-1's layout (the room's frame: ihomes.js IH.frame)
 const GEM_ROOM = roomOf('knartas-28-29');
@@ -1284,8 +1285,26 @@ export class Depth extends ChapterBase {
       const a = L.col;
       for (const b of new Set([...P.near(a.x, a.z), ...P.near(a.x + 1.5, a.z), ...P.near(a.x - 1.5, a.z), ...P.near(a.x, a.z + 1.5), ...P.near(a.x, a.z - 1.5)])) {
         if (b === a || b.fill || b.stair || b.tread || b.ri > 0 || !b.enabled || (b.type !== 'box' && b.type !== 'cyl') || ledges.some((q) => q.col === b)) continue;
-        P.closeSlot(a, b);   // (null unless a slot narrower than him with both stopping him on its floor)
+        const f = P.closeSlot(a, b);   // (null unless a slot narrower than him with both stopping him on its floor)
+        // (WEDGE-613: the fill is never stood on, and the rock face behind the ledges can be: off the first ledge's back
+        //  he came down the face into the fill between it and the icefall's spur and was held inside it (4287.2, -22.9).
+        //  The slot is rock now, drawn, at the ledge's height: stood on, the first ledge run on to the spur)
+        if (f && WEDGE613 && b.type === 'box') {
+          f.noStand = false;
+          const m = new THREE.Mesh(geo, rockM); m.scale.set(f.hw + 0.12, 1.25, f.hd + 0.1); m.position.set(f.x - o.x, f.top - 0.55 * 1.25, f.z - o.z); m.rotation.y = f.rot || 0; m.castShadow = true; m.receiveShadow = true; grp.add(m);
+          const cap = new THREE.Mesh(new THREE.CircleGeometry(Math.min(f.hw, f.hd) * 0.9, 10), snowM); cap.rotation.x = -Math.PI / 2; cap.position.set(f.x - o.x, f.top + 0.012, f.z - o.z); grp.add(cap);
+        }
       }
+    }
+    // (WEDGE-613: and off the first ledge's back toward the second he came down into the cusp between them, on the face
+    //  0.58 m under the first: too high to step back, held between the two (4286, -23.25). A small rock at the first
+    //  ledge's height fills that cusp on the face's side only: the run at the ledges from the village is as it was)
+    if (WEDGE613 && ledges.length > 1) {
+      const a = ledges[0].col, b = ledges[1].col, d = Math.hypot(b.x - a.x, b.z - a.z), ux = (b.x - a.x) / d, uz = (b.z - a.z) / d;
+      const sgn = ux < 0 ? 1 : -1, px = -uz * sgn, pz = ux * sgn;   // (across the pair, toward the face: −z)
+      const cx = (a.x + b.x) / 2 + px * 0.5, cz = (a.z + b.z) / 2 + pz * 0.5, r = 0.42;
+      const m = new THREE.Mesh(geo, rockM); m.scale.set(r * 1.2, 1.25, r * 1.15); m.position.set(cx - o.x, a.top - 0.55 * 1.25, cz - o.z); m.rotation.y = 0.9; m.castShadow = true; m.receiveShadow = true; grp.add(m);
+      P.add({ type: 'cyl', x: cx, z: cz, r, top: a.top, bottom: a.top - 0.9 });
     }
     const B = ledges[ledges.length - 1];
     // the iron ring in the top ledge, by the face

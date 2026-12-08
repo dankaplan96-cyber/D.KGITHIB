@@ -19,7 +19,7 @@ await ev(() => { const G = game;
   G.story.cur.toShell(); P.settle(); G.step(1.5); P.settle();
   // helpers kept on the page: where he is, rounded; a use by input of the room's thing of that kind/id
   window.__at = () => { const h = G.hero, R = G.room; const o = R?.outdoor ? R.group.position : R?.center || { x: 0, z: 0 }; return [G.room?.id, +(h.pos.x - o.x).toFixed(1), +h.pos.y.toFixed(2), +(h.pos.z - o.z).toFixed(1)]; };
-  window.__use = (kind, id) => { const R = G.room, e = R.e202; const p = kind === 'e202_read' ? e.reads.find((r) => r.id === id) : kind === 'e202_call' ? e.lift.button : e.lift.car; const r = P.use(p.x, p.z, { kind, near: kind === 'e202_ride' ? 0.4 : 1.0 }); return { r: r.r, tg: r.target?.kind, at: window.__at() }; };
+  window.__use = (kind, id) => { const R = G.room, e = R.e202; const p = kind === 'e202_read' ? (e.reads.find((r) => r.id === id) || e.reads.find((r) => r.id === id.replace('e202_', 'e613_'))) : kind === 'e613_console' ? e.console : kind === 'e202_call' ? e.lift.button : e.lift.car; const r = P.use(p.x, p.z, { kind, near: kind === 'e202_ride' ? 0.4 : 1.0 }); return { r: r.r, tg: r.target?.kind, at: window.__at() }; };
 });
 
 // ---------------------------------------------------------------- A: built; the ground; the ways in; the people
@@ -44,12 +44,12 @@ check('walked from the camp up the climb and in by the round door (INPUT, A*)', 
 
 // ---------------------------------------------------------------- C: the rooms: the hall, the lobby, the lift both ways, the stair, the hangar, the dormitory
 const C1 = await ev(() => { const out = {};
-  out.log = window.__use('e202_read', 'e202_log');   // (on the guard post: up its rubble ramp)
+  out.log = game.room.e202.console ? window.__use('e613_console') : window.__use('e202_read', 'e202_log'); if (game.state === 'shop') { P.tap('Escape', 0.1); P.settle(); }   // (ESMER-613: the console's keys, left)   // (on the guard post: up its rubble ramp)
   out.logY = +game.hero.pos.y.toFixed(2);
   P.enter('esmerlobby'); game.step(0.5); P.settle(); out.lobby = window.__at();
   out.down = window.__use('e202_ride'); game.step(1); P.settle(); out.downAt = window.__at(); out.flag = !!game.flags.e202_liftDown;
   return out; });
-check('the hall: up the rubble ramp to the guard post, the console read; into the lobby; the lift down to the hangar (INPUT)', C1.log.tg === 'e202_read' && C1.logY > 2.4 && C1.lobby[0] === 'esmerlobby' && C1.downAt[0] === 'esmerhangar' && C1.flag, C1);
+check('the hall: up the rubble ramp to the guard post, the console read; into the lobby; the lift down to the hangar (INPUT)', (C1.log.tg === 'e202_read' || C1.log.tg === 'e613_console') && C1.logY > 2.4 && C1.lobby[0] === 'esmerlobby' && C1.downAt[0] === 'esmerhangar' && C1.flag, C1);
 const C2 = await ev(() => { const out = {};
   out.shuttle = window.__use('e202_read', 'e202_shuttle'); out.shaft = window.__use('e202_read', 'e202_shaft');
   P.enter('esmerlobby'); game.step(0.5); P.settle(); out.stairUp = window.__at();

@@ -26,6 +26,9 @@ export { hasLba1Room };
 import { MAT, rbox, plane, cyl, canvasTex } from './props.js';
 import { tube } from './kit.js';
 import { buildAsylumFront, dressAsylum, ASYLUM_FRONT } from './asylumhostel.js';
+import { WEDGE613 } from './wedge613.js';   // (WEDGE-613: the slot at the east walk's north end)
+import { quiet613 } from './doors613.js';   // (DOORS-613: the drawn doors that said nothing get a prompt and a line)
+
 // (P239: the asylum's outer walks at their walk's height; ?asylumedge=old gives the cut ledge as before, for the A/B)
 const EDGE_OLD = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('asylumedge') === 'old'; } catch { return false; } })();
 export { ASYLUM_FRONT };
@@ -853,6 +856,11 @@ export function buildLba1Asylum(scene, physics) {
     R.searches.push({ id: 'asylum_register', x: reg.x, z: reg.z, r: 1.6 });
     const gv = R.cell(50.5, 14, 22.5);
     R.givers.push({ id: 'asylum_desk', x: gv.x, z: gv.z, y: gv.y, r: 1.2, top: 1, kinds: ['money', 'life'], n: 3 });   // (CLOVER-BALANCE option A: no clover, so it refills as other containers do)
+    // (WEDGE-613: at the north end of the outer walk east of the cell block (cell 63, z 29) the cross wall stops 0.5 m
+    //  short of the walk's parapet: a slot narrower than him that held him at its mouth, and one who stepped off the
+    //  upper floor's end (the wall's top, level 10) came down into it (7027.35, -1.7). Closed to the wall's own face from
+    //  the walk to 1.9 m over the wall's top, never stood on. ?wedge613=old)
+    if (WEDGE613) { const w = R.cell(63.37, 5, 29.5); R.colliders.push(physics.add({ type: 'box', x: w.x, z: w.z, hw: 0.3, hd: 0.5, rot: 0, top: R.cell(63.37, 10, 29.5).y + 1.9, bottom: w.y - 0.2, noStand: true, seeThrough: true, noBall: true, camSkip: true, noCamOcc: true })); }
     asylumNow(R, physics);
     dressAsylum(R, physics);
   }
@@ -920,6 +928,7 @@ function asylumNow(R, physics) {
   R.searches.push({ id: 'as_cell', x: lk.x, z: lk.z, r: 1.5, label: 'p_look' });
   R.asylumCell = { marks: R.cell(52.0, 5.6, 52.05), look: lk, door: R.cell(56.9, 4, 50.5), pipe: P2.map((p) => ({ x: p[0] + o.x, y: p[1], z: p[2] + o.z })) };
   R.wayIn = { breach: R.cell(1.0, 6.8, 40.4), stair: R.cell(10.5, 5, 41.85) };
+  { const q = R.cell(1.7, 5, 40.4); quiet613(R, 'asylum_breach', q.x, q.z, q.y, { look: true, r: 2.0 }); }   // (DOORS-613 D6: the dig's breach, from its rubble)
   // the store's boiler (order 20), in the cells LBA1 gave it (their colliders kept): cold for twelve years, Vesk's
   // crates stacked round it
   {

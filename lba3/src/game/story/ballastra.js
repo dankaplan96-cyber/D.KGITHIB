@@ -38,6 +38,7 @@ import { HARBOR_PAD } from '../ballastra/harbor.js';
 import { SHED } from '../ballastra/shed.js';
 import { GROOMS } from '../ballastra/gardenrooms.js';
 import { regionOf } from '../travel.js';
+import { DOORS613 } from '../doors613.js';   // (DOORS-613 D1: the shed's locked door still shows its chalk)
 import { TrackRunner } from '../../engine/scripts.js';
 import '../text/ballastra.js';
 import '../text/stuck190.js';
@@ -264,6 +265,7 @@ export class Ballastra extends ChapterBase {
       case 'ballastra': {
         const H = this.H; if (!H || f.bl_n1) return;
         if (!f.bl_sign && !f.bl_tessa1) at({ ...H.spawns.shedDoorOut, r: 1.3 }, 'bl_sign', 'p_read');
+        else if (DOORS613) at({ ...H.spawns.shedDoorOut, r: 1.3 }, 'bl_sign613', 'p_door');   // (DOORS-613: locked till the lift is free; it said nothing once the chalk was read)
         at(H.spots.crank, 'bl_crank', 'p_crank');
         at(H.spots.liftLever, 'bl_dial', 'p_read');
         return;
@@ -308,6 +310,7 @@ export class Ballastra extends ChapterBase {
     if (!this.isCur() || !it.kind?.startsWith('bl_')) return false;
     const c = (lines, done) => this.chain(lines, done);
     switch (it.kind) {
+      case 'bl_sign613': g.audio.play('doorLocked'); c([['narrator', 'bl_sign']]); return true;
       case 'bl_sign': f.bl_sign = true; c([['narrator', 'bl_sign']], () => g.updateObjective()); return true;
       case 'bl_crank': h.act('use', 0.8, () => this.crank(), 0.35); return true;
       case 'bl_dial': this.say('bl_dial_read', { d: t('bl_d_' + (this.H?.lift.level ?? 1)) }); return true;
@@ -708,7 +711,7 @@ export class Ballastra extends ChapterBase {
     if (!f.bl_tessa1 && !f.bl_n1) return this.goal('bl_obj_find');
     if (!f.bl_n1) return this.goal('bl_obj_lift') + this.sub(!!f.bl_crank, 'bl_sub_crank') + this.sub(!!f.bl_released, 'bl_sub_load') + this.sub(false, 'bl_sub_level');
     if (!f.bl_tessa2) return this.goal('bl_obj_shed');
-    if (!f.bl_n2) { const wl = f.bl_bypass && f.bl_tapShut ? f.fx_wl | 0 : 0; return this.goal('bl_obj_water') + this.sub(!!f.bl_gauges, 'bl_sub_gauges') + this.sub(!!f.bl_tapSeen, 'bl_sub_where') + this.sub(false, wl >= 3 ? 'fx_sub_rule' : wl >= 1 ? 'fx_sub_latches' : 'bl_sub_share'); }
+    if (!f.bl_n2) { const wl = f.bl_bypass && f.bl_tapShut ? f.fx_wl | 0 : 0; return (this.oh && f.bl_bypassSeen && !f.bl_bypass ? this.goal('oh_bl_bypass', { b: this.game.hud.kref('b3') }) : this.goal('bl_obj_water')) + this.sub(!!f.bl_gauges, 'bl_sub_gauges') + this.sub(!!f.bl_tapSeen, 'bl_sub_where') + this.sub(false, wl >= 3 ? 'fx_sub_rule' : wl >= 1 ? 'fx_sub_latches' : 'bl_sub_share'); }
     if (!f.bl_float) return this.goal('bl_obj_corvin');
     if (!f.bl_plan) return this.goal('bl_obj_halden');
     if (!f.bl_spill) return this.goal('bl_obj_spill') + this.sub(!!f.bl_chain, 'bl_sub_chain') + this.sub(!!f.bl_pawl, 'bl_sub_pawl') + this.sub(false, 'bl_sub_gate');

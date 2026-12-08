@@ -19,11 +19,20 @@ export function arm613(getGame, show) {
     G.bench.run613({ quality: q }).then((text) => {
       if (!text) return;
       show(text);
-      try {
-        const a = document.createElement('a'), d = new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-');
-        a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain' })); a.download = `lba3-perf613-${d}.txt`;
-        document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
-      } catch (e) { console.warn('perf613run: the file was not saved', e); }
+      save613(text);
     });
   }, 500);
 }
+
+// the report saved as a file in the browser's Downloads (lba3-perf613-<date>.txt); the address's run and the menu's
+export function save613(text) {
+  try {
+    const a = document.createElement('a'), d = new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-');
+    a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain' })); a.download = `lba3-perf613-${d}.txt`;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  } catch (e) { console.warn('perf613run: the file was not saved', e); }
+}
+// PERF613MENU (the user, 8.12: "the address does nothing" — on itch the game runs in a frame inside the page, so a switch
+// added to the page's address never reaches it): Settings → Benchmark → Run runs this laptop run (Balanced, about 4
+// minutes, the table and the file). ?perf613menu=old: the old benchmark there (every graphics mode, Copy only).
+export const PERF613MENU = typeof location === 'undefined' || !/[?&]perf613menu=old\b/.test(location.search);

@@ -18,6 +18,7 @@
 import * as THREE from 'three';
 import { RoomBuilder, glowSprite } from './interiors.js';
 import { MAT, M, rbox, plane, cyl, sphere, torus, pipe, canvasTex } from './props.js';
+import { WEDGE613 } from './wedge613.js';   // (WEDGE-613: the valve hall's crates, drums and bench against its walls)
 
 // (PUZZLES P-A: the diagram shows where each branch goes, never how to set it: the needles over the branches are the
 //  answer. Before, its dots were coloured open/shut and it named a valve 5 the hall does not have)
@@ -132,11 +133,16 @@ function buildValveHall(scene, physics) {
   R.searches.push({ id: 'diagram', x: R.diagram.x, z: R.diagram.z, r: 1.4 });
   // crates, a workbench with FunFrock-era tools, oil drums (cover for the drones' floor)
   const crate = MAT.planks('honey');
-  for (const [x, z, s] of [[-6.4, 3.4, 0.9], [-5.5, 3.6, 0.7], [6.4, 3.6, 0.9], [6.3, 2.6, 0.7], [2.4, 3.8, 0.8]]) { k.add(rbox(s, s, s, 0.03), crate, x, s / 2, z); B.col(x, z, s / 2, s / 2, s); }
-  for (const [x, z] of [[-2.8, 3.8], [-2.2, 4.0], [4.6, -0.2]]) { k.add(cyl(0.32, 0.32, 0.95, 14), MAT.paint('#6a7a3a', 0.6), x, 0.475, z); B.ccol(x, z, 0.34, 0.95); }
-  k.add(rbox(2.2, 0.08, 0.8, 0.02), MAT.wood('dark'), 0.3, 0.9, 3.9);
-  for (const dx of [-1, 1]) k.add(rbox(0.08, 0.9, 0.7, 0.01), MAT.iron(), 0.3 + dx * 1.0, 0.45, 3.9);
-  B.col(0.3, 3.9, 1.1, 0.4, 0.95);
+  // (WEDGE-613: the crates, the two drums and the bench stood 0.4-1.2 m off the near wall and the side walls: he was held
+  //  behind them (3697.9, 4.9; 3702.1, 4.6; 3692.8, 3.3; 3701.8, 3.7). They stand against the walls and each other now:
+  //  a pair of crates in each near corner, the bench and its crate and the drums along the near wall. ?wedge613=old)
+  const NZ = D / 2, SX = W / 2, benchZ = WEDGE613 ? NZ - 0.4 : 3.9;
+  for (const [x, z, s] of WEDGE613 ? [[-SX + 0.45, NZ - 0.45, 0.9], [-SX + 1.25, NZ - 0.35, 0.7], [SX - 0.45, NZ - 0.45, 0.9], [SX - 0.35, NZ - 1.25, 0.7], [1.8, NZ - 0.4, 0.8]]
+    : [[-6.4, 3.4, 0.9], [-5.5, 3.6, 0.7], [6.4, 3.6, 0.9], [6.3, 2.6, 0.7], [2.4, 3.8, 0.8]]) { k.add(rbox(s, s, s, 0.03), crate, x, s / 2, z); B.col(x, z, s / 2, s / 2, s); }
+  for (const [x, z] of WEDGE613 ? [[-2.8, NZ - 0.34], [-2.12, NZ - 0.34], [4.6, -0.2]] : [[-2.8, 3.8], [-2.2, 4.0], [4.6, -0.2]]) { k.add(cyl(0.32, 0.32, 0.95, 14), MAT.paint('#6a7a3a', 0.6), x, 0.475, z); B.ccol(x, z, 0.34, 0.95); }
+  k.add(rbox(2.2, 0.08, 0.8, 0.02), MAT.wood('dark'), 0.3, 0.9, benchZ);
+  for (const dx of [-1, 1]) k.add(rbox(0.08, 0.9, 0.7, 0.01), MAT.iron(), 0.3 + dx * 1.0, 0.45, benchZ);
+  B.col(0.3, benchZ, 1.1, 0.4, 0.95);
   R.patrol = [[-3.5, 1.0], [3.8, 1.0], [3.8, 2.6], [-3.5, 2.6]].map(([x, z]) => [B.cx + x, B.cz + z]);
   // dim work lamps and steam leaking from the joints
   B.light('#ffd8a0', 6, 9, -4, 3.6, 0); B.light('#ffd8a0', 6, 9, 3.5, 3.6, 0);

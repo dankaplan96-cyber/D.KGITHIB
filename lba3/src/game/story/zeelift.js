@@ -143,9 +143,14 @@ export class LiftThread {
     const f = this.f, ch = this.ch;
     if (!this.open) return null;
     if (f.zt_water) return f.zt_irsa2 ? ch.goal('zt_obj_bench') + ch.sub(this.dial === 2, 'zt_sub_dial') + ch.sub(false, 'zt_sub_crank') : ch.goal('zt_obj_bench');
-    if (f.zt_kell || f.zt_hook || f.zt_irsa) return ch.goal('zt_obj_lift') + ch.sub(!!f.zt_hook, 'zt_sub_hook') + ch.sub(!!f.zt_bell, 'zt_sub_bell') + (f.zt_bell ? ch.sub(!!f.zt_feed, 'zt_sub_feed') + ch.sub(!!f.zt_ride, 'zt_sub_ride') + ch.sub(!!f.zt_water, 'zt_sub_cart') : '');
-    return ch.goal('zt_obj_find');
+    // (OBJ-HEAD-613 O3: the stuck cart was a statement; the headline is the hook's step until it is on, then the cart's goal
+    //  (the ride takes the hook off again, zt_hook false: the bell and the ride say it was on).
+    //  O2: Brel by name until he has given the way, then the way he gave: zt_brel_1)
+    if (f.zt_kell || f.zt_hook || f.zt_irsa) return (!ch.oh ? ch.goal('zt_obj_lift') + ch.sub(!!f.zt_hook, 'zt_sub_hook') : f.zt_hook || f.zt_bell || f.zt_ride ? ch.goal('oh_zt_lift') + ch.sub(true, 'zt_sub_hook') : ch.goal('oh_zt_hook')) + ch.sub(!!f.zt_bell, 'zt_sub_bell') + (f.zt_bell ? ch.sub(!!f.zt_feed, 'zt_sub_feed') + ch.sub(!!f.zt_ride, 'zt_sub_ride') + ch.sub(!!f.zt_water, 'zt_sub_cart') : '');
+    return ch.goal(!ch.oh ? 'zt_obj_find' : f.zt_brel ? 'oh_zt_find' : 'oh_zt_brel');
   }
+  // OBJ-HEAD-613 O2: a star on Brel until he has been asked (the works themselves keep none: found by his directions)
+  brelStar() { const f = this.f; return this.open && !f.zt_brel && !f.zt_kell && !f.zt_hook && !f.zt_irsa && !f.zt_water ? this.ch.starNpc('zl_brel') : null; }
   journal() { const f = this.f; return this.on ? [{ key: 'zt_j_lift', done: !!f.zt_water }, { key: 'zt_j_bench', done: !!f.zt_bench }, { key: 'zt_j_lunch', done: !!f.zt_lunch }].filter((l) => l.done) : []; }
 
   // ---------------------------------------------------------------- interaction
