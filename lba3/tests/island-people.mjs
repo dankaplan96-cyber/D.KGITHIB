@@ -179,8 +179,8 @@ const tk = await ev(() => {
   for (let i = 0; i < 20; i++) G.step(0.05);
   const dA = Math.abs(Math.atan2(Math.sin(n.angleTo(h) - n.angle), Math.cos(n.angleTo(h) - n.angle)));
   const o = { walking, state: G.state, engaged: n.engaged, drift: +Math.hypot(n.pos.x - p0[0], n.pos.z - p0[1]).toFixed(3), facing: +dA.toFixed(2) };
-  // (walked away from mid-talk: the line is closed by Escape, as a player would)
-  P.tap('Escape', 0.1); P.settle(); h.pos.set(h.pos.x + 8, h.pos.y, h.pos.z); G.step(0.2);
+  // (the talk is played to its end, as a player taps through it: since P172 Escape opens the pause menu over a talk)
+  P.settle(); h.pos.set(h.pos.x + 8, h.pos.y, h.pos.z); G.step(0.2);
   const p1 = [n.pos.x, n.pos.z]; for (let i = 0; i < 150; i++) G.step(0.1);
   o.after = G.state; o.walkedOn = +Math.hypot(n.pos.x - p1[0], n.pos.z - p1[1]).toFixed(2); o.engagedAfter = n.engaged;
   return o;
