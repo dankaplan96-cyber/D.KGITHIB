@@ -35,6 +35,8 @@ import '../text/well.js';
 import { P206 } from '../puzzles206.js';   // (PUZZLES-206, ?puzzles206=1: the lid gives at the hinge that squeaks)
 import '../text/puzzles206.js';
 import { angleDiff } from '../../engine/math.js';
+import { OBJHEAD613 } from '../objhead613.js';   // (OBJ-HEAD-613 O10: the well's headline)
+import '../text/objhead613.js';
 import { DOORS613, offer613 } from '../doors613.js';   // (DOORS-613: the doors that said nothing; ?doors613=old)
 import { P117, geo117 } from '../props117.js';   // (ORDER-117: the bell's post and the bell rebuilt in Blender; ?props117=old: before)
 // GLEB-299 (the user, 2.12: no character falls back to Twinsunian): Doran's snore has no English file (not words), so it was
@@ -454,6 +456,13 @@ export class Prologue extends ChapterBase {
     // the lid: its key (Mira wants proof first), then the rust; the rope (Xil, for Doran's stamp); Tim and his stones
     const lid = f.key ? 'pr_obj_lid' : f.pr_miraNo && !f.pr_kettle ? 'pr_obj_proof' : 'pr_obj_key';
     const rope = f.metXil && !f.stamp ? 'pr_obj_doran' : 'pr_obj_rope';
+    // (OBJ-HEAD-613 O10: the headline is the thing to fetch, or the kick while the lid is stuck (the kick's own step is
+    //  then the headline); with nothing left to fetch, the way down as before)
+    if (OBJHEAD613) {
+      const kick = f.key && f.pr_lidStuck && !f.pr_lidOpen;
+      const head = kick ? t(P206 ? 'oh_pr_kick206' : 'oh_pr_kick', { b: this.game.hud.kref('b3'), k: this.game.hud.kref('interact') }) : t(!f.key && !f.rope ? 'oh_pr_both' : !f.key ? 'oh_pr_key' : !f.rope ? 'oh_pr_rope' : 'pr_obj_descend');
+      return `<b>${head}</b>` + (kick ? '' : s(!!f.pr_lidOpen, lid)) + s(f.rope, rope) + s(f.timConfessed, 'pr_obj_tim') + (f.timConfessed ? s(!!f.pr_stones, 'pr_obj_stones') : '');
+    }
     return `<b>${t('pr_obj_descend')}</b>` + s(!!f.pr_lidOpen, lid) + s(f.rope, rope) + s(f.timConfessed, 'pr_obj_tim') + (f.timConfessed ? s(!!f.pr_stones, 'pr_obj_stones') : '');
   }
 

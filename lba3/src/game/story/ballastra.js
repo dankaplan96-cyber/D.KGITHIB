@@ -711,7 +711,7 @@ export class Ballastra extends ChapterBase {
     if (!f.bl_tessa1 && !f.bl_n1) return this.goal('bl_obj_find');
     if (!f.bl_n1) return this.goal('bl_obj_lift') + this.sub(!!f.bl_crank, 'bl_sub_crank') + this.sub(!!f.bl_released, 'bl_sub_load') + this.sub(false, 'bl_sub_level');
     if (!f.bl_tessa2) return this.goal('bl_obj_shed');
-    if (!f.bl_n2) { const wl = f.bl_bypass && f.bl_tapShut ? f.fx_wl | 0 : 0; return this.goal('bl_obj_water') + this.sub(!!f.bl_gauges, 'bl_sub_gauges') + this.sub(!!f.bl_tapSeen, 'bl_sub_where') + this.sub(false, wl >= 3 ? 'fx_sub_rule' : wl >= 1 ? 'fx_sub_latches' : 'bl_sub_share'); }
+    if (!f.bl_n2) { const wl = f.bl_bypass && f.bl_tapShut ? f.fx_wl | 0 : 0; return (this.oh && f.bl_bypassSeen && !f.bl_bypass ? this.goal('oh_bl_bypass', { b: this.game.hud.kref('b3') }) : this.goal('bl_obj_water')) + this.sub(!!f.bl_gauges, 'bl_sub_gauges') + this.sub(!!f.bl_tapSeen, 'bl_sub_where') + this.sub(false, wl >= 3 ? 'fx_sub_rule' : wl >= 1 ? 'fx_sub_latches' : 'bl_sub_share'); }
     if (!f.bl_float) return this.goal('bl_obj_corvin');
     if (!f.bl_plan) return this.goal('bl_obj_halden');
     if (!f.bl_spill) return this.goal('bl_obj_spill') + this.sub(!!f.bl_chain, 'bl_sub_chain') + this.sub(!!f.bl_pawl, 'bl_sub_pawl') + this.sub(false, 'bl_sub_gate');
