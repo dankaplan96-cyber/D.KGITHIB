@@ -522,7 +522,7 @@ export const STEP_ACTS = new Set(['tinker', 'potting', 'search', 'kneelWork', 's
 // (found by trying: 0.54 does not reach, 0.44 and 0.34 do; his hands on the load within 1 cm, outside every collider).
 // `?belly613=old`: no cap.
 export const BELLY613 = typeof location === 'undefined' || !/[?&]belly613=old\b/.test(location.search);
-const BELLY_MAX = BELLY613 ? +(typeof location !== 'undefined' && /[?&]belly613=([\d.]+)/.exec(location.search)?.[1]) || 0.44 : Infinity;   // (?belly613=<m> tries another berth)
+const BELLY_MAX = BELLY613 ? +(typeof location !== 'undefined' && /[?&]belly613=([\d.]+)/.exec(location.search)?.[1]) || 0.48 : Infinity;   // (?belly613=<m> tries another berth)
 export function workStep(g, x, z, a, anim, { y = null, ok = null, max = 1.0, girth = 0.45, scale = 1 } = {}) {
   if (!STEP_ACTS.has(anim)) return null;
   const sc = Math.min(1, Math.max(0.6, scale)), kneel = anim === 'kneelWork', r = kneel ? 0.1 : 0.3 * sc;
