@@ -1,0 +1,245 @@
+{
+ "tag": "r140",
+ "save": "new game",
+ "when": "2026-12-08T05:49:54.699Z",
+ "areas": [
+  {
+   "id": "obsv",
+   "cell": 0.35,
+   "seeds": 27,
+   "cells": 1059,
+   "samples": 304,
+   "tried": 304,
+   "candidates": 0,
+   "confirmed": 0,
+   "trapped": [],
+   "notches": [],
+   "capped": false,
+   "ms": {
+    "fill": 179,
+    "fast": 1297,
+    "all": 1485
+   }
+  },
+  {
+   "id": "ih_otringal_m21_m10",
+   "cell": 0.35,
+   "seeds": 2,
+   "cells": 89,
+   "samples": 52,
+   "tried": 52,
+   "candidates": 0,
+   "confirmed": 0,
+   "trapped": [],
+   "notches": [],
+   "capped": false,
+   "ms": {
+    "fill": 41,
+    "fast": 230,
+    "all": 275
+   }
+  },
+  {
+   "id": "ih_otringal_4_31",
+   "cell": 0.35,
+   "seeds": 6,
+   "cells": 230,
+   "samples": 57,
+   "tried": 57,
+   "candidates": 0,
+   "confirmed": 0,
+   "trapped": [],
+   "notches": [],
+   "capped": false,
+   "ms": {
+    "fill": 51,
+    "fast": 240,
+    "all": 296
+   }
+  },
+  {
+   "id": "ih_knartas_28_m36",
+   "cell": 0.35,
+   "seeds": 2,
+   "cells": 31,
+   "samples": 21,
+   "tried": 21,
+   "candidates": 0,
+   "confirmed": 0,
+   "trapped": [],
+   "notches": [],
+   "capped": false,
+   "ms": {
+    "fill": 29,
+    "fast": 101,
+    "all": 135
+   }
+  },
+  {
+   "id": "ih_knartas_37_m14",
+   "cell": 0.35,
+   "seeds": 2,
+   "cells": 84,
+   "samples": 62,
+   "tried": 62,
+   "candidates": 0,
+   "confirmed": 0,
+   "trapped": [],
+   "notches": [],
+   "capped": false,
+   "ms": {
+    "fill": 33,
+    "fast": 267,
+    "all": 304
+   }
+  },
+  {
+   "id": "ih_platform_30_27",
+   "cell": 0.35,
+   "seeds": 2,
+   "cells": 52,
+   "samples": 34,
+   "tried": 34,
+   "candidates": 0,
+   "confirmed": 0,
+   "trapped": [],
+   "notches": [
+    {
+     "x": 10601.7,
+     "z": -1000.91,
+     "y": 0,
+     "angle": 63,
+     "dir": 3,
+     "esc": 0,
+     "held": true,
+     "through": false,
+     "pair": [
+      "box 0.20x2.20 @10602.30,-1000.00 top+3.10",
+      "box 0.32x0.06 @10601.26,-1001.24 top+1.00 (chamfer)"
+     ],
+     "hits": 1,
+     "local": [
+      1.7,
+      -0.91
+     ]
+    }
+   ],
+   "capped": false,
+   "ms": {
+    "fill": 27,
+    "fast": 142,
+    "all": 175
+   }
+  },
+  {
+   "id": "ih_orchard_4_28",
+   "cell": 0.35,
+   "seeds": 2,
+   "cells": 72,
+   "samples": 34,
+   "tried": 34,
+   "candidates": 0,
+   "confirmed": 0,
+   "trapped": [],
+   "notches": [],
+   "capped": false,
+   "ms": {
+    "fill": 42,
+    "fast": 173,
+    "all": 220
+   }
+  },
+  {
+   "id": "ih_kesh_house1",
+   "cell": 0.35,
+   "seeds": 3,
+   "cells": 71,
+   "samples": 39,
+   "tried": 39,
+   "candidates": 0,
+   "confirmed": 0,
+   "trapped": [],
+   "notches": [],
+   "capped": false,
+   "ms": {
+    "fill": 34,
+    "fast": 175,
+    "all": 214
+   }
+  },
+  {
+   "id": "ih_kesh_house4",
+   "cell": 0.35,
+   "seeds": 2,
+   "cells": 73,
+   "samples": 46,
+   "tried": 46,
+   "candidates": 0,
+   "confirmed": 0,
+   "trapped": [],
+   "notches": [],
+   "capped": false,
+   "ms": {
+    "fill": 43,
+    "fast": 277,
+    "all": 325
+   }
+  },
+  {
+   "id": "ham_hall",
+   "cell": 0.35,
+   "seeds": 9,
+   "cells": 388,
+   "samples": 105,
+   "tried": 105,
+   "candidates": 0,
+   "confirmed": 0,
+   "trapped": [],
+   "notches": [],
+   "capped": false,
+   "ms": {
+    "fill": 110,
+    "fast": 496,
+    "all": 613
+   }
+  },
+  {
+   "id": "bl_house",
+   "cell": 0.35,
+   "seeds": 7,
+   "cells": 540,
+   "samples": 224,
+   "tried": 224,
+   "candidates": 0,
+   "confirmed": 0,
+   "trapped": [],
+   "notches": [
+    {
+     "x": 4002.28,
+     "z": -4603.6,
+     "y": 0,
+     "angle": 66,
+     "dir": 3,
+     "esc": 0,
+     "held": true,
+     "through": false,
+     "pair": [
+      "box 6.95x0.23 @4000.00,-4604.23 top+4.60",
+      "box 0.40x0.06 @4002.59,-4603.08 top+1.10 (chamfer)"
+     ],
+     "hits": 2,
+     "local": [
+      2.28,
+      -3.6
+     ]
+    }
+   ],
+   "capped": false,
+   "ms": {
+    "fill": 366,
+    "fast": 1078,
+    "all": 1450
+   }
+  }
+ ]
+}

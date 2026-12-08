@@ -147,3 +147,9 @@ The things that stand on them stay the game's: the hall's bowl, lamps and blue s
   - lathe tops run from the rim inward.
 - **The 12 changed rooms were entered with the hooks on,** with no page errors. Their colliders are the old footprints for the swapped pieces and the pieces' bounds for the clutter.
 - **Not run:** the suites, frame timings and play through a room. There were no measurements, as asked. With the hooks unset the game is unchanged.
+
+## In the game (the cloud's task 3, 8.12)
+
+The hooks are on by default: `src/main.js` calls `useRooms140()` beside the startup preloads, so they are set before any room is built. `?rooms140=old` leaves them unset (the code-built pieces, the corners empty); a kit that fails to load does the same. The "Nothing changes in play" line above no longer holds. `braidedRug` still stands in no room.
+
+Checked (automated runtime only, SwiftShader): `tests/gar613.mjs` PASS, `tests/solidnpc.mjs` PASS, `tests/stuck-sweep.mjs` over the eleven rooms of the table above PASS (0 trapped; one notch in `ih_platform_30_27`), `tests/feedback-guard.mjs` 180 PASS and ch16 SCENE failing (intermittent before this change too). Before|after sheets: `captures/rooms140/placed/sheet-<room>.jpg` (`tests/rooms140-shots.mjs`; its before run now loads with `&rooms140=old`).
