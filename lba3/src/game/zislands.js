@@ -439,7 +439,7 @@ const ESMER_WORDS = ['SHUTTLE', 'GRAND HALL', 'MARKET', 'FOUNTAIN', 'HARBOUR', '
   'MEADOW', 'HONEY', 'FESTIVAL', 'STAGE', 'GAS WORKS', 'PUMP HOUSE', 'OUTPOST', 'RADIO MAST', 'DEPOT', 'CRANE',
   'LOADING DECK', 'KEEP CLEAR', 'NO NAKED FLAMES', 'MIND THE EDGE', 'CRANE AREA', 'LOOKOUT', 'BRIDGE', 'HIGH TOWN',
   'LIFT', 'CARGO DOCK', 'TRADING POST', 'QUAY', 'WEIGH BEAM', 'ORCHARD', 'PRESS HOUSE', 'CLOUD CATCHER', 'OLD WATCH', 'TELESCOPE', 'THE FIGURE',
-  'MINE', 'BUILDING COMPANY', 'CHAPEL', 'ORE'];   // (ZEELICH-1 item 5: the Wannies' island)
+  'MINE', 'BUILDING COMPANY', 'CHAPEL', 'ORE', 'HONEY ISLET'];   // (MOSQ-812: Mosquibee's steps down to the plank bridge)   // (ZEELICH-1 item 5: the Wannies' island)
 // OTR-VARIETY (the cloud's night order 3, "Cacophony"; docs/future/CLUTTER_AUDIT.md): Otringal's original house
 // positions were all drawn as the same domed Esmer shell, a field of copies. On the original's numbers (its big masses
 // where they were, ~80 %): neighbours built wall to wall become one building (some kept off the walls they met face to
@@ -697,6 +697,9 @@ const STYLE = {
       api.ledges(['hive', 'flowerBed', 'hive', 'honey', 'crates'], 16, { space: 3.5, opts: { kind: 'nectar', colors: ['#f0c030', '#e8608a', '#f4eee0'] } });
       api.street({ benches: 3, clutter: 4, kinds: ['honey', 'crates', 'planter'], lamps: 10, doors: 0.8, banners: 0, lines: false, fillSpacing: 8 });
       api.signs([{ word: 'MEADOW', x: 30, z: -30 }]);
+      // (MOSQ-812 / HONEY-812, the user: "why go there at all?": a post at the head of the steps down to the plank bridge,
+      //  its arms to the honey islet (down the steps) and back to the shuttle)
+      if (MOSQ812) api.near('signpost', 20.2, 31.9, 0, { boards: [{ text: 'HONEY ISLET', tx: 10.9, tz: 30.3 }, { text: 'SHUTTLE', tx: api.pad.x, tz: api.pad.z }] }, 1.5);
     },
   },
   celebration: {   // Celebration Island: the original's ground (CELEBRAT) with the great figure of its later state
