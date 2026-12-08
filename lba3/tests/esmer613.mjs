@@ -16,6 +16,7 @@ const { check, done } = checker({ info: 'always' });
 const SHOTS = process.env.SHOTS || '';
 if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
 // (in the Hacienda's yard, in the island's frame: HACIENDA.yard, inside its walls)
+let yardSave = null;   // (a save made in the yard under the default: loaded with the switches at the end)
 const inYard = (a) => a[0] === 'desert' && a[1] > 43.6 && a[1] < 50.1 && a[3] > -122 && a[3] < -115.4;
 
 // chapter 4 on Desert Island by flags (as tools/esmer202-probe.mjs), and the page's helpers
@@ -46,6 +47,17 @@ const helpers = (page) => page.evaluate(() => {
   };
   window.__keys = () => [...document.querySelectorAll('#shop .item')].map((b) => b.textContent + (b.disabled ? ' [off]' : ''));
   window.__inv = () => G.inventory.items().map((i) => i.id).filter((id) => /^e613/.test(id));
+  // the inventory by its key, the note selected by the arrows; its name and line as shown; shut by the key again
+  window.__invShow = () => {
+    const r = {}; P.tap('KeyI', 0.1); r.open = G.state;
+    const items = G.inventory.items(); r.want = items.findIndex((i) => /^e613/.test(i.id));
+    for (let n = 0; G.inventory.sel !== r.want && n < 40; n++) P.tap('ArrowRight', 0.05);
+    r.sel = G.inventory.sel; const el = document.querySelector('#inventory');
+    r.name = el.querySelector('.inv-name')?.textContent || ''; r.desc = el.querySelector('.inv-desc')?.textContent || '';
+    P.tap('KeyI', 0.1); G.step(0.2); r.closed = G.state; return r;
+  };
+  // draw calls of one frame as the game draws it (the renderer's own count; three frames, the last kept)
+  window.__calls = () => { let c = 0; for (let i = 0; i < 3; i++) { G.renderer.renderer.info.reset(); G.renderer.render(); c = G.renderer.renderer.info.render.calls; } return c; };
   window.__journal = () => G.story.journal().flatMap((s) => s.lines || []).filter((l) => l.key === 'sh_j_e613');
 });
 
@@ -73,7 +85,8 @@ const run = async (q) => {
   await shot('yard-door');
 
   // ---- in by the round door; the console on the guard post
-  const W1 = await ev(() => { const G = game, t0 = G.time, r = P.enter('esmerbase'); G.step(0.5); P.settle(); return { r: r.r, secs: +(G.time - t0).toFixed(0), at: window.__at() }; });
+  const W1 = await ev(() => { const G = game, t0 = G.time, r = P.enter('esmerbase'); G.step(0.5); P.settle(); return { r: r.r, secs: +(G.time - t0).toFixed(0), at: window.__at(), calls: window.__calls() }; });
+  console.log('info: draw calls in the hall at the round door\'s landing (the default):', W1.calls);
   check('from the yard up the mesa and in by the round door (INPUT, A*)', W1.at[0] === 'esmerbase', W1);
   const K0 = await ev(() => { const G = game, c = G.room.e202.console; window.said.length = 0; const c0 = G.hero.coins;
     const r = P.use(c.x, c.z, { kind: 'e613_console' });
@@ -135,12 +148,32 @@ const run = async (q) => {
   const S2 = await ev(() => { const G = game, r = P.exitTo('e613-yard'); G.step(0.5); P.settle(); return { r: r.r, at: window.__at() }; });
   check('after the load, out by the passage again into the yard (INPUT)', S2.at[0] === 'desert' && inYard(S2.at), S2);
 
+  // ---- the note in the inventory, opened by its key (I), the note selected by the arrows: shown, named, no page error
+  const I1 = await ev(() => window.__invShow());
+  check('the inventory (I): the console\'s word is there; selected, its name and its line shown (not yet read) (INPUT)', I1.open === 'inventory' && I1.sel === I1.want && /word/i.test(I1.name) && I1.desc.length > 10 && !/back soon/.test(I1.desc) && I1.closed === 'play', I1);
+
+  // ---- a save made standing in the yard (the default), kept for the switches' loads below
+  yardSave = await ev(() => { const G = game; G.step(0.2); G.save(false); return { s: localStorage.getItem('lba3_save_v1'), at: window.__at() }; });
+  check('a save made in the yard (the default)', inYard(yardSave.at) && !!yardSave.s, yardSave.at);
+
+  // ---- the yard by the stuck sweep's flood fill (tests/lib/stucksweep.js) seeded inside it: the walk reaches well
+  //      beyond its walls (the gate gap), and no trapped spot in or by the yard (its posts, the plank leaf, the well)
+  await page.addScriptTag({ path: new URL('./lib/stucksweep.js', import.meta.url).pathname });
+  const F1 = await ev(() => { const G = game, o = G.rooms.desert.group.position, h = G.hero, back = [h.pos.x, h.pos.y, h.pos.z];
+    const r = SW.area('desert', { at: { x: back[0], y: back[1], z: back[2] }, maxR: 16, confirm: 40 });   // (seeded where he stands: the yard's middle is its well)
+    h.pos.set(...back); h.vy = 0; G.step(0.2);
+    const by = (t) => t.local ? t.local[0] > 42.6 && t.local[0] < 51.1 && t.local[1] > -123 && t.local[1] < -114.4 : true;
+    return { err: r.err || null, cells: r.cells, samples: r.samples, capped: r.capped, trapped: (r.trapped || []).length, trappedByYard: (r.trapped || []).filter(by), ms: r.ms }; });
+  check('the flood fill from inside the yard: it walks out (cells far beyond the yard\'s ~170), and nothing trapped in or by the yard (staged: the sweep\'s own walk)', !F1.err && F1.cells > 600 && !F1.trappedByYard.length, F1);
+
   // ---- Neska reads the word (the trip to Citadel placed: staged; the talk by input)
   const N1 = await ev(() => { const G = game; G.exitRoom({ x: -84, z: 38.5, a: 0 }, true, true); G.step(0.5); P.settle(); window.said.length = 0; const r = P.talk('sefa'); const st = G.state; if (G.state === 'shop') { P.tap('Escape', 0.1); P.settle(); }
     return { r: r.r, st, heard: window.__heard(), read: !!G.flags.e613_read, inv: window.__inv(), journal: window.__journal() }; });
   check('Neska at the Esmer trading house reads the word: "back soon", a very long lunch; the note now says so; the journal line done (INPUT: talk)', N1.r === 'talked' && N1.heard.some((l) => /^n_sefa: .*back soon/.test(l)) && N1.heard.some((l) => /^n_sefa: .*long lunch/.test(l)) && N1.read && N1.inv.join() === 'e613wordr' && N1.journal[0]?.done === true, N1);
   const N2 = await ev(() => { const G = game; window.said.length = 0; const r = P.talk('sefa'); if (G.state === 'shop') { P.tap('Escape', 0.1); P.settle(); } return { r: r.r, heard: window.__heard() }; });
   check('Neska again: the word is not read twice (INPUT: talk)', N2.r === 'talked' && !N2.heard.some((l) => /back soon/.test(l)), N2);
+  const I2 = await ev(() => window.__invShow());
+  check('the inventory (I) after Neska: the note says what it reads ("back soon") (INPUT)', I2.open === 'inventory' && I2.sel === I2.want && /back soon/.test(I2.desc) && I2.closed === 'play', I2);
   await browser.close();
 }
 
@@ -148,11 +181,12 @@ const run = async (q) => {
 {
   const { browser, ev } = await run('&esmer613=old');
   const O1 = await ev(() => { const G = game, D = G.rooms.desert; return { yard: !!D.e202?.yard, doors: G.story.doors().filter((d) => d.room === 'esmerbase').length }; });
-  const O2 = await ev(() => { const G = game; P.enter('esmerbase'); G.step(0.5); P.settle(); const R = G.room, log = R.e202.reads.find((r) => r.id === 'e202_log'); window.said.length = 0;
+  const O2 = await ev(() => { const G = game; P.enter('esmerbase'); G.step(0.5); P.settle(); const calls = window.__calls(); const R = G.room, log = R.e202.reads.find((r) => r.id === 'e202_log'); window.said.length = 0;
     const r = log ? P.use(log.x, log.z, { kind: 'e202_read' }) : { r: 'no log' };
-    const out = { at: window.__at(), r: r.r, tg: r.target?.kind, state: G.state, heard: window.__heard(), console: !!R.e202.console, seal: !!R.e202.seal, exit: R.exits.some((e) => e.to === 'e613-yard') };
+    const out = { calls, at: window.__at(), r: r.r, tg: r.target?.kind, state: G.state, heard: window.__heard(), console: !!R.e202.console, seal: !!R.e202.seal, exit: R.exits.some((e) => e.to === 'e613-yard') };
     P.enter('esmerdorm'); G.step(0.5); P.settle(); out.drawing = G.room.e202.reads.map((x) => x.id); return out; });
   check('?esmer613=old: one way into the hall; the console is the old read (no keys), no bulkhead bolts, no passage; the drawing the old read (INPUT)', !O1.yard && O1.doors === 1 && O2.at[0] === 'esmerbase' && O2.tg === 'e202_read' && O2.state === 'play' && O2.heard.some((l) => /one word nobody here can read\.$/.test(l)) && !O2.console && !O2.seal && !O2.exit && O2.drawing.includes('e202_drawing') && !O2.drawing.includes('e613_drawing'), { O1, O2 });
+  console.log('info: draw calls in the hall at the round door\'s landing (?esmer613=old):', O2.calls);
   const O3 = await ev(() => { const G = game; P.enter('esmerbase'); G.step(0.5); P.settle(); P.exitTo('e202-out'); G.step(0.5); P.settle(); const o = G.rooms.desert.group.position, h = G.hero; const r = P.go(o.x + 45.0, o.z - 118.0, { tol: 0.5, maxT: 90 }); return { r: r.r, at: window.__at() }; });
   check('?esmer613=old: the yard is shut in as before (a walk to its iron door ends outside its wall)', O3.at[0] === 'desert' && !(O3.at[1] > 43.6 && O3.at[1] < 50.1 && O3.at[3] > -122 && O3.at[3] < -115.4), O3);
   // a save from the default (the new flags, standing in the yard) loaded with the switch: outside the gate's place, and
@@ -162,6 +196,24 @@ const run = async (q) => {
     G.exitRoom({ x: -84, z: 38.5, a: 0 }, true, true); G.step(0.5); P.settle(); window.said.length = 0; const r = P.talk('sefa'); if (G.state === 'shop') { P.tap('Escape', 0.1); P.settle(); }
     return { at, r: r.r, heard: window.__heard(), inv: window.__inv(), journal: window.__journal(), read: !!G.flags.e613_read }; });
   check('?esmer613=old with a newer save\'s flags: one standing in the yard is put outside its gate\'s place; no note, no journal line, Neska says nothing of it (staged)', O4.at[0] === 'desert' && O4.at[3] > -115.2 && O4.r === 'talked' && !O4.heard.some((l) => /back soon/.test(l)) && !O4.inv.length && !O4.journal.length && !O4.read, O4);
+  await browser.close();
+}
+
+// ================================================================ the default's yard save, loaded with a switch (Continue)
+// The real path: the save made in the yard above, put back in storage, the page opened with the switch, Continue
+// (applySave's own spot checks, then the game's frames): he must not stay in a yard the old walls shut in.
+for (const q of ['&esmer613=old', '&esmer202=old']) {
+  if (!yardSave?.s) { check(`${q}: the yard save loaded (no save was made)`, false); continue; }
+  const { browser, page } = await launch({ width: 1280, height: 720 });
+  page.setDefaultTimeout(0);
+  await open(page, '?nocine' + q);
+  await page.evaluate((s) => localStorage.setItem('lba3_save_v1', s), yardSave.s);
+  await open(page, '?nocine' + q); await menu(page, 'continue');
+  const L = await page.evaluate(() => { const G = game; G.step(1); P.settle(); G.step(0.5); const h = G.hero, R = G.room, o = R?.outdoor ? R.group.position : { x: 0, z: 0 };
+    const at = [R?.id ?? 'citadel', +(h.pos.x - o.x).toFixed(2), +h.pos.y.toFixed(2), +(h.pos.z - o.z).toFixed(2)];
+    const go = P.go(o.x - 10, o.z - 51, { tol: 1.0, maxT: 150 });   // (back to the camp, where the walk in began)
+    return { at, state: G.state, ch: G.flags.chapterKey, walk: go.r, after: [+(h.pos.x - o.x).toFixed(2), +(h.pos.z - o.z).toFixed(2)] }; });
+  check(`${q}: the default's yard save, Continue: on Desert Island, not in the shut yard (put outside its gate's place); he walks back to the camp (INPUT, A*)`, L.at[0] === 'desert' && !inYard(L.at) && L.state === 'play' && L.ch === 'dig' && L.walk === 'arrived', L);
   await browser.close();
 }
 process.exit(done() ? 1 : 0);
