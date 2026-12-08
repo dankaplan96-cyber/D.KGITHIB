@@ -699,7 +699,7 @@ const STYLE = {
       api.signs([{ word: 'MEADOW', x: 30, z: -30 }]);
       // (MOSQ-812 / HONEY-812, the user: "why go there at all?": a post at the head of the steps down to the plank bridge,
       //  its arms to the honey islet (down the steps) and back to the shuttle)
-      if (MOSQ812) api.near('signpost', 20.2, 31.9, 0, { boards: [{ text: 'HONEY ISLET', tx: 10.9, tz: 30.3 }, { text: 'SHUTTLE', tx: api.pad.x, tz: api.pad.z }] }, 1.5);
+      if (MOSQ812) api.near('signpost', 20.2, 31.9, 0, { any: true, slopeGap: 0.4, flat: 0.6, boards: [{ text: 'HONEY ISLET', tx: 10.9, tz: 30.3 }, { text: 'SHUTTLE', tx: api.pad.x, tz: api.pad.z }] }, 3);
     },
   },
   celebration: {   // Celebration Island: the original's ground (CELEBRAT) with the great figure of its later state
