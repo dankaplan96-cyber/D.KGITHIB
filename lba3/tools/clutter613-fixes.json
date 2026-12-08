@@ -1,0 +1,78 @@
+[
+ {
+  "area": "citadel",
+  "n": 1,
+  "x": -31.9,
+  "z": 19.41,
+  "span": 4.5,
+  "what": "the pink house's door: a flower pot stood in the door's flower tub, the heat post beside them; the pot left out",
+  "at": [
+   -33.75,
+   18.22
+  ],
+  "dir": [
+   -0.8406961111317229,
+   -0.5415072009936691
+  ]
+ },
+ {
+  "area": "citadel",
+  "n": 2,
+  "x": -45.59,
+  "z": 26.6,
+  "span": 5,
+  "what": "the tavern's door: the pot at the door's jamb (0.45 m from the door's middle, against the awning's pole) left out",
+  "at": [
+   -44.6,
+   27.85
+  ],
+  "dir": [
+   0.62033760994942,
+   0.7843349091314509
+  ]
+ },
+ {
+  "area": "citadel",
+  "n": 3,
+  "x": -57,
+  "z": -11.1,
+  "span": 5,
+  "what": "the bug houses' doors: a broom and bucket stood in the tub, between two tubs and the heat post; left out",
+  "at": [
+   -55.22,
+   -9.81
+  ],
+  "dir": [
+   0.8087360843031883,
+   0.5881716976750464
+  ]
+ },
+ {
+  "area": "citadel",
+  "n": 4,
+  "x": -49.6,
+  "z": -2,
+  "span": 6,
+  "what": "the market stall's east end: fruit crates between the info stand and the heat post; set at the stall's other end",
+  "at": [
+   -50.8,
+   -3.06
+  ]
+ },
+ {
+  "area": "citadel",
+  "n": 5,
+  "x": -64.9,
+  "z": 8.9,
+  "span": 4.5,
+  "what": "the water office's door: the milk churns stood against the door's tub; set further along the wall",
+  "at": [
+   -62.97,
+   7.84
+  ],
+  "dir": [
+   0.8752415354392694,
+   -0.4836861116901229
+  ]
+ }
+]

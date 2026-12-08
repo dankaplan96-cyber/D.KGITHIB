@@ -33,7 +33,7 @@ def overview(D, dirn, head):
     ovs = D.get('overviews') or []
     full = PAD + 4 * (W + PAD)
     if not ovs: return None
-    one = len(ovs) == 1; cols = 1 if one else 3; tw = (full - 2 * PAD) if one else (full - PAD) // 3 - PAD
+    one = len(ovs) == 1; cols = 1 if one else 4; tw = (full - 2 * PAD) if one else W
     tiles = []
     for i, ov in enumerate(ovs):
         try: O = Image.open(f'{dirn}/ov{i + 1}.jpg').convert('RGB')
@@ -46,7 +46,7 @@ def overview(D, dirn, head):
             d.ellipse((x - 5, y - 5, x + 5, y + 5), outline='#ff3030', width=2)
             d.text((x + 6, y - 14), str(n), fill='#ffff40', font=FB, stroke_width=2, stroke_fill='#000000')
         b = ov['box']
-        if not one: d.text((4, 2), f"{chr(65 + i % 26)}{i // 26 or ''}  x {b[0]:.0f}..{b[2]:.0f}  z {b[1]:.0f}..{b[3]:.0f}", fill='#ffffff', font=F, stroke_width=2, stroke_fill='#000000')
+        if not one: d.text((4, 2), f"{chr(65 + i % 26)}{i // 26 or ''}  ({(b[0] + b[2]) / 2:.0f}, {(b[1] + b[3]) / 2:.0f})", fill='#ffffff', font=F, stroke_width=2, stroke_fill='#000000')
         tiles.append(O)
     if not tiles: return None
     th = max(t.height for t in tiles); rows = (len(tiles) + cols - 1) // cols
@@ -71,11 +71,11 @@ def area_sheet(a):
     S.save(f'{ROOT}/{a}/sheet.jpg', quality=72); print(f'{ROOT}/{a}/sheet.jpg', S.size)
     n = 0
     if ov is not None:
-        if ov.height <= 1300: n += 1; ov.save(f'{dirn}/page-{n}.jpg', quality=80)
+        if ov.height <= 900: n += 1; ov.save(f'{dirn}/page-{n}.jpg', quality=80)
         else:
             ovs = D['overviews']
-            for k in range(0, len(ovs), 9):
-                D2 = dict(D); D2['overviews'] = ovs[k:k + 9]
+            for k in range(0, len(ovs), 12):
+                D2 = dict(D); D2['overviews'] = ovs[k:k + 12]
                 # (the tiles keep their own numbers: read by file name)
                 tmp = []
                 for j in range(len(D2['overviews'])): tmp.append(f'{dirn}/ov{k + j + 1}.jpg')
@@ -85,7 +85,7 @@ def area_sheet(a):
     print(a, 'pages', n)
 
 def overview_part(D, files, head, k0):
-    full = PAD + 4 * (W + PAD); tw = (full - PAD) // 3 - PAD; tiles = []
+    full = PAD + 4 * (W + PAD); tw = W; tiles = []
     for i, (ov, f) in enumerate(zip(D['overviews'], files)):
         O = Image.open(f).convert('RGB'); sc = tw / O.width; O = O.resize((int(O.width * sc), int(O.height * sc)))
         d = ImageDraw.Draw(O); kx = O.width / (ov.get('size') or [960, 540])[0]
@@ -95,12 +95,12 @@ def overview_part(D, files, head, k0):
             d.ellipse((x - 5, y - 5, x + 5, y + 5), outline='#ff3030', width=2)
             d.text((x + 6, y - 14), str(n), fill='#ffff40', font=FB, stroke_width=2, stroke_fill='#000000')
         b = ov['box']; j = k0 + i
-        d.text((4, 2), f"{chr(65 + j % 26)}{j // 26 or ''}  x {b[0]:.0f}..{b[2]:.0f}  z {b[1]:.0f}..{b[3]:.0f}", fill='#ffffff', font=F, stroke_width=2, stroke_fill='#000000')
+        d.text((4, 2), f"{chr(65 + j % 26)}{j // 26 or ''}  ({(b[0] + b[2]) / 2:.0f}, {(b[1] + b[3]) / 2:.0f})", fill='#ffffff', font=F, stroke_width=2, stroke_fill='#000000')
         tiles.append(O)
-    th = max(t.height for t in tiles); rows = (len(tiles) + 2) // 3
+    th = max(t.height for t in tiles); rows = (len(tiles) + 3) // 4
     S = Image.new('RGB', (full, 24 + rows * (th + PAD)), BG); dd = ImageDraw.Draw(S)
     dd.text((PAD, 4), head[:200], fill=INK, font=F)
-    for i, t in enumerate(tiles): S.paste(t, (PAD + (i % 3) * (tw + PAD), 24 + (i // 3) * (th + PAD)))
+    for i, t in enumerate(tiles): S.paste(t, (PAD + (i % 4) * (tw + PAD), 24 + (i // 4) * (th + PAD)))
     return S
 
 def fixes_sheet(file, only):

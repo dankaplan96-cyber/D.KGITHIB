@@ -100,13 +100,15 @@ if (FIXES) {
         const views = [];
         if (!A.outdoor) views.push({ box, tilt: 0 });
         else {
-          const T = 24, cells = new Map();
-          for (const P of props) { if (!P.stands || P.veg && !P.listed || P.arch && !P.listed) continue; const key = Math.floor(P.x / T) + ',' + Math.floor(P.z / T); cells.set(key, (cells.get(key) || 0) + 1); }
-          for (const [key, n] of [...cells].sort((a, b) => { const [ax, az] = a[0].split(',').map(Number), [bx, bz] = b[0].split(',').map(Number); return az - bz || ax - bx; })) { if (n < 3 && !shown.some((s) => Math.floor(s.x / T) + ',' + Math.floor(s.z / T) === key)) continue; const [gx, gz] = key.split(',').map(Number); views.push({ box: [gx * T, gz * T, gx * T + T, gz * T + T], tilt: 0.75, n }); }
+          // (each 12 m square holding four props or more, seen from 14 m up its south side, the fullest first: the eye's pass)
+          const T = 12, cells = new Map();
+          for (const P of props) { if (!P.stands || P.veg && !P.listed || P.arch && !P.listed || P.generic && P.src === 'out' && !P.listed) continue; const key = Math.floor(P.x / T) + ',' + Math.floor(P.z / T); if (!cells.has(key)) cells.set(key, []); cells.get(key).push(P); }
+          const full = [...cells.values()].filter((c) => c.length >= 4 || c.some((P) => shown.some((s) => s.ks.includes(P.k)))).sort((a, b) => b.length - a.length).slice(0, +(process.env.LOOKS || 48));
+          for (const c of full) { const cx = c.reduce((t, P) => t + P.x, 0) / c.length, cz = c.reduce((t, P) => t + P.z, 0) / c.length; views.push({ box: [cx - 7, cz - 7, cx + 7, cz + 7, c[0].g], tilt: 0.9, n: c.length }); }
         }
         rep.overviews = [];
         for (let i = 0; i < views.length; i++) {
-          const v = views[i], b = v.box, mine = shown.filter((s) => !A.outdoor || (s.x >= b[0] && s.x < b[2] && s.z >= b[1] && s.z < b[3]));
+          const v = views[i], b = v.box, mine = shown.filter((s) => !A.outdoor || (s.x >= b[0] - 3 && s.x < b[2] + 3 && s.z >= b[1] - 3 && s.z < b[3] + 3));
           const ov = await ev(([id, box, pts, tilt, zoom]) => CL.overview(id, box, pts, tilt, zoom), [id, b, mine.map((s) => [s.x, s.z, s.y]), v.tilt, A.outdoor ? 0.62 : 1]);
           save(`${dir}/ov${i + 1}.jpg`, ov.url); rep.overviews.push({ box: b, tilt: v.tilt, px: ov.px, ns: mine.map((s) => s.n), size: ov.size, props: v.n });
         }

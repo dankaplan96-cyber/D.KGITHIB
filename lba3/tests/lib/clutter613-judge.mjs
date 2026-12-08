@@ -33,6 +33,9 @@ const NOT_SIGN = /cupboard|sideboard|keyboard|boardwalk|floorboard|clipboard|sig
 const ROCK = /rock|boulder|stalag|crystal|stone|cliff|scree|rubble|drift|dune|mound|ice|snow/i;
 const NOSUNK = /crystal|boulder|rock|stalag|egg|spike|root|stone|stump|pile|block|post|pole|laundry|line|lamp|mast|signpost|windsock|fence|rail|tree|bush|shrub|reed|grass|plant|cactus|palm|drift|tent|peg|anchor|buoy|boat|skiff|hull|wreck|drift|log/i;
 const isSign = (n) => SIGN.test(n) && !NOT_SIGN.test(n);
+// outdoors a piece built outside the Kit is named by its builder's function: a prop is one whose name says so
+// (placejudge.mjs OUT_DRESS, and these); the rest are a building's or a site's own parts (a platform's planks, a rail)
+const DRESS_MORE = /heatPost|^pot|tub|churn|bottle|bucket|broom|^urn|vase|amphora|stack|coil|buoy|anchor|scooter|pump|loom|quern|oven|saddle|snowshoe|chime|basin|scales|statue|hay|woodpile|logs|machine|generator|^tank|drum|gasBottle|cask|hutch|kennel|trap|sledge|sled|anvil|forge|grindstone|sundial|birdbath|scarecrow|wheelbarrow|barrow|luggage|suitcase|trolley|pram/i;
 
 // ---- convex polygons
 const area = (h) => { let s = 0; for (let i = 0; i < h.length; i++) { const a = h[i], b = h[(i + 1) % h.length]; s += a[0] * b[1] - a[1] * b[0]; } return Math.abs(s) / 2; };
@@ -121,7 +124,7 @@ export function findings(id, A, props, { people = [], left = [] } = {}) {
     const eq = (u, v) => Math.abs(u - v) <= 0.06 * Math.max(u, v, 0.15);
     return a.maker === b.maker && eq(a.size[0], b.size[0]) && eq(a.size[1], b.size[1]) && eq(a.size[2], b.size[2]) && a.size[2] > 0.25;
   };
-  const dress = (P) => P.stands && !P.arch && !P.veg && !P.marker && (P.src !== 'out' || P.listed || OUT_DRESS.test(P.kind) || P.giver || !P.generic);
+  const dress = (P) => P.stands && !P.arch && !P.veg && !P.marker && (P.src !== 'out' || P.listed || P.giver || OUT_DRESS.test(P.kind) || DRESS_MORE.test(P.kind));
   const tag = (P) => `${P.kind}${P.src === 'kit' || P.src === 'out' ? '' : ' [' + P.src + ']'} (${P.x}, ${P.z})`;
 
   // ---- 1. pairs of one kind, and rows
@@ -302,6 +305,7 @@ export function spots(find, props, { join = 3 } = {}) {
     const first = new Set(s.f[0].ks.slice(0, 1));
     s.outlines = ps.slice(0, 10).map((P) => ({ hull: P.hull.map((p) => [r2(p[0]), r2(p[1])]), y0: P.y0, y1: Math.max(P.y1, P.y0 + 0.1), color: first.has(P.k) ? 0xff2020 : 0xffd000 }));
     s.y = ps[0]?.g ?? null;
+    s.ks = s.ks.slice();
   });
   return S;
 }
