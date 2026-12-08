@@ -11,7 +11,7 @@ fs.mkdirSync(OUT, { recursive: true });
 const { browser, context, page } = await launch({ width: 1280, height: 720 });
 await context.addInitScript({ path: fileURLToPath(new URL('./lib/placerec.js', import.meta.url)) });
 const errs = []; page.on('pageerror', (e) => errs.push(e.message));
-await open(page, '?nocine');
+await open(page, '?nocine' + (MODE === 'after' ? '' : '&rooms140=old'));
 if (MODE === 'after') await page.evaluate(async () => { const m = await import('/src/game/rooms140.js'); await m.useRooms140(); });
 await menu(page, 'new');
 await page.evaluate(() => { P.settle(); const G = game, ci = G.story.chapters.findIndex((c) => c.key === 'steam');
