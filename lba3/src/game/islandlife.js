@@ -35,10 +35,6 @@ import { otrBarDoors } from './otrbar.js';
 import { Kit, MAT, rbox, cyl } from './props.js';
 
 const PI = Math.PI;
-// KRUM-613 (wave6-mine A, the Platform: Foreman Krum's stop at the crates put him half inside the crate stack, his talk
-// prompt out of reach from the yard's side): he browses them from the open west side, a set spot facing the stack.
-// `?krum613=old`: as before
-const KRUM613 = typeof location === 'undefined' || !/[?&]krum613=old\b/.test(location.search);
 const idx = (S, key) => S.chapters.findIndex((c) => c.key === key);
 // the island's state of the story (null before chapter 4: the shuttle does not fly there yet)
 export function islePhase(S) {
@@ -194,7 +190,7 @@ export const ISLE_PEOPLE = {
   // ---------------------------------------------------------------- the Platform: the Wannies' village and mine (spots: zislands.js R.wannie.npcSpots)
   platform: { people: [
     { id: 'pf_foreman', char: 'zmole1', tint: '#f8f0e0', color: '#d8c090', speed: 0.75, rounds: {
-      ord: [op('pfo_yard', 29.2, -25.0, PI, 'stand', [12, 18], { gest: ['nod'] }), (KRUM613 ? op('pfo_crates', 17.3, -22.9, PI / 2, 'browse', [6, 9]) : at('pfo_crates', 18.2, -22.8, 'browse', [6, 9], { d: 1.0, dir: PI })), at('pfo_lift', 27.3, -21.9, 'stand', [6, 9], { d: 2.6, dir: -PI / 2 })],
+      ord: [op('pfo_yard', 29.2, -25.0, PI, 'stand', [12, 18], { gest: ['nod'] }), at('pfo_crates', 18.2, -22.8, 'browse', [6, 9], { d: 1.0, dir: PI }), at('pfo_lift', 27.3, -21.9, 'stand', [6, 9], { d: 2.6, dir: -PI / 2 })],
     } },
     { id: 'pf_miner1', char: 'zmole1_b', tint: '#e6e2f0', color: '#a8a0c8', speed: 0.85, rounds: {
       ord: [at('m1_mine', 27.5, -9.5, 'tend', [12, 18], { d: 3.6, dir: -PI / 2 + 0.4, carry: 'crate' }), at('m1_crates', 18.2, -22.8, 'put', [5, 7], { carry: null, d: 1.0, dir: 0 })],
