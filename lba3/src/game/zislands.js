@@ -29,6 +29,7 @@ import { MAX_SLOPE } from '../engine/physics.js';
 // top with no way up: from the top he could drop onto the bridge or the honey islet and never walk back to the shuttle.
 // A flight of dressed steps on from the bridge's line up the bank to the top. ?mosq812=old: as before
 const MOSQ812 = typeof location === 'undefined' || !/[?&]mosq812=old\b/.test(location.search);
+const MOSQSTEPS = MOSQ812 && typeof location !== 'undefined' && /[?&]mosqlift=old\b/.test(location.search);   // (MOSQLIFT-812: the honey lift, lifts69.js, replaces the steps; ?mosqlift=old brings the steps back)
 import { PLACE325, GOODS_REACH, GOODS_GAP, ALONE, NEAR, wallNear, footClear, sdOf, outline, isWall, isFace } from './place325.js';   // (PLACE-325: goods against a wall or with goods)
 import { rockGeometry, treeGeometry } from './vegetation.js';
 import { tm, pm, cached, bbox, cyl, lathe, tint, Batch, instances, cullInstances, brassM, panelGeo, frameGeo, fillGeo, BATCH } from './kit.js';
@@ -669,6 +670,7 @@ const STYLE = {
     },
   },
   mosquibee: {   // the Mosquibees' honey island: a hive meadow on the broad top, flower beds and hives on the ledges
+    keepClear: [[18.8, 24.5, 26.4, 30.0]],   // (MOSQLIFT-812: the lift's landing on the hilltop, local metres)
     // (ZEELICH-1 item 6: LBA2 has the Mosquibees under the gas: a warmer, hazier light; mild, the meadow keeps its colour)
     env: { fog: '#e2c8a8', sun: '#ffe0b0', hemiSky: '#f0dcc4', hemiGround: '#8a6a4a', sunI: 2.2, hemiI: 1.15, fogRange: [75, 280] }, gradeTint: [1.02, 0.99, 0.93], cloudTint: ['#fff0dc', '#fff2e0', '#fff4e8'],
     mainNear: { x: 28, z: -20 },
@@ -699,7 +701,7 @@ const STYLE = {
       api.signs([{ word: 'MEADOW', x: 30, z: -30 }]);
       // (MOSQ-812 / HONEY-812, the user: "why go there at all?": a post at the head of the steps down to the plank bridge,
       //  its arms to the honey islet (down the steps) and back to the shuttle)
-      if (MOSQ812) api.near('signpost', 20.2, 31.9, 0, { any: true, slopeGap: 0.4, flat: 0.6, boards: [{ text: 'HONEY ISLET', tx: 10.9, tz: 30.3 }, { text: 'SHUTTLE', tx: api.pad.x, tz: api.pad.z }] }, 3);
+      if (MOSQ812) api.near('signpost', 20.2, 31.9, 0, { any: true, slopeGap: 0.4, flat: 0.6, boards: [{ text: 'HONEY ISLET', tx: 10.3, tz: 28.2 }, { text: 'SHUTTLE', tx: api.pad.x, tz: api.pad.z }] }, 3);
     },
   },
   celebration: {   // Celebration Island: the original's ground (CELEBRAT) with the great figure of its later state
@@ -1092,6 +1094,8 @@ function planIsland(name, L, A, debug = false) {
   // the shuttle and the walk from it are kept clear; the shuttle blocks
   const stamp = (x, z, r, arr, v = 1) => disc(x, z, r, (k) => { arr[k] = v; return true; });
   stamp(pad.x, pad.z, 5.0, keep); stamp(pad.x, pad.z, 3.6, walk, 0);
+  // (MOSQLIFT-812: the honey lift's top walk lands on the hilltop: its landing stays clear of beds and hives)
+  for (const [x0, x1, z0, z1] of (S.keepClear || []).filter(() => MOSQ812 && !MOSQSTEPS)) rect((x0 + x1) / 2, (z0 + z1) / 2, (x1 - x0) / 2, (z1 - z0) / 2, (k) => { keep[k] = 1; });
   for (const f of A.floors || []) if (f.stair) rect((f.x0 + f.x1) / 2, (f.z0 + f.z1) / 2, (f.x1 - f.x0) / 2 + 0.8, (f.z1 - f.z0) / 2 + 0.8, (k) => { keep[k] = 1; });   // (stairs stay clear)
   if (spawn) { stamp(spawn.x, spawn.z, 2.0, keep); line(pad.x, pad.z, spawn.x, spawn.z, (k) => { keep[k] = 1; return true; }); view(spawn.x, spawn.z, Math.sin(spawn.a), Math.cos(spawn.a), { stamp: true }); }
   // (DOOR-SWEEP: the way in to every house door stays clear of our dressing, 2.2 m out and 0.7 m either side of the
@@ -2331,7 +2335,7 @@ function buildIsland0(scene, physics, name, L, at) {
   // the height under his feet decides, as on the decks' stairs and KNARTAS-LEDGE's door steps). Where the bank's own
   // ground stands over a step, he walks on the ground (it is gentle enough there: the steps are for the steep part).
   // F.deck: the head is on a deck (what he stands on there, not the ground: BRIDGES, Mosquibee's plank bridge)
-  for (const F of (S.flights || []).filter((F) => !F.m812 || MOSQ812)) {
+  for (const F of (S.flights || []).filter((F) => !F.m812 || MOSQSTEPS)) {
     const [ax, az] = F.a, [bx, bz] = F.b, len = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / len, uz = (bz - az) / len, lx = -uz, lz = ux, hw = F.w / 2;
     const ya = gy(ax, az), yb = (F.deck ? physics.groundAt(ox + bx, oz + bz, 60) : gy(bx, bz)) + 0.04, n = F.hug ? Math.max(Math.ceil((yb - ya) / 0.24), Math.ceil(len / 0.3)) : Math.ceil((yb - ya) / 0.24), rise = (yb - ya) / n, run = len / n, HUG_RISE = 0.36;
     const low = (x, z) => { let m = Infinity; for (const u of [-hw, 0, hw]) m = Math.min(m, gy(x + lx * u, z + lz * u)); return m; };

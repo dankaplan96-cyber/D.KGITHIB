@@ -52,7 +52,7 @@ button { font-family: inherit; }
 #hud.busy #objective { opacity: 0; transition: none; }
 /* OBJ-613: the open step under the goal, and the arrow to the goal's star */
 #objective .s.next { color: var(--ink); opacity: 0.92; }
-#obj-compass { position: absolute; top: 20px; inset-inline-end: 16px; width: 22px; height: 22px; opacity: 0; transition: opacity 0.4s; pointer-events: none; filter: drop-shadow(0 0 3px rgba(0, 0, 0, 0.8)); }
+#obj-compass { position: absolute; top: 22px; inset-inline-end: 68px; width: 22px; height: 22px; opacity: 0; transition: opacity 0.4s; pointer-events: none; filter: drop-shadow(0 0 3px rgba(0, 0, 0, 0.8)); }
 #obj-compass.show { opacity: 0.9; }
 #objective.show ~ #obj-compass { top: auto; margin-top: 0; opacity: 0; }
 #hud.busy #obj-compass { opacity: 0; transition: none; }

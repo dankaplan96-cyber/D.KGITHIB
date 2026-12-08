@@ -18,6 +18,7 @@ import { POI } from '../world.js';
 import { pierOff, pierAng } from '../island.js';
 import { t, STR } from '../i18n.js';
 import { STUCK287_OLD } from '../../engine/physics.js';
+const WATER613 = typeof location === 'undefined' || !/[?&]water613=old\b/.test(location.search);   // (DEADENDS-613 C8: the water office's line by period; ?water613=old: "Closed for now.")
 const hasStr = (k) => STR.en[k] !== undefined;
 import { ChapterBase } from './base.js';
 // the asylum register's find (CLOVER-BALANCE option A, the user, 25.11: kashes in place of a clover leaf)
@@ -629,6 +630,14 @@ export class Prologue extends ChapterBase {
     }
     return false;
   }
+  // WATER-613 (DEADENDS-613 C8: the water office said "Closed for now." in every chapter): a line for each period
+  waterDoorLine() {
+    const keys = this.story.chapters.map((c) => c.key), k = this.story.cur?.key, i = keys.indexOf(k), late = keys.indexOf('council');
+    if (k === 'well' && !this.f.c1_water) return 'w_door_water_dry';
+    if (k === 'evacuation') return 'w_door_water_evac';
+    if (late >= 0 && i >= late) return 'w_door_water_late';
+    return 'w_door_water_back';
+  }
   baseInteract(it) {
     const g = this.game, f = this.f, h = g.hero;
     switch (it.kind) {
@@ -637,11 +646,13 @@ export class Prologue extends ChapterBase {
       case 'locked': {
         if (it.id === 'nbr' && this.story.index === 0) { g.audio.play('doorLocked'); g.say('n_hero', t('pr_locked'), null, h); return true; }
         g.audio.play('doorLocked');   // (ACTION-SOUND: the handle against its lock, not the interface's refusal)
+        if (it.id === 'water' && WATER613) { g.say('', [t(this.waterDoorLine())]); return true; }
         g.say('', [hasStr('w_door_' + it.id) ? t('w_door_' + it.id) : t('w_door_shut')]);
         return true;
       }
       case 'shut':
         if (!it.look) g.audio.play('doorLocked');   // (DOORS-613: a sealed opening has no handle to rattle)
+        if (it.id === 'water' && WATER613) { g.say('', [t(this.waterDoorLine())]); return true; }
         g.say('', [hasStr('w_door_' + it.id) ? t('w_door_' + it.id) : t('w_door_shut')]);
         return true;
       case 'chest':

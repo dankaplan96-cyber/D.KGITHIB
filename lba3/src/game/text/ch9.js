@@ -53,6 +53,7 @@ Object.assign(STR.en, {
   c9_coat_1: "A technician's coat in the locker. Grey-teal, with a Project badge. It's a little long.",
   c9_toast_coat: "Disguised: the archivist is slower to notice you",
   c9_cab_tunnels: "TUNNELS: FunFrock's old tunnels on every island, surveyed for 'cold storage'. Useful, but not proof.",
+  c9_cab_tunnels2: "TUNNELS: FunFrock's old tunnels under Citadel, surveyed for 'cold storage'. A note: 'others rumoured, never found.' Useful, but not proof.",
   c9_cab_ferries: "FERRIES: evacuation schedules. Lists, lists, lists. My name isn't on any of them.",
   c9_cab_locked: "BORE is the only cabinet locked. The archivist's key ring is on his desk by the door, and he passes it every round.",
   c9_key_take: "His key ring. One small brass key is stamped B.",
