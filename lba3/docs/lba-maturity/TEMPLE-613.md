@@ -83,7 +83,41 @@ Text keys (all narration, none to dub): `t6_p_set`, `it_t6_frag`, `itd_t6_frag`,
 
 ## Tests
 
-RESULTS_PLACEHOLDER
+`SERVE=1 node tests/temple613.mjs` (8.12, from the campaign fixture `base-12`, a chapter-9 save with no `t6_` flag
+and no gust; `ONLY=new|old`, `QS=`): **32 passed, 0 failed, no page or console error.**
+
+- an old save: the door SHUT, no socket lit; tried: one read, he cannot pass
+- each of the four panels and the lectern read (walk, action key); the Wannies' carving still answers by the wall;
+  no journal section before the lectern, five open lines after; no objective line
+- the Old Watch: the piece found, the found box, in the inventory, gone from the grass
+- the hotel: the shelf read; a throw the wrong way changes nothing; a throw at it knocks the piece down; he leaves
+  the lobby and comes back, it still lies there; taken
+- the door with two: "Set the fragment", both set in one press, two sockets glow, still shut; again with nothing:
+  "2 of its four sockets are still empty"; the lectern again hints only the two missing
+- the hall: the piece taken
+- the cave WITHOUT the gust: only the look, however often; WITH it (given by hand, cycled and cast by input): a
+  gust the wrong way spends nothing, one into the hollow costs 2 magic and lifts the dust; the piece taken
+- the door with four: four sockets, the leaf rises; the fifth panel: four reads, the medallion, one clover leaf;
+  again: one line and no second reward; the journal's five lines done
+- every read fits its box at 960×540
+- saved and reloaded: the flags in the save, the door open, four lit, the medallion kept, nothing paid again
+- staged flags of a save cut in the middle: door shut, one socket, one piece in the pocket, the hotel's on the floor
+- out of order: a piece found before the lectern is ever read is set all the same; still no journal section
+- an old save written on the doorway's top step: loaded, he stands free before the shut leaf
+- `?temple613=old`: door open and dark, no read of ours, no fragment, no gust site, no ball target, no journal
+
+`node tests/dialogue-check.mjs`: PASS (Hebrew 100 % of keys).
+
+`SERVE=1 node tests/feedback-guard.mjs` (all 16 chapters, one page): 163 passed, 2 failed: ch09 TALKVIEW (zr_tuppa
+behind a merged batch) and ch16 SCENE. Both are listed in FEEDBACK-REGISTRY.md as known in long runs ("ch16 SCENE
+is the known flake; alone it passes"; ch09 TALKVIEW kira/zr_tuppa "in this long run only"). Neither chapter's start
+is in a place this change touches. They were **not** re-run alone here (the shared machine's browser queue).
+
+Captures (`captures/temple613/`, 960×540, scale 1): `01-door-shut` (the four empty sockets' rims), `02-two-sockets`,
+`03-door-open`, `04-fifth-panel` (the medallion taken, the clover toast), `05-old-switch`, `10-watch-piece`,
+`11-hotel-shelf`, `12-hall-piece`, `13-cave-dust`. Looked at; changed after looking: the empty sockets got a faint
+rim (the shut door did not read at all), the fifth panel was dimmed, every lying piece got a small glint, and the Old
+Watch's piece moved off the ridge's rim to the dome's level side.
 
 ## Not covered, risks
 
@@ -91,8 +125,8 @@ RESULTS_PLACEHOLDER
   ship and the lift have their own suites); the gust is given by hand for the cave's second half (base-12 is
   chapter 9: he does not have it yet, which is the refusal tested). Walking, turning, the action key, the ball's
   throw, the weapon cycle and the cast are by input.
-- The reward's clover is counted in the test from a save below the cap; the at-cap branch (kashes instead) is the
-  shared `giveClover` and was not driven here.
+- The reward's clover was given in the test from a save below the cap; the at-cap branch (kashes
+  instead) is the shared `giveClover` and was not driven here.
 - The door's corner is the darkest part of the hall; the shut leaf is the wall's own granite. The sockets' rims and
   the lectern's page are what lead to it. A person's eye has not judged it.
 - The hotel's piece is small on its shelf (a pulsing glint marks it). Not judged by a person.
