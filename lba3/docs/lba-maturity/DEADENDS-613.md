@@ -136,3 +136,31 @@ Network at 5/5: the line names Baldino, the star is on the joint; each chapter's
 talk plays. Side quests with weak direction: the Quiet Channel (`qc_j_tol`, `qc_j_matto`), Missing Deliveries
 (`w7m_j_labels`), the Francos' dig (`fr_j_hook`), the keys and clover boxes (no journal). Every chapter ends in an
 automatic transition with its own opening lines (traced for six, inferred for Dig, Pass, Observatory, Evacuation, Council).
+
+## OBJ-HEAD-613 (built)
+
+The thirteen rows above, each checked against the story code before its line was written. New lines have new keys
+(`text/objhead613.js`, Hebrew in `text/he/objhead613.js`); no old string was edited, nothing is saved, old saves load as
+they did. One switch: `?objhead613=old` gives the old lines and no new star (`src/game/objhead613.js`; chapters read it
+as `this.oh`, `story/base.js`). Where the new headline is itself the open step, that step's row is left out of the list
+under it, so the panel's "Next:" (OBJ-613) does not say the headline twice.
+
+| # | State | Result |
+|---|---|---|
+| O1 | done | `c8_home`, Gilbert not asked: "Open the shelters: start by asking Gilbert about the tunnels"; once asked: "Get the town to safety: shelters, water, supplies" over the five rows (`evacuation.js` objective) |
+| O2 | done | Until `zt_brel`: "Ask Brel the docker at the bridge where Irsa's pump works are", a star on Brel (`zeelift.js` `brelStar`, `chapter2.js` markers). Once asked: "Find Irsa's pump works: left at the mill, under the brass wheel on a mast" (his own directions), no star: the works are still found by them |
+| O3 | done | Until `zt_hook`: "Free the water cart: hook its chain from the lift's upper landing" (the bell refuses before the hook: `zt_bell_first`); after: "Free the water cart on the cistern lift" over the rows |
+| O4 | done | "Ask Mother Tarra in Kesh about the sacked professor" |
+| O5 | done | No pearl: "Get a pearl from Rector Hougo at the School of Magic on Desert Island"; with it: "Bring the pearl to Bersimon's tent on Citadel's north plateau". The tent stands on the plateau by the depot, 115 m from the ferry's stop and well above it (`wizards.js` `WIZ.tent`; measured in the test), so Hougo's spoken "north plateau" was right and the step's "(Citadel, by the ferry)" wrong: the new step says "(Citadel's north plateau)"; the comment in `story/spells613.js` corrected. No spoken line changed |
+| O6 | done | "Set Baldino's relays (n/5). Nearest left: …": a station on the island he is on first (of Citadel's two, the nearer), else Citadel, Desert Island, the Hamalayi, Zeelich; its row leads the list (`network.js` `nearest`) |
+| O7 | done, star skipped | By what can be had: "Get the code cylinder (and your plan) from the depot locker, then show Oku the plan" → "Show Oku the plan, then take the cog from the top of his old mill" → "Take the cog from the top of Oku's old mill"; a game whose plan was never taken: "Get the code cylinder from the depot locker". **No star added on the mill**: it is already there whenever the cog can be taken, and held back on purpose while Oku has not agreed (the mill's top answers "I should ask him first"); the star is then on the locker, then on Oku |
+| O8 | done | Once the wheel has been tried by hand (`bl_bypassSeen`): "The bypass wheel is rusted solid. Switch to Aggressive (key) and kick it." Before that the old line: finding the wheel is the puzzle |
+| O9 | done | `cn_kell === true`: on Mill Lane "Go through the service door", in the archive "Search the BORE cabinet" with the key's row; a save from before (`'past'`) keeps the archive's own line |
+| O10 | done | "Get the lid key from Mira and a rope from Xil" (one missing: that one, with its place); the lid stuck: "Kick the lid open: Aggressive (key), then (key) by the lid" ("the lid's weak spot" with PUZZLES-206, as its nudge says); nothing left to fetch: "Climb down the well" |
+| O11 | done | "Slip into the research post during a sandstorm for Ilka's notebook"; inside the office: "Search the office desk for Ilka's notebook" |
+| O12 | done, with a note | "Winch Tashi and Dawa up: watch the gauge by the winch, crank only on green" (and the second trip's) from the step's start. The audit's "only after the gauge is read" was not quite so: the green's row came with the first boarding, not the gauge |
+| O13 | done | The Shell only: "Take the tunnel from the shaft's foot to the bore's machinery", "Go through the open shutter to the crystal galleries", "Cross the crystal galleries to the far door", "Go through the far door of Sendell's chamber to the core"; "Open the jammed shutter" kept. `chapter3.js` `markers()`: a star on the door onward from the room he is in; in the deep installation on the diagram until read, then on the shutter; up on Citadel on the shaft's collar. The Core's fight: none |
+
+Check: `SERVE=1 node tests/objhead613.mjs` (each state's chapter and flags set, the panel and the stars read off the
+page; Brel's star with Zeelich built), then the same with `QS='&objhead613=old'`. `node tests/dialogue-check.mjs`
+passes. Automated runtime only (SwiftShader); nobody has played these states or read the lines in their scenes.

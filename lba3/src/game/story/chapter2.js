@@ -733,6 +733,13 @@ export class Chapter2 extends ChapterBase {
     if (f.c2_zoeStart && !f.c2_broadcast) return this.goal('c2_obj_zoe') + (P207 ? this.sub(this.p207Marks() >= 3, 'p207_sub_marks', { n: this.p207Marks() }) : '');
     if (f.c2_key) return n < 3 ? this.goal('c2_obj_mills', { n }) : this.goal('c2_obj_gate');
     if (f.c2_cog && f.c2_cyl) return this.goal('c2_obj_build') + this.sub(n >= 3, 'c2_sub_mills', { n });
+    // (OBJ-HEAD-613 O7: the order the parts can be had in: the locker gives the cylinder and the plan the guard took; Oku
+    //  lets him up the old mill only once he has read that plan (c2_cog_ask). A game whose plan was never taken: either part)
+    if (f.c2_plan && this.oh) {
+      const ask = f.c2_planTaken && !f.c2_okuOK;
+      const head = !f.c2_cyl ? (ask && !f.c2_cog ? 'oh_c2_cyl_plan' : 'oh_c2_cyl') : ask ? 'oh_c2_oku' : 'oh_c2_cog';
+      return this.goal(head) + this.sub(f.c2_cyl, 'c2_sub_cyl') + this.sub(f.c2_cog, 'c2_sub_cog') + this.sub(n >= 3, 'c2_sub_mills', { n });
+    }
     if (f.c2_plan) return this.goal('c2_obj_parts') + this.sub(f.c2_cog, 'c2_sub_cog') + this.sub(f.c2_cyl, 'c2_sub_cyl') + this.sub(n >= 3, 'c2_sub_mills', { n });
     return this.goal('c2_obj_find');
   }
@@ -740,7 +747,7 @@ export class Chapter2 extends ChapterBase {
   markers() {
     const f = this.f, Z = this.game.regions?.built('zeelich');
     if (!this.isCur() || !f.c2_started || !Z || (f.c2_zoeStart && !f.c2_broadcast)) return [];
-    if (this.lift.open) return [];   // (CAMPAIGN-3: the works are found by Brel's directions and the brass wheel: no marker)
+    if (this.lift.open) return this.oh ? this.stars(this.lift.brelStar()) : [];   // (CAMPAIGN-3: the works are found by Brel's directions and the brass wheel: no marker on them. OBJ-HEAD-613 O2: one on Brel, the person to ask, until he is asked)
     const mills = () => Z.mills.filter((m) => !f['c2_mill_' + m.id]).map((m) => m.brake);
     if (f.c2_shield || (f.c2_key && this.millsBraked() >= 3)) return this.stars(Z.platform.console);
     if (f.c2_key) return this.stars(mills());

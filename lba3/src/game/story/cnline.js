@@ -93,6 +93,10 @@ export class CouncilThread {
     if (f.c9_vote && !f.cn_stop) return ch.goal('cn_obj_stop');
     if (f.c9_heard && !f.c9_plans) {
       if (f.cn_drawer && !f.cn_log) return ch.goal('cn_obj_compare');
+      // (OBJ-HEAD-613 O9: Kell has taken him up: the service door on the terrace, then the BORE cabinet (with the archive's
+      //  own step, its key); the two lines were written and never shown. A save from before, 'past': the archive's own)
+      if (ch.oh && f.cn_kell === true && this.room() === 'zeelich') return ch.goal('cn_obj_door');
+      if (ch.oh && f.cn_kell === true && this.room() === 'archive') return ch.goal('cn_obj_cab') + (f.c9_locked || f.c9_key ? ch.sub(!!f.c9_key, 'c9_sub_key') : '');
       if (f.cn_kell) return null;   // (in by the gallery: the archive's own objective, the key)
       if (!f.cn_closed) return ch.goal('cn_obj_order');
       if (!f.cn_kellAsk) return ch.goal('cn_obj_kell');

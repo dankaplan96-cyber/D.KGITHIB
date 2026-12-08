@@ -3,6 +3,8 @@
 // current chapter and falls back to these defaults.
 import { t } from '../i18n.js';
 import { CLOVER_FULL_KASHES } from '../actors.js';
+import { OBJHEAD613 } from '../objhead613.js';   // (OBJ-HEAD-613: headlines that say what to do; ?objhead613=old)
+import '../text/objhead613.js';
 
 export const SPEAKER_COLORS = {
   hero: '#8fc2ff', narrator: '#ffffff', sendell: '#bff4ff', zoe: '#ffb0d0', vesk: '#c8a8ff', baldino: '#ffd890', radio: '#a8ffb8',
@@ -150,4 +152,7 @@ export class ChapterBase {
   // objective line helpers
   goal(key, p) { return `<b>${t(key, p)}</b>`; }
   sub(ok, key, p) { return `<span class="s ${ok ? 'ok' : ''}">◆ ${t(key, p)}</span>`; }
+  // OBJ-HEAD-613: the switch (false with ?objhead613=old), and an objective's headline changed for another line, its steps kept
+  get oh() { return OBJHEAD613; }
+  rehead(html, from, to, p) { const a = this.goal(from); return html && html.startsWith(a) ? this.goal(to, p) + html.slice(a.length) : html; }
 }

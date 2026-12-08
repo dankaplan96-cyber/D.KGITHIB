@@ -591,11 +591,12 @@ export class Dig extends ChapterBase {
     if (f.c4_digOpen) return this.goal('c4_obj_bottom');
     const to = this.test.objective4(); if (to) return to;   // (CAMPAIGN-4: the bore test)
     if (f.c4_notebook) return this.goal('c4_obj_dig');
+    if (f.c4_ilka && this.oh) return this.goal(this.game.room?.id === OFFICE && this.deskSpot() ? 'oh_c4_desk' : 'oh_c4_storm');   // (OBJ-HEAD-613 O11: the storm in the headline, not a step under it; inside, the desk)
     if (f.c4_ilka) return this.goal('c4_obj_notebook') + this.sub(false, 'c4_sub_storm');
     if (f.c4_trust) return this.goal('c4_obj_ilka') + this.sub(!!f.c4_rope, f.c4_heskAsk ? 'c4_sub_rope' : 'c4_sub_hesk');
     if (f.c4_pump) return this.goal('c4_obj_tarra');
     if (f.c4_pumpTask) return this.goal('c4_obj_pump') + (f.c4_gear1 ? this.sub(false, 'c4_sub_leak') : f.c4_sani || f.c4_listened ? this.sub(false, 'c4_sub_grind') : '');
-    return this.goal('c4_obj_find');
+    return this.goal(this.oh ? 'oh_c4_tarra' : 'c4_obj_find');   // (OBJ-HEAD-613 O4: the star's person, by name and place)
   }
   items() {
     const f = this.f, out = [];

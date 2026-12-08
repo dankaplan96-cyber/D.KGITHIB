@@ -564,7 +564,8 @@ export class Evacuation extends ChapterBase {
     if (f.c8_relay) return this.goal('c8_obj_control');
     if (f.c8_zoeStart) { const n = this.farmsDone(); return n >= 3 ? this.goal('c8_obj_lighthouse') : this.goal('c8_obj_farms', { n }); }
     if (this.townDone()) return this.goal('c8_obj_zoe');
-    if (f.c8_home) return this.goal('c8_obj_shelters') + this.sub(!!f.c8_gilbert, 'c8_sub_gilbert') + (f.c8_gilbert ? this.sub(!!f.c8_fort, PX612 && this.pumpStep() ? 'c8_sub_pump' : 'c8_sub_fort', { n: f.c8_pump || 0 }) + this.sub(!!f.c8_depot, f.c8_gap && !f.c8_depot ? 'c8_sub_bar' : 'c8_sub_depot') : '') + this.sub(!!f.c8_mira, 'c8_sub_mira') + this.sub(!!f.c8_pippa, 'c8_sub_pippa');
+    // (OBJ-HEAD-613 O1: the headline names the first thing to do, Gilbert, and is his step until he is asked; then what is left)
+    if (f.c8_home) return (this.oh ? (f.c8_gilbert ? this.goal('oh_c8_town') + this.sub(true, 'c8_sub_gilbert') : this.goal('oh_c8_gil')) : this.goal('c8_obj_shelters') + this.sub(!!f.c8_gilbert, 'c8_sub_gilbert')) + (f.c8_gilbert ? this.sub(!!f.c8_fort, PX612 && this.pumpStep() ? 'c8_sub_pump' : 'c8_sub_fort', { n: f.c8_pump || 0 }) + this.sub(!!f.c8_depot, f.c8_gap && !f.c8_depot ? 'c8_sub_bar' : 'c8_sub_depot') : '') + this.sub(!!f.c8_mira, 'c8_sub_mira') + this.sub(!!f.c8_pippa, 'c8_sub_pippa');
     return this.goal('c8_obj_home');
   }
   items() { return this.f.c8_mira ? [{ id: 'valvekey', icon: 'key' }] : []; }

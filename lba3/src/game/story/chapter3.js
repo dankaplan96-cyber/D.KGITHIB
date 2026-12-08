@@ -538,7 +538,28 @@ export class Chapter3 extends ChapterBase {
   }
 
   // ---------------------------------------------------------------- HUD
-  objective() { const o = this.objective0(); return o ? o + this.rl.sub() : o; }
+  objective() { const o = this.head613(this.objective0()); return o ? o + this.rl.sub() : o; }
+  // OBJ-HEAD-613 O13 (The Shell): a place in each headline, and a star on the way on from the room he is in: the door
+  // to the next room; in the deep installation the diagram until it is read, then the jammed shutter. Up on Citadel,
+  // the shaft's collar. The Core's fight has none.
+  head613(o) {
+    if (!this.oh || this.part !== 1 || !o) return o;
+    o = this.rehead(o, 'c3_obj_shaft', 'oh_c3_shaft');
+    if (this.game.room?.id !== 'c3sendell') o = this.rehead(o, 'c3_obj_deeper', 'oh_c3_deeper');
+    o = this.rehead(o, 'c3_obj_gallery', 'oh_c3_gallery');
+    return this.rehead(o, 'c3_obj_core', 'oh_c3_core');
+  }
+  markers() {
+    const f = this.f, R = this.R, room = this.game.room?.id;
+    if (!this.oh || this.part !== 1 || !this.isCur() || !f.c3_started) return [];
+    const door = (id, to) => R[id]?.exits?.find((e) => e.to === to);
+    if (!room) return this.stars(SHAFT_TOP);
+    if (room === 'c3shaft') return this.stars(door('c3shaft', 'c3-deep'));
+    if (room === 'c3deep') return this.stars(f.c3_cooled ? door('c3deep', 'c3-gallery') : f.c3_diagram ? R.c3deep?.coolDoor : R.c3deep?.diagram);
+    if (room === 'c3gallery') return this.stars(door('c3gallery', 'c3-sendell'));
+    if (room === 'c3sendell') return this.stars(f.c3_sendell && door('c3sendell', 'c3-core'));
+    return [];
+  }
   objective0() {
     const f = this.f, room = this.game.room?.id;
     { const so = this.sh.objective(); if (so) return so; }
