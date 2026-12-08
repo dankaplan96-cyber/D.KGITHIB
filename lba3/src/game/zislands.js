@@ -24,6 +24,11 @@ import { textures, cloneTex } from '../engine/textures.js';
 import { rng, smoothstep, fbm } from '../engine/math.js';
 import { SpriteBatch } from '../engine/spritebatch.js';
 import { MAX_SLOPE } from '../engine/physics.js';
+// MOSQ-812 (a player on itch, 8.12, stuck on Mosquibee's plank bridge; the user: "at the bridge's end it isn't clear
+// where to go, it isn't a path"): the bridge's east end (the near shore) stood in a rock pocket 4-6 m under the island's
+// top with no way up: from the top he could drop onto the bridge or the honey islet and never walk back to the shuttle.
+// A flight of dressed steps on from the bridge's line up the bank to the top. ?mosq812=old: as before
+const MOSQ812 = typeof location === 'undefined' || !/[?&]mosq812=old\b/.test(location.search);
 import { PLACE325, GOODS_REACH, GOODS_GAP, ALONE, NEAR, wallNear, footClear, sdOf, outline, isWall, isFace } from './place325.js';   // (PLACE-325: goods against a wall or with goods)
 import { rockGeometry, treeGeometry } from './vegetation.js';
 import { tm, pm, cached, bbox, cyl, lathe, tint, Batch, instances, cullInstances, brassM, panelGeo, frameGeo, fillGeo, BATCH } from './kit.js';
@@ -672,7 +677,7 @@ const STYLE = {
     hoists: [{ id: 'mb_hoist', tower: [20.3, 9.8, Math.PI], h: 14.5, w: 2.0, head: [17.6, 9.8], foot: [22.5, 9.9] }],
     // (BRIDGES: the plank bridge to the honey islet ends 3–5 m over the honey room's yard, which was cut down to the room's
     //  door: a flight of steps from the bridge's south edge, by its last planks but one, down into the yard)
-    flights: [{ a: [-8.51, 21.6], b: [-8.51, 27.25], w: 1.2, deck: true }],
+    flights: [{ a: [-8.51, 21.6], b: [-8.51, 27.25], w: 1.2, deck: true }, { a: [10.9, 30.3], b: [18.2, 30.3], w: 1.4, m812: true, hug: true }],
     trees: '#fff0b8', ground: ['#eef2a0', '#f4e890', '#e8d8b0'], pave: 'concrete', paveAt: () => false,
     walls: ['#fff4d8', '#f8e8c0', '#f4f0e0'], domes: [['#d89a30', '#ffe6a8'], ['#c8a020', '#fff0a0']],
     target: { x: 27, z: -6, word: 'HIVES' }, near: 12, far: 30,
@@ -2323,12 +2328,18 @@ function buildIsland0(scene, physics, name, L, at) {
   // the height under his feet decides, as on the decks' stairs and KNARTAS-LEDGE's door steps). Where the bank's own
   // ground stands over a step, he walks on the ground (it is gentle enough there: the steps are for the steep part).
   // F.deck: the head is on a deck (what he stands on there, not the ground: BRIDGES, Mosquibee's plank bridge)
-  for (const F of S.flights || []) {
+  for (const F of (S.flights || []).filter((F) => !F.m812 || MOSQ812)) {
     const [ax, az] = F.a, [bx, bz] = F.b, len = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / len, uz = (bz - az) / len, lx = -uz, lz = ux, hw = F.w / 2;
-    const ya = gy(ax, az), yb = (F.deck ? physics.groundAt(ox + bx, oz + bz, 60) : gy(bx, bz)) + 0.04, n = Math.ceil((yb - ya) / 0.24), rise = (yb - ya) / n, run = len / n;
+    const ya = gy(ax, az), yb = (F.deck ? physics.groundAt(ox + bx, oz + bz, 60) : gy(bx, bz)) + 0.04, n = F.hug ? Math.max(Math.ceil((yb - ya) / 0.24), Math.ceil(len / 0.3)) : Math.ceil((yb - ya) / 0.24), rise = (yb - ya) / n, run = len / n, HUG_RISE = 0.36;
     const low = (x, z) => { let m = Infinity; for (const u of [-hw, 0, hw]) m = Math.min(m, gy(x + lx * u, z + lz * u)); return m; };
+    // (MOSQ-812, F.hug: a bank that bulges over the straight line: each step at least 3 cm over the highest ground under it,
+    //  never lower than the one before; the rest as the straight flight)
+    const high = (x, z) => { let m = -Infinity; for (const u of [-0.4, 0, 0.4]) m = Math.max(m, gy(x + lx * u, z + lz * u)); return m; };
+    const tops = []; for (let i = 0; i < n; i++) { let t = ya + (i + 1) * rise; if (F.hug) { for (let v = i * run; v <= (i + 1) * run + 1e-6; v += run / 2) t = Math.max(t, high(ax + ux * v, az + uz * v) + 0.03); t = Math.max(t, tops[i - 1] ?? -Infinity); } tops.push(t); }
+    //  (and where the bank rises faster than a step, the steps before it are raised: no riser over HUG_RISE)
+    if (F.hug) for (let i = n - 2; i >= 0; i--) tops[i] = Math.max(tops[i], tops[i + 1] - HUG_RISE);
     for (let i = 0; i < n; i++) {
-      const v0 = i * run, v1 = (i + 1) * run, top = ya + (i + 1) * rise, mx = ax + ux * (v0 + v1) / 2, mz = az + uz * (v0 + v1) / 2;
+      const v0 = i * run, v1 = (i + 1) * run, top = tops[i], mx = ax + ux * (v0 + v1) / 2, mz = az + uz * (v0 + v1) / 2;
       let gl = Infinity; for (let v = v0; v <= v1 + 1e-6; v += run / 2) gl = Math.min(gl, low(ax + ux * v, az + uz * v));
       const bot = Math.min(gl, top) - 0.3, ry = Math.atan2(ux, uz), nw = (i % 2) * 0.012;
       if (top > gl - 0.05) { const m = new THREE.Mesh(bbox(F.w - nw, top - bot, run + 0.02, 0.02, 1.8), stoneM); m.position.set(mx, (top + bot) / 2, mz); m.rotation.y = ry; m.castShadow = m.receiveShadow = true; group.add(m); }
@@ -2339,7 +2350,7 @@ function buildIsland0(scene, physics, name, L, at) {
     // into the bank and hides nothing of him from the side; each length a block he cannot cross from the flight
     for (const sd of [-1, 1]) for (let i = 0; i < n; i += 2) {
       const v0 = i * run, v1 = Math.min(len, (i + 2) * run), vm = (v0 + v1) / 2, x = ax + ux * vm + lx * sd * (hw + 0.15), z = az + uz * vm + lz * sd * (hw + 0.15);
-      const top = ya + Math.min(n, i + 2) * rise + 0.6, bot = Math.min(ya + i * rise, low(x, z)) - 0.3;
+      const top = tops[Math.min(n, i + 2) - 1] + 0.6, bot = Math.min(i ? tops[i - 1] : ya, low(x, z)) - 0.3;
       const m = new THREE.Mesh(bbox(0.3 - (i % 4 ? 0.012 : 0), top - bot, v1 - v0 + 0.02, 0.03, 1.5), stoneM); m.position.set(x, (top + bot) / 2, z); m.rotation.y = Math.atan2(ux, uz); m.castShadow = m.receiveShadow = true; group.add(m);
       col({ type: 'box', x, z, hw: Math.abs(ux) > 0.5 ? (v1 - v0) / 2 : 0.15, hd: Math.abs(ux) > 0.5 ? 0.15 : (v1 - v0) / 2, top, noStand: true });
     }
