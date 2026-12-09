@@ -31,9 +31,9 @@ const QS = (() => { try { return String(globalThis.location?.search || ''); } ca
 export const MOSQLIFT = !/[?&]mosqlift=old\b/.test(QS) && !/[?&]mosq812=old\b/.test(QS);
 // PERF-RESEARCH-613 §12 (the main pass's draws from up top): Citadel's two lifts were built on his first frame outdoors,
 // after the town's draw and shadow batches were made (Game.init), so every one of their parts was drawn on its own.
-// Now Citadel's are built with the story, before those batches: the fixed frame and the boards (and the bell where
-// another brass piece shares its cell) join them as the town's own pieces do (High, the plateau with both lifts in
-// view: 470 → 460 main-pass draws; the harbour lift's landing 225 → 220; the same picture);
+// Now Citadel's are built with the story, before those batches: the fixed frame and the boards (and the bell, unless
+// it is alone in its 48 m cell) join them as the town's own pieces do (High, the plateau with both lifts in view:
+// 470 → 460 main-pass draws, Balanced 417 → 398; the same frame in one boot: 0 differing pixels);
 // the parts that move or toggle (the deck and what is on it, the rope, the wheel, the landing gates, the call levers'
 // handles) are marked to keep (userData.keep) and drawn on their own as before. The same meshes in the same places.
 // `?perf613lift=old`: built on his first frame there, as before.
@@ -290,7 +290,7 @@ export class Lifts69 {
     // (MOSQLIFT-812: an isle's group stands at its origin; a site is in world metres, so its pieces go in a child
     // group that takes the origin back off)
     if (id !== null) { parent.updateMatrixWorld(true); const sub = new THREE.Group(); sub.name = 'lifts69'; sub.matrix.copy(parent.matrixWorld).invert(); sub.matrix.decompose(sub.position, sub.quaternion, sub.scale); parent.add(sub); parent = sub; }
-    for (const S of sites) this.list.push(new Lift(g, S, parent));
+    for (const S of sites) { const n0 = parent.children.length, L = new Lift(g, S, parent); L.objs = parent.children.slice(n0); this.list.push(L); }   // (objs: what it added, for tests/perf613-lift.mjs)
   }
   able() { const g = this.game; return LIFTS69 && g.state === 'play' && !g.cine && !g.cutscene && !g.trans && !this.ride; }
   interactables(consider, dist) {

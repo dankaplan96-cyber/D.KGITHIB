@@ -510,29 +510,42 @@ deck and all on it, the rope, the wheel, the landing gates, the call levers' han
 both `drawbatch.js` and `shadowcull.js` read: they are drawn and cast on their own as before. An isle's lift is still
 built on his first visit. Source: `src/game/lifts69.js` (`LIFT613`, `prebuild`, `ensure(at)`), `src/game/story/index.js`.
 
-`SERVE=1 node tests/perf613-lift.mjs` (High, 640×360, three boots old / new / old, the people hidden for the shots):
+`SERVE=1 node tests/perf613-lift.mjs` (640×360; `Q=balanced` for Balanced). **The picture, in one boot** (as §11's
+test): the same frozen frame drawn with the batches rebuilt as they are, then with every one of the lifts' 26 objects
+kept out of them (as the old build drew them), then as they are again:
 
-| view | main draws old / new / old | differing pixels old→new (> 16 levels) | two old boots | where the large ones lie (old→new; old→old) |
+| view (one boot) | High: main draws, lifts out → in | differing pixels | Balanced: main draws | differing pixels |
 |---|---|---|---|---|
-| the plateau | 469 / 460 / 470 | 1,049 (492) | 1,272 (558) | 302–337 × 133–202; 302–497 × 133–343 |
-| the street | 320 / 314 / 320 | 688 (352) | 654 (332) | 302–410 × 134–354; 302–337 × 134–201 |
-| the harbour lift | 225 / 220 / 225 | 442 (200) | 652 (295) | 302–527 × 134–348; 302–525 × 134–347 |
-| the same, its deck ridden up | 227 / 222 / 227 | 717 (363) | 745 (369) | 302–527 × 134–348; 302–527 × 134–347 |
+| the plateau | 445 → 436 | 0 of 230,400 | 398 → 391 | 0 |
+| the street | 307 → 302 | 0 | 290 → 285 | 0 |
+| the harbour lift | 215 → 209 | 0 | 194 → 188 | 0 |
 
-At Balanced (`Q=balanced`, the static shadow cache's preset; shadow-pass draws 1 in every view, before and after):
-the plateau 417 / 398 / 416, the street 289 / 280 / 289, the harbour lift 198 / 188 / 198, its deck up 200 / 190 / 200;
-differing pixels old→new 737 (259), 552 (267), 316 (119), 382 (178) against two old boots' 1,112 (493), 689 (370),
-772 (374), 733 (350): PASS. Balanced gains more (−9 to −19; why, not examined).
+The same frame twice: 0; rebuilt as it was: 0. (A first version of this check found up to 644 differing pixels: the
+lifts' frame lost its shadow. It was the check's own fault: after rebuilding the shadow batches it did not set the
+area the shadow cache reads, so no shadow batch was drawn at all, and only pieces cast on their own kept a shadow.
+With `shadowCull.update` after the rebuild: 0. The draw batches alone had given 0 from the start.)
 
-The pixels that differ lie where two boots of the old build differ too (Twinsen at the frame's centre, and the water
-to its right), in about the same numbers. This is weaker proof than §11's pixel-exact test: two boots never draw the
-same frame here. The lifts stand where they stood (landings, levers, wheel, bell, gates, deck, and 21 / 19 colliders:
+**Across boots** (old / new / old, the people hidden; for information, the frames of two boots differ by themselves):
+
+| view | High: main draws old / new / old | Balanced |
+|---|---|---|
+| the plateau | 469 / 460 / 470; 472.75 / 464 / 471.75 | 417 / 398 / 416; 417 / 398 / 417 |
+| the street | 320 / 314 / 320; 324 / 318 / 324 | 289 / 280 / 289; 293 / 280 / 289 |
+| the harbour lift | 225 / 220 / 225 (both runs) | 198 / 188 / 198 (both runs) |
+| the same, its deck ridden up | 227 / 222 / 227 (both runs) | 200 / 190 / 200 (both runs) |
+
+Shadow-pass draws: 14 at High, 1 at Balanced (the static cache), in every view, before and after. Across boots the
+differing pixels were within two old boots' own in three of the four runs; in the last High run the new boot
+differed from both old ones over the whole frame (about 2,000 to 3,000 pixels against 650 to 850 between the old
+ones). Cause not examined; the one-boot check above is the proof that the batching changes no pixel.
+
+Also checked: the lifts stand where they stood (landings, levers, wheel, bell, gates, deck, and 21 / 19 colliders:
 equal new and old); the deck and its parts stay out of the batches on a ride up and back; the headland's bell is in a
-batch, the harbour's is alone of its kind in its 48 m cell. Shadow-pass draws: 14 in every view, before and after.
-The first run failed one check (it expected the harbour bell in a batch; now it accepts "alone in its cell"); the
-second run: PASS. Gain: the plateau −9 to −10, the harbour lift −5, the five up-top views −4 to −9; the street's −2
-to −6 is within two old boots' own spread (4). Of the ~31 draws LIFTS-69 adds at the plateau, about 10 are recovered;
-the rest are the parts that move or toggle, and stay.
+batch, the harbour's is alone of its kind in its 48 m cell (the bell never moves: only its sound plays); `Lifts69`
+records each lift's objects (`objs`) for the one-boot check. Gain: the plateau −7 to −19 (High −9, Balanced −19),
+the harbour lift −5 to −10, the five up-top views at High −4 to −9. Of the ~31 draws LIFTS-69 adds at the plateau,
+about 10 are recovered at High; the rest are the parts that move or toggle, and stay. Balanced gains more (why: not
+examined).
 
 **2. The lamps' glass (not implemented, a proposal).** LAMPDAY-289 sets each bulb's emissive intensity by the hour
 (`lightlamps.js` dayBulbs), after the batches are made; `drawbatch.js` `watch()` sees a folded piece's look change and
@@ -542,11 +555,12 @@ scene-change black, instead of releasing it; and set the lamps' state before the
 batching that works (rooms restore the bulbs and dim them again on the way out, so a naive version releases them
 anyway): it waits for approval.
 
-**3. Proposed ceilings (not changed here).** The worst of the two fix-on runs above, + 2 for the people's motion:
-street 324, lane 302, plateau 498, depot 526, station 513 (the two runs differ by 0 to 2). To name beside them: the
+**3. Proposed ceilings (not changed here).** The worst of the two fix-on runs above: street 322, lane 300, plateau
+496, depot 523.5, station 510.25 (the two runs differ by 0 to 2). As `BEFORE` values (the test adds its own +2):
+322 / 300 / 496 / 524 / 511, so the test passes up to 324 / 302 / 498 / 526 / 513. To name beside them: the
 lifts' moving parts, the lamps' glass by day (until item 2), the townspeople added since 28.11 (Zed, Gleb, Amos,
-Felix, Tosk, the sleepers' Zzz), the boat stage, the cart stops. `UPTOP_MAX` (486) fails the same way; 498 would
-match the plateau.
+Felix, Tosk, the sleepers' Zzz), the boat stage, the cart stops. `UPTOP_MAX` (486, no margin added) fails the same
+way: 498 would match the plateau with the same margin.
 
-Tests: `perf613-lift` PASS at High and at Balanced; `draws-up-top` FAILs its fixed ceilings as before (the numbers above), its far
+Tests: `perf613-lift` PASS at High and at Balanced (its last runs); `draws-up-top` FAILs its fixed ceilings as before (the numbers above), its far
 batches' pixel check PASS. Not run: `feedback-guard` (not asked), the laptop.

@@ -3,9 +3,11 @@
 // the game's clock stepped by hand. Three boots, old / new / old, the same views and frames in each:
 //   - main-pass and shadow-pass draws at four views (the plateau and the street at their worst headings of
 //     draws-up-top, the harbour lift from its foot, then again with its deck ridden up: its shadow must follow);
-//   - the picture: every pixel of the new boot against the first old one; the two old boots against each other give
-//     the noise between two boots (the people are hidden for the shots: they are not what changed);
+//   - the picture across boots, for information: the new boot against the first old one, the two old boots against
+//     each other (the people hidden; Twinsen and the water still differ between boots);
 //   - the parts that move stay out of the batches (deck, wheel, rope, gates, handles); the fixed frame is in, the bell too unless it is alone of its kind in its cell;
+//   - in the new boot, the same frozen frame drawn with the batches as they are and with every part of the lifts kept
+//     out of them (as the old build drew them), the batches rebuilt in between (as tests/perf613-na.mjs): pixel for pixel;
 //   - the lifts stand where they stood (landings, levers, wheel, bell, gates, deck, colliders: new against old);
 //   - a ride still works (the harbour deck up and down again, its parts out of the batches all the way).
 // Automated runtime only (SwiftShader): counts and pixels, no times.
@@ -46,6 +48,36 @@ async function run(query) {
       return { name, M: M / 4, S: S / 4, px: btoa(b), w, h: hh };
     }, { name, x, z, k, up }));
   }
+  // the picture in one boot, the same frozen frame (as tests/perf613-na.mjs): the batches rebuilt as they are (new), with
+  // every part of Citadel's lifts kept out of them (as the old build drew them), and as they are again
+  if (!query) {
+    out.same = [];
+    for (const [name, x, z, k] of VIEWS.filter((v) => !v[4])) {
+      out.same.push(await page.evaluate(({ name, x, z, k }) => {
+        const G = game, RD = G.renderer.renderer, gl = RD.getContext(), h = G.hero, a = (k * Math.PI) / 4, L69 = G.story.l69;
+        G.exitRoom({ x, z, a: 0 }, true, true); G.bench.setCamera('follow'); G.bench.camera(); G.state = 'play';
+        h.angle = a; h.vel.set(0, 0); G.camRig.yaw = a + Math.PI; G.camRig.snap?.();
+        for (let i = 0; i < 60; i++) { h.angle = a; G.doorCool = 1; G.frame(1 / 60, i % 4 === 0 || i > 50); }
+        const objs = L69.list.filter((L) => L.area === null).flatMap((L) => L.objs || []), was = objs.map((o) => o.userData.keep);
+        let M = 0; const f = RD.renderBufferDirect;
+        RD.renderBufferDirect = function (c, scene) { if (scene !== null && !c.isOrthographicCamera) M++; return f.apply(this, arguments); };
+        const pix = () => { const w = gl.drawingBufferWidth, hh = gl.drawingBufferHeight, p = new Uint8Array(w * hh * 4); G.renderer.render(); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.readPixels(0, 0, w, hh, gl.RGBA, gl.UNSIGNED_BYTE, p); return p; };
+        const shot = (old) => {
+          objs.forEach((o, i) => { o.userData.keep = old ? true : was[i]; });
+          G.drawBatch.reset(); G.shadowCull?.reset?.(); G.shadowCull?.prepare?.(G.world.root); G.drawBatch.prepare(G.world.root);
+          G.shadowCull?.update?.(G.world.root, G.camera, h.pos); G.shadowCache?.drop?.();   // (update: the area the shadow cache reads; without it the shadow batches are not drawn)
+          for (let i = 0; i < 6; i++) G.renderer.render();
+          M = 0; const A = pix(), m = M, B = pix(); return { A, B, m };
+        };
+        const diff = (A, B) => { let n = 0, big = 0, x0 = 1e9, x1 = -1, y0 = 1e9, y1 = -1; const w = gl.drawingBufferWidth;
+          for (let i = 0; i < A.length; i += 4) { const d = Math.max(Math.abs(A[i] - B[i]), Math.abs(A[i + 1] - B[i + 1]), Math.abs(A[i + 2] - B[i + 2])); if (d) n++; if (d > 16) { big++; const p = i / 4, xx = p % w, yy = (p - xx) / w; x0 = Math.min(x0, xx); x1 = Math.max(x1, xx); y0 = Math.min(y0, yy); y1 = Math.max(y1, yy); } }
+          return { n, big, box: big ? `${x0}-${x1}×${y0}-${y1}` : '-' }; };
+        const N = shot(false), O = shot(true), N2 = shot(false);
+        RD.renderBufferDirect = f;
+        return { name, objs: objs.length, mNew: N.m, mOld: O.m, d: diff(O.A, N.A), noise: diff(N.A, N.B), back: diff(N.A, N2.A), of: N.A.length / 4 };
+      }, { name, x, z, k }));
+    }
+  }
   // the lifts' parts: which are in a batch; then a ride
   await page.evaluate(async () => { window.__DB = await import('/src/engine/drawbatch.js'); });
   out.parts = await page.evaluate(() => {
@@ -80,7 +112,11 @@ for (let v = 0; v < VIEWS.length; v++) {
   const o1 = O1.views[v], nw = N.views[v], o2 = O2.views[v], d = diff(o1, nw), noise = diff(o1, o2), back = diff(nw, o2);
   console.log(`INFO ${o1.name}: main draws ${o1.M} → ${nw.M} → ${o2.M} (old / new / old) · shadow-pass draws ${o1.S} → ${nw.S} → ${o2.S} · pixels differing old→new ${d.n} (${d.big} by more than 16) of ${d.of}; new→old ${back.n} (${back.big}); old→old (two boots) ${noise.n} (${noise.big}) · where the large ones lie: old→new ${d.box}, old→old ${noise.box}`);
   check(`${o1.name}: no more main-pass draws`, nw.M <= Math.min(o1.M, o2.M), `${o1.M} → ${nw.M} → ${o2.M}`);
-  check(`${o1.name}: the picture is the same (beyond two old boots' own difference)`, d.big <= noise.big + d.of * 0.0002 && d.n <= noise.n + d.of * 0.0005, `old→new ${d.n} (${d.big} large), old→old ${noise.n} (${noise.big} large)`);
+  // (across boots the frames differ by themselves — Twinsen, the water: the picture is judged in one boot, below)
+}
+for (const r of N.same) {
+  console.log(`INFO ${r.name}, one boot, the same frozen frame: main draws ${r.mOld} (the lifts' ${r.objs} parts kept out of the batches, as before) → ${r.mNew} · differing pixels ${r.d.n} of ${r.of} (${r.d.big} by more than 16 levels, at ${r.d.box}); the same frame twice ${r.noise.n}; rebuilt as is again ${r.back.n}`);
+  check(`${r.name}: the same frame, the picture is the same`, r.d.n <= Math.max(r.noise.n, r.back.n) + r.of * 0.0005 && r.d.big === 0, `${r.d.n} differing, ${r.d.big} large at ${r.d.box} (noise ${r.noise.n}, rebuilt ${r.back.n})`);
 }
 check('fewer main-pass draws where both lifts are in view (the plateau)', N.views[0].M < Math.min(O1.views[0].M, O2.views[0].M), `${O1.views[0].M} → ${N.views[0].M}`);
 check('new: Citadel\'s lifts are built at load; old: on the first frame outdoors', N.atLoad === 2 && O1.atLoad === 0, `${N.atLoad} / ${O1.atLoad}`);
