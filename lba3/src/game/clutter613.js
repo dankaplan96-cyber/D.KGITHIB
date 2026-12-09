@@ -25,5 +25,12 @@
 //   hamrooms.js    Lhar's moving-day bundles keep clear of the corner pieces too (Bero's stood in the log basket); where
 //                  the room has no floor for the bundles and the crate, the bundles alone
 //   evacuation.js  chapter 11: the second farm's second bale stood half over the cliff; it stands west of the first
+// Part 3 (the user's answers, 9.12):
+//   ihomes.js      the seven Otringal homes each have their own set (OTR_HOME; they were furnished alike); a tall piece
+//                  (shelf, bookcase, wardrobe…) does not stand within 0.6 m of a bed's long side (the goods shelf behind
+//                  the bed in a Platform home and the net-mender's on Knartas), planned earlier where it found no wall
+//   rooms140.js    ihCorners(names): ORDER-140's corner pieces by name, for an Otringal home's own set
+//   hamrooms.js, story/hamlife.js   Bero's bundles at the wall: his moving-day look says "Sacks by the wall"
+//                  (ih_ham_lhar3_pack_wall)
 const Q = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('clutter613'); } catch { return null; } })();
 export const CLUTTER613 = Q !== 'old';

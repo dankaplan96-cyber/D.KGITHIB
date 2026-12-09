@@ -26,6 +26,7 @@ import { HR, dressLharRoom } from '../hamrooms.js';
 import { LAST } from '../storylife.js';
 import { canvasTex, MAT, plane } from '../props.js';
 import '../text/hamlife.js';
+import { CLUTTER613 } from '../clutter613.js';   // (CLUTTER-613 part 3: `?clutter613=old`)
 import { HamLift } from './hamlift.js';   // (HAMALAYI-238: the rope lift by hand after chapter 6)
 
 // (PLOT-CONSISTENCY: the expanded campaign's chapters 10-13 come between the council and the network: Lhar goes on mending,
@@ -226,6 +227,10 @@ export class HamalayiLife extends ChapterBase {
         if (!/^ih_ham_lhar\d$/.test(it.key)) return false;
         const room = it.key.slice(7), st = this.house(room), ph = this.phase();
         const k = `${it.key}_${st.set || (st.home ? (ph === 'mend' ? 'mend' : '') : 'empty')}`;
+        // (CLUTTER-613 part 3, the user 9.12: Bero's bundles stand at the right wall, not by the door: where the moving-day
+        //  set was put at a wall the look says so, ih_ham_lharN_pack_wall where there is one; not with `?clutter613=old`)
+        const kw = k + '_wall';
+        if (CLUTTER613 && st.set === 'pack' && this.RG?.built(rid(room))?._hl?.packWall && t(kw) !== kw) return say(kw);
         return say(t(k) !== k ? k : it.key);
       }
     }

@@ -52,6 +52,7 @@ file another agent is editing: to fix after WEDGE-613).
 | Ballastra outdoors | ballastra, bl_arches, bl_gardens | spot lists, 2 spots close, 6 views: **partly looked at**; nothing to fix |
 | Part 2: the other rooms | 98 rooms (`ih_*` homes, `ham_hall`, `bl_*`, `wm_*`, `esmer*`, `condA/B`, `butemple`, `buhall`, `bumaze`, `obsv`, `arena`, `dome209in`) | every room seen from above, spots close where found; 5 fixed; swept |
 | Part 2: later chapters | every area at chapter 11 (`base-11-town`) and chapter 15 (`base-15`) against a new game | inventories compared; each outdoor difference pictured in Citadel; 1 fixed (a ch. 11 bale); swept |
+| Part 3: the user's answers (9.12) | the seven Otringal homes, the two shelf rooms, Bero's line | homes varied, the tall-piece rule (3 rooms change), "Sacks by the wall"; swept |
 | **Not looked at** | Principal Island (p68 and its rooms, off by default); `celtemple`, `isle_mosquibee` (not this pass's to touch); every other chapter's state; props that a state hides or shows at run time (the recorder lists what is built, not what is visible) | see "Part 2: not looked at" |
 <!-- /STATUS -->
 
@@ -328,6 +329,8 @@ p68's differences (flower boxes) are on an island that is off by default: not lo
 
 ### Taste questions (not changed)
 
+Answered by the user on 9.12 and done in Part 3 below.
+
 - **Ask 1**: the Otringal homes are furnished alike: the same bed, stove, chest, shelf, plant and dish rack from one
   planner. `captures/clutter613b/ask1-alike-homes.jpg` (six of them).
 - **Ask 2**: a tall goods shelf 0.25 m behind the bed's long side, in `ih_platform_m24_m27` and `ih_knartas_19_m22`.
@@ -340,3 +343,131 @@ p68's differences (flower boxes) are on an island that is off by default: not lo
 - Every chapter state other than 1, 11 and 15; at 11 and 15 the desert's differences were read as numbers only.
 - Props that a state hides or shows at run time: the recorder lists what is built, visible or not.
 - The isles and Ballastra outdoors are still only partly looked at (part 1's status).
+
+## Part 3: the user's answers (9.12)
+
+The user answered part 2's three questions: "vary them" (the Otringal homes), "move the shelf" (ask 2), and change
+Bero's line to "Sacks by the wall". All three are done behind the same switch: `?clutter613=old` gives every room and
+line exactly as before. Evidence: **Automated runtime only (SwiftShader)**; the pictures were judged by the agent, not a
+person. Nothing is saved and no flag is added: an old save loads into either world.
+
+Sheets: `captures/clutter613c/sheet.jpg` (left `?clutter613=old`, right default, 1x, one row per changed room, from
+`tools/clutter613c-fixes.json`: `TAG=before|after` runs of `tests/clutter613.mjs`, then `python3 tools/clutter613c-sheet.py`)
+and `captures/clutter613c/homes-above.jpg` (the nine isle homes from above, both ways: `tools/clutter613c-tops.mjs`, then
+`python3 tools/clutter613c-sheet.py tops <old dir> <new dir>`).
+
+### 1. The Otringal homes, varied
+
+The seven `k: 'home'` rooms on Otringal (the other 16 Otringal rooms are shops, offices and so on, each its own kind)
+were all bed, stove, chest, goods shelf, plant, dish rack and log basket from `KIND.home`. Each now has its own list
+(`ihomes.js OTR_HOME`, by room id, so it is the same every time), from pieces the planner already has and ORDER-140's
+corner pieces (`rooms140.js ihCorners`, new: the corner pieces by name). Nothing new is modelled. The bed and the table
+stay first in the list, so the room's own look stays at the bed and the kind's look at the second piece. The Knartas,
+Platform, Lhar and other homes keep `KIND.home` as before.
+
+| Room | Who | Now (corner pieces after `+`) | Out |
+|---|---|---|---|
+| `ih_otringal_6_m29` | the tile-setter | bed, stove, glass-block shelf (his glazed tiles), crates + log basket | chest, goods shelf, plant, dish rack |
+| `ih_otringal_3_m59` | Ulla, fruit seller | bed, stove, chest, goods shelf, crates + log basket | plant |
+| `ih_otringal_17_m71` | the sweeper | bed, table, stove, chest + broom, log basket (a bare, tidy room) | goods shelf, plant |
+| `ih_otringal_55_m47` | a big family | bed, table, stove, dresser, the children's sleeping mat, chest + log basket | goods shelf, plant |
+| `ih_otringal_59_m60` | the horn player | bed, pot-bellied stove, drums, wardrobe, plant + candle stand | stove, chest, goods shelf, log basket |
+| `ih_otringal_m49_55` | a dock worker's family | bed, table, pot-bellied stove, barrels, chest + dish rack, log basket | goods shelf, plant |
+| `ih_otringal_12_43` | the old couple | bed, table, stove, dresser (their two cups), plant + floor plant, log basket | chest, goods shelf |
+
+(The tile-setter's, Ulla's and the horn player's rooms had no table before either: the planner finds it no room.)
+
+Weight, measured in the built room (`R.group`, visible meshes and their triangles; the room is merged per material, so
+the mesh count stands in for its draw calls; shadow passes not counted):
+
+| Room | Meshes before → after | Triangles before → after |
+|---|---|---|
+| `ih_otringal_6_m29` | 34 → 28 | 33 386 → 32 504 |
+| `ih_otringal_3_m59` | 33 → 31 | 40 298 → 39 722 |
+| `ih_otringal_17_m71` | 32 → 27 | 39 840 → 31 660 |
+| `ih_otringal_55_m47` | 35 → 31 | 51 146 → 45 338 |
+| `ih_otringal_59_m60` | 32 → 24 | 40 226 → 36 574 |
+| `ih_otringal_m49_55` | 38 → 27 | 48 990 → 41 388 |
+| `ih_otringal_12_43` | 33 → 31 | 40 974 → 40 748 |
+| the seven | 237 → 199 | 294 860 → 267 934 |
+
+Tried and dropped: a workbench for the tile-setter (its tool board hung 0.3 m off the wall in front of the pilasters), a
+bunk bed for the big family (1.8 m tall at the near rim, in front of the camera), a cot instead (57 848 triangles, +13 %),
+a bookcase for the horn player (+13 %).
+
+What uses these rooms is kept: the room's own look (`ih_<room>`) is at the bed, in the same place, in all seven; the
+kind's look is at the same piece in the same place in six; in the horn player's it is at the pot-bellied stove, 0.3 m from
+where the stove stood, and reads `ihk_potstove` ("A pot-bellied stove, ticking as it cools."). Ulla (`il_ulla`) still has
+her goods shelf and stove to work at, the sweeper (`il_obo`) his stove and chest (`story/isleslife.js`). Nothing in these
+rooms is searched, looted or given; no keeper stands in them.
+
+### 2. The tall shelf off the bed's long side
+
+A general planner rule (`ihomes.js bedSide`): a tall piece (goods shelf and its kinds, bookcase, wardrobe, dresser,
+lockers, fish rack) does not stand within 0.6 m of a bed's long side (bed, cot, bunk), nor a bed with its long side that
+near a tall piece. The head and the foot may still stand by one (the bed's last 0.15 m at each end is not counted).
+Where the rule leaves a tall piece no wall, the planner tries it earlier in the list, one step at a time, until the room
+holds every piece of its own it held before (trial plans draw their pieces nowhere, only their random numbers; a corner
+piece may give way to another). The pieces keep the list's order afterwards, so the two looks stay at the first two.
+
+Over all 74 isle, desert and Hamalayi rooms, the rule changes three rooms:
+- `ih_platform_m24_m27`: the goods shelf stands in the far corner, the stove on the left wall; the chest and the plant
+  move along the near wall, and the dish rack now finds room (meshes 26 → 32, triangles 32 664 → 32 934).
+- `ih_knartas_19_m22` (the net-mender's): the shelf stands on the back wall by the bed's foot (its edge 0.14 m past
+  the foot), the stove on the left wall; the dish rack hangs above the bed and the log basket gives way. The net-mender
+  (`il_nessa`) stands where she stood before. This room is 4.2 × 3.6 m: there is no wall left where the shelf is
+  clear of the bed entirely.
+- `ih_hall` (the School's dormitory): the second bunk moves 0.4 m along the wall, off the bookcase's front.
+In the first two the kind's look moves with the stove (still `ihk_stove`). No other room moved, so the rule was not
+narrowed.
+
+### 3. Bero's line
+
+`ih_ham_lhar3_pack` ("Sacks by the door. …") is Bero's alone, but with `?clutter613=old` the bundles stand on the door's
+side again, so the old line stays and a new key is used only where the bundles were placed alone at a wall more than
+2 m from the door (`hamrooms.js` reports it as `packWall`; `story/hamlife.js` picks `<key>_wall` where it exists):
+`ih_ham_lhar3_pack_wall` "Sacks by the wall. Bero is carrying the house up the cliff one sack at a time." Hebrew:
+"שקים ליד הקיר. ברו סוחב את הבית במעלה הצוק שק אחרי שק." (`text/he/hamlife.js`, bundled by `node tools/he-bundle.mjs`).
+The line is not dubbed; no voice was made.
+
+Read by input on moving day (a probe, chapter 6 by its flags): default "Sacks by the wall. …", `?clutter613=old` "Sacks
+by the door. …". Only Bero's room takes the wall placement. Lhamo's (`lhar0`: "the cauldron by the door") and Sana's
+(`lhar4`: "her wool is in a sack by the door") moving-day sets also stand 3.3 to 4.4 m from the door, on the room's right
+side (not alone at a wall, so they keep the old line); their lines were not changed (not asked).
+
+### Checks (part 3)
+
+- Room inventories (every placed piece, corner piece, look, keeper spot, collider count, mesh and triangle count) of all
+  74 rooms the planner builds (`ih_*`), before and after, both ways: by default only the ten rooms above differ (the seven
+  Otringal homes, `ih_platform_m24_m27`, `ih_knartas_19_m22`, `ih_hall`); with `?clutter613=old` all 74 equal the base.
+  Every room's looks and keeper spot are unchanged but the three kind's looks named above. After Ulla's last list change
+  only her room was read again (default: the pieces above, the looks unchanged); only her `OTR_HOME` row changed.
+- Stuck sweep (`tests/stuck-sweep.mjs`, `KITS=1`) of the ten rooms, after the last change: VERDICT PASS, 0 trapped,
+  0 not out fast; 69, 122, 64, 166, 218, 93, 79, 21, 45 and 150 cells; 3 notches, 0 new, all there before at the same
+  place and between the same pieces (the tile-setter's stove by the wall, Ulla's goods shelf by the wall, on the known
+  list, the dock worker's bed by the table). An earlier list for Ulla with sacks on her back wall made a new notch
+  between them and the shelf, so the sacks were left out. With `?clutter613=old`: PASS, 0 trapped,
+  5 notches. Reports `captures/stuck-sweep/clutter613c-rooms.json`, `clutter613c-rooms-old.json`.
+- Old saves: a hero put where a moved piece now stands (on free floor before) and stepped 2 s: in five rooms
+  (Platform's stove, the net-mender's stove, the tile-setter's shelf, the big family's dresser, the dock worker's
+  barrels) he is put out of it, 0.59 to 0.82 m (the barrels 0.72 m); the drums and the children's mat are low, he stands
+  on them and walks off. In all of them he then walks out through the door by input. Nothing in these rooms is saved.
+- Residents (`story/isleslife.js`): the standing spot the game picks for each in their room (they were not on stage at
+  the probe's hour): Ulla (`il_ulla`) 0.66 m from her goods shelf (default, after her last change), the sweeper (`il_obo`)
+  and the net-mender (`il_nessa`) at the same spots both ways. Room build time was measured but too noisy
+  under SwiftShader to show a change either way.
+- `tests/island-doors.mjs` with `ROOMS=` the nine isle rooms: 26 PASS, 1 FAIL (the keepers: their rooms are not in the
+  `ROOMS=` list); rerun by default after Ulla's last change, the same; with `?clutter613=old` the same (before it).
+- `tests/hamalayi-life.mjs`: 17 PASS, 1 FAIL (Brother Tenpa `roundM 0`), the same FAIL as the base (part 2).
+- `tests/clutter613.mjs` (`NOSHOTS=1`) on the ten rooms and Bero's, both ways: the new findings are three `pair`s, each
+  the two crates or barrels of one piece (a set, as drawn everywhere), and one `dense` cell (the old couple's table, its
+  chairs and two plants), judged in the pictures and kept. Bero's `place:inside` (part 2's fix) is gone by default.
+- `node tests/dialogue-check.mjs`: PASS (7 734 of 7 734 keys in Hebrew).
+- Not run: the full feedback guard (GUARD-319), on the user's rule; no chapter's story or path was touched.
+
+### Part 3: left
+
+- Lhamo's and Sana's moving-day lines ("by the door") with their sets 3.3 to 4.4 m from it: not asked.
+- Ulla's room is the least varied of the seven: crates for the plant. Her goods shelf has to stay where she works at
+  it, and sacks on the free back wall made a new notch; a different piece there is the next step if wanted.
+- The net-mender's room is too small for the shelf to stand fully clear of the bed: it stands by the bed's foot.
