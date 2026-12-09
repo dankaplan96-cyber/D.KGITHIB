@@ -165,6 +165,15 @@ export const KEEPERS = {
   ...(D73 ? { ih_hacowner: { room: roomOf('hacienda'), char: 'farmerC', color: '#d8b8e8', phase: 'kesh' } } : {}),
 };
 export const IH = {};
+// (CLUTTER-613 part 4) whether a person may stand at (x, z) in a built room: clear by m of every piece the planner placed
+// and of ORDER-140's corner pieces. Read from the plan, not the colliders: a room's colliders are off until he enters it,
+// so a spot chosen then by physics.blockedAt was free everywhere (Sister Ione stood in a cot, Rudd in his desk)
+export function ihClear(rid, x, z, m = 0.3) {
+  const I = IH[rid]; if (!I?.placed) return true;
+  for (const q of I.placed) if (Math.abs(x - q.x) < q.hx + m && Math.abs(z - q.z) < q.hz + m) return false;
+  for (const e of I.extras || []) if (Math.abs(x - e.cx) < e.hx + m && Math.abs(z - e.cz) < e.hz + m) return false;
+  return true;
+}
 
 // ---------------------------------------------------------------- styles by place
 const ESMER_WALLS = ['#eadcd2', '#e6dad0', '#ece0e6', '#e2d8cc', '#e8dcc8'], ESMER_DADO = ['#2f7a84', '#3a8a7a', '#5a6a9a', '#7a5a7a', '#2f6a9a'];

@@ -13,7 +13,11 @@
 //   then: python3 tools/clutter613-sheet.py <area>   → captures/clutter613/<area>/sheet.jpg (one contact sheet)
 // NOSHOTS=1 the inventory only; MAXSPOTS=<n> pictures of the worst n spots (default 18; the JSON keeps every spot);
 // Q='clutter613=old' the world before the fixes; KIND=rooms|outdoor; PART=i/n; SAVE=<fixture> a campaign fixture's state
-// (tests/fixtures/campaign/<fixture>.save.json) instead of a new game's (part 2: what a later chapter builds differently).
+// (tests/fixtures/campaign/<fixture>.save.json) instead of a new game's (part 2: what a later chapter builds differently);
+// STAGE=throttle|ballastra|balances|survey the expanded campaign's chapters 10-13, which have no fixture (part 4: staged by
+// flags from base-12 as tests/feedback-guard.mjs does, saved, loaded by Continue; the loaded chapter is checked). Part 4:
+// each report names its state (`state`), and after entering the area reads what it shows: a recorded piece whose group is
+// hidden is `hid: 1` (and a spot holding one `hid: 1`), the area's colliders switched off are `colsOff`.
 // FIXES=<file.json> TAG=before|after: the listed spots only ([{ area, n, x, z, span?, at?, dir? }]; `at`, where Twinsen
 // stood, is written back on the first run so the second is taken from the same place) → tiles/fixN-<TAG>-play/close.jpg.
 // Report only: nothing here fails on a finding (a picture is judged by eye); it fails on an error or an area not built.
@@ -39,14 +43,50 @@ const THREE_SRC = fs.readFileSync(fileURLToPath(new URL('../vendor/three/build/t
 await page.route('**/vendor/three/build/three.module.min.js', (route) => route.fulfill({ status: 200, headers: { 'content-type': 'text/javascript', 'cache-control': 'no-store' },
   body: THREE_SRC + "\nimport * as __PLACE_T from './three.module.min.js'; globalThis.__PLACE_REC?.three?.(__PLACE_T);\n" }));
 await open(page, '?nocine' + (process.env.Q ? '&' + process.env.Q : ''));
-if (process.env.SAVE) {   // (part 2: SAVE=<fixture> a campaign fixture's state, tests/fixtures/campaign/<fixture>.save.json, as tests/stuck-sweep.mjs)
-  const v = JSON.parse(fs.readFileSync(`tests/fixtures/campaign/${process.env.SAVE}.save.json`, 'utf8')).origins.flatMap((o) => o.localStorage).find((kv) => kv.name === 'lba3_save_v1').value;
-  await page.evaluate((v) => localStorage.setItem('lba3_save_v1', v), v);
+const cont = async () => {
   await open(page, '?nocine' + (process.env.Q ? '&' + process.env.Q : ''));
   await page.click('[data-act="continue"]', { timeout: 60000 });
   await page.waitForFunction(() => game.state === 'play' && !game.trans, null, { timeout: 600000 });
   await page.evaluate(() => { game.testFreeze = true; game.step(0.2); });
+};
+// (part 4: STAGE=throttle|ballastra|balances|survey, the expanded campaign's chapters 10-13, which have no fixture: staged
+//  by flags from base-12 as tests/feedback-guard.mjs stages them, saved, then loaded by Continue like a fixture)
+const STAGES = (() => {
+  if (!process.env.STAGE) return null;
+  const src = fs.readFileSync(fileURLToPath(new URL('./exp-survey.mjs', import.meta.url)), 'utf8');
+  const a = src.indexOf('const BASE = {'), b = src.indexOf('\nconst helpers');
+  const { BASE, TH, BL, BH } = new Function(src.slice(a, b) + '\nreturn { BASE, TH, BL, BH };')();
+  return { throttle: { flags: { ...BASE }, room: null }, ballastra: { flags: { ...BASE, ...TH }, room: null },
+    balances: { flags: { ...BASE, ...TH, ...BL, bh_started: true, bh_go: true }, room: 'bl_arches' },
+    survey: { flags: { ...BASE, ...TH, ...BL, ...BH, wk_started: true }, room: 'bl_gardens' } };
+})();
+const fixture = (n) => JSON.parse(fs.readFileSync(`tests/fixtures/campaign/${n}.save.json`, 'utf8')).origins.flatMap((o) => o.localStorage).find((kv) => kv.name === 'lba3_save_v1').value;
+if (process.env.SAVE || STAGES) {   // (part 2: SAVE=<fixture> a campaign fixture's state, tests/fixtures/campaign/<fixture>.save.json, as tests/stuck-sweep.mjs)
+  await page.evaluate((v) => localStorage.setItem('lba3_save_v1', v), fixture(process.env.SAVE || 'base-12'));
+  await cont();
+  if (STAGES) {
+    const st = STAGES[process.env.STAGE]; if (!st) throw new Error('STAGE: one of ' + Object.keys(STAGES).join(' '));
+    await page.evaluate(async ({ key, flags, room }) => {
+      const G = game;
+      if (room) await (await import('/src/game/props613.js')).kits613For(G.regions.groupOf?.(room) || room);
+      G.scene323?.reset();
+      const i = G.story.chapters.findIndex((x) => x.key === key);
+      for (const k of Object.keys(G.flags)) delete G.flags[k];
+      Object.assign(G.flags, flags, { exp: 1, chapter: i, chapterKey: key });
+      G.hero.hasBall = true; G.hero.hasSword = true;
+      G.story.applyFlags();
+      if (room) { G.regions.ensure?.(room, 'clutter613'); G.enterRoom(room, null, true, true); } else if (G.room) G.exitRoom({ x: -36, z: -10, a: 0 }, true, true);
+      G.step(0.5); globalThis.P?.settle?.(); G.save(false);
+    }, { key: process.env.STAGE, ...st });
+    await cont();
+    const ck = await page.evaluate(() => game.flags.chapterKey);
+    if (ck !== process.env.STAGE) throw new Error(`STAGE ${process.env.STAGE}: the loaded save is at ${ck}`);
+  }
 } else await menu(page, 'new');
+// (part 4: which state each report is of)
+const STATE = await page.evaluate(() => ({ chapterKey: game.flags.chapterKey ?? null, chapter: game.flags.chapter ?? null, room: game.room?.id ?? null }));
+Object.assign(STATE, { save: process.env.SAVE || (STAGES ? 'base-12' : 'new game'), stage: process.env.STAGE || null });
+log(`state ${JSON.stringify(STATE)}`);
 for (const f of ['placecollect.js', 'placeout.js', 'clutter613.js']) await page.addScriptTag({ path: lib(f) });
 const ev = (f, a) => page.evaluate(f, a);
 await ev(async () => { await CL.init(); for (let i = 0; i < 200 && game.state !== 'play'; i++) { game.input.taps.add('KeyE'); game.step(0.05); } });
@@ -88,16 +128,18 @@ if (FIXES) {
       if (A.err) { errs.push(`${id}: ${A.err}`); continue; }
       const where = await ev((id) => CL.enter(id), id);
       const people = await ev((id) => CL.people(id), id);
+      const vis = await ev((id) => CL.vis(id), id), hidI = new Set(vis.hid);   // (part 4: hidden in this state, read after entering)
+      for (const f of A.frames || []) if (hidI.has(f.i)) f.hid = 1;
       const props = inventory(id, A);
       const find = findings(id, A, props, { people, left: LEFT });
       const S = spots(find, props, { join: A.outdoor ? 3 : 2 });
       const bySrc = {}, byType = {};
       for (const P of props) bySrc[P.src] = (bySrc[P.src] || 0) + 1;
       for (const f of find) byType[f.type] = (byType[f.type] || 0) + 1;
-      const rep = { area: id, outdoor: A.outdoor, entered: where, when: new Date().toISOString(), query: process.env.Q || '', evidence: 'Automated runtime only (SwiftShader)',
-        centre: A.c, box: A.box, dressed: A.dressed, counts: { props: props.length, bySrc, findings: find.length, byType, spots: S.length, leftByPlaceScan: find.leftN || 0, colliders: (A.allCols || A.cols || []).length, people: people.length },
-        spots: S.map((s) => ({ n: s.n, x: s.x, z: s.z, sev: s.sev, span: +s.span.toFixed(1), pictured: s.n <= MAXSPOTS, findings: s.f.map((f) => ({ type: f.type, what: f.what, measure: f.measure })) })),
-        props: props.map((P) => ({ kind: P.kind, src: P.src, x: P.x, z: P.z, size: P.size, y0: +(+P.y0).toFixed(2), g: P.g == null ? null : +(+P.g).toFixed(2), ...(P.veg ? { veg: 1 } : {}), ...(P.giver ? { giver: 1 } : {}), ...(P.tags ? { tags: P.tags } : {}), ...(P.stands ? {} : { off: P.flat ? 'flat' : P.hung ? 'hung' : 'none' }) })),
+      const rep = { area: id, outdoor: A.outdoor, entered: where, state: STATE, colsOff: vis.colsOff, when: new Date().toISOString(), query: process.env.Q || '', evidence: 'Automated runtime only (SwiftShader)',
+        centre: A.c, box: A.box, dressed: A.dressed, counts: { props: props.length, bySrc, findings: find.length, byType, spots: S.length, leftByPlaceScan: find.leftN || 0, colliders: (A.allCols || A.cols || []).length, people: people.length, hidden: props.filter((P) => P.hid).length, hiddenOut: A.out?.skipped || null },
+        spots: S.map((s) => ({ n: s.n, x: s.x, z: s.z, sev: s.sev, span: +s.span.toFixed(1), pictured: s.n <= MAXSPOTS, findings: s.f.map((f) => ({ type: f.type, what: f.what, measure: f.measure })), ...(s.f.some((f) => (f.ks || []).some((k) => props[k]?.hid)) ? { hid: 1 } : {}) })),
+        props: props.map((P) => ({ kind: P.kind, src: P.src, x: P.x, z: P.z, size: P.size, y0: +(+P.y0).toFixed(2), g: P.g == null ? null : +(+P.g).toFixed(2), ...(P.veg ? { veg: 1 } : {}), ...(P.giver ? { giver: 1 } : {}), ...(P.tags ? { tags: P.tags } : {}), ...(P.hid ? { hid: 1 } : {}), ...(P.stands ? {} : { off: P.flat ? 'flat' : P.hung ? 'hung' : 'none' }) })),
         colliders: A.outdoor ? A.allCols : A.cols, people };
       fs.mkdirSync(OUT, { recursive: true });
       const dir = `${OUT}/${id}/tiles`;

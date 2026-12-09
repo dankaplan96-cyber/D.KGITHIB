@@ -94,7 +94,7 @@ export function inventory(id, A) {
     P.stands = !flat && !hung && g != null && o.hull.length >= 3;
     props.push(P); return P;
   };
-  for (const P of pieces(A).list) mk({ kind: P.name, src: 'kit', hull: P.hull, y0: P.y0, y1: P.y1, mid: P.mid, g: P.f.g, parts: P.parts, maker: 'kit#' + P.f.p, frame: P.f.i });
+  for (const P of pieces(A).list) mk({ kind: P.name, src: 'kit', hull: P.hull, y0: P.y0, y1: P.y1, mid: P.mid, g: P.f.g, parts: P.parts, maker: 'kit#' + P.f.p, frame: P.f.i, ...(P.f.hid ? { hid: 1 } : {}) });
   for (const P of A.out?.pieces || []) {
     const gs = (P.g || []).filter((v) => v != null);
     mk({ kind: P.name || 'custom', src: 'out', hull: P.hull, y0: P.y0, y1: P.y1, mid: P.mid, g: P.g?.[0] ?? gs[0] ?? null, gAll: gs, parts: P.parts, maker: P.maker, veg: !!P.veg || /^(tulipFlush|flowers?|blooms?|petals?|leaves|tuft\w*)$/i.test(P.name || ''), inst: P.inst || null, path: P.path });
