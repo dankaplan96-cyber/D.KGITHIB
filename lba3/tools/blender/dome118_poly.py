@@ -222,9 +222,15 @@ colliders.append({'type': 'cyl', 'x': DX, 'z': DZ, 'r': RD + 0.5, 'top': 5.9})
 
 # ---------------------------------------------------------------- the perch (east rim): flagstones, the landing ring, the post
 PX, PZ = 8.0, 2.0
+# (ZFIGHT-613: a stone laid over an earlier one lies 4 mm higher than it, so no two tops share a plane; the random
+#  draws as before. src/game/zfight613.js does the same to the asset built before this)
+laid = []
 for i in range(26):
     a, rr = R.uniform(0, 2 * PI), 2.3 * math.sqrt(R.uniform(0.0, 1.0))
-    plate(M, PX + math.cos(a) * rr, -0.06, PZ + math.sin(a) * rr, R.uniform(0.38, 0.55), 0.09, R.choice(['#8f939a', '#9a9ea4', '#858a92']), (0.0, 0.0), 6, R.uniform(0, 6))
+    x, z, rad = PX + math.cos(a) * rr, PZ + math.sin(a) * rr, R.uniform(0.38, 0.55)
+    lv = max([q[3] + 1 for q in laid if math.hypot(x - q[0], z - q[1]) < rad * 1.05 + q[2]] or [0])
+    laid.append((x, z, rad * 1.05, lv))
+    plate(M, x, -0.06, z, rad, 0.09 + lv * 0.004, R.choice(['#8f939a', '#9a9ea4', '#858a92']), (0.0, 0.0), 6, R.uniform(0, 6))
 # the landing mark: a pale ring of chalk stones round the middle
 for i in range(18):
     a = 2 * PI * i / 18

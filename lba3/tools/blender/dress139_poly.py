@@ -1104,7 +1104,7 @@ def i_hive_frames():
     for k in range(6):
         x = -0.3 + k * 0.12
         box(P.wood, 0.025, 0.36, 0.34, x, 0.18, 0, I_WOOD if k % 2 else '#a07a54')
-        box(P.stone, 0.03, 0.3, 0.28, x, 0.21, 0, HONEY if k % 3 else '#d88a18')
+        box(P.stone, 0.04, 0.3, 0.28, x, 0.21, 0, HONEY if k % 3 else '#d88a18')   # (ZFIGHT-613: 7.5 mm proud of the frame; 0.03 was in its plane)
     lathe(P.metal, [(0.06, 0.0), (0.06, 0.16), (0.04, 0.2), (0.015, 0.26)], 6, '#9aa0a6', M=T(0.55, 0.0, 0.1), cap_bot=True)
     box(P.wood, 0.14, 0.02, 0.1, 0.56, 0.0, -0.12, '#6a4a30', ry=0.3)
     P.col(0, 0, 0, 0.9, 0.55, 0.42)
