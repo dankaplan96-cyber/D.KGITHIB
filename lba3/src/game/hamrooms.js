@@ -153,7 +153,9 @@ export function dressLharRoom(R, info, which, physics) {
     // (CLUTTER-613 part 2: where the room has no floor for both, kept clear of ORDER-140's log basket, the bundles alone)
     if (!p && CLUTTER613) { p = spot(0.4, 0.36); one = !!p; }
     if (!p) return;
-    packWall = one && Math.hypot(p[0] - F.LX, p[1] - F.doorZ) > 2.0;
+    // (part 3, the user 9.12: Lhamo's and Sana's sets too, bundles and crate, stand 3 to 4 m from the door: any set more
+    //  than 2 m from it; a room's look says "by the wall" where it has a _wall line)
+    packWall = Math.hypot(p[0] - F.LX, p[1] - F.doorZ) > 2.0;
     solid('pack', p[0], p[1], one ? 0.4 : 0.76, 0.36, 0.6);
     kk.at(one ? p[0] : p[0] - 0.36, 0, p[1], 0.2, () => sackPile(kk, { seed: 3 + which.length }));
     if (!one) kk.at(p[0] + 0.42, 0, p[1], -0.1, () => { crate(kk, 0.55, { pal: 'honey' }); for (const s of [-1, 1]) kk.add(rbox(0.57, 0.02, 0.03, 0.005), MAT.cloth('#c8b08a', '#a89070'), 0, 0.3 + s * 0.12, 0.29); });
