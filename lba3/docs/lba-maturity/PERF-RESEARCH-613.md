@@ -459,3 +459,89 @@ same two that failed once before this change, and each passes when run alone, wi
 (ceiling 472 + 2), depot 533 / 553, station 518.5 / 537.5, street 328.5 / 341.5, lane 303 / 317. The counts rose
 with the integration branch merged in, not with this change, which takes 13 to 20 off each. Not fixed here: it is
 that branch's content, and its ceilings to restate.
+
+## 12. The main pass's draws from up top: what raised them (`?perf613lift=old`)
+
+*Automated runtime only (SwiftShader): draw counts and pixels, no GPU time, no frame times.*
+
+`draws-up-top` (High, 1280×720) failed its ceilings (set 28.11 at `0d4e83a2e`; §11's last paragraph). Question: which
+content raised them, and can any of it be folded without a change in the picture.
+
+**By release.** The current test copied into a checkout of each commit, one boot each (`NOAB=1`: the far batches'
+A/B left out), worst heading of 8, main-pass draws:
+
+| commit | street | lane | plateau | depot | station |
+|---|---|---|---|---|---|
+| `0d4e83a2e` (the ceilings' commit) | 306 | 275 | 453 | 483 | 471 |
+| v223 `c86206ecf` | 341 | 313 | 529 | 557 | 545 |
+| v226 `8bde7120f` | 341 | 314 | 528 | 556 | 543 |
+| v228 `2f1cccbf2` | 341.5 | 318 | 527 | 556 | 543.25 |
+| v229 `10c80a536` | 341.5 | 318 | 522 | 552 | 538.25 |
+| v230 `e5f09b6fd` | 338.5 | 316 | 521 | 549 | 537.25 |
+| v231 `da8f69d1b` (§11's arrays on) | 328 | 304 | 505 | 532 | 519.25 |
+| the same, `?perf613na=old` | 341 | 318 | 523 | 552 | 538.25 |
+| the same with this section's change | 322 | 300 | 496 | 523 | 510.25 |
+| the same, `draws-up-top` itself (with its far A/B) | 322 | 299 | 494 | 523.5 | 510 |
+
+All the rise is between `0d4e83a2e` and v223 (+35 to +76); after it the counts are flat or falling. The ceilings
+(`BEFORE`: 310 / 278 / 472 / 502 / 490) are 28.11's counts with the far batches off; the test measures with them on,
+whose 28.11 counts were 305.5 / 277 / 453 / 484 / 470.5 (its own comment), as measured here.
+
+**What, inside that window.** At v231, the worst heading of each place, one switch off at a time (v231 328 / 302 /
+503 / 534 / 518; `0d4e83a2e` 307 / 277 / 452 / 486 / 470):
+
+| switch off | street | lane | plateau | depot | station | what it is |
+|---|---|---|---|---|---|---|
+| `lifts69=old` | −19 | −12 | −31 | −31 | −32 | LIFTS-69: Citadel's harbour and headland lifts |
+| `lampday289=old` | −8 | −5 | −14 | −14 | −14 | LAMPDAY-289: the street lamps' glass by day |
+| `light=old` | −7 | −5 | −14 | −13 | −14 | the same glass (LAMPS-315's switch) |
+| `peoples512`, `citadel72`, `chars168`, the people's looks, the window scenery, each | −4 to +2 | −1 to +1 | −1 to +3 | −1 to +2 | −2 to +4 | no effect (one boot's spread) |
+| all the approvals off at once | −26 | −17 | −46 | −46 | −46 | within 8 of `0d4e83a2e` |
+
+The rest is people: the plateau's worst view draws 23 more people's parts than at `0d4e83a2e` (Zed 6, Gleb 5, Amos 4,
+Felix 3, Tosk 1, several others 1 each), which §11's arrays (−20 there) about offset; and a few small kits: the
+sleepers' Zzz sprites (3, `actors.js`), the boat stage (2), the city dressing, the cart stops, the sewers' key box.
+
+**1. The lifts (fixed, `?perf613lift=old`).** Citadel's two lifts were built in `Story.update` on his first frame
+outdoors (`Lifts69.ensure`), after `Game.init` had made the town's draw and shadow batches: every part was drawn
+alone, the fixed frame (3 meshes of merged members), the bell and the two sign boards included. Now
+`Lifts69.prebuild()` builds Citadel's in Story's constructor, before those batches; the parts that move or toggle (the
+deck and all on it, the rope, the wheel, the landing gates, the call levers' handles) are marked `userData.keep`, which
+both `drawbatch.js` and `shadowcull.js` read: they are drawn and cast on their own as before. An isle's lift is still
+built on his first visit. Source: `src/game/lifts69.js` (`LIFT613`, `prebuild`, `ensure(at)`), `src/game/story/index.js`.
+
+`SERVE=1 node tests/perf613-lift.mjs` (High, 640×360, three boots old / new / old, the people hidden for the shots):
+
+| view | main draws old / new / old | differing pixels old→new (> 16 levels) | two old boots | where the large ones lie (old→new; old→old) |
+|---|---|---|---|---|
+| the plateau | 469 / 460 / 470 | 1,049 (492) | 1,272 (558) | 302–337 × 133–202; 302–497 × 133–343 |
+| the street | 320 / 314 / 320 | 688 (352) | 654 (332) | 302–410 × 134–354; 302–337 × 134–201 |
+| the harbour lift | 225 / 220 / 225 | 442 (200) | 652 (295) | 302–527 × 134–348; 302–525 × 134–347 |
+| the same, its deck ridden up | 227 / 222 / 227 | 717 (363) | 745 (369) | 302–527 × 134–348; 302–527 × 134–347 |
+
+The pixels that differ lie where two boots of the old build differ too (Twinsen at the frame's centre, and the water
+to its right), in about the same numbers. This is weaker proof than §11's pixel-exact test: two boots never draw the
+same frame here. The lifts stand where they stood (landings, levers, wheel, bell, gates, deck, and 21 / 19 colliders:
+equal new and old); the deck and its parts stay out of the batches on a ride up and back; the headland's bell is in a
+batch, the harbour's is alone of its kind in its 48 m cell. Shadow-pass draws: 14 in every view, before and after.
+The first run failed one check (it expected the harbour bell in a batch; now it accepts "alone in its cell"); the
+second run: PASS. Gain: the plateau −9 to −10, the harbour lift −5, the five up-top views −4 to −9; the street's −2
+to −6 is within two old boots' own spread (4). Of the ~31 draws LIFTS-69 adds at the plateau, about 10 are recovered;
+the rest are the parts that move or toggle, and stay.
+
+**2. The lamps' glass (not implemented, a proposal).** LAMPDAY-289 sets each bulb's emissive intensity by the hour
+(`lightlamps.js` dayBulbs), after the batches are made; `drawbatch.js` `watch()` sees a folded piece's look change and
+releases it for good, so every bulb in view is drawn alone (7 to 14 draws). A fix: on a change of look only (the
+same geometry and matrix), fold the piece again with its new emissive value at the next settle, behind the
+scene-change black, instead of releasing it; and set the lamps' state before the batches are first made. It touches
+batching that works (rooms restore the bulbs and dim them again on the way out, so a naive version releases them
+anyway): it waits for approval.
+
+**3. Proposed ceilings (not changed here).** The worst of the two fix-on runs above, + 2 for the people's motion:
+street 324, lane 302, plateau 498, depot 526, station 513 (the two runs differ by 0 to 2). To name beside them: the
+lifts' moving parts, the lamps' glass by day (until item 2), the townspeople added since 28.11 (Zed, Gleb, Amos,
+Felix, Tosk, the sleepers' Zzz), the boat stage, the cart stops. `UPTOP_MAX` (486) fails the same way; 498 would
+match the plateau.
+
+Tests: `perf613-lift` (High) PASS; `draws-up-top` FAILs its fixed ceilings as before (the numbers above), its far
+batches' pixel check PASS. Not run: `feedback-guard` (not asked), the laptop.

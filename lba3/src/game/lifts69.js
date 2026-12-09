@@ -29,6 +29,15 @@ export const LIFTS69 = Q !== 'old';   // (approved 29.11: the default; ?lifts69=
 // MOSQLIFT-812: Mosquibee's honey lift in place of MOSQ-812's plank steps (?mosqlift=old: the steps; ?mosq812=old: neither)
 const QS = (() => { try { return String(globalThis.location?.search || ''); } catch { return ''; } })();
 export const MOSQLIFT = !/[?&]mosqlift=old\b/.test(QS) && !/[?&]mosq812=old\b/.test(QS);
+// PERF-RESEARCH-613 §12 (the main pass's draws from up top): Citadel's two lifts were built on his first frame outdoors,
+// after the town's draw and shadow batches were made (Game.init), so every one of their parts was drawn on its own.
+// Now Citadel's are built with the story, before those batches: the fixed frame and the boards (and the bell where
+// another brass piece shares its cell) join them as the town's own pieces do (High, the plateau with both lifts in
+// view: 470 → 460 main-pass draws; the harbour lift's landing 225 → 220; the same picture);
+// the parts that move or toggle (the deck and what is on it, the rope, the wheel, the landing gates, the call levers'
+// handles) are marked to keep (userData.keep) and drawn on their own as before. The same meshes in the same places.
+// `?perf613lift=old`: built on his first frame there, as before.
+export const LIFT613 = !/[?&]perf613lift=old\b/.test(QS);
 
 // the harbour lift's landing takes the place of LBA2's bollard run across the promenade's south end (only with the
 // switch: island.js lays PROPS when Citadel is built, after this module is loaded)
@@ -102,10 +111,12 @@ class Lift {
       member(FB, [cx[0], top, D.z], [cx[1], top, D.z], 0.22, paint);
       member(FB, [D.x, top, cz[0]], [D.x, top, cz[1]], 0.22, paint);
       this.wheel = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.06, 6, 18), steel); this.wheel.position.set(D.x, top - 0.45, D.z); parent.add(this.wheel);
+      if (LIFT613) this.wheel.userData.keep = true;   // (it turns with the deck)
       this.bellAt = { x: cx[1], y: top - 0.6, z: cz[1] };
       const bell = new THREE.Mesh(new THREE.SphereGeometry(0.17, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), brass); bell.position.set(cx[1] + 0.22, top - 0.42, cz[1] + 0.22); bell.rotation.x = Math.PI; parent.add(bell);
       this.bell = bell;
       this.rope = new THREE.Mesh(cyl(0.025, 0.025, 1, 5, 0), steel); parent.add(this.rope); this.ropeTop = top - 0.45;
+      if (LIFT613) this.rope.userData.keep = true;   // (it follows the deck)
       // the top landing's apron over the bank or the wall's face, railed on its flanks
       const ap = S.apron, alongX = ap.x0 != null, a0 = alongX ? ap.x0 : ap.z0, a1 = alongX ? ap.x1 : ap.z1, am = (a0 + a1) / 2, ah = (a1 - a0) / 2;
       const AP = (u, v) => (alongX ? [u, v] : [v, u]);   // (along the apron u, across it v → x, z)
@@ -155,6 +166,7 @@ class Lift {
       GB.add(bbox(along === 'x' ? len : 0.08, 0.08, along === 'z' ? len : 0.08, 0.01, 0.5), hazard, 0, 0.9, 0);
       GB.add(bbox(along === 'x' ? len : 0.05, 0.05, along === 'z' ? len : 0.05, 0.01, 0.5), hazard, 0, 0.45, 0);
       GB.build(); g.position.set(x, st.y, z); parent.add(g);
+      if (LIFT613) g.userData.keep = true;   // (shown while the deck is away)
       const c = col({ type: 'box', x, z, hw: along === 'x' ? len / 2 : 0.06, hd: along === 'z' ? len / 2 : 0.06, top: st.y + JUMP, bottom: st.y - 1.2, noStand: true, seeThrough: true, noBall: true });
       this.gates.push({ g, c, stop: i });
     });
@@ -168,11 +180,13 @@ class Lift {
       FB.add(bbox(0.2, 0.26, 0.16, 0.02, 1), steel, px, py + 1.12, pz);
       col({ type: 'cyl', x: px, z: pz, r: 0.12, top: py + 1.25, bottom: py - 1, noStand: true, seeThrough: true });
       const h = new THREE.Mesh(cyl(0.025, 0.025, 0.42, 5, 0), steel); h.position.set(px, py + 1.3, pz); parent.add(h);
+      if (LIFT613) h.userData.keep = true;   // (pulled)
       return { x: px, z: pz, y: py, handle: h, stop: i };
     });
     FB.build();
     // ---- the deck: a plate in a frame, rails on its closed sides, bars on the sides that open, its own lever
     const deck = (this.deck = new THREE.Group()); parent.add(deck);
+    if (LIFT613) deck.userData.keep = true;   // (it rides)
     const DB = new Batch(deck);
     DB.add(bbox(D.hw * 2, 0.16, D.hd * 2, 0.02, 1), plate, 0, -0.08, 0);
     DB.add(bbox(D.hw * 2 + 0.08, 0.1, 0.1, 0.01, 1), paint, 0, -0.1, D.hd); DB.add(bbox(D.hw * 2 + 0.08, 0.1, 0.1, 0.01, 1), paint, 0, -0.1, -D.hd);
@@ -259,12 +273,14 @@ class Lift {
 
 export class Lifts69 {
   constructor(game) { this.game = game; this.list = []; this.built = new Set(); this.ride = null; }
+  // (PERF-RESEARCH-613 §12: Citadel's lifts with the town, before its batches: Story's constructor, Game.init)
+  prebuild() { if (LIFTS69 && LIFT613 && this.game.world?.root) this.ensure(null); }
   lift(id) { return this.list.find((L) => L.id === id); }
   here() { const id = this.game.room?.id ?? null; return this.list.filter((L) => L.area === id); }
   // build an area's lifts the first time he is there (Citadel's: outdoors; an isle's: once its region is built)
-  ensure() {
+  ensure(at) {
     if (!LIFTS69) return;
-    const g = this.game, id = g.room?.id ?? null;
+    const g = this.game, id = at !== undefined ? at : (g.room?.id ?? null);
     if (this.built.has(id)) return;
     const sites = SITES.filter((S) => S.area === id);
     this.built.add(id);

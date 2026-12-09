@@ -1,0 +1,96 @@
+// PERF-RESEARCH-613 §12: Citadel's two lifts built with the town, before its draw and shadow batches (src/game/lifts69.js
+// LIFT613; `?perf613lift=old`: built on his first frame outdoors, after the batches, as before). High, the Follow camera,
+// the game's clock stepped by hand. Three boots, old / new / old, the same views and frames in each:
+//   - main-pass and shadow-pass draws at four views (the plateau and the street at their worst headings of
+//     draws-up-top, the harbour lift from its foot, then again with its deck ridden up: its shadow must follow);
+//   - the picture: every pixel of the new boot against the first old one; the two old boots against each other give
+//     the noise between two boots (the people are hidden for the shots: they are not what changed);
+//   - the parts that move stay out of the batches (deck, wheel, rope, gates, handles); the fixed frame is in, the bell too unless it is alone of its kind in its cell;
+//   - the lifts stand where they stood (landings, levers, wheel, bell, gates, deck, colliders: new against old);
+//   - a ride still works (the harbour deck up and down again, its parts out of the batches all the way).
+// Automated runtime only (SwiftShader): counts and pixels, no times.
+//   SERVE=1 node tests/perf613-lift.mjs          (Q=balanced: the same at Balanced, the static shadow cache's preset)
+import { launch, open, checker, done } from './lib/boot.mjs';
+const { check } = checker({ info: 'always' });
+const VIEWS = [['the plateau', -46, -57, 0], ['the street', -42, 2, 7], ['the harbour lift', -73.6, 14.5, 0], ['the harbour lift, its deck up', -73.6, 14.5, 0, true]];
+const QUAL = process.env.Q || 'high';   // (Q=balanced: the static shadow cache's preset)
+async function run(query) {
+  const { browser, context, page } = await launch({ width: 640, height: 360 });
+  await context.addInitScript((QUAL) => { try { if (!localStorage.getItem('sunshard_settings_v1')) localStorage.setItem('sunshard_settings_v1', JSON.stringify({ quality: QUAL, qPicked: true, qualityAuto: false, qv: 5, v: 2, fps: 'auto' })); } catch { /* */ } }, QUAL);
+  const errs = []; page.on('pageerror', (e) => errs.push(String(e))); page.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
+  await open(page, '?nocine' + query);
+  const atLoad = await page.evaluate(() => game.story.l69.list.length);
+  await page.evaluate(() => { document.querySelector('[data-act="new"]').click(); game.testFreeze = true; game.step(0.3); game.setState('play'); });
+  await page.waitForFunction(() => !game.gfxHold && !game.preparing, null, { timeout: 600000 }).catch(() => {});
+  const out = { atLoad, views: [] };
+  for (const [name, x, z, k, up] of VIEWS) {
+    out.views.push(await page.evaluate(({ name, x, z, k, up }) => {
+      const G = game, RD = G.renderer.renderer, gl = RD.getContext(), h = G.hero, a = (k * Math.PI) / 4;
+      if (up) {   // (the harbour deck ridden to the promenade, its gates toggled: its shadow and the gates' must follow)
+        const L = G.story.l69.lift('harbour'); L.go(1); for (let f = 0; f < 900 && L.move; f++) { L.step(1 / 60); G.frame(1 / 60, f % 4 === 0); }
+      }
+      G.exitRoom({ x, z, a: 0 }, true, true); G.bench.setCamera('follow'); G.bench.camera(); G.state = 'play';
+      h.angle = a; h.vel.set(0, 0); G.camRig.yaw = a + Math.PI; G.camRig.snap?.();
+      for (let i = 0; i < 60; i++) { h.angle = a; G.doorCool = 1; G.frame(1 / 60, i % 4 === 0 || i > 50); }
+      let M = 0, S = 0; const f = RD.renderBufferDirect;
+      RD.renderBufferDirect = function (c, scene) { if (scene !== null) { if (c.isOrthographicCamera) S++; else M++; } return f.apply(this, arguments); };
+      for (let i = 0; i < 4; i++) { h.angle = a; G.frame(1 / 60, true); }
+      RD.renderBufferDirect = f;
+      // the shot: the same frame, the people out of it
+      const hid = []; for (const p of [...G.npcs, ...G.enemies]) { const r = p.rig?.root; if (r?.visible) { r.visible = false; hid.push(r); } }
+      const w = gl.drawingBufferWidth, hh = gl.drawingBufferHeight, px = new Uint8Array(w * hh * 4);
+      for (let i = 0; i < 3; i++) G.renderer.render();
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.readPixels(0, 0, w, hh, gl.RGBA, gl.UNSIGNED_BYTE, px);
+      for (const r of hid) r.visible = true;
+      let b = ''; for (let i = 0; i < px.length; i += 0x8000) b += String.fromCharCode.apply(null, px.subarray(i, i + 0x8000));
+      return { name, M: M / 4, S: S / 4, px: btoa(b), w, h: hh };
+    }, { name, x, z, k, up }));
+  }
+  // the lifts' parts: which are in a batch; then a ride
+  await page.evaluate(async () => { window.__DB = await import('/src/engine/drawbatch.js'); });
+  out.parts = await page.evaluate(() => {
+    const G = game, L69 = G.story.l69, inB = (o) => { let n = 0, t = 0; o.traverse((m) => { if (m.isMesh) { t++; if (m.userData.drawBatched) n++; } }); return [n, t]; };
+    const lifts = L69.list.filter((L) => L.area === null).map((L) => ({ id: L.id, deck: inB(L.deck), wheel: !!L.wheel.userData.drawBatched, rope: !!L.rope.userData.drawBatched, bell: !!L.bell.userData.drawBatched, bellWhy: window.__DB?.explain(L.bell, G.world.root),
+      gates: L.gates.map((g) => inB(g.g)[0]).reduce((s, v) => s + v, 0), handles: L.levers.filter((v) => v.handle.userData.drawBatched).length }));
+    const L = L69.lift('harbour'); let n = 0, worst = 0;
+    const ride = (i) => { L.go(i); for (let f = 0; f < 900 && L.move; f++) { L.step(1 / 60); G.frame(1 / 60, f % 4 === 0); worst = Math.max(worst, inB(L.deck)[0]); n++; } };
+    if (L.at !== 0) ride(0);   // (down from the last view)
+    n = 0; worst = 0; const y0 = L.deck.position.y;
+    ride(1); const up = { at: L.at, y: L.deck.position.y }; ride(0);
+    // where each part stands (the landings read the ground: built earlier, the same ground?)
+    const r3 = (v) => Math.round(v * 1000) / 1000, P = (o) => { o.updateMatrixWorld(true); const e = o.matrixWorld.elements; return [r3(e[12]), r3(e[13]), r3(e[14])]; };
+    const where = L69.list.filter((M) => M.area === null).map((M) => ({ id: M.id, cols: M.cols.length, stops: M.stops.map((t) => r3(t.y)), levers: M.levers.map((v) => [r3(v.x), r3(v.y), r3(v.z)]), wheel: P(M.wheel), bell: P(M.bell), gates: M.gates.map((g) => P(g.g)), deck: P(M.deck) }));
+    return { lifts, where, ride: { y0, up, back: { at: L.at, y: L.deck.position.y }, frames: n, deckInBatch: worst } };
+  });
+  await browser.close();
+  return { ...out, errs };
+}
+const O1 = await run('&perf613lift=old'), N = await run(''), O2 = await run('&perf613lift=old');
+for (const B of [O1, N, O2]) for (const v of B.views) v.px = Buffer.from(v.px, 'base64');
+const diff = (A, B) => {   // (box: where the pixels that differ by more than 16 levels lie, x0-x1 × y0-y1 from the bottom left)
+  let n = 0, big = 0, x0 = 1e9, x1 = -1, y0 = 1e9, y1 = -1;
+  for (let i = 0; i < A.px.length; i += 4) {
+    const d = Math.max(Math.abs(A.px[i] - B.px[i]), Math.abs(A.px[i + 1] - B.px[i + 1]), Math.abs(A.px[i + 2] - B.px[i + 2]));
+    if (d > 2) n++;
+    if (d > 16) { big++; const p = i / 4, x = p % A.w, y = (p - x) / A.w; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  }
+  return { n, big, of: A.px.length / 4, box: big ? `${x0}-${x1}×${y0}-${y1}` : '-' };
+};
+for (let v = 0; v < VIEWS.length; v++) {
+  const o1 = O1.views[v], nw = N.views[v], o2 = O2.views[v], d = diff(o1, nw), noise = diff(o1, o2), back = diff(nw, o2);
+  console.log(`INFO ${o1.name}: main draws ${o1.M} → ${nw.M} → ${o2.M} (old / new / old) · shadow-pass draws ${o1.S} → ${nw.S} → ${o2.S} · pixels differing old→new ${d.n} (${d.big} by more than 16) of ${d.of}; new→old ${back.n} (${back.big}); old→old (two boots) ${noise.n} (${noise.big}) · where the large ones lie: old→new ${d.box}, old→old ${noise.box}`);
+  check(`${o1.name}: no more main-pass draws`, nw.M <= Math.min(o1.M, o2.M), `${o1.M} → ${nw.M} → ${o2.M}`);
+  check(`${o1.name}: the picture is the same (beyond two old boots' own difference)`, d.big <= noise.big + d.of * 0.0002 && d.n <= noise.n + d.of * 0.0005, `old→new ${d.n} (${d.big} large), old→old ${noise.n} (${noise.big} large)`);
+}
+check('fewer main-pass draws where both lifts are in view (the plateau)', N.views[0].M < Math.min(O1.views[0].M, O2.views[0].M), `${O1.views[0].M} → ${N.views[0].M}`);
+check('new: Citadel\'s lifts are built at load; old: on the first frame outdoors', N.atLoad === 2 && O1.atLoad === 0, `${N.atLoad} / ${O1.atLoad}`);
+for (const L of N.parts.lifts) {
+  check(`${L.id}: the parts that move are out of the batches (deck, wheel, rope, gates, handles)`, L.deck[0] === 0 && !L.wheel && !L.rope && L.gates === 0 && L.handles === 0, JSON.stringify(L));
+  // (the bell is fixed: in a batch, or alone of its kind in its 48 m cell, as any town piece can be)
+  check(`${L.id}: the bell (fixed) is in a batch or alone in its cell`, L.bell || /alone in its cell/.test(L.bellWhy || ''), JSON.stringify(L));
+}
+check('the lifts stand where they stood: landings, levers, wheel, bell, gates, deck, colliders (new against old)', JSON.stringify(N.parts.where) === JSON.stringify(O1.parts.where), JSON.stringify(N.parts.where).slice(0, 300) + ' | ' + JSON.stringify(O1.parts.where).slice(0, 300));
+const R = N.parts.ride;
+check('a ride works: the harbour deck up to the promenade and back, its parts never in a batch', R.up.at === 1 && R.back.at === 0 && R.up.y > R.y0 + 3 && Math.abs(R.back.y - R.y0) < 0.01 && R.deckInBatch === 0, JSON.stringify(R));
+check('no page error', !O1.errs.length && !N.errs.length && !O2.errs.length, [...O1.errs, ...N.errs, ...O2.errs].slice(0, 2).join(' | '));
+process.exit(done() ? 1 : 0);

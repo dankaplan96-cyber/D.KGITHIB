@@ -192,6 +192,7 @@ export class Story {
     this.bu = new Bu70(this);   // BU-70 (#70): the Temple of Bù's upper hall and the old landing pad, Desert Island, behind ?bu70=new (bu70.js)
     this.fr = new Francos(this);   // H-15 The Francos' dig, twelve years on: Knartas's diggers and their Great Waker, chapter 4 on (francos.js)
     this.l69 = new Lifts69(this.game);   // LIFTS-69: the harbour lift, the Project's hoist, Knartas's cable platform (lifts69.js; only with ?lifts69=new)
+    this.l69.prebuild();   // (PERF-RESEARCH-613 §12: Citadel's two lifts now, before the town's draw and shadow batches are made)
     this.cart = new TownCart(this);   // TOWN-CART (P191): the town cart's stops on Citadel, chapter 2 from the water on (towncart.js)
     this.lines = new Lines(this);   // VEHICLES-2 (P191): Hesk's yacht line on Desert Island, Doran's boat on Citadel (vehicles2.js)
     this.ride106 = new RideService(this);   // ORDER-106: the strider on Desert Island's low plain (ride106.js); inert with ?ride106=old
