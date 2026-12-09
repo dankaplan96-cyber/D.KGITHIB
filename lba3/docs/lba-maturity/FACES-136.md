@@ -135,3 +135,24 @@ middle. Picture: `captures/eyes136/before-after.jpg` (lookdev; top before, botto
   move with feelings (checked against `autoBrowIdx`'s rules).
 - **Picture:** `captures/eyes136/molebrows-before-after.jpg`. Top: Snuff before, after, and from the side. Bottom:
   zmole1 before and after, and zmoleKid2.
+
+## Follow-up, 9.12: Gleb's eye parts (ORDER-145)
+With EYES-BONE in, `python tools/blender/eyeparts136.py assets/poly sphero2`: Gleb's two blue eyes and their pupils
+(248 triangles each) leave the body mesh for two eye parts on his torso bone, pivots (±0.115, 1.036, 0.411). Same
+triangles, colours and places; the body is 5,072 → 4,576 triangles, 5,072 in all as before.
+- **In the game** (made fresh, the Citadel square, `face136/gleb.mjs`): the eyes sit where they were; he blinks, and the
+  gaze moves the pupils left, right and up; the brows and lids as before.
+  `captures/eyes136/gleb-before-after.jpg`. Its rows:
+  - before;
+  - the game today;
+  - with EYE-NRM;
+  - `?eyesbone=old`, where his eyes drop 0.66 m into him.
+- **One thing the picture shows: the game builds an eye part's normals per triangle**
+  (`computeVertexNormals` on unindexed triangles), so Gleb's large eyes show their facets where the body drew them
+  smooth.
+  - Twinsen's small eyes hide this; on Gleb's 0.25 m eyes the facets show.
+  - `eyeparts136.py` now keeps the model's own normals in each eye part (`nrm`). The game ignores them today.
+  - **EYE-NRM** (a request, `tools/testlab/requests/EYE-NRM.patch`, `characters.js`, two lines and a switch) uses them
+    when they are there. With it, his eyes are smooth as before (row 3); `?eyenrm=old` brings the flat ones back.
+  - Snuff and Bzizz have no `nrm` in their eye parts, so the patch leaves them as they are.
+- Not run: the faces and face-attach suites, `chapter*`. Checked in a headless Chrome (D3D11), not in play.
