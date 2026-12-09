@@ -2138,7 +2138,7 @@ Shared files, to keep merges clean:
   (`characters.js`, with `?eyesbone=old`; no model in `assets/poly` has eye groups off the head today, so nothing changes
   until Gleb's).
 - **DOME-TEX:** the patch no longer applies (`dome209.js` moved on); the cloud will redo it by hand. Nothing for you.
-- **ZOE-TOP-SOFT (`local/zoe-soft`):** shown to the user for approval; merged when approved.
+- **ZOE-TOP-SOFT (`local/zoe-soft`):** the user approved it (9.12); merged.
 - **The brows of Snuff, Bzizz and Gleb:** the cloud's (a per-model band in `autoBrowIdx`), after Gleb's eye parts.
 
 ### ORDER-145 (9.12): Gleb's eye parts (Blender only)
