@@ -8,6 +8,8 @@
 //   - the parts that move stay out of the batches (deck, wheel, rope, gates, handles); the fixed frame is in, the bell too unless it is alone of its kind in its cell;
 //   - in the new boot, the same frozen frame drawn with the batches as they are and with every part of the lifts kept
 //     out of them (as the old build drew them), the batches rebuilt in between (as tests/perf613-na.mjs): pixel for pixel;
+//   - no mesh of the lifts that the old build drew in the main pass or cast a shadow from is missing in the new one
+//     (drawn: itself or by its batch; casting: itself or by its shadow batch) (the distance detail leaves them alone: shadowcull.js fullDetail);
 //   - the lifts stand where they stood (landings, levers, wheel, bell, gates, deck, colliders: new against old);
 //   - a ride still works (the harbour deck up and down again, its parts out of the batches all the way).
 // Automated runtime only (SwiftShader): counts and pixels, no times.
@@ -34,10 +36,14 @@ async function run(query) {
       G.exitRoom({ x, z, a: 0 }, true, true); G.bench.setCamera('follow'); G.bench.camera(); G.state = 'play';
       h.angle = a; h.vel.set(0, 0); G.camRig.yaw = a + Math.PI; G.camRig.snap?.();
       for (let i = 0; i < 60; i++) { h.angle = a; G.doorCool = 1; G.frame(1 / 60, i % 4 === 0 || i > 50); }
-      let M = 0, S = 0; const f = RD.renderBufferDirect;
-      RD.renderBufferDirect = function (c, scene) { if (scene !== null) { if (c.isOrthographicCamera) S++; else M++; } return f.apply(this, arguments); };
+      let M = 0, S = 0; const f = RD.renderBufferDirect, seen = new Set();
+      RD.renderBufferDirect = function (c, scene, geo, mat, obj) { if (scene !== null) { if (c.isOrthographicCamera) S++; else { M++; seen.add(obj); } } return f.apply(this, arguments); };
       for (let i = 0; i < 4; i++) { h.angle = a; G.frame(1 / 60, true); }
       RD.renderBufferDirect = f;
+      // each mesh of the lifts: drawn in the main pass (itself, or by the draw batch it is in), and casting (itself, or
+      // through the shadow batch it is in)
+      const A = G.shadowCull?.areas.get(G.world.root), inShadowBatch = new Set((A?.members || []).map((C) => C.o)), parts = [];
+      for (const L of G.story.l69.list.filter((L) => L.area === null)) for (const o of L.objs || []) o.traverse((m) => { if (m.isMesh) parts.push((seen.has(m) || m.userData.drawBatched || m.userData.farBatched ? 'd' : '-') + (m.castShadow || inShadowBatch.has(m) ? 'c' : '-')); });
       // the shot: the same frame, the people out of it
       const hid = []; for (const p of [...G.npcs, ...G.enemies]) { const r = p.rig?.root; if (r?.visible) { r.visible = false; hid.push(r); } }
       const w = gl.drawingBufferWidth, hh = gl.drawingBufferHeight, px = new Uint8Array(w * hh * 4);
@@ -45,7 +51,7 @@ async function run(query) {
       gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.readPixels(0, 0, w, hh, gl.RGBA, gl.UNSIGNED_BYTE, px);
       for (const r of hid) r.visible = true;
       let b = ''; for (let i = 0; i < px.length; i += 0x8000) b += String.fromCharCode.apply(null, px.subarray(i, i + 0x8000));
-      return { name, M: M / 4, S: S / 4, px: btoa(b), w, h: hh };
+      return { name, M: M / 4, S: S / 4, px: btoa(b), w, h: hh, parts: parts.join(' ') };
     }, { name, x, z, k, up }));
   }
   // the picture in one boot, the same frozen frame (as tests/perf613-na.mjs): the batches rebuilt as they are (new), with
@@ -112,6 +118,10 @@ for (let v = 0; v < VIEWS.length; v++) {
   const o1 = O1.views[v], nw = N.views[v], o2 = O2.views[v], d = diff(o1, nw), noise = diff(o1, o2), back = diff(nw, o2);
   console.log(`INFO ${o1.name}: main draws ${o1.M} → ${nw.M} → ${o2.M} (old / new / old) · shadow-pass draws ${o1.S} → ${nw.S} → ${o2.S} · pixels differing old→new ${d.n} (${d.big} by more than 16) of ${d.of}; new→old ${back.n} (${back.big}); old→old (two boots) ${noise.n} (${noise.big}) · where the large ones lie: old→new ${d.box}, old→old ${noise.box}`);
   check(`${o1.name}: no more main-pass draws`, nw.M <= Math.min(o1.M, o2.M), `${o1.M} → ${nw.M} → ${o2.M}`);
+  // (a piece in a draw batch counts as drawn when its batch is in the scene, in view or not: so the new build may show 'd'
+  //  where the old one left the piece out of view; what matters is that nothing the old build drew or cast is missing)
+  const lost = (o, n) => o.split(' ').map((p, i) => [p, (n.split(' ')[i] || '--')]).filter(([p, q]) => (p[0] === 'd' && q[0] !== 'd') || (p[1] === 'c' && q[1] !== 'c')).length;
+  check(`${o1.name}: no part of the lifts the old build drew or cast is missing (d drawn, c casts)`, lost(o1.parts, nw.parts) === 0 && lost(o2.parts, nw.parts) === 0 && nw.parts.split(' ').length === o1.parts.split(' ').length, `new ${nw.parts} | old ${o1.parts}`);
   // (across boots the frames differ by themselves — Twinsen, the water: the picture is judged in one boot, below)
 }
 for (const r of N.same) {

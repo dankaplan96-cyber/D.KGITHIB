@@ -508,7 +508,16 @@ alone, the fixed frame (3 meshes of merged members), the bell and the two sign b
 `Lifts69.prebuild()` builds Citadel's in Story's constructor, before those batches; the parts that move or toggle (the
 deck and all on it, the rope, the wheel, the landing gates, the call levers' handles) are marked `userData.keep`, which
 both `drawbatch.js` and `shadowcull.js` read: they are drawn and cast on their own as before. An isle's lift is still
-built on his first visit. Source: `src/game/lifts69.js` (`LIFT613`, `prebuild`, `ensure(at)`), `src/game/story/index.js`.
+built on his first visit. Source: `src/game/lifts69.js` (`LIFT613`, `prebuild`, `ensure(at)`, `objs`), `src/game/story/index.js`,
+`src/engine/shadowcull.js` (`fullDetail`).
+
+Built before the area's shadow batches, the lifts' pieces would also have come under two rules the old build never
+applied to them, being added after the area's lists were made: the distance detail (Balanced and below hide a small
+piece far from the camera) and, for the parts that cast on their own, the small casters' shadow distance. A first
+version did, and Balanced lost a few small far parts (its gain was about twice High's). Now each mesh of Citadel's
+lifts carries `userData.fullDetail`, which `shadowcull.js` reads in three places: such a piece is not in the distance
+detail's lists, and a part that moves casts as built, not in the solo list; a fixed caster's shadow still goes in
+the shadow batch.
 
 `SERVE=1 node tests/perf613-lift.mjs` (640×360; `Q=balanced` for Balanced). **The picture, in one boot** (as §11's
 test): the same frozen frame drawn with the batches rebuilt as they are, then with every one of the lifts' 26 objects
@@ -516,36 +525,38 @@ kept out of them (as the old build drew them), then as they are again:
 
 | view (one boot) | High: main draws, lifts out → in | differing pixels | Balanced: main draws | differing pixels |
 |---|---|---|---|---|
-| the plateau | 445 → 436 | 0 of 230,400 | 398 → 391 | 0 |
-| the street | 307 → 302 | 0 | 290 → 285 | 0 |
-| the harbour lift | 215 → 209 | 0 | 194 → 188 | 0 |
+| the plateau | 446 → 437 | 0 of 230,400 | 408 → 400 | 0 |
+| the street | 308 → 303 | 0 | 291 → 286 | 0 |
+| the harbour lift | 215 → 209 | 0 | 198 → 192 | 0 |
 
 The same frame twice: 0; rebuilt as it was: 0. (A first version of this check found up to 644 differing pixels: the
 lifts' frame lost its shadow. It was the check's own fault: after rebuilding the shadow batches it did not set the
-area the shadow cache reads, so no shadow batch was drawn at all, and only pieces cast on their own kept a shadow.
-With `shadowCull.update` after the rebuild: 0. The draw batches alone had given 0 from the start.)
+area the shadow cache reads, so no shadow batch was drawn at all. With `shadowCull.update` after the rebuild: 0. The
+draw batches alone gave 0 from the start.)
 
-**Across boots** (old / new / old, the people hidden; for information, the frames of two boots differ by themselves):
+**Across boots** (old / new / old, the people hidden): in each view, every mesh of the lifts that the old build drew
+in the main pass or cast a shadow from is drawn (itself or by its batch) and casts (itself or by its shadow batch) in
+the new one: PASS at both presets. Main draws:
 
-| view | High: main draws old / new / old | Balanced |
+| view | High | Balanced |
 |---|---|---|
-| the plateau | 469 / 460 / 470; 472.75 / 464 / 471.75 | 417 / 398 / 416; 417 / 398 / 417 |
-| the street | 320 / 314 / 320; 324 / 318 / 324 | 289 / 280 / 289; 293 / 280 / 289 |
-| the harbour lift | 225 / 220 / 225 (both runs) | 198 / 188 / 198 (both runs) |
-| the same, its deck ridden up | 227 / 222 / 227 (both runs) | 200 / 190 / 200 (both runs) |
+| the plateau | 469 / 460 / 470 | 417 / 408 / 416 |
+| the street | 320 / 319 / 320 | 289 / 284 / 289 |
+| the harbour lift | 225 / 220 / 225 | 198 / 192 / 198 |
+| the same, its deck ridden up | 227 / 222 / 227 | 200 / 194 / 200 |
 
-Shadow-pass draws: 14 at High, 1 at Balanced (the static cache), in every view, before and after. Across boots the
-differing pixels were within two old boots' own in three of the four runs; in the last High run the new boot
-differed from both old ones over the whole frame (about 2,000 to 3,000 pixels against 650 to 850 between the old
-ones). Cause not examined; the one-boot check above is the proof that the batching changes no pixel.
+Shadow-pass draws: 14 at High, 1 at Balanced (the static cache), in every view, before and after. Pixels across boots
+are printed for information only: two boots of one build differ by themselves (Twinsen, the water), and in one High
+run the new boot differed from both old ones over the whole frame (about 2,000 to 3,000 pixels against 650 to 850
+between the old ones); cause not examined, not seen in the other High runs. The one-boot check is the proof for the
+batching; the per-mesh check, for the rules above.
 
 Also checked: the lifts stand where they stood (landings, levers, wheel, bell, gates, deck, and 21 / 19 colliders:
 equal new and old); the deck and its parts stay out of the batches on a ride up and back; the headland's bell is in a
-batch, the harbour's is alone of its kind in its 48 m cell (the bell never moves: only its sound plays); `Lifts69`
-records each lift's objects (`objs`) for the one-boot check. Gain: the plateau −7 to −19 (High −9, Balanced −19),
-the harbour lift −5 to −10, the five up-top views at High −4 to −9. Of the ~31 draws LIFTS-69 adds at the plateau,
-about 10 are recovered at High; the rest are the parts that move or toggle, and stay. Balanced gains more (why: not
-examined).
+batch, the harbour's is alone of its kind in its 48 m cell (the bell never moves: only its sound plays). Gain: the
+plateau −9 or −10, the harbour lift −5 (High) and −6 (Balanced), the street −5 at Balanced and within the boots'
+spread at High; the five up-top views at High −4 to −9. Of the ~31 draws LIFTS-69 adds at the plateau, about 10 are
+recovered; the rest are the parts that move or toggle, and stay.
 
 **2. The lamps' glass (not implemented, a proposal).** LAMPDAY-289 sets each bulb's emissive intensity by the hour
 (`lightlamps.js` dayBulbs), after the batches are made; `drawbatch.js` `watch()` sees a folded piece's look change and

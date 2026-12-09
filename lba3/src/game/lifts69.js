@@ -33,7 +33,7 @@ export const MOSQLIFT = !/[?&]mosqlift=old\b/.test(QS) && !/[?&]mosq812=old\b/.t
 // after the town's draw and shadow batches were made (Game.init), so every one of their parts was drawn on its own.
 // Now Citadel's are built with the story, before those batches: the fixed frame and the boards (and the bell, unless
 // it is alone in its 48 m cell) join them as the town's own pieces do (High, the plateau with both lifts in view:
-// 470 → 460 main-pass draws, Balanced 417 → 398; the same frame in one boot: 0 differing pixels);
+// 470 → 460 main-pass draws, Balanced 417 → 408; the same frame in one boot: 0 differing pixels);
 // the parts that move or toggle (the deck and what is on it, the rope, the wheel, the landing gates, the call levers'
 // handles) are marked to keep (userData.keep) and drawn on their own as before. The same meshes in the same places.
 // `?perf613lift=old`: built on his first frame there, as before.
@@ -290,7 +290,12 @@ export class Lifts69 {
     // (MOSQLIFT-812: an isle's group stands at its origin; a site is in world metres, so its pieces go in a child
     // group that takes the origin back off)
     if (id !== null) { parent.updateMatrixWorld(true); const sub = new THREE.Group(); sub.name = 'lifts69'; sub.matrix.copy(parent.matrixWorld).invert(); sub.matrix.decompose(sub.position, sub.quaternion, sub.scale); parent.add(sub); parent = sub; }
-    for (const S of sites) { const n0 = parent.children.length, L = new Lift(g, S, parent); L.objs = parent.children.slice(n0); this.list.push(L); }   // (objs: what it added, for tests/perf613-lift.mjs)
+    for (const S of sites) {
+      const n0 = parent.children.length, L = new Lift(g, S, parent); L.objs = parent.children.slice(n0); this.list.push(L);   // (objs: what it added)
+      // (PERF-RESEARCH-613 §12: built before the area's shadow batches now, its pieces keep the old build's look: never
+      //  hidden by the distance detail, and a part that moves casts as built — shadowcull.js `fullDetail`)
+      if (LIFT613 && id === null) for (const o of L.objs) o.traverse((m) => { if (m.isMesh) m.userData.fullDetail = true; });   // (Citadel's only: an isle's are built as before)
+    }
   }
   able() { const g = this.game; return LIFTS69 && g.state === 'play' && !g.cine && !g.cutscene && !g.trans && !this.ride; }
   interactables(consider, dist) {

@@ -79,7 +79,9 @@ class Area {
     const inv = new THREE.Matrix4().copy(root.matrixWorld).invert();
     this.inv = inv;
     // (distance detail for a piece that is not a member: a plain mesh, culled by its own bounds as three does)
-    const quiet = (o, C) => { if (!o.isSkinnedMesh && !o.isInstancedMesh && !o.isBatchedMesh && o.frustumCulled !== false && Number.isFinite(C.r)) this.quiet.push(C); };
+    // (PERF-RESEARCH-613 §12: `userData.fullDetail` — a piece drawn and cast as it was when it was added after the area
+    //  was built: no distance detail, and when it casts on its own, as built; a member's shadow still goes in a batch)
+    const quiet = (o, C) => { if (!o.isSkinnedMesh && !o.isInstancedMesh && !o.isBatchedMesh && o.frustumCulled !== false && Number.isFinite(C.r) && !o.userData.fullDetail) this.quiet.push(C); };
     const list = [];
     root.traverse((o) => { if (o.isMesh && !o.userData.shadowProxy) list.push(o); });
     yield 'scan';
@@ -92,7 +94,7 @@ class Area {
       if (!o.castShadow) { quiet(o, C); continue; }
       // (PERF-CPU: a builder's moving or toggling part — userData.keep, as drawbatch.js reads it: a dog, a boat, the cargo
       //  lift, crates that break — casts on its own: in a batch, its first move rebuilt the batch and the static shadow cache)
-      if (!batchable(o) || keptIn(o, root) || !shownIn(o, root) || !o.matrixWorld.elements.every(Number.isFinite)) { if (!o.isSkinnedMesh && !o.isInstancedMesh && !o.isBatchedMesh) { this.solo.push(C); quiet(o, C); } continue; }
+      if (!batchable(o) || keptIn(o, root) || !shownIn(o, root) || !o.matrixWorld.elements.every(Number.isFinite)) { if (!o.isSkinnedMesh && !o.isInstancedMesh && !o.isBatchedMesh && !o.userData.fullDetail) { this.solo.push(C); quiet(o, C); } continue; }
       const m = o.material;
       C.side = m.side; C.shadowSide = m.shadowSide; C.mat = o.matrixWorld.clone();
       yield* this.assignSteps(C);
@@ -424,7 +426,7 @@ export class ShadowCull {
         if (shown !== C.shown) { C.shown = shown; if (shown) o.layers.enable(0); else o.layers.disable(0); }
       };
       for (const C of A.members) {
-        if (C.o.userData.drawBatched || C.o.userData.farBatched) { C.shown = true; continue; }   // (RENDER-INV: drawn by a draw batch: engine/drawbatch.js; PERF-167 B: or a far batch shown now)
+        if (C.o.userData.drawBatched || C.o.userData.farBatched || C.o.userData.fullDetail) { C.shown = true; continue; }   // (RENDER-INV: drawn by a draw batch: engine/drawbatch.js; PERF-167 B: or a far batch shown now)
         if (!again && O.d < C.next && (C.o.__mwF ?? -1) === C.mwF) continue;
         judge(C);
       }
