@@ -9,6 +9,7 @@ import { Glyphs, padGlyph } from './padglyph.js';
 import { stage, lookOf, TURN } from './itemlook.js';
 import { CLOVER_BASE } from './actors.js';
 import { UI613 } from './ui613.js';   // (UI-613: the journal's lists are measured with their page row in place)
+import { JOURNAL613, whereLabel, whereTag, finished } from './journal613.js';   // (JOURNAL-613: finished sections struck through; where each takes place)
 
 const ICON = 72;
 
@@ -347,8 +348,16 @@ export class Inventory {
     el.innerHTML = pages > 1 ? `<button type="button" data-page="${kind}" data-d="-1" aria-label="${esc(t('inv_prev'))}"${p === 0 ? ' disabled' : ''}>‹</button><span>${p + 1} / ${pages}</span><button type="button" data-page="${kind}" data-d="1" aria-label="${esc(t('inv_next'))}"${p === pages - 1 ? ' disabled' : ''}>›</button>` : '';
   }
   // the journal's sections, the current chapter first, then the side stories, then the older chapters (latest first)
+  // (JOURNAL-613: the chapters are known by their own tag, not by their count: a base-campaign save leaves the expanded
+  //  campaign's chapters out of the journal, and the count from the story's position took side stories for chapters —
+  //  at chapter 10 of the base game "Principal Island" stood first and chapter 10 among the old ones)
   sections() {
-    const g = this.game, all = g.story.journal?.() ?? [], nCh = Math.min(all.length, (g.story.index ?? 0) + 1);
+    const g = this.game, all = g.story.journal?.() ?? [];
+    if (JOURNAL613 && all.some((s) => s.chapter)) {
+      const ch = all.filter((s) => s.chapter), side = all.filter((s) => !s.chapter), c = ch.findIndex((s) => s.cur), i = c >= 0 ? c : ch.length - 1;
+      return [ch[i], ...side, ...ch.filter((_, k) => k !== i).reverse()].filter((s) => s?.lines?.length);
+    }
+    const nCh = Math.min(all.length, (g.story.index ?? 0) + 1);
     const ch = all.slice(0, nCh), side = all.slice(nCh);
     return [...ch.slice(-1), ...side, ...ch.slice(0, -1).reverse()].filter((s) => s.lines?.length);
   }
@@ -358,12 +367,30 @@ export class Inventory {
     const s = secs[this.jsec];
     const now = obj ? `<div class="inv-now"><small>${t('jr_now')}</small><div class="inv-obj">${obj}</div></div>` : '';
     if (!secs.length) return `${now}<p class="inv-empty">${t('jr_empty')}</p>`;
+    if (JOURNAL613) {
+      // JOURNAL-613: a finished section is struck through in the list (its page says Done); each section's place, a
+      // short tag in the list (drawn from data-where by the stylesheet: the entry's words stay its title alone) and the
+      // planet and place under the page's title
+      const list = `<ol class="inv-secs">${secs.map((x, i) => `<li><button type="button" data-s="${i}" class="${i === this.jsec ? 'sel' : ''}${finished(x) ? ' fin' : ''}"${i === this.jsec ? ' aria-current="true"' : ''}${x.where ? ` data-where="${esc(whereTag(x.where))}"` : ''}><span class="t">${x.title}</span></button></li>`).join('')}</ol>`;
+      // (a short screen shows the short name, data-short, on the title's row: style.css)
+      const at = s.where ? `<span class="lw">${esc(whereLabel(s.where))}</span>` : '', done = finished(s) ? `<span class="inv-fin">✓ ${t('jw_done')}</span>` : '';
+      const lines = `<div class="inv-lines"><div class="inv-jhead"><h3${done ? ' class="fin"' : ''}>${s.title}</h3>${at || done ? `<p class="inv-where"${s.where ? ` data-short="${esc(whereTag(s.where))}"` : ''}>${at}${done}</p>` : ''}</div><ul>${s.lines.map((l) => `<li class="${l.done ? 'done' : 'open'}">${t(l.key)}</li>`).join('')}</ul><div class="inv-pager"></div></div>`;
+      return `${now}<div class="inv-jbody"><div class="inv-secbox">${list}<div class="inv-pager"></div></div>${lines}</div>`;
+    }
     const list = `<ol class="inv-secs">${secs.map((x, i) => `<li><button type="button" data-s="${i}" class="${i === this.jsec ? 'sel' : ''}"${i === this.jsec ? ' aria-current="true"' : ''}>${x.title}</button></li>`).join('')}</ol>`;
     const lines = `<div class="inv-lines"><h3>${s.title}</h3><ul>${s.lines.map((l) => `<li class="${l.done ? 'done' : 'open'}">${t(l.key)}</li>`).join('')}</ul><div class="inv-pager"></div></div>`;
     return `${now}<div class="inv-jbody"><div class="inv-secbox">${list}<div class="inv-pager"></div></div>${lines}</div>`;
   }
   pageJournal() {
     const secs = this.el.querySelector('.inv-secs');
+    // JOURNAL-613: a place tag never costs an entry a line (a long title, large text): where it would, it is left out
+    // (the page's header still says where), so the list holds as many entries a page as without tags
+    if (JOURNAL613 && secs) {
+      const bs = [...secs.querySelectorAll('button[data-where]')], all = (on) => bs.forEach((b) => b.classList.toggle('notag', on));
+      all(true); const h0 = bs.map((b) => b.offsetHeight);
+      all(false); const h1 = bs.map((b) => b.offsetHeight);
+      bs.forEach((b, i) => b.classList.toggle('notag', h1[i] > h0[i]));
+    }
     if (secs) {
       // the section list's page is the one holding the selected section
       let a = paginate(secs, 0);

@@ -457,6 +457,39 @@ body.hud-busy .remark, body.found-on .remark { visibility: hidden !important; }
 .inv-lines li::before { position: absolute; inset-inline-start: 2px; top: 0; font-weight: 800; }
 .inv-lines li.done::before { content: '✓'; color: #8ef08e; }
 .inv-lines li.open::before { content: '◆'; color: var(--accent); font-size: 11px; top: 3px; }
+/* JOURNAL-613 (journal613.js; only its markup has these classes: ?journal613=old has none). Where a section takes place:
+   a short tag at the entry's end (the entry's words stay its title), the planet and place under the page's title. A
+   finished section: its title struck through and dimmer in the list (still over 4.5:1 on the panel), "✓ Done" on its
+   page */
+.inv-secs button[data-where] { display: flex; align-items: baseline; gap: 8px; }
+.inv-secs button[data-where] .t { min-width: 0; }
+.inv-secs button[data-where]::after { content: attr(data-where); flex: none; margin-inline-start: auto; font-size: 11px; font-weight: 400; letter-spacing: 0.02em; color: #a3b1bc; white-space: nowrap; }
+.inv-secs button[data-where].notag::after { content: none; }   /* (inventory.js pageJournal: where the tag would cost a line) */
+.inv-secs button.fin { color: #98a6b1; }
+.inv-secs button.fin .t { text-decoration: line-through; text-decoration-thickness: 1px; text-decoration-color: rgba(220, 230, 238, 0.7); }
+.inv-secs button.fin:hover, .inv-secs button.fin:focus-visible { color: #d6dde3; }
+.inv-secs button.sel.fin { color: #dfe5ea; }
+.inv-panel .inv-lines h3.fin { color: #e3cd9c; }
+.inv-where { margin: -3px 0 7px; font-size: 12px; line-height: 1.35; color: #a3b1bc; }
+.inv-fin { margin: 0 10px; font-weight: 700; color: #8ef08e; white-space: nowrap; }   /* (both sides: in Hebrew the line reads right to left in a left-to-right box) */
+.inv-jhead { flex: none; }
+.inv-where:empty { display: none; }
+body.big-text .inv-secs button[data-where]::after { font-size: 13px; }
+body.big-text .inv-where { font-size: 14px; }
+/* a phone held sideways, a narrow window: the list's column is too narrow for a tag beside a title (it wrapped the
+   entries and halved how many fit a page); the place stays on the page's header */
+@media (max-height: 520px), (max-width: 700px) {
+  .inv-secs button[data-where] { display: block; }
+  .inv-secs button[data-where]::after { content: none; }
+}
+/* a short screen: the place's short name on the title's row (the notes keep their room; under the title only where a
+   long title leaves no room) */
+@media (max-height: 520px) {
+  .inv-jhead { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 10px; margin-bottom: 6px; }
+  .inv-panel .inv-jhead h3, .inv-jhead .inv-where { margin: 0; }
+  .inv-where .lw { display: none; }
+  .inv-where[data-short]::before { content: attr(data-short); }
+}
 .inv-empty { margin: 0; color: var(--ink-dim); font-size: 14px; }
 .inv-panel .off { display: none !important; }
 .inv-foot { display: flex; align-items: center; gap: 14px; }
@@ -839,7 +872,7 @@ body.no-cursor, body.no-cursor * { cursor: none !important; }
    the local agent, 26.11); the box, its ▼ and everything else as in English (HE-LTR) */
 :root[lang=he] #dialog .name { inset-inline-start: auto; inset-inline-end: 20px; }
 /* a paragraph built of spans (a description's first sentence and the rest): the spans are part of its one paragraph */
-:root[lang=he] .inv-desc > span { unicode-bidi: normal; }
+:root[lang=he] .inv-desc > span, :root[lang=he] .inv-where > span { unicode-bidi: normal; }   /* (JOURNAL-613: the place line and its Done mark: one paragraph) */
 /* a note's own mark (✓ done, ◆ to do) stays at the start of its words, as the tip's ✓ does: on the right of a Hebrew line */
 :root[lang=he] .inv-lines li { padding-inline: 0 20px; }
 /* the controls' fixed key cells ("hold Ctrl + ← / → · F1–F4"): a row of keys, left to right as in English (its Hebrew

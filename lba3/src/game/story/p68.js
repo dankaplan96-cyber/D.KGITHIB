@@ -28,6 +28,7 @@
 // State (new flags only; an old save has none): p68_sent, p68_met, p68_shelter, p68_told; p68_hq_told, p68_hq_filed,
 // p68_hq_key, p68_hq_open, p68_hq_read, p68_hq_done, p68_hq_heard.
 import { t } from '../i18n.js';
+import { whereOf } from '../journal613.js';   // (JOURNAL-613: where each section takes place)
 import { ChapterBase } from './base.js';
 import { P68 } from '../principal68.js';
 import { loadPolys } from '../characters.js';
@@ -226,7 +227,7 @@ export class P68Story extends ChapterBase {
     const late = this.story.cur?.key !== 'evacuation' || !!f.c8_vesk;
     if (!(f.p68_sent || f.p68_met || late)) return [];
     // (HQ-613: the old gate's own entry, from Brannoc's promise on)
-    const hq = HQ613 && f.p68_hq_told ? [{ title: t('p68_j_hq_title'), lines: [{ key: 'p68_j_hq_1', done: !!f.p68_hq_key }, ...(f.p68_hq_key ? [{ key: 'p68_j_hq_2', done: !!f.p68_hq_open }] : []), ...(f.p68_hq_open ? [{ key: 'p68_j_hq_3', done: !!f.p68_hq_read }] : []), ...(f.p68_hq_read ? [{ key: 'p68_j_hq_4', done: !!f.p68_hq_done }] : [])] }] : [];
-    return [{ title: t('p68_j_title'), lines: [{ key: f.p68_sent ? 'p68_j_zoe' : 'p68_j_0', done: true }, ...(f.p68_sent || late ? [{ key: 'p68_j_go', done: !!f.p68_met }] : []), ...(f.p68_met ? [{ key: 'p68_j_1', done: !!f.p68_shelter }] : []), ...(f.p68_shelter ? [{ key: 'p68_j_2', done: !!f.p68_told }] : [])] }, ...hq];
+    const hq = HQ613 && f.p68_hq_told ? [{ where: whereOf('p68'), title: t('p68_j_hq_title'), lines: [{ key: 'p68_j_hq_1', done: !!f.p68_hq_key }, ...(f.p68_hq_key ? [{ key: 'p68_j_hq_2', done: !!f.p68_hq_open }] : []), ...(f.p68_hq_open ? [{ key: 'p68_j_hq_3', done: !!f.p68_hq_read }] : []), ...(f.p68_hq_read ? [{ key: 'p68_j_hq_4', done: !!f.p68_hq_done }] : [])] }] : [];
+    return [{ where: whereOf('p68'), title: t('p68_j_title'), lines: [{ key: f.p68_sent ? 'p68_j_zoe' : 'p68_j_0', done: true }, ...(f.p68_sent || late ? [{ key: 'p68_j_go', done: !!f.p68_met }] : []), ...(f.p68_met ? [{ key: 'p68_j_1', done: !!f.p68_shelter }] : []), ...(f.p68_shelter ? [{ key: 'p68_j_2', done: !!f.p68_told }] : [])] }, ...hq];
   }
 }

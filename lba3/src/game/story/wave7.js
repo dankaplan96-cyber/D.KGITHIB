@@ -38,6 +38,7 @@
 //   ending: to Pippa's stall); w7d_paid (asked the wrong way once), w7d_need, w7d_dallan, w7d_up, w7d_luAfter, w7d_daAfter.
 //   A lift or shutter moving is not saved: a load stands each where its flags put it.
 import { t } from '../i18n.js';
+import { whereOf } from '../journal613.js';   // (JOURNAL-613: where each section takes place)
 import { ChapterBase } from './base.js';
 import { W7, buildLiftBits, buildStallCrate, buildStallStock, buildBackStore, buildBackDoor, buildShelterStock, buildShade } from '../wave7world.js';
 import { BAGGAGE_PLAN } from '../baggage.js';
@@ -403,13 +404,13 @@ export class Wave7 extends ChapterBase {
       if (f.w7m_tag || f.w7m_claim) L.push({ key: 'w7m_j_key', done: !!f.w7m_key });
       if (f.w7m_key) L.push({ key: 'w7m_j_lift', done: !!f.w7m_lift });
       if (f.w7m_lift) L.push({ key: 'w7m_j_done', done: !!f.w7m_done });
-      out.push({ title: t('w7m_j_title'), lines: L });
+      out.push({ title: t('w7m_j_title'), lines: L, where: whereOf('citadel', L) });
     }
     if (f.w7d_paid || f.w7d_need) {
       const L = [{ key: 'w7d_j_ask', done: !!f.w7d_need }];
       if (f.w7d_need) L.push({ key: 'w7d_j_dallan', done: !!f.w7d_dallan });
       if (f.w7d_dallan) L.push({ key: 'w7d_j_ring', done: !!f.w7d_up });
-      out.push({ title: t('w7d_j_title'), lines: L });
+      out.push({ title: t('w7d_j_title'), lines: L, where: whereOf('desert', L) });
     }
     return out;
   }
