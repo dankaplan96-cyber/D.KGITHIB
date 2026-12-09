@@ -32,6 +32,7 @@ import { t } from './i18n.js';
 import { dressS4, P68S4 } from './principal68s4.js';
 import { dressS5, P68S5, S5_HOUSES } from './principal68s5.js';
 import { dressS6, P68S6 } from './principal68s6.js';
+import { dressS7, S7_ON, s7Off, EXT7 } from './principal68s7.js';   // (stage 7: the island lived in to Citadel's level; `&p68s7=old`)
 
 const D139 = makeKit('assets/poly/dress139_citadel.json', 'dress139_citadel');
 const rng = (seed) => { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); };
@@ -58,8 +59,10 @@ export function dressS3({ col, gy, colliders, ox, oz, pathD, LIB, TAV, LOCK, QUA
 
   // (stage 4 keeps clear of the residents' stops: their places as the roster gives them, the three doors by their houses)
   const stops4 = [];
-  const S5 = P68S4 && P68S5 ? dressS5({ gy, col, clear, offPath, stops: stops4 }) : null;
-  const S4 = P68S4 ? dressS4({ gy, col, clear, offPath, seaY, WP, stops: stops4 }) : null;
+  // (stage 7: stages 4–6's scatter keeps off its lanes and the market's paving as off the roads: principal68s7.js)
+  const L7 = P68S4 && P68S5 && S7_ON, offP = L7 ? (x, z, pad = 0.3) => offPath(x, z, pad) && s7Off(x, z, Math.min(pad, 0.8)) : offPath;   // (a tree's crown may hang over a lane)
+  const S5 = P68S4 && P68S5 ? dressS5({ gy, col, clear, offPath: offP, stops: stops4 }) : null;
+  const S4 = P68S4 ? dressS4({ gy, col, clear, offPath: offP, seaY, WP, stops: stops4 }) : null;
   const more = ({ put, MS, built, place, leaf, leaf2, soil, ico, bloom, PET, crop, cropM }) => {
     const HEDGE = bbox(1.2, 0.8, 0.7, 0.22, 2), BOX = cached('p68s3box', () => new THREE.BoxGeometry(1, 1, 1)), POST = cached('p68s3post', () => new THREE.CylinderGeometry(1, 1, 1, 7));
     const box = (mat, x, y, z, w, h, d, ry = 0, o = {}) => put(BOX, mat, x, y, z, ry, { sx: w, sy: h, sz: d, ...o });
@@ -197,13 +200,17 @@ export function dressS3({ col, gy, colliders, ox, oz, pathD, LIB, TAV, LOCK, QUA
     S6?.more({ put, MS, box, POST, stones, hedge, plot, ico, leaf, leaf2 }, true);   // (stage 6: door paths and gardens of the new houses)
     S4?.more({ put, MS, built, place, leaf, leaf2, ico, bloom, PET, kit, box, POST });
     S6?.more({ put, MS, box, POST, stones, hedge, plot, ico, leaf, leaf2 }, false);   // (stage 6: door paths and gardens of the new houses, the coast)
+    S7?.more({ put, MS, built, place, box, POST, ico, leaf, leaf2, bloom, PET, crop, cropM, soil, fence, plot, s4places: S4?.state.places });   // (stage 7: last, round what stands)
   };
 
   // ------------------------------------------------------------------ the people
   const L = (id, x, z, tx, tz, act, dur, o = {}) => ({ id, x, z, a: A(x, z, tx, tz), act, dur, ...o });
   const DOOR = (id, d, dur, o = {}, out = 1.25) => (d ? { id, x: d.x + Math.sin(d.ry || 0) * out, z: d.z + Math.cos(d.ry || 0) * out, a: (d.ry || 0) + PI, act: 'knock', door: { x: d.x, z: d.z }, dur, ...o } : null);
   const from11 = (f, S) => { const i = S.chapters.findIndex((c) => c.key === 'ballastra'); return i >= 0 && S.index >= i ? 'ord' : null; };
-  const S6 = S5 && P68S6 ? dressS6({ gy, col, clear, offPath, seaY, stops: stops4, S5_HOUSES, WP }) : null;
+  const S6 = S5 && P68S6 ? dressS6({ gy, col, clear, offPath: offP, seaY, stops: stops4, S5_HOUSES, WP }) : null;
+  const S7 = L7 && S6 ? dressS7({ gy, col, clear, offPath, stops: stops4, ox, oz }) : null;
+  // (stage 7's residents join the cast but not stages 4–6's keep-off list: their places are stage 7's own, made last)
+  const rosterAll = (D) => [...roster(D), ...(S7 ? S7.roster(L, DOOR, D) : [])];
   const roster = (D) => [...roster3(D), ...(S5 ? S5.roster(L, S4?.state.places || {}) : [])];
   const roster3 = (D) => [
     // Captain Corvel, the ferry's captain: the pier's head, the harbour office, the Sunbridge board
@@ -249,7 +256,7 @@ export function dressS3({ col, gy, colliders, ox, oz, pathD, LIB, TAV, LOCK, QUA
     { id: 'p68_milo', char: 'sphero2', speed: 1.0, color: '#f0c8a0', rounds: [
       L('st_stall', 39, 14.1, 39, 16, 'browse', [36, 50]), L('st_crates', 56.4, 16.9, 54.9, 15.5, 'put', [5, 8])] },
   ];
-  const POLYS = ['p68Corvel', 'p68Edrin', 'p68Pember', 'groboW1', 'groboW2', 'groboW3', 'bunnyKid1', 'bunnyKid2', 'spheroW1', 'spheroW2', 'spheroW3', 'spheroKid1'];
+  const POLYS = ['p68Corvel', 'p68Edrin', 'p68Pember', 'groboW1', 'groboW2', 'groboW3', 'bunnyKid1', 'bunnyKid2', 'spheroW1', 'spheroW2', 'spheroW3', 'spheroKid1', ...(S7 ? S7.polys : [])];
   const KEEPER = 'p68_pember';
   let ready = false, loading = null, defs = null;
 
@@ -262,11 +269,13 @@ export function dressS3({ col, gy, colliders, ox, oz, pathD, LIB, TAV, LOCK, QUA
       return { ...s, unresolved: true };
     };
     const out = [];
-    for (const p of roster(D)) {
-      const ord = p.rounds.filter(Boolean).map((s) => snap({ ...s, x: s.x + ox, z: s.z + oz, ...(s.door ? { door: { x: s.door.x + ox, z: s.door.z + oz } } : {}) }));
+    const world = (list) => list.filter(Boolean).map((s) => snap({ ...s, x: s.x + ox, z: s.z + oz, ...(s.door ? { door: { x: s.door.x + ox, z: s.door.z + oz } } : {}) }));
+    for (const p of rosterAll(D)) {
+      const ord = world(p.rounds);
       const s0 = ord[(p.start || 0) % ord.length];
+      const alt = Object.fromEntries(Object.entries(p.alt || {}).map(([k, r]) => [k, world(r)]));   // (stage 7: a round for each state of the island)
       out.push({ id: p.id, name: 'n_' + p.id, char: p.char, speed: p.speed, color: p.color, ambient: true, story: true, area: 'p68', start: p.start || 0,
-        phase: p.phase || (() => 'ord'), rounds: { ord }, round: ord, x: s0.x, z: s0.z, angle: s0.a ?? 0 });
+        phase: p.phase || (() => 'ord'), rounds: { ord, ...alt }, round: ord, x: s0.x, z: s0.z, angle: s0.a ?? 0 });
     }
     out.push({ id: KEEPER, name: 'n_' + KEEPER, char: 'p68Pember', dress: 0, kit: [], color: '#f0b090', x: ox, z: oz - 360, angle: 0 });
     return out;
@@ -300,14 +309,16 @@ export function dressS3({ col, gy, colliders, ox, oz, pathD, LIB, TAV, LOCK, QUA
       return true;
     };
     let done = false;
-    const live = S4?.life({ R, ox, oz }), live5 = S5?.life({ R, ox, oz, s4: S4?.state }), live6 = S6?.life({ R });
-    const tick = (dt) => { if (!done) done = join(); live?.(dt); live5?.(dt); live6?.(dt); };
+    const live = S4?.life({ R, ox, oz }), live5 = S5?.life({ R, ox, oz, s4: S4?.state }), live6 = S6?.life({ R }), live7 = S7?.life({ R });
+    const tick = (dt) => { if (!done) done = join(); live?.(dt); live5?.(dt); live6?.(dt); live7?.(dt); };
+    if (S7) R.p68s7 = { count: S7.state.count, warn: S7.state.warn, spots: S7.state.spots, pave: S7.state.pave, at: S7.state.at };
     R.updaters.push(tick);
     for (const room of Object.values(rooms || {})) room?.updaters?.push?.(tick);
     R.p68s3 = { warn, sits, roster: () => (defs || []).map((d) => d.id), ready: () => ready };
   };
 
-  const ext = { cols: KCOL3, load: () => [loadProps138('citadel'), D139.load()], piece: { 138: (n) => props138('citadel', n), 139: (n) => D139.piece(n) } };
+  const ext = { cols: S7 ? { ...KCOL3, ...EXT7.cols } : KCOL3, load: () => [loadProps138('citadel'), D139.load(), ...(S7 ? EXT7.load() : [])],
+    piece: { 138: (n) => props138('citadel', n), 139: (n) => D139.piece(n), ...(S7 ? EXT7.piece : {}) } };
   void TAV; void LOCK; void QUAY;
   return { ext, more, people };
 }

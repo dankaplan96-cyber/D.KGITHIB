@@ -1,0 +1,187 @@
+{
+ "Citadel: the square": {
+  "calls": [
+   177,
+   255,
+   401
+  ],
+  "ktris": [
+   486,
+   731,
+   1056
+  ]
+ },
+ "Citadel: Twinsen's street": {
+  "calls": [
+   112,
+   233,
+   439
+  ],
+  "ktris": [
+   397,
+   767,
+   1632
+  ]
+ },
+ "Citadel: the harbour (the ferry leaves)": {
+  "calls": [
+   137,
+   225,
+   305
+  ],
+  "ktris": [
+   376,
+   666,
+   1106
+  ]
+ },
+ "ready": {
+  "people": true,
+  "kits": true,
+  "cast": 36
+ },
+ "the island: the ferry's pier (the landing)": {
+  "calls": [
+   70,
+   203,
+   357
+  ],
+  "ktris": [
+   194,
+   554,
+   1026
+  ]
+ },
+ "the island: the quay": {
+  "calls": [
+   117,
+   234,
+   353
+  ],
+  "ktris": [
+   324,
+   631,
+   1016
+  ]
+ },
+ "the island: the street to the town": {
+  "calls": [
+   191,
+   274,
+   344
+  ],
+  "ktris": [
+   519,
+   744,
+   972
+  ]
+ },
+ "the island: the tavern's corner": {
+  "calls": [
+   175,
+   253,
+   314
+  ],
+  "ktris": [
+   490,
+   722,
+   888
+  ]
+ },
+ "the island: the west green": {
+  "calls": [
+   183,
+   254,
+   385
+  ],
+  "ktris": [
+   412,
+   667,
+   981
+  ]
+ },
+ "the island: the upper terrace": {
+  "calls": [
+   194,
+   269,
+   359
+  ],
+  "ktris": [
+   537,
+   724,
+   898
+  ]
+ },
+ "the island: the Library's gardens": {
+  "calls": [
+   98,
+   210,
+   386
+  ],
+  "ktris": [
+   262,
+   595,
+   1070
+  ]
+ },
+ "the island: the market": {
+  "calls": [
+   170,
+   245,
+   383
+  ],
+  "ktris": [
+   374,
+   650,
+   952
+  ]
+ },
+ "the island: the east houses": {
+  "calls": [
+   104,
+   207,
+   373
+  ],
+  "ktris": [
+   278,
+   575,
+   1000
+  ]
+ },
+ "the island: the windmill": {
+  "calls": [
+   100,
+   214,
+   395
+  ],
+  "ktris": [
+   239,
+   571,
+   1084
+  ]
+ },
+ "the island: the bandstand": {
+  "calls": [
+   143,
+   232,
+   355
+  ],
+  "ktris": [
+   314,
+   610,
+   907
+  ]
+ },
+ "the island: the lookout": {
+  "calls": [
+   95,
+   195,
+   394
+  ],
+  "ktris": [
+   345,
+   580,
+   1103
+  ]
+ }
+}

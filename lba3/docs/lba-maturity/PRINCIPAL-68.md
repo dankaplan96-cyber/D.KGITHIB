@@ -725,3 +725,185 @@ each other (the street's run began with a shadow cache rebuild). The counts are 
 draws 7% more calls than the street (the shadow pass's share is larger) and 8% fewer triangles. On the island's first
 visit the residents' models are fetched during the route (their frames are named in the report).
 
+## Stage 7: the island lived in, to Citadel's level (9.12.2026)
+
+The user, 9.12, through the main session: "yes, send a round of densifying the main island". The coordinator's picture
+(`captures/share/decide/principal-island-now.jpg`) showed flat empty lawns (the windmill, the west green, between the
+houses), a wide empty street up from the quay, few people beside Citadel, and the overview from the south washed out by
+fog. `src/game/principal68s7.js` (new); `&p68s7=old` leaves the island exactly as stage 6 built it (checked: stage 4's
+and 6's scatter counts and the 25 residents identical), `?principal68=old` still removes the whole island. Only kits
+already in the game, and the island's own kit146 (ORDER-146, approved by the user 9.12): no LBA1/LBA2 file. Evidence:
+automated runtime only (SwiftShader).
+
+**What stands, and where** (local metres; each place found by a check that keeps it on the ground, off the roads, the
+lanes, the doors' approaches, every resident's stop and the places kept for Hessa, Lio, the landing and the safe points;
+a refusal is a warning, and the warning list is empty):
+- **The market on the street from the quay.** Two flagged floors either side of the street (kit146 `flagTile`, laid only
+  as a whole rectangle where the ground is flat to 1.2 cm; 27 tiles; the east floor painted as paving,
+  the west one laid on the grass, so that no strip of lawn is left between it and the street's bend), three kit146 stalls
+  (bread in its baskets; greens, with fruit crates before it; a potter's jars), barrels, sacks and crates behind them,
+  kit146's flower cart, a bench with a back, a tub of flowers, a notice board and two lamp-posts (the glass reads lit; no
+  light of their own).
+- **The fountain** (kit146 `greenFountain`) on a 6 × 6 m square of cobbles on the lawn by the tavern, at the foot of the
+  east road; the signpost at the west lane's corner.
+- **Lanes.** A soil lane through the west village (from the shore road past the west houses and the green to the
+  locksmith's corner, ending a few metres short of the street), one through the east houses to the shore road, and one
+  up the north farm from a little above the Library road. They are paint (ground colour and splat) and the scatter of
+  stages 4–6 keeps off them; nothing that stood before stands on one (checked along each, every metre). A soil lane
+  stops short of a paved road, as a trodden path into a lawn does: one joined to the paving would box a lot of bare
+  earth in (path-ends.mjs P140 LOT).
+- **The quay.** Two derricks at the edge with a crate in the sling, two cargo stacks, a hand cart, fish crates.
+- **The west village.** A ladder at a house wall with a toolbox, a fence being mended (one rail down, a saw horse, a
+  rake), a vegetable garden with its can, a washing line, a cart of sacks, a bench, a flower bed, flowers.
+- **The mill's yard.** Sacks, a cart, a trough, a bench.
+- **The north farm.** Two fenced fields with rows of crops, a cart, a drinking well (kit146), a bucket and broom.
+- **The east lawn and lane.** A garden, a bench, a flower bed, flowers, a washing line, herb pots; a cart by the tavern.
+
+**People** (13 more, 38 on the island; existing looks only, among them ORDER-144's women and children; lines in English
+and Hebrew): Wendel the baker, Corin and Jasper at their stalls, Ysolde shopping with her basket, Tilly at the flower
+cart and the fountain, Old Barnaby on the market bench and at the notice board; Cobb and Gideon carrying cargo between
+the derricks and the stacks; Ewan at the ladder and the fence; Marta at her washing and her door; Ned at the mill; Abel
+at the fields and the well; Bea at the east garden and the fountain. Each has a round of two to five stops with a modest
+act (tend, put, browse, dip, a seat); no new schedule system and no new flag.
+
+**The three states.** The dock hands follow the island's state (story/p68.js's flags, read, never set): the ordinary days;
+the evacuation while Doran's boat is in (bundles carried from the boat to the foot of the street, a line for it); after
+the refuge (bread carried up for the Library, a line for it). The baker has a line for the evacuation. The others keep
+their round in all three states (each has a round for every state, as citizens.js asks).
+
+**The fog.** On the island only (not Citadel, not a room), its start is put out ×1.6 and its end ×1.22: [72, 232] m
+against Citadel's [45, 190], so the overview from the south is no longer washed out. `&p68s7fog=old` keeps the game's own
+fog with the rest of stage 7; measured as played, the fog alone changes no figure by more than 1 draw and 3k triangles.
+
+**The kits' merge.** The kits' pieces of every stage (stage 2's ~130 and the later ones) were one mesh per kit material
+for the whole island, drawn in every view with their shadows. With stage 7 they are merged in 64 m cells
+(`principal68s2.js` placer build; `&p68s7cell=N` to compare, 0 as stage 6), and the paving casts no shadow.
+
+**The cost, as played.** Verdict first: **with everything loaded, the island is NOT at or under Citadel's square at every
+place.** Average draws are over the square at the street and the upper terrace; the worst heading's draws are under it
+everywhere. Triangles are over it at three places on average and at three in the worst heading. Stage 6 was also over at
+these places when measured fully loaded, except for the average draws.
+
+How it was measured: `tools/p68-s6-played.mjs` (the game's free orbit, Twinsen standing, eight headings; draw calls
+min / avg / max; k triangles min / avg / max; Balanced, 1280x720). Stage 6 measured it 5 s after entering the island.
+At that point the residents' models and the kits' meshes are not in yet. Measured that way, stage 7 changes almost nothing
+(`captures/p68-s7/played-old.json`, `played-after.json`): every place is within 3 draws and 13k triangles of stage 6, and all
+are under the square. That meets the yardstick only as the tool specified it. The tool now has `READY=1`, which waits until
+the island's people are out and the kits' meshes are built, as in play. The table below uses it, against stage 6 in the
+same build (`played-ready-old.json`, `played-ready-after.json`). That run came before the last placement and lane fixes;
+`draws-after.json`, after them, agrees within 3 draws and 3k triangles on average at the street, the tavern's corner and the upper terrace:
+
+| place | `&p68s7=old` (stage 6) | stage 7 |
+|---|---|---|
+| Citadel: the square | 177 / 254 / 401; 486 / 731 / 1056 | 177 / 256 / 401; 486 / 731 / 1056 |
+| Citadel: Twinsen's street | 112 / 233 / 439; 397 / 767 / 1632 | 113 / 233 / 439; 397 / 767 / 1632 |
+| Citadel: the harbour (the ferry leaves) | 137 / 226 / 305; 376 / 666 / 1107 | 137 / 226 / 305; 376 / 666 / 1107 |
+| the island: the ferry's pier (the landing) | 76 / 169 / 280; 326 / 632 / 1032 | 70 / 199 / 356; 194 / 569 / 1045 |
+| the island: the quay | 106 / 186 / 272; 416 / 673 / 1021 | 115 / 226 / 343; 356 / 651 / 1021 |
+| the island: the street to the town | 171 / 217 / 274; 593 / 776 / 983 | 183 / 263 / 335; 522 / 748 / 973 |
+| the island: the tavern's corner | 154 / 210 / 258; 526 / 778 / 978 | 170 / 247 / 302; 492 / 734 / 914 |
+| the island: the west green | 140 / 204 / 297; 499 / 736 / 982 | 167 / 246 / 366; 418 / 684 / 985 |
+| the island: the upper terrace | 160 / 214 / 270; 655 / 792 / 952 | 195 / 261 / 341; 552 / 736 / 898 |
+| the island: the Library's gardens | 93 / 173 / 296; 402 / 689 / 1091 | 96 / 202 / 365; 256 / 594 / 1066 |
+| the island: the market | 149 / 203 / 291; 479 / 726 / 946 | 174 / 240 / 365; 423 / 662 / 967 |
+| the island: the east houses | 96 / 170 / 280; 399 / 652 / 1032 | 103 / 205 / 363; 269 / 586 / 1047 |
+| the island: the windmill | 83 / 163 / 282; 369 / 645 / 1058 | 90 / 199 / 374; 249 / 584 / 1100 |
+| the island: the bandstand | 126 / 189 / 261; 424 / 667 / 917 | 143 / 229 / 335; 345 / 633 / 932 |
+| the island: the lookout | 87 / 154 / 285; 488 / 671 / 1077 | 92 / 187 / 384; 353 / 585 / 1123 |
+
+**The yardstick itself.** The square in that table is measured 3 s after the game starts. Measured again after the island
+(`tools/p68-s7-draws.mjs`, `captures/p68-s7/draws-after.json`, `draws-old.json`), it is 278 / 439 draws and 721k / 1049k
+triangles (avg / max); at 3 s it is 256 / 401 and 731k / 1056k. The cause of the difference after the round trip is not
+established (more draws but fewer triangles: not simply more of Citadel's people loaded), so the verdict uses the tool's
+own square, 256 / 401 and 731k / 1056k:
+- **Average draws: not met at two places.** The street is at 263 and the upper terrace at 261, against 256. The highest
+  heading's draws are under everywhere (384 at the lookout, against 401). Against the round-trip square (278 / 439) every
+  place would be under.
+- **Average triangles: not met at three places.** The street is at 748k, the tavern's corner at 734k and the upper terrace
+  at 736k, against 731k: up to 17k (2 %) over (27k against the round-trip square). Stage 6 was at 776k, 778k and 792k there. Stage 7 lowers the average
+  triangles at every place, by 22k to 95k.
+- **Worst heading's triangles: not met at three places.** The Library's gardens are at 1066k, the windmill at 1100k and the
+  lookout at 1123k, against 1056k: up to 67k (6 %) over. Stage 6 was at 1091k, 1058k and 1077k there: the windmill
+  rose by 42k and the lookout by 46k. The worst heading also rose at the pier, the east houses, the market and the bandstand,
+  though it stays under the square there.
+
+**Where stage 7's cost comes from** (`tools/p68-s7-draws.mjs`; avg draws / avg k triangles over the eight headings, shown as
+with everything, then without stage 7's 13 people, then without the kits' meshes):
+- The street: 265 / 745 → 249 / 724 without the people → 222 / 631 without the kits. Stage 6's kits there: 5 draws, 150k.
+- The upper terrace: 258 / 737 → 250 / 721 → 216 / 646.
+- The lookout's worst heading: 396 / 1127 → 361 / 1076 → 325 / 987.
+
+So the kits' cells cost 35 to 45 more draws and fewer triangles than stage 6's single meshes. The 13 people cost 8 to 16
+draws on average and 14k to 21k triangles (up to 35 draws and 51k in the worst heading). Everything else stage 7 adds costs
+a few draws and up to 13k triangles.
+
+**Cell size.** Merging in 48 m cells (`&p68s7cell=48`, `played-ready-cell48.json`) brings the averages to 744k, 722k and
+724k and the worst headings to 1070k, 1084k and 1103k. Draws go up to 274 average (over the square's 256 at the street and the upper terrace) and
+395 at most (under its 401). That trades triangles for draws and is still not under at every place. 96 m cells
+(`played-ready-cell96.json`) bring the street's average draws to 249 but are worse for triangles. 64 m cells were kept;
+which side to favour is the coordinator's call.
+
+**Fog.** The fog alone (`played-nofog.json`) changes no figure by more than 1 draw and 3k triangles.
+
+**The fixed cameras of the pictures** (`captures/p68-s7/before|after/stats.json`, draws / triangles). The wide views draw
+more: the overview goes from 291 / 1071k to 385 / 1134k, and the approach from 278 / 1026k to 381 / 1081k. The near views
+draw fewer triangles: the street 264 / 1018k → 337 / 996k, the tavern's corner 239 / 910k → 281 / 859k, the windmill
+120 / 533k → 139 / 432k. Citadel in the same run: the square 267 / 1019k, Twinsen's street 381 / 1351k, the harbour
+354 / 1319k.
+
+**The benchmark's routes** (`captures/p68-s7/bench-old.txt`, `bench-after.txt`; Balanced, draw calls / triangles):
+
+| route | stage 6 | stage 7 |
+|---|---|---|
+| the island | 266 / 824k | 268 / 955k (shadow draws 109 → 119) |
+| the ferry's approach | 172 / 609k | 191 / 665k |
+| Citadel's street | 271 / 1012k | 271 / 993k |
+
+On the island route the triangles rose by 131k. Sim CPU p50 on that route went from 15.4 to 20.5 ms and the game's CPU
+work p50 from 22.8 to 36.3 ms. SwiftShader's frames run at about 1 s, so these CPU figures are noisy and say nothing of a
+real GPU.
+
+**Not measured:** frame time on the user's UHD 620; SwiftShader's frame time says nothing about it. The characters are not
+made heavier: the 13 new people use existing looks.
+
+**Checks** (automated runtime only, SwiftShader; one browser at a time; every one below run on the final tree, after the last
+lane and floor fixes):
+- `SERVE=1 node tests/p68-s7.mjs` (new): 22 PASS. A `&p68s7=old` is stage 6 (no stage 7, the scatter's counts and the 25
+  residents as stage 6); B no warning of stages 3–7, what stands, stage 4's scatter over its floors (trees 81 ≥ 80: the
+  tightest margin), 38 residents, six walks by input (the street through the market, between the stalls, the west lane to
+  the fence, the fountain, the east lane, the north fields); C the thirteen in the cast with names and lines in both
+  languages, every stop of every round on walkable ground, each reached 6 or more stops in four rounds of 30 s (12, the log's length, for most), none rescued;
+  D the baker spoken to, then walked away from, goes on with his round; E every resident has a round for all three
+  states, the dock hands' differ, and (staged: the chapter's key and the refuge's flag set by the test) Cobb takes the
+  evacuation round, then the after one, then the ordinary one, each with its line first; F saved at the market, loaded:
+  on the island's ground, no warning, the thirteen out.
+- `tests/p68-s3.mjs` 23, `p68-s4.mjs` 11, `p68-s5.mjs` 16 PASS with stage 7 on. `tests/p68-saves.mjs` 128 PASS (every
+  campaign fixture loads; to the island and back from three; the island's own save by default and with
+  `?principal68=old`). `tools/p68-stage1-doors.mjs` (EMB=1: four doors and the pier) and `tools/p68-s12-gate.mjs` PASS.
+  `tests/bank-face.mjs` ONLY=p68 PASS. `tests/dialogue-check.mjs` PASS (`node tools/he-bundle.mjs` run);
+  `tests/module-parse.mjs` PASS.
+- `tests/stuck-sweep.mjs` (the island and its four rooms, `captures/stuck-sweep/p68-s7.json`): 0 trapped, 1 notch, which `&p68s7=old` also has (`p68-s7-old.json`); 0 new. Three notches of stage 7 (a barrel by the potter's stall, the notice board) were fixed on the way
+- `tests/path-ends.mjs` ONLY=p68 (its pictures in `captures/paths-136/p68-s7/`, not committed: 12 MB, made again by the run): PASS (5 PASS; GAP, EDGE, PATCH, KERBPROP, LOT). The first run failed (a gap at the west floor's corner, two lots of bare earth where a soil lane met the street and the Library road); fixed by stopping the lanes short of paved roads and laying the west floor on the grass. `&p68s7=old` PASS
+- `tests/feedback-guard.mjs` CHAPTERS=8,10,11: VERDICT PASS (42 PASS lines, 0 FAIL), run twice, the second after the last fixes
+- `tools/p68-s7-probe.mjs`: the warnings of stages 3–7, the counts, every resident's stops, the fog.
+
+**Pictures.** `captures/p68-s7/sheet.jpg` (and `sheet-1…6.jpg`): before (`&p68s7=old`) | after by day | after by night
+from stage 6's viewpoints and six new ones (the market, the fountain, the west lane, the mill's yard, the north fields, the
+quay's cargo), and Citadel's square, street and harbour. `tools/p68-s3-shots.mjs` (cameras 34–39 added), `tools/p68-s7-sheet.py`.
+The after sets (day and night) were taken again after the last fixes (the lanes' ends, the west floor, the potter's
+barrel, the notice board); the before set is stage 6 (`&p68s7=old`), unchanged. Cameras 34 (the market) and 37 (the
+north fields) are set over the ground there (`cam(..., g=true)`): 37 stood inside the terrace's wall before, 34 at knee
+height; both were taken again in all three columns. Seen in the market's picture: the west floor's far corner is stepped
+(tiles left where the ground is not flat enough: 36 laid, 12 left in all).
+Top-down maps of the island: `captures/p68-s7/map/` (`tools/p68-s7-map.mjs`).
+
+**Files.** New: `src/game/principal68s7.js`, `principal68s7cols.js` (`tools/p68-s7-cols.mjs`), `tests/p68-s7.mjs`,
+`tools/p68-s7-probe.mjs`, `p68-s7-draws.mjs`, `p68-s7-map.mjs`, `p68-s7-grid.py`, `p68-s7-sheet.py`, `p68-s7-table.py`. Changed:
+`principal68.js` (the lanes' paint), `principal68s3.js` (stage 7's hooks, the scatter of stages 4–6 off the lanes),
+`principal68s2.js` (the kits' merge in cells and the paving's shadow, under stage 7 only), `text/principal68.js` and
+`text/he/principal68.js` (13 names, 18 lines), `he-text.js` (bundled), `tools/p68-s3-shots.mjs` (cameras),
+`tools/p68-s6-played.mjs` (`READY=1`).
+
+**Open.** The triangles over the square, fully loaded: on average at three places, by up to 4 %, and in the worst
+heading at three places, by up to 7 % (above; stage 6 was over there too). Frame time on a UHD 620 not measured. The trees' count is 81 against the stage-4 test's 80.
+Two of the new looks (spheroKid2, groboKid2) are fetched when the island is first built. No external playtest.
