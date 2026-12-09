@@ -14,6 +14,7 @@ import * as THREE from 'three';
 import { pm } from './kit.js';
 import { mergeStatic } from '../engine/merge.js';
 import { RoomBuilder } from './interiors.js';
+import { grainGroup } from './dometex.js';
 
 // the frame's metres (dome118's: +x east, the origin on the top). The chimes stand on open ground, clear of the ring,
 // the dome, the nook and the outcrops; their rings are not in walking order.
@@ -81,6 +82,7 @@ export function buildDome209(W, root) {
   const coffer = { x: mx, z: mz, k: 0, open(k) { coffer.k = k; lid.rotation.x = -1.25 * k; }, sign(on) { signM.emissiveIntensity = on ? 2.2 : 0.08; } };
 
   mergeStatic(G, { recolor: true });
+  grainGroup(G);   // (DOME-TEX: the stone's grain, dometex.js; ?dometex=old flat)
   const [lx, , lz, la] = A.spots.landing, [dx, , dz] = A.spots.door;
   W.dome209 = { group: G, chimes, door, heart: setHeart, coffer, landing: { x: lx, z: lz, a: la ?? -Math.PI / 2 }, doorAt: { x: dx + 0.5, z: dz }, doorOut: { x: dx + 1.3, z: dz, a: Math.PI / 2 }, origin: { x: ox, y: oy, z: oz } };
   return W.dome209;
