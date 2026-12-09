@@ -941,6 +941,9 @@ export const G120_OLD = typeof location !== 'undefined' && /[?&]grobo120=old\b/.
 // FACE-ACT (the user's facial-acting brief, 5.12): Twinsen's and Zoé's faces fixed where they failed to read (tools/blender/
 // face_act1.py: Zoé's brows wider and darker, her talking mouth opening further; the inside of both mouths shaded). With
 // `?acting=old` the models before (assets/poly/<name>_act0.json), and the acting's runtime parts as they were (rig.js ACT)
+// EYES-BONE (the local agent's ORDER-136 follow-up): an eye group sits on its own bone's place, as the mouth does (a Sphero's
+// face is on its torso; Gleb's eyes sat 0.66 m low). Models whose eyes are on the head bone are unchanged. `?eyesbone=old`: as before.
+export const EYESBONE_OLD = typeof location !== 'undefined' && /[?&]eyesbone=old\b/.test(location.search);
 export const ACT_OLD = typeof location !== 'undefined' && /[?&]acting=old\b/.test(location.search);
 const ACT_SET = new Set(['zoe', 'twinsen', 'vesk']);   // (vesk: FACE-ACT-2's one-piece head, tools/blender/vesk_head_act2.py)
 const G120_SET = new Set(['bram', 'desertTrader', 'doran', 'farmerC', 'farmerC_b', 'hesk_g', 'councilC', 'yorna', 'pim']);
@@ -2205,7 +2208,8 @@ function polyCharacter(L, def, P) {
     for (const e of E2) { const dx = e.pivot[0] - cx; for (let i = 0; i < e.pos.length; i += 3) pos.push(e.pos[i] + dx, e.pos[i + 1], e.pos[i + 2]); col.push(...e.col); }
     var irisIdx = irisOf(col), eyeW = Math.max(...E2[0].pos.filter((_, i) => i % 3 === 0)) - Math.min(...E2[0].pos.filter((_, i) => i % 3 === 0));
     const g = new THREE.Group();
-    g.position.set(cx - hp[0], E2[0].pivot[1] - hp[1], E2[0].pivot[2] - hp[2]);
+    const eb = (!EYESBONE_OLD && def.bones[E2[0].bone]?.pos) || hp;   // (EYES-BONE)
+    g.position.set(cx - eb[0], E2[0].pivot[1] - eb[1], E2[0].pivot[2] - eb[2]);
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
     geo.setAttribute('color', new THREE.BufferAttribute(polyColors(eyeTone(col, L.poly)), 3));   // (CHAR-SHARP: the eyes' tones; off, as they are; the gaze's iris from the model's own)
@@ -2219,7 +2223,8 @@ function polyCharacter(L, def, P) {
     var eyes = [g];
   } else var eyes = P.eyes.map((e) => {
     const g = new THREE.Group();
-    g.position.set(e.pivot[0] - hp[0], e.pivot[1] - hp[1], e.pivot[2] - hp[2]);
+    const eb = (!EYESBONE_OLD && def.bones[e.bone]?.pos) || hp;   // (EYES-BONE)
+    g.position.set(e.pivot[0] - eb[0], e.pivot[1] - eb[1], e.pivot[2] - eb[2]);
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.Float32BufferAttribute(e.pos, 3));
     geo.setAttribute('color', new THREE.BufferAttribute(polyColors(eyeTone(e.col, L.poly)), 3));   // (CHAR-SHARP: the eyes' tones; off, as they are)
