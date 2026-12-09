@@ -45,7 +45,8 @@ const LOAD613 = typeof location === 'undefined' || !/[?&]perf613load=old\b/.test
 // Balanced, and one time everyone still on Auto moves to Balanced (a preset picked by hand stays). `?auto316=old`: Auto as before.
 const AUTO316 = typeof location === 'undefined' || !/[?&]auto316=old\b/.test(location.search);
 import { ShadowCull, cellFor, MIN_PX } from './engine/shadowcull.js';
-import { DrawBatch, warmLayers, runFor } from './engine/drawbatch.js';
+import { DrawBatch, warmLayers, runFor, LOOK613 } from './engine/drawbatch.js';
+import { hourLook } from './engine/lightlamps.js';   // (PERF-RESEARCH-613 §13: the lamps' glass by the hour before a return's batches)
 import { bankMasonry } from './engine/bank512.js';
 import { TEXARRAY } from './engine/texarray.js';
 import { warmShadowPrograms, warmPassPrograms, syncWarm, warmMaterial } from './engine/warmup.js';
@@ -890,6 +891,10 @@ class Game {
       await sliced(null, () => { more = !it.next().done; return more; }, 'layers'); }
     lap('layers');
     await nextPaint(); lap('paint');
+    // (PERF-RESEARCH-613 §13, `?perf613lamp=old`: the frame's light — the sky's hour and the lamps — laid once now, as the
+    //  title's first frame lays it, so the street lamps' glass has the hour's look (LAMPDAY-289: out by day) when the batches
+    //  fold it: made with the glass as built, every bulb left its batch for good on that first frame, cells rebuilt there)
+    if (LOOK613.on) { const focus = this.cine?.focus || this.hero.pos; this.env.update(0, this.camera, this.state === 'title' ? (this._origin ??= new THREE.Vector3()) : focus); LS.apply(this, 0); }
     this.drawBatch.update(this.world.root);   // (and its draw batches)
     lap('batches');
     // STABILIZATION (the user, 0.41.0: stutters on the start screen): the batches just made — and anything made since the
@@ -1301,8 +1306,8 @@ class Game {
       S.push(() => { const t0 = performance.now(), p0 = P0(); while (more && performance.now() - t0 < (staged ? PREP_SLICE_MS : LAYER_SLICE_MS)) more = !it.next().done; put('texture layers', t0, p0); return more; });   // (true: again next frame)
       if (staged) sliceT('draw batches', () => (this.drawBatch.stage(root) ? this.drawBatch.slice(root, PREP_SLICE_MS) : false));   // (ARRIVAL-STEPS: in slices)
       else stepT('draw batches', () => this.drawBatch.update(root));   // (RENDER-INV: the area's draw batches, before the upload)
-    } else if (staged) sliceT('draw batches back', () => this.drawBatch.readmitSlice(root, PREP_SLICE_MS));   // (ARRIVAL-STEPS: in slices)
-    else stepT('draw batches back', () => this.drawBatch.readmit(root));   // (PERF-CALLS: pieces that left on the last visit and are back as they were)
+    } else if (staged) sliceT('draw batches back', () => { if (LOOK613.on) hourLook(root); return this.drawBatch.readmitSlice(root, PREP_SLICE_MS); });   // (ARRIVAL-STEPS: in slices; PERF-RESEARCH-613 §13: the open air's lamp glass dimmed again first — a room restored it)
+    else stepT('draw batches back', () => { if (LOOK613.on) hourLook(root); this.drawBatch.readmit(root); });   // (PERF-CALLS: pieces that left on the last visit and are back as they were)
     // (ROTATE-STALL: Citadel once more on its first entry in play — it was sent at startup, and what was made since (a
     //  harbour piece, a draw-batch cell rebuilt during the title or the opening) went up on the first street frames that
     //  looked at it: the Follow camera's first sweep, 126 and 26 vertices)

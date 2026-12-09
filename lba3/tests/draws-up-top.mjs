@@ -16,10 +16,17 @@
 import { launch, open, checker } from './lib/boot.mjs';
 import fs from 'node:fs';
 const E = process.env, PLACES = (E.PLACES || 'street,lane,plateau,depot,station').split(','), Q = E.Q || 'high';
-// (the before: this suite with NOFAR=1 on perf167ab after the 28.11 merge, High: street 309.5, lane 278, plateau 472,
-//  depot 502, station 490. With the far batches: 305.5, 277, 453, 484, 470.5. UPTOP_MAX is a regression guard at that
-//  level, not the goal: PERF-167's ~310 was not reached — PERF-167AB.md says what stands in the way)
-const UPTOP_MAX = +(E.UPTOP_MAX || 486), BEFORE = { street: 310, lane: 278, plateau: 472, depot: 502, station: 490 };
+// (the before, first: this suite with NOFAR=1 on perf167ab after the 28.11 merge, High: street 309.5, lane 278, plateau
+//  472, depot 502, station 490. With the far batches: 305.5, 277, 453, 484, 470.5. UPTOP_MAX is a regression guard at
+//  that level, not the goal: PERF-167's ~310 was not reached — PERF-167AB.md says what stands in the way)
+// (9.12, approved by the user: the ceilings restated to the worst of two runs of this suite as it stands, far batches on,
+//  after PERF-RESEARCH-613 §12 (Citadel's lifts built with the town) and §13 (the lamps' glass back in its batches), +2 as
+//  before: street 316.5 / 316, lane 294 / 294, plateau 481 / 480, depot 510 / 511.5, station 495.5 / 496; UPTOP_MAX the
+//  worst up-top view, the depot's 511.5, + 2, as 484 → 486 was. What raised them since 28.11 (PERF-RESEARCH-613 §12, by
+//  release): the moving parts of Citadel's two lifts (LIFTS-69: deck, rope, wheel, gates, levers' handles, drawn alone as
+//  they move), the townspeople added since 28.11 (Zed, Gleb, Amos, Felix, Tosk, the sleepers' Zzz sprites), the boat
+//  stage, the cart stops. The lamps' glass by day (LAMPDAY-289) is folded again by §13: none of it left)
+const UPTOP_MAX = +(E.UPTOP_MAX || 513.5), BEFORE = { street: 316.5, lane: 294, plateau: 481, depot: 511.5, station: 496 };
 const { check, done } = checker({ info: 'always' });
 const { browser, page } = await launch({ width: 1280, height: 720 });
 await page.addInitScript((q) => { try { if (!localStorage.getItem('dut_init')) { localStorage.setItem('sunshard_settings_v1', JSON.stringify({ quality: q, qPicked: true, qv: 4, v: 2, fps: 'auto' })); localStorage.setItem('dut_init', '1'); } } catch {} }, Q);
@@ -100,7 +107,7 @@ const W = (p) => (all[p] ? Math.max(...all[p].map((x) => x.M)) : null);
 const top = ['plateau', 'depot', 'station'].filter((p) => all[p]);
 console.log('DRAWS worst views:', JSON.stringify(Object.fromEntries(PLACES.map((p) => [p, W(p)]))));
 if (!E.NOFAR && Q === 'high') {
-  if (top.length) check(`the worst up-top view (${top.join(', ')}) ≤ ${UPTOP_MAX} main draws (before: plateau 472, depot 502, station 490)`, Math.max(...top.map(W)) <= UPTOP_MAX, Object.fromEntries(top.map((p) => [p, W(p)])));
+  if (top.length) check(`the worst up-top view (${top.join(', ')}) ≤ ${UPTOP_MAX} main draws (before: ${top.map((p) => p + ' ' + BEFORE[p]).join(', ')})`, Math.max(...top.map(W)) <= UPTOP_MAX, Object.fromEntries(top.map((p) => [p, W(p)])));
   for (const p of PLACES) if (BEFORE[p]) check(`${p}: worst view not above before (${BEFORE[p]} main draws, +2 for people's motion)`, W(p) <= BEFORE[p] + 2, W(p));
   if (!E.NOAB) for (const p of PLACES) { const ab = all[p]?.ab; if (!ab) continue; const px = ab.size[0] * ab.size[1];
     check(`${p}: the far batches change no visible pixel at the worst heading (over 16/255 on a channel, beyond the same frame drawn twice: ≤ 0.02 % of the frame)`, ab.farVsNot.over16 - ab.noise.over16 <= px * 0.0002, { far: ab.farVsNot, noise: ab.noise }); }
