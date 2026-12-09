@@ -375,7 +375,7 @@ Platform, Lhar and other homes keep `KIND.home` as before.
 | `ih_otringal_m49_55` | a dock worker's family | bed, table, pot-bellied stove, barrels, chest + dish rack, log basket | goods shelf, plant |
 | `ih_otringal_12_43` | the old couple | bed, table, stove, dresser (their two cups), plant + floor plant, log basket | chest, goods shelf |
 
-(The tile-setter's and the horn player's rooms had no table before either: the bed takes its place.)
+(The tile-setter's, Ulla's and the horn player's rooms had no table before either: the planner finds it no room.)
 
 Weight, measured in the built room (`R.group`, visible meshes and their triangles; the room is merged per material, so
 the mesh count stands in for its draw calls; shadow passes not counted):
@@ -432,30 +432,32 @@ The line is not dubbed; no voice was made.
 
 Read by input on moving day (a probe, chapter 6 by its flags): default "Sacks by the wall. …", `?clutter613=old` "Sacks
 by the door. …". Only Bero's room takes the wall placement. Lhamo's (`lhar0`: "the cauldron by the door") and Sana's
-(`lhar4`: "her wool is in a sack by the door") moving-day sets also stand about 3 m from the door, on the room's right
-side, both ways; their lines were not changed (not asked).
+(`lhar4`: "her wool is in a sack by the door") moving-day sets also stand 3.3 to 4.4 m from the door, on the room's right
+side (not alone at a wall, so they keep the old line); their lines were not changed (not asked).
 
 ### Checks (part 3)
 
 - Room inventories (every placed piece, corner piece, look, keeper spot, collider count, mesh and triangle count) of all
   74 rooms the planner builds (`ih_*`), before and after, both ways: by default only the ten rooms above differ (the seven
   Otringal homes, `ih_platform_m24_m27`, `ih_knartas_19_m22`, `ih_hall`); with `?clutter613=old` all 74 equal the base.
-  Every room's looks and keeper spot are unchanged but the three kind's looks named above.
-- Stuck sweep (`tests/stuck-sweep.mjs`, `KITS=1`) of the ten rooms (Ulla's room again after its last change: 122
-  cells, 0 trapped, 1 notch, the known one; `captures/stuck-sweep/clutter613c-ulla.json`; an earlier list with sacks on
-  her back wall made a new notch between them and the shelf, so the sacks were left out): VERDICT PASS, 0 trapped, 0 not out fast; 69, 116, 64,
-  166, 218, 93, 79, 21, 45 and 150 cells; 2 notches, both there before at the same place and between the same pieces
-  (the tile-setter's stove by the wall, the dock worker's bed by the table). With `?clutter613=old`: PASS, 0 trapped,
+  Every room's looks and keeper spot are unchanged but the three kind's looks named above. After Ulla's last list change
+  only her room was read again (default: the pieces above, the looks unchanged); only her `OTR_HOME` row changed.
+- Stuck sweep (`tests/stuck-sweep.mjs`, `KITS=1`) of the ten rooms, after the last change: VERDICT PASS, 0 trapped,
+  0 not out fast; 69, 122, 64, 166, 218, 93, 79, 21, 45 and 150 cells; 3 notches, 0 new, all there before at the same
+  place and between the same pieces (the tile-setter's stove by the wall, Ulla's goods shelf by the wall, on the known
+  list, the dock worker's bed by the table). An earlier list for Ulla with sacks on her back wall made a new notch
+  between them and the shelf, so the sacks were left out. With `?clutter613=old`: PASS, 0 trapped,
   5 notches. Reports `captures/stuck-sweep/clutter613c-rooms.json`, `clutter613c-rooms-old.json`.
 - Old saves: a hero put where a moved piece now stands (on free floor before) and stepped 2 s: in five rooms
   (Platform's stove, the net-mender's stove, the tile-setter's shelf, the big family's dresser, the dock worker's
   barrels) he is put out of it, 0.59 to 0.82 m (the barrels 0.72 m); the drums and the children's mat are low, he stands
   on them and walks off. In all of them he then walks out through the door by input. Nothing in these rooms is saved.
-- Residents (`story/isleslife.js`), placed in their rooms both ways: Ulla (`il_ulla`) at her goods shelf, the sweeper
-  (`il_obo`) and the net-mender (`il_nessa`) at the same spots as before. Room build time was measured but too noisy
+- Residents (`story/isleslife.js`): the standing spot the game picks for each in their room (they were not on stage at
+  the probe's hour): Ulla (`il_ulla`) 0.66 m from her goods shelf (default, after her last change), the sweeper (`il_obo`)
+  and the net-mender (`il_nessa`) at the same spots both ways. Room build time was measured but too noisy
   under SwiftShader to show a change either way.
 - `tests/island-doors.mjs` with `ROOMS=` the nine isle rooms: 26 PASS, 1 FAIL (the keepers: their rooms are not in the
-  `ROOMS=` list), the same with `?clutter613=old`.
+  `ROOMS=` list); rerun by default after Ulla's last change, the same; with `?clutter613=old` the same (before it).
 - `tests/hamalayi-life.mjs`: 17 PASS, 1 FAIL (Brother Tenpa `roundM 0`), the same FAIL as the base (part 2).
 - `tests/clutter613.mjs` (`NOSHOTS=1`) on the ten rooms and Bero's, both ways: the new findings are three `pair`s, each
   the two crates or barrels of one piece (a set, as drawn everywhere), and one `dense` cell (the old couple's table, its
@@ -465,5 +467,7 @@ side, both ways; their lines were not changed (not asked).
 
 ### Part 3: left
 
-- Lhamo's and Sana's moving-day lines ("by the door") with their sets about 3 m from it: not asked.
+- Lhamo's and Sana's moving-day lines ("by the door") with their sets 3.3 to 4.4 m from it: not asked.
+- Ulla's room is the least varied of the seven: crates for the plant. Her goods shelf has to stay where she works at
+  it, and sacks on the free back wall made a new notch; a different piece there is the next step if wanted.
 - The net-mender's room is too small for the shelf to stand fully clear of the bed: it stands by the bed's foot.

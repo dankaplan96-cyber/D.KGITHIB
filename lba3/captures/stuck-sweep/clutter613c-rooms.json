@@ -1,7 +1,7 @@
 {
  "tag": "clutter613c-rooms",
  "save": "new game",
- "when": "2026-12-09T10:36:24.068Z",
+ "when": "2026-12-09T11:22:23.439Z",
  "areas": [
   {
    "id": "ih_otringal_6_m29",
@@ -36,9 +36,9 @@
    ],
    "capped": false,
    "ms": {
-    "fill": 56,
-    "fast": 702,
-    "all": 777
+    "fill": 79,
+    "fast": 564,
+    "all": 655
    },
    "dressed": {
     "dress139": null,
@@ -49,18 +49,38 @@
    "id": "ih_otringal_3_m59",
    "cell": 0.35,
    "seeds": 4,
-   "cells": 116,
-   "samples": 62,
-   "tried": 62,
+   "cells": 122,
+   "samples": 60,
+   "tried": 60,
    "candidates": 0,
    "confirmed": 0,
    "trapped": [],
-   "notches": [],
+   "notches": [
+    {
+     "x": 10552.66,
+     "z": -802.36,
+     "y": 0,
+     "angle": 0,
+     "dir": 3,
+     "esc": 0,
+     "held": true,
+     "through": false,
+     "pair": [
+      "box 0.20x3.16 @10553.26,-800.00 top+3.10",
+      "box 0.70x0.19 @10551.54,-802.51 top+1.90"
+     ],
+     "hits": 2,
+     "local": [
+      2.66,
+      -2.36
+     ]
+    }
+   ],
    "capped": false,
    "ms": {
-    "fill": 61,
-    "fast": 714,
-    "all": 784
+    "fill": 69,
+    "fast": 570,
+    "all": 646
    },
    "dressed": {
     "dress139": null,
@@ -80,9 +100,9 @@
    "notches": [],
    "capped": false,
    "ms": {
-    "fill": 53,
-    "fast": 662,
-    "all": 723
+    "fill": 42,
+    "fast": 462,
+    "all": 512
    },
    "dressed": {
     "dress139": null,
@@ -102,9 +122,9 @@
    "notches": [],
    "capped": false,
    "ms": {
-    "fill": 52,
-    "fast": 794,
-    "all": 853
+    "fill": 71,
+    "fast": 905,
+    "all": 985
    },
    "dressed": {
     "dress139": null,
@@ -124,9 +144,9 @@
    "notches": [],
    "capped": false,
    "ms": {
-    "fill": 48,
-    "fast": 615,
-    "all": 669
+    "fill": 53,
+    "fast": 844,
+    "all": 905
    },
    "dressed": {
     "dress139": null,
@@ -166,9 +186,9 @@
    ],
    "capped": false,
    "ms": {
-    "fill": 40,
-    "fast": 561,
-    "all": 607
+    "fill": 63,
+    "fast": 825,
+    "all": 900
    },
    "dressed": {
     "dress139": null,
@@ -188,9 +208,9 @@
    "notches": [],
    "capped": false,
    "ms": {
-    "fill": 56,
-    "fast": 446,
-    "all": 509
+    "fill": 40,
+    "fast": 455,
+    "all": 503
    },
    "dressed": {
     "dress139": null,
@@ -210,9 +230,9 @@
    "notches": [],
    "capped": false,
    "ms": {
-    "fill": 35,
-    "fast": 201,
-    "all": 243
+    "fill": 37,
+    "fast": 206,
+    "all": 248
    },
    "dressed": {
     "dress139": null,
@@ -232,9 +252,9 @@
    "notches": [],
    "capped": false,
    "ms": {
-    "fill": 29,
-    "fast": 262,
-    "all": 296
+    "fill": 31,
+    "fast": 327,
+    "all": 370
    },
    "dressed": {
     "dress139": null,
@@ -254,9 +274,9 @@
    "notches": [],
    "capped": false,
    "ms": {
-    "fill": 61,
-    "fast": 721,
-    "all": 794
+    "fill": 88,
+    "fast": 801,
+    "all": 898
    },
    "dressed": {
     "dress139": null,
