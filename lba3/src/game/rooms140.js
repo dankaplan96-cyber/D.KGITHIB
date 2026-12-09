@@ -16,6 +16,7 @@
 //                             numbers are drawn as before (the rest of the room is placed as before) and the old
 //                             footprint (its collider) is kept
 //   ihExtra(kind)           [name, P-like spec] the planner adds after the room's own pieces (the empty corners)
+//   ihCorners(names)        the same for the corner pieces named (CLUTTER-613 part 3: an Otringal home's own set)
 //   ihBox(name)             the drawn footprint of what ihDraw / ihExtra draw for a planner name (CLUTTER-613 part 2)
 //   put(k, name, x, y, z, ry)   a named room's inline piece (hamrooms.js altar, gardenrooms.js counter ...): true if drawn
 //   finish(B)               RoomBuilder.finish(): the clutter of a named room (DRESS), with box colliders from the pieces
@@ -90,8 +91,10 @@ const HOOKS = {
     if (name === 'altar') for (const s of [-1, 1]) k.add(sphere(0.05, 8, 6), MAT.glow('#fff0c0', '#ffc860', 1.6), s * 0.45, 1.33, 0);
     return fp;
   },
-  ihExtra(kind) {
-    return (EXTRA[kind] || []).map((name) => [name, { ...EXTRA_P[name], extra: true, draw: (k) => {
+  ihExtra(kind) { return HOOKS.ihCorners(EXTRA[kind] || []); },
+  // (CLUTTER-613 part 3: the corner pieces by name, for a room with its own set: ihomes.js OTR_HOME)
+  ihCorners(names) {
+    return names.filter((name) => EXTRA_P[name]).map((name) => [name, { ...EXTRA_P[name], extra: true, draw: (k) => {
       const S = EXTRA_P[name];
       addRooms140(k, name, 0, 0, S.wall ? -S.fd / 2 - 0.02 : 0, 0);
       return S.fp;

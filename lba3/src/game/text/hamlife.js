@@ -52,6 +52,7 @@ Object.assign(STR.en, {
   ih_ham_lhar2_pack: "Furs rolled and tied. Old Dorje says he isn't going. His furs are.",
   ih_ham_lhar2_empty: "The furs are gone from the bed. The stool waits for Old Dorje.",
   ih_ham_lhar3_pack: "Sacks by the door. Bero is carrying the house up the cliff one sack at a time.",
+  ih_ham_lhar3_pack_wall: "Sacks by the wall. Bero is carrying the house up the cliff one sack at a time.",
   ih_ham_lhar3_empty: "Bare boards and a cold stove. A crack runs up the back wall that wasn't there last winter.",
   ih_ham_lhar3_mend: "Fresh mortar in the crack, new slates by the bed. Bero's grandfather's beam still holds.",
   ih_ham_lhar4_pack: "The half-done flag is rolled off the loom and tied. Sana's wool is in a sack by the door.",

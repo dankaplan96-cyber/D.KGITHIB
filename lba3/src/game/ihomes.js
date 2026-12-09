@@ -19,7 +19,7 @@
 //   KEEPERS { id: { room, char, color } }; EXCEPT: the door ids that stay shut (their line, their sign)
 import * as THREE from 'three';
 import { esmerRoom } from './zhomes.js';
-import { MAT, rbox, plane, cyl, sphere, canvasTex, table, chair, bed, bookcase, desk, deskLamp, officeChair, ledger, papers,
+import { Kit, MAT, rbox, plane, cyl, sphere, canvasTex, table, chair, bed, bookcase, desk, deskLamp, officeChair, ledger, papers,
   filingCabinet, kettle, pot, jar, crate, barrel, pottedPlant, rug, hangingLamp, wallShelf, frame, counter, chest, plate,
   wardrobe, dresser, bench, stove, potStove, workbench, toolBoard, chalkboard, cargoCrate, locker, radio, gauge, valveWheel, curioShelf } from './props.js';
 import { sackPile, basket, hanging, goodsShelf, boxStack, shelfGoods } from './roomdress.js';
@@ -279,11 +279,29 @@ const KIND = {
 };
 // Kesh's homes keep their own: Mother Tarra's and Safi's lay mats and water jars rather than an Esmer bed and stove
 const KESH_HOME = ['mats', 'jars', 'table', 'chest', 'mats'];
+// (CLUTTER-613 part 3: the tall fronted pieces and the beds, kept apart along a bed's long side: build's bedSide)
+const TALL = new Set(['shelf', 'bookcase', 'wardrobe', 'dresser', 'clothshelf', 'glassshelf', 'jarshelf', 'honeyshelf', 'linen', 'woolshelf', 'pigeon', 'lockers', 'fishrack']);
+const BEDS = new Set(['bed', 'cot', 'bunk']);
+// (CLUTTER-613 part 3, the user 9.12 "vary them": the seven Otringal homes were furnished alike — bed, stove, chest,
+//  shelf, plant, dish rack. Each now has a set for who lives there, from the pieces above and ORDER-140's corner pieces
+//  (extra); nothing new is drawn. The bed and the table stay first, so the room's two looks keep their place. Not with
+//  `?clutter613=old`, and no other island's home: their kind's list as before)
+const OTR_HOME = {
+  ih_otringal_6_m29: { list: ['bed', 'table', 'stove', 'glassshelf', 'crates'], extra: ['logBasket'] },              // the tile-setter: glazed blocks on a shelf, crates of tiles
+  ih_otringal_3_m59: { list: ['bed', 'table', 'stove', 'crates', 'sacks', 'shelf'], extra: ['logBasket'] },          // Ulla the fruit seller: tomorrow's crates
+  ih_otringal_17_m71: { list: ['bed', 'table', 'stove', 'chest'], extra: ['broom', 'logBasket'] },                    // the sweeper: a bare, tidy room, his broom
+  ih_otringal_55_m47: { list: ['bed', 'table', 'stove', 'dresser', 'mats', 'chest'], extra: ['dishRack', 'logBasket'] },   // the big family: a dresser, the children's sleeping mat
+  ih_otringal_59_m60: { list: ['bed', 'table', 'potstove', 'drums', 'wardrobe', 'plant'], extra: ['candleStand'] },    // the horn player: drums, his stage clothes
+  ih_otringal_m49_55: { list: ['bed', 'table', 'potstove', 'barrels', 'chest'], extra: ['dishRack', 'logBasket'] },   // the dock worker's family
+  ih_otringal_12_43: { list: ['bed', 'table', 'stove', 'dresser', 'plant'], extra: ['floorPlant', 'logBasket'] },     // the old couple: the dresser of cups, plants
+};
+let TK = null;
+const trialKit = () => (TK ||= new Kit(new THREE.Group()));   // (a trial plan's pieces, drawn nowhere)
 
 // ---------------------------------------------------------------- the room
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 function build(rid, scene, physics) {
-  const door = DOOR[rid], spec = IHOMES[door], r = rng([...rid].reduce((s, c) => s * 31 + c.charCodeAt(0) | 0, 7) >>> 0);
+  const door = DOOR[rid], spec = IHOMES[door], seed = [...rid].reduce((s, c) => s * 31 + c.charCodeAt(0) | 0, 7) >>> 0, r = rng(seed);
   const S = styleOf(door, r), dims = SIZE[door] || { w: 5, d: 5 };
   // the room inside the building's walls: its depth runs away from the door (x), its width along the front (z)
   // (at least 4.2 × 3.6: the door's way in, a bed and a stove; a hut smaller than that is a little bigger inside, as
@@ -295,8 +313,9 @@ function build(rid, scene, physics) {
   const { B, k, LX, BZ, H } = o, RX = W / 2, FZ = D / 2;
   o.R.surface = door.startsWith('knartas') || door.startsWith('kesh') ? 'wood' : 'stone';
   // the planner: what is taken (rects in the room's frame, a margin round each), the door's way in kept clear
-  const taken = [{ x0: LX - 0.1, x1: LX + 2.0, z0: doorZ - 0.95, z1: doorZ + 0.95 }];
-  for (const wz of windows) taken.push({ x0: LX - 0.1, x1: LX + 0.5, z0: wz - 0.6, z1: wz + 0.6, wallOnly: true });
+  const taken0 = [{ x0: LX - 0.1, x1: LX + 2.0, z0: doorZ - 0.95, z1: doorZ + 0.95 }];
+  for (const wz of windows) taken0.push({ x0: LX - 0.1, x1: LX + 0.5, z0: wz - 0.6, z1: wz + 0.6, wallOnly: true });
+  let taken = taken0, placed = [], bedRule = true;
   const free = (x0, x1, z0, z1) => x0 >= LX + 0.02 && x1 <= RX - 0.02 && z0 >= BZ + 0.02 && z1 <= FZ - 0.02 && !taken.some((q) => x1 > q.x0 - 0.12 && x0 < q.x1 + 0.12 && z1 > q.z0 - 0.12 && z0 < q.z1 + 0.12);
   // (PLACE-1: the far walls' pilasters stand 0.32 m out of the back wall: a piece is not put into one — stoves, shelves,
   //  chests and beds stood up to 25 cm in them; a slot clear of them first, else the piece stands in front of them)
@@ -319,11 +338,12 @@ function build(rid, scene, physics) {
     if (wall === 'mid') { const cx = (LX + 2.0 + RX) / 2, cz = (BZ + FZ) / 2; for (const [dx, dz] of [[0, 0], [0.3, 0.2], [-0.3, 0.2], [0.3, -0.3], [0, 0.45], [0.5, 0], [-0.5, 0], [0, -0.45]]) out.push({ x: cx + dx, z: cz + dz, ry: 0, hx: fw / 2, hz: fd / 2 }); }
     return out;
   };
-  const list = (door.startsWith('kesh-') && spec.k === 'home') || spec.k === 'keshhome' ? KESH_HOME : KIND[spec.k] || KIND.home;
-  const placed = [];
+  // (CLUTTER-613 part 3, the user 9.12 "vary them": an Otringal home has its own set, OTR_HOME)
+  const own = CLUTTER613 ? OTR_HOME[rid] : null;
+  const list = own ? own.list : (door.startsWith('kesh-') && spec.k === 'home') || spec.k === 'keshhome' ? KESH_HOME : KIND[spec.k] || KIND.home;
   // (ORDER-140: rooms140.js's preview draws its Blender pieces for some of P and adds the corners' pieces after the room's
   //  own; unset in play)
-  const H140 = globalThis.__ROOMS140, extra = H140 ? H140.ihExtra(spec.k) : [];
+  const H140 = globalThis.__ROOMS140, extra = H140 ? (own && H140.ihCorners ? H140.ihCorners(own.extra) : H140.ihExtra(spec.k)) : [];
   // (CLUTTER-613 part 2: what ORDER-140 draws in place of a piece can reach past the piece's footprint — the loom's
   //  bench by 0.43 m: a sleeping mat lay under it in Lumi's and Sana's weaving rooms. Where it does, the drawn footprint is
   //  kept clear of what is taken and is taken itself. The slot is the same, so a room with no such overlap is unchanged)
@@ -341,38 +361,89 @@ function build(rid, scene, physics) {
     }
     return q;
   };
+  // (CLUTTER-613 part 3, the user 9.12 "move the shelf": a tall piece stood 0.25 m behind a bed's long side, its lower
+  //  shelves hidden by the bed — a Platform home, the net-mender's on Knartas. A tall piece is not set within 0.6 m of a
+  //  bed's long side, nor a bed with its long side that near a tall piece; a bed's head or foot end may still stand by one)
+  const bedSide = (a, b) => {
+    const [bd, tl] = BEDS.has(a.name) ? [a, b] : [b, a], along = Math.abs(Math.sin(bd.ry)) > 0.5;   // (along: the bed's length runs in x)
+    const z = along ? { x0: bd.x - bd.hx + 0.15, x1: bd.x + bd.hx - 0.15, z0: bd.z - bd.hz - 0.6, z1: bd.z + bd.hz + 0.6 }
+      : { x0: bd.x - bd.hx - 0.6, x1: bd.x + bd.hx + 0.6, z0: bd.z - bd.hz + 0.15, z1: bd.z + bd.hz - 0.15 };
+    return tl.x + tl.hx > z.x0 && tl.x - tl.hx < z.x1 && tl.z + tl.hz > z.z0 && tl.z - tl.hz < z.z1;
+  };
+  const byBed = (c, name) => CLUTTER613 && bedRule && (TALL.has(name) || BEDS.has(name))
+    && placed.some((q) => (TALL.has(name) ? BEDS.has(q.name) : TALL.has(q.name)) && bedSide({ name, ...c }, q));
   const fits = (c, name, p) => {
     if (!free(c.x - c.hx, c.x + c.hx, c.z - c.hz, c.z + c.hz)) return false;
+    if (byBed(c, name)) return false;
     const q = drawn(c, name, p);
     return !q || !taken.some((t) => q.x1 > t.x0 - 0.12 && q.x0 < t.x1 + 0.12 && q.z1 > t.z0 - 0.12 && q.z0 < t.z1 + 0.12);
   };
-  const extras = [];
-  for (const name of [...list, ...extra.map((e) => e[0])]) {
-    const p = P[name] || extra.find((e) => e[0] === name)[1];
-    for (const wall of p.at) {
-      const cand = slots(p, wall);
-      // (along a wall, from a seeded place, so two houses of one kind differ; the row and the middle in order)
-      // (ORDER-140's corner pieces take the middle of a wall: they draw no random number, so the room's own wall dressing
-      //  after the planner comes out as before)
-      const s0 = wall === 'row' || wall === 'mid' ? 0 : Math.floor((p.extra ? 0.5 : r()) * cand.length);
-      let got = null;
-      for (let i = 0; i < cand.length && !got; i++) { const c = cand[(s0 + i) % cand.length]; if (!onPil(c) && fits(c, name, p)) got = c; }
-      // (CLUTTER-613 part 2: a piece hung on the wall — the dish rack, the broom leant on it — is not set out in front of a
-      //  pilaster: it hung in the air 0.32 m off the wall, before the pilaster, in Ulla's home on Otringal; it is left out)
-      if (!(CLUTTER613 && p.wall)) for (let i = 0; i < cand.length && !got; i++) { const c = offPil(cand[(s0 + i) % cand.length]); if (c && fits(c, name, p)) got = c; }
-      if (!got) continue;
-      const dq = drawn(got, name, p) || { x0: got.x - got.hx, x1: got.x + got.hx, z0: got.z - got.hz, z1: got.z + got.hz };
-      if (p.keeper) taken.push({ x0: dq.x0, x1: dq.x1, z0: BZ, z1: dq.z1 });   // (the keeper's place behind the counter)
-      else taken.push(dq);
-      if (p.extra) { const e = drawn(got, name, p, true) || dq; extras.push({ name, x: o.X(got.x), z: o.Z(got.z), ry: got.ry, hx: (e.x1 - e.x0) / 2, hz: (e.z1 - e.z0) / 2, cx: o.X((e.x0 + e.x1) / 2), cz: o.Z((e.z0 + e.z1) / 2) }); }
-      const fp = B.put(got.x, got.z, got.ry, H140?.ih[name] ? (kk) => H140.ihDraw(name, kk, r, p.draw) : (kk) => p.draw(kk, r), {}, p.low ? { noStand: true, seeThrough: true } : { noStand: true });
-      if (fp && !fp.hw && !fp.r) B.col(got.x, got.z, got.hx, got.hz, 1.0, { noStand: true });
-      if (!fp) B.col(got.x, got.z, got.hx, got.hz, 1.0, { noStand: true });
-      if (!p.extra) placed.push({ name, ...got, p });
-      if (p.keeper) IH[rid].npcSpots.keeper = { x: o.X(got.x), z: o.Z(BZ + 0.55), a: 0 };
-      break;
+  // the planner: each piece of `order` in turn, against the first wall of its own that has room; put(name, p, got) draws
+  // it. Returns the names placed, in order
+  const plan = (order, rr, put) => {
+    taken = taken0.map((q) => ({ ...q })); placed = [];
+    const out = [];
+    for (const name of order) {
+      const p = P[name] || extra.find((e) => e[0] === name)?.[1];
+      if (!p) continue;
+      for (const wall of p.at) {
+        const cand = slots(p, wall);
+        // (along a wall, from a seeded place, so two houses of one kind differ; the row and the middle in order)
+        // (ORDER-140's corner pieces take the middle of a wall: they draw no random number, so the room's own wall dressing
+        //  after the planner comes out as before)
+        const s0 = wall === 'row' || wall === 'mid' ? 0 : Math.floor((p.extra ? 0.5 : rr()) * cand.length);
+        let got = null;
+        for (let i = 0; i < cand.length && !got; i++) { const c = cand[(s0 + i) % cand.length]; if (!onPil(c) && fits(c, name, p)) got = c; }
+        // (CLUTTER-613 part 2: a piece hung on the wall — the dish rack, the broom leant on it — is not set out in front of a
+        //  pilaster: it hung in the air 0.32 m off the wall, before the pilaster, in Ulla's home on Otringal; it is left out)
+        if (!(CLUTTER613 && p.wall)) for (let i = 0; i < cand.length && !got; i++) { const c = offPil(cand[(s0 + i) % cand.length]); if (c && fits(c, name, p)) got = c; }
+        if (!got) continue;
+        const dq = drawn(got, name, p) || { x0: got.x - got.hx, x1: got.x + got.hx, z0: got.z - got.hz, z1: got.z + got.hz };
+        if (p.keeper) taken.push({ x0: dq.x0, x1: dq.x1, z0: BZ, z1: dq.z1 });   // (the keeper's place behind the counter)
+        else taken.push(dq);
+        put(name, p, got, dq);
+        if (!p.extra) placed.push({ name, ...got, p });
+        out.push(name);
+        break;
+      }
+    }
+    return out;
+  };
+  const order0 = [...list, ...extra.map((e) => e[0])];
+  let order = order0;
+  // (CLUTTER-613 part 3: where the bed rule leaves a tall piece no wall — the two homes the user saw had no other place for
+  //  the shelf while the stove stood in the corner — the tall piece is planned earlier, one step at a time, until the room
+  //  holds every piece of its own it held before (a corner piece may give way to another). A trial plan draws its pieces
+  //  nowhere, only their random numbers, so the room's own are drawn as before; a room the rule leaves whole keeps its
+  //  order and is planned as before)
+  if (CLUTTER613 && order.some((n) => BEDS.has(n)) && order.some((n) => TALL.has(n))) {
+    const trial = (o, rule) => {
+      const rr = rng(seed); styleOf(door, rr); bedRule = rule;
+      const g = plan(o, rr, (name, p) => { if (p.extra) return; const tk = trialKit(); p.draw(tk, rr); tk.buckets.clear(); });
+      bedRule = true;
+      return g;
+    };
+    const was = trial(order, false), n = (g, x) => g.filter((y) => y === x).length;
+    const lost = (g) => was.some((x) => P[x] && n(g, x) < n(was, x));   // (the room's own pieces: a corner piece may give way)
+    const g0 = trial(order, true), tall = order.find((x) => TALL.has(x) && n(g0, x) < n(was, x));
+    if (tall && lost(g0)) {
+      const i = order.indexOf(tall);
+      for (let j = i - 1; j >= 0; j--) {
+        const o2 = order.filter((_, q) => q !== i); o2.splice(j, 0, tall);
+        if (!lost(trial(o2, true))) { order = o2; break; }
+      }
     }
   }
+  const extras = [];
+  plan(order, r, (name, p, got, dq) => {
+    if (p.extra) { const e = drawn(got, name, p, true) || dq; extras.push({ name, x: o.X(got.x), z: o.Z(got.z), ry: got.ry, hx: (e.x1 - e.x0) / 2, hz: (e.z1 - e.z0) / 2, cx: o.X((e.x0 + e.x1) / 2), cz: o.Z((e.z0 + e.z1) / 2) }); }
+    const fp = B.put(got.x, got.z, got.ry, H140?.ih[name] ? (kk) => H140.ihDraw(name, kk, r, p.draw) : (kk) => p.draw(kk, r), {}, p.low ? { noStand: true, seeThrough: true } : { noStand: true });
+    if (fp && !fp.hw && !fp.r) B.col(got.x, got.z, got.hx, got.hz, 1.0, { noStand: true });
+    if (!fp) B.col(got.x, got.z, got.hx, got.hz, 1.0, { noStand: true });
+    if (p.keeper) IH[rid].npcSpots.keeper = { x: o.X(got.x), z: o.Z(BZ + 0.55), a: 0 };
+  });
+  // (the pieces in the room's own order, whatever order they were planned in: its two looks stay at its first two)
+  if (order !== order0) placed.sort((a, b) => list.indexOf(a.name) - list.indexOf(b.name));
   IH[rid].pieces = placed.map((q) => q.name);
   IH[rid].extras = extras;   // (CLUTTER-613 part 2: ORDER-140's corner pieces, where they stand: hamrooms.js dressLharRoom keeps clear of them)
   IH[rid].placed = placed.map((q) => ({ name: q.name, x: o.X(q.x), z: o.Z(q.z), ry: q.ry, hx: q.hx, hz: q.hz, fd: q.p.fd }));   // (HAMALAYI-LIFE: where each piece stands)

@@ -142,6 +142,7 @@ export function dressLharRoom(R, info, which, physics) {
     return [x, z];
   };
   const sets = {}, cols = {};
+  let packWall = false;   // (CLUTTER-613 part 3: the bundles alone at a wall, away from the door: the look says so)
   const group = (name, fill) => { const g = new THREE.Group(); g.visible = false; R.group.add(g); const kk = new Kit(g); fill(kk); kk.flush(); sets[name] = g; };
   // (each set's things are solid while shown: a box over them, off with the set)
   const solid = (name, x, z, hw, hd, top) => { const c = physics.add({ type: 'box', x: gp.x + x, z: gp.z + z, hw, hd, top, noStand: true }); c.enabled = false; R.colliders?.push(c); (cols[name] ||= []).push(c); };
@@ -152,6 +153,7 @@ export function dressLharRoom(R, info, which, physics) {
     // (CLUTTER-613 part 2: where the room has no floor for both, kept clear of ORDER-140's log basket, the bundles alone)
     if (!p && CLUTTER613) { p = spot(0.4, 0.36); one = !!p; }
     if (!p) return;
+    packWall = one && Math.hypot(p[0] - F.LX, p[1] - F.doorZ) > 2.0;
     solid('pack', p[0], p[1], one ? 0.4 : 0.76, 0.36, 0.6);
     kk.at(one ? p[0] : p[0] - 0.36, 0, p[1], 0.2, () => sackPile(kk, { seed: 3 + which.length }));
     if (!one) kk.at(p[0] + 0.42, 0, p[1], -0.1, () => { crate(kk, 0.55, { pal: 'honey' }); for (const s of [-1, 1]) kk.add(rbox(0.57, 0.02, 0.03, 0.005), MAT.cloth('#c8b08a', '#a89070'), 0, 0.3 + s * 0.12, 0.29); });
@@ -182,7 +184,7 @@ export function dressLharRoom(R, info, which, physics) {
   // the hearth: lit while somebody lives here, low and cold while the house stands empty
   const base = R.lights.map((l) => l.userData.base);
   return {
-    shown: null, home: null,
+    shown: null, home: null, packWall,
     set(phase, home) {
       this.shown = phase && sets[phase]?.children.length ? phase : null; this.home = !!home;
       for (const [name, g] of Object.entries(sets)) { g.visible = name === phase; for (const c of cols[name] || []) c.enabled = g.visible; }

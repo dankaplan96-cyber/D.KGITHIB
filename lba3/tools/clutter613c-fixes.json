@@ -1,0 +1,134 @@
+[
+ {
+  "area": "ih_otringal_6_m29",
+  "n": 1,
+  "x": 10400,
+  "z": -800,
+  "span": 7.6,
+  "what": "the tile-setter's home, Otringal: chest, goods shelf, plant and dish rack as in every home; now glazed blocks on a shelf and crates of tiles (the bed and the stove, its two looks, unchanged)",
+  "at": [
+   10401.15,
+   -801.11
+  ]
+ },
+ {
+  "area": "ih_otringal_3_m59",
+  "n": 2,
+  "x": 10550,
+  "z": -800,
+  "span": 6.7,
+  "what": "Ulla the fruit seller's home, Otringal: chest, shelf and plant out; crates and sacks for tomorrow's stall in (she works at her stove)",
+  "at": [
+   10551.15,
+   -801.11
+  ]
+ },
+ {
+  "area": "ih_otringal_17_m71",
+  "n": 3,
+  "x": 10600,
+  "z": -800,
+  "span": 5.7,
+  "what": "the sweeper's room, Otringal: shelf and plant out, a broom on the wall in (his line: a broom by the door, another by the bed); a bare, tidy room",
+  "at": [
+   10601.15,
+   -801.11
+  ]
+ },
+ {
+  "area": "ih_otringal_55_m47",
+  "n": 4,
+  "x": 10750,
+  "z": -800,
+  "span": 7.8,
+  "what": "the big family's flat, Otringal: the children's bunk beside the big bed, a dresser of plates; shelf and plant out",
+  "at": [
+   10751.16,
+   -801.1
+  ]
+ },
+ {
+  "area": "ih_otringal_59_m60",
+  "n": 5,
+  "x": 10850,
+  "z": -800,
+  "span": 7.3,
+  "what": "the horn player's home, Otringal: a pot-bellied stove, drums, a wardrobe for his stage clothes, a candle stand; chest, shelf, plant and log basket out",
+  "at": [
+   10851.16,
+   -801.1
+  ]
+ },
+ {
+  "area": "ih_otringal_m49_55",
+  "n": 6,
+  "x": 10650,
+  "z": -850,
+  "span": 6.7,
+  "what": "a dock worker's family home, Otringal: a pot-bellied stove and barrels; shelf and plant out",
+  "at": [
+   10651.15,
+   -851.11
+  ]
+ },
+ {
+  "area": "ih_otringal_12_43",
+  "n": 7,
+  "x": 10850,
+  "z": -850,
+  "span": 7,
+  "what": "the old couple's home, Otringal: a dresser (their two cups) for the goods shelf, plants; chest out",
+  "at": [
+   10851.15,
+   -851.11
+  ]
+ },
+ {
+  "area": "ih_platform_m24_m27",
+  "n": 8,
+  "x": 10950,
+  "z": -950,
+  "span": 5.1,
+  "what": "a Platform home: the goods shelf stood 0.25 m behind the bed's long side; it stands in the far corner, the stove on the left wall",
+  "at": [
+   10951.14,
+   -951.12
+  ]
+ },
+ {
+  "area": "ih_knartas_19_m22",
+  "n": 9,
+  "x": 10650,
+  "z": -900,
+  "span": 4.8,
+  "what": "the net-mender's, Knartas: the same; the shelf on the back wall by the bed's foot, the stove on the left wall; the log basket gives way to the dish rack",
+  "at": [
+   10651.48,
+   -900.6
+  ]
+ },
+ {
+  "area": "ih_hall",
+  "n": 10,
+  "x": 10950,
+  "z": -1050,
+  "span": 7.8,
+  "what": "the School's dormitory (Desert Island): the same rule moves the second bunk 0.4 m along the wall (the only other room it changes)",
+  "at": [
+   10951.16,
+   -1051.1
+  ]
+ },
+ {
+  "area": "ih_ham_lhar3",
+  "n": 11,
+  "x": 10750,
+  "z": -1050,
+  "span": 4.8,
+  "what": "Bero's house, Lhar, moving day: the room is unchanged; his look now reads 'Sacks by the wall.' (left: 'Sacks by the door.')",
+  "at": [
+   10751.49,
+   -1050.6
+  ]
+ }
+]
