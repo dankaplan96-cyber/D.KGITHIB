@@ -4,6 +4,7 @@
 //   SERVE=1 QS='&sky=night' OUT=captures/p68-s3/after-night node tools/p68-s3-shots.mjs
 //   SERVE=1 QS='&p68s3=old' OUT=captures/p68-s3/before node tools/p68-s3-shots.mjs                before (stage 2)
 //   SERVE=1 QS='&p68s3=old&sky=night' OUT=captures/p68-s3/before-night node tools/p68-s3-shots.mjs
+//   SERVE=1 QS='&p68s7=old' OUT=captures/p68-s7/before node tools/p68-s3-shots.mjs    (stage 7: before = stage 6)
 //   ONLY=16: one picture again (its number's start); NOCIT=1: without Citadel's three
 // Balanced, 1280x720. The game runs 45 s before the pictures (the residents are out on their rounds); every picture is
 // from a fixed camera. Evidence: automated runtime only (SwiftShader).
@@ -29,16 +30,17 @@ console.log('enter', await go('p68'));
 await page.waitForTimeout(4000);   // (the kits' exports and the people's models fetched)
 await ev(() => { game.hero.pos.set(5200 - 6, 1, -2400 + 72); for (let i = 0; i < 45; i++) game.step(1); });
 // a fixed camera; the hero stands at `hero` (local x, z), or unseen between the camera and the view, so the residents there are simulated in full
-const cam = async (name, [cx, cy, cz], [lx, ly, lz], hero = null) => {
+const cam = async (name, [cx, cy, cz], [lx, ly, lz], hero = null, g = false) => {   // (g: cy and ly over the ground there)
   if (ONLY && !name.startsWith(ONLY)) return;
-  const n = await ev(([AT, cx, cy, cz, lx, ly, lz, hero]) => {
+  const n = await ev(([AT, cx, cy, cz, lx, ly, lz, hero, g]) => {
     const G = game, C = G.camera, [hx, hz] = hero || [lx + (cx - lx) * 0.5, lz + (cz - lz) * 0.5];   // (between the camera and the view, not drawn: Twinsen is not the subject)
     G.hero.pos.set(AT.x + hx, G.physics.groundAt(AT.x + hx, AT.z + hz, 40), AT.z + hz); G.hero.prevPos.copy(G.hero.pos);
     for (let i = 0; i < 20; i++) G.step(0.05);
     if (G.hero.rig?.root) G.hero.rig.root.visible = !!hero;
+    if (g) { cy += G.physics.groundAt(AT.x + cx, AT.z + cz, 40); ly += G.physics.groundAt(AT.x + lx, AT.z + lz, 40); }
     C.position.set(AT.x + cx, cy, AT.z + cz); C.lookAt(AT.x + lx, ly, AT.z + lz); C.updateMatrixWorld();
     return G.npcs.filter((n) => n.def.area === 'p68' && n.present && !n.away && !n.inside && Math.hypot(n.pos.x - AT.x - lx, n.pos.z - AT.z - lz) < 14).map((n) => n.def.id.slice(4));
-  }, [AT, cx, cy, cz, lx, ly, lz, hero]);
+  }, [AT, cx, cy, cz, lx, ly, lz, hero, g]);
   const d = await draws(); stats[name] = { ...d, people: n }; await save(name); console.log(name, JSON.stringify(stats[name]));
 };
 await cam('00-overview', [-10, 62, 118], [-10, 0, -8], [-6, 72]);
@@ -76,6 +78,13 @@ await cam('30-approach', [-6, 7, 132], [-6, 1, 90]);
 await cam('31-tide-line', [-84, 2.6, 86], [-104, 0.6, 74]);
 await cam('32-door-path', [72, 3.2, 44], [78, 1.2, 36]);
 await cam('33-pier-seaward', [-6, 4, 78], [-6, 0.5, 112]);
+// stage 7 (principal68s7.js): the market on the street, the west lane, the mill's yard, the north fields, the quay's cargo
+await cam('34-market', [-8.5, 3.4, 44], [4, 1.0, 50.5], null, true);
+await cam('35-west-lane', [-54, 4.2, 41], [-68, 1.4, 37]);
+await cam('36-mill-yard', [-84, 5, 60], [-95, 2, 48]);
+await cam('37-north-fields', [0, 7, -34], [-30, 0.5, -46], null, true);   // (the farm stands on the terrace: heights over its ground)
+await cam('38-quay-cargo', [-36, 4.5, 62], [-48, 1.5, 74]);
+await cam('39-fountain', [-11, 4.2, 24], [-3, 1.0, 32]);
 if (!ONLY) { console.log('enter', await go('p68_tavern')); await page.waitForTimeout(600);
  const r = await ev(() => { const G = game, H = G.hero; for (let t = 0; t < 2; t += 0.05) { H.angle = Math.PI; G.step(0.05); } return { room: G.room?.id, keeper: !!G.npcs.find((n) => n.def.id === 'p68_pember')?.present }; }); const d = await draws(); stats['17-tavern-room'] = { ...r, ...d }; await save('17-tavern-room'); console.log('17-tavern-room', JSON.stringify(stats['17-tavern-room'])); }
 if (!process.env.NOCIT && !ONLY) for (const [n, x, z, a] of [['cit-square', -42, 4, Math.PI], ['cit-twinsen-street', -44, 70, Math.PI], ['cit-harbour', -88, 40, Math.PI * 0.5]]) {
