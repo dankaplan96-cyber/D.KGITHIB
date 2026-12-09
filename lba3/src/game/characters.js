@@ -1985,6 +1985,12 @@ const polyEyeMat = new LbaMaterial();
 // ends up (concerned). Relative deltas on 48 vertices; every other vertex is zero. Sized by the brows' own span (Zoé's
 // head is smaller than his). A model without such brows still gets the eyes' and the mouth's part of an expression.
 const BROW_COLS = { twinsen: [0x4a3014, 0x5a3a1e], twinsen_fig: [0x5a3a1e], zoe: [0x5a3a22, 0x3e2616] };   // (FACE-ACT: her brows darker, #3e2616)
+// BROWS-613 (the local agent's ORDER-136 follow-up, 7.12): the brows the auto-finder misses, by colour and a band of their
+// own: Snuff's lie back along his snout (8 cm behind the eye's middle), Bzizz's reach 16 cm over his eyes, Gleb's 14 cm
+// over his and 9 cm out past them. `?brows613=old`: these three keep no moving brows, as before.
+const BROWS613 = typeof location === 'undefined' || !/[?&]brows613=old\b/.test(location.search);
+if (BROWS613) Object.assign(BROW_COLS, { zmole2: [0x985c2e], zbee1: [0x3e3333], sphero2: [0x732717] });
+const BROW_BAND = BROWS613 ? { zmole2: { dz: 0.08 }, zbee1: { dy: 0.17 }, sphero2: { dy: 0.145, x: 0.09 } } : {};
 // FACE-1b (the brief: "then extend the proven approach to recurring characters"): the other models' brows found by
 // themselves. A model's brows are pieces of their own (cast_poly.py brow_strips: a strip over each eye), often in the
 // hair's colour, so colour alone can't tell them from a fringe: the triangles round the brows are joined into pieces by
@@ -2039,8 +2045,8 @@ function addBrowMorphs(geo, P, name) {
     for (let i = 0, v = 0; i < pos.length; i += 3, v++) {
       const c = (col[i] << 16) | (col[i + 1] << 8) | col[i + 2];
       if (!cols.includes(c)) continue;
-      const dy = pos[i + 1] - E[1];
-      if (dy < 0.01 || dy > 0.09 || Math.abs(pos[i]) > ex + 0.08 || pos[i + 2] < E[2] - 0.07) continue;
+      const dy = pos[i + 1] - E[1], B = BROW_BAND[name];
+      if (dy < 0.01 || dy > (B?.dy ?? 0.09) || Math.abs(pos[i]) > ex + (B?.x ?? 0.08) || pos[i + 2] < E[2] - (B?.dz ?? 0.07)) continue;
       idx.push(v);
     }
   } else {
@@ -2058,7 +2064,7 @@ function addBrowMorphs(geo, P, name) {
   const cnt = new Map();
   for (let i = 0; i < pos.length; i += 3) {
     const dy = pos[i + 1] - E[1];
-    if (dy < -0.02 || dy > 0.12 || Math.abs(pos[i]) > ex + 0.1 || pos[i + 2] < E[2] - 0.1) continue;
+    if (dy < -0.02 || dy > (BROW_BAND[name]?.dy ?? 0.09) + 0.03 || Math.abs(pos[i]) > ex + (BROW_BAND[name]?.x ?? 0.08) + 0.02 || pos[i + 2] < E[2] - (BROW_BAND[name]?.dz ?? 0.07) - 0.03) continue;
     const c = (col[i] << 16) | (col[i + 1] << 8) | col[i + 2];
     if (!cols.includes(c)) cnt.set(c, (cnt.get(c) || 0) + 1);
   }
@@ -2066,7 +2072,7 @@ function addBrowMorphs(geo, P, name) {
   for (let i = 0; i < pos.length; i += 9) {
     if (((col[i] << 16) | (col[i + 1] << 8) | col[i + 2]) !== skinC) continue;
     let ok = true;
-    for (let q = 0; q < 9; q += 3) { const dy = pos[i + q + 1] - E[1]; if (dy < -0.03 || dy > 0.14 || Math.abs(pos[i + q]) > ex + 0.12) ok = false; }
+    for (let q = 0; q < 9; q += 3) { const dy = pos[i + q + 1] - E[1]; if (dy < -0.03 || dy > Math.max(0.14, (BROW_BAND[name]?.dy ?? 0) + 0.05) || Math.abs(pos[i + q]) > ex + Math.max(0.12, (BROW_BAND[name]?.x ?? 0) + 0.04)) ok = false; }
     if (ok) tri.push(i);
   }
   const skinZ = (x, y) => {
