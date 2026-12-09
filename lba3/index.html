@@ -285,6 +285,27 @@
   <div id="chapter"><small></small><h2></h2></div>
   <div id="fade"></div>
 
+  <!-- SPLASH-613 (the user on a phone hotspot, 9.12: "it doesn't get past this screen"): the game's code is one 13 MB file on
+       itch, and the logo held until it had downloaded and run; on a slow connection that was minutes with no sign of life. The
+       logo's 2.6 s now count from the page itself, then the picture, the bar and "Downloading the game…" with the seconds
+       waited show while the code still downloads; the game takes the screen over when it starts (window.__mainUp).
+       `?splash613=old`: as before. -->
+  <script>
+    (function () {
+      if (/[?&]splash613=old\b/.test(location.search) || (navigator.webdriver && !/[?&]splash\b/.test(location.search)) || /[?&]nosplash\b/.test(location.search)) return;
+      var he = false; try { he = !window.LBA_EN_ONLY && (JSON.parse(localStorage.getItem('sunshard_settings_v1') || '{}').lang === 'he'); } catch (e) {}
+      var t0 = Date.now();
+      setTimeout(function tick() {
+        if (window.__mainUp) return;
+        var L = document.getElementById('loading'), st = document.getElementById('loading-step'), f = document.getElementById('load-fill');
+        if (!L || L.classList.contains('hidden')) return;
+        if (!L.classList.contains('art')) { L.classList.add('art'); if (f) { f.style.transition = 'transform 90s cubic-bezier(.1,.6,.3,1)'; f.style.transform = 'scaleX(0.22)'; } }
+        var s = Math.round((Date.now() - t0) / 1000) + 3;
+        if (st) st.textContent = (he ? 'מוריד את המשחק…' : 'Downloading the game…') + (s >= 12 ? (he ? ' ' + s + ' שנ׳ — בחיבור איטי זה יכול לקחת כמה דקות' : ' ' + s + ' s — on a slow connection this can take a few minutes') : '');
+        setTimeout(tick, 1000);
+      }, 2600);
+    })();
+  </script>
   <script type="module" src="src/main.js"></script>
 </body>
 </html>

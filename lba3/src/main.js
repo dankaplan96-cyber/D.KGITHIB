@@ -4714,7 +4714,11 @@ class ArriveCard {
 }
 // MEA Studio's logo plays first (2.6 s) while the assets download; the automated tests skip it
 const SPLASH_MS = (navigator.webdriver && !/[?&]splash/.test(location.search)) || /[?&]nosplash/.test(location.search) ? 0 : 2600;
-const splashDone = new Promise((r) => setTimeout(() => { document.querySelector('#loading')?.classList.add('art'); r(); }, SPLASH_MS));
+// (SPLASH-613: the logo's time counts from the page's start, not from this code's arrival — on a slow connection the
+//  page's own script has shown the picture and the bar while the code downloaded; `?splash613=old`: 2.6 s from here)
+const SPLASH613 = !/[?&]splash613=old\b/.test(location.search);
+window.__mainUp = true;
+const splashDone = new Promise((r) => setTimeout(() => { document.querySelector('#loading')?.classList.add('art'); r(); }, SPLASH613 && SPLASH_MS ? Math.max(0, SPLASH_MS - performance.now()) : SPLASH_MS));
 // the logo's sound (the user: "the opening screen has no sound effects"), synthesized and timed to the CSS: a
 // rising pluck per letter stroke (0, .3, .6 s), a drop per drip (.9, 1.25, 1.5 s), a soft chord as STUDIO opens
 // (1.3 s) under the shine's sweep (1.2 s). The desktop build may play sound without a click; a browser may not
@@ -4771,7 +4775,10 @@ const meaSting = () => {
 // P156: the title's music asked for before anything else the page fetches (engine/music.js prefetchTitleMusic)
 prefetchTitleMusic();
 if (SPLASH_MS) meaSting();
-loadBar(0.08);
+// (SPLASH-613: the page's own bar already moving while the code downloaded keeps its place: never back to 0.08; its
+//  "Downloading the game… N s" gives way to the game's own steps)
+{ const f = document.querySelector('#load-fill'), was = SPLASH613 && f?.style.transform ? parseFloat(/scaleX\(([\d.]+)/.exec(f.style.transform)?.[1]) || 0 : 0;
+  if (was) { loadingStep('Loading…'); loadBar(Math.max(0.08, Math.min(0.24, was + 0.02)), 400); } else loadBar(0.08); }
 // resolves after the browser has painted (so a loading message shows before a long synchronous step)
 const nextPaint = () => new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
 
