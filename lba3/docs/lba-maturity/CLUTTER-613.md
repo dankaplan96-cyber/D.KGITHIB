@@ -146,7 +146,7 @@ Sheet: `captures/clutter613/zeelich/sheet.jpg`.
 | 9–11 | Barrels in twos (the yard, the hut) | 2404.9, 13 … | keep |
 
 From above: the street has a planter, a lamp, a bench with a bin and bunting every few metres; it reads busy but
-ordered to the agent. Whether the street's planters are too many is a taste call: **ask**.
+ordered to the agent. Whether the street's planters are too many is a taste call: **ask** → the user said keep (9.12).
 
 Fixed 1 (#2), kept 9, SIGNS-613's 1. After the fix the wheel has a collider and the fruit crate stands at
 (2385.5, 8.6), where the hover scooter stood; the scooter found no other free wall and is left out (DRESS-139 lists
@@ -196,7 +196,7 @@ Sheet: `captures/clutter613/hamalayi/sheet.jpg`. No fix.
 | 4, 6, 12 | A crate and barrels by a house wall | 4301.6, -0.9 … | keep |
 | 8 | Freight at the cable lift: crates, a barrel, a sledge | 4330.6, -22.5 | keep: the lift's freight |
 | 9 | The monastery's prayer wheels either side of the door | 4334, -45.6 | keep |
-| 10, 11 | The monastery yard's corner: a cart, crates, a sledge, a barrel, a snowman's balls by the fire | 4327, -38 | keep: a working yard's corner, the yard's middle is clear. Whether it is one thing too many is a taste call: **ask** |
+| 10, 11 | The monastery yard's corner: a cart, crates, a sledge, a barrel, a snowman's balls by the fire | 4327, -38 | keep: a working yard's corner, the yard's middle is clear. Whether it is one thing too many is a taste call: **ask** → the user said keep (9.12) |
 
 ## The cloud isles (outdoors)
 
