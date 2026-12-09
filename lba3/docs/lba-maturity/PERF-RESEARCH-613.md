@@ -459,3 +459,122 @@ same two that failed once before this change, and each passes when run alone, wi
 (ceiling 472 + 2), depot 533 / 553, station 518.5 / 537.5, street 328.5 / 341.5, lane 303 / 317. The counts rose
 with the integration branch merged in, not with this change, which takes 13 to 20 off each. Not fixed here: it is
 that branch's content, and its ceilings to restate.
+
+## 12. The main pass's draws from up top: what raised them (`?perf613lift=old`)
+
+*Automated runtime only (SwiftShader): draw counts and pixels, no GPU time, no frame times.*
+
+`draws-up-top` (High, 1280×720) failed its ceilings (set 28.11 at `0d4e83a2e`; §11's last paragraph). Question: which
+content raised them, and can any of it be folded without a change in the picture.
+
+**By release.** The current test copied into a checkout of each commit, one boot each (`NOAB=1`: the far batches'
+A/B left out), worst heading of 8, main-pass draws:
+
+| commit | street | lane | plateau | depot | station |
+|---|---|---|---|---|---|
+| `0d4e83a2e` (the ceilings' commit) | 306 | 275 | 453 | 483 | 471 |
+| v223 `c86206ecf` | 341 | 313 | 529 | 557 | 545 |
+| v226 `8bde7120f` | 341 | 314 | 528 | 556 | 543 |
+| v228 `2f1cccbf2` | 341.5 | 318 | 527 | 556 | 543.25 |
+| v229 `10c80a536` | 341.5 | 318 | 522 | 552 | 538.25 |
+| v230 `e5f09b6fd` | 338.5 | 316 | 521 | 549 | 537.25 |
+| v231 `da8f69d1b` (§11's arrays on) | 328 | 304 | 505 | 532 | 519.25 |
+| the same, `?perf613na=old` | 341 | 318 | 523 | 552 | 538.25 |
+| the same with this section's change | 322 | 300 | 496 | 523 | 510.25 |
+| the same, `draws-up-top` itself (with its far A/B) | 322 | 299 | 494 | 523.5 | 510 |
+
+All the rise is between `0d4e83a2e` and v223 (+35 to +76); after it the counts are flat or falling. The ceilings
+(`BEFORE`: 310 / 278 / 472 / 502 / 490) are 28.11's counts with the far batches off; the test measures with them on,
+whose 28.11 counts were 305.5 / 277 / 453 / 484 / 470.5 (its own comment), as measured here.
+
+**What, inside that window.** At v231, the worst heading of each place, one switch off at a time (v231 328 / 302 /
+503 / 534 / 518; `0d4e83a2e` 307 / 277 / 452 / 486 / 470):
+
+| switch off | street | lane | plateau | depot | station | what it is |
+|---|---|---|---|---|---|---|
+| `lifts69=old` | −19 | −12 | −31 | −31 | −32 | LIFTS-69: Citadel's harbour and headland lifts |
+| `lampday289=old` | −8 | −5 | −14 | −14 | −14 | LAMPDAY-289: the street lamps' glass by day |
+| `light=old` | −7 | −5 | −14 | −13 | −14 | the same glass (LAMPS-315's switch) |
+| `peoples512`, `citadel72`, `chars168`, the people's looks, the window scenery, each | −4 to +2 | −1 to +1 | −1 to +3 | −1 to +2 | −2 to +4 | no effect (one boot's spread) |
+| all the approvals off at once | −26 | −17 | −46 | −46 | −46 | within 8 of `0d4e83a2e` |
+
+The rest is people: the plateau's worst view draws 23 more people's parts than at `0d4e83a2e` (Zed 6, Gleb 5, Amos 4,
+Felix 3, Tosk 1, several others 1 each), which §11's arrays (−20 there) about offset; and a few small kits: the
+sleepers' Zzz sprites (3, `actors.js`), the boat stage (2), the city dressing, the cart stops, the sewers' key box.
+
+**1. The lifts (fixed, `?perf613lift=old`).** Citadel's two lifts were built in `Story.update` on his first frame
+outdoors (`Lifts69.ensure`), after `Game.init` had made the town's draw and shadow batches: every part was drawn
+alone, the fixed frame (3 meshes of merged members), the bell and the two sign boards included. Now
+`Lifts69.prebuild()` builds Citadel's in Story's constructor, before those batches; the parts that move or toggle (the
+deck and all on it, the rope, the wheel, the landing gates, the call levers' handles) are marked `userData.keep`, which
+both `drawbatch.js` and `shadowcull.js` read: they are drawn and cast on their own as before. An isle's lift is still
+built on his first visit. Source: `src/game/lifts69.js` (`LIFT613`, `prebuild`, `ensure(at)`, `objs`), `src/game/story/index.js`,
+`src/engine/shadowcull.js` (`fullDetail`).
+
+Built before the area's shadow batches, the lifts' pieces would also have come under two rules the old build never
+applied to them, being added after the area's lists were made: the distance detail (Balanced and below hide a small
+piece far from the camera) and, for the parts that cast on their own, the small casters' shadow distance. A first
+version did, and Balanced lost a few small far parts (its gain was about twice High's). Now each mesh of Citadel's
+lifts carries `userData.fullDetail`, which `shadowcull.js` reads in three places: such a piece is not in the distance
+detail's lists, and a part that moves casts as built, not in the solo list; a fixed caster's shadow still goes in
+the shadow batch.
+
+`SERVE=1 node tests/perf613-lift.mjs` (640×360; `Q=balanced` for Balanced). **The picture, in one boot** (as §11's
+test): the same frozen frame drawn with the batches rebuilt as they are, then with every one of the lifts' 26 objects
+kept out of them (as the old build drew them), then as they are again:
+
+| view (one boot) | High: main draws, lifts out → in | differing pixels | Balanced: main draws | differing pixels |
+|---|---|---|---|---|
+| the plateau | 446 → 437 | 0 of 230,400 | 408 → 400 | 0 |
+| the street | 308 → 303 | 0 | 291 → 286 | 0 |
+| the harbour lift | 215 → 209 | 0 | 198 → 192 | 0 |
+
+The same frame twice: 0; rebuilt as it was: 0. (A first version of this check found up to 644 differing pixels: the
+lifts' frame lost its shadow. It was the check's own fault: after rebuilding the shadow batches it did not set the
+area the shadow cache reads, so no shadow batch was drawn at all. With `shadowCull.update` after the rebuild: 0. The
+draw batches alone gave 0 from the start.)
+
+**Across boots** (old / new / old, the people hidden): in each view, every mesh of the lifts that the old build drew
+in the main pass or cast a shadow from is drawn (itself or by its batch) and casts (itself or by its shadow batch) in
+the new one: PASS at both presets. Main draws:
+
+| view | High | Balanced |
+|---|---|---|
+| the plateau | 469 / 460 / 470 | 417 / 408 / 416 |
+| the street | 320 / 319 / 320 | 289 / 284 / 289 |
+| the harbour lift | 225 / 220 / 225 | 198 / 192 / 198 |
+| the same, its deck ridden up | 227 / 222 / 227 | 200 / 194 / 200 |
+
+Shadow-pass draws: 14 at High, 1 at Balanced (the static cache), in every view, before and after. Pixels across boots
+are printed for information only: two boots of one build differ by themselves (Twinsen, the water), and in one High
+run the new boot differed from both old ones over the whole frame (about 2,000 to 3,000 pixels against 650 to 850
+between the old ones); cause not examined, not seen in the other High runs. The one-boot check is the proof for the
+batching; the per-mesh check, for the rules above.
+
+Also checked: the lifts stand where they stood (landings, levers, wheel, bell, gates, deck, and 21 / 19 colliders:
+equal new and old); the deck and its parts stay out of the batches on a ride up and back; the headland's bell is in a
+batch, the harbour's is alone of its kind in its 48 m cell (the bell never moves: only its sound plays). Gain: the
+plateau −9 or −10, the harbour lift −5 (High) and −6 (Balanced), the street −5 at Balanced and within the boots'
+spread at High; the five up-top views at High −4 to −9. Of the ~31 draws LIFTS-69 adds at the plateau, about 10 are
+recovered; the rest are the parts that move or toggle, and stay.
+
+**2. The lamps' glass (not implemented, a proposal).** LAMPDAY-289 sets each bulb's emissive intensity by the hour
+(`lightlamps.js` dayBulbs), after the batches are made; `drawbatch.js` `watch()` sees a folded piece's look change and
+releases it for good, so every bulb in view is drawn alone (7 to 14 draws). A fix: on a change of look only (the
+same geometry and matrix), fold the piece again with its new emissive value at the next settle, behind the
+scene-change black, instead of releasing it; and set the lamps' state before the batches are first made. It touches
+batching that works (rooms restore the bulbs and dim them again on the way out, so a naive version releases them
+anyway): it waits for approval.
+
+**3. Proposed ceilings (not changed here).** The worst of the two fix-on runs above: street 322, lane 300, plateau
+496, depot 523.5, station 510.25 (the two runs differ by 0 to 2). As `BEFORE` values (the test adds its own +2):
+322 / 300 / 496 / 524 / 511, so the test passes up to 324 / 302 / 498 / 526 / 513. To name beside them: the
+lifts' moving parts, the lamps' glass by day (until item 2), the townspeople added since 28.11 (Zed, Gleb, Amos,
+Felix, Tosk, the sleepers' Zzz), the boat stage, the cart stops. `UPTOP_MAX` (486, no margin added) fails the same
+way: 498 would match the plateau with the same margin.
+
+Tests: `perf613-lift` PASS at High and at Balanced (with the vertex check: every lift mesh's vertices the same new
+and old); `lifts-69` PASS (A–C, then D–F in a second run: the first was cut by a machine restart); `perf613-shadow`,
+`perf613-settle` PASS; `draws-up-top` FAILs its fixed ceilings as before (the numbers above, measured before
+`fullDetail`: it changes nothing in High's main pass, where the distance detail is off), its far batches' pixel check
+PASS. Not run: `feedback-guard` (not asked), the laptop.
