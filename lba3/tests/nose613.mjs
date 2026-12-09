@@ -21,7 +21,7 @@ const run = async (query) => {
     // 1. walking straight up to him from 2.5 m in front, 3 s
     const a0 = n.angle;
     place(2.5, a0); G.step(0.3);
-    P.holdFor(['ArrowUp'], 3);
+    P.go(n.pos.x, n.pos.z, { tol: 0.05, maxT: 4, fight: false });
     out.walk = { d: +h.distTo(n).toFixed(3), tipIn: tipIn() };
     // 2. a talk opened with him at the old rim (0.85 m) on Bzizz's side: Bzizz turns to him
     n.angle = a0; place(0.85, a0 + 1.3); G.step(0.05);
@@ -31,7 +31,7 @@ const run = async (query) => {
     // 3. from the side (not his front): the old rim still holds
     while (G.state === 'dialog') { G.hud.advance(); G.step(0.1); }
     n.angle = a0; place(2.0, a0 + Math.PI / 2); n.busy = () => true;   // (busy: he doesn't turn)
-    P.holdFor(['ArrowUp'], 2.5);
+    P.go(n.pos.x, n.pos.z, { tol: 0.05, maxT: 4, fight: false });
     out.side = { d: +h.distTo(n).toFixed(3) };
     delete n.busy;
     window.__n = n;
