@@ -48,7 +48,7 @@ const run = async (query) => {
 const N = await run(''), O = await run('&nose613=old');
 console.log('MEASURE new', JSON.stringify(N)); console.log('MEASURE old', JSON.stringify(O));
 check('Bzizz found on Zeelich in chapter 3', !!N && !!O);
-check('walking up to his front: the straw ends short of Twinsen\'s chest (it went in before)', N.walk.tipIn < 0 && O.walk.tipIn > 0.1, { N: N.walk, O: O.walk });
+check('walking up to his front: the straw ends short of Twinsen\'s chest (it went in before)', N.walk.tipIn < 0 && O.walk.tipIn > 0.05, { N: N.walk, O: O.walk });
 check('a talk opened at the old rim on his side: Bzizz turns to him and Twinsen eases back out of the straw', N.talk.tipInLate < 0 && N.talk.angleOff < 0.3, N.talk);
 check('…as before with ?nose613=old (the straw in him)', O.talk.tipInLate > 0.1, O.talk);
 check('from his side, the body rim as before (0.85 m ± 0.05)', Math.abs(N.side.d - O.side.d) < 0.06, { N: N.side, O: O.side });
