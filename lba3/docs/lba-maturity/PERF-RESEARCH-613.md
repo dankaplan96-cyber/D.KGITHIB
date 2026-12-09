@@ -573,5 +573,8 @@ lifts' moving parts, the lamps' glass by day (until item 2), the townspeople add
 Felix, Tosk, the sleepers' Zzz), the boat stage, the cart stops. `UPTOP_MAX` (486, no margin added) fails the same
 way: 498 would match the plateau with the same margin.
 
-Tests: `perf613-lift` PASS at High and at Balanced (its last runs); `draws-up-top` FAILs its fixed ceilings as before (the numbers above), its far
-batches' pixel check PASS. Not run: `feedback-guard` (not asked), the laptop.
+Tests: `perf613-lift` PASS at High and at Balanced (with the vertex check: every lift mesh's vertices the same new
+and old); `lifts-69` PASS (A–C, then D–F in a second run: the first was cut by a machine restart); `perf613-shadow`,
+`perf613-settle` PASS; `draws-up-top` FAILs its fixed ceilings as before (the numbers above, measured before
+`fullDetail`: it changes nothing in High's main pass, where the distance detail is off), its far batches' pixel check
+PASS. Not run: `feedback-guard` (not asked), the laptop.
