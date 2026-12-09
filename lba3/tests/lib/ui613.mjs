@@ -123,6 +123,13 @@ export const STATES_LATE = {
   map: (page) => ev(page, () => { const G = game; G.closeInventory?.(); G.setState('play'); G.step(0.05); G.setState('map'); G.hud.openHolomap(); for (let i = 0; i < 6; i++) G.step(0.05); }),
   // the Modern HUD (Settings, Display): the bars, the behaviour row and the minimap stay up
   modern: (page) => ev(page, () => { const G = game; G.hud.closeHolomap(); G.setState('play'); G.settings.hud = 'modern'; G.applySettings(); for (let i = 0; i < 8; i++) G.step(0.05); }),
+  // the Modern HUD with the prompt up beside somebody and the behaviour's caption (UI-613 part 2: the row, the caption and
+  // the prompt at the foot of a phone's screen)
+  modern_prompt: (page) => ev(page, () => { const G = game, h = G.hero; const here = (n) => n.present && n.rig?.root?.visible !== false && Math.hypot(n.pos.x - h.pos.x, n.pos.z - h.pos.z) < 400;
+    const n = G.npcs.filter(here).sort((a, b) => Math.hypot(a.pos.x - h.pos.x, a.pos.z - h.pos.z) - Math.hypot(b.pos.x - h.pos.x, b.pos.z - h.pos.z))[0];
+    if (n) { for (let k = 0; k < 16; k++) { const a = k / 16 * Math.PI * 2, x = n.pos.x + Math.sin(a) * 1.3, z = n.pos.z + Math.cos(a) * 1.3, gy = G.physics.groundAt(x, z, n.pos.y + 2); if (Number.isFinite(gy) && Math.abs(gy - n.pos.y) < 1 && !G.physics.blockedAt(x, z, gy + 0.3, 0.3)) { h.pos.set(x, gy, z); h.angle = Math.atan2(n.pos.x - x, n.pos.z - z); break; } } }
+    for (let i = 0; i < 30; i++) G.step(0.05);
+    h.setBehaviour(h.behaviour === 'discreet' ? 'normal' : 'discreet'); G.step(0.05); }),
   late_back: (page) => ev(page, () => { const G = game; G.settings.hud = 'lba'; G.applySettings(); for (let i = 0; i < 6; i++) G.step(0.05); }),
 };
 

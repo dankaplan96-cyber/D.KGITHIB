@@ -89,6 +89,7 @@ import { koGone } from './game/death.js';
 import { tick as tickMarks, warmMark } from './game/noticemark.js';   // (BEHAVIOUR-MODES: the enemies' "?" / "!")
 import { BehaviourMenu } from './game/behmenu.js';
 import { HUD } from './game/hud.js';
+import { UI613B } from './game/ui613.js';   // (UI-613 part 2: the HUD row's line on touch)
 import { padGlyph, ctrlHtml, Glyphs } from './game/padglyph.js';   // (CONTROLS-157: the pad's buttons as glyphs)
 import './game/text/controls157.js';
 import { Inventory } from './game/inventory.js';
@@ -2775,7 +2776,7 @@ class Game {
       aimAssist: () => t('set_h_aa'),
       lockMode: () => t('set_h_lm_' + (s.lockMode === 'hold' ? 'hold' : 'toggle'), { k: this.input.lastDevice === 'pad' || this.input.lastDevice === 'touch' ? this.hud.key('focus') : `${L('focus')} / right-click` }),   // (CONTROLS-157: hud.key names the pad's RB / R1)
       visual: () => t('set_h_vis_' + (s.visual === '1997' ? '1997' : '2026')),
-      hud: () => t('set_h_hud_' + (s.hud === 'lba' ? 'lba' : 'modern')),
+      hud: () => t('set_h_hud_' + (s.hud === 'lba' ? 'lba' : UI613B && this.touch ? 'modern_touch' : 'modern')),   // (UI-613 part 2: no minimap on touch)
       weather: () => t('set_h_wx_' + (s.weather === 'off' ? 'off' : 'on')),
       music: () => t('set_h_music'), sfx: () => t('set_h_sfx'), voice: () => t('set_h_voice'),
       voiceMode: () => t('set_h_vm_' + (s.voiceMode === 'real' ? 'real' : 'expressive')),

@@ -36,6 +36,7 @@ import * as THREE from 'three';
 import { t, keyHints } from './i18n.js';
 import { keyFor, keyLabel } from '../engine/input.js';
 import { keyHtml } from './padglyph.js';
+import { UI613B } from './ui613.js';   // (UI-613 part 2: the key named once, in the prompt)
 import './text/opening.js';
 import './text/wswitch.js';   // (WEAPON-SWITCH / POCKET-SET: the two tips anywhere in the game)
 
@@ -358,21 +359,26 @@ export class Tutorial {
   }
   stepKeys(id) {
     const g = this.g, h = g.hero, K = (a) => this.key(a), it = g.promptFor;
+    // (UI-613 part 2, the user's yes to UI-613.md's ask 1: the four key lines below were shown only while the prompt
+    //  under him offered that same thing, so the key was named twice ("W Talk" in the panel and in the prompt). The
+    //  prompt keeps it; the panel keeps the goal. The other key lines (move, Discreet, Athletic, the ball, the jump,
+    //  the inventory) name what no prompt says, and stay. ?ui613b=old: the panel names it too)
+    const P = UI613B ? () => '' : (s) => s;
     switch (id) {
       case 'ball': {
         if (!this.done.has('move')) return this.text('move');
-        return it?.kind === 'roomsearch' && it.spot?.id === 'cupboard' ? t('t2_k_search', { k: K('interact') }) : '';
+        return it?.kind === 'roomsearch' && it.spot?.id === 'cupboard' ? P(t('t2_k_search', { k: K('interact') })) : '';
       }
       // (UI-P92, the HUD rule: from a distance the goal and the marker say where to go; the key for the thing comes up in
       //  reach of it, as the cupboard's does)
       // (INTERACT-PICK, P115: and only while the game's own prompt offers that thing — the panel said "W Try the tap" 2 m
       //  from the tap while the prompt said "W Talk" for Zoé beside it, and "W Talk" at Zoé's back with no prompt up and
       //  the key doing nothing: the panel and the prompt now always name the same action)
-      case 'zoe': return it?.kind === 'npc' && it.npc?.def?.id === 'zoe' ? t('t2_k_talk', { k: K('interact') }) : '';
+      case 'zoe': return it?.kind === 'npc' && it.npc?.def?.id === 'zoe' ? P(t('t2_k_talk', { k: K('interact') })) : '';
       case 'inv': return t('tut_inv', { k: K('inventory') });
-      case 'tap': return it?.kind === 'h_yard' ? t('t2_k_try', { k: K('interact') }) : '';
+      case 'tap': return it?.kind === 'h_yard' ? P(t('t2_k_try', { k: K('interact') })) : '';
       // (BEHAVIOUR-MODES: first the switch to Discreet; then, in reach of him asleep, the hand key)
-      case 'dino': return h.behaviour !== 'discreet' ? this.text('discreet') : it?.kind === 'pet' && it.pet?.id === 'dinofly' && it.label === 'p_pet' ? t('t2_k_pet', { k: K('interact') }) : '';
+      case 'dino': return h.behaviour !== 'discreet' ? this.text('discreet') : it?.kind === 'pet' && it.pet?.id === 'dinofly' && it.label === 'p_pet' ? P(t('t2_k_pet', { k: K('interact') })) : '';
       case 'barrels': return this.text('ball');
       case 'pipe': return h.behaviour !== 'athletic' ? this.text('athletic') : t('t2_k_jump', { k: K('action') });
     }

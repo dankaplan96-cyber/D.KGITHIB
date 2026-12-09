@@ -13,6 +13,15 @@
 // Nothing is saved. `?ui613=old`: the interface as it was (the class is not set, the rules above do not run).
 export const UI613 = typeof location === 'undefined' || !/[?&]ui613=old\b/.test(location.search);
 if (typeof document !== 'undefined' && document.body) document.body.classList.toggle('ui613', UI613);
+// UI-613 part 2 (the user approved UI-613.md's "ask the user" 1 to 3, 8.12). `?ui613b=old`: as part 1 left them.
+//  1. The opening's step panel keeps its goal and leaves out the key line while the prompt under him offers the same
+//     thing ("W Talk" once, in the prompt): tutorial.js stepKeys.
+//  2. The Modern HUD on touch: no minimap (the map button opens the Holomap; Settings' Minimap row is not shown there),
+//     the behaviour row right of the stick, not on it (css; hud.js mapTick, main.js syncSettingsUI).
+//  3. A phone held sideways: Settings' choices 40 px high; the page scrolls (css).
+// Nothing is saved: every save loads into either.
+export const UI613B = typeof location === 'undefined' || !/[?&]ui613b=old\b/.test(location.search);
+if (typeof document !== 'undefined' && document.body) document.body.classList.toggle('ui613b', UI613B);
 
 // the words that carry a line's meaning, lower case: four letters or more in Latin script (not "the", "for", "and"),
 // three or more in Hebrew

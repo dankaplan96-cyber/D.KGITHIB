@@ -1005,3 +1005,40 @@ body.ui613.hud-lba #objective, body.ui613.hud-lba #prompt, body.ui613.hud-lba .t
 @media (pointer: coarse) and (max-height: 520px) {
   body.ui613 .inv-panel[data-tab="journal"] .inv-body { height: calc(100vh - 186px); }
 }
+
+/* ===== UI-613 part 2 (the user approved UI-613.md's ask 1 to 3, 8.12). Every rule under body.ui613b (ui613.js sets it;
+   ?ui613b=old leaves it off) ===== */
+/* the Modern HUD on touch: no minimap (it lay under the touch buttons; the map button opens the Holomap, and Settings'
+   Minimap row is not shown there); the portrait phone's menu button back in its corner, which the minimap had */
+@media (pointer: coarse) {
+  body.ui613b:not(.hud-lba) #minimap { display: none; }
+  body.ui613b #settings .set-row[data-hint="minimap"] { display: none; }
+  body.ui613b:not(.hud-lba) #pausebtn { right: max(14px, env(safe-area-inset-right)); }
+}
+/* ...and the behaviour row right of the stick (it lay 11 px into it); the mode caption off the stick: above it, or beside
+   the row where it fits (below) */
+@media (pointer: coarse) and (min-width: 641px) {
+  body.ui613b #behaviour { inset-inline-start: 166px; }   /* (the stick: 24 + 130 px, then 12) */
+  body.ui613b:not(.hud-lba):not(.beh-cross) #modecap { left: 16px; bottom: 212px; }   /* (above the stick: 72 + 130 px, then 10) */
+}
+/* (where the caption fits between the row and the weapon pill, beside the row: 166 + 4 x 62 + 3 x 8 px, then 8; the
+   caption about 250 px, the pill 110 px at 16) */
+@media (pointer: coarse) and (min-width: 840px) and (min-height: 481px) {
+  body.ui613b:not(.hud-lba):not(.beh-cross) #modecap { left: 446px; bottom: 16px; }
+}
+/* (a phone held sideways: the row smaller and at the foot, the caption beside it, the prompt above them and under him) */
+@media (pointer: coarse) and (max-height: 480px) and (min-width: 641px) {
+  body.ui613b:not(.hud-lba):not(.beh-cross) #behaviour { bottom: 8px; gap: 6px; }
+  body.ui613b:not(.hud-lba):not(.beh-cross) .beh { width: 48px; padding: 3px 2px 2px; }
+  body.ui613b:not(.hud-lba):not(.beh-cross) .beh .ico { width: 24px; height: 24px; margin-bottom: 1px; }
+  body.ui613b:not(.hud-lba):not(.beh-cross) .beh .lbl { font-size: 10.5px; }
+  body.ui613b:not(.hud-lba) #prompt { bottom: 66px; }
+}
+@media (pointer: coarse) and (max-height: 480px) and (min-width: 780px) {
+  body.ui613b:not(.hud-lba):not(.beh-cross) #modecap { left: 384px; bottom: 8px; }   /* (the row: 166 + 4 x 48 + 3 x 6 px, then 8) */
+}
+/* a phone held sideways: Settings' choices 40 px high (30 before, so the page fitted without a scroll); the page scrolls
+   between the tabs and the line and buttons under it */
+@media (pointer: coarse) and (max-height: 480px) {
+  body.ui613b #settings .set-page .seg button, body.ui613b #settings .set-page .set-go { min-height: 40px; }   /* (.set-page: over menu296.js's own 30 px, written after this sheet) */
+}

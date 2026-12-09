@@ -16,7 +16,7 @@ import { TOOL_IDS } from './tools.js';
 import './text/wswitch.js';   // (WEAPON-SWITCH: the pill's key hint)
 import './text/modes.js';   // (BEHAVIOUR-MODES: the mode caption)
 import { HUD310 } from './hud310.js';   // (HUD-310: the goal panel over dark rooms: css/style.css body.hud310)
-import { UI613, saysAlready } from './ui613.js';   // (UI-613: nothing said twice, nothing overlapping: ui613.js)
+import { UI613, UI613B, saysAlready } from './ui613.js';   // (UI-613: nothing said twice, nothing overlapping: ui613.js)
 
 const $ = (s) => document.querySelector(s);
 // DPAD-278 (P249, the user's photo of the pad HUD 30.11: "design it like the controller itself"): with a pad in use the
@@ -833,7 +833,7 @@ export class HUD {
     //  after an arrival took a fixed 2.5 ms of every frame for 1–4 s (5.5 ms with the minimap's own 3 ms slice on top), which a
     //  frame already bound by the processor (the laptop on battery) paid in full; it now takes longer to finish there)
     if (!this._in) { const B = this._base(region); if (!B.done) { const t0 = performance.now(); B.step(g.spareMs ? g.spareMs(2.5) : 2.5); g._bgMs = (g._bgMs || 0) + performance.now() - t0; } }
-    if (!this.lba && !this.el.classList.contains('hidden')) this.drawMinimap();
+    if (!this.lba && !this.el.classList.contains('hidden') && !(UI613B && g.touch)) this.drawMinimap();   // (UI-613 part 2: no minimap on touch, css)
   }
 
   // where he is for the maps: the region, and his place on its map (indoors: the door he went in by)
