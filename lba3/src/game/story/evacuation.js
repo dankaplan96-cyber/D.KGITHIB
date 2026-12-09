@@ -19,6 +19,7 @@ import { LaneThread } from './laneline.js';
 import { PX612 } from '../px612.js';   // (PX-612 #1, #11: the next step findable; Vesk's broadcast on the screen's voice)
 import { t } from '../i18n.js';
 import { WEDGE613 } from '../wedge613.js';   // (WEDGE-613: a barrier's end by a lamp post)
+import { CLUTTER613 } from '../clutter613.js';   // (CLUTTER-613 part 2: `?clutter613=old`)
 const SHIP_HULL = 3.0;   // (the ship's hull radius on the spaceport's pad, spaceport.js hullAt)
 
 // (the farmers work the fields south of town; the landing and the fort on the northern plateau)
@@ -192,7 +193,10 @@ export class Evacuation extends ChapterBase {
       // (bales and bundle on the west side, clear of the way in to the farmer and of the lane past the house)
       const bx = p.x - (i === 1 ? -5.2 : 5.2), bz = p.z - 0.3;
       addBale(farmB, bx, H(bx, bz), bz, 0.5 + i);
-      addBale(farmB, bx + (i === 1 ? 0.8 : -0.8), H(bx - 0.8, bz + 1.2), bz + 1.2, 1.4 + i);
+      // (CLUTTER-613 part 2: the second farm's second bale stood east of the first, half over the cliff above the
+      //  spaceport's footbridge, 1.7 m of air under one side, its height read 1.6 m away; it stands west of the first, inland)
+      if (CLUTTER613) addBale(farmB, bx - 0.8, H(bx - 0.8, bz + 1.2), bz + 1.2, 1.4 + i);
+      else addBale(farmB, bx + (i === 1 ? 0.8 : -0.8), H(bx - 0.8, bz + 1.2), bz + 1.2, 1.4 + i);
       addCart(farmB, cx, H(cx, cz), cz, cr, loads[i]);
       solid(cx, cz, cr, 0.7, 0.95, 1.0);
       addBundle(farmB, cx + (i === 1 ? 1.6 : -1.6), H(cx - 1.6, cz + 2.0), cz + 2.0, 0.3 + i);

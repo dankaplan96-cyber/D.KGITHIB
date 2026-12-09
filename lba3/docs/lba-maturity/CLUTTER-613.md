@@ -50,7 +50,9 @@ file another agent is editing: to fix after WEDGE-613).
 | Hamalayi outdoors | hamalayi | every spot and view looked at; nothing to fix |
 | Cloud isles outdoors | 9 isles | spot lists, 25 spots close, 17 views: **partly looked at**; 2 fixed; swept |
 | Ballastra outdoors | ballastra, bl_arches, bl_gardens | spot lists, 2 spots close, 6 views: **partly looked at**; nothing to fix |
-| **Not looked at** | Principal Island (p68 and its rooms); the desert's, the Hamalayi's, the isles' and Ballastra's rooms (the `ih_*` houses, `ham_hall`, `bl_*` rooms, `wm_*`, `esmer*`, `obsv`, `butemple`, `condA/B`, `buhall`, `bumaze`, `arena`, `dome209in`) | inventory numbers only (`NOSHOTS=1`), no picture judged. Later chapters' states nowhere |
+| Part 2: the other rooms | 98 rooms (`ih_*` homes, `ham_hall`, `bl_*`, `wm_*`, `esmer*`, `condA/B`, `butemple`, `buhall`, `bumaze`, `obsv`, `arena`, `dome209in`) | every room seen from above, spots close where found; 5 fixed; swept |
+| Part 2: later chapters | every area at chapter 11 (`base-11-town`) and chapter 15 (`base-15`) against a new game | inventories compared; each outdoor difference pictured in Citadel; 1 fixed (a ch. 11 bale); swept |
+| **Not looked at** | Principal Island (p68 and its rooms, off by default); `celtemple`, `isle_mosquibee` (not this pass's to touch); every other chapter's state; props that a state hides or shows at run time (the recorder lists what is built, not what is visible) | see "Part 2: not looked at" |
 <!-- /STATUS -->
 
 ## Citadel (outdoors)
@@ -246,3 +248,81 @@ scooter left out; Knartas: the jar; the lift dock: the crate). `node tests/dialo
 **Neither was shown to be independent of this pass**: the re-run of chapters 9 and 16 (and a run with
 `?clutter613=old`) did not get the shared browser before this pass stopped. To do next.
 <!-- /SWEEPS -->
+
+## Part 2: the other rooms and later chapters
+
+Evidence: **Automated runtime only (SwiftShader)**, as above. Same switch: `?clutter613=old` gives every room and
+area exactly as before.
+
+### The rooms (new game)
+
+98 rooms, every one seen from above (`captures/clutter613b/rooms-00.jpg` … `rooms-16.jpg`, six to a sheet), each
+finding's spot seen close where the judge listed one. Otringal homes 23, Knartas homes 20, the other isles' homes 12
+(Mosquibee 2, Celebration 1, Under-gas 1, Platform 7, Orchard 1), the desert's homes 12 (Kesh 5, the post's cabins 3,
+`ih_s28`, `ih_hall`, `ih_house_s40`, `ih_hacienda`), the Hamalayi's 8 (`ih_ham_*` 7, `ham_hall`), Ballastra's 8 (`bl_*`),
+the Wannie mine 3 (`wm_*`), the Esmer base 4 (`esmer*`), others 8 (`condA`, `condB`, `butemple`, `buhall`, `bumaze`,
+`obsv`, `arena`, `dome209in`). Six of the last eight record no props (their pieces are merged): judged from above only.
+
+Fixes (sheet `captures/clutter613b/sheet.jpg`, left `?clutter613=old`, right default; `tools/clutter613b-fixes.json`):
+
+| # | Room | What | Fix (file) |
+|---|---|---|---|
+| 1 | `ih_otringal_3_m59` (Ulla's home) | ORDER-140's dish rack hung in the air 0.32 m off the back wall, before a pilaster: the planner's pilaster fallback pulled it off the wall | a piece hung on a wall is not set out before a pilaster; left out (the log basket takes the free wall) (`ihomes.js`) |
+| 2 | `ih_otringal_59_m60` (the horn player's) | the same, before the corner pilaster | the same: left out |
+| 3 | `ih_otringal_12_43` (the old couple's) | the same | the same: left out |
+| 4 | `ih_kesh_house1` (Lumi's weaving room) | the sleeping mat lay under the loom's bench: the drawn loom reaches 0.43 m past the footprint the planner used | the planner keeps a piece's drawn reach clear when it passes the footprint by over 0.1 m (`ihomes.js`, `rooms140.js` `ihBox`); the mat 0.4 m clear |
+| 5 | `ih_ham_lhar3` (Bero's house, Lhar) | the moving-day bundles stood in the log basket: the Lhar dressing did not know the corner pieces | the corner pieces are listed (`IH[room].extras`) and kept clear; with no floor for the crate as well, the bundles alone at the right wall (`hamrooms.js`) |
+
+The planner changes reach only these five rooms: every room's inventory was compared before and after, and with
+`?clutter613=old` it equals the base. A first version that used every piece's drawn reach moved floor plants and log
+baskets in about 18 rooms; the pictures showed those moves were no better, so the corner pieces keep their places.
+
+Kept, with why: the Esmer rooms' sinks 7 cm into the counter (the counter's own basin); `condB`'s glider tarp by the
+gantry (the story's); the plank on `esmerhangar`'s platform; the warehouse crates; bunk beds in pairs; the table between
+two mats in `ih_kesh_house2` (a shared meal). Nothing else was found to fix.
+
+### Later chapters
+
+Every area's inventory (`NOSHOTS=1`, with the new `SAVE=<fixture>` of `tests/clutter613.mjs`) at chapter 11
+(`base-11-town`) and chapter 15 (`base-15`), compared with a new game's. No room differs. Outdoors, Citadel, the
+desert, the Hamalayi, Zeelich and p68 differ. Citadel's chapter-11 differences (the evacuation), the Hamalayi's winch
+and Zeelich's chapter-15 pieces were pictured; the desert's were read as numbers only.
+
+| # | What | Where (x, z) | Verdict |
+|---|---|---|---|
+| 6 | Ch. 11: the second farm's second hay bale stood half over the cliff above the spaceport's footbridge, 1.7 m of air under one side: its height was read 1.6 m away | -24.0, 45.9 | **fix**: it stands west of the first bale, inland, at (-25.6, 45.9), as the other farms' bales do (`evacuation.js`) |
+| | Ch. 11: a cart with sacks by the Weather Wizard's tent | -91, -66 | keep |
+| | Ch. 11: a segment of the evacuation fence through the square's north-west lamp post | -47, 1 | left: the fence is the story's barrier (WEDGE-613 closed its gaps; OREN's gate is in it), not this pass's to move |
+| | Ch. 11: the depot's barrels; a cart on a path; the pump kiosk at its door; the other bales | | keep |
+| | Ch. 11: the Hamalayi's cable winch against the cliff | 4329, -20 | keep |
+| | Ch. 11: the gather point's cart on a slope | -85.7, 100.2 | not judged: not drawn in this state |
+| | Ch. 15: Zeelich's small key and decoration | | keep |
+
+p68's differences (flower boxes) are on an island that is off by default: not looked at.
+
+### Checks
+
+- Stuck sweep (`tests/stuck-sweep.mjs`, `KITS=1`) of the five rooms: VERDICT PASS, 0 trapped; 131, 221, 82, 71 and 35
+  cells; one listed notch in `ih_otringal_3_m59`, there before. Report `captures/stuck-sweep/clutter613b-rooms.json`.
+- Stuck sweep round the moved bale (`SAVE=base-11-town AT=-25.6,45.9 MAXR=10`): VERDICT PASS, 639 cells, 0 trapped, 0 not out fast, 0 notches.
+  Report `captures/stuck-sweep/clutter613b-bale.json`. (A bale has no collider; the sweep checks the ground round it.)
+- `tests/island-doors.mjs` with `ROOMS=` the four isle and Kesh rooms: those four PASS. Its other 2 FAILs come from the
+  `ROOMS=` limit (the Knartas walk had nothing to walk, the keepers' rooms were not built).
+- `tests/hamalayi-life.mjs`: 17 PASS, 1 FAIL (Tenpa `roundM 0`); the same FAIL with `?clutter613=old`, so it is not
+  this pass's (`ham_hall` is not changed).
+- No new text. The full feedback guard was not run (the coordinator's instruction).
+
+### Taste questions (not changed)
+
+- **Ask 1**: the Otringal homes are furnished alike: the same bed, stove, chest, shelf, plant and dish rack from one
+  planner. `captures/clutter613b/ask1-alike-homes.jpg` (six of them).
+- **Ask 2**: a tall goods shelf 0.25 m behind the bed's long side, in `ih_platform_m24_m27` and `ih_knartas_19_m22`.
+  `captures/clutter613b/ask2-shelf-by-bed.jpg`.
+
+### Part 2: not looked at
+
+- Principal Island (p68 and its rooms): off by default (`?principal68=1`), last in the order; not reached.
+- `celtemple`, `isle_mosquibee`: other passes' to touch; listed only.
+- Every chapter state other than 1, 11 and 15; at 11 and 15 the desert's differences were read as numbers only.
+- Props that a state hides or shows at run time: the recorder lists what is built, visible or not.
+- The isles and Ballastra outdoors are still only partly looked at (part 1's status).

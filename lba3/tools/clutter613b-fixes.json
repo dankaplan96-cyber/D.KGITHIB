@@ -58,5 +58,22 @@
    10750.3,
    -1050.79
   ]
+ },
+ {
+  "area": "citadel",
+  "n": 6,
+  "x": -24.4,
+  "z": 45.3,
+  "span": 3.5,
+  "dir": [
+   -1.0,
+   0.0
+  ],
+  "save": "base-11-town",
+  "what": "chapter 11 (the evacuation), the second farm by the spaceport's footbridge: a hay bale stood half over the cliff, 1.7 m of air under one side; set west of the first bale, inland",
+  "at": [
+   -26,
+   45.3
+  ]
  }
 ]

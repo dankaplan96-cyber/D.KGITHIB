@@ -24,5 +24,6 @@
 //   rooms140.js    ihBox(name): the drawn footprint the planner asks for
 //   hamrooms.js    Lhar's moving-day bundles keep clear of the corner pieces too (Bero's stood in the log basket); where
 //                  the room has no floor for the bundles and the crate, the bundles alone
+//   evacuation.js  chapter 11: the second farm's second bale stood half over the cliff; it stands west of the first
 const Q = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('clutter613'); } catch { return null; } })();
 export const CLUTTER613 = Q !== 'old';
