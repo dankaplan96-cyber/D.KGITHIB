@@ -11,6 +11,14 @@
   <script>window.LBA_MUSIC208 = !/[?&]music208=old\b/.test(location.search);   // (the user approved 30.11: the default) // MUSIC-208, to make the variants the default: = !/[?&]music208=old\b/.test(location.search);
     (function () { var l = document.createElement('link'); l.rel = 'preload'; l.as = 'fetch'; l.crossOrigin = 'anonymous'; l.href = 'assets/music/main_theme' + (window.LBA_MUSIC208 ? '_m' : '') + '.mp3'; document.head.appendChild(l); })();</script>
   <link rel="preload" href="assets/music/manifest.json" as="fetch" crossorigin>
+  <!-- LOAD-613 (the user on a phone hotspot, 9.12): what the start waits for asked for as the page is read, not after the
+       13 MB code has downloaded and run: three.js (the code's own imports) and the geometry bake (src/engine/sculpt.js
+       loadBake takes the response over; the itch build names its reordered bake.pack, window.LBA_BAKE_PACK), so the connection
+       is never idle while the code is parsed. `?load613=old`: as before. -->
+  <script>(function () { if (/[?&]load613=old\b/.test(location.search) || /[?&]nobake\b/.test(location.search)) return;
+    var add = function (rel, href, as) { var l = document.createElement('link'); l.rel = rel; l.href = href; if (as) { l.as = as; l.crossOrigin = 'anonymous'; } document.head.appendChild(l); };
+    add('modulepreload', 'vendor/three/build/three.module.min.js'); add('modulepreload', 'vendor/three/build/three.core.min.js');
+    add('preload', window.LBA_BAKE_PACK || window.LBA_BAKE_URL || 'assets/bake.bin', 'fetch'); })();</script>
   <link rel="stylesheet" href="assets/fonts/rubik.css">
   <link rel="stylesheet" href="css/style.css">
   <script type="importmap">
@@ -270,6 +278,10 @@
       <div class="studio">STUDIO</div><div class="shine"></div>
     </div>
     <div id="load-art"><i class="sl" style="--i:0;background-image:url(assets/ui-load109-1.jpg)"></i><i class="sl" style="--i:1;background-image:url(assets/ui-load109-2.jpg)"></i><i class="sl" style="--i:2;background-image:url(assets/ui-load109-3.jpg)"></i><i class="sl" style="--i:3;background-image:url(assets/ui-load109-4.jpg)"></i><i class="sl" style="--i:4;background-image:url(assets/ui-load109-5.jpg)"></i></div>
+    <!-- LOAD-613: the loading pictures after the first are asked for once the start's downloads are in (src/main.js
+         LOAD613DL), not side by side with the code; until then their slides show the first picture. `?load613=old`: as before -->
+    <script>(function () { if (/[?&]load613=old\b/.test(location.search)) return; var S = document.querySelectorAll('#load-art .sl');
+      for (var i = 1; i < S.length; i++) { S[i].setAttribute('data-bg613', S[i].style.backgroundImage); S[i].style.backgroundImage = S[0].style.backgroundImage; } })();</script>
     <div id="load-title">The Awakening<span>a fan-made LBA tribute</span></div>
     <div id="load-bar"><i id="load-fill"></i></div>
     <p id="loading-step">Loading…</p>

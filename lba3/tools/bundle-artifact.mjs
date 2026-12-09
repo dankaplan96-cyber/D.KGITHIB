@@ -15,11 +15,16 @@ import { gameFiles } from './game-files.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const { rollup } = createRequire(join(ROOT, 'tools', 'x.js'))('rollup');
-const out = process.argv[2];
-if (!out) { console.error('usage: node tools/bundle-artifact.mjs <out.js>'); process.exit(2); }
+const out = process.argv.slice(2).find((a) => !a.startsWith('--'));
+if (!out) { console.error('usage: node tools/bundle-artifact.mjs <out.js> [--itch]'); process.exit(2); }
+// LOAD-613: --itch (tools/itch-build.mjs only) packs the leaner bundle of tools/lean-bundle.mjs: comments between code
+// out, the Hebrew text and the voice audition view left out. Without it the bundle is as before.
+const ITCH = process.argv.includes('--itch');
+const lean = ITCH ? { stubbed: [], kept: [], before: 0, after: 0, modules: 0 } : null;
+const plugins = ITCH ? [(await import('./lean-bundle.mjs')).leanPlugin({ root: ROOT, report: lean })] : [];
 const seen = new Set();
 const b = await rollup({
-  input: join(ROOT, 'src/main.js'), treeshake: false,
+  input: join(ROOT, 'src/main.js'), treeshake: false, plugins,
   external: (id) => id === 'three' || id.startsWith('three/addons/'),
   onwarn: (w) => { if (!['CIRCULAR_DEPENDENCY', 'EVAL'].includes(w.code)) console.error(w.code, w.message.slice(0, 200)); },
 });
@@ -29,3 +34,4 @@ const served = gameFiles();
 const replaced = Object.keys(served).filter((k) => k.startsWith('src/') && k !== 'src/build-stamp.js' && k !== 'src/main.js' && seen.has(join(ROOT, served[k]).replace(/\\/g, '/')));
 console.log(JSON.stringify(replaced));
 console.error(`bundle from ${seen.size} modules; replaces ${replaced.length} served files (src/main.js itself becomes the bundle)`);
+if (lean) console.error(`lean (--itch): ${lean.modules} modules cut from ${(lean.before / 1e6).toFixed(2)} to ${(lean.after / 1e6).toFixed(2)} M chars; left out: ${lean.stubbed.length} (${lean.stubbed.filter((f) => f.includes('/he')).length} Hebrew)${lean.kept.length ? `; kept as written: ${lean.kept.join(', ')}` : ''}`);
