@@ -30,6 +30,10 @@ $Epoch       = New-Object DateTime(1970, 1, 1, 0, 0, 0, [DateTimeKind]::Utc)
 $AllowedDirs = '^(data|backups|clients)$'
 $AllowedFile = '^(data|backups|clients)/([A-Za-z0-9._-]{1,150})$'
 $SafeName    = '^[A-Za-z0-9._-]{1,150}$'
+$LockMaxSeconds  = 20      # a save never takes this long; older locks are released
+$script:LockFs    = $null  # exclusive OS lock on data\vacation-manager-oslock-v1.lck
+$script:LockOwner = ''
+$script:LockAt    = Get-Date
 
 # ---------------------------------------------------------------- helpers
 function Get-StatePath([int]$port) { return (Join-Path $StateDir ("server-" + $port + ".json")) }
@@ -78,13 +82,32 @@ function Test-PortFree([int]$port) {
   finally { if ($l) { try { $l.Stop() } catch {} } }
 }
 
-function Test-PortOpen([int]$port) {
+function Test-Helper([int]$port, [string]$token) {
+  # Asks the program on this port who it is. True only if it is our helper, for this folder, with this key.
   $c = New-Object System.Net.Sockets.TcpClient
   try {
     $ar = $c.BeginConnect('127.0.0.1', $port, $null, $null)
-    if (-not $ar.AsyncWaitHandle.WaitOne(600)) { return $false }
+    if (-not $ar.AsyncWaitHandle.WaitOne(800)) { return $false }
     $c.EndConnect($ar)
-    return $true
+    $c.ReceiveTimeout = 3000
+    $c.SendTimeout = 3000
+    $ns = $c.GetStream()
+    $q = 'GET /api/info HTTP/1.1' + "`r`n" + 'Host: 127.0.0.1:' + $port + "`r`n" + 'X-VM-Token: ' + $token + "`r`nConnection: close`r`n`r`n"
+    $qb = [System.Text.Encoding]::ASCII.GetBytes($q)
+    $ns.Write($qb, 0, $qb.Length)
+    $ms = New-Object System.IO.MemoryStream
+    $buf = New-Object byte[] 8192
+    while ($ms.Length -lt 65536) {
+      $n = $ns.Read($buf, 0, $buf.Length)
+      if ($n -le 0) { break }
+      $ms.Write($buf, 0, $n)
+    }
+    $text = $Utf8NoBom.GetString($ms.ToArray())
+    if (-not $text.StartsWith('HTTP/1.1 200')) { return $false }
+    $ix = $text.IndexOf("`r`n`r`n")
+    if ($ix -lt 0) { return $false }
+    $info = $text.Substring($ix + 4) | ConvertFrom-Json
+    return (([string]$info.root) -ieq $RootDir)
   } catch { return $false }
   finally { try { $c.Close() } catch {} }
 }
@@ -153,7 +176,7 @@ function Invoke-Launch {
     if ($sf.Name -notmatch '^server-(\d+)\.json$') { continue }
     $p = [int]$Matches[1]
     $st = Read-State $p
-    if ($st -and ([string]$st.root) -ieq $RootDir -and (Test-ProcessAlive $st.pid) -and (Test-PortOpen $p)) {
+    if ($st -and ([string]$st.root) -ieq $RootDir -and (Test-ProcessAlive $st.pid) -and (Test-Helper $p ([string]$st.token))) {
       Open-AppWindow ('http://127.0.0.1:' + $p + '/#k=' + $st.token)
       New-DesktopShortcut $Launcher $basePort
       return 0
@@ -180,7 +203,7 @@ function Invoke-Launch {
     Start-Sleep -Milliseconds 150
     if ($proc.HasExited) { return 1 }
     $st = Read-State $free
-    if ($st -and [int]$st.pid -eq $proc.Id) {
+    if ($st -and [int]$st.pid -eq $proc.Id -and (Test-Helper $free $token)) {
       Open-AppWindow ('http://127.0.0.1:' + $free + '/#k=' + $token)
       New-DesktopShortcut $Launcher $basePort
       return 0
@@ -292,6 +315,12 @@ function Invoke-WithRetry([scriptblock]$action) {
   }
 }
 
+function Close-OsLock {
+  if ($script:LockFs) { try { $script:LockFs.Dispose() } catch {} }
+  $script:LockFs = $null
+  $script:LockOwner = ''
+}
+
 function Invoke-Api($ns, [string]$method, [string]$route, [string]$query, [byte[]]$body, [int]$port) {
   $rel = Get-QueryValue $query 'path'
   switch ($route) {
@@ -339,6 +368,39 @@ function Invoke-Api($ns, [string]$method, [string]$route, [string]$query, [byte[
       $d = Resolve-DataDir $rel
       if (-not $d) { Send-Error $ns 400 'BadPath' 'path not allowed'; return }
       [void][System.IO.Directory]::CreateDirectory($d)
+      Send-Json $ns 200 '{"ok":true}'
+      return
+    }
+    '/api/lock' {
+      # Save lock that two computers can never hold at the same time: the file is opened
+      # with FileShare.None, which the Windows file server enforces between computers.
+      if ($method -ne 'POST') { Send-Error $ns 405 'Method' 'POST required'; return }
+      $owner = Get-QueryValue $query 'owner'
+      if ($owner -notmatch '^[A-Za-z0-9-]{8,80}$') { Send-Error $ns 400 'BadOwner' 'bad owner'; return }
+      if ($script:LockFs) {
+        if ($script:LockOwner -eq $owner) { $script:LockAt = Get-Date; Send-Json $ns 200 '{"ok":true}'; return }
+        if (((Get-Date) - $script:LockAt).TotalSeconds -lt $LockMaxSeconds) { Send-Error $ns 409 'Busy' 'another window is saving'; return }
+        Close-OsLock
+      }
+      $d = Resolve-DataDir 'data'
+      [void][System.IO.Directory]::CreateDirectory($d)
+      $lockPath = [System.IO.Path]::Combine($d, 'vacation-manager-oslock-v1.lck')
+      try {
+        $script:LockFs = [System.IO.File]::Open($lockPath, [System.IO.FileMode]::OpenOrCreate,
+                         [System.IO.FileAccess]::ReadWrite, [System.IO.FileShare]::None)
+      } catch [System.IO.IOException] {
+        Send-Error $ns 409 'Busy' 'another computer is saving'
+        return
+      }
+      $script:LockOwner = $owner
+      $script:LockAt = Get-Date
+      Send-Json $ns 200 '{"ok":true}'
+      return
+    }
+    '/api/unlock' {
+      if ($method -ne 'POST') { Send-Error $ns 405 'Method' 'POST required'; return }
+      $owner = Get-QueryValue $query 'owner'
+      if ($script:LockFs -and $script:LockOwner -eq $owner) { Close-OsLock }
       Send-Json $ns 200 '{"ok":true}'
       return
     }
@@ -477,12 +539,14 @@ function Invoke-Serve {
           try { $c.Close() } catch {}
         }
       }
+      if ($script:LockFs -and ((Get-Date) - $script:LockAt).TotalSeconds -gt $LockMaxSeconds) { Close-OsLock }
       if (-not $busy) {
         Start-Sleep -Milliseconds 10
         if (((Get-Date) - $last).TotalHours -ge $IdleHours) { break }
       }
     }
   } finally {
+    Close-OsLock
     try { $listener.Stop() } catch {}
     try { $st = Read-State $port; if ($st -and [int]$st.pid -eq $PID) { [System.IO.File]::Delete($statePath) } } catch {}
   }

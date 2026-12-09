@@ -370,7 +370,29 @@ async function readText(dir,name){try{const f=await(await dir.getFileHandle(name
 async function fileStamp(dir,name){try{const f=await(await dir.getFileHandle(name)).getFile();return f.lastModified+':'+f.size}catch(e){if(e?.name==='NotFoundError')return '';throw e}}
 async function writeText(dir,name,text){const fh=await dir.getFileHandle(name,{create:true});const w=await fh.createWritable();await w.write(text);await w.close()}
 
+/* נעילת שמירה. בפתיחה דרך "מערכת חופשות" רכיב העזר מחזיק קודם נעילה בלעדית של מערכת ההפעלה על קובץ
+   בתיקיית הרשת (שרת הקבצים של Windows לא מאפשר לשני מחשבים להחזיק אותה יחד), ורק אחר כך נלקחת גם
+   נעילת הקובץ הרגילה (בשביל מחשבים שעובדים במצב בחירת תיקייה). אם מחשב נפל באמצע שמירה והנעילה
+   נשארה "יתומה", שאר המחשבים מזהים שאף אחד לא שומר בפועל וממשיכים אחרי כמה שניות. */
+const lockCall=kind=>fetch(`/api/${kind}?owner=${encodeURIComponent(clientId)}`,{method:'POST',headers:{'X-VM-Token':localToken()},cache:'no-store'});
+async function acquireOsLock(){
+  let freeSince=0;
+  for(let i=0;i<100;i++){
+    let r;try{r=await lockCall('lock')}catch{return false}
+    if(r.ok)return true;
+    if(r.status!==409)return false;
+    let lock=null;try{const t=await readText(FS.data,LOCK_FILE);if(t)lock=JSON.parse(t)}catch{}
+    if(!lock||!lock.owner||Number(lock.expiresAt)<Date.now()){if(!freeSince)freeSince=Date.now();else if(Date.now()-freeSince>5000)return false}else freeSince=0;
+    await sleep(80+Math.random()*170);
+  }
+  throw new Error('המערכת עסוקה כרגע בשמירה ממחשב אחר. נסה/י שוב בעוד רגע.');
+}
+async function releaseOsLock(){if(!S.osLock)return;S.osLock=false;try{await lockCall('unlock')}catch{}}
 async function acquireLock(){
+  if(LOCAL)S.osLock=await acquireOsLock();
+  try{await acquireFileLock()}catch(e){await releaseOsLock();throw e}
+}
+async function acquireFileLock(){
   for(let i=0;i<25;i++){
     let lock=null;try{const t=await readText(FS.data,LOCK_FILE);if(t)lock=JSON.parse(t)}catch{}
     const now=Date.now();
@@ -383,7 +405,8 @@ async function acquireLock(){
   }
   throw new Error('המערכת עסוקה כרגע בשמירה ממחשב אחר. נסה/י שוב בעוד רגע.');
 }
-async function releaseLock(){try{const t=await readText(FS.data,LOCK_FILE);const x=t?JSON.parse(t):{};if(x.owner===clientId)await writeText(FS.data,LOCK_FILE,JSON.stringify({owner:'',releasedAt:Date.now(),expiresAt:0}))}catch{}}
+async function releaseLock(){await releaseFileLock();await releaseOsLock()}
+async function releaseFileLock(){try{const t=await readText(FS.data,LOCK_FILE);const x=t?JSON.parse(t):{};if(x.owner===clientId)await writeText(FS.data,LOCK_FILE,JSON.stringify({owner:'',releasedAt:Date.now(),expiresAt:0}))}catch{}}
 
 async function readState(){
   const txt=await readText(FS.data,DATA_FILE);
