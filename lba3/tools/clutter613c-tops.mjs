@@ -1,7 +1,6 @@
 // CLUTTER-613 part 3: the changed isle homes from above, one mode per run (docs/lba-maturity/CLUTTER-613.md, Part 3):
-//   SERVE=1 IDS=<room,…> OUTD=<dir> [Q=clutter613=old] node tools/clutter613c-tops.mjs   → <dir>/<room>.jpg, and per room
-//   the frame's draw calls and triangles (renderer.info) printed
-//   then python3 tools/clutter613c-sheet.py tops <old dir> <new dir>   → captures/clutter613c/otringal-homes.jpg
+//   SERVE=1 IDS=<room,…> OUTD=<dir> [Q=clutter613=old] node tools/clutter613c-tops.mjs   → <dir>/<room>.jpg
+//   then python3 tools/clutter613c-sheet.py tops <old dir> <new dir>   → captures/clutter613c/homes-above.jpg
 // Evidence: automated runtime only (SwiftShader).
 import { launch, open, menu } from '../tests/lib/boot.mjs';
 import { fileURLToPath } from 'node:url';
@@ -24,11 +23,9 @@ for (const id of ids) {
     await CL.build(id); game.step(0.1);
     const M = await import('/src/game/ihomes.js'), F = M.IH[id].frame;
     const box = [F.cx + F.LX - 0.3, F.cz + F.BZ - 0.3, F.cx + F.RX + 0.3, F.cz + F.FZ + 0.3];
-    const R = game.renderer.renderer; R.info.autoReset = true;
-    const u = CL.overview(id, box, [], 0, 0.85).url;
-    return { u, calls: R.info.render.calls, tris: R.info.render.triangles };
+    return { u: CL.overview(id, box, [], 0, 0.85).url };
   }, id);
   fs.writeFileSync(`${process.env.OUTD}/${id}.jpg`, Buffer.from(url.u.split(',')[1], 'base64'));
-  console.log('shot', id, JSON.stringify({ calls: url.calls, tris: url.tris }));
+  console.log('shot', id);
 }
 await browser.close();

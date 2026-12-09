@@ -1,7 +1,7 @@
 # CLUTTER-613 part 3: the before/after sheet at 1x. Run from lba3/ after tests/clutter613.mjs FIXES=tools/clutter613c-fixes.json
 # with TAG=before (Q='clutter613=old') and TAG=after:
 #   python3 tools/clutter613c-sheet.py  -> captures/clutter613c/sheet.jpg
-#   python3 tools/clutter613c-sheet.py tops <old dir> <new dir>  -> captures/clutter613c/otringal-homes.jpg (from above)
+#   python3 tools/clutter613c-sheet.py tops <old dir> <new dir>  -> captures/clutter613c/homes-above.jpg (from above)
 # One row per fix: left the nearer look with ?clutter613=old, right the same view by default (960 x 540 each, not scaled).
 # Evidence: automated runtime only (SwiftShader); judged by the agent, not a person.
 import json, os, sys, textwrap
@@ -26,7 +26,7 @@ if len(sys.argv) > 1 and sys.argv[1] == 'tops':
             im = Image.open(f'{dr}/{rid}.jpg').convert('RGB').resize((W, H), Image.LANCZOS)
             S.paste(im, (x0 + k * (W + PAD), y + LAB)); d.text((x0 + k * (W + PAD) + 6, y + LAB + 4), lab, fill='#ffff40', font=F, stroke_width=2, stroke_fill='#000000')
     os.makedirs('captures/clutter613c', exist_ok=True)
-    S.save('captures/clutter613c/otringal-homes.jpg', quality=82); print('captures/clutter613c/otringal-homes.jpg', S.size); sys.exit(0)
+    S.save('captures/clutter613c/homes-above.jpg', quality=82); print('captures/clutter613c/homes-above.jpg', S.size); sys.exit(0)
 L = json.load(open('tools/clutter613c-fixes.json'))
 W, H, LAB, PAD, TOP = 960, 540, 44, 6, 34
 S = Image.new('RGB', (2 * W + 3 * PAD, TOP + len(L) * (LAB + H + PAD)), '#14161a'); d = ImageDraw.Draw(S)
