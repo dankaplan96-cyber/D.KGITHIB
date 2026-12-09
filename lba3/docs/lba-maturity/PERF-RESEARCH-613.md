@@ -519,6 +519,11 @@ built on his first visit. Source: `src/game/lifts69.js` (`LIFT613`, `prebuild`, 
 | the harbour lift | 225 / 220 / 225 | 442 (200) | 652 (295) | 302–527 × 134–348; 302–525 × 134–347 |
 | the same, its deck ridden up | 227 / 222 / 227 | 717 (363) | 745 (369) | 302–527 × 134–348; 302–527 × 134–347 |
 
+At Balanced (`Q=balanced`, the static shadow cache's preset; shadow-pass draws 1 in every view, before and after):
+the plateau 417 / 398 / 416, the street 289 / 280 / 289, the harbour lift 198 / 188 / 198, its deck up 200 / 190 / 200;
+differing pixels old→new 737 (259), 552 (267), 316 (119), 382 (178) against two old boots' 1,112 (493), 689 (370),
+772 (374), 733 (350): PASS. Balanced gains more (−9 to −19; why, not examined).
+
 The pixels that differ lie where two boots of the old build differ too (Twinsen at the frame's centre, and the water
 to its right), in about the same numbers. This is weaker proof than §11's pixel-exact test: two boots never draw the
 same frame here. The lifts stand where they stood (landings, levers, wheel, bell, gates, deck, and 21 / 19 colliders:
@@ -543,5 +548,5 @@ lifts' moving parts, the lamps' glass by day (until item 2), the townspeople add
 Felix, Tosk, the sleepers' Zzz), the boat stage, the cart stops. `UPTOP_MAX` (486) fails the same way; 498 would
 match the plateau.
 
-Tests: `perf613-lift` (High) PASS; `draws-up-top` FAILs its fixed ceilings as before (the numbers above), its far
+Tests: `perf613-lift` PASS at High and at Balanced; `draws-up-top` FAILs its fixed ceilings as before (the numbers above), its far
 batches' pixel check PASS. Not run: `feedback-guard` (not asked), the laptop.
