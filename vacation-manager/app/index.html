@@ -200,7 +200,7 @@ button,input,select,textarea{font:inherit;color:inherit}
    • סיסמאות נשמרות כ-PBKDF2-SHA256 עם salt – לעולם לא כטקסט גלוי.
    ===================================================================== */
 
-const APP_VERSION='2.0.0';
+const APP_VERSION='2.1.0';
 const DATA_FILE='vacation-manager-data-v1.json';
 const PREV_FILE='vacation-manager-data-v1.prev.json';
 const LOCK_FILE='vacation-manager-lock-v1.json';
@@ -311,6 +311,48 @@ function normalizeState(st){
 }
 function audit(st,actor,action,detail=''){st.audit.push({at:nowISO(),userId:actor?.id||'system',displayName:actor?.displayName||'מערכת',action,detail});if(st.audit.length>3000)st.audit=st.audit.slice(-3000)}
 
+/* ---------------- one-click mode: local helper (app\vacation-server.ps1) ----------------
+   כשהמערכת נפתחת מ"מערכת חופשות.cmd", רכיב עזר מקומי (127.0.0.1 בלבד) קורא וכותב את התיקייה
+   שבה נמצא הקובץ. אין בחירת תיקייה ואין אישורי דפדפן. הממשק זהה לממשק של File System Access,
+   כך שכל מנגנוני הנעילה, האימות והגיבוי פועלים בדיוק אותו דבר. */
+const S0={hashToken:''};
+const LOCAL=location.protocol==='http:'&&(location.hostname==='127.0.0.1'||location.hostname==='localhost');
+function takeHashToken(){if(!LOCAL)return false;const m=/[#&]k=([0-9a-f]{32,64})/.exec(location.hash);if(!m)return false;safeSet('vmLocalToken',m[1]);S0.hashToken=m[1];try{history.replaceState(null,'',location.pathname)}catch{}return true}
+takeHashToken();
+window.addEventListener('hashchange',()=>{if(takeHashToken()&&S.conn!=='connected'&&S.conn!=='setup')connectLocal()});
+function localToken(){return safeGet('vmLocalToken')||S0.hashToken||''}
+function apiErr(name,msg){const e=new Error(msg);e.name=name;return e}
+async function api(method,ep,path,body){
+  let r;
+  try{r=await fetch(`/api/${ep}${path!=null?'?path='+encodeURIComponent(path):''}`,{method,headers:{'X-VM-Token':localToken()},body,cache:'no-store'})}
+  catch{throw apiErr('HelperDown','אין קשר לרכיב העזר של המערכת')}
+  if(r.ok)return r;
+  let info={};try{info=await r.json()}catch{}
+  if(r.status===404&&info.error==='NotFoundError')throw apiErr('NotFoundError','הקובץ לא נמצא');
+  if(r.status===403)throw apiErr('HelperAuth','יש לפתוח את המערכת מהאייקון "מערכת חופשות"');
+  if(info.error==='NoPermission')throw apiErr('NoPermission','אין הרשאת כתיבה לתיקיית הרשת');
+  throw apiErr('IOError',info.message||('שגיאת קריאה/כתיבה ('+r.status+')'));
+}
+function httpFile(path,name,stat=null){
+  return{kind:'file',name,
+    async getFile(){const s=stat||await(await api('GET','stat',path)).json();stat=null;return{name,lastModified:s.mtime,size:s.size,text:async()=>(await api('GET','read',path)).text()}},
+    async createWritable(){const parts=[];return{write:async d=>{parts.push(d)},close:async()=>{await api('PUT','write',path,parts.join(''))}}}};
+}
+function httpDir(path,name){
+  return{kind:'directory',name,
+    async getDirectoryHandle(n,{create=false}={}){const p=path?path+'/'+n:n;if(create)await api('POST','mkdir',p);return httpDir(p,n)},
+    async getFileHandle(n){return httpFile(path+'/'+n,n)},
+    async removeEntry(n){await api('DELETE','delete',path+'/'+n)},
+    async *entries(){const list=await(await api('GET','list',path)).json();for(const e of list)yield [e.name,httpFile(path+'/'+e.name,e.name,{mtime:e.mtime,size:e.size})]}};
+}
+let localRetry=null;
+async function connectLocal(){
+  clearTimeout(localRetry);
+  if(!localToken()){S.conn='localauth';renderAll();return}
+  try{const info=await(await api('GET','info')).json();S.connName=info.name;S.localRoot=info.root;await activate(httpDir('',info.name))}
+  catch(e){S.conn=e.name==='HelperAuth'?'localauth':'localdown';renderAll();localRetry=setTimeout(connectLocal,3000)}
+}
+
 /* ---------------- shared network folder (File System Access API) ---------------- */
 const fsSupported=()=>typeof window.showDirectoryPicker==='function';
 function idbOpen(){return new Promise((res,rej)=>{const r=indexedDB.open(IDB_NAME,1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains(IDB_STORE))r.result.createObjectStore(IDB_STORE)};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -400,7 +442,7 @@ async function syncNow(force=false){
     if(force||st.revision!==S.lastRev||!S.data)applyState(st,{fromSync:!force});
   }catch(e){console.warn('sync',e);setOnline(false,e)}
 }
-function setOnline(v,err){if(S.online===v)return;S.online=v;S.connError=err?.message||'';renderTop();renderBanner()}
+function setOnline(v,err){if(S.online===v&&(v||S.connErrorName===(err?.name||'')))return;S.online=v;S.connError=err?.message||'';S.connErrorName=err?.name||'';renderTop();renderBanner()}
 
 async function dailyBackup(text){
   try{
@@ -440,11 +482,14 @@ async function activate(h){
     if(exists==null){S.conn='setup';S.data=null;renderAll();return}
     S.conn='connected';await syncNow(true);startTimers();renderAll();
   }catch(e){
-    console.error(e);S.conn='error';S.connError=e.message||String(e);renderAll();
+    console.error(e);
+    if(LOCAL&&(e.name==='HelperDown'||e.name==='HelperAuth')){S.conn=e.name==='HelperAuth'?'localauth':'localdown';renderAll();localRetry=setTimeout(connectLocal,3000);return}
+    S.conn='error';S.connError=e.message||String(e);renderAll();
   }
 }
 async function boot(){
   const d=new Date();S.calY=S.tlY=d.getFullYear();S.calM=S.tlM=d.getMonth();
+  if(LOCAL){await connectLocal();return}
   if(!fsSupported()){S.conn='unsupported';try{const c=safeGet(CACHE_KEY);if(c)S.data=normalizeState(JSON.parse(c))}catch{}renderAll();return}
   const h=await idbGet();
   if(!h){S.conn='none';renderAll();return}
@@ -564,9 +609,9 @@ ON.pwMeter=el=>{const s=pwScore(el.value);const bar=el.closest('.field,.modal,fo
 function renderTop(){
   $('#deptTitle').textContent=S.data?.settings.department||'\u00a0';
   const pill=$('#netPill');let cls='',txt='';
-  if(S.conn==='connected'){if(S.online){cls='ok';txt=`מסונכרן${S.connName?` · ${S.connName}`:''}${S.stations>1?` · ${S.stations} תחנות`:''}`}else{cls='err';txt='אין חיבור לתיקייה'}}
+  if(S.conn==='connected'){if(S.online){cls='ok';txt=`מסונכרן${S.connName?` · ${S.connName}`:''}${S.stations>1?` · ${S.stations} תחנות`:''}`}else{cls='err';txt=S.connErrorName==='HelperDown'?'מתחבר מחדש…':'אין חיבור לתיקייה'}}
   else if(S.conn==='unsupported'){cls='err';txt='דפדפן לא נתמך'}
-  else if(S.conn==='init'){txt='טוען…'}
+  else if(S.conn==='init'||S.conn==='localdown'){txt='מתחבר…'}
   else{txt=S.conn==='setup'?'הקמת מערכת':'לא מחובר'}
   pill.innerHTML=`<span class="dot ${cls}"></span><span>${esc(txt)}</span>`;
   const ua=$('#userArea');
@@ -577,7 +622,11 @@ function renderTop(){
 }
 function renderBanner(){
   const b=$('#banner');let html='',cls='';
-  if(S.conn==='connected'&&!S.online){html='⚠ אין גישה לתיקיית הרשת כרגע. מוצגים הנתונים האחרונים שנטענו; לא ניתן לשמור שינויים עד לחידוש החיבור.';cls='err'}
+  if(S.conn==='connected'&&!S.online){
+    if(S.connErrorName==='HelperDown')html='⚠ הקשר לרכיב העזר של המערכת נותק. המערכת מנסה להתחבר מחדש לבד. אם זה נמשך: פתחו שוב את "מערכת חופשות" מהאייקון, והחלון הזה יתחבר מחדש בעצמו.';
+    else if(S.connErrorName==='HelperAuth')html='⚠ יש לפתוח את המערכת מהאייקון "מערכת חופשות" בשולחן העבודה.';
+    else html='⚠ אין גישה לתיקיית הרשת כרגע. המערכת מנסה שוב כל כמה שניות ותתעדכן לבד כשהחיבור יחזור. בינתיים לא ניתן לשמור שינויים.';
+    cls='err'}
   else if(S.corrupt&&isAdmin()){html='⚠ קובץ הנתונים הראשי היה פגום והמערכת טענה את העותק הקודם. השמירה הבאה תתקן את הקובץ. מומלץ לבדוק את הגיבויים.';cls='warn'}
   else if(S.conn==='unsupported'&&S.data){html='תצוגה לקריאה בלבד מהמטמון המקומי – הדפדפן אינו תומך בחיבור לתיקיית רשת.';cls='warn'}
   b.className='banner '+cls+(html?'':' hidden');b.textContent=html.replace(/<[^>]+>/g,'');
@@ -627,7 +676,8 @@ function screenHTML(){
       return `<div class="screen-card"><h1>חיבור לתיקיית הרשת</h1><p>כדי שכל המחשבים יראו את אותם הנתונים, יש לבחור פעם אחת בכל מחשב את <b>תיקיית הרשת המשותפת</b> של המערכת.</p>
       <ol class="steps"><li>לחץ/י על הכפתור למטה.</li><li>בחר/י את התיקייה המשותפת (למשל <span dir="ltr">S:\\מחלקה\\חופשות</span>).</li><li>אשר/י לדפדפן <b>הרשאת עריכה</b> לתיקייה (מומלץ: "אפשר בכל ביקור").</li></ol>
       <button class="btn lg block" data-act="pickFolder">📁 בחירת תיקיית רשת</button>
-      <p class="small" style="margin-top:12px">התיקייה ריקה? המערכת תציע להקים מערכת חדשה ולהגדיר מנהל/ת מערכת.</p>${browserNote}</div>`;
+      <p class="small" style="margin-top:12px">התיקייה ריקה? המערכת תציע להקים מערכת חדשה ולהגדיר מנהל/ת מערכת.</p>${browserNote}
+      <div class="notice small" style="margin-top:10px">💡 <b>הדרך הקלה:</b> בתיקיית הרשת יש קובץ בשם <b>"מערכת חופשות"</b>. לחיצה כפולה עליו פותחת את המערכת ישר, בלי לבחור תיקייה.</div></div>`;
     case 'permission':
       return `<div class="screen-card"><h1>אישור גישה לתיקייה</h1><p>המערכת זוכרת את התיקייה <b>${esc(S.connName)}</b>, אך הדפדפן מבקש אישור גישה מחדש (מטעמי אבטחה זה קורה לאחר הפעלה מחדש של הדפדפן).</p>
       <button class="btn lg block" data-act="renewPermission">🔓 אישור גישה לתיקייה</button>
@@ -635,9 +685,12 @@ function screenHTML(){
       <div class="notice small" style="margin-top:14px">טיפ: בחלון ההרשאה בחר/י <b>"אפשר בכל ביקור"</b> כדי שהשאלה לא תחזור.</div></div>`;
     case 'error':
       return `<div class="screen-card"><h1>בעיה בטעינת הנתונים</h1><div class="notice err">${esc(S.connError)}</div>
-      <div class="toolbar" style="margin:14px 0"><button class="btn" data-act="retry">נסה/י שוב</button><button class="btn outline" data-act="pickFolder">בחירת תיקייה אחרת</button></div>
+      <div class="toolbar" style="margin:14px 0"><button class="btn" data-act="retry">נסה/י שוב</button>${LOCAL?'':'<button class="btn outline" data-act="pickFolder">בחירת תיקייה אחרת</button>'}</div>
       <h3 style="color:var(--navy);font-size:15px">שחזור מגיבוי</h3><p class="small">אם קובץ הנתונים נפגם, ניתן לשחזר את הגיבוי האחרון התקין. הנתונים הנוכחיים יישמרו בצד לפני השחזור.</p><div id="screenBackups" class="list"><div class="empty">טוען גיבויים…</div></div></div>`;
     case 'setup':return setupHTML();
+    case 'localdown':return `<div class="screen-card"><h1>מתחבר…</h1><p>המערכת מתחברת לתיקיית הרשת. זה לוקח בדרך כלל שנייה או שתיים.</p>
+      <div class="notice small" style="margin-top:12px">אם המסך הזה נשאר יותר מדקה: סגרו את החלון ופתחו שוב את <b>"מערכת חופשות"</b> מהאייקון בשולחן העבודה (או מתיקיית הרשת).</div></div>`;
+    case 'localauth':return `<div class="screen-card"><h1>פתיחת המערכת</h1><p>כדי לפתוח את המערכת לוחצים לחיצה כפולה על האייקון <b>"מערכת חופשות"</b> בשולחן העבודה, או על הקובץ <b>"מערכת חופשות"</b> בתיקיית הרשת של המחלקה.</p></div>`;
   }
   if(!S.data)return `<div class="screen-card"><h1>טוען…</h1></div>`;
   if(!S.me&&!S.data.settings.publicView)return `<div class="screen-card"><h1>כניסה למערכת</h1><p>${esc(S.data.settings.department)} · הצפייה בלוח מחייבת כניסה אישית.</p>${loginFormHTML()}</div>`;
@@ -657,17 +710,18 @@ ACT.pickFolder=async()=>{
   S.me=null;await activate(h);if(S.conn==='connected')toast('התיקייה חוברה בהצלחה','ok');
 };
 ACT.renewPermission=async()=>{const h=FS.pending||await idbGet();if(h&&await hasPerm(h,true)){FS.pending=null;await activate(h);return}toast('ההרשאה לא אושרה. ניתן לבחור את התיקייה מחדש.','err')};
-ACT.retry=()=>FS.root?activate(FS.root):boot();
+ACT.retry=()=>LOCAL?connectLocal():FS.root?activate(FS.root):boot();
 ACT.netInfo=()=>{
   const st=S.data;
   openModal(`<h3>חיבור וסנכרון</h3><div class="list">
-  <div class="row"><span>תיקיית רשת</span><b>${esc(S.connName||'—')}</b></div>
+  <div class="row"><span>תיקיית רשת</span><b dir="auto">${esc((LOCAL&&S.localRoot)||S.connName||'—')}</b></div>
+  <div class="row"><span>אופן פתיחה</span><b>${LOCAL?'קובץ "מערכת חופשות" (ללא בחירת תיקייה)':'בחירת תיקייה בדפדפן'}</b></div>
   <div class="row"><span>מצב</span><b>${S.conn==='connected'?(S.online?'✅ מחובר ומסונכרן':'⚠ אין גישה כרגע'):esc(S.conn)}</b></div>
   <div class="row"><span>תחנות פעילות כעת</span><b>${S.stations||'—'}</b></div>
   <div class="row"><span>גרסת נתונים</span><b>${st?st.revision:'—'}</b></div>
   <div class="row"><span>עודכן לאחרונה</span><b>${st?fmtDT(st.updatedAt):'—'}</b></div>
   <div class="row"><span>גרסת תוכנה</span><b>${APP_VERSION}</b></div></div>
-  <div class="modal-actions"><button class="btn" data-act="syncNow">סנכרון עכשיו</button><button class="btn outline" data-act="pickFolder">החלפת תיקייה</button><button class="btn outline" data-act="closeModal">סגירה</button></div>`);
+  <div class="modal-actions"><button class="btn" data-act="syncNow">סנכרון עכשיו</button>${LOCAL?'':'<button class="btn outline" data-act="pickFolder">החלפת תיקייה</button>'}<button class="btn outline" data-act="closeModal">סגירה</button></div>`);
 };
 ACT.syncNow=async()=>{await syncNow(true);closeModal();toast(S.online?'הנתונים עודכנו':'אין גישה לתיקייה',S.online?'ok':'err')};
 
@@ -1516,7 +1570,7 @@ PAGES.settings=()=>{
    <div class="row"><span>קובץ נתונים</span><span dir="ltr">data\\${DATA_FILE}</span></div>
    <div class="row"><span>גרסת נתונים / עדכון אחרון</span><span>${S.data.revision} · ${fmtDT(S.data.updatedAt)}</span></div>
    <div class="row"><span>תחנות פעילות</span><span>${S.stations}</span></div></div>
-   <div class="toolbar" style="margin-top:10px"><button class="btn sm" data-act="syncNow">סנכרון עכשיו</button><button class="btn sm outline" data-act="pickFolder">החלפת תיקייה</button></div></div>
+   <div class="toolbar" style="margin-top:10px"><button class="btn sm" data-act="syncNow">סנכרון עכשיו</button>${LOCAL?'':'<button class="btn sm outline" data-act="pickFolder">החלפת תיקייה</button>'}</div></div>
   <div class="card"><h3>גיבויים <span class="toolbar"><button class="btn sm" data-act="doBackup">גיבוי עכשיו</button><button class="btn sm outline" data-act="exportJson">⬇ הורדת קובץ גיבוי</button><button class="btn sm outline" data-act="importJson">⬆ שחזור מקובץ</button></span></h3>
    <p class="small muted" style="margin-top:0">גיבוי אוטומטי נשמר פעם ביום בתיקייה <span dir="ltr">backups\\</span> (נשמרים ${BACKUP_KEEP} אחרונים). לפני כל שמירה נשמר גם העותק הקודם.</p>
    <div id="backupList" class="list"><div class="empty">טוען…</div></div></div>
