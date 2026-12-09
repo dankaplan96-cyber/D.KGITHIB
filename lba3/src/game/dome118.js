@@ -6,6 +6,7 @@
 // world's frame (landing, perchPost, prize, nookMouth, door: [x, y, z, a?]).
 import * as THREE from 'three';
 import { VC } from './kit.js';
+import { grained } from './dometex.js';
 
 export const DOME209 = (() => { try { const v = new URLSearchParams(globalThis.location?.search || '').get('dome209') || ''; return v !== 'old' && v !== '0'; } catch { return true; } })();
 
@@ -24,7 +25,7 @@ export function loadDome118(W, root) {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nrm, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3));
     g.computeBoundingSphere();
-    const m = new THREE.Mesh(g, VC()); m.name = 'dome118'; m.position.set(ox, oy, oz); m.castShadow = true; m.receiveShadow = true;
+    const m = new THREE.Mesh(g, grained(VC())); m.name = 'dome118'; m.position.set(ox, oy, oz); m.castShadow = true; m.receiveShadow = true;
     root.add(m);
     for (const c of D.colliders) W.physics.add({ ...c, x: c.x + ox, z: c.z + oz, top: c.top + oy, seeThrough: true });
     const spots = {};

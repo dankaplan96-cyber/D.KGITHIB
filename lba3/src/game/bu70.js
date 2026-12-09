@@ -22,6 +22,7 @@ import { smoothstep } from '../engine/math.js';
 import { RoomBuilder, glowSprite } from './interiors.js';
 import { MAT, rbox, plane, cyl as pcyl, sphere, canvasTex } from './props.js';
 import { friezeTex } from './temple.js';
+import { WEDGE613 } from './wedge613.js';   // (WEDGE-613: the slot behind the lean-to's board)
 import { E202, EB } from './esmer202.js';   // (ESMERBASE-202, the default; ?esmer202=old: the family lives on the top of the mesa over the Esmers' old base)
 import './text/bu70.js';
 
@@ -210,6 +211,10 @@ export function buildBu70Places(C) {
     B.add(cyl(0.22, 0.18, 0.3, 10, 0), M.iron, bwx + 0.4, y + 0.15, bwz - 1.1);
     for (const [jx, jz] of [[bwx + 0.2, bwz + 1.3], [bwx + 0.55, bwz + 1.45]]) B.add(lathe([[0.01, 0], [0.16, 0.02], [0.2, 0.22], [0.15, 0.42], [0.08, 0.46], [0.1, 0.5]], 10, 0), M.jar, jx, y, jz);
     col({ type: 'box', x: bwx - 0.3, z: bwz, hw: 0.12, hd: 1.75, top: y + 3.0, noStand: true });
+    // (WEDGE-613: on the mesa the board's back stands 0.25 m from the corner of the base's door surround: a slot
+    //  narrower than him that held him at its mouth (3381.4, -76.5). The board's collider is carried back to the
+    //  surround there; nothing drawn. ?wedge613=old)
+    if (WEDGE613 && FAM) col({ type: 'box', x: bwx - 0.67, z: bwz - 0.52, hw: 0.25, hd: 1.23, top: y + 3.0, noStand: true, seeThrough: true });
     for (const s of [-1, 1]) col({ type: 'cyl', x: bwx + 1.6, z: bwz + s * 1.4, r: 0.1, top: y + 1.9, noStand: true, seeThrough: true });
     // drying mats on the painted star, dates spread on them (one merged batch of small spheres)
     const dates = new THREE.SphereGeometry(0.045, 5, 4);

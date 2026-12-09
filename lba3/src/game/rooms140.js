@@ -16,6 +16,8 @@
 //                             numbers are drawn as before (the rest of the room is placed as before) and the old
 //                             footprint (its collider) is kept
 //   ihExtra(kind)           [name, P-like spec] the planner adds after the room's own pieces (the empty corners)
+//   ihCorners(names)        the same for the corner pieces named (CLUTTER-613 part 3: an Otringal home's own set)
+//   ihBox(name)             the drawn footprint of what ihDraw / ihExtra draw for a planner name (CLUTTER-613 part 2)
 //   put(k, name, x, y, z, ry)   a named room's inline piece (hamrooms.js altar, gardenrooms.js counter ...): true if drawn
 //   finish(B)               RoomBuilder.finish(): the clutter of a named room (DRESS), with box colliders from the pieces
 import * as THREE from 'three';
@@ -89,12 +91,29 @@ const HOOKS = {
     if (name === 'altar') for (const s of [-1, 1]) k.add(sphere(0.05, 8, 6), MAT.glow('#fff0c0', '#ffc860', 1.6), s * 0.45, 1.33, 0);
     return fp;
   },
-  ihExtra(kind) {
-    return (EXTRA[kind] || []).map((name) => [name, { ...EXTRA_P[name], extra: true, draw: (k) => {
+  ihExtra(kind) { return HOOKS.ihCorners(EXTRA[kind] || []); },
+  // (CLUTTER-613 part 3: the corner pieces by name, for a room with its own set: ihomes.js OTR_HOME)
+  ihCorners(names) {
+    return names.filter((name) => EXTRA_P[name]).map((name) => [name, { ...EXTRA_P[name], extra: true, draw: (k) => {
       const S = EXTRA_P[name];
       addRooms140(k, name, 0, 0, S.wall ? -S.fd / 2 - 0.02 : 0, 0);
       return S.fp;
     } }]);
+  },
+  // (CLUTTER-613 part 2: what ihDraw / ihExtra draw for a planner name, its drawn footprint in the slot's frame
+  //  [x0, z0, x1, z1], or null. The loom's bench and the press reach past their planner footprint: a sleeping mat lay
+  //  under the loom's bench)
+  ihBox(name) {
+    const S = EXTRA_P[name], id = S ? name : IH[name];
+    if (!id) return null;
+    let q = null;
+    for (const piece of typeof id === 'function' ? [0, 1, 2].map(id) : [id]) {
+      const b = KIT.data()?.pieces?.[piece]?.bounds;
+      if (!b) continue;
+      const dz = S?.wall ? -S.fd / 2 - 0.02 : 0;
+      q = q ? [Math.min(q[0], b[0]), Math.min(q[1], b[2] + dz), Math.max(q[2], b[3]), Math.max(q[3], b[5] + dz)] : [b[0], b[2] + dz, b[3], b[5] + dz];
+    }
+    return q;
   },
   put(k, name, x, y, z, ry = 0) { return !!addRooms140(k, name, x, y, z, ry); },
   finish(B) {

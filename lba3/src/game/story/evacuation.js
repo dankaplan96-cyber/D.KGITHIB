@@ -18,6 +18,8 @@ import { crossByShip } from '../travelfilm.js';
 import { LaneThread } from './laneline.js';
 import { PX612 } from '../px612.js';   // (PX-612 #1, #11: the next step findable; Vesk's broadcast on the screen's voice)
 import { t } from '../i18n.js';
+import { WEDGE613 } from '../wedge613.js';   // (WEDGE-613: a barrier's end by a lamp post)
+import { CLUTTER613 } from '../clutter613.js';   // (CLUTTER-613 part 2: `?clutter613=old`)
 const SHIP_HULL = 3.0;   // (the ship's hull radius on the spaceport's pad, spaceport.js hullAt)
 
 // (the farmers work the fields south of town; the landing and the fort on the northern plateau)
@@ -126,6 +128,14 @@ export class Evacuation extends ChapterBase {
       const posts = [-1, 1].map((s) => mesh(grp, cyl(0.05, 0.05, 1.2, 6, 0), iron, x + Math.sin(a) * s * 1.2, H(x, z) + 0.6, z - Math.cos(a) * s * 1.2));
       const col = P.add({ type: 'box', x, z, hw: 1.35, hd: 0.15, rot: -a + Math.PI / 2, top: H(x, z) + 1.2, noStand: true, seeThrough: true, enabled: false });
       this.cols.push(col);
+      // (WEDGE-613: a segment ends 0.3 m from the square's north-east lamp post: a slot narrower than him that held him
+      //  between the two (-37.1, -7.8, chapter 10's sweep). Where a segment ends that near a post the slot is closed
+      //  (physics.closeSlot: on with the segment and the post, off with either). ?wedge613=old)
+      if (WEDGE613) {
+        col.enabled = true;
+        for (const c of new Set([...P.near(x, z), ...P.near(x + Math.sin(a) * 1.5, z - Math.cos(a) * 1.5), ...P.near(x - Math.sin(a) * 1.5, z + Math.cos(a) * 1.5)])) if (c.type === 'cyl' && c.r <= 0.3 && c.enabled && !c.fill && Math.hypot(c.x - x, c.z - z) < 2.6) P.closeSlot(c, col);
+        col.enabled = false;
+      }
       this.fence.push({ a, x, z, mesh: b, posts, col });
     }
     // the two shelters (FunFrock's): a headwall and a sliding steel door facing the way people come, in an earth mound;
@@ -135,6 +145,11 @@ export class Evacuation extends ChapterBase {
     // plateau is drawn, shadows and all, whenever its bounds touch the view, from anywhere on the island)
     const plateauG = new THREE.Group(), farmG = new THREE.Group(); grp.add(plateauG, farmG);
     const plateau = new Batch(plateauG), plateauFlat = new Batch(plateauG, { cast: false }), farmB = new Batch(farmG);
+    // (CLUTTER-613 part 4: the gather point's cart and bundles were in the plateau's batch, drawn only within reach of the
+    //  plateau, 160 m off since LIGHTHOUSE-GATHER moved the point to the lighthouse: never seen where they stand, while the
+    //  cart's collider stood there, an invisible block on the beach. They have a group of their own, shown near the point)
+    const gatherG = CLUTTER613 ? new THREE.Group() : null; if (gatherG) grp.add(gatherG);
+    const gatherB = gatherG ? new Batch(gatherG) : plateau;
     const wy = H(DEPOT.door.x, DEPOT.door.z) + 2.95;
     this.wheelSpot = { x: WHEEL.x, y: wy, z: WHEEL.z };
     this.fortDoor = buildShelter({ x: FORT.door.x, z: FORT.door.z, ry: FORT_RY, wheel: false, label: 0, H, parent: plateauG, batch: plateau, flat: plateauFlat, physics: P, cols: this.cols });
@@ -142,7 +157,7 @@ export class Evacuation extends ChapterBase {
     this.wheel = this.depotDoor.wheel;
     // (the doors slide on the world's own clock: the payoff plays under the line that follows the hit)
     const near = (G, cx, cz, R) => { const h = g.hero.pos, d = Math.hypot(h.x - cx, h.z - cz); G.visible = G.visible ? d < R + 8 : d < R; };
-    W.updaters.push((dt) => { this.fortDoor.tick(dt); this.depotDoor.tick(dt); near(plateauG, -72, -64, 70); near(farmG, -47, 43, 60); });
+    W.updaters.push((dt) => { this.fortDoor.tick(dt); this.depotDoor.tick(dt); near(plateauG, -72, -64, 70); near(farmG, -47, 43, 60); if (gatherG) near(gatherG, GATHER.x, GATHER.z, 45); });
     // the cistern lever in the station yard
     const ly = H(FORT.lever.x, FORT.lever.z);
     // (PUZZLES phase 2: an open cistern now, so its water can be seen: the drum without its lid, a stone lip, the inner wall)
@@ -183,19 +198,33 @@ export class Evacuation extends ChapterBase {
       // (bales and bundle on the west side, clear of the way in to the farmer and of the lane past the house)
       const bx = p.x - (i === 1 ? -5.2 : 5.2), bz = p.z - 0.3;
       addBale(farmB, bx, H(bx, bz), bz, 0.5 + i);
-      addBale(farmB, bx + (i === 1 ? 0.8 : -0.8), H(bx - 0.8, bz + 1.2), bz + 1.2, 1.4 + i);
+      // (CLUTTER-613 part 2: the second farm's second bale stood east of the first, half over the cliff above the
+      //  spaceport's footbridge, 1.7 m of air under one side, its height read 1.6 m away; it stands west of the first, inland)
+      if (CLUTTER613) addBale(farmB, bx - 0.8, H(bx - 0.8, bz + 1.2), bz + 1.2, 1.4 + i);
+      else addBale(farmB, bx + (i === 1 ? 0.8 : -0.8), H(bx - 0.8, bz + 1.2), bz + 1.2, 1.4 + i);
+      // (CLUTTER-613 part 4: the first farm's cart stood on the lane before the notice board, on the rest stop of Tobb's
+      //  round (walkrounds.js tobb_back, -52.5, 31.0): from chapter 8 on he stood pushed against its side; it and its
+      //  bundle stand in the farm's yard west of the house, clear of the lane, the board and the bales)
+      if (CLUTTER613 && i === 0) {
+        const yx = p.x - 5.6, yz = p.z - 2.4;
+        addCart(farmB, yx, H(yx, yz), yz, cr, loads[i]); solid(yx, yz, cr, 0.7, 0.95, 1.0);
+        addBundle(farmB, yx + 1.9, H(yx + 1.9, yz + 0.6), yz + 0.6, 0.3 + i);
+        return;
+      }
       addCart(farmB, cx, H(cx, cz), cz, cr, loads[i]);
       solid(cx, cz, cr, 0.7, 0.95, 1.0);
       addBundle(farmB, cx + (i === 1 ? 1.6 : -1.6), H(cx - 1.6, cz + 2.0), cz + 2.0, 0.3 + i);
     });
     {
-      const gx = GATHER.x + 3.4, gz = GATHER.z + 3.6;
-      addCart(plateau, gx, H(gx, gz), gz, 2.2, 'bundles'); solid(gx, gz, 2.2, 0.7, 0.95, 1.0);
-      for (const [dx, dz] of [[-3.8, 2.2], [-4.6, 3.1], [4.2, -0.8]]) addBundle(plateau, GATHER.x + dx, H(GATHER.x + dx, GATHER.z + dz), GATHER.z + dz, dx);
+      // (CLUTTER-613 part 4: the gather point's cart stood on the beach's slope, its low side 0.9 m down toward the water;
+      //  it stands on the flat east of where the families wait, its shafts toward them)
+      const [gx, gz, gr] = CLUTTER613 ? [GATHER.x + 4.5, GATHER.z + 0.5, Math.PI / 2] : [GATHER.x + 3.4, GATHER.z + 3.6, 2.2];
+      addCart(gatherB, gx, H(gx, gz), gz, gr, 'bundles'); solid(gx, gz, gr, 0.7, 0.95, 1.0);
+      for (const [dx, dz] of [[-3.8, 2.2], [-4.6, 3.1], [4.2, -0.8]]) addBundle(gatherB, GATHER.x + dx, H(GATHER.x + dx, GATHER.z + dz), GATHER.z + dz, dx);
       const dp = DEPOT_F.at(1.6, -3.9), dr = DEPOT_RY + Math.PI / 2;
       addCart(plateau, dp.x, H(dp.x, dp.z), dp.z, dr, 'sacks'); solid(dp.x, dp.z, dr, 0.7, 0.95, 1.0);
     }
-    plateau.build(); plateauFlat.build(); farmB.build();
+    plateau.build(); plateauFlat.build(); farmB.build(); if (gatherG) gatherB.build();
   }
   showProps(on) {
     if (this.props) this.props.visible = !!on;

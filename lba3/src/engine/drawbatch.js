@@ -28,7 +28,7 @@
 import * as THREE from 'three';
 import { plain, texOnly, twinOf } from './merge.js';
 import { MW, walkCheckNote } from './drawcull.js';
-import { TEXARRAY, arrayable, layerOf, arrayTwinOf, keyOf, flushArraysSteps } from './texarray.js';
+import { TEXARRAY, arrayable, layerOf, arrayTwinOf, keyOf, flushArraysSteps, NA613, arrayableLin, keyLin, arrayTwinNA } from './texarray.js';
 
 export const CELL = 48;
 // PERF-CPU, tried: lone pieces gathered per LOOSE.n × CELL
@@ -48,6 +48,19 @@ export const OVERLAP = { on: !(typeof location !== 'undefined' && /[?&]nooverlap
 // piece that changed leaves it for good, drawn on its own, and the batch is remade. `?nofarbatch`: off (A/B, probes).
 export const FAR = { on: !(typeof location !== 'undefined' && /[?&]nofarbatch/.test(location.search)), d: 60, hyst: 4, cell: 96 };
 const _fp = new THREE.Vector3(), _fb = new THREE.Box3();
+// PERF-RESEARCH-613 §13 (`?perf613lamp=old`: as before). The street lamps' glass follows the hour (lightlamps.js
+// LAMPDAY-289 / LAMPS-315: its emissive strength and, for the blue globes, its glow's and glass's colour). A folded
+// piece's look is in its batch's vertices, so a change of it made the piece leave its batch for good (watch below):
+// every bulb in view was drawn alone from the title's first frame on (7–14 main draws in Citadel's views from up top).
+// With the switch, a piece whose material is a lamp's glass (`userData.look613`, set by lightlamps.js) and that changed
+// in its look only — the same place, material, geometry, flags and fold — goes back into its cells with its new look
+// at the area's next settle point (a scene change into it, behind the black: readmit and settle below, which rebuild
+// its cells there), when the hour's share stood still between the last two frames (`userData.steady613`: day or night,
+// not the dusk's ramp, where it would leave again on the next frame). Its look's values are kept with it (`vals`): a
+// look that changes and comes back to them (a room restores the bulbs and the open air dims them again on the way
+// out) is the same look, and the piece stays. The vertices are written from the material as it is then, as any build;
+// a piece whose look differs from its batch's leaves before the frame is drawn, as before. The far batches likewise.
+export const LOOK613 = { on: typeof location === 'undefined' || !/[?&]perf613lamp=old\b/.test(location.search) };
 const SPLIT = 0.5, SPLIT_TRIS = 3000;   // (PERF-BATTERY: a piece of 3000 triangles or more whose bounding radius is over half a cell is cut by triangle)
 // WIDECUT-208 (PROPS-613's Desert: one more draw and +11k triangles over the guard's nine views, the kits' pieces the
 // same weight as the old ones): a wide piece under SPLIT_TRIS is merged WHOLE into the batch of the cell its centre lies
@@ -115,6 +128,14 @@ export function explain(o, root) {
 const plainE = (m, withMap, vc) => m.isMeshStandardMaterial && !m.isMeshPhysicalMaterial && (vc || !m.vertexColors) && !m.transparent && m.opacity === 1 && !m.alphaTest
   && (withMap || !m.map) && !m.emissiveMap && !m.normalMap && !m.roughnessMap && !m.metalnessMap && !m.aoMap && !m.bumpMap && !m.alphaMap && !m.lightMap && !m.envMap && !m.displacementMap
   && m.onBeforeCompile === THREE.Material.prototype.onBeforeCompile && m.customProgramCacheKey === THREE.Material.prototype.customProgramCacheKey;
+// PERF-RESEARCH-613: a standard material with a colour map and a tangent-space normal map (and an occlusion map, or
+// none), nothing else that the arrays' normal-mapped twin does not carry
+const naOk = (m, vc) => m.isMeshStandardMaterial && !m.isMeshPhysicalMaterial && (vc || !m.vertexColors) && !m.transparent && m.opacity === 1 && !m.alphaTest
+  && !!m.map && !!m.normalMap && m.normalMapType === THREE.TangentSpaceNormalMap && m.normalScale.x === m.normalScale.y
+  && !m.emissiveMap && !m.roughnessMap && !m.metalnessMap && !m.bumpMap && !m.alphaMap && !m.lightMap && !m.envMap && !m.displacementMap
+  && m.onBeforeCompile === THREE.Material.prototype.onBeforeCompile && m.customProgramCacheKey === THREE.Material.prototype.customProgramCacheKey
+  && arrayable(m.map) && arrayableLin(m.normalMap) && (!m.aoMap || (arrayableLin(m.aoMap) && keyLin(m.aoMap) === keyLin(m.normalMap)));
+const sameXf = (a, b) => { const x = a.matrix.elements, y = b.matrix.elements; for (let i = 0; i < 9; i++) if (x[i] !== y[i]) return false; return true; };
 // how a piece is drawn in a batch: folded into a twin (colour, rm and the map's transform into the vertices), or as is
 // (PERF-CPU, arrays: a piece whose map is one of the world's painted textures, or a plain-colour piece, folds into the
 //  texture-array twin (texarray.js) — pieces of every such texture in a cell share one batch; other maps as before)
@@ -135,6 +156,16 @@ function recipe(o, arrays = false) {
     const t = m.map; if (t?.matrixAutoUpdate) t.updateMatrix();
     const layer = layerOf(t || null); if (layer >= 0) return { twin: arrayTwinOf(m, keyOf(t || null)), tex: !!t, vc, arr: true, layer, ord: m.id };
   }
+  // (PERF-RESEARCH-613: a piece with a colour, a normal and — or not — an occlusion map, all painted canvases sharing one
+  //  transform: folded into the arrays' normal-mapped twin, texarray.js arrayTwinNA. `?perf613na=old`: drawn as it is)
+  if (arrays && TEXARRAY.on && NA613.on && A.uv && !A.tangent && naOk(m, vc)) {
+    const t = m.map, n = m.normalMap, ao = m.aoMap;
+    for (const x of [t, n, ao]) if (x?.matrixAutoUpdate) x.updateMatrix();
+    if (sameXf(t, n) && (!ao || sameXf(t, ao))) {
+      const layer = layerOf(t), nl = layerOf(n, true), al = ao ? layerOf(ao, true) : 0;
+      if (layer >= 0 && nl >= 0 && al >= 0) return { twin: arrayTwinNA(m, keyOf(t), keyLin(n)), tex: true, vc, arr: true, layer, na: [nl, al, m.normalScale.x, ao ? m.aoMapIntensity : 0], ord: m.id };
+    }
+  }
   const tex = !!A.uv && texOnly(m, vc), flat = !tex && plain(m, false, vc);
   if (!tex && !flat) return null;
   const t = m.map; if (tex && t.matrixAutoUpdate) t.updateMatrix();
@@ -145,7 +176,7 @@ function recipe(o, arrays = false) {
 const lookOf = (m) => { const t = m.map; return [m.color.r, m.color.g, m.color.b, m.roughness, m.metalness, m.visible, m.opacity, m.emissive.r + m.emissive.g + m.emissive.b, m.transparent, t ? t.offset.x + ',' + t.offset.y + ',' + t.repeat.x + ',' + t.repeat.y + ',' + t.rotation : ''].join('|'); };
 // PERF-CPU: the same look as numbers, kept on the material with a version that moves when any of them changes (worked out
 // once a frame per material; no string built each frame). NaN equals NaN here, as the strings did.
-const LOOK_N = 21;
+const LOOK_N = 30;   // (PERF-RESEARCH-613: + the normal and occlusion maps and their strengths)
 const _srcId = new WeakMap(); let _srcN = 0;
 const srcId = (src) => { let i = _srcId.get(src); if (i === undefined) _srcId.set(src, (i = ++_srcN)); return i; };
 function lookVals(m, out) {
@@ -153,9 +184,13 @@ function lookVals(m, out) {
   out[0] = m.color.r; out[1] = m.color.g; out[2] = m.color.b; out[3] = m.roughness; out[4] = m.metalness; out[5] = m.visible ? 1 : 0; out[6] = m.opacity;
   out[7] = m.emissive.r; out[18] = m.emissive.g; out[19] = m.emissive.b; out[20] = m.emissiveIntensity; out[8] = m.transparent ? 1 : 0;
   if (t) { out[9] = 1; out[10] = t.offset.x; out[11] = t.offset.y; out[12] = t.repeat.x; out[13] = t.repeat.y; out[14] = t.rotation; out[15] = srcId(t.source); out[16] = t.version; out[17] = t.source.version; } else { out[9] = 0; out[10] = out[11] = out[12] = out[13] = out[14] = 0; out[15] = out[16] = out[17] = 0; }
+  { const n = m.normalMap, ao = m.aoMap; out[21] = n ? srcId(n.source) : 0; out[22] = n ? n.version : 0; out[23] = n ? n.source.version : 0; out[24] = ao ? srcId(ao.source) : 0; out[25] = ao ? ao.version : 0; out[26] = ao ? ao.source.version : 0; out[27] = m.normalScale ? m.normalScale.x : 0; out[28] = m.normalScale ? m.normalScale.y : 0; out[29] = m.aoMapIntensity ?? 0; }
   return out;
 }
 const _lv = new Float64Array(LOOK_N);
+// (LOOK613: a lamp's glass — its look's values kept with the piece when it is folded; equal: the batch's vertices hold them)
+const lookKeep = (m) => (LOOK613.on && m.userData?.look613 ? lookVals(m, new Float64Array(LOOK_N)) : null);
+const sameVals = (m, V) => { const b = lookVals(m, _lv); for (let i = 0; i < LOOK_N; i++) if (V[i] !== b[i] && !(V[i] !== V[i] && b[i] !== b[i])) return false; return true; };
 function lookVer(m, F) {
   if (m.__lookF === F && F !== -1) return m.__lookV;
   m.__lookF = F;
@@ -283,8 +318,8 @@ class Area {
       if ((++y & 15) === 0 || long()) yield 'assign';
       const g = o.geometry, F = arrays && TEXARRAY.on && fold ? (exact ? F1 || F0 : recipe(o, true)) : F0;
       const mat = F ? F.twin : o.material, sig = F ? (F.arr ? 'fold:arr' + (F.gap !== undefined ? ':' + F.gap : '') : F.tex ? 'fold:uv' : 'fold') : attrSig(g) + (g.index ? '|i' : '');
-      const M = { o, fold: F, pre: F?.pre || null, mat: o.matrixWorld.clone(), material: o.material, look: F ? lookOf(o.material) : null, lv: F ? lookVer(o.material, -1) : 0, okF: -1, own: ownUpdate(o, root), geo: g, ver: g.attributes.position.version, iver: g.index ? g.index.version : -1, rs: o.receiveShadow,
-        kind: { key: [mat.uuid, sig, o.receiveShadow, o.renderOrder, flip].join('|'), material: mat, fold: F ? { tex: F.tex, arr: !!F.arr } : null, flip, receiveShadow: o.receiveShadow, renderOrder: o.renderOrder } };
+      const M = { o, fold: F, pre: F?.pre || null, mat: o.matrixWorld.clone(), material: o.material, look: F ? lookOf(o.material) : null, lv: F ? lookVer(o.material, -1) : 0, vals: F ? lookKeep(o.material) : null, okF: -1, own: ownUpdate(o, root), geo: g, ver: g.attributes.position.version, iver: g.index ? g.index.version : -1, rs: o.receiveShadow,
+        kind: { key: [mat.uuid, sig, o.receiveShadow, o.renderOrder, flip].join('|'), material: mat, fold: F ? { tex: F.tex, arr: !!F.arr, na: !!F.na } : null, flip, receiveShadow: o.receiveShadow, renderOrder: o.renderOrder } };
       this.assign(M);
       pieces.push(M);
     }
@@ -339,7 +374,7 @@ class Area {
       const key = [k.material.uuid, sig, k.receiveShadow, k.renderOrder, k.flip, Math.floor(_c.x / L), Math.floor(_c.z / L)].join('|');
       let C = cells.get(key);
       if (!C) { C = { key, id: this.ids++, ...k, list: [], mesh: null, dirty: true, far: true, box: new THREE.Box3(), shown: false }; cells.set(key, C); }
-      C.box.union(_fb); C.list.push(M); M.parts.set(C.id, null); M.far = C;
+      C.box.union(_fb); C.list.push(M); M.parts.set(C.id, null); M.far = C; M.farSeq = y;
     }
     for (const [key, C] of cells) if (C.list.length < 2) { for (const M of C.list) M.far = null; cells.delete(key); }
     yield 'far';
@@ -362,8 +397,10 @@ class Area {
   farSame(M, up, F) {
     const o = M.o, g = o.geometry;
     return !M.out && !!o.parent && o.visible && o.material === M.material && g === M.geo && !o.castShadow && o.receiveShadow === M.rs && !o.userData.drawBatched
-      && g.attributes.position.version === M.ver && (g.index ? g.index.version : -1) === M.iver && o.matrixWorld.equals(M.mat) && up(o.parent) && (!M.look || lookVer(o.material, F) === M.lv);
+      && g.attributes.position.version === M.ver && (g.index ? g.index.version : -1) === M.iver && o.matrixWorld.equals(M.mat) && up(o.parent) && (!M.look || lookVer(o.material, F) === M.lv || this.lookBack(M, F));
   }
+  // (LOOK613: a lamp's glass whose look moved and came back to the values its batch holds: the same look — its version taken)
+  lookBack(M, F) { if (!M.vals || !LOOK613.on || !sameVals(M.o.material, M.vals)) return false; M.lv = lookVer(M.o.material, F); return true; }
   // every frame drawn (DrawBatch.update, after the world matrices): each far batch shown or not by the camera's distance
   // from its box; a shown one's pieces checked (a changed piece leaves it for good, the batch is remade when next shown)
   farUpdate(camera) {
@@ -388,7 +425,7 @@ class Area {
   }
   farShow(C, up, F) {
     let left = false;
-    for (let i = C.list.length - 1; i >= 0; i--) { const M = C.list[i]; if (!this.farSame(M, up, F)) { C.list.splice(i, 1); M.far = null; left = true; } }
+    for (let i = C.list.length - 1; i >= 0; i--) { const M = C.list[i]; if (!this.farSame(M, up, F)) { C.list.splice(i, 1); M.far = null; left = true; if (M.vals) { M.farC = C; (this.farLeft ??= []).push(M); } } }   // (LOOK613: a lamp's glass, for its settle point)
     if (left || C.dirty || !C.mesh) { const it = this.farBuild(C); while (!it.next().done); this.farRemade = (this.farRemade || 0) + 1; }
     if (!C.mesh) { if (!C.list.length) this.farCells.delete(C.key); return; }
     for (const M of C.list) { M.o.layers.disable(0); M.o.userData.farBatched = true; }   // (shadowcull.js leaves its main-pass switch alone meanwhile, as for a near batch's piece)
@@ -596,8 +633,8 @@ class Area {
     C.dirty = false; this._meshes = null;
     if (!C.list.length || (C.list.length === 1 && C.list[0].cells.length < 2 && !keepOne(C))) { for (const M of [...C.list]) this.release(M); C.list.length = 0; C.dirty = false; return; }
     const fold = C.fold, g0 = C.list[0].geo;
-    const names = fold ? ['position', 'normal', ...(fold.arr ? ['auv', 'layer'] : fold.tex ? ['uv'] : []), 'color', 'rm', ...(fold.arr ? ['em'] : [])] : Object.keys(g0.attributes);
-    const spec = (n) => (fold ? { size: n === 'rm' || n === 'uv' || n === 'auv' ? 2 : n === 'layer' ? 1 : 3, norm: false, Arr: Float32Array } : { size: g0.attributes[n].itemSize, norm: g0.attributes[n].normalized, Arr: g0.attributes[n].array.constructor });
+    const names = fold ? ['position', 'normal', ...(fold.arr ? ['auv', 'layer'] : fold.tex ? ['uv'] : []), 'color', 'rm', ...(fold.arr ? ['em'] : []), ...(fold.na ? ['na'] : [])] : Object.keys(g0.attributes);
+    const spec = (n) => (fold ? { size: n === 'rm' || n === 'uv' || n === 'auv' ? 2 : n === 'layer' ? 1 : n === 'na' ? 4 : 3, norm: false, Arr: Float32Array } : { size: g0.attributes[n].itemSize, norm: g0.attributes[n].normalized, Arr: g0.attributes[n].array.constructor });
     // this cell's triangles of each piece, their vertices renumbered (a whole piece: all of them, as they are)
     const parts = [];
     let nv = 0, ni = 0;
@@ -654,6 +691,7 @@ class Area {
         else if (n === 'normal') for (let k = k0; k < k1; k++) { _v.fromBufferAttribute(a, src(k)).applyMatrix3(Nm).normalize(); d[(vo + k) * 3] = _v.x; d[(vo + k) * 3 + 1] = _v.y; d[(vo + k) * 3 + 2] = _v.z; }
         else if (fold && n === 'auv' && !M.fold.tex) d.fill(0, (vo + k0) * 2, (vo + k1) * 2);   // (a plain piece: the white layer, anywhere)
         else if (fold && n === 'layer') d.fill(M.fold.layer, vo + k0, vo + k1);
+        else if (fold && n === 'na') { const N = M.fold.na; for (let q = k0; q < k1; q++) { d[(vo + q) * 4] = N[0]; d[(vo + q) * 4 + 1] = N[1]; d[(vo + q) * 4 + 2] = N[2]; d[(vo + q) * 4 + 3] = N[3]; } }
         else if (fold && n === 'em') { const e = m.emissive, k = m.emissiveIntensity ?? 1, r = e ? e.r * k : 0, gg = e ? e.g * k : 0, b = e ? e.b * k : 0; for (let q = k0; q < k1; q++) { d[(vo + q) * 3] = r; d[(vo + q) * 3 + 1] = gg; d[(vo + q) * 3 + 2] = b; } }
         // (FIRST-BUILD: the map transform, colours and rm read straight from a plain attribute's array — the same values
         //  getX/getY return and the same arithmetic as Vector3.applyMatrix3 with z = 1, in its order — without a call per
@@ -734,6 +772,7 @@ class Area {
           && ((R !== undefined && R.okF === F) || ((p === root || p.__visF === F) && ((o.__mwF <= M.okF && !M.own) || (o.matrixWorld.equals(M.mat) && (M.okF = F) >= 0)))) && (!M.look || lookVer(o.material, F) === M.lv)) continue;
       } else if (o.parent && o.material === M.material && g === M.geo && !o.castShadow && o.receiveShadow === M.rs && g.attributes.position.version === M.ver && (g.index ? g.index.version : -1) === M.iver
         && o.matrixWorld.equals(M.mat) && o.visible && up(o.parent) && (!M.look || lookNow(o.material) === M.look)) { M.okF = -1; continue; }
+      if (M.vals && LOOK613.on && this.asWas(M, up) && this.lookBack(M, F)) { M.okF = -1; continue; }   // (LOOK613: its look back as its batch holds it)
       this.release(M); left++;
     }
     // (a rebuild may release a piece left alone in a cell, which makes its other cells dirty: until none is)
@@ -747,18 +786,23 @@ class Area {
   // drawn before it is done finishes it first (DrawBatch.update).
   *settle() {
     const root = this.root, up = (p) => { for (let x = p; x && x !== root; x = x.parent) if (!x.visible) return false; return true; };
-    let left = 0, k = 0;
+    let left = 0, k = 0, re = 0;
     for (const M of this.members) {
       if (M.out) continue;
       const o = M.o, g = o.geometry;
       if ((++k & 63) === 0) yield 'check';
       o.updateWorldMatrix(true, false);   // (its world matrix as the next frame's update will make it; nothing is drawn in the hold)
+      // (LOOK613: a lamp's glass by its look's values, its strength included: the string leaves the strength out)
+      const L6 = !!M.vals && LOOK613.on;
       if (o.parent && o.material === M.material && g === M.geo && !o.castShadow && o.receiveShadow === M.rs && g.attributes.position.version === M.ver && (g.index ? g.index.version : -1) === M.iver
-        && o.matrixWorld.equals(M.mat) && o.visible && up(o.parent) && (!M.look || lookOf(o.material) === M.look)) { M.okF = -1; continue; }
+        && o.matrixWorld.equals(M.mat) && o.visible && up(o.parent) && (L6 ? sameVals(o.material, M.vals) : !M.look || lookOf(o.material) === M.look)) { if (L6) M.lv = lookVer(o.material, -1); M.okF = -1; continue; }
+      // (LOOK613: changed in its look only, the hour standing still: folded again with its new look, its cells rebuilt here)
+      if (L6 && this.asWas(M, up) && this.refoldOk(M)) { this.relook(M); for (const C of M.cells) C.dirty = true; re++; continue; }
       this.release(M); left++;
     }
     yield 'check';
-    if (left) {
+    if (re) this.relooked = (this.relooked || 0) + re;
+    if (left || re) {
       for (let k = 0; k < 8; k++) { let any = false; for (const C of this.cells.values()) if (C.dirty) { yield* this.buildSteps(C); any = true; yield 'cell'; } if (!any) break; }
       (this.outs ??= []).push(...this.members.filter((M) => M.out)); this.members = this.members.filter((M) => !M.out);
     }
@@ -778,6 +822,44 @@ class Area {
       walkCheckNote(`draw-batch piece kept though changed: ${o.name || o.type} under ${o.parent?.name || o.parent?.type}${o.__frzBy ? ' (frozen)' : ''}`);
     }
   }
+  // LOOK613: a piece as it was batched — in place, shown, the same material, geometry and flags — whatever its look
+  // (`up`: whether the parents are shown — watch()'s from this frame's shown map, the settle's by a walk up them)
+  asWas(M, up) {
+    const o = M.o, g = o.geometry;
+    return !!o.parent && o.material === M.material && g === M.geo && !o.castShadow && o.receiveShadow === M.rs && g.attributes.position.version === M.ver && (g.index ? g.index.version : -1) === M.iver
+      && o.matrixWorld.equals(M.mat) && o.visible && up(o.parent);
+  }
+  // (LOOK613: may a lamp's glass be folded again with its look now: the hour's share stood still, and its fold is the same —
+  //  the same twin, layer and attributes, so its place in the draw order and its batch are the same)
+  refoldOk(M) {
+    const o = M.o, m = o.material, f = M.fold;
+    if (m.userData?.steady613 !== true || !f) return false;
+    const R = recipe(o, !!f.arr);
+    return !!R && R.twin === M.kind.material && !!R.arr === !!f.arr && R.tex === f.tex && R.vc === f.vc && (R.layer ?? -1) === (f.layer ?? -1) && !!R.na === !!f.na && !!R.preRM === !!f.preRM;
+  }
+  // (LOOK613: its look now is its batch's: the values kept, the version, the look's string)
+  relook(M) { const m = M.o.material; M.look = lookOf(m); M.lv = lookVer(m, -1); M.vals = lookKeep(m) || M.vals; M.okF = -1; }
+  // (LOOK613: the lamp glass that left a far batch when its look changed, back in it — in its old place in the batch — when
+  //  it stands as it was merged and its look is the batch's or may be folded again; its far cell rebuilt here)
+  *farBack() {
+    const root = this.root, up = (p) => { for (let x = p; x && x !== root; x = x.parent) if (!x.visible) return false; return true; }, dirty = new Set();
+    this.farLeft = this.farLeft.filter((M) => {
+      const C = M.farC;
+      if (!C || this.farCells?.get(C.key) !== C) { M.farC = null; return false; }   // (its far cell is gone: drawn on its own, as before)
+      if (M.far || M.out || M.o.userData.drawBatched || !this.asWas(M, up) || !(sameVals(M.o.material, M.vals) || this.refoldOk(M))) return true;
+      this.relook(M);
+      let i = C.list.length; while (i > 0 && (C.list[i - 1].farSeq ?? -1) > M.farSeq) i--;
+      C.list.splice(i, 0, M); M.far = C; M.farC = null; dirty.add(C);
+      return false;
+    });
+    for (const C of dirty) {
+      yield* this.farBuild(C);
+      if (C.shown && C.mesh) for (const M of C.list) { M.o.layers.disable(0); M.o.userData.farBatched = true; }
+      else if (C.shown) this.farHide(C);
+      this._meshes = null; this.farRemade = (this.farRemade || 0) + 1;
+      yield 'far cell';
+    }
+  }
   // PERF-CALLS: pieces that left (a house faded while the camera was behind it, a prop hidden for a scene, a lamp's
   // colour changed and back) were drawn on their own for good: a long visit kept collecting draws. At a scene change
   // into the area (behind its black), a piece that is back exactly as it was batched — same place, same material and
@@ -785,16 +867,20 @@ class Area {
   readmit() { const it = this.readmitSteps(); let r; while (!(r = it.next()).done); return r.value; }
   // (ARRIVAL-STEPS: the same, a generator: its cells rebuilt one per step — Citadel's return: 38–72 ms in one black frame here)
   *readmitSteps() {
+    const root = this.root;
+    if (LOOK613.on && this.farLeft?.length) { root.updateMatrixWorld(true); yield* this.farBack(); }   // (LOOK613: the far batches' lamp glass)
     if (!this.outs?.length) return 0;
-    const root = this.root, back = [];
+    const back = [];
     root.updateMatrixWorld(true);
     this.outs = this.outs.filter((M) => {
       const o = M.o, g = o.geometry;
       if (o.material !== M.material || g !== M.geo || g.attributes.position.version !== M.ver || (g.index ? g.index.version : -1) !== M.iver || o.receiveShadow !== M.rs) return true;
-      if (!M.cells.length || !eligible(o, root) || !o.matrixWorld.equals(M.mat) || (M.look && lookOf(o.material) !== M.look)) return true;
+      // (LOOK613: a lamp's glass in its look only, the hour standing still: back with its new look)
+      if (!M.cells.length || !eligible(o, root) || !o.matrixWorld.equals(M.mat) || (M.look && lookOf(o.material) !== M.look && !(M.vals && LOOK613.on && this.refoldOk(M)))) return true;
       back.push(M); return false;
     });
     for (const M of back) {
+      if (M.vals && LOOK613.on) this.relook(M);
       M.out = false; M.okF = -1; M.lv = M.look ? lookVer(M.material, -1) : 0; watchGeo(M.geo);
       M.o.layers.disable(0); M.o.userData.drawBatched = true;
       for (const C of M.cells) if (!C.list.includes(M)) { C.list.push(M); C.dirty = true; }
@@ -811,7 +897,7 @@ class Area {
     if (this.farCells) { for (const C of this.farCells.values()) { if (C.shown) this.farHide(C); if (C.mesh) { C.mesh.geometry.dispose(); this.root.remove(C.mesh); C.mesh = null; } for (const M of C.list) M.far = null; } this.farCells.clear(); }
     for (const M of this.members) if (!M.out) this.release(M);
     for (const C of this.cells.values()) if (C.mesh) { C.mesh.geometry.dispose(); this.root.remove(C.mesh); C.mesh = null; }
-    this.members = []; this.cells.clear(); this._meshes = null;
+    this.members = []; this.cells.clear(); this._meshes = null; this.farLeft = null;
   }
   stats() { let batches = 0, pieces = 0, verts = 0, folded = 0, far = 0, farPieces = 0, farVerts = 0, farShown = 0; for (const C of this.cells.values()) if (C.mesh) { batches++; pieces += C.list.length; verts += C.mesh.geometry.attributes.position.count; if (C.fold) folded += C.list.length; }
     if (this.farCells) for (const C of this.farCells.values()) if (C.mesh) { far++; farPieces += C.list.length; farVerts += C.mesh.geometry.attributes.position.count; if (C.shown) farShown++; }

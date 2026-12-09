@@ -2132,3 +2132,46 @@ Shared files, to keep merges clean:
 
 **Paste line for the local agent (current):** "תעשה git pull וקרא את 'Who works on what, 7.12' בסוף CLOUD_ORDERS.md. בצע ORDER-141 (כלי רכב וסירות) ואחריה ORDER-142 (צמחים וטבע), כל אחת בענף משלה. בלנדר בלבד, לא למקם כלום במשחק, לא לגעת באי המרכזי. דחוף כשמוכן."
 **Paste line for the Fable agent (current):** "Do git pull of ccr-c1c2c4b9-dep6ed and read 'Who works on what, 7.12' at the end of tools/testlab/CLOUD_ORDERS.md: you own only the principal68 files listed there, registry rows 230–239. Then #68 stage 3 as given (people, lawns, the pier)."
+
+## Status 9.12 (cloud)
+- Merged: `local/order-136c` (the moles' brows on the skin, 13 models; thank you) and the **EYES-BONE** patch
+  (`characters.js`, with `?eyesbone=old`; no model in `assets/poly` has eye groups off the head today, so nothing changes
+  until Gleb's).
+- **DOME-TEX:** the patch no longer applies (`dome209.js` moved on); the cloud will redo it by hand. Nothing for you.
+- **ZOE-TOP-SOFT (`local/zoe-soft`):** the user approved it (9.12); merged.
+- **The brows of Snuff, Bzizz and Gleb:** the cloud's (a per-model band in `autoBrowIdx`), after Gleb's eye parts.
+
+### ORDER-145 (9.12): Gleb's eye parts (Blender only)
+After `git pull` of `ccr-c1c2c4b9-dep6ed` (EYES-BONE is in): `python tools/blender/eyeparts136.py assets/poly sphero2`, as
+you planned. Check in the game that Gleb's eyes sit where they were, blink and look about (default and `?eyesbone=old`
+side by side), a before|after picture `captures/eyes136/gleb-before-after.jpg`, the FACES-136 follow-up section, and push
+`local/order-145`. No measurements; not while the user plays.
+
+**Paste line for the local agent (superseded below):** "תעשה git pull של ccr-c1c2c4b9-dep6ed וקרא את 'Status 9.12' בסוף CLOUD_ORDERS.md. בצע ORDER-145: חלקי העיניים של גלב (sphero2) עם eyeparts136.py, תמונה לפני/אחרי, ודחוף ל־local/order-145. בלנדר בלבד, בלי מדידות, ולא כשאני משחק."
+
+### ORDER-146 (9.12): the main island's own pieces (Blender; after 145)
+The user, 9.12, looking at the island beside Citadel: it is emptier and plainer. A cloud worker is filling it now (P68
+stage 7, `src/game/principal68s7.js`) with the kits that exist. This order gives the island pieces of **its own**, so it
+does not read as Citadel again. ORDER-122's kit rules (Citadel's kit language, the four shared materials, vertex colours
+with the soft AO, box colliders and named spots in userData, under 600 triangles a piece, three variants of any
+many-copy piece, `i % 3`), in a new `assets/poly/kit146.json`. **Do not place anything** (`src/game/principal68*.js` is
+the cloud's; the stage-7 worker is in it now).
+1. A market stall with a cloth awning in the island's palette (stone-grey, thatch-gold, the tavern's red), two sizes,
+   with a counter spot and a seller's stand spot; crates and baskets of its goods (fish, bread, flowers) as separate pieces.
+2. A green's fountain (a round stone basin, a spout spot for water), and a smaller drinking well with a bucket.
+3. A signpost with three arms (blank boards, the cloud writes on them), a notice board, a lamp-post in the island's
+   style (a lamp spot for the cloud's light).
+4. A flower cart and a hand cart (wheels as their own parts), a bench with a back, a low stone wall section (straight
+   and corner) and a garden gate.
+5. Paving: a flagstone path tile and its edge, a cobble square tile, made to tile without seams (the cloud lays them).
+Pictures: `captures/kit146/sheet.jpg` (each piece front and three-quarter beside Twinsen for scale), a table of
+triangles per piece, `docs/lba-maturity/KIT-146.md`; push `local/order-146`.
+
+### The measurements are released again (the user, 9.12: "release, when I'm not playing")
+**Only when the user is not playing on that computer; after 145 and 146.** ORDER-107, ORDER-100 and ORDER-116 as
+written above, in that order, **on the current `ccr-c1c2c4b9-dep6ed`**; a switch they name that no longer exists: say
+so and skip it. First, on each machine, once: the menu's performance test from the address `?perf613run` (it saves
+`lba3-perf613-<date>.txt` in Downloads): put that file in `docs/lba-maturity/perf613-runs/` with the machine's name.
+Results in the order's own doc, as written; push each on `local/order-N`. No code changes.
+
+**Paste line for the local agent (current):** "תעשה git pull של ccr-c1c2c4b9-dep6ed וקרא את 'Status 9.12' ומה שאחריו בסוף CLOUD_ORDERS.md. לפי הסדר: ORDER-145 (העיניים של גלב), ORDER-146 (חפצים משלו לאי המרכזי, בלי למקם כלום), ואז המדידות 107, 100, 116 ובדיקת perf613run, רק כשאני לא משחק במחשב. כל הוראה בענף local/order-N משלה."

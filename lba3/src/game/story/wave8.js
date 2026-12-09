@@ -44,6 +44,7 @@
 // deeds' own flags at the first tick): w8d_woke, w8d_done; w8a_seen, w8a_done; w8c_seen, w8c_open, w8c_up; w8q_slate,
 // w8q_nudge, w8q_done; w8n_seen ('id,id,…'); w8t_<npc> (thanked). A dog awake or a hatch lifting is not saved.
 import { t, STR } from '../i18n.js';
+import { whereOf } from '../journal613.js';   // (JOURNAL-613: where each section takes place)
 import { ChapterBase } from './base.js';
 import { W8, buildHatch, buildArch, buildLedge, buildSlate, buildPapers, turn, ARCH_AT } from '../wave8world.js';
 import { ARMS } from '../weapons.js';
@@ -384,7 +385,7 @@ export class Wave8 extends ChapterBase {
     if (f.w8d_woke || f.w8d_done || f.w8q_done) W.push({ key: 'w8j_dog', done: !!f.w8d_done });
     if (f.w8c_seen || f.w8c_open || f.w8q_done) W.push({ key: 'w8j_arch', done: !!f.w8c_open });
     if (f.w8a_seen || f.w8a_done || f.w8q_done) W.push({ key: 'w8j_ledge', done: !!f.w8a_done });
-    if (W.length) out.push({ title: t('w8j_title'), lines: W });
+    if (W.length) out.push({ title: t('w8j_title'), lines: W, where: whereOf('', W, null, 'citadel+zeelich') });
     // H-20: the open favours, and in the ending who would like a word
     const O = DEEDS.filter((D) => D.start(f) && !D.done(f)).map((D) => ({ key: 'w8o_' + D.id, done: false }));
     const who = this.thanksDue();
@@ -394,7 +395,7 @@ export class Wave8 extends ChapterBase {
       fill('w8j_thanks_n', 'w8j_thanks', names);
       O.push({ key: 'w8j_thanks_n', done: false });
     }
-    if (O.length) out.push({ title: t('w8j_open'), lines: O });
+    if (O.length) out.push({ title: t('w8j_open'), lines: O, where: whereOf('', O, null, 'citadel+zeelich') });
     return out;
   }
   // in the ending's free play: the people with a thank-you still to say

@@ -1,0 +1,30 @@
+{
+ "tag": "wedge613-ham",
+ "save": "new game",
+ "when": "2026-12-08T12:10:21.262Z",
+ "areas": [
+  {
+   "id": "hamalayi",
+   "outdoor": true,
+   "cell": 0.5,
+   "seeds": 1,
+   "cells": 1400,
+   "samples": 194,
+   "tried": 194,
+   "candidates": 0,
+   "confirmed": 0,
+   "trapped": [],
+   "notches": [],
+   "capped": false,
+   "ms": {
+    "fill": 216,
+    "fast": 1244,
+    "all": 1501
+   },
+   "dressed": {
+    "dress139": 12,
+    "nature142": 22
+   }
+  }
+ ]
+}

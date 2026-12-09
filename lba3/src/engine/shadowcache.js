@@ -27,6 +27,38 @@ import { MW } from './drawcull.js';
 
 const SOFT300 = !(typeof location !== 'undefined' && /[?&]shadow300=old\b/.test(location.search));   // (ZEE-300)
 const MARGIN = 64, SLICES = 3, SLICES_MAX = 8, LAYER = 31, MAX_MAP = 2048, MAX_DEPTH_SHIFT = 20;
+// PERF-RESEARCH-613 (the open lead of 8.12: the same scene on 4 frames drew 62, 0, 13, 26 shadow draws). Measured
+// (tools/perf613-probe.mjs, Balanced, Otringal's plaza, walking): the live pass is 1 draw a frame there, and a frame that
+// draws a slice of the next cache adds 9-28 draws and up to 577k depth-only triangles (the frame's triangles 475k ->
+// 1,052k): the slices were equal shares of the casters' COUNT (their triangles differ a hundredfold), at most 8 of them,
+// and after a caster changed 3. Three changes, the same casters into the same lattice (the same map, texel for texel):
+//   by triangles  each slice is an equal share of the static casters' triangles, not of their count;
+//   more slices   up to SLICES_613 at walking pace (the build still ends within a quarter of the margin of travel, as
+//                 before: a faster mover gets fewer), and SOFT_613 after a caster changed (it was 3);
+//   a lead        the next cache is centred LEAD_613 texels ahead of the way he is going, not on him: walking on, the
+//                 window reaches the half-way line after 56 texels instead of 32, so the cache is rebuilt about 4 times
+//                 in 7 as often. Turning back costs nothing new: he is then 24 texels from its centre, inside the line.
+// `?perf613shadow=old` (and `shadowCache.spread613 = false`, the benchmark's A/B line): as before.
+const SPREAD613 = !(typeof location !== 'undefined' && /[?&]perf613shadow=old\b/.test(location.search));
+const SLICES_613 = 24, SOFT_613 = 8, LEAD_613 = 24;
+// PERF-RESEARCH-613, the settled casters (the laptop, 8.12: even Low's street is CPU-bound, and the live shadow pass drew
+// 18–33 plain meshes there every frame that never move: the asylum's pieces seen from the square, the lane's kit, the
+// pieces a shadow batch left alone). A plain mesh caster of SMALL_R or more across (the small props keep their own
+// distance rule) that has not changed for SETTLE_613 frames — its world matrix, geometry, material, its vertices'
+// version, its being on show — joins the static casters: drawn into the cache, not every frame. The first change takes it
+// out again on that frame (the cache is rebuilt in slices, ZEE-300's way, its live shadow drawn meanwhile) and it must
+// then stand 8 times as long to return. New ones join together, at most once in JOIN_613 frames and never during a
+// rebuild. `?perf613settle=old` (and `shadowCache.settle613 = false`): as before.
+const SETTLE613 = !(typeof location !== 'undefined' && /[?&]perf613settle=old\b/.test(location.search));
+const SETTLE_613 = 180, JOIN_613 = 240, SETTLE_R = 2;
+// a static caster's triangles as the pass draws them: an instanced mesh's times its count; a batched mesh's (the trees'
+// LodBatch) the sum over its shown instances of their geometry's range (its own index holds each tree once, and its 6
+// batches on Otringal are 410k of the 700k triangles a rebuild draws)
+const trisOf = (o) => {
+  const g = o.geometry; if (!g) return 1;
+  if (o.isBatchedMesh && o._instanceInfo && o._geometryInfo) { let n = 0; for (const I of o._instanceInfo) if (I && I.active !== false && I.visible !== false) n += o._geometryInfo[I.geometryIndex]?.count || 0; if (n) return n / 3; }
+  const n = (g.index ? g.index.count : g.attributes?.position?.count || 0) / 3; return Math.max(1, n * (o.isInstancedMesh ? o.count : 1));
+};
 
 // PERF-SUBMIT: what three's shadow pass walks. It visits every object under shown parents (~1 300 on Citadel's street:
 // batched pieces, bones, groups) to find the few dozen that cast. drawcull.js's shown-world update lists, in the same
@@ -53,7 +85,7 @@ export class ShadowCache {
   // extra(): other static casters (the trees' BatchedMeshes)
   constructor(R, sun, area, extra = () => []) {
     this.R = R; this.sun = sun; this.area = area; this.extra = extra; this.enabled = true;
-    this.quiet = () => true; this._inst = new WeakMap();
+    this.quiet = () => true; this._inst = new WeakMap(); this.spread613 = SPREAD613; this.settle613 = SETTLE613; this._st = new WeakMap(); this._set = []; this._pend = [];
     this.cache = null; this.next = null; this.key = ''; this.stats = { full: 0, sliced: 0, swaps: 0, live: 0, bypass: 0 };
     this.layerCam = new THREE.Camera(); this.layerCam.layers.set(LAYER);
     this._r = new THREE.Vector3(); this._u = new THREE.Vector3(); this._t = new THREE.Vector3();
@@ -82,7 +114,41 @@ export class ShadowCache {
     const out = [...A.proxies];
     for (const b of this.extra()) if (b && b.visible && b.castShadow !== false && shown(b) && isUnder(b, A.root)) out.push(b);
     for (const E of this.still(A.root, (o) => o.visible && shown(o))) out.push(E.o);
+    for (const r of this._set) out.push(r.o);   // (PERF-RESEARCH-613: the settled casters — plain meshes, so none of them is a batch, a tree batch or an instanced caster listed above)
     return out;
+  }
+  // (PERF-RESEARCH-613) the settled casters: see SETTLE_613 above. Called once a frame before the statics are listed
+  settle(A, scene) {
+    const T = this._st, F = (this._sf = (this._sf || 0) + 1);
+    const on = (o) => { for (let p = o; p; p = p.parent) { if (!p.visible) return false; if (p === scene) return true; } return false; };
+    const calm = (r) => { const o = r.o, g = o.geometry; return o.matrixWorld.equals(r.m) && g === r.g && o.material === r.mat && g.attributes.position?.version === r.pv && on(o); };
+    if (!this.settle613) { if (this._set.length) { for (const r of this._set) { r.in = false; r.n = 0; r.o.layers.disable(LAYER); } this._set = []; } this._pend.length = 0; return; }
+    // those in: the first change takes one out
+    let out = false;
+    for (const r of this._set) if (!calm(r) || (r.root !== A.root && (r.root = A.root, !(r.big = r.g.boundingSphere.radius * r.o.matrixWorld.getMaxScaleOnAxis() >= SETTLE_R || !isUnder(r.o, A.root))))) { r.in = false; r.n = 0; r.need = Math.min(r.need * 8, 1e7); r.m.copy(r.o.matrixWorld); r.o.layers.disable(LAYER); out = true; this.stats.unsettled = (this.stats.unsettled || 0) + 1; }
+    if (out) this._set = this._set.filter((r) => r.in);
+    // the frame's casters: plain meshes standing still are counted
+    if (MW.castersF === MW.frame) for (const o of MW.casters) {
+      if (!o.isMesh || o.isSkinnedMesh || o.isInstancedMesh || o.isBatchedMesh || !o.castShadow || o.morphTargetInfluences || o.customDepthMaterial || o.name === 'shadowBatch' || Array.isArray(o.material)) continue;
+      let r = T.get(o);
+      if (r === undefined) {
+        const g = o.geometry; if (!g?.attributes?.position) { T.set(o, null); continue; }
+        if (!g.boundingSphere) g.computeBoundingSphere();
+        T.set(o, (r = { o, m: o.matrixWorld.clone(), g, mat: o.material, pv: g.attributes.position.version, n: 0, need: SETTLE_613, in: false, pend: false, root: A.root, big: g.boundingSphere.radius * o.matrixWorld.getMaxScaleOnAxis() >= SETTLE_R || !isUnder(o, A.root) })); continue;
+      }
+      if (r === null || r.in || r.pend) continue;
+      // (a small prop of this area keeps the shadow pass's own distance rule: not cached. A piece of another region seen
+      //  from here has no such rule, whatever its size)
+      if (r.root !== A.root) { r.root = A.root; r.big = o.geometry.boundingSphere.radius * o.matrixWorld.getMaxScaleOnAxis() >= SETTLE_R || !isUnder(o, A.root); r.n = 0; }
+      if (!r.big) continue;
+      if (calm(r)) { if (++r.n >= r.need) { r.pend = true; this._pend.push(r); } }
+      else { r.n = 0; r.m.copy(o.matrixWorld); r.g = o.geometry; r.mat = o.material; r.pv = o.geometry.attributes.position?.version; }
+    }
+    // the ones that have stood long enough join together
+    if (this._pend.length && !this.next && F - (this._jf ?? -JOIN_613) >= JOIN_613) {
+      for (const r of this._pend) { r.pend = false; if (calm(r)) { r.in = true; this._set.push(r); this.stats.settled = (this.stats.settled || 0) + 1; } else r.n = 0; }
+      this._pend.length = 0; this._jf = F;
+    }
   }
   // (PERF-BATTERY-2) the area's instanced casters that have not changed since the area was first drawn
   still(root, shown) {
@@ -110,6 +176,7 @@ export class ShadowCache {
     const ok = this.enabled && A && sh.map && sun.castShadow && lights.includes(sun) && sm.type !== THREE.VSMShadowMap
       && sh.mapSize.x <= MAX_MAP && sh.mapSize.x === sh.mapSize.y && sh.map.width === sh.mapSize.x && onShow(A.root) && !sun.parent?.parent && !sun.target.parent?.parent;
     if (!ok) { this.stats.bypass++; this.drop(); return this.base(lights, walkRoot(scene, A?.proxies), camera); }
+    this.settle(A, scene);
     const S = this.statics(A);
     if (!S.length) { this.stats.bypass++; this.drop(); return this.base(lights, walkRoot(scene, A.proxies), camera); }
     const d = this._t.copy(sun.position).sub(sun.target.position).normalize();
@@ -135,18 +202,41 @@ export class ShadowCache {
     const right = this._r.set(0, 1, 0).cross(d).normalize(), up = this._u.copy(d).cross(right).normalize();
     const T = sun.target.position, u = Math.round(T.dot(right) / texel), v = Math.round(T.dot(up) / texel), w = T.dot(d);
     const fits = (c) => c && Math.abs(u - c.u) <= MARGIN && Math.abs(v - c.v) <= MARGIN && Math.abs(w - c.w) < MAX_DEPTH_SHIFT;
-    if (this._resl) { this._resl = false; if (fits(this.cache)) { this.next = this.make(u, v, w, size, texel, this.spare); this.spare = null; this.next.K = SLICES; } }   // (ZEE-300)
+    if (this._resl) { this._resl = false; if (fits(this.cache)) { this.next = this.make(u, v, w, size, texel, this.spare); this.spare = null; this.next.K = this.spread613 ? SOFT_613 : SLICES; } }   // (ZEE-300; PERF-RESEARCH-613: 8 slices by triangles)
     // the next cache: started once the window is half way to the edge, a slice a frame, swapped in when complete
     // (PERF-SUBMIT, smoothness: the next cache in as many slices as the window's speed allows — up to SLICES_MAX, each
     //  frame's share of the static casters smaller: at walking pace a slice frame drew a third of them, a regular bump
     //  in the frame time; a fast mover (glider, jetpack) still gets it done in time with fewer, as before)
+    const pu = this._lu ?? u, pv = this._lv ?? v;
     const du = this._lu === undefined ? 0 : Math.max(Math.abs(u - this._lu), Math.abs(v - this._lv)); this._lu = u; this._lv = v;
+    // (PERF-RESEARCH-613: the way he is going on the lattice, smoothed: the lead's direction; a jump — an arrival — forgets it)
+    if (du > MARGIN) this._vu = this._vv = 0; else { this._vu = 0.8 * (this._vu || 0) + 0.2 * (u - pu); this._vv = 0.8 * (this._vv || 0) + 0.2 * (v - pv); }
     this._rate = du > MARGIN ? this._rate || 0 : 0.8 * (this._rate || 0) + 0.2 * du;
+    const slow0 = this._slow || 0;
     if (this.cache && !this.next && (Math.abs(u - this.cache.u) > MARGIN / 2 || Math.abs(v - this.cache.v) > MARGIN / 2 || Math.abs(w - this.cache.w) > MAX_DEPTH_SHIFT / 2)) {
-      this.next = this.make(u, v, w, size, texel, this.spare); this.spare = null;
-      this.next.K = Math.max(SLICES, Math.min(this.maxSlices ?? SLICES_MAX, Math.floor(MARGIN / 4 / Math.max(this._rate, 0.5))));
+      let lu = 0, lv = 0;
+      if (this.spread613) { const sp = Math.max(Math.abs(this._vu || 0), Math.abs(this._vv || 0)); if (sp > 0.15) {   // (the lattice's own measure, as the half-way line's: the larger axis leads LEAD_613 texels)
+        lu = Math.round((LEAD_613 * this._vu) / sp); lv = Math.round((LEAD_613 * this._vv) / sp); this.stats.lead = (this.stats.lead || 0) + 1; } }
+      this.next = this.make(u + lu, v + lv, w, size, texel, this.spare); this.spare = null;
+      // (PERF-RESEARCH-613: the pace the slices are counted for is not taken from one frame's jump. The focus the sun follows
+      //  can move 29 texels in a frame when the camera's own focus does (measured on the square), the smoothed rate then read
+      //  5 and the build got 3 slices: a 290k-triangle frame. The rate is held to twice its slow average (20 frames) + 0.5;
+      //  a mover that really is fast reaches it within a quarter of a second)
+      const rate = this.spread613 ? Math.min(this._rate, 2 * (this._slow || 0) + 0.5) : this._rate;
+      this.next.K = Math.max(SLICES, Math.min(this.maxSlices ?? (this.spread613 ? SLICES_613 : SLICES_MAX), Math.floor(MARGIN / 4 / Math.max(rate, 0.5))));
     }
-    if (this.next && !this.next.done) { this.draw(this.next, lights, scene, S, this.next.slice, d, right, up); this.stats.sliced++; }
+    this._slow = du > MARGIN ? slow0 : 0.95 * slow0 + 0.05 * du;
+    if (this.next && !this.next.done) {
+      // (PERF-RESEARCH-613: a build of many slices is longer in the making, and the window can jump meanwhile — the camera's
+      //  focus moved 30 texels in one frame in chapter 2's walk, past the old cache with the next half made: a whole build
+      //  in view, 595k triangles, which 8 slices had happened to escape. When the window has left the old cache and the
+      //  next one holds it, the slices that remain are drawn at once: a part of a build, not a whole. Hurrying before that
+      //  — more slices a frame as the edge nears — was tried and was worse: 387k on the square against 161k)
+      let per = 1;
+      if (this.spread613 && this.cache && !fits(this.cache) && fits(this.next)) { per = (this.next.K || 1) - this.next.slice; this.stats.hurry = (this.stats.hurry || 0) + 1; }
+      for (let i = 0; i < per && !this.next.done; i++) this.draw(this.next, lights, scene, S, this.next.slice, d, right, up);
+      if (per) this.stats.sliced++;
+    }
     if (this.next?.done && fits(this.next)) { const old = this.cache; this.cache = this.next; this.next = null; this.stats.swaps++; this.spare = old?.target; }
     if (!fits(this.cache)) {
       // (first frame in an area, or moved past the cache before the next was ready: all of it now)
@@ -196,10 +286,17 @@ export class ShadowCache {
     const p0 = sun.position.clone(), t0 = sun.target.position.clone(), dist = p0.distanceTo(t0);
     const half = (c.n / 2) * c.texel;
     const K = Math.max(1, Math.min(c.K, S.length)), from = Math.floor((S.length * k) / K), to = Math.floor((S.length * (k + 1)) / K);
+    // (PERF-RESEARCH-613: each caster's slice by the triangles before it in the list — equal shares of the triangles; a
+    //  caster is in exactly one slice, the first in slice 0 (the clear), and a slice no caster falls in is passed over below)
+    let W = null;
+    if (this.spread613 && K > 1) {
+      if (c.W?.length !== S.length || c.WK !== K) { let tot = 0, run = 0; const T = S.map(trisOf); for (const x of T) tot += x; c.W = T.map((x) => { const i = Math.min(K - 1, Math.floor((K * run) / tot)); run += x; return i; }); c.WK = K; }
+      W = c.W;
+    }
     const cast = S.map((o) => o.castShadow);
     const clear = R.clear;
     try {
-      S.forEach((o, i) => { o.layers.enable(LAYER); o.castShadow = i >= from && i < to; });
+      S.forEach((o, i) => { o.layers.enable(LAYER); o.castShadow = W ? W[i] === k : i >= from && i < to; });
       sh.map = c.target; sh.mapSize.set(c.n, c.n);
       cam.left = -half; cam.right = half; cam.top = half; cam.bottom = -half; cam.updateProjectionMatrix();
       sun.target.position.copy(right).multiplyScalar(c.u * c.texel).addScaledVector(up, c.v * c.texel).addScaledVector(d, c.w);
@@ -220,7 +317,9 @@ export class ShadowCache {
       [cam.left, cam.right, cam.top, cam.bottom] = box0; cam.updateProjectionMatrix();
       sun.position.copy(p0); sun.target.position.copy(t0); sun.updateMatrixWorld(); sun.target.updateMatrixWorld();
     }
-    c.slice = k + 1; if (c.slice >= K) c.done = true;
+    c.slice = k + 1;
+    if (W) while (c.slice < K && !W.includes(c.slice)) c.slice++;
+    if (c.slice >= K) c.done = true;
   }
 
   // the frame's map: the cache's window blitted in place of three's clear, then only the casters that may move

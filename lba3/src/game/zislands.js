@@ -42,8 +42,10 @@ import { buildCelPortal } from './celtemple.js';
 import { roomOcc, occCollider } from './roomocc.js';
 import { Occluders } from '../engine/occlude.js';
 import { W260 } from '../engine/water260.js';
+import { SIGNS613, BIN_GAP } from './signs613.js';   // (SIGNS-613: one litter bin, not two side by side)
 import { DENSE512, SIGN_GAP } from './dense512.js';   // (DENSE-512: the landing's post kept off the departures board)
 import { KNARTAS_NEW, KNARTAS_PAL, francoHut, zeppelinMast, HUT_WALLS, HUT_DOMES } from './franco.js';
+import { CLUTTER613 } from './clutter613.js';
 import { WEDGE612 } from './wedge612.js';   // (WEDGE-612: no lamp in a gap narrower than him)
 // (#17: a batch that keeps nothing: esmerBuilding asked where a house's door would be, nothing drawn)
 const NO_BATCH = { add() { return this; }, addM() { return this; } };
@@ -1443,6 +1445,11 @@ function planIsland(name, L, A, debug = false) {
     if (p) { const it = near('signpost', p.x + 2.2, p.z + 1.0, 0, { boards: null }, 1.6); if (it) it.o = { boards: boards(it) }; }
   };
   if (S.dress) S.dress(api);
+  // (SIGNS-613: one litter bin, not two side by side. The street rules put a bin beside a bin (the fill's pair, 1.7 m:
+  //  Otringal, twice Under Celebration) or one at each end of a bench (Celebration, 3.8 m). Of two bins within BIN_GAP the
+  //  later one is taken out here, after everything is placed: its ground stays reserved, so no other piece moves.
+  //  ?signs613=old: both)
+  if (SIGNS613) { const kept = []; for (let i = 0; i < items.length; i++) { const b = items[i]; if (b.kind !== 'bin') continue; if (kept.some((q) => Math.hypot(q.x - b.x, q.z - b.z) < BIN_GAP)) items.splice(i--, 1); else kept.push(b); } }
   // PLACE-325: where the build may stand a goods piece it moves off the open ground (buildIsland0, place325.js): the
   // footprint's cells on the main walkable area, not steep, off the routes and doors' fronts (keep), level within 0.35 m.
   // The bricks themselves (walls, pieces) are the build's physics' to judge. No random draw, nothing marked
@@ -1551,6 +1558,15 @@ function buildIsland0(scene, physics, name, L, at) {
   //  top put him in it with no way out)
   const W612B = WEDGE612 && { knartas: [[33, -34.67, -36.7, -34.5, -36.95]], liftdock: [[20, -7.28, 7.49, -7.1, 6.5]] }[name];
   if (W612B) for (const [body, x0, z0, x1, z1] of W612B) for (const o of A.decor) if (o.body === body && Math.hypot(o.x - x0, o.z - z0) < 0.05) { plan.wedge612.push({ body, from: [o.x, o.z], to: [x1, z1] }); o.x = x1; o.z = z1; }
+  // CLUTTER-613: two of the original's objects stand where a later piece came. Knartas: a big jar before the door of
+  // the hut at (44, 37), the way in half shut: set beside the next jar, clear of the door. The lift dock: a 1.5 m
+  // crate stood through the deck's corner rail: set clear of the rail. [shape, world x, z, dx, dz]
+  // (CLUTTER-613 part 4: Mosquibee's two thin "jars" by the giant flowers, the original's pieces of a frame whose other
+  //  parts are not drawn here, hung 0.5 and 1.0 m over the ground, one over the island's edge: more than 1.2 m over the
+  //  lowest ground under them, PLACE-2 left them where they were. Left out (dx null); the only such floats on the isles)
+  const C613 = CLUTTER613 && { knartas: [['jar', 2274.45, 1832.21, 1.1, 0]], liftdock: [['crate', 4217.81, 1810.38, 0.4, 0]],
+    mosquibee: [['jar', 2535.07, 1814.64, null, 0], ['jar', 2535.07, 1818.94, null, 0]] }[name];
+  if (C613) for (const [shape, wx, wz, dx, dz] of C613) for (const o of A.decor) if (o.shape === shape && !o.c613 && Math.hypot(ox + o.x - wx, oz + o.z - wz) < 0.4) { o.c613 = true; if (dx == null) o.c613out = true; else { o.x += dx; o.z += dz; } }
   const COL = { ...COL0, ...(S.ground ? { turf: C(S.ground[0]), turf2: C(S.ground[1]), dust: C(S.ground[2]) } : {}), ...(S.rock ? { rock: C(S.rock), rockHi: C(S.rockHi || S.rock), rim: C(S.rock).multiplyScalar(0.85) } : {}), ...(S.paveCol ? { pave: C(S.paveCol) } : {}) };
   // #17b (KNA_PAL above): Knartas's ground colours; the rock and earth are linear multipliers, over 1
   const PAL = name === 'knartas' ? KNA_PAL : null, lin = (v) => new THREE.Color().setRGB(v[0], v[1], v[2]);
@@ -1984,6 +2000,7 @@ function buildIsland0(scene, physics, name, L, at) {
     if (o.shape === 'slab' || o.shape === 'plant') { const d = onMoved(o); if (d) return o.y + seated.get(d) - d.y; }
     if (!SEAT.test(o.shape) || o.shape === 'pole' && S.flowerTrees) return o.y;
     const out = (why) => { R.leftOut.push({ shape: o.shape, x: +(ox + o.x).toFixed(2), z: +(oz + o.z).toFixed(2), why }); return null; };
+    if (o.c613out) return out('clutter613');
     if (doorWays.some((w) => o.x > w.x0 && o.x < w.x1 && o.z > w.z0 && o.z < w.z1 && Math.abs(o.y - w.y) < 1.0)) return out('doorway');
     const s = [[0, 0], [-0.4, -0.4], [0.4, -0.4], [-0.4, 0.4], [0.4, 0.4]].map(([a, b]) => supportAt(o.x + a * ex, o.z + b * ez, o.y + 0.5, o));
     const lo = Math.min(...s), hi = Math.max(...s);

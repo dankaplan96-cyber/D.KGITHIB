@@ -44,6 +44,7 @@ Object.assign(STR.en, {
 
   // ---- Lhar's houses by the phase (their own look: ihomes.js ih_ham_lharN, then these)
   ih_ham_lhar0_pack: "Bowls tied up in a cloth, the cauldron by the door. Lhamo's kitchen is moving up the cliff.",
+  ih_ham_lhar0_pack_wall: "Bowls tied up in a cloth, the cauldron by the wall. Lhamo's kitchen is moving up the cliff.",   // (CLUTTER-613 part 3: the set stands away from the door)
   ih_ham_lhar0_empty: "The cauldron is gone and the stove is cold. Lhamo's kitchen is cooking at the monastery now.",
   ih_ham_lhar0_mend: "The stove is lit again. Bowls stacked for the menders, roots in the jars.",
   ih_ham_lhar1_pack: "The ledger's pages are tied shut for the trip. Yorna will pack her own house last.",
@@ -52,9 +53,11 @@ Object.assign(STR.en, {
   ih_ham_lhar2_pack: "Furs rolled and tied. Old Dorje says he isn't going. His furs are.",
   ih_ham_lhar2_empty: "The furs are gone from the bed. The stool waits for Old Dorje.",
   ih_ham_lhar3_pack: "Sacks by the door. Bero is carrying the house up the cliff one sack at a time.",
+  ih_ham_lhar3_pack_wall: "Sacks by the wall. Bero is carrying the house up the cliff one sack at a time.",
   ih_ham_lhar3_empty: "Bare boards and a cold stove. A crack runs up the back wall that wasn't there last winter.",
   ih_ham_lhar3_mend: "Fresh mortar in the crack, new slates by the bed. Bero's grandfather's beam still holds.",
   ih_ham_lhar4_pack: "The half-done flag is rolled off the loom and tied. Sana's wool is in a sack by the door.",
+  ih_ham_lhar4_pack_wall: "The half-done flag is rolled off the loom and tied. Sana's wool is in a sack by the wall.",   // (CLUTTER-613 part 3)
   ih_ham_lhar4_empty: "The loom stands bare. Sana took her wool and her flag up the cliff.",
   ih_ham_lhar4_mend: "New flags hang across the room to dry, red and blue. The loom has a fresh one on it.",
 

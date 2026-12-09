@@ -43,6 +43,8 @@ import { revealBeat } from './revealcam.js';
 import '../text/depth.js';
 import { Wave5 } from './wave5.js';   // (WAVE5 H-12, H-13, H-14: story/wave5.js, asked through this module)
 import { SWEEP318 } from '../../engine/sweep318.js';
+import { WEDGE613 } from '../wedge613.js';   // (WEDGE-613: the goats' ledges by the icefall)
+import { OTRPLANK, buildPlanks, runDist } from '../otrplank613.js';   // (OTRPLANK-613: Otringal's two crossings walked on a plank)
 
 // ---------------------------------------------------------------- ISL-1's layout (the room's frame: ihomes.js IH.frame)
 const GEM_ROOM = roomOf('knartas-28-29');
@@ -209,6 +211,7 @@ export class Depth extends ChapterBase {
     this.settleOwed('dx_owe_arch_clover', 'clover', 1, 'dx_toast_clover');
     this.applyWorld();
     this.w5.applyFlags();
+    this._strand = null;   // (a save loaded: farStranded looks once more)
   }
   applyWorld() {
     this.held = null;
@@ -1284,8 +1287,26 @@ export class Depth extends ChapterBase {
       const a = L.col;
       for (const b of new Set([...P.near(a.x, a.z), ...P.near(a.x + 1.5, a.z), ...P.near(a.x - 1.5, a.z), ...P.near(a.x, a.z + 1.5), ...P.near(a.x, a.z - 1.5)])) {
         if (b === a || b.fill || b.stair || b.tread || b.ri > 0 || !b.enabled || (b.type !== 'box' && b.type !== 'cyl') || ledges.some((q) => q.col === b)) continue;
-        P.closeSlot(a, b);   // (null unless a slot narrower than him with both stopping him on its floor)
+        const f = P.closeSlot(a, b);   // (null unless a slot narrower than him with both stopping him on its floor)
+        // (WEDGE-613: the fill is never stood on, and the rock face behind the ledges can be: off the first ledge's back
+        //  he came down the face into the fill between it and the icefall's spur and was held inside it (4287.2, -22.9).
+        //  The slot is rock now, drawn, at the ledge's height: stood on, the first ledge run on to the spur)
+        if (f && WEDGE613 && b.type === 'box') {
+          f.noStand = false;
+          const m = new THREE.Mesh(geo, rockM); m.scale.set(f.hw + 0.12, 1.25, f.hd + 0.1); m.position.set(f.x - o.x, f.top - 0.55 * 1.25, f.z - o.z); m.rotation.y = f.rot || 0; m.castShadow = true; m.receiveShadow = true; grp.add(m);
+          const cap = new THREE.Mesh(new THREE.CircleGeometry(Math.min(f.hw, f.hd) * 0.9, 10), snowM); cap.rotation.x = -Math.PI / 2; cap.position.set(f.x - o.x, f.top + 0.012, f.z - o.z); grp.add(cap);
+        }
       }
+    }
+    // (WEDGE-613: and off the first ledge's back toward the second he came down into the cusp between them, on the face
+    //  0.58 m under the first: too high to step back, held between the two (4286, -23.25). A small rock at the first
+    //  ledge's height fills that cusp on the face's side only: the run at the ledges from the village is as it was)
+    if (WEDGE613 && ledges.length > 1) {
+      const a = ledges[0].col, b = ledges[1].col, d = Math.hypot(b.x - a.x, b.z - a.z), ux = (b.x - a.x) / d, uz = (b.z - a.z) / d;
+      const sgn = ux < 0 ? 1 : -1, px = -uz * sgn, pz = ux * sgn;   // (across the pair, toward the face: −z)
+      const cx = (a.x + b.x) / 2 + px * 0.5, cz = (a.z + b.z) / 2 + pz * 0.5, r = 0.42;
+      const m = new THREE.Mesh(geo, rockM); m.scale.set(r * 1.2, 1.25, r * 1.15); m.position.set(cx - o.x, a.top - 0.55 * 1.25, cz - o.z); m.rotation.y = 0.9; m.castShadow = true; m.receiveShadow = true; grp.add(m);
+      P.add({ type: 'cyl', x: cx, z: cz, r, top: a.top, bottom: a.top - 0.9 });
     }
     const B = ledges[ledges.length - 1];
     // the iron ring in the top ledge, by the face
@@ -1464,6 +1485,7 @@ export class Depth extends ChapterBase {
       k.add(cyl(0.012, 0.012, 0.2, 5), brass, M.x, M.y + 2.58 + al, M.z);
       k.add(torus(0.17, 0.028, 6, 18), brass, M.x, M.y + 2.32 + al, M.z, face);
       C.M = M; C.mRing = { x: M.x, y: M.y + 2.32 + al, z: M.z };
+      C.planks = buildPlanks(k, P, C, brass);   // (OTRPLANK-613: the yard's and the quay's plank walks, shore to rock to far patch)
     }
     // what waits on the far side: a crate, a locker, a honey pot (by the far davit)
     const at = def.thing, ty = gy(at), tg = new THREE.Group(); tg.position.set(at.x - gp.x, ty - gp.y, at.z - gp.z); tg.rotation.y = def.thingRy || 0; R.group.add(tg);
@@ -1495,11 +1517,31 @@ export class Depth extends ChapterBase {
     const f = this.f, g = this.game, key = 'dx_far_' + C.id;
     if (where === 'F' && !f[key]) { f[key] = true; this.chain([['hero', 'dx_far_' + C.id + '_over']], () => g.save(false)); }
   }
-  // a crossing walked on foot (the honey islet over its plank bridge): its arrival, the first time he stands on the far side
+  // a crossing walked on foot (the honey islet over its plank bridge; OTRPLANK-613: Otringal's yard and quay over their
+  // plank walks): its arrival, the first time he stands on the far side (on a plank walk: stepped off its foot onto the
+  // patch by the landing, so the save that follows the line is made on the ground)
   farWalked() {
-    const C = this.far?.honey;
-    if (!C || this.f.dx_far_honey || this.here() !== C.room || !this.able() || this.game.state !== 'play' || this.game.trans || this.game.cutscene) return;
-    if (this.farSide(C) === 'F') this.farArrived(C, 'F');
+    if (!this.far || this.game.state !== 'play' || this.game.trans || this.game.cutscene) return;
+    for (const C of Object.values(this.far)) {
+      if (!(C.def.walk || C.planks) || this.f['dx_far_' + C.id] || this.here() !== C.room || !this.able()) continue;
+      const h = this.game.hero.pos, P = this.game.physics;
+      if (C.planks ? Math.hypot(h.x - C.F.x, h.z - C.F.z) < 2.2 && Math.abs(h.y - C.F.y) < 0.6 && !P.near(h.x, h.z).some((c) => c.plank613 === true && c.enabled && P._inside(c, h.x, h.z, 0)) : this.farSide(C) === 'F') this.farArrived(C, 'F');
+    }
+    this.farStranded();
+  }
+  // OTRPLANK-613: under ?otrplank613=old, a save left across the gap (walked over on the plank) and loaded without the
+  // line in hand, or one made on a plank (nothing under him now): back on the near shore, once a load
+  farStranded() {
+    const g = this.game;
+    if (OTRPLANK || this._strand === g.room || this.hasLine()) return;
+    this._strand = g.room;
+    for (const C of Object.values(this.far)) {
+      if (this.here() !== C.room || C.def.walk) continue;
+      const s = this.farSide(C), h = g.hero, p = h.pos;
+      const onPlank = runDist(C.id, C.M, p.x, p.z) < 0.9 && !(g.physics.groundAt(p.x, p.z, p.y + 0.5) > p.y - 1.0);
+      if (s !== 'F' && s !== 'M' && !onPlank) continue;
+      h.pos.set(C.N.x, C.N.y, C.N.z); h.prevPos?.copy(h.pos); h.angle = Math.atan2(C.N.x - C.F.x, C.N.z - C.F.z); h.resetMotion?.(); g.lastSafe = { x: C.N.x, z: C.N.z }; g.camRig?.snap?.();
+    }
   }
   farTargets(out) {
     if (!this.far || !this.hasLine()) return;
@@ -1524,7 +1566,7 @@ export class Depth extends ChapterBase {
   farInteract(it) {
     const g = this.game, f = this.f, C = this.far[it.far], h = g.hero;
     const say = (keys, done) => { this.chain(keys.map((k) => ['hero', k]), () => { done?.(); g.save(false); }); return true; };
-    if (it.kind === 'dx_farlook') return say([this.hasLine() ? 'dx_far_look_line' : 'dx_far_look']);
+    if (it.kind === 'dx_farlook') return C.planks && !this.hasLine() ? this.chain([['hero', 'dx_far_look_plank']]) : say([this.hasLine() ? 'dx_far_look_line' : 'dx_far_look']);   // (OTRPLANK-613: the plank walk is right there)
     const T = C.thing;
     h.angle = Math.atan2(T.x - h.pos.x, T.z - h.pos.z);
     if (C.def.kind === 'honey') {
@@ -1718,7 +1760,7 @@ export class Depth extends ChapterBase {
     if (f.dx_store_ledger) out.push({ key: 'dx_j_ledger', done: true });
     if (f.dx_kite) out.push({ key: 'dx_j_kite', done: f.dx_kite === 'given' });
     if (f.dx_goatpath) out.push({ key: 'dx_j_goat', done: !!f.dx_goat_up });
-    for (const d of FARS) if (f['dx_far_' + d.id]) out.push({ key: 'dx_j_far_' + d.id, done: true });
+    for (const d of FARS) if (f['dx_far_' + d.id]) out.push({ key: 'dx_j_far_' + d.id + (OTRPLANK && !d.walk ? '_plank' : ''), done: true });
     if (f.dx_arch_seen || f.dx_arch) out.push({ key: 'dx_j_arch', done: !!f.dx_arch_chest });
     return out;
   }

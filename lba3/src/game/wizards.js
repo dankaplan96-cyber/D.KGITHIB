@@ -23,6 +23,8 @@ import { RoomBuilder, glowSprite } from './interiors.js';
 import { MAT, rbox, plane, cyl, sphere, lathe, canvasTex, table, bench, jar, plate, candle, rug, railing, barrel, M, TEX, Kit } from './props.js';
 import { DESERT } from './desert.js';
 import { SCHOOL_SITE, SCHOOL_DOOR } from './desertold.js';
+import { WEDGE613 } from './wedge613.js';   // (WEDGE-613: the hearth's back stone is solid)
+import { SCHOOLPIT613 } from './softlock613.js';   // (SOFTLOCK-VK613: the School's pit closed off, and a way out of it)
 
 // (the School's face stands at the original's place on Desert Island, WORLD-80 step 3: desertold.js builds it with the
 //  island; its door's spot is known before the island is built, so the story's door list has it from the start)
@@ -120,7 +122,11 @@ function buildTentRoom(scene, physics) {
   const fire = B.light('#ff9a4a', 3, 4, 1.5, 0.8, BZ + 1.3);
   const sparkle = glowSprite('#bff8ff', 0.9, 0.6); B.group.add(sparkle);
   sparkle.position.set(1.5, 1.9, BZ + 1.3);
-  B.ccol(1.5, BZ + 1.3, 0.75, 1.6);
+  // (WEDGE-613: the stone at the hearth's back had no collider: from the platform he walked through it into the 0.55 m
+  //  between the cauldron and the wall and was held there (5401.6, -4.6); and the cauldron's brew could be jumped onto
+  //  and stepped off behind. The stone is solid now and the cauldron is never stood on. ?wedge613=old)
+  B.ccol(1.5, BZ + 1.3, 0.75, 1.6, WEDGE613 ? { noStand: true } : {});
+  if (WEDGE613) B.col(1.5, BZ + 0.3, 1.5, 0.3, 1.0, { block: true });
   R.updaters.push((dt, t) => { sparkle.material.opacity = 0.4 + Math.sin(t * 3) * 0.2; sparkle.position.y = 1.85 + Math.sin(t * 1.7) * 0.12; if (fire) fire.intensity = 2.6 + Math.sin(t * 9) * 0.4 + Math.sin(t * 13) * 0.3; });
   // the long table of bottles and bowls, benches either side
   B.put(0.4, 1.0, 0.05, (kk) => { table(kk, { w: 3.2, d: 1.15, pal: 'dark' }); return { hw: 1.6, hd: 0.58, top: 0.8 }; });
@@ -232,13 +238,60 @@ function buildSchoolRoom(scene, physics) {
       k.add(sphere(0.5, 9, 7), rockM[i % 3], x, y0 + h * 0.45, z, rnd() * 3, { sx: w * 1.4, sy: h, sz: w * 1.2 });
     }
     B.col((x0 + x1) / 2, (z0 + z1) / 2, (x1 - x0) / 2, (z1 - z0) / 2, top, { noStand: true });
+    // (SOFTLOCK-VK613: a heap is a solid he never stands on, so a jump that came down over it fell in, to the floor under
+    //  it: from the classroom onto the heap by the back wall and onto the one by the stair, whose push out could put him
+    //  over the edge into the pit. Over every heap an unseen block up to the pit wall's height: no jump comes down on
+    //  one. ?schoolpit613=old)
+    if (SCHOOLPIT613) B.col((x0 + x1) / 2, (z0 + z1) / 2, (x1 - x0) / 2, (z1 - z0) / 2, 6.6, { bottom: top, seeThrough: true, noStand: true, noBall: true, camSkip: true, noCamOcc: true });
   };
 
   // --- the classroom, 2.2 m up in the back left corner; the pit of rock in front of it (out of reach)
   block(29, 3, 40, 18, CL, rough, checks);   // (from the dais's side on: under the dais its faces lay in the dais's own)
-  B.col((X(22) + X(40)) / 2, Z(18) + 0.04, (X(40) - X(22)) / 2, 0.05, CL + 1.1, { seeThrough: true, noStand: true });   // (its open edge: no fall into the pit)
-  k.add(rbox(X(42) - X(22), 0.04, Z(42) - Z(18), 0.01), MAT.rubble('slate'), (X(22) + X(42)) / 2, 0.02, (Z(18) + Z(42)) / 2);
-  rocks(22, 18, 42, 42, 0, 1.3, 3);
+  if (!SCHOOLPIT613) {
+    B.col((X(22) + X(40)) / 2, Z(18) + 0.04, (X(40) - X(22)) / 2, 0.05, CL + 1.1, { seeThrough: true, noStand: true });   // (its open edge: no fall into the pit)
+    k.add(rbox(X(42) - X(22), 0.04, Z(42) - Z(18), 0.01), MAT.rubble('slate'), (X(22) + X(42)) / 2, 0.02, (Z(18) + Z(42)) / 2);
+    rocks(22, 18, 42, 42, 0, 1.3, 3);
+  } else {
+    // (SOFTLOCK-VK613, the tester Vkurbs, v229: "after falling here, there is no way back ... I ended up clipping underneath
+    //  the hallway". The unseen rail along the edge stood 1.1 m over the classroom's floor: 0.3 m over the teacher's dais
+    //  beside it, so he walked off the dais into the pit, and a jump from the classroom or the stair's foot cleared it.
+    //  Down there the rocks were one solid never stood on: its push and the classroom's held him, and took him in under
+    //  the classroom's floor. Now:
+    //  - the rail as it was, and over it an unseen wall to 6.6 m (over the dais's highest jump), along the whole edge from
+    //    the left wall to the walkway's ridge, open only at a stair's head; the ball passes over the rail as before, and
+    //    the camera does not see the wall (camSkip);
+    //  - the pit's floor is the top of its rubble, 1.3 m up, as the rocks' top was, its boulders sunk into it;
+    //  - a rough stair of four steps climbs from it to the classroom's edge, at the classroom's right end, 1.8 m wide (the
+    //    wall's gap as wide: walked at from the classroom on a slant, he is not held at its side). ?schoolpit613=old)
+    const PY = CL - 4 * 0.47, SX = X(38.5), TOPW = 6.6, HW = 0.9;
+    const xL = X(22) - 0.3, xR = X(43), o0 = SX - HW, o1 = SX + HW;
+    for (const [a, b] of [[xL, o0], [o1, xR]]) {
+      B.col((a + b) / 2, Z(18) + 0.04, (b - a) / 2, 0.05, CL + 1.1, { seeThrough: true, noStand: true });
+      B.col((a + b) / 2, Z(18) + 0.04, (b - a) / 2, 0.05, TOPW, { bottom: CL + 1.1, seeThrough: true, noStand: true, noBall: true, camSkip: true, noCamOcc: true });
+    }
+    k.add(rbox(X(42) - xL, PY, Z(42) - Z(18), 0.02), MAT.rubble('slate'), (xL + X(42)) / 2, PY / 2, (Z(18) + Z(42)) / 2);
+    B.col((xL + X(42)) / 2, (Z(18) + Z(42)) / 2, (X(42) - xL) / 2 + 0.06, (Z(42) - Z(18)) / 2, PY);
+    // the boulders, as many as there were, sunk to low humps in it (at most 10 cm over it: kept off the stair)
+    {
+      let r = 3 * 9301 + 49297; const rnd = () => ((r = (r * 9301 + 49297) % 233280) / 233280);
+      const x0 = X(22), x1 = X(42), z0 = Z(18), z1 = Z(42), n = Math.max(2, Math.round((x1 - x0) * (z1 - z0) / 0.9));
+      for (let i = 0; i < n; i++) {
+        const x = x0 + 0.25 + rnd() * (x1 - x0 - 0.5), z = z0 + 0.25 + rnd() * (z1 - z0 - 0.5), h = 0.3 + rnd() * 0.25, w = 0.5 + rnd() * 0.5, ry = rnd() * 3;
+        if (Math.abs(x - SX) < HW + w * 0.7 && z < Z(18) + 4 * 0.62 + w * 0.6) continue;
+        k.add(sphere(0.5, 9, 7), rockM[i % 3], x, PY - h * 0.32, z, ry, { sx: w * 1.4, sy: h, sz: w * 1.2 });
+      }
+    }
+    // the stair: four rough steps of 0.47 m out from the classroom's face, its top step level with the classroom
+    for (let i = 1; i <= 4; i++) {
+      const top = PY + i * (CL - PY) / 4, z = Z(18) + (4 - i + 0.5) * 0.62;
+      k.add(rbox(2 * HW, top, 0.64, 0.04), rough, SX, top / 2, z);
+      k.add(rbox(2 * HW + 0.06, 0.06, 0.68, 0.02), cap, SX, top - 0.025, z);
+      B.col(SX, z, HW, 0.31 + 0.06, top);
+    }
+    // (its sides closed by unseen walls as high as the edge's: the way in is down its steps, not off its side, 1.9 m from
+    //  the top one; the way out is up them from the pit's floor)
+    for (const sx of [-1, 1]) B.col(SX + sx * (HW + 0.05), Z(18) + 2 * 0.62, 0.05, 2 * 0.62, TOPW, { seeThrough: true, noStand: true, noBall: true, camSkip: true, noCamOcc: true });
+  }
   // the teacher's dais along the left wall, one step up from the classroom in its middle
   block(22, 3, 29, 18, CD, cap, flags);
   block(29, 8, 30, 13, CL + L, cap, flags);

@@ -42,7 +42,9 @@ import * as P from './props.js';
 import { rng, smoothstep, lerp } from '../engine/math.js';
 import { cloneTex } from '../engine/textures.js';
 import { signCol } from './signcol.js';   // (WORLD-SENSE P229)
+import { WEDGE613 } from './wedge613.js';   // (WEDGE-613: the slot behind the survey mirror)
 import { GALLERY613C } from './px613c.js';   // (PX-613C #3: the gallery's pillars and the way back up)
+import { GALLERY613 } from './softlock613.js';   // (SOFTLOCK-VK613: a way up south of the risen stones)
 
 // ================================================================ shared kit
 const GC = new Map();
@@ -1323,6 +1325,28 @@ function buildGallery(scene, physics) {
     k.add(rbox(1.15, 0.04, 0.05, 0.015), crackMat, lx + 0.02, DY + 0.605, lz0 + 0.1, 0);
     B.col(lx, lz0 + 0.1, 0.65, 0.1, DY + 0.6, { noStand: true });
   }
+  // (SOFTLOCK-VK613, the tester Vkurbs, v229: "when falling onto this side, I get stuck and cannot get back up/return after
+  //  the stones rise to form the bridge". Risen, the row of stones (each 0.85 m round, one between each pair) runs from
+  //  0.55 m short of the start cliff to 0.3 m short of the far one: a wall across the chasm floor, and the stair above is
+  //  north of it. A fall south of the row (off a stone, off either shelf's south half) had no way up. A second stair of
+  //  seven ledges against the start cliff's south half, from the back wall up toward the stones, to the start shelf; its
+  //  top kerbed on the chasm side like the landing above. The first ledge is deep (0.95 m from the back wall: he stands on
+  //  it clear of the wall and steps up from it), and so is the top one (0.8 m: he stands on it clear of the kerb and
+  //  turns onto the shelf), the others 0.47 m. Its top ends 1 m clear of the first pillar (no slot to wedge in). The start side only: nothing of the crossing is skipped. ?gallery613=old)
+  if (GALLERY613) {
+    const x = CX0 + 0.65, z0 = BZ + 0.6, z1 = -5.3, d1 = 0.95, dT = 0.8, dz = (z1 - dT - z0 - d1) / (ledges - 2);
+    for (let i = 1; i <= ledges; i++) {
+      const top = CY + (i * (DY - CY)) / ledges, a = i === 1 ? z0 - 0.06 : i === ledges ? z1 - dT : z0 + d1 + (i - 2) * dz, b = i === 1 ? z0 + d1 : i === ledges ? z1 : a + dz, z = (a + b) / 2, d = b - a;
+      k.add(rockGeo(80 + i, { rough: 0.18, flat: 0.6 }), rockC, x, CY, z, i + 2.1, { sx: 0.75, sy: (top - CY) / 1.6, sz: d * 0.8 });
+      k.add(rbox(1.3, 0.12, d + 0.1, 0.05), rock, x, top - 0.06, z, (i % 2 ? 1 : -1) * 0.03);   // (square to its collider: he stands on what is drawn)
+      B.col(x, z, 0.65, d / 2 + 0.06, top);
+      if (i === 1) k.add(rbox(0.05, 0.04, d - 0.1, 0.015), crackMat, x + 0.62, top + 0.005, z, 0);   // (the first is stepped onto from the chasm's side)
+      else k.add(rbox(1.2, 0.04, 0.05, 0.015), crackMat, x + 0.02, top + 0.005, a - 0.03, 0);
+    }
+    k.add(rbox(1.3, 0.6, 0.2, 0.05), rock, x, DY + 0.3, z1 + 0.1, 0);
+    k.add(rbox(1.15, 0.04, 0.05, 0.015), crackMat, x + 0.02, DY + 0.605, z1 + 0.1, 0);
+    B.col(x, z1 + 0.1, 0.65, 0.1, DY + 0.6, { noStand: true });
+  }
 
   // --- the entrance tunnel from the deep installation: rough rock, project shoring, a lamp
   k.at(LX, DY, entZ, Math.PI / 2, () => {
@@ -1439,6 +1463,14 @@ function buildGallery(scene, physics) {
       k.at(0.2, DY + 1.85, -0.2, 0, () => signPlate(k, 0.7, 0.26, signMat(['SURVEY MIRROR'], { w: 256, h: 96, emblem: false })));
     });
     const rc = B.col(QX, QZ, 0.8, 0.12, DY + 1.7, { rot: n.ry, noStand: true, bottom: CY });
+    // (WEDGE-613: the panel stands 31° off the far cliff, its near end 0.72 m from it: on the chasm floor he walked into the
+    //  slot behind it and was held (2005, -0.3). A rock jammed behind the post fills the slot from the floor to under the
+    //  panel; the ball is not stopped by it. ?wedge613=old)
+    if (WEDGE613) {
+      const bx = -n.nx, bz = -n.nz;   // (behind the panel: away from its face)
+      k.add(rockGeo(47, { rough: 0.2, flat: 0.5 }), rockC, QX + bx * 0.42 - 0.16, CY, QZ + bz * 0.42 - 0.26, n.ry, { sx: 0.62, sy: 1.0, sz: 0.42 });
+      B.col(QX + bx * 0.52, QZ + bz * 0.52, 0.8, 0.4, CY + 1.6, { rot: n.ry, noStand: true, noBall: true, bottom: CY });
+    }
     R.mirrors = [{ ...B.world(QX, QZ), y: DY + 0.2, nx: n.nx, nz: n.nz, hw: 0.8, y0: DY - 1.2, y1: DY + 1.6, kick: 3.6, collider: rc, flash: 0 }];
     R.updaters.push((dt) => reflectOff(R.mirrors, globalThis.game?.ball, dt));
   }
@@ -1461,7 +1493,7 @@ function buildGallery(scene, physics) {
   giant(12.0, DY, -6.0, 6, 1.9, 505, [CYAN(), VIOLET(), CYAN()], 0, 0, 0.3);
   giant(11.6, DY, 3.0, 5, 1.4, 506, [VIOLET(), CYAN()], 0, 0, 0.25);
   giant(-12.0, DY, 8.6, 4, 1.0, 507, [CYAN(), VIOLET()], 0, -0.2, -0.2);
-  giant(-3.6, CY, -9.4, 5, 1.6, 508, [VIOLET(), CYAN()], 0, 0.25, 0);
+  giant(GALLERY613 ? -2.3 : -3.6, CY, -9.4, 5, 1.6, 508, [VIOLET(), CYAN()], 0, 0.25, 0);   // (SOFTLOCK-VK613: 1.3 m along the back wall, off the new stair's foot)
   giant(6.6, DY, 8.8, 3, 0.8, 509, [CYAN(), DIM()], 0, -0.3, 0);
   for (const [x, z, r] of [[-11.6, -8.6, 1.6], [-12.2, -3.6, 0.9], [-7.0, -9.4, 1.1], [11.6, -9.2, 0.8], [12.0, -6.0, 1.3], [11.6, 3.0, 1.0], [-12.0, 8.6, 0.7], [6.6, 8.8, 0.6]]) B.ccol(x, z, r, DY + 4, { noStand: true });
   // crystals breaking out of the walls high up

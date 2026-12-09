@@ -10,6 +10,7 @@ import { t } from '../i18n.js';
 import { ChapterBase } from './base.js';
 import { IHOMES, EXCEPT, IHOME_IDS, IH, KEEPERS, roomOf, regionOf, doorOf, signShutDoor } from '../ihomes.js';
 import { lineState } from '../islandlife.js';
+import { OTRPLANK } from '../otrplank613.js';
 import '../text/ihomes.js';
 
 const REGIONS = [...new Set(Object.keys(IHOMES).map(regionOf))];
@@ -21,7 +22,8 @@ const IN = 0.45, REACH = 0.85, OUT = 1.45;
 //  cargo store in the barges' yard, its dock worker's house on the west quay. Where the walk from the island's shuttle
 //  toward each one meets the cloud gap, a look says so: FAR_LOOK_R m round that spot on the near shore. Mosquibee's honey
 //  room on its west islet was the third: its plank bridge is walked since BRIDGES, physics.js bridgeTreads)
-const FAR = { 'otringal-40-43': 'ih_far_yard', 'otringal--49-55': 'ih_far_quay' }, FAR_LOOK_R = 2.6;
+//  (OTRPLANK-613: a plank walk crosses to each since 8.12, from the shore below, by the davit: the look points to it)
+const FAR = OTRPLANK ? { 'otringal-40-43': 'ih_far_yard_plank', 'otringal--49-55': 'ih_far_quay_plank' } : { 'otringal-40-43': 'ih_far_yard', 'otringal--49-55': 'ih_far_quay' }, FAR_LOOK_R = 2.6;
 
 export class IsleHomes extends ChapterBase {
   get R() { return this.game.regions; }

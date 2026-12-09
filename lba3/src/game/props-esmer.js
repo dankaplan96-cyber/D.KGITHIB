@@ -1293,6 +1293,9 @@ export function domeStack(P, { x = 0, z = 0, base, h, R, wallM, domeM, drum = tr
 //   body's height), wall (plaster material), domeM (dome material: no dome without one), trim / accent (frame
 //   colours), seed, door (true), role ('house' | 'store'), sign (a word of the sign atlas), awning [a, b]
 //   (OTR-VARIETY: balconyP / awningP, the chances of a balcony and of the awning; 0.55 and 0.6 as before)
+//   (DEADENDS67: doorSide 'back': the one door in the back wall's middle, none in the front, and nothing by it — the lamp,
+//    the sign board, the awning are the caller's. The window it replaces still takes its random draw, so every other
+//    wall's flower boxes stay as they were. Unset: as before)
 export function esmerBuilding(P, o) {
   const r = rng(((o.seed | 0) + 1) * 7919 + 17);
   const { w, d, h } = o, small = Math.min(w, d), wallM = o.wall, stone = EM.stone(), vc = EM.vc(), lat = windowM();
@@ -1324,12 +1327,13 @@ export function esmerBuilding(P, o) {
   const low = ph < 2.6, friezeY = low ? ph - 0.22 : ph - 0.66, row2 = ph >= 4.9 ? { y: 3.1, h: 1.15 } : null, courseY = row2 ? row2.y - 0.37 : Infinity;
   const dw = role === 'store' ? Math.min(2.1, W - 1.2) : Math.min(1.2, W - 0.8);
   const dh = Math.min(role === 'store' ? 2.6 : 2.35, low ? ph - 0.46 : ph - 0.9, courseY - 0.22, o.sign ? friezeY - 0.85 : Infinity);
-  const hasDoor = o.door !== false && dh >= 1.7 && dw >= 0.8, doorX = o.doorX ?? 0;
+  const hasDoor = o.door !== false && dh >= 1.7 && dw >= 0.8, doorX = o.doorX ?? 0, backOnly = o.doorSide === 'back';
   const ww = small < 3.2 ? 0.6 : 0.74, row1 = { y: low ? 0.78 : 0.82, h: Math.min(1.25, friezeY - (low ? 0.92 : 0.96), courseY - 0.96) };
   const ops = { front: [], back: [], left: [], right: [] };
-  if (hasDoor) ops.front.push({ x: doorX, y: 0, w: dw, h: dh, door: true });
-  if (hasDoor && o.backDoor) ops.back.push({ x: 0, y: 0, w: dw, h: dh, door: true });   // (P83: a second door in the back's middle: Zeelich Spaceport's gate)
+  if (hasDoor && !backOnly) ops.front.push({ x: doorX, y: 0, w: dw, h: dh, door: true });
+  if (hasDoor && (o.backDoor || backOnly)) ops.back.push({ x: 0, y: 0, w: dw, h: dh, door: true, rSkip: 0 });   // (P83: a second door in the back's middle: Zeelich Spaceport's gate)
   const balconySide = !solid && row2 && r() < (o.balconyP ?? 0.55) ? ['left', 'right', 'back'][Math.floor(r() * 3)] : null;
+  const balconyAt = backOnly && balconySide === 'back' ? null : balconySide;   // (DEADENDS67: no balcony over the back door: a window there; the draws as before)
   if (!solid) for (const sd of sides) {
     if (o.blind?.includes(sd.n)) continue;   // (WORLD-FIX: a wall set into the rise behind it has no windows)
     const n = Math.max(0, Math.floor((sd.len - 0.9) / 2.1));
@@ -1338,13 +1342,13 @@ export function esmerBuilding(P, o) {
       for (let q = 0; q < n; q++) {
         const u = (q - (n - 1) / 2) * 2.1;
         if (Math.abs(u) + ww / 2 > sd.len / 2 - 0.42) continue;
-        if (sd.n === 'front' && hasDoor && row === row1 && Math.abs(u - doorX) < dw / 2 + ww / 2 + 0.5) continue;
-        if (sd.n === 'back' && hasDoor && o.backDoor && row === row1 && Math.abs(u) < dw / 2 + ww / 2 + 0.5) continue;
-        if (sd.n === balconySide && Math.abs(u) < 1.3) continue;   // (WORLD-FIX: the balcony's corbels hung into the window under it)
+        if (sd.n === 'front' && hasDoor && !backOnly && row === row1 && Math.abs(u - doorX) < dw / 2 + ww / 2 + 0.5) continue;
+        if (sd.n === 'back' && hasDoor && (o.backDoor || backOnly) && row === row1 && Math.abs(u) < dw / 2 + ww / 2 + 0.5) { if (backOnly && !o.backDoor && !(sd.n === balconySide && Math.abs(u) < 1.3)) ops.back[0].rSkip++; continue; }
+        if (sd.n === balconyAt && Math.abs(u) < 1.3) continue;   // (WORLD-FIX: the balcony's corbels hung into the window under it)
         ops[sd.n].push({ x: u, y: row.y, w: ww, h: row.h });
       }
     }
-    if (sd.n === balconySide && sd.len > 2.6) ops[sd.n].push({ x: 0, y: row2.y - 0.55, w: 0.95, h: 1.85, balcony: true });
+    if (sd.n === balconyAt && sd.len > 2.6) ops[sd.n].push({ x: 0, y: row2.y - 0.55, w: 0.95, h: 1.85, balcony: true });
   }
   const shape = (op) => ({ x: 0, y: 0, w: +op.w.toFixed(2), h: +op.h.toFixed(2), horse: true });
   // (WORLD-FIX: what stands round each opening, in wall coordinates seen from outside, when the caller registers the
@@ -1383,6 +1387,7 @@ export function esmerBuilding(P, o) {
         fx(sd.n, 'door', op.x - op.w / 2 - (op.alfiz ? 0.41 : 0.2), op.x + op.w / 2 + (op.alfiz ? 0.41 : 0.2), op.y, op.y + (op.alfiz ? ah + 0.06 : op.h + 0.2));
       } else fx(sd.n, op.balcony ? 'balcony' : 'window', op.x - Math.max(op.w / 2 + 0.15, op.balcony ? 0.95 : 0), op.x + Math.max(op.w / 2 + 0.15, op.balcony ? 0.95 : 0), op.y - (op.balcony ? 0.5 : op.y < 1 ? 0.3 : 0.08), op.y + op.h + 0.14);
       if (op.door) {
+        for (let k = 0; k < (op.rSkip || 0); k++) r();   // (DEADENDS67: the replaced window's flower-box draw)
         add(frameGeo(S0, 0.2, 0.1), archTiles(), T(mo, 0, 0, t - 0.02));
         add(fillGeo(S0, 0.03, 0.05), EM.wood(), T(mo, 0, 0, t * 0.3));
         add(cached('edring', () => new THREE.TorusGeometry(0.07, 0.016, 5, 12)), EM.brass(), T(mo, op.w * 0.28, 1.05, t * 0.3 + 0.07));
@@ -1442,7 +1447,7 @@ export function esmerBuilding(P, o) {
   }
   if (domed) domeStack(P, { base: top, h, R: Math.min(Wt, Dt) * 0.36, wallM, domeM: o.domeM });
   // by the door: a wall lantern, an awning or a sign board; a store's hoist beam over its wide door
-  if (hasDoor && !solid) {
+  if (hasDoor && !solid && !backOnly) {
     const m = M(0, base, D / 2), lx = doorX + (dw / 2 + 0.62) * (doorX > 0.3 ? -1 : 1), ly = Math.min(dh + 0.25, ph - 0.8);
     const pierIn = small >= 1.2 ? rp * 1.25 : 0;
     if (dh + 0.9 < ph && ly + 0.05 <= friezeY && Math.abs(lx) + 0.13 <= W / 2 - pierIn) {   // (WORLD-FIX: not into the corner pier or the frieze)
@@ -1477,5 +1482,6 @@ export function esmerBuilding(P, o) {
       top: solid ? null : { front: friezeY, back: friezeY, left: friezeY, right: friezeY },
       openings: solid ? [] : fitOps.filter((e) => e.kind !== 'band' || fitOps.some((q) => q.side === e.side && q.kind !== 'band')), solid, door: hasDoor && !solid, banked: o.blind || [] });
   }
+  if (backOnly) { const op = ops.back.find((q) => q.door); return { top, domed, solid, base, balcony: balconyAt, door: hasDoor && !solid && op ? { x: 0, z: -D / 2, side: 'back', w: dw, h: dh, alfiz: !!op.alfiz, head: Math.min(friezeY, courseY), lean } : null }; }
   return { top, domed, solid, door: hasDoor ? { x: doorX, z: D / 2 } : null };
 }

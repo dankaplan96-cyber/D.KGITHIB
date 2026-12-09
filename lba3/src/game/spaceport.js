@@ -30,6 +30,7 @@ import { Kit, rbox, cyl, lathe, plane, torus, sphere, pipe, canvasTex, MAT, pain
 import { esmerShuttle } from './shuttle.js';
 import { occOf } from '../engine/occlude.js';
 import { mergeStatic } from '../engine/merge.js';
+import { SIGNS613 } from './signs613.js';
 import { armCols } from './signcol.js';   // (WORLD-SENSE P229: the signpost's arms)
 
 // the platform: east of the town over the bay (the shore is at x ≈ −26 at ground level 2.3 m)
@@ -317,7 +318,9 @@ export function buildSpaceport(root, physics, W) {
   // --- the sign post at the bridge's foot (SPACEPORT-2: the deck's own TOWN / SHUTTLE post went: the gate's sign says
   //     the way to town, through the terminal)
   const sx0 = BRIDGE.x0 - 1.4, sz0 = BRIDGE.z - BRIDGE.hw - 0.7;
-  put((kk) => P.signPost(kk, [{ text: 'SPACEPORT', a: Math.PI / 2 }, { text: 'SQUARE', a: heading(sx0, sz0, -45, 30), color: '#c8452f' }, { text: 'HARBOUR', a: heading(sx0, sz0, -60, 33), color: '#2a8a7a' }]), sx0, sz0, 0, { y: physics.groundAt(sx0, sz0), low: false });
+  // (SIGNS-613: it stood 3.2 m from the TICKETS · INFO kiosk and 11 m from the lane's junction post, which carries the
+  //  same three names and stands in the same view from the bridge: not built, its post's and arms' colliders with it)
+  if (!SIGNS613) put((kk) => P.signPost(kk, [{ text: 'SPACEPORT', a: Math.PI / 2 }, { text: 'SQUARE', a: heading(sx0, sz0, -45, 30), color: '#c8452f' }, { text: 'HARBOUR', a: heading(sx0, sz0, -60, 33), color: '#2a8a7a' }]), sx0, sz0, 0, { y: physics.groundAt(sx0, sz0), low: false });
   // bollards at the bridge's foot (no carts on the footbridge)
   for (const s of [-1, 1]) put((kk) => P.bollard(kk), BRIDGE.x0 - 0.35, BRIDGE.z + s * (BRIDGE.hw - 0.25), 0, { y: physics.groundAt(BRIDGE.x0 - 0.35, BRIDGE.z + s * (BRIDGE.hw - 0.25)) });
 

@@ -1,0 +1,1018 @@
+{
+ "house": {
+  "W": 1280,
+  "H": 720,
+  "state": "play",
+  "room": "house",
+  "boxes": [
+   {
+    "id": "#objective",
+    "x": 1079,
+    "y": 16,
+    "w": 137,
+    "h": 42,
+    "text": "Check the well",
+    "lines": [
+     "Check the well"
+    ]
+   },
+   {
+    "id": "#pausebtn",
+    "x": 1228,
+    "y": 14,
+    "w": 38,
+    "h": 38,
+    "text": "",
+    "lines": []
+   },
+   {
+    "id": "#tip",
+    "x": 16,
+    "y": 288,
+    "w": 336,
+    "h": 68,
+    "text": "Take your magic ball from the cupboard ↑ Walk · ←→ Turn",
+    "lines": [
+     "Take your magic ball from the cupboard",
+     "↑ Walk · ←→ Turn"
+    ]
+   }
+  ],
+  "hero": {
+   "x": 649.8200357170214,
+   "y": 297.0111777482095,
+   "w": 42.93714052645214,
+   "h": 118.0722343010529
+  },
+  "small": []
+ },
+ "house_later": {
+  "W": 1280,
+  "H": 720,
+  "state": "play",
+  "room": "house",
+  "boxes": [
+   {
+    "id": "#pausebtn",
+    "x": 1228,
+    "y": 14,
+    "w": 38,
+    "h": 38,
+    "text": "",
+    "lines": []
+   },
+   {
+    "id": "#tip",
+    "x": 16,
+    "y": 288,
+    "w": 336,
+    "h": 68,
+    "text": "Take your magic ball from the cupboard ↑ Walk · ←→ Turn",
+    "lines": [
+     "Take your magic ball from the cupboard",
+     "↑ Walk · ←→ Turn"
+    ]
+   }
+  ],
+  "hero": {
+   "x": 649.8200357170214,
+   "y": 297.0111777482095,
+   "w": 42.93714052645214,
+   "h": 118.0722343010529
+  },
+  "small": []
+ },
+ "citadel": {
+  "W": 1280,
+  "H": 720,
+  "state": "play",
+  "room": "outdoors",
+  "boxes": [
+   {
+    "id": "#weapon",
+    "x": 1008,
+    "y": 668,
+    "w": 256,
+    "h": 36,
+    "text": "✊ Magic Ball R ▸ Fists",
+    "lines": [
+     "✊",
+     "Magic Ball",
+     "R ▸ Fists"
+    ]
+   },
+   {
+    "id": "#pausebtn",
+    "x": 1228,
+    "y": 14,
+    "w": 38,
+    "h": 38,
+    "text": "",
+    "lines": []
+   },
+   {
+    "id": "#tip",
+    "x": 16,
+    "y": 288,
+    "w": 195,
+    "h": 42,
+    "text": "Talk to Zoé○○○○○○",
+    "lines": [
+     "Talk to Zoé○○○○○○"
+    ]
+   }
+  ],
+  "hero": {
+   "x": 598.4797238747858,
+   "y": 333.6242530712359,
+   "w": 84.65131847137752,
+   "h": 150.79432026132145
+  },
+  "small": []
+ },
+ "citadel_toast": {
+  "W": 1280,
+  "H": 720,
+  "state": "play",
+  "room": "outdoors",
+  "boxes": [
+   {
+    "id": ".toast",
+    "x": 578,
+    "y": 90,
+    "w": 125,
+    "h": 38,
+    "text": "Game saved",
+    "lines": [
+     "Game saved"
+    ]
+   },
+   {
+    "id": ".toast",
+    "x": 549,
+    "y": 134,
+    "w": 183,
+    "h": 38,
+    "text": "Not enough kashes.",
+    "lines": [
+     "Not enough kashes."
+    ]
+   },
+   {
+    "id": "#weapon",
+    "x": 1008,
+    "y": 668,
+    "w": 256,
+    "h": 36,
+    "text": "✊ Magic Ball R ▸ Fists",
+    "lines": [
+     "✊",
+     "Magic Ball",
+     "R ▸ Fists"
+    ]
+   },
+   {
+    "id": "#pausebtn",
+    "x": 1228,
+    "y": 14,
+    "w": 38,
+    "h": 38,
+    "text": "",
+    "lines": []
+   },
+   {
+    "id": "#tip",
+    "x": 16,
+    "y": 288,
+    "w": 195,
+    "h": 42,
+    "text": "Talk to Zoé○○○○○○",
+    "lines": [
+     "Talk to Zoé○○○○○○"
+    ]
+   }
+  ],
+  "hero": {
+   "x": 598.4797238747858,
+   "y": 333.6242530712359,
+   "w": 84.65131847137752,
+   "h": 150.79432026132145
+  },
+  "small": []
+ },
+ "citadel_arrow": {
+  "W": 1280,
+  "H": 720,
+  "state": "play",
+  "room": "outdoors",
+  "boxes": [
+   {
+    "id": "#pausebtn",
+    "x": 1228,
+    "y": 14,
+    "w": 38,
+    "h": 38,
+    "text": "",
+    "lines": []
+   },
+   {
+    "id": "#tip",
+    "x": 16,
+    "y": 288,
+    "w": 195,
+    "h": 42,
+    "text": "Talk to Zoé○○○○○○",
+    "lines": [
+     "Talk to Zoé○○○○○○"
+    ]
+   }
+  ],
+  "hero": {
+   "x": 598.4797238747858,
+   "y": 333.6242530712359,
+   "w": 84.65131847137752,
+   "h": 150.79432026132145
+  },
+  "small": []
+ },
+ "citadel_prompt": {
+  "W": 1280,
+  "H": 720,
+  "state": "play",
+  "room": "outdoors",
+  "boxes": [
+   {
+    "id": "#prompt",
+    "x": 589,
+    "y": 560,
+    "w": 102,
+    "h": 40,
+    "text": "W Talk",
+    "lines": [
+     "W Talk"
+    ]
+   },
+   {
+    "id": "#pausebtn",
+    "x": 1228,
+    "y": 14,
+    "w": 38,
+    "h": 38,
+    "text": "",
+    "lines": []
+   },
+   {
+    "id": "#tip",
+    "x": 16,
+    "y": 288,
+    "w": 195,
+    "h": 68,
+    "text": "Talk to Zoé○○○○○○ W Talk",
+    "lines": [
+     "Talk to Zoé○○○○○○",
+     "W Talk"
+    ]
+   }
+  ],
+  "hero": {
+   "x": 622.5498785155091,
+   "y": 319.47610093146375,
+   "w": 36.65165586650778,
+   "h": 185.69081074299362
+  },
+  "small": []
+ },
+ "talk": {
+  "W": 1280,
+  "H": 720,
+  "state": "dialog",
+  "room": "outdoors",
+  "boxes": [
+   {
+    "id": "#dialog",
+    "x": 192,
+    "y": 552,
+    "w": 896,
+    "h": 158,
+    "text": "Zoé Same next door. Their tap ran warm, knocked three times, and stopped. ▼ W Next",
+    "lines": [
+     "Zoé",
+     "Same next door. Their tap ran warm, knocked three times, and stopped.",
+     "▼",
+     "W Next"
+    ]
+   }
+  ],
+  "hero": {
+   "x": 687.7719831804211,
+   "y": 351.8032657382764,
+   "w": 227.29555315605228,
+   "h": 379.19381095080007
+  },
+  "small": []
+ },
+ "shop": {
+  "W": 1280,
+  "H": 720,
+  "state": "shop",
+  "room": "outdoors",
+  "boxes": [
+   {
+    "id": ".shop-head",
+    "x": 271,
+    "y": 130,
+    "w": 738,
+    "h": 29,
+    "text": "Pippa's Stall 0",
+    "lines": [
+     "Pippa's Stall",
+     "0"
+    ]
+   },
+   {
+    "id": ".shop-body",
+    "x": 271,
+    "y": 172,
+    "w": 738,
+    "h": 418,
+    "text": "Heart potion: full health 6 Magic flask: half your magic back 5 Clover leaf: extra life 22 Leave Heart potion: full health 6 Drunk on the spot: all your life ba",
+    "lines": [
+     "Heart potion: full health",
+     "6",
+     "Magic flask: half your magic back",
+     "5",
+     "Clover leaf: extra life",
+     "22",
+     "Leave",
+     "Heart potion: full health",
+     "6",
+     "Drunk on the spot: all your life back.",
+     "You need 6 more kashes."
+    ]
+   }
+  ],
+  "hero": {
+   "x": 687.7719831804211,
+   "y": 351.8032657382764,
+   "w": 227.29555315605228,
+   "h": 379.19381095080007
+  },
+  "small": []
+ },
+ "late_play": {
+  "W": 1280,
+  "H": 720,
+  "state": "play",
+  "room": "outdoors",
+  "boxes": [
+   {
+    "id": "#objective",
+    "x": 856,
+    "y": 16,
+    "w": 360,
+    "h": 64,
+    "text": "Set Baldino's relays (1/5). Nearest left: the valve room on Citadel",
+    "lines": [
+     "Set Baldino's relays (1/5). Nearest left: the valve room on Citadel"
+    ]
+   },
+   {
+    "id": ".toast",
+    "x": 407,
+    "y": 90,
+    "w": 465,
+    "h": 38,
+    "text": "Learned along the way: Lightning, Protection, Wind Gust.",
+    "lines": [
+     "Learned along the way: Lightning, Protection, Wind Gust."
+    ]
+   },
+   {
+    "id": "#pausebtn",
+    "x": 1228,
+    "y": 14,
+    "w": 38,
+    "h": 38,
+    "text": "",
+    "lines": []
+   }
+  ],
+  "hero": {
+   "x": 609.3023504825153,
+   "y": 338.29663875748366,
+   "w": 60.53098506868287,
+   "h": 114.67871443829199
+  },
+  "small": []
+ },
+ "late_arrow": {
+  "W": 1280,
+  "H": 720,
+  "state": "play",
+  "room": "outdoors",
+  "boxes": [
+   {
+    "id": "#obj-compass",
+    "x": 1186,
+    "y": 18,
+    "w": 30,
+    "h": 30,
+    "text": "",
+    "lines": []
+   },
+   {
+    "id": ".toast",
+    "x": 407,
+    "y": 90,
+    "w": 465,
+    "h": 38,
+    "text": "Learned along the way: Lightning, Protection, Wind Gust.",
+    "lines": [
+     "Learned along the way: Lightning, Protection, Wind Gust."
+    ]
+   },
+   {
+    "id": "#pausebtn",
+    "x": 1228,
+    "y": 14,
+    "w": 38,
+    "h": 38,
+    "text": "",
+    "lines": []
+   }
+  ],
+  "hero": {
+   "x": 609.3023504825153,
+   "y": 338.29663875748366,
+   "w": 60.53098506868287,
+   "h": 114.67871443829199
+  },
+  "small": []
+ },
+ "pause": {
+  "W": 1280,
+  "H": 720,
+  "state": "pause",
+  "room": "outdoors",
+  "boxes": [
+   {
+    "id": ".",
+    "x": 558,
+    "y": 24,
+    "w": 164,
+    "h": 54,
+    "text": "Paused",
+    "lines": [
+     "Paused"
+    ]
+   },
+   {
+    "id": "#pause-objective",
+    "x": 389,
+    "y": 96,
+    "w": 502,
+    "h": 180,
+    "text": "Set Baldino's relays (1/5). Nearest left: the valve room on Citadel ◆ Citadel: the valve room (Mira) ◆ Zeelich: the old mill (Oku) ◆ Citadel: the lighthouse (Zo",
+    "lines": [
+     "Set Baldino's relays (1/5). Nearest left: the valve room on Citadel",
+     "◆ Citadel: the valve room (Mira)",
+     "◆ Zeelich: the old mill (Oku)",
+     "◆ Citadel: the lighthouse (Zoé)",
+     "◆ Desert Island: the bore (Ilka and Dallan)",
+     "◆ The Hamalayi: the dome (Yorna, Pim and Sefa)",
+     "◆ Optional: Baldino waits in your garden with a harness"
+    ]
+   },
+   {
+    "id": ".menu",
+    "x": 480,
+    "y": 294,
+    "w": 320,
+    "h": 403,
+    "text": "Resume Journal Save Game Load Game Settings Controls Save & Quit",
+    "lines": [
+     "Resume",
+     "Journal",
+     "Save Game",
+     "Load Game",
+     "Settings",
+     "Controls",
+     "Save & Quit"
+    ]
+   },
+   {
+    "id": "#pause-ver",
+    "x": 1122,
+    "y": 697,
+    "w": 146,
+    "h": 15,
+    "text": "Updated 24.11.2026 19:02",
+    "lines": [
+     "Updated 24.11.2026 19:02"
+    ]
+   }
+  ],
+  "hero": {
+   "x": 609.3023504825153,
+   "y": 338.29663875748366,
+   "w": 60.53098506868287,
+   "h": 114.67871443829199
+  },
+  "small": []
+ },
+ "settings": {
+  "W": 1280,
+  "H": 720,
+  "state": "pause",
+  "room": "outdoors",
+  "boxes": [
+   {
+    "id": ".",
+    "x": 556,
+    "y": 35,
+    "w": 168,
+    "h": 49,
+    "text": "Settings",
+    "lines": [
+     "Settings"
+    ]
+   },
+   {
+    "id": ".set-panel",
+    "x": 300,
+    "y": 96,
+    "w": 680,
+    "h": 476,
+    "text": "Language English עברית Text Size Normal Large Extra large Difficulty Gentle Normal Hard Movement Auto Classic (LBA2) Modern Camera Auto Fixed (LBA2) Follow Free",
+    "lines": [
+     "Language",
+     "English",
+     "עברית",
+     "Text Size",
+     "Normal",
+     "Large",
+     "Extra large",
+     "Difficulty",
+     "Gentle",
+     "Normal",
+     "Hard",
+     "Movement"
+    ]
+   },
+   {
+    "id": ".set-desc",
+    "x": 320,
+    "y": 584,
+    "w": 640,
+    "h": 39,
+    "text": "The text on screen: dialogue, objectives, the journal. The voices stay as they are.",
+    "lines": [
+     "The text on screen: dialogue, objectives, the journal. The voices stay as they are."
+    ]
+   },
+   {
+    "id": ".menu",
+    "x": 480,
+    "y": 636,
+    "w": 320,
+    "h": 49,
+    "text": "Quick Setup Back",
+    "lines": [
+     "Quick Setup",
+     "Back"
+    ]
+   }
+  ],
+  "hero": {
+   "x": 609.3023504825153,
+   "y": 338.29663875748366,
+   "w": 60.53098506868287,
+   "h": 114.67871443829199
+  },
+  "small": []
+ },
+ "controls": {
+  "W": 1280,
+  "H": 720,
+  "state": "pause",
+  "room": "outdoors",
+  "boxes": [
+   {
+    "id": ".",
+    "x": 584,
+    "y": 39,
+    "w": 113,
+    "h": 31,
+    "text": "Controls",
+    "lines": [
+     "Controls"
+    ]
+   },
+   {
+    "id": ".ct-tabs",
+    "x": 380,
+    "y": 76,
+    "w": 520,
+    "h": 39,
+    "text": "KEYBOARD + MOUSE GAMEPAD",
+    "lines": [
+     "KEYBOARD + MOUSE",
+     "GAMEPAD"
+    ]
+   },
+   {
+    "id": ".hint",
+    "x": 355,
+    "y": 121,
+    "w": 569,
+    "h": 21,
+    "text": "Movement: Classic (LBA2) · Pick an action, then press its new key. Esc cancels.",
+    "lines": [
+     "Movement: Classic (LBA2) · Pick an action, then press its new key. Esc cancels."
+    ]
+   },
+   {
+    "id": "#rebind",
+    "x": 80,
+    "y": 148,
+    "w": 1120,
+    "h": 392,
+    "text": "Forward Walk forward ↑ Back Walk back ↓ Left Turn left ← Right Turn right → Action Behaviour action: jump, attack, hide or hop Space Talk / Use Talk, open, sear",
+    "lines": [
+     "Forward",
+     "Walk forward",
+     "↑",
+     "Back",
+     "Walk back",
+     "↓",
+     "Left",
+     "Turn left",
+     "←",
+     "Right",
+     "Turn right",
+     "→"
+    ]
+   },
+   {
+    "id": ".ct-tune",
+    "x": 80,
+    "y": 546,
+    "w": 1120,
+    "h": 40,
+    "text": "Mouse Camera Speed 100% Mouse Invert Off Up/Down Left/Right Both",
+    "lines": [
+     "Mouse Camera Speed",
+     "100%",
+     "Mouse Invert",
+     "Off",
+     "Up/Down",
+     "Left/Right",
+     "Both"
+    ]
+   },
+   {
+    "id": ".kpad",
+    "x": 587,
+    "y": 618,
+    "w": 107,
+    "h": 19,
+    "text": "Tab: other device",
+    "lines": [
+     "Tab: other device"
+    ]
+   },
+   {
+    "id": ".menu",
+    "x": 435,
+    "y": 642,
+    "w": 410,
+    "h": 39,
+    "text": "Reset to Defaults Back",
+    "lines": [
+     "Reset to Defaults",
+     "Back"
+    ]
+   }
+  ],
+  "hero": {
+   "x": 609.3023504825153,
+   "y": 338.29663875748366,
+   "w": 60.53098506868287,
+   "h": 114.67871443829199
+  },
+  "small": []
+ },
+ "savegame": {
+  "W": 1280,
+  "H": 720,
+  "state": "pause",
+  "room": "outdoors",
+  "boxes": [
+   {
+    "id": ".",
+    "x": 529,
+    "y": 65,
+    "w": 223,
+    "h": 49,
+    "text": "Save Game",
+    "lines": [
+     "Save Game"
+    ]
+   },
+   {
+    "id": ".menu",
+    "x": 300,
+    "y": 156,
+    "w": 680,
+    "h": 499,
+    "text": "1 Slot 1 Empty 2 Slot 2 Empty 3 Slot 3 Empty 4 Slot 4 Empty 5 Slot 5 Empty 6 Slot 6 Empty Back",
+    "lines": [
+     "1",
+     "Slot 1",
+     "Empty",
+     "2",
+     "Slot 2",
+     "Empty",
+     "3",
+     "Slot 3",
+     "Empty",
+     "4",
+     "Slot 4",
+     "Empty"
+    ]
+   }
+  ],
+  "hero": {
+   "x": 609.3023504825153,
+   "y": 338.29663875748366,
+   "w": 60.53098506868287,
+   "h": 114.67871443829199
+  },
+  "small": []
+ },
+ "loadgame": {
+  "W": 1280,
+  "H": 720,
+  "state": "pause",
+  "room": "outdoors",
+  "boxes": [
+   {
+    "id": ".",
+    "x": 529,
+    "y": 24,
+    "w": 222,
+    "h": 49,
+    "text": "Load Game",
+    "lines": [
+     "Load Game"
+    ]
+   },
+   {
+    "id": ".menu",
+    "x": 300,
+    "y": 116,
+    "w": 680,
+    "h": 608,
+    "text": "A AutosaveLATEST Chapter 10 · Baldino's Network Citadel Island · 1h 10m · 8 Dec 2026, 19:16 Expanded campaign: start at chapter 10 1 Slot 1 Empty 2 Slot 2 Empty",
+    "lines": [
+     "A",
+     "AutosaveLATEST",
+     "Chapter 10 · Baldino's Network",
+     "Citadel Island · 1h 10m · 8 Dec 2026, 19:16",
+     "Expanded campaign: start at chapter 10",
+     "1",
+     "Slot 1",
+     "Empty",
+     "2",
+     "Slot 2",
+     "Empty",
+     "3"
+    ]
+   }
+  ],
+  "hero": {
+   "x": 609.3023504825153,
+   "y": 338.29663875748366,
+   "w": 60.53098506868287,
+   "h": 114.67871443829199
+  },
+  "small": []
+ },
+ "journal": {
+  "W": 1280,
+  "H": 720,
+  "state": "inventory",
+  "room": "outdoors",
+  "boxes": [
+   {
+    "id": ".inv-panel",
+    "x": 221,
+    "y": 116,
+    "w": 838,
+    "h": 488,
+    "text": "INVENTORY JOURNAL Tab 17 4 2 NOW Set Baldino's relays (1/5). Nearest left: the valve room on Citadel ◆ Citadel: the valve room (Mira) ◆ Zeelich: the old mill (O",
+    "lines": [
+     "INVENTORY",
+     "JOURNAL",
+     "Tab",
+     "17",
+     "4",
+     "2",
+     "NOW",
+     "Set Baldino's relays (1/5). Nearest left: the valve room on Citadel",
+     "◆ Citadel: the valve room (Mira)",
+     "◆ Zeelich: the old mill (Oku)",
+     "◆ Citadel: the lighthouse (Zoé)",
+     "◆ Desert Island: the bore (Ilka and Dallan)"
+    ]
+   }
+  ],
+  "hero": {
+   "x": 609.3023504825153,
+   "y": 338.29663875748366,
+   "w": 60.53098506868287,
+   "h": 114.67871443829199
+  },
+  "small": []
+ },
+ "inventory": {
+  "W": 1280,
+  "H": 720,
+  "state": "inventory",
+  "room": "outdoors",
+  "boxes": [
+   {
+    "id": ".inv-panel",
+    "x": 221,
+    "y": 116,
+    "w": 838,
+    "h": 488,
+    "text": "INVENTORY JOURNAL Tab 17 4 2 Level 3 4 Medallion Sendell's medallion. More Space ↑←↓→: select · Shift / Esc: close Close",
+    "lines": [
+     "INVENTORY",
+     "JOURNAL",
+     "Tab",
+     "17",
+     "4",
+     "2",
+     "Level 3",
+     "4",
+     "Medallion",
+     "Sendell's medallion.",
+     "More Space",
+     "↑←↓→: select · Shift / Esc: close"
+    ]
+   }
+  ],
+  "hero": {
+   "x": 609.3023504825153,
+   "y": 338.29663875748366,
+   "w": 60.53098506868287,
+   "h": 114.67871443829199
+  },
+  "small": []
+ },
+ "map": {
+  "W": 1280,
+  "H": 720,
+  "state": "map",
+  "room": "outdoors",
+  "boxes": [
+   {
+    "id": ".frame",
+    "x": 20,
+    "y": 10,
+    "w": 1240,
+    "h": 700,
+    "text": "Holomap · Twinsun · Citadel Island Set Baldino's relays (1/5). Nearest left: the valve room on Citadel◆ Citadel: the valve room (Mira)◆ Zeelich: the old mill (O",
+    "lines": [
+     "Holomap · Twinsun · Citadel Island",
+     "Set Baldino's relays (1/5). Nearest left: the valve room on Citadel◆ Citadel: the valve room (Mira)◆ Zeelich: the old mill (Oku)◆ Citadel: the lighthouse (Zoé)◆ Desert Island: the bore (Ilka and Dallan)◆ The Hamalayi: the dome (Yorna, Pim and Sefa)◆ Optional: Baldino waits in your garden with a harness",
+     "★objective ◆travel ▮door used",
+     "↑←↓→: move · +/− or wheel: zoom · Enter: Twinsen · Q: whole map · H/Esc: close",
+     "Close"
+    ]
+   }
+  ],
+  "hero": {
+   "x": 609.3023504825153,
+   "y": 338.29663875748366,
+   "w": 60.53098506868287,
+   "h": 114.67871443829199
+  },
+  "small": []
+ },
+ "modern": {
+  "W": 1280,
+  "H": 720,
+  "state": "play",
+  "room": "outdoors",
+  "boxes": [
+   {
+    "id": "#stats",
+    "x": 16,
+    "y": 16,
+    "w": 240,
+    "h": 60,
+    "text": "4 17",
+    "lines": [
+     "4",
+     "17"
+    ]
+   },
+   {
+    "id": "#obj-compass",
+    "x": 1186,
+    "y": 18,
+    "w": 30,
+    "h": 30,
+    "text": "",
+    "lines": []
+   },
+   {
+    "id": "#behaviour",
+    "x": 16,
+    "y": 637,
+    "w": 272,
+    "h": 67,
+    "text": "1 2 Athletic 3 4",
+    "lines": [
+     "1",
+     "2",
+     "Athletic",
+     "3",
+     "4"
+    ]
+   },
+   {
+    "id": "#minimap",
+    "x": 1094,
+    "y": 486,
+    "w": 170,
+    "h": 170,
+    "text": "",
+    "lines": []
+   },
+   {
+    "id": "#weapon",
+    "x": 1154,
+    "y": 666,
+    "w": 110,
+    "h": 38,
+    "text": "Sword",
+    "lines": [
+     "Sword"
+    ]
+   },
+   {
+    "id": "#pausebtn",
+    "x": 1228,
+    "y": 14,
+    "w": 38,
+    "h": 38,
+    "text": "",
+    "lines": []
+   }
+  ],
+  "hero": {
+   "x": 609.3023504825153,
+   "y": 338.29663875748366,
+   "w": 60.53098506868287,
+   "h": 114.67871443829199
+  },
+  "small": []
+ },
+ "late_back": {
+  "W": 1280,
+  "H": 720,
+  "state": "play",
+  "room": "outdoors",
+  "boxes": [
+   {
+    "id": "#obj-compass",
+    "x": 1186,
+    "y": 18,
+    "w": 30,
+    "h": 30,
+    "text": "",
+    "lines": []
+   },
+   {
+    "id": "#pausebtn",
+    "x": 1228,
+    "y": 14,
+    "w": 38,
+    "h": 38,
+    "text": "",
+    "lines": []
+   }
+  ],
+  "hero": {
+   "x": 609.3023504825153,
+   "y": 338.29663875748366,
+   "w": 60.53098506868287,
+   "h": 114.67871443829199
+  },
+  "small": []
+ }
+}

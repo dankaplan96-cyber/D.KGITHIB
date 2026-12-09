@@ -17,6 +17,7 @@ import { gpuVariants } from './benchgpu.js';
 import { poolSize } from './lightpool.js';
 import { presetKey } from './low613.js';   // (LOW-613: the menu's Low's own rows)
 import { MW } from './drawcull.js';
+import { setLodDetail } from '../game/kit.js';
 const WARM = 1.5, MEASURE = 6;
 // PERF-BATTERY-2: "as played": every route again with the automatic resolution ON, as the game runs it in play (the
 // fixed runs above keep it off, for comparison between machines and builds). Each preset's played routes run in a row
@@ -83,6 +84,17 @@ export function sectorLine(F, T) {
   }).join(' · ');
 }
 
+// PERF-RESEARCH-613: the laptop run's own A/B lines (bench.run's opts.extra finds them by id)
+function variants613(G) {
+  const C = G.shadowCache;
+  return [
+    { id: 'shadow slices as before (?perf613shadow=old)', apply() { this._s = C?.spread613; if (C) C.spread613 = false; }, undo() { if (C) C.spread613 = this._s; } },
+    // (the laptop, 8.12: Balanced's street 18.3 ms of GPU against Medium's 12.6 — which of Balanced's extras holds it? Each
+    //  of these puts one of them at Medium's value for its 4 s; the preset is put back after)
+    { id: "shadow map as Medium's (1024 over 36 m)", apply() { G.env.setShadowQuality('medium'); }, undo() { G.env.setShadowQuality(presetKey(G.settings.quality)); } },
+    { id: "trees and grass as Medium's", apply() { setLodDetail('medium'); }, undo() { setLodDetail(presetKey(G.settings.quality)); } },
+  ];
+}
 export class Bench {
   constructor(game) { this.g = game; this.running = false; }
 
@@ -348,6 +360,9 @@ export class Bench {
     ];
     const street = this.routes().find((r) => r.id === 'street');
     if (opts.breakdown !== false && opts.breakdownHigh !== false && street) for (const v of variantsHigh) plan.push({ q: 'high', r: street, v, short: true });
+    // PERF-RESEARCH-613: extra lines asked for by name — a route at a preset with one of the breakdown's variants (the
+    // laptop run's A/B lines at Balanced: run613 below); an unknown route or variant is left out
+    if (opts.extra) { const all = [...variants, ...variants613(G, R)]; for (const e of opts.extra) { const r = this.routes().find((x) => x.id === e.r), v = all.find((x) => x.id === e.v); if (r && v) plan.push({ q: e.q, r, v, short: true }); } }
     const results = [];
     return new Promise((resolve) => {
       let i = -1, t = 0, cur = null, warm = 0, maxWarm = 0;
@@ -404,6 +419,11 @@ export class Bench {
             minMs: Math.min(...buf.map((f) => f.ms)),
             // (PERF-HIGH: every frame over 33 ms, in order: its length, when (s into the window), behind black or not)
             hitches: hitchList(buf) };
+          // (PERF-RESEARCH-613: the mean, the mean of the worst 1 % of the frames, and the frames that missed a refresh:
+          //  an interval over 1.25 x the display's, i.e. over 16.7 ms by a whole refresh on a 60 Hz screen)
+          { const ms = buf.map((f) => f.ms).sort((x, y) => y - x), n = ms.length, k = Math.max(1, Math.round(n / 100)), ref = G.refreshMs?.() || 1000 / 60;
+            pacing.n = n; pacing.mean = n ? +(ms.reduce((x, y) => x + y, 0) / n).toFixed(2) : null; pacing.low1 = n ? +(ms.slice(0, k).reduce((x, y) => x + y, 0) / k).toFixed(1) : null;
+            pacing.refresh = +ref.toFixed(2); pacing.late = ms.filter((x) => x > 1.25 * ref).length; pacing.work95 = n ? +buf.map((f) => f.sim + f.render).sort((x, y) => x - y)[Math.min(n - 1, Math.floor(0.95 * n))].toFixed(1) : null; }
           const R = G.renderer;
           const cfg = G.graphicsConfig();
           const np = G.renderer.renderer.info.programs.length;
@@ -433,12 +453,42 @@ export class Bench {
         this.secOff(); const camMode = this.camMode; this.restoreCamera(cam0);
         G.setState(state0 === 'title' ? 'play' : state0 === 'pause' ? 'play' : state0);
         this.running = false;
-        const text = this.report(results, camMode);
+        const text = opts.report613 ? this.report613(results, camMode) + '\n\n---- the full report ----\n' + this.report(results, camMode) : this.report(results, camMode);
         console.log(text);
         resolve(text);
       };
       next();
     });
+  }
+
+  // PERF-RESEARCH-613 (the user, 8.12: one run on the laptop that gives the real numbers). The routes at one preset
+  // (Balanced, the user's), the Follow camera as played, then the street and Zeelich's street again with one cost changed
+  // at a time (the A/B lines the research's hypotheses need). About 3 minutes. Started by `?perf613run` in the address
+  // once a game is in play (perf613run.js), or game.bench.run613() by hand. The report opens with one screen's table.
+  run613(opts = {}) {
+    const q = opts.quality || 'balanced';
+    const AB = ['edges in output, no MSAA', 'res x0.9 sharpened', 'shadow map kept', 'no shadows', 'shadow cache off', 'shadow slices as before (?perf613shadow=old)', "shadow map as Medium's (1024 over 36 m)", "trees and grass as Medium's", 'no lamps', 'draw batches off'];
+    const extra = [...AB.map((v) => ({ q, r: 'street', v })), ...['edges in output, no MSAA', 'shadow map kept', 'no lamps'].map((v) => ({ q, r: 'zstreet', v }))];
+    if (q === 'balanced') extra.push({ q: 'medium', r: 'street', v: 'as is' });   // (the street at Medium, for reference: the laptop held 55 fps there)
+    return this.run([q], { routes: ['street', 'sweep', 'interior', 'combat', 'transition', 'arrival', 'hamalayi', 'zstreet'], played: false, breakdown: false, camera: 'follow', extra, report613: true, ...opts });
+  }
+  report613(results, camMode) {
+    const G = this.g, L = [], pad = (v, n) => String(v ?? '–').padStart(n);
+    const ref = results.find((x) => x.pacing?.refresh)?.pacing.refresh;
+    L.push(`LBA3 PERF-613 laptop run · build ${G.version || '?'} · ${new Date().toISOString().slice(0, 16).replace('T', ' ')}`);
+    L.push(`GPU: ${G.perf.gpu}`);
+    L.push(`window ${innerWidth}x${innerHeight} · devicePixelRatio ${devicePixelRatio} · display ${ref ? (1000 / ref).toFixed(1) + ' Hz' : '?'} · power: ${G.power ? G.power.describe() : '?'} · camera ${camMode} · GPU timer ${G.perf.gpuTimer ? 'yes' : 'no'}`);
+    const c = results[0]?.cfg; if (c) L.push(`preset ${results[0].q}: pixel ratio ${c.pr} · MSAA ${c.msaa}x · shadows ${c.shadows ? c.shadowMap + ' px' : 'off'} · bloom ${c.bloom ? 'on' : 'off'} · lamps ${c.lamps}`);
+    const head = 'route / change                                                   fps    avg    p95    p99  worst1%    max  late  >33ms  GPU p50/p95  CPU p50/p95  calls(shadow)  tris';
+    const row = (x) => { const s = x.s, P = x.pacing; if (!s || !P) return `${(x.v ? '  ' + x.id + ' · ' + (x.v === 'as is' ? 'at ' + x.q : x.v) : x.id).slice(0, 62).padEnd(62)} no frames`;
+      return `${(x.v ? '  ' + x.id + ' · ' + (x.v === 'as is' ? 'at ' + x.q : x.v) : x.id).slice(0, 62).padEnd(62)} ${pad(s.fps, 5)} ${pad(P.mean, 6)} ${pad(s.frameMs.p95, 6)} ${pad(s.frameMs.p99, 6)} ${pad(P.low1, 8)} ${pad(s.frameMs.max, 6)} ${pad(P.late, 5)} ${pad(P.over33, 6)}  ${pad(s.gpuMs ? s.gpuMs.p50 + '/' + s.gpuMs.p95 : 'n/a', 11)}  ${pad(s.pace ? s.pace.work + '/' + P.work95 : '', 11)}  ${pad(s.calls + '(' + s.shadowCalls + ')', 13)}  ${pad(Math.round(s.tris / 1000) + 'k', 5)}`; };
+    L.push('', `frame times in ms; "late" = frames that missed a refresh (over 16.7 ms by a whole refresh) of ~${results[0]?.pacing?.n ?? '?'}; "worst1%" = the mean of the slowest 1 %`, head);
+    for (const x of results.filter((r) => !r.v)) L.push(row(x));
+    const ab = results.filter((r) => r.v);
+    if (ab.length) { L.push('', 'one thing changed at a time (compare with the route\'s own line above; 4 s each):', head); for (const x of ab) L.push(row(x)); }
+    const all = results.filter((r) => !r.v && r.pacing), n = all.reduce((a, x) => a + x.pacing.n, 0), late = all.reduce((a, x) => a + x.pacing.late, 0);
+    L.push('', `all routes: ${late} late frames of ${n} (${n ? ((100 * late) / n).toFixed(1) : '?'} %) · worst frame ${Math.max(0, ...all.map((x) => x.s.frameMs.max))} ms · shader programs compiled while measured: ${results.reduce((a, x) => a + (x.prog?.measured || 0), 0)}`);
+    return L.join('\n');
   }
 
   // (ROTATE-STALL: no route's frame label carried into the next route or into play)

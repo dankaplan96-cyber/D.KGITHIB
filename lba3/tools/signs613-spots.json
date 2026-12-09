@@ -1,0 +1,12 @@
+[
+ {"name":"lane-board","x":-49.5,"z":31.3,"a":-1.57,"label":"Citadel, harbour path's mouth: notice board + poster column"},
+ {"name":"square-nw","x":-47.6,"z":-10.6,"a":-2.2,"label":"Citadel, the square's north-west side: where the column stands now"},
+ {"name":"bridge-foot","x":-29.5,"z":36.0,"a":-1.5,"label":"Citadel, spaceport bridge's foot: finger post beside the ticket kiosk"},
+ {"name":"harbour","x":-101.6,"z":40.3,"a":-1.35,"label":"Citadel, harbour quay: finger post + CART STOP plate post"},
+ {"name":"harbour-side","x":-103.0,"z":38.2,"a":3.14,"label":"Citadel, harbour quay, from the side: the CART STOP arm under PIER · SQUARE · SPACEPORT"},
+ {"name":"bin-otringal","room":"isle_otringal","x":1871.5,"z":1862.5,"a":3.14,"label":"Otringal: two bins 1.7 m apart"},
+ {"name":"bin-celebration","room":"isle_celebration","x":2891.8,"z":1813.4,"a":3.14,"label":"Celebration: a bin at each end of one bench"},
+ {"name":"bin-undergas-house","room":"isle_undergas","x":3234.5,"z":1759.7,"a":-1.57,"label":"Under Celebration, by the house: two bins 1.7 m apart"},
+ {"name":"bin-undergas-ledge","room":"isle_undergas","x":3266.9,"z":1792.5,"a":0,"label":"Under Celebration, the east ledge: two bins 1.7 m apart"},
+ {"name":"lane-landing","x":-45.3,"z":64.4,"a":-2.1,"label":"Citadel, lane landing: the stop's sign (the wedge at -48.07, 60.61)"}
+]

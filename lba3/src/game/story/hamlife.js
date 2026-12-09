@@ -21,11 +21,12 @@
 import * as THREE from 'three';
 import { t } from '../i18n.js';
 import { ChapterBase } from './base.js';
-import { IH, roomOf } from '../ihomes.js';
+import { IH, roomOf, ihClear } from '../ihomes.js';
 import { HR, dressLharRoom } from '../hamrooms.js';
 import { LAST } from '../storylife.js';
 import { canvasTex, MAT, plane } from '../props.js';
 import '../text/hamlife.js';
+import { CLUTTER613 } from '../clutter613.js';   // (CLUTTER-613 part 3: `?clutter613=old`)
 import { HamLift } from './hamlift.js';   // (HAMALAYI-238: the rope lift by hand after chapter 6)
 
 // (PLOT-CONSISTENCY: the expanded campaign's chapters 10-13 come between the council and the network: Lhar goes on mending,
@@ -93,10 +94,21 @@ export class HamalayiLife extends ChapterBase {
       for (const d of [p.fd / 2 + 0.45, p.fd / 2 + 0.75]) {
         const x = p.x + Math.sin(p.ry) * d, z = p.z + Math.cos(p.ry) * d, y = ph.groundAt(x, z, 1);
         if (Math.abs(y) > 0.3 || ph.blockedAt(x, z, y + 0.3, 0.3)) continue;
+        if (CLUTTER613 && !ihClear(id, x, z, 0.1)) continue;   // (CLUTTER-613 part 4: not in a piece, by the plan; the room's colliders are off until he enters)
         out.push({ x, z, a: p.ry + Math.PI }); break;
       }
     }
-    if (!out.length) { const F = I.frame; out.push({ x: F.cx + (F.LX + F.RX) / 2 + 0.6, z: F.cz + (F.BZ + F.FZ) / 2, a: Math.PI }); }
+    if (!out.length) {
+      const F = I.frame;
+      // (CLUTTER-613 part 4: the room's middle only where it is clear of the pieces; else the free floor nearest it)
+      const mx = F.cx + (F.LX + F.RX) / 2 + 0.6, mz = F.cz + (F.BZ + F.FZ) / 2;
+      let best = null;
+      if (CLUTTER613 && !ihClear(id, mx, mz, 0.1)) for (let lx = F.LX + 2.2; lx <= F.RX - 0.6; lx += 0.3) for (let lz = F.BZ + 0.6; lz <= F.FZ - 0.6; lz += 0.3) {
+        const x = F.cx + lx, z = F.cz + lz, d = Math.hypot(lx - (F.LX + F.RX) / 2 - 0.6, lz - (F.BZ + F.FZ) / 2);
+        if ((!best || d < best.d) && ihClear(id, x, z, 0.35)) best = { x, z, d };
+      }
+      out.push(best ? { x: best.x, z: best.z, a: Math.PI } : { x: F.cx + (F.LX + F.RX) / 2 + 0.6, z: F.cz + (F.BZ + F.FZ) / 2, a: Math.PI });
+    }
     out.forEach((s, i) => { s.i = i; });
     return out[0] && Object.assign(out[0], { stops: out });
   }
@@ -226,6 +238,10 @@ export class HamalayiLife extends ChapterBase {
         if (!/^ih_ham_lhar\d$/.test(it.key)) return false;
         const room = it.key.slice(7), st = this.house(room), ph = this.phase();
         const k = `${it.key}_${st.set || (st.home ? (ph === 'mend' ? 'mend' : '') : 'empty')}`;
+        // (CLUTTER-613 part 3, the user 9.12: Bero's bundles stand at the right wall, not by the door: where the moving-day
+        //  set was put at a wall the look says so, ih_ham_lharN_pack_wall where there is one; not with `?clutter613=old`)
+        const kw = k + '_wall';
+        if (CLUTTER613 && st.set === 'pack' && this.RG?.built(rid(room))?._hl?.packWall && t(kw) !== kw) return say(kw);
         return say(t(k) !== k ? k : it.key);
       }
     }

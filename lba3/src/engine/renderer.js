@@ -436,6 +436,10 @@ export class Renderer {
     // edges (Settings → Edges): 'msaa' (multisampling, Medium 2× / High 4×) or 'fxaa' (one cheap full-screen pass, as
     // Low has). RENDER-INV: on the user's Vega 8 (Direct3D 11) MSAA 2× measured ~10 ms of GPU a frame on the street
     this.aa = 'msaa';
+    // EDGES-613 (the user's UHD 620 benchmark, 8.12: Medium's street 55 fps with MSAA, 59.8 without and 59.2 with this
+    // output pass's edge smoothing in its place): on a GPU whose name says 'low' (Intel UHD/HD, Vega 8: perf.js gpuQuality)
+    // MSAA is off and the output pass smooths the edges, as Low and Edges: Fast do. Set by main.js; `?edges613=old`: MSAA.
+    this.igpuEdges = false;
     // PERF-BATTERY: the battery profile (Game.setBattery, engine/power.js), within the player's preset: a 5-read shadow
     // filter instead of PCF's 17 (three's Basic type, patched above), no MSAA, and the automatic resolution may go down to
     // 0.5 (Medium/High; 0.6 otherwise). The user's Vega 8 on battery measured these on Medium's street: shadow filter
@@ -721,11 +725,11 @@ export class Renderer {
     const hiMs = pr >= 1.5 || (this.integrated && devicePixelRatio > 1 && pr > 1.05) ? 2 : 4;
     // (QUALITY-294: Balanced 2× at any pixel ratio: Medium's at 1.0, High's at 1.5 and up)
     // (LOW-613: the new Low none either: its edges smoothed in the output pass, as the old Low's)
-    const ms0 = this.retro || (!this.knobs && (this.quality === 'low' || this.quality === 'low613')) || this.aa === 'fxaa' || (this.battery && this.batteryCuts) ? 0 : this.knobs ? Math.min(this.knobs.msaa, hiMs) : this.quality === 'medium' ? (pr > 1.05 ? 0 : 2) : this.quality === 'balanced' ? 2 : hiMs;
+    const ms0 = this.retro || (!this.knobs && (this.quality === 'low' || this.quality === 'low613')) || this.aa === 'fxaa' || this.igpuEdges || (this.battery && this.batteryCuts) ? 0 : this.knobs ? Math.min(this.knobs.msaa, hiMs) : this.quality === 'medium' ? (pr > 1.05 ? 0 : 2) : this.quality === 'balanced' ? 2 : hiMs;
     // (MSAA A/B, task #5: `?msaa=0|2|4` sets the sample count at every preset, for a measurement; no switch: as it was)
     const ms = MSAA_Q != null && !this.retro ? MSAA_Q : ms0;
     // nothing to rebuild when the canvas, pixel ratio and sample count are what they were
-    const key = `${w}x${h}@${pr}/${ms}/${this.retro}/${this.quality}/${this.aa}/${this.battery}/${!!this.composer}`;
+    const key = `${w}x${h}@${pr}/${ms}/${this.retro}/${this.quality}/${this.aa}/${this.igpuEdges}/${this.battery}/${!!this.composer}`;
     if (key !== this._size) { this._size = key; this._want = { w, h, pr, ms }; }
     if (this.knobs) this.dyn = this.knobs.scale; else if (this.dyn < this.minDyn()) this.dyn = this.minDyn();
     this._pend = null;   // (CRAWL-322: a step held for the camera was decided for the picture before this change)

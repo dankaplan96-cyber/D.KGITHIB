@@ -75,6 +75,7 @@ Object.assign(STR.en, {
   set_h_fps_auto: 'Draws as often as the screen allows.', set_h_fps_60: 'At most 60 frames a second.', set_h_fps_30: 'An even 30 frames a second: less work for the computer (a laptop on battery runs cooler and quieter). The game runs at the same speed; motion is less fluid than at 60.',
   set_h_vis_2026: 'Full lighting and view distance.', set_h_vis_1997: 'Low resolution, near fog and hard camera cuts, as in 1997.',
   set_h_hud_lba: 'Life, magic and kashes appear only when they change.', set_h_hud_modern: 'Life, magic, minimap, behaviours and weapon stay on screen.',
+  set_h_hud_modern_touch: 'Life, magic, behaviours and weapon stay on screen.',   // (UI-613 part 2: no minimap on touch)
   set_h_wx_on: 'Outdoors, rain, wind and the light of the day change as you play.', set_h_wx_off: 'Clear skies and steady light.',
   set_h_music: 'Music volume.', set_h_sfx: 'Footsteps, blows, doors and other sounds.', set_h_voice: 'Character voices. Their words are always written on screen.',
   // (DUB-ALL, the user 30.11: two styles: the real English voices and Twinsunian, the babble; Classic left the menu)
@@ -93,6 +94,7 @@ Object.assign(STR.en, {
   ct_attack: 'Attack (hold: charge, or a heavy sword strike)', ct_focus: 'Focus on a target', ct_next: 'Next target',
   ct_swap: 'Next weapon (hold: back to the Magic Ball)', ct_pause: 'Pause menu',
   ct_pad: 'Gamepad', ct_pad_text: 'Left stick: move · right stick: camera · D-pad: the four behaviours (↑ Normal, → Athletic, ↓ Aggressive, ← Discreet) · A: action / talk · X: attack · Y: ball · B: dodge · View: inventory · LT: holomap (hold: the behaviour menu) · RT: weapon wheel · LB: next weapon (hold: the ball) · RB: focus · R3: next target · L3: camera distance · Menu: pause',
+  set_h_bench613: 'Measures how smoothly the game runs on this computer. It takes about four minutes: don\'t touch anything until the results appear. The results are saved as a file in Downloads, and Copy copies them. Your game is put back afterwards.',
   bench_go: 'Run', set_h_bench: 'Measures how smoothly the game runs on this computer, in every graphics mode. It takes several minutes: don\'t touch anything until the results appear, then press Copy. Your game is put back afterwards.', bench_need_game: 'Start or load a game first, then run the benchmark from the pause menu\'s Settings.',
   bench: 'Benchmark', bench_auto: 'Benchmark: Auto as played', bench_fps: 'Benchmark: Frame Rates', bench_title: 'Benchmark results', bench_copy: 'Copy', bench_copied: 'Copied', bench_route: 'Benchmark {n}/{of}',
   crystal_first: '(It hums, like the crystals in the well. A splinter of something much bigger.)',
