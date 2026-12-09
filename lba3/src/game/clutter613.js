@@ -16,5 +16,13 @@
 //                  (the crate now finds another wall)
 //   zislands.js    Knartas: the big jar before a hut's door set beside the next jar; the lift dock: the crate that
 //                  stood through the deck's corner rail set clear of it
+// Part 2 (the rooms of the isles, the desert, the Hamalayi and Ballastra):
+//   ihomes.js      the isle and Kesh homes' planner: a piece hung on the wall (ORDER-140's dish rack, its broom) is not
+//                  set out before a pilaster (three dish racks hung in the air on Otringal: left out); a room's own piece
+//                  whose drawn model reaches past its footprint by more than 0.1 m (the loom's bench) keeps that reach
+//                  clear (Lumi's sleeping mat lay under the bench); IH[room].extras lists the corner pieces
+//   rooms140.js    ihBox(name): the drawn footprint the planner asks for
+//   hamrooms.js    Lhar's moving-day bundles keep clear of the corner pieces too (Bero's stood in the log basket); where
+//                  the room has no floor for the bundles and the crate, the bundles alone
 const Q = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('clutter613'); } catch { return null; } })();
 export const CLUTTER613 = Q !== 'old';

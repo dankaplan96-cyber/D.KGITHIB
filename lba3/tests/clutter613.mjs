@@ -12,7 +12,8 @@
 //                                            (sN-close.jpg: red the finding's own piece, yellow the others)
 //   then: python3 tools/clutter613-sheet.py <area>   → captures/clutter613/<area>/sheet.jpg (one contact sheet)
 // NOSHOTS=1 the inventory only; MAXSPOTS=<n> pictures of the worst n spots (default 18; the JSON keeps every spot);
-// Q='clutter613=old' the world before the fixes; KIND=rooms|outdoor; PART=i/n.
+// Q='clutter613=old' the world before the fixes; KIND=rooms|outdoor; PART=i/n; SAVE=<fixture> a campaign fixture's state
+// (tests/fixtures/campaign/<fixture>.save.json) instead of a new game's (part 2: what a later chapter builds differently).
 // FIXES=<file.json> TAG=before|after: the listed spots only ([{ area, n, x, z, span?, at?, dir? }]; `at`, where Twinsen
 // stood, is written back on the first run so the second is taken from the same place) → tiles/fixN-<TAG>-play/close.jpg.
 // Report only: nothing here fails on a finding (a picture is judged by eye); it fails on an error or an area not built.
@@ -38,7 +39,14 @@ const THREE_SRC = fs.readFileSync(fileURLToPath(new URL('../vendor/three/build/t
 await page.route('**/vendor/three/build/three.module.min.js', (route) => route.fulfill({ status: 200, headers: { 'content-type': 'text/javascript', 'cache-control': 'no-store' },
   body: THREE_SRC + "\nimport * as __PLACE_T from './three.module.min.js'; globalThis.__PLACE_REC?.three?.(__PLACE_T);\n" }));
 await open(page, '?nocine' + (process.env.Q ? '&' + process.env.Q : ''));
-await menu(page, 'new');
+if (process.env.SAVE) {   // (part 2: SAVE=<fixture> a campaign fixture's state, tests/fixtures/campaign/<fixture>.save.json, as tests/stuck-sweep.mjs)
+  const v = JSON.parse(fs.readFileSync(`tests/fixtures/campaign/${process.env.SAVE}.save.json`, 'utf8')).origins.flatMap((o) => o.localStorage).find((kv) => kv.name === 'lba3_save_v1').value;
+  await page.evaluate((v) => localStorage.setItem('lba3_save_v1', v), v);
+  await open(page, '?nocine' + (process.env.Q ? '&' + process.env.Q : ''));
+  await page.click('[data-act="continue"]', { timeout: 60000 });
+  await page.waitForFunction(() => game.state === 'play' && !game.trans, null, { timeout: 600000 });
+  await page.evaluate(() => { game.testFreeze = true; game.step(0.2); });
+} else await menu(page, 'new');
 for (const f of ['placecollect.js', 'placeout.js', 'clutter613.js']) await page.addScriptTag({ path: lib(f) });
 const ev = (f, a) => page.evaluate(f, a);
 await ev(async () => { await CL.init(); for (let i = 0; i < 200 && game.state !== 'play'; i++) { game.input.taps.add('KeyE'); game.step(0.05); } });
