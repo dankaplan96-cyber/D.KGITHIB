@@ -30,6 +30,7 @@
 //   t6_open (the leaf up), t6_done (the fifth panel read, the reward given). id: watch, hotel, hall, cave.
 import * as THREE from 'three';
 import { t } from '../i18n.js';
+import { whereOf } from '../journal613.js';   // (JOURNAL-613: where each section takes place)
 import { ChapterBase } from './base.js';
 import { TEMPLE } from '../celtemple.js';
 import { HOTEL, OTRHOTEL_AT } from '../otrhotel.js';
@@ -376,7 +377,7 @@ export class Temple613 extends ChapterBase {
   journal() {
     const f = this.f;
     if (!this.on || !f.t6_lectern) return [];
-    return [{ title: t('t6_title'), lines: [...FRAGS.map((id) => ({ key: 't6_j_' + id, done: this.found(id) })), { key: 't6_j_door', done: !!f.t6_open }] }];
+    return [{ where: whereOf('celebration', FRAGS.map((id) => ({ key: 't6_j_' + id }))), title: t('t6_title'), lines: [...FRAGS.map((id) => ({ key: 't6_j_' + id, done: this.found(id) })), { key: 't6_j_door', done: !!f.t6_open }] }];
   }
   items() {
     if (!this.on) return [];

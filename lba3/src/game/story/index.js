@@ -23,6 +23,7 @@ import * as THREE from 'three';
 import { TrackRunner } from '../../engine/scripts.js';
 import { t } from '../i18n.js';
 import { CHAPTER_AREAS } from '../regions.js';
+import { whereOf, CHAPTER_WHERE } from '../journal613.js';   // (JOURNAL-613: where each journal section takes place)
 import { regionOf } from '../travel.js';
 import { Prologue } from './prologue.js';
 import { Chapter1 } from './chapter1.js';
@@ -465,43 +466,46 @@ export class Story {
   }
   journal() {
     // (an empty shell, and a chapter not in this save's campaign, have no page)
-    const out = this.chapters.slice(0, this.index + 1).filter((c) => !c.passThrough && this.inCampaign(c.key)).map((c) => { const n = this.number(c.key); return { title: (n ? n + '. ' : '') + t('chapter_' + c.key), lines: [...this.knows(c), ...c.journal()] }; });
+    // (JOURNAL-613: every section says where it takes place, `where` (journal613.js); a chapter's page carries its key
+    //  and whether it is the one being played, `cur`: the journal knows the current chapter, and the finished ones, by it)
+    const f = this.f, W = (base, lines, fallback) => whereOf(base, lines, f, fallback);
+    const out = this.chapters.slice(0, this.index + 1).filter((c) => !c.passThrough && this.inCampaign(c.key)).map((c) => { const n = this.number(c.key), lines = [...this.knows(c), ...c.journal()]; return { title: (n ? n + '. ' : '') + t('chapter_' + c.key), lines, where: W(CHAPTER_WHERE[c.key], lines), chapter: c.key, cur: c === this.cur }; });
     out.push(...this.w8.journal());   // (WAVE8: four ways to walk; the open favours, ahead of the other side stories)
     const life = this.life.journal();
-    if (life.length) out.push({ title: t('life_title'), lines: life });
+    if (life.length) out.push({ title: t('life_title'), lines: life, where: W('citadel', life) });   // (the Old Pump, the harbour's customs)
     const ws = this.workshop.journal();
-    if (ws.length) out.push({ title: t('w_title'), lines: ws });
+    if (ws.length) out.push({ title: t('w_title'), lines: ws, where: W('zeelich', ws) });
     const kl = this.kesh.journal();
-    if (kl.length) out.push({ title: t('k_title'), lines: kl });
+    if (kl.length) out.push({ title: t('k_title'), lines: kl, where: W('desert', kl) });
     const zl = this.zlife.journal();
-    if (zl.length) out.push({ title: t('zl_title'), lines: zl });
+    if (zl.length) out.push({ title: t('zl_title'), lines: zl, where: W('zeelich', zl) });
     const ar = [...this.arsenal.journal(), ...this.sp613.journal()];
     const k2 = [...this.kit2.journal(), ...this.kit2b.journal()];
-    if (ar.length || k2.length) out.push({ title: t('a_title'), lines: [...ar, ...k2] });
+    if (ar.length || k2.length) out.push({ title: t('a_title'), lines: [...ar, ...k2], where: W('', [...ar, ...k2], 'citadel+zeelich') });   // (gear on both planets: its lines say where)
     const sw = this.sewers.journal();
-    if (sw.length) out.push({ title: t('sw_title'), lines: sw });
+    if (sw.length) out.push({ title: t('sw_title'), lines: sw, where: W('citadel', sw) });   // (under the lower town's street)
     const hs = this.hostel.journal();
-    if (hs.length) out.push({ title: t('hs_title'), lines: hs });
+    if (hs.length) out.push({ title: t('hs_title'), lines: hs, where: W('citadel', hs) });
     const sh = this.shops.journal();
-    if (sh.length) out.push({ title: t('sh_j_title'), lines: sh });
+    if (sh.length) out.push({ title: t('sh_j_title'), lines: sh, where: W('citadel', sh) });   // (the Esmer trading house on Citadel's harbour front)
     const pp = this.purposes.journal();
-    if (pp.length) out.push({ title: t('pp_title'), lines: pp });
+    if (pp.length) out.push({ title: t('pp_title'), lines: pp, where: W('', pp, 'desert') });
     const ip = this.ipeople.journal();
-    if (ip.length) out.push({ title: t('ip_title'), lines: ip });
+    if (ip.length) out.push({ title: t('ip_title'), lines: ip, where: W('', ip, 'knartas+orchard+platform') });
     const lf = this.ferry.journal();
-    if (lf.length) out.push({ title: t('lf_title'), lines: lf });
+    if (lf.length) out.push({ title: t('lf_title'), lines: lf, where: W('zeelich', lf) });   // (the sky pier and Mill Lane)
     const om = this.oneplace.journal();
-    if (om.length) out.push({ title: t('om_title'), lines: om });
+    if (om.length) out.push({ title: t('om_title'), lines: om, where: W('citadel', om) });   // (home)
     const ow = this.offwall.journal();
-    if (ow.length) out.push({ title: t('ow_title'), lines: ow });
+    if (ow.length) out.push({ title: t('ow_title'), lines: ow, where: W('desert', ow) });   // (behind the School of Magic)
     const ty = this.tyl.journal();
-    if (ty.length) out.push({ title: t('tyl_title'), lines: ty });
+    if (ty.length) out.push({ title: t('tyl_title'), lines: ty, where: W('zeelich', ty) });
     const qc = this.qc.journal();
-    if (qc.length) out.push({ title: t('qc_title'), lines: qc });
+    if (qc.length) out.push({ title: t('qc_title'), lines: qc, where: W('under', qc) });   // (the shaft's bottom)
     const lb = this.lb.journal();
-    if (lb.length) out.push({ title: this.lb.journalTitle(), lines: lb });
+    if (lb.length) out.push({ title: this.lb.journalTitle(), lines: lb, where: W('', lb, 'platform') });
     const dx = this.depth.journal();
-    if (dx.length) out.push({ title: this.depth.journalTitle(), lines: dx });
+    if (dx.length) out.push({ title: this.depth.journalTitle(), lines: dx, where: W('', dx, 'citadel+zeelich') });   // (the crystals lie on both planets: journal613.js)
     out.push(...this.w4.journal());
     out.push(...this.fr.journal());
     out.push(...this.bu.journal());   // (BU-70)

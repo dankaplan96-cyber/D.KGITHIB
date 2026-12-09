@@ -49,6 +49,7 @@
 //   A race or a signal under way is not saved: a load stands the boats at rest.
 import * as THREE from 'three';
 import { t } from '../i18n.js';
+import { whereOf } from '../journal613.js';   // (JOURNAL-613: where each section takes place)
 import { ChapterBase } from './base.js';
 import { CLOVER_FULL_KASHES } from '../actors.js';
 import { islePhase } from '../islandlife.js';
@@ -626,19 +627,19 @@ export class Wave4 extends ChapterBase {
       const L = [{ key: 'w4b_j_watch', done: !!f.w4b_seen }];
       if (f.w4b_seen) L.push({ key: 'w4b_j_why', done: !!f.w4b_keelSeen }, { key: 'w4b_j_fix', done: !!f.w4b_keel && f.w4b_sail === 'half' || !!f.w4b_won }, { key: 'w4b_j_race', done: !!f.w4b_won });
       if (f.w4b_won && this.ck === 'home') L.push({ key: 'w4b_j_lamp', done: !!f.w4b_lamp });
-      out.push({ title: t('w4b_j_title'), lines: L });
+      out.push({ title: t('w4b_j_title'), lines: L, where: whereOf('citadel', L) });
     }
     if (f.w4l_ask) {
       const L = [{ key: 'w4l_j_ask', done: !!f.w4l_heard || !!f.w4l_sack }, { key: 'w4l_j_form', done: !!f.w4l_sack }];
       if (f.w4l_sack) L.push({ key: 'w4l_j_carry', done: !!f.w4l_given });
       if (f.w4l_given) L.push({ key: 'w4l_j_reply', done: !!f.w4l_replyGiven });
-      out.push({ title: t('w4l_j_title'), lines: L });
+      out.push({ title: t('w4l_j_title'), lines: L, where: whereOf('', L, null, 'citadel+knartas') });
     }
     if (f.w4r_card || f.w4r_fenn || f.w4r_case || f.w4r_met) {
       // (P211: from the case taken or Raph met too; while the passenger flights are grounded, the wait said)
       const L = [{ key: 'w4r_j_find', done: !!f.w4r_met || !!f.w4r_found }, { key: 'w4r_j_case', done: !!f.w4r_found }];
       if (!f.w4r_found && !this.isleOpen()) L.push({ key: 'w211_j_wait', done: false });
-      out.push({ title: t('w4r_j_title'), lines: L });
+      out.push({ title: t('w4r_j_title'), lines: L, where: whereOf('', L, null, 'otringal+citadel') });
     }
     return out;
   }

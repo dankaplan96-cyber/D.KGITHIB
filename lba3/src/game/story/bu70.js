@@ -15,6 +15,7 @@
 // State (new flags only; an old save has none and finds the pad's lamp dark): bu70_ask (Tobi asked), bu70_lit (the
 //   beacon lit), bu70_paid (Dunya's thanks given).
 import { t } from '../i18n.js';
+import { whereOf } from '../journal613.js';   // (JOURNAL-613: where each section takes place)
 import { ChapterBase } from './base.js';
 import { BU70, BUT_DOOR } from '../bu70.js';
 
@@ -178,6 +179,6 @@ export class Bu70 extends ChapterBase {
   journal() {
     const f = this.f;
     if (!BU70 || !(f.bu70_ask || f.bu70_lit)) return [];
-    return [{ title: t('bu70_j_title'), lines: [{ key: 'bu70_j_1', done: !!f.bu70_lit }, ...(f.bu70_lit ? [{ key: 'bu70_j_2', done: !!f.bu70_paid }] : [])] }];
+    return [{ where: whereOf('desert'), title: t('bu70_j_title'), lines: [{ key: 'bu70_j_1', done: !!f.bu70_lit }, ...(f.bu70_lit ? [{ key: 'bu70_j_2', done: !!f.bu70_paid }] : [])] }];
   }
 }

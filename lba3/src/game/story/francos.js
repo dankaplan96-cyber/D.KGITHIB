@@ -27,6 +27,7 @@
 // fr_mottAfter, fr_gubbAfter, fr_pellaAfter, fr_tuffoAfter (each after-line said once). A dig under way is not saved.
 import * as THREE from 'three';
 import { t } from '../i18n.js';
+import { whereOf } from '../journal613.js';   // (JOURNAL-613: where each section takes place)
 import { ChapterBase } from './base.js';
 import { islePhase } from '../islandlife.js';
 import { ISLE_AT, SLOTS } from '../zislands.js';
@@ -308,7 +309,7 @@ export class Francos extends ChapterBase {
     if (f.fr_tuffo) L.push({ key: 'fr_j_tuffo', done: !!f.fr_found });
     if (f.fr_spade) L.push({ key: 'fr_j_dig', done: !!f.fr_found });
     if (f.fr_found) L.push({ key: 'fr_j_give', done: !!f.fr_given });
-    return [{ title: t('fr_j_title'), lines: L }];
+    return [{ title: t('fr_j_title'), lines: L, where: whereOf('knartas', L) }];
   }
   items() {
     const f = this.f, out = [];

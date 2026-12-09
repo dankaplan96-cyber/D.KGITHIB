@@ -25,6 +25,7 @@
 // State (new flags only; an old save has none and every story is there as for a new player): n179_bloopAsk, n179_bulb,
 //   n179_bloopDone; n179_amosNote, n179_raphKnew, n179_amosRead, n179_amosDone; n179_oldTim, n179_timName; n179_gleb.
 import { t } from '../i18n.js';
+import { whereOf } from '../journal613.js';   // (JOURNAL-613: where each section takes place)
 import { ChapterBase } from './base.js';
 import { LAST } from '../storylife.js';
 import { islePhase } from '../islandlife.js';
@@ -253,8 +254,8 @@ export class Npcs179 extends ChapterBase {
   // ================================================================ the journal and the bag
   journal() {
     const f = this.f, out = [];
-    if (f.n179_bloopAsk) out.push({ title: t('n179_j_bloop'), lines: [{ key: 'n179_j_bloop1', done: !!f.n179_bulb || !!f.n179_bloopDone }, ...(f.n179_bulb || f.n179_bloopDone ? [{ key: 'n179_j_bloop2', done: !!f.n179_bloopDone }] : [])] });
-    if (f.n179_amosNote || f.n179_amosRead) out.push({ title: t('n179_j_amos'), lines: [{ key: 'n179_j_amos1', done: !!f.n179_amosRead }, ...(f.n179_amosRead ? [{ key: 'n179_j_amos2', done: !!f.n179_amosDone }] : [])] });
+    if (f.n179_bloopAsk) out.push({ where: whereOf('citadel'), title: t('n179_j_bloop'), lines: [{ key: 'n179_j_bloop1', done: !!f.n179_bulb || !!f.n179_bloopDone }, ...(f.n179_bulb || f.n179_bloopDone ? [{ key: 'n179_j_bloop2', done: !!f.n179_bloopDone }] : [])] });
+    if (f.n179_amosNote || f.n179_amosRead) out.push({ where: whereOf('citadel'), title: t('n179_j_amos'), lines: [{ key: 'n179_j_amos1', done: !!f.n179_amosRead }, ...(f.n179_amosRead ? [{ key: 'n179_j_amos2', done: !!f.n179_amosDone }] : [])] });
     return out;
   }
   items() {
