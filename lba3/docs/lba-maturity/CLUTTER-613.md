@@ -368,7 +368,7 @@ Platform, Lhar and other homes keep `KIND.home` as before.
 | Room | Who | Now (corner pieces after `+`) | Out |
 |---|---|---|---|
 | `ih_otringal_6_m29` | the tile-setter | bed, stove, glass-block shelf (his glazed tiles), crates + log basket | chest, goods shelf, plant, dish rack |
-| `ih_otringal_3_m59` | Ulla, fruit seller | bed, stove, crates, sacks, goods shelf + log basket | chest, plant |
+| `ih_otringal_3_m59` | Ulla, fruit seller | bed, stove, chest, goods shelf, crates + log basket | plant |
 | `ih_otringal_17_m71` | the sweeper | bed, table, stove, chest + broom, log basket (a bare, tidy room) | goods shelf, plant |
 | `ih_otringal_55_m47` | a big family | bed, table, stove, dresser, the children's sleeping mat, chest + log basket | goods shelf, plant |
 | `ih_otringal_59_m60` | the horn player | bed, pot-bellied stove, drums, wardrobe, plant + candle stand | stove, chest, goods shelf, log basket |
@@ -383,13 +383,13 @@ the mesh count stands in for its draw calls; shadow passes not counted):
 | Room | Meshes before → after | Triangles before → after |
 |---|---|---|
 | `ih_otringal_6_m29` | 34 → 28 | 33 386 → 32 504 |
-| `ih_otringal_3_m59` | 33 → 31 | 40 298 → 39 194 |
+| `ih_otringal_3_m59` | 33 → 31 | 40 298 → 39 722 |
 | `ih_otringal_17_m71` | 32 → 27 | 39 840 → 31 660 |
 | `ih_otringal_55_m47` | 35 → 31 | 51 146 → 45 338 |
 | `ih_otringal_59_m60` | 32 → 24 | 40 226 → 36 574 |
 | `ih_otringal_m49_55` | 38 → 27 | 48 990 → 41 388 |
 | `ih_otringal_12_43` | 33 → 31 | 40 974 → 40 748 |
-| the seven | 237 → 199 | 294 860 → 267 406 |
+| the seven | 237 → 199 | 294 860 → 267 934 |
 
 Tried and dropped: a workbench for the tile-setter (its tool board hung 0.3 m off the wall in front of the pilasters), a
 bunk bed for the big family (1.8 m tall at the near rim, in front of the camera), a cot instead (57 848 triangles, +13 %),
@@ -415,7 +415,7 @@ Over all 74 isle, desert and Hamalayi rooms, the rule changes three rooms:
   move along the near wall, and the dish rack now finds room (meshes 26 → 32, triangles 32 664 → 32 934).
 - `ih_knartas_19_m22` (the net-mender's): the shelf stands on the back wall by the bed's foot (its edge 0.14 m past
   the foot), the stove on the left wall; the dish rack hangs above the bed and the log basket gives way. The net-mender
-  (`il_nessa`) works at her chest, which did not move. This room is 4.2 × 3.6 m: there is no wall left where the shelf is
+  (`il_nessa`) stands where she stood before. This room is 4.2 × 3.6 m: there is no wall left where the shelf is
   clear of the bed entirely.
 - `ih_hall` (the School's dormitory): the second bunk moves 0.4 m along the wall, off the bookcase's front.
 In the first two the kind's look moves with the stove (still `ihk_stove`). No other room moved, so the rule was not
@@ -441,14 +441,19 @@ side, both ways; their lines were not changed (not asked).
   74 rooms the planner builds (`ih_*`), before and after, both ways: by default only the ten rooms above differ (the seven
   Otringal homes, `ih_platform_m24_m27`, `ih_knartas_19_m22`, `ih_hall`); with `?clutter613=old` all 74 equal the base.
   Every room's looks and keeper spot are unchanged but the three kind's looks named above.
-- Stuck sweep (`tests/stuck-sweep.mjs`, `KITS=1`) of the ten rooms: VERDICT PASS, 0 trapped, 0 not out fast; 69, 116, 64,
+- Stuck sweep (`tests/stuck-sweep.mjs`, `KITS=1`) of the ten rooms (Ulla's room again after its last change: 122
+  cells, 0 trapped, 1 notch, the known one; `captures/stuck-sweep/clutter613c-ulla.json`; an earlier list with sacks on
+  her back wall made a new notch between them and the shelf, so the sacks were left out): VERDICT PASS, 0 trapped, 0 not out fast; 69, 116, 64,
   166, 218, 93, 79, 21, 45 and 150 cells; 2 notches, both there before at the same place and between the same pieces
   (the tile-setter's stove by the wall, the dock worker's bed by the table). With `?clutter613=old`: PASS, 0 trapped,
   5 notches. Reports `captures/stuck-sweep/clutter613c-rooms.json`, `clutter613c-rooms-old.json`.
-- Old saves: a hero put where a moved piece now stands (on free floor before) and stepped 2 s: in four rooms
-  (Platform's stove, the net-mender's stove, the tile-setter's shelf, the big family's dresser) he is put out of it,
-  0.59 to 0.76 m; inside the dock worker's barrels (a 0.8 m box) he stays where he is, overlapping it. In all five he then
-  walks out through the door by input. Nothing in these rooms is saved.
+- Old saves: a hero put where a moved piece now stands (on free floor before) and stepped 2 s: in five rooms
+  (Platform's stove, the net-mender's stove, the tile-setter's shelf, the big family's dresser, the dock worker's
+  barrels) he is put out of it, 0.59 to 0.82 m (the barrels 0.72 m); the drums and the children's mat are low, he stands
+  on them and walks off. In all of them he then walks out through the door by input. Nothing in these rooms is saved.
+- Residents (`story/isleslife.js`), placed in their rooms both ways: Ulla (`il_ulla`) at her goods shelf, the sweeper
+  (`il_obo`) and the net-mender (`il_nessa`) at the same spots as before. Room build time was measured but too noisy
+  under SwiftShader to show a change either way.
 - `tests/island-doors.mjs` with `ROOMS=` the nine isle rooms: 26 PASS, 1 FAIL (the keepers: their rooms are not in the
   `ROOMS=` list), the same with `?clutter613=old`.
 - `tests/hamalayi-life.mjs`: 17 PASS, 1 FAIL (Brother Tenpa `roundM 0`), the same FAIL as the base (part 2).
@@ -462,4 +467,3 @@ side, both ways; their lines were not changed (not asked).
 
 - Lhamo's and Sana's moving-day lines ("by the door") with their sets about 3 m from it: not asked.
 - The net-mender's room is too small for the shelf to stand fully clear of the bed: it stands by the bed's foot.
-- A hero dropped inside a low box (0.8 m) is not put out of it by the physics; he walks out. Engine behaviour, there before.

@@ -288,7 +288,7 @@ const BEDS = new Set(['bed', 'cot', 'bunk']);
 //  `?clutter613=old`, and no other island's home: their kind's list as before)
 const OTR_HOME = {
   ih_otringal_6_m29: { list: ['bed', 'table', 'stove', 'glassshelf', 'crates'], extra: ['logBasket'] },              // the tile-setter: glazed blocks on a shelf, crates of tiles
-  ih_otringal_3_m59: { list: ['bed', 'table', 'stove', 'crates', 'sacks', 'shelf'], extra: ['logBasket'] },          // Ulla the fruit seller: tomorrow's crates
+  ih_otringal_3_m59: { list: ['bed', 'table', 'stove', 'chest', 'shelf', 'crates'], extra: ['logBasket'] },          // Ulla the fruit seller: tomorrow's crates
   ih_otringal_17_m71: { list: ['bed', 'table', 'stove', 'chest'], extra: ['broom', 'logBasket'] },                    // the sweeper: a bare, tidy room, his broom
   ih_otringal_55_m47: { list: ['bed', 'table', 'stove', 'dresser', 'mats', 'chest'], extra: ['dishRack', 'logBasket'] },   // the big family: a dresser, the children's sleeping mat
   ih_otringal_59_m60: { list: ['bed', 'table', 'potstove', 'drums', 'wardrobe', 'plant'], extra: ['candleStand'] },    // the horn player: drums, his stage clothes
