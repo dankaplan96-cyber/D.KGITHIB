@@ -32,5 +32,17 @@
 //   rooms140.js    ihCorners(names): ORDER-140's corner pieces by name, for an Otringal home's own set
 //   hamrooms.js, story/hamlife.js   Bero's bundles at the wall: his moving-day look says "Sacks by the wall"
 //                  (ih_ham_lhar3_pack_wall)
+// Part 4 (every other chapter's state, chapters 2-16):
+//   ihomes.js      ihClear(rid, x, z): whether a person may stand there by the room's plan (its colliders are off until
+//                  Twinsen enters, so a spot chosen by physics was free everywhere)
+//   story/isleslife.js, story/hamlife.js   an indoor person's spot is clear of the room's pieces by the plan: Sister Ione
+//                  (Otringal's clinic, chapters 4-16) stood in a cot, Rudd (Under-gas, chapters 8-9) in his desk;
+//                  where the room's middle (hamlife's last resort) is in a piece, the nearest clear floor to it; other spots unchanged
+//   story/evacuation.js   chapters 8-16: the gather point's cart and bundles have a group of their own, shown near the
+//                  point (they were in the plateau's, drawn only 160 m away: an invisible cart's collider on the beach),
+//                  and the cart stands on the flat, not the beach's slope; the first farm's cart and bundle stand in the
+//                  farm's yard, off the lane and off Tobb's rest stop (he stood pushed against the cart)
+//   zislands.js    Mosquibee: the original's two thin jars by the giant flowers (pieces of a frame not drawn here), hung
+//                  0.5 and 1.0 m over the ground, one over the edge: left out
 const Q = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('clutter613'); } catch { return null; } })();
 export const CLUTTER613 = Q !== 'old';

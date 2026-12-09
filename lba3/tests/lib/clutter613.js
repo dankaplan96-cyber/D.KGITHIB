@@ -67,6 +67,20 @@
     G.doorCool = 999; G.step(0.2);
     return G.room?.id ?? 'citadel';
   };
+  // (part 4, after CL.enter: what this state shows) the recorded pieces whose group, or a group above it short of the
+  // area's own, is hidden (the story's shown/hidden pieces; a single hidden mesh inside a piece is not seen), and the
+  // area's colliders switched off. Outdoors tests/lib/placeout.js already leaves hidden meshes out (D.out.skipped).
+  CL.vis = (id) => {
+    const root = id === 'citadel' ? G.world?.root : G.rooms[id]?.group, hid = [];
+    for (const f of globalThis.__PLACE_REC?.frames || []) {
+      let inArea = false, off = false;
+      for (let p = f.kit?.group; p; p = p.parent) { if (p === root) { inArea = true; break; } if (p.visible === false) off = true; }
+      if (inArea && off) hid.push(f.i);
+    }
+    const R = id === 'citadel' ? null : G.rooms[id];
+    const colsOff = (R?.colliders || []).filter((c) => c.enabled === false).map((c) => [r3(c.x), r3(c.z)]);
+    return { hid, colsOff };
+  };
   CL.people = (id) => {
     const h = G.hero.pos, out = [];
     for (const a of G.npcs || []) {

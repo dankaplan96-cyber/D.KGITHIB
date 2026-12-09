@@ -53,7 +53,8 @@ file another agent is editing: to fix after WEDGE-613).
 | Part 2: the other rooms | 98 rooms (`ih_*` homes, `ham_hall`, `bl_*`, `wm_*`, `esmer*`, `condA/B`, `butemple`, `buhall`, `bumaze`, `obsv`, `arena`, `dome209in`) | every room seen from above, spots close where found; 5 fixed; swept |
 | Part 2: later chapters | every area at chapter 11 (`base-11-town`) and chapter 15 (`base-15`) against a new game | inventories compared; each outdoor difference pictured in Citadel; 1 fixed (a ch. 11 bale); swept |
 | Part 3: the user's answers (9.12) | the seven Otringal homes, the two shelf rooms, Bero's line | homes varied, the tall-piece rule (3 rooms change), "Sacks by the wall"; swept |
-| **Not looked at** | Principal Island (p68 and its rooms, off by default); `celtemple`, `isle_mosquibee` (not this pass's to touch); every other chapter's state; props that a state hides or shows at run time (the recorder lists what is built, not what is visible) | see "Part 2: not looked at" |
+| Part 4: every chapter's state (9.12) | every area in the 16 chapters' states (13 fixtures, 4 staged) against a new game; `celtemple`, `isle_mosquibee`; what a state hides | differences pictured; 5 fixed (Ione, Rudd, the gather point's cart, the first farm's cart, Mosquibee's jars); swept |
+| **Not looked at** | Principal Island (p68 and its rooms, off by default); the 11 fixture variants; the other isles and Ballastra outdoors beyond part 1's views | see "Part 4: not looked at" |
 <!-- /STATUS -->
 
 ## Citadel (outdoors)
@@ -471,3 +472,171 @@ side (not alone at a wall, so they keep the old line); their lines were not chan
 - Ulla's room is the least varied of the seven: crates for the plant. Her goods shelf has to stay where she works at
   it, and sacks on the free back wall made a new notch; a different piece there is the next step if wanted.
 - The net-mender's room is too small for the shelf to stand fully clear of the bed: it stands by the bed's foot.
+
+## Part 4: every other chapter's state (9.12)
+
+Asked by the coordinator for the user, 9.12: every chapter state 2-16 compared with a new game's, then `celtemple` and
+`isle_mosquibee`, then the isles and Ballastra outdoors, then what a state hides or shows. Principal Island stays out.
+Evidence: **Automated runtime only (SwiftShader)**; the pictures were judged by the agent, not a person. Same switch:
+`?clutter613=old` gives every place exactly as before. Nothing is saved and no flag is added.
+
+Note: parts 2 and 3 named states by fixture ("chapter 11" = `base-11-town`, "chapter 15" = `base-15`). Part 4 uses the
+expanded campaign's chapter numbers, as the feedback guard does: `base-11-town` is chapter 8, `base-15` chapter 16.
+
+### Tools (part 4)
+
+- `tests/clutter613.mjs` `STAGE=throttle|ballastra|balances|survey`: the expanded campaign's chapters 10-13, which have
+  no fixture, staged from `base-12` with `tests/exp-survey.mjs`'s flags, as the feedback guard does. The run stops if
+  the loaded save's `chapterKey` is not the stage. Every report now carries `state` (chapter key, chapter, room, save,
+  stage).
+- What a state hides: after entering the area, `CL.vis` (`tests/lib/clutter613.js`) lists each recorded piece whose
+  group is hidden (`hid: 1` on the piece, and on a spot holding one) and the area's colliders that are switched off
+  (`colsOff`). Outdoor merged meshes hidden in the state are counted (`counts.hiddenOut`). Limits: a single hidden mesh
+  inside a piece is not seen; about 66 hidden merged Citadel parts are shown after chapter 1 but have no builder name;
+  the farm and plateau groups are shown by distance (`evacuation.js near`), so their pieces read as hidden when
+  Twinsen enters elsewhere.
+- Chapter and fixture: 1 `base-01`, 2 `base-03`, 3 `base-05`, 4 `base-06`, 5 `base-07`, 6 `base-09`, 7 `base-10`,
+  8 `base-11` and `base-11-town`, 9 `base-12`, 10-13 `STAGE=` as above, 14 `base-13`, 15 `base-14`, 16 `base-15`.
+  `base-01` against a new game showed only animation noise (the ferry, the fishing boat, Zeelich's cistern, the snow
+  rocks' kinds): the control for the rest.
+
+### What each chapter changes (against a new game)
+
+Every area's inventory (`NOSHOTS=1`) in each state. Rooms not listed are the same as in a new game.
+
+| Chapter (state) | Areas that differ | What |
+|---|---|---|
+| 2 (`base-03`) | citadel, zeelich | the story's pieces; Zeelich's scatter |
+| 3 (`base-05`) | + asylum, zh_nara | Zeelich's scatter removed (94 pieces); the asylum's 10 pieces hidden |
+| 4 (`base-06`) | + desert, house, ih_otringal_52_m60, isle_otringal | the station's pieces, a chair in Twinsen's house, a crate on Otringal, the desert's scoreboard and Kesh stall; **Sister Ione in a cot** (to 16) |
+| 5 (`base-07`) | + buhall, butemple | the desert's story pieces moved; the two rooms record no props |
+| 6 (`base-09`) | + condA, condB, hamalayi | the Hamalayi's story pieces; the two rooms record no props |
+| 7 (`base-10`) | + ham_hall, ih_ham_lhar0-4 | the Hamalayi's winch by the cliff, the monastery hall's mats, the Lhar moving-day sets |
+| 8 (`base-11`, `-town`) | + ih_undergas_8_m39 | the evacuation (ch. 8-16): 42-54 Citadel pieces; **Rudd in his desk** (8-9); **the gather point's cart unseen, its collider on the beach**; **the first farm's cart on Tobb's rest stop** |
+| 9 (`base-12`) | the same less ham's sets | Zeelich's scatter removed again |
+| 10 (`throttle`) | | Zeelich's bench and bin pairs (SIGNS-613's) |
+| 11 (`ballastra`) | + bl_gardens | |
+| 12-13 (`balances`, `survey`) | + ballastra, bl_arches, bl_pump | the arches' market raft (stalls, crates, gangway), the gardens' steps, Ferro's boat moored with its crates |
+| 14 (`base-13`) | + terminal | the seat rows' people sitting |
+| 15-16 (`base-14`, `base-15`) | + c3deep, c3gallery | nothing new to judge |
+
+Variants not run: `base-04`, `base-07-dig`, `base-09-trip1`, `base-10-scope`, `base-11-relay`, `base-12-heard`,
+`base-12-plans`, `base-13-cit`, `base-13-desert`, `base-14-deep`, `base-14-gal`.
+
+### Fixes (part 4)
+
+Sheet `captures/clutter613d/sheet.jpg` (left `?clutter613=old`, right default, 1x; rows 1-4 in chapter 8's state, row 5 a new game;
+`tools/clutter613d-fixes.json`, `python3 tools/clutter613d-sheet.py`).
+
+| # | Where (chapters) | What | Fix (file) |
+|---|---|---|---|
+| 1 | Otringal's clinic `ih_otringal_52_m60` (4-16) | Sister Ione stood inside a cot, 0.44 m deep | an indoor person's spot is checked against the room's plan (`ihomes.js ihClear`, margin 0.1 m), not the colliders, which are off until Twinsen enters (`story/isleslife.js`) |
+| 2 | Under-gas `ih_undergas_8_m39` (8-9) | Rudd stood inside his desk, 0.56 m deep | the same; the free-floor scan uses the plan too. Where nothing is free, the last resort was the room's middle: there he shut the corner between the desk and the barrels (the sweep found Twinsen trapped behind him). It is now the clear floor (0.3 m from every piece) nearest a wall, out of the door's way, facing the room: at the desk's end by the side wall |
+| 3 | Citadel, the gather point by the lighthouse (8-16) | the cart and three bundles were in the plateau's batch, drawn only near the plateau 160 m away: never seen where they stand, while the cart's collider stood there, an invisible block on the beach's slope (-85.6, 100.1) | a group of their own, drawn within 45 m of the point; the cart on the flat east of the families (-84.5, 97.0), its shafts toward them (`story/evacuation.js`) |
+| 4 | Citadel, the first farm (8-16) | the cart stood on the lane on Tobb's rest stop (`walkrounds.js tobb_back`, -52.5, 31.0); he stood pushed against it, 1.09 m from his stop, about 14 s each round | the cart and its bundle in the farm's yard west of the house (-55.6, 27.6) (`story/evacuation.js`) |
+| 5 | Mosquibee, by the giant flowers (every chapter) | two thin orange "jars" (the original's pieces of a frame whose other parts are not drawn here) hung 0.5 and 1.0 m over the ground, one over the island's edge: more than 1.2 m over the lowest ground under them, so PLACE-2's seating left them where they were. Close and level views: `captures/clutter613d/sheet.jpg` row 5, `captures/clutter613d/mosquibee-jars-side.jpg` (each from four sides, the second row the 1.0 m one) | left out (`zislands.js`, the CLUTTER-613 table of the original's objects). Over all nine isles' inventories these were the only floating original objects (the others the judge lists are door signs on walls) |
+
+`story/hamlife.js` takes the same check: its last resort, the room's middle, moves to the nearest clear floor only where
+the middle is in a piece. In chapter 8's state no Hamalayi spot moved. Only Ione's and Rudd's spots changed among the
+17 indoor people (probe, both ways). A first version with a 0.3 m margin on every spot also moved three people whose
+spots were clear (the net-mender, Sana, Dorje): narrowed to 0.1 m (a spot in a piece), they stay where they were.
+
+### Kept (pictured, not changed)
+
+`captures/clutter613d/taste-a.jpg` (Citadel and Zeelich, chapters 2-16), `taste-b.jpg` (chapters 4-7),
+`taste-c.jpg` (Ballastra, chapters 12-13). Each row: the play camera and a nearer look.
+
+- Ch. 8: the depot's sacks cart by the Weather Wizard's tent: on flat ground, clear of the sign. Keep.
+- Ch. 8: the second farm's cart "floats": the judge read the load's height. Keep.
+- Ch. 2-16: the pump kiosk at its door; ch. 8+: a crate on the square by the stall. Keep.
+- Ch. 10-13: Zeelich's bench with its bin beside it: SIGNS-613's pair. Keep.
+- Ch. 4+: the station's pieces, a chair in Twinsen's house, a crate on Otringal used as a seat, the desert's
+  scoreboard and Kesh stall. Keep.
+- Ch. 7+: the Hamalayi's cable winch by the cliff, the monastery hall's mats, the Lhar moving-day sets (Lhamo's
+  "inside a sack pile" is a hidden piece: the judge's person rule does not skip hidden pieces). Keep.
+- Ch. 12-13: the arches' two lanterns "on the walkway" (they hang on the house walls), the market raft, the gardens'
+  steps. Keep.
+- Ch. 12-13: Ferro's boat moored with its crates (3014.2, -3021.5), stacked on its deck by the quay. Keep. (The first
+  picture had Twinsen in the water; taken again from the quay, `taste-c.jpg` row 114.)
+- Ch. 14: the terminal's seat rows with people sitting. Keep.
+
+### Taste questions (part 4)
+
+Placements this pass chose where several would do. Pictures: `captures/clutter613d/sheet.jpg` rows 1-4.
+- **Ask 1**: Sister Ione now stands on the free floor 3.6 m from the cot she stood in, working with her hands (the
+  room's plan gives her no free spot at a piece). Should she stand at a cot's side instead (tending)?
+- **Ask 2**: Rudd stands at his desk's end by the side wall, facing the room, the desk's chair beside him. Should he
+  stand at the gauges instead?
+- **Ask 3**: the gather point's cart east of where the families wait, its shafts toward them; the first farm's cart in
+  the yard west of the house. Other places would do in both.
+
+### Listed, not moved
+
+- Ch. 8-16: a segment of the evacuation fence ring round the well runs through the square's north-west lamp post
+  (-46.85, -1.2). The ring is the story's barrier (OREN's gate is one of its segments; WEDGE-613 closes its slots), not
+  this pass's to move. Pictured (`taste-a.jpg`, row 105).
+- Ch. 8-16: the first farm's bales on the lane's edge have no collider, as before.
+
+### `celtemple` and `isle_mosquibee` (new game; no chapter state changes them)
+
+Pictures: `captures/clutter613d/celtemple-above.jpg`, `captures/clutter613d/mosquibee-spots.jpg` (from above with the
+spots numbered, then each spot: the play camera and a nearer look; these show the jars before the fix).
+
+- `celtemple`: 14 props, no finding; seen from above: the pads, the altar and the lamps stand clear. Nothing to fix.
+- `isle_mosquibee`: 284 props, 21 findings in 9 spots, every spot seen close. Fixed: the two floating jars (fix 5).
+  Kept: the crates by the hives and the honey stall in twos and stacks (#1-#4, sets as drawn on the other isles), the
+  honey stall's two jar sets (#9), the two door signs "floating" (#7, #8: signs on the tower doors, 0.56 m up, as
+  Otringal's).
+
+### Checks (part 4)
+
+- Stuck sweep (`tests/stuck-sweep.mjs`, `KITS=1`, chapter 8's state `base-11-town`; reports
+  `captures/stuck-sweep/clutter613d-*.json`): the gather point (`AT=-87.5,94.5 MAXR=10`) 833 cells; the first farm's
+  yard (`AT=-57.9,27.6`) 1005 cells; the lane where the cart stood (`AT=-52.6,30.9 MAXR=6`) 341 cells; all three
+  VERDICT PASS, 0 trapped, 0 not out fast, 0 notches. The clinic and Under-gas: PASS, 0 trapped, 221 and 32 cells,
+  1 notch in the clinic, the same with `?clutter613=old` (there before). The first try at Rudd's spot (the room's
+  middle) failed here: 1 trapped behind him; the wall spot passes. Mosquibee whole (new game): 9995 cells, 0 trapped,
+  0 notches, both ways. (A first gather and farm run started inside the moved carts and swept 0 cells: rerun from
+  free ground beside them.)
+- Indoor people (probe, chapter 8's state, 60 s of their round): Ione and Rudd in no piece (before: 0.44 and 0.56 m
+  deep in the cot and the desk). Spots of all 17 indoor people, both ways: only those two differ.
+  With Rudd home, each of Under-gas's two looks still gives its own prompt at its spot (Rudd 1.04 and 2.22 m off).
+- The moved carts (probe, chapter 8's state): their colliders stand at the new places, none at the old. A hero put
+  inside each (an old save standing there) is pushed out 1.1 and 1.4 m in 2 s and walks off by input (6.6 and 8.8 m in
+  2 s). Over 300 s no person outdoors comes within 2.5 m of either cart.
+- Tobb (probe, chapter 16's state `base-15`, 600 s): he now reaches his rest stop, 0.34 m from it (before: 1.09 m,
+  held against the cart, about 14 s each round). The old cart's collider at the gather point's slope is gone.
+- Inventories: Mosquibee, Knartas and the Lift Dock (new game): by default only Mosquibee's two jars are gone; with
+  `?clutter613=old` Mosquibee equals the base (Knartas and the Lift Dock show part 1's own two moves undone, as
+  expected). Chapter 8's (`base-11-town`: Citadel, the clinic, Under-gas, the Lhar homes, the hall), against the
+  inventory taken before part 4: with `?clutter613=old` only parts 1-2's own pieces differ (the pots, the broom and
+  bucket, the bottle crate, the churns, the fruit crates, the bale), every evacuation piece as before; by default only
+  the first farm's cart and bundle (moved) and the gather point's cart and bundles differ. The latter are now drawn only
+  within 45 m of the point, so the recorder, entering at the well, counts them among the hidden; their collider stands at
+  the new place (the cart probe below). The fishing boat is animation noise.
+- Suites: `tests/mosq812.mjs` PASS (8). `tests/island-doors.mjs` with `ROOMS=` the clinic and Under-gas: 18 PASS,
+  2 FAIL (the Knartas walk had nothing to walk, the keepers' rooms were not built: the `ROOMS=` limit, as in part 2),
+  the same with every CLUTTER-613 change off. `tests/hamalayi-life.mjs`: 17 PASS, 1 FAIL (Brother Tenpa `roundM`, the
+  base's). Zeelich's four new spots in chapters 11-13 are all bench and bin pairs (SIGNS-613's).
+  `tests/chapter8.mjs` (the evacuation): 3 PASS, 15 FAIL, stopping at "home: Zoé gives the plan" (the room is
+  entered, the plan's flag is not set), before any changed place; exactly the same 3 and 15 with every CLUTTER-613
+  change off (the flag forced false for that run and put back), so it is the suite's, not this pass's. It is not in
+  `KNOWN-FAILING.md`: reported to the coordinator. So chapter 8's story past "home" (the farms, the gather board) is
+  not walked by that suite with the moved carts; see the guard run below.
+- The feedback guard (GUARD-319) on chapters 8 and 16 only (`CHAPTERS=8,16`, the evacuation's first and last;
+  not the full guard): VERDICT PASS, 19 passed, 0 failed (ch. 8's STUCK 772 cells over 2 patches, 0 trapped). Its
+  checks are its fixed spots, so this still does not walk the farms run or the gather board as a story.
+- Old saves: nothing moved holds saved state (the carts and bundles are evacuation dressing; the people's spots are
+  chosen at build; the jars are dressing). An old save loads into either world.
+- No new text. `dialogue-check` not needed. The full feedback guard (GUARD-319) not run, on the user's rule; chapters 8 and 16 only, above.
+
+### Part 4: not looked at
+
+- The fixture variants (`base-04`, `base-07-dig`, `base-09-trip1`, `base-10-scope`, `base-11-relay`, `base-12-heard`,
+  `base-12-plans`, `base-13-cit`, `base-13-desert`, `base-14-deep`, `base-14-gal`): not run.
+- The isles other than Mosquibee and Ballastra outdoors: still part 1's "partly looked at" (spot lists and some views);
+  their chapter differences were compared (none on the isles but a crate on Otringal) but no new views were taken.
+- About 66 hidden merged Citadel parts shown after chapter 1 have no builder name; the farm and plateau pieces are
+  shown by distance, so their inventories depend on where Twinsen enters.
+- Lhamo's and Sana's moving-day lines (part 3) and the evacuation fence through the lamp post: listed, not changed.
+- Principal Island: out of scope.
