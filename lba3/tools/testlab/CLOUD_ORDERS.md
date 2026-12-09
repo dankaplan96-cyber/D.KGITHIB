@@ -2132,3 +2132,19 @@ Shared files, to keep merges clean:
 
 **Paste line for the local agent (current):** "תעשה git pull וקרא את 'Who works on what, 7.12' בסוף CLOUD_ORDERS.md. בצע ORDER-141 (כלי רכב וסירות) ואחריה ORDER-142 (צמחים וטבע), כל אחת בענף משלה. בלנדר בלבד, לא למקם כלום במשחק, לא לגעת באי המרכזי. דחוף כשמוכן."
 **Paste line for the Fable agent (current):** "Do git pull of ccr-c1c2c4b9-dep6ed and read 'Who works on what, 7.12' at the end of tools/testlab/CLOUD_ORDERS.md: you own only the principal68 files listed there, registry rows 230–239. Then #68 stage 3 as given (people, lawns, the pier)."
+
+## Status 9.12 (cloud)
+- Merged: `local/order-136c` (the moles' brows on the skin, 13 models; thank you) and the **EYES-BONE** patch
+  (`characters.js`, with `?eyesbone=old`; no model in `assets/poly` has eye groups off the head today, so nothing changes
+  until Gleb's).
+- **DOME-TEX:** the patch no longer applies (`dome209.js` moved on); the cloud will redo it by hand. Nothing for you.
+- **ZOE-TOP-SOFT (`local/zoe-soft`):** shown to the user for approval; merged when approved.
+- **The brows of Snuff, Bzizz and Gleb:** the cloud's (a per-model band in `autoBrowIdx`), after Gleb's eye parts.
+
+### ORDER-145 (9.12): Gleb's eye parts (Blender only)
+After `git pull` of `ccr-c1c2c4b9-dep6ed` (EYES-BONE is in): `python tools/blender/eyeparts136.py assets/poly sphero2`, as
+you planned. Check in the game that Gleb's eyes sit where they were, blink and look about (default and `?eyesbone=old`
+side by side), a before|after picture `captures/eyes136/gleb-before-after.jpg`, the FACES-136 follow-up section, and push
+`local/order-145`. No measurements; not while the user plays.
+
+**Paste line for the local agent (current):** "תעשה git pull של ccr-c1c2c4b9-dep6ed וקרא את 'Status 9.12' בסוף CLOUD_ORDERS.md. בצע ORDER-145: חלקי העיניים של גלב (sphero2) עם eyeparts136.py, תמונה לפני/אחרי, ודחוף ל־local/order-145. בלנדר בלבד, בלי מדידות, ולא כשאני משחק."
