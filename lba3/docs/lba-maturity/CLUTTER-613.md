@@ -560,6 +560,16 @@ spots were clear (the net-mender, Sana, Dorje): narrowed to 0.1 m (a spot in a p
   picture had Twinsen in the water; taken again from the quay, `taste-c.jpg` row 114.)
 - Ch. 14: the terminal's seat rows with people sitting. Keep.
 
+### Taste questions (part 4)
+
+Placements this pass chose where several would do. Pictures: `captures/clutter613d/sheet.jpg` rows 1-4.
+- **Ask 1**: Sister Ione now stands on the free floor 3.6 m from the cot she stood in, working with her hands (the
+  room's plan gives her no free spot at a piece). Should she stand at a cot's side instead (tending)?
+- **Ask 2**: Rudd stands at his desk's end by the side wall, facing the room, the desk's chair beside him. Should he
+  stand at the gauges instead?
+- **Ask 3**: the gather point's cart east of where the families wait, its shafts toward them; the first farm's cart in
+  the yard west of the house. Other places would do in both.
+
 ### Listed, not moved
 
 - Ch. 8-16: a segment of the evacuation fence ring round the well runs through the square's north-west lamp post
@@ -590,6 +600,10 @@ spots numbered, then each spot: the play camera and a nearer look; these show th
   free ground beside them.)
 - Indoor people (probe, chapter 8's state, 60 s of their round): Ione and Rudd in no piece (before: 0.44 and 0.56 m
   deep in the cot and the desk). Spots of all 17 indoor people, both ways: only those two differ.
+  With Rudd home, each of Under-gas's two looks still gives its own prompt at its spot (Rudd 1.04 and 2.22 m off).
+- The moved carts (probe, chapter 8's state): their colliders stand at the new places, none at the old. A hero put
+  inside each (an old save standing there) is pushed out 1.1 and 1.4 m in 2 s and walks off by input (6.6 and 8.8 m in
+  2 s). Over 300 s no person outdoors comes within 2.5 m of either cart.
 - Tobb (probe, chapter 16's state `base-15`, 600 s): he now reaches his rest stop, 0.34 m from it (before: 1.09 m,
   held against the cart, about 14 s each round). The old cart's collider at the gather point's slope is gone.
 - Inventories: Mosquibee, Knartas and the Lift Dock (new game): by default only Mosquibee's two jars are gone; with
@@ -599,16 +613,22 @@ spots numbered, then each spot: the play camera and a nearer look; these show th
   bucket, the bottle crate, the churns, the fruit crates, the bale), every evacuation piece as before; by default only
   the first farm's cart and bundle (moved) and the gather point's cart and bundles differ. The latter are now drawn only
   within 45 m of the point, so the recorder, entering at the well, counts them among the hidden; their collider stands at
-  the new place (the Tobb probe). The fishing boat is animation noise.
+  the new place (the cart probe below). The fishing boat is animation noise.
 - Suites: `tests/mosq812.mjs` PASS (8). `tests/island-doors.mjs` with `ROOMS=` the clinic and Under-gas: 18 PASS,
   2 FAIL (the Knartas walk had nothing to walk, the keepers' rooms were not built: the `ROOMS=` limit, as in part 2),
   the same with every CLUTTER-613 change off. `tests/hamalayi-life.mjs`: 17 PASS, 1 FAIL (Brother Tenpa `roundM`, the
-  base's). `tests/chapter8.mjs` (the evacuation): 3 PASS, 15 FAIL, stopping at "home: Zoé gives the plan" (the room is
+  base's). Zeelich's four new spots in chapters 11-13 are all bench and bin pairs (SIGNS-613's).
+  `tests/chapter8.mjs` (the evacuation): 3 PASS, 15 FAIL, stopping at "home: Zoé gives the plan" (the room is
   entered, the plan's flag is not set), before any changed place; exactly the same 3 and 15 with every CLUTTER-613
-  change off (the flag forced false for that run and put back), so it is the suite's, not this pass's.
+  change off (the flag forced false for that run and put back), so it is the suite's, not this pass's. It is not in
+  `KNOWN-FAILING.md`: reported to the coordinator. So chapter 8's story past "home" (the farms, the gather board) is
+  not walked by that suite with the moved carts; see the guard run below.
+- The feedback guard (GUARD-319) on chapters 8 and 16 only (`CHAPTERS=8,16`, the evacuation's first and last;
+  not the full guard): VERDICT PASS, 19 passed, 0 failed (ch. 8's STUCK 772 cells over 2 patches, 0 trapped). Its
+  checks are its fixed spots, so this still does not walk the farms run or the gather board as a story.
 - Old saves: nothing moved holds saved state (the carts and bundles are evacuation dressing; the people's spots are
   chosen at build; the jars are dressing). An old save loads into either world.
-- No new text. `dialogue-check` not needed. The full feedback guard (GUARD-319) not run, on the user's rule.
+- No new text. `dialogue-check` not needed. The full feedback guard (GUARD-319) not run, on the user's rule; chapters 8 and 16 only, above.
 
 ### Part 4: not looked at
 
