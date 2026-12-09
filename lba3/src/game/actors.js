@@ -134,6 +134,23 @@ export function contactRadius(char, scale = 1) {
   const L = LOOKS[char];
   return +((L?.radius ?? RACE_R[L?.race] ?? 0.45) * scale).toFixed(3);
 }
+// NOSE-613 (tester Peto, 9.12: "the nose clips through Twinsen's body", Bzizz at the Zeelich depot): a Mosquibee's
+// proboscis reaches 0.99 m (× scale) in front of its centre, past its 0.45 m belly, and a person near him turns to
+// face him (NPC.update), so in a talk the straw went through his chest. In front of such a race (within FRONT_A of its
+// facing) he is kept REACH further off, and a talk that opens with him inside it eases him back (Game: the dialog
+// state). The sides and back stay as they were. `?nose613=old`: as before.
+export const NOSE613 = typeof location === 'undefined' || !/[?&]nose613=old\b/.test(location.search);
+const RACE_REACH = { bee: 0.38 };
+const FRONT_A0 = Math.cos(0.9), FRONT_A1 = Math.cos(0.35);
+export function frontReach(n, x, z) {
+  if (!NOSE613) return 0;
+  const L = LOOKS[n?.def?.char], r = RACE_REACH[L?.race];
+  if (!r || n.angle == null) return 0;
+  const dx = x - n.pos.x, dz = z - n.pos.z, d = Math.hypot(dx, dz) || 1;
+  const c = (Math.sin(n.angle) * dx + Math.cos(n.angle) * dz) / d;
+  const k = clamp((c - FRONT_A0) / (FRONT_A1 - FRONT_A0), 0, 1);
+  return r * (n.rig?.root?.scale?.x || 1) * k * k * (3 - 2 * k);
+}
 const EASE = 1.2;          // m/s: out of an overlap he did not walk into (a scene put him there, or they stepped into him)
 const PRESS_PASS = 1.2;    // s: pressing on a story person in a gap too narrow to go round before he squeezes past
 const _bodies = [], _bodyPool = [];
@@ -662,7 +679,7 @@ export class Hero extends Actor {
     for (const n of g.npcs || []) {
       if (!n.present || n.controlled || n.away || !n.rig.root.visible) continue;
       if (!near(n.pos.x, n.pos.z, n.pos.y)) continue;
-      put(n.pos.x, n.pos.z, n.bodyR ?? n.radius, n, n.ambient ? 'resident' : 'story');
+      put(n.pos.x, n.pos.z, (n.bodyR ?? n.radius) + frontReach(n, p.x, p.z), n, n.ambient ? 'resident' : 'story');   // (NOSE-613: a Mosquibee's straw in front)
     }
     for (const list of [g.world?.dogs, g.regions?.built?.('zeelich')?.dogs]) for (const d of list || []) {
       if (d.root && !d.root.visible) continue;

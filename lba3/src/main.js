@@ -80,7 +80,7 @@ import { ZEELICH } from './game/zeelich.js';
 import { updateKitLod, enableBatching, LOD_BATCHES, KIT_LOD } from './game/kit.js';
 import { ShadowCache } from './engine/shadowcache.js';
 import { Power } from './engine/power.js';
-import { Hero, NPC, MagicBall, Bolts, Pickups, Particles, BEHAVIOURS, HERO_LOOK, PICK_TYPES } from './game/actors.js';
+import { Hero, NPC, MagicBall, Bolts, Pickups, Particles, BEHAVIOURS, HERO_LOOK, PICK_TYPES, frontReach } from './game/actors.js';
 import { Targeting, CombatDirector, WEAPONS, SWAP_HOLD } from './game/combat.js';
 import { Weapons, freshArms } from './game/weapons.js';
 import { Wind } from './game/spells613.js';   // (SPELLS-613: the wind gust)
@@ -4297,6 +4297,15 @@ class Game {
           // Twinsen gestures when he speaks and turns to whoever else is talking
           const h = this.hero, sp = this.speaker;
           if (sp && sp !== h && sp.pos && h.distTo(sp) < 6) h.angle = dampAngle(h.angle, h.angleTo(sp), 5, dt);
+          // (NOSE-613: a Mosquibee turned to him with him inside its straw's reach: he eases back out of it, never off a ledge)
+          for (const n of this.talkers || []) {
+            const fr = n.pos ? frontReach(n, h.pos.x, h.pos.z) : 0;
+            if (!fr) continue;
+            const dx = h.pos.x - n.pos.x, dz = h.pos.z - n.pos.z, d = Math.hypot(dx, dz) || 1, need = h.radius + (n.bodyR ?? n.radius) + fr;
+            if (d >= need - 0.01) continue;
+            const k = Math.min(need - d, 1.2 * dt), x = h.pos.x + (dx / d) * k, z = h.pos.z + (dz / d) * k;
+            if (!this.physics.blockedAt(x, z, h.pos.y, h.radius * 0.5) && Math.abs(this.physics.groundAt(x, z, h.pos.y + 0.3) - h.pos.y) < 0.3) this.physics.move(h, (dx / d) * k, (dz / d) * k);
+          }
           h.syncSword(); this.weapons?.updateHeld(); h.rig.play(sp === h ? 'talk' : sp ? 'listen' : 'idle'); h.rig.update(dt, 0); h.sync();
         }
         for (const n of this.npcs) n.update(dt);
