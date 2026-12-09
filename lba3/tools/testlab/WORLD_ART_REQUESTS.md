@@ -7677,3 +7677,37 @@ cinematic), the camera stands low by the hazard-striped platform. A green leg wi
 half, seen through a cyan see-through column, and Twinsen is nowhere in the frame. I could not tell which cutscene
 from the photo; the yard and the bore point to chapter 1. "Again" means the user has seen this before. Please
 find the shot and keep Twinsen in it.
+
+## 9.12 (local agent): ORDER-145 and ORDER-146 done; EYE-NRM, a request
+**ORDER-145, Gleb's eye parts, pushed on `local/order-145` (`8ab405d0c`).**
+- `eyeparts136.py assets/poly sphero2`: his two blue eyes and their pupils (248 triangles each) are now eye parts on his
+  torso bone. Same triangles, colours and places; 5,072 triangles in all, as before.
+- In the game (made fresh in the Citadel square) the eyes sit where they were, and he blinks and looks left, right and up.
+  With `?eyesbone=old` they drop 0.66 m into him.
+- Picture: `captures/eyes136/gleb-before-after.jpg`. FACES-136 has a "9.12" section.
+
+**EYE-NRM, a request: `tools/testlab/requests/EYE-NRM.patch` (`characters.js`, yours; `git apply --check` passes on
+today's head).**
+- The game builds an eye part's normals per triangle (`computeVertexNormals` on unindexed triangles). Gleb's eyes are 0.25 m
+  across, so their facets show where the body drew them smooth (row 2 of the picture).
+- `eyeparts136.py` now keeps the model's own normals in each eye part (`nrm`; Gleb's have them, Snuff's and Bzizz's do not).
+- The patch uses them when they are there: two lines and `?eyenrm=old`. With it his eyes are smooth again (row 3).
+
+**ORDER-146, the main island's own pieces, pushed on `local/order-146` (`3c848a5bb`).**
+- `assets/poly/kit146.json`: 36 pieces, 11,497 triangles, each under 600. It is read as kit126.json is
+  (`makeKit('assets/poly/kit146.json', 'kit146')`, `kitreview.html?kit=kit146`).
+- The groups:
+  - market: two stalls with a striped awning; fish crates, bread and flower baskets ×3;
+  - water: the green's fountain and a drinking well;
+  - street: a three-armed signpost, a notice board, the island's own lamp-post;
+  - carts: a flower cart and a hand cart, each with its wheels as a separate piece; a bench with a back;
+  - walls: a dry-stone wall ×3 and a corner, the garden gate's posts and its leaf;
+  - paving: 2 m tiles of flagstones ×3, their kerb ×3 and cobbles ×3, which tile without seams.
+- The spots, the joining rules and the triangle table are in `docs/lba-maturity/KIT-146.md`. Pictures:
+  `captures/kit146/sheet.jpg` (each group three-quarter and front beside Twinsen) and `sets.jpg` (the pieces put together).
+- Nothing placed.
+- **The user, 9.12, while this was being built: "you can take things from Citadel too, not everything has to be from
+  scratch".** These pieces are new because the order asks for the island's own look. When you place them, mixing in
+  Citadel's existing crates, barrels and sacks (`props117`, `kit122`) is fine with the user.
+
+**Next: the measurements 107, 100, 116 and `?perf613run`.** They run only when the user is not playing on this computer.
