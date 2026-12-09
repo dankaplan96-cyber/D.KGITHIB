@@ -4797,7 +4797,25 @@ const ROOMS140 = !/[?&]rooms140=old\b/.test(location.search);
 const EXIT613 = !/[?&]exit613=old\b/.test(location.search);
 const EDGES613 = !/[?&]edges613=old\b/.test(location.search);   // (EDGES-613: an integrated GPU's edges in the output pass, not MSAA)
 const COPY613 = !/[?&]copy613=old\b/.test(location.search);   // (the results' Copy where the clipboard API is denied: itch's frame)
-Promise.all([noBake ? Promise.resolve(false) : loadBake(window.LBA_BAKE_URL || 'assets/bake.bin').catch(() => false).then((ok) => ok || loadBake('assets/bake.wasm').catch(() => false)), preloadCharacters(), preloadLba1Rooms(), preloadIslands(), ROOMS140 ? import('./game/rooms140.js').then((m) => m.useRooms140()).catch(() => null) : null]).then(() => { loadBar(0.22); return splashDone; }).then(async () => { if (SPLASH_MS) await new Promise((r) => setTimeout(r, 1200)); loadingStep('Building Citadel…'); loadBar(0.25); await nextPaint(); if (FAIL_AT === 'game') throw Object.assign(new Error('forced by ?failstart=game'), { stage: 'game' }); window.game = CTX512 ? await newGame() : new Game(); arm613(() => window.game, (text) => { const G = window.game; document.getElementById('bench-out').value = text; G.showScreen('benchres'); G.setState('pause'); }); }).catch((e) => startupFailed(e, e?.stage || 'game'));
+// LOAD-613 (the user on a phone hotspot, 9.12): the loading pictures after the first (index.html held them back, their
+// slides showing the first picture) are asked for once the start's own downloads are in; each takes its slide when it
+// has loaded and is faded out (never mid-show), so a slide never goes blank or pops. `?load613=old`: all five asked
+// for with the page, as before.
+const LOAD613DL = typeof location === 'undefined' || !/[?&]load613=old\b/.test(location.search);
+const slides613 = () => {
+  if (!LOAD613DL) return;
+  for (const s of document.querySelectorAll('#load-art .sl[data-bg613]')) {
+    const bg = s.getAttribute('data-bg613'), url = /url\(["']?([^"')]+)["']?\)/.exec(bg)?.[1];
+    s.removeAttribute('data-bg613');
+    if (!url) continue;
+    const swap = () => { if (+getComputedStyle(s).opacity > 0.05 && !document.querySelector('#loading.hidden')) setTimeout(swap, 250); else s.style.backgroundImage = bg; };
+    const im = new Image(); im.onload = swap; im.src = url;
+  }
+};
+// LOAD-613: the itch build ships the geometry bake also reordered to download smaller (engine/bakepack.js) and names it
+// in window.LBA_BAKE_PACK; it is tried first, bake.bin after it if it fails. `?load613=old`: bake.bin only, as before.
+const BAKE_PACK = LOAD613DL && typeof window !== 'undefined' ? window.LBA_BAKE_PACK || null : null;
+Promise.all([noBake ? Promise.resolve(false) : (BAKE_PACK ? loadBake(BAKE_PACK).catch(() => false) : Promise.resolve(false)).then((ok) => ok || loadBake(window.LBA_BAKE_URL || 'assets/bake.bin')).catch(() => false).then((ok) => ok || loadBake('assets/bake.wasm').catch(() => false)), preloadCharacters(), preloadLba1Rooms(), preloadIslands(), ROOMS140 ? import('./game/rooms140.js').then((m) => m.useRooms140()).catch(() => null) : null]).then(() => { loadBar(0.22); slides613(); return splashDone; }).then(async () => { if (SPLASH_MS) await new Promise((r) => setTimeout(r, 1200)); loadingStep('Building Citadel…'); loadBar(0.25); await nextPaint(); if (FAIL_AT === 'game') throw Object.assign(new Error('forced by ?failstart=game'), { stage: 'game' }); window.game = CTX512 ? await newGame() : new Game(); arm613(() => window.game, (text) => { const G = window.game; document.getElementById('bench-out').value = text; G.showScreen('benchres'); G.setState('pause'); }); }).catch((e) => startupFailed(e, e?.stage || 'game'));
 
 // the mouse pointer (the user: "a mouse appears in the game and doesn't go away"): hidden while playing with the
 // keys or a pad, or after it rests 2.5 s; any mouse move brings it straight back (menus, aiming the ball)

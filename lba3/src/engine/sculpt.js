@@ -7,6 +7,7 @@
 // This gives sculpted, connected bodies (necks that flow into shoulders,
 // cheeks, chins, a tunic with a thick hem) instead of visible primitives.
 import * as THREE from 'three';
+import { unpackBake } from './bakepack.js';   // (LOAD-613: the itch build's reordered bake, assets/bake.pack)
 
 const V = (a) => new THREE.Vector3(a[0], a[1], a[2]);
 
@@ -310,7 +311,7 @@ function stamp(def, fp) { pendingStamp.set(def.key, fp); }
 export async function loadBake(url) {
   const res = await fetch(url);
   if (!res.ok) return false;
-  const buf = await res.arrayBuffer();
+  const got = await res.arrayBuffer(), buf = unpackBake(got) || got;   // (LOAD-613: a pack is given back as bake.bin's bytes)
   const hl = new DataView(buf).getUint32(0, true);
   const head = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, hl)));
   const base = 4 + hl;

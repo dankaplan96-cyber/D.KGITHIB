@@ -1,0 +1,1151 @@
+{
+ "_about": {
+  "task": "LOAD-613: bytes and requests before the title and before play, itch.io build",
+  "before": "v234 integration head 41853f98f, node tools/itch-build.mjs",
+  "after": "this commit, node tools/itch-build.mjs",
+  "tool": "tools/load613/measure.mjs against tools/load613/itch-serve.mjs (unzipped build), Chromium + SwiftShader, 1280x720, no webdriver flag (the logo and loading screen run), fresh profile each run",
+  "units": "bytes on the wire (CDP encodedDataLength, gzip as the emulated CDN sends it); tBuild = s from navigation to the loading screen saying \"Building…\" (every download the start waits for is in; includes the logo pause of 1.2 s); tTitle = s to the title (SwiftShader build: CPU-bound, machine shared, not comparable between runs); groups[].title/play/after = bytes requested before the title / until play / in the next seconds",
+  "cdn": "INFERRED: itch.io served other games' .js/.json/.html/.wasm/.pck gzipped and .unityweb as stored (probed 9.12.2026); this server gzips everything but mp3/ogg/jpg/png/woff2 with Node zlib level 6",
+  "evidence": "automated runtime only (SwiftShader)"
+ },
+ "before (v234 itch build), New Game, 4 Mbit/s, run 1": {
+  "throttle": "4 Mbit/s, 100 ms",
+  "tBuild": 43.7,
+  "tTitle": 113.328,
+  "tPlayFromClick": 25.816,
+  "state": {
+   "state": "cinematic",
+   "room": "house",
+   "chapter": "well"
+  },
+  "errors": [],
+  "bytesTitle": 26107506,
+  "reqTitle": 136,
+  "bytesPlay": 33482880,
+  "reqPlay": 167,
+  "groups": {
+   "page, style, font css, place layouts (lba1, lba2 isles), build stamp": {
+    "need": "waits",
+    "title": 85801,
+    "play": 0,
+    "after": 0,
+    "req": 13
+   },
+   "title music + music manifest": {
+    "need": "title (not waited for)",
+    "title": 1432469,
+    "play": 0,
+    "after": 0,
+    "req": 2
+   },
+   "code: src/main.js (the bundle)": {
+    "need": "waits",
+    "title": 4314594,
+    "play": 0,
+    "after": 0,
+    "req": 1
+   },
+   "loading pictures ui-load109-*.jpg": {
+    "need": "loading screen only",
+    "title": 1235148,
+    "play": 0,
+    "after": 0,
+    "req": 5
+   },
+   "three.js (vendor/)": {
+    "need": "waits",
+    "title": 198110,
+    "play": 0,
+    "after": 0,
+    "req": 12
+   },
+   "character models assets/poly/*.json": {
+    "need": "waits",
+    "title": 6173040,
+    "play": 0,
+    "after": 21458,
+    "req": 99
+   },
+   "geometry bake (bake.bin / bake.pack)": {
+    "need": "waits",
+    "title": 7261917,
+    "play": 0,
+    "after": 0,
+    "req": 1
+   },
+   "dubbed voices: manifest": {
+    "need": "play (prefetched on the title)",
+    "title": 851719,
+    "play": 0,
+    "after": 0,
+    "req": 1
+   },
+   "dubbed voices: packs": {
+    "need": "play (prefetched on the title)",
+    "title": 4437120,
+    "play": 0,
+    "after": 0,
+    "req": 3
+   },
+   "Expressive voice banks assets/voice2": {
+    "need": "play",
+    "title": 117588,
+    "play": 4147986,
+    "after": 177949,
+    "req": 30
+   },
+   "other music": {
+    "need": "play",
+    "title": 0,
+    "play": 3227388,
+    "after": 0,
+    "req": 2
+   }
+  }
+ },
+ "before, New Game, 4 Mbit/s, run 2": {
+  "throttle": "4 Mbit/s, 100 ms",
+  "tBuild": 43.6,
+  "tTitle": 85.053,
+  "tPlayFromClick": 21.284,
+  "state": {
+   "state": "cinematic",
+   "room": "house",
+   "chapter": "well"
+  },
+  "errors": [],
+  "bytesTitle": 26107506,
+  "reqTitle": 136,
+  "bytesPlay": 33386896,
+  "reqPlay": 166,
+  "groups": {
+   "page, style, font css, place layouts (lba1, lba2 isles), build stamp": {
+    "need": "waits",
+    "title": 85801,
+    "play": 0,
+    "after": 0,
+    "req": 13
+   },
+   "title music + music manifest": {
+    "need": "title (not waited for)",
+    "title": 1432469,
+    "play": 0,
+    "after": 0,
+    "req": 2
+   },
+   "code: src/main.js (the bundle)": {
+    "need": "waits",
+    "title": 4314594,
+    "play": 0,
+    "after": 0,
+    "req": 1
+   },
+   "loading pictures ui-load109-*.jpg": {
+    "need": "loading screen only",
+    "title": 1235148,
+    "play": 0,
+    "after": 0,
+    "req": 5
+   },
+   "three.js (vendor/)": {
+    "need": "waits",
+    "title": 198110,
+    "play": 0,
+    "after": 0,
+    "req": 12
+   },
+   "character models assets/poly/*.json": {
+    "need": "waits",
+    "title": 6173040,
+    "play": 0,
+    "after": 21458,
+    "req": 99
+   },
+   "geometry bake (bake.bin / bake.pack)": {
+    "need": "waits",
+    "title": 7261917,
+    "play": 0,
+    "after": 0,
+    "req": 1
+   },
+   "dubbed voices: manifest": {
+    "need": "play (prefetched on the title)",
+    "title": 851719,
+    "play": 0,
+    "after": 0,
+    "req": 1
+   },
+   "dubbed voices: packs": {
+    "need": "play (prefetched on the title)",
+    "title": 4437120,
+    "play": 0,
+    "after": 0,
+    "req": 3
+   },
+   "Expressive voice banks assets/voice2": {
+    "need": "play",
+    "title": 117588,
+    "play": 4052002,
+    "after": 184304,
+    "req": 29
+   },
+   "other music": {
+    "need": "play",
+    "title": 0,
+    "play": 3227388,
+    "after": 0,
+    "req": 2
+   }
+  }
+ },
+ "after (this build), New Game, 4 Mbit/s, run 1": {
+  "throttle": "4 Mbit/s, 100 ms",
+  "tBuild": 34.2,
+  "tTitle": 88.925,
+  "tPlayFromClick": 22.754,
+  "state": {
+   "state": "cinematic",
+   "room": "house",
+   "chapter": "well"
+  },
+  "errors": [],
+  "bytesTitle": 23943836,
+  "reqTitle": 137,
+  "bytesPlay": 29738510,
+  "reqPlay": 167,
+  "groups": {
+   "page, style, font css, place layouts (lba1, lba2 isles), build stamp": {
+    "need": "waits",
+    "title": 86286,
+    "play": 0,
+    "after": 0,
+    "req": 13
+   },
+   "title music + music manifest": {
+    "need": "title (not waited for)",
+    "title": 1432469,
+    "play": 0,
+    "after": 0,
+    "req": 2
+   },
+   "code: src/main.js (the bundle)": {
+    "need": "waits",
+    "title": 3401198,
+    "play": 0,
+    "after": 0,
+    "req": 1
+   },
+   "three.js (vendor/)": {
+    "need": "waits",
+    "title": 198110,
+    "play": 0,
+    "after": 0,
+    "req": 12
+   },
+   "geometry bake (bake.bin / bake.pack)": {
+    "need": "waits",
+    "title": 4504984,
+    "play": 0,
+    "after": 0,
+    "req": 1
+   },
+   "loading pictures ui-load109-*.jpg": {
+    "need": "loading screen only",
+    "title": 1235148,
+    "play": 0,
+    "after": 0,
+    "req": 5
+   },
+   "character models assets/poly/*.json": {
+    "need": "waits",
+    "title": 6173040,
+    "play": 21458,
+    "after": 0,
+    "req": 99
+   },
+   "dubbed voices: manifest": {
+    "need": "play (prefetched on the title)",
+    "title": 851719,
+    "play": 0,
+    "after": 0,
+    "req": 1
+   },
+   "dubbed voices: packs": {
+    "need": "play (prefetched on the title)",
+    "title": 4437120,
+    "play": 0,
+    "after": 0,
+    "req": 3
+   },
+   "Expressive voice banks assets/voice2": {
+    "need": "play",
+    "title": 117588,
+    "play": 4052002,
+    "after": 273933,
+    "req": 30
+   },
+   "other music": {
+    "need": "play",
+    "title": 1506174,
+    "play": 1721214,
+    "after": 0,
+    "req": 2
+   }
+  }
+ },
+ "after, New Game, 4 Mbit/s, run 2": {
+  "throttle": "4 Mbit/s, 100 ms",
+  "tBuild": 34.1,
+  "tTitle": 90.123,
+  "tPlayFromClick": 24.792,
+  "state": {
+   "state": "cinematic",
+   "room": "house",
+   "chapter": "well"
+  },
+  "errors": [],
+  "bytesTitle": 22437662,
+  "reqTitle": 136,
+  "bytesPlay": 29813036,
+  "reqPlay": 167,
+  "groups": {
+   "page, style, font css, place layouts (lba1, lba2 isles), build stamp": {
+    "need": "waits",
+    "title": 86286,
+    "play": 0,
+    "after": 0,
+    "req": 13
+   },
+   "title music + music manifest": {
+    "need": "title (not waited for)",
+    "title": 1432469,
+    "play": 0,
+    "after": 0,
+    "req": 2
+   },
+   "three.js (vendor/)": {
+    "need": "waits",
+    "title": 198110,
+    "play": 0,
+    "after": 0,
+    "req": 12
+   },
+   "geometry bake (bake.bin / bake.pack)": {
+    "need": "waits",
+    "title": 4504984,
+    "play": 0,
+    "after": 0,
+    "req": 1
+   },
+   "code: src/main.js (the bundle)": {
+    "need": "waits",
+    "title": 3401198,
+    "play": 0,
+    "after": 0,
+    "req": 1
+   },
+   "loading pictures ui-load109-*.jpg": {
+    "need": "loading screen only",
+    "title": 1235148,
+    "play": 0,
+    "after": 0,
+    "req": 5
+   },
+   "character models assets/poly/*.json": {
+    "need": "waits",
+    "title": 6173040,
+    "play": 0,
+    "after": 21458,
+    "req": 99
+   },
+   "dubbed voices: manifest": {
+    "need": "play (prefetched on the title)",
+    "title": 851719,
+    "play": 0,
+    "after": 0,
+    "req": 1
+   },
+   "dubbed voices: packs": {
+    "need": "play (prefetched on the title)",
+    "title": 4437120,
+    "play": 0,
+    "after": 0,
+    "req": 3
+   },
+   "Expressive voice banks assets/voice2": {
+    "need": "play",
+    "title": 117588,
+    "play": 4147986,
+    "after": 177949,
+    "req": 30
+   },
+   "other music": {
+    "need": "play",
+    "title": 0,
+    "play": 3227388,
+    "after": 0,
+    "req": 2
+   }
+  }
+ },
+ "after with ?load613=old (build-only cuts), New Game, 4 Mbit/s": {
+  "throttle": "4 Mbit/s, 100 ms",
+  "tBuild": 42.2,
+  "tTitle": 97.94,
+  "tPlayFromClick": 23.159,
+  "state": {
+   "state": "cinematic",
+   "room": "house",
+   "chapter": "well"
+  },
+  "errors": [],
+  "bytesTitle": 25194595,
+  "reqTitle": 136,
+  "bytesPlay": 32473985,
+  "reqPlay": 166,
+  "groups": {
+   "page, style, font css, place layouts (lba1, lba2 isles), build stamp": {
+    "need": "waits",
+    "title": 86286,
+    "play": 0,
+    "after": 0,
+    "req": 13
+   },
+   "title music + music manifest": {
+    "need": "title (not waited for)",
+    "title": 1432469,
+    "play": 0,
+    "after": 0,
+    "req": 2
+   },
+   "code: src/main.js (the bundle)": {
+    "need": "waits",
+    "title": 3401198,
+    "play": 0,
+    "after": 0,
+    "req": 1
+   },
+   "loading pictures ui-load109-*.jpg": {
+    "need": "loading screen only",
+    "title": 1235148,
+    "play": 0,
+    "after": 0,
+    "req": 5
+   },
+   "three.js (vendor/)": {
+    "need": "waits",
+    "title": 198110,
+    "play": 0,
+    "after": 0,
+    "req": 12
+   },
+   "character models assets/poly/*.json": {
+    "need": "waits",
+    "title": 6173040,
+    "play": 0,
+    "after": 21458,
+    "req": 99
+   },
+   "geometry bake (bake.bin / bake.pack)": {
+    "need": "waits",
+    "title": 7261917,
+    "play": 0,
+    "after": 0,
+    "req": 1
+   },
+   "dubbed voices: manifest": {
+    "need": "play (prefetched on the title)",
+    "title": 851719,
+    "play": 0,
+    "after": 0,
+    "req": 1
+   },
+   "dubbed voices: packs": {
+    "need": "play (prefetched on the title)",
+    "title": 4437120,
+    "play": 0,
+    "after": 0,
+    "req": 3
+   },
+   "Expressive voice banks assets/voice2": {
+    "need": "play",
+    "title": 117588,
+    "play": 4052002,
+    "after": 184304,
+    "req": 29
+   },
+   "other music": {
+    "need": "play",
+    "title": 0,
+    "play": 3227388,
+    "after": 0,
+    "req": 2
+   }
+  }
+ },
+ "before, Continue (zeelich save), 4 Mbit/s": {
+  "throttle": "4 Mbit/s, 100 ms",
+  "tBuild": 43.8,
+  "tTitle": 103.001,
+  "tPlayFromClick": 17.507,
+  "state": {
+   "state": "play",
+   "room": "zeelich",
+   "chapter": "zeelich"
+  },
+  "errors": [],
+  "bytesTitle": 31779732,
+  "reqTitle": 142,
+  "bytesPlay": 35136357,
+  "reqPlay": 163,
+  "groups": {
+   "page, style, font css, place layouts (lba1, lba2 isles), build stamp": {
+    "need": "waits",
+    "title": 85801,
+    "play": 0,
+    "after": 0,
+    "req": 13
+   },
+   "title music + music manifest": {
+    "need": "title (not waited for)",
+    "title": 1432469,
+    "play": 0,
+    "after": 0,
+    "req": 2
+   },
+   "code: src/main.js (the bundle)": {
+    "need": "waits",
+    "title": 4314594,
+    "play": 0,
+    "after": 0,
+    "req": 1
+   },
+   "loading pictures ui-load109-*.jpg": {
+    "need": "loading screen only",
+    "title": 1235148,
+    "play": 0,
+    "after": 0,
+    "req": 5
+   },
+   "three.js (vendor/)": {
+    "need": "waits",
+    "title": 198110,
+    "play": 0,
+    "after": 0,
+    "req": 12
+   },
+   "character models assets/poly/*.json": {
+    "need": "waits",
+    "title": 6339933,
+    "play": 21458,
+    "after": 0,
+    "req": 103
+   },
+   "geometry bake (bake.bin / bake.pack)": {
+    "need": "waits",
+    "title": 7261917,
+    "play": 0,
+    "after": 0,
+    "req": 1
+   },
+   "dubbed voices: manifest": {
+    "need": "play (prefetched on the title)",
+    "title": 851719,
+    "play": 0,
+    "after": 0,
+    "req": 1
+   },
+   "dubbed voices: packs": {
+    "need": "play (prefetched on the title)",
+    "title": 8436279,
+    "play": 0,
+    "after": 0,
+    "req": 4
+   },
+   "Expressive voice banks assets/voice2": {
+    "need": "play",
+    "title": 117588,
+    "play": 3335167,
+    "after": 357940,
+    "req": 24
+   },
+   "other music": {
+    "need": "play",
+    "title": 1506174,
+    "play": 0,
+    "after": 0,
+    "req": 2
+   }
+  }
+ },
+ "after, Continue (zeelich save), 4 Mbit/s": {
+  "throttle": "4 Mbit/s, 100 ms",
+  "tBuild": 34,
+  "tTitle": 86.241,
+  "tPlayFromClick": 15.117,
+  "state": {
+   "state": "play",
+   "room": "zeelich",
+   "chapter": "zeelich"
+  },
+  "errors": [],
+  "bytesTitle": 26603714,
+  "reqTitle": 141,
+  "bytesPlay": 29960339,
+  "reqPlay": 163,
+  "groups": {
+   "page, style, font css, place layouts (lba1, lba2 isles), build stamp": {
+    "need": "waits",
+    "title": 86286,
+    "play": 0,
+    "after": 0,
+    "req": 13
+   },
+   "title music + music manifest": {
+    "need": "title (not waited for)",
+    "title": 1432469,
+    "play": 0,
+    "after": 0,
+    "req": 2
+   },
+   "three.js (vendor/)": {
+    "need": "waits",
+    "title": 198110,
+    "play": 0,
+    "after": 0,
+    "req": 12
+   },
+   "geometry bake (bake.bin / bake.pack)": {
+    "need": "waits",
+    "title": 4504984,
+    "play": 0,
+    "after": 0,
+    "req": 1
+   },
+   "code: src/main.js (the bundle)": {
+    "need": "waits",
+    "title": 3401198,
+    "play": 0,
+    "after": 0,
+    "req": 1
+   },
+   "loading pictures ui-load109-*.jpg": {
+    "need": "loading screen only",
+    "title": 1235148,
+    "play": 0,
+    "after": 0,
+    "req": 5
+   },
+   "character models assets/poly/*.json": {
+    "need": "waits",
+    "title": 6339933,
+    "play": 21458,
+    "after": 0,
+    "req": 103
+   },
+   "dubbed voices: manifest": {
+    "need": "play (prefetched on the title)",
+    "title": 851719,
+    "play": 0,
+    "after": 0,
+    "req": 1
+   },
+   "dubbed voices: packs": {
+    "need": "play (prefetched on the title)",
+    "title": 8436279,
+    "play": 0,
+    "after": 0,
+    "req": 4
+   },
+   "Expressive voice banks assets/voice2": {
+    "need": "play",
+    "title": 117588,
+    "play": 3335167,
+    "after": 269701,
+    "req": 23
+   },
+   "other music": {
+    "need": "play",
+    "title": 0,
+    "play": 0,
+    "after": 0,
+    "req": 2
+   }
+  }
+ },
+ "before, Continue (zeelich save), unthrottled": {
+  "throttle": "none",
+  "tBuild": 3.8,
+  "tTitle": 56.179,
+  "tPlayFromClick": 19.846,
+  "state": {
+   "state": "play",
+   "room": "zeelich",
+   "chapter": "zeelich"
+  },
+  "errors": [],
+  "bytesTitle": 30273558,
+  "reqTitle": 141,
+  "bytesPlay": 37563231,
+  "reqPlay": 164,
+  "groups": {
+   "page, style, font css, place layouts (lba1, lba2 isles), build stamp": {
+    "need": "waits",
+    "title": 85801,
+    "play": 0,
+    "after": 0,
+    "req": 13
+   },
+   "title music + music manifest": {
+    "need": "title (not waited for)",
+    "title": 1432469,
+    "play": 0,
+    "after": 0,
+    "req": 2
+   },
+   "code: src/main.js (the bundle)": {
+    "need": "waits",
+    "title": 4314594,
+    "play": 0,
+    "after": 0,
+    "req": 1
+   },
+   "loading pictures ui-load109-*.jpg": {
+    "need": "loading screen only",
+    "title": 1235148,
+    "play": 0,
+    "after": 0,
+    "req": 5
+   },
+   "three.js (vendor/)": {
+    "need": "waits",
+    "title": 198110,
+    "play": 0,
+    "after": 0,
+    "req": 12
+   },
+   "character models assets/poly/*.json": {
+    "need": "waits",
+    "title": 6339933,
+    "play": 21458,
+    "after": 0,
+    "req": 103
+   },
+   "geometry bake (bake.bin / bake.pack)": {
+    "need": "waits",
+    "title": 7261917,
+    "play": 0,
+    "after": 0,
+    "req": 1
+   },
+   "dubbed voices: manifest": {
+    "need": "play (prefetched on the title)",
+    "title": 851719,
+    "play": 0,
+    "after": 0,
+    "req": 1
+   },
+   "dubbed voices: packs": {
+    "need": "play (prefetched on the title)",
+    "title": 8436279,
+    "play": 0,
+    "after": 3967799,
+    "req": 4
+   },
+   "Expressive voice banks assets/voice2": {
+    "need": "play",
+    "title": 117588,
+    "play": 3424939,
+    "after": 1148564,
+    "req": 26
+   },
+   "other music": {
+    "need": "play",
+    "title": 0,
+    "play": 3843276,
+    "after": 0,
+    "req": 2
+   }
+  }
+ },
+ "after, Continue (zeelich save), unthrottled": {
+  "throttle": "none",
+  "tBuild": 3.8,
+  "tTitle": 55.342,
+  "tPlayFromClick": 17.541,
+  "state": {
+   "state": "play",
+   "room": "zeelich",
+   "chapter": "zeelich"
+  },
+  "errors": [],
+  "bytesTitle": 26603714,
+  "reqTitle": 141,
+  "bytesPlay": 34674859,
+  "reqPlay": 167,
+  "groups": {
+   "page, style, font css, place layouts (lba1, lba2 isles), build stamp": {
+    "need": "waits",
+    "title": 86286,
+    "play": 0,
+    "after": 0,
+    "req": 13
+   },
+   "title music + music manifest": {
+    "need": "title (not waited for)",
+    "title": 1432469,
+    "play": 0,
+    "after": 0,
+    "req": 2
+   },
+   "code: src/main.js (the bundle)": {
+    "need": "waits",
+    "title": 3401198,
+    "play": 0,
+    "after": 0,
+    "req": 1
+   },
+   "three.js (vendor/)": {
+    "need": "waits",
+    "title": 198110,
+    "play": 0,
+    "after": 0,
+    "req": 12
+   },
+   "geometry bake (bake.bin / bake.pack)": {
+    "need": "waits",
+    "title": 4504984,
+    "play": 0,
+    "after": 0,
+    "req": 1
+   },
+   "loading pictures ui-load109-*.jpg": {
+    "need": "loading screen only",
+    "title": 1235148,
+    "play": 0,
+    "after": 0,
+    "req": 5
+   },
+   "character models assets/poly/*.json": {
+    "need": "waits",
+    "title": 6339933,
+    "play": 21458,
+    "after": 0,
+    "req": 103
+   },
+   "dubbed voices: manifest": {
+    "need": "play (prefetched on the title)",
+    "title": 851719,
+    "play": 0,
+    "after": 0,
+    "req": 1
+   },
+   "dubbed voices: packs": {
+    "need": "play (prefetched on the title)",
+    "title": 8436279,
+    "play": 0,
+    "after": 3967799,
+    "req": 4
+   },
+   "Expressive voice banks assets/voice2": {
+    "need": "play",
+    "title": 117588,
+    "play": 4206411,
+    "after": 367092,
+    "req": 26
+   },
+   "other music": {
+    "need": "play",
+    "title": 0,
+    "play": 3843276,
+    "after": 0,
+    "req": 2
+   }
+  }
+ },
+ "after with ?load613=old, Continue (zeelich save), unthrottled": {
+  "throttle": "none",
+  "tBuild": 3.8,
+  "tTitle": 55.083,
+  "tPlayFromClick": 18.426,
+  "state": {
+   "state": "play",
+   "room": "zeelich",
+   "chapter": "zeelich"
+  },
+  "errors": [],
+  "bytesTitle": 29360647,
+  "reqTitle": 141,
+  "bytesPlay": 37431792,
+  "reqPlay": 167,
+  "groups": {
+   "page, style, font css, place layouts (lba1, lba2 isles), build stamp": {
+    "need": "waits",
+    "title": 86286,
+    "play": 0,
+    "after": 0,
+    "req": 13
+   },
+   "title music + music manifest": {
+    "need": "title (not waited for)",
+    "title": 1432469,
+    "play": 0,
+    "after": 0,
+    "req": 2
+   },
+   "code: src/main.js (the bundle)": {
+    "need": "waits",
+    "title": 3401198,
+    "play": 0,
+    "after": 0,
+    "req": 1
+   },
+   "loading pictures ui-load109-*.jpg": {
+    "need": "loading screen only",
+    "title": 1235148,
+    "play": 0,
+    "after": 0,
+    "req": 5
+   },
+   "three.js (vendor/)": {
+    "need": "waits",
+    "title": 198110,
+    "play": 0,
+    "after": 0,
+    "req": 12
+   },
+   "character models assets/poly/*.json": {
+    "need": "waits",
+    "title": 6339933,
+    "play": 21458,
+    "after": 0,
+    "req": 103
+   },
+   "geometry bake (bake.bin / bake.pack)": {
+    "need": "waits",
+    "title": 7261917,
+    "play": 0,
+    "after": 0,
+    "req": 1
+   },
+   "dubbed voices: manifest": {
+    "need": "play (prefetched on the title)",
+    "title": 851719,
+    "play": 0,
+    "after": 0,
+    "req": 1
+   },
+   "dubbed voices: packs": {
+    "need": "play (prefetched on the title)",
+    "title": 8436279,
+    "play": 0,
+    "after": 3967799,
+    "req": 4
+   },
+   "Expressive voice banks assets/voice2": {
+    "need": "play",
+    "title": 117588,
+    "play": 4206411,
+    "after": 367092,
+    "req": 27
+   },
+   "other music": {
+    "need": "play",
+    "title": 0,
+    "play": 3843276,
+    "after": 0,
+    "req": 2
+   }
+  }
+ },
+ "before, Continue (ballastra save), unthrottled": {
+  "throttle": "none",
+  "tBuild": 3.8,
+  "tTitle": 57.858,
+  "tPlayFromClick": 39.046,
+  "state": {
+   "state": "play",
+   "room": "bl_arches",
+   "chapter": "ballastra"
+  },
+  "errors": [],
+  "bytesTitle": 30157120,
+  "reqTitle": 139,
+  "bytesPlay": 42069725,
+  "reqPlay": 243,
+  "groups": {
+   "page, style, font css, place layouts (lba1, lba2 isles), build stamp": {
+    "need": "waits",
+    "title": 85801,
+    "play": 0,
+    "after": 0,
+    "req": 13
+   },
+   "title music + music manifest": {
+    "need": "title (not waited for)",
+    "title": 1432469,
+    "play": 0,
+    "after": 0,
+    "req": 2
+   },
+   "code: src/main.js (the bundle)": {
+    "need": "waits",
+    "title": 4314594,
+    "play": 0,
+    "after": 0,
+    "req": 1
+   },
+   "loading pictures ui-load109-*.jpg": {
+    "need": "loading screen only",
+    "title": 1235148,
+    "play": 0,
+    "after": 0,
+    "req": 5
+   },
+   "three.js (vendor/)": {
+    "need": "waits",
+    "title": 198110,
+    "play": 0,
+    "after": 0,
+    "req": 12
+   },
+   "character models assets/poly/*.json": {
+    "need": "waits",
+    "title": 6255709,
+    "play": 5471415,
+    "after": 0,
+    "req": 181
+   },
+   "geometry bake (bake.bin / bake.pack)": {
+    "need": "waits",
+    "title": 7261917,
+    "play": 0,
+    "after": 0,
+    "req": 1
+   },
+   "dubbed voices: manifest": {
+    "need": "play (prefetched on the title)",
+    "title": 851719,
+    "play": 0,
+    "after": 0,
+    "req": 1
+   },
+   "dubbed voices: packs": {
+    "need": "play (prefetched on the title)",
+    "title": 8404065,
+    "play": 0,
+    "after": 2211555,
+    "req": 4
+   },
+   "Expressive voice banks assets/voice2": {
+    "need": "play",
+    "title": 117588,
+    "play": 3513178,
+    "after": 357821,
+    "req": 25
+   },
+   "other music": {
+    "need": "play",
+    "title": 0,
+    "play": 2928012,
+    "after": 0,
+    "req": 2
+   }
+  }
+ },
+ "after, Continue (ballastra save), unthrottled": {
+  "throttle": "none",
+  "tBuild": 3.8,
+  "tTitle": 51.732,
+  "tPlayFromClick": 33.331,
+  "state": {
+   "state": "play",
+   "room": "bl_arches",
+   "chapter": "ballastra"
+  },
+  "errors": [],
+  "bytesTitle": 26487276,
+  "reqTitle": 139,
+  "bytesPlay": 39355258,
+  "reqPlay": 242,
+  "groups": {
+   "page, style, font css, place layouts (lba1, lba2 isles), build stamp": {
+    "need": "waits",
+    "title": 86286,
+    "play": 0,
+    "after": 0,
+    "req": 13
+   },
+   "title music + music manifest": {
+    "need": "title (not waited for)",
+    "title": 1432469,
+    "play": 0,
+    "after": 0,
+    "req": 2
+   },
+   "code: src/main.js (the bundle)": {
+    "need": "waits",
+    "title": 3401198,
+    "play": 0,
+    "after": 0,
+    "req": 1
+   },
+   "three.js (vendor/)": {
+    "need": "waits",
+    "title": 198110,
+    "play": 0,
+    "after": 0,
+    "req": 12
+   },
+   "geometry bake (bake.bin / bake.pack)": {
+    "need": "waits",
+    "title": 4504984,
+    "play": 0,
+    "after": 0,
+    "req": 1
+   },
+   "loading pictures ui-load109-*.jpg": {
+    "need": "loading screen only",
+    "title": 1235148,
+    "play": 0,
+    "after": 0,
+    "req": 5
+   },
+   "character models assets/poly/*.json": {
+    "need": "waits",
+    "title": 6255709,
+    "play": 5471415,
+    "after": 0,
+    "req": 181
+   },
+   "dubbed voices: manifest": {
+    "need": "play (prefetched on the title)",
+    "title": 851719,
+    "play": 0,
+    "after": 0,
+    "req": 1
+   },
+   "dubbed voices: packs": {
+    "need": "play (prefetched on the title)",
+    "title": 8404065,
+    "play": 0,
+    "after": 2211555,
+    "req": 4
+   },
+   "Expressive voice banks assets/voice2": {
+    "need": "play",
+    "title": 117588,
+    "play": 3424939,
+    "after": 446060,
+    "req": 24
+   },
+   "other music": {
+    "need": "play",
+    "title": 0,
+    "play": 3971628,
+    "after": 0,
+    "req": 2
+   }
+  }
+ }
+}
