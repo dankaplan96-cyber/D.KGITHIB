@@ -10,7 +10,8 @@
 //     out of them (as the old build drew them), the batches rebuilt in between (as tests/perf613-na.mjs): pixel for pixel;
 //   - no mesh of the lifts that the old build drew in the main pass or cast a shadow from is missing in the new one
 //     (drawn: itself or by its batch; casting: itself or by its shadow batch) (the distance detail leaves them alone: shadowcull.js fullDetail);
-//   - the lifts stand where they stood (landings, levers, wheel, bell, gates, deck, colliders: new against old);
+//   - the lifts stand where they stood (landings, levers, wheel, bell, gates, deck, colliders, every mesh's vertices:
+//     new against old);
 //   - a ride still works (the harbour deck up and down again, its parts out of the batches all the way).
 // Automated runtime only (SwiftShader): counts and pixels, no times.
 //   SERVE=1 node tests/perf613-lift.mjs          (Q=balanced: the same at Balanced, the static shadow cache's preset)
@@ -97,7 +98,10 @@ async function run(query) {
     ride(1); const up = { at: L.at, y: L.deck.position.y }; ride(0);
     // where each part stands (the landings read the ground: built earlier, the same ground?)
     const r3 = (v) => Math.round(v * 1000) / 1000, P = (o) => { o.updateMatrixWorld(true); const e = o.matrixWorld.elements; return [r3(e[12]), r3(e[13]), r3(e[14])]; };
-    const where = L69.list.filter((M) => M.area === null).map((M) => ({ id: M.id, cols: M.cols.length, stops: M.stops.map((t) => r3(t.y)), levers: M.levers.map((v) => [r3(v.x), r3(v.y), r3(v.z)]), wheel: P(M.wheel), bell: P(M.bell), gates: M.gates.map((g) => P(g.g)), deck: P(M.deck) }));
+    const where = L69.list.filter((M) => M.area === null).map((M) => ({ id: M.id, cols: M.cols.length, stops: M.stops.map((t) => r3(t.y)), levers: M.levers.map((v) => [r3(v.x), r3(v.y), r3(v.z)]), wheel: P(M.wheel), bell: P(M.bell), gates: M.gates.map((g) => P(g.g)), deck: P(M.deck),
+      // (every mesh's vertices in world space, summed: the same geometry in the same place — the fence posts and the
+      //  landings read the ground, which is built with the town)
+      geo: (M.objs || []).map((o) => { let t = 0; o.updateMatrixWorld(true); o.traverse((m) => { if (!m.isMesh) return; const A = m.geometry.attributes.position, v = new m.position.constructor(); for (let i = 0; i < A.count; i++) { v.fromBufferAttribute(A, i).applyMatrix4(m.matrixWorld); t += v.x + 2 * v.y + 3 * v.z; } }); return r3(t); }) }));
     return { lifts, where, ride: { y0, up, back: { at: L.at, y: L.deck.position.y }, frames: n, deckInBatch: worst } };
   });
   await browser.close();
@@ -135,7 +139,7 @@ for (const L of N.parts.lifts) {
   // (the bell is fixed: in a batch, or alone of its kind in its 48 m cell, as any town piece can be)
   check(`${L.id}: the bell (fixed) is in a batch or alone in its cell`, L.bell || /alone in its cell/.test(L.bellWhy || ''), JSON.stringify(L));
 }
-check('the lifts stand where they stood: landings, levers, wheel, bell, gates, deck, colliders (new against old)', JSON.stringify(N.parts.where) === JSON.stringify(O1.parts.where), JSON.stringify(N.parts.where).slice(0, 300) + ' | ' + JSON.stringify(O1.parts.where).slice(0, 300));
+check('the lifts stand where they stood: landings, levers, wheel, bell, gates, deck, colliders, every mesh\'s vertices (new against old)', JSON.stringify(N.parts.where) === JSON.stringify(O1.parts.where), JSON.stringify(N.parts.where).slice(0, 300) + ' | ' + JSON.stringify(O1.parts.where).slice(0, 300));
 const R = N.parts.ride;
 check('a ride works: the harbour deck up to the promenade and back, its parts never in a batch', R.up.at === 1 && R.back.at === 0 && R.up.y > R.y0 + 3 && Math.abs(R.back.y - R.y0) < 0.01 && R.deckInBatch === 0, JSON.stringify(R));
 check('no page error', !O1.errs.length && !N.errs.length && !O2.errs.length, [...O1.errs, ...N.errs, ...O2.errs].slice(0, 2).join(' | '));
