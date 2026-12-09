@@ -304,13 +304,27 @@ p68's differences (flower boxes) are on an island that is off by default: not lo
 
 - Stuck sweep (`tests/stuck-sweep.mjs`, `KITS=1`) of the five rooms: VERDICT PASS, 0 trapped; 131, 221, 82, 71 and 35
   cells; one listed notch in `ih_otringal_3_m59`, there before. Report `captures/stuck-sweep/clutter613b-rooms.json`.
+  Bero's room again on its own: 35 cells, 0 notches; with `?clutter613=old` 24 cells and 1 notch (the bundles stood in
+  the way). The moving-day set and its collider are live in that state: a new game counts as before chapter 6's
+  trip, and a probe read `shown: 'pack'` with the bundles' box enabled. A try with the bundles nearest the door (the
+  room's look reads "Sacks by the door") left 8 cells: dropped. The look's "by the door" is now loose (they stand at
+  the right wall, 3 m from it); the text was not changed.
 - Stuck sweep round the moved bale (`SAVE=base-11-town AT=-25.6,45.9 MAXR=10`): VERDICT PASS, 639 cells, 0 trapped, 0 not out fast, 0 notches.
   Report `captures/stuck-sweep/clutter613b-bale.json`. (A bale has no collider; the sweep checks the ground round it.)
-- `tests/island-doors.mjs` with `ROOMS=` the four isle and Kesh rooms: those four PASS. Its other 2 FAILs come from the
-  `ROOMS=` limit (the Knartas walk had nothing to walk, the keepers' rooms were not built).
+  The judge at chapter 11 (`SAVE=base-11-town ONLY=citadel NOSHOTS=1`), both ways: the bale's spot (one side 172 cm
+  over the ground) is gone and nothing new is found within 6 m. The bale stands 0.4 m from the farm's cart and 1 m from
+  its bundle. 37 spots to 32; the other four are part 1's fixes, which the switch also reverts.
+- `tests/island-doors.mjs` with `ROOMS=` the four isle and Kesh rooms: 20 PASS, 2 FAIL, the four rooms among the PASS.
+  The same 20 and the same 2 FAILs with `?clutter613=old`: they come from the `ROOMS=` limit (the Knartas walk had
+  nothing to walk, the keepers' rooms were not built), not from this pass.
 - `tests/hamalayi-life.mjs`: 17 PASS, 1 FAIL (Tenpa `roundM 0`); the same FAIL with `?clutter613=old`, so it is not
   this pass's (`ham_hall` is not changed).
-- No new text. The full feedback guard was not run (the coordinator's instruction).
+- Saves: the moved and removed pieces hold no saved state. An `ih_*` room's pieces are dressing. Its two looks are
+  lines keyed by the room id and the piece's kind, not by index or place, and nothing in these rooms is searched or
+  looted. The bale is evacuation dressing. An old save loads into either world.
+- ORDER-140 has no checking suite (`tests/rooms140-shots.mjs` is a survey). Its pieces were judged in the pictures.
+- No new text. The full feedback guard (GUARD-319) was not run, on the coordinator's instruction, though chapter 11 was
+  touched.
 
 ### Taste questions (not changed)
 
