@@ -80,7 +80,11 @@ const l1 = await ev(() => { const G = game, h = G.hero; T.toRegion('zeelich'); c
 const l1l = await said(), l1t = await toasts();
 const desc = await ev(async () => { const { t } = await import('/src/game/i18n.js'); return t('itd_line'); });
 check('4 INPUT: the Esmer line bought at Nara\'s case: on leaving, how to use it (the toast) and where to try it at once (Nara by her case, or her card by the jar): the cloud canal', l1.line && l1.tip && l1t.includes('e2b_toast_linehow') && has(l1l, /cloud canal|CLOUD CANAL/), { l1, l1l, l1t });
-check('4: the line\'s description begins with how to use it (take it in hand, attack to cast at a cord ring)', /^Use it here .* attack to cast it at a cord ring/.test(desc), desc);
+// (TEXT-613: the card opens with what the line does; how to take it in hand is the inventory's one shared line,
+//  inv_how_wheel, at the end of every wheel weapon's card. ?text613=old (QUERY=text613=old): the old card)
+const OLD613 = /text613=old/.test(process.env.QUERY || '');
+check(OLD613 ? '4: the line\'s description begins with how to use it (take it in hand, attack to cast at a cord ring)' : '4: the line\'s description begins with what it does (cast at a cord ring, reels you across)',
+  OLD613 ? /^Use it here .* attack to cast it at a cord ring/.test(desc) : /^Cast it at a cord ring and it reels you/.test(desc), desc);
 const s1 = await ev(() => { const G = game, S = G.story.arsenal.step; if (!S) return { none: true }; said(); const u = P.use(S.sign.x, S.sign.z, { kind: 'a_jetsign', near: 0.9 }); return { u: u.r, pack: !!G.hero.arms.jetpack }; });
 const s1l = await said();
 check('4 INPUT: Baldino\'s test step\'s sign (E) before the pack: not a climb', s1.none || (s1.u === 'used' && has(s1l, /isn't my climbing/)), { s1, s1l });

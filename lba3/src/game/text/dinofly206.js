@@ -3,6 +3,7 @@
 // chapter 10, Twinsen's line after the first flight. English.
 import { STR } from '../i18n.js';
 import '../he-text.js';   // (HE-TEXT: the Hebrew of these lines; a key missing there shows the English)
+import { old613 } from '../text613.js';   // (TEXT-613: ?text613=old puts the old lines back)
 
 Object.assign(STR.en, {
   p_dfly: 'Fly',
@@ -27,7 +28,7 @@ Object.assign(STR.en, {
   df_x_card: 'You saw the X on Bald Mountain.',
   df_prize: 'A perfect flight: {k} kashes from Baldino.',
   // chapter 10: Baldino's harness (spoken)
-  df_bal_open: "One more thing. I made your Dino-Fly a harness from Hesk's spare glider parts. I'll meet you in your garden on Citadel.",
+  df_bal_open: "And your Dino-Fly: I made him a harness from Hesk's spare glider parts. I'll meet you in your garden on Citadel.", df_bal_open_o613: "One more thing. I made your Dino-Fly a harness from Hesk's spare glider parts. I'll meet you in your garden on Citadel.",
   df_sub: 'Optional: Baldino waits in your garden with a harness',
   df_bal_1: "There you are. Spare wings from the glider, strapped on. He didn't even snap at me.",
   df_tw_1: "He hasn't flown in twelve years.",
@@ -40,3 +41,4 @@ Object.assign(STR.en, {
   df_dino_land: 'Ha. My wings remember. My knees will complain tomorrow.',
   df_tw_self: 'Baldino\'s harness still fits. Ready, old friend?',
 });
+old613();

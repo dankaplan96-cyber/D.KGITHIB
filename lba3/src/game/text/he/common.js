@@ -103,6 +103,7 @@ Object.assign(STR.he, {
   inv_hint_keys: '{move}: בחירה · {close}: סגירה', inv_use: '{k}: שימוש', inv_hint_touch: 'הקישו על חפץ כדי להסתכל עליו.',
   // INVENTORY-CALM: the window's two tabs, an item's whole text on demand, the journal led by the current goal
   inv_more: 'עוד', inv_less: 'פחות', inv_use_btn: 'שימוש', inv_prev: 'העמוד הקודם', inv_next: 'העמוד הבא',
+  inv_how_wheel: 'לוקחים ליד עם „שימוש” או בגלגל הנשקים ({w}), ואז תוקפים ({a}).',
   inv_hint_touch_j: 'הקישו על פרק כדי לקרוא אותו.', jr_now: 'עכשיו', jr_empty: 'עוד לא נכתב כלום.',
   it_medallion: 'מדליון', itd_medallion: 'המדליון של סנדל. מאז הבאר הוא חמים.',
   it_ball: 'כדור הקסם', itd_ball: 'זורקים אותו עם {k}; החזקה מכוונת, שחרור זורק. כל זריקה עולה נקודת קסם: עם קסם הוא קופץ ארבע פעמים, בלי קסם הוא חוזר ישר. הוא מחזיר בונוסים שהוא נוגע בהם ומפעיל מנגנונים. ההתנהגות שלך משנה את המעוף שלו.',
