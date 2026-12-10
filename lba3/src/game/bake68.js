@@ -214,7 +214,7 @@ export const hiveGeo68 = (k = 0) => cached('b68hive' + k, () => {
 });
 
 // ------------------------------------------------------------------ the old grounds' water tank on its cart (principal68.js)
-// Local: its axis along +z from 0 (z 0.07..3.93 with the end caps: inside the old 4 m), the foot at 0, its top at 1.78
+// Local: its axis along +z from 0 (z 0.07..3.93 with the end caps; its colliders in principal68.js follow this footprint), the foot at 0, its top at 1.78
 // (the collider's 1.8); the wheels at x ±0.98 (inside the collider's 1.2 half width). Front (the drawbar): z 0.
 export const tankGeo68 = () => cached('b68tank', () => {
   const P = [], BODY = '#6f8c86', HOOP = '#3e4446', IRON = '#2e3236', WOOD = '#8a6440', WOOD_D = '#5e4228', RIM = '#4a3a2a', R = 0.6, YC = 1.19, Z0 = 0.25, Z1 = 3.75;

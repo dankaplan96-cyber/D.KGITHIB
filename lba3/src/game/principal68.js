@@ -274,7 +274,10 @@ export function buildP68(scene, physics) {
   // (BAKE-68: on its cart, made above in stage 1's merge (bake68.js tankGeo68): its wheels, axles, end caps inside the same box)
   { const x = 87, z = 9, y = gy(x, z); if (!TANK68) B.add(cylGeo(), M.stoneDark, x, y + 0.6, z, Math.PI / 2, 0, 0, 1.2, 4, 1.2);
     else { blobs68.add(x, z + 2, 0.95, 2.15, 0, 0.42); for (const dz of [0.95, 3.05]) for (const s of [-1, 1]) blobs68.add(x + s * 0.97, z + dz, 0.16, 0.42, 0, 0.6); }
-    col(CLUTTER613 ? { type: 'box', x, z: z + 2, hw: 1.2, hd: 2, top: y + 1.8, noStand: true } : { type: 'box', x, z, hw: 2, hd: 1.3, top: y + 2.4, noStand: true }); }
+    // (BAKE-68 part 2: the cart's own footprint, no invisible bumps: the barrel with its caps, tap and drawbar (x ±0.63, z 0 to 4),
+    //  each axle's pair of wheels (x ±1.1, 0.43 m either side of the axle, up to the tyres' tops); ?bake68=old: CLUTTER-613's box)
+    if (TANK68) { col({ type: 'box', x, z: z + 2, hw: 0.63, hd: 2, top: y + 1.8, noStand: true }); for (const dz of [0.95, 3.05]) col({ type: 'box', x, z: z + dz, hw: 1.1, hd: 0.43, top: y + 0.85, noStand: true }); }
+    else col(CLUTTER613 ? { type: 'box', x, z: z + 2, hw: 1.2, hd: 2, top: y + 1.8, noStand: true } : { type: 'box', x, z, hw: 2, hd: 1.3, top: y + 2.4, noStand: true }); }
   if (!P68S2) for (const [x, z] of [[39, 15], [54, 15]]) { block(x, z, 3.4, 1.6, 1.0, M.wood); B.add(boxGeo(), M.red, x, gy(x, z) + 2.4, z, 0, 0, 0, 3.8, 0.12, 2.2); }
 
   // --- the shore ruins (east): broken walls and a round arch of carved stone
