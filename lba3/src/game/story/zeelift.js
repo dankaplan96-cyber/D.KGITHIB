@@ -38,6 +38,7 @@ import { ZH } from '../zhomes.js';
 import '../text/thread.js';
 
 const DIALS = ['steady', 'double', 'triple'];
+const LIFTGUIDE613 = typeof location === 'undefined' || !/[?&]liftguide=old\b/.test(location.search);
 const BENCHASK613 = typeof location === 'undefined' || !/[?&]benchask=old\b/.test(location.search);
 // THE SECOND SHIFT: how near the landing is level (m; the knot and the nail's head overlap), how far off a stop still
 // has Brel try his wheel (beyond it he waits, or says to keep her coming)
@@ -145,14 +146,32 @@ export class LiftThread {
     if (!this.open) return null;
     // (BENCHASK-613: an itch player stood at the bench headline with nothing to do: the talk with Irsa that opens the dial
     //  and the crank was not said. The step is named, and a star sits on her, until she has the strip. ?benchask=old)
-    if (f.zt_water) return f.zt_irsa2 ? ch.goal('zt_obj_bench') + ch.sub(this.dial === 2, 'zt_sub_dial') + ch.sub(false, 'zt_sub_crank') : ch.goal('zt_obj_bench') + (BENCHASK613 ? ch.sub(false, 'zt_sub_irsa') : '');
+    if (f.zt_water) return f.zt_irsa2 ? ch.goal('zt_obj_bench') + ch.sub(this.dial === 2, LIFTGUIDE613 ? 'zt_sub_dial_b' : 'zt_sub_dial') + ch.sub(false, LIFTGUIDE613 ? 'zt_sub_crank_b' : 'zt_sub_crank') : ch.goal('zt_obj_bench') + (BENCHASK613 ? ch.sub(false, 'zt_sub_irsa') : '');
     // (OBJ-HEAD-613 O3: the stuck cart was a statement; the headline is the hook's step until it is on, then the cart's goal
     //  (the ride takes the hook off again, zt_hook false: the bell and the ride say it was on).
     //  O2: Brel by name until he has given the way, then the way he gave: zt_brel_1)
+    // (LIFTGUIDE-613: a player was lost at every step of the lift: each step now says where its thing is, the two at the top
+    //  (the cart pushed, its cock opened) are their own lines, and a star goes to the next spot (liftStar). ?liftguide=old)
+    if ((f.zt_kell || f.zt_hook || f.zt_irsa) && LIFTGUIDE613) {
+      const on = !!(f.zt_hook || f.zt_bell || f.zt_ride);
+      return (!ch.oh ? ch.goal('zt_obj_lift') : ch.goal(on ? 'oh_zt_lift' : 'oh_zt_hook')) + (ch.oh && !on ? '' : ch.sub(on, 'zt_sub_hook_b')) + ch.sub(!!f.zt_bell, 'zt_sub_bell_b')
+        + (f.zt_bell ? ch.sub(!!f.zt_feed, 'zt_sub_feed_b') + ch.sub(!!f.zt_ride, 'zt_sub_ride_b') : '') + (f.zt_ride ? ch.sub(!!f.zt_shove, 'zt_sub_shove') + ch.sub(!!f.zt_water, 'zt_sub_cock') : '');
+    }
     if (f.zt_kell || f.zt_hook || f.zt_irsa) return (!ch.oh ? ch.goal('zt_obj_lift') + ch.sub(!!f.zt_hook, 'zt_sub_hook') : f.zt_hook || f.zt_bell || f.zt_ride ? ch.goal('oh_zt_lift') + ch.sub(true, 'zt_sub_hook') : ch.goal('oh_zt_hook')) + ch.sub(!!f.zt_bell, 'zt_sub_bell') + (f.zt_bell ? ch.sub(!!f.zt_feed, 'zt_sub_feed') + ch.sub(!!f.zt_ride, 'zt_sub_ride') + ch.sub(!!f.zt_water, 'zt_sub_cart') : '');
     return ch.goal(!ch.oh ? 'zt_obj_find' : f.zt_brel ? 'oh_zt_find' : 'oh_zt_brel');
   }
   // OBJ-HEAD-613 O2: a star on Brel until he has been asked (the works themselves keep none: found by his directions)
+  // LIFTGUIDE-613: the next spot of the lift's steps on the maps; the stair's foot or head when the step is on the other level
+  liftStar() {
+    const f = this.f, L = this.L, ch = this.ch, h = this.game.hero;
+    if (!LIFTGUIDE613 || !L || !this.open || f.zt_water || this.busy) return null;
+    if (!f.zt_kell && !f.zt_hook) return f.zt_irsa ? ch.starNpc('zl_kell') : null;
+    const up = Math.abs(h.pos.y - L.top) < 0.6, foot = L.spots?.stairFoot, head = L.spots?.stairTop;
+    if (!f.zt_bell) return up ? ch.star(f.zt_hook ? L.bell : L.hook) : ch.star(foot);
+    if (!f.zt_feed) return up ? ch.star(head) : ch.star(L.feed);
+    if (!f.zt_ride) return up ? ch.star(head) : ch.star(L.deck);
+    return ch.star(f.zt_shove ? L.cock : L.cart);
+  }
   irsaStar() { const f = this.f; return BENCHASK613 && this.open && f.zt_water && !f.zt_irsa2 ? this.ch.starNpc('zl_irsa') : null; }
   brelStar() { const f = this.f; return this.open && !f.zt_brel && !f.zt_kell && !f.zt_hook && !f.zt_irsa && !f.zt_water ? this.ch.starNpc('zl_brel') : null; }
   journal() { const f = this.f; return this.on ? [{ key: 'zt_j_lift', done: !!f.zt_water }, { key: 'zt_j_bench', done: !!f.zt_bench }, { key: 'zt_j_lunch', done: !!f.zt_lunch }].filter((l) => l.done) : []; }

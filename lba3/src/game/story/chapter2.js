@@ -747,7 +747,7 @@ export class Chapter2 extends ChapterBase {
   markers() {
     const f = this.f, Z = this.game.regions?.built('zeelich');
     if (!this.isCur() || !f.c2_started || !Z || (f.c2_zoeStart && !f.c2_broadcast)) return [];
-    if (this.lift.open) return this.oh ? this.stars(this.lift.brelStar(), this.lift.irsaStar()) : [];   // (CAMPAIGN-3: the works are found by Brel's directions and the brass wheel: no marker on them. OBJ-HEAD-613 O2: one on Brel, the person to ask, until he is asked)
+    if (this.lift.open) return this.oh ? this.stars(this.lift.brelStar(), this.lift.irsaStar(), this.lift.liftStar()) : [];   // (CAMPAIGN-3: the works are found by Brel's directions and the brass wheel: no marker on them. OBJ-HEAD-613 O2: one on Brel, the person to ask, until he is asked)
     const mills = () => Z.mills.filter((m) => !f['c2_mill_' + m.id]).map((m) => m.brake);
     if (f.c2_shield || (f.c2_key && this.millsBraked() >= 3)) return this.stars(Z.platform.console);
     if (f.c2_key) return this.stars(mills());
