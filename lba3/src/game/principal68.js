@@ -33,7 +33,8 @@ import { dressS1, S1_HOUSES, S1_FLATS_OF } from './principal68s1.js';
 import { P68S4 } from './principal68s4.js';
 import { P68S5, hills5 } from './principal68s5.js';
 import { dressS3 } from './principal68s3.js';
-import { S7_ON, s7PathAt } from './principal68s7.js';   // (stage 7: the lanes and the market's paving, painted)
+import { S7_ON, S7B_ON, s7PathAt } from './principal68s7.js';   // (stage 7: the lanes and the market's paving, painted)
+import { s7bWearAt, s7bPaveAt, s7bGreenAt } from './principal68s7b.js';   // (stage 7b: the worn band round the floors of stones; the bowling green's turf)
 import { dressS2, tavernS2, libraryS2, lockS2, embassyRoom } from './principal68s2.js';
 import { HQ613, gateLeaves, hqRoom } from './hq613.js';   // (HQ-613: the old headquarters' gate opens late; the guardroom behind it)
 
@@ -128,7 +129,8 @@ function pathAt(x, z) { let s = 0, k = 0; for (const p of PATHS) { const d = dis
 const S5G = P68S3 && P68S4 && P68S5;
 const S4G = P68S3 && P68S4;   // (stage 4, principal68s4.js: the lowland's ground as lawn)
 const S7G = S5G && S7_ON;     // (stage 7, principal68s7.js: lanes and paving in the ground's own paint)
-const COL = { grass: new THREE.Color('#7f9a58'), grassDry: new THREE.Color('#a8a46a'), sand: new THREE.Color('#d8c49a'), rock: new THREE.Color('#8c8478'), pave: new THREE.Color('#b6aa94'), soil: new THREE.Color('#9a7c58') };
+const S7BG = S7G && S7B_ON;  // (stage 7b: worn earth and gravel under and round the floors' stones, not on a road)
+const COL = { worn: new THREE.Color('#8a7658'), mown: new THREE.Color('#9cc464'), grass: new THREE.Color('#7f9a58'), grassDry: new THREE.Color('#a8a46a'), sand: new THREE.Color('#d8c49a'), rock: new THREE.Color('#8c8478'), pave: new THREE.Color('#b6aa94'), soil: new THREE.Color('#9a7c58') };
 function colorFn(x, z, h, slope, c) {
   c.copy(COL.grass).lerp(COL.grassDry, 0.3 + 0.2 * Math.sin(x * 0.07) * Math.sin(z * 0.05));
   // (stage 4: the inland ground, level at 1 m, is lawn: it was half sand, and read as bare; the sand is the beach ring below it)
@@ -136,11 +138,14 @@ function colorFn(x, z, h, slope, c) {
   if (slope > 0.8) c.lerp(COL.rock, smoothstep(0.8, 1.2, slope));
   const [s, k] = pathAt(x, z); if (s > 0) c.lerp(k ? COL.pave : COL.soil, s * 0.8);
   if (S7G) { const [s7, k7] = s7PathAt(x, z); if (s7 > s) c.lerp(k7 ? COL.pave : COL.soil, (s7 - s) * 0.8); }
+  if (S7BG) { const p = s7bPaveAt(x, z); if (p > s) c.lerp(COL.pave, (p - s) * 0.8); const w = s7bWearAt(x, z) * (1 - Math.max(s, p)); if (w > 0) c.lerp(COL.worn, w * 0.6); const g = s7bGreenAt(x, z); if (g > 0) c.lerp(COL.mown, g * 0.75); }
 }
 function splatFn(x, z, h, slope, w) {
   w[0] = S4G ? smoothstep(0.72, 0.99, h) : smoothstep(0.9, 1.6, h); w[1] = 1 - w[0]; w[2] = smoothstep(0.85, 1.2, slope) * 1.5; w[3] = 0; w[4] = 0;
   const [s, k] = pathAt(x, z); if (s > 0) { if (k) w[4] = 2 * s; else w[3] = 1.6 * s; w[0] *= 1 - s; }
   if (S7G) { const [s7, k7] = s7PathAt(x, z); if (s7 > 0) { if (k7) w[4] = Math.max(w[4], 2 * s7); else w[3] = Math.max(w[3], 1.6 * s7); w[0] *= 1 - s7; w[1] *= 1 - s7 * 0.5; } }
+  if (S7BG) { const p = s7bPaveAt(x, z); if (p > 0) { w[4] = Math.max(w[4], 2 * p); w[0] *= 1 - p; w[1] *= 1 - p * 0.5; } }
+  if (S7BG) { const v = s7bWearAt(x, z) * (1 - Math.max(s, s7bPaveAt(x, z))); if (v > 0) { w[3] = Math.max(w[3], 1.3 * v); w[0] *= 1 - 0.85 * v; w[1] *= 1 - 0.5 * v; } }   // (trodden earth: no paving weight, so the roads' paving keeps its clean edges, path-ends.mjs EDGE)
   if (x > QUAY.x0 - 3 && x < QUAY.x1 + 3 && z > QUAY.z - 14) { const q = smoothstep(QUAY.z - 14, QUAY.z - 10, z) * smoothstep(QUAY.x0 - 3, QUAY.x0, x) * smoothstep(QUAY.x1 + 3, QUAY.x1, x); w[4] = Math.max(w[4], 2 * q); w[0] *= 1 - q; w[1] *= 1 - q; }   // the quay's paving
 }
 

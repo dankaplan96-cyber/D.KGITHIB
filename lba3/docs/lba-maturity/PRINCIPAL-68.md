@@ -907,3 +907,166 @@ Top-down maps of the island: `captures/p68-s7/map/` (`tools/p68-s7-map.mjs`).
 **Open.** The triangles over the square, fully loaded: on average at three places, by up to 4 %, and in the worst
 heading at three places, by up to 7 % (above; stage 6 was over there too). Frame time on a UHD 620 not measured. The trees' count is 81 against the stage-4 test's 80.
 Two of the new looks (spheroKid2, groboKid2) are fetched when the island is first built. No external playtest.
+
+## Stage 7b: the paving laid into the ground, the big lawns filled, the cost under the square (10.12.2026)
+
+The coordinator for the user, after stage 7: keep it, and fix three things. The market's paving read as a rectangle laid
+on the grass, and the west floor's corner was stepped. The big lawns were still empty. The island was over Citadel's square
+in places. `src/game/principal68s7b.js` (new). `&p68s7b=old` gives stage 7 exactly as merged (checked: no part of 7b, 38
+residents, and the played cost identical to the stage 7 baseline at every place). `&p68s7=old` still gives stage 6, and
+`?principal68=old` still removes the island. Evidence: automated runtime only (SwiftShader).
+
+**The paving.** Every kit146 tile of the two market floors and of the fountain's square is laid. Each stone or cobble is
+set on the ground's own shape: its vertices take the ground's height, so no stone floats and no edge sinks. Checked: a
+sample of 1,500 vertices, all within 5 cm under and 20 cm over the ground; 953 stones laid. The tile's flat bed is left
+out. The outline is a rounded shape worn by noise; stones beyond it are left out, and a few are kept loose just outside.
+Round each floor, a band of worn earth and gravel (the ground's paint) takes the stones into the grass, the street and the
+paths that meet them. The band has no paving weight, so the roads keep their clean edges (path-ends EDGE). The east floor
+reaches into the street, with no strip of grass between them, and the ground under its middle is painted as paving. The
+west floor's stepped corner is gone: all its tiles are laid. The flags are toned down to the street's stone. The
+fountain's cobbles fray into the lawn. The quay's apron is part of the quay's own paving and was left as it was.
+
+**The lawns.** Each place is found as stage 7's are; a refusal is a warning, and the list is empty.
+- **The orchard** by the east shore road. A low dry-stone wall runs along the road (kit146 `wall0–2`, a corner, an open
+  garden gate). Behind it stand twelve blossom trees (kit 133, scaled) in two rows either side of the alley from the gate,
+  three hives at the alley's end, and a bench. A ladder leans in one tree, with a basket of fruit at its foot. Rowan works
+  there.
+- **The bowling green** by the old grounds' road. A clipped hedge runs round it, with gaps toward the road and the
+  tavern's lawn, and its turf is painted a fresher green. It has a mat, the jack and the woods, two benches inside and two
+  flower beds by the gap. Old Silas and his grandson Pip play.
+- **The hay meadow** east of the crops: eight hay cocks, a rail fence with a gap toward the crops, a hand cart of hay and
+  a rake. Hob works there.
+- **The hedgerow** on the north slope. Runs of hedge stop short of stage 4's trees and stones, which stand in it. A shrub
+  grows where each run ends, with two blossom trees and two benches before it.
+- **Four residents**, 42 on the island. They use existing looks of three peoples (Grobo, Sphero, Quetch), with a name and a
+  line each in English and Hebrew.
+- **The hedges** look like stage 3's but are lighter: about 100 triangles for 2 m against 420.
+- **The looks.** The first looks chosen (three V137 Citadel looks) were 74k–101k triangles each. They were replaced by the
+  island's usual looks (3k–6k).
+- **The counts.** Stage 7's own counts are unchanged (7b counts apart). Stage 4's trees are still 81: the test's floor of
+  80 counts stage 4's scatter only, which 7b does not move.
+
+**The cost.** Three changes, each measured against the stage 7 baseline in the same build:
+- The kits' cells (stage 7: one mesh per kit material) are folded into one mesh per cell, since their materials are plain
+  vertex-coloured.
+- The ground cover (tufts and flowers, which cast no shadow) is merged in 48 m cells. A cell further than 70 m from the
+  camera (measured on the ground plan) is not drawn, so the cells go out where the fog begins (72 m). Parts with a bounding
+  radius under 16 cm cast no shadow. Switches: `&p68s7bcover=old`, `&p68s7bfar=N`.
+  - 55 m was tried first, and its cells went out in clear air. 70 m costs more (below) and still meets all three targets
+    everywhere.
+- The plain-coloured parts that cast shadows (walls, roofs, trees) are merged in 56 m cells, not 64 m
+  (`&p68s7bcell=N`). A view across the island culls more of what is behind it, for a few draws more.
+`&p68s7blawn=old` leaves out the lawns and their residents, to weigh them.
+
+**A pinch by the row's corner.** `tests/p68-s7.mjs` C failed under 7b: the shopper had to be put on her way once. She
+and the washerwoman met between the north-east corner of the house at (−15.5, 58.5) and stage 4's bunting pole at
+(−10.6, 61). That gap is 1.7 m: one resident fits through it, two do not (her basket makes the washerwoman 0.76 m wide).
+They stood face to face until the shopper was moved. Stage 7 has the same gap; 7b changed only when the two meet there
+(with `&p68s7bcover=old` the run passed for that reason alone). The cause is fixed where the poles are placed, for the whole
+island (`principal68s4.js`, under 7b only): a pole stands against a wall, or it leaves 2.4 m clear of every house. One
+pole moved, about 1 m into the street, to (−9.8, 61.5); the other nine already met the rule, and there are still five
+lines of bunting.
+This is not proven. With the fix, C passes at two different timings: the cover cut at 55 m and at 70 m. A staged
+head-on meeting in the gap proved nothing either way. The two passed 0.64 m apart, closer than their bodies allow
+(about 1.2 m), so the staging never made them block each other, in either layout.
+
+As played, fully loaded (`tools/p68-s6-played.mjs`, `READY=1`; Balanced, 1280x720; draws min / avg / max; k triangles
+min / avg / max). Before: `captures/p68-s7b/played-ready-before.json` (`&p68s7b=old`). After: `played-ready-after.json`.
+
+| place | stage 7 (`&p68s7b=old`) | stage 7b |
+|---|---|---|
+| Citadel: the square | 177 / 255 / 401; 486 / 731 / 1056 | 177 / 255 / 401; 486 / 731 / 1056 |
+| Citadel: Twinsen's street | 113 / 233 / 439; 397 / 767 / 1632 | 112 / 233 / 439; 397 / 767 / 1632 |
+| Citadel: the harbour (the ferry leaves) | 137 / 225 / 305; 376 / 666 / 1106 | 137 / 225 / 305; 376 / 666 / 1106 |
+| the ferry's pier (the landing) | 70 / 199 / 356; 195 / 570 / 1045 | 67 / 182 / 326; 197 / 514 / 970 |
+| the quay | 113 / 226 / 343; 340 / 649 / 1021 | 92 / 204 / 326; 268 / 583 / 952 |
+| the street to the town | 183 / 262 / 334; 521 / 745 / 973 | 167 / 246 / 317; 455 / 674 / 919 |
+| the tavern's corner | 170 / 247 / 302; 492 / 735 / 914 | 168 / 230 / 277; 467 / 648 / 783 |
+| the west green | 167 / 245 / 365; 417 / 682 / 984 | 170 / 232 / 346; 437 / 654 / 945 |
+| the upper terrace | 195 / 261 / 342; 551 / 735 / 897 | 183 / 246 / 316; 512 / 669 / 820 |
+| the Library's gardens | 96 / 202 / 365; 256 / 594 / 1066 | 95 / 191 / 335; 228 / 520 / 937 |
+| the market | 173 / 240 / 365; 422 / 661 / 967 | 162 / 227 / 345; 390 / 628 / 932 |
+| the east houses | 103 / 205 / 363; 269 / 586 / 1047 | 97 / 191 / 330; 246 / 536 / 975 |
+| the windmill | 90 / 199 / 373; 250 / 585 / 1100 | 95 / 188 / 343; 256 / 539 / 996 |
+| the bandstand | 143 / 229 / 334; 345 / 634 / 932 | 135 / 214 / 306; 336 / 606 / 894 |
+| the lookout | 92 / 187 / 383; 354 / 585 / 1123 | 79 / 177 / 356; 228 / 493 / 1012 |
+
+Every island place meets all three targets against the square (average draws ≤ 255, average triangles ≤ 731k, the worst
+heading's triangles ≤ 1056k). The largest are:
+- 246 draws on average (the upper terrace);
+- 674k triangles on average (the street);
+- 1012k triangles in the worst heading (the lookout).
+
+Stage 7 was over at six places. The after column is the last run, on the final tree: the cover at 70 m, the hives and the
+pole. Citadel's rows differ by at most 1 between runs. The four lawn residents use looks of 3k–6k triangles;
+no character was made heavier.
+
+With the cover cut at 55 m (the first choice), the island's figures were lower: by up to 5 draws and 11k triangles on
+average, and by up to 21k triangles in the worst heading.
+
+**Checks** (automated runtime only, SwiftShader; one browser at a time). `p68-s7b`, `p68-s7`, `path-ends`,
+`module-parse` and the played run were run on the final tree. The others were run on the tree before the last change, a
+trial rule that left stones out on the terrace bank and was then taken back. That rule touched only stones, which have no
+collider and no text:
+- `tests/p68-s7b.mjs` (new) 15 PASS:
+  - A: `&p68s7b=old` is stage 7 as merged (no lawn, no stone laid on the ground, no culling, 38 residents, no warning);
+  - B: no warning; the lawns' pieces (the orchard's wall, 9+ trees, 3 hives; 8+ hedges and 5 benches at the green; 6+
+    hay cocks; the hedgerow's trees); stage 4's trees still 81 (the floor is 80); 42 residents; the culling on;
+  - C: every stone sits on the ground (a sample of 1,500 vertices, each within 5 cm under and 20 cm over it; 953 stones);
+  - D: the four residents are in the cast, with names and lines in both languages, every stop on walkable ground; in four
+    rounds each reaches 8–12 stops, with no rescue;
+  - E: walked by input into the orchard by its gate, into the green by its gap, through the meadow fence's gap and through
+    the hedgerow's gap; no page error.
+- `tests/p68-s7.mjs` 22 PASS. B now expects 42 residents (38 with `QS='&p68s7b=old'`). C fails without the pole fix above
+  (the shopper rescued once) and passes with it.
+- `p68-s3` 23, `p68-s4` 11, `p68-s5` 16 PASS. `tests/p68-saves.mjs`: 128 PASS.
+- `tools/p68-stage1-doors.mjs` (EMB=1): 5 PASS (the pier, tavern, Library, locksmith, embassy).
+  `tools/p68-s12-gate.mjs`: 3 PASS.
+- `tests/path-ends.mjs` ONLY=p68: PASS (dead ends, EDGE, PATCH, KERBPROP, LOT); its pictures are in
+  `captures/paths-136/p68-s7b/` and are not committed. `tests/bank-face.mjs` ONLY=p68: 4 PASS.
+- `tests/stuck-sweep.mjs` (the island and its four rooms, `captures/stuck-sweep/p68-s7b.json`): 0 trapped, 1 notch, 0 new.
+  - The one notch, at (28.42, 55.33), is stage 7's own.
+  - A run before the last fix found a second notch, between a hive and an orchard tree (105.6, 56.1). The hives now stand
+    2 m apart, clear of the trees, and that notch is gone.
+- `tests/dialogue-check.mjs`: PASS (`node tools/he-bundle.mjs` run). `tests/module-parse.mjs`: PASS.
+- `tests/feedback-guard.mjs` CHAPTERS=8,10,11: VERDICT PASS (37 PASS lines, 0 FAIL).
+
+**Pictures.** `captures/p68-s7b/sheet.jpg` shows before (`&p68s7b=old`) | after, by day. It covers:
+- stage 7's viewpoints, and close-ups of the market's east and west floors, the west floor from the street, the fountain's
+  cobbles, the market from above, the orchard, the bowling green, the hay meadow and the hedgerow;
+- the overview from above at scale 1 (1280x720), before over after.
+
+The pictures are made by `tools/p68-s3-shots.mjs` (cameras 40–49) and `tools/p68-s7b-sheet.py`.
+
+**Files.**
+- New:
+  - `src/game/principal68s7b.js`;
+  - `tests/p68-s7b.mjs`;
+  - `tools/p68-s7b-sheet.py`, `p68-s7b-cost.mjs` (the parts' cost, one switch at a time), `p68-s7b-parts.mjs`.
+- Changed:
+  - `principal68s7.js` (the hooks, the paving, the lawns' residents);
+  - `principal68s1.js` (the cover cells, the tiny shadows, the 56 m cells);
+  - `principal68s2.js` (the kits folded, the stones conformed, a piece's scale);
+  - `principal68.js` (the worn band, the green's turf);
+  - `principal68s4.js` (the bunting poles' pinch rule);
+  - `principal68s7cols.js` (`tools/p68-s7-cols.mjs`: colliders for the new kit pieces);
+  - `text/principal68.js`, `text/he/principal68.js` and `he-text.js` (four names and four lines, in both languages);
+  - `tests/p68-s7.mjs` (42 residents; `QS`);
+  - `tools/p68-s3-shots.mjs` (cameras) and `tools/p68-s6-played.mjs` (`ONLY=`).
+
+**Open.**
+- The ground cover is cut off beyond 70 m, measured on the ground plan, where the fog begins. Beyond that, the far lawns
+  show no tufts where stage 7 showed them faintly in the fog.
+- The hedgerow's runs are short where stage 4's trees and stones stand in the way.
+- Seen close, the bowling green's hedges read as low boxes, and the blossom trees' fallen petals as flat pink discs.
+- The east floor's south row lies on the terrace bank above the quay. Seen along the bank from the east at eye level
+  (`after/40`), its stones read as thin grey streaks.
+  - Leaving out the stones on the bank removed that row and showed bare earth under the south stall, where stage 7 had
+    paving, so it was not kept.
+- The overview from 116 m is hazy: the island's fog begins at 72 m.
+- The four lawn residents reuse looks already on the island.
+- Frame time on a UHD 620 was not measured.
+- Any other pinch points between props and walls are not swept for two residents meeting. `stuck-sweep` checks only the
+  player.
+- No external playtest.
+

@@ -3,10 +3,10 @@
 // as tools/p68-s3-cols.mjs does for PROPS-138 and DRESS-139 (run again when a kit is re-exported):   node tools/p68-s7-cols.mjs
 // A piece's name in the island's placer is its kit's number and its own name (k130sack: props130's sack).
 import fs from 'node:fs';
-const WANT = { 130: ['props130', ['sack', 'barrel', 'bucket']], 133: ['props133', ['washingLine']], 134: ['props134', ['rake', 'broom', 'wateringCan', 'basket']],
-  142: ['nature142', ['flowers0', 'flowers1', 'herbPot0', 'shrub1']],
+const WANT = { 130: ['props130', ['sack', 'barrel', 'bucket', 'trough']], 133: ['props133', ['washingLine', 'blossomTree', 'hive']], 134: ['props134', ['rake', 'broom', 'wateringCan', 'basket']],
+  142: ['nature142', ['flowers0', 'flowers1', 'herbPot0', 'shrub0', 'shrub1', 'shrub2']],   // (stage 7b: the trough, the blossom tree, the hive, two shrubs, kit 146's walls and garden gate)
   146: ['kit146', ['stallSmall', 'stallLarge', 'fishCrate0', 'fishCrate1', 'fishCrate2', 'breadBasket0', 'breadBasket1', 'breadBasket2', 'flowerBasket0', 'flowerBasket1', 'flowerBasket2',
-    'greenFountain', 'drinkingWell', 'signpost', 'noticeBoard', 'lampPost', 'flowerCart', 'flowerCartWheel', 'handCart', 'handCartWheel', 'benchBack', 'flagTile0', 'flagTile1', 'flagTile2', 'cobbleTile0', 'cobbleTile1', 'cobbleTile2']] };
+    'greenFountain', 'drinkingWell', 'signpost', 'noticeBoard', 'lampPost', 'flowerCart', 'flowerCartWheel', 'handCart', 'handCartWheel', 'benchBack', 'wall0', 'wall1', 'wall2', 'wallCorner', 'gardenGatePosts', 'gardenGateLeaf', 'flagTile0', 'flagTile1', 'flagTile2', 'cobbleTile0', 'cobbleTile1', 'cobbleTile2']] };
 const out = {};
 for (const [k, [f, names]] of Object.entries(WANT)) {
   const d = JSON.parse(fs.readFileSync(`assets/poly/${f}.json`, 'utf8'));

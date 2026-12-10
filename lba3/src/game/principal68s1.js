@@ -24,6 +24,8 @@ import { fishingBoat } from './island.js';
 import { P68S5, S5_HOUSES } from './principal68s5.js';
 import { P68S6, CELL6, LIGHT6 } from './principal68s6.js';
 import { HQ613 } from './hq613.js';   // (HQ-613: the gate's bars hang as two leaves)
+import { S7_ON } from './principal68s7.js';
+import { P68S7B, COVER7B, TINY7B, CELL7B } from './principal68s7b.js';   // (stage 7b: the ground cover in small cells, culled with distance)
 
 // ------------------------------------------------------------------ the houses (local metres; door toward local +z)
 // [x, z, w, d, h, rot]: the blockout's houses where they stood, four moved off a path, a lamp or a terrace's edge
@@ -362,15 +364,22 @@ export function dressS1({ group, col, gy, QUAY, PIER, TAV, LOCK, LIB, HQ, FENCE6
     S.traverse((o) => { if (ok(o) && o.material.map) tot.set(o.material.map.uuid, (tot.get(o.material.map.uuid) || 0) + tris(o)); });
     // (and the ground cover, which casts no shadow: cells of twice the side)
     const pass = (cell, mine) => {
-      const held = [], was = new Set(S.children);
+      const held = [], was = new Set(S.children), made = [];
       S.traverse((o) => { if (ok(o) && !mine(o)) { o.userData.keep = true; held.push(o); } });
       mergeStatic(S, { recolor: true, retex: true, cell });
-      for (const c of S.children) if (!was.has(c) && c.name === 'merged') c.userData.keep = true;   // (not merged again below)
+      for (const c of S.children) if (!was.has(c) && c.name === 'merged') { c.userData.keep = true; made.push(c); }   // (not merged again below)
       for (const o of held) delete o.userData.keep;
+      return made;
     };
     pass(LIGHT6, (o) => o.material.map && tot.get(o.material.map.uuid) <= 60000);
-    pass(CELL6 * 2, (o) => !o.material.map && !o.castShadow);
+    // (stage 7b, principal68s7b.js: the smallest parts cast no shadow of their own (a flower's head, a stem, a jar), and the
+    //  ground cover is merged in small cells, each left out of the frame beyond a distance from the camera: tufts and flowers
+    //  are specks there, and the island's widest views drew all of them)
+    const C7B = S7_ON && P68S7B;
+    if (C7B) S.traverse((o) => { if (ok(o) && o.castShadow && TINY7B(o)) o.castShadow = false; });
+    const cover = pass(C7B && COVER7B.on ? COVER7B.cell : CELL6 * 2, (o) => !o.material.map && !o.castShadow);
+    if (C7B) for (const c of cover) c.userData.cover7b = true;
   }
-  mergeStatic(S, { recolor: true, retex: true, cell: P68S6 ? CELL6 : 96 });   // (stage 6: smaller cells for the heavy parts)
+  mergeStatic(S, { recolor: true, retex: true, cell: P68S6 ? (S7_ON && P68S7B && LIGHT6 ? CELL7B : CELL6) : 96 });   // (stage 6: smaller cells for the heavy parts; stage 7b: smaller again, principal68s7b.js CELL7B)
   return { S };
 }
