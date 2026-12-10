@@ -500,3 +500,24 @@ change. To be sized on the laptop first: a benchmark variant with smaller cells 
 
 **Measured and not worth it:** far batches (§10), trees and grass as Medium's (laptop: no gain, more draws), no lamps,
 draw batches off (laptop: 51 against 52.3 fps).
+
+**Attribution of the draw counts (10.12, measurement only; `tests/draws-up-top.mjs`, High, one browser at a time, automated
+runtime only (SwiftShader)).** Worst-view main draws, street / plateau:
+
+| commit | what | default | with the switch off |
+|---|---|---|---|
+| 0d4e83a2e (28.11) | the ceilings' base | 306 / 453 | |
+| 3e5175557 (29.11, FIX-195 merge) | before the 29.11 approvals | 300 / 465 | |
+| 864023b96 (29.11) | first commit where the approvals parse | 329 / 506 | `?lifts69=old` 310 / 474 |
+| 9bd317b32 (2.12) | | 331 / 511 | |
+| 50667b355 (2.12) | LAMPDAY-289 | 337 / 522 | `?lampday289=old` 331 / 511 |
+| 0605199 (2.12) | | 342 / 528 | `?lampday289=old` 336 / 517 |
+| f8b43fe36 / 0ff188aee (2.12) | ORDER-103 / ORDER-104 merges (street, lampday289 off) | 333 / 336 | after 9c6c91c2f: 331 |
+| c86206ecf (v223) | | 341 / 528 | |
+| e5f09b6fd (v230) | | 341.5 / 522 | |
+| 5c613455a (integration tip, 10.12) | with perf613lift and perf613na | 315.5 / 481 | `?perf613lift=old` 321 / 490.75; `?perf613na=old` 329 / 500.25 |
+
+So: LIFTS-69 +19 / +32; LAMPDAY-289 +6 / +11; ORDER-103 (the characters' sizes) +2 and ORDER-104 (the sleepers' Z sprites,
+three sprites with a cloned material each per sleeper) +3 on the street. The lighting, BU-70, CHARS-168, CITADEL-72 and
+DESERT-73 switches change nothing. Between 9bd317b32 and 50667b355 some commits do not load at all (the ORDER-97 merge:
+`SKY-279: dome passage not found`, fixed in 50667b355) and cannot be measured.
