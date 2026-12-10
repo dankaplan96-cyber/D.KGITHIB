@@ -25,6 +25,7 @@ import { rng } from '../../engine/math.js';
 import { SWEEP318, FACE } from '../../engine/sweep318.js';
 import { TEX } from '../props.js';
 import { geo613, mat613, tint613 } from '../props613.js';   // (PROPS-613: ORDER-133's Ballastra pieces; ?props133=old: the code-built ones)
+import { KEY141 } from '../vehicles141.js';   // (VEHICLES-141: the hand barrow; ?vehicles141=old: the code-built one)
 
 // ------------------------------------------------------------------ materials
 export const BM = {
@@ -372,9 +373,15 @@ export function ballastPot(P, { lx = 0, lz = 0, s = 1, mat = BM.celadon() } = {}
 }
 // a two-wheeled hand barrow with a load of sacks
 export function barrow(P) {
-  P.add(cached('blbarrow', () => compose([[bbox(0.9, 0.08, 0.7, 0.02), 0, 0.42, 0], ...[-1, 1].map((s) => [bbox(0.9, 0.2, 0.05, 0.01), 0, 0.52, s * 0.34]), [bbox(0.05, 0.25, 0.7, 0.01), 0.45, 0.55, 0],
-    ...[-1, 1].map((s) => [bbox(1.1, 0.05, 0.05, 0.01), -0.85, 0.5, s * 0.3, 0, 0, 0.18])])), BM.teal());
-  for (const s of [-1, 1]) P.add(cached('blbwheel', () => compose([[cyl(0.26, 0.26, 0.06, 12).rotateX(Math.PI / 2)], [cyl(0.05, 0.05, 0.08, 6).rotateX(Math.PI / 2)]])), BM.post(), 0.1, 0.26, s * 0.42);
+  // (VEHICLES-141: ORDER-141's blBarrow in the old frame, along x, its handles −x, the wheels at x 0.1; the sacks on its
+  //  bed at the kit's `load` spot (0, 0.47, 0), as before. ?vehicles141=old: the boxes and discs)
+  const kb = geo613(KEY141, 'blBarrow');
+  if (kb) P.add(kb, mat613());
+  else {
+    P.add(cached('blbarrow', () => compose([[bbox(0.9, 0.08, 0.7, 0.02), 0, 0.42, 0], ...[-1, 1].map((s) => [bbox(0.9, 0.2, 0.05, 0.01), 0, 0.52, s * 0.34]), [bbox(0.05, 0.25, 0.7, 0.01), 0.45, 0.55, 0],
+      ...[-1, 1].map((s) => [bbox(1.1, 0.05, 0.05, 0.01), -0.85, 0.5, s * 0.3, 0, 0, 0.18])])), BM.teal());
+    for (const s of [-1, 1]) P.add(cached('blbwheel', () => compose([[cyl(0.26, 0.26, 0.06, 12).rotateX(Math.PI / 2)], [cyl(0.05, 0.05, 0.08, 6).rotateX(Math.PI / 2)]])), BM.post(), 0.1, 0.26, s * 0.42);
+  }
   // (EXP-2, PLACE-1: the sacks lie on the barrow's bed, not through it from the ground)
   sack(P, { lx: 0.12, ly: 0.47, lz: -0.1, lry: 0.4 }); sack(P, { lx: -0.14, ly: 0.47, lz: 0.1, lry: -0.3, color: '#cbb488' });
   P.box(-0.2, 0, 0.75, 0.45, 0.9, { block: true }); P.r = 1.0;

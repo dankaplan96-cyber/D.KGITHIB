@@ -61,6 +61,7 @@ import {
 } from './kit.js';
 import { parapetWalls } from '../engine/sweep318.js';   // (SWEEP-318: a parapet's corners)
 import { geo613, mat613 } from './props613.js';   // (PROPS-613: ORDER-130's cacti and the dig's buckets; ?props130=old: the code-built ones)
+import { KEY141 } from './vehicles141.js';   // (VEHICLES-141: the project ferry at the pier; ?vehicles141=old: the code-built one)
 
 export const DESERT = { x: 3400, z: 0 };
 const SIZE = 300, SEGS = 300;   // (the original's island reaches 141 m from our centre; 1 m points, as before, on whole metres: the dig's walls and discs sample as they did)
@@ -654,7 +655,11 @@ export function* buildDesertSteps(scene, physics) {
   // (REVIEW-DESERT-ART b: the hull closed by its deck, sitting in the water; the cabin on the deck; the glowing disc
   //  under the hull gone — the hull was an open bowl seen as a white sliver under a floating box)
   const ferry = new THREE.Group(); ferry.position.set(DOCK.x - 6, SEA_Y - 0.5, DOCK.z - 4.2); group.add(ferry);
-  {
+  // (VEHICLES-141: ORDER-141's ferrySmall in the old hull's frame: keel at y 0, along x, the cabin in the middle; its
+  //  white hull, teal strake and red boot-top, the wheelhouse, rails and life rings. ?vehicles141=old: the old hull)
+  const kf = geo613(KEY141, 'ferrySmall');
+  if (kf) { const m = new THREE.Mesh(kf, mat613()); m.castShadow = true; m.receiveShadow = true; m.name = 'ferry141'; ferry.add(m); }
+  else {
     const FB = new Batch(ferry);
     FB.add(lathe([[0.01, 0], [1.4, 0.15], [1.7, 0.9], [1.75, 1.6], [1.6, 1.66], [0.01, 1.66]], 20, 1), pm('#e8eef2', 0.4), 0, 0, 0, 0, 0, 0, 3.6, 1, 1);
     FB.add(cyl(1.62, 1.62, 0.06, 20, 1), plank, 0, 1.69, 0, 0, 0, 0, 3.55, 1, 1);   // the deck

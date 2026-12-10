@@ -12,6 +12,8 @@
 // plaster ones for the huts' walls and domes: each hut's colour is in its vertices, so all the huts are two draws.
 import * as THREE from 'three';
 import { tm, cached, bbox, cyl, lathe, panelGeo, frameGeo, fillGeo, rod, member } from './kit.js';
+import { geo613, mat613 } from './props613.js';   // (VEHICLES-141: the zeppelin's gondola; ?vehicles141=old: the code-built one)
+import { KEY141 } from './vehicles141.js';
 
 const q = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('knartas') || ''; } catch { return ''; } })();
 // (#17, the user's pick 26.11: the Franco huts and the moored zeppelin are Knartas's look; ?knartas=old shows the old houses)
@@ -221,9 +223,16 @@ export function zeppelinMast(P, o) {
   for (let k = 0; k < 4; k++) add(fin, mats.vc, M(0, hy, z0 + L * 0.8, 0, 0).multiply(new THREE.Matrix4().makeRotationZ(k * Math.PI / 2)).multiply(new THREE.Matrix4().makeTranslation(0, Rh * 0.4, 0)));
   // the gondola under the hull's middle: a timber cabin with dark windows, a rounded nose, two struts
   const gz = z0 + L * 0.42, gy = hy - Rh - 1.0;
-  add(bbox(1.5, 1.15, 4.4, 0.25, 2.2), mats.wood, M(0, gy, gz));
-  for (const s of [-1, 1]) add(cached('zep-gwin', () => tintGeo(bbox(0.04, 0.38, 3.3, 0.01, 1), '#2a3038')), mats.vc, M(s * 0.76, gy + 0.18, gz));
-  add(cached('zep-groof', () => tintGeo(bbox(1.62, 0.12, 4.6, 0.04, 1), '#8a3a30')), mats.vc, M(0, gy + 0.62, gz));
+  // (VEHICLES-141: ORDER-141's gondola, centred where the old cabin was, along z, its nose −z: a planked cabin with framed
+  //  windows, a rounded nose, the roof in the old red; the struts, engines and nacelles below stay the game's.
+  //  ?vehicles141=old: the box, the two window strips and the roof slab)
+  const kgo = geo613(KEY141, 'gondola');
+  if (kgo) add(kgo, mat613(), M(0, gy, gz));
+  else {
+    add(bbox(1.5, 1.15, 4.4, 0.25, 2.2), mats.wood, M(0, gy, gz));
+    for (const s of [-1, 1]) add(cached('zep-gwin', () => tintGeo(bbox(0.04, 0.38, 3.3, 0.01, 1), '#2a3038')), mats.vc, M(s * 0.76, gy + 0.18, gz));
+    add(cached('zep-groof', () => tintGeo(bbox(1.62, 0.12, 4.6, 0.04, 1), '#8a3a30')), mats.vc, M(0, gy + 0.62, gz));
+  }
   for (const dz of [-1.4, 1.4]) rod(P.B, W(0, gy + 0.6, gz + dz), W(0, hy - Rh * 0.92, gz + dz * 1.1), 0.05, mats.brass, 5);
   // two engines on outriggers, each a nacelle and a two-bladed propeller (still: moored)
   for (const s of [-1, 1]) {
