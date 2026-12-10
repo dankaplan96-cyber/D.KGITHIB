@@ -40,9 +40,10 @@ harbour has no line to it and stays as it was. Berta (`p68_wash`) and Dessa (`p6
 "The harbour row is warm: tell the council in the embassy's hall", with a star on its door. In the hall, Mira says: "Warm
 feet under the table at last. Three breaks, just as the book said." The step then reads done ("The harbour row is warm").
 Berta and Dessa keep their line when talked to afterwards. Talked to again at the table, Mira follows the pipe ("Follow
-the iron covers along the line..." while it is mended; "The harbour row is warm. Now Merrow's catalogue..." after), and
-Amaru's "too cold to stand up" gives way to "The room's warm enough to judge in now. Bring us what Merrow's catalogue
-says."
+the iron covers along the line..." while it is mended; "The harbour row is warm. One promise kept..." after), and
+Amaru's "too cold to stand up" gives way to "Warm enough to stand up now. We won't; there's more on this table than
+pipes." Neither says the council can judge yet: the plan's restore thread has two more tasks, and the evidence thread is
+still open.
 
 **Showing progress at every break:**
 - the covers' warm front;
@@ -128,7 +129,11 @@ counts are under Tests.
 Automated runtime only (SwiftShader). Checks by hand: `node tests/module-parse.mjs` PASS (615 files), `node tools/he-bundle.mjs`,
 `node tests/dialogue-check.mjs` PASS (Hebrew 8107 of 8107 keys; none of its warnings is on the new keys).
 
-`SERVE=1 node tests/ch17heat.mjs`: 22 of 22 PASS, no errors (final run). Its log shows Berta and Dessa both reacting at
+`SERVE=1 node tests/ch17heat.mjs`: 22 of 22 PASS, no errors (final run). That run straddled later edits, made after
+it had started (the files are served from disk and it reloads the page three times): Amaru's return line (`ch17entry.js`,
+`ch17heat.js`, the text, `he-text.js`). After it ended: Dessa's line reworded, and Mira's and Amaru's return lines
+softened (text only). Only module-parse and dialogue-check were run on the final tree, both PASS; the browser test was
+not repeated for these. Its log shows Berta and Dessa both reacting at
 the fit (`c17_ht_wash`, `c17_ht_fish`, then `c17_ht_done`). There are 26 covers and 3 posts. The Hint's ids per step
 are `c17heat:2`, `c17heat:3` and `c17heat:3b`, and its solutions name the wheels and the quay.
 
@@ -141,20 +146,22 @@ the player's E is pressed (`P.tap('KeyE')`). The act plays out and every line is
 - taking the length, then fitting it;
 - the end state, done exactly once;
 - Mira's word in the hall;
-- the Hint's id and solution per step;
-- `?ch1718=old` on the mid-way save.
+- the Hint's id and solution for steps 2, 3 and 3b (step 1's is not asserted);
+- `?ch1718=old` on the mid-way save (`?principal68=old` was not run: that it adds nothing there is code-only).
 
 The walk between the breaks was not driven by input.
 
-Draw calls at the junction camera, in the same scene, with the line's meshes shown and then hidden: 187 against 184 (+3).
+Draw calls (measured at the junction camera only; the row's view was not measured), in the same scene, with the line's meshes shown and then hidden: 187 against 184 (+3).
 A first try compared this count against a `?ch1718=old` page (274). That is not like for like (the scenes differ), and
 it was replaced.
 
-Stuck-sweep: `SERVE=1 ONLY=p68 KITS=1 node tests/stuck-sweep.mjs` gave 86,698 cells, 0 trapped, 0 not out fast, 0 notches,
-PASS (`captures/ch17heat/stuck-sweep.json`). This sweep ran before the row was narrowed to the west houses. That change
-only removes posts and their colliders.
+Stuck-sweep, whole island: `SERVE=1 ONLY=p68 KITS=1 node tests/stuck-sweep.mjs` gave 86,698 cells. Of 12,914 samples,
+the default cap tried 6,000: 0 trapped, 0 not out fast, 0 notches, PASS (`captures/ch17heat/stuck-sweep.json`). This
+sweep ran before the row was narrowed to the west houses; that change only removes posts and their colliders.
 
-A patch sweep with `AT` and no height swept 0 cells and is not counted.
+Around the run by the row, on the final layout: `AT=5189.5,-2354,3 MAXR=22` gave 4,783 cells, all 940 samples tried, 0
+trapped, 0 notches, PASS (`captures/ch17heat/stuck-sweep-run.json`). The junction, 30 m away, is covered only by the
+whole-island sweep. A first patch try without the height (the island needs it) swept 0 cells and is not counted.
 
 Pictures (`captures/ch17heat/`, 960x540, deviceScaleFactor 1):
 - `break1-before.jpg`, `break1-after.jpg`: the column's joint, crooked and leaking, then lined up;

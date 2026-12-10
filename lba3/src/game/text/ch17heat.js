@@ -20,9 +20,9 @@ Object.assign(STR.en, {
   c17_ht_mira: 'Warm feet under the table at last. Three breaks, just as the book said.',
   // Mira, talked to again at the table while the pipe is being mended, and after
   c17_rt_mira2: 'Follow the iron covers along the line. Where they go cold, the next break is.',
-  c17_rt_mira3: "The harbour row is warm. Now Merrow's catalogue, and then we can judge.",
-  // Amaru (the chair), talked to again at the table once the row is warm (his council line: "until the room is warm enough to judge in")
-  c17_rt_chair2: "The room's warm enough to judge in now. Bring us what Merrow's catalogue says.",
+  c17_rt_mira3: "The harbour row is warm. One promise kept, and the whole island noticed.",
+  // Amaru (the chair), talked to again at the table once the row is warm (in place of "it's too cold to stand up")
+  c17_rt_chair2: "Warm enough to stand up now. We won't; there's more on this table than pipes.",
   // ---- the objective's step, the journal, the pocket
   c17_obj_heat2: 'Get the heat to the harbour row: it stops at the junction below the upper terrace',
   c17_obj_heat3: 'Get the heat to the harbour row: a length of pipe is missing by the row',

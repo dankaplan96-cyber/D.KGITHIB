@@ -230,8 +230,8 @@ none of them is said.
 | `c17_ht_done` (new) | ch17heat.js | hero | That's the harbour row warm. The council will want to hear it. |
 | `c17_ht_mira` (new) | ch17heat.js | mira | Warm feet under the table at last. Three breaks, just as the book said. |
 | `c17_rt_mira2` (new) | ch17heat.js | mira | Follow the iron covers along the line. Where they go cold, the next break is. |
-| `c17_rt_mira3` (new) | ch17heat.js | mira | The harbour row is warm. Now Merrow's catalogue, and then we can judge. |
-| `c17_rt_chair2` (new) | ch17heat.js | chair | The room's warm enough to judge in now. Bring us what Merrow's catalogue says. |
+| `c17_rt_mira3` (new) | ch17heat.js | mira | The harbour row is warm. One promise kept, and the whole island noticed. |
+| `c17_rt_chair2` (new) | ch17heat.js | chair | Warm enough to stand up now. We won't; there's more on this table than pipes. |
 
 14 new spoken lines: Twinsen 8 (at the breaks, each said once, and when the row is warm), Berta (`p68_wash`) and Dessa
 (`p68_fish`) one each when the heat reaches the row and they are near (and when talked to after), Mira 3 (her word back at
