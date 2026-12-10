@@ -1147,7 +1147,7 @@ export class NPC extends Actor {
     const v = dt > 0 ? Math.hypot(this.pos.x - x0, this.pos.z - z0) / dt : 0;
     this.gait = (this.gait ?? 0) + (v - (this.gait ?? 0)) * Math.min(1, dt * 10);
     if (moving && this.gait < 0.15) moving = false;
-    this.rig.play((this.pinY != null && this.forceAnim) || this.forceAnim === 'doze' ? this.forceAnim : this.talking ? 'talk' : moving ? 'walk' : this.listenTo ? 'listen' : (!this.backTo && this.forceAnim) || 'idle');
+    this.rig.play((this.pinY != null && this.forceAnim) || this.forceAnim === 'doze' ? this.forceAnim : this.game.time < (this.flinchUntil613 || 0) ? 'hurt' : this.talking ? 'talk' : moving ? 'walk' : this.listenTo ? 'listen' : (!this.backTo && this.forceAnim) || 'idle');
     this.placeRig();
     this.rig.update(dt, moving ? this.gait : 0);
     this.sync();
@@ -2168,6 +2168,7 @@ export class MagicBall {
     g.audio.play(snd, this.pos);
     g.particles.burst(this.pos.x, this.pos.y, this.pos.z, '#ffe9a0', 5, 2);
     this.flash(this.pos.x, this.pos.y, this.pos.z, 0.35, false);
+    g.townReact?.ball(this.pos);   // (MAGIC-1: a resident close by flinches and says so: townreact613.js)
     if (this.bounces < 0) { this.state = 'return'; this.retT = 0; }
     void kind;
   }

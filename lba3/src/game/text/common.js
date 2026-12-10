@@ -162,6 +162,16 @@ Object.assign(STR.en, {
   idle_arthur_pass: "Did you see the snow yet? Mum says you can't bring snow home. I think you can if you run.",
   idle_arthur_observatory: "I listen to the radio all day in case you call. Mum says I'd hear you better if I ate something.",
   idle_arthur_council: "Mum says Zeelich's council talks for days. Like school, but with stamps.",
+  // (MAGIC-3: the late chapters at home; before, "Hello, Twinsen." The story's prologue.js baseTalk reads them;
+  //  ?magic613c=old keeps the hello)
+  idle_zoe_balances: "Gilbert still won't let go of that lever. He eats with one hand now. Find the man a better one.",
+  idle_arthur_balances: "Did you get my float? A glazed one. Blue. Or green. Or any. I'm not fussy.",
+  idle_zoe_survey: "Arthur heard there are people on Ballastra asleep for years. Now he wants a bed with a lid.",
+  idle_arthur_survey: "Do the sleepers dream? If I slept ten years, I'd dream about breakfast.",
+  idle_zoe_shell: "Down under the station, then. I'll keep the radio on. Come back up with everything you took down.",
+  idle_arthur_shell: "Is there really something asleep under the island? I'm walking on tiptoe, just in case.",
+  idle_zoe_core: "Mira has her valves, Oku has his mills, and I have the radio. Go on. We've got you.",
+  idle_arthur_core: "Mum says I'm in charge of the house. I've locked the biscuits away. From me.",
   idle_gilbert_dig: "Zoé said on the radio the ships take three in ten. I counted my street. I don't like the sums.",
   idle_gilbert_steam: "The heat posts still glow. Nice of the Project, while it decides who to leave behind.",
   idle_gilbert_pass: "I've packed one bag. Not because of any list. Because Mira keeps asking if I have.",

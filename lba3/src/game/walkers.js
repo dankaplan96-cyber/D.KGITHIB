@@ -729,7 +729,7 @@ export class Resident extends NPC {
     const h = this.game.hero;
     if (this.st !== 'sitin' && this.st !== 'seated') this.angle = dampAngle(this.angle, this.angleTo(h), 6, dt);
     const seated = this.st === 'seated' || this.st === 'sitin';
-    this.rig.play(seated ? 'sit' : this.talking ? 'talk' : 'idle');
+    this.rig.play(seated ? 'sit' : this.game.time < (this.flinchUntil613 || 0) ? 'hurt' : this.talking ? 'talk' : 'idle');   // (MAGIC-1: a ball or a strike close by: the recoil first, townreact613.js)
     this.placeRig();
     this.rig.update(dt, 0);
     if (seated) this.foldCoat();
