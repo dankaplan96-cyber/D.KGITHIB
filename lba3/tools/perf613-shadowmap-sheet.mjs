@@ -25,8 +25,9 @@ for (const P of places) {
   for (const V of variants) {
     const r = await ev(({ V }) => {
       const G = game, C = G.shadowCache; G.env.setShadowMap(V.size, V.half); C.drop();
-      let n = 0; for (; n < 800; n++) { G.frame(1 / 60, true); if (C.cache && !C.next && n > 20) break; }
-      for (let i = 0; i < 12; i++) G.frame(1 / 60, true);
+      // (renders only, no simulated frame: the people, birds and clouds stay where they are, so what differs is the shadow)
+      let n = 0; for (; n < 800; n++) { G.renderer.render(); if (C.cache && !C.next && n > 20) break; }
+      for (let i = 0; i < 12; i++) G.renderer.render();
       G.renderer.render(); return { png: G.renderer.renderer.domElement.toDataURL('image/png'), frames: n, size: G.env.sun.shadow.mapSize.x, half: G.env.sun.shadow.camera.right };
     }, { V });
     const f = path.join(OUT, `${P.id}-${V.id}.png`);
