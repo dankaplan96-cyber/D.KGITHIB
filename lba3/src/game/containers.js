@@ -41,7 +41,7 @@ import { routeDist, keshClear } from './keshlife.js';
 import { zlClear } from './zeelife.js';
 import { flatKeep } from './citadel-layout.js';
 import { PLACE325, GOODS_REACH, wallNear, shutToWall, isFace } from './place325.js';
-const GOODSFAR613 = typeof location === 'undefined' || !/[?&]goodsfar613=old\b/.test(location.search), GOODS_FAR = 9;   // (PLACE-325: a new piece by a wall or a group)
+const GOODSFAR613 = typeof location === 'undefined' || !/[?&]goodsfar613=old\b/.test(location.search), GOODS_FAR = 16;   // (PLACE-325: a new piece by a wall or a group)
 import { PIPPA_AT612 } from './px612.js';   // (PX-612 #5: Pippa's place with her stall moved out)
 
 const ANY = ['money', 'life', 'magic'];   // the original's Info0 112 (16 money + 32 life + 64 magic)
