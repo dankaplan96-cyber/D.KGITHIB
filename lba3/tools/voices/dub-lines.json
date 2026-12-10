@@ -4692,6 +4692,11 @@
    "keys": "^c17_cap_later(_sub)?$",
    "file": "src/game/story/ch17entry.js",
    "why": "CH17-ENTRY: an on-screen time caption, not speech"
+  },
+  {
+   "keys": "^h17_[0-9a-z]+_(dir|place|sol)$",
+   "file": "src/game/story/ch17heat.js",
+   "why": "CH17-HEAT: the Hint panel's direction, place and Show-solution texts, read on screen"
   }
  ],
  "shared": [
