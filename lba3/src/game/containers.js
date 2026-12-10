@@ -40,7 +40,8 @@ import { DESERT, coastDist, trackDist } from './desert.js';
 import { routeDist, keshClear } from './keshlife.js';
 import { zlClear } from './zeelife.js';
 import { flatKeep } from './citadel-layout.js';
-import { PLACE325, GOODS_REACH, wallNear, shutToWall, isFace } from './place325.js';   // (PLACE-325: a new piece by a wall or a group)
+import { PLACE325, GOODS_REACH, wallNear, shutToWall, isFace } from './place325.js';
+const GOODSFAR613 = typeof location === 'undefined' || !/[?&]goodsfar613=old\b/.test(location.search), GOODS_FAR = 9;   // (PLACE-325: a new piece by a wall or a group)
 import { PIPPA_AT612 } from './px612.js';   // (PX-612 #5: Pippa's place with her stall moved out)
 
 const ANY = ['money', 'life', 'magic'];   // the original's Info0 112 (16 money + 32 life + 64 magic)
@@ -354,9 +355,9 @@ export function pieceRoom(physics, R, px, pz, r) {
 // pieceRoom passes) by a wall, slid square onto it (STUCK-320's gap under WALL_SHUT); else the nearest beside (0.3 m) of
 // another piece (a group); else none: the giver is not placed (its id unused; a save's key for it is dropped as an
 // unknown giver's, main.js refillGivers). ?place325=old: the first spot pieceRoom passes within 3 m, as before
-export function goodsSpots(physics, R, x, z, r, fp) {
+export function goodsSpots(physics, R, x, z, r, fp, reach = GOODS_REACH) {
   let group = null;
-  for (let d = 0; d <= GOODS_REACH + 1e-6; d += 0.5) for (let q = 0; q < (d ? 12 : 1); q++) {
+  for (let d = 0; d <= reach + 1e-6; d += 0.5) for (let q = 0; q < (d ? 12 : 1); q++) {
     const a = (q * Math.PI) / 6, px = x + Math.sin(a) * d, pz = z + Math.cos(a) * d;
     if (pieceRoom(physics, R, px, pz, r)) continue;
     const gh = physics.groundAt(px, pz), w = wallNear(physics, px, pz, 0, { r }, gh, 0.9, isFace);
@@ -379,7 +380,12 @@ export function goodsSpots(physics, R, x, z, r, fp) {
 // Island one of Citadel's (props.js, in the region's Kit: kind given by the spot)
 function newPiece(physics, R, B, x, z, k, kitKind = null) {
   const kind = kitKind || (k % 2 ? 'crate' : 'barrel'), fp = kitKind && FOOT[kitKind], r = fp ? rad(fp) : kind === 'crate' ? 0.5 : 0.36;
-  const spots = PLACE325 ? goodsSpots(physics, R, x, z, r, fp || (kind === 'crate' ? { hw: 0.37, hd: 0.37 } : { r: 0.36 })) : null;
+  const foot = fp || (kind === 'crate' ? { hw: 0.37, hd: 0.37 } : { r: 0.36 });
+  let spots = PLACE325 ? goodsSpots(physics, R, x, z, r, foot) : null;
+  // (GOODSFAR-613, KNOWN-613 #9: a giver with no wall or group within 4 m — Zeelich's street south, the desert track's last
+  //  bend and the dig's rim — was not placed at all, and the regions fell short of their containers; it looks further, to
+  //  GOODS_FAR, for a wall or a group before it is dropped. `?goodsfar613=old`)
+  if (spots && !spots.length && GOODSFAR613) spots = goodsSpots(physics, R, x, z, r, foot, GOODS_FAR);
   if (spots && !spots.length) return null;
   for (const d of [0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0]) for (let q = 0; q < (spots ? (d ? 0 : spots.length) : (d ? 12 : 1)); q++) {
     const a = (q * Math.PI) / 6, px = spots ? spots[q].x : x + Math.sin(a) * d, pz = spots ? spots[q].z : z + Math.cos(a) * d;
