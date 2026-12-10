@@ -4527,6 +4527,11 @@
    "keys": "^h613_zt_[a-z]+_(dir|pl|sol)$",
    "file": "src/game/story/zeelift.js",
    "why": "FLOW-613: the Hint panel's direction, place and Show-solution texts (hint613.js), read on screen, not spoken"
+  },
+  {
+   "keys": "^c17_cap_later(_sub)?$",
+   "file": "src/game/story/ch17entry.js",
+   "why": "CH17-ENTRY: an on-screen time caption, not speech"
   }
  ],
  "shared": [
