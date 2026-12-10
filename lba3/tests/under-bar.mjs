@@ -135,12 +135,14 @@ const e = await ev(([D]) => {
   out.deep = P.exitTo('c3-deep').to;
   const n = G.npcs.find((q) => q.def.id === 'dp_tolli'); out.tolli = here('dp_tolli');
   let moved = 0, p = n ? [n.pos.x, n.pos.z] : [0, 0]; for (let k = 0; n && k < 250; k++) { G.step(0.1); moved += Math.hypot(n.pos.x - p[0], n.pos.z - p[1]); p = [n.pos.x, n.pos.z]; }
-  out.moved = +moved.toFixed(1); const s0 = (window._said || []).length; out.tTalk = out.tolli ? P.talk('dp_tolli').r : 'absent';
+  out.moved = +moved.toFixed(1); // (KNOWN-613: since TESTER-FIXES a resident's one line of up to three short sentences goes over the head — walkers.js Remarks,
+  //  P116 — and Tolli's note is such a line: it is read from the remark, as from the box)
+  if (!G.remarks._ub) { G.remarks._ub = true; const sh = G.remarks.show.bind(G.remarks); G.remarks.show = (q, a) => { (window._said ||= []).push(a[1][0]); return sh(q, a); }; }
+  const s0 = (window._said || []).length; out.tTalk = out.tolli ? P.talk('dp_tolli').r : 'absent';
   // (KNOWN-613: since U-5 The Quiet Channel, d12dd47c, his first talk at home is Matto on shift with him, qc_t_home_2, once
   //  the channel was opened; Vesk's note is his next)
   if (out.tolli && G.flags.dx_qc_tolHome) P.talk('dp_tolli');
-  out.tLines = (window._said || []).slice(s0).map((l) => String(l).slice(0, 70)); out.tKey = game.flags.chapterKey ?? null;
-  out.tFlags = [!!G.flags.dx_qc_tolHome, !!G.flags.c3_veskHelped, !!G.flags.ep_vcell, !!G.flags.dx_qc_open];
+  out.tLines = (window._said || []).slice(s0).map((l) => String(l).slice(0, 70));
   out.lamp = G.room.hoist?.open; out.hoist = lookAt('hoist').r; out.cons = lookAt('console').r; out.diag = lookAt('diagram').r;
   out.enemies = G.enemies.filter((x) => x.present && x.alive && Math.hypot(x.pos.x - G.room.center.x, x.pos.z - G.room.center.z) < 20).length;
   out.gallery = P.exitTo('c3-gallery').to;
