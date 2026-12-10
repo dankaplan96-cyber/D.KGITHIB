@@ -1,0 +1,559 @@
+{
+ "hubs": {
+  "citadel": {
+   "placed": [
+    {
+     "kind": "cans",
+     "x": -60.8,
+     "y": 2.3,
+     "z": -5.4,
+     "ry": 0
+    },
+    {
+     "kind": "pot",
+     "x": -45.25,
+     "y": 2.3,
+     "z": 19.47,
+     "ry": 3.14
+    },
+    {
+     "kind": "vane0",
+     "x": -66.75,
+     "y": 2.3,
+     "z": 7.23,
+     "ry": 3.14
+    },
+    {
+     "kind": "bell",
+     "x": -31.59,
+     "y": 2.3,
+     "z": 24.8,
+     "ry": -1.57
+    }
+   ],
+   "skipped": [],
+   "throws": [
+    {
+     "kind": "cans",
+     "tries": [
+      {
+       "beh": "F1",
+       "hit": false,
+       "moved": false,
+       "maxRot": 0,
+       "sounds": [
+        "throw",
+        "bounceWall",
+        "bounceGround"
+       ]
+      },
+      {
+       "beh": "F3",
+       "hit": false,
+       "moved": false,
+       "maxRot": 0,
+       "sounds": [
+        "throw",
+        "bounceWall",
+        "bounceGround"
+       ]
+      },
+      {
+       "beh": "F2",
+       "hit": false,
+       "moved": false,
+       "maxRot": 0,
+       "sounds": [
+        "throw",
+        "bounceWall",
+        "bounceGround"
+       ]
+      }
+     ],
+     "ballAfter": "idle"
+    },
+    {
+     "kind": "pot",
+     "tries": [
+      {
+       "beh": "F1",
+       "hit": true,
+       "moved": true,
+       "maxRot": 0.213,
+       "sounds": [
+        "throw",
+        "pipeKnock",
+        "clang"
+       ]
+      }
+     ],
+     "ballAfter": "idle"
+    },
+    {
+     "kind": "vane0",
+     "tries": [
+      {
+       "beh": "F1",
+       "hit": true,
+       "moved": true,
+       "maxRot": 0.456,
+       "sounds": [
+        "throw",
+        "gearClack",
+        "hitMachine"
+       ]
+      }
+     ],
+     "ballAfter": "idle"
+    },
+    {
+     "kind": "bell",
+     "tries": [
+      {
+       "beh": "F1",
+       "hit": true,
+       "moved": true,
+       "maxRot": 0.115,
+       "sounds": [
+        "throw",
+        "tRing",
+        "clang"
+       ]
+      }
+     ],
+     "ballAfter": "idle"
+    }
+   ]
+  },
+  "zeelich": {
+   "placed": [
+    {
+     "kind": "chimes",
+     "x": 2369.61,
+     "y": 6,
+     "z": -14.18,
+     "ry": -1.57
+    },
+    {
+     "kind": "pot",
+     "x": 2383.57,
+     "y": 6,
+     "z": 8.25,
+     "ry": -2.27
+    },
+    {
+     "kind": "cans",
+     "x": 2365.35,
+     "y": 6,
+     "z": 11.25,
+     "ry": 1.57
+    },
+    {
+     "kind": "bell",
+     "x": 2386.25,
+     "y": 6,
+     "z": 16.09,
+     "ry": 0
+    }
+   ],
+   "skipped": [],
+   "throws": [
+    {
+     "kind": "chimes",
+     "tries": [
+      {
+       "beh": "F1",
+       "hit": true,
+       "moved": true,
+       "maxRot": 0.345,
+       "sounds": [
+        "throw",
+        "tRing",
+        "hitCrystal"
+       ]
+      }
+     ],
+     "ballAfter": "idle"
+    },
+    {
+     "kind": "pot",
+     "tries": [
+      {
+       "beh": "F1",
+       "hit": true,
+       "moved": true,
+       "maxRot": 0.213,
+       "sounds": [
+        "throw",
+        "pipeKnock",
+        "clang"
+       ]
+      }
+     ],
+     "ballAfter": "idle"
+    },
+    {
+     "kind": "cans",
+     "tries": [
+      {
+       "beh": "F1",
+       "hit": false,
+       "moved": false,
+       "maxRot": 0,
+       "sounds": [
+        "throwDud",
+        "ballDud",
+        "ballReturn",
+        "catch"
+       ]
+      },
+      {
+       "beh": "F3",
+       "hit": false,
+       "moved": false,
+       "maxRot": 0,
+       "sounds": [
+        "throwDud",
+        "ballDud",
+        "ballReturn",
+        "catch"
+       ]
+      },
+      {
+       "beh": "F2",
+       "hit": false,
+       "moved": false,
+       "maxRot": 0,
+       "sounds": [
+        "throwDud",
+        "ballDud",
+        "ballReturn",
+        "catch"
+       ]
+      }
+     ],
+     "ballAfter": "idle"
+    },
+    {
+     "kind": "bell",
+     "tries": [
+      {
+       "beh": "F1",
+       "hit": true,
+       "moved": true,
+       "maxRot": 0.078,
+       "sounds": [
+        "throwDud",
+        "tRing",
+        "clang"
+       ]
+      }
+     ],
+     "ballAfter": "idle"
+    }
+   ]
+  },
+  "desert": {
+   "placed": [
+    {
+     "kind": "vane1",
+     "x": 3349.1,
+     "y": 4.98,
+     "z": -9.27,
+     "ry": -3.11
+    },
+    {
+     "kind": "pot",
+     "x": 3334.81,
+     "y": 5,
+     "z": 6.72,
+     "ry": -3.04
+    },
+    {
+     "kind": "potRow",
+     "x": 3346.1,
+     "y": 5,
+     "z": 15.39,
+     "ry": -1.57
+    },
+    {
+     "kind": "bell",
+     "x": 3360.88,
+     "y": 5,
+     "z": 15.07,
+     "ry": -1.77
+    }
+   ],
+   "skipped": [],
+   "throws": [
+    {
+     "kind": "vane1",
+     "tries": [
+      {
+       "beh": "F1",
+       "hit": true,
+       "moved": true,
+       "maxRot": 0.456,
+       "sounds": [
+        "throwDud",
+        "gearClack",
+        "hitMachine"
+       ]
+      }
+     ],
+     "ballAfter": "idle"
+    },
+    {
+     "kind": "pot",
+     "tries": [
+      {
+       "beh": "F1",
+       "hit": true,
+       "moved": true,
+       "maxRot": 0.213,
+       "sounds": [
+        "throwDud",
+        "pipeKnock",
+        "clang"
+       ]
+      }
+     ],
+     "ballAfter": "idle"
+    },
+    {
+     "kind": "potRow",
+     "tries": [
+      {
+       "beh": "F1",
+       "hit": false,
+       "moved": false,
+       "maxRot": 0,
+       "sounds": [
+        "throwDud",
+        "ballDud",
+        "ballReturn",
+        "catch"
+       ]
+      },
+      {
+       "beh": "F3",
+       "hit": false,
+       "moved": false,
+       "maxRot": 0,
+       "sounds": [
+        "throwDud",
+        "ballDud",
+        "ballReturn",
+        "catch"
+       ]
+      },
+      {
+       "beh": "F2",
+       "hit": false,
+       "moved": false,
+       "maxRot": 0,
+       "sounds": [
+        "throwDud",
+        "ballDud",
+        "ballReturn",
+        "catch"
+       ]
+      }
+     ],
+     "ballAfter": "idle"
+    },
+    {
+     "kind": "bell",
+     "tries": [
+      {
+       "beh": "F1",
+       "hit": true,
+       "moved": true,
+       "maxRot": 0.115,
+       "sounds": [
+        "throwDud",
+        "tRing",
+        "clang"
+       ]
+      }
+     ],
+     "ballAfter": "idle"
+    }
+   ]
+  },
+  "hamalayi": {
+   "placed": [
+    {
+     "kind": "fish",
+     "x": 4308.66,
+     "y": 12.03,
+     "z": 22.54,
+     "ry": -0.39
+    },
+    {
+     "kind": "pot",
+     "x": 4278.07,
+     "y": 12.23,
+     "z": 16.95,
+     "ry": 2.07
+    },
+    {
+     "kind": "vane0",
+     "x": 4304.65,
+     "y": 12.1,
+     "z": 14,
+     "ry": -2.56
+    },
+    {
+     "kind": "lantern",
+     "x": 4291.31,
+     "y": 13.75,
+     "z": -3.42,
+     "ry": 1.57
+    }
+   ],
+   "skipped": [],
+   "throws": [
+    {
+     "kind": "fish",
+     "tries": [
+      {
+       "beh": "F1",
+       "hit": true,
+       "moved": true,
+       "maxRot": 0.285,
+       "sounds": [
+        "throwDud",
+        "ropeCreak",
+        "hitWood"
+       ]
+      }
+     ],
+     "ballAfter": "idle"
+    },
+    {
+     "kind": "pot",
+     "tries": [
+      {
+       "beh": "F1",
+       "hit": true,
+       "moved": true,
+       "maxRot": 0.213,
+       "sounds": [
+        "throwDud",
+        "pipeKnock",
+        "clang"
+       ]
+      }
+     ],
+     "ballAfter": "idle"
+    },
+    {
+     "kind": "vane0",
+     "tries": [
+      {
+       "beh": "F1",
+       "hit": false,
+       "moved": false,
+       "maxRot": 0,
+       "sounds": [
+        "throwDud",
+        "ballDud",
+        "ballReturn",
+        "catch"
+       ]
+      },
+      {
+       "beh": "F3",
+       "hit": true,
+       "moved": true,
+       "maxRot": 0.23,
+       "sounds": [
+        "throwDud",
+        "gearClack",
+        "hitMachine"
+       ]
+      }
+     ],
+     "ballAfter": "idle"
+    },
+    {
+     "kind": "lantern",
+     "tries": [
+      {
+       "beh": "F1",
+       "hit": false,
+       "moved": false,
+       "maxRot": 0,
+       "sounds": [
+        "throwDud",
+        "ballDud",
+        "ballReturn",
+        "catch"
+       ]
+      },
+      {
+       "beh": "F3",
+       "hit": false,
+       "moved": false,
+       "maxRot": 0,
+       "sounds": [
+        "throwDud",
+        "ballDud",
+        "ballReturn",
+        "catch"
+       ]
+      },
+      {
+       "beh": "F2",
+       "hit": false,
+       "moved": false,
+       "maxRot": 0,
+       "sounds": [
+        "throwDud",
+        "ballDud",
+        "ballReturn",
+        "catch"
+       ]
+      }
+     ],
+     "ballAfter": "idle"
+    }
+   ]
+  }
+ },
+ "calls": [
+  {
+   "kind": "cans",
+   "still": 1552,
+   "moving": 3279,
+   "old": 3185,
+   "deltaStill": -1633,
+   "deltaMoving": 94
+  },
+  {
+   "kind": "pot",
+   "still": 5290,
+   "moving": 7521,
+   "old": 6181,
+   "deltaStill": -891,
+   "deltaMoving": 1340
+  },
+  {
+   "kind": "vane0",
+   "still": 9916,
+   "moving": 12325,
+   "old": 9327,
+   "deltaStill": 589,
+   "deltaMoving": 2998
+  },
+  {
+   "kind": "bell",
+   "still": 13933,
+   "moving": 15304,
+   "old": 12218,
+   "deltaStill": 1715,
+   "deltaMoving": 3086
+  }
+ ]
+}

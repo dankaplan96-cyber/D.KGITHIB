@@ -1,0 +1,25 @@
+PASS citadel: 3-5 toys placed {"placed":["cans@-60.8,-5.4","pot@-45.25,19.47","vane0@-66.75,7.23","bell@-31.59,24.8"],"skipped":[]}
+FAIL citadel cans: the thrown ball makes it answer (sound and motion) and comes home {"tries":[{"beh":"F1","hit":false,"moved":false,"maxRot":0,"sounds":["throw","bounceWall","bounceGround"]},{"beh":"F3","hit":false,"moved":false,"maxRot":0,"sounds":["throw","bounceWall","bounceGround"]},{"beh":"F2","hit":false,"moved":false,"maxRot":0,"sounds":["throw","bounceWall","bounceGround"]}],"ball":"idle"}
+PASS citadel pot: the thrown ball makes it answer (sound and motion) and comes home {"tries":[{"beh":"F1","hit":true,"moved":true,"maxRot":0.213,"sounds":["throw","pipeKnock","clang"]}],"ball":"idle"}
+PASS citadel vane0: the thrown ball makes it answer (sound and motion) and comes home {"tries":[{"beh":"F1","hit":true,"moved":true,"maxRot":0.456,"sounds":["throw","gearClack","hitMachine"]}],"ball":"idle"}
+PASS citadel bell: the thrown ball makes it answer (sound and motion) and comes home {"tries":[{"beh":"F1","hit":true,"moved":true,"maxRot":0.115,"sounds":["throw","tRing","clang"]}],"ball":"idle"}
+PASS zeelich: 3-5 toys placed {"placed":["chimes@2369.61,-14.18","pot@2383.57,8.25","cans@2365.35,11.25","bell@2386.25,16.09"],"skipped":[]}
+FAIL zeelich cans: the thrown ball makes it answer (sound and motion) and comes home {"tries":[{"beh":"F1","hit":false,"moved":false,"maxRot":0,"sounds":["throw","bounceWall","bounceStone","bounceMetal"]},{"beh":"F3","hit":false,"moved":false,"maxRot":0,"sounds":["throw","bounceWall","bounceStone","bounceMetal","ballReturn"]},{"beh":"F2","hit":false,"moved":false,"maxRot":0,"sounds":["throwDud","ballDud","ballReturn","catch"]}],"ball":"idle"}
+PASS desert: 3-5 toys placed {"placed":["vane1@3349.1,-9.27","pot@3334.81,6.72","potRow@3346.1,15.39","bell@3360.88,15.07"],"skipped":[]}
+FAIL desert potRow: the thrown ball makes it answer (sound and motion) and comes home {"tries":[{"beh":"F1","hit":false,"moved":false,"maxRot":0,"sounds":["throwDud","ballDud","ballReturn","catch"]},{"beh":"F3","hit":false,"moved":false,"maxRot":0,"sounds":["throwDud","ballDud","ballReturn","catch"]},{"beh":"F2","hit":false,"moved":false,"maxRot":0,"sounds":["throwDud","ballDud","ballReturn","catch"]}],"ball":"idle"}
+PASS hamalayi: 3-5 toys placed {"placed":["fish@4308.66,22.54","pot@4278.07,16.95","vane0@4304.65,14","lantern@4291.31,-3.42"],"skipped":[]}
+PASS hamalayi lantern: the thrown ball makes it answer (sound and motion) and comes home {"tries":[{"beh":"F1","hit":true,"moved":true,"maxRot":0.182,"sounds":["throwDud","ropeCreak","hitCrystal"]}],"ball":"idle"}
+PASS (?magic613b=old) the second load is in play, no menu over it 
+PASS citadel (?magic613b=old): no toys 
+PASS zeelich (?magic613b=old): no toys 
+PASS desert (?magic613b=old): no toys 
+PASS hamalayi (?magic613b=old): no toys 
+CALLS (Citadel, the toy's pose: old / still / one toy moving) [{"kind":"cans","still":101,"moving":103,"old":99,"deltaStill":2,"deltaMoving":4},{"kind":"pot","still":213,"moving":229,"old":209,"deltaStill":4,"deltaMoving":20},{"kind":"vane0","still":230,"moving":249,"old":221,"deltaStill":9,"deltaMoving":28},{"kind":"bell","still":132,"moving":146,"old":122,"deltaStill":10,"deltaMoving":24}]
+--- verdict (tests/README.md "Reading a verdict") ---
+functional: 13 passed, 3 failed
+errors:     none
+resources:  no required file missing, 0 optional
+visual:     39 capture(s) written for review, not judged here
+VERDICT: FAIL (3 functional)
+3 FAILED
+exit 1

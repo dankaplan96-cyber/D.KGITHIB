@@ -32,6 +32,13 @@ import { D139, DRESS139_REGIONS, DRESS139_KITS, key139 } from './dress139.js';  
 import { N142, N142B, NATURE142_KIT, NATURE142_URL, KEY142 } from './nature142.js';   // (NATURE-142: ORDER-142's nature props, one kit; `?nature142=old`)
 import { VEHICLES141, VEHICLES141_KIT, VEHICLES141_URL, KEY141 } from './vehicles141.js';   // (VEHICLES-141: ORDER-141's boats, carts and gondola, one kit; `?vehicles141=old`)
 import { loadProps138, props138Geometry, PROPS138_REGIONS } from './props138.js';   // (PROPS-138B: ORDER-138's plain props, a kit a region; `?props138b=old`)
+import { makeKit } from './kitpack.js';
+
+// MAGIC-2 (MAGIC-613 proposal 2, toys613.js): ORDER-147's toys for the magic ball, fetched with the four busy hubs.
+// `?magic613b=old`: never fetched, nothing placed (the game as it was)
+export const MAGIC2 = typeof location === 'undefined' || !/[?&]magic613b=old\b/.test(location.search);
+export const KEY147 = '147';
+const KIT147_URL = 'assets/poly/kit147.json', KIT147 = makeKit(KIT147_URL, 'kit147');
 
 const off = (n) => typeof location !== 'undefined' && new RegExp(`[?&]props(${n}|613)=old\\b`).test(location.search);
 export const P130 = !off(130);
@@ -62,6 +69,7 @@ for (const r of DRESS139_REGIONS) KITS[key139(r)] = { on: D139, load: (u) => DRE
 KITS[KEY141] = { on: VEHICLES141, load: (u) => VEHICLES141_KIT.load(u), geo: (name, kind) => VEHICLES141_KIT.geometry(name, kind), url: VEHICLES141_URL };
 for (const r of PROPS138_REGIONS) KITS[key138(r)] = { on: PROPS138B, load: (u) => loadProps138(r, u), geo: (name, kind) => props138Geometry(r, name, kind), url: `assets/poly/props138_${r}.json` };
 KITS[KEY142] = { on: N142, load: (u) => NATURE142_KIT.load(u), geo: (name, kind) => NATURE142_KIT.geometry(name, kind), url: NATURE142_URL };
+KITS[KEY147] = { on: MAGIC2, load: (u) => KIT147.load(u), geo: (name, kind) => KIT147.geometry(name, kind), url: KIT147_URL };
 const DATA = {};   // n → the export, once loaded
 // what was placed: { new: { 'n:name': count }, old: { 'n:name': count } } (old: ON but the kit was not there yet)
 export const STATS613 = { new: {}, old: {}, loads: [] };
@@ -87,10 +95,10 @@ export function kitsFor613(gid) {
   // (PROPS-138B: Citadel's build also draws the isles' kit, its Zeelich harbour's jars, harbourzeelich.js)
   // (VEHICLES-141, KEY141: Citadel's crane barge and list cart, the desert's ferry and hand cart, Ballastra's boats, raft
   //  and barrow, the isles' cloud skiffs, ore cart and gondola, Wannie's mine's ore carts)
-  if (gid === 'citadel') return [135, key139('citadel'), KEY141, K138.citadel, K138.isles];
-  if (gid === 'desert') return [130, 135, key139('desert'), KEY142, KEY141, K138.desert];
-  if (gid === 'hamalayi') return [131, 135, key139('hamalayi'), KEY142, K138.hamalayi];
-  if (gid === 'zeelich') return [132, 133, 135, key139('zeelich'), KEY142, K138.zeelich, K138.isles];
+  if (gid === 'citadel') return [135, key139('citadel'), KEY141, K138.citadel, K138.isles, KEY147];
+  if (gid === 'desert') return [130, 135, key139('desert'), KEY142, KEY141, K138.desert, KEY147];
+  if (gid === 'hamalayi') return [131, 135, key139('hamalayi'), KEY142, K138.hamalayi, KEY147];
+  if (gid === 'zeelich') return [132, 133, 135, key139('zeelich'), KEY142, K138.zeelich, K138.isles, KEY147];
   if (gid.startsWith('isle_')) return [132, 133, 135, key139('isles'), KEY142, KEY141, K138.isles];
   if (gid === 'ballastra' || gid.startsWith('bl_')) return [133, key139('ballastra'), ...(N142B ? [KEY142] : []), KEY141, K138.ballastra];   // (NATURE-142 part 2: the reed and flower beds; ?nature142b=old: not fetched)
   if (gid === 'wanniemine') return [135, KEY141];

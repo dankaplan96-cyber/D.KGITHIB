@@ -72,6 +72,7 @@ import { buildCityDressing } from './game/citydress.js';
 import { buildCitadelContainers, buildRegionContainers, ContainerCues } from './game/containers.js';
 import { buildRegionDress139 } from './game/dress139world.js';
 import { buildRegionNature142 } from './game/nature142world.js';
+import { Toys613 } from './game/toys613.js';   // (MAGIC-2: the hubs' toys for the magic ball; ?magic613b=old: none)
 import { enterArena } from './game/arena.js';
 import { Regions, CITADEL_REF, CHAPTER_AREAS } from './game/regions.js';
 import { kits613For } from './game/props613.js';   // (PROPS-613: the Blender kits, fetched with their areas)
@@ -774,6 +775,7 @@ class Game {
 
     timed('actors', () => this.regions.peek(() => this.spawnActors()));
     this.regionNature142 = timed('regionnature142', () => this.regions.peek(() => buildRegionNature142(this.regions.rooms_, P, this.npcs)));   // (NATURE-142: the path rocks, snow rocks, driftwood and shells, off the cast's walks: after the cast; ?nature142=old)
+    this.toys613 = new Toys613(this); timed('toys613', () => this.regions.peek(() => this.toys613.build(this.regions.rooms_, true)));   // (MAGIC-2: last, so nothing else moves for them)
     // (PERF-2: actors of other areas are left out of the render; engine/drawcull.js)
     this.farCull = new FarCull(() => [this.npcs, this.enemies], this.camera, this.scene.fog);
     // (PERF-CPU: people out of the view are posed at a lower rate; never in dialogue, a story scene or a door's fade)
@@ -1072,6 +1074,7 @@ class Game {
       for (const id of ids) travelRegion(this, id);
       this.addActors();
       Object.assign(this.regionNature142 ||= {}, buildRegionNature142(rooms, P, this.npcs));   // (NATURE-142, beside DRESS-139's but after the area's cast: its rocks keep off their walks)
+      this.toys613?.build(rooms);   // (MAGIC-2: a hub's toys, last)
       this.story.decorate();
       this.spawnCrystals();
     });
@@ -3780,6 +3783,7 @@ class Game {
       }
     }
     if (this.story.ballHit(p)) return { material: 'machine', result: 'switch' };
+    { const toy = this.toys613?.ballHit(p, ball); if (toy) return toy; }   // (MAGIC-2: a hub's toy answers as a crate does; toys613.js)
     // switches a room offers by itself ({x,y,z,r, onHit()})
     if (this.room) { for (const t2 of this.room.ballTargets) if (t2.onHit && !t2.done && Math.hypot(p.x - t2.x, p.y - t2.y, p.z - t2.z) < (t2.r || 0.7)) { t2.onHit(p); return { material: t2.material || 'machine', result: t2.result || 'switch' }; } return null; }
     for (const c of this.world.crates) if (c.alive && p.distanceTo(new THREE.Vector3(c.x, c.y, c.z)) < 0.9) { this.breakCrate(c); return { material: 'wood', result: 'break' }; }
@@ -4367,6 +4371,7 @@ class Game {
     this.world._hero = this.hero; this.world._cam = this.camera;
     this.world.update(dt, this.time);
     if (this.room) for (const u of this.room.updaters) u(dt, this.time, this.particles);   // (3rd: the area's vents and the like puff through it)
+    this.toys613?.update(dt);   // (MAGIC-2: a struck toy's parts)
     if (!this._inner) this.lightPool.update(this.state === 'title' || this.state === 'loading' ? this.camera.position : focus, this.time);
     if (render) this.shadowCull.update(this.room?.group || this.world.root, this.camera, focus);
     this.particles.update(dt);
