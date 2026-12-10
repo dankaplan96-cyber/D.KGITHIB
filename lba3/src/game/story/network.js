@@ -685,7 +685,7 @@ export class Network extends ChapterBase {
     // one is. ?flow613=old: OBJ-HEAD-613's nearest station in the headline
     if (FLOW613) {
       const a = (ok, key) => `<span class="s any ${ok ? 'ok' : ''}">◆ ${t(key)}</span>`;
-      return this.goal('c10_obj_stations', { n }) + a(!!f.c10_mill, 'c10_sub_mill') + a(!!f.c10_valves, 'c10_sub_valves') + this.thread.subIrsa() + this.b8.sub() + a(!!f.c10_light, this.thread.line('c10_sub_light')) + a(!!f.c10_bore, 'c10_sub_bore') + a(!!f.c10_dome, 'c10_sub_dome') + (n === 0 && this.region() === 'zeelich' ? this.sub(false, 'c10_sub_fly') : '') + (this.story.df?.objSub(this) || '');
+      return this.goal('c10_obj_stations', { n }) + a(!!f.c10_mill, 'c10_sub_mill') + a(!!f.c10_valves, 'c10_sub_valves') + this.thread.subIrsa() + this.b8.sub() + a(!!f.c10_light, this.thread.line('c10_sub_light')) + a(!!f.c10_bore, 'c10_sub_bore') + a(!!f.c10_dome, 'c10_sub_dome') + ((n === 0 && this.region() === 'zeelich' ? this.sub(false, 'c10_sub_fly') : '') + (this.story.df?.objSub(this) || '')).replace(/class="s /g, 'class="s any '); // FLOW-613: the trailing travel/optional rows are never the HUD's 'Next'
     }
     const near = this.oh ? this.nearest() : null;
     if (near) {

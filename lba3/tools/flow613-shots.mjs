@@ -1,0 +1,59 @@
+// FLOW-613: the before/after pictures of a wave (the play camera, the objective panel up). One run per side:
+//   SERVE=1 node tools/flow613-shots.mjs before   (?flow613=old)      SERVE=1 node tools/flow613-shots.mjs after
+// then python3 tools/flow613-sheet.py <wave> to lay them out in captures/flow613/wave-<wave>.jpg.
+// WAVE=1 (default): the yard's tap and barrels, the journal's Hint, the well locked and looked down, the stations.
+// Automated runtime only (SwiftShader, headless Chromium): staged states, not a played route.
+import { launch, open } from '../tests/lib/boot.mjs';
+import { mkdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+const SIDE = process.argv[2] === 'before' ? 'before' : 'after';
+const WAVE = process.env.WAVE || '1';
+const OUT = fileURLToPath(new URL(`../captures/flow613/w${WAVE}-${SIDE}/`, import.meta.url));
+mkdirSync(OUT, { recursive: true });
+const { browser, page } = await launch({ width: 1280, height: 720 });
+const ev = (f, a) => page.evaluate(f, a);
+const shot = async (n) => { await ev(() => { game.renderer.render(); }); await page.screenshot({ path: OUT + n + '.jpg', type: 'jpeg', quality: 82, timeout: 180000 }); console.log('shot', n); };
+await open(page, '?nocine' + (SIDE === 'before' ? '&flow613=old' : ''));
+await page.click('[data-act="new"]');
+if (await ev(() => game.screen === 'confirmnew')) await page.click('#confirmnew [data-act="newyes"]');
+await page.waitForFunction(() => game.state === 'play' && game.room?.id === 'house', null, { timeout: 600000 });
+await ev(() => { game.testFreeze = true; game.step(1.2); P.yardFirst = false; });
+// (the objective panel shown, as after a new goal)
+const panel = () => ev(() => { const H = game.hud; H._goal = null; game.updateObjective(); game.step(0.3); });
+const journal = (n) => ev((n) => { P.settle(); P.tap('KeyI', 0.2); if (game.inventory.tab !== 'journal') P.tap('Tab', 0.2); for (let i = 0; i < n; i++) P.tap('Space', 0.2); }, n);
+const shut = () => ev(() => { if (game.state === 'inventory') P.tap('KeyI', 0.2); P.settle(); game.step(0.3); });
+
+if (WAVE === '1') {
+  // 1 the yard, the tap step: out of the door, as a player comes out (Zoé's errand, the crystals looked at)
+  await ev(() => {
+    const sp = game.room.searches.find((x) => x.id === 'cupboard'); P.go(sp.x, sp.z, { tol: 1.2 }); P.use(sp.x, sp.z);
+    for (let i = 0; i < 40 && game.state !== 'play'; i++) { if (game.state === 'found') P.tap('KeyE', 0.2); P.settle(); }
+    game.step(1.2); const e = game.room.exits.find((x) => x.to === 'outdoor'); P.through(e.x, e.z); P.settle(); game.step(1.0);
+    P.talk('zoe'); for (let i = 0; i < 40 && game.state !== 'play'; i++) { if (game.state === 'found') P.tap('KeyE', 0.2); P.settle(); }
+    game.step(1.6); P.tap('KeyI', 0.3); P.tap('KeyI', 0.3); P.settle(); game.step(1.6);
+    // (back at the door, facing out into the yard: the view a player has on stepping out)
+    const d = game.world.houses[0].door; P.go(d.x + 1.2, d.z - 0.6, { tol: 0.4 }); P.settle(); P.face(d.x + 4, d.z - 1); game.step(1.5);
+  });
+  await panel(); await shot('1-yard-tap');
+  // 2 the barrels step (the tap tried, the Dino-Fly petted)
+  await ev(() => {
+    const Y = game.story.cur.home.parts.yard; P.use(Y.x, Y.z, { near: 1.2, kind: 'h_yard' }); P.settle(); game.step(2.0);
+    const D = game.world.pets.find((q) => q.id === 'dinofly'); if (game.hero.behaviour !== 'discreet') P.tap('F4', 0.1); P.use(D.x, D.z, { near: 2.0, kind: 'pet' }); P.settle(); game.step(0.4); P.tap('F1', 0.1); game.step(1.4);
+    P.go(-45.3, 73.0, { tol: 0.4 }); P.settle(); const R = game.story.cur.home.parts.barrel; P.face(R.x0, R.z0); game.step(1.0);
+  });
+  await panel(); await shot('2-yard-barrels');
+  if (SIDE === 'after') { await journal(2); await shot('3-journal-hint-barrels'); await shut(); await shot('3b-barrels-asked'); }
+  // 4 the well, locked (staged: the yard let go, the well seen) — the square, the objective panel
+  const stage = (flags) => ev((flags) => {
+    const G = game, f = G.flags; Object.assign(f, { pr_yardOk: true, wellSeen: true }, flags);
+    const W = G.world.well; if (Math.hypot(G.hero.pos.x - W.x, G.hero.pos.z - W.z) > 8) { for (let k = 0; k < 4; k++) { const r = P.go(W.x + 4, W.z + 3, { tol: 1.0, maxT: 200 }); P.settle(); if (r.r !== 'state:dialog') break; } } P.face(W.x, W.z); G.step(1.0); G.updateObjective(); G.step(0.3);
+  }, flags);
+  await stage({}); await panel(); await shot('4-well-locked');
+  await stage({ key: true, pr_lidOpen: true, pr_deep: true }); await panel(); await shot('5-well-too-deep');
+  if (SIDE === 'after') { await journal(2); await shot('5b-journal-hint-rope'); await shut(); }
+  // 6 the stations, 3/5 on Citadel
+  await ev(() => { const G = game, f = G.flags; Object.assign(f, { prologueDone: true, intro: true, chapterKey: 'network', chapter: 13, c10_started: true, c10_valves: true, c10_light: true, c10_mill: true }); G.updateObjective(); G.step(0.3); });
+  await panel(); await shot('6-stations');
+  if (SIDE === 'after') { await journal(2); await shot('6b-journal-hint-stations'); await shut(); }
+}
+await browser.close();

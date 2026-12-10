@@ -9,6 +9,8 @@ const OLD = /objhead613=old/.test(process.env.QS || '');
 // FLOW-613 (QUEST-GUIDANCE.he.md examples 2 and 3): the rope only once it is needed (the harbour, not Xil, until met);
 // the five stations in any order (no station picked, no "Next:"). QS='&flow613=old': OBJ-HEAD-613's lines as merged
 const F613 = !/flow613=old/.test(process.env.QS || '');
+// (LIFTGUIDE-613, the coordinator's: the lift's step lines say where each thing is; ?liftguide=old the lines before)
+const LG = !/liftguide=old/.test(process.env.QS || '');
 const { browser, page } = await launch({ width: 1280, height: 720 });
 const errs = []; page.on('pageerror', (e) => errs.push(String(e.message || e)));
 await open(page, '?nocine' + (process.env.QS || ''));
@@ -53,9 +55,9 @@ const CASES = [
   ['O1', 'Gilbert asked', 'evacuation', { c8_started: true, c8_home: true, c8_gilbert: true }, null, 'Get the town to safety: shelters, water, supplies', 'Get the town to safety', { next: /Open the fortress shelter/ }],
   ['O2', 'landed with the strip, Brel not asked', 'zeelich', { c2_started: true, zt_v: 1 }, null, "Ask Brel the docker at the bridge where Irsa's pump works are", "Find Irsa's pump works (ask at the dock)"],
   ['O2', 'Brel has given the way', 'zeelich', { c2_started: true, zt_v: 1, zt_brel: true }, null, "Find Irsa's pump works: left at the mill, under the brass wheel on a mast", "Find Irsa's pump works (ask at the dock)"],
-  ['O3', 'Kell met, the chain not hooked', 'zeelich', { c2_started: true, zt_v: 1, zt_brel: true, zt_kell: true }, null, "Free the water cart: hook its chain from the lift's upper landing", 'The water cart is stuck on the cistern lift', { next: OLD ? /Hook the cart's chain/ : /Ring the landing bell for Kell/ }],
-  ['O3', 'the chain hooked', 'zeelich', { c2_started: true, zt_v: 1, zt_brel: true, zt_kell: true, zt_hook: true }, null, 'Free the water cart on the cistern lift', 'The water cart is stuck on the cistern lift', { next: /Ring the landing bell for Kell/ }],
-  ['O3', 'ridden up (the ride takes the hook off again)', 'zeelich', { c2_started: true, zt_v: 1, zt_brel: true, zt_kell: true, zt_bell: true, zt_feed: true, zt_ride: true }, null, 'Free the water cart on the cistern lift', 'The water cart is stuck on the cistern lift', { next: OLD ? /Hook the cart's chain/ : /Unload the cart at the cistern/ }],
+  ['O3', 'Kell met, the chain not hooked', 'zeelich', { c2_started: true, zt_v: 1, zt_brel: true, zt_kell: true }, null, "Free the water cart: hook its chain from the lift's upper landing", 'The water cart is stuck on the cistern lift', { next: LG ? (OLD ? /hook the chain onto the cart/ : /Ring the bell on the landing's post/) : OLD ? /Hook the cart's chain/ : /Ring the landing bell for Kell/ }],
+  ['O3', 'the chain hooked', 'zeelich', { c2_started: true, zt_v: 1, zt_brel: true, zt_kell: true, zt_hook: true }, null, 'Free the water cart on the cistern lift', 'The water cart is stuck on the cistern lift', { next: LG ? /Ring the bell on the landing's post/ : /Ring the landing bell for Kell/ }],
+  ['O3', 'ridden up (the ride takes the hook off again)', 'zeelich', { c2_started: true, zt_v: 1, zt_brel: true, zt_kell: true, zt_bell: true, zt_feed: true, zt_ride: true }, null, 'Free the water cart on the cistern lift', 'The water cart is stuck on the cistern lift', { next: LG ? /push the cart along its rails/ : OLD ? /Hook the cart's chain/ : /Unload the cart at the cistern/ }],
   ['O7', "Baldino's plan, the guard has Twinsen's", 'zeelich', { c2_started: true, c2_plan: true, c2_planTaken: true }, null, 'Get the code cylinder (and your plan) from the depot locker, then show Oku the plan', 'Collect the parts for the override key'],
   ['O7', 'the cylinder and the plan back', 'zeelich', { c2_started: true, c2_plan: true, c2_planTaken: true, c2_planBack: true, c2_cyl: true }, null, 'Show Oku the plan, then take the cog from the top of his old mill', 'Collect the parts for the override key'],
   ['O7', 'Oku has agreed', 'zeelich', { c2_started: true, c2_plan: true, c2_planTaken: true, c2_planBack: true, c2_cyl: true, c2_okuOK: true }, null, "Take the cog from the top of Oku's old mill", 'Collect the parts for the override key'],

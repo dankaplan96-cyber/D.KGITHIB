@@ -43,4 +43,33 @@ Object.assign(STR.en, {
 
   // the five stations (Baldino's network)
   h613_c10_dir: 'Any order. Each station has a friend waiting there; the list under the goal shows which still need a relay.',
+
+  // wave 2: the cistern lift and Irsa's bench (chapter 3), the wind-pump (chapter 4)
+  h613_zt_hook_dir: "The chain that holds the cart is worked from the upper landing, not from the ground.",
+  h613_zt_hook_pl: "The stair is round the back of the lift. Up there, the chain's hand wheel is on the landing's south post.",
+  h613_zt_hook_sol: "Turn the hand wheel on the landing's south post to hook the chain ({k}).",
+  h613_zt_bell_dir: "Kell is down at his lever. He can't see the landing from there.",
+  h613_zt_bell_pl: "A brass bell hangs on the landing's north post.",
+  h613_zt_bell_sol: "Ring the bell on the landing's north post ({k}).",
+  h613_zt_feed_dir: "The lift has no power. The motor needs the mill line.",
+  h613_zt_feed_pl: "The switch is on the motor house's feed box, by Kell's lever.",
+  h613_zt_feed_sol: "Throw the switch by Kell's lever ({k}).",
+  h613_zt_ride_dir: "The deck is down and the motor runs. Someone has to go up with the cart.",
+  h613_zt_ride_pl: "Step onto the deck, beside the cart.",
+  h613_zt_ride_sol: "Stand on the deck by the cart and ride up ({k}).",
+  h613_zt_shove_dir: "The cart is up, but not over the cistern yet.",
+  h613_zt_shove_pl: "Its rails run across the terrace to the cistern's filler.",
+  h613_zt_shove_sol: "Push the cart by its bar along the rails ({k}).",
+  h613_zt_cock_dir: "The cart stands at the filler, full.",
+  h613_zt_cock_pl: "The cock is on the cart, over the filler.",
+  h613_zt_cock_sol: "Open the cart's cock ({k}).",
+  h613_zt_bench_dir: "The strip records how a pump kicked. Make the test pump kick the same way.",
+  h613_zt_bench_pl: "The dial on the bench sets the rhythm; the crank at its other end runs it. Watch the needle.",
+  h613_zt_bench_sol: "Set the dial to THREE AND REST, then crank ({k}).",
+  h613_c4_grind_dir: "Something in the tower's gearbox is jammed. Watch it in a gust.",
+  h613_c4_grind_pl: "Two gears rock and clack. One stays put and spits sand.",
+  h613_c4_grind_sol: "Throw the magic ball ({ball}) at the middle gear, the one caked with sand.",
+  h613_c4_leak_dir: "The gears turn now, but the water is not reaching the basin.",
+  h613_c4_leak_pl: "Water sprays from the pipe's low joint, down by the oasis basin.",
+  h613_c4_leak_sol: "Push the loose joint home ({k}).",
 });

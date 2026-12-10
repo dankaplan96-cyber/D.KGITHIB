@@ -80,7 +80,7 @@ if (OLD) {
 // ============================================================ the five stations (example 3)
 s = await state('network', { c10_started: true, c10_valves: true, c10_light: true, c10_mill: true });
 if (!OLD) {
-  check('S1 3/5 after a load: the headline counts, no station picked (no station in "Next:")', s.head === "Set Baldino's relays at the five stations (3/5)" && !/mill|valve|lighthouse|bore|dome/.test(s.next), s);
+  check('S1 3/5 after a load: the headline counts, no step picked (no "Next:" line at all, not even the optional garden errand)', s.head === "Set Baldino's relays at the five stations (3/5)" && !s.next, s);
   const j = await journal(2, true);
   await pic('s-journal-stations');
   await shut();
