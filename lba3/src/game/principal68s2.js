@@ -127,6 +127,7 @@ export function dressS2({ group, col, gy, lights, updaters, LIB, HQ, TAV, LOCK, 
   wall(LOCK.x + 1.1, gy(LOCK.x, LOCK.z + LOCK.d / 2 + 0.9) + 3.0, LOCK.z + LOCK.d / 2 + 0.02, 0, true);
 
   // --- the Library: the lanterns by its door, benches by the pond, the Project's heat column and its pipe (a broken joint)
+  let joint = null;
   {
     const fz = LIB.z + LIB.d / 2, y = gy(LIB.x, fz + 0.9);
     for (const s of [-2.1, 2.1]) wall(LIB.x + s, y + 3.75, fz + 0.02, 0, true);
@@ -134,6 +135,7 @@ export function dressS2({ group, col, gy, lights, updaters, LIB, HQ, TAV, LOCK, 
     const wx = LIB.x + LIB.w / 2, cz = LIB.z + 4, c = place('heatColumn', wx + 3.0, cz, Math.PI), o = c.spot('pipeOut'), py = o[1];
     place('pipeTee', o[0] - 0.5, o[2], Math.PI, { y: py });                              // its branch to the north
     place('jointBroken', o[0] - 1.6, o[2], Math.PI, { y: py });                          // … and on into the wall
+    joint = { x: o[0] - 1.6, z: o[2], y: py };   // (CH17-COUNCIL: the copper pipe's first break, chapter 17's star)
     place('pipeElbow', o[0] - 0.5, o[2] - 1.0, Math.PI / 2, { y: py });
     place('pipeStraight', o[0] + 0.5, o[2] - 1.0, 0, { y: py }); place('pipeStraight', o[0] + 1.5, o[2] - 1.0, 0, { y: py });
     place('tapDry', o[0] + 2.35, o[2] - 1.0, Math.PI / 2);
@@ -273,7 +275,7 @@ export function dressS2({ group, col, gy, lights, updaters, LIB, HQ, TAV, LOCK, 
     s3?.more({ S, put, MS, built, place, tree, bed, leaf, leaf2, soil, ico, bloom, PET, crop, cropM });
     void S;
   };
-  return { more, door: { x: EMB.x, z: EMB.z + EMB.d / 2 + 0.5 } };
+  return { more, door: { x: EMB.x, z: EMB.z + EMB.d / 2 + 0.5 }, joint };
 }
 
 // ------------------------------------------------------------------ inside
@@ -336,8 +338,12 @@ export function lockS2(B, R, W, D) {
 export function embassyRoom(B, R, W, D) {
   const K = roomKit(B), z0 = -D / 2, x0 = -W / 2;
   const t = K.place('councilTable', 0, -1.4);
-  for (let i = 0; i < 6; i++) { const s = KCOL.councilTable.s['seat' + i], ry = [1.09, 0.65, 0.22, -0.22, -0.65, -1.09][i]; K.place('councilChair', s[0], -1.4 + s[2], ry); }
+  const seats = {};
+  for (let i = 0; i < 6; i++) { const s = KCOL.councilTable.s['seat' + i], ry = [1.09, 0.65, 0.22, -0.22, -0.65, -1.09][i]; K.place('councilChair', s[0], -1.4 + s[2], ry); seats['seat' + i] = { ...B.world(s[0], -1.4 + s[2]), a: ry }; }
   void t;
+  // (CH17-COUNCIL: the council's six chairs, where its members sit (facing the hall, a = the chair's turn), and the
+  //  speaker's place behind the lectern, facing the table)
+  R.npcSpots = { ...(R.npcSpots || {}), ...seats, speaker: { ...B.world(0, 1.3 + 0.55), a: Math.PI } };
   K.place('lectern', 0, 1.3, Math.PI);
   K.place('bench', -2.7, 2.9, Math.PI); K.place('bench', 2.7, 2.9, Math.PI);
   K.place('sunbridgeStand', x0 + 0.7, z0 + 0.7);
