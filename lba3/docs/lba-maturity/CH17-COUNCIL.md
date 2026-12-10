@@ -66,7 +66,10 @@ envoy's looks load on demand); after 8 s in the hall it starts with whoever is t
 
 From `c17_arrived` on, Mira, Amaru and Sela are at the council's table on the island (they leave the water office and
 Zeelich's council chamber for it); `epilogue.js` `place` asks `ch17entry.js` first. Under either switch they are where
-the game had them.
+the game had them. Continuity decision: the move is permanent for now, so the epilogue's `ep_mira` line in the water
+office is no longer heard after the landing (her return line at the table replaces it); away from the built hall the
+three are hidden, not doubled. Every main chapter is behind the player by then (chapter 17 starts after the ending), so
+no pending step needs them at their old places; netline.js's Mira scenes belong to chapter 14.
 
 ## Story map and who knows what
 
@@ -133,9 +136,10 @@ Evidence: automated runtime only (SwiftShader). Nobody played it.
   embassy), and the check, which had allowed it, was tightened. The first run's pictures had a load's Arthur line and
   magic toasts on them; the probe now reads those out first.
 - No collider was added, so no stuck-sweep was run.
-- Not run: the broad suites, feedback-guard, `tests/ch17entry.mjs` (its bound on the envoy's distance from the spawn was
-  raised from 2 m to 3 m for the new spot; not re-run), `tests/p68-saves.mjs` and `tests/doors613.mjs` (they build the
-  island and the hall; the hall's `npcSpots` are new).
+- `tests/ch17entry.mjs` (its bound on the envoy's distance from the spawn raised from 2 m to 3 m for the new spot):
+  run once after the commit, 16/16 PASS, no page errors; the envoy measured 2.3 m inside the door.
+- Not run: the broad suites, feedback-guard, `tests/p68-saves.mjs` and `tests/doors613.mjs` (they build the island and
+  the hall; the hall's `npcSpots` are new).
 - The members' return lines were run for Mira and the mayor only; Amaru's, Sela's, the delegate's and the envoy's are
   checked by dialogue-check (the keys exist), not in the running game. Talking to a member before the scene has started
   (it opens the council) was not run.
