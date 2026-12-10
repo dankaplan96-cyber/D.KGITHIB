@@ -717,6 +717,11 @@ Pictures: `captures/clutter613e/taste.jpg` (each row: the play camera and a near
 - **Ask 3** (chapter 14, `base-13-desert`): the bore relay box stands inside the derrick beside the pump. Keep?
 - **Ask 4** (every chapter): Knartas's crate stack in the corner of the north pen, against its rail. Keep?
 
+**Decided (10.12; the user: "you choose", the coordinator looked at the taste sheet):** all four kept as they are.
+1: a farmer beside his own cart reads natural. 2: the torn shade around Lumi is the story's (WAVE7 H-18, torn then
+rigged again); she stays readable, and moving her loom would move a story place. 3: the relay box is the story's and
+stands clear. 4: a crate stack in a pen corner is ordinary. The Hamalayi boulder stays listed (not floating by placement).
+
 ### Listed, not moved
 
 - Chapter 7 (`base-10-scope`): a boulder in the Hamalayi snow (4223.8, 75.1) reads lifted off its shadow from above
