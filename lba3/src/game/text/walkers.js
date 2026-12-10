@@ -3,6 +3,7 @@
 // well has water again (chapter 1); `_work`: while they do their stop's work (sitting, carrying, tending).
 import { STR } from '../i18n.js';
 import '../he-text.js';   // (HE-TEXT: the Hebrew of these lines; a key missing there shows the English)
+import { old613 } from '../text613.js';   // (TEXT-613: ?text613=old puts the old lines back)
 
 Object.assign(STR.en, {
   n_oda: 'Oda', n_brix: 'Old Brix', n_maro: 'Maro', n_tilde: 'Tilde', n_garrick: 'Garrick',
@@ -111,7 +112,7 @@ Object.assign(STR.en, {
   rs_brix_gone: "Engineers come, engineers go. The benches stay.",
   rs_maro_gone: "Tilde says the light over the fortress was a signal. Tilde says a lot of things.",
   rs_tilde_gone: "That light over the fortress wasn't a sun, dear. We have two of those already.",
-  rs_garrick_gone: "The tulips didn't like that light over the fortress. Neither did I.",
+  rs_garrick_gone: "The tulips didn't like that flash. Neither did I.", o613_rs_garrick_gone: "The tulips didn't like that light over the fortress. Neither did I.",
   rs_pico_gone: "I saw the beam! It went whoosh, straight up! Dot missed it. Ha.",
   rs_dot_gone: "Pico says he saw the beam. I saw it better. I was standing on a bench.",
   rs_marda_gone: "Everyone on the quay was staring at the sky. I did my two hundred steps round them.",
@@ -229,4 +230,4 @@ Object.assign(STR.en, {
   rf_catch_2: "That's three. The gulls will want a word.",
   rf_miss: "Next time, fish. Next time.",
 });
-
+old613();

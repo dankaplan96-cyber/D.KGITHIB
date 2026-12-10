@@ -3,6 +3,7 @@
 // ferry runs between Citadel and Desert Island; Zeelich is reached by spaceship.
 import { STR } from '../i18n.js';
 import '../he-text.js';   // (HE-TEXT: the Hebrew of these lines; a key missing there shows the English)
+import { old613 } from '../text613.js';   // (TEXT-613: ?text613=old puts the old lines back)
 
 Object.assign(STR.en, {
   // ---- the shops' titles
@@ -17,22 +18,22 @@ Object.assign(STR.en, {
   // (hud.js shopWhat: shd_<item id>, or the item's own `desc`), one line: what it does and how it is used. Every shop's
   // goods: Pippa's stall (main.js SHOP), the town's shops (story/shops.js), the arsenal's stalls (story/arsenal.js),
   // the islands' counters (story/islandpeople.js)
-  shd_potion: 'Drunk on the spot: all your life back.',
-  shd_flask: 'Drunk on the spot: half your magic back.',
-  shd_tea: 'Drunk on the spot: all your magic back.',
-  shd_cordial: 'Drunk on the spot: all your magic back.',
+  shd_potion: 'All your life back, drunk on the spot.', o613_shd_potion: 'Drunk on the spot: all your life back.',
+  shd_flask: 'Half your magic back, drunk on the spot.', o613_shd_flask: 'Drunk on the spot: half your magic back.',
+  shd_tea: 'All your magic back, drunk on the spot.', o613_shd_tea: 'Drunk on the spot: all your magic back.',
+  shd_cordial: 'All your magic back, drunk on the spot.', o613_shd_cordial: 'Drunk on the spot: all your magic back.',
   shd_clover: 'Kept for later. When your life runs out, it puts you back on your feet. Sold while you hold fewer than nine.',
   shd_honey: 'When your life runs low, a spoonful is taken by itself: half your life back. Carry up to three.',
   shd_ticket: 'Board the Desert Island ferry with it and step off with full life and magic. Carry up to three.',
-  shd_blowgun: 'A weapon. Choose it and Attack fires darts, fast and straight; light damage. Six darts come with it.',
+  shd_blowgun: 'Darts, fast and straight; light damage. Six darts come with it.', o613_shd_blowgun: 'A weapon. Choose it and Attack fires darts, fast and straight; light damage. Six darts come with it.',
   shd_darts: 'Three more darts for your blowgun. You carry up to thirty.',
   shd_darts10: 'Ten more darts for your blowgun. You carry up to thirty.',
-  shd_blowtron: "A weapon. It fires the blowgun's darts twice as fast, and harder.",
+  shd_blowtron: "Fires the blowgun's darts twice as fast, and harder.", o613_shd_blowtron: "A weapon. It fires the blowgun's darts twice as fast, and harder.",
   shd_penguin: 'Set it down from your inventory on open ground: it waddles off, enemies go for it, then it goes bang. Up to five.',
-  shd_laser: 'A weapon. Choose it and Attack fires straight shots, hardest on machines. Comes with one cell: five shots.',
+  shd_laser: 'Straight shots, hardest on machines. Comes with one cell: five shots.', o613_shd_laser: 'A weapon. Choose it and Attack fires straight shots, hardest on machines. Comes with one cell: five shots.',
   shd_cell: 'Five more laser shots. With no cell left, each shot burns 2 magic.',
   shd_lantern: 'Switch it on from your inventory: it lights dark corners and shows what they hide.',
-  shd_line: 'Choose it and Attack casts it, 14 m at most: a cord ring reels you across; a loose thing or a light enemy comes to you.',
+  shd_line: 'Cast with Attack, 14 m at most: a cord ring reels you across; a loose thing or a light enemy comes to you.', o613_shd_line: 'Choose it and Attack casts it, 14 m at most: a cord ring reels you across; a loose thing or a light enemy comes to you.',
   shd_lens: 'The glass a harbour light shines through. Fit it to a light that has gone dark.',
   shd_pcell: "Fitted to Arthur's pocket set, its squeal is ready again twice as soon.",
 
@@ -79,3 +80,4 @@ Object.assign(STR.en, {
   sh_j_ask: 'Neska at the Esmer trading house is one parcel short. Osk at the baggage claim may have it',
   sh_j_take: 'Take the teal parcel to Neska at the Esmer trading house',
 });
+old613();

@@ -91,7 +91,7 @@ Object.assign(STR.en, {
   rs_ferdi_f0: "Daily to Zeelich. My old class flies free. Every one of them said no, thank you.",
   rs_ferdi_f1: "Second pilot. I sit on the right, and the first pilot tells me what I did wrong.",
   rs_ferdi_e0: "Project ships only. They let me carry the bags. I'm a very qualified bag carrier.",
-  rs_ferdi_c0: "The council counts everyone on every flight now. I don't mind. Somebody should.",
+  rs_ferdi_c0: "The council counts everyone on every flight now. I don't mind. Last year nobody counted me at all.", o613_rs_ferdi_c0: "The council counts everyone on every flight now. I don't mind. Somebody should.",
   rs_ferdi_a0: "Flights again. A window seat for anyone who asks. They all ask.",
 
   // ================================================================ Citadel Spaceport: the Zeelichians (P184)

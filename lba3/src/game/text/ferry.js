@@ -81,9 +81,9 @@ Object.assign(STR.en, {
 
   // ---- the sailings (subtitles; who speaks is the key's middle part)
   // ch. 3, before the shield drops
-  lf_s_pre_w1: 'The Project grounded everything that flies. Nobody thought to ground a ferry.',
+  lf_s_pre_w1: "Nobody thought to ground a ferry. I'm not telling them.", o613_lf_s_pre_w1: 'The Project grounded everything that flies. Nobody thought to ground a ferry.',
   lf_s_pre_o1: 'My glaze is held at the spaceport with my ship. My kettle wasn\'t.',
-  lf_s_pre_c1: 'Mill Lane, on time. I said she\'d sail.',
+  lf_s_pre_c1: "I told them she'd sail.", o613_lf_s_pre_c1: 'Mill Lane, on time. I said she\'d sail.',
   lf_s_pre_w2: 'That platform hums all day now. My burrow hums with it.',
   lf_s_pre_o2: 'Everyone on the street works for the Project or sells to it. Me included, when they let me fly.',
   lf_s_pre_c2: 'West Pier, on time. Mind the step.',
@@ -95,7 +95,7 @@ Object.assign(STR.en, {
   // chapters 4-8: the ships fly again
   lf_s_mid_w1: 'I still take the ferry. Shuttles fly too high.', o613_lf_s_mid_w1: 'The shuttles fly again. I still take the ferry. Too high, shuttles.',
   lf_s_mid_o1: 'My glaze goes to Citadel by ship now. I stay here and pour. Tea sells better.',
-  lf_s_mid_c1: 'Not one sailing missed. You can set your watch by her. I do.',
+  lf_s_mid_c1: 'You can set your watch by her. I do.', o613_lf_s_mid_c1: 'Not one sailing missed. You can set your watch by her. I do.',
   lf_s_mid_w2: 'My burrow breathes warmer every week. Grumm says it\'s the drill. Grumm says that about everything.',
   lf_s_mid_o2: 'Citadel folk buy my cups and ask for tea in them. I send them here.',
   lf_s_mid_c2: 'Wick has ridden every sailing this season. He has never once got off.',
@@ -107,14 +107,14 @@ Object.assign(STR.en, {
   lf_s_council_o2: 'If they stop the bore, I lose half my customers. If they don\'t, I lose my nerve.',
   // chapter 10: the network
   lf_s_network_w1: 'Baldino\'s boxes on Oku\'s mills, and the bore making a shield. I\'ll believe it when my burrow cools.',
-  lf_s_network_o1: 'Engineers on every sailing. They drink it strong and talk about relays.',
+  lf_s_network_o1: 'The engineers drink it strong and talk about relays.', o613_lf_s_network_o1: 'Engineers on every sailing. They drink it strong and talk about relays.',
   lf_s_network_c1: 'Baldino asked if she could carry a relay. She carried a council. She can carry a box.',
   lf_s_network_w2: 'The mills turn, the boxes blink. My burrow is a touch cooler. A touch.',
   lf_s_network_o2: 'Baldino came aboard for tea. He paid in a spring. I kept it.',
   // after the ending
   lf_s_late_w1: 'The ground\'s gone still. I ride anyway. I\'ve got used to the view.',
   lf_s_late_o1: 'The shield crew comes up for tea between shifts. Two sugars, every one of them.',
-  lf_s_late_c1: 'The line is on the council\'s map now. Printed. In ink.',
+  lf_s_late_c1: "I cut the ferry line out of the council's new map. It's on my wall.", o613_lf_s_late_c1: 'The line is on the council\'s map now. Printed. In ink.',
   lf_s_late_w2: 'I got off once, at Mill Lane. Bought a hat. Got straight back on.',
   lf_s_late_o2: 'The ships fly, the ferry sails, and nobody drills. I can hear the kettle again.',
 

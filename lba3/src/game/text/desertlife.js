@@ -105,7 +105,7 @@ Object.assign(STR.en, {
   ih_jorr_steam: "The Project's list has no Kesh on it. So I'm making our own list. Everyone's on it.",
   ih_jorr_after: "Mother won't say it, so I will. Thank you. The tally's full.",
   ih_jorr_evac: "If Citadel needs water, Kesh has some. Mother said it's not our place to offer. Then she started counting jars.",
-  ih_jorr_net: 'Mother sends bread to the bore every morning. I carry it. Dallan says thank you. Mother pretends not to hear.',
+  ih_jorr_net: "I carry Mother's bread out to the bore every morning. Dallan always takes the heel.", o613_ih_jorr_net: 'Mother sends bread to the bore every morning. I carry it. Dallan says thank you. Mother pretends not to hear.',
   ih_jorr_home: 'A new mark on the tally: Dallan. Two jars a day, for the old ones. Mother put it there herself.',
   ih_nima_dry: 'Safi carries water from the mud now. I tell her to rest. She tells me the oasis doesn\'t.',
   ih_nima_wet: "Fresh water at the pump! Safi ran the first jar home and didn't spill a drop.",

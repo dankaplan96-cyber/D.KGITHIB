@@ -3,6 +3,7 @@
 // the culvert's cock in the pump room, the boarding. English only (i18n.t falls back to it).
 import { STR } from '../i18n.js';
 import '../he-text.js';   // (HE-TEXT: the Hebrew of these lines; a key missing there shows the English)
+import { old613 } from '../text613.js';   // (TEXT-613: ?text613=old puts the old lines back)
 
 Object.assign(STR.en, {
   n_ev_hedda: 'Hedda', n_ev_tobin: 'Tobin',
@@ -11,7 +12,7 @@ Object.assign(STR.en, {
   // ------------------------------------------------------------ the arrival: the cart at the shut gate
   ev_cart_1: "(From up here I can see our lane. The Project's cart came down to its gate, found it shut, and turned off to the fields. Every seat empty.)",
   ev_tw_cart: "On the way down I watched the Project's cart come to our lane's gate and turn round. Empty.",
-  ev_zoe_cart: "That gate's been shut since they closed Mira's office. The culvert under it is full, so the gate stays shut. The Project posts its timetable at every stop. I'll read the one on the lighthouse path.",
+  ev_zoe_cart: "That gate's been shut since they closed Mira's office, and the culvert under it is full. The Project posts its timetable at every stop. I'll read the one on the lighthouse path.", o613_ev_zoe_cart: "That gate's been shut since they closed Mira's office. The culvert under it is full, so the gate stays shut. The Project posts its timetable at every stop. I'll read the one on the lighthouse path.",
 
   // ------------------------------------------------------------ Zoé at the lighthouse path's stop
   ev_obj_sched: "Zoé: compare the list cart's schedule with its route",
@@ -85,3 +86,4 @@ Object.assign(STR.en, {
   ev_j_gate: "In the pump room I opened the culvert's cock in the rest between the copper pipe's kicks. The culvert drained, and the lane's water gate opened.",
   ev_j_board: "The cart came in through the gate, and the lane rode it to the ships' queue on the bridge. The shelters are for everyone the list left out.",
 });
+old613();

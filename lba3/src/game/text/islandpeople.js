@@ -105,7 +105,7 @@ Object.assign(STR.en, {
   ip_ld_load1_crisis: 'All the crates go one way this week: to the Project.',
   ip_ld_load1_after: 'Seeds for Kesh, wool for Otringal, honey for Citadel. Proper cargo.',
   ip_ld_load2_0: 'Bzz. I carry what is light. Dob carries what is heavy. Mr Kett carries the clipboard.',
-  ip_ld_load2_after: 'The shuttles fly wide of the meadows now. My cousins can sleep again. Bzz.',
+  ip_ld_load2_after: 'No more shuttles over the meadows. My cousins can sleep again. Bzz.', o613_ip_ld_load2_after: 'The shuttles fly wide of the meadows now. My cousins can sleep again. Bzz.',
 
   // ---- Mosquibee Island: the hives and the beacon
   ip_bzzra_1: "Bzz. My hives are angry. The shuttles cut low over the meadow, right over the combs. The bees think every one is a hornet.",

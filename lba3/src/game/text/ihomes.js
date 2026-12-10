@@ -25,7 +25,7 @@ Object.assign(STR.en, {
   ih_liwa_ord: "Tea from the low islands, cakes from the bakers on the hill. Sit if you like. Nobody hurries in here.",
   ih_liwa_evac: "Everyone here talks about Twinsun's evacuation. I've stopped charging for the second cup.",
   ih_liwa_council: "Council clerks come in for tea and leave without paying. I put it on the council's account.",
-  ih_liwa_net: "The plaza's busy again. Half the talk is relays, the other half is cake.",
+  ih_liwa_net: "The plaza's busy again: relays at one table, cake at the next.", o613_ih_liwa_net: "The plaza's busy again. Half the talk is relays, the other half is cake.",
   ih_liwa_2: "The hotel's guests come over here for breakfast. Their own is very grand and very cold.",
   ih_dobb_ord: "Letters for the islands go by shuttle, letters for Twinsun by spaceship. Parcels go by whoever's kind enough.",
   ih_dobb_evac: "Letters from Twinsun on every ship now. Everyone writing to say they're all right. I read the stamps, not the letters.",
