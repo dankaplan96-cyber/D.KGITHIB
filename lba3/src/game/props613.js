@@ -31,6 +31,7 @@ import { kitSlot613 } from './zfight613.js';   // (ZFIGHT-613: a kit piece's fac
 import { D139, DRESS139_REGIONS, DRESS139_KITS, key139 } from './dress139.js';   // (DRESS-139: ORDER-139's set dressing, a kit a region; `?dress139=old`)
 import { N142, N142B, NATURE142_KIT, NATURE142_URL, KEY142 } from './nature142.js';   // (NATURE-142: ORDER-142's nature props, one kit; `?nature142=old`)
 import { VEHICLES141, VEHICLES141_KIT, VEHICLES141_URL, KEY141 } from './vehicles141.js';   // (VEHICLES-141: ORDER-141's boats, carts and gondola, one kit; `?vehicles141=old`)
+import { loadProps138, props138Geometry, PROPS138_REGIONS } from './props138.js';   // (PROPS-138B: ORDER-138's plain props, a kit a region; `?props138b=old`)
 
 const off = (n) => typeof location !== 'undefined' && new RegExp(`[?&]props(${n}|613)=old\\b`).test(location.search);
 export const P130 = !off(130);
@@ -39,6 +40,15 @@ export const P132 = !off(132);
 export const P133 = !off(133);
 export const P134 = !off(134);
 export const P135 = !off(135);
+
+// PROPS-138B (docs/lba-maturity/PROPS-138.md): ORDER-138's 44 pieces in place of the code-built props they rebuild (the
+// town's radio, well, pots, heat posts and awning poles; the cart stops; the depot's fence; the camp's and the post's
+// tents, crates, drums, stools; the tin, the pack; the palisade; the isles' street furniture; Ballastra's bollards, rails,
+// pots, baskets). One kit a region, fetched with the areas that use it (kitsFor613). `?props138b=old` (or
+// `?props613=old`): every maker builds exactly as before.
+export const PROPS138B = typeof location === 'undefined' || !/[?&](props138b|props613)=old\b/.test(location.search);
+export const key138 = (region) => '138' + region;   // (the kit's name here: geo613(key138('citadel'), 'well'))
+export const K138 = Object.fromEntries(PROPS138_REGIONS.map((r) => [r, key138(r)]));
 
 const KITS = {
   130: { on: P130, load: loadProps130, geo: props130Geometry, url: 'assets/poly/props130.json' },
@@ -50,6 +60,7 @@ const KITS = {
 };
 for (const r of DRESS139_REGIONS) KITS[key139(r)] = { on: D139, load: (u) => DRESS139_KITS[r].load(u), geo: (name, kind) => DRESS139_KITS[r].geometry(name, kind), url: `assets/poly/dress139_${r}.json` };
 KITS[KEY141] = { on: VEHICLES141, load: (u) => VEHICLES141_KIT.load(u), geo: (name, kind) => VEHICLES141_KIT.geometry(name, kind), url: VEHICLES141_URL };
+for (const r of PROPS138_REGIONS) KITS[key138(r)] = { on: PROPS138B, load: (u) => loadProps138(r, u), geo: (name, kind) => props138Geometry(r, name, kind), url: `assets/poly/props138_${r}.json` };
 KITS[KEY142] = { on: N142, load: (u) => NATURE142_KIT.load(u), geo: (name, kind) => NATURE142_KIT.geometry(name, kind), url: NATURE142_URL };
 const DATA = {};   // n → the export, once loaded
 // what was placed: { new: { 'n:name': count }, old: { 'n:name': count } } (old: ON but the kit was not there yet)
@@ -63,21 +74,25 @@ export function load613(n) {
   if (!K?.on) return Promise.resolve(null);
   if (!K.p) {
     STATS613.loads.push({ n, at: Math.round(performance.now()) });
-    K.p = K.load(K.url).then((d) => { DATA[n] = d || null; return d; }).catch((e) => { console.warn('props613: kit', n, 'did not load', e); K.p = null; return null; });
+    K.p = K.load(K.url).then((d) => { DATA[n] = d || null; if (d) for (const f of WAIT[n]?.splice(0) || []) f(); return d; }).catch((e) => { console.warn('props613: kit', n, 'did not load', e); K.p = null; return null; });
   }
   return K.p;
 }
+// (PROPS-138B) f once kit n has come, without fetching it (a piece set up outside its kit's area takes it when that area loads)
+const WAIT = {};
+export const when613 = (n, f) => { if (!KITS[n]?.on) return; if (DATA[n]) f(); else (WAIT[n] ||= []).push(f); };
 // the kits an area's builders draw from (regions.js groups; 'citadel' for the startup build)
 export function kitsFor613(gid) {
   if (!gid) return [];
+  // (PROPS-138B: Citadel's build also draws the isles' kit, its Zeelich harbour's jars, harbourzeelich.js)
   // (VEHICLES-141, KEY141: Citadel's crane barge and list cart, the desert's ferry and hand cart, Ballastra's boats, raft
   //  and barrow, the isles' cloud skiffs, ore cart and gondola, Wannie's mine's ore carts)
-  if (gid === 'citadel') return [135, key139('citadel'), KEY141];
-  if (gid === 'desert') return [130, 135, key139('desert'), KEY142, KEY141];
-  if (gid === 'hamalayi') return [131, 135, key139('hamalayi'), KEY142];
-  if (gid === 'zeelich') return [132, 133, 135, key139('zeelich'), KEY142];
-  if (gid.startsWith('isle_')) return [132, 133, 135, key139('isles'), KEY142, KEY141];
-  if (gid === 'ballastra' || gid.startsWith('bl_')) return [133, key139('ballastra'), ...(N142B ? [KEY142] : []), KEY141];   // (NATURE-142 part 2: the reed and flower beds; ?nature142b=old: not fetched)
+  if (gid === 'citadel') return [135, key139('citadel'), KEY141, K138.citadel, K138.isles];
+  if (gid === 'desert') return [130, 135, key139('desert'), KEY142, KEY141, K138.desert];
+  if (gid === 'hamalayi') return [131, 135, key139('hamalayi'), KEY142, K138.hamalayi];
+  if (gid === 'zeelich') return [132, 133, 135, key139('zeelich'), KEY142, K138.zeelich, K138.isles];
+  if (gid.startsWith('isle_')) return [132, 133, 135, key139('isles'), KEY142, KEY141, K138.isles];
+  if (gid === 'ballastra' || gid.startsWith('bl_')) return [133, key139('ballastra'), ...(N142B ? [KEY142] : []), KEY141, K138.ballastra];   // (NATURE-142 part 2: the reed and flower beds; ?nature142b=old: not fetched)
   if (gid === 'wanniemine') return [135, KEY141];
   return [135];   // (an interior's shop sign, a room's fingerpost: the kit is Citadel's, already here)
 }
@@ -86,12 +101,12 @@ export const kits613For = (gid) => Promise.all(kitsFor613(gid).map(load613));
 // ---------------------------------------------------------------- the geometry
 const ONE = new Map(), _c = new THREE.Color();
 // the piece's slots merged into one indexed geometry (position, normal, colour), cached; null when off or not loaded
-function merged(n, name) {
-  const key = n + ':' + name;
+function merged(n, name, only = null) {
+  const key = n + ':' + name + (only ? '/' + only.join('+') : '');
   if (ONE.has(key)) return ONE.get(key);
   const E = DATA[n]?.pieces?.[name];
   if (!E) return null;
-  const slots = Object.keys(E.slots).map((kind) => [kind, KITS[n].geo(name, kind)]).filter((s) => s[1]), parts = slots.map((s) => s[1]);
+  const slots = Object.keys(E.slots).filter((k) => !only || only.includes(k)).map((kind) => [kind, KITS[n].geo(name, kind)]).filter((s) => s[1]), parts = slots.map((s) => s[1]);
   let nv = 0, ni = 0;
   for (const g of parts) { nv += g.attributes.position.count; ni += g.index.count; }
   const pos = new Float32Array(nv * 3), nrm = new Float32Array(nv * 3), col = new Float32Array(nv * 3), idx = new (nv > 65535 ? Uint32Array : Uint16Array)(ni);
@@ -125,15 +140,16 @@ function withUV(g, key) {
   ONE.set(k, u);
   return u;
 }
-// a placed piece's geometry (counted), or null: draw the old one. `count`: false for a look-up that places nothing
-export function geo613(n, name, { uv = false, count = true } = {}) {
+// a placed piece's geometry (counted), or null: draw the old one. `count`: false for a look-up that places nothing.
+// `slots`: only those of the piece's material slots (PROPS-138B: the sample tray's wood and cloth, the game's crystals on it)
+export function geo613(n, name, { uv = false, count = true, slots = null } = {}) {
   const K = KITS[n];
   if (!K?.on) return null;
   const key = n + ':' + name;
-  const g = DATA[n] ? merged(n, name) : null;
+  const g = DATA[n] ? merged(n, name, slots) : null;
   if (!g) { if (count) bump(STATS613.old, key); return null; }
   if (count) bump(STATS613.new, key);
-  return uv ? withUV(g, key) : g;
+  return uv ? withUV(g, g.userData.kit613) : g;
 }
 // NATURE-142 part 2: a swapped piece's geometry (geo613 on the nature kit), or null with `?nature142b=old` or before the kit came
 export const geo142b = (name, o) => (N142B ? geo613(KEY142, name, o) : null);
@@ -178,6 +194,28 @@ export function tint613(g, hex, base) {
   t.userData = { ...g.userData };
   ONE.set(key, t);
   return t;
+}
+// PROPS-138B: the part of a piece whose triangles all lie where `inside(x, y, z)` holds (or, `out`, the rest): a railing
+// bay's post apart from its rails, so a run of n bays draws n + 1 posts and each bay's rails stretch to its length.
+// Cached by `tag`; null when off, not loaded or empty. Not counted (the caller counts its placements with geo613).
+export function part613(n, name, tag, inside, out = false) {
+  const g = geo613(n, name, { count: false });
+  if (!g) return null;
+  const key = n + ':' + name + '/part' + tag + (out ? '-' : '+');
+  if (ONE.has(key)) return ONE.get(key);
+  const P = g.attributes.position, I = g.index.array, keep = [];
+  const ok = (v) => inside(P.getX(v), P.getY(v), P.getZ(v));
+  for (let t = 0; t < I.length; t += 3) if ((ok(I[t]) && ok(I[t + 1]) && ok(I[t + 2])) !== out) keep.push(I[t], I[t + 1], I[t + 2]);
+  let s = null;
+  if (keep.length) {
+    const map = new Map(), A = { position: [], normal: [], color: [] };
+    const idx = keep.map((v) => { if (!map.has(v)) { map.set(v, map.size); for (const k in A) { const B = g.attributes[k]; A[k].push(B.getX(v), B.getY(v), B.getZ(v)); } } return map.get(v); });
+    s = new THREE.BufferGeometry();
+    for (const k in A) s.setAttribute(k, new THREE.Float32BufferAttribute(A[k], 3));
+    s.setIndex(idx); s.computeBoundingSphere(); s.computeBoundingBox(); s.userData.keepUV = true; s.userData.kit613 = key;
+  }
+  ONE.set(key, s);
+  return s;
 }
 // the piece's data (spots, colliders, bounds), or null
 export const piece613 = (n, name) => (KITS[n]?.on && DATA[n]?.pieces?.[name]) || null;

@@ -55,7 +55,7 @@ import { Z29, buildZeelich29, z29Clear, z29Paved } from './zeelich29.js';
 import { cut203 } from './clutter203.js';   // (CLUTTER-203's second pass, the user 30.11: one plaza lamp)   // (#29: on by default since the user's pick 27.11; ?zeelich29=old the street before)
 import { SWEEP318, FACE } from '../engine/sweep318.js';
 import { CLUTTER613 } from './clutter613.js';
-import { geo613, mat613 } from './props613.js';   // (PROPS-613: ORDER-132's street bench; ?props132=old: the code-built one)
+import { geo613, mat613, K138 } from './props613.js';   // (PROPS-613: ORDER-132's street bench; ?props132=old: the code-built one. PROPS-138B: ORDER-138's palisade planks; ?props138b=old)
 
 export const ZEELICH = { x: 2400, z: 0 };
 const Y0 = 6.0;              // walking level of the island
@@ -838,7 +838,13 @@ export function* buildZeelichSteps(scene, physics) {
       //  ISLES-BAR: the gap stood at the yard's middle, 1.5 m behind the council house's back wall, its roof 2 m before the gate;
       //  now GX m west, at the lane between Mr Pelleck's house and the council house, which leads up from the street)
       const GX = -4.0;
-      const plank = (x, z, ry, h) => { const o = box(0.34, h, 0.08, (Math.round(x * 7 + z * 3) % 2) ? wood : woodD, x, gy + h / 2, z, ry); o.rotation.z = ((x * 13 + z * 7) % 1) * 0.08 - 0.04; };
+      // (PROPS-138B: ORDER-138's planks, split and pointed, a nail band; three cuts (1.25, 1.15, 1.35 m) in turn, each
+      //  stretched to the old plank's height, leaning as it did)
+      const PL138 = [0, 1, 2].map((k) => geo613(K138.zeelich, 'plank' + k, { count: false })), PLH = [1.25, 1.15, 1.35];
+      const plank = (x, z, ry, h) => {
+        const k = ((Math.round(x * 7 + z * 3) % 3) + 3) % 3;
+        if (PL138[k]) { const o = new THREE.Mesh(geo613(K138.zeelich, 'plank' + k), mat613()); o.position.set(x, gy, z); o.rotation.set(0, ry, ((x * 13 + z * 7) % 1) * 0.08 - 0.04); o.scale.y = h / PLH[k]; o.castShadow = o.receiveShadow = true; group.add(o); return; }
+        const o = box(0.34, h, 0.08, (Math.round(x * 7 + z * 3) % 2) ? wood : woodD, x, gy + h / 2, z, ry); o.rotation.z = ((x * 13 + z * 7) % 1) * 0.08 - 0.04; };
       for (let x = -HW; x <= HW + 0.01; x += 0.36) { plank(yx + x, yz - HD, 0, 1.15 + Math.abs(Math.sin(x * 3.1)) * 0.25); if (Math.abs(x - GX) > 0.9) plank(yx + x, yz + HD, 0, 1.1 + Math.abs(Math.sin(x * 2.3)) * 0.25); }
       for (let z = -HD + 0.36; z < HD; z += 0.36) for (const s of [-1, 1]) plank(yx + s * HW, yz + z, Math.PI / 2, 1.15 + Math.abs(Math.sin(z * 2.7 + s)) * 0.25);
       col({ type: 'box', x: yx, z: yz - HD, hw: HW, hd: 0.1, rot: 0, top: gy + 1.2 });

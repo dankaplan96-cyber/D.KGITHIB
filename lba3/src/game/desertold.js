@@ -34,7 +34,7 @@ import { rng, smoothstep } from '../engine/math.js';
 import { SWEEP318, alt, FACE, parapetWalls } from '../engine/sweep318.js';
 import { WEDGE613 } from './wedge613.js';   // (WEDGE-613: the bar's crates against its north wall)
 import { WEDGE612 } from './wedge612.js';   // (WEDGE-612: the yard's crate square against the cart)
-import { geo613, mat613 } from './props613.js';   // (PROPS-613: ORDER-130's jars, barrels, sacks and troughs; ?props130=old: the code-built ones)
+import { geo613, mat613, K138 } from './props613.js';   // (PROPS-613: ORDER-130's jars, barrels, sacks and troughs; ?props130=old: the code-built ones. PROPS-138B: ORDER-138's crate; ?props138b=old)
 import { KEY141 } from './vehicles141.js';   // (VEHICLES-141: the hand cart by house S40; ?vehicles141=old: the code-built one)
 
 // ------------------------------------------------------------------ the places (local metres, desert.js's frame)
@@ -537,7 +537,8 @@ export function buildOldPlaces(C) {
   //  material: the glazes' and the sack's own materials go; the same colliders)
   const JAR613 = { '#c86a3a': 'jarTerracotta', '#d8a050': 'jarOchre', '#a85030': 'jarRust' };
   const jar = (x, z, c = '#c86a3a', k = 1) => { const g = gLow(x, z, 0.34 * k), kg = geo613(130, JAR613[c] || 'jarTerracotta'); if (kg) B.add(kg, mat613(), x, g, z, 0, 0, 0, k); else B.add(lathe([[0.01, 0], [0.26, 0.05], [0.34, 0.4], [0.2, 0.75], [0.17, 0.86], [0.2, 0.92]], 12, 0), pm(c, 0.85), x, g, z, 0, 0, 0, k); col({ type: 'cyl', x, z, r: 0.35 * k, top: g + 0.9 * k, noStand: true, seeThrough: true }); };
-  const crate = (x, z, ry, s = 0.8) => { const g = gLow(x, z, s * 0.7); B.add(bbox(s, s, s, 0, 1), M.plank, x, g + s / 2, z, 0, ry, 0); col({ type: 'box', x, z, hw: s / 2, hd: s / 2, rot: ry, top: g + s }); };
+  // (PROPS-138B: ORDER-138's crate, boards with a frame, corner irons and a lid, 0.8 m: to the old crate's size)
+  const crate = (x, z, ry, s = 0.8) => { const g = gLow(x, z, s * 0.7), kc = geo613(K138.desert, 'oldCrate'); if (kc) B.add(kc, mat613(), x, g, z, 0, ry, 0, s / 0.8); else B.add(bbox(s, s, s, 0, 1), M.plank, x, g + s / 2, z, 0, ry, 0); col({ type: 'box', x, z, hw: s / 2, hd: s / 2, rot: ry, top: g + s }); };
   const barrel = (x, z) => { const g = gLow(x, z, 0.3), kg = geo613(130, 'barrel'); if (kg) B.add(kg, mat613(), x, g, z); else { B.add(cyl(0.3, 0.27, 0.86, 12, 1), M.wood, x, g + 0.43, z); for (const hy of [0.16, 0.7]) B.add(cyl(0.305, 0.305, 0.05, 12, 0), M.iron, x, g + hy, z); } col({ type: 'cyl', x, z, r: 0.31, top: g + 0.88 }); };
   const sack = (x, z, ry) => { const g = gLow(x, z, 0.4), kg = geo613(130, 'sack'); if (kg) B.add(kg, mat613(), x, g, z, 0, ry, 0); else B.add(cached('w80d-sack', () => new THREE.SphereGeometry(0.42, 10, 7).scale(1, 0.62, 0.8)), pm('#d8c49a', 0.95), x, g + 0.24, z, 0, ry, 0); col({ type: 'cyl', x, z, r: 0.4, top: g + 0.45, seeThrough: true }); };
   // S40: jars by its door and along its garden wall, a woodpile and crates in the yard

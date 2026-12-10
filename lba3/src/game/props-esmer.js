@@ -16,10 +16,14 @@ import { SWEEP318, sharedPost } from '../engine/sweep318.js';
 import { keyJSON, cloneTex } from '../engine/textures.js';
 import { tulipGeometry } from './vegetation.js';
 import { fitAdd } from './worldfit.js';
-import { geo613, lamp613, mat613, tint613, piece613 } from './props613.js';   // (PROPS-613: ORDER-132's barrel, cage lantern and washing line; ORDER-133's island pieces; ORDER-135's signs; each kit's ?props13x=old: the code-built ones)
+import { geo613, lamp613, mat613, tint613, piece613, K138 } from './props613.js';   // (PROPS-613: ORDER-132's barrel, cage lantern and washing line; ORDER-133's island pieces; ORDER-135's signs; each kit's ?props13x=old: the code-built ones)
 import { KEY141, paint141, cloudSkiff141 } from './vehicles141.js';   // (VEHICLES-141: the cloud skiffs, the mine's ore cart; ?vehicles141=old: the code-built ones)
 import { armCols, signCol } from './signcol.js';   // (WORLD-SENSE P229: a signpost's arms)
 import { AWNING317, KNOB_IN, knobGeo as knob317, blockGeo, rodGeo, site } from './fittings.js';   // (AWNING-317: the stalls', struts' and banners' fittings)
+// (PROPS-138B: ORDER-138's isles kit, docs/lba-maturity/PROPS-138.md: the bin, the brass post, the bollard, the pole, the
+//  deck rail's posts, the railing's bays, the jars, the honey jars, the gas bottles and the broken column; a piece or null
+//  (`?props138b=old`, or its kit not there: the code-built one). Every island, Zeelich and Citadel's Zeelich harbour)
+const k138 = (name, o) => geo613(K138.isles, name, o);
 
 // ================================================================== materials (shared with zislands.js)
 export const EM = {
@@ -111,6 +115,9 @@ const T = (geo, color, key) => cached('etint' + key + color, () => tint(geo, col
 // ================================================================== street furniture
 // waste bin: an eight-sided painted body with brass bands and a domed lid
 export function bin(P, { color = '#2f7f86' } = {}) {
+  // (PROPS-138B: the kit's teal bin, panelled, banded, its lid and slot; another colour is another piece: the old one)
+  const kb = color === '#2f7f86' && k138('bin');
+  if (kb) { P.add(kb, mat613(), 0, 0, 0, 0, Math.PI / 8); P.cyl(0, 0, 0.34, 1.05); P.r = 0.45; return P; }
   const body = cached('ebin', () => lathe([[0, 0], [0.24, 0], [0.27, 0.04], [0.3, 0.72], [0.31, 0.76], [0, 0.76]], 8));
   P.add(T(body, color, 'bin'), EM.vc(), 0, 0, 0, 0, Math.PI / 8);
   for (const y of [0.12, 0.62]) P.add(cached('ebinband' + y, () => new THREE.TorusGeometry(y < 0.3 ? 0.265 : 0.3, 0.022, 4, 8).rotateX(Math.PI / 2)), EM.brass(), 0, y, 0, 0, Math.PI / 8);
@@ -290,6 +297,16 @@ export function barrel(P, { lx = 0, lz = 0, color = '#b07850' } = {}) {
 export function jars(P, { n = 3, seed = 1 } = {}) {
   const r = rng(seed * 31 + 5), jar = cached('ejar', () => lathe([[0, 0], [0.16, 0], [0.24, 0.16], [0.25, 0.34], [0.16, 0.52], [0.1, 0.56], [0.12, 0.64], [0, 0.64]], 10, 0.5));
   let rad = 0;
+  // (PROPS-138B: the kit's three glazed jars, tied cloths on two; a cluster of them for every three of the old jars, side
+  //  by side, each turned its own way; its solid round them. The random draws taken as before, P.r as before)
+  const kj = k138('jars', { count: false });
+  if (kj) {
+    for (let i = 0; i < n; i++) { const a = i * 2.4 + r(), d = i ? 0.38 + r() * 0.1 : 0, s = 0.8 + r() * 0.5; r(); rad = Math.max(rad, d + 0.26 * s); void a; }
+    const m = Math.max(1, Math.round(n / 3));
+    for (let j = 0; j < m; j++) P.add(k138('jars'), mat613(), (j - (m - 1) / 2) * 0.66, 0, 0, 0, seed * 1.3 + j * 2.1);
+    P.cyl(0, 0, 0.33 * m, 0.55, { p138: true }); P.r = rad + 0.25;
+    return P;
+  }
   for (let i = 0; i < n; i++) {
     const a = i * 2.4 + r(), d = i ? 0.38 + r() * 0.1 : 0, s = 0.8 + r() * 0.5, x = Math.sin(a) * d, z = Math.cos(a) * d;
     P.add(jar, EM.tiles(), x, 0, z, 0, r() * 6, 0, s);
@@ -303,6 +320,16 @@ export function honeyJars(P, { n = 4, lx = 0, ly = 0, lz = 0, seed = 2, collide 
   const r = rng(seed * 13 + 1);
   const jar = cached('ehjar', () => lathe([[0, 0], [0.09, 0], [0.11, 0.03], [0.11, 0.16], [0.08, 0.2], [0.08, 0.22], [0, 0.22]], 10));
   const cap = cached('ehcap', () => tint(lathe([[0, 0.2], [0.1, 0.2], [0.115, 0.17], [0.11, 0.24], [0.04, 0.27], [0, 0.27]], 8), '#f4e6c8'));
+  // (PROPS-138B: the kit's three amber jars with tied cloth caps; one for every three of the old ones, in the old rows.
+  //  The random draws taken as before)
+  const kh = k138('honeyJars', { count: false });
+  if (kh) {
+    for (let i = 0; i < n; i++) { r(); r(); r(); }
+    const m = Math.max(1, Math.round(n / 3));
+    for (let j = 0; j < m; j++) P.add(k138('honeyJars'), mat613(), lx, ly, lz + (j - (m - 1) / 2) * 0.3, 0, seed * 0.9 + j * 1.7);
+    if (collide && ly < 0.3) P.cyl(lx, lz, 0.4, 0.7);
+    return P;
+  }
   for (let i = 0; i < n; i++) {
     const x = lx + ((i % 3) - 1) * 0.24 + (r() - 0.5) * 0.04, z = lz + (Math.floor(i / 3) - 0.5) * 0.24, s = 0.9 + r() * 0.4;
     P.add(jar, EM.honey(), x, ly, z, 0, 0, 0, s);
@@ -386,8 +413,14 @@ export function hangingLine(B, a, b, { kind = 'pennants', colors = ['#e8608a', '
 }
 // pole: a brass mast with a ball finial (for lines) and an optional pennant flag at the top
 export function pole(P, { h = 4.2, flag = null } = {}) {
+  // (PROPS-138B: the kit's pole: a moulded stone foot, a brass mast in two diameters, collars and a ball; its height to h.
+  //  The pennant stays the game's, where it was (the piece's `flag` spot))
+  const kp = k138('pole');
+  if (kp) P.add(kp, mat613(), 0, 0, 0, 0, 0, 0, 1, h / 4.2, 1);
+  else {
   P.add(cached('epolebase', () => lathe([[0, 0], [0.2, 0], [0.2, 0.1], [0.11, 0.24], [0, 0.24]], 8)), EM.stone());
   P.add(cached('epole' + h, () => compose([[cyl(0.05, 0.065, h, 8), 0, h / 2, 0], [new THREE.SphereGeometry(0.1, 8, 6), 0, h + 0.05, 0]])), EM.brass());
+  }
   if (flag) P.add(cached('epflag' + flag + h, () => { const s = new THREE.Shape(); s.moveTo(0, 0); s.lineTo(1.1, -0.22); s.lineTo(0, -0.5); s.closePath(); return tint(new THREE.ExtrudeGeometry(s, { depth: 0.015, bevelEnabled: false }).translate(0.06, h - 0.1, 0), flag); }), EM.vc());
   P.cyl(0, 0, 0.2, h); P.r = 0.4;
   return P;
@@ -561,6 +594,10 @@ export function cageLamp(P, { h = 2.6 } = {}) {
 }
 // gas bottles in a rack
 export function gasBottles(P, { n = 4, color = '#c84a3a' } = {}) {
+  // (PROPS-138B: the kit's four bottles, red, red, yellow, red, valves and hand wheels, chained in an iron rack; another
+  //  count or colour: the old ones)
+  const kg = n === 4 && color === '#c84a3a' && k138('gasBottles');
+  if (kg) { P.add(kg, mat613()); P.box(0, 0, n * 0.16 + 0.1, 0.25, 1.2); P.r = n * 0.16 + 0.4; return P; }
   const b = cached('ebottle', () => compose([[cyl(0.14, 0.14, 1.0, 10), 0, 0.5, 0], [new THREE.SphereGeometry(0.14, 10, 5, 0, Math.PI * 2, 0, Math.PI / 2), 0, 1.0, 0], [cyl(0.04, 0.04, 0.12, 6), 0, 1.18, 0]]));
   for (let i = 0; i < n; i++) P.add(T(b, i % 3 === 2 ? '#d8c040' : color, 'bottle'), EM.vc(), -((n - 1) / 2) * 0.32 + i * 0.32, 0, 0, 0, i);
   P.add(bbox(n * 0.32 + 0.1, 0.06, 0.06, 0.01), EM.rust(), 0, 0.7, 0.17);
@@ -662,6 +699,9 @@ export function waterTank(P) {
 // ================================================================== Knartas: harbour life
 // a mooring post with a coil of rope
 export function bollard(P) {
+  // (PROPS-138B: the kit's brass bollard with a rope coil and its end)
+  const kb = k138('bollard');
+  if (kb) { P.add(kb, mat613()); P.cyl(0, 0, 0.24, 0.9); P.r = 0.4; return P; }
   P.add(cached('ebollard', () => lathe([[0, 0], [0.16, 0], [0.16, 0.5], [0.2, 0.56], [0.2, 0.64], [0.12, 0.7], [0, 0.72]], 10)), EM.brass());
   P.add(cached('erope', () => tint(new THREE.TorusGeometry(0.2, 0.04, 5, 14).rotateX(Math.PI / 2), '#c8a878')), EM.vc(), 0, 0.3, 0);
   P.cyl(0, 0, 0.24, 0.9); P.r = 0.4;
@@ -812,6 +852,9 @@ export function barge(P, { len = 12, beam = 7, h = 3 } = {}) {
 }
 // a brass bollard post (the thin uprights of the original's layouts)
 export function post(P, { h = 1.2 } = {}) {
+  // (PROPS-138B: the kit's turned brass post on a foot, a ring and a knob; its height to h)
+  const kp = k138('post');
+  if (kp) { P.add(kp, mat613(), 0, 0, 0, 0, 0, 0, 1, h / 1.2, 1); P.cyl(0, 0, 0.14, h); return P; }
   P.add(cached('epost' + h.toFixed(1), () => lathe([[0, 0], [0.13, 0], [0.13, 0.08], [0.08, 0.16], [0.07, h - 0.2], [0.1, h - 0.14], [0.1, h - 0.06], [0.04, h], [0, h + 0.02]], 8)), EM.brass());
   P.cyl(0, 0, 0.14, h);
   return P;
@@ -986,6 +1029,19 @@ export function goldPlant(P, { h = 3.8, w = 2.8, seed = 0 } = {}) {
 //  fought face to face. engine/sweep318.js sharedPost; ?sweep318=old: every post drawn)
 export function railing(P, { len = 1.7, h = 1.3, hazard = false, posts = null } = {}) {
   const n = Math.max(2, Math.round(len / 1.7) + 1);
+  // (PROPS-138B: the kit's bay, a stone post with its teal band and two teal rails 1.7 m on: its post at every post of the
+  //  run, its rails stretched to each bay; the hazard kind keeps its legs and its striped bar)
+  const kpost = !hazard && k138('railingBay', { count: false, slots: ['stone'] }), krail = kpost && k138('railingBay', { count: false, slots: ['metal'] });
+  if (kpost && krail) {
+    const bay = len / (n - 1);
+    for (let q = 0; q < n; q++) {
+      const u = -len / 2 + q * bay;
+      if (q < n - 1) { P.add(krail, mat613(), u, 0, 0, 0, 0, 0, bay / 1.7, h / 1.3, 1); k138('railingBay'); }
+      if (posts) { const [wx, wz] = P.pt(u, 0); if (sharedPost(posts, wx, P.y, wz)) continue; }
+      P.add(kpost, mat613(), u, 0, 0, 0, 0, 0, 1, h / 1.3, 1);
+    }
+    return P;
+  }
   for (let q = 0; q < n; q++) {
     const u = -len / 2 + (q / (n - 1)) * len;
     if (posts) { const [wx, wz] = P.pt(u, 0); if (sharedPost(posts, wx, P.y, wz)) continue; }
@@ -999,6 +1055,9 @@ export function railing(P, { len = 1.7, h = 1.3, hazard = false, posts = null } 
 }
 // a broken column: a turned stone shaft snapped off at a slant (its height varies)
 export function brokenCol(P, { h = 2.2 } = {}) {
+  // (PROPS-138B: the kit's fluted column on its base, snapped on a slant, a drum of it fallen beside; its height to h)
+  const kc = k138('brokenCol');
+  if (kc) { P.add(kc, mat613(), 0, 0, 0, 0, 0, 0, 1, h / 2.2, 1); P.cyl(0, 0, 0.36, h); P.r = 0.5; return P; }
   P.add(cached('ebrokecol', () => { const g = lathe([[0.42, 0], [0.42, 0.18], [0.3, 0.26], [0.28, 1.0], [0.27, 1.0]], 10, 1.2), p = g.attributes.position; for (let i = 0; i < p.count; i++) if (p.getY(i) > 0.5) p.setY(i, p.getY(i) - p.getX(i) * 0.35); g.computeVertexNormals(); return g; }), EM.stone(), 0, 0, 0, 0, 0, 0, 1, h, 1);
   P.cyl(0, 0, 0.36, h); P.r = 0.5;
   return P;
@@ -1121,7 +1180,9 @@ export function boardSign(P, { text = 'VILLAGE', w = 2.6 } = {}) {
 export function railRun(B, ax, az, bx, bz, y, { h = 1.0 } = {}) {
   const len = Math.hypot(bx - ax, bz - az); if (len < 0.3) return;
   const ry = Math.atan2(-(bz - az), bx - ax), n = Math.max(1, Math.round(len / 1.5));
-  for (let i = 0; i <= n; i++) { const t = i / n; B.add(cached('erailpost' + h, () => cyl(0.045, 0.05, h, 6)), EM.brass(), ax + (bx - ax) * t, y + h / 2, az + (bz - az) * t); }
+  // (PROPS-138B: the kit's brass rail post, a foot, two collars where the rails meet it and a knob; its height to h)
+  const kp = k138('railPost', { count: false });
+  for (let i = 0; i <= n; i++) { const t = i / n; if (kp) B.add(k138('railPost'), mat613(), ax + (bx - ax) * t, y, az + (bz - az) * t, 0, ry, 0, 1, h, 1); else B.add(cached('erailpost' + h, () => cyl(0.045, 0.05, h, 6)), EM.brass(), ax + (bx - ax) * t, y + h / 2, az + (bz - az) * t); }
   for (const yy of [h * 0.5, h]) B.add(cached('erail' + len.toFixed(2), () => cyl(0.03, 0.03, len, 6).rotateZ(Math.PI / 2)), EM.brass(), (ax + bx) / 2, y + yy, (az + bz) / 2, 0, ry);
 }
 // a departures board on two posts under a little tiled roof, its text painted (one texture per list), faces +z

@@ -19,7 +19,8 @@ import { signCol } from './signcol.js';   // (WORLD-SENSE P229)
 import { SIGNS613 } from './signs613.js';
 import { PLACE325_OLD } from './place325.js';   // (PLACE-325: the Bug St. sign at the garden path's edge)
 import { P117, geo117, tint117 } from './props117.js';   // (ORDER-117: the yard's props rebuilt in Blender; ?props117=old: before)
-import { STALL_OUT612 } from './px612.js';   // (PX-612 #5: Pippa's stall out past the project's tape ring round the well)
+import { STALL_OUT612 } from './px612.js';
+import { geo613, mat613, K138 } from './props613.js';   // (PROPS-138B: ORDER-138's radio, well, pots, heat posts and awning poles; ?props138b=old: the code-built ones)   // (PX-612 #5: Pippa's stall out past the project's tape ring round the well)
 import { AWNING317, KNOB_IN, knobGeo, ringGeo, rodGeo, capH, capGeo, blockGeo, site } from './fittings.js';   // (AWNING-317: the poles' and posts' fittings)
 const AWNING304_OLD = typeof location !== 'undefined' && /[?&]awning304=old\b/.test(location.search);   // (AWNING-304: the awnings' corner poles, below)
 
@@ -337,10 +338,16 @@ function heatPosts(parent, W, spots) {
   for (const [x, z] of spots) {
     const y = Math.max(H(x, z), W.terraceTop?.(x, z) ?? -Infinity) - 0.04;   // (WALK-STOPS: on a house's terrace, its top: P113 left the shop's post 0.4 m sunk in it)
     const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = posts.length * 1.7; g.scale.setScalar(1.3); hp.add(g);
+    // (PROPS-138B: ORDER-138's cast post, its base, fluted pipe, collars and the open cup, in metres (the group's 1.3 undone);
+    //  the crystal is the game's, at the piece's `gem` spot (1.82 m: the old 1.4 × 1.3))
+    const kh = geo613(K138.citadel, 'heatPost');
+    if (kh) put(g, kh, mat613(), 0, 0, 0).scale.setScalar(1 / 1.3);
+    else {
     put(g, geo.base, teal, 0, 0.08, 0);
     put(g, geo.pipe, teal, 0, 0.66, 0);
     for (const cy of [0.2, 0.62, 1.12]) put(g, geo.collar, brass, 0, cy, 0);
     const cup = put(g, geo.cup, brass, 0, 1.24, 0); cup.material = brass; cup.castShadow = false;
+    }
     put(g, geo.gem, crystal, 0, 1.4, 0, 0, false); put(g, geo.gemCore, crystalCore, 0, 1.4, 0, 0, false);
     physics.add({ type: 'cyl', x, z, r: 0.2, top: y + 1.95, noStand: true, seeThrough: true });
     posts.push({ x, y: y + 1.82, z });
@@ -469,13 +476,22 @@ function tools(parent, x, y, z, ry) {
 }
 function radio(parent, x, y, z, ry) {
   const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry; parent.add(g);
+  // (PROPS-138B: ORDER-138's radio: a cabinet with a grille, a dial, two knobs, runners and the aerial; its front +z as the old)
+  const kr = geo613(K138.citadel, 'radio');
+  if (kr) { put(g, kr, mat613(), 0, 0, 0); return; }
   const body = put(g, new THREE.BoxGeometry(0.34, 0.22, 0.16), mat('#8a3a2a', 0.5), 0, 0.11, 0);
   void body;
   put(g, new THREE.CylinderGeometry(0.07, 0.07, 0.02, 14), mat('#d8c8a0', 0.7), -0.07, 0.11, 0.085).rotation.x = Math.PI / 2;
   for (const dx of [0.08, 0.13]) put(g, new THREE.CylinderGeometry(0.018, 0.018, 0.03, 8), mat('#e0b030', 0.4, { metalness: 0.5 }), dx, 0.13, 0.085).rotation.x = Math.PI / 2;
   const ant = put(g, new THREE.CylinderGeometry(0.004, 0.004, 0.4, 4), mat('#c0c0c0', 0.3, { metalness: 0.8 }), 0.12, 0.4, -0.04); ant.rotation.z = -0.4;
 }
+// (PROPS-138B: the pot's top, for its solid: the kit's pot with its leaves 0.6 m, the old one 0.7)
+const potTop = () => (geo613(K138.citadel, 'flowerPot', { count: false }) ? 0.6 : 0.7);
 function pot(parent, x, y, z, flower, r) {
+  // (PROPS-138B: ORDER-138's terracotta pot with a rim and a foot, the leaves and three flowers; its own colours, every pot
+  //  alike. The random draws taken as before: what is placed after keeps its own)
+  const kp = geo613(K138.citadel, 'flowerPot');
+  if (kp) { put(parent, kp, mat613(), x, y, z, r() * 6); if (flower) for (let i = 0; i < 5; i++) { r(); r(); r(); } return; }
   const pts = [[0.12, 0], [0.15, 0.04], [0.19, 0.28], [0.21, 0.3], [0.19, 0.32]].map(([a, b]) => new THREE.Vector2(a, b));
   put(parent, new THREE.LatheGeometry(pts, 14), mat('#c06a3a', 0.85), x, y, z);
   const geo = sculpt('potplant', [
@@ -514,6 +530,21 @@ function globeSign(parent, x, y, z) {
 }
 function well(parent, H, physics, x, z) {
   const g = new THREE.Group(); g.position.set(x, H(x, z), z); parent.add(g);
+  // (PROPS-138B: ORDER-138's well: a coursed stone ring with its coping, two posts, the shingled roof on its ridge, the
+  //  windlass with its crank, the rope and the bucket. The water is the piece's `wellWater` disc at its `water` spot (0.62 m),
+  //  drawn with the game's two materials so setWater still empties it: dry, the mud bottom 0.3 m lower, over the shaft's
+  //  foot. The solid follows the ring: r 1.25, its coping's top 0.8 m)
+  const kw = geo613(K138.citadel, 'well'), kww = kw && geo613(K138.citadel, 'wellWater');
+  if (kw && kww) {
+    put(g, kw, mat613(), 0, 0, 0);
+    const water = put(g, kww, new THREE.MeshStandardMaterial({ color: '#1a3a4a', roughness: 0.2 }), 0, 0, 0, 0, false);
+    const wet = water.material, dry = new THREE.MeshStandardMaterial({ color: '#4a3d2e', roughness: 1 });
+    water.userData.keep = true;
+    const setWater = (on) => { water.material = on ? wet : dry; water.position.y = on ? 0 : -0.3; water.updateMatrix(); water.updateMatrixWorld(true); };
+    physics.add({ type: 'cyl', x, z, r: 1.25, top: H(x, z) + 0.8, noStand: true, seeThrough: true, p138: true });
+    mergeStatic(g, { recolor: true });
+    return setWater;
+  }
   // stone ring (lathe) with a rim, water inside, a tiled little roof on two posts, crank and bucket
   const ring = [[1.0, 0], [1.08, 0.02], [1.1, 0.75], [1.18, 0.8], [1.18, 0.92], [0.9, 0.92], [0.88, 0.8], [0.88, 0.1]].map(([a, b]) => new THREE.Vector2(a, b));
   put(g, new THREE.LatheGeometry(ring, 24), texMat('stone', 3, 0.6), 0, 0, 0);
@@ -724,7 +755,7 @@ export function buildTown(scene, W) {
   tools(dress, tl[0], gy(tl), tl[1], tw.ry + Math.PI / 2);
   const rd = at('twinsen', -0.2, 3.78);
   radio(dress, rd[0], tw.g + 1.2, rd[1], tw.ry);
-  for (const [lx, lz, f] of [[1.6, 4.3, '#ff5a7a'], [3.65, 4.3, '#ffd84a'], [-4.2, 4.5, null], [-0.6, 5.0, '#d06aff']]) { const p = at('twinsen', lx, lz); pot(dress, p[0], gy(p), p[1], f, r); solid({ type: 'cyl', x: p[0], z: p[1], r: 0.24, top: gy(p) + 0.7 }); }
+  for (const [lx, lz, f] of [[1.6, 4.3, '#ff5a7a'], [3.65, 4.3, '#ffd84a'], [-4.2, 4.5, null], [-0.6, 5.0, '#d06aff']]) { const p = at('twinsen', lx, lz), top = potTop(); pot(dress, p[0], gy(p), p[1], f, r); solid({ type: 'cyl', x: p[0], z: p[1], r: 0.24, top: gy(p) + top, p138: top !== 0.7 }); }
   // (TUT-MYSTERY: the near one, in front of the house's water joint, is its own group, kept out of the merge: chapter 1's
   //  magic ball knocks it aside to show the joint, story/hometap.js. Same look, same random draws as before)
   for (const [lx, lz, own] of [[5.3, 2.4, true], [5.4, 1.5, false]]) {
@@ -756,7 +787,8 @@ export function buildTown(scene, W) {
   //  along and stood against it). `?clutter613=old`: as before)
   for (const [id, lx, lz] of [['pink', -2.2, 3.4], ['south', 2.6, 3.3], ['stone', -2.4, 3.2]]) {
     const out = CLUTTER613 && id !== 'stone', p = at(id, lx, lz);
-    if (!out) solid({ type: 'cyl', x: p[0], z: p[1], r: 0.2, top: gy(p) + 0.7 });
+    const top = potTop();
+    if (!out) solid({ type: 'cyl', x: p[0], z: p[1], r: 0.2, top: gy(p) + top, p138: top !== 0.7 });
     pot(out ? new THREE.Group() : dress, p[0], gy(p), p[1], ['#ff8a3d', '#d06aff', '#ffffff'][Math.floor(r() * 3)], r); }   // (pots r 0.2: the stone house's stands by its door)
   // AWNING-304 (a tester, 2.12: the striped awnings' "poles" stood back from their front edge and the canopy floated):
   // what stood under them was the house's heat post (heatPosts above: 0.45 m out from the wall, its crystal under the
@@ -774,10 +806,16 @@ export function buildTown(scene, W) {
     const yA = h.g - 0.05 + (hd.awningY ?? 2.55), zA = hd.d / 2 + 0.02, zp = zA + 0.93, rP = 0.03;
     const W3 = (x, y, z) => { const [wx, wz] = at(hd.id, x, z); return [wx, y, wz]; };
     const [px, , pz] = W3(lx, 0, zp), yK = yA - 0.66, yR = yA - 0.8, top = yK + KNOB_IN * 0.06;
+    // (PROPS-138B: ORDER-138's pole, its foot, collar and ball, stretched from the ground to the old ball's top; the brace and
+    //  its collar stay the game's, the collar round the piece's thicker rod)
+    const ka = geo613(K138.citadel, 'awningPole');
+    if (ka) { put(dress, ka, mat613(), px, y0, pz).scale.y = (yK + 0.06 - y0) / 2.08; put(dress, ringGeo(0.045), iron, px, yR, pz); }
+    else {
     put(dress, poleGeo317, iron, px, (y0 + top) / 2, pz).scale.y = top - y0;
     put(dress, footGeo317, iron, px, y0 + 0.025, pz);
     put(dress, knobGeo(rP, 0.06), iron, px, yK, pz);   // (a 12 cm ball: it reads from the play camera)
     put(dress, ringGeo(rP), iron, px, yR, pz);
+    }
     // the brace: from the ring's back (4 cm behind the pole) up to the wall 0.1 m under the canvas's top, under the cloth
     // all the way (it leaves the canvas below its lip, behind the scallops)
     put(dress, rodGeo(W3(lx, yR + 0.01, zp - 0.04), W3(lx, yA - 0.1, zA + 0.02), 0.02, 6), iron, 0, 0, 0);

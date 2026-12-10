@@ -16,6 +16,7 @@ import * as THREE from 'three';
 import { MAT, M, rbox, cyl, sphere, canvasTex, plane, Kit } from './props.js';
 import { rockGeometry } from './vegetation.js';
 import { crystalMats, crystalCluster } from './crystallook.js';
+import { geo613, mat613, when613, K138 } from './props613.js';   // (PROPS-138B: ORDER-138's tin; ?props138b=old: the code-built one)
 
 export const W5 = {};
 const STAKEFLAG613 = typeof location === 'undefined' || !/[?&]stakeflag613=old\b/.test(location.search);
@@ -77,6 +78,18 @@ export function buildTinStack(parent, physics, id, x, y, z, { color = '#b8ab98',
   const lid = new THREE.Mesh(cyl(0.135, 0.135, 0.04, 14), MAT.brass()); lid.position.y = 0.23; tin.add(lid);
   const wire = new THREE.Mesh(cyl(0.006, 0.006, 0.18, 4), MAT.iron()); wire.position.set(0.05, 0.33, 0); wire.rotation.z = -0.3; tin.add(wire);
   const bob = new THREE.Mesh(sphere(0.025, 8, 6), MAT.flat('#e8403a', 0.5)); bob.position.set(0.08, 0.41, 0); tin.add(bob);
+  // (PROPS-138B: ORDER-138's tin: lilac, seamed, a fitted brass lid, its hinge and clasp; the bobble and its wire stay the
+  //  game's, from the piece's `bob` spot (the lid's middle, 0.3 m). The kit is the Hamalayi's, fetched with it: a tin set up
+  //  on Citadel or the Desert keeps the old one until then (nothing fetched for it at the title))
+  const tin138 = () => {
+    const kt = geo613(K138.hamalayi, 'tin');
+    if (!kt || tin.userData.p138) return;
+    tin.userData.p138 = true;
+    tin.remove(body); tin.remove(lid);
+    const m = new THREE.Mesh(kt, mat613()); m.castShadow = true; tin.add(m);
+    wire.position.set(0.027, 0.386, 0); bob.position.set(0.057, 0.466, 0);
+  };
+  when613(K138.hamalayi, tin138);
   const col = physics.add({ type: 'cyl', x, z, r: 0.75, top: y + STACK_H });
   const S = { id, grp, tin, x, z, y, top: y + STACK_H, col, tinAt: turn(x, z, seed * 0.7, 0.25, 0.15), setTin(on) { tin.visible = !!on; } };
   W5.tins[id] = S;

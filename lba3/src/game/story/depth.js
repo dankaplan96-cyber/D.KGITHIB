@@ -46,6 +46,7 @@ import { Wave5 } from './wave5.js';   // (WAVE5 H-12, H-13, H-14: story/wave5.js
 import { SWEEP318 } from '../../engine/sweep318.js';
 import { WEDGE613 } from '../wedge613.js';   // (WEDGE-613: the goats' ledges by the icefall)
 import { OTRPLANK, buildPlanks, runDist } from '../otrplank613.js';   // (OTRPLANK-613: Otringal's two crossings walked on a plank)
+import { geo613, mat613, K138 } from '../props613.js';   // (PROPS-138B: ORDER-138's pack; ?props138b=old: the code-built one)
 const DRIFT_BROSK_OLD = typeof location !== 'undefined' && /[?&]driftbrosk=old\b/.test(location.search);   // (Vkurbs 10.12: the drift line names Brosk)
 
 // ---------------------------------------------------------------- ISL-1's layout (the room's frame: ihomes.js IH.frame)
@@ -577,13 +578,19 @@ export class Depth extends ChapterBase {
     puddle.rotation.x = -Math.PI / 2; puddle.scale.set(1.2, 0.62, 1); puddle.position.set(0, 0.03, 0.72); grp.add(puddle);
     // the pack: leather, a flap, two straps, a red blanket roll tied on top, a tin cup on its side
     const pack = new THREE.Group(); pack.position.set(0.05, ICE.packY - 0.32, 0.02); pack.rotation.set(-0.18, 0.25, 0.3); grp.add(pack);
+    // (PROPS-138B: ORDER-138's pack: stitched leather, a buckled flap, side pockets, the blanket roll strapped on, the tin
+    //  cup; in the old pack's frame)
+    const kpk = geo613(K138.hamalayi, 'pack');
+    if (kpk) { const m = new THREE.Mesh(kpk, mat613()); m.castShadow = true; m.receiveShadow = true; pack.add(m); }
     const leather = MAT.flat('#7a4a2a', 0.85), dark = MAT.flat('#4e2e1a', 0.85);
+    if (!kpk) {
     const bag = new THREE.Mesh(rbox(0.46, 0.54, 0.26, 0.06), leather); bag.position.y = 0.27; pack.add(bag);
     const flap = new THREE.Mesh(rbox(0.47, 0.2, 0.28, 0.04), dark); flap.position.set(0, 0.47, 0.01); pack.add(flap);
     for (const sx of [-0.12, 0.12]) { const st = new THREE.Mesh(rbox(0.04, 0.5, 0.275, 0.01), dark); st.position.set(sx, 0.28, 0.005); pack.add(st); }
     const roll = new THREE.Mesh(cyl(0.1, 0.1, 0.52, 10), MAT.flat('#b0402e', 0.9)); roll.rotation.z = Math.PI / 2; roll.position.y = 0.62; pack.add(roll);
     for (const sx of [-0.16, 0.16]) { const band = new THREE.Mesh(cyl(0.105, 0.105, 0.05, 10), MAT.flat('#d8a040', 0.8)); band.rotation.z = Math.PI / 2; band.position.set(sx, 0.62, 0); pack.add(band); }
     const cup = new THREE.Mesh(cyl(0.05, 0.045, 0.09, 10), MAT.steel()); cup.position.set(0.26, 0.2, 0); pack.add(cup);
+    }
     const col = P.add({ type: 'box', x: ICE.x, z: ICE.z - 0.05, hw: ICE.w / 2 - 0.1, hd: ICE.d / 2, rot: 0, top: gy + ICE.h - 0.2, noStand: true });
     // the signal mirror on its post: a round mirror on a yoke that turns, the crew's plate on the post
     const my = T.heightAt(MIR.x, MIR.z), mg = this.holder(M, MIR.x, my, MIR.z, 0);
