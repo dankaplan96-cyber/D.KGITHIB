@@ -164,8 +164,9 @@ if (!ONLY || ONLY === 'B') {
   is('B1 Brel at the bridge gives the way; the lift seen from the lane; Kell will not let go of the brake', await ev(() => {
     const L = game.story.cur.lift.L, f = game.flags;
     P.talk('zl_brel', { run: true }); P.go(L.lane.x + 1.5, L.lane.z + 1.5, { tol: 1.0 }); game.step(0.5); P.settle(); P.talk('zl_kell');
-    return [!!f.zt_brel, !!f.zt_seen, !!f.zt_kell, P.npc('zl_kell').placed?.anim];
-  }), (v) => v[0] && v[1] && v[2] && v[3] === 'use');
+    const m = game.story.cur.markers(), sf = L.spots.stairFoot;   // (LIFTGUIDE-613: one star, at the stair's foot: the chain is up there)
+    return [!!f.zt_brel, !!f.zt_seen, !!f.zt_kell, P.npc('zl_kell').placed?.anim, m.length, m[0] ? +Math.hypot(m[0].x - sf.x, m[0].z - sf.z).toFixed(2) : -1];
+  }), (v) => v[0] && v[1] && v[2] && v[3] === 'use' && v[4] === 1 && v[5] === 0);
   await shot('B1-lift-stuck');
   is("B2 up the stair to the upper landing; the bell waits for the hook; the frame's chain let down onto the cart", await ev(() => {
     const LT = game.story.cur.lift, L = LT.L, f = game.flags, h = game.hero;
@@ -173,8 +174,9 @@ if (!ONLY || ONLY === 'B') {
     const up = +(h.pos.y - L.top).toFixed(2);
     P.use(L.bell.x, L.bell.z, { near: 1.0, kind: 'zt_bell' }); const early = !!f.zt_bell;
     P.use(L.hook.x, L.hook.z, { near: 1.0, kind: 'zt_hook' }); for (let i = 0; i < 60 && !f.zt_hook; i++) { game.step(0.25); P.settle(); }
-    return [up, early, !!f.zt_hook, L.state.hooked];
-  }), (v) => Math.abs(v[0]) < 0.1 && v[1] === false && v[2] && v[3]);
+    const m = game.story.cur.markers();   // (LIFTGUIDE-613: hooked, the star on the bell)
+    return [up, early, !!f.zt_hook, L.state.hooked, m.length, m[0] ? +Math.hypot(m[0].x - L.bell.x, m[0].z - L.bell.z).toFixed(2) : -1];
+  }), (v) => Math.abs(v[0]) < 0.1 && v[1] === false && v[2] && v[3] && v[4] === 1 && v[5] === 0);
   await shot('B2-hooked');
   // a save after the partial repair
   await handover();
