@@ -74,7 +74,8 @@ Stepping stones, stepped daises and a floor under a flight are not flights.
 - **from behind:** 3 points across its back, 3 headings each, at 30 and at 60 fps
 - **from both sides:** at each step, or every other step on a long flight
 - **on foot and with a running jump**
-- **up its front:** from the foot to the head and back down
+- **up its front:** from the foot to the head and back down, walking, and again at an Athletic run with 1/30 s frames
+  (the game's longest step: 0.165 m a frame, so no move may span two treads)
 
 **What fails:**
 
@@ -93,14 +94,37 @@ beside them. These are open sides:
 
 Also checked: a control Athletic jump on the flat rises 1.13 m, so the jump half of the test is real.
 
+**How this differs from the brief.** The brief said to fail when he ends more than about 0.6 m above his start, jumps
+included. A height rule alone fails legitimate places: a jump lands on any ledge up to 1.19 m, and some flights have a
+side open to a platform or hillside at the steps' own level. So the judge above is used, and those ways are listed
+instead. In the last run, 19 flights had such ways (20 in the run before, the asylum's landing too):
+
+- **On foot, over 0.6 m:** Hamalayi (4270, 39.1), one side, 0.64 m (the hillside); Ballastra (3002.5, -2999.9), one
+  side, 0.70 m (the platform). Each step was within a step of the ground beside it.
+- **With a jump, over 0.6 m:** 19 flights, 0.61-1.66 m. Each mounted the flight within a jump's reach (the 1.66 m one
+  landed at 0.72 m and walked on up). Citadel 3, cellar, c3shaft 2, desert 2, Esmer base 3, Hamalayi,
+  Tralu's cave, Ballastra 2, Ballastra's arches, the Otringal bar, Knartas 2.
+
+**Stair bricks in no flight.** The rule keys on the `stair` flag, so it also applies to 229 flagged bricks that are in
+no flight found here. They are:
+
+- ring and tier steps (cylinders: Citadel, Zeelich, Ballastra's arches);
+- LBA1 rooms' slope cells (the asylum);
+- Otringal's plank walk (`otrplank613.js`);
+- landings and single steps.
+
+Their fronts are not walked by this suite. They are covered by the stuck sweep and by `tests/deadends67.mjs`, which
+walks the plank crossing (see Regression runs).
+
 ### Results (10.12, this branch)
 
 | | `?stairback613=old` | now |
 |---|---|---|
 | Flights found | 72 in 27 areas | 72 |
 | Ways in tried | 231 | 231 |
-| Flights failed | 18 | **0** |
-| Fronts climbed (up and back down) | 52 of 61 | 52 of 61, the same flights |
+| Flights failed | 16-18 (see below) | **0** |
+| Fronts climbed (up and back down), walking | 52 of 61 | 52 of 61, the same flights |
+| Fronts climbed at an Athletic run | - | 52 of 61, the same flights |
 
 **Fronts.** 11 flights have no clear foot or first step. The 9 that do not climb fail the same way with
 `?stairback613=old`. They are test paths, not regressions:
@@ -109,7 +133,8 @@ Also checked: a control Athletic jump on the flat rises 1.13 m, so the jump half
 - a turn at a landing
 - a door at the head
 
-**The 18 flights that failed with `?stairback613=old`:**
+**The 18 flights that failed with `?stairback613=old`.** Two runs: 18, then 16. The asylum's two flights failed only
+in the first run.
 
 Climbed on foot:
 
@@ -148,12 +173,19 @@ reachable. The physics rule holds in every chapter.
 Automated runtime only (SwiftShader).
 
 - **PASS:** `tests/mosq812.mjs`, `tests/sewer-steps.mjs`, `tests/walkers.mjs` and `tests/zeelich-doors.mjs`.
+- **`tests/stairback613.mjs`:** PASS, 8 of 8, with fronts at an Athletic run.
+- **`tests/deadends67.mjs`:** PASS, 33 of 33. This includes Otringal's plank walk over and back on foot.
 - **`tests/stuck-sweep.mjs`:** PASS on the 13 areas that have flights (0 trapped, 0 new notches).
+- **`tests/stuck-sweep.mjs` on the 7 areas with loose stair bricks only** (house, butemple, wtent, sewer, otrhotel,
+  celtemple, isle_otringal): 0 trapped.
 - **`tests/feedback-guard.mjs` with `CHAPTERS=1,4,8`:** PASS, 32 of 32.
 - **Already failing.** These fail the same way with `?stairback613=old`, so the change did not cause them:
   - `tests/second-shift.mjs` J3/J4: Wenna is not seated in the Ballastra cradle chair.
   - `tests/cave-stair.mjs`: one kerb check.
   - `tests/arrival-steps.mjs`: the desert draw batches.
+  - The stuck sweep on the 7 loose-brick areas fails on one new wedge at Otringal (1918.43, 1846), 37°, held. It sits
+    between the plank walk's brass post and a chamfer at the yard plank's shore end. It is the same with the old switch,
+    so it is not from this change. It belongs to the OTRPLANK-613 owner.
 
 ## Left and uncertain
 

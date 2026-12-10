@@ -11,6 +11,8 @@
 //   LISTED, not judged: he ends on the flight more than 0.6 m over his start by steps each within reach of the ground
 //         beside it (an open side: a platform, a hillside or a lower flight at the steps' own level)
 //   FAIL  a flight whose front climbs (up to the head and back down) with ?stairback613=old and not now
+//         (walking, and again at an Athletic run with 1/30 s frames: no move spans two treads)
+//   LISTED  stair-flagged bricks in no flight found (rings, LBA1 slope cells, plank walks), the rule applies to them too
 //   FAIL  the Cistern Rise: from behind he walks up it with ?stairback613=old (the report reproduced) and not now
 //   ONLY=id,id  those areas; OLD=0 skip the ?stairback613=old pass (no before/after); REPORT=<json>
 // Evidence: automated runtime only (SwiftShader).
@@ -56,17 +58,18 @@ const pass = async (q) => {
       const where = SB.enter(id);
       if (where !== id) return { id, err: 'not entered: ' + where };
       const fl = SB.flights(window.__sbOwn[id] || []);
-      return { id, flights: fl.map((f) => ({ at: f.at, n: f.n, rise: +f.rise.toFixed(2), stair: f.stairFlag })) };
+      return { id, flights: fl.map((f) => ({ at: f.at, n: f.n, rise: +f.rise.toFixed(2), stair: f.stairFlag })), loose: SB.loose(window.__sbOwn[id] || [], fl) };
     }, id).catch((e) => ({ id, err: e.message.slice(0, 200) }));
+    if (r.loose?.length) log(`${q || 'new'} ${id}: ${r.loose.length} stair bricks in no flight`, r.loose);
     if (r.err || !r.flights.length) { res.push(r); if (r.err) log(`${id}: ${r.err}`); continue; }
     const rows = [];
     for (let i = 0; i < r.flights.length; i++) {
       const row = await ev(([id, i]) => {
         const G = game; if ((G.room?.id ?? 'citadel') !== id || G.state !== 'play') { P.settle(); SB.enter(id); }
         const f = SB.flights(window.__sbOwn[id] || [])[i];
-        const front = SB.front(f);
+        const front = SB.front(f), frontRun = SB.front(f, 'athletic');
         const ways = SB.probe(f);
-        return { at: f.at, n: f.n, rise: +f.rise.toFixed(2), stair: f.stairFlag, front, ways };
+        return { at: f.at, n: f.n, rise: +f.rise.toFixed(2), stair: f.stairFlag, front, frontRun, ways };
       }, [id, i]).catch((e) => ({ at: r.flights[i].at, err: e.message.slice(0, 200) }));
       rows.push(row);
     }
@@ -102,8 +105,15 @@ log(`open sides (on the flight over ${WALK} m above the start by steps each with
 const frontOk = (f) => f?.front && !f.front.skip && f.front.top && f.front.down;
 const tested = fN.filter((f) => f.front && !f.front.skip);
 log(`fronts: ${tested.filter(frontOk).length} of ${tested.length} up to the head and back down (${tested.filter((f) => f.front.from !== 'foot').length} from the first step; ${fN.length - tested.length} skipped: no clear foot or first step)`, tested.filter((f) => !frontOk(f)).map((f) => ({ id: f.id, at: f.at, front: f.front })));
+const runOk = (f) => f?.frontRun && !f.frontRun.skip && f.frontRun.top && f.frontRun.down;
+log(`fronts at an Athletic run: ${tested.filter(runOk).length} of ${tested.length}`, tested.filter((f) => !runOk(f)).map((f) => ({ id: f.id, at: f.at, frontRun: f.frontRun })));
+const loose = NEW.res.flatMap((a) => (a.loose || []).map((l) => ({ id: a.id, ...l })));
+log(`stair bricks in no flight: ${loose.length}, ${loose.filter((l) => l.face > 0.55).length} with a face over a step (a wall to him now)`, loose.filter((l) => l.face > 0.55));
 if (OLD) {
-  const lost = fN.filter((f) => !frontOk(f) && frontOk(fO.find((o) => o.id === f.id && o.at[0] === f.at[0] && o.at[1] === f.at[1])));
+  const same = (f) => fO.find((o) => o.id === f.id && o.at[0] === f.at[0] && o.at[1] === f.at[1]);
+  const lost = fN.filter((f) => !frontOk(f) && frontOk(same(f)));
   check('every front that climbs with ?stairback613=old still climbs (up to the head, back down to the foot)', lost.length === 0, lost.map((f) => ({ id: f.id, at: f.at, front: f.front })));
+  const lostRun = fN.filter((f) => !runOk(f) && runOk(same(f)));
+  check('... and at an Athletic run, a frame of 1/30 s (no move spans two treads)', lostRun.length === 0, lostRun.map((f) => ({ id: f.id, at: f.at, frontRun: f.frontRun })));
 }
 done();

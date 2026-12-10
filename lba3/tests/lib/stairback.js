@@ -165,8 +165,9 @@
     return res;
   };
   // the front: from the foot up the middle of the flight to its head, and back down to the foot
-  SB.front = (f) => {
-    if (!behave('normal')) return { err: 'behaviour' };
+  // (b: 'athletic' runs it, 0.165 m a frame at the game's longest step: one move must not span two treads)
+  SB.front = (f, b = 'normal') => {
+    if (!behave(b)) return { err: 'behaviour' };
     const mid = (f.t0 + f.t1) / 2;
     let F = f.foot, y = f.footY, from = 'foot';
     const clear = (P, y) => Number.isFinite(y) && PH.overlapAt(P[0], P[1], y, H.radius) <= 0.02 && !PH._inStairWall?.(P[0], P[1], y);
@@ -185,6 +186,19 @@
     keys.delete('ArrowUp'); G.frame(DT, false);
     down = H.pos.y <= y + 0.1 && Math.hypot(F[0] - H.pos.x, F[1] - H.pos.z) < 0.8;
     return { from, top, down, reached: up.at, end: up.end };
+  };
+  // stair-flagged bricks in no flight found here (a two-brick flight, a kerb, a reused flag): each, its height over the
+  // ground 0.5 m out from each face (more than a step: that face is a wall to him now)
+  SB.loose = (list, flights) => {
+    const inF = new Set(flights.flatMap((f) => f.run));
+    return list.filter((c) => c.stair && c.enabled && !c.noStand && !inF.has(c)).map((c) => {
+      const A = axes(c); let face = -Infinity;
+      for (const [ax, h] of [[A.x, c.hw], [A.z, c.hd]]) for (const s of [-1, 1]) {
+        const x = c.x + ax[0] * (h + 0.5) * s, z = c.z + ax[1] * (h + 0.5) * s, g = PH.groundAt(x, z, c.top - 0.01);
+        if (Number.isFinite(g)) face = Math.max(face, c.top - g);
+      }
+      return { at: [+c.x.toFixed(1), +c.z.toFixed(1)], top: +c.top.toFixed(2), h: +(c.top - c.bottom).toFixed(2), size: [+(2 * c.hw).toFixed(2), +(2 * c.hd).toFixed(2)], face: +face.toFixed(2) };
+    });
   };
   SB.enter = (id) => {
     keys.clear();

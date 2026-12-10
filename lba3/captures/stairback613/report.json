@@ -1,5 +1,5 @@
 {
- "when": "2026-12-10T09:42:08.843Z",
+ "when": "2026-12-10T11:05:16.627Z",
  "new": {
   "q": "",
   "own": {
@@ -176,6 +176,86 @@
   "res": [
    {
     "id": "citadel",
+    "loose": [
+     {
+      "at": [
+       -19.6,
+       -60.6
+      ],
+      "top": 16.47,
+      "h": 66.47,
+      "size": [
+       null,
+       null
+      ],
+      "face": null
+     },
+     {
+      "at": [
+       -19.6,
+       -60.6
+      ],
+      "top": 16.4,
+      "h": 66.4,
+      "size": [
+       null,
+       null
+      ],
+      "face": null
+     },
+     {
+      "at": [
+       -51.5,
+       36.6
+      ],
+      "top": 2.73,
+      "h": 52.73,
+      "size": [
+       1.8,
+       0.45
+      ],
+      "face": 0.21
+     },
+     {
+      "at": [
+       -51.5,
+       37.1
+      ],
+      "top": 2.95,
+      "h": 52.95,
+      "size": [
+       1.8,
+       0.61
+      ],
+      "face": 0.42
+     },
+     {
+      "at": [
+       -42,
+       -4
+      ],
+      "top": 2.52,
+      "h": 52.52,
+      "size": [
+       null,
+       null
+      ],
+      "face": null
+     },
+     {
+      "at": [
+       -42,
+       -4
+      ],
+      "top": 2.73,
+      "h": 52.73,
+      "size": [
+       null,
+       null
+      ],
+      "face": null
+     }
+    ],
     "rows": [
      {
       "at": [
@@ -186,6 +266,17 @@
       "rise": 5.14,
       "stair": false,
       "front": {
+       "from": "foot",
+       "top": true,
+       "down": true,
+       "reached": [
+        -32.6,
+        14.59,
+        -46.01
+       ],
+       "end": null
+      },
+      "frontRun": {
        "from": "foot",
        "top": true,
        "down": true,
@@ -686,6 +777,17 @@
        ],
        "end": null
       },
+      "frontRun": {
+       "from": "foot",
+       "top": true,
+       "down": true,
+       "reached": [
+        -72.11,
+        6.06,
+        -4.16
+       ],
+       "end": null
+      },
       "ways": [
        {
         "way": "behind",
@@ -1032,6 +1134,17 @@
        ],
        "end": null
       },
+      "frontRun": {
+       "from": "foot",
+       "top": true,
+       "down": true,
+       "reached": [
+        -86.3,
+        15.52,
+        -82.85
+       ],
+       "end": null
+      },
       "ways": [
        {
         "way": "behind",
@@ -1294,6 +1407,17 @@
        ],
        "end": null
       },
+      "frontRun": {
+       "from": "foot",
+       "top": true,
+       "down": true,
+       "reached": [
+        -29.31,
+        15.93,
+        -45.16
+       ],
+       "end": null
+      },
       "ways": [
        {
         "way": "behind",
@@ -1486,6 +1610,17 @@
       "rise": 1.28,
       "stair": true,
       "front": {
+       "from": "foot",
+       "top": false,
+       "down": true,
+       "reached": [
+        -107.5,
+        5.92,
+        94.11
+       ],
+       "end": null
+      },
+      "frontRun": {
        "from": "foot",
        "top": false,
        "down": true,
@@ -1749,34 +1884,121 @@
    },
    {
     "id": "house",
-    "flights": []
+    "flights": [],
+    "loose": [
+     {
+      "at": [
+       996.5,
+       7.8
+      ],
+      "top": -0.13,
+      "h": 2.87,
+      "size": [
+       1.4,
+       0.7
+      ],
+      "face": 0.26
+     },
+     {
+      "at": [
+       996.5,
+       8.3
+      ],
+      "top": -0.26,
+      "h": 2.74,
+      "size": [
+       1.4,
+       0.7
+      ],
+      "face": 0.26
+     },
+     {
+      "at": [
+       996.5,
+       8.7
+      ],
+      "top": -0.39,
+      "h": 2.61,
+      "size": [
+       1.4,
+       0.7
+      ],
+      "face": 0.26
+     },
+     {
+      "at": [
+       996.5,
+       9.2
+      ],
+      "top": -0.52,
+      "h": 2.48,
+      "size": [
+       1.4,
+       0.7
+      ],
+      "face": 0.26
+     },
+     {
+      "at": [
+       996.5,
+       9.6
+      ],
+      "top": -0.65,
+      "h": 2.35,
+      "size": [
+       1.4,
+       0.7
+      ],
+      "face": 5.35
+     },
+     {
+      "at": [
+       996.5,
+       10.1
+      ],
+      "top": -0.78,
+      "h": 2.22,
+      "size": [
+       1.4,
+       0.7
+      ],
+      "face": 5.22
+     }
+    ]
    },
    {
     "id": "well",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "office",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "projoffice",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "control",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "workshop",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "lighttop",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "cellar",
+    "loose": [],
     "rows": [
      {
       "at": [
@@ -1787,6 +2009,17 @@
       "rise": 1.2,
       "stair": true,
       "front": {
+       "from": "foot",
+       "top": true,
+       "down": true,
+       "reached": [
+        1695.04,
+        1.2,
+        3.55
+       ],
+       "end": null
+      },
+      "frontRun": {
        "from": "foot",
        "top": true,
        "down": true,
@@ -2032,6 +2265,21 @@
    },
    {
     "id": "zeelich",
+    "loose": [
+     {
+      "at": [
+       2376,
+       0
+      ],
+      "top": 6.03,
+      "h": 56.03,
+      "size": [
+       null,
+       null
+      ],
+      "face": null
+     }
+    ],
     "rows": [
      {
       "at": [
@@ -2042,6 +2290,17 @@
       "rise": 3.6,
       "stair": true,
       "front": {
+       "from": "foot",
+       "top": true,
+       "down": true,
+       "reached": [
+        2382.22,
+        9.6,
+        27.22
+       ],
+       "end": null
+      },
+      "frontRun": {
        "from": "foot",
        "top": true,
        "down": true,
@@ -2440,6 +2699,17 @@
        ],
        "end": null
       },
+      "frontRun": {
+       "from": "foot",
+       "top": true,
+       "down": true,
+       "reached": [
+        2408.13,
+        10,
+        -12.9
+       ],
+       "end": null
+      },
       "ways": [
        {
         "way": "behind",
@@ -2819,6 +3089,7 @@
    },
    {
     "id": "c3shaft",
+    "loose": [],
     "rows": [
      {
       "at": [
@@ -2829,6 +3100,17 @@
       "rise": 3.3,
       "stair": false,
       "front": {
+       "from": "first step",
+       "top": true,
+       "down": true,
+       "reached": [
+        1995.65,
+        3,
+        4.9
+       ],
+       "end": null
+      },
+      "frontRun": {
        "from": "first step",
        "top": true,
        "down": true,
@@ -3231,6 +3513,9 @@
       "front": {
        "skip": "no clear foot or first step"
       },
+      "frontRun": {
+       "skip": "no clear foot or first step"
+      },
       "ways": [
        {
         "way": "behind",
@@ -3616,22 +3901,27 @@
    },
    {
     "id": "c3deep",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "c3gallery",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "c3sendell",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "c3core",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "desert",
+    "loose": [],
     "rows": [
      {
       "at": [
@@ -3642,6 +3932,17 @@
       "rise": 3,
       "stair": false,
       "front": {
+       "from": "foot",
+       "top": true,
+       "down": true,
+       "reached": [
+        3333.55,
+        8.01,
+        -7.56
+       ],
+       "end": null
+      },
+      "frontRun": {
        "from": "foot",
        "top": true,
        "down": true,
@@ -4106,6 +4407,17 @@
        ],
        "end": null
       },
+      "frontRun": {
+       "from": "first step",
+       "top": true,
+       "down": true,
+       "reached": [
+        3335.22,
+        1.32,
+        -72.7
+       ],
+       "end": null
+      },
       "ways": [
        {
         "way": "behind",
@@ -4365,22 +4677,41 @@
    },
    {
     "id": "condA",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "condB",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "butemple",
-    "flights": []
+    "flights": [],
+    "loose": [
+     {
+      "at": [
+       3835.6,
+       -5.4
+      ],
+      "top": 0.3,
+      "h": 50.3,
+      "size": [
+       8.4,
+       3.2
+      ],
+      "face": 6.3
+     }
+    ]
    },
    {
     "id": "buhall",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "esmerbase",
+    "loose": [],
     "rows": [
      {
       "at": [
@@ -4391,6 +4722,17 @@
       "rise": 5.2,
       "stair": true,
       "front": {
+       "from": "foot",
+       "top": true,
+       "down": true,
+       "reached": [
+        13391,
+        5.2,
+        -8.01
+       ],
+       "end": null
+      },
+      "frontRun": {
        "from": "foot",
        "top": true,
        "down": true,
@@ -4753,6 +5095,17 @@
        ],
        "end": null
       },
+      "frontRun": {
+       "from": "foot",
+       "top": true,
+       "down": true,
+       "reached": [
+        13095.35,
+        2.6,
+        -6
+       ],
+       "end": null
+      },
       "ways": [
        {
         "way": "behind",
@@ -5033,6 +5386,17 @@
        ],
        "end": null
       },
+      "frontRun": {
+       "from": "first step",
+       "top": true,
+       "down": true,
+       "reached": [
+        13090.95,
+        4.3,
+        -6.4
+       ],
+       "end": null
+      },
       "ways": [
        {
         "way": "behind",
@@ -5301,6 +5665,17 @@
        ],
        "end": null
       },
+      "frontRun": {
+       "from": "foot",
+       "top": true,
+       "down": true,
+       "reached": [
+        13198.4,
+        0.9,
+        -2.51
+       ],
+       "end": null
+      },
       "ways": [
        {
         "way": "behind",
@@ -5449,6 +5824,17 @@
        ],
        "end": null
       },
+      "frontRun": {
+       "from": "foot",
+       "top": true,
+       "down": true,
+       "reached": [
+        13297.6,
+        0.9,
+        -2.09
+       ],
+       "end": null
+      },
       "ways": [
        {
         "way": "behind",
@@ -5582,22 +5968,41 @@
    },
    {
     "id": "esmerdorm",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "esmerlobby",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "esmerhangar",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "wtent",
-    "flights": []
+    "flights": [],
+    "loose": [
+     {
+      "at": [
+       5401.5,
+       -3.5
+      ],
+      "top": 0.5,
+      "h": 50.5,
+      "size": [
+       3.6,
+       2.2
+      ],
+      "face": 6.5
+     }
+    ]
    },
    {
     "id": "school",
+    "loose": [],
     "rows": [
      {
       "at": [
@@ -5608,6 +6013,17 @@
       "rise": 1.88,
       "stair": false,
       "front": {
+       "from": "foot",
+       "top": true,
+       "down": true,
+       "reached": [
+        5597.48,
+        3.2,
+        -2.68
+       ],
+       "end": null
+      },
+      "frontRun": {
        "from": "foot",
        "top": true,
        "down": true,
@@ -5798,6 +6214,17 @@
       "rise": 1.6,
       "stair": true,
       "front": {
+       "from": "foot",
+       "top": true,
+       "down": true,
+       "reached": [
+        5602.26,
+        1.6,
+        9.13
+       ],
+       "end": null
+      },
+      "frontRun": {
        "from": "foot",
        "top": true,
        "down": true,
@@ -6034,6 +6461,17 @@
        ],
        "end": null
       },
+      "frontRun": {
+       "from": "first step",
+       "top": true,
+       "down": true,
+       "reached": [
+        5598.48,
+        2.8,
+        -7.56
+       ],
+       "end": null
+      },
       "ways": [
        {
         "way": "behind",
@@ -6167,6 +6605,970 @@
    },
    {
     "id": "asylum",
+    "loose": [
+     {
+      "at": [
+       6974.4,
+       -21.7
+      ],
+      "top": 7.18,
+      "h": 0.25,
+      "size": [
+       2.74,
+       1.01
+      ],
+      "face": 13.18
+     },
+     {
+      "at": [
+       6973.6,
+       -20.4
+      ],
+      "top": 7.18,
+      "h": 0.25,
+      "size": [
+       1.01,
+       1.87
+      ],
+      "face": 13.18
+     },
+     {
+      "at": [
+       6974.9,
+       -19.9
+      ],
+      "top": 7.18,
+      "h": 0.25,
+      "size": [
+       1.87,
+       1.01
+      ],
+      "face": 0.67
+     },
+     {
+      "at": [
+       6975.3,
+       -20.8
+      ],
+      "top": 7.18,
+      "h": 0.25,
+      "size": [
+       1.01,
+       1.01
+      ],
+      "face": 0.67
+     },
+     {
+      "at": [
+       6974.4,
+       -21.7
+      ],
+      "top": 10.21,
+      "h": 0.25,
+      "size": [
+       2.74,
+       1.01
+      ],
+      "face": 3.71
+     },
+     {
+      "at": [
+       6973.6,
+       -20.4
+      ],
+      "top": 10.21,
+      "h": 0.25,
+      "size": [
+       1.01,
+       1.87
+      ],
+      "face": 3.71
+     },
+     {
+      "at": [
+       6974.9,
+       -19.9
+      ],
+      "top": 10.21,
+      "h": 0.25,
+      "size": [
+       1.87,
+       1.01
+      ],
+      "face": 3.71
+     },
+     {
+      "at": [
+       6975.3,
+       -20.8
+      ],
+      "top": 10.21,
+      "h": 0.25,
+      "size": [
+       1.01,
+       1.01
+      ],
+      "face": 3.71
+     },
+     {
+      "at": [
+       6973.6,
+       -9.1
+      ],
+      "top": 7.61,
+      "h": 0.25,
+      "size": [
+       1.01,
+       1.87
+      ],
+      "face": 1.54
+     },
+     {
+      "at": [
+       6973.6,
+       -6.9
+      ],
+      "top": 7.61,
+      "h": 0.25,
+      "size": [
+       1.01,
+       1.01
+      ],
+      "face": 1.54
+     },
+     {
+      "at": [
+       6973.6,
+       14.7
+      ],
+      "top": 7.61,
+      "h": 0.25,
+      "size": [
+       1.01,
+       1.01
+      ],
+      "face": 6.74
+     },
+     {
+      "at": [
+       6975.7,
+       14.7
+      ],
+      "top": 7.61,
+      "h": 0.25,
+      "size": [
+       1.87,
+       1.01
+      ],
+      "face": 7.18
+     },
+     {
+      "at": [
+       6977.9,
+       14.7
+      ],
+      "top": 7.61,
+      "h": 0.25,
+      "size": [
+       1.01,
+       1.01
+      ],
+      "face": 7.18
+     },
+     {
+      "at": [
+       6993.5,
+       0
+      ],
+      "top": 7.61,
+      "h": 0.25,
+      "size": [
+       1.01,
+       1.01
+      ],
+      "face": 5.44
+     },
+     {
+      "at": [
+       6995.2,
+       0
+      ],
+      "top": 7.61,
+      "h": 0.25,
+      "size": [
+       1.01,
+       1.01
+      ],
+      "face": 5.44
+     },
+     {
+      "at": [
+       7011.7,
+       -3.5
+      ],
+      "top": 7.61,
+      "h": 0.25,
+      "size": [
+       1.01,
+       1.01
+      ],
+      "face": 3.27
+     },
+     {
+      "at": [
+       7011.7,
+       -1.7
+      ],
+      "top": 7.61,
+      "h": 0.25,
+      "size": [
+       1.01,
+       1.01
+      ],
+      "face": 3.27
+     },
+     {
+      "at": [
+       6984,
+       -17.8
+      ],
+      "top": 6.31,
+      "h": 0.25,
+      "size": [
+       1.01,
+       3.61
+      ],
+      "face": 4.14
+     },
+     {
+      "at": [
+       7024.7,
+       -9.5
+      ],
+      "top": 5.44,
+      "h": 0.25,
+      "size": [
+       1.01,
+       1.01
+      ],
+      "face": 11.44
+     },
+     {
+      "at": [
+       7014.3,
+       -9.5
+      ],
+      "top": 5.01,
+      "h": 0.25,
+      "size": [
+       2.74,
+       1.01
+      ],
+      "face": 11.01
+     },
+     {
+      "at": [
+       7013.4,
+       -8.2
+      ],
+      "top": 5.01,
+      "h": 0.25,
+      "size": [
+       1.01,
+       1.87
+      ],
+      "face": 0.67
+     },
+     {
+      "at": [
+       7014.7,
+       -7.8
+      ],
+      "top": 5.01,
+      "h": 0.25,
+      "size": [
+       1.87,
+       1.01
+      ],
+      "face": 0.67
+     },
+     {
+      "at": [
+       7015.2,
+       -8.7
+      ],
+      "top": 5.01,
+      "h": 0.25,
+      "size": [
+       1.01,
+       1.01
+      ],
+      "face": 0.67
+     },
+     {
+      "at": [
+       6977,
+       18.2
+      ],
+      "top": 6.31,
+      "h": 0.25,
+      "size": [
+       1.01,
+       1.01
+      ],
+      "face": 5.87
+     },
+     {
+      "at": [
+       6981.4,
+       12.1
+      ],
+      "top": 6.31,
+      "h": 0.25,
+      "size": [
+       1.01,
+       1.01
+      ],
+      "face": 5.87
+     },
+     {
+      "at": [
+       6981.4,
+       13.9
+      ],
+      "top": 6.31,
+      "h": 0.25,
+      "size": [
+       1.01,
+       1.01
+      ],
+      "face": 5.87
+     },
+     {
+      "at": [
+       6981.4,
+       15.6
+      ],
+      "top": 6.31,
+      "h": 0.25,
+      "size": [
+       1.01,
+       1.01
+      ],
+      "face": 5.87
+     },
+     {
+      "at": [
+       6985.7,
+       6.9
+      ],
+      "top": 6.31,
+      "h": 0.25,
+      "size": [
+       1.01,
+       1.01
+      ],
+      "face": 4.14
+     },
+     {
+      "at": [
+       6985.7,
+       8.7
+      ],
+      "top": 6.31,
+      "h": 0.25,
+      "size": [
+       1.01,
+       1.01
+      ],
+      "face": 4.14
+     },
+     {
+      "at": [
+       7011.7,
+       -7.8
+      ],
+      "top": 6.31,
+      "h": 0.25,
+      "size": [
+       1.01,
+       1.01
+      ],
+      "face": 1.97
+     },
+     {
+      "at": [
+       7011.7,
+       -6.1
+      ],
+      "top": 6.31,
+      "h": 0.25,
+      "size": [
+       1.01,
+       1.01
+      ],
+      "face": 1.97
+     },
+     {
+      "at": [
+       6986.6,
+       -9.5
+      ],
+      "top": 2.84,
+      "h": 0.25,
+      "size": [
+       2.74,
+       1.01
+      ],
+      "face": 8.84
+     },
+     {
+      "at": [
+       6985.7,
+       -8.2
+      ],
+      "top": 2.84,
+      "h": 0.25,
+      "size": [
+       1.01,
+       1.87
+      ],
+      "face": 8.84
+     },
+     {
+      "at": [
+       6987,
+       -7.8
+      ],
+      "top": 2.84,
+      "h": 0.25,
+      "size": [
+       1.87,
+       1.01
+      ],
+      "face": 0.67
+     },
+     {
+      "at": [
+       6987.4,
+       -8.7
+      ],
+      "top": 2.84,
+      "h": 0.25,
+      "size": [
+       1.01,
+       1.01
+      ],
+      "face": 0.67
+     },
+     {
+      "at": [
+       7016.9,
+       5.2
+      ],
+      "top": 2.84,
+      "h": 0.25,
+      "size": [
+       1.01,
+       1.01
+      ],
+      "face": 0.67
+     },
+     {
+      "at": [
+       7016.9,
+       12.1
+      ],
+      "top": 2.84,
+      "h": 0.25,
+      "size": [
+       1.01,
+       1.01
+      ],
+      "face": 0.67
+     },
+     {
+      "at": [
+       7016.9,
+       16.5
+      ],
+      "top": 2.84,
+      "h": 0.25,
+      "size": [
+       1.01,
+       1.01
+      ],
+      "face": 0.67
+     },
+     {
+      "at": [
+       7016.9,
+       23.4
+      ],
+      "top": 2.84,
+      "h": 0.25,
+      "size": [
+       1.01,
+       1.01
+      ],
+      "face": 0.67
+     },
+     {
+      "at": [
+       7023.8,
+       5.2
+      ],
+      "top": 2.84,
+      "h": 0.25,
+      "size": [
+       1.01,
+       1.01
+      ],
+      "face": 0.67
+     },
+     {
+      "at": [
+       7023.8,
+       12.1
+      ],
+      "top": 2.84,
+      "h": 0.25,
+      "size": [
+       1.01,
+       1.01
+      ],
+      "face": 0.67
+     },
+     {
+      "at": [
+       7023.8,
+       16.5
+      ],
+      "top": 2.84,
+      "h": 0.25,
+      "size": [
+       1.01,
+       1.01
+      ],
+      "face": 0.67
+     },
+     {
+      "at": [
+       7023.8,
+       23.4
+      ],
+      "top": 2.84,
+      "h": 0.25,
+      "size": [
+       1.01,
+       1.01
+      ],
+      "face": 0.67
+     },
+     {
+      "at": [
+       7020.4,
+       1.7
+      ],
+      "top": 2.41,
+      "h": 0.25,
+      "size": [
+       4.48,
+       1.01
+      ],
+      "face": 0.24
+     },
+     {
+      "at": [
+       6986.6,
+       -9.5
+      ],
+      "top": 5.87,
+      "h": 0.25,
+      "size": [
+       2.74,
+       1.01
+      ],
+      "face": 11.87
+     },
+     {
+      "at": [
+       6985.7,
+       -8.2
+      ],
+      "top": 5.87,
+      "h": 0.25,
+      "size": [
+       1.01,
+       1.87
+      ],
+      "face": 3.71
+     },
+     {
+      "at": [
+       6987,
+       -7.8
+      ],
+      "top": 5.87,
+      "h": 0.25,
+      "size": [
+       1.87,
+       1.01
+      ],
+      "face": 3.71
+     },
+     {
+      "at": [
+       6987.4,
+       -8.7
+      ],
+      "top": 5.87,
+      "h": 0.25,
+      "size": [
+       1.01,
+       1.01
+      ],
+      "face": 3.71
+     },
+     {
+      "at": [
+       7002.2,
+       -13
+      ],
+      "top": 6.74,
+      "h": 0.25,
+      "size": [
+       2.74,
+       1.01
+      ],
+      "face": 0.67
+     },
+     {
+      "at": [
+       7001.3,
+       -11.7
+      ],
+      "top": 6.74,
+      "h": 0.25,
+      "size": [
+       1.01,
+       1.87
+      ],
+      "face": 12.74
+     },
+     {
+      "at": [
+       7002.6,
+       -11.3
+      ],
+      "top": 6.74,
+      "h": 0.25,
+      "size": [
+       1.87,
+       1.01
+      ],
+      "face": 12.74
+     },
+     {
+      "at": [
+       7003,
+       -12.1
+      ],
+      "top": 6.74,
+      "h": 0.25,
+      "size": [
+       1.01,
+       1.01
+      ],
+      "face": 0
+     },
+     {
+      "at": [
+       7002.2,
+       -13
+      ],
+      "top": 9.78,
+      "h": 0.25,
+      "size": [
+       2.74,
+       1.01
+      ],
+      "face": 3.71
+     },
+     {
+      "at": [
+       7001.3,
+       -11.7
+      ],
+      "top": 9.78,
+      "h": 0.25,
+      "size": [
+       1.01,
+       1.87
+      ],
+      "face": 3.71
+     },
+     {
+      "at": [
+       7002.6,
+       -11.3
+      ],
+      "top": 9.78,
+      "h": 0.25,
+      "size": [
+       1.87,
+       1.01
+      ],
+      "face": 2.84
+     },
+     {
+      "at": [
+       7003,
+       -12.1
+      ],
+      "top": 9.78,
+      "h": 0.25,
+      "size": [
+       1.01,
+       1.01
+      ],
+      "face": 2.84
+     },
+     {
+      "at": [
+       7014.3,
+       -9.5
+      ],
+      "top": 8.04,
+      "h": 0.25,
+      "size": [
+       2.74,
+       1.01
+      ],
+      "face": 14.04
+     },
+     {
+      "at": [
+       7013.4,
+       -8.2
+      ],
+      "top": 8.04,
+      "h": 0.25,
+      "size": [
+       1.01,
+       1.87
+      ],
+      "face": 3.71
+     },
+     {
+      "at": [
+       7014.7,
+       -7.8
+      ],
+      "top": 8.04,
+      "h": 0.25,
+      "size": [
+       1.87,
+       1.01
+      ],
+      "face": 3.71
+     },
+     {
+      "at": [
+       7015.2,
+       -8.7
+      ],
+      "top": 8.04,
+      "h": 0.25,
+      "size": [
+       1.01,
+       1.01
+      ],
+      "face": 3.71
+     },
+     {
+      "at": [
+       7016.9,
+       8.7
+      ],
+      "top": 2.84,
+      "h": 0.25,
+      "size": [
+       1.01,
+       6.21
+      ],
+      "face": 1.54
+     },
+     {
+      "at": [
+       7016.9,
+       19.9
+      ],
+      "top": 2.84,
+      "h": 0.25,
+      "size": [
+       1.01,
+       6.21
+      ],
+      "face": 1.54
+     },
+     {
+      "at": [
+       7020.4,
+       5.2
+      ],
+      "top": 2.84,
+      "h": 0.25,
+      "size": [
+       6.21,
+       1.01
+      ],
+      "face": 1.54
+     },
+     {
+      "at": [
+       7019.1,
+       12.1
+      ],
+      "top": 2.84,
+      "h": 0.25,
+      "size": [
+       3.61,
+       1.01
+      ],
+      "face": 1.54
+     },
+     {
+      "at": [
+       7019.1,
+       16.5
+      ],
+      "top": 2.84,
+      "h": 0.25,
+      "size": [
+       3.61,
+       1.01
+      ],
+      "face": 1.11
+     },
+     {
+      "at": [
+       7020.4,
+       23.4
+      ],
+      "top": 2.84,
+      "h": 0.25,
+      "size": [
+       6.21,
+       1.01
+      ],
+      "face": 1.54
+     },
+     {
+      "at": [
+       7023,
+       12.1
+      ],
+      "top": 2.84,
+      "h": 0.25,
+      "size": [
+       1.01,
+       1.01
+      ],
+      "face": 1.54
+     },
+     {
+      "at": [
+       7023,
+       16.5
+      ],
+      "top": 2.84,
+      "h": 0.25,
+      "size": [
+       1.01,
+       1.01
+      ],
+      "face": 1.54
+     },
+     {
+      "at": [
+       7023.8,
+       8.7
+      ],
+      "top": 2.84,
+      "h": 0.25,
+      "size": [
+       1.01,
+       6.21
+      ],
+      "face": 1.54
+     },
+     {
+      "at": [
+       7023.8,
+       19.9
+      ],
+      "top": 2.84,
+      "h": 0.25,
+      "size": [
+       1.01,
+       6.21
+      ],
+      "face": 1.54
+     },
+     {
+      "at": [
+       7022.1,
+       -9.1
+      ],
+      "top": 5.44,
+      "h": 0.25,
+      "size": [
+       1.01,
+       1.87
+      ],
+      "face": 11.44
+     },
+     {
+      "at": [
+       7023.8,
+       -8.7
+      ],
+      "top": 5.44,
+      "h": 0.25,
+      "size": [
+       2.74,
+       1.01
+      ],
+      "face": 11.44
+     },
+     {
+      "at": [
+       6981.4,
+       8.9
+      ],
+      "top": 1.73,
+      "h": 51.73,
+      "size": [
+       1.69,
+       0.5
+      ],
+      "face": 1.3
+     },
+     {
+      "at": [
+       6981.4,
+       9.4
+      ],
+      "top": 1.3,
+      "h": 51.3,
+      "size": [
+       1.69,
+       0.5
+      ],
+      "face": 7.3
+     }
+    ],
     "rows": [
      {
       "at": [
@@ -6177,6 +7579,9 @@
       "rise": 2.6,
       "stair": false,
       "front": {
+       "skip": "no clear foot or first step"
+      },
+      "frontRun": {
        "skip": "no clear foot or first step"
       },
       "ways": [
@@ -6419,6 +7824,17 @@
       "rise": 2.6,
       "stair": true,
       "front": {
+       "from": "foot",
+       "top": true,
+       "down": true,
+       "reached": [
+        6974.85,
+        6.31,
+        -5.55
+       ],
+       "end": null
+      },
+      "frontRun": {
        "from": "foot",
        "top": true,
        "down": true,
@@ -6692,6 +8108,17 @@
        ],
        "end": null
       },
+      "frontRun": {
+       "from": "foot",
+       "top": true,
+       "down": true,
+       "reached": [
+        6974.87,
+        1.97,
+        13.57
+       ],
+       "end": null
+      },
       "ways": [
        {
         "way": "behind",
@@ -6790,15 +8217,15 @@
         "z": 15.86,
         "y": 0.43,
         "walk": {
-         "up": 0.24,
+         "up": 0,
          "inside": 0,
-         "mount": 0.24,
+         "mount": 0,
          "inPlace": 0
         },
         "jump": {
-         "up": 0.67,
+         "up": 0,
          "inside": 0,
-         "mount": 0.67,
+         "mount": 0,
          "inPlace": 0,
          "air": 1.13,
          "jumped": true
@@ -6864,9 +8291,20 @@
        "top": true,
        "down": false,
        "reached": [
-        6976.23,
+        6976.14,
         2.17,
-        12.19
+        12.25
+       ],
+       "end": null
+      },
+      "frontRun": {
+       "from": "foot",
+       "top": false,
+       "down": true,
+       "reached": [
+        6975.4,
+        0.67,
+        16.07
        ],
        "end": null
       },
@@ -7048,6 +8486,17 @@
        ],
        "end": null
       },
+      "frontRun": {
+       "from": "first step",
+       "top": true,
+       "down": true,
+       "reached": [
+        7020.38,
+        4.14,
+        -2.05
+       ],
+       "end": null
+      },
       "ways": [
        {
         "way": "behind",
@@ -7204,6 +8653,17 @@
       "rise": 1.73,
       "stair": true,
       "front": {
+       "from": "foot",
+       "top": true,
+       "down": true,
+       "reached": [
+        6977.67,
+        3.71,
+        2.17
+       ],
+       "end": null
+      },
+      "frontRun": {
        "from": "foot",
        "top": true,
        "down": true,
@@ -7372,6 +8832,9 @@
       "front": {
        "skip": "no clear foot or first step"
       },
+      "frontRun": {
+       "skip": "no clear foot or first step"
+      },
       "ways": [
        {
         "way": "behind",
@@ -7505,10 +8968,12 @@
    },
    {
     "id": "bumaze",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "hamalayi",
+    "loose": [],
     "rows": [
      {
       "at": [
@@ -7519,6 +8984,17 @@
       "rise": 2.33,
       "stair": true,
       "front": {
+       "from": "foot",
+       "top": true,
+       "down": true,
+       "reached": [
+        4270,
+        2.74,
+        36.81
+       ],
+       "end": null
+      },
+      "frontRun": {
        "from": "foot",
        "top": true,
        "down": true,
@@ -7740,10 +9216,12 @@
    },
    {
     "id": "obsv",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "upper",
+    "loose": [],
     "rows": [
      {
       "at": [
@@ -7754,6 +9232,17 @@
       "rise": 2.1,
       "stair": true,
       "front": {
+       "from": "foot",
+       "top": false,
+       "down": true,
+       "reached": [
+        4892.5,
+        1.8,
+        -4.5
+       ],
+       "end": null
+      },
+      "frontRun": {
        "from": "foot",
        "top": false,
        "down": true,
@@ -8029,22 +9518,80 @@
    },
    {
     "id": "council",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "archive",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "valves",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "arena",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "sewer",
+    "loose": [
+     {
+      "at": [
+       5801.3,
+       0.9
+      ],
+      "top": 0.92,
+      "h": 50.92,
+      "size": [
+       1.8,
+       0.84
+      ],
+      "face": 0.47
+     },
+     {
+      "at": [
+       5801.3,
+       1.5
+      ],
+      "top": 0.68,
+      "h": 50.68,
+      "size": [
+       1.8,
+       0.84
+      ],
+      "face": 0.23
+     },
+     {
+      "at": [
+       5789,
+       3.4
+      ],
+      "top": -0.23,
+      "h": 49.77,
+      "size": [
+       1.2,
+       1.04
+      ],
+      "face": 5.77
+     },
+     {
+      "at": [
+       5789,
+       2.6
+      ],
+      "top": -0.46,
+      "h": 49.54,
+      "size": [
+       1.2,
+       1.04
+      ],
+      "face": 5.54
+     }
+    ],
     "rows": [
      {
       "at": [
@@ -8055,6 +9602,17 @@
       "rise": 1.65,
       "stair": true,
       "front": {
+       "from": "first step",
+       "top": true,
+       "down": true,
+       "reached": [
+        5787.2,
+        1.65,
+        -9.4
+       ],
+       "end": null
+      },
+      "frontRun": {
        "from": "first step",
        "top": true,
        "down": true,
@@ -8267,6 +9825,17 @@
        ],
        "end": null
       },
+      "frontRun": {
+       "from": "foot",
+       "top": true,
+       "down": true,
+       "reached": [
+        5786.4,
+        1.65,
+        -10.8
+       ],
+       "end": null
+      },
       "ways": [
        {
         "way": "behind",
@@ -8454,14 +10023,17 @@
    },
    {
     "id": "sewervault",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "sewerglobe",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "tavern",
+    "loose": [],
     "rows": [
      {
       "at": [
@@ -8472,6 +10044,17 @@
       "rise": 3,
       "stair": true,
       "front": {
+       "from": "first step",
+       "top": true,
+       "down": true,
+       "reached": [
+        6596.57,
+        3,
+        -2.95
+       ],
+       "end": null
+      },
+      "frontRun": {
        "from": "first step",
        "top": true,
        "down": true,
@@ -8663,30 +10246,37 @@
    },
    {
     "id": "bazoo",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ticket",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "pharmacy",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "nbrhouse",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "pumproom",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "nellhouse",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "tavcellar",
+    "loose": [],
     "rows": [
      {
       "at": [
@@ -8697,6 +10287,17 @@
       "rise": 1.2,
       "stair": true,
       "front": {
+       "from": "foot",
+       "top": true,
+       "down": true,
+       "reached": [
+        7992.82,
+        2.4,
+        -4.56
+       ],
+       "end": null
+      },
+      "frontRun": {
        "from": "foot",
        "top": true,
        "down": true,
@@ -8926,6 +10527,7 @@
    },
    {
     "id": "baggage",
+    "loose": [],
     "rows": [
      {
       "at": [
@@ -8936,6 +10538,17 @@
       "rise": 1.8,
       "stair": true,
       "front": {
+       "from": "first step",
+       "top": true,
+       "down": true,
+       "reached": [
+        8196.17,
+        1.8,
+        1.18
+       ],
+       "end": null
+      },
+      "frontRun": {
        "from": "first step",
        "top": true,
        "down": true,
@@ -9181,6 +10794,7 @@
    },
    {
     "id": "tralucave",
+    "loose": [],
     "rows": [
      {
       "at": [
@@ -9191,6 +10805,17 @@
       "rise": 1.8,
       "stair": true,
       "front": {
+       "from": "foot",
+       "top": true,
+       "down": true,
+       "reached": [
+        8397.39,
+        1.8,
+        -2.33
+       ],
+       "end": null
+      },
+      "frontRun": {
        "from": "foot",
        "top": true,
        "down": true,
@@ -9472,14 +11097,17 @@
    },
    {
     "id": "cschool",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "zcell",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "zterminal",
+    "loose": [],
     "rows": [
      {
       "at": [
@@ -9490,6 +11118,17 @@
       "rise": 0.8,
       "stair": true,
       "front": {
+       "from": "foot",
+       "top": true,
+       "down": true,
+       "reached": [
+        8801.8,
+        0.8,
+        -2.2
+       ],
+       "end": null
+      },
+      "frontRun": {
        "from": "foot",
        "top": true,
        "down": true,
@@ -9702,6 +11341,17 @@
        ],
        "end": null
       },
+      "frontRun": {
+       "from": "foot",
+       "top": true,
+       "down": true,
+       "reached": [
+        8808.1,
+        0.8,
+        -2.2
+       ],
+       "end": null
+      },
       "ways": [
        {
         "way": "behind",
@@ -9865,326 +11515,616 @@
    },
    {
     "id": "terminal",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "zh_pelleck",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "zh_nara",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "zh_oku",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "zh_bakery",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_otringal_6_m29",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_otringal_m4_m60",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_otringal_m1_m53",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_otringal_3_m59",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_otringal_17_m71",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_otringal_63_m45",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_otringal_45_m52",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_otringal_55_m47",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_otringal_63_m52",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_otringal_59_m60",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_otringal_47_m68",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_otringal_52_m60",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_otringal_m55_m15",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_otringal_6_m24",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_otringal_4_26",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_otringal_m21_m10",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_otringal_4_m11",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_otringal_m49_55",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_otringal_4_31",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_otringal_m2_56",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_otringal_3_65",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_otringal_12_43",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_otringal_40_43",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_knartas_m30_m18",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_knartas_33_m14",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_knartas_25_m22",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_knartas_25_m20",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_knartas_33_m20",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_knartas_19_m20",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_knartas_19_m22",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_knartas_28_m36",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_knartas_14_m36",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_knartas_36_m20",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_knartas_37_m14",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_knartas_28_29",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_knartas_21_19",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_knartas_22_15",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_knartas_16_18",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_knartas_16_24",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_knartas_9_32",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_knartas_38_36",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_knartas_44_37",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_knartas_35_12",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_mosquibee_m15_28",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_mosquibee_26_15",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_celebration_m9_4",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_undergas_8_m39",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_platform_m24_m27",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_platform_27_m31",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_platform_27_m38",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_platform_27_12",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_platform_35_15",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_platform_30_27",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_platform_50_46",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_orchard_4_28",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_kesh_house0",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_kesh_house1",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_kesh_house2",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_kesh_house3",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_kesh_house4",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_post_cabin0",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_post_cabin1",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_post_cabin2",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_ham_landing0",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_ham_lhar0",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_ham_lhar1",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_ham_lhar2",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_ham_lhar3",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_ham_lhar4",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_ham_obs0",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_s28",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_hall",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_house_s40",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_hacienda",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ham_hall",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ballastra",
+    "loose": [
+     {
+      "at": [
+       2982.4,
+       -2985.9
+      ],
+      "top": 1.24,
+      "h": 51.24,
+      "size": [
+       3.6,
+       0.93
+      ],
+      "face": 4.24
+     },
+     {
+      "at": [
+       2983.2,
+       -2985.9
+      ],
+      "top": 1.08,
+      "h": 51.08,
+      "size": [
+       3.6,
+       0.93
+      ],
+      "face": 4.08
+     },
+     {
+      "at": [
+       2984,
+       -2985.9
+      ],
+      "top": 0.92,
+      "h": 50.92,
+      "size": [
+       3.6,
+       0.93
+      ],
+      "face": 3.92
+     },
+     {
+      "at": [
+       2984.8,
+       -2985.9
+      ],
+      "top": 0.76,
+      "h": 50.76,
+      "size": [
+       3.6,
+       0.93
+      ],
+      "face": 3.76
+     },
+     {
+      "at": [
+       2990.3,
+       -3027.1
+      ],
+      "top": 1.24,
+      "h": 51.24,
+      "size": [
+       2.5,
+       0.74
+      ],
+      "face": 4.24
+     },
+     {
+      "at": [
+       2990.3,
+       -3026.5
+      ],
+      "top": 1.08,
+      "h": 51.08,
+      "size": [
+       2.5,
+       0.74
+      ],
+      "face": 4.08
+     },
+     {
+      "at": [
+       2990.3,
+       -3025.9
+      ],
+      "top": 0.92,
+      "h": 50.92,
+      "size": [
+       2.5,
+       0.74
+      ],
+      "face": 3.92
+     },
+     {
+      "at": [
+       2990.3,
+       -3025.3
+      ],
+      "top": 0.76,
+      "h": 50.76,
+      "size": [
+       2.5,
+       0.74
+      ],
+      "face": 3.76
+     },
+     {
+      "at": [
+       2972,
+       -3027.1
+      ],
+      "top": 1.24,
+      "h": 51.24,
+      "size": [
+       3,
+       0.74
+      ],
+      "face": 4.24
+     },
+     {
+      "at": [
+       2972,
+       -3026.5
+      ],
+      "top": 1.08,
+      "h": 51.08,
+      "size": [
+       3,
+       0.74
+      ],
+      "face": 4.08
+     },
+     {
+      "at": [
+       2972,
+       -3025.9
+      ],
+      "top": 0.92,
+      "h": 50.92,
+      "size": [
+       3,
+       0.74
+      ],
+      "face": 3.92
+     },
+     {
+      "at": [
+       2972,
+       -3025.3
+      ],
+      "top": 0.76,
+      "h": 50.76,
+      "size": [
+       3,
+       0.74
+      ],
+      "face": 3.76
+     },
+     {
+      "at": [
+       2972,
+       -2990.3
+      ],
+      "top": 1.24,
+      "h": 51.24,
+      "size": [
+       3,
+       0.74
+      ],
+      "face": 4.24
+     },
+     {
+      "at": [
+       2972,
+       -2990.9
+      ],
+      "top": 1.08,
+      "h": 51.08,
+      "size": [
+       3,
+       0.74
+      ],
+      "face": 4.08
+     },
+     {
+      "at": [
+       2972,
+       -2991.5
+      ],
+      "top": 0.92,
+      "h": 50.92,
+      "size": [
+       3,
+       0.74
+      ],
+      "face": 3.92
+     },
+     {
+      "at": [
+       2972,
+       -2992.1
+      ],
+      "top": 0.76,
+      "h": 50.76,
+      "size": [
+       3,
+       0.74
+      ],
+      "face": 3.76
+     }
+    ],
     "rows": [
      {
       "at": [
@@ -10195,6 +12135,17 @@
       "rise": 1.6,
       "stair": true,
       "front": {
+       "from": "foot",
+       "top": true,
+       "down": true,
+       "reached": [
+        2996.72,
+        2.2,
+        -2991.1
+       ],
+       "end": null
+      },
+      "frontRun": {
        "from": "foot",
        "top": true,
        "down": true,
@@ -10391,6 +12342,17 @@
       "rise": 1.42,
       "stair": true,
       "front": {
+       "from": "foot",
+       "top": true,
+       "down": true,
+       "reached": [
+        3008,
+        2.02,
+        -2990.32
+       ],
+       "end": null
+      },
+      "frontRun": {
        "from": "foot",
        "top": true,
        "down": true,
@@ -10639,6 +12601,17 @@
        ],
        "end": null
       },
+      "frontRun": {
+       "from": "foot",
+       "top": true,
+       "down": true,
+       "reached": [
+        3002.47,
+        2.9,
+        -2996.34
+       ],
+       "end": null
+      },
       "ways": [
        {
         "way": "behind",
@@ -10874,10 +12847,442 @@
    },
    {
     "id": "bl_shed",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "bl_arches",
+    "loose": [
+     {
+      "at": [
+       3008,
+       -3800
+      ],
+      "top": 3.12,
+      "h": 53.12,
+      "size": [
+       null,
+       null
+      ],
+      "face": null
+     },
+     {
+      "at": [
+       3008,
+       -3800
+      ],
+      "top": 2.4,
+      "h": 52.4,
+      "size": [
+       null,
+       null
+      ],
+      "face": null
+     },
+     {
+      "at": [
+       2982.1,
+       -3830.8
+      ],
+      "top": 1.88,
+      "h": 51.88,
+      "size": [
+       1.7,
+       0.6
+      ],
+      "face": 4.88
+     },
+     {
+      "at": [
+       2987,
+       -3830.8
+      ],
+      "top": 1.88,
+      "h": 51.88,
+      "size": [
+       1.7,
+       0.6
+      ],
+      "face": 4.88
+     },
+     {
+      "at": [
+       2992,
+       -3830.8
+      ],
+      "top": 1.88,
+      "h": 51.88,
+      "size": [
+       1.6,
+       0.6
+      ],
+      "face": 4.88
+     },
+     {
+      "at": [
+       2997.3,
+       -3830.8
+      ],
+      "top": 1.88,
+      "h": 51.88,
+      "size": [
+       1.7,
+       0.6
+      ],
+      "face": 4.88
+     },
+     {
+      "at": [
+       3007.8,
+       -3830.8
+      ],
+      "top": 1.88,
+      "h": 51.88,
+      "size": [
+       1.7,
+       0.6
+      ],
+      "face": 4.88
+     },
+     {
+      "at": [
+       3012.3,
+       -3830.8
+      ],
+      "top": 1.88,
+      "h": 51.88,
+      "size": [
+       1.7,
+       0.6
+      ],
+      "face": 4.88
+     },
+     {
+      "at": [
+       3016.5,
+       -3830.8
+      ],
+      "top": 1.88,
+      "h": 51.88,
+      "size": [
+       1.7,
+       0.6
+      ],
+      "face": 4.88
+     },
+     {
+      "at": [
+       2994.4,
+       -3803.1
+      ],
+      "top": 2.8,
+      "h": 52.8,
+      "size": [
+       2,
+       0.43
+      ],
+      "face": 5.8
+     },
+     {
+      "at": [
+       2994.4,
+       -3803.4
+      ],
+      "top": 2.8,
+      "h": 52.8,
+      "size": [
+       2,
+       0.43
+      ],
+      "face": 5.8
+     },
+     {
+      "at": [
+       2994.4,
+       -3803.7
+      ],
+      "top": 2.81,
+      "h": 52.81,
+      "size": [
+       2,
+       0.43
+      ],
+      "face": 5.81
+     },
+     {
+      "at": [
+       2994.4,
+       -3804
+      ],
+      "top": 2.81,
+      "h": 52.81,
+      "size": [
+       2,
+       0.43
+      ],
+      "face": 5.81
+     },
+     {
+      "at": [
+       2994.4,
+       -3804.3
+      ],
+      "top": 2.81,
+      "h": 52.81,
+      "size": [
+       2,
+       0.43
+      ],
+      "face": 5.81
+     },
+     {
+      "at": [
+       2994.4,
+       -3804.6
+      ],
+      "top": 2.81,
+      "h": 52.81,
+      "size": [
+       2,
+       0.43
+      ],
+      "face": 5.81
+     },
+     {
+      "at": [
+       2994.4,
+       -3804.9
+      ],
+      "top": 2.81,
+      "h": 52.81,
+      "size": [
+       2,
+       0.43
+      ],
+      "face": 5.81
+     },
+     {
+      "at": [
+       2994.4,
+       -3805.2
+      ],
+      "top": 2.82,
+      "h": 52.82,
+      "size": [
+       2,
+       0.43
+      ],
+      "face": 5.82
+     },
+     {
+      "at": [
+       2994.4,
+       -3805.5
+      ],
+      "top": 2.82,
+      "h": 52.82,
+      "size": [
+       2,
+       0.43
+      ],
+      "face": 5.82
+     },
+     {
+      "at": [
+       2994.4,
+       -3805.8
+      ],
+      "top": 2.82,
+      "h": 52.82,
+      "size": [
+       2,
+       0.43
+      ],
+      "face": 5.82
+     },
+     {
+      "at": [
+       2994.4,
+       -3806.1
+      ],
+      "top": 2.82,
+      "h": 52.82,
+      "size": [
+       2,
+       0.43
+      ],
+      "face": 5.82
+     },
+     {
+      "at": [
+       2994.4,
+       -3806.4
+      ],
+      "top": 2.82,
+      "h": 52.82,
+      "size": [
+       2,
+       0.43
+      ],
+      "face": 5.82
+     },
+     {
+      "at": [
+       2994.4,
+       -3806.6
+      ],
+      "top": 2.83,
+      "h": 52.83,
+      "size": [
+       2,
+       0.43
+      ],
+      "face": 5.83
+     },
+     {
+      "at": [
+       2994.4,
+       -3806.9
+      ],
+      "top": 2.83,
+      "h": 52.83,
+      "size": [
+       2,
+       0.43
+      ],
+      "face": 5.83
+     },
+     {
+      "at": [
+       2994.4,
+       -3807.2
+      ],
+      "top": 2.83,
+      "h": 52.83,
+      "size": [
+       2,
+       0.43
+      ],
+      "face": 5.83
+     },
+     {
+      "at": [
+       2994.4,
+       -3807.5
+      ],
+      "top": 2.83,
+      "h": 52.83,
+      "size": [
+       2,
+       0.43
+      ],
+      "face": 5.83
+     },
+     {
+      "at": [
+       2994.4,
+       -3807.8
+      ],
+      "top": 2.83,
+      "h": 52.83,
+      "size": [
+       2,
+       0.43
+      ],
+      "face": 5.83
+     },
+     {
+      "at": [
+       2994.4,
+       -3808.1
+      ],
+      "top": 2.84,
+      "h": 52.84,
+      "size": [
+       2,
+       0.43
+      ],
+      "face": 5.84
+     },
+     {
+      "at": [
+       2994.4,
+       -3808.4
+      ],
+      "top": 2.84,
+      "h": 52.84,
+      "size": [
+       2,
+       0.43
+      ],
+      "face": 5.84
+     },
+     {
+      "at": [
+       2994.4,
+       -3808.7
+      ],
+      "top": 2.84,
+      "h": 52.84,
+      "size": [
+       2,
+       0.43
+      ],
+      "face": 5.84
+     },
+     {
+      "at": [
+       2994.4,
+       -3809
+      ],
+      "top": 2.84,
+      "h": 52.84,
+      "size": [
+       2,
+       0.43
+      ],
+      "face": 5.84
+     },
+     {
+      "at": [
+       2994.4,
+       -3809.3
+      ],
+      "top": 2.84,
+      "h": 52.84,
+      "size": [
+       2,
+       0.43
+      ],
+      "face": 5.84
+     },
+     {
+      "at": [
+       2994.4,
+       -3809.6
+      ],
+      "top": 2.85,
+      "h": 52.85,
+      "size": [
+       2,
+       0.43
+      ],
+      "face": 5.85
+     },
+     {
+      "at": [
+       2994.4,
+       -3809.9
+      ],
+      "top": 2.85,
+      "h": 52.85,
+      "size": [
+       2,
+       0.43
+      ],
+      "face": 5.85
+     }
+    ],
     "rows": [
      {
       "at": [
@@ -10888,6 +13293,17 @@
       "rise": 3.99,
       "stair": true,
       "front": {
+       "from": "first step",
+       "top": true,
+       "down": true,
+       "reached": [
+        3022,
+        6.79,
+        -3797.88
+       ],
+       "end": null
+      },
+      "frontRun": {
        "from": "first step",
        "top": true,
        "down": true,
@@ -11256,6 +13672,17 @@
        ],
        "end": null
       },
+      "frontRun": {
+       "from": "first step",
+       "top": false,
+       "down": true,
+       "reached": [
+        3019,
+        4.19,
+        -3821.35
+       ],
+       "end": null
+      },
       "ways": [
        {
         "way": "behind",
@@ -11466,6 +13893,17 @@
       "rise": 2.61,
       "stair": true,
       "front": {
+       "from": "foot",
+       "top": true,
+       "down": true,
+       "reached": [
+        3019,
+        7,
+        -3806.54
+       ],
+       "end": null
+      },
+      "frontRun": {
        "from": "foot",
        "top": true,
        "down": true,
@@ -11696,6 +14134,17 @@
        ],
        "end": null
       },
+      "frontRun": {
+       "from": "foot",
+       "top": true,
+       "down": true,
+       "reached": [
+        2992,
+        2.6,
+        -3785.78
+       ],
+       "end": null
+      },
       "ways": [
        {
         "way": "behind",
@@ -11898,6 +14347,17 @@
        ],
        "end": null
       },
+      "frontRun": {
+       "from": "first step",
+       "top": true,
+       "down": true,
+       "reached": [
+        2978,
+        2.63,
+        -3825.65
+       ],
+       "end": null
+      },
       "ways": [
        {
         "way": "behind",
@@ -12067,22 +14527,27 @@
    },
    {
     "id": "bl_oren",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "bl_mags",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "bl_pump",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "bl_cradles",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "bl_gardens",
+    "loose": [],
     "rows": [
      {
       "at": [
@@ -12103,6 +14568,17 @@
        ],
        "end": null
       },
+      "frontRun": {
+       "from": "foot",
+       "top": true,
+       "down": true,
+       "reached": [
+        2978.75,
+        6.32,
+        -4606.76
+       ],
+       "end": null
+      },
       "ways": [
        {
         "way": "behind",
@@ -12295,6 +14771,9 @@
       "rise": 1.26,
       "stair": true,
       "front": {
+       "skip": "no clear foot or first step"
+      },
+      "frontRun": {
        "skip": "no clear foot or first step"
       },
       "ways": [
@@ -12499,6 +14978,17 @@
        ],
        "end": null
       },
+      "frontRun": {
+       "from": "foot",
+       "top": true,
+       "down": true,
+       "reached": [
+        2978.75,
+        6.32,
+        -4584.24
+       ],
+       "end": null
+      },
       "ways": [
        {
         "way": "behind",
@@ -12693,6 +15183,9 @@
       "front": {
        "skip": "no clear foot or first step"
       },
+      "frontRun": {
+       "skip": "no clear foot or first step"
+      },
       "ways": [
        {
         "way": "behind",
@@ -12885,6 +15378,17 @@
       "rise": 1.26,
       "stair": true,
       "front": {
+       "from": "foot",
+       "top": true,
+       "down": true,
+       "reached": [
+        3007.75,
+        4.72,
+        -4606.76
+       ],
+       "end": null
+      },
+      "frontRun": {
        "from": "foot",
        "top": true,
        "down": true,
@@ -13089,6 +15593,9 @@
       "front": {
        "skip": "no clear foot or first step"
       },
+      "frontRun": {
+       "skip": "no clear foot or first step"
+      },
       "ways": [
        {
         "way": "behind",
@@ -13281,6 +15788,17 @@
       "rise": 1.26,
       "stair": true,
       "front": {
+       "from": "foot",
+       "top": true,
+       "down": true,
+       "reached": [
+        3007.75,
+        4.72,
+        -4584.24
+       ],
+       "end": null
+      },
+      "frontRun": {
        "from": "foot",
        "top": true,
        "down": true,
@@ -13485,6 +16003,9 @@
       "front": {
        "skip": "no clear foot or first step"
       },
+      "frontRun": {
+       "skip": "no clear foot or first step"
+      },
       "ways": [
        {
         "way": "behind",
@@ -13677,6 +16198,17 @@
       "rise": 1.26,
       "stair": true,
       "front": {
+       "from": "foot",
+       "top": true,
+       "down": true,
+       "reached": [
+        3035.25,
+        3.12,
+        -4606.76
+       ],
+       "end": null
+      },
+      "frontRun": {
        "from": "foot",
        "top": true,
        "down": true,
@@ -13881,6 +16413,9 @@
       "front": {
        "skip": "no clear foot or first step"
       },
+      "frontRun": {
+       "skip": "no clear foot or first step"
+      },
       "ways": [
        {
         "way": "behind",
@@ -14083,6 +16618,17 @@
        ],
        "end": null
       },
+      "frontRun": {
+       "from": "foot",
+       "top": true,
+       "down": true,
+       "reached": [
+        3035.25,
+        3.12,
+        -4584.24
+       ],
+       "end": null
+      },
       "ways": [
        {
         "way": "behind",
@@ -14275,6 +16821,9 @@
       "rise": 1.26,
       "stair": true,
       "front": {
+       "skip": "no clear foot or first step"
+      },
+      "frontRun": {
        "skip": "no clear foot or first step"
       },
       "ways": [
@@ -14469,6 +17018,17 @@
       "rise": 1.6,
       "stair": true,
       "front": {
+       "from": "foot",
+       "top": true,
+       "down": true,
+       "reached": [
+        2965.32,
+        6.4,
+        -4610.5
+       ],
+       "end": null
+      },
+      "frontRun": {
        "from": "foot",
        "top": true,
        "down": true,
@@ -14663,6 +17223,17 @@
        ],
        "end": null
       },
+      "frontRun": {
+       "from": "foot",
+       "top": true,
+       "down": true,
+       "reached": [
+        2965.32,
+        6.4,
+        -4581
+       ],
+       "end": null
+      },
       "ways": [
        {
         "way": "behind",
@@ -14847,6 +17418,17 @@
        ],
        "end": null
       },
+      "frontRun": {
+       "from": "foot",
+       "top": true,
+       "down": true,
+       "reached": [
+        2995.82,
+        4.8,
+        -4610.5
+       ],
+       "end": null
+      },
       "ways": [
        {
         "way": "behind",
@@ -15021,6 +17603,17 @@
       "rise": 1.6,
       "stair": true,
       "front": {
+       "from": "foot",
+       "top": true,
+       "down": true,
+       "reached": [
+        2995.82,
+        4.8,
+        -4581
+       ],
+       "end": null
+      },
+      "frontRun": {
        "from": "foot",
        "top": true,
        "down": true,
@@ -15200,46 +17793,97 @@
    },
    {
     "id": "bl_tunnel",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "bl_kiln",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "bl_house",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "p68",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "p68_tavern",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "p68_library",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "p68_lock",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "p68_embassy",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "p68_hq",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "dome209in",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "otrbar",
+    "loose": [
+     {
+      "at": [
+       8994.3,
+       -2.8
+      ],
+      "top": 0.45,
+      "h": 50.45,
+      "size": [
+       1.8,
+       0.66
+      ],
+      "face": 0.45
+     },
+     {
+      "at": [
+       8994.3,
+       -2.4
+      ],
+      "top": 0.3,
+      "h": 50.3,
+      "size": [
+       1.8,
+       0.66
+      ],
+      "face": 0.3
+     },
+     {
+      "at": [
+       8994.3,
+       -1.9
+      ],
+      "top": 0.15,
+      "h": 50.15,
+      "size": [
+       1.8,
+       0.66
+      ],
+      "face": 0.15
+     }
+    ],
     "rows": [
      {
       "at": [
@@ -15250,6 +17894,17 @@
       "rise": 0.9,
       "stair": true,
       "front": {
+       "from": "foot",
+       "top": true,
+       "down": true,
+       "reached": [
+        9003.8,
+        0.9,
+        -2.6
+       ],
+       "end": null
+      },
+      "frontRun": {
        "from": "foot",
        "top": true,
        "down": true,
@@ -15405,14 +18060,136 @@
    },
    {
     "id": "otrhotel",
-    "flights": []
+    "flights": [],
+    "loose": [
+     {
+      "at": [
+       9406.4,
+       -2.6
+      ],
+      "top": 0.68,
+      "h": 50.67,
+      "size": [
+       1.6,
+       0.69
+      ],
+      "face": 0.68
+     },
+     {
+      "at": [
+       9406.4,
+       -2.1
+      ],
+      "top": 0.45,
+      "h": 50.45,
+      "size": [
+       1.6,
+       0.69
+      ],
+      "face": 0.45
+     },
+     {
+      "at": [
+       9406.4,
+       -1.7
+      ],
+      "top": 0.23,
+      "h": 50.23,
+      "size": [
+       1.6,
+       0.69
+      ],
+      "face": 0.23
+     },
+     {
+      "at": [
+       9395.2,
+       1.4
+      ],
+      "top": 0.68,
+      "h": 50.67,
+      "size": [
+       0.69,
+       1.6
+      ],
+      "face": 0.68
+     },
+     {
+      "at": [
+       9395.7,
+       1.4
+      ],
+      "top": 0.45,
+      "h": 50.45,
+      "size": [
+       0.69,
+       1.6
+      ],
+      "face": 0.45
+     },
+     {
+      "at": [
+       9396.1,
+       1.4
+      ],
+      "top": 0.23,
+      "h": 50.23,
+      "size": [
+       0.69,
+       1.6
+      ],
+      "face": 0.23
+     }
+    ]
    },
    {
     "id": "celtemple",
-    "flights": []
+    "flights": [],
+    "loose": [
+     {
+      "at": [
+       9592.4,
+       -4.6
+      ],
+      "top": 0.2,
+      "h": 50.2,
+      "size": [
+       0.68,
+       2
+      ],
+      "face": 0.2
+     },
+     {
+      "at": [
+       9592,
+       -4.6
+      ],
+      "top": 0.4,
+      "h": 50.4,
+      "size": [
+       0.68,
+       2
+      ],
+      "face": 0.4
+     },
+     {
+      "at": [
+       9591.5,
+       -4.6
+      ],
+      "top": 0.6,
+      "h": 50.6,
+      "size": [
+       0.68,
+       2
+      ],
+      "face": 6.6
+     }
+    ]
    },
    {
     "id": "wm_landing",
+    "loose": [],
     "rows": [
      {
       "at": [
@@ -15423,6 +18200,9 @@
       "rise": 2.73,
       "stair": true,
       "front": {
+       "skip": "no clear foot or first step"
+      },
+      "frontRun": {
        "skip": "no clear foot or first step"
       },
       "ways": [
@@ -15642,22 +18422,27 @@
    },
    {
     "id": "wm_gallery",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "wm_blow",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "kc_tunnel",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "kc_pump",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "kc_goats",
+    "loose": [],
     "rows": [
      {
       "at": [
@@ -15668,6 +18453,9 @@
       "rise": 2.2,
       "stair": true,
       "front": {
+       "skip": "no clear foot or first step"
+      },
+      "frontRun": {
        "skip": "no clear foot or first step"
       },
       "ways": [
@@ -15953,10 +18741,975 @@
    },
    {
     "id": "kc_mill",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "isle_otringal",
+    "loose": [
+     {
+      "at": [
+       1918.5,
+       1844.5
+      ],
+      "top": 5.15,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.5
+      ],
+      "face": 0.61
+     },
+     {
+      "at": [
+       1918.9,
+       1844.5
+      ],
+      "top": 5.07,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.5
+      ],
+      "face": 1.12
+     },
+     {
+      "at": [
+       1919.4,
+       1844.5
+      ],
+      "top": 5,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.5
+      ],
+      "face": 2.39
+     },
+     {
+      "at": [
+       1919.8,
+       1844.5
+      ],
+      "top": 4.95,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.5
+      ],
+      "face": 3.51
+     },
+     {
+      "at": [
+       1920.2,
+       1844.4
+      ],
+      "top": 4.89,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.5
+      ],
+      "face": 4.61
+     },
+     {
+      "at": [
+       1920.6,
+       1844.4
+      ],
+      "top": 4.83,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.5
+      ],
+      "face": 6
+     },
+     {
+      "at": [
+       1921,
+       1844.4
+      ],
+      "top": 4.77,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.5
+      ],
+      "face": 8.03
+     },
+     {
+      "at": [
+       1921.5,
+       1844.4
+      ],
+      "top": 4.71,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.5
+      ],
+      "face": 10.07
+     },
+     {
+      "at": [
+       1921.9,
+       1844.3
+      ],
+      "top": 4.65,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.5
+      ],
+      "face": 12.1
+     },
+     {
+      "at": [
+       1922.3,
+       1844.3
+      ],
+      "top": 4.6,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.5
+      ],
+      "face": 13.6
+     },
+     {
+      "at": [
+       1922.7,
+       1844.3
+      ],
+      "top": 4.54,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.5
+      ],
+      "face": 13.54
+     },
+     {
+      "at": [
+       1923.1,
+       1844.3
+      ],
+      "top": 4.48,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.5
+      ],
+      "face": 13.48
+     },
+     {
+      "at": [
+       1923.6,
+       1844.2
+      ],
+      "top": 4.42,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.5
+      ],
+      "face": 13.42
+     },
+     {
+      "at": [
+       1924,
+       1844.2
+      ],
+      "top": 4.36,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.5
+      ],
+      "face": 13.36
+     },
+     {
+      "at": [
+       1924.4,
+       1844.2
+      ],
+      "top": 4.3,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.5
+      ],
+      "face": 13.3
+     },
+     {
+      "at": [
+       1924.8,
+       1844.2
+      ],
+      "top": 4.24,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.5
+      ],
+      "face": 13.24
+     },
+     {
+      "at": [
+       1925.2,
+       1844.1
+      ],
+      "top": 4.19,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.5
+      ],
+      "face": 13.19
+     },
+     {
+      "at": [
+       1925.7,
+       1844.1
+      ],
+      "top": 4.13,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.5
+      ],
+      "face": 13.13
+     },
+     {
+      "at": [
+       1926.1,
+       1844.1
+      ],
+      "top": 4.04,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.5
+      ],
+      "face": 13.04
+     },
+     {
+      "at": [
+       1878.4,
+       1851.5
+      ],
+      "top": 5.38,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 1.54
+     },
+     {
+      "at": [
+       1878,
+       1851.5
+      ],
+      "top": 5.16,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 1.38
+     },
+     {
+      "at": [
+       1877.6,
+       1851.5
+      ],
+      "top": 4.97,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 1.45
+     },
+     {
+      "at": [
+       1877.2,
+       1851.5
+      ],
+      "top": 4.91,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 1.82
+     },
+     {
+      "at": [
+       1876.7,
+       1851.5
+      ],
+      "top": 4.86,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 2.3
+     },
+     {
+      "at": [
+       1876.3,
+       1851.6
+      ],
+      "top": 4.81,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 2.83
+     },
+     {
+      "at": [
+       1875.9,
+       1851.6
+      ],
+      "top": 4.76,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 3.42
+     },
+     {
+      "at": [
+       1875.5,
+       1851.6
+      ],
+      "top": 4.7,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 4.11
+     },
+     {
+      "at": [
+       1875.1,
+       1851.6
+      ],
+      "top": 4.65,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 4.66
+     },
+     {
+      "at": [
+       1874.7,
+       1851.6
+      ],
+      "top": 4.6,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 4.89
+     },
+     {
+      "at": [
+       1874.3,
+       1851.7
+      ],
+      "top": 4.55,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 5.05
+     },
+     {
+      "at": [
+       1873.9,
+       1851.7
+      ],
+      "top": 4.5,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 5
+     },
+     {
+      "at": [
+       1873.4,
+       1851.7
+      ],
+      "top": 4.44,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 4.94
+     },
+     {
+      "at": [
+       1873,
+       1851.7
+      ],
+      "top": 4.39,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 6.71
+     },
+     {
+      "at": [
+       1872.6,
+       1851.7
+      ],
+      "top": 4.34,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 8.61
+     },
+     {
+      "at": [
+       1872.2,
+       1851.8
+      ],
+      "top": 4.29,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 10.5
+     },
+     {
+      "at": [
+       1871.8,
+       1851.8
+      ],
+      "top": 4.23,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 12.4
+     },
+     {
+      "at": [
+       1871.4,
+       1851.8
+      ],
+      "top": 4.18,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 13.18
+     },
+     {
+      "at": [
+       1871,
+       1851.8
+      ],
+      "top": 4.13,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 13.13
+     },
+     {
+      "at": [
+       1870.6,
+       1851.8
+      ],
+      "top": 4.08,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 13.08
+     },
+     {
+      "at": [
+       1870.1,
+       1851.9
+      ],
+      "top": 4.02,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 13.02
+     },
+     {
+      "at": [
+       1869.7,
+       1851.9
+      ],
+      "top": 3.97,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 12.97
+     },
+     {
+      "at": [
+       1869.3,
+       1851.9
+      ],
+      "top": 3.92,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 12.92
+     },
+     {
+      "at": [
+       1868.9,
+       1851.9
+      ],
+      "top": 3.84,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 12.84
+     },
+     {
+      "at": [
+       1855.6,
+       1856.3
+      ],
+      "top": 2.66,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 1.75
+     },
+     {
+      "at": [
+       1856,
+       1856.3
+      ],
+      "top": 2.7,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 2.08
+     },
+     {
+      "at": [
+       1856.4,
+       1856.3
+      ],
+      "top": 2.74,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 2.33
+     },
+     {
+      "at": [
+       1856.9,
+       1856.3
+      ],
+      "top": 2.78,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 2.39
+     },
+     {
+      "at": [
+       1857.3,
+       1856.4
+      ],
+      "top": 2.82,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 2.48
+     },
+     {
+      "at": [
+       1857.7,
+       1856.4
+      ],
+      "top": 2.86,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 3.02
+     },
+     {
+      "at": [
+       1858.1,
+       1856.4
+      ],
+      "top": 2.9,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 3.4
+     },
+     {
+      "at": [
+       1858.5,
+       1856.4
+      ],
+      "top": 2.94,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 3.44
+     },
+     {
+      "at": [
+       1858.9,
+       1856.4
+      ],
+      "top": 2.98,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 3.48
+     },
+     {
+      "at": [
+       1859.3,
+       1856.4
+      ],
+      "top": 3.02,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 3.52
+     },
+     {
+      "at": [
+       1859.8,
+       1856.5
+      ],
+      "top": 3.06,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 4.26
+     },
+     {
+      "at": [
+       1860.2,
+       1856.5
+      ],
+      "top": 3.1,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 6.42
+     },
+     {
+      "at": [
+       1860.6,
+       1856.5
+      ],
+      "top": 3.14,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 8.59
+     },
+     {
+      "at": [
+       1861,
+       1856.5
+      ],
+      "top": 3.18,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 9.09
+     },
+     {
+      "at": [
+       1861.4,
+       1856.4
+      ],
+      "top": 3.22,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 7.56
+     },
+     {
+      "at": [
+       1861.7,
+       1856.1
+      ],
+      "top": 3.26,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 6.46
+     },
+     {
+      "at": [
+       1862,
+       1855.9
+      ],
+      "top": 3.3,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 6.97
+     },
+     {
+      "at": [
+       1862.4,
+       1855.7
+      ],
+      "top": 3.34,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 7.48
+     },
+     {
+      "at": [
+       1862.7,
+       1855.4
+      ],
+      "top": 3.38,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 7.99
+     },
+     {
+      "at": [
+       1863,
+       1855.2
+      ],
+      "top": 3.42,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 8.51
+     },
+     {
+      "at": [
+       1863.4,
+       1855
+      ],
+      "top": 3.46,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 9.02
+     },
+     {
+      "at": [
+       1863.7,
+       1854.7
+      ],
+      "top": 3.5,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 9.53
+     },
+     {
+      "at": [
+       1864,
+       1854.5
+      ],
+      "top": 3.54,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 10.04
+     },
+     {
+      "at": [
+       1864.4,
+       1854.2
+      ],
+      "top": 3.58,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 10.55
+     },
+     {
+      "at": [
+       1864.7,
+       1854
+      ],
+      "top": 3.62,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 11.06
+     },
+     {
+      "at": [
+       1865,
+       1853.8
+      ],
+      "top": 3.66,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 12.21
+     },
+     {
+      "at": [
+       1865.4,
+       1853.5
+      ],
+      "top": 3.7,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 12.7
+     },
+     {
+      "at": [
+       1865.7,
+       1853.3
+      ],
+      "top": 3.74,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 12.74
+     },
+     {
+      "at": [
+       1866,
+       1853.1
+      ],
+      "top": 3.78,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 12.45
+     },
+     {
+      "at": [
+       1866.4,
+       1852.8
+      ],
+      "top": 3.84,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 12.65
+     },
+     {
+      "at": [
+       1861.2,
+       1856.5
+      ],
+      "top": 3.2,
+      "h": 0.4,
+      "size": [
+       1.3,
+       1.3
+      ],
+      "face": 9.16
+     }
+    ],
     "rows": [
      {
       "at": [
@@ -15967,6 +19720,17 @@
       "rise": 5.15,
       "stair": true,
       "front": {
+       "from": "foot",
+       "top": false,
+       "down": true,
+       "reached": [
+        1893.08,
+        17.63,
+        1773.95
+       ],
+       "end": null
+      },
+      "frontRun": {
        "from": "foot",
        "top": false,
        "down": true,
@@ -16389,6 +20153,9 @@
        ],
        "end": "state:dialog/isle_otringal"
       },
+      "frontRun": {
+       "err": "behaviour"
+      },
       "ways": [
        {
         "way": "behind",
@@ -16648,6 +20415,7 @@
    },
    {
     "id": "isle_knartas",
+    "loose": [],
     "rows": [
      {
       "at": [
@@ -16658,6 +20426,17 @@
       "rise": 1.4,
       "stair": true,
       "front": {
+       "from": "foot",
+       "top": true,
+       "down": true,
+       "reached": [
+        2204.58,
+        4.93,
+        1782.92
+       ],
+       "end": null
+      },
+      "frontRun": {
        "from": "foot",
        "top": true,
        "down": true,
@@ -16919,6 +20698,17 @@
        ],
        "end": null
       },
+      "frontRun": {
+       "from": "first step",
+       "top": true,
+       "down": false,
+       "reached": [
+        2203.17,
+        5.16,
+        1782.65
+       ],
+       "end": null
+      },
       "ways": [
        {
         "way": "behind",
@@ -17114,6 +20904,21 @@
    },
    {
     "id": "isle_mosquibee",
+    "loose": [
+     {
+      "at": [
+       2551.5,
+       1827.1
+      ],
+      "top": 11.02,
+      "h": 61.02,
+      "size": [
+       1.2,
+       0.33
+      ],
+      "face": 3.88
+     }
+    ],
     "rows": [
      {
       "at": [
@@ -17133,6 +20938,9 @@
         1821.8
        ],
        "end": "state:dialog/isle_mosquibee"
+      },
+      "frontRun": {
+       "err": "behaviour"
       },
       "ways": [
        {
@@ -17730,14 +21538,17 @@
    },
    {
     "id": "isle_celebration",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "isle_undergas",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "isle_platform",
+    "loose": [],
     "rows": [
      {
       "at": [
@@ -17748,6 +21559,17 @@
       "rise": 0.98,
       "stair": false,
       "front": {
+       "from": "foot",
+       "top": false,
+       "down": true,
+       "reached": [
+        3853,
+        3.18,
+        1826.11
+       ],
+       "end": null
+      },
+      "frontRun": {
        "from": "foot",
        "top": false,
        "down": true,
@@ -17945,6 +21767,7 @@
    },
    {
     "id": "isle_liftdock",
+    "loose": [],
     "rows": [
      {
       "at": [
@@ -17955,6 +21778,17 @@
       "rise": 1.26,
       "stair": true,
       "front": {
+       "from": "foot",
+       "top": true,
+       "down": true,
+       "reached": [
+        4203.8,
+        6.74,
+        1808.27
+       ],
+       "end": null
+      },
+      "frontRun": {
        "from": "foot",
        "top": true,
        "down": true,
@@ -18167,6 +22001,17 @@
        ],
        "end": null
       },
+      "frontRun": {
+       "from": "first step",
+       "top": true,
+       "down": true,
+       "reached": [
+        4213.43,
+        6.74,
+        1807.37
+       ],
+       "end": null
+      },
       "ways": [
        {
         "way": "behind",
@@ -18354,11 +22199,13 @@
    },
    {
     "id": "isle_orchard",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "isle_oldwatch",
-    "flights": []
+    "flights": [],
+    "loose": []
    }
   ]
  },
@@ -18538,6 +22385,86 @@
   "res": [
    {
     "id": "citadel",
+    "loose": [
+     {
+      "at": [
+       -19.6,
+       -60.6
+      ],
+      "top": 16.47,
+      "h": 66.47,
+      "size": [
+       null,
+       null
+      ],
+      "face": null
+     },
+     {
+      "at": [
+       -19.6,
+       -60.6
+      ],
+      "top": 16.4,
+      "h": 66.4,
+      "size": [
+       null,
+       null
+      ],
+      "face": null
+     },
+     {
+      "at": [
+       -51.5,
+       36.6
+      ],
+      "top": 2.73,
+      "h": 52.73,
+      "size": [
+       1.8,
+       0.45
+      ],
+      "face": 0.21
+     },
+     {
+      "at": [
+       -51.5,
+       37.1
+      ],
+      "top": 2.95,
+      "h": 52.95,
+      "size": [
+       1.8,
+       0.61
+      ],
+      "face": 0.42
+     },
+     {
+      "at": [
+       -42,
+       -4
+      ],
+      "top": 2.52,
+      "h": 52.52,
+      "size": [
+       null,
+       null
+      ],
+      "face": null
+     },
+     {
+      "at": [
+       -42,
+       -4
+      ],
+      "top": 2.73,
+      "h": 52.73,
+      "size": [
+       null,
+       null
+      ],
+      "face": null
+     }
+    ],
     "rows": [
      {
       "at": [
@@ -18548,6 +22475,17 @@
       "rise": 5.14,
       "stair": false,
       "front": {
+       "from": "foot",
+       "top": true,
+       "down": true,
+       "reached": [
+        -32.6,
+        14.59,
+        -46.01
+       ],
+       "end": null
+      },
+      "frontRun": {
        "from": "foot",
        "top": true,
        "down": true,
@@ -19048,6 +22986,17 @@
        ],
        "end": null
       },
+      "frontRun": {
+       "from": "foot",
+       "top": true,
+       "down": true,
+       "reached": [
+        -72.11,
+        6.06,
+        -4.16
+       ],
+       "end": null
+      },
       "ways": [
        {
         "way": "behind",
@@ -19394,6 +23343,17 @@
        ],
        "end": null
       },
+      "frontRun": {
+       "from": "foot",
+       "top": true,
+       "down": true,
+       "reached": [
+        -86.3,
+        15.52,
+        -82.85
+       ],
+       "end": null
+      },
       "ways": [
        {
         "way": "behind",
@@ -19656,6 +23616,17 @@
        ],
        "end": null
       },
+      "frontRun": {
+       "from": "foot",
+       "top": true,
+       "down": true,
+       "reached": [
+        -29.31,
+        15.93,
+        -45.16
+       ],
+       "end": null
+      },
       "ways": [
        {
         "way": "behind",
@@ -19848,6 +23819,17 @@
       "rise": 1.28,
       "stair": true,
       "front": {
+       "from": "foot",
+       "top": false,
+       "down": true,
+       "reached": [
+        -107.5,
+        5.92,
+        94.11
+       ],
+       "end": null
+      },
+      "frontRun": {
        "from": "foot",
        "top": false,
        "down": true,
@@ -20111,34 +24093,121 @@
    },
    {
     "id": "house",
-    "flights": []
+    "flights": [],
+    "loose": [
+     {
+      "at": [
+       996.5,
+       7.8
+      ],
+      "top": -0.13,
+      "h": 2.87,
+      "size": [
+       1.4,
+       0.7
+      ],
+      "face": 0.26
+     },
+     {
+      "at": [
+       996.5,
+       8.3
+      ],
+      "top": -0.26,
+      "h": 2.74,
+      "size": [
+       1.4,
+       0.7
+      ],
+      "face": 0.26
+     },
+     {
+      "at": [
+       996.5,
+       8.7
+      ],
+      "top": -0.39,
+      "h": 2.61,
+      "size": [
+       1.4,
+       0.7
+      ],
+      "face": 0.26
+     },
+     {
+      "at": [
+       996.5,
+       9.2
+      ],
+      "top": -0.52,
+      "h": 2.48,
+      "size": [
+       1.4,
+       0.7
+      ],
+      "face": 0.26
+     },
+     {
+      "at": [
+       996.5,
+       9.6
+      ],
+      "top": -0.65,
+      "h": 2.35,
+      "size": [
+       1.4,
+       0.7
+      ],
+      "face": 5.35
+     },
+     {
+      "at": [
+       996.5,
+       10.1
+      ],
+      "top": -0.78,
+      "h": 2.22,
+      "size": [
+       1.4,
+       0.7
+      ],
+      "face": 5.22
+     }
+    ]
    },
    {
     "id": "well",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "office",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "projoffice",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "control",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "workshop",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "lighttop",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "cellar",
+    "loose": [],
     "rows": [
      {
       "at": [
@@ -20149,6 +24218,17 @@
       "rise": 1.2,
       "stair": true,
       "front": {
+       "from": "foot",
+       "top": true,
+       "down": true,
+       "reached": [
+        1695.04,
+        1.2,
+        3.55
+       ],
+       "end": null
+      },
+      "frontRun": {
        "from": "foot",
        "top": true,
        "down": true,
@@ -20394,6 +24474,21 @@
    },
    {
     "id": "zeelich",
+    "loose": [
+     {
+      "at": [
+       2376,
+       0
+      ],
+      "top": 6.03,
+      "h": 56.03,
+      "size": [
+       null,
+       null
+      ],
+      "face": null
+     }
+    ],
     "rows": [
      {
       "at": [
@@ -20404,6 +24499,17 @@
       "rise": 3.6,
       "stair": true,
       "front": {
+       "from": "foot",
+       "top": true,
+       "down": true,
+       "reached": [
+        2382.22,
+        9.6,
+        27.22
+       ],
+       "end": null
+      },
+      "frontRun": {
        "from": "foot",
        "top": true,
        "down": true,
@@ -20802,6 +24908,17 @@
        ],
        "end": null
       },
+      "frontRun": {
+       "from": "foot",
+       "top": true,
+       "down": true,
+       "reached": [
+        2408.13,
+        10,
+        -12.9
+       ],
+       "end": null
+      },
       "ways": [
        {
         "way": "behind",
@@ -21181,6 +25298,7 @@
    },
    {
     "id": "c3shaft",
+    "loose": [],
     "rows": [
      {
       "at": [
@@ -21191,6 +25309,17 @@
       "rise": 3.3,
       "stair": false,
       "front": {
+       "from": "first step",
+       "top": true,
+       "down": true,
+       "reached": [
+        1995.65,
+        3,
+        4.9
+       ],
+       "end": null
+      },
+      "frontRun": {
        "from": "first step",
        "top": true,
        "down": true,
@@ -21593,6 +25722,9 @@
       "front": {
        "skip": "no clear foot or first step"
       },
+      "frontRun": {
+       "skip": "no clear foot or first step"
+      },
       "ways": [
        {
         "way": "behind",
@@ -21978,22 +26110,27 @@
    },
    {
     "id": "c3deep",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "c3gallery",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "c3sendell",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "c3core",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "desert",
+    "loose": [],
     "rows": [
      {
       "at": [
@@ -22004,6 +26141,17 @@
       "rise": 3,
       "stair": false,
       "front": {
+       "from": "foot",
+       "top": true,
+       "down": true,
+       "reached": [
+        3333.55,
+        8.01,
+        -7.56
+       ],
+       "end": null
+      },
+      "frontRun": {
        "from": "foot",
        "top": true,
        "down": true,
@@ -22468,6 +26616,17 @@
        ],
        "end": null
       },
+      "frontRun": {
+       "from": "first step",
+       "top": true,
+       "down": true,
+       "reached": [
+        3335.22,
+        1.32,
+        -72.7
+       ],
+       "end": null
+      },
       "ways": [
        {
         "way": "behind",
@@ -22727,22 +26886,41 @@
    },
    {
     "id": "condA",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "condB",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "butemple",
-    "flights": []
+    "flights": [],
+    "loose": [
+     {
+      "at": [
+       3835.6,
+       -5.4
+      ],
+      "top": 0.3,
+      "h": 50.3,
+      "size": [
+       8.4,
+       3.2
+      ],
+      "face": 6.3
+     }
+    ]
    },
    {
     "id": "buhall",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "esmerbase",
+    "loose": [],
     "rows": [
      {
       "at": [
@@ -22753,6 +26931,17 @@
       "rise": 5.2,
       "stair": true,
       "front": {
+       "from": "foot",
+       "top": true,
+       "down": true,
+       "reached": [
+        13391,
+        5.2,
+        -8.01
+       ],
+       "end": null
+      },
+      "frontRun": {
        "from": "foot",
        "top": true,
        "down": true,
@@ -23115,6 +27304,17 @@
        ],
        "end": null
       },
+      "frontRun": {
+       "from": "foot",
+       "top": true,
+       "down": true,
+       "reached": [
+        13095.35,
+        2.6,
+        -6
+       ],
+       "end": null
+      },
       "ways": [
        {
         "way": "behind",
@@ -23395,6 +27595,17 @@
        ],
        "end": null
       },
+      "frontRun": {
+       "from": "first step",
+       "top": true,
+       "down": true,
+       "reached": [
+        13090.95,
+        4.3,
+        -6.4
+       ],
+       "end": null
+      },
       "ways": [
        {
         "way": "behind",
@@ -23663,6 +27874,17 @@
        ],
        "end": null
       },
+      "frontRun": {
+       "from": "foot",
+       "top": true,
+       "down": true,
+       "reached": [
+        13198.4,
+        0.9,
+        -2.51
+       ],
+       "end": null
+      },
       "ways": [
        {
         "way": "behind",
@@ -23811,6 +28033,17 @@
        ],
        "end": null
       },
+      "frontRun": {
+       "from": "foot",
+       "top": true,
+       "down": true,
+       "reached": [
+        13297.6,
+        0.9,
+        -2.09
+       ],
+       "end": null
+      },
       "ways": [
        {
         "way": "behind",
@@ -23944,22 +28177,41 @@
    },
    {
     "id": "esmerdorm",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "esmerlobby",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "esmerhangar",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "wtent",
-    "flights": []
+    "flights": [],
+    "loose": [
+     {
+      "at": [
+       5401.5,
+       -3.5
+      ],
+      "top": 0.5,
+      "h": 50.5,
+      "size": [
+       3.6,
+       2.2
+      ],
+      "face": 6.5
+     }
+    ]
    },
    {
     "id": "school",
+    "loose": [],
     "rows": [
      {
       "at": [
@@ -23970,6 +28222,17 @@
       "rise": 1.88,
       "stair": false,
       "front": {
+       "from": "foot",
+       "top": true,
+       "down": true,
+       "reached": [
+        5597.48,
+        3.2,
+        -2.68
+       ],
+       "end": null
+      },
+      "frontRun": {
        "from": "foot",
        "top": true,
        "down": true,
@@ -24160,6 +28423,17 @@
       "rise": 1.6,
       "stair": true,
       "front": {
+       "from": "foot",
+       "top": true,
+       "down": true,
+       "reached": [
+        5602.26,
+        1.6,
+        9.13
+       ],
+       "end": null
+      },
+      "frontRun": {
        "from": "foot",
        "top": true,
        "down": true,
@@ -24396,6 +28670,17 @@
        ],
        "end": null
       },
+      "frontRun": {
+       "from": "first step",
+       "top": true,
+       "down": true,
+       "reached": [
+        5598.48,
+        2.8,
+        -7.56
+       ],
+       "end": null
+      },
       "ways": [
        {
         "way": "behind",
@@ -24529,6 +28814,970 @@
    },
    {
     "id": "asylum",
+    "loose": [
+     {
+      "at": [
+       6974.4,
+       -21.7
+      ],
+      "top": 7.18,
+      "h": 0.25,
+      "size": [
+       2.74,
+       1.01
+      ],
+      "face": 13.18
+     },
+     {
+      "at": [
+       6973.6,
+       -20.4
+      ],
+      "top": 7.18,
+      "h": 0.25,
+      "size": [
+       1.01,
+       1.87
+      ],
+      "face": 13.18
+     },
+     {
+      "at": [
+       6974.9,
+       -19.9
+      ],
+      "top": 7.18,
+      "h": 0.25,
+      "size": [
+       1.87,
+       1.01
+      ],
+      "face": 0.67
+     },
+     {
+      "at": [
+       6975.3,
+       -20.8
+      ],
+      "top": 7.18,
+      "h": 0.25,
+      "size": [
+       1.01,
+       1.01
+      ],
+      "face": 0.67
+     },
+     {
+      "at": [
+       6974.4,
+       -21.7
+      ],
+      "top": 10.21,
+      "h": 0.25,
+      "size": [
+       2.74,
+       1.01
+      ],
+      "face": 3.71
+     },
+     {
+      "at": [
+       6973.6,
+       -20.4
+      ],
+      "top": 10.21,
+      "h": 0.25,
+      "size": [
+       1.01,
+       1.87
+      ],
+      "face": 3.71
+     },
+     {
+      "at": [
+       6974.9,
+       -19.9
+      ],
+      "top": 10.21,
+      "h": 0.25,
+      "size": [
+       1.87,
+       1.01
+      ],
+      "face": 3.71
+     },
+     {
+      "at": [
+       6975.3,
+       -20.8
+      ],
+      "top": 10.21,
+      "h": 0.25,
+      "size": [
+       1.01,
+       1.01
+      ],
+      "face": 3.71
+     },
+     {
+      "at": [
+       6973.6,
+       -9.1
+      ],
+      "top": 7.61,
+      "h": 0.25,
+      "size": [
+       1.01,
+       1.87
+      ],
+      "face": 1.54
+     },
+     {
+      "at": [
+       6973.6,
+       -6.9
+      ],
+      "top": 7.61,
+      "h": 0.25,
+      "size": [
+       1.01,
+       1.01
+      ],
+      "face": 1.54
+     },
+     {
+      "at": [
+       6973.6,
+       14.7
+      ],
+      "top": 7.61,
+      "h": 0.25,
+      "size": [
+       1.01,
+       1.01
+      ],
+      "face": 6.74
+     },
+     {
+      "at": [
+       6975.7,
+       14.7
+      ],
+      "top": 7.61,
+      "h": 0.25,
+      "size": [
+       1.87,
+       1.01
+      ],
+      "face": 7.18
+     },
+     {
+      "at": [
+       6977.9,
+       14.7
+      ],
+      "top": 7.61,
+      "h": 0.25,
+      "size": [
+       1.01,
+       1.01
+      ],
+      "face": 7.18
+     },
+     {
+      "at": [
+       6993.5,
+       0
+      ],
+      "top": 7.61,
+      "h": 0.25,
+      "size": [
+       1.01,
+       1.01
+      ],
+      "face": 5.44
+     },
+     {
+      "at": [
+       6995.2,
+       0
+      ],
+      "top": 7.61,
+      "h": 0.25,
+      "size": [
+       1.01,
+       1.01
+      ],
+      "face": 5.44
+     },
+     {
+      "at": [
+       7011.7,
+       -3.5
+      ],
+      "top": 7.61,
+      "h": 0.25,
+      "size": [
+       1.01,
+       1.01
+      ],
+      "face": 3.27
+     },
+     {
+      "at": [
+       7011.7,
+       -1.7
+      ],
+      "top": 7.61,
+      "h": 0.25,
+      "size": [
+       1.01,
+       1.01
+      ],
+      "face": 3.27
+     },
+     {
+      "at": [
+       6984,
+       -17.8
+      ],
+      "top": 6.31,
+      "h": 0.25,
+      "size": [
+       1.01,
+       3.61
+      ],
+      "face": 4.14
+     },
+     {
+      "at": [
+       7024.7,
+       -9.5
+      ],
+      "top": 5.44,
+      "h": 0.25,
+      "size": [
+       1.01,
+       1.01
+      ],
+      "face": 11.44
+     },
+     {
+      "at": [
+       7014.3,
+       -9.5
+      ],
+      "top": 5.01,
+      "h": 0.25,
+      "size": [
+       2.74,
+       1.01
+      ],
+      "face": 11.01
+     },
+     {
+      "at": [
+       7013.4,
+       -8.2
+      ],
+      "top": 5.01,
+      "h": 0.25,
+      "size": [
+       1.01,
+       1.87
+      ],
+      "face": 0.67
+     },
+     {
+      "at": [
+       7014.7,
+       -7.8
+      ],
+      "top": 5.01,
+      "h": 0.25,
+      "size": [
+       1.87,
+       1.01
+      ],
+      "face": 0.67
+     },
+     {
+      "at": [
+       7015.2,
+       -8.7
+      ],
+      "top": 5.01,
+      "h": 0.25,
+      "size": [
+       1.01,
+       1.01
+      ],
+      "face": 0.67
+     },
+     {
+      "at": [
+       6977,
+       18.2
+      ],
+      "top": 6.31,
+      "h": 0.25,
+      "size": [
+       1.01,
+       1.01
+      ],
+      "face": 5.87
+     },
+     {
+      "at": [
+       6981.4,
+       12.1
+      ],
+      "top": 6.31,
+      "h": 0.25,
+      "size": [
+       1.01,
+       1.01
+      ],
+      "face": 5.87
+     },
+     {
+      "at": [
+       6981.4,
+       13.9
+      ],
+      "top": 6.31,
+      "h": 0.25,
+      "size": [
+       1.01,
+       1.01
+      ],
+      "face": 5.87
+     },
+     {
+      "at": [
+       6981.4,
+       15.6
+      ],
+      "top": 6.31,
+      "h": 0.25,
+      "size": [
+       1.01,
+       1.01
+      ],
+      "face": 5.87
+     },
+     {
+      "at": [
+       6985.7,
+       6.9
+      ],
+      "top": 6.31,
+      "h": 0.25,
+      "size": [
+       1.01,
+       1.01
+      ],
+      "face": 4.14
+     },
+     {
+      "at": [
+       6985.7,
+       8.7
+      ],
+      "top": 6.31,
+      "h": 0.25,
+      "size": [
+       1.01,
+       1.01
+      ],
+      "face": 4.14
+     },
+     {
+      "at": [
+       7011.7,
+       -7.8
+      ],
+      "top": 6.31,
+      "h": 0.25,
+      "size": [
+       1.01,
+       1.01
+      ],
+      "face": 1.97
+     },
+     {
+      "at": [
+       7011.7,
+       -6.1
+      ],
+      "top": 6.31,
+      "h": 0.25,
+      "size": [
+       1.01,
+       1.01
+      ],
+      "face": 1.97
+     },
+     {
+      "at": [
+       6986.6,
+       -9.5
+      ],
+      "top": 2.84,
+      "h": 0.25,
+      "size": [
+       2.74,
+       1.01
+      ],
+      "face": 8.84
+     },
+     {
+      "at": [
+       6985.7,
+       -8.2
+      ],
+      "top": 2.84,
+      "h": 0.25,
+      "size": [
+       1.01,
+       1.87
+      ],
+      "face": 8.84
+     },
+     {
+      "at": [
+       6987,
+       -7.8
+      ],
+      "top": 2.84,
+      "h": 0.25,
+      "size": [
+       1.87,
+       1.01
+      ],
+      "face": 0.67
+     },
+     {
+      "at": [
+       6987.4,
+       -8.7
+      ],
+      "top": 2.84,
+      "h": 0.25,
+      "size": [
+       1.01,
+       1.01
+      ],
+      "face": 0.67
+     },
+     {
+      "at": [
+       7016.9,
+       5.2
+      ],
+      "top": 2.84,
+      "h": 0.25,
+      "size": [
+       1.01,
+       1.01
+      ],
+      "face": 0.67
+     },
+     {
+      "at": [
+       7016.9,
+       12.1
+      ],
+      "top": 2.84,
+      "h": 0.25,
+      "size": [
+       1.01,
+       1.01
+      ],
+      "face": 0.67
+     },
+     {
+      "at": [
+       7016.9,
+       16.5
+      ],
+      "top": 2.84,
+      "h": 0.25,
+      "size": [
+       1.01,
+       1.01
+      ],
+      "face": 0.67
+     },
+     {
+      "at": [
+       7016.9,
+       23.4
+      ],
+      "top": 2.84,
+      "h": 0.25,
+      "size": [
+       1.01,
+       1.01
+      ],
+      "face": 0.67
+     },
+     {
+      "at": [
+       7023.8,
+       5.2
+      ],
+      "top": 2.84,
+      "h": 0.25,
+      "size": [
+       1.01,
+       1.01
+      ],
+      "face": 0.67
+     },
+     {
+      "at": [
+       7023.8,
+       12.1
+      ],
+      "top": 2.84,
+      "h": 0.25,
+      "size": [
+       1.01,
+       1.01
+      ],
+      "face": 0.67
+     },
+     {
+      "at": [
+       7023.8,
+       16.5
+      ],
+      "top": 2.84,
+      "h": 0.25,
+      "size": [
+       1.01,
+       1.01
+      ],
+      "face": 0.67
+     },
+     {
+      "at": [
+       7023.8,
+       23.4
+      ],
+      "top": 2.84,
+      "h": 0.25,
+      "size": [
+       1.01,
+       1.01
+      ],
+      "face": 0.67
+     },
+     {
+      "at": [
+       7020.4,
+       1.7
+      ],
+      "top": 2.41,
+      "h": 0.25,
+      "size": [
+       4.48,
+       1.01
+      ],
+      "face": 0.24
+     },
+     {
+      "at": [
+       6986.6,
+       -9.5
+      ],
+      "top": 5.87,
+      "h": 0.25,
+      "size": [
+       2.74,
+       1.01
+      ],
+      "face": 11.87
+     },
+     {
+      "at": [
+       6985.7,
+       -8.2
+      ],
+      "top": 5.87,
+      "h": 0.25,
+      "size": [
+       1.01,
+       1.87
+      ],
+      "face": 3.71
+     },
+     {
+      "at": [
+       6987,
+       -7.8
+      ],
+      "top": 5.87,
+      "h": 0.25,
+      "size": [
+       1.87,
+       1.01
+      ],
+      "face": 3.71
+     },
+     {
+      "at": [
+       6987.4,
+       -8.7
+      ],
+      "top": 5.87,
+      "h": 0.25,
+      "size": [
+       1.01,
+       1.01
+      ],
+      "face": 3.71
+     },
+     {
+      "at": [
+       7002.2,
+       -13
+      ],
+      "top": 6.74,
+      "h": 0.25,
+      "size": [
+       2.74,
+       1.01
+      ],
+      "face": 0.67
+     },
+     {
+      "at": [
+       7001.3,
+       -11.7
+      ],
+      "top": 6.74,
+      "h": 0.25,
+      "size": [
+       1.01,
+       1.87
+      ],
+      "face": 12.74
+     },
+     {
+      "at": [
+       7002.6,
+       -11.3
+      ],
+      "top": 6.74,
+      "h": 0.25,
+      "size": [
+       1.87,
+       1.01
+      ],
+      "face": 12.74
+     },
+     {
+      "at": [
+       7003,
+       -12.1
+      ],
+      "top": 6.74,
+      "h": 0.25,
+      "size": [
+       1.01,
+       1.01
+      ],
+      "face": 0
+     },
+     {
+      "at": [
+       7002.2,
+       -13
+      ],
+      "top": 9.78,
+      "h": 0.25,
+      "size": [
+       2.74,
+       1.01
+      ],
+      "face": 3.71
+     },
+     {
+      "at": [
+       7001.3,
+       -11.7
+      ],
+      "top": 9.78,
+      "h": 0.25,
+      "size": [
+       1.01,
+       1.87
+      ],
+      "face": 3.71
+     },
+     {
+      "at": [
+       7002.6,
+       -11.3
+      ],
+      "top": 9.78,
+      "h": 0.25,
+      "size": [
+       1.87,
+       1.01
+      ],
+      "face": 2.84
+     },
+     {
+      "at": [
+       7003,
+       -12.1
+      ],
+      "top": 9.78,
+      "h": 0.25,
+      "size": [
+       1.01,
+       1.01
+      ],
+      "face": 2.84
+     },
+     {
+      "at": [
+       7014.3,
+       -9.5
+      ],
+      "top": 8.04,
+      "h": 0.25,
+      "size": [
+       2.74,
+       1.01
+      ],
+      "face": 14.04
+     },
+     {
+      "at": [
+       7013.4,
+       -8.2
+      ],
+      "top": 8.04,
+      "h": 0.25,
+      "size": [
+       1.01,
+       1.87
+      ],
+      "face": 3.71
+     },
+     {
+      "at": [
+       7014.7,
+       -7.8
+      ],
+      "top": 8.04,
+      "h": 0.25,
+      "size": [
+       1.87,
+       1.01
+      ],
+      "face": 3.71
+     },
+     {
+      "at": [
+       7015.2,
+       -8.7
+      ],
+      "top": 8.04,
+      "h": 0.25,
+      "size": [
+       1.01,
+       1.01
+      ],
+      "face": 3.71
+     },
+     {
+      "at": [
+       7016.9,
+       8.7
+      ],
+      "top": 2.84,
+      "h": 0.25,
+      "size": [
+       1.01,
+       6.21
+      ],
+      "face": 1.54
+     },
+     {
+      "at": [
+       7016.9,
+       19.9
+      ],
+      "top": 2.84,
+      "h": 0.25,
+      "size": [
+       1.01,
+       6.21
+      ],
+      "face": 1.54
+     },
+     {
+      "at": [
+       7020.4,
+       5.2
+      ],
+      "top": 2.84,
+      "h": 0.25,
+      "size": [
+       6.21,
+       1.01
+      ],
+      "face": 1.54
+     },
+     {
+      "at": [
+       7019.1,
+       12.1
+      ],
+      "top": 2.84,
+      "h": 0.25,
+      "size": [
+       3.61,
+       1.01
+      ],
+      "face": 1.54
+     },
+     {
+      "at": [
+       7019.1,
+       16.5
+      ],
+      "top": 2.84,
+      "h": 0.25,
+      "size": [
+       3.61,
+       1.01
+      ],
+      "face": 1.11
+     },
+     {
+      "at": [
+       7020.4,
+       23.4
+      ],
+      "top": 2.84,
+      "h": 0.25,
+      "size": [
+       6.21,
+       1.01
+      ],
+      "face": 1.54
+     },
+     {
+      "at": [
+       7023,
+       12.1
+      ],
+      "top": 2.84,
+      "h": 0.25,
+      "size": [
+       1.01,
+       1.01
+      ],
+      "face": 1.54
+     },
+     {
+      "at": [
+       7023,
+       16.5
+      ],
+      "top": 2.84,
+      "h": 0.25,
+      "size": [
+       1.01,
+       1.01
+      ],
+      "face": 1.54
+     },
+     {
+      "at": [
+       7023.8,
+       8.7
+      ],
+      "top": 2.84,
+      "h": 0.25,
+      "size": [
+       1.01,
+       6.21
+      ],
+      "face": 1.54
+     },
+     {
+      "at": [
+       7023.8,
+       19.9
+      ],
+      "top": 2.84,
+      "h": 0.25,
+      "size": [
+       1.01,
+       6.21
+      ],
+      "face": 1.54
+     },
+     {
+      "at": [
+       7022.1,
+       -9.1
+      ],
+      "top": 5.44,
+      "h": 0.25,
+      "size": [
+       1.01,
+       1.87
+      ],
+      "face": 11.44
+     },
+     {
+      "at": [
+       7023.8,
+       -8.7
+      ],
+      "top": 5.44,
+      "h": 0.25,
+      "size": [
+       2.74,
+       1.01
+      ],
+      "face": 11.44
+     },
+     {
+      "at": [
+       6981.4,
+       8.9
+      ],
+      "top": 1.73,
+      "h": 51.73,
+      "size": [
+       1.69,
+       0.5
+      ],
+      "face": 1.3
+     },
+     {
+      "at": [
+       6981.4,
+       9.4
+      ],
+      "top": 1.3,
+      "h": 51.3,
+      "size": [
+       1.69,
+       0.5
+      ],
+      "face": 7.3
+     }
+    ],
     "rows": [
      {
       "at": [
@@ -24539,6 +29788,9 @@
       "rise": 2.6,
       "stair": false,
       "front": {
+       "skip": "no clear foot or first step"
+      },
+      "frontRun": {
        "skip": "no clear foot or first step"
       },
       "ways": [
@@ -24781,6 +30033,17 @@
       "rise": 2.6,
       "stair": true,
       "front": {
+       "from": "foot",
+       "top": true,
+       "down": true,
+       "reached": [
+        6974.85,
+        6.31,
+        -5.55
+       ],
+       "end": null
+      },
+      "frontRun": {
        "from": "foot",
        "top": true,
        "down": true,
@@ -25054,6 +30317,17 @@
        ],
        "end": null
       },
+      "frontRun": {
+       "from": "foot",
+       "top": true,
+       "down": true,
+       "reached": [
+        6974.87,
+        1.97,
+        13.57
+       ],
+       "end": null
+      },
       "ways": [
        {
         "way": "behind",
@@ -25152,15 +30426,15 @@
         "z": 15.86,
         "y": 0.43,
         "walk": {
-         "up": 0.67,
-         "inside": 1,
-         "mount": 0.24,
+         "up": 0,
+         "inside": 0,
+         "mount": 0,
          "inPlace": 0
         },
         "jump": {
-         "up": 0.67,
+         "up": 0,
          "inside": 0,
-         "mount": 0.67,
+         "mount": 0,
          "inPlace": 0,
          "air": 1.13,
          "jumped": true
@@ -25223,12 +30497,23 @@
       "stair": false,
       "front": {
        "from": "foot",
+       "top": true,
+       "down": false,
+       "reached": [
+        6976.15,
+        2.17,
+        12.49
+       ],
+       "end": null
+      },
+      "frontRun": {
+       "from": "foot",
        "top": false,
        "down": false,
        "reached": [
-        6977.06,
+        6977.42,
         0.43,
-        12.84
+        15.47
        ],
        "end": null
       },
@@ -25373,7 +30658,7 @@
         },
         "jump": {
          "up": 0,
-         "inside": 41,
+         "inside": 0,
          "mount": 0,
          "inPlace": 0,
          "air": 1.13,
@@ -25400,6 +30685,17 @@
       "rise": 1.73,
       "stair": true,
       "front": {
+       "from": "first step",
+       "top": true,
+       "down": true,
+       "reached": [
+        7020.38,
+        4.14,
+        -2.05
+       ],
+       "end": null
+      },
+      "frontRun": {
        "from": "first step",
        "top": true,
        "down": true,
@@ -25576,6 +30872,17 @@
        ],
        "end": null
       },
+      "frontRun": {
+       "from": "foot",
+       "top": true,
+       "down": true,
+       "reached": [
+        6977.67,
+        3.71,
+        2.17
+       ],
+       "end": null
+      },
       "ways": [
        {
         "way": "behind",
@@ -25734,6 +31041,9 @@
       "front": {
        "skip": "no clear foot or first step"
       },
+      "frontRun": {
+       "skip": "no clear foot or first step"
+      },
       "ways": [
        {
         "way": "behind",
@@ -25867,10 +31177,12 @@
    },
    {
     "id": "bumaze",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "hamalayi",
+    "loose": [],
     "rows": [
      {
       "at": [
@@ -25881,6 +31193,17 @@
       "rise": 2.33,
       "stair": true,
       "front": {
+       "from": "foot",
+       "top": true,
+       "down": true,
+       "reached": [
+        4270,
+        2.74,
+        36.81
+       ],
+       "end": null
+      },
+      "frontRun": {
        "from": "foot",
        "top": true,
        "down": true,
@@ -26102,10 +31425,12 @@
    },
    {
     "id": "obsv",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "upper",
+    "loose": [],
     "rows": [
      {
       "at": [
@@ -26116,6 +31441,17 @@
       "rise": 2.1,
       "stair": true,
       "front": {
+       "from": "foot",
+       "top": false,
+       "down": true,
+       "reached": [
+        4892.5,
+        1.8,
+        -4.5
+       ],
+       "end": null
+      },
+      "frontRun": {
        "from": "foot",
        "top": false,
        "down": true,
@@ -26391,22 +31727,80 @@
    },
    {
     "id": "council",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "archive",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "valves",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "arena",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "sewer",
+    "loose": [
+     {
+      "at": [
+       5801.3,
+       0.9
+      ],
+      "top": 0.92,
+      "h": 50.92,
+      "size": [
+       1.8,
+       0.84
+      ],
+      "face": 0.47
+     },
+     {
+      "at": [
+       5801.3,
+       1.5
+      ],
+      "top": 0.68,
+      "h": 50.68,
+      "size": [
+       1.8,
+       0.84
+      ],
+      "face": 0.23
+     },
+     {
+      "at": [
+       5789,
+       3.4
+      ],
+      "top": -0.23,
+      "h": 49.77,
+      "size": [
+       1.2,
+       1.04
+      ],
+      "face": 5.77
+     },
+     {
+      "at": [
+       5789,
+       2.6
+      ],
+      "top": -0.46,
+      "h": 49.54,
+      "size": [
+       1.2,
+       1.04
+      ],
+      "face": 5.54
+     }
+    ],
     "rows": [
      {
       "at": [
@@ -26417,6 +31811,17 @@
       "rise": 1.65,
       "stair": true,
       "front": {
+       "from": "first step",
+       "top": true,
+       "down": true,
+       "reached": [
+        5787.2,
+        1.65,
+        -9.4
+       ],
+       "end": null
+      },
+      "frontRun": {
        "from": "first step",
        "top": true,
        "down": true,
@@ -26629,6 +32034,17 @@
        ],
        "end": null
       },
+      "frontRun": {
+       "from": "foot",
+       "top": true,
+       "down": true,
+       "reached": [
+        5786.4,
+        1.65,
+        -10.8
+       ],
+       "end": null
+      },
       "ways": [
        {
         "way": "behind",
@@ -26816,14 +32232,17 @@
    },
    {
     "id": "sewervault",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "sewerglobe",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "tavern",
+    "loose": [],
     "rows": [
      {
       "at": [
@@ -26834,6 +32253,17 @@
       "rise": 3,
       "stair": true,
       "front": {
+       "from": "first step",
+       "top": true,
+       "down": true,
+       "reached": [
+        6596.57,
+        3,
+        -2.95
+       ],
+       "end": null
+      },
+      "frontRun": {
        "from": "first step",
        "top": true,
        "down": true,
@@ -27025,30 +32455,37 @@
    },
    {
     "id": "bazoo",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ticket",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "pharmacy",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "nbrhouse",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "pumproom",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "nellhouse",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "tavcellar",
+    "loose": [],
     "rows": [
      {
       "at": [
@@ -27059,6 +32496,17 @@
       "rise": 1.2,
       "stair": true,
       "front": {
+       "from": "foot",
+       "top": true,
+       "down": true,
+       "reached": [
+        7992.82,
+        2.4,
+        -4.56
+       ],
+       "end": null
+      },
+      "frontRun": {
        "from": "foot",
        "top": true,
        "down": true,
@@ -27288,6 +32736,7 @@
    },
    {
     "id": "baggage",
+    "loose": [],
     "rows": [
      {
       "at": [
@@ -27298,6 +32747,17 @@
       "rise": 1.8,
       "stair": true,
       "front": {
+       "from": "first step",
+       "top": true,
+       "down": true,
+       "reached": [
+        8196.17,
+        1.8,
+        1.18
+       ],
+       "end": null
+      },
+      "frontRun": {
        "from": "first step",
        "top": true,
        "down": true,
@@ -27543,6 +33003,7 @@
    },
    {
     "id": "tralucave",
+    "loose": [],
     "rows": [
      {
       "at": [
@@ -27553,6 +33014,17 @@
       "rise": 1.8,
       "stair": true,
       "front": {
+       "from": "foot",
+       "top": true,
+       "down": true,
+       "reached": [
+        8397.39,
+        1.8,
+        -2.33
+       ],
+       "end": null
+      },
+      "frontRun": {
        "from": "foot",
        "top": true,
        "down": true,
@@ -27834,14 +33306,17 @@
    },
    {
     "id": "cschool",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "zcell",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "zterminal",
+    "loose": [],
     "rows": [
      {
       "at": [
@@ -27852,6 +33327,17 @@
       "rise": 0.8,
       "stair": true,
       "front": {
+       "from": "foot",
+       "top": true,
+       "down": true,
+       "reached": [
+        8801.8,
+        0.8,
+        -2.2
+       ],
+       "end": null
+      },
+      "frontRun": {
        "from": "foot",
        "top": true,
        "down": true,
@@ -28064,6 +33550,17 @@
        ],
        "end": null
       },
+      "frontRun": {
+       "from": "foot",
+       "top": true,
+       "down": true,
+       "reached": [
+        8808.1,
+        0.8,
+        -2.2
+       ],
+       "end": null
+      },
       "ways": [
        {
         "way": "behind",
@@ -28227,326 +33724,616 @@
    },
    {
     "id": "terminal",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "zh_pelleck",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "zh_nara",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "zh_oku",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "zh_bakery",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_otringal_6_m29",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_otringal_m4_m60",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_otringal_m1_m53",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_otringal_3_m59",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_otringal_17_m71",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_otringal_63_m45",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_otringal_45_m52",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_otringal_55_m47",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_otringal_63_m52",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_otringal_59_m60",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_otringal_47_m68",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_otringal_52_m60",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_otringal_m55_m15",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_otringal_6_m24",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_otringal_4_26",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_otringal_m21_m10",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_otringal_4_m11",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_otringal_m49_55",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_otringal_4_31",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_otringal_m2_56",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_otringal_3_65",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_otringal_12_43",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_otringal_40_43",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_knartas_m30_m18",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_knartas_33_m14",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_knartas_25_m22",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_knartas_25_m20",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_knartas_33_m20",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_knartas_19_m20",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_knartas_19_m22",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_knartas_28_m36",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_knartas_14_m36",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_knartas_36_m20",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_knartas_37_m14",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_knartas_28_29",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_knartas_21_19",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_knartas_22_15",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_knartas_16_18",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_knartas_16_24",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_knartas_9_32",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_knartas_38_36",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_knartas_44_37",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_knartas_35_12",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_mosquibee_m15_28",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_mosquibee_26_15",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_celebration_m9_4",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_undergas_8_m39",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_platform_m24_m27",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_platform_27_m31",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_platform_27_m38",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_platform_27_12",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_platform_35_15",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_platform_30_27",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_platform_50_46",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_orchard_4_28",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_kesh_house0",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_kesh_house1",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_kesh_house2",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_kesh_house3",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_kesh_house4",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_post_cabin0",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_post_cabin1",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_post_cabin2",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_ham_landing0",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_ham_lhar0",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_ham_lhar1",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_ham_lhar2",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_ham_lhar3",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_ham_lhar4",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_ham_obs0",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_s28",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_hall",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_house_s40",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ih_hacienda",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ham_hall",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "ballastra",
+    "loose": [
+     {
+      "at": [
+       2982.4,
+       -2985.9
+      ],
+      "top": 1.24,
+      "h": 51.24,
+      "size": [
+       3.6,
+       0.93
+      ],
+      "face": 4.24
+     },
+     {
+      "at": [
+       2983.2,
+       -2985.9
+      ],
+      "top": 1.08,
+      "h": 51.08,
+      "size": [
+       3.6,
+       0.93
+      ],
+      "face": 4.08
+     },
+     {
+      "at": [
+       2984,
+       -2985.9
+      ],
+      "top": 0.92,
+      "h": 50.92,
+      "size": [
+       3.6,
+       0.93
+      ],
+      "face": 3.92
+     },
+     {
+      "at": [
+       2984.8,
+       -2985.9
+      ],
+      "top": 0.76,
+      "h": 50.76,
+      "size": [
+       3.6,
+       0.93
+      ],
+      "face": 3.76
+     },
+     {
+      "at": [
+       2990.3,
+       -3027.1
+      ],
+      "top": 1.24,
+      "h": 51.24,
+      "size": [
+       2.5,
+       0.74
+      ],
+      "face": 4.24
+     },
+     {
+      "at": [
+       2990.3,
+       -3026.5
+      ],
+      "top": 1.08,
+      "h": 51.08,
+      "size": [
+       2.5,
+       0.74
+      ],
+      "face": 4.08
+     },
+     {
+      "at": [
+       2990.3,
+       -3025.9
+      ],
+      "top": 0.92,
+      "h": 50.92,
+      "size": [
+       2.5,
+       0.74
+      ],
+      "face": 3.92
+     },
+     {
+      "at": [
+       2990.3,
+       -3025.3
+      ],
+      "top": 0.76,
+      "h": 50.76,
+      "size": [
+       2.5,
+       0.74
+      ],
+      "face": 3.76
+     },
+     {
+      "at": [
+       2972,
+       -3027.1
+      ],
+      "top": 1.24,
+      "h": 51.24,
+      "size": [
+       3,
+       0.74
+      ],
+      "face": 4.24
+     },
+     {
+      "at": [
+       2972,
+       -3026.5
+      ],
+      "top": 1.08,
+      "h": 51.08,
+      "size": [
+       3,
+       0.74
+      ],
+      "face": 4.08
+     },
+     {
+      "at": [
+       2972,
+       -3025.9
+      ],
+      "top": 0.92,
+      "h": 50.92,
+      "size": [
+       3,
+       0.74
+      ],
+      "face": 3.92
+     },
+     {
+      "at": [
+       2972,
+       -3025.3
+      ],
+      "top": 0.76,
+      "h": 50.76,
+      "size": [
+       3,
+       0.74
+      ],
+      "face": 3.76
+     },
+     {
+      "at": [
+       2972,
+       -2990.3
+      ],
+      "top": 1.24,
+      "h": 51.24,
+      "size": [
+       3,
+       0.74
+      ],
+      "face": 4.24
+     },
+     {
+      "at": [
+       2972,
+       -2990.9
+      ],
+      "top": 1.08,
+      "h": 51.08,
+      "size": [
+       3,
+       0.74
+      ],
+      "face": 4.08
+     },
+     {
+      "at": [
+       2972,
+       -2991.5
+      ],
+      "top": 0.92,
+      "h": 50.92,
+      "size": [
+       3,
+       0.74
+      ],
+      "face": 3.92
+     },
+     {
+      "at": [
+       2972,
+       -2992.1
+      ],
+      "top": 0.76,
+      "h": 50.76,
+      "size": [
+       3,
+       0.74
+      ],
+      "face": 3.76
+     }
+    ],
     "rows": [
      {
       "at": [
@@ -28557,6 +34344,17 @@
       "rise": 1.6,
       "stair": true,
       "front": {
+       "from": "foot",
+       "top": true,
+       "down": true,
+       "reached": [
+        2996.72,
+        2.2,
+        -2991.1
+       ],
+       "end": null
+      },
+      "frontRun": {
        "from": "foot",
        "top": true,
        "down": true,
@@ -28753,6 +34551,17 @@
       "rise": 1.42,
       "stair": true,
       "front": {
+       "from": "foot",
+       "top": true,
+       "down": true,
+       "reached": [
+        3008,
+        2.02,
+        -2990.32
+       ],
+       "end": null
+      },
+      "frontRun": {
        "from": "foot",
        "top": true,
        "down": true,
@@ -29001,6 +34810,17 @@
        ],
        "end": null
       },
+      "frontRun": {
+       "from": "foot",
+       "top": true,
+       "down": true,
+       "reached": [
+        3002.47,
+        2.9,
+        -2996.34
+       ],
+       "end": null
+      },
       "ways": [
        {
         "way": "behind",
@@ -29236,10 +35056,442 @@
    },
    {
     "id": "bl_shed",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "bl_arches",
+    "loose": [
+     {
+      "at": [
+       3008,
+       -3800
+      ],
+      "top": 3.12,
+      "h": 53.12,
+      "size": [
+       null,
+       null
+      ],
+      "face": null
+     },
+     {
+      "at": [
+       3008,
+       -3800
+      ],
+      "top": 2.4,
+      "h": 52.4,
+      "size": [
+       null,
+       null
+      ],
+      "face": null
+     },
+     {
+      "at": [
+       2982.1,
+       -3830.8
+      ],
+      "top": 1.88,
+      "h": 51.88,
+      "size": [
+       1.7,
+       0.6
+      ],
+      "face": 4.88
+     },
+     {
+      "at": [
+       2987,
+       -3830.8
+      ],
+      "top": 1.88,
+      "h": 51.88,
+      "size": [
+       1.7,
+       0.6
+      ],
+      "face": 4.88
+     },
+     {
+      "at": [
+       2992,
+       -3830.8
+      ],
+      "top": 1.88,
+      "h": 51.88,
+      "size": [
+       1.6,
+       0.6
+      ],
+      "face": 4.88
+     },
+     {
+      "at": [
+       2997.3,
+       -3830.8
+      ],
+      "top": 1.88,
+      "h": 51.88,
+      "size": [
+       1.7,
+       0.6
+      ],
+      "face": 4.88
+     },
+     {
+      "at": [
+       3007.8,
+       -3830.8
+      ],
+      "top": 1.88,
+      "h": 51.88,
+      "size": [
+       1.7,
+       0.6
+      ],
+      "face": 4.88
+     },
+     {
+      "at": [
+       3012.3,
+       -3830.8
+      ],
+      "top": 1.88,
+      "h": 51.88,
+      "size": [
+       1.7,
+       0.6
+      ],
+      "face": 4.88
+     },
+     {
+      "at": [
+       3016.5,
+       -3830.8
+      ],
+      "top": 1.88,
+      "h": 51.88,
+      "size": [
+       1.7,
+       0.6
+      ],
+      "face": 4.88
+     },
+     {
+      "at": [
+       2994.4,
+       -3803.1
+      ],
+      "top": 2.8,
+      "h": 52.8,
+      "size": [
+       2,
+       0.43
+      ],
+      "face": 5.8
+     },
+     {
+      "at": [
+       2994.4,
+       -3803.4
+      ],
+      "top": 2.8,
+      "h": 52.8,
+      "size": [
+       2,
+       0.43
+      ],
+      "face": 5.8
+     },
+     {
+      "at": [
+       2994.4,
+       -3803.7
+      ],
+      "top": 2.81,
+      "h": 52.81,
+      "size": [
+       2,
+       0.43
+      ],
+      "face": 5.81
+     },
+     {
+      "at": [
+       2994.4,
+       -3804
+      ],
+      "top": 2.81,
+      "h": 52.81,
+      "size": [
+       2,
+       0.43
+      ],
+      "face": 5.81
+     },
+     {
+      "at": [
+       2994.4,
+       -3804.3
+      ],
+      "top": 2.81,
+      "h": 52.81,
+      "size": [
+       2,
+       0.43
+      ],
+      "face": 5.81
+     },
+     {
+      "at": [
+       2994.4,
+       -3804.6
+      ],
+      "top": 2.81,
+      "h": 52.81,
+      "size": [
+       2,
+       0.43
+      ],
+      "face": 5.81
+     },
+     {
+      "at": [
+       2994.4,
+       -3804.9
+      ],
+      "top": 2.81,
+      "h": 52.81,
+      "size": [
+       2,
+       0.43
+      ],
+      "face": 5.81
+     },
+     {
+      "at": [
+       2994.4,
+       -3805.2
+      ],
+      "top": 2.82,
+      "h": 52.82,
+      "size": [
+       2,
+       0.43
+      ],
+      "face": 5.82
+     },
+     {
+      "at": [
+       2994.4,
+       -3805.5
+      ],
+      "top": 2.82,
+      "h": 52.82,
+      "size": [
+       2,
+       0.43
+      ],
+      "face": 5.82
+     },
+     {
+      "at": [
+       2994.4,
+       -3805.8
+      ],
+      "top": 2.82,
+      "h": 52.82,
+      "size": [
+       2,
+       0.43
+      ],
+      "face": 5.82
+     },
+     {
+      "at": [
+       2994.4,
+       -3806.1
+      ],
+      "top": 2.82,
+      "h": 52.82,
+      "size": [
+       2,
+       0.43
+      ],
+      "face": 5.82
+     },
+     {
+      "at": [
+       2994.4,
+       -3806.4
+      ],
+      "top": 2.82,
+      "h": 52.82,
+      "size": [
+       2,
+       0.43
+      ],
+      "face": 5.82
+     },
+     {
+      "at": [
+       2994.4,
+       -3806.6
+      ],
+      "top": 2.83,
+      "h": 52.83,
+      "size": [
+       2,
+       0.43
+      ],
+      "face": 5.83
+     },
+     {
+      "at": [
+       2994.4,
+       -3806.9
+      ],
+      "top": 2.83,
+      "h": 52.83,
+      "size": [
+       2,
+       0.43
+      ],
+      "face": 5.83
+     },
+     {
+      "at": [
+       2994.4,
+       -3807.2
+      ],
+      "top": 2.83,
+      "h": 52.83,
+      "size": [
+       2,
+       0.43
+      ],
+      "face": 5.83
+     },
+     {
+      "at": [
+       2994.4,
+       -3807.5
+      ],
+      "top": 2.83,
+      "h": 52.83,
+      "size": [
+       2,
+       0.43
+      ],
+      "face": 5.83
+     },
+     {
+      "at": [
+       2994.4,
+       -3807.8
+      ],
+      "top": 2.83,
+      "h": 52.83,
+      "size": [
+       2,
+       0.43
+      ],
+      "face": 5.83
+     },
+     {
+      "at": [
+       2994.4,
+       -3808.1
+      ],
+      "top": 2.84,
+      "h": 52.84,
+      "size": [
+       2,
+       0.43
+      ],
+      "face": 5.84
+     },
+     {
+      "at": [
+       2994.4,
+       -3808.4
+      ],
+      "top": 2.84,
+      "h": 52.84,
+      "size": [
+       2,
+       0.43
+      ],
+      "face": 5.84
+     },
+     {
+      "at": [
+       2994.4,
+       -3808.7
+      ],
+      "top": 2.84,
+      "h": 52.84,
+      "size": [
+       2,
+       0.43
+      ],
+      "face": 5.84
+     },
+     {
+      "at": [
+       2994.4,
+       -3809
+      ],
+      "top": 2.84,
+      "h": 52.84,
+      "size": [
+       2,
+       0.43
+      ],
+      "face": 5.84
+     },
+     {
+      "at": [
+       2994.4,
+       -3809.3
+      ],
+      "top": 2.84,
+      "h": 52.84,
+      "size": [
+       2,
+       0.43
+      ],
+      "face": 5.84
+     },
+     {
+      "at": [
+       2994.4,
+       -3809.6
+      ],
+      "top": 2.85,
+      "h": 52.85,
+      "size": [
+       2,
+       0.43
+      ],
+      "face": 5.85
+     },
+     {
+      "at": [
+       2994.4,
+       -3809.9
+      ],
+      "top": 2.85,
+      "h": 52.85,
+      "size": [
+       2,
+       0.43
+      ],
+      "face": 5.85
+     }
+    ],
     "rows": [
      {
       "at": [
@@ -29250,6 +35502,17 @@
       "rise": 3.99,
       "stair": true,
       "front": {
+       "from": "first step",
+       "top": true,
+       "down": true,
+       "reached": [
+        3022,
+        6.79,
+        -3797.88
+       ],
+       "end": null
+      },
+      "frontRun": {
        "from": "first step",
        "top": true,
        "down": true,
@@ -29618,6 +35881,17 @@
        ],
        "end": null
       },
+      "frontRun": {
+       "from": "first step",
+       "top": false,
+       "down": true,
+       "reached": [
+        3019,
+        4.19,
+        -3821.35
+       ],
+       "end": null
+      },
       "ways": [
        {
         "way": "behind",
@@ -29828,6 +36102,17 @@
       "rise": 2.61,
       "stair": true,
       "front": {
+       "from": "foot",
+       "top": true,
+       "down": true,
+       "reached": [
+        3019,
+        7,
+        -3806.54
+       ],
+       "end": null
+      },
+      "frontRun": {
        "from": "foot",
        "top": true,
        "down": true,
@@ -30058,6 +36343,17 @@
        ],
        "end": null
       },
+      "frontRun": {
+       "from": "foot",
+       "top": true,
+       "down": true,
+       "reached": [
+        2992,
+        2.6,
+        -3785.78
+       ],
+       "end": null
+      },
       "ways": [
        {
         "way": "behind",
@@ -30260,6 +36556,17 @@
        ],
        "end": null
       },
+      "frontRun": {
+       "from": "first step",
+       "top": true,
+       "down": true,
+       "reached": [
+        2978,
+        2.63,
+        -3825.65
+       ],
+       "end": null
+      },
       "ways": [
        {
         "way": "behind",
@@ -30429,22 +36736,27 @@
    },
    {
     "id": "bl_oren",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "bl_mags",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "bl_pump",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "bl_cradles",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "bl_gardens",
+    "loose": [],
     "rows": [
      {
       "at": [
@@ -30465,6 +36777,17 @@
        ],
        "end": null
       },
+      "frontRun": {
+       "from": "foot",
+       "top": true,
+       "down": true,
+       "reached": [
+        2978.75,
+        6.32,
+        -4606.76
+       ],
+       "end": null
+      },
       "ways": [
        {
         "way": "behind",
@@ -30657,6 +36980,9 @@
       "rise": 1.26,
       "stair": true,
       "front": {
+       "skip": "no clear foot or first step"
+      },
+      "frontRun": {
        "skip": "no clear foot or first step"
       },
       "ways": [
@@ -30861,6 +37187,17 @@
        ],
        "end": null
       },
+      "frontRun": {
+       "from": "foot",
+       "top": true,
+       "down": true,
+       "reached": [
+        2978.75,
+        6.32,
+        -4584.24
+       ],
+       "end": null
+      },
       "ways": [
        {
         "way": "behind",
@@ -31055,6 +37392,9 @@
       "front": {
        "skip": "no clear foot or first step"
       },
+      "frontRun": {
+       "skip": "no clear foot or first step"
+      },
       "ways": [
        {
         "way": "behind",
@@ -31247,6 +37587,17 @@
       "rise": 1.26,
       "stair": true,
       "front": {
+       "from": "foot",
+       "top": true,
+       "down": true,
+       "reached": [
+        3007.75,
+        4.72,
+        -4606.76
+       ],
+       "end": null
+      },
+      "frontRun": {
        "from": "foot",
        "top": true,
        "down": true,
@@ -31451,6 +37802,9 @@
       "front": {
        "skip": "no clear foot or first step"
       },
+      "frontRun": {
+       "skip": "no clear foot or first step"
+      },
       "ways": [
        {
         "way": "behind",
@@ -31643,6 +37997,17 @@
       "rise": 1.26,
       "stair": true,
       "front": {
+       "from": "foot",
+       "top": true,
+       "down": true,
+       "reached": [
+        3007.75,
+        4.72,
+        -4584.24
+       ],
+       "end": null
+      },
+      "frontRun": {
        "from": "foot",
        "top": true,
        "down": true,
@@ -31847,6 +38212,9 @@
       "front": {
        "skip": "no clear foot or first step"
       },
+      "frontRun": {
+       "skip": "no clear foot or first step"
+      },
       "ways": [
        {
         "way": "behind",
@@ -32039,6 +38407,17 @@
       "rise": 1.26,
       "stair": true,
       "front": {
+       "from": "foot",
+       "top": true,
+       "down": true,
+       "reached": [
+        3035.25,
+        3.12,
+        -4606.76
+       ],
+       "end": null
+      },
+      "frontRun": {
        "from": "foot",
        "top": true,
        "down": true,
@@ -32243,6 +38622,9 @@
       "front": {
        "skip": "no clear foot or first step"
       },
+      "frontRun": {
+       "skip": "no clear foot or first step"
+      },
       "ways": [
        {
         "way": "behind",
@@ -32445,6 +38827,17 @@
        ],
        "end": null
       },
+      "frontRun": {
+       "from": "foot",
+       "top": true,
+       "down": true,
+       "reached": [
+        3035.25,
+        3.12,
+        -4584.24
+       ],
+       "end": null
+      },
       "ways": [
        {
         "way": "behind",
@@ -32637,6 +39030,9 @@
       "rise": 1.26,
       "stair": true,
       "front": {
+       "skip": "no clear foot or first step"
+      },
+      "frontRun": {
        "skip": "no clear foot or first step"
       },
       "ways": [
@@ -32831,6 +39227,17 @@
       "rise": 1.6,
       "stair": true,
       "front": {
+       "from": "foot",
+       "top": true,
+       "down": true,
+       "reached": [
+        2965.32,
+        6.4,
+        -4610.5
+       ],
+       "end": null
+      },
+      "frontRun": {
        "from": "foot",
        "top": true,
        "down": true,
@@ -33025,6 +39432,17 @@
        ],
        "end": null
       },
+      "frontRun": {
+       "from": "foot",
+       "top": true,
+       "down": true,
+       "reached": [
+        2965.32,
+        6.4,
+        -4581
+       ],
+       "end": null
+      },
       "ways": [
        {
         "way": "behind",
@@ -33209,6 +39627,17 @@
        ],
        "end": null
       },
+      "frontRun": {
+       "from": "foot",
+       "top": true,
+       "down": true,
+       "reached": [
+        2995.82,
+        4.8,
+        -4610.5
+       ],
+       "end": null
+      },
       "ways": [
        {
         "way": "behind",
@@ -33383,6 +39812,17 @@
       "rise": 1.6,
       "stair": true,
       "front": {
+       "from": "foot",
+       "top": true,
+       "down": true,
+       "reached": [
+        2995.82,
+        4.8,
+        -4581
+       ],
+       "end": null
+      },
+      "frontRun": {
        "from": "foot",
        "top": true,
        "down": true,
@@ -33562,46 +40002,97 @@
    },
    {
     "id": "bl_tunnel",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "bl_kiln",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "bl_house",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "p68",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "p68_tavern",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "p68_library",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "p68_lock",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "p68_embassy",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "p68_hq",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "dome209in",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "otrbar",
+    "loose": [
+     {
+      "at": [
+       8994.3,
+       -2.8
+      ],
+      "top": 0.45,
+      "h": 50.45,
+      "size": [
+       1.8,
+       0.66
+      ],
+      "face": 0.45
+     },
+     {
+      "at": [
+       8994.3,
+       -2.4
+      ],
+      "top": 0.3,
+      "h": 50.3,
+      "size": [
+       1.8,
+       0.66
+      ],
+      "face": 0.3
+     },
+     {
+      "at": [
+       8994.3,
+       -1.9
+      ],
+      "top": 0.15,
+      "h": 50.15,
+      "size": [
+       1.8,
+       0.66
+      ],
+      "face": 0.15
+     }
+    ],
     "rows": [
      {
       "at": [
@@ -33612,6 +40103,17 @@
       "rise": 0.9,
       "stair": true,
       "front": {
+       "from": "foot",
+       "top": true,
+       "down": true,
+       "reached": [
+        9003.8,
+        0.9,
+        -2.6
+       ],
+       "end": null
+      },
+      "frontRun": {
        "from": "foot",
        "top": true,
        "down": true,
@@ -33767,14 +40269,136 @@
    },
    {
     "id": "otrhotel",
-    "flights": []
+    "flights": [],
+    "loose": [
+     {
+      "at": [
+       9406.4,
+       -2.6
+      ],
+      "top": 0.68,
+      "h": 50.67,
+      "size": [
+       1.6,
+       0.69
+      ],
+      "face": 0.68
+     },
+     {
+      "at": [
+       9406.4,
+       -2.1
+      ],
+      "top": 0.45,
+      "h": 50.45,
+      "size": [
+       1.6,
+       0.69
+      ],
+      "face": 0.45
+     },
+     {
+      "at": [
+       9406.4,
+       -1.7
+      ],
+      "top": 0.23,
+      "h": 50.23,
+      "size": [
+       1.6,
+       0.69
+      ],
+      "face": 0.23
+     },
+     {
+      "at": [
+       9395.2,
+       1.4
+      ],
+      "top": 0.68,
+      "h": 50.67,
+      "size": [
+       0.69,
+       1.6
+      ],
+      "face": 0.68
+     },
+     {
+      "at": [
+       9395.7,
+       1.4
+      ],
+      "top": 0.45,
+      "h": 50.45,
+      "size": [
+       0.69,
+       1.6
+      ],
+      "face": 0.45
+     },
+     {
+      "at": [
+       9396.1,
+       1.4
+      ],
+      "top": 0.23,
+      "h": 50.23,
+      "size": [
+       0.69,
+       1.6
+      ],
+      "face": 0.23
+     }
+    ]
    },
    {
     "id": "celtemple",
-    "flights": []
+    "flights": [],
+    "loose": [
+     {
+      "at": [
+       9592.4,
+       -4.6
+      ],
+      "top": 0.2,
+      "h": 50.2,
+      "size": [
+       0.68,
+       2
+      ],
+      "face": 0.2
+     },
+     {
+      "at": [
+       9592,
+       -4.6
+      ],
+      "top": 0.4,
+      "h": 50.4,
+      "size": [
+       0.68,
+       2
+      ],
+      "face": 0.4
+     },
+     {
+      "at": [
+       9591.5,
+       -4.6
+      ],
+      "top": 0.6,
+      "h": 50.6,
+      "size": [
+       0.68,
+       2
+      ],
+      "face": 6.6
+     }
+    ]
    },
    {
     "id": "wm_landing",
+    "loose": [],
     "rows": [
      {
       "at": [
@@ -33785,6 +40409,9 @@
       "rise": 2.73,
       "stair": true,
       "front": {
+       "skip": "no clear foot or first step"
+      },
+      "frontRun": {
        "skip": "no clear foot or first step"
       },
       "ways": [
@@ -34004,22 +40631,27 @@
    },
    {
     "id": "wm_gallery",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "wm_blow",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "kc_tunnel",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "kc_pump",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "kc_goats",
+    "loose": [],
     "rows": [
      {
       "at": [
@@ -34030,6 +40662,9 @@
       "rise": 2.2,
       "stair": true,
       "front": {
+       "skip": "no clear foot or first step"
+      },
+      "frontRun": {
        "skip": "no clear foot or first step"
       },
       "ways": [
@@ -34315,10 +40950,975 @@
    },
    {
     "id": "kc_mill",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "isle_otringal",
+    "loose": [
+     {
+      "at": [
+       1918.5,
+       1844.5
+      ],
+      "top": 5.15,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.5
+      ],
+      "face": 0.61
+     },
+     {
+      "at": [
+       1918.9,
+       1844.5
+      ],
+      "top": 5.07,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.5
+      ],
+      "face": 1.12
+     },
+     {
+      "at": [
+       1919.4,
+       1844.5
+      ],
+      "top": 5,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.5
+      ],
+      "face": 2.39
+     },
+     {
+      "at": [
+       1919.8,
+       1844.5
+      ],
+      "top": 4.95,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.5
+      ],
+      "face": 3.51
+     },
+     {
+      "at": [
+       1920.2,
+       1844.4
+      ],
+      "top": 4.89,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.5
+      ],
+      "face": 4.61
+     },
+     {
+      "at": [
+       1920.6,
+       1844.4
+      ],
+      "top": 4.83,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.5
+      ],
+      "face": 6
+     },
+     {
+      "at": [
+       1921,
+       1844.4
+      ],
+      "top": 4.77,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.5
+      ],
+      "face": 8.03
+     },
+     {
+      "at": [
+       1921.5,
+       1844.4
+      ],
+      "top": 4.71,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.5
+      ],
+      "face": 10.07
+     },
+     {
+      "at": [
+       1921.9,
+       1844.3
+      ],
+      "top": 4.65,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.5
+      ],
+      "face": 12.1
+     },
+     {
+      "at": [
+       1922.3,
+       1844.3
+      ],
+      "top": 4.6,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.5
+      ],
+      "face": 13.6
+     },
+     {
+      "at": [
+       1922.7,
+       1844.3
+      ],
+      "top": 4.54,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.5
+      ],
+      "face": 13.54
+     },
+     {
+      "at": [
+       1923.1,
+       1844.3
+      ],
+      "top": 4.48,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.5
+      ],
+      "face": 13.48
+     },
+     {
+      "at": [
+       1923.6,
+       1844.2
+      ],
+      "top": 4.42,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.5
+      ],
+      "face": 13.42
+     },
+     {
+      "at": [
+       1924,
+       1844.2
+      ],
+      "top": 4.36,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.5
+      ],
+      "face": 13.36
+     },
+     {
+      "at": [
+       1924.4,
+       1844.2
+      ],
+      "top": 4.3,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.5
+      ],
+      "face": 13.3
+     },
+     {
+      "at": [
+       1924.8,
+       1844.2
+      ],
+      "top": 4.24,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.5
+      ],
+      "face": 13.24
+     },
+     {
+      "at": [
+       1925.2,
+       1844.1
+      ],
+      "top": 4.19,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.5
+      ],
+      "face": 13.19
+     },
+     {
+      "at": [
+       1925.7,
+       1844.1
+      ],
+      "top": 4.13,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.5
+      ],
+      "face": 13.13
+     },
+     {
+      "at": [
+       1926.1,
+       1844.1
+      ],
+      "top": 4.04,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.5
+      ],
+      "face": 13.04
+     },
+     {
+      "at": [
+       1878.4,
+       1851.5
+      ],
+      "top": 5.38,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 1.54
+     },
+     {
+      "at": [
+       1878,
+       1851.5
+      ],
+      "top": 5.16,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 1.38
+     },
+     {
+      "at": [
+       1877.6,
+       1851.5
+      ],
+      "top": 4.97,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 1.45
+     },
+     {
+      "at": [
+       1877.2,
+       1851.5
+      ],
+      "top": 4.91,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 1.82
+     },
+     {
+      "at": [
+       1876.7,
+       1851.5
+      ],
+      "top": 4.86,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 2.3
+     },
+     {
+      "at": [
+       1876.3,
+       1851.6
+      ],
+      "top": 4.81,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 2.83
+     },
+     {
+      "at": [
+       1875.9,
+       1851.6
+      ],
+      "top": 4.76,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 3.42
+     },
+     {
+      "at": [
+       1875.5,
+       1851.6
+      ],
+      "top": 4.7,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 4.11
+     },
+     {
+      "at": [
+       1875.1,
+       1851.6
+      ],
+      "top": 4.65,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 4.66
+     },
+     {
+      "at": [
+       1874.7,
+       1851.6
+      ],
+      "top": 4.6,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 4.89
+     },
+     {
+      "at": [
+       1874.3,
+       1851.7
+      ],
+      "top": 4.55,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 5.05
+     },
+     {
+      "at": [
+       1873.9,
+       1851.7
+      ],
+      "top": 4.5,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 5
+     },
+     {
+      "at": [
+       1873.4,
+       1851.7
+      ],
+      "top": 4.44,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 4.94
+     },
+     {
+      "at": [
+       1873,
+       1851.7
+      ],
+      "top": 4.39,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 6.71
+     },
+     {
+      "at": [
+       1872.6,
+       1851.7
+      ],
+      "top": 4.34,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 8.61
+     },
+     {
+      "at": [
+       1872.2,
+       1851.8
+      ],
+      "top": 4.29,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 10.5
+     },
+     {
+      "at": [
+       1871.8,
+       1851.8
+      ],
+      "top": 4.23,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 12.4
+     },
+     {
+      "at": [
+       1871.4,
+       1851.8
+      ],
+      "top": 4.18,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 13.18
+     },
+     {
+      "at": [
+       1871,
+       1851.8
+      ],
+      "top": 4.13,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 13.13
+     },
+     {
+      "at": [
+       1870.6,
+       1851.8
+      ],
+      "top": 4.08,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 13.08
+     },
+     {
+      "at": [
+       1870.1,
+       1851.9
+      ],
+      "top": 4.02,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 13.02
+     },
+     {
+      "at": [
+       1869.7,
+       1851.9
+      ],
+      "top": 3.97,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 12.97
+     },
+     {
+      "at": [
+       1869.3,
+       1851.9
+      ],
+      "top": 3.92,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 12.92
+     },
+     {
+      "at": [
+       1868.9,
+       1851.9
+      ],
+      "top": 3.84,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 12.84
+     },
+     {
+      "at": [
+       1855.6,
+       1856.3
+      ],
+      "top": 2.66,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 1.75
+     },
+     {
+      "at": [
+       1856,
+       1856.3
+      ],
+      "top": 2.7,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 2.08
+     },
+     {
+      "at": [
+       1856.4,
+       1856.3
+      ],
+      "top": 2.74,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 2.33
+     },
+     {
+      "at": [
+       1856.9,
+       1856.3
+      ],
+      "top": 2.78,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 2.39
+     },
+     {
+      "at": [
+       1857.3,
+       1856.4
+      ],
+      "top": 2.82,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 2.48
+     },
+     {
+      "at": [
+       1857.7,
+       1856.4
+      ],
+      "top": 2.86,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 3.02
+     },
+     {
+      "at": [
+       1858.1,
+       1856.4
+      ],
+      "top": 2.9,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 3.4
+     },
+     {
+      "at": [
+       1858.5,
+       1856.4
+      ],
+      "top": 2.94,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 3.44
+     },
+     {
+      "at": [
+       1858.9,
+       1856.4
+      ],
+      "top": 2.98,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 3.48
+     },
+     {
+      "at": [
+       1859.3,
+       1856.4
+      ],
+      "top": 3.02,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 3.52
+     },
+     {
+      "at": [
+       1859.8,
+       1856.5
+      ],
+      "top": 3.06,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 4.26
+     },
+     {
+      "at": [
+       1860.2,
+       1856.5
+      ],
+      "top": 3.1,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 6.42
+     },
+     {
+      "at": [
+       1860.6,
+       1856.5
+      ],
+      "top": 3.14,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 8.59
+     },
+     {
+      "at": [
+       1861,
+       1856.5
+      ],
+      "top": 3.18,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 9.09
+     },
+     {
+      "at": [
+       1861.4,
+       1856.4
+      ],
+      "top": 3.22,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 7.56
+     },
+     {
+      "at": [
+       1861.7,
+       1856.1
+      ],
+      "top": 3.26,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 6.46
+     },
+     {
+      "at": [
+       1862,
+       1855.9
+      ],
+      "top": 3.3,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 6.97
+     },
+     {
+      "at": [
+       1862.4,
+       1855.7
+      ],
+      "top": 3.34,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 7.48
+     },
+     {
+      "at": [
+       1862.7,
+       1855.4
+      ],
+      "top": 3.38,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 7.99
+     },
+     {
+      "at": [
+       1863,
+       1855.2
+      ],
+      "top": 3.42,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 8.51
+     },
+     {
+      "at": [
+       1863.4,
+       1855
+      ],
+      "top": 3.46,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 9.02
+     },
+     {
+      "at": [
+       1863.7,
+       1854.7
+      ],
+      "top": 3.5,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 9.53
+     },
+     {
+      "at": [
+       1864,
+       1854.5
+      ],
+      "top": 3.54,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 10.04
+     },
+     {
+      "at": [
+       1864.4,
+       1854.2
+      ],
+      "top": 3.58,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 10.55
+     },
+     {
+      "at": [
+       1864.7,
+       1854
+      ],
+      "top": 3.62,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 11.06
+     },
+     {
+      "at": [
+       1865,
+       1853.8
+      ],
+      "top": 3.66,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 12.21
+     },
+     {
+      "at": [
+       1865.4,
+       1853.5
+      ],
+      "top": 3.7,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 12.7
+     },
+     {
+      "at": [
+       1865.7,
+       1853.3
+      ],
+      "top": 3.74,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 12.74
+     },
+     {
+      "at": [
+       1866,
+       1853.1
+      ],
+      "top": 3.78,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 12.45
+     },
+     {
+      "at": [
+       1866.4,
+       1852.8
+      ],
+      "top": 3.84,
+      "h": 0.4,
+      "size": [
+       1.2,
+       0.49
+      ],
+      "face": 12.65
+     },
+     {
+      "at": [
+       1861.2,
+       1856.5
+      ],
+      "top": 3.2,
+      "h": 0.4,
+      "size": [
+       1.3,
+       1.3
+      ],
+      "face": 9.16
+     }
+    ],
     "rows": [
      {
       "at": [
@@ -34329,6 +41929,17 @@
       "rise": 5.15,
       "stair": true,
       "front": {
+       "from": "foot",
+       "top": false,
+       "down": true,
+       "reached": [
+        1893.08,
+        17.63,
+        1773.95
+       ],
+       "end": null
+      },
+      "frontRun": {
        "from": "foot",
        "top": false,
        "down": true,
@@ -34751,6 +42362,9 @@
        ],
        "end": "state:dialog/isle_otringal"
       },
+      "frontRun": {
+       "err": "behaviour"
+      },
       "ways": [
        {
         "way": "behind",
@@ -35010,6 +42624,7 @@
    },
    {
     "id": "isle_knartas",
+    "loose": [],
     "rows": [
      {
       "at": [
@@ -35020,6 +42635,17 @@
       "rise": 1.4,
       "stair": true,
       "front": {
+       "from": "foot",
+       "top": true,
+       "down": true,
+       "reached": [
+        2204.58,
+        4.93,
+        1782.92
+       ],
+       "end": null
+      },
+      "frontRun": {
        "from": "foot",
        "top": true,
        "down": true,
@@ -35281,6 +42907,17 @@
        ],
        "end": null
       },
+      "frontRun": {
+       "from": "first step",
+       "top": true,
+       "down": false,
+       "reached": [
+        2203.17,
+        5.16,
+        1782.65
+       ],
+       "end": null
+      },
       "ways": [
        {
         "way": "behind",
@@ -35476,6 +43113,21 @@
    },
    {
     "id": "isle_mosquibee",
+    "loose": [
+     {
+      "at": [
+       2551.5,
+       1827.1
+      ],
+      "top": 11.02,
+      "h": 61.02,
+      "size": [
+       1.2,
+       0.33
+      ],
+      "face": 3.88
+     }
+    ],
     "rows": [
      {
       "at": [
@@ -35495,6 +43147,9 @@
         1821.8
        ],
        "end": "state:dialog/isle_mosquibee"
+      },
+      "frontRun": {
+       "err": "behaviour"
       },
       "ways": [
        {
@@ -36092,14 +43747,17 @@
    },
    {
     "id": "isle_celebration",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "isle_undergas",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "isle_platform",
+    "loose": [],
     "rows": [
      {
       "at": [
@@ -36110,6 +43768,17 @@
       "rise": 0.98,
       "stair": false,
       "front": {
+       "from": "foot",
+       "top": false,
+       "down": true,
+       "reached": [
+        3853,
+        3.18,
+        1826.11
+       ],
+       "end": null
+      },
+      "frontRun": {
        "from": "foot",
        "top": false,
        "down": true,
@@ -36307,6 +43976,7 @@
    },
    {
     "id": "isle_liftdock",
+    "loose": [],
     "rows": [
      {
       "at": [
@@ -36317,6 +43987,17 @@
       "rise": 1.26,
       "stair": true,
       "front": {
+       "from": "foot",
+       "top": true,
+       "down": true,
+       "reached": [
+        4203.8,
+        6.74,
+        1808.27
+       ],
+       "end": null
+      },
+      "frontRun": {
        "from": "foot",
        "top": true,
        "down": true,
@@ -36529,6 +44210,17 @@
        ],
        "end": null
       },
+      "frontRun": {
+       "from": "first step",
+       "top": true,
+       "down": true,
+       "reached": [
+        4213.43,
+        6.74,
+        1807.37
+       ],
+       "end": null
+      },
       "ways": [
        {
         "way": "behind",
@@ -36716,11 +44408,13 @@
    },
    {
     "id": "isle_orchard",
-    "flights": []
+    "flights": [],
+    "loose": []
    },
    {
     "id": "isle_oldwatch",
-    "flights": []
+    "flights": [],
+    "loose": []
    }
   ]
  }
