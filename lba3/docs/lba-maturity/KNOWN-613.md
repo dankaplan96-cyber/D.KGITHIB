@@ -20,6 +20,14 @@ on a 4-core machine shared with another worker's browser (load 4.5-5.5). Logs: `
 - **5 `under-bar` Tolli line.** Baseline 14 PASS, 1 FAIL: Tolli walked 10.8 m, talked, no enemies, but no line matched `/note from his cell/`. Next: print the lines he gave (`l5`). Candidates: `deeplife.js` talkFirst `_dpN` parity (first talk is `dp_tolli_home_helped` with `c3_veskHelped`), `quietchannel.js` talkFirst taking `dp_tolli` when `dx_qc_open`, or the remark path.
 - **9 `containers` counts.** Not run. Lead: PLACE-325 `goodsSpots` drops a giver that has no wall or group, so fewer containers than `DESERT_AT` (8). Next: list the missing ids, run with `QUERY=place325=old`, check `where.skipped`.
 
+## Done by the coordinator after the worker stopped
+
+| # | Suite, check | Cause | Fix | Switch | After |
+|---|---|---|---|---|---|
+| A4 | `campaign-thread` A4, the wrong (upper) cock | Test. Failing at v234 too. The test stopped 0.5 m short of the wheel, just before the alcove's line (`pumpline.js` update: `h.pos.x > U.alcoveX + 0.2`); the alcove's thought ("a valve on each old pipe") opened on the very frame of E and took the press, and a single 3.4 s step could not finish the walk. A player who presses at that exact frame sees the thought; the next E turns the wheel. | The test steps up to the wheel first (the thought is read), then presses, and steps the walk in 0.1 s steps | none (test) | A 13 PASS (2 resource 404s were voice packs swapped by a mid-run merge; every pack the manifest names exists) |
+| 3 | `hamalayi-life` roundM (Tenpa) | Game. `hamlife.js` track(): a round's `goto` had no `near`, so a stop he could not reach (0.58 m off, a piece of the room) held the round for good. | ROUNDNEAR-613: `near: 0.5` on the round's gotos; a stop not reached after 1.2 s without progress is passed | `?roundnear613=old` | 20/20 PASS |
+| 5 | `under-bar` Tolli's note | Test, twice. Since TESTER-FIXES (P116) his one line of three short sentences goes over his head (walkers.js Remarks), and the suite read only the box. Since U-5 The Quiet Channel (d12dd47c) his first home talk can be Matto's shift line. | The suite reads remark text as well as the box, and talks again after the Quiet Channel's line | none (test) | 17/17 PASS |
+
 ## Not started
 
 6 title-music D, 7 second-shift J3/J4 (baseline interrupted at 12 checks, no FAIL so far), 8 cave-stair kerb, 10 zeelich-life Bzizz/CLUTTER-613, 11 Otringal wedge (only `otrplank613.js` read: the yard plank a=[1918.3, 1844.55]; the rail brick starts 0.3 m before the land falls away).
