@@ -30,6 +30,13 @@ import { VC } from './kit.js';
 import { kitSlot613 } from './zfight613.js';   // (ZFIGHT-613: a kit piece's faces apart where two were in one plane; ?zfight613=old)
 import { D139, DRESS139_REGIONS, DRESS139_KITS, key139 } from './dress139.js';   // (DRESS-139: ORDER-139's set dressing, a kit a region; `?dress139=old`)
 import { N142, NATURE142_KIT, NATURE142_URL, KEY142 } from './nature142.js';   // (NATURE-142: ORDER-142's nature props, one kit; `?nature142=old`)
+import { makeKit } from './kitpack.js';
+
+// MAGIC-2 (MAGIC-613 proposal 2, toys613.js): ORDER-147's toys for the magic ball, fetched with the four busy hubs.
+// `?magic613b=old`: never fetched, nothing placed (the game as it was)
+export const MAGIC2 = typeof location === 'undefined' || !/[?&]magic613b=old\b/.test(location.search);
+export const KEY147 = '147';
+const KIT147_URL = 'assets/poly/kit147.json', KIT147 = makeKit(KIT147_URL, 'kit147');
 
 const off = (n) => typeof location !== 'undefined' && new RegExp(`[?&]props(${n}|613)=old\\b`).test(location.search);
 export const P130 = !off(130);
@@ -49,6 +56,7 @@ const KITS = {
 };
 for (const r of DRESS139_REGIONS) KITS[key139(r)] = { on: D139, load: (u) => DRESS139_KITS[r].load(u), geo: (name, kind) => DRESS139_KITS[r].geometry(name, kind), url: `assets/poly/dress139_${r}.json` };
 KITS[KEY142] = { on: N142, load: (u) => NATURE142_KIT.load(u), geo: (name, kind) => NATURE142_KIT.geometry(name, kind), url: NATURE142_URL };
+KITS[KEY147] = { on: MAGIC2, load: (u) => KIT147.load(u), geo: (name, kind) => KIT147.geometry(name, kind), url: KIT147_URL };
 const DATA = {};   // n → the export, once loaded
 // what was placed: { new: { 'n:name': count }, old: { 'n:name': count } } (old: ON but the kit was not there yet)
 export const STATS613 = { new: {}, old: {}, loads: [] };
@@ -68,10 +76,10 @@ export function load613(n) {
 // the kits an area's builders draw from (regions.js groups; 'citadel' for the startup build)
 export function kitsFor613(gid) {
   if (!gid) return [];
-  if (gid === 'citadel') return [135, key139('citadel')];
-  if (gid === 'desert') return [130, 135, key139('desert'), KEY142];
-  if (gid === 'hamalayi') return [131, 135, key139('hamalayi'), KEY142];
-  if (gid === 'zeelich') return [132, 133, 135, key139('zeelich'), KEY142];
+  if (gid === 'citadel') return [135, key139('citadel'), KEY147];   // (KEY147: MAGIC-2's toys, in the four busy hubs)
+  if (gid === 'desert') return [130, 135, key139('desert'), KEY142, KEY147];
+  if (gid === 'hamalayi') return [131, 135, key139('hamalayi'), KEY142, KEY147];
+  if (gid === 'zeelich') return [132, 133, 135, key139('zeelich'), KEY142, KEY147];
   if (gid.startsWith('isle_')) return [132, 133, 135, key139('isles'), KEY142];
   if (gid === 'ballastra' || gid.startsWith('bl_')) return [133, key139('ballastra')];
   return [135];   // (an interior's shop sign, a room's fingerpost: the kit is Citadel's, already here)
