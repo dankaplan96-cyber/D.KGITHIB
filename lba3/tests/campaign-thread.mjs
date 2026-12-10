@@ -159,7 +159,7 @@ if (!ONLY || ONLY === 'B') {
   is('B0 the save: chapter 3, landed with the strip: the thread on, the lift stuck half way, no marker for the works', await ev(() => {
     const f = game.flags, LT = game.story.cur.lift, L = LT.L;
     return [f.chapterKey, !!f.ct_strip, LT.on, LT.open, +(L.deckY - L.half).toFixed(2), game.story.cur.markers().length, document.querySelector('#objective').textContent];
-  }), (v) => v[0] === 'zeelich' && v[1] && v[2] && v[3] && v[4] === 0 && v[5] === 0 && /Irsa/.test(v[6]));
+  }), (v) => v[0] === 'zeelich' && v[1] && v[2] && v[3] && v[4] === 0 && v[5] === 1 && /Irsa/.test(v[6]));   // (OBJ-HEAD-613 O2: one star, on Brel, the person to ask; none on the works)
   await shot('B0-landing');
   is('B1 Brel at the bridge gives the way; the lift seen from the lane; Kell will not let go of the brake', await ev(() => {
     const L = game.story.cur.lift.L, f = game.flags;
