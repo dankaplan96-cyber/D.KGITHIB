@@ -67,6 +67,7 @@ import { EB as ESMER_EB, buildEsmerBase } from './esmer202.js';   // (ESMERBASE-
 import { buildBallastra, buildBallastraSteps } from './ballastra/harbor.js';   // (EXPANSION W-1: Float Harbor, Ballastra)
 import { buildArches, buildArchesSteps } from './ballastra/arches.js';   // (EXPANSION W-2: the Arch District, Ballastra)
 import { buildGardens, buildGardensSteps } from './ballastra/gardens.js';
+import { notch613 } from './notch613.js';   // (NOTCH-613: the slots judged to hold him, closed when the area is built)
 import { kits613For } from './props613.js';   // (PROPS-613: the Blender kits an area's builders draw from, fetched before it is built)
 import { buildP68, P68_AT, P68_ROOMS } from './principal68.js';   // (#68, ORDER-89, ?principal68=1: Principal Island's blockout; registered always, so a save on it loads)   // (EXPANSION W-3: the Water Gardens, Ballastra)
 
@@ -197,6 +198,7 @@ export class Regions {
     this.log = [];                // every build: { group, ms, why, phase, at }
     this.phase = 'startup';       // 'startup' until the title shows, then 'play'
     this.speed = 1;               // this computer's build time against the reference (the loading card's pace)
+    this.notch613 = notch613(physics, { citadel: 1 }).length;   // (NOTCH-613: Citadel's, built before this)
     this.active = null;
     const self = this;
     this.rooms = new Proxy(this.rooms_, {
@@ -296,6 +298,8 @@ export class Regions {
     { const cols = this.P.colliders.slice(G.c0 ?? 0); for (const [id, R] of Object.entries(rooms)) if (R?.group) R.rocksMasonry = rocksOutOfBuilt(R.group, { colliders: cols, area: id });
       // (BRIDGES: a deck of separate planks is walked as one floor, in every area: physics.js bridgeTreads)
       G.treads = this.P.bridgeTreads(cols).length;
+      // (NOTCH-613: the slots and corners judged to hold him, closed unseen: notch613.js)
+      G.notch613 = notch613(this.P, rooms).length;
       // (NOTCHES-275: sharp inner corners and slots narrower than him chamfered, unseen; LBA1's maze keeps its corridors;
       //  no chamfer by an exit: physics.js smoothNotches)
       const avoid = Object.values(rooms).flatMap((R) => R?.exits || []).map((e) => ({ x: e.x, z: e.z, r: e.r || 0.7 }));
@@ -309,6 +313,7 @@ export class Regions {
     }
     this.log.push({ group: gid, ms: G.ms, why, phase: this.phase, at: Math.round(t0), ...(G.stepsMs ? { steps: G.stepsMs.slice(), longest: Math.max(...G.stepsMs) } : {}) });
     this.onBuilt?.(gid, rooms, why);
+    G.notch613 += notch613(this.P, rooms, true).length;   // (NOTCH-613: those between set dressing the game's hook put)
     for (const id of Object.keys(rooms)) {
       const q = this.waits.get(id);
       if (q) { this.waits.delete(id); for (const fn of q) fn(rooms[id]); }

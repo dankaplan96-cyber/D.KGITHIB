@@ -26,6 +26,7 @@ import { sackPile, basket, hanging, goodsShelf, boxStack, shelfGoods } from './r
 import { rng } from '../engine/math.js';
 import { D73 } from './desert73.js';   // (DESERT-73, ?desert73=new)
 import { CLUTTER613 } from './clutter613.js';   // (CLUTTER-613 part 2: `?clutter613=old`)
+import { NOTCH613 } from './notch613.js';   // (NOTCH-613: a piece slid along its wall to close a slot narrower than him)
 const PORT_LUDO_DOORS = new Set(['kesh-house0', 'kesh-house4', 'house s40']);
 
 // ---------------------------------------------------------------- who is behind each door
@@ -387,6 +388,33 @@ function build(rid, scene, physics) {
     const q = drawn(c, name, p);
     return !q || !taken.some((t) => q.x1 > t.x0 - 0.12 && q.x0 < t.x1 + 0.12 && q.z1 > t.z0 - 0.12 && q.z0 < t.z1 + 0.12);
   };
+  // (NOTCH-613: the slots run in 0.2 m steps and keep 0.12 m between pieces, so a piece could stand 0.3-0.9 m from the
+  //  side wall, the piece or the pilaster (solid now: zhomes.js) beside it along its wall: a slot narrower than him that
+  //  held him (homes on Otringal and Knartas, 0-27°). Where that gap is under 0.9 m the piece slides along its wall to close it, if it stays
+  //  clear of everything taken; the door's and windows' clear zones are not pieces. No random number is drawn, so the
+  //  room is otherwise as it was. ?notch613=old)
+  const snug = (c, name, p, wall) => {
+    const ax = wall === 'back' || wall === 'near', lo = ax ? c.x - c.hx : c.z - c.hz, hi = ax ? c.x + c.hx : c.z + c.hz;
+    const b0 = ax ? c.z - c.hz : c.x - c.hx, b1 = ax ? c.z + c.hz : c.x + c.hx;
+    let gl = lo - ((ax ? LX : BZ) + 0.02), gh = ((ax ? RX : FZ) - 0.02) - hi;
+    [...taken, ...pil.map((q) => ({ ...q, pil: true }))].forEach((q, i) => {
+      if (i < taken0.length) return;
+      if ((ax ? q.z1 : q.x1) <= b0 || (ax ? q.z0 : q.x0) >= b1) return;
+      const e0 = ax ? q.x0 : q.z0, e1 = ax ? q.x1 : q.z1;
+      if (e1 <= lo + 0.01) gl = Math.min(gl, lo - e1); else if (e0 >= hi - 0.01) gh = Math.min(gh, e0 - hi);
+    });
+    for (const [g, s] of [[gl, -1], [gh, 1]].sort((a, b) => a[0] - b[0])) {
+      if (!(g > 0.05 && g < 0.9)) continue;
+      const d = { ...c }, sh = s * (g - 0.02);
+      if (ax) d.x += sh; else d.z += sh;
+      if (onPil(d) || byBed(d, name)) continue;
+      const q = drawn(d, name, p) || { x0: d.x - d.hx, x1: d.x + d.hx, z0: d.z - d.hz, z1: d.z + d.hz };
+      if (q.x0 < LX || q.x1 > RX || q.z0 < BZ || q.z1 > FZ) continue;
+      if (taken.some((t) => q.x1 > t.x0 + 0.005 && q.x0 < t.x1 - 0.005 && q.z1 > t.z0 + 0.005 && q.z0 < t.z1 - 0.005)) continue;
+      return d;
+    }
+    return c;
+  };
   // the planner: each piece of `order` in turn, against the first wall of its own that has room; put(name, p, got) draws
   // it. Returns the names placed, in order
   const plan = (order, rr, put) => {
@@ -407,6 +435,7 @@ function build(rid, scene, physics) {
         //  pilaster: it hung in the air 0.32 m off the wall, before the pilaster, in Ulla's home on Otringal; it is left out)
         if (!(CLUTTER613 && p.wall)) for (let i = 0; i < cand.length && !got; i++) { const c = offPil(cand[(s0 + i) % cand.length]); if (c && fits(c, name, p)) got = c; }
         if (!got) continue;
+        if (NOTCH613 && !p.extra && wall !== 'mid' && wall !== 'row') got = snug(got, name, p, wall);
         const dq = drawn(got, name, p) || { x0: got.x - got.hx, x1: got.x + got.hx, z0: got.z - got.hz, z1: got.z + got.hz };
         if (p.keeper) taken.push({ x0: dq.x0, x1: dq.x1, z0: BZ, z1: dq.z1 });   // (the keeper's place behind the counter)
         else taken.push(dq);

@@ -833,3 +833,15 @@ walked out of. Left open with the four above. Automated runtime only (SwiftShade
 Correction (same night): the four "PLACE-325" notches above were the full sweep's sampling (6000 of ~14,000/18,000
 samples, chosen evenly over a cell grid that differed by a few dozen cells between the two runs). Swept densely from
 each spot (`AT=x,z MAXR=5 SAVE=base-13`), with and without `place325=old`: **0 notches, 0 trapped at all four**. Closed.
+
+## 4i. NOTCH-613 (10.12): the known list outside bumaze judged
+
+Every open entry outside bumaze swept again on this build and judged; the real ones fixed (`src/game/notch613.js`, a
+few props moved flush; `?notch613=old`), the fixed and the stale ones (not found by a full sweep of their area) taken
+off the list: 143 → 93 entries. Table and results: docs/lba-maturity/NOTCH-613.md. Kept, with their reason:
+- condB (3753, 4.2): a flat 0° seam between two crates, not held (the walk-out frees him, 1.74 m).
+- isle_undergas (3252.54, 1746.9) and isle_platform (3926.33, 1803.35): flat seams between two sunk crates, the same
+  stop in both modes, out by an 8-way walk (STUCK-288).
+- isle_celebration (2893.51, 1809.32): found only on chapter 10's save (`SAVE=base-13`); not swept again.
+- bumaze (89): the maze's corridor stops, kept as designed (all under 25°; none of 25-60° held).
+Evidence: automated runtime only (SwiftShader).
