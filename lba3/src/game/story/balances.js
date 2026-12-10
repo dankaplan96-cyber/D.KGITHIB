@@ -362,10 +362,11 @@ const ODRA_WAY = [{ x: -5.2, z: -1.55 }, { x: -6.6, z: -1.12 }];
 // and 0.55 m over it is the back of that head, 0.36 m behind them, and set clear of the backrest it put them a quarter of
 // a metre in front of the seat, sitting on air) the thighs go on the seat with the knees at its front edge
 // REEDSEAT-613 (second-shift J3/J4, KNOWN-613): since BLPEOPLE-121 Wenna and Nan Odra are reed people, and the reed body's
-// "back" is no better a measure: measured as the scene seats her (her rig still in the talk), the rearmost point in that
-// band came out 0.61 m behind her (0.15 m when she is placed seated on a load), so she was set 0.47 m in front of the
-// chair, on the cradle's edge. The knees are the rig's own joints, the same in every state: the reed people sit as the
-// canal people do, the thighs on the seat, the knees at its front edge. ?reedseat613=old: as before
+// "back" is no sound measure either: measured in the live scene (the chair carried, her rig in the talk) its rearmost
+// point, a vertex on the hips, came out 0.61 m behind her (0.15 m when a load places her already seated; why the two
+// differ is not found, nothing is seen there), so she was set 0.47 m in front of the chair, on the cradle's edge. The
+// knees are the rig's own joints, the same in both: the reed people sit as the canal people do, the thighs on the seat,
+// the knees at its front edge. ?reedseat613=old: as before
 const REEDSEAT613 = typeof location === 'undefined' || !/[?&]reedseat613=old\b/.test(location.search);
 const BY_KNEES = new Set(REEDSEAT613 ? ['canal', 'reed'] : ['canal']);
 function seatOn(n, s, sp) {
