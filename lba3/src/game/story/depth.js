@@ -45,6 +45,7 @@ import { Wave5 } from './wave5.js';   // (WAVE5 H-12, H-13, H-14: story/wave5.js
 import { SWEEP318 } from '../../engine/sweep318.js';
 import { WEDGE613 } from '../wedge613.js';   // (WEDGE-613: the goats' ledges by the icefall)
 import { OTRPLANK, buildPlanks, runDist } from '../otrplank613.js';   // (OTRPLANK-613: Otringal's two crossings walked on a plank)
+const DRIFT_BROSK_OLD = typeof location !== 'undefined' && /[?&]driftbrosk=old\b/.test(location.search);   // (Vkurbs 10.12: the drift line names Brosk)
 
 // ---------------------------------------------------------------- ISL-1's layout (the room's frame: ihomes.js IH.frame)
 const GEM_ROOM = roomOf('knartas-28-29');
@@ -851,7 +852,14 @@ export class Depth extends ChapterBase {
       return true;
     }
     if (it.kind === 'dx_drift') {
-      if (!this.hasShovel()) { f.dx_gaze_drift = true; return say(['dx_drift_look']); }
+      // (Vkurbs, itch 10.12: "do we get a new shovel here, or the one from Knartas?": the line names Brosk, and the
+      // objective toast says it; `?driftbrosk=old`: the old line alone)
+      if (!this.hasShovel()) {
+        f.dx_gaze_drift = true;
+        if (DRIFT_BROSK_OLD) return say(['dx_drift_look']);
+        this.chain([['hero', 'dx_drift_look_b']], () => { g.hud.toast?.('c5_sub_shovel', null, 4200); g.save(false); });
+        return true;
+      }
       h.angle = Math.atan2(Z.x - h.pos.x, Z.z - h.pos.z);
       h.act('use', 1.0, () => {
         f.dx_gaze_dug = true; Z.digT = 0.9; g.audio.play('door');
