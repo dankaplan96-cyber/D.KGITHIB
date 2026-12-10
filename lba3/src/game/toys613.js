@@ -27,6 +27,7 @@ import { goodsSpots, regionKeep } from './containers.js';
 import { wallNear, isFace } from './place325.js';
 import { lifeClear } from './townlife.js';
 import { flatKeep } from './citadel-layout.js';
+import { pathDist } from './world.js';
 
 export { MAGIC2 };
 const HUBS = new Set(['citadel', 'zeelich', 'desert', 'hamalayi']);
@@ -48,7 +49,7 @@ const TOY = {
 // of every wall spot that passes the rules (candidates() below) and checked in a picture: against a house wall beside
 // the way people walk, never in it
 const PLAN = {
-  citadel: [['cans', -18.8, -1], ['pot', -3.5, 23.5], ['vane0', -25, 11.2], ['bell', 10.3, 28.8]],
+  citadel: [['cans', 9.6, -17], ['pot', -11.4, 26.4], ['vane0', -25, 11.2], ['bell', 10.3, 28.8]],
   zeelich: [['chimes', -6.3, -13.5], ['pot', 7.6, 8.6], ['cans', -10.5, 11], ['bell', 10, 16]],
   desert: [['vane1', 0, -11.7], ['pot', -11.9, 4.2], ['potRow', -2.4, 12.5], ['bell', 13, 10.6]],
   // (Lhar's eaves come down to 2.3 m: no bell post under them; the cockerel vane, 1.5 m, stands there)
@@ -118,16 +119,19 @@ export class Toys613 {
     else for (const h of W.houses || []) { if (!h.door) continue; const dx = h.door.x - h.x, dz = h.door.z - h.z, L = Math.hypot(dx, dz) || 1; doors.push({ id: h.id, x: h.door.x, z: h.door.z, nx: dx / L, nz: dz / L }); }
     const doorWay = (x, z, r) => doors.some((d) => { const dx = x - d.x, dz = z - d.z, al = dx * d.nx + dz * d.nz, ac = Math.abs(dx * d.nz - dz * d.nx);
       return (al > -1.6 && al < 3.2 && ac < 1.3 + r) || Math.hypot(dx, dz) < 2.0 + r; });
-    // what is kept clear: people (where they stand now and their places), story and room targets, signs, givers, crates
+    // what is kept clear: people (where they stand now and their places), story and room targets, signs, givers, crates;
+    // in Citadel also the trodden ways (world.js PATHS, 1.6 m from the line: the pot and the cans stood on two of them)
     const pts = [];
     for (const n of G.npcs || []) { if (n.pos) pts.push([n.pos.x, n.pos.z, 2.2]); if (Number.isFinite(n.def?.x)) pts.push([n.def.x, n.def.z, 2.2]); }
     for (const t of [...(G.story?.ballTargets?.() || []), ...(R?.ballTargets || [])]) if (Number.isFinite(t?.x)) pts.push([t.x, t.z, 2.5]);
     for (const v of R?.givers || []) if (Number.isFinite(v?.x)) pts.push([v.x, v.z, 1.8]);   // (a chest or barrel to search)
     { let sd = []; try { sd = G.story?.doors?.() || []; } catch { /* (a story not up yet) */ } for (const d of sd) if (Number.isFinite(d?.x)) pts.push([d.x, d.z, 2.4 + (d.r || 0.9)]); }   // (every door the story offers now)
+    // (and the town's own dressing, citydress.js W.cityDress.items: the cans' crate stood in the well's flower buckets)
+    if (!R) for (const it of W.cityDress?.items || []) if (Number.isFinite(it?.x)) pts.push([it.x, it.z, (it.r ?? Math.hypot(it.hw || 0.5, it.hd || 0.5)) + 0.15]);
     if (!R) { for (const s of W.signs || []) pts.push([s.x, s.z, 1.6]); for (const v of W.givers || []) pts.push([v.x, v.z, 2.0]); for (const c of W.crates || []) pts.push([c.x, c.z, 1.4]); if (W.target) pts.push([W.target.x, W.target.z, 3]); }
     const keepR = R ? (R._keep ||= regionKeep(R)) : null, toys = this.areas[id]?.toys || [];
     const kept = (x, z, r) => (keepR && keepR(x, z)) || pts.some(([px, pz, pr]) => Math.hypot(x - px, z - pz) < pr + r)
-      || (!R && (lifeClear(x, z) || flatKeep(x, z, r) || (W.dogs || []).some((d) => { const B = d.area; return B && x > B.x0 - r && x < B.x1 + r && z > B.z0 - r && z < B.z1 + r; })))
+      || (!R && (lifeClear(x, z) || flatKeep(x, z, r) || pathDist(x, z) < 1.6 + r || (W.dogs || []).some((d) => { const B = d.area; return B && x > B.x0 - r && x < B.x1 + r && z > B.z0 - r && z < B.z1 + r; })))
       || toys.some((t) => Math.hypot(t.x - x, t.z - z) < t.r + r + 1.5);
     const Rq = R ? { ...R, clearOf: (x, z) => !kept(x, z, 0) } : { clearOf: (x, z) => !kept(x, z, 0), smallThings: [] };
     return { G, P, W, R, o, anchor, doorWay, kept, Rq };

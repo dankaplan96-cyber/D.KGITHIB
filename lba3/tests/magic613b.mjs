@@ -13,7 +13,7 @@ import fs from 'node:fs';
 const { check, done } = checker({ info: 'always' });
 const OUT = 'captures/magic613b';
 fs.mkdirSync(OUT, { recursive: true });
-const HUBS = ['citadel', 'zeelich', 'desert', 'hamalayi'];
+const HUBS = process.env.HUB ? [process.env.HUB] : ['citadel', 'zeelich', 'desert', 'hamalayi'];   // (HUB=citadel: that hub alone)
 const TOYSFX = { pot: 'pipeKnock', cans: 'rattle', vane0: 'gearClack', vane1: 'gearClack', bell: 'tRing', chimes: 'tRing', potRow: 'put', fish: 'ropeCreak', lantern: 'ropeCreak' };
 const PLACE_ONLY = !!process.env.PLACE_ONLY;   // (placing only: the after pictures, no throws, no second load)
 // (ONLY="zeelich:cans,desert:potRow": a narrowed run: throws at Citadel's four and these only; every picture as ever)
@@ -67,9 +67,12 @@ for (const hub of HUBS) {
   await page.evaluate((id) => window.__enter(id), hub);
   const R = await page.evaluate((hub) => {
     const T = game.toys613, A = T?.areas?.[hub];
-    return { placed: A?.placed || [], skipped: A?.skipped || [], toys: (A?.toys || []).map((t) => ({ kind: t.kind, x: t.x, y: t.y, z: t.z, ry: t.ry, gy: game.physics.groundAt(t.x + Math.sin(t.ry) * 0.8, t.z + Math.cos(t.ry) * 0.8, t.y + 1) })) };
+    // (Citadel: the nearest piece of the town's dressing to each toy, its name and distance)
+    const near = hub !== 'citadel' ? [] : (A?.toys || []).map((t) => { let b = null; for (const it of game.world.cityDress?.items || []) { const d = Math.hypot(it.x - t.x, it.z - t.z); if (!b || d < b.d) b = { name: it.name, d: +d.toFixed(2), r: it.r ?? null, hw: it.hw ?? null }; } return [t.kind, b]; });
+    return { near, placed: A?.placed || [], skipped: A?.skipped || [], toys: (A?.toys || []).map((t) => ({ kind: t.kind, x: t.x, y: t.y, z: t.z, ry: t.ry, gy: game.physics.groundAt(t.x + Math.sin(t.ry) * 0.8, t.z + Math.cos(t.ry) * 0.8, t.y + 1) })) };
   }, hub);
   report.hubs[hub] = { placed: R.placed, skipped: R.skipped, throws: [] };
+  if (R.near.length) console.log('nearest dressing', JSON.stringify(R.near));
   check(`${hub}: 3-5 toys placed`, R.placed.length >= 3 && R.placed.length <= 5, { placed: R.placed.map((p) => `${p.kind}@${p.x},${p.z}`), skipped: R.skipped });
   // (Twinsen 3.2 m out from the wall and 1.3 m to the side, facing the toy; the picture's camera: __look)
   poses[hub] = R.toys.map((t) => { const nx = Math.sin(t.ry), nz = Math.cos(t.ry), sx = nz, sz = -nx, hx = t.x + nx * 3.2 + sx * 1.3, hz = t.z + nz * 3.2 + sz * 1.3, ly = t.kind === 'lantern' ? t.y - 0.1 : t.gy + 0.8;
