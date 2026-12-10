@@ -41,6 +41,7 @@ import { islePhase } from '../islandlife.js';
 import { tm } from '../kit.js';
 import { revealBeat } from './revealcam.js';
 import '../text/depth.js';
+import { SHOVEL613 } from './steam.js';   // (SHOVEL-613: Brosk's shovel kept for good)
 import { Wave5 } from './wave5.js';   // (WAVE5 H-12, H-13, H-14: story/wave5.js, asked through this module)
 import { SWEEP318 } from '../../engine/sweep318.js';
 import { WEDGE613 } from '../wedge613.js';   // (WEDGE-613: the goats' ledges by the icefall)
@@ -820,7 +821,7 @@ export class Depth extends ChapterBase {
   gazeOpen() { return this.at('dig') && this.able() && this.here() === 'desert' && !!this.gz; }
   // after the condenser hall is dug (chapter 5) or in any chapter after it: Brosk lends the shovel
   gazeLate() { return !!this.f.c5_dug || this.story.index > this.idx('steam'); }
-  hasShovel() { const f = this.f; return (!!f.dx_gaze_shovel && !f.dx_gaze_back) || (!!f.c5_shovel && !f.c5_dug); }
+  hasShovel() { const f = this.f; if (SHOVEL613) return !!f.c5_shovel || !!f.dx_gaze_shovel; return (!!f.dx_gaze_shovel && !f.dx_gaze_back) || (!!f.c5_shovel && !f.c5_dug); }
   gazeInteractables(consider, dist) {
     if (!this.gazeOpen()) return;
     const Z = this.gz, h = this.game.hero, f = this.f;
@@ -897,11 +898,11 @@ export class Depth extends ChapterBase {
     const f = this.f, g = this.game;
     if (!this.able() || !this.at('steam') || !this.gazeLate() || this.here() !== 'desert') return false;
     // (the saying the first time; the shovel with it once he has found the drift or the figures' stare, else the next time)
-    const lend = !f.dx_gaze_shovel && !f.dx_gaze_dug && (f.dx_gaze_drift || f.dx_gaze_seen);
+    const lend = !f.dx_gaze_shovel && !f.dx_gaze_dug && (f.dx_gaze_drift || f.dx_gaze_seen) && !(SHOVEL613 && this.hasShovel());
     const give = () => { f.dx_gaze_shovel = true; g.found('shovel', 'c5_toast_shovel', () => g.save(false)); };
     if (!f.dx_gaze_ask && !f.dx_gaze_dug) return this.after(npc, ['dx_brosk_1', 'dx_brosk_2', ...(lend ? ['dx_brosk_lend'] : [])], () => { f.dx_gaze_ask = true; if (lend) give(); else g.save(false); });
     if (lend) return this.after(npc, ['dx_brosk_lend'], give);
-    if (f.dx_gaze_shovel && f.dx_gaze_dug && !f.dx_gaze_back) return this.after(npc, ['dx_brosk_back'], () => { f.dx_gaze_back = true; g.save(false); });
+    if (f.dx_gaze_shovel && f.dx_gaze_dug && !f.dx_gaze_back && !SHOVEL613) return this.after(npc, ['dx_brosk_back'], () => { f.dx_gaze_back = true; g.save(false); });
     return false;
   }
 
@@ -1727,7 +1728,7 @@ export class Depth extends ChapterBase {
   // Brosk's shovel while it is lent (the inventory)
   items() {
     const f = this.f, out = [];
-    if (f.dx_gaze_shovel && !f.dx_gaze_back) out.push({ id: 'shovel', icon: 'part' });
+    if (SHOVEL613 ? (f.dx_gaze_shovel && !f.c5_shovel) : (f.dx_gaze_shovel && !f.dx_gaze_back)) out.push({ id: 'shovel', icon: 'part' });
     if (f.dx_heat_spanner && !f.dx_heat_back) out.push({ id: 'spanner', icon: 'pliers' });
     if (f.dx_store_kit && !f.dx_store_given) out.push({ id: 'radkit', icon: 'parcel' });
     if (f.dx_kite === 'torn' || f.dx_kite === 'mended') out.push({ id: f.dx_kite === 'torn' ? 'kite_torn' : 'kite', icon: 'cloth' });
@@ -1756,7 +1757,7 @@ export class Depth extends ChapterBase {
     if (f.dx_gaze_ask || f.dx_gaze_seen) {
       out.push({ key: 'dx_j_gaze', done: !!f.dx_gaze_open });
       if (f.dx_gaze_seen && !f.dx_gaze_open) out.push({ key: 'dx_j_gaze_fig', done: false });
-      if (f.dx_gaze_shovel) out.push({ key: 'dx_j_gaze_shovel', done: !!f.dx_gaze_back });
+      if (f.dx_gaze_shovel && !SHOVEL613) out.push({ key: 'dx_j_gaze_shovel', done: !!f.dx_gaze_back });
     }
     if (f.dx_src_hum || f.dx_source) out.push({ key: 'dx_j_src', done: !!f.dx_source });
     if (f.dx_heat_ask || f.dx_heat_pipe || f.dx_heat_grate) {

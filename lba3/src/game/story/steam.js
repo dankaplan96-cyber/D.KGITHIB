@@ -18,6 +18,10 @@ import { alongPoint } from './edgereach.js';
 import { P205 } from '../puzzles205.js';   // (PUZZLES-205, ?puzzles205=1: Brosk wants cool water; the pond is warm from underneath)
 import '../text/puzzles205.js';
 
+// SHOVEL-613 (the user, 10.12: "why doesn't the shovel stay, one for the whole game?"): Brosk's shovel, once traded for
+// the water ("Bring the shovel back. Or don't, it's an old shovel."), stays in his pocket for good and digs every drift.
+// `?shovel613=old`: as before (gone once the condenser hall is dug; lent again for the drift on the flat).
+export const SHOVEL613 = typeof location === 'undefined' || !/[?&]shovel613=old\b/.test(location.search);
 const POUR_R = 3.0;   // (PUZZLES-205: from the pipe's end over the pond, how near the jar is filled from its pour: either side of the pipe, ~5 m of rim)
 
 const GOOD = { 1: true, 2: false, 3: true, 4: true };
@@ -481,7 +485,7 @@ export class Steam extends ChapterBase {
   items() {
     const f = this.f, out = [];
     if (f.c5_jar && !f.c5_shovel) out.push({ id: 'jar', icon: 'part' });
-    if (f.c5_shovel && !f.c5_dug) out.push({ id: 'shovel', icon: 'part' });
+    if (f.c5_shovel && (SHOVEL613 || !f.c5_dug)) out.push({ id: 'shovel', icon: 'part' });
     return out;
   }
   journal() {
