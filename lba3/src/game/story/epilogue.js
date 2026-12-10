@@ -10,7 +10,7 @@ import '../text/ch3.js';
 import { sleepersScene } from './balances.js';   // (EXP-3: the Cradle Hall before the end card, the expanded campaign)
 import { playEnding, endingOn } from './ending.js';   // (#13: the ending film before the end card)
 import { Ch17Entry } from './ch17entry.js';   // (CH17-ENTRY: the flicker and the flare after the film, the envoy, the ferry; ?ch1718=old none)
-import { buildEmbassyView } from '../embassy17.js';   // (CH17-ENTRY: the embassy in scaffolding, seen from Citadel's harbour, chapter 9 on)
+import { buildEmbassyView, buildIslandScaffold } from '../embassy17.js';   // (CH17-COUNCIL: and the island's own embassy in scaffolding until the landing)   // (CH17-ENTRY: the embassy in scaffolding, seen from Citadel's harbour, chapter 9 on)
 
 const LINES = {
   gilbert: 'ep_gilbert', mira: 'ep_mira', doran: 'ep_doran', pippa: 'ep_pippa', tim: 'ep_tim', lulu: 'ep_lulu', xil: 'ep_xil', arthur: 'ep_arthur', zoe: 'ep_zoe_idle',
@@ -20,7 +20,11 @@ export class Epilogue extends ChapterBase {
   on() { return this.reached(); }
   // CH17-ENTRY (story/ch17entry.js): the way into chapter 17, asked from this chapter's own hooks
   get c17() { return (this._c17 ??= new Ch17Entry(this)); }
-  decorate() { if (this.once('embassy17')) buildEmbassyView(this.game.world, this.game); }
+  decorate() {
+    if (this.once('embassy17')) buildEmbassyView(this.game.world, this.game);
+    const P = this.game.regions?.built?.('p68');
+    if (P && this.once('embassy17i')) buildIslandScaffold(P, this.game);
+  }
 
   // EPILOGUE-HOME (the campaign): four days on, everyone the later chapters moved is back where they live, and has a
   // word about it (idle_<id>_home, said through baseTalk where the epilogue has no line of its own). Before, the last
@@ -30,7 +34,7 @@ export class Epilogue extends ChapterBase {
   // in the world at all. (Each spot is read from its own area: an area not built yet makes him wait for it, refreshCast.)
   place(id) {
     // (VESK-CELL: the council guard at the holding room's bars is the epilogue's own; nobody before it)
-    if (id === 'c17_envoy') return this.c17.place();
+    { const c = this.c17.place(id); if (c !== undefined) return c; }   // (CH17-ENTRY: the envoy; CH17-COUNCIL: the council at its table)
     if (id === 'vc_guard') { if (!this.on()) return null; const s = this.game.rooms.zcell?.npcSpots?.guard; return s ? { ...s } : null; }
     if (!this.on()) return undefined;
     const g = this.game, R = g.rooms, W = g.world;
@@ -201,7 +205,8 @@ export class Epilogue extends ChapterBase {
     this.chain([['hero', 'ep_lighthouse']]);
     return true;
   }
-  objective() { return this.goal(this.f.ep_dinner ? 'ep_obj_free' : 'ep_obj_home') + this.c17.step(); }
+  objective() { return this.c17.head() || this.goal(this.f.ep_dinner ? 'ep_obj_free' : 'ep_obj_home') + this.c17.step(); }   // (CH17-COUNCIL: the council's own, once it has opened)
+  c17Section() { return this.c17.section(); }   // (CH17-COUNCIL: the journal's section for chapter 17, Story.journal)
   markers() { return this.c17.markers(); }
   journal() {
     const f = this.f, out = [{ key: 'ep_j_home', done: !!f.ep_dinner }];

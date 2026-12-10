@@ -145,16 +145,16 @@ Pictures (`captures/ch17entry/`): `flare-dinner.jpg` (the flare from behind the 
 
 ## Open
 
-- The far embassy is under construction while the island's own embassy is finished in chapters 9–16; one of the two
-  should change (or the far view should show a second building) when chapter 17 is built.
+- (Settled by CH17-COUNCIL, row 316: the island's own embassy is now scaffolded too until the landing, and the far view is
+  finished after it.)
 - The envoy has no cast voice; his lines are listed for dubbing, not recorded.
 - About 20 suites load saves past the ending dinner. Under `?nocine` the flare is marked seen at once there, and the
   envoy appears in the house 60 s later; those suites were not re-run. `tests/ending-film.mjs` was pinned to
   `?ch1718=old` and not re-run.
-- In the game's own view the envoy stands 0.9 m from the spawn, so Twinsen, entering, overlaps him in the room camera;
-  a spot a little further in would read better.
+- (Settled by CH17-COUNCIL, row 316: the envoy stands 2.3 m from the spawn, further in and to the east. `tests/ch17entry.mjs`'s
+  bound on his distance was raised from 2 m to 3 m to match; that probe was not re-run.)
 - An old save loaded away from both the harbour and home gets no pointer to the flare until Twinsen passes one of them
   (no step is shown before the flare).
 - The dinner and old-save scenes pin a dusk and a night sky, as the plan asks; whether that sits with the two-suns rule
   (the text has no night words) is the lead's call.
-- The ferry trip and chapter 17 are the next step.
+- The ferry trip and chapter 17's opening: `CH17-COUNCIL.md`.

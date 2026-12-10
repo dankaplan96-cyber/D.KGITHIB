@@ -20,7 +20,18 @@
 //   4. THE FERRY: with Principal Island on (the default, principal68.js P68) the ferry runs there from chapter 8 already;
 //      landing on it sets c17_arrived and the envoy is on its quay. Chapter 17 itself is not built: nothing more happens
 //      there yet. Under ?principal68=old the star leads to the harbour and the envoy says the ferry isn't running yet.
-// The free roam's own objective stays its headline ("See how everyone is doing"); this is a step under it.
+//   5. CH17-COUNCIL (docs/lba-maturity/CH17-COUNCIL.md; CH17-30-PLAN.he.md "chapter 17: the joint council"): on the
+//      island the envoy points to the embassy's hall (a step and a star on its door). Walking into the hall (the envoy
+//      gone ahead to his chair) plays the chapter's card, "Chapter 17 / The Joint Council", then the council in session:
+//      Mira and Mayor Bertol (Citadel), Amaru and Sela (Zeelich), Envoy Zuri and Delegate Vatta (the Esmer crews) argue
+//      the shield against the heat; they cannot judge Vesk until both are settled. Twinsen leaves with two threads
+//      (c17_council_open, saved; c17_heat = 1 and c17_cat = 1, each thread's step): (A) restore: the heat to the harbour
+//      row, the copper pipe's three breaks, the first at the Library's heat column; (B) evidence: Vesk's figures start
+//      halfway through, Merrow keeps the Library's catalogue. Both are stubs here (their stars and steps); the pipe's
+//      puzzle and the catalogue are the next steps. From the landing on the council sits in the hall (Mira, Amaru and
+//      Sela leave their usual places for it); talked to again, one line each. ?principal68=old: none of it.
+// The free roam's own objective stays its headline ("See how everyone is doing") until the council opens; then the
+// council's headline and its two threads.
 import * as THREE from 'three';
 import { t } from '../i18n.js';
 import { Cinematic } from '../../engine/cinematic.js';
@@ -32,11 +43,27 @@ import { CH1718 } from '../ch1718.js';
 import { EMB_FLARE } from '../embassy17.js';
 import { endingOn } from './ending.js';
 import { POI } from '../world.js';
+import { Resident } from '../walkers.js';
+import { whereOf } from '../journal613.js';
 
 export { CH1718 };
 const ID = 'c17_envoy';
 // the envoy's voice: a Mosquibee's, courteous and careful (voice.js; set here, as peoples512.js sets its residents')
 VOICES[ID] ??= { race: 'bee', seed: 1701, f0: 330, rate: 1.15, range: 5, sex: 'm' };
+// CH17-COUNCIL: the council's two new members (ORDER-125's looks, built for it): Citadel's mayor, a Quetch with the town's
+// chain of office; the Esmer crews' delegate. Their voices, as the envoy's, until a cast voice is chosen
+const MAYOR = 'c17_mayor', ESMER = 'c17_esmer';
+VOICES[MAYOR] ??= { race: 'quetch', seed: 1702, f0: 118, k: 0.95, rate: 0.9, contour: 'fall', range: 4 };
+VOICES[ESMER] ??= { race: 'esmer', seed: 1703, f0: 116, k: 0.94, rate: 1.0, contour: 'flat', range: 3 };
+// the council's chairs (principal68s2.js embassyRoom: seat0 at the table's west end ... seat5 at its east end, all facing
+// the hall): Citadel to the west, the chair and Sela in the middle, the crews and the embassy to the east
+const SEATS = { [MAYOR]: 'seat0', mira: 'seat1', chair: 'seat2', councilB: 'seat3', [ESMER]: 'seat4', [ID]: 'seat5' };
+const CHAIR = { seatY: 0.54, back: -0.18, front: 0.26 };   // (kit 126's councilChair: its seat's top, its back's face, its front edge)
+const HALL = 'p68_embassy';
+const HOUSE_AT = { x: 1.55, z: -1.7 };   // (the envoy at home: from the house's spawn, 2.3 m in and to the east)
+const COUNCIL_LINES = [[MAYOR, 'c17_cn_1'], ['councilB', 'c17_cn_2'], [ESMER, 'c17_cn_3'], ['chair', 'c17_cn_4'], ['mira', 'c17_cn_5'], [ID, 'c17_cn_6'],
+  ['hero', 'c17_cn_7'], ['mira', 'c17_cn_8'], ['councilB', 'c17_cn_9'], ['chair', 'c17_cn_10'], [MAYOR, 'c17_cn_11'], ['chair', 'c17_cn_12']];
+const AGAIN = { chair: 'c17_rt_chair', mira: 'c17_rt_mira', councilB: 'c17_rt_sela', [MAYOR]: 'c17_rt_mayor', [ESMER]: 'c17_rt_esmer', [ID]: 'c17_rt_envoy' };
 const MORNING_AFTER = 60;   // seconds of play after the flare before the knock comes anyway (no clock otherwise)
 const NEAR_HARBOUR = 30, NEAR_HOME = 16;
 const C = { zoe: '#ffb0d0', hero: '#8fc2ff', arthur: '#ffe070' };
@@ -54,26 +81,56 @@ export class Ch17Entry {
   //  people; until it has loaded the def is held back, so nobody wears the sculpted stand-in by accident)
   fetch() {
     const g = this.game;
-    READY_P ??= loadPolys(['p68Envoy']).catch(() => {}).then(() => { READY = true; g.addActors?.(); this.story.refreshCast?.(); });
+    READY_P ??= loadPolys(P68 ? ['p68Envoy', 'p68Mayor', 'p68Esmer'] : ['p68Envoy']).catch(() => {}).then(() => { READY = true; g.addActors?.(); this.story.refreshCast?.(); });
   }
   npcDefs() {
     if (!CH1718 || !READY) return [];
-    return [{ id: ID, name: 'n_' + ID, char: 'p68Envoy', dress: 0, kit: [], color: '#c8b4e4', x: 0, z: 0, angle: 0, pending: true }];
+    const d = (id, char, color) => ({ id, name: 'n_' + id, char, dress: 0, kit: [], color, x: 0, z: 0, angle: 0, pending: true });
+    return [d(ID, 'p68Envoy', '#c8b4e4'), ...(P68 ? [d(MAYOR, 'p68Mayor', '#e8b8d0'), d(ESMER, 'p68Esmer', '#f0b878')] : [])];
   }
   houseSpot() {
     const R = this.game.rooms.house; if (!R?.spawn) return null;
     const s = R.spawn;   // (the hall, 1.6 m inside the front door, facing in)
-    return { x: s.x + 0.85, z: s.z - 0.35, a: s.a ?? Math.PI };
+    // (CH17-COUNCIL: 0.9 m from the spawn he overlapped Twinsen in the room's camera as he came in: now further into the
+    //  hall and to its east side, turned toward the door)
+    const x = s.x + HOUSE_AT.x, z = s.z + HOUSE_AT.z;
+    return { x, z, a: Math.atan2(s.x - x, s.z + 1.2 - z) };
   }
   harbourSpot() { return { x: -111.6, z: 46.4, a: -2.2 }; }   // (by the ferry's board on the quay, facing the boat: travel.js CIT.ferry)
-  place() {
+  // (epilogue.js place asks here first: the envoy, and the council's six from the landing on; undefined: not ours)
+  place(id) {
+    if (id === ID) return this.envoyPlace();
+    if (!(id in SEATS)) return undefined;
+    const mine = id === MAYOR || id === ESMER;
+    if (!this.councilOn()) return mine ? null : undefined;   // (Mira, Amaru and Sela: where their own chapters put them)
+    return this.seat(id);
+  }
+  councilOn() { return this.on() && P68 && !!this.f.c17_arrived; }
+  inHall() { return this.game.room?.id === HALL; }
+  envoyPlace() {
     if (!this.on() || !this.f.c17_morning) return null;
     const f = this.f;
     if (!f.c17_letter) return this.houseSpot();
     if (!P68 || !f.c17_arrived) return this.harbourSpot();
+    // (CH17-COUNCIL: he goes ahead to his chair: there once the council has opened, or while Twinsen is in the hall)
+    if (f.c17_council_open || this.inHall()) return this.seat(ID);
     const R = this.game.rooms.p68; if (!R) return null;   // (read through the area: he waits hidden until it is built)
     const L = P68_PIER.landing;
     return { x: L.x + 1.6, z: L.z - 1.4, a: Math.PI - 0.6 };
+  }
+  // a council member's place at the table: seated on the chair (the body's own seated shape, as walkers.js seatPose); a
+  // robe to the ground cannot sit (walkers.js canSit: Amaru's, the delegate's), so they stand behind their chairs.
+  // Read with regions.built: the hall not built yet, he is not anywhere else either (hidden: null)
+  seat(id) {
+    const E = this.game.regions?.built?.(HALL), s = E?.npcSpots?.[SEATS[id]];
+    if (!s) return null;
+    const n = this.epi.npc(id), char = n?.def?.char, sx = Math.sin(s.a), sz = Math.cos(s.a);
+    if (n?.rig && Resident.prototype.canSit.call({ def: { char } })) {
+      const sh = Resident.prototype.sitShape.call({ def: { char }, rig: n.rig, carryMesh: null, foldCoat: Resident.prototype.foldCoat });
+      const zl = Math.max(CHAIR.back + 0.07 - sh.back, CHAIR.front + 0.015 - sh.shin);
+      return { x: s.x + sx * zl, z: s.z + sz * zl, y: CHAIR.seatY + 0.008 - sh.bottom, a: s.a, anim: 'sit', pin: true, track: null };
+    }
+    return { x: s.x - sx * 0.62, z: s.z - sz * 0.62, a: s.a, anim: null, pin: true, track: null };
   }
 
   // ---------------------------------------------------------------- the dinner's scene (fresh run)
@@ -91,6 +148,9 @@ export class Ch17Entry {
     if (!this.on()) return;
     const g = this.game, f = this.f;
     if (!READY && !READY_P) this.fetch();
+    // (CH17-COUNCIL: into the hall before the council has opened, the envoy is at his chair: the cast is asked again on the
+    //  way in and out, under the door's fade; nothing else asks it when a room changes)
+    if (P68 && f.c17_arrived && !f.c17_council_open && this.inHall() !== !!this._inHall) { this._inHall = this.inHall(); this._hallT = 0; this.story.refreshCast(); }
     if (g.state !== 'play' || g.trans || g.cine) return;
     const twinsen = !g.hero.body || g.hero.body === 'twinsen';
     this._loadT += dt;
@@ -117,6 +177,14 @@ export class Ch17Entry {
       f.c17_arrived = true; this.story.refreshCast(); g.updateObjective(); g.save(false);
       return;
     }
+    // 5. the council (CH17-COUNCIL): a beat after he is in the hall, once the six are at the table (their looks load on
+    //    demand; after 8 s it starts with whoever is there rather than never)
+    if (P68 && f.c17_arrived && !f.c17_council_open && this.inHall() && twinsen && !this._busy) {
+      this._hallT = (this._hallT || 0) + dt;
+      const all = Object.keys(SEATS).every((id) => this.epi.npc(id)?.present);
+      if (this._hallT > 0.6 && (all || this._hallT > 8)) this.council();
+      return;
+    }
     // (?principal68=old: at the ferry's stop, once a visit, the line that it isn't running)
     if (f.c17_letter && !P68 && !g.room) {
       const p = g.travel?.points?.citadel_ferry, h = g.hero.pos;
@@ -133,12 +201,42 @@ export class Ch17Entry {
     g.updateObjective(); g.save(false);
   }
   // after a load: the morning's timer and the "back home" walk start again (nothing of them is saved but the flags)
-  applyFlags() { this._out = false; this._t = 0; this._loadT = 0; this._toldFerry = false; }
+  applyFlags() { this._out = false; this._t = 0; this._loadT = 0; this._toldFerry = false; this._inHall = undefined; this._hallT = 0; this._busy = false; }
+
+  // ---------------------------------------------------------------- the council in session (CH17-COUNCIL)
+  // The chapter's card ("Chapter 17": the number after the campaign's last chapter), Twinsen behind the lectern facing the
+  // table, then the twelve turns. The flags are set only when the last line has been read: a scene cut short (the game
+  // closed) plays again on the next walk into the hall.
+  council() {
+    const g = this.game, f = this.f, S = this.story, H = g.hero, sp = g.regions?.built?.(HALL)?.npcSpots?.speaker;
+    this._busy = true;
+    if (sp) { H.pos.set(sp.x, H.pos.y, sp.z); H.prevPos?.copy?.(H.pos); H.angle = sp.a; H.sync?.(); }
+    const n = S.number('core');
+    g.hud.chapterCard(n ? t('chapter_n', { n: n + 1 }) : '', t('c17_title'));
+    // (the first line waits for the card, as a chapter's own does: Story.holdForCard)
+    const held = [], own = Object.prototype.hasOwnProperty.call(g, 'say') ? g.say : null;
+    g.say = (...a) => { held.push(a); };
+    try {
+      this.epi.chain(COUNCIL_LINES, () => {
+        f.c17_council_open = true; f.c17_heat ??= 1; f.c17_cat ??= 1;
+        this._busy = false; S.refreshCast(); g.updateObjective(); g.save(false);
+      });
+    } finally { if (own) g.say = own; else delete g.say; }
+    if (held.length) S.holdForCard(held);
+  }
 
   // ---------------------------------------------------------------- the envoy's talk
   talk(npc) {
-    if (npc.def.id !== ID || !this.on()) return false;
+    const id = npc.def.id;
+    if (!this.on() || !(id in SEATS)) return false;
     const f = this.f, g = this.game, ep = this.epi;
+    // (CH17-COUNCIL: the council at its table; before it has opened, talking to one of them opens it)
+    if (this.councilOn() && this.inHall()) {
+      if (!f.c17_council_open) { if (!this._busy) this.council(); return true; }
+      ep.chain([[id, AGAIN[id]]]);
+      return true;
+    }
+    if (id !== ID) return false;
     if (!f.c17_letter) {
       const lines = [['c17_envoy', 'c17_env_1'], ['zoe', 'c17_zoe_1'], ['c17_envoy', 'c17_env_2'], ['narrator', 'c17_letter'], ['hero', 'c17_tw_1'], ['c17_envoy', 'c17_env_3'],
         ['zoe', 'c17_zoe_2'], ['arthur', 'c17_ar_1'], ['zoe', 'en_zoe_2'], ['hero', 'en_tw_2'], P68 ? ['c17_envoy', 'c17_env_4'] : ['c17_envoy', 'c17_env_4_off']];
@@ -146,7 +244,7 @@ export class Ch17Entry {
       ep.chain(lines, () => { f.c17_letter = true; this.story.refreshCast({ walk: true }); g.updateObjective(); g.save(false); });
       return true;
     }
-    if (P68 && f.c17_arrived && String(g.room?.id || '').startsWith('p68')) { ep.chain([['c17_envoy', 'c17_env_island']]); return true; }
+    if (P68 && f.c17_arrived && String(g.room?.id || '').startsWith('p68')) { ep.chain([['c17_envoy', f.c17_council_open ? 'c17_rt_envoy' : 'c17_env_island']]); return true; }
     ep.chain([P68 ? ['c17_envoy', 'c17_env_wait'] : ['c17_envoy', 'c17_env_wait_off']]);
     return true;
   }
@@ -157,8 +255,14 @@ export class Ch17Entry {
     const f = this.f, e = this.epi;
     if (!f.c17_morning) return e.sub(false, 'c17_obj_night');
     if (!f.c17_letter) return e.sub(false, 'c17_obj_door');
-    if (P68 && f.c17_arrived) return '';
+    if (P68 && f.c17_arrived) return f.c17_council_open ? '' : e.sub(false, 'c17_obj_hall');
     return e.sub(false, P68 ? 'c17_obj_ferry' : 'c17_obj_harbour');
+  }
+  // CH17-COUNCIL: the council's own objective once it has opened (the free roam's headline gives way to it)
+  head() {
+    if (!this.on() || !P68 || !this.f.c17_council_open) return '';
+    const e = this.epi;
+    return e.goal('c17_obj_head') + e.sub(false, 'c17_obj_heat') + e.sub(false, 'c17_obj_cat');
   }
   markers() {
     if (!this.on() || !this.f.c17_flare) return [];
@@ -167,7 +271,15 @@ export class Ch17Entry {
       if (g.room?.id === 'house') return f.c17_morning ? this.epi.stars(this.epi.starNpc(ID)) : [];
       return door ? this.epi.stars(door) : [];
     }
-    if (P68 && f.c17_arrived) return [];
+    if (P68 && f.c17_arrived) {
+      // (CH17-COUNCIL: the embassy's door until the council has opened; then the pipe's first break and the Library's door
+      //  for the catalogue (Merrow himself inside); nothing inside the hall)
+      const R = g.regions?.built?.('p68')?.p68, room = g.room?.id;
+      if (!R || room === HALL) return [];
+      if (!f.c17_council_open) return R.embDoor ? this.epi.stars(R.embDoor) : [];
+      if (room === 'p68_library') return this.epi.stars(this.epi.starNpc('p68_merrow'));
+      return this.epi.stars(R.break1, R.libDoor);
+    }
     const p = g.travel?.points?.citadel_ferry;
     return p ? this.epi.stars({ x: p.x, z: p.z }) : [];
   }
@@ -176,6 +288,13 @@ export class Ch17Entry {
     const f = this.f, out = [{ key: 'c17_j_flare', done: !!f.c17_letter }];
     if (f.c17_letter) out.push({ key: P68 ? 'c17_j_letter' : 'c17_j_letter_off', done: P68 && !!f.c17_arrived });
     return out;
+  }
+  // CH17-COUNCIL: the journal's own section for chapter 17, from the council's opening (Story.journal asks the epilogue)
+  section() {
+    const f = this.f;
+    if (!this.on() || !P68 || !f.c17_council_open) return [];
+    const n = this.story.number('core'), lines = [{ key: 'c17_j_hall', done: true }, { key: 'c17_j_heat', done: false }, { key: 'c17_j_cat', done: false }];
+    return [{ title: (n ? n + 1 + '. ' : '') + t('c17_title'), lines, where: whereOf('p68') }];
   }
 
   // ---------------------------------------------------------------- the two short films

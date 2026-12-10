@@ -509,6 +509,7 @@ export class Story {
     if (lb.length) out.push({ title: this.lb.journalTitle(), lines: lb, where: W('', lb, 'platform') });
     const dx = this.depth.journal();
     if (dx.length) out.push({ title: this.depth.journalTitle(), lines: dx, where: W('', dx, 'citadel+zeelich') });   // (the crystals lie on both planets: journal613.js)
+    out.push(...(this.chapters.find((c) => c.key === 'home')?.c17Section?.() ?? []));   // (CH17-COUNCIL: chapter 17's section, from the council's opening)
     out.push(...this.w4.journal());
     out.push(...this.fr.journal());
     out.push(...this.bu.journal());   // (BU-70)

@@ -165,7 +165,7 @@ under `home` for the ending-dinner and morning lines, under `council` for the fo
 | `c17_ar_1` (new) | ch17entry.js | arthur | Can I come? |
 | `c17_env_4` / `c17_env_4_off` (new) | ch17entry.js | c17_envoy | The ferry waits at Citadel harbour. I'll be aboard, dripping. · (island off) I'll wait at Citadel harbour. The ferry went back for repairs, and it isn't running yet. |
 | `c17_env_wait` / `c17_env_wait_off` (new) | ch17entry.js | c17_envoy | Whenever you're ready. The ferry's at the quay, and I'm nearly dry. · (island off) The ferry isn't running yet. I'll be here when it is. |
-| `c17_env_island` (new) | ch17entry.js | c17_envoy | Welcome to Principal Island. Keep your coat on; the council will send for you. |
+| `c17_env_island` (new; changed by CH17-COUNCIL below) | ch17entry.js | c17_envoy | Welcome to Principal Island. The council sits in the embassy's hall, at the east end of the quay. |
 | `c17_h_joe` (new) | ch17entry.js | joe | People say both worlds will sit at one council someday. I hope they have chairs for elves. |
 | `c17_h_xil` (new) | ch17entry.js | xil | My cousin's crew is building on Principal Island: an embassy, for a council of both worlds, they say. You can see the scaffolding from the pier. |
 | `c17_h_oma` (new) | ch17entry.js | zr_oma | There's talk of a council of both worlds. Two sets of forms! I've ordered more ink. |
@@ -175,3 +175,37 @@ under `home` for the ending-dinner and morning lines, under `council` for the fo
 `p68Envoy`) has no cast voice yet: until one is chosen, its lines show silent in the English voice style and babbled in
 the Twinsunian one (`VOICES.c17_envoy`, a bee voice). Not dubbed: the caption `c17_cap_later`, the toasts, the objective
 steps and the journal. The letter (`c17_letter`) is read, not said.
+
+## CH17-COUNCIL (chapter 17's opening on Principal Island, 10.12)
+
+New lines of `CH17-COUNCIL.md`, in `src/game/text/ch17entry.js` (Hebrew in `text/he/ch17entry.js`). Every spoken line below
+is listed in `tools/voices/dub-lines.json` (`lines`, under `home`). Not recorded. Under `?ch1718=old` or `?principal68=old`
+none of them is said.
+
+| Manifest name | Text file | Speaker | New English |
+|---|---|---|---|
+| `c17_cn_1` (new) | ch17entry.js | c17_mayor | Citadel waited twelve years for warm pipes. I won't send our heat back into that shield. |
+| `c17_cn_2` (new) | ch17entry.js | councilB | That shield is why Citadel still has pipes. Zeelich won't vote to thin it for anyone's bathwater. |
+| `c17_cn_3` (new) | ch17entry.js | c17_esmer | My crews built the bore and the pipes both. Pick one for us to break our backs over, and we'll do it once. |
+| `c17_cn_4` (new) | ch17entry.js | chair | Twinsen. Good. We meant to hear Vesk's case, and we can't even agree who gets to be warm. |
+| `c17_cn_5` (new) | ch17entry.js | mira | We don't have to choose. The Water Office book puts the harbour row on this island's line, and the line just stops. |
+| `c17_cn_6` (new) | ch17entry.js | c17_envoy | Three joints between the Library's heat column and the harbour row. Until they're mended, the embassy's stove is a candle in a teapot. |
+| `c17_cn_7` (new) | ch17entry.js | hero | Then the heat comes first. Where's the first break? |
+| `c17_cn_8` (new) | ch17entry.js | mira | At the column itself, beside the Library. The pipe hangs open there; you can't miss it. |
+| `c17_cn_9` (new) | ch17entry.js | councilB | And when we do hear Vesk, I want his plans explained. They're in his hand, but the figures start halfway through, as if he copied the first half. |
+| `c17_cn_10` (new) | ch17entry.js | chair | Then find out from where. Merrow keeps the Library's catalogue. Begin there, and quietly. |
+| `c17_cn_11` (new) | ch17entry.js | c17_mayor | Quietly, on this island? They'll know by lunch. |
+| `c17_cn_12` (new) | ch17entry.js | chair | Heat first, then the hearing. This council sits until the room is warm enough to judge in. |
+| `c17_rt_chair` (new) | ch17entry.js | chair | The pipe first, then Merrow's catalogue. We'll be here; it's too cold to stand up. |
+| `c17_rt_mira` (new) | ch17entry.js | mira | Start at the Library's heat column. The book says three breaks, and the book is usually right. |
+| `c17_rt_sela` (new) | ch17entry.js | councilB | Half a set of figures is still a trail. Ask Merrow what the catalogue says. |
+| `c17_rt_mayor` (new) | ch17entry.js | c17_mayor | Twelve years I've promised Citadel warm pipes. This island shouldn't have to wait as long. |
+| `c17_rt_esmer` (new) | ch17entry.js | c17_esmer | Find the breaks and my crews will make them last. We can't weld what nobody's found. |
+| `c17_rt_envoy` (new) | ch17entry.js | c17_envoy | Forgive the draught. The embassy was built for speeches, not for warmth. |
+| `c17_env_island` (changed) | ch17entry.js | c17_envoy | Welcome to Principal Island. The council sits in the embassy's hall, at the east end of the quay. (was: Welcome to Principal Island. Keep your coat on; the council will send for you.) |
+
+18 new spoken lines (the council's 12 turns: the mayor 2, Sela 2, the delegate 1, Amaru 3, Mira 2, the envoy 1, Twinsen 1;
+then one line each when talked to again, 6) and one changed. The mayor (`c17_mayor`, body `p68Mayor`) and the delegate
+(`c17_esmer`, body `p68Esmer`) have no cast voice yet, as the envoy: their lines show silent in the English voice style and
+babbled in the Twinsunian one (`VOICES.c17_mayor`, a Quetch voice; `VOICES.c17_esmer`, an Esmer one). Not dubbed: the
+card's title `c17_title`, the names, the objective (`c17_obj_*`) and the journal (`c17_j_*`).
