@@ -24,7 +24,7 @@ const helpers = () => ev(() => {
   const G = window.game; G.testFreeze = true;
   window.T = {
     said: [],
-    talkAll(max = 400) { for (let i = 0; i < max && (G.state === 'dialog' || G.cutscene); i++) { const s = document.querySelector('#dialog .text')?.textContent, w = document.querySelector('#dialog .name')?.textContent || ''; if (s && T.said.at(-1)?.s !== s) T.said.push({ w, s }); if (G.state === 'dialog') G.input.taps.add('KeyE'); G.step(0.05); } G.step(0.05); },
+    talkAll(max = 400) { for (let i = 0; i < max && (G.state === 'dialog' || G.cutscene); i++) { const s = document.querySelector('#dialog .text')?.textContent, w = document.querySelector('#dialog .name')?.textContent || ''; const l = T.said.at(-1); if (s && l?.w === w && (s.startsWith(l.s) || l.s.startsWith(s))) { if (s.length > l.s.length) l.s = s; } else if (s) T.said.push({ w, s }); if (G.state === 'dialog') G.input.taps.add('KeyE'); G.step(0.05); } G.step(0.05); },
     npc: (id) => G.npcs.find((n) => n.def.id === id),
     obj: () => { G.updateObjective(); return document.querySelector('#pause-objective')?.textContent || ''; },
     stars: () => G.story.markers().filter((m) => m.kind === 'star').map((m) => [Math.round(m.x * 10) / 10, Math.round(m.z * 10) / 10]),
@@ -61,11 +61,13 @@ await open(page, '?nocine');
 await helpers();
 is('the free-roam save (the morning come, no letter) loads to play', await load(), (v) => v.state === 'play');
 await page.waitForFunction(() => T.npc('c17_envoy') && T.npc('c17_mayor'), null, { timeout: 60000 });
+// (whatever greets a load (a line of Arthur's, the magic toasts) is read and let fade before the pictures)
+await ev(() => { const G = game; for (let i = 0; i < 6; i++) { T.talkAll(); for (let k = 0; k < 20; k++) G.step(0.25); } T.talkAll(); });
 
 // ---------------------------------------------------------------- 1a. the envoy at home: clear of the door's spawn
 const door = await ev(async () => {
   const G = game; G.enterRoom('house', null, true, true); for (let i = 0; i < 30; i++) G.step(0.05);
-  G.story.refreshCast(); for (let i = 0; i < 20; i++) G.frame(1 / 30, false);
+  T.talkAll(); G.story.refreshCast(); for (let i = 0; i < 20; i++) G.frame(1 / 30, false);
   const n = T.npc('c17_envoy'), sp = G.rooms.house.spawn, h = G.hero;
   // the nearest of the room's colliders to his feet (0 inside one)
   let near = 99;
@@ -88,7 +90,7 @@ const scaf = await ev(async () => {
   for (let i = 0; i < 300 && !G.regions.built('p68'); i++) await new Promise((r) => setTimeout(r, 200));
   const R = G.regions.built('p68'), d = R.p68.embDoor;
   G.enterRoom('p68', { x: d.x + 6, z: d.z + 9, a: Math.PI + 0.5 }, true, true); for (let i = 0; i < 40; i++) G.step(0.05);
-  G.story.decorate(); for (let i = 0; i < 10; i++) G.step(0.05);
+  G.story.decorate(); for (let i = 0; i < 10; i++) G.step(0.05); T.talkAll();
   const m = G.scene.getObjectByName('embassy17scaffold'), far = G.scene.getObjectByName('embassy17');
   return { room: G.room?.id, has: !!m, vis: !!m?.visible, tris: m ? m.geometry.attributes.position.count / 3 : 0, cols: R.colliders.length, farTris: far ? far.geometry.attributes.position.count / 3 : 0 };
 });
@@ -107,10 +109,11 @@ const arrive = await ev(async () => {
   const TR = await import('/src/game/travel.js'), P = G.travel.points;
   G.testFreeze = false; TR.travelTo(G, P.p68_pier, P.citadel_ferry);
   const t0 = performance.now();
-  while ((G.trans || G.cine || G.room?.id !== 'p68') && performance.now() - t0 < 120000) { await new Promise((r) => setTimeout(r, 200)); if (G.cine) G.cine.skip?.(); }
+  while ((G.trans || G.cine || G._loadingAreas || G.room?.id !== 'p68' || G.state !== 'play') && performance.now() - t0 < 120000) { await new Promise((r) => setTimeout(r, 200)); if (G.cine) G.cine.skip?.(); if (G.state === 'dialog') G.input.taps.add('KeyE'); }
+  const st = { state: G.state, trans: !!G.trans };
   G.testFreeze = true; for (let i = 0; i < 20; i++) G.step(0.05);
   const R = G.regions.built('p68'), m = G.scene.getObjectByName('embassy17scaffold'), far = G.scene.getObjectByName('embassy17');
-  return { room: G.room?.id, arrived: !!G.flags.c17_arrived, scaffold: !!m?.visible, farTris: far ? far.geometry.attributes.position.count / 3 : 0, obj: T.obj(), stars: T.stars(), door: [Math.round(R.p68.embDoor.x * 10) / 10, Math.round(R.p68.embDoor.z * 10) / 10] };
+  return { st, room: G.room?.id, arrived: !!G.flags.c17_arrived, scaffold: !!m?.visible, farTris: far ? far.geometry.attributes.position.count / 3 : 0, obj: T.obj(), stars: T.stars(), door: [Math.round(R.p68.embDoor.x * 10) / 10, Math.round(R.p68.embDoor.z * 10) / 10] };
 });
 is('the ferry from Citadel harbour lands on the island: c17_arrived; the scaffolding gone, the far view finished', arrive, (v) => v.room === 'p68' && v.arrived && !v.scaffold && v.farTris > 0 && v.farTris < scaf.farTris);
 is('then the step "the joint council sits in the embassy\'s hall" and the star on its door', arrive, (v) => /embassy's hall/.test(v.obj) && v.stars.some(([x, z]) => Math.hypot(x - v.door[0], z - v.door[1]) < 0.5));
@@ -185,7 +188,7 @@ for (const [qs, label] of [['?nocine&ch1718=old', '?ch1718=old'], ['?nocine&prin
     const ep = T.ep(), mira = T.npc('mira'), hall = G.regions.built('p68_embassy');
     return { state: G.state, room: G.room?.id ?? 'citadel', mayor: !!T.npc('c17_mayor')?.present, miraPlace: ep.c17.place('mira'), miraInHall: !!(mira?.present && hall && Math.hypot(mira.pos.x - hall.center.x, mira.pos.z - hall.center.z) < 8),
       scaffold: !!G.scene.getObjectByName('embassy17scaffold'), obj: T.obj(), section: G.story.journal().some((s) => /Joint Council/.test(s.title)), cine: !!G.cine }; });
-  is(`${label}: the council's save loads; no council (no mayor, Mira where the game had her), no scaffolding made, no council objective or journal section`, { L, ...off }, (v) => (v.state === 'play' || v.state === 'dialog') && !v.mayor && v.miraPlace === undefined && !v.miraInHall && !/catalogue|harbour row/.test(v.obj) && !v.section && (label === '?principal68=old' || !v.scaffold));
+  is(`${label}: the council's save loads; no council (no mayor, Mira where the game had her), no scaffolding made, no council objective or journal section`, { L, ...off }, (v) => (v.state === 'play' || v.state === 'dialog') && !v.mayor && v.miraPlace === undefined && !v.miraInHall && !/catalogue|harbour row/.test(v.obj) && !v.section && !v.scaffold);
 }
 
 await browser.close();

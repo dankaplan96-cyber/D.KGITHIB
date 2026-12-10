@@ -17,6 +17,7 @@ import { part, merge, M4 } from './gulls.js';
 import { VC } from './kit.js';
 import { CH1718 } from './ch1718.js';
 import { EMB } from './principal68s2.js';
+import { P68S2 } from './principal68.js';   // (the embassy's house is stage 2's: with the island off, a save made there still builds its blockout)
 
 export const EMB_AT = { x: -228, z: 2 };
 export const EMB_FLARE = { x: EMB_AT.x - 4, y: 9, z: EMB_AT.z - 3 };
@@ -127,7 +128,7 @@ export function scaffoldGeometry(gy) {
   return merge(P);
 }
 export function buildIslandScaffold(R, game) {
-  if (!CH1718 || !R?.group || !R.H) return null;
+  if (!CH1718 || !P68S2 || !R?.group || !R.H) return null;
   const ox = R.center.x, oz = R.center.z, gy = (x, z) => R.H(x + ox, z + oz);
   const mesh = new THREE.Mesh(scaffoldGeometry(gy), VC());
   mesh.name = 'embassy17scaffold';

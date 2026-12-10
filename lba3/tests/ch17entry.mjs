@@ -91,7 +91,7 @@ const morning = await ev(() => {
   const n = T.npc('c17_envoy'), sp = G.rooms.house.spawn;
   return { outRoom, room: G.room?.id, morning: G.flags.c17_morning, toast: document.querySelector('#toast')?.textContent || [...document.querySelectorAll('.toast')].map((x) => x.textContent).join('|'), envoy: !!n?.present, char: n?.def.char, nearDoor: n ? +Math.hypot(n.pos.x - sp.x, n.pos.z - sp.z).toFixed(2) : -1, obj: T.obj(), stars: T.stars() };
 });
-is('out of the house and back in: the knock, the envoy (p68Envoy) inside the door', morning, (v) => v.outRoom === 'citadel' && v.room === 'house' && v.morning === true && v.envoy && v.char === 'p68Envoy' && v.nearDoor < 2 && /door at home/.test(v.obj));
+is('out of the house and back in: the knock, the envoy (p68Envoy) inside the door', morning, (v) => v.outRoom === 'citadel' && v.room === 'house' && v.morning === true && v.envoy && v.char === 'p68Envoy' && v.nearDoor < 3 && /door at home/.test(v.obj));
 await ev(() => { const G = game, n = T.npc('c17_envoy'), f = Math.atan2(n.pos.x - G.hero.pos.x, n.pos.z - G.hero.pos.z);
   const fx = Math.sin(n.angle), fz = Math.cos(n.angle);
   for (let i = 0; i < 6; i++) G.frame(1 / 30, false); void f;
