@@ -27,9 +27,10 @@ ROWS = [
     ('otr-52-60', 'an Otringal home (10952.1, -802.6): an unseen fill between the bed and the jar shelf'),
     ('kna-44-37', 'a Knartas home (10652.8, -947.8): the piece slid against the side wall'),
     ('arches-rail', "Ballastra's arches, the stair's rail and the parapet's end (2995.7, -3802.7): an unseen fill"),
-    ('platform-post', 'the Platform, a post by the house (3909.9, 1787.7): the slot filled'),
-    ('knartas-rocks', 'Knartas, two rocks 0.79 m apart (2255, 1813.3): the slot filled'),
+    ('platform-post', 'the Platform, a post by the house (3909.9, 1787.7): an unseen fill'),
+    ('knartas-rocks', 'Knartas, two rocks 0.79 m apart (2255, 1813.3): an unseen fill'),
     ('otringal-post', 'Otringal, a thin post (1918.4, 1846): an unseen fill'),
+    ('citadel-lamp-barrel', 'Citadel, a lamp post and a barrel 0.61 m apart (-46.8, 12.7): the slot filled'),
     ('store-south', "the asylum store's south rim: unchanged (no jump reaches its top in the game: WALL512)"),
 ]
 W, H, CAP, GAP, HEAD = 480, 270, 22, 6, 34

@@ -99,7 +99,16 @@ Patch `ONLY=citadel AT=-45.8,12.7 MAXR=12`: default `citadel: 1457 cells ... 0 n
 
 Ballastra and the isles (`ONLY=bl_arches,bl_kiln,bl_house,isle_otringal,isle_knartas,isle_platform,isle_undergas`):
 bl_arches 0 notches, bl_kiln 0, bl_house the 66° corner (listed); isle_otringal (1918.43, 1846) gone once its plug was
-added after the dressing.
+added after the dressing. Then `ONLY=isle_knartas,isle_platform` (their plugs after the dressing): `VERDICT: PASS`;
+isle_knartas 1 notch (2259.74, 1825.45, 60°, listed), isle_platform 2 (75° listed; the kept crate seam). Before, on
+this build: `NOTCH isle_knartas (2254.97, 1813.28) y 2.9 ... 8° x2 HELD THROUGH-GAP` and `NOTCH isle_platform
+(3909.9, 1787.71) y 2.72 ... 58° x1 HELD`.
+
+Pictures: `captures/notch613/sheet.jpg` (before `?notch613=old` left, after right; top-down, white solids, orange
+unseen fills), from `tests/notch613-shots.mjs COLS=1 TOP=6` both ways (21 captures each, PASS) and
+`tools/notch613-sheet.py`. Looked at: the whole sheet. Not run (credits, the coordinator's call): the A/B sweeps with
+`notch613=old` for the rooms and isles, `dialogue-check`, `doors613`, a full rooms sweep for the pilaster colliders.
+Registry row: 306.
 
 The asylum rim: above.
 
