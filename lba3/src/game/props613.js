@@ -74,10 +74,13 @@ export function load613(n) {
   if (!K?.on) return Promise.resolve(null);
   if (!K.p) {
     STATS613.loads.push({ n, at: Math.round(performance.now()) });
-    K.p = K.load(K.url).then((d) => { DATA[n] = d || null; return d; }).catch((e) => { console.warn('props613: kit', n, 'did not load', e); K.p = null; return null; });
+    K.p = K.load(K.url).then((d) => { DATA[n] = d || null; if (d) for (const f of WAIT[n]?.splice(0) || []) f(); return d; }).catch((e) => { console.warn('props613: kit', n, 'did not load', e); K.p = null; return null; });
   }
   return K.p;
 }
+// (PROPS-138B) f once kit n has come, without fetching it (a piece set up outside its kit's area takes it when that area loads)
+const WAIT = {};
+export const when613 = (n, f) => { if (!KITS[n]?.on) return; if (DATA[n]) f(); else (WAIT[n] ||= []).push(f); };
 // the kits an area's builders draw from (regions.js groups; 'citadel' for the startup build)
 export function kitsFor613(gid) {
   if (!gid) return [];

@@ -8,7 +8,7 @@
 //   - the colliders: the old ones, but those the new shape changed (tagged `p138`, listed apart);
 //   - the story hooks kept: Citadel's well empties and fills (W.well.setWater), the heat posts' crystals where they were
 //     (W.heatPosts.posts);
-//   - from the play camera at fixed spots (Balanced, 960×540, deviceScaleFactor 1): draw calls (main + shadow pass) and
+//   - from the play camera at fixed spots (Balanced, 960×540, deviceScaleFactor 2): draw calls (main + shadow pass) and
 //     triangles, old and new, measured (printed, not judged: the pieces are heavier by design, PROPS-138.md's budget).
 // Pictures: captures/props138b/<region>-<spot>-old.png / -new.png, the same camera at each spot.
 // Env: ONLY=citadel,desert,... (default all). SERVE=1 / GAME_URL as the other suites. One browser at a time.
@@ -27,7 +27,7 @@ fs.mkdirSync(CAP, { recursive: true });
 const D = (x, z, a = 0) => [3400 + x, z, a];   // (the Desert's frame)
 const Z = (x, z, a = 0) => [2400 + x, z, a];   // (Zeelich's)
 const B = (x, z, a = 0) => [3000 + x, -3000 + z, a];   // (Ballastra's Float Harbor)
-const C = (dx, dz, a = 0) => ({ c: [dx, dz, a] });   // (from the room's centre: an island)
+const C = (dx, dz, a = 0) => [dx, dz, a, 'rel'];   // (from the room's centre: an island; its name follows)
 const face = (x, z, tx, tz) => [x, z, Math.atan2(tx - x, tz - z)];   // (stand at x, z facing tx, tz)
 // spots: [x, z, a, name]; want: the pieces that must be placed in the region
 const REGIONS = [
@@ -50,7 +50,7 @@ const REGIONS = [
 ];
 
 async function region(Rg, old) {
-  const { browser, page } = await launch({ width: 960, height: 540, scale: 1 });
+  const { browser, page } = await launch({ width: 960, height: 540, scale: 2 });
   const ev = (f, a) => page.evaluate(f, a);
   await open(page, '?nocine' + (old ? '&props138b=old' : ''));
   const atTitle = await ev(async () => { const M = await import('/src/game/props613.js'); M.HANDS613.off = true; return M.STATS613.loads.map((l) => l.n); });
@@ -85,7 +85,7 @@ async function region(Rg, old) {
     }
     const hid = []; for (const n of G.npcs || []) { const o = n.rig?.root; if (o) { hid.push([o, o.visible]); o.visible = false; } }
     G.scene.traverse((o) => { if (o.isGroup && /^dog-/.test(o.name)) { hid.push([o, o.visible]); o.visible = false; } });
-    const spots = Rg.spots.map((s) => (s.c ? [c.x + s.c[0], c.z + s.c[1], s.c[2], s[3]] : s));
+    const spots = Rg.spots.map((s) => (s[3] === 'rel' ? [c.x + s[0], c.z + s[1], s[2], s[4]] : s));
     const rows = [];
     for (let pass = 0; pass < 2; pass++) for (const [si, [x, z, a, name]] of spots.entries()) {
       if (Rg.room === 'citadel') G.exitRoom({ x, z, a }, true, true); else G.enterRoom(Rg.room, { x, z, a }, true, true);
@@ -145,8 +145,11 @@ for (const Rg of REGIONS) {
   check(`${Rg.id}: the region's ORDER-138 pieces placed`, !missing.length, { missing });
   check(`${Rg.id}: no ORDER-138 piece fell back to the code-built one (the kit came before its area)`, !Object.keys(mine(N.stats.old)).length, mine(N.stats.old));
   check(`${Rg.id}: nothing fetched at the title but Citadel's own build's kits`, N.atTitle.every((n) => [135, '139citadel', '138citadel', '138isles'].includes(n)), N.atTitle);
-  { const o = new Set(O.cols.list), n = new Set(N.cols.list), gone = O.cols.list.filter((k) => !n.has(k)).slice(0, 8), added = N.cols.list.filter((k) => !o.has(k)).slice(0, 8);
-    check(`${Rg.id}: the colliders are the old ones but those the new shapes changed (tagged p138)`, N.cols.n === O.cols.n && N.cols.hash === O.cols.hash, { old: [O.cols.n, O.cols.hash], new: [N.cols.n, N.cols.hash], gone, added }); }
+  { // (an old collider in the place of a tagged new one (same kind, x, z) is the one the new shape replaced)
+    const at = (k) => k.split(',').slice(0, 3).join(','), swapped = new Set(N.cols.tagged.map(at));
+    const oldL = O.cols.list.filter((k) => !swapped.has(at(k))), o = new Set(oldL), n = new Set(N.cols.list);
+    const gone = oldL.filter((k) => !n.has(k)), added = N.cols.list.filter((k) => !o.has(k));
+    check(`${Rg.id}: the colliders are the old ones but those the new shapes changed (tagged p138)`, !gone.length && !added.length, { old: oldL.length, new: N.cols.n, replaced: O.cols.list.length - oldL.length, gone: gone.slice(0, 8), added: added.slice(0, 8) }); }
   console.log(`COLLIDERS ${Rg.id} p138 (new shapes): ${N.cols.tagged.length} ${JSON.stringify(N.cols.tagged.slice(0, 12))}`);
   if (N.hooks) {
     check(`${Rg.id}: the well's water fills and empties (setWater), as before`, !!(N.hooks.wet && N.hooks.dry && N.hooks.wet.y > N.hooks.dry.y && N.hooks.wet.col === O.hooks.wet?.col && N.hooks.dry.col === O.hooks.dry?.col), { old: O.hooks, new: { wet: N.hooks.wet, dry: N.hooks.dry } });
